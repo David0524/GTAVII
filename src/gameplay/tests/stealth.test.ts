@@ -171,3 +171,14 @@ test('a thrown coin: calm watchers in earshot go and look, look about, and go ba
   assert.equal(r.g.inv.ensure('char.teddy_arce').money, m0 - 1);
   assert.equal(r.g.throwDistraction([0, -40]), null, 'too far to throw');
 });
+
+test("Marjorie's cover lines: 'cover' while she has covers, 'cover_spent' once she's out", () => {
+  const r = guard(-30, 0);
+  const barks: any[] = []; r.g.on('bark', (e: any) => barks.push(e));
+  r.g.beginStealth({ watchers: [{ id: 'sec', at: [0, -6], yaw: Math.PI }], zones: [{ id: 'r', x: 0, z: 0, r: 40, restricted: true }], covers: 1, coverBy: 'char.marjorie_kell', coverBarks: 'barks.marjorie_cover' });
+  r.g.setContext({ speed: 1.2 });
+  r.step(20);
+  const mine = barks.filter((b) => b.id === 'char.marjorie_kell').map((b) => b.context);
+  assert.deepEqual(mine, ['cover', 'cover_spent']);
+  assert.ok(barks.every((b) => b.id !== 'char.marjorie_kell' || b.bark === 'barks.marjorie_cover'));
+});

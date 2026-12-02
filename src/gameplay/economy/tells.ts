@@ -7,8 +7,8 @@
  * Pure; the facade feeds distances and watch time.
  */
 export interface Tell { text: string; /** 0 obvious .. 1 very subtle */ subtle: number }
-export interface TellSubject { id: string; name?: string; actor?: string; at?: [number, number]; tells: Tell[]; truth?: boolean }
-export interface TellScene { id: string; subjects: TellSubject[]; watched: Map<string, number>; seen: Map<string, Set<number>>; guessed: string | null }
+export interface TellSubject { id: string; name?: string; actor?: string; at?: [number, number]; tells: Tell[]; /** true for the answer, or narrative's description of who they really are */ truth?: boolean | string }
+export interface TellScene { id: string; subjects: TellSubject[]; watched: Map<string, number>; seen: Map<string, Set<number>>; guessed: string | null; /** the right pick(s); default: subjects with truth === true */ answer: string[] }
 
 export const TELLS = {
   /** how much watching adds (up to), and over how many seconds */
@@ -26,7 +26,7 @@ export function reach(perception: number, dist: number, watchedSeconds: number) 
 
 export class Tells {
   readonly scenes = new Map<string, TellScene>();
-  begin(id: string, subjects: TellSubject[]) { const s: TellScene = { id, subjects, watched: new Map(), seen: new Map(), guessed: null }; this.scenes.set(id, s); return s; }
+  begin(id: string, subjects: TellSubject[], answer?: string[]) { const s: TellScene = { id, subjects, watched: new Map(), seen: new Map(), guessed: null, answer: answer ?? subjects.filter((x) => x.truth === true).map((x) => x.id) }; this.scenes.set(id, s); return s; }
   end(id: string) { this.scenes.delete(id); }
   /** accumulate watch time on people nearby (`dist(subject)` returns metres, or null if not placed) */
   watch(dt: number, dist: (s: TellSubject) => number | null) {
@@ -45,7 +45,6 @@ export class Tells {
   guess(scene: string, subject: string) {
     const sc = this.scenes.get(scene); if (!sc || sc.guessed) return null;
     sc.guessed = subject;
-    const truth = sc.subjects.find((x) => x.truth)?.id ?? null;
-    return { correct: truth === subject, truth };
+    return { correct: sc.answer.includes(subject), truth: sc.answer[0] ?? null, answer: [...sc.answer] };
   }
 }

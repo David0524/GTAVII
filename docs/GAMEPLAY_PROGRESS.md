@@ -379,6 +379,21 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
   - Neither reference has an observation minigame of this kind. RDR2's closest are its "inspect" prompts and its poker tells, and GTA V's investigations are scripted.
   - Ours makes noticing a lead's strength with a measurable edge, and it's reused across three side pieces and the monte table.
 
+### Narrative's side data, wired (2026-12-02; `data/sideAdapter.ts`, `side_data.test.ts` on narrative's own files)
+- **Markets:** `sideMarkets(spec.markets)` opens races, fights and street bets as written.
+  - Race runners become h1..hN in order. A `tip.fixed: true` fixes the market (Second Thoughts); a con (Rainy Thursday) stays unfixed. `fixed.runner` fixes a fight (Cruz).
+- **Corner Pocket:** `sidePool(market, stake)` plays the opponent's true rating (85), shows the `shownRating` (55) on the view, and puts his tells in a room (`pool:<market>`).
+- **The Banquet:** `sideBanquet(spec.banquet)`. Nick takes a seat at t.nick (the host table), and the waiters' room has Kallis's man as the answer.
+- **Read the Room:** `sideRoom(activity, round)`.
+  - The answer is narrative's `answers[round]` if given, otherwise the subjects whose `truth` describes a cop. The joke round has several.
+  - The saboteur is `target` if given, otherwise the waiter whose truth names Kallis.
+- **Rewards:** `sideRewards(rewards, where)`.
+  - Vendor perks match a vendor by id or brand. The brand comes from sim's `variant` over narrative's `vendors[type].brands`.
+  - `deferred` dated payouts (Vito's Labor Day $40) pay once the clock's date reaches them, if the flag holds.
+  - Units: `rewards.*` money is dollars, as with `rewards.money`; choice costs and market pots are cents.
+- **Stealth:** `coverBy` / `coverBarks` give Marjorie's lines, `cover` and then `cover_spent`.
+- **Audio:** `questState(id, 'discovered' | 'after')`, and `bindAudioQuests`, for the foreshadow barks (ENGINE_REQUESTS 15).
+
 ### The betting book (SIDE_AUDIT: Teletrack Tip, Fight Night, Murray Hill Wagers, Corner Pocket; `economy/book.ts`, `book.test.ts`)
 - **Markets you watch settle**, on top of the existing odds maths (`gambling.ts`):
   - `openRace`: the Teletrack. Pari-mutuel at a 17% take; the board shows the crowd's odds, and your stake joins the pool.

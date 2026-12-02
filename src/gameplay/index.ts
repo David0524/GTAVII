@@ -50,6 +50,7 @@ import { Pool } from './arcade/pool';
 import { Rhythm } from './arcade/rhythm';
 import { Seating, type Guest, type Table } from './economy/seating';
 import { Tells, type TellSubject } from './economy/tells';
+import { marketPlan, banquetPlan, roomRound, saboteurScene, type MarketSpec, type PerkSpec, type DeferredSpec } from './data/sideAdapter';
 import { startRace, stepRace, type RaceState } from './missions/race';
 import { Take, type ShotList } from './missions/stunt';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
@@ -721,7 +722,7 @@ export class Gameplay {
     }
     sim.on('pedBumped', (e) => this.onPedBumped(e));
     // street vendors placed by the sim (STREET_VENDORS.md): spawned and gone as carts arrive and leave
-    sim.on('vendorSpawned', (e) => { this.registerVendor(String(e.id), e.kind, e.x, e.z); if (e.pedId !== undefined) this.vendorPed.set(String(e.id), Number(e.pedId)); if (e.cart?.prop) this.cartProp.set(String(e.cart.prop), String(e.id)); });
+    sim.on('vendorSpawned', (e) => { this.registerVendor(String(e.id), e.kind, e.x, e.z, e.variant === undefined ? undefined : Number(e.variant)); if (e.pedId !== undefined) this.vendorPed.set(String(e.id), Number(e.pedId)); if (e.cart?.prop) this.cartProp.set(String(e.cart.prop), String(e.id)); });
     sim.on('vendorGone', (e) => this.vendorPos.delete(String(e.id)));
     sim.on('cartHit', (e) => this.cartHit(String(e.id), { by: e.by === 'player' || e.by === this.player?.id ? 'player' : e.byVehicle ? 'car' : 'npc', speed: e.speed ?? 0, driving: !!e.byVehicle }));
     for (const k of ['dispatched', 'responderArrived', 'responderLeft'] as const) sim.on(k, (e) => this.emit('notice', { kind: k, ...e }));
@@ -1052,7 +1053,7 @@ export class Gameplay {
       this.policeSys.file({ witness: 'radio', perp: d.perp, kinds: ['officer_down'], desc: { clothes: [] }, lastKnown: d.where, crimeAt: d.where, via: 'unit', time: this.time });
     }
     this.trackMotion(dt); this.mirror?.update();
-    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace(); this.updateTells(dt); this.updateTake(dt);
+    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace(); this.updateTells(dt); this.updateTake(dt); this.payDeferred();
     const clear = this.heatClear();
     if (clear && !this.wasClear) this.emit('cleared', { at: this.time });
     this.wasClear = clear;
@@ -1582,7 +1583,10 @@ export class Gameplay {
   /** Menus and prices from narrative's content/vendors.json (the single source); empty until loaded. */
   vendorMenus: VendorMenus = Object.fromEntries(VENDOR_KINDS.map((k) => [k, []])) as unknown as VendorMenus;
   /** Load narrative's vendors.json. Returns the warnings (goods with no effects row). */
-  loadVendorContent(json: unknown) { const w: string[] = []; this.vendorMenus = loadVendorMenus(json as any, (m) => w.push(m)); return w; }
+  loadVendorContent(json: unknown) { const w: string[] = []; this.vendorMenus = loadVendorMenus(json as any, (m) => w.push(m)); this.brandsByType = new Map(((json as any)?.vendors ?? []).map((v: any) => [v.type, v.brands ?? []])); return w; }
+  /** narrative's vendors.json: the brands of each vendor type; sim's `variant` picks one (stable per vendor) */
+  private brandsByType = new Map<string, string[]>();
+  readonly vendorBrand = new Map<string, string>();
   private vendorPos = new Map<string, { x: number; z: number }>();
   /** the person at each cart (sim's pedId), for the brawler hand-off */
   private vendorPed = new Map<string, number>();
@@ -1592,8 +1596,9 @@ export class Gameplay {
   private monteDeals = new Map<number, { vendor: string; deal: MonteDeal }>();
   /** For the rest of this game time (s), a cold ice or a soda takes the edge off the heat: sprint drains as at 80°F. */
   private coolUntil = -1;
-  registerVendor(id: string, kind: VendorKind, x: number, z: number) {
+  registerVendor(id: string, kind: VendorKind, x: number, z: number, variant?: number) {
     if (!(VENDOR_KINDS as readonly string[]).includes(kind)) return false;
+    { const bs = this.brandsByType.get(kind); if (bs?.length && variant !== undefined) this.vendorBrand.set(id, bs[variant % bs.length]); }
     if (!this.vendors.list.has(id)) this.vendors.add(id, kind, this.economy.nowH());
     this.vendorPos.set(id, { x, z }); return true;
   }
@@ -1751,6 +1756,51 @@ export class Gameplay {
     this.emit('notice', { kind: 'getaway', report: r.id, heat: r.heat, units });
     return { report: r.id, units };
   }
+  // ---- narrative's side data (data/sideAdapter.ts): the runtime calls these at a side piece's start or end
+  /** Open a side spec's `markets` (and fix the ones that are fixed). Returns the market views. */
+  sideMarkets(markets: MarketSpec[]) {
+    return markets.map((m) => {
+      const p = marketPlan(m), o = p.open;
+      if (o.kind === 'race') this.book.openRace(o.id, o.title, o.horses!);
+      else if (o.kind === 'fight') this.book.openFight(o.id, o.title, o.a!, o.b!);
+      else this.book.openStreet(o.id, o.title, o.runners!, o.pot);
+      if (p.fix) this.book.fix(o.id, p.fix);
+      return this.book.view(o.id)!;
+    });
+  }
+  /** A Corner Pocket market's game: the opponent's true rating plays, the shown one is on the view; his tells go in a room. */
+  sidePool(m: MarketSpec, stake?: number) {
+    const pool = marketPlan(m).pool; if (!pool) return null;
+    if (pool.tells?.length) this.beginRoom(`pool:${m.id}`, [{ id: 'opponent', name: pool.opponent, tells: pool.tells, truth: !!pool.sandbag }], pool.sandbag ? ['opponent'] : []);
+    this.book.markets.delete(m.id); // startPool opens its own street market under this id
+    return this.startPool({ opponent: pool.opponent, rating: pool.rating, shownRating: pool.shownRating, stake: stake ?? (m.kind === 'street' ? Math.min(m.pot, 2500) : undefined), market: m.id });
+  }
+  /** The Banquet: the seating plan and the waiters' room. */
+  sideBanquet(b: Parameters<typeof banquetPlan>[0] & Parameters<typeof saboteurScene>[0]) {
+    const plan = banquetPlan(b); this.beginSeating(plan.guests, plan.tables);
+    const sab = saboteurScene(b); if (sab) this.beginRoom(sab.scene, sab.subjects, sab.answer);
+    return { tables: plan.tables, guests: plan.guests.length, saboteur: sab?.scene ?? null };
+  }
+  /** A Read the Room round from activity.read_the_room. */
+  sideRoom(activity: Parameters<typeof roomRound>[0], round: string) { const r = roomRound(activity, round); if (!r) return null; this.beginRoom(round, r.subjects, r.answer); return r.answer; }
+  /** A side piece's rewards beyond money: vendor perks (`where` resolved by the runtime) and dated payouts. */
+  sideRewards(r: { vendorPerks?: PerkSpec[]; deferred?: DeferredSpec[] }, where: (place: string) => { x: number; z: number; r: number } | null = () => null) {
+    for (const p of r.vendorPerks ?? []) this.addVendorPerk({ ...p, kinds: p.kinds as VendorKind[] | undefined, where: p.where ? where(p.where) ?? undefined : undefined });
+    for (const d of r.deferred ?? []) this.deferred.push({ ...d });
+  }
+  /** dated payouts (Vito's second $40 at Labor Day): paid when the clock's date reaches them (and the flag holds) */
+  readonly deferred: DeferredSpec[] = [];
+  private payDeferred() {
+    const date = this.clock.clock.date; if (!date || !this.player || !this.deferred.length) return;
+    for (let i = this.deferred.length - 1; i >= 0; i--) {
+      const d = this.deferred[i];
+      if (date < d.date) continue;
+      this.deferred.splice(i, 1);
+      if (d.flag && !this.flags.has(d.flag)) continue;
+      this.inv.addMoney(this.player.lead, Math.round(d.money * 100), 'deferred reward'); // rewards.* money is dollars (as rewards.money); choices and pots are cents
+      this.emit('notice', { kind: 'deferredReward', money: d.money, date: d.date });
+    }
+  }
   // ---- side-quest state for audio's foreshadow barks (ENGINE_REQUESTS 15): 'discovered' stops the foreshadowing,
   //      'after' switches to the after lines. The runtime calls this; audio binds or listens to `quest`.
   readonly questStates = new Map<string, 'discovered' | 'after'>();
@@ -1786,7 +1836,13 @@ export class Gameplay {
    */
   beginStealth(o: Parameters<Stealth['begin']>[0]) { this.wireStealth(); this.stealth.begin(o); }
   private stealthWired = false;
-  private wireStealth() { if (this.stealthWired) return; this.stealthWired = true; this.stealth.on((e) => { this.emit('stealth', e); if (e.kind === 'curious' || e.kind === 'searching') this.emit('bark', { id: e.watcher, bark: e.kind === 'curious' ? 'stealth_curious' : 'stealth_searching' }); }); }
+  private wireStealth() { if (this.stealthWired) return; this.stealthWired = true; this.stealth.on((e) => {
+      this.emit('stealth', e);
+      if (e.kind === 'curious' || e.kind === 'searching') this.emit('bark', { id: e.watcher, bark: e.kind === 'curious' ? 'stealth_curious' : 'stealth_searching' });
+      // the ally's lines: she turns him away ('cover'), or she's got nothing left ('cover_spent')
+      const cb = this.stealth.coverBy;
+      if (cb && e.kind === 'spotted') this.emit('bark', { id: cb.id, bark: cb.barks ?? 'cover', context: e.resolution === 'covered' ? 'cover' : 'cover_spent' });
+    }); }
   endStealth() { this.stealth.end(); }
   /** For UI: the detection meter (0..1, the most suspicious watcher and where he is) and every cone. */
   stealthView() { return this.stealth.view(); }
@@ -1845,9 +1901,9 @@ export class Gameplay {
   seatGuest(guest: string, table: string) { return this.seating?.seat(guest, table) ?? false; }
   checkSeating() { return this.seating?.check() ?? null; }
   // ---- Corner Pocket (arcade/pool.ts): eight-ball against a rated opponent, optionally with money on it
-  pool: { game: Pool; market: string | null } | null = null;
+  pool: { game: Pool; market: string | null; shown: number } | null = null;
   /** Rack up against an opponent (rating 0–100); with `stake`, a side bet at even money settles on the result. */
-  startPool(o: { opponent?: string; rating: number; stake?: number; market?: string }) {
+  startPool(o: { opponent?: string; rating: number; shownRating?: number; stake?: number; market?: string }) {
     if (!this.player) return null;
     const game = new Pool(this.rng, 50, o.rating);
     let market: string | null = null;
@@ -1856,10 +1912,10 @@ export class Gameplay {
       this.book.openStreet(market, `Eight-ball against ${o.opponent ?? 'the house'}`, [{ id: 'player', name: 'You', odds: 2 }, { id: 'opponent', name: o.opponent ?? 'Him', odds: 2 }], o.stake);
       if (!this.placeBet(market, 'player', o.stake)) { this.book.markets.delete(market); return null; }
     }
-    this.pool = { game, market };
+    this.pool = { game, market, shown: o.shownRating ?? o.rating };
     return this.poolView();
   }
-  poolView() { const p = this.pool; if (!p) return null; const g = p.game; return { balls: g.balls.map((b) => ({ ...b })), turn: g.turn, group: g.playerGroup, over: g.over, options: g.turn === 'player' ? g.options('player').slice(0, 6) : [], events: g.events.slice(-6) }; }
+  poolView() { const p = this.pool; if (!p) return null; const g = p.game; return { opponentRating: p.shown, balls: g.balls.map((b) => ({ ...b })), turn: g.turn, group: g.playerGroup, over: g.over, options: g.turn === 'player' ? g.options('player').slice(0, 6) : [], events: g.events.slice(-6) }; }
   /** Your shot: a ball, a pocket, the meter (1 = sweet spot). Then the opponent plays until it's your turn again. */
   poolShoot(ball: number, pocket: number, timing: number) {
     const p = this.pool; if (!p) return null;
@@ -1876,7 +1932,7 @@ export class Gameplay {
   // ---- Read the Room (economy/tells.ts): tells in a scene, read by the lead's perception (Delphine's special)
   readonly tells = new Tells();
   perception() { return this.player ? this.reg.lead(this.player.lead).perception ?? 0.5 : 0.5; }
-  beginRoom(scene: string, subjects: TellSubject[]) { this.tells.begin(scene, subjects); }
+  beginRoom(scene: string, subjects: TellSubject[], answer?: string[]) { this.tells.begin(scene, subjects, answer); }
   endRoom(scene: string) { this.tells.end(scene); }
   private tellDist(s: TellSubject) {
     if (!this.player) return null;
@@ -1932,7 +1988,7 @@ export class Gameplay {
     let best = cents;
     for (const p of this.vendorPerks.values()) {
       if (p.flag && !this.flags.has(p.flag)) continue;
-      if (p.vendors && !p.vendors.includes(vendorId)) continue;
+      if (p.vendors && !p.vendors.includes(vendorId) && !p.vendors.includes(this.vendorBrand.get(vendorId) ?? '')) continue; // by vendor id or brand
       if (p.where && (!at || Math.hypot(at.x - p.where.x, at.z - p.where.z) > p.where.r)) continue;
       if (p.kinds && !p.kinds.includes(v.kind)) continue;
       if (p.goods && !p.goods.includes(goodId)) continue;
@@ -2561,7 +2617,7 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -2586,6 +2642,7 @@ export class Gameplay {
     if ((s as any).vendorVisits) for (const [k, n] of Object.entries((s as any).vendorVisits as Record<string, number>)) this.vendorVisits.set(k, n);
     this.vendorPerks.clear(); for (const p of ((s as any).vendorPerks ?? []) as any[]) this.vendorPerks.set(p.id, p);
     this.book.restore((s as any).book);
+    this.deferred.length = 0; this.deferred.push(...(((s as any).deferred ?? []) as DeferredSpec[]));
     this.questStates.clear(); for (const [k, v] of Object.entries(((s as any).questStates ?? {}) as Record<string, 'discovered' | 'after'>)) this.questStates.set(k, v);
     if ((s as any).bodies) this.bodies.restore(((s as any).bodies as any[]).map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : this.time + b.discoverAt })));
     if (this.player) {

@@ -24,7 +24,7 @@ test('read the room: Delphine sees the subtle tell at a glance; Nick needs to wa
 
 test('read the room: a guess is checked once; Delphine also reads the monte palm better', () => {
   const d = rig('char.delphine_moore'); d.g.beginRoom('arden', ARDEN);
-  assert.deepEqual(d.g.guessRoom('arden', 'sneakers'), { correct: true, truth: 'sneakers' });
+  assert.deepEqual(d.g.guessRoom('arden', 'sneakers'), { correct: true, truth: 'sneakers', answer: ['sneakers'] });
   assert.equal(d.g.guessRoom('arden', 'sailor'), null, 'one guess');
   // the monte eye: perception widens the tell window
   const windowFor = (lead: string) => { const r = rig(lead); r.g.loadVendorContent({ menus: {} } as any); r.g.registerVendor('m', 'monte', 1, 0); r.g.inv.addMoney(lead, 5000); return r.g.monteDeal('m', 500)!.tellWindow; };

@@ -90,7 +90,10 @@ export class Stealth {
   on(cb: (e: StealthEvent) => void) { this.listeners.push(cb); }
   private emit(e: StealthEvent) { for (const cb of this.listeners) cb(e); }
 
-  begin(o: { watchers: WatcherSpec[]; zones?: Zone[]; disguise?: Disguise | null; covers?: number; bluffs?: number }) {
+  /** who covers for you, and her bark pool (narrative: char.marjorie_kell, barks.marjorie_cover) */
+  coverBy: { id: string; barks?: string } | null = null;
+  begin(o: { watchers: WatcherSpec[]; zones?: Zone[]; disguise?: Disguise | null; covers?: number; bluffs?: number; coverBy?: string; coverBarks?: string }) {
+    this.coverBy = o.coverBy ? { id: o.coverBy, barks: o.coverBarks } : null;
     this.watchers.clear();
     for (const w of o.watchers) {
       const p = w.at ?? w.patrol?.[0] ?? [0, 0];
@@ -274,14 +277,14 @@ export class Stealth {
  *  - disguise: `role`, `outfits` (outfit ids) and/or `holds` ('crate' for the ice), `watchers`, the zone.
  */
 export function stealthFromObjective(o: { type: 'sneak' | 'disguise'; sightCones?: string[]; watchers?: string[]; onSpotted?: string; covers?: number; bluffs?: number;
-  role?: string; outfits?: string[]; holds?: 'bag' | 'crate'; restricted?: boolean }, watcher: (name: string) => WatcherSpec | null, zone: Omit<Zone, 'restricted'> | null) {
+  role?: string; outfits?: string[]; holds?: 'bag' | 'crate'; restricted?: boolean; coverBy?: string; coverBarks?: string }, watcher: (name: string) => WatcherSpec | null, zone: Omit<Zone, 'restricted'> | null) {
   const names = o.sightCones ?? o.watchers ?? [];
   const watchers = names.map((n) => watcher(n)).filter((w): w is WatcherSpec => !!w);
   return {
     watchers,
     zones: zone ? [{ ...zone, restricted: o.restricted ?? true }] : [],
     disguise: o.type === 'disguise' ? { role: o.role ?? 'crew', outfits: o.outfits, holds: o.holds } : null,
-    covers: o.covers ?? 0,
+    covers: o.covers ?? 0, coverBy: o.coverBy, coverBarks: o.coverBarks,
     bluffs: o.bluffs ?? (o.onSpotted?.trim().toLowerCase().startsWith('bluff') ? 1 : 0),
   };
 }
