@@ -27,6 +27,7 @@ import { VendorProps } from './props/VendorProps';
 import { StreetProps } from './props/streetProps';
 import { moddedVariant } from './mods';
 import { createStaticCar, type StaticCarOptions } from './staticCar';
+import { preloadCompressedTextures } from './gen/materials';
 import { resolve } from './registry';
 import type { TrafficInstance, VehicleClass } from '../shared/traffic';
 import { loadDecalFonts } from './gen/decals';
@@ -45,7 +46,7 @@ export { MODS, MOD_BY_ID, modsFor, withMod, moddedVariant, type ModDef, type Mod
 export { colourName } from './Vehicle';
 export { createStaticCar, type StaticCarOptions } from './staticCar';
 export { setHeroDensity } from './assets';
-export { textureTier } from './gen/materials';
+export { textureTier, preloadCompressedTextures, compressedTexturesInUse } from './gen/materials';
 export { StreetProps, type StreetPropKind, type StreetPropOptions } from './props/streetProps';
 export { type VendorDressing } from './props/vendorModels';
 export { VendorProps, type VendorView, type CartHitEvent, type CartTippedEvent, type CartMovedEvent } from './props/VendorProps';
@@ -89,13 +90,17 @@ export interface VehicleFactory {
   preload(modelIds?: string[]): void;
 }
 
-export function createVehicleFactory(opts: { quality: Quality }): VehicleFactory {
+/**
+ * `renderer` (optional): with it, `ready` also preloads the compressed KTX2 texture tier through the engine's shared
+ * loader (High/Ultra 2K, Medium 1K). Await `ready` before spawning the first car to get it.
+ */
+export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.Renderer }): VehicleFactory {
   const q = opts.quality;
   // ultra = the close-up tier: denser hero meshes (and the 2048² CC0 maps, picked by the first ultra material set)
   setHeroDensity(q === 'ultra' ? 2 : 1);
   return {
     models: [...MODELS.map((m) => ({ id: m.id, class: m.cls as string, displayName: m.displayName })), ...BIKES.map((b) => ({ id: b.id, class: b.cls as string, displayName: b.displayName }))],
-    ready: loadDecalFonts(),
+    ready: Promise.all([loadDecalFonts(), opts.renderer ? preloadCompressedTextures(opts.renderer, q) : Promise.resolve(false)]).then(() => undefined),
     spawn(world, scene, modelId, pose, variant = 0, init) {
       const spec = MODEL_BY_ID.get(modelId);
       if (!spec) throw new Error(`unknown vehicle model "${modelId}"`);

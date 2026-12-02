@@ -108,7 +108,34 @@ function cc0(): Record<TexKey, THREE.Texture> {
   return TEX;
 }
 /** Triplanar sample (red channel) of a CC0 map, `scale` tiles per metre. */
-const tri = (k: TexKey, scale: number): N => (triplanarTexture(texture(cc0()[k]) as N, null, null, float(scale)) as N).r;
+/**
+ * Compressed tier (the engine's shared KTX2 pipeline, docs/TEXTURES.md): the six greyscale maps packed
+ * two per texture (R = height or chrome wear, G = roughness or grime) and encoded as UASTC data maps in
+ * public/vehicles/ktx2/<pack>.{512,1024,2048}.ktx2. The engine's loadTexture picks the tier per preset
+ * (High and Ultra get 2K, about 5.3 MiB each on the GPU instead of 16 MiB uncompressed per map).
+ * Call preloadCompressedTextures(renderer, quality) before the first car is made (the factory's `ready`
+ * does it when given the renderer); without the engine's loader the JPEG maps above are used.
+ */
+type Pack = 'rubber' | 'leather' | 'surface';
+const PACKED: Record<TexKey, [Pack, 'r' | 'g']> = { rubberH: ['rubber', 'r'], rubberR: ['rubber', 'g'], leatherH: ['leather', 'r'], leatherR: ['leather', 'g'], metalR: ['surface', 'r'], grime: ['surface', 'g'] };
+let KTX: Record<Pack, THREE.Texture> | null = null;
+export async function preloadCompressedTextures(renderer: THREE.Renderer, quality: Quality): Promise<boolean> {
+  if (KTX || quality === 'low') return !!KTX;
+  const mods = import.meta.glob('/src/render/Textures.ts') as Record<string, () => Promise<{ loadTexture(r: THREE.Renderer, base: string, o: { quality: Quality; kind?: 'data' }): Promise<THREE.Texture> }>>;
+  const load = mods['/src/render/Textures.ts'];
+  if (!load) return false;
+  try {
+    const { loadTexture } = await load();
+    const [rubber, leather, surface] = await Promise.all((['rubber', 'leather', 'surface'] as Pack[]).map((n) => loadTexture(renderer, `vehicles/ktx2/${n}`, { quality, kind: 'data' })));
+    KTX = { rubber, leather, surface };
+    return true;
+  } catch { return false; }
+}
+export const compressedTexturesInUse = () => !!KTX;
+const tri = (k: TexKey, scale: number): N => {
+  if (KTX) { const [pack, ch] = PACKED[k]; return (triplanarTexture(texture(KTX[pack]) as N, null, null, float(scale)) as N)[ch]; }
+  return (triplanarTexture(texture(cc0()[k]) as N, null, null, float(scale)) as N).r;
+};
 
 /** Fades high-frequency detail out with distance (it would only shimmer further away). */
 const near = (d0: number, d1: number): N => smoothstep(float(d1), float(d0), length(positionView));
@@ -121,16 +148,15 @@ const near = (d0: number, d1: number): N => smoothstep(float(d1), float(d0), len
 let flakeTex: THREE.DataTexture | null = null;
 function flakeTexture() {
   if (flakeTex) return flakeTex;
-  const N = 2048, d = new Uint8Array(N * N * 4);
+  const N = 2048, d = new Uint8Array(N * N); // one channel (R8): 4 MB rather than 16 MB as RGBA
   let seed = 1234567;
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const count = Math.floor(N * N * 0.018);
   for (let k = 0; k < count; k++) {
     const x = Math.floor(rnd() * N), y = Math.floor(rnd() * N), v = 80 + Math.floor(rnd() * 175), r = rnd() < 0.3 ? 2 : 1;
-    for (let dy = 0; dy < r; dy++) for (let dx = 0; dx < r; dx++) { const i = (((y + dy) % N) * N + ((x + dx) % N)) * 4; d[i] = Math.max(d[i], v); }
+    for (let dy = 0; dy < r; dy++) for (let dx = 0; dx < r; dx++) { const i = ((y + dy) % N) * N + ((x + dx) % N); d[i] = Math.max(d[i], v); }
   }
-  for (let i = 0; i < N * N; i++) d[i * 4 + 3] = 255;
-  flakeTex = new THREE.DataTexture(d, N, N);
+  flakeTex = new THREE.DataTexture(d, N, N, THREE.RedFormat);
   // no mip averaging: sparse flakes would average to nothing; unfiltered sampling glitters like real flake
   flakeTex.wrapS = flakeTex.wrapT = THREE.RepeatWrapping; flakeTex.generateMipmaps = false; flakeTex.minFilter = THREE.NearestFilter; flakeTex.magFilter = THREE.NearestFilter;
   flakeTex.needsUpdate = true;

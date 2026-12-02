@@ -604,6 +604,17 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     - The test lot's `setPuddles()` stands in for the engine's mask.
   - **Wheel-arch chrome:** 40 samples and 8-sided tube on hero meshes (18 and 5 on LOD0); it was 8 samples and
     3 sides, which showed facets.
+- **KTX2 (engine pipeline, docs/TEXTURES.md):**
+  - **Packing:** the six CC0 greyscale maps are packed two per texture (`rubber`, `leather`, `surface`) and encoded
+    with the engine's encoder into 512, 1K and 2K tiers in `public/vehicles/ktx2/` (17.9 MB on disk).
+  - **Memory:** about 5.3 MiB per pack on the GPU at 2K, so about 16 MiB for all three. The old path used 16 MiB per
+    map as uncompressed RGBA.
+  - **Loading:** `createVehicleFactory({ quality, renderer })` preloads them in `ready` through the engine's
+    `loadTexture`, found with `import.meta.glob`, so this branch builds without it. High and Ultra get 2K and
+    Medium 1K. Without the loader, the JPEG maps are used as before.
+  - **Flake map:** now one channel (R8), 4 MB instead of 16.
+  - **Not yet verified:** the KTX2 runtime path can't run on this branch (no loader or transcoder here). It needs a
+    check after the merge with the engine branch.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

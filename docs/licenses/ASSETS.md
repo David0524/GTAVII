@@ -32,3 +32,9 @@ Converted to greyscale and saved at JPEG q82 in `public/vehicles/tex2k/`: `rubbe
 and Roughness), `leather_h`, `leather_r` (Leather026), `metal_r` (Metal009 Roughness) and `grime` (SurfaceImperfections003
 Color). Total about 4.6 MB, loaded only on ultra quality.
 The metallic-flake map for that tier is generated at runtime in `src/vehicles/gen/materials.ts`; it is ours and has no licence.
+
+### Compressed (KTX2) copies, added 2026-12-02
+`public/vehicles/ktx2/{rubber,leather,surface}.{512,1024,2048}.ktx2` are the same CC0 maps packed two per texture
+(rubber: R Rubber004 displacement, G roughness; leather: R Leather026 displacement, G roughness; surface: R Metal009
+roughness, G SurfaceImperfections003 colour). They were encoded with the engine's shared `tools/textures/ktx2.ts`
+(UASTC data, Basis Universal). The licence is unchanged: CC0 1.0.
