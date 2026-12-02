@@ -1,0 +1,160 @@
+/**
+ * What happens after it goes wrong, and the paper you get for spending (gameplay engine request 23, request 7).
+ *  - ReceiptSlip: every purchase prints a register tape that rises at the right edge for a few seconds (the shop's
+ *    brand name, the lines, the total, the date and time) and tears off. Diegetic paper like the parking summons.
+ *  - CustodyScreen: after an arrest, the ways out of the cell from gameplay's custodyView(): an envelope for the desk
+ *    sergeant (with his odds), a lawyer, bail from another lead, or a night in the tank. Each row says what it costs,
+ *    how many hours it takes and whether the property clerk gives your things back. No backing out of a cell.
+ *  - ReelCard: the reel change. A cue mark flickers twice in the corner (a projectionist's changeover), then a black
+ *    card with the place, the time that passed and the bill: the hospital after `wasted` (Retry inside a mission when
+ *    gameplay has a checkpoint), the precinct steps after `released`.
+ * All money arrives in cents.
+ */
+import type { Input } from '../../input/Input';
+import type { UiHost, CustodyOption, CustodyRelease } from '../../shared/uiHost';
+import type { UiEvents } from '../../shared/uiEvents';
+import { Modal } from './Modal';
+import type { NavItem } from '../MenuNav';
+import { esc, money } from '../util';
+
+const usd = (cents: number) => money(cents / 100);
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+/** "Six hours later." / "The next morning." / "Forty minutes later." */
+export function later(hours: number, endMinutes?: number) {
+  if (hours <= 0) return 'Moments later.';
+  if (hours < 1) return `${Math.round(hours * 60)} minutes later.`;
+  if (endMinutes !== undefined && hours >= 6 && endMinutes >= 5 * 60 && endMinutes < 11 * 60) return 'The next morning.';
+  const h = Math.round(hours);
+  const w = h <= 12 ? NUM[h] : String(h);
+  return `${w[0].toUpperCase()}${w.slice(1)} hour${h === 1 ? '' : 's'} later.`;
+}
+const clock12 = (min: number) => { const h = Math.floor(min / 60) % 24, m = Math.floor(min % 60); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}${h < 12 ? 'A' : 'P'}`; };
+
+/* ------------------------------------------------------------------ receipt */
+export class ReceiptSlip {
+  private el: HTMLElement | null = null;
+  private timer = 0;
+  constructor(private host: UiHost) { host.on('receipt', (r) => this.show(r)); }
+
+  show(r: UiEvents['receipt']) {
+    this.tear(true);
+    const clk = this.host.clock(), d = new Date(Date.parse(`${clk.date}T00:00:00Z`));
+    const date = `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}-74`;
+    const el = document.createElement('div');
+    el.className = 'rc-slip';
+    el.innerHTML = `<div class="rc-tape">
+      <b class="rc-shop">${esc(r.shopName)}</b>
+      <div class="rc-lines">${r.lines.map((l) => `<div><span>${l.qty > 1 ? `${l.qty} ` : ''}${esc(l.name)}</span><i>${tape(l.cents)}</i></div>`).join('')}</div>
+      <div class="rc-total"><span>Total</span><i>${tape(r.total)}</i></div>
+      <div class="rc-foot"><span>${date}</span><span>${clock12(r.minutes)}</span></div>
+      <em>Thank you · Come again</em></div>`;
+    el.addEventListener('click', () => this.tear());
+    document.body.appendChild(el);
+    this.el = el;
+    this.timer = window.setTimeout(() => this.tear(), 3800 + r.lines.length * 350);
+  }
+  private tear(now = false) {
+    clearTimeout(this.timer);
+    const el = this.el; this.el = null; if (!el) return;
+    if (now) { el.remove(); return; }
+    el.classList.add('out'); setTimeout(() => el.remove(), 360);
+  }
+}
+/** Register-tape money: "  .20", "1.35", "12.00" (no dollar sign on the lines, like the till). */
+const tape = (cents: number) => (cents < 100 ? `.${String(cents).padStart(2, '0')}` : (cents / 100).toFixed(2));
+
+/* ------------------------------------------------------------------ custody */
+const HOW: Record<CustodyRelease, string> = { desk: 'The desk sergeant', lawyer: 'Call a lawyer', bail: 'Bail', night: 'Sit out the night' };
+
+export class CustodyScreen extends Modal {
+  private arrest: UiEvents['arrested'] | null = null;
+  private msg = '';
+  constructor(input: Input, private host: UiHost) {
+    super(input, 'dimbg u-custody');
+    host.on('arrested', (e) => { this.arrest = e; this.msg = ''; this.openCustody(); });
+  }
+  openCustody() { if (!this.host.custody?.view()) return; this.show(); this.render(); }
+
+  private render() {
+    const v = this.host.custody!.view();
+    if (!v) { this.hide(); return; }
+    const station = this.arrest?.station.name ?? v.precinct;
+    const leads = new Map(this.host.party().map((l) => [l.id, l.short || l.name]));
+    const rows: { o: CustodyOption; by?: string }[] = [];
+    for (const o of v.options) if (o.how === 'bail' && o.by?.length) for (const b of o.by) rows.push({ o, by: b }); else rows.push({ o });
+    const taken = this.arrest?.cashTaken ? usd(this.arrest.cashTaken) : null;
+    this.root.innerHTML = `<div class="cu-a">
+      <header class="cu-head"><span class="a-label">Booked · ${esc(station)}</span><h2 class="a-voice">In custody</h2>
+        <dl class="cu-facts"><div><dt>Fine</dt><dd class="a-num">${usd(v.fine)}</dd></div><div><dt>Priors</dt><dd class="a-num">${v.priors || 'None'}</dd></div>${taken ? `<div><dt>Taken at the desk</dt><dd class="a-num">${taken}</dd></div>` : ''}${this.arrest?.confiscated?.length ? `<div><dt>Property clerk</dt><dd>${this.arrest.confiscated.length} item${this.arrest.confiscated.length > 1 ? 's' : ''}</dd></div>` : ''}</dl></header>
+      <section class="cu-list">${rows.map(({ o, by }, i) => `<button class="cu-row${o.affordable ? '' : ' no'}" data-i="${i}">
+          <div class="cu-name"><b>${o.how === 'bail' && by ? `Bail · ${esc(leads.get(by) ?? by)} comes down` : HOW[o.how]}</b><span>${esc(o.note)}</span></div>
+          <div class="cu-tags">${o.chance !== undefined ? `<i>Odds ${Math.round(o.chance * 100)}%</i>` : ''}<i class="${o.propertyBack ? 'ok' : ''}">${o.propertyBack ? 'Property back' : 'Property kept'}</i></div>
+          <div class="cu-cost"><b class="a-num">${o.cents ? usd(o.cents) : 'Free'}</b><span>${o.affordable ? `${Math.round(o.hours)} h` : 'Can\'t cover it'}</span></div>
+        </button>`).join('')}</section>
+      ${this.msg ? `<p class="cu-msg">${esc(this.msg)}</p>` : ''}</div>`;
+    const items: NavItem[] = [];
+    this.root.querySelectorAll<HTMLElement>('.cu-row').forEach((b) => {
+      const { o, by } = rows[Number(b.dataset.i)];
+      items.push({ el: b, activate: () => {
+        if (!o.affordable) { this.msg = o.how === 'bail' ? 'Nobody you know has it to spare.' : 'You can\'t cover it.'; this.render(); return; }
+        const ok = this.host.custody!.release(o.how, by);
+        if (ok) { this.hide(true); return; }
+        this.msg = o.how === 'desk' ? 'He won\'t take it. You keep the envelope.' : 'Not tonight.'; this.render();
+      } });
+    });
+    this.setNav(items, true);
+  }
+  // a cell has no back door: pause and back do nothing until a way out is chosen
+  update(dt: number) { if (this.open) this.nav.update(dt); }
+  protected back() {}
+}
+
+/* ------------------------------------------------------------------ reel change */
+export class ReelCard extends Modal {
+  private t = 0; private auto = 0;
+  constructor(input: Input, private host: UiHost) {
+    super(input, 'u-reel');
+    host.on('wasted', (e) => this.hospital(e));
+    host.on('released', (e) => this.released(e));
+  }
+
+  private hospital(e: UiEvents['wasted']) {
+    const rows: [string, string][] = [['Bill', usd(e.bill)], ['Paid from your pockets', usd(e.paid)]];
+    if (e.writtenOff > 0) rows.push(['Written off by the almoner', usd(e.writtenOff)]);
+    if (e.debt > 0) rows.push(['Owed to the hospital', usd(e.debtTotal ?? e.debt)]);
+    this.card('hospital', e.hospital.name, later(e.hoursLost, this.host.clock().minutes), 'Discharged.', rows,
+      e.checkpoint && this.host.retryCheckpoint ? () => this.host.retryCheckpoint!() : null);
+  }
+  private released(e: UiEvents['released']) {
+    const how = e.how === 'desk' ? 'The envelope did it.' : e.how === 'lawyer' ? 'The lawyer got you out.' : e.how === 'bail' ? 'Bail posted.' : 'Out with the morning shift.';
+    const rows: [string, string][] = [];
+    if (e.cents) rows.push([e.how === 'desk' ? 'The envelope' : e.how === 'lawyer' ? 'Lawyer and fine' : e.how === 'bail' ? 'Bail' : 'Fine', usd(e.cents)]);
+    rows.push(['Your things', e.propertyBack ? 'Returned' : 'Kept by the property clerk']);
+    this.card('released', e.at.name, later(e.hoursLost, this.host.clock().minutes), how, rows, null);
+  }
+
+  private card(kind: string, place: string, when: string, line: string, rows: [string, string][], retry: (() => void) | null) {
+    this.t = 0; this.auto = retry ? 0 : 7;
+    this.root.className = `u-screen u-reel ${kind}`;
+    this.root.innerHTML = `<i class="rl-cue"></i><div class="rl-in">
+      <span class="a-label">${esc(place)}</span><h2 class="a-voice">${esc(when)}</h2><p class="rl-line">${esc(line)}</p>
+      <dl class="rl-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="a-num">${esc(v)}</dd></div>`).join('')}</dl>
+      <div class="rl-btns">${retry ? '<button class="u-btn primary rl-retry">Retry from the checkpoint</button>' : ''}<button class="u-btn rl-go">${retry ? 'Carry on from here' : 'Carry on'}</button></div></div>`;
+    this.show();
+    const items: NavItem[] = [];
+    const r = this.root.querySelector('.rl-retry') as HTMLElement | null;
+    if (r && retry) items.push({ el: r, activate: () => { this.hide(); retry(); } });
+    items.push({ el: this.root.querySelector('.rl-go') as HTMLElement, activate: () => this.hide() });
+    this.setNav(items);
+    requestAnimationFrame(() => this.root.classList.add('on'));
+  }
+  update(dt: number) {
+    if (!this.open) return;
+    this.t += dt;
+    if (this.t < 1.1) return; // the changeover plays out before input counts
+    if (this.auto && this.t > this.auto) { this.hide(); return; }
+    super.update(dt);
+  }
+  // pause and back carry on (never retry by accident)
+  protected back() { this.hide(); }
+}

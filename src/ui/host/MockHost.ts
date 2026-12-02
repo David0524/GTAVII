@@ -411,6 +411,21 @@ export class MockHost implements UiHost {
     collect: () => {},
   };
   stealth() { return this.stealthState; }
+  /** gameplay outcomes.custodyView() shape; the desk sergeant refuses the first envelope so the lab shows the refusal. */
+  custodyState: import('../../shared/uiHost').CustodyView | null = null;
+  private deskTries = 0;
+  custody = {
+    view: () => this.custodyState,
+    release: (how: import('../../shared/uiHost').CustodyRelease, by?: string) => {
+      const c = this.custodyState; if (!c) return false;
+      const o = c.options.find((x) => x.how === how)!;
+      if (how === 'desk' && this.deskTries++ === 0) { c.options = c.options.filter((x) => x.how !== 'desk'); return false; }
+      this.custodyState = null;
+      setTimeout(() => this.emit('released', { lead: c.lead, precinct: c.precinct, how, by, cents: o.cents, finePaid: c.fine, hoursLost: o.hours, propertyBack: o.propertyBack, at: { id: c.precinct, name: 'Midtown South Precinct, W 35 St' } }), 200);
+      return true;
+    },
+  };
+  retryCheckpoint() { this.emit('notify', { kind: 'toast', text: 'Retry from the checkpoint' }); }
   /** lab ?ctx=greet: the greet/antagonize context (alt verb on hold). */
   greet = false;
   touchLog: string[] = [];

@@ -201,6 +201,26 @@ export class CinematicPlayer {
     if (this.t >= this.tl.duration) this.stop(false);
   }
 
+  /** Last pull-in (m) applied to keep a wall or pillar out from between the lens and the subject (the tool shows it). */
+  pulledIn = 0;
+  /**
+   * In-engine camera collision, as a set camera crew would cheat it: if a wall, pillar or floor stands between the
+   * subject (the look point) and the lens, the lens moves in front of it along the same line, keeping the framing's
+   * direction. Hits within 0.35 m of the subject are ignored (the look point may sit in a desk or a doorway).
+   */
+  private unblock(cam: THREE.PerspectiveCamera, look: V3) {
+    this.pulledIn = 0;
+    const ray = this.host.cameraRay; if (!ray) return;
+    const dx = cam.position.x - look[0], dy = cam.position.y - look[1], dz = cam.position.z - look[2], L = Math.hypot(dx, dy, dz);
+    if (L < 0.5) return;
+    const d: V3 = [dx / L, dy / L, dz / L], o: V3 = [look[0] + d[0] * 0.35, look[1] + d[1] * 0.35, look[2] + d[2] * 0.35];
+    const hit = ray(o, d, L - 0.35); if (hit === null) return;
+    const keep = Math.max(0.6, 0.35 + hit - 0.25);
+    if (keep >= L) return;
+    this.pulledIn = L - keep;
+    cam.position.set(look[0] + d[0] * keep, look[1] + d[1] * keep, look[2] + d[2] * keep);
+  }
+
   /** Pose the camera, actors and film layer for the current time. */
   private apply(dt: number) {
     const tl = this.tl!, si = tl.shotIndexAt(this.t), shot = tl.shots[si];
@@ -208,6 +228,7 @@ export class CinematicPlayer {
     const cam = this.cam;
     if (cam) {
       cam.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
+      this.unblock(cam, pose.look);
       cam.up.set(0, 1, 0); cam.lookAt(pose.look[0], pose.look[1], pose.look[2]);
       if (pose.roll) cam.rotateZ((pose.roll * Math.PI) / 180);
       cam.fov = pose.fov; cam.updateProjectionMatrix();

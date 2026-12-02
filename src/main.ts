@@ -35,6 +35,7 @@ import { Bench } from './engine/debug/Bench';
 import { buildReport, mountReportButton, perfSamples } from './engine/debug/PerfReport';
 import { Physics } from './physics/Physics';
 import RAPIER from './shared/rapier';
+import { G, groups } from './shared/physicsGroups';
 import { PlayerController } from './player/PlayerController';
 import { StandInBody, type PlayerBody } from './player/StandInBody';
 import { Party } from './player/Party';
@@ -588,8 +589,9 @@ async function main() {
     },
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
+    cameraRay: (o, d, max) => physics.world.castRay(new RAPIER.Ray({ x: o[0], y: o[1], z: o[2] }, { x: d[0], y: d[1], z: d[2] }), max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(G.PLAYER, G.WORLD))?.timeOfImpact ?? null,
     // cutscenes play the real cast through UI's adapter once the characters factory is up (capsule stand-ins before)
-    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: (x, z) => { const top = heightAt(x, z) + 2.5, d = physics.ray(x, top, z, 0, -1, 0, 4, player.collider); return d === null ? heightAt(x, z) : top - d; } })) : undefined; },
+    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: (x, z) => heightAt(x, z) + SIDEWALK_H })) : undefined; },
     project: (x, y, z) => {
       const v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1) return null;
       const r = view.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
@@ -839,7 +841,9 @@ async function main() {
     }
     if (interiors && (playing || ui.state === 'title' || ui.state === 'cutscene')) {
       // a cutscene builds the interiors around its camera (a scene inside the Corwin plays wherever the player stands)
-      const f = mode === 'onfoot' && ui.state !== 'cutscene' ? player.pos : camera.position;
+      // only when the camera is inside a building (an interior scene): outdoors that would build interiors in view
+      const camIn = ui.state === 'cutscene' && !!interiors.inside(camera.position.x, camera.position.y, camera.position.z);
+      const f = mode === 'onfoot' && !camIn ? player.pos : camera.position;
       interiors.update(dt, f, worldClock, camera);
       interiors.colliders(physics.world);
       if ((insideT -= dt) <= 0) {
