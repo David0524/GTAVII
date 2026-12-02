@@ -38,7 +38,7 @@ STOREFRONTS = [
  ("biz.seoul_star", "fascia", "SEOUL STAR IMPORTS", "Plain white plastic-faced lightbox with red block letters and a small red star; a little yellowed."),
  ("biz.hanyang_house", "window", None, "Window decal frame for a small Korean restaurant: a painted red border and a simple bowl motif; leave the centre empty (renderer sets Hangul and English)."),
  ("biz.ashgrove_trust", "fascia", "ASHGROVE TRUST COMPANY", "Cast bronze letters on polished grey granite, Roman capitals, a bank front; dignified, slightly tarnished."),
- ("biz.baxter_lowe", "roof", "LACY'S", "Giant red rooftop letters on a black steel lattice frame, each letter outlined with incandescent bulbs; a department store crown sign. Not any real store's logo or lettering style: plain bold slab-serif capitals."),
+ ("biz.baxter_lowe", "roof", "MERCY'S", "Giant red rooftop letters on a black steel lattice frame, each letter outlined with incandescent bulbs; a department store crown sign. Not any real store's logo or lettering style: plain bold slab-serif capitals."),
  ("biz.pinsky", "fascia", "PINSKY BROS.", "Black board, white hand-painted block capitals, a wholesale front; faded."),
  ("biz.silverglass", "fascia", "SILVERGLASS LUGGAGE", "Brushed aluminium letters on a maroon board, a painted trunk silhouette at one end."),
  ("biz.ardito", "fascia", "ARDITO NOVELTY CO.", "Bright yellow board with blue circus-style letters, peeling; a cheap novelty shop."),

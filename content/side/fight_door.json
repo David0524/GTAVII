@@ -94,5 +94,10 @@
       }
     }
   ],
-  "marketsNote": "Gameplay betting: openFight at the bookie's odds; fixMarket per 'fixed'. Fighter names match street_text's fight card."
+  "marketsNote": "Gameplay betting: openFight at the bookie's odds; fixMarket per 'fixed'. Fighter names match street_text's fight card.",
+  "start": {
+    "type": "talk",
+    "at": "interior.garden_lobby",
+    "who": "char.augustus_kitt"
+  }
 }

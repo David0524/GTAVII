@@ -90,7 +90,11 @@
       "type": "follow",
       "text": "Follow the firebug to whoever's paying",
       "target": "npc.hired_firebug",
-      "keepWithinM": 70
+      "keepWithinM": 70,
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 31st St & 7th Ave"
+      }
     },
     {
       "id": "o8b",
@@ -194,8 +198,11 @@
   "checkpoints": [
     "o2",
     "o3",
+    "o5",
     "o6",
-    "o8b"
+    "o8",
+    "o8b",
+    "o8c"
   ],
   "rewards": {
     "money": 3500,

@@ -249,13 +249,13 @@
     },
     {
       "id": "biz.baxter_lowe",
-      "name": "Lacy's",
+      "name": "Mercy's",
       "trade": "Department store at Herald Square",
       "where": "loc.herald_sq_store",
       "era": "Invented in place of the real store on Herald Square (a trademark).",
       "sign": [
-        "LACY'S (huge rooftop letters)",
-        "LACY'S · HERALD SQUARE · LUNCH COUNTER · FUR SALON 5"
+        "MERCY'S (huge rooftop letters)",
+        "MERCY'S · HERALD SQUARE · LUNCH COUNTER · FUR SALON 5"
       ],
       "check": "cleared: exact-name search, no real business found",
       "story": true,
@@ -627,14 +627,14 @@
     },
     {
       "id": "biz.kodiak",
-      "name": "Kodiak Color",
+      "name": "Komodo Color",
       "trade": "Film and camera maker (the Grand Central display)",
       "where": "Grand Central, east balcony",
       "era": "Ambient shopfront.",
       "sign": [
-        "KODIAK COLOR · CAPTURE THE CITY"
+        "KOMODO COLOR · CAPTURE THE CITY"
       ],
-      "check": "cleared: exact-name search (Nov 2026), no film or camera brand 'Kodiak Color'; rejected 'Lumachrome' (too close to LomoChrome). The real display's brand and the '-rama' suffix are never used.",
+      "check": "cleared: exact-name search (Nov 2026), no film or camera brand 'Komodo Color'; rejected 'Lumachrome' (too close to LomoChrome). The real display's brand and the '-rama' suffix are never used.",
       "story": false,
       "note": ""
     },
@@ -705,12 +705,12 @@
     },
     {
       "id": "biz.gc_atlas_wire",
-      "name": "Western Onion Telegrams",
+      "name": "Western Reunion Telegrams",
       "trade": "Telegraph office, Grand Central",
       "where": "Grand Central, Main Concourse (south side)",
       "era": "Ambient shopfront.",
       "sign": [
-        "WESTERN ONION · TELEGRAMS · MONEY ORDERS"
+        "WESTERN REUNION · TELEGRAMS · MONEY ORDERS"
       ],
       "check": "descriptive or generic pattern; low risk; not searched",
       "story": false,

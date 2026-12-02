@@ -29,7 +29,7 @@
       "traversal": [
         {
           "move": "crowd_push",
-          "at": "the W 34th St shoppers outside Lacy's",
+          "at": "the W 34th St shoppers outside Mercy's",
           "marker": "tv.w34_crowd"
         },
         {
@@ -86,5 +86,9 @@
   "slice": false,
   "durationMin": 5,
   "heat": 1,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "loc.herald_sq_store"
+  }
 }

@@ -63,7 +63,11 @@
         "pursuers": "radio cars",
         "lights": "brownout: every signal is dark, every crossing a gamble"
       },
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 34th St & 9th Ave (half way to 39th & Ninth)"
+      }
     },
     {
       "id": "o4",
@@ -158,6 +162,7 @@
   ],
   "checkpoints": [
     "o2",
+    "o3",
     "o4",
     "o6",
     "o7",

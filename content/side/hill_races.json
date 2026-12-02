@@ -142,5 +142,9 @@
       "note": "BIG JOB ($5,000 pot). Heat 3: the heir's father calls the precinct."
     }
   ],
-  "marketsNote": "Gameplay betting: openStreetBet; settles on the race result. Pots in cents."
+  "marketsNote": "Gameplay betting: openStreetBet; settles on the race result. Pots in cents.",
+  "start": {
+    "type": "auto",
+    "at": "loc.steakhouse"
+  }
 }

@@ -70,5 +70,10 @@
   ],
   "durationMin": 30,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "interior.velvet_moon_lobby",
+    "who": "char.albertine_cho"
+  }
 }

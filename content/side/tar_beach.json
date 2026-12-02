@@ -100,5 +100,9 @@
   "slice": false,
   "durationMin": 8,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 32nd St & 8th Ave"
+  }
 }

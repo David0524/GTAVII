@@ -72,5 +72,9 @@
   "slice": false,
   "durationMin": 15,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "system",
+    "by": "activity.brownout_relief"
+  }
 }

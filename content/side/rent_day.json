@@ -65,5 +65,10 @@
   "slice": false,
   "durationMin": 20,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "interior.varelas_office",
+    "who": "char.eleni_varelas"
+  }
 }

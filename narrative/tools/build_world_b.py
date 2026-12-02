@@ -175,7 +175,7 @@ dress = {"_note": "Dressing and ambient text for enterable interiors, per act. '
     "text": ["LISLE & ASSOCIATES", "(If B1) SEALED — BY ORDER OF THE SPECIAL PROSECUTOR"], "people": ["char.howard_lisle", "char.marjorie_kell"],
     "sound": "A ticking clock, the typewriter, then silence"},
    {"interior": "interior.herald_lunch_counter", "props": ["U-shaped counter", "chrome stools", "pie stands", "the fur salon sign upstairs"],
-    "text": ["LACY'S — LUNCH COUNTER", "TODAY: TUNA MELT 95¢"], "people": ["char.ruth_calloway", "npc.lunch_counter_regular", "npc.shopper"],
+    "text": ["MERCY'S — LUNCH COUNTER", "TODAY: TUNA MELT 95¢"], "people": ["char.ruth_calloway", "npc.lunch_counter_regular", "npc.shopper"],
     "sound": "Store announcements, cash registers, a milkshake mixer"}]}}
 (C / "radio.json").write_text(json.dumps(radio, ensure_ascii=False, indent=2) + "\n")
 (C / "street_text.json").write_text(json.dumps(street, ensure_ascii=False, indent=2) + "\n")

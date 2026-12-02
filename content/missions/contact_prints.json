@@ -59,7 +59,8 @@
         "items": [
           "item.print_brannock_2"
         ]
-      }
+      },
+      "avoidSpottedM": 12
     },
     {
       "id": "o4",
@@ -85,7 +86,8 @@
         "items": [
           "item.print_wurtz_ricky"
         ]
-      }
+      },
+      "avoidSpottedM": 15
     },
     {
       "id": "o6b",

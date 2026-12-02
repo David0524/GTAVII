@@ -58,5 +58,9 @@
   "slice": true,
   "durationMin": 20,
   "heat": 1,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 41st St & 9th Ave"
+  }
 }

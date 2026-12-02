@@ -71,5 +71,9 @@
   ],
   "durationMin": 25,
   "heat": 1,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 33rd St & 8th Ave"
+  }
 }

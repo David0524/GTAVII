@@ -282,6 +282,15 @@ def main():
         if f.name == "side_content.json": continue
         sp = jl(f); sw = sp.get("id", f.name)
         if sp.get("kind") != "side": E(f"{sw}: kind must be 'side'")
+        st = sp.get("start")
+        if not st: E(f"{sw}: no start block")
+        elif st.get("type") == "system":
+            if st.get("by") not in {a["id"] for a in jl(C / "activities.json")["activities"]}: E(f"{sw}: start.by {st.get('by')} is not an activity")
+        elif st.get("type") not in ("auto", "talk", "enter_interior"): E(f"{sw}: bad start.type {st.get('type')}")
+        else:
+            loc_ok(f"{sw}.start", st["at"])
+            if st.get("who") and st["who"] not in cast: E(f"{sw}: start.who {st['who']} unknown")
+            if st["type"] == "enter_interior" and not st["at"].startswith("interior."): E(f"{sw}: enter_interior needs an interior id")
         oids = [o["id"] for o in sp.get("objectives", [])]
         if not oids: E(f"{sw}: no objectives")
         for o in sp.get("objectives", []):

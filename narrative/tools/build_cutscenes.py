@@ -107,7 +107,7 @@ CUTS += [
  {"id": "cut.m12_lunch_counter", "mission": "mission.lunch_counter", "before": "o2", "time": "12:40", "date": "1974-07-15", "skippable": True,
   "logline": "Branch A. A prosecutor with an egg-salad sandwich asks a bagman to be audible. Delphine, two stools down, hears all of it.",
   "shots": [
-   shot("s1", "wide", 28, "slow track along the counter", "Lacy's lunch counter at the lunch rush: shoppers, a cook at the griddle, a long chrome counter", "Calloway two stools from the end, accordion file at her elbow; Delphine two stools further, a coffee and a newspaper", ["Plant Delphine in the background before Teddy sits"], 6,
+   shot("s1", "wide", 28, "slow track along the counter", "Mercy's lunch counter at the lunch rush: shoppers, a cook at the griddle, a long chrome counter", "Calloway two stools from the end, accordion file at her elbow; Delphine two stools further, a coffee and a newspaper", ["Plant Delphine in the background before Teddy sits"], 6,
         audio=["griddle", "cash register", "a store announcement for the fur sale"], light="flat fluorescent, chrome highlights"),
    shot("s2", "two-shot", 50, "static", "Calloway and Teddy at the counter, eyes forward", "", ["l1–l3"], 9, dlg=["dlg.m12_calloway#l1", "dlg.m12_calloway#l2", "dlg.m12_calloway#l3"]),
    shot("s3", "close", 85, "static", "Calloway, quiet and exact", "", ["l4–l6"], 10, dlg=["dlg.m12_calloway#l4", "dlg.m12_calloway#l5", "dlg.m12_calloway#l6"]),

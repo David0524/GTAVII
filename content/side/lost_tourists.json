@@ -58,5 +58,9 @@
   "slice": false,
   "durationMin": 5,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 33rd St & 7th Ave"
+  }
 }

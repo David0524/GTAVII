@@ -46,5 +46,9 @@
   "slice": true,
   "durationMin": 20,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "system",
+    "by": "activity.postcards"
+  }
 }

@@ -58,5 +58,10 @@
   "slice": false,
   "durationMin": 10,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "loc.baek_wholesale",
+    "who": "char.mi_sook_baek"
+  }
 }

@@ -68,5 +68,10 @@
   ],
   "durationMin": 20,
   "heat": 1,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "interior.herald_sq_station",
+    "who": "char.rizo_147"
+  }
 }

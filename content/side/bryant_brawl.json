@@ -64,5 +64,9 @@
   "slice": false,
   "durationMin": 6,
   "heat": 1,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "loc.bryant_park"
+  }
 }

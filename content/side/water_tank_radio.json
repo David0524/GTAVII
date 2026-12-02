@@ -57,5 +57,9 @@
   "slice": false,
   "durationMin": 15,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 36th St & 9th Ave"
+  }
 }

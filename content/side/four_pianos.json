@@ -70,5 +70,10 @@
   ],
   "durationMin": 25,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "W 35th St & 8th Ave",
+    "who": "char.janos_tibor"
+  }
 }

@@ -109,5 +109,9 @@
   "vsReference": "vs RDR2 strangers: a comic street dispute with a melancholy truth underneath. Match: the brothers' path and the shared-umbrella ending. Short of: no follow-up scene. Plan: the shared cart shows up at the Labor Day finale crowd.",
   "durationMin": 10,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 34th St & 6th Ave"
+  }
 }

@@ -85,5 +85,9 @@
   "heat": 1,
   "discoveryNotify": "silent",
   "twist": "Variant pool: (1) a plain commuter's wallet; (2) the wallet belongs to one of Wurtz's plainclothes men and is fat with pad money: return it and he owes you, keep it and you're marked; (3) the 'pickpocket' is lifting it back from a con man who rolled him. Each variant is one encounter roll, so the systemic chase never repeats its point.",
-  "vsReference": "vs GTA V random events: same verb (chase, tackle), different moral payload per roll."
+  "vsReference": "vs GTA V random events: same verb (chase, tackle), different moral payload per roll.",
+  "start": {
+    "type": "auto",
+    "at": "interior.penn_ind_platform"
+  }
 }

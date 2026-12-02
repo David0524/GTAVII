@@ -52,7 +52,11 @@
       "to": "loc.hotel_pennsylvania",
       "text": "Pay Claudette, Hotel Pennsylvania",
       "note": "Staff entrance on W 33rd St. On foot down Eighth Ave.",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "8th Ave & W 36th St"
+      }
     },
     {
       "id": "o3",

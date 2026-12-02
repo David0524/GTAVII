@@ -229,7 +229,7 @@
       "id": "interior.herald_lunch_counter",
       "address": "W 34th St & Broadway",
       "facade": "avenue",
-      "name": "Lacy's, lunch counter",
+      "name": "Mercy's, lunch counter",
       "kind": "diner",
       "hours": [
         "00:00",
@@ -757,13 +757,13 @@
         "four-faced clock over the information booth",
         "departures board (split-flap)",
         "ticket windows",
-        "the Kodiak Color Window (giant backlit photo display, east balcony)",
+        "the Komodo Color Window (giant backlit photo display, east balcony)",
         "benches",
         "redcaps' stand",
         "newsstands"
       ],
       "usedBy": "mission.flip (M24), side.whispering_corner, trigger.enc_platform_dip (concourse variant)",
-      "note": "Real public place; plain place name. The real photo display's brand is never used: ours is the Kodiak Color Window.",
+      "note": "Real public place; plain place name. The real photo display's brand is never used: ours is the Komodo Color Window.",
       "tenants": [
         "biz.gc_trackside_news",
         "biz.gc_gate_shine",

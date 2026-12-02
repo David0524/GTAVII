@@ -107,5 +107,9 @@
   "vsReference": "vs GTA V/VI strangers: a simple job turns into a moral choice with a twist about who's behind it. Match: the collector is family, and the choice changes the cart's life on Eighth. Short of: consequences are local only. Plan: Vito reappears in Act 3 on whichever path you chose.",
   "durationMin": 18,
   "heat": 2,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 23rd St & 8th Ave"
+  }
 }

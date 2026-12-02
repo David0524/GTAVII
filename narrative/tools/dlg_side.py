@@ -188,7 +188,7 @@ s("dlg.side_whispering_corner_3", "Thursday, 17:40, the whispering arches. The p
 VC = VP = VL = VN = "npc.cart_vendor"
 s("dlg.side_vendor_tipsters_1", "Big Cyrus's cart, 34th & Seventh. Steam, onions.",
   (VC, "easy", "Thirty-five cents. For a dollar, I'll tell you what I saw this morning."),
-  (VC, "low", "Two plainclothes on the Lacy's corner since nine. They're not shopping."),
+  (VC, "low", "Two plainclothes on the Mercy's corner since nine. They're not shopping."),
   (VC, "wry", "Come back next week. I see everything from behind this umbrella."))
 s("dlg.side_vendor_tipsters_2", "Peppy's cart, the Bryant Park edge of 42nd St.",
   (VP, "brisk", "Salt or no salt? Tip's free if you carry my propane up from Sixth."),

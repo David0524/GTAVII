@@ -582,6 +582,17 @@
       ],
       "world": "Dominick buys the corner; free franks at his cart.",
       "notes": "2 Dec 2026."
+    },
+    {
+      "id": "flag.five_am_race_lost",
+      "setBy": [
+        "mission.five_am"
+      ],
+      "readBy": [
+        "mission.five_am"
+      ],
+      "world": "",
+      "notes": "Set when the Carriers' truck wins the dawn race (o2c race.onLose); gates the o2d brawl to take Moretti's envelope back."
     }
   ]
 }

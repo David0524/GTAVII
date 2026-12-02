@@ -315,7 +315,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Everybody gets paid. That's not corruption, my friend. That's payroll.”
   - “I bought a building. Nobody told me there were people in it.”
 - **Home:** The Varelas apartment building, Madison Ave & E 37th St
-- **Haunts:** The Iron Gate Chop House, W 36th St & 7th Ave (His corner table at lunch; the waiters know his order); Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St (Trade dinners in the ballroom; deals in the lobby); Lacy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway (The fur salon, his most important customer); Lisle & Associates, 11th floor, 5th Ave & W 36th St (Where he signs things he doesn't read); Kafeneio Kastoria (coffeehouse), W 29th St & 8th Ave (Backgammon with men who knew him as a nailer)
+- **Haunts:** The Iron Gate Chop House, W 36th St & 7th Ave (His corner table at lunch; the waiters know his order); Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St (Trade dinners in the ballroom; deals in the lobby); Mercy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway (The fur salon, his most important customer); Lisle & Associates, 11th floor, 5th Ave & W 36th St (Where he signs things he doesn't read); Kafeneio Kastoria (coffeehouse), W 29th St & 8th Ave (Backgammon with men who knew him as a nailer)
 - **Daily schedule (weekday):**
   - 23:00–07:30 · home · The Varelas apartment building, Madison Ave & E 37th St — Madison Ave & E 37th St, doorman Cas Wojcik
   - 07:30–08:30 · commute · Madison Ave & E 34th St — Drives in himself
@@ -456,11 +456,11 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Everybody in your building is a witness. Most just don't know it yet.”
   - “I have a budget for coffee and a budget for you. Guess which is bigger.”
 - **Home:** off map
-- **Haunts:** Lacy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway (Lunch-counter meets; crowds hide conversations); 5th Ave & W 36th St (Parked surveillance across from Lisle's office); Public Library, Fifth Ave main branch, 5th Ave & W 41st St (Reads property records in the reading room)
+- **Haunts:** Mercy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway (Lunch-counter meets; crowds hide conversations); 5th Ave & W 36th St (Parked surveillance across from Lisle's office); Public Library, Fifth Ave main branch, 5th Ave & W 41st St (Reads property records in the reading room)
 - **Daily schedule (weekday):**
   - 20:00–08:00 · home · off map
   - 08:00–12:30 · work · off map — Office downtown
-  - 12:30–13:30 · eat · Lacy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway
+  - 12:30–13:30 · eat · Mercy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway
   - 13:30–17:00 · work · Public Library, Fifth Ave main branch, 5th Ave & W 41st St
   - 17:00–20:00 · work · 5th Ave & W 36th St — Watching Lisle's door
 - **Relationships:** Teodoro “Teddy” Arce (recruits, +1); Howard Lisle (hunts, -3); Ray Bauer (runs informant, +0); Ptl. Luis Navarro (ally, +1); Nikos “Nick” Varelas (offers deal, +0); Nora Finch (rival, -1)

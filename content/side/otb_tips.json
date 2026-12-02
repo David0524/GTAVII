@@ -103,5 +103,9 @@
       }
     }
   ],
-  "marketsNote": "Gameplay betting (5ffa6ad): openRace + placeBet; fixMarket for tips marked fixed. Horse names are invented."
+  "marketsNote": "Gameplay betting (5ffa6ad): openRace + placeBet; fixMarket for tips marked fixed. Horse names are invented.",
+  "start": {
+    "type": "system",
+    "by": "activity.cab_fares"
+  }
 }

@@ -153,7 +153,11 @@
       "text": "Box to Hanyang House, W 32nd St",
       "item": "item.club_shoebox",
       "to": "interior.hanyang_house",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 26th St & 7th Ave"
+      }
     },
     {
       "id": "o10",

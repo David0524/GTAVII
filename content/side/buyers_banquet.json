@@ -236,5 +236,10 @@
       "watchers": "all seated guests (public room)",
       "onSpotted": "continue with a scene, not a fail: the scuffle is seen, Lindqvist leaves early, and the fall orders come in at half (rewards scaled 0.5). Mobile-friendly; the night isn't lost."
     }
+  },
+  "start": {
+    "type": "talk",
+    "at": "interior.pennsylvania_ballroom",
+    "who": "char.eleni_varelas"
   }
 }

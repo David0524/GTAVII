@@ -63,5 +63,6 @@ def apply(missions, dialogue_speakers=None):
         m["fail"] = keep + STANDARD_FAILS
         import pay as _pay; _pay.apply_one(m)
         import traversal as _tv; _tv.apply_mission(m)
+        import pacing as _pc; _pc.apply_one(m)  # gameplay audit pass (2 Dec); remove to revert
         m["conventions"] = "FEATURE_AUDIT 'Mission conventions': cop kills feed heat only; 'Lose the police' gates on requireNoHeat objectives; fail only for standard reasons."
     return missions

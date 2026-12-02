@@ -69,5 +69,10 @@
   ],
   "durationMin": 15,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "W 34th St & Broadway",
+    "who": "char.obadiah_vane"
+  }
 }

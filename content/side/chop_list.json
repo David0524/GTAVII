@@ -66,5 +66,9 @@
   "slice": false,
   "durationMin": 35,
   "heat": 3,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "enter_interior",
+    "at": "interior.dukes_garage"
+  }
 }
