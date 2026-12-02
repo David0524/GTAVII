@@ -61,14 +61,20 @@
         "atProgress": 0.5,
         "at": "Fifth Ave & W 34th St"
       },
-      "avoidSpottedM": 10
+      "avoidSpottedM": 10,
+      "teach": [
+        "crouch"
+      ]
     },
     {
       "id": "o4",
       "type": "photo",
       "subject": "char.howard_lisle",
       "minScreenFraction": 0.08,
-      "text": "Photograph Lisle at the counter"
+      "text": "Photograph Lisle at the counter",
+      "teach": [
+        "photo"
+      ]
     },
     {
       "id": "o5",

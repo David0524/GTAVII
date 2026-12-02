@@ -147,6 +147,34 @@ a("npc.pigeon_flock", "critter", ["#8C8C8C", "#4B0082"], "Pigeons: flocks that b
 a("npc.film_ad", "worker", ["#000000", "#FFD700"], "Film crew first A.D.: headset, bullhorn, clipboard, sunburn.", ["bullhorn", "clipboard"], s(("16:00", "05:00", "NIGHT RATE shoot, W 41st St", "work")), 0.0, 0.1, "barks.film_pa", scripted=True)
 a("npc.ticker_editor", "worker", ["#FFFFFF", "#696969"], "Tabloid night photo editor: rolled sleeves, green eyeshade, a phone in each hand.", ["phone"], s(("20:00", "06:00", "The Daily Ticker bureau, W 26th St", "work")), 0.0, 0.0, None, scripted=True)
 
+# Combat stats for gameplay's combat-objective driver (onboarding audit, 2 Dec 2026).
+# weapon: the default, from content/items/weapons.json. A mission's combat `weapons` overrides it for that fight.
+# hp: 100 = an average adult man. nerve 0-1: how much punishment before he flees or gives up (low = folds fast).
+# surrender: whether he drops the weapon and gives up when his nerve breaks; Teddy's non-lethal path needs this.
+COMBAT = {
+    "npc.stickup_man":    {"weapon": "item.boone_22_parlor", "hp": 80, "nerve": 0.25, "surrender": True,
+                           "style": "Desperate amateur: waves the gun, shouts, fires wild if rushed. Disarmable after one stagger."},
+    "npc.prentiss_mover": {"weapon": "item.crowbar", "hp": 110, "nerve": 0.45, "surrender": True,
+                           "style": "Hired heavy: slow wide swings, works in pairs, quits when his partner goes down."},
+    "npc.carrier_muscle": {"weapon": "item.tire_iron", "hp": 120, "nerve": 0.55, "surrender": True,
+                           "style": "Truck-dock brawler: grabs and shoves, heavy overhead swing telegraphed. Backs off to the truck."},
+    "npc.lonnie_crew":    {"weapon": "item.straight_razor", "hp": 90, "nerve": 0.5, "surrender": False,
+                           "style": "Fast and dirty: feints, slashes, runs into the crowd when hurt. Pulls an Akers .25 in firefights."},
+    "npc.lisle_driver":   {"weapon": "item.lyle_brandt_45_commissioner", "hp": 130, "nerve": 0.8, "surrender": False,
+                           "style": "Professional: takes cover, fires in pairs, flanks. Rarely breaks."},
+    "npc.plainclothes":   {"weapon": "item.revolver_service", "hp": 110, "nerve": 0.7, "surrender": False,
+                           "style": "Police-trained: cover, calls for help, won't chase alone. Killing one is heat only."},
+    "npc.night_watchman": {"weapon": "item.nightstick", "hp": 90, "nerve": 0.3, "surrender": True,
+                           "style": "Old and underpaid: shouts first, blows a whistle, gives up at the first real hit."},
+    "npc.hired_firebug":  {"weapon": "item.mercer_38_pocketbook", "hp": 90, "nerve": 0.35, "surrender": True,
+                           "style": "Arsonist, not a fighter: fires and runs for the exit."},
+    "npc.brownout_looter": {"weapon": "item.bat", "hp": 90, "nerve": 0.2, "surrender": True,
+                           "style": "Opportunist in the dark: breaks off the moment he's resisted."},
+}
+for x in A:
+    if x["id"] in COMBAT:
+        x["combat"] = COMBAT[x["id"]]
+assert set(COMBAT) <= {x["id"] for x in A}, set(COMBAT) - {x["id"] for x in A}
 for x in A:
     (OUT / f"{x['id'].split('.', 1)[1]}.json").write_text(json.dumps(x, ensure_ascii=False, indent=2) + "\n")
 print(len(A), "archetypes")

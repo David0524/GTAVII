@@ -593,6 +593,28 @@
       ],
       "world": "",
       "notes": "Set when the Carriers' truck wins the dawn race (o2c race.onLose); gates the o2d brawl to take Moretti's envelope back."
+    },
+    {
+      "id": "flag.m01_witness_called",
+      "setBy": [
+        "mission.dusk_on_broadway"
+      ],
+      "readBy": [
+        "dlg.m01_stickup_after"
+      ],
+      "world": "Lefkowitz reached the Broadway call box: a precinct report describes the Corwin's night clerk; a radio car rolled by.",
+      "notes": "Onboarding audit (2 Dec): M1 o7b."
+    },
+    {
+      "id": "flag.m01_witness_stopped",
+      "setBy": [
+        "mission.dusk_on_broadway"
+      ],
+      "readBy": [
+        "dlg.m01_stickup_after"
+      ],
+      "world": "Teddy stopped Lefkowitz before the call box: no report.",
+      "notes": "Onboarding audit (2 Dec): M1 o7b."
     }
   ]
 }

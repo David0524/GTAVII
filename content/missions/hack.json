@@ -44,7 +44,10 @@
       "id": "o2",
       "type": "enter_vehicle",
       "vehicle": "vehicle_role.cab",
-      "text": "Get in Delroy's cab"
+      "text": "Get in Delroy's cab",
+      "teach": [
+        "enter_car"
+      ]
     },
     {
       "id": "o3",
@@ -52,7 +55,10 @@
       "to": "W 23rd St & 7th Ave",
       "radius": 20,
       "text": "Fare: down Seventh to 23rd St",
-      "hint": "Seventh runs downtown. Straight shot."
+      "hint": "Seventh runs downtown. Straight shot.",
+      "teach": [
+        "drive"
+      ]
     },
     {
       "id": "o4",

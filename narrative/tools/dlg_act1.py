@@ -262,11 +262,14 @@ S("dlg.m09_concourse", "M9 o10. Penn Station concourse, under the Garden. Firewo
   {"id": "l_end2", "speaker": T, "emotion": "warm", "text": "Teddy. Happy Fourth, Delphine."})
 
 # ---------------- COMBAT REWORK additions (26 Nov 2026)
-S("dlg.m01_stickup_after", "M1 o8. After the stick-up at the desk. A resident ran for the police call box on Broadway.",
-  (ODE, "shaken", "Mr. Arce. Mr. Lefkowitz ran for the call box. In his slippers."),
-  (T, "inner", "Call box on the corner. Somebody gives a description. A report gets written. Mine."),
-  (T, "flat", "He was a trucker out of work, Mrs. Pruitt. He'll sleep it off at Midtown Central."),
-  (ODE, "dry", "And you'll sleep it off behind the glass. Here. The master keys. Manny forgot them."))
+S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b). Branches on whether Lefkowitz reached the call box.",
+  {"id": "l1", "speaker": ODE, "emotion": "shaken", "text": "Mr. Lefkowitz made the call box. In his slippers. He's proud of himself.", "if": "flag.m01_witness_called"},
+  {"id": "l2", "speaker": T, "emotion": "inner", "text": "Call box on the corner. Somebody gives a description. A report gets written. Mine.", "if": "flag.m01_witness_called"},
+  {"id": "l1s", "speaker": ODE, "emotion": "dry", "text": "You caught Mr. Lefkowitz in his slippers. He'll tell it at breakfast instead.", "if": "flag.m01_witness_stopped"},
+  {"id": "l2s", "speaker": T, "emotion": "inner", "text": "No call box, no description, no report. Tonight. A witness is a clock.", "if": "flag.m01_witness_stopped"},
+  {"id": "l3", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. He'll sleep it off at Midtown Central.", "if": "flag.m01_witness_called"},
+  {"id": "l3s", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. I put him on the crosstown bus. Minus the gun.", "if": "flag.m01_witness_stopped"},
+  {"id": "l4", "speaker": ODE, "emotion": "dry", "text": "And you'll sleep it off behind the glass. Here. The master keys. Manny forgot them."})
 S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 'movers' have been thrown down the stairs.",
   (HOL, "cheerful", "Shipmate! Two of 'em! Like the old days in Marseille!"),
   (T, "breathless", "They said they were moving your furniture, Mr. Hollis."),

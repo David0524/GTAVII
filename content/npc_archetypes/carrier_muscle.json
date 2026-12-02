@@ -23,5 +23,12 @@
   },
   "barks": "barks.street_tough",
   "scripted": true,
-  "note": "M4 brawl."
+  "note": "M4 brawl.",
+  "combat": {
+    "weapon": "item.tire_iron",
+    "hp": 120,
+    "nerve": 0.55,
+    "surrender": true,
+    "style": "Truck-dock brawler: grabs and shoves, heavy overhead swing telegraphed. Backs off to the truck."
+  }
 }

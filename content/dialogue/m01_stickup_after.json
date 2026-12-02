@@ -1,24 +1,48 @@
 {
   "id": "dlg.m01_stickup_after",
-  "context": "M1 o8. After the stick-up at the desk. A resident ran for the police call box on Broadway.",
+  "context": "M1 o8. After the stick-up and the witness run (o7b). Branches on whether Lefkowitz reached the call box.",
   "lines": [
     {
       "id": "l1",
       "speaker": "char.odessa_pruitt",
       "emotion": "shaken",
-      "text": "Mr. Arce. Mr. Lefkowitz ran for the call box. In his slippers."
+      "text": "Mr. Lefkowitz made the call box. In his slippers. He's proud of himself.",
+      "if": "flag.m01_witness_called"
     },
     {
       "id": "l2",
       "speaker": "char.teddy_arce",
       "emotion": "inner",
-      "text": "Call box on the corner. Somebody gives a description. A report gets written. Mine."
+      "text": "Call box on the corner. Somebody gives a description. A report gets written. Mine.",
+      "if": "flag.m01_witness_called"
+    },
+    {
+      "id": "l1s",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "dry",
+      "text": "You caught Mr. Lefkowitz in his slippers. He'll tell it at breakfast instead.",
+      "if": "flag.m01_witness_stopped"
+    },
+    {
+      "id": "l2s",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "No call box, no description, no report. Tonight. A witness is a clock.",
+      "if": "flag.m01_witness_stopped"
     },
     {
       "id": "l3",
       "speaker": "char.teddy_arce",
       "emotion": "flat",
-      "text": "He was a trucker out of work, Mrs. Pruitt. He'll sleep it off at Midtown Central."
+      "text": "He was a trucker out of work, Mrs. Pruitt. He'll sleep it off at Midtown Central.",
+      "if": "flag.m01_witness_called"
+    },
+    {
+      "id": "l3s",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "He was a trucker out of work, Mrs. Pruitt. I put him on the crosstown bus. Minus the gun.",
+      "if": "flag.m01_witness_stopped"
     },
     {
       "id": "l4",

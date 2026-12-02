@@ -177,6 +177,25 @@ shops = {"_note": "Shops and 1974 prices (narrative content; Gameplay builds the
   {"id": "shop.drugstore_34", "name": "All-night drugstore", "at": "W 34th St & 7th Ave", "type": "drugstore", "sells": ["item.first_aid", "item.aspirin", "item.film_pack"], "check": GEN},
   {"id": "shop.liquor_9th", "name": "Ninth Avenue Wines & Liquors", "at": "W 38th St & 9th Ave", "type": "liquor", "sells": ["bottle of rye $4.50", "bottle of wine $2.50", "item.ice"], "check": GEN},
   {"id": "shop.gun_shop_38", "name": "Wexler Sporting Arms (licensed)", "at": "W 38th St & 8th Ave", "type": "guns", "sells": ["item.revolver_service", "item.ferrante_12_farmhand", "item.hartwell_30_longshot", "ammo"], "check": WEAK, "note": "A licensed dealer; New York's strict permit law is flavour (a permit card is needed)."}]}
+# Counter keepers and greetings (engine ask via gameplay, 2 Dec 2026): `keeper` is a display name, `greeting` one line
+# the keeper says when the shop UI opens. Invented people; adults; no brands.
+KEEPERS = {
+  "shop.royal_cafeteria": ("Sal at the steam table", "Tray's on the left, hon. Coffee's on the house if you don't complain."),
+  "shop.fifth_ave_luncheonette": ("Mrs. Halloran", "Sit anywhere that isn't sticky. Tuna's fresh. Fresh-ish."),
+  "shop.penny_lantern": ("Stavros", "Night owl special till four. Eggs any way, as long as it's scrambled."),
+  "shop.baxter_lowe_menswear": ("Mr. Feeney, menswear", "Sir looks like a forty-two long who's been wearing a forty."),
+  "shop.eighth_ave_outlet": ("Rudy", "Everything on the rack is a bargain. Some of it was even made this year."),
+  "shop.eighth_ave_loan": ("Mr. Shapiro", "Buying or selling? Either way, I'm the one who sets the price."),
+  "shop.krause_hardware": ("Otto Krause", "Ja, ja. Tell me what's broken. Everything in this city is broken."),
+  "shop.newsstand_herald": ("Mickey", "Paper's fifteen cents, token's thirty-five, directions are free and wrong."),
+  "shop.drugstore_34": ("Mr. Ruiz, pharmacist", "Aspirin, bandages, film. Whatever happened, I didn't see it."),
+  "shop.liquor_9th": ("Danny", "Ice in the back, rye on the shelf. Cash only, no long stories."),
+  "shop.gun_shop_38": ("Mr. Wexler", "Permit card first, please. Then we talk like gentlemen."),
+}
+for _s in shops["shops"]:
+    _k = KEEPERS[_s["id"]]
+    assert len(_k[1]) <= 90, _k
+    _s["keeper"], _s["greeting"] = _k
 W("shops.json", shops)
 
 # ------------------------------------------------------------------ crews and territories (all adults; multi-ethnic; defined by trade)

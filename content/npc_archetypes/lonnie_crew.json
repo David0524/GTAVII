@@ -21,5 +21,12 @@
   },
   "barks": "barks.street_tough",
   "scripted": true,
-  "note": "No combat required (mobile rule). Escapes are solved by routes."
+  "note": "No combat required (mobile rule). Escapes are solved by routes.",
+  "combat": {
+    "weapon": "item.straight_razor",
+    "hp": 90,
+    "nerve": 0.5,
+    "surrender": false,
+    "style": "Fast and dirty: feints, slashes, runs into the crowd when hurt. Pulls an Akers .25 in firefights."
+  }
 }

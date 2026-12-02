@@ -25,5 +25,12 @@
   },
   "barks": "barks.plainclothes",
   "scripted": false,
-  "note": "Act 2 density +50% (N3 §7)."
+  "note": "Act 2 density +50% (N3 §7).",
+  "combat": {
+    "weapon": "item.revolver_service",
+    "hp": 110,
+    "nerve": 0.7,
+    "surrender": false,
+    "style": "Police-trained: cover, calls for help, won't chase alone. Killing one is heat only."
+  }
 }
