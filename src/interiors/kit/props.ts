@@ -176,7 +176,7 @@ export function stoolsAlong(k: Kit, x0: number, z: number, x1: number, step = 0.
 /** Wall shelving unit with procedural goods (cans, boxes, bottles) across `len`, depth d, facing -z of frame. */
 export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: number; levels?: number; goods?: 'cans' | 'bottles' | 'boxes' | 'mixed' | 'shoes' | 'folded' | 'hardware' | 'jars'; mat?: Mat; fill?: number } = {}) {
   const h = o.h ?? 2.1, d = o.d ?? 0.4, lv = o.levels ?? 5, mat = o.mat ?? M.woodDark, goods = o.goods ?? 'mixed', fill = o.fill ?? 0.85;
-  pbox(k, f, 0, 0, 0, len, h, 0.03 + d, mat, { faces: F.NZ | F.PY | F.NX | F.PX, collide: true, occlude: true });
+  pbox(k, f, 0, 0, 0, len, h, 0.03 + d, mat, { faces: F.PZ | F.PY | F.NX | F.PX, collide: true, occlude: true });
   const r = k.rng;
   for (let l = 0; l < lv; l++) {
     const y = 0.12 + (l * (h - 0.25)) / lv;

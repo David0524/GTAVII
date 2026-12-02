@@ -163,17 +163,20 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   k.door(`${u.id}:street`, dt - dw / 2, 0, doorZ + 0.03, dw, doorH, 0, -1, { street: true, glazed: true, locked: u.locked, cellA: main, cellB: -1, mat: c.era === 'modern' ? tint(M.chrome, '#a8a49a') : M.woodDark });
   k.marker('spawn', dt, 0, doorZ + 1.2, 'entry');
   // room shell (facade wall built above)
-  k.room(x0, z0, x1, zb, 0, H, { floor, wall, ceiling: ceil }, {}, { skip: ['z0', ...(backDepth > 0 ? ['z1' as const] : [])] });
+  // architecture layer: pre-war shops get a dado (tile for food, beadboard or panelled wainscot elsewhere)
+  const dado = c.era === 'modern' ? undefined : (['diner', 'deli', 'bakery', 'butcher', 'luncheonette', 'bar'] as string[]).includes(kind) ? (r.chance(0.5) ? M.subway : tint(M.hexWhite, '#d8d0bc')) : r.chance(0.75) ? (r.chance(0.5) ? M.paneling : tint(M.panelingLight, '#8a6a48')) : undefined;
+  k.room(x0, z0, x1, zb, 0, H, { floor, wall, ceiling: ceil }, {}, { skip: ['z0', ...(backDepth > 0 ? ['z1' as const] : [])], dado });
   // side walls between facade and z0 (wall thickness strip) closed by the party walls already
   k.floor(x0, 0.0, a0, z0, 0, floor); k.floor(a1, 0.0, x1, z0, 0, floor);
   k.ceiling(x0, 0, x1, z0, H, ceil);
-  if (c.era !== 'modern') for (const [xa, xb] of [[x0, x1]]) { k.baseboard(xa, zb, xa, z0, 1, 0); k.baseboard(xb, z0, xb, zb, -1, 0); }
+  // (baseboards now come from room()'s architecture layer)
   let backCell: number | null = null, backDoorX: number | null = null;
   if (backDepth > 0) {
     const bdx = r.chance(0.5) ? x0 + 0.5 : x1 - 1.4; backDoorX = bdx + 0.45;
     const bop: Opening = { s0: x1 - (bdx + 0.9), s1: x1 - bdx, y0: 0, y1: 2.1, depth: 0.12 };
     // partition, visible both sides
     k.wall(x1, zb, x0, zb, 0, H, wall, 1, [bop]);
+    k.trimEdge(x1, zb, x0, zb, 0, H, [bop], wall, dado, false);
     backCell = k.cell('back', [x0, 0, zb + 0.12, x1, H, z1], 0);
     k.wall(x0, zb + 0.12, x1, zb + 0.12, 0, H, M.plasterCream, 1, [{ s0: bdx - x0, s1: bdx - x0 + 0.9, y0: 0, y1: 2.1 }], { collide: false });
     k.room(x0, zb + 0.12, x1, z1, 0, H, { floor: M.concrete, wall: r.pick([M.plasterCream, M.brickPainted, M.brick]), ceiling: M.ceilingPlaster }, {}, { skip: ['z0'] });
