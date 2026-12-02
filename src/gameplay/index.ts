@@ -512,6 +512,10 @@ export class Gameplay {
     if (this.reg.weapon(this.pc.weapon).class !== 'melee') T.need('lock_on');
     if (this.droppedGuns.some((g) => Math.hypot(g.x - pos[0], g.z - pos[2]) < 4)) T.need('pick_up');
     // what the context button would offer: cover, and a ped's alternate verb
+    for (const w of this.witnesses.list.values()) {
+      if (w.perp !== p.id || w.state !== 'toReport' || this.witnessCaught.has(w.ped)) continue;
+      const q = this.port.ped(w.ped); if (q && Math.hypot(q.x - pos[0], q.z - pos[2]) <= Gameplay.WITNESS_REACH) { this.witnessCaught.add(w.ped); this.witnessBark(w.ped, 'caught'); }
+    }
     const c = this.contextAction();
     if (c?.kind === 'cover') T.need('cover');
     if ((c as { alt?: unknown } | null)?.alt) T.need('alt_talk');
@@ -1085,14 +1089,14 @@ export class Gameplay {
     const armed = this.reg.weapon(this.pc.weapon).class !== 'melee';
     const r = this.witnesses.intimidate(pedId, { armed, dist: Math.hypot(q.x - p[0], q.z - p[2]) });
     if (r !== 'none') this.crime('menacing', { victim: pedId, visible: true });
-    this.emit('witness', { kind: 'intimidate', ped: pedId, result: r });
+    this.emit('witness', { kind: 'intimidate', ped: pedId, result: r }); if (r !== 'none') this.witnessBark(pedId, 'intimidate');
     return r;
   }
   payWitness(pedId: string, cents: number) {
     if (!this.player || this.inv.ensure(this.player.lead).money < cents) return false;
     const ok = this.witnesses.pay(pedId, cents, this.hasAbility('payroll'));
     if (ok) this.inv.spend(this.player.lead, cents, 'witness');
-    this.emit('witness', { kind: 'pay', ped: pedId, cents, result: ok });
+    this.emit('witness', { kind: 'pay', ped: pedId, cents, result: ok }); this.witnessBark(pedId, 'payWitness');
     return ok;
   }
   /** Eat/drink/bandage. Diners heal and stop bleeding when eaten at the counter. */
@@ -1855,9 +1859,9 @@ export class Gameplay {
     for (const k of ['bought', 'sold', 'ticket', 'booted', 'towed', 'released'] as const) this.ownership.on(k, (e: any) => this.emit('notice', { kind: `car_${k}`, ...e }));
     this.ownership.on('towed', (e) => { for (const b of this.bodies.openTrunk(e.car)) this.bodyFound(b, e.car); });
     this.props.on('coins', (e) => { if (this.player) { this.inv.addMoney(this.player.lead, e.cents, 'coins'); this.emit('pickup', { kind: 'coins', ...e }); } });
-    this.witnesses.on('witnessed', (e) => this.emit('witness', { kind: 'witnessed', ...e }));
-    this.witnesses.on('heading', (e) => { this.emit('witness', { kind: 'heading', ...e }); if (e.to !== 'unit') this.teach.need('witness', { ped: e.ped, to: e.to, box: e.id, x: e.x, z: e.z }); });
-    this.witnesses.on('calling', (e) => this.emit('witness', { kind: 'calling', ...e }));
+    this.witnesses.on('witnessed', (e) => { this.emit('witness', { kind: 'witnessed', ...e }); this.witnessBark((e as { ped?: string }).ped, 'start'); });
+    this.witnesses.on('heading', (e) => { this.emit('witness', { kind: 'heading', ...e }); if (e.to !== 'unit') this.witnessBark(e.ped, 'run'); if (e.to !== 'unit') this.teach.need('witness', { ped: e.ped, to: e.to, box: e.id, x: e.x, z: e.z }); });
+    this.witnesses.on('calling', (e) => { this.emit('witness', { kind: 'calling', ...e }); this.witnessBark((e as { ped?: string }).ped, 'called'); });
     this.witnesses.on('silenced', (e) => { this.emit('witness', { kind: 'silenced', ...e }); this.teach.did('witness'); });
     this.witnesses.on('panicked', (e) => this.emit('witness', { kind: 'panicked', ...e }));
     this.policeSys.on('reportFiled', (e) => this.emit('reportFiled', { precinct: e.report.precinct, severity: e.report.heat, description: e.report.description, lastKnown: e.report.lastKnown, via: e.via, merged: e.merged, id: e.report.id }));
@@ -2928,6 +2932,12 @@ export class Gameplay {
   static CONFRONT = { window: 6, reach: 2.5 } as const;
   /** close enough to a running witness to lean on him or pay him (m); what a bribe on the street costs (cents) */
   static WITNESS_REACH = 2.5; static WITNESS_BRIBE = 2000;
+  private witnessCaught = new Set<string>();
+  /** a witness's line, by narrative's keys (M1 o7b `witness.lines`: start, run, intimidate, payWitness, caught, called); the engine picks the text */
+  private witnessBark(ped: string | undefined, line: 'start' | 'run' | 'intimidate' | 'payWitness' | 'caught' | 'called') {
+    if (!ped) return; const q = this.port.ped(ped);
+    this.emit('bark', { id: ped, pool: 'witness', line, bark: line, at: q ? [q.x, q.y, q.z] : null });
+  }
   readonly confronts = new Map<number, number>();
   private onConfront(e: { id: number; act: string; target: string; x: number; z: number }) {
     if (e.target !== 'player' || !this.player) return;
