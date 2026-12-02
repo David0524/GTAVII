@@ -185,6 +185,8 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       { id: 'player', x: px, z: pz, vx: pvx, vz: pvz, radius: 0.4, kind: 'player' },
       { id: 'scripted_car', x: o[0], z: o[1], vx: o[2] * 8, vz: o[3] * 8, radius: 1.3, kind: 'vehicle', siren: seg === 1 },
     ]);
+    // the camera, as the engine sets it every frame: at the focus, slowly looking around (a turn every ~105 s)
+    sim.setView(f.x, f.z, Math.sin(k * 0.002), -Math.cos(k * 0.002));
     const t0 = performance.now();
     sim.update(SIM_DT, f);
     times.push(performance.now() - t0);
@@ -240,7 +242,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
         const A = peds[i], B = peds[j]; if (A.state === 'dead' || B.state === 'dead' || A.then === 'vanish' || B.then === 'vanish' || A.then === 'enterDoor' || B.then === 'enterDoor') continue; // (stepping into stairs or a doorway: gone next step)
         const dx = A.x - B.x, dz = A.z - B.z; if (dx * dx + dz * dz >= 0.0625) continue;
         sepClose++;
-        if (A.v > 0.3 && B.v > 0.3 && dx * dx + dz * dz < 0.04) { sepMoving++; if (sepMovingEx.length < 4) sepMovingEx.push(`#${A.id} ${A.state} & #${B.id} ${B.state} ${Math.hypot(dx, dz).toFixed(2)} m at ${A.x.toFixed(1)},${A.z.toFixed(1)}`); }
+        if (A.v > 0.3 && B.v > 0.3 && dx * dx + dz * dz < 0.04) { sepMoving++; if (sepMovingEx.length < 4) sepMovingEx.push(`#${A.id} ${A.state}/${A.then}/jay${+A.jaywalking}/to${A.tx.toFixed(1)},${A.tz.toFixed(1)}/e${A.toEdge}s${A.toS.toFixed(1)} & #${B.id} ${B.state}/${B.then} ${Math.hypot(dx, dz).toFixed(2)} m at ${A.x.toFixed(1)},${A.z.toFixed(1)}`); }
         if (false) note('pedOverlap', `#${A.id} ${A.state} & #${B.id} ${B.state} ${Math.hypot(dx, dz).toFixed(2)} m apart, both walking, at ${A.x.toFixed(1)},${A.z.toFixed(1)}`);
       }
     }

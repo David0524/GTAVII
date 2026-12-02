@@ -86,7 +86,7 @@ export class Incidents {
         honk(S, h.v, 'chain', Math.min(1, 0.5 + h.depth * 0.12));
         this.stats.chainHonks++;
         const c = this.chains.get(h.chain);
-        if (c) { c.n++; if (c.n >= 3 && !c.announced) { c.announced = true; this.stats.hornChains++; S.emit('hornChain', { chain: h.chain, x: c.x, z: c.z, length: c.n }); } }
+        if (c) { c.n++; if (c.n >= 3 && !c.announced) { c.announced = true; this.stats.hornChains++; S.emit('hornChain', { chain: h.chain, x: c.x, z: c.z, length: c.n, pool: 'barks.road_rage', context: 'horn_chain' }); } }
       }
     }
     for (const [k, c] of this.chains) if (S.t - c.t > 20) this.chains.delete(k);
@@ -156,13 +156,13 @@ export class Incidents {
   private act(inc: Incident, p: Ped, act: string) {
     if (!p.alive || p.state !== 'act') return;
     p.actName = act;
-    this.S.emit('incidentAct', { incident: inc.id, id: p.id, act, x: p.x, z: p.z });
+    this.S.emit('incidentAct', { incident: inc.id, id: p.id, act, x: p.x, z: p.z, pool: 'barks.fender_bender', context: act === 'exchangeDetails' ? 'details' : act === 'inspect' ? 'inspect' : 'argue' });
   }
 
   private tickIncident(inc: Incident) {
     const S = this.S, el = S.t - inc.t0;
     const gone = !inc.a.alive || !inc.b.alive || inc.a.state !== 'incident' || inc.b.state !== 'incident';
-    if (inc.phase === 0 && el > 5) { inc.phase = 1; for (const p of inc.drivers) this.act(inc, p, 'argue'); }
+    if (inc.phase === 0 && el > 5) { inc.phase = 1; for (const p of inc.drivers) this.act(inc, p, 'argue'); this.bystander(inc.x, inc.z, 'barks.fender_bender', inc.drivers); }
     if (inc.phase === 1 && el > 14) {
       inc.phase = 2;
       const heat = (inc.a.arch.aggression + inc.b.arch.aggression) / 2;
@@ -170,7 +170,7 @@ export class Incidents {
         const [p, q] = S.rng.chance(0.5) ? inc.drivers : [inc.drivers[1], inc.drivers[0]];
         this.act(inc, p, 'shove'); this.act(inc, q, 'stagger');
         this.stats.roadRage++;
-        S.emit('roadRage', { id: p.id, x: p.x, z: p.z, act: 'shove', target: q.id, incident: inc.id });
+        S.emit('roadRage', { id: p.id, x: p.x, z: p.z, act: 'shove', target: q.id, incident: inc.id, pool: 'barks.fender_bender', context: 'argue' });
       }
     }
     if (inc.phase === 2 && el > 20) { inc.phase = 3; for (const p of inc.drivers) this.act(inc, p, S.rng.chance(0.5) ? 'argue' : 'exchangeDetails'); }
@@ -181,6 +181,14 @@ export class Incidents {
       S.emit('fenderBenderEnd', { incident: inc.id, x: inc.x, z: inc.z });
       inc.phase = 9;
     }
+  }
+
+  /** someone on the sidewalk nearby passes comment (`pedComment {id, pool, context: 'bystander'}`) */
+  private bystander(x: number, z: number, pool: string, skip: Ped[]) {
+    const S = this.S; let best: Ped | null = null, bd = 15;
+    S.pGrid.query(x, z, 15, (i) => { const p = S.peds[i]; if (!p || !p.alive || p.cop2 || skip.includes(p) || (p.state !== 'walk' && p.state !== 'loiter' && p.state !== 'waitCross')) return; const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } });
+    const b = best as Ped | null;
+    if (b) S.emit('pedComment', { id: b.id, x: b.x, z: b.z, pool, context: 'bystander', archetype: b.arch.def.id });
   }
 
   private roadRage() {
@@ -200,7 +208,8 @@ export class Incidents {
       if (act === 'leanOnHorn' || act === 'forceIn') { v.honkCd = 0; honk(S, v, 'rage', 1); }
       if (act === 'forceIn') v.lcCd = 0; // tries the next lane now (aggressive lane change accepts tighter gaps)
       this.stats.roadRage++;
-      S.emit('roadRage', { id: v.id, x: v.x, z: v.z, act, target: target?.id ?? -1, archetype: v.arch.def.id });
+      if (S.rng.chance(0.4)) this.bystander(v.x, v.z, 'barks.road_rage', []);
+      S.emit('roadRage', { id: v.id, x: v.x, z: v.z, act, target: target?.id ?? -1, archetype: v.arch.def.id, pool: 'barks.road_rage', context: act === 'forceIn' ? 'cut_off' : target?.state === 'doubleParked' || target?.state === 'curb' ? 'double_park' : 'slow' });
     }
     if (this.rageCd.size > 400) for (const [k, t] of this.rageCd) if (t < S.t) this.rageCd.delete(k);
   }
