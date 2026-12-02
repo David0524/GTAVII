@@ -16,12 +16,32 @@ import type { Voice } from '../core/voices';
 import type { Vec3 } from '../config';
 import { VehicleLights, type TrafficVehicleView } from '../../shared/traffic';
 import { CLASS_ENGINE, ENGINE_PROFILES } from '../worklets/engineProfile';
-import { engineSource, hornSource, sirenSource, skidSource, workletSource, type EngineHandle, type SkidHandle } from '../synth/live';
+import type { EngineGrains, GrainSource } from './engineGrains';
+import { HORN_KINDS, brakeSource, cabinSource, engineSource, hornSource, sirenSource, skidSource, workletSource, type BrakeHandle, type CabinHandle, type EngineHandle, type SkidHandle } from '../synth/live';
 import { Rng } from '../worklets/dsp';
 import { CURVE, curve } from '../world/cityMap';
 import { heightAt as gh } from '../../shared/terrain';
 
-export interface AttachedVehicle { id: string; rpm: () => number; load: () => number; position: () => Vec3; speed?: () => number; velocity?: () => Vec3; on?: (type: string, cb: (e: any) => void) => void }
+export interface AttachedVehicle {
+  id: string; rpm: () => number; load: () => number; position: () => Vec3; speed?: () => number; velocity?: () => Vec3; on?: (type: string, cb: (e: any) => void) => void;
+  /** Brake pedal 0..1 (else estimated from deceleration with the throttle shut). */
+  brake?: () => number;
+  /** Turn signal: -1 left, 0 off, 1 right. Clicks in the cabin. */
+  indicator?: () => number;
+  /** Road surface under the tyres ('asphalt' | 'wet' | 'steel' | 'cobble'): cobbles shake the trim. */
+  surface?: () => string;
+}
+interface Attached {
+  v: AttachedVehicle; voice: Voice; h: () => EngineHandle | null; vel: Vec3; last: Vec3 | null; prof: string;
+  skid?: { voice: Voice; level: number; h: () => SkidHandle | null };
+  prevRpm?: number; prevLoad?: number; popT?: number; shiftT?: number; shiftEvents?: boolean;
+  /** Brake squeal (worn brakes on light, slow stops) and the estimate's state. */
+  squeals: boolean; brake?: { voice: Voice; h: () => BrakeHandle | null; quiet: number }; prevSp?: number; decel: number;
+  /** The class's recorded engine (hybrid), once loaded. */
+  grain?: GrainSource | null;
+}
+/** Driveline for the whine: rear-axle ratio and pinion teeth (period sedan), tyre rolling radius (m). */
+const AXLE = 3.0, PINION_TEETH = 11, TYRE_R = 0.34, SUN_TEETH = 23;
 export interface SimLike { on(type: string, cb: (e: any) => void): void; vehicles: readonly unknown[]; peds: readonly unknown[] }
 
 const HORN_FOR: Record<string, string> = { sedan: 'car', hardtop: 'car', wagon: 'car', compact: 'compact', taxi: 'taxi', police: 'car', bus: 'bus', box_truck: 'truck', step_van: 'car', garbage: 'truck' };
@@ -30,7 +50,7 @@ const GEARS = [2.45, 1.45, 1.0];
 interface TrafficEngine { id: number; voice: Voice; h: EngineHandle | null; gear: number; rpm: number; load: number; lastSpeed: number; pos: Vec3; vel: Vec3; vclass: string; siren?: Voice; seen: number }
 
 export class VehicleAudio {
-  private attached = new Map<string, { v: AttachedVehicle; voice: Voice; h: () => EngineHandle | null; vel: Vec3; last: Vec3 | null; skid?: { voice: Voice; level: number; h: () => SkidHandle | null }; prof: string }>();
+  private attached = new Map<string, Attached>();
   private sim: SimLike | null = null;
   private engines = new Map<number, TrafficEngine>();
   private sectors: { v: Voice; node: AudioWorkletNode | null; dir: [number, number] }[] = [];
@@ -40,7 +60,7 @@ export class VehicleAudio {
   private manholeCool = new Map<number, number>();
   private busState = new Map<number, string>();
   private brakeCool = new Map<number, number>();
-  stats = { fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0 };
+  stats = { fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0, pops: 0, shifts: 0, squeals: 0, rattles: 0, flashes: 0 };
 
   constructor(private env: Env) {
     // Loose manhole covers along the avenue lanes (deterministic).
@@ -68,16 +88,85 @@ export class VehicleAudio {
     }
   }
 
+  /** Load the class's recorded engine ahead of attach (loading screen, or the player walking up to a car). */
+  async prepare(profile: string) { const prof = ENGINE_PROFILES[profile] ? profile : CLASS_ENGINE[profile] ?? 'v8_small'; if (this.grains && this.hybrid) await this.grains.get(prof); }
   attach(v: AttachedVehicle, profile: string): () => void {
     const prof = ENGINE_PROFILES[profile] ? profile : CLASS_ENGINE[profile] ?? 'v8_small';
     let h: EngineHandle | null = null;
-    const st: { v: AttachedVehicle; voice: Voice; h: () => EngineHandle | null; vel: Vec3; last: Vec3 | null; prof: string; skid?: { voice: Voice; level: number; h: () => SkidHandle | null } } = { v, voice: null as unknown as Voice, h: () => h, vel: [0, 0, 0], last: null, prof };
+    const st: Attached = { v, voice: null as unknown as Voice, h: () => h, vel: [0, 0, 0], last: null, prof, squeals: hash(v.id + 'brake') % 3 !== 2, decel: 0 };
     st.voice = this.env.vm.play({ name: `veh.${v.id}`, bus: 'sfx', category: 'vehicle', priority: 8, loop: true, gain: 1, at: () => v.position(), vel: () => (v.velocity ? v.velocity() : st.vel), doppler: true, occlude: true,
-      build: (ctx) => (h = engineSource(ctx, this.env.noise, prof, hash(v.id), 1)) });
+      build: (ctx) => { h = engineSource(ctx, this.env.noise, prof, hash(v.id), 1); if (st.grain) h.setGrains(st.grain); return h; } });
+    // Hybrid: the class's CC0 recording joins under the synthesis as soon as it has loaded (and on any rebuild).
+    if (this.grains && this.hybrid) void this.grains.get(prof).then((d) => { st.grain = d; if (d && this.attached.get(v.id) === st) h?.setGrains(d); });
     v.on?.('skid', (e) => this.onSkid(v.id, e));
+    // An explicit gear change from the vehicles stream (ENGINE_REQUESTS 18) replaces the rpm-drop guess from then on.
+    v.on?.('shift', () => { st.shiftEvents = true; this.shifted(v.position(), st.prof, st.prof === 'diesel_bus'); });
     v.on?.('impact', (e) => this.impact(e?.position ?? v.position(), num(e?.impulse, num(e?.speed, 5) * 1500)));
     this.attached.set(v.id, st);
-    return () => { st.voice.stop(0.3); st.skid?.voice.stop(0.1); this.attached.delete(v.id); };
+    return () => { st.voice.stop(0.3); st.skid?.voice.stop(0.1); st.brake?.voice.stop(0.1); if (this.cabin?.id === v.id) this.setCabin(null); this.attached.delete(v.id); };
+  }
+
+  /**
+   * The listener sits in this attached vehicle (null: on foot / outside view). Its engine is heard through the
+   * firewall and floor, and the cabin layer starts: drivetrain whine, trim rattles, the dash clock, the flasher.
+   * Outside sounds are muffled by AudioSystem.setCabin (it owns the inside/outside mix).
+   */
+  setCabin(id: string | null) {
+    if (this.cabin && this.cabin.id !== id) { const old = this.attached.get(this.cabin.id); if (old) { old.voice.o.own = false; old.h()?.setCabin(0); } this.cabin.voice.stop(0.2); this.cabin = null; }
+    const st = id ? this.attached.get(id) : null; if (!st || this.cabin) return;
+    let h: CabinHandle | null = null;
+    st.voice.o.own = true;
+    const voice = this.env.vm.play({ name: `cabin.${st.v.id}`, bus: 'sfx', category: 'vehicle', priority: 8, loop: true, gain: 1, own: true, build: (ctx) => (h = cabinSource(ctx, this.env.noise, hash(st.v.id) + 9)) });
+    this.cabin = { id: st.v.id, voice, h: () => h, blend: 0, nextRattle: 0, nextTick: 0, flash: { next: 0, on: false } };
+  }
+  /** Recorded engine sources (set by AudioSystem); `hybrid` false keeps every engine procedural (A/B tests). */
+  grains: EngineGrains | null = null; hybrid = true;
+  private cabin: { id: string; voice: Voice; h: () => CabinHandle | null; blend: number; nextRattle: number; nextTick: number; flash: { next: number; on: boolean } } | null = null;
+
+  /** Cabin layers for the vehicle the listener sits in: whine and whir (live), rattles, clock and flasher (scheduled). */
+  private updateCabin(st: Attached, dt: number, rpm: number, load: number, sp: number, now: number) {
+    const c = this.cabin!; c.blend = Math.min(1, c.blend + dt / 0.25); st.h()?.setCabin(c.blend);
+    const wheelHz = sp / (2 * Math.PI * TYRE_R), ratio = wheelHz > 0.3 ? rpm / 60 / (wheelHz * AXLE) : 9;
+    const sf = Math.min(1, sp / 12);
+    // Pinion whine: on drive and on the overrun, quiet at a steady part-throttle cruise.
+    c.h()?.set({ pinionHz: wheelHz * AXLE * PINION_TEETH, pinion: 0.01 * sf * (0.25 + 1.4 * Math.abs(load - 0.3)),
+      planetHz: rpm / 60 * SUN_TEETH, planet: ratio > 1.25 && sp > 0.5 ? 0.005 * (0.3 + load) * Math.min(1, sp / 4) : 0,
+      speedoHz: 260 + sp * 22, speedo: 0.003 * Math.min(1, sp / 6) });
+    const own = { category: 'vehicle' as const, own: true, priority: 6 };
+    const ahead = 0.12; // schedule what falls due within the next frames, sample-accurately
+    // Trim rattles: bumps arrive with speed; cobbles shake everything; a lumpy idle buzzes the dash.
+    const rough = st.v.surface?.() === 'cobble' ? 3.5 : 1, idling = sp < 0.5 && rpm < (ENGINE_PROFILES[st.prof]?.idle ?? 700) * 1.3;
+    const rate = sp > 0.5 ? (0.25 + sp * 0.12) * rough : idling ? 0.35 : 0;
+    if (rate > 0) {
+      if (c.nextRattle < now) c.nextRattle = now + this.rng.range(0, 2 / rate);
+      while (c.nextRattle < now + ahead) { this.env.oneShot('cabin.rattle', { ...own, gain: this.rng.range(0.08, 0.3) * (rough > 1 ? 1.4 : 1), rate: this.rng.range(0.92, 1.08), delay: c.nextRattle - now }); this.stats.rattles++; c.nextRattle += -Math.log(1 - this.rng.next() * 0.999) / rate; }
+    }
+    // The dash clock's balance ticks five times a second; only a quiet idle lets you hear it.
+    if (c.nextTick < now) c.nextTick = now;
+    while (c.nextTick < now + ahead) { this.env.oneShot('dash.tick', { ...own, gain: 0.05, delay: c.nextTick - now }); c.nextTick += 0.2; }
+    // Thermal flasher: ~85 flashes a minute, a tick as the bimetal closes, a tock as it opens.
+    const ind = st.v.indicator?.() ?? 0, f = c.flash;
+    if (!ind) { f.next = 0; f.on = false; }
+    else {
+      if (!f.next) { f.next = now + 0.05; f.on = false; }
+      while (f.next < now + ahead) { f.on = !f.on; this.env.oneShot(f.on ? 'flasher.on' : 'flasher.off', { ...own, gain: f.on ? 0.5 : 0.35, delay: f.next - now }); this.stats.flashes++; f.next += f.on ? 0.33 : 0.38; }
+    }
+  }
+
+  /** Brake squeal from the pedal (or deceleration with the throttle shut): light, slow stops on worn brakes. */
+  private updateBrake(st: Attached, dt: number, load: number, sp: number) {
+    const d = st.prevSp !== undefined && dt > 0 ? (st.prevSp - sp) / dt : 0; st.prevSp = sp; st.decel += (d - st.decel) * Math.min(1, dt / 0.15);
+    const pedal = st.v.brake ? st.v.brake() : load < 0.1 && st.decel > 1.2 ? Math.min(1, st.decel / 7) : 0;
+    const amt = st.squeals && sp > 0.3 && sp < 7 && pedal > 0.08 && pedal < 0.75 ? (1 - sp / 7) * Math.min(1, pedal / 0.25) : 0;
+    if (amt > 0.02 && !st.brake) {
+      let h: BrakeHandle | null = null;
+      const voice = this.env.vm.play({ name: `brake.${st.v.id}`, bus: 'sfx', category: 'tyre', priority: 6, loop: true, gain: 1, at: () => st.v.position(), occlude: true, own: !!st.voice.o.own, build: (ctx) => (h = brakeSource(ctx, this.env.noise, hash(st.v.id) + 21)) });
+      st.brake = { voice, h: () => h, quiet: 0 }; this.stats.squeals++;
+    }
+    if (st.brake) {
+      st.brake.h()?.set(amt); st.brake.quiet = amt > 0.02 ? 0 : st.brake.quiet + dt;
+      if (st.brake.quiet > 0.4) { st.brake.voice.stop(0.15); st.brake = undefined; }
+    }
   }
 
   private onSkid(id: string, e: any) {
@@ -85,7 +174,9 @@ export class VehicleAudio {
     const level = Math.max(0.2, Math.min(1, num(e?.intensity, num(e?.slip, 0.6))));
     if (!st.skid) {
       let h: SkidHandle | null = null;
-      const voice = this.env.vm.play({ name: 'skid', bus: 'sfx', category: 'tyre', priority: 7, loop: true, gain: 1, at: () => st.v.position(), occlude: true, build: (ctx) => (h = skidSource(ctx, this.env.noise, hash(id) + 5)) });
+      // Surface: the vehicles stream's skid event may say (asphalt | wet | steel | cobble); otherwise wet roads hiss.
+      const surface = (['asphalt', 'wet', 'steel', 'cobble'] as const).find((x) => x === e?.surface) ?? (this.env.weather.wet > 0.3 ? 'wet' : 'asphalt');
+      const voice = this.env.vm.play({ name: 'skid', bus: 'sfx', category: 'tyre', priority: 7, loop: true, gain: 1, at: () => st.v.position(), occlude: true, build: (ctx) => { h = skidSource(ctx, this.env.noise, hash(id) + 5); h.setSurface(surface); return h; } });
       st.skid = { voice, level, h: () => h };
     }
     st.skid.level = Math.max(st.skid.level, level);
@@ -102,8 +193,8 @@ export class VehicleAudio {
       // Road rage leans on it; a horn-chain follower gives a short impatient toot or two; otherwise a normal tap.
       const rage = e?.reason === 'rage', depth = num(e?.chainDepth, 0);
       const dur = num(e?.duration, rage ? this.rng.range(1.6, 3) : depth > 0 ? this.rng.range(0.2, 0.6) : this.rng.range(0.25, 1.1));
-      this.horn(vc, p, dur);
-      if (depth > 0 && this.rng.next() < 0.35) setTimeoutAudio(this.env, dur + this.rng.range(0.12, 0.3), () => this.horn(vc, p, this.rng.range(0.15, 0.4))); // the double toot
+      this.horn(vc, p, dur, e?.id);
+      if (depth > 0 && this.rng.next() < 0.35) setTimeoutAudio(this.env, dur + this.rng.range(0.12, 0.3), () => this.horn(vc, p, this.rng.range(0.15, 0.4), e?.id)); // the double toot
       // 1974: the horn is often followed by an opinion through the open window (not from every car in a chain).
       if (depth === 0 && !rage && near(p, 30) && this.rng.next() < 0.3) this.env.emit('bark', { pool: pool(vc), context: 'horn', at: [p[0], gh(p[0], p[2]) + 1.3, p[2]], delay: 0.6 });
     });
@@ -113,7 +204,7 @@ export class VehicleAudio {
       const n = Math.min(6, 2 + num(e?.length, 3));
       for (let k = 0; k < n; k++) setTimeoutAudio(this.env, 0.4 + k * this.rng.range(0.25, 0.6), () => {
         const a = this.rng.range(0, Math.PI * 2), d = 8 + k * this.rng.range(5, 9); // further back down the line each time
-        this.horn(['sedan', 'taxi', 'hardtop', 'compact', 'box_truck'][this.rng.next() * 5 | 0], [p[0] + Math.cos(a) * d, p[1], p[2] + Math.sin(a) * d], this.rng.range(0.3, 1.4));
+        this.horn(['sedan', 'taxi', 'hardtop', 'compact', 'box_truck'][this.rng.next() * 5 | 0], [p[0] + Math.cos(a) * d, p[1], p[2] + Math.sin(a) * d], this.rng.range(0.3, 1.4), this.rng.u32()); // each car in the chain its own horn
       });
     });
     // Road rage (shout | gesture | forceIn | leanOnHorn | shove): lines from narrative's road_rage pool when it exists, else the driver's own.
@@ -156,8 +247,9 @@ export class VehicleAudio {
     sim.on('hail', (e) => { this.stats.hails++; const p = pos(e); p[1] = gh(p[0], p[2]) + 1.85; this.env.oneShot('whistle.hail', { category: 'voice', gain: 0.8, at: p, priority: 5 }); this.env.emit('bark', { pool: 'commuter', context: 'hail', at: p, delay: 0.3 }); });
   }
 
-  horn(vclass: string, at: Vec3, dur: number) {
-    const kind = HORN_FOR[vclass] ?? 'car'; const seed = this.rng.u32(); const d = Math.max(0.15, Math.min(dur, 3));
+  horn(vclass: string, at: Vec3, dur: number, vehicleId?: number | string) {
+    // Each vehicle keeps one horn from its class's list (period variety: dual-tones, single notes, worn reeds).
+    const kinds = HORN_KINDS[vclass]; const kind = kinds && vehicleId !== undefined ? kinds[hash(String(vehicleId)) % kinds.length] : HORN_FOR[vclass] ?? 'car'; const seed = this.rng.u32(); const d = Math.max(0.15, Math.min(dur, 3));
     this.env.vm.play({ name: `horn.${kind}`, bus: 'sfx', category: 'horn', priority: 6, duration: d + 0.1, gain: 0.85, at, occlude: true, build: (ctx) => hornSource(ctx, this.env.noise, kind, seed, d) });
   }
 
@@ -182,12 +274,25 @@ export class VehicleAudio {
     const accel = (speed - e.lastSpeed) / Math.max(dt, 1e-3); e.lastSpeed = speed;
     const wheelRpm = (speed / (2 * Math.PI * 0.36)) * 60 * (heavy ? 4.6 : 3.0);
     const up = prof.redline * (0.45 + 0.3 * Math.min(1, Math.max(0, accel / 2)));
-    if (wheelRpm * GEARS[e.gear] > up && e.gear < 2) e.gear++;
+    if (wheelRpm * GEARS[e.gear] > up && e.gear < 2) { e.gear++; this.shifted(e.pos, CLASS_ENGINE[e.vclass] ?? 'v8_small', e.vclass === 'bus'); }
     if (e.gear > 0 && wheelRpm * GEARS[e.gear - 1] < prof.redline * 0.38) e.gear--;
     const target = Math.max(prof.idle * (speed < 0.5 ? 1 : 1.1), wheelRpm * GEARS[e.gear] * 1.08); // torque-converter slip
     e.rpm += (target - e.rpm) * Math.min(1, dt * 6);
     const load = speed < 0.3 ? 0.12 : Math.max(0.04, Math.min(1, 0.25 + accel / 2.2 + speed / 60));
-    e.load += (load - e.load) * Math.min(1, dt * 5);
+    const was = e.load; e.load += (load - e.load) * Math.min(1, dt * 5);
+    if (was > 0.5 && e.load < 0.15 && e.rpm > prof.idle * 2.6 && /^v8/.test(prof.id) && this.rng.next() < 0.25) this.pops(e.pos, 2 + (this.rng.next() * 3 | 0));
+  }
+
+  /** Overrun pops at the tailpipe (V8 lift-off): 2-5 bangs over ~0.6 s, within 60 m. */
+  pops(at: Vec3, n: number) {
+    const l = this.env.vm.listener.position; if (Math.hypot(at[0] - l[0], at[2] - l[2]) > 60) return; this.stats.pops += n;
+    let t = this.rng.range(0.05, 0.15); for (let k = 0; k < n; k++) { const p: Vec3 = [at[0], at[1] - 0.2, at[2]]; this.env.oneShot('exhaust.pop', { category: 'vehicle', at: p, gain: this.rng.range(0.25, 0.6), rate: this.rng.range(0.9, 1.15), priority: 6, delay: t }); t += this.rng.range(0.06, 0.18); }
+  }
+  /** A gear change heard from outside: diesels (trucks, buses) clunk; buses also hiss the air shift. Automatic cars: nothing. */
+  private shifted(at: Vec3, profile: string, bus: boolean) {
+    if (!/diesel|truck/.test(profile)) return; const l = this.env.vm.listener.position; if (Math.hypot(at[0] - l[0], at[2] - l[2]) > 40) return; this.stats.shifts++;
+    this.env.oneShot('gear.clunk', { category: 'vehicle', at, gain: 0.35, rate: this.rng.range(0.9, 1.1), priority: 5 });
+    if (bus) this.env.oneShot('air.hiss', { category: 'vehicle', at, gain: 0.3, priority: 4, delay: 0.1 });
   }
 
   update(dt: number) {
@@ -198,7 +303,15 @@ export class VehicleAudio {
       if (st.last && dt > 0) st.vel = [(p[0] - st.last[0]) / dt, (p[1] - st.last[1]) / dt, (p[2] - st.last[2]) / dt];
       st.last = [p[0], p[1], p[2]];
       const sp = st.v.speed ? st.v.speed() : Math.hypot(st.vel[0], st.vel[2]);
-      st.h()?.set(st.v.rpm(), st.v.load(), sp, env.weather.wet);
+      const rpm = st.v.rpm(), load = st.v.load(); st.h()?.set(rpm, load, sp, env.weather.wet);
+      // The player's car: lift-off pops (V8s), and a shift when the revs drop sharply under load (manual boxes clunk).
+      const pr = ENGINE_PROFILES[st.prof];
+      // Decaying recent peaks (~0.3 s): a real lift or shift takes 100-300 ms, never one frame.
+      st.prevLoad = Math.max(load, (st.prevLoad ?? load) - dt / 0.3); st.prevRpm = Math.max(rpm, (st.prevRpm ?? rpm) - 1500 * dt); // falls 1,500 rpm/s: a shift drops faster than that
+      if (st.prevLoad > 0.6 && load < 0.12 && rpm > (pr?.idle ?? 700) * 3.4 && /^v8/.test(st.prof) && now - (st.popT ?? -9) > 1.2) { st.popT = now; st.prevLoad = load; this.pops(p, 2 + (this.rng.next() * 4 | 0)); }
+      if (!st.shiftEvents && rpm < st.prevRpm * 0.8 && load > 0.3 && now - (st.shiftT ?? -9) > 0.6) { st.shiftT = now; st.prevRpm = rpm; this.shifted(p, st.prof, st.prof === 'diesel_bus'); }
+      this.updateBrake(st, dt, load, sp);
+      if (this.cabin?.id === st.v.id) this.updateCabin(st, dt, rpm, load, sp, now);
       if (st.skid) {
         st.skid.level *= Math.exp(-dt / 0.15); st.skid.h()?.setIntensity(st.skid.level, sp);
         if (st.skid.level < 0.03) { st.skid.voice.stop(0.1); st.skid = undefined; }

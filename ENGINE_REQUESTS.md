@@ -224,3 +224,46 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Cabin light:** `setGroundLightLevel(night)` (already your time-of-day hook) now also dims the cabin fill. When probes
   land, call `setCabinDaylight(0)` and let the probes light interiors.
 - **Fallback:** everything works without these calls, with the visual cost described above.
+
+## From audio: 17. Call audio.prewarm(listener) on the loading screen
+- **What:** after `audio.load()` resolves, and while the loading screen or title is up, call `audio.prewarm({ position, forward, up, velocity })` once with the spawn camera.
+- **Why:** it builds every bed and voice graph and loads the HRTF database before play. Otherwise the first three frames in play cost 6–15 ms each.
+- **Fallback:** without it, those frames spike once at the start of play.
+
+
+## From audio: 18. Skid surface and gear changes on vehicle events
+- **What:** on the vehicle passed to `audio.attachVehicle(...)` (request 7):
+  - give `skid` events a `surface`: `'asphalt' | 'wet' | 'steel' | 'cobble'` (steel = bridge grating or road plates; cobble = Belgian-block streets);
+  - emit `shift { gear }` when a manual box (trucks, buses) changes gear.
+- **Why:**
+  - Tyres squeal differently on each surface (vehicle-check E measures the four as distinct).
+  - Trucks and buses clunk and hiss on each shift. Without the event, audio guesses a shift from a sharp rpm drop under load, which works for scripted rpm but can mistake a hard brake for a shift.
+- **Fallback:**
+  - Without `surface`, skids are 'wet' when the weather has wet the road, otherwise 'asphalt'.
+  - Without `shift`, the rpm-drop guess stays on. One `shift` event switches it off for that vehicle.
+
+## From audio: 19. Driver's seat, pedals and indicator
+- **What:**
+  - When the camera is in the driver's seat (or close behind it, in first person), call `audio.setCabin(vehicleId, { windows })`, where `windows` runs from 0 (shut) to 1 (down). When the player gets out or the camera leaves the car, call `audio.setCabin(null)`.
+  - On the object passed to `attachVehicle`, add three optional getters:
+    - `brake()`: the pedal, 0..1;
+    - `indicator()`: -1 left, 0 off, 1 right;
+    - `surface()`: the same values as the skid surface in request 18.
+  - Call `audio.prepareVehicle(classOrProfile)` on the loading screen for the player's car, and again when the player walks up to a car. It loads that class's recorded engine, about 0.03–0.26 MB to download and 0.4–3 MB decoded.
+- **Why:**
+  - **Cabin:** the player's engine is heard through the firewall and floor, and the street is muffled by the body and glass. The cabin layer adds drivetrain whine, trim rattles, the dash clock and the flasher. vehicle-check G–K measures all of these.
+  - **Brake and indicator:** the brake squeal and the flasher need these inputs.
+  - **Preloading:** the recorded layer joins the synthesis as soon as it has loaded.
+- **Fallbacks:**
+  - Without `setCabin`, everything is heard from outside.
+  - Without `brake()`, braking is estimated from deceleration while the throttle is shut.
+  - Without `indicator()`, the flasher is silent.
+  - Without `surface()`, rattles assume asphalt.
+  - Without `prepareVehicle`, the recording loads on attach, and the engine stays synthesis-only until the download and decode finish (not measured on devices yet).
+
+## From audio: 20. Speak witness lines and shop greetings through audio.say
+- **What:** play these two kinds of line with `audio.say(speaker, text, position, { subtitle: true })`. The text must be exactly the content's text, because renders are found by speaker and text.
+  - **Witness lines:** when a witness beat fires (`objectives[].witness.lines[key]` holds `[speaker, text]`), pass that speaker and text.
+  - **Shop greetings:** when the player enters a shop, use speaker `<shop id>.keeper` (for example `shop.royal_cafeteria.keeper`) and the shop's `greeting`.
+- **Why:** these lines are rendered (dusk_on_broadway's six witness lines, the 11 greetings), but the generic bark path doesn't look renders up.
+- **Fallback:** a line without a render plays in the formant placeholder voice, with its subtitle.

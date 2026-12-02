@@ -16,7 +16,8 @@ import { VoiceManager, measureHrtfLatency, type Listener } from './core/voices';
 import { AcousticGeometry, type StreetRec } from './acoustics/geometry';
 import { CanyonAnalyzer, interiorReverb, lerpReverb, OUTDOOR_KINDS } from './acoustics/canyon';
 import { RoomTone } from './world/roomTone';
-import { AssetBank, GROUPS } from './assets/bank';
+import { AssetBank, GROUPS, RESIDENT_GROUPS } from './assets/bank';
+import { EngineGrains } from './vehicles/engineGrains';
 import { makeNoise, noiseBytes, bufferSource, type Noise } from './synth/live';
 import { CityMap, weekday } from './world/cityMap';
 import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio } from './world/ambience';
@@ -58,6 +59,9 @@ export class AudioSystem {
   private env!: Env;
   private ambience: Ambience | null = null;
   private vehicles!: VehicleAudio;
+  private engineGrains: EngineGrains | null = null;
+  /** Player-car engines: recorded CC0 grains blended with the synthesis (true) or synthesis only. */
+  set hybridEngines(on: boolean) { if (this.vehicles) this.vehicles.hybrid = on; }
   private footsteps: Footsteps | null = null;
   private vendors!: Vendors;
   private crowd!: CrowdReactions;
@@ -95,7 +99,7 @@ export class AudioSystem {
     this.vm = new VoiceManager(ctx, this.mixer, this.geo, q);
     this.canyon = new CanyonAnalyzer(this.geo, q.canyonRays);
     this.noise = makeNoise(ctx);
-    this.bank = new AssetBank(ctx, q.memoryMB * 1024 * 1024 - noiseBytes(this.noise), this.baseUrl, q.variants);
+    this.bank = new AssetBank(ctx, q.memoryMB * 1024 * 1024 - noiseBytes(this.noise), this.baseUrl, q.variants, q.name === 'low' ? [32000, 24000] : [44100, 32000]);
     const env: Env = {
       ctx, vm: this.vm, bank: this.bank, noise: this.noise, geo: this.geo, map: null as unknown as CityMap, canyon: this.canyon, q, rng: new Rng(1974),
       clock: { minutes: 17 * 60 + 30, date: '1974-06-21', hour: 17.5, weekday: 5 },
@@ -110,6 +114,7 @@ export class AudioSystem {
     };
     this.env = env;
     this.vehicles = new VehicleAudio(env);
+    this.engineGrains = new EngineGrains(ctx, this.baseUrl); this.vehicles.grains = this.engineGrains;
     const radio = new RadioSystem(env, stations);
     const dlg = new DialogueSystem(env, this.baseUrl); dlg.contentEnabled = this.useContent;
     this.voiceLib = new VoiceLibrary(ctx, this.baseUrl); dlg.lib = this.voiceLib; radio.voices = this.voiceLib;
@@ -132,6 +137,20 @@ export class AudioSystem {
 
   /** Resolve once worklets are loaded and the mix graph exists (load() awaits this). */
   whenReady() { return this.ready; }
+
+  /**
+   * Warm-up after load() and before play (like the engine's shader compileAsync): run the first frame's work at the
+   * listener (canyon, mix, beds, emitters, and every voice that wants to play, built at once) and load the HRTF
+   * database, so these first-use costs land on the loading screen, not in play.
+   * Measured: the first three frames in play were 6-15 ms before; see AUDIO_PROGRESS "CPU".
+   */
+  prewarm(listener: Listener) {
+    if (!this.loaded) return;
+    const ctx = this.runtime.ctx;
+    // The HRTF database loads lazily on the first HRTF panner: make one now. (The worklets warm with the real voices below.)
+    try { ctx.createPanner().panningModel = 'HRTF'; } catch { /* */ }
+    this.update(0.016, listener); this.vm.prewarm(listener);
+  }
 
   unlock(): Promise<void> { return this.runtime.unlock(); }
 
@@ -158,7 +177,7 @@ export class AudioSystem {
     }
     this.vm.hrtfLatency = await measureHrtfLatency(this.runtime.ctx.sampleRate); this.loadStats.hrtfLatencyMs = +(this.vm.hrtfLatency * 1000).toFixed(2);
     await this.bank.init();
-    await Promise.all([this.bank.loadGroup('boot'), this.bank.loadGroup('power'), this.bank.loadGroup('traffic'), this.bank.loadGroup('movement'), this.bank.loadGroup('combat'), this.bank.loadGroup('district')]);
+    await Promise.all(RESIDENT_GROUPS.map((g) => this.bank.loadGroup(g)));
     this.ambience = new Ambience(this.env, REGION, this.radio.system);
     this.footsteps = new Footsteps(this.env, this.ambience.subway.gratings);
     this.gunfire = new Gunfire(this.env, (db) => this.mixer.hdr(db));
@@ -264,9 +283,7 @@ export class AudioSystem {
     this.interior = { kind, blend, volume: opts.roomVolume };
     const outdoor = !!kind && OUTDOOR_KINDS.has(kind);
     env.interior = kind && blend >= 0.5 && !outdoor ? kind : null;
-    const a = outdoor ? 0 : blend;
-    this.mixer.setExterior(a);
-    this.vm.insideGain = 1 - 0.7 * a; this.vm.insideLp = 20000 * Math.pow(700 / 20000, a);
+    this.insideA = outdoor ? 0 : blend; this.applyInside();
     this.roomTone?.set(kind, blend, opts.id ?? null);
     if (kind) void this.bank.loadGroup('interior');
     this.canyonT = 0; // re-blend the reverb now
@@ -274,7 +291,36 @@ export class AudioSystem {
   private interior: { kind: string | null; blend: number; volume?: number } = { kind: null, blend: 0 };
   private roomTone: RoomTone | null = null;
 
+  /** Load a vehicle class's recorded engine (hybrid) before it's attached: on the loading screen, or as the player nears a car. */
+  prepareVehicle(profile: string): Promise<void> { return this.vehicles ? this.vehicles.prepare(profile) : Promise.resolve(); }
+  /**
+   * One positional line by speaker and text, with its build-time render when there is one (mission witnesses:
+   * the speaker and text from objectives[].witness.lines; shop keepers: speaker `<shop id>.keeper`, the shop's
+   * `greeting`). Falls back to the formant placeholder voice. Resolves when it starts.
+   */
+  async say(speaker: string, text: string, at: Vec3 | (() => Vec3), o: { emotion?: string; subtitle?: boolean } = {}) {
+    if (!this.dialogue) return; const buf = this.voiceLib ? await this.voiceLib.get(speaker, o.emotion, text, 0.8) : null;
+    this.dialogue.system.bark(text, at, speaker, o.subtitle ?? true, o.emotion ?? 'neutral', buf);
+  }
   attachVehicle(v: AttachedVehicle, profile: string): () => void { return this.vehicles.attach(v, profile); }
+
+  /**
+   * The listener is in the driver's seat of this attached vehicle (null when they get out or the camera leaves the
+   * car). Its own engine is heard through the firewall and floor; the street is muffled by the body and glass
+   * (`windows` 0 = shut, 1 = down); the cabin layer plays (whine, rattles, clock, the turn-signal flasher).
+   */
+  setCabin(vehicleId: string | null, opts: { windows?: number } = {}) {
+    if (!this.env) return; this.vehicles.setCabin(vehicleId);
+    const w = Math.max(0, Math.min(1, opts.windows ?? 0));
+    this.cabinA = vehicleId ? 0.85 * (1 - 0.75 * w) : 0; this.applyInside();
+  }
+  private insideA = 0; private cabinA = 0;
+  /** Outside sounds through walls (setInterior) or a car body (setCabin): whichever encloses the listener more. */
+  private applyInside() {
+    const a = Math.max(this.insideA, this.cabinA);
+    this.mixer.setExterior(a);
+    this.vm.insideGain = 1 - 0.7 * a; this.vm.insideLp = 20000 * Math.pow(700 / 20000, a);
+  }
 
   /** Sim feed: traffic/peds for vehicles and footsteps, and street-vendor events (sim src/sim/vendors.ts). */
   bindSim(sim: SimLike) { this.sim = sim; this.vendors.bindSim(sim); this.crowd.bindSim(sim); if (this.loaded) this.vehicles.bindSim(sim); }
@@ -395,7 +441,7 @@ export class AudioSystem {
     if (!buf) { const g = Object.entries(GROUPS).find(([, f]) => f.includes(family))?.[0]; if (g) void this.bank.loadGroup(g); return null; }
     const rate = o.rate ?? 1; const cat = o.category ?? (family.startsWith('ui.') ? 'ui' : 'impact');
     const bus = o.bus ?? (cat === 'ui' ? 'ui' : AMBIENT_CATS.has(cat) ? 'ambience' : 'sfx');
-    return this.vm.play({ name: family, bus, category: cat, priority: o.priority ?? (cat === 'ui' ? 10 : 5), gain: (o.gain ?? 1) * this.bank.gainOf(family), at: o.at, vel: o.vel, doppler: o.doppler, occlude: o.occlude ?? !!o.at, wet: o.wet, delay: o.delay, room: o.room,
+    return this.vm.play({ name: family, bus, category: cat, priority: o.priority ?? (cat === 'ui' ? 10 : 5), gain: (o.gain ?? 1) * this.bank.gainOf(family), at: o.at, vel: o.vel, doppler: o.doppler, occlude: o.occlude ?? !!o.at, wet: o.wet, delay: o.delay, room: o.room, own: o.own,
       duration: buf.duration / rate, resumable: true, pinned: cat === 'ui', build: (ctx) => bufferSource(ctx, buf, { rate }) });
   }
 
@@ -421,8 +467,8 @@ export class AudioSystem {
 
   get stats() {
     return {
-      state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 },
-      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
+      state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 }, engineGrains: this.engineGrains ? { ...this.engineGrains.stats } : null,
+      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
       dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };

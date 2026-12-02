@@ -59,25 +59,79 @@ export function bufferSource(ctx: BaseAudioContext, buf: AudioBuffer, opts: { ra
 }
 
 // ------------------------------------------------------------------------------------ vehicles
-export interface EngineHandle extends SourceGraph { set(rpm: number, load: number, speed: number, wet: number): void }
+export interface EngineHandle extends SourceGraph {
+  set(rpm: number, load: number, speed: number, wet: number): void;
+  /** 0 = heard from outside, 1 = from the driver's seat: through the firewall (low, boomy) and the floor (road boom). */
+  setCabin(a: number): void;
+  /** Hybrid: add the class's recorded engine (CC0 grains) under the synthesis; null = procedural only. */
+  setGrains(src: { data: Float32Array; marks: Float32Array; f0: number; cyl: number; strokes: number } | null, trim?: number): void;
+  readonly hybrid: boolean;
+}
+/** Tests only: hear one layer of the hybrid engine ('synth' | 'grains'), or both. */
+export const ENGINE_DEBUG = { layer: 'both' as 'both' | 'synth' | 'grains' };
+/** Recorded layer's muffler and level per class (level-matched to the synthesis by vehicle-check L). */
+export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.54, k: 0.6, tilt: 9 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6 } };
 export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: string, seed: number, gain = 1): EngineHandle {
+  // (seed also seeds the grain player)
   const g = new Graph(ctx);
   const profile = ENGINE_PROFILES[profileId] ?? ENGINE_PROFILES.v8_small;
   const w = g.worklet('t74-engine', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { profile, seed } });
-  const eg = g.gain(gain * 0.9); w.connect(eg).connect(g.output);
+  // Synthesis (and, in the hybrid, the recorded layer) sum here, then go out directly or through the cabin.
+  const sum = g.gain(1), wsyn = g.gain(1); w.connect(wsyn).connect(sum);
+  const eg = g.gain(gain * 0.9); sum.connect(eg).connect(g.output);
   // Tyre/road roar and wet spray: dominate above ~40 km/h.
   const road = g.loop(noise.pink, 1); const rlp = g.filter('lowpass', 500, 0.5); const rg = g.gain(0); road.connect(rlp).connect(rg).connect(g.output);
   const spray = g.loop(noise.white, 1); const sbp = g.filter('bandpass', 4500, 0.6); const sg = g.gain(0); spray.connect(sbp).connect(sg).connect(g.output);
+  // Cabin path: the firewall passes the low end and the body booms; the floor carries road boom, not tyre hiss.
+  const fw = g.filter('lowpass', 380, 0.7), fw2 = g.filter('lowpass', 650, 0.6), boom = g.filter('peaking', 95, 1.4, 6), cg = g.gain(0); sum.connect(fw).connect(fw2).connect(boom).connect(cg).connect(g.output);
+  const rb = g.filter('lowpass', 140, 0.9), rbp = g.filter('peaking', 45, 1.5, 6), rbg = g.gain(0); road.connect(rb).connect(rbp).connect(rbg).connect(g.output);
   const rpm = w.parameters.get('rpm')!, load = w.parameters.get('load')!, pitch = w.parameters.get('pitch')!;
   w.parameters.get('gain')!.value = 1;
   g.pitchFn = (p) => { pitch.value = p; road.playbackRate.value = p; };
   const h = g as unknown as EngineHandle;
-  h.set = (r, l, speed, wet) => {
-    const t = ctx.currentTime; rpm.value = r; load.value = l;
-    const v = Math.min(speed / 25, 1.4);
-    rg.gain.setTargetAtTime(v * v * 0.35, t, 0.1); rlp.frequency.setTargetAtTime(250 + speed * 35, t, 0.1);
-    sg.gain.setTargetAtTime(wet * v * 0.05, t, 0.1);
+  let cab = 0, sp = 0, wt = 0;
+  const mix = () => {
+    const t = ctx.currentTime, v = Math.min(sp / 25, 1.4);
+    eg.gain.setTargetAtTime(gain * 0.9 * (1 - cab), t, 0.08); cg.gain.setTargetAtTime(gain * 1.25 * cab, t, 0.08);
+    rg.gain.setTargetAtTime(v * v * 0.35 * (1 - 0.85 * cab), t, 0.1); rbg.gain.setTargetAtTime(v * v * 0.6 * cab, t, 0.1);
+    sg.gain.setTargetAtTime(wt * v * 0.05 * (1 - 0.7 * cab), t, 0.1);
   };
+  // Hybrid: recorded pulses re-timed to the rpm, brighter and louder with load (the recording is a free-revving
+  // engine), fading back toward the synthesis far above the recording's own rpm where re-timing stops sounding real.
+  let grains: { node: AudioWorkletNode; tilt: BiquadFilterNode; gg: GainNode; f0: number; order: number; trim: number; k: number; span: number } | null = null;
+  (h as { hybrid: boolean }).hybrid = false;
+  h.setGrains = (src, trim = 1) => {
+    if (grains || !src) return;
+    const node = g.worklet('t74-grains', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { data: src.data, marks: src.marks, seed } });
+    const mix = GRAIN_MIX[profileId] ?? { lp: 3000, trim: 1, k: 0.6, tilt: 9 };
+    const tilt = g.filter('highshelf', 900, 0.7, 0), mlp = g.filter('lowpass', mix.lp, 0.7), gg = g.gain(0);
+    node.connect(tilt).connect(mlp).connect(gg).connect(sum);
+    node.parameters.get('gain')!.value = 1;
+    grains = { node, tilt, gg, f0: src.f0, order: src.strokes === 4 ? src.cyl / 2 : src.cyl, trim: trim * mix.trim, k: mix.k, span: mix.tilt };
+    (h as { hybrid: boolean }).hybrid = true;
+    wsyn.gain.setTargetAtTime(0.5, ctx.currentTime, 0.05);
+    lastR = -1; h.set(rpm.value, load.value, sp, wt);
+  };
+  let lastR = -1, lastL = -1;
+  h.set = (r, l, speed, wet) => {
+    rpm.value = r; load.value = l; rlp.frequency.setTargetAtTime(250 + speed * 35, ctx.currentTime, 0.1);
+    if (grains && (Math.abs(r - lastR) > 2 || Math.abs(l - lastL) > 0.01)) {
+      lastR = r; lastL = l; const t = ctx.currentTime, rate = r / 60 * grains.order, ratio = rate / grains.f0;
+      grains.node.parameters.get('rate')!.setTargetAtTime(rate, t, 0.01);
+      const w = ratio <= 2.4 ? 1 : Math.max(0.35, 1 - (ratio - 2.4) / 1.6 * 0.65);
+      const solo = ENGINE_DEBUG.layer;
+      // Pulse strength follows the synthesis's own model (load^0.8, rpm/redline), normalised at 2,000 rpm half load;
+      // the pulse count per second already follows the rpm.
+      const amp = (x: number, y: number) => (0.22 + 0.78 * Math.pow(y, 0.8)) * (0.45 + 0.55 * x / profile.redline);
+      // Re-timed grains gain less level with rpm than a real engine does (measured, vehicle-check L): ratio^k restores
+      // the synthesis's rpm curve; normalised at 2,000 rpm.
+      const rr = Math.pow(ratio / (2000 / 60 * grains.order / grains.f0), grains.k);
+      grains.gg.gain.setTargetAtTime(solo === 'synth' ? 0 : grains.trim * w * rr * amp(r, l) / amp(2000, 0.5), t, 0.03); grains.tilt.gain.setTargetAtTime(-6 + grains.span * l, t, 0.03);
+      wsyn.gain.setTargetAtTime(solo === 'grains' ? 0 : 1 - 0.5 * w, t, 0.05);
+    }
+    if (Math.abs(speed - sp) > 0.2 || wet !== wt) { sp = speed; wt = wet; mix(); }
+  };
+  h.setCabin = (a) => { a = Math.max(0, Math.min(1, a)); if (a !== cab) { cab = a; mix(); } };
   return h;
 }
 
@@ -85,9 +139,21 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
 const HORNS: Record<string, { f: number[]; q: number; drive: number; bp: number; breath: number }> = {
   car: { f: [415, 520], q: 2.5, drive: 3.5, bp: 1400, breath: 0 },
   taxi: { f: [470], q: 3, drive: 5, bp: 1700, breath: 0 },
-  compact: { f: [560], q: 3, drive: 5, bp: 2000, breath: 0 },
+  compact: { f: [760], q: 3, drive: 1.2, bp: 1000, breath: 0 }, // a small import's thin, clean 'meep'
   bus: { f: [212, 267], q: 1.8, drive: 2.5, bp: 900, breath: 0.08 },
   truck: { f: [156, 196, 248], q: 1.6, drive: 2.2, bp: 800, breath: 0.1 },
+  // More 1970s variety (vehicles pick by id): big-car dual-tone a third apart, a single low note, a worn reedy horn,
+  // a high dual on small imports, a police car's heavier pair.
+  car_low: { f: [294, 370], q: 1.8, drive: 2, bp: 850, breath: 0 }, // a big sedan's deep, mellow pair
+  car_single: { f: [380], q: 2.8, drive: 4.5, bp: 1300, breath: 0 },
+  car_worn: { f: [300], q: 5, drive: 9, bp: 2400, breath: 0.04 }, // a single buzzy reed on a tired car
+  compact_dual: { f: [523, 659], q: 3, drive: 6.5, bp: 1900, breath: 0 }, // a buzzy dual on a small import
+  police: { f: [349, 440], q: 2, drive: 8, bp: 2700, breath: 0 }, // heavy-duty pair, driven hard: brassy and bright
+};
+/** Horn kinds per vehicle class; a vehicle keeps one (picked by its id). */
+export const HORN_KINDS: Record<string, string[]> = {
+  sedan: ['car', 'car_low', 'car_single', 'car_worn'], hardtop: ['car_low', 'car'], wagon: ['car', 'car_worn', 'car_single'], compact: ['compact', 'compact_dual'],
+  taxi: ['taxi', 'car_worn'], police: ['police'], bus: ['bus'], box_truck: ['truck'], step_van: ['car_single', 'car_worn'], garbage: ['truck'],
 };
 export function hornSource(ctx: BaseAudioContext, noise: Noise, kind: string, seed: number, dur: number) {
   const g = new Graph(ctx); const h = HORNS[kind] ?? HORNS.car; const r = new Rng(seed);
@@ -118,7 +184,12 @@ export function sirenSource(ctx: BaseAudioContext, mode: 'wail' | 'yelp' | 'hilo
   return g;
 }
 
-export interface SkidHandle extends SourceGraph { setIntensity(x: number, speed: number): void }
+export interface SkidHandle extends SourceGraph { setIntensity(x: number, speed: number): void; setSurface(s: SkidSurface): void }
+/**
+ * Tyre skid by surface: dry asphalt squeals (a pitched, jittering band + scrub); wet asphalt hisses and barely squeals;
+ * steel (subway gratings, plates, the trolley rails) screeches higher and thinner; Belgian block / brick patches chatter.
+ */
+export type SkidSurface = 'asphalt' | 'wet' | 'steel' | 'cobble';
 export function skidSource(ctx: BaseAudioContext, noise: Noise, seed: number): SkidHandle {
   const g = new Graph(ctx); const r = new Rng(seed);
   const n = g.loop(noise.white); const bp = g.filter('bandpass', 1800, 7); const bp2 = g.filter('bandpass', 3100, 9);
@@ -126,8 +197,57 @@ export function skidSource(ctx: BaseAudioContext, noise: Noise, seed: number): S
   const jitter = g.osc('sine', 13); const jg = g.gain(35); jitter.connect(jg).connect(o.frequency);
   const mix = g.gain(0); n.connect(bp).connect(mix); n.connect(bp2).connect(mix); o.connect(ob).connect(og).connect(mix); mix.connect(g.output);
   const h = g as unknown as SkidHandle;
-  h.setIntensity = (x, speed) => { const t = ctx.currentTime; mix.gain.setTargetAtTime(Math.min(1, x) * 1.2, t, 0.04); o.frequency.setTargetAtTime(650 + speed * 18, t, 0.1); bp.frequency.setTargetAtTime(1400 + speed * 25, t, 0.1); };
+  const chatter = g.osc('square', 38); const cg = g.gain(0); chatter.connect(cg).connect(mix.gain);
+  let surf: SkidSurface = 'asphalt';
+  const S: Record<SkidSurface, { squeal: number; f0: number; band: number; q: number; chat: number }> = {
+    asphalt: { squeal: 0.4, f0: 650, band: 1400, q: 7, chat: 0 }, wet: { squeal: 0.06, f0: 500, band: 2600, q: 1.2, chat: 0 },
+    steel: { squeal: 0.6, f0: 1500, band: 3600, q: 10, chat: 0 }, cobble: { squeal: 0.15, f0: 550, band: 900, q: 2, chat: 0.5 },
+  };
+  h.setSurface = (x: SkidSurface) => { surf = x; const p = S[x], t = ctx.currentTime; og.gain.setTargetAtTime(p.squeal, t, 0.05); bp.Q.setTargetAtTime(p.q, t, 0.05); cg.gain.setTargetAtTime(p.chat, t, 0.05); };
+  h.setIntensity = (x, speed) => { const t = ctx.currentTime, p = S[surf]; mix.gain.setTargetAtTime(Math.min(1, x) * 1.2, t, 0.04); o.frequency.setTargetAtTime(p.f0 + speed * 18, t, 0.1); bp.frequency.setTargetAtTime(p.band + speed * 25, t, 0.1); };
   g.pitchFn = (p) => { o.detune.value = 1200 * Math.log2(p); };
+  return h;
+}
+
+export interface CabinHandle extends SourceGraph { set(o: { pinionHz: number; pinion: number; planetHz: number; planet: number; speedoHz: number; speedo: number }): void }
+/**
+ * Driver's-seat drivetrain tones: the rear axle's pinion whine (pinion revs x teeth, so it tracks road speed, louder on
+ * drive and on the overrun than at a steady cruise), the automatic's planetary whine in the low gears, and the speedo
+ * cable's whir behind the dash.
+ */
+export function cabinSource(ctx: BaseAudioContext, noise: Noise, seed: number): CabinHandle {
+  const g = new Graph(ctx); const r = new Rng(seed);
+  const real = new Float32Array(4), imag = new Float32Array(4); imag[1] = 1; imag[2] = 0.25; imag[3] = 0.08;
+  const wave = ctx.createPeriodicWave(real, imag);
+  const p = g.osc(wave, 300), pg = g.gain(0); const wob = g.osc('sine', 0.7 + r.next() * 0.5), wg = g.gain(3); wob.connect(wg).connect(p.detune); p.connect(pg).connect(g.output);
+  const q = g.osc(wave, 900), qg = g.gain(0); q.connect(qg).connect(g.output);
+  const n = g.loop(noise.white2, 1), nb = g.filter('bandpass', 600, 6), ng = g.gain(0); n.connect(nb).connect(ng).connect(g.output);
+  const h = g as unknown as CabinHandle;
+  h.set = (o) => {
+    const t = ctx.currentTime;
+    p.frequency.setTargetAtTime(Math.max(20, o.pinionHz), t, 0.05); pg.gain.setTargetAtTime(o.pinion, t, 0.08);
+    q.frequency.setTargetAtTime(Math.max(20, o.planetHz), t, 0.05); qg.gain.setTargetAtTime(o.planet, t, 0.08);
+    nb.frequency.setTargetAtTime(Math.max(60, o.speedoHz), t, 0.1); ng.gain.setTargetAtTime(o.speedo, t, 0.1);
+  };
+  return h;
+}
+
+export interface BrakeHandle extends SourceGraph { set(amount: number): void }
+/**
+ * Brake squeal: a pad exciting a disc or drum mode (one per vehicle, 2-7 kHz) by stick-slip, so it wavers and
+ * chatters; a second, non-harmonic plate mode joins it. Worn 1970s brakes squeal on light, slow stops.
+ */
+export function brakeSource(ctx: BaseAudioContext, noise: Noise, seed: number): BrakeHandle {
+  const g = new Graph(ctx); const r = new Rng(seed);
+  const f0 = 2200 + r.next() * 4500;
+  const a = g.osc('sine', f0), b = g.osc('sine', f0 * (2.3 + r.next() * 0.5)), bg = g.gain(0.25);
+  const vib = g.osc('sine', 5 + r.next() * 4), vg = g.gain(f0 * 0.004); vib.connect(vg).connect(a.frequency);
+  const mix = g.gain(0), am = g.gain(0.6);
+  // Stick-slip: slow random amplitude from low-passed noise riding on the level.
+  const n = g.loop(noise.white, 0.5 + r.next() * 0.3), nl = g.filter('lowpass', 14, 0.7), ng = g.gain(2.2); n.connect(nl).connect(ng).connect(am.gain);
+  a.connect(am); b.connect(bg).connect(am); am.connect(mix).connect(g.output);
+  const h = g as unknown as BrakeHandle;
+  h.set = (x) => mix.gain.setTargetAtTime(Math.max(0, Math.min(1, x)) * 0.5, ctx.currentTime, 0.06);
   return h;
 }
 

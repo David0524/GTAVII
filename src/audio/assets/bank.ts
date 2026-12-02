@@ -11,7 +11,7 @@ import { Rng } from '../worklets/dsp';
 
 export const GROUPS: Record<string, string[]> = {
   boot: ['ui.move', 'ui.select', 'ui.back', 'ui.map', 'ui.switch', 'ui.pickup', 'ui.coins', 'step.concrete', 'step.asphalt', 'step.grating', 'step.park', 'door.slam', 'impact.light', 'signal.click', 'whistle.hail', 'brake.squeal', 'manhole.clank', 'drip'],
-  traffic: ['impact.heavy', 'glass', 'bus.door', 'impact.fender'],
+  traffic: ['impact.heavy', 'glass', 'bus.door', 'impact.fender', 'exhaust.pop', 'gear.clunk', 'air.hiss', 'flasher.on', 'flasher.off', 'dash.tick', 'cabin.rattle'],
   vendors: ['vendor.steam', 'vendor.sizzle', 'vendor.roaster', 'vendor.bell', 'vendor.chime', 'vendor.change', 'vendor.spill', 'vendor.rag', 'cart.rattle'],
   combat: ['gun.snub', 'gun.pistol', 'gun.sawnoff', 'gun.rifle', 'gun.smg', 'gun.far.handgun', 'gun.far.shotgun', 'gun.far.rifle', 'gun.tail', 'bullet.crack', 'impact.flesh', 'impact.water', 'shell.brass', 'shell.hull', 'gun.cheap', 'gun.service', 'gun.magnum', 'gun.shotgun', 'gun.pump', 'gun.dry', 'gun.reload', 'bullet.whiz', 'bullet.ricochet', 'impact.brick', 'impact.metal', 'impact.wood', 'impact.dirt', 'glass', 'test.click'],
   movement: ['step.granite', 'step.subwaytile', 'step.stoop', 'step.iron', 'step.rung', 'step.gravel', 'fence.rattle', 'foley.cloth', 'foley.vault', 'foley.climb', 'foley.land', 'foley.roll', 'foley.ragdoll', 'paper.crumple'],
@@ -24,8 +24,12 @@ export const GROUPS: Record<string, string[]> = {
   calendar: ['bell', 'firework'],
   rain: ['thunder.near', 'thunder.far'],
 };
-/** Families whose content needs the full band; the rest bake at 32 kHz to save memory. */
-const HI_RATE = /^(ui\.|glass|whistle|bird\.|signal|step\.|fence\.|foley\.|paper\.|gun\.|bullet\.|shell\.)/;
+/** Families whose content needs the full band; the rest bake at the lower rate to save memory. Distant reports and
+ *  canyon tails are low-passed by the air already, so they don't need it. */
+const HI_RATE = /^(ui\.|glass|whistle|bird\.|signal|step\.|fence\.|foley\.|paper\.|gun\.(?!far\.|tail)|bullet\.|shell\.)/;
+/** Groups loaded before play starts and never evicted: what can happen anywhere, any second (traffic, steps, guns). */
+export const RESIDENT_GROUPS = ['boot', 'power', 'traffic', 'movement', 'combat', 'district'];
+const RESIDENT = new Set(RESIDENT_GROUPS.flatMap((g) => GROUPS[g] ?? []));
 const LONG = 2.5;
 
 interface Entry { buffers: AudioBuffer[]; bytes: number; lastUse: number; group: string; streamed: boolean }
@@ -40,9 +44,10 @@ export class AssetBank {
   private rng = new Rng(97);
   private codec: 'opus' | 'aac' = 'aac';
   groupsLoaded = new Set<string>();
-  stats = { decodedBytes: 0, downloadedBytes: 0, bakeMs: 0, streamed: 0, baked: 0, evicted: 0, codec: 'aac' as string, failures: [] as string[] };
+  stats = { residentBytes: 0, overBudgetBytes: 0, decodedBytes: 0, downloadedBytes: 0, bakeMs: 0, streamed: 0, baked: 0, evicted: 0, codec: 'aac' as string, failures: [] as string[] };
 
-  constructor(private ctx: BaseAudioContext, private budget: number, private baseUrl: string, private variants: number) {}
+  /** `rates`: bake rates [full band, the rest] (Low bakes at 32/24 kHz). */
+  constructor(private ctx: BaseAudioContext, private budget: number, private baseUrl: string, private variants: number, private rates: [number, number] = [44100, 32000]) {}
 
   async init() {
     try { this.worker = new BakeWorker(); this.worker.onmessage = (e) => { const cb = this.pending.get(e.data.id); this.pending.delete(e.data.id); cb?.(e.data); }; } catch { this.worker = null; }
@@ -79,7 +84,7 @@ export class AssetBank {
     }
     if (!buffers.length) {
       const b = BAKERS[family]; if (!b) return;
-      const sr = HI_RATE.test(family) ? 44100 : 32000;
+      const sr = HI_RATE.test(family) ? this.rates[0] : this.rates[1];
       const n = Math.min(b.variants ?? Infinity, b.dur > LONG ? Math.min(2, this.variants) : this.variants);
       const datas = await Promise.all(Array.from({ length: n }, (_, k) => this.bake(family, 1000 + k * 7919 + family.length, sr)));
       for (const d of datas) { const ab = this.ctx.createBuffer(1, d.length, sr); ab.copyToChannel(d as Float32Array<ArrayBuffer>, 0); buffers.push(ab); }
@@ -87,7 +92,7 @@ export class AssetBank {
     } else this.stats.streamed += buffers.length;
     const bytes = buffers.reduce((s, b) => s + b.length * b.numberOfChannels * 4, 0);
     this.entries.set(family, { buffers, bytes, lastUse: performance.now(), group, streamed });
-    this.stats.decodedBytes += bytes;
+    this.stats.decodedBytes += bytes; if (RESIDENT.has(family)) this.stats.residentBytes += bytes;
     this.enforceBudget(group);
   }
 
@@ -105,11 +110,13 @@ export class AssetBank {
 
   private enforceBudget(keep: string) {
     if (this.stats.decodedBytes <= this.budget) return;
-    const victims = [...this.entries.entries()].filter(([, e]) => e.group !== 'boot' && e.group !== keep).sort((a, b) => a[1].lastUse - b[1].lastUse);
+    // Resident families are never evicted (a gunshot or a horn can't wait for a bake); neither is the group loading now.
+    const victims = [...this.entries.entries()].filter(([f, e]) => !RESIDENT.has(f) && e.group !== keep).sort((a, b) => a[1].lastUse - b[1].lastUse);
     for (const [f, e] of victims) {
       if (this.stats.decodedBytes <= this.budget) break;
       this.entries.delete(f); this.stats.decodedBytes -= e.bytes; this.stats.evicted++; this.groupsLoaded.delete(e.group);
     }
+    this.stats.overBudgetBytes = Math.max(this.stats.overBudgetBytes, this.stats.decodedBytes - this.budget);
   }
 
   get(family: string): AudioBuffer | null {
