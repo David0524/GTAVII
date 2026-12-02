@@ -47,7 +47,7 @@ import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
-import { createVehicleFactory, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera } from './vehicles';
+import { createVehicleFactory, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar } from './vehicles';
 
 /**
  * URL parameters (all optional):
@@ -303,6 +303,20 @@ async function main() {
     const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null } });
     it.onBuilt.add((id) => world.setInteriorLive(id, true));
     it.onUnloaded.add((id) => world.setInteriorLive(id, false));
+    // scenery cars on interiors' `vehicle_*` slots (Dukes' garage lift); interiors provides the body collider.
+    // Model and look per slot role, from interiors' ask (2026-12-02); unknown roles are skipped.
+    const SLOT_CARS: Record<string, { model: string; o: Record<string, unknown> }> = {
+      vehicle_on_lift: { model: 'tiverton', o: { variant: 4, wheels: 'hanging', hoodOpen: 0.9, dirt: 0.85 } },
+    };
+    const slotCars = new Map<string, { dispose(): void }[]>();
+    it.onBuilt.add((id) => {
+      const cars = it.slots(id).filter((sl) => sl.role.startsWith('vehicle_') && SLOT_CARS[sl.role]).flatMap((sl) => {
+        try { const c = SLOT_CARS[sl.role]; return [createStaticCar(scene, c.model, { x: sl.x, y: sl.y, z: sl.z, yaw: sl.yaw }, c.o as never)]; }
+        catch (e) { console.warn('slot car', sl.role, e); return []; }
+      });
+      if (cars.length) slotCars.set(id, cars);
+    });
+    it.onUnloaded.add((id) => { for (const c of slotCars.get(id) ?? []) c.dispose(); slotCars.delete(id); });
     await it.ready;
     scene.add(it.object); interiors = it; loadReport.mark('interiors');
   }).catch((e) => console.warn('interiors', e));
