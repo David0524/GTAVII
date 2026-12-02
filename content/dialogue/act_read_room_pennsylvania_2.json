@@ -1,6 +1,6 @@
 {
   "id": "dlg.act_read_room_pennsylvania_2",
-  "context": "Read the Room at the Pennsylvania bar. Tap patrons for their tell lines first (engine), then choose.",
+  "context": "Read the Room at the Pennsylvanian bar. Tap patrons for their tell lines first (engine), then choose.",
   "lines": [
     {
       "id": "l1",
