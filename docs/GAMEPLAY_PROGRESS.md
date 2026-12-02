@@ -327,6 +327,20 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
 - **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
 
+### The downed tier, the touch head nudge and hold progress (2026-12-02, oversight decisions)
+- **Downed** (`Gameplay.DOWNED`):
+  - A would-be-lethal bullet to the body leaves half the gang's combatants wounded on the pavement instead of dead. Never a head shot, never one hit big enough to kill twice over, never the police, never twice.
+  - They drop the gun, crawl away at 0.35 m/s, plead (`bark 'plead'`) and bleed out in 60–120 s.
+  - The next hit finishes them, as a homicide like any other (witnesses, memory).
+  - **Leave him be** (the context button within 2.5 m) spares him: the bleeding stops, an ambulance is called and he stays out of the fight.
+  - Auto-lock and auto-fire never target a downed or surrendered man. Only a deliberate tap (`lockTarget`) can.
+  - Events: `hit {downed: true}`, `notice {kind: 'downed' | 'spared'}`.
+  - vs RDR2: its wounded crawl and plead, and you can finish or leave them; that's the model. GTA V's peds writhe briefly and die.
+- **Touch head shots** (GTA V console-style):
+  - The lock sits on the torso. `nudgeLock(dyPx)` while dragging on the look side walks the aim point up toward the head, snapping on at 70% of 24 px; a drag down goes to the legs. `releaseNudge()` on lift returns it to the torso.
+  - Never automatic. `setLimb` stays for pads and explicit buttons.
+- **Hold progress:** `useHold()` → `{progress 0..1, main, alt}` while `use` is held with an alternate on offer, for UI's radial fill on pad and keys. The alternate fires at 0.4 s.
+
 ### Pursuit on real streets (2026-11-27; `tools/gameplay/pursuitHeadless.ts`, `docs/gameplay_pursuit_report.json`)
 - **Bench:**
   - Driving landed in the engine, so the chase now runs on the real map: the real sim and lane graph, with gameplay bound through the full SimLike path (police mirror, pursuit roles, chokepoints from real junctions).

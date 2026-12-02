@@ -23,8 +23,8 @@ import { Phones } from './items/phone';
 import { Props, type PropType } from './props/props';
 import { MeleeSystem, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
-import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor } from './combat/aim';
-import { CombatAI, type Faction, type CombatTarget } from './combat/ai';
+import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor, NUDGE_PX } from './combat/aim';
+import { CombatAI, type Faction, type CombatTarget, type Agent } from './combat/ai';
 import { Gun, NEUTRAL_MODS, type ShooterMods, type ShotRay } from './combat/weapons';
 import { humanoidHitbox, resolveShots, type ActorHitbox, type ShotResult, type TyreShape } from './combat/ballistics';
 import { Witnesses, type ReportPoint } from './police/witnesses';
@@ -401,6 +401,7 @@ export class Gameplay {
    *  ignored), then falls back to the best visible threat anywhere in range. */
   lockOn() {
     if (!this.player) return null;
+    this.explicitLock = false;
     this.aimer.range = lockRangeFor(this.currentGun()?.def);
     const a = this.player.aim(), ts = this.aimTargets();
     const L = Math.hypot(a.dir[0], a.dir[2]);
@@ -414,12 +415,20 @@ export class Gameplay {
   }
   cycleLock(dir: 1 | -1) { if (!this.player) return null; const a = this.player.aim(); const L = Math.hypot(a.dir[0], a.dir[2]) || 1; return this.aimer.cycle(a.origin, [a.dir[0] / L, 0, a.dir[2] / L], this.aimTargets(), dir); }
   /** Tap an enemy on screen: lock exactly that one (the UI picks the id from its screen hit test). */
-  lockTarget(id: string | null) { if (id === null) { this.aimer.locked = null; return false; } const t = this.aimTargets().find((x) => x.id === id && x.alive && x.hostile); this.aimer.locked = t ? t.id : null; if (t) this.pc.aiming = true; return !!t; }
+  /** the current lock came from a deliberate tap on that person (lockTarget), not lockOn / cycle */
+  private explicitLock = false;
+  lockTarget(id: string | null) { this.explicitLock = id !== null; if (id === null) { this.aimer.locked = null; return false; } const t = this.aimTargets().find((x) => x.id === id && x.alive && (x.hostile || !!this.ai.agents.get(id)?.wounded)); this.aimer.locked = t ? t.id : null; if (t) this.pc.aiming = true; return !!t; }
   /** For the UI's tap hit test: hostile targets with world points (the UI projects them). */
   lockables() { return this.aimTargets().filter((t) => t.hostile && t.visible).map((t) => ({ id: t.id, chest: t.chest, head: t.head, legs: t.legs, threat: t.threat })); }
   /** Assist strength setting (off | low | standard | strong); gyro aim forces it off. */
   setAssist(level: AssistLevel) { this.pc.assist = this.pc.gyro ? 'off' : level; }
   setLimb(l: Limb) { this.aimer.limb = l; this.pc.lockLimb = l; }
+  /**
+   * Touch: a drag on the look side while locked (dyPx, screen pixels, negative = up). Up walks the aim to the head
+   * (snaps at 70% of NUDGE_PX), down to the legs; `releaseNudge()` on lift returns it to the torso. Never automatic.
+   */
+  nudgeLock(dyPx: number) { if (!this.aimer.locked) return 0; this.aimer.nudge = Math.max(-1, Math.min(1, -dyPx / NUDGE_PX)); return this.aimer.nudge; }
+  releaseNudge() { this.aimer.nudge = 0; }
   meleeAttack(kind: AttackKind) { if (!this.player || !this.canMove('melee').ok) return false; this.syncPlayerFighter(); return this.melee.attack(this.player.id, kind); }
   block(held: boolean) { if (this.player) { this.syncPlayerFighter(); this.melee.block(this.player.id, held); } }
   dodge(dir: [number, number]) {
@@ -836,7 +845,7 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ one context button (TOUCH_CONTROLS.md)
   /** What the single context button would do right now, highest priority first. The UI shows `label`. */
-  contextAction(): { kind: 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
+  contextAction(): { kind: 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
     const p = this.player.position();
     const enc = [...this.policeSys.units.values()].find((u) => u.state === 'encounter' && Math.hypot(u.x - p[0], u.z - p[2]) < 6);
@@ -864,6 +873,7 @@ export class Gameplay {
     { const sp = this.nearestSpill(p[0], p[2]); if (sp && this.pc.carrying === 'none') { const g = this.spills.get(sp)!; return { kind: 'grabSpill', label: `Grab ${this.goodName(g.good)}`, target: sp }; } }
     { const v = this.vendorNear(p[0], p[2]); if (v && this.pc.carrying === 'none' && this.vendors.open(v, this.economy.nowH()) && !(v.kind === 'monte' && this.copNear(this.vendorPos.get(v.id)!.x, this.vendorPos.get(v.id)!.z, Gameplay.MONTE_LOOKOUT))) return v.kind === 'shoeshine' ? { kind: 'shine', label: `Shine ${this.shinePrice()}¢`, target: v.id } : v.kind === 'monte' ? { kind: 'monte', label: 'Find the lady', target: v.id } : { kind: 'buy', label: 'Buy', target: v.id }; }
     // on foot with nobody to fight and nothing else here: say hello to a passer-by (hold / alt: mouth off)
+    for (const a of this.ai.agents.values()) if (a.wounded && a.alive && !a.spared && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < Gameplay.DOWNED.spareR) return { kind: 'spare', label: 'Leave him be', target: a.id };
     { const sorry = this.apologyTarget(); if (sorry) return { kind: 'apologise', label: 'Apologise', target: sorry, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
     if ((!t || t.ped) && this.touchMode() === 'foot' && this.pc.carrying === 'none') { const q = this.nearestGreetable(); if (q) return { kind: 'greet', label: 'Say hello', target: `ped:${q.id}`, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
     // touch in combat has its own Cover/Leave/Roll button (TouchLayout slot a): don't offer the same thing twice
@@ -892,6 +902,7 @@ export class Gameplay {
       case 'tackle': this.tackle(); break;
       case 'greet': this.greet(a.target); break;
       case 'grabSpill': this.grabSpill(a.target!); break;
+      case 'spare': this.spare(a.target!); break;
       case 'apologise': this.apologise(a.target); break;
       case 'restrain': this.restrain(a.target); break;
       case 'loadQuarry': this.loadQuarry(a.target!); break;
@@ -1045,10 +1056,13 @@ export class Gameplay {
   private updatePlayer(dt: number, p: PlayerBinding) {
     const lead = p.lead;
     // touch auto-fire: on a locked, visible target with a gun out, it fires by itself (TOUCH_CONTROLS.md)
+    // someone goes down or gives up: an automatic lock lets go of them (only a deliberate tap keeps a downed man in the sights)
+    if (this.aimer.locked && !this.explicitLock) { const la = this.ai.agents.get(this.aimer.locked); if (la && (la.wounded || la.state === 'surrender' || !la.alive)) this.aimer.release(); }
     if (this.pc.device === 'touch' && this.pc.fireMode === 'auto' && this.aimer.locked && this.currentGun() && !this.pc.surrendered) {
       const t = this.aimTargets().find((x) => x.id === this.aimer.locked);
       // a jammed gun doesn't keep clicking: it waits for Reload (which racks it clear)
-      this.pc.firing = !!t && t.visible && t.alive && !this.gunState()?.jammed && this.pc.jamClear <= 0;
+      const ta = t ? this.ai.agents.get(t.id) : undefined;
+      this.pc.firing = !!t && t.visible && t.alive && (this.explicitLock || !(ta?.wounded || ta?.state === 'surrender')) && !this.gunState()?.jammed && this.pc.jamClear <= 0;
     }
     // stamina and fitness
     const li = this.inv.ensure(lead);
@@ -1110,7 +1124,7 @@ export class Gameplay {
       if (byPlayer && this.player) learn(this.inv.ensure(this.player.lead).skills, h.region === 'head' ? 'headshot' : 'shotHit');
       const res = this.applyDamage(h.actorId, { amount: h.damage, region: h.region, source: r.shooter, type: 'bullet', power: r.shot.power });
       if (h.actorId === this.player?.id) this.lastThreatAt = this.time;
-      this.emit('hit', { target: h.actorId, region: h.region, damage: res?.dealt ?? 0, point: h.point, shooter: r.shooter, killed: res?.killed, through: h.through });
+      this.emit('hit', { target: h.actorId, region: h.region, damage: res?.dealt ?? 0, downed: !!res?.downed, point: h.point, shooter: r.shooter, killed: res?.killed, through: h.through });
       if (byPlayer && target) {
         const kind: CrimeKind = target.kind === 'cop' || this.policeSys.units.has(target.id) ? (res?.killed ? 'officer_down' : 'assault_officer') : res?.killed ? 'homicide' : 'shooting';
         this.crime(kind, { victim: target.id, noise: this.reg.weapon(r.shot.weapon).noise });
@@ -1132,7 +1146,13 @@ export class Gameplay {
     const before = this.healthSys.state(id);
     if (!before || before.dead) return null;
     if (id === this.ringOpponent && before.hp - d.amount * 1.5 <= 0) d = { ...d, amount: Math.max(0, (before.hp - 5) / 1.5) }; // never lethal in the ring
-    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined });
+    const agent = this.ai.agents.get(id);
+    // the incapacitated tier (oversight 2026-12-02): about half the gang's would-be-lethal body hits put them down,
+    // wounded, instead of dead; never a head shot, never a hit big enough to kill twice over, never twice
+    const canDown = !!agent && agent.alive && !agent.wounded && agent.faction !== 'police' && d.type === 'bullet' && d.region !== 'head'
+      && d.amount < before.maxHp * 0.9 && this.rng.chance(Gameplay.DOWNED.chance);
+    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(canDown ? { downAt: Gameplay.DOWNED.hp } : {}) });
+    if (res.downed && agent) this.putDown(agent);
     const src = d.source ? this.actors.get(d.source) : null;
     const sp = src?.pos();
     this.ai.onDamaged(id, res.dealt, before.maxHp, sp ? [sp[0], sp[2]] : null, d.source ?? null);
@@ -1142,6 +1162,25 @@ export class Gameplay {
     return res;
   }
 
+  /** wounded: down on the pavement, gun dropped, bleeding out over 60–120 s unless spared */
+  static DOWNED = { chance: 0.5, hp: 12, bleedOut: [60, 120] as [number, number], spareR: 2.5 } as const;
+  private putDown(a: Agent) {
+    a.wounded = true; a.firing = false; a.downedAt = this.time; a.state = 'down'; a.stance = 'down';
+    this.cover.release(a.id); a.cover = null;
+    const hs = this.healthSys.state(a.id);
+    if (hs) { const secs = this.rng.range(Gameplay.DOWNED.bleedOut[0], Gameplay.DOWNED.bleedOut[1]); hs.bleeds = [{ rate: hs.hp / secs, age: 0, minor: false }]; }
+    const p = a.pos;
+    this.emit('notice', { kind: 'downed', id: a.id, at: [p[0], p[1], p[2]] });
+  }
+  /** Leave a downed man be: he stops bleeding out (someone calls it in), keeps his hands up and is out of the fight. */
+  spare(id: string) {
+    const a = this.ai.agents.get(id); if (!a || !a.wounded || !a.alive || a.spared) return false;
+    a.spared = true; a.state = 'surrender';
+    const hs = this.healthSys.state(id); if (hs) hs.bleeds = [];
+    this.simLike?.dispatch?.('ambulance', a.pos[0], a.pos[2]);
+    this.emit('notice', { kind: 'spared', id });
+    return true;
+  }
   private damageProp(id: string, amount: number, cause: 'bullet' | 'melee' | 'impact', by: string | null) {
     this.props.damage(id, amount, cause, by);
   }
@@ -1440,7 +1479,7 @@ export class Gameplay {
       if (a.id === this.player.id) continue;
       const h = this.healthSys.state(a.id); if (!h || h.dead) continue;
       const ai = this.ai.agents.get(a.id);
-      const hostile = (a.team === 'enemy' || (a.team === 'police' && (ai?.state !== undefined))) && ai?.state !== 'surrender' && ai?.state !== 'flee';
+      const hostile = !ai?.wounded && (a.team === 'enemy' || (a.team === 'police' && (ai?.state !== undefined))) && ai?.state !== 'surrender' && ai?.state !== 'flee';
       const p = a.pos(), crouch = a.stance() === 'crouch' ? 0.66 : 1;
       const chest: V3 = [p[0], p[1] + 1.2 * crouch, p[2]];
       const vis = (() => { const d = [chest[0] - eye[0], chest[1] - eye[1], chest[2] - eye[2]] as V3, L = Math.hypot(...d); const hit = this.world.ray(eye, norm(d), L - 0.4); return !hit || hit.material === 'glass' || hit.material === 'metal_thin'; })();
@@ -1926,6 +1965,8 @@ export class Gameplay {
     return null;
   }
   private moveDirHint(): [number, number] | null { return null; }
+  /** For UI's radial fill on pad and keys: how far into the hold for the alternate (0..1), while `use` is down and an alternate is on offer. */
+  useHold() { const u = this.useBtn; if (!u.down || u.fired) return null; const c = this.contextAction(); return c?.alt ? { progress: Math.min(1, u.t / Gameplay.HOLD_ALT), main: c.label, alt: c.alt.label } : null; }
   /** The prompt chip: "Say hello · Hold [F] Mouth off" ([Y] on pad); just the label when there's no alternate. */
   contextPrompt(glyph = this.pc.device === 'pad' ? 'Y' : 'F') {
     const c = this.contextAction(); if (!c) return null;

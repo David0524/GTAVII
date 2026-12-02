@@ -31,7 +31,7 @@ test('touch: lock-on + hold FIRE wins a gunfight from cover without aiming', () 
     r.g.setFiring(true);                                            // hold FIRE
     if (r.g.currentGun()?.empty) r.g.reload();                      // RELOAD
   });
-  const left = [...r.g.ai.agents.values()].filter((a) => a.alive && a.state !== 'surrender' && a.state !== 'flee').length;
+  const left = [...r.g.ai.agents.values()].filter((a) => a.alive && !a.wounded && a.state !== 'surrender' && a.state !== 'flee' && a.state !== 'down').length;
   assert.ok(kills >= 1, `kills ${kills}`);
   assert.ok(left <= 1, `still fighting: ${left}`);
   assert.ok(!r.g.health.get('player').injuries.includes('dead'));
@@ -216,4 +216,73 @@ test('touch: a jammed gun stops auto-firing and Reload racks it clear', () => {
   r.step(3);
   assert.equal(gs.jammed, false, 'Reload cleared it');
   assert.ok(shots.some((s) => !s.jammed), 'and auto-fire resumed');
+});
+
+test('downed tier: a would-be-lethal body hit can leave a gang man wounded on the pavement; he crawls, pleads, bleeds out, or is spared', () => {
+  let downed = 0, killedOutright = 0;
+  for (let k = 0; k < 30; k++) {
+    const r = touchRig();
+    (r.g as any).rng = new (Object.getPrototypeOf((r.g as any).rng).constructor)(500 + k);
+    r.g.spawnCombatant({ id: 'e', faction: 'gang', squad: 's', pos: [0, 0, -8], weapon: 'weapon.snub', hp: 100 });
+    (r.g as any).healthSys.state('e').hp = 25; // already hurt: a 38 round to the body would finish him
+    (r.g as any).applyDamage('e', { amount: 38, region: 'torso', type: 'bullet', source: 'player' });
+    const a = r.g.ai.agents.get('e')!;
+    if (a.wounded) downed++; else if (!a.alive) killedOutright++;
+  }
+  assert.ok(downed >= 8 && downed <= 22 && killedOutright + downed === 30, `about half go down (${downed} down, ${killedOutright} dead)`);
+  // the head is never a downed hit; police never go down this way
+  const r = touchRig();
+  r.g.spawnCombatant({ id: 'h', faction: 'gang', squad: 's', pos: [0, 0, -8], weapon: 'weapon.snub', hp: 100 });
+  for (let i = 0; i < 6; i++) (r.g as any).applyDamage('h', { amount: 38, region: 'head', type: 'bullet', source: 'player' });
+  assert.equal(r.g.ai.agents.get('h')!.alive, false);
+  // a downed man: out of auto-lock, crawling, pleading, spared from the context button
+  let w: any = null, rr: any = null;
+  for (let k = 0; k < 20 && !w; k++) {
+    rr = touchRig(); (rr.g as any).rng = new (Object.getPrototypeOf((rr.g as any).rng).constructor)(900 + k);
+    rr.g.spawnCombatant({ id: 'w', faction: 'gang', squad: 's', pos: [0, 0, -2], weapon: 'weapon.snub', hp: 100 });
+    (rr.g as any).healthSys.state('w').hp = 25; (rr.g as any).applyDamage('w', { amount: 38, region: 'torso', type: 'bullet', source: 'player' });
+    if (rr.g.ai.agents.get('w')!.wounded) w = rr.g.ai.agents.get('w');
+  }
+  assert.ok(w, 'found a downed case');
+  const barks: any[] = []; rr.g.on('bark', (e: any) => barks.push(e));
+  assert.ok(!rr.g.lockables().some((l: any) => l.id === 'w'), 'not offered to auto-lock');
+  const z0 = w.pos[2]; rr.step(3);
+  assert.ok(w.pos[2] < z0 - 0.4, 'crawling away');
+  assert.ok(barks.some((b) => b.bark === 'plead'));
+  rr.pos[0] = w.pos[0]; rr.pos[2] = w.pos[2] + 1.2; // walk up to him
+  assert.equal(rr.g.contextAction()?.kind, 'spare');
+  rr.g.doContextAction();
+  assert.equal(w.state, 'surrender'); assert.equal(rr.g.health.get('w')!.bleeds?.length ?? 0, 0);
+  rr.step(150); assert.ok(w.alive, 'spared: he lives');
+  // not spared: bleeds out inside two minutes
+  const r3 = touchRig(); let v: any = null;
+  for (let k = 0; k < 20 && !v; k++) { (r3.g as any).rng = new (Object.getPrototypeOf((r3.g as any).rng).constructor)(1200 + k); r3.g.spawnCombatant({ id: `v${k}`, faction: 'gang', squad: 's', pos: [0, 0, -30], weapon: 'weapon.snub', hp: 100 }); (r3.g as any).healthSys.state(`v${k}`).hp = 25; (r3.g as any).applyDamage(`v${k}`, { amount: 38, region: 'torso', type: 'bullet', source: 'player' }); if (r3.g.ai.agents.get(`v${k}`)!.wounded) v = r3.g.ai.agents.get(`v${k}`); }
+  r3.step(125, 1 / 10);
+  assert.equal(v.alive, false, 'bled out');
+});
+
+test('touch head shots need a nudge: the lock sits on the torso; a drag up walks it to the head, release returns', () => {
+  const r = touchRig();
+  r.g.equip('weapon.service');
+  r.g.spawnCombatant({ id: 'e', faction: 'gang', squad: 's', pos: [0, 0, -12], weapon: null, hp: 100 });
+  r.g.setAiming(true); r.g.lockOn();
+  const t = r.g.lockables().find((l: any) => l.id === 'e')!;
+  const at = () => r.g.aimer.pointOf((r.g as any).aimTargets().find((x: any) => x.id === 'e'));
+  assert.deepEqual(at(), t.chest, 'torso by default');
+  r.g.nudgeLock(-8); const mid = at(); assert.ok(mid[1] > t.chest[1] && mid[1] < t.head[1], 'part way up');
+  r.g.nudgeLock(-20); assert.deepEqual(at(), t.head, 'snaps on to the head');
+  r.g.releaseNudge(); assert.deepEqual(at(), t.chest, 'back to the torso on release');
+  r.g.nudgeLock(24); assert.deepEqual(at(), t.legs, 'a drag down goes to the legs');
+});
+
+test('useHold: the radial fill for pad and keys', () => {
+  const r = touchRig();
+  r.g.setContext({ device: 'pad' } as any);
+  (r.sim as any).add('ped_x', 1.5, 0, { nerve: 0.9 });
+  r.g.useButton(true, 1 / 60);
+  r.g.useButton(true, 0.2);
+  const h = r.g.useHold();
+  assert.ok(h && Math.abs(h.progress - 0.2 / 0.4) < 0.01 && h.alt === 'Mouth off', JSON.stringify(h));
+  r.g.useButton(true, 0.3);
+  assert.equal(r.g.useHold(), null, 'fired: the fill is done');
 });

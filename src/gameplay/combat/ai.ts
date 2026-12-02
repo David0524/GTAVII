@@ -28,8 +28,10 @@ import { Gun } from './weapons';
 export type Faction = 'gang' | 'hood' | 'corrupt_cop' | 'police' | 'muscle';
 /** in the open: fire from up to this share of the gun's range; without the token, hold at HOLD_DIST metres */
 export const OPEN_FIRE_RANGE = 0.7, HOLD_DIST = 9;
+/** a downed man drags himself along at this speed (m/s) */
+export const CRAWL_SPEED = 0.35;
 export type AiState = 'idle' | 'alert' | 'moveToCover' | 'inCover' | 'peek' | 'suppress' | 'flank' | 'advance' | 'charge' | 'melee' | 'retreat' | 'surrender' | 'flee' | 'down' | 'dead' | 'follow';
-export type Bark = 'spotted' | 'reloading' | 'flanking' | 'cover_me' | 'man_down' | 'behind_cover' | 'surrender' | 'run' | 'lost_him' | 'charge' | 'hit' | 'cease' | 'police';
+export type Bark = 'spotted' | 'reloading' | 'flanking' | 'cover_me' | 'man_down' | 'behind_cover' | 'surrender' | 'run' | 'lost_him' | 'charge' | 'hit' | 'cease' | 'police' | 'plead';
 
 interface FactionSpec { accuracy: number; bravery: [number, number]; discipline: number; surrenders: number; flanks: number; speed: number; peekTime: [number, number] }
 export const FACTIONS: Record<Faction, FactionSpec> = {
@@ -48,6 +50,8 @@ export interface Agent {
   track: number; cover: CoverPoint | null; goal: [number, number] | null; token: boolean; suppressed: number; flinch: number;
   barkCd: Record<string, number>; stance: 'stand' | 'crouch' | 'down'; leader: boolean; aimDir: V3; firing: boolean; burst: number;
   alive: boolean; downedAt: number; looted: boolean;
+  /** the incapacitated tier: down and bleeding, crawling away and pleading; finished by the next hit, or spared */
+  wounded?: boolean; spared?: boolean;
   /** unaware agents build suspicion before they notice someone (stealth) */
   suspicion: number; knockedOut: boolean;
 }
@@ -197,7 +201,7 @@ export class CombatAI extends Emitter<AiEvents> {
 
   private decide(a: Agent, ctx: AiCtx) {
     const st = a.state;
-    if (st === 'dead' || st === 'surrender' || st === 'flee' || a.knockedOut) return;
+    if (st === 'dead' || st === 'surrender' || st === 'flee' || a.knockedOut || a.wounded) return;
     const hp = ctx.health.state(a.id);
     const hpFrac = hp ? hp.hp / hp.maxHp : 1;
     const legs = hp ? Math.max(hp.wear.leg_l, hp.wear.leg_r) : 0;
@@ -339,6 +343,14 @@ export class CombatAI extends Emitter<AiEvents> {
         break;
       }
       case 'surrender': a.stance = 'stand'; break;
+      case 'down': {
+        // wounded: crawl away from whoever shot them, slowly, pleading now and then (knocked-out ones lie still)
+        if (!a.wounded || a.spared) break;
+        a.stance = 'down';
+        if (tgt) { const dx = a.pos[0] - tgt.pos[0], dz = a.pos[2] - tgt.pos[2], L = Math.hypot(dx, dz) || 1; this.moveTo(a, [a.pos[0] + (dx / L) * 4, a.pos[2] + (dz / L) * 4], CRAWL_SPEED, dt, ctx); }
+        this.bark(a, 'plead', 6);
+        break;
+      }
       case 'follow': {
         const leader = ctx.targets.find((t) => t.team === 'player');
         if (leader && Math.hypot(leader.pos[0] - a.pos[0], leader.pos[2] - a.pos[2]) > 3.5) this.moveTo(a, [leader.pos[0] + 1.5, leader.pos[2] + 1.5], 4.5, dt, ctx);

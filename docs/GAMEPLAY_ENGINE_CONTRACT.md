@@ -64,7 +64,9 @@ Lock-on: `lockOn()`, `cycleLock(±1)` / `swipeLock(±1)`, `lockTarget(id)`, `loc
 Weapons: `equip(id)`, `holster()`, `drawWeapon()`, `swapWeapon(±1)`, `weaponList()`. Cover: `toggleCover(moveDir)`.
 Melee: `meleeAttack('light'|'heavy')`, `block(on)`, `dodge(dir)`, `grappleAction('shove'|'knee'|'throw', dir)`,
 `struggle()`, `takedown()`, `tackle()`. Other: `surrender(on)`, `throwMolotov(target)`.
-Touch helpers: `touchMode()`, `armed()`, `coverLabel()`, `coverOrRoll(moveDir)`, `setAssist(level)`. `moveDir` is
+Touch helpers: `touchMode()`, `armed()`, `coverLabel()`, `coverOrRoll(moveDir)`, `setAssist(level)`.
+Touch head shots: `nudgeLock(dyPx)` while dragging on the look side with a lock, `releaseNudge()` on lift. Hold fill: `useHold()`.
+`reload()` racks a jammed gun clear. `hit` carries `downed`; the context button offers `spare` ('Leave him be') beside a downed man. `moveDir` is
 `{x, z}` or `[x, z]`. The UI's `gameplayTouch(g, project)` (src/ui/touch/adapters.ts) accepts `Gameplay` as is.
 Heat for the UI: `g.policeSys.phase(playerId)` is the phase pursuit and the HUD use.
 
