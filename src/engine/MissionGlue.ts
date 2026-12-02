@@ -28,7 +28,7 @@ export interface MissionGlueDeps {
   player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null };
   clock: () => { minutes: number; date: string };
   state: () => NarrativeState;
-  setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string } | null) => void;
+  setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string } | null) => void;
   addMoney: (cents: number) => void;
   waitTo: (hhmm: string) => void;
   audioPlay?: (script: string, lineId: string) => Promise<void> | undefined;

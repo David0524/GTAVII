@@ -766,6 +766,7 @@ async function main() {
         let melee: boolean | 'heavy' = false;
         if (input.isHeld('melee')) { meleeHeld += dt; if (meleeHeld >= 0.35 && !meleeHeavyDone) { melee = 'heavy'; meleeHeavyDone = true; } }
         else { if (meleeHeld > 0 && !meleeHeavyDone) melee = true; meleeHeld = 0; meleeHeavyDone = false; }
+        if (input.pressed('crouch')) player.crouched = !player.crouched;
         aimingNow = gp.combat({ aim: input.isHeld('aim'), fire: input.isHeld('fire'), reload: input.pressed('reload'), melee, cover: input.pressed('cover'), lock: input.pressed('lock'), move: [input.move.x, input.move.y], dt });
         // cover-to-cover dash: run along the ground to the target at sprint pace; a wall in the way cancels it
         const D = gp.dash;

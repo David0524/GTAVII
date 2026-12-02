@@ -58,6 +58,9 @@ export class PlayerController {
   }
 
   /** Fixed-step update. camYaw orients stick/keys relative to the camera. */
+  /** sneaking (crouch toggle): slow, quiet; sprint stands up */
+  crouched = false;
+
   fixedUpdate(h: number, input: Input, camYaw: number, jumpPressed: boolean) {
     Object.assign(this.prev, this.pos);
     if (!this.active) return;
@@ -69,8 +72,9 @@ export class PlayerController {
     const mag = Math.min(1, Math.hypot(dx, dz));
     if (mag > 1e-3) { const L = Math.hypot(dx, dz); dx /= L; dz /= L; }
     const sprint = input.isHeld('sprint') && mag > 0.3;
-    this.mode = sprint ? 'sprint' : mag > 0.6 ? 'run' : 'walk';
-    const speed = mag < 1e-3 ? 0 : sprint ? SPEED.sprint : mag > 0.6 ? SPEED.run : SPEED.walk * Math.max(0.4, mag / 0.6);
+    if (sprint) this.crouched = false;
+    this.mode = sprint ? 'sprint' : this.crouched ? 'crouch' : mag > 0.6 ? 'run' : 'walk';
+    const speed = mag < 1e-3 ? 0 : sprint ? SPEED.sprint : this.crouched ? SPEED.walk * 0.6 * Math.max(0.5, mag) : mag > 0.6 ? SPEED.run : SPEED.walk * Math.max(0.4, mag / 0.6);
     const accel = this.grounded ? (speed > Math.hypot(this.vel.x, this.vel.z) ? 14 : 18) : 3;
     const tx = dx * speed, tz = dz * speed;
     const k = Math.min(1, accel * h / Math.max(0.001, Math.hypot(tx - this.vel.x, tz - this.vel.z)));

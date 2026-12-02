@@ -87,7 +87,7 @@ export async function createGameplay(o: { quality: Quality; physics: Physics; pl
       if (o.lead() !== boundLead) { boundLead = o.lead(); bind(); }
       g.setClock({ minutes: ctx.minutes });
       // in a car, Driving sets speed/vehicle itself
-      g.setContext(ctx.inCar ? { raining: ctx.raining, device: ctx.device } : { speed: Math.hypot(o.player.vel.x, o.player.vel.z), sprinting: ctx.sprinting, raining: ctx.raining, device: ctx.device });
+      g.setContext(ctx.inCar ? { raining: ctx.raining, device: ctx.device } : { speed: Math.hypot(o.player.vel.x, o.player.vel.z), sprinting: ctx.sprinting, raining: ctx.raining, device: ctx.device, crouch: o.player.crouched });
       g.update(dt);
       glue.lastMs = performance.now() - t0;
     },
