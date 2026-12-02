@@ -226,14 +226,44 @@ Freesound (CC0 / CC-BY) and Sonniss GDC sounds are allowed through the gate. I'd
 is weakest (cloth and body foley, crowd close-ups, gunfire transients), reading each licence first and adding a row
 before any file lands. BBC Sound Effects is out (non-commercial).
 
+## Elevators (engine Elevators.ts, 2026-11-27)
+- **Calls:** `audio.play('elevator.call' | 'elevator.doors' | 'elevator.ding', at)`; `'elevator.doors'` with `{ gate: 1 }` plays the Corwin's brass scissor gate.
+- **Ride:** `audio.loop('elevator.ride', at)` returns `{stop()}` for the hoist hum during travel. `loop()` is general-purpose for any loopable family.
+- **Sounds:** all self-made, group `interior` (loaded with interiors). The ride loop seam is 0.65× the average sample step.
+- **Check:** `foley-check.ts elevator`: 5 families, 0 bad (`shots/audio/elevator.ogg`).
+
+## Traffic incidents (sim f9148be, 2026-11-27)
+All wired in `vehicles.ts` from the bound sim. Sounds are self-made; the new `impact.fender` bake is a chrome-bumper clank and ring, a sheet-metal crumple and a few falling bits.
+- **`honk` with chain/chainDepth:**
+  - followers in a chain give short impatient toots, sometimes doubled;
+  - `reason: 'rage'` leans on the horn for 1.6–3 s;
+  - only the first driver in a chain may also shout out of the window.
+- **`hornChain` (3+ drivers):** the chorus builds with 2–6 more horns of mixed classes, each further back down the line and joining 0.25–0.6 s apart.
+- **`roadRage`:**
+  - shout/gesture → a line;
+  - forceIn → tyre chirp and a line;
+  - leanOnHorn → sometimes a line after the long honk;
+  - shove → cloth, a body knock and a line.
+- **`fenderBender`:** the crunch (sometimes a lamp lens tinkles), then two doors as the drivers get out.
+  `incidentAct`: inspect, argue and exchangeDetails → lines; stagger → cloth; enterCar → the door.
+- **Lines:** narrative's `road_rage` pool (in; 36 lines, 12 of them `argue`). The two drivers in an incident speak with two voices:
+  road_rage and fender_bender are rendered twice (`npc.<pool>` m3 and `npc.<pool>.b` m6/f3 in casting.json), and odd ped ids take the second.
+  If a context is ever missing, the line falls back to the driver's own pool (the bark event's `fallback` field).
+  Verified: every line in the scene came from road_rage, with both voices trading in the argument, 0 misses.
+- **Check:** `render.ts --only incidents_7th --content` (7th Ave at W 36th, 5:15 p.m.) runs a chain of 3 plus the chorus, road rage, a fender-bender with the argument and the drivers leaving, all passing.
+  - 6 lines on High, 7 on Low; 0 misses.
+  - Integrated −12.8 LUFS: a deliberately busy rush-hour scene; it's a diagnostic, not in the session target.
+  - Excerpt: `shots/audio/incidents_7th.ogg`.
+- **vs GTA V / VI / RDR2:** GTA's horn chains and road rage are a signature of its streets. We match the behaviours (chains, chorus, rage, fender-benders with arguments), driven by the sim's real incidents. The lines are eSpeak, and the horns are synthesised period horns.
+
 ## Police dispatch (heat backlog, 2026-11-27)
 The scanner lives in `world/dispatch.ts`. Its text and vocabulary are in `dialogue/dispatchText.ts`. API: `audio.bindGameplay(gp)`, `audio.dispatchSay(text)`,
 `audio.officerDown([x, z])`, `audio.placeName(x, z)`; subtitles come from `on('dispatch')`. Engine wiring is ENGINE_REQUESTS "From audio: 14".
 - **Why stitched:** whole lines can't be rendered ahead of time.
   - Gameplay's radio calls are free text built at runtime: precinct, crime, place, and the witness description.
   - Narrative's police_radio lines are templates (`{street}`, `{avenue}`…).
-  - So the build renders a vocabulary instead, with three registers (Central flat, Central urgent, the cars): 772 fragments each.
-    It covers gameplay's fixed phrases, crime words, narrative's template fragments, precinct names, every street on the map, subject, clothing, vehicle, direction and item words, numbers 0–99, and the APCO phonetic alphabet for plates.
+  - So the build renders a vocabulary instead, with four registers (Central calm and urgent, the cars calm and urgent/breathless): about 800 fragments each.
+    It covers gameplay's fixed phrases, crime words, narrative's template fragments and slot vocabularies (police_radio `audio.slots`), precinct names, every street on the map, subject, clothing, vehicle, direction and item words, numbers 0–99, and single letters for plates (narrative's convention: "K-L-four").
     Every word that appears in a phrase is also rendered on its own, as the fallback.
   - At runtime the text is normalised (numbers and ordinals to words, plates spelled), then segmented into the longest phrase available, else single words.
   - Anything outside the vocabulary becomes a burst of garble on air; the subtitle keeps the full text.
@@ -243,6 +273,25 @@ The scanner lives in `world/dispatch.ts`. Its text and vocabulary are in `dialog
   - A static bed runs under it, through a 320 Hz–3 kHz band with a presence bump and light clipping.
   - Each radio car's voice sits slightly differently.
   - Who speaks follows radio procedure: "Central to all cars…" is Central; "Central, car six…" is that car calling in.
+- **Narrative's dispatch set (6c8dcb1, 46 lines):**
+  - Each line's `voice` (dispatcher or car) picks the speaker. Emotions urgent, breathless and alarmed use the urgent register.
+  - Slots are filled truthfully:
+    - street/avenue from `placeName`;
+    - crime from the open report;
+    - sex, build, clothes, car and plate from the witness description gameplay files with `reportFiled`;
+    - direction from narrative's slot list.
+
+    A line needing a slot we can't fill is skipped.
+  - The same line isn't repeated within 90 s.
+  - Car numbers are spoken digit by digit ("car one-four"), and hyphenated tokens are spoken part by part.
+  - The tone shift: narrative's `hot` set (dced70bc) plays three times in the 90 s after officer down, and as the idle chatter while the channel is hot.
+    Its `sergeant` voice is a fifth register (older, slower; only his own lines' fragments are rendered, 34 files). In the heat_8th scene: 0 garbled, 0 misses.
+  - Heat tiers: `reportFiled.severity` → gameplay's `tierOf` → each rising tier puts a `heat1`–`heat5` call on the air. Tiers 4–5 make the channel hot.
+  - Context mapping:
+    - dispatched → `responding`/`ack`;
+    - pursuit → `pursuit_car` if the description has a vehicle, else `pursuit_foot`;
+    - cleared → `all_clear`/`cooldown`/`bribe_heard`;
+    - tour changes (8 a.m., 4 p.m., midnight) → `shift`.
 - **Events:**
   - gameplay `radio` → Central speaks it, in the urgent register for shots, shootings, homicides and pursuits;
   - `police` dispatched → a car acknowledges; pursuit → a car calls it in; lost, investigate and cleared → narrative's lines, with `{street}`/`{avenue}` filled from `placeName`; roadblock → a car reports it;
@@ -254,12 +303,12 @@ The scanner lives in `world/dispatch.ts`. Its text and vocabulary are in `dialog
   - then narrative's cop_killed radio sequence, with car voices for car lines;
   - three cars answering "on the way", and a surge of three sirens;
   - for 90 s the channel stays hot: urgent register and busier chatter. This is the "tone shift".
-- **Measured (`render.ts --only heat_8th --content`):** Eighth Ave at W 33rd St, 9:40 p.m. The scene runs report → dispatched → pursuit → lost → officer down → cleared.
-  - 10–11 transmissions; every fragment was found in the vocabulary (0 garbled, coverage 1.0); voice library 0 misses.
+- **Measured (`render.ts --only heat_8th --content`):** Eighth Ave at W 33rd St, 9:40 p.m. The scene runs report (tier 2) → dispatched → pursuit → heat tier 4 → lost → officer down → cleared.
+  - 11 transmissions; every fragment was found in the vocabulary (0 garbled, coverage 1.0); voice library 0 misses; Central's report goes out before the cars answer.
   - The scanner measures −21.2 LUFS while talking against a −15.2 LUFS street (stems tool), so it's clear without masking the world.
   - Excerpt: `shots/audio/heat_8th.ogg`.
-- **Cost:** about 2,300 extra fragments; the voice deploy grows from 31 to 44 MB (Opus + AAC), fetched per fragment on demand into the 6 MB decoded LRU.
-  The full render took 73 s on a cold cache for the new fragments; a warm cache takes about 1 s.
+- **Cost:** about 3,600 extra fragments (5,028 voice files in all); the voice deploy grows from 31 to 50 MB (Opus 20.7 + AAC 29.6), fetched per fragment on demand into the 6 MB decoded LRU.
+  The new fragments rendered in about 110 s on a cold cache; a warm cache takes about 1 s.
 - **Honest limits:**
   - Stitched eSpeak words sound clipped and robotic, more like a 1970s scanner than an actor, which partly suits the radio.
   - Descriptions need gameplay to use `audio.placeName`; until then its placeholder place names ("the lot on the East Side") still fall inside the vocabulary.
@@ -327,6 +376,10 @@ All sounds are self-made bakes, logged in AUDIO_SOURCES.md. Group `vendors` (3.2
     `collision`, matched to the response: angry → angry; annoyed → annoyed/brisk; frightened → startled/hurt/worried.
     It falls back to any collision line. At most one bump line every 3 s, half of brushes are silent, within 25 m.
     Bumps with `byPlayer: true` (confirmed by sim 554d254: every bump today is player contact) always speak, reach 35 m and wait only 1 s.
+  - pedGreets (sim 39af2cb): a line from the ped's own pool by context (greet, greet_known, antagonize, fear, complain,
+    player_running). Within 20 m, at most one every 4 s (shared with bump lines). Missing contexts fall back: greet_known → greet, antagonize → complain, fear → collision.
+  - Verified with content on (`render.ts --only vendor_corner --content`): 2 bump lines and 2 greetings were spoken with rendered voices, 0 misses, 9 rendered barks.
+    That closes the earlier gap where bump lines had only been checked hermetically.
   - pedGotUp: cloth and scuffs. litter: a new self-made `paper.crumple` (also the newsstand's page sound).
   - monteScatter: the lookout's shout, then four sets of running feet fanning out.
   - Signal chirps: not added, since 1974 NYC had no accessible pedestrian signals (agreeing with sim's note).

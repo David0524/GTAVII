@@ -110,9 +110,11 @@ export class AudioSystem {
     this.voiceLib = new VoiceLibrary(ctx, this.baseUrl); dlg.lib = this.voiceLib; radio.voices = this.voiceLib;
     radio.onSubtitle = (e) => env.emit('radioSubtitle', e);
     // Reaction barks from the narrative's bark pools (content/barks/*.json), positional, subtitled as overheard.
-    (this.listeners.bark ??= []).push((e: { pool?: string; context?: string; at?: Vec3; delay?: number }) => {
+    // `fallback`: another pool/context to try when the first has no such line (yet).
+    // `voice: 'b'` picks a pool's second rendered voice (two drivers arguing).
+    (this.listeners.bark ??= []).push((e: { pool?: string; context?: string; at?: Vec3; delay?: number; voice?: 'b'; fallback?: { pool: string; context: string } }) => {
       if (!e.pool || !e.context || !e.at) return; const at = e.at;
-      setTimeoutAudio(env, e.delay ?? 0, () => { void dlg.barkFrom(e.pool!, e.context!, at, `npc.${e.pool}`, true); });
+      setTimeoutAudio(env, e.delay ?? 0, () => { void dlg.barkFrom(e.pool!, e.context!, at, `npc.${e.pool}${e.voice === 'b' ? '.b' : ''}`, true).then((ok) => { if (!ok && e.fallback) void dlg.barkFrom(e.fallback.pool, e.fallback.context, at, `npc.${e.fallback.pool}`, true); }); });
     });
     this.vendors = new Vendors(env, (pool, context, at, emotions) => dlg.barkFrom(pool, context, at, `npc.${pool}`, true, emotions));
     this.crowd = new CrowdReactions(env, () => this.footsteps, (pool, context, at, emotions) => dlg.barkFrom(pool, context, at, `npc.${pool}`, true, emotions), this.baseUrl); this.crowd.contentEnabled = this.useContent;
@@ -217,6 +219,7 @@ export class AudioSystem {
   setIgnoreSilentSwitch(on: boolean) { this.runtime.setIgnoreSilentSwitch(on); }
 
   setClock(minutesSinceMidnight: number, date?: string) {
+    this.dispatch?.clock(minutesSinceMidnight);
     const c = this.env?.clock; if (!c) return;
     c.minutes = ((minutesSinceMidnight % 1440) + 1440) % 1440; c.hour = c.minutes / 60;
     if (date) { c.date = date; c.weekday = weekday(date); }
@@ -294,6 +297,8 @@ export class AudioSystem {
   bindGameplay(gp: { on(type: string, cb: (e: any) => void): void }) { this.dispatch.bindGameplay(gp); }
   dispatchSay(text: string, o: { voice?: 'central' | 'car'; urgent?: boolean; car?: number } = {}) { this.dispatch.say(text, o); }
   officerDown(at: [number, number]) { this.dispatch.officerDown(at); }
+  /** Heat tier 0-5 (gameplay's tierOf) if gameplay sends it explicitly; otherwise read from reportFiled. */
+  setHeat(tier: number) { this.dispatch.setHeat(tier); }
   /**
    * Spoken place name at x,z: the nearest intersection as dispatch says it ("West 31st and 8th"). Gameplay's
    * `policeSys.placeName` can use this so its radio text stays inside the rendered vocabulary.
@@ -336,6 +341,8 @@ export class AudioSystem {
       case 'siren': this.ambience?.triggerSiren(); return;
       case 'thunder': { const near = (params.near ?? 0) > 0.5; void this.bank.loadGroup('rain').then(() => this.oneShot(near ? 'thunder.near' : 'thunder.far', { category: 'weather', gain: near ? 0.42 : 0.28 })); return; }
       case 'footstep': this.footstep({ position: at ?? this.vm.listener.position, intensity: params.intensity }); return;
+      // Elevators (engine Elevators.ts): 'elevator.doors' with { gate: 1 } is the Corwin's brass scissor gate.
+      case 'elevator.doors': if (params.gate) { this.play('elevator.gate', at, { ...params, gate: 0 }); return; } break;
     }
     if (!this.oneShot(event, { at, gain: params.gain, rate: params.rate })) {
       const g = Object.entries(GROUPS).find(([, f]) => f.includes(event))?.[0];
@@ -352,6 +359,20 @@ export class AudioSystem {
     const bus = o.bus ?? (cat === 'ui' ? 'ui' : AMBIENT_CATS.has(cat) ? 'ambience' : 'sfx');
     return this.vm.play({ name: family, bus, category: cat, priority: o.priority ?? (cat === 'ui' ? 10 : 5), gain: (o.gain ?? 1) * this.bank.gainOf(family), at: o.at, vel: o.vel, doppler: o.doppler, occlude: o.occlude ?? !!o.at, wet: o.wet, delay: o.delay,
       duration: buf.duration / rate, resumable: true, pinned: cat === 'ui', build: (ctx) => bufferSource(ctx, buf, { rate }) });
+  }
+
+  /**
+   * A looping sound you start and stop (e.g. 'elevator.ride' for the 1-4 s of travel). Returns a handle; stop() fades it.
+   * The family's group loads on first use, so the first call may start a beat late.
+   */
+  loop(family: string, at?: Vec3, gain = 1): { stop(): void } {
+    let v: ReturnType<VoiceManager['play']> | null = null, stopped = false;
+    const start = () => {
+      if (stopped) return; const buf = this.bank.get(family); if (!buf) return;
+      v = this.vm.play({ name: family, bus: 'sfx', category: at ? 'emitter' : 'ui', priority: 6, gain: gain * this.bank.gainOf(family), at, occlude: !!at, loop: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
+    };
+    if (this.bank.has(family)) start(); else { const g = Object.entries(GROUPS).find(([, f]) => f.includes(family))?.[0]; if (g) void this.bank.loadGroup(g).then(start); }
+    return { stop: () => { stopped = true; v?.stop(0.25); } };
   }
 
   /** Schedule a callback in audio time (pauses with the context). */

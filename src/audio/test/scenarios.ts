@@ -41,7 +41,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     events: [{ t: 6, play: 'vendor:dogs:call' }, { t: 14, play: 'vendor:nuts:call' }, { t: 18, play: 'vendor:dogs:sale' }, { t: 22, play: 'vendor:dogs:call' }, { t: 23, play: 'vendor:shine:call' }, { t: 26, play: 'vendor:dogs:sale' }, { t: 34, play: 'vendor:nuts:move' }, { t: 41, play: 'vendor:dogs:knockOver', params: { impulse: 700 } }, { t: 49, play: 'vendor:dogs:righted' }, { t: 52, play: 'vendor:nuts:stop' },
       { t: 10, play: 'sim:litter', offset: [12, 1] }, { t: 29, play: 'sim:pedBumped', offset: [31, 1], params: { kind: 2, response: 2 } }, { t: 32, play: 'sim:pedGotUp', offset: [33, 1] },
-      { t: 36, play: 'sim:pedBumped', offset: [37, 0.5], params: { kind: 1, response: 1, byPlayer: 1 } }, { t: 47, play: 'sim:monteScatter', offset: [50, 3] }] },
+      { t: 36, play: 'sim:pedBumped', offset: [37, 0.5], params: { kind: 1, response: 1, byPlayer: 1 } }, { t: 47, play: 'sim:monteScatter', offset: [50, 3] }, { t: 16, play: 'sim:pedGreets', offset: [18, 1], params: { context: 0 } }, { t: 44, play: 'sim:pedGreets', offset: [46, 1], params: { context: 1 } }] },
   { id: 'shootout_8th', title: 'W 39th St east of Eighth Ave, Friday 11:20 p.m., gunfire', clock: { minutes: 23 * 60 + 20, date: '1974-06-21' }, weather: 'clear', traffic: 0.5, peds: 0.3, extra: true,
     start: (m) => ({ x: m.x('8th Avenue') + 40, z: m.z(39) + 8, dx: 1, dz: 0 }), walk: 0.8,
     events: [
@@ -55,7 +55,18 @@ export const SCENARIOS: Scenario[] = [
   { id: 'heat_8th', title: 'Eighth Ave at W 33rd St, Saturday 9:40 p.m., police heat (dispatch)', clock: { minutes: 21 * 60 + 40, date: '1974-06-22' }, weather: 'clear', traffic: 0.6, peds: 0.4, extra: true,
     start: (m) => ({ x: m.x('8th Avenue') + 12, z: m.z(33) - 20, dx: 0, dz: 1 }), walk: 1.4,
     events: [
-      { t: 2, play: 'gp:report', offset: [-30, 10] }, { t: 9, play: 'gp:dispatched' }, { t: 16, play: 'gp:pursuit', offset: [0, 20] }, { t: 30, play: 'gp:lost', offset: [0, 40] },
+      { t: 2, play: 'gp:report', offset: [-30, 10] }, { t: 9, play: 'gp:dispatched' }, { t: 16, play: 'gp:pursuit', offset: [0, 20] }, { t: 26, play: 'gp:heat4', offset: [0, 30] }, { t: 30, play: 'gp:lost', offset: [0, 40] },
       { t: 38, play: 'gp:copKilled', offset: [5, 25] }, { t: 58, play: 'gp:cleared' },
+    ] },
+  { id: 'incidents_7th', title: '7th Ave at W 36th St, Wednesday 5:15 p.m., traffic incidents', clock: { minutes: 17 * 60 + 15, date: '1974-06-26' }, weather: 'clear', traffic: 0.9, peds: 0.7, extra: true,
+    start: (m) => ({ x: m.x('7th Avenue') - 12, z: m.z(36) - 30, dx: 0, dz: 1 }), walk: 0.9,
+    events: [
+      { t: 4, play: 'sim:honk', offset: [8, 25], params: { depth: 0 } }, { t: 4.8, play: 'sim:honk', offset: [8, 33], params: { depth: 1 } }, { t: 5.5, play: 'sim:honk', offset: [9, 41], params: { depth: 2 } },
+      { t: 5.6, play: 'sim:hornChain', offset: [8, 33], params: { length: 3 } },
+      { t: 14, play: 'sim:roadRage', offset: [10, 20], params: { act: 3, rage: 1 } }, { t: 14, play: 'sim:honk', offset: [10, 20], params: { rage: 1 } }, { t: 17, play: 'sim:roadRage', offset: [10, 20], params: { act: 0 } },
+      { t: 24, play: 'sim:fenderBender', offset: [6, 30] }, { t: 30, play: 'sim:incidentAct', offset: [3, 30], params: { act: 7 } },
+      { t: 35, play: 'sim:incidentAct', offset: [3, 30], params: { act: 5 } }, { t: 39, play: 'sim:incidentAct', offset: [3, 33], params: { act: 5, who: 3 } },
+      { t: 44, play: 'sim:roadRage', offset: [3, 31], params: { act: 4 } }, { t: 50, play: 'sim:incidentAct', offset: [3, 30], params: { act: 6 } },
+      { t: 56, play: 'sim:incidentAct', offset: [6, 30], params: { act: 8 } }, { t: 56.5, play: 'sim:incidentAct', offset: [6, 34], params: { act: 8 } },
     ] },
 ];
