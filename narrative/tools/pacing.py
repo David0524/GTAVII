@@ -32,7 +32,7 @@ MID = {  # (mission, objective): (atProgress, where)
 }
 
 CHECKPOINTS = {"surcharge": ["o4", "o5b"], "contact_sheet": ["o4", "o7", "o8"], "independence_day": ["o6", "o9"], "tax_day": ["o6"],
-               "cold_storage": ["o3", "o6"], "fire_watch": ["o5", "o8", "o8b", "o8c"],
+               "cold_storage": ["o3", "o4", "o6"], "five_am": ["o2d"], "the_car": ["o3"], "fire_watch": ["o5", "o8", "o8b", "o8c"],
                # gameplay follow-up (26325c6): a scripted checkpoint at the fight that each drive/tail leads into
                "the_club": ["o5b"], "shoebox": ["o7"], "flip": ["o5b"], "the_ledger": ["o2b"]}
 
