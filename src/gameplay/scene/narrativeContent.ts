@@ -6,8 +6,8 @@
 import { adaptNarrative, type NarrativeFiles } from '../data/narrativeAdapter';
 import type { GameplayContent } from '../data/schema';
 
-const NAMES = ['ammo', 'consumables', 'weapons', 'keys', 'evidence', 'precincts', 'shops'] as const;
-const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json'], { import: 'default' });
+const NAMES = ['ammo', 'consumables', 'weapons', 'keys', 'evidence', 'precincts', 'shops', 'luxury', 'brands'] as const; // luxury/brands: engine request 19
+const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json', '/content/luxury.json', '/content/brands.json'], { import: 'default' });
 const snapshot = import.meta.glob('../tests/fixtures/narrative/*.json', { import: 'default' });
 
 export async function loadNarrativeContent(): Promise<{ content: GameplayContent & { vendors?: unknown }; source: 'content' | 'snapshot'; warnings: string[] }> {

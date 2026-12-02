@@ -312,8 +312,10 @@ async function main() {
       for (const [lead, cents] of pendingPay.splice(0)) x.g.inv.addMoney(lead, cents, 'mission');
       // combat HUD (UI a154c3e8): hits and notices with who's who resolved; the player's actor id is 'player'
       const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
-      x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null }) => {
+      x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null; dir?: [number, number, number]; heavy?: boolean }) => {
         const onPlayer = e.target === 'player';
+        // the lead flinches (characters 7ffa7f5): direction of travel picks front/back and the head snap
+        if (onPlayer) (body as unknown as { hit?(r: string, o: { from?: THREE.Vector3; heavy?: boolean }): void }).hit?.(e.region, { from: e.dir ? new THREE.Vector3(...e.dir) : undefined, heavy: e.heavy });
         uiEvents.emit('hit', { target: e.target, region: e.region, damage: e.damage, killed: e.killed, downed: e.downed, byPlayer: e.shooter === 'player', onPlayer, from: !onPlayer ? undefined : e.from ? { x: e.from[0], z: e.from[2] } : e.shooter ? actorPos(e.shooter) : undefined }); // gameplay fd2c0dc carries from
       });
       x.g.on('notice', (e: { kind: string; target?: string }) => {
@@ -480,6 +482,23 @@ async function main() {
     health: () => gp?.health() ?? { hp: 100, max: 100, injuries: [], stamina: 1, staminaMax: 1, heatExhaustion: 0 },
     inventory: (lead = party.activeId) => { const l = party.leads.get(lead) ?? party.active; return { lead: l.id, cash: cashOf(l.id, l.money), savings: gp ? gp.g.inv.ensure(l.id).savings / 100 : 0, outfit: { name: 'Everyday clothes', hides: 'jacket', description: '' }, items: [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
+    // shops on gameplay (bc6518e): clothing store, pistol permit, garage (UI 31bcb94b); gameplay owns the rules
+    get clothing() {
+      const g = gp?.g as unknown as Record<string, (...a: unknown[]) => unknown> | undefined; if (!g?.clothingView) return undefined;
+      return { view: (s: string) => g.clothingView(s), preview: (c: unknown) => g.previewLook(c), buy: (s: string, p: string, c: string) => g.buyPiece(s, p, c), wear: (c: unknown, o: unknown) => { g.wearLook(c, o); }, collect: (s: string) => { g.collectTailoring(s); } } as never;
+    },
+    get permit() {
+      const g = gp?.g as unknown as Record<string, (...a: unknown[]) => unknown> | undefined; if (!g?.permitStatus) return undefined;
+      return {
+        status: () => { const r = g.permitStatus() as { status: 'none' | 'pending' | 'held' | 'refused'; day?: number }; return { status: r.status, day: r.day === undefined ? undefined : `day ${r.day}` }; },
+        apply: () => { const r = g.applyForPermit() as string; return r === 'applied' || r === 'pending' || r === 'held' ? { ok: true, text: r } : { ok: false, text: r }; },
+      };
+    },
+    get garage() {
+      const g = gp?.g as unknown as Record<string, (...a: unknown[]) => unknown> | undefined; if (!g?.carModsView) return undefined;
+      const wrap = (r: unknown) => (r === true || r === 'installed' ? { ok: true } : { ok: false, text: typeof r === 'string' ? r : 'not_possible' });
+      return { mods: (car: string) => g.carModsView(car) as never, install: (car: string, m: string) => wrap(g.installMod(car, m)), respray: (car: string, col: string, tier: 'quick' | 'quality') => wrap(g.respray(car, col, tier)), resprayPrice: g.resprayPrice ? (t: 'quick' | 'quality') => g.resprayPrice(t) as number : undefined };
+    },
     stealth: () => (gp?.g as unknown as { stealthView?(): ReturnType<NonNullable<UiHost['stealth']>> } | undefined)?.stealthView?.() ?? null,
     objective: () => objective,
     location: () => loc,
