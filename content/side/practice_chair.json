@@ -26,9 +26,24 @@
     },
     {
       "id": "o3",
-      "type": "wait",
+      "type": "rhythm",
       "text": "Cut, wash and set, rhythm",
-      "seconds": 30
+      "bpm": 96,
+      "durationSec": 30,
+      "phases": [
+        "cut: taps on the beat",
+        "wash: two-beat holds",
+        "set: rollers on the half beats"
+      ],
+      "noFail": true,
+      "gradeTo": "rhythm.grade",
+      "note": "gameplay f34b8b8: startRhythm() -> rhythmDone {grade}"
+    },
+    {
+      "id": "o3b",
+      "type": "dialogue",
+      "text": "Zeke checks the work in the mirror",
+      "script": "dlg.side_practice_chair_grade"
     },
     {
       "id": "o4",

@@ -248,6 +248,15 @@ s("dlg.amb_brothers_finale", "Labor Day finale crowd, Herald Square: one cart, o
   (VN, "cheerful", "Franks! Kraut! Two brothers, one price! Forty cents, Labor Day special!"),
   (VN, "gruff", "He burned the onions. Thirty years and he still burns the onions."))
 
+s("dlg.side_practice_chair_grade", "After the rhythm piece (gameplay f34b8b8: rhythmDone {grade}; lines with ifGrade play for that grade). Moss Barbers; Zeke judges Tina's work in the mirror.",
+  {"id": "l_a", "speaker": ZEK, "emotion": "impressed", "text": "Clean neckline. Even sides. Kid, you just put me out of a job.", "ifGrade": "A"},
+  {"id": "l_a2", "speaker": "char.tina_mercado", "emotion": "glowing", "text": "Del! Look at it! I did that! With scissors!", "ifGrade": "A"},
+  {"id": "l_b", "speaker": ZEK, "emotion": "fair", "text": "Not bad. Left side's a quarter-inch proud. Tuesday, again.", "ifGrade": "B"},
+  {"id": "l_b2", "speaker": "char.tina_mercado", "emotion": "determined", "text": "A quarter inch. I'll find it. I'll find that quarter inch.", "ifGrade": "B"},
+  {"id": "l_c", "speaker": ZEK, "emotion": "kind", "text": "Hair grows back. That's the beauty of this trade. Sit again Thursday.", "ifGrade": "C"},
+  {"id": "l_c2", "speaker": "npc.hotel_bar_regular", "emotion": "rueful", "text": "My wife's gonna ask what happened. I'll say the war.", "ifGrade": "C"},
+  {"id": "l_end", "speaker": "char.delphine_moore", "emotion": "inner", "text": "Rule twenty: a skill is a door. Tina just found the handle."})
+
 for sid, d in S.items():
     (C / "dialogue" / f"{sid.split('.', 1)[1]}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
 print(len(S), "scripts,", sum(len([l for l in d['lines'] if 'text' in l]) for d in S.values()), "lines;", len(CAST), "side givers")

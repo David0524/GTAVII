@@ -25,10 +25,46 @@
     },
     {
       "id": "o3",
-      "type": "goto",
-      "text": "Hit your mark on W 41st St",
+      "type": "stunt",
+      "text": "Hit your marks on W 41st St",
       "to": "W 41st St & 9th Ave",
-      "radius": 8
+      "radius": 8,
+      "shotList": [
+        {
+          "label": "Up to speed on 41st",
+          "kind": "speed",
+          "band": [
+            45,
+            60
+          ],
+          "at": "W 41st St, 10th to 9th Ave"
+        },
+        {
+          "label": "Slide by the hydrant at Ninth",
+          "kind": "skid",
+          "at": "W 41st St & 9th Ave, the hydrant",
+          "onCue": "the first A.D.'s bullhorn"
+        },
+        {
+          "label": "Miss the camera car",
+          "kind": "mark",
+          "at": "9th Ave, between the camera car and the newsstand",
+          "passWithinM": 6
+        },
+        {
+          "label": "Stop on the mark",
+          "kind": "stop",
+          "at": "W 41st St & 8th Ave, the taped X"
+        }
+      ],
+      "cameraCar": {
+        "role": "a station wagon with the camera on the tailgate, driving ahead; keep in its frame",
+        "vehicle": "vehicle.homestead"
+      },
+      "noCrash": true,
+      "retakes": "free",
+      "payPerPrint": 5000,
+      "note": "gameplay 5963b1f: 'Print it!' / 'Again!' per take.beats[].label"
     },
     {
       "id": "o4",
