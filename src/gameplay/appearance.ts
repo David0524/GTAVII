@@ -11,7 +11,7 @@ export function plateFor(vehicleId: string, generation = 0): string {
   const n = String((h >>> 15) % 1000).padStart(3, '0');
   return `${a}${b}${c}-${n}`;
 }
-export interface PlayerVehicle { id: string; vclass: string; colour: string }
+export interface PlayerVehicle { id: string; vclass: string; colour: string; features?: string[]; tinted?: boolean }
 export function vehicleLook(v: PlayerVehicle | null, plates: number): VehicleLook | null {
-  return v ? { id: v.id, vclass: v.vclass, colour: v.colour, plate: plateFor(v.id, plates) } : null;
+  return v ? { id: v.id, vclass: v.vclass, colour: v.colour, plate: plateFor(v.id, plates), ...(v.features?.length ? { features: [...v.features] } : {}), ...(v.tinted ? { tinted: true } : {}) } : null;
 }

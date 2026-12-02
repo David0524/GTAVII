@@ -78,7 +78,7 @@
       "targets": [
         {
           "archetype": "npc.carrier_muscle",
-          "count": 4
+          "count": 6
         }
       ],
       "nonLethalAllowed": true,
@@ -87,14 +87,23 @@
         "truck bays",
         "fuel drums"
       ],
-      "note": "Nick hires muscle beforehand or fights badly; Augie survives (lethal: false). Cops among the targets are ordinary killable police (heat only)."
+      "note": "Nick hires muscle beforehand or fights badly; Augie survives (lethal: false). Cops among the targets are ordinary killable police (heat only).",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "half of Villalba's drivers down"
+      }
     },
     {
       "id": "o6",
       "type": "goto",
       "text": "Back to the loft before Lisle calls",
       "to": "loc.varelas_loft",
-      "radius": 20
+      "radius": 20,
+      "getaway": {
+        "startHeat": 2,
+        "pursuers": "radio cars: they heard the shooting",
+        "note": "Act 3 curve: the drive home is a getaway."
+      }
     }
   ],
   "fail": [

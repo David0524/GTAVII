@@ -5,48 +5,65 @@
   {
    "act": 1,
    "missions": 9,
-   "meanDifficulty": 2.7,
-   "meanWorstReplay": 2.8,
-   "meanIfSkipped": 2.8,
-   "overReplay": 5,
-   "overIfSkipped": 5,
-   "meanWithAuto": 2.2,
-   "overWithAuto": 3
+   "meanDifficulty": 3.1,
+   "meanWorstReplay": 1.8,
+   "meanIfSkipped": 1.8,
+   "overReplay": 2,
+   "overIfSkipped": 2,
+   "meanWithAuto": 1.2,
+   "overWithAuto": 0
   },
   {
    "act": 2,
    "missions": 12,
-   "meanDifficulty": 2.9,
-   "meanWorstReplay": 4,
-   "meanIfSkipped": 3.7,
+   "meanDifficulty": 3,
+   "meanWorstReplay": 2.3,
+   "meanIfSkipped": 2.1,
    "overReplay": 8,
    "overIfSkipped": 7,
-   "meanWithAuto": 1.7,
-   "overWithAuto": 2
+   "meanWithAuto": 1.5,
+   "overWithAuto": 1
   },
   {
    "act": 3,
    "missions": 11,
-   "meanDifficulty": 2.8,
-   "meanWorstReplay": 1.9,
-   "meanIfSkipped": 1.7,
+   "meanDifficulty": 4,
+   "meanWorstReplay": 2.2,
+   "meanIfSkipped": 2.2,
    "overReplay": 4,
-   "overIfSkipped": 4,
-   "meanWithAuto": 1.6,
-   "overWithAuto": 4
+   "overIfSkipped": 3,
+   "meanWithAuto": 1.4,
+   "overWithAuto": 0
+  }
+ ],
+ "nonBreather": [
+  {
+   "act": 1,
+   "missions": 8,
+   "meanDifficulty": 3.5
+  },
+  {
+   "act": 2,
+   "missions": 11,
+   "meanDifficulty": 3.3
+  },
+  {
+   "act": 3,
+   "missions": 10,
+   "meanDifficulty": 4.4
   }
  ],
  "verbCount": {
-  "melee": 11,
+  "melee": 10,
+  "race": 2,
   "chase": 5,
   "follow": 6,
+  "stealth": 4,
   "photo": 7,
   "evade": 5,
-  "stealth": 4,
   "cover": 4,
-  "race": 1,
-  "firefight": 6,
-  "getaway": 1
+  "getaway": 4,
+  "firefight": 6
  },
  "rows": [
   {
@@ -93,19 +110,21 @@
    "min": 16,
    "objectives": 10,
    "checkpoints": 4,
-   "worstReplayMin": 2.8,
-   "replayIfDialogueSkipped": 2.8,
+   "worstReplayMin": 5.1,
+   "replayIfDialogueSkipped": 5.1,
    "replayWithAutoCheckpoints": 1.5,
-   "addCheckpoints": [],
-   "needsMidCheckpoint": [
-    "o6b (2.8 min on its own: needs a mid-objective checkpoint)"
+   "addCheckpoints": [
+    "o4"
    ],
-   "difficulty": 1.5,
-   "verbs": "chase",
+   "needsMidCheckpoint": [
+    "o4 (3.2 min on its own: needs a mid-objective checkpoint)"
+   ],
+   "difficulty": 4,
+   "verbs": "race chase",
    "clarity": [],
    "issues": [
-    "o6b chase has no target_lost fail",
-    "replay up to 2.8 min after a fail in o6b (2.8 if a retry skips dialogue; target ≤ 2)"
+    "replay up to 5.1 min after a fail in o4 (5.1 if a retry skips dialogue; target ≤ 2)",
+    "difficulty spike: 4 vs 0.8 for the three before"
    ]
   },
   {
@@ -115,24 +134,16 @@
    "lead": "teddy",
    "min": 17,
    "objectives": 9,
-   "checkpoints": 5,
-   "worstReplayMin": 6.1,
-   "replayIfDialogueSkipped": 6.1,
-   "replayWithAutoCheckpoints": 6.1,
-   "addCheckpoints": [
-    "o4"
-   ],
-   "needsMidCheckpoint": [
-    "o2 (3.8 min on its own: needs a mid-objective checkpoint)",
-    "o3 (3.0 min on its own: needs a mid-objective checkpoint)",
-    "o4 (3.0 min on its own: needs a mid-objective checkpoint)"
-   ],
-   "difficulty": 3.4,
+   "checkpoints": 6,
+   "worstReplayMin": 1.9,
+   "replayIfDialogueSkipped": 1.9,
+   "replayWithAutoCheckpoints": 1.5,
+   "addCheckpoints": [],
+   "needsMidCheckpoint": [],
+   "difficulty": 3.8,
    "verbs": "follow melee",
    "clarity": [],
-   "issues": [
-    "replay up to 6.1 min after a fail in o4 (6.1 if a retry skips dialogue; target ≤ 2)"
-   ]
+   "issues": []
   },
   {
    "n": 5,
@@ -141,27 +152,16 @@
    "lead": "teddy",
    "min": 15,
    "objectives": 8,
-   "checkpoints": 4,
-   "worstReplayMin": 4.2,
-   "replayIfDialogueSkipped": 4.2,
-   "replayWithAutoCheckpoints": 4.2,
-   "addCheckpoints": [
-    "o4",
-    "o7"
-   ],
-   "needsMidCheckpoint": [
-    "o3 (3.2 min on its own: needs a mid-objective checkpoint)",
-    "o6 (3.2 min on its own: needs a mid-objective checkpoint)",
-    "o8 (2.6 min on its own: needs a mid-objective checkpoint)"
-   ],
+   "checkpoints": 6,
+   "worstReplayMin": 1.6,
+   "replayIfDialogueSkipped": 1.6,
+   "replayWithAutoCheckpoints": 1.5,
+   "addCheckpoints": [],
+   "needsMidCheckpoint": [],
    "difficulty": 5.4,
-   "verbs": "follow photo evade stealth",
+   "verbs": "stealth follow photo evade",
    "clarity": [],
-   "issues": [
-    "fail spotted with no stealth objective (avoidSpottedM)",
-    "replay up to 4.2 min after a fail in o4 (4.2 if a retry skips dialogue; target ≤ 2)",
-    "difficulty spike: 5.4 vs 2.0 for the three before"
-   ]
+   "issues": []
   },
   {
    "n": 6,
@@ -171,19 +171,15 @@
    "min": 15,
    "objectives": 9,
    "checkpoints": 3,
-   "worstReplayMin": 3.5,
-   "replayIfDialogueSkipped": 3.5,
-   "replayWithAutoCheckpoints": 3.5,
+   "worstReplayMin": 1.8,
+   "replayIfDialogueSkipped": 1.8,
+   "replayWithAutoCheckpoints": 1.8,
    "addCheckpoints": [],
-   "needsMidCheckpoint": [
-    "o2 (3.5 min on its own: needs a mid-objective checkpoint)"
-   ],
-   "difficulty": 1.7,
+   "needsMidCheckpoint": [],
+   "difficulty": 1.8,
    "verbs": "melee",
    "clarity": [],
-   "issues": [
-    "replay up to 3.5 min after a fail in o2 (3.5 if a retry skips dialogue; target ≤ 2)"
-   ]
+   "issues": []
   },
   {
    "n": 7,
@@ -216,7 +212,7 @@
    "replayWithAutoCheckpoints": 1.5,
    "addCheckpoints": [],
    "needsMidCheckpoint": [],
-   "difficulty": 3.1,
+   "difficulty": 3.2,
    "verbs": "photo melee evade",
    "clarity": [],
    "issues": [
@@ -230,24 +226,18 @@
    "lead": "teddy",
    "min": 20,
    "objectives": 11,
-   "checkpoints": 5,
-   "worstReplayMin": 4.9,
-   "replayIfDialogueSkipped": 4.8,
+   "checkpoints": 7,
+   "worstReplayMin": 2.4,
+   "replayIfDialogueSkipped": 2.4,
    "replayWithAutoCheckpoints": 1.5,
-   "addCheckpoints": [
-    "o6",
-    "o9"
-   ],
-   "needsMidCheckpoint": [
-    "o6 (4.8 min on its own: needs a mid-objective checkpoint)"
-   ],
-   "difficulty": 7.2,
+   "addCheckpoints": [],
+   "needsMidCheckpoint": [],
+   "difficulty": 8.4,
    "verbs": "stealth follow cover evade",
    "clarity": [],
    "issues": [
-    "o6 is a stealth objective but there's no 'spotted' fail (or bluff rule)",
-    "replay up to 4.9 min after a fail in o6 (4.8 if a retry skips dialogue; target ≤ 2)",
-    "difficulty spike: 7.2 vs 1.6 for the three before"
+    "replay up to 2.4 min after a fail in o6 (2.4 if a retry skips dialogue; target ≤ 2)",
+    "difficulty spike: 8.4 vs 1.7 for the three before"
    ]
   },
   {
@@ -256,22 +246,18 @@
    "act": 2,
    "lead": "teddy",
    "min": 15,
-   "objectives": 7,
-   "checkpoints": 4,
-   "worstReplayMin": 4.5,
-   "replayIfDialogueSkipped": 4.5,
+   "objectives": 8,
+   "checkpoints": 5,
+   "worstReplayMin": 2.1,
+   "replayIfDialogueSkipped": 2.1,
    "replayWithAutoCheckpoints": 1.5,
    "addCheckpoints": [],
-   "needsMidCheckpoint": [
-    "o2c (4.5 min on its own: needs a mid-objective checkpoint)"
-   ],
-   "difficulty": 2.5,
-   "verbs": "race chase",
+   "needsMidCheckpoint": [],
+   "difficulty": 4.1,
+   "verbs": "race chase melee",
    "clarity": [],
    "issues": [
-    "o2c chase has no target_lost fail",
-    "replay up to 4.5 min after a fail in o2c (4.5 if a retry skips dialogue; target ≤ 2)",
-    "variety promises melee but no objective uses it"
+    "replay up to 2.1 min after a fail in o2c (2.1 if a retry skips dialogue; target ≤ 2)"
    ]
   },
   {
@@ -280,23 +266,18 @@
    "act": 2,
    "lead": "delphine",
    "min": 14,
-   "objectives": 7,
+   "objectives": 6,
    "checkpoints": 4,
-   "worstReplayMin": 5.3,
-   "replayIfDialogueSkipped": 3.8,
-   "replayWithAutoCheckpoints": 3.8,
-   "addCheckpoints": [
-    "o6"
-   ],
-   "needsMidCheckpoint": [
-    "o4 (3.8 min on its own: needs a mid-objective checkpoint)",
-    "o6 (3.8 min on its own: needs a mid-objective checkpoint)"
-   ],
-   "difficulty": 3.7,
-   "verbs": "evade melee",
+   "worstReplayMin": 2.7,
+   "replayIfDialogueSkipped": 2.7,
+   "replayWithAutoCheckpoints": 1.5,
+   "addCheckpoints": [],
+   "needsMidCheckpoint": [],
+   "difficulty": 3.5,
+   "verbs": "evade getaway",
    "clarity": [],
    "issues": [
-    "replay up to 5.3 min after a fail in o6 (3.8 if a retry skips dialogue; target ≤ 2)"
+    "replay up to 2.7 min after a fail in o6 (2.7 if a retry skips dialogue; target ≤ 2)"
    ]
   },
   {
@@ -307,18 +288,16 @@
    "min": 16,
    "objectives": 7,
    "checkpoints": 4,
-   "worstReplayMin": 7.2,
-   "replayIfDialogueSkipped": 7.2,
+   "worstReplayMin": 3.6,
+   "replayIfDialogueSkipped": 3.6,
    "replayWithAutoCheckpoints": 2,
    "addCheckpoints": [],
-   "needsMidCheckpoint": [
-    "o5 (7.2 min on its own: needs a mid-objective checkpoint)"
-   ],
+   "needsMidCheckpoint": [],
    "difficulty": 4.7,
    "verbs": "photo follow",
    "clarity": [],
    "issues": [
-    "replay up to 7.2 min after a fail in o5 (7.2 if a retry skips dialogue; target ≤ 2)"
+    "replay up to 3.6 min after a fail in o5 (3.6 if a retry skips dialogue; target ≤ 2)"
    ]
   },
   {
@@ -335,10 +314,9 @@
    "addCheckpoints": [],
    "needsMidCheckpoint": [],
    "difficulty": 1,
-   "verbs": "photo melee stealth",
+   "verbs": "stealth photo melee",
    "clarity": [],
    "issues": [
-    "fail spotted with no stealth objective (avoidSpottedM)",
     "replay up to 2.7 min after a fail in o6 (1.0 if a retry skips dialogue; target ≤ 2)"
    ]
   },
@@ -368,18 +346,16 @@
    "min": 18,
    "objectives": 9,
    "checkpoints": 4,
-   "worstReplayMin": 4.4,
-   "replayIfDialogueSkipped": 4.4,
+   "worstReplayMin": 2.2,
+   "replayIfDialogueSkipped": 2.2,
    "replayWithAutoCheckpoints": 2,
    "addCheckpoints": [],
-   "needsMidCheckpoint": [
-    "o7 (4.4 min on its own: needs a mid-objective checkpoint)"
-   ],
+   "needsMidCheckpoint": [],
    "difficulty": 5.2,
    "verbs": "follow",
    "clarity": [],
    "issues": [
-    "replay up to 4.4 min after a fail in o7 (4.4 if a retry skips dialogue; target ≤ 2)"
+    "replay up to 2.2 min after a fail in o7 (2.2 if a retry skips dialogue; target ≤ 2)"
    ]
   },
   {
@@ -390,19 +366,16 @@
    "min": 17,
    "objectives": 9,
    "checkpoints": 5,
-   "worstReplayMin": 4.3,
-   "replayIfDialogueSkipped": 4.3,
+   "worstReplayMin": 2.2,
+   "replayIfDialogueSkipped": 2.2,
    "replayWithAutoCheckpoints": 1.5,
    "addCheckpoints": [],
-   "needsMidCheckpoint": [
-    "o4b (4.3 min on its own: needs a mid-objective checkpoint)"
-   ],
+   "needsMidCheckpoint": [],
    "difficulty": 1.5,
    "verbs": "chase",
    "clarity": [],
    "issues": [
-    "o4b chase has no target_lost fail",
-    "replay up to 4.3 min after a fail in o4b (4.3 if a retry skips dialogue; target ≤ 2)"
+    "replay up to 2.2 min after a fail in o4b (2.2 if a retry skips dialogue; target ≤ 2)"
    ]
   },
   {
@@ -418,7 +391,7 @@
    "replayWithAutoCheckpoints": 1.1,
    "addCheckpoints": [],
    "needsMidCheckpoint": [],
-   "difficulty": 1.2,
+   "difficulty": 1.3,
    "verbs": "melee",
    "clarity": [],
    "issues": []
@@ -430,22 +403,18 @@
    "lead": "nick",
    "min": 20,
    "objectives": 10,
-   "checkpoints": 6,
-   "worstReplayMin": 9.5,
-   "replayIfDialogueSkipped": 9.5,
+   "checkpoints": 7,
+   "worstReplayMin": 4.3,
+   "replayIfDialogueSkipped": 4.3,
    "replayWithAutoCheckpoints": 2.3,
-   "addCheckpoints": [
-    "o3"
-   ],
-   "needsMidCheckpoint": [
-    "o3 (8.6 min on its own: needs a mid-objective checkpoint)"
-   ],
+   "addCheckpoints": [],
+   "needsMidCheckpoint": [],
    "difficulty": 7.5,
    "verbs": "getaway cover firefight photo",
    "clarity": [],
    "issues": [
-    "replay up to 9.5 min after a fail in o3 (9.5 if a retry skips dialogue; target ≤ 2)",
-    "difficulty spike: 7.5 vs 2.6 for the three before"
+    "replay up to 4.3 min after a fail in o3 (4.3 if a retry skips dialogue; target ≤ 2)",
+    "difficulty spike: 7.5 vs 2.7 for the three before"
    ]
   },
   {
@@ -474,19 +443,16 @@
    "min": 15,
    "objectives": 7,
    "checkpoints": 3,
-   "worstReplayMin": 4.5,
-   "replayIfDialogueSkipped": 4.5,
+   "worstReplayMin": 2.2,
+   "replayIfDialogueSkipped": 2.2,
    "replayWithAutoCheckpoints": 1.5,
    "addCheckpoints": [],
-   "needsMidCheckpoint": [
-    "o5b (4.5 min on its own: needs a mid-objective checkpoint)"
-   ],
+   "needsMidCheckpoint": [],
    "difficulty": 1.5,
    "verbs": "chase",
    "clarity": [],
    "issues": [
-    "o5b chase has no target_lost fail",
-    "replay up to 4.5 min after a fail in o5b (4.5 if a retry skips dialogue; target ≤ 2)"
+    "replay up to 2.2 min after a fail in o5b (2.2 if a retry skips dialogue; target ≤ 2)"
    ]
   },
   {
@@ -503,11 +469,9 @@
    "addCheckpoints": [],
    "needsMidCheckpoint": [],
    "difficulty": 3,
-   "verbs": "firefight stealth",
+   "verbs": "stealth firefight",
    "clarity": [],
-   "issues": [
-    "fail spotted with no stealth objective (avoidSpottedM)"
-   ]
+   "issues": []
   },
   {
    "n": 22,
@@ -517,15 +481,19 @@
    "min": 18,
    "objectives": 11,
    "checkpoints": 5,
-   "worstReplayMin": 1.1,
-   "replayIfDialogueSkipped": 1.1,
-   "replayWithAutoCheckpoints": 1.1,
+   "worstReplayMin": 5.1,
+   "replayIfDialogueSkipped": 5.1,
+   "replayWithAutoCheckpoints": 1.5,
    "addCheckpoints": [],
-   "needsMidCheckpoint": [],
-   "difficulty": 1.2,
-   "verbs": "melee",
+   "needsMidCheckpoint": [
+    "o6b (5.1 min on its own: needs a mid-objective checkpoint)"
+   ],
+   "difficulty": 2.5,
+   "verbs": "getaway",
    "clarity": [],
-   "issues": []
+   "issues": [
+    "replay up to 5.1 min after a fail in o6b (5.1 if a retry skips dialogue; target ≤ 2)"
+   ]
   },
   {
    "n": 23,
@@ -535,18 +503,16 @@
    "min": 18,
    "objectives": 12,
    "checkpoints": 4,
-   "worstReplayMin": 3.3,
-   "replayIfDialogueSkipped": 3.3,
-   "replayWithAutoCheckpoints": 3.3,
+   "worstReplayMin": 2.3,
+   "replayIfDialogueSkipped": 1.7,
+   "replayWithAutoCheckpoints": 1.7,
    "addCheckpoints": [],
-   "needsMidCheckpoint": [
-    "o9 (3.3 min on its own: needs a mid-objective checkpoint)"
-   ],
-   "difficulty": 3.1,
+   "needsMidCheckpoint": [],
+   "difficulty": 3.2,
    "verbs": "evade melee",
    "clarity": [],
    "issues": [
-    "replay up to 3.3 min after a fail in o9 (3.3 if a retry skips dialogue; target ≤ 2)"
+    "replay up to 2.3 min after a fail in o6 (1.7 if a retry skips dialogue; target ≤ 2)"
    ]
   },
   {
@@ -557,18 +523,19 @@
    "min": 16,
    "objectives": 8,
    "checkpoints": 4,
-   "worstReplayMin": 2.3,
-   "replayIfDialogueSkipped": 2.3,
-   "replayWithAutoCheckpoints": 2.3,
+   "worstReplayMin": 5.9,
+   "replayIfDialogueSkipped": 5.9,
+   "replayWithAutoCheckpoints": 1.5,
    "addCheckpoints": [],
    "needsMidCheckpoint": [
-    "o5b (2.3 min on its own: needs a mid-objective checkpoint)"
+    "o6 (5.9 min on its own: needs a mid-objective checkpoint)"
    ],
-   "difficulty": 4,
-   "verbs": "cover firefight",
+   "difficulty": 9.5,
+   "verbs": "cover firefight getaway",
    "clarity": [],
    "issues": [
-    "replay up to 2.3 min after a fail in o5b (2.3 if a retry skips dialogue; target ≤ 2)"
+    "replay up to 5.9 min after a fail in o6 (5.9 if a retry skips dialogue; target ≤ 2)",
+    "difficulty spike: 9.5 vs 2.9 for the three before"
    ]
   },
   {
@@ -579,12 +546,12 @@
    "min": 14,
    "objectives": 5,
    "checkpoints": 3,
-   "worstReplayMin": 0,
-   "replayIfDialogueSkipped": 0,
-   "replayWithAutoCheckpoints": 0,
+   "worstReplayMin": 1.5,
+   "replayIfDialogueSkipped": 1.5,
+   "replayWithAutoCheckpoints": 1.5,
    "addCheckpoints": [],
    "needsMidCheckpoint": [],
-   "difficulty": 0,
+   "difficulty": 1,
    "verbs": "",
    "clarity": [],
    "issues": []
@@ -596,24 +563,17 @@
    "lead": "teddy",
    "min": 20,
    "objectives": 11,
-   "checkpoints": 4,
-   "worstReplayMin": 6.3,
-   "replayIfDialogueSkipped": 4.7,
-   "replayWithAutoCheckpoints": 3.8,
-   "addCheckpoints": [
-    "o8",
-    "o8c",
-    "o5"
-   ],
-   "needsMidCheckpoint": [
-    "o8 (4.7 min on its own: needs a mid-objective checkpoint)"
-   ],
+   "checkpoints": 7,
+   "worstReplayMin": 2.4,
+   "replayIfDialogueSkipped": 2.4,
+   "replayWithAutoCheckpoints": 2,
+   "addCheckpoints": [],
+   "needsMidCheckpoint": [],
    "difficulty": 6.2,
    "verbs": "photo follow firefight chase",
    "clarity": [],
    "issues": [
-    "replay up to 6.3 min after a fail in o8 (4.7 if a retry skips dialogue; target ≤ 2)",
-    "difficulty spike: 6.2 vs 2.4 for the three before"
+    "replay up to 2.4 min after a fail in o8 (2.4 if a retry skips dialogue; target ≤ 2)"
    ]
   },
   {
@@ -624,12 +584,12 @@
    "min": 18,
    "objectives": 11,
    "checkpoints": 4,
-   "worstReplayMin": 1,
-   "replayIfDialogueSkipped": 1,
-   "replayWithAutoCheckpoints": 1,
+   "worstReplayMin": 1.3,
+   "replayIfDialogueSkipped": 1.3,
+   "replayWithAutoCheckpoints": 1.3,
    "addCheckpoints": [],
    "needsMidCheckpoint": [],
-   "difficulty": 3.5,
+   "difficulty": 5.9,
    "verbs": "photo",
    "clarity": [],
    "issues": []
@@ -647,7 +607,7 @@
    "replayWithAutoCheckpoints": 2,
    "addCheckpoints": [],
    "needsMidCheckpoint": [],
-   "difficulty": 4,
+   "difficulty": 5.5,
    "verbs": "",
    "clarity": [],
    "issues": []
@@ -660,19 +620,15 @@
    "min": 17,
    "objectives": 8,
    "checkpoints": 4,
-   "worstReplayMin": 2.3,
-   "replayIfDialogueSkipped": 2.3,
-   "replayWithAutoCheckpoints": 2.3,
+   "worstReplayMin": 1.2,
+   "replayIfDialogueSkipped": 1.2,
+   "replayWithAutoCheckpoints": 1.2,
    "addCheckpoints": [],
-   "needsMidCheckpoint": [
-    "o2b (2.3 min on its own: needs a mid-objective checkpoint)"
-   ],
+   "needsMidCheckpoint": [],
    "difficulty": 4,
    "verbs": "firefight",
    "clarity": [],
-   "issues": [
-    "replay up to 2.3 min after a fail in o2b (2.3 if a retry skips dialogue; target ≤ 2)"
-   ]
+   "issues": []
   },
   {
    "n": 30,
@@ -700,12 +656,12 @@
    "min": 14,
    "objectives": 5,
    "checkpoints": 4,
-   "worstReplayMin": 0.8,
-   "replayIfDialogueSkipped": 0.8,
-   "replayWithAutoCheckpoints": 0.8,
+   "worstReplayMin": 1.4,
+   "replayIfDialogueSkipped": 1.4,
+   "replayWithAutoCheckpoints": 1.4,
    "addCheckpoints": [],
    "needsMidCheckpoint": [],
-   "difficulty": 0.6,
+   "difficulty": 2,
    "verbs": "melee",
    "clarity": [],
    "issues": []
@@ -726,9 +682,7 @@
    "difficulty": 4.5,
    "verbs": "",
    "clarity": [],
-   "issues": [
-    "difficulty spike: 4.5 vs 1.5 for the three before"
-   ]
+   "issues": []
   }
  ]
 }

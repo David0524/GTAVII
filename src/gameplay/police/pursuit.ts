@@ -12,7 +12,7 @@
  *             block ahead instead of driving onto the sidewalk.
  * When nobody has eyes on the suspect, every car searches along the projected route from the last sighting.
  */
-export type PursuitRole = 'tail' | 'box' | 'cutoff' | 'foot' | 'search';
+export type PursuitRole = 'tail' | 'box' | 'cutoff' | 'foot' | 'search' | 'ram';
 export interface PursuitUnit { id: string; car: boolean; x: number; z: number; seesSuspect: boolean }
 export interface SuspectMotion { x: number; z: number; vx: number; vz: number; inVehicle: boolean }
 export interface RoleAssignment { id: string; role: PursuitRole; to?: [number, number] }
@@ -32,7 +32,11 @@ export function projectAhead(s: SuspectMotion, seconds = LEAD_SECONDS): [number,
   return [s.x + (s.vx / sp) * d, s.z + (s.vz / sp) * d];
 }
 
-export function assignPursuit(units: readonly PursuitUnit[], s: SuspectMotion, chokepoints: Choke): RoleAssignment[] {
+/**
+ * `ram`: on a violent case (heat at the sector-car tier and up) with the suspect driving fast, the second car stops
+ * trying to box and rams (1974 radio cars did; GTA V's PIT is the reference). Below that, boxing in is the tactic.
+ */
+export function assignPursuit(units: readonly PursuitUnit[], s: SuspectMotion, chokepoints: Choke, o: { ram?: boolean } = {}): RoleAssignment[] {
   const out: RoleAssignment[] = [];
   const speed = Math.hypot(s.vx, s.vz);
   const dist = (u: PursuitUnit) => Math.hypot(u.x - s.x, u.z - s.z);
@@ -54,7 +58,7 @@ export function assignPursuit(units: readonly PursuitUnit[], s: SuspectMotion, c
   let i = 0;
   if (s.inVehicle) {
     if (cars[i]) out.push({ id: cars[i++].id, role: 'tail' });
-    if (cars[i]) out.push({ id: cars[i].id, role: speed < BOX_SPEED ? 'box' : 'tail' }), i++;
+    if (cars[i]) out.push({ id: cars[i].id, role: speed < BOX_SPEED ? 'box' : o.ram ? 'ram' : 'tail' }), i++;
   }
   // a suspect on foot gets no tail car (the foot cops have them); every car cuts off a corner, one per corner
   let c = 0;

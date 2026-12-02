@@ -71,11 +71,17 @@
       "id": "o5b",
       "type": "chase",
       "target": "npc.plainclothes",
-      "catchDistanceM": 6,
       "vehicleAllowed": true,
       "invert": true,
       "text": "Wurtz's green sedan is behind you.",
-      "note": "Inverted chase in the sedan; ends at a brownout-dark signal if lost."
+      "note": "Inverted chase in the sedan; ends at a brownout-dark signal if lost.",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "the tail drops back once; restore with them 100 m behind"
+      },
+      "breakDistanceM": 120,
+      "caughtDistanceM": 6,
+      "loseNote": "Shake-a-tail: success at 120 m out of sight. Fail ('caught') if the green sedan boxes you in."
     },
     {
       "id": "o6",
@@ -85,6 +91,10 @@
     }
   ],
   "fail": [
+    {
+      "type": "caught",
+      "note": "Boxed in by the tail. Retry from the mid-checkpoint."
+    },
     {
       "type": "player_down",
       "note": "Wasted: retry from checkpoint (hospital flow, Gameplay)."

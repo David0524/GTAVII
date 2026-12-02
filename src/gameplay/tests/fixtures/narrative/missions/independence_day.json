@@ -79,7 +79,16 @@
       "target": "char.teddy_arce",
       "keepWithinM": 70,
       "avoidSpottedM": 10,
-      "text": "Follow your money down Eighth"
+      "text": "Follow your money down Eighth",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "8th Ave & W 38th St"
+      },
+      "onSpotted": {
+        "graceSpots": 1,
+        "first": "Teddy half-turns; Delphine ducks into a doorway (a warning, the meter resets).",
+        "second": "spotted fail: Teddy sees her. Retry from the mid-checkpoint."
+      }
     },
     {
       "id": "o7",
@@ -170,6 +179,9 @@
   ],
   "fail": [
     {
+      "type": "spotted"
+    },
+    {
       "type": "target_lost",
       "objective": "o6"
     },
@@ -189,8 +201,10 @@
   "checkpoints": [
     "o3",
     "o5",
+    "o6",
     "o8",
     "o8b",
+    "o9",
     "o10"
   ],
   "rewards": {

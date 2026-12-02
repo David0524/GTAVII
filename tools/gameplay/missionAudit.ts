@@ -23,7 +23,7 @@ function est(o: O): number {
     case 'switch_to': return 0.1;
     case 'enter_interior': return 0.4;
     case 'enter_vehicle': return 0.3;
-    case 'goto': return o.avoidSpottedM ? 2.5 : 1.5;
+    case 'goto': return o.getaway ? 3 : o.avoidSpottedM ? 2.5 : 1.5;
     case 'photo': return 1;
     case 'wait': return o.durationSec ? o.durationSec / 60 : 1;
     case 'follow': return 2.5;
@@ -48,14 +48,16 @@ function hard(o: O): number {
   switch (o.type) {
     case 'combat': {
       const n = (o.targets ?? []).reduce((a: number, t: O) => a + (t.count ?? 1), 0);
-      return o.mode === 'firefight' ? n : o.mode === 'melee' ? 0.6 * n : o.mode === 'takedown' ? 0.5 : o.mode === 'defend' || o.mode === 'survive' ? 2 + 0.5 * n : n;
+      const armed = (o.weapons ?? []).some((w: string) => !/nightstick|bat|bottle|pipe|razor|knife|crowbar|tyre/.test(w)) ? 1.3 : (o.weapons ?? []).length ? 1.1 : 1;
+      const base = o.mode === 'firefight' ? n : o.mode === 'melee' ? 0.6 * n : o.mode === 'takedown' ? 0.5 : o.mode === 'defend' || o.mode === 'survive' ? 2 + 0.5 * n + (o.waves?.length > 1 ? 0.5 : 0) : n;
+      return base * (o.mode === 'firefight' ? 1 : armed);
     }
     case 'deliver': return o.getaway ? 1.5 + (o.getaway.startHeat ?? 1) : 0.5;
     case 'evade': return 2;
     case 'chase': return o.race ? 2.5 : 1.5;
     case 'follow': return 1.2;
     case 'escort': return o.protect || !o.dialogue ? 1.5 : 0; // a walk-and-talk (dialogue, nothing to protect) can't really fail
-    case 'goto': return o.avoidSpottedM ? 2.5 : 0;
+    case 'goto': return (o.getaway ? 1.5 + (o.getaway.startHeat ?? 1) : o.avoidSpottedM ? 2.5 : 0) + (o.timeLimitSec ? 1 : 0);
     case 'photo': return 0.5;
     default: return 0;
   }
@@ -103,7 +105,8 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   const FIXED = new Set(['combat', 'photo', 'wait', 'switch_to']);
   const fixed = raw.reduce((a, x, i) => a + (FIXED.has(objs[i].type) ? x : 0), 0), elastic = raw.reduce((a, x, i) => a + (FIXED.has(objs[i].type) ? 0 : x), 0) || 1;
   const scale = Math.max(1, ((m.durationMin ?? fixed + elastic) - fixed) / elastic);
-  const mins = raw.map((x, i) => (FIXED.has(objs[i].type) ? x : x * scale));
+  // a timed objective can't outlast its timer
+  const mins = raw.map((x, i) => { const m = FIXED.has(objs[i].type) ? x : x * scale; return objs[i].timeLimitSec ? Math.min(m, objs[i].timeLimitSec / 60) : m; });
   // checkpoints: resume at the START of the listed objective (plus the mission start, plus mid-objective markers)
   const cps = new Set<number>([0, ...(m.checkpoints ?? []).map((id: string) => objs.findIndex((o) => o.id === id)).filter((i: number) => i >= 0)]);
   // replay after a fail: from the checkpoint to the end of the failing objective. `skip`: a retry skips dialogue,
@@ -111,13 +114,14 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   const SKIPPABLE = new Set(['dialogue', 'switch_to', 'enter_interior']);
   // `auto`: the runtime's mid-objective checkpoints (missions/runtime.ts RetryState, every 90 s in a tail, chase, escort
   // or getaway): past the first 90 s, a fail replays at most the last 90 s
-  const AUTO = (o: O) => o.type === 'follow' || o.type === 'chase' || o.type === 'escort' || o.type === 'evade' || (o.type === 'deliver' && !!o.getaway);
+  const AUTO = (o: O) => o.type === 'follow' || o.type === 'chase' || o.type === 'escort' || o.type === 'evade' || ((o.type === 'deliver' || o.type === 'goto') && !!o.getaway);
   const replayOf = (cp: Set<number>, skip: boolean, auto = false) => {
     let worst = 0, worstAt = '', acc = 0;
     for (let i = 0; i < objs.length; i++) {
       if (cp.has(i)) acc = 0;
-      const mid = objs[i].checkpointAfterMarker ? mins[i] / 2 : 0;
-      const own = mid ? mins[i] - mid : mins[i];
+      // narrative's midCheckpoint (atProgress of the way through) or a traversal marker (half way)
+      const frac = objs[i].midCheckpoint ? objs[i].midCheckpoint.atProgress ?? 0.5 : objs[i].checkpointAfterMarker ? 0.5 : 0;
+      const own = frac ? mins[i] * (1 - frac) : mins[i];
       // only where you can fail (a fight, a chase, a tail, a getaway, an escort, a sneak) does a replay happen
       const r = auto && AUTO(objs[i]) && own > 1.5 ? 1.5 : acc + own;
       if (hard(objs[i]) > 0 && r > worst) { worst = r; worstAt = objs[i].id; }
@@ -133,7 +137,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   for (let guard = 0; guard < objs.length; guard++) {
     const r = replayOf(cp2, true); if (r.worst <= REPLAY_MAX) break;
     const i = objs.findIndex((o) => o.id === r.worstAt);
-    if (cp2.has(i)) { if (objs[i].checkpointAfterMarker) break; long.push(`${r.worstAt} (${r.worst.toFixed(1)} min on its own: needs a mid-objective checkpoint)`); objs[i].checkpointAfterMarker = true; continue; }
+    if (cp2.has(i)) { if (objs[i].checkpointAfterMarker || objs[i].midCheckpoint) break; long.push(`${r.worstAt} (${r.worst.toFixed(1)} min on its own: needs a mid-objective checkpoint)`); objs[i].checkpointAfterMarker = true; continue; }
     cp2.add(i); add.push(objs[i].id);
   }
   // fails that refer to something the mission doesn't have
@@ -144,7 +148,12 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
     if (fl.type === 'spotted' && !objs.some((o) => o.avoidSpottedM)) issues.push('fail spotted with no stealth objective (avoidSpottedM)');
   }
   for (const o of objs) if (o.avoidSpottedM && !(m.fail ?? []).some((fl: O) => fl.type === 'spotted')) issues.push(`${o.id} is a stealth objective but there's no 'spotted' fail (or bluff rule)`);
-  for (const o of objs) if ((o.type === 'follow' || o.type === 'chase') && !(m.fail ?? []).some((fl: O) => fl.type === 'target_lost')) issues.push(`${o.id} ${o.type} has no target_lost fail`);
+  for (const o of objs) {
+    if (o.type !== 'follow' && o.type !== 'chase') continue;
+    if (o.race) continue; // a race's loss is an outcome (race.onLose), not a fail
+    if (o.invert) { if (!(m.fail ?? []).some((fl: O) => fl.type === 'caught')) issues.push(`${o.id} inverted chase has no 'caught' fail`); continue; }
+    if (!(m.fail ?? []).some((fl: O) => fl.type === 'target_lost')) issues.push(`${o.id} ${o.type} has no target_lost fail`);
+  }
   if (worst > REPLAY_MAX) issues.push(`replay up to ${worst.toFixed(1)} min after a fail in ${worstAt} (${skipRun.worst.toFixed(1)} if a retry skips dialogue; target ≤ ${REPLAY_MAX})`);
   // clarity on a phone
   const clarity: string[] = [];
@@ -169,10 +178,14 @@ rows.forEach((r, i) => {
   if (prev.length && r.difficulty > 1.8 * mean + 1.5) r.issues.push(`difficulty spike: ${r.difficulty} vs ${mean.toFixed(1)} for the three before`);
 });
 const byAct = [1, 2, 3].map((a) => { const rs = rows.filter((r) => r.act === a); return { act: a, missions: rs.length, meanDifficulty: +(rs.reduce((s, r) => s + r.difficulty, 0) / Math.max(1, rs.length)).toFixed(1), meanWorstReplay: +(rs.reduce((s, r) => s + r.worstReplayMin, 0) / Math.max(1, rs.length)).toFixed(1), meanIfSkipped: +(rs.reduce((s, r) => s + r.replayIfDialogueSkipped, 0) / Math.max(1, rs.length)).toFixed(1), overReplay: rs.filter((r) => r.worstReplayMin > REPLAY_MAX).length, overIfSkipped: rs.filter((r) => r.replayIfDialogueSkipped > REPLAY_MAX).length, meanWithAuto: +(rs.reduce((s, r) => s + r.replayWithAutoCheckpoints, 0) / Math.max(1, rs.length)).toFixed(1), overWithAuto: rs.filter((r) => r.replayWithAutoCheckpoints > REPLAY_MAX).length }; });
+// narrative's deliberate breathers (oversight: fine, RDR2 pacing); the curve is judged on the rest
+const BREATHERS = new Set(['rewiring', 'closing', 'yes']);
+const nonBreather = [1, 2, 3].map((a) => { const rs = rows.filter((r) => r.act === a && !BREATHERS.has(r.id) && r.difficulty > 0); return { act: a, missions: rs.length, meanDifficulty: +(rs.reduce((s, r) => s + r.difficulty, 0) / Math.max(1, rs.length)).toFixed(1) }; });
+console.table(nonBreather);
 const verbCount: Record<string, number> = {}; for (const r of rows) for (const v of r.verbs.split(' ').filter(Boolean)) verbCount[v] = (verbCount[v] ?? 0) + 1;
 console.table(rows.map((r) => ({ n: r.n, id: r.id, act: r.act, min: r.min, cps: r.checkpoints, replay: r.worstReplayMin, skip: r.replayIfDialogueSkipped, add: r.addCheckpoints.join(','), mid: r.needsMidCheckpoint.length, diff: r.difficulty, verbs: r.verbs })));
 console.table(byAct); console.log('verbs across the story:', verbCount, 'act-1 mean difficulty', act1.toFixed(1));
-fs.writeFileSync('docs/gameplay_mission_audit.json', JSON.stringify({ replayMaxMin: REPLAY_MAX, textMax: TEXT_MAX, byAct, verbCount, rows }, null, 1));
+fs.writeFileSync('docs/gameplay_mission_audit.json', JSON.stringify({ replayMaxMin: REPLAY_MAX, textMax: TEXT_MAX, byAct, nonBreather, verbCount, rows }, null, 1));
 // the per-mission table for the doc
 const md = ['| # | mission | act | min | checkpoints | worst replay (min) | with auto mid-checkpoints | add checkpoint at | mid-objective checkpoint | difficulty | verbs | other issues |', '|---|---|---|---|---|---|---|---|---|---|---|---|',
   ...rows.map((r) => `| ${r.n} | ${r.id} | ${r.act} | ${r.min} | ${r.checkpoints} | ${r.worstReplayMin}${r.worstReplayMin > REPLAY_MAX ? ' ⚠' : ''} | ${r.replayWithAutoCheckpoints}${r.replayWithAutoCheckpoints > REPLAY_MAX ? ' ⚠' : ''} | ${r.addCheckpoints.join(', ') || '—'} | ${r.needsMidCheckpoint.map((x: string) => x.split(' ')[0]).join(', ') || '—'} | ${r.difficulty} | ${r.verbs || '—'} | ${r.issues.filter((i: string) => !i.startsWith('replay')).join('; ') || '—'} |`)];

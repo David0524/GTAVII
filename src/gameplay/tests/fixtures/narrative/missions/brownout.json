@@ -94,7 +94,11 @@
       "text": "Lead the ice truck back to W 30th St",
       "target": "vehicle_role.ice_truck",
       "keepWithinM": 80,
-      "to": "loc.varelas_loft"
+      "to": "loc.varelas_loft",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 33rd St & 9th Ave"
+      }
     },
     {
       "id": "o8",

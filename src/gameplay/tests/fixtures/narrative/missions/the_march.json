@@ -56,7 +56,11 @@
       "dialogue": [
         "dlg.m28_walk_a",
         "dlg.m28_walk_b"
-      ]
+      ],
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "Broadway & W 32nd St"
+      }
     },
     {
       "id": "o2b",
@@ -65,13 +69,17 @@
       "targets": [
         {
           "archetype": "npc.prentiss_mover",
-          "count": 4
+          "count": 6
         }
       ],
       "nonLethalAllowed": true,
       "text": "Prentiss's men try to break the march",
       "protect": "char.odessa_pruitt",
-      "note": "Crowd fight on Broadway; marchers help. Odessa is essential. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Crowd fight on Broadway; marchers help. Odessa is essential. Cops among the targets are ordinary killable police (heat only).",
+      "waves": [
+        3,
+        3
+      ]
     },
     {
       "id": "o3",

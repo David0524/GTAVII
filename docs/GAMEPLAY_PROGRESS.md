@@ -753,6 +753,18 @@ Full-time probes: 3.7%, 2.3% and 6.7% of the mission rate. In the 10-hour mix, c
 - **Effects.** Multipliers (`accel`, `topSpeed`, `handling`, `crashDamage`) for the engine's vehicle model to apply. Gameplay sells, stores (in the owned-car record, so saves keep them) and reports them.
 - **Respray.** The body-shop respray from the economy pass sits alongside.
 
+**Vehicles' catalogue (4d123f1), integrated:**
+- **The 13 jobs.** Ownership sells vehicles' 13 ids (rebuiltV8, policeEngine, fourBarrel, hdSuspension, policeBrakes, radialTyres, tintedGlass, hiddenCompartment, cbRadio, vinylRoof, magWheels, whitewallSwap, plateSwap) at the middle of their 1974 brackets ($85–$1,000), one per slot.
+- **Physics** is vehicles': the engine calls `vehicle.installMod(id)` for each id in `g.installedMods(car)`.
+- **What gameplay applies:**
+  - **Tinted glass:** witnesses can't describe the occupants (`observe` drops sex, face, clothes, hat and gun when the car is tinted).
+  - **A plate swap** re-plates the car, so old reports stop matching the plate.
+  - **A vinyl roof, mag wheels, whitewalls and a CB antenna** are car features a witness can remember and police match (a new `vfeature` weight).
+  - **A CB** lets you hear the police band (`hearsPoliceBand()`).
+- **Vehicles' description is the truth.** `g.setVehicleDescription(car, vehicle.description())` replaces gameplay's stand-in words after a garage visit or at spawn.
+- **A bug fixed along the way:** the player's appearance now reads the car's live record, so a respray or garage change reaches witnesses without getting out and back in. Before this, the look was a snapshot taken when you got in.
+- **Not yet used:** the hidden compartment waits for a police car search; today trunks are searched only for bodies.
+
 **Tests:** `shop_flow.test.ts` (5) runs on narrative's real content through the adapter: pieces from the strings, buy/try/wear and a save round trip, tailoring and the goods list, slot rules, and the permit. Plus `cars.test.ts` for car work.
 
 **vs GTA V / VI / RDR2:**
@@ -923,7 +935,28 @@ Three headless benches, each against the reference feel. Reports: `docs/gameplay
 - **Effect (the audit's auto column):** missions replaying more than 2 min after a fail drop from **17 to 9**. Mean worst replay goes 2.8 → 2.2 in Act 1, 4.0 → 1.7 in Act 2, and 1.9 → 1.6 in Act 3.
 - **What's left:** the 9 remaining are a drive followed by a fight, which needs a scripted checkpoint before the fight.
 
-**Asks out:**
+**Narrative's fixes applied (42f6f41), re-audited:**
+- **Checkpoints:** narrative added scripted mid-checkpoints, and gameplay's runtime honours them (`midCheckpoint` with `progress`). With the 90 s auto-checkpoints as well, only **2 of 32** missions still replay more than 2 minutes: five_am, whose new conditional brawl o2d needs a checkpoint, and cold_storage at 2.3 min. That's down from 17.
+- **Fail states:** all six gaps closed:
+  - chase outcomes via `chaseOutcome`, including inverted chases with a `caught` fail;
+  - grace spots in stealth;
+  - `avoidSpottedM` marked on the sneaks;
+  - Five AM's lost race unlocks the brawl instead of failing.
+- **Verbs:** melee 11 → 10, race 1 → 2, getaway 1 → 3.
+- **Act 3 baseline:** still at Act 1's level. Narrative kept The Car, Closing and Rewiring as breathers by choice; the raises I suggested for the other Act 3 missions are with narrative.
+
+**Narrative's second round (be5e3c2), re-audited:**
+- **Checkpoints** before every fight a drive or tail leads into.
+- **Act 3 raised:**
+  - harder getaways (The Address, Flip);
+  - armed crews (Exposure, Lease, Shoebox);
+  - two waves in The March;
+  - a 90 s window in The Car.
+- **The curve now rises where it should.** Leaving out narrative's deliberate breathers (Yes, Rewiring, Closing), mean difficulty is 3.5 in Act 1, 3.3 in Act 2 and 4.4 in Act 3.
+- **Replays:** 3 missions still replay more than 2 min with the automatic checkpoints. five_am (the conditional brawl o2d after the race) and the_car (the new timed run, o3) each need a checkpoint at that objective; cold_storage is at 2.3.
+- **Fail-state gaps:** 0.
+
+**Asks out (the first round):**
 - **Narrative:**
   - the scripted checkpoints before fights (surcharge, contact_sheet, the_club, tax_day, cold_storage, shoebox, flip, fire_watch, the_ledger);
   - the six fail-state gaps;
@@ -933,6 +966,54 @@ Three headless benches, each against the reference feel. Reports: `docs/gameplay
 - **Engine:**
   - automatic mid-objective checkpoints (follow, chase, escort, getaway) every ~90 s;
   - skip seen dialogue on retry.
+
+## Vehicle combat and 1974 pursuit (2026-12-02)
+
+Bench: `tools/gameplay/vehicleBench.ts` writes `docs/gameplay_vehicle_report.json`. Tests: `vehicle_combat.test.ts` (4).
+
+**Drive-by by seat** (`driveByArc`):
+- **The arcs.** A 1974 car is left-hand drive. Each seat shoots out of its own side at 30°–150° off the nose. Across the car (the driver out of the passenger window, or the reverse) it's only 65°–115°, with spread ×1.5. Nothing goes through the windscreen or out of the back.
+- **Touch lock-on** only picks what the window can reach.
+- **Hit chances, one round on a man, aiming** (service revolver; the SMG is a little worse per round):
+
+| | 8 m | 15 m | 25 m |
+|---|---|---|---|
+| own side, parked | 100% | 50% | 17–20% |
+| own side, 12 m/s | 25% | 7% | 3% |
+| across the car, parked | 77% | 22% | 7–9% |
+| across the car, 12 m/s | 11% | 3% | 1% |
+
+Shooting on the move is a spray, as in GTA V. The place for it is close and slow, or the passenger's job.
+
+**The passenger gunner** (`setGunner`, `gunnerTarget`):
+- **How it works.** A companion riding with you fires in bursts of three (a 0.9 s pause, 0.8 s to settle on a new target), out of the passenger side only. At a car he aims for the tyres; at a person, the chest. Rounds go through ballistics, so tyres, the engine block and bodies all count, and the crimes are his.
+- **Measured, time to the first tyre** on a car beside you (single runs, the target not moving itself):
+  - parked or close: about 1 s at any skill;
+  - at 12 m/s and 15 m: 0.8–1.3 s;
+  - at 12 m/s and 25 m: 6.3 s for skill 0.6–0.9, 17 s for skill 0.4.
+- GTA V's story partners disable a car in a few seconds; ours lands there at chase range.
+
+**Engine block:** rounds into a car's engine block emit `notice {kind: 'engineHit', vehicleId, damage, shooter}` for vehicles' damage model (steam, then a dead engine). Tyres were already `tyreShot`.
+
+**Rams** (`carCollision` → `ramOutcome`):
+- **PIT:** into the target's rear quarter at 10°–50° off its line, closing at 3 m/s or more, with the target doing 8 m/s or more. It spins and stalls 3 s.
+- **T-bone:** into the side, closing at 9 m/s or more. A 6 s stall.
+- **Shunt:** square from behind, closing at 6 m/s or more. No spin.
+- A takedown involving the player is a `takedown` notice, and ramming a police car is assault on an officer.
+
+**1974 pursuit:**
+- **No helicopters at any tier**, not even for a dead cop. The top tier is now four sector cars and three roadblocks; officer-down keeps its surge without the helicopter.
+- **Ramming.** On a violent case (sector-car heat and up) with the suspect driving fast, the second car's role becomes `ram` instead of tailing. The sim drives a `ram` goal once it sets `supportsRam`; until then it falls back to boxing in. Cutoff cars still run for the corners ahead, and roadblock units close them at tier 4 and up.
+
+**vs GTA V / VI / RDR2:**
+- **Drive-by seats:** GTA V limits drive-bys by seat the same way; RDR2 has wagon-seat shooting.
+- **Partner shooting:** GTA V's story chases put the partner on the gun, as ours does. Ours aims for tyres, so a chase can end with the car stopped, not just with a body count.
+- **No helicopters** is the period, and it moves the escalation onto the street: more radio cars, closed corners and rams. GTA V's PIT is the model for the ram.
+
+**Asks out:**
+- **Vehicles:** apply `engineHit` and `tyreShot`; report car-on-car contacts to `g.carCollision` (contact zone on the target, closing speed, heading difference, target speed).
+- **Sim:** a `ram` goal (set `supportsRam`).
+- **Engine:** the passenger seat in `setContext({vehicle: {…, seat}})`; story chases call `setGunner` and `gunnerTarget`.
 
 ## Decisions (and why)
 
@@ -1124,3 +1205,12 @@ Three headless benches, each against the reference feel. Reports: `docs/gameplay
   - the clean bench meets budgets with margin;
   - rare single-frame spikes (JIT/GC) are unexplained beyond that;
   - there's no phone measurement yet.
+
+## Live smoke of the real game, and street furniture (2026-12-02)
+- **The smoke.** Engine build 2eed931d, run headless by `tools/gameplay/liveSmoke.cjs`; report in `docs/gameplay_live_smoke.md`.
+  - The biggest find: the police were dead in the real game. Witnesses saw crimes but had no call box to run to.
+  - Fixed on gameplay's side: `loadNarrativeContent` reads `data/furniture.json`, and `Gameplay` binds it on its first update (`props/furniture.ts`, `bindFurniture`, `removeProp`).
+  - Call boxes and payphones (410) are report points city-wide. Breakable props and cover stream in within 150 m and drop past 210 m.
+  - Live: a report at ≤15 s, units at 30–45 s. Tests: `furniture.test.ts` (3). 272 pass in all.
+- **Still dead in the real game:** death and arrest (no hospital, custody or retry), shop screens, receipts, the lead-switch cash, the tuning panel, prop damage visuals, heavy melee and cover slide, and traffic cars. All are filed as engine request #23 with the exact calls.
+- **vs GTA V / RDR2:** both cut to the hospital or the station with the bill. Ours does the accounting but not the presentation until #23.1.
