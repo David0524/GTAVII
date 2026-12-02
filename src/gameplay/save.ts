@@ -18,6 +18,8 @@ export const SAVE_VERSION = 4;
 export interface SaveV1 { characters: Record<string, { money: number; inventory: string[]; at?: unknown; wardrobe?: string }>; activeCharacter?: string }
 export interface SaveV2 { v: 2; leads: Record<string, { money: number; items: { id: string; qty: number }[]; outfits: string[]; wearing: string }>; payoffs?: Record<string, number> }
 export interface SaveV3 {
+  /** first-need teaching (meta/teach.ts); optional: older saves teach from scratch */
+  teach?: { shown: string[]; done: string[] };
   v: 3 | 4;
   inventory: Record<string, SavedLeadInv>;
   health: Record<string, unknown>;

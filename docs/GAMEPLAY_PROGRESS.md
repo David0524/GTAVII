@@ -1227,3 +1227,26 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - no overlaps;
   - everything inside the safe areas;
   - primary buttons within 36 mm of the thumb.
+
+## First-hour onboarding: the audit, combat objectives played, disarm, first-need teaching (2026-12-02)
+- **The audit** is `docs/gameplay_onboarding_audit.md`: a verb table against GTA V's and RDR2's openings, with fixes sent to narrative, UI and engine. The headline: on a phone the first hour can't teach anything today:
+  - there is no help layer on touch;
+  - the engine auto-completes combat and photo objectives;
+  - disarm, crouch and photo don't exist on touch.
+- **Combat objectives** (`missions/combat.ts`; facade `beginCombatObjective(o, anchor, yaw)`, `combatObjectiveState()`, `endCombatObjective()`). One of narrative's objectives becomes spawned fighters:
+  - modes melee, takedown, firefight, survive and defend;
+  - waves;
+  - `protect`;
+  - the player gets the objective's `weapons`.
+  - Archetypes for the 10 named in the missions live in a gameplay table until narrative's data carries them.
+- **Takedown (M1's stick-up):**
+  - The gunman holds you up: gun on you, no shot, until you hit him, he's hit, or you draw.
+  - A heavy blow or a counter **disarms** him. The gun lands a metre off, and he's left with his fists, shaken.
+  - The gun is picked up through the context button, then `loot()`.
+- **Teaching** (`meta/teach.ts`): `teach {verb}` once at the first need, `taught {verb}` once at the first use, persisted in the save.
+  - Verbs: sprint (after 20 m walked), alt_talk, melee, heavy (after two light blows land), disarm, lock_on, cover, drive, witness (a witness heading for a box), heat, crouch, pick_up.
+  - UI's help cards read them.
+- **Tests:** `combat_objective.test.ts` (6). 278 pass in all.
+- **vs GTA V / RDR2:**
+  - Both teach at the moment of need and hold the box until the verb is done. `teach` and `taught` give UI exactly that pair.
+  - RDR2 has disarm; GTA V doesn't. Ours fits the period: a 1974 stick-up is a gun at arm's length, so the lesson is to close the distance and take it.

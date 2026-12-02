@@ -1,0 +1,75 @@
+import type { Faction } from '../combat/ai';
+import type { V3 } from '../core/vec';
+
+/**
+ * Narrative's `combat` objectives, played (the onboarding audit: the engine's runtime auto-completed them, so the
+ * first hour's melee lessons never happened). Gameplay turns one objective into spawned combatants and reports
+ * when it's won or lost; the engine only gives an anchor point and polls.
+ *
+ * Narrative's objective: { mode: 'melee' | 'takedown' | 'firefight' | 'survive' | 'defend', targets: [{archetype,
+ * count} | {character}], nonLethalAllowed, weapons?: [player item ids], durationSec? (survive), protect? (defend),
+ * waves?: [n, n] }.
+ *  - melee: nobody draws a gun (fists and clubs); won when every target is out.
+ *  - takedown: a gunman holds you up (gun on you, not firing) until you hit him, draw on him, or he's hit; a heavy
+ *    blow (or a counter) knocks the gun out of his hand (disarm). Won when every target is out.
+ *  - firefight: guns; won when every target is out.
+ *  - survive: won when `durationSec` runs out, or earlier if every target is out.
+ *  - defend: every target out, with `protect` alive; lost if `protect` goes down.
+ * "Out" is dead, knocked out, down, surrendered or fled. Waves spawn when the previous wave is out.
+ */
+export type CombatMode = 'melee' | 'takedown' | 'firefight' | 'survive' | 'defend';
+export interface CombatObjective {
+  id?: string; mode: CombatMode; targets: ({ archetype?: string; character?: string; count?: number })[];
+  nonLethalAllowed?: boolean; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[];
+}
+export interface Archetype { faction: Faction; gun: string | null; melee: string; hp: number; ammo?: number }
+
+/** What narrative's archetypes fight with, until narrative's archetype data carries it (asked 2026-12-02). */
+export const ARCHETYPES: Record<string, Archetype> = {
+  'npc.stickup_man': { faction: 'hood', gun: 'weapon.snub', melee: 'weapon.fists', hp: 90, ammo: 6 },
+  'npc.prentiss_mover': { faction: 'hood', gun: null, melee: 'weapon.fists', hp: 110 },
+  'npc.carrier_muscle': { faction: 'hood', gun: null, melee: 'weapon.pipe', hp: 120 },
+  'npc.plainclothes': { faction: 'corrupt_cop', gun: 'weapon.service', melee: 'weapon.nightstick', hp: 100, ammo: 18 },
+  'npc.lonnie_crew': { faction: 'gang', gun: 'weapon.pistol', melee: 'weapon.knife', hp: 100, ammo: 21 },
+  'npc.lisle_driver': { faction: 'hood', gun: 'weapon.snub', melee: 'weapon.fists', hp: 110, ammo: 10 },
+  'npc.brownout_looter': { faction: 'hood', gun: null, melee: 'weapon.bat', hp: 90 },
+  'npc.hired_firebug': { faction: 'gang', gun: 'weapon.snub', melee: 'weapon.bottle', hp: 90, ammo: 10 },
+  'npc.night_watchman': { faction: 'hood', gun: null, melee: 'weapon.nightstick', hp: 110 },
+};
+export const DEFAULT_ARCHETYPE: Archetype = { faction: 'hood', gun: null, melee: 'weapon.fists', hp: 100 };
+/** Named characters who fight (by id), else the default. */
+export const CHARACTER_FIGHTERS: Record<string, Archetype> = {
+  'char.jimmy_brannock': { faction: 'corrupt_cop', gun: null, melee: 'weapon.nightstick', hp: 160 },
+};
+/** narrative's player weapon items → gameplay weapons (where the adapter doesn't already know them) */
+export const ITEM_WEAPON: Record<string, string> = {
+  'item.revolver_service': 'weapon.service', 'item.straight_razor': 'weapon.knife', 'item.tire_iron': 'weapon.pipe', 'item.nightstick': 'weapon.nightstick',
+};
+
+/** Where each fighter stands: a takedown's gunman 3 m in front of the anchor; others on a ring, 5–8 m out. */
+export function spawnRing(anchor: V3, n: number, mode: CombatMode, yaw = 0, seed = 0): V3[] {
+  const out: V3[] = [];
+  for (let i = 0; i < n; i++) {
+    if (mode === 'takedown' && i === 0) { out.push([anchor[0] - Math.sin(yaw) * 3, anchor[1], anchor[2] - Math.cos(yaw) * 3]); continue; }
+    const a = yaw + Math.PI + (i - (n - 1) / 2) * 0.7 + seed * 0.13, r = 5 + ((i * 7 + seed) % 4);
+    out.push([anchor[0] - Math.sin(a) * r, anchor[1], anchor[2] - Math.cos(a) * r]);
+  }
+  return out;
+}
+
+/** One fighter's spec for an objective's target: the gun goes in a pure melee fight. */
+export function fighterFor(t: CombatObjective['targets'][number], mode: CombatMode): Archetype {
+  const base = (t.character && CHARACTER_FIGHTERS[t.character]) || (t.archetype && ARCHETYPES[t.archetype]) || DEFAULT_ARCHETYPE;
+  return mode === 'melee' ? { ...base, gun: null } : base;
+}
+
+/** The waves: narrative's `waves` (counts per wave) or one wave of every target. Returns target specs per wave. */
+export function waves(o: CombatObjective): CombatObjective['targets'][number][][] {
+  const all: CombatObjective['targets'][number][] = [];
+  for (const t of o.targets) for (let i = 0; i < Math.max(1, t.count ?? 1); i++) all.push({ ...t, count: 1 });
+  if (!o.waves?.length) return [all];
+  const out: CombatObjective['targets'][number][][] = []; let k = 0;
+  for (const n of o.waves) { out.push(all.slice(k, k + n)); k += n; }
+  if (k < all.length) out[out.length - 1].push(...all.slice(k));
+  return out.filter((w) => w.length);
+}
