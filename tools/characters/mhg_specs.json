@@ -1,0 +1,139 @@
+[
+ {
+  "id": "mh_nick_suit",
+  "dir": "toigo_male_suit_3",
+  "tex": 1024,
+  "recolor": [
+   {
+    "where": "cloth",
+    "target": "#1e2638",
+    "keep": 0.55,
+    "except": [
+     [
+      0.57,
+      0.48,
+      0.95,
+      0.99
+     ],
+     [
+      0.58,
+      0.88,
+      0.75,
+      1
+     ]
+    ]
+   },
+   {
+    "where": [
+     [
+      0.57,
+      0.48,
+      0.84,
+      0.81
+     ]
+    ],
+    "minL": 60,
+    "target": "#e8e0cc",
+    "keep": 0.8
+   },
+   {
+    "where": [
+     [
+      0.84,
+      0.72,
+      0.95,
+      0.99
+     ]
+    ],
+    "target": "#6e2228",
+    "keep": 1.2
+   }
+  ]
+ },
+ {
+  "id": "mh_teddy_suit",
+  "dir": "toigo_male_double-breasted_suit",
+  "tex": 1024,
+  "recolor": [
+   {
+    "where": "cloth",
+    "target": "#6a6a68",
+    "keep": 0.7,
+    "except": [
+     [
+      0.42,
+      0.68,
+      0.82,
+      0.96
+     ]
+    ]
+   },
+   {
+    "where": [
+     [
+      0.42,
+      0.8,
+      0.8,
+      0.96
+     ]
+    ],
+    "minL": 60,
+    "target": "#ddd6c4",
+    "keep": 0.8
+   },
+   {
+    "where": [
+     [
+      0.46,
+      0.68,
+      0.56,
+      0.81
+     ]
+    ],
+    "target": "#2e3550",
+    "keep": 1
+   }
+  ]
+ },
+ {
+  "id": "mh_delphine_coat",
+  "dir": "punkduck_winter_coat",
+  "tex": 1024,
+  "recolor": [
+   {
+    "where": [
+     [
+      0,
+      0,
+      0.45,
+      1
+     ]
+    ],
+    "target": "#c2b593",
+    "keep": 0.45,
+    "fillGutter": true
+   },
+   {
+    "where": [
+     [
+      0.45,
+      0,
+      1,
+      1
+     ]
+    ],
+    "target": "#c2b593",
+    "keep": 0.4,
+    "except": [
+     [
+      0.82,
+      0.48,
+      0.87,
+      0.76
+     ]
+    ],
+    "fillGutter": true
+   }
+  ]
+ }
+]

@@ -1,0 +1,50 @@
+{
+ "licence": "Rocketbox: MIT; MakeHuman community: per garment (CC0 / CC-BY, see docs/licenses/ASSETS.md)",
+ "garments": [
+  {
+   "id": "nick_suit",
+   "source": "Business_Male_02",
+   "bytes": 220074,
+   "tris": 2368
+  },
+  {
+   "id": "mh_nick_suit",
+   "source": "toigo_male_suit_3",
+   "kind": "mh",
+   "licence": "CC0",
+   "author": "MRT",
+   "bytes": 779686,
+   "tris": 16250
+  },
+  {
+   "id": "mh_teddy_suit",
+   "source": "toigo_male_double-breasted_suit",
+   "kind": "mh",
+   "licence": "CC0",
+   "author": "MRT",
+   "bytes": 702832,
+   "tris": 10062
+  },
+  {
+   "id": "teddy_suit",
+   "source": "Business_Male_03",
+   "bytes": 217860,
+   "tris": 2592
+  },
+  {
+   "id": "delphine_coat",
+   "source": "Business_Female_02",
+   "bytes": 392972,
+   "tris": 2700
+  },
+  {
+   "id": "mh_delphine_coat",
+   "source": "punkduck_winter_coat",
+   "kind": "mh",
+   "licence": "CC BY 3.0",
+   "author": "punkduck",
+   "bytes": 259944,
+   "tris": 7400
+  }
+ ]
+}
