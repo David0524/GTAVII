@@ -37,6 +37,7 @@ export interface SaveV3 {
   /** purchases per lead per vendor ('lead|vendorId'), for regulars */
   vendorVisits?: unknown;
   vendorPerks?: unknown;
+  book?: unknown;
   /** bodies left lying, carried or in trunks; discoverAt is seconds remaining (-1 = never by passers-by) */
   bodies?: unknown;
   activeLead?: string;

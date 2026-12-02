@@ -45,6 +45,7 @@ import { FireSystem } from './props/fire';
 import { TICKET, TICKET_MAJOR, Ownership } from './cars/ownership';
 import { Stats } from './meta/stats';
 import { Stealth } from './stealth/stealth';
+import { Book } from './economy/book';
 import { startRace, stepRace, type RaceState } from './missions/race';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
 import type { CrimeKind as _CK } from './police/crime';
@@ -1776,6 +1777,32 @@ export class Gameplay {
       return !hit || hit.material === 'glass';
     }, (id) => { const a = this.actors.get(id); if (!a) return null; const q = a.pos(); return { x: q[0], z: q[2], yaw: a.yaw() }; });
   }
+  // ---- the betting book (economy/book.ts): Teletrack, ringside, street side bets
+  readonly book = new Book(this.rng);
+  openRace(id: string, title: string, horses: string[]) { return this.book.view(this.book.openRace(id, title, horses).id); }
+  openFight(id: string, title: string, a: { name: string; rating: number }, b: { name: string; rating: number }) { return this.book.view(this.book.openFight(id, title, a, b).id); }
+  openStreetBet(id: string, title: string, runners: { id: string; name: string; odds: number }[], maxStake?: number) { return this.book.view(this.book.openStreet(id, title, runners, maxStake).id); }
+  /** the mission's tip or fix: this market settles this way */
+  fixMarket(id: string, runner: string) { this.book.fix(id, runner); }
+  marketView(id: string) { return this.book.view(id); }
+  /** Stake cash on a runner; false if closed, outside the window's limits, or you can't cover it. */
+  placeBet(market: string, runner: string, stakeCents: number) {
+    if (!this.player) return false;
+    const lead = this.player.lead;
+    if (!this.inv.spend(lead, stakeCents, `bet:${market}`)) return false;
+    const t = this.book.bet(market, runner, stakeCents, lead);
+    if (!t) { this.inv.addMoney(lead, stakeCents, 'refund'); return false; }
+    this.emit('notice', { kind: 'betPlaced', market, runner, stake: stakeCents });
+    return true;
+  }
+  /** Settle a market (the race is run, the bout fought, or the player's contest decided by `winner`) and pay out. */
+  settleMarket(id: string, winner?: string) {
+    const res = this.book.settle(id, winner); if (!res) return null;
+    let net = 0;
+    for (const p of res.pays) { if (p.returns > 0) this.inv.addMoney(p.ticket.lead, p.returns, `bet:${id}`); net += p.returns - p.ticket.stake; }
+    this.emit('notice', { kind: 'marketSettled', market: id, result: res.result, net });
+    return { result: res.result, net };
+  }
   // ---- vendor perks (side-quest rewards: "the carts on Eighth chip in", Vito's free ices, the brothers' franks)
   /**
    * A perk makes goods free (`free: true`) or cheaper (`discount` 0..1) at the vendors it covers: by `vendors` id, or
@@ -2417,7 +2444,7 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -2441,6 +2468,7 @@ export class Gameplay {
     if ((s as any).vendors) this.vendors.restore((s as any).vendors);
     if ((s as any).vendorVisits) for (const [k, n] of Object.entries((s as any).vendorVisits as Record<string, number>)) this.vendorVisits.set(k, n);
     this.vendorPerks.clear(); for (const p of ((s as any).vendorPerks ?? []) as any[]) this.vendorPerks.set(p.id, p);
+    this.book.restore((s as any).book);
     if ((s as any).bodies) this.bodies.restore(((s as any).bodies as any[]).map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : this.time + b.discoverAt })));
     if (this.player) {
       const h = (s.health as any)?.[this.player.lead]; if (h) this.healthSys.deserialize(this.player.id, h);

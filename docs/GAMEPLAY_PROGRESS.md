@@ -327,6 +327,20 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
 - **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
 
+### The betting book (SIDE_AUDIT: Teletrack Tip, Fight Night, Murray Hill Wagers, Corner Pocket; `economy/book.ts`, `book.test.ts`)
+- **Markets you watch settle**, on top of the existing odds maths (`gambling.ts`):
+  - `openRace`: the Teletrack. Pari-mutuel at a 17% take; the board shows the crowd's odds, and your stake joins the pool.
+  - `openFight`: a ringside bookie at an 8% overround.
+  - `openStreetBet`: the player's own contest, at odds the mission sets.
+- **Betting and settling:** `placeBet(market, runner, cents)`, then `settleMarket(id, winner?)`, which runs the race or bout or takes the contest's result.
+- **The mission's tip or fix:** `fixMarket(id, runner)`.
+- **Limits per ticket:** OTB window $2–$100, ringside $5–$500, street up to the mission's pot. Missions stay the earner.
+- **Measured blind over 4,000 markets each:** OTB ROI in the −5% to −40% band, ringside about −2% to −15%. Both are asserted.
+- Saved, with open markets and tickets. The numbers keep their own daily ledger (`placeNumber`).
+- **vs GTA V / VI / RDR2:**
+  - GTA V's betting is the stock market and Online's horse racing; RDR2 has poker, blackjack and dominoes, not books.
+  - Ours is the 1974 street: OTB windows, a fight card and the numbers, all with honest house edges, and a tip only pays because the mission made it real.
+
 ### Side-quest hooks: Ten a Week, Whose Corner Is It?, The Sidewalk Wire (narrative 37fe310a / c849da31)
 - **Choices that cost money** (Vito's $200, `l_pay`): `g.canAfford(cents)` gates the choice and `g.pay(cents, why)` charges it. The runtime calls them when a choice carries `money`. Narrative is adding that field; today the choice only sets `flag.vito_paid`.
 - **Vendor perks** (`addVendorPerk`, saved): goods free or discounted at a set of vendors, chosen by vendor id, area, kind or good, and optionally only while a flag holds.
