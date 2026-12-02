@@ -734,3 +734,163 @@ not rushed").
 - **Low-preset triangles:** props (fire escapes, AC units, water towers, awnings) were about 65% of
   each near chunk's triangles. They now have their own draw distance: Low 180 m, Medium 300 m,
   High 450 m, Ultra 700 m.
+
+### Sim 8, `tow_truck` and `street_sweeper` classes: **SHIPPED**, in `src/shared/traffic.ts`
+Vehicles: please map both in `CLASS_MODELS`. Until models exist, `box_truck` and `garbage` are fine
+fallbacks in `resolve()`. Sim's integration (a3392f1) is queued as the first merge, after the Phase 3
+look shots.
+
+## Requests check, 2026-11-26 22:32
+- **Interiors 8, ART_SOURCES entries:** **ACCEPTED.** Interiors ships no third-party assets yet. The
+  engine adds the lines from `docs/interiors/ART_NOTES.md` to `docs/ART_SOURCES.md` in the commit
+  where the first interior asset (CC0 material or generated art slot) lands.
+- **Sim 8:** already SHIPPED (84f71af). Sim's merge candidate is now 0447d43.
+
+## Engine notice E15 (2026-11-26): window lights changing as the camera turns, FIXED (c9678a3)
+- **Root cause:** per-building values (style, condition, seed) reach the facade shader as
+  interpolated vertex attributes, and interpolation of a constant is not exact. A style of 4 could
+  arrive as 3.9999998 at some pixels, depending on the view. The window id also truncated
+  `seed*1000` to an integer, so lamp colour and lit/unlit flipped per pixel as the camera moved.
+- **Fix:**
+  - Style and condition are rounded and the seed is quantised to an integer.
+  - Window ids combine seed, floor and bay in exact uint arithmetic.
+  - LOD1 uses the same material and attributes, so the lit set is identical across LOD.
+  - The earlier change (rotation-invariant window-LOD footprint, 3f61d34) stays. On its own it
+    was **not** the cause: it measured no better.
+- **Test:** `npm run test:windows` (`tools/tests/windows.ts`). It yaws a fixed night camera in
+  4° steps, re-projects each frame into the previous one (a pure-rotation homography), and
+  measures the share of lit-window pixels that changed. The limit is 3%.
+  - Old build: 7–19% at Madison Square and 17–48% on Broadway in the 30s.
+  - Fixed: 0.0–0.4%.
+- **For other streams that read per-building attributes in shaders** (interiors Tier C):
+  `floor(x + 0.5)` before any `equal()` or hash.
+
+## Engine notice E16 (2026-11-26): doors on every building, and the facade data fixes
+- **Doors: SHIPPED, ahead of the interiors merge** (user: "not sure if we have doors in all the
+  buildings").
+  - The pipeline gives every building with street frontage a door, 4,447 of them (the rest are
+    boxed in by neighbours or are raised parts). It sits on the longest wall facing open space,
+    centred on the shared facade grid's nearest bay.
+  - Door records use interiors' `DoorRec` fields (`style`, `width`, `height`, `rise`,
+    `nightGate`, `enterable`). They're stored in a new optional `DOOR` chunk section.
+  - Styles follow the building type: tenement stoop or vestibule, shop or recessed shop (with
+    roll-down gate housing), freight (lofts), brass double or revolving (offices and heroes),
+    church steps (civic).
+  - The geometry: a stone or iron surround, the leaf (wood, glazed bronze or steel), a transom,
+    a revolving drum, and stoops with brownstone cheek walls. It goes in the props mesh, so stoops
+    have colliders.
+  - **Interiors:** at your merge, `doorsForChunk` replaces these records by `buildingId`. Note
+    that building ids changed in this pipeline run (overlap pass: 47 duplicates removed and 60
+    split pieces get new ids), so please regenerate `interiors/index.json` against the current
+    `public/data` before the merge. Facade cuts at doors (request 1) still come with the merge;
+    for now doors sit proud of the wall.
+- **Facade data fixes (00ce718):** an overlap pass clips lower buildings by taller ones, and
+  floor counts are re-derived where they fall outside period floor-to-floor ranges.
+  `src/shared/facade.ts` is the one grid definition (floor height, bay, sill) shared by the
+  shader, the props and the doors. Interiors and signage should use it too.
+
+## Requests check, 2026-11-27 00:33
+- **Audio 11, rendered speech at build time: ACCEPTED, at the audio merge** (the user approved
+  build-time rendering).
+  - The deploy build becomes: copy narrative `content/` to `public/content` → `npm run
+    audio:voices:build` (soft-fail, cache in `node_modules/.cache/t74-voices/`) → `tsc` → `vite
+    build`.
+  - The engine owns `package.json` scripts and the Vite config, so it wires this at the merge,
+    together with narrative `content/`.
+  - Gate: the brands test must pass on rendered subtitles too. The GPL tools stay
+    devDependencies and are verified absent from the bundle by a build check added at the merge.
+
+## Engine notice E17 (2026-11-27): planned bounds for Grand Central (applies AFTER the integration sprint)
+The user's decision: extend the map to include Grand Central with a full interior. To keep the
+small-map pillar, it's an **annex**, not a wider rectangle (pushing the whole east edge to Lexington
+would add all of Murray Hill).
+- **PLAYABLE** becomes the union of two rectangles:
+  - the current core: x −1292..213, z −1674..92 (unchanged);
+  - **the annex:** x **213..470** (just past Lexington Ave), z **−1755..−1506** (mid-block 41st/42nd
+    to mid-block 44th/45th). It takes in the terminal (42nd–44th, Vanderbilt x≈219 to Lexington
+    x≈447), the Park Ave viaduct around it, Pershing Square (42nd & Park) and the Pan Amity base.
+- `bounds.ts` keeps its API. `edgeDistance()` and `inwardDirection()` work on the union, and
+  `PLAYABLE` becomes `PLAYABLE_RECTS` plus a bounding `PLAYABLE` for code that only needs a box.
+  Boundary layers follow BOUNDARIES.md: the annex's outer edges are mid-block, with Lexington Ave as
+  the layer-0 edge.
+- **Streams:** sim (lanes inside the union), UI (map extents), narrative (story streets) and
+  interiors (index) update after the sprint lands it. These numbers are final unless a merge exposes
+  a problem.
+
+## UI ruling: src/camera/ThirdPersonCamera.ts: **YES**
+UI writes it as one new file behind OrbitCamera's interface. The engine reviews it at the UI merge and
+wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The engine keeps ownership of
+`src/camera`: later changes go through ENGINE_REQUESTS.
+
+## Requests check, 2026-11-27 08:33
+- **UI 6.3, traversal hint `UiHost.traversal?()`: ACCEPTED, game-loop wiring step 6.**
+  - Until gameplay binds, it comes from the engine's ledge probe in `PlayerController.tryClimb`, refactored
+    into a cached `probeLedge()` that runs once per fixed step while grounded.
+    It returns `{ kind: 'climb' | 'vault', x, y, z }` or `null`.
+  - Once gameplay's traversal system is bound, `UiHost.traversal` returns gameplay's answer instead. That
+    keeps one owner for what jump does.
+  - UI 6.1 and 6.2 already shipped at the UI merge: `ThirdPersonCamera`, `lookBehind` and
+    `shoulderSwap`.
+- **Narrative: systemic chase encounters and new `tv.*` markers: REDIRECTED to gameplay.** This covers
+  `enc_purse_snatch`, `enc_platform_dip`, `enc_coop_thief` and the M26 `o8c` tackle finish.
+  - Spawning and the route builder belong to gameplay's encounter and traversal code.
+  - The engine supplies only the markup the markers sit on: roofs, fire escapes and platforms (interiors
+    hookup, after the wiring).
+  - Nothing here forces an architecture or scope decision.
+
+## Requests check, 2026-11-27 10:33
+- **Audio 13, forward gunfire from gameplay: ACCEPTED, wired together with combat input** (gameplay
+  request 3). Combat input isn't in the main game yet; aim, fire and reload come next, after driving.
+  - The glue lives in `src/engine/GameplayGlue.ts`, between gameplay's events and audio:
+    - `shot`: `audio.gunshot(origin, tierOf(weapon), { indoors })`, plus a `bulletPass` per round;
+    - `impact`: `audio.bulletImpact(point, material)`;
+    - reload / pump / dry: `audio.gunFoley`;
+    - the same shots: `sim.emit({ type: 'gunfire', x, z })`.
+  - `indoors` comes from `interiors.inside()`, which is now in the main game. Gameplay owns the
+    weapon → tier map: its weapon defs gain an `audioTier` field.
+  - No architecture or scope impact.
+
+## Requests check, 2026-11-27 14:33
+- **Audio 14 (police dispatch: bind gameplay, use audio's place names): SHIPPED.**
+  - Audio branch merged.
+  - In main, once gameplay is up: `audio.bindGameplay(gameplay)` and
+    `policeSys.placeName = audio.placeName`. `audio.on('dispatch')` becomes UI subtitles on the
+    'ambient' channel.
+  - The deploy build already renders the fragments (audio 11); speech grows from 31 to 44 MB, fetched
+    on demand.
+
+## Engine notice E17 landed (2026-11-27): Grand Central annex, stage 1 (bounds and data)
+- **`src/shared/bounds.ts`:**
+  - `PLAYABLE_RECTS` = core + `PLAYABLE_ANNEX` (x 213..470, z −1755..−1506).
+  - `PLAYABLE` is now the union's **bounding box** (x −1292..470, z −1755..92). It's for extents and grids
+    only, **not a containment test**: Murray Hill south of 41st is inside the box but outside the union.
+  - Containment: `inPlayable(x, z, margin?)`. `edgeDistance()` and `inwardDirection()` work on the union's
+    outline (`PLAYABLE_OUTLINE`); the core/annex seam is not an edge. Tested in tests/bounds.test.ts.
+- **`src/shared/geo.ts`:**
+  - `REGION_RECTS` = core region + `REGION_ANNEX` (the annex + 200 m: x 413..670, z −1955..−1306).
+  - `REGION` is their bounding box; containment is `inModelled()`.
+  - 136 chunks (4 new) and 368 new buildings. The 1930 deco tower at Lexington & 42nd is modelled in full
+    (the period gate allows it by place).
+- **Stable building ids:**
+  - New: `data/building_ids.json` is a committed ledger mapping each building's signature to its id.
+  - All 5526 existing buildings keep their ids, and new ones append from 5740. Before this, widening the
+    area would have renumbered every building and reshuffled every interior seed and saved unit.
+  - Every chunk outside the annex is byte-identical.
+- **Not yet (honest):**
+  - **Terminal and tower are generic massing.** Both render with the procedural office facade. Their hero
+    treatment needs narrative's display names first, then gets a hero style and the viaduct and Pershing
+    Square dressing.
+  - **No annex traffic.** `lanes.bin` is unchanged. Regenerating it adds annex lanes, but sim's headless
+    memory/reputation check then fails on every seed tried, so sim regenerates lanes for the union.
+  - **Interiors' buildIndex** still tests `PLAYABLE` as a box. It should switch to `inPlayable`.
+
+## Requests check, 2026-12-02 10:33
+- **Audio 14, update (dispatch on narrative's 46-line police_radio set): SHIPPED, no engine change.**
+  - On-demand speech grows from 44 to 50 MB (about 3,600 fragments). It's fetched on demand, so first load is unaffected.
+  - Optional heat event: when gameplay emits `heat {tier}`, GameplayGlue forwards it to `audio.setHeat(tier)`. This lands with the next gameplay merge. Until then, audio reads the tier from `reportFiled.severity`.
+- **Also landed since the last check, outside ENGINE_REQUESTS:**
+  - Elevators stage 1 (a5378aa). Interiors still need to ship `movers()`.
+  - Character weapon and aim API (characters f6cd2ec), queued for the next merge.
+  - Audio elevator sounds (audio 0e00dc5).
+  - Narrative's E17 display names (sharp-maxwell): Grand Central Terminal, Chrysalis Building, Pershing Square, Pan Amity Building.
+- Nothing here forces an architecture or scope decision.

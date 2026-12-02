@@ -1,6 +1,26 @@
-# Asset licences: UI, map and cinematics (FREE_ASSETS.md: $0 budget, free licences only, every asset logged)
+# Asset and tool licences
 
-This is the UI & cinematics stream's section. Other streams append their own. The date is the check date.
+Licence gate: docs/briefs/FREE_ASSETS.md. Each stream appends its own section. For every entry, the
+licence was checked by reading the actual LICENSE/COPYING file, not a badge or listing.
+
+## Audio (audio stream, branch claude/audio-tenderloin-74)
+Checked 2026-11-27. **No third-party audio is used.** Every shipped sound is self-made synthesis
+(per-file ledger: docs/AUDIO_SOURCES.md and docs/AUDIO_SOURCES_VOICES.md). No Freesound, Sonniss, BBC or other
+library files are in the build. If any are adopted later, each gets a row here first (Freesound: CC0 or CC-BY 4.0 only,
+credited; Sonniss GDC bundles: only after reading the bundle licence for game use and web-build redistribution).
+
+| What | Source | Licence (file read) | Files / where | Shipped to players? | Attribution |
+|---|---|---|---|---|---|
+| All baked one-shots, loops, engines, ambience, music, weather, vendor, crowd and combat sounds | Own procedural synthesis (`src/audio/synth`, `src/audio/worklets`) | Project's own work | Generated in the browser at load; `public/audio/thunder.*` (own bakes, encoded) | Yes | None needed |
+| Rendered speech (`public/audio/voice/`, build output, not in git) | Generated at build time by eSpeak NG from narrative's own lines | The audio is program output from our own text. eSpeak NG's code and voice data are GPL-3.0 and are **not** shipped (see next row). | `npm run audio:voices:build` | Yes (the audio only) | None needed; eSpeak NG credited in Credits as a courtesy |
+| `@echogarden/espeak-ng-emscripten` 0.3.5 (eSpeak NG, WASM) | npm; source github.com/echogarden-project/espeak-ng | GPL-3.0 (`COPYING` in the package, read) | `tools/audio/voices.ts`, Node, build time only | **No.** Gate allows GPL tools at build time only; no `src/` import, absent from the production bundle (verified) | n/a |
+| `ffmpeg-static` 5.3.0 (static ffmpeg binary) | npm | Wrapper `LICENSE` GPL-3.0; binary `ffmpeg.LICENSE` GPL-3.0 (both read) | `tools/audio/voices.ts`, `tools/audio/bake.ts`, `tools/audio/foley-check.ts`, separate process at build/dev time | **No** | n/a |
+
+Not allowed for audio (gate): BBC Sound Effects (RemArc licence is non-commercial), any NC/ND or "no raw
+redistribution" library, real recorded music, imitations of real voices, stations or jingles.
+
+## UI, map and cinematics (UI stream, branch claude/ui-cinematics)
+The date is the check date. Since 2026-11-27 the vehicle decals and street-sign blades also use the T74 faces and Libre Franklin (engine).
 
 | Asset (shipped files) | Source | Licence | Checked | Attribution / notes |
 |---|---|---|---|---|
@@ -15,3 +35,89 @@ This is the UI & cinematics stream's section. Other streams append their own. Th
 | Regional map land (`public/map/region.json`, baked by `tools/ui/mapRegion.ts`) | NYC Open Data Borough Boundaries `gthc-hcne` (NYC Dept. of City Planning, shoreline-clipped); US Census Bureau cartographic boundaries `cb_2023_us_county_500k` (NJ counties) | NYC Open Data terms of use (free use, no restrictions); US Census data is US Government work, public domain | 2026-11-27 | Projected with the game's geo.project, clipped, simplified (12 m). Credit covered by the map screen's existing "NYC Open Data" line; Census credit added to Credits › Data sources |
 | Cutscene and UI sounds | None shipped by this stream | — | — | Audio is the audio stream's |
 | Reference images (period print, game UIs) | Listed in `docs/research/UI_REFERENCES.md` | Various ©, and public domain | 2026-11-26 | **Never committed or shipped**: links only |
+
+## Vehicles
+
+All the vehicle textures come from **ambientCG**. The licence was checked on 2026-11-27 at
+https://docs.ambientcg.com/license/, which says: "All ambientCG assets are provided under the Creative
+Commons CC0 1.0 Universal License… You can include the raw files in your project, for example a video
+game."
+
+Each file was converted to greyscale, resized to 512² and re-encoded as JPEG (q88).
+
+| File (public/vehicles/tex/) | Source asset | Source map | Licence | Used for |
+| --- | --- | --- | --- | --- |
+| rubber_h.jpg | [Rubber004](https://ambientcg.com/view?id=Rubber004) | Displacement (1K-JPG) | CC0 1.0 | tyre micro-texture (bump) |
+| rubber_r.jpg | Rubber004 | Roughness | CC0 1.0 | tyre roughness |
+| leather_h.jpg | [Leather026](https://ambientcg.com/view?id=Leather026) | Displacement | CC0 1.0 | vinyl roof and seat grain (bump) |
+| leather_r.jpg | Leather026 | Roughness | CC0 1.0 | vinyl and seat roughness |
+| metal_r.jpg | [Metal009](https://ambientcg.com/view?id=Metal009) | Roughness | CC0 1.0 | chrome wear in the roughness |
+| grime.jpg | [SurfaceImperfections003](https://ambientcg.com/view?id=SurfaceImperfections003) | Color | CC0 1.0 | dirt and rain-streak mask on paint and glass |
+
+Optional credit (CC0 needs none): "Created using Rubber004, Leather026, Metal009 and
+SurfaceImperfections003 from ambientCG.com, licensed under CC0 1.0 Universal."
+
+Period photographs in `references/` are reference only (shape and colour) and are not shipped.
+
+## Interiors: prop models (tools/interiors/fetchProps.ts)
+
+| Key | Asset | Source | Licence | Checked | Files | Authors / attribution |
+|---|---|---|---|---|---|---|
+| kitchen_chair | Painted Wooden Chair 02 | https://polyhaven.com/a/painted_wooden_chair_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/kitchen_chair.glb | Kirill Sannikov (no attribution required) |
+| kitchen_chair_b | Painted Wooden Chair 01 | https://polyhaven.com/a/painted_wooden_chair_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/kitchen_chair_b.glb | Kuutti Siitonen (no attribution required) |
+| kitchen_table | Painted Wooden Table | https://polyhaven.com/a/painted_wooden_table | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/kitchen_table.glb | Kirill Sannikov (no attribution required) |
+| cloth_table | Dining Table | https://polyhaven.com/a/dining_table | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/cloth_table.glb | Aron Łyczek (no attribution required) |
+| kitchen_cabinet | Painted Wooden Cabinet | https://polyhaven.com/a/painted_wooden_cabinet | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/kitchen_cabinet.glb | Kirill Sannikov (no attribution required) |
+| club_sofa | Sofa 02 | https://polyhaven.com/a/sofa_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/club_sofa.glb | Kirill Sannikov (no attribution required) |
+| parlour_armchair | Arm Chair 01 | https://polyhaven.com/a/ArmChair_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/parlour_armchair.glb | Kirill Sannikov (no attribution required) |
+| settle_bench | Painted Wooden Bench | https://polyhaven.com/a/painted_wooden_bench | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/settle_bench.glb | Kirill Sannikov (no attribution required) |
+| cafe_table | Round Wooden Table 01 | https://polyhaven.com/a/round_wooden_table_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/cafe_table.glb | Ulan Cabanilla (no attribution required) |
+| bar_stool | Metal Stool 01 | https://polyhaven.com/a/metal_stool_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/bar_stool.glb | Ulan Cabanilla (no attribution required) |
+| steel_desk | Metal Office Desk | https://polyhaven.com/a/metal_office_desk | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/steel_desk.glb | Ulan Cabanilla (no attribution required) |
+| steel_rack | Worn Metal Rack | https://polyhaven.com/a/worn_metal_rack | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/steel_rack.glb | Luca B (no attribution required) |
+| barber_chair | Barber Shop Chair 01 | https://polyhaven.com/a/BarberShopChair_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/barber_chair.glb | Fernando Quinn (no attribution required) |
+| bulb_socket | Pull Chain Light Socket | https://polyhaven.com/a/pull_chain_light_socket | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/bulb_socket.glb | Josh Dean (no attribution required) |
+| bulb | Lightbulb 01 | https://polyhaven.com/a/lightbulb_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/bulb.glb | Josh Dean (no attribution required) |
+| enamel_pendant | Hanging Industrial Lamp | https://polyhaven.com/a/hanging_industrial_lamp | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/enamel_pendant.glb | Kuutti Siitonen (no attribution required) |
+| suitcase | Vintage Suitcase | https://polyhaven.com/a/vintage_suitcase | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/suitcase.glb | Maximilian Schuster (no attribution required) |
+| toolbox | Metal Toolbox | https://polyhaven.com/a/metal_toolbox | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/toolbox.glb | Mateusz Sadek (no attribution required) |
+
+## Characters (claude/characters-74)
+Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source research is in `docs/research/HEAD_SOURCES.md`.
+
+### In use
+
+| Asset | Licence | Key clause (source) | Used for |
+|---|---|---|---|
+| MakeHuman system assets (base mesh, targets, rig, weights, 18 default skins, eyes and teeth) | CC0 1.0 | each .mhmat: "explicitly released as CC0 in september 2020"; makehumancommunity.org asset pages list CC0 | every body; skin detail for all tiers; Delphine's face micro-detail (the high-pass of `skins/young_african_female`, mapped onto her ICT head by 3 landmarks; licence re-verified 2026-11-27 in the .mhmat: "explicitly released as CC0 in september 2020") |
+| Quaternius Universal Animation Library 1 and 2 | CC0 1.0 | quaternius.com: "CC0" | locomotion and action clips |
+| Poly Haven fabric scans (6) | CC0 1.0 | polyhaven.com/license: "CC0" | cloth relief maps |
+| ICT-FaceKit "Light" (USC ICT) | MIT | github.com/ICT-VGL/ICT-FaceKit LICENSE: "Permission is hereby granted, free of charge... to use, copy, modify, merge, publish, distribute, sublicense, and/or sell"; notice shipped in `public/characters/rb/LICENSE-ICT-FaceKit.md` | Delphine's head (`lead_delphine`): one synthesised identity baked by `tools/characters/bake-ict.ts`; the basis is dev-only and never ships; textures are procedural (ours). Synthesised identities only, never fitted to photos of real people. The separately licensed "Full ICT Face Model" is not used. |
+| Basis Universal transcoder (`public/characters/basis/`, copied from three's `examples/jsm/libs/basis`) | Apache-2.0 | Binomial LLC; redistribution permitted with the licence notice | decoding KTX2 head textures at runtime |
+| Microsoft Rocketbox (adult heads) | MIT | repo LICENSE.md "Permission is hereby granted, free of charge... to deal in the Software without restriction"; notice shipped in `public/characters/rb/LICENSE-Rocketbox.md` | Teddy and Nick heads, near-ring heads |
+
+### Approved to adopt (passes the gate)
+
+| Asset | Licence | Key clause (source) | Plan |
+|---|---|---|---|
+| CMU Graphics Lab Motion Capture Database | free use | mocap.cs.cmu.edu FAQ: "may be copied, modified, or redistributed without permission"; home: "may include this data in commercially-sold products, but you may not resell this data directly" | cutscene body performance (retargeted); never sold as an animation pack |
+| 100STYLE | CC BY 4.0 | ianxmason.com/100style: "licensed under a Creative Commons Attribution 4.0 International License" | locomotion styles; credit required |
+| ACCAD Open Motion Project files | CC BY 3.0 | accad.osu.edu motion-lab system-data page | supplementary mocap; credit required |
+
+### To verify before use
+
+| Asset | Status |
+|---|---|
+| Blender Human Base Meshes | listed CC0; page not readable by our tools, so verify on blender.org |
+| "Hair Galore" alpha textures (OpenGameArt) | listed CC0; verify on the page. No tight-coil textures |
+| FLAME 2023 Open | CC-BY with extra content clauses (no pornographic, defamatory or misleading use); needs a legal read; low-poly, no teeth or textures |
+| Rokoko free mocap | commercial use OK; raw redistribution unverified |
+| MetaHuman | **not used** (user may check the EULA); proprietary terms |
+
+### Rejected (one line each)
+- FLAME (pre-Open), Basel Face Model, LYHM, FaceScape, HiFi3D++, NPHM: research or non-commercial only.
+- SFU MoCap, Bandai Namco motion sets, LAFAN1, AMASS, Motorica: non-commercial or no redistribution.
+- Mixamo: raw redistribution barred.
+- Lee Perry-Smith head and Sketchfab CC-BY scans: identifiable real people with no game release.
+- Renderpeople, Human Generator, Reallusion: anti-extraction clauses.
+- 3D Scan Store: paid (user: $0).

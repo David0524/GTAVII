@@ -1,0 +1,184 @@
+{
+  "backend": "webgl2",
+  "scene": "rocketbox",
+  "note": "Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.",
+  "heads": [
+    {
+      "hero": "char.teddy_arce",
+      "head": "lead_teddy",
+      "tris": 19961,
+      "draws": 2
+    },
+    {
+      "hero": "char.teddy_arce",
+      "head": null,
+      "tris": 27712,
+      "draws": 2
+    },
+    {
+      "hero": "char.delphine_moore",
+      "head": "lead_delphine",
+      "tris": 19490,
+      "draws": 2
+    },
+    {
+      "hero": "char.delphine_moore",
+      "head": null,
+      "tris": 21940,
+      "draws": 2
+    },
+    {
+      "hero": "char.nick_varelas",
+      "head": "lead_nick",
+      "tris": 31624,
+      "draws": 2
+    },
+    {
+      "hero": "char.nick_varelas",
+      "head": null,
+      "tris": 33490,
+      "draws": 2
+    }
+  ],
+  "people": [
+    {
+      "seed": 1,
+      "hero": "char.teddy_arce",
+      "sex": 1,
+      "age": 34,
+      "hair": "sidePart",
+      "facialHair": "stubble",
+      "top": "dressShirt",
+      "bottom": "trousers",
+      "outer": null,
+      "shoes": "oxford",
+      "hat": null,
+      "props": [],
+      "tris": 19961,
+      "draws": 2,
+      "buildMs": 182.7
+    },
+    {
+      "seed": 1,
+      "hero": "char.teddy_arce",
+      "sex": 1,
+      "age": 34,
+      "hair": "sidePart",
+      "facialHair": "stubble",
+      "top": "dressShirt",
+      "bottom": "trousers",
+      "outer": null,
+      "shoes": "oxford",
+      "hat": null,
+      "props": [],
+      "tris": 27712,
+      "draws": 2,
+      "buildMs": 147.2
+    },
+    {
+      "seed": 1,
+      "hero": "char.delphine_moore",
+      "sex": 0,
+      "age": 29,
+      "hair": "afroShort",
+      "facialHair": "none",
+      "top": "blouse",
+      "bottom": "skirt",
+      "outer": null,
+      "shoes": "pump",
+      "hat": null,
+      "props": [
+        "shoulderBag"
+      ],
+      "tris": 19490,
+      "draws": 2,
+      "buildMs": 67.7
+    },
+    {
+      "seed": 1,
+      "hero": "char.delphine_moore",
+      "sex": 0,
+      "age": 29,
+      "hair": "afroShort",
+      "facialHair": "none",
+      "top": "blouse",
+      "bottom": "skirt",
+      "outer": null,
+      "shoes": "pump",
+      "hat": null,
+      "props": [
+        "shoulderBag"
+      ],
+      "tris": 21940,
+      "draws": 2,
+      "buildMs": 72.7
+    },
+    {
+      "seed": 1,
+      "hero": "char.nick_varelas",
+      "sex": 1,
+      "age": 51,
+      "hair": "slick",
+      "facialHair": "none",
+      "top": "dressShirt",
+      "bottom": "trousers",
+      "outer": "suitJacket",
+      "shoes": "loafer",
+      "hat": null,
+      "props": [],
+      "tris": 31624,
+      "draws": 2,
+      "buildMs": 122.2
+    },
+    {
+      "seed": 1,
+      "hero": "char.nick_varelas",
+      "sex": 1,
+      "age": 51,
+      "hair": "slick",
+      "facialHair": "none",
+      "top": "dressShirt",
+      "bottom": "trousers",
+      "outer": "suitJacket",
+      "shoes": "loafer",
+      "hat": null,
+      "props": [],
+      "tris": 33490,
+      "draws": 2,
+      "buildMs": 103.1
+    }
+  ],
+  "updateMs": [
+    0.1,
+    0,
+    0.1,
+    0,
+    0,
+    0
+  ],
+  "toneProbes": [
+    {
+      "hero": "char.delphine_moore",
+      "seed": 1,
+      "rb": "lead_delphine",
+      "tone": "#5a3825",
+      "cheek": [
+        0.4032,
+        0.4498
+      ],
+      "neck": [
+        0.4791,
+        0.6198
+      ],
+      "hand": [
+        0.0446,
+        2.1122
+      ]
+    }
+  ],
+  "renderMsSoftware": [
+    4.2999999998137355,
+    1.5,
+    0.8999999999068677
+  ]
+}
