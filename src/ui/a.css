@@ -300,12 +300,12 @@ body.u-modal .tc .tc-btn { opacity: .22 !important; }
 @media (max-height: 480px) { .u-elev svg { width: min(280px, 40vw); } .u-elev .big { font-size: 44px; } }
 /* combat feedback (CombatFeedback.ts): hairlines at the aim point, the three meaning colours, brief */
 .u-combat { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
-.cf-ticks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; --c: var(--cream); --r: 13px; }
-.cf-ticks i { position: absolute; width: 9px; height: 1.6px; background: var(--c); box-shadow: 0 0 2px rgba(0,0,0,.8); left: -4.5px; top: -.8px; }
+.cf-ticks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; --c: var(--cream); --r: 17px; }
+.cf-ticks i { position: absolute; width: 11px; height: 2px; background: var(--c); box-shadow: 0 0 2px rgba(0,0,0,.8); left: -4.5px; top: -.8px; }
 .cf-ticks i:nth-child(1) { transform: rotate(45deg) translateX(var(--r)); } .cf-ticks i:nth-child(2) { transform: rotate(135deg) translateX(var(--r)); }
 .cf-ticks i:nth-child(3) { transform: rotate(225deg) translateX(var(--r)); } .cf-ticks i:nth-child(4) { transform: rotate(315deg) translateX(var(--r)); }
 .cf-ticks.on { opacity: 1; }
-.cf-ticks.head { --r: 15px; } .cf-ticks.head i { width: 11px; }
+.cf-ticks.head { --r: 19px; } .cf-ticks.head i { width: 13px; }
 .cf-ticks.kill { --c: #e0634a; } .cf-ticks.kill.go { animation: cf-close .42s cubic-bezier(.2,.7,.1,1) forwards; }
 .cf-ticks.downed { --c: var(--taxi); }
 @keyframes cf-close { from { --r: 18px; } to { --r: 8px; opacity: 0; } }
