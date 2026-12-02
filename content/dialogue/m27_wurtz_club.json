@@ -59,7 +59,7 @@
       "id": "l_bauer2",
       "speaker": "char.rita_haines",
       "emotion": "cold",
-      "text": "Sugar… that man has three kids. You just sold him for a quiet month.",
+      "text": "Sugar… that man has a wife and a mortgage. You just sold him for a quiet month.",
       "goto": "l_end"
     },
     {

@@ -42,7 +42,7 @@
 | `char.walter_hollis` | Walter Hollis | 74 | Retired | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 7, 19 |
 | `char.manny_soto` | Manuel “Manny” Soto | 58 | Corwin day clerk (07:00–15:00) | off map | 2, 19, 26 |
 | `char.bernard_ostrow` | Bernard Ostrow | 69 | Retired court stenographer | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 21, 29 |
-| `char.inez_rivera` | Inez Rivera | 31 | Placed at the Corwin by the welfare department with her two children | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 26 |
+| `char.inez_rivera` | Inez Rivera | 31 | Placed at the Corwin by the welfare department with her elderly mother | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 26 |
 | `char.gus_wilkie` | Gus Wilkie | 55 | Corwin superintendent | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 19, 26 |
 | `char.pat_kearney` | Sgt. Patrick Kearney | 57 | Desk sergeant, Midtown Central | off map | 7, 22, 25 |
 | `char.luis_navarro` | Ptl. Luis Navarro | 27 | Patrolman, Midtown Central | off map | 3, 12, 22, 29 |
@@ -823,24 +823,24 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 ### Inez Rivera  `char.inez_rivera`
 
 - **Age:** 31 (born 1943) · **Origin:** Santurce, Puerto Rico; came in 1960
-- **Occupation:** Placed at the Corwin by the welfare department with her two children; does piecework at home
+- **Occupation:** Placed at the Corwin by the welfare department with her elderly mother; does piecework at home
 - **Want:** An apartment with a kitchen.
 - **Need:** Stop being ashamed of wanting out.
 - **Secret:** She has already taken Prentiss's $500 relocation bonus, and she hasn't moved.
 - **Speech:** Practical and sharp; Spanish under her breath; protective.
-  - “Two kids, one hot plate, one window. You call that emergency? I call it July.”
+  - “Two of us, one hot plate, one window. You call that emergency? I call it July.”
   - “Five hundred dollars, Teddy. You got five hundred? Then don't tell me no.”
-  - “My kids go to day camp at eight. Whatever happens here happens after eight.”
+  - “Mama goes to the senior centre at eight. Whatever happens here happens after eight.”
 - **Home:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
 - **Haunts:** Broadway & W 30th St (Laundromat); Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Third floor, door propped for air)
 - **Daily schedule (weekday):**
   - 22:00–06:30 · sleep · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
   - 06:30–08:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 08:00–09:00 · errand · Broadway & W 30th St — Back from seeing her children off to day camp (offscreen; no child characters)
+  - 08:00–09:00 · errand · Broadway & W 30th St — Back from walking her mother to the senior centre
   - 09:00–16:00 · work · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) — Piecework
   - 16:00–22:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
 - **Relationships:** Odessa Pruitt (committee, +1); Vic Prentiss (took money from, -1)
-- **Arc:** Takes the buyout in Act 1. In Act 3 she's Prentiss's proof that the arson plan exists. Her children are never on screen (content rule: no child characters anywhere); they're at camp or with her sister.
+- **Arc:** Takes the buyout in Act 1. In Act 3 she's Prentiss's proof that the arson plan exists. Her mother stays with her sister in the Bronx when things get dangerous.
 - **Visual:** palette `#20B2AA` `#FFFFFF` `#8B4513`. *Silhouette:* Young and tired; hair in a scarf.
   *Wardrobe:* Cotton house dress, canvas sneakers. *Props:* laundry bag, hot plate, bundle of piecework collars.
 - **Missions:** 2, 26

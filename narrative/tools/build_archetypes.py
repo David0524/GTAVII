@@ -148,7 +148,7 @@ a("npc.film_ad", "worker", ["#000000", "#FFD700"], "Film crew first A.D.: headse
 a("npc.ticker_editor", "worker", ["#FFFFFF", "#696969"], "Tabloid night photo editor: rolled sleeves, green eyeshade, a phone in each hand.", ["phone"], s(("20:00", "06:00", "The Daily Ticker bureau, W 26th St", "work")), 0.0, 0.0, None, scripted=True)
 
 # Combat stats for gameplay's combat-objective driver (onboarding audit, 2 Dec 2026).
-# weapon: the default, from content/items/weapons.json. A mission's combat `weapons` overrides it for that fight.
+# weapon: the default, from content/items/weapons.json. A combat objective's `enemyWeapons` overrides it for that fight (its `weapons` are the player's).
 # hp: 100 = an average adult man. nerve 0-1: how much punishment before he flees or gives up (low = folds fast).
 # surrender: whether he drops the weapon and gives up when his nerve breaks; Teddy's non-lethal path needs this.
 COMBAT = {

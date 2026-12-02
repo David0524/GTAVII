@@ -270,7 +270,7 @@ S("dlg.m18_count", "M18 o10. (Nick.) Back in the vault, 3 a.m. Yiannis holds a c
 S("dlg.m19_heat", "M19 o1. Corwin lobby, 98 degrees. Residents in chairs with wet towels. The elevator is dead.",
   (ODE, "urgent", "Mr. Arce. The power's off from six to fourteen. Since this morning. Rewiring, they say."),
   (MAN, "ashamed", "Prentiss's order, Teddy. Gus threw the switch. I just hand out the notices."),
-  (INE, "angry", "My kids are at camp, thank God. The old men upstairs aren't at camp."),
+  (INE, "angry", "Mama's at my sister's in the Bronx, thank God. The old men upstairs aren't."),
   (ODE, "worried", "Mr. Hollis hasn't come down. He always comes down for the shipping news."))
 S("dlg.m19_gus", "M19 o3. Corwin basement, boiler room. Gus beside the main panel. A letterhead order taped to it.",
   (GUS, "defensive", "Orders come on letterhead. I don't argue with letterhead."),

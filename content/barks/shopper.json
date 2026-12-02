@@ -1,7 +1,7 @@
 {
   "id": "barks.shopper",
   "core": true,
-  "note": "Herald Square shoppers, tourists, holiday strollers.",
+  "note": "Herald Square shoppers, tourists, holiday walkers.",
   "lines": [
     {
       "context": "greet",

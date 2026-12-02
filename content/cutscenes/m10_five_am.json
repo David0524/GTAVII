@@ -1,0 +1,292 @@
+{
+  "id": "cut.m10_five_am",
+  "mission": "mission.five_am",
+  "before": "o2",
+  "time": "04:50",
+  "date": "1974-07-08",
+  "skippable": true,
+  "logline": "Act 2 opens at dawn in the Flower District. Teddy's first collection alone, from a woman whose father paid nobody in 1931.",
+  "shots": [
+    {
+      "id": "s1",
+      "type": "wide",
+      "lensMm": 28,
+      "move": "slow zoom out (1.4x) from the hose to the street",
+      "framing": "W 28th St at 4:50: palms and ferns walling the sidewalk, a hose running into the gutter, Moretti's truck on two flat tyres",
+      "blocking": "Teddy walks in from Sixth Ave, the only man not carrying plants",
+      "beats": [
+        "Opens on a cut (new day): lower card MONDAY, JULY 8, 1974 · W 28TH ST · 4:50 A.M.",
+        "Breath shot: water in the gutter, first light on the cornices"
+      ],
+      "durationSec": 6,
+      "notes": "audio: the hose; a truck idling; pigeons; a radio in a shop door, low | lighting: blue pre-dawn; one bare bulb in a shop doorway | film: grain; cool grade; the first warm light reaches only the rooftops",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "tired; a man at work before the sun",
+          "eyes": "on the flats under the truck",
+          "body": "hands in pockets, walking",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "medium",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Moretti hosing down palms, sleeves rolled, not looking up",
+      "blocking": "",
+      "beats": [
+        "l1"
+      ],
+      "durationSec": 5.5,
+      "dialogue": [
+        "dlg.m10_moretti#l1"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.anna_moretti",
+          "face": "loud; the voice of a woman who has shouted over trucks for forty years",
+          "eyes": "on the palms, never on him",
+          "body": "works the hose across the leaves",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "over-the-shoulder",
+      "lensMm": 55,
+      "move": "static",
+      "framing": "Over Moretti's shoulder: Teddy stops at the edge of the wet sidewalk",
+      "blocking": "He doesn't step onto the wet",
+      "beats": [
+        "l2"
+      ],
+      "durationSec": 4.2,
+      "dialogue": [
+        "dlg.m10_moretti#l2"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "flat; not proud of it",
+          "eyes": "on her, steady",
+          "body": "stops at the edge of the wet",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "medium",
+      "lensMm": 45,
+      "move": "slow push",
+      "framing": "Moretti kinks the hose to stop it and faces him",
+      "blocking": "",
+      "beats": [
+        "l3"
+      ],
+      "durationSec": 3.9,
+      "dialogue": [
+        "dlg.m10_moretti#l3"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.anna_moretti",
+          "face": "angry, and enjoying it",
+          "eyes": "straight at Teddy",
+          "body": "kinks the hose in her fist",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "insert",
+      "lensMm": 100,
+      "move": "static",
+      "framing": "The slashed tyre: the rubber split clean, water pooling under the rim",
+      "blocking": "",
+      "beats": [
+        "l4 (her voice over the insert)"
+      ],
+      "durationSec": 5.2,
+      "dialogue": [
+        "dlg.m10_moretti#l4"
+      ],
+      "cutOn": "action"
+    },
+    {
+      "id": "s6",
+      "type": "choice hold",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Teddy frame-right, the palms behind him; room frame-left for the choice list",
+      "blocking": "",
+      "beats": [
+        "c1 (untimed)"
+      ],
+      "dialogue": [
+        "dlg.m10_moretti#c1"
+      ],
+      "waitFor": "choice",
+      "choices": "dlg.m10_moretti#c1",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "held; the job against the man",
+          "eyes": "on the tyre, then on her",
+          "body": "",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
+      "id": "s7a",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Teddy holds out his hand; Moretti slaps the bills into it",
+      "blocking": "She turns the hose back on, at his shoes",
+      "beats": [
+        "Branch: press"
+      ],
+      "durationSec": 8.1,
+      "dialogue": [
+        "dlg.m10_moretti#l_press",
+        "dlg.m10_moretti#l_press2"
+      ],
+      "showIf": {
+        "choice": "dlg.m10_moretti#c1",
+        "option": 0
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "tired; hates the line as he says it",
+          "eyes": "on the money, not her",
+          "body": "holds out his hand",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.anna_moretti",
+          "face": "cold contempt",
+          "eyes": "on his hand",
+          "body": "slaps the bills into it, turns the hose on his shoes",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s7b",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Moretti pushes a potted palm into Teddy's arms",
+      "blocking": "He holds it like a parcel he didn't sign for",
+      "beats": [
+        "Branch: slide"
+      ],
+      "durationSec": 7.4,
+      "dialogue": [
+        "dlg.m10_moretti#l_slide",
+        "dlg.m10_moretti#l_slide2"
+      ],
+      "showIf": {
+        "choice": "dlg.m10_moretti#c1",
+        "option": 1
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "quiet",
+          "eyes": "away up the street",
+          "body": "",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.anna_moretti",
+          "face": "surprised, then a crack of a smile",
+          "eyes": "on Teddy",
+          "body": "pushes a potted palm into his arms",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "type": "close",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Moretti, low, eyes up the street toward Ninth Ave",
+      "blocking": "",
+      "beats": [
+        "l_end: seeds the Carriers and Villalba",
+        "Out: toGameplay behind Teddy, facing west"
+      ],
+      "durationSec": 4.9,
+      "dialogue": [
+        "dlg.m10_moretti#l_end"
+      ],
+      "notes": "film: hold 1.0 s after the line",
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.anna_moretti",
+          "face": "low; the shouting stops",
+          "eyes": "up the street toward Ninth Ave",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    }
+  ],
+  "subtitles": {
+    "dlg.m10_moretti#l1": [
+      "Five a.m. I've got gladiolus, roses and a",
+      "cop who wants twenty. One of those wilts."
+    ],
+    "dlg.m10_moretti#l2": [
+      "I'm not a cop, Mrs. Moretti.",
+      "I'm the guy they send instead."
+    ],
+    "dlg.m10_moretti#l3": [
+      "My father paid nobody in 1931.",
+      "I'm not paying in 1974."
+    ],
+    "dlg.m10_moretti#l4": [
+      "And look at my truck. Two tyres, slashed.",
+      "Third time since June. Who does that?"
+    ],
+    "dlg.m10_moretti#l_press": [
+      "Twenty, Mrs. Moretti. Or next week",
+      "they send somebody who isn't polite."
+    ],
+    "dlg.m10_moretti#l_press2": [
+      "Take it. Choke on it.",
+      "Mind the fronds on your way out."
+    ],
+    "dlg.m10_moretti#l_slide": [
+      "I'll tell them you weren't open yet.",
+      "Get your tyres fixed."
+    ],
+    "dlg.m10_moretti#l_slide2": [
+      "…Huh. You want to help?",
+      "Grab a palm. Mind the fronds."
+    ],
+    "dlg.m10_moretti#l_end": [
+      "Ask the Carriers' boys about my tyres.",
+      "Ask the one with the radio voice."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
+}

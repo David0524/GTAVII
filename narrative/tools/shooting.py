@@ -35,6 +35,9 @@ PERF = {
   "s4": ("lineEnd", [pf(M, "selling now; eyebrows up on 'favor'", "on Teddy", "counts 'two hundred' on his fingers", "full"),
                      pf(T, "jaw set", "on the fingers", "", "none")]),
   "s5": ("beat", [pf(T, "held; let the player read him", "down, then up at Mayhew", "", "none")]),
+  "s5a": ("lineEnd", [pf(T, "hard; the old cop voice", "on Mayhew", "doesn't step back", "full"), pf(M, "unbothered, almost fond", "on Teddy", "", "full")]),
+  "s5b": ("lineEnd", [pf(T, "polite, a door half-shut", "on his watch, then Mayhew", "checks his watch", "full"), pf(M, "amused", "on Teddy", "", "full")]),
+  "s5c": ("lineEnd", [pf(M, "pleased the question came", "on Teddy", "taps the folded notice in his breast pocket", "full"), pf(T, "flat", "on the pocket", "", "full")]),
   "s6": ("action", [pf(M, "-", "-", "walks off downtown, hands in pockets, not looking back", "partial")]),
  },
  "cut.m02_crullers": {
@@ -72,6 +75,98 @@ PERF = {
 }
 
 
+# ---- Key scenes beyond M3 (oversight 2 Dec 2026): act openers and closers, the midpoint, the finale. RDR2 tempo. ----
+DL, N, AM, B, MS, MAN = "char.delphine_moore", "char.nick_varelas", "char.anna_moretti", "char.bernard_ostrow", "char.mi_sook_baek", "char.manny_soto"
+PERF.update({
+ "cut.m09_concourse": {  # Act 1 closer
+  "s1": ("action", [pf(T, "spent, alert", "back at the doors", "slows from a run to a walk, one hand on his ribs", "none"),
+                    pf(DL, "flushed, almost laughing", "ahead, at the empty concourse", "heels in one hand", "none")]),
+  "s2": ("lineEnd", [pf(T, "out of breath, half a grin", "on his own jacket", "pats the inside pocket, finds the envelopes", "full"),
+                     pf(DL, "the laugh gone; doing the arithmetic", "on Teddy", "back against the tiles", "full")]),
+  "s3": ("lineEnd", [pf(DL, "dry; pleased with herself and hiding it", "past him, at the stairs she came down", "", "full")]),
+  "s4": ("lineEnd", [pf(T, "a laugh that doesn't make it out", "on her", "", "full")]),
+  "s5": ("beat", [pf(T, "held; let the player read him", "down at the envelope, then up at her", "", "none")]),
+  "s5a": ("lineEnd", [pf(T, "quiet, embarrassed by it", "on the envelope, not her", "holds it out", "full"),
+                      pf(DL, "moved, and annoyed to be moved", "on Teddy", "weighs it in her hand without opening it", "full")]),
+  "s5b": ("lineEnd", [pf(T, "flat; he believes it", "on her", "puts it back inside his jacket", "full"),
+                      pf(DL, "cool; a door closing politely", "on the jacket", "", "full")]),
+  "s6": ("beat", [pf(DL, "warm, at last", "on Teddy", "offers her hand", "full"), pf(T, "warm", "on her", "shakes it", "full")]),
+ },
+ "cut.m10_five_am": {  # Act 2 opener
+  "s1": ("beat", [pf(T, "tired; a man at work before the sun", "on the flats under the truck", "hands in pockets, walking", "none")]),
+  "s2": ("lineEnd", [pf(AM, "loud; the voice of a woman who has shouted over trucks for forty years", "on the palms, never on him", "works the hose across the leaves", "full")]),
+  "s3": ("lineEnd", [pf(T, "flat; not proud of it", "on her, steady", "stops at the edge of the wet", "full")]),
+  "s4": ("lineEnd", [pf(AM, "angry, and enjoying it", "straight at Teddy", "kinks the hose in her fist", "full")]),
+  "s5": ("action", []),
+  "s6": ("beat", [pf(T, "held; the job against the man", "on the tyre, then on her", "", "none")]),
+  "s7a": ("lineEnd", [pf(T, "tired; hates the line as he says it", "on the money, not her", "holds out his hand", "full"),
+                      pf(AM, "cold contempt", "on his hand", "slaps the bills into it, turns the hose on his shoes", "full")]),
+  "s7b": ("lineEnd", [pf(T, "quiet", "away up the street", "", "full"),
+                      pf(AM, "surprised, then a crack of a smile", "on Teddy", "pushes a potted palm into his arms", "full")]),
+  "s8": ("lineEnd", [pf(AM, "low; the shouting stops", "up the street toward Ninth Ave", "", "full")]),
+ },
+ "cut.m17_two_bankers": {  # midpoint
+  "s1": ("beat", [pf(N, "a host's ease, a little performed", "out at Madison", "hands behind his back at the window", "none"),
+                  pf(DL, "composed; refuses to be impressed by the room", "on the fox stole on the dress form", "ledger squared on her knee", "none")]),
+  "s2": ("lineEnd", [pf(N, "charming; the smile arrives before he turns", "on Delphine", "turns from the window", "full")]),
+  "s3": ("lineEnd", [pf(DL, "brisk; facts, not a plea", "on Nick, never down at the page", "turns the ledger to face him", "full")]),
+  "s4": ("lineEnd", [pf(N, "impressed despite himself; the charm drops a notch", "running down the columns", "a fingertip on one column", "full")]),
+  "s5": ("lineEnd", [pf(DL, "cool; a long-held fact, not a grievance", "on Nick", "", "full")]),
+  "s6": ("beat", [pf(N, "honest for the first time in the scene", "on Delphine, level", "sits down across from her", "full"),
+                  pf(DL, "one eyebrow; she believes him and doesn't like that she does", "on Nick", "", "none")]),
+ },
+ "cut.m21_page_nine": {  # Act 2 closer
+  "s1": ("beat", [pf(B, "absorbed; a scholar at his last case", "on the page under the glass", "bent close, magnifier steady", "none"),
+                  pf(O, "patient", "on Bernard", "hands folded on her bag", "none"),
+                  pf(T, "exhausted, still wired from the stairs", "on the ledger", "jacket still on, standing", "none")]),
+  "s2": ("lineEnd", [pf(B, "precise; reading a man's voice like handwriting", "on the page", "the magnifier moves word by word", "full")]),
+  "s3": ("lineEnd", [pf(B, "grave", "on Teddy, over the spectacles", "takes the spectacles off", "full")]),
+  "s4": ("lineEnd", [pf(O, "steady; a church face that has decided", "straight ahead, at nobody", "", "full")]),
+  "s5": ("lineEnd", [pf(T, "quiet; a confession said to a table", "on the ledger, never at them", "", "full")]),
+  "s6": ("beat", []),
+ },
+ "cut.m22_the_address": {  # Act 3 opener
+  "s1": ("beat", [pf(O, "still; dressed for church on a weeknight", "on the radio", "hat on, hands on her bag", "none")]),
+  "s2": ("action", []),
+  "s3": ("lineEnd", [pf(O, "quiet; something closes and something else opens", "on the radio, then on the empty chair beside her", "", "full")]),
+  "s4": ("lineEnd", [pf(B, "dry, but his eyes are wet", "on Teddy", "folds the newspaper on his knee", "full")]),
+  "s5": ("lineEnd", [pf(MAN, "nervous; wants to hand the phone to anybody", "on Teddy", "holds the receiver out over the glass", "full"),
+                     pf(T, "the room goes away from him", "on the receiver", "takes it", "none")]),
+ },
+ "cut.m30_lobby_chair": {  # finale (Nick)
+  "s1": ("beat", [pf(N, "a man walking into his own trial", "on the empty chair", "good suit, hat in his hand", "none")]),
+  "s2": ("lineEnd", [pf(N, "humble; sweating and admitting it", "out at the street, not at her", "sits, knees together", "full"),
+                     pf(O, "dry; she has waited eighteen years for this conversation", "out at the street", "", "full")]),
+  "s3": ("lineEnd", [pf(N, "honest; three doors and no favourite", "on his hands", "", "full")]),
+  "s4": ("lineEnd", [pf(O, "steady; the whole building in the question", "on Nick, for the first time", "turns her head", "full")]),
+  "s5": ("beat", [pf(N, "held", "on his knees", "hands flat on his knees", "none")]),
+  "s6a": ("lineEnd", [pf(N, "ashamed; can't hold her eye", "on the floor", "stands", "full"), pf(O, "cold; doesn't move an inch", "out at the street", "", "full")]),
+  "s6b": ("lineEnd", [pf(N, "firm; a decision he can feel in his chest", "on Odessa", "loosens his tie and stays seated", "full"), pf(O, "dry, not yet won", "on the fan above them", "", "full")]),
+  "s6c": ("lineEnd", [pf(N, "quiet; lighter than he's been all game", "on Odessa", "", "full"), pf(O, "moved, and fighting it", "on Nick", "puts her hand on his arm", "full")]),
+  "s7": ("beat", [pf(N, "-", "-", "still in the chair", "none")]),
+ },
+ "cut.m31_the_vote": {  # finale (Delphine)
+  "s1": ("beat", [pf(DL, "composed, sore; the cut on her cheek ignored", "over the room, counting heads", "standing by the sink", "none")]),
+  "s2": ("action", []),
+  "s3": ("action", [pf(DL, "asking without asking", "around the room, face by face", "holds up the key, then the ledger", "none")]),
+  "s4": ("beat", [pf(DL, "held; she will abide by it either way", "across the room, counting", "", "none")]),
+  "s5a": ("lineEnd", [pf(DL, "quiet, then warm", "on the chair", "pulls the dust sheet off one chair", "full")]),
+  "s5b": ("lineEnd", [pf(DL, "steady; no disappointment shown", "on the women", "closes her fist on the key, pockets it", "full")]),
+  "s5c": ("lineEnd", [pf(DL, "warm", "on Mi-sook", "sets her ledger beside Mi-sook's", "full"), pf(MS, "sharp, pleased", "on the two ledgers", "squares them edge to edge", "none")]),
+  "s6": ("beat", [pf(DL, "the rule that matters, kept", "on the room", "", "none")]),
+ },
+ "cut.m32_prow": {  # finale (all three)
+  "s1": ("beat", []),
+  "s2": ("lineEnd", [pf(DL, "breathless, pleased", "on Teddy", "arriving fast on foot", "full"),
+                     pf(N, "tired; a happy kind", "on his own car, half on the kerb", "leans on the fender", "full")]),
+  "s3": ("lineEnd", [pf(T, "per ending: quiet / quiet / cold / tired", "uptown, then on them", "where he stood in the first shot of the game", "full")]),
+  "s4": ("lineEnd", [pf(DL, "per resolution: warm / warm / steady", "on Teddy", "", "full"),
+                     pf(N, "per resolution: warm / firm / ashamed", "on Teddy", "", "full")]),
+  "s5": ("lineEnd", [pf(T, "the opening's line, older", "up at the Flatiron", "hands in pockets, the same hip as the opening", "full")]),
+  "s6": ("beat", [pf(T, "per ending: decided / decided / cold / tired", "where he's going", "walks (or gets in the car)", "full")]),
+ },
+})
+
 def split_sub(text, n=42):
     if len(text) <= n: return [text]
     # prefer a break after punctuation nearest the middle, within the limit
@@ -85,6 +180,18 @@ def split_sub(text, n=42):
     c = min(cands, key=lambda i: abs(i - mid))
     return [text[:c].strip(), text[c:].strip()]
 
+
+def sub_cards(text):
+    """One card (at most 2 lines of 42) when it fits; otherwise two cards split at the sentence break nearest the
+    middle, returned as up to 4 lines: lines 1-2 are card 1, lines 3-4 card 2 (UI times cards by character share)."""
+    one = split_sub(text)
+    if all(len(x) <= 42 for x in one):
+        return one
+    cands = [m.end() for m in re.finditer(r"[.,;:!?…—] ", text) if m.end() <= 85 and len(text) - m.end() <= 84]
+    assert cands, text
+    c = min(cands, key=lambda i: abs(i - len(text) / 2))
+    a, b = split_sub(text[:c].strip()), split_sub(text[c:].strip())
+    return (a + [""] * (2 - len(a)) if len(a) < 2 else a) + b
 
 def apply():
     lines = {}
@@ -104,11 +211,11 @@ def apply():
                 if perf: sh["performance"] = perf
             for r in sh.get("dialogue", []):
                 if r in lines:
-                    parts = split_sub(lines[r]); assert all(len(x) <= 42 for x in parts) and len(parts) <= 2, (r, parts)
+                    parts = sub_cards(lines[r]); assert all(len(x) <= 42 for x in parts) and len(parts) <= 4, (r, parts)
                     subs[r] = parts
             if "framing" in sh: sh["framing"] = sh["framing"].replace("WTC towers", "World Trade Center")
         c["subtitles"] = subs
-        c["shootingNote"] = "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
+        c["shootingNote"] = "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
         f.write_text(json.dumps(c, ensure_ascii=False, indent=2) + "\n"); n += 1
     print(n, "cutscenes given a shooting layer")
 
