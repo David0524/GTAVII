@@ -401,3 +401,17 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   2. The ground-floor stair compartment had no floor under the first flight or through the doorway: now floored across.
   3. Room floors and ceilings ended exactly at the wall line (hairlines at oblique angles): they now run 6 cm under the walls.
   - Re-shot the three flagged views (Arden lobby left edge, boiler room right edge, Varelas dock and stair door): clean.
+- **CC0 surface textures (interim interiors path, until engine request 9).**
+  - Source: 20 texture sets from ambientCG and Poly Haven (CC0, licences verified and logged in docs/licenses/ASSETS.md), fetched by tools/interiors/fetchTextures.ts at 512 px: 4.1 MB.
+  - Format: `runtime/surfaceTextures.ts` packs them into two texture arrays, albedo (sRGB) and detail (normal xy, AO, roughness), plus a per-layer mean colour. The interior material maps pattern → slot:
+    - replace mode for planks (good and worn by wear), hex and subway tile, lino, terrazzo, brick, concrete: the texture's structure, tinted by the authored colour over the texture mean;
+    - detail mode for plaster, wallpaper, dado, panelling, vinyl (leather), carpet, fabric, fur, wood props, brushed metal: the procedural layout stays and the texture's luminance modulates it;
+    - normal and AO become cavity shading (the material is unlit), on top of the baked corner AO.
+  - Stand-ins: the pressed-tin slot is ribbed steel (unused; the procedural tin is kept) and the formica slot is terrazzo (unused).
+  - Evidence: docs/interiors/cc0_textures_sheet.jpg and docs/interiors/cc0_textures_in_use_v1.jpg (subway tile, terrazzo, leather booth seats).
+- **Dressing kit** (src/interiors/kit/dress.ts):
+  - bar: bottles, back bar with under-shelf glow, bar-top ashtrays, glasses and matchbooks, phone booth, wall frames with photo art slots, letter menu board;
+  - garment loft: hanging coats on hangers with sloped shoulders, lofted bodies, fur sheen, garment bags and tags; coat rails; fabric bolts; cutting-table tops with pattern paper, chalk and shears; steam press; ceiling sprinkler and steam lines; fire buckets; time clock;
+  - dock: pallets with cartons, crates, platform scale;
+  - plant room: riveted boiler with seam bands and rivets, firebox and ash doors, gauges, gauge glass, safety valve, flue, feed line with valve wheels; coal bunker with chute and shovel; caged work light;
+  - office and transit: paper stacks, typewriter, litter.
