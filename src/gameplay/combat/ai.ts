@@ -56,6 +56,8 @@ export interface Agent {
   suspicion: number; knockedOut: boolean;
   /** a hold-up: gun on you, not firing, until hit, drawn on, or disarmed (missions/combat.ts takedown) */
   holdUp?: boolean;
+  /** narrative's `surrender: false`: at the end of his nerve he runs, he never puts his hands up */
+  noSurrender?: boolean;
 }
 export interface CombatTarget { id: string; pos: V3; vel: [number, number]; team: 'player' | 'enemy'; alive: boolean; inCover: boolean; stance: 'stand' | 'crouch' | 'down'; /** footstep noise radius (m) this frame */ noise?: number; /** 0..1 light at their position */ light?: number }
 
@@ -239,7 +241,7 @@ export class CombatAI extends Emitter<AiEvents> {
     const m = a.morale * (0.6 + 0.4 * outnumbered) * (0.5 + 0.5 * hpFrac);
     const F = FACTIONS[a.faction];
     if (a.faction !== 'muscle' && (m < 0.12 || (hpFrac < 0.18 && legs >= 1))) {
-      if (dist < 18 && this.rng.chance(F.surrenders)) { this.setState(a, 'surrender'); a.firing = false; this.bark(a, 'surrender', 99); ctx.cover.release(a.id); this.emit('surrendered', { id: a.id }); return; }
+      if (dist < 18 && !a.noSurrender && this.rng.chance(F.surrenders)) { this.setState(a, 'surrender'); a.firing = false; this.bark(a, 'surrender', 99); ctx.cover.release(a.id); this.emit('surrendered', { id: a.id }); return; }
       this.setState(a, 'flee'); a.firing = false; this.bark(a, 'run', 99); ctx.cover.release(a.id); this.emit('fled', { id: a.id }); return;
     }
     if (m < 0.3 && st !== 'retreat' && a.faction !== 'muscle') {

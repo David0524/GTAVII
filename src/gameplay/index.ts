@@ -23,7 +23,7 @@ import { Phones } from './items/phone';
 import { Props, PROP_DEFS, type PropType } from './props/props';
 import { FurnitureStream, type FurnitureItem } from './props/furniture';
 import { Teach, SPRINT_TEACH_M } from './meta/teach';
-import { type CombatObjective, ITEM_WEAPON, fighterFor, spawnRing, waves as combatWaves } from './missions/combat';
+import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
@@ -249,6 +249,7 @@ export class Gameplay {
     this.reg = new Registry(content);
     if ((c as any).vendors) this.loadVendorContent((c as any).vendors);
     // the city's street furniture (request 6), when the content loader found it: bound on the first update
+    if ((c as any).archetypes && typeof (c as any).archetypes === 'object') this.loadArchetypeCombat((c as any).archetypes);
     const furn = (c as any).furniture; this.pendingFurniture = Array.isArray(furn) ? furn : Array.isArray(furn?.items) ? furn.items : null;
     this.budget = COMBAT_BUDGET[opts.quality] ?? COMBAT_BUDGET.high;
     this.world = new BoxWorld();
@@ -458,7 +459,7 @@ export class Gameplay {
       if (!inHand && (o.mode !== 'melee' || this.reg.weapon(wid).class === 'melee')) inHand = wid;
     }
     if (inHand) this.equip(inHand);
-    this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null };
+    this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0 };
     this.spawnWave();
     this.emit('teach', { verb: o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', objective: o.id ?? null });
     return squad;
@@ -466,15 +467,30 @@ export class Gameplay {
   /** first-need teaching (meta/teach.ts): `teach {verb}` at the first need, `taught {verb}` at the first use */
   readonly teach = new Teach((t, e) => this.emit(t, e));
   private teachT = 0; private heatSeen = false; private playerHits = 0;
-  private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null } | null = null;
+  private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number } | null = null;
+  /** narrative's archetype combat blocks (id → {weapon, hp, nerve, surrender, style}); the loader passes them in content */
+  readonly archetypeCombat = new Map<string, NarrativeCombat>();
+  loadArchetypeCombat(m: Record<string, unknown>) { for (const [id, v] of Object.entries(m)) if (v && typeof v === 'object') this.archetypeCombat.set(id, v as NarrativeCombat); }
+  /** a narrative weapon item → a gameplay weapon (the registry's item link, else the known names) */
+  private weaponForItem(item: string): { id: string; melee: boolean } | null {
+    const wid = this.reg.items.get(item)?.weapon ?? (this.reg.weapons.has(item) ? item : ITEM_WEAPON[item]);
+    if (!wid || !this.reg.weapons.has(wid)) return null;
+    return { id: wid, melee: this.reg.weapon(wid).class === 'melee' };
+  }
   private spawnWave() {
     const C = this.combatObj!; const w = C.waves[C.wave] ?? [];
     const spots = spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave);
     w.forEach((t, i) => {
-      const f = fighterFor(t, C.o.mode), id = t.character ?? `${C.squad}.${C.wave}.${i}`;
+      const base = withNarrative(fighterFor(t, C.o.mode), t.archetype ? this.archetypeCombat.get(t.archetype) : undefined, (it) => this.weaponForItem(it));
+      // the objective's enemyWeapons win over the archetype's (in turn across the fighters)
+      const ew = C.o.enemyWeapons?.length ? this.weaponForItem(C.o.enemyWeapons[(C.spawned++) % C.o.enemyWeapons.length]) : null;
+      const armed = ew ? (ew.melee ? { ...base, melee: ew.id, gun: null } : { ...base, gun: ew.id, ammo: base.ammo ?? 12 }) : base;
+      const f = C.o.mode === 'melee' ? { ...armed, gun: null } : armed, id = t.character ?? `${C.squad}.${C.wave}.${i}`;
       const a = this.spawnCombatant({ id, faction: f.faction, squad: C.squad, pos: spots[i], yaw: C.yaw, weapon: f.gun, melee: f.melee, ammo: f.ammo, hp: f.hp, leader: i === 0 });
       if (!a) return; // over the quality budget: the wave is smaller
       if (C.o.mode === 'takedown' && a.gun) a.holdUp = true;
+      if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
+      if (f.noSurrender) a.noSurrender = true;
       C.ids.push(id);
     });
   }
@@ -499,9 +515,28 @@ export class Gameplay {
     if (this.reg.weapon(this.pc.weapon).class !== 'melee') T.need('lock_on');
     if (this.droppedGuns.some((g) => Math.hypot(g.x - pos[0], g.z - pos[2]) < 4)) T.need('pick_up');
     // what the context button would offer: cover, and a ped's alternate verb
+    for (const w of this.witnesses.list.values()) {
+      if (w.perp !== p.id || w.state !== 'toReport' || this.witnessCaught.has(w.ped)) continue;
+      const q = this.port.ped(w.ped); if (q && Math.hypot(q.x - pos[0], q.z - pos[2]) <= Gameplay.WITNESS_REACH) { this.witnessCaught.add(w.ped); this.witnessBark(w.ped, 'caught'); }
+    }
     const c = this.contextAction();
     if (c?.kind === 'cover') T.need('cover');
     if ((c as { alt?: unknown } | null)?.alt) T.need('alt_talk');
+  }
+  /**
+   * Witnesses going to report the player, with positions, for UI's marks (host.witnesses): a tick over each one
+   * heading for a call box, payphone or radio car, and where he's heading. 'calling' while he's on the phone.
+   */
+  witnessMarks(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; z: number } }[] {
+    const p = this.player; if (!p) return [];
+    const out: ReturnType<Gameplay['witnessMarks']> = [];
+    for (const w of this.witnesses.list.values()) {
+      if (w.perp !== p.id || (w.state !== 'toReport' && w.state !== 'calling')) continue;
+      const q = this.port.ped(w.ped) ?? this.actors.get(w.ped)?.pos(); if (!q) continue;
+      const [x, y, z] = Array.isArray(q) ? q : [q.x, q.y, q.z];
+      out.push({ id: w.ped, x, y, z, state: w.state === 'calling' ? 'calling' : 'heading', ...(w.target ? { to: { kind: w.target.kind, x: w.target.x, z: w.target.z } } : {}) });
+    }
+    return out;
   }
   /** Out of the fight: dead, knocked out, down, surrendered or fled. */
   private fighterOut(id: string) {
@@ -1057,14 +1092,14 @@ export class Gameplay {
     const armed = this.reg.weapon(this.pc.weapon).class !== 'melee';
     const r = this.witnesses.intimidate(pedId, { armed, dist: Math.hypot(q.x - p[0], q.z - p[2]) });
     if (r !== 'none') this.crime('menacing', { victim: pedId, visible: true });
-    this.emit('witness', { kind: 'intimidate', ped: pedId, result: r });
+    this.emit('witness', { kind: 'intimidate', ped: pedId, result: r }); if (r !== 'none') this.witnessBark(pedId, 'intimidate');
     return r;
   }
   payWitness(pedId: string, cents: number) {
     if (!this.player || this.inv.ensure(this.player.lead).money < cents) return false;
     const ok = this.witnesses.pay(pedId, cents, this.hasAbility('payroll'));
     if (ok) this.inv.spend(this.player.lead, cents, 'witness');
-    this.emit('witness', { kind: 'pay', ped: pedId, cents, result: ok });
+    this.emit('witness', { kind: 'pay', ped: pedId, cents, result: ok }); this.witnessBark(pedId, 'payWitness');
     return ok;
   }
   /** Eat/drink/bandage. Diners heal and stop bleeding when eaten at the counter. */
@@ -1262,6 +1297,9 @@ export class Gameplay {
     }
     sim.on('pedBumped', (e) => this.onPedBumped(e));
     sim.on('pedConfronts', (e) => this.onConfront(e as { id: number; act: string; target: string; x: number; z: number }));
+    // a radio car's PIT on the player's car (sim 4a6ec45): the takedown rules decide the spin and the stall
+    sim.on('policeRam', (e) => { const r = e as { id: number; target: string; relSpeed: number; angleDeg: number; side?: string }; const unit = this.mirror?.unitOf(Number(r.id)), mine = this.pc.vehicle?.id;
+      if (!unit || !mine) return; this.carCollision({ attacker: unit, target: mine, contact: 'rear_quarter', closing: r.relSpeed, angleDeg: Math.abs(r.angleDeg), targetSpeed: this.pc.speed }); });
     // street vendors placed by the sim (STREET_VENDORS.md): spawned and gone as carts arrive and leave
     sim.on('vendorSpawned', (e) => { this.registerVendor(String(e.id), e.kind, e.x, e.z, e.variant === undefined ? undefined : Number(e.variant)); if (e.pedId !== undefined) this.vendorPed.set(String(e.id), Number(e.pedId)); if (e.cart?.prop) this.cartProp.set(String(e.cart.prop), String(e.id)); });
     sim.on('vendorGone', (e) => this.vendorPos.delete(String(e.id)));
@@ -1395,7 +1433,7 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ one context button (TOUCH_CONTROLS.md)
   /** What the single context button would do right now, highest priority first. The UI shows `label`. */
-  contextAction(): { kind: 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
+  contextAction(): { kind: 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
     const p = this.player.position();
     const enc = [...this.policeSys.units.values()].find((u) => u.state === 'encounter' && Math.hypot(u.x - p[0], u.z - p[2]) < 6);
@@ -1426,6 +1464,12 @@ export class Gameplay {
     // on foot with nobody to fight and nothing else here: say hello to a passer-by (hold / alt: mouth off)
     for (const a of this.ai.agents.values()) if (a.wounded && a.alive && !a.spared && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < Gameplay.DOWNED.spareR) return { kind: 'spare', label: 'Leave him be', target: a.id };
     { const c = this.confrontedBy(); if (c) return { kind: 'shoveBack', label: 'Shove back', target: `ped:${c.pedId}` }; }
+    // a witness on his way to report you, within reach: lean on him, or (hold) pay him off (narrative M1 o7b's verbs)
+    for (const w of this.witnesses.list.values()) {
+      if (w.perp !== this.player?.id || (w.state !== 'toReport' && w.state !== 'calling')) continue;
+      const q = this.port.ped(w.ped); if (!q || Math.hypot(q.x - p[0], q.z - p[2]) > Gameplay.WITNESS_REACH) continue;
+      return { kind: 'leanOnWitness', label: 'Lean on him', target: w.ped, alt: { kind: 'payWitness', label: `Pay him off, $${Gameplay.WITNESS_BRIBE / 100}` } } as never;
+    }
     { const sorry = this.apologyTarget(); if (sorry) return { kind: 'apologise', label: 'Apologise', target: sorry, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
     if ((!t || t.ped) && this.touchMode() === 'foot' && this.pc.carrying === 'none') { const q = this.nearestGreetable(); if (q) return { kind: 'greet', label: 'Say hello', target: `ped:${q.id}`, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
     // touch in combat has its own Cover/Leave/Roll button (TouchLayout slot a): don't offer the same thing twice
@@ -1443,6 +1487,7 @@ export class Gameplay {
       case 'surrender': this.surrender(true); break;
       case 'payOff': { const r = this.policeSys.reportFor(this.player.id); this.bribe(a.target!, expectedBribeOf(r?.heat ?? 1)); break; }
       case 'pickUp': this.loot(); break;
+      case 'leanOnWitness': if (a.target) this.intimidate(a.target); break;
       case 'shoveBack': { const c = this.confrontedBy(); if (c) { this.confronts.delete(c.pedId); this.startBrawl(c.pedId, 'shoved'); } break; }
       case 'takedown': this.takedown(); break;
       case 'answerPhone': this.phones.answer(this.player.lead, a.target!); break;
@@ -1817,9 +1862,9 @@ export class Gameplay {
     for (const k of ['bought', 'sold', 'ticket', 'booted', 'towed', 'released'] as const) this.ownership.on(k, (e: any) => this.emit('notice', { kind: `car_${k}`, ...e }));
     this.ownership.on('towed', (e) => { for (const b of this.bodies.openTrunk(e.car)) this.bodyFound(b, e.car); });
     this.props.on('coins', (e) => { if (this.player) { this.inv.addMoney(this.player.lead, e.cents, 'coins'); this.emit('pickup', { kind: 'coins', ...e }); } });
-    this.witnesses.on('witnessed', (e) => this.emit('witness', { kind: 'witnessed', ...e }));
-    this.witnesses.on('heading', (e) => { this.emit('witness', { kind: 'heading', ...e }); if (e.to !== 'unit') this.teach.need('witness', { ped: e.ped, to: e.to, box: e.id, x: e.x, z: e.z }); });
-    this.witnesses.on('calling', (e) => this.emit('witness', { kind: 'calling', ...e }));
+    this.witnesses.on('witnessed', (e) => { this.emit('witness', { kind: 'witnessed', ...e }); this.witnessBark((e as { ped?: string }).ped, 'start'); });
+    this.witnesses.on('heading', (e) => { this.emit('witness', { kind: 'heading', ...e }); if (e.to !== 'unit') this.witnessBark(e.ped, 'run'); if (e.to !== 'unit') this.teach.need('witness', { ped: e.ped, to: e.to, box: e.id, x: e.x, z: e.z }); });
+    this.witnesses.on('calling', (e) => { this.emit('witness', { kind: 'calling', ...e }); this.witnessBark((e as { ped?: string }).ped, 'called'); });
     this.witnesses.on('silenced', (e) => { this.emit('witness', { kind: 'silenced', ...e }); this.teach.did('witness'); });
     this.witnesses.on('panicked', (e) => this.emit('witness', { kind: 'panicked', ...e }));
     this.policeSys.on('reportFiled', (e) => this.emit('reportFiled', { precinct: e.report.precinct, severity: e.report.heat, description: e.report.description, lastKnown: e.report.lastKnown, via: e.via, merged: e.merged, id: e.report.id }));
@@ -2876,7 +2921,7 @@ export class Gameplay {
     return c.alt ? `${c.label} · Hold [${glyph}] ${c.alt.label}` : c.label;
   }
   /** The alternate on the context button (hold on touch, a second key elsewhere): mouth off instead of hello. */
-  doAltContextAction() { const a = this.contextAction(); if (a?.alt) this.teach.did('alt_talk'); return a?.alt?.kind === 'antagonize' ? this.antagonize(a.target) : null; }
+  doAltContextAction() { const a = this.contextAction(); if (a?.alt) this.teach.did('alt_talk'); if ((a?.alt?.kind as string) === 'payWitness' && a?.target) { this.payWitness(a.target, Gameplay.WITNESS_BRIBE); return null; } /* the bribe's outcome goes out on the witness event */ return a?.alt?.kind === 'antagonize' ? this.antagonize(a.target) : null; }
   static BUMP = { shoveBack: 0.35, shoveStumble: 0.5, assaultAfter: 3, window: 30 } as const;
   private shoves = new Map<string, number[]>();
   // ------------------------------------------------------------------ brawlers (sim's releasePed hand-off)
@@ -2888,6 +2933,14 @@ export class Gameplay {
   /** sim's last straw (grudge 3): a ped shoved the player. For CONFRONT.window s the player may shove back (a brawl he
    *  started, so no crime) or hit him (the same); walking off lets it go, and sim lowers his grudge itself. */
   static CONFRONT = { window: 6, reach: 2.5 } as const;
+  /** close enough to a running witness to lean on him or pay him (m); what a bribe on the street costs (cents) */
+  static WITNESS_REACH = 2.5; static WITNESS_BRIBE = 2000;
+  private witnessCaught = new Set<string>();
+  /** a witness's line, by narrative's keys (M1 o7b `witness.lines`: start, run, intimidate, payWitness, caught, called); the engine picks the text */
+  private witnessBark(ped: string | undefined, line: 'start' | 'run' | 'intimidate' | 'payWitness' | 'caught' | 'called') {
+    if (!ped) return; const q = this.port.ped(ped);
+    this.emit('bark', { id: ped, pool: 'witness', line, bark: line, at: q ? [q.x, q.y, q.z] : null });
+  }
   readonly confronts = new Map<number, number>();
   private onConfront(e: { id: number; act: string; target: string; x: number; z: number }) {
     if (e.target !== 'player' || !this.player) return;

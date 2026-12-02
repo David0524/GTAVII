@@ -95,3 +95,26 @@ test('teach: the first fight asks for melee, then for a heavy after two light bl
   for (let i = 0; i < 12 && !seen.includes('heavy'); i++) { r.g.meleeAttack('light'); r.step(0.6); a.pos[0] = 0; a.pos[2] = -1.0; }
   assert.ok(seen.includes('done:melee'), 'a landed blow'); assert.ok(seen.includes('heavy'), 'then the heavy is asked for');
 });
+
+test("narrative's archetype combat blocks win over gameplay's table: weapon (item id), hp, nerve, surrender", () => {
+  const r = rig();
+  r.g.loadArchetypeCombat({ 'npc.stickup_man': { weapon: 'item.pipe', hp: 80, nerve: 0.25, surrender: false } });
+  r.g.beginCombatObjective({ mode: 'firefight', targets: [{ archetype: 'npc.stickup_man', count: 1 }] }, [0, 0, 0]);
+  const a = [...r.g.ai.agents.values()][0];
+  assert.equal(a.gun, null, 'the pipe is a melee weapon: no gun');
+  assert.equal(a.melee.id, 'weapon.pipe');
+  assert.equal(r.g.healthSys.state(a.id)!.maxHp, 80);
+  assert.equal(a.bravery, 0.25); assert.equal(a.noSurrender, true);
+  // the content loader hands them over too
+  const q = rig();
+  const g2 = new (q.g.constructor as any)({ quality: 'high', content: { items: null, shops: null, weapons: null, archetypes: { 'npc.x': { hp: 150 } } } });
+  assert.equal(g2.archetypeCombat.get('npc.x').hp, 150);
+});
+
+test("enemyWeapons (narrative f74a257e) arm the targets in turn; `weapons` stays the player's", () => {
+  const r = rig();
+  r.g.beginCombatObjective({ mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 2 }], enemyWeapons: ['item.pipe', 'item.bat'], weapons: ['item.tire_iron'] }, [0, 0, 0]);
+  const ms = [...r.g.ai.agents.values()].map((a) => a.melee.id).sort();
+  assert.deepEqual(ms, ['weapon.bat', 'weapon.pipe']);
+  assert.equal(r.g.inv.ensure('char.teddy_arce').equipped, 'weapon.pipe', "the player's tire iron");
+});

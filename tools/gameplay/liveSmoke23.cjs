@@ -120,6 +120,7 @@ const W = process.argv[2], OUT = process.argv[3];
     return { pass: g.props.isBroken(id) && heard > 0, id, note: 'instance hide checked by code read (StreetFurniture has no debug handle)' };
   });
 
+  await phased('9', 'traffic and parked cars registered with gameplay (#23.9)', () => ({}), () => { const g = window.__T74.gameplay.g; g.cover.rebuild(); const veh = g.cover.points.filter((p) => g.cover.objects.get(p.id.split(':')[0])?.vehicle || g.cover.objects.get(p.id)?.vehicle).length; return { pass: g.cars.cars.size > 0 && g.tyres.length > 0, cars: g.cars.cars.size, tyres: g.tyres.length, vehicleCover: veh }; }, 8000);
   await check('7', '?tune=1 mounts the tuning panel', () => ({ pass: !!document.querySelector('.tune-pill, [class*="tune"]'), el: document.querySelector('.tune-pill, [class*="tune"]')?.className ?? null }));
 
   await check('8', 'heavy melee and cover verbs reachable', () => {

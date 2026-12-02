@@ -480,3 +480,22 @@ test("sim's last straw: a ped shoves you; 'Shove back' (or a blow) inside the wi
   assert.notEqual(q.g.contextAction()?.kind, 'shoveBack');
   void pos;
 });
+
+test("sim's PIT (policeRam) on the player's car goes through the takedown rules; cutoff cars park across on arrival", () => {
+  const sim = new FakeSim() as FakeSim & { fire?: (t: string, e: any) => void; hs?: Map<string, ((e: any) => void)[]> };
+  const hs = new Map<string, ((e: any) => void)[]>(); (sim as any).on = (t: string, cb: (e: any) => void) => { hs.set(t, [...(hs.get(t) ?? []), cb]); };
+  const g = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } });
+  const pos: [number, number, number] = [0, 0, 0];
+  g.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [0, 1.5, 0], dir: [0, 0, -1] }) });
+  g.bindSim(sim as any);
+  const u = g.policeSys.addUnit('radio_car', g.policeSys.precinctAt(0, 0).id, 0, 20, { state: 'pursuit' });
+  g.update(0.1);
+  const agent = (g as any).mirror.agentOf.get(u.id);
+  assert.ok(agent !== undefined, 'the unit is a sim agent');
+  assert.equal((g as any).mirror.unitOf(agent), u.id);
+  g.setContext({ vehicle: { id: 'mine', vclass: 'sedan', colour: 'tan', seat: 'driver' } as never, speed: 12 });
+  const notes: any[] = []; g.on('notice', (e: any) => { if (e.kind === 'takedown') notes.push(e); });
+  for (const cb of hs.get('policeRam') ?? []) cb({ id: agent, target: 'player', x: 0, z: 5, relSpeed: 4, angleDeg: 25, side: 'left' });
+  assert.equal(notes.length, 1); assert.equal(notes[0].how, 'pit'); assert.equal(notes[0].byPlayer, false);
+  assert.equal((g as any).mirror.supportsRam, true);
+});
