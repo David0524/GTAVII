@@ -11,15 +11,15 @@
  *    (shaky nerves), complain on a block with a bad reputation, or greet in passing on a friendly one.
  *    Event `pedGreets {id, pool, context, mood, recall, x, z}`: `pool` is the archetype's bark set
  *    (narrative's barks.*), `context` one of greet | greet_known | antagonize | fear | complain |
- *    player_running.
+ *    player_running. `recallTag` (helped | robbed | violence) picks narrative's matching `recall` line variant.
  *  - Sources: the sim records player bumps, gunfire, kills and robbed vendors itself; gameplay reports the rest
  *    with `Simulation.remember(kind, x, z, opts)`.
  */
 import type { SimCore, Ped } from './state';
 
-export type MemKind = 'helped' | 'tipped' | 'bumped' | 'knockdown' | 'reckless' | 'theft' | 'robbed' | 'assault' | 'gunfire' | 'killed';
-const WEIGHT: Record<MemKind, number> = { helped: 3, tipped: 1.5, bumped: -0.4, knockdown: -1.2, reckless: -1, theft: -2, robbed: -4, assault: -4, gunfire: -3, killed: -6 };
-const WITNESS_R: Record<MemKind, number> = { helped: 12, tipped: 8, bumped: 8, knockdown: 15, reckless: 20, theft: 20, robbed: 20, assault: 25, gunfire: 70, killed: 40 };
+export type MemKind = 'helped' | 'tipped' | 'insulted' | 'bumped' | 'knockdown' | 'reckless' | 'theft' | 'robbed' | 'assault' | 'gunfire' | 'killed';
+const WEIGHT: Record<MemKind, number> = { helped: 3, tipped: 1.5, insulted: -0.6, bumped: -0.4, knockdown: -1.2, reckless: -1, theft: -2, robbed: -4, assault: -4, gunfire: -3, killed: -6 };
+const WITNESS_R: Record<MemKind, number> = { helped: 12, tipped: 8, insulted: 6, bumped: 8, knockdown: 15, reckless: 20, theft: 20, robbed: 20, assault: 25, gunfire: 70, killed: 40 };
 const HALF_LIFE = 900; // s
 const PERSONAL = 600; // s
 
@@ -90,7 +90,8 @@ export class Memory {
       this.greetings++;
       if (context === 'fear' && p.state === 'walk') p.v *= 0.4; // a hesitation as the player passes
       if (context === 'antagonize' || context === 'greet_known' || context === 'greet') p.yaw = Math.atan2(dx, dz) + Math.PI; // a look at the player
-      S.emit('pedGreets', { id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood, recall: personal, archetype: p.arch.def.id, x: p.x, z: p.z });
+      const recallTag = !personal ? undefined : personal === 'helped' || personal === 'tipped' ? 'helped' : personal === 'theft' || personal === 'robbed' ? 'robbed' : personal === 'assault' || personal === 'gunfire' || personal === 'killed' || personal === 'knockdown' ? 'violence' : undefined;
+      S.emit('pedGreets', { recallTag, id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood, recall: personal, archetype: p.arch.def.id, x: p.x, z: p.z });
     });
     void dt;
   }

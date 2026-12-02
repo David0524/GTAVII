@@ -92,6 +92,9 @@ export function responderStart(S: SimCore, x: number, z: number, targetSec = 20)
     if (S.occ[near.lane].some((o) => Math.abs(o.s - s) < o.len / 2 + 9)) continue;
     sampleAt(S.net.g.links[near.lane].pts, S.net.cum[near.lane], s, tmp);
     if (S.vehicles.some((o) => Math.hypot(o.x - tmp[0], o.z - tmp[1]) < o.len / 2 + 7)) continue;
+    // never a start that must loop round the one-way grid (empty avenues can look 'faster' than the queues near the scene)
+    const straight = Math.hypot(tmp[0] - x, tmp[1] - z), goalL = nearestLane(S, x, z).lane;
+    if (goalL >= 0 && routeCost(S, S.net.g.links[near.lane].group, S.net.g.links[goalL].group) > Math.max(350, straight * 2.5)) continue;
     const t = sirenTimeTo(S, S.net.g.links[near.lane].group, x, z) + (len - s) / 15;
     const dev = Math.abs(t - targetSec);
     if (dev < bd) { bd = dev; best = { lane: near.lane, s }; }
@@ -254,7 +257,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   // carried over from the previous block: pull in at the start of this one
   if (c.pullInNext && L.kind === LinkKind.Lane && v.stopLink !== v.link && !c.arrived) {
     c.pullInNext = false;
-    const at = Math.max(v.s + Math.max(3, v.v * v.v / 6), Math.min(8, net.len[v.link] - 4)); // a spot it can actually stop at from this speed
+    const at = Math.max(v.s + Math.max(3, v.v * v.v / 6), Math.min(12, net.len[v.link] - 4)); // a spot it can actually stop at from this speed, clear of the junction mouth (turning bodies swing into the lane start)
     if (at < net.len[v.link] - 2) { v.stopLink = v.link; v.stopAt = at; v.stopKind = 'police'; }
   }
   if ((c.mode === 'goto' || c.mode === 'roadblock') && !c.arrived && v.stopLink === v.link && v.s >= v.stopAt - 3 && v.v < 1) {
@@ -274,7 +277,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
     }
     // stop at the goal point; if we entered the block already past it (but close), pull in just ahead
     // (the scene may be inside a park or a block: the nearest kerb of the goal block counts as on scene)
-    const target = sHere > v.s + 2 ? sHere : d < 140 ? v.s + 8 : -1;
+    const target = sHere > v.s + 2 ? Math.max(sHere, Math.min(12, net.len[v.link] - 4)) : d < 140 ? Math.max(v.s + 8, 12) : -1; // (never in the junction mouth)
     if (target > 0 && target < net.len[v.link] - 4 && v.stopLink !== v.link) { v.stopLink = v.link; v.stopAt = target; v.stopKind = 'police'; }
     const sGoal = v.stopLink === v.link ? v.stopAt : sHere;
     if (v.stopLink === v.link && v.s >= sGoal - 3 && v.v < 1) {

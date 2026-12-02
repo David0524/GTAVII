@@ -561,6 +561,7 @@ on the timetable, once the engine posts the new PLAYABLE and the concourse walka
   (8%, more on a friendly block). Most New Yorkers say nothing.
   Event `pedGreets {id, pool, context, mood, recall, archetype, x, z}`; `pool` is narrative's bark set
   (`barks.<archetype>`), audio picks the line by `context`.
+- **`insulted`** (−0.6, 6 m witnesses): gameplay's antagonize verb writes it; NPCs who remember it greet coldly (`antagonize`/`complain`). `recallTag` (helped | robbed | violence) on `pedGreets` picks narrative's matching line variants.
 - **Test:** a favour is recalled (greet_known), a robbery on another block draws complain/fear/antagonize, and
   reputations have the right sign (seed 7: greet_known 8, fear 1; robbed -4, helped +2.7).
 - **vs RDR2 / GTA V / VI:** RDR2's per-town honour and greet/antagonise is the model; we key it to the city
@@ -601,6 +602,23 @@ Small vignettes are placed out of sight 35–160 m from the focus, by time of da
 - **Test:** runs at 08:00, at 15:30 / 92 °F and at 23:30. Every kind must start, props must be visible, and nobody may be inside a building.
 - **vs RDR2 / GTA V:** RDR2's ambient vignettes (porch sitters, card tables, drunks) are the bar. GTA V's scenario points are the mechanism. Ours are 1974 Manhattan's own: stoops, the summer hydrant, the morning shop broom.
 - **Not yet:** domino tables, radio-on-the-stoop music (audio), and kids are out by design.
+
+## Main-thread budget on High (oversight ruling: stay on the main thread, trim to 2 ms)
+Nothing in view is thinned.
+- **Update LOD:**
+  - Pedestrians 45 m+ away and civilian cars 60 m+ away step every other frame at twice the step when they're well off the camera cone. Police, scripted, acting and lane-changing agents always run at full rate.
+  - The renderer never sees them, so their half-rate motion doesn't show.
+  - The parity comes from sim time, so it's deterministic per sim.
+- **Turn checks:** the turn-clearance samples are cached per connector. Siren units check the whole turn plus the start of the exit lane, because tight junctions like Flatiron let a fast turn swing into a waiting car.
+- **Responders never start on a loop:** a start whose legal route is more than 2.5× the straight-line distance (or 350 m) is rejected. Rush queues had made long one-way loops look "fast".
+- **Crowd fixes found on the way:**
+  - Commuters coming up a subway stair are spread abreast, and wait while someone is still on the top step.
+  - People leaving a door aim for different points on the sidewalk.
+  - Scenario people walking off spread out.
+  - A walker turning at a corner is put on the tapered band.
+- **Test:** the main High run now sets a camera view every step, as the engine does: at the focus, turning once every ~105 s.
+- **Measured** (container CPU, High 150/400, rush): step avg 1.96–1.98 ms (was 2.37), p95 about 2.6 ms; test:sim green on seeds 1974 and 7.
+- **vs GTA V / VI / RDR2:** all three run ambient agents at reduced rates out of view. The rule here is GTA's: nobody ever thins what the camera sees.
 
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St

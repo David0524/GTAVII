@@ -49,6 +49,7 @@ export const DOOR_RATES: Record<string, DoorRate> = {
 const DEFAULT_RATE = R(60, 0.03);
 const rush = (m: number) => (m >= 450 && m < 570) || (m >= 1020 && m < 1110);
 
+const tmpD = [0, 0, 0, 0];
 export class Doors {
   private doors = new Map<string, Door>();
   /** Rate table (interiors can replace or extend entries with `setRates`). */
@@ -93,7 +94,11 @@ export class Doors {
     const p = spawnPedNear(S, d.sx, d.sz, arch, 3);
     if (!p) return -1;
     // start at the threshold and step out to the walking band
-    p.x = p.px = d.tx; p.z = p.pz = d.tz; p.toEdge = d.edge; p.toS = d.s; p.state = 'free'; p.then = 'attach'; p.tx = d.sx; p.tz = d.sz;
+    // (people leaving one after another spread along the band instead of stacking on one line)
+    const L = S.net.walkLen[d.edge], s1 = Math.max(0.1, Math.min(L - 0.1, d.s + S.rng.range(-1.6, 1.6)));
+    sampleAt(S.net.g.walkEdges[d.edge].pts, S.net.walkCum[d.edge], s1, tmpD);
+    const along = s1 - d.s;
+    p.x = p.px = d.tx; p.z = p.pz = d.tz; p.toEdge = d.edge; p.toS = s1; p.state = 'free'; p.then = 'attach'; p.tx = d.sx + tmpD[2] * along; p.tz = d.sz + tmpD[3] * along;
     this.exited++;
     S.emit('pedExitedDoor', { doorId, pedId: p.id, archetype: arch.def.id, x: d.tx, z: d.tz });
     return p.id;

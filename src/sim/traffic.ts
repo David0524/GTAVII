@@ -402,25 +402,53 @@ function gutterTurnBlocked(S: SimCore, v: Vehicle, c: number): boolean {
 }
 
 /** Any other vehicle's body within the swept path of connector c over its first 18 m (from the gutter offset)? */
-function pathObstructed(S: SimCore, v: Vehicle, c: number): boolean {
-  const net = S.net, len = Math.min(18, net.len[c]), exit = net.g.links[c].next[0];
-  let hit = false;
-  for (let s = 0; s <= len && !hit; s += 2) {
-    sampleAt(net.g.links[c].pts, net.cum[c], s, tmp);
-    // the offset decays over the first few metres of the connector
-    const k = Math.max(0, 1 - s / 6), lat = v.lat * k;
-    let px = tmp[0], pz = tmp[1];
-    if (lat !== 0) { const dx = tmp[2], dz = tmp[3]; px += -dz * lat; pz += dx * lat; }
-    S.vGrid.query(px, pz, 9, (i) => {
-      const w = S.vehicles[i]; if (hit || !w || w === v || !w.alive || w.link === c || (w.link === v.link && Math.abs(v.lat) < 1) || w.link === exit) return; // in the gutter, the lane's queue is being passed, not followed
-      // distance from the sample point to w's axis segment
-      const fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw), h = w.len / 2;
-      const rx = px - w.x, rz = pz - w.z, along = Math.max(-h, Math.min(h, rx * fx + rz * fz));
-      const d = Math.hypot(rx - fx * along, rz - fz * along);
-      if (d < (w.wid + v.wid) / 2 + 0.3) hit = true;
-    });
+const obsPts: number[] = [], obsCand: Vehicle[] = [];
+/** sample points (x, z, dirx, dirz every 2 m) along the first 18 m of a connector, cached per network and connector */
+const pathCaches = new WeakMap<object, Map<number, Float32Array>>();
+function pathSamples(S: SimCore, c: number, full = false): Float32Array {
+  let pathCache = pathCaches.get(S.net); if (!pathCache) pathCaches.set(S.net, pathCache = new Map());
+  const key = full ? -1 - c : c;
+  let a = pathCache.get(key); if (a) return a;
+  const net = S.net, lenC = net.len[c], exit = net.g.links[c].next[0];
+  // the turn (first 18 m); `full`: the whole connector and the first 8 m of the exit lane (siren units take
+  // tight junctions fast, and their body is still swinging round as they straighten)
+  const len = full ? lenC + (exit >= 0 ? Math.min(8, net.len[exit]) : 0) : Math.min(18, lenC);
+  const out: number[] = [];
+  for (let s = 0; s <= len; s += 2) {
+    if (s <= lenC) sampleAt(net.g.links[c].pts, net.cum[c], Math.min(s, lenC), tmp); else sampleAt(net.g.links[exit].pts, net.cum[exit], s - lenC, tmp);
+    out.push(tmp[0], tmp[1], tmp[2], tmp[3]);
   }
-  return hit;
+  a = Float32Array.from(out); pathCache.set(key, a); return a;
+}
+function pathObstructed(S: SimCore, v: Vehicle, c: number): boolean {
+  const exit = S.net.g.links[c].next[0], P = pathSamples(S, c, !!v.cop?.siren);
+  obsPts.length = 0;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (let k = 0, s = 0; k < P.length; k += 4, s += 2) {
+    // the offset decays over the first few metres of the connector
+    const f = Math.max(0, 1 - s / 6), lat = v.lat * f;
+    const px = P[k] - P[k + 3] * lat, pz = P[k + 1] + P[k + 2] * lat;
+    obsPts.push(px, pz);
+    if (px < x0) x0 = px; if (px > x1) x1 = px; if (pz < z0) z0 = pz; if (pz > z1) z1 = pz;
+  }
+  // the vehicles near the path, once
+  obsCand.length = 0;
+  S.vGrid.query((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2 + 9, (i) => {
+    const w = S.vehicles[i];
+    if (!w || w === v || !w.alive || w.link === c || (w.link === v.link && Math.abs(v.lat) < 1) || w.link === exit) return; // in the gutter, the lane's queue is being passed, not followed
+    obsCand.push(w);
+  });
+  for (const w of obsCand) {
+    // distance from each sample point to w's axis segment
+    const fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw), h = w.len / 2, r = (w.wid + v.wid) / 2 + 0.3;
+    for (let k = 0; k < obsPts.length; k += 2) {
+      const rx = obsPts[k] - w.x, rz = obsPts[k + 1] - w.z;
+      if (Math.abs(rx) > h + r || Math.abs(rz) > h + r) continue;
+      const along = Math.max(-h, Math.min(h, rx * fx + rz * fz));
+      if (Math.hypot(rx - fx * along, rz - fz * along) < r) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -932,8 +960,16 @@ function updateLights(S: SimCore, v: Vehicle) {
 // ------------------------------------------------------------------ main step
 const obs: Obs = { gap: Infinity, vl: 0, why: '', hard: Infinity };
 
-export function stepVehicles(S: SimCore, dt: number) {
+/** Level of detail (budget): civilian cars well out of sight (off the camera cone, 60 m+ away) step every other frame at twice the step. */
+function lodFarV(S: SimCore, v: Vehicle): boolean {
+  const w = S.view; if (!w || v.cop || v.ride || v.lcT < 1) return false;
+  const dx = v.x - w.x, dz = v.z - w.z, d = Math.hypot(dx, dz);
+  if (d < 60) return false;
+  return (dx * w.dx + dz * w.dz) / d < w.cosHalf - 0.3;
+}
+export function stepVehicles(S: SimCore, dt0: number) {
   const net = S.net, t = S.t;
+  const tick = Math.round(t / dt0);
   // movements siren units are about to take (within 40 m of their line): cross traffic yields to them
   S.sirenWant.clear();
   for (const w of S.vehicles) if (w.alive && w.cop?.siren && w.next >= 0 && S.net.g.links[w.link].kind === LinkKind.Lane && S.net.len[w.link] - w.s < 40) S.sirenWant.add(w.next);
@@ -942,6 +978,9 @@ export function stepVehicles(S: SimCore, dt: number) {
   const rainF = S.weather === 'rain' ? 0.85 : 1;
   for (const v of S.vehicles) {
     if (!v.alive) continue;
+    const far = lodFarV(S, v);
+    if (far && ((v.id + tick) & 1)) continue;
+    const dt = far ? dt0 * 2 : dt0;
     v.px = v.x; v.pz = v.z; v.pyaw = v.yaw;
     v.honkCd -= dt; v.lcCd -= dt;
     if (v.lcT < 1) v.lcT = Math.min(1, v.lcT + dt / 2.2);
