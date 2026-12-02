@@ -140,13 +140,15 @@
       "context": "forgiven",
       "emotion": "softening",
       "text": "Water under the bridge. What can I get you?",
-      "grudge": 0
+      "grudge": 0,
+      "recall": "insulted"
     },
     {
       "context": "last_straw",
       "emotion": "furious",
       "text": "That's it. I'm not taking it from you again.",
-      "grudge": 3
+      "grudge": 3,
+      "recall": "insulted"
     },
     {
       "context": "stealth_curious",

@@ -231,13 +231,15 @@
       "context": "forgiven",
       "emotion": "softening",
       "text": "Alright, alright. You're cool. Forget the other thing.",
-      "grudge": 0
+      "grudge": 0,
+      "recall": "insulted"
     },
     {
       "context": "last_straw",
       "emotion": "furious",
       "text": "You keep testing me, man. Test's over.",
-      "grudge": 3
+      "grudge": 3,
+      "recall": "insulted"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

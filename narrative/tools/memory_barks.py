@@ -308,7 +308,7 @@ def apply_grudge():
         d["lines"] = [l for l in d["lines"] if l["context"] not in ("forgiven", "last_straw")]
         for c, e, t, g in (("forgiven", "softening", fg, 0), ("last_straw", "furious", ls, 3)):
             assert len(t) <= 90, t
-            d["lines"].append({"context": c, "emotion": e, "text": t, "grudge": g})
+            d["lines"].append({"context": c, "emotion": e, "text": t, "grudge": g, "recall": "insulted"})  # sim 4005aaf: recallTag is exactly "insulted"
         f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     print(len(GRUDGE) * 2, "grudge lines")
 

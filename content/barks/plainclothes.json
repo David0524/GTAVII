@@ -226,13 +226,15 @@
       "context": "forgiven",
       "emotion": "softening",
       "text": "Clean slate. Don't spend it all at once.",
-      "grudge": 0
+      "grudge": 0,
+      "recall": "insulted"
     },
     {
       "context": "last_straw",
       "emotion": "furious",
       "text": "I've been patient. Patience is over.",
-      "grudge": 3
+      "grudge": 3,
+      "recall": "insulted"
     },
     {
       "context": "stealth_curious",

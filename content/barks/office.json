@@ -231,13 +231,15 @@
       "context": "forgiven",
       "emotion": "softening",
       "text": "I suppose everyone's entitled to one bad day. Good morning.",
-      "grudge": 0
+      "grudge": 0,
+      "recall": "insulted"
     },
     {
       "context": "last_straw",
       "emotion": "furious",
       "text": "I have had it with you. I am done being polite.",
-      "grudge": 3
+      "grudge": 3,
+      "recall": "insulted"
     },
     {
       "context": "stealth_curious",
