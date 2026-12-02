@@ -76,7 +76,12 @@
           "odds": 1.7
         }
       ],
-      "pot": 2500
+      "pot": 2500,
+      "pool": {
+        "opponent": "Fat Augie's cousin",
+        "rating": 50,
+        "sandbag": false
+      }
     },
     {
       "id": "mkt.pocket_big",
@@ -95,7 +100,27 @@
         }
       ],
       "pot": 8000,
-      "note": "Delphine reads his tells (Read the Room) and can bet against him; Nick can stake a friend and lose on purpose to buy information."
+      "note": "Delphine reads his tells (Read the Room) and can bet against him; Nick can stake a friend and lose on purpose to buy information.",
+      "pool": {
+        "opponent": "The Jersey hustler",
+        "rating": 85,
+        "shownRating": 55,
+        "sandbag": true,
+        "tells": [
+          {
+            "text": "Misses easy shots, but always leaves the cue ball perfect",
+            "subtle": 0.7
+          },
+          {
+            "text": "His own cue in a case, worth more than the table",
+            "subtle": 0.4
+          },
+          {
+            "text": "Chalks without looking",
+            "subtle": 0.85
+          }
+        ]
+      }
     }
   ],
   "marketsNote": "Gameplay betting: openStreetBet; Corner Pocket uses the pool minigame result."
