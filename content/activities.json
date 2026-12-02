@@ -1572,7 +1572,7 @@
         "sight": [
           {
             "sight": "5th Ave & W 34th St",
-            "sightName": "the Empire Estate",
+            "sightName": "the Empire State",
             "sightKey": "empire"
           },
           {
@@ -1652,7 +1652,7 @@
           },
           {
             "landmark": "5th Ave & W 34th St",
-            "landmarkName": "the Empire Estate"
+            "landmarkName": "the Empire State"
           },
           {
             "landmark": "8th Ave & W 33rd St",
@@ -1691,7 +1691,7 @@
       "cooldownMin": 0,
       "vehicles": [],
       "mobile": "Photo mode with auto-framing. Landmarks are big. No timers.",
-      "design": "Photo mode as map teaching. The 'towers from 23rd St' card uses the skyline layer (the World Trading Towers)."
+      "design": "Photo mode as map teaching. The 'towers from 23rd St' card uses the skyline layer (the World Trade Center)."
     },
     {
       "id": "activity.brownout_relief",

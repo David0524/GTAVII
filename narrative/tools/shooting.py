@@ -106,7 +106,7 @@ def apply():
                 if r in lines:
                     parts = split_sub(lines[r]); assert all(len(x) <= 42 for x in parts) and len(parts) <= 2, (r, parts)
                     subs[r] = parts
-            if "framing" in sh: sh["framing"] = sh["framing"].replace("WTC towers", "World Trading Towers")
+            if "framing" in sh: sh["framing"] = sh["framing"].replace("WTC towers", "World Trade Center")
         c["subtitles"] = subs
         c["shootingNote"] = "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
         f.write_text(json.dumps(c, ensure_ascii=False, indent=2) + "\n"); n += 1

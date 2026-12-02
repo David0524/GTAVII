@@ -129,7 +129,7 @@
       "quest": "mission.side_garden_runaway",
       "state": "before",
       "kind": "sign",
-      "where": "Penn Square Garden marquee",
+      "where": "Madison Square Garden marquee",
       "owner": "engine",
       "what": "'SUMMER HORSE SHOW · ALL WEEK' on the letterboard"
     },
@@ -178,7 +178,7 @@
       "quest": "mission.side_fight_door",
       "state": "before",
       "kind": "sign",
-      "where": "Penn Square Garden one-sheets",
+      "where": "Madison Square Garden one-sheets",
       "owner": "engine",
       "what": "Fight-card posters on the boarded walls of W 33rd St"
     },
@@ -355,7 +355,7 @@
       "quest": "mission.side_buyers_banquet",
       "state": "before",
       "kind": "sign",
-      "where": "Hotel Pennsylvanian lobby easel",
+      "where": "Hotel Pennsylvania lobby easel",
       "owner": "interiors",
       "what": "'WELCOME FURRIERS' BUYERS' DINNER · GRAND BALLROOM'"
     },

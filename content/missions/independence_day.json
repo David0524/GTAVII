@@ -131,7 +131,7 @@
       "traversal": [
         {
           "move": "car_hood",
-          "at": "a double-parked Fareway cab (Garrity) on Eighth Ave at 34th",
+          "at": "a double-parked Checkmate cab on Eighth Ave at 34th",
           "marker": "tv.8th_34_cab"
         },
         {
@@ -141,7 +141,7 @@
         },
         {
           "move": "scaffold",
-          "at": "a sidewalk shed on the Eighth Ave side of the Penn Square Garden block: up and along the plank deck",
+          "at": "a sidewalk shed on the Eighth Ave side of the Madison Square Garden block: up and along the plank deck",
           "marker": "tv.psg_sidewalk_shed"
         },
         {

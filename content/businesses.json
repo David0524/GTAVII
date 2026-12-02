@@ -276,12 +276,12 @@
     },
     {
       "id": "biz.hudson_union",
-      "name": "Hudson Union Steam & Power",
+      "name": "Confused Edison",
       "trade": "Utility (steam and electric)",
       "where": "all districts",
       "era": "Stands in for the real utility in all period beats (the skipped dividend, the August shortfall) [S15].",
       "sign": [
-        "HUDSON UNION — STEAM — KEEP BACK"
+        "CONFUSED EDISON — STEAM — KEEP BACK"
       ],
       "check": "cleared: exact-name search, no real business found",
       "story": true,
@@ -307,7 +307,7 @@
       "where": "newsstands",
       "era": "The morning tabloid tradition.",
       "sign": [
-        "THE DAILY TICKER · NEW YORK'S PICTURE PAPER · 15¢"
+        "THE DAILY TICKER · NEW YORK'S PICTURE-TAKING PAPER · 15¢"
       ],
       "check": "cleared: exact-name search, no real business found",
       "story": true,
@@ -626,15 +626,15 @@
       "note": ""
     },
     {
-      "id": "biz.halcyon",
-      "name": "Halcyon Color",
+      "id": "biz.kodiak",
+      "name": "Kodiak Color",
       "trade": "Film and camera maker (the Grand Central display)",
       "where": "Grand Central, east balcony",
       "era": "Ambient shopfront.",
       "sign": [
-        "HALCYON COLOR · CAPTURE THE CITY"
+        "KODIAK COLOR · CAPTURE THE CITY"
       ],
-      "check": "cleared: exact-name search (Nov 2026), no film or camera brand 'Halcyon Color'; rejected 'Lumachrome' (too close to LomoChrome). The real display's brand and the '-rama' suffix are never used.",
+      "check": "cleared: exact-name search (Nov 2026), no film or camera brand 'Kodiak Color'; rejected 'Lumachrome' (too close to LomoChrome). The real display's brand and the '-rama' suffix are never used.",
       "story": false,
       "note": ""
     },
@@ -705,12 +705,12 @@
     },
     {
       "id": "biz.gc_atlas_wire",
-      "name": "Atlas Wire Telegrams",
+      "name": "Western Onion Telegrams",
       "trade": "Telegraph office, Grand Central",
       "where": "Grand Central, Main Concourse (south side)",
       "era": "Ambient shopfront.",
       "sign": [
-        "ATLAS WIRE · TELEGRAMS · MONEY ORDERS"
+        "WESTERN ONION · TELEGRAMS · MONEY ORDERS"
       ],
       "check": "descriptive or generic pattern; low risk; not searched",
       "story": false,

@@ -61,7 +61,7 @@
     "money": 900,
     "payNote": "$30 a night; the bets on the last card."
   },
-  "where": "Penn Square Garden (invented fight cards)",
+  "where": "Madison Square Garden (invented fight cards)",
   "systems": [
     "melee",
     "betting",
@@ -77,7 +77,7 @@
     {
       "id": "mkt.fight_last_card",
       "kind": "fight",
-      "title": "Penn Square Garden, Friday: the last card",
+      "title": "Madison Square Garden, Friday: the last card",
       "runners": [
         {
           "name": "'Iron' Eddie Mallory",

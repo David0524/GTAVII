@@ -19,7 +19,7 @@
     {
       "id": "o2",
       "type": "goto",
-      "text": "Hotel Pennsylvanian, 7th Ave",
+      "text": "Hotel Pennsylvania, 7th Ave",
       "to": "loc.hotel_pennsylvania",
       "radius": 20
     },
@@ -58,7 +58,7 @@
     "money": 3500,
     "payNote": "Nick's fall orders: a deposit up front."
   },
-  "where": "Hotel Pennsylvanian ballroom",
+  "where": "Hotel Pennsylvania ballroom",
   "systems": [
     "interiors",
     "dialogue",

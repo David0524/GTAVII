@@ -1,5 +1,8 @@
 # Landmark names: sound-alike renames (DECIDED 26 Nov 2026: oversight set, see content/landmarks.json)
 
+> **SUPERSEDED 2 Dec 2026.** User decision (via oversight, verbatim): "As far as names, keep iconic places. Empire State Building, Chelsea Hotel, Flatiron are all fine. I'm just more worried about brands. Look at how GTA renames brands. It's a COMPLETE rip off. They are like 75% similar, not 95%." Places now keep their real names (Empire State Building, Madison Square Garden, Hotel Pennsylvania, Hotel Chelsea, World Trade Center: `keepReal` in content/landmarks.json). Brand-named buildings keep ~75% parodies (Lacy's, Pan Amity, Chrysalis, Metropolitan Lifeline, New York Lifelong, Amalgamated). All brand names live in content/brands.json. The text below is history.
+
+
 **User decision (relayed by oversight, verbatim):** "Rename but that's a silly rename. They should be kinda similar to the actual name. Look how GTA does it."
 
 **Rules applied:**

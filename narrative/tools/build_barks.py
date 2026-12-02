@@ -140,6 +140,14 @@ pool("barks.road_rage", False, "Traffic incidents (sim f9148be; audio contexts).
  ("bystander", "weary", "Every summer. Heat makes everybody crazy."),
  ("bystander", "amused", "Ten bucks says the guy in the plaid hat wins."))
 
+pool("barks.permit_desk", False, "Gun-permit desk at the station house (gameplay: Wexler's permit note; notices permitApplied, permitGranted, permitRefused). Adults only.",
+ ("permitApplied", "bored", "Twenty dollars, two weeks, and a clean sheet. Next."),
+ ("permitApplied", "dry", "Fill it out in pen. Pencil's for people who plan to change their story."),
+ ("permitGranted", "flat", "Your permit. Carry it with the piece. Lose either one, you got problems."),
+ ("permitGranted", "wry", "You're legally armed in the City of New York. Try not to prove anything."),
+ ("permitRefused", "flat", "Refused. Arrest on the sheet, ninety days. Come back when you're boring."),
+ ("permitRefused", "dry", "Says here you got picked up last month. Says here no."))
+
 pool("barks.garment", True, "Pushboys, cutters, pressers, fur workers. Garment and Fur Districts, daytime.",
  ("greet", "cocky", "Morning! Watch the rack, it bites."),
  ("greet", "friendly", "Hey, you new? You look new. Everybody looks new at seven."),
@@ -265,7 +273,7 @@ pool("barks.beat_cop", True, "Uniformed foot-post police (Herald Sq, 42nd St, Pe
  ("brownout", "flat", "Stay calm, folks. Power'll be back. Stay off the stoops."),
  ("night", "weary", "Midnight tour. Me and the pigeons."),
  ("night", "flat", "Ma'am, you should get home. It's late."),
- ("idle", "wry", "Tourists ask me where the Empire Estate is. I point up."),
+ ("idle", "wry", "Tourists ask me where the Empire State is. I point up."),
  ("idle", "friendly", "Pal, get off the mailbox. It's federal. Thank you."),
  ("complain", "low", "Layoffs coming, they say. I got four kids."),
  ("greet", "friendly", "Morning, Mrs. Pruitt. Nice hat."),
@@ -329,7 +337,7 @@ pool("barks.office", True, "Office workers, lunch crowds, buyers, trade-dinner g
  ("brownout", "wry", "Power's out. Guess we're closing early. Shame."),
  ("night", "tired", "Working late. The building sighs at night. You hear it?"),
  ("idle", "smug", "Lunch at the counter. Tuna on rye. Same as every day."),
- ("idle", "friendly", "Did you see the Empire Estate lit up last night? Beautiful."),
+ ("idle", "friendly", "Did you see the Empire State lit up last night? Beautiful."),
  ("idle", "low", "My cousin's moving to Jersey. Says the city's finished."),
  ("greet", "formal", "Good afternoon. Lovely day for a deal."),
  ("complain", "weary", "Phone company says two weeks for a new line. Two weeks!"),
@@ -390,7 +398,7 @@ pool("barks.commuter", True, "Penn Station and bus-terminal commuters, evening w
  ("player_vehicle", "angry", "You trying to kill somebody? This is a sidewalk!"),
  ("brownout", "worried", "Trains stopped? If trains stopped I'm sleeping here."),
  ("brownout", "wry", "Dark station, dark city. Welcome home."),
- ("night", "tired", "Missed the last train. Hotel Pennsylvanian? On my salary?"),
+ ("night", "tired", "Missed the last train. Hotel Pennsylvania? On my salary?"),
  ("idle", "friendly", "Hot dog cart's open. Cart's always open."),
  ("idle", "low", "My company's moving to Connecticut. I'm moving to unemployment."),
  ("greet", "polite", "After you. No, after you. Okay, together."),
@@ -404,7 +412,7 @@ pool("barks.shopper", True, "Herald Square shoppers, tourists, holiday strollers
  ("greet", "brisk", "Excuse me, is this the line for the store?"),
  ("idle", "excited", "There's a sale on the fourth floor. Everyone's running."),
  ("idle", "wry", "I came for a toaster. I'm leaving with a toaster and a lamp."),
- ("idle", "tourist", "Which way is the Empire Estate Building? Oh. Up. Of course."),
+ ("idle", "tourist", "Which way is the Empire State Building? Oh. Up. Of course."),
  ("idle", "worried", "Hold your purse. My cousin says hold your purse."),
  ("idle", "friendly", "First time in New York. My feet are already sorry."),
  ("complain", "annoyed", "Prices! Everything's gone up. Even the pretzels."),
@@ -430,7 +438,7 @@ pool("barks.shopper", True, "Herald Square shoppers, tourists, holiday strollers
  ("idle", "friendly", "Hot pretzel? Best thing on Thirty-Fourth Street."),
  ("rain", "tourist", "Is it always this wet? It looked dry in the brochure."),
  ("collision", "friendly", "Sorry, dear. Crowded. Everyone's crowded."),
- ("idle", "tourist", "Are those the World Trading Towers down there? So tall!"))
+ ("idle", "tourist", "Are those the World Trade Center down there? So tall!"))
 pool("barks.wholesaler", True, "Broadway wholesalers, importers, florist wholesalers. Roll gates, hand trucks, cigars.",
  ("greet", "gruff", "We're wholesale. Buying a dozen or browsing?"),
  ("greet", "friendly", "Morning! Come in, come in, everything's a deal."),
@@ -594,7 +602,7 @@ pool("barks.marcher", False, "23 Aug march from the Corwin to Herald Square: ten
  ("idle", "low", "Somebody from the paper's taking pictures. Smile like a tenant."))
 pool("barks.brownout_street", False, "Any pedestrian on a dim or dark power night (ENGINE N2).",
  ("brownout", "worried", "Whole block's dark! Is it the whole city?"),
- ("brownout", "wry", "Hudson Union says an hour. Hudson Union always says an hour."),
+ ("brownout", "wry", "Confused Edison says an hour. Confused Edison always says an hour."),
  ("brownout", "alarmed", "Watch it! Signal's out! Nobody's got the light!"),
  ("brownout", "warm", "Somebody's got a radio! Come on, sit on the stoop!"),
  ("brownout", "low", "Hold your bag tight. Dark streets have long arms."),

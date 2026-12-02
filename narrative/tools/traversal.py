@@ -38,9 +38,9 @@ ROUTES = {
  ("mission.independence_day", "o9"): {
    "text": "Lose them down Eighth, into Penn Station",
    "route": [
-     b("car_hood", "a double-parked Fareway cab (Garrity) on Eighth Ave at 34th", "tv.8th_34_cab"),
+     b("car_hood", "a double-parked Checkmate cab on Eighth Ave at 34th", "tv.8th_34_cab"),
      b("vault", "a shuttered newsstand counter at 33rd & Eighth", "tv.8th_33_newsstand"),
-     b("scaffold", "a sidewalk shed on the Eighth Ave side of the Penn Square Garden block: up and along the plank deck", "tv.psg_sidewalk_shed"),
+     b("scaffold", "a sidewalk shed on the Eighth Ave side of the Madison Square Garden block: up and along the plank deck", "tv.psg_sidewalk_shed"),
      b("hang_drop", "off the shed's end, into the crowd leaving the fireworks", "tv.psg_shed_end"),
      b("subway_stairs", "down the Eighth Ave entrance at 33rd into the concourse", "tv.penn_8th_stairs", "Run the stairs; the crew loses you in the holiday crowd.")],
    "checkpointAfter": "tv.8th_33_newsstand",

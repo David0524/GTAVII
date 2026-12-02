@@ -1,0 +1,376 @@
+{
+  "_note": "Aspirational goods ($100-$1,500, 1974 prices, dollars) and a home step-up ladder per lead (oversight 2 Dec 2026, for Gameplay's economy pass). Invented brands and businesses; adults only. Interiors builds the apartments later.",
+  "goods": [
+    {
+      "id": "lux.suit_abramowitz",
+      "name": "Bespoke three-piece suit, Abramowitz & Son",
+      "price": 420,
+      "seller": "Abramowitz & Son, Bespoke (W 38th St, 5th floor, Garment District)",
+      "slot": "outfit",
+      "hook": "Old Sol Abramowitz measures you twice and says nothing. Three fittings over a week. Perk: doormen and maître d's treat you as known (respect +1 in hotels and restaurants).",
+      "tier": "tailored",
+      "days": 7,
+      "colours": [
+        "charcoal",
+        "navy",
+        "brown chalk-stripe"
+      ]
+    },
+    {
+      "id": "lux.suit_summer",
+      "name": "Tropical-weight suit, Abramowitz & Son",
+      "price": 260,
+      "seller": "Abramowitz & Son, Bespoke",
+      "slot": "outfit",
+      "hook": "Cut for July. Perk: no sweat-stain penalty to Nick's or Teddy's 'composed' look in the heat.",
+      "tier": "tailored",
+      "days": 7,
+      "colours": [
+        "tan",
+        "pale grey"
+      ]
+    },
+    {
+      "id": "lux.coat_camel",
+      "name": "Camel-hair overcoat",
+      "price": 380,
+      "seller": "Kallis Fur Salon (cloth coats on the second floor)",
+      "slot": "outfit",
+      "hook": "Kallis sells you a coat with a smile. If Nick buys it, Kallis remembers (a line in M24).",
+      "tier": "good",
+      "colours": [
+        "camel"
+      ]
+    },
+    {
+      "id": "lux.coat_leather",
+      "name": "Black leather car coat",
+      "price": 290,
+      "seller": "Rivkin Buttons & Trims sells the leather; a Seventh Ave cutter makes it",
+      "slot": "outfit",
+      "hook": "A cutter on Seventh makes it after hours, cash. Perk: rain no longer soaks the lead (no wet barks).",
+      "tier": "good",
+      "days": 3,
+      "colours": [
+        "black",
+        "oxblood"
+      ]
+    },
+    {
+      "id": "lux.watch_steel",
+      "name": "Steel wristwatch, Halvorsen Chronometer",
+      "price": 180,
+      "seller": "Ludwick Opticians' watch counter (Madison & E 25th)",
+      "slot": "accessory",
+      "hook": "A real watch, not a Deuce 'gold' one. Perk: the HUD clock shows minutes, not just the hour.",
+      "tier": "good"
+    },
+    {
+      "id": "lux.watch_gold",
+      "name": "Gold dress watch, Halvorsen Royale",
+      "price": 650,
+      "seller": "Ludwick Opticians' watch counter",
+      "slot": "accessory",
+      "hook": "Engraving included: the shop asks what to write. Delphine's choice reads 'Rule one'.",
+      "tier": "luxury"
+    },
+    {
+      "id": "lux.pinkie_ring",
+      "name": "Gold pinkie ring with an onyx stone",
+      "price": 240,
+      "seller": "Eighth Avenue Loan Office (pawned, unredeemed)",
+      "slot": "accessory",
+      "hook": "Somebody else's ring. The pawnbroker tells you whose if you ask (a side tip). Perk: intimidation +1 in collections.",
+      "tier": "good"
+    },
+    {
+      "id": "lux.cufflinks",
+      "name": "Enamel cufflinks, Kastorian blue",
+      "price": 120,
+      "seller": "Kallis Fur Salon's jewellery case",
+      "slot": "accessory",
+      "hook": "Nick only: Eleni notices them (a warm line in M30).",
+      "tier": "good",
+      "leads": [
+        "char.nick_varelas"
+      ]
+    },
+    {
+      "id": "lux.hifi",
+      "name": "Hi-fi console: turntable, receiver, two walnut speakers",
+      "price": 540,
+      "seller": "Marlowe Import House (Broadway & W 30th)",
+      "slot": "home",
+      "hook": "Delivered by two men who argue about the stairs. Placed in your home; plays records (when radio returns, the home radio too). Perk: sleeping at home restores mood faster.",
+      "tier": "good"
+    },
+    {
+      "id": "lux.tv_color",
+      "name": "Color television, 19-inch, walnut cabinet",
+      "price": 460,
+      "seller": "Krause Hardware takes the order; delivery Thursday",
+      "slot": "home",
+      "hook": "The news in color. Perk: the home TV shows the evening news bulletin (newspaper headlines) before bed.",
+      "tier": "good"
+    },
+    {
+      "id": "lux.typewriter",
+      "name": "Electric typewriter",
+      "price": 310,
+      "seller": "Marlowe Import House",
+      "slot": "home",
+      "hook": "Delphine only: she types the club's ledger clean. Perk: the club's books can't be faked against her (M27 option).",
+      "tier": "good",
+      "leads": [
+        "char.delphine_moore"
+      ]
+    },
+    {
+      "id": "lux.camera_pro",
+      "name": "A professional 35mm camera body and portrait lens",
+      "price": 720,
+      "seller": "Ludwick Opticians' camera counter",
+      "slot": "tool",
+      "hook": "Delphine: sharper photographs (photo objectives accept 30% smaller subjects).",
+      "tier": "luxury",
+      "leads": [
+        "char.delphine_moore"
+      ]
+    },
+    {
+      "id": "lux.fur_partner",
+      "name": "A mink stole, for someone else",
+      "price": 1400,
+      "seller": "Kallis Fur Salon (retail)",
+      "slot": "gift",
+      "hook": "Full price, and Kallis asks who it's for. A gift for Carmen, Rita or Eleni changes a line. Same flag family as lux.fur_partner_wholesale.",
+      "tier": "luxury"
+    },
+    {
+      "id": "lux.fur_partner_wholesale",
+      "name": "A mink stole, for someone else (wholesale, from Nick)",
+      "price": 900,
+      "seller": "Varelas & Co. (wholesale, Nick's own vault)",
+      "slot": "gift",
+      "hook": "Teddy or Delphine only, once they know Nick. He asks who it's for and remembers the answer. Same gift effect as lux.fur_partner.",
+      "tier": "luxury",
+      "leads": [
+        "char.teddy_arce",
+        "char.delphine_moore"
+      ],
+      "giftOf": "lux.fur_partner"
+    },
+    {
+      "id": "lux.flowers_standing",
+      "name": "A standing order of flowers, every Friday",
+      "price": 150,
+      "seller": "Moretti & Sons (W 28th St)",
+      "slot": "gift",
+      "hook": "Anna Moretti delivers to whoever you name. A relationship +1 every week for a month.",
+      "tier": "good"
+    },
+    {
+      "id": "lux.dinner_irongate",
+      "name": "Dinner for four at the Iron Gate, private room",
+      "price": 220,
+      "seller": "The Iron Gate Chop House",
+      "slot": "experience",
+      "hook": "Book it and invite three people (a lead pair or contacts). A short dinner scene with a relationship +1 each.",
+      "tier": "good"
+    },
+    {
+      "id": "lux.luggage",
+      "name": "A matched set of luggage",
+      "price": 340,
+      "seller": "Silverglass Luggage (Broadway & W 26th)",
+      "slot": "tool",
+      "hook": "Perk: stash capacity on the move. A bigger carried inventory, not a bigger home stash.",
+      "tier": "good"
+    },
+    {
+      "id": "lux.shoes_custom",
+      "name": "Custom shoes, made to last",
+      "price": 160,
+      "seller": "A cobbler on W 37th St above the trims shops",
+      "slot": "outfit",
+      "hook": "Perk: sprint stamina +10% (they don't pinch).",
+      "tier": "tailored",
+      "days": 5
+    },
+    {
+      "id": "lux.hat_panama",
+      "name": "A good Panama hat",
+      "price": 110,
+      "seller": "Abramowitz & Son, Bespoke (they know a man)",
+      "slot": "outfit",
+      "hook": "Perk: the heat-stroke timer runs slower in August.",
+      "tier": "tailored"
+    }
+  ],
+  "homes": {
+    "char.teddy_arce": [
+      {
+        "id": "home.teddy_corwin_11",
+        "step": 1,
+        "name": "Corwin 11C, a corner room with two windows",
+        "address": "Hotel Corwin, W 31st St, 11th floor",
+        "rent": "$45 a week",
+        "buy": null,
+        "stash": 12,
+        "garage": null,
+        "beat": "Mr. Hollis's floor. Moving up means walking past 1112 every night; after M19 Odessa gives you his barometer for the wall.",
+        "requires": {
+          "missionsDone": [
+            "mission.rewiring"
+          ]
+        }
+      },
+      {
+        "id": "home.teddy_floorthrough",
+        "step": 2,
+        "name": "A floor-through on W 22nd St, Chelsea",
+        "address": "W 22nd St between 8th and 9th Aves, third floor of a brownstone",
+        "rent": "$310 a month",
+        "buy": null,
+        "stash": 24,
+        "garage": "a rented space in the garage on W 22nd St, $40 a month",
+        "beat": "The landlady is a retired schoolteacher who asks for two references. Carmen writes one; Kearney writes the other, and it's the first nice thing he's done in years.",
+        "requires": {
+          "act": 3
+        }
+      }
+    ],
+    "char.delphine_moore": [
+      {
+        "id": "home.delphine_penn_2br",
+        "step": 1,
+        "name": "A two-bedroom at Penn South",
+        "address": "Penn South, W 26th St, 14th floor, river view",
+        "rent": "$190 a month (co-op carrying charge)",
+        "buy": "$2,100 equity share",
+        "stash": 18,
+        "garage": "Penn South's garage, $35 a month",
+        "beat": "The co-op board interview: three retired cutters ask about her 'line of work'. Her ledger answers for her.",
+        "requires": {
+          "missionsDone": [
+            "mission.the_lease"
+          ]
+        }
+      },
+      {
+        "id": "home.delphine_loft",
+        "step": 2,
+        "name": "The loft over her shop",
+        "address": "W 37th St, above the shop Delphine leases (if she gets it)",
+        "rent": "$275 a month",
+        "buy": null,
+        "stash": 30,
+        "garage": null,
+        "beat": "Only if flag.delphine_shop. The first night, the club comes up the stairs with a cake from Royal Cafeteria and a bottle from the Arden.",
+        "requires": {
+          "flags": [
+            "flag.delphine_shop"
+          ]
+        }
+      }
+    ],
+    "char.nick_varelas": [
+      {
+        "id": "home.nick_murray_hill",
+        "step": 1,
+        "name": "A Murray Hill townhouse",
+        "address": "E 36th St between Madison and Park Aves",
+        "rent": "$1,250 a month",
+        "buy": "$145,000",
+        "stash": 40,
+        "garage": "the townhouse's own carriage-house garage (two cars)",
+        "beat": "Eleni chooses it. Nick only signs. If he sells the Corwin on in M30, the money pays for it; if he keeps it, he can't afford both.",
+        "requires": {
+          "act": 3
+        }
+      },
+      {
+        "id": "home.nick_kelsey_studio",
+        "step": 2,
+        "name": "A top-floor studio at the Hotel Chelsea (the hideaway)",
+        "address": "Hotel Chelsea, W 23rd St, top floor",
+        "rent": "$400 a month",
+        "buy": null,
+        "stash": 20,
+        "garage": null,
+        "beat": "Not a step up in money: a place nobody knows about. Nick takes it after a bad night with Eleni; the hotel's painters and poets don't care who he is.",
+        "requires": {
+          "missionsDone": [
+            "mission.flip"
+          ]
+        }
+      }
+    ]
+  },
+  "landlordLines": {
+    "home.teddy_corwin_11": {
+      "speaker": "the Corwin's night clerk",
+      "lines": {
+        "movedIn": "Eleven-C. Two windows, one works. Welcome up in the world, Arce.",
+        "rentPaid": "Forty-five. You're the only one on eleven pays on a Friday.",
+        "rentMissed": "Rent's late, Arce. Mr. Hollis paid his, and he's eighty-one.",
+        "evicted": "Your bag's behind the desk. I'm sorry. The owners count the keys."
+      }
+    },
+    "home.teddy_floorthrough": {
+      "speaker": "Mrs. Oberholt, the landlady",
+      "lines": {
+        "movedIn": "Shoes off on the stairs, please. The tenant below is a light sleeper.",
+        "rentPaid": "Thank you, Mr. Arce. Punctual. I'd have given you an A.",
+        "rentMissed": "The first of the month comes every month, Mr. Arce. Even this one.",
+        "evicted": "I'm changing the lock Monday. Your references were very kind. Pity."
+      }
+    },
+    "home.delphine_penn_2br": {
+      "speaker": "the Penn South co-op office",
+      "lines": {
+        "movedIn": "Fourteen-F. The board says welcome. The board says no hot plates.",
+        "rentPaid": "Carrying charge received. Mrs. Lipsky says your hallway is spotless.",
+        "rentMissed": "Second notice, Miss Moore. The board meets Thursday. They talk.",
+        "evicted": "The board voted. Your share is refunded, less what you owe."
+      }
+    },
+    "home.delphine_loft": {
+      "speaker": "Mr. Fink, who owns the building",
+      "lines": {
+        "movedIn": "Freight elevator's yours after six. Don't let the club ride it drunk.",
+        "rentPaid": "Two seventy-five. You run a tighter book than the last three tenants.",
+        "rentMissed": "Miss Moore. The loft's late. The shop's not, so I know you've got it.",
+        "evicted": "I've got a sewing contractor wants the whole floor. I'm sorry, Delphine."
+      }
+    },
+    "home.nick_murray_hill": {
+      "speaker": "the managing agent, Mr. Thornbury",
+      "lines": {
+        "movedIn": "The carriage house sticks in the cold, Mr. Varelas. Lift, then pull.",
+        "rentPaid": "Received with thanks. Mrs. Varelas asked about the garden wall.",
+        "rentMissed": "A gentle reminder, Mr. Varelas. The owners are less gentle.",
+        "evicted": "The owners have instructed me to change the locks. I'm terribly sorry."
+      }
+    },
+    "home.nick_kelsey_studio": {
+      "speaker": "the Hotel Chelsea front desk",
+      "lines": {
+        "movedIn": "Top floor. The painter next door works nights. Earplugs are in the drawer.",
+        "rentPaid": "Paid in cash again. Nobody here asks, Mr. V. We just notice.",
+        "rentMissed": "The manager takes paintings for rent. You don't paint, do you?",
+        "evicted": "We had to let the room go. Your things are in the basement, mostly."
+      }
+    }
+  },
+  "newBrands": [
+    {
+      "name": "Abramowitz & Son, Bespoke",
+      "check": "cleared: exact-name search (Dec 2026), no tailor found"
+    },
+    {
+      "name": "Halvorsen Chronometer / Halvorsen Royale",
+      "check": "cleared: exact-name search (Dec 2026), no watch brand found (near names: Haldimann, Halda)"
+    }
+  ]
+}
