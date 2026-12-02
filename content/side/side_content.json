@@ -205,14 +205,14 @@
         3
       ],
       "where": "Walk-ups across the core; the Varelas apartment",
-      "hook": "Two brothers move pianos up tenement stairs for a living, and they're one man short and one rope old.",
+      "hook": "A father and son move pianos up tenement stairs for a living; the father's back is gone and the rope is older than the son.",
       "twist": "A physics-and-timing job on real stairwells: rope, landings, the piano swinging toward a window. The fourth piano is Nick's, sold in his Act 3 decline (if he sells).",
       "systems": [
         "interiors (stairwells)",
         "physics props",
         "Nick's arc"
       ],
-      "reward": "$25 a piano; the brothers become muscle Nick can hire",
+      "reward": "$25 a piano; the Tibors become muscle Nick can hire",
       "mobile": "One held button with a rhythm prompt; generous timing.",
       "parts": 4,
       "upgrades": null,

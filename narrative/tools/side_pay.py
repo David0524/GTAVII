@@ -22,7 +22,7 @@ P = {
  "fence_wants": (5500, 30, 3, "BIG JOB: the top item on Marty's list (a fur coat from a bonded vault). 30–50% of value on smaller items."),
  "fight_door": (900, 20, 1, "$30 a night; the bets on the last card."),
  "fire_escape_gardens": (0, 15, 0, "Kindness: flowers for the march."),
- "four_pianos": (400, 25, 0, "$25 a piano, and the brothers' bonus."),
+ "four_pianos": (400, 25, 0, "$25 a piano, and the Tibors' bonus."),
  "garden_runaway": (40, 15, 1, "$40 from the stable, as written."),
  "garment_rush": (300, 15, 0, "Speed-ladder bonus on top of $15 a run."),
  "hack_license": (-25, 10, 0, "A cost: the licence fee. Pays back as +50% fares."),

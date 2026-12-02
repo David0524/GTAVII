@@ -1,0 +1,122 @@
+{
+  "id": "barks.foreshadow",
+  "core": false,
+  "note": "Overheard foreshadowing lines for side quests (context = quest key); play near the quest's location before it is discovered. Adults only.",
+  "lines": [
+    {
+      "context": "pigeon_commodore",
+      "emotion": "overheard",
+      "text": "Old Hallisey's yelling at the sky again. Says somebody's stealing his birds."
+    },
+    {
+      "context": "photo_night_desk",
+      "emotion": "overheard",
+      "text": "Ticker pays ten bucks a picture if you beat the press car. My cousin bought a TV."
+    },
+    {
+      "context": "the_lost_husband",
+      "emotion": "overheard",
+      "text": "Mrs. Cho swears she saw her husband at the pictures. Ten years dead. Poor thing."
+    },
+    {
+      "context": "four_pianos",
+      "emotion": "overheard",
+      "text": "Old Tibor's back is shot. His boy can't carry a piano alone. Somebody's gotta help."
+    },
+    {
+      "context": "garment_rush",
+      "emotion": "overheard",
+      "text": "Need hands! Two bucks a rack to Thirty-Eighth! Anybody with legs!"
+    },
+    {
+      "context": "numbers_runner",
+      "emotion": "overheard",
+      "text": "Three-four-seven. Track handle. Paper says it, so it's true."
+    },
+    {
+      "context": "hill_races",
+      "emotion": "overheard",
+      "text": "Twenty says no sedan beats a hack up Park. Twenty says it twice."
+    },
+    {
+      "context": "otb_tips",
+      "emotion": "overheard",
+      "text": "Sixth race, Aqueduct. A horse called Second Thoughts. Remember I told you."
+    },
+    {
+      "context": "purse_snatch",
+      "emotion": "overheard",
+      "text": "Hold your bag in front. They grab and run on Thirty-Fourth."
+    },
+    {
+      "context": "monte",
+      "emotion": "overheard",
+      "text": "Don't play the cards, mister. The lady's never under the one you pick."
+    },
+    {
+      "context": "tar_beach",
+      "emotion": "overheard",
+      "text": "Him and that radio. Every Sunday, the ballgame. I could throw it off the roof."
+    },
+    {
+      "context": "bryant_brawl",
+      "emotion": "overheard",
+      "text": "That bench is Morty's. Everybody knows it's Morty's."
+    },
+    {
+      "context": "old_beat",
+      "emotion": "overheard",
+      "text": "Kearney's asking about Arce again. Says he still owes him."
+    },
+    {
+      "context": "club_crisis",
+      "emotion": "overheard",
+      "text": "Del's got three emergencies and one pair of shoes. Somebody help that woman."
+    },
+    {
+      "context": "insomnia_drives",
+      "emotion": "overheard",
+      "text": "Mr. Varelas went out again at two. Took the car. No tie."
+    },
+    {
+      "context": "water_tank_radio",
+      "emotion": "overheard",
+      "text": "Somebody's painting up in that water tank. At night. With a flashlight."
+    },
+    {
+      "context": "collections_marked",
+      "emotion": "overheard",
+      "text": "Count the bills, Mr. Arce. Some of them count back."
+    },
+    {
+      "context": "brownout_relief",
+      "emotion": "overheard",
+      "text": "Ice! Who's got ice? The old folks on Thirty-First are cooking up there!"
+    },
+    {
+      "context": "vendor_tipsters",
+      "emotion": "overheard",
+      "text": "Peppy knows everything. Peppy knows what you had for breakfast."
+    },
+    {
+      "context": "cart_racket",
+      "emotion": "overheard",
+      "text": "Ten a week now. Who's collecting? Don't ask. Just pay."
+    },
+    {
+      "context": "permit_fight",
+      "emotion": "overheard",
+      "text": "Cyrus and Dominick. Same nose, same temper, same corner. Go figure."
+    },
+    {
+      "context": "whispering_corner",
+      "emotion": "overheard",
+      "text": "Feeney's waiting for his Thursday lady again. Five-forty, every Thursday."
+    },
+    {
+      "context": "platform_dip_vendor",
+      "emotion": "overheard",
+      "text": "Watch your wallet on the platforms. Rush hour's harvest time."
+    }
+  ]
+}

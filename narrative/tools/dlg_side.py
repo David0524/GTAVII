@@ -28,8 +28,8 @@ CAST = [
  svc("char.lou_ferraro", "Lou Ferraro", 66, "Projectionist on the Deuce; lost the reels of a 1940s picture", "The Velvet Moon projection booth",
      ["Twelve reels. Nineteen forty-seven. Shot on these streets. I lost them.", "Every grindhouse on the Deuce has had one. Some still do.", "Bring me a reel, I'll show you a city that's gone."],
      "Thick glasses, a cardigan with burn holes, smells of acetate"),
- svc("char.janos_tibor", "János and Laci Tibor", 47, "Piano-moving brothers (Hungarian, 1956 refugees)", "Their truck on W 35th St",
-     ["Four pianos, two brothers, one rope. You see the problem.", "Up five flights. The piano doesn't care. Neither should you.", "Laci, the corner! The corner! Ah, the corner."],
+ svc("char.janos_tibor", "János and Laci Tibor", 63, "Piano-moving father and son (Hungarian, 1956 refugees; János is the father, Laci the son, 34)", "Their truck on W 35th St",
+     ["Four pianos, one old man, one son, one rope. You see the problem.", "Up five flights. The piano doesn't care. Neither should you.", "Laci, the corner! The corner! Your mother is watching from heaven, Laci!"],
      "Two broad men in matching grey work shirts, a coil of rope, leather shoulder straps"),
  svc("char.myrna_pelletier", "Myrna Pelletier", 61, "Owner of the Velvet Moon", "The Velvet Moon box office",
      ["Somebody stole my marquee letters. The whole alphabet.", "Thirty years I've run this house. I've seen worse. Not much.", "Find my letters and I'll put up whatever you want. Within reason."],
@@ -92,7 +92,7 @@ s("dlg.side_fight_door_2", "At the door.", ("npc.holiday_stroller", "drunk", "Th
 s("dlg.side_fight_door_3", "Ringside (Nick).", (N, "excited", "Okoro to win in six. A poet with a left hook. Put me down for fifty."), (KIT, "rasping", "Mr. Varelas! Fifty on the poet! Now that's a man who reads."))
 s("dlg.side_fire_escape_gardens_1", "Moretti's wager about fire-escape tomatoes.", ("char.anna_moretti", "loud", "Every fire escape on the West Side has a tomato plant. Photograph the best fifteen."), ("char.anna_moretti", "proud", "Mine's on Twenty-Eighth. It's the best. Don't argue. Photograph it anyway."))
 s("dlg.side_fire_escape_gardens_2", "Judging the shots.", ("char.anna_moretti", "grudging", "Hm. Number nine's better than mine. Whose is it? …Carmen Arce. Of course it is."))
-s("dlg.side_four_pianos_1", "The Tibor brothers' truck on W 35th St.", (JAN, "practical", "Four pianos, two brothers, one rope. You see the problem."), (JAN, "practical", "Up five flights. The piano doesn't care. Neither should you. Lift on 'three'."))
+s("dlg.side_four_pianos_1", "The Tibors' truck on W 35th St: János, the father, and his son Laci.", (JAN, "practical", "Four pianos, one old man, one son, one rope. You see the problem."), (JAN, "practical", "Up five flights. The piano doesn't care. Neither should you. Lift on 'three'."))
 s("dlg.side_four_pianos_2", "Paid on the landing.", (JAN, "breathless", "Laci, the corner! …Ah. Good. Twenty-five dollars. And our phone number, for next time."))
 s("dlg.side_garden_runaway_1", "Seventh Ave. A horse trots past a stalled bus.", ("npc.ice_house_worker", "panicked", "That's Duchess! From the horse show! Don't chase her, she runs faster when you chase!"), ("npc.ice_house_worker", "panicked", "Get ahead of her. Sugar. She'll do anything for sugar. Like my brother."))
 s("dlg.side_garden_runaway_2", "Back at the stable door.", ("npc.ice_house_worker", "relieved", "Duchess. You walked down Seventh Avenue against traffic. You're a New Yorker now."))

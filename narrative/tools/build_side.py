@@ -57,9 +57,9 @@ piece(7, "weather_prophet", "The Man Who Sells the Weather", "arc", [ANY], [1, 2
       "His readings become a free-roam forecast: bring him readings from three rooftop gauges and he tells you which blocks go dark next brownout (lets you prepare).",
       ["brownout", "rooftops", "calendar"], "Brownout warnings on the minimap; a barometer prop for a lead's home", "Short walks; no timers.", parts=3)
 piece(8, "four_pianos", "Four Pianos", "arc", [ANY], [1, 2, 3], "Walk-ups across the core; the Varelas apartment",
-      "Two brothers move pianos up tenement stairs for a living, and they're one man short and one rope old.",
+      "A father and son move pianos up tenement stairs for a living; the father's back is gone and the rope is older than the son.",
       "A physics-and-timing job on real stairwells: rope, landings, the piano swinging toward a window. The fourth piano is Nick's, sold in his Act 3 decline (if he sells).",
-      ["interiors (stairwells)", "physics props", "Nick's arc"], "$25 a piano; the brothers become muscle Nick can hire", "One held button with a rhythm prompt; generous timing.", parts=4)
+      ["interiors (stairwells)", "physics props", "Nick's arc"], "$25 a piano; the Tibors become muscle Nick can hire", "One held button with a rhythm prompt; generous timing.", parts=4)
 piece(9, "telegrams", "The Last Telegrams", "job", [ANY], [1, 2, 3], "A telegraph office on W 34th St (invented); deliveries across the core",
       "Telegraph messengers are a dying trade. The office needs someone fast, on foot or bike.",
       "Each telegram is a tiny story you see delivered (a death, a birth, a winning number). Choose whether to deliver bad news before or after the recipient's shift.",

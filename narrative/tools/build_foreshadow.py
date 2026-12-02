@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Environmental foreshadowing (oversight 2 Dec 2026): every side quest's twist gets at least one sign, bark, prop or sound
+placed in the world before the player meets it, RDR2-style. Writes content/foreshadow.json (per quest, with an owner to place
+it) and the bark pool barks.foreshadow (overheard lines; context = quest key). Adults only, invented names only."""
+import json
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+C = ROOT / "content"
+
+# quest key: [(kind, where, what, owner, bark_text_or_None)]
+F = {
+ "pigeon_commodore": [("prop", "Roof over W 29th St & 7th Ave", "A hand-lettered sign wired to the coop: 'IF FOUND, RETURN TO THE COMMODORE. REWARD.'", "interiors", None),
+                      ("bark", "W 29th St sidewalk", None, "audio", "Old Hallisey's yelling at the sky again. Says somebody's stealing his birds.")],
+ "pigeon_bands": [("prop", "Ambient flocks near W 29th–38th St", "A few pigeons wear bright leg bands; photo mode highlights them", "sim", None)],
+ "coop_thief": [("prop", "Roofs W 32nd–38th St", "An empty wire basket left on a parapet, feathers in it", "interiors", None)],
+ "night_rate_stunts": [("sign", "9th Ave & W 42nd St", "A yellow film-shoot notice taped to a lamppost: 'KETTLE & CRANE · NIGHT SHOOT · NO PARKING'", "engine", None)],
+ "photo_night_desk": [("bark", "Near any newsstand", None, "audio", "Ticker pays ten bucks a picture if you beat the press car. My cousin bought a TV.")],
+ "hack_turns": [("sign", "Penn hack stand", "A taxi dispatcher's chalkboard: 'DRIVERS WANTED · DAY OR NIGHT'", "engine", None)],
+ "hack_license": [("sign", "Hack bureau door", "'HACK LICENSES · FORMS 1–7 · BRING EVERYTHING'", "interiors", None)],
+ "hollis_postcards": [("prop", "The Corwin lobby, Hollis's mailbox", "A postcard of a foreign harbour sticking out of mailbox 11B", "interiors", None)],
+ "the_lost_husband": [("sign", "W 42nd St marquees", "A Velvet Moon one-sheet for an old crime picture: the bit player's face is in the corner", "engine", None),
+                      ("bark", "Kafeneio, W 30s", None, "audio", "Mrs. Cho swears she saw her husband at the pictures. Ten years dead. Poor thing.")],
+ "weather_prophet": [("prop", "Herald Square", "A sandwich board: 'THE LIGHTS GO OUT THURSDAY. ASK ME WHERE.'", "engine", None)],
+ "four_pianos": [("prop", "W 35th St", "A flatbed truck with a piano under a tarp and a frayed rope coiled on the tailgate", "vehicles", None),
+                 ("bark", "W 35th St", None, "audio", "Old Tibor's back is shot. His boy can't carry a piano alone. Somebody's gotta help.")],
+ "telegrams": [("sign", "Telegraph office window, W 34th St", "'MESSENGERS WANTED · BICYCLE PROVIDED'", "interiors", None)],
+ "garden_runaway": [("sign", "Penn Square Garden marquee", "'SUMMER HORSE SHOW · ALL WEEK' on the letterboard", "engine", None)],
+ "garment_rush": [("bark", "7th Ave, garment blocks", None, "audio", "Need hands! Two bucks a rack to Thirty-Eighth! Anybody with legs!")],
+ "bulldog_scoop": [("prop", "Newsstands at dawn", "Bundles of the Ticker's bulldog edition, tied with wire, dropped from a moving truck", "vehicles", None)],
+ "skip_board": [("sign", "Abend Bail Bonds window, W 31st & 8th", "Mugshots taped inside the glass: 'WANTED BY THIS OFFICE · REWARD'", "interiors", None)],
+ "chop_list": [("prop", "A Ninth Ave garage", "A chalkboard half-erased: three car models and prices", "interiors", None)],
+ "locksmith": [("sign", "Krause Hardware window", "'KEYS MADE · LOCKOUTS · ASK FOR TEDDY'", "engine", None)],
+ "fight_door": [("sign", "Penn Square Garden one-sheets", "Fight-card posters on the boarded walls of W 33rd St", "engine", None)],
+ "numbers_runner": [("bark", "Earl's shine stand", None, "audio", "Three-four-seven. Track handle. Paper says it, so it's true.")],
+ "hill_races": [("bark", "Cab stands near Murray Hill", None, "audio", "Twenty says no sedan beats a hack up Park. Twenty says it twice.")],
+ "corner_pocket": [("sign", "Pool hall door, W 41st St", "'BILLIARDS · 50¢ HR · NO HUSTLING (HA)'", "engine", None)],
+ "otb_tips": [("bark", "Cab fares and bar regulars", None, "audio", "Sixth race, Aqueduct. A horse called Second Thoughts. Remember I told you.")],
+ "fence_wants": [("prop", "Pawnshop window, 8th Ave", "A handwritten card in the corner: 'BUYING: RADIOS, CAMERAS, FURS. ASK MARTY.'", "interiors", None)],
+ "own_business": [("sign", "Several shops", "'BUSINESS FOR SALE · INQUIRE WITHIN' cards in windows", "engine", None)],
+ "hydrant_war": [("prop", "W 27th St", "A wrench left on a hydrant cap; wet pavement on a dry day", "engine", None)],
+ "purse_snatch": [("bark", "W 34th St shoppers", None, "audio", "Hold your bag in front. They grab and run on Thirty-Fourth.")],
+ "stuck_elevator": [("sign", "Office lobby elevators", "'ELEVATOR INSPECTED 1971' certificate in a frame, yellowed", "interiors", None)],
+ "baby_cab": [("sign", "W 26th St", "'PENNINGTON GENERAL · EMERGENCY →' arrow sign two blocks out", "engine", None)],
+ "monte": [("bark", "W 42nd St", None, "audio", "Don't play the cards, mister. The lady's never under the one you pick.")],
+ "tar_beach": [("bark", "W 32nd St walk-up stoop", None, "audio", "Him and that radio. Every Sunday, the ballgame. I could throw it off the roof.")],
+ "lost_tourists": [("prop", "Herald Square", "A dropped tourist map on the pavement, folded wrong", "engine", None)],
+ "bryant_brawl": [("bark", "Bryant Park", None, "audio", "That bench is Morty's. Everybody knows it's Morty's.")],
+ "runaway_rack": [("prop", "Sloped garment blocks", "A rack with a broken wheel lock, tied to a pole with string", "vehicles", None)],
+ "three_am_phone": [("prop", "A payphone on W 37th St", "The receiver hanging off the hook in daytime; a pencilled '3' on the booth", "interiors", None)],
+ "old_beat": [("bark", "Station house steps", None, "audio", "Kearney's asking about Arce again. Says he still owes him.")],
+ "club_crisis": [("bark", "Rita's bar", None, "audio", "Del's got three emergencies and one pair of shoes. Somebody help that woman.")],
+ "practice_chair": [("sign", "Barber shop window, 8th Ave", "'CHAIR FOR RENT · AFTER HOURS · ASK SAL'", "interiors", None)],
+ "rent_day": [("prop", "Nick's buildings", "A rent notice under every door, and one torn in half on the stairs", "interiors", None)],
+ "buyers_banquet": [("sign", "Hotel Pennsylvanian lobby easel", "'WELCOME FURRIERS' BUYERS' DINNER · GRAND BALLROOM'", "interiors", None)],
+ "insomnia_drives": [("bark", "Nick's doorman", None, "audio", "Mr. Varelas went out again at two. Took the car. No tie.")],
+ "projectionist": [("prop", "Velvet Moon lobby", "A film can with a torn label: 'REEL 4 OF 12'", "interiors", None)],
+ "passage_shops": [("prop", "Old 33rd St passage", "A shuttered gate with a padlock newer than the gate", "interiors", None)],
+ "last_train": [("sign", "Subway platforms after midnight", "'LAST TRAIN 1:12' chalked on a pillar", "engine", None)],
+ "rizo_147": [("sign", "W 34th St station walls", "The tag 'RIZO 147' in bubble letters, half buffed", "engine", None)],
+ "water_tank_radio": [("prop", "Roofs near W 36th & 9th", "Chalk hearts and an arrow on tar roofs, pointing toward one water tank", "interiors", None),
+                      ("bark", "A 9th Ave stoop", None, "audio", "Somebody's painting up in that water tank. At night. With a flashlight.")],
+ "wanted_1971": [("sign", "Station-house corridor", "A faded 1971 wanted poster, edges curled, under newer ones", "interiors", None)],
+ "marquee_letters": [("sign", "Velvet Moon marquee", "Gaps in the letter rows: 'VELV T MO N'", "engine", None)],
+ "club_ious": [("prop", "The club's cash box", "A rubber-banded stack of IOUs in Delphine's ledger", "interiors", None)],
+ "fire_escape_gardens": [("prop", "West Side fire escapes", "Tomato plants in coffee cans on fire escapes", "engine", None)],
+ "collections_marked": [("bark", "Calloway's parked car", None, "audio", "Count the bills, Mr. Arce. Some of them count back.")],
+ "desk_requests": [("prop", "Corwin desk", "The desk bell, and a list of room numbers on the blotter", "interiors", None)],
+ "brownout_relief": [("bark", "Brownout streets", None, "audio", "Ice! Who's got ice? The old folks on Thirty-First are cooking up there!")],
+ "vendor_tipsters": [("bark", "Hot-dog carts", None, "audio", "Peppy knows everything. Peppy knows what you had for breakfast.")],
+ "sully_weekly": [("prop", "Bryant Park, 41st St bench", "A paper bag with a pretzel, set on the same bench every Sunday", "engine", None)],
+ "cart_racket": [("bark", "Carts on Eighth Ave", None, "audio", "Ten a week now. Who's collecting? Don't ask. Just pay.")],
+ "vito_again": [("prop", "Mama Lucchese's cart", "A second apron hanging on the cart (if Vito works it)", "vehicles", None)],
+ "permit_fight": [("bark", "Herald Square shoppers", None, "audio", "Cyrus and Dominick. Same nose, same temper, same corner. Go figure."),
+                  ("prop", "Both franks carts at Herald Square", "The same dented 1950s cart body under two different umbrellas: one cart, cut in two", "vehicles", None)],
+ "whispering_corner": [("bark", "Grand Central information booth", None, "audio", "Feeney's waiting for his Thursday lady again. Five-forty, every Thursday.")],
+ "platform_dip": [("sign", "Penn and Herald Sq platforms", "'BEWARE OF PICKPOCKETS' enamel signs", "engine", None)],
+ "platform_dip_vendor": [("bark", "Any vendor near a subway entrance", None, "audio", "Watch your wallet on the platforms. Rush hour's harvest time.")],
+}
+
+
+def main():
+    side_ids = {p.stem for p in (C / "side").glob("*.json") if p.stem != "side_content"}
+    rows, barks = [], []
+    for k, items in F.items():
+        for kind, where, what, owner, bark in items:
+            r = {"quest": f"mission.side_{k}" if k in side_ids else k, "kind": kind, "where": where, "owner": owner}
+            if what: r["what"] = what
+            if bark:
+                assert len(bark) <= 90, bark
+                r["bark"] = "barks.foreshadow"; r["context"] = k
+                barks.append({"context": k, "emotion": "overheard", "text": bark})
+            rows.append(r)
+    missing = sorted(side_ids - set(F))
+    (C / "foreshadow.json").write_text(json.dumps({"_note": "Environmental foreshadowing per side quest (oversight 2 Dec 2026). Each entry is placed by its owner before the player meets the quest. Barks are in barks.foreshadow (context = quest key).",
+        "entries": rows, "uncovered": missing}, ensure_ascii=False, indent=2) + "\n")
+    (C / "barks" / "foreshadow.json").write_text(json.dumps({"id": "barks.foreshadow", "core": False,
+        "note": "Overheard foreshadowing lines for side quests (context = quest key); play near the quest's location before it is discovered. Adults only.",
+        "lines": barks}, ensure_ascii=False, indent=2) + "\n")
+    print(len(rows), "foreshadow entries;", len(barks), "barks; uncovered:", missing)
+
+
+if __name__ == "__main__":
+    main()
