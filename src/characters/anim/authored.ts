@@ -322,6 +322,51 @@ export function authoredClips(): ClipDef[] {
       { t: 2.2, j: { spine_02: [6, 0, 7], spine_03: [4, 0, 4], neck_01: [14, 6, 10], upperarm_l: [0, 0, 14], upperarm_r: [0, 0, -10] } },
     ],
   });
+  // --- more vendor/customer work (STREET_VENDORS.md: wrapper toss, eating, shoeshine customer, monte shuffle)
+  defs.push({ // done eating: the wrapper crumpled in both hands, then flicked down and away
+    name: 'toss_wrapper', duration: 1.3, loop: false, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.35, j: { upperarm_l: [-40, 20, -4], upperarm_r: [-40, -20, 4], lowerarm_l: [0, -95, 0], lowerarm_r: [0, 95, 0], ...fingers('l', 60), ...fingers('r', 60), neck_01: [16, 0, 0] } },
+      { t: 0.6, j: { upperarm_l: [-38, 20, -4], upperarm_r: [-42, -22, 4], lowerarm_l: [0, -100, 0], lowerarm_r: [0, 100, 0], ...fingers('l', 75), ...fingers('r', 75), neck_01: [14, 0, 0] } },
+      { t: 0.85, j: { upperarm_r: [-30, -10, -35], lowerarm_r: [0, 15, 0], hand_r: [0, 0, -25], ...fingers('r', -10), neck_01: [8, -14, 0], spine_02: [0, -6, 0] } },
+      { t: 1.3, j: {} },
+    ],
+  });
+  defs.push({ // eat (standing, the player's purchase): food to the mouth twice, chewing between
+    name: 'eat', duration: 2.6, loop: false, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.45, j: { upperarm_r: [-44, -14, 10], lowerarm_r: [0, 126, 0], hand_r: [8, 0, 24], ...fingers('r', 55), neck_01: [4, -6, 0], jaw: [16, 0, 0] } },
+      { t: 0.8, j: { upperarm_r: [-34, -12, 8], lowerarm_r: [0, 100, 0], ...fingers('r', 55), jaw: [4, 0, 0] } },
+      { t: 1.1, j: { upperarm_r: [-34, -12, 8], lowerarm_r: [0, 100, 0], ...fingers('r', 55), jaw: [10, 0, 0] } },
+      { t: 1.55, j: { upperarm_r: [-44, -14, 10], lowerarm_r: [0, 126, 0], hand_r: [8, 0, 24], ...fingers('r', 55), neck_01: [4, -6, 0], jaw: [16, 0, 0] } },
+      { t: 1.95, j: { upperarm_r: [-30, -10, 8], lowerarm_r: [0, 90, 0], ...fingers('r', 55), jaw: [6, 0, 0] } },
+      { t: 2.6, j: {} },
+    ],
+  });
+  defs.push({ // the shoeshine's customer: up on the stand's seat, one foot on the rest, reading the paper
+    name: 'shine_customer', duration: 6, loop: true,
+    base: merge(R, { thigh_l: [-85, 0, -6], calf_l: [82, 0, 0], thigh_r: [-70, 0, 8], calf_r: [58, 0, 0], foot_r: [-6, 0, 0], spine_01: [-4, 0, 0], spine_02: [2, 0, 0],
+      upperarm_l: [-40, 18, -6], upperarm_r: [-40, -18, 6], lowerarm_l: [0, -100, 0], lowerarm_r: [0, 100, 0], ...fingers('l', 35), ...fingers('r', 35), neck_01: [18, 0, 0] }),
+    keys: [
+      { t: 0, j: {}, pelvis: [0, -0.4, -0.12] },
+      { t: 3.2, j: { neck_01: [10, 10, 0] }, pelvis: [0, -0.4, -0.12] },
+      { t: 4.2, j: { neck_01: [26, -4, 0] }, pelvis: [0, -0.4, -0.12] },
+      { t: 6, j: {}, pelvis: [0, -0.4, -0.12] },
+    ],
+    contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
+  defs.push({ // three-card monte: hands low over the crate, sliding the three cards over each other
+    name: 'monte_shuffle', duration: 1.6, loop: true, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: { spine_01: [16, 0, 0], spine_02: [10, 0, 0], neck_01: [20, 0, 0], upperarm_l: [-44, 6, -4], upperarm_r: [-44, -6, 4], lowerarm_l: [0, -60, 0], lowerarm_r: [0, 60, 0], ...fingers('l', 25), ...fingers('r', 25) } },
+      { t: 0.4, j: { spine_01: [16, 0, 0], spine_02: [10, 8, 0], neck_01: [20, 6, 0], upperarm_l: [-48, -6, -4], upperarm_r: [-40, 10, 4], lowerarm_l: [0, -70, 0], lowerarm_r: [0, 52, 0], ...fingers('l', 25), ...fingers('r', 25) } },
+      { t: 0.8, j: { spine_01: [16, 0, 0], spine_02: [10, -8, 0], neck_01: [20, -6, 0], upperarm_l: [-40, -10, -4], upperarm_r: [-48, 6, 4], lowerarm_l: [0, -52, 0], lowerarm_r: [0, 70, 0], ...fingers('l', 25), ...fingers('r', 25) } },
+      { t: 1.2, j: { spine_01: [16, 0, 0], spine_02: [10, 4, 0], neck_01: [20, 0, 0], upperarm_l: [-46, 8, -4], upperarm_r: [-46, -8, 4], lowerarm_l: [0, -64, 0], lowerarm_r: [0, 64, 0], ...fingers('l', 25), ...fingers('r', 25) } },
+      { t: 1.6, j: { spine_01: [16, 0, 0], spine_02: [10, 0, 0], neck_01: [20, 0, 0], upperarm_l: [-44, 6, -4], upperarm_r: [-44, -6, 4], lowerarm_l: [0, -60, 0], lowerarm_r: [0, 60, 0], ...fingers('l', 25), ...fingers('r', 25) } },
+    ],
+  });
   // --- hit reactions (gameplay `hit {region}`; Character.hit picks among variants) -------------------
   for (const side of ['l', 'r'] as const) {
     const sg = side === 'l' ? 1 : -1, o = side === 'l' ? 'r' : 'l';

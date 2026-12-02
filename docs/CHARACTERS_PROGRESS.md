@@ -786,6 +786,20 @@ Board: `shots/characters/47_ict_pool.jpg`, from `?characters=1&scene=rocketbox&p
 - No distance switch between Delphine's full and light meshes.
 - Only 10 identities.
 
+## Vendor work, completed (STREET_VENDORS.md)
+
+Board: `shots/characters/55_vendor_work.jpg`. Left to right: wrapper toss, eat, shoeshine customer, monte shuffle, then the existing shine, serve (with making change) and call.
+
+**New clips.**
+- `toss_wrapper`: the wrapper crumpled in both hands, then flicked down and away. A crowd one-shot via `trigger(id, 'toss_wrapper')`.
+- `eat`: the player's standing purchase; food to the mouth twice, chewing between.
+- `shine_customer`: seated on the stand with one foot on the rest, reading. Hold it on the player during gameplay's `shine`.
+- `monte_shuffle`: hands sliding the three cards over each other, for vendors. Held with `hold(id, 'monte_shuffle')`.
+
+**Already in.** Serve with making change, call out, push cart, shine shoes, deal cards, and eating or sipping on the move.
+
+**vs GTA V / VI / RDR2.** The scenario coverage is about what GTA V has for street vendors. The clips are hand-keyed, not mocapped, and there are no food or wrapper props in the hands yet.
+
 ## Hit reactions by region, limp, downed (oversight: part of the aim milestone)
 
 Board: `shots/characters/54_hit_reactions.jpg`. Left to right, at 0.45 s: head, chest, from behind, heavy torso knockback, arm, light leg stumble, heavy leg knee drop, plead, crawl.

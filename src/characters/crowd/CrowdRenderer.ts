@@ -45,8 +45,10 @@ export const VENDOR_ONE_SHOTS: Record<string, { crowd: string; seconds: number }
   right_cart: { crowd: 'right_cart', seconds: 3 }, pay: { crowd: 'idle', seconds: 2 },
   // pedBumped responses: a stagger, or knocked down (then the sim's 'down' / 'getUp' states take over)
   stumble: { crowd: 'stumble', seconds: 1.1 }, fall_down: { crowd: 'fall', seconds: 0.9 },
+  // a customer done eating drops the wrapper (trigger(id, 'toss_wrapper') when the carry ends)
+  toss_wrapper: { crowd: 'toss', seconds: 1.3 },
 };
-const HOLD_CROWD: Record<string, string> = { shine_shoes: 'shine', deal_cards: 'deal', duck_cart: 'duck', queue: 'queue', watch: 'watch' };
+const HOLD_CROWD: Record<string, string> = { shine_shoes: 'shine', shine_customer: 'shine_customer', monte_shuffle: 'shuffle', deal_cards: 'deal', duck_cart: 'duck', queue: 'queue', watch: 'watch' };
 function stateAction(kind: string, a: AgentView): { crowd: string; near: string } | null {
   const s = a.state.toLowerCase(), arch = a.archetype.toLowerCase(), moving = a.speed > 0.15;
   const bump = /^down/.test(s) || /getup|get_up|stumble|angry/.test(s);
