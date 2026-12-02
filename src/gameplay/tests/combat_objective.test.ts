@@ -118,3 +118,12 @@ test("enemyWeapons (narrative f74a257e) arm the targets in turn; `weapons` stays
   assert.deepEqual(ms, ['weapon.bat', 'weapon.pipe']);
   assert.equal(r.g.inv.ensure('char.teddy_arce').equipped, 'weapon.pipe', "the player's tire iron");
 });
+
+test('a teach goes out once per verb, even when the fight asks for it and the first-need check sees it too', () => {
+  const r = rig();
+  const seen: string[] = []; r.g.on('teach', (e) => seen.push(e.verb));
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0]; a.pos[2] = -2;
+  r.step(1);
+  assert.equal(seen.filter((v) => v === 'disarm').length, 1);
+});
