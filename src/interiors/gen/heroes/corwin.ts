@@ -120,7 +120,7 @@ export function genCorwin(c: GenCtx) {
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Corwin lobby');
   // --- the stair to every floor; floors 9 (index 8) and 11 (index 10) are open
   const top = L.floors - 1, nine = Math.min(8, top - 1);
-  const stairs = stairTower(c, L, lobby, [4, nine, top]);   // 5 (index 4): the condemned rear hall out of the machine room
+  const stairs = stairTower(c, L, lobby, [2, 4, nine, top]);   // 3 (index 2): the rent_day corridor; 5 (index 4): the condemned rear hall out of the machine room
   // the elevator works (engine Elevators.ts): lobby, 9 and the top floor; doors on each served corridor's back wall
   // M19 (narrative content/flags.json): Prentiss cuts the power; dead from M19 o1 until Teddy restores it in o2b. The stalled
   // car hangs at 3 in the shaft (the shaft climb); the lobby shows the OUT OF ORDER card while dead (art slot below)
@@ -129,6 +129,9 @@ export function genCorwin(c: GenCtx) {
   buildCorwinShaft({ k, x0, zl, ex, fh: L.fh, roofY: L.floors * L.fh - 0.5, lobby, stairCellF5: stairs[4], towerDoorX: [L.x0 + 0.2, L.x0 + 1.1], uid: u.id });
   k.use(lobby);
   k.artSlot('notice', ex + 0.95, 1.5, zl - 0.03, 0.25, 0.32, 0, -1, 'elevator'); // ELEVATOR OUT OF ORDER USE STAIRS: shown only while deadWhen holds (UI/engine reads the mover state)
+  // rent_day foreshadow (narrative 2 Dec): eviction notices slid under the doors along 3, one torn in half on the stair landing
+  corridor(c, L, stairs[2], 2, '3', [], false, (rooms, y0, cz0, cz1) => FS.fsRentNotices(k, rooms.filter((_, i) => i % 3 !== 1).map((q) => ({ x: q.door + r.range(-0.2, 0.2), z: q.front ? cz0 + 0.12 : cz1 - 0.12, yaw: r.range(-0.4, 0.4) })), y0));
+  k.use(stairs[2]); FS.fsRentTorn(k, L.x0 + 0.65, 2 * L.fh, L.zs + 0.35);
   corridor(c, L, stairs[nine], nine, '9', [{ label: '9F', open: true, dress: teddy }]);
   corridor(c, L, stairs[top], top, `${L.floors}`, [{ label: `${L.floors}04`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Odessa') }, { label: `${L.floors}12`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Hollis') }], true);
   k.use(lobby);
@@ -137,7 +140,7 @@ export function genCorwin(c: GenCtx) {
 /** win: the room's window span in x and its sill y, and which wall it is on (z0 facade or z1 airshaft) */
 type Dress = (k: Kit, rc: [number, number, number, number], y0: number, win?: { x0: number; x1: number; sill: number; wall: 'z0' | 'z1' }) => void;
 /** SRO corridor on floor f off the stair door: rooms both sides, numbered; listed rooms open and dressed. */
-function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: number, f: number, floorLabel: string, open: { label: string; open: boolean; dress: Dress }[], bathAndView = false) {
+function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: number, f: number, floorLabel: string, open: { label: string; open: boolean; dress: Dress }[], bathAndView = false, extra?: (rooms: { door: number; front: boolean }[], y0: number, cz0: number, cz1: number) => void) {
   const { k, unit: u, r } = c;
   const y0 = f * L.fh, H = Math.min(3.0, L.fh - 0.25);
   const dx0 = L.x0 + 0.2;
@@ -267,6 +270,7 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
     else P.bareBulb(k, (q.rc[0] + q.rc[2]) / 2, (q.rc[1] + q.rc[3]) / 2, y0 + H, 1.35);
     k.use(cell);
   }
+  if (extra) { k.use(cell); extra(rooms, y0, cz0, cz1); }
   k.use(stairCell);
 }
 

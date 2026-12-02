@@ -19,9 +19,10 @@ export function fsSign(k: Kit, key: string, show: 'before' | 'after', x: number,
 /** Mugshots taped inside a window (Abend's skip board): a grid of photos and a header card. */
 export function fsMugshots(k: Kit, key: string, x: number, y: number, z: number, nz: 1 | -1) {
   k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
-    for (let q = 0; q < 6; q++) { const px = x - 0.45 + (q % 3) * 0.3, py = y - Math.floor(q / 3) * 0.32; k.box(px, py, z, px + 0.22, py + 0.28, z + 0.004 * nz, tint(M.paper, q % 2 ? '#d8d4cc' : '#c8c4bc'), { occlude: false }); k.box(px + 0.04, py + 0.08, z + 0.004 * nz, px + 0.18, py + 0.24, z + 0.006 * nz, tint(M.paper, '#8a8478'), { occlude: false }); }
-    k.box(x - 0.45, y + 0.34, z, x + 0.45, y + 0.48, z + 0.004 * nz, tint(M.paper, '#f0e8c8'), { occlude: false });
-    k.artSlot('sign', x, y + 0.41, z + 0.006 * nz, 0.9, 0.14, 0, nz, undefined, undefined, `int.fs_${key}_before`);   // WANTED BY THIS OFFICE · REWARD
+    // the queued art is the whole 3:2 board of mugshots (no name boards); a backing card reads before it lands
+    k.box(x - 0.47, y - 0.33, z, x + 0.47, y + 0.3, z + 0.004 * nz, tint(M.paper, '#d8d4cc'), { occlude: false });
+    k.box(x - 0.45, y + 0.34, z, x + 0.45, y + 0.48, z + 0.004 * nz, tint(M.paper, '#f0e8c8'), { occlude: false });   // header card
+    k.artSlot('sign', x, y - 0.015, z + 0.006 * nz, 0.9, 0.6, 0, nz, undefined, undefined, `int.fs_${key}_before`);
   });
 }
 /** The postcard of a foreign harbour sticking out of mailbox 11B. */
@@ -72,10 +73,28 @@ export function fsChopList(k: Kit, x: number, y: number, z: number, nz: 1 | -1) 
   k.variant('fs_chop_list_before', { quest: Q('chop_list'), show: 'before' }, () => {
     for (let q = 0; q < 3; q++) k.box(x - 0.6, y + 0.25 - q * 0.22, z, x - 0.6 + 0.8 + (q % 2) * 0.25, y + 0.29 - q * 0.22, z + 0.004 * nz, tint(M.paper, '#d8d8d0'), { occlude: false });
     k.box(x + 0.1, y - 0.4, z, x + 0.6, y + 0.35, z + 0.003 * nz, tint(M.paper, '#5a6058'), { occlude: false });   // the erased smear
-    k.artSlot('notice', x, y, z + 0.005 * nz, 1.4, 0.9, 0, nz, undefined, undefined, 'int.fs_chop_list_before');
+    k.artSlot('notice', x, y, z + 0.005 * nz, 1.35, 0.9, 0, nz, undefined, undefined, 'int.fs_chop_list_before');
   });
 }
 /** A faded 1971 wanted poster, edges curled, under newer ones (station-house corridor). */
 export function fsWanted1971(k: Kit, x: number, y: number, z: number, nx: number, nz: number) {
   fsSign(k, 'wanted_1971', 'before', x, y, z, 0.42, 0.56, nx, nz, '#c8b890');
+}
+/** Eviction notices slid under the doors along a corridor (rent_day): a sheet half under each door, flat on the floor. */
+export function fsRentNotices(k: Kit, spots: { x: number; z: number; yaw: number }[], y: number) {
+  k.variant('fs_rent_day_before', { quest: Q('rent_day'), show: 'before' }, () => {
+    for (const s of spots) {
+      const c = Math.cos(s.yaw), n = Math.sin(s.yaw), hw = 0.105 * Math.abs(c) + 0.14 * Math.abs(n), hd = 0.14 * Math.abs(c) + 0.105 * Math.abs(n);
+      k.box(s.x - hw, y + 0.001, s.z - hd, s.x + hw, y + 0.003, s.z + hd, tint(M.paper, '#efe6c8'), { occlude: false });
+      k.box(s.x - hw * 0.7, y + 0.003, s.z - hd * 0.6, s.x + hw * 0.7, y + 0.004, s.z - hd * 0.45, tint(M.paper, '#8a2a1a'), { occlude: false });   // red NOTICE header band
+    }
+  });
+}
+/** One notice torn in half and dropped on the stair landing (rent_day). */
+export function fsRentTorn(k: Kit, x: number, y: number, z: number) {
+  k.variant('fs_rent_day_before_stair', { quest: Q('rent_day'), show: 'before' }, () => {
+    k.box(x - 0.1, y + 0.001, z - 0.14, x, y + 0.003, z + 0.13, tint(M.paper, '#efe6c8'), { occlude: false });
+    k.box(x + 0.08, y + 0.001, z - 0.05, x + 0.19, y + 0.003, z + 0.22, tint(M.paper, '#e8dec0'), { occlude: false });
+    k.box(x - 0.08, y + 0.003, z - 0.12, x - 0.01, y + 0.004, z - 0.1, tint(M.paper, '#8a2a1a'), { occlude: false });
+  });
 }

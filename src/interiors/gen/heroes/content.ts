@@ -60,7 +60,7 @@ const DRESS: Record<string, Dress> = {
   },
   // Moss Barbers: three chairs (the barber kind), the pole, a radio, Zeke's scissors
   'interior.moss_barbers': (k, b, c) => {
-    FS.fsSign(k, 'practice_chair', 'before', win(c, b, 1.3), b[1] + 1.3, fz(b), 0.4, 0.28, 0, -1);   // CHAIR FOR RENT · AFTER HOURS · ASK SAL
+    FS.fsSign(k, 'practice_chair', 'before', win(c, b, 1.3), b[1] + 1.3, fz(b), 0.42, 0.28, 0, -1);   // CHAIR FOR RENT · AFTER HOURS · ASK SAL
     k.box(b[3] - 0.6, b[1] + 1.4, b[2] + 0.4, b[3] - 0.45, b[1] + 1.65, b[2] + 0.6, M.woodDark);
     k.marker('prop', b[3] - 0.5, b[1] + 1.5, b[2] + 0.5, 'radio (the ballgame)');
     k.marker('stash', b[0] + 1.0, b[1] + 0.95, b[5] - 0.4, "Zeke's scissors");
@@ -108,7 +108,7 @@ const DRESS: Record<string, Dress> = {
   },
   // Taxi licence bureau: counters with thick glass, the forms rack, a broken numbered-ticket machine
   'interior.taxi_bureau': (k, b, c) => {
-    FS.fsSign(k, 'hack_license', 'before', win(c, b, 0.75), b[1] + 1.5, fz(b), 0.5, 0.36, 0, -1);   // HACK LICENSES · FORMS 1–7 · BRING EVERYTHING
+    FS.fsSign(k, 'hack_license', 'before', win(c, b, 0.75), b[1] + 1.5, fz(b), 0.54, 0.36, 0, -1);   // HACK LICENSES · FORMS 1–7 · BRING EVERYTHING
     SR.dressTaxi(k, b);
     const W = b[3] - b[0];
     at(k, b, () => P.counter(k, { x: b[0] + 0.3, z: b[5] - 2.0, yaw: 0 }, W - 0.6, { top: M.formicaCream, front: tint(M.paintGrey, '#7a7a72'), h: 1.05 }));
@@ -145,7 +145,7 @@ const DRESS: Record<string, Dress> = {
   },
   // Telegraph office (Atlas Wire style, a different branch): counter, message pads, messenger bench, bicycles
   'interior.telegraph_office': (k, b, c) => {
-    FS.fsSign(k, 'telegrams', 'before', win(c, b, 1.6), b[1] + 1.35, fz(b), 0.62, 0.42, 0, -1);   // MESSENGERS WANTED · BICYCLE PROVIDED
+    FS.fsSign(k, 'telegrams', 'before', win(c, b, 1.6), b[1] + 1.35, fz(b), 0.63, 0.42, 0, -1);   // MESSENGERS WANTED · BICYCLE PROVIDED
     SR.dressTelegraph(k, b);
     const W = b[3] - b[0];
     at(k, b, () => { P.counter(k, { x: b[0] + 0.4, z: b[5] - 1.6, yaw: 0 }, W - 0.8, { top: M.woodDark, front: M.paneling, h: 1.05 }); P.bench(k, { x: b[0] + 0.4, z: b[2] + 1.5, yaw: Math.PI / 2 }, 2.4, M.woodLight); });
