@@ -50,7 +50,7 @@ export { VendorProps, type VendorView, type CartHitEvent, type CartTippedEvent, 
 export { VENDOR_SPECS, type VendorPropId } from './props/vendorModels';
 export { brandFor, type VendorBrand } from './props/brands';
 export { renderThumbnail, renderThumbnailBlob, type ThumbAngle, type ThumbOptions } from './thumbnail';
-export { CarLightPool, updateCarLights, setGroundLightLevel, LIGHT_BUDGET, type LightCandidate, type Lightable } from './lighting';
+export { CarLightPool, updateCarLights, setGroundLightLevel, setRoadWetness, roadWetness, LIGHT_BUDGET, type LightCandidate, type Lightable } from './lighting';
 import type { LightCandidate } from './lighting';
 import { FadeLOD } from './fadeLod';
 /** The camera the game renders with: LOD crossfades follow it (not shadow-map cameras). */

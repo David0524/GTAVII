@@ -482,6 +482,22 @@ async function main() {
       console.log('doors', report.doors);
     }
 
+    // ------------------------------------------------------------------ lights that light: beacons sweeping the street, wet-road streaks
+    if (only.has('nightlights')) {
+      await open(page, 'mode=drive&quality=high&night=1');
+      const ns: Buffer[] = [], nl: string[] = [];
+      await page.evaluate(() => { const V = window.__VEH; V.setModel('bancroft_patrol', 1, { x: 0, z: -12, yaw: 0 }); V.player.setLights({ head: true, beacon: true }); V.setAuto({ throttle: 0, brake: 0, steer: 0, handbrake: true }); V.simulate(0.5); });
+      for (const t of [0.0, 0.2]) {
+        await page.evaluate((t) => window.__VEH.simulate(0.12 + t), t);
+        await camRel(page, [-7.5, 2.6, 9], 52, 0.3); ns.push(await snap(page)); nl.push(`patrol beacon: a red beam sweeps the street and the walls (frame ${ns.length})`);
+      }
+      await page.evaluate(() => { const V = window.__VEH; V.setWet(0.9); V.simulate(0.2); });
+      await camRel(page, [0.6, 1.3, -16], 46, 0.25); ns.push(await snap(page)); nl.push('wet road: headlamps streak toward the camera');
+      await page.evaluate(() => { const V = window.__VEH; V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: false }); V.simulate(0.3); });
+      await camRel(page, [0.4, 1.2, 14], 46, 0.25); ns.push(await snap(page)); nl.push('wet road, braking: red streaks from the brake lamps; beacon on the wet asphalt');
+      await sheet(page, ns, 2, 800, 450, 'night_beacons_wet.jpg', nl);
+    }
+
     // ------------------------------------------------------------------ static car on a garage lift (interiors: Dukes' garage)
     if (only.has('lift')) {
       await open(page, 'mode=drive&quality=high');

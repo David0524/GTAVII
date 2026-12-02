@@ -15,7 +15,7 @@ import { SLOTS, angleWeightedNormals, pw } from './gen/builder';
 import { TRUCK_CAB } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { shardsFor } from './shards';
-import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, type LightCandidate, type Lightable } from './lighting';
+import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, type LightCandidate, type Lightable } from './lighting';
 import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
 import {
   type TrimTier, type Condition, type Upgrade, type Components, type Security, type Trunk, type TrunkItem, type GlassPane,
@@ -156,6 +156,9 @@ export class Vehicle implements Lightable {
   private hoodAngle = 0;
   private wheelObjs: { lod: THREE.LOD; pivot: THREE.Object3D; spin: THREE.Object3D }[] = [];
   private beaconMat: THREE.MeshStandardNodeMaterial | null = null;
+  private beaconLocal: THREE.Vector3 | null = null;
+  private candBeacon = { pos: new THREE.Vector3(), color: 0xff2010, angle: 0 };
+  private streaks: THREE.Mesh[] = [];
   private decals: ReturnType<typeof buildDecals>;
   private plateMeshes: THREE.Mesh[] = [];
   private plateTex: THREE.CanvasTexture | null = null;
@@ -302,6 +305,9 @@ export class Vehicle implements Lightable {
     this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other');
     lod0.add(this.decals.group);
     if (g0.beacon) {
+      g0.beacon.computeBoundingBox();
+      const bb = g0.beacon.boundingBox!;
+      this.beaconLocal = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y + 0.05, (bb.min.z + bb.max.z) / 2);
       this.beaconMat = new THREE.MeshStandardNodeMaterial({ color: 0x8a0e0a, emissive: 0xff2010, emissiveIntensity: 0.1, roughness: 0.2 });
       const arr = this.mats.array.map((m) => (m === this.mats.bySlot.taillamp ? this.beaconMat! : m));
       lod0.add(new THREE.Mesh(g0.beacon, arr));
@@ -1056,9 +1062,15 @@ export class Vehicle implements Lightable {
     const headOn = alive && this.lights.head && !this.components.headlamps;
     const brake = alive && this.brakeLight && !this.components.taillamps;
     const tail = alive && this.lights.head && !this.components.taillamps;
-    if (!headOn && !brake && !tail) return null;
+    const beacon = alive && this.lights.beacon && !!this.beaconLocal;
+    if (!headOn && !brake && !tail && !beacon) return null;
     const g = this.asset.lod0;
     const c = this.cand;
+    if (beacon) {
+      this.object.localToWorld(this.candBeacon.pos.copy(this.beaconLocal!));
+      this.candBeacon.angle = this.t * Math.PI * 2 * 1.3 + this.object.rotation.y; // ~78 rpm, like a period gumball
+      c.beacon = this.candBeacon;
+    } else c.beacon = null;
     if (headOn) {
       const hs = g.lamps.head;
       let y = 0.7;
@@ -1079,6 +1091,41 @@ export class Vehicle implements Lightable {
   /** Set by gameplay / the test lot so the player's car always gets real light first. */
   isPlayer = false;
   setRealLights(head: boolean, rear: boolean) { this.real.head = head; this.real.rear = rear; this.updateGroundLights(); }
+  /**
+   * Wet asphalt at night: each lit lamp leaves a long reflection streaking toward the viewer
+   * (headlamps warm white, tail lamps dim red, brake lamps bright red). `level` = wetness x night.
+   */
+  updateReflections(cam: THREE.Vector3, level: number) {
+    const alive = this.stage !== 'destroyed';
+    const headOn = alive && this.lights.head && !this.components.headlamps;
+    const brake = alive && this.brakeLight && !this.components.taillamps;
+    const tail = alive && this.lights.head && !this.components.taillamps;
+    const g = this.asset.lod0;
+    if (!this.streaks.length) {
+      for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(streakGeometry(), streakMaterials().head); m.renderOrder = -1; m.frustumCulled = false; m.visible = false; this.scene.add(m); this.streaks.push(m); }
+    }
+    const show = level > 0.01;
+    const lamps: [THREE.Vector3, THREE.Material, boolean][] = [];
+    const sm = streakMaterials();
+    for (const sx of [-1, 1]) lamps.push([new THREE.Vector3(sx * g.halfW * 0.72, 0, g.minZ - 0.05), sm.head, show && headOn]);
+    for (const sx of [-1, 1]) lamps.push([new THREE.Vector3(sx * g.halfW * 0.8, 0, g.maxZ + 0.05), brake ? sm.brake : sm.tail, show && (brake || tail)]);
+    this.object.updateMatrixWorld();
+    lamps.forEach(([lp, mat, on], i) => {
+      const m = this.streaks[i];
+      m.visible = on;
+      if (!on) return;
+      const w = this.object.localToWorld(lp.clone());
+      const dx = cam.x - w.x, dz = cam.z - w.z, d = Math.hypot(dx, dz) || 1;
+      // a lamp only reflects toward a viewer it faces (front lamps forward, rear lamps back)
+      const out = this.object.localToWorld(lp.clone().setZ(lp.z + (i < 2 ? -1 : 1))).sub(w);
+      if (out.x * dx + out.z * dz <= 0) { m.visible = false; return; }
+      const len = Math.min(d * 0.85, 4 + 9 * level);
+      m.material = mat;
+      m.position.set(w.x, this.groundY + 0.015, w.z);
+      m.rotation.set(0, Math.atan2(dx, dz), 0);
+      m.scale.set(0.42, 1, len);
+    });
+  }
   private updateGroundLights() {
     const night = groundLightLevel();
     const alive = this.stage !== 'destroyed';
@@ -1547,6 +1594,7 @@ export class Vehicle implements Lightable {
     this.decals.dispose();
     this.mats.dispose();
     this.beaconMat?.dispose();
+    for (const m of this.streaks) m.removeFromParent();
     this.plateTex?.dispose();
     for (const p of this.plateMeshes) p.geometry.dispose();
     this.holes.geometry.dispose(); (this.holes.material as THREE.Material).dispose();

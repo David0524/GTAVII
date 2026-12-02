@@ -552,6 +552,20 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     manhole lids, ladder and hose boxes. Moribund Oil (a tired, wingless horse) or Ex-Oh Gas (oval sign) by seed.
   - **Still outside brands.json:** the Calder motorcycles and Wexford bicycles. Narrative has been asked to register
     names for them.
+- **Lights that light (VISUAL_BAR):**
+  - **Beacons:** emergency beacons borrow real lights from `CarLightPool`: a narrow red SpotLight that turns with the
+    beacon (about 78 rpm) and sweeps the street and walls, plus a soft point fill.
+    - Budget: 0 on low, 1 on medium, 2 on high, 3 on ultra. The nearest beacons get them.
+    - They also show by day at 30%.
+  - **Wet roads:** `setRoadWetness(w)` turns on reflection streaks. Each lit lamp facing the viewer leaves a long,
+    soft streak on the asphalt toward the camera: warm-white headlamps, dim-red tail lamps, bright-red brake lamps.
+    - Strength = wetness × night. Length grows with wetness (4 to 13 m).
+    - Shared materials, so one colour update per frame.
+  - **Shot:** `night_beacons_wet.jpg`.
+  - **Engine:** when the clustered lights land, the pool's spot and point lights become cluster entries. The
+    `LightCandidate` fields (head, rear, beacon) already describe each light.
+- **Static scenery car** (`factory.createStaticCar`) for interiors' lift: wheels on, hanging or off (bare drums),
+  hood open, seeded wear, plates and lettering, no physics. Shot: `static_lift.jpg`.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

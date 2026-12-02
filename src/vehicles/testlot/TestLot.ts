@@ -17,7 +17,7 @@ import { SubwayTrain } from '../subway/SubwayTrain';
 import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS } from '../assist';
 import { ZONES } from '../gen/morphs';
 import { VehicleLights, type VehicleClass } from '../../shared/traffic';
-import { CarLightPool, updateCarLights, setGroundLightLevel } from '../lighting';
+import { CarLightPool, updateCarLights, setGroundLightLevel , setRoadWetness } from '../lighting';
 import { VENDOR_SPECS, type VendorPropId } from '../props/vendorModels';
 import type { VendorView } from '../props/VendorProps';
 
@@ -538,6 +538,8 @@ export async function runTestLot() {
     },
     /** 0 = afternoon, 1 = night. */
     setNight, get night() { return night; }, carLights,
+    /** Wet roads: lamp streaks on the asphalt and wet paint on the player and parked cars. */
+    setWet(w: number) { setRoadWetness(w); for (const v of [player, ...parked]) v.setWetness(w); },
     /** Dent the player at a local point (metres of push), for damage close-ups. */
     dentAt(x: number, y: number, z: number, amount = 0.1, radius = 0.6) { player.object.updateMatrixWorld(); return player.dent(player.object.localToWorld(new THREE.Vector3(x, y, z)), amount, radius); },
     vendors, vendorViews, street, traffic, tcars, RAPIER,
