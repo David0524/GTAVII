@@ -173,8 +173,9 @@ async function main() {
   /** mission companions walking with the player (MissionGlue companion) */
   const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number }[] = [];
   let missions: MissionRuntime | null = null;
-  if (sim) void afterTitle.then(() => {
-    const vf = createVehicleFactory({ quality: quality.name });
+  if (sim) void afterTitle.then(async () => {
+    const vf = createVehicleFactory({ quality: quality.name, renderer });
+    await vf.ready.catch((e) => console.warn('[vehicles] ready', e));
     driving = new Driving({
       quality: quality.name, physics, scene, input, player, camera: director.gameplay as THREE.PerspectiveCamera, factory: vf, sim,
       gameplay: () => gp?.g ?? null, lead: () => party.activeId,
@@ -330,6 +331,11 @@ async function main() {
     });
     it.onUnloaded.add((id) => { for (const c of slotCars.get(id) ?? []) c.dispose(); slotCars.delete(id); });
     await it.ready;
+    // story-state decor (interiors c25f4773, narrative foreshadow.json): flags and quest state from the narrative save
+    it.setWorldState({
+      flag: (id) => !!(narrativeState.flags as Record<string, unknown>)[id],
+      quest: (id) => { const st = String((narrativeState.missions as Record<string, string>)[id] ?? ''); return st.startsWith('done') ? 'done' : st === 'active' ? 'active' : 'unmet'; },
+    });
     scene.add(it.object); interiors = it; loadReport.mark('interiors');
   }).catch((e) => console.warn('interiors', e));
   void afterTitle.then(() => createGameplay({ quality: quality.name, physics, player, lead: () => party.activeId, camera, sim, saves })
@@ -369,6 +375,22 @@ async function main() {
       bindMissions();
       // breakable street props (gameplay request 23.6): a broken call box, payphone or hydrant disappears from the street
       x.g.on('propBroken', (e: { id: string }) => { furniture.setBroken(e.id, true); });
+      // teaching layer (UI 3e4291cd): gameplay's first-need guesses and their completion
+      x.g.on('teach', (e: { verb: string; text?: string }) => uiEvents.emit('teach', { verb: e.verb, text: e.text }));
+      x.g.on('taught', (e: { verb: string }) => uiEvents.emit('teach', { verb: e.verb, done: true }));
+      // witnesses heading for a call box / payphone (UI host.witnesses): live until they file, are silenced or panic
+      x.g.on('witness', (e: { kind: string; ped: string; to?: string; id?: string; x?: number; z?: number; via?: string }) => {
+        if (e.kind === 'heading' && e.to && e.to !== 'unit') witnessList.set(e.ped, { state: 'heading', to: { kind: e.to as 'callbox' | 'payphone', x: e.x ?? 0, z: e.z ?? 0 } });
+        else if (e.kind === 'calling') { const w = witnessList.get(e.ped); if (w) w.state = 'calling'; }
+        else if (e.kind === 'silenced' || e.kind === 'panicked') witnessList.delete(e.ped);
+      });
+      x.g.on('reportFiled', () => { for (const [id, w] of witnessList) if (w.state === 'calling') witnessList.delete(id); });
+      // outfit changes show on the lead (gameplay dcca29f4: `look` pieces; older sets by name)
+      x.g.on('wear', (e: { lead: string; wardrobeSet?: string; look?: { garment: string; colour: string }[] }) => {
+        if (e.lead !== party.activeId) return;
+        const b = body as unknown as { setLook?(l: unknown): void; setWardrobe?(s: string): void };
+        if (e.look?.length && b.setLook) b.setLook(e.look); else if (e.wardrobeSet) b.setWardrobe?.(e.wardrobeSet);
+      });
       x.g.on('money', (e: { lead: string; delta: number }) => uiEvents.emit('money', { lead: e.lead as never, delta: e.delta / 100, cash: cashOf(e.lead, 0) }));
       x.g.on('notice', (e: { kind: string; receipt?: unknown }) => { if (e.kind === 'receipt' && e.receipt) uiEvents.emit('receipt', e.receipt as never); });
       if (params.get('tune') === '1') void import('./gameplay/scene/TuningPanel').then((m) => m.mountTuningPanel(x.g, (text) => uiEvents.emit('notify', { kind: 'toast', text })));
@@ -522,6 +544,7 @@ async function main() {
   const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = 'onfoot'; };
   let cineActors: ReturnType<typeof charactersActors> | null = null;
   let cineInterior = false; // a cutscene that names its interior streams interiors around its camera
+  const witnessList = new Map<string, { state: 'heading' | 'calling'; to: { kind: 'callbox' | 'payphone'; x: number; z: number } }>();
   const host: UiHost = {
     input, saves, streets, baseUrl: import.meta.env.BASE_URL, heroes: world.manifest.heroes,
     player: () => { const p = mode === 'onfoot' ? body.object.position : camera.position; return { x: p.x, z: p.z, yaw: mode === 'onfoot' ? orbit.yaw : fly.yaw, heading: mode === 'onfoot' ? player.heading : fly.yaw, speed: driving?.car ? driving.car.v.speed : mode === 'onfoot' ? Math.hypot(player.vel.x, player.vel.z) : 0, inVehicle: !!driving?.driving, lead: party.activeId }; },
@@ -530,6 +553,15 @@ async function main() {
     health: () => gp?.health() ?? { hp: 100, max: 100, injuries: [], stamina: 1, staminaMax: 1, heatExhaustion: 0 },
     inventory: (lead = party.activeId) => { const l = party.leads.get(lead) ?? party.active; return { lead: l.id, cash: cashOf(l.id, l.money), savings: gp ? gp.g.inv.ensure(l.id).savings / 100 : 0, outfit: { name: 'Everyday clothes', hides: 'jacket', description: '' }, items: gp ? (gp.g.inv.of(l.id) as { items: { id: string; qty: number }[] }).items.map((it) => { const g = gp!.g as unknown as { reg: { items: Map<string, { name: string; kind: string }> }; displayName(id: string, f?: string): string }; const d = g.reg.items.get(it.id); return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, state: 'hidden' as const }; }) : [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
+    witnesses: () => {
+      const port = (gp?.g as unknown as { port?: { ped(id: string): { x: number; y: number; z: number } | undefined } } | undefined)?.port;
+      const out = [];
+      for (const [id, w] of witnessList) {
+        const p = port?.ped(id); if (!p) continue;
+        out.push({ id, x: p.x, y: p.y, z: p.z, state: w.state, to: { kind: w.to.kind, x: w.to.x, y: heightAt(w.to.x, w.to.z), z: w.to.z } });
+      }
+      return out;
+    },
     // shops on gameplay (bc6518e): clothing store, pistol permit, garage (UI 31bcb94b); gameplay owns the rules
     get clothing() {
       const g = gp?.g as unknown as Record<string, (...a: unknown[]) => unknown> | undefined; if (!g?.clothingView) return undefined;
@@ -606,7 +638,19 @@ async function main() {
       const r = view.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     },
     // touch combat (UI TouchLayout reads it each frame): gameplay's verbs through UI's adapter once gameplay is up
-    get touch() { return gp ? (touchHost ??= gameplayTouch(gp.g as never, (x, y, z) => host.project!(x, y, z))) : undefined; },
+    // + crouch (UI 3e4291cd): the Crouch button shows in a stealth context or while crouched; photo waits for a photo objective
+    get touch() {
+      if (!gp) return undefined;
+      if (!touchHost) {
+        const g = gp.g as unknown as { stealth?: { active?: boolean } };
+        touchHost = Object.assign(gameplayTouch(gp.g as never, (x, y, z) => host.project!(x, y, z)), {
+          stealthy: () => !!g.stealth?.active || player.crouched,
+          crouch: () => { player.crouched = !player.crouched; },
+          crouched: () => player.crouched,
+        });
+      }
+      return touchHost;
+    },
     freezePlayer: (f) => { frozen = f; },
     playerVisible: (v) => { body.object.visible = v; },
     commit: (cue, data) => {
@@ -638,6 +682,7 @@ async function main() {
       clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }),
       state: () => narrativeState as never,
       setObjective: (o) => { objective = o; },
+      groundY: (x, z) => heightAt(x, z),
       // one wallet (gameplay request 16): mission pay goes to gameplay's inventory, which every shop/bribe spends
       addMoney: (cents) => { if (gp) gp.g.inv.addMoney(party.activeId, cents, 'mission'); else pendingPay.push([party.activeId, cents]); },
       waitTo: (t) => setTime(t),

@@ -894,3 +894,29 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - Audio elevator sounds (audio 0e00dc5).
   - Narrative's E17 display names (sharp-maxwell): Grand Central Terminal, Chrysalis Building, Pershing Square, Pan Amity Building.
 - Nothing here forces an architecture or scope decision.
+
+## Requests check, 2026-12-02 22:45 (with the merge batch)
+- **Vehicles 13 (post-merge checks):**
+  - **KTX2: SHIPPED.** `createVehicleFactory({ quality, renderer })`, and the first car waits on `await vf.ready`.
+  - **Wet mask, `setRoadWetness` and `setCabinDaylight(0)`: ACCEPTED, Phase 3c.** These land with HDRI-per-weather and probes, the next engine step. The wet mask comes from the weather's puddle map, which doesn't exist yet.
+  - **Night lights:** the clustered-light API (a `LightCandidate` hand-off) is not designed yet. Your `CarLightPool` stays as-is until then.
+- **Vehicles 12 (analog pedals): ACCEPTED-PARTIAL.** `Driving` already reads the UI pedals. Adopting `DriverAssist.apply` per fixed step is in the next driving pass.
+- **Interiors 13 (light records for PBR/probes): ACCEPTED, Phase 3c probes.**
+  - `shade` becomes a spot type in the light importer: 23° full, 45° cut, 3% spill.
+  - Please tag the shadowed lights explicitly with `LightOut.shadow?: true`, at most 2 per cell. The engine falls back to the 2 brightest `shade`/`bulb` lights when none are tagged.
+  - `BuiltInterior.haze` becomes per-interior height-less fog in the PBR interior path.
+- **Interiors 12 (below-grade cut-outs): ACCEPTED, unchanged.** Queued after probes; the `underground` cell flag is accepted as proposed.
+- **Audio 17–20 (prewarm, skid surface and gears, driver's seat and pedals, `audio.say` for witness and shop lines): ACCEPTED, next wiring pass.** Audio's second "18" (skid surface) is logged here as **audio 18b**, since 18 is the interior id, which has already SHIPPED.
+- **SHIPPED in this batch (from cross-session asks, not ENGINE_REQUESTS):**
+  - Gameplay's combat-objective driver: MissionRuntime `combatBegin`, `combatState` and `combatEnd`. The anchor is the objective's place, else the player; protect_down fails the mission.
+  - `teach` and `taught` events go to UI `teach`; the objective event carries `hint` and `teach`.
+  - Witnesses feed `host.witnesses()`.
+  - Touch gets `stealthy`, `crouch` and `crouched`.
+  - `wear` calls `setLook` (falling back to `setWardrobe`).
+  - Interiors `setWorldState` reads narrative flags and mission states.
+  - Sim `setView` was already called every frame (main.ts, before `sim.update`).
+- **ACCEPTED, not wired yet:**
+  - UI cutscene-set ped clearing: a `host.cutsceneSet({center, radius, corridor})` hook drives a sim ped mask. It hides peds rather than despawning them.
+  - Flat art slots (`ny: 1`, `yaw`).
+  - The photo objective.
+- Nothing here forces an architecture or scope decision.

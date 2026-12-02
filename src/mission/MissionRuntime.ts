@@ -29,7 +29,7 @@ export interface MissionDef {
   rewards?: { money?: number; setFlags?: string[]; unlock?: string[] };
   locations?: string[];
 }
-export interface Objective { hint?: string; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[] }
+export interface Objective { hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[] }
 export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; choices?: { text: string; goto?: string; setFlags?: string[]; confirm?: string }[] }
 export type Status = 'locked' | 'available' | 'active' | 'done' | 'failed';
 export interface NarrativeState {
@@ -58,7 +58,7 @@ export interface MissionHost {
   say(line: DialogueLine, script: string): Promise<void>;
   /** last: who just spoke and what they said (UI's choice screen leads with it) */
   choose(prompt: string | undefined, choices: { id: string; text: string; confirm?: string }[], last?: { speaker?: string; line?: string }): Promise<string>;
-  objective(o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string } | null): void;
+  objective(o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null): void;
   notify(text: string): void;
   discover(placeId: string, notify: 'silent' | 'toast', mission: string): void;
   missionEnd(e: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[] }): void;
@@ -78,6 +78,10 @@ export interface MissionHost {
   /** sneak / disguise objectives (gameplay stealthFromObjective + beginStealth); the zone is the objective's place */
   stealthBegin?(o: Objective, zone: { id: string; x: number; z: number; r: number } | null, missionId: string): void;
   stealthEnd?(): void;
+  /** gameplay's combat-objective driver (d005b28a): spawn the squad at the anchor, poll, tear down on leave */
+  combatBegin?(o: Objective, at: { x: number; z: number } | null): boolean;
+  combatState?(): { done: boolean; failed: string | null } | null;
+  combatEnd?(): void;
   /** gameplay retry (request 20): a checkpoint at mission start, cleared on pass; mid-objective saves gameplay throttles */
   checkpoint?(): void;
   clearCheckpoint?(): void;
@@ -89,7 +93,7 @@ export interface MissionHost {
 
 const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return (h % 24) * 60 + (m || 0); };
 const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b = hm(w[1]); return a <= b ? min >= a && min < b : min >= a || min < b; };
-const PLACEHOLDER = new Set(['combat', 'photo']);
+const PLACEHOLDER = new Set(['combat', 'photo']); // combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
   active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number } | null = null;
@@ -187,7 +191,7 @@ export class MissionRuntime {
     const who = (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : undefined;
     if (who?.startsWith('char.') && this.host.companion) this.releaseCompanion = this.host.companion(who);
     const tgt = this.where(o.route?.length ? o.route[0] : o.to ?? o.at ?? o.marker);
-    this.host.objective({ text: o.text ?? '', target: tgt ? { x: tgt.x, z: tgt.z, label: tgt.name } : undefined, mission: a.def.id, hint: o.hint });
+    this.host.objective({ text: o.text ?? '', target: tgt ? { x: tgt.x, z: tgt.z, label: tgt.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach });
     // repeatable side pieces: the first dialogue rotates through the pool by visit (gameplay rotate)
     let script = o.script;
     const pool = a.def.repeatable?.rotate;
@@ -200,6 +204,7 @@ export class MissionRuntime {
   private next() {
     const a = this.active; if (!a) return;
     const o = this.current(); if (o && (o.type === 'sneak' || o.type === 'disguise')) this.host.stealthEnd?.();
+    if (o?.type === 'combat' && this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
     a.idx++; this.enter();
   }
 
@@ -215,7 +220,7 @@ export class MissionRuntime {
         a.leg = leg + 1;
         if (a.leg >= o.route.length) { this.next(); return; }
         const nx = this.where(o.route[a.leg]);
-        this.host.objective({ text: o.text ?? '', target: nx ? { x: nx.x, z: nx.z, label: nx.name } : undefined, mission: a.def.id, hint: o.hint });
+        this.host.objective({ text: o.text ?? '', target: nx ? { x: nx.x, z: nx.z, label: nx.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach });
       }
       return;
     }
@@ -236,6 +241,15 @@ export class MissionRuntime {
       case 'enter_vehicle': done = p.inCar; break;
       case 'sneak': case 'disguise': done = tgt ? near(o.radius ?? 12) : a.t > 3; break;
       case 'deliver': case 'follow': case 'escort': case 'chase': case 'evade': done = tgt ? near(o.radius ?? 20) : a.t > 3; break;
+      case 'combat':
+        if (this.host.combatBegin) {
+          if (!this.combatLive) this.combatLive = this.host.combatBegin(o, tgt ? { x: tgt.x, z: tgt.z } : null);
+          const cs = this.combatLive ? this.host.combatState?.() : null;
+          if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ?? 'They'} went down` : 'Failed'); return; }
+          done = !!cs?.done || !this.combatLive && a.t > 3; // a squad that couldn't spawn never blocks the mission
+          break;
+        }
+        done = tgt ? near(o.radius ?? 25) : a.t > 3; if (done) a.skipped++; break;
       default:
         if (PLACEHOLDER.has(o.type)) { done = tgt ? near(o.radius ?? 25) : a.t > 3; if (done) a.skipped++; }
         else done = a.t > 3; // unknown type: never hard-block a mission
@@ -271,6 +285,7 @@ export class MissionRuntime {
   fail(reason: string) {
     const a = this.active; if (!a) return;
     const cur = this.current(); if (cur && (cur.type === 'sneak' || cur.type === 'disguise')) this.host.stealthEnd?.();
+    if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
     const cps = a.def.checkpoints ?? [], reached = a.def.objectives.slice(0, a.idx + 1).map((o) => o.id).filter((id) => cps.includes(id));
     this.host.state().missions[a.def.id] = 'available';
     this.host.missionEnd({ result: 'failed', title: a.def.title, reason, lines: this.host.missionLines?.() });
@@ -282,6 +297,7 @@ export class MissionRuntime {
     this.lastFailed = a.def.id;
   }
   private lastFailed: string | null = null;
+  private combatLive = false;
   private retrying = false;
   /**
    * Retry the mission that just failed (UI's Retry): at gameplay's mid-objective save when there is one (objective id +
