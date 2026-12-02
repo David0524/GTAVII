@@ -40,7 +40,10 @@
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m01_prow",
-      "text": "Meet Mayhew at the Flatiron"
+      "text": "Meet Mayhew at the Flatiron",
+      "teach": [
+        "talk"
+      ]
     },
     {
       "id": "o2",
@@ -61,7 +64,12 @@
         "dlg.m01_walk_c"
       ],
       "fallback": "Chain of goto objectives at each route point, each starting its leg's dialogue on arrival (ENGINE_REQUESTS 4)",
-      "text": "Walk up Broadway with Mayhew"
+      "text": "Walk up Broadway with Mayhew",
+      "teach": [
+        "move",
+        "look",
+        "alt_talk"
+      ]
     },
     {
       "id": "o3",
@@ -73,8 +81,7 @@
       "id": "o4",
       "type": "enter_interior",
       "marker": "interior.corwin_lobby",
-      "text": "Get to the Corwin, W 31st St",
-      "requireNoHeat": true
+      "text": "Get to the Corwin, W 31st St"
     },
     {
       "id": "o5",
@@ -87,7 +94,10 @@
       "type": "wait",
       "until": "23:00",
       "at": "interior.corwin_lobby",
-      "text": "Take the night desk at 11 p.m."
+      "text": "Use the desk to wait for 11 p.m.",
+      "teach": [
+        "wait"
+      ]
     },
     {
       "id": "o7",
@@ -101,14 +111,88 @@
       ],
       "nonLethalAllowed": true,
       "text": "Stop the stick-up at the desk",
-      "tutorial": "melee + disarm; a witness runs for the Broadway call box (police intro)",
-      "note": "Cops among the targets are ordinary killable police (heat only)."
+      "tutorial": "melee + disarm (a heavy blow into a staggered gunman knocks the gun out)",
+      "note": "Cops among the targets are ordinary killable police (heat only).",
+      "teach": [
+        "melee",
+        "heavy",
+        "disarm"
+      ]
+    },
+    {
+      "id": "o7b",
+      "type": "chase",
+      "target": "npc.sro_resident",
+      "catchDistanceM": 3,
+      "vehicleAllowed": false,
+      "text": "Stop Mr. Lefkowitz, or let him call",
+      "witness": {
+        "name": "Mr. Lefkowitz",
+        "from": "interior.corwin_lobby",
+        "to": "the red police call box, Broadway & W 31st St",
+        "head": "about 15 m start; walks fast, can't run (slippers). Reaches the box in about 25 s.",
+        "resolve": [
+          "catch",
+          "intimidate",
+          "payWitness",
+          "let_go"
+        ],
+        "onStopped": {
+          "setFlags": [
+            "flag.m01_witness_stopped"
+          ],
+          "note": "No report, no heat. He goes back in grumbling."
+        },
+        "onCalled": {
+          "setFlags": [
+            "flag.m01_witness_called"
+          ],
+          "heat": 1,
+          "report": "The night clerk at the Corwin, W 31st St. Desk jacket, dark trousers. Struck a man.",
+          "note": "A radio car rolls up Broadway about 20 s later and collects the stick-up man off the sidewalk; its cone sweeps the Corwin's glass. Stay out of the cone until it turns onto 32nd (first heat lesson; the engine's 'Lose the police' gate before o8 does the rest)."
+        },
+        "lines": {
+          "start": [
+            "char.odessa_pruitt",
+            "Mr. Arce! Lefkowitz is running for the call box!"
+          ],
+          "run": [
+            "npc.sro_resident",
+            "Police! I'm getting the police! In my own lobby!"
+          ],
+          "intimidate": [
+            "char.teddy_arce",
+            "Go back to bed, Mr. Lefkowitz. Nobody saw anything."
+          ],
+          "payWitness": [
+            "char.teddy_arce",
+            "Here. Buy yourself new slippers. You were asleep."
+          ],
+          "caught": [
+            "npc.sro_resident",
+            "All right! All right! I was going for the newspaper."
+          ],
+          "called": [
+            "npc.sro_resident",
+            "Yes, the Corwin. The night man hit him. Hit him good."
+          ]
+        }
+      },
+      "onLose": {
+        "note": "Not a fail. If he reaches the box, onCalled applies and the mission goes on."
+      },
+      "note": "Gameplay audit fix 1: the police mechanic is played, not told. UI marks the witness and the box (gameplay `witness {kind: 'heading'}`). Intimidate and payWitness are gameplay's verbs, offered on the context button when the player closes in.",
+      "teach": [
+        "witness",
+        "sprint",
+        "heat"
+      ]
     },
     {
       "id": "o8",
       "type": "dialogue",
       "script": "dlg.m01_stickup_after",
-      "text": "Deal with the witness and the call box",
+      "text": "Back behind the desk",
       "requireNoHeat": true
     }
   ],
@@ -152,7 +236,9 @@
   "archetypes": [
     "npc.wholesaler",
     "npc.park_sleeper",
-    "npc.evening_commuter"
+    "npc.evening_commuter",
+    "npc.stickup_man",
+    "npc.sro_resident"
   ],
   "vehicles": [],
   "locations": [

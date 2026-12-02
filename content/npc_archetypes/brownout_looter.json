@@ -23,5 +23,12 @@
   },
   "barks": "barks.street_tough",
   "scripted": true,
-  "note": "M15 only."
+  "note": "M15 only.",
+  "combat": {
+    "weapon": "item.bat",
+    "hp": 90,
+    "nerve": 0.2,
+    "surrender": true,
+    "style": "Opportunist in the dark: breaks off the moment he's resisted."
+  }
 }

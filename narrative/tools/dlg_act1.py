@@ -139,7 +139,7 @@ S("dlg.m06_payout_table", "M6 o1. Sunday, the Arden's lobby bar. Rita behind the
   (D, "brisk", "Rule one: I don't hold money I can't count. Rule two: I count everything."),
   (D, "brisk", "Twenty women, five dollars a week, one woman a month takes the pot. Claudette's month."),
   (TIN, "funny", "Del, that cop's so cheap he tips in subway tokens. I'm short this week."),
-  (D, "noticing", "You're short and you're wearing powder on your cheek in July. Who did that?"),
+  (D, "noticing", "Two dollars short, and powder on your cheek in July. Who did that, honey?"),
   (TIN, "deflecting", "The door. The door did it. Big mean door. Can we do the money?"),
   (D, "brisk", "We do the money. Then we talk about the door."))
 S("dlg.m06_claudette", "M6 o3. Hotel Pennsylvania staff entrance, W 33rd St. Claudette in her uniform.",
@@ -238,7 +238,7 @@ S("dlg.m09_envelope", "M9 o4. Royal Cafeteria, Eighth & 40th. The woman in the o
   C(ch("Count it in front of her.", "l_count", setRelationships=rel(T, D, -1)),
     ch("Take it without counting.", "l_trust", setRelationships=rel(T, D, 1))),
   {"id": "l_count", "speaker": D, "emotion": "cold", "text": "Go ahead. Count. I'll time you.", "goto": "l_end"},
-  {"id": "l_trust", "speaker": D, "emotion": "surprised", "text": "You didn't count. Either you're stupid or you're something else.", "goto": "l_end"},
+  {"id": "l_trust", "speaker": D, "emotion": "surprised", "text": "You didn't count. Lord. Either you're a fool or something I haven't met yet.", "goto": "l_end"},
   {"id": "l_end", "speaker": T, "emotion": "tired", "text": "Happy Fourth of July, Miss…"},
   {"id": "l_end2", "speaker": D, "emotion": "cool", "text": "Moore. Delphine Moore. Go on. Your sergeant's waiting."})
 S("dlg.m09_ambush", "M9 o7. 8th Ave & W 35th St. Delphine, tailing, sees two men step out of a doorway at Teddy.",
@@ -249,7 +249,7 @@ S("dlg.m09_ambush", "M9 o7. 8th Ave & W 35th St. Delphine, tailing, sees two men
   (T, "startled", "Penn Station. Eighth Avenue doors. Go!"))
 S("dlg.m09_concourse", "M9 o10. Penn Station concourse, under the Garden. Fireworks thud far away. They catch their breath.",
   (T, "breathless", "They came for the envelopes. Your fifty's in here."),
-  (D, "breathless", "Lonnie wants your job. Brannock wants you to look weak. Congratulations."),
+  (D, "breathless", "Lonnie wants your job, Brannock wants you weak. Two men, one of you. Congratulations."),
   (D, "dry", "I followed you eleven blocks. I wanted to see where my fifty sleeps."),
   (T, "dry", "Now you know. Thirty-First and Eighth, in a sergeant's glove box."),
   C(ch("Give her back her fifty.", "l_give", setFlags=["flag.teddy_returned_tax"], setRelationships=rel(T, D, 2)),
@@ -262,11 +262,14 @@ S("dlg.m09_concourse", "M9 o10. Penn Station concourse, under the Garden. Firewo
   {"id": "l_end2", "speaker": T, "emotion": "warm", "text": "Teddy. Happy Fourth, Delphine."})
 
 # ---------------- COMBAT REWORK additions (26 Nov 2026)
-S("dlg.m01_stickup_after", "M1 o8. After the stick-up at the desk. A resident ran for the police call box on Broadway.",
-  (ODE, "shaken", "Mr. Arce. Mr. Lefkowitz ran for the call box. In his slippers."),
-  (T, "inner", "Call box on the corner. Somebody gives a description. A report gets written. Mine."),
-  (T, "flat", "He was a trucker out of work, Mrs. Pruitt. He'll sleep it off at Midtown Central."),
-  (ODE, "dry", "And you'll sleep it off behind the glass. Here. The master keys. Manny forgot them."))
+S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b). Branches on whether Lefkowitz reached the call box.",
+  {"id": "l1", "speaker": ODE, "emotion": "shaken", "text": "Mr. Lefkowitz made the call box. In his slippers. He's proud of himself.", "if": "flag.m01_witness_called"},
+  {"id": "l2", "speaker": T, "emotion": "inner", "text": "Call box on the corner. Somebody gives a description. A report gets written. Mine.", "if": "flag.m01_witness_called"},
+  {"id": "l1s", "speaker": ODE, "emotion": "dry", "text": "You caught Mr. Lefkowitz in his slippers. He'll tell it at breakfast instead.", "if": "flag.m01_witness_stopped"},
+  {"id": "l2s", "speaker": T, "emotion": "inner", "text": "No call box, no description, no report. Tonight. A witness is a clock.", "if": "flag.m01_witness_stopped"},
+  {"id": "l3", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. He'll sleep it off at Midtown Central.", "if": "flag.m01_witness_called"},
+  {"id": "l3s", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. I put him on the crosstown bus. Minus the gun.", "if": "flag.m01_witness_stopped"},
+  {"id": "l4", "speaker": ODE, "emotion": "dry", "text": "And you'll sleep it off behind the glass. Here. The master keys. Manny forgot them."})
 S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 'movers' have been thrown down the stairs.",
   (HOL, "cheerful", "Shipmate! Two of 'em! Like the old days in Marseille!"),
   (T, "breathless", "They said they were moving your furniture, Mr. Hollis."),

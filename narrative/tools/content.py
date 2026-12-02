@@ -111,6 +111,16 @@ def main():
             for f in o.get("onComplete", {}).get("setFlags", []): flag_ok(ow + " onComplete", f)
             rel_ok(ow, o.get("onComplete", {}).get("relationships"))
             if o["type"] not in OBJ_TYPES: E(f"{ow}: unknown objective type {o['type']}")
+            if "teach" in o:
+                from onboarding import VERBS as _V
+                for v in o["teach"]:
+                    if v not in _V: E(f"{ow}: teach verb {v} unknown")
+            if o.get("witness"):
+                for kk in ("onStopped", "onCalled"):
+                    for f in o["witness"].get(kk, {}).get("setFlags", []): flag_ok(ow + " witness", f)
+                for kk, (spk, line) in o["witness"].get("lines", {}).items():
+                    if len(line) > 90: E(f"{ow}: witness line {kk} > 90 chars")
+                    if spk.startswith("char.") and spk not in cast: E(f"{ow}: witness speaker {spk} unknown")
             t = o.get("text", "")
             if not t: E(f"{ow}: missing objective text")
             if len(t) > OBJ_TEXT_MAX: E(f"{ow}: objective text {len(t)} chars > {OBJ_TEXT_MAX}: {t}")

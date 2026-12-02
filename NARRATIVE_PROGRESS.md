@@ -1050,3 +1050,47 @@ ChatGPT image prompts if necessary for signs, branding, etc".
     - Rule numbering made unique: six, eleven and twenty were each used twice.
     - Three exposition lines cut to subtext.
     - New callbacks: "cash, not coffee"; "park on Thirty-Fifth"; the radio in the '71 car.
+
+## Dialogue craft — pass 2 (Delphine non-rule lines + Nick follow-up)
+- 12 Delphine lines rewritten so they stop leaning on her Rule lines: her voice now comes through care disguised as audit ("Two dollars short, and powder on your cheek in July. Who did that, honey?").
+- **Fresh blind test** on 45 lines that were never sampled before: 35/45 overall. Delphine 12/15 (8/15 before this pass), Teddy 14/15, Nick 9/15.
+- The first retest (39/45) reused the same sample, and that flattered Nick at 15/15. On fresh lines Nick reads generic.
+- 9 follow-up lines target his misses (Greek idiom, money/weather metaphors, debt), plus Teddy's one miss.
+- These follow-up lines have **not** been blind-tested yet.
+- 20 line ids changed in this pass; audio re-render list was sent.
+- **Third fresh blind test (Nick-focused).** Sample: 15 unused Nick lines plus 15 unused decoys.
+  - Nick 14/15, Teddy 7/8, Delphine 6/7: 27/30 overall.
+  - Nick clears the 12/15 bar, so no wider pass is needed.
+  - Caveat: the tester guessed Nick exactly 15 times, so the Nick-heavy mix may have nudged them.
+  - Nick's miss: "Nobody told me there were people in it. Now somebody has." (m30_odessa l_end).
+
+## First-hour onboarding (gameplay audit, docs/gameplay_onboarding_audit.md)
+New post-pass narrative/tools/onboarding.py, hooked after pacing in conventions.apply.
+
+**Mission 1 changes:**
+- **o7b, new: the witness beat is now played.**
+  - The beat: Lefkowitz runs for the Broadway call box. The player can catch him, intimidate him, pay him, or let him call.
+  - If he calls: heat 1, a precinct report goes in, and a radio car collects the stick-up man. The engine's 'Lose the police' gate before o8 then teaches heat.
+  - If he's stopped: no report.
+  - dlg.m01_stickup_after branches on flag.m01_witness_called / flag.m01_witness_stopped.
+- **o4:** no longer requires heat to be clear.
+- **o6 (and M2 o7):** the objective now reads "Use the desk to wait for 11 p.m."
+
+**Other missions:**
+- Combat archetypes added to M1, M2 and M4's archetype lists.
+- M4's mobile note no longer promises a "held button" for racks.
+
+**`teach: [verb]` on the objectives that introduce a verb:**
+- M1: talk, move/look/alt_talk, wait, melee/heavy/disarm, witness/sprint/heat
+- M3: enter_car, drive
+- M4: follow
+- M5: crouch, photo
+- M9 o8b: lock_on, cover
+
+content.py validates teach verbs and witness flags/lines.
+
+**Combat stats:** every combat archetype now has a `combat` block {weapon, hp, nerve, surrender, style}, written by build_archetypes.
+
+**Shops:** shops.json now carries `keeper` + `greeting` for all 11 shops.
+
+**Not done:** the optional 60-second drive in M1/M2. M1's walk up Broadway is the story's opening beat, and Teddy has no car until Delroy's cab in M3. Driving stays at about 0:28.
