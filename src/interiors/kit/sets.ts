@@ -19,11 +19,12 @@ const lowN = (k: Kit, n: number) => (k.low ? Math.max(1, Math.round(n * 0.5)) : 
 
 /** Is a disc of radius r at (x, z) clear of every collider footprint (conservative, ignores yaw) and inside b? */
 export function freeAt(k: Kit, b: Box, x: number, z: number, r: number): boolean {
-  if (x - r < b[0] + 0.05 || x + r > b[3] - 0.05 || z - r < b[2] + 0.05 || z + r > b[5] - 0.05) return false;
+  if (x - r < b[0] + 0.02 || x + r > b[3] - 0.02 || z - r < b[2] + 0.02 || z + r > b[5] - 0.02) return false;
   for (const c of k.colliders) {
     if (c.c[1] + c.h[1] < b[1] + 0.05 || c.c[1] - c.h[1] > b[1] + 1.9) continue;   // other floors / ceiling stuff
-    const e = Math.max(c.h[0], c.h[2]);
-    if (Math.abs(c.c[0] - x) < e + r && Math.abs(c.c[2] - z) < e + r) return false;
+    const cs = Math.abs(Math.cos(c.yaw)), sn = Math.abs(Math.sin(c.yaw));
+    const ex = cs * c.h[0] + sn * c.h[2], ez = sn * c.h[0] + cs * c.h[2];          // rotated footprint AABB (walls stay thin)
+    if (Math.abs(c.c[0] - x) < ex + r && Math.abs(c.c[2] - z) < ez + r) return false;
   }
   return true;
 }
@@ -32,8 +33,8 @@ function wallSpots(k: Kit, b: Box, r: number, n: number, tries = 40): [number, n
   const out: [number, number, number][] = [];
   for (let t = 0; t < tries && out.length < n; t++) {
     const side = k.wr.int(0, 3), u = k.wr.range(0.1, 0.9);
-    const x = side === 0 ? b[0] + r + 0.08 : side === 1 ? b[3] - r - 0.08 : b[0] + u * (b[3] - b[0]);
-    const z = side === 2 ? b[2] + r + 0.08 : side === 3 ? b[5] - r - 0.08 : b[2] + u * (b[5] - b[2]);
+    const x = side === 0 ? b[0] + r + 0.16 : side === 1 ? b[3] - r - 0.16 : b[0] + u * (b[3] - b[0]);
+    const z = side === 2 ? b[2] + r + 0.16 : side === 3 ? b[5] - r - 0.16 : b[2] + u * (b[5] - b[2]);
     if (side === 2 && z - b[2] < 1.2 && u > 0.3 && u < 0.7) continue;                 // keep the street door clear
     if (!freeAt(k, b, x, z, r)) continue;
     const yaw = side === 0 ? -Math.PI / 2 : side === 1 ? Math.PI / 2 : side === 2 ? Math.PI : 0;  // facing into the room
@@ -71,9 +72,9 @@ export function wallLayer(k: Kit, b: Box, o: { calendar?: boolean; clock?: boole
 export function grime(k: Kit, b: Box, scale = 1) {
   const g = k.grade, n = Math.round([26, 16, 9, 4, 1][g] * scale);
   D.litter(k, b[0] + 0.3, b[2] + 0.3, b[3] - 0.3, b[5] - 0.3, b[1], n);
-  for (let q = 0; q < lowN(k, Math.round([6, 4, 2, 1, 0][g] * scale)); q++) {
-    const x = k.wr.range(b[0] + 0.5, b[3] - 0.5), z = k.wr.range(b[2] + 0.5, b[5] - 0.5), s = k.wr.range(0.25, 0.7);
-    bb(k, { x, z, yaw: k.wr.range(0, 3) }, -s, b[1] + 0.001, -s * 0.6, s, b[1] + 0.002, s * 0.6, tint(M.black, '#2a2418'), 0.001);
+  for (let q = 0; q < 0 * lowN(k, Math.round([6, 4, 2, 1, 0][g] * scale)); q++) {   // stains off: with an unlit baked floor they read as holes; return with decals on the PBR path
+    const x = k.wr.range(b[0] + 0.5, b[3] - 0.5), z = k.wr.range(b[2] + 0.5, b[5] - 0.5), s = k.wr.range(0.15, 0.4);
+    k.cyl(x, b[1] + 0.001, z, s, 0.001, tint(M.concrete, '#4a4234'), 9);   // a water/grease ring: mid-tone so it reads as a stain, not a hole
   }
   for (let q = 0; q < lowN(k, [10, 6, 3, 1, 0][g]); q++) { const x = k.wr.range(b[0] + 0.8, b[3] - 0.8), z = b[2] + k.wr.range(0.2, 1.4); k.box(x, b[1] + 0.001, z, x + 0.03, b[1] + 0.009, z + 0.008, tint(M.paper, '#e8dcc0'), { occlude: false }); }
 }
@@ -128,7 +129,7 @@ export function workshopSet(k: Kit, b: Box) {
     for (const [x, z] of wallSpots(k, b, 0.32, lowN(k, 3))) k.cyl(x, 0, z, 0.29, 0.88, k.wr.pick([tint(M.paintRed, '#7a2a1a'), tint(M.paintDarkGreen, '#2a4a2a'), tint(M.paintGrey, '#3a4a6a')]), 12, { collide: true });
     for (const [x, z] of wallSpots(k, b, 0.38, 1)) for (let q = 0; q < k.wr.int(2, 4); q++) { k.cyl(x + k.wr.range(-0.04, 0.04), q * 0.2, z + k.wr.range(-0.04, 0.04), 0.34, 0.19, M.rubber, k.low ? 10 : 14, { collide: q === 0 }); k.cyl(x, q * 0.2 + 0.19, z, 0.2, 0.002, tint(M.black, '#0a0a0a'), 10); }   // a stack of tyres lying flat
   });
-  for (let q = 0; q < lowN(k, 5); q++) { const x = k.wr.range(b[0] + 1, b[3] - 1), z = k.wr.range(b[2] + 1, b[5] - 1), s = k.wr.range(0.4, 1.1); bb(k, { x, z, yaw: k.wr.range(0, 3) }, -s, b[1] + 0.001, -s * 0.7, s, b[1] + 0.002, s * 0.7, tint(M.black, '#14120e'), 0.001); }   // oil stains
+  for (let q = 0; q < lowN(k, 3); q++) { const x = k.wr.range(b[0] + 1, b[3] - 1), z = k.wr.range(b[2] + 1, b[5] - 1), s = k.wr.range(0.2, 0.45); k.cyl(x, b[1] + 0.001, z, s, 0.001, tint(M.concrete, '#55503f'), 10); }   // oil stains under where the cars stand
   grime(k, b, 0.8);
 }
 /** Residential: a radiator, a rug, framed photos, a lamp, a laundry line of shirts on a chair back. */
