@@ -22,3 +22,5 @@ shots/cine/interiors/
 shots/cine/**/*.log
 tools/textures/scratch/
 tools/textures/masters/
+shots/board/
+shots/board_cine.png

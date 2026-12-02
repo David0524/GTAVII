@@ -55,7 +55,9 @@ export interface HeatView {
   description?: string; // the overheard description
 }
 
-export interface ObjectiveView { text: string; target?: { x: number; z: number; label?: string }; mission?: string }
+/** hint: narrative's period-voice hint ("Seventh runs downtown."), shown under the objective for 8 s when it starts;
+ *  teach: verbs this objective introduces (the touch help cards key to the story beat). */
+export interface ObjectiveView { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] }
 
 export interface ShopItem { id: string; name: string; price: number; kind: ItemView['kind']; size: Conceal; note?: string; stock?: number; illegal?: boolean }
 export interface ShopView { id: string; name: string; kind: 'diner' | 'clothes' | 'pawn' | 'fence' | 'hardware' | 'newsstand' | 'liquor' | 'sporting'; keeper: string; greeting: string; items: ShopItem[]; buys?: string[]; open: boolean }
@@ -226,6 +228,9 @@ export interface UiHost {
   missionMarkers?(): { id: string; title: string; x: number; z: number; window?: [string, string]; lead?: string; blurb?: string }[];
   on<K extends keyof UiEvents>(k: K, cb: (e: UiEvents[K]) => void): () => void;
   camera?: CameraHost;
+  /** gameplay `witness` (heading / calling / filed) resolved to positions: someone running to report you, and where to.
+   *  Empty once each has filed or been dealt with. */
+  witnesses?(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; y?: number; z: number } }[];
   /** A cutscene's interior: build it (resolves when resident) and stream interiors around the cutscene camera until
    *  called with null. Scenes without one leave interiors streaming around the player. */
   cutsceneInterior?(id: string | null): Promise<void>;
@@ -307,6 +312,13 @@ export interface TouchHost {
   /** On foot: tap draws or holsters (gameplay remembers the last gun); hold opens the UI's weapon selector. */
   drawWeapon?(): void;
   handbrake?(on: boolean): void;
+  /** A `photo` objective is active (M5): the touch layout shows a camera button; takePhoto() frames and shoots. */
+  photoReady?(): boolean;
+  takePhoto?(): void;
+  /** A stealth context (a tail, a sneak): the touch layout shows Crouch; crouch() toggles it, crouched() reads it. */
+  stealthy?(): boolean;
+  crouch?(): void;
+  crouched?(): boolean;
   horn?(on: boolean): void;
   driveBy?(on: boolean): void;
   /** Settings the touch layer forwards: gameplay.setContext/setAssist, vehicles' DriverAssist. */

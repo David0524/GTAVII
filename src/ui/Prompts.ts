@@ -8,13 +8,16 @@ import { settings } from '../settings/Settings';
 
 type Style = 'xbox' | 'playstation' | 'keyboard' | 'touch';
 
-const PAD_LABEL: Partial<Record<ButtonAction, { xbox: string; ps: string }>> = {
+// 'crouch' is named before the engine's Input (058edc29) lands on this branch
+const PAD_LABEL: Partial<Record<ButtonAction | 'crouch', { xbox: string; ps: string }>> = {
+  crouch: { xbox: '→', ps: '→' },
   sprint: { xbox: 'L3', ps: 'L3' }, jump: { xbox: 'A', ps: 'cross' }, use: { xbox: 'Y', ps: 'triangle' },
   confirm: { xbox: 'A', ps: 'cross' }, back: { xbox: 'B', ps: 'circle' }, photo: { xbox: 'R3', ps: 'R3' },
   map: { xbox: 'VIEW', ps: 'CREATE' }, pause: { xbox: 'MENU', ps: 'OPTIONS' }, hud: { xbox: 'D-UP', ps: 'D-UP' },
   rise: { xbox: 'RT', ps: 'R2' }, sink: { xbox: 'LT', ps: 'L2' }, tabPrev: { xbox: 'LB', ps: 'L1' }, tabNext: { xbox: 'RB', ps: 'R1' },
 };
-const KEY_LABEL: Partial<Record<ButtonAction, string>> = {
+const KEY_LABEL: Partial<Record<ButtonAction | 'crouch', string>> = {
+  crouch: 'CTRL',
   sprint: 'SHIFT', jump: 'SPACE', use: 'F', confirm: 'ENTER', back: 'ESC', photo: 'P', map: 'M', pause: 'ESC', hud: 'F3', rise: 'E', sink: 'Q', tabPrev: '[', tabNext: ']',
 };
 const XBOX_COLORS: Record<string, string> = { A: '#5fb548', B: '#d9473b', X: '#3f7fd6', Y: '#e8b92e' };

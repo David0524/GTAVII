@@ -92,6 +92,12 @@ async function main() {
     } else if (outcome.startsWith('hospital')) host.emit('wasted', { lead, hospital: { id: 'hosp.st_vincents', name: 'St. Vincent\'s Hospital, Seventh Avenue' }, bill: 18450, paid: 6120, debt: 9330, writtenOff: 3000, hoursLost: 6, checkpoint: outcome === 'hospitalRetry' });
     else if (outcome === 'released') host.emit('released', { lead, precinct: 'pct.midtown_south', how: 'night', cents: 3820, finePaid: 5000, hoursLost: 9, propertyBack: false, at: { id: 'pct.midtown_south', name: 'Midtown South Precinct, W 35 St' } });
   }, 500);
+  // ?teach=verb (help card), ?hint=1 (objective hint), ?witness=1 (a witness running for the box), ?photo=1 / ?stealth=1 (touch buttons)
+  const teach = q.get('teach'); if (teach) setTimeout(() => host.emit('teach', { verb: teach }), 400);
+  if (q.get('hint') === '1') host.obj = { text: 'Take the fare to Penn Station', target: { x: 18, z: -240, label: '7 Av & W 33 St' }, mission: 'The Rules', hint: 'Seventh runs downtown. Cut over on 23rd, it\'s two-way.' };
+  if (q.get('witness') === '1') host.witnessList = [{ id: 'ped.w1', x: innerWidth * 0.58, y: innerHeight * 0.5, z: 0, state: q.get('calling') ? 'calling' : 'heading', to: { kind: 'callbox', x: innerWidth * 0.78, y: innerHeight * 0.44, z: 0 } }];
+  if (q.get('photo') === '1') host.photoObjective = true;
+  if (q.get('stealth') === '1') host.stealthCtx = true;
   const mEnd = q.get('mission');
   if (mEnd) setTimeout(() => host.emit('missionEnd', mEnd === 'fail'
     ? { result: 'failed', title: 'Walk with Me', reason: 'Mayhew got into a cab without you.' }

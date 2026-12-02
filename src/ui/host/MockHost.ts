@@ -455,7 +455,16 @@ export class MockHost implements UiHost {
     horn: (on) => this.touchLog.push(`horn:${on}`),
     driveBy: (on) => this.touchLog.push(`driveby:${on}`),
     configure: (c) => this.touchLog.push(`configure:${c.fireMode}/${c.aimAssist}/${c.autoAccelerate}`),
+    photoReady: () => this.photoObjective,
+    takePhoto: () => this.touchLog.push('photo'),
+    stealthy: () => this.stealthCtx,
+    crouch: () => { this.crouching = !this.crouching; this.touchLog.push(`crouch:${this.crouching}`); },
+    crouched: () => this.crouching,
   };
+  photoObjective = false; stealthCtx = false; crouching = false;
+  /** Lab only: witnesses in screen px (project() passes through). */
+  witnessList: ReturnType<NonNullable<import('../../shared/uiHost').UiHost['witnesses']>> = [];
+  witnesses = () => this.witnessList;
 
   // ---------------------------------------------------------------- traversal hint (MOVEMENT.md), scripted
   /** Lab only: the edge sits at a fixed screen point and project() passes it through. */

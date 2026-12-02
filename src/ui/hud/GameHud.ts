@@ -16,6 +16,7 @@ import { MiniMap } from '../map/MiniMap';
 import { CATEGORIES, type RevealVia } from '../map/places';
 import { icon, type IconName } from '../icons';
 import { MissionCard } from './MissionCard';
+import { TeachCards, GhostThumbs, WitnessMarks } from './Onboarding';
 import { CombatFeedback } from './CombatFeedback';
 import { uiSettings, type Mode3, type UiSettingsData } from '../settings/uiSettings';
 import { radioLine } from './radio';
@@ -60,6 +61,10 @@ export class GameHud {
 
   private mcard = new MissionCard();
   private combat!: CombatFeedback;
+  private teachCards!: TeachCards;
+  private ghost!: GhostThumbs;
+  private witness!: WitnessMarks;
+  private hintKey = ''; private hintT = 0;
   private discoverHints = new Map<string, { notify?: 'silent' | 'toast'; mission?: string }>();
   private addQ: { name: string; cat: string; why?: string; how: string; mission?: string }[] = [];
   private addT = 0;
@@ -80,7 +85,7 @@ export class GameHud {
     this.el.className = 'u-hud';
     this.el.innerHTML = `
       <div class="u-hurt"></div><div class="u-heat"></div>
-      <div class="u-objective fade"><div class="lbl">OBJECTIVE</div><div class="txt"></div><div class="dist"></div></div>
+      <div class="u-objective fade"><div class="lbl">OBJECTIVE</div><div class="txt"></div><div class="dist"></div><div class="hint"></div></div>
       <div class="t74-clock fade u-clockel"><div class="time"></div><div class="date"></div></div>
       <div class="u-cash fade"><div class="amt"></div><div class="delta"></div></div>
       <div class="u-weapon fade"><div><div class="nm"></div><div class="rounds"></div><div class="spare"></div></div><div class="u-conceal"></div></div>
@@ -96,6 +101,9 @@ export class GameHud {
     this.minimap = new MiniMap(model, host.streets);
     this.el.appendChild(this.minimap.el);
     this.combat = new CombatFeedback(host); this.el.appendChild(this.combat.el);
+    // teaching on touch (gameplay onboarding audit): help cards, the first-10-s ghost thumbs, the witness marks
+    this.teachCards = new TeachCards(host); this.ghost = new GhostThumbs(host); this.witness = new WitnessMarks(host);
+    this.el.append(this.teachCards.el, this.ghost.el, this.witness.el);
     this.notes = this.q('.u-notes'); this.sub = this.q('.u-sub');
     document.body.appendChild(this.el);
 
@@ -160,6 +168,7 @@ export class GameHud {
     this.trav(dt);
     this.mcard.update(dt);
     this.combat.update(dt);
+    this.teachCards.update(dt); this.ghost.update(dt, true); this.witness.update(); this.hintT = Math.max(0, this.hintT - dt);
     this.flushAdded(dt);
     this.t += dt;
     for (const [k, v] of this.shown) this.shown.set(k, v - dt);
@@ -266,6 +275,10 @@ export class GameHud {
     let txt = o.text;
     if (txt.length > 40) { if (import.meta.env.DEV) console.warn(`objective over 40 chars: "${txt}"`); txt = `${txt.slice(0, 39)}…`; }
     this.set('.u-objective .txt', esc(txt));
+    // a new objective: its period-voice hint for 8 s under the line, and any verbs it introduces to the help cards
+    const key = `${o.mission ?? ''}|${o.text}`;
+    if (key !== this.hintKey) { this.hintKey = key; this.hintT = o.hint ? 8 : 0; this.set('.u-objective .hint', esc(o.hint ?? '')); for (const v of o.teach ?? []) this.teachCards.push({ verb: v }); }
+    this.q('.u-objective').classList.toggle('with-hint', this.hintT > 0);
     this.set('.u-objective .dist', o.target ? `${blocks(Math.hypot(o.target.x - x, o.target.z - z))}${o.target.label ? ` · ${esc(o.target.label)}` : ''}` : '');
   }
 

@@ -246,6 +246,28 @@ GTA VI is judged from public trailers and footage only. We study behaviour and q
 ## Cinematics: branches
 Narrative's `showIf {choice, option}` is accepted. Branch shots play only for the picked option; the timeline is rebuilt at the pick, so timing before the hold is unchanged. The tool lays out every branch, validation checks that each branch follows its hold, and m29 has a test for all four options.
 
+## Cinematics milestone (M1 opening and offer, M2 crullers and shipmate, M3 rules), 2026-12-02
+Board: docs/research/cine/board_cine_01..07.jpg (tools/ui/board/rows_cine.py, `board.html?b=board_cine`), with the vs GTA V / VI / RDR2 notes per row.
+- Camera grammar (docs/CINE_LANGUAGE.md) in code (src/cinematics/grammar.ts) and linted on every layout; all five scenes lint clean. A layout can mark a motivated 180° crossing (`cross: true`).
+- Blocking: tools/ui/cineBlock.ts writes the layouts. Exterior coverage is solved by the grammar. Room 1112 (shipmate) is hand-placed down the room's long axis, because the solver's side angles go through 3 m walls.
+- Runtime fixes from the captures:
+  - camera collision against the static world and the cast (an OTS keeps its foreground shoulder);
+  - a layout names its interior, which is built before the first frame and streamed around the camera;
+  - narrative's cast sheets are registered with the characters factory, and a test checks every layout cast id;
+  - IK lanes release explicitly, and look-at is clamped to 110°;
+  - interior actors are keyed on their floor.
+- Still wrong:
+  - shipmate's closes on seated Hollis frame the top of his cap (sitting pose or seat facing, with characters);
+  - in the opening, ambient pedestrians stand between the camera and Mayhew as he walks up (the crowd isn't cleared off a cutscene's set yet; asked of the engine);
+  - crullers: Prentiss is half behind the desk bars in two shots, and the opening wide looks out at the street;
+  - offer: the opening wide and the crane-out lose the pair (re-blocked, not re-captured);
+  - rules: s1 starts half on a wall.
+- Captures: `tools/ui/cineShots.ts <id>` takes about 3 min per scene now (it was about 25). The old tracked m01_opening PNGs are skip-worktree locally, so a checkout no longer overwrites fresh captures.
+
+## Teaching on touch (gameplay onboarding audit 54ab6488; oversight: no extra prompt strip)
+- Help cards on gameplay `teach`/`taught` and narrative objective `teach` fields: one at a time, held until done or 12 s, hushed under dialogue, at most 3 times per verb. Copy is narrative's: the instruction, then a period aside.
+- Also: ghost thumb and swipe for the first 10 s; the objective hint for 8 s; witness and call-box marks; Photo and Crouch buttons in their contexts; crouch in the remap list.
+
 ## Requests and coordination
 - ENGINE_REQUESTS ui 1–5: accepted.
 - **Narrative:**
