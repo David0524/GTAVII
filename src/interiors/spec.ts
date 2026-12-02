@@ -83,6 +83,8 @@ export interface MoverOut {
   deadWhen?: { all: string[]; none?: string[] };
   /** index into stops where the dead car sits */
   deadStop?: number;
+  /** local y of the dead car's floor when it hangs between served stops (M19: stalled at 3); overrides deadStop for the cab render and its roof collider */
+  deadY?: number;
   mesh: MeshArrays;
 }
 
@@ -97,6 +99,8 @@ export interface TraversalMark {
   n?: [number, number]; w?: number; h?: number;
   /** 1 locked, 2 noisy (police notice), 4 one-way down */
   flags?: number;
+  /** narrative marker id for scripted beats (e.g. 'tv.corwin_shaft_ladder'); generic marks leave it out */
+  name?: string;
 }
 /** A placed prop model (src/interiors/props/manifest.json key), interior-local. The runtime instances the GLB. */
 export interface ModelOut { key: string; x: number; y: number; z: number; yaw: number; s?: number; cell: number }

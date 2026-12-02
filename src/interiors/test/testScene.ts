@@ -73,6 +73,7 @@ export async function runInteriorsTest() {
     const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512 }), glass = createGlassMaterial();
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0 };
     const pw = params.get('power'); if (pw === 'dim') { look.lampPower = 0.45; look.flicker = 1; } else if (pw === 'off') look.lampPower = 0;
+    if (params.has('amb')) look.ambient = +params.get('amb')!;   // debug fill for review shots of torch-lit spaces (the M19 shaft)
     const holder = new THREE.Group(); scene.add(holder);
     // ?woff=x,z renders the gallery interior at world-scale coordinates (game positions are hundreds to thousands of metres out)
     const WO = (params.get('woff') ?? '0,0').split(',').map(Number), LIFT = +(params.get('lift') ?? 0); holder.position.set(WO[0], LIFT, WO[1]);

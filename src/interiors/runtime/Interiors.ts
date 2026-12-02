@@ -192,7 +192,7 @@ export class Interiors {
       // local heading -> world heading in the engine convention: forward = (-sin h, -cos h) (PlayerController,
       // Elevators.standPoint), the same as slots() and stealth(); was (sin, -cos), wrong for doors facing +-x
       void f;
-      return { id: m.id, x: v.x, z: v.z, yaw: this.toWorldHeading(L, m.yaw, 0), w: m.w, d: m.d, stops: m.stops.map((y) => y + f.oy), labels: m.labels, deadWhen: m.deadWhen, deadStop: m.deadStop };
+      return { id: m.id, x: v.x, z: v.z, yaw: this.toWorldHeading(L, m.yaw, 0), w: m.w, d: m.d, stops: m.stops.map((y) => y + f.oy), labels: m.labels, deadWhen: m.deadWhen, deadStop: m.deadStop, ...(m.deadY !== undefined ? { deadY: m.deadY + f.oy } : {}) };
     });
   }
   /** Traversal marks (roof hatches, roof-edge ledges; MOVEMENT.md, ENGINE_REQUESTS 10) in world space. */

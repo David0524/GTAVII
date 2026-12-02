@@ -15,6 +15,7 @@ import type { Kit } from '../../kit/Kit';
 import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
+import { buildCorwinShaft } from './corwinShaft';
 
 /** The Empire Estate Building (content/landmarks.json name; world.json hero position) for the 11th-floor window. */
 const ESB = { x: -131.4, z: -861.1 };
@@ -30,7 +31,7 @@ export function genCorwin(c: GenCtx) {
   coreFacade(c, lobby, { ...L, fh: H }, NICOTINE, tint(M.chrome, '#8a7a5a'), M.woodDark, true);
   k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.hexWhite, '#c9bfa6'), wall: NICOTINE, ceiling: M.tin, wallZ1: HALL_WALL }, {}, { skip: ['z0', 'z1'] });
   // back wall left of the stair tower (the tower draws its own front)
-  k.wall(L.x0, zl, x0, zl, 0, H, HALL_WALL, 1);
+  k.wall(L.x0, zl, x0, zl, 0, H, HALL_WALL, 1, [{ s0: L.x0 - (x0 + 1.4), s1: L.x0 - (x0 + 0.45), y0: 0, y1: 2.1 }]);   // the basement door (M19: down to Gus, the pit)
   // Reference: Aberdeen Hotel lobby, 17 W 32nd St (Gottscho-Schleisner 1941, loc_gs_2018738643/-644), one block north.
   // Period grammar kept: desk as a recessed window in the side wall with pigeonholes behind, square columns down the room,
   // shallow bowl pendants, patterned carpet on a terrazzo border, sofas and lamp tables along the wall, framed pictures,
@@ -116,11 +117,14 @@ export function genCorwin(c: GenCtx) {
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Corwin lobby');
   // --- the stair to every floor; floors 9 (index 8) and 11 (index 10) are open
   const top = L.floors - 1, nine = Math.min(8, top - 1);
-  const stairs = stairTower(c, L, lobby, [nine, top]);
+  const stairs = stairTower(c, L, lobby, [4, nine, top]);   // 5 (index 4): the condemned rear hall out of the machine room
   // the elevator works (engine Elevators.ts): lobby, 9 and the top floor; doors on each served corridor's back wall
   // M19 (narrative content/flags.json): Prentiss cuts the power; dead from M19 o1 until Teddy restores it in o2b. The stalled
   // car hangs at 3 in the shaft (the shaft climb); the lobby shows the OUT OF ORDER card while dead (art slot below)
-  k.elevator('elevator', ex, zl + 0.75, [0, nine * L.fh, top * L.fh], { w: 1.4, d: 1.3, yaw: 0, labels: ['L', '9', `${L.floors}`], deadWhen: { all: ['flag.corwin_power_cut'], none: ['flag.corwin_power_restored'] } });
+  k.elevator('elevator', ex, zl + 0.75, [0, nine * L.fh, top * L.fh], { w: 1.4, d: 1.3, yaw: 0, labels: ['L', '9', `${L.floors}`], deadWhen: { all: ['flag.corwin_power_cut'], none: ['flag.corwin_power_restored'] }, deadY: 2 * L.fh - 2.4 });   // stalled between 2 and 3: its roof at the floor-3 sill
+  // M19 o2b: the basement, the shaft climb and the machine room (corwinShaft.ts)
+  buildCorwinShaft({ k, x0, zl, ex, fh: L.fh, roofY: L.floors * L.fh - 0.5, lobby, stairCellF5: stairs[4], towerDoorX: [L.x0 + 0.2, L.x0 + 1.1], uid: u.id });
+  k.use(lobby);
   k.artSlot('notice', ex + 0.95, 1.5, zl - 0.03, 0.25, 0.32, 0, -1, 'elevator'); // ELEVATOR OUT OF ORDER USE STAIRS: shown only while deadWhen holds (UI/engine reads the mover state)
   corridor(c, L, stairs[nine], nine, '9', [{ label: '9F', open: true, dress: teddy }]);
   corridor(c, L, stairs[top], top, `${L.floors}`, [{ label: `${L.floors}04`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Odessa') }, { label: `${L.floors}12`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Hollis') }], true);
@@ -179,7 +183,7 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   const viewAtLeft = esbLx < 0;
   if (bathAndView && !viewBack) viewOps.push({ s0: 0.2, s1: 1.4, y0: y0 + 0.75, y1: y0 + 2.45 });
   // back-wall bay: a 1.5 m window in the corridor's back wall at the end nearest the tower
-  const bayX0 = bayAtLeft ? cx0 + 0.15 : L.x0 - 1.75, bayX1 = bayX0 + 1.5;
+  const bayX0 = bayAtLeft ? cx0 + 0.15 : Math.max(cx0 + 0.15, exE - 0.9 - 1.65), bayX1 = bayX0 + 1.5;   // clear of the elevator shaft (exE +- 0.85): the passage used to run through it
   if (viewBack) opsBack.push({ s0: L.x1 - bayX1, s1: L.x1 - bayX0, y0, y1: y0 + 2.45, depth: 0.12 });
   k.floor(cx0, cz0, L.x1, cz1, y0, tint(M.lino, '#6a5a44'));
   k.box(cx0, y0 - 0.25, cz0, L.x1, y0, cz1, M.concrete, { collide: true, faces: 0b000100 });
