@@ -63,7 +63,8 @@ export interface Cutscene {
   /** The interior the scene plays in (interiors' id, e.g. interior.corwin_lobby): built before the first frame and kept
    *  streaming around the camera while the scene runs, wherever the player stands. */
   interior?: string;
-  /** Narrative's pre-broken subtitles per dialogue ref: ≤2 lines of ≤42 chars, broken at natural phrase boundaries. */
+  /** Narrative's pre-broken subtitles per dialogue ref: lines of ≤42 chars broken at natural phrase boundaries; up to 2 lines
+   *  is one card, 3-4 lines (a line over 84 chars) two cards, timed by character share. */
   subtitles?: Record<string, string[]>;
   shootingNote?: string;
   /** `after`: what the actor becomes when the scene ends (default despawn); see CUTSCENE_PERFORMANCE.md. */
