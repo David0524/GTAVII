@@ -35,6 +35,8 @@ export interface Vehicle {
   dpDone: boolean; busServed: number; blockedBy: string;
   /** last most-constraining obstacle (debug) */
   why: string;
+  /** race pace (Simulation.setVehicleSpeedMul) */
+  speedMul?: number;
   /** cached distance to the playable edge and when to refresh it */
   edgeD?: number; edgeT?: number;
 }

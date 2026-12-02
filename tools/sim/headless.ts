@@ -431,6 +431,26 @@ async function main() {
       if (err > 0.05 || gap > 5) problems.push(`handOff: pose error ${err.toFixed(2)} m, companion ${gap.toFixed(1)} m behind`);
     }
   }
+  // gameplay hooks (P1): memoryKinds, unknown kinds ignored, look-at act, race pace, citywide brownout
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 40, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const f = FOCI[1];
+    for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
+    const bad: string[] = [];
+    if (!sim.memoryKinds.includes('insulted')) bad.push('memoryKinds');
+    sim.remember('bogus' as any, f.x, f.z); if (!Number.isFinite(sim.reputation(f.x, f.z).score)) bad.push('unknown kind NaN');
+    const p = sim.debugAgents().peds.find((q) => q.state === 'walk');
+    if (p) { sim.setGoal(p.id, { act: 'look', x: p.x + 10, z: p.z }); sim.update(SIM_DT, f); const v = sim.peds.find((q) => q.id === p.id); if (!v || v.state !== 'act:look' || -Math.sin(v.yaw) < 0.95) bad.push(`look ${v?.state} yaw ${v?.yaw}`); }
+    const car = sim.debugAgents().vehicles[0];
+    if (!car || !sim.setVehicleSpeedMul(car.id, 2) || car.speedMul !== 1.35) bad.push('speedMul');
+    sim.setSignalsDark(true); sim.update(SIM_DT, f);
+    const st = sim.signalStates(); let lit = 0; for (const x of st) if (x !== 0) lit++;
+    sim.setSignalsDark(false); sim.update(SIM_DT, f);
+    let lit2 = 0; for (const x of sim.signalStates()) if (x !== 0) lit2++;
+    if (lit > 0 || lit2 === 0) bad.push(`signalsDark lit ${lit}/${lit2}`);
+    report.hooks = { ok: !bad.length, bad };
+    if (bad.length) problems.push(`gameplay hooks: ${bad.join(', ')}`);
+  }
   // NPC memory and greetings: a favour is recalled by the people who saw it; a robbery sours the block
   {
     const sim = new Simulation({ seed: SEED, maxVehicles: 30, maxPeds: 120, fetchBinary }); await sim.load(); sim.setClock(14 * 60);

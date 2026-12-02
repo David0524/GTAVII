@@ -11,7 +11,7 @@ import { heightAt, CURB_HEIGHT, loadTerrain, terrainLoaded } from '../shared/ter
 import { edgeDistance } from '../shared/bounds';
 import { buildSignalHeads, writeSignalStates, type SignalHead } from './signals';
 export { SignalState, type SignalHead } from './signals';
-import { LinkKind, type LaneGraph, readLaneGraph } from './laneFormat';
+import { JuncFlag, LinkKind, type LaneGraph, readLaneGraph } from './laneFormat';
 import { AgentGrid, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
@@ -24,7 +24,7 @@ import { Parking, type ParkingRule } from './parking';
 import { Subway, type Station, type TrainCall } from './subway';
 import { Doors, type DoorRec, type DoorRate } from './doors';
 import { Vendors, type VendorView } from './vendors';
-import { Memory, type MemKind } from './memory';
+import { Memory, MEM_KINDS, type MemKind } from './memory';
 import { Incidents } from './incidents';
 import { Scenarios, type ScenarioView } from './scenarios';
 import { ParkedCars, type ParkedCar } from './parked';
@@ -629,10 +629,23 @@ export class Simulation {
     return { peds, vehicles };
   }
   /** Give one pedestrian a scripted goal (goto / follow / escort / flee / flagDownCar); null clears it. Peds with goals don't despawn. */
-  setGoal(pedId: number, goal: PedGoal | null): boolean {
+  setGoal(pedId: number, goal: PedGoal | { act: string; x?: number; z?: number; duration?: number } | null): boolean {
     const p = this.core.pedById.get(pedId); if (!p || !p.alive) return false;
-    setPedGoal(this.core, p, goal); return true;
+    // shorthand: {act:'look', x, z} = turn head and body toward a point (a noise, a glimpse) for a few seconds
+    if (goal && 'act' in goal) goal = { kind: 'act', name: goal.act, x: goal.x, z: goal.z, duration: goal.duration ?? (goal.act === 'look' ? 2.5 : undefined) };
+    setPedGoal(this.core, p, goal as PedGoal | null); return true;
   }
+  /** Race pace (M10): this car's desired speed x mul (0.75..1.35; 1 = normal). Returns false for unknown ids. */
+  setVehicleSpeedMul(vehicleId: number, mul: number): boolean {
+    const v = this.core.vehicles.find((w) => w.id === vehicleId && w.alive); if (!v) return false;
+    v.speedMul = Math.max(0.75, Math.min(1.35, mul)); return true;
+  }
+  /** Citywide brownout (M18, side-quest brownouts): every signal dark (junctions become all-way stops) or all back on. */
+  setSignalsDark(dark: boolean) {
+    this.net.g.junctions.forEach((j, i) => { if (!(j.flags & JuncFlag.Signal)) return; if (dark) this.net.dark.add(i); else this.net.dark.delete(i); });
+  }
+  /** Memory kinds remember() accepts (gameplay feature-checks before writing a new kind). */
+  readonly memoryKinds: readonly MemKind[] = MEM_KINDS;
   /**
    * Escort / companion locomotion (narrative N4): walk `route` on the sidewalk graph, pacing against the
    * player (or `opts.target`): waits when they fall more than `waitRadius` behind, leads when they get ahead.

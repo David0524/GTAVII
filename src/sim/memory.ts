@@ -20,6 +20,7 @@ import type { SimCore, Ped } from './state';
 export type MemKind = 'helped' | 'tipped' | 'insulted' | 'bumped' | 'knockdown' | 'reckless' | 'theft' | 'robbed' | 'assault' | 'gunfire' | 'killed';
 const WEIGHT: Record<MemKind, number> = { helped: 3, tipped: 1.5, insulted: -0.6, bumped: -0.4, knockdown: -1.2, reckless: -1, theft: -2, robbed: -4, assault: -4, gunfire: -3, killed: -6 };
 const WITNESS_R: Record<MemKind, number> = { helped: 12, tipped: 8, insulted: 6, bumped: 8, knockdown: 15, reckless: 20, theft: 20, robbed: 20, assault: 25, gunfire: 70, killed: 40 };
+export const MEM_KINDS = Object.keys(WEIGHT) as MemKind[];
 const HALF_LIFE = 900; // s
 const PERSONAL = 600; // s
 
@@ -33,6 +34,7 @@ export class Memory {
   constructor(private S: SimCore, private blockAt: (x: number, z: number) => number) {}
 
   remember(kind: MemKind, x: number, z: number, opts: { witnessR?: number; pedId?: number } = {}) {
+    if (!(kind in WEIGHT)) return; // unknown kinds are ignored (never a NaN reputation)
     const S = this.S, b = this.blockAt(x, z);
     if (b >= 0) {
       const m = this.blocks.get(b) ?? { score: 0, t: S.t, last: kind, lastT: S.t };
@@ -90,7 +92,7 @@ export class Memory {
       this.greetings++;
       if (context === 'fear' && p.state === 'walk') p.v *= 0.4; // a hesitation as the player passes
       if (context === 'antagonize' || context === 'greet_known' || context === 'greet') p.yaw = Math.atan2(dx, dz) + Math.PI; // a look at the player
-      const recallTag = !personal ? undefined : personal === 'helped' || personal === 'tipped' ? 'helped' : personal === 'theft' || personal === 'robbed' ? 'robbed' : personal === 'assault' || personal === 'gunfire' || personal === 'killed' || personal === 'knockdown' ? 'violence' : undefined;
+      const recallTag = !personal ? undefined : personal === 'helped' || personal === 'tipped' ? 'helped' : personal === 'theft' || personal === 'robbed' ? 'robbed' : personal === 'assault' || personal === 'gunfire' || personal === 'killed' || personal === 'knockdown' ? 'violence' : personal === 'insulted' ? 'insulted' : undefined;
       S.emit('pedGreets', { recallTag, id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood, recall: personal, archetype: p.arch.def.id, x: p.x, z: p.z });
     });
     void dt;

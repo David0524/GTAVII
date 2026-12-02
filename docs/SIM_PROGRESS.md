@@ -639,6 +639,14 @@ Nothing in view is thinned.
 - **test:sim:** green on seeds 1974, 7 and 42.
 - **vs GTA V / VI / RDR2:** all three hide map seams with traffic that leaves past the playable edge. Ours drive on through the junction and out of the playable area.
 
+## Gameplay hooks (P1)
+- **`memoryKinds`:** the kinds `remember()` accepts, so gameplay can check before writing a new one. Unknown kinds are now ignored (no NaN reputation). `insulted` sends `recallTag: 'insulted'`, so narrative's insulted lines play.
+- **`setGoal(id, {act: 'look', x, z, duration?})`:** head and body turn toward the point (a noise, a glimpse) for 2.5 s. PedView shows `act:look`, and a `pedAct {act:'look', x, z}` event fires. The ped then carries on. Gameplay's stealth suspicion drives it.
+- **`setVehicleSpeedMul(id, mul)`:** race pace (M10). Scales that car's desired speed, clamped to 0.75..1.35.
+- **`setSignalsDark(dark)`:** citywide brownout (M18). Every signal goes dark, so every signalled junction becomes an all-way stop, or all come back on. `setSignalPower(area, on)` still does a local outage.
+- **Test:** all four checked in test:sim.
+- **vs GTA V / VI / RDR2:** GTA V's stealth has peds turn to investigate noises, which is what `look` gives gameplay. RDR2 adds the head-look as people pass; characters can drive that from the same event.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

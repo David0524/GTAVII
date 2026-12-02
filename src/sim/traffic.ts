@@ -1025,7 +1025,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
     if (!(v.edgeT! > t)) { v.edgeD = edgeDistance(v.x, v.z); v.edgeT = t + 0.5; }
     const ed = v.edgeD!;
     const edgeF = ed < EDGE.BLOCKERS ? Math.max(0.12, ed / EDGE.BLOCKERS) : 1;
-    const v0 = L.speed * v.v0f * rainF * edgeF;
+    const v0 = L.speed * v.v0f * rainF * edgeF * (v.speedMul ?? 1);
     let a = idm(v, v0, obs.gap, obs.vl);
     // sirens: get out of the way. Kerb-lane cars pull into the parking lane and stop; cars in other lanes
     // slow and move right. Nobody stops in the junction mouth, and a siren that isn't moving is ignored
