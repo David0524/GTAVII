@@ -1513,3 +1513,12 @@ delphine:act3    mh_delphine_suit
 - **Wig:** sets the hair colour.
 - **Sunglasses:** `sun` or `aviator`, by the colour word (dark, tinted, gold-rimmed).
 - **Still on our procedural pieces** (no CC0 garment yet): windbreaker, undershirt and jeans, blouse + midi skirt, halter + flares. The halter look shows smudges at the waistband (a procedural-piece issue, to fix).
+
+### Ambient acts: Rocketbox mocap, lazily loaded (2026-12-02)
+- **Core pack:** `anims.bin` is back to the Quaternius core (45 clips, 1.08 MB, delta-packed). It doesn't grow.
+- **Ambient pack:** `anims_ambient.bin`. Build with `npx tsx tools/characters/build-anims.ts --ambient`, then `pack-anims.ts <file> --write`.
+  - 34 Rocketbox male clips at 15 fps, the first 12 s of each take.
+  - 2.5 MB raw, 1.08 MB gzipped.
+- **Clips:** sit chair (neutral, relaxed, look around), sit table (neutral, relaxed), newspaper (hand, arm), payphone talk/listen (the cell-phone clips), drink / drink idle, umbrella ×2, knock / try / listen at a door, conversation (talk neutral ×2, relaxed, listen ×2, shrug, low laugh), drunk idles ×2 + drunk gesture, look around, waiting, scratch head, yawn, neutral idle, documents check, take picture, hold bag.
+- **Loading:** `factory.loadAmbientClips()` fetches the pack once and resolves with the `rb_*` names, usable with `animator.setIdle` and `play`. These feed sim's scenarios.
+- **Female set:** the female (f_*) variants aren't in the pack yet.

@@ -39,6 +39,13 @@ export interface CharacterFactory {
   registerCast(entries: CastEntry[]): void;
   /** Heat 0..1 (sweat, slumped idles) and wetness 0..1 (rain): set from time of day / weather. */
   setClimate(c: { heat?: number; wetness?: number }): void;
+  /**
+   * Ambient acts (Microsoft Rocketbox mocap, MIT; 34 clips at 15 fps, ~1.1 MB gzipped), loaded on demand:
+   * sitting at a chair/table, newspaper, payphone talk/listen, drinking, umbrella, knock/try/listen at a
+   * door, conversation gestures, shrug, laugh, drunk idles, waiting, yawn, documents, camera. Resolves
+   * with the clip names (rb_*), usable with animator.setIdle / play once loaded. Safe to call repeatedly.
+   */
+  loadAmbientClips(): Promise<string[]>;
   readonly quality: Quality;
   readonly body: BodyModel;
   readonly anims: AnimLibrary;
@@ -126,6 +133,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const leadOf = (hero: string) => (/teddy/.test(hero) ? 'teddy' : /delphine/.test(hero) ? 'delphine' : /nick/.test(hero) ? 'nick' : '');
   let ground: GroundFn | null = null;
   const archetypes = new ArchetypeRegistry();
+  let ambientP: Promise<string[]> | null = null;
   const cast = new Map<string, CastEntry>();
   const heroLod = opts.quality === 'low' ? 2 : 0, pedLod = opts.quality === 'low' ? 2 : 1;
   return {
@@ -163,6 +171,11 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const armed = add({ seed: 15 }); armed.setWeapon('revolver'); armed.holdProp('cards');
       made.forEach((c, i) => { c.object.position.set(i * 0.01, 0, 0); c.update(1 / 60); });
       return () => { for (const c of made) c.dispose(); };
+    },
+    loadAmbientClips() {
+      ambientP ??= fetch(base + 'anims_ambient.bin').then((r) => { if (!r.ok) throw new Error(`characters: anims_ambient.bin ${r.status}`); return r.arrayBuffer(); })
+        .then((buf) => { const before = new Set(anims.byName.keys()); anims.addContainer(buf); return [...anims.byName.keys()].filter((k) => !before.has(k)); });
+      return ambientP;
     },
     setClimate(c) { if (c.heat !== undefined) charUniforms.heat.value = c.heat; if (c.wetness !== undefined) charUniforms.wetness.value = c.wetness; },
   };

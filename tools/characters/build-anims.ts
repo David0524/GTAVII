@@ -23,7 +23,9 @@ await formatReady(); // meshopt-coded index blobs
 (globalThis as any).__FBXLoader = (await import('three/examples/jsm/loaders/FBXLoader.js')).FBXLoader;
 
 const OUT = path.resolve(import.meta.dirname, '../../public/characters');
-const FPS = 30;
+const AMBIENT = process.argv.includes('--ambient');
+/** the core pack samples at 30 fps; the lazily loaded ambient pack (Rocketbox mocap) at 15 */
+const FPS = AMBIENT ? 15 : 30;
 
 const CLIPS: Record<string, string[]> = {
   'UAL1_Standard.glb': ['A_TPose', 'Idle_Loop', 'Idle_Talking_Loop', 'Walk_Loop', 'Walk_Formal_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop',
@@ -164,10 +166,15 @@ const clipDuration = (g: Glb, anim: any) => Math.max(...anim.samplers.map((s: an
 // Skeleton-only FBX files on the 3ds Max Biped; the "static" export has the root motion removed
 // (in place), which is what our engine wants (its controller owns position).
 const RB_REPO = process.env.RB_REPO ?? '/home/user/microsoft/microsoft-rocketbox';
-const RB_CLIPS: Record<string, string> = {
-  rb_sit_chair_idle: 'm_sit_chair_idle_neutral_01', rb_phone_talk: 'm_cell_phone_talk_01', rb_knock_door: 'm_knock_door',
-  rb_newspaper_idle: 'm_newspaper_hand_idle', rb_umbrella_idle: 'm_umbrella_idle_01', rb_drink: 'm_drink_drinking', rb_idle_neutral: 'm_idle_neutral_01',
-};
+/** ambient acts for sim scenarios: sitting, reading, payphone, drinking, doors, conversation, drunks, waiting */
+const RB_CLIPS: Record<string, string> = Object.fromEntries([
+  'sit_chair_idle_neutral_01', 'sit_chair_idle_relaxed_01', 'sit_chair_idle_look_around', 'sit_table_idle_neutral_01', 'sit_table_idle_relaxed_01',
+  'newspaper_hand_idle', 'newspaper_arm_idle', 'cell_phone_talk_01', 'cell_phone_listen_01', 'drink_drinking', 'drink_idle',
+  'umbrella_idle_01', 'umbrella_idle_02', 'knock_door', 'try_door_inwards', 'listen_door',
+  'gestic_talk_neutral_01', 'gestic_talk_neutral_02', 'gestic_talk_relaxed_01', 'gestic_listen_neutral_01', 'gestic_listen_relaxed_01',
+  'gestic_shrug_01', 'gestic_laugh_low', 'idle_drunk_01', 'idle_drunk_02', 'drunk_gestic_01', 'idle_look_around_01', 'idle_waiting_01',
+  'idle_scratch_head_01', 'idle_yawn_01', 'idle_neutral_01', 'documents_check', 'take_picture', 'hold_bag_idle',
+].map((c) => [`rb_${c.replace(/_0?1$/, '')}`, `m_${c}`]));
 const BIPED_OF: Record<string, string> = {
   root: 'Bip01', pelvis: 'Pelvis', spine_01: 'Spine', spine_02: 'Spine1', spine_03: 'Spine2', neck_01: 'Neck', Head: 'Head',
 };
@@ -216,7 +223,7 @@ const sources: [string, string[], () => { src: Src; rm: Src | null; anims: Map<s
   return { src, rm: loadSrc(file.replace('.glb', '_RM.glb')), anims: new Map(src.glb.json.animations.map((a: any) => [a.name, a])) };
 }]);
 // Microsoft Rocketbox mocap (MIT): one Biped clip per FBX, mapped onto our joint names (rocketbox.ts below)
-if (!process.argv.includes('--no-rb')) for (const [name, file] of Object.entries(RB_CLIPS)) sources.push([`rb:${file}`, [name], () => loadRbClip(name, file)]);
+if (AMBIENT) { sources.length = 0; for (const [name, file] of Object.entries(RB_CLIPS)) sources.push([`rb:${file}`, [name], () => loadRbClip(name, file)]); }
 for (const [file, names, load] of sources) {
   const { src, rm, anims } = load();
   const A = frames(src);
@@ -293,5 +300,5 @@ for (const [file, names, load] of sources) {
 const blobs: Record<string, ArrayBufferView> = {};
 clipsMeta.forEach((_c, i) => { blobs[`rot_${i}`] = rotBlobs[i]; blobs[`pel_${i}`] = pelvisBlobs[i]; });
 const bin = writeContainer({ version: 1, source: 'Quaternius Universal Animation Library 1+2 (CC0) and Microsoft Rocketbox mocap (MIT), retargeted', numJoints: NUM_JOINTS, restPelvisHeight: ourPelvisH, clips: clipsMeta }, blobs);
-fs.writeFileSync(path.join(OUT, 'anims.bin'), bin);
+fs.writeFileSync(path.join(OUT, AMBIENT ? 'anims_ambient.bin' : 'anims.bin'), bin);
 console.log('wrote anims.bin', (bin.length / 1048576).toFixed(2), 'MiB', clipsMeta.length, 'clips');

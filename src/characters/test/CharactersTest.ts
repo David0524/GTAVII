@@ -88,6 +88,7 @@ function floor(world: THREE.Scene, size = 60, color = 0x4c4642) {
 // ------------------------------------------------------------------------------------------------
 async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: CharacterFactory, scene: string, report: any) {
   floor(world);
+  if (qp.get('idle')?.startsWith('rb_') || qp.has('ambient')) report.ambient = await factory.loadAmbientClips();
   const chars: Character[] = [];
   const zoom = qp.get('zoom');
   if (scene === 'rocketbox') {
