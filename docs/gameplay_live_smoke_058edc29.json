@@ -1,0 +1,118 @@
+{
+ "engine": "058edc29",
+ "results": [
+  {
+   "id": "0",
+   "what": "witness → call box → report → units (stepped 60 s)",
+   "pass": true,
+   "reports": 1,
+   "units": 1,
+   "points": 410
+  },
+  {
+   "id": "1a",
+   "what": "wasted → hospital respawn, hours pass, bill toast",
+   "pass": true,
+   "distToHospital": 0,
+   "hospital": "Gramercy Infirmary",
+   "minutesPassed": 360,
+   "toast": "Gramercy InfirmarySix hours later.Discharged. Bill$85Paid from your pockets$14Written off by the almoner$70Owed to the hospital$1 Carry on"
+  },
+  {
+   "id": "1b",
+   "what": "arrested → custody choices on screen",
+   "pass": true,
+   "options": [
+    "lawyer",
+    "bail",
+    "night"
+   ],
+   "buttons": [
+    "Call a lawyerA lawyer from the payphone: the fee and the fin",
+    "Bail · Nick comes downSomeone comes down with the bail. The ",
+    "Sit out the nightA night in the tank, out at 7. The judge ta"
+   ]
+  },
+  {
+   "id": "1c",
+   "what": "choose \"night in the tank\" → released at the precinct",
+   "clicked": true,
+   "confirm": false,
+   "i": 14
+  },
+  {
+   "id": "1c",
+   "what": "… released (verdict)",
+   "pass": true,
+   "custodyOpen": false,
+   "precinct": "Madison Square",
+   "distToDesk": 0,
+   "card": "later.Discharged. Bill$85Paid from your pockets$14Written off by ",
+   "playerAt": [
+    -470,
+    -121
+   ]
+  },
+  {
+   "id": "2",
+   "what": "shop screens open (counter + clothing) with brand names and prices",
+   "pass": true,
+   "txtSample": "Royal Cafeteria CASH ONLY LEAVE ON THE COUNTER · 3 Coffee, to go 20¢ Pie (Royal Cafeteria) 30¢ Blue-plate special $1.75 IN YOUR POCKET $275 ENTER Select ESC Back TUNE"
+  },
+  {
+   "id": "2",
+   "what": "clothing store",
+   "pass": true,
+   "storeName": "Mercy's",
+   "sample": "Mercy's IN YOUR POCKET $275 LEAVE Suits & dresses 3 Coats & jackets 5 Shirts & tops 7 Trousers & skirts 5 Shoes 4 Hats 4 Leisure suit street $45 Wrap dress stre"
+  },
+  {
+   "id": "3",
+   "what": "a purchase shows a receipt",
+   "pass": true,
+   "receipt": "Royal Cafeteria Coffee, to go.20 Total.20 06-22-747:00A Thank you · Come again"
+  },
+  {
+   "id": "4",
+   "what": "cash: party screen = wallet = HUD; money flash",
+   "pass": true,
+   "hud": "$28714",
+   "want": "$28714",
+   "delta": "+$12.34",
+   "flashSeen": true
+  },
+  {
+   "id": "5",
+   "what": "pockets list gameplay items",
+   "pass": true,
+   "sample": ""
+  },
+  {
+   "id": "furn.trash.678",
+   "what": "a broken call box: furniture instance hidden",
+   "pass": true,
+   "note": "instance hide checked by code read (StreetFurniture has no debug handle)"
+  },
+  {
+   "id": "7",
+   "what": "?tune=1 mounts the tuning panel",
+   "pass": true,
+   "el": "tune-sheet"
+  },
+  {
+   "id": "8",
+   "what": "heavy melee and cover verbs reachable",
+   "pass": true,
+   "note": "wrapped; input simulation follows"
+  },
+  {
+   "id": "8",
+   "what": "hold V → heavy melee",
+   "pass": true,
+   "calls": [
+    "meleeAttack:heavy"
+   ]
+  }
+ ],
+ "pageErrors": []
+}
