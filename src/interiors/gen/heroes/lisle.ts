@@ -39,7 +39,7 @@ export function genLisle(c: GenCtx) {
     G2.bbox(k, x0 + 1.4, zl - 2.6);
     k.box(x0 + 0.02, 1.2, zl - 3.0, x0 + 0.05, 2.6, zl - 1.6, tint(M.black, '#1a1a18'), { occlude: false });
     for (let q = 0; q < 18; q++) k.box(x0 + 0.052, 1.3 + q * 0.07, zl - 2.9, x0 + 0.056, 1.33 + q * 0.07, zl - 1.7 - (q % 3) * 0.2, tint(M.paper, '#e8e4d8'), { occlude: false });
-    k.artSlot('sign', x0 + 0.06, 2.45, zl - 2.3, 1.2, 0.2, 1, 0);   // directory: 'LISLE & ASSOCIATES ........ 1100' among invented tenants; no street number
+    k.artSlot('sign', x0 + 0.06, 1.9, zl - 2.3, 1.05, 1.4, 1, 0, undefined, undefined, 'int.lisle_lobby_directory');   // directory: 'LISLE & ASSOCIATES ........ 1100' among invented tenants; no street number
   });
   for (const z of [WALL_T + 1.8, (WALL_T + zl) / 2, zl - 1.4]) P.globeLight(k, (x0 + x1) / 2, z, Hl, 2.4);
   k.slot('starter', x0 + 1.4, 0, zl - 2.0, Math.PI / 2);
@@ -91,7 +91,7 @@ export function genLisle(c: GenCtx) {
   // Lisle's door: through Marjorie's office only
   k.portalRect(cells['lisle_reception'], cells['lisle_private_office'], ld[0], zf, ld[1], zf, y0, y0 + 2.15);
   k.door(`${u.id}:lisle_private`, ld[0], y0, zf + 0.03, ld[1] - ld[0], 2.15, 0, 1, { cellA: cells['lisle_reception'], cellB: cells['lisle_private_office'], mat: tint(M.woodDark, '#3a2416') });
-  k.artSlot('sign', (ld[0] + ld[1]) / 2, y0 + 2.3, zf + 0.04, 0.5, 0.1, 0, 1);       // nameplate: HOWARD LISLE (narrative canon, char.howard_lisle)
+  k.artSlot('sign', (ld[0] + ld[1]) / 2, y0 + 2.3, zf + 0.04, 0.48, 0.12, 0, 1, undefined, undefined, 'int.lisle_nameplate');       // nameplate: HOWARD LISLE (narrative canon, char.howard_lisle)
   k.use(corr);
   // corridor: panelled, carpet runner, the firm's name on the frosted reception doors, a bench, a fire hose cabinet
   k.room(x0, zc, x1, zl, y0, y0 + H, { floor: tint(M.terrazzo, '#b8b0a0'), wall: SUITE_WALL, ceiling: tint(M.acoustic, '#e0dccc') },
@@ -100,7 +100,7 @@ export function genLisle(c: GenCtx) {
   k.box(x0 + 0.5, y0 + 0.004, zc + 0.5, x1 - 0.5, y0 + 0.01, zl - 0.5, tint(M.carpetRed, '#5a2a22'), { occlude: false });
   const rd = rooms[3].door!;
   k.box(rd[0], y0 + 1.2, zc - 0.035, rd[1], y0 + 1.95, zc - 0.03, FROSTED, { glass: true, occlude: false });
-  k.artSlot('sign', (rd[0] + rd[1]) / 2, y0 + 1.6, zc + 0.04, 1.2, 0.3, 0, 1);         // LISLE & ASSOCIATES · ATTORNEYS AT LAW, gold leaf (never the street number: narrative)
+  k.artSlot('sign', (rd[0] + rd[1]) / 2, y0 + 1.6, zc + 0.04, 1.2, 0.3, 0, 1, undefined, undefined, 'int.lisle_door_goldleaf');         // LISLE & ASSOCIATES · ATTORNEYS AT LAW, gold leaf (never the street number: narrative)
   k.at(y0, () => { P.bench(k, { x: (xr + xc) / 2 + 0.3, z: zl - 0.35, yaw: Math.PI }, 1.8, M.woodDark); });
   k.box(x0 + 1.0, y0 + 0.9, zl - 0.18, x0 + 1.7, y0 + 1.8, zl - 0.02, tint(M.paintRed, '#a02018'), { occlude: false });   // fire hose cabinet
   for (let x = x0 + 2.0; x < x1 - 1; x += 3.2) P.globeLight(k, x, (zc + zl) / 2, y0 + H, 1.6);
@@ -147,7 +147,7 @@ export function genLisle(c: GenCtx) {
     D.bottle(k, x1 - 1.1, 0.85, zf - 0.5, 0.28, 0.04); D.bottle(k, x1 - 1.0, 0.85, zf - 0.5, 0.3, 0.035);
   });
   k.box(x1 - 1.35, y0, zf - 0.75, x1 - 0.75, y0 + 0.82, zf - 0.25, tint(M.woodDark, '#3a2416'), { collide: 'cover' });   // bar cart
-  k.artSlot('photo', ox, y0 + 1.8, zf - 0.03, 0.9, 0.6, 0, -1);                      // a framed photograph (art slot)
+  k.artSlot('photo', ox, y0 + 1.8, zf - 0.03, 0.8, 0.6, 0, -1, undefined, undefined, 'int.lisle_photo_ribboncut');                      // a framed photograph (art slot)
   k.slot('lisle', ox, y0, oz - 0.55, 0);
   k.marker('safe', xc + 0.05, y0 + 1.4, WALL_T + 1.2, "Lisle's wall safe (behind the painting)");
   P.pendant(k, ox - 1.2, oz + 0.6, y0 + H, 0.7, 3.0, tint(M.enamelGreen, '#2a5a3a')); P.pendant(k, ox + 1.4, oz + 1.6, y0 + H, 0.7, 1.6, M.enamelCream);
