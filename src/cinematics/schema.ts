@@ -37,7 +37,8 @@ export interface Shot {
   dialogue?: (string | { ref: string; t?: number; seconds?: number })[];
   audio?: (string | { t: number; cue: string })[];
   cues?: { t: number; cue: string; data?: unknown }[];
-  cards?: { t: number; text: string; style?: 'title' | 'lower' | 'chapter'; seconds?: number }[];
+  /** title: the game's wordmark (text "Tenderloin '74") or a big title; mission: label + title + sub (DESIGN_A); lower: a place/time stamp; chapter: centred. */
+  cards?: { t: number; text: string; style?: 'title' | 'mission' | 'lower' | 'chapter'; seconds?: number; label?: string; sub?: string }[];
   lighting?: string | Record<string, unknown>;
   film?: ShotFilm | string[];
   transition?: 'cut' | 'dissolve' | 'blend';

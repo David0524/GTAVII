@@ -33,6 +33,7 @@ import { showInstallCard, installCardSnoozed } from './touch/installCard';
 import './ui.css';
 import './a.css';
 import './a-screens.css';
+import './cine-a.css';
 import { CinematicPlayer, type PlayOptions } from '../cinematics/CinematicPlayer';
 import { hasCutscene } from '../cinematics/content';
 

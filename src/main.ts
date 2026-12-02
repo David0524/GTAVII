@@ -1,3 +1,4 @@
+import { charactersActors } from './cinematics/charactersActors';
 import * as THREE from 'three/webgpu';
 import './ui/theme.css';
 import { bootUi } from './ui';
@@ -437,6 +438,7 @@ async function main() {
     'char.teddy_arce': { colour: '#c79a3c', tagline: 'Night desk, Hotel Corwin' }, 'char.delphine_moore': { colour: '#b2302a', tagline: 'Eighth Avenue' }, 'char.nick_varelas': { colour: '#2e4a6b', tagline: 'Varelas & Co., furs' },
   };
   const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = 'onfoot'; };
+  let cineActors: ReturnType<typeof charactersActors> | null = null;
   const host: UiHost = {
     input, saves, streets, baseUrl: import.meta.env.BASE_URL, heroes: world.manifest.heroes,
     player: () => { const p = mode === 'onfoot' ? body.object.position : camera.position; return { x: p.x, z: p.z, yaw: mode === 'onfoot' ? orbit.yaw : fly.yaw, heading: mode === 'onfoot' ? player.heading : fly.yaw, speed: driving?.car ? driving.car.v.speed : mode === 'onfoot' ? Math.hypot(player.vel.x, player.vel.z) : 0, inVehicle: !!driving?.driving, lead: party.activeId }; },
@@ -459,6 +461,8 @@ async function main() {
     },
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
+    // cutscenes play the real cast through UI's adapter once the characters factory is up (capsule stand-ins before)
+    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene)) : undefined; },
     project: (x, y, z) => {
       const v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1) return null;
       const r = view.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
@@ -580,7 +584,7 @@ async function main() {
       if (near.ready === near.total && shadersReady && frameCount > 3 && !titleReady) { titleReady = true; loadReport.mark('title-ready'); releaseAfterTitle(); console.info('[T74 load]\n' + loadReport.text()); void saves.latest().then((l) => ui.titleReady(l ? l.label : null)); }
     }
     ui.update(dt);
-    if (ui.state === 'cutscene') loadReport.mark('cutscene');
+    if (ui.state === 'cutscene') { loadReport.mark('cutscene'); cineActors?.update(dt); }
     const playing = ui.state === 'play' && !ui.paused;
     // no data credit during play (user request): it lives on the title footer, the map screen and Credits › Data sources
     if (playing && input.pressed('hud')) { hud.toggle(); report.show(hud.visible); }

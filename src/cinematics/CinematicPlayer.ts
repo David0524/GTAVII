@@ -21,6 +21,7 @@ import { loadCutscene, lipsync } from './content';
 import { settings } from '../settings/Settings';
 import { esc } from '../ui/util';
 
+type CardExtra = { label?: string; sub?: string } | undefined;
 export interface PlayOptions { onEnd?: (skipped: boolean) => void; startAt?: number; paused?: boolean }
 /** How the player asks the UI for a choice (the UI's Choices overlay: untimed, ≤ 4, large buttons). */
 export type AskChoice = (choices: { id: string; text: string }[], resolve: (id: string) => void) => void;
@@ -154,7 +155,7 @@ export class CinematicPlayer {
     this.t = Math.max(0, Math.min(this.tl.duration, t)); this.lastLine = '';
     // cards that should be on screen at t (they only start by crossing their time when playing)
     for (const c of this.cardEls) c.remove(); this.cardEls = [];
-    for (const e of this.tl.events) if (e.kind === 'card' && e.t <= this.t && this.t < e.t + (e.seconds ?? 4)) this.card(e.cue, e.style ?? 'title', e.t + (e.seconds ?? 4) - this.t);
+    for (const e of this.tl.events) if (e.kind === 'card' && e.t <= this.t && this.t < e.t + (e.seconds ?? 4)) this.card(e.cue, e.style ?? 'title', e.t + (e.seconds ?? 4) - this.t, e.data as CardExtra);
     this.apply(0);
   }
 
@@ -193,7 +194,7 @@ export class CinematicPlayer {
       }
     }
     for (const e of this.tl.eventsBetween(t0, this.t)) {
-      if (e.kind === 'card') this.card(e.cue, e.style ?? 'title', e.seconds ?? 4);
+      if (e.kind === 'card') this.card(e.cue, e.style ?? 'title', e.seconds ?? 4, e.data as CardExtra);
       else this.host.commit?.(e.kind === 'audio' ? `audio:${e.cue}` : e.cue, e.data);
     }
     this.apply(dt);
@@ -268,9 +269,18 @@ export class CinematicPlayer {
     }
   }
 
-  private card(text: string, style: string, seconds: number) {
+  /**
+   * Cards (DESIGN_A): `title` with the game's name shows the constructed wordmark; `mission` is the band grammar of the
+   * mission-end card (amber label, the title in Franklin, the date/place as a caps line); `lower` is a place/time stamp
+   * with an amber tick; `chapter` is centred. All enter on a mask wipe.
+   */
+  private card(text: string, style: string, seconds: number, extra?: CardExtra) {
     const c = document.createElement('div'); c.className = `cine-card ${style}`;
-    c.innerHTML = style === 'title' ? `<div class="w">${esc(text.replace(/\s*'74$/, ''))}</div>${/'74$/.test(text) ? `<div class="m">'74</div>` : ''}` : esc(text);
+    if (style === 'title' && /^Tenderloin\s*['’]74$/.test(text.trim())) {
+      c.classList.add('wm'); c.innerHTML = `<img class="wordmark" src="${import.meta.env.BASE_URL}ui/wordmark.svg" alt="${esc(text)}">`;
+    } else if (style === 'mission' || style === 'title') {
+      c.innerHTML = `${extra?.label ? `<span class="lbl">${esc(extra.label)}</span>` : ''}<div class="w">${esc(text)}</div>${extra?.sub ? `<div class="sub">${esc(extra.sub)}</div>` : ''}`;
+    } else c.innerHTML = `<span>${esc(text)}</span>`;
     this.fx.querySelector('.cine-cards')!.appendChild(c); this.cardEls.push(c);
     requestAnimationFrame(() => c.classList.add('show'));
     setTimeout(() => { c.classList.remove('show'); setTimeout(() => c.remove(), 1200); }, seconds * 1000);
