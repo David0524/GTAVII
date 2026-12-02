@@ -149,7 +149,7 @@ export function genHospitalER(c: GenCtx) {
   // ------------------------------------------------ corridor with the nurses' station
   const hall = k.cell('er_hall', [x0, 0, zWait, x1, H, zHall1], 0);
   const doorX = wx0 + W * 0.3;
-  // the swing doors are solid steel with small wired portholes (screening); the triage opening is frosted below eye height
+  // the swing doors are solid steel (screening); the triage opening is frosted below eye height
   const hallOps = [{ s0: doorX - 0.75 - x0, s1: doorX + 0.75 - x0, y0: 0, y1: 2.2 }, { s0: tx0 - x0, s1: tx1 - x0, y0: 1.05, y1: 2.1 }];
   const zAmbIn = WALL_T + 2.6;
   if (amb) hallOps.push({ s0: amb[0] + 0.6 - x0, s1: amb[1] - 0.6 - x0, y0: 0, y1: 2.3 });
@@ -166,7 +166,6 @@ export function genHospitalER(c: GenCtx) {
   k.portalRect(wait, hall, doorX - 0.75, zWait, doorX + 0.75, zWait, 0, 2.2);
   k.door(`${u.id}:swing_a`, doorX - 0.75, 0, zWait + 0.05, 0.75, 2.1, 0, 1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#a8aca0') });
   k.door(`${u.id}:swing_b`, doorX + 0.75, 0, zWait + 0.05, 0.75, 2.1, Math.PI, -1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#a8aca0') });
-  for (const px of [doorX - 0.38, doorX + 0.38]) for (const nz of [-1, 1]) { k.cyl(px, 1.45, zWait + 0.05 + nz * 0.03, 0.11, 0.004, M.glass, 12); }   // porthole read (decor; the door leaf is the engine's)
   if (amb) { ambulanceEntry(c, amb, sx0, sx1, zAmbIn, zWait, H, hall); k.use(hall); }
   k.floor(x0, zWait, x1, zHall1, 0, tint(M.lino, '#7a7a68')); k.ceiling(x0, zWait, x1, zHall1, H, M.acoustic);
   k.wall(x1, zWait, x1, zHall1, 0, H, PAINT, 1); k.wall(x0, zHall1, x0, zWait, 0, H, PAINT, 1);
