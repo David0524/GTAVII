@@ -1705,3 +1705,15 @@ delphine:act3    mh_delphine_suit
   - An untucked top that covers the belt hides it.
   - An untucked hem always reaches 5 cm past the bottoms' top, so low-rise 1970s jeans can't leave a band of belly.
 - **The "beige gap":** not a bug. It was a tan work shirt hanging below an open navy work jacket, checked by ray-casting the front-most surface: slot 1 shirt under slot 3 jacket. It reads like skin only because of the shirt's colour.
+
+### No-child rule check (oversight, 2026-12-02)
+- **The stroller** was a catalogue line in `docs/WARDROBE_1974.md` only; it was never in a spawnable outfit, prop set or archetype.
+  - The line is removed.
+  - The child rows of references 551667 and 551668 are annotated "Reference only: children not depicted in game", as are the children's shoe, sock and demographics rows.
+- **`tests/adults-only.test.ts`** (runs with `npm test`) checks:
+  - 5000 generated bodies are all ≥ 18, by both appearance age and morph age.
+  - Requested child or invalid ages (−5, 0, 8, 11, 15, 17, 17.9, NaN) still build adults.
+  - The child morph target never gets more weight than at 18.
+  - Cast sheets with a child age written in build adults.
+  - 3000 generated outfits carry no child prop (stroller, pram, buggy, baby).
+- **Bug the test caught:** a NaN `minAge`/`maxAge` gave a NaN age, which then failed the adult clamp. Non-finite bounds now fall back to the defaults (`generateAppearance`).
