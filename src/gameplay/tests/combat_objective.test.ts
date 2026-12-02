@@ -110,3 +110,11 @@ test("narrative's archetype combat blocks win over gameplay's table: weapon (ite
   const g2 = new (q.g.constructor as any)({ quality: 'high', content: { items: null, shops: null, weapons: null, archetypes: { 'npc.x': { hp: 150 } } } });
   assert.equal(g2.archetypeCombat.get('npc.x').hp, 150);
 });
+
+test("enemyWeapons (narrative f74a257e) arm the targets in turn; `weapons` stays the player's", () => {
+  const r = rig();
+  r.g.beginCombatObjective({ mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 2 }], enemyWeapons: ['item.pipe', 'item.bat'], weapons: ['item.tire_iron'] }, [0, 0, 0]);
+  const ms = [...r.g.ai.agents.values()].map((a) => a.melee.id).sort();
+  assert.deepEqual(ms, ['weapon.bat', 'weapon.pipe']);
+  assert.equal(r.g.inv.ensure('char.teddy_arce').equipped, 'weapon.pipe', "the player's tire iron");
+});

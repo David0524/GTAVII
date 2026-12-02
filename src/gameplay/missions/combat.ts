@@ -20,7 +20,9 @@ import type { V3 } from '../core/vec';
 export type CombatMode = 'melee' | 'takedown' | 'firefight' | 'survive' | 'defend';
 export interface CombatObjective {
   id?: string; mode: CombatMode; targets: ({ archetype?: string; character?: string; count?: number })[];
-  nonLethalAllowed?: boolean; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[];
+  nonLethalAllowed?: boolean; /** the player's weapons for this fight */ weapons?: string[];
+  /** the enemies' weapons (narrative f74a257e): item ids, handed out in turn across the fighters */ enemyWeapons?: string[];
+  durationSec?: number; protect?: string; waves?: number[];
 }
 export interface Archetype { faction: Faction; gun: string | null; melee: string; hp: number; ammo?: number }
 
