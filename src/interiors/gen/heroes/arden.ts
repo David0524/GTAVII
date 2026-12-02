@@ -16,6 +16,7 @@ import * as D from '../../kit/dress';
 import * as W from '../../kit/wear';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
+import * as FS from './foreshadow';
 import { towerLayout } from '../../layout';
 
 const WALLPAPER = tint(M.wallpaper, '#8a6a4a');
@@ -114,6 +115,7 @@ export function genArden(c: GenCtx) {
     D.paperStacks(k, bx0 + 0.45, 0.9, rz0 + 0.8, 2);
   });
   k.box(bx0 + 0.3, 0.33, rz0 + 1.3, bx0 + 0.6, 0.48, rz0 + 1.65, tint(M.steel, '#3a4a3a'), { occlude: false });               // the cash box
+  FS.fsIOUs(k, bx0 + 0.45, 0.48, rz0 + 1.45);   // foreshadow: the rubber-banded IOUs in the cash box
   k.marker('stash', bx0 + 0.45, 0.4, rz0 + 1.45, 'club cash box under the bench (Marcus keeps it here)');
   k.slot('marcus', bx0 + 1.1, 0, rz0 + 1.2, -Math.PI / 2);
   k.marker('hide', bx1 - 0.6, 0, rz1 - 1.9, 'behind the coal bunker');

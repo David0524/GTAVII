@@ -101,7 +101,8 @@ export async function runInteriorsTest() {
       const ms = performance.now() - t0;
       let tris = 0;
       const cellMeshes: THREE.Object3D[] = [];
-      for (const c of built.cells) for (const [m, mt] of [[c.opaque, mat], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m) { const me = new THREE.Mesh(geom(m), mt); me.userData.interior = look; holder.add(me); tris += m.index.length / 3; if (mt === mat) cellMeshes.push(me); }
+      const story = params.get('story') ?? 'before';   // ?story=before|after: which foreshadow variants the gallery shows
+      for (const c of built.cells) for (const [m, mt] of [[c.opaque, mat], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m), mt); me.userData.interior = look; holder.add(me); tris += m.index.length / 3; if (mt === mat) cellMeshes.push(me); }
       if (!params.has('noModels') && built.models.length) { cellLights(built, cellMeshes); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes); }
       for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5) continue; const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * 1.5; const me = new THREE.Mesh(geom(d.mesh), mat); me.userData.interior = look; g.add(me); holder.add(g); }
       const street = new THREE.Mesh(new THREE.PlaneGeometry(80, 30).rotateX(-Math.PI / 2), streetMat); street.position.set(pick.u.w / 2, -0.05, -15); holder.add(street);

@@ -15,6 +15,7 @@ import type { Kit } from '../../kit/Kit';
 import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
+import * as FS from './foreshadow';
 import { buildCorwinShaft } from './corwinShaft';
 
 /** The Empire Estate Building (content/landmarks.json name; world.json hero position) for the 11th-floor window. */
@@ -89,6 +90,8 @@ export function genCorwin(c: GenCtx) {
   // mailbox bank on the back wall with a wall clock above (Aberdeen), left of the elevator
   const ex = Math.max(x0 + 2.4, L.x0 - 1.6);
   P.mailboxes(k, { x: x0 + 0.3, z: zl - 0.02, yaw: 0 }, Math.max(4, Math.min(12, Math.floor((ex - x0 - 1.2) / 0.14))), 6);
+  { const cols = Math.max(4, Math.min(12, Math.floor((ex - x0 - 1.2) / 0.14))); FS.fsPostcard(k, x0 + 0.3 + 0.095 + (cols - 3) * 0.14, 1.04 + 4 * 0.16 + 0.02, zl - 0.025); }   // foreshadow: Hollis's postcard, box 11B
+  FS.fsDeskRequests(k, cx - 0.14, 1.06, (cz0 + cz1) / 2);   // foreshadow: the desk bell and the room list on the blotter
   P.wallClock(k, x0 + 0.3 + Math.min(1.0, (ex - x0 - 1.2) / 2), 2.75, zl - 0.02, 0, -1);
   // elevator: brass gate look, floor dial; it works (engine Elevators.ts), serving the lobby, 9 and the top floor
   P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.1, 2.25, tint(M.chrome, '#7a6a42'));

@@ -24,7 +24,11 @@ export interface CellOut {
   level: number;
   /** outdoor cell (roof dressing): visible whenever the interior is resident and in range, not via portals */
   outdoor?: boolean;
+  /** story-state decor (content/foreshadow.json): drawn only while the parent cell `of` is visible and `when` holds */
+  variant?: { id: string; of: number; when: VariantWhen };
 }
+/** quest: show 'before' (quest unmet) or 'after' (quest done); all/none: flags (content/flags.json). All given parts must hold. */
+export interface VariantWhen { quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[] }
 /** A rectangular opening between two cells (or a cell and the street, b = -1). Local coords. */
 export interface PortalOut {
   a: number; b: number;
@@ -75,7 +79,7 @@ export interface StealthOut {
   zones: { name: string; x: number; y: number; z: number; r: number; restricted: boolean }[];
 }
 /** A surface the generated-art packs can fill (menu, poster, sign, photo, packaging, calendar). Local frame, facing (nx,nz). */
-export interface ArtSlotOut { id: string; use: 'menu' | 'poster' | 'sign' | 'photo' | 'packaging' | 'calendar' | 'notice'; /** world mover id: the slot shows only while that bank is dead (engine moverDead()) */ mover?: string; /** content/brands.json id the art pack draws for this slot (parody brands only) */ brand?: string; /** narrative prompt-queue id (assets/prompts/sources/interiors.json) for bespoke art */ art?: string; w: number; h: number; x: number; y: number; z: number; nx: number; nz: number }
+export interface ArtSlotOut { id: string; use: 'menu' | 'poster' | 'sign' | 'photo' | 'packaging' | 'calendar' | 'notice'; /** world mover id: the slot shows only while that bank is dead (engine moverDead()) */ mover?: string; /** content/brands.json id the art pack draws for this slot (parody brands only) */ brand?: string; /** narrative prompt-queue id (assets/prompts/sources/interiors.json) for bespoke art */ art?: string; /** set when the slot belongs to story-state decor: show only while this holds */ when?: VariantWhen; w: number; h: number; x: number; y: number; z: number; nx: number; nz: number }
 export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window' | 'shade'; cell: number; flicker?: number; /** shadow-candidate rank for 'shade' lights (engine picks the 2 per cell nearest the camera; higher wins ties) */ priority?: number }
 export interface MoverOut {
   /** vertical elevator cab: shaft position (local x,z), stops (local y), cab size */

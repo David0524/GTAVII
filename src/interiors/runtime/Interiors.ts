@@ -8,7 +8,7 @@ import { placeModels, cellLights } from './models';
 import RAPIER from '../../shared/rapier';
 import { decodeIndex, unitDoor, facadeDoorRec, isCoreKind, type BuildingIdx, type DoorRec, type IndexFile, type UnitRec, type WireIndex } from '../indexFormat';
 import { KINDS, isOpen } from '../catalog';
-import type { BuiltInterior, MeshArrays, DoorOut } from '../spec';
+import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen } from '../spec';
 import type { WorkerReq, WorkerRes } from '../worker';
 import { createGlassMaterial, createInteriorMaterial, type InteriorLook } from './material';
 
@@ -155,6 +155,16 @@ export class Interiors {
     const L = this.live.get(interiorId); if (!L) return [];
     const hy = this.frameYaw(L);
     return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { id: s.id, role: s.role, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
+  }
+  /** World state for story decor (content/foreshadow.json): the engine/mission runtime installs this. */
+  private story: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' } = { flag: () => false, quest: () => 'unmet' };
+  setWorldState(w: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' }) { this.story = w; }
+  /** Does a variant's condition hold now? before = quest unmet; after = quest done; all/none = flags. */
+  variantOn(w: VariantWhen): boolean {
+    if (w.quest) { const q = this.story.quest(w.quest); if (w.show === 'after' ? q !== 'done' : q !== 'unmet') return false; }
+    if (w.all && !w.all.every((f) => this.story.flag(f))) return false;
+    if (w.none && w.none.some((f) => this.story.flag(f))) return false;
+    return true;
   }
   /** All marker types are in spec.ts MarkerType (brief contract plus economy/time/burglary additions). */
   markers(interiorId: string) {
@@ -402,7 +412,7 @@ export class Interiors {
       const local = cam.clone().applyMatrix4(L.inv);
       const visible = new Set<number>();
       let start = -1;
-      for (const c of L.built.cells) { const b = c.box; if (local.x >= b[0] - 0.05 && local.x <= b[3] + 0.05 && local.y >= b[1] - 0.05 && local.y <= b[4] + 0.05 && local.z >= b[2] - 0.05 && local.z <= b[5] + 0.05) { start = c.id; break; } }
+      for (const c of L.built.cells) { if (c.variant) continue; const b = c.box; if (local.x >= b[0] - 0.05 && local.x <= b[3] + 0.05 && local.y >= b[1] - 0.05 && local.y <= b[4] + 0.05 && local.z >= b[2] - 0.05 && local.z <= b[5] + 0.05) { start = c.id; break; } }
       const mvp = vp.clone().multiply(L.matrix);
       let streetVisible = false;
       const walk = (cell: number, rect: Rect, depth: number) => {
@@ -431,7 +441,8 @@ export class Interiors {
         }
       }
       for (const c of L.cells) {
-        const id = L.cells.indexOf(c), on = visible.has(id) || !!L.built.cells[id].outdoor;
+        const id = L.cells.indexOf(c), cb = L.built.cells[id];
+        const on = cb.variant ? visible.has(cb.variant.of) && this.variantOn(cb.variant.when) : visible.has(id) || !!cb.outdoor;
         c.opaque.visible = on; if (c.glass) c.glass.visible = on; c.visible = on;
         if (on) { vis++; draws += 1 + (c.glass ? 1 : 0); }
       }

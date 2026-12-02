@@ -1,0 +1,81 @@
+/**
+ * Environmental foreshadowing owned by interiors (content/foreshadow.json, narrative; oversight 2 Dec 2026).
+ * Each item is story-state decor (Kit.variant): `before` shows until the player meets the side quest, `after` once it is
+ * resolved. Signs are a backing card plus an art slot whose prompt id is int.fs_<quest key>_<state> (narrative queue).
+ * Callers place them from their own generators (the current cell is the parent); everything here is decor (no colliders).
+ */
+import { M, tint } from '../../kit/materials';
+import type { Kit } from '../../kit/Kit';
+
+const Q = (key: string) => `mission.side_${key}`;
+/** A paper or card sign facing (nx, nz), backed so it reads before the art lands. */
+export function fsSign(k: Kit, key: string, show: 'before' | 'after', x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, card = '#efe8d4') {
+  k.variant(`fs_${key}_${show}`, { quest: Q(key), show }, () => {
+    const tx = Math.abs(nz) > 0.5 ? w / 2 : 0.003, tz = Math.abs(nx) > 0.5 ? w / 2 : 0.003;
+    k.box(x - tx, y - h / 2, z - tz, x + tx, y + h / 2, z + tz, tint(M.paper, card), { occlude: false });
+    k.artSlot('sign', x + nx * 0.004, y, z + nz * 0.004, w, h, nx, nz, undefined, undefined, `int.fs_${key}_${show}`);
+  });
+}
+/** Mugshots taped inside a window (Abend's skip board): a grid of photos and a header card. */
+export function fsMugshots(k: Kit, key: string, x: number, y: number, z: number, nz: 1 | -1) {
+  k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    for (let q = 0; q < 6; q++) { const px = x - 0.45 + (q % 3) * 0.3, py = y - Math.floor(q / 3) * 0.32; k.box(px, py, z, px + 0.22, py + 0.28, z + 0.004 * nz, tint(M.paper, q % 2 ? '#d8d4cc' : '#c8c4bc'), { occlude: false }); k.box(px + 0.04, py + 0.08, z + 0.004 * nz, px + 0.18, py + 0.24, z + 0.006 * nz, tint(M.paper, '#8a8478'), { occlude: false }); }
+    k.box(x - 0.45, y + 0.34, z, x + 0.45, y + 0.48, z + 0.004 * nz, tint(M.paper, '#f0e8c8'), { occlude: false });
+    k.artSlot('sign', x, y + 0.41, z + 0.006 * nz, 0.9, 0.14, 0, nz, undefined, undefined, `int.fs_${key}_before`);   // WANTED BY THIS OFFICE · REWARD
+  });
+}
+/** The postcard of a foreign harbour sticking out of mailbox 11B. */
+export function fsPostcard(k: Kit, x: number, y: number, z: number) {
+  k.variant('fs_hollis_postcards_before', { quest: Q('hollis_postcards'), show: 'before' }, () => {
+    k.box(x - 0.07, y, z - 0.002, x + 0.07, y + 0.09, z - 0.06, tint(M.paper, '#e8d8b0'), { occlude: false });
+    k.box(x - 0.06, y + 0.01, z - 0.061, x + 0.06, y + 0.08, z - 0.062, tint(M.paper, '#4a7aa8'), { occlude: false });
+  });
+}
+/** The desk bell and a list of room numbers on the blotter (Corwin desk). */
+export function fsDeskRequests(k: Kit, x: number, y: number, z: number) {
+  k.variant('fs_desk_requests_before', { quest: Q('desk_requests'), show: 'before' }, () => {
+    k.cyl(x, y, z, 0.05, 0.012, M.black, 10); k.cyl(x, y + 0.012, z, 0.045, 0.035, tint(M.chrome, '#c8b070'), 10, { r1: 0.012 });
+    k.box(x - 0.32, y, z - 0.12, x - 0.12, y + 0.003, z + 0.14, tint(M.paper, '#f0ead8'), { occlude: false });
+    for (let q = 0; q < 6; q++) k.box(x - 0.3, y + 0.003, z - 0.1 + q * 0.04, x - 0.18 - (q % 3) * 0.02, y + 0.004, z - 0.09 + q * 0.04, M.black, { occlude: false });
+  });
+}
+/** A framed, yellowed 'ELEVATOR INSPECTED 1971' certificate by the elevator. */
+export function fsElevatorCert(k: Kit, x: number, y: number, z: number, nz: 1 | -1) {
+  k.variant('fs_stuck_elevator_before', { quest: Q('stuck_elevator'), show: 'before' }, () => {
+    k.box(x - 0.14, y - 0.18, z, x + 0.14, y + 0.18, z + 0.015 * nz, tint(M.woodDark, '#3a2a1a'), { occlude: false });
+    k.box(x - 0.11, y - 0.15, z + 0.015 * nz, x + 0.11, y + 0.15, z + 0.017 * nz, tint(M.paper, '#d8c890'), { occlude: false });
+    k.artSlot('notice', x, y, z + 0.018 * nz, 0.22, 0.3, 0, nz, undefined, undefined, 'int.fs_stuck_elevator_before');
+  });
+}
+/** A film can with a torn label on the Velvet Moon lobby floor (REEL 4 OF 12). */
+export function fsFilmCan(k: Kit, x: number, y: number, z: number) {
+  k.variant('fs_projectionist_before', { quest: Q('projectionist'), show: 'before' }, () => {
+    k.cyl(x, y, z, 0.19, 0.04, tint(M.steel, '#8a8478'), 14); k.cyl(x, y + 0.04, z, 0.17, 0.002, tint(M.paper, '#d8cca8'), 12);
+  });
+}
+/** A padlock newer than the gate (old 33rd St passage). */
+export function fsPadlock(k: Kit, x: number, y: number, z: number) {
+  k.variant('fs_passage_shops_before', { quest: Q('passage_shops'), show: 'before' }, () => {
+    k.box(x - 0.04, y - 0.05, z - 0.015, x + 0.04, y + 0.03, z + 0.015, tint(M.chrome, '#d8d0b0'), { occlude: false });
+    k.tube([x - 0.025, y + 0.03, z], [x + 0.025, y + 0.03, z], 0.025, M.chrome, 8);
+  });
+}
+/** A rubber-banded stack of IOUs on the club's cash box. */
+export function fsIOUs(k: Kit, x: number, y: number, z: number) {
+  k.variant('fs_club_ious_before', { quest: Q('club_ious'), show: 'before' }, () => {
+    for (let q = 0; q < 6; q++) k.box(x - 0.08, y + q * 0.004, z - 0.05, x + 0.08, y + 0.003 + q * 0.004, z + 0.05, tint(M.paper, q % 2 ? '#e8e0c8' : '#f0e8d0'), { occlude: false });
+    k.box(x - 0.005, y, z - 0.052, x + 0.005, y + 0.026, z + 0.052, tint(M.rubber, '#8a3a2a'), { occlude: false });
+  });
+}
+/** A half-erased chalkboard of three car models and prices over the usual chalk list (a Ninth Ave garage). */
+export function fsChopList(k: Kit, x: number, y: number, z: number, nz: 1 | -1) {
+  k.variant('fs_chop_list_before', { quest: Q('chop_list'), show: 'before' }, () => {
+    for (let q = 0; q < 3; q++) k.box(x - 0.6, y + 0.25 - q * 0.22, z, x - 0.6 + 0.8 + (q % 2) * 0.25, y + 0.29 - q * 0.22, z + 0.004 * nz, tint(M.paper, '#d8d8d0'), { occlude: false });
+    k.box(x + 0.1, y - 0.4, z, x + 0.6, y + 0.35, z + 0.003 * nz, tint(M.paper, '#5a6058'), { occlude: false });   // the erased smear
+    k.artSlot('notice', x, y, z + 0.005 * nz, 1.4, 0.9, 0, nz, undefined, undefined, 'int.fs_chop_list_before');
+  });
+}
+/** A faded 1971 wanted poster, edges curled, under newer ones (station-house corridor). */
+export function fsWanted1971(k: Kit, x: number, y: number, z: number, nx: number, nz: number) {
+  fsSign(k, 'wanted_1971', 'before', x, y, z, 0.42, 0.56, nx, nz, '#c8b890');
+}

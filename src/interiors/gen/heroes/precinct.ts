@@ -12,6 +12,7 @@ import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T, PARTY, fitRect } from '../common';
 import { coreFacade } from '../vertical';
+import * as FS from './foreshadow';
 import { coreLayout } from '../../layout';
 
 const GREEN = tint(M.dadoHall, '#9aa88a');        // institutional two-tone: green dado, cream above
@@ -58,6 +59,7 @@ export function genStationHouse(c: GenCtx) {
   k.portalRect(front, hall, x0, zHall0, x1, zHall0, 0, H);
   k.floor(x0, zHall0, x1, zHall1, 0, tint(M.lino, '#6a6250')); k.ceiling(x0, zHall0, x1, zHall1, H, M.ceilingPlaster);
   k.wall(x1, zHall0, x1, zHall1, 0, H, GREEN, 1); k.wall(x0, zHall1, x0, zHall0, 0, H, GREEN, 1);
+  FS.fsWanted1971(k, x1 - 0.02, 1.6, (zHall0 + zHall1) / 2, -1, 0);   // foreshadow: the faded 1971 wanted poster
   P.fluorescent(k, xMid, (zHall0 + zHall1) / 2, H, 1.22, 1.6, Math.PI / 2, r.chance(0.3) ? 1 : 0);
   // stairs to the squad room: a locked door at the corridor end
   k.door(`${u.id}:squad_stairs`, x1 - 0.1, 0, zHall0 + 0.35, 0.9, 2.1, Math.PI / 2, 1, { locked: true, cellA: hall, cellB: -1, mat: tint(M.paintBrown, '#4a3a2a'), key: 'key.precinct.squad' });

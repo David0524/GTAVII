@@ -17,6 +17,7 @@ import * as D from '../../kit/dress';
 import { deskLamp } from '../../kit/sets';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
+import * as FS from './foreshadow';
 import { towerLayout } from '../../layout';
 
 const MARBLE = tint(M.marble, '#d8d0c0');
@@ -36,6 +37,7 @@ export function genLisle(c: GenCtx) {
   k.wall(L.x0, zl, x0, zl, 0, Hl, MARBLE, 1);   // back wall left of the stair tower (the tower draws its own front); was missing: a hole to the void
   const ex = Math.max(x0 + 2.4, L.x0 - 1.6);
   P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.1, 2.3, tint(M.chrome, '#b8a878'));
+  FS.fsElevatorCert(k, ex + 1.15, 1.55, zl - 0.03, -1);   // foreshadow: ELEVATOR INSPECTED 1971
   k.at(0, () => {                                                                      // starter's desk and the directory board
     G2.bbox(k, x0 + 1.4, zl - 2.6);
     k.box(x0 + 0.02, 1.2, zl - 3.0, x0 + 0.05, 2.6, zl - 1.6, tint(M.black, '#1a1a18'), { occlude: false });

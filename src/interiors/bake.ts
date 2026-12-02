@@ -85,13 +85,14 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
   }
   const hemi = [[0.5, 0.7, 0.5], [-0.5, 0.7, 0.5], [0.5, 0.7, -0.5], [-0.5, 0.7, -0.5], [0, 1, 0], [0.8, 0.4, 0]];
   for (const c of cells) {
-    const sources: { l: LightOut; via: PortalOut | null; via2?: PortalOut; id: number }[] = pl.filter((l) => l.cell === c.id).map((l) => ({ l, via: null, id: pl.indexOf(l) }));
-    for (const nb of neigh.get(c.id) ?? []) {
+    const lc = c.variant ? c.variant.of : c.id;   // variant decor is lit as its parent cell
+    const sources: { l: LightOut; via: PortalOut | null; via2?: PortalOut; id: number }[] = pl.filter((l) => l.cell === lc || l.cell === c.id).map((l) => ({ l, via: null, id: pl.indexOf(l) }));
+    for (const nb of neigh.get(lc) ?? []) {
       for (const l of pl) if (l.cell === nb.cell) sources.push({ l, via: nb.portal, id: pl.indexOf(l) });
       // two hops (e.g. stair landing -> hall -> apartment) through both portals
-      for (const nb2 of neigh.get(nb.cell) ?? []) if (nb2.cell !== c.id) for (const l of pl) if (l.cell === nb2.cell) sources.push({ l, via: nb.portal, via2: nb2.portal, id: pl.indexOf(l) });
+      for (const nb2 of neigh.get(nb.cell) ?? []) if (nb2.cell !== lc) for (const l of pl) if (l.cell === nb2.cell) sources.push({ l, via: nb.portal, via2: nb2.portal, id: pl.indexOf(l) });
     }
-    const myWindows = windows.filter((w) => w.a === c.id);
+    const myWindows = windows.filter((w) => w.a === lc);
     if (c.outdoor) {
       // roof dressing: lit by the sky, not by lamps (window-light channel = 1, scaled at runtime by daylight/street light)
       for (const mesh of [c.opaque, c.glass]) if (mesh) for (let v = 0; v < mesh.light.length / 4; v++) { const ny = mesh.normal[3 * v + 1]; mesh.light[4 * v + 3] = 0.55 + 0.45 * Math.max(0, ny); }

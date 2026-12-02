@@ -47,7 +47,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   const t2 = performance.now();
   let verts = 0, tris = 0;
   for (const c of cells) for (const m of [c.opaque, c.glass]) if (m) { verts += m.position.length / 3; tris += m.index.length / 3; }
-  let volume = 0; for (const c of cells) volume += (c.box[3] - c.box[0]) * (c.box[4] - c.box[1]) * (c.box[5] - c.box[2]);
+  let volume = 0; for (const c of cells) if (!c.variant) volume += (c.box[3] - c.box[0]) * (c.box[4] - c.box[1]) * (c.box[5] - c.box[2]);
   return {
     id: u.id, kind: u.kind, buildingId: req.building.id,
     frame: { ox: u.ox, oy: u.y, oz: u.oz, ux: u.ux, uz: u.uz, nx: u.nx, nz: u.nz },
