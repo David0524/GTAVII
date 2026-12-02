@@ -204,7 +204,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
       if (c.kind === 'new' && hasCutscene('m01_opening')) void root.playCutscene('m01_opening');
-    });
+    }, host.heroes as { id?: string; x: number; z: number; height?: number }[]);
     root.title = title;
   }
   hub.onClose = () => { if (root.state === 'paused') root.state = 'play'; };

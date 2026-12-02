@@ -10,6 +10,10 @@ import type { Input } from '../input/Input';
 import { MenuNav } from './MenuNav';
 import { glyph } from './Prompts';
 import { esc as escapeHtml } from './util';
+import { LoadingSkyline } from './LoadingSkyline';
+
+/** What the city is doing while it loads (period, one at a time under the percentage). Draft lines: narrative may replace them. */
+const LOADING_LINES = ['Opening the newsstands', 'Lighting the marquees on Broadway', 'Waking the night clerk', 'Sending the cabs out from Penn', 'Setting the late edition', 'Hosing down the Garment Center', 'Starting the coffee at the lunch counters', 'Changing shifts at the precinct'];
 
 export interface TitleChoice { kind: 'continue' | 'new' | 'load' | 'settings' | 'credits' }
 
@@ -21,7 +25,9 @@ export class TitleScreen {
   open = true;
   private ready = false;
 
-  constructor(private input: Input, private onChoice: (c: TitleChoice) => void) {
+  private skyline: LoadingSkyline | null = null;
+  private lineTimer = 0;
+  constructor(private input: Input, private onChoice: (c: TitleChoice) => void, heroes: { id?: string; x: number; z: number; height?: number }[] = []) {
     this.nav = new MenuNav(input);
     this.root.className = 't74-screen t74-letterbox t74-grain';
     this.root.innerHTML = `<div class="t74-vignette"></div>
@@ -29,7 +35,13 @@ export class TitleScreen {
       <div class="t74-tagline">Manhattan · Summer 1974</div></div>`;
     this.menu.className = 't74-menu'; this.menu.style.visibility = 'hidden';
     this.leader.className = 't74-leader';
-    this.leader.innerHTML = '<span>Loading the city</span><b class="a-num">0%</b><div class="bar"><i></i></div>';
+    this.leader.innerHTML = '<span class="ld-line">Loading the city</span><b class="a-num">0%</b><div class="bar"><i></i></div>';
+    // the loading picture: Manhattan from the river at dusk, a cab on the riverfront as the progress bar
+    this.skyline = new LoadingSkyline(import.meta.env.BASE_URL, heroes);
+    this.root.prepend(this.skyline.canvas); this.skyline.start();
+    let li = 0; const line = this.leader.querySelector('.ld-line') as HTMLElement;
+    const nextLine = () => { if (this.ready) return; line.classList.remove('in'); void line.offsetWidth; line.textContent = `${LOADING_LINES[li++ % LOADING_LINES.length]}…`; line.classList.add('in'); this.lineTimer = window.setTimeout(nextLine, 2600); };
+    this.lineTimer = window.setTimeout(nextLine, 900);
     const legal = document.createElement('div'); legal.className = 't74-legal';
     legal.innerHTML = 'Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL · NYC Open Data · All businesses and brands are fictional';
     this.brief.className = 't74-brief';
@@ -69,12 +81,15 @@ export class TitleScreen {
   progress(p: number) {
     (this.leader.querySelector('i') as HTMLElement).style.width = `${Math.round(p * 100)}%`;
     (this.leader.querySelector('b') as HTMLElement).textContent = `${Math.round(p * 100)}%`;
+    this.skyline?.progress(p);
   }
 
   setReady(continueLabel: string | null) {
     if (this.ready) return;
     this.ready = true;
-    this.leader.style.display = 'none'; this.brief.style.display = 'none'; clearTimeout(this.briefTimer);
+    this.leader.style.display = 'none'; this.brief.style.display = 'none'; clearTimeout(this.briefTimer); clearTimeout(this.lineTimer);
+    // the picture gives way to the live city behind the menu
+    const sk = this.skyline; if (sk) { sk.progress(1); sk.canvas.classList.add('out'); setTimeout(() => { sk.stop(); sk.canvas.remove(); }, 1400); this.skyline = null; }
     const st = this.input.promptStyle === 'touch' ? 'keyboard' : this.input.promptStyle;
     const opts: [TitleChoice['kind'], string, string | null][] = [
       ['continue', 'Continue', continueLabel], ['new', 'New game', null], ['load', 'Profiles & saves', null], ['settings', 'Settings', null], ['credits', 'Credits', null],
