@@ -53,6 +53,9 @@ itself and reads the block standing for vendors; nothing for the engine to wire.
 - Talk: `bindTalk({ nearestTalkable(x, z, r), talk(id) })` puts mission givers on the one context button.
 - Combatants for scripted fights: `g.spawnCombatant({ id, faction, squad, pos, weapon, melee?, hp?, ammo? })`.
 
+Races (`chase` with `race`): `g.beginRace({to: [x, z], rival: simVehicleId})`; gameplay sets the rival's pace with
+sim `setVehicleSpeedMul`; on `race {kind: 'raceWon' | 'raceLost'}` set the flag and continue (losing isn't a fail).
+Getaways (`deliver` with `getaway`): `g.startGetaway({heat, cars, brownout})` when the objective starts; `g.endBrownout()`.
 Stealth sections (narrative's `sneak` / `disguise` objectives): `g.beginStealth(stealthFromObjective(obj, watcherByName, zone))`,
 `g.endStealth()`; on `stealth {kind: 'spotted', resolution: 'bluff'}` run the objective's bluff dialogue, then `g.resolveBluff(ok)`;
 `resolution: 'detected'` → the objective's `onSpotted`. UI reads `g.stealthView()`.

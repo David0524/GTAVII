@@ -18,7 +18,7 @@ class FakeSim implements SimLike {
   despawnPolice(id: number) { this.police = this.police.filter((p) => p.id !== id); return true; }
   on(_t: string, _cb: (e: any) => void) {}
   emit() {}
-  vehicles: unknown[] = [];
+  vehicles: any[] = [];
 }
 
 test('sim adapter: witnesses run through setGoal, cops are sim agents gameplay steers, positions come back', () => {

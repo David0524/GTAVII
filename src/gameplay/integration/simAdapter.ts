@@ -37,6 +37,10 @@ export interface SimLike {
   takeVehicle?(vehicleId: number): { ownerPedId: number; vclass: string; variant: number; x: number; z: number; yaw: number } | null;
   /** Street vendors (sim fb337dc): commands to the vendor's people, and notices the sim animates. */
   vendorCommand?(id: string, c: { type: 'flee' | 'cower'; x?: number; z?: number }): void;
+  /** missions (requested from sim 2026-12-02): a race rival's pace multiplier; the brownout's dark signals */
+  setVehicleSpeedMul?(vehicleId: number, mul: number): void;
+  setSignalsDark?(dark: boolean): void;
+  readonly vehicles?: readonly { id: number; x: number; z: number }[];
   /** sim memory.ts (39af2cb): the street remembers what the player did; the block's standing decays (~15 min half-life). */
   remember?(kind: SimMemKind, x: number, z: number, opts?: { witnessR?: number; pedId?: number }): void;
   reputation?(x: number, z: number): { score: number; last: SimMemKind | null; ago: number };

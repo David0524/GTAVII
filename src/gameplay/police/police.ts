@@ -250,6 +250,12 @@ export class Police extends Emitter<PoliceEvents> {
     this.assign(u, r, r.lastKnown);
     this.emit('dispatched', { unit: u, report: r });
   }
+  /** A unit already on the suspect's tail (a mission's getaway starts mid-chase): on the report, eyes on him, in pursuit. */
+  startPursuit(u: Unit, r: Report, at: [number, number], desc: Description) {
+    this.assign(u, r, at); u.ownDesc = desc; u.lastSeen = at; u.lostFor = 0; u.recog = 1;
+    this.setState(u, 'pursuit');
+    this.emit('pursuit', { unit: u.id, suspect: r.perp });
+  }
   private assign(u: Unit, r: Report, at: [number, number]) {
     u.report = r.id; if (!r.units.includes(u.id)) r.units.push(u.id);
     u.searchPts = [at]; this.setState(u, 'enroute');

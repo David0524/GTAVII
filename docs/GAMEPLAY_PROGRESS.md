@@ -327,6 +327,20 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
 - **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
 
+### Mission objectives: `chase.race` and `deliver.getaway` (narrative 76eb5fed; `missions/race.ts`, `objectives.test.ts`)
+- **`chase.race`** (M10 o2c), via `beginRace({to, rival, rivalPos?})`:
+  - A race to a corner against an NPC vehicle, with no timer. Progress is distance closed toward the destination from each driver's own start.
+  - The rival rubber-bands, holding about 10 m ahead: its pace multiplier runs 0.75–1.35 and goes to sim as `setVehicleSpeedMul`. Far ahead, it eases off; passed, it pushes.
+  - First within 18 m of the corner settles it: `race {kind: 'raceWon' | 'raceLost'}`, once. Losing is a story beat, not a fail. `raceView()` gives the distances for UI.
+- **`deliver.getaway`** (M18 o3), via `startGetaway({heat: 2, cars: 2, brownout: true})`:
+  - The objective starts mid-chase: a report at heat 2 and radio cars 70 m+ behind, already in pursuit (`Police.startPursuit`).
+  - The brownout darkens every signal (sim `setSignalsDark`); `endBrownout()` brings them back.
+  - Delivering with heat on completes the objective.
+- **vs GTA V / VI / RDR2:**
+  - GTA V's races rubber-band too (catch-up), with checkpoints and a fail on losing. RDR2's mission races are mostly scripted rivals.
+  - Ours keeps the catch-up and drops the fail and the checkpoints.
+  - The getaway starting mid-chase is GTA's "lose the cops" opener, with 1974 radio cars instead of stars.
+
 ### Stealth (2026-12-02; `stealth/stealth.ts`, `stealth.test.ts`; narrative's `sneak` M20 and `disguise` M15)
 - **One shared system**, driven by the mission's data through `beginStealth({watchers, zones, disguise, covers, bluffs})`. `stealthFromObjective(objective, watcherByName, zone)` maps narrative's objective fields to it.
 - **Watchers:**

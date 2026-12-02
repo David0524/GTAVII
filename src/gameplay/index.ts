@@ -28,7 +28,7 @@ import { CombatAI, type Faction, type CombatTarget, type Agent } from './combat/
 import { Gun, NEUTRAL_MODS, type ShooterMods, type ShotRay } from './combat/weapons';
 import { humanoidHitbox, resolveShots, type ActorHitbox, type ShotResult, type TyreShape } from './combat/ballistics';
 import { Witnesses, type ReportPoint } from './police/witnesses';
-import { merge as mergeDesc, match, describeText } from './police/description';
+import { merge as mergeDesc, match, describeText, observe } from './police/description';
 import { Police, expectedBribe as expectedBribeOf, type SuspectCtx, type UnitKind } from './police/police';
 import { radiusOf as radiusOfCrime, type Crime, type CrimeKind } from './police/crime';
 import type { Appearance } from './police/description';
@@ -45,6 +45,7 @@ import { FireSystem } from './props/fire';
 import { TICKET, TICKET_MAJOR, Ownership } from './cars/ownership';
 import { Stats } from './meta/stats';
 import { Stealth } from './stealth/stealth';
+import { startRace, stepRace, type RaceState } from './missions/race';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
 import type { CrimeKind as _CK } from './police/crime';
 /**
@@ -67,7 +68,7 @@ import { Arcade } from './arcade';
 import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
-export type GameplayEventType = 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
+export type GameplayEventType = 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
   | 'impact' | 'bark' | 'radio' | 'witness' | 'police' | 'melee' | 'money' | 'pickup' | 'ring' | 'call' | 'wear' | 'geyser' | 'tyreShot' | 'notice'
   | 'copKilled' | 'essentialKilled' | 'cleared' | 'released' | 'fire' | 'context' | 'cab' | 'tackle';
 
@@ -1045,7 +1046,7 @@ export class Gameplay {
       this.policeSys.file({ witness: 'radio', perp: d.perp, kinds: ['officer_down'], desc: { clothes: [] }, lastKnown: d.where, crimeAt: d.where, via: 'unit', time: this.time });
     }
     this.trackMotion(dt); this.mirror?.update();
-    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt);
+    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace();
     const clear = this.heatClear();
     if (clear && !this.wasClear) this.emit('cleared', { at: this.time });
     this.wasClear = clear;
@@ -1694,6 +1695,55 @@ export class Gameplay {
    * A cart is hit (the sim or vehicles report it; or the player barges it): over 3 m/s it goes over, goods spill,
    * and the vendor is out of business for 2 game hours. The player doing it is vandalism on foot, reckless in a car.
    */
+  // ------------------------------------------------------------------ mission objectives: chase.race and deliver.getaway (narrative 76eb5fed)
+  race: (RaceState & { rivalPos: () => [number, number] | null }) | null = null;
+  /**
+   * `chase.race`: race the rival (a sim vehicle id, or any position source) to `to`. No timer; the rival rubber-bands
+   * (sim applies `setVehicleSpeedMul`). Emits `race {kind: 'raceWon' | 'raceLost'}` once; losing is a story beat.
+   */
+  beginRace(o: { to: [number, number]; rival: string | number; rivalPos?: () => [number, number] | null }) {
+    if (!this.player) return null;
+    const sim = this.simLike, vid = typeof o.rival === 'number' ? o.rival : Number(String(o.rival).replace(/^veh:/, ''));
+    const rivalPos = o.rivalPos ?? (() => { const v = sim?.vehicles?.find((x) => x.id === vid); return v ? [v.x, v.z] as [number, number] : null; });
+    const rp = rivalPos(); if (!rp) return null;
+    const p = this.player.position();
+    this.race = { ...startRace(o.to, String(o.rival), [p[0], p[2]], rp), rivalPos };
+    return this.race;
+  }
+  raceView() { const r = this.race; if (!r || !this.player) return null; const p = this.player.position(), rp = r.rivalPos(); return { done: r.done, rivalSpeedMul: r.rivalSpeedMul, playerToGo: Math.round(Math.hypot(r.to[0] - p[0], r.to[1] - p[2])), rivalToGo: rp ? Math.round(Math.hypot(r.to[0] - rp[0], r.to[1] - rp[1])) : null }; }
+  private updateRace() {
+    const r = this.race; if (!r || r.done || !this.player) return;
+    const rp = r.rivalPos(); if (!rp) return;
+    const p = this.player.position();
+    const res = stepRace(r, [p[0], p[2]], rp);
+    const vid = Number(r.rival.replace(/^veh:/, '')); if (Number.isFinite(vid)) this.simLike?.setVehicleSpeedMul?.(vid, r.rivalSpeedMul);
+    if (res) { this.emit('race', { kind: res === 'won' ? 'raceWon' : 'raceLost', rival: r.rival }); if (Number.isFinite(vid)) this.simLike?.setVehicleSpeedMul?.(vid, 1); }
+  }
+  /**
+   * `deliver.getaway`: the objective starts mid-chase. A report at `heat` (2 by default) and radio cars already on
+   * your tail, 70 m+ behind; the brownout darkens every signal (sim `setSignalsDark`). Delivering with heat on is
+   * fine: later objectives' requireNoHeat takes care of losing them.
+   */
+  startGetaway(o: { heat?: number; cars?: number; kinds?: CrimeKind[]; brownout?: boolean } = {}) {
+    if (!this.player) return null;
+    const p = this.player.position(), yaw = this.pc.vehicle ? this.pc.vehicleYaw ?? 0 : yawOf(this.player.aim().dir);
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    const desc = observe(this.appearance(), 0.9, this.rng);
+    const r = this.policeSys.file({ witness: 'getaway', perp: this.player.id, kinds: o.kinds ?? ['theft'], desc, lastKnown: [p[0], p[2]], crimeAt: [p[0], p[2]], via: 'unit', time: this.time } as any);
+    r.heat = Math.max(r.heat, o.heat ?? 2);
+    const units: string[] = [];
+    for (let i = 0; i < (o.cars ?? 2); i++) {
+      const back = 70 + i * 25, side = i % 2 ? 3 : -3;
+      const u = this.registerPolice('radio_car', r.precinct, p[0] - fx * back + fz * side, p[2] - fz * back - fx * side, { corrupt: 0 });
+      u.yaw = yaw; this.policeSys.startPursuit(u, r, [p[0], p[2]], desc); units.push(u.id);
+    }
+    if (o.brownout) this.simLike?.setSignalsDark?.(true);
+    this.emit('notice', { kind: 'getaway', report: r.id, heat: r.heat, units });
+    return { report: r.id, units };
+  }
+  /** the brownout ends (the mission's last objective, or the lights come back) */
+  endBrownout() { this.simLike?.setSignalsDark?.(false); }
+
   // ------------------------------------------------------------------ stealth (stealth/stealth.ts; narrative's sneak and disguise)
   readonly stealth = new Stealth();
   /**
