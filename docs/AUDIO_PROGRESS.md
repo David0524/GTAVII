@@ -348,7 +348,10 @@ weapon check passed
   - live vendors of a type (newsstands, hot-dog carts, carts near Eighth Ave);
   - the brownout.
 
-  24 of 25 contexts resolve: club_crisis anchors to Rita's bar in the Hotel Arden (loc.arden_hotel, per oversight). collections_marked (Calloway's parked car) has a runtime anchor, `audio.foreshadowAnchor('collections_marked', () => carPosition)`, waiting on narrative (where it's parked) or on the car's spawn. hill_races uses Park Ave in the E 30s as an approximation of "cab stands near Murray Hill".
+  All 25 contexts resolve: club_crisis anchors to Rita's bar in the Hotel Arden (loc.arden_hotel); collections_marked to Calloway's car (narrative's loc.calloway_car, east kerb of 5th Ave at W 33rd). `audio.foreshadowAnchor(context, fn)` overrides any anchor at runtime.
+- **Quest states:** `audio.bindGameplay(gp)` uses gameplay's `bindAudioQuests` (24eb3d9). It replays current states on bind, so a loaded save is right at once.
+- **Gameplay barks that carry a position:** combat AI (barks.combat by context) and vendors (their pool) play through the same bark path.
+  Stealth barks (stealth_curious/searching) arrive without a position or pool; asked gameplay to add `at` and the watcher's pool. hill_races uses Park Ave in the E 30s as an approximation of "cab stands near Murray Hill".
 - **Rules:** within 30 m, outdoors, quest state matching. Gameplay calls `audio.questState(id, 'before' | 'discovered' | 'after')`; unknown quests count as 'before'.
   One line per context per 5 min, one foreshadow line city-wide per 45 s, positional 2–4 m off the anchor, subtitled as overheard.
 - **Check:** `render.ts --only foreshadow_29th --content` walks W 29th St toward 8th Ave.

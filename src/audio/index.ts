@@ -42,6 +42,8 @@ export type { Vec3, BusId, QualityName };
 export type { VendorHandle, VendorType } from "./world/vendors";
 export type { GunTier, Material, ShotReport } from "./world/gunfire";
 
+/** barks.combat contexts (gameplay's AI barks name one of these). */
+const COMBAT_CONTEXTS = new Set(['spot', 'cover', 'flank', 'reload', 'hurt', 'retreat', 'taunt', 'disarmed', 'down_nonlethal']);
 const AMBIENT_CATS = new Set<Category>(['animal', 'emitter', 'subway', 'weather', 'bed']);
 
 export class AudioSystem {
@@ -302,7 +304,18 @@ export class AudioSystem {
    * Police dispatch (world/dispatch.ts): bind gameplay's emitter (`radio`, `police`, `copKilled`, `reportFiled`)
    * and the scanner runs itself. `dispatchSay` queues a line directly. Subtitles arrive as on('dispatch').
    */
-  bindGameplay(gp: { on(type: string, cb: (e: any) => void): void }) { this.dispatch.bindGameplay(gp); this.gpBound = gp; if (this.gunfire) this.gunfire.bindGameplay(gp); }
+  bindGameplay(gp: { on(type: string, cb: (e: any) => void): void; bindAudioQuests?(fn: (id: string, state: 'discovered' | 'after') => void): void }) {
+    this.dispatch.bindGameplay(gp); this.gpBound = gp; if (this.gunfire) this.gunfire.bindGameplay(gp);
+    // Side-quest states for foreshadowing; gameplay replays the current states on bind, so a loaded save is right at once.
+    gp.bindAudioQuests?.((id, state) => this.questState(id, state));
+    // Gameplay's barks that carry a position: combat AI (barks.combat by context), vendors (their pool), anything with a pool.
+    gp.on('bark', (e: { bark?: string; context?: string; pool?: string; at?: Vec3 }) => {
+      if (!e?.at || !e.bark) return;
+      const pool = (e.pool ?? (e.context ? e.bark : COMBAT_CONTEXTS.has(e.bark) ? 'combat' : null))?.replace(/^barks\./, '');
+      const context = e.context ?? e.bark; if (!pool) return;
+      this.env.emit('bark', { pool, context, at: [e.at[0], (e.at[1] || heightAt(e.at[0], e.at[2])) + 1.6, e.at[2]] });
+    });
+  }
   private gpBound: { on(type: string, cb: (e: any) => void): void } | null = null;
   dispatchSay(text: string, o: { voice?: 'central' | 'car'; urgent?: boolean; car?: number } = {}) { this.dispatch.say(text, o); }
   officerDown(at: [number, number]) { this.dispatch.officerDown(at); }

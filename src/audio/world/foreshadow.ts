@@ -44,7 +44,7 @@ export const ANCHORS: Record<string, Anchor> = {
   whispering_corner: { place: 'loc.grand_central' },            // Grand Central information booth (heard at the terminal's corner)
   platform_dip_vendor: { vendor: null },                        // Any vendor near a subway entrance (any vendor until subway entrances are known)
   club_crisis: { place: 'loc.arden_hotel' },                    // Rita's bar: the lobby bar of the Hotel Arden (589 8th Ave, interiors)
-  collections_marked: { dynamic: true },                        // Calloway's parked car: placed at runtime (audio.foreshadowAnchor) once the car spawns
+  collections_marked: { place: 'loc.calloway_car' },           // Calloway's parked car: east kerb of 5th Ave, W 33rd-34th (narrative places.json); a runtime anchor overrides it
 };
 
 const RANGE = 30, GAP = 45, PER_CONTEXT = 300;
@@ -127,6 +127,7 @@ export class Foreshadow {
     const a = ANCHORS[context]; if (!a) return null;
     if ('street' in a) return this.nearestOn(a.street, x, z);
     if ('avenue' in a) return this.nearestOn(a.avenue, x, z, [a.from, a.to]);
+    if (this.dynamic.has(context)) { const p = this.dynamic.get(context)!(); if (p) return [p[0], p[2]]; }
     if ('place' in a) { let best: [number, number] | null = null, bd = Infinity; for (const id of [a.place].flat()) { const p = this.places.get(id); if (p) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; best = p; } } } return best; }
     if ('vendor' in a) {
       let best: [number, number] | null = null, bd = Infinity;
