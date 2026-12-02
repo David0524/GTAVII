@@ -329,6 +329,14 @@ async function main() {
         const M = missions;
         x.g.bindTalk({ nearestTalkable: (px, pz, r) => M.nearestTalkable(px, pz, r), talk: (id) => M.talk(id) });
         x.g.on('wasted', () => M.fail('Wasted')); x.g.on('arrested', () => M.fail('Arrested'));
+        // stealth objectives: detected → the objective's onSpotted (fail unless it says otherwise); a bluff is
+        // offered as a choice (talk your way out / give it up) until narrative scripts bluff dialogue
+        x.g.on('stealth', (e: { kind: string; resolution?: string }) => {
+          if (e.kind !== 'spotted') return;
+          if (e.resolution === 'detected') M.fail('Spotted');
+          else if (e.resolution === 'bluff') void new Promise<string>((resolve) => uiEvents.emit('choices', { prompt: 'Spotted.', choices: [{ id: 'bluff', text: 'Talk your way out' }, { id: 'run', text: 'Give it up' }], resolve }))
+            .then((c) => (x.g as unknown as { resolveBluff?(ok: boolean): void }).resolveBluff?.(c === 'bluff')); // gameplay owns the odds
+        });
       };
       bindMissions();
       // police dispatch scanner (audio 14): audio voices gameplay's radio/police events; radio text uses audio's
@@ -530,7 +538,8 @@ async function main() {
       addMoney: (cents) => { if (gp) gp.g.inv.addMoney(party.activeId, cents, 'mission'); else pendingPay.push([party.activeId, cents]); },
       waitTo: (t) => setTime(t),
       audioPlay: (script, line) => audioGlue?.audio.dialogue?.play(script, line),
-      gameplay: () => gp?.g ?? null,
+      gameplay: () => (gp?.g ?? null) as never,
+      interiorStealth: () => { const ins = interiors?.inside(player.pos.x, player.pos.y + 1, player.pos.z); return ins ? ((interiors as unknown as { stealth?(id: string): never }).stealth?.(ins.interiorId) ?? null) : null; },
       // escort/follow: the real cast character (characters factory) walks at the player's shoulder; the sim's
       // registry has no cast archetypes, so handOff would have sent a random walker
       companion: (castId) => {
