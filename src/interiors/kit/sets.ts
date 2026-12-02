@@ -174,6 +174,45 @@ function surfacePapers(k: Kit, b: Box) {
   }
 }
 const SETS: Record<SetKind, (k: Kit, b: Box) => void> = { office: officeSet, shop: shopSet, bar: barSet, workshop: workshopSet, residential: residentialSet, transit: transitSet };
-/** Apply a set to a box (the entry point heroes and Tier B kinds call). */
-export function dressSet(k: Kit, kind: SetKind, b: Box) { SETS[kind](k, b); }
+/**
+ * Mid-floor pass: the big Tier B shells leave the middle empty. Walk a grid over the free floor (keeping a 2 m entrance
+ * zone and a 1.2 m aisle) and place the category's island where a 0.9 m disc is clear: desk clusters (office), shelving
+ * islands (shop), tables with chairs (bar), engine stands and parts carts (workshop), benches (transit). Capped by area.
+ */
+export function midFloor(k: Kit, kind: SetKind, b: Box) {
+  if (kind === 'residential') return;
+  const W = b[3] - b[0], Dp = b[5] - b[2], cap = lowN(k, Math.max(1, Math.min(6, Math.floor((W * Dp) / 14))));
+  const step = kind === 'shop' ? 2.6 : 2.3, spots: [number, number][] = [];
+  for (let z = b[2] + 2.4; z < b[5] - 1.3; z += step) for (let x = b[0] + 1.4; x < b[3] - 1.3; x += step) spots.push([x + k.wr.range(-0.2, 0.2), z + k.wr.range(-0.2, 0.2)]);
+  let n = 0;
+  k.at(b[1], () => {
+    for (const [x, z] of spots) {
+      if (n >= cap) break;
+      if (!freeAt(k, b, x, z, 0.9) || Math.abs(x - (b[0] + b[3]) / 2) < 0.6 && W < 6) continue;   // narrow rooms: keep the centre aisle
+      n++;
+      const f = { x, z, yaw: k.wr.pick([0, Math.PI]) + k.wr.range(-0.08, 0.08) };
+      if (kind === 'office') {
+        P.desk(k, f, 1.4, 0.7, k.wr.pick([M.steel, M.woodDark, tint(M.steel, '#5a6a5a')]), true);
+        const [cx, cz] = P.toWorld(f, 0, 1.05); P.chair(k, { x: cx, z: cz, yaw: f.yaw + Math.PI + k.wr.range(-0.4, 0.4) }, M.woodDark, M.vinylBrown);
+        if (k.wr.chance(0.6)) { const [lx, lz] = P.toWorld(f, -0.5, 0.2); deskLamp(k, lx, 0.76, lz); }
+        const [qx, qz] = P.toWorld(f, k.wr.range(0, 0.4), 0.35); D.paperStacks(k, qx, 0.76, qz, k.wr.int(1, 3));
+      } else if (kind === 'shop') {
+        P.shelves(k, { x: x - 0.9, z, yaw: f.yaw }, 1.8, { h: 1.4, d: 0.5, levels: 3, goods: k.wr.pick(['boxes', 'cans', 'mixed', 'hardware']) as never });
+      } else if (kind === 'bar') {
+        P.table(k, f, 0.7, 0.7, tint(M.woodDark, '#4a3424'), 0.74, M.black);
+        k.cyl(x, 0.74, z, 0.06, 0.02, M.glass, 8);
+        for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.3)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); P.chair(k, { x: cx, z: cz, yaw: f.yaw + a + Math.PI + k.wr.range(-0.3, 0.3) }, M.woodDark, M.vinylRed); }
+      } else if (kind === 'workshop') {
+        bb(k, f, -0.35, 0, -0.25, 0.35, 0.55, 0.25, tint(M.paintGrey, '#3a4a5a'), 0.02, { collide: 'cover' });       // engine stand
+        bb(k, f, -0.3, 0.55, -0.22, 0.3, 0.95, 0.22, tint(M.steel, '#3a3a36'), 0.04);                                   // the engine block
+        for (const sx of [-0.18, 0.18]) k.cyl(...(P.toWorld(f, sx, 0) as [number, number]).flatMap((v, i) => (i === 0 ? [v, 0.95] : [v])) as [number, number, number], 0.07, 0.12, tint(M.steel, '#4a4a46'), 8);
+        const [px, pz] = P.toWorld(f, 0.9, 0.3); bb(k, { x: px, z: pz, yaw: f.yaw }, -0.3, 0.1, -0.2, 0.3, 0.75, 0.2, M.paintRed, 0.02, { collide: 'cover' }); D.paperStacks(k, px, 0.75, pz, 1);
+      } else if (kind === 'transit') {
+        P.bench(k, f, 1.8, tint(M.wood, '#5a4430'));
+      }
+    }
+  });
+}
+/** Apply a set to a box (the entry point heroes and Tier B kinds call): edges and walls, then the mid-floor islands. */
+export function dressSet(k: Kit, kind: SetKind, b: Box, mid = true) { SETS[kind](k, b); if (mid) midFloor(k, kind, b); }
 export type { Mat };

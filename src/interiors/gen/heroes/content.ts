@@ -188,12 +188,15 @@ export const CONTENT_HEROES: Record<string, { base: (c: GenCtx) => void; width: 
 
 /** Dressing-kit category per content hero (kit/sets.ts): wall layer, free-floor clutter and grade grime. */
 const SET_OF: Record<string, SetKind> = {
-  'interior.teletrack': 'shop', 'interior.moss_barbers': 'shop', 'interior.corner_pocket': 'bar', 'interior.abend_bail': 'office',
+  'interior.teletrack': 'transit', 'interior.moss_barbers': 'shop', 'interior.corner_pocket': 'bar', 'interior.abend_bail': 'office',
   'interior.marty_back_room': 'shop', 'interior.krause_hardware': 'shop', 'interior.dukes_garage': 'workshop', 'interior.taxi_bureau': 'office',
   'interior.ticker_bureau': 'office', 'interior.telegraph_office': 'office', 'interior.velvet_moon_lobby': 'transit', 'interior.beauty_shop': 'shop',
   'interior.carriers_garage': 'workshop', 'interior.kallis_salon': 'shop', 'interior.iron_gate': 'bar', 'interior.herald_lunch_counter': 'bar',
   'interior.hanyang_house': 'bar', 'interior.shamrock_rail': 'bar', 'interior.royal_cafeteria': 'bar', 'interior.feld_loft': 'workshop',
 };
+
+/** Rooms whose floor is the trade itself (chairs, showroom): no mid-floor islands. */
+const NO_MID = new Set(['interior.moss_barbers', 'interior.beauty_shop', 'interior.kallis_salon', 'interior.krause_hardware', 'interior.marty_back_room']);
 
 /** Generator for every content hero: base kind, then the signature dressing in the main cell. */
 export function genContentHero(c: GenCtx) {
@@ -205,7 +208,7 @@ export function genContentHero(c: GenCtx) {
   if (d || set) {
     const b = mainBox(c.k); const prev = c.k.cur; const ci = c.k.cells.findIndex((cc) => cc.box === (b as unknown)); if (ci >= 0) c.k.use(ci);
     if (d) d(c.k, b, c);
-    if (set) dressSet(c.k, set, b);   // the category layer after the signature props, so its floor items avoid them
+    if (set) dressSet(c.k, set, b, !NO_MID.has(id));   // the category layer after the signature props, so its floor items avoid them
     c.k.use(prev);
   }
 }

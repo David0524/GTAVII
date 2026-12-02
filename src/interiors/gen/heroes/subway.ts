@@ -93,7 +93,7 @@ export function genHeraldSquare(c: GenCtx) {
   for (const [ax, nx] of [[mx0 + 0.03, 1], [mx1 - 0.03, -1]] as [number, number][]) k.artSlot('sign', ax, ym + 2.3, (mz0 + mzE) / 2, 2.4, 0.4, nx, 0); // 34 ST name tablets
   for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 2.2, ym + Hm, 1.22, 1.7, 0, r.chance(0.3) ? 1 : 0);
   for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 11.5, ym + Hm, 1.22, 1.5, 0, r.chance(0.3) ? 1 : 0);
-  { const pv = k.cur; k.use(mez); S.transitSet(k, [mx0, ym, mz0, mx1, ym + Hm, mzE]); k.use(pv); }   // dressing kit: posters, trash cans, gum, newspapers
+  { const pv = k.cur; k.use(mez); S.transitSet(k, [mx0, ym, mz0, mx1, ym + Hm, mzE]); S.midFloor(k, 'transit', [mx0, ym, mz0, mx1, ym + Hm, mzE - 4.8]); k.use(pv); }   // dressing kit: posters, trash cans, gum, newspapers
   k.marker('spawn', x0 + 1.6, ym, mz0 + 1.0, 'Herald Square mezzanine');
   k.marker('hide', mx0 + 0.5, ym, mzE - 0.5, 'behind the column by the far wall');
   // ------------------------------------------------ stairs down to the platform and the platform (-8.6)
