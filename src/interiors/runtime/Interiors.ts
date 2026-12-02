@@ -159,6 +159,22 @@ export class Interiors {
     const L = this.live.get(interiorId); if (!L) return [];
     return L.built.markers.map((m) => { const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix); return { id: m.id, type: m.type, x: v.x, y: v.y, z: v.z, name: m.name }; });
   }
+  /**
+   * Stealth markup in world space, keyed by the narrative's names (gameplay's stealth verbs):
+   * posts[name] -> { at: [x, z], y, yaw, props }, patrols[name] -> { loop, points: [{ name, at: [x, z], y }] },
+   * zones[name] -> { x, z, y, r, restricted }. yaw uses the slots() heading convention. Empty until the interior is live.
+   */
+  stealth(interiorId: string) {
+    const L = this.live.get(interiorId); if (!L) return null;
+    const w = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix4(L.matrix), hy = this.frameYaw(L), S = L.built.stealth;
+    const posts: Record<string, { at: [number, number]; y: number; yaw: number; props?: string[] }> = {};
+    for (const p of S.posts) { const v = w(p.x, p.y, p.z); posts[p.name] = { at: [v.x, v.z], y: v.y, yaw: this.toWorldHeading(L, p.yaw, hy), props: p.props }; }
+    const patrols: Record<string, { loop: boolean; points: { name: string; at: [number, number]; y: number }[] }> = {};
+    for (const p of S.patrols) patrols[p.name] = { loop: p.loop, points: p.points.map((q) => { const v = w(q.x, q.y, q.z); return { name: q.name, at: [v.x, v.z] as [number, number], y: v.y }; }) };
+    const zones: Record<string, { x: number; z: number; y: number; r: number; restricted: boolean }> = {};
+    for (const z of S.zones) { const v = w(z.x, z.y, z.z); zones[z.name] = { x: v.x, z: v.z, y: v.y, r: z.r, restricted: z.restricted }; }
+    return { posts, patrols, zones };
+  }
   /** Art slots (generated posters, menus, photos) in world space. */
   artSlots(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];

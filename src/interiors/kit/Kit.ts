@@ -4,7 +4,7 @@
  * three.js. Everything is generated, nothing is shipped.
  */
 import { type Mat, M } from './materials';
-import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut } from '../spec';
+import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, StealthOut } from '../spec';
 
 export type V3 = [number, number, number];
 
@@ -104,6 +104,7 @@ export class Kit {
   readonly movers: MoverOut[] = [];
   readonly art: ArtSlotOut[] = [];
   readonly traversal: TraversalMark[] = [];
+  readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };
   readonly models: ModelOut[] = [];
   /**
    * Working elevator (engine src/engine/Elevators.ts, request 5): a mover with its cab mesh (local to the shaft centre,
@@ -486,6 +487,12 @@ export class Kit {
   slot(role: string, x: number, y: number, z: number, yaw: number, hours?: [string, string]) {
     this.slots.push({ id: `${this.id}:${role}:${this.slots.filter((s) => s.role === role).length}`, role, x, y: y + this.oy, z, yaw, hours });
   }
+  /** Stealth post: a watcher stands at (x, z) facing heading yaw (0 = -z). Floor offset from at(). */
+  post(name: string, x: number, z: number, yaw: number, props?: string[]) { this.stealth.posts.push({ name, x, y: this.oy, z, yaw, props }); }
+  /** Stealth patrol: ordered named points (loop = walk back to the first). */
+  patrol(name: string, points: [string, number, number][], loop = true) { this.stealth.patrols.push({ name, loop, points: points.map(([n, x, z]) => ({ name: n, x, y: this.oy, z })) }); }
+  /** Stealth zone: a circle; restricted = being seen inside it raises suspicion. */
+  zone(name: string, x: number, z: number, r: number, restricted = true) { this.stealth.zones.push({ name, x, y: this.oy, z, r, restricted }); }
   marker(type: MarkerType, x: number, y: number, z: number, name?: string) {
     this.markers.push({ id: `${this.id}:${type}:${this.markers.filter((s) => s.type === type).length}`, type, x, y: y + this.oy, z, name });
   }

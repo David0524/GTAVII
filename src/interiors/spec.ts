@@ -59,6 +59,16 @@ export interface SlotOut { id: string; role: string; x: number; y: number; z: nu
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */
 export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop';
 export interface MarkerOut { id: string; type: MarkerType; x: number; y: number; z: number; name?: string }
+/**
+ * Stealth markup for gameplay's stealth verbs (local frame; Interiors.stealth() returns world space).
+ * post: a watcher stands here facing yaw (heading, 0 = -z, the elevator convention). patrol: ordered points, named per
+ * point. zone: a restricted circle. Names are the narrative's (content/missions/*.json gatedVariant.watchers).
+ */
+export interface StealthOut {
+  posts: { name: string; x: number; y: number; z: number; yaw: number; props?: string[] }[];
+  patrols: { name: string; loop: boolean; points: { name: string; x: number; y: number; z: number }[] }[];
+  zones: { name: string; x: number; y: number; z: number; r: number; restricted: boolean }[];
+}
 /** A surface the generated-art packs can fill (menu, poster, sign, photo, packaging, calendar). Local frame, facing (nx,nz). */
 export interface ArtSlotOut { id: string; use: 'menu' | 'poster' | 'sign' | 'photo' | 'packaging' | 'calendar' | 'notice'; w: number; h: number; x: number; y: number; z: number; nx: number; nz: number }
 export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window'; cell: number; flicker?: number }
@@ -106,6 +116,7 @@ export interface BuiltInterior {
   art: ArtSlotOut[];
   traversal: TraversalMark[];
   models: ModelOut[];
+  stealth: StealthOut;
   /** interior volume (m^3) and reverb class for the audio stream */
   volume: number; reverb: string;
   /** local AABB of everything */
