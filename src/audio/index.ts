@@ -329,7 +329,9 @@ export class AudioSystem {
    */
   foley(action: 'vault' | 'climb' | 'land' | 'roll' | 'ragdoll' | 'cloth' | 'fence', at: Vec3, intensity = 0.7) {
     const fam = action === 'fence' ? 'fence.rattle' : `foley.${action}`; const k = Math.max(0, Math.min(1, intensity));
-    this.oneShot(fam, { category: action === 'ragdoll' ? 'impact' : 'footstep', at, gain: 0.35 + 0.65 * k, rate: 1.06 - 0.12 * k, priority: 7 });
+    // The fence rattle is the whole panel shaking: louder than a step, but measured to sit ~7 dB over the loudest surface (footstep-check).
+    const trim = action === 'fence' ? 0.18 : action === 'climb' ? 0.5 : 1;
+    this.oneShot(fam, { category: action === 'ragdoll' ? 'impact' : 'footstep', at, gain: (0.35 + 0.65 * k) * trim, rate: 1.06 - 0.12 * k, priority: 7 });
   }
 
   /** Engine events out: 'lightning' {distance, delay, near} (flash the sky), 'radioSubtitle', 'bark'. */

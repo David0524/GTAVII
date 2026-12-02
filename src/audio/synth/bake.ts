@@ -127,9 +127,9 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     return fadeOut(normalize(o, 0.7), sr);
   } },
   /** Footsteps by surface: heel strike then toe roll; surface sets the spectrum and grit. */
-  'step.concrete': { dur: 0.22, bake: (s, sr) => step(s, sr, 1400, 0.012, 0.3, 0) },
-  'step.asphalt': { dur: 0.22, bake: (s, sr) => step(s, sr, 900, 0.016, 0.45, 0) },
-  'step.grating': { dur: 0.35, bake: (s, sr) => step(s, sr, 1200, 0.012, 0.25, 1) },
+  'step.concrete': { dur: 0.22, bake: (s, sr) => stepLevel(step(s, sr, 1400, 0.012, 0.3, 0), sr, -22) },
+  'step.asphalt': { dur: 0.22, bake: (s, sr) => stepLevel(step(s, sr, 900, 0.016, 0.45, 0), sr, -23) },
+  'step.grating': { dur: 0.35, bake: (s, sr) => stepLevel(step(s, sr, 1200, 0.012, 0.25, 1), sr, -23) },
   'step.park': { dur: 0.25, bake: (s, sr) => step(s, sr, 2600, 0.02, 0.8, 2) },
   'step.wood': { dur: 0.25, bake: (s, sr) => step(s, sr, 700, 0.02, 0.2, 3) },
   'step.tile': { dur: 0.2, bake: (s, sr) => step(s, sr, 2000, 0.008, 0.2, 4) },
@@ -229,26 +229,32 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   'vendor.rag': { variants: 3, dur: 0.25, bake: (s, sr) => { const r = new Rng(s), o = len(0.25, sr), bp = new Biquad().set('bp', 2600, 0.9, sr); for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = bp.run(r.bi()) * Math.exp(-Math.abs(t - 0.04) / 0.012); } return fadeOut(normalize(o, 0.6), sr); } },
   // ---------------------------------------------------------------- movement set (docs/briefs/MOVEMENT.md)
   /** Granite kerb: hard, bright heel click with a short stone ring. */
-  'step.granite': { dur: 0.2, bake: (s, sr) => { const o = step(s, sr, 2400, 0.006, 0.15, 0); const r = new Rng(s + 1); modal(o, sr, r, 0.001, [[r.range(3200, 4200), 0.008, 0.25], [r.range(1700, 2100), 0.012, 0.2]], 0.0004); return fadeOut(normalize(o, 0.7), sr); } },
+  'step.granite': { dur: 0.2, bake: (s, sr) => { const o = step(s, sr, 1300, 0.011, 0.12, 0); const r = new Rng(s + 1); modal(o, sr, r, 0.001, [[r.range(620, 740), 0.03, 0.7], [r.range(1500, 1750), 0.02, 0.6], [r.range(3000, 3400), 0.012, 0.45]], 0.0006); const lp = new OnePole(6000, sr); for (let i = 0; i < o.length; i++) o[i] = lp.lp(o[i]); /* a hard, broadband stone click (no single ring, unlike a rung) */ return stepLevel(fadeOut(o, sr), sr, -19); } },
   /** Glazed subway tile over concrete: click plus the tiled room's flutter does the rest. */
-  'step.subwaytile': { dur: 0.22, bake: (s, sr) => { const o = step(s, sr, 2200, 0.007, 0.15, 4); const r = new Rng(s + 2); modal(o, sr, r, 0.001, [[r.range(4200, 5200), 0.012, 0.2]], 0.0004); return fadeOut(normalize(o, 0.7), sr); } },
+  'step.subwaytile': { dur: 0.25, bake: (s, sr) => {
+    const o = step(s, sr, 4200, 0.009, 0.05, 4); const r = new Rng(s + 2); modal(o, sr, r, 0.001, [[r.range(5200, 6200), 0.04, 0.6], [r.range(8000, 9500), 0.025, 0.35]], 0.0003);
+    { const hp = new OnePole(900, sr); for (let i = 0; i < o.length; i++) o[i] = hp.hp(o[i]); } // glazed tile: the heel thump stays in the shoe
+    const d = Math.round(r.range(0.018, 0.026) * sr), hp = new OnePole(1500, sr); for (let i = o.length - 1; i >= d; i--) o[i] += hp.hp(o[i - d]) * 0.35; // tiled stairwell slap
+    return stepLevel(fadeOut(o, sr), sr, -17);
+  } },
   /** Brownstone/wood stoop step: hollow riser boom under the tread. */
-  'step.stoop': { dur: 0.3, bake: (s, sr) => { const o = step(s, sr, 650, 0.018, 0.25, 3); const r = new Rng(s + 3); modal(o, sr, r, 0.002, [[r.range(95, 130), 0.07, 0.8], [r.range(240, 300), 0.04, 0.35]], 0.003); return fadeOut(normalize(o, 0.75), sr); } },
+  'step.stoop': { dur: 0.3, bake: (s, sr) => { const o = step(s, sr, 1000, 0.014, 0.25, 3); const r = new Rng(s + 3); modal(o, sr, r, 0.002, [[r.range(150, 190), 0.05, 0.35], [r.range(330, 400), 0.035, 0.3], [r.range(900, 1100), 0.015, 0.2]], 0.002); return stepLevel(fadeOut(o, sr), sr, -24); } },
   /** Fire-escape iron: grated tread clank, rattle of the loose landing, long ringing modes. */
   'step.iron': { dur: 0.6, bake: (s, sr) => {
     const r = new Rng(s), o = len(0.6, sr);
-    modal(o, sr, r, 0, [[r.range(210, 260), 0.18, 0.7], [r.range(530, 610), 0.12, 0.45], [r.range(1150, 1350), 0.09, 0.3], [r.range(2500, 2900), 0.05, 0.15]], 0.0015);
+    modal(o, sr, r, 0, [[r.range(360, 440), 0.14, 0.4], [r.range(820, 960), 0.12, 0.55], [r.range(1500, 1800), 0.09, 0.4], [r.range(2900, 3400), 0.05, 0.2]], 0.0012);
     for (let k = 0; k < 4; k++) modal(o, sr, r, 0.02 + k * r.range(0.025, 0.05), [[r.range(700, 1500), 0.02, 0.18 / (k + 1)]], 0.0008); // loose bolts
-    return fadeOut(normalize(o, 0.75), sr);
+    const lp = new OnePole(200, sr); for (let i = 0; i < sr * 0.03; i++) o[i] += lp.lp(r.bi()) * (1 - i / (sr * 0.03)) * 0.4; // the heel
+    return stepLevel(fadeOut(o, sr), sr, -21);
   } },
   /** Ladder rung (fire-escape drop ladder, sidewalk scaffold): sharp tube ping. */
-  'step.rung': { dur: 0.35, bake: (s, sr) => { const r = new Rng(s), o = len(0.35, sr); modal(o, sr, r, 0, [[r.range(780, 900), 0.12, 0.6], [r.range(2150, 2450), 0.07, 0.35], [r.range(4200, 4700), 0.03, 0.15]], 0.0008); return fadeOut(normalize(o, 0.7), sr); } },
+  'step.rung': { dur: 0.35, bake: (s, sr) => { const r = new Rng(s), o = len(0.35, sr); modal(o, sr, r, 0, [[r.range(780, 900), 0.12, 0.6], [r.range(2150, 2450), 0.07, 0.35], [r.range(4200, 4700), 0.03, 0.15]], 0.0008); return stepLevel(fadeOut(o, sr), sr, -19); } },
   /** Gravel over roof tar: granular crunch (many tiny stones) on a soft, damped base. */
   'step.gravel': { dur: 0.3, bake: (s, sr) => {
     const r = new Rng(s), o = len(0.3, sr), lp = new OnePole(260, sr);
-    for (let k = 0; k < 70; k++) { const t0 = Math.pow(r.next(), 1.8) * 0.18; modal(o, sr, r, t0, [[r.range(2500, 7000), r.range(0.002, 0.006), r.range(0.05, 0.25)]], 0.0003); }
+    for (let k = 0; k < 70; k++) { const t0 = Math.pow(r.next(), 1.8) * 0.18; modal(o, sr, r, t0, [[r.range(1200, 3800), r.range(0.002, 0.006), r.range(0.05, 0.25)]], 0.0003); } // pea gravel: a mid-band crunch
     for (let i = 0; i < sr * 0.06; i++) o[i] += lp.lp(r.bi()) * (1 - i / (sr * 0.06)) * 0.9; // tar thud
-    return fadeOut(normalize(o, 0.7), sr);
+    return stepLevel(fadeOut(o, sr), sr, -21);
   } },
   /** Chain-link fence: wire mesh rattle from a hand/foot hold (also the drop over the top). */
   'fence.rattle': { dur: 1.1, bake: (s, sr) => {
@@ -417,6 +423,16 @@ function shot(s: number, sr: number, o: { boom: number; boomDec: number; noise: 
   for (let i = 0; i < m.length; i++) out[i] += m[i] * 0.12 * o.mech;
   for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * 1.4) / Math.tanh(1.4); // the blast saturates the near field
   return fadeOut(normalize(out, 0.95), sr, 0.05);
+}
+
+/**
+ * Footstep level by energy, not peak: RMS over the first 150 ms set to `db` dBFS (peak-normalising made clicky
+ * surfaces 20+ dB quieter than ringing ones; tools/audio/footstep-check.ts measures the result), peak capped at 0.95.
+ */
+function stepLevel(x: Float32Array, sr: number, db: number): Float32Array {
+  const n = Math.min(x.length, Math.round(0.15 * sr)); let ss = 0; for (let i = 0; i < n; i++) ss += x[i] * x[i];
+  let k = Math.pow(10, db / 20) / Math.sqrt(ss / n + 1e-12); let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); if (pk * k > 0.95) k = 0.95 / pk;
+  for (let i = 0; i < x.length; i++) x[i] *= k; return x;
 }
 
 /** Crossfade a sound's tail into its head so it loops seamlessly (length shrinks by `xf` seconds). */

@@ -218,6 +218,37 @@ Self-made (baked synthesis, logged in AUDIO_SOURCES.md), preloaded as group `mov
 - Check: `npx tsx tools/audio/foley-check.ts` (no NaN, peaks in range) writes `shots/audio/movement_foley.ogg`.
 - Honest note: synthesised foley is credible for metal, stone and gravel; cloth and body thuds are the
   weakest (they read as "filtered noise" up close).
+- **Measured by surface (2026-12-02; `npx tsx tools/audio/footstep-check.ts`):** each surface's steps are played through `AudioSystem.footstep`, exactly as the characters' events arrive (player, 1 m, 2 steps/s, quiet street, only foley audible). The check reports per-footfall level (loudest 50 ms), spectral centroid, ring time and octave profile.
+  - **Pass rules:**
+    - every pair of surfaces ≥ 3 dB RMS apart in octave profile, so none read the same;
+    - per-footfall level spread ≤ 10 dB;
+    - the chain-link climb 3–10 dB over the loudest step.
+  - **The first run failed, and the fixes were real:**
+    - subway tile and granite kerb were 0.8 dB apart, i.e. the same sound;
+    - steps spanned 26 dB, because peak-normalising made clicky surfaces far quieter than ringing ones;
+    - fire-escape steel and stoop stone were bass-heavy thumps;
+    - the fence climb was 17 dB over everything.
+
+    Steps are now levelled by energy (`stepLevel`): tile is a glazed high tick with a stairwell slap, granite a broadband stone click, stoop a solid stone click, iron a mid-range clang, gravel a mid-band crunch, and the fence/climb are trimmed. The main suite is unchanged (−16.28 / −23.04 LUFS).
+  - **Result:**
+```
+surface      what                             step dB centroid  decay   octave profile (125 Hz-16 kHz, dB re peak band)
+iron         fire-escape steel                -31.1     779 Hz   275 ms   -10  -2   0  -3  -6 -13 -21 -30
+stoop        stoop stone (brownstone steps)   -31.8     247 Hz   120 ms     0  -1  -7 -14 -19 -25 -31 -40
+subwaytile   subway stairs (tile)             -38.7    5323 Hz    60 ms   -31 -25 -19 -13  -7   0  -2 -13
+gravel       roof gravel / tar                -33.2    2825 Hz    20 ms   -14 -12 -10  -5   0  -1  -9 -17
+granite      granite kerb                     -37.8    1229 Hz    45 ms   -12  -7   0  -0  -2  -8 -15 -25
+concrete     sidewalk concrete                -35.4    1884 Hz    45 ms    -7  -4  -3  -1   0  -3  -9 -16
+rung         ladder rung                      -33.7    1295 Hz   225 ms   -19 -12  -5   0  -5 -10 -18 -28
+grating      subway grating                   -31.4     556 Hz   175 ms   -12  -4   0  -7 -13 -19 -26 -36
+climb        chain-link climb (fence + climb) -21.9    3753 Hz    20 ms    -9 -13 -10  -5  -0   0  -3 -11
+closest pair: granite vs rung, 3.8 dB RMS octave-profile distance (pass >= 3)
+per-footfall level spread 7.6 dB (pass <= 10)
+chain-link climb 9.1 dB over the loudest surface (pass 3..10: a fence rattles louder than a step, not drowning it)
+footstep check passed
+```
+  - Listening copy: `shots/audio/footsteps_by_surface.ogg`.
+  - vs GTA V / VI / RDR2: RDR2 has many recorded surfaces and shoe types with tight animation sync. We have 12 synthesised surfaces, measured distinct and level-matched, but no shoe types, and sync depends on the characters' events (request 9).
 
 ## $0 budget / free-assets licence gate (user decision relayed by oversight, 2026-11-27)
 Audio already meets it: every shipped sound is self-made, and the GPL tools (eSpeak NG WASM, ffmpeg-static)
