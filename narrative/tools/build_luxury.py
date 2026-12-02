@@ -33,8 +33,10 @@ GOODS = [
   "Delphine only: she types the club's ledger clean. Perk: the club's books can't be faked against her (M27 option)."),
  ("lux.camera_pro", "A professional 35mm camera body and portrait lens", 720, "Ludwick Opticians' camera counter", "tool",
   "Delphine: sharper photographs (photo objectives accept 30% smaller subjects)."),
- ("lux.fur_partner", "A mink stole, for someone else", 1400, "Varelas & Co. (wholesale, Nick's own vault) or Kallis Fur Salon (retail)", "gift",
-  "Bought from Nick at wholesale, it's $900 and he asks who it's for. From Kallis it's full price and he asks the same thing. A gift for Carmen, Rita or Eleni changes a line."),
+ ("lux.fur_partner", "A mink stole, for someone else", 1400, "Kallis Fur Salon (retail)", "gift",
+  "Full price, and Kallis asks who it's for. A gift for Carmen, Rita or Eleni changes a line. Same flag family as lux.fur_partner_wholesale."),
+ ("lux.fur_partner_wholesale", "A mink stole, for someone else (wholesale, from Nick)", 900, "Varelas & Co. (wholesale, Nick's own vault)", "gift",
+  "Teddy or Delphine only, once they know Nick. He asks who it's for and remembers the answer. Same gift effect as lux.fur_partner."),
  ("lux.flowers_standing", "A standing order of flowers, every Friday", 150, "Moretti & Sons (W 28th St)", "gift",
   "Anna Moretti delivers to whoever you name. A relationship +1 every week for a month."),
  ("lux.dinner_irongate", "Dinner for four at the Iron Gate, private room", 220, "The Iron Gate Chop House", "experience",
@@ -87,16 +89,54 @@ EXTRA = {
  "lux.cufflinks": {"leads": ["char.nick_varelas"]},
  "lux.typewriter": {"leads": ["char.delphine_moore"]},
  "lux.camera_pro": {"leads": ["char.delphine_moore"]},
+ "lux.fur_partner_wholesale": {"leads": ["char.teddy_arce", "char.delphine_moore"], "giftOf": "lux.fur_partner"},
+}
+
+# Landlord lines for gameplay's home notices (movedIn, rentPaid, rentMissed, evicted). Speaker, line (<=90 chars).
+LANDLORD = {
+ "home.teddy_corwin_11": ("the Corwin's night clerk", {
+   "movedIn": "Eleven-C. Two windows, one works. Welcome up in the world, Arce.",
+   "rentPaid": "Forty-five. You're the only one on eleven pays on a Friday.",
+   "rentMissed": "Rent's late, Arce. Mr. Hollis paid his, and he's eighty-one.",
+   "evicted": "Your bag's behind the desk. I'm sorry. The owners count the keys."}),
+ "home.teddy_floorthrough": ("Mrs. Oberholt, the landlady", {
+   "movedIn": "Shoes off on the stairs, please. The tenant below is a light sleeper.",
+   "rentPaid": "Thank you, Mr. Arce. Punctual. I'd have given you an A.",
+   "rentMissed": "The first of the month comes every month, Mr. Arce. Even this one.",
+   "evicted": "I'm changing the lock Monday. Your references were very kind. Pity."}),
+ "home.delphine_penn_2br": ("the Penn South co-op office", {
+   "movedIn": "Fourteen-F. The board says welcome. The board says no hot plates.",
+   "rentPaid": "Carrying charge received. Mrs. Lipsky says your hallway is spotless.",
+   "rentMissed": "Second notice, Miss Moore. The board meets Thursday. They talk.",
+   "evicted": "The board voted. Your share is refunded, less what you owe."}),
+ "home.delphine_loft": ("Mr. Fink, who owns the building", {
+   "movedIn": "Freight elevator's yours after six. Don't let the club ride it drunk.",
+   "rentPaid": "Two seventy-five. You run a tighter book than the last three tenants.",
+   "rentMissed": "Miss Moore. The loft's late. The shop's not, so I know you've got it.",
+   "evicted": "I've got a sewing contractor wants the whole floor. I'm sorry, Delphine."}),
+ "home.nick_murray_hill": ("the managing agent, Mr. Thornbury", {
+   "movedIn": "The carriage house sticks in the cold, Mr. Varelas. Lift, then pull.",
+   "rentPaid": "Received with thanks. Mrs. Varelas asked about the garden wall.",
+   "rentMissed": "A gentle reminder, Mr. Varelas. The owners are less gentle.",
+   "evicted": "The owners have instructed me to change the locks. I'm terribly sorry."}),
+ "home.nick_kelsey_studio": ("the Hotel Chelsea front desk", {
+   "movedIn": "Top floor. The painter next door works nights. Earplugs are in the drawer.",
+   "rentPaid": "Paid in cash again. Nobody here asks, Mr. V. We just notice.",
+   "rentMissed": "The manager takes paintings for rent. You don't paint, do you?",
+   "evicted": "We had to let the room go. Your things are in the basement, mostly."}),
 }
 
 
 def main():
+    for _, (_, l) in LANDLORD.items():
+        assert all(len(x) <= 90 for x in l.values()), l
     for g in GOODS:
         assert 100 <= g[2] <= 1500, g
     out = {"_note": "Aspirational goods ($100-$1,500, 1974 prices, dollars) and a home step-up ladder per lead (oversight 2 Dec 2026, for Gameplay's economy pass). Invented brands and businesses; adults only. Interiors builds the apartments later.",
            "goods": [dict({"id": i, "name": n, "price": p, "seller": s, "slot": sl, "hook": h, "tier": "luxury" if p >= 600 else ("tailored" if "Abramowitz" in s or "Custom" in n or "Bespoke" in n else "good")},
                           **EXTRA.get(i, {})) for i, n, p, s, sl, h in GOODS],
            "homes": HOMES,
+           "landlordLines": {h: {"speaker": s, "lines": l} for h, (s, l) in LANDLORD.items()},
            "newBrands": [{"name": "Abramowitz & Son, Bespoke", "check": "cleared: exact-name search (Dec 2026), no tailor found"},
                          {"name": "Halvorsen Chronometer / Halvorsen Royale", "check": "cleared: exact-name search (Dec 2026), no watch brand found (near names: Haldimann, Halda)"}]}
     (C / "luxury.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
