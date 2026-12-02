@@ -380,3 +380,19 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - The 33rd St passage: a 40 m tiled corridor behind a locked half-shutter (key.teddy.passage); shuttered shopfronts, mostly dead bulbs, a flooded dip (noisy splash), rats, a hide spot.
   - Evidence: docs/interiors/herald_square_v1.jpg.
   - vs GTA V / VI / RDR2: GTA V's subway is a closed set seen from the train and RDR2 has none, so a walkable 1974 station with fare-evasion vaulting and a live third rail goes past both. It falls short on grime and graffiti density (one material pass, no decals), on trains (sim-owned) and on lighting (vertex bake). The mezzanine still reads too clean for 1974.
+- **Side interiors, first pass: 20 content heroes** (src/interiors/gen/heroes/content.ts). Each is a Tier B kind generator plus signature dressing and story markers from content/interiors.json `contains`:
+  - Teletrack: betting windows behind glass, results board, pencils on chains, tickets on the floor.
+  - Moss Barbers, plus the radio and Zeke's scissors.
+  - Corner Pocket: chalkboard of debts.
+  - Abend Bail: desk, board of skips, safe.
+  - Marty Glass: repair counter, back-room goods stash, scale.
+  - Krause Hardware: key machine, nail bins, crowbars.
+  - Dukes' garage: chalk list, parts shelves.
+  - Taxi bureau: glazed counters, broken ticket machine, benches.
+  - Daily Ticker: photo desks, darkroom with red safelight, scanner, pneumatic tube.
+  - Telegraph office: counter, messenger bench, bicycles.
+  - Velvet Moon lobby, beauty shop (papered window), carriers' garage (glass dispatch booth), Kallis salon, Iron Gate (Nick's booth slot), Herald lunch counter, Hanyang House (kye back room), Shamrock Rail, Royal Cafeteria, Feld loft.
+  - Placement fixes: avenue-span addresses can't contain "&"; the corner path excludes hero buildings; a relaxed corner fallback takes a free building on the first street within 60 m of the cross street; buildings with no units get an edge-derived inward normal.
+  - Index: 28 heroes placed, no building holds two; doors 100%, commercial frontage 71.8%. Stress: 0 failures.
+  - Evidence: docs/interiors/side_interiors_v1.jpg.
+  - Honest critique: the dressing reads, but the rooms are sparse. The generic-shop base gives bare walls and a lone counter, well below RDR2's density for named places. Next pass per interior: clutter sets (stacks of racing forms and ashtrays at the Teletrack, filing chaos at the bureau, darkroom trays and enlarger at the Ticker), wall dressing, and real props once CC0 models land. Not yet built: the Garden lobby, the Fifth Ave tower machine room (with the elevator machine room backlog), the Pennsylvanian ballroom, the Lisle office, the bank branch, the Velvet Moon auditorium, the Carmen apartment, the pigeon roof, and the Penn Station concourse and IND platform.

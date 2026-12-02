@@ -1,0 +1,195 @@
+/**
+ * Content heroes (narrative side interiors, content/interiors.json): each is a Tier B kind generator for the shell and the
+ * period basics, plus its own signature dressing and story markers from the content's `contains` list. Placed by the
+ * resolver from narrative's address like every hero. Built with the same kit; lighting comes with the PBR foundation.
+ * Imports go to the kind modules directly (not gen/registry) to avoid an import cycle.
+ */
+import { M, tint } from '../../kit/materials';
+import type { Kit } from '../../kit/Kit';
+import * as P from '../../kit/props';
+import * as G from '../../kit/propsGap';
+import type { GenCtx } from '../common';
+import { genDiner, genBar } from '../food';
+import * as R from '../retail';
+import * as Hl from '../halls';
+import { genLoft } from '../vertical';
+
+type Box = [number, number, number, number, number, number];
+type Dress = (k: Kit, b: Box, c: GenCtx) => void;
+/** Main sales/work cell: 'shop', else the largest ground-level cell. */
+function mainBox(k: Kit): Box {
+  const shop = k.cells.find((cc) => cc.name === 'shop');
+  if (shop) return shop.box as Box;
+  let best = k.cells[0], ba = 0;
+  for (const cc of k.cells) { const b = cc.box, a = (b[3] - b[0]) * (b[5] - b[2]); if (!cc.outdoor && b[4] - b[1] < 6 && a > ba) { ba = a; best = cc; } }
+  return best.box as Box;
+}
+const at = (k: Kit, b: Box, fn: () => void) => k.at(b[1], fn);
+/** A framed board on the back wall (z1) at height y: chalkboards, results boards, mugshot boards. */
+function board(k: Kit, b: Box, x: number, y: number, w: number, h: number, face = M.black, use: 'notice' | 'sign' | 'photo' = 'notice') {
+  const z = b[5] - 0.03;
+  k.box(x - w / 2 - 0.04, b[1] + y - h / 2 - 0.04, z - 0.01, x + w / 2 + 0.04, b[1] + y + h / 2 + 0.04, z, M.woodDark, { occlude: false });
+  k.box(x - w / 2, b[1] + y - h / 2, z - 0.015, x + w / 2, b[1] + y + h / 2, z - 0.01, face, { occlude: false });
+  k.artSlot(use, x, b[1] + y, z - 0.02, w, h, 0, -1);
+}
+/** Steel floor safe in a back corner. */
+function safe(k: Kit, x: number, y: number, z: number, label: string) {
+  k.bbox(x, y + 0.45, z, 0.35, 0.45, 0.35, 0, tint(M.paintDarkGreen, '#2a3428'), 0.03, { collide: 'cover' });
+  k.cyl(x, y + 0.5, z - 0.36, 0.08, 0.02, M.chrome, 12);
+  k.marker('safe', x, y + 0.45, z - 0.5, label);
+}
+
+const DRESS: Record<string, Dress> = {
+  // Teletrack: betting windows behind glass, the race-results board, pencils on chains, discarded tickets
+  'interior.teletrack': (k, b) => {
+    const W = b[3] - b[0];
+    for (let q = 0; q < Math.min(5, Math.floor(W / 1.3)); q++) { const x = b[0] + 0.8 + q * 1.3; k.box(x - 0.55, b[1] + 1.05, b[5] - 1.0, x + 0.55, b[1] + 2.1, b[5] - 0.99, M.glass, { glass: true, occlude: false }); k.slot('mutuel_clerk', x, b[1], b[5] - 0.5, Math.PI); }
+    at(k, b, () => P.counter(k, { x: b[0] + 0.2, z: b[5] - 1.3, yaw: 0 }, W - 0.4, { top: M.formicaCream, front: M.paneling, h: 1.05 }));
+    board(k, b, (b[0] + b[3]) / 2, 2.6, Math.min(4, W - 1), 0.9, tint(M.black, '#1a2018'), 'sign');
+    k.marker('register', b[0] + 1.0, b[1] + 1.05, b[5] - 1.15, 'betting windows');
+    for (let q = 0; q < 40; q++) { const x = b[0] + 0.3 + Math.random() * (W - 0.6), z = b[2] + 0.5 + Math.random() * (b[5] - b[2] - 2.2); k.box(x, b[1] + 0.002, z, x + 0.06, b[1] + 0.004, z + 0.03, M.paper, { occlude: false }); }
+    for (let q = 0; q < 3; q++) { const x = b[0] + 0.5; at(k, b, () => G.bb(k, { x, z: b[2] + 1.5 + q * 1.4, yaw: Math.PI / 2 }, -0.5, 0.95, -0.15, 0.5, 1.0, 0.15, M.woodDark, 0.01)); }
+    k.marker('prop', b[0] + 0.5, b[1] + 1.0, b[2] + 1.5, 'pencils on chains');
+  },
+  // Moss Barbers: three chairs (the barber kind), the pole, a radio, Zeke's scissors
+  'interior.moss_barbers': (k, b) => {
+    k.box(b[3] - 0.6, b[1] + 1.4, b[2] + 0.4, b[3] - 0.45, b[1] + 1.65, b[2] + 0.6, M.woodDark);
+    k.marker('prop', b[3] - 0.5, b[1] + 1.5, b[2] + 0.5, 'radio (the ballgame)');
+    k.marker('stash', b[0] + 1.0, b[1] + 0.95, b[5] - 0.4, "Zeke's scissors");
+  },
+  // Corner Pocket Billiards: the pool-hall kind plus the rack of cues and the chalkboard of debts
+  'interior.corner_pocket': (k, b) => {
+    board(k, b, b[0] + 1.6, 1.7, 1.8, 1.0, tint(M.black, '#20281e'));
+    k.marker('prop', b[0] + 1.6, b[1] + 1.7, b[5] - 0.3, 'chalkboard of debts');
+  },
+  // Abend Bail Bonds: the desk, the board of skips (mugshots), a safe
+  'interior.abend_bail': (k, b) => {
+    at(k, b, () => { P.desk(k, { x: (b[0] + b[3]) / 2, z: b[5] - 1.6, yaw: 0 }, 1.5, 0.75, M.woodDark); P.chair(k, { x: (b[0] + b[3]) / 2, z: b[5] - 0.9, yaw: Math.PI }); P.fileCabinet(k, { x: b[3] - 0.35, z: b[5] - 0.4, yaw: Math.PI }); });
+    board(k, b, b[0] + 1.4, 1.6, 1.8, 1.1, tint(M.paper, '#c8bc9a'), 'photo');
+    k.marker('prop', b[0] + 1.4, b[1] + 1.6, b[5] - 0.3, 'the board of skips');
+    safe(k, b[0] + 0.5, b[1], b[5] - 0.5, 'bondsman\'s safe');
+    k.slot('bondsman', (b[0] + b[3]) / 2, b[1], b[5] - 0.9, Math.PI);
+  },
+  // Marty Glass: radio-repair counter up front; the back room's shelves of "goods" and a scale
+  'interior.marty_back_room': (k, b) => {
+    for (let q = 0; q < 6; q++) k.bbox(b[0] + 0.6 + q * 0.45, b[1] + 1.12, b[2] + 1.4, 0.18, 0.11, 0.14, 0, q % 2 ? M.woodDark : tint(M.wood, '#7a5a3a'), 0.02);
+    k.marker('prop', b[0] + 1.6, b[1] + 1.1, b[2] + 1.4, 'radios on the repair counter');
+    k.marker('stash', b[3] - 0.6, b[1], b[5] - 0.6, "back-room shelves of 'goods'");
+    k.bbox(b[3] - 1.2, b[1] + 0.95, b[5] - 0.5, 0.15, 0.08, 0.12, 0, M.chrome, 0.02);
+    k.marker('prop', b[3] - 1.2, b[1] + 1.0, b[5] - 0.5, 'a scale');
+  },
+  // Krause Hardware: key-cutting machine, fans, crowbars, bins of nails
+  'interior.krause_hardware': (k, b) => {
+    k.bbox(b[0] + 1.0, b[1] + 1.12, b[5] - 1.0, 0.18, 0.12, 0.14, 0, tint(M.paintGrey, '#5a5a6a'), 0.02);
+    k.marker('service', b[0] + 1.0, b[1], b[5] - 1.6, 'key cutting');
+    for (let q = 0; q < 4; q++) { const x = b[3] - 0.5 - q * 0.45; k.cyl(x, b[1], b[2] + 1.2, 0.18, 0.35, tint(M.steel, '#6a6a62'), 10, { collide: true }); }
+    k.marker('prop', b[3] - 1.2, b[1] + 0.35, b[2] + 1.2, 'bins of nails');
+    k.marker('stash', b[3] - 0.4, b[1] + 1.2, b[5] - 0.4, 'crowbars on the pegboard');
+  },
+  // Dukes' garage: three bays, the weekly chalk list, parts on shelves
+  'interior.dukes_garage': (k, b) => {
+    board(k, b, b[0] + 1.4, 1.6, 1.6, 1.0, tint(M.black, '#20281e'));
+    k.marker('prop', b[0] + 1.4, b[1] + 1.6, b[5] - 0.3, 'the weekly chalk list');
+    at(k, b, () => P.shelves(k, { x: b[3] - 0.35, z: b[2] + 1.0, yaw: Math.PI / 2 }, Math.min(5, b[5] - b[2] - 2), { goods: 'hardware', h: 2.0 }));
+  },
+  // Taxi licence bureau: counters with thick glass, the forms rack, a broken numbered-ticket machine
+  'interior.taxi_bureau': (k, b) => {
+    const W = b[3] - b[0];
+    at(k, b, () => P.counter(k, { x: b[0] + 0.3, z: b[5] - 2.0, yaw: 0 }, W - 0.6, { top: M.formicaCream, front: tint(M.paintGrey, '#7a7a72'), h: 1.05 }));
+    for (let x = b[0] + 0.5; x < b[3] - 0.6; x += 1.5) { k.box(x, b[1] + 1.05, b[5] - 2.0, x + 1.2, b[1] + 2.2, b[5] - 1.98, M.glass, { glass: true, occlude: false }); k.slot('clerk', x + 0.6, b[1], b[5] - 1.4, Math.PI); }
+    k.bbox(b[0] + 0.4, b[1] + 1.2, b[2] + 1.0, 0.15, 0.2, 0.12, 0, M.paintRed, 0.02);
+    k.marker('prop', b[0] + 0.4, b[1] + 1.2, b[2] + 1.0, 'numbered-ticket machine (always broken)');
+    at(k, b, () => { for (let z = b[2] + 2; z < b[5] - 3; z += 1.2) P.bench(k, { x: b[0] + 1.5, z, yaw: 0 }, Math.min(3, W - 3), M.woodLight); });
+    k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.6, 'hack licence windows');
+  },
+  // Daily Ticker night bureau: the photo desk, the darkroom (red safelight), police-radio scanner, a pneumatic tube
+  'interior.ticker_bureau': (k, b) => {
+    at(k, b, () => { P.desk(k, { x: b[0] + 1.2, z: b[2] + 1.6, yaw: 0 }, 1.5, 0.75, M.steel); P.desk(k, { x: b[0] + 3.2, z: b[2] + 1.6, yaw: 0 }, 1.5, 0.75, M.steel); });
+    const dx0 = b[3] - 2.2, dz0 = b[5] - 2.4;
+    k.box(dx0 - 0.05, b[1], dz0, dx0, b[1] + 2.6, b[5], tint(M.paintBrown, '#2a2420'), { collide: true });
+    k.box(dx0, b[1], dz0 - 0.05, b[3], b[1] + 2.6, dz0, tint(M.paintBrown, '#2a2420'), { collide: true });
+    k.light(b[3] - 1.1, b[1] + 2.2, b[5] - 1.2, [1, 0.12, 0.08], 0.6, 'neon');
+    k.marker('prop', b[3] - 1.1, b[1] + 1.0, b[5] - 1.2, 'darkroom (red safelight; prints in the trays)');
+    k.bbox(b[0] + 0.4, b[1] + 1.0, b[5] - 0.4, 0.2, 0.12, 0.15, 0, M.black, 0.02);
+    k.marker('prop', b[0] + 0.4, b[1] + 1.0, b[5] - 0.4, 'police-radio scanner');
+    k.tube([b[0] + 2.4, b[1] + 1.0, b[5] - 0.1], [b[0] + 2.4, b[1] + 3.0, b[5] - 0.1], 0.06, tint(M.chrome, '#9a8458'), 10);
+    k.marker('prop', b[0] + 2.4, b[1] + 1.1, b[5] - 0.2, 'pneumatic tube');
+    k.slot('night_photo_editor', b[0] + 1.2, b[1], b[2] + 2.2, Math.PI);
+  },
+  // Telegraph office (Atlas Wire style, a different branch): counter, message pads, messenger bench, bicycles
+  'interior.telegraph_office': (k, b) => {
+    const W = b[3] - b[0];
+    at(k, b, () => { P.counter(k, { x: b[0] + 0.4, z: b[5] - 1.6, yaw: 0 }, W - 0.8, { top: M.woodDark, front: M.paneling, h: 1.05 }); P.bench(k, { x: b[0] + 0.4, z: b[2] + 1.5, yaw: Math.PI / 2 }, 2.4, M.woodLight); });
+    for (let q = 0; q < 2; q++) { const z = b[2] + 1.0 + q * 0.8; k.tube([b[3] - 0.3, b[1] + 0.35, z], [b[3] - 1.4, b[1] + 0.35, z], 0.33, tint(M.black, '#1a1a1a'), 10); } // bicycles as wheels-in-profile proxies
+    k.marker('prop', b[3] - 0.8, b[1] + 0.4, b[2] + 1.4, 'messenger bicycles');
+    k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.2, 'telegram counter (message pads)');
+    k.slot('messenger', b[0] + 0.5, b[1] + 0.45, b[2] + 2.0, -Math.PI / 2);
+  },
+  // Velvet Moon (42nd St grindhouse) lobby: the cinema kind plus the ticket booth marker
+  'interior.velvet_moon_lobby': (k, b) => {
+    k.marker('shop', (b[0] + b[3]) / 2, b[1], b[2] + 1.2, 'ticket booth');
+    k.artSlot('poster', b[0] + 0.03, b[1] + 1.6, (b[2] + b[5]) / 2, 0.7, 1.0, 1, 0);
+  },
+  // Beauty shop: two old chairs, papered window
+  'interior.beauty_shop': (k, b) => {
+    k.box(b[0] + 0.2, b[1] + 0.6, b[2] + 0.07, b[3] - 0.2, b[1] + 2.2, b[2] + 0.08, tint(M.paper, '#c8b890'), { occlude: false });
+    k.marker('prop', (b[0] + b[3]) / 2, b[1] + 1.4, b[2] + 0.2, 'papered window');
+  },
+  // Carriers' garage: truck bays and a glass dispatch booth
+  'interior.carriers_garage': (k, b) => {
+    const x = b[3] - 1.4, z = b[2] + 1.6;
+    k.box(x - 1.0, b[1], z - 1.0, x + 1.0, b[1] + 1.0, z + 1.0, M.paneling, { collide: 'cover' });
+    k.box(x - 1.0, b[1] + 1.0, z - 1.0, x + 1.0, b[1] + 2.3, z - 0.98, M.glass, { glass: true, occlude: false });
+    k.box(x - 1.02, b[1] + 2.3, z - 1.02, x + 1.02, b[1] + 2.45, z + 1.02, M.woodDark, { collide: true });
+    k.slot('dispatcher', x, b[1], z, Math.PI);
+    k.marker('service', x, b[1], z - 1.5, 'glass dispatch booth');
+  },
+  // Kallis salon (fur showroom): Kallis's desk
+  'interior.kallis_salon': (k, b) => {
+    at(k, b, () => { P.desk(k, { x: b[3] - 1.2, z: b[5] - 1.4, yaw: 0 }, 1.4, 0.7, M.woodDark); P.chair(k, { x: b[3] - 1.2, z: b[5] - 0.8, yaw: Math.PI }); });
+    k.slot('kallis', b[3] - 1.2, b[1], b[5] - 0.8, Math.PI);
+    k.marker('prop', b[3] - 1.2, b[1] + 0.8, b[5] - 1.4, "Kallis's desk");
+  },
+  // Iron Gate diner: corner booths, Nick's table
+  'interior.iron_gate': (k, b) => { k.marker('wait', b[0] + 1.0, b[1] + 0.5, b[5] - 1.0, "Nick's table (the corner booth)"); k.slot('nick_varelas', b[0] + 1.0, b[1] + 0.5, b[5] - 1.0, Math.PI); },
+  // Herald Square lunch counter (U-shaped counter: the diner kind's counter run)
+  'interior.herald_lunch_counter': (k, b) => { k.marker('prop', (b[0] + b[3]) / 2, b[1] + 1.0, (b[2] + b[5]) / 2, 'U-shaped counter (the fur salon is one floor up)'); },
+  // Hanyang House: dining room and the back room for the kye meetings
+  'interior.hanyang_house': (k, b) => { k.marker('wait', b[3] - 1.2, b[1] + 0.5, b[5] - 0.8, 'back room (kye meetings)'); },
+  // Shamrock Rail (8th Ave bar): the bar kind; Royal Cafeteria: the diner kind (self-service line marker)
+  'interior.shamrock_rail': (k, b) => { k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.6, b[5] - 0.05, 1.4, 0.35, 0, -1); },
+  'interior.royal_cafeteria': (k, b) => { k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 1.5, 'cafeteria line (trays, steam table)'); },
+};
+
+/** id -> base generator, placement width and grade. */
+export const CONTENT_HEROES: Record<string, { base: (c: GenCtx) => void; width: number; cond: number; minFloors?: number }> = {
+  'interior.teletrack': { base: R.genGenericShop, width: 8, cond: 1 },
+  'interior.moss_barbers': { base: (c) => R.genBarber(c, false), width: 6, cond: 2 },
+  'interior.corner_pocket': { base: (c) => Hl.genUpstairs(c, 'pool_hall'), width: 7, cond: 1, minFloors: 2 },
+  'interior.abend_bail': { base: R.genGenericShop, width: 6, cond: 1 },
+  'interior.marty_back_room': { base: R.genPawn, width: 6, cond: 1 },
+  'interior.krause_hardware': { base: R.genHardware, width: 7, cond: 2 },
+  'interior.dukes_garage': { base: Hl.genGarage, width: 12, cond: 1 },
+  'interior.taxi_bureau': { base: R.genGenericShop, width: 9, cond: 1 },
+  'interior.ticker_bureau': { base: R.genGenericShop, width: 8, cond: 2 },
+  'interior.telegraph_office': { base: R.genGenericShop, width: 7, cond: 2 },
+  'interior.velvet_moon_lobby': { base: Hl.genCinemaLobby, width: 10, cond: 0 },
+  'interior.beauty_shop': { base: (c) => R.genBarber(c, true), width: 5, cond: 1 },
+  'interior.carriers_garage': { base: Hl.genGarage, width: 12, cond: 1 },
+  'interior.kallis_salon': { base: (c) => R.genClothing(c, 'fur_showroom'), width: 8, cond: 3 },
+  'interior.iron_gate': { base: (c) => genDiner(c, false), width: 8, cond: 2 },
+  'interior.herald_lunch_counter': { base: (c) => genDiner(c, false), width: 8, cond: 2 },
+  'interior.hanyang_house': { base: (c) => genDiner(c, false), width: 7, cond: 3 },
+  'interior.shamrock_rail': { base: genBar, width: 7, cond: 1 },
+  'interior.royal_cafeteria': { base: (c) => genDiner(c, true), width: 9, cond: 2 },
+  'interior.feld_loft': { base: genLoft, width: 10, cond: 1, minFloors: 6 },
+};
+
+/** Generator for every content hero: base kind, then the signature dressing in the main cell. */
+export function genContentHero(c: GenCtx) {
+  const id = c.unit.hero ?? '', spec = CONTENT_HEROES[id];
+  if (!spec) return R.genGenericShop(c);
+  spec.base(c);
+  const d = DRESS[id];
+  if (d) { const b = mainBox(c.k); const prev = c.k.cur; const ci = c.k.cells.findIndex((cc) => cc.box === (b as unknown)); if (ci >= 0) c.k.use(ci); d(c.k, b, c); c.k.use(prev); }
+}

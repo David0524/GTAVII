@@ -40,7 +40,8 @@ export function makeCtx(k: Kit, unit: UnitRec, b: BuildingInfo, quality: GenCtx[
   const r = new Rng(unit.seed ^ 0x51ed);
   const H = groundCeiling(b.fh);
   const era = unitEra(unit, b.year);
-  k.setCondition(unit.kind === 'hero' && HERO_COND[unit.hero ?? ''] !== undefined ? HERO_COND[unit.hero ?? '']! : b.cond ?? 2);
+  const hc = unit.kind === 'hero' ? HERO_COND[unit.hero ?? ''] : undefined;
+  k.setCondition(hc !== undefined ? hc : b.cond ?? 2);
   return { k, unit, b, r, quality, ring, street, H, era };
 }
 

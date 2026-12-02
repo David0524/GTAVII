@@ -437,13 +437,21 @@ for (const h of heroContent) {
   const place = HERO_PLACEMENT[h.id]; if (!place || h.parent) continue;
   // forms: "W 31st St, 7th–8th Aves, south side" | "W 27th St, 8th–9th Aves (Penn South, 7th floor)" (either side) |
   //        "Madison Ave & E 37th St (11th floor, doorman building)" (corner: the building fronting both)
-  let m = /^(.+?),\s*(.+?)[–-](.+?)(?:,\s*(north|south|east|west) side|\s*\(|$)/i.exec(h.address);
+  let m = /^([^&]+?),\s*([^&,(]+?)[–-]([^&,(]+?)(?:,\s*(north|south|east|west) side|\s*\(|$)/i.exec(h.address);
   const corner = /^([^,&(]+?)\s*&\s*([^,(]+?)\s*(?:[,(]|$)/.exec(h.address);
   if (!m && corner) {
     const sa = streetNames.indexOf(normaliseStreet(corner[1].trim())), sb = streetNames.indexOf(normaliseStreet(corner[2].trim()));
     const flen = (b: BuildingIdx, s: number) => Math.max(0, ...b.frontage.filter((e) => e[4] === s).map((e) => Math.hypot(e[2] - e[0], e[3] - e[1])));
-    const cand = out.filter((b) => b.frontage.some((e) => e[4] === sa) && b.frontage.some((e) => e[4] === sb) && b.year < 1975 && b.floors >= (place.minFloors ?? 0) && flen(b, sa) >= (place.minFront ?? 0))
+    const cand = out.filter((b) => b.frontage.some((e) => e[4] === sa) && b.frontage.some((e) => e[4] === sb) && b.year < 1975 && b.floors >= (place.minFloors ?? 0) && flen(b, sa) >= (place.minFront ?? 0) && !b.units.some((q) => q.kind === 'hero'))
       .sort((p, q) => q.floors - p.floors || p.year - q.year);
+    if (!cand.length) {
+      // relaxed: a free building fronting the first street whose centre lies within 60 m of the cross street
+      const segB = segs.filter((g) => g.s === sb);
+      const dB = (x: number, z: number) => Math.min(...segB.map((g) => { const dx = g.bx - g.ax, dz = g.bz - g.az, t = Math.max(0, Math.min(1, ((x - g.ax) * dx + (z - g.az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(g.ax + dx * t - x, g.az + dz * t - z); }));
+      const near = out.filter((b) => b.frontage.some((e) => e[4] === sa) && !b.units.some((q) => q.kind === 'hero') && b.year < 1975)
+        .map((b) => { const src = byIdB.get(b.id)!; return { b, d: dB((src.minX + src.maxX) / 2, (src.minZ + src.maxZ) / 2) }; }).filter((t) => t.d < 60).sort((p2, q2) => p2.d - q2.d);
+      if (near.length) cand.push(near[0].b);
+    }
     if (!cand.length) { heroLog.push(`${h.id}: no corner building at "${h.address}" (${sa}, ${sb})`); continue; }
     // reuse the face-placement path below on the corner building's longer face along the first-named street
     // "(door on W 39th)" / "(service door on …)" picks the face the hero's door is on; otherwise the first-named street
@@ -497,7 +505,9 @@ for (const h of heroContent) {
   if (!pick) { heroLog.push(`${h.id}: no building matches "${h.address}"`); continue; }
   const b = pick.b, [ax, az, bx, bz] = pick.e as number[], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
   const w = Math.min(place.width, L - 0.6), t0 = (L - w) / 2;
-  const base = pick.inward ? { nx: pick.inward[0], nz: pick.inward[1], d: 16 } : (b.units.find((q) => q.street === sIdx) ?? b.units[0]);
+  let inward = pick.inward;
+  if (!inward && !b.units.length) { const src = byIdB.get(b.id); const ccw = src ? signedArea(src.ring) > 0 : true; inward = ccw ? [-uz, ux] : [uz, -ux]; }
+  const base = inward ? { nx: inward[0], nz: inward[1], d: 16 } : (b.units.find((q) => q.street === sIdx) ?? b.units[0]);
   const ox = ax + ux * t0, oz = az + uz * t0;
   // drop units that overlap the hero span on this frontage
   b.units = b.units.filter((q) => { if (q.street !== sIdx) return true; const s0 = (q.ox - ax) * ux + (q.oz - az) * uz, s1 = s0 + q.w * Math.sign(q.ux * ux + q.uz * uz); return Math.max(s0, s1) <= t0 || Math.min(s0, s1) >= t0 + w; });
