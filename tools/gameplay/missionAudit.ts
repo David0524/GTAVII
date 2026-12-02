@@ -105,7 +105,8 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   const FIXED = new Set(['combat', 'photo', 'wait', 'switch_to']);
   const fixed = raw.reduce((a, x, i) => a + (FIXED.has(objs[i].type) ? x : 0), 0), elastic = raw.reduce((a, x, i) => a + (FIXED.has(objs[i].type) ? 0 : x), 0) || 1;
   const scale = Math.max(1, ((m.durationMin ?? fixed + elastic) - fixed) / elastic);
-  const mins = raw.map((x, i) => (FIXED.has(objs[i].type) ? x : x * scale));
+  // a timed objective can't outlast its timer
+  const mins = raw.map((x, i) => { const m = FIXED.has(objs[i].type) ? x : x * scale; return objs[i].timeLimitSec ? Math.min(m, objs[i].timeLimitSec / 60) : m; });
   // checkpoints: resume at the START of the listed objective (plus the mission start, plus mid-objective markers)
   const cps = new Set<number>([0, ...(m.checkpoints ?? []).map((id: string) => objs.findIndex((o) => o.id === id)).filter((i: number) => i >= 0)]);
   // replay after a fail: from the checkpoint to the end of the failing objective. `skip`: a retry skips dialogue,

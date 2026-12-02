@@ -17,23 +17,23 @@
    "act": 2,
    "missions": 12,
    "meanDifficulty": 3,
-   "meanWorstReplay": 2.5,
-   "meanIfSkipped": 2.4,
+   "meanWorstReplay": 2.3,
+   "meanIfSkipped": 2.1,
    "overReplay": 8,
    "overIfSkipped": 7,
-   "meanWithAuto": 1.9,
-   "overWithAuto": 2
+   "meanWithAuto": 1.5,
+   "overWithAuto": 1
   },
   {
    "act": 3,
    "missions": 11,
    "meanDifficulty": 4,
-   "meanWorstReplay": 2.5,
-   "meanIfSkipped": 2.4,
-   "overReplay": 5,
-   "overIfSkipped": 4,
-   "meanWithAuto": 1.6,
-   "overWithAuto": 1
+   "meanWorstReplay": 2.2,
+   "meanIfSkipped": 2.2,
+   "overReplay": 4,
+   "overIfSkipped": 3,
+   "meanWithAuto": 1.4,
+   "overWithAuto": 0
   }
  ],
  "nonBreather": [
@@ -247,19 +247,17 @@
    "lead": "teddy",
    "min": 15,
    "objectives": 8,
-   "checkpoints": 4,
-   "worstReplayMin": 5.3,
-   "replayIfDialogueSkipped": 5.3,
-   "replayWithAutoCheckpoints": 5.3,
-   "addCheckpoints": [
-    "o2d"
-   ],
+   "checkpoints": 5,
+   "worstReplayMin": 2.1,
+   "replayIfDialogueSkipped": 2.1,
+   "replayWithAutoCheckpoints": 1.5,
+   "addCheckpoints": [],
    "needsMidCheckpoint": [],
    "difficulty": 4.1,
    "verbs": "race chase melee",
    "clarity": [],
    "issues": [
-    "replay up to 5.3 min after a fail in o2d (5.3 if a retry skips dialogue; target ≤ 2)"
+    "replay up to 2.1 min after a fail in o2c (2.1 if a retry skips dialogue; target ≤ 2)"
    ]
   },
   {
@@ -548,19 +546,15 @@
    "min": 14,
    "objectives": 5,
    "checkpoints": 3,
-   "worstReplayMin": 4.2,
-   "replayIfDialogueSkipped": 4.2,
-   "replayWithAutoCheckpoints": 4.2,
+   "worstReplayMin": 1.5,
+   "replayIfDialogueSkipped": 1.5,
+   "replayWithAutoCheckpoints": 1.5,
    "addCheckpoints": [],
-   "needsMidCheckpoint": [
-    "o3 (4.2 min on its own: needs a mid-objective checkpoint)"
-   ],
+   "needsMidCheckpoint": [],
    "difficulty": 1,
    "verbs": "",
    "clarity": [],
-   "issues": [
-    "replay up to 4.2 min after a fail in o3 (4.2 if a retry skips dialogue; target ≤ 2)"
-   ]
+   "issues": []
   },
   {
    "n": 26,

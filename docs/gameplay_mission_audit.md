@@ -11,7 +11,7 @@
 | 7 | yes | 1 | 14 | 3 | 0 | 0 | — | — | 0 | — | — |
 | 8 | back_stairs | 1 | 13 | 3 | 2 | 1.5 | — | — | 3.2 | photo melee evade | — |
 | 9 | independence_day | 1 | 20 | 7 | 2.4 ⚠ | 1.5 | — | — | 8.4 | stealth follow cover evade | difficulty spike: 8.4 vs 1.7 for the three before |
-| 10 | five_am | 2 | 15 | 4 | 5.3 ⚠ | 5.3 ⚠ | o2d | — | 4.1 | race chase melee | — |
+| 10 | five_am | 2 | 15 | 5 | 2.1 ⚠ | 1.5 | — | — | 4.1 | race chase melee | — |
 | 11 | tax_day | 2 | 14 | 4 | 2.7 ⚠ | 1.5 | — | — | 3.5 | evade getaway | — |
 | 12 | lunch_counter | 2 | 16 | 4 | 3.6 ⚠ | 2 | — | — | 4.7 | photo follow | — |
 | 13 | contact_prints | 2 | 15 | 4 | 2.7 ⚠ | 1 | — | — | 1 | stealth photo melee | — |
@@ -26,7 +26,7 @@
 | 22 | the_address | 3 | 18 | 5 | 5.1 ⚠ | 1.5 | — | o6b | 2.5 | getaway | — |
 | 23 | shoebox | 3 | 18 | 4 | 2.3 ⚠ | 1.7 | — | — | 3.2 | evade melee | — |
 | 24 | flip | 3 | 16 | 4 | 5.9 ⚠ | 1.5 | — | o6 | 9.5 | cover firefight getaway | difficulty spike: 9.5 vs 2.9 for the three before |
-| 25 | the_car | 3 | 14 | 3 | 4.2 ⚠ | 4.2 ⚠ | — | o3 | 1 | — | — |
+| 25 | the_car | 3 | 14 | 3 | 1.5 | 1.5 | — | — | 1 | — | — |
 | 26 | fire_watch | 3 | 20 | 7 | 2.4 ⚠ | 2 | — | — | 6.2 | photo follow firefight chase | — |
 | 27 | exposure | 3 | 18 | 4 | 1.3 | 1.3 | — | — | 5.9 | photo | — |
 | 28 | the_march | 3 | 18 | 5 | 2 | 2 | — | — | 5.5 | — | — |
