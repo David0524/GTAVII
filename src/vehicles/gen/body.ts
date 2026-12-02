@@ -638,7 +638,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     for (const side of [1, -1] as const) for (let i = 0; i < doorSeams.length - 1; i++) regions.push({ side, z0: Z(doorSeams[i]), z1: Z(doorSeams[i + 1]), sFront: doorSeams[i] });
     const glassSlots = new Set([SLOTS.indexOf('glassL'), SLOTS.indexOf('glassR')]);
     // cut along every seam first, so long interior triangles (door cards, sills) end at the seams
-    const cut = splitAtPlanes(body, [...new Set(regions.flatMap((r) => [r.z0, r.z1]))].map((v): { axis: 0 | 1 | 2; v: number } => ({ axis: 2, v })).concat([{ axis: 1, v: m.sillY - 0.06 }, { axis: 1, v: m.beltY + 0.015 }]));
+    const cut = splitAtPlanes(body, [...new Set(regions.flatMap((r) => [r.z0, r.z1]))].map((v): { axis: 0 | 1 | 2; v: number } => ({ axis: 2, v })).concat([{ axis: 1, v: m.sillY - 0.06 }, { axis: 1, v: m.beltY + 0.015 }, { axis: 1, v: gh2.roofY - 0.06 }, { axis: 0, v: hwCab + 0.012 }, { axis: 0, v: -(hwCab + 0.012) }]));
     body.dispose(); body = cut;
     const split = extractRegions(body, regions.map((r) => (cx: number, cy: number, cz: number, slot: number) => {
       if (cx * r.side < hwCab + 0.012) return false;
@@ -849,6 +849,17 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
     // pedals and the column-shift lever
     for (const dx of [-0.08, 0.06]) b.box('rubber', d[0] + dx, m.sillY + 0.18, dashFace + 0.12, 0.08, 0.1, 0.02, 0, 0.5);
     b.add('chrome', new THREE.CylinderGeometry(0.006, 0.006, 0.22, 6).rotateZ(Math.PI / 2 - 0.3), new THREE.Matrix4().makeTranslation(d[0] + 0.14, wy - 0.07, wz + 0.1));
+    b.add('trim', new THREE.SphereGeometry(0.016, 10, 8), new THREE.Matrix4().makeTranslation(d[0] + 0.245, wy - 0.035, wz + 0.1)); // shift knob
+    // shift quadrant (P R N D 2 1) on top of the column, just behind the wheel hub
+    b.add('white', new THREE.BoxGeometry(0.1, 0.004, 0.022), new THREE.Matrix4().makeTranslation(d[0], wy - 0.02, wz + 0.16).multiply(new THREE.Matrix4().makeRotationX(-0.45)));
+    b.add('taillamp', new THREE.BoxGeometry(0.003, 0.006, 0.02), new THREE.Matrix4().makeTranslation(d[0] + 0.02, wy - 0.017, wz + 0.16).multiply(new THREE.Matrix4().makeRotationX(-0.45))); // pointer
+    // dash: two round vents at the ends, a pull-out ashtray, a lighter
+    for (const sx of [-1, 1]) {
+      b.add('chrome', new THREE.TorusGeometry(0.04, 0.006, 6, 18), new THREE.Matrix4().makeTranslation(sx * (hw - 0.12), belt - 0.03, dashFace + 0.005));
+      b.add('grille', new THREE.CircleGeometry(0.036, 18), new THREE.Matrix4().makeTranslation(sx * (hw - 0.12), belt - 0.03, dashFace + 0.003));
+    }
+    b.box('chrome', 0.05, belt - 0.18, dashFace + 0.006, 0.12, 0.03, 0.012); // ashtray
+    b.add('chrome', new THREE.CylinderGeometry(0.01, 0.01, 0.015, 10).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(0.16, belt - 0.18, dashFace + 0.01)); // lighter
   }
   // bench seats with headrests (mandatory on new cars from 1969); the back leans 12°
   // the inside of the glasshouse at a body z: seats must stay under it (a coupe's rear bench sits
@@ -862,11 +873,31 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
   };
   const bench = (back: number, headrests: boolean) => {
     b.box('seat', 0, belt - 0.24, back - 0.27, hw * 2, 0.15, 0.52); // cushion (mostly below the belt)
-    if (hero) for (const sx of [-1, 1]) b.box('seat', sx * Math.abs(d[0]), belt - 0.16, back - 0.27, 0.5, 0.02, 0.46); // pleated top panels
     // the back's top leans 0.06 m rearward: check the glass there, keep 7 cm of clearance
     const bottom = belt - 0.25, top = Math.min(belt + 0.33, ghTop(back + 0.06) - 0.07);
     const hb = Math.max(0.25, top - bottom);
-    b.add('seat', new THREE.BoxGeometry(hw * 2, hb, 0.13), new THREE.Matrix4().makeTranslation(0, bottom + hb / 2, back).multiply(new THREE.Matrix4().makeRotationX(-0.21)));
+    const backM = new THREE.Matrix4().makeTranslation(0, bottom + hb / 2, back).multiply(new THREE.Matrix4().makeRotationX(-0.21));
+    b.add('seat', new THREE.BoxGeometry(hw * 2, hb, 0.13), backM.clone());
+    if (hero) {
+      // tuck-and-roll: each passenger's panel is a row of sewn rolls running across the seat, with a
+      // plain bolster round it, piping along the cushion's front edge, a chrome side-trim on the back
+      const rollR = 0.022, panelW = 0.5;
+      for (const sx of [-1, 1]) {
+        const x0 = sx * Math.abs(d[0]);
+        // rolls overlap (spacing < diameter) and sit sunk into the panel, so only their crowns show
+        for (let k = 0; k < 11; k++) { // cushion rolls, front to back
+          const z = back - 0.5 + 0.04 + k * 0.038;
+          b.add('seat', new THREE.CylinderGeometry(rollR, rollR, panelW, 12).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(x0, belt - 0.165 - rollR * 0.55, z));
+        }
+        const nB = Math.max(6, Math.round((hb - 0.1) / 0.038));
+        for (let k = 0; k < nB; k++) { // back rolls, bottom to top, on the back's front face
+          const yl = -hb / 2 + 0.05 + k * ((hb - 0.1) / (nB - 1));
+          b.add('seat', new THREE.CylinderGeometry(rollR, rollR, panelW, 12).rotateZ(Math.PI / 2).translate(0, yl, -0.065 + rollR * 0.55), backM.clone().multiply(new THREE.Matrix4().makeTranslation(x0, 0, 0)));
+        }
+      }
+      b.add('trim', new THREE.CylinderGeometry(0.008, 0.008, hw * 2, 6).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(0, belt - 0.165, back - 0.53)); // piping
+      for (const sx of [-1, 1]) b.add('chrome', new THREE.BoxGeometry(0.006, hb * 0.8, 0.02).translate(sx * (hw - 0.005), 0, 0), backM.clone()); // side trims
+    }
     if (headrests && ghTop(back + 0.12) - 0.05 > belt + 0.5) for (const sx of [-1, 1]) b.box('seat', sx * Math.abs(d[0]), belt + 0.4, back + 0.07, 0.26, 0.2, 0.1, 0, -0.21);
   };
   const frontBack = hip + 0.22;
@@ -895,8 +926,26 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
     b.box('interior', 0, sill, (front + rearLimit) / 2, hw * 2 + 0.1, 0.03, len);
     b.box('interior', 0, sill + 0.09, (front + rearLimit) / 2, 0.24, 0.16, len * 0.9);
     b.box('interior', 0, (sill + belt) / 2, front + 0.04, hw * 2 + 0.1, belt - sill, 0.03);
-    // rear-view mirror on the windshield header
-    b.box('chrome', 0, g.roofY - 0.09, Z(g.sA1) + 0.12, 0.24, 0.06, 0.02);
+    // door cards: a chrome strip at the belt, pleated vinyl inserts, a carpeted kick panel, a map pocket
+    for (const sx of [-1, 1]) {
+      const xi = sx * (hw + 0.018);
+      b.box('chrome', xi, belt - 0.03, (front + rearLimit) / 2, 0.006, 0.012, len * 0.96);
+      for (const zc of [hip - 0.15, hip + 0.8]) {
+        if (zc > rearLimit - 0.2) continue;
+        for (let k = 0; k < 5; k++) b.box('seat', xi, belt - 0.22 - k * 0.045, zc, 0.012, 0.03, 0.62);
+        b.box('interior', xi, sill + 0.1, zc, 0.02, 0.16, 0.66); // kick panel
+        b.box('trim', xi - sx * 0.008, sill + 0.2, zc + 0.12, 0.01, 0.07, 0.3); // map pocket lip
+      }
+    }
+    // headliner: lengthwise seams over the bows, a dome light, two padded sun visors
+    for (const xf of [-0.5, 0, 0.5]) b.box('interior', xf * (g.roofHalfW - 0.04), g.roofY - 0.03 + g.crown * (1 - xf * xf) * 0.8 - 0.004, Z((g.sA1 + g.sC1) / 2), 0.006, 0.004, (g.sC1 - g.sA1) * 0.9);
+    b.box('white', 0, g.roofY - 0.035, Z((g.sA1 + g.sC1) / 2), 0.16, 0.012, 0.08);
+    for (const sx of [-1, 1]) b.box('interior', sx * (g.roofHalfW * 0.48), g.roofY - 0.06, Z(g.sA1) + 0.16, g.roofHalfW * 0.7, 0.025, 0.17, 0, 0.25);
+    // rear-view mirror: a stalk from the header, a day/night tab, the glass facing back
+    b.add('chrome', new THREE.CylinderGeometry(0.008, 0.008, 0.07, 6), new THREE.Matrix4().makeTranslation(0, g.roofY - 0.06, Z(g.sA1) + 0.1));
+    b.box('trim', 0, g.roofY - 0.115, Z(g.sA1) + 0.12, 0.25, 0.065, 0.025);
+    b.box('chrome', 0, g.roofY - 0.115, Z(g.sA1) + 0.134, 0.235, 0.055, 0.004); // the silvered glass
+    b.box('chrome', 0, g.roofY - 0.152, Z(g.sA1) + 0.12, 0.03, 0.012, 0.015); // day/night tab
   }
 }
 

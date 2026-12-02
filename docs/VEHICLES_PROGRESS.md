@@ -615,6 +615,20 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
   - **Flake map:** now one channel (R8), 4 MB instead of 16.
   - **Not yet verified:** the KTX2 runtime path can't run on this branch (no loader or transcoder here). It needs a
     check after the merge with the engine branch.
+- **Cabin for close-ups and the in-car camera** (hero mesh, about +7k triangles: 61.7k hero, 99.9k close-up tier):
+  - **Seats:** tuck-and-roll bench seats. Each place has overlapping, sunk rolls on the cushion (11) and the back,
+    with piping along the cushion's front edge and chrome side trims on the back.
+  - **Column:** a ball knob on the column shifter, and a P R N D 2 1 quadrant with a red pointer on the column.
+  - **Dash:** round chrome-ringed vents at both ends, an ashtray and a lighter. The three-spoke wheel and the dials
+    with needles were already there.
+  - **Door cards:** a chrome belt strip, pleated vinyl inserts, carpeted kick panels and map-pocket lips. They are
+    cut out with the doors and open with them.
+  - **Headliner:** lengthwise seams, a dome light, two padded sun visors, and a rear-view mirror on a stalk with a
+    silvered face and a day/night tab.
+  - **Bug fix:** the door cut now also splits at the glass-top height and the cabin-width line, which removes a
+    sawtooth along the top of the side glass.
+  - **Shot:** `cabin.jpg` (driver eye, through the open door, from the back seat, from the passenger seat). I couldn't
+    frame the mirror and visors in a clean shot; they are in the mesh.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

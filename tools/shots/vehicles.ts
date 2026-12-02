@@ -482,6 +482,29 @@ async function main() {
       console.log('doors', report.doors);
     }
 
+    // ------------------------------------------------------------------ cabin close-ups (hero mesh): seats, gauges, shifter, door cards, headliner, mirror
+    if (only.has('cabin')) {
+      await open(page, 'mode=turntable&quality=ultra');
+      const cs: Buffer[] = [], cl: string[] = [];
+      await page.evaluate(async () => {
+        const V = window.__VEH; V.setModel('bancroft', 3, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.8);
+        V.setHeroRing(true); await V.heroReady(); V.player.setDoor('driver', 1); V.player.setDoor('rearLeft', 1); V.simulate(1.2);
+      });
+      const view = async (c: number[], t: number[], fov: number, label: string) => {
+        await page.evaluate(([c, t, fov]: [number[], number[], number]) => {
+          const V = window.__VEH, o = V.player.object, s = V.player.asset.spec, d = s.seats.driver; o.updateMatrixWorld();
+          const C = o.localToWorld(new o.position.constructor(d[0] + c[0], d[1] + c[1], d[2] + c[2])), T = o.localToWorld(new o.position.constructor(d[0] + t[0], d[1] + t[1], d[2] + t[2]));
+          V.setCamera(C.x, C.y, C.z, T.x, T.y, T.z, fov);
+        }, [c, t, fov] as [number[], number[], number]);
+        cs.push(await snap(page)); cl.push(label);
+      };
+      await view([0.02, 0.5, 0.1], [0.05, 0.25, -1.0], 62, 'driver eye: three-spoke wheel, dials with needles, shift quadrant, vents, radio');
+      await view([-1.5, 0.45, -0.1], [0.2, 0.0, 0.05], 52, 'through the open door: tuck-and-roll bench, piping, door card with pleats and pocket');
+      await view([0.0, 0.48, 1.25], [0.2, 0.3, -0.6], 64, 'from the back seat: the front bench from behind, headliner seams, dome light');
+      await view([0.78, 0.44, 0.05], [0.1, 0.18, -0.95], 64, 'from the passenger seat: dash with vents, radio, ashtray; column shifter and quadrant');
+      await sheet(page, cs, 2, 760, 430, 'cabin.jpg', cl);
+    }
+
     // ------------------------------------------------------------------ close-up tier: high (512² maps, standard hero) vs ultra (2048² maps, flake map, denser hero)
     if (only.has('closeup')) {
       const cs: Buffer[] = [], cl: string[] = [];
