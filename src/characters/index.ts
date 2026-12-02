@@ -40,8 +40,30 @@ export interface CharacterFactory {
   readonly quality: Quality;
   readonly body: BodyModel;
   readonly anims: AnimLibrary;
+  /**
+   * Builds one of each material variant (generated pedestrian, Rocketbox lead with strand hair, ICT
+   * lead, a Rocketbox and an ICT pool head, a weapon and a hand prop) into `group` so the caller can
+   * compile them (renderer.compileAsync) before they first appear. Resolves to a disposer.
+   */
+  warmup(group: THREE.Object3D): Promise<() => void>;
   /** Rocketbox head library (null on Low). */
   readonly heads: HeadLibrary | null;
+}
+
+/**
+ * Network only (no GPU, no decoding): fetches the files createCharacterFactory will need into the
+ * HTTP cache, so the factory finds them warm. Safe to call at boot; failures are ignored.
+ */
+export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string): Promise<void> {
+  const base = (baseUrl ?? import.meta.env.BASE_URL) + 'characters/', tag = quality === 'low' ? 'lo' : 'hi';
+  const get = (u: string) => fetch(u, { cache: 'force-cache' }).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+  const files = [quality === 'low' ? 'body_low.bin' : 'body.bin', 'anims.bin', `fabric_a_${tag}.webp`, `fabric_b_${tag}.webp`, `skins_${tag}.webp`];
+  const jobs: Promise<unknown>[] = files.map((f) => get(base + f));
+  if (quality !== 'low') {
+    jobs.push(fetch(base + 'rb/index.json', { cache: 'force-cache' }).then((r) => r.json()).then((ix: { heads: { id: string; lead: string | null; tex?: string; ownHair?: boolean }[] }) =>
+      Promise.all(ix.heads.filter((h) => h.lead && /^lead_(teddy|nick|delphine)$/.test(h.id)).flatMap((h) => [`${h.id}.bin`, ...['c', 'n', 'o'].map((m) => `${h.tex ?? h.id}_${m}.webp`)].map((f) => get(base + 'rb/' + f))))).catch(() => null));
+  }
+  await Promise.all(jobs);
 }
 
 /** opts.renderer (optional): enables KTX2 head textures (GPU-compressed; ~4-8x less VRAM). Without it heads use WebP. */
@@ -49,33 +71,37 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const base = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/';
   // mobile Low loads a reduced body (≈1 MB: far LOD vertices only, 32 shape components)
   const bodyFile = opts.quality === 'low' ? 'body_low.bin' : 'body.bin';
-  const [body, anims] = await Promise.all([BodyModel.load(base + bodyFile), AnimLibrary.load(base + 'anims.bin')]);
-  registerAuthored(anims);
-  // fabric detail maps (≈70 KB Low / 270 KB High; relief stays flat if they fail)
+  // every network chain starts at once (engine load-time profiling: the serial awaits each waited
+  // behind a frame on slow devices): body + anims, fabric maps, skin strip, head library + lead heads
   const tag = opts.quality === 'low' ? 'lo' : 'hi', tl = new THREE.TextureLoader();
-  await Promise.all([tl.loadAsync(`${base}fabric_a_${tag}.webp`), tl.loadAsync(`${base}fabric_b_${tag}.webp`)]).then(([a, b]) => setFabricMaps(a, b)).catch((e) => console.warn('characters: fabric maps', e));
+  const coreP = Promise.all([BodyModel.load(base + bodyFile), AnimLibrary.load(base + 'anims.bin')]);
+  // fabric detail maps (≈70 KB Low / 270 KB High; relief stays flat if they fail)
+  const fabricP = Promise.all([tl.loadAsync(`${base}fabric_a_${tag}.webp`), tl.loadAsync(`${base}fabric_b_${tag}.webp`)]).then(([a, b]) => setFabricMaps(a, b)).catch((e) => console.warn('characters: fabric maps', e));
   // MakeHuman CC0 skin detail strip (18 tiles High, 6 Low, stacked vertically)
-  try {
-    const t = await tl.loadAsync(`${base}skins_${tag}.webp`);
+  const skinsP = tl.loadAsync(`${base}skins_${tag}.webp`).then((t) => {
     t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
     const layers = Math.round((t.image as { height: number }).height / (t.image as { width: number }).width);
     setSkinMaps(t, layers);
-  } catch (e) { console.warn('characters: skin maps', e); }
-  // Rocketbox heads (Medium and above): the leads' altered heads are preloaded; the near-ring pool
+  }).catch((e) => console.warn('characters: skin maps', e));
+  // Rocketbox / ICT heads (Medium and above): the leads' heads are preloaded; the near-ring pool
   // loads on demand. Low keeps our generated heads everywhere.
-  let ktx2: import('three/examples/jsm/loaders/KTX2Loader.js').KTX2Loader | null = null;
-  if (opts.renderer && opts.quality !== 'low') {
-    try {
-      const { KTX2Loader } = await import('three/examples/jsm/loaders/KTX2Loader.js');
-      ktx2 = new KTX2Loader().setTranscoderPath(base + 'basis/');
-      (ktx2 as any).detectSupport(opts.renderer); // the renderer is initialised by the caller (engine createRenderer)
-    } catch (e) { console.warn('characters: KTX2 unavailable, WebP heads', e); ktx2 = null; }
-  }
-  const heads = opts.quality === 'low' ? null : await new HeadLibrary(base + 'rb/', ktx2).init();
-  const leadHeads = new Map<string, HeadAsset>();
-  // Delphine: no Rocketbox base matches her sheet (the adult library has no woman who reads as
-  // Black), so she keeps our parametric head until a suitable head exists (CHARACTERS_PROGRESS)
-  if (heads) await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(`lead_${n}`); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
+  const headsP = (async () => {
+    const leadHeads = new Map<string, HeadAsset>();
+    if (opts.quality === 'low') return { heads: null, leadHeads };
+    let ktx2: import('three/examples/jsm/loaders/KTX2Loader.js').KTX2Loader | null = null;
+    if (opts.renderer) {
+      try {
+        const { KTX2Loader } = await import('three/examples/jsm/loaders/KTX2Loader.js');
+        ktx2 = new KTX2Loader().setTranscoderPath(base + 'basis/');
+        (ktx2 as any).detectSupport(opts.renderer); // the renderer is initialised by the caller (engine createRenderer)
+      } catch (e) { console.warn('characters: KTX2 unavailable, WebP heads', e); ktx2 = null; }
+    }
+    const heads = await new HeadLibrary(base + 'rb/', ktx2).init();
+    await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(`lead_${n}`); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
+    return { heads, leadHeads };
+  })();
+  const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP]);
+  registerAuthored(anims);
   const leadOf = (hero: string) => (/teddy/.test(hero) ? 'teddy' : /delphine/.test(hero) ? 'delphine' : /nick/.test(hero) ? 'nick' : '');
   let ground: GroundFn | null = null;
   const archetypes = new ArchetypeRegistry();
@@ -102,6 +128,21 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     registerArchetypes(defs) { archetypes.register(defs); },
     registerCast(entries) { for (const e of entries) cast.set(e.id, e); },
     setGround(fn) { ground = fn; },
+    async warmup(group) {
+      // one of each material variant a session will meet, for the engine to compile off-scene
+      const made: Character[] = [];
+      const add = (d: CharacterDesc) => { const c = (this as CharacterFactory).spawn(group, d); made.push(c); return c; };
+      add({ seed: 11 }); add({ seed: 12, hero: 'char.teddy_arce' }); add({ seed: 13, hero: 'char.delphine_moore' });
+      if (heads) {
+        for (const e of [heads.pool.find((h) => !h.id.startsWith('ict_')), heads.pool.find((h) => h.id.startsWith('ict_'))]) {
+          if (!e) continue;
+          try { const a = await heads.load(e.id); add({ seed: 14, overrides: { rbHead: a, headTint: [1, 1, 1] } }); } catch (err) { console.warn('characters: warmup head', err); }
+        }
+      }
+      const armed = add({ seed: 15 }); armed.setWeapon('revolver'); armed.holdProp('cards');
+      made.forEach((c, i) => { c.object.position.set(i * 0.01, 0, 0); c.update(1 / 60); });
+      return () => { for (const c of made) c.dispose(); };
+    },
     setClimate(c) { if (c.heat !== undefined) charUniforms.heat.value = c.heat; if (c.wetness !== undefined) charUniforms.wetness.value = c.wetness; },
   };
 }

@@ -28,8 +28,9 @@ for (const quality of ['low', 'high']) {
   await page.goto(`${base}/?characters=1&scene=leads&quality=${quality}&t=1&webgl=1`, { waitUntil: 'load', timeout: 600000 });
   await page.waitForFunction(() => (window as any).__CHAR?.ready, null, { timeout: 600000 });
   const t = (Date.now() - t0) / 1000;
+  const factoryMs = await page.evaluate(() => (window as any).__CHAR?.report?.factoryMs ?? null);
   const net = (charBytes * 8) / (down * 1e6);
-  console.log(JSON.stringify({ quality, down_Mbps: down, rtt_ms: rtt, ready_s: +t.toFixed(1), characterBytes_MB: +(charBytes / 1e6).toFixed(2), allBytes_MB: +(allBytes / 1e6).toFixed(2), characterTransfer_s_at_link: +net.toFixed(1) }));
+  console.log(JSON.stringify({ quality, down_Mbps: down, rtt_ms: rtt, ready_s: +t.toFixed(1), factory_s: factoryMs === null ? null : +(factoryMs / 1000).toFixed(1), characterBytes_MB: +(charBytes / 1e6).toFixed(2), allBytes_MB: +(allBytes / 1e6).toFixed(2), characterTransfer_s_at_link: +net.toFixed(1) }));
   await ctx.close();
 }
 await browser.close();

@@ -786,6 +786,23 @@ Board: `shots/characters/47_ict_pool.jpg`, from `?characters=1&scene=rocketbox&p
 - No distance switch between Delphine's full and light meshes.
 - Only 10 identities.
 
+## Load time: factory in parallel, prefetch, warm-up (engine ask)
+
+**Parallel factory.** `createCharacterFactory` now starts all four network chains in one `Promise.all`: body + animations, fabric maps, the skin strip, and the head library with the lead heads. Before, they ran one after another.
+
+Measured with `tools/characters/loadtime.ts` (Pixel 7 profile, 12 Mbit/s, 70 ms RTT, cache off); `factory_s` is the factory's own creation time:
+
+| Quality | Before (serial) | After (parallel) |
+|---|---|---|
+| Low | 1.8 s | 1.6 s |
+| High | 7.9 s | 7.3 s |
+
+The gain is small because at 12 Mbit/s the factory is bound by bandwidth, not round trips.
+
+**Prefetch.** `prefetchCharacterAssets(quality)` is a new export: network only, no GPU work. It pulls the same files (and, on Medium and up, the lead heads) into the HTTP cache. The engine can call it at boot so the transfer overlaps the title screen; that is where the remaining seconds are.
+
+**Warm-up.** `factory.warmup(group)` builds one of each material variant into a group for `renderer.compileAsync`, then returns a disposer. The variants: a generated pedestrian, a Rocketbox lead with strand hair, the ICT lead, a Rocketbox and an ICT pool head, a weapon and a hand prop.
+
 ## Collars (oversight: "thick white paper rings on Nick and the other suits")
 
 Board: `shots/characters/53_collars.jpg`, before and after.
