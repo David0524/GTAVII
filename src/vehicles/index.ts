@@ -26,6 +26,7 @@ import { TrafficRenderer } from './traffic';
 import { VendorProps } from './props/VendorProps';
 import { StreetProps } from './props/streetProps';
 import { moddedVariant } from './mods';
+import { createStaticCar, type StaticCarOptions } from './staticCar';
 import { resolve } from './registry';
 import type { TrafficInstance, VehicleClass } from '../shared/traffic';
 import { loadDecalFonts } from './gen/decals';
@@ -42,6 +43,7 @@ export { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS, type AssistSettings } from 
 export { setHandlingPreset, handlingPreset, setClassScale, classScales, HANDLING_PRESETS, HANDLING_CLASS, CLASS_TARGETS, type HandlingClass, type HandlingPreset, type HandlingScale } from './handlingClasses';
 export { MODS, MOD_BY_ID, modsFor, withMod, moddedVariant, type ModDef, type ModSlot } from './mods';
 export { colourName } from './Vehicle';
+export { createStaticCar, type StaticCarOptions } from './staticCar';
 export { StreetProps, type StreetPropKind, type StreetPropOptions } from './props/streetProps';
 export { type VendorDressing } from './props/vendorModels';
 export { VendorProps, type VendorView, type CartHitEvent, type CartTippedEvent, type CartMovedEvent } from './props/VendorProps';
@@ -67,6 +69,8 @@ export interface VehicleFactory {
   createVendorProps(world: RAPIER.World, scene: THREE.Object3D): VendorProps;
   /** Piano (tarp, block-and-tackle hoist), runaway garment rack, bulldog bundles, rope coil. */
   createStreetProps(world: RAPIER.World, scene: THREE.Object3D): StreetProps;
+  /** A parked car as scenery (no physics): interiors' garage lift, set dressing. */
+  createStaticCar(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, opts?: StaticCarOptions): ReturnType<typeof createStaticCar>;
   createTrafficRenderer(maxInstances: number): {
     /** lit: the CarLightPool after assign(), so cars holding a real light skip their ground pools. */
     setInstances(list: readonly TrafficInstance[], camera?: THREE.Vector3, lit?: { litHead: Set<string>; litRear: Set<string> }): void;
@@ -102,6 +106,7 @@ export function createVehicleFactory(opts: { quality: Quality }): VehicleFactory
     },
     createVendorProps(world, scene) { return new VendorProps(world, scene, q); },
     createStreetProps(world, scene) { return new StreetProps(world, scene, q); },
+    createStaticCar(scene, modelId, pose, opts = {}) { return createStaticCar(scene, modelId, pose, { quality: q, ...opts }); },
     createTrafficRenderer(max) { return new TrafficRenderer(max, q); },
     spawnBike(world, scene, modelId, pose, variant = 0) {
       const spec = BIKE_BY_ID.get(modelId);

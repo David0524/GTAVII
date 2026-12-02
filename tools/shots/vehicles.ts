@@ -482,6 +482,22 @@ async function main() {
       console.log('doors', report.doors);
     }
 
+    // ------------------------------------------------------------------ static car on a garage lift (interiors: Dukes' garage)
+    if (only.has('lift')) {
+      await open(page, 'mode=drive&quality=high');
+      const ls: Buffer[] = [], ll: string[] = [];
+      await page.evaluate(() => {
+        const V = window.__VEH;
+        V.setModel('bancroft', 0, { x: -60, z: 120, yaw: 0 });
+        const p = { x: 30, y: 1.65, z: -60, yaw: 0.5 };
+        V.liftCar = V.factory.createStaticCar(V.scene, 'tiverton', p, { variant: 4, wheels: 'hanging', hoodOpen: 0.9, dirt: 0.85 });
+        V.liftCar2 = V.factory.createStaticCar(V.scene, 'bancroft', { x: 36, y: 1.65, z: -60, yaw: 0.5 }, { variant: 9, wheels: 'off', hoodOpen: 0 });
+      });
+      await page.evaluate(() => window.__VEH.setCamera(27, 2.2, -54.5, 31.5, 1.7, -60, 46)); ls.push(await snap(page)); ll.push('static Tiverton on a lift: wheels hanging at full droop, hood up, dirty (body underside at 1.65 m)');
+      await page.evaluate(() => window.__VEH.setCamera(36.5, 0.6, -55.5, 36, 1.5, -60, 50)); ls.push(await snap(page)); ll.push('wheels off: bare brake drums, seen from below');
+      await sheet(page, ls, 2, 640, 400, 'static_lift.jpg', ll);
+    }
+
     // ------------------------------------------------------------------ handling: body roll in a steady turn, by class
     if (only.has('handling')) {
       await open(page, 'mode=drive&quality=high');
