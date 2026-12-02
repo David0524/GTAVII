@@ -143,7 +143,7 @@ function build(spec: Spec) {
     for (const h of p.hide) hide.add(h);
   });
   const n = ref.length / 3;
-  // textures: each piece restyled at its cell size, composed into the atlas (python job), desktop + phone (_lo, half size)
+  // textures: each piece restyled at its cell size, composed into the atlas (python job), the WebP masters (KTX2 tiers: tools/characters/ktx2-garments.ts)
   const job = path.join(TMP, 'atlas.json');
   fs.writeFileSync(job, JSON.stringify({ size: T, grid, out: path.join(OUT, spec.id), pieces: L.map((p, k) => ({ maps: p.maps, recolor: pieces[k].recolor ?? [] })) }));
   execFileSync('python3', ['-I', path.resolve(import.meta.dirname, 'mhg_atlas.py'), job], { stdio: ['ignore', 'inherit', 'inherit'] });
@@ -168,7 +168,7 @@ print(json.dumps(out))`, path.join(OUT, `${spec.id}_c.webp`), uvFile], { maxBuff
   const sz = (f: string) => (fs.existsSync(path.join(OUT, f)) ? fs.statSync(path.join(OUT, f)).size : 0);
   const sizes = { c: sz(`${spec.id}_c.webp`), n: sz(`${spec.id}_n.webp`), r: sz(`${spec.id}_r.webp`) };
   const licences = [...new Set(L.map((p) => `${p.licence} (${p.author}: ${p.dir})`))];
-  const meta = { id: spec.id, kind: 'mh', source: L.map((p) => p.dir).join('+'), licence: `${licences.join('; ')}, MakeHuman community assets`, scales: L.map((p) => p.scales), tex: T, maps: ['c', 'n', 'r'], lo: true, joints: {}, slotLum };
+  const meta = { id: spec.id, kind: 'mh', source: L.map((p) => p.dir).join('+'), licence: `${licences.join('; ')}, MakeHuman community assets`, scales: L.map((p) => p.scales), tex: T, maps: ['c', 'n', 'r'], joints: {}, slotLum };
   const blob = writeContainer(meta, { ref: Uint16Array.from(ref), w: Float32Array.from(w), off: Float32Array.from(off), piece: Uint8Array.from(piece), role: Uint8Array.from(role), fab: Uint8Array.from(fab), slot: Uint8Array.from(slot), vcol, idx_l2: n < 65536 ? Uint16Array.from(l2) : l2, idx_l3: n < 65536 ? Uint16Array.from(l3) : l3, uv: Uint16Array.from(uv.map((x) => Math.round(x * 65535))), idx: n < 65536 ? Uint16Array.from(idx) : Uint32Array.from(idx), hide: Uint16Array.from([...hide]) });
   fs.writeFileSync(path.join(OUT, `${spec.id}.bin`), blob);
   const total = blob.length + sizes.c + sizes.n + sizes.r;
@@ -180,6 +180,6 @@ const specs = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'mhg_
 const idxFile = path.join(OUT, 'index.json');
 const prev = fs.existsSync(idxFile) ? JSON.parse(fs.readFileSync(idxFile, 'utf8')).garments : [];
 const done = specs.filter((s) => !only || only.includes(s.id)).map(build);
-// keep the KTX2 marks of kits rebuilt with the same textures (re-run tools/characters/ktx2.ts --garment <id> after a recolour)
+// keep the KTX2 marks of kits rebuilt with the same textures (re-run tools/characters/ktx2-garments.ts <id> --force after a recolour)
 const kept = done.map((d) => ({ ...d, ...(prev.find((h: any) => h.id === d.id)?.ktx2 ? { ktx2: prev.find((h: any) => h.id === d.id).ktx2 } : {}) }));
 fs.writeFileSync(idxFile, JSON.stringify({ licence: 'Rocketbox: MIT; MakeHuman community: per garment (CC0 / CC-BY, see docs/licenses/ASSETS.md)', garments: [...prev.filter((h: any) => !done.some((x) => x.id === h.id)), ...kept] }, null, 1));

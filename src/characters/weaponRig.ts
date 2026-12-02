@@ -20,7 +20,9 @@ import { JOINT_INDEX as JI } from './rig';
 import type { Animator } from './anim/Animator';
 
 export type WeaponState = 'none' | 'holstered' | 'drawing' | 'drawn' | 'holstering';
-export interface CoverState { height: 'low' | 'high'; side: 'l' | 'r' }
+/** side: the open side (the one to lean or reach out of); peek: look out without aiming (high: lean; low: rise);
+ *  blind: blind fire (the gun over or round the cover, the body and head stay behind it) */
+export interface CoverState { height: 'low' | 'high'; side: 'l' | 'r'; peek?: boolean; blind?: boolean }
 export interface ShotEvent { type: 'shot'; weapon: WeaponKind; muzzle: THREE.Vector3; dir: THREE.Vector3 }
 
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4();
@@ -72,7 +74,7 @@ export class WeaponRig {
   private aimTarget: THREE.Vector3 | null = null;
   aimW = 0; private readyW = 0;
   private rec = 0; private recV = 0;
-  cover: CoverState | null = null; private coverLean = 0;
+  cover: CoverState | null = null; private coverLean = 0; private blindW = 0;
   /** hand-local axes (constant: the knuckles are children of the hand) */
   private axes: { r: { f: THREE.Vector3; a: THREE.Vector3 }; l: { f: THREE.Vector3; a: THREE.Vector3 } } | null = null;
 
@@ -199,8 +201,8 @@ export class WeaponRig {
   private lastHand: THREE.Vector3 | null = null;
   private dbgL: Record<string, number> = {};
 
-  /** Low cover: crouch unless aiming. */
-  wantsCrouch() { return !!this.cover && this.cover.height === 'low' && !this.aimTarget; }
+  /** Low cover: crouch unless aiming or peeking (blind fire stays down). */
+  wantsCrouch() { const c = this.cover; return !!c && c.height === 'low' && !c.peek && (!this.aimTarget || !!c.blind); }
 
   /** After the animated pose (and foot IK), before gameplay hand targets. */
   update(dt: number) {
@@ -236,8 +238,11 @@ export class WeaponRig {
     this.readyW += ((drawn ? 1 : 0) - this.readyW) * Math.min(1, dt * 10);
     // recoil spring (critically damped, w = 26/s)
     const w0 = 26; this.recV += (-w0 * w0 * this.rec - 2 * w0 * this.recV) * dt; this.rec += this.recV * dt;
-    // cover lean (high cover, aiming): out to the open side
-    this.coverLean += ((this.cover?.height === 'high' && aiming ? (this.cover.side === 'l' ? 1 : -1) : 0) - this.coverLean) * Math.min(1, dt * 8);
+    // cover lean (high cover): out to the open side when aiming, part way when peeking, a little for blind fire
+    const c = this.cover, blind = drawn && !!c?.blind;
+    const lean = c?.height === 'high' ? (blind ? 0.25 : aiming ? 1 : c.peek ? 0.6 : 0) * (c.side === 'l' ? 1 : -1) : 0;
+    this.coverLean += (lean - this.coverLean) * Math.min(1, dt * 8);
+    this.blindW += ((blind ? 1 : 0) - this.blindW) * Math.min(1, dt * 10);
 
     const long = this.def.long;
     {
@@ -260,6 +265,12 @@ export class WeaponRig {
     }
       }
     }
+    if (Math.abs(this.coverLean) > 0.01) {
+      const ax = new THREE.Vector3(0, 0, 1).applyQuaternion(this.root.getWorldQuaternion(new THREE.Quaternion()));
+      rotateWorld(this.bones[JI.spine_01], ax, -this.coverLean * 0.16);
+      rotateWorld(this.bones[JI.spine_02], ax, -this.coverLean * 0.14);
+      rotateWorld(this.bones[JI.spine_03], ax, -this.coverLean * 0.1);
+    }
     const poseW = long ? this.readyW : this.aimW; // handguns at low-ready ride the pistol idle clip
     if (poseW < 0.01 || !drawn) return;
     const rootQ = this.root.getWorldQuaternion(new THREE.Quaternion());
@@ -277,14 +288,10 @@ export class WeaponRig {
       // long guns: bladed stance, left shoulder forward (chest turned ~25 degrees to the right) so the
       // support hand reaches the forend
       const blade = long ? -0.6 * this.aimW : 0;
-      rotateWorld(this.bones[JI.spine_02], UP, yaw * 0.35 + blade * 0.4);
-      rotateWorld(this.bones[JI.spine_03], UP, yaw * 0.65 + blade * 0.6);
-      if (Math.abs(this.coverLean) > 0.01) {
-        const ax = fwd.clone();
-        rotateWorld(this.bones[JI.spine_01], ax, -this.coverLean * 0.16);
-        rotateWorld(this.bones[JI.spine_02], ax, -this.coverLean * 0.14);
-        rotateWorld(this.bones[JI.spine_03], ax, -this.coverLean * 0.1);
-      }
+      // blind fire: the chest stays square behind the cover
+      const sq = 1 - this.blindW;
+      rotateWorld(this.bones[JI.spine_02], UP, (yaw * 0.35 + blade * 0.4) * sq);
+      rotateWorld(this.bones[JI.spine_03], UP, (yaw * 0.65 + blade * 0.6) * sq);
     }
     // the gun's frame on the aim line
     const sR = worldPos(this.bones[JI.upperarm_r], new THREE.Vector3()), sL = worldPos(this.bones[JI.upperarm_l], new THREE.Vector3());
@@ -318,6 +325,18 @@ export class WeaponRig {
       if (ex > 0) lo.p.addScaledVector(sL.clone().sub(fe).normalize(), Math.min(0.2, ex));
       g = { p: lo.p.lerp(g.p, this.aimW), q: lo.q.slerp(g.q, this.aimW) };
     }
+    // blind fire: one hand, the gun held over the low cover (above the head) or round the high cover's open edge,
+    // pointing where the aim would (level), while the head stays behind
+    if (this.blindW > 0.01 && this.cover) {
+      const side = this.cover.side === 'l' ? 1 : -1, dir = new THREE.Vector3(dirA.x, Math.max(-0.15, Math.min(0.15, dirA.y)), dirA.z).normalize();
+      const z = dir, y = UP.clone().addScaledVector(z, -z.dot(UP)).normalize(), x = y.clone().cross(z).normalize();
+      const bq = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+      const sh = worldPos(this.bones[JI.upperarm_r], new THREE.Vector3());
+      const bp = this.cover.height === 'low'
+        ? sh.clone().addScaledVector(UP, 0.42).addScaledVector(fwd, 0.18)
+        : sh.clone().addScaledVector(right, side > 0 ? -0.62 : 0.45).addScaledVector(fwd, 0.15).addScaledVector(UP, 0.05); // from the right shoulder: across the chest for the left edge
+      g = { p: g.p.clone().lerp(bp, this.blindW), q: g.q.clone().slerp(bq, this.blindW) };
+    }
     // recoil: muzzle rises (about the gun's x), gun moves back along the barrel
     const k = Math.max(0, this.rec) / 0.37;
     if (k > 0.001) {
@@ -346,7 +365,7 @@ export class WeaponRig {
     const F = long ? gx.clone().addScaledVector(gy, 0.35).normalize() : gx.clone().addScaledVector(gy, -0.4).addScaledVector(gz, 0.2).normalize();
     const A0 = long ? gz.clone().negate() : gy.clone().negate().addScaledVector(gz, -0.3);
     const A = A0.addScaledVector(F, -A0.dot(F)).normalize();
-    const lw = poseW;
+    const lw = poseW * (1 - this.blindW); // blind fire is one-handed
     const handL = this.bones[JI.hand_l];
     // the wrist sits behind the support point (the palm is ~6 cm along the fingers)
     const lq = basisRot(f, a, F, A, new THREE.Quaternion());
@@ -357,8 +376,17 @@ export class WeaponRig {
     twoBoneIK(upL, loL, handL, lWrist, poleL, lw);
     // (f, a) are the hand's local axes, so R with R*f = F, R*a = A is its world rotation
     setWorldQuat(handL, lq, lw);
+    // blind fire: the free hand braces on the cover (on its top for low cover, flat on the wall for high)
+    if (this.blindW > 0.01 && this.cover) {
+      const shL = worldPos(upL, new THREE.Vector3());
+      const brace = this.cover.height === 'low' ? shL.clone().addScaledVector(fwd, 0.34).addScaledVector(UP, -0.22).addScaledVector(right, 0.08) : shL.clone().addScaledVector(fwd, 0.3).addScaledVector(UP, -0.12).addScaledVector(right, 0.1);
+      twoBoneIK(upL, loL, handL, brace, worldPos(loL, new THREE.Vector3()).addScaledVector(UP, -0.5).addScaledVector(right, -0.3), this.blindW);
+      // palm on the cover: fingers up the wall (high) or forward over the top (low), index toward the body's centre
+      const Fb = this.cover.height === 'low' ? fwd.clone() : UP.clone();
+      setWorldQuat(handL, basisRot(f, a, Fb, right.clone(), new THREE.Quaternion()), this.blindW);
+    }
     // head up behind the sights: neck and head look along the aim (eyes over the gun)
-    if (this.aimTarget && this.aimW > 0.01) ikLookAt([{ bone: this.bones[JI.neck_01], w: 0.45 }, { bone: this.bones[JI.Head], w: 0.55 }], [this.bones[JI.eye_l], this.bones[JI.eye_r]], this.bones[JI.Head], this.aimTarget, this.aimW);
+    if (this.aimTarget && this.aimW * (1 - this.blindW) > 0.01) ikLookAt([{ bone: this.bones[JI.neck_01], w: 0.45 }, { bone: this.bones[JI.Head], w: 0.55 }], [this.bones[JI.eye_l], this.bones[JI.eye_r]], this.bones[JI.Head], this.aimTarget, this.aimW * (1 - this.blindW));
     this.dbgL = { wrist: worldPos(handL, new THREE.Vector3()).distanceTo(lWrist), rot: THREE.MathUtils.radToDeg(handL.getWorldQuaternion(new THREE.Quaternion()).angleTo(lq)), reach: worldPos(upL, new THREE.Vector3()).distanceTo(lWrist) };
   }
 }

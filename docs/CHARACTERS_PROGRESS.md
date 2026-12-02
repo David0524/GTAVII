@@ -118,7 +118,7 @@ the size pass.
      - Delphine's c and o maps: 2048² ETC1S, 0.21 MB and 0.12 MB to download (the WebP versions
        are 0.14 and 0.11 MB).
      - Runtime: `createCharacterFactory({ renderer })` enables three's KTX2Loader, with the
-       transcoder in `public/characters/basis/` (585 KB, ~200 KB gzip, loaded only when used).
+       transcoder in `public/basis/` (shared with the engine since 2026-12-02; 585 KB, ~200 KB gzip, loaded only when used).
        Without a renderer, or on failure, heads fall back to WebP.
      - Visually the same as WebP in the leads shot.
      - The normal map stays WebP (ETC1S is too lossy for normals; UASTC was 0.95 MB).
@@ -1607,3 +1607,58 @@ delphine:act3    mh_delphine_suit
 - RDR2's long coats and dresses use the same idea: spring bones with collision against leg capsules, plus authored cloth sim on hero coats. Our bones collide with surface points rather than capsules.
 - GTA V's dresses are mostly plain LBS and tear like our "before".
 - GTA VI's skirts (from trailers) swing with the knee and lag on stops. We now do both, with no cloth sim.
+
+### Garment textures on the engine's shared KTX2 encoder and loader (2026-12-02)
+**Source:** `tools/textures/ktx2.ts`, `src/render/Textures.ts` and `src/render/textureTiers.ts`, copied byte for byte from the engine branch (claude/tenderloin-74-engine-qi54lt) so the branches merge cleanly.
+
+**Encode:** `tools/characters/ktx2-garments.ts` writes a list of every MakeHuman kit's maps and runs the engine encoder. The full-size WebP files are the masters.
+
+| map | format | tiers |
+|---|---|---|
+| colour | ETC1S sRGB | 2048 / 1024 / 512 |
+| normal | UASTC + zstd, hero | its 1024 master, 512 |
+| roughness | UASTC data | 1024 / 512 (the engine's non-hero cap) |
+
+- Output: `<id>_<map>.<tier>.ktx2`, plus the `<id>_<map>.json` sidecar.
+- The older per-kit `.ktx2` files and the `_lo` phone set (both WebP and KTX2) are gone. `mhg_atlas.py` no longer writes `_lo`.
+
+**Load:** `loadGarment(base, id, { quality, renderer, ktx2 })` goes through `loadTexture`, which picks the tier by quality preset (Low 512, Medium 1K, High/Ultra 2K) and falls back down.
+- The factory's KTX2 loader is now the engine's `ktx2Loader(renderer)`: one transcoder, with workers shared by heads, garments and the engine's streams.
+- Headless tools (no renderer) still read the WebP masters.
+
+**Sizes, all 10 kits:**
+- KTX2 files per tier: 2.0 MiB (512), 6.7 MiB (1024), 4.6 MiB (2048).
+- WebP masters: 6.1 MiB.
+- Estimated GPU memory per kit: 5.3 MiB at High, 3.3 MiB at Medium, 0.8 MiB at Low. Low keeps our procedural pieces for leads, so that figure applies only if a phone tier is ever enabled.
+- Before: about 4.9 MiB desktop. Roughness was a 2K ETC1S map; it is now 1K UASTC, sharper per pixel for the same memory.
+
+### Gameplay hooks (2026-12-02) — shot 67
+`src/characters/gameplayHooks.ts` maps gameplay's own shapes (claude/gameplay-74) onto Character, one line of scene glue per hook.
+
+- **`applyHit(c, e)`**: for gameplay's `hit` event, ballistic or melee: `{ region, dir, heavy, blocked }`.
+  - `dir` is the direction of travel and becomes `Character.hit(region, { from, heavy })`.
+  - A melee blow taken on the guard plays `block_impact` instead: a 0.45 s upper-body guard flinch, with no limp and no head snap.
+- **`applyCover(c, game.coverState())`**:
+  - `side 'left' | 'right'` becomes our open side `'l' | 'r'`.
+  - `peek` and `blind` are new fields on `CoverState`, implemented in weaponRig.
+  - **High cover:** a peek leans out 60% of the full aim lean. Blind fire leans 25%, holds the gun one-handed round the open edge, and keeps the chest square and the head behind cover.
+  - **Low cover:** a peek rises out of the crouch. Blind fire stays crouched and holds the gun over the cover above the head.
+  - Muzzle and `shot` events follow the gun, so ballistics use the real blind-fire line.
+- **`applyPose(c, pose)`**: gameplay's stand-in Pose, only acted on when it changes.
+  - `handsUp` plays the new `hands_up` loop. With `{ flagDown: true }` it plays `flag_down` (the right arm waving overhead).
+  - `cower` and `call` (phone) use the existing clips.
+  - **`hands_up`:** elbows out at shoulder height, hands open beside the head, a slight tremble. The arm angles were solved numerically (FK grid search on Teddy) for elbow ≈ (0.42, 1.48, 0.06) m and hand ≈ (0.33, 1.72, 0.12) m.
+- **New Character API:** `act(name)`, `stopAct(name)`, `blockImpact()`, and `Animator.playing(layer)`.
+- **Test scenes:** `scene=leads&acts=hands_up,flag_down,block_impact`; `scene=weapons&w=11,12,13,14` (peek and blind fire, high and low).
+
+- **Measured (FK probe, Teddy):**
+  - High blind fire: the gun hand goes to (0.36, 1.44, 0.07) m, out past the left shoulder. The brace hand sits at (0.08, 1.25, 0.29) m, on the wall in front.
+  - `block_impact` at its peak: hands at 1.44 m (chin height), 0.40 m in front.
+- **Still open:**
+  - High-cover blind fire reads as a gun held beside the open-side shoulder more than an arm round a corner. The test scene has no wall to sell it, and it needs a judge with cover geometry.
+  - There are no in/out transitions (the weights blend in about 0.1 s).
+  - `act()` on a one-shot clip plays it once.
+
+**vs GTA V / VI / RDR2:**
+- GTA V and RDR2 both have blind fire over and round cover, and a peek. Ours is procedural on top of the aim rig, not mocap. The rig pose reads right, but there is no transition clip in and out yet.
+- Hands-up is a held pose in all three, with a slight tremble in RDR2. Ours matches.
