@@ -518,7 +518,7 @@ async function main() {
     input, saves, streets, baseUrl: import.meta.env.BASE_URL, heroes: world.manifest.heroes,
     player: () => { const p = mode === 'onfoot' ? body.object.position : camera.position; return { x: p.x, z: p.z, yaw: mode === 'onfoot' ? orbit.yaw : fly.yaw, heading: mode === 'onfoot' ? player.heading : fly.yaw, speed: driving?.car ? driving.car.v.speed : mode === 'onfoot' ? Math.hypot(player.vel.x, player.vel.z) : 0, inVehicle: !!driving?.driving, lead: party.activeId }; },
     clock: () => ({ date: worldClock.date, minutes: worldClock.minutes, weather: worldClock.weather }),
-    party: () => [...party.leads.values()].map((l) => ({ id: l.id, name: l.displayName, short: l.displayName, tagline: LEAD_STYLE[l.id]?.tagline ?? '', colour: LEAD_STYLE[l.id]?.colour ?? '#c79a3c', cash: l.money, where: l.id === party.activeId ? loc.crossing : 'Elsewhere in the city', available: true })).map((v) => ({ ...v, cash: cashOf(v.id, v.cash) })),
+    party: () => [...party.leads.values()].map((l) => ({ id: l.id, name: l.displayName, short: l.displayName, tagline: LEAD_STYLE[l.id]?.tagline ?? '', colour: LEAD_STYLE[l.id]?.colour ?? '#c79a3c', cash: cashOf(l.id, l.money), where: l.id === party.activeId ? loc.crossing : 'Elsewhere in the city', available: true })),
     health: () => gp?.health() ?? { hp: 100, max: 100, injuries: [], stamina: 1, staminaMax: 1, heatExhaustion: 0 },
     inventory: (lead = party.activeId) => { const l = party.leads.get(lead) ?? party.active; return { lead: l.id, cash: cashOf(l.id, l.money), savings: gp ? gp.g.inv.ensure(l.id).savings / 100 : 0, outfit: { name: 'Everyday clothes', hides: 'jacket', description: '' }, items: gp ? (gp.g.inv.of(l.id) as { items: { id: string; qty: number }[] }).items.map((it) => { const g = gp!.g as unknown as { reg: { items: Map<string, { name: string; kind: string }> }; displayName(id: string, f?: string): string }; const d = g.reg.items.get(it.id); return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, state: 'hidden' as const }; }) : [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
@@ -577,6 +577,10 @@ async function main() {
       if (a.kind === 'waypoint') return { ok: true };
       if ((a.kind === 'buy' || a.kind === 'sell') && gp) {
         const sh = (gp.g as unknown as { shops: { buy(l: string, s: string, i: string, q?: number): unknown; sell(l: string, s: string, i: string, q?: number): unknown } }).shops;
+        // diners (gameplay): eat at the counter (eatAt), unless it's to go: then into the pockets
+        const G = gp.g as unknown as { reg: { shops: Map<string, { kind: string }>; items: Map<string, { name: string; kind: string }> }; eatAt?(s: string, i: string): boolean };
+        const itemDef = G.reg.items.get(a.item);
+        if (a.kind === 'buy' && G.reg.shops.get(a.shop)?.kind === 'diner' && itemDef?.kind === 'consumable' && !/to go/i.test(itemDef.name) && G.eatAt) return G.eatAt(a.shop, a.item) ? { ok: true } : { ok: false, text: 'Not possible' };
         const r = a.kind === 'buy' ? sh.buy(party.activeId, a.shop, a.item, a.qty ?? 1) : sh.sell(party.activeId, a.shop, a.item, a.qty ?? 1);
         const ok = r === true || r === 'ok' || (typeof r === 'object' && r !== null && (r as { ok?: boolean }).ok !== false);
         return ok ? { ok: true } : { ok: false, text: typeof r === 'string' ? r : (r as { reason?: string } | null)?.reason ?? 'Not possible' };
