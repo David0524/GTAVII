@@ -59,7 +59,7 @@ export class Ambience {
   private place() {
     const { geo, map } = this.env;
     for (const g of this.subway.gratings) this.addEmitter({ kind: 'grating', x: g.x, y: 0.05, z: g.z, seed: g.seed, ref: g });
-    // Steam: a few Con Edison vents in avenue roadways (deterministic picks of intersections).
+    // Steam: a few utility steam vents in avenue roadways (deterministic picks of intersections).
     geo.intersections.forEach((it, k) => { if (/Avenue|Broadway/.test(it.a + it.b) && k % 9 === 4) this.addEmitter({ kind: 'steam', x: it.x + 5, y: 0.1, z: it.z + 4, seed: k }); });
     // Window AC units on residential and hotel facades that face a street.
     for (let bi = 0; bi < geo.buildings.length; bi++) {
