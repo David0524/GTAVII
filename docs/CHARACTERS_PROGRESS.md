@@ -1662,3 +1662,11 @@ delphine:act3    mh_delphine_suit
 **vs GTA V / VI / RDR2:**
 - GTA V and RDR2 both have blind fire over and round cover, and a peek. Ours is procedural on top of the aim rig, not mocap. The rig pose reads right, but there is no transition clip in and out yet.
 - Hands-up is a held pose in all three, with a slight tremble in RDR2. Ours matches.
+
+### Passenger-side car clips (sim request, 2026-12-02)
+- `car_enter_r`, `car_exit_r` and `pulled_out_r` are the driver-door clips mirrored left↔right at registration (`mirrorClip` in `anim/authored.ts`):
+  - sides swapped, rotations reflected across the YZ plane (the rig rests at identity);
+  - pelvis x negated;
+  - foot contacts and event `foot`/`hand` swapped.
+- They are in `ACTIONS`, so `play('car_enter_r')` works. They are relative to the seated root, like the `_l` clips; the door is on the character's right (−x).
+- **Checked:** at mid-clip, the mirrored joints match the `_l` clip's reflected positions within 0.9 cm (hands), 0.6 cm (head) and 0 cm (feet, pelvis). The leftover comes from the body's own small asymmetries, not the mirroring.
