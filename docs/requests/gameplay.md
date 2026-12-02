@@ -229,3 +229,11 @@ The free-roam economy is wired to the gameplay wallet and the crime system, but 
 | Loans (Nick) | `lend(lender, borrower, cents)`, `repay(borrower, cents)` |
 | Body shop | `g.respray(carId, colour, 'quick' $60 \| 'quality' $180)` |
 | Hospital cashier | `g.payHospital(cents?)` |
+
+## From gameplay: 18. To the UI chat (relay): clothing store, gun dealer and garage screens
+| Screen | Calls |
+|---|---|
+| Clothing store | `clothingView(shop)` → pieces by slot `{id, name, slot, tier, price, days, fits, colours:[{colour, owned}]}`; `previewLook([{piece, colour}])` → witness words (the mirror); `buyPiece(shop, piece, colour)` → `'owned' \| 'ordered' \| reason`; `wearLook(choice, {inShop: true})`; `collectTailoring(shop)` |
+| Wardrobe at home | `wearLook(choice, {atHome: true})` from owned pieces; whole outfits as before (`changeOutfit`) |
+| Gun dealer | `shops.buy(lead, shop, item)` → reason `'no_permit'` without one; `applyForPermit()`; `permitStatus()` → `{status: none \| pending \| held \| refused, day?}` |
+| Garage | `carModsView(car)` → jobs with `installed`; `installMod(car, mod)`; `carEffects(car)` (engine: apply to the vehicle model); body shop `respray(car, colour, tier)` |

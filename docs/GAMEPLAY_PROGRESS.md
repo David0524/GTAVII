@@ -727,6 +727,40 @@ Full-time probes: 3.7%, 2.3% and 6.7% of the mission rate. In the 10-hour mix, c
   - These are content asks.
 - **Distinctive.** Every free-roam score is a witnessed crime with a description, a call box and a precinct, so the money has a police cost GTA's store robberies don't. The respray ties a purchase directly to that system.
 
+## The shop flow: clothing by the piece, the licensed dealer, car work (2026-12-02)
+
+**What was thin:**
+- **Clothing came only as 11 whole outfits ($16–68).** Narrative's two clothing stores ("suit $65", "hat $12", "wig $15"...) were dropped by the adapter, so nothing they listed could be bought.
+- **The gun dealer sold to anyone.** The permit law in narrative's note wasn't modelled, so the fence (a 35–50% markup, introduction needed) had no reason to exist for guns.
+- **Cars had nothing to buy after the car itself.**
+
+**Clothing by the piece** (`items/clothing.ts` Closet; facade `clothingView`, `buyPiece`, `previewLook`, `wearLook`, `collectTailoring`, `addClothingGoods`, `meshNeeds`):
+- **Pieces, not outfits.** A store sells pieces: a garment in a choice of colours, at a price and a tier (street, good, tailored, luxury). Narrative's strings become pieces at their store; gameplay's 22 garments are the everyday stock. Unknown nouns become new garments, flagged for meshes.
+- **Looks.** You compose a look from pieces you own, one per slot. A suit or dress takes the place of trousers, and a shirt goes under it. New slots: `hair` (a wig) and `eyes` (dark glasses), both disguise gear with their own witness salience.
+- **Where you change.** You wear a look out of the store you bought it in, or at home.
+- **What a look is.** It becomes an outfit, so the witness headline, concealment (a coat hides a handgun), the officer-down "description on file" (cleared by the change) and saves all work unchanged. `previewLook` is the try-on mirror: the witness words before you buy.
+- **Tailoring.** Paid now, ready in 3 days at the shop that took the order.
+- **Narrative's goods list.** `addClothingGoods([{id, name, noun|garment, price, tier?, colours?, shops?, leads?, days?}])` takes the aspirational list when it lands; prices may be cents or "$240".
+- **Meshes.** Until characters' garment pipeline lands, a look is drawn with the lead's nearest existing wardrobe set (most shared garments, outer layer and suit counting double). `docs/gameplay_wardrobe_mesh_needs.json` (`tools/gameplay/meshNeeds.ts`) lists the 6 garments the catalogue sells that no set draws yet: suit, dress shirt, shoes, T-shirt, wig, sunglasses.
+
+**The licensed dealer:**
+- **Permit gate.** A shop with `permit` (narrative's `guns` type, i.e. Wexler Sporting Arms) sells firearms and ammunition only to a lead holding `flag.gun_permit.<lead>`; melee weapons are not gated.
+- **Getting a permit.** `applyForPermit()` costs $20 and is decided in 14 game days. It's refused with an arrest on the record in the last 30 days. `permitStatus()` reports none, pending, held or refused.
+- **The trade-off.** List price with a permit, or the fence's markup without one: legal and slow against fast and dear.
+
+**Car work** (`Ownership.mods`; facade `carModsView`, `installMod`, `carEffects`, `addCarMods`):
+- **Jobs.** One job per slot on your own car: tune-up $45, heavy-duty suspension $90, reinforced bumpers $120. These are placeholders until vehicles sends its ids.
+- **Effects.** Multipliers (`accel`, `topSpeed`, `handling`, `crashDamage`) for the engine's vehicle model to apply. Gameplay sells, stores (in the owned-car record, so saves keep them) and reports them.
+- **Respray.** The body-shop respray from the economy pass sits alongside.
+
+**Tests:** `shop_flow.test.ts` (5) runs on narrative's real content through the adapter: pieces from the strings, buy/try/wear and a save round trip, tailoring and the goods list, slot rules, and the permit. Plus `cars.test.ts` for car work.
+
+**vs GTA V / VI / RDR2:**
+- **Clothing.** GTA V and RDR2 sell pieces you mix, with try-on in the store. Ours does the same, and each look also changes what witnesses say: a wig and dark glasses are a disguise, a coat hides a gun, and a change clears the description on file.
+- **Tailoring.** The 3-day order is RDR2-like (its tailor-made catalogue).
+- **Guns.** GTA's Ammu-Nation sells to anyone; RDR2's gunsmiths don't care either. Ours puts the period's permit law in the way, with the fence as the illegal fast route.
+- **Cars.** GTA V's car mods are a deep sink (Los Santos Customs). Ours has the frame and three jobs, waiting on vehicles' list.
+
 ## Decisions (and why)
 
 - **No child characters anywhere** (user rule, relayed by oversight 2026-11-27). None exist or spawn: no sim ped, no stand-in ped, no content. Gameplay keeps a `child` guard purely as a safety net (dead code by design): a ped flagged `child` would get no hitbox, no melee, no impact damage, no body and no witness role. `bodies.test.ts` asserts no spawned ped is flagged `child`, and that the guard holds.

@@ -64,6 +64,9 @@ const AREAS: Record<string, { area: number[]; station: [number, number] }> = {
 };
 function rect(x0: number, x1: number, z0: number, z1: number) { return [x0, z0, x1, z0, x1, z1, x0, z1]; }
 
+/** the gun permit flag (per lead: `flag.gun_permit.<lead>`); the facade's permit application sets it */
+export const PERMIT_FLAG = 'flag.gun_permit';
+
 export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = () => {}): GameplayContent {
   const items: ItemDef[] = [];
   const weapons: WeaponDef[] = [...DEFAULT_CONTENT.weapons.filter((w) => w.id === 'weapon.fists')];
@@ -87,9 +90,11 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
   }
   // shops: item ids are stocked; "thing $price" strings become misc items
   const shops: ShopDef[] = [];
+  const clothing: { shop: string; sells: string[] }[] = [];
   for (const s of f.shops?.shops ?? []) {
     const kind = SHOP_KIND[s.type]; if (!kind) { warn(`shop ${s.id}: unknown type ${s.type}`); continue; }
-    if (kind === 'clothing') continue; // outfits come from content/outfits (wardrobe)
+    // clothing stores sell pieces (items/clothing.ts Closet): the strings go to the closet, the store stays a shop for hours and place
+    if (kind === 'clothing') { clothing.push({ shop: s.id, sells: (s.sells ?? []).filter((x: unknown): x is string => typeof x === 'string') }); shops.push({ id: s.id, name: s.name ?? s.id.replace('shop.', '').replace(/_/g, ' '), kind, at: s.biz, markup: 1, buyback: 0, stock: [] }); continue; }
     const econ = SHOP_ECON[kind];
     const stock: ShopDef['stock'] = [];
     for (const x of s.sells ?? []) {
@@ -101,7 +106,8 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
       add({ id, name: m[1][0].toUpperCase() + m[1].slice(1), kind: 'misc', price: m[3] ? Math.round(+m[2]) : cents(+m[2]), stack: 5, sellable: kind === 'pawn' });
       stock.push({ item: id, qty: 8 });
     }
-    shops.push({ id: s.id, name: s.name ?? s.id.replace('shop.', '').replace(/_/g, ' '), kind, at: s.biz, markup: econ.markup, buyback: econ.buyback, buysKinds: econ.buys, stock });
+    // a licensed gun dealer sells firearms and ammunition only to a permit holder (New York's permit law); the fence doesn't ask
+    shops.push({ id: s.id, name: s.name ?? s.id.replace('shop.', '').replace(/_/g, ' '), kind, at: s.biz, markup: econ.markup, buyback: econ.buyback, buysKinds: econ.buys, stock, ...(s.type === 'guns' ? { permit: PERMIT_FLAG } : {}) });
   }
   const precincts: PrecinctDef[] = [];
   for (const p of f.precincts?.precincts ?? []) {
@@ -118,6 +124,7 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
     outfits: DEFAULT_CONTENT.outfits, garments: DEFAULT_CONTENT.garments,
     precincts: precincts.length ? precincts : DEFAULT_CONTENT.precincts,
     leads: DEFAULT_CONTENT.leads,
+    clothing,
   };
   // leads' start items must exist: swap placeholders for narrative equivalents
   const swap: Record<string, string> = { 'item.service': 'item.revolver_service', 'item.snub': 'item.mercer_38_pocketbook', 'item.knife': 'item.straight_razor', 'item.bandage': 'item.first_aid' };

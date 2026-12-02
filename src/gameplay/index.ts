@@ -13,7 +13,7 @@ import { Rng } from './core/rng';
 import { norm, wrapAngle, type V3 } from './core/vec';
 import type { WorldQuery } from './core/world';
 import { DEFAULT_CONTENT } from './data/defaults';
-import type { GameplayContent, ItemDef, ShopDef, WeaponDef } from './data/schema';
+import type { GameplayContent, GarmentDef, ItemDef, OutfitDef, ShopDef, WeaponDef } from './data/schema';
 import { HealthSystem, pedestrianImpactDamage, occupantImpactDamage, fallDamage, type DamageType, type Region } from './health/Health';
 import { Registry } from './items/registry';
 import { Inventory } from './items/inventory';
@@ -33,7 +33,7 @@ import { Police, expectedBribe as expectedBribeOf, type SuspectCtx, type UnitKin
 import { radiusOf as radiusOfCrime, type Crime, type CrimeKind } from './police/crime';
 import type { Appearance } from './police/description';
 import type { AgentCommand, AgentPort, PedSnapshot } from './police/ports';
-import { Outcomes, type Release } from './outcomes';
+import { Outcomes, RECORD_DECAY_DAYS, type Release } from './outcomes';
 import { conceal, rollShot, TIERS, JAM_CLEAR, DEFAULT_GUN, lootGun, type Concealment } from './items/guns';
 import { stepStamina } from './player/stamina';
 import { learn, effects as skillFx } from './player/skills';
@@ -71,6 +71,8 @@ import { Bodies, discoveryDelay, type Body } from './police/bodies';
 import { loadVendorMenus, MONTE, Monte, SHINE, Vendors, VENDOR_KINDS, type MonteDeal, type VendorKind, type VendorMenus } from './economy/vendors';
 import { allowed as moveAllowed, locomotion as moveLocomotion, landing, bargeChance, tackleChance, TACKLE, BARGE_SECONDS, DOORS, LADDER_PER_M, STAMINA_COST, TURNSTILE, type Carrying, type DoorKind, type MoveAction, type MoverState } from './player/movement';
 import { Economy, POOL_RATING } from './economy';
+import { Closet, type GoodsRecord } from './items/clothing';
+import { PERMIT_FLAG } from './data/narrativeAdapter';
 import { Arcade } from './arcade';
 import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
 import { TUNE, SessionRecorder } from './tuning';
@@ -91,6 +93,8 @@ export const BARBER: Record<string, number> = { 'clean-shaven': 150, moustache: 
 export const DRIVEBY_ARC = [Math.PI / 6, (5 * Math.PI) / 6] as const, DRIVEBY_SPREAD = 1.6;
 /** Seconds before an unanswered radio check turns into an officer-down report. */
 export const RADIO_SILENCE = 45;
+/** the pistol permit: fee (cents) and the investigation (game days) */
+export const PERMIT_FEE = 2000, PERMIT_DAYS = 14;
 /** body-shop respray prices (cents): a quick coat or a proper job */
 export const RESPRAY = { quick: 6000, quality: 18000 } as const;
 /** the most a bar-table game of pool takes without a mission's market behind it ($50) */
@@ -152,6 +156,8 @@ export class Gameplay {
   readonly witnesses: Witnesses;
   readonly policeSys: Police;
   readonly outcomes: Outcomes;
+  /** clothing by the piece: the catalogue, what each lead owns, tailoring orders (items/clothing.ts) */
+  readonly closet: Closet;
   /** playtest numbers for the tuning panel (tuning.ts): stealth, aim, police, outcomes */
   readonly session: SessionRecorder;
   private lastLock: string | null = null;
@@ -222,6 +228,9 @@ export class Gameplay {
     this.world = new BoxWorld();
     this.inv = new Inventory(this.reg);
     this.shops = new Shops(this.reg, this.inv);
+    this.closet = new Closet([...this.reg.garments.values()]);
+    this.closet.seedDefaults();
+    for (const c of ((opts.content as any).clothing ?? []) as { shop: string; sells: string[] }[]) this.closet.addShopStrings(c.shop, c.sells);
     this.shops.flag = (f) => this.flags.has(f);
     this.wardrobe = new Wardrobe(this.reg, this.inv);
     this.phones = new Phones(this.inv);
@@ -525,6 +534,78 @@ export class Gameplay {
   release(how: Release, by?: string) { return this.outcomes.release(how, by); }
   /** The custody screen: each way out with its cost, hours and whether the property comes back. */
   custodyView() { return this.outcomes.custodyView(); }
+  // ------------------------------------------------------------------ car work
+  carModsView(car: string) { return this.ownership.modsView(car); }
+  installMod(car: string, mod: string) { const p = this.player; if (!p) return 'not_yours' as const; const r = this.ownership.install(p.lead, car, mod); if (r === 'installed') this.emit('notice', { kind: 'carWork', car, mod, effects: this.ownership.effects(car) }); return r; }
+  /** multipliers for the engine's vehicle model: accel, topSpeed, handling, crashDamage (1 = stock) */
+  carEffects(car: string) { return this.ownership.effects(car); }
+  addCarMods(list: Parameters<Ownership['addMods']>[0]) { return this.ownership.addMods(list); }
+  // ------------------------------------------------------------------ the gun permit
+  /**
+   * Apply for a pistol permit at the precinct's licence desk: a $20 fee, an investigation, a decision in two game
+   * weeks. Refused with an arrest on the record in the last 30 days (in any house). Approved, the licensed dealer
+   * sells you guns and ammunition at list price; without it, it's the fence at a markup. One application at a time.
+   */
+  applyForPermit(): 'applied' | 'pending' | 'held' | 'no_money' | 'none' {
+    const p = this.player; if (!p) return 'none';
+    const flag = `${PERMIT_FLAG}.${p.lead}`; if (this.flags.has(flag)) return 'held';
+    if (this.permits.has(p.lead)) return 'pending';
+    if (!this.inv.spend(p.lead, PERMIT_FEE, 'permit fee')) return 'no_money';
+    this.permits.set(p.lead, { day: this.clock.clock.day + PERMIT_DAYS });
+    this.emit('notice', { kind: 'permitApplied', decideOn: this.clock.clock.day + PERMIT_DAYS });
+    return 'applied';
+  }
+  /** 'none' | 'pending' (with the day) | 'held' | 'refused'; deciding a due application as it's asked. */
+  permitStatus(lead = this.player?.lead): { status: 'none' | 'pending' | 'held' | 'refused'; day?: number } {
+    if (!lead) return { status: 'none' };
+    if (this.flags.has(`${PERMIT_FLAG}.${lead}`)) return { status: 'held' };
+    const a = this.permits.get(lead); if (!a) return this.permitRefused.has(lead) ? { status: 'refused' } : { status: 'none' };
+    if (this.clock.clock.day < a.day) return { status: 'pending', day: a.day };
+    this.permits.delete(lead);
+    const record = [...(this.outcomes.records.get(lead)?.values() ?? [])].some((days) => days.some((d) => this.clock.clock.day - d < RECORD_DECAY_DAYS));
+    if (record) { this.permitRefused.add(lead); this.emit('notice', { kind: 'permitRefused', lead }); return { status: 'refused' }; }
+    this.permitRefused.delete(lead); this.flags.add(`${PERMIT_FLAG}.${lead}`); this.emit('notice', { kind: 'permitGranted', lead });
+    return { status: 'held' };
+  }
+  private readonly permits = new Map<string, { day: number }>();
+  private readonly permitRefused = new Set<string>();
+  // ------------------------------------------------------------------ clothing by the piece
+  /** What a clothing store shows the current lead: pieces by slot, colours (owned or not), price, tier, tailoring days. */
+  clothingView(shop: string) { return this.player ? this.closet.view(shop, this.player.lead) : []; }
+  /** Buy a piece in a colour: off the rack it's yours now (and you can wear it out of the store); a tailored piece is
+   *  paid now and ready `days` later. Returns 'owned' | 'ordered' or the reason it can't be sold. */
+  buyPiece(shop: string, piece: string, colour: string): 'owned' | 'ordered' | 'unknown' | 'not_here' | 'no_colour' | 'doesnt_fit' | 'owned_already' | 'no_money' {
+    const p = this.player; if (!p) return 'unknown';
+    const c = this.closet.check(shop, p.lead, piece, colour);
+    if ('reason' in c) return c.reason === 'owned' ? 'owned_already' : c.reason;
+    if (!this.inv.spend(p.lead, c.cents, 'clothing')) return 'no_money';
+    const r = this.closet.give(shop, p.lead, piece, colour, this.clock.clock.day);
+    this.emit('notice', { kind: r === 'owned' ? 'pieceBought' : 'pieceOrdered', shop, piece, colour, cents: c.cents });
+    return r;
+  }
+  /** Pick up finished tailoring at the shop that took the order. */
+  collectTailoring(shop: string) { const p = this.player; if (!p) return []; const got = this.closet.collect(shop, p.lead, this.clock.clock.day); if (got.length) this.emit('notice', { kind: 'tailoringReady', shop, pieces: got }); return got; }
+  /** The witness words a look would give, before buying or wearing it (the try-on mirror). */
+  previewLook(choice: { piece: string; colour: string }[]) {
+    const pieces = choice.map((c) => { const p = this.closet.pieces.get(c.piece); const g = p && this.closet.garments.get(p.garment); return g ? { slot: g.slot, noun: g.noun, colour: c.colour } : null; }).filter((x): x is { slot: GarmentDef['slot']; noun: string; colour: string } => !!x);
+    const order = ['full', 'outer', 'top', 'hat', 'hair', 'bottom', 'eyes'];
+    const words = pieces.filter((p) => p.slot !== 'shoes').sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot)).map((p) => `${p.colour} ${p.noun}`);
+    return { headline: words[0] ?? 'dark clothes', words };
+  }
+  /** Wear a look composed of owned pieces. `where`: at home, or in the store you bought them in. Returns the outfit id. */
+  wearLook(choice: { piece: string; colour: string }[], where: { atHome?: boolean; inShop?: boolean }, name?: string) {
+    const p = this.player; if (!p) return null;
+    const o = this.closet.compose(p.lead, choice, [...this.reg.outfits.values()].filter((x) => !x.id.startsWith('outfit.look.')), name);
+    if (!o) return null;
+    this.reg.outfits.set(o.id, o); this.looks.set(o.id, o);
+    this.inv.ensure(p.lead).outfits.add(o.id);
+    return this.wardrobe.change(p.lead, o.id, { atHome: where.atHome, justBought: where.inShop }) ? o.id : null;
+  }
+  /** narrative's aspirational goods list (ids, tiers, colours, shops); returns how many pieces were added */
+  addClothingGoods(list: GoodsRecord[]) { return this.closet.addGoods(list); }
+  /** garments the catalogue sells that no wardrobe set draws yet (for the characters stream) */
+  meshNeeds() { return this.closet.meshNeeds([...this.reg.outfits.values()].filter((x) => !x.id.startsWith('outfit.look.'))); }
+  private readonly looks = new Map<string, OutfitDef>();
   /**
    * A body shop respray on a car you own or one you're driving hot: a quick job ($60, same colour coat, the old
    * paint shows in the door jambs) or a quality job ($180, the condition goes up a notch). The colour a witness
@@ -2679,10 +2760,16 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
+    // composed looks are outfits: register them before the inventory refers to them
+    this.looks.clear(); for (const o of ((s as any).looks ?? []) as OutfitDef[]) { this.looks.set(o.id, o); this.reg.outfits.set(o.id, o); }
+    this.closet.restore((s as any).closet);
+    this.permits.clear(); this.permitRefused.clear();
+    for (const [l, a] of Object.entries(((s as any).permits?.pending ?? {}) as Record<string, { day: number }>)) this.permits.set(l, a);
+    for (const l of ((s as any).permits?.refused ?? []) as string[]) this.permitRefused.add(l);
     this.inv.deserialize(s.inventory);
     // resolve legacy '@first:' outfit placeholders and make sure start outfits are owned
     for (const [lead, l] of this.inv.leads) {

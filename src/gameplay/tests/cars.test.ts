@@ -93,3 +93,18 @@ test("body shop respray: your own car or the one you're driving hot; a quick coa
   assert.ok(Math.abs(c.condition - Math.min(1, before + 0.1)) < 1e-9, 'a proper job lifts the condition');
   assert.ok(r.events.some((x) => x.type === 'notice' && x.e.kind === 'respray'));
 });
+
+test("car work: one job per slot on your own car, effects multiply for the engine, vehicles' mod list slots in", () => {
+  const r = rig(); const T = 'char.teddy_arce'; r.g.inv.ensure(T).money = 1000000;
+  const id = r.g.ownership.buyNew(T, 'showroom.coupe');
+  assert.ok(id, 'bought new');
+  assert.ok(r.g.carModsView(id!).length >= 3);
+  assert.equal(r.g.installMod(id!, 'mod.tune_up'), 'installed');
+  assert.equal(r.g.installMod(id!, 'mod.tune_up'), 'installed_already');
+  assert.equal(r.g.installMod(id!, 'mod.reinforced_bumpers'), 'installed');
+  assert.deepEqual(r.g.carEffects(id!), { accel: 1.05, topSpeed: 1.02, crashDamage: 0.75 });
+  r.g.addCarMods([{ id: 'mod.v8_rebuild', name: 'Engine rebuild', price: 60000, slot: 'engine', effects: { accel: 1.15, topSpeed: 1.08 } }]);
+  assert.equal(r.g.installMod(id!, 'mod.v8_rebuild'), 'installed');
+  assert.equal(r.g.carEffects(id!).accel, 1.15, 'the rebuild replaced the tune-up (same slot)');
+  assert.equal(r.g.installMod('sedan_nobody', 'mod.tune_up'), 'not_yours');
+});
