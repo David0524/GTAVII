@@ -144,7 +144,7 @@ pool("barks.permit_desk", False, "Gun-permit desk at the station house (gameplay
  ("permitApplied", "bored", "Twenty dollars, two weeks, and a clean sheet. Next."),
  ("permitApplied", "dry", "Fill it out in pen. Pencil's for people who plan to change their story."),
  ("permitGranted", "flat", "Your permit. Carry it with the piece. Lose either one, you got problems."),
- ("permitGranted", "wry", "Congratulations. You're now legally armed in the City of New York. Try not to prove anything."),
+ ("permitGranted", "wry", "You're legally armed in the City of New York. Try not to prove anything."),
  ("permitRefused", "flat", "Refused. Arrest on the sheet, ninety days. Come back when you're boring."),
  ("permitRefused", "dry", "Says here you got picked up last month. Says here no."))
 
