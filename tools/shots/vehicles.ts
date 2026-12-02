@@ -726,6 +726,24 @@ async function main() {
       console.log('wear', report.wearStats);
     }
 
+    // ------------------------------------------------------------------ sim's coffee van view: a parked vending vehicle + hatch anchors
+    if (only.has('vendorvan')) {
+      await open(page, 'mode=vendors&quality=high');
+      const a = await page.evaluate(() => {
+        const V = window.__VEH;
+        V.player.body.setTranslation({ x: -30, y: 0.5, z: 60 }, true);
+        // kerb lane on the east side of the street (kerb at x = 6), hatch (+x) to the kerb
+        V.vendorViews.push({ id: 'van1', prop: 'van_coffee', cartX: 4.7, cartZ: -48, cartYaw: 0, open: true, umbrella: false, variant: 0, state: 'open' });
+        V.simulate(1.0);
+        const an = V.vendors.anchors('van1');
+        return { vendor: [an.vendor.x, an.vendor.y, an.vendor.z].map((n: number) => +n.toFixed(2)), counterY: +an.counterY.toFixed(2), queue0: [an.queue[0].x, an.queue[0].z].map((n: number) => +n.toFixed(2)), parked: !!V.vendors.vehicle('van1') };
+      });
+      console.log('vendorvan', JSON.stringify(a));
+      report.vendorVan = a;
+      await page.evaluate(() => window.__VEH.setCamera(9.5, 2.2, -44.5, 5.2, 1.4, -47.5, 50));
+      await sheet(page, [await snap(page)], 1, 900, 500, 'vendor_van.jpg', [`sim view prop 'van_coffee': a parked van; vendor stands at (${a.vendor.join(', ')}), counter at ${a.counterY} m`]);
+    }
+
     // ------------------------------------------------------------------ foreshadow.json vehicle-owned props + side-quest physics props
     if (only.has('foreshadow')) {
       await open(page, 'mode=vendors&quality=high');
