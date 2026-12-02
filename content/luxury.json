@@ -54,7 +54,8 @@
       "colours": [
         "black",
         "oxblood"
-      ]
+      ],
+      "sellerId": "shop.lux.rivkin_buttons_trims"
     },
     {
       "id": "lux.watch_steel",
@@ -111,7 +112,8 @@
       "seller": "Krause Hardware takes the order; delivery Thursday",
       "slot": "home",
       "hook": "The news in color. Perk: the home TV shows the evening news bulletin (newspaper headlines) before bed.",
-      "tier": "good"
+      "tier": "good",
+      "sellerId": "shop.krause_hardware"
     },
     {
       "id": "lux.typewriter",
@@ -191,11 +193,12 @@
       "id": "lux.shoes_custom",
       "name": "Custom shoes, made to last",
       "price": 160,
-      "seller": "A cobbler on W 37th St above the trims shops",
+      "seller": "Tomasic Custom Shoes, a cobbler on W 37th St above the trims shops",
       "slot": "outfit",
       "hook": "Perk: sprint stamina +10% (they don't pinch).",
       "tier": "tailored",
-      "days": 5
+      "days": 5,
+      "sellerId": "shop.lux.cobbler_w37"
     },
     {
       "id": "lux.hat_panama",

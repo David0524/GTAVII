@@ -96,6 +96,9 @@ def originals(have):
         n = m["name"]; first = n.split()[0].split("-")[0]
         add(n, "gun maker", [x["id"] for x in w["weapons"] if x["name"].startswith(first)])
     for g in J("luxury.json")["goods"]:
+        SID = {"shop.lux.rivkin_buttons_trims": "Rivkin Buttons & Trims", "shop.krause_hardware": "Krause Hardware", "shop.lux.cobbler_w37": "Tomasic Custom Shoes"}
+        if g.get("sellerId") in SID:
+            add(SID[g["sellerId"]], "luxury seller", [g["sellerId"]]); continue
         s = g["seller"].split(",")[0].split(" (")[0].strip()
         s = re.split(r"['’]s? ", s)[0] if re.search(r"['’]s? (watch|camera|jewellery)", s) else s
         if s in ("A cobbler on W 37th St above the trims shops", "Rivkin Buttons & Trims sells the leather; a Seventh Ave cutter makes it", "Krause Hardware takes the order; delivery Thursday", "Varelas & Co. or Kallis Fur Salon"): continue
