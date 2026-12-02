@@ -176,3 +176,28 @@ test('monte: the lookout sees a uniform at 40 m: no deal, and a stake on the tab
   assert.equal(r.g.monteDeal('deuce_monte', 500), null);
   assert.notEqual(r.g.contextAction()?.kind, 'monte');
 });
+
+test('vendor perks: the carts on Eighth chip in (free in an area), Vito\'s free ices (only while flag.vito_works), the brothers\' franks; saved', () => {
+  const r = vrig(); r.g.inv.addMoney(T, 30000);
+  r.g.registerVendor('eighth1', 'hot_dog', 100, 0); r.g.registerVendor('eighth2', 'pretzel_knish', 130, 10);
+  r.g.registerVendor('lucchese', 'italian_ice', 300, -5); r.g.registerVendor('herald', 'hot_dog', -400, 0);
+  r.g.addVendorPerk({ id: 'perk.cart_racket', where: { x: 115, z: 0, r: 60 }, free: true });
+  r.g.addVendorPerk({ id: 'perk.vito_ices', vendors: ['lucchese'], kinds: ['italian_ice'], free: true, flag: 'flag.vito_works' });
+  r.g.addVendorPerk({ id: 'perk.brothers', vendors: ['herald'], goods: ['hot_dog.frank'], discount: 1 });
+  const m0 = r.g.inv.ensure(T).money;
+  r.pos[0] = 100; assert.ok(r.g.buyFromVendor('eighth1', 'hot_dog.frank'));
+  assert.equal(r.g.inv.ensure(T).money, m0, 'free on Eighth');
+  assert.equal(r.g.vendorMenu('eighth2')!.goods[0].perk, true);
+  // Vito's ices: only on that path
+  const ice = r.g.vendorMenu('lucchese')!.goods.find((g: any) => g.id === 'italian_ice.small_ice')!;
+  assert.equal(ice.cents, 25, 'not without the flag');
+  r.g.setFlags(['flag.vito_works']);
+  assert.equal(r.g.vendorMenu('lucchese')!.goods.find((g: any) => g.id === 'italian_ice.small_ice')!.cents, 0);
+  assert.equal(r.g.vendorMenu('herald')!.goods.find((g: any) => g.id === 'hot_dog.frank')!.cents, 0, 'the brothers\' franks');
+  // a choice that costs money: Vito's $200
+  assert.ok(!r.g.canAfford(200000)); assert.ok(r.g.canAfford(20000));
+  assert.ok(r.g.pay(20000, 'vito_debt')); assert.equal(r.g.inv.ensure(T).money, m0 - 20000);
+  // saved
+  const save = r.g.serialize(); const r2 = vrig(); r2.g.deserialize(save);
+  assert.equal(r2.g.vendorPerks.size, 3);
+});

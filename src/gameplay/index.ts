@@ -1597,7 +1597,7 @@ export class Gameplay {
   vendorMenu(id: string) {
     const v = this.vendors.list.get(id); if (!v || !this.player) return null;
     const cash = this.inv.ensure(this.player.lead).money;
-    return { kind: v.kind, regular: this.isRegular(id), refuses: this.vendorRefuses(id), open: this.vendors.open(v, this.economy.nowH()), goods: this.vendorMenus[v.kind].filter((g) => !g.rainOnly || this.pc.raining).map((g) => ({ ...g, affordable: cash >= g.cents })), shine: v.kind === 'shoeshine' ? { cents: this.shinePrice(), ...SHINE } : null };
+    return { kind: v.kind, regular: this.isRegular(id), refuses: this.vendorRefuses(id), open: this.vendors.open(v, this.economy.nowH()), goods: this.vendorMenus[v.kind].filter((g) => !g.rainOnly || this.pc.raining).map((g) => { const cents = this.perkPrice(id, g.id, g.cents); return { ...g, cents, listCents: g.cents, perk: cents < g.cents, affordable: cash >= cents }; }), shine: v.kind === 'shoeshine' ? { cents: this.shinePrice(), ...SHINE } : null };
   }
   /** Buy and eat or pocket. Food heals a little, drinks restore breath, an ice cools you in the heat, coffee sobers a touch. */
   buyFromVendor(id: string, goodId: string) {
@@ -1605,10 +1605,11 @@ export class Gameplay {
     if (this.vendorRefuses(id)) { this.emit('notice', { kind: 'vendorRefuses', vendor: id }); return false; }
     const g = this.vendorMenus[v.kind].find((x) => x.id === goodId); if (!g || (g.rainOnly && !this.pc.raining)) return false;
     const lead = this.player.lead, li = this.inv.ensure(lead);
-    if (!this.inv.spend(lead, g.cents, `vendor:${v.kind}`)) return false;
+    const price = this.perkPrice(id, g.id, g.cents);
+    if (price > 0 && !this.inv.spend(lead, price, `vendor:${v.kind}`)) return false;
     this.applyGood(g); void li;
     { const k = `${lead}|${id}`; this.vendorVisits.set(k, (this.vendorVisits.get(k) ?? 0) + 1); }
-    this.emit('notice', { kind: 'vendorSale', vendor: id, good: g.id, cents: g.cents, eatSeconds: g.eatSeconds ?? 0 });
+    this.emit('notice', { kind: 'vendorSale', vendor: id, good: g.id, cents: price, free: price === 0, eatSeconds: g.eatSeconds ?? 0 });
     this.simLike?.vendorNotice?.({ kind: 'vendorSale', vendor: id, good: g.id });
     return true;
   }
@@ -1775,6 +1776,30 @@ export class Gameplay {
       return !hit || hit.material === 'glass';
     }, (id) => { const a = this.actors.get(id); if (!a) return null; const q = a.pos(); return { x: q[0], z: q[2], yaw: a.yaw() }; });
   }
+  // ---- vendor perks (side-quest rewards: "the carts on Eighth chip in", Vito's free ices, the brothers' franks)
+  /**
+   * A perk makes goods free (`free: true`) or cheaper (`discount` 0..1) at the vendors it covers: by `vendors` id, or
+   * within `where` (a circle), optionally only `kinds` and `goods`, and only while `flag` is set. Saved.
+   */
+  readonly vendorPerks = new Map<string, { id: string; vendors?: string[]; where?: { x: number; z: number; r: number }; kinds?: VendorKind[]; goods?: string[]; free?: boolean; discount?: number; flag?: string }>();
+  addVendorPerk(p: { id: string; vendors?: string[]; where?: { x: number; z: number; r: number }; kinds?: VendorKind[]; goods?: string[]; free?: boolean; discount?: number; flag?: string }) { this.vendorPerks.set(p.id, p); }
+  removeVendorPerk(id: string) { return this.vendorPerks.delete(id); }
+  private perkPrice(vendorId: string, goodId: string, cents: number) {
+    const v = this.vendors.list.get(vendorId), at = this.vendorPos.get(vendorId); if (!v) return cents;
+    let best = cents;
+    for (const p of this.vendorPerks.values()) {
+      if (p.flag && !this.flags.has(p.flag)) continue;
+      if (p.vendors && !p.vendors.includes(vendorId)) continue;
+      if (p.where && (!at || Math.hypot(at.x - p.where.x, at.z - p.where.z) > p.where.r)) continue;
+      if (p.kinds && !p.kinds.includes(v.kind)) continue;
+      if (p.goods && !p.goods.includes(goodId)) continue;
+      best = Math.min(best, p.free ? 0 : Math.round(cents * (1 - (p.discount ?? 0))));
+    }
+    return best;
+  }
+  /** A dialogue choice that costs money (Vito's $200): the runtime gates the choice on canAfford and charges with pay. */
+  canAfford(cents: number) { return !!this.player && this.inv.ensure(this.player.lead).money >= cents; }
+  pay(cents: number, why: string) { return !!this.player && this.inv.spend(this.player.lead, cents, why); }
   /** Food and drink effects (bought or grabbed off the pavement). */
   private applyGood(g: { item?: string; heal?: number; stamina?: number; sober?: number; cool?: number }) {
     if (!this.player) return;
@@ -2392,7 +2417,7 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -2415,6 +2440,7 @@ export class Gameplay {
     if ((s as any).arcade) this.arcade.restore((s as any).arcade);
     if ((s as any).vendors) this.vendors.restore((s as any).vendors);
     if ((s as any).vendorVisits) for (const [k, n] of Object.entries((s as any).vendorVisits as Record<string, number>)) this.vendorVisits.set(k, n);
+    this.vendorPerks.clear(); for (const p of ((s as any).vendorPerks ?? []) as any[]) this.vendorPerks.set(p.id, p);
     if ((s as any).bodies) this.bodies.restore(((s as any).bodies as any[]).map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : this.time + b.discoverAt })));
     if (this.player) {
       const h = (s.health as any)?.[this.player.lead]; if (h) this.healthSys.deserialize(this.player.id, h);

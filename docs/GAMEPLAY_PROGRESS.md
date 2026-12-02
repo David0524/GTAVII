@@ -327,6 +327,15 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
 - **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
 
+### Side-quest hooks: Ten a Week, Whose Corner Is It?, The Sidewalk Wire (narrative 37fe310a / c849da31)
+- **Choices that cost money** (Vito's $200, `l_pay`): `g.canAfford(cents)` gates the choice and `g.pay(cents, why)` charges it. The runtime calls them when a choice carries `money`. Narrative is adding that field; today the choice only sets `flag.vito_paid`.
+- **Vendor perks** (`addVendorPerk`, saved): goods free or discounted at a set of vendors, chosen by vendor id, area, kind or good, and optionally only while a flag holds.
+  - Ten a Week: "the carts on Eighth chip in" is free food in the 23rd–30th St area.
+  - `flag.vito_works`: Mama Lucchese's ices are free.
+  - The brothers' franks.
+  - Menus show `cents` (after the perk), `listCents` and `perk`; a sale notice carries `free`.
+- **The Sidewalk Wire:** the flag already makes every vendor a contact (tips; b69b367). Nothing in FLAGS.md gives it a price effect, so there isn't one.
+
 ### Mission objectives: `chase.race` and `deliver.getaway` (narrative 76eb5fed; `missions/race.ts`, `objectives.test.ts`)
 - **`chase.race`** (M10 o2c), via `beginRace({to, rival, rivalPos?})`:
   - A race to a corner against an NPC vehicle, with no timer. Progress is distance closed toward the destination from each driver's own start.
