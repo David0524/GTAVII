@@ -11,6 +11,7 @@
  */
 import { M, tint } from '../../kit/materials';
 import * as P from '../../kit/props';
+import * as D from '../../kit/dress';
 import { type GenCtx, WALL_T, PARTY, fitRect } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
@@ -31,6 +32,10 @@ export function genVarelasCo(c: GenCtx) {
   k.box(x0 + 0.4, 0, WALL_T + 0.2, x0 + 2.6, 0.02, WALL_T + 1.4, tint(M.steel, '#7a7a72'), { occlude: false });          // dock plate
   k.at(0, () => { for (let q = 0; q < 2; q++) { const hx = x0 + 3.2 + q * 0.7; k.tube([hx, 0.05, WALL_T + 2.0], [hx, 1.3, WALL_T + 2.2], 0.02, M.paintRed, 6); k.tube([hx + 0.4, 0.05, WALL_T + 2.0], [hx + 0.4, 1.3, WALL_T + 2.2], 0.02, M.paintRed, 6); k.box(hx, 0, WALL_T + 1.85, hx + 0.4, 0.04, WALL_T + 2.15, M.steel, { occlude: false }); } });
   k.at(0, () => { P.desk(k, { x: u.w - PARTY - 1.2, z: WALL_T + 1.4, yaw: Math.PI / 2 }, 1.2, 0.6, M.steel); P.fileCabinet(k, { x: u.w - PARTY - 0.35, z: WALL_T + 2.8, yaw: Math.PI / 2 }); });
+  // dock clutter: pallets of cartons, crates, the platform scale, litter
+  k.at(0, () => { D.pallet(k, x0 + 1.2, 0, WALL_T + 3.2, 0.1); D.pallet(k, x0 + 2.6, 0, WALL_T + 3.4, -0.05); D.pallet(k, x0 + 1.4, 0, WALL_T + 4.6, 0.2, false); D.crate(k, x0 + 4.2, 0, WALL_T + 3.6); D.crate(k, x0 + 4.3, 0.48, WALL_T + 3.6, 0.5); D.platformScale(k, { x: u.w - PARTY - 2.6, z: WALL_T + 3.4, yaw: 0 }); D.timeClock(k, { x: u.w - PARTY - 0.02, z: WALL_T + 4.6, yaw: Math.PI / 2 }); D.fireBuckets(k, { x: x0 + 0.02, z: zl - 1.6, yaw: -Math.PI / 2 }, 3); });
+  D.litter(k, x0 + 0.3, WALL_T + 0.3, u.w - PARTY - 0.3, zl - 0.3, 0, 18);
+  D.ceilingPipes(k, x0, WALL_T, u.w - PARTY, zl, H);
   k.slot('receiving_clerk', u.w - PARTY - 1.7, 0, WALL_T + 1.4, Math.PI / 2);
   k.marker('service', u.w - PARTY - 1.8, 0, WALL_T + 0.9, 'receiving (storage claims)');
   for (let x = x0 + 1.5; x < u.w; x += 3) P.fluorescent(k, x, (WALL_T + zl) / 2, H, 1.22, 2.6, 0, r.chance(0.15) ? 1 : 0);
@@ -53,7 +58,9 @@ export function genVarelasCo(c: GenCtx) {
   k.artSlot('sign', vx0 + 1.3, 2.35, zl - 0.03, 0.9, 0.22, 0, -1);
   k.use(vd);
   k.room(vx0, vz0, vx1, vz1, 0, 3.0, { floor: tint(M.concrete, '#7a8080'), wall: VAULT_WALL, ceiling: tint(M.concrete, '#8a9096') }, { z0: [{ s0: 0.5, s1: 1.7, y0: 0, y1: 2.1, depth: 0.45 }] });
-  k.at(0, () => { for (let z = vz0 + 1.0; z < vz1 - 0.6; z += 1.1) for (let x = vx0 + 0.3; x < vx1 - 1.6; x += 1.8) P.rollingRack(k, { x, z, yaw: 0 }, 1.5, 0.95); });
+  // rails of stored furs: hangers, shoulders, fur sheen, half in garment bags with claim tags (dressing kit)
+  // three long rails run down the vault (frame x -> +z), two working aisles between them, broken every ~3 m for cross-aisles
+  k.at(0, () => { const xs = [vx0 + 0.45, (vx0 + vx1) / 2, vx1 - 0.45]; for (const rx of xs) for (let z = vz0 + 2.6; z < vz1 - 1.2; z += 3.4) D.coatRail(k, { x: rx, z, yaw: -Math.PI / 2 }, Math.min(2.8, vz1 - 0.6 - z), { fur: true, bagChance: 0.45, fill: 0.92 }); });
   for (let z = vz0 + 1.0; z < vz1 - 0.6; z += 2.2) P.fluorescent(k, (vx0 + vx1) / 2, z, 3.0, 1.22, 1.6, 0);
   k.light((vx0 + vx1) / 2, 2.6, (vz0 + vz1) / 2, [0.7, 0.85, 1.0], 0.9, 'neon');           // the cold blue
   k.marker('burglary', (vx0 + vx1) / 2, 0, (vz0 + vz1) / 2, 'stored coats (customers\' furs, tagged)');
@@ -91,11 +98,19 @@ export function genVarelasCo(c: GenCtx) {
   k.at(y0, () => {
     for (let q = 0; q < 2; q++) P.cuttingTable(k, { x: x0 + 1.2 + q * 2.4, z: WALL_T + 1.2, yaw: -Math.PI / 2 }, Math.min(5, pz - WALL_T - 2));
     for (let x = x0 + 5.6; x < L.x0 - 1.4; x += 1.3) P.sewingMachine(k, { x, z: WALL_T + 0.9, yaw: Math.PI });
-    for (let q = 0; q < 4; q++) P.rollingRack(k, { x: x0 + 5.6 + (q % 2) * 2, z: WALL_T + 3 + Math.floor(q / 2) * 1.6, yaw: 0 }, 1.5, 0.9);
+    for (let q = 0; q < 4; q++) D.coatRail(k, { x: x0 + 5.0 + (q % 2) * 2, z: WALL_T + 3 + Math.floor(q / 2) * 1.6, yaw: 0 }, 1.5, { fur: true, bagChance: 0.2, fill: 0.8 });
+    for (let q = 0; q < 2; q++) D.cuttingTableTop(k, { x: x0 + 1.2 + q * 2.4, z: WALL_T + 1.2, yaw: -Math.PI / 2 }, Math.min(5, pz - WALL_T - 2), 0.92);
+    D.steamPress(k, { x: L.x0 - 1.0, z: pz - 1.4, yaw: Math.PI });
+    P.shelves(k, { x: L.x0 - 0.5, z: WALL_T + 3.5, yaw: Math.PI / 2 }, 2.2, { h: 1.9, d: 0.6, levels: 3, goods: 'folded' });
+    D.fabricBolts(k, { x: L.x0 - 0.8, z: WALL_T + 3.5, yaw: Math.PI / 2 }, 2.0, 1.95);
+    D.fireBuckets(k, { x: x0 + 0.02, z: pz - 2.2, yaw: -Math.PI / 2 }, 3);
+    D.timeClock(k, { x: L.x0 - 0.22, z: zl - 1.0, yaw: Math.PI / 2 });
   });
   for (let q = 0; q < 3; q++) P.dressForm(k, x0 + 0.6 + q * 0.6, pz - 1.0);
   k.slot('cutter', x0 + 1.8, y0, WALL_T + 2.4, Math.PI / 2); k.slot('fur_sewer', x0 + 5.6, y0, WALL_T + 1.5, 0);
   for (let z = WALL_T + 1.5; z < pz; z += 2.6) for (let x = x0 + 1.5; x < L.x0 - 0.5; x += 3) P.fluorescent(k, x, z, y0 + Hp, 1.22, 2.6, 0);
+  D.ceilingPipes(k, x0, WALL_T, L.x0 - 0.2, pz, y0 + Hp);
+  D.litter(k, x0 + 0.3, WALL_T + 0.3, L.x0 - 0.5, pz - 0.3, y0, 20);
   // the raised platform: two steps up, half-glazed fronts, Nick's office (x0 side) and Eleni's glass office
   const pw = L.x0 - 0.2 - x0, mid = x0 + pw * 0.55;
   k.box(x0, y0, pz, L.x0 - 0.2, y0 + 0.36, zEnd, tint(M.planks, '#6a5438'), { collide: true });

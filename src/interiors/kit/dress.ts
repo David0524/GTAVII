@@ -165,10 +165,10 @@ export function platformScale(k: Kit, f: Frame) {
  *  and ash doors, gauge glass and pressure gauges, safety valve, flue, a feed-water line with valve wheels. */
 export function boiler(k: Kit, f: Frame, L = 2.6, R = 0.8, y0 = 0) {
   const seg = k.low ? 12 : 18, cy = y0 + 0.35 + R;
-  k.tube(W(f, -L / 2, cy, 0), W(f, L / 2, cy, 0), R, tint(M.steel, '#4a4640'), seg);
+  k.tube(W(f, -L / 2, cy, 0), W(f, L / 2, cy, 0), R, tint(M.steel, '#76746a'), seg);
   for (let q = 0; q <= 4; q++) {                                                            // shell plate seams and rivets
-    const x = -L / 2 + (q / 4) * L; k.tube(W(f, x - 0.02, cy, 0), W(f, x + 0.02, cy, 0), R + 0.012, tint(M.steel, '#3a3630'), seg);
-    if (!k.low) for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; const [wx, wz] = toWorld(f, x, Math.sin(a) * (R + 0.015)); k.cyl(wx, cy + Math.cos(a) * (R + 0.015) - 0.008, wz, 0.012, 0.016, tint(M.steel, '#2a2620'), 4); }
+    const x = -L / 2 + (q / 4) * L; k.tube(W(f, x - 0.02, cy, 0), W(f, x + 0.02, cy, 0), R + 0.012, tint(M.steel, '#55524a'), seg);
+    if (!k.low) for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; const [wx, wz] = toWorld(f, x, Math.sin(a) * (R + 0.015)); k.cyl(wx, cy + Math.cos(a) * (R + 0.015) - 0.008, wz, 0.012, 0.016, tint(M.steel, '#8a867a'), 4); }
   }
   for (const px of [-L / 2 + 0.4, L / 2 - 0.4]) bb(k, f, px - 0.25, y0, -0.6, px + 0.25, y0 + 0.38, 0.6, M.brick, 0.01, { collide: true });
   // front plate: firebox and ash doors, the glow

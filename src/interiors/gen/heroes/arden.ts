@@ -12,6 +12,7 @@
 import { M, tint } from '../../kit/materials';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
+import * as D from '../../kit/dress';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
@@ -20,7 +21,7 @@ const WALLPAPER = tint(M.wallpaper, '#8a6a4a');
 const NICOTINE = tint(M.plasterCream, '#b89a68');
 
 export function genArden(c: GenCtx) {
-  const { k, unit: u, r } = c;
+  const { k, unit: u } = c;
   const H = 3.8;
   const L = towerLayout(u, c.b);
   const x0 = PARTY, zl = L.zs - 0.15;
@@ -33,12 +34,18 @@ export function genArden(c: GenCtx) {
   k.at(0, () => {
     P.counter(k, { x: barX, z: bz0, yaw: -Math.PI / 2 }, bz1 - bz0, { top: M.woodDark, front: tint(M.paneling, '#4a3020'), h: 1.05, d: 0.6 });
     for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75) P.stool(k, barX + 0.55, z, M.vinylRed, 0.76);
-    P.shelves(k, { x: x0 + 0.05, z: bz0 + 0.2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.4, { goods: 'bottles', h: 1.9, d: 0.3, levels: 3 });
+    D.backBar(k, { x: x0 + 0.27, z: bz0 + 0.2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.4, 3);
+    D.barTopClutter(k, { x: barX, z: bz0, yaw: -Math.PI / 2 }, bz1 - bz0, 1.05);
+    P.cigaretteMachine(k, { x: barX + 0.6, z: bz1 + 0.5, yaw: Math.PI });
+    D.phoneBooth(k, { x: x0 + 0.55, z: bz1 + 1.1, yaw: -Math.PI / 2 }, 'Arden phone booth');
   });
   P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.8, 0.7, 1.95);
   k.at(2.0, () => P.consoleTV(k, { x: x0 + 0.3, z: bz1 - 0.3, yaw: -Math.PI / 2 }, true));
   P.register(k, { x: barX - 0.35, z: bz1 - 0.6, yaw: -Math.PI / 2 }, 1.05);
   k.slot('bartender_rita', x0 + 0.9, 0, (bz0 + bz1) / 2, Math.PI / 2);
+  D.wallFrames(k, { x: u.w - PARTY - 0.02, z: zl - 1.6, yaw: Math.PI / 2 }, 2.6, 1.7, 4);                       // fighters and old Broadway, faded
+  D.letterBoard(k, { x: barX + 1.4, z: zl - 0.02, yaw: 0 }, 0.9, 0.6, 1.9);
+  D.litter(k, x0 + 0.3, WALL_T + 0.3, u.w - PARTY - 0.3, zl - 0.3, 0, 22);
   k.marker('shop', barX + 1.0, 0, (bz0 + bz1) / 2, "Rita's lobby bar");
   k.marker('wait', barX + 0.55, 0.76, bz0 + 1.15, 'bar stool');
   P.neonSign(k, x0 + 0.04, 2.6, (bz0 + bz1) / 2, 1.4, M.neonRed, 1);
@@ -79,22 +86,22 @@ export function genArden(c: GenCtx) {
   k.portalRect(svc, boil, sx1, sz0 + 0.3, sx1, sz0 + 1.1, 0, 2.05);
   k.door(`${u.id}:boiler`, sx1 + 0.05, 0, sz0 + 0.3, 0.8, 2.05, Math.PI / 2, -1, { cellA: svc, cellB: boil, mat: tint(M.steel, '#4a4a44') });
   k.room(bx0, rz0, bx1, rz1, 0, H, { floor: M.concrete, wall: tint(M.brickPainted, '#8a7a62'), ceiling: tint(M.concrete, '#5a5650') }, { x0: [{ s0: (rz1 - rz0) - 1.1, s1: (rz1 - rz0) - 0.3, y0: 0, y1: 2.05 }] });
-  // boiler: a riveted drum along z on brick piers, firebox door and glow, gauges, pipes; coal bin; the bench with the cash
-  const bcx = (bx0 + bx1) / 2 + 0.2, bL = Math.min(1.3, (rz1 - rz0) / 2 - 0.6), bcz = (rz0 + rz1) / 2;
-  k.tube([bcx, 1.05, bcz - bL], [bcx, 1.05, bcz + bL], 0.75, tint(M.steel, '#4a4640'), 16);
-  for (const pz of [-bL + 0.4, bL - 0.4]) k.box(bcx - 0.55, 0, bcz + pz - 0.25, bcx + 0.55, 0.32, bcz + pz + 0.25, M.brick, { collide: true });
-  k.collider({ c: [bcx, 1.05, bcz], h: [0.75, 0.75, bL], yaw: 0, cover: true });
-  k.box(bcx - 0.3, 0.75, bcz - bL - 0.02, bcx + 0.3, 1.3, bcz - bL, tint(M.black, '#2a1a10'), { occlude: false });
-  k.light(bcx, 0.95, bcz - bL - 0.3, [1, 0.45, 0.15], 0.7, 'neon', 2);
-  for (const gz of [-0.4, 0.3]) k.cyl(bcx + 0.2, 1.85, bcz + gz, 0.07, 0.04, M.chrome, 10);
-  k.tube([bcx, 1.8, bcz + bL - 0.3], [bcx, H - 0.1, bcz + bL - 0.3], 0.1, tint(M.steel, '#5a544a'), 10);
-  k.box(bx1 - 1.1, 0, rz1 - 1.3, bx1 - 0.05, 0.9, rz1 - 0.05, tint(M.planksWorn, '#3a3028'), { collide: true });
-  for (let q = 0; q < 8; q++) { const qx = bx1 - 1.0 + r.range(0, 0.85), qz = rz1 - 1.2 + r.range(0, 1.0); k.box(qx, 0.85, qz, qx + 0.12, 0.95, qz + 0.1, M.black, { occlude: false }); }
-  k.at(0, () => { G.bb(k, { x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, -0.7, 0.85, -0.3, 0.7, 0.9, 0.3, M.woodDark, 0.01, { collide: 'cover' }); P.chair(k, { x: bx0 + 1.1, z: rz0 + 1.2, yaw: -Math.PI / 2 }); });
-  k.box(bx0 + 0.3, 0.9, rz0 + 0.9, bx0 + 0.6, 1.05, rz0 + 1.25, tint(M.steel, '#3a4a3a'), { occlude: false });
-  k.marker('stash', bx0 + 0.45, 0.95, rz0 + 1.05, 'club cash box (Marcus keeps it here)');
+  // boiler: riveted fire-tube boiler along z (dressing kit), coal bunker with the street chute, the bench in a work-light
+  // pool; the cash box sits on the shelf under the bench, in shadow (findable, not lit)
+  const bcx = (bx0 + bx1) / 2 + 0.25, bL = Math.min(2.4, rz1 - rz0 - 1.6), bcz = (rz0 + rz1) / 2 + 0.2;
+  D.boiler(k, { x: bcx, z: bcz, yaw: -Math.PI / 2 }, bL, 0.62, 0);
+  D.coalBunker(k, { x: bx1 - 0.15, z: rz1 - 1.25, yaw: Math.PI }, 1.0, 1.1);
+  k.at(0, () => {
+    G.bb(k, { x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, -0.7, 0.85, -0.3, 0.7, 0.9, 0.3, M.woodDark, 0.01, { collide: 'cover' });
+    G.bb(k, { x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, -0.65, 0.3, -0.28, 0.65, 0.33, 0.28, M.woodDark, 0.006);      // the shelf below
+    P.chair(k, { x: bx0 + 1.1, z: rz0 + 1.2, yaw: -Math.PI / 2 });
+    D.paperStacks(k, bx0 + 0.45, 0.9, rz0 + 0.8, 2);
+  });
+  k.box(bx0 + 0.3, 0.33, rz0 + 1.3, bx0 + 0.6, 0.48, rz0 + 1.65, tint(M.steel, '#3a4a3a'), { occlude: false });               // the cash box
+  k.marker('stash', bx0 + 0.45, 0.4, rz0 + 1.45, 'club cash box under the bench (Marcus keeps it here)');
   k.slot('marcus', bx0 + 1.1, 0, rz0 + 1.2, -Math.PI / 2);
-  k.marker('hide', bx1 - 0.6, 0, rz1 - 1.6, 'behind the coal bin');
-  P.bareBulb(k, bx0 + 0.9, rz0 + 1.2, H, 1.8); P.bareBulb(k, bcx, rz1 - 0.6, H, 1.4);
+  k.marker('hide', bx1 - 0.6, 0, rz1 - 1.9, 'behind the coal bunker');
+  D.workLight(k, bx0 + 0.6, rz0 + 1.0, H, 1.6, 2.0);
+  D.litter(k, bx0 + 0.2, rz0 + 0.2, bx1 - 0.2, rz1 - 0.2, 0, 14);
   k.use(lobby);
 }
