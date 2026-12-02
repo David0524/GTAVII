@@ -127,6 +127,8 @@ export interface LeadProfile {
   skills?: Partial<Record<'stamina' | 'strength' | 'shooting' | 'driving' | 'stealth' | 'lockwork', number>>;
   /** 0..1: how well crowds hide them once line of sight breaks (Delphine's "Disappear") */
   crowdCover?: number;
+  /** 0..1: noticing people's tells (Read the Room; Delphine's special): what she sees at a glance, others watch for */
+  perception?: number;
   /** lead abilities agreed with narrative (ENGINE_REQUESTS narrative 11) */
   abilities?: ('old_beat' | 'keys' | 'evidence' | 'disappear' | 'payroll' | 'muscle')[];
 }

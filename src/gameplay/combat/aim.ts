@@ -1,4 +1,5 @@
 import { clamp, dot, norm, sub, wrapAngle, type V3 } from '../core/vec';
+import { TUNE } from '../tuning';
 
 /**
  * Aiming per device (docs/GAMEPLAY_PROGRESS.md "Aiming"):
@@ -20,16 +21,40 @@ const ASSIST: Record<AssistLevel, { snap: number; friction: number; magnet: numb
   strong: { snap: 14, friction: 0.4, magnet: 0.45 },
 };
 export const LOCK_RANGE = 45, LOCK_CONE_DEG = 70;
+/** touch nudge: px of drag for a full nudge, and the share of it at which the head (or legs) snaps on */
+export const NUDGE_PX = 24, NUDGE_SNAP = 0.7;
+
+/** Lock range for a weapon: three quarters of its range, 25–120 m (a snub 34 m, a service revolver 45, a rifle 120). */
+export function lockRangeFor(def: { class?: string; range?: number } | null | undefined) {
+  if (!def || def.class === 'melee' || !def.range) return LOCK_RANGE * TUNE.lockRange;
+  return Math.max(25, Math.min(120, def.range * 0.75)) * TUNE.lockRange;
+}
 
 export class Aim {
   locked: string | null = null;
+  /** current lock range (m): the equipped weapon's, set by the facade each frame */
+  range = LOCK_RANGE;
   limb: Limb = 'torso';
   private snapped = false;
 
-  pointOf(t: AimTarget, limb: Limb = this.limb): V3 { return limb === 'head' ? t.head : limb === 'legs' ? t.legs : t.chest; }
+  /**
+   * Touch nudge (oversight 2026-12-02, GTA V console-style): the lock sits on the torso; a small drag up while
+   * locked walks the aim point toward the head (soft magnetism: it snaps on at 70% of the drag), a drag down toward
+   * the legs. -1..1, 0 = no nudge. Never automatic: only the drag sets it, and release clears it.
+   */
+  nudge = 0;
+  pointOf(t: AimTarget, limb: Limb = this.limb): V3 {
+    if (limb === 'torso' && this.nudge !== 0) {
+      const k = Math.abs(this.nudge), to = this.nudge > 0 ? t.head : t.legs;
+      if (k >= TUNE.nudgeSnap) return to;
+      const f = k / TUNE.nudgeSnap * 0.6; // most of the way there before the snap
+      return [t.chest[0] + (to[0] - t.chest[0]) * f, t.chest[1] + (to[1] - t.chest[1]) * f, t.chest[2] + (to[2] - t.chest[2]) * f];
+    }
+    return limb === 'head' ? t.head : limb === 'legs' ? t.legs : t.chest;
+  }
 
   /** Score candidates in a cone around viewDir. Higher threat and nearer the centre wins. */
-  candidates(origin: V3, viewDir: V3, ts: readonly AimTarget[], coneDeg = LOCK_CONE_DEG, range = LOCK_RANGE) {
+  candidates(origin: V3, viewDir: V3, ts: readonly AimTarget[], coneDeg = TUNE.lockCone, range = this.range) {
     const out: { t: AimTarget; ang: number; side: number; score: number }[] = [];
     const cosMax = Math.cos((coneDeg * Math.PI) / 360);
     for (const t of ts) {
@@ -53,7 +78,7 @@ export class Aim {
     this.locked = c[0]?.t.id ?? null;
     return c[0]?.t ?? null;
   }
-  release() { this.locked = null; this.snapped = false; }
+  release() { this.locked = null; this.snapped = false; this.nudge = 0; }
   /** Cycle left (-1) / right (+1) by screen side angle. */
   cycle(origin: V3, viewDir: V3, ts: readonly AimTarget[], dir: 1 | -1): AimTarget | null {
     const c = this.candidates(origin, viewDir, ts, 160).sort((a, b) => a.side - b.side);
@@ -75,7 +100,7 @@ export class Aim {
    * (radians) to apply this frame. `aimingStarted` is the frame the aim trigger was pulled.
    */
   assist(origin: V3, dir: V3, ts: readonly AimTarget[], level: AssistLevel, aimingStarted: boolean, device: 'pad' | 'mouse', dt: number) {
-    const a = ASSIST[level];
+    const b = ASSIST[level], a = { ...b, snap: b.snap * TUNE.padSnap, magnet: b.magnet * TUNE.padMagnet };
     const res = { rateMul: 1, nudgeYaw: 0, nudgePitch: 0, target: null as AimTarget | null };
     if (level === 'off') return res;
     if (aimingStarted) this.snapped = false;

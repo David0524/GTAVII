@@ -41,7 +41,9 @@ export class StandInSim {
   t = 0;
   readonly memLog: { kind: string; x: number; z: number; pedId?: number }[] = [];
   private mem = new Map<string, { score: number; t: number; last: string; lastT: number }>();
-  static MEM_WEIGHT: Record<string, number> = { helped: 3, tipped: 1.5, bumped: -0.4, knockdown: -1.2, reckless: -1, theft: -2, robbed: -4, assault: -4, gunfire: -3, killed: -6 };
+  /** sim lists the kinds it weighs; 'insulted' agreed 2026-12-02 (weight proposed -0.6) */
+  readonly memoryKinds = ['helped', 'tipped', 'insulted', 'bumped', 'knockdown', 'reckless', 'theft', 'robbed', 'assault', 'gunfire', 'killed'];
+  static MEM_WEIGHT: Record<string, number> = { helped: 3, tipped: 1.5, insulted: -0.6, bumped: -0.4, knockdown: -1.2, reckless: -1, theft: -2, robbed: -4, assault: -4, gunfire: -3, killed: -6 };
   private block(x: number, z: number) { return `${Math.floor(x / 60)},${Math.floor(z / 60)}`; }
   private decayed(m: { score: number; t: number }) { return m.score * Math.pow(0.5, (this.t - m.t) / 900); }
   remember(kind: any, x: number, z: number, opts: { pedId?: number } = {}) {

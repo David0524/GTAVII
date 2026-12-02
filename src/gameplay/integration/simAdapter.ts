@@ -37,10 +37,14 @@ export interface SimLike {
   takeVehicle?(vehicleId: number): { ownerPedId: number; vclass: string; variant: number; x: number; z: number; yaw: number } | null;
   /** Street vendors (sim fb337dc): commands to the vendor's people, and notices the sim animates. */
   vendorCommand?(id: string, c: { type: 'flee' | 'cower'; x?: number; z?: number }): void;
+  /** missions (requested from sim 2026-12-02): a race rival's pace multiplier; the brownout's dark signals */
+  setVehicleSpeedMul?(vehicleId: number, mul: number): void;
+  setSignalsDark?(dark: boolean): void;
+  readonly vehicles?: readonly { id: number; x: number; z: number }[];
   /** sim memory.ts (39af2cb): the street remembers what the player did; the block's standing decays (~15 min half-life). */
   remember?(kind: SimMemKind, x: number, z: number, opts?: { witnessR?: number; pedId?: number }): void;
   reputation?(x: number, z: number): { score: number; last: SimMemKind | null; ago: number };
-  vendorNotice?(n: { kind: 'cartOverturned' | 'vendorSale' | 'monteFolded'; vendor: string; good?: string }): void;
+  vendorNotice?(n: { kind: 'cartOverturned' | 'vendorSale' | 'monteFolded' | 'monteScatter'; vendor: string; good?: string }): void;
   /** Ped hand-off: released peds are gameplay's (moved each frame) until reclaimed (then `pedCalmed`). */
   releasePed?(pedId: number): boolean;
   moveReleasedPed?(pedId: number, x: number, z: number, yaw: number, speed: number): void;
@@ -62,7 +66,7 @@ export interface SimLike {
   emit(e: any): void;
 }
 
-export type SimMemKind = 'helped' | 'tipped' | 'bumped' | 'knockdown' | 'reckless' | 'theft' | 'robbed' | 'assault' | 'gunfire' | 'killed';
+export type SimMemKind = 'helped' | 'tipped' | 'insulted' | 'bumped' | 'knockdown' | 'reckless' | 'theft' | 'robbed' | 'assault' | 'gunfire' | 'killed';
 export const simPedNumber = (id: string) => { const n = Number(id.startsWith('ped:') ? id.slice(4) : id); return Number.isFinite(n) ? n : undefined; };
 const pedId = (id: string) => Number(id.startsWith('ped:') ? id.slice(4) : id);
 
