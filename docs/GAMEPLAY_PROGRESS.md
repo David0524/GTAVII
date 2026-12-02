@@ -1214,3 +1214,16 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - Live: a report at ≤15 s, units at 30–45 s. Tests: `furniture.test.ts` (3). 272 pass in all.
 - **Still dead in the real game:** death and arrest (no hospital, custody or retry), shop screens, receipts, the lead-switch cash, the tuning panel, prop damage visuals, heavy melee and cover slide, and traffic cars. All are filed as engine request #23 with the exact calls.
 - **vs GTA V / RDR2:** both cut to the hospital or the station with the bill. Ours does the accounting but not the presentation until #23.1.
+
+## Touch ergonomics on an iPhone 17 Pro (2026-12-02)
+- **The measurement.** `tools/gameplay/touchErgo.cjs` measures the live TouchLayout per state, with sizes in pt and mm, thumb reach from a grip model, the safe areas, overlaps, and HUD collisions. Report: `docs/gameplay_touch_ergo.md`; diagrams: `docs/touch_ergo/`.
+- **Blocker, sent to UI:** the context, weapon and drive-by buttons never appear on touch. `TouchLayout.ts:61` reads `host.touch` before gameplay exists, so a phone player can't talk, open doors or get into a car.
+- **Worst ergonomics:**
+  - Exit sits 3 pt above the slide-up gas pedal, and the hand brake 12 pt above the brake.
+  - The district card covers the action cluster.
+  - The full-screen button is 36 pt and the reason every state is over the brief's six elements.
+- **What holds:**
+  - stable positions;
+  - no overlaps;
+  - everything inside the safe areas;
+  - primary buttons within 36 mm of the thumb.
