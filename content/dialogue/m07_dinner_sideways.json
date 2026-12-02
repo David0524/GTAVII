@@ -1,0 +1,48 @@
+{
+  "id": "dlg.m07_dinner_sideways",
+  "context": "M7 o2b. Comedy beat (variety pass, 2 Dec). Carmen's Penn South flat: she has invited company. Teddy did not know.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.carmen_arce",
+      "emotion": "bright",
+      "text": "Teodoro! You remember Gloria Ortiz? From the fourth floor? She's a nurse. A nurse!"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "polite",
+      "text": "Your mother told me you were tall. She lies about everything else, too?"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "Ma. It's ninety-four degrees. Why is the oven on?"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.carmen_arce",
+      "emotion": "alarmed",
+      "text": "The pernil! Ay, the pernil! Open a window! Open all the windows!"
+    },
+    {
+      "id": "l5",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "amused",
+      "text": "I'll get the fire escape. You get the smoke alarm. Oh, you don't have one."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.teddy_arce",
+      "emotion": "deadpan",
+      "text": "Ma, the cousins are at the door. With a fur coat. In July."
+    },
+    {
+      "id": "l7",
+      "speaker": "char.carmen_arce",
+      "emotion": "triumphant",
+      "text": "Rafi got it wholesale! Sit, everybody sit! We eat it burnt, it's crispy!"
+    }
+  ]
+}

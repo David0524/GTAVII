@@ -15,7 +15,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "The brothers' one-man-short offer",
+      "text": "The Tibors' one-man-short offer",
       "script": "dlg.side_four_pianos_1"
     },
     {
@@ -49,9 +49,9 @@
     "o3"
   ],
   "rewards": {
-    "text": "$25 a piano; the brothers become muscle Nick can hire",
+    "text": "$25 a piano; the Tibors become muscle Nick can hire",
     "money": 400,
-    "payNote": "$25 a piano, and the brothers' bonus."
+    "payNote": "$25 a piano, and the Tibors' bonus."
   },
   "where": "Walk-ups across the core; the Varelas apartment",
   "systems": [

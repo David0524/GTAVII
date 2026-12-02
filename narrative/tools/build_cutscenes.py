@@ -159,6 +159,44 @@ CUTS += [
    dict(shot("s6c", "two-shot", 40, "static", "Odessa puts her hand on his arm", "", ["Branch: give"], 8, dlg=["dlg.m30_odessa#l_give", "dlg.m30_odessa#l_give2"]), showIf=br("dlg.m30_odessa#c1", 2)),
    shot("s7", "wide", 28, "slow crane up toward the stairs", "The lobby from above: the two chairs, the residents", "", ["l_end (inner)"], 4, dlg=["dlg.m30_odessa#l_end"])]},
 ]
+
+CUTS += [
+ {"id": "cut.m02_crullers", "mission": "mission.night_desk", "before": "o2", "time": "21:40", "date": "1974-06-22", "skippable": True,
+  "logline": "New management arrives at the Corwin with a box of crullers and a smile that doesn't reach the residents.",
+  "shots": [
+   shot("s1", "wide", 28, "static", "The Corwin lobby from behind the desk glass: ceiling fan, the dead elevator, residents in chairs", "The street door swings; Prentiss backs in, holding the door with his hip and a bakery box", ["The bell over the door"], 4, audio=["door bell", "fan", "a radio ballgame"], light="yellow lamps, the street's red neon through the door glass"),
+   shot("s2", "medium", 40, "slow push in", "Prentiss centre, box held up like a trophy", "", ["l1"], 4, dlg=["dlg.m02_prentiss#l1"]),
+   shot("s3", "close", 85, "static", "Teddy behind the glass, not getting up", "", ["l2"], 2, dlg=["dlg.m02_prentiss#l2"]),
+   shot("s4", "medium", 50, "static", "Prentiss leaning on the desk ledge, too close to the glass", "He sets the box on the ledge", ["l3-l4"], 8, dlg=["dlg.m02_prentiss#l3", "dlg.m02_prentiss#l4"]),
+   shot("s5", "medium close", 50, "static", "Odessa in her chair by the window, hat on, not turning her head", "", ["l5"], 3, dlg=["dlg.m02_prentiss#l5"]),
+   shot("s6", "two-shot", 35, "handheld", "Prentiss turning to Odessa; Teddy soft behind the glass", "Prentiss holds out a business card to Odessa; she doesn't take it", ["l6"], 4, dlg=["dlg.m02_prentiss#l6"]),
+   shot("s7", "insert", 100, "static", "The card on the desk ledge beside the crullers", "", ["c1 (untimed)"], 0, dlg=["dlg.m02_prentiss#c1"]),
+   dict(shot("s8a", "close", 85, "static", "Teddy pockets the card", "", ["Branch: take"], 3, dlg=["dlg.m02_prentiss#l_take"]), showIf=br("dlg.m02_prentiss#c1", 0)),
+   dict(shot("s8b", "close", 85, "static", "Teddy slides the card back under the glass", "", ["Branch: tell"], 3, dlg=["dlg.m02_prentiss#l_tell"]), showIf=br("dlg.m02_prentiss#c1", 1)),
+   shot("s9", "wide", 28, "static, long hold", "Prentiss leaving; the box of crullers untouched on the ledge", "Nobody moves until the door closes", ["l_end", "Breath shot: the fan, the crullers, Odessa's hands folded"], 5, dlg=["dlg.m02_prentiss#l_end"], film=["hold 1.2 s on the box after the door"])]},
+ {"id": "cut.m02_shipmate", "mission": "mission.night_desk", "before": "o4", "time": "22:30", "date": "1974-06-22", "skippable": True,
+  "logline": "Room 1112: an old sailor in an undershirt, a jammed window and a radio, asking who bought the boat.",
+  "shots": [
+   shot("s1", "wide", 24, "static", "Room 1112 from the doorway: bed, a seaman's chest, postcards pinned round the mirror, the jammed window", "Hollis in his armchair, radio on his knee", ["The heat is visible: a damp shirt on the chair, the curtain dead still"], 4, audio=["radio ballgame, low", "a fly"], light="one lamp; street glow through the stuck window"),
+   shot("s2", "medium", 40, "static", "Hollis waving Teddy in", "", ["l1"], 3, dlg=["dlg.m02_hollis#l1"]),
+   shot("s3", "two-shot", 35, "static", "Teddy at the window, trying the sash; Hollis watching", "The sash doesn't move", ["l2-l3"], 6, dlg=["dlg.m02_hollis#l2", "dlg.m02_hollis#l3"]),
+   shot("s4", "insert", 100, "static", "The postcards round the mirror: ports, years", "", ["Foreshadow: Hollis's Postcards side arc"], 2.5),
+   shot("s5", "close", 85, "slow push", "Hollis, the joke gone out of his face", "", ["l4"], 3, dlg=["dlg.m02_hollis#l4"]),
+   shot("s6", "close", 85, "static", "Teddy", "", ["l5"], 3, dlg=["dlg.m02_hollis#l5"]),
+   shot("s7", "medium close", 50, "static", "Hollis, chin up", "", ["l6"], 4, dlg=["dlg.m02_hollis#l6"]),
+   shot("s8", "two-shot", 35, "static, long hold", "Both men, the radio between them", "Teddy at the door", ["l7", "Breath shot: Hollis turns the radio up a notch"], 5, dlg=["dlg.m02_hollis#l7"], film=["hold 1.0 s after l7"])]},
+ {"id": "cut.m03_the_rules", "mission": "mission.hack", "before": "o1", "time": "19:05", "date": "1974-06-24", "skippable": True,
+  "logline": "The Penn Station hack line. Delroy hands Teddy the keys and the whole city's traffic in five sentences.",
+  "shots": [
+   shot("s1", "wide", 28, "slow track along the cab line", "Seventh Ave cab line at Penn: a row of yellow cabs, drivers smoking, the Garden's drum behind", "Delroy leaning on his cab, arms folded", ["Rush-hour din"], 5, audio=["horns", "a dispatcher's whistle", "a train announcement through the doors"], light="low sun down 33rd St"),
+   shot("s2", "medium", 50, "static", "Delroy, grin", "", ["l1"], 4, dlg=["dlg.m03_delroy#l1"]),
+   shot("s3", "close", 85, "static", "Teddy", "", ["l2"], 3, dlg=["dlg.m03_delroy#l2"]),
+   shot("s4", "two-shot", 40, "static", "Delroy dangling the keys between them", "He doesn't let go of the keys yet", ["l3"], 4, dlg=["dlg.m03_delroy#l3"]),
+   shot("s5", "medium", 40, "pan with his hand", "Delroy pointing up and down the avenues as he names them", "Each rule gets a finger: up, down, 'does what it wants'", ["l4-l5: the one-way rules, the game's teaching beat"], 10, dlg=["dlg.m03_delroy#l4", "dlg.m03_delroy#l5"]),
+   shot("s6", "close", 85, "static", "Delroy, serious for one line", "", ["l6"], 4, dlg=["dlg.m03_delroy#l6"]),
+   shot("s7", "insert", 100, "static", "The keys dropping into Teddy's palm", "", ["Cut on the drop"], 1.5),
+   shot("s8", "wide", 28, "static", "Delroy walking off toward Eighth; Teddy getting into the cab", "", ["l7", "Gameplay blend: the driver's seat"], 4, dlg=["dlg.m03_delroy#l7"])]},
+]
 import glob as _g
 _DL = {}
 for _f in _g.glob(str(OUT.parent / "dialogue" / "*.json")):
@@ -190,3 +228,6 @@ for c in CUTS:
 for c in CUTS:
     (OUT / f"{c['id'].split('.', 1)[1]}.json").write_text(json.dumps(c, ensure_ascii=False, indent=2) + "\n")
 print(len(CUTS), "cutscenes")
+
+import shooting  # noqa: E402  (shooting-script layer; re-applied after every build)
+shooting.apply()

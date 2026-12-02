@@ -982,7 +982,301 @@
       "cooldownMin": 240,
       "vehicles": [],
       "mobile": "Observation: tap NPCs to see a 'tell' line (shoes, a ring, a newspaper folded wrong). No timers.",
-      "design": "Delphine's power, noticing, as a parlour game. The tells foreshadow how the plainclothes behave in later missions."
+      "design": "Delphine's power, noticing, as a parlour game. The tells foreshadow how the plainclothes behave in later missions.",
+      "readRoom": {
+        "subjects": {
+          "arden_1": [
+            {
+              "id": "s0",
+              "name": "The sailor with the tattoo",
+              "truth": "a sailor on shore leave",
+              "tells": [
+                {
+                  "text": "An anchor tattoo, fresh and red",
+                  "subtle": 0.1
+                },
+                {
+                  "text": "Drinks like he's paying for the whole ship",
+                  "subtle": 0.3
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "name": "The man in white sneakers",
+              "truth": "a plainclothes cop",
+              "tells": [
+                {
+                  "text": "White sneakers in a bar",
+                  "subtle": 0.75
+                },
+                {
+                  "text": "Nurses one beer for an hour",
+                  "subtle": 0.5
+                },
+                {
+                  "text": "A bulge under the left arm",
+                  "subtle": 0.9
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "name": "The salesman with the samples",
+              "truth": "a salesman",
+              "tells": [
+                {
+                  "text": "A sample case under the stool",
+                  "subtle": 0.0
+                },
+                {
+                  "text": "Tells the same joke twice",
+                  "subtle": 0.3
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "name": "The old man with the racing form",
+              "truth": "a horseplayer",
+              "tells": [
+                {
+                  "text": "Pencil behind the ear, the form circled to death",
+                  "subtle": 0.1
+                }
+              ]
+            }
+          ],
+          "arden_2": [
+            {
+              "id": "s0",
+              "name": "The couple fighting quietly",
+              "truth": "a married couple",
+              "tells": [
+                {
+                  "text": "Hissing about her mother",
+                  "subtle": 0.1
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "name": "The man who orders club soda",
+              "truth": "a plainclothes cop",
+              "tells": [
+                {
+                  "text": "Club soda, in this bar",
+                  "subtle": 0.6
+                },
+                {
+                  "text": "A pale band where a wedding ring goes",
+                  "subtle": 0.85
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "name": "The woman with the poodle",
+              "truth": "a regular",
+              "tells": [
+                {
+                  "text": "The poodle has its own stool",
+                  "subtle": 0.0
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "name": "The trumpet player on break",
+              "truth": "a musician",
+              "tells": [
+                {
+                  "text": "Valve oil on his fingers",
+                  "subtle": 0.4
+                },
+                {
+                  "text": "Humming the same four bars",
+                  "subtle": 0.2
+                }
+              ]
+            }
+          ],
+          "pennsylvania_1": [
+            {
+              "id": "s0",
+              "name": "The convention man in the fez",
+              "truth": "a conventioneer",
+              "tells": [
+                {
+                  "text": "A fez and a name badge",
+                  "subtle": 0.0
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "name": "The bellhop on his break",
+              "truth": "a bellhop",
+              "tells": [
+                {
+                  "text": "Counts tips under the bar",
+                  "subtle": 0.3
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "name": "The man reading yesterday's paper",
+              "truth": "a plainclothes cop",
+              "tells": [
+                {
+                  "text": "Yesterday's paper, same page for an hour",
+                  "subtle": 0.7
+                },
+                {
+                  "text": "His eyes move; the page doesn't",
+                  "subtle": 0.9
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "name": "The widow with the sherry",
+              "truth": "a widow",
+              "tells": [
+                {
+                  "text": "A black armband on a summer dress",
+                  "subtle": 0.2
+                }
+              ]
+            }
+          ],
+          "pennsylvania_2": [
+            {
+              "id": "s0",
+              "name": "The fellow with the ring in his pocket",
+              "truth": "a man with a secret, not a cop",
+              "tells": [
+                {
+                  "text": "Turns a wedding ring over in his pocket",
+                  "subtle": 0.5
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "name": "The quiet man who faces the door",
+              "truth": "a plainclothes cop",
+              "tells": [
+                {
+                  "text": "Back to the wall, facing the door",
+                  "subtle": 0.6
+                },
+                {
+                  "text": "Never checks the mirror; already knows the room",
+                  "subtle": 0.9
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "name": "The two nurses",
+              "truth": "nurses off shift",
+              "tells": [
+                {
+                  "text": "White shoes, tired feet",
+                  "subtle": 0.1
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "name": "The man with the cello case",
+              "truth": "a cellist",
+              "tells": [
+                {
+                  "text": "Rosin dust on his cuff",
+                  "subtle": 0.6
+                }
+              ]
+            }
+          ],
+          "shamrock_1": [
+            {
+              "id": "s0",
+              "name": "Every man at the bar",
+              "truth": "all cops (it's the Shamrock Rail)",
+              "tells": [
+                {
+                  "text": "Every one of them sits facing the door",
+                  "subtle": 0.3
+                },
+                {
+                  "text": "Badge chains on half the belts",
+                  "subtle": 0.1
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "name": "The bartender",
+              "truth": "an ex-cop",
+              "tells": [
+                {
+                  "text": "Pours like he's taking a statement",
+                  "subtle": 0.5
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "name": "The man asleep in the booth",
+              "truth": "an off-duty cop",
+              "tells": [
+                {
+                  "text": "Service shoes, sleeping in them",
+                  "subtle": 0.4
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "name": "The pay phone",
+              "truth": "a pay phone",
+              "tells": [
+                {
+                  "text": "It rings; four men reach for it",
+                  "subtle": 0.2
+                }
+              ]
+            }
+          ]
+        },
+        "api": "gameplay 3686073: g.beginRoom(scene, subjects[round]); g.inspect; g.guessRoom",
+        "perception": {
+          "delphine": 0.9,
+          "teddy": 0.55,
+          "nick": 0.4
+        },
+        "choiceOrder": "dialogue choice i == subject s{i}",
+        "answers": {
+          "arden_1": [
+            "s1"
+          ],
+          "arden_2": [
+            "s1"
+          ],
+          "pennsylvania_1": [
+            "s2"
+          ],
+          "pennsylvania_2": [
+            "s1"
+          ],
+          "shamrock_1": [
+            "s0"
+          ]
+        }
+      }
     },
     {
       "id": "activity.fur_deliveries",

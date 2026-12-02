@@ -1,0 +1,65 @@
+{
+  "id": "mission.side_sully_weekly",
+  "kind": "side",
+  "title": "Sundays with Sully",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "requires": {
+    "flags": [
+      "flag.sidewalk_wire"
+    ]
+  },
+  "repeatable": {
+    "weekday": "sunday",
+    "rotate": [
+      "dlg.side_sully_week_1",
+      "dlg.side_sully_week_2",
+      "dlg.side_sully_week_3"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "goto",
+      "text": "Sully's bench, Bryant Park, 41st",
+      "to": "W 41st St & 6th Ave",
+      "radius": 20,
+      "weekday": "sunday"
+    },
+    {
+      "id": "o2",
+      "type": "dialogue",
+      "text": "Sit with Sully a while",
+      "script": "dlg.side_sully_week_1",
+      "note": "Rotates week to week through side_sully_week_1-3, then repeats week 3's tip line only."
+    }
+  ],
+  "fail": [],
+  "checkpoints": [],
+  "rewards": {
+    "text": "A fresh police tip each week (a hint on the map); Sully's stories",
+    "money": 0,
+    "payNote": "Tips, not money."
+  },
+  "where": "Bryant Park, the 41st St bench",
+  "systems": [
+    "schedule (Sunday)",
+    "dialogue rotation",
+    "minimap hints"
+  ],
+  "mobile": "No timers; the bench is there all Sunday.",
+  "rank": 59,
+  "slice": false,
+  "twist": "A recurring visit, not a quest: the retired cop's stories trade one tip a week.",
+  "vsReference": "vs RDR2: recurring stranger visits (camp and town regulars). Match: weekly rotating scenes. Short of: three scenes only. Plan: more as the acts turn.",
+  "durationMin": 5,
+  "heat": 0,
+  "discoveryNotify": "toast"
+}

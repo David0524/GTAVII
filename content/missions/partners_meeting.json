@@ -139,6 +139,77 @@
   "mobile": "Driving is optional (it's five blocks). The meeting is one dialogue with two untimed choices. No timers.",
   "design": "Nick sees the ledger: his name on every hotel, every surcharge and every 'consideration'. The oldest page is dated autumn 1971, initialled C.M. (Mayhew, N3 §6). Marjorie leaves it open on purpose. That's the first crack in Lisle's office. COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
   "timeOfDay": "day",
+  "gatedVariant": {
+    "requires": "gameplay verb: stealth (gameplay 88cff28)",
+    "status": "fallback = current version (inverted chase)",
+    "replaceFrom": "o4",
+    "watchers": [
+      {
+        "id": "w.secretary",
+        "name": "Lisle's secretary",
+        "archetype": "npc.office_lunch_crowd",
+        "phone": {
+          "countsAsRadio": true,
+          "delaySec": 3,
+          "note": "She calls security from the desk phone: a zone alert after 3 s, which the player can interrupt"
+        },
+        "post": {
+          "at": "interior.lisle_office: reception desk",
+          "yaw": 180
+        },
+        "barks": "barks.office"
+      },
+      {
+        "id": "w.guard",
+        "name": "the building guard",
+        "archetype": "npc.night_watchman",
+        "radio": true,
+        "patrol": [
+          "interior.lisle_office: corridor east",
+          "interior.lisle_office: records door",
+          "interior.lisle_office: elevator bank"
+        ],
+        "barks": "barks.service"
+      }
+    ],
+    "objectives": [
+      {
+        "id": "o4s",
+        "type": "sneak",
+        "to": "interior.lisle_office: records room",
+        "text": "Slip out to Lisle's records room",
+        "watchers": [
+          "w.secretary",
+          "w.guard"
+        ],
+        "covers": 2,
+        "coverBy": "char.marjorie_kell",
+        "coverBarks": "barks.marjorie_cover",
+        "bluffs": 1,
+        "bluffDialogue": "dlg.m20_washroom",
+        "note": "Marjorie covers you twice (each turns a watcher away for 6 s). Spotted once: the washroom bluff (choice-based). Spotted again: back to the meeting, no ledger photo (fallback branch)."
+      },
+      {
+        "id": "o4t",
+        "type": "photo",
+        "subject": "item.ledger_pages",
+        "text": "Photograph the ledger pages"
+      },
+      {
+        "id": "o5s",
+        "type": "sneak",
+        "to": "interior.lisle_office: conference room",
+        "text": "Back to your chair before the vote",
+        "watchers": [
+          "w.secretary",
+          "w.guard"
+        ],
+        "covers": 0,
+        "bluffs": 1,
+        "bluffDialogue": "dlg.m20_washroom"
+      }
+    ]
+  },
   "essential": [
     {
       "character": "char.eleni_varelas",

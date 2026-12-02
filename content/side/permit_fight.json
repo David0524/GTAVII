@@ -31,13 +31,34 @@
       "text": "Licence office clerk, 31st & Eighth",
       "to": "W 31st St & 8th Ave",
       "radius": 20,
-      "note": "Only if the player chose the licence office (dlg.side_permit_fight_1 l_permit)."
+      "when": {
+        "choice": "dlg.side_permit_fight_1/l_permit"
+      }
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "The corner's settled",
       "script": "dlg.side_permit_fight_2"
+    },
+    {
+      "id": "o5",
+      "type": "goto",
+      "text": "Pop's old permit, licence office, 31st",
+      "to": "W 31st St & 8th Ave",
+      "radius": 20,
+      "when": {
+        "choice": "dlg.side_permit_fight_1/l_pop"
+      }
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Two brothers, one umbrella",
+      "script": "dlg.side_permit_fight_3",
+      "when": {
+        "choice": "dlg.side_permit_fight_1/l_pop"
+      }
     }
   ],
   "fail": [],
@@ -45,7 +66,34 @@
     "o2"
   ],
   "rewards": {
-    "text": "Whoever you back gives you free food; the other sulks",
+    "text": "Whoever you back gives you free food; the other sulks. Brothers path: a shared cart and umbrella, DOMINICK & CYRUS.",
+    "vendorPerks": [
+      {
+        "id": "perk.corner_cyrus",
+        "vendors": [
+          "brand.big_cyrus"
+        ],
+        "free": true,
+        "flag": "flag.corner_cyrus"
+      },
+      {
+        "id": "perk.corner_dominick",
+        "vendors": [
+          "brand.dominick_red_hots"
+        ],
+        "free": true,
+        "flag": "flag.corner_dominick"
+      },
+      {
+        "id": "perk.brothers_cart",
+        "vendors": [
+          "brand.big_cyrus",
+          "brand.dominick_red_hots"
+        ],
+        "free": true,
+        "flag": "flag.brothers_reunited"
+      }
+    ],
     "money": 50,
     "payNote": "The winner's thanks; free franks."
   },
@@ -57,6 +105,8 @@
   "mobile": "No timers.",
   "rank": 58,
   "slice": false,
+  "twist": "Big Cyrus and Dominick are brothers who haven't spoken since their father died; the corner was Pop's. A fourth option ('Ask why they hate each other') opens a path: find Pop's old 1951 permit, and they end up sharing one umbrella, 'DOMINICK & CYRUS'.",
+  "vsReference": "vs RDR2 strangers: a comic street dispute with a melancholy truth underneath. Match: the brothers' path and the shared-umbrella ending. Short of: no follow-up scene. Plan: the shared cart shows up at the Labor Day finale crowd.",
   "durationMin": 10,
   "heat": 0,
   "discoveryNotify": "toast"

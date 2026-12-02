@@ -740,6 +740,23 @@
         "note": "Channel 'enter': discovered on first entry through the 42nd St doors.",
         "notify": "silent"
       }
+    },
+    {
+      "id": "loc.calloway_car",
+      "name": "Calloway's parked car (a tan sedan)",
+      "at": "5th Ave & W 33rd St",
+      "invented": true,
+      "kind": "spot",
+      "discovery": {
+        "via": [
+          "mission"
+        ],
+        "sightM": 0,
+        "shady": false,
+        "hiddenUntilIntroduced": true,
+        "notify": "silent",
+        "note": "East kerb of 5th Ave between W 33rd and W 34th St. Ruth Calloway watches from here (M12: 'the woman in the parked car on Fifth'). Anchor for the collections_marked foreshadow bark."
+      }
     }
   ],
   "_discovery_note": "Format per the UI & cinematics chat: {via:[landmark|sight|tip|overheard|newspaper|card|mission], sightM, shady, tipFrom:[char ids], mission, hiddenUntilIntroduced, note}."

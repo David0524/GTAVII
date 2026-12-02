@@ -100,15 +100,15 @@
       "id": "char.janos_tibor",
       "tier": "service",
       "name": "János and Laci Tibor",
-      "age": 47,
-      "role": "Piano-moving brothers (Hungarian, 1956 refugees)",
+      "age": 63,
+      "role": "Piano-moving father and son (Hungarian, 1956 refugees; János is the father, Laci the son, 34)",
       "at": "Their truck on W 35th St",
       "schedule": "per side-quest spec",
       "speech": {
         "samples": [
-          "Four pianos, two brothers, one rope. You see the problem.",
+          "Four pianos, one old man, one son, one rope. You see the problem.",
           "Up five flights. The piano doesn't care. Neither should you.",
-          "Laci, the corner! The corner! Ah, the corner."
+          "Laci, the corner! The corner! Your mother is watching from heaven, Laci!"
         ]
       },
       "visual": "Two broad men in matching grey work shirts, a coil of rope, leather shoulder straps",

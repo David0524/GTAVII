@@ -243,8 +243,116 @@ def apply_apology():
     (B / "passerby.json").write_text(json.dumps(PASSERBY, ensure_ascii=False, indent=2) + "\n")
     print(len(APOLOGY) * 2 + len(PASSERBY["lines"]), "apology/passerby lines")
 
+# "insulted" memory kind (sim/oversight 2 Dec 2026): NPCs who remember being antagonized by the player.
+# greet_known = a cold greeting; antagonize = a provocation. recall "insulted" (gameplay's "antagonized" maps here too).
+INSULTED = {
+ "beat_cop": ("Oh, it's the comedian. Got any more jokes for me?", "Go ahead, mouth off again. I'm writing a book."),
+ "cab_driver": ("You. The wise guy from Thursday. Find another cab.", "Say it again, big mouth. I'm all ears today."),
+ "cab_fare": ("You again. I haven't forgotten what you said.", "Some nerve, showing your face after that mouth."),
+ "commuter": ("Oh. You. I remember you. Charming as ever.", "Still shouting at strangers? Get a hobby."),
+ "deuce": ("Look who's back. The one with the big mouth.", "Talk to me like that again. Go on. I dare you."),
+ "garment": ("You. The guy who called me a bum. Keep walking.", "Open your mouth again and you'll be wearing this rack."),
+ "marcher": ("You're the one who heckled us. Some neighbour.", "Shout at us again. We've got a bullhorn too."),
+ "neighbor": ("Hmph. You. My mother heard what you said.", "On my stoop? After the mouth on you? Get off."),
+ "office": ("Oh. It's you. I'd rather not, thank you.", "I remember you. Rude then, rude now, I imagine."),
+ "park": ("You yelled at me last week. Pigeons have better manners.", "Go on, insult an old man again. Big man."),
+ "plainclothes": ("Well, well. Mr. Personality.", "Mouth off one more time. I'd love the excuse."),
+ "service": ("Oh. You. Line's that way. Way back that way.", "Talk to me like that again and the shine's on your face."),
+ "shopper": ("Hmph. You're the rude one. I told my husband about you.", "Say something else nasty. I've got a heavy bag."),
+ "sro": ("You. The one who cursed at me in the hall. Hello.", "Say it again, louder. The whole floor wants to hear."),
+ "street_tough": ("Big mouth's back. You brought friends this time?", "You talked smack on our corner. Now walk it back."),
+ "strip": ("Oh, look. Mister Manners. Keep walking, sugar.", "Run your mouth at me again and see who's laughing."),
+ "truck_driver": ("You. You've got some mouth for a little guy.", "Say that again with your hands out of your pockets."),
+ "wholesaler": ("You! You called me a crook in front of a customer!", "Again with the mouth? I'm a businessman, not a doormat."),
+}
+
+
+def apply_insulted():
+    for pool, (cold, prov) in INSULTED.items():
+        f = B / f"{pool}.json"; d = json.loads(f.read_text())
+        d["lines"] = [l for l in d["lines"] if l.get("recall") != "insulted"]
+        for c, e, t, g in (("greet_known", "cold", cold, 1), ("antagonize", "provoking", prov, 2)):
+            assert len(t) <= 90, t
+            d["lines"].append({"context": c, "emotion": e, "text": t, "recall": "insulted", "recallAliases": ["antagonized"], "grudge": g})
+        d["memoryNote"] = d.get("memoryNote", "") + " recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    print(len(INSULTED) * 2, "insulted-memory lines")
+
+# Grudge escalation (oversight 2 Dec 2026; sim to add grudge level 0-3). context "forgiven" (grudge drops to 0) and
+# "last_straw" (grudge 3: the next beat is a shove).
+GRUDGE = {
+ "beat_cop": ("Alright. Slate's clean. Don't make me regret it.", "That's it. One more word and you're eating sidewalk."),
+ "cab_driver": ("Ah, forget it. Life's too short and the meter's running.", "You again? Out of my face before I get out of this cab."),
+ "cab_fare": ("Fine. Water under the bridge. The Fifty-Ninth Street one.", "I've had it with you. Absolutely had it."),
+ "commuter": ("Look, we all have bad mornings. We're square.", "Every day, you! Every single day! Enough!"),
+ "deuce": ("Alright, alright. You're cool. Forget the other thing.", "You keep testing me, man. Test's over."),
+ "garment": ("Forget it. Help me with this rack and we're even.", "That's the last time. Hear me? The last time."),
+ "marcher": ("Brother, we let it go. Walk with us.", "You don't learn, do you? Get out of our line."),
+ "neighbor": ("Okay, okay. My mother says forgive. So, fine. Forgiven.", "Enough! On my stoop, in my face, every day? Enough!"),
+ "office": ("I suppose everyone's entitled to one bad day. Good morning.", "I have had it with you. I am done being polite."),
+ "park": ("Sit, sit. Old men don't hold grudges. Too tiring.", "You want trouble with an old man? Come here, then."),
+ "plainclothes": ("Clean slate. Don't spend it all at once.", "I've been patient. Patience is over."),
+ "service": ("Water under the bridge. What can I get you?", "That's it. I'm not taking it from you again."),
+ "shopper": ("Well. I'm a Christian woman. I forgive you. Barely.", "You! Again! That's the last straw, do you hear me?"),
+ "sro": ("We're neighbours. Neighbours forgive. Mostly.", "Every night in this hallway! I've had it!"),
+ "street_tough": ("Alright. You paid your respects. We're good.", "You don't listen. Time to make you listen."),
+ "strip": ("Okay, sugar. We're even. Don't start again.", "Last time I warn you. Next time I don't talk."),
+ "truck_driver": ("Ah, forget it. Grab a box and we're square.", "That's it, pal. You and me, right here, right now."),
+ "wholesaler": ("Fine, fine. Forgiven. Wholesale forgiveness, no charge.", "Enough! I don't care who you are! Out, out!"),
+}
+
+
+def apply_grudge():
+    for pool, (fg, ls) in GRUDGE.items():
+        f = B / f"{pool}.json"; d = json.loads(f.read_text())
+        d["lines"] = [l for l in d["lines"] if l["context"] not in ("forgiven", "last_straw")]
+        for c, e, t, g in (("forgiven", "softening", fg, 0), ("last_straw", "furious", ls, 3)):
+            assert len(t) <= 90, t
+            d["lines"].append({"context": c, "emotion": e, "text": t, "grudge": g})
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    print(len(GRUDGE) * 2, "grudge lines")
+
+# Stealth watcher barks (gameplay 88cff28): stealth_curious (glimpse) and stealth_searching (looking), for the watcher pools
+# used by the gated M15/M20 variants; plus Marjorie's cover lines.
+STEALTH = {
+ "office": [("stealth_curious", "puzzled", "Hello? Is someone there? Mr. Lisle doesn't like the door open."),
+            ("stealth_curious", "puzzled", "Was that the records room? Nobody's supposed to be in records."),
+            ("stealth_searching", "nervous", "I'm calling the guard. I'm calling the guard right now."),
+            ("stealth_searching", "nervous", "Mr. Varelas? Mr. Varelas, are you lost?")],
+ "service": [("stealth_curious", "gruff", "Who's that? Building's closed to visitors past the eighth floor."),
+             ("stealth_curious", "suspicious", "Thought I heard a drawer. Probably the pipes. Probably."),
+             ("stealth_searching", "firm", "Come on out, friend. I got a flashlight and all night."),
+             ("stealth_searching", "firm", "Elevator's watched, stairs are watched. Where you gonna go?")],
+ "plainclothes": [("stealth_curious", "flat", "That ice man. Hold on. Turn around, pal."),
+                  ("stealth_curious", "flat", "Nice shoes for an ice man. Real nice."),
+                  ("stealth_searching", "hard", "Nobody leaves the dock till I see every face. Every one."),
+                  ("stealth_searching", "hard", "One of you isn't ice crew. I can smell cologne from here.")],
+}
+MARJORIE = {"id": "barks.marjorie_cover", "core": False,
+ "note": "Marjorie Kell turning a watcher away for 6 s (gameplay stealth 'covers'; M20 gated variant). Adults only.",
+ "lines": [
+  {"context": "cover", "emotion": "brisk", "text": "Doris, Mr. Lisle wants the Whitlock file. Now, he said. Not after lunch."},
+  {"context": "cover", "emotion": "brisk", "text": "Officer, the freight elevator's making that noise again. Would you look?"},
+  {"context": "cover", "emotion": "dry", "text": "Doris, your coffee's cold and your boss is warm. Go."},
+  {"context": "cover_spent", "emotion": "low", "text": "That's all I can do, Mr. Varelas. The rest is your legs."}]}
+
+
+def apply_stealth():
+    for pool, rows in STEALTH.items():
+        f = B / f"{pool}.json"; d = json.loads(f.read_text())
+        d["lines"] = [l for l in d["lines"] if l["context"] not in ("stealth_curious", "stealth_searching")]
+        for c, e, t in rows:
+            assert len(t) <= 90, t
+            d["lines"].append({"context": c, "emotion": e, "text": t})
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    (B / "marjorie_cover.json").write_text(json.dumps(MARJORIE, ensure_ascii=False, indent=2) + "\n")
+    print(sum(len(v) for v in STEALTH.values()) + len(MARJORIE["lines"]), "stealth lines")
+
 
 if __name__ == "__main__":
     apply()
     apply_player()
     apply_apology()
+    apply_insulted()
+    apply_grudge()
+    apply_stealth()

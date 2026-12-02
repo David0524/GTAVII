@@ -227,7 +227,39 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Sorry don't cover it. Next time it's the wagon."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Oh, it's the comedian. Got any more jokes for me?",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Go ahead, mouth off again. I'm writing a book.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Alright. Slate's clean. Don't make me regret it.",
+      "grudge": 0
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "That's it. One more word and you're eating sidewalk.",
+      "grudge": 3
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

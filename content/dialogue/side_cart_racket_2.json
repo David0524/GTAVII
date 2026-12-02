@@ -1,12 +1,70 @@
 {
   "id": "dlg.side_cart_racket_2",
-  "context": "Eighth Ave, after.",
+  "context": "Eighth Ave, after the takedown. The collector, bloody-nosed, is Vito: Mama Lucchese's son-in-law.",
   "lines": [
     {
       "id": "l1",
-      "speaker": "npc.cart_vendor",
-      "emotion": "grateful",
-      "text": "Free? Nobody's free on Eighth. But this week, a rainbow ice on me."
+      "speaker": "npc.stickup_man",
+      "emotion": "desperate",
+      "text": "Don't tell her. Please. I owe Lonnie's people two hundred. They'd break my hands."
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Tell her. She deserves the truth.",
+          "goto": "l_tell"
+        },
+        {
+          "text": "I'll pay your debt. Once.",
+          "goto": "l_pay",
+          "money": -20000,
+          "requires": {
+            "money": 20000
+          },
+          "disabledText": "You need $200"
+        },
+        {
+          "text": "Work it off on her cart.",
+          "goto": "l_work"
+        }
+      ]
+    },
+    {
+      "id": "l_tell",
+      "speaker": "npc.stickup_man",
+      "emotion": "broken",
+      "text": "Then she'll know. Maybe that's right.",
+      "goto": "l_end",
+      "setFlags": [
+        "flag.vito_told"
+      ]
+    },
+    {
+      "id": "l_pay",
+      "speaker": "npc.stickup_man",
+      "emotion": "stunned",
+      "text": "Two hundred? For me? Why would you do that?",
+      "goto": "l_end",
+      "setFlags": [
+        "flag.vito_paid"
+      ]
+    },
+    {
+      "id": "l_work",
+      "speaker": "npc.stickup_man",
+      "emotion": "grudging",
+      "text": "Push the cart? All summer? In this heat? …Okay. Okay.",
+      "goto": "l_end",
+      "setFlags": [
+        "flag.vito_works"
+      ]
+    },
+    {
+      "id": "l_end",
+      "speaker": "npc.stickup_man",
+      "emotion": "low",
+      "text": "Ten a week. That's all it ever was. Ten a week and a lie."
     }
   ]
 }

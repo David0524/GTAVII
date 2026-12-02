@@ -58,5 +58,135 @@
   "slice": false,
   "durationMin": 15,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "markets": [
+    {
+      "id": "mkt.pocket_regular",
+      "kind": "street",
+      "title": "Eight-ball with the regulars",
+      "runners": [
+        {
+          "id": "player",
+          "name": "You",
+          "odds": 1.9
+        },
+        {
+          "id": "regular",
+          "name": "Fat Augie's cousin",
+          "odds": 1.7
+        }
+      ],
+      "pot": 2500,
+      "pool": {
+        "opponent": "Fat Augie's cousin",
+        "rating": 50,
+        "sandbag": false
+      }
+    },
+    {
+      "id": "mkt.pocket_big",
+      "kind": "street",
+      "title": "The big table: a hustler from Jersey",
+      "runners": [
+        {
+          "id": "player",
+          "name": "You",
+          "odds": 2.4
+        },
+        {
+          "id": "hustler",
+          "name": "The Jersey hustler",
+          "odds": 1.3
+        }
+      ],
+      "pot": 8000,
+      "note": "Delphine reads his tells (Read the Room) and can bet against him; Nick can stake a friend and lose on purpose to buy information.",
+      "pool": {
+        "opponent": "The Jersey hustler",
+        "rating": 85,
+        "shownRating": 55,
+        "sandbag": true,
+        "tells": [
+          {
+            "text": "Misses easy shots, but always leaves the cue ball perfect",
+            "subtle": 0.7
+          },
+          {
+            "text": "His own cue in a case, worth more than the table",
+            "subtle": 0.4
+          },
+          {
+            "text": "Chalks without looking",
+            "subtle": 0.85
+          }
+        ]
+      }
+    }
+  ],
+  "marketsNote": "Gameplay betting: openStreetBet; Corner Pocket uses the pool minigame result.",
+  "readRoom": {
+    "scene": "pool_hall",
+    "subjects": [
+      {
+        "id": "p0",
+        "name": "Fat Augie's cousin",
+        "truth": "a straight player (rating 50)",
+        "tells": [
+          {
+            "text": "Talks every shot, means it",
+            "subtle": 0.2
+          }
+        ]
+      },
+      {
+        "id": "p1",
+        "name": "The Jersey hustler",
+        "truth": "a sandbagger (rating 85, shows 55)",
+        "tells": [
+          {
+            "text": "Misses easy, leaves the cue ball perfect",
+            "subtle": 0.7
+          },
+          {
+            "text": "His own cue in a case worth more than the table",
+            "subtle": 0.4
+          },
+          {
+            "text": "Chalks without looking",
+            "subtle": 0.85
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "name": "The man holding the stakes",
+        "truth": "the hustler's partner",
+        "tells": [
+          {
+            "text": "Never bets, always holds the money",
+            "subtle": 0.5
+          },
+          {
+            "text": "Nods once before the hustler's big miss",
+            "subtle": 0.9
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "name": "The rack boy",
+        "truth": "a rack boy",
+        "tells": [
+          {
+            "text": "Racks tight for the hustler, loose for you",
+            "subtle": 0.65
+          }
+        ]
+      }
+    ],
+    "answers": {
+      "sandbagger": "p1",
+      "partner": "p2"
+    }
+  }
 }

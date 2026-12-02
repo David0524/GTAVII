@@ -109,6 +109,34 @@ act("activity.numbers_slips", "Numbers Slips", D, "mission.contact_prints", ["P1
  {"spot": [["W 40th St & 9th Ave", "barber, 40th & 9th"], ["8th Ave & W 40th St", "newsstand, 40th & 8th"], ["W 36th St & 9th Ave", "candy store, 36th"], ["W 37th St & 7th Ave", "Dwayne's rack route"]]},
  {"perRun": 10}, 1440, "A generous noon deadline; missing it only cuts the pay. No gambling mechanics for the player.",
  "The period numbers game as a neighbourhood economy (Earl's 'the state can't shine shoes'). Non-functional: no odds, no instructions.", acts=(2, 3))
+
+# Read the Room subjects (gameplay 3686073): per round, subjects with tells (subtle 0..1) and the truth.
+# Perception: Delphine 0.9, Teddy 0.55, Nick 0.4. Ids s0..s3 match the dialogue choice order.
+def SJ(i, name, truth, *tells):
+    return {"id": f"s{i}", "name": name, "truth": truth, "tells": [{"text": t, "subtle": v} for t, v in tells]}
+RR = {
+ "arden_1": [SJ(0, "The sailor with the tattoo", "a sailor on shore leave", ("An anchor tattoo, fresh and red", 0.1), ("Drinks like he's paying for the whole ship", 0.3)),
+             SJ(1, "The man in white sneakers", "a plainclothes cop", ("White sneakers in a bar", 0.75), ("Nurses one beer for an hour", 0.5), ("A bulge under the left arm", 0.9)),
+             SJ(2, "The salesman with the samples", "a salesman", ("A sample case under the stool", 0.0), ("Tells the same joke twice", 0.3)),
+             SJ(3, "The old man with the racing form", "a horseplayer", ("Pencil behind the ear, the form circled to death", 0.1))],
+ "arden_2": [SJ(0, "The couple fighting quietly", "a married couple", ("Hissing about her mother", 0.1)),
+             SJ(1, "The man who orders club soda", "a plainclothes cop", ("Club soda, in this bar", 0.6), ("A pale band where a wedding ring goes", 0.85)),
+             SJ(2, "The woman with the poodle", "a regular", ("The poodle has its own stool", 0.0)),
+             SJ(3, "The trumpet player on break", "a musician", ("Valve oil on his fingers", 0.4), ("Humming the same four bars", 0.2))],
+ "pennsylvania_1": [SJ(0, "The convention man in the fez", "a conventioneer", ("A fez and a name badge", 0.0)),
+                    SJ(1, "The bellhop on his break", "a bellhop", ("Counts tips under the bar", 0.3)),
+                    SJ(2, "The man reading yesterday's paper", "a plainclothes cop", ("Yesterday's paper, same page for an hour", 0.7), ("His eyes move; the page doesn't", 0.9)),
+                    SJ(3, "The widow with the sherry", "a widow", ("A black armband on a summer dress", 0.2))],
+ "pennsylvania_2": [SJ(0, "The fellow with the ring in his pocket", "a man with a secret, not a cop", ("Turns a wedding ring over in his pocket", 0.5)),
+                    SJ(1, "The quiet man who faces the door", "a plainclothes cop", ("Back to the wall, facing the door", 0.6), ("Never checks the mirror; already knows the room", 0.9)),
+                    SJ(2, "The two nurses", "nurses off shift", ("White shoes, tired feet", 0.1)),
+                    SJ(3, "The man with the cello case", "a cellist", ("Rosin dust on his cuff", 0.6))],
+ "shamrock_1": [SJ(0, "Every man at the bar", "all cops (it's the Shamrock Rail)", ("Every one of them sits facing the door", 0.3), ("Badge chains on half the belts", 0.1)),
+                SJ(1, "The bartender", "an ex-cop", ("Pours like he's taking a statement", 0.5)),
+                SJ(2, "The man asleep in the booth", "an off-duty cop", ("Service shoes, sleeping in them", 0.4)),
+                SJ(3, "The pay phone", "a pay phone", ("It rings; four men reach for it", 0.2))],
+}
+
 act("activity.read_the_room", "Read the Room", D, "mission.tax_day", ["P4", "P3"], ("20:00", "02:00"), ["any"],
  {"type": "enter_interior", "marker": "interior.arden_lobby", "note": "Rita: 'Somebody in here is a cop. Which one?'"},
  [O("o1", "dialogue", "Watch the bar. Who's the cop?", "dlg.act_read_room_{round}"), O("o2", "dialogue", "Tell Rita", "dlg.act_read_room_answer")],
@@ -209,5 +237,10 @@ for a in A:
         new[pool] = [dict(zip(f, r if isinstance(r, list) else [r])) for r in rows]
     a["pool"] = new
 
+for _a in A:
+    if _a["id"] == "activity.read_the_room":
+        _a["readRoom"] = {"subjects": {k: v for k, v in RR.items()}, "api": "gameplay 3686073: g.beginRoom(scene, subjects[round]); g.inspect; g.guessRoom", "perception": {"delphine": 0.9, "teddy": 0.55, "nick": 0.4},
+                          "choiceOrder": "dialogue choice i == subject s{i}",
+                          "answers": {"arden_1": ["s1"], "arden_2": ["s1"], "pennsylvania_1": ["s2"], "pennsylvania_2": ["s1"], "shamrock_1": ["s0"]}}
 OUT.write_text(json.dumps({"_note": "Repeatable side activities (N4). Objective templates use {placeholders} filled from the pool entries. The schema is proposed in ENGINE_REQUESTS (From narrative: 9). content.py checks every objective after substituting the longest pool value (40-character limit).", "activities": A}, ensure_ascii=False, indent=2) + "\n")
 print(len(A), "activities")

@@ -47,3 +47,11 @@
 | `flag.teddy_spared_mayhew` | mission.the_car | mission.labor_day, epilogue | None. | Choice in M25: let Mayhew go or bring him to Calloway. |
 | `flag.teddy_stepped_in_baek` | mission.surcharge | mission.surcharge | None. Gates the Carriers' brawl in M4. | Set by the 'Step in' choice in dlg.m04_baek_envelope. |
 | `flag.sidewalk_wire` | mission.side_vendor_tipsters | gameplay (g.vendorTip), barks.vendor_tip_* | Every street vendor becomes a contact: once per vendor per game hour they give police hints (posts, searches, roadblocks, stakeouts, cars) within 600 m, or a warning if a report matches the player. | Gameplay b69b367. |
+| `flag.vito_told` | dlg.side_cart_racket_2 | mission.side_vito_again | Vito confessed to Mama Lucchese; in Act 3 he thanks you. | Side follow-up (2 Dec 2026). |
+| `flag.vito_paid` | dlg.side_cart_racket_2 | mission.side_vito_again | You paid Vito's $200; he pays you back $40 at a time. | Side follow-up (2 Dec 2026). |
+| `flag.vito_works` | dlg.side_cart_racket_2 | mission.side_vito_again | Vito pushes Mama Lucchese's cart all summer; free ices. | Side follow-up (2 Dec 2026). |
+| `flag.brothers_reunited` | dlg.side_permit_fight_3 | trigger.amb_brothers_finale, vendor.brothers.umbrella | Cyrus and Dominick share one cart and umbrella; they appear in the Labor Day finale crowd. | Side follow-up (2 Dec 2026). |
+| `flag.corwin_power_cut` | mission.rewiring o1 | interiors (Corwin elevator mover, lobby notice), engine (elevator) | The Corwin's power is cut (Prentiss): the elevator is dead and stalled at 3, and the 'ELEVATOR OUT OF ORDER' card goes up. Lights and fans are off upstairs. | Variety pass, 2 Dec 2026. |
+| `flag.corwin_power_restored` | mission.rewiring o2b | interiors (Corwin elevator mover, lobby notice), engine (elevator) | Power back: the elevator works again and the card comes down. The elevator is dead only while corwin_power_cut is set and this flag isn't. | Variety pass, 2 Dec 2026. |
+| `flag.corner_cyrus` | dlg.side_permit_fight_1 (permit or seniority) | gameplay vendorPerks | Big Cyrus keeps the Herald Square corner; free franks at his cart. | 2 Dec 2026. |
+| `flag.corner_dominick` | dlg.side_permit_fight_1 (the $5 choice) | gameplay vendorPerks | Dominick buys the corner; free franks at his cart. | 2 Dec 2026. |

@@ -128,8 +128,8 @@ for key, who, dest, lines in [
 ROUNDS = {
     "arden_1": ("the Arden bar", ["The sailor with the tattoo", "The man in white sneakers", "The salesman with the samples", "The old man with the racing form"], 1),
     "arden_2": ("the Arden bar", ["The couple fighting quietly", "The man who orders club soda", "The woman with the poodle", "The trumpet player on break"], 1),
-    "pennsylvania_1": ("the Pennsylvania bar", ["The convention man in the fez", "The bellhop on his break", "The man reading yesterday's paper", "The widow with the sherry"], 2),
-    "pennsylvania_2": ("the Pennsylvania bar", ["The fellow with the wedding ring in his pocket", "The quiet man who faces the door", "The two nurses", "The man with the cello case"], 1),
+    "pennsylvania_1": ("the Pennsylvanian bar", ["The convention man in the fez", "The bellhop on his break", "The man reading yesterday's paper", "The widow with the sherry"], 2),
+    "pennsylvania_2": ("the Pennsylvanian bar", ["The fellow with the wedding ring in his pocket", "The quiet man who faces the door", "The two nurses", "The man with the cello case"], 1),
     "shamrock_1": ("the Shamrock Rail", ["Every man at the bar", "The bartender", "The man asleep in the booth", "The pay phone"], 0),
 }
 TELLS = {

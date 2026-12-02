@@ -26,6 +26,7 @@ def _speakers(script):
 
 def apply(missions, dialogue_speakers=None):
     for m in missions:
+        import variety as _var; _var.apply_one(m)  # variety pass (2 Dec); remove this line to revert
         combat_idx = [i for i, o in enumerate(m["objectives"]) if o.get("type") in ("combat", "chase", "evade")]
         first_combat = combat_idx[0] if combat_idx else None
         ess = {}

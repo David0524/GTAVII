@@ -982,3 +982,26 @@ ChatGPT image prompts if necessary for signs, branding, etc".
 - **Teddy's room, 9F (oversight ruling, 27 Nov):** it faces the street. The 9th floor has no airshaft rooms, and the city view plays better. homes.json and interiors.json now describe one window on W 31st St, with the Corwin's broken red neon blinking through it. Any airshaft view in a scene uses a hallway window instead. The M8 "air shaft" roof gap is unrelated (it's between the W 38th St roofs) and stays.
 - **NPC memory barks (27 Nov 2026, sim 39af2cb via oversight):** `narrative/tools/memory_barks.py` adds `greet_known`, `antagonize` and `fear` to all 18 archetype pools (111 lines), tagged `recall`: helped, robbed, violence, or untagged for a familiar face. Each archetype has its own voice: the cop with his pension, the wholesaler's "mostly insured", the SRO tenant's hot plate. Adults only.
 - **E17 names (27 Nov):** Grand Central Terminal ("Grand Central" for short); **Chrysalis Building** (the Lexington & 42nd Art Deco tower; oversight's pick); Pershing Square stays real; Pan Amity Building. **Pre-ship USPTO list:** Chrysalis Building.
+- **"Insulted" memory (2 Dec 2026, oversight):** all 18 archetype pools get a cold `greet_known` line and a provoking `antagonize` line (36 lines) for NPCs who remember being mouthed off at. They're tagged `recall: insulted`, alias `antagonized`, so gameplay's existing value matches. Road rage and fender-bender pools were already delivered on 27 Nov. Pre-ship USPTO list still includes Pan Amity and Chrysalis Building.
+- **Grudge escalation (2 Dec 2026, oversight):** every archetype pool has a ladder of lines keyed by a `grudge` field (0–3):
+  - 0: `forgiven` (warm-up);
+  - 1: the cold `greet_known` (recall insulted);
+  - 2: the provoking `antagonize` (recall insulted);
+  - 3: `last_straw`, which leads to a shove.
+
+  36 new lines; sim wires the level.
+- **Vendor side quests as stranger stories (2 Dec 2026):** each quest now has a twist and a "vs" note:
+  - **The Sidewalk Wire:** Peppy's favour leads to Sully, a retired beat cop on a Bryant Park bench whom the carts feed. His word is what makes every vendor trust you.
+  - **Ten a Week:** the collector is Vito, Mama Lucchese's son-in-law, paying off Lonnie's crew. Tell her, pay his $200, or make him work the cart.
+  - **Whose Corner Is It?:** Cyrus and Dominick are estranged brothers fighting over their late father's corner. Find Pop's 1951 permit with both names on it, and they end up sharing one umbrella, "DOMINICK & CYRUS" (prompt queued).
+- **Four Pianos (oversight taste call, 2 Dec):** the movers are now a father and son, János (63) and Laci Tibor, so the game has only one brother story (Cyrus and Dominick).
+- **Foreshadowing cross-check (2 Dec):** `narrative/tools/build_foreshadow.py` writes `content/foreshadow.json`. Every side quest (0 uncovered) has at least one sign, prop or overheard line placed before the player meets it, each with an owner (engine, interiors, vehicles, sim or audio). There's also `barks.foreshadow`, 25 overheard lines keyed by quest. Six big arcs also get `state: after` entries for once the quest resolves (Commodore, Marquee Letters, Whose Corner, the Water-Tank love story, Mrs. Cho, the 3 A.M. Phone).
+- **Mission variety pass applied (2 Dec 2026, oversight "go"):** `narrative/tools/variety.py` is called from `conventions.apply`; to revert it, remove that one line. The changes:
+  - M7 is a comedy dinner (firefight cut).
+  - M10 is a dawn truck race (melee cut).
+  - M18 gets a brownout getaway (starting heat 2, dark signals).
+  - M19 is a shaft climb with no combat (new interior.corwin_elevator_shaft).
+  - M25 is quiet (firefight cut).
+  - M30 is a quiet resolution (defend cut).
+  - M15 (disguise) and M20 (stealth) are written as `gatedVariant`s; the current versions stay live until gameplay ships those verbs.
+  - Combat goes from 28 to 23 of 32 missions. There's a before/after table in MISSION_VARIETY.md.

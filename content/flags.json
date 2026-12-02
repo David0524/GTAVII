@@ -491,6 +491,97 @@
       ],
       "world": "Every street vendor becomes a contact: once per vendor per game hour they give police hints (posts, searches, roadblocks, stakeouts, cars) within 600 m, or a warning if a report matches the player.",
       "notes": "Gameplay b69b367."
+    },
+    {
+      "id": "flag.vito_told",
+      "setBy": [
+        "dlg.side_cart_racket_2"
+      ],
+      "readBy": [
+        "mission.side_vito_again"
+      ],
+      "world": "Vito confessed to Mama Lucchese; in Act 3 he thanks you.",
+      "notes": "Side follow-up (2 Dec 2026)."
+    },
+    {
+      "id": "flag.vito_paid",
+      "setBy": [
+        "dlg.side_cart_racket_2"
+      ],
+      "readBy": [
+        "mission.side_vito_again"
+      ],
+      "world": "You paid Vito's $200; he pays you back $40 at a time.",
+      "notes": "Side follow-up (2 Dec 2026)."
+    },
+    {
+      "id": "flag.vito_works",
+      "setBy": [
+        "dlg.side_cart_racket_2"
+      ],
+      "readBy": [
+        "mission.side_vito_again"
+      ],
+      "world": "Vito pushes Mama Lucchese's cart all summer; free ices.",
+      "notes": "Side follow-up (2 Dec 2026)."
+    },
+    {
+      "id": "flag.brothers_reunited",
+      "setBy": [
+        "dlg.side_permit_fight_3"
+      ],
+      "readBy": [
+        "trigger.amb_brothers_finale",
+        "vendor.brothers.umbrella"
+      ],
+      "world": "Cyrus and Dominick share one cart and umbrella; they appear in the Labor Day finale crowd.",
+      "notes": "Side follow-up (2 Dec 2026)."
+    },
+    {
+      "id": "flag.corwin_power_cut",
+      "setBy": [
+        "mission.rewiring o1"
+      ],
+      "readBy": [
+        "interiors (Corwin elevator mover, lobby notice)",
+        "engine (elevator)"
+      ],
+      "world": "The Corwin's power is cut (Prentiss): the elevator is dead and stalled at 3, and the 'ELEVATOR OUT OF ORDER' card goes up. Lights and fans are off upstairs.",
+      "notes": "Variety pass, 2 Dec 2026."
+    },
+    {
+      "id": "flag.corwin_power_restored",
+      "setBy": [
+        "mission.rewiring o2b"
+      ],
+      "readBy": [
+        "interiors (Corwin elevator mover, lobby notice)",
+        "engine (elevator)"
+      ],
+      "world": "Power back: the elevator works again and the card comes down. The elevator is dead only while corwin_power_cut is set and this flag isn't.",
+      "notes": "Variety pass, 2 Dec 2026."
+    },
+    {
+      "id": "flag.corner_cyrus",
+      "setBy": [
+        "dlg.side_permit_fight_1 (permit or seniority)"
+      ],
+      "readBy": [
+        "gameplay vendorPerks"
+      ],
+      "world": "Big Cyrus keeps the Herald Square corner; free franks at his cart.",
+      "notes": "2 Dec 2026."
+    },
+    {
+      "id": "flag.corner_dominick",
+      "setBy": [
+        "dlg.side_permit_fight_1 (the $5 choice)"
+      ],
+      "readBy": [
+        "gameplay vendorPerks"
+      ],
+      "world": "Dominick buys the corner; free franks at his cart.",
+      "notes": "2 Dec 2026."
     }
   ]
 }

@@ -37,6 +37,19 @@
       "type": "dialogue",
       "text": "Peppy trades a tip for a favour",
       "script": "dlg.side_vendor_tipsters_2"
+    },
+    {
+      "id": "o5",
+      "type": "goto",
+      "text": "A pretzel to the bench man, Bryant Park",
+      "to": "W 41st St & 6th Ave",
+      "radius": 20
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "The man on the bench used to be the wire",
+      "script": "dlg.side_vendor_tipsters_3"
     }
   ],
   "fail": [],
@@ -60,6 +73,8 @@
   "mobile": "No timers; tips refresh weekly.",
   "rank": 56,
   "slice": false,
+  "twist": "Peppy's favour is a pretzel for a man on a Bryant Park bench: Sully, a retired beat cop who ran this street for thirty years. The vendors feed him; he still sees everything. His blessing is what makes every cart trust you.",
+  "vsReference": "vs RDR2 strangers: small, human errands that reveal a hidden person behind a familiar face. Match: the bench man reframes the whole tipster network. Short of: no recurring visits with Sully. Plan: a weekly bench visit that refreshes the tips with a new story each time.",
   "durationMin": 12,
   "heat": 0,
   "discoveryNotify": "toast"

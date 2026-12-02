@@ -114,7 +114,39 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Save it. I'm calling a policeman."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You again. I haven't forgotten what you said.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Some nerve, showing your face after that mouth.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Fine. Water under the bridge. The Fifty-Ninth Street one.",
+      "grudge": 0
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "I've had it with you. Absolutely had it.",
+      "grudge": 3
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

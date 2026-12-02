@@ -206,7 +206,59 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "I'm reporting this to building security."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Oh. It's you. I'd rather not, thank you.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "I remember you. Rude then, rude now, I imagine.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "I suppose everyone's entitled to one bad day. Good morning.",
+      "grudge": 0
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "I have had it with you. I am done being polite.",
+      "grudge": 3
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "puzzled",
+      "text": "Hello? Is someone there? Mr. Lisle doesn't like the door open."
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "puzzled",
+      "text": "Was that the records room? Nobody's supposed to be in records."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "nervous",
+      "text": "I'm calling the guard. I'm calling the guard right now."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "nervous",
+      "text": "Mr. Varelas? Mr. Varelas, are you lost?"
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

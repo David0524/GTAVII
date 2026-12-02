@@ -852,6 +852,33 @@
       ],
       "usedBy": "respawn after death (barks.ambulance), side.baby_cab (Pennington General), loc.hospital",
       "note": "Built by interiors as a hero interior (invented hospital). Adults only."
+    },
+    {
+      "id": "interior.corwin_elevator_shaft",
+      "address": "W 31st St (Hotel Corwin), basement to machine room",
+      "facade": "interior",
+      "name": "Hotel Corwin: the dead elevator shaft",
+      "kind": "shaft",
+      "hours": [
+        "00:00",
+        "24:00"
+      ],
+      "parent": "interior.corwin_lobby",
+      "contains": [
+        "service ladder",
+        "stalled car at 3",
+        "cables",
+        "machine-room hatch",
+        "the main power panel"
+      ],
+      "markers": [
+        "tv.corwin_shaft_ladder",
+        "tv.corwin_car_roof",
+        "tv.corwin_shaft_upper",
+        "tv.corwin_machine_room"
+      ],
+      "usedBy": "mission.rewiring (M19 o2b, variety pass 2 Dec)",
+      "note": "Traversal set piece, no enemies: heat, dark, dust in the torch beam. Ties to the 'ELEVATOR OUT OF ORDER' lobby notice."
     }
   ]
 }

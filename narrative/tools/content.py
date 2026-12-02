@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 C = ROOT / "content"
 OBJ_TEXT_MAX, LINE_MAX, CHOICE_MAX, CHOICES_MAX = 40, 90, 40, 4
-OBJ_TYPES = {"goto", "enter_vehicle", "deliver", "follow", "enter_interior", "photo", "wait", "dialogue",
+OBJ_TYPES = {"rhythm", "stunt", "disguise", "sneak", "goto", "enter_vehicle", "deliver", "follow", "enter_interior", "photo", "wait", "dialogue",
              "escort", "switch_to", "evade", "combat", "chase"}  # brief contract + accepted engine responses (N4, N5) + request 8
 FAIL_TYPES = {"target_lost", "vehicle_destroyed", "timer", "spotted", "caught", "player_down", "busted", "essential_died"}
 LEADS = {"char.teddy_arce", "char.delphine_moore", "char.nick_varelas"}

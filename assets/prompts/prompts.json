@@ -2010,6 +2010,25 @@
       "status": "todo"
     },
     {
+      "id": "vendor.brothers.umbrella",
+      "file": "vendor_brothers_umbrella.png",
+      "owner": "narrative",
+      "use": "Whose Corner Is It? brothers ending: the shared umbrella (appears after side.permit_fight's reunion)",
+      "aspect": "2:1",
+      "size": "2048×1024",
+      "sizeFinal": false,
+      "prompt": "Create one flat panel of a street-vendor cart umbrella, half yellow-and-red stripes and half blue-and-white stripes sewn together down the middle, unrolled flat, with lettering along the scalloped edge. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no logos other than the exact text given, no modern materials. Muted, slightly sun-faded 1970s colour. EXACT TEXT: \"DOMINICK & CYRUS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
+      "text": "DOMINICK & CYRUS",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect",
+        "two stripe patterns sewn together",
+        "no real brand"
+      ],
+      "priority": 3,
+      "status": "todo"
+    },
+    {
       "id": "vendor.pennant",
       "file": "vendor_pennant.png",
       "owner": "narrative",

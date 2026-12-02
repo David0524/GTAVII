@@ -57,9 +57,9 @@ piece(7, "weather_prophet", "The Man Who Sells the Weather", "arc", [ANY], [1, 2
       "His readings become a free-roam forecast: bring him readings from three rooftop gauges and he tells you which blocks go dark next brownout (lets you prepare).",
       ["brownout", "rooftops", "calendar"], "Brownout warnings on the minimap; a barometer prop for a lead's home", "Short walks; no timers.", parts=3)
 piece(8, "four_pianos", "Four Pianos", "arc", [ANY], [1, 2, 3], "Walk-ups across the core; the Varelas apartment",
-      "Two brothers move pianos up tenement stairs for a living, and they're one man short and one rope old.",
+      "A father and son move pianos up tenement stairs for a living; the father's back is gone and the rope is older than the son.",
       "A physics-and-timing job on real stairwells: rope, landings, the piano swinging toward a window. The fourth piano is Nick's, sold in his Act 3 decline (if he sells).",
-      ["interiors (stairwells)", "physics props", "Nick's arc"], "$25 a piano; the brothers become muscle Nick can hire", "One held button with a rhythm prompt; generous timing.", parts=4)
+      ["interiors (stairwells)", "physics props", "Nick's arc"], "$25 a piano; the Tibors become muscle Nick can hire", "One held button with a rhythm prompt; generous timing.", parts=4)
 piece(9, "telegrams", "The Last Telegrams", "job", [ANY], [1, 2, 3], "A telegraph office on W 34th St (invented); deliveries across the core",
       "Telegraph messengers are a dying trade. The office needs someone fast, on foot or bike.",
       "Each telegram is a tiny story you see delivered (a death, a birth, a winning number). Choose whether to deliver bad news before or after the recipient's shift.",
@@ -119,8 +119,8 @@ piece(27, "monte", "Three-Card Monte", "encounter", [ANY], [1, 2, 3], "W 42nd St
       "Spot the shills (Read the Room tells), win once, or bust it and anger the crew. Delphine reads it instantly; Nick loses on purpose to buy information.",
       ["tells", "crews", "betting"], "Cash or information", "Tap-to-pick.")
 piece(28, "tar_beach", "Tar Beach Thief", "encounter", [ANY], [1, 2], "Roofs of the W 30s walk-ups", "Someone stole a radio off a tar beach while its owner sunbathed.",
-      "A rooftop chase across parapets and over planks between buildings; the thief drops into a stairwell (enterable).", ["rooftops", "chase", "interiors"], "$10 and a cold soda", "Jumps are auto-vaults.")
-piece(29, "lost_tourists", "Which Way's Up?", "encounter", [ANY], [1, 2, 3], "Herald Square, Penn Station exits", "A family from Ohio with a folded map.",
+      "A rooftop chase across parapets and planks. The thief is the sunbather's own husband, who can't stand the ballgame: return the radio, or broker a truce over which station plays (no station content shown; it's a marital comedy).", ["rooftops", "chase", "interiors"], "$10 and a cold soda", "Jumps are auto-vaults.")
+piece(29, "lost_tourists", "Which Way's Up?", "encounter", [ANY], [1, 2, 3], "Herald Square, Penn Station exits", "A couple from Ohio with a folded map.",
       "Reverse no-GPS: you give the directions as choices ('two blocks up, west side of Seventh'), and they walk it. Wrong directions show up later in the paper as a funny letter.",
       ["map knowledge", "dialogue"], "Small tip; map-knowledge stat", "Choice menu.")
 piece(30, "bryant_brawl", "Break It Up", "encounter", [ANY], [1, 2, 3], "Bryant Park benches", "Two men fight over a bench at dusk.", "Non-lethal takedowns, or talk them down, or let them fight and pick a winner (betting crowd).",
@@ -164,9 +164,9 @@ piece(43, "rizo_147", "RIZO 147", "arc", [D], [2, 3], "Subway cars, the passage,
       ["subway", "photo mode", "time of day"], "His piece on the Ticker's front page; a tag on a lead's home wall", "Train times on the HUD; auto-frame.", parts=3)
 piece(44, "water_tank_radio", "The Water-Tank Voice", "map", [ANY], [2, 3], "A rooftop water tank near W 36th St & 9th Ave",
       "Someone is living in a rooftop water tank, and leaving clues about the block on chalked rooftops.",
-      "A rooftop clue hunt across the walk-ups: read the chalk, climb the right stairwell, find the man in the tank and hear what he's seen from up there. (Reframed 26 Nov: no radio-station content, per the user.)",
+      "A rooftop clue hunt across the walk-ups: read the chalk, climb the right stairwell, and find not a watcher but a love story: an out-of-work set painter painting a giant mural on the inside of the tank for the woman across the air shaft, who has never seen him. Deliver his invitation, or don't. (Reframed 2 Dec: no shared shape with Sully; no radio content.)",
       ["rooftops", "interiors", "map discovery"], "A hidden rooftop place unlocked on the minimap", "Clues are large chalk marks; stairwells are enterable.")
-piece(45, "pigeon_bands", "Leg Bands", "collectible", [ANY], [1, 2, 3], "Pigeons across the core", "The Commodore's lost birds still wear his bands.", "Photograph 15 banded pigeons (ambient flocks); each band leads back to a part of his story.",
+piece(45, "pigeon_bands", "Leg Bands", "collectible", [ANY], [1, 2, 3], "Pigeons across the core", "The Commodore's lost birds still wear his bands.", "Photograph 15 banded pigeons (ambient flocks). The band numbers, read together, are a mystery, not a memoir: they map where the coop thief releases the stolen birds, and lead to who has been stealing them (ties into the Commodore arc and the Who Took the Champion? encounter).",
       ["photo mode", "pigeons"], "The Commodore's final race", "Bands are highlighted when the camera is up.")
 piece(46, "wanted_1971", "The Posters of '71", "collectible", [T], [2, 3], "Station-house corridors, post office walls", "Old wanted posters from 1971 are still pinned up.",
       "Collect 8. Together they show who was on the street the night of Mayhew's meet, adding lore to M25.", ["interiors", "Teddy's past"], "Lore; a hidden line in M25", "Tap to read.")

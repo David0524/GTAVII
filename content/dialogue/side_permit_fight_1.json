@@ -19,17 +19,45 @@
       "choices": [
         {
           "text": "Check the permit at the licence office.",
-          "goto": "l_permit"
+          "goto": "l_permit",
+          "setFlags": [
+            "flag.corner_cyrus"
+          ]
         },
         {
           "text": "Seniority wins. Thirty years is thirty.",
-          "goto": "l_old"
+          "goto": "l_old",
+          "setFlags": [
+            "flag.corner_cyrus"
+          ]
         },
         {
           "text": "Whoever pays me five bucks.",
-          "goto": "l_cash"
+          "goto": "l_cash",
+          "setFlags": [
+            "flag.corner_dominick"
+          ],
+          "money": 500
+        },
+        {
+          "text": "Ask why they hate each other.",
+          "goto": "l_pop"
         }
       ]
+    },
+    {
+      "id": "l_pop",
+      "speaker": "npc.cart_vendor",
+      "emotion": "bitter",
+      "text": "Why? Ask him. He's my brother. Pop's corner. Pop's permit. Pop's dead.",
+      "goto": "l_pop2"
+    },
+    {
+      "id": "l_pop2",
+      "speaker": "npc.cart_vendor",
+      "emotion": "bitter",
+      "text": "Pop had a permit from '51. Find it, and we'll see whose name is on it.",
+      "goto": "l_end"
     },
     {
       "id": "l_permit",
