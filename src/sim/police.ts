@@ -14,7 +14,7 @@
  */
 import { sampleAt } from './geom';
 import { LinkKind } from './laneFormat';
-import { considerContraflow } from './contraflow';
+import { considerContraflow, considerRam } from './contraflow';
 import type { SimCore, CopState, Vehicle, Ped, Actor } from './state';
 import { despawnVehicle, makeVehicle } from './traffic';
 import { despawnPed, setPedGoal, spawnPedNear } from './peds';
@@ -25,6 +25,8 @@ export type PoliceGoal =
   | { kind: 'search'; x: number; z: number; radius: number; maxSpeed?: number }
   | { kind: 'pursue'; target: string; maxSpeed?: number }
   | { kind: 'boxIn'; target: string; maxSpeed?: number }
+  /** PIT: tail the target and, when it's fast and the way is clear, drive into its rear quarter (contraflow.ts) */
+  | { kind: 'ram'; target: string; maxSpeed?: number }
   | { kind: 'roadblock'; x: number; z: number; yaw?: number; maxSpeed?: number };
 export interface PoliceView { id: number; kind: 'foot' | 'car'; x: number; z: number; yaw: number; speed: number; mode: string; siren: boolean; agentId: number }
 
@@ -200,7 +202,7 @@ function actorPos(S: SimCore, id: string | null): Actor | null {
   return S.actors.find((a) => a.id === id || (id === 'player' && a.kind === 'player')) ?? null;
 }
 function goalPoint(S: SimCore, c: CopState): [number, number] {
-  if ((c.mode === 'pursue' || c.mode === 'boxIn') && c.target) { const a = actorPos(S, c.target); if (a) return [a.x, a.z]; }
+  if ((c.mode === 'pursue' || c.mode === 'boxIn' || c.mode === 'ram') && c.target) { const a = actorPos(S, c.target); if (a) return [a.x, a.z]; }
   return [c.x, c.z];
 }
 function pickInRadius(S: SimCore, c: CopState, cx: number, cz: number) {
@@ -264,16 +266,17 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   const [gx, gz] = goalPoint(S, c);
   const d = Math.hypot(gx - v.x, gz - v.z);
   // speed: urgent with siren runs faster than traffic; maxSpeed caps (gameplay)
-  const base = c.mode === 'search' ? 0.6 : c.urgent || c.mode === 'pursue' || c.mode === 'boxIn' ? 1.35 : 0.95;
+  const base = c.mode === 'search' ? 0.6 : c.urgent || c.mode === 'pursue' || c.mode === 'boxIn' || c.mode === 'ram' ? 1.35 : 0.95;
   v.v0f = Math.min(base, c.maxSpeed / Math.max(1, L.speed));
   // stuck reporting
   c.stuckT = v.v < 0.3 ? c.stuckT + dt : 0;
   if (c.stuckT > 8) { c.stuckT = -20; S.emit('policeBlocked', { id: c.id }); }
   if (L.kind !== LinkKind.Lane) return false;
-  if (c.mode === 'pursue' || c.mode === 'boxIn') {
+  if (c.mode === 'pursue' || c.mode === 'boxIn' || c.mode === 'ram') {
     if (c.mode === 'boxIn' && d < 9 && v.v < 3) { v.state = 'boxIn'; v.dwell = Infinity; arrive(S, c); }
+    if (c.mode === 'ram' && c.target && considerRam(S, v, c.target)) return true;
     // siren pursuit only: a block against a one-way when the legal way round is much longer
-    if (c.mode === 'pursue' && c.siren && S.allowContraflow !== false && considerContraflow(S, v, gx, gz)) return true;
+    if ((c.mode === 'pursue' || c.mode === 'ram') && c.siren && S.allowContraflow !== false && considerContraflow(S, v, gx, gz)) return true;
     return false;
   }
   // close enough (goto): pull in right here
@@ -431,8 +434,8 @@ export function spawnPolice(S: SimCore, opts: { kind: 'foot' | 'car'; x: number;
 export function setCopGoal(S: SimCore, c: CopState, agent: Vehicle | Ped, goal: PoliceGoal) {
   c.arrived = false; c.route = []; c.stuckT = 0; c.minD = undefined; c.arriveR = undefined; c.goalGroup = undefined;
   c.maxSpeed = goal.maxSpeed ?? (c.kind === 'car' ? 20 : 4);
-  c.urgent = goal.kind === 'goto' ? !!goal.urgent : goal.kind === 'pursue' || goal.kind === 'boxIn' || goal.kind === 'roadblock';
-  c.target = goal.kind === 'pursue' || goal.kind === 'boxIn' ? goal.target : null;
+  c.urgent = goal.kind === 'goto' ? !!goal.urgent : goal.kind === 'pursue' || goal.kind === 'boxIn' || goal.kind === 'ram' || goal.kind === 'roadblock';
+  c.target = goal.kind === 'pursue' || goal.kind === 'boxIn' || goal.kind === 'ram' ? goal.target : null;
   c.mode = goal.kind;
   if (goal.kind === 'patrol') { c.cx = goal.around[0]; c.cz = goal.around[1]; c.radius = goal.radius; }
   else if (goal.kind === 'search') { c.cx = goal.x; c.cz = goal.z; c.radius = goal.radius; }
@@ -447,7 +450,7 @@ export function setCopGoal(S: SimCore, c: CopState, agent: Vehicle | Ped, goal: 
   } else {
     const p = agent as Ped;
     const speedCap = c.maxSpeed;
-    if (goal.kind === 'pursue') setPedGoal(S, p, { kind: 'follow', target: goal.target, maxSpeed: Math.min(speedCap, 5), urgent: true });
+    if (goal.kind === 'pursue' || goal.kind === 'ram') setPedGoal(S, p, { kind: 'follow', target: goal.target, maxSpeed: Math.min(speedCap, 5), urgent: true });
     else if (goal.kind === 'boxIn') setPedGoal(S, p, { kind: 'follow', target: goal.target, maxSpeed: Math.min(speedCap, 5), urgent: true });
     else if (goal.kind === 'goto' || goal.kind === 'roadblock') setPedGoal(S, p, { kind: 'goto', x: goal.x, z: goal.z, speed: Math.min(speedCap, c.urgent ? 3.4 : 1.4), urgent: c.urgent });
     else setPedGoal(S, p, null); // patrol/search pick points in policePedTick

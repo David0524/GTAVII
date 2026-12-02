@@ -144,3 +144,98 @@ function sampleLane(pts: ArrayLike<number>, cum: ArrayLike<number>, s: number, o
   const dx = bx - ax, dz = bz - az, d = Math.hypot(dx, dz) || 1;
   out[0] = ax + dx * t; out[1] = az + dz * t; out[2] = dx / d; out[3] = dz / d;
 }
+
+// ------------------------------------------------------------------ PIT ("ram" goal)
+/**
+ * A `ram` unit tails like `pursue`; when the target is fast (> 6 m/s), 8-22 m ahead on roughly the same line,
+ * and nothing else is between, it leaves its lane and drives for the target's rear quarter (state `ramming`),
+ * closing >= 3 m/s, angle 10-50 deg off his line. On contact: `policeRam {id, target, x, z, relSpeed, angleDeg, side}`
+ * (gameplay classifies pit / tbone / shunt; the spin is physics); then it rejoins the nearest lane. Gives up after
+ * 4 s, or if anything else gets in the way. One try per 10 s.
+ */
+export function considerRam(S: SimCore, v: Vehicle, target: string): boolean {
+  const c = v.cop!;
+  if ((c.ramCd ?? 0) > S.t || v.v < 5) return false;
+  const a = S.actors.find((x) => x.id === target); if (!a) return false;
+  const sp = Math.hypot(a.vx, a.vz); if (sp < 6) return false;
+  const tx = a.vx / sp, tz = a.vz / sp, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
+  if (tx * fx + tz * fz < 0.75) return false; // same way
+  const rx = a.x - v.x, rz = a.z - v.z, ahead = rx * fx + rz * fz, side = rx * fz - rz * fx;
+  if (ahead < 8 || ahead > 22 || Math.abs(side) > 4) return false;
+  if (blocked(S, v, a.x, a.z, target)) { c.ramCd = S.t + 2; return false; }
+  c.ramCd = S.t + 10;
+  occRemoveV(S, v);
+  v.state = 'ramming'; v.ram = { target, t: 0, side: side >= 0 ? 1 : -1 };
+  S.emit('policeRamStart', { id: v.id, target, x: v.x, z: v.z });
+  return true;
+}
+function blocked(S: SimCore, v: Vehicle, x: number, z: number, target: string): boolean {
+  let hit = false;
+  const dx = x - v.x, dz = z - v.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+  S.vGrid.query((v.x + x) / 2, (v.z + z) / 2, L / 2 + 4, (i) => {
+    const w = S.vehicles[i]; if (hit || !w || w === v || !w.alive) return;
+    const rx = w.x - v.x, rz = w.z - v.z, al = rx * ux + rz * uz, side = Math.abs(rx * uz - rz * ux);
+    if (al > 0 && al < L + 2 && side < (w.wid + v.wid) / 2 + 0.8) hit = true;
+  });
+  S.pGrid.query((v.x + x) / 2, (v.z + z) / 2, L / 2 + 3, (i) => { const p = S.peds[i]; if (p && p.onRoad) { const rx = p.x - v.x, rz = p.z - v.z, al = rx * ux + rz * uz, side = Math.abs(rx * uz - rz * ux); if (al > 0 && al < L && side < 2) hit = true; } });
+  void target;
+  return hit;
+}
+export function stepRam(S: SimCore, v: Vehicle, dt: number) {
+  const R = v.ram!, net = S.net;
+  R.t += dt;
+  const a = S.actors.find((x) => x.id === R.target);
+  const end = (why: string) => {
+    // rejoin the nearest lane running our way (keeping the sideways offset, which eases out)
+    let best = -1, bd = 3, bs = 0, blat = 0;
+    const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
+    for (const l of net.lanesNear(v.x, v.z, 6, new Set())) {
+      const L = net.g.links[l]; if (L.kind !== LinkKind.Lane) continue;
+      const o = [0, 0, 0, 0];
+      const pr = projectS(L.pts, net.cum[l], v.x, v.z, o);
+      if (o[2] * fx + o[3] * fz < 0.7) continue;
+      if (pr.d < bd) { bd = pr.d; best = l; bs = pr.s; blat = pr.lat; }
+    }
+    if (best < 0) { // no lane our way within 3 m yet: carry straight on (steering back to the road ahead) and try again
+      R.t = Math.min(R.t, 3.9); R.giveUp = true;
+      const fx2 = -Math.sin(v.yaw), fz2 = -Math.cos(v.yaw); v.x += fx2 * v.v * dt; v.z += fz2 * v.v * dt; v.v = Math.max(4, v.v - 4 * dt);
+      return;
+    }
+    v.ram = undefined;
+    v.link = best; v.s = Math.max(0.5, Math.min(net.len[best] - 0.5, bs)); v.lat = blat; v.latTarget = 0;
+    v.state = 'drive'; v.lcFrom = -1; v.lcT = 1; v.prevLink = -1; v.atLine = false;
+    occInsertV(S, v); chooseRouteFor(S, v);
+    S.emit('policeRamEnd', { id: v.id, why, rejoined: true });
+  };
+  if (!a || R.t > 4 || R.giveUp) return end(R.giveUp ? 'rejoin' : a ? 'timeout' : 'lost');
+  const sp = Math.hypot(a.vx, a.vz) || 0.01, tx = a.vx / sp, tz = a.vz / sp, nx = -tz, nz = tx; // his right = (-tz, tx)
+  // aim: his rear quarter on our side
+  const ax = a.x - tx * (a.radius + 0.6) + nx * R.side * 0.9, az = a.z - tz * (a.radius + 0.6) + nz * R.side * 0.9;
+  const dx = ax - v.x, dz = az - v.z, d = Math.hypot(dx, dz);
+  // steer (limited turn rate), keep 10-50 deg off his line
+  const want = Math.atan2(-dx, -dz);
+  let dy = want - v.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+  v.yaw += Math.max(-1.4 * dt, Math.min(1.4 * dt, dy));
+  const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
+  v.v = Math.min(sp + 5, Math.max(v.v, sp + 3));
+  // anything else in the way: abort
+  if (blocked(S, v, v.x + fx * 6, v.z + fz * 6, R.target)) return end('blocked');
+  v.x += fx * v.v * dt; v.z += fz * v.v * dt;
+  // contact: our nose reaches his rear quarter
+  if (d < v.len / 2 + 0.4) {
+    const ang = Math.acos(Math.max(-1, Math.min(1, fx * tx + fz * tz))) * 180 / Math.PI;
+    S.emit('policeRam', { id: v.id, target: R.target, x: (v.x + a.x) / 2, z: (v.z + a.z) / 2, relSpeed: +(v.v - (fx * a.vx + fz * a.vz)).toFixed(1), angleDeg: Math.round(ang), side: R.side > 0 ? 'right' : 'left' });
+    v.v = Math.max(0, sp - 2);
+    return end('contact');
+  }
+}
+function projectS(pts: Float32Array, cum: ArrayLike<number>, x: number, z: number, o: number[]) {
+  let bd = Infinity, bs = 0, blat = 0;
+  for (let i = 0; i + 3 < pts.length; i += 2) {
+    const ax = pts[i], az = pts[i + 1], dx = pts[i + 2] - ax, dz = pts[i + 3] - az, L2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
+    const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz);
+    if (d < bd) { bd = d; const L = Math.sqrt(L2); bs = cum[i / 2] + t * L; o[2] = dx / L; o[3] = dz / L; blat = (x - px) * (-dz / L) + (z - pz) * (dx / L); }
+  }
+  return { d: bd, s: bs, lat: blat };
+}

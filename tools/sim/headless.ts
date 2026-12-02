@@ -199,7 +199,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       const L = g.links[v.link];
       // roadway + lane band
       if (inside(v.x, v.z) && !onRoad.has(v.x, v.z)) note('vehOffRoad', `#${v.id} ${v.kind} at ${v.x.toFixed(1)},${v.z.toFixed(1)} link ${v.link}`);
-      if (v.state === 'contraflow') continue; // a siren pursuit's wrong-way run is off the lane graph on purpose (overlaps still checked)
+      if (v.state === 'contraflow' || v.state === 'ramming') continue; // a siren pursuit's wrong-way run / PIT run is off the lane graph on purpose (overlaps still checked)
       const pr = projectOnPoly(L.pts, v.x, v.z);
       // (long vehicles: the pose is the chord between axle points ±0.35 len, which cuts inside the lane line where
       //  the path bends between links)
@@ -436,7 +436,7 @@ async function main() {
   }
   // wrong-way runs in siren pursuits: the same chases with and without; the tail must close up and nothing may overlap
   {
-    const chase = async (allow: boolean, run: number) => {
+    const chase = async (allow: boolean, run: number, goalKind: 'pursue' | 'ram' = 'pursue') => {
       const sim = new Simulation({ seed: SEED + run, maxVehicles: 120, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(14 * 60 + 30);
       sim.debugAgents().core.allowContraflow = allow;
       const net = sim.network, g = net.g;
@@ -448,9 +448,9 @@ async function main() {
       for (let k = 0; k < 8 / SIM_DT; k++) { sampleAt(g.links[carL].pts, net.cum[carL], carS, o); sim.setExternalActors([{ id: 'player', x: o[0], z: o[1], vx: 0, vz: 0, radius: 1.2, kind: 'vehicle' }]); sim.update(SIM_DT, { x: o[0], z: o[1] }); }
       const b = [0, 0, 0, 0]; sampleAt(g.links[carL].pts, net.cum[carL], carS - 35, b);
       const id = sim.spawnPolice({ kind: 'car', x: b[0], z: b[1], siren: true }); if (id < 0) return null;
-      sim.setPoliceGoal(id, { kind: 'pursue', target: 'player' });
-      let sum = 0, n = 0, runs = 0, overlaps = 0;
-      sim.on('policeWrongWay', () => runs++);
+      sim.setPoliceGoal(id, { kind: goalKind, target: 'player' });
+      let sum = 0, n = 0, runs = 0, overlaps = 0, rams = 0, ramTries = 0;
+      sim.on('policeWrongWay', () => runs++); sim.on('policeRam', () => rams++); sim.on('policeRamStart', () => ramTries++);
       for (let k = 0; k < 120 / SIM_DT; k++) {
         carS += 11 * SIM_DT;
         while (carS > net.len[carL]) { carS -= net.len[carL]; const L = g.links[carL]; const c = L.kind === LinkKind.Lane ? L.next[(turn = (turn * 1103515245 + 12345) >>> 0) % L.next.length] : L.next[0]; if (c === undefined) { carS = net.len[carL]; break; } carL = c; }
@@ -459,9 +459,9 @@ async function main() {
         sim.setView(o[0], o[1], o[2], o[3]); sim.update(SIM_DT, { x: o[0], z: o[1] });
         const pc = sim.debugAgents().vehicles.find((v) => v.id === sim.police.find((q) => q.id === id)?.agentId) ?? sim.debugAgents().vehicles.find((v) => v.cop?.id === id);
         if (pc && k > 20 / SIM_DT) { sum += Math.hypot(pc.x - o[0], pc.z - o[1]); n++; }
-        if (k % 15 === 0 && pc && pc.state === 'contraflow') for (const w of sim.debugAgents().vehicles) if (w !== pc && Math.hypot(w.x - pc.x, w.z - pc.z) < (w.len + pc.len) / 2 && obbOverlap(w, pc, 0.3)) overlaps++;
+        if (k % 15 === 0 && pc && (pc.state === 'contraflow' || pc.state === 'ramming')) for (const w of sim.debugAgents().vehicles) if (w !== pc && Math.hypot(w.x - pc.x, w.z - pc.z) < (w.len + pc.len) / 2 && obbOverlap(w, pc, 0.3)) overlaps++;
       }
-      return { meanGap: n ? sum / n : Infinity, runs, overlaps };
+      return { meanGap: n ? sum / n : Infinity, runs, overlaps, rams, ramTries };
     };
     const rows: any[] = []; let before = 0, after = 0, wrongWays = 0, overlaps = 0, nOk = 0;
     for (let run = 0; run < 6; run++) {
@@ -472,6 +472,11 @@ async function main() {
     }
     report.wrongWay = { runs: rows, meanGapLegal: +(before / Math.max(1, nOk)).toFixed(1), meanGapWrongWay: +(after / Math.max(1, nOk)).toFixed(1), wrongWayRuns: wrongWays, overlaps };
     if (!wrongWays || overlaps || after > before * 1.05) problems.push(`wrong-way pursuit: ${JSON.stringify(report.wrongWay)}`);
+    // PIT: the same chases with a `ram` goal: contacts happen, nothing else is hit
+    let rams = 0, tries = 0, rOver = 0;
+    for (let run = 0; run < 6; run++) { const r = await chase(true, run, 'ram'); if (r) { rams += r.rams; tries += r.ramTries; rOver += r.overlaps; } }
+    report.ram = { tries, contacts: rams, overlaps: rOver };
+    if (!rams || rOver) problems.push(`ram: ${JSON.stringify(report.ram)}`);
   }
   // pigeons: coop flocks flown over the roofs in the morning; banded birds on the West Side 29th-38th (foreshadow)
   {

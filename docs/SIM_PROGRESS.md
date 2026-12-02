@@ -691,6 +691,18 @@ Nothing in view is thinned.
 - **Test:** dawn in the Garment District has a coffee van (with sales) and no parked car under it.
 - **vs GTA V / VI / RDR2:** GTA V's food carts are static props with a buy prompt. RDR2's stores and camp vendors keep hours. Ours keep hours, arrive and leave, queue, and react, and the coffee van serves the garment workers at dawn.
 
+## PIT runs (`ram` goal; gameplay's pursuit role)
+- **Behaviour:** `setPoliceGoal(id, {kind:'ram', target})` tails like `pursue`, wrong-way runs included.
+  - Trigger: the target is fast (> 6 m/s), 8–22 m ahead on roughly the same line (heading within about 40°), and nothing else (cars, people in the road) is between. One try per 10 s.
+  - The car then leaves its lane (state `ramming`) and drives for the target's rear quarter on its own side. Its turn rate is limited, so it comes in at a shallow angle, closing at 3–5 m/s.
+- **Events:**
+  - `policeRamStart`.
+  - On contact, `policeRam {id, target, x, z, relSpeed, angleDeg, side}`. Gameplay's carCollision classifies it; the spin is physics.
+  - `policeRamEnd {why: contact | timeout | blocked | lost | rejoin}`.
+- **Rejoining:** the car rejoins the nearest lane running its way, keeping its true sideways offset (which eases out), so there's no teleport. It gives up after 4 s, or the moment anything else gets in the way.
+- **Test:** 6 chases with `ram`. Seeds 1974 and 7: 1 try → 1 contact each, 0 overlaps with traffic. My kinematic target rarely lets the unit get close; gameplay's pursuitHeadless gives real counts.
+- **vs GTA V / VI / RDR2:** GTA V's cops PIT freely. Ours only when the way is clear and the suspect is fast, then back into the lane: a 1974 radio car's desperate move, not a routine one.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

@@ -37,6 +37,8 @@ export interface Vehicle {
   why: string;
   /** wrong-way run in a siren pursuit (contraflow.ts) */
   contra?: import('./contraflow').Contra;
+  /** PIT run under way (contraflow.ts) */
+  ram?: { target: string; t: number; side: number; giveUp?: boolean };
   /** race pace (Simulation.setVehicleSpeedMul) */
   speedMul?: number;
   /** cached distance to the playable edge and when to refresh it */
@@ -88,7 +90,9 @@ export interface CopState {
   minD?: number;
   /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
   goalGroup?: number;
-  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'roadblock' | 'idle';
+  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle';
+  /** ram: earliest next attempt */
+  ramCd?: number;
   x: number; z: number; cx: number; cz: number; radius: number; yaw: number; target: string | null; urgent: boolean; siren: boolean; maxSpeed: number;
   route: number[]; arrived: boolean; stuckT: number; blockIds: number;
   /** passed the scene at speed with no room on that block: pull in on the next one */
