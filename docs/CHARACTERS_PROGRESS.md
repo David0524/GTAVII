@@ -1683,3 +1683,21 @@ delphine:act3    mh_delphine_suit
 **Lapel free-edge shading:** edges are now keyed by position, not vertex index. A UV seam inside a lapel splits its vertices, and an index-keyed edge there counted once and read as the dark free edge.
 
 **Delphine's camel lapel:** her trench has no lapel tags, so the shading never applied to it. At the current build the close-up shows no smudges; the earlier ones went with the vcol / hole-rule fixes (board 64).
+
+### Procedural cloth and skin bump: the same TSL no-op, fixed (2026-12-02)
+**Problem:** `characterMaterial()` (procedural garments, body skin, leather) used TSL's `bumpMap(h)`. That differentiates by re-sampling texture nodes at offset UVs, so the procedural height (noise, attribute creases, triplanar swatches) gave almost no relief. It was the same finding as the kits.
+
+**Fix:**
+- The surface-gradient (Mikkelsen) bump from screen-space derivatives of the height, as in `build/rbGarment.ts`.
+- Each high-frequency term fades by pixel footprint (`fwidth(p)`) so nothing sparkles at distance: pores at 1600/m, cloth noise at 300/m, the swatch detail, and leather grain.
+- The cloth bump scale is halved to 0.00035; at full strength the close-up weave read coarse.
+- `?oldbump=1` in the test scenes renders the old path for A/B.
+
+**Checked (lineup, 4 crowd people):**
+- Close-up (1.3 m): visible knit and twill relief where it was flat.
+- At 3.2 m: slightly more texture.
+- At 7 m: a mean pixel difference of 0.07/255 versus before, so no sparkle.
+
+**Seen in the same shots and still open (procedural crowd garments, not kits):**
+- Dark wedges at a tucked shirt's hem.
+- A beige gap between a shirt and jeans at the belly.
