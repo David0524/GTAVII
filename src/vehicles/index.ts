@@ -15,7 +15,7 @@
 import type RAPIER from './rapier';
 import type * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
-import { getAsset, variantOf } from './assets';
+import { getAsset, variantOf, setHeroDensity } from './assets';
 import { Vehicle, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
 import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
@@ -44,6 +44,8 @@ export { setHandlingPreset, handlingPreset, setClassScale, classScales, HANDLING
 export { MODS, MOD_BY_ID, modsFor, withMod, moddedVariant, type ModDef, type ModSlot } from './mods';
 export { colourName } from './Vehicle';
 export { createStaticCar, type StaticCarOptions } from './staticCar';
+export { setHeroDensity } from './assets';
+export { textureTier } from './gen/materials';
 export { StreetProps, type StreetPropKind, type StreetPropOptions } from './props/streetProps';
 export { type VendorDressing } from './props/vendorModels';
 export { VendorProps, type VendorView, type CartHitEvent, type CartTippedEvent, type CartMovedEvent } from './props/VendorProps';
@@ -89,6 +91,8 @@ export interface VehicleFactory {
 
 export function createVehicleFactory(opts: { quality: Quality }): VehicleFactory {
   const q = opts.quality;
+  // ultra = the close-up tier: denser hero meshes (and the 2048² CC0 maps, picked by the first ultra material set)
+  setHeroDensity(q === 'ultra' ? 2 : 1);
   return {
     models: [...MODELS.map((m) => ({ id: m.id, class: m.cls as string, displayName: m.displayName })), ...BIKES.map((b) => ({ id: b.id, class: b.cls as string, displayName: b.displayName }))],
     ready: loadDecalFonts(),

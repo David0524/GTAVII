@@ -91,7 +91,11 @@ export function getAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitewall'
 
 const heroCache = new Map<string, GeneratedModel>();
 type TrimKey = Pick<Variant, 'vinyl' | 'whitewall' | 'wheelStyle'>;
-const heroKey = (spec: ModelSpec, v: TrimKey) => `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}`;
+let heroDensity = 1;
+/** Hero mesh density: 1 standard, 2 close-up tier (ultra quality; photo mode / cutscenes). New hero meshes only. */
+export function setHeroDensity(n: 1 | 2) { heroDensity = n; }
+export function heroDensityLevel() { return heroDensity; }
+const heroKey = (spec: ModelSpec, v: TrimKey) => `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}|h${heroDensity}`;
 
 // ---- worker pipeline: hero meshes are built off the main thread, never during a frame
 let worker: Worker | null | undefined;
@@ -129,7 +133,7 @@ export function requestHeroModel(spec: ModelSpec, v: TrimKey): Promise<Generated
   if (p) return p;
   const w = heroWorker();
   p = new Promise<GeneratedModel>((resolve, reject) => {
-    if (w) { waiters.set(key, { resolve, reject }); w.postMessage({ key, specId: spec.id, v: { vinyl: v.vinyl, whitewall: v.whitewall, wheelStyle: v.wheelStyle } }); }
+    if (w) { waiters.set(key, { resolve, reject }); w.postMessage({ key, specId: spec.id, v: { vinyl: v.vinyl, whitewall: v.whitewall, wheelStyle: v.wheelStyle }, heroSub: heroDensity }); }
     else {
       const run = () => { try { resolve(getHeroModel(spec, v)); } catch (e) { reject(e); } };
       const ric = (globalThis as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
@@ -145,7 +149,7 @@ export function getHeroModel(spec: ModelSpec, v: TrimKey): GeneratedModel {
   const key = heroKey(spec, v);
   let g = heroCache.get(key);
   if (g) return g;
-  g = generate(spec, { lod: 0, hero: true, ...v });
+  g = generate(spec, { lod: 0, hero: true, heroSub: heroDensity, ...v });
   addDamageMorphs(g.body, g, strHash(spec.id) % 97);
   if (g.hood) addDamageMorphs(g.hood, g, strHash(spec.id) % 97);
   for (const bg of [g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);

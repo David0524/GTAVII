@@ -49,6 +49,8 @@ export interface GenOptions {
    * Only meaningful with lod 0.
    */
   hero?: boolean;
+  /** Hero subdivision level: 1 = standard hero (~40k tris), 2 = close-up tier (ultra: denser curvature, 64-segment wheels). */
+  heroSub?: number;
 }
 
 /** A door cut out of the body: side, z span, hinge point (body space), its own geometry. */
@@ -60,7 +62,7 @@ interface Section { s: number; side: V3[]; top: V3[]; under: [V3, V3] }
 export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const b = new GeoBuilder();
   const hoodB = new GeoBuilder();
-  if (o.hero) { b.sub = hoodB.sub = 1; b.tubeSegs = hoodB.tubeSegs = 6; }
+  if (o.hero) { b.sub = hoodB.sub = o.heroSub ?? 1; b.tubeSegs = hoodB.tubeSegs = 6 + 2 * ((o.heroSub ?? 1) - 1); }
   const lod = o.lod;
   const mid = sMid(m);
   const Z = (s: number) => s - mid;
@@ -331,7 +333,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const lastCargo = bodies.length ? bodies[bodies.length - 1] : null;
   // LOD0 bumpers are their own meshes, so they can sag and come off; LOD1 keeps them in the body
   const bumpFB = lod === 0 ? new GeoBuilder() : b, bumpRB = lod === 0 ? new GeoBuilder() : b;
-  if (o.hero) { bumpFB.sub = bumpRB.sub = 1; bumpFB.tubeSegs = bumpRB.tubeSegs = 6; }
+  if (o.hero) { bumpFB.sub = bumpRB.sub = o.heroSub ?? 1; bumpFB.tubeSegs = bumpRB.tubeSegs = 6 + 2 * ((o.heroSub ?? 1) - 1); }
   bumper(bumpFB, m.bumper, 'front', m, Z, halfW, lod);
   bumper(bumpRB, m.rearBumper ?? m.bumper, 'rear', m, Z, halfW, lod, lastCargo ? { s: lastCargo.s1, hw: lastCargo.hw } : undefined);
 
@@ -1152,7 +1154,7 @@ function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'f
 function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry {
   const b = new GeoBuilder();
   const R = m.wheelR, w = m.tireW;
-  const segs = o.hero ? 48 : o.lod === 0 ? 18 : 10;
+  const segs = o.hero ? ((o.heroSub ?? 1) > 1 ? 64 : 48) : o.lod === 0 ? 18 : 10;
   if (o.hero) return heroWheel(b, m, o, side, segs);
   const rim = R * (m.cls === 'bus' || m.cls === 'boxtruck' || m.cls === 'garbage' ? 0.56 : 0.62);
   const mir = side < 0;

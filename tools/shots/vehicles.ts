@@ -482,6 +482,35 @@ async function main() {
       console.log('doors', report.doors);
     }
 
+    // ------------------------------------------------------------------ close-up tier: high (512² maps, standard hero) vs ultra (2048² maps, flake map, denser hero)
+    if (only.has('closeup')) {
+      const cs: Buffer[] = [], cl: string[] = [];
+      const views: [string, number[], number[], number][] = [
+        ['front fender and wheel', [1.6, 0.9, -1.0], [0.4, 0.45, -1.9], 30],
+        ['driver seat and dash through the open door', [-2.0, 1.15, -0.2], [-0.2, 0.7, -0.6], 44],
+        ['metallic flake on the hood, grazing light', [0.9, 1.15, -2.6], [0.0, 0.9, -1.4], 26],
+      ];
+      for (const q of ['high', 'ultra']) {
+        await open(page, `mode=turntable&quality=${q}`);
+        const info = await page.evaluate(async () => {
+          const V = window.__VEH; let mv = 6; for (let n = 0; n < 200; n++) { const vv = V.variantOf('tiverton', n); if (vv.metallic && vv.wear.age < 0.3 && !vv.wear.mismatch) { mv = n; break; } } V.setModel('tiverton', mv, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.8);
+          V.setHeroRing(true); await V.heroReady(); V.player.setDoor('driver', 1); V.simulate(1.2);
+          const v = V.player; let tris = 0; v.object.traverse((m: any) => { if (m.isMesh && m.visible && m.geometry.index) tris += m.geometry.index.count / 3; });
+          return { tris: Math.round(tris), hero: v.isHero };
+        });
+        for (const [label, c, t, fov] of views) {
+          await page.evaluate(([c, t, fov]: [number[], number[], number]) => {
+            const V = window.__VEH, o = V.player.object, g = V.player.asset.lod0, zc = (g.minZ + g.maxZ) / 2; o.updateMatrixWorld();
+            const C = o.localToWorld(new o.position.constructor(c[0], c[1], c[2] + zc)), T = o.localToWorld(new o.position.constructor(t[0], t[1], t[2] + zc));
+            V.setCamera(C.x, C.y, C.z, T.x, T.y, T.z, fov);
+          }, [c, t, fov] as [number[], number[], number]);
+          cs.push(await snap(page)); cl.push(`${q}: ${label} (hero ${info.hero ? 'on' : 'off'}, ${(info.tris / 1000).toFixed(0)}k tris visible set)`);
+        }
+      }
+      // order: high | ultra side by side per view
+      await sheet(page, [cs[0], cs[3], cs[1], cs[4], cs[2], cs[5]], 2, 700, 400, 'closeup_tiers.jpg', [cl[0], cl[3], cl[1], cl[4], cl[2], cl[5]]);
+    }
+
     // ------------------------------------------------------------------ lights that light: beacons sweeping the street, wet-road streaks
     if (only.has('nightlights')) {
       await open(page, 'mode=drive&quality=high&night=1');

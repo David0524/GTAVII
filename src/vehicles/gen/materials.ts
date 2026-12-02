@@ -96,9 +96,12 @@ export function withLodMask<T extends THREE.Material>(m: T): T {
  */
 type TexKey = 'rubberH' | 'rubberR' | 'leatherH' | 'leatherR' | 'metalR' | 'grime';
 let TEX: Record<TexKey, THREE.Texture> | null = null;
+/** Texture tier: '512' (default) or '2k' (ultra quality: the 2048² versions in public/vehicles/tex2k). */
+let texTier: '512' | '2k' = '512';
+export function textureTier() { return texTier; }
 function cc0(): Record<TexKey, THREE.Texture> {
   if (TEX) return TEX;
-  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + 'vehicles/tex/';
+  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + (texTier === '2k' ? 'vehicles/tex2k/' : 'vehicles/tex/');
   const L = new THREE.TextureLoader();
   const ld = (f: string) => { const t = L.load(base + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t; };
   TEX = { rubberH: ld('rubber_h.jpg'), rubberR: ld('rubber_r.jpg'), leatherH: ld('leather_h.jpg'), leatherR: ld('leather_r.jpg'), metalR: ld('metal_r.jpg'), grime: ld('grime.jpg') };
@@ -109,6 +112,30 @@ const tri = (k: TexKey, scale: number): N => (triplanarTexture(texture(cc0()[k])
 
 /** Fades high-frequency detail out with distance (it would only shimmer further away). */
 const near = (d0: number, d1: number): N => smoothstep(float(d1), float(d0), length(positionView));
+
+/**
+ * Metallic flake map for the 2k tier: 2048² of sparse flakes (about 7% coverage), each a few texels
+ * with its own brightness, so the sparkle breaks up like real aluminium flake under a clearcoat.
+ * Generated (ours, no licence); sampled triplanar in body space.
+ */
+let flakeTex: THREE.DataTexture | null = null;
+function flakeTexture() {
+  if (flakeTex) return flakeTex;
+  const N = 2048, d = new Uint8Array(N * N * 4);
+  let seed = 1234567;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const count = Math.floor(N * N * 0.018);
+  for (let k = 0; k < count; k++) {
+    const x = Math.floor(rnd() * N), y = Math.floor(rnd() * N), v = 80 + Math.floor(rnd() * 175), r = rnd() < 0.3 ? 2 : 1;
+    for (let dy = 0; dy < r; dy++) for (let dx = 0; dx < r; dx++) { const i = (((y + dy) % N) * N + ((x + dx) % N)) * 4; d[i] = Math.max(d[i], v); }
+  }
+  for (let i = 0; i < N * N; i++) d[i * 4 + 3] = 255;
+  flakeTex = new THREE.DataTexture(d, N, N);
+  // no mip averaging: sparse flakes would average to nothing; unfiltered sampling glitters like real flake
+  flakeTex.wrapS = flakeTex.wrapT = THREE.RepeatWrapping; flakeTex.generateMipmaps = false; flakeTex.minFilter = THREE.NearestFilter; flakeTex.magFilter = THREE.NearestFilter;
+  flakeTex.needsUpdate = true;
+  return flakeTex;
+}
 
 let shared: Partial<Record<Slot, THREE.Material>> & { _q?: Quality; tyre?: THREE.Material } = {};
 function sharedMats(q: Quality) {
@@ -188,6 +215,7 @@ function vinylMat(hex: number, scanned: boolean) {
 
 export function createMaterialSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; seeThroughGlass?: boolean; wear?: WearOptions }): MaterialSet {
   if (q === 'low') crossfade = false; // phones: no always-on discard
+  if (q === 'ultra' && !TEX) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
   const s = sharedMats(q);
   const u: MatUniforms = { dirt: uniform(o.dirt), wet: uniform(0), burnt: uniform(0), cracked: uniform(0), age: uniform(o.wear?.age ?? 0), rust: uniform(o.wear?.rust ?? 0), tint: uniform(0) };
   // arch lips (z, y, r, on) and rocker line, per car
@@ -261,7 +289,10 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     const pl: N = positionLocal;
     const rough0 = metallic ? 0.34 : 0.42;
     // metallic flake: sparse bright specks that lower the roughness (faded with distance)
-    const flake: N = metallic ? (smoothstep(float(0.55), float(0.8), mx_noise_float(pl.mul(700))) as N).mul(near(0.6, 5)) : float(0);
+    const flake: N = !metallic ? float(0)
+      : texTier === '2k' && physical
+        ? ((triplanarTexture(texture(flakeTexture()) as N, null, null, float(1.2)) as N).r as N).mul(2.2).mul(near(1.0, 7))
+        : (smoothstep(float(0.55), float(0.8), mx_noise_float(pl.mul(700))) as N).mul(near(0.6, 5));
     // wet: water darkens the paint and the dirt, the clearcoat sharpens, beads stand on the panels
     const upF: N = smoothstep(float(-0.2), float(0.8), normalWorld.y);
     const cells: N = mx_worley_noise_float(pl.mul(85));

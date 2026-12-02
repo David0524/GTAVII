@@ -566,6 +566,14 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     `LightCandidate` fields (head, rear, beacon) already describe each light.
 - **Static scenery car** (`factory.createStaticCar`) for interiors' lift: wheels on, hanging or off (bare drums),
   hood open, seeded wear, plates and lettering, no physics. Shot: `static_lift.jpg`.
+- **Close-up tier (ultra quality; "raise the hero-car tier"):**
+  - **Textures:** 2048² CC0 maps replace the 512² ones (tyres, vinyl and seat grain, chrome wear, grime).
+  - **Flake:** a generated 2048² metallic-flake map, sampled unfiltered so it glitters rather than averaging out.
+  - **Meshes:** denser hero meshes (`heroSub` 2: about 93k against 55k triangles, 64-segment wheels, built in the
+    worker in about 240 ms). `setHeroDensity`, `textureTier()`.
+  - **Shot:** `closeup_tiers.jpg`, high against ultra.
+  - **Still to do:** interior geometry. The seats and dash are still boxy; the 2k maps sharpen the grain but not the
+    shapes. Modelled bench seats, a dash with gauges and a door card are the next close-up step.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

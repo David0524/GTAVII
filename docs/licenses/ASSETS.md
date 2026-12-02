@@ -25,3 +25,10 @@ Optional credit (CC0 needs none): "Created using Rubber004, Leather026, Metal009
 SurfaceImperfections003 from ambientCG.com, licensed under CC0 1.0 Universal."
 
 Period photographs in `references/` are reference only (shape and colour) and are not shipped.
+
+### 2048² tier (ultra quality), added 2026-12-02
+Same four ambientCG assets, from their **2K-JPG** downloads (CC0 1.0, licence re-checked at https://docs.ambientcg.com/license/).
+Converted to greyscale and saved at JPEG q82 in `public/vehicles/tex2k/`: `rubber_h`, `rubber_r` (Rubber004 Displacement
+and Roughness), `leather_h`, `leather_r` (Leather026), `metal_r` (Metal009 Roughness) and `grime` (SurfaceImperfections003
+Color). Total about 4.6 MB, loaded only on ultra quality.
+The metallic-flake map for that tier is generated at runtime in `src/vehicles/gen/materials.ts`; it is ours and has no licence.
