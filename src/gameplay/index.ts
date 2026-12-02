@@ -20,7 +20,9 @@ import { Inventory } from './items/inventory';
 import { Shops } from './items/shop';
 import { Wardrobe } from './items/wardrobe';
 import { Phones } from './items/phone';
-import { Props, type PropType } from './props/props';
+import { Props, PROP_DEFS, type PropType } from './props/props';
+import { FurnitureStream, type FurnitureItem } from './props/furniture';
+import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
 import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor } from './combat/aim';
@@ -244,6 +246,8 @@ export class Gameplay {
     };
     this.reg = new Registry(content);
     if ((c as any).vendors) this.loadVendorContent((c as any).vendors);
+    // the city's street furniture (request 6), when the content loader found it: bound on the first update
+    const furn = (c as any).furniture; this.pendingFurniture = Array.isArray(furn) ? furn : Array.isArray(furn?.items) ? furn.items : null;
     this.budget = COMBAT_BUDGET[opts.quality] ?? COMBAT_BUDGET.high;
     this.world = new BoxWorld();
     this.inv = new Inventory(this.reg);
@@ -377,12 +381,40 @@ export class Gameplay {
   // ------------------------------------------------------------------ world setup (scene / engine)
   addProp(id: string, type: PropType, x: number, y: number, z: number, yaw = 0) {
     this.props.add({ id, type, x, y, z, yaw });
-    const d = this.props.boxes().find((b) => b.id === id)!;
+    const pd = PROP_DEFS[type], d = { id, c: [x, y + pd.half[1], z] as V3, h: pd.half, yaw, material: pd.material, enabled: true };
     this.world.add(d);
     if (type === 'call_box') this.witnesses.addPoint({ id, kind: 'callbox', x, z, broken: false });
     if (type === 'newsstand' || type === 'trash_can') this.fire.addFlammable(id, x, z, 'paper');
     if (type === 'phone_booth') { this.phones.add({ id, x, z, broken: false }); this.witnesses.addPoint({ id, kind: 'payphone', x, z, broken: false }); }
     if (type === 'newsstand' || type === 'mailbox' || type === 'phone_booth' || type === 'trash_can') this.cover.add({ id, c: [x, y + d.h[1], z], half: d.h as [number, number, number], yaw, height: type === 'newsstand' || type === 'phone_booth' ? 'high' : 'low' });
+  }
+  /** Remove a prop (streaming): its collider, cover, fuel. A broken call box or payphone comes back whole. */
+  removeProp(id: string) {
+    const p = this.props.list.get(id); if (!p) return false;
+    if (p.effect > 0 || this.fire.fuel.get(id)?.burning) return false; // a geyser or a fire plays out first
+    this.props.list.delete(id); this.world.remove?.(id); this.cover.remove(id); this.fire.fuel.delete(id);
+    if (p.type === 'call_box' || p.type === 'phone_booth') { this.witnesses.setBroken(id, false); this.phones.setBroken(id, false); }
+    return true;
+  }
+  /**
+   * The city's street furniture (public/data/furniture.json, `[type, x, z, yaw][]`). Call boxes and payphones
+   * become report points everywhere at once; the breakable props stream in around the player (props/furniture.ts).
+   * `ground` gives the street height (default: the shared terrain plus the curb).
+   */
+  bindFurniture(items: FurnitureItem[], ground: (x: number, z: number) => number = (x, z) => heightAt(x, z) + CURB_HEIGHT) {
+    this.furniture = new FurnitureStream(items); this.furnitureGround = ground;
+    for (const r of this.furniture.reportPoints()) this.addReportPoint({ id: r.id, kind: r.type === 'call_box' ? 'callbox' : 'payphone', x: r.x, z: r.z, broken: false });
+    if (this.player) this.streamFurniture(true);
+    return { reportPoints: this.furniture.reportPoints().length, props: this.furniture.specs.length };
+  }
+  private furniture: FurnitureStream | null = null;
+  private furnitureGround: (x: number, z: number) => number = () => 0;
+  private pendingFurniture: FurnitureItem[] | null = null;
+  private streamFurniture(force = false) {
+    const F = this.furniture, p = this.player; if (!F || !p) return;
+    const pos = p.position(), { add, drop } = F.update(pos[0], pos[2], force);
+    for (const id of drop) if (!this.removeProp(id)) F.live.add(id); // still busy: try again next rescan
+    for (const s of add) if (!this.props.list.has(s.id)) this.addProp(s.id, s.type, s.x, this.furnitureGround(s.x, s.z), s.z, s.yaw);
   }
   addReportPoint(p: ReportPoint) { this.witnesses.addPoint(p); if (p.kind === 'payphone') this.phones.add({ id: p.id, x: p.x, z: p.z, broken: p.broken }); }
   /** A static cover piece (stoop, planter, low wall, crate) with its collision box. */
@@ -1390,6 +1422,8 @@ export class Gameplay {
   update(dt: number) {
     if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); }
     this.updateGunner(dt);
+    if (this.pendingFurniture) { const f = this.pendingFurniture; this.pendingFurniture = null; this.bindFurniture(f); }
+    this.streamFurniture();
     const T0 = now();
     this.time += dt;
     const p = this.player;

@@ -268,3 +268,33 @@ Measured (`tools/gameplay/missionAudit.ts`): missions replaying more than 2 min 
 - **Story chases:** `g.setGunner({ id, weapon, skill })` while a companion rides with you, and `g.gunnerTarget(carOrActorId)`. Clear both with `setGunner(null)`.
 - **Vehicles' damage model:** listen for `tyreShot` and `notice {kind: 'engineHit'}`.
 - **Car-on-car contacts:** call `g.carCollision({ attacker, target, contact: 'rear_quarter' | 'rear' | 'side' | 'front', closing, angleDeg, targetSpeed })`. It returns the takedown (pit, tbone or shunt, with stall seconds) for the AI to play.
+
+## From gameplay: 23. Live-build smoke (engine 2eed931d): what is dead in the real game
+Measured by `tools/gameplay/liveSmoke.cjs` against `npm run build:fast` of engine 2eed931d at `?title=0`. Report: `docs/gameplay_live_smoke.md`. Each item names the place to fix and the gameplay call that already exists.
+
+**Fixed on gameplay's side, no engine change:** the police were dead city-wide. Nothing gave gameplay any call boxes or payphones, so witnesses had nowhere to report: 11 witnesses, 0 reports in 90 s. Gameplay's content loader now reads `data/furniture.json` itself, and `GameplayGlue` already passes the loader's output into `new Gameplay`. Live result: 410 report points; witness → call box → report in about 15 s; two units dispatched.
+
+Still dead, highest impact first:
+
+1. **Death and arrest outside a mission do nothing.**
+   - Where: `main.ts:333`, which only does `M.fail(...)`. In free roam the player stays where they fell, and custody never ends: `custodyView()` stays non-null for good.
+   - On `wasted`: teleport the player to `e.hospital` (it carries name and x/z). Advance the engine clock by `e.hoursLost`. Play the reel card from request 7 with `bill`, `paid`, `debt` and `writtenOff`. When `e.checkpoint` is true, offer **Retry** → `g.retryCheckpoint()`.
+   - On `arrested`: open a custody screen from `g.custodyView()`; each option is `{how, cents, ok}`, and choosing one calls `g.release(how)`.
+   - On `released`: teleport the player to `e.at` (the precinct desk) and advance the clock by `e.hoursLost`.
+2. **No shop can open.**
+   - Where: `host.shop` is `() => null` (`main.ts:504`). The UI's shop route opens the clothing store only if `host.shop(id)?.kind === 'clothes'` (`ui/index.ts:132`), so the clothing store is dead too, even though `host.clothing` is wired.
+   - Fix: map `g.reg.shops.get(id)`, which has `name` (already the brand name), `kind` and `stock`. Prices come from `g.shops.price(shop, item)` (cents).
+   - Buying: `g.shops.buy(lead, shop, item, qty)`, or `g.eatAt(shop, item)` at a diner counter. Live, `g.shops.buy` takes the money (20¢ coffee) and emits the receipt.
+3. **Receipts are never shown.** Every purchase emits `notice {kind: 'receipt', receipt}`, with the shop's brand name, lines, total, day and time. Nothing listens. Forward it to a UI receipt card (UI request).
+4. **Two cash figures disagree.**
+   - `host.party()` uses `l.money` (`main.ts:481`). Live it showed $40 while the wallet and the HUD showed $239.80. Use `cashOf(l.id, l.money)` there, as `inventory()` already does.
+   - Gameplay's `money` events (`{lead, delta, reason}`) aren't forwarded to `uiEvents.emit('money')`, so the HUD's cash-delta flash never plays.
+5. **Pockets are empty.** `inventory().items` is `[]` and the outfit is a placeholder. Map `g.inv.of(lead).items` (`[{id, qty}]`; names via `g.displayName(id, g.reg.items.get(id).name)`), and take the outfit from `g.closet` (worn look, and `hides` from its concealment).
+6. **Street furniture shows no damage.** Gameplay now owns breakable call boxes, payphones, hydrants and other props near the player. `propBroken {id, type}` and `geyser {id, on}` should hide or swap the matching `StreetFurniture` instance; the id is `furn.<type>.<index in furniture.json items>`.
+7. **The tuning panel never mounts in the real game.** `?gameplay=1` routes to the test scene (`main.ts:68`), so `&tune=1` never reaches the live build. Fix: `if (params.get('tune') === '1') import('./gameplay/scene/TuningPanel').then((m) => m.mountTuningPanel(gp.g, say))` once `gp` binds. `say` is any toast function.
+8. **Combat input is one verb deep.**
+   - `combat()` only ever calls `meleeAttack('light')`. A hold or second button should call `meleeAttack('heavy')`; the finisher slam needs it.
+   - Cover is enter and leave only. While in cover, stick left/right → `g.coverSlide(-1 | 1)`; the aim button pointed at another piece → `g.coverSwapTarget(move)`, then `g.takeCoverAt(pointId)`.
+9. **Cars are known to gameplay only once you take one.** `Driving.ts:128` registers a car on entry. Parked and traffic cars aren't cover and can't be shot (tyres, engine block), and there are no gunner targets. Register them as they stream in with `g.addCar(id, x, y, z, yaw, size)` (cover and ballistics) plus `g.cars.add({id, vclass, colour, …})`, as `Driving.ts` already does. This is the rest of request 22.
+
+Wired and working live: the wallet in the HUD and pockets; `g.shops.buy`; the clothing catalogue (28 pieces at Baxter & Lowe), with brands applied to shop names; the luxury goods and homes; the carjack, which picks its method through gameplay's theft rules; the stealth objectives, through `stealthFromObjective` / `interiorWatcher` (read in the code but not played: M15 and M20 can't be reached headless); and the garage and the permit desk host.

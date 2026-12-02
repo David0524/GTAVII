@@ -1205,3 +1205,12 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - the clean bench meets budgets with margin;
   - rare single-frame spikes (JIT/GC) are unexplained beyond that;
   - there's no phone measurement yet.
+
+## Live smoke of the real game, and street furniture (2026-12-02)
+- **The smoke.** Engine build 2eed931d, run headless by `tools/gameplay/liveSmoke.cjs`; report in `docs/gameplay_live_smoke.md`.
+  - The biggest find: the police were dead in the real game. Witnesses saw crimes but had no call box to run to.
+  - Fixed on gameplay's side: `loadNarrativeContent` reads `data/furniture.json`, and `Gameplay` binds it on its first update (`props/furniture.ts`, `bindFurniture`, `removeProp`).
+  - Call boxes and payphones (410) are report points city-wide. Breakable props and cover stream in within 150 m and drop past 210 m.
+  - Live: a report at ≤15 s, units at 30–45 s. Tests: `furniture.test.ts` (3). 272 pass in all.
+- **Still dead in the real game:** death and arrest (no hospital, custody or retry), shop screens, receipts, the lead-switch cash, the tuning panel, prop damage visuals, heavy melee and cover slide, and traffic cars. All are filed as engine request #23 with the exact calls.
+- **vs GTA V / RDR2:** both cut to the hospital or the station with the bill. Ours does the accounting but not the presentation until #23.1.
