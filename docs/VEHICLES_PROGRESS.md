@@ -669,12 +669,11 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     `repair()` restores stage, damage, zones, glass, lamps, detached parts, roof crush, engine and pull to new, with the
     doors on their hinges.
   - **Per-impact cost** (`stepMs`, the car's own update on the impact step; headless SwiftShader host CPU, so read it as
-    relative):
-    - Phone tier (morphs only): 0.4 to 1.4 ms per impact.
-    - Roof crush: 5.5 ms once (it clones the body geometry and recomputes normals).
-    - High tier (morphs plus local dents): 2.7 to 10 ms on the impact step.
-    - On a phone CPU, expect about three times that: the roof crush is about 15 to 20 ms once per rollover, and a normal
-      impact stays under 5 ms.
+    relative; it varies run to run, and the previous run gave 0.4 to 1.4 ms on the phone tier):
+    - This run, phone tier (morphs plus the roof crush): 1.0 to 4.4 ms on the impact step.
+    - This run, high tier (morphs plus local dents): 2.5 to 8 ms.
+    - On a phone CPU, expect two to three times the phone-tier figures: about 3 to 13 ms once, on the step of the
+      impact.
     - Next step if needed: spread the dent and normal recompute over two or three frames, and recompute normals only
       on the moved triangles.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
