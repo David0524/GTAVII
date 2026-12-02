@@ -850,7 +850,7 @@
         "TV",
         "locked drug-cabinet stash"
       ],
-      "usedBy": "respawn after death (barks.ambulance), side.baby_cab (Pennington General), loc.hospital",
+      "usedBy": "respawn after death (barks.ambulance), side.cardiac_fare (Pennington General), loc.hospital",
       "note": "Built by interiors as a hero interior (invented hospital). Adults only."
     },
     {
