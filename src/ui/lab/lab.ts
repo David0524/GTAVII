@@ -67,6 +67,15 @@ async function main() {
   // ?bg=frame: a clean captured game frame (tools/ui/frameCapture.ts) behind everything, to judge menus over the real world
   if (q.get('bg') === 'frame') { const b = document.getElementById('backdrop'); if (b) b.style.background = `#111 url(/shots/ui/frame_${innerWidth < 1000 ? 'phone' : 'desktop'}.png) center / cover`; }
   const screen = q.get('screen') ?? 'hud';
+  // ?combat=hit|kill|downed|hurt|stealth: one combat feedback state held for the screenshot rig
+  const combat = q.get('combat');
+  if (combat) setTimeout(() => {
+    const me = host.pos;
+    if (combat === 'stealth') host.stealthState = { active: true, meter: 0.62, state: 'curious', from: { id: 'npc.doorman', x: me.x + 20, z: me.z - 8 } };
+    else if (combat === 'hurt') { for (const [dx, dz] of [[12, 3], [-6, 14]]) host.emit('hit', { target: 'player', region: 'torso', damage: 18, byPlayer: false, onPlayer: true, from: { x: me.x + dx, z: me.z + dz } }); }
+    else if (combat === 'downedSelf') host.emit('combatNotice', { kind: 'downed', onPlayer: true });
+    else { const go = () => host.emit('hit', { target: 'npc.a', region: combat === 'head' ? 'head' : 'torso', damage: 40, byPlayer: true, onPlayer: false, killed: combat === 'kill', downed: combat === 'downed' }); go(); setInterval(go, 700); }
+  }, 600);
   const mEnd = q.get('mission');
   if (mEnd) setTimeout(() => host.emit('missionEnd', mEnd === 'fail'
     ? { result: 'failed', title: 'Walk with Me', reason: 'Mayhew got into a cab without you.' }

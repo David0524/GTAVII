@@ -298,3 +298,29 @@ body.u-modal .tc .tc-btn { opacity: .22 !important; }
 .u-elev .dir { color: var(--taxi); min-height: 1em; }
 .u-elev .big { font: 900 64px/1 var(--f-voice); letter-spacing: -.02em; color: var(--cream); font-variant-numeric: tabular-nums; }
 @media (max-height: 480px) { .u-elev svg { width: min(280px, 40vw); } .u-elev .big { font-size: 44px; } }
+/* combat feedback (CombatFeedback.ts): hairlines at the aim point, the three meaning colours, brief */
+.u-combat { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
+.cf-ticks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; --c: var(--cream); --r: 13px; }
+.cf-ticks i { position: absolute; width: 9px; height: 1.6px; background: var(--c); box-shadow: 0 0 2px rgba(0,0,0,.8); left: -4.5px; top: -.8px; }
+.cf-ticks i:nth-child(1) { transform: rotate(45deg) translateX(var(--r)); } .cf-ticks i:nth-child(2) { transform: rotate(135deg) translateX(var(--r)); }
+.cf-ticks i:nth-child(3) { transform: rotate(225deg) translateX(var(--r)); } .cf-ticks i:nth-child(4) { transform: rotate(315deg) translateX(var(--r)); }
+.cf-ticks.on { opacity: 1; }
+.cf-ticks.head { --r: 15px; } .cf-ticks.head i { width: 11px; }
+.cf-ticks.kill { --c: #e0634a; } .cf-ticks.kill.go { animation: cf-close .42s cubic-bezier(.2,.7,.1,1) forwards; }
+.cf-ticks.downed { --c: var(--taxi); }
+@keyframes cf-close { from { --r: 18px; } to { --r: 8px; opacity: 0; } }
+@property --r { syntax: '<length>'; inherits: true; initial-value: 13px; }
+.cf-arcs { position: absolute; inset: 0; display: grid; place-items: center; }
+.cf-hurt { position: absolute; width: min(78vh, 78vw); height: min(78vh, 78vw); overflow: visible; }
+.cf-hurt path { fill: none; stroke: #c8361f; stroke-width: 3.2; stroke-linecap: butt; filter: drop-shadow(0 0 4px rgba(200,54,31,.6)); }
+.cf-stealth { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; opacity: 0; transition: opacity .25s; display: grid; place-items: end center; }
+.cf-stealth.on { opacity: 1; }
+.cf-stealth svg { position: absolute; inset: 0; overflow: visible; transition: transform .2s; }
+.cf-stealth .track { fill: none; stroke: rgba(242,237,227,.18); stroke-width: 2; }
+.cf-stealth .fill { fill: none; stroke: var(--cream); stroke-width: 2.4; }
+.cf-stealth[data-state="curious"] .fill { stroke: var(--taxi); } .cf-stealth[data-state="searching"] .fill { stroke: #e8862a; } .cf-stealth[data-state="spotted"] .fill { stroke: #e0634a; }
+.cf-stealth .a-label { position: relative; top: 34px; color: var(--cream); text-shadow: 0 1px 3px #000; font-size: 10px; }
+.cf-stealth[data-state="spotted"] .a-label { color: #e0634a; }
+/* the player downed: the frame drains toward warm grey with a dark edge */
+body.u-downed #app canvas, body.u-downed canvas.t74-view { filter: saturate(.25) sepia(.25) brightness(.8); transition: filter .6s; }
+body.u-downed .u-combat::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(20,6,4,.65) 100%); }

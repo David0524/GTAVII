@@ -377,6 +377,9 @@ export class MockHost implements UiHost {
   // ---------------------------------------------------------------- touch (TOUCH_CONTROLS.md), scripted
   /** Lab only: lockables are given straight in screen px (z = 0) and project() passes them through. */
   touchMode: import('../../shared/uiHost').TouchMode = 'foot';
+  /** lab ?combat=1: a stealth view to show (null = none). */
+  stealthState: import('../../shared/uiHost').StealthView | null = null;
+  stealth() { return this.stealthState; }
   /** lab ?ctx=greet: the greet/antagonize context (alt verb on hold). */
   greet = false;
   touchLog: string[] = [];

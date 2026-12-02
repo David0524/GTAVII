@@ -96,7 +96,12 @@ export class TouchLayout {
     settings.subscribe((_s, k) => { if (/^touch|^steer|^fireMode|^aimAssist|^gyroAim|^autoAccelerate/.test(k)) this.applySettings(); });
     if (typeof DeviceOrientationEvent !== 'undefined') window.addEventListener('deviceorientation', (e) => { this.tilt = Math.max(-1, Math.min(1, (e.gamma ?? 0) / 28)); });
     this.setMode('foot', true);
+    // a jammed gun (gameplay notice 'jammed'): the Reload button says so until it's racked clear
+    const jam = (on: boolean) => { const b = this.els.get('reload'); if (!b) return; b.classList.toggle('jam', on); (b.firstElementChild as HTMLElement).innerHTML = on ? '<small>Jammed</small>Reload' : 'Reload'; };
+    host.on('combatNotice', (e) => { if (e.kind === 'jammed') jam(true); if (e.kind === 'cleared') jam(false); });
+    this.clearJam = () => jam(false);
   }
+  private clearJam: () => void = () => {};
 
   // ------------------------------------------------------------------ elements
   private build(d: Def) {
@@ -124,7 +129,7 @@ export class TouchLayout {
         case 'ctx':
           if (this.mode === 'drive') longTimer = window.setTimeout(() => { long = true; t?.horn?.(true); }, 450);
           // a context with an alt verb: hold for it (the ring fills over the hold), tap for the main one
-          else if (this.ctxAlt && t?.doAltContext) { el.classList.add('holding'); longTimer = window.setTimeout(() => { long = true; el.classList.remove('holding'); t.doAltContext!(); hap(); }, 450); }
+          else if (this.ctxAlt && t?.doAltContext) { el.classList.add('holding'); longTimer = window.setTimeout(() => { long = true; el.classList.remove('holding'); t.doAltContext!(); hap(); }, 400); }
           break;
       }
     });
@@ -147,7 +152,7 @@ export class TouchLayout {
         case 'steerL': this.arrows.l = false; break;
         case 'steerR': this.arrows.r = false; break;
         case 'weapon': if (!long && tap) t?.drawWeapon?.(); break;
-        case 'reload': { const dx = e.clientX - sx; if (Math.abs(dx) > 28) t?.swapWeapon?.(dx > 0 ? 1 : -1); else t?.reload?.(); hap(); break; }
+        case 'reload': { const dx = e.clientX - sx; if (Math.abs(dx) > 28) t?.swapWeapon?.(dx > 0 ? 1 : -1); else { t?.reload?.(); this.clearJam(); } hap(); break; }
         case 'cover': t?.coverOrRoll?.(this.moveDir()); break;
         case 'ctx': if (long) { if (this.mode === 'drive') t?.horn?.(false); } else if (t) t.doContext(this.moveDir()); else inp.tap('use'); if (!long) hap(); break;
         case 'menu': inp.tap('pause'); break;
@@ -218,12 +223,17 @@ export class TouchLayout {
       const dx = e.clientX - this.look.lx, dy = e.clientY - this.look.ly;
       this.look.moved += Math.hypot(dx, dy);
       const k = 0.006 * settings.get('touchLookSensitivity') * (this.mode === 'combat' ? settings.get('touchAimSensitivity') : this.mode === 'drive' ? settings.get('touchDriveLookSensitivity') : 1);
-      this.input.addLook(-dx * k, -dy * k);
+      // locked on: a vertical drag nudges the lock up to the head or down to the legs (never automatic; gameplay
+      // nudgeLock(dyPx since the drag began, negative = up)); horizontal still looks
+      const t = this.host.touch;
+      if (t?.nudgeLock && t.locked?.()) { t.nudgeLock(e.clientY - this.look.sy); this.input.addLook(-dx * k, 0); }
+      else this.input.addLook(-dx * k, -dy * k);
       this.look.lx = e.clientX; this.look.ly = e.clientY;
     });
     const end = (e: PointerEvent) => {
       if (e.pointerId !== this.look.id) return;
       this.look.id = -1;
+      this.host.touch?.releaseNudge?.();
       const t = this.host.touch; if (!t || this.mode !== 'combat') return;
       const dt = performance.now() - this.look.t0, dx = e.clientX - this.look.sx, dy = e.clientY - this.look.sy;
       if (dt < 260 && this.look.moved < 12) {
