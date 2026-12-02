@@ -63,7 +63,7 @@ F = {
  "marquee_letters": [("sign", "Velvet Moon marquee", "Gaps in the letter rows: 'VELV T MO N'", "engine", None)],
  "club_ious": [("prop", "The club's cash box", "A rubber-banded stack of IOUs in Delphine's ledger", "interiors", None)],
  "fire_escape_gardens": [("prop", "West Side fire escapes", "Tomato plants in coffee cans on fire escapes", "engine", None)],
- "collections_marked": [("bark", "Calloway's parked car: a tan sedan, engine off, 5th Ave & W 33rd St, east kerb", None, "audio", "Count the bills, Mr. Arce. Some of them count back.")],
+ "collections_marked": [("bark", "loc.calloway_car (a tan sedan, engine off, east kerb of 5th Ave, W 33rd–34th St)", None, "audio", "Count the bills, Mr. Arce. Some of them count back.")],
  "desk_requests": [("prop", "Corwin desk", "The desk bell, and a list of room numbers on the blotter", "interiors", None)],
  "brownout_relief": [("bark", "Brownout streets", None, "audio", "Ice! Who's got ice? The old folks on Thirty-First are cooking up there!")],
  "vendor_tipsters": [("bark", "Hot-dog carts", None, "audio", "Peppy knows everything. Peppy knows what you had for breakfast.")],

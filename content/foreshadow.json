@@ -453,7 +453,7 @@
       "quest": "mission.side_collections_marked",
       "state": "before",
       "kind": "bark",
-      "where": "Calloway's parked car: a tan sedan, engine off, 5th Ave & W 33rd St, east kerb",
+      "where": "loc.calloway_car (a tan sedan, engine off, east kerb of 5th Ave, W 33rd–34th St)",
       "owner": "audio",
       "bark": "barks.foreshadow",
       "context": "collections_marked"
