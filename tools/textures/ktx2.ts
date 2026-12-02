@@ -4,7 +4,9 @@
  *
  *   npx tsx tools/textures/ktx2.ts <list.json> [--tiers 512,1024,2048] [--force]
  *
- * list.json: [{ "src": "masters/brick_albedo.png", "out": "public/textures/brick_albedo", "kind": "color" }, ...]
+ * list.json: [{ "src": "masters/brick_albedo.png", "out": "public/textures/brick_albedo", "kind": "color", "hero"?: true }, ...]
+ *   Tier policy (repo size): colour 2K/1K/512; normal/data 1K/512 unless `hero: true` (cutscene faces and garments,
+ *   hero-car paint and interior). Masters stay out of git.
  *   kind 'color'  → ETC1S, sRGB transfer (albedo, emissive, decals): ~0.5–1 byte/px on the GPU
  *   kind 'normal' → UASTC + zstd, linear, normal-map mode (OpenGL +Y): ~1 byte/px, keeps the precision ETC1S loses
  *   kind 'data'   → UASTC + zstd, linear (ORM: R = AO, G = roughness, B = metalness; masks)
@@ -19,7 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { encodeToKTX2 } from 'ktx2-encoder';
 import { gpuBytes, type TextureKind } from '../../src/render/textureTiers';
 
-interface Entry { src: string; out: string; kind: TextureKind }
+interface Entry { src: string; out: string; kind: TextureKind; /** hero close-up surface: data maps may keep the 2K tier */ hero?: boolean }
 const args = process.argv.slice(2);
 const listFile = args.find((a) => !a.startsWith('--'));
 if (!listFile) { console.error('usage: tsx tools/textures/ktx2.ts <list.json> [--tiers 512,1024,2048] [--force]'); process.exit(2); }
@@ -50,7 +52,9 @@ for (const e of list) {
   const src = path.resolve(ROOT, e.src), out = path.resolve(ROOT, e.out);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const probe = decode(src, 1 << 16);
-  const tiers = TIERS.filter((t) => t <= Math.max(probe.srcW, probe.srcH) || t === TIERS[0]);
+  // repo-size policy (oversight 2026-12-02): colour up to 2K; normal/ORM capped at 1K unless the entry is a hero surface
+  const cap = e.kind !== 'color' && !e.hero ? 1024 : Infinity;
+  const tiers = TIERS.filter((t) => (t <= Math.max(probe.srcW, probe.srcH) && t <= cap) || t === TIERS[0]);
   const meta: { kind: TextureKind; tiers: number[]; bytes: Record<number, number>; gpuBytes: Record<number, number>; src: string; size: [number, number] } =
     { kind: e.kind, tiers: [], bytes: {}, gpuBytes: {}, src: e.src, size: [probe.srcW, probe.srcH] };
   for (const t of tiers) {

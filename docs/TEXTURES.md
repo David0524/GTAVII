@@ -14,7 +14,12 @@ npx tsx tools/textures/ktx2.ts list.json [--tiers 512,1024,2048] [--force]
 | `normal` (OpenGL +Y) | UASTC + zstd, normal-map mode | linear | ~5.3 MiB |
 | `data` (ORM: R = AO, G = roughness, B = metalness; masks) | UASTC + zstd | linear | ~5.3 MiB |
 
-For comparison, RGBA8 is ~21 MiB per 2K map. The encoder writes `<out>.<tier>.ktx2` for each tier up to the master's
+For comparison, RGBA8 is ~21 MiB per 2K map.
+
+**Tier policy (oversight 2026-12-02, repo size):** colour maps get 2K/1K/512; normal and data maps are capped at 1K/512.
+Full 2K data maps are only for hero close-up surfaces (cutscene faces and garments, hero-car paint and interior),
+case by case, with `"hero": true` on the entry. Masters stay out of git. A full-2K interiors set is ~12.9 MiB, so the
+20 sets would be ~260 MB; with the cap they're ~80 MB. The encoder writes `<out>.<tier>.ktx2` for each tier up to the master's
 size (it never upscales) and `<out>.json` (tiers, file bytes, GPU bytes). Images are flipped at encode time.
 
 ## Load (runtime)
