@@ -284,3 +284,17 @@ body.touch .t74-clock { right: calc(88px + var(--safe-r)) !important; top: calc(
 body.touch .t74-clock .time { font-size: 24px !important; }
 body.touch .u-cash { right: calc(88px + var(--safe-r)) !important; top: calc(64px + var(--safe-t)) !important; }
 body.u-modal .tc .tc-btn { opacity: .22 !important; }
+/* elevator floor indicator (ElevatorDial): over the engine's black fade, centred a little high */
+.u-elev { position: fixed; inset: 0; z-index: 41; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .25s cubic-bezier(.2,.7,.1,1); }
+.u-elev.on { opacity: 1; }
+.u-elev .dial { display: grid; justify-items: center; gap: 2px; transform: translateY(-4vh); }
+.u-elev svg { width: min(440px, 62vw); height: auto; overflow: visible; }
+.u-elev .arc { fill: none; stroke: rgba(242,237,227,.35); stroke-width: 1.2; }
+.u-elev .ticks line { stroke: rgba(242,237,227,.55); stroke-width: 1.2; }
+.u-elev .ticks text { fill: rgba(242,237,227,.72); font: 700 12px var(--f-cond); letter-spacing: .06em; text-anchor: middle; dominant-baseline: middle; }
+.u-elev .needle line { stroke: var(--taxi); stroke-width: 2.4; stroke-linecap: square; }
+.u-elev .needle rect { fill: var(--taxi); }
+.u-elev .read { display: grid; justify-items: center; gap: 4px; margin-top: -6px; }
+.u-elev .dir { color: var(--taxi); min-height: 1em; }
+.u-elev .big { font: 900 64px/1 var(--f-voice); letter-spacing: -.02em; color: var(--cream); font-variant-numeric: tabular-nums; }
+@media (max-height: 480px) { .u-elev svg { width: min(280px, 40vw); } .u-elev .big { font-size: 44px; } }
