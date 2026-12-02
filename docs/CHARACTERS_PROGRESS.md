@@ -786,6 +786,28 @@ Board: `shots/characters/47_ict_pool.jpg`, from `?characters=1&scene=rocketbox&p
 - No distance switch between Delphine's full and light meshes.
 - Only 10 identities.
 
+## Hand props for the vendor clips (oversight, item 2)
+
+Board: `shots/characters/57_vendor_props.jpg`. Top: the clips with their props. Bottom: close-ups of eating a frank, dealing cards and tossing the wrapper.
+
+**Props.** `Character.holdProp(kind)` now covers a frank in a bun (with mustard), a pretzel, a paper cup with a blue band, a crumpled wrapper, a shoe brush, cards, a notepad and the broom.
+- Each is a few primitives on the hand bone's knuckle frame.
+- Geometry and materials are built once per kind and shared by every holder.
+
+**Selection.** `CrowdRenderer` chooses the prop from the action and the sim's `carry` (`propFor`):
+
+| Action | Prop |
+|---|---|
+| `eat_walk`, `eat` | frank (a pretzel if the carry says so) |
+| `sip_walk` | cup |
+| `shine_shoes` | brush |
+| `deal_cards`, `monte_shuffle`, `play_cards` | cards |
+| `exchange_details` | notepad |
+| `sweep` | broom |
+| `toss_wrapper` | wrapper, held only while the one-shot plays |
+
+**vs GTA V.** Props in the near ring, as V does. Distant (baked) crowd figures still go without.
+
 ## Hair and collar redo (oversight review of boards 51 and 53: not accepted)
 
 Board: `shots/characters/56_hair_collar_redo.jpg`. Top: the review state. Middle: after. Bottom: medium shot of the leads at gameplay distance.

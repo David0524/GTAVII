@@ -17,7 +17,7 @@ import { Animator, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
-import { WeaponRig, handProp, aimBroom, type CoverState, type WeaponState } from './weaponRig';
+import { WeaponRig, handProp, aimBroom, type HandPropKind, type CoverState, type WeaponState } from './weaponRig';
 import type { WeaponKind } from './build/weapons';
 
 /** Gameplay weapon ids to mesh kinds (by name: snub, revolver, shotgun/coach/pump, sawn, smg/tommy, automatic/pistol). */
@@ -242,7 +242,7 @@ export class Character {
 
   // --- hand props for actions (near characters): a broom (sweep), a hand of cards, a notepad ----
   private prop: { kind: string; mesh: THREE.Object3D } | null = null;
-  holdProp(kind: 'broom' | 'cards' | 'notepad' | null) {
+  holdProp(kind: HandPropKind | null) {
     if ((this.prop?.kind ?? null) === kind) return;
     this.prop?.mesh.removeFromParent(); this.prop = null;
     if (!kind) return;

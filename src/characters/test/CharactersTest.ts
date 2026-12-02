@@ -14,7 +14,7 @@ import { normalGeometry, attribute, vec3, vec2, float, texture, uv } from 'three
 import { createRenderer } from '../../engine/renderer';
 import { createCharacterFactory, type CharacterFactory, type Character } from '../index';
 import { characterMaterial, surfaceNodes, skinMaps } from '../render/materials';
-import type { AgentView } from '../crowd/CrowdRenderer';
+import { propFor, type AgentView } from '../crowd/CrowdRenderer';
 import { hash2 } from '../util/rng';
 import { generateAppearance } from '../body/appearance';
 import { tintFor } from '../heads/rocketbox';
@@ -189,7 +189,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       const c = factory.spawn(world, { seed: num('seed', 7) * 101 + i * 13, archetype: `npc.${id}` });
       if (id === 'monte_lookout') c.animator.setIdle('idle_pockets');
       if (qp.has('anims') && clips[i]) void c.animator.play(clips[i], { loop: true, blendIn: 0.01 }).catch(() => {});
-      if (qp.has('anims') && clips[i]) c.holdProp(clips[i] === 'sweep' ? 'broom' : clips[i] === 'play_cards' ? 'cards' : clips[i] === 'exchange_details' ? 'notepad' : null);
+      if (qp.has('anims') && clips[i]) c.holdProp(propFor(clips[i], qp.get('carry')));
       chars.push(c);
     });
     if (qp.has('anims')) report.vendorClips = clips;
