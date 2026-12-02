@@ -27,6 +27,8 @@ import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators'
 import { castEntries } from './cinematics/content';
 import { loadTexture } from './render/Textures';
 import { materialLibrary } from './render/MaterialLibrary';
+import { createCombatantBodies } from './engine/CombatantBodies';
+import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
 import { createAudio } from './engine/AudioGlue';
 import { createInteriors, type Interiors } from './interiors';
 import { Driving } from './engine/Driving';
@@ -195,9 +197,13 @@ async function main() {
   const audioGlue = params.get('sound') === '0' ? null : createAudio({ quality: quality.name, streets, sim });
   // Pedestrians: the characters crowd renderer, fed from sim.peds (created with the factory).
   let crowd: ReturnType<CharacterFactory['createCrowdRenderer']> | null = null;
+  let combatants: ReturnType<typeof createCombatantBodies> | null = null;
   afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then((f) => {
     chars = f;
     f.registerCast(castEntries() as never); // narrative's cast sheets: supporting cast (Mayhew, Odessa...) built from their sheets, not random peds
+    // narrative archetypes (palette, wardrobe, props): mission squads dress as what they are (CombatantBodies)
+    void Promise.all(Object.values(import.meta.glob('/content/npc_archetypes/*.json', { import: 'default' })).map((l) => l()))
+      .then((defs) => f.registerArchetypes(defs as never)).catch((e) => console.warn('[characters] archetypes', e));
     // feet and footstep surfaces: the real collision ground (kerbs, stoops), else the terrain
     f.setGround((x, z) => { const top = heightAt(x, z) + 2.5, d = physics.ray(x, top, z, 0, -1, 0, 4, player.collider); return { y: d === null ? heightAt(x, z) : top - d, surface: 'concrete' }; });
     const climate = () => { const h = worldClock.minutes / 60; f.setClimate({ heat: h > 11 && h < 18 ? 0.7 : 0.35, wetness: worldClock.weather === 'rain' ? 1 : 0 }); };
@@ -353,7 +359,8 @@ async function main() {
       x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null; dir?: [number, number, number]; heavy?: boolean }) => {
         const onPlayer = e.target === 'player';
         // the lead flinches (characters 7ffa7f5): direction of travel picks front/back and the head snap
-        if (onPlayer) (body as unknown as { hit?(r: string, o: { from?: THREE.Vector3; heavy?: boolean }): void }).hit?.(e.region, { from: e.dir ? new THREE.Vector3(...e.dir) : undefined, heavy: e.heavy });
+        if (onPlayer && (body as unknown as { blockImpact?: unknown }).blockImpact) applyHit(body as never, e as never);
+        else if (onPlayer) (body as unknown as { hit?(r: string, o: { from?: THREE.Vector3; heavy?: boolean }): void }).hit?.(e.region, { from: e.dir ? new THREE.Vector3(...e.dir) : undefined, heavy: e.heavy });
         uiEvents.emit('hit', { target: e.target, region: e.region, damage: e.damage, killed: e.killed, downed: e.downed, byPlayer: e.shooter === 'player', onPlayer, from: !onPlayer ? undefined : e.from ? { x: e.from[0], z: e.from[2] } : e.shooter ? actorPos(e.shooter) : undefined }); // gameplay fd2c0dc carries from
       });
       x.g.on('notice', (e: { kind: string; target?: string }) => {
@@ -538,7 +545,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -962,6 +969,9 @@ async function main() {
       }
       parked.setInstances((driving?.takenParked.size ? parkedList.filter((c) => !driving!.takenParked.has(c.id)) : parkedList) as never, camera.position);
     }
+    if (!combatants && chars && gp) combatants = createCombatantBodies({ factory: chars as never, scene, gameplay: gp.g as never, playerPos: () => body.object.position, ground: (x, z) => heightAt(x, z) + SIDEWALK_H });
+    combatants?.update(dt);
+    if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
     if (crowd && sim && simReady) { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); crowd.setAgents(sim.peds); crowd.update?.(dt, camera); } // the director's camera renders play and cutscenes
     checkSize(); // cheap: two clientWidth reads; catches every size change the events miss
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
