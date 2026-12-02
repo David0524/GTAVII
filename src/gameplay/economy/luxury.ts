@@ -35,7 +35,13 @@ export function parseMoney(s: string | number | null | undefined): Money | null 
 }
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 /** the seller's own name (before the first comma or bracket) as a shop id */
-export const sellerId = (seller: string) => `shop.lux.${slug(seller.split(/[,(]/)[0]).slice(0, 40)}`;
+export const sellerId = (seller: string) => {
+  let name = seller.split(/[,(]/)[0];
+  name = name.replace(/['’]s?\s+[\w\s]*?(counter|case|desk|window)\b.*$/i, ''); // Ludwick Opticians' watch counter → Ludwick Opticians
+  name = name.replace(/\s+(takes|sells|above|on the|behind)\b.*$/i, ''); // prose: "Krause Hardware takes the order", "Rivkin Buttons & Trims sells…"
+  name = name.replace(/['’]$/, '');
+  return `shop.lux.${slug(name).slice(0, 40)}`;
+};
 const NOUNS = ['overcoat', 'raincoat', 'coat', 'suit', 'shoes', 'boots', 'hat', 'panama', 'jacket'];
 
 export function loadLuxury(json: any, warn: (m: string) => void = () => {}): { goods: LuxGood[]; homes: HomeDef[]; landlord: Record<string, LandlordLines> } {
@@ -45,7 +51,7 @@ export function loadLuxury(json: any, warn: (m: string) => void = () => {}): { g
     if (!g.id || !price || !g.slot) { warn(`luxury ${g.id}: missing id, price or slot`); continue; }
     const lower = String(g.name).toLowerCase();
     const noun = g.slot === 'outfit' ? (NOUNS.find((n) => lower.includes(n)) ?? undefined) : undefined;
-    goods.push({ id: g.id, name: g.name, price, seller: g.seller ?? '', sellerId: sellerId(g.seller ?? g.id), slot: g.slot, tier: g.tier, days: g.days, colours: g.colours, leads: g.leads, hook: g.hook ?? '', noun: noun === 'panama' ? 'hat' : noun === 'coat' ? 'overcoat' : noun, giftOf: g.giftOf, requires: g.requires ?? WHOLESALE_GATE[g.id] });
+    goods.push({ id: g.id, name: g.name, price, seller: g.seller ?? '', sellerId: g.sellerId ?? sellerId(g.seller ?? g.id), slot: g.slot, tier: g.tier, days: g.days, colours: g.colours, leads: g.leads, hook: g.hook ?? '', noun: noun === 'panama' ? 'hat' : noun === 'coat' ? 'overcoat' : noun, giftOf: g.giftOf, requires: g.requires ?? WHOLESALE_GATE[g.id] });
   }
   const homes: HomeDef[] = [];
   for (const [lead, list] of Object.entries(json?.homes ?? {}) as [string, any[]][]) for (const h of list) {

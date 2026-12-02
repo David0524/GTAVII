@@ -106,11 +106,11 @@ test('brands (NAMING.md): the parody table names shops, items and sellers by gam
   const g = game();
   const w = g.loadBrands({ brands: [
     { id: 'brand.wexler', real: 'a real gun shop', parody: 'Wexley Sporting Goods', similarity: 0.75, ids: ['shop.gun_shop_38'] },
-    { id: 'brand.hartwell', parody: 'Hartfield Arms .38', similarity: 0.95, ids: ['item.revolver_service'] },
+    { id: 'brand.hartwell', real: 'Hartwell', parody: 'Hartfield', similarity: 0.95, ids: ['item.revolver_service'] },
   ] });
   assert.ok(w.some((m) => m.includes('0.95')), 'a 95% parody is flagged');
   assert.equal(g.reg.shops.get('shop.gun_shop_38')!.name, 'Wexley Sporting Goods');
-  assert.equal(g.reg.item('item.revolver_service').name, 'Hartfield Arms .38');
+  assert.match(g.reg.item('item.revolver_service').name, /^Hartfield .38/, 'the maker swapped inside the model name');
   assert.equal(g.displayName('brand.wexler', 'x'), 'Wexley Sporting Goods');
   // a receipt from the clothing store carries its (unbranded) name and the line
   const receipts: any[] = []; g.on('notice', (e) => { if (e.kind === 'receipt') receipts.push(e.receipt); });
@@ -118,13 +118,16 @@ test('brands (NAMING.md): the parody table names shops, items and sellers by gam
   assert.equal(receipts.length, 1); assert.equal(receipts[0].total, g.clothingView(SHOP).find((p) => p.id === 'piece.slacks')!.price);
   assert.match(receipts[0].lines[0].name, /navy/);
   // a fresh game still has the original names
-  assert.notEqual(game().reg.item('item.revolver_service').name, 'Hartfield Arms .38');
+  assert.doesNotMatch(game().reg.item('item.revolver_service').name, /Hartfield/);
 });
 
 test("narrative's real brands.json and luxury.json ride the content path: the facade loads both on construction", () => {
   const brands = F('brands'), luxuryJson = F('luxury');
   const g = new Gameplay({ quality: 'high', content: adaptNarrative({ ...files, brands, luxury: luxuryJson }) as never });
   assert.ok(g.brands.all.length >= 20, `${g.brands.all.length} brands`);
-  assert.equal(g.displayName('brand.lacys', '?'), "Lacy's");
+  assert.equal(g.displayName('brand.mercys', '?'), "Mercy's");
+  assert.equal(g.reg.shops.get('shop.baxter_lowe_menswear')!.name, "Mercy's", 'the store takes its brand name');
+  assert.match(g.reg.item('item.revolver_service').name, /Hartwell/, 'an original maker keeps its own name');
+  assert.equal(g.displayName('shop.lux.ludwick_opticians', '?'), 'Ludwick Opticians');
   assert.ok(g.luxGoods.size >= 19 && g.homes.size >= 6);
 });

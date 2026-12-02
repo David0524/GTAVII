@@ -814,7 +814,12 @@ Places keep their real names; every company, product or trade name is a ~75% par
 
 Every purchase (shop item, clothing piece, luxury good) emits `notice {kind: 'receipt', receipt: {shopName, lines, total, day, minutes}}` with the parody shop name, for the UI to print.
 
-The placeholder gun makers in gameplay's defaults (Corbell, Orsolini, Bramwell...) and narrative's invented ones (Hartwell, Mercer...) take whatever names the table gives their ids. Tested with a sample table in `shop_flow.test.ts`; waiting on the real file.
+**The real file** (narrative 591f38b, 99 entries with gameplay `ids`) is applied:
+- Stores take their brand name in full (Baxter Lowe's menswear shows as Mercy's).
+- A product keeps its model name: a maker's brand swaps only the maker inside it, so originals such as Hartwell keep their names.
+- Originals (`similarity: null`) are not warned.
+
+Luxury seller ids fold counters into their store: Ludwick Opticians' watch and camera counters become `shop.lux.ludwick_opticians`, and Kallis's jewellery case becomes `shop.lux.kallis_fur_salon`. A good may carry an explicit `sellerId`. Three prose sellers still need one from narrative: the cobbler on W 37th St, Rivkin Buttons & Trims, and Krause Hardware's order desk.
 
 ## Feel benches: melee, cover, vehicle theft (2026-12-02)
 

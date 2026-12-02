@@ -598,8 +598,10 @@ export class Gameplay {
   loadBrands(json: unknown) {
     const w: string[] = []; this.brands.load(json, (m) => w.push(m));
     // copy on rename: the registry shares content objects with every other game (and the defaults)
-    for (const it of [...this.reg.items.values()]) { const b = this.brands.of(it.id) ?? (it.weapon ? this.brands.of(it.weapon) : null); if (b) this.reg.items.set(it.id, { ...it, name: b.parody }); }
-    for (const wd of [...this.reg.weapons.values()]) { const b = this.brands.of(wd.id); if (b) this.reg.weapons.set(wd.id, { ...wd, name: b.parody }); }
+    // a product keeps its model name: a maker's brand swaps the maker inside it ("Colt X" -> "Colton X"), never the whole name
+    const rename = (name: string, b: { parody: string; real?: string }) => (b.real && name.includes(b.real) ? name.split(b.real).join(b.parody) : name);
+    for (const it of [...this.reg.items.values()]) { const b = this.brands.of(it.id) ?? (it.weapon ? this.brands.of(it.weapon) : null); if (b) { const n = rename(it.name, b); if (n !== it.name) this.reg.items.set(it.id, { ...it, name: n }); } }
+    for (const wd of [...this.reg.weapons.values()]) { const b = this.brands.of(wd.id) ?? this.brands.of(wd.id.replace(/^weapon\./, 'item.')); if (b) { const n = rename(wd.name, b); if (n !== wd.name) this.reg.weapons.set(wd.id, { ...wd, name: n }); } }
     for (const sh of [...this.reg.shops.values()]) { const b = this.brands.of(sh.id) ?? (sh.at ? this.brands.of(sh.at) : null); if (b) this.reg.shops.set(sh.id, { ...sh, name: b.parody }); }
     return w;
   }
