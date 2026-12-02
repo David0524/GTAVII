@@ -118,6 +118,7 @@ export function genArden(c: GenCtx) {
   k.slot('marcus', bx0 + 1.1, 0, rz0 + 1.2, -Math.PI / 2);
   k.marker('hide', bx1 - 0.6, 0, rz1 - 1.9, 'behind the coal bunker');
   D.workLight(k, bx0 + 0.6, rz0 + 1.0, H, 1.6, 2.0);
+  P.bareBulb(k, bcx + 0.4, bcz - bL / 2 - 0.3, H, 0.7); // a dim caged bulb over the gauge end: the boiler reads, the bench corner stays in shadow
   D.litter(k, bx0 + 0.2, rz0 + 0.2, bx1 - 0.2, rz1 - 0.2, 0, 14);
   k.use(lobby);
 }

@@ -445,3 +445,23 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
 | Prop fidelity | RDR2: modelled props with silhouettes (sleeves, folds, labels) | Lofted coats, bevelled cabinets and riveted boiler: GTA V-era silhouettes at best | Coats need sleeves and folds; the cigarette machine needs a face (art slot plus pull knobs); CC0 GLB props where they exist |
 | Light | RDR2: pools of warm light in dark rooms. GTA VI trailers: bounce plus emissive signage | Baked fill, evenly lit; the work light is the only real pool | Hanging-shade pools with lower ambient per grade now; real fix on the PBR path (ENGINE_REQUESTS 9) |
 | Materials | PBR everywhere | CC0 albedo, normal and AO as cavity shading on brick, planks, concrete and fur | Roughness and specular wait for the PBR path |
+
+## Arden and Varelas & Co. v3: light pools, haze, density (oversight review 2026-12-02)
+- **Boards:** docs/interiors/arden_v2v3.jpg and docs/interiors/varelas_co_v2v3.jpg. v2 is HEAD before this pass and v3 is this pass, at identical cameras, with the same references. The boiler camera was moved so the boiler no longer clips (2.95, 2.2, 15.15, heading 318°, pitch −22°).
+- **Light:**
+  - New `shade` light kind for enamel-shade pendants and caged work lights: a downward cone, full within about 23°, cut off at about 45°, with 3% spill. Floors now show hard pools under each shade and go dark between them, as in the Lampasas reference. This applies to every interior that uses `pendant()` or `workLight()`; stress was re-run with 0 failures.
+  - Haze: `BuiltInterior.haze` gives exponential fog toward a lamp-lit warm grey. The Arden bar is at 0.02; a first try at 0.045 washed the room out and was rejected.
+  - The Arden boiler gets a dim caged bulb at the gauge end, so the rivets and valves read while the bench corner with the cash box stays dark.
+  - Window spill is not reworked yet: the Arden board cameras face away from the street front.
+  - All of this stays on the baked path until engine request 9 lands. ENGINE_REQUESTS 13 says the records (`shade` lights, `haze`) are shaped for the engine's probe and lightmap path, so the swap is a consumer change.
+- **Density:**
+  - Arden: three small tables with ashtrays and odd chairs, a jukebox, a coat rack, a darker worn tile, and a cigarette machine with a face (lit header, pack faces behind glass, chrome pull knobs, coin plate) turned to the door.
+  - Varelas dock: the red poles were badly built hand trucks; they are now real ones (rails, cross bars, nose plate, wheels, grips). There is a carton delivery queue along the wall and a bolt cart like the 1973 reference.
+  - Varelas cutting floor: sewing rows of paired machines with chairs, two more bolt carts, scrap bins, cutting scraps on the floor, and a time card rack.
+  - Coats have sleeves.
+- **Cost:** Arden 51.1k tris; Varelas 100.1k tris on High, now the heaviest interior (vault rails plus sewing rows). Low halves coats and bolts.
+- **Still short:**
+  - The sleeves are boxy.
+  - The rooms are still lot-sized rather than period-cramped. I filled them instead of shrinking them, because the shells come from the real building footprints.
+  - The bar's window spill and the bright-window contrast of the reference are not done.
+  - No people: the reference's density is half people. Characters' NPCs at the slots will close much of that gap.
