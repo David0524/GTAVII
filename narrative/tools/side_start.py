@@ -54,7 +54,7 @@ START = {
  "skip_board": (E, "interior.abend_bail"),
  "stuck_elevator": (E, "interior.fifth_ave_tower"),
  "sully_weekly": (A, "W 41st St & 6th Ave"),
- "tar_beach": (A, "W 32nd St & 8th Ave"),
+ "tar_beach": (A, "W 35th St & 9th Ave"),
  "telegrams": (E, "interior.telegraph_office"),
  "the_lost_husband": (T, "interior.velvet_moon_lobby", "char.albertine_cho"),
  "three_am_phone": (A, "W 33rd St & 8th Ave"),

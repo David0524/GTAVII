@@ -279,7 +279,7 @@
       "quest": "mission.side_tar_beach",
       "state": "before",
       "kind": "bark",
-      "where": "W 32nd St walk-up stoop",
+      "where": "W 35th St walk-up stoop",
       "owner": "audio",
       "bark": "barks.foreshadow",
       "context": "tar_beach"
