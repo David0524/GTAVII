@@ -202,8 +202,11 @@ const SET_OF: Record<string, SetKind> = {
   'interior.hanyang_house': 'bar', 'interior.shamrock_rail': 'bar', 'interior.royal_cafeteria': 'bar', 'interior.feld_loft': 'workshop',
 };
 
+/** Side rooms too deep to dress densely: the accessible zone ends here (metres from the front), behind a locked staff door. */
+const CLOSE_AT: Record<string, number> = { 'interior.telegraph_office': 9.5, 'interior.beauty_shop': 8, 'interior.moss_barbers': 9, 'interior.kallis_salon': 10, 'interior.taxi_bureau': 11 };
+
 /** Rooms whose floor is the trade itself (chairs, showroom): no mid-floor islands. */
-const NO_MID = new Set(['interior.moss_barbers', 'interior.beauty_shop', 'interior.kallis_salon', 'interior.krause_hardware', 'interior.marty_back_room']);
+const NO_MID = new Set(['interior.telegraph_office', 'interior.taxi_bureau', 'interior.moss_barbers', 'interior.beauty_shop', 'interior.kallis_salon', 'interior.krause_hardware', 'interior.marty_back_room']);
 
 /** Generator for every content hero: base kind, then the signature dressing in the main cell. */
 export function genContentHero(c: GenCtx) {
@@ -213,7 +216,17 @@ export function genContentHero(c: GenCtx) {
   const d = DRESS[id];
   const set = SET_OF[id];
   if (d || set) {
-    const b = mainBox(c.k); const prev = c.k.cur; const ci = c.k.cells.findIndex((cc) => cc.box === (b as unknown)); if (ci >= 0) c.k.use(ci);
+    let b = mainBox(c.k); const prev = c.k.cur; const ci = c.k.cells.findIndex((cc) => cc.box === (b as unknown)); if (ci >= 0) c.k.use(ci);
+    const cut = CLOSE_AT[id];
+    if (cut && b[5] - b[2] > cut + 2.5) {   // shrink the accessible zone: a partition with a locked staff door, the deep end closed
+      const zc = b[2] + cut, k = c.k, wm = M.plasterCream, dx0 = b[0] + (b[3] - b[0]) * 0.7;
+      const op = [{ s0: b[3] - (dx0 + 0.9), s1: b[3] - dx0, y0: 0, y1: 2.1 }];
+      k.wall(b[3], zc, b[0], zc, b[1], b[4], wm, 1, op, { collide: true });
+      k.trimEdge(b[3], zc, b[0], zc, b[1], b[4], op, wm, undefined, false);
+      k.door(`${c.unit.id}:staff`, dx0, b[1], zc - 0.04, 0.9, 2.1, 0, 1, { locked: true, cellA: ci, cellB: -1, mat: tint(M.paintBrown, '#4a3a2a') });
+      k.artSlot('notice', dx0 + 0.45, b[1] + 1.55, zc - 0.03, 0.22, 0.14, 0, -1);   // EMPLOYEES ONLY
+      b = [b[0], b[1], b[2], b[3], b[4], zc] as Box;
+    }
     if (d) d(c.k, b, c);
     if (set) dressSet(c.k, set, b, !NO_MID.has(id));   // the category layer after the signature props, so its floor items avoid them
     c.k.use(prev);

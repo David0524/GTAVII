@@ -141,8 +141,8 @@ export function workshopSet(k: Kit, b: Box) {
     if (bench) { D.workLight(k, wb[0], wb[1] - 0.1, b[4] - b[1], Math.max(0.6, b[4] - b[1] - 2.2), 1.8); bb(k, { x: wb[0], z: wb[1], yaw: 0 }, -0.8, 0, -0.32, 0.8, 0.9, 0.32, tint(M.woodDark, '#4a3a2a'), 0.02, { collide: 'cover' }); bb(k, { x: wb[0] + 0.6, z: wb[1] - 0.25, yaw: 0 }, -0.08, 0.9, -0.08, 0.08, 1.05, 0.08, tint(M.paintGrey, '#3a4a5a'), 0.01); }
     for (const [x, z, yaw] of wallSpots(k, b, 0.5, 1)) { k.model('steel_rack', x, 0, z, yaw); k.collider({ c: [x, 0.9, z], h: [0.5, 0.9, 0.25], yaw, cover: true }); }   // CC0 steel shelving (Poly Haven)
     if (bench) k.model('toolbox', wb[0] - 0.4, 0.9, wb[1] - 0.05, k.wr.range(-0.3, 0.3));
-    for (const [x, z] of wallSpots(k, b, 0.32, lowN(k, 3))) k.cyl(x, 0, z, 0.29, 0.88, k.wr.pick([tint(M.paintRed, '#7a2a1a'), tint(M.paintDarkGreen, '#2a4a2a'), tint(M.paintGrey, '#3a4a6a')]), 12, { collide: true });
-    for (const [x, z] of wallSpots(k, b, 0.38, 1)) for (let q = 0; q < k.wr.int(2, 4); q++) { k.cyl(x + k.wr.range(-0.04, 0.04), q * 0.2, z + k.wr.range(-0.04, 0.04), 0.34, 0.19, M.rubber, k.low ? 10 : 14, { collide: q === 0 }); k.cyl(x, q * 0.2 + 0.19, z, 0.2, 0.002, tint(M.black, '#0a0a0a'), 10); }   // a stack of tyres lying flat
+    for (const [x, z] of wallSpots(k, b, 0.34, lowN(k, 3))) { k.model('oil_drum', x, 0, z, k.wr.range(0, 6.28)); k.collider({ c: [x, 0.46, z], h: [0.32, 0.46, 0.32], yaw: 0, cover: true }); }   // CC0 steel drums
+    for (const [x, z, yaw] of wallSpots(k, b, 0.4, 1)) { const n = k.wr.int(2, 4); for (let q = 0; q < n; q++) { const [tx, tz] = P.toWorld({ x, z, yaw }, (q - (n - 1) / 2) * 0.18, 0); k.model('old_tyre', tx, 0.3, tz, yaw + Math.PI / 2 + k.wr.range(-0.1, 0.1)); } k.collider({ c: [x, 0.3, z], h: [0.4, 0.3, 0.32], yaw, cover: true }); }   // CC0 tyres standing in a row
   });
   for (let q = 0; q < 0; q++) { const x = k.wr.range(b[0] + 1, b[3] - 1), z = k.wr.range(b[2] + 1, b[5] - 1), s = k.wr.range(0.2, 0.45); k.cyl(x, b[1] + 0.001, z, s, 0.001, tint(M.concrete, '#55503f'), 10); }   // oil stains: off (read as manholes on the baked floor), back with decals on the PBR path
   grime(k, b, 0.8);

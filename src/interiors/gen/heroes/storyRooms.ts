@@ -106,7 +106,9 @@ export function dressDukes(k: Kit, b: Box) {
     // bench with vice along the x0 back wall, pegboard and drop light over it
     const bz = b[5] - 0.45, bx = b[0] + 1.6;
     bb(k, { x: bx, z: bz, yaw: 0 }, -1.2, 0, -0.35, 1.2, 0.9, 0.35, tint(M.woodDark, '#3a2e22'), 0.02, { collide: 'cover' });
-    bb(k, { x: bx + 1.0, z: bz - 0.3, yaw: 0 }, -0.1, 0.9, -0.08, 0.1, 1.06, 0.08, tint(M.paintGrey, '#2a3a4a'), 0.01);
+    k.model('bench_vice', bx + 0.9, 0.99, bz - 0.25, Math.PI);                                   // CC0 bench vice
+    k.model('tool_chest', bx + 1.6, 0, bz - 0.1, Math.PI); k.collider({ c: [bx + 1.6, 0.33, bz - 0.1], h: [0.36, 0.33, 0.21], yaw: 0, cover: true });
+    for (let q = 0; q < 2; q++) k.model('jerrycan', b[3] - 0.3, 0, b[2] + Dd * 0.42 + 0.8 + q * 0.2, Math.PI / 2);
     k.box(bx - 1.1, 1.1, b[5] - 0.03, bx + 1.1, 2.1, b[5] - 0.015, tint(M.wood, '#8a6a48'), { occlude: false });
     for (let q = 0; q < lowN(k, 16); q++) { const x = bx - 1.0 + (q % 8) * 0.26, y = 1.2 + Math.floor(q / 8) * 0.45; k.box(x, y, b[5] - 0.05, x + 0.03, y + k.wr.range(0.15, 0.32), b[5] - 0.03, k.wr.pick([M.steel, M.chrome, M.paintRed, M.black]), { occlude: false }); }
     D.workLight(k, bx, bz - 0.2, H, Math.max(0.8, H - 2.1), 1.8);
@@ -121,7 +123,8 @@ export function dressDukes(k: Kit, b: Box) {
     k.tube([hx - 0.5, 0, hz], [hx, 2.2, hz], 0.05, tint(M.paintRed, '#a02818'), 6); k.tube([hx + 0.5, 0, hz], [hx, 2.2, hz], 0.05, tint(M.paintRed, '#a02818'), 6);
     k.tube([hx, 2.2, hz], [hx + 1.2, 2.0, hz], 0.045, tint(M.paintRed, '#a02818'), 6); k.tube([hx + 1.2, 2.0, hz], [hx + 1.2, 1.3, hz], 0.008, M.steel, 4);
     k.collider({ c: [hx, 1.1, hz], h: [0.55, 1.1, 0.2], yaw: 0, cover: false });
-    for (let q = 0; q < lowN(k, 8); q++) { const tz = b[2] + Dd * 0.4 + q * 0.28; k.tube([b[0] + 0.15, 0.36, tz], [b[0] + 0.15, 0.36, tz + 0.2], 0.33, M.rubber, 12); }   // tyres standing in a rack
+    for (let q = 0; q < lowN(k, 8); q++) { const tz = b[2] + Dd * 0.4 + 0.1 + q * 0.2; k.model('old_tyre', b[0] + 0.32, 0.34, tz, Math.PI / 2 + k.wr.range(-0.08, 0.08)); }   // CC0 tyres standing in the rack
+    k.collider({ c: [b[0] + 0.32, 0.34, b[2] + Dd * 0.4 + lowN(k, 8) * 0.1], h: [0.12, 0.34, lowN(k, 8) * 0.1 + 0.1], yaw: 0, cover: true });
     k.box(b[0] + 0.02, 0.0, b[2] + Dd * 0.4 - 0.1, b[0] + 0.32, 0.04, b[2] + Dd * 0.4 + lowN(k, 8) * 0.28, M.steel, { collide: true });
     // grease on the floor around the bays: rags, cans, a floor jack
     for (let q = 0; q < lowN(k, 8); q++) { const x = k.wr.range(b[0] + 2, b[3] - 2), z = k.wr.range(b[2] + Dd * 0.4, b[5] - 1.5); bb(k, { x, z, yaw: k.wr.range(0, 3) }, -0.12, 0.001, -0.08, 0.12, 0.02, 0.08, tint(M.fabricCamel, '#8a6a3a'), 0.01); }
@@ -139,13 +142,14 @@ export function dressKrause(k: Kit, b: Box) {
     // galvanised pails and watering cans hung from the ceiling on a wire
     for (let q = 0; q < lowN(k, 8); q++) { const x = b[0] + 1.0 + (q % 4) * Math.max(0.5, (W - 2) / 4), z = b[2] + 1.6 + Math.floor(q / 4) * 0.7; k.tube([x, H, z], [x, H - 0.55, z], 0.003, M.steel, 3); k.cyl(x, H - 0.85, z, 0.13, 0.28, tint(M.steel, '#9a9a92'), 10, { top: false, r1: 0.11 }); }
     // ladders leaning by the door wall, a rake/shovel rack, the paint-can pyramid, a broom bin
-    for (let q = 0; q < 2; q++) { const x = b[3] - 0.5 - q * 0.5; k.tube([x - 0.2, 0, b[2] + 1.1], [x - 0.2, 2.6, b[2] + 0.3], 0.025, M.woodLight, 5); k.tube([x + 0.2, 0, b[2] + 1.1], [x + 0.2, 2.6, b[2] + 0.3], 0.025, M.woodLight, 5); for (let r = 0.3; r < 2.6; r += 0.3) { const f = r / 2.6; k.tube([x - 0.2, r, b[2] + 1.1 - f * 0.8], [x + 0.2, r, b[2] + 1.1 - f * 0.8], 0.015, M.woodLight, 4); } }
+    for (let q = 0; q < 2; q++) k.model('ladder', b[3] - 0.6 - q * 0.65, 0, b[2] + 0.7, Math.PI + k.wr.range(-0.15, 0.15));   // CC0 wooden step ladders for sale
     k.collider({ c: [b[3] - 0.75, 1.2, b[2] + 0.7], h: [0.5, 1.2, 0.35], yaw: 0, cover: false });
     const rx = b[0] + 0.4, rz = b[2] + 1.2;
     for (let q = 0; q < lowN(k, 8); q++) { const z = rz + q * 0.12; k.tube([rx, 0.05, z], [rx + 0.12, 1.55, z], 0.014, M.woodLight, 4); bb(k, { x: rx, z, yaw: 0 }, -0.12, 0.0, -0.02, 0.12, 0.25, 0.02, q % 2 ? M.steel : tint(M.steel, '#5a5a52'), 0.004); }
     const px = b[0] + W / 2 + 0.8, pz = b[2] + 1.6; let lvl = 0;                      // paint-can pyramid on a pallet
     for (let n = 4; n > 0; n--, lvl++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) k.cyl(px + (i - (n - 1) / 2) * 0.2, 0.1 + lvl * 0.19, pz + (j - (n - 1) / 2) * 0.2, 0.085, 0.18, tint(M.steel, k.wr.pick(['#b8b8b0', '#c8c0a8'])), 10);
     D.pallet(k, px, 0, pz, 0, false);
+    for (let q = 0; q < 6; q++) k.model('oil_tin', b[0] + 1.2 + q * 0.14, 1.05, b[5] - 2.6, k.wr.range(0, 6.28));   // oil tins on the counter end
     k.artSlot('sign', px, 1.2, pz - 0.45, 0.4, 0.25, 0, -1);
     // pegboard wall behind the counter: hammers, saws, wrenches outlines
     const kz = b[5] - 0.02;

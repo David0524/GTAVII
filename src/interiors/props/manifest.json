@@ -358,5 +358,167 @@
   ],
   "note": "steel toolbox",
   "bytes": 629416
+ },
+ "old_tyre": {
+  "file": "models/interiors/old_tyre.glb",
+  "source": "https://polyhaven.com/a/old_tyre",
+  "name": "Old Tyre",
+  "tris": 2880,
+  "bounds": [
+   -0.3,
+   -0.3,
+   -0.083,
+   0.3,
+   0.3,
+   0.082
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "MP"
+  ],
+  "note": "worn bias-ply tyre (garage stacks)",
+  "bytes": 243796
+ },
+ "oil_drum": {
+  "file": "models/interiors/oil_drum.glb",
+  "source": "https://polyhaven.com/a/barrel_03",
+  "name": "Barrel 03",
+  "tris": 1473,
+  "bounds": [
+   -0.317,
+   0,
+   -0.319,
+   0.317,
+   0.93,
+   0.319
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Serhii Khromov"
+  ],
+  "note": "steel 55-gallon drum",
+  "bytes": 192308
+ },
+ "jerrycan": {
+  "file": "models/interiors/jerrycan.glb",
+  "source": "https://polyhaven.com/a/metal_jerrycan_green",
+  "name": "Metal Jerrycan Green",
+  "tris": 9636,
+  "bounds": [
+   -0.202,
+   0,
+   -0.085,
+   0.172,
+   0.501,
+   0.085
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "note": "steel jerrycan",
+  "bytes": 466948
+ },
+ "bench_vice": {
+  "file": "models/interiors/bench_vice.glb",
+  "source": "https://polyhaven.com/a/bench_vice_01",
+  "name": "Bench Vice 01",
+  "tris": 2864,
+  "bounds": [
+   -0.1,
+   -0.086,
+   -0.181,
+   0.1,
+   0.2,
+   0.214
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Yann Kervran",
+   "Antanas Kep"
+  ],
+  "note": "bench vice",
+  "bytes": 314192
+ },
+ "tool_chest": {
+  "file": "models/interiors/tool_chest.glb",
+  "source": "https://polyhaven.com/a/metal_tool_chest",
+  "name": "Metal Tool Chest",
+  "tris": 14576,
+  "bounds": [
+   -0.369,
+   0.001,
+   -0.197,
+   0.316,
+   0.653,
+   0.21
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Yann Kervran",
+   "John Hutcheson"
+  ],
+  "note": "rolling steel tool chest",
+  "bytes": 590944
+ },
+ "ladder": {
+  "file": "models/interiors/ladder.glb",
+  "source": "https://polyhaven.com/a/wooden_ladder_02",
+  "name": "Wooden Ladder 02",
+  "tris": 6126,
+  "bounds": [
+   -0.537,
+   -0.002,
+   -0.312,
+   0.452,
+   1.721,
+   0.306
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "JN_3DPRINTINGNERD"
+  ],
+  "note": "wooden step ladder (hardware)",
+  "bytes": 326352
+ },
+ "oil_tin": {
+  "file": "models/interiors/oil_tin.glb",
+  "source": "https://polyhaven.com/a/oil_tin",
+  "name": "Oil Tin",
+  "tris": 2834,
+  "bounds": [
+   -0.067,
+   -0.001,
+   -0.078,
+   0.048,
+   0.205,
+   0.076
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Niklas"
+  ],
+  "note": "oil tin (hardware, garage)",
+  "bytes": 222684
+ },
+ "wooden_crate": {
+  "file": "models/interiors/wooden_crate.glb",
+  "source": "https://polyhaven.com/a/wooden_crate_01",
+  "name": "Wooden Crate 01",
+  "tris": 6576,
+  "bounds": [
+   -0.413,
+   -0.008,
+   -0.196,
+   0.413,
+   0.342,
+   0.213
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "note": "slatted wooden crate (docks, transit)",
+  "bytes": 345500
  }
 }

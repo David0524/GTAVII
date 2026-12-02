@@ -35,6 +35,15 @@ export const PROPS: Record<string, { ph: string; note: string }> = {
   enamel_pendant: { ph: 'hanging_industrial_lamp', note: 'enamel warehouse pendant' },
   suitcase: { ph: 'vintage_suitcase', note: 'hard suitcase (check sticker text)' },
   toolbox: { ph: 'metal_toolbox', note: 'steel toolbox' },
+  // PROP_SCOUT_2.md top picks (garage, hardware, transit); kept to period-fit, label-free assets
+  old_tyre: { ph: 'old_tyre', note: 'worn bias-ply tyre (garage stacks)' },
+  oil_drum: { ph: 'barrel_03', note: 'steel 55-gallon drum' },
+  jerrycan: { ph: 'metal_jerrycan_green', note: 'steel jerrycan' },
+  bench_vice: { ph: 'bench_vice_01', note: 'bench vice' },
+  tool_chest: { ph: 'metal_tool_chest', note: 'rolling steel tool chest' },
+  ladder: { ph: 'wooden_ladder_02', note: 'wooden step ladder (hardware)' },
+  oil_tin: { ph: 'oil_tin', note: 'oil tin (hardware, garage)' },
+  wooden_crate: { ph: 'wooden_crate_01', note: 'slatted wooden crate (docks, transit)' },
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
