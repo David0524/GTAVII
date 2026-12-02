@@ -945,6 +945,17 @@ Three headless benches, each against the reference feel. Reports: `docs/gameplay
 - **Verbs:** melee 11 → 10, race 1 → 2, getaway 1 → 3.
 - **Act 3 baseline:** still at Act 1's level. Narrative kept The Car, Closing and Rewiring as breathers by choice; the raises I suggested for the other Act 3 missions are with narrative.
 
+**Narrative's second round (be5e3c2), re-audited:**
+- **Checkpoints** before every fight a drive or tail leads into.
+- **Act 3 raised:**
+  - harder getaways (The Address, Flip);
+  - armed crews (Exposure, Lease, Shoebox);
+  - two waves in The March;
+  - a 90 s window in The Car.
+- **The curve now rises where it should.** Leaving out narrative's deliberate breathers (Yes, Rewiring, Closing), mean difficulty is 3.5 in Act 1, 3.3 in Act 2 and 4.4 in Act 3.
+- **Replays:** 3 missions still replay more than 2 min with the automatic checkpoints. five_am (the conditional brawl o2d after the race) and the_car (the new timed run, o3) each need a checkpoint at that objective; cold_storage is at 2.3.
+- **Fail-state gaps:** 0.
+
 **Asks out (the first round):**
 - **Narrative:**
   - the scripted checkpoints before fights (surcharge, contact_sheet, the_club, tax_day, cold_storage, shoebox, flip, fire_watch, the_ledger);

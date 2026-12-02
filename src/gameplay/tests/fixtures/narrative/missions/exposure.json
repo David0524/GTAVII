@@ -86,13 +86,16 @@
       "targets": [
         {
           "archetype": "npc.plainclothes",
-          "count": 3
+          "count": 5
         }
       ],
       "nonLethalAllowed": true,
       "text": "Wurtz's unit corners you at the lockers",
-      "durationSec": 60,
-      "note": "Survive until Nick's hired muscle arrives (Payroll); then the Disappear exit through the concourse. Cops among the targets are ordinary killable police (heat only)."
+      "durationSec": 75,
+      "note": "Survive until Nick's hired muscle arrives (Payroll); then the Disappear exit through the concourse. Cops among the targets are ordinary killable police (heat only).",
+      "weapons": [
+        "item.revolver_service"
+      ]
     },
     {
       "id": "o8",

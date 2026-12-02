@@ -48,14 +48,16 @@ function hard(o: O): number {
   switch (o.type) {
     case 'combat': {
       const n = (o.targets ?? []).reduce((a: number, t: O) => a + (t.count ?? 1), 0);
-      return o.mode === 'firefight' ? n : o.mode === 'melee' ? 0.6 * n : o.mode === 'takedown' ? 0.5 : o.mode === 'defend' || o.mode === 'survive' ? 2 + 0.5 * n : n;
+      const armed = (o.weapons ?? []).some((w: string) => !/nightstick|bat|bottle|pipe|razor|knife|crowbar|tyre/.test(w)) ? 1.3 : (o.weapons ?? []).length ? 1.1 : 1;
+      const base = o.mode === 'firefight' ? n : o.mode === 'melee' ? 0.6 * n : o.mode === 'takedown' ? 0.5 : o.mode === 'defend' || o.mode === 'survive' ? 2 + 0.5 * n + (o.waves?.length > 1 ? 0.5 : 0) : n;
+      return base * (o.mode === 'firefight' ? 1 : armed);
     }
     case 'deliver': return o.getaway ? 1.5 + (o.getaway.startHeat ?? 1) : 0.5;
     case 'evade': return 2;
     case 'chase': return o.race ? 2.5 : 1.5;
     case 'follow': return 1.2;
     case 'escort': return o.protect || !o.dialogue ? 1.5 : 0; // a walk-and-talk (dialogue, nothing to protect) can't really fail
-    case 'goto': return o.getaway ? 1.5 + (o.getaway.startHeat ?? 1) : o.avoidSpottedM ? 2.5 : 0;
+    case 'goto': return (o.getaway ? 1.5 + (o.getaway.startHeat ?? 1) : o.avoidSpottedM ? 2.5 : 0) + (o.timeLimitSec ? 1 : 0);
     case 'photo': return 0.5;
     default: return 0;
   }
@@ -175,10 +177,14 @@ rows.forEach((r, i) => {
   if (prev.length && r.difficulty > 1.8 * mean + 1.5) r.issues.push(`difficulty spike: ${r.difficulty} vs ${mean.toFixed(1)} for the three before`);
 });
 const byAct = [1, 2, 3].map((a) => { const rs = rows.filter((r) => r.act === a); return { act: a, missions: rs.length, meanDifficulty: +(rs.reduce((s, r) => s + r.difficulty, 0) / Math.max(1, rs.length)).toFixed(1), meanWorstReplay: +(rs.reduce((s, r) => s + r.worstReplayMin, 0) / Math.max(1, rs.length)).toFixed(1), meanIfSkipped: +(rs.reduce((s, r) => s + r.replayIfDialogueSkipped, 0) / Math.max(1, rs.length)).toFixed(1), overReplay: rs.filter((r) => r.worstReplayMin > REPLAY_MAX).length, overIfSkipped: rs.filter((r) => r.replayIfDialogueSkipped > REPLAY_MAX).length, meanWithAuto: +(rs.reduce((s, r) => s + r.replayWithAutoCheckpoints, 0) / Math.max(1, rs.length)).toFixed(1), overWithAuto: rs.filter((r) => r.replayWithAutoCheckpoints > REPLAY_MAX).length }; });
+// narrative's deliberate breathers (oversight: fine, RDR2 pacing); the curve is judged on the rest
+const BREATHERS = new Set(['rewiring', 'closing', 'yes']);
+const nonBreather = [1, 2, 3].map((a) => { const rs = rows.filter((r) => r.act === a && !BREATHERS.has(r.id) && r.difficulty > 0); return { act: a, missions: rs.length, meanDifficulty: +(rs.reduce((s, r) => s + r.difficulty, 0) / Math.max(1, rs.length)).toFixed(1) }; });
+console.table(nonBreather);
 const verbCount: Record<string, number> = {}; for (const r of rows) for (const v of r.verbs.split(' ').filter(Boolean)) verbCount[v] = (verbCount[v] ?? 0) + 1;
 console.table(rows.map((r) => ({ n: r.n, id: r.id, act: r.act, min: r.min, cps: r.checkpoints, replay: r.worstReplayMin, skip: r.replayIfDialogueSkipped, add: r.addCheckpoints.join(','), mid: r.needsMidCheckpoint.length, diff: r.difficulty, verbs: r.verbs })));
 console.table(byAct); console.log('verbs across the story:', verbCount, 'act-1 mean difficulty', act1.toFixed(1));
-fs.writeFileSync('docs/gameplay_mission_audit.json', JSON.stringify({ replayMaxMin: REPLAY_MAX, textMax: TEXT_MAX, byAct, verbCount, rows }, null, 1));
+fs.writeFileSync('docs/gameplay_mission_audit.json', JSON.stringify({ replayMaxMin: REPLAY_MAX, textMax: TEXT_MAX, byAct, nonBreather, verbCount, rows }, null, 1));
 // the per-mission table for the doc
 const md = ['| # | mission | act | min | checkpoints | worst replay (min) | with auto mid-checkpoints | add checkpoint at | mid-objective checkpoint | difficulty | verbs | other issues |', '|---|---|---|---|---|---|---|---|---|---|---|---|',
   ...rows.map((r) => `| ${r.n} | ${r.id} | ${r.act} | ${r.min} | ${r.checkpoints} | ${r.worstReplayMin}${r.worstReplayMin > REPLAY_MAX ? ' ⚠' : ''} | ${r.replayWithAutoCheckpoints}${r.replayWithAutoCheckpoints > REPLAY_MAX ? ' ⚠' : ''} | ${r.addCheckpoints.join(', ') || '—'} | ${r.needsMidCheckpoint.map((x: string) => x.split(' ')[0]).join(', ') || '—'} | ${r.difficulty} | ${r.verbs || '—'} | ${r.issues.filter((i: string) => !i.startsWith('replay')).join('; ') || '—'} |`)];

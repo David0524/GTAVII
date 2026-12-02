@@ -5,32 +5,32 @@
 | 1 | dusk_on_broadway | 1 | 15 | 3 | 0.5 | 0.5 | — | — | 0.5 | melee | — |
 | 2 | night_desk | 1 | 13 | 3 | 1.1 | 1.1 | — | — | 1.2 | melee | — |
 | 3 | hack | 1 | 16 | 4 | 5.1 ⚠ | 1.5 | o4 | o4 | 4 | race chase | difficulty spike: 4 vs 0.8 for the three before |
-| 4 | surcharge | 1 | 17 | 6 | 1.9 | 1.5 | — | — | 3.4 | follow melee | — |
+| 4 | surcharge | 1 | 17 | 6 | 1.9 | 1.5 | — | — | 3.8 | follow melee | — |
 | 5 | contact_sheet | 1 | 15 | 6 | 1.6 | 1.5 | — | — | 5.4 | stealth follow photo evade | — |
-| 6 | the_club | 1 | 15 | 3 | 1.8 | 1.8 | — | — | 1.7 | melee | — |
+| 6 | the_club | 1 | 15 | 3 | 1.8 | 1.8 | — | — | 1.8 | melee | — |
 | 7 | yes | 1 | 14 | 3 | 0 | 0 | — | — | 0 | — | — |
-| 8 | back_stairs | 1 | 13 | 3 | 2 | 1.5 | — | — | 3.1 | photo melee evade | — |
-| 9 | independence_day | 1 | 20 | 7 | 2.4 ⚠ | 1.5 | — | — | 7.2 | stealth follow cover evade | difficulty spike: 7.2 vs 1.6 for the three before |
-| 10 | five_am | 2 | 15 | 4 | 5.3 ⚠ | 5.3 ⚠ | o2d | — | 3.7 | race chase melee | — |
+| 8 | back_stairs | 1 | 13 | 3 | 2 | 1.5 | — | — | 3.2 | photo melee evade | — |
+| 9 | independence_day | 1 | 20 | 7 | 2.4 ⚠ | 1.5 | — | — | 8.4 | stealth follow cover evade | difficulty spike: 8.4 vs 1.7 for the three before |
+| 10 | five_am | 2 | 15 | 4 | 5.3 ⚠ | 5.3 ⚠ | o2d | — | 4.1 | race chase melee | — |
 | 11 | tax_day | 2 | 14 | 4 | 2.7 ⚠ | 1.5 | — | — | 3.5 | evade getaway | — |
 | 12 | lunch_counter | 2 | 16 | 4 | 3.6 ⚠ | 2 | — | — | 4.7 | photo follow | — |
 | 13 | contact_prints | 2 | 15 | 4 | 2.7 ⚠ | 1 | — | — | 1 | stealth photo melee | — |
 | 14 | cold_room | 2 | 15 | 4 | 2 | 2 | — | — | 3 | cover firefight | — |
 | 15 | brownout | 2 | 18 | 4 | 2.2 ⚠ | 2 | — | — | 5.2 | follow | — |
 | 16 | margin_call | 2 | 17 | 5 | 2.2 ⚠ | 1.5 | — | — | 1.5 | chase | — |
-| 17 | the_lease | 2 | 16 | 5 | 1.1 | 1.1 | — | — | 1.2 | melee | — |
-| 18 | cold_storage | 2 | 20 | 7 | 4.3 ⚠ | 2.3 ⚠ | — | — | 7.5 | getaway cover firefight photo | difficulty spike: 7.5 vs 2.6 for the three before |
+| 17 | the_lease | 2 | 16 | 5 | 1.1 | 1.1 | — | — | 1.3 | melee | — |
+| 18 | cold_storage | 2 | 20 | 7 | 4.3 ⚠ | 2.3 ⚠ | — | — | 7.5 | getaway cover firefight photo | difficulty spike: 7.5 vs 2.7 for the three before |
 | 19 | rewiring | 2 | 15 | 4 | 0 | 0 | — | — | 0 | — | — |
 | 20 | partners_meeting | 2 | 15 | 3 | 2.2 ⚠ | 1.5 | — | — | 1.5 | chase | — |
 | 21 | carbon_copy | 2 | 18 | 4 | 2 | 2 | — | — | 3 | stealth firefight | — |
 | 22 | the_address | 3 | 18 | 5 | 5.1 ⚠ | 1.5 | — | o6b | 2.5 | getaway | — |
-| 23 | shoebox | 3 | 18 | 4 | 2.3 ⚠ | 1.7 | — | — | 3.1 | evade melee | — |
-| 24 | flip | 3 | 16 | 4 | 1.2 | 1.2 | — | — | 4 | cover firefight | — |
-| 25 | the_car | 3 | 14 | 3 | 0 | 0 | — | — | 0 | — | — |
-| 26 | fire_watch | 3 | 20 | 7 | 2.4 ⚠ | 2 | — | — | 6.2 | photo follow firefight chase | difficulty spike: 6.2 vs 2.4 for the three before |
-| 27 | exposure | 3 | 18 | 4 | 1 | 1 | — | — | 3.5 | photo | — |
-| 28 | the_march | 3 | 18 | 5 | 2 | 2 | — | — | 4 | — | — |
+| 23 | shoebox | 3 | 18 | 4 | 2.3 ⚠ | 1.7 | — | — | 3.2 | evade melee | — |
+| 24 | flip | 3 | 16 | 4 | 5.9 ⚠ | 1.5 | — | o6 | 9.5 | cover firefight getaway | difficulty spike: 9.5 vs 2.9 for the three before |
+| 25 | the_car | 3 | 14 | 3 | 4.2 ⚠ | 4.2 ⚠ | — | o3 | 1 | — | — |
+| 26 | fire_watch | 3 | 20 | 7 | 2.4 ⚠ | 2 | — | — | 6.2 | photo follow firefight chase | — |
+| 27 | exposure | 3 | 18 | 4 | 1.3 | 1.3 | — | — | 5.9 | photo | — |
+| 28 | the_march | 3 | 18 | 5 | 2 | 2 | — | — | 5.5 | — | — |
 | 29 | the_ledger | 3 | 17 | 4 | 1.2 | 1.2 | — | — | 4 | firefight | — |
 | 30 | closing | 3 | 13 | 4 | 0 | 0 | — | — | 0 | — | — |
-| 31 | lease | 3 | 14 | 4 | 0.8 | 0.8 | — | — | 0.6 | melee | — |
-| 32 | labor_day | 3 | 20 | 6 | 1.3 | 1.3 | — | — | 4.5 | — | difficulty spike: 4.5 vs 1.5 for the three before |
+| 31 | lease | 3 | 14 | 4 | 1.4 | 1.4 | — | — | 2 | melee | — |
+| 32 | labor_day | 3 | 20 | 6 | 1.3 | 1.3 | — | — | 4.5 | — | — |
