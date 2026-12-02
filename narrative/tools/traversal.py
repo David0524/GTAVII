@@ -81,7 +81,7 @@ SIDE = {
  # Purse snatch: a quick Herald Square chase over street furniture.
  ("mission.side_purse_snatch", "o2"): {
    "route": [
-     b("crowd_push", "the W 34th St shoppers outside Lacy's", "tv.w34_crowd"),
+     b("crowd_push", "the W 34th St shoppers outside Mercy's", "tv.w34_crowd"),
      b("vault", "a hot-dog cart at Broadway", "tv.w34_hotdog_cart"),
      b("car_hood", "a stalled bus on 34th", "tv.w34_bus"),
      b("stoop", "up and over a stoop rail on W 35th", "tv.w35_stoop")],

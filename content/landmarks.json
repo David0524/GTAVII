@@ -1,5 +1,5 @@
 {
-  "note": "Display names for landmarks. Places keep their real names (user, 2 Dec 2026: 'keep iconic places... I'm just more worried about brands'). Company-named buildings and logos use GTA-style parodies from content/brands.json (Pan Amity, Chrysalis, Lacy's, Metropolitan Lifeline, New York Lifelong, Amalgamated). `real` is for dev matching.",
+  "note": "Display names for landmarks. Places keep their real names (user, 2 Dec 2026: 'keep iconic places... I'm just more worried about brands'). Company-named buildings and logos use GTA-style parodies from content/brands.json (Pan Amity, Chrysalis, Mercy's, Metropolitan Lifeline, New York Lifelong, Amalgamated). `real` is for dev matching.",
   "landmarks": [
     {
       "id": "lm.macys",
@@ -8,13 +8,13 @@
         "Macys",
         "Macy's Herald Square"
       ],
-      "name": "Lacy's",
-      "short": "Lacy's",
-      "sign": "LACY'S · HERALD SQUARE",
+      "name": "Mercy's",
+      "short": "Mercy's",
+      "sign": "MERCY'S · HERALD SQUARE",
       "signage": [
         {
           "slot": "roof",
-          "text": "LACY'S",
+          "text": "MERCY'S",
           "note": "Giant red slab-serif rooftop letters with bulb outline (prompt sign.baxter_lowe.roof).",
           "animate": {
             "night": "lit",
@@ -23,7 +23,7 @@
         },
         {
           "slot": "facade_banner",
-          "text": "LACY'S · A WHOLE CITY BLOCK OF EVERYTHING",
+          "text": "MERCY'S · A WHOLE CITY BLOCK OF EVERYTHING",
           "note": "Long canvas banner over the 34th St entrances. Our wording, not the real store's slogan.",
           "animate": {
             "effect": "cloth sway in wind"
@@ -31,13 +31,13 @@
         },
         {
           "slot": "canopy",
-          "text": "LACY'S · HERALD SQUARE",
+          "text": "MERCY'S · HERALD SQUARE",
           "note": "Brass letters on the entrance canopies."
         },
         {
           "slot": "emblem",
           "text": null,
-          "note": "A red lace rosette (a round, scalloped doily shape with a small bow), never a star. It goes beside the name on bags, canopies and the banner."
+          "note": "A red starburst sale tag (eight short points, like a price ticket), never the five-point star. It goes beside the name on bags, canopies and the banner."
         }
       ],
       "brandParody": true

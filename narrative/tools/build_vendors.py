@@ -49,7 +49,7 @@ VENDORS = [
  {"type": "shoeshine", "brands": [], "where": "Penn, Grand Central, hotel lobbies; Earl's stand on the Deuce", "hours": ["07:00", "20:00"]},
  {"type": "peddler", "brands": [], "where": "Times Sq, 34th St, Penn; umbrellas appear only when it rains", "hours": ["10:00", "22:00"],
   "note": "Souvenirs use a period pennant slogan, 'NEW YORK · SEE IT TO BELIEVE IT'. The famous heart slogan is 1977 and real, so it's anachronistic and never used."},
- {"type": "monte", "brands": [], "where": "the Deuce, Times Sq, 34th St near Lacy's", "hours": ["11:00", "23:00"],
+ {"type": "monte", "brands": [], "where": "the Deuce, Times Sq, 34th St near Mercy's", "hours": ["11:00", "23:00"],
   "note": "A crew: dealer, two shills and a lookout. They scatter when a cop appears (sim). Rigged unless the player catches the trick (gameplay). See side.monte."},
 ]
 

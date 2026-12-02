@@ -95,7 +95,7 @@ M = {
   ("antagonize", None, "annoyed", "Line's back there. Like everybody else."),
   ("fear", "violence", "scared", "Take the register! Take it! I'm just the help!")],
  "shopper": [
-  ("greet_known", None, "chatty", "Oh, you're always on Thirty-Fourth. Do you live at Lacy's?"),
+  ("greet_known", None, "chatty", "Oh, you're always on Thirty-Fourth. Do you live at Mercy's?"),
   ("greet_known", "helped", "grateful", "You got my bags back! My husband didn't believe me!"),
   ("greet_known", "robbed", "angry", "Thief! That's the thief! Somebody call a policeman!"),
   ("antagonize", None, "indignant", "Do you mind? I was here first. I've been here since ten."),

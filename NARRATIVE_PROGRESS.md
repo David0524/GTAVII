@@ -1024,3 +1024,9 @@ ChatGPT image prompts if necessary for signs, branding, etc".
   - New **content/brands.json** (narrative/tools/build_brands.py): 30 entries. Each has real → parody, a joke, an art note and a similarity rating of 0.7–0.8; originals are marked. 14 ambient brands are available (Cola-Coma, Pep-Up, Marlbrawl, Ghoul, Shafter, Rhinegilt, Nadine's Infamous, Hoarder & Hart, Chock Full o' Nerves, New York Tomes, Gambles, Chaste Manhattan, Moribund Oil, Ex-Oh).
   - **Flag:** the Manhattan Evening Dispatch rates 0.55. Proposed "The Evening Toast"; oversight to decide.
   - **Pre-ship USPTO list:** every parody in brands.json.
+- **Brand pass 2 (2 Dec 2026, oversight):**
+  - Removed every one-letter swap: Lacy's → **Mercy's** (the red sale-tag starburst replaces the lace rosette), Kodiak → **Komodo Color**, Western Onion → **Western Reunion**, Chaste → **Choose Manhattan Bank**. Ids are unchanged (biz.baxter_lowe, biz.kodiak, biz.gc_atlas_wire, loc.lacys).
+  - The Manhattan Evening Dispatch stays, marked `original`.
+  - brands.json now lists all 99 names, including the originals generated from businesses, shops, vendors, gun makers and luxury sellers. Each entry carries the gameplay `ids` it names.
+  - New content/ui/loading.json (build_loading.py): 20 loading lines and 23 character tips; lead tips are gated with `afterMet`.
+  - Pre-ship USPTO list: Mercy's, Komodo Color, Western Reunion, Choose Manhattan Bank.

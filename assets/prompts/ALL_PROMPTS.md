@@ -82,46 +82,46 @@ Create a hospital notice board: white enamel sign with black block letters and a
 
 ### 006. `lm.lacys_banner` · priority 1 · status: **todo**
 - **file:** `lm_lacys_banner.png` · **size:** 4096×512 (8:1, provisional) · **owner:** narrative
-- **use:** Lacy's, W 34th St facade banner
-- **text policy:** exact · **text:** `LACY'S · A WHOLE CITY BLOCK OF EVERYTHING`
+- **use:** Mercy's, W 34th St facade banner
+- **text policy:** exact · **text:** `MERCY'S · A WHOLE CITY BLOCK OF EVERYTHING`
 - **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit; banner fills the frame
 - **prompt:**
 
 ```text
-Create a long canvas banner stretched across a department-store facade, deep red with cream letters in a bold 1970s sans serif, slightly wind-rippled. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "LACY'S · A WHOLE CITY BLOCK OF EVERYTHING". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
+Create a long canvas banner stretched across a department-store facade, deep red with cream letters in a bold 1970s sans serif, slightly wind-rippled. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "MERCY'S · A WHOLE CITY BLOCK OF EVERYTHING". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
 ```
 
 ### 007. `lm.lacys_canopy` · priority 1 · status: **todo**
 - **file:** `lm_lacys_canopy.png` · **size:** 3072×512 (6:1, provisional) · **owner:** narrative
-- **use:** Lacy's entrance canopy letters
-- **text policy:** exact · **text:** `LACY'S · HERALD SQUARE`
+- **use:** Mercy's entrance canopy letters
+- **text policy:** exact · **text:** `MERCY'S · HERALD SQUARE`
 - **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit
 - **prompt:**
 
 ```text
-Create brass block letters mounted on a dark green department-store entrance canopy edge. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "LACY'S · HERALD SQUARE". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.
+Create brass block letters mounted on a dark green department-store entrance canopy edge. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "MERCY'S · HERALD SQUARE". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.
 ```
 
 ### 008. `lm.lacys_emblem` · priority 1 · status: **todo**
 - **file:** `lm_lacys_emblem.png` · **size:** 1024×1024 (1:1, provisional) · **owner:** narrative
-- **use:** Lacy's emblem (canopies, bags, banner)
+- **use:** Mercy's emblem (canopies, bags, banner)
 - **text policy:** none
 - **accept:** no legible text anywhere; no real logo or brand; frontal and evenly lit; not a star; no star shapes anywhere; isolated on a flat cream background
 - **prompt:**
 
 ```text
-Create a flat emblem: a red lace rosette (a round, scalloped doily shape with fine lace holes) with a small red bow at the bottom, printed on cream card. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:1.
+Create a flat emblem: a red starburst sale tag (eight short blunt points, like a 1970s price ticket) with a small white circle at its centre, printed on cream card. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:1.
 ```
 
 ### 009. `sign.baxter_lowe.roof` · priority 1 · status: **todo**
 - **file:** `sign_baxter_lowe_roof.png` · **size:** 4096×512 (8:1, provisional) · **owner:** narrative
-- **use:** Lacy's · loc.herald_sq_store
-- **text policy:** exact · **text:** `LACY'S`
+- **use:** Mercy's · loc.herald_sq_store
+- **text policy:** exact · **text:** `MERCY'S`
 - **accept:** text letter-perfect; no real logo or brand; no people or vehicles; frontal and evenly lit; clean black background
 - **prompt:**
 
 ```text
-Create a run of giant rooftop sign letters on a steel frame, frontal, isolated on a flat black background for Lacy's (Department store at Herald Square), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. Giant red rooftop letters on a black steel lattice frame, each letter outlined with incandescent bulbs; a department store crown sign. Not any real store's logo or lettering style: plain bold slab-serif capitals. EXACT TEXT: "LACY'S". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
+Create a run of giant rooftop sign letters on a steel frame, frontal, isolated on a flat black background for Mercy's (Department store at Herald Square), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. Giant red rooftop letters on a black steel lattice frame, each letter outlined with incandescent bulbs; a department store crown sign. Not any real store's logo or lettering style: plain bold slab-serif capitals. EXACT TEXT: "MERCY'S". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
 ```
 
 ### 010. `sign.earls_shine.window` · priority 1 · status: **todo**
@@ -302,13 +302,13 @@ Create a small lit glass sign over a wooden phone-booth door, white letters on b
 
 ### 026. `int.gc.sign_atlas_wire` · priority 2 · status: **todo**
 - **file:** `int_gc_sign_atlas_wire.png` · **size:** 2600×500 (5.20:1) · **owner:** interiors
-- **use:** Grand Central tenant sign: WESTERN ONION · TELEGRAMS; physical 2.6×0.5 m
-- **text policy:** exact · **text:** `WESTERN ONION · TELEGRAMS`
+- **use:** Grand Central tenant sign: WESTERN REUNION · TELEGRAMS; physical 2.6×0.5 m
+- **text policy:** exact · **text:** `WESTERN REUNION · TELEGRAMS`
 - **accept:** text letter-perfect; no real brand or logo
 - **prompt:**
 
 ```text
-Create a shop sign: white letters on a yellow-and-black enamel panel. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no logos or brand names other than the exact text given, no modern materials. Slightly grimy 1970s railroad-terminal finish. EXACT TEXT: "WESTERN ONION · TELEGRAMS". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5.20:1.
+Create a shop sign: white letters on a yellow-and-black enamel panel. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no logos or brand names other than the exact text given, no modern materials. Slightly grimy 1970s railroad-terminal finish. EXACT TEXT: "WESTERN REUNION · TELEGRAMS". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5.20:1.
 ```
 
 ### 027. `int.gc.sign_commuter_counter` · priority 2 · status: **todo**
@@ -577,18 +577,18 @@ Create giant red neon rooftop letters on a black steel lattice, art deco style. 
 
 ### 051. `lm.kodiak_sign` · priority 2 · status: **todo**
 - **file:** `lm_kodiak_sign.png` · **size:** 4096×512 (8:1, provisional) · **owner:** narrative
-- **use:** Name strip under the Kodiak Color Window
-- **text policy:** exact · **text:** `KODIAK COLOR · CAPTURE THE CITY`
+- **use:** Name strip under the Komodo Color Window
+- **text policy:** exact · **text:** `KOMODO COLOR · CAPTURE THE CITY`
 - **accept:** text letter-perfect; no real logo or brand
 - **prompt:**
 
 ```text
-Create a long backlit name strip under a giant station photo display, white letters on a deep orange band, 1970s rounded sans serif. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit, no perspective. No logos. EXACT TEXT: "KODIAK COLOR · CAPTURE THE CITY". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
+Create a long backlit name strip under a giant station photo display, white letters on a deep orange band, 1970s rounded sans serif. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit, no perspective. No logos. EXACT TEXT: "KOMODO COLOR · CAPTURE THE CITY". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
 ```
 
 ### 052. `lm.kodiak_window` · priority 2 · status: **todo**
 - **file:** `lm_kodiak_window.png` · **size:** 3072×1024 (3:1, provisional) · **owner:** narrative
-- **use:** Grand Central Main Concourse, east balcony: the Kodiak Color Window (giant backlit photo display; the image swaps by act)
+- **use:** Grand Central Main Concourse, east balcony: the Komodo Color Window (giant backlit photo display; the image swaps by act)
 - **text policy:** none
 - **accept:** no legible text; no readable faces; adults only (no child characters); no real logo or brand
 - **prompt:**

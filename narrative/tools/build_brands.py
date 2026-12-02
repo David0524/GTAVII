@@ -5,14 +5,15 @@ Parodies are recognisable at a glance and distinct up close: keep the rhythm, fi
 word and draw the logo fresh. similarity is narrative's self-rating (target 0.7-0.8). Originals (no single real
 counterpart) are listed so other chats only ever use names from this file. Every parody is on the pre-ship trademark list."""
 import json
+import re
 from pathlib import Path
 C = Path(__file__).resolve().parents[2] / "content"
 
 # (id, real, parody, category, similarity, joke, art, status)
 P = [
  # in use
- ("brand.lacys", "Macy's", "Lacy's", "department store", 0.8, "\"Lacy's · A whole city block of everything.\" The lingerie floor is the punchline.",
-  "Red, bold slab-serif caps; a red lace rosette instead of the star. Rooftop letters with bulb outlines.", "in use"),
+ ("brand.mercys", "Macy's", "Mercy's", "department store", 0.75, "'Mercy's: have mercy on your wallet.' Every Saturday is a sale; every sale is a stampede.",
+  "Red, bold slab-serif caps; a red eight-point starburst sale tag, never the five-point star. Rooftop letters with bulb outlines.", "revised (was Lacy's, a one-letter swap: oversight 2 Dec)"),
  ("brand.pan_amity", "Pan Am (and the Pan Am Building)", "Pan Amity World Airways", "airline", 0.75, "Jet-age goodwill: 'Pan Amity: we're friendly at 30,000 feet.'",
   "Deep sky blue and white; a meridian globe with one swept wing, never a plain banded sphere.", "in use"),
  ("brand.chrysalis", "Chrysler (the Chrysler Building)", "Chrysalis", "carmaker / building", 0.75, "A shell something beautiful hatches from. The motor company makes the 'Butterfly' sedan.",
@@ -27,14 +28,14 @@ P = [
   "Yellow body; instead of a checkerboard band, a single black chess-knight roundel on the door. Rounded '50s-'60s boxy body (vehicles chat draws it fresh).", "revised (was Garrity Fareway)"),
  ("brand.confused_edison", "Consolidated Edison (Con Ed)", "Confused Edison", "power and gas utility", 0.75, "'Confused Edison says an hour. Confused Edison always says an hour.' A brownout-era jab.",
   "Blue-and-white utility-truck type; a lightbulb with a question mark in it.", "revised (was Hudson Union)"),
- ("brand.kodiak_color", "Kodak (the Grand Central Colorama)", "Kodiak Color", "film and cameras", 0.8, "'Kodiak Color: capture the city before it eats you.' A bear on the film box.",
-  "Yellow-and-red film-box feel, drawn fresh: a bear's head in a circle, not the real K logo. The giant backlit Grand Central photo.", "revised (was Halcyon Color)"),
- ("brand.western_onion", "Western Union", "Western Onion", "telegrams and money orders", 0.8, "'Western Onion: we deliver the bad news, too.' Tears optional.",
-  "Black and yellow; telegram-office lettering; a small onion with lightning-bolt roots.", "revised (was Atlas Wire)"),
+ ("brand.komodo_color", "Kodak (the Grand Central Colorama)", "Komodo Color", "film and cameras", 0.75, "'Komodo Color: capture the city before it bites.' A lizard on the film box.",
+  "Yellow-and-red film-box feel, drawn fresh: a lizard's head in a circle, not the real K logo. The giant backlit Grand Central photo.", "revised (was Kodiak, a one-letter insert; before that Halcyon)"),
+ ("brand.western_reunion", "Western Union", "Western Reunion", "telegrams and money orders", 0.75, "'Western Reunion: wire money home to people you'd rather not see.'",
+  "Black and yellow; telegram-office lettering; two hands shaking over a lightning bolt.", "revised (was Western Onion, a one-letter swap; before that Atlas Wire)"),
  ("brand.daily_ticker", "New York Daily News", "The Daily Ticker", "morning tabloid", 0.7, "'The Daily Ticker: New York's Picture-Taking Paper.' (no longer the real slogan)",
   "Tabloid masthead in heavy grotesque; a ticker-tape strip under the name. Not the real masthead.", "in use (slogan revised)"),
- ("brand.evening_dispatch", "New York Post (the city's evening paper in 1974)", "Manhattan Evening Dispatch", "evening paper", 0.55, "'The Dispatch: All the news by suppertime.'",
-  "Narrow masthead, eagle-free: a small clock at 5 o'clock.", "FLAG: under 0.7. Proposed revision: 'The Evening Toast' (0.75), but it's Nora Finch's paper across many missions. Oversight to decide."),
+ ("brand.evening_dispatch", "(evening paper: original)", "Manhattan Evening Dispatch", "evening paper", None, "'The Dispatch: All the news by suppertime.'",
+  "Narrow masthead, eagle-free: a small clock at 5 o'clock.", "original (oversight 2 Dec: an original paper, not a parody of one mark)"),
  ("brand.lucky_quarter", "(arcade: original)", "Lucky Quarter Amusements", "arcade", None, "", "Chasing bulbs, yellow sheet metal.", "original"),
  # vehicles chat's makes (originals)
  ("brand.ostrander", "(full-line Detroit maker: original)", "Ostrander Motor Car Co.", "carmaker", None, "", "Vehicles chat registry.", "original"),
@@ -51,21 +52,68 @@ P = [
  ("brand.hoarder_hart", "Horn & Hardart", "Hoarder & Hart Automat", "automat chain", 0.8, "'Hoarder & Hart: nickels in, pie out, no questions.'", "Art Deco chrome; a coin-slot window wall.", "available"),
  ("brand.chock_nerves", "Chock full o'Nuts", "Chock Full o' Nerves", "coffee shop chain", 0.8, "'The heavenly coffee for jumpy people.'", "Black and yellow, the city-skyline can feel drawn fresh.", "available"),
  ("brand.ny_tomes", "The New York Times", "The New York Tomes", "newspaper", 0.8, "'All the news that's fit to lift.' (it's heavy)", "Blackletter masthead feel, a fresh face.", "available"),
- ("brand.gambles", "Gimbels", "Gambles", "department store", 0.75, "'Does Lacy's tell Gambles? Gambles tells everybody.'", "Blue serif caps, a striped awning.", "available"),
- ("brand.chaste_manhattan", "Chase Manhattan Bank", "Chaste Manhattan Bank", "bank", 0.8, "'You have a friend at Chaste. A very proper friend.'", "Octagon-free: a buttoned collar emblem.", "available"),
+ ("brand.gambles", "Gimbels", "Gambles", "department store", 0.75, "'Does Mercy's tell Gambles? Gambles tells everybody.'", "Blue serif caps, a striped awning.", "available"),
+ ("brand.choose_manhattan", "Chase Manhattan Bank", "Choose Manhattan Bank", "bank", 0.75, "'You have a friend at Choose. Choose wisely.'", "Never the octagon: a pair of crossed arrows (a choice) in a square.", "available"),
  ("brand.moribund", "Mobil", "Moribund Oil", "gasoline", 0.7, "'Moribund: the gas crisis has never looked better.' (1973-74 shortages)", "Red Pegasus replaced by a tired horse; blue and red.", "available"),
  ("brand.ex_oh", "Esso / Exxon (renamed 1972)", "Ex-Oh Gas", "gasoline", 0.7, "'Ex-Oh: we changed our name, not our prices.'", "Oval sign, fresh type.", "available"),
 ]
 
 
+# Gameplay ids each parody names (gameplay asks for `ids`; entries without ids resolve by their own id).
+IDS = {"brand.mercys": ["biz.baxter_lowe", "shop.baxter_lowe_menswear", "loc.lacys"],
+       "brand.komodo_color": ["biz.kodiak"], "brand.western_reunion": ["biz.gc_atlas_wire"],
+       "brand.confused_edison": ["biz.hudson_union"], "brand.daily_ticker": ["biz.daily_ticker"],
+       "brand.evening_dispatch": ["biz.evening_dispatch"], "brand.lucky_quarter": ["biz.lucky_quarter"]}
+
+
+def slug(s):
+    import re
+    return re.sub(r"[^a-z0-9]+", "_", s.lower().replace("&", " ")).strip("_")
+
+
+ALIAS = {"Western Reunion Telegrams": "Western Reunion", "Moretti & Sons": "Moretti & Sons Wholesale Florists"}
+
+
+def originals(have):
+    """Every invented business, shop, vendor brand, gun maker and luxury seller, with the gameplay ids that name it."""
+    J = lambda f: json.loads((C / f).read_text())
+    out = {}
+    def add(name, cat, ids, i=None):
+        name = ALIAS.get(name, name)
+        if name in out:
+            out[name]["ids"] = sorted(set(out[name]["ids"]) | set(ids)); return
+        if name in have: have[name]["ids"] = sorted(set(have[name].get("ids", [])) | set(ids)); return
+        k = i or "brand." + slug(name)
+        e = out.setdefault(name, {"id": k, "real": "(original)", "name": name, "category": cat, "similarity": None, "joke": "", "art": "", "status": "original", "ids": []})
+        e["ids"] = sorted(set(e["ids"]) | set(ids))
+    biz = {b["id"]: b for b in J("businesses.json")["businesses"]}
+    for b in biz.values(): add(b["name"], b["trade"], [b["id"]])
+    for s in J("shops.json")["shops"]:
+        add(biz[s["biz"]]["name"] if s.get("biz") in biz else s["name"], s["type"], [s["id"]] + ([s["biz"]] if s.get("biz") else []))
+    for b in J("vendors.json")["brands"]: add(b["name"], "street vendor", [], b["id"])
+    w = J("items/weapons.json")
+    for m in w["makers"]:
+        n = m["name"]; first = n.split()[0].split("-")[0]
+        add(n, "gun maker", [x["id"] for x in w["weapons"] if x["name"].startswith(first)])
+    for g in J("luxury.json")["goods"]:
+        s = g["seller"].split(",")[0].split(" (")[0].strip()
+        s = re.split(r"['’]s? ", s)[0] if re.search(r"['’]s? (watch|camera|jewellery)", s) else s
+        if s in ("A cobbler on W 37th St above the trims shops", "Rivkin Buttons & Trims sells the leather; a Seventh Ave cutter makes it", "Krause Hardware takes the order; delivery Thursday", "Varelas & Co. or Kallis Fur Salon"): continue
+        add(s, "luxury seller", ["shop.lux." + slug(s)])
+    return list(out.values())
+
+
 def main():
     out = {"_note": "Brand registry (user decision 2 Dec 2026, docs/briefs/NAMING.md): GTA-style parodies, about 75% similar. Places keep their real names (content/landmarks.json); brands use only names from this file. 'similarity' is narrative's self-rating (target 0.7-0.8). Every parody is on the pre-ship trademark list (a lawyer reviews before release).",
-           "brands": [{"id": i, "real": r, "name": n, "category": c, "similarity": s, "joke": j, "art": a, "status": st}
+           "brands": [{"id": i, "real": r, "name": n, "category": c, "similarity": s, "joke": j, "art": a, "status": st, "ids": IDS.get(i, [])}
                       for i, r, n, c, s, j, a, st in P]}
+    have = {b["name"]: b for b in out["brands"]}
+    out["brands"] += originals(have)
+    ids = [b["id"] for b in out["brands"]]; assert len(ids) == len(set(ids)), [x for x in ids if ids.count(x) > 1]
     flagged = [b["id"] for b in out["brands"] if b["similarity"] is not None and not (0.7 <= b["similarity"] <= 0.8)]
     out["flagged"] = flagged
     (C / "brands.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
-    print(len(P), "brands;", "flagged:", flagged)
+    print(len(out["brands"]), "brands (", len(P), "curated );", "flagged:", flagged)
 
 
 if __name__ == "__main__":
