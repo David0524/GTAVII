@@ -63,7 +63,11 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
       if (full && full.clip !== a.full) { a.full = full.clip; void a.ch.play(full.clip, { loop: full.loop, blendIn: 0.3 }); }
       const up = upper && upper.weight > 0.3 ? upper.clip : '';
       if (up !== a.upper) { a.upper = up; if (up) void a.ch.play(up, { loop: upper!.loop, blendIn: 0.2 }); else if (a.full) void a.ch.play(a.full, { loop: true, blendIn: 0.3 }); }
-      a.ch.lookAt(f.look.at && f.look.weight > 0.2 ? v.set(f.look.at[0], f.look.at[1], f.look.at[2]) : null);
+      // a neck turns ~110° at most: a target further round than that is dropped (the head stays with the body)
+      // instead of wrenching round to show the back of it to the camera (engine heading 0 faces -Z)
+      let la = f.look.at && f.look.weight > 0.2 ? f.look.at : null;
+      if (la) { const h = f.root.heading, dx = la[0] - f.root.x, dz = la[2] - f.root.z, L = Math.hypot(dx, dz); if (L > 0.05 && (-Math.sin(h) * dx - Math.cos(h) * dz) / L < Math.cos((110 * Math.PI) / 180)) la = null; }
+      a.ch.lookAt(la ? v.set(la[0], la[1], la[2]) : null);
       for (const side of ['l', 'r'] as const) { const k = f.ik[`hand_${side}`]; a.ch.setHandTarget(side, k ? new THREE.Vector3(...k.at) : null, k?.weight ?? 0); }
     },
     handOff(id, after, pose) {
