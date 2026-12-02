@@ -120,9 +120,9 @@ CUTS += [
    dict(shot("s6b", "close", 85, "static", "Teddy finishes the sandwich", "", ["Branch: burned"], 7, dlg=["dlg.m12_calloway#l_burn", "dlg.m12_calloway#l_burn2"]), showIf=br("dlg.m12_calloway#c1", 1)),
    shot("s7", "medium", 50, "static", "Calloway leaves money on the counter and goes", "Delphine folds her newspaper", ["l_end"], 4, dlg=["dlg.m12_calloway#l_end"])]},
  {"id": "cut.m17_two_bankers", "mission": "mission.the_lease", "before": "o4", "time": "17:10", "date": "1974-07-24", "skippable": True,
-  "logline": "Midpoint. Nick's penthouse office on Madison. A fur king and a woman from Eighth Avenue discover they're both locked out of the same bank.",
+  "logline": "Midpoint. Nick's penthouse office on W 30th St, over his fur vaults. A fur king and a woman from Eighth Avenue discover they're both locked out of the same bank.",
   "shots": [
-   shot("s1", "wide", 24, "static", "A corner office: windows on Madison, a desk the size of a car, a fox stole on a dress form", "Delphine seated across the desk, ledger on her knee; Nick standing at the window", ["Two worlds in one frame: let the space sit"], 5, light="late afternoon, gold through tall windows", film=["clean; less grain than the street scenes"]),
+   shot("s1", "wide", 24, "static", "A corner penthouse office: windows over W 30th St and the fur district roofs, a desk the size of a car, a fox stole on a dress form", "Delphine seated across the desk, ledger on her knee; Nick standing at the window", ["Two worlds in one frame: let the space sit"], 5, light="late afternoon, gold through tall windows", film=["clean; less grain than the street scenes"]),
    shot("s2", "medium", 50, "static", "Nick turns from the window", "", ["l1"], 3, dlg=["dlg.m17_two_bankers#l1"]),
    shot("s3", "close", 85, "static", "Delphine, ledger open", "She sets the ledger on the desk and turns it to face him", ["l2"], 4, dlg=["dlg.m17_two_bankers#l2"]),
    shot("s4", "over-the-shoulder", 50, "slow push", "Over Delphine: Nick reading the columns, impressed despite himself", "", ["l3"], 3, dlg=["dlg.m17_two_bankers#l3"]),
@@ -228,7 +228,7 @@ CUTS += [
  {"id": "cut.m31_the_vote", "mission": "mission.lease", "before": "o3", "time": "16:30", "date": "1974-08-31", "skippable": True,
   "logline": "An empty shop on W 37th St, twenty women and a key on a string. Delphine asks for the vote, and doesn't decide for them.",
   "shots": [
-   shot("s1", "wide", 28, "static", "The empty storefront: two barber chairs under dust sheets, a sink, FOR LEASE soaped on the window; the club's women on folding chairs and standing along the walls", "Delphine at the front by the sink, a fresh cut on her cheekbone from Lonnie's last try", ["Breath shot: afternoon light through the soaped letters, falling backwards across the floor"], 6,
+   shot("s1", "wide", 28, "static", "The closed beauty shop: two salon chairs and a dryer hood under dust sheets, a shampoo sink, FOR LEASE soaped on the window; the club's women on folding chairs and standing along the walls", "Delphine at the front by the sink, a fresh cut on her cheekbone from Lonnie's last try", ["Breath shot: afternoon light through the soaped letters, falling backwards across the floor"], 6,
         audio=["street noise through the glass", "folding chairs creaking", "someone shushing someone"], light="late-afternoon sun through soaped glass; dust in the air", film=["grain", "warm"]),
    shot("s2", "insert", 100, "static", "The key on its string in Delphine's palm", "", ["No line: the key is the question"], 2.5),
    shot("s3", "medium", 45, "slow push", "Delphine faces the room, holds up the key, then the club ledger", "She asks for the vote without a word", ["Claudette and Tina in the front row; Mi-sook Baek at the back with her own ledger"], 4),
