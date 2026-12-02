@@ -131,6 +131,8 @@ export interface SimCore {
   vehicles: Vehicle[]; peds: Ped[];
   occ: Vehicle[][]; occDirty: number[];
   pGrid: AgentGrid; vGrid: AgentGrid;
+  /** kerb rules (parking.ts): reservations for vendor vans */
+  parking?: import('./parking').Parking;
   /** parked cars in the kerb parking lanes (parked.ts): kerb uses only where there's a gap */
   parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number };
   /** threats reach the vendor layer too (vendors.ts) */

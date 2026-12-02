@@ -155,6 +155,7 @@ export class Simulation {
     g.links.forEach((l, i) => { if (l.kind === LinkKind.Connector) core.preds[l.next[0]].push(i); });
     this.core = core;
     this.parking = new Parking(core);
+    core.parking = this.parking;
     this.memory = new Memory(core, (x, z) => this.blockAt(x, z));
     this.incidents = new Incidents(core);
     this.scenarios = new Scenarios(core, (x, z, r) => this.parking.hydrantsNear(x, z, r));
@@ -480,6 +481,8 @@ export class Simulation {
   parkedCars(x: number, z: number, r: number): ParkedCar[] { return this.parked.near(x, z, r); }
   /** Vehicles' cart physics: a cart came to rest somewhere else after a shove (call once it settles). */
   vendorCartMoved(vendorId: string, x: number, z: number, yaw: number): boolean { return this.vendors.cartMoved(vendorId, x, z, yaw); }
+  /** Quest dressing on a vendor's view (vehicles' VendorDressing; foreshadow states). `variant` overrides the brand pick; null clears. */
+  setVendorDress(vendorId: string, dress: Record<string, unknown> | null, variant?: number): boolean { return this.vendors.setDress(vendorId, dress, variant); }
   debugVendors() { return { count: this.vendors.count, byKind: this.vendors.byKind(), sales: this.vendors.sales, scatters: this.vendors.scatters, movedOn: this.vendors.movedOn, calls: this.vendors.calls }; }
 
   // ---------------------------------------------------------------- handing a ped to gameplay (brawls)

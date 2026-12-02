@@ -33,7 +33,7 @@ function hash(a: number, b: number) { let h = (Math.imul(a | 0, 2246822519) ^ Ma
 export class ParkedCars {
   private lanes = new Map<number, LaneSlots[]>();
 
-  constructor(private S: SimCore, private parking: Parking) {}
+  constructor(private S: SimCore, private parking: Parking) { parking.onReserve = () => { for (const ks of this.lanes.values()) for (const ls of ks) ls.bucket = -1; }; }
 
   /** Kerb sides of lane l that have a parking lane: right (lane 0), and left on one-ways (last lane);
    *  a single-lane one-way street has both. */

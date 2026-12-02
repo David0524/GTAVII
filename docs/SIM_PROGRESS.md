@@ -679,6 +679,18 @@ Nothing in view is thinned.
 - **Test:** at 07:30 around Herald Square, coop flights happen and banded birds are seen.
 - **vs GTA V / VI / RDR2:** GTA V's pigeons are street dressing that scatters. RDR2's birds fly real routes and react. Ours add the period detail: rooftop coops flown by their keepers, the sight over 1970s Manhattan tenements.
 
+## Vendors: the coffee van, Grand Central, quest dressing (STREET_VENDORS pass)
+- **Coffee van (`coffee_van`, vehicles' `van_coffee`):**
+  - Where and when: 05:30–10:30 in the Garment, Fur and Flower districts and by Penn Station.
+  - It parks in the kerb lane with its serving hatch (+x side) to the kerb. The vendor stands inside at the hatch (`pedId`, onRoad, facing the sidewalk), and the queue of up to 6 forms on the sidewalk beside the hatch.
+  - Its kerb space is reserved (`Parking.reserve`), so no parked car sits under it, and freed when it leaves. VendorView: `prop: 'van_coffee'`, `cartX/Z/Yaw` = the van.
+- **Grand Central:** a new district (Vanderbilt to Lexington, 41st–45th) brings shoeshine stands and flower stands to the terminal block; newsstands were already everywhere.
+- **Quest dressing:** `setVendorDress(vendorId, dress, variant?)` puts vehicles' VendorDressing on the view (`dress`), with an optional brand-variant override. This covers foreshadow states such as Whose Corner's half-carts and Vito Again's second apron. `null` clears it.
+- **Audit against the brief:** types, schedules, arrival and departure, weather, queues, calls, change-making, wrappers, gunfire ducking and fleeing, shouting at reckless drivers, police moving peddlers on, and monte crews bolting are all live.
+  - Not yet: the soft-pretzel man walking with a basket, and an argument between two vendors over a corner (narrative's permit-fight beats).
+- **Test:** dawn in the Garment District has a coffee van (with sales) and no parked car under it.
+- **vs GTA V / VI / RDR2:** GTA V's food carts are static props with a buy prompt. RDR2's stores and camp vendors keep hours. Ours keep hours, arrive and leave, queue, and react, and the coffee van serves the garment workers at dawn.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

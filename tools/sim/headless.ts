@@ -309,7 +309,7 @@ async function vendorRun(clock: number, where: { x: number; z: number }, label: 
   await sim.load(); sim.setClock(clock);
   const ev: Record<string, number> = {};
   for (const t of ['vendorSpawned', 'vendorGone', 'vendorServed', 'vendorCall', 'litter', 'monteScatter', 'peddlerMovedOn']) sim.on(t as any, () => { ev[t] = (ev[t] ?? 0) + 1; });
-  let maxQueue = 0, maxWatch = 0, maxKinds = 0; const kinds = new Set<string>();
+  let maxQueue = 0, maxWatch = 0, maxKinds = 0, vanClash = 0; const kinds = new Set<string>();
   for (let k = 0; k < 180 / SIM_DT; k++) {
     sim.setView(where.x, where.z, Math.sin(k * 0.002), -Math.cos(k * 0.002));
     sim.update(SIM_DT, where);
@@ -317,9 +317,11 @@ async function vendorRun(clock: number, where: { x: number; z: number }, label: 
       for (const v of sim.vendorViews) { maxQueue = Math.max(maxQueue, v.queue); kinds.add(v.kind); }
       maxKinds = Math.max(maxKinds, new Set(sim.vendorViews.map((v) => v.kind)).size);
       maxWatch = Math.max(maxWatch, sim.peds.filter((p) => p.state === 'watch').length);
+      // a coffee van takes its kerb space: no parked car under it
+      for (const v of sim.vendorViews) if (v.kind === 'coffee_van') for (const c of sim.parkedCars(v.cartX, v.cartZ, 8)) if (Math.hypot(c.x - v.cartX, c.z - v.cartZ) < 4.5) vanClash++;
     }
   }
-  return { label, clock, kinds: [...kinds].sort(), maxKindsAtOnce: maxKinds, maxQueue, maxWatchers: maxWatch, ...sim.debugVendors(), events: ev };
+  return { label, clock, kinds: [...kinds].sort(), maxKindsAtOnce: maxKinds, maxQueue, maxWatchers: maxWatch, vanClash, ...sim.debugVendors(), events: ev };
 }
 
 async function responseRun(clock: number, where: { x: number; z: number }, label: string) {
@@ -627,6 +629,8 @@ async function main() {
     if (herald.maxKindsAtOnce < 3 || herald.sales < 10) problems.push(`vendors thin at Herald Square lunch: ${JSON.stringify(herald)}`);
     if (!times.kinds.includes('monte') && !times.events.monteScatter && !herald.events.monteScatter) problems.push('no three-card monte on the Deuce / Herald Square');
     if (!garment.kinds.includes('coffee_cart')) problems.push('no coffee carts in the Garment District at dawn');
+    if (!garment.kinds.includes('coffee_van')) problems.push('no coffee van in the Garment District at dawn');
+    for (const r of vend) if ((r as any).vanClash) problems.push(`coffee van over a parked car: ${(r as any).vanClash} (${r.label})`);
     if (night.count > 2) problems.push(`vendors still out at 23:30: ${JSON.stringify(night.byKind)}`);
   }
   for (const d of dens) {

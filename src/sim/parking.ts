@@ -60,6 +60,11 @@ export class Parking {
     return { days: pairs[h % 3], from: h % 2 ? 8 * 60 : 11 * 60, to: h % 2 ? 11 * 60 : 14 * 60 };
   }
 
+  /** Kerb space taken by something that isn't a parked car (a vendor's coffee van): no parking within r. */
+  readonly reserved = new Map<string, { x: number; z: number; r: number }>();
+  reserve(id: string, x: number, z: number, r: number) { this.reserved.set(id, { x, z, r }); this.onReserve?.(); }
+  release(id: string) { if (this.reserved.delete(id)) this.onReserve?.(); }
+  onReserve?: () => void;
   /** Hydrants along a kerb: one every ~70 m, deterministic. Positions are on the kerb edge of the sidewalk. */
   hydrantsNear(x: number, z: number, r: number): { x: number; z: number }[] {
     const net = this.S.net, out: { x: number; z: number }[] = [];
@@ -91,6 +96,7 @@ export class Parking {
     if (cl && cl.days.includes(dow) && minute >= cl.from && minute < cl.to) reasons.push(`street cleaning ${cl.days.map((d) => DAY[d]).join('/')} ${hhmm(cl.from)}-${hhmm(cl.to)}`);
     for (const bs of S.net.g.busStops) { const sp = S.net.g.spots[bs.spot]; if (Math.hypot(sp.x - x, sp.z - z) < 15) { reasons.push('no standing (bus stop)'); tow = true; major = true; break; } }
     if (this.hydrantsNear(x, z, 4.6).length) { reasons.push('hydrant'); tow = true; major = true; }
+    for (const r of this.reserved.values()) if (Math.hypot(r.x - x, r.z - z) < r.r) { reasons.push('taken (vendor)'); break; }
     if (k.s < 6 || k.s > net.walkLen[k.edge] - 6) reasons.push('no standing (corner)'); // sidewalk edges end at the corners
     return { allowed: reasons.length === 0, towAway: tow, fine: reasons.length === 0 ? 'none' : major || tow ? 'major' : 'minor', reasons, street: net.roadName(k.road), road: k.road, side: k.side, cleaning: cl };
   }
