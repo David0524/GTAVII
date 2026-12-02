@@ -240,5 +240,230 @@
     0.99
    ]
   ]
+ },
+ {
+  "id": "mh_teddy_sportcoat",
+  "dir": "toigo_male_suit_tie_and_jacket",
+  "recolor": [
+   {
+    "where": "cloth",
+    "target": "#bba98a",
+    "keep": 0.45,
+    "except": [
+     [
+      0.3,
+      0,
+      0.49,
+      0.56
+     ],
+     [
+      0.53,
+      0.44,
+      0.73,
+      1.0
+     ],
+     [
+      0.74,
+      0.86,
+      1,
+      1
+     ],
+     [
+      0.74,
+      0.44,
+      1,
+      0.82
+     ]
+    ]
+   },
+   {
+    "where": [
+     [
+      0.3,
+      0,
+      0.49,
+      0.56
+     ],
+     [
+      0.53,
+      0.44,
+      0.73,
+      1.0
+     ]
+    ],
+    "target": "#5a3d2a",
+    "keep": 0.5
+   },
+   {
+    "where": [
+     [
+      0.74,
+      0.86,
+      1,
+      1
+     ]
+    ],
+    "target": "#e6dfd0",
+    "keep": 0.8
+   }
+  ]
+ },
+ {
+  "id": "mh_teddy_shirtsleeves",
+  "pieces": [
+   {
+    "dir": "namuhekam_male_polo_shirt",
+    "recolor": [
+     {
+      "where": "cloth",
+      "target": "#b0a080",
+      "keep": 0.9,
+      "fillGutter": true
+     }
+    ]
+   },
+   {
+    "dir": "toigo_male_suit_tie_and_jacket",
+    "keepUV": [
+     [
+      0.3,
+      0,
+      0.49,
+      0.56
+     ],
+     [
+      0.53,
+      0.44,
+      0.73,
+      1.0
+     ]
+    ],
+    "recolor": [
+     {
+      "where": [
+       [
+        0.3,
+        0,
+        0.49,
+        0.56
+       ],
+       [
+        0.53,
+        0.44,
+        0.73,
+        1.0
+       ]
+      ],
+      "target": "#5a3d2a",
+      "keep": 0.5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mh_teddy_white_shirt",
+  "pieces": [
+   {
+    "dir": "namuhekam_male_polo_shirt",
+    "recolor": [
+     {
+      "where": "cloth",
+      "target": "#e9e5dc",
+      "keep": 0.9,
+      "fillGutter": true
+     }
+    ]
+   },
+   {
+    "dir": "toigo_male_suit_tie_and_jacket",
+    "keepUV": [
+     [
+      0.3,
+      0,
+      0.49,
+      0.56
+     ],
+     [
+      0.53,
+      0.44,
+      0.73,
+      1.0
+     ]
+    ],
+    "recolor": [
+     {
+      "where": [
+       [
+        0.3,
+        0,
+        0.49,
+        0.56
+       ],
+       [
+        0.53,
+        0.44,
+        0.73,
+        1.0
+       ]
+      ],
+      "target": "#3a3a3e",
+      "keep": 0.5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mh_delphine_dress",
+  "dir": "toigo_shift_dress",
+  "recolor": [
+   {
+    "where": "cloth",
+    "target": "#6e2a1e",
+    "keep": 0.7,
+    "fillGutter": true
+   }
+  ]
+ },
+ {
+  "id": "mh_delphine_suit",
+  "dir": "toigo_female_suit_2",
+  "dropUV": [
+   [
+    0.83,
+    0.72,
+    0.95,
+    0.99
+   ]
+  ],
+  "recolor": [
+   {
+    "where": "cloth",
+    "target": "#a07a52",
+    "keep": 0.6,
+    "except": [
+     [
+      0.56,
+      0.48,
+      0.92,
+      0.83
+     ]
+    ]
+   },
+   {
+    "where": [
+     [
+      0.56,
+      0.48,
+      0.92,
+      0.83
+     ]
+    ],
+    "minL": 55,
+    "target": "#d8cfc0",
+    "keep": 0.8
+   }
+  ]
  }
 ]

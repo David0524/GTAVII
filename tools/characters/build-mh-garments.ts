@@ -26,7 +26,7 @@ const OUT = path.resolve(import.meta.dirname, '../../public/characters/rbg');
 const TMP = path.resolve(import.meta.dirname, 'scratch/rbg');
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
 
-interface Piece { dir: string; recolor?: unknown[]; /** drop faces whose texture centroid falls in these UV rects (e.g. a tie, a fur trim) */ dropUV?: [number, number, number, number][] }
+interface Piece { dir: string; recolor?: unknown[]; /** keep only faces whose texture centroid is in these UV rects (e.g. the trousers of a suit) */ keepUV?: [number, number, number, number][]; /** drop faces whose texture centroid falls in these UV rects (e.g. a tie, a fur trim) */ dropUV?: [number, number, number, number][] }
 /** A garment or an outfit kit: one or more MakeHuman pieces merged into one mesh and one texture atlas (one draw). */
 interface Spec extends Partial<Piece> { id: string; tex?: number; pieces?: Piece[] }
 
@@ -41,10 +41,11 @@ const jv = (names: string[]) => names.flatMap((n) => skel.joints[n] as number[])
 for (const j of JOINTS) for (const v of jv(j.mhHead)) keep[v] = 1;
 for (const l of Object.values(LANDMARKS)) for (const v of jv(l)) keep[v] = 1;
 const compactOf = new Int32Array(NSRC).fill(-1);
-let NK = 0; for (let v = 0; v < NSRC; v++) if (keep[v]) compactOf[v] = NK++;
+let NK = 0; const srcList: number[] = []; for (let v = 0; v < NSRC; v++) if (keep[v]) { compactOf[v] = NK++; srcList.push(v); }
+const srcOf = (k: number) => srcList[k];
 const C = (v: number) => { const c = compactOf[v]; if (c < 0) throw new Error(`base vertex ${v} not in the compact body`); return c; };
 
-interface Loaded { ref: number[]; w: number[]; off: number[]; uv: number[]; idx: number[]; hide: number[]; scales: number[][]; licence: string; author: string; dir: string; maps: { c?: string; n?: string; r?: string }; dropped: number }
+interface Loaded { ref: number[]; w: number[]; off: number[]; uv: number[]; idx: number[]; hide: number[]; scales: number[][]; licence: string; author: string; dir: string; maps: { c?: string; n?: string; r?: string; b?: string }; dropped: number }
 function loadPiece(pc: Piece): Loaded {
   const dir = path.join(RAW, 'mh_clothes', pc.dir);
   const clo = fs.readdirSync(dir).find((f) => f.endsWith('.mhclo'))!;
@@ -81,6 +82,10 @@ function loadPiece(pc: Piece): Loaded {
   const corner = (v: number, t: number) => { const k = `${v}/${t}`; let o = key.get(k); if (o === undefined) { o = src.length; key.set(k, o); src.push(v); uv.push(obj.vt[t * 2], obj.vt[t * 2 + 1]); } return o; };
   let dropped = 0;
   for (const f of obj.faces) {
+    if (pc.keepUV) {
+      const cu = f.t.reduce((a, t) => a + obj.vt[t * 2], 0) / f.t.length, cv = f.t.reduce((a, t) => a + obj.vt[t * 2 + 1], 0) / f.t.length;
+      if (!pc.keepUV.some(([u0, v0, u1, v1]) => cu >= u0 && cu <= u1 && cv >= v0 && cv <= v1)) { dropped++; continue; }
+    }
     if (pc.dropUV) {
       const cu = f.t.reduce((a, t) => a + obj.vt[t * 2], 0) / f.t.length, cv = f.t.reduce((a, t) => a + obj.vt[t * 2 + 1], 0) / f.t.length;
       if (pc.dropUV.some(([u0, v0, u1, v1]) => cu >= u0 && cu <= u1 && cv >= v0 && cv <= v1)) { dropped++; continue; }
@@ -88,11 +93,25 @@ function loadPiece(pc: Piece): Loaded {
     const c = f.v.map((v, i) => corner(v, f.t[i]));
     for (let i = 1; i + 1 < c.length; i++) idx.push(c[0], c[i], c[i + 1]);
   }
-  const out: Loaded = { ref: [], w: [], off: [], uv, idx, hide, scales, licence, author, dir: pc.dir, maps: {}, dropped };
+  // a partial piece (keepUV/dropUV) hides only the body vertices whose nearest garment vertex it kept
+  let hidden = hide;
+  if (pc.keepUV || pc.dropUV) {
+    const kept = new Uint8Array(obj.v.length / 3); for (const s2 of src) kept[s2] = 1;
+    hidden = hide.filter((k) => {
+      const bv = srcOf(k), bx = base.v[bv * 3], by = base.v[bv * 3 + 1], bz = base.v[bv * 3 + 2];
+      let best = -1, bd = Infinity;
+      for (let g = 0; g < obj.v.length / 3; g++) { const d = (obj.v[g * 3] - bx) ** 2 + (obj.v[g * 3 + 1] - by) ** 2 + (obj.v[g * 3 + 2] - bz) ** 2; if (d < bd) { bd = d; best = g; } }
+      return best >= 0 && kept[best] === 1;
+    });
+  }
+  const out: Loaded = { ref: [], w: [], off: [], uv, idx, hide: hidden, scales, licence, author, dir: pc.dir, maps: {}, dropped };
   for (const s2 of src) for (let a = 0; a < 3; a++) { out.ref.push(ref[s2 * 3 + a]); out.w.push(w[s2 * 3 + a]); out.off.push(off[s2 * 3 + a]); }
   const mat = fs.readFileSync(path.join(dir, head('material')![0]), 'utf8');
   const texOf = (k: string) => { const t = mat.match(new RegExp(`^${k}\\s+(\\S+)`, 'm'))?.[1]; return t ? path.join(dir, path.basename(t)) : undefined; };
-  out.maps = { c: texOf('diffuseTexture'), n: texOf('normalmapTexture'), r: texOf('specularmapTexture') };
+  // normal: the material's normal map, else a *norm*/*normal* image in the folder; bump (height) maps become normals in the atlas job
+  const files = fs.readdirSync(dir);
+  const findF = (re: RegExp) => { const f = files.find((x) => re.test(x) && /\.(png|jpe?g)$/i.test(x)); return f ? path.join(dir, f) : undefined; };
+  out.maps = { c: texOf('diffuseTexture'), n: texOf('normalmapTexture') ?? findF(/norm/i), r: texOf('specularmapTexture') ?? texOf('specularTexture') ?? findF(/spec/i), b: texOf('bumpTexture') ?? findF(/bump/i) } as Loaded['maps'];
   return out;
 }
 

@@ -23,7 +23,7 @@ export interface GarmentAsset {
   maps: { c: THREE.Texture; n: THREE.Texture | null; r: THREE.Texture | null };
 }
 export interface FitBody { pos: Float32Array; nrm: Float32Array; joints: Float32Array; ids: Int32Array; skinJ: Uint8Array; skinW: Uint8Array }
-export interface GarmentStyle { /** extra hem radius of the trousers, metres (flares) */ flare?: number; /** jacket waist suppression 0..1 */ waist?: number; /** minimum ease over the body (m) */ ease?: number; /** MakeHuman coats: minimum ease over the legs, so our trousers underneath never poke through (m) */ legEase?: number }
+export interface GarmentStyle { /** extra hem radius of the trousers, metres (flares) */ flare?: number; /** jacket waist suppression 0..1 */ waist?: number; /** minimum ease over the body (m) */ ease?: number; /** MakeHuman coats: minimum ease over the legs, so our trousers underneath never poke through (m) */ legEase?: number; /** a coat over our blouse: clearance over the torso so the blouse never pokes through (m) */ torsoEase?: number }
 
 const cache = new Map<string, Promise<GarmentAsset>>();
 /** garments already loaded, by id: Character builds are synchronous, so leads' kits are preloaded (factory) */
@@ -342,6 +342,11 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     // hip band (waist to crotch): clear the trousers' waistband along the body normal
     const J = body.joints, wy = J[JI.spine_01 * 3 + 1] + 0.03, cy = (J[JI.thigh_l * 3 + 1] + J[JI.thigh_r * 3 + 1]) / 2 - 0.08;
     const r = pushOff(Q, body, (v) => { const y = Q[v * 3 + 1]; return y < wy && y > cy ? 0.03 * Math.min(1, (wy - y) / 0.03, (y - cy) / 0.03) : 0; });
+    pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
+  }
+  if (style.torsoEase) {
+    const J = body.joints, y0 = J[JI.spine_01 * 3 + 1] - 0.04, y1 = J[JI.neck_01 * 3 + 1] - 0.02;
+    const r = pushOff(Q, body, (v) => { const y = Q[v * 3 + 1]; if (y < y0 || y > y1) return 0; let arm = 0; for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c]; if (j === JI.upperarm_l || j === JI.upperarm_r || j === JI.lowerarm_l || j === JI.lowerarm_r) arm += g.sw[v * 4 + c] / 255; } return style.torsoEase! * Math.min(1, (y - y0) / 0.04, (y1 - y) / 0.03) * (arm > 0.5 ? 0.7 : 1); });
     pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
   }
   const N = weldedNormals(Q, g.idx, null);

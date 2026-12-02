@@ -32,17 +32,19 @@ function teddy(): CharacterBuild {
     o.bottom = { kind: 'trousers', rise: 0.02, flare: 0.025, length: 2.06, fit: 0.016, fabric: fab(CLOTH.suitBrown, { sheen: 0.25 }), belt: fab(LEATHER.black, { rough: 0.5 }) };
     o.shoes = { kind: 'oxford', color: LEATHER.black, color2: '#1a1614', sole: 0.014, heel: 0.022, wear: 0.75 };
     o.socks = CLOTH.black; o.sweat = 1.1;
+    o.modelled = { id: 'mh_teddy_shirtsleeves', style: { flare: 0.025 } };
     return o;
   };
   const act2 = (): Outfit => {
     const o = act1(); o.top.sleeve = 1.97; o.top.fabric = fab(CLOTH.offWhite); o.top.open = 1;
     o.outer = { kind: 'sportCoat', length: 0.27, lapel: 0.105, open: 1, sleeve: 1.97, belted: false, fabric: fab(CLOTH.beige, { rough: 0.75, sheen: 0.15 }) };
     o.tie = { ...fab(CLOTH.brownTan, { sheen: 0.3, rough: 0.6 }), width: 0.11 };
+    o.modelled = { id: 'mh_teddy_sportcoat', style: { flare: 0.025 } };
     return o;
   };
-  const act2Wet = (): Outfit => { const o = act2(); o.outer = { kind: 'windbreaker', length: 0.08, lapel: 0, open: 0.4, sleeve: 1.97, belted: false, fabric: fab(CLOTH.navy, { sheen: 0.25 }) }; return o; };
-  const act3 = (): Outfit => { const o = act1(); o.top = { ...o.top, sleeve: 1.3, fabric: fab(CLOTH.white, { fade: 0.02 }), open: 1 }; o.bottom.fabric = fab(CLOTH.charcoal); return o; };
-  const act3Night = (): Outfit => { const o = act3(); o.outer = { kind: 'windbreaker', length: 0.08, lapel: 0, open: 0.3, sleeve: 1.97, belted: false, fabric: fab(CLOTH.navy, { sheen: 0.25 }) }; return o; };
+  const act2Wet = (): Outfit => { const o = act2(); o.outer = { kind: 'windbreaker', length: 0.08, lapel: 0, open: 0.4, sleeve: 1.97, belted: false, fabric: fab(CLOTH.navy, { sheen: 0.25 }) }; o.modelled = null; /* no CC0 windbreaker yet: our pieces */ return o; };
+  const act3 = (): Outfit => { const o = act1(); o.top = { ...o.top, sleeve: 1.3, fabric: fab(CLOTH.white, { fade: 0.02 }), open: 1 }; o.bottom.fabric = fab(CLOTH.charcoal); o.modelled = { id: 'mh_teddy_white_shirt', style: { flare: 0.025 } }; return o; };
+  const act3Night = (): Outfit => { const o = act3(); o.outer = { kind: 'windbreaker', length: 0.08, lapel: 0, open: 0.3, sleeve: 1.97, belted: false, fabric: fab(CLOTH.navy, { sheen: 0.25 }) }; o.modelled = null; return o; };
   const epilogue = (): Outfit => { const o = act3(); o.top.sleeve = 1.97; o.outer = { kind: 'suitJacket', length: 0.28, lapel: 0.11, open: 0, sleeve: 1.97, belted: false, fabric: fab(CLOTH.suitGrey) }; o.bottom.fabric = o.outer.fabric; o.tie = { ...fab(CLOTH.navy, { sheen: 0.3 }), width: 0.11 }; o.modelled = { id: 'mh_teddy_suit', style: { flare: 0.03 } }; return o; };
   return { appearance, outfit: act1(), wardrobeSets: { act1, act2, act2_wet: act2Wet, act3, act3_night: act3Night, epilogue, default: act1 } };
 }
@@ -66,6 +68,7 @@ function delphine(): CharacterBuild {
     o.bottom = { kind: 'skirt', rise: 0, flare: 0.07, length: 0.03, fit: 0.006, fabric: jersey, belt: null };
     o.shoes = { kind: 'pump', color: LEATHER.black, color2: '#1a1614', sole: 0.012, heel: 0.04, wear: 0.3 };
     o.props = ['shoulderBag'];
+    o.modelled = { id: 'mh_delphine_dress' }; // a sleeveless jersey shift (CC0 Toigo); the design's 3/4 sleeves have no garment yet
     return o;
   };
   const act2 = (): Outfit => {
@@ -75,7 +78,7 @@ function delphine(): CharacterBuild {
     o.outer = { kind: 'raincoat', length: 0.55, lapel: 0.09, open: 0.6, sleeve: 1.97, belted: true, fabric: fab(CLOTH.trench) };
     o.shoes = { kind: 'sandal', color: LEATHER.tan, color2: '#3a2a1e', sole: 0.01, heel: 0.012, wear: 0.4 };
     o.props = ['shoulderBag'];
-    o.modelled = { id: 'mh_delphine_coat', keep: [2], style: { flare: 0.03, legEase: 0.035 } };
+    o.modelled = { id: 'mh_delphine_coat', keep: [1, 2], style: { flare: 0.03, legEase: 0.035, torsoEase: 0.018 } };
     return o;
   };
   const act3 = (): Outfit => {
@@ -86,10 +89,11 @@ function delphine(): CharacterBuild {
     o.outer = { kind: 'suitJacket', length: 0.22, lapel: 0.1, open: 0, sleeve: 1.97, belted: false, fabric: camel };
     o.shoes = { kind: 'pump', color: LEATHER.brown, color2: '#1a1614', sole: 0.012, heel: 0.05, wear: 0.1 };
     o.props = ['handbag'];
+    o.modelled = { id: 'mh_delphine_suit', style: { flare: 0.04 } };
     return o;
   };
   const scarf = (): Outfit => { const o = act2(); o.hat = { kind: 'headscarf', fabric: fab(CLOTH.rust, { pattern: 'paisley', scale: 0.06, color2: CLOTH.mustard, sheen: 0.5 }) }; return o; };
-  const epilogue = (): Outfit => { const o = act1(); o.top.fabric = o.bottom.fabric = fab(CLOTH.navy); o.outer = { kind: 'smock', length: 0.3, lapel: 0, open: 0, sleeve: 0.45, belted: false, fabric: fab(CLOTH.white, { dirt: 0.05 }) }; return o; };
+  const epilogue = (): Outfit => { const o = act1(); o.top.fabric = o.bottom.fabric = fab(CLOTH.navy); o.outer = { kind: 'smock', length: 0.3, lapel: 0, open: 0, sleeve: 0.45, belted: false, fabric: fab(CLOTH.white, { dirt: 0.05 }) }; o.modelled = null; /* smock over the dress: our pieces until a smock exists */ return o; };
   return { appearance, outfit: act1(), wardrobeSets: { act1, act2, act2_rain: scarf, act3, epilogue, default: act1 } };
 }
 

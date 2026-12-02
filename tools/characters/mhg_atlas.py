@@ -36,7 +36,9 @@ def recolor(img, rec):
     lab = srgb_to_lab(np.asarray(img).astype(np.float64)); out = lab.copy(); lum = lab[..., 0]
     yy, xx = np.mgrid[0:H, 0:W]; U = (xx + 0.5) / W; V = 1 - (yy + 0.5) / H
     for r in rec:
-        if r['where'] == 'cloth': m = lum > 1.5
+        if r['where'] == 'cloth':
+            if r.get('fillGutter'): out[lum <= 12] = srgb_to_lab(hexc(r['target']))
+            m = lum > 12 if r.get('fillGutter') else lum > 1.5
         else:
             m = np.zeros((H, W), bool)
             for u0, v0, u1, v1 in r['where']: m |= (U >= u0) & (U <= u1) & (V >= v0) & (V <= v1)
@@ -58,6 +60,12 @@ for k, p in enumerate(job['pieces']):
     m = p['maps']
     if m.get('c'): atl['c'].paste(recolor(Image.open(m['c']).convert('RGB').resize((cw, ch), Image.LANCZOS), p['recolor']), (x0, y0))
     if m.get('n'): atl['n'].paste(Image.open(m['n']).convert('RGB').resize((cw, ch), Image.LANCZOS), (x0, y0))
+    elif m.get('b'):
+        # bump (height) -> tangent-space normal (OpenGL +Y), Sobel gradient
+        h = np.asarray(Image.open(m['b']).convert('L').resize((cw, ch), Image.LANCZOS)).astype(np.float64) / 255
+        gx_ = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5; gy_ = (np.roll(h, 1, 0) - np.roll(h, -1, 0)) * 0.5
+        k = 6.0; nx, ny, nz = -gx_ * k, -gy_ * k, np.ones_like(h); l = np.sqrt(nx * nx + ny * ny + nz * nz)
+        atl['n'].paste(Image.fromarray((np.stack([nx / l, ny / l, nz / l], -1) * 127.5 + 127.5).astype(np.uint8), 'RGB'), (x0, y0))
     if m.get('r'):
         g = np.asarray(Image.open(m['r']).convert('L').resize((cw, ch), Image.LANCZOS)).astype(np.float64) / 255
         atl['r'].paste(Image.fromarray((np.clip(1 - 0.75 * g, 0.2, 1) * 255).astype(np.uint8), 'L'), (x0, y0))
