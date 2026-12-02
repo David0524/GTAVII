@@ -332,6 +332,20 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     matching `steeringWheelPose()` for trucks. Cab glass is now see-through.
   - The bus (folding doors), the walk-in step van and the mail van (sliding doors) keep their
     own doors.
+
+- **Coffee van `van_coffee`** (STREET_VENDORS.md; sim parks it in the kerb lane, vendor at the
+  side hatch). Registry: `coffee_van` / `van_coffee` → `van_coffee` (proposed classes).
+  - **Body:** the soft-serve truck's chassis with a shorter box (wheelbase 3.0 m, box to 5.3 m),
+    3.2 t, cream with an orange belt stripe. It shares the cab doors and interior.
+  - **Livery:** Narrative's `brand.sunrise_cart`, "Sunrise Coffee & Roll" (orange, a half-sun
+    mark, cart prices).
+    - It is a new `coffee` decal, picked by the new spec field `livery`.
+  - **Roof sign:** a steaming paper cup on a saucer (`cupSign`), an original shape with no logo.
+  - **Hatch:** an urn, cups and a tray of rolls on the counter.
+  - **Both vendor trucks:** the serving hatch now sits lower on the kerb side (+x), with a smaller
+    lettering band above it. Before, the hatch covered the price line; the street side keeps the
+    big lettering.
+  - Shot: `coffee.jpg` (van_coffee vs scoop, kerb side and front three-quarter).
   - Shot: `doors.jpg` (two truck panels).
   - Known: the cars' rear doors are short (0.4 m) because the door may not cross the rear arch.
     Real rear doors wrap around the arch cut-out.

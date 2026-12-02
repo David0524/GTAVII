@@ -4,7 +4,7 @@ import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
 /** Where decals (canvas textures) go; created by decals.ts. */
 export interface DecalAnchor {
-  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream';
+  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee';
   pos: V3; normal: V3; w: number; h: number;
 }
 export interface WheelMount { x: number; y: number; z: number; front: boolean; side: 1 | -1; dual: boolean; r: number }
@@ -448,12 +448,36 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       const y = (c ? c.y1 : roofTop) + 0.05, z = Z(c ? c.s0 + 0.6 : gh.sA1 + 0.6);
       b.add('paint2', new THREE.ConeGeometry(0.22, 0.7, lod === 0 ? 12 : 6), new THREE.Matrix4().makeTranslation(0, y + 0.35, z).multiply(new THREE.Matrix4().makeRotationX(Math.PI)));
       for (let k = 0; k < (lod === 0 ? 3 : 1); k++) b.add('white', new THREE.SphereGeometry(0.24 - k * 0.06, lod === 0 ? 12 : 6, 6), new THREE.Matrix4().makeTranslation(0, y + 0.75 + k * 0.16, z));
+    } else if (e === 'cupSign') {
+      // roof sign: a steaming paper cup on a saucer (original shape, no logo)
+      const c = m.cargo?.find((k) => k.kind === 'box');
+      const y = (c ? c.y1 : roofTop) + 0.04, z = Z(c ? c.s0 + 0.55 : gh.sA1 + 0.6), seg = lod === 0 ? 20 : 8;
+      b.add('chrome', new THREE.CylinderGeometry(0.05, 0.07, 0.1, 8), new THREE.Matrix4().makeTranslation(0, y + 0.05, z));
+      b.add('white', new THREE.CylinderGeometry(0.34, 0.3, 0.05, seg), new THREE.Matrix4().makeTranslation(0, y + 0.12, z));
+      b.add('paint2', new THREE.CylinderGeometry(0.26, 0.19, 0.48, seg), new THREE.Matrix4().makeTranslation(0, y + 0.39, z));
+      b.add('white', new THREE.CylinderGeometry(0.265, 0.262, 0.1, seg), new THREE.Matrix4().makeTranslation(0, y + 0.47, z));
+      b.add('interior', new THREE.CylinderGeometry(0.24, 0.24, 0.012, seg), new THREE.Matrix4().makeTranslation(0, y + 0.632, z));
+      if (lod === 0) {
+        // handle and three wisps of steam (white, stacked tori)
+        b.add('white', new THREE.TorusGeometry(0.1, 0.025, 6, 12, Math.PI * 1.2), new THREE.Matrix4().makeTranslation(0.24, y + 0.4, z).multiply(new THREE.Matrix4().makeRotationZ(-Math.PI * 0.6)));
+        for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) b.add('white', new THREE.SphereGeometry(0.045 - j * 0.008, 8, 6), new THREE.Matrix4().makeTranslation((k - 1) * 0.1 + Math.sin(j * 1.7 + k) * 0.04, y + 0.7 + j * 0.1, z));
+      }
     } else if (e === 'serviceWindow') {
       const c = m.cargo?.find((k) => k.kind === 'box');
-      const s0 = c ? c.s0 + 0.5 : 2, len = 1.3, x = (c ? c.hw : m.W / 2) + 0.006, yb = (c ? c.y0 : m.beltY) + 0.75;
-      b.box('interior', x, yb + 0.4, Z(s0 + len / 2), 0.012, 0.8, len);
+      // kerb-side hatch (+x), low enough that the lettering runs above it
+      const s0 = c ? c.s0 + 0.5 : 2, len = 1.3, x = (c ? c.hw : m.W / 2) + 0.006, yb = (c ? c.y0 : m.beltY) + 0.65, wh = 0.6;
+      b.box('interior', x, yb + wh / 2, Z(s0 + len / 2), 0.012, wh, len);
       b.box('chrome', x + 0.03, yb - 0.02, Z(s0 + len / 2), 0.1, 0.04, len + 0.1); // counter
-      b.box('paint2', x + 0.25, yb + 0.92, Z(s0 + len / 2), 0.5, 0.03, len + 0.2, 0, 0, -0.25); // awning
+      b.box('paint2', x + 0.25, yb + wh + 0.08, Z(s0 + len / 2), 0.5, 0.03, len + 0.2, 0, 0, -0.25); // awning
+      if (m.livery === 'coffee') {
+        // urn, a stack of paper cups and a tray of rolls on the counter
+        const seg = lod === 0 ? 14 : 6;
+        b.add('chrome', new THREE.CylinderGeometry(0.11, 0.11, 0.36, seg), new THREE.Matrix4().makeTranslation(x - 0.02, yb + 0.18, Z(s0 + 0.25)));
+        b.add('interior', new THREE.CylinderGeometry(0.06, 0.08, 0.04, seg), new THREE.Matrix4().makeTranslation(x - 0.02, yb + 0.38, Z(s0 + 0.25)));
+        b.add('white', new THREE.CylinderGeometry(0.04, 0.03, 0.22, seg), new THREE.Matrix4().makeTranslation(x + 0.02, yb + 0.11, Z(s0 + 0.55)));
+        b.box('trim', x + 0.0, yb + 0.03, Z(s0 + 0.95), 0.16, 0.03, 0.34);
+        for (let k = 0; k < (lod === 0 ? 5 : 2); k++) b.add('paint2', new THREE.SphereGeometry(0.045, 8, 5), new THREE.Matrix4().makeTranslation(x + (k % 2) * 0.05 - 0.02, yb + 0.07, Z(s0 + 0.83 + k * 0.06)).multiply(new THREE.Matrix4().makeScale(1, 0.6, 1.3)));
+      }
     } else if (e === 'bell' && lod === 0) {
       b.add('chrome', new THREE.SphereGeometry(0.1, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.6), new THREE.Matrix4().makeTranslation(-0.5, m.bumper.y + m.bumper.h + 0.12, Z(0) - m.bumper.depth * 0.5).multiply(new THREE.Matrix4().makeRotationX(Math.PI)));
     } else if (e === 'roofRack' && lod === 0) {
@@ -539,7 +563,11 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   }
   if (m.cls === 'fire' || m.cls === 'ladder') for (const sx of [1, -1]) decals.push({ kind: 'fireDept', pos: [sx * (sideX(gh.sA0 + 0.5, m.beltY - 0.35) + 0.01), m.beltY - 0.35, Z(gh.sA0 + 0.5)], normal: [sx, 0, 0], w: 0.9, h: 0.45 });
   if (m.cls === 'mail') for (const sx of [1, -1]) decals.push({ kind: 'mail', pos: [sx * (halfW(m.L * 0.6) + 0.01), m.beltY + 0.45, Z(m.L * 0.6)], normal: [sx, 0, 0], w: 1.4, h: 0.4 });
-  if (m.cls === 'icecream' && box0) for (const sx of [1, -1]) decals.push({ kind: 'icecream', pos: [sx * sideOf(box0), box0.y1 - 0.42, Z((box0.s0 + box0.s1) / 2)], normal: [sx, 0, 0], w: (box0.s1 - box0.s0) * 0.85, h: 0.42 });
+  if (m.cls === 'icecream' && box0) for (const sx of [1, -1]) {
+    // street side: big lettering; kerb side (+x, serving hatch): a smaller band above the hatch
+    const kerb = sx > 0 && m.extras.includes('serviceWindow'), h = kerb ? Math.min(0.32, box0.y1 - box0.y0 - 1.42) : 0.42;
+    decals.push({ kind: m.livery ?? 'icecream', pos: [sx * sideOf(box0), box0.y1 - 0.04 - h / 2, Z((box0.s0 + box0.s1) / 2)], normal: [sx, 0, 0], w: h / 0.42 * (box0.s1 - box0.s0) * 0.85, h });
+  }
   if (m.cls === 'taxi') {
     const sFare = lerp(gh.sA0, gh.sC0, 0.7); // middle of the rear door
     for (const sx of [1, -1]) decals.push({ kind: 'fare', pos: [sx * (sideX(sFare, 0.62) + 0.008), 0.62, Z(sFare)], normal: [sx, 0, 0], w: 0.42, h: 0.21 });

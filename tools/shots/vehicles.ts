@@ -482,6 +482,18 @@ async function main() {
       console.log('doors', report.doors);
     }
 
+    // ------------------------------------------------------------------ coffee van vs the soft-serve truck (same chassis)
+    if (only.has('coffee')) {
+      await open(page, 'mode=drive&quality=high');
+      const fs: Buffer[] = [], fl: string[] = [];
+      for (const [id, name] of [['van_coffee', 'van_coffee (Sunrise Coffee & Roll)'], ['scoop', 'scoop (soft-serve), for comparison']] as const) {
+        await page.evaluate((id) => { const V = window.__VEH; V.setModel(id, 0, { x: 0, z: 30, yaw: 0.4 }); V.player.setLights({ head: false }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0); }, id);
+        await camRel(page, [6.2, 2.4, 1.0], 44, 1.2); fs.push(await snap(page)); fl.push(name + ': kerb side, serving hatch');
+        await camRel(page, [-5.0, 3.2, -6.8], 44, 1.2); fs.push(await snap(page)); fl.push(name + ': front three-quarter, roof sign');
+      }
+      await sheet(page, fs, 2, 640, 360, 'coffee.jpg', fl);
+    }
+
     // ------------------------------------------------------------------ systems: bullets, heat, theft, respray, plates + measurements
     if (only.has('systems')) {
       await open(page, 'mode=drive&quality=high');

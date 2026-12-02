@@ -102,7 +102,9 @@ export interface ModelSpec {
   wheelStyle: 'fullcover' | 'hubcap' | 'dogdish' | 'truck' | 'wire';
   whitewall: boolean;
   extras: ('taxiLight' | 'bubble' | 'roofRack' | 'destSign' | 'mirrorL' | 'mirrorsBoth' | 'spotlight' | 'busDoor' | 'stepDoor' | 'antenna' | 'hoodPrism'
-    | 'lightBar' | 'boxBeacons' | 'coneSign' | 'serviceWindow' | 'bell')[];
+    | 'lightBar' | 'boxBeacons' | 'coneSign' | 'cupSign' | 'serviceWindow' | 'bell')[];
+  /** Side lettering for vendor trucks of the 'icecream' class (default: soft-serve). */
+  livery?: 'icecream' | 'coffee';
   /** Seats relative to the vehicle origin. */
   seats: { driver: [number, number, number]; passenger: [number, number, number] };
   /** Paint palette (sRGB hex) for variants; paint2/roof colours when fixed. */
