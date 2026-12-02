@@ -53,6 +53,10 @@ itself and reads the block standing for vendors; nothing for the engine to wire.
 - Talk: `bindTalk({ nearestTalkable(x, z, r), talk(id) })` puts mission givers on the one context button.
 - Combatants for scripted fights: `g.spawnCombatant({ id, faction, squad, pos, weapon, melee?, hp?, ammo? })`.
 
+Stealth sections (narrative's `sneak` / `disguise` objectives): `g.beginStealth(stealthFromObjective(obj, watcherByName, zone))`,
+`g.endStealth()`; on `stealth {kind: 'spotted', resolution: 'bluff'}` run the objective's bluff dialogue, then `g.resolveBluff(ok)`;
+`resolution: 'detected'` → the objective's `onSpotted`. UI reads `g.stealthView()`.
+
 ## 3. Combat input (after)
 One context button: `g.contextAction()` → `{kind, label, target, alt?}` (or listen to `context`); `g.doContextAction(moveDir)`.
 Pad and keyboard, matching UI's touch (tap = main, hold 0.45 s = alternate): call `g.useButton(held, dt)` every frame

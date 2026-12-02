@@ -44,3 +44,99 @@ test('takedown from behind: knockout with fists, lethal with a blade; only on th
   const f = guard(-1.0, Math.PI); // facing the player
   assert.equal(f.g.takedown(), null, 'not from the front');
 });
+
+// ---- mission stealth (stealth/stealth.ts): narrative's sneak (M20) and disguise (M15)
+import { Stealth, STEALTH } from '../stealth/stealth';
+const clear = () => true;
+const P = (o: Partial<import('../stealth/stealth').StealthPlayer> = {}) => ({ x: 0, z: 0, crouch: false, speed: 0, sprinting: false, noise: 0, light: 1, outfit: null, carrying: 'none', weaponDrawn: false, ...o });
+const run = (s: Stealth, secs: number, p: ReturnType<typeof P>, los = clear) => { for (let t = 0; t < secs; t += 1 / 30) s.update(1 / 30, p, los); };
+
+test('sneak: behind a watcher you pass; in his cone in a restricted room the meter fills, curious then searching then spotted', () => {
+  const s = new Stealth(); const ev: any[] = []; s.on((e) => ev.push(e));
+  s.begin({ watchers: [{ id: 'sec', name: "Lisle's secretary", at: [0, -8], yaw: 0 }], zones: [{ id: 'records', x: 0, z: 0, r: 20, restricted: true }] });
+  // the secretary faces -z; the player at the origin is behind her
+  run(s, 6, P({ crouch: true, speed: 1, noise: 2 }));
+  assert.equal(s.view().meter, 0, 'unseen behind her, sneaking');
+  // she turns round
+  s.watchers.get('sec')!.yaw = Math.PI;
+  run(s, 0.3, P({ speed: 1.2, noise: 6 }));
+  assert.equal(s.view().state, 'calm', 'not instant at 8 m');
+  run(s, 1.5, P({ speed: 1.2, noise: 6 }));
+  assert.ok(ev.some((e) => e.kind === 'curious'));
+  run(s, 3, P({ speed: 1.2, noise: 6 }));
+  assert.ok(ev.some((e) => e.kind === 'spotted' && e.resolution === 'detected'));
+  assert.ok(s.detected);
+});
+
+test('sneak: crouching, staying still and the dark slow the meter; a gun out or arm\'s length is immediate', () => {
+  const fill = (p: ReturnType<typeof P>, secs = 1) => { const s = new Stealth(); s.begin({ watchers: [{ id: 'g', at: [0, -10], yaw: Math.PI }], zones: [{ id: 'z', x: 0, z: 0, r: 30, restricted: true }] }); run(s, secs, p); return s.view().meter; };
+  const walk = fill(P({ speed: 1.2 })), crouch = fill(P({ speed: 1.2, crouch: true })), dark = fill(P({ speed: 1.2, light: 0.1 })), still = fill(P({ speed: 0 }));
+  assert.ok(crouch < walk * 0.6 && dark < walk * 0.6 && still < walk, `walk ${walk} crouch ${crouch} dark ${dark} still ${still}`);
+  assert.equal(fill(P({ weaponDrawn: true }), 0.5), 1);
+  const s = new Stealth(); s.begin({ watchers: [{ id: 'g', at: [0, -2], yaw: Math.PI }], zones: [] }); run(s, 0.1, P({ speed: 1 }));
+  assert.equal(s.view().meter, 1, 'face to face at 2 m');
+});
+
+test('sneak: a public place is nothing to see unless you do something odd; heard sprinting in a restricted room', () => {
+  const s = new Stealth(); s.begin({ watchers: [{ id: 'g', at: [0, -8], yaw: Math.PI }], zones: [] });
+  run(s, 4, P({ speed: 1.3, noise: 6 }));
+  assert.equal(s.view().meter, 0, 'walking down a public corridor');
+  run(s, 1, P({ speed: 6, sprinting: true, noise: 20 }));
+  assert.ok(s.view().meter > 0.5, 'a man sprinting is odd');
+  const h = new Stealth(); h.begin({ watchers: [{ id: 'g', at: [0, -6], yaw: 0 }], zones: [{ id: 'r', x: 0, z: 0, r: 20, restricted: true }] });
+  run(h, 1, P({ speed: 6, sprinting: true, noise: 20 }));
+  assert.ok(h.view().meter > 0.3, 'heard behind him');
+  assert.ok(Math.abs(Math.abs(h.watchers.get('g')!.yaw) - Math.PI) < 0.01, 'and he turned toward the sound');
+});
+
+test('spotted: an ally covers twice, then a bluff, then you are blown', () => {
+  const s = new Stealth(); const ev: any[] = []; s.on((e) => ev.push(e));
+  s.begin({ watchers: [{ id: 'g', at: [0, -6], yaw: Math.PI }], zones: [{ id: 'r', x: 0, z: 0, r: 20, restricted: true }], covers: 2, bluffs: 1 });
+  run(s, 20, P({ speed: 1.2, noise: 6 }));
+  assert.deepEqual(ev.filter((e) => e.kind === 'spotted').map((e) => e.resolution), ['covered', 'covered', 'bluff'], 'Marjorie covers you twice (6 s each), then you talk');
+  assert.equal(s.pendingBluff, 'g');
+  const m = s.view().meter; run(s, 2, P({ speed: 1.2 })); assert.equal(s.view().meter, m, 'frozen while you talk');
+  assert.ok(s.resolveBluff(true)); assert.equal(s.detected, false);
+  run(s, 10, P({ speed: 1.2, noise: 6 }));
+  assert.equal(ev.filter((e) => e.kind === 'spotted').at(-1).resolution, 'detected');
+});
+
+test('disguise: carrying ice among the crew you pass; running, crouching or a gun gives you away; the knower looks closely', () => {
+  const mk = (knower = false) => { const s = new Stealth(); s.begin({ watchers: [{ id: 'wurtz_man', at: [0, -6], yaw: Math.PI, knower }], zones: [{ id: 'dock', x: 0, z: 0, r: 20, restricted: true }], disguise: { role: 'ice_crew', holds: 'crate' } }); return s; };
+  const a = mk(); run(a, 6, P({ speed: 1.2, carrying: 'crate', noise: 6 }));
+  assert.ok(a.view().meter < 0.35, `in role (${a.view().meter})`);
+  const b = mk(); run(b, 2, P({ speed: 1.2, carrying: 'none', noise: 6 }));
+  assert.ok(b.view().meter > 0.7, 'put the ice down and you are a stranger on his dock');
+  const c = mk(); run(c, 1.5, P({ speed: 5, carrying: 'crate', noise: 12 }));
+  assert.ok(c.view().meter > 0.5, 'running with the ice is odd');
+  const k = new Stealth(); k.begin({ watchers: [{ id: 'k', at: [0, -3], yaw: Math.PI, knower: true }], zones: [{ id: 'dock', x: 0, z: 0, r: 20, restricted: true }], disguise: { role: 'ice_crew', holds: 'crate' } });
+  run(k, 2.5, P({ speed: 1, carrying: 'crate', noise: 6 }));
+  assert.equal(k.view().meter, 1, 'a knower at 3 m sees a new face');
+  const o = new Stealth(); o.begin({ watchers: [{ id: 'g', at: [0, -6], yaw: Math.PI }], zones: [{ id: 'z', x: 0, z: 0, r: 20, restricted: true }], disguise: { role: 'waiter', outfits: ['outfit.white_jacket'] } });
+  run(o, 4, P({ speed: 1.2, outfit: 'outfit.white_jacket', noise: 6 }));
+  assert.ok(o.view().meter < 0.35, 'the right outfit works too');
+});
+
+test('stealth in the facade: watchers bound to an AI agent follow him; taking him down removes his eyes; the view is for UI', () => {
+  const r = guard(-8, Math.PI);
+  const ev: any[] = []; r.g.on('stealth', (e: any) => ev.push(e));
+  r.g.beginStealth({ watchers: [{ id: 'g', actor: 'g' }], zones: [{ id: 'room', x: 0, z: 0, r: 30, restricted: true }] });
+  r.g.setContext({ speed: 1.2 });
+  r.step(1);
+  const v = r.g.stealthView();
+  assert.ok(v.meter > 0 && v.from?.id === 'g' && v.watchers[0].sees, JSON.stringify(v));
+  assert.ok(Math.abs(v.watchers[0].z - -8) < 0.5, 'his position comes from the agent');
+  r.g.ai.knockOut('g');
+  r.step(0.1);
+  assert.equal(r.g.stealthView().watchers.length, 0, 'out cold: no eyes');
+  void STEALTH;
+});
+
+test("narrative's objectives map to a stealth section: M20's sneak (two covers, a bluff) and M15's disguise (carry the ice)", async () => {
+  const { stealthFromObjective } = await import('../stealth/stealth');
+  const posts: Record<string, any> = { "Lisle's secretary": { id: 'sec', at: [2, -5], yaw: 0 }, 'a guard': { id: 'guard', patrol: [[0, -10], [6, -10]] }, "Wurtz's man": { id: 'wm', actor: 'npc.wurtz_man', knower: true } };
+  const m20 = stealthFromObjective({ type: 'sneak', sightCones: ["Lisle's secretary", 'a guard'], onSpotted: 'bluff: Nick claims he was looking for the washroom', covers: 2 }, (n) => posts[n] ?? null, { id: 'interior.lisle_records', x: 0, z: -8, r: 10 });
+  assert.equal(m20.watchers.length, 2); assert.equal(m20.covers, 2); assert.equal(m20.bluffs, 1); assert.equal(m20.zones[0].restricted, true); assert.equal(m20.disguise, null);
+  const m15 = stealthFromObjective({ type: 'disguise', role: 'ice_crew', holds: 'crate', watchers: ["Wurtz's man"] }, (n) => posts[n] ?? null, { id: 'dock', x: 0, z: 0, r: 15 });
+  assert.deepEqual(m15.disguise, { role: 'ice_crew', outfits: undefined, holds: 'crate' }); assert.equal(m15.watchers[0].knower, true);
+});

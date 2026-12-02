@@ -44,6 +44,7 @@ import { Cars, type EntryMethod } from './cars/theft';
 import { FireSystem } from './props/fire';
 import { TICKET, TICKET_MAJOR, Ownership } from './cars/ownership';
 import { Stats } from './meta/stats';
+import { Stealth } from './stealth/stealth';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
 import type { CrimeKind as _CK } from './police/crime';
 /**
@@ -66,7 +67,7 @@ import { Arcade } from './arcade';
 import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
-export type GameplayEventType = 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
+export type GameplayEventType = 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
   | 'impact' | 'bark' | 'radio' | 'witness' | 'police' | 'melee' | 'money' | 'pickup' | 'ring' | 'call' | 'wear' | 'geyser' | 'tyreShot' | 'notice'
   | 'copKilled' | 'essentialKilled' | 'cleared' | 'released' | 'fire' | 'context' | 'cab' | 'tackle';
 
@@ -1044,7 +1045,7 @@ export class Gameplay {
       this.policeSys.file({ witness: 'radio', perp: d.perp, kinds: ['officer_down'], desc: { clothes: [] }, lastKnown: d.where, crimeAt: d.where, via: 'unit', time: this.time });
     }
     this.trackMotion(dt); this.mirror?.update();
-    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors();
+    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt);
     const clear = this.heatClear();
     if (clear && !this.wasClear) this.emit('cleared', { at: this.time });
     this.wasClear = clear;
@@ -1693,6 +1694,37 @@ export class Gameplay {
    * A cart is hit (the sim or vehicles report it; or the player barges it): over 3 m/s it goes over, goods spill,
    * and the vendor is out of business for 2 game hours. The player doing it is vandalism on foot, reckless in a car.
    */
+  // ------------------------------------------------------------------ stealth (stealth/stealth.ts; narrative's sneak and disguise)
+  readonly stealth = new Stealth();
+  /**
+   * Start a stealth section (the mission runtime, from a `sneak` or `disguise` objective): watchers (posts, patrols or
+   * bound to an actor id such as an AI agent or 'ped:N'), zones (restricted or not), an optional disguise role, and
+   * how many ally covers and bluffs the section allows. Events: `stealth {kind, watcher, at, resolution?}`.
+   */
+  beginStealth(o: Parameters<Stealth['begin']>[0]) { this.stealth.begin(o); }
+  private stealthWired = false;
+  endStealth() { this.stealth.end(); }
+  /** For UI: the detection meter (0..1, the most suspicious watcher and where he is) and every cone. */
+  stealthView() { return this.stealth.view(); }
+  /** The mission's bluff dialogue finished: ok lets that watcher go, otherwise the section is blown. */
+  resolveBluff(ok: boolean) { return this.stealth.resolveBluff(ok); }
+  private updateStealth(dt: number) {
+    const st = this.stealth; if (!st.active || !this.player) return;
+    if (!this.stealthWired) { this.stealthWired = true; st.on((e) => { this.emit('stealth', e); if (e.kind === 'curious' || e.kind === 'searching') this.emit('bark', { id: e.watcher, bark: e.kind === 'curious' ? 'stealth_curious' : 'stealth_searching' }); }); }
+    // a watcher who's been knocked out or killed watches nothing (finding him is the bodies system's business)
+    for (const w of [...st.watchers.values()]) { if (!w.actor) continue; const a = this.ai.agents.get(w.actor); if ((a && (!a.alive || a.knockedOut || a.wounded)) || this.healthSys.state(w.actor)?.dead) st.watchers.delete(w.id); }
+    const p = this.player.position(), lead = this.player.lead;
+    const g = this.reg.weapon(this.pc.weapon);
+    st.update(dt, {
+      x: p[0], z: p[2], crouch: this.pc.crouch, speed: this.pc.speed, sprinting: this.pc.sprinting, noise: this.footstepNoise(), light: this.light(p[0], p[2]),
+      outfit: this.wardrobe.wearing(lead), carrying: this.pc.carrying, weaponDrawn: g.class !== 'melee' && (this.pc.aiming || this.pc.firing),
+    }, (fx, fz, tx, tz) => {
+      const eye: V3 = [fx, this.world.ground(fx, fz) + 1.6, fz], to: V3 = [tx, p[1] + 1.1, tz];
+      const d: V3 = [to[0] - eye[0], to[1] - eye[1], to[2] - eye[2]], L = Math.hypot(d[0], d[1], d[2]) || 1;
+      const hit = this.world.ray(eye, [d[0] / L, d[1] / L, d[2] / L], L - 0.3);
+      return !hit || hit.material === 'glass';
+    }, (id) => { const a = this.actors.get(id); if (!a) return null; const q = a.pos(); return { x: q[0], z: q[2], yaw: a.yaw() }; });
+  }
   /** Food and drink effects (bought or grabbed off the pavement). */
   private applyGood(g: { item?: string; heal?: number; stamina?: number; sober?: number; cool?: number }) {
     if (!this.player) return;

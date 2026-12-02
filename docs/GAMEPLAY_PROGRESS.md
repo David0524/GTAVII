@@ -327,6 +327,40 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
 - **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
 
+### Stealth (2026-12-02; `stealth/stealth.ts`, `stealth.test.ts`; narrative's `sneak` M20 and `disguise` M15)
+- **One shared system**, driven by the mission's data through `beginStealth({watchers, zones, disguise, covers, bluffs})`. `stealthFromObjective(objective, watcherByName, zone)` maps narrative's objective fields to it.
+- **Watchers:**
+  - Each is a post, a patrol, or bound to an actor (an AI agent or a sim ped `ped:N`), with a 110° cone, 22 m sight and ears.
+  - Suspicion 0..1 fills while he sees you. Closer, standing (crouch ×0.45), moving faster (still ×0.6, sprint ×2.6), better lit (dark ×0.35) and in a restricted zone (×1.5) all fill it faster.
+  - About 1.6 s to spotted walking 8 m off in a restricted room. Inside 2.2 m it's immediate, and a drawn gun is immediate too.
+  - Heard footsteps in a restricted room fill it slowly and turn him toward the sound.
+  - Unseen, it drains after 2.5 s.
+  - Thresholds: 0.35 **curious** (bark `stealth_curious`), 0.7 **searching** (walks to where he saw you), 1.0 **spotted**.
+- **Zones:** in a restricted room (Lisle's records) being seen is enough. In a public place, walking about is nothing to see; only odd acts count (running, a gun, crouching in a disguise).
+- **Disguise:** a role is passed by wearing one of its outfits or carrying its prop (`holds: 'crate'`, the ice). In role only odd acts count, and a **knower** (Wurtz's man) inspects you inside 4 m.
+- **Spotted:**
+  - An ally **covers** first: Marjorie turns him away for 6 s, twice.
+  - Then a **bluff**: the meter freezes while the mission runs the dialogue, then `resolveBluff(ok)`.
+  - Then **detected**: the objective's `onSpotted`.
+  - Taking a bound watcher down removes his eyes; finding him is the bodies system's job.
+- **For UI:** `stealthView()` → `{meter, state, from: {id, x, z}, watchers: [{x, z, yaw, fov, range, suspicion, state, sees}], covers, bluffs, bluffing, detected}`. Events: `stealth {kind: 'curious' | 'searching' | 'lostInterest' | 'spotted' (resolution 'covered' | 'bluff' | 'detected') | 'bluffResolved'}`.
+- **vs GTA V / VI / RDR2:**
+  - **What the references do:** GTA V has a stealth stance with a noise ring on the minimap, and enemies' awareness shows on the radar. RDR2 has a crouch, line of sight and noise, a "?" over heads and no meter; its disguise is mostly mission-scripted. GTA VI is reported to add more stealth and social cover.
+  - **Where we match:** sight and hearing, posture, speed, light, takedowns on the unaware, and a body found raises the alarm.
+  - **Where we go further:**
+    - Disguise is a system, not a script: a role, its outfit or prop, odd acts, and a knower who looks closely.
+    - Allies cover for you and bluffs are a spotted outcome rather than an instant fail.
+    - Public places don't treat walking as suspicious.
+  - **Where we fall short:**
+    - The crouch-sneak animations are characters'.
+    - Watchers don't yet share what they've seen with each other: one spotted watcher doesn't alert the room.
+    - No distraction verb (throw a coin), which both references have in some form.
+    - Sim peds as watchers rely on sim's facing.
+  - **Plan:**
+    - Room-wide alerts once spotted.
+    - A distraction verb: thrown objects that make noise at a point.
+    - A playtest of the fill rates.
+
 ### The downed tier, the touch head nudge and hold progress (2026-12-02, oversight decisions)
 - **Downed** (`Gameplay.DOWNED`):
   - A would-be-lethal bullet to the body leaves half the gang's combatants wounded on the pavement instead of dead. Never a head shot, never one hit big enough to kill twice over, never the police, never twice.
