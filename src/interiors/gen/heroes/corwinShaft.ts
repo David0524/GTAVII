@@ -49,7 +49,7 @@ export function buildCorwinShaft(s: ShaftCtx) {
     bb(k, { x: bx1 - 0.6, z: bz1 - 1.2, yaw: 0 }, -0.4, 0, -0.95, 0.4, 0.4, 0.95, tint(M.fabricOlive, '#4a4a32'), 0.03, { collide: 'cover' });
     bb(k, { x: x0 + 0.6, z: bz1 - 0.4, yaw: 0 }, -0.3, 0, -0.25, 0.3, 0.8, 0.25, tint(M.woodDark, '#3a2e22'), 0.01, { collide: 'cover' });
     k.cyl(x0 + 0.5, 0.8, bz1 - 0.4, 0.1, 0.06, M.steel, 10);
-    k.artSlot('calendar', bx1 - 0.02, 1.6, zl + 3.5, 0.3, 0.26, -1, 0);
+    k.artSlot('calendar', bx1 - 0.02, 1.6, zl + 3.5, 0.26, 0.39, -1, 0, undefined, undefined, 'int.corwin_gus_calendar');   // July 1974, 1-28 crossed off, 29 ringed
     D.litter(k, x0 + 0.3, zl + 0.5, bx1 - 0.3, bz1 - 0.3, 0, 20);
   });
   P.bareBulb(k, (x0 + bx1) / 2 + 0.3, zl + 2.8, -0.05, 0.9);
@@ -118,10 +118,10 @@ export function buildCorwinShaft(s: ShaftCtx) {
     const px = mx1 - 0.05, pz = mz1 - 0.9;
     k.box(px - 0.15, 0.9, pz - 0.4, px, 2.0, pz + 0.4, tint(M.paintGrey, '#5a5a50', { wear: 0.6 }), { collide: true });
     k.tube([px - 0.18, 1.25, pz], [px - 0.45, 1.0, pz], 0.025, M.black, 6);          // the handle, thrown down (off)
-    k.artSlot('notice', px - 0.16, 1.85, pz, 0.5, 0.18, -1, 0);                        // MAIN POWER / DANGER 600 V
+    k.artSlot('notice', px - 0.16, 1.82, pz, 0.48, 0.24, -1, 0, undefined, undefined, 'int.corwin_main_power_sign');   // MAIN POWER / DANGER 600 V (enamel plate, 2:1)
     D.workLight(k, (mx0 + mx1) / 2, mz0 + 2.8, mH, 0.8, 0.0);                          // dead: the torch only, until the power is back
   });
-  k.marker('prop', mx1 - 0.25, my0 + 1.3, mz1 - 0.9, 'MAIN POWER (throw it: flag.corwin_power_restored)');
+  k.marker('prop', mx1 - 0.25, my0 + 1.3, mz1 - 0.9, 'corwin_main_power');   // M19 o2b completes when the player throws this (sets flag.corwin_power_restored), not on entering the room
   k.light((mx0 + mx1) / 2, my0 + 2.5, mz0 + 0.5, [0.55, 0.6, 0.7], 0.3, 'bulb');       // a dirty skylight's spill
   // the condemned rear hall on 5: from the machine-room door along the front of the shaft to the stair tower
   const hz0 = zl - 1.3, hz1 = zl;
@@ -134,6 +134,6 @@ export function buildCorwinShaft(s: ShaftCtx) {
   if (s.stairCellF5 !== undefined) k.portalRect(s.stairCellF5, hall, s.towerDoorX[0], zl, s.towerDoorX[1], zl, my0, my0 + 2.1);
   k.at(my0, () => { D.litter(k, mx0 + 0.3, hz0 + 0.2, s.towerDoorX[1] - 0.3, hz1 - 0.2, 0, 24); for (let q = 0; q < 3; q++) k.box(mx0 + 1.8 + q * 1.1, 0, hz0 + 0.1, mx0 + 2.6 + q * 1.1, 0.3 + q * 0.1, hz0 + 0.6, tint(M.paper, '#8a7a5a'), { collide: q === 0 ? 'cover' : undefined }); });
   P.bareBulb(k, (mx0 + s.towerDoorX[1]) / 2, (hz0 + hz1) / 2, my0 + mH, 0.6);
-  k.artSlot('notice', mx0 + 0.04, my0 + 1.5, (hz0 + hz1) / 2, 0.3, 0.4, 1, 0);         // FLOOR CLOSED BY ORDER OF THE BUILDING DEPT.
+  k.artSlot('notice', mx0 + 0.04, my0 + 1.5, (hz0 + hz1) / 2, 0.3, 0.4, 1, 0, undefined, undefined, 'int.corwin_floor_closed_notice');   // FLOOR CLOSED / BY ORDER OF THE / BUILDING DEPT.
   return { deadY };
 }
