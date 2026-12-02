@@ -155,6 +155,12 @@ export function genHospitalER(c: GenCtx) {
   if (amb) hallOps.push({ s0: amb[0] + 0.6 - x0, s1: amb[1] - 0.6 - x0, y0: 0, y1: 2.3 });
   k.use(wait);   // the waiting-room face belongs to (and is lit by) the waiting room
   k.wall(x1, zWait, x0, zWait, 0, H, PAINT, 1, hallOps.map((q) => ({ s0: (x1 - x0) - q.s1, s1: (x1 - x0) - q.s0, y0: q.y0, y1: q.y1, depth: 0.15 })));
+  // the back wall reads as a hospital wall: a clock over the doors, public-health posters, a bulletin board
+  P.wallClock(k, doorX, 2.55, zWait - 0.03, 0, -1);
+  k.artSlot('poster', doorX - 1.6, 1.6, zWait - 0.02, 0.5, 0.7, 0, -1);
+  k.artSlot('poster', doorX + 1.25, 1.6, zWait - 0.02, 0.5, 0.7, 0, -1);
+  k.box(tx0 - 1.2, 1.2, zWait - 0.03, tx0 - 0.2, 1.9, zWait - 0.01, tint(M.woodDark, '#9a7a52'), { occlude: false });
+  for (let q = 0; q < 5; q++) k.box(tx0 - 1.12 + q * 0.18, 1.3 + (q % 2) * 0.25, zWait - 0.035, tx0 - 0.98 + q * 0.18, 1.52 + (q % 2) * 0.25, zWait - 0.031, tint(M.paper, q % 2 ? '#efe8d4' : '#d8e0e8'), { occlude: false });
   k.use(hall);
   k.wall(x0, zWait, x1, zWait, 0, H, PAINT, 1, hallOps, { collide: true });
   k.portalRect(wait, hall, doorX - 0.75, zWait, doorX + 0.75, zWait, 0, 2.2);
