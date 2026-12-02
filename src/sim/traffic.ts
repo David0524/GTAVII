@@ -9,7 +9,7 @@ import { projectOnPoly, sampleAt } from './geom';
 import { LinkFlag, LinkKind, RoadFlag, Turn, type Link } from './laneFormat';
 import { Sig } from './network';
 import type { SimCore, Vehicle, Hail } from './state';
-import { vehDensity, viewWeight, hiddenSpawn } from './state';
+import { vehDensity, viewWeight, hiddenSpawn, edgeDistanceCoarse } from './state';
 import type { VehicleKind, ArchetypeRt } from './archetypes';
 import type { VehicleClass } from '../shared/traffic';
 import { edgeDistance, EDGE } from '../shared/bounds';
@@ -130,7 +130,7 @@ function defaultConn(S: SimCore, lane: number, turn: number): number {
 
 function chooseRoute(S: SimCore, v: Vehicle) {
   const L = linkOf(S, v.link);
-  if (L.kind !== LinkKind.Lane) { v.next = -1; v.want = -1; return; }
+  if (L.kind !== LinkKind.Lane || !L.next.length) { v.next = -1; v.want = -1; return; } // (an exit lane off the annex edge: straight on and out)
   if (v.dest && !v.cop) {
     const cn = destConnector(S, v);
     if (cn >= 0) { v.want = cn; v.next = S.srcLane[cn] === v.link ? cn : defaultConn(S, v.link, linkOf(S, cn).turn); rideTurnCallout(S, v); return; }
@@ -231,7 +231,7 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
     if (!arch) continue;
     const kind = arch.vehicle!;
     // the city thickens toward the playable edge (BOUNDARIES layer 3): spawn acceptance ramps up
-    const ramp = Math.max(0, Math.min(1, 1 - edgeDistance(tmp[0], tmp[1]) / EDGE.RAMP));
+    const ramp = Math.max(0, Math.min(1, 1 - edgeDistanceCoarse(tmp[0], tmp[1], edgeDistance) / EDGE.RAMP));
     if (!full && S.rng.next() > 0.45 + 0.55 * ramp) continue;
     const vclass = pickClass(S, kind, arch);
     const [vl] = DIMS[vclass];
@@ -385,6 +385,10 @@ function sirenBlocked(S: SimCore, v: Vehicle): string {
   // physically clear: a siren unit doesn't wait for permission, so make sure no body is on its path (a car
   // whose nose is already over a stop line, someone queued at the line where the gutter swing passes)
   if (pathObstructed(S, v, c) || gutterTurnBlocked(S, v, c)) return 'box';
+  // never into the junction without room to get all the way through it (a stopped tail in the box sits across the
+  // next approach: Flatiron's lanes end 4 m apart); a gutter run past the exit's queue counts as room
+  const out = C.next[0];
+  if (out >= 0 && roomFrom(S, out, S.t) < v.len + 1.5 && !(gutterLat(S, net.g.links[out]) !== 0 && !S.parked?.occupied(out, 0, v.len + 6, gutterSideOf(S, net.g.links[out]) > 0 ? 1 : -1))) return 'box';
   for (const cf of C.conflicts) { // vehicles about to enter on green: let them clear first
     const src = S.srcLane[cf.link];
     for (const w of S.occ[src]) if (w.next === cf.link && net.len[src] - w.s < 12 && w.v > 2) return 'yield';
@@ -631,7 +635,7 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
     } else if (sig === Sig.Red) must = 'red';
     else if (sig === Sig.Yellow && dEnd - v.len / 2 > (v.v * v.v) / (2 * 3.5) + 1) must = 'red';
     // routed vehicles hold at the line until they've merged into the lane for their turn (25 s at most)
-    if (!must && (v.dest || (v.cop && !v.cop.siren)) && v.want >= 0 && S.srcLane[v.want] !== v.link && dEnd < 15 && v.laneWaitT < 25
+    if (!must && (v.dest || (v.cop && !v.cop.siren && v.cop.mode !== 'idle')) && v.want >= 0 && v.s > v.len / 2 + 1 && S.srcLane[v.want] !== v.link && dEnd < 15 && v.laneWaitT < 25
       && net.g.links[S.srcLane[v.want]].group === L.group) { must = 'laneWait'; if (v.v < 0.3) v.laneWaitT += 1 / 30; }
     if (net.dark.has(L.endJ)) { // dead signal = all-way stop: come to a full stop at the line first
       if (dEnd - v.len / 2 < 3 && v.v < 0.3) v.atLine = true;
@@ -641,7 +645,8 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
     if (!must && !siren && v.next >= 0 && S.sirenWant.size && dEnd - v.len / 2 > (v.v * v.v) / (2 * 4.5) + 0.5) {
       for (const cf of net.g.links[v.next].conflicts) if (S.sirenWant.has(cf.link)) { must = 'siren'; break; }
     }
-    if (!must && dEnd < Math.max(18, (v.v * v.v) / (2 * v.bComf) + 10)) must = canEnter(S, v, t);
+    if (!must && L.next.length && dEnd < Math.max(18, (v.v * v.v) / (2 * v.bComf) + 10)) must = canEnter(S, v, t);
+    if (must && !L.next.length && dEnd < v.len / 2) must = ''; // over the line of an exit lane already: carry on out
     if (must) {
       consider(dEnd - v.len / 2 - 0.4, 0, must);
       out.hard = Math.min(out.hard, Math.max(stopS, v.s));
@@ -1016,7 +1021,9 @@ export function stepVehicles(S: SimCore, dt0: number) {
     lookAhead(S, v, t, obs);
     v.why = obs.why;
     // last block before the edge: bumper-to-bumper crawl (TODO: retune when bounds.ts shrinks)
-    const ed = edgeDistance(v.x, v.z);
+    // (the union outline is a polygon now: refresh each car's distance to it twice a second)
+    if (!(v.edgeT! > t)) { v.edgeD = edgeDistance(v.x, v.z); v.edgeT = t + 0.5; }
+    const ed = v.edgeD!;
     const edgeF = ed < EDGE.BLOCKERS ? Math.max(0.12, ed / EDGE.BLOCKERS) : 1;
     const v0 = L.speed * v.v0f * rainF * edgeF;
     let a = idm(v, v0, obs.gap, obs.vl);
@@ -1077,9 +1084,15 @@ export function stepVehicles(S: SimCore, dt0: number) {
     v.force = v.stopT > 75;
 
     // advance through links
-    let guard = 0;
+    let guard = 0, gone = false;
     while (v.s >= net.len[v.link] && guard++ < 4) {
       const cur = net.g.links[v.link];
+      if (cur.kind === LinkKind.Lane && !cur.next.length) {
+        // exit lane (off the annex edge): carry straight on past the end and leave at the edge
+        v.lcCd = 99;
+        if (edgeDistance(v.x, v.z) < 4 || v.s > net.len[v.link] + 45) { despawnVehicle(S, v); gone = true; }
+        break;
+      }
       const rem = v.s - net.len[v.link];
       let nextLink: number;
       if (cur.kind === LinkKind.Lane) {
@@ -1092,6 +1105,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
       if (net.g.links[nextLink].kind === LinkKind.Lane) { chooseRoute(S, v); v.busServed = v.busServed === nextLink ? v.busServed : -1; }
       else v.next = -1;
     }
+    if (gone) continue;
     // lane changes (staggered)
     if (v.lcCd <= 0) { v.lcCd = 0.5; laneChangeLogic(S, v, obs); }
     if (!v.cop) periodBehaviour(S, v, dt);

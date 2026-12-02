@@ -8,7 +8,7 @@ import { projectOnPoly, sampleAt } from './geom';
 import { JuncFlag, SpotKind, WalkKind } from './laneFormat';
 import { stepBumpState } from './bump';
 import type { SimCore, Ped, PedGoal } from './state';
-import { pedDensity, viewWeight, hiddenSpawn } from './state';
+import { pedDensity, viewWeight, hiddenSpawn, edgeDistanceCoarse } from './state';
 import type { ArchetypeRt } from './archetypes';
 import { edgeDistance, EDGE } from '../shared/bounds';
 
@@ -196,7 +196,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
     occ[band]++;
     if (S.densityHook && S.rng.next() > S.densityHook(tmp[0], tmp[1], 'ped')) continue;
     // crowds thicken toward the playable edge (BOUNDARIES layer 3)
-    const ramp = Math.max(0, Math.min(1, 1 - edgeDistance(tmp[0], tmp[1]) / EDGE.RAMP));
+    const ramp = Math.max(0, Math.min(1, 1 - edgeDistanceCoarse(tmp[0], tmp[1], edgeDistance) / EDGE.RAMP));
     if (!full && S.rng.next() > 0.5 + 0.5 * ramp) continue;
     const arch = S.reg.pick((a) => a.behaviour !== 'driver' && a.behaviour !== 'critter' && a.behaviour !== 'vendor', tmp[0], tmp[1], S.minute, S.rng.next()); // vendors: vendors.ts
     if (!arch) continue;
@@ -449,12 +449,12 @@ function arriveNode(S: SimCore, p: Ped) {
 
 // ------------------------------------------------------------------ main step
 /**
- * Level of detail (budget): people well out of sight (behind/beside the camera, 45 m+ away, or 120 m+ anywhere
- * off-cone) step every other frame with twice the step. Nothing in view changes; police, scripted and acting peds
+ * Level of detail (budget): people walking well out of sight (off the camera cone, 45 m+ away) with nobody within
+ * 1.8 m step every other frame with twice the step. Nothing in view changes; police, scripted and acting peds
  * always run at full rate.
  */
 function lodFar(S: SimCore, p: Ped): boolean {
-  const v = S.view; if (!v || p.cop2 || p.goal || p.state === 'external' || p.state === 'free') return false;
+  const v = S.view; if (!v || p.cop2 || p.goal || p.state !== 'walk' || p.crowded) return false; // (anyone close by: full rate, so nobody steps through anyone)
   const dx = p.x - v.x, dz = p.z - v.z, d = Math.hypot(dx, dz);
   if (d < 45) return false;
   return (dx * v.dx + dz * v.dz) / d < v.cosHalf - 0.25;
@@ -589,12 +589,18 @@ function walk(S: SimCore, p: Ped, dt: number) {
   let goalR = p.latGoal;       // keep to the right
   const props = p.arch.def.props;
   const rad = props?.includes('horse') ? 1.1 : props?.includes('handcart') ? 0.8 : 0.4; // crowds give a horse room
+  p.crowded = false;
   S.pGrid.query(p.x, p.z, 2.4, (j) => {
     const q = S.peds[j]; if (q === p || !q.alive) return;
-    const rx = q.x - p.x, rz = q.z - p.z;
+    const rx = q.x - p.x, rz = q.z - p.z, d2 = rx * rx + rz * rz;
+    if (d2 > 9.2) return; // (the grid cells reach further than any test below: 2.4 m ahead x 1.85 m aside)
     const ahead = rx * fx + rz * fz, side = rx * -fz + rz * fx; // + = to my right
-    const d = Math.hypot(rx, rz);
+    const d = Math.sqrt(d2);
+    if (d < 1.8) p.crowded = true;
     if (d < 0.6) myRight -= (d > 1e-3 ? (side >= 0 ? 1 : -1) : (p.id > q.id ? 1 : -1)) * (0.6 - d) * 0.5; // separation (exactly on top of each other: split by id)
+    // on top of each other where the band is too narrow to split sideways (corner taper): split along the path too,
+    // the one with the higher id easing off (never stopping: a stop froze overlaps)
+    if (d < 0.3 && Math.abs(ahead) < 0.3 && p.id > q.id && q.state === 'walk') speed = Math.min(speed, want * 0.5);
     // on top of someone walking the same way (a narrow band can't split them sideways): one of them waits a beat
 
     if (ahead > 0 && ahead < 2.4 && Math.abs(side) < 0.75 + rad) {

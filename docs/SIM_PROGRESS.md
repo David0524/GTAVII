@@ -620,6 +620,25 @@ Nothing in view is thinned.
 - **Measured** (container CPU, High 150/400, rush): step avg 1.96–1.98 ms (was 2.37), p95 about 2.6 ms; test:sim green on seeds 1974 and 7.
 - **vs GTA V / VI / RDR2:** all three run ambient agents at reduced rates out of view. The rule here is GTA's: nobody ever thins what the camera sees.
 
+## Grand Central annex lanes (E17 stage 1; engine 99177f0 bounds)
+- **lanes.bin regenerated for the union of core and annex:** 841 lanes, up from 825. The Park Ave viaduct stays filtered until the engine provides deck elevation.
+- **Why the annex needed special treatment:** it's a thin appendix whose ground streets are cut 26–45 m short of its edge, so nothing in it was strongly connected and the SCC prune dropped it all.
+- **Pipeline changes:**
+  - Annex edge entries count from 45 m (25 m elsewhere): Lexington coming down from 44th, 42nd St westbound from Lexington.
+  - Annex groups that lead off the edge are kept as **exit lanes**, the only lanes with no successor.
+- **Exit lanes in the sim:** a car reaching the end of one carries straight on and is removed at the edge (or 45 m on). Signals still hold it at the line, it never stops once over the line, and no lane changes.
+- **Annex density:** at rush on 42nd near Lexington, about 14 vehicles and 90 peds within 60 m.
+- **Fixes found with the new graph and seeds 42/1000:**
+  - Siren units choose where to stop per scene: route metres plus 3× the walk in, among the corridors within 70 m. The block of 7th Ave between 43rd and 42nd is only reachable by a loop; 42nd St 60 m away is a straight run.
+  - Starts are checked against that goal, with a loop start kept only as a last resort.
+  - Siren units never enter a junction without room beyond it; no unit goes on scene or stops with its tail in a junction.
+  - Idle responders don't lane-wait.
+  - Walkers on top of each other at a corner taper also split along the path.
+  - The update LOD stays off for anyone with a neighbour within 1.8 m.
+- **Budget:** step avg about 2.1 ms on this container. The engine merge alone added about 0.17 ms (1.77 → 1.94 ms at the pre-merge commit on the same machine): edgeDistance is now a polygon distance. Car edge distance is now cached at 2 Hz, spawn ramps use a 10 m grid, and neighbour searches reject far candidates early. Still about 0.1 ms over: next trim item.
+- **test:sim:** green on seeds 1974, 7 and 42.
+- **vs GTA V / VI / RDR2:** all three hide map seams with traffic that leaves past the playable edge. Ours drive on through the junction and out of the playable area.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.
