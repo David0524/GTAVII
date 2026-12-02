@@ -286,6 +286,8 @@ export interface HeadMeshOpts {
   lift: number; tint?: [number, number, number]; neck?: ReturnType<typeof neckProfile>;
   /** Body skin tone (hex): the neck's bottom fades into it, so the painted neck shading doesn't ring. */
   bodyTone?: string;
+  /** Pull our hair this much further in (m) when conforming it to the head: pomaded styles lie tight. */
+  hairTight?: number;
   /** Drop the head's own hair/lash cards (our strand cards are drawn instead). */
   noCards?: boolean;
 }
@@ -380,12 +382,66 @@ export function tintFor(h: HeadAsset | HeadIndexEntry, targetHex: string): [numb
  * Leads keep our strand-card hair: their head and hair share one draw (2 draws per character).
  * The head's vertices join the hair geometry tagged sub 5 (m1.y) with the fade in m0.x.
  */
+/**
+ * Our hair is grown on our own skull; the substituted head's scalp is narrower or wider. Move each
+ * hair vertex radially (from the head centre) by the difference between the two scalps in its
+ * direction: ours from the innermost hair (the roots lie on our scalp), theirs from the head's own
+ * skin, both binned by direction (24 x 14 over the upper head) and smoothed.
+ */
+function conformHair(pos: Float32Array, hn: number, P: Float32Array, h: HeadAsset, fit: ReturnType<typeof fitHead>, lift: number, tight = 0) {
+  const lm = h.meta.landmarks.Head, c0 = fit.map(lm[0], lm[1], lm[2]), c = [c0[0], c0[1] + lift - 0.02, c0[2]];
+  const NA = 24, NE = 14, E0 = -0.75, E1 = Math.PI / 2;
+  const bin = (x: number, y: number, z: number) => {
+    const dx = x - c[0], dy = y - c[1], dz = z - c[2], r = Math.hypot(dx, dy, dz) || 1;
+    const el = Math.asin(dy / r); if (el < E0) return { b: -1, r };
+    const a = Math.floor(((Math.atan2(dx, dz) + Math.PI) / (2 * Math.PI)) * NA) % NA, e = Math.min(NE - 1, Math.floor(((el - E0) / (E1 - E0)) * NE));
+    return { b: e * NA + a, r };
+  };
+  const ours = new Float32Array(NA * NE).fill(Infinity), theirs = new Float32Array(NA * NE).fill(0);
+  for (let v = 0; v < hn; v++) { const { b, r } = bin(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); if (b >= 0) ours[b] = Math.min(ours[b], r); }
+  // theirs: a high percentile, not the max (the ears sit in the side bins and would push the hair out)
+  const lists: number[][] = Array.from({ length: NA * NE }, () => []);
+  for (let v = 0; v < P.length / 3; v++) { if (h.kind[v]) continue; const { b, r } = bin(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); if (b >= 0) lists[b].push(r); }
+  lists.forEach((l, i) => { if (l.length) { l.sort((x, y) => x - y); theirs[i] = l[Math.min(l.length - 1, Math.floor(l.length * 0.7))]; } });
+  // delta per bin (where both are known), filled and smoothed over neighbours
+  let d = new Float32Array(NA * NE), known = new Uint8Array(NA * NE);
+  for (let i = 0; i < NA * NE; i++) if (Number.isFinite(ours[i]) && theirs[i] > 0) { d[i] = theirs[i] - (ours[i] - 0.0015) - tight; known[i] = 1; }
+  for (let it = 0; it < 12; it++) {
+    const nd = new Float32Array(d), nk = new Uint8Array(known);
+    for (let e = 0; e < NE; e++) for (let a = 0; a < NA; a++) {
+      const i = e * NA + a; let s = 0, w = 0;
+      for (const [de, da] of [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0]]) { const ee = e + de; if (ee < 0 || ee >= NE) continue; const j = ee * NA + ((a + da + NA) % NA); if (known[j]) { s += d[j] * (de || da ? 1 : 2); w += de || da ? 1 : 2; } }
+      if (w) { nd[i] = s / w; nk[i] = 1; }
+    }
+    d = nd; known = nk;
+  }
+  { // test metrics (scene=rocketbox report.conform)
+    const ks = [...Array(NA * NE).keys()].filter((i) => Number.isFinite(ours[i]) && theirs[i] > 0);
+    const m = (f: (i: number) => number) => +(ks.reduce((t, i) => t + f(i), 0) / (ks.length || 1)).toFixed(4);
+    ((globalThis as any).__conform ??= []).push({ bins: ks.length, ours: m((i) => ours[i]), theirs: m((i) => theirs[i]), d: m((i) => d[i]) });
+  }
+  const out = Float32Array.from(pos);
+  for (let v = 0; v < hn; v++) {
+    const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+    const dx = x - c[0], dy = y - c[1], dz = z - c[2], r = Math.hypot(dx, dy, dz) || 1;
+    // bilinear over the bins (no steps between neighbouring bins); below the head's range: the edge row
+    const fa = ((Math.atan2(dx, dz) + Math.PI) / (2 * Math.PI)) * NA - 0.5, fe = Math.max(0, Math.min(NE - 1, ((Math.asin(dy / r) - E0) / (E1 - E0)) * NE - 0.5));
+    const a0 = Math.floor(fa), e0 = Math.min(NE - 2, Math.floor(fe)), ta = fa - a0, te = Math.min(1, fe - e0);
+    const at = (e: number, a: number) => { const i = e * NA + ((a % NA) + NA) % NA; return known[i] ? d[i] : 0; };
+    const dd = (at(e0, a0) * (1 - ta) + at(e0, a0 + 1) * ta) * (1 - te) + (at(e0 + 1, a0) * (1 - ta) + at(e0 + 1, a0 + 1) * ta) * te;
+    const k = (r + dd) / r;
+    out[v * 3] = c[0] + (x - c[0]) * k; out[v * 3 + 1] = c[1] + (y - c[1]) * k; out[v * 3 + 2] = c[2] + (z - c[2]) * k;
+  }
+  return out;
+}
+
 export function headWithHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, hair: GeoArrays, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, o: HeadMeshOpts) {
   const tmp = headMesh(h, fit, skeleton, bindMatrix, { ...o, noCards: true });
   const hg = tmp.geometry;
   const P = hg.attributes.position.array as Float32Array, N = hg.attributes.normal.array as Float32Array, U = hg.attributes.uv.array as Float32Array;
   const F = hg.attributes.hfade.array as Float32Array, idx = hg.index!.array;
   const n = P.length / 3, hn = hair.vertexCount;
+  hair = { ...hair, position: conformHair(hair.position as Float32Array, hn, P, h, fit, o.lift, o.hairTight ?? 0) };
   const cat = (a: ArrayLike<number>, k: number, extra: (v: number, c: number) => number, Ctor: any = Float32Array) => { const out = new Ctor((hn + n) * k); out.set(a as any); for (let v = 0; v < n; v++) for (let c = 0; c < k; c++) out[(hn + v) * k + c] = extra(v, c); return out; };
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(cat(hair.position, 3, (v, c) => P[v * 3 + c]), 3));

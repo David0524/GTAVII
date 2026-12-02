@@ -786,6 +786,24 @@ Board: `shots/characters/47_ict_pool.jpg`, from `?characters=1&scene=rocketbox&p
 - No distance switch between Delphine's full and light meshes.
 - Only 10 identities.
 
+## Lead hair on the kept heads (user decision: Teddy and Nick keep their current heads)
+
+Board: `shots/characters/51_nick_slick_hair.jpg`, before and after, at the front, three-quarter and back.
+
+**Nick's slicked-back hair.** It was a bulky grey helmet that hung to the collar. Three causes, three fixes:
+- **Grown on the wrong skull.** Our hair cards are grown on our own skull, which is broadened for Nick's sheet, and were drawn unchanged on the narrower Rocketbox head.
+  - `conformHair` in `heads/rocketbox.ts` now measures, per direction from the head centre (24 × 14 bins, smoothed, bilinear), where our scalp is (the innermost hair) and where the substituted head's scalp is (the 70th percentile of its skin, so the ears don't count). Each hair vertex moves radially by the difference.
+  - Measured on Nick: our scalp averages 17.1 cm from the centre and his head's 15.6 cm, so the hair comes in 1.5 cm.
+  - Pomaded styles are pulled a further 5 mm (`hairTight`).
+- **Wrong card shape.** The `slick` style is now short combed-back cards (6–11 cm) lying flat: almost no volume or lift, no per-card twist, and cut above the collar.
+- **Spikes.** The spikes below the ears were fixed earlier (strands stop when the head map jumps).
+
+**vs GTA V / VI / RDR2.** Now a combed-back silhouette close to the skull, roughly GTA V's lead hair at gameplay distance. It is still card-sheet shading with no per-strand detail or specular combing lines; RDR2 and VI hair is far ahead (strand-based shading, flyaways).
+
+**Open.**
+- A few long strands fall around the ear in profile.
+- The temples sit about 1 cm out from the head in the front view.
+
 ## Sim acts: fender-bender drivers, ambient scenarios, drunk walkers; M1 cutscene gestures
 
 Board: `shots/characters/50_sim_acts.jpg` (`?characters=1&scene=vendors&anims=1&clips=inspect,argue,shove,exchange_details,play_cards,cooloff,slumped,sweep,drunk_sway`).
