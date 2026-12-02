@@ -1,0 +1,297 @@
+{
+ "wasted": [
+  {
+   "wallet": 10,
+   "cashLost": 10,
+   "pctOfWallet": 100,
+   "debt": 75,
+   "looseRounds": 74,
+   "roundsLost": 37,
+   "hours": 6
+  },
+  {
+   "wallet": 100,
+   "cashLost": 87.21,
+   "pctOfWallet": 87.2,
+   "debt": 0,
+   "looseRounds": 74,
+   "roundsLost": 37,
+   "hours": 6
+  },
+  {
+   "wallet": 1000,
+   "cashLost": 220.4,
+   "pctOfWallet": 22,
+   "debt": 0,
+   "looseRounds": 74,
+   "roundsLost": 37,
+   "hours": 6
+  }
+ ],
+ "arrested": [
+  {
+   "heat": 1,
+   "payoff": 0,
+   "how": "desk",
+   "available": false
+  },
+  {
+   "heat": 1,
+   "payoff": 0,
+   "how": "lawyer",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 100,
+   "otherLeadPaid": 0,
+   "hours": 3,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 1,
+   "payoff": 0,
+   "how": "bail",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 0,
+   "otherLeadPaid": 25,
+   "hours": 2,
+   "gunBack": 0,
+   "stillHeld": 1
+  },
+  {
+   "heat": 1,
+   "payoff": 0,
+   "how": "night",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 25,
+   "otherLeadPaid": 0,
+   "hours": 10,
+   "gunBack": 0,
+   "stillHeld": 1
+  },
+  {
+   "heat": 1,
+   "payoff": 0.5,
+   "how": "desk",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 15,
+   "otherLeadPaid": 0,
+   "hours": 1,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 1,
+   "payoff": 0.5,
+   "how": "lawyer",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 100,
+   "otherLeadPaid": 0,
+   "hours": 3,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 1,
+   "payoff": 0.5,
+   "how": "bail",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 0,
+   "otherLeadPaid": 25,
+   "hours": 2,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 1,
+   "payoff": 0.5,
+   "how": "night",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 25,
+   "otherLeadPaid": 0,
+   "hours": 10,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 3,
+   "payoff": 0,
+   "how": "desk",
+   "available": false
+  },
+  {
+   "heat": 3,
+   "payoff": 0,
+   "how": "lawyer",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 150,
+   "otherLeadPaid": 0,
+   "hours": 3,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 3,
+   "payoff": 0,
+   "how": "bail",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 0,
+   "otherLeadPaid": 75,
+   "hours": 2,
+   "gunBack": 0,
+   "stillHeld": 1
+  },
+  {
+   "heat": 3,
+   "payoff": 0,
+   "how": "night",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 75,
+   "otherLeadPaid": 0,
+   "hours": 10,
+   "gunBack": 0,
+   "stillHeld": 1
+  },
+  {
+   "heat": 3,
+   "payoff": 0.5,
+   "how": "desk",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 135,
+   "otherLeadPaid": 0,
+   "hours": 1,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 3,
+   "payoff": 0.5,
+   "how": "lawyer",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 150,
+   "otherLeadPaid": 0,
+   "hours": 3,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 3,
+   "payoff": 0.5,
+   "how": "bail",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 0,
+   "otherLeadPaid": 75,
+   "hours": 2,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 3,
+   "payoff": 0.5,
+   "how": "night",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 75,
+   "otherLeadPaid": 0,
+   "hours": 10,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 5,
+   "payoff": 0,
+   "how": "desk",
+   "available": false
+  },
+  {
+   "heat": 5,
+   "payoff": 0,
+   "how": "lawyer",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 200,
+   "otherLeadPaid": 0,
+   "hours": 3,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 5,
+   "payoff": 0,
+   "how": "bail",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 0,
+   "otherLeadPaid": 125,
+   "hours": 2,
+   "gunBack": 0,
+   "stillHeld": 1
+  },
+  {
+   "heat": 5,
+   "payoff": 0,
+   "how": "night",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 125,
+   "otherLeadPaid": 0,
+   "hours": 10,
+   "gunBack": 0,
+   "stillHeld": 1
+  },
+  {
+   "heat": 5,
+   "payoff": 0.5,
+   "how": "desk",
+   "available": false
+  },
+  {
+   "heat": 5,
+   "payoff": 0.5,
+   "how": "lawyer",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 200,
+   "otherLeadPaid": 0,
+   "hours": 3,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 5,
+   "payoff": 0.5,
+   "how": "bail",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 0,
+   "otherLeadPaid": 125,
+   "hours": 2,
+   "gunBack": 1,
+   "stillHeld": 0
+  },
+  {
+   "heat": 5,
+   "payoff": 0.5,
+   "how": "night",
+   "available": true,
+   "succeeded": 1,
+   "cashLost": 125,
+   "otherLeadPaid": 0,
+   "hours": 10,
+   "gunBack": 1,
+   "stillHeld": 0
+  }
+ ]
+}

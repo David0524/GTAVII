@@ -513,6 +513,18 @@ export class Gameplay {
   gunState() { if (!this.player) return null; const w = this.reg.weapon(this.pc.weapon); return w.class === 'melee' ? null : this.inv.ensure(this.player.lead).guns.get(w.id) ?? null; }
   /** Custody: how the lead gets out (desk | lawyer | bail by another lead | night). */
   release(how: Release, by?: string) { return this.outcomes.release(how, by); }
+  /** The custody screen: each way out with its cost, hours and whether the property comes back. */
+  custodyView() { return this.outcomes.custodyView(); }
+  /** Settle the hospital bill at a cashier. */
+  payHospital(cents?: number) { return this.player ? this.outcomes.payDebt(this.player.lead, cents) : 0; }
+  // ------------------------------------------------------------------ mission checkpoints
+  private checkpointSave: ReturnType<Gameplay['serialize']> | null = null;
+  /** A mission checkpoint (the runtime calls it at mission start and at each checkpoint). Wasted or busted inside
+   *  a mission, the UI offers Retry (restore this, nothing lost) or Give up (the consequences stand). */
+  checkpoint() { this.checkpointSave = JSON.parse(JSON.stringify(this.serialize())); }
+  retryCheckpoint() { const c = this.checkpointSave; if (!c) return false; this.deserialize(JSON.parse(JSON.stringify(c))); return true; }
+  clearCheckpoint() { this.checkpointSave = null; }
+  get inCheckpoint() { return !!this.checkpointSave; }
   /** Point a gun at / get in a witness's face. */
   intimidate(pedId: string) {
     if (!this.player) return 'none' as const;
@@ -1276,9 +1288,15 @@ export class Gameplay {
     this.cars.on('stolen', (e) => this.emit('notice', { kind: 'stolen', ...e }));
     this.cars.on('driverReacts', (e) => { if (e.reaction === 'flee' || e.reaction === 'callbox') this.port.command(e.driver, { type: 'flee', fromX: this.player?.position()[0] ?? 0, fromZ: this.player?.position()[2] ?? 0 }); this.emit('notice', { kind: 'driverReacts', ...e }); });
     this.wireStats();
-    this.outcomes.on('wasted', (e) => this.emit('wasted', e));
+    // the time lost passes for the world (reports age, units go back to their beats, shops restock), then the cut
+    this.outcomes.on('wasted', (e) => { this.passTime(e.hoursLost, 'hospital'); this.emit('wasted', { ...e, checkpoint: !!this.checkpointSave, debtTotal: this.outcomes.debt.get(e.lead) ?? 0 }); });
     this.outcomes.on('arrested', (e) => { this.equip('weapon.fists'); this.emit('arrested', e); });
-    this.outcomes.on('released', (e) => this.emit('released', e));
+    this.outcomes.on('released', (e) => { this.passTime(e.hoursLost, 'custody'); this.emit('released', e); });
+    this.outcomes.on('debtPaid', (e) => this.emit('notice', { kind: 'debtPaid', ...e }));
+    this.outcomes.on('deskRefused', (e) => this.emit('notice', { kind: 'deskRefused', ...e }));
+    this.outcomes.hoursToMorning = () => this.clock.until(7) / 60;
+    // the hospital's collector: half of what comes in (not your own savings) until the bill is settled
+    this.inv.on('money', (e) => { if (e.delta > 0 && e.reason !== 'withdraw' && e.reason !== 'property returned' && this.outcomes.debt.get(e.lead)) this.outcomes.garnish(e.lead, e.delta); });
     this.outcomes.on('propertyReturned', (e) => this.emit('notice', { kind: 'propertyReturned', ...e }));
     this.inv.on('money', (e) => this.emit('money', e));
     this.wardrobe.on('wear', (e) => this.emit('wear', e));

@@ -15,8 +15,9 @@ import { expectedBribe, type Police } from './police/police';
  * share of what's left; half the loose ammo is gone; weapons, items and savings are kept; a temporary
  * max-health penalty that a diner meal or rest at home clears.
  *
- * Arrested → custody at the house that made the arrest. Illicit items and a share of cash go to the
- * property clerk; the arrest goes on the lead's record in that precinct (repeat offenders are made
+ * Arrested → custody at the house that made the arrest. Illicit items go to the property clerk (and a share of
+ * cash, vouchered until you walk out: every route returns the wallet, the contraband stays unless the lawyer or the
+ * desk gets it back); the arrest goes on the lead's record in that precinct (repeat offenders are made
  * faster). Ways out: a desk-sergeant envelope (only on a house that's on the pad, never for a dead
  * cop), a lawyer from the payphone (fast, gets the property back), BAIL BY ANOTHER LEAD (character
  * switch), or a night in holding (free, costs the night). Property left behind can be retrieved from
@@ -29,13 +30,18 @@ export const HOSPITALS: Place[] = [
 ];
 export const BILL_BASE = 8500, BILL_CAP = 25000, DISCHARGE_HP = 0.6, PENALTY = 0.2, PENALTY_SECS = 300;
 export const CLERK_CASH_SHARE = 0.2, LAWYER_FEE = 7500, RETRIEVE_FEE = 1500, RECORD_DECAY_DAYS = 30;
+/** The hospital's collector takes this share of any cash that comes in until the bill is settled (not withdrawals from your own savings). */
+export const DEBT_GARNISH = 0.5, HOSPITAL_HOURS = 6, RELEASE_HOURS = { desk: 1, lawyer: 3, bail: 2 } as const, MORNING = 7, NIGHT_MIN_HOURS = 4;
+export interface CustodyOption { how: Release; cents: number; hours: number; propertyBack: boolean; affordable: boolean; chance?: number; by?: string[]; note: string }
 export type Release = 'desk' | 'lawyer' | 'bail' | 'night';
 export interface Custody { lead: string; precinct: string; heat: number; fine: number; kinds: string[]; options: Release[] }
 
 export interface OutcomeEvents extends Record<string, unknown> {
   wasted: { lead: string; at: [number, number]; hospital: Place; bill: number; paid: number; debt: number; lostCash: number; ammoLost: { id: string; qty: number }[]; hoursLost: number; source: string | null };
   arrested: { lead: string; precinct: string; station: Place; fine: number; paid: number; confiscated: { id: string; qty: number }[]; cashTaken: number; hoursLost: number; kinds: string[]; heat: number; options: Release[]; priors: number };
-  released: { lead: string; precinct: string; how: Release; by?: string; cents: number; hoursLost: number; propertyBack: boolean };
+  released: { lead: string; precinct: string; how: Release; by?: string; cents: number; finePaid: number; hoursLost: number; propertyBack: boolean; at: Place };
+  debtPaid: { lead: string; cents: number; left: number; how: 'garnish' | 'cashier' };
+  deskRefused: { lead: string; precinct: string };
   propertyReturned: { lead: string; precinct: string; how: 'lawyer' | 'payoff' | 'desk' | 'clerk'; items: { id: string; qty: number }[]; cents: number; missing?: { id: string; qty: number }[] };
 }
 
@@ -49,6 +55,8 @@ export class Outcomes extends Emitter<OutcomeEvents> {
   custody: Custody | null = null;
   day = 0;
   flag: (id: string) => boolean = () => false;
+  /** hours until the morning release (the facade wires the clock: holding lets you out at seven) */
+  hoursToMorning: () => number = () => 10;
   constructor(private reg: Registry, private inv: Inventory, private health: HealthSystem, private police: Police, private rng: Rng) { super(); }
 
   // ------------------------------------------------------------------ death
@@ -75,7 +83,7 @@ export class Outcomes extends Emitter<OutcomeEvents> {
     }
     this.health.restore(healthId, DISCHARGE_HP);
     this.health.penalize(healthId, PENALTY, PENALTY_SECS);
-    this.emit('wasted', { lead, at, hospital: h, bill, paid, debt, lostCash, ammoLost, hoursLost: 6, source });
+    this.emit('wasted', { lead, at, hospital: h, bill, paid, debt, lostCash, ammoLost, hoursLost: HOSPITAL_HOURS, source });
   }
 
   // ------------------------------------------------------------------ arrest
@@ -111,30 +119,71 @@ export class Outcomes extends Emitter<OutcomeEvents> {
   release(how: Release, by?: string): boolean {
     const c = this.custody; if (!c || !c.options.includes(how)) return false;
     const { lead, precinct } = c;
-    let cents = 0, hours = 0, back = false;
+    let cents = 0, hours = 0, back = false, fine = 0;
     if (how === 'desk') {
       const env = Math.round(expectedBribe(c.heat) * 1.5);
-      const pct = this.police.pct(precinct);
-      if (!this.rng.chance(Math.min(0.95, pct.corruptibility + this.police.payoffOf(precinct) * 0.5))) { c.options = c.options.filter((o) => o !== 'desk'); return false; }
-      if (!this.inv.spend(lead, env, 'desk')) return false;
-      cents = env; hours = 1; back = true;
+      if (this.inv.ensure(lead).money < env) return false;
+      if (!this.rng.chance(this.deskChance(precinct))) { c.options = c.options.filter((o) => o !== 'desk'); this.emit('deskRefused', { lead, precinct }); return false; }
+      this.inv.spend(lead, env, 'desk');
+      cents = env; hours = RELEASE_HOURS.desk; back = true;
     } else if (how === 'lawyer') {
-      const fee = LAWYER_FEE + c.fine;
+      const fee = LAWYER_FEE + c.fine; fine = c.fine;
       if (!this.inv.spend(lead, fee, 'lawyer') && !(this.inv.withdraw(lead, Math.max(0, fee - this.inv.ensure(lead).money)) && this.inv.spend(lead, fee, 'lawyer'))) return false;
-      cents = fee; hours = 3; back = true;
+      cents = fee; hours = RELEASE_HOURS.lawyer; back = true;
     } else if (how === 'bail') {
       if (!by || by === lead) return false;
       const b = this.inv.ensure(by);
       if (b.money < c.fine) { if (!this.inv.withdraw(by, c.fine - b.money)) return false; }
       if (!this.inv.spend(by, c.fine, `bail:${lead}`)) return false;
-      cents = c.fine; hours = 2;
-    } else { hours = 10; }
+      cents = c.fine; fine = c.fine; hours = RELEASE_HOURS.bail;
+    } else {
+      this.returnCash(lead, precinct);
+      // the tank overnight, then the judge at arraignment: the fine comes out of your pockets, the rest is time served
+      hours = Math.max(NIGHT_MIN_HOURS, this.hoursToMorning());
+      fine = this.inv.payUpTo(lead, c.fine, 'fine'); cents = fine;
+    }
     this.custody = null;
     if (back) this.returnProperty(lead, precinct, how === 'desk' ? 'desk' : 'lawyer');
-    this.emit('released', { lead, precinct, how, by, cents, hoursLost: hours, propertyBack: back });
+    else this.returnCash(lead, precinct); // your wallet comes back at the desk on the way out; the contraband stays
+    const pct = this.police.pct(precinct);
+    this.emit('released', { lead, precinct, how, by, cents, finePaid: fine, hoursLost: hours, propertyBack: back, at: { id: precinct, name: pct.name, x: pct.station[0], z: pct.station[1], heading: 0 } });
     return true;
   }
 
+  private deskChance(precinct: string) { return Math.min(0.95, this.police.pct(precinct).corruptibility + this.police.payoffOf(precinct) * 0.5); }
+  /** What each way out costs right now, for the custody screen: cents, hours, whether the property comes back, and who can bail. */
+  custodyView(): { lead: string; precinct: string; fine: number; priors: number; options: CustodyOption[] } | null {
+    const c = this.custody; if (!c) return null;
+    const me = this.inv.ensure(c.lead), out: CustodyOption[] = [];
+    for (const how of c.options) {
+      if (how === 'desk') { const env = Math.round(expectedBribe(c.heat) * 1.5); out.push({ how, cents: env, hours: RELEASE_HOURS.desk, propertyBack: true, affordable: me.money >= env, chance: +this.deskChance(c.precinct).toFixed(2), note: 'An envelope for the desk sergeant. If he won\'t take it, you keep the money.' }); }
+      else if (how === 'lawyer') { const fee = LAWYER_FEE + c.fine; out.push({ how, cents: fee, hours: RELEASE_HOURS.lawyer, propertyBack: true, affordable: me.money + me.savings >= fee, note: 'A lawyer from the payphone: the fee and the fine. Your property comes back with you.' }); }
+      else if (how === 'bail') { const by = [...this.reg.leads.keys()].filter((l) => l !== c.lead && this.inv.ensure(l).money + this.inv.ensure(l).savings >= c.fine); out.push({ how, cents: c.fine, hours: RELEASE_HOURS.bail, propertyBack: false, affordable: by.length > 0, by, note: 'Someone comes down with the bail. The property clerk keeps what he took.' }); }
+      else out.push({ how, cents: Math.min(c.fine, me.money), hours: Math.max(NIGHT_MIN_HOURS, this.hoursToMorning()), propertyBack: false, affordable: true, note: `A night in the tank, out at ${MORNING}. The judge takes the fine from your pockets.` });
+    }
+    return { lead: c.lead, precinct: c.precinct, fine: c.fine, priors: this.priors(c.lead, c.precinct) - 1, options: out };
+  }
+  /** The hospital's collector: a share of incoming cash goes to the bill until it's settled. Returns what was taken. */
+  garnish(lead: string, income: number) {
+    const owed = this.debt.get(lead) ?? 0; if (owed <= 0 || income <= 0) return 0;
+    const take = Math.min(owed, Math.floor(income * DEBT_GARNISH), this.inv.ensure(lead).money);
+    if (take <= 0) return 0;
+    this.inv.spend(lead, take, 'hospital collector');
+    this.settle(lead, take, 'garnish');
+    return take;
+  }
+  /** Pay the bill off at a hospital cashier: as much as you have, up to what's owed. */
+  payDebt(lead: string, cents = Infinity) {
+    const owed = this.debt.get(lead) ?? 0; if (owed <= 0) return 0;
+    const paid = this.inv.payUpTo(lead, Math.min(owed, cents), 'hospital cashier');
+    if (paid > 0) this.settle(lead, paid, 'cashier');
+    return paid;
+  }
+  private settle(lead: string, cents: number, how: 'garnish' | 'cashier') {
+    const left = Math.max(0, (this.debt.get(lead) ?? 0) - cents);
+    if (left) this.debt.set(lead, left); else this.debt.delete(lead);
+    this.emit('debtPaid', { lead, cents, left, how });
+  }
   held(lead: string, precinct: string) { return this.property.get(precinct)?.get(lead) ?? []; }
   /** Later: the property clerk window. A fee, and maybe something "went missing". */
   retrieve(lead: string, precinct: string): boolean {
@@ -164,12 +213,15 @@ export class Outcomes extends Emitter<OutcomeEvents> {
     this.returnProperty(lead, precinct, 'desk', cents);
     return 'returned';
   }
+  private returnCash(lead: string, precinct: string) {
+    const k = `${precinct}|${lead}`, cash = this.heldCash.get(k) ?? 0;
+    if (cash) { this.inv.addMoney(lead, cash, 'property returned'); this.heldCash.delete(k); }
+  }
   private returnProperty(lead: string, precinct: string, how: 'lawyer' | 'payoff' | 'desk' | 'clerk', cents = 0, missing?: { id: string; qty: number }[]) {
     const items = this.held(lead, precinct);
     for (const it of items) this.inv.give(lead, it.id, it.qty);
     this.property.get(precinct)?.delete(lead);
-    const k = `${precinct}|${lead}`, cash = this.heldCash.get(k) ?? 0;
-    if (cash) { this.inv.addMoney(lead, cash, 'property returned'); this.heldCash.delete(k); }
+    this.returnCash(lead, precinct);
     this.emit('propertyReturned', { lead, precinct, how, items, cents, missing });
   }
 

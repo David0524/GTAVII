@@ -596,6 +596,54 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
   - **AI stopped shooting at a hidden player** (0.9 shots/s for 11 enemies). They now pin his
     cover.
 
+## Death, arrest and the hospital: the flow pass (2026-12-02)
+
+Audit of `outcomes.ts` and its wiring against what the player actually goes through. Bench: `npx tsx tools/gameplay/outcomesBench.ts` (real facade, 200 runs a row) → `docs/gameplay_outcomes_report.json`. Tests: `outcomes.test.ts` (6).
+
+**What was broken (found by the audit and the bench, now fixed):**
+- **Time never passed.** Both events said `hoursLost` (6 h hospital, 1–10 h custody), but nothing advanced the clock, so you woke up with the same report on you and units still converging. Now the facade runs `passTime(hours, 'hospital' | 'custody')`: reports age, units go back to their beats, shops restock, the clock moves. Measured: a street-shooting report is gone after the hospital stay.
+- **Hospital debt was never collected.** It was stored and nothing read it. Now the collector takes 50% of incoming cash until the bill is settled. Withdrawals from your own savings and returned property don't count. `payHospital()` settles it at a cashier, and the wasted event carries `debtTotal`.
+- **The night in the tank cost more than a lawyer.** The bench showed it: at heat 1 the night cost $125 + 10 h, the lawyer $100 + 3 h. The clerk's 20% cash share was returned on the lawyer route only. Now every route returns the wallet at the desk on the way out, and only the contraband stays.
+- **Custody never ended in the test scene.** It showed a fixed "night in the tank" card, and `custody` stayed set. Now `custodyView()` prices every way out (cents, hours, property back, desk odds, which leads can bail you), and the scene shows them as buttons. The night now runs until 07:00 (at least 4 h), and the judge takes the fine out of your pockets: no debt, the rest is time served.
+- **No mission retry.** The doc comment promised it, but there was no code. Now `checkpoint()`, `retryCheckpoint()` and `clearCheckpoint()` exist: the runtime snapshots at mission start and at each checkpoint. Wasted inside a mission, the event has `checkpoint: true`, and the scene offers Retry (restores the snapshot, nothing lost) or Give up (the consequences stand).
+- **No exit point.** `released` now says where you walk out (`at`, the station steps) and how much of the fine you paid (`finePaid`).
+
+**Measured (bench):**
+
+| Wasted | wallet $10 | wallet $100 | wallet $1,000 |
+|---|---|---|---|
+| cash lost (bill + the attendants' cut) | $10 (100%) + $75 owed | $87 (87%) | $220 (22%) |
+| loose rounds lost | 37 of 74 | 37 of 74 | 37 of 74 |
+| hours | 6 | 6 | 6 |
+
+Arrested with $500 on hand and a revolver, Gramercy house, by heat and pad. Columns are cash lost / hours / gun back:
+
+| heat · pad | envelope | lawyer | bail (Nick pays) | the night |
+|---|---|---|---|---|
+| 1 · none | — | $100 / 3 h / yes | $0 (+$25 Nick) / 2 h / no | $25 / ~10 h / no |
+| 1 · 0.5 | $15 / 1 h / yes | $100 / 3 h / yes | $0 (+$25) / 2 h / yes* | $25 / ~10 h / yes* |
+| 3 · none | — | $150 / 3 h / yes | $0 (+$75) / 2 h / no | $75 / ~10 h / no |
+| 3 · 0.5 | $135 / 1 h / yes | $150 / 3 h / yes | $0 (+$75) / 2 h / yes* | $75 / ~10 h / yes* |
+| 5 · any | — (heat ≥ 4) | $200 / 3 h / yes | $0 (+$125) / 2 h / no* | $125 / ~10 h / no* |
+
+\* A house at pad ≥ 0.5 "loses the paperwork" at booking, so the property comes back whatever the route.
+
+The ~10 h is because the rig's clock reads 21:00 at the arrest; the night always runs to 07:00. A gun left with the clerk costs $15 to retrieve, with a 25% chance some of it "went missing".
+
+The trade-off reads correctly now: money buys time and your property, time is free, and the pad buys both.
+
+**vs GTA V / VI / RDR2:**
+- **Where you wake.** GTA puts you at the nearest hospital or station. RDR2 puts you near where you fell, or at a jail, with the bounty still on you. Ours: the nearest of two hospitals (more come with the map), or the house that made the arrest. The time skip is real for the world: in GTA the police simply forget you, and RDR2's bounty persists. Ours is between the two: the report decays over the skipped hours (a street crime is gone, and so is an officer-down report after a 6 h stay, which is more lenient than RDR2), and the arrest record (priors per house, 30 days) is the long memory. That record raises the next fine and the starting heat of the next report.
+- **What you lose.** Recent GTA games charge a flat-ish fee and you keep your guns. Ours scales with the wallet (a bill capped at $250 plus a cut of the rest), plus half your loose ammo. Busted, ours loses your contraband (guns are illicit) unless you buy it back with a lawyer or the desk. That is harsher than GTA V and closer to the older GTA games and RDR2's jail.
+- **Bribes and choice.** Neither reference gives a choice at the station. Ours has four routes with different money/time/property trades, plus character-switch bail, and a refused envelope is kept, not lost. This is the system's distinctive part.
+- **Retry.** Like GTA V and RDR2, death in a mission offers a checkpoint retry with nothing lost. Free roam keeps the consequences.
+
+**Still open (honest):**
+- A $100 wallet loses 87% to a death. That may be too harsh for the early game. It's a device-session question, so `BILL_BASE` goes on the tuning panel (task 16).
+- Two hospitals only (west, east): uptown needs one when the map grows.
+- The test-scene panels (custody, retry) are typechecked but not yet seen in a browser. The smoke tool needs a full production build and timed out here.
+- An officer-down report clears over a 6 h hospital stay. Making it outlast skipped time would be a design change, so it's left for oversight to decide.
+
 ## Decisions (and why)
 
 - **No child characters anywhere** (user rule, relayed by oversight 2026-11-27). None exist or spawn: no sim ped, no stand-in ped, no content. Gameplay keeps a `child` guard purely as a safety net (dead code by design): a ped flagged `child` would get no hitbox, no melee, no impact damage, no body and no witness role. `bodies.test.ts` asserts no spawned ped is flagged `child`, and that the guard holds.
