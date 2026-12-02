@@ -86,17 +86,20 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   }).catch((e) => console.warn('characters: skin maps', e));
   // Rocketbox / ICT heads (Medium and above): the leads' heads are preloaded; the near-ring pool
   // loads on demand. Low keeps our generated heads everywhere.
+  // one KTX2 loader for heads and garments (needs the initialised renderer; none on Low)
+  const ktx2P = (async () => {
+    if (opts.quality === 'low' || !opts.renderer) return null;
+    try {
+      const { KTX2Loader } = await import('three/examples/jsm/loaders/KTX2Loader.js');
+      const l = new KTX2Loader().setTranscoderPath(base + 'basis/');
+      (l as any).detectSupport(opts.renderer); // the renderer is initialised by the caller (engine createRenderer)
+      return l;
+    } catch (e) { console.warn('characters: KTX2 unavailable, WebP textures', e); return null; }
+  })();
   const headsP = (async () => {
     const leadHeads = new Map<string, HeadAsset>();
     if (opts.quality === 'low') return { heads: null, leadHeads };
-    let ktx2: import('three/examples/jsm/loaders/KTX2Loader.js').KTX2Loader | null = null;
-    if (opts.renderer) {
-      try {
-        const { KTX2Loader } = await import('three/examples/jsm/loaders/KTX2Loader.js');
-        ktx2 = new KTX2Loader().setTranscoderPath(base + 'basis/');
-        (ktx2 as any).detectSupport(opts.renderer); // the renderer is initialised by the caller (engine createRenderer)
-      } catch (e) { console.warn('characters: KTX2 unavailable, WebP heads', e); ktx2 = null; }
-    }
+    const ktx2 = await ktx2P;
     const heads = await new HeadLibrary(base + 'rb/', ktx2).init();
     await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(`lead_${n}`); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
     return { heads, leadHeads };
@@ -105,7 +108,13 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const garmentsP = opts.quality === 'low' ? Promise.resolve() : (async () => {
     const ids = new Set<string>();
     for (const f of Object.values(HEROES)) for (const set of Object.values(f().wardrobeSets ?? {})) { const m = set(1).modelled; if (m) ids.add(m.id); }
-    await Promise.all([...ids].map((id) => loadGarment(base + 'rbg/', id, opts.quality === 'medium').catch((e) => console.warn('characters: garment', id, e))));
+    // KTX2 (GPU-compressed: ~4-8x less VRAM) when the renderer supports it; else WebP
+    const ix = await fetch(base + 'rbg/index.json').then((r) => r.json()).catch(() => ({ garments: [] })) as { garments: { id: string; ktx2?: string[] }[] };
+    const ktx2 = await ktx2P;
+    await Promise.all([...ids].map((id) => {
+      const maps = ix.garments.find((g) => g.id === id)?.ktx2;
+      return loadGarment(base + 'rbg/', id, opts.quality === 'medium', ktx2 && maps ? { loader: ktx2, maps } : undefined).catch((e) => console.warn('characters: garment', id, e));
+    }));
   })();
   const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP]);
   registerAuthored(anims);

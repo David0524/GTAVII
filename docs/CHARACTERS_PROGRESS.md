@@ -1463,3 +1463,16 @@ delphine:act3    mh_delphine_suit
 **vs GTA V/VI/RDR2.**
 - Silhouettes and construction (lapels, pockets, collars, hems) now read as tailored clothes at gameplay distance.
 - Close-ups still lack baked high-res fold normals and cloth simulation on skirts and coats. GTA VI-class characters have both.
+
+### Garment KTX2 (2026-12-02)
+- `tools/characters/ktx2.ts --garment <id>`: colour and roughness maps go to ETC1S. Normal maps go to UASTC (RDO, Zstd), because ETC1S blocks wreck normals. Both the 2k and phone (`_lo`) sets are built. `rbg/index.json` marks each kit's `ktx2` maps.
+- The factory shares one KTX2 loader between heads and garments, with WebP as the fallback.
+- Garment normal maps now ship one size down: 1k on desktop, 512 on phones. The garments' own normals are mostly weave, which the runtime micro-relief layer supplies. At full size they were 60–80% of the download.
+- Download per kit, all tiers together:
+  - suits 1.8–2.0 MB (before: 4.7–5.9 MB at full-size UASTC normals, 2.2–2.9 MB WebP desktop alone);
+  - the rest 0.4–1.1 MB;
+  - the phone set for all ten kits: 2.3 MB.
+- GPU memory per kit (estimated from formats, not measured on a device):
+  - desktop: about 4.9 MB (colour 2k at 0.5 B/px, normal 1k at 1 B/px, roughness 1k, with mips), against about 31 MB as RGBA8;
+  - phone: about 1.2 MB.
+- KTX2 and WebP render identically in the headless check.

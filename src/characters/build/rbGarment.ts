@@ -31,7 +31,8 @@ const cache = new Map<string, Promise<GarmentAsset>>();
 /** garments already loaded, by id: Character builds are synchronous, so leads' kits are preloaded (factory) */
 const READY = new Map<string, GarmentAsset>();
 export const readyGarment = (id: string) => READY.get(id);
-export function loadGarment(base: string, id: string, lo = false): Promise<GarmentAsset> {
+/** ktx: a KTX2 loader (initialised with the renderer) and the maps shipped as KTX2 for this kit (rbg/index.json) */
+export function loadGarment(base: string, id: string, lo = false, ktx?: { loader: { loadAsync(url: string): Promise<THREE.Texture> }; maps: string[] }): Promise<GarmentAsset> {
   let p = cache.get(base + id + (lo ? ':lo' : ''));
   if (!p) {
     p = (async () => {
@@ -39,7 +40,10 @@ export function loadGarment(base: string, id: string, lo = false): Promise<Garme
       const c = readContainer(buf), b = c.blobs;
       const tl = new THREE.TextureLoader();
       const sfx = lo && c.meta.lo ? '_lo' : '';
-      const tex = (s: string, srgb: boolean) => tl.loadAsync(`${base}${id}_${s}${sfx}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = true; t.anisotropy = 4; return t; });
+      const tex = (s: string, srgb: boolean) => ktx?.maps.includes(s)
+        // KTX2: pre-flipped by the tool (compressed textures can't flip on upload); colour space from the file
+        ? ktx.loader.loadAsync(`${base}${id}_${s}${sfx}.ktx2`).then((t) => { t.flipY = false; t.anisotropy = 4; if (!srgb) t.colorSpace = THREE.NoColorSpace; return t; })
+        : tl.loadAsync(`${base}${id}_${s}${sfx}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = true; t.anisotropy = 4; return t; });
       const has = (k: string) => !c.meta.maps || c.meta.maps.includes(k);
       const [cm, nm, rm] = await Promise.all([tex('c', true), has('n') ? tex('n', false) : null, has('r') ? tex('r', false) : null]);
       const mh = c.meta.kind === 'mh';
