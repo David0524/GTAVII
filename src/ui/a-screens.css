@@ -764,3 +764,6 @@ body:has(.u-choices.modal-open) .t74-minimap, body:has(.u-choices.modal-open) .u
   .u-garage .gr-job { padding: 7px 10px; min-height: 44px; box-sizing: border-box; } .u-garage .gr-job b { font-size: 13.5px; } .u-garage .gr-paint { margin-top: 10px; } .u-garage .gr-sw { padding: 4px 8px 4px 4px; } .u-garage .gr-sw i { width: 16px; height: 16px; }
 }
 @media (max-height: 480px) { .u-garage .gr-a { overflow-y: auto; grid-template-rows: auto auto auto; } .u-garage .gr-job span { display: none; } .u-garage .gr-car { grid-row: 2 / 4; align-self: start; padding-top: 20px; } .u-garage .gr-tiers b { font-size: 16px; } }
+.t74-screen .t74-brief.tip .story b { font-weight: 700; font-style: italic; font-size: 22px; }
+.t74-screen .t74-brief.tip .story b::before { content: '\201C'; color: var(--taxi); } .t74-screen .t74-brief.tip .story b::after { content: '\201D'; }
+.t74-screen .t74-brief.tip .prices { visibility: hidden; }

@@ -5,6 +5,7 @@
  * street names on top. Input, picking and taps are FoldingMap's (this replaces only the drawing), so the map
  * screen, the card and the waypoint flow are unchanged.
  */
+import { landmarks } from './landmarkData';
 import { FoldingMap } from './FoldingMap';
 import { LabelPlacer, type Box } from './labels';
 import { CATEGORIES, type Category } from './places';
@@ -59,6 +60,8 @@ export class AerialMap extends FoldingMap {
 
   /** Smooth zoom (wheel, triggers, keys): ease to a target around the cursor; pinch stays direct under the fingers. */
   protected override zoomAt(f: number, sx: number, sy: number) { this.zT = Math.min(2.4, Math.max(this.minZoom(), (this.zT ?? this.zoom) * f)); this.anchor = [sx, sy]; }
+  /** The zoom at which the playable sheet fills the view: where the map opens (pull back for the region). */
+  sheetZoom() { const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600; return Math.max(W / (PLAYABLE.maxX - PLAYABLE.minX + 400), H / (PLAYABLE.maxZ - PLAYABLE.minZ + 400)); }
   /** The regional view fills the screen at the far end of the zoom. */
   private minZoom() { const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600; return Math.max(W / (REGION_VIEW.maxX - REGION_VIEW.minX), H / (REGION_VIEW.maxZ - REGION_VIEW.minZ)); }
   /** Zoomed in, pan stays on the sheet (as before); pulled back past it, pan ranges over the region. */
@@ -197,7 +200,7 @@ export class AerialMap extends FoldingMap {
       const ic = h.id ? LANDMARK_ICON[h.id] : undefined; if (!ic) continue;
       const [sx, sy] = this.toScreen(h.x, h.z); if (sx < -30 || sy < -30 || sx > W + 30 || sy > H + 30) continue;
       const b: Box = [sx - lmSize / 2, sy - lmSize / 2, sx + lmSize / 2, sy + lmSize / 2];
-      if (!Lp.free(b)) continue; Lp.reserve(b); spr(ic, sx, sy, lmSize); lmDrawn.push([h.name, sx, sy]);
+      if (!Lp.free(b)) continue; Lp.reserve(b); spr(ic, sx, sy, lmSize); const byId = h.id ? landmarks.short(h.id) : h.id; lmDrawn.push([byId && byId !== h.id ? byId : landmarks.short(h.name), sx, sy]); // narrative's names: real places kept, brands parodied
     }
     // places (discovered, filtered), declustered at low zoom; new ones get an amber tick
     const regionalNow = this.zoom < 0.16;

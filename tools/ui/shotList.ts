@@ -57,5 +57,6 @@ export const SHOTS: Shot[] = [
   { name: 'credits', q: 'screen=credits' },
   { name: 'title', q: 'screen=title' },
   { name: 'title_loading', q: 'screen=title&load=0.64' },
+  { name: 'title_loading_tip', q: 'screen=title&load=0.31', wait: 7600 },
   { name: 'business_forsale', q: 'screen=business', act: async (p) => { await p.click('.bz-item >> nth=-1'); } },
 ];

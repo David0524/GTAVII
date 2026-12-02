@@ -13,9 +13,14 @@ import { esc as escapeHtml } from './util';
 import { LoadingSkyline } from './LoadingSkyline';
 
 /** What the city is doing while it loads (period, one at a time under the percentage). Draft lines: narrative may replace them. */
-const LOADING_LINES = ['Opening the newsstands', 'Lighting the marquees on Broadway', 'Waking the night clerk', 'Sending the cabs out from Penn', 'Setting the late edition', 'Hosing down the Garment Center', 'Starting the coffee at the lunch counters', 'Changing shifts at the precinct'];
+/** Narrative's lines and character tips (content/ui/loading.json; built by narrative/tools/build_loading.py). */
+const LOADING = Object.values(import.meta.glob<{ lines: string[]; tips: { who: string; text: string; afterMet?: string }[] }>('/content/ui/loading.json', { eager: true, import: 'default' }))[0];
+const DRAFT_LINES = ['Opening the newsstands', 'Lighting the marquees on Broadway', 'Waking the night clerk', 'Sending the cabs out from Penn', 'Setting the late edition', 'Hosing down the Garment Center', 'Starting the coffee at the lunch counters', 'Changing shifts at the precinct'];
 
 export interface TitleChoice { kind: 'continue' | 'new' | 'load' | 'settings' | 'credits' }
+
+/** "char.delroy_tate" → "Delroy" (tips' speaker label). */
+const speakerOf = (id: string) => { const w = id.replace(/^char\./, '').split('_')[0]; return w.charAt(0).toUpperCase() + w.slice(1); };
 
 export class TitleScreen {
   readonly root = document.createElement('div');
@@ -40,7 +45,7 @@ export class TitleScreen {
     this.skyline = new LoadingSkyline(import.meta.env.BASE_URL, heroes);
     this.root.prepend(this.skyline.canvas); this.skyline.start();
     let li = 0; const line = this.leader.querySelector('.ld-line') as HTMLElement;
-    const nextLine = () => { if (this.ready) return; line.classList.remove('in'); void line.offsetWidth; line.textContent = `${LOADING_LINES[li++ % LOADING_LINES.length]}…`; line.classList.add('in'); this.lineTimer = window.setTimeout(nextLine, 2600); };
+    const nextLine = () => { if (this.ready) return; line.classList.remove('in'); void line.offsetWidth; const L = LOADING?.lines?.length ? LOADING.lines : DRAFT_LINES; line.textContent = `${L[li++ % L.length]}…`; line.classList.add('in'); this.lineTimer = window.setTimeout(nextLine, 2600); };
     this.lineTimer = window.setTimeout(nextLine, 900);
     const legal = document.createElement('div'); legal.className = 't74-legal';
     legal.innerHTML = 'Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL · NYC Open Data · All businesses and brands are fictional';
@@ -62,12 +67,18 @@ export class TitleScreen {
       const mast = (Array.isArray(list) ? list : []).find((b) => b.id === p.masthead)?.name ?? 'The Evening Courier';
       const d = new Date(`${p.dateRange[0]}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
       const prices = Object.entries(p.economy?.prices ?? {}).slice(0, 4).map(([k, v]) => `${k.replace(/_/g, ' ')} ${v}`).join(' · ');
-      const lines: [string, string | undefined][] = [[p.headline, p.subhead], ...p.items.map((t): [string, undefined] => [t, undefined])];
-      this.brief.innerHTML = `<span class="mast">${escapeHtml(mast)} · ${escapeHtml(d)}</span><div class="story"><b></b><p></p></div>${prices ? `<span class="prices">${escapeHtml(prices)}</span>` : ''}`;
+      // the week's paper and the city's advice, alternating; tips from leads you may not have met yet stay out (afterMet)
+      const tips = (LOADING?.tips ?? []).filter((t) => !t.afterMet).sort(() => Math.random() - 0.5).slice(0, 6);
+      const paper: [string, string | undefined, string | null][] = [[p.headline, p.subhead, null], ...p.items.map((t): [string, undefined, null] => [t, undefined, null])];
+      const lines: [string, string | undefined, string | null][] = [];
+      for (let k = 0; k < Math.max(paper.length, tips.length); k++) { if (paper[k]) lines.push(paper[k]); if (tips[k]) lines.push([tips[k].text, undefined, speakerOf(tips[k].who)]); }
+      const mastLine = `${mast} · ${d}`;
+      this.brief.innerHTML = `<span class="mast">${escapeHtml(mastLine)}</span><div class="story"><b></b><p></p></div>${prices ? `<span class="prices">${escapeHtml(prices)}</span>` : ''}`;
       let i = 0;
       const show = () => {
         if (this.ready) return;
-        const [h, sub] = lines[i % lines.length], st = this.brief.querySelector('.story') as HTMLElement;
+        const [h, sub, who] = lines[i % lines.length], st = this.brief.querySelector('.story') as HTMLElement;
+        (this.brief.querySelector('.mast') as HTMLElement).textContent = who ? `${who} says` : mastLine; this.brief.classList.toggle('tip', !!who);
         st.classList.remove('in'); void st.offsetWidth;
         (st.querySelector('b') as HTMLElement).textContent = h; (st.querySelector('p') as HTMLElement).textContent = sub ?? '';
         st.classList.add('in'); i++;
