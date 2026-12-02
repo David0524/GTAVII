@@ -125,7 +125,7 @@ export function workshopSet(k: Kit, b: Box) {
   for (let q = 0; q < lowN(k, 9); q++) { const x = px - 0.5 + (q % 5) * 0.24, y = b[1] + 1.25 + Math.floor(q / 5) * 0.32; k.box(x, y, b[5] - 0.05, x + 0.03, y + k.wr.range(0.15, 0.28), b[5] - 0.03, k.wr.pick([M.steel, M.paintRed, M.black, M.chrome]), { occlude: false }); }
   k.at(b[1], () => {
     const wb: [number, number] = [px, b[5] - 0.4];
-    if (freeAt(k, b, wb[0], wb[1], 0.35)) { bb(k, { x: wb[0], z: wb[1], yaw: 0 }, -0.8, 0, -0.32, 0.8, 0.9, 0.32, tint(M.woodDark, '#4a3a2a'), 0.02, { collide: 'cover' }); bb(k, { x: wb[0] + 0.6, z: wb[1] - 0.25, yaw: 0 }, -0.08, 0.9, -0.08, 0.08, 1.05, 0.08, tint(M.paintGrey, '#3a4a5a'), 0.01); }
+    if (freeAt(k, b, wb[0], wb[1], 0.35)) { D.workLight(k, wb[0], wb[1] - 0.1, b[4] - b[1], Math.max(0.6, b[4] - b[1] - 2.2), 1.8); bb(k, { x: wb[0], z: wb[1], yaw: 0 }, -0.8, 0, -0.32, 0.8, 0.9, 0.32, tint(M.woodDark, '#4a3a2a'), 0.02, { collide: 'cover' }); bb(k, { x: wb[0] + 0.6, z: wb[1] - 0.25, yaw: 0 }, -0.08, 0.9, -0.08, 0.08, 1.05, 0.08, tint(M.paintGrey, '#3a4a5a'), 0.01); }
     for (const [x, z] of wallSpots(k, b, 0.32, lowN(k, 3))) k.cyl(x, 0, z, 0.29, 0.88, k.wr.pick([tint(M.paintRed, '#7a2a1a'), tint(M.paintDarkGreen, '#2a4a2a'), tint(M.paintGrey, '#3a4a6a')]), 12, { collide: true });
     for (const [x, z] of wallSpots(k, b, 0.38, 1)) for (let q = 0; q < k.wr.int(2, 4); q++) { k.cyl(x + k.wr.range(-0.04, 0.04), q * 0.2, z + k.wr.range(-0.04, 0.04), 0.34, 0.19, M.rubber, k.low ? 10 : 14, { collide: q === 0 }); k.cyl(x, q * 0.2 + 0.19, z, 0.2, 0.002, tint(M.black, '#0a0a0a'), 10); }   // a stack of tyres lying flat
   });
@@ -153,8 +153,16 @@ export function transitFloor(k: Kit, b: Box) {
   for (let q = 0; q < lowN(k, 5); q++) { const x = k.wr.range(b[0] + 0.5, b[3] - 0.5), z = k.wr.range(b[2] + 0.5, b[5] - 0.5); bb(k, { x, z, yaw: k.wr.range(0, 3) }, -0.2, b[1] + 0.001, -0.14, 0.2, b[1] + 0.006, 0.14, M.newsprint, 0.001); }
   grime(k, b, 1.2);
 }
+/** Green-shaded banker's lamp: a brass base and stem, the glass shade, a small 'shade' pool on the desk. */
+export function deskLamp(k: Kit, x: number, y: number, z: number) {
+  k.cyl(x, y, z, 0.07, 0.02, tint(M.chrome, '#9a8458'), 10);
+  k.cyl(x, y + 0.02, z, 0.01, 0.3, tint(M.chrome, '#9a8458'), 6);
+  k.cyl(x, y + 0.3, z + 0.06, 0.11, 0.07, tint(M.enamelGreen, '#1e5a32', { e: 0.25 }), 10, { r1: 0.05 });
+  k.light(x, y + 0.29, z + 0.06, [1.0, 0.82, 0.55], 0.5, 'shade');
+}
 /** Papers, an ashtray, a phone on desk-height collider tops (0.7-0.8 m) inside the box. */
 function surfacePapers(k: Kit, b: Box) {
+  let lamps = 0;
   for (const c of k.colliders) {
     const top = c.c[1] + c.h[1] - b[1];
     if (top < 0.7 || top > 0.82 || c.h[0] < 0.4 || c.h[2] < 0.25) continue;
@@ -162,6 +170,7 @@ function surfacePapers(k: Kit, b: Box) {
     if (!k.wr.chance(0.8)) continue;
     D.paperStacks(k, c.c[0] + k.wr.range(-0.2, 0.2), c.c[1] + c.h[1], c.c[2] + k.wr.range(-0.1, 0.1), k.wr.int(1, 3));
     if (k.wr.chance(0.6)) k.cyl(c.c[0] + c.h[0] * 0.6, c.c[1] + c.h[1], c.c[2], 0.06, 0.02, M.glass, 8);
+    if (lamps < 3) { lamps++; deskLamp(k, c.c[0] - c.h[0] * 0.55, c.c[1] + c.h[1], c.c[2] - c.h[2] * 0.3); }
   }
 }
 const SETS: Record<SetKind, (k: Kit, b: Box) => void> = { office: officeSet, shop: shopSet, bar: barSet, workshop: workshopSet, residential: residentialSet, transit: transitSet };
