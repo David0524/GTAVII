@@ -219,6 +219,9 @@ export interface UiHost {
   missionMarkers?(): { id: string; title: string; x: number; z: number; window?: [string, string]; lead?: string; blurb?: string }[];
   on<K extends keyof UiEvents>(k: K, cb: (e: UiEvents[K]) => void): () => void;
   camera?: CameraHost;
+  /** Distance along a ray to the first wall, floor or building (static world only, not people or cars); null if clear.
+   *  Cinematics pull the camera in front of whatever stands between it and the subject. */
+  cameraRay?(o: [number, number, number], dir: [number, number, number], max: number): number | null;
   actors?: ActorHost;
   post?: PostHost;
   /** The three.js scene (cinematics add stand-in actors until the characters stream merges). */
