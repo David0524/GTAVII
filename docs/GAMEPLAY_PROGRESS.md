@@ -612,7 +612,7 @@ Audit of `outcomes.ts` and its wiring against what the player actually goes thro
 
 | Wasted | wallet $10 | wallet $100 | wallet $1,000 |
 |---|---|---|---|
-| cash lost (bill + the attendants' cut) | $10 (100%) + $75 owed | $87 (87%) | $220 (22%) |
+| cash lost (bill + the attendants' cut) | $3.50 (35%) + $11.50 owed | $35 (35%) | $220 (22%) |
 | loose rounds lost | 37 of 74 | 37 of 74 | 37 of 74 |
 | hours | 6 | 6 | 6 |
 
@@ -639,7 +639,8 @@ The trade-off reads correctly now: money buys time and your property, time is fr
 - **Retry.** Like GTA V and RDR2, death in a mission offers a checkpoint retry with nothing lost. Free roam keeps the consequences.
 
 **Still open (honest):**
-- A $100 wallet loses 87% to a death. That may be too harsh for the early game. It's a device-session question, so `BILL_BASE` goes on the tuning panel (task 16).
+- **Death cost cap (oversight's decision, done):** a death takes at most 35% of the cash on hand, bill and the attendants' cut together. The hospital still charges a broke player its $15 floor, which goes to the collector; anything above that is written off (`writtenOff` on the event). Before the cap, a $100 wallet lost 87%; now it loses 35%. Both the cap and the bill are on the tuning panel.
+- **Officer down, the description on file (oversight's decision, done):** the active report still clears with the hospital stay. If a witness described you, that description stays on file in the house for three game days. A beat cop of that house who gets within 10 m and sees a match (`stopMatch`) recognises you: the case reopens as officer-down, he stops you, and the full response follows. Three things clear the file: a change of outfit or hat; the desk sergeant's envelope (`g.fixFile(precinct, cents)`, which you keep if he refuses, with odds from corruption and the pad); or a desk release from custody. Otherwise it lapses after three days. Events: `police {kind: 'onFile' | 'recognised' | 'fileCleared'}`. This is RDR2's lasting consequence, carried by our witness, bribe and disguise systems instead of a bounty number.
 - Two hospitals only (west, east): uptown needs one when the map grows.
 - The test-scene panels (custody, retry) are typechecked but not yet seen in a browser. The smoke tool needs a full production build and timed out here.
 - An officer-down report clears over a 6 h hospital stay. Making it outlast skipped time would be a design change, so it's left for oversight to decide.

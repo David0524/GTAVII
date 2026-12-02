@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rig } from './harness';
+import { saboteurScene, specRoom } from '../data/sideAdapter';
 
 // narrative's own files (claude/sharp-maxwell-jnb6hr, 2026-12-02), snapshotted in fixtures/narrative
 const J = (f: string) => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures/narrative', f), 'utf8'));
@@ -42,10 +43,10 @@ test("the Buyers' Banquet from narrative's data: Nick plus the three key buyers 
   assert.equal(r.g.guessRoom('banquet_waiters', 'w2'), null, 'one guess');
 });
 
-test('Read the Room rounds from the activity: the cop is the answer; the joke round has more than one', () => {
+test("Read the Room rounds from the activity: narrative's answer key wins (the joke round's answer is 'every man at the bar', s0)", () => {
   const r = rig('char.delphine_moore'); const a = J('activity_read_the_room.json');
   assert.deepEqual(r.g.sideRoom(a, 'arden_1'), ['s1']);
-  assert.ok(r.g.sideRoom(a, 'shamrock_1')!.length > 1, 'everyone is a cop');
+  for (const [round, ans] of Object.entries({ arden_1: ['s1'], arden_2: ['s1'], pennsylvania_1: ['s2'], pennsylvania_2: ['s1'], shamrock_1: ['s0'] })) assert.deepEqual(r.g.sideRoom(a, round), ans, round);
   assert.ok(r.g.inspect('arden_1', 's1')!.tells.length >= 2, 'Delphine sees the sneakers');
 });
 
@@ -77,4 +78,12 @@ test("the first A.D. calls it: barks.stunt_ad with print, or the first beat miss
   for (let i = 0; i < 400; i++) { r.g.setContext({ speed: 0, vehicleYaw: 0 }); r.g.update(1 / 60); }
   const ad = barks.find((b) => b.bark === 'barks.stunt_ad');
   assert.equal(ad.context, 'mark'); assert.equal(ad.label, 'Miss the camera car');
+});
+
+test("narrative's answer keys: the Banquet saboteur is w1; at Corner Pocket the sandbagger is p1, his partner p2", () => {
+  const b = J('side_buyers_banquet.json');
+  assert.deepEqual(saboteurScene(b.banquet ?? b)!.answer, ['w1']);
+  const c = J('side_corner_pocket.json').readRoom;
+  assert.deepEqual(specRoom(c, 'sandbagger').answer, ['p1']);
+  assert.deepEqual(specRoom(c, 'partner').answer, ['p2']);
 });

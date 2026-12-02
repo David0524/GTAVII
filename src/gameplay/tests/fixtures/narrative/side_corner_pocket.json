@@ -123,5 +123,70 @@
       }
     }
   ],
-  "marketsNote": "Gameplay betting: openStreetBet; Corner Pocket uses the pool minigame result."
+  "marketsNote": "Gameplay betting: openStreetBet; Corner Pocket uses the pool minigame result.",
+  "readRoom": {
+    "scene": "pool_hall",
+    "subjects": [
+      {
+        "id": "p0",
+        "name": "Fat Augie's cousin",
+        "truth": "a straight player (rating 50)",
+        "tells": [
+          {
+            "text": "Talks every shot, means it",
+            "subtle": 0.2
+          }
+        ]
+      },
+      {
+        "id": "p1",
+        "name": "The Jersey hustler",
+        "truth": "a sandbagger (rating 85, shows 55)",
+        "tells": [
+          {
+            "text": "Misses easy, leaves the cue ball perfect",
+            "subtle": 0.7
+          },
+          {
+            "text": "His own cue in a case worth more than the table",
+            "subtle": 0.4
+          },
+          {
+            "text": "Chalks without looking",
+            "subtle": 0.85
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "name": "The man holding the stakes",
+        "truth": "the hustler's partner",
+        "tells": [
+          {
+            "text": "Never bets, always holds the money",
+            "subtle": 0.5
+          },
+          {
+            "text": "Nods once before the hustler's big miss",
+            "subtle": 0.9
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "name": "The rack boy",
+        "truth": "a rack boy",
+        "tells": [
+          {
+            "text": "Racks tight for the hustler, loose for you",
+            "subtle": 0.65
+          }
+        ]
+      }
+    ],
+    "answers": {
+      "sandbagger": "p1",
+      "partner": "p2"
+    }
+  }
 }

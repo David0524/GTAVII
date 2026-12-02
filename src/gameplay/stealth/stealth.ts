@@ -20,6 +20,8 @@ import { TUNE } from '../tuning';
 export type WatcherState = 'calm' | 'curious' | 'searching' | 'spotted';
 export interface WatcherSpec {
   id: string; name?: string;
+  /** the archetype's bark pool (e.g. 'barks.office'): audio voices his curious / searching / shout lines from it */
+  pool?: string;
   /** a fixed post (with patrol points walked in order), or `actor` to follow an existing actor's position and facing */
   at?: [number, number]; yaw?: number; patrol?: [number, number][]; actor?: string;
   fov?: number; range?: number; hearing?: number;
@@ -31,7 +33,7 @@ export interface WatcherSpec {
   phone?: { countsAsRadio: boolean; delaySec: number };
 }
 export interface Watcher extends Required<Pick<WatcherSpec, 'id' | 'fov' | 'range' | 'hearing'>> {
-  name: string; x: number; z: number; yaw: number; patrol: [number, number][]; leg: number; actor?: string; knower: boolean;
+  name: string; x: number; z: number; yaw: number; patrol: [number, number][]; leg: number; actor?: string; knower: boolean; pool?: string;
   suspicion: number; state: WatcherState; lastSeen: [number, number] | null; unseenFor: number; seesPlayer: boolean;
   /** an ally has his attention (a cover): he looks away and sees nothing for this long */
   distracted: number;
@@ -54,6 +56,8 @@ export type StealthEvent =
   | { kind: 'spotted'; watcher: string; at: [number, number]; resolution: 'covered' | 'bluff' | 'detected' }
   | { kind: 'bluffResolved'; watcher: string; ok: boolean }
   | { kind: 'alerted'; watcher: string; by: string; at: [number, number] }
+  /** he raised the alarm: a shout (heard within shoutR) or over the radio (the whole zone) */
+  | { kind: 'shouted'; watcher: string; radio: boolean; at: [number, number] }
   | { kind: 'investigating'; watcher: string; at: [number, number] }
   | { kind: 'calling' | 'callInterrupted' | 'calledIn'; watcher: string; at: [number, number] };
 
@@ -105,7 +109,7 @@ export class Stealth {
     for (const w of o.watchers) {
       const p = w.at ?? w.patrol?.[0] ?? [0, 0];
       this.watchers.set(w.id, { id: w.id, name: w.name ?? w.id, x: p[0], z: p[1], yaw: w.yaw ?? 0, patrol: w.patrol ?? [], leg: 0, actor: w.actor,
-        fov: w.fov ?? STEALTH.fov, range: w.range ?? STEALTH.range, hearing: w.hearing ?? STEALTH.hearing, knower: !!w.knower,
+        fov: w.fov ?? STEALTH.fov, range: w.range ?? STEALTH.range, hearing: w.hearing ?? STEALTH.hearing, knower: !!w.knower, pool: w.pool,
         suspicion: 0, state: 'calm', lastSeen: null, unseenFor: 99, seesPlayer: false, distracted: 0, homeYaw: w.yaw ?? 0, home: [p[0], p[1]], radio: !!w.radio, phone: w.phone ?? null, investigate: null, returning: false });
     }
     this.zones = o.zones ?? []; this.disguise = o.disguise ?? null;
@@ -221,6 +225,7 @@ export class Stealth {
    */
   private alertOthers(from: Watcher, at: [number, number], level: number) {
     const zone = this.zoneAt(from.x, from.z);
+    this.emit({ kind: 'shouted', watcher: from.id, radio: !!(from.radio && zone), at });
     for (const o of this.watchers.values()) {
       if (o === from || o.distracted > 0) continue;
       const heard = Math.hypot(o.x - from.x, o.z - from.z) <= STEALTH.shoutR || (from.radio && zone && this.zoneAt(o.x, o.z) === zone);
@@ -303,4 +308,34 @@ export function stealthFromObjective(o: { type: 'sneak' | 'disguise'; sightCones
     covers: o.covers ?? 0, coverBy: o.coverBy, coverBarks: o.coverBarks,
     bluffs: o.bluffs ?? (o.onSpotted?.trim().toLowerCase().startsWith('bluff') ? 1 : 0),
   };
+}
+
+/**
+ * Interiors' stealth markup (`interiors.stealth(interiorId)`, world space, null until the interior is streamed in):
+ * posts and patrols by name become watchers, zones by name become zones. Heading convention is shared
+ * (forward = (-sin yaw, -cos yaw)), so yaw passes straight through. The mission names which posts and patrols are
+ * watched and who they are (pool, radio, knower, phone); interiors only says where.
+ */
+export interface InteriorStealth {
+  posts: Record<string, { at: [number, number]; y: number; yaw: number; props?: string[] }>;
+  patrols: Record<string, { loop: boolean; points: { name: string; at: [number, number]; y: number }[] }>;
+  zones: Record<string, { x: number; z: number; y: number; r: number; restricted: boolean }>;
+}
+export function interiorWatcher(m: InteriorStealth | null, name: string, who: Omit<WatcherSpec, 'at' | 'yaw' | 'patrol' | 'actor'> & { id?: string } = { id: name }): WatcherSpec | null {
+  if (!m) return null;
+  const id = who.id ?? name;
+  const post = m.posts[name];
+  if (post) return { ...who, id, at: [...post.at], yaw: post.yaw, ...(post.props?.includes('desk_phone') && who.phone === undefined ? { phone: { countsAsRadio: true, delaySec: 3 } } : {}) };
+  const pat = m.patrols[name];
+  if (pat && pat.points.length) {
+    const pts = pat.points.map((p) => [...p.at] as [number, number]);
+    // a non-looping patrol walks back the way it came
+    const patrol = pat.loop || pts.length < 3 ? pts : [...pts, ...pts.slice(1, -1).reverse()];
+    const [a, b] = [pts[0], pts[1] ?? pts[0]];
+    return { ...who, id, at: [...a], yaw: Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])), patrol };
+  }
+  return null;
+}
+export function interiorZone(m: InteriorStealth | null, name: string, id = name): Zone | null {
+  const z = m?.zones[name]; return z ? { id, x: z.x, z: z.z, r: z.r, restricted: z.restricted } : null;
 }

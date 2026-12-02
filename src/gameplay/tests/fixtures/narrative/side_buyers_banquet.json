@@ -229,7 +229,8 @@
             }
           ]
         }
-      ]
+      ],
+      "target": "w1"
     },
     "removeQuietly": {
       "watchers": "all seated guests (public room)",

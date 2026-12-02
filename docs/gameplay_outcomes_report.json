@@ -2,17 +2,17 @@
  "wasted": [
   {
    "wallet": 10,
-   "cashLost": 10,
-   "pctOfWallet": 100,
-   "debt": 75,
+   "cashLost": 3.5,
+   "pctOfWallet": 35,
+   "debt": 11.5,
    "looseRounds": 74,
    "roundsLost": 37,
    "hours": 6
   },
   {
    "wallet": 100,
-   "cashLost": 87.21,
-   "pctOfWallet": 87.2,
+   "cashLost": 35,
+   "pctOfWallet": 35,
    "debt": 0,
    "looseRounds": 74,
    "roundsLost": 37,

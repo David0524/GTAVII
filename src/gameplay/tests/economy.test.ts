@@ -150,15 +150,17 @@ test('payphones: a dime a call, incoming calls ring the nearest working phone, m
   assert.equal(r.g.phones.place(T, 'booth1', 'service').reason, 'broken');
 });
 
-test('wasted: capped bill from cash, the attendants\' cut, half the loose ammo, guns kept, savings safe, max-health penalty', () => {
+test('wasted: the bill (never more than 35% of cash) and the attendants\' cut, the attendants\' cut, half the loose ammo, guns kept, savings safe, max-health penalty', () => {
   const r = rig();
   r.g.inv.deposit(T, 1000); // $10 in savings
   r.g.inv.spend(T, 2000);   // $10 left on hand
   const ammo0 = r.g.inv.count(T, 'item.ammo_38');
   r.g.health.damage('player', { amount: 500, region: 'torso', type: 'bullet' });
   const w = r.events.find((x) => x.type === 'wasted')!.e;
-  assert.ok(w.bill >= 8500 && w.bill <= 25000 && w.paid === 1000 && w.debt === w.bill - 1000);
-  assert.equal(r.g.inventory.of(T).money, 0);
+  assert.ok(w.bill >= 8500 && w.bill <= 25000);
+  // $10 on hand: a death takes at most 35% ($3.50); the hospital charges its $15 floor, the rest is the charity ward
+  assert.equal(w.paid, 350); assert.equal(w.debt, 1150); assert.equal(w.paid + w.debt + w.writtenOff, w.bill); assert.equal(w.lostCash, 0);
+  assert.equal(r.g.inventory.of(T).money, 650);
   assert.equal(r.g.inv.ensure(T).savings, 1000, 'savings are safe');
   assert.equal(r.g.inv.count(T, 'item.ammo_38'), ammo0 - Math.ceil(ammo0 / 2), 'half the loose ammo');
   assert.ok(r.g.inv.has(T, 'item.service'), 'the hospital keeps no guns');

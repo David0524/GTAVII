@@ -66,6 +66,9 @@ export interface PoliceEvents extends Record<string, unknown> {
   engage: { unit: string; suspect: string };
   investigate: { unit: string; at: [number, number] };
   checkInterior: { unit: string; suspect: string };
+  onFile: { perp: string; precinct: string; until: number };
+  recognised: { unit: string; suspect: string; precinct: string; report: number };
+  fileCleared: { perp: string; precinct: string | null; why: 'outfit' | 'desk' | 'expired' };
 }
 
 export const TIER_HEAT = [0.5, 1.8, 2.8, 3.8, 4.8] as const;
@@ -78,6 +81,11 @@ export const INDOOR_CHECK = 8;
 export const STOP_MATCH = 0.55, LOSE_TIME = { foot: 12, car: 18 } as const;
 /** metres: keeping a car you're chasing in view, and picking out a described car (vs a person's face at u.sight) */
 export const VEHICLE_TRACK = 140, VEHICLE_SPOT = 80;
+/** After an officer-down report cools off, a witness's description stays on file in that house this long (game
+ *  minutes): beat cops there know the face up close (ON_FILE_R metres). A change of outfit or hat, or the desk
+ *  sergeant's envelope, clears it. */
+export const ON_FILE_MINUTES = 3 * 24 * 60, ON_FILE_R = 10, ON_FILE_FIX = 5000;
+export interface OnFile { perp: string; precinct: string; desc: Description; until: number }
 const SPEC: Record<UnitKind, { delay: number; speed: number; fast: number; sight: number; fov: number; search: number }> = {
   foot: { delay: 15, speed: 1.6, fast: 4.6, sight: 35, fov: 140, search: 45 },
   radio_car: { delay: 25, speed: 8, fast: 15, sight: 45, fov: 120, search: 90 },
@@ -320,8 +328,18 @@ export class Police extends Emitter<PoliceEvents> {
     this.stats.thinkMs = now() - t0;
   }
 
+  /** descriptions on file after an officer-down report cooled off (see ON_FILE_MINUTES) */
+  readonly onFile: OnFile[] = [];
+  /** game-clock minutes (the facade wires the clock; standalone, the police's own time) */
+  gameMinutes: () => number = () => this.time / 60;
   clear(r: Report, why: 'decay' | 'bribe' | 'arrest') {
     const i = this.reports.indexOf(r); if (i < 0) return;
+    if (why === 'decay' && this.isCitywide(r) && described(r.description)) {
+      const until = this.gameMinutes() + ON_FILE_MINUTES;
+      const had = this.onFile.find((f) => f.perp === r.perp && f.precinct === r.precinct);
+      if (had) { had.desc = r.description; had.until = until; } else this.onFile.push({ perp: r.perp, precinct: r.precinct, desc: r.description, until });
+      this.emit('onFile', { perp: r.perp, precinct: r.precinct, until });
+    }
     this.reports.splice(i, 1);
     for (const id of r.units) { const u = this.units.get(id); if (u && u.state !== 'down') { u.report = null; this.setState(u, 'leave'); this.emit('standDown', { unit: id }); } }
     this.emit('cleared', { report: r.id, precinct: r.precinct, why });
@@ -338,6 +356,7 @@ export class Police extends Emitter<PoliceEvents> {
       if (!s.weaponDrawn || s.indoors || ['pursuit', 'approach', 'encounter', 'arrest', 'leave', 'roadblock'].includes(u.state)) continue;
       if (Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 28 && this.canSee(u, s.pos)) { this.witnessedByUnit('menacing', s, s.pos); return; }
     }
+    if (u.report === null && (u.state === 'post' || u.state === 'search') && this.onFile.length && this.recogniseOnFile(u, suspects)) return;
     // look for anyone fitting a description this unit knows
     let seen = false;
     for (const s of suspects) {
@@ -582,11 +601,47 @@ export class Police extends Emitter<PoliceEvents> {
     return this.reports.map((r) => ({ precinct: r.precinct, severity: +r.heat.toFixed(2), description: r.description as unknown as Record<string, unknown>, lastKnown: r.lastKnown, age: r.age, id: r.id, tier: tierOf(this.effHeat(r)), text: describeText(r.description) }));
   }
 
+  /** A beat cop of the house knows the face from the file: close up, in sight, a good match. Reopens the case. */
+  private recogniseOnFile(u: Unit, suspects: SuspectCtx[]) {
+    const now = this.gameMinutes();
+    for (let i = this.onFile.length - 1; i >= 0; i--) if (this.onFile[i].until <= now) { const f = this.onFile.splice(i, 1)[0]; this.emit('fileCleared', { perp: f.perp, precinct: f.precinct, why: 'expired' }); }
+    for (const s of suspects) {
+      if (s.indoors || s.subway || s.inVehicle) continue;
+      const f = this.onFile.find((x) => x.perp === s.id && x.precinct === u.precinct); if (!f) continue;
+      if (Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) > ON_FILE_R || !this.canSee(u, s.pos, ON_FILE_R)) continue;
+      if (match(f.desc, s.appearance) < TUNE.stopMatch) continue;
+      this.onFile.splice(this.onFile.indexOf(f), 1);
+      const at: [number, number] = [s.pos[0], s.pos[2]];
+      const r = this.file({ witness: `unit:${u.id}`, perp: s.id, kinds: ['officer_down'], desc: f.desc, lastKnown: at, crimeAt: at, via: 'unit', time: this.time } as FiledReport);
+      if (u.report === null) this.assign(u, r, at);
+      u.ownDesc = f.desc; u.recog = 0.5;
+      this.emit('recognised', { unit: u.id, suspect: s.id, precinct: u.precinct, report: r.id });
+      return true;
+    }
+    return false;
+  }
+  /** The suspect changed clothes or hat: the file no longer fits anyone on the street. */
+  clearOnFile(perp: string, precinct: string | null = null, why: 'outfit' | 'desk' = 'outfit') {
+    let n = 0;
+    for (let i = this.onFile.length - 1; i >= 0; i--) if (this.onFile[i].perp === perp && (precinct === null || this.onFile[i].precinct === precinct)) { this.onFile.splice(i, 1); n++; }
+    if (n) this.emit('fileCleared', { perp, precinct, why });
+    return n;
+  }
+  /** An envelope for the desk sergeant to lose the file. Odds rise with the house's corruption and the pad; refused, you keep the money. */
+  fixFile(precinct: string, perp: string, cents: number, pay: (cents: number) => boolean): 'cleared' | 'refused' | 'nothing' {
+    if (!this.onFile.some((f) => f.perp === perp && f.precinct === precinct)) return 'nothing';
+    const p = Math.min(0.95, (this.pct(precinct).corruptibility + this.payoffOf(precinct) * 0.5) * Math.min(1.3, cents / ON_FILE_FIX));
+    if (!this.rng.chance(p) || !pay(cents)) return 'refused';
+    this.clearOnFile(perp, precinct, 'desk');
+    return 'cleared';
+  }
+
   serialize() {
-    return { payoff: Object.fromEntries(this.payoff), reports: this.reports.map((r) => ({ id: r.id, precinct: r.precinct, kinds: r.kinds, heat: r.heat, description: r.description, lastKnown: r.lastKnown, crimeAt: r.crimeAt, age: r.age, perp: r.perp })), nextReport: this.nextReport };
+    return { onFile: this.onFile.map((f) => ({ ...f })), payoff: Object.fromEntries(this.payoff), reports: this.reports.map((r) => ({ id: r.id, precinct: r.precinct, kinds: r.kinds, heat: r.heat, description: r.description, lastKnown: r.lastKnown, crimeAt: r.crimeAt, age: r.age, perp: r.perp })), nextReport: this.nextReport };
   }
   deserialize(d: ReturnType<Police['serialize']>) {
     this.reports.length = 0; this.units.clear(); this.payoff.clear();
+    this.onFile.length = 0; for (const f of (d as any)?.onFile ?? []) this.onFile.push({ ...f });
     for (const [k, v] of Object.entries(d?.payoff ?? {})) this.payoff.set(k, v);
     for (const r of d?.reports ?? []) this.reports.push({ ...r, sinceSighting: 120, units: [], sources: 1, spawned: {}, pending: [], crimeIds: new Set() });
     this.nextReport = d?.nextReport ?? 1;
@@ -600,3 +655,5 @@ function crimeWords(k: CrimeKind[]) {
 }
 const capital = (s: string) => s.replace(/^…?(\w)/, (m, c) => m.replace(c, c.toUpperCase()));
 const now = () => (globalThis.performance ? globalThis.performance.now() : Date.now());
+/** a witness gave something to go on (not just 'a man ran') */
+function described(d: Description) { return d.clothes.length > 0 || !!d.hat || !!d.subject; }

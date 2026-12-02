@@ -32,13 +32,13 @@ export const HOSPITALS: Place[] = [
 export const BILL_BASE = 8500, BILL_CAP = 25000, DISCHARGE_HP = 0.6, PENALTY = 0.2, PENALTY_SECS = 300;
 export const CLERK_CASH_SHARE = 0.2, LAWYER_FEE = 7500, RETRIEVE_FEE = 1500, RECORD_DECAY_DAYS = 30;
 /** The hospital's collector takes this share of any cash that comes in until the bill is settled (not withdrawals from your own savings). */
-export const DEBT_GARNISH = 0.5, HOSPITAL_HOURS = 6, RELEASE_HOURS = { desk: 1, lawyer: 3, bail: 2 } as const, MORNING = 7, NIGHT_MIN_HOURS = 4;
+export const DEATH_FLOOR = 1500, DEBT_GARNISH = 0.5, HOSPITAL_HOURS = 6, RELEASE_HOURS = { desk: 1, lawyer: 3, bail: 2 } as const, MORNING = 7, NIGHT_MIN_HOURS = 4;
 export interface CustodyOption { how: Release; cents: number; hours: number; propertyBack: boolean; affordable: boolean; chance?: number; by?: string[]; note: string }
 export type Release = 'desk' | 'lawyer' | 'bail' | 'night';
 export interface Custody { lead: string; precinct: string; heat: number; fine: number; kinds: string[]; options: Release[] }
 
 export interface OutcomeEvents extends Record<string, unknown> {
-  wasted: { lead: string; at: [number, number]; hospital: Place; bill: number; paid: number; debt: number; lostCash: number; ammoLost: { id: string; qty: number }[]; hoursLost: number; source: string | null };
+  wasted: { lead: string; at: [number, number]; hospital: Place; bill: number; paid: number; debt: number; writtenOff: number; lostCash: number; ammoLost: { id: string; qty: number }[]; hoursLost: number; source: string | null };
   arrested: { lead: string; precinct: string; station: Place; fine: number; paid: number; confiscated: { id: string; qty: number }[]; cashTaken: number; hoursLost: number; kinds: string[]; heat: number; options: Release[]; priors: number };
   released: { lead: string; precinct: string; how: Release; by?: string; cents: number; finePaid: number; hoursLost: number; propertyBack: boolean; at: Place };
   debtPaid: { lead: string; cents: number; left: number; how: 'garnish' | 'cashier' };
@@ -69,12 +69,16 @@ export class Outcomes extends Emitter<OutcomeEvents> {
   wasted(lead: string, at: [number, number], source: string | null = null, healthId = lead) {
     const h = nearest(HOSPITALS, at);
     const bill = this.hospitalBill(healthId);
-    const paid = this.inv.payUpTo(lead, bill, 'hospital');
-    const debt = bill - paid;
+    // a death never takes more than TUNE.deathCap of the cash on hand (bill + the attendants' cut together); the
+    // hospital charges at least DEATH_FLOOR, so a broke player still owes the collector; the rest is the charity ward
+    const cash = this.inv.ensure(lead).money, cap = Math.floor(cash * TUNE.deathCap);
+    const charged = Math.min(bill, Math.max(cap, DEATH_FLOOR));
+    const paid = this.inv.payUpTo(lead, Math.min(charged, cap), 'hospital');
+    const debt = charged - paid, writtenOff = bill - charged;
     if (debt > 0) this.debt.set(lead, (this.debt.get(lead) ?? 0) + debt);
-    // the attendants' cut
+    // the attendants' cut, inside what's left of the cap
     const left = this.inv.ensure(lead).money;
-    const lostCash = Math.floor(left * this.rng.range(0.1, 0.25));
+    const lostCash = Math.min(cap - paid, Math.floor(left * this.rng.range(0.1, 0.25)));
     if (lostCash > 0) this.inv.spend(lead, lostCash, 'ambulance');
     // half the loose ammo (rounds in the guns stay)
     const ammoLost: { id: string; qty: number }[] = [];
@@ -84,7 +88,7 @@ export class Outcomes extends Emitter<OutcomeEvents> {
     }
     this.health.restore(healthId, DISCHARGE_HP);
     this.health.penalize(healthId, PENALTY, PENALTY_SECS);
-    this.emit('wasted', { lead, at, hospital: h, bill, paid, debt, lostCash, ammoLost, hoursLost: HOSPITAL_HOURS, source });
+    this.emit('wasted', { lead, at, hospital: h, bill, paid, debt, writtenOff, lostCash, ammoLost, hoursLost: HOSPITAL_HOURS, source });
   }
 
   // ------------------------------------------------------------------ arrest

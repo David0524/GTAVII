@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rig } from './harness';
-import { BILL_BASE, LAWYER_FEE, MORNING } from '../outcomes';
+import { LAWYER_FEE, MORNING } from '../outcomes';
 
 const T = 'char.teddy_arce', N = 'char.nick_varelas';
 const fileShooting = (r: ReturnType<typeof rig>) => r.g.policeSys.file({ witness: 'w', perp: 'player', kinds: ['shooting'], desc: { clothes: [] }, lastKnown: [0, 0], crimeAt: [0, 0], via: 'callbox', time: 0 } as any);
@@ -21,20 +21,26 @@ test('wasted: six hours pass for the world (the report on you cools off, the clo
 
 test('hospital debt: what you could not pay is collected from what comes in, half at a time, never from your own savings', () => {
   const r = rig();
-  r.g.inv.ensure(T).money = 2000; // $20 on hand against an $85+ bill
+  r.g.inv.ensure(T).money = 2000; // $20 on hand: at most $7 can go, the hospital's $15 floor leaves $8 owed
   r.g.outcomes.wasted(T, [0, 0]);
   const e = r.events.find((x) => x.type === 'wasted')!.e;
-  assert.equal(e.paid, 2000); assert.ok(e.debt >= BILL_BASE - 2000); assert.equal(e.debtTotal, e.debt);
-  const owed = r.g.outcomes.debt.get(T)!;
-  r.g.inv.addMoney(T, 4000, 'job');
-  assert.equal(r.g.outcomes.debt.get(T), owed - 2000, 'half the $40 went to the collector');
-  assert.equal(r.g.inv.ensure(T).money, 2000);
+  assert.equal(e.paid, 700); assert.equal(e.debt, 800); assert.equal(e.debtTotal, 800);
+  assert.equal(r.g.inv.ensure(T).money, 1300, 'lost exactly 35%');
+  r.g.inv.addMoney(T, 1000, 'job');
+  assert.equal(r.g.outcomes.debt.get(T), 300, 'half the $10 went to the collector');
   r.g.inv.ensure(T).savings = 50000; r.g.inv.withdraw(T, 10000);
-  assert.equal(r.g.outcomes.debt.get(T), owed - 2000, 'a withdrawal from your own savings is not income');
-  // the cashier: pay it off
-  const paid = r.g.payHospital();
-  assert.equal(paid, owed - 2000); assert.equal(r.g.outcomes.debt.get(T), undefined);
-  r.g.inv.addMoney(T, 1000, 'job'); assert.equal(r.g.inv.ensure(T).money, 12000 - paid + 1000, 'nothing taken once settled');
+  assert.equal(r.g.outcomes.debt.get(T), 300, 'a withdrawal from your own savings is not income');
+  assert.equal(r.g.payHospital(), 300); assert.equal(r.g.outcomes.debt.get(T), undefined);
+  const m = r.g.inv.ensure(T).money; r.g.inv.addMoney(T, 1000, 'job'); assert.equal(r.g.inv.ensure(T).money, m + 1000, 'nothing taken once settled');
+});
+
+test('death cost cap: never more than 35% of cash on hand, whatever the wallet', () => {
+  for (const wallet of [500, 10000, 30000, 100000, 1000000]) {
+    const r = rig(); r.g.inv.ensure(T).money = wallet;
+    r.g.outcomes.wasted(T, [0, 0]);
+    const lost = wallet - r.g.inv.ensure(T).money;
+    assert.ok(lost <= Math.floor(wallet * 0.35), `$${wallet / 100}: lost $${lost / 100}`);
+  }
 });
 
 test('custody screen: every way out priced, with hours and the property; the night lets you out at seven and the judge takes the fine', () => {
@@ -106,4 +112,49 @@ test('mission checkpoint: wasted inside a mission can be retried with nothing lo
   assert.equal(r.g.inv.ensure(T).money, 30000);
   assert.equal(r.g.inv.ensure(T).items.get('item.ammo_38'), ammo);
   r.g.clearCheckpoint(); assert.ok(!r.g.retryCheckpoint());
+});
+
+import { observe } from '../police/description';
+import { Rng } from '../core/rng';
+import { ON_FILE_MINUTES } from '../police/police';
+const officerDown = (r: ReturnType<typeof rig>) => {
+  r.g.policeSys.file({ witness: 'w', perp: 'player', kinds: ['officer_down'], desc: observe(r.g.appearance(), 1, new Rng(4)), lastKnown: [0, 0], crimeAt: [0, 0], via: 'callbox', time: 0 } as any);
+  r.g.outcomes.wasted(T, [0, 0]); // six hours in the hospital: the active case cools off
+  r.g.equip('weapon.fists'); for (const it of r.g.inv.illicit(T)) r.g.inv.take(T, it.id, it.qty); // walking about, nothing on him
+  return r.g.policeSys.precinctAt(0, 0).id;
+};
+
+test('officer down: the case clears with the hospital stay, the description stays on file three days, a beat cop there knows the face up close', () => {
+  const r = rig(); const pct = officerDown(r);
+  assert.equal(r.g.policeSys.reports.length, 0, 'the active report is gone');
+  assert.equal(r.g.policeSys.onFile.length, 1); assert.equal(r.g.policeSys.onFile[0].precinct, pct);
+  // a beat cop 25 m off doesn't place him; at 6 m he does, and the case reopens
+  const far = r.g.policeSys.addUnit('foot', pct, 0, -25); far.yaw = 0;
+  r.step(3);
+  assert.ok(!r.events.some((x) => x.type === 'police' && x.e.kind === 'recognised'), 'not from across the street');
+  const near = r.g.policeSys.addUnit('foot', pct, 0, -6); near.yaw = Math.PI; // strolling his beat, looking about
+  const t = r.until(() => r.events.some((x) => x.type === 'police' && x.e.kind === 'recognised'), 40);
+  assert.ok(t >= 0, 'a beat cop on his rounds places the face');
+  assert.ok(r.g.policeSys.reports.some((x) => x.kinds.includes('officer_down')), 'the case is open again');
+  assert.equal(r.g.policeSys.onFile.length, 0);
+});
+
+test('the file: a change of clothes clears it; so does the desk sergeant; otherwise it lapses after three days', () => {
+  const a = rig(); officerDown(a);
+  const other = a.g.inv.ensure(T).outfits; const next = [...a.g.reg.outfits.keys()].find((o) => o !== a.g.inv.ensure(T).wearing)!;
+  other.add(next); a.g.changeOutfit(next, true);
+  assert.equal(a.g.policeSys.onFile.length, 0, 'new clothes, new man');
+
+  const b = rig(); const pct = officerDown(b);
+  b.g.inv.ensure(T).money = 100000; b.g.policeSys.setPayoff(pct, 1);
+  let res: string = 'refused'; for (let i = 0; i < 10 && res !== 'cleared'; i++) res = b.g.fixFile(pct, 6000);
+  assert.equal(res, 'cleared'); assert.equal(b.g.policeSys.onFile.length, 0);
+  assert.equal(b.g.fixFile(pct, 6000), 'nothing', 'nothing left to lose');
+
+  const c = rig(); const p3 = officerDown(c);
+  c.g.passTime(ON_FILE_MINUTES / 60 + 1, 'wait');
+  const cop = c.g.policeSys.addUnit('foot', p3, 0, -6); cop.yaw = Math.PI;
+  c.step(12);
+  assert.equal(c.g.policeSys.onFile.length, 0, 'lapsed');
+  assert.ok(!c.events.some((x) => x.type === 'police' && x.e.kind === 'recognised'));
 });

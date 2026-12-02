@@ -196,3 +196,30 @@ test("the secretary's phone: searching, she calls security; the zone hears in 3 
   run(b.s, 0.5, P({ x: 0, z: -4.5 })); // at her desk before she finishes dialling
   assert.ok(b.ev.some((e) => e.kind === 'callInterrupted') && !b.ev.some((e) => e.kind === 'calledIn'));
 });
+
+test("audio: stealth barks carry the watcher's head position and bark pool; raising the alarm is a positioned shout or radio call", () => {
+  const r = rig(); const barks: any[] = []; r.g.on('bark', (e) => barks.push(e));
+  r.g.beginStealth({ watchers: [{ id: 'sec', at: [0, -8], yaw: Math.PI, pool: 'barks.office', radio: true }, { id: 'clerk', at: [3, -8], yaw: 0 }], zones: [{ id: 'z', x: 0, z: 0, r: 20, restricted: true }] });
+  r.g.setContext({ speed: 1.2 });
+  r.step(4);
+  const cur = barks.find((b) => b.bark === 'stealth_curious' && b.id === 'sec');
+  assert.ok(cur, 'curious bark'); assert.equal(cur.pool, 'barks.office'); assert.equal(cur.at[0], 0); assert.equal(cur.at[2], -8); assert.ok(cur.at[1] > 1);
+  const call = barks.find((b) => b.id === 'sec' && (b.bark === 'stealth_radio' || b.bark === 'stealth_shout'));
+  assert.ok(call, 'the alarm is voiced'); assert.equal(call.bark, 'stealth_radio', 'he has a radio'); assert.equal(call.pool, 'barks.office');
+});
+
+import { interiorWatcher, interiorZone, type InteriorStealth } from '../stealth/stealth';
+test("interiors' markup by name: a post (the desk phone makes her a caller), a patrol walked there and back, a zone", () => {
+  const m: InteriorStealth = {
+    posts: { 'reception desk': { at: [10, 4], y: 30, yaw: Math.PI, props: ['desk_phone'] } },
+    patrols: { guard: { loop: false, points: [{ name: 'corridor east', at: [0, 0], y: 30 }, { name: 'records door', at: [0, -10], y: 30 }, { name: 'elevator bank', at: [8, -10], y: 30 }] } },
+    zones: { 'interior.lisle_records': { x: 2, z: -8, y: 30, r: 6, restricted: true } },
+  };
+  const sec = interiorWatcher(m, 'reception desk', { id: 'sec', pool: 'barks.office' })!;
+  assert.deepEqual([sec.at, sec.yaw, sec.pool], [[10, 4], Math.PI, 'barks.office']); assert.ok(sec.phone);
+  const g = interiorWatcher(m, 'guard', { id: 'guard', radio: true })!;
+  assert.equal(g.patrol!.length, 4, 'there and back: east, records, elevators, records'); assert.ok(Math.abs(g.yaw!) < 1e-9, 'faces the first leg (-z)');
+  assert.deepEqual(interiorZone(m, 'interior.lisle_records', 'records'), { id: 'records', x: 2, z: -8, r: 6, restricted: true });
+  assert.equal(interiorWatcher(null, 'guard'), null, 'not streamed in yet');
+  assert.equal(interiorWatcher(m, 'nobody'), null);
+});

@@ -242,6 +242,7 @@ export class Gameplay {
     this.session = new SessionRecorder(() => this.time, opts.quality === 'low' ? 'touch' : 'desktop');
     this.outcomes.flag = (f) => this.flags.has(f);
     this.policeSys.payroll = (id) => id === this.player?.id && this.hasAbility('payroll');
+    this.policeSys.gameMinutes = () => this.clock.clock.day * 1440 + this.clock.clock.minutes;
     this.policeSys.priorsOf = (perp, pct) => (perp === this.player?.id ? this.outcomes.priors(this.player.lead, pct) : 0);
     this.wire();
   }
@@ -520,6 +521,8 @@ export class Gameplay {
   release(how: Release, by?: string) { return this.outcomes.release(how, by); }
   /** The custody screen: each way out with its cost, hours and whether the property comes back. */
   custodyView() { return this.outcomes.custodyView(); }
+  /** The desk sergeant's envelope to lose your description from the house's file (after an officer-down). */
+  fixFile(precinct: string, cents: number) { const p = this.player; if (!p) return 'nothing' as const; return this.policeSys.fixFile(precinct, p.id, cents, (c) => this.inv.spend(p.lead, c, 'desk')); }
   /** Settle the hospital bill at a cashier. */
   payHospital(cents?: number) { return this.player ? this.outcomes.payDebt(this.player.lead, cents) : 0; }
   // ------------------------------------------------------------------ mission checkpoints
@@ -1298,7 +1301,7 @@ export class Gameplay {
     // the time lost passes for the world (reports age, units go back to their beats, shops restock), then the cut
     this.outcomes.on('wasted', (e) => { this.passTime(e.hoursLost, 'hospital'); this.emit('wasted', { ...e, checkpoint: !!this.checkpointSave, debtTotal: this.outcomes.debt.get(e.lead) ?? 0 }); });
     this.outcomes.on('arrested', (e) => { this.equip('weapon.fists'); this.emit('arrested', e); });
-    this.outcomes.on('released', (e) => { this.passTime(e.hoursLost, 'custody'); this.emit('released', e); });
+    this.outcomes.on('released', (e) => { if (e.how === 'desk' && this.player) this.policeSys.clearOnFile(this.player.id, e.precinct, 'desk'); this.passTime(e.hoursLost, 'custody'); this.emit('released', e); });
     this.outcomes.on('debtPaid', (e) => this.emit('notice', { kind: 'debtPaid', ...e }));
     this.outcomes.on('deskRefused', (e) => this.emit('notice', { kind: 'deskRefused', ...e }));
     this.outcomes.hoursToMorning = () => this.clock.until(7) / 60;
@@ -1306,7 +1309,9 @@ export class Gameplay {
     this.inv.on('money', (e) => { if (e.delta > 0 && e.reason !== 'withdraw' && e.reason !== 'property returned' && this.outcomes.debt.get(e.lead)) this.outcomes.garnish(e.lead, e.delta); });
     this.outcomes.on('propertyReturned', (e) => this.emit('notice', { kind: 'propertyReturned', ...e }));
     this.inv.on('money', (e) => this.emit('money', e));
-    this.wardrobe.on('wear', (e) => this.emit('wear', e));
+    // a change of clothes or hat: the description on file no longer fits
+    this.wardrobe.on('wear', (e) => { if (this.player && e.lead === this.player.lead) this.policeSys.clearOnFile(this.player.id); this.emit('wear', e); });
+    for (const k of ['onFile', 'recognised', 'fileCleared'] as const) this.policeSys.on(k, (e: any) => this.emit('police', { kind: k, ...e }));
     this.phones.on('ring', (e) => this.emit('ring', e));
     for (const k of ['answered', 'placed', 'message', 'ringStop'] as const) this.phones.on(k, (e: any) => this.emit('call', { kind: k, ...e }));
   }
@@ -1868,7 +1873,11 @@ export class Gameplay {
   private stealthWired = false;
   private wireStealth() { if (this.stealthWired) return; this.stealthWired = true; this.stealth.on((e) => {
       this.emit('stealth', e);
-      if (e.kind === 'curious' || e.kind === 'searching') this.emit('bark', { id: e.watcher, bark: e.kind === 'curious' ? 'stealth_curious' : 'stealth_searching' });
+      // positioned and voiced for audio: the watcher's head and his archetype's bark pool
+      const w = 'watcher' in e ? this.stealth.watchers.get(e.watcher) : undefined;
+      const head = (): [number, number, number] => (w ? [w.x, this.world.ground(w.x, w.z) + 1.6, w.z] : [0, 0, 0]);
+      if (w && (e.kind === 'curious' || e.kind === 'searching')) this.emit('bark', { id: e.watcher, bark: e.kind === 'curious' ? 'stealth_curious' : 'stealth_searching', at: head(), pool: w.pool });
+      if (w && e.kind === 'shouted') this.emit('bark', { id: e.watcher, bark: e.radio ? 'stealth_radio' : 'stealth_shout', at: head(), pool: w.pool, radio: e.radio });
       // the ally's lines: she turns him away ('cover'), or she's got nothing left ('cover_spent')
       const cb = this.stealth.coverBy;
       if (cb && e.kind === 'spotted') this.emit('bark', { id: cb.id, bark: cb.barks ?? 'cover', context: e.resolution === 'covered' ? 'cover' : 'cover_spent' });
