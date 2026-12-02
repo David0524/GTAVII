@@ -583,6 +583,7 @@ on the timetable, once the engine posts the new PLAYABLE and the concourse walka
   - In stop-and-go traffic a follower taps the car ahead, in the kerb lane of a multi-lane street, 35–140 m from the focus. It happens between 07:00 and 22:00, about every 150 s near the player (`setIncidentRate(s)`, 0 = off; `stageFenderBender(x, z)` for missions).
   - Both cars stop with hazards on (vehicle state `incident`, not passable). Traffic queues and lane-changes past.
   - The two drivers get out and stand between the bumpers on the kerb side: `inspect`, then `argue`, then sometimes `shove`/`stagger` with hot heads, then `argue`/`exchangeDetails`. After 40–75 s they `enterCar` and the cars drive on, the leader first.
+  - Back to the cars: each driver walks along the kerb side to his car's passenger door (`act:walkToCar`, 1.6 s; the driver's door faces traffic). He then plays `act:enterCar` for 1.5 s, with `incidentAct {act:'enterCar', vehicle, door:'passenger', duration}`, before he's removed and the cars drive off.
   - Events: `fenderBender {incident, a, b, x, z, drivers, until}`, `incidentAct {incident, id, act}` and `fenderBenderEnd`. Drivers are ordinary peds in `act:<name>`.
 - **Road rage:** an aggressive driver (aggression ≥ 0.55) stuck 9 s or more behind a double-parker, an accident, a kerb stop or a lane block reacts. He leans on the horn, shouts, gestures, or forces into the next lane. Event `roadRage {id, x, z, act, target}`.
 - **Horn chains:**

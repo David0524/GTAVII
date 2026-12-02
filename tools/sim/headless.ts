@@ -546,7 +546,7 @@ async function main() {
       if (ev.fenderBenderEnd && pair.length && k % 30 === 0) movedAfter ||= sim.vehicles.some((v) => pair.includes(v.id) && v.speed > 1) || !sim.vehicles.some((v) => pair.includes(v.id));
     }
     report.incidents = { events: ev, acts, drivers, movedAfter, stats: sim.incidentStats };
-    if (!ev.fenderBender || drivers < 2 * ev.fenderBender - 1 || !acts.argue || !ev.fenderBenderEnd || !acts.enterCar || !movedAfter) problems.push(`incidents: fender-bender didn't play out ${JSON.stringify(report.incidents)}`);
+    if (!ev.fenderBender || drivers < 2 * ev.fenderBender - 1 || !acts.argue || !ev.fenderBenderEnd || !acts.enterCar || !acts.walkToCar || !movedAfter) problems.push(`incidents: fender-bender didn't play out ${JSON.stringify(report.incidents)}`);
     if (!ev.hornChain) problems.push(`incidents: no horn chain ${JSON.stringify(report.incidents)}`);
     if (!ev.roadRage) problems.push(`incidents: no road rage ${JSON.stringify(report.incidents)}`);
   }

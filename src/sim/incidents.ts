@@ -4,6 +4,7 @@
  *  - Fender-benders: in stop-and-go traffic a follower taps the car ahead. Both stop with hazards on in the
  *    kerb lane of a multi-lane street (traffic squeezes past in the other lanes), and the two drivers get out
  *    and stand between the bumpers on the kerb side: `inspect` -> `argue` (and, with hot heads, `shove`)
+ *    -> `walkToCar` along the kerb side to the passenger door -> `enterCar` (1.5 s, with `vehicle` and `door`)
  *    -> back in the cars, which drive on. Events: `fenderBender {a, b, x, z, drivers, until}`,
  *    `incidentAct {incident, id, act}`, `fenderBenderEnd {incident}`. Placed in view (35-140 m from the focus)
  *    at most every couple of minutes, daytime and evening only.
@@ -22,7 +23,7 @@ import { sampleAt } from './geom';
 import { honk } from './traffic';
 import { spawnPedNear, despawnPed, setPedGoal } from './peds';
 
-interface Incident { id: number; a: Vehicle; b: Vehicle; drivers: Ped[]; t0: number; until: number; phase: number; x: number; z: number }
+interface Incident { id: number; a: Vehicle; b: Vehicle; drivers: Ped[]; t0: number; until: number; phase: number; x: number; z: number; t4?: number }
 interface ChainHonk { v: Vehicle; at: number; chain: number; depth: number }
 
 const tmp = [0, 0, 0, 0];
@@ -174,9 +175,37 @@ export class Incidents {
       }
     }
     if (inc.phase === 2 && el > 20) { inc.phase = 3; for (const p of inc.drivers) this.act(inc, p, S.rng.chance(0.5) ? 'argue' : 'exchangeDetails'); }
-    if ((inc.phase === 3 && S.t > inc.until) || gone) {
-      // back in the cars (the door hides the swap) and off they go
-      for (const p of inc.drivers) if (p.alive) { S.emit('incidentAct', { incident: inc.id, id: p.id, act: 'enterCar', x: p.x, z: p.z, vehicle: (p as any).incidentCar }); despawnPed(S, p); }
+    if (inc.phase === 3 && S.t > inc.until && !gone) {
+      // back to the cars: each walks along the kerb side to his car's passenger door (the driver's door faces the
+      // traffic in the next lane), then gets in (characters play the car-entry clip there)
+      inc.phase = 4; inc.t4 = S.t;
+      for (const p of inc.drivers) if (p.alive) {
+        const car = (p as any).incidentCar === inc.a.id ? inc.a : inc.b;
+        const fx = -Math.sin(car.yaw), fz = -Math.cos(car.yaw), off = car.wid / 2 + 0.35; // right of the car = (-fz, fx)
+        (p as any).walkFrom = [p.x, p.z]; (p as any).door = [car.x - fz * off + fx * 0.4, car.z + fx * off + fz * 0.4];
+        this.act(inc, p, 'walkToCar');
+      }
+    }
+    if (inc.phase === 4) {
+      const k = Math.min(1, (S.t - inc.t4!) / 1.6);
+      for (const p of inc.drivers) if (p.alive && (p as any).door) {
+        const [ax, az] = (p as any).walkFrom, [bx, bz] = (p as any).door;
+        p.px = p.x; p.pz = p.z; p.x = ax + (bx - ax) * k; p.z = az + (bz - az) * k; p.v = k < 1 ? Math.hypot(bx - ax, bz - az) / 1.6 : 0;
+        if (k < 1 && Math.hypot(bx - ax, bz - az) > 0.05) p.yaw = Math.atan2(-(bx - ax), -(bz - az));
+      }
+      if (k >= 1) {
+        inc.phase = 5; inc.t4 = S.t;
+        for (const p of inc.drivers) if (p.alive) {
+          const car = (p as any).incidentCar === inc.a.id ? inc.a : inc.b;
+          p.yaw = p.pyaw = car.yaw - Math.PI / 2; // facing the door
+          p.actName = 'enterCar';
+          S.emit('incidentAct', { incident: inc.id, id: p.id, act: 'enterCar', x: p.x, z: p.z, vehicle: car.id, door: 'passenger', duration: 1.5 });
+        }
+      }
+    }
+    if ((inc.phase === 5 && S.t > inc.t4! + 1.5) || (gone && inc.phase < 9)) {
+      // in, door shut, and off they go
+      for (const p of inc.drivers) if (p.alive) despawnPed(S, p);
       for (const v of [inc.a, inc.b]) if (v.alive && v.state === 'incident') v.dwell = v === inc.b ? 2.5 : 0; // the leader pulls away first
       S.emit('fenderBenderEnd', { incident: inc.id, x: inc.x, z: inc.z });
       inc.phase = 9;
