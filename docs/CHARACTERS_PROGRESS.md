@@ -1463,3 +1463,62 @@ delphine:act3    mh_delphine_suit
 **vs GTA V/VI/RDR2.**
 - Silhouettes and construction (lapels, pockets, collars, hems) now read as tailored clothes at gameplay distance.
 - Close-ups still lack baked high-res fold normals and cloth simulation on skirts and coats. GTA VI-class characters have both.
+
+### Garment KTX2 (2026-12-02)
+- `tools/characters/ktx2.ts --garment <id>`: colour and roughness maps go to ETC1S. Normal maps go to UASTC (RDO, Zstd), because ETC1S blocks wreck normals. Both the 2k and phone (`_lo`) sets are built. `rbg/index.json` marks each kit's `ktx2` maps.
+- The factory shares one KTX2 loader between heads and garments, with WebP as the fallback.
+- Garment normal maps now ship one size down: 1k on desktop, 512 on phones. The garments' own normals are mostly weave, which the runtime micro-relief layer supplies. At full size they were 60–80% of the download.
+- Download per kit, all tiers together:
+  - suits 1.8–2.0 MB (before: 4.7–5.9 MB at full-size UASTC normals, 2.2–2.9 MB WebP desktop alone);
+  - the rest 0.4–1.1 MB;
+  - the phone set for all ten kits: 2.3 MB.
+- GPU memory per kit (estimated from formats, not measured on a device):
+  - desktop: about 4.9 MB (colour 2k at 0.5 B/px, normal 1k at 1 B/px, roughness 1k, with mips), against about 31 MB as RGBA8;
+  - phone: about 1.2 MB.
+- KTX2 and WebP render identically in the headless check.
+
+### Crowd archetypes on the kits (2026-12-02)
+- **Kit choice:** `wardrobe/kits.ts kitFor(outfit)` maps generated outfits to the lead kits. Kit geometry, the outfit's own colours.
+  - Men: suit (two cuts), sport or leisure jacket, shirt-sleeves (dress, polo, tee, print or work shirt with trousers).
+  - Women: coat (trench, raincoat or overcoat over trousers or jeans), trouser suit, dress.
+  - Uniforms and everything else keep our pieces.
+- **Offline, per kit:**
+  - a crowd tint slot per vertex, from UV rects: 1 top, 2 bottom, 3 outer, 5 tie;
+  - an atlas-sampled vertex colour;
+  - two meshopt-simplified index sets over the same vertices, so every binding stays valid: about 3,500 and 1,100–2,000 tris.
+- **Runtime:** `assemble(…, { kit })` fits the kit to the template's body and emits it into the same vertex-coloured mesh.
+  - Colour = the outfit fabric for that slot × the kit's luminance (folds, seams, buttons), clamped to 0.7–1.3. Far-dark texels count as texture holes.
+  - The per-instance crowd tint works unchanged.
+  - The near ring (worker-built full characters) gets the same kits: the geometry is posted to the worker once.
+  - The fitting math moved to `build/garmentFit.ts` (no three.js), so it runs in workers.
+- **Measured** (crowd test, 33 templates):
+  - 19 templates use kits;
+  - crowd triangles +12% (655k vs 586k);
+  - CPU per frame unchanged (1.1–1.8 ms; the test's own noise);
+  - near-ring builds as before (10).
+- **Disable with `?kits=0`.** Low quality keeps our pieces.
+- **Known issue:** the polo kit shows small dark gaps at the placket in the crowd (gaps in the polo's own mesh), which the textured leads hide.
+
+### Gameplay's clothing catalogue (2026-12-02) — shot 62
+- **API.** `wardrobe/looks.ts composeLook(base, pieces)` turns gameplay garment ids and witness colour words into an outfit.
+  - Garment ids are those in `src/gameplay/data/defaults.ts`, plus the six "needs": suit, shirt, shoes, t-shirt, wig, sunglasses.
+  - Colour words map through `COLOUR_WORDS`; hex is also accepted.
+  - The modelled kit is then picked by `kitFor`, so any colour works on any kit.
+  - A look is a whole outfit: what it doesn't name isn't worn (outerwear, tie, hat, glasses). Bottoms and shoes carry over.
+  - A kit's tie is dropped when the outfit wears none.
+- **Entry points:**
+  - `Character.setLook(pieces)` for composed looks;
+  - `Character.setWardrobe('teddy.desk' | 'teddy.jacket' | 'leisure.tan' | 'leisure.blue' | 'raincoat.camel' | 'work.grey' | 'delphine.evening' | 'delphine.day' | 'delphine.plain' | 'nick.suit' | 'nick.weekend')`, gameplay's named sets.
+- **Textured kits are coloured from the outfit.** Per-vertex fabric colour per tint slot × the kit's own low-frequency luminance (offline `slotLum`, 256 px), so folds, seams and pockets survive without texture grain. `outfit.modelled.ownColour` keeps the texture colours.
+- **Wig:** sets the hair colour.
+- **Sunglasses:** `sun` or `aviator`, by the colour word (dark, tinted, gold-rimmed).
+- **Still on our procedural pieces** (no CC0 garment yet): windbreaker, undershirt and jeans, blouse + midi skirt, halter + flares. The halter look shows smudges at the waistband (a procedural-piece issue, to fix).
+
+### Ambient acts: Rocketbox mocap, lazily loaded (2026-12-02)
+- **Core pack:** `anims.bin` is back to the Quaternius core (45 clips, 1.08 MB, delta-packed). It doesn't grow.
+- **Ambient pack:** `anims_ambient.bin`. Build with `npx tsx tools/characters/build-anims.ts --ambient`, then `pack-anims.ts <file> --write`.
+  - 34 Rocketbox male clips at 15 fps, the first 12 s of each take.
+  - 2.5 MB raw, 1.08 MB gzipped.
+- **Clips:** sit chair (neutral, relaxed, look around), sit table (neutral, relaxed), newspaper (hand, arm), payphone talk/listen (the cell-phone clips), drink / drink idle, umbrella ×2, knock / try / listen at a door, conversation (talk neutral ×2, relaxed, listen ×2, shrug, low laugh), drunk idles ×2 + drunk gesture, look around, waiting, scratch head, yawn, neutral idle, documents check, take picture, hold bag.
+- **Loading:** `factory.loadAmbientClips()` fetches the pack once and resolves with the `rb_*` names, usable with `animator.setIdle` and `play`. These feed sim's scenarios.
+- **Female set:** the female (f_*) variants aren't in the pack yet.

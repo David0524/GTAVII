@@ -25,6 +25,9 @@ import { generateAppearance, type Appearance } from '../body/appearance';
 import type { HandPropKind } from '../weaponRig';
 import { Character, armGirth, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
+import { kitFor, CROWD_KITS } from '../wardrobe/kits';
+import { readyGarmentData } from '../build/rbGarment';
+import { lin } from '../build/garments';
 import type { ArchetypeRegistry } from '../archetypes';
 
 export interface AgentView {
@@ -149,9 +152,10 @@ export class CrowdRenderer {
   private cameraSet = false;
   /** Pending near-ring builds (tests wait for 0). */
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
-  readonly stats = { cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
 
-  constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null }) {
+  constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean }) {
+    this.kits = !!opts.kits;
     this.heads = opts.heads ?? null;
     this.nearLod = opts.nearLod ?? 1;
     this.registry = opts.archetypes ?? null;
@@ -178,12 +182,18 @@ export class CrowdRenderer {
     try {
       this.worker = new Worker(new URL('./buildWorker.ts', import.meta.url), { type: 'module' });
       this.worker.onmessage = (e) => this.onWorker(e.data);
+      if (this.kits) {
+        // the kits' geometry for near-ring builds (structured clone; maps stay on the main thread)
+        const ks = CROWD_KITS.map((id) => readyGarmentData(id)).filter((g): g is NonNullable<typeof g> => !!g).map((g) => ({ ...g, maps: { c: null, n: null, r: null } }));
+        if (ks.length) this.worker.postMessage({ type: 'kits', kits: ks });
+      }
       this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin' });
     } catch { this.worker = null; }
   }
   private plan: { kind: string; archetype?: string }[];
   private registry: ArchetypeRegistry | null;
   private nearLod: number;
+  private kits = false;
 
   /** Build templates progressively (≈ one per call within a small time budget). */
   private buildTemplates(budgetMs: number) {
@@ -206,8 +216,16 @@ export class CrowdRenderer {
     const appearance = generateAppearance(seed, fam.kind === 'police' ? { minAge: 24, maxAge: 55 } : {});
     const outfit = generateOutfit(seed ^ 0x5bd1e995, { sex: appearance.sex, age: appearance.age, ...ctx });
     const shape = this.body.evaluate({ ...appearance.body, stature: appearance.stature });
-    const lod2 = assemble(this.body, shape, appearance, outfit, 2);
-    const lod3 = assemble(this.body, shape, appearance, outfit, 3);
+    // modelled garment kit when one fits the outfit (geometry preloaded by the factory), coloured from the outfit's fabrics
+    const kc = this.kits ? kitFor(outfit, appearance.sex, seed) : null, kg = kc ? readyGarmentData(kc.id) : undefined;
+    const fabricOf = (slot: number): [number, number, number] | null => {
+      const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? (outfit.tie ?? null) : null;
+      return f ? lin(f.color) : null;
+    };
+    const kit = (lod: number) => (kc && kg ? { kit: { g: kg, lod, keep: kc.keep, style: kc.style, colour: fabricOf } } : {});
+    const lod2 = assemble(this.body, shape, appearance, outfit, 2, false, kit(2));
+    const lod3 = assemble(this.body, shape, appearance, outfit, 3, false, kit(3));
+    if (kc && kg) this.stats.kitTemplates = (this.stats.kitTemplates ?? 0) + 1;
     const baked = bakeTemplate(this.lib, lod2.joints, { stride: appearance.gait.stride, swing: appearance.gait.swing, bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance) }, fam.kind);
     const frameBase = this.atlasFrames;
     this.writeAtlas(baked.data, frameBase, baked.frames);

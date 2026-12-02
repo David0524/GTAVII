@@ -9,7 +9,8 @@
  * Extensions beyond the contract (all optional): factory.setGround(fn) for foot IK and footstep
  * surfaces, Character.setHandTarget(), Character.stop(), Character.jointWorld().
  */
-import { loadGarment } from './build/rbGarment';
+import { loadGarment, loadGarmentData } from './build/rbGarment';
+import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
 import { BodyModel } from './body/BodyModel';
 import { AnimLibrary } from './anim/AnimLibrary';
@@ -38,6 +39,13 @@ export interface CharacterFactory {
   registerCast(entries: CastEntry[]): void;
   /** Heat 0..1 (sweat, slumped idles) and wetness 0..1 (rain): set from time of day / weather. */
   setClimate(c: { heat?: number; wetness?: number }): void;
+  /**
+   * Ambient acts (Microsoft Rocketbox mocap, MIT; 34 clips at 15 fps, ~1.1 MB gzipped), loaded on demand:
+   * sitting at a chair/table, newspaper, payphone talk/listen, drinking, umbrella, knock/try/listen at a
+   * door, conversation gestures, shrug, laugh, drunk idles, waiting, yawn, documents, camera. Resolves
+   * with the clip names (rb_*), usable with animator.setIdle / play once loaded. Safe to call repeatedly.
+   */
+  loadAmbientClips(): Promise<string[]>;
   readonly quality: Quality;
   readonly body: BodyModel;
   readonly anims: AnimLibrary;
@@ -86,17 +94,20 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   }).catch((e) => console.warn('characters: skin maps', e));
   // Rocketbox / ICT heads (Medium and above): the leads' heads are preloaded; the near-ring pool
   // loads on demand. Low keeps our generated heads everywhere.
+  // one KTX2 loader for heads and garments (needs the initialised renderer; none on Low)
+  const ktx2P = (async () => {
+    if (opts.quality === 'low' || !opts.renderer) return null;
+    try {
+      const { KTX2Loader } = await import('three/examples/jsm/loaders/KTX2Loader.js');
+      const l = new KTX2Loader().setTranscoderPath(base + 'basis/');
+      (l as any).detectSupport(opts.renderer); // the renderer is initialised by the caller (engine createRenderer)
+      return l;
+    } catch (e) { console.warn('characters: KTX2 unavailable, WebP textures', e); return null; }
+  })();
   const headsP = (async () => {
     const leadHeads = new Map<string, HeadAsset>();
     if (opts.quality === 'low') return { heads: null, leadHeads };
-    let ktx2: import('three/examples/jsm/loaders/KTX2Loader.js').KTX2Loader | null = null;
-    if (opts.renderer) {
-      try {
-        const { KTX2Loader } = await import('three/examples/jsm/loaders/KTX2Loader.js');
-        ktx2 = new KTX2Loader().setTranscoderPath(base + 'basis/');
-        (ktx2 as any).detectSupport(opts.renderer); // the renderer is initialised by the caller (engine createRenderer)
-      } catch (e) { console.warn('characters: KTX2 unavailable, WebP heads', e); ktx2 = null; }
-    }
+    const ktx2 = await ktx2P;
     const heads = await new HeadLibrary(base + 'rb/', ktx2).init();
     await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(`lead_${n}`); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
     return { heads, leadHeads };
@@ -105,13 +116,24 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const garmentsP = opts.quality === 'low' ? Promise.resolve() : (async () => {
     const ids = new Set<string>();
     for (const f of Object.values(HEROES)) for (const set of Object.values(f().wardrobeSets ?? {})) { const m = set(1).modelled; if (m) ids.add(m.id); }
-    await Promise.all([...ids].map((id) => loadGarment(base + 'rbg/', id, opts.quality === 'medium').catch((e) => console.warn('characters: garment', id, e))));
+    // composed looks (gameplay's clothing) may put a lead in any kit
+    for (const id of CROWD_KITS) ids.add(id);
+    // KTX2 (GPU-compressed: ~4-8x less VRAM) when the renderer supports it; else WebP
+    const ix = await fetch(base + 'rbg/index.json').then((r) => r.json()).catch(() => ({ garments: [] })) as { garments: { id: string; ktx2?: string[] }[] };
+    const ktx2 = await ktx2P;
+    // crowd templates: the kits' geometry only (vertex-coloured from each outfit)
+    await Promise.all(CROWD_KITS.map((id) => loadGarmentData(base + 'rbg/', id).catch((e) => console.warn('characters: kit', id, e))));
+    await Promise.all([...ids].map((id) => {
+      const maps = ix.garments.find((g) => g.id === id)?.ktx2;
+      return loadGarment(base + 'rbg/', id, opts.quality === 'medium', ktx2 && maps ? { loader: ktx2, maps } : undefined).catch((e) => console.warn('characters: garment', id, e));
+    }));
   })();
   const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP]);
   registerAuthored(anims);
   const leadOf = (hero: string) => (/teddy/.test(hero) ? 'teddy' : /delphine/.test(hero) ? 'delphine' : /nick/.test(hero) ? 'nick' : '');
   let ground: GroundFn | null = null;
   const archetypes = new ArchetypeRegistry();
+  let ambientP: Promise<string[]> | null = null;
   const cast = new Map<string, CastEntry>();
   const heroLod = opts.quality === 'low' ? 2 : 0, pedLod = opts.quality === 'low' ? 2 : 1;
   return {
@@ -131,7 +153,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       scene.add(ch.object);
       return ch;
     },
-    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads }); },
+    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? '') }); },
     registerArchetypes(defs) { archetypes.register(defs); },
     registerCast(entries) { for (const e of entries) cast.set(e.id, e); },
     setGround(fn) { ground = fn; },
@@ -149,6 +171,11 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const armed = add({ seed: 15 }); armed.setWeapon('revolver'); armed.holdProp('cards');
       made.forEach((c, i) => { c.object.position.set(i * 0.01, 0, 0); c.update(1 / 60); });
       return () => { for (const c of made) c.dispose(); };
+    },
+    loadAmbientClips() {
+      ambientP ??= fetch(base + 'anims_ambient.bin').then((r) => { if (!r.ok) throw new Error(`characters: anims_ambient.bin ${r.status}`); return r.arrayBuffer(); })
+        .then((buf) => { const before = new Set(anims.byName.keys()); anims.addContainer(buf); return [...anims.byName.keys()].filter((k) => !before.has(k)); });
+      return ambientP;
     },
     setClimate(c) { if (c.heat !== undefined) charUniforms.heat.value = c.heat; if (c.wetness !== undefined) charUniforms.wetness.value = c.wetness; },
   };

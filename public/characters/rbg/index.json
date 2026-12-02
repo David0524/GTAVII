@@ -36,80 +36,130 @@
    "source": "toigo_male_suit_3",
    "kind": "mh",
    "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
-   "bytes": 2348254,
-   "tris": 16250
+   "bytes": 1408110,
+   "tris": 16250,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   },
   {
    "id": "mh_teddy_suit",
    "source": "toigo_male_double-breasted_suit",
    "kind": "mh",
    "licence": "CC0 (MRT: toigo_male_double-breasted_suit), MakeHuman community assets",
-   "bytes": 2972526,
-   "tris": 10062
+   "bytes": 1675102,
+   "tris": 10062,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   },
   {
    "id": "mh_delphine_coat",
    "source": "punkduck_winter_coat",
    "kind": "mh",
    "licence": "CC BY 3.0 (punkduck: punkduck_winter_coat), MakeHuman community assets",
-   "bytes": 541466,
-   "tris": 7400
+   "bytes": 582690,
+   "tris": 7400,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   },
   {
    "id": "mh_nick_suit_charcoal",
    "source": "toigo_male_suit_3",
    "kind": "mh",
    "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
-   "bytes": 2360848,
-   "tris": 16250
+   "bytes": 1420700,
+   "tris": 16250,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   },
   {
    "id": "mh_nick_suit_charcoal_open",
    "source": "toigo_male_suit_3",
    "kind": "mh",
    "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
-   "bytes": 2326428,
-   "tris": 15018
+   "bytes": 1382352,
+   "tris": 15018,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   },
   {
    "id": "mh_teddy_sportcoat",
    "source": "toigo_male_suit_tie_and_jacket",
    "kind": "mh",
    "licence": "CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
-   "bytes": 668548,
-   "tris": 19202
+   "bytes": 714384,
+   "tris": 19202,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   },
   {
    "id": "mh_teddy_shirtsleeves",
    "source": "namuhekam_male_polo_shirt+toigo_male_suit_tie_and_jacket",
    "kind": "mh",
    "licence": "CC0 (Namuhekam: namuhekam_male_polo_shirt); CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
-   "bytes": 505066,
-   "tris": 6470
+   "bytes": 380168,
+   "tris": 6470,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   },
   {
    "id": "mh_teddy_white_shirt",
    "source": "namuhekam_male_polo_shirt+toigo_male_suit_tie_and_jacket",
    "kind": "mh",
    "licence": "CC0 (Namuhekam: namuhekam_male_polo_shirt); CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
-   "bytes": 530172,
-   "tris": 6470
+   "bytes": 405274,
+   "tris": 6470,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   },
   {
    "id": "mh_delphine_dress",
    "source": "toigo_shift_dress",
    "kind": "mh",
    "licence": "CC0 (MRT: toigo_shift_dress), MakeHuman community assets",
-   "bytes": 1475228,
-   "tris": 13568
+   "bytes": 1528864,
+   "tris": 13568,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   },
   {
    "id": "mh_delphine_suit",
    "source": "toigo_female_suit_2",
    "kind": "mh",
    "licence": "CC0 (MRT: toigo_female_suit_2), MakeHuman community assets",
-   "bytes": 1627360,
-   "tris": 14982
+   "bytes": 1128144,
+   "tris": 14982,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   }
  ]
 }

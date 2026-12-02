@@ -16,6 +16,7 @@ import { KIND, MeshBuilder, type GeoArrays, type MatData } from './MeshBuilder';
 import { buildHair, scalpField } from './hair';
 import { buildAccessories } from './accessories';
 import { heelRise, pitchFeet, planShoes } from './shoes';
+import { fitGarment, type GarmentAsset, type GarmentStyle } from './garmentFit';
 
 export interface Assembled {
   main: GeoArrays;
@@ -32,8 +33,12 @@ export interface Assembled {
 
 /** lod: 0 hero, 1 near crowd, 2 mid, 3 far. ultraSkin uses the full-resolution skin at LOD0 (cutscenes). */
 /** opts.headCutY: drop our head (skin above this height, eyes, teeth, hair) for a substituted head (evaluation). */
-export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean } = {}): Assembled {
+export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
+  /** a modelled garment kit drawn in THIS mesh with vertex colours (crowd templates): colour per tint slot
+   *  (null keeps the kit's own colour, e.g. a patterned tie); lod picks the kit's simplified index set */
+  kit?: { g: GarmentAsset; lod: number; keep?: number[]; style?: GarmentStyle; colour: (slot: number) => [number, number, number] | null } } = {}): Assembled {
   const t0 = performance.now();
+  if (opts.kit) opts = { ...opts, mhHide: opts.kit.g.hide, keepSlots: opts.kit.keep ?? [], clipKeptAbove: /coat/.test(opts.kit.g.meta.id) };
   // heeled shoes stand the body on its heels (foot pitched in the bind pose)
   const shape1 = pitchFeet(model, shape0, heelRise(outfit.shoes));
   // a substituted head: our neck conforms to its neck's cut edge just below the seam (the head's
@@ -144,6 +149,31 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   }
   if (!opts.noGarments && !opts.mhHide) {
     if (lod <= 1) for (const tr of trims) tr(mb);
+  }
+
+  // --- a modelled garment kit (crowd templates: fitted to this body, vertex-coloured, simplified per LOD) ---
+  if (opts.kit) {
+    const { g, colour } = opts.kit, ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]);
+    const fit = fitGarment(g, { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids), skinJ: model.skinJ, skinW: model.skinW }, opts.kit.style ?? {});
+    const idx = (opts.kit.lod >= 3 ? g.idx_l3 : opts.kit.lod >= 2 ? g.idx_l2 : null) ?? g.idx;
+    const vc = g.vcol, sl = g.slot;
+    // the kit's own luminance per slot (folds, seams, buttons) modulates the outfit's fabric colour
+    const lum = (v: number) => vc ? (0.2126 * vc[v * 3] + 0.7152 * vc[v * 3 + 1] + 0.0722 * vc[v * 3 + 2]) / 255 : 0.5;
+    const mean = new Map<number, [number, number]>();
+    for (let i = 0; i < idx.length; i++) { const v = idx[i], k = sl ? sl[v] : 3, m = mean.get(k) ?? [0, 0]; m[0] += lum(v); m[1]++; mean.set(k, m); }
+    const map = new Map<number, number>(), sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
+    const s2l = (c: number) => { const x = c / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+    const emit = (v: number) => {
+      let o = map.get(v); if (o !== undefined) return o;
+      const k = sl ? sl[v] : 3, base = colour(k), m = mean.get(k)!, r0 = lum(v) / Math.max(0.02, m[0] / m[1]), r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)); // far darker than its slot: a hole or gutter in the texture, not shading
+      const c: [number, number, number] = base ? [base[0] * r, base[1] * r, base[2] * r] : vc ? [s2l(vc[v * 3]), s2l(vc[v * 3 + 1]), s2l(vc[v * 3 + 2])] : [0.2, 0.2, 0.2];
+      for (let q = 0; q < 4; q++) { sj[q] = g.sj[v * 4 + q]; sw[q] = g.sw[v * 4 + q] / 255; }
+      mb.slot = k === 5 ? 5 : k;
+      o = mb.vertex([fit.pos[v * 3], fit.pos[v * 3 + 1], fit.pos[v * 3 + 2]], [fit.nrm[v * 3], fit.nrm[v * 3 + 1], fit.nrm[v * 3 + 2]], sj, sw, { cA: c, cB: c, m0: [0, 1, 0.8, 0], m1: [KIND.cloth, 0, 0.03, 0] });
+      map.set(v, o); return o;
+    };
+    const noTie = !!(sl && !colour(5)); // the kit's tie only when the outfit wears one
+    for (let i = 0; i < idx.length; i += 3) { if (noTie && (sl![idx[i]] === 5 || sl![idx[i + 1]] === 5 || sl![idx[i + 2]] === 5)) continue; mb.tri(emit(idx[i]), emit(idx[i + 1]), emit(idx[i + 2])); }
   }
 
   // --- hats, glasses, props ---

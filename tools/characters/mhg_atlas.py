@@ -1,7 +1,7 @@
 """MakeHuman garment kits: restyle each piece's maps and compose them into one atlas per map.
    python3 -I mhg_atlas.py <job.json>
 job: { size, grid: [cols, rows], out: <path prefix>, pieces: [{ maps: {c, n, r}, recolor: [...] }] }
-Writes <out>_c.webp, _n.webp, _r.webp at `size` and _c_lo/_n_lo/_r_lo at size/2 (phone tier).
+Writes <out>_c.webp, _r.webp at `size` (normals at size/2) and the _lo set at half that (phone tier).
 Missing maps: normal = flat (128,128,255); roughness = 0.8. Recolour as in rbg_tex.py (Lab shift
 keeping each texel's offset from the region mean); specular -> roughness = 1 - 0.75*spec.
 """
@@ -71,5 +71,8 @@ for k, p in enumerate(job['pieces']):
         atl['r'].paste(Image.fromarray((np.clip(1 - 0.75 * g, 0.2, 1) * 255).astype(np.uint8), 'L'), (x0, y0))
 for k, im in atl.items():
     q = 90 if k == 'n' else 86
-    im.save(job['out'] + f'_{k}.webp', quality=q)
-    im.resize((S // 2, S // 2), Image.LANCZOS).save(job['out'] + f'_{k}_lo.webp', quality=q)
+    # normal maps one size down: the garments' own normals are mostly weave, which the runtime's fabric
+    # micro-relief layer supplies at any resolution; at full size they were 60-80% of the download
+    d = 2 if k == 'n' else 1
+    im.resize((S // d, S // d), Image.LANCZOS).save(job['out'] + f'_{k}.webp', quality=q)
+    im.resize((S // (2 * d), S // (2 * d)), Image.LANCZOS).save(job['out'] + f'_{k}_lo.webp', quality=q)
