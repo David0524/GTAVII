@@ -691,7 +691,8 @@ async function main() {
     }
     input.endFrame();
     director.update(dt);
-    world.update(mode === 'onfoot' ? body.object.position : camera.position);
+    // a cutscene streams the world around its camera (the scene may be away from where the player stands)
+    world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position);
     if (sim && simReady && !simPaused && (playing || ui.state === 'title')) {
       const f = mode === 'onfoot' ? body.object.position : camera.position;
       sim.setClock(worldClock.minutes); sim.setWeather(worldClock.weather);

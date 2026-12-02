@@ -22,7 +22,10 @@
 <b>No</b> rounded-card dashboards, default sans voice, gradient blobs, glassmorphism, icons in identical circles, evenly spaced everything, beige on beige. <b>Yes</b> one hero per screen, deliberate asymmetry, real density and specific 1974 copy, square corners and hairlines, one amber accent, Libre Franklin voice with Heros Cn labels, our own icon drawings, period paper only where it's an object.</div></header>
 <main id="m"></main>
 <script type="module">
-const rows = await (await fetch('./board.json')).json();
+const b = new URLSearchParams(location.search).get('b') ?? 'board';
+const doc = await (await fetch(`./${b}.json`)).json();
+const rows = Array.isArray(doc) ? doc : doc.rows;
+if (!Array.isArray(doc)) { if (doc.title) document.querySelector('h1').textContent = doc.title; if (doc.intro) document.querySelector('header p').innerHTML = doc.intro; }
 document.getElementById('m').innerHTML = rows.map((r) => `<section><div><span class="lbl">${r.group}</span><h2>${r.title}</h2><div class="note">${r.note}</div>${r.ref ? `<div class="ref"><b>vs GTA V / VI / RDR2:</b> ${r.ref}</div>` : ''}</div>
   <figure><img src="${r.desktop}"><figcaption>Desktop</figcaption></figure><figure>${r.phone ? `<img src="${r.phone}"><figcaption>Phone landscape</figcaption>` : ''}</figure></section>`).join('');
 await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));

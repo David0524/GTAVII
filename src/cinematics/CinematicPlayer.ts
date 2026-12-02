@@ -264,7 +264,9 @@ export class CinematicPlayer {
       if (line && on) {
         const leadCol = this.host.party().find((l) => l.short.toLowerCase() === line.speaker.toLowerCase())?.colour;
         const who = settings.get('subtitleSpeakerNames') && line.speaker ? `<span class="who"${settings.get('subtitleSpeakerColours') && leadCol ? ` style="color:${leadCol}"` : ''}>${esc(line.speaker)}</span>` : '';
-        sub.innerHTML = `${who}${esc(line.text)}`; sub.dataset.bg = settings.get('subtitleBackground'); sub.style.opacity = '1';
+        // narrative's pre-broken lines (cutscene.subtitles, ≤42 chars, natural breaks) win over the browser's wrapping
+        const pre = this.scene?.subtitles?.[line.ref];
+        sub.innerHTML = `${who}${pre?.length ? pre.map(esc).join('<br>') : esc(line.text)}`; sub.dataset.bg = settings.get('subtitleBackground'); sub.style.opacity = '1';
       } else sub.style.opacity = '0';
     }
   }
