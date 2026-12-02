@@ -70,8 +70,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       anchor: { x: r2(P[0]), z: r2(P[1]) },
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, mayhew: { cast: 'char.carl_mayhew', height: 1.86, after: 'despawn' } },
       shots: {
-        // wide from across Broadway, tilted to take in the lit tower over the roofline; blends in from play
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.3, pos: [r2(across[0]), r2(g + 1.7), r2(across[1])], look: [r2(P[0] + esb[0] * 6), r2(g + 7.5), r2(P[1] + esb[1] * 6)], lensMm: 32, focusM: 24, fStop: 5.6 }, { t: 5, pos: [r2(across[0]), r2(g + 1.7), r2(across[1])], look: [r2(P[0] + esb[0] * 6), r2(g + 7.8), r2(P[1] + esb[1] * 6)], lensMm: 32, focusM: 24, fStop: 5.6, ease: 'linear' }] },
+        // wide from across Broadway: the pair under the awning in the lower third, the facades and a strip of sky above
+        // (aimed at 7.5 m it framed only the building over them); blends in from play
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.3, pos: [r2(across[0]), r2(g + 1.7), r2(across[1])], look: [r2(P[0] + esb[0] * 3), r2(g + 3.4), r2(P[1] + esb[1] * 3)], lensMm: 32, focusM: 24, fStop: 5.6 }, { t: 5, pos: [r2(across[0]), r2(g + 1.7), r2(across[1])], look: [r2(P[0] + esb[0] * 3), r2(g + 3.8), r2(P[1] + esb[1] * 3)], lensMm: 32, focusM: 24, fStop: 5.6, ease: 'linear' }] },
           actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', 'mayhew'), mayhew: actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy') },
           cards: [{ t: 1.4, text: 'Broadway & W 31st St', style: 'lower', seconds: 2.6 }], film: { grain: 0.8, weave: 0.4 } },
         // Mayhew over Teddy's shoulder, the tower's lights behind him; slow push as he lowers his voice
@@ -107,7 +108,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const O = (extra: Record<string, unknown> = {}) => ({ ...actor(odessa, window, 'Sitting_Idle_Loop', null), ...extra });
     const midPO: XZ = [(prentiss.at[0] + odessa.at[0]) / 2, (prentiss.at[1] + odessa.at[1]) / 2];
     return {
-      anchor: { x: teddy.at[0], z: teddy.at[1] },
+      interior: 'interior.corwin_lobby', anchor: { x: teddy.at[0], z: teddy.at[1] },
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, prentiss: { cast: 'char.vic_prentiss', height: 1.8 }, odessa: { cast: 'char.odessa_reyes', height: 1.62, after: 'ambient' } },
       shots: {
         // from behind the desk glass: the street door swings and Prentiss backs in with the bakery box
@@ -143,7 +144,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const H = (extra: Record<string, unknown> = {}) => actor(hollis, teddy, 'Sitting_Talking_Loop', 'teddy', extra);
     const Tm = (m: Mark, toward: Mark, extra: Record<string, unknown> = {}) => actor(m, toward, 'idle_relaxed', 'hollis', extra);
     return {
-      anchor: { x: hollis.at[0], z: hollis.at[1] },
+      interior: 'interior.corwin_lobby', anchor: { x: hollis.at[0], z: hollis.at[1] },
       cast: { hollis: { cast: 'char.walter_hollis', height: 1.72, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // from the doorway: bed, the seaman's chest, postcards round the mirror; Hollis with the radio on his knee
@@ -152,7 +153,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s2: { camera: { keys: shot('medium', hollis, teddy, S, 40, 3.6, { subjectH: 1.2 }) }, actors: { hollis: H({ expr: [{ t: 0, name: 'smile', w: 0.9, blend: 0 }] }), teddy: Tm(teddy, hollis) } },
         // Teddy at the window, trying the sash; Hollis watching
         s3: { camera: { keys: shot('medium', { at: [-272.2, -676.6], y: Y }, windowM, S, 35, 6, { cover: 2.0, height: 1.45 }) },
-          actors: { hollis: H({ look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }] }), teddy: Tm(windowM, { at: [-272.7, -674] }, { ik: [{ t: 0.5, chain: 'hand_l', at: [-272.9, r2(Y + 1.25), -675.1], blend: 0.3 }, { t: 0.5, chain: 'hand_r', at: [-272.4, r2(Y + 1.25), -675.1], blend: 0.3 }] }) } },
+          actors: { hollis: H({ look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }] }), teddy: Tm(windowM, { at: [-272.7, -674] }, { ik: [{ t: 0.5, chain: 'hand_l', at: [-272.9, r2(Y + 1.25), -675.1], blend: 0.3 }, { t: 0.5, chain: 'hand_r', at: [-272.4, r2(Y + 1.25), -675.1], blend: 0.3 },
+            // IK lanes run across the scene: let go of the sash before the cut, or the hands stay reaching for it
+            { t: 5.4, chain: 'hand_l', at: null, blend: 0.5 }, { t: 5.4, chain: 'hand_r', at: null, blend: 0.5 }] }) } },
         // insert: the postcards round the mirror (ports, years)
         s4: { camera: { keys: [{ t: 0, pos: [r2(cards[0] + 0.7), r2(cards[1] + 0.05), r2(cards[2] - 0.55)], look: cards, lensMm: 100, focusM: 0.9, fStop: 2.8 }, { t: 2.5, pos: [r2(cards[0] + 0.66), r2(cards[1] + 0.05), r2(cards[2] - 0.5)], look: cards, lensMm: 100, focusM: 0.85, fStop: 2.8 }] }, actors: { hollis: H(), teddy: Tm(windowM, hollis) } },
         s5: { camera: { keys: shot('close', hollis, windowM, S, 85, 3, { push: 0.12, subjectH: 1.2 }) }, actors: { hollis: H({ look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }], expr: [{ t: 0, name: 'sad', w: 0.35, blend: 0.4 }] }), teddy: Tm(windowM, hollis) } },
@@ -181,8 +184,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       shots: {
         // in from play; a slow track up the sidewalk along the cab line toward Delroy, arms folded on his roof
         s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] },
-          { t: 1.2, pos: [-620.4, r2(g + 1.7), -722], look: [kerb[0], r2(g + 1.4), r2(kerb[1] + 2)], lensMm: 28, focusM: 22, fStop: 5.6 },
-          { t: 5, pos: [-620.6, r2(g + 1.7), -728.5], look: [kerb[0], r2(g + 1.4), r2(kerb[1] + 1)], lensMm: 28, focusM: 16, fStop: 5.6, ease: 'out' }] },
+          { t: 1.2, pos: [-618.2, r2(g + 1.7), -722], look: [kerb[0], r2(g + 1.4), r2(kerb[1] + 2)], lensMm: 28, focusM: 22, fStop: 5.6 },
+          { t: 5, pos: [-618.4, r2(g + 1.7), -728.5], look: [kerb[0], r2(g + 1.4), r2(kerb[1] + 1)], lensMm: 28, focusM: 16, fStop: 5.6, ease: 'out' }] },
           actors: { delroy: actor(delroy, teddy, 'Idle_FoldArms_Loop', null), teddy: { keys: [{ t: 0, x: r2(teddy.at[0] - 0.3), z: r2(teddy.at[1] + 7), heading: Math.PI }, { t: 4.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, delroy.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 4.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
           cards: [{ t: 1.3, text: 'Penn Station · 7th Ave', style: 'lower', seconds: 2.8 }] },
         s2: { camera: { keys: shot('medium', delroy, teddy, S, 50, 5.2) }, actors: { delroy: d({ expr: [{ t: 0, name: 'smile', w: 0.7, blend: 0 }] }), teddy: t() } },

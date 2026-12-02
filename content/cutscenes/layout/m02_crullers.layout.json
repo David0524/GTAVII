@@ -3,6 +3,7 @@
  "format": "t74-cutscene-layout",
  "version": 1,
  "_about": "Layout layer for content/cutscenes/m02_crullers.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.",
+ "interior": "interior.corwin_lobby",
  "anchor": {
   "x": -284.42,
   "z": -678.39

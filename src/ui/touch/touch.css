@@ -83,3 +83,7 @@ body.touch .t74-clock { right: calc(70px + var(--safe-r)); }
 /* jammed: the Reload button turns red and says so until it's racked */
 .tc-btn.jam { box-shadow: inset 0 0 0 2px #c8361f !important; }
 .tc-btn.jam b small { display: block; font: 700 8.5px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: #e0634a; }
+/* at speed Exit wants a hold: a quiet "Hold" line under the label and a dashed ring (gameplay touch-ergo report 2) */
+.tc-btn.hold-exit { box-shadow: inset 0 0 0 1.5px rgba(232,163,23,.55); }
+.tc-btn.hold-exit::before { content: 'Hold'; position: absolute; bottom: 14%; left: 0; right: 0; text-align: center; pointer-events: none; font: 700 8px/1 var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: rgba(242,237,227,.62); }
+.tc-btn.hold-exit.holding::after { animation-duration: .4s; }

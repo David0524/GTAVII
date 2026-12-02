@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import type { ActorHost } from '../shared/uiHost';
 import type { ActorFrame, HandOff } from './performance';
+import { castEntries } from './content';
 
 export interface CharacterLike {
   readonly object: THREE.Object3D;
@@ -31,6 +32,9 @@ type Pose = { x: number; y?: number; z: number; heading: number };
 export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[] } {
   const live = new Map<string, Live>();
   const v = new THREE.Vector3();
+  // supporting cast (Mayhew, Odessa, Prentiss, Delroy, Hollis...) build from narrative's cast sheets; unregistered they
+  // fall back to a random generic ped (Mayhew came out a grey-haired woman). Idempotent: the factory keeps a map by id.
+  (chars as { registerCast?: (e: unknown[]) => void }).registerCast?.(castEntries());
   // keys without y (streets) stand on the ground; interior keys carry their floor
   // Facing: engine heading 0 faces -Z; a Character's yaw 0 faces +Z (its rest pose), so yaw = heading + PI. The Character
   // turns smoothly toward its locomotion heading; a cutscene snaps it (a cut must not show a turn), so set both.

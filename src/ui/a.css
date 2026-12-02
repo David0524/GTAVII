@@ -192,7 +192,8 @@ body.touch .u-objective .txt { font-size: 18px !important; }
 .t74-reveal.show { clip-path: inset(0 0 0 0); }
 .t74-reveal .name { font: 900 clamp(26px, 3vw, 40px)/1 var(--f-voice) !important; letter-spacing: -.02em !important; }
 .t74-reveal .street { font: 700 11px var(--f-cond) !important; letter-spacing: .14em; text-transform: uppercase; color: var(--dim) !important; margin-top: 7px !important; }
-body.touch .t74-reveal { top: auto !important; left: auto !important; right: calc(96px + var(--safe-r)) !important; bottom: calc(150px + var(--safe-b)) !important; transform: none !important; }
+/* touch: top-centre, clear of every thumb control (gameplay touch-ergo report 3) */
+body.touch .t74-reveal { top: calc(64px + var(--safe-t)) !important; left: 0 !important; right: 0 !important; bottom: auto !important; margin: 0 auto; width: max-content; max-width: 46vw; transform: none !important; }
 
 /* notes / discoveries: a left-edge stack, slid in on an amber rule */
 .u-notes { left: calc(30px + var(--safe-l)) !important; top: 34% !important; bottom: auto !important; transform: none !important; align-items: flex-start !important; gap: 6px !important; }

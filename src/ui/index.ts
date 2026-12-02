@@ -22,6 +22,7 @@ import { Record as RecordTab } from './screens/Record';
 import { ShopCounter, LeadPicker, WeaponSelect, Choices } from './screens/Overlays';
 import { WaitPrompt, SleepMenu } from './screens/TimeScreens';
 import { CarLot, MyCarsTab, NoticeCard } from './screens/CarScreens';
+import { CustodyScreen, ReceiptSlip, ReelCard } from './screens/Outcomes';
 import { HomeUpgrades } from './screens/HomeScreens';
 import { Modal } from './screens/Modal';
 import { TouchLayout } from './touch/TouchLayout';
@@ -108,6 +109,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const touch = input.isTouch ? new TouchLayout(host) : null;
   if (touch) touch.onWheel = () => root.show('weapons');
   if (touch) settingsTab.extraButtons.push(['Edit touch layout', () => { hub.hide(); touch.edit(() => hub.show('settings')); }]);
+  const fsAct = touch?.fullscreenAction; if (fsAct) settingsTab.extraButtons.unshift(['Full screen', () => { hub.hide(); fsAct(); }]);
   const creditsTab = new CreditsTab(host.baseUrl); hub.add(creditsTab);
   // fewer top-level tabs for thumbs (oversight review): Saves, Settings and Credits live under one System tab
   for (const t of [savesTab, settingsTab, creditsTab]) (t as { group?: string }).group = 'System';
@@ -121,7 +123,10 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const sleep = new SleepMenu(input, host); sleep.onToast = toast;
   const carLot = new CarLot(input, host); carLot.onToast = toast;
   const home = new HomeUpgrades(input, host);
-  const modals: Modal[] = [shop, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home];
+  const custody = new CustodyScreen(input, host);
+  const reel = new ReelCard(input, host);
+  new ReceiptSlip(host);
+  const modals: Modal[] = [shop, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
@@ -138,6 +143,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     ['sleep', () => sleep.openMenu()],
     ['carlot', (p) => carLot.openLot(p.lot ?? 'sal')],
     ['home', () => home.openHome()],
+    ['custody', () => custody.openCustody()],
     ['elevator', (p) => {
       const stops = ['L', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
       const fade = Object.assign(document.createElement('div'), { className: 'u-elev-labfade' }); fade.style.cssText = 'position:fixed;inset:0;background:#000;z-index:40';
