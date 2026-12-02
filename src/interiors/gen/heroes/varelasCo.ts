@@ -52,7 +52,7 @@ export function genVarelasCo(c: GenCtx) {
   // vault door: a thick steel slab on big hinges, a wheel and bolts, painted maker's plate (art slot); stands ajar
   const vd = k.cell('vco_vault', [vx0, 0, vz0, vx1, 3.0, vz1], 0);
   k.portalRect(dock, vd, vx0 + 0.7, zl, vx0 + 1.9, zl, 0, 2.1);
-  k.post('loading dock', vx0 + 1.3, zl - 0.9, Math.PI / 2); // M15 disguise variant: Wurtz's man outside the vault door (narrative yaw 90)
+  k.post('loading dock', vx0 + 1.3, zl - 0.9, 0); // M15 disguise variant: Wurtz's man outside the vault door, facing out of the dock to the street (narrative "yaw 90" = that intent)
   k.door(`${u.id}:vault`, vx0 + 0.7, 0, zl + 0.15, 1.2, 2.1, 0, 1, { locked: true, cellA: dock, cellB: vd, mat: tint(M.steel, '#8a8a82'), key: 'key.varelas.vault' });
   k.use(dock);
   k.cyl(vx0 + 1.3, 1.05, zl - 0.06, 0.25, 0.03, M.chrome, 12);
