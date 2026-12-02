@@ -54,7 +54,7 @@ export async function runCharactersTest() {
   factory.setClimate({ heat: 0.7 });
   const report: any = { backend, scene, factoryMs: +factoryMs.toFixed(0), note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
-  if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons') tick = await lineup(world, camera, factory, scene, report);
+  if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
   else if (scene === 'street') tick = await (await import('./StreetTest')).street(world, camera, factory, report, qp);
@@ -213,6 +213,35 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       weaponTest.set(c, w);
       chars.push(c);
     });
+  } else if (scene === 'garments') {
+    // garment pipelines A/B: each lead in our procedural garments, then in a modelled garment base
+    // (Rocketbox clothed body, restyled; g_<lead>=<id> picks another, gs=<json style>)
+    const { loadGarment } = await import('../build/rbGarment');
+    const base = import.meta.env.BASE_URL + 'characters/rbg/';
+    const sets: Record<string, [string, string]> = { 'char.teddy_arce': ['epilogue', 'teddy_suit'], 'char.delphine_moore': ['act2', 'delphine_coat'], 'char.nick_varelas': ['act2', 'nick_suit'] };
+    const only = qp.get('leads')?.split(',');
+    const style = JSON.parse(qp.get('gs') ?? '{"flare":0.03,"waist":1}');
+    for (const [hero, [set, gid]] of Object.entries(sets)) {
+      const short = hero.split('.')[1].split('_')[0];
+      if (only && !only.includes(short)) continue;
+      const a = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, props: [] } }); a.setWardrobe(set); a.animator.setIdle('idle_relaxed');
+      const ga = await loadGarment(base, qp.get(`g_${short}`) ?? gid);
+      const b = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, rbGarment: ga, garmentStyle: style, props: [] } }); b.setWardrobe(set); b.animator.setIdle('idle_relaxed');
+      const mid = qp.get(`m_${short}`) ?? `mh_${short}_${short === 'delphine' ? 'coat' : 'suit'}`;
+      const gm = await loadGarment(base, mid);
+      const c = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, rbGarment: gm, garmentStyle: short === 'delphine' ? { ...style, legEase: 0.035 } : style, keepSlots: short === 'delphine' ? JSON.parse(qp.get('keep') ?? '[2]') : [], props: [] } }); c.setWardrobe(set); c.animator.setIdle('idle_relaxed');
+      const cols = (qp.get('cols') ?? 'p,r,m').split(',');
+      for (const [k, ch] of [['p', a], ['r', b], ['m', c]] as const) if (cols.includes(k)) chars.push(ch); else ch.object.removeFromParent();
+    }
+    report.garments = chars.map((c) => {
+      const ms = ((c as any).meshes as THREE.Mesh[]);
+      const tex = new Set<THREE.Texture>();
+      for (const m of ms) for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as any[]) for (const k of ['map', 'normalMap', 'roughnessMap']) if (mat[k]?.image) tex.add(mat[k]);
+      const px = [...tex].reduce((a, x: any) => a + x.image.width * x.image.height, 0);
+      return { hero: c.desc.hero, garment: (c.desc.overrides?.rbGarment as any)?.meta?.id ?? 'procedural', tris: c.stats.tris, draws: c.stats.draws, fit: c.garmentFit,
+        meshes: ms.map((m) => ({ name: m.name || 'main', tris: (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, verts: m.geometry.attributes.position.count })),
+        texMPix: +(px / 1e6).toFixed(2), textures: [...tex].map((x: any) => `${x.image.width}x${x.image.height}`) };
+    });
   } else if (scene === 'leads') {
     const act = num('act', 1);
     // review shots: each lead in their own idle (relaxed weight shift, hands behind, hands in pockets)
@@ -247,6 +276,8 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   else if (scene === 'hair') { camera.fov = 22; camera.position.set(0, 1.56, 0.5 + n * 0.42); camera.lookAt(0, 1.52, 0); camera.updateProjectionMatrix(); }
   else if (scene === 'shoes') { const d = 0.6 + n * 0.32; camera.fov = 22; camera.position.set(0, 0.45, d); camera.lookAt(0, 0.1, 0); camera.updateProjectionMatrix(); }
   else { const w = n * gap; camera.fov = 26; camera.position.set(0, 1.2, Math.max(5.5, w * 1.12 + 1.5)); camera.lookAt(0, 0.92, 0); camera.updateProjectionMatrix(); }
+  // cam=x,y,z,tx,ty,tz[,fov]: explicit framing (boards)
+  if (qp.get('cam')) { const c = qp.get('cam')!.split(',').map(Number); camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); if (c[6]) camera.fov = c[6]; camera.updateProjectionMatrix(); }
   report.people = chars.map((c) => ({ seed: c.desc.seed, hero: c.desc.hero, sex: c.appearance.sex, age: c.appearance.age, hair: c.appearance.hair.style, facialHair: c.appearance.facialHair, top: c.outfit.top.kind, bottom: c.outfit.bottom.kind, outer: c.outfit.outer?.kind ?? null, shoes: c.outfit.shoes.kind, hat: c.outfit.hat?.kind ?? null, props: c.outfit.props, tris: c.stats.tris, draws: c.stats.draws, buildMs: +c.stats.buildMs.toFixed(1) }));
   let t = 0;
   return (dt: number) => {
@@ -255,7 +286,9 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       const w = weaponTest.get(c);
       if (w?.at && t > 0.7) { const cy = Math.cos(yaw), sy = Math.sin(yaw); c.setAim(new THREE.Vector3(c.object.position.x + w.at[0] * cy + w.at[2] * sy, w.at[1], c.object.position.z - w.at[0] * sy + w.at[2] * cy)); }
       if (w?.fire && t - dt < 1.5 && t >= 1.5) c.fire();
-      c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw + (spin ? t * 0.6 : 0), mode: w?.crouch ? 'crouch' : 'walk' });
+      // walk=<m/s>: treadmill walk in place (garment deformation checks)
+      const wv = num('walk', 0), hd = yaw + (spin ? t * 0.6 : 0);
+      c.setLocomotion({ velocity: [Math.sin(hd) * wv, 0, Math.cos(hd) * wv], grounded: true, heading: hd, mode: w?.crouch ? 'crouch' : 'walk' });
       c.update(dt);
     }
     report.updateMs = chars.map((c) => +c.lastUpdateMs.toFixed(3));

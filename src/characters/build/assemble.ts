@@ -25,12 +25,14 @@ export interface Assembled {
   lift: number;
   face: FaceFrame;
   stats: { tris: number; verts: number; hairTris: number; ms: number };
+  /** opts.keepShape: the rest body (pre-lift) for fitting modelled garments (build/rbGarment.ts) */
+  fitBody?: { pos: Float32Array; nrm: Float32Array; joints: Float32Array; ids: Int32Array };
 }
 
 
 /** lod: 0 hero, 1 near crowd, 2 mid, 3 far. ultraSkin uses the full-resolution skin at LOD0 (cutscenes). */
 /** opts.headCutY: drop our head (skin above this height, eyes, teeth, hair) for a substituted head (evaluation). */
-export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number } } = {}): Assembled {
+export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean } = {}): Assembled {
   const t0 = performance.now();
   // heeled shoes stand the body on its heels (foot pitched in the bind pose)
   const shape1 = pitchFeet(model, shape0, heelRise(outfit.shoes));
@@ -54,13 +56,18 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   const ctx: GarmentCtx = { model, shape, F, outfit, lod, male: app.sex >= 0.5 };
   const mb = new MeshBuilder();
   const P = shape.pos;
-  const { pieces, trims } = garmentPieces(ctx);
+  const gp = garmentPieces(ctx);
+  // under a MakeHuman coat our kept pieces (trousers) only need to show below mid-thigh
+  const clipY = opts.mhHide && opts.clipKeptAbove ? (shape.joints[JI.calf_l * 3 + 1] + shape.joints[JI.thigh_l * 3 + 1]) / 2 : null;
+  const pieces = opts.mhHide ? gp.pieces.filter((p) => (opts.keepSlots ?? []).includes((p as { slot?: number }).slot ?? -1)).map((p) => (clipY === null ? p : { ...p, fields: [...p.fields, (k: number) => clipY - shape.pos[k * 3 + 1]] })) : gp.pieces;
+  const trims = opts.mhHide ? [] : gp.trims;
   const shoes = planShoes(model, shape, F, outfit, lod);
   const all = shoes.shaft ? [...pieces, shoes.shaft] : pieces;
 
   // --- which skin is hidden under opaque garments ---
   const covered = new Uint8Array(F.n);
   for (let k = 0; k < F.n; k++) if (shoes.covers(k)) covered[k] = 1;
+  if (opts.mhHide) for (const k of opts.mhHide) covered[k] = 1;
   for (const p of all) {
     if (!p.hides) continue;
     const margin = p.hideMargin ?? 0.012;
@@ -131,9 +138,13 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   }
 
   // --- garments, trims, shoes ---
-  for (const p of all) emitPiece(ctx, mb, p);
-  shoes.emit(mb);
-  if (lod <= 1) for (const tr of trims) tr(mb);
+  if (!opts.noGarments) {
+    for (const p of all) emitPiece(ctx, mb, p);
+    shoes.emit(mb);
+  }
+  if (!opts.noGarments && !opts.mhHide) {
+    if (lod <= 1) for (const tr of trims) tr(mb);
+  }
 
   // --- hats, glasses, props ---
   mb.slot = 5;
@@ -148,7 +159,8 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   for (let j = 0; j < joints.length; j += 3) if (j > 0) joints[j + 1] += lift;
   const main = mb.finish();
   if (hair) for (let i = 1; i < hair.position.length; i += 3) hair.position[i] += lift;
-  return { main, hair, joints, lift, face: ff, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
+  const fitBody = opts.keepShape ? (() => { const ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]); return { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids) }; })() : undefined;
+  return { fitBody, main, hair, joints, lift, face: ff, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
 }
 
 /** Skin normals computed in compact space (welded across UV seams), then gathered. */

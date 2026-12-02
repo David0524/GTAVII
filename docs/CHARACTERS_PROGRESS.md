@@ -827,6 +827,15 @@ Board: `shots/characters/56_hair_collar_redo.jpg`. Top: the review state. Middle
 - **(b) Scalp base.** A hair-coloured base is painted onto the Rocketbox scalp wherever our hair roots cover it, so no skin shows between cards. It is darkened as a root layer, salt-and-pepper by the hair's grey, with a fine combed streak. It is limited to above a hairline from the head's own eye line (front 6.5 cm, sides 2 cm, nape -5 cm, soft over 2 cm).
 - **(c) Distance from the scalp.** Cards were already fitted to the head's scalp (`conformHair`) and pulled 5 mm tighter for pomade. Slick cards are now broad and overlapping (about 1.9 cm wide, 520 cards, a 25% taper), so they read as a combed surface rather than separate cards.
 
+**Second hair pass** (board `shots/characters/58_nick_hair_pass2.jpg`).
+- **Back faces.** Double-sided cards were shaded with a normal that flips on back faces, so the far side of each card lit dark and showed as streaks. Cards now keep the hair volume's radial normal on both sides (`normalViewGeometry`).
+- **Pomade colour.**
+  - Strand-to-strand contrast is much lower (combed ribbons).
+  - The salt-and-pepper is a blend, not an all-or-nothing per strand; at the back that read as stipple noise. Checked with a coverage debug view (`covdbg`) and a shadow-off test: neither the scalp base nor shadows were the cause.
+  - The scalp base sits close to the hair's own colour.
+- **Crown.** Slick cards get almost no lift (crown spikes).
+- **Teddy's closed collar** checked up close: it wraps the throat over the knot, and the coat collar covers it at the back. It reads correctly; the "ring" was the bright white band seen from a distance.
+
 **Collar.**
 - The stand is now 4–7 mm off the neck (was about 2 cm), and the fold 4 mm proud of it.
 - Stand 3.4 cm at the back, fall 3.6 cm; the points keep the 1970s long point.
@@ -837,9 +846,6 @@ Board: `shots/characters/56_hair_collar_redo.jpg`. Top: the review state. Middle
 - The collar sits on the neck the way V's do.
 
 **Not done (honest).**
-- The crown reads slightly spiky from the front.
-- The back shows strand noise.
-- A closed collar under a tie (Teddy, act 2) still reads as a white ring at the throat.
 - The shirt collar is still a separate trim, not part of the shirt mesh.
 - The jacket's back collar shows as a separate flap.
 - No period photo is attached yet. Reference used: NARA DOCUMERICA 1973–74 New York street photos (public domain), noted in `docs/WARDROBE_1974.md`.

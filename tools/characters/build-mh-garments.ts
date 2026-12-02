@@ -1,0 +1,116 @@
+/**
+ * MakeHuman community clothes (CC0 / CC-BY, hm08 base mesh; docs/licenses/ASSETS.md) as garment
+ * bases. A MakeHuman garment is bound to the base mesh itself: every garment vertex is a
+ * barycentric combination of three base-mesh vertices plus an offset scaled by body measurements
+ * (.mhclo), and it lists the body vertices it hides (delete_verts). Our body IS the hm08 base mesh
+ * (compact vertex order, tools/characters/build-body.ts), so the binding carries over exactly: the
+ * runtime (src/characters/build/rbGarment.ts, fitMh) evaluates it on any morphed body and takes
+ * the skin weights from the bound body vertices.
+ *
+ *   npx tsx tools/characters/build-mh-garments.ts [--only id,id]
+ *
+ * Specs: tools/characters/mhg_specs.json. Output: public/characters/rbg/<id>.bin + textures (the
+ * same folder and index as the Rocketbox garments; meta.kind = 'mh').
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { writeContainer } from '../../src/characters/format.ts';
+import { JOINTS, LANDMARKS } from '../../src/characters/rig.ts';
+import { parseObj } from './lib/io.ts';
+
+const args = process.argv.slice(2);
+const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
+const RAW = path.resolve(import.meta.dirname, '../../data/raw/characters');
+const OUT = path.resolve(import.meta.dirname, '../../public/characters/rbg');
+const TMP = path.resolve(import.meta.dirname, 'scratch/rbg');
+fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
+
+interface Spec { id: string; dir: string; tex?: number; recolor?: unknown[]; /** drop faces whose texture centroid falls in these UV rects (e.g. a fur trim) */ dropUV?: [number, number, number, number][] }
+
+// --- the compact vertex order of our body (same rule as build-body.ts) ------------------------------
+const base = parseObj(fs.readFileSync(path.join(RAW, 'base.obj'), 'utf8'));
+const skel = JSON.parse(fs.readFileSync(path.join(RAW, 'default.mhskel'), 'utf8'));
+const GROUPS = ['body', 'helper-tights', 'helper-skirt', 'helper-hair', 'helper-l-eye', 'helper-r-eye', 'helper-upper-teeth', 'helper-lower-teeth', 'lashes'];
+const groupOf = (g: string) => (/eyelashes/.test(g) ? 8 : GROUPS.indexOf(g));
+const NSRC = base.v.length / 3, keep = new Uint8Array(NSRC);
+for (const f of base.faces) if (groupOf(f.group) >= 0) for (const v of f.v) keep[v] = 1;
+const jv = (names: string[]) => names.flatMap((n) => skel.joints[n] as number[]);
+for (const j of JOINTS) for (const v of jv(j.mhHead)) keep[v] = 1;
+for (const l of Object.values(LANDMARKS)) for (const v of jv(l)) keep[v] = 1;
+const compactOf = new Int32Array(NSRC).fill(-1);
+let NK = 0; for (let v = 0; v < NSRC; v++) if (keep[v]) compactOf[v] = NK++;
+const C = (v: number) => { const c = compactOf[v]; if (c < 0) throw new Error(`base vertex ${v} not in the compact body`); return c; };
+
+function build(spec: Spec) {
+  const dir = path.join(RAW, 'mh_clothes', spec.dir);
+  const clo = fs.readdirSync(dir).find((f) => f.endsWith('.mhclo'))!;
+  const text = fs.readFileSync(path.join(dir, clo), 'utf8').split('\n');
+  const head = (k: string) => text.find((l) => l.startsWith(k + ' '))?.split(/\s+/).slice(1);
+  const licence = text.find((l) => l.startsWith('# license'))!.slice(10).trim(), author = text.find((l) => l.startsWith('# author'))!.slice(9).trim();
+  if (!/^(CC0|CC BY [34]\.0)$/.test(licence)) throw new Error(`${spec.dir}: licence ${licence} not allowed`);
+  const sc = (k: string) => { const h = head(k)!; return [C(+h[0]), C(+h[1]), +h[2] * 0.1]; }; // ref distance dm → m
+  const scales = [sc('x_scale'), sc('y_scale'), sc('z_scale')];
+  // binding lines
+  const ref: number[] = [], w: number[] = [], off: number[] = [], hide: number[] = [];
+  let mode = '';
+  for (const raw of text) {
+    const l = raw.trim();
+    if (!l || l.startsWith('#')) continue;
+    if (/^verts\b/.test(l)) { mode = 'v'; continue; }
+    if (/^delete_verts\b/.test(l)) { mode = 'd'; continue; }
+    if (/^[a-z_]+/.test(l)) { mode = ''; continue; }
+    const p = l.split(/\s+/);
+    if (mode === 'v') {
+      if (p.length === 1) { ref.push(C(+p[0]), C(+p[0]), C(+p[0])); w.push(1, 0, 0); off.push(0, 0, 0); }
+      else { ref.push(C(+p[0]), C(+p[1]), C(+p[2])); w.push(+p[3], +p[4], +p[5]); off.push(+p[6] * 0.1, +p[7] * 0.1, +p[8] * 0.1); }
+    } else if (mode === 'd') {
+      for (let i = 0; i < p.length; i++) {
+        if (p[i] === '-') continue;
+        if (p[i + 1] === '-') { for (let v = +p[i]; v <= +p[i + 2]; v++) if (compactOf[v] >= 0) hide.push(compactOf[v]); i += 2; }
+        else if (compactOf[+p[i]] >= 0) hide.push(compactOf[+p[i]]);
+      }
+    }
+  }
+  const obj = parseObj(fs.readFileSync(path.join(dir, head('obj_file')![0]), 'utf8'));
+  if (obj.v.length / 3 !== ref.length / 3) throw new Error(`${spec.dir}: ${obj.v.length / 3} obj verts vs ${ref.length / 3} bindings`);
+  // split per (vertex, texcoord); triangulate
+  const key = new Map<string, number>(), src: number[] = [], uv: number[] = [], idx: number[] = [];
+  const corner = (v: number, t: number) => { const k = `${v}/${t}`; let o = key.get(k); if (o === undefined) { o = src.length; key.set(k, o); src.push(v); uv.push(obj.vt[t * 2], obj.vt[t * 2 + 1]); } return o; };
+  let dropped = 0;
+  for (const f of obj.faces) {
+    if (spec.dropUV) {
+      const cu = f.t.reduce((a, t) => a + obj.vt[t * 2], 0) / f.t.length, cv = f.t.reduce((a, t) => a + obj.vt[t * 2 + 1], 0) / f.t.length;
+      if (spec.dropUV.some(([u0, v0, u1, v1]) => cu >= u0 && cu <= u1 && cv >= v0 && cv <= v1)) { dropped++; continue; }
+    }
+    const c = f.v.map((v, i) => corner(v, f.t[i]));
+    for (let i = 1; i + 1 < c.length; i++) idx.push(c[0], c[i], c[i + 1]);
+  }
+  const n = src.length;
+  const R = new Uint16Array(n * 3), W = new Float32Array(n * 3), O = new Float32Array(n * 3);
+  src.forEach((s, i) => { for (let a = 0; a < 3; a++) { R[i * 3 + a] = ref[s * 3 + a]; W[i * 3 + a] = w[s * 3 + a]; O[i * 3 + a] = off[s * 3 + a]; } });
+  // textures (colour restyled like the Rocketbox ones; the same python job)
+  const mat = fs.readFileSync(path.join(dir, head('material')![0]), 'utf8');
+  const texOf = (k: string) => mat.match(new RegExp(`^${k}\\s+(\\S+)`, 'm'))?.[1];
+  const T = spec.tex ?? 1024;
+  const job = (src: string | undefined, dst: string, size: number, kind: 'c' | 'n' | 'r') => {
+    if (!src) return 0;
+    const j = path.join(TMP, 'job.json'), pts = path.join(TMP, 'nopts.json'); fs.writeFileSync(pts, '[]');
+    fs.writeFileSync(j, JSON.stringify({ src: path.join(dir, path.basename(src)), dst: path.join(OUT, dst), size, kind, recolor: kind === 'c' ? spec.recolor ?? [] : [], pts, noSkin: true }));
+    execFileSync('python3', ['-I', path.resolve(import.meta.dirname, 'rbg_tex.py'), j], { stdio: ['ignore', 'inherit', 'inherit'] });
+    return fs.statSync(path.join(OUT, dst)).size;
+  };
+  const sizes = { c: job(texOf('diffuseTexture'), `${spec.id}_c.webp`, T, 'c'), n: job(texOf('normalmapTexture'), `${spec.id}_n.webp`, T, 'n'), r: job(texOf('specularmapTexture'), `${spec.id}_r.webp`, T / 2, 'r') };
+  const meta = { id: spec.id, kind: 'mh', source: spec.dir, licence: `${licence} (${author}, MakeHuman community assets)`, scales, tex: T, maps: Object.keys(sizes).filter((k) => (sizes as any)[k] > 0), joints: {} };
+  const blob = writeContainer(meta, { ref: R, w: W, off: O, uv: Uint16Array.from(uv.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 65535))), idx: n < 65536 ? Uint16Array.from(idx) : Uint32Array.from(idx), hide: Uint16Array.from(hide) });
+  fs.writeFileSync(path.join(OUT, `${spec.id}.bin`), blob);
+  const total = blob.length + sizes.c + sizes.n + sizes.r;
+  console.log(spec.id.padEnd(18), spec.dir.padEnd(34), licence.padEnd(10), 'verts', n, 'tris', idx.length / 3, 'dropped faces', dropped, 'hides', hide.length, 'KB', (total / 1024).toFixed(0), sizes);
+  return { id: spec.id, source: spec.dir, kind: 'mh', licence, author, bytes: total, tris: idx.length / 3 };
+}
+
+const specs = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'mhg_specs.json'), 'utf8')) as Spec[];
+const idxFile = path.join(OUT, 'index.json');
+const prev = fs.existsSync(idxFile) ? JSON.parse(fs.readFileSync(idxFile, 'utf8')).garments : [];
+const done = specs.filter((s) => !only || only.includes(s.id)).map(build);
+fs.writeFileSync(idxFile, JSON.stringify({ licence: 'Rocketbox: MIT; MakeHuman community: per garment (CC0 / CC-BY, see docs/licenses/ASSETS.md)', garments: [...prev.filter((h: any) => !done.some((x) => x.id === h.id)), ...done] }, null, 1));

@@ -13,7 +13,7 @@ import { SkinNodeMaterial } from './skinLighting';
 import {
   attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If, uniform,
   mx_noise_float, mx_worley_noise_float, bumpMap, max, min, floor, dot, length, clamp, atan, pow, normalize, normalMap, normalView, fwidth, positionViewDirection, log2,
-  dFdx, dFdy, positionView, cameraViewMatrix, vec4, sqrt,
+  dFdx, dFdy, positionView, cameraViewMatrix, vec4, sqrt, normalViewGeometry,
 } from 'three/tsl';
 
 /** Global character look controls (heat drives sweat; set by the engine's weather/time). */
@@ -334,12 +334,21 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     // colour darkened (it is the shadowed root layer), salt-and-pepper by the hair's grey, a fine
     // combed streak along the head so it never reads as a flat cap between cards
     const streak = mx_noise_float(vec3(uvA.x.mul(420), uvA.y.mul(40), 2)).mul(0.5).add(0.5);
-    const scalpCol = mix(cA.mul(0.42), vec3(0.6, 0.58, 0.55), m1.z.mul(greyShell).mul(0.8)).mul(mix(0.75, 1.15, streak));
+    // close to the hair's own colour (gaps between strands must not read as dark streaks on grey hair)
+    const scalpCol = mix(cA.mul(0.62), vec3(0.56, 0.54, 0.51), m1.z.mul(0.85)).mul(mix(0.82, 1.1, streak));
     const faceCol = mix(faceCol0, scalpCol, m0.z.mul(0.96));
     const dbgRB = typeof location !== 'undefined' && location.search.includes('rbdbg');
-    m.colorNode = isFace.select(dbgRB ? vec3(1, 0, 1) : faceCol, m.colorNode as any) as any;
+    // pomade clumps the hair into smooth combed ribbons: far less strand-to-strand contrast
+    const cardColPom = mix(cA.mul(0.72), cB, cv.mul(0.45).add(h.mul(0.2))).mul(mix(0.86, 1.08, strand)).mul(st.g.mul(0.15).add(0.85));
+    // salt-and-pepper blended, not per-strand binary (combed pomaded strands lie together; the 0/1 mix read as noise)
+    const greyPom = m1.z.mul(mix(sub.equal(4).select(greyCard, greyShell), float(0.62), 0.6));
+    const hairColPom = mix(sub.equal(4).select(cardColPom, shellCol), vec3(0.72, 0.7, 0.67), greyPom);
+    const covDbg = typeof location !== 'undefined' && location.search.includes('covdbg');
+    m.colorNode = isFace.select(dbgRB ? vec3(1, 0, 1) : covDbg ? vec3(m0.z, 0.1, 0.1) : faceCol, (covDbg ? vec3(0.1, 0.4, 0.1) : rb.pomade ? hairColPom : m.colorNode) as any) as any;
     m.opacityNode = isFace.select(float(1), m.opacityNode as any) as any;
-    m.normalNode = isFace.select(normalMap(tex2D(rb.normal, uvA)), normalView);
+    // cards keep the hair volume's radial normal on both sides (normalView flips on back faces: the
+    // far side of a double-sided card lit dark, as streaks)
+    m.normalNode = isFace.select(normalMap(tex2D(rb.normal, uvA)), normalViewGeometry);
     // strands: an anisotropic highlight stretched across the strand (Kajiya-Kay-like, along uv.y =
     // root to tip). Pomaded hair is glossier: lower roughness, stronger and tighter highlight.
     const pom = !!rb.pomade;
@@ -361,6 +370,7 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     m.specularIntensityNode = isFace.select(mix(float(0.5), float(pom ? 0.55 : 0.35), m0.z), float(pom ? 0.75 : 0.4));
     return m;
   }
+  m.normalNode = normalViewGeometry;
   m.roughnessNode = float(0.62);
   m.sheenNode = cA.mul(0.6).add(0.03);
   m.sheenRoughnessNode = float(0.35);
