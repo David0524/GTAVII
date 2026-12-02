@@ -23,6 +23,7 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 | Microsoft Rocketbox (adult clothed bodies, Professions/Business_*) | MIT | same repo LICENSE.md; notice shipped in `public/characters/rbg/LICENSE-Rocketbox.md` | garment-pipeline prototype (`public/characters/rbg/{nick_suit,teddy_suit,delphine_coat}`, built by `tools/characters/build-rb-garments.ts`); hands and bare skin dropped, textures recoloured. Adults only: the Children folder is never read |
 | MakeHuman community clothes: MargaretToigo "suits01" pack (`toigo_male_suit_3`, `toigo_male_double-breasted_suit`, others downloaded for evaluation) | CC0 | each .mhclo header: "# license CC0" (read 2026-12-02); pack zip files.makehumancommunity.org/asset_packs/suits01/suits01_cc0.zip | garment-pipeline prototype (`mh_nick_suit`, `mh_teddy_suit`, `tools/characters/build-mh-garments.ts`) |
 | MakeHuman community clothes: punkduck "Winter coat" (dress03 pack) | CC BY 3.0 (attribution: punkduck) | .mhclo header "# author punkduck / # license CC BY 3.0" (read 2026-12-02); files.makehumancommunity.org/asset_packs/dress03/dress03_cc-by.zip | garment-pipeline prototype (`mh_delphine_coat`); credit line required if shipped |
+| Microsoft Rocketbox mocap (Assets/Animations, `all_animations_max_motextr_static`) | MIT | same repo LICENSE.md; notice in `public/characters/rbg/LICENSE-Rocketbox.md` | ambient clips `rb_*` in `public/characters/anims.bin` (tools/characters/build-anims.ts), adult clips only |
 
 ### Approved to adopt (passes the gate)
 
@@ -33,6 +34,8 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 | ACCAD Open Motion Project files | CC BY 3.0 | accad.osu.edu motion-lab system-data page | supplementary mocap; credit required |
 
 ### To verify before use
+
+- Quaternius Universal Base Characters (free Standard pack, evaluated 2026-12-02): `License_Standard.txt` says "CC0 1.0 Universal"; quaternius.com/license.html adds a clause against redistributing the assets as a standalone pack. Not adopted (stylised hair); this needs a read before any use.
 
 | Asset | Status |
 |---|---|

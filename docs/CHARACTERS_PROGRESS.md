@@ -1333,3 +1333,33 @@ Each lead has a medium shot of all three plus a three-quarter close-up of each. 
 - Deformation in motion is not yet verified (`walk=` treadmill added); the shots are idle poses.
 - KTX2 not built for garments.
 - Crowd archetypes not migrated.
+
+### Add-ons folded into the comparison (oversight, after the Sete Colinas brief) — shot 60
+
+**Rocketbox mocap (MIT).**
+- The library has about 157 distinct clips, each exported three ways: in place, xy root motion, xyz root motion (471 FBX). Male and female sets.
+- Clips include:
+  - sitting at a chair or table (idle variants);
+  - phone, newspaper, umbrella, drink, documents, take_picture;
+  - knock on a door, try a door inwards or outwards;
+  - many conversation gestures, idles and drunk idles.
+- `tools/characters/build-anims.ts` now has a Biped source adapter (bones mapped by name). The bind pose comes from a real avatar's figure pose, because a clip file's own rest is just a frame of the take. The pelvis offset is measured from the ground, because the Biped root sits at the pelvis.
+- Seven ambient clips were added as `rb_*`:
+  - rb_sit_chair_idle, rb_phone_talk, rb_knock_door, rb_newspaper_idle, rb_umbrella_idle, rb_drink, rb_idle_neutral.
+  - Each is cropped to its first 12 s.
+  - Together they add about 1.0 MB to anims.bin (1.08 → 2.08 MiB). Before shipping more clips: lower fps or quantise further, and load ambient clips lazily.
+- All seven retarget cleanly onto our rig (shot 60, top row).
+- "Cell phone" is anachronistic for 1974. It becomes a payphone-handset gesture or is cut.
+- The MakeHuman suit deforms cleanly through these poses and a treadmill walk. That is a visual check, not a measured one.
+
+**Subdivide and decimate (the peer game's recipe), Rocketbox suits** (`subdiv: 0.8` in `rbg_specs.json`; `nick_suit_sd`, `teddy_suit_sd`):
+- One step of Loop subdivision on the welded topology, with UV seams and open boundaries kept.
+- Then meshoptimizer down to 80%.
+- Result: 2.4k → 7.6k tris (Nick) and 2.6k → 8.3k tris (Teddy), with 0.7 mm maximum decimation error.
+- Shoulders and sleeves round off visibly. Loop shrinks the mesh slightly, which reads as a little slimmer.
+- Download +110 KB per garment.
+
+**Quaternius Universal Base Characters** (free Standard pack):
+- Licence: CC0 per its `License_Standard.txt`. quaternius.com/license.html adds a no-standalone-redistribution clause, so it needs a legal read if we ship it.
+- The hair, brow and beard meshes are 830–3,284 tris each, opaque and on a UE-style skeleton. They are stylised clumps, not strand cards.
+- Verdict: wrong look for our realistic leads, and no better than our generated cards plus scalp shells. At most a far-LOD silhouette proxy. Not adopted; nothing shipped.

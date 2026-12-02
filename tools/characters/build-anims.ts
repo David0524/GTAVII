@@ -18,6 +18,9 @@ import { RAW } from './sources.ts';
 import { writeContainer, readContainer, formatReady } from '../../src/characters/format.ts';
 import { JOINTS, JOINT_INDEX, NUM_JOINTS, primaryChild } from '../../src/characters/rig.ts';
 await formatReady(); // meshopt-coded index blobs
+(globalThis as any).document ??= { createElementNS: () => ({ style: {}, addEventListener() {}, removeEventListener() {} }) };
+(globalThis as any).window ??= globalThis; (globalThis as any).self ??= globalThis;
+(globalThis as any).__FBXLoader = (await import('three/examples/jsm/loaders/FBXLoader.js')).FBXLoader;
 
 const OUT = path.resolve(import.meta.dirname, '../../public/characters');
 const FPS = 30;
@@ -40,7 +43,7 @@ const restMin = Math.min(...rest.map((p) => p.y));
 const ourPelvisH = rest[JOINT_INDEX.pelvis].y - restMin;
 
 // --- source skeleton ---------------------------------------------------------------------------
-interface Src { glb: Glb; nodes: THREE.Object3D[]; byName: Map<string, number>; bindWorld: THREE.Matrix4[] }
+interface Src { glb: Glb; nodes: THREE.Object3D[]; byName: Map<string, number>; bindWorld: THREE.Matrix4[]; /** world matrices at time t (indexed like nodes / byName) */ pose?: (anim: any, t: number) => THREE.Matrix4[] }
 function loadSrc(file: string): Src {
   const glb = readGlb(fs.readFileSync(path.join(RAW, file)));
   const nodes = glb.json.nodes.map((n: any) => {
@@ -156,28 +159,82 @@ function clipPose(src: Src, anim: any, t: number): THREE.Matrix4[] {
 }
 const clipDuration = (g: Glb, anim: any) => Math.max(...anim.samplers.map((s: any) => g.json.accessors[s.input].max[0]));
 
+
+// --- Microsoft Rocketbox mocap (MIT; Assets/Animations, adults only) -----------------------------
+// Skeleton-only FBX files on the 3ds Max Biped; the "static" export has the root motion removed
+// (in place), which is what our engine wants (its controller owns position).
+const RB_REPO = process.env.RB_REPO ?? '/home/user/microsoft/microsoft-rocketbox';
+const RB_CLIPS: Record<string, string> = {
+  rb_sit_chair_idle: 'm_sit_chair_idle_neutral_01', rb_phone_talk: 'm_cell_phone_talk_01', rb_knock_door: 'm_knock_door',
+  rb_newspaper_idle: 'm_newspaper_hand_idle', rb_umbrella_idle: 'm_umbrella_idle_01', rb_drink: 'm_drink_drinking', rb_idle_neutral: 'm_idle_neutral_01',
+};
+const BIPED_OF: Record<string, string> = {
+  root: 'Bip01', pelvis: 'Pelvis', spine_01: 'Spine', spine_02: 'Spine1', spine_03: 'Spine2', neck_01: 'Neck', Head: 'Head',
+};
+for (const [s, S] of [['l', 'L'], ['r', 'R']]) {
+  Object.assign(BIPED_OF, { [`clavicle_${s}`]: `${S}_Clavicle`, [`upperarm_${s}`]: `${S}_UpperArm`, [`lowerarm_${s}`]: `${S}_Forearm`, [`hand_${s}`]: `${S}_Hand`,
+    [`thigh_${s}`]: `${S}_Thigh`, [`calf_${s}`]: `${S}_Calf`, [`foot_${s}`]: `${S}_Foot`, [`ball_${s}`]: `${S}_Toe0`, [`ball_leaf_${s}`]: `${S}_Toe0Nub` });
+  ['thumb', 'index', 'middle', 'ring', 'pinky'].forEach((f, n) => Object.assign(BIPED_OF, { [`${f}_01_${s}`]: `${S}_Finger${n}`, [`${f}_02_${s}`]: `${S}_Finger${n}1`, [`${f}_03_${s}`]: `${S}_Finger${n}2`, [`${f}_04_leaf_${s}`]: `${S}_Finger${n}Nub` }));
+}
+let FBX: any = null;
+const RB_MAX_S = 12;
+let RB_BIND: (THREE.Matrix4 | null)[] | null = null;
+function loadRbClip(name: string, file: string): { src: Src; rm: null; anims: Map<string, any> } {
+  if (!FBX) {
+    (globalThis as any).document ??= { createElementNS: () => ({ style: {}, addEventListener() {}, removeEventListener() {} }) };
+    (globalThis as any).window ??= globalThis; (globalThis as any).self ??= globalThis;
+    FBX = (globalThis as any).__FBXLoader;
+  }
+  const f = path.join(RB_REPO, 'Assets/Animations/all_animations_max_motextr_static', `${file}.max.fbx`);
+  const buf = fs.readFileSync(f);
+  const g = new FBX().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length), '');
+  const ours = Object.keys(BIPED_OF);
+  const objs = ours.map((o) => g.getObjectByName(`Bip01_${BIPED_OF[o]}`.replace('Bip01_Bip01', 'Bip01')) ?? null);
+  const missing = ours.filter((_, i) => !objs[i]); if (missing.length) console.warn(name, 'missing biped bones', missing.join(' '));
+  // bind = the Biped figure pose of a real avatar (the clip file's own rest is just a frame of the take)
+  RB_BIND ??= (() => {
+    const ab = fs.readFileSync(path.join(RB_REPO, 'Assets/Avatars/Professions/Business_Male_02/Export/Business_Male_02.fbx'));
+    THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as any;
+    const av = new FBX().parse(ab.buffer.slice(ab.byteOffset, ab.byteOffset + ab.length), ''); av.updateMatrixWorld(true);
+    return ours.map((o) => { const b = av.getObjectByName(`Bip01_${BIPED_OF[o]}`.replace('Bip01_Bip01', 'Bip01')); return b ? b.matrixWorld.clone() : null; });
+  })();
+  g.updateMatrixWorld(true);
+  const bindWorld = objs.map((o: any, i: number) => RB_BIND![i] ?? (o ? o.matrixWorld.clone() : new THREE.Matrix4()));
+  const clip = g.animations[0];
+  const mixer = new THREE.AnimationMixer(g); const act = mixer.clipAction(clip); act.play();
+  const anim = { name, duration: Math.min(clip.duration, RB_MAX_S) }; // long mocap takes: the first 12 s (a full gesture cycle) is enough for an ambient loop
+  const src: Src = { glb: null as unknown as Glb, nodes: objs, byName: new Map(ours.map((o, i) => [o, i])), bindWorld,
+    pose: (_a: any, t: number) => { mixer.setTime(t); g.updateMatrixWorld(true); return objs.map((o: any) => (o ? o.matrixWorld.clone() : new THREE.Matrix4())); } };
+  return { src, rm: null, anims: new Map([[name, anim]]) };
+}
+
 // --- main ----------------------------------------------------------------------------------------
 const clipsMeta: any[] = [];
 const rotBlobs: Int16Array[] = [], pelvisBlobs: Float32Array[] = [];
-for (const [file, names] of Object.entries(CLIPS)) {
+const sources: [string, string[], () => { src: Src; rm: Src | null; anims: Map<string, any> }][] = Object.entries(CLIPS).map(([file, names]) => [file, names, () => {
   const src = loadSrc(file);
-  const rm = loadSrc(file.replace('.glb', '_RM.glb'));
+  return { src, rm: loadSrc(file.replace('.glb', '_RM.glb')), anims: new Map(src.glb.json.animations.map((a: any) => [a.name, a])) };
+}]);
+// Microsoft Rocketbox mocap (MIT): one Biped clip per FBX, mapped onto our joint names (rocketbox.ts below)
+if (!process.argv.includes('--no-rb')) for (const [name, file] of Object.entries(RB_CLIPS)) sources.push([`rb:${file}`, [name], () => loadRbClip(name, file)]);
+for (const [file, names, load] of sources) {
+  const { src, rm, anims } = load();
   const A = frames(src);
   const Ainv = A.map((q) => q.clone().invert());
   const bindRot = JOINTS.map((_, j) => { const n = srcName(j); return n ? rotOf(src.bindWorld[src.byName.get(n)!]) : new THREE.Quaternion(); });
   const bindRotInv = bindRot.map((q) => q.clone().invert());
   const srcPelvisH = posOf(src.bindWorld[src.byName.get('pelvis')!]).y;
   for (const name of names) {
-    const anim = src.glb.json.animations.find((a: any) => a.name === name);
+    const anim = anims.get(name);
     if (!anim) { console.warn('missing clip', name); continue; }
-    const dur = clipDuration(src.glb, anim);
+    const dur = src.pose ? anim.duration : clipDuration(src.glb, anim);
     const frames = Math.max(2, Math.round(dur * FPS) + 1);
     const rot = new Int16Array(frames * NUM_JOINTS * 4);
     const pel = new Float32Array(frames * 3);
     const world: THREE.Quaternion[] = [];
     for (let f = 0; f < frames; f++) {
       const t = Math.min(dur, f / FPS);
-      const W = clipPose(src, anim, t);
+      const W = src.pose ? src.pose(anim, t) : clipPose(src, anim, t);
       for (let j = 0; j < NUM_JOINTS; j++) {
         const n = srcName(j);
         let q: THREE.Quaternion;
@@ -194,16 +251,18 @@ for (const [file, names] of Object.entries(CLIPS)) {
         rot[o] = Math.round(local.x * 32767); rot[o + 1] = Math.round(local.y * 32767); rot[o + 2] = Math.round(local.z * 32767); rot[o + 3] = Math.round(local.w * 32767);
       }
       // pelvis position relative to the root, scaled to our proportions
-      const pp = posOf(W[src.byName.get('pelvis')!]).sub(posOf(W[src.byName.get('root')!]));
+      // (horizontal only: Quaternius' root sits on the ground, the Biped's Bip01 sits at the pelvis)
+      const rp = posOf(W[src.byName.get('root')!]); rp.y = 0;
+      const pp = posOf(W[src.byName.get('pelvis')!]).sub(rp);
       const s = ourPelvisH / srcPelvisH;
       pel[f * 3] = pp.x * s; pel[f * 3 + 1] = pp.y * s; pel[f * 3 + 2] = pp.z * s;
     }
     // root motion + foot contacts from the RM variant
-    const rmAnim = rm.glb.json.animations.find((a: any) => a.name === name);
+    const rmAnim = rm ? rm.glb.json.animations.find((a: any) => a.name === name) : null;
     let speed = 0, travel = [0, 0, 0];
     const contacts: Record<string, [number, number][]> = { l: [], r: [] };
     if (rmAnim) {
-      const W0 = clipPose(rm, rmAnim, 0), W1 = clipPose(rm, rmAnim, dur);
+      const W0 = clipPose(rm!, rmAnim, 0), W1 = clipPose(rm!, rmAnim, dur);
       const r0 = posOf(W0[rm.byName.get('root')!]), r1 = posOf(W1[rm.byName.get('root')!]);
       travel = [r1.x - r0.x, r1.y - r0.y, r1.z - r0.z].map((x) => x * (ourPelvisH / srcPelvisH));
       speed = Math.hypot(travel[0], travel[2]) / Math.max(dur, 1e-3);
@@ -212,8 +271,8 @@ for (const [file, names] of Object.entries(CLIPS)) {
         const N = 48; const ys: number[] = [], vs: number[] = [];
         let prev: THREE.Vector3 | null = null;
         for (let k = 0; k <= N; k++) {
-          const W = clipPose(rm, rmAnim, (k / N) * dur);
-          const p = posOf(W[rm.byName.get(`ball_${side}`)!]).add(posOf(W[rm.byName.get(`foot_${side}`)!])).multiplyScalar(0.5);
+          const W = clipPose(rm!, rmAnim, (k / N) * dur);
+          const p = posOf(W[rm!.byName.get(`ball_${side}`)!]).add(posOf(W[rm!.byName.get(`foot_${side}`)!])).multiplyScalar(0.5);
           ys.push(p.y); vs.push(prev ? p.distanceTo(prev) / (dur / N) : 0); prev = p;
         }
         vs[0] = vs[1];
@@ -226,13 +285,13 @@ for (const [file, names] of Object.entries(CLIPS)) {
         }
       }
     }
-    clipsMeta.push({ name, file, duration: dur, frames, fps: FPS, loop: /_Loop$/.test(name), speed: +speed.toFixed(3), travel: travel.map((x) => +x.toFixed(3)), contacts });
+    clipsMeta.push({ name, file, duration: dur, frames, fps: FPS, loop: /_Loop$/.test(name) || /^rb_.*(idle|sit|breathe|talk|listen)/.test(name), speed: +speed.toFixed(3), travel: travel.map((x) => +x.toFixed(3)), contacts });
     rotBlobs.push(rot); pelvisBlobs.push(pel);
     console.log(name.padEnd(24), `${dur.toFixed(2)}s`, `speed ${speed.toFixed(2)} m/s`, 'contacts', JSON.stringify(contacts));
   }
 }
 const blobs: Record<string, ArrayBufferView> = {};
 clipsMeta.forEach((_c, i) => { blobs[`rot_${i}`] = rotBlobs[i]; blobs[`pel_${i}`] = pelvisBlobs[i]; });
-const bin = writeContainer({ version: 1, source: 'Quaternius Universal Animation Library 1+2 (CC0), retargeted', numJoints: NUM_JOINTS, restPelvisHeight: ourPelvisH, clips: clipsMeta }, blobs);
+const bin = writeContainer({ version: 1, source: 'Quaternius Universal Animation Library 1+2 (CC0) and Microsoft Rocketbox mocap (MIT), retargeted', numJoints: NUM_JOINTS, restPelvisHeight: ourPelvisH, clips: clipsMeta }, blobs);
 fs.writeFileSync(path.join(OUT, 'anims.bin'), bin);
 console.log('wrote anims.bin', (bin.length / 1048576).toFixed(2), 'MiB', clipsMeta.length, 'clips');

@@ -1,5 +1,5 @@
 {
- "licence": "Rocketbox: MIT; MakeHuman community: per garment (CC0 / CC-BY, see docs/licenses/ASSETS.md)",
+ "licence": "MIT (Microsoft Rocketbox); see LICENSE-Rocketbox.md",
  "garments": [
   {
    "id": "nick_suit",
@@ -45,6 +45,18 @@
    "author": "punkduck",
    "bytes": 259944,
    "tris": 7400
+  },
+  {
+   "id": "nick_suit_sd",
+   "source": "Business_Male_02",
+   "bytes": 330222,
+   "tris": 7576
+  },
+  {
+   "id": "teddy_suit_sd",
+   "source": "Business_Male_03",
+   "bytes": 339456,
+   "tris": 8294
   }
  ]
 }
