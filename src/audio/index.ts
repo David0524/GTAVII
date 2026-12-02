@@ -158,7 +158,7 @@ export class AudioSystem {
     }
     this.vm.hrtfLatency = await measureHrtfLatency(this.runtime.ctx.sampleRate); this.loadStats.hrtfLatencyMs = +(this.vm.hrtfLatency * 1000).toFixed(2);
     await this.bank.init();
-    await Promise.all([this.bank.loadGroup('boot'), this.bank.loadGroup('power'), this.bank.loadGroup('traffic'), this.bank.loadGroup('movement'), this.bank.loadGroup('combat')]);
+    await Promise.all([this.bank.loadGroup('boot'), this.bank.loadGroup('power'), this.bank.loadGroup('traffic'), this.bank.loadGroup('movement'), this.bank.loadGroup('combat'), this.bank.loadGroup('district')]);
     this.ambience = new Ambience(this.env, REGION, this.radio.system);
     this.footsteps = new Footsteps(this.env, this.ambience.subway.gratings);
     this.gunfire = new Gunfire(this.env, (db) => this.mixer.hdr(db));
@@ -192,7 +192,7 @@ export class AudioSystem {
       this.canyonT = 0.1;
       const s = this.canyon.analyze(listener.position[0], listener.position[2]);
       const I = this.interior;
-      if (I.kind && I.blend > 0) this.mixer.setReverb(lerpReverb(this.canyon.toReverb(s), interiorReverb(I.kind, I.volume), I.blend), 0.15);
+      if (I.kind && I.blend > 0) this.mixer.setReverb(lerpReverb(this.canyon.toReverb(s), interiorReverb(this.roomTone?.reverbKind ?? I.kind, I.volume), I.blend), 0.15);
       else this.mixer.setReverb(this.canyon.toReverb(s), 0.5);
     }
     if ((this.preloadT -= dt) <= 0) { this.preloadT = 2; this.preload(); }
@@ -258,7 +258,7 @@ export class AudioSystem {
    * Interior acoustics. `blend` (0..1) lets the engine fade through a doorway: 0 = still the street,
    * 1 = inside (default 1 when kind is set). `roomVolume` (m^3) scales the room's reverb.
    */
-  setInterior(kind: string | null, opts: { blend?: number; roomVolume?: number } = {}) {
+  setInterior(kind: string | null, opts: { blend?: number; roomVolume?: number; /** Interior content id (heroes have their own room tone). */ id?: string } = {}) {
     const env = this.env; if (!env) return;
     const blend = kind ? Math.max(0, Math.min(1, opts.blend ?? 1)) : 0;
     this.interior = { kind, blend, volume: opts.roomVolume };
@@ -267,7 +267,7 @@ export class AudioSystem {
     const a = outdoor ? 0 : blend;
     this.mixer.setExterior(a);
     this.vm.insideGain = 1 - 0.7 * a; this.vm.insideLp = 20000 * Math.pow(700 / 20000, a);
-    this.roomTone?.set(kind, blend);
+    this.roomTone?.set(kind, blend, opts.id ?? null);
     if (kind) void this.bank.loadGroup('interior');
     this.canyonT = 0; // re-blend the reverb now
   }
@@ -395,7 +395,7 @@ export class AudioSystem {
     if (!buf) { const g = Object.entries(GROUPS).find(([, f]) => f.includes(family))?.[0]; if (g) void this.bank.loadGroup(g); return null; }
     const rate = o.rate ?? 1; const cat = o.category ?? (family.startsWith('ui.') ? 'ui' : 'impact');
     const bus = o.bus ?? (cat === 'ui' ? 'ui' : AMBIENT_CATS.has(cat) ? 'ambience' : 'sfx');
-    return this.vm.play({ name: family, bus, category: cat, priority: o.priority ?? (cat === 'ui' ? 10 : 5), gain: (o.gain ?? 1) * this.bank.gainOf(family), at: o.at, vel: o.vel, doppler: o.doppler, occlude: o.occlude ?? !!o.at, wet: o.wet, delay: o.delay,
+    return this.vm.play({ name: family, bus, category: cat, priority: o.priority ?? (cat === 'ui' ? 10 : 5), gain: (o.gain ?? 1) * this.bank.gainOf(family), at: o.at, vel: o.vel, doppler: o.doppler, occlude: o.occlude ?? !!o.at, wet: o.wet, delay: o.delay, room: o.room,
       duration: buf.duration / rate, resumable: true, pinned: cat === 'ui', build: (ctx) => bufferSource(ctx, buf, { rate }) });
   }
 
@@ -422,7 +422,7 @@ export class AudioSystem {
   get stats() {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 },
-      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, vehicles: this.vehicles?.stats, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
+      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
       dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };

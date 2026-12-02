@@ -170,3 +170,10 @@ engine branch. Format: `## From <team>: N. Title` with what, why and the fallbac
 - **Why:** audio plays narrative's overheard foreshadowing near each quest's place before discovery, and the after-lines once it resolves.
 - **Fallback:** without calls, every quest counts as 'before'. The lines keep playing (with 5-minute cooldowns) even after the player has met the quest.
 
+## From audio: 16. Pass the interior id with the kind
+- **What:**
+  - In main.ts's interior hand-off, call `audioGlue.interior(kind, roomVolume, interiorId)`.
+  - In AudioGlue, pass it on as `audio.setInterior(kind, { roomVolume, id: interiorId })`. `interiorId` is the `inside()` result's `interiorId` (content/interiors.json ids for heroes).
+- **Why:** heroes all have kind `hero`. With the id, the Arden bar, the Varelas vault, the concourses, the Teletrack and the rest each get their own room tone and reverb.
+- **Fallback:** without the id, a hero plays as a generic interior.
+

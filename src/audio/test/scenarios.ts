@@ -72,4 +72,20 @@ export const SCENARIOS: Scenario[] = [
   { id: 'foreshadow_29th', title: 'W 29th St toward 8th Ave, Monday 6 p.m., side-quest foreshadowing', clock: { minutes: 18 * 60, date: '1974-06-24' }, weather: 'clear', traffic: 0.6, peds: 0.6, extra: true,
     start: (m) => ({ x: m.x('8th Avenue') + 70, z: m.z(29) + 8, dx: -1, dz: 0 }), walk: 1.2,
     events: [{ t: 30, play: 'quest:mission.side_pigeon_commodore:after' }] },
+  // Ambience by block and time (tools/audio/ambience-check.ts).
+  { id: 'garment_dawn', title: 'W 37th St between 7th and 8th, Wednesday 6:40 a.m.', clock: { minutes: 6 * 60 + 40, date: '1974-06-26' }, weather: 'clear', traffic: 0.5, peds: 0.4, extra: true,
+    start: (m) => ({ x: (m.x('7th Avenue') + m.x('8th Avenue')) / 2, z: m.z(37) + 8.5, dx: 1, dz: 0 }), walk: 1.2 },
+  { id: 'deuce_night', title: 'W 42nd St between 7th and 8th, Saturday 11:10 p.m.', clock: { minutes: 23 * 60 + 10, date: '1974-06-22' }, weather: 'clear', traffic: 0.6, peds: 0.7, extra: true,
+    start: (m) => ({ x: (m.x('7th Avenue') + m.x('8th Avenue')) / 2, z: m.z(42) + 9, dx: 1, dz: 0 }), walk: 1.2 },
+  { id: 'bryant_edge', title: 'Bryant Park edge at 6th Ave, Tuesday 1 p.m.', clock: { minutes: 13 * 60, date: '1974-06-25' }, weather: 'clear', traffic: 0.8, peds: 0.8, extra: true,
+    start: (m) => ({ x: m.x('6th Avenue') + 14, z: (m.z(40) + m.z(42)) / 2, dx: 0, dz: 1 }), walk: 1.2 },
+  { id: 'avenue_2pm', title: '7th Ave at W 30th St, Tuesday 2 p.m.', clock: { minutes: 14 * 60, date: '1974-06-25' }, weather: 'clear', traffic: 0.8, peds: 0.7, extra: true,
+    start: (m) => ({ x: m.x('7th Avenue') + 13, z: (m.z(30) + m.z(31)) / 2, dx: 0, dz: 1 }), walk: 1.2 },
+  { id: 'side_2pm', title: 'W 30th St between 7th and 8th, Tuesday 2 p.m.', clock: { minutes: 14 * 60, date: '1974-06-25' }, weather: 'clear', traffic: 0.8, peds: 0.7, extra: true,
+    start: (m) => ({ x: (m.x('7th Avenue') + m.x('8th Avenue')) / 2, z: m.z(30) + 8.5, dx: 1, dz: 0 }), walk: 1.2 },
+  // Walks across district edges (stepping check): into the Garment District at dawn, into the Deuce at night.
+  { id: 'walk_into_garment', title: '7th Ave north across W 34th St into the Garment District, 6:40 a.m.', clock: { minutes: 6 * 60 + 40, date: '1974-06-26' }, weather: 'clear', traffic: 0.5, peds: 0.4, extra: true,
+    start: (m) => ({ x: m.x('7th Avenue') + 13, z: m.z(33) - 10, dx: 0, dz: -1 }), walk: 2.0 },
+  { id: 'walk_into_deuce', title: '7th Ave north across W 42nd St into the Deuce, 11:10 p.m.', clock: { minutes: 23 * 60 + 10, date: '1974-06-22' }, weather: 'clear', traffic: 0.6, peds: 0.7, extra: true,
+    start: (m) => ({ x: m.x('7th Avenue') - 13, z: m.z(41) - 10, dx: 0, dz: -1 }), walk: 2.0 },
 ];

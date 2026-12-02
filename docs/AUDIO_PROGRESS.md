@@ -257,6 +257,53 @@ Freesound (CC0 / CC-BY) and Sonniss GDC sounds are allowed through the gate. I'd
 is weakest (cloth and body foley, crowd close-ups, gunfire transients), reading each licence first and adding a row
 before any file lands. BBC Sound Effects is out (non-commercial).
 
+## Ambience by block and time (2026-12-02)
+- **District beds (`ambience.ts` `districtBeds`):** self-made loops placed in the canyon as line sources (crowd curve):
+  - Garment District at dawn: delivery trucks idling at the docks; weekdays 5–10 a.m., strongest 6–8, with the carts and dock plates already there;
+  - the Deuce (and Eighth Ave) at night: arcade doorways (pinball bells, relays, chimes) with the marquee hum;
+  - the park edge: leaves in the plane trees, swelling with the wind.
+
+  Weights come from the soft district rectangles (40–60 m edges), smoothed at 4 Hz. Avenue vs side street was already distinct (roar brightness, traffic sectors, crowd).
+- **Room tones (`roomRecipes.ts`):** recipes for all 31 of interiors' kinds and narrative's kinds. Each is continuous layers (AC, mains hum, machine textures, walla) plus signature one-shots:
+  - register bells, split-flap boards, typewriters, teleprinters, billiard clicks;
+  - air ratchets, clippers, the key machine, a public-address chime;
+  - all self-made, logged.
+
+  Heroes override by id: the Arden lobby bar, the Varelas vault (cold-storage compressor) and office, the Herald Square lunch counter, Penn and Grand Central concourses, the Teletrack, the Ticker bureau, the Commodore's roof and others. The concourse has its own 4.5 s reverb. Interiors' generic kinds also got reverb profiles.
+  - Needs the engine to pass the interior id: `setInterior(kind, { id })` (ENGINE_REQUESTS 16). Without it, heroes play as their kind.
+- **Fixed while measuring:**
+  - room tones were going through the "muffled street from indoors" filter, so every interior measured the same. A `room` voice flag and a mixer room input now bypass it.
+  - the dock and arcade beds sat 16 dB under traffic as point sources. They're now line sources, raised to carry.
+- **Check (`npx tsx tools/audio/ambience-check.ts`, ambience bus only):**
+  - 12 beds (5 exterior, the concourse, 6 interiors); every pair ≥ 2 dB apart in profile, level and fluctuation; closest pair 2.4 dB.
+  - Walks across W 34th St into the Garment District at dawn and across W 42nd into the Deuce at night: weights change ≤ 2.4% of their range per 0.25 s, so crossfades over ≥ 10 s.
+  - Bed level never jumps more than it does standing still (1.3 / 2.1 dB vs 1.7 / 1.5 dB).
+  - Main suite: sessions −15.92 / −22.75 LUFS (eighth_rain +0.5 LU from the arcade doorways on Eighth Ave at night); Herald p95 0.9 ms.
+```
+1. beds (ambience bus only, 20 s each)
+  Garment District, 6:40 a.m.     -15.2 dB  fluct  0.9 dB     0  -3  -4  -2  -7 -13 -17 -23  {"idle":3.2,"arcade":0,"leaves":0}
+  the Deuce, 11:10 p.m.           -15.2 dB  fluct  1.0 dB    -8  -5  -4   0  -3  -4 -10 -18  {"idle":0,"arcade":2.776,"leaves":0}
+  Bryant Park edge, 1 p.m.        -18.4 dB  fluct  1.1 dB    -3  -2  -1   0  -4  -9 -11 -16  {"idle":0,"arcade":0,"leaves":0.642}
+  7th Ave (avenue), 2 p.m.        -14.8 dB  fluct  0.8 dB    -2  -0   0  -0  -5 -12 -17 -23  {"idle":0,"arcade":0,"leaves":0}
+  W 30th St (side street), 2 p.m.  -17.2 dB  fluct  0.7 dB    -4  -3  -3   0  -4  -9 -14 -19  {"idle":0,"arcade":0,"leaves":0}
+  Grand Central concourse         -26.2 dB  fluct  1.1 dB    -7  -6  -3   0  -4  -8 -12 -17  {"idle":0,"arcade":0,"leaves":0}
+  Arden lobby bar (Rita's)        -27.9 dB  fluct  1.2 dB    -6  -4  -3   0  -4 -10 -15 -20  {"idle":0,"arcade":2.776,"leaves":0}
+  Varelas cold-storage vault      -25.1 dB  fluct  1.1 dB    -1   0  -5  -7 -12 -18 -24 -31  {"idle":0,"arcade":0,"leaves":0}
+  a diner (kind)                  -25.1 dB  fluct  0.5 dB    -4   0  -0  -0  -4  -9 -11 -15  {"idle":0,"arcade":0,"leaves":0}
+  a precinct (kind)               -23.6 dB  fluct  1.0 dB    -3   0  -2  -3  -5  -9 -12 -18  {"idle":0,"arcade":0,"leaves":0}
+  a garage (kind)                 -29.4 dB  fluct  1.4 dB     0  -0  -2  -1  -7 -11 -15 -21  {"idle":0,"arcade":0,"leaves":0}
+  a pool hall (kind)              -26.8 dB  fluct  0.6 dB    -2   0  -2  -1  -7 -13 -15 -22  {"idle":0,"arcade":2.776,"leaves":0}
+  closest pair: Bryant Park edge, 1 p.m. vs W 30th St (side street), 2 p.m., 2.4 dB (pass >= 2)
+2. block edges (walking at 2 m/s)
+  walk_into_garment: garment 0.00 -> 1.00, idle 0.00 -> 3.20; largest weight change 0.9% of its range per 0.25 s (at 9.98 s); bed level max jump 1.3 dB walking vs 1.7 dB standing
+  walk_into_deuce: deuce 0.12 -> 1.00, eighth 0.00 -> 0.00, arcade 0.33 -> 2.77; largest weight change 2.4% of its range per 0.25 s (at 0.51 s); bed level max jump 2.1 dB walking vs 1.5 dB standing
+ambience check passed
+```
+- **vs GTA V / RDR2 (ambience layering):**
+  - The references layer recorded beds per zone and hour under hand-placed emitters, plus scripted vignettes, and crossfade by zone volumes. RDR2's towns and wilderness are the high-water mark.
+  - We layer the same way (city bed, district beds by clock and weekday, crowd from the sim, placed emitters, room tones with signature events, the doorway blend). The zones come from real block geometry and are measured for distinctness and smooth crossfades.
+  - We fall short on source material: synthesised beds are cleaner and more repetitive than location recordings, with fewer unique one-shots per zone, and the walla is unintelligible by design.
+
 ## Weapons, measured (gameplay gunplay pass cf30cb3, 2026-12-02)
 `world/gunfire.ts` now takes gameplay's weapon ids. `audio.bindGameplay(gp)` listens to `shot` (jams become dry fire), `impact` (by material) and `hit`.
 - **Per weapon (self-made reports):**
