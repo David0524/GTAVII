@@ -10,6 +10,7 @@ import type { Voice, SourceGraph } from '../core/voices';
 import { acUnitSource, humSource, windSource, gratingSource, workletSource, type GratingHandle } from '../synth/live';
 import type { RadioSystem } from '../radio/radio';
 import { Rng } from '../worklets/dsp';
+import { recipeFor, type Recipe, type Layer } from './roomRecipes';
 
 /** Sizzle/rattle/needle textures: amplitude-modulated band-limited noise. */
 function textured(ctx: BaseAudioContext, buf: AudioBuffer, f: number, q: number, am: number, depth: number, gain: number): SourceGraph {
@@ -24,19 +25,31 @@ function mix(ctx: BaseAudioContext, parts: SourceGraph[]): SourceGraph {
   return { output: out, start: (w, o) => parts.forEach((p) => p.start(w, o)), stop: (w) => parts.forEach((p) => p.stop(w)), dispose: () => { parts.forEach((p) => p.dispose()); out.disconnect(); }, setPitch: () => {} };
 }
 
+/** Kinds with hand-built graphs below (cinema film, subway trains, rooftop wind, the original bar/diner...). */
+const LEGACY = new Set(['cinema', 'subway', 'rooftop', 'stairwell']);
+
 export class RoomTone {
   private kind: string | null = null; private voice: Voice | null = null; private rng = new Rng(808); private typeT = 0;
   private grating: GratingHandle | null = null;
   constructor(private env: Env, private radio: RadioSystem) {}
 
-  set(kind: string | null, blend: number) {
-    if (kind !== this.kind) { this.voice?.stop(0.4); this.voice = null; this.grating = null; this.kind = kind; if (kind) this.voice = this.start(kind); }
+  private id: string | null = null; private recipe: Recipe | null = null; private evT: number[] = [];
+  /** Interior kind (and the hero id, when the engine passes it: see ENGINE_REQUESTS 16) and the doorway blend. */
+  set(kind: string | null, blend: number, id: string | null = null) {
+    if (kind !== this.kind || id !== this.id) {
+      this.voice?.stop(0.4); this.voice = null; this.grating = null; this.kind = kind; this.id = id;
+      this.recipe = LEGACY.has(kind ?? '') && !(id && recipeFor(null, id)) ? null : recipeFor(kind, id);
+      this.evT = (this.recipe?.events ?? []).map((e) => this.rng.range(0.3, 1) * e[1]);
+      if (kind) this.voice = this.start(kind);
+    }
     this.voice?.setGain(Math.max(0, Math.min(1, blend)));
   }
 
   private start(kind: string): Voice | null {
     const env = this.env, noise = env.noise;
+    const recipe = this.recipe;
     const build = (ctx: BaseAudioContext): SourceGraph => {
+      if (recipe) return mix(ctx, recipe.layers.map((l) => this.layer(ctx, l)));
       switch (kind) {
         case 'diner': return mix(ctx, [acUnitSource(ctx, noise, 11), textured(ctx, noise.white, 5200, 0.8, 9, 0.6, 0.05)]);
         case 'bar': { const w = workletSource(ctx, 't74-walla', 2, { seed: 77, talkers: 4 }); w.node.parameters.get('density')!.value = 0.5; w.node.parameters.get('gain')!.value = 0.5; return this.radio.enabled ? mix(ctx, [this.radio.worldSpeaker(ctx, this.radio.stations[0].id, 'bar'), w.graph]) : w.graph; }
@@ -50,11 +63,31 @@ export class RoomTone {
         default: return acUnitSource(ctx, noise, 14);
       }
     };
-    return env.vm.play({ name: `room.${kind}`, bus: 'ambience', category: 'bed', priority: 6, loop: true, gain: 0, build });
+    return env.vm.play({ name: `room.${kind}`, bus: 'ambience', category: 'bed', priority: 6, loop: true, gain: 0, room: true, build });
   }
+
+  private layer(ctx: BaseAudioContext, l: Layer): SourceGraph {
+    const noise = this.env.noise, scale = (g: SourceGraph, k = 1): SourceGraph => { const out = ctx.createGain(); out.gain.value = k; g.output.connect(out); return { output: out, start: (w, o) => g.start(w, o), stop: (w) => g.stop(w), dispose: () => { g.dispose(); out.disconnect(); } }; }; // Graph is a class: a spread would drop its methods
+    switch (l.t) {
+      case 'ac': return scale(acUnitSource(ctx, noise, l.seed), l.gain ?? 1);
+      case 'hum': return scale(humSource(ctx, noise), l.gain ?? 1);
+      case 'wind': return scale(windSource(ctx, noise, l.seed), l.gain ?? 1);
+      case 'tex': return textured(ctx, l.noise === 'white' ? noise.white : l.noise === 'pink' ? noise.pink : noise.brown, l.f, l.q, l.am, l.depth, l.gain);
+      case 'walla': { const w = workletSource(ctx, 't74-walla', 2, { seed: 70 + l.talkers, talkers: l.talkers }); w.node.parameters.get('density')!.value = l.density; w.node.parameters.get('excite')!.value = l.excite ?? 0.2; w.node.parameters.get('gain')!.value = l.gain; return w.graph; }
+    }
+  }
+
+  /** The reverb profile this room uses (a recipe can borrow another kind's, e.g. the concourse). */
+  get reverbKind() { return this.recipe?.reverb ?? this.kind; }
 
   update(dt: number) {
     if (!this.kind || !this.voice) return;
+    // The room's signature one-shots, a few metres off in the room, scaled by the doorway blend.
+    const ev = this.recipe?.events; if (ev && this.env.live) ev.forEach((e, i) => {
+      if ((this.evT[i] -= dt) > 0) return; this.evT[i] = e[1] * this.rng.range(0.5, 1.5);
+      const l = this.env.vm.listener.position, a = this.rng.range(0, Math.PI * 2), d = this.rng.range(2, 6);
+      this.env.oneShot(e[0], { category: 'emitter', bus: 'ambience', room: true, gain: e[2] * this.voice!.gain, at: [l[0] + Math.cos(a) * d, l[1] - 0.6, l[2] + Math.sin(a) * d], rate: this.rng.range(e[3], e[4]) });
+    });
     if (this.kind === 'subway' && this.grating) { const t = (this.env.ctx.currentTime % 240) / 240; const r = Math.max(0, Math.sin(t * Math.PI * 2)) ** 3; this.grating.set(0.2 + r * 0.8, r * 0.6, r > 0.8 ? 0.3 : 0); }
     if (this.kind === 'precinct' && this.env.live && (this.typeT -= dt) <= 0) {
       // Typewriters: bursts of keys with the carriage bell now and then (baked UI tick doubles as a key).

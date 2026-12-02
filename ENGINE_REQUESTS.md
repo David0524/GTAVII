@@ -189,3 +189,11 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
   - Window portals (`PortalOut` with b = -1) carry the glazed opening for sun and sky.
 - **New `BuiltInterior.haze`:** smoke or dust density per metre of view distance (the Arden bar is 0.02). The interiors material fogs toward a lamp-lit warm grey. Please carry it as a per-interior volumetric or fog parameter in the PBR path.
 - **Asks:** confirm `shade` as a spot type in the light importer, and say whether interiors should tag the two shadowed lights per cell explicitly (proposed: `LightOut.shadow?: true`), or whether the engine picks them by intensity and kind.
+
+## From audio: 18 (filed as 16; renumbered, gameplay's 16 is the one-wallet fix). Pass the interior id with the kind
+- **What:**
+  - In main.ts's interior hand-off, call `audioGlue.interior(kind, roomVolume, interiorId)`.
+  - In AudioGlue, pass it on as `audio.setInterior(kind, { roomVolume, id: interiorId })`. `interiorId` is the `inside()` result's `interiorId` (content/interiors.json ids for heroes).
+- **Why:** heroes all have kind `hero`. With the id, the Arden bar, the Varelas vault, the concourses, the Teletrack and the rest each get their own room tone and reverb.
+- **Fallback:** without the id, a hero plays as a generic interior.
+
