@@ -302,13 +302,13 @@ Create a small lit glass sign over a wooden phone-booth door, white letters on b
 
 ### 026. `int.gc.sign_atlas_wire` · priority 2 · status: **todo**
 - **file:** `int_gc_sign_atlas_wire.png` · **size:** 2600×500 (5.20:1) · **owner:** interiors
-- **use:** Grand Central tenant sign: ATLAS WIRE · TELEGRAMS; physical 2.6×0.5 m
-- **text policy:** exact · **text:** `ATLAS WIRE · TELEGRAMS`
+- **use:** Grand Central tenant sign: WESTERN ONION · TELEGRAMS; physical 2.6×0.5 m
+- **text policy:** exact · **text:** `WESTERN ONION · TELEGRAMS`
 - **accept:** text letter-perfect; no real brand or logo
 - **prompt:**
 
 ```text
-Create a shop sign: white letters on a yellow-and-black enamel panel. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no logos or brand names other than the exact text given, no modern materials. Slightly grimy 1970s railroad-terminal finish. EXACT TEXT: "ATLAS WIRE · TELEGRAMS". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5.20:1.
+Create a shop sign: white letters on a yellow-and-black enamel panel. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no logos or brand names other than the exact text given, no modern materials. Slightly grimy 1970s railroad-terminal finish. EXACT TEXT: "WESTERN ONION · TELEGRAMS". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5.20:1.
 ```
 
 ### 027. `int.gc.sign_commuter_counter` · priority 2 · status: **todo**
@@ -520,81 +520,81 @@ Create a 1974 giveaway wall calendar from a neighbourhood hardware store: the to
 Create a flat airline emblem: a globe drawn as crossed curved meridian bands with a single swept wing crossing it diagonally, deep sky blue and white, 1970s jet-age style. It must not look like any real airline's logo (not a plain banded sphere). Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:1.
 ```
 
-### 046. `lm.empire_estate_entrance` · priority 2 · status: **todo**
-- **file:** `lm_empire_estate_entrance.png` · **size:** 3072×512 (6:1, provisional) · **owner:** narrative
-- **use:** Empire Estate Building, Fifth Ave entrance
-- **text policy:** exact · **text:** `EMPIRE ESTATE BUILDING`
+### 046. `lm.empire_state_entrance` · priority 2 · status: **todo**
+- **file:** `lm_empire_state_entrance.png` · **size:** 3072×512 (6:1, provisional) · **owner:** narrative
+- **use:** Empire State Building, Fifth Ave entrance
+- **text policy:** exact · **text:** `EMPIRE STATE BUILDING`
 - **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit
 - **prompt:**
 
 ```text
-Create stainless-steel Art Deco letters over a limestone entrance lintel with stylised sunburst lines. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "EMPIRE ESTATE BUILDING". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.
+Create stainless-steel Art Deco letters over a limestone entrance lintel with stylised sunburst lines. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "EMPIRE STATE BUILDING". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.
 ```
 
-### 047. `lm.halcyon_sign` · priority 2 · status: **todo**
-- **file:** `lm_halcyon_sign.png` · **size:** 4096×512 (8:1, provisional) · **owner:** narrative
-- **use:** Name strip under the Halcyon Color Window
-- **text policy:** exact · **text:** `HALCYON COLOR · CAPTURE THE CITY`
+### 047. `lm.hotel_chelsea_blade` · priority 2 · status: **todo**
+- **file:** `lm_hotel_chelsea_blade.png` · **size:** 512×2048 (1:4, provisional) · **owner:** narrative
+- **use:** Hotel Chelsea vertical sign, W 23rd St (day, unlit)
+- **text policy:** exact · **text:** `HOTEL CHELSEA`
+- **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit; letters stacked vertically; clean black background
+- **prompt:**
+
+```text
+Create a tall vertical neon sign on a black-painted can, red neon letters stacked one above another, a small neon crescent at the top, a few rust streaks. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "HOTEL CHELSEA". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1:4.
+```
+
+### 048. `lm.hotel_chelsea_blade.night` · priority 2 · status: **todo**
+- **file:** `lm_hotel_chelsea_blade_night.png` · **size:** 512×2048 (1:4, provisional) · **owner:** narrative
+- **use:** Hotel Chelsea vertical sign, W 23rd St (night, lit)
+- **text policy:** exact · **text:** `HOTEL CHELSEA`
+- **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit; letters stacked vertically; clean black background; night version matches the day version's layout exactly
+- **prompt:**
+
+```text
+Create a tall vertical neon sign on a black-painted can, red neon letters stacked one above another, a small neon crescent at the top, a few rust streaks. Manhattan, 1974. Photorealistic texture, flat and frontal, shown at night against a pure black background, the sign glowing red neon, the crescent lit, no glow bleed beyond the letters' edges, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "HOTEL CHELSEA". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1:4.
+```
+
+### 049. `lm.hotel_penn_roof` · priority 2 · status: **todo**
+- **file:** `lm_hotel_penn_roof.png` · **size:** 4096×512 (8:1, provisional) · **owner:** narrative
+- **use:** Hotel Pennsylvania rooftop sign (day, unlit)
+- **text policy:** exact · **text:** `HOTEL PENNSYLVANIA`
+- **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit; clean black background
+- **prompt:**
+
+```text
+Create giant red neon rooftop letters on a black steel lattice, art deco style. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "HOTEL PENNSYLVANIA". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
+```
+
+### 050. `lm.hotel_penn_roof.night` · priority 2 · status: **todo**
+- **file:** `lm_hotel_penn_roof_night.png` · **size:** 4096×512 (8:1, provisional) · **owner:** narrative
+- **use:** Hotel Pennsylvania rooftop sign (night, lit)
+- **text policy:** exact · **text:** `HOTEL PENNSYLVANIA`
+- **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit; clean black background; night version matches the day version's layout exactly
+- **prompt:**
+
+```text
+Create giant red neon rooftop letters on a black steel lattice, art deco style. Manhattan, 1974. Photorealistic texture, flat and frontal, shown at night against a pure black background, the sign glowing red neon, no glow bleed beyond the letters' edges, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "HOTEL PENNSYLVANIA". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
+```
+
+### 051. `lm.kodiak_sign` · priority 2 · status: **todo**
+- **file:** `lm_kodiak_sign.png` · **size:** 4096×512 (8:1, provisional) · **owner:** narrative
+- **use:** Name strip under the Kodiak Color Window
+- **text policy:** exact · **text:** `KODIAK COLOR · CAPTURE THE CITY`
 - **accept:** text letter-perfect; no real logo or brand
 - **prompt:**
 
 ```text
-Create a long backlit name strip under a giant station photo display, white letters on a deep orange band, 1970s rounded sans serif. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit, no perspective. No logos. EXACT TEXT: "HALCYON COLOR · CAPTURE THE CITY". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
+Create a long backlit name strip under a giant station photo display, white letters on a deep orange band, 1970s rounded sans serif. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit, no perspective. No logos. EXACT TEXT: "KODIAK COLOR · CAPTURE THE CITY". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
 ```
 
-### 048. `lm.halcyon_window` · priority 2 · status: **todo**
-- **file:** `lm_halcyon_window.png` · **size:** 3072×1024 (3:1, provisional) · **owner:** narrative
-- **use:** Grand Central Main Concourse, east balcony: the Halcyon Color Window (giant backlit photo display; the image swaps by act)
+### 052. `lm.kodiak_window` · priority 2 · status: **todo**
+- **file:** `lm_kodiak_window.png` · **size:** 3072×1024 (3:1, provisional) · **owner:** narrative
+- **use:** Grand Central Main Concourse, east balcony: the Kodiak Color Window (giant backlit photo display; the image swaps by act)
 - **text policy:** none
 - **accept:** no legible text; no readable faces; adults only (no child characters); no real logo or brand
 - **prompt:**
 
 ```text
 Create a giant backlit colour photograph for a 1970s train-station display: a sunny American seaside boardwalk with picnic blankets and striped umbrellas seen from a distance (no faces readable, adults only, no children), saturated Kodachrome-era colour. Photograph only, filling the frame, no frame or text. Manhattan, 1974 period. No logos, no brand names. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 3:1.
-```
-
-### 049. `lm.hotel_kelsey_blade` · priority 2 · status: **todo**
-- **file:** `lm_hotel_kelsey_blade.png` · **size:** 512×2048 (1:4, provisional) · **owner:** narrative
-- **use:** Hotel Kelsey vertical sign, W 23rd St (day, unlit)
-- **text policy:** exact · **text:** `HOTEL KELSEY`
-- **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit; letters stacked vertically; clean black background
-- **prompt:**
-
-```text
-Create a tall vertical neon sign on a black-painted can, red neon letters stacked one above another, a small neon crescent at the top, a few rust streaks. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "HOTEL KELSEY". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1:4.
-```
-
-### 050. `lm.hotel_kelsey_blade.night` · priority 2 · status: **todo**
-- **file:** `lm_hotel_kelsey_blade_night.png` · **size:** 512×2048 (1:4, provisional) · **owner:** narrative
-- **use:** Hotel Kelsey vertical sign, W 23rd St (night, lit)
-- **text policy:** exact · **text:** `HOTEL KELSEY`
-- **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit; letters stacked vertically; clean black background; night version matches the day version's layout exactly
-- **prompt:**
-
-```text
-Create a tall vertical neon sign on a black-painted can, red neon letters stacked one above another, a small neon crescent at the top, a few rust streaks. Manhattan, 1974. Photorealistic texture, flat and frontal, shown at night against a pure black background, the sign glowing red neon, the crescent lit, no glow bleed beyond the letters' edges, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "HOTEL KELSEY". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1:4.
-```
-
-### 051. `lm.hotel_penn_roof` · priority 2 · status: **todo**
-- **file:** `lm_hotel_penn_roof.png` · **size:** 4096×512 (8:1, provisional) · **owner:** narrative
-- **use:** Hotel Pennsylvanian rooftop sign (day, unlit)
-- **text policy:** exact · **text:** `HOTEL PENNSYLVANIAN`
-- **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit; clean black background
-- **prompt:**
-
-```text
-Create giant red neon rooftop letters on a black steel lattice, art deco style. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "HOTEL PENNSYLVANIAN". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
-```
-
-### 052. `lm.hotel_penn_roof.night` · priority 2 · status: **todo**
-- **file:** `lm_hotel_penn_roof_night.png` · **size:** 4096×512 (8:1, provisional) · **owner:** narrative
-- **use:** Hotel Pennsylvanian rooftop sign (night, lit)
-- **text policy:** exact · **text:** `HOTEL PENNSYLVANIAN`
-- **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit; clean black background; night version matches the day version's layout exactly
-- **prompt:**
-
-```text
-Create giant red neon rooftop letters on a black steel lattice, art deco style. Manhattan, 1974. Photorealistic texture, flat and frontal, shown at night against a pure black background, the sign glowing red neon, no glow bleed beyond the letters' edges, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "HOTEL PENNSYLVANIAN". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
 ```
 
 ### 053. `lm.pan_amity_roof` · priority 2 · status: **todo**
@@ -621,24 +621,24 @@ Create giant white sans-serif rooftop letters on a dark steel frame, 1960s jet-a
 
 ### 055. `lm.psg_marquee` · priority 2 · status: **todo**
 - **file:** `lm_psg_marquee.png` · **size:** 3072×768 (4:1, provisional) · **owner:** narrative
-- **use:** Penn Square Garden, 8th Ave marquee (day, unlit)
-- **text policy:** exact · **text:** `PENN SQUARE GARDEN`
+- **use:** Madison Square Garden, 8th Ave marquee (day, unlit)
+- **text policy:** exact · **text:** `MADISON SQUARE GARDEN`
 - **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit; letter rows empty (the game sets the fight card)
 - **prompt:**
 
 ```text
-Create an arena marquee front: a wide stainless-steel band with three EMPTY changeable-letter rows (white boards, black rails, no letters on them) under a name band, ringed by chaser bulbs. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "PENN SQUARE GARDEN". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.
+Create an arena marquee front: a wide stainless-steel band with three EMPTY changeable-letter rows (white boards, black rails, no letters on them) under a name band, ringed by chaser bulbs. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "MADISON SQUARE GARDEN". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.
 ```
 
 ### 056. `lm.psg_marquee.night` · priority 2 · status: **todo**
 - **file:** `lm_psg_marquee_night.png` · **size:** 3072×768 (4:1, provisional) · **owner:** narrative
-- **use:** Penn Square Garden, 8th Ave marquee (night, lit)
-- **text policy:** exact · **text:** `PENN SQUARE GARDEN`
+- **use:** Madison Square Garden, 8th Ave marquee (night, lit)
+- **text policy:** exact · **text:** `MADISON SQUARE GARDEN`
 - **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit; letter rows empty (the game sets the fight card); night version matches the day version's layout exactly
 - **prompt:**
 
 ```text
-Create an arena marquee front: a wide stainless-steel band with three EMPTY changeable-letter rows (white boards, black rails, no letters on them) under a name band, ringed by chaser bulbs. Manhattan, 1974. Photorealistic texture, flat and frontal, shown at night against a pure black background, the sign chaser bulbs lit, name band backlit, no glow bleed beyond the letters' edges, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "PENN SQUARE GARDEN". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.
+Create an arena marquee front: a wide stainless-steel band with three EMPTY changeable-letter rows (white boards, black rails, no letters on them) under a name band, ringed by chaser bulbs. Manhattan, 1974. Photorealistic texture, flat and frontal, shown at night against a pure black background, the sign chaser bulbs lit, name band backlit, no glow bleed beyond the letters' edges, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "MADISON SQUARE GARDEN". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.
 ```
 
 ### 057. `sign.ashgrove_trust.fascia` · priority 2 · status: **todo**
@@ -951,7 +951,7 @@ Create bronze letters over a grey limestone Gothic-revival entrance. Manhattan, 
 
 ### 085. `lm.psg_emblem` · priority 3 · status: **todo**
 - **file:** `lm_psg_emblem.png` · **size:** 1024×1024 (1:1, provisional) · **owner:** narrative
-- **use:** Penn Square Garden emblem
+- **use:** Madison Square Garden emblem
 - **text policy:** none
 - **accept:** no legible text anywhere; no real logo or brand; frontal and evenly lit; no real arena or team logo; isolated on a flat black background
 - **prompt:**

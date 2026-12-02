@@ -1018,3 +1018,9 @@ ChatGPT image prompts if necessary for signs, branding, etc".
     - Delphine: a Penn South two-bedroom (the co-op board interview), then the loft over her shop;
     - Nick: a Murray Hill townhouse (Eleni chooses), then a hideaway studio at the Hotel Kelsey.
   - Pre-ship USPTO: Abramowitz & Son, Halvorsen.
+- **Naming rule (2 Dec 2026, user via oversight; docs/briefs/NAMING.md):** places keep their real names and brands get GTA-style ~75% parodies.
+  - Restored: Empire State Building, Madison Square Garden, Hotel Pennsylvania, Hotel Chelsea, World Trade Center (Twin Towers). The swap ran across 66 files; radio.json is frozen and still says "Hudson Union" (flagged to audio and oversight).
+  - Brands revised closer to the real names: Checkmate Cab (was Garrity Fareway), Confused Edison (was Hudson Union), Kodiak Color (was Halcyon), Western Onion (was Atlas Wire). The Daily Ticker's slogan is now "New York's Picture-Taking Paper".
+  - New **content/brands.json** (narrative/tools/build_brands.py): 30 entries. Each has real → parody, a joke, an art note and a similarity rating of 0.7–0.8; originals are marked. 14 ambient brands are available (Cola-Coma, Pep-Up, Marlbrawl, Ghoul, Shafter, Rhinegilt, Nadine's Infamous, Hoarder & Hart, Chock Full o' Nerves, New York Tomes, Gambles, Chaste Manhattan, Moribund Oil, Ex-Oh).
+  - **Flag:** the Manhattan Evening Dispatch rates 0.55. Proposed "The Evening Toast"; oversight to decide.
+  - **Pre-ship USPTO list:** every parody in brands.json.

@@ -71,7 +71,7 @@ HOMES = {
    "rent": "$1,250 a month", "buy": "$145,000", "stash": 40, "garage": "the townhouse's own carriage-house garage (two cars)",
    "beat": "Eleni chooses it. Nick only signs. If he sells the Corwin on in M30, the money pays for it; if he keeps it, he can't afford both.",
    "requires": {"act": 3}},
-  {"id": "home.nick_kelsey_studio", "step": 2, "name": "A top-floor studio at the Hotel Kelsey (the hideaway)", "address": "Hotel Kelsey, W 23rd St, top floor",
+  {"id": "home.nick_kelsey_studio", "step": 2, "name": "A top-floor studio at the Hotel Chelsea (the hideaway)", "address": "Hotel Chelsea, W 23rd St, top floor",
    "rent": "$400 a month", "buy": None, "stash": 20, "garage": None,
    "beat": "Not a step up in money: a place nobody knows about. Nick takes it after a bad night with Eleni; the hotel's painters and poets don't care who he is.",
    "requires": {"missionsDone": ["mission.flip"]}}],
