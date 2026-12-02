@@ -101,3 +101,22 @@ test("the licensed dealer: guns and ammunition need a permit ($20, two weeks, re
   h.inv.ensure(T).money = 100000; h.applyForPermit(); h.passTime(14 * 24, 'wait');
   assert.equal(h.permitStatus().status, 'refused');
 });
+
+test('brands (NAMING.md): the parody table names shops, items and sellers by gameplay id; receipts carry it; nothing leaks between games', () => {
+  const g = game();
+  const w = g.loadBrands({ brands: [
+    { id: 'brand.wexler', real: 'a real gun shop', parody: 'Wexley Sporting Goods', similarity: 0.75, ids: ['shop.gun_shop_38'] },
+    { id: 'brand.hartwell', parody: 'Hartfield Arms .38', similarity: 0.95, ids: ['item.revolver_service'] },
+  ] });
+  assert.ok(w.some((m) => m.includes('0.95')), 'a 95% parody is flagged');
+  assert.equal(g.reg.shops.get('shop.gun_shop_38')!.name, 'Wexley Sporting Goods');
+  assert.equal(g.reg.item('item.revolver_service').name, 'Hartfield Arms .38');
+  assert.equal(g.displayName('brand.wexler', 'x'), 'Wexley Sporting Goods');
+  // a receipt from the clothing store carries its (unbranded) name and the line
+  const receipts: any[] = []; g.on('notice', (e) => { if (e.kind === 'receipt') receipts.push(e.receipt); });
+  g.buyPiece(SHOP, 'piece.slacks', 'navy');
+  assert.equal(receipts.length, 1); assert.equal(receipts[0].total, g.clothingView(SHOP).find((p) => p.id === 'piece.slacks')!.price);
+  assert.match(receipts[0].lines[0].name, /navy/);
+  // a fresh game still has the original names
+  assert.notEqual(game().reg.item('item.revolver_service').name, 'Hartfield Arms .38');
+});

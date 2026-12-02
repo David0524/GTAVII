@@ -805,6 +805,17 @@ Full-time probes: 3.7%, 2.3% and 6.7% of the mission rate. In the 10-hour mix, c
 - **RDR2's** goods are mostly cosmetic or camp upgrades.
 - **Ours.** Rent can evict you, the stash size is a choice with weight (what's safe from a death or an arrest), and a third of the goods change how the systems treat you.
 
+## Brands (NAMING.md, 2026-12-02)
+Places keep their real names; every company, product or trade name is a ~75% parody from narrative's coming `content/brands.json`. Gameplay invents no brand strings of its own: `data/brands.ts` reads the table (an array or `{brands}`; entries `{id?, parody|name, real?, kind?, joke?, similarity?, ids|appliesTo}`) and `g.loadBrands(json)` renames by gameplay id:
+- shops by id or place (`at`), items, weapons, and luxury sellers and goods (`luxuryView`);
+- copy-on-rename, so one game's table never renames another's defaults;
+- a similarity outside 0.6–0.85 is warned (NAMING.md: never ~95%);
+- `g.displayName(id, fallback)` for anything else the UI shows (vendor brands, receipts).
+
+Every purchase (shop item, clothing piece, luxury good) emits `notice {kind: 'receipt', receipt: {shopName, lines, total, day, minutes}}` with the parody shop name, for the UI to print.
+
+The placeholder gun makers in gameplay's defaults (Corbell, Orsolini, Bramwell...) and narrative's invented ones (Hartwell, Mercer...) take whatever names the table gives their ids. Tested with a sample table in `shop_flow.test.ts`; waiting on the real file.
+
 ## Decisions (and why)
 
 - **No child characters anywhere** (user rule, relayed by oversight 2026-11-27). None exist or spawn: no sim ped, no stand-in ped, no content. Gameplay keeps a `child` guard purely as a safety net (dead code by design): a ped flagged `child` would get no hitbox, no melee, no impact damage, no body and no witness role. `bodies.test.ts` asserts no spawned ped is flagged `child`, and that the guard holds.

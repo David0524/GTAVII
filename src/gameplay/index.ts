@@ -72,6 +72,7 @@ import { loadVendorMenus, MONTE, Monte, SHINE, Vendors, VENDOR_KINDS, type Monte
 import { allowed as moveAllowed, locomotion as moveLocomotion, landing, bargeChance, tackleChance, TACKLE, BARGE_SECONDS, DOORS, LADDER_PER_M, STAMINA_COST, TURNSTILE, type Carrying, type DoorKind, type MoveAction, type MoverState } from './player/movement';
 import { Economy, POOL_RATING } from './economy';
 import { Closet, type GoodsRecord } from './items/clothing';
+import { Brands, receipt } from './data/brands';
 import { loadLuxury, periodCost, periodDays, EVICT_AFTER, type HomeDef, type LuxGood, type Tenancy } from './economy/luxury';
 import { PERMIT_FLAG } from './data/narrativeAdapter';
 import { Arcade } from './arcade';
@@ -554,6 +555,24 @@ export class Gameplay {
   /** the mission runtime decides story gates (missions done, act); default reads flags `done:<mission>` and `act.<n>` */
   homeRequirementMet: (req: HomeDef['requires'], lead: string) => boolean = (req) =>
     (req.missionsDone ?? []).every((m) => this.flags.has(`done:${m}`) || this.flags.has(m)) && (req.act === undefined || this.flags.has(`act.${req.act}`)) && (req.flags ?? []).every((f) => this.flags.has(f));
+  // ------------------------------------------------------------------ brands (NAMING.md: parodies from narrative's content/brands.json)
+  readonly brands = new Brands();
+  /** Load narrative's brands table: shops, items, weapons and sellers named by it take the parody name. Returns warnings. */
+  loadBrands(json: unknown) {
+    const w: string[] = []; this.brands.load(json, (m) => w.push(m));
+    // copy on rename: the registry shares content objects with every other game (and the defaults)
+    for (const it of [...this.reg.items.values()]) { const b = this.brands.of(it.id) ?? (it.weapon ? this.brands.of(it.weapon) : null); if (b) this.reg.items.set(it.id, { ...it, name: b.parody }); }
+    for (const wd of [...this.reg.weapons.values()]) { const b = this.brands.of(wd.id); if (b) this.reg.weapons.set(wd.id, { ...wd, name: b.parody }); }
+    for (const sh of [...this.reg.shops.values()]) { const b = this.brands.of(sh.id) ?? (sh.at ? this.brands.of(sh.at) : null); if (b) this.reg.shops.set(sh.id, { ...sh, name: b.parody }); }
+    return w;
+  }
+  /** the name a player sees for any gameplay id (shop, seller, item, vendor brand): the parody if the table has one */
+  displayName(id: string, fallback = id) { return this.brands.name(id, fallback); }
+  private emitReceipt(shop: string, lines: { name: string; qty: number; cents: number }[]) {
+    const name = this.displayName(shop, this.reg.shops.get(shop)?.name ?? this.luxSellerName(shop) ?? shop);
+    this.emit('notice', { kind: 'receipt', receipt: receipt(name, shop, lines, this.clock.clock.day, this.clock.clock.minutes) });
+  }
+  private luxSellerName(shop: string) { for (const g of this.luxGoods.values()) if (g.sellerId === shop) return g.seller.split(/[,(]/)[0].trim(); return null; }
   loadLuxury(json: unknown) {
     const w: string[] = []; const { goods, homes } = loadLuxury(json, (m) => w.push(m));
     for (const g of goods) {
@@ -566,7 +585,7 @@ export class Gameplay {
   /** what a seller shows (or everything): price, slot, the hook, whether it's yours and whether it fits */
   luxuryView(seller?: string) {
     const lead = this.player?.lead ?? '';
-    return [...this.luxGoods.values()].filter((g) => !seller || g.sellerId === seller).map((g) => ({ id: g.id, name: g.name, price: g.price, slot: g.slot, seller: g.seller, sellerId: g.sellerId, hook: g.hook, days: g.days ?? 0, colours: g.colours ?? [], fits: !g.leads?.length || g.leads.includes(lead), owned: this.ownsLux(g.id, lead) }));
+    return [...this.luxGoods.values()].filter((g) => !seller || g.sellerId === seller).map((g) => ({ id: g.id, name: this.displayName(g.id, g.name), price: g.price, slot: g.slot, seller: this.displayName(g.sellerId, g.seller), sellerId: g.sellerId, hook: g.hook, days: g.days ?? 0, colours: g.colours ?? [], fits: !g.leads?.length || g.leads.includes(lead), owned: this.ownsLux(g.id, lead) }));
   }
   /** Buy a luxury good: an outfit good goes through the tailor (colour, days); the rest is yours now and sets the flag `<id>.<lead>` (lux.watch_steel.char.teddy_arce). */
   buyLuxury(id: string, colour?: string): 'owned' | 'ordered' | 'unknown' | 'doesnt_fit' | 'owned_already' | 'no_money' | 'not_here' | 'no_colour' {
@@ -578,6 +597,7 @@ export class Gameplay {
     const s = this.luxOwned.get(p.lead) ?? new Set(); s.add(id); this.luxOwned.set(p.lead, s);
     this.flags.add(`${id}.${p.lead}`);
     this.emit('notice', { kind: 'luxuryBought', id, slot: g.slot, cents: g.price });
+    this.emitReceipt(g.sellerId, [{ name: this.displayName(id, g.name), qty: 1, cents: g.price }]);
     return 'owned';
   }
   ownsLux(id: string, lead = this.player?.lead ?? '') { return !!this.luxOwned.get(lead)?.has(id) || [...(this.closet.owned.get(lead) ?? [])].some((k) => k.startsWith(`${id}|`)); }
@@ -665,6 +685,7 @@ export class Gameplay {
     if (!this.inv.spend(p.lead, c.cents, 'clothing')) return 'no_money';
     const r = this.closet.give(shop, p.lead, piece, colour, this.clock.clock.day);
     this.emit('notice', { kind: r === 'owned' ? 'pieceBought' : 'pieceOrdered', shop, piece, colour, cents: c.cents });
+    this.emitReceipt(shop, [{ name: `${this.displayName(piece, this.closet.pieces.get(piece)!.name)}, ${colour}${r === 'ordered' ? ' (to be fitted)' : ''}`, qty: 1, cents: c.cents }]);
     return r;
   }
   /** Pick up finished tailoring at the shop that took the order. */
@@ -1525,6 +1546,7 @@ export class Gameplay {
     this.bus.on('money', (e) => this.stats.add(e.lead, e.delta > 0 ? 'moneyEarned' : 'moneySpent', Math.abs(e.delta)));
     this.bus.on('call', (e) => { if (e.kind === 'placed') this.stats.add(e.lead, 'phoneCalls'); });
     this.shops.on('outfitBought', (e) => this.stats.add(e.lead, 'outfitsBought'));
+    this.shops.on('bought', (e) => this.emitReceipt(e.shop, [{ name: this.reg.items.get(e.item)?.name ?? e.item, qty: e.qty, cents: e.cents }]));
     this.clock.on('timeAdvanced', (e) => { if (e.how === 'sleep' && this.player) this.stats.add(this.player.lead, 'nightsSlept'); if (e.how === 'live' && e.toDay > e.fromDay) this.shops.restock(); });
   }
 
