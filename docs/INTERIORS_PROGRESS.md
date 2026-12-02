@@ -544,7 +544,7 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - The MAIN POWER marker `corwin_main_power` is the o2b completion action.
   - Art ids: `int.corwin_gus_calendar`, `int.corwin_main_power_sign`, `int.corwin_floor_closed_notice`. Accepted by narrative.
   - Waiting on the engine: below-grade support (request 12), cab render at deadY with a roof collider, named traversal.
-  - The ladder silhouette is still weak.
+  - Ladder silhouette fixed: flat-bar stiles on wall standoffs, worn-bright rungs (docs/interiors/corwin_shaft_ladder_v2.jpg, debug fill).
 - **Ringable payphones:**
   - `MarkerOut.yaw/src/ring` and `Kit.payphoneMarker`, used by every payphone prop (booth, wall and drugstore).
   - `Interiors.payphones()` returns the live interiors' phones in world space, using the engine heading convention.
