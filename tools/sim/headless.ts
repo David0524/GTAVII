@@ -501,6 +501,15 @@ async function main() {
     sim.setSignalsDark(false); sim.update(SIM_DT, f);
     let lit2 = 0; for (const x of sim.signalStates()) if (x !== 0) lit2++;
     if (lit > 0 || lit2 === 0) bad.push(`signalsDark lit ${lit}/${lit2}`);
+    const hu = sim.debugAgents().peds.find((q) => q.state === 'walk' && q.id !== p?.id);
+    if (hu) {
+      sim.setExternalActors([{ id: 'player', x: hu.x + 2, z: hu.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]);
+      sim.pedAct(hu.id, 'hands_up', 1); sim.update(SIM_DT, f);
+      const s1 = sim.peds.find((q) => q.id === hu.id)?.state;
+      for (let k = 0; k < 45; k++) { sim.setExternalActors([{ id: 'player', x: hu.x + 2, z: hu.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); sim.update(SIM_DT, f); }
+      const s2 = sim.peds.find((q) => q.id === hu.id)?.state;
+      if (s1 !== 'act:hands_up' || s2 !== 'flee') bad.push(`hands_up ${s1} -> ${s2}`);
+    }
     report.hooks = { ok: !bad.length, bad };
     if (bad.length) problems.push(`gameplay hooks: ${bad.join(', ')}`);
   }

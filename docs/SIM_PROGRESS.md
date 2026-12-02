@@ -652,6 +652,7 @@ Nothing in view is thinned.
 ## Gameplay hooks (P1)
 - **`memoryKinds`:** the kinds `remember()` accepts, so gameplay can check before writing a new one. Unknown kinds are now ignored (no NaN reputation). `insulted` sends `recallTag: 'insulted'`, so narrative's insulted lines play.
 - **`setGoal(id, {act: 'look', x, z, duration?})`:** head and body turn toward the point (a noise, a glimpse) for 2.5 s. PedView shows `act:look`, and a `pedAct {act:'look', x, z}` event fires. The ped then carries on. Gameplay's stealth suspicion drives it.
+- **`pedAct(id, 'hands_up', secs)`:** for carjack victims who comply, robbery targets and bluffed watchers. They turn to face the player, hands up, for the duration, then back away briskly (flee at 2.4 m/s), and `pedWitness {id, after:'hands_up'}` fires. Gameplay files the theft report.
 - **`setVehicleSpeedMul(id, mul)`:** race pace (M10). Scales that car's desired speed, clamped to 0.75..1.35.
 - **`setSignalsDark(dark)`:** citywide brownout (M18). Every signal goes dark, so every signalled junction becomes an all-way stop, or all come back on. `setSignalPower(area, on)` still does a local outage.
 - **Test:** all four checked in test:sim.
