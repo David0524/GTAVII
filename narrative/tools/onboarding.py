@@ -59,6 +59,12 @@ WITNESS = {
 }
 
 
+# Combat `weapons` means the PLAYER's weapons (gameplay's reading, 2 Dec). Where a table listed the enemies' weapons,
+# they move to `enemyWeapons`; otherwise enemies use their archetype's combat.weapon default.
+ENEMY_WEAPONS = {("surcharge", "o5b"), ("five_am", "o2d"), ("shoebox", "o7")}
+PLAYER_WEAPONS = {("exposure", "o7b"): ["item.mercer_38_pocketbook"]}  # Delphine carries her snub-nose, not a service revolver
+
+
 def _o(m, i):
     return next((o for o in m["objectives"] if o["id"] == i), None)
 
@@ -88,6 +94,11 @@ def apply_one(m):
         m["mobile"] = m["mobile"].replace(" Pushing a rack is one held button.", "")   # fix 5: no such control
         if "npc.carrier_muscle" not in m["archetypes"]:
             m["archetypes"].append("npc.carrier_muscle")
+    for o in m["objectives"]:
+        if (k, o["id"]) in ENEMY_WEAPONS and o.get("weapons"):
+            o["enemyWeapons"] = o.pop("weapons")
+        if (k, o["id"]) in PLAYER_WEAPONS:
+            o["weapons"] = PLAYER_WEAPONS[(k, o["id"])]
     for oid, verbs in TEACH.get(k, {}).items():
         o = _o(m, oid)
         assert o is not None, (k, oid)

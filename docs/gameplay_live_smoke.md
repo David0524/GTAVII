@@ -77,3 +77,26 @@ JSON: `docs/gameplay_live_smoke_058edc29.json`. This build has UI's reel-change 
 - the combat-objective driver (gameplay d005b28a): `combat` objectives still auto-complete;
 - traffic and parked cars (#23.9);
 - the vehicles hooks (#22).
+
+## Engine 506672a1 (the merge batch), 2026-12-02: GREEN
+**Live smoke:** all 14 pass (`docs/gameplay_live_smoke_506672a1.json`). 68 traffic and parked cars and 152 tyres are known to gameplay.
+
+**Mission fights from real play** (`tools/gameplay/liveMissions.cjs`, `docs/gameplay_live_missions_506672a1.json`). Each mission is started at the objective through the engine's MissionRuntime.
+- **M1 o7 stick-up:** gameplay spawns the gunman with a snub-nose, holding you up. Once he's down the objective clears, and the mission ends. That's on this build's older narrative content, without o7b's witness beat.
+- **M2 o4b movers:** two fist fighters (hp 110). Once they're down the mission moves on to o5.
+- **Help cards:** the `teach` events reach UI's card ("Hold to mouth off. New Yorkers mouth back."). Found and fixed: the fight's own `teach` doubled the first-need one. It now goes once per verb (gameplay, after 9ca3b43d).
+- **Stats:** this build's fighters still use gameplay's placeholder stats. Narrative's archetype combat blocks arrive with gameplay 9ca3b43d+.
+
+**Touch** (`docs/touch_ergo/touch_ergo_506672a1.json`), all fixed:
+
+| Item | Result |
+|---|---|
+| Full-screen button | gone from the play screen |
+| Pedals | gas 140, brake 104 |
+| Exit above the gas | 20 pt (target ≥ 16) |
+| Hand brake above the brake | 25 pt |
+| Menu | 48 pt |
+| Overlaps; collisions with the HUD | none; none |
+
+- **Elements** (stick + look + buttons): 4 / 6 / 6 / 7 / 7 / 8. Over six only by Menu, and the look area while driving, which the brief's own tables don't count.
+- **Reach:** every primary control is ≤ 36.4 mm from the thumb.

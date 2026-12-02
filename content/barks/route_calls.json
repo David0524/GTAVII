@@ -89,22 +89,22 @@
       "text": "Pull up by the hydrant. Nobody tickets a hack at the hydrant."
     },
     {
-      "context": "labour",
+      "context": "emergency",
       "emotion": "strained",
       "text": "Left. On {street}. Hurry. Please hurry."
     },
     {
-      "context": "labour",
+      "context": "emergency",
       "emotion": "strained",
       "text": "Right on {street}! Right! Don't brake so hard!"
     },
     {
-      "context": "labour",
+      "context": "emergency",
       "emotion": "strained",
-      "text": "Left on {avenue}. Breathe. Breathe and drive."
+      "text": "Left on {avenue}. Stay awake, Artie. Left!"
     },
     {
-      "context": "labour",
+      "context": "emergency",
       "emotion": "strained",
       "text": "Right on {avenue}. Pennington's on Ninth. Go!"
     },
@@ -178,8 +178,8 @@
     "char.odessa_pruitt": "odessa",
     "char.delphine_moore": "delphine",
     "char.nick_varelas": "nick",
-    "side.baby_cab": "labour",
+    "side.cardiac_fare": "emergency",
     "default": "fare"
   },
-  "voiceNote": "Keyed by the passenger's cast id. 'side.baby_cab' overrides to 'labour' for that quest only. Leads riding as passengers in another lead's car use their own voice."
+  "voiceNote": "Keyed by the passenger's cast id. 'side.cardiac_fare' overrides to 'emergency' for that quest only. Leads riding as passengers in another lead's car use their own voice."
 }

@@ -8,7 +8,7 @@ from pathlib import Path
 SIDE = Path(__file__).resolve().parents[2] / "content" / "side"
 # id: (money on completion, durationMin, heat 0-3, note)
 P = {
- "baby_cab": (0, 8, 1, "Kindness: no pay. The reward is the name in the epilogue paper."),
+ "cardiac_fare": (0, 8, 1, "Kindness: no pay. The reward is the thank-you in the epilogue paper."),
  "brownout_relief": (150, 15, 0, "A block collection, pressed on you."),
  "bryant_brawl": (60, 6, 1, "A grateful vendor's till."),
  "bulldog_scoop": (400, 18, 1, "Per-run $12; the scoop bonus on completion."),

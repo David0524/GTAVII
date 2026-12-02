@@ -385,6 +385,7 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     const r = pushOff(Q, body, (v) => { const y = Q[v * 3 + 1]; if (y < y0 || y > y1) return 0; let arm = 0; for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c]; if (j === JI.upperarm_l || j === JI.upperarm_r || j === JI.lowerarm_l || j === JI.lowerarm_r) arm += g.sw[v * 4 + c] / 255; } return style.torsoEase! * Math.min(1, (y - y0) / 0.04, (y1 - y) / 0.03) * (arm > 0.5 ? 0.7 : 1); });
     pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
   }
+  if (g.slot && g.off && g.ref) { const r = layerPass(Q, g); pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush); }
   const N = weldedNormals(Q, g.idx, null);
   const cf = creaseField(Q, g, body);
   const skin = style.skirt ? skirtSkin(Q, g, body, style.skirt) : undefined;
@@ -433,6 +434,47 @@ function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
     }
   }
   return { crease: out, axis };
+}
+
+/** Layering across a kit's pieces: where a piece was under another in the source (smaller binding offset than the
+ *  nearest vertex of a different tint slot within 2.5 cm) but this body's fit put it outside, push it back in along the body
+ *  normal to 4 mm under. (Teddy's trouser fly poked through his shirt front at the belly.) */
+function layerPass(Q: Float32Array, g: GarmentAsset) {
+  const n = Q.length / 3, cell = 0.04, grid = new Map<string, number[]>();
+  // triangles bucketed by every cell their bounding box touches
+  for (let i = 0; i < g.idx.length; i += 3) {
+    const a = g.idx[i], b = g.idx[i + 1], c = g.idx[i + 2]; if (g.slot![a] !== g.slot![b] || g.slot![a] !== g.slot![c]) continue;
+    const lo = [0, 1, 2].map((k) => Math.floor(Math.min(Q[a * 3 + k], Q[b * 3 + k], Q[c * 3 + k]) / cell)), hi = [0, 1, 2].map((k) => Math.floor(Math.max(Q[a * 3 + k], Q[b * 3 + k], Q[c * 3 + k]) / cell));
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const k = `${x},${y},${z}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(i); }
+  }
+  const offL = (v: number) => Math.hypot(g.off![v * 3], g.off![v * 3 + 1], g.off![v * 3 + 2]);
+  let pushed = 0, maxPush = 0;
+  const e1 = [0, 0, 0], e2 = [0, 0, 0];
+  // the garment's own outward normals (the body vertices under a kit are hidden, and carry no normal)
+  const GN = weldedNormals(Q, g.idx, null);
+  for (let v = 0; v < n; v++) {
+    const N = [GN[v * 3], GN[v * 3 + 1], GN[v * 3 + 2]]; if (!N[0] && !N[1] && !N[2]) continue;
+    const O = [Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2]];
+    const k = `${Math.floor(O[0] / cell)},${Math.floor(O[1] / cell)},${Math.floor(O[2] / cell)}`;
+    // signed distance along v's normal to the nearest other piece's surface (+: that piece is outside v)
+    let du = Infinity, uOff = 0;
+    for (const i of grid.get(k) ?? []) {
+      const A = g.idx[i], Bv = g.idx[i + 1], C = g.idx[i + 2]; if (g.slot![A] === g.slot![v]) continue;
+      for (let q = 0; q < 3; q++) { e1[q] = Q[Bv * 3 + q] - Q[A * 3 + q]; e2[q] = Q[C * 3 + q] - Q[A * 3 + q]; }
+      const p = [N[1] * e2[2] - N[2] * e2[1], N[2] * e2[0] - N[0] * e2[2], N[0] * e2[1] - N[1] * e2[0]], det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+      if (Math.abs(det) < 1e-12) continue;
+      const tv = [O[0] - Q[A * 3], O[1] - Q[A * 3 + 1], O[2] - Q[A * 3 + 2]], uu = (tv[0] * p[0] + tv[1] * p[1] + tv[2] * p[2]) / det; if (uu < 0 || uu > 1) continue;
+      const qv = [tv[1] * e1[2] - tv[2] * e1[1], tv[2] * e1[0] - tv[0] * e1[2], tv[0] * e1[1] - tv[1] * e1[0]], vv = (N[0] * qv[0] + N[1] * qv[1] + N[2] * qv[2]) / det; if (vv < 0 || uu + vv > 1) continue;
+      const t = (e2[0] * qv[0] + e2[1] * qv[1] + e2[2] * qv[2]) / det;
+      if (Math.abs(t) > 0.03 || Math.abs(t) >= Math.abs(du)) continue;
+      du = t; uOff = (1 - uu - vv) * offL(A) + uu * offL(Bv) + vv * offL(C);
+    }
+    if (du === Infinity || offL(v) >= uOff - 0.002) continue; // no other piece here, or v wasn't under it in the source
+    const over = 0.004 - du; if (over <= 0) continue;
+    Q[v * 3] -= N[0] * over; Q[v * 3 + 1] -= N[1] * over; Q[v * 3 + 2] -= N[2] * over;
+    pushed++; maxPush = Math.max(maxPush, over);
+  }
+  return { pushed, maxPush };
 }
 
 /** Skirt bones: SKIRT_BONES fanned round the hip centre (children of the pelvis; Character drives them).

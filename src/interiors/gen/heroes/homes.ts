@@ -109,7 +109,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   // the route into the front rooms when the foyer does not reach the living room: a wide cased opening from the dining
   // room, else a door from the kitchen (both in the shared wall at zf)
   const pass = dining ?? kitchen, pc = dining ? cd : ck;
-  const po0 = Math.max(pass[0], living[0]) + 0.3, po1 = Math.min(pass[2], living[2]) - 0.3, pm = (po0 + po1) / 2, ph = dining ? Math.min(1.2, (po1 - po0) / 2) : 0.45;
+  const po0 = Math.max(pass[0], living[0]) + 0.3, po1 = Math.min(pass[2], living[2]) - 0.3, ph = dining ? Math.min(1.2, (po1 - po0) / 2) : 0.45, pm = po1 - ph;   // at the foyer end: the sofa owns the middle of that wall
   const passOp = !hasArch && po1 - po0 > 0.9 ? { x0: pm - ph, x1: pm + ph, y1: y0 + (dining ? 2.3 : 2.05) } : null;
   // bath door: in the kitchen's x0 wall near its front end, the same span on both sides
   const bz0 = kitchen[1] + 0.4, bz1 = bz0 + 0.8;
@@ -226,9 +226,8 @@ export function genDelphine(c: GenCtx) {
       k.use(k.cells.findIndex((cc) => cc.name === 'home_living'));
       // living: a small sofa, the sewing machine under its cover by the window, the pressing iron on a shelf like a trophy
       k.at(y0, () => {
-        P.sofa(k, { x: (Lr[0] + Lr[2]) / 2, z: Lr[3] - 0.5, yaw: 0 }, Math.min(1.8, Lr[2] - Lr[0] - 1.2), tint(M.fabricOlive, '#7a8058'));
-        G.dinetteTable(k, { x: Lr[0] + 0.9, z: Lr[1] + 1.6, yaw: 0 }, 0.9, 0.7, M.formicaTeal);
-        G.dinetteChair(k, { x: Lr[0] + 0.9, z: Lr[1] + 2.2, yaw: Math.PI }, M.vinylGreen);
+        P.sofa(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.8, Lr[3] - Lr[1] - 1.6), tint(M.fabricOlive, '#7a8058'));   // on the party wall: the back wall carries the dining opening
+        if (!p.dining) { G.dinetteTable(k, { x: Lr[0] + 0.9, z: Lr[1] + 1.6, yaw: 0 }, 0.9, 0.7, M.formicaTeal); G.dinetteChair(k, { x: Lr[0] + 0.9, z: Lr[1] + 2.2, yaw: Math.PI }, M.vinylGreen); }
         P.sewingMachine(k, { x: Lr[2] - 0.7, z: Lr[1] + 0.55, yaw: Math.PI });
       });
       k.box(Lr[2] - 1.05, y0 + 0.74, Lr[1] + 0.3, Lr[2] - 0.35, y0 + 1.02, Lr[1] + 0.8, tint(M.fabricRust, '#b06a4a'), { occlude: false }); // the cover she made
@@ -237,9 +236,13 @@ export function genDelphine(c: GenCtx) {
       k.marker('prop', Lr[0] + 0.15, y0 + 1.6, Lr[1] + 1.5, 'the pressing iron she kept, like a trophy');
       k.artSlot('photo', Lr[0] + 0.03, y0 + 1.85, Lr[1] + 1.9, 0.22, 0.28, 1, 0);   // framed union card, 1963
       k.artSlot('photo', Lr[0] + 0.03, y0 + 1.85, Lr[1] + 1.3, 0.2, 0.25, 1, 0);    // her mother's photo, Wilmington
-      k.box(Lr[0] + 0.7, y0 + 0.761, Lr[1] + 1.45, Lr[0] + 0.88, y0 + 0.775, Lr[1] + 1.7, tint(M.fabricOlive, '#3a6a3a'), { occlude: false }); // the green notebook (decoy)
-      k.marker('stash', Lr[0] + 0.8, y0 + 0.78, Lr[1] + 1.55, 'green notebook (decoy: she never writes in it)');
-      k.marker('wait', (Lr[0] + Lr[2]) / 2, y0 + 0.44, Lr[3] - 0.5, 'sofa');
+      // the green notebook (decoy) on the table: the dining alcove's dinette when there is one (diningAlcove's table spot)
+      const D = p.dining, nx = D ? D[0] + Math.min(1.6, (D[2] - D[0]) * 0.35) - 0.1 : Lr[0] + 0.79, nz = D ? (D[1] + D[3]) / 2 - 0.05 : Lr[1] + 1.575;
+      if (D) k.use(k.cells.findIndex((cc) => cc.name === 'home_dining'));
+      k.box(nx - 0.09, y0 + 0.761, nz - 0.125, nx + 0.09, y0 + 0.775, nz + 0.125, tint(M.fabricOlive, '#3a6a3a'), { occlude: false });
+      k.marker('stash', nx, y0 + 0.78, nz, 'green notebook (decoy: she never writes in it)');
+      k.use(k.cells.findIndex((cc) => cc.name === 'home_living'));
+      k.marker('wait', Lr[0] + 0.5, y0 + 0.44, (Lr[1] + Lr[3]) / 2 + 0.3, 'sofa');
       // plants: a lot of plants (sill, corners, table)
       for (const [px, pz, tall] of [[Lr[0] + 0.35, Lr[1] + 0.35, true], [Lr[2] - 0.35, Lr[3] - 0.35, true], [Lr[0] + 0.35, Lr[3] - 0.4, false], [(Lr[0] + Lr[2]) / 2 - 0.4, Lr[1] + 0.3, false], [(Lr[0] + Lr[2]) / 2 + 0.3, Lr[1] + 0.3, false]] as [number, number, boolean][]) plantAt(k, px, pz, y0, tall);
       k.box(Lr[0] + 0.6, y0 + 0.004, Lr[1] + 2.4, Lr[2] - 0.6, y0 + 0.012, Lr[3] - 1.1, WM.rug[1], { occlude: false });

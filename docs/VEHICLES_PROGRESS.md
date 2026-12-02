@@ -645,6 +645,37 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
   - **Bug fix:** lettering painted on a door (cab roundel, fare card) now rides on the door when it opens. It used to
     stay where the closed door was.
   - **Shots:** `cabin.jpg` and `cabin_colours.jpg`.
+- **Crash damage, benched** (`crash` section of the shots tool, run on the phone tier and on high; `crash_bench.jpg`,
+  `report.json` under `crash`). Same car (Bancroft #2), fresh for each case.
+  - **New: roof crush.** A hit on the roof pushes the roof and pillars straight down around the contact, stopping at
+    the belt line. Screens crack, and a deep crush bursts the side glass. It runs on every tier, while other local
+    dents are skipped on phones, where the zone morphs carry the crumple. `vehicle.roofCrushed` reports the depth.
+  - **Bug fixed: doors dropped after a repair.** `repair()` reset every part holder to the origin, but doors and the deck
+    lid hang on hinge pivots, so after a repair they sat half a metre underground. Only the bumpers' sag holders are
+    reset now, and the bench checks it (`doorsHome: true`).
+  - **Bug fixed: flames after a repair.** `repair()` now also puts out the smoke and fire particles at once.
+  - **Results:**
+
+    | Scenario | Result (high) | Step max, low (ms) | Step max, high (ms) |
+    |---|---|---|---|
+    | front15 | dented, damage 0.19, zones F0.37 R0 L0.05 Rt0.05, headlamps out, glass front:cracked, pull 0.005 | 1.4 | 2.5 |
+    | front30 | battered, damage 0.45, zones F0.9 R0 L0.12 Rt0.12, off: bumperF/hood, headlamps out, glass front:cracked, pull 0.042 | 2.1 | 8 |
+    | front45 | burning, damage 1, zones F1 R0 L0.28 Rt0.28, off: bumperF/hood, headlamps out, glass front:shattered, pull 0.049 | 4.4 | 5.3 |
+    | tbone | dented, damage 0.23, zones F0.06 R0.06 L0.46 Rt0, glass left:cracked | 4.4 | 2.5 |
+    | rear | dented, damage 0.28, zones F0 R0.55 L0.07 Rt0.07, off: bumperR, tail lamps out, glass rear:cracked | 1.3 | 6.3 |
+    | rollover | dented, damage 0.16, zones F0.04 R0.04 L0 Rt0.31, roof 0.32 m, glass front:cracked/rear:cracked/left:shattered/right:shattered | 3.8 | 5.9 |
+    | fire | burning, damage 1, zones F1 R0 L0.37 Rt0.37, off: bumperF/hood, headlamps out, glass front:shattered, pull 0.049 | 1 | 2.5 |
+
+    `repair()` restores stage, damage, zones, glass, lamps, detached parts, roof crush, engine and pull to new, with the
+    doors on their hinges.
+  - **Per-impact cost** (`stepMs`, the car's own update on the impact step; headless SwiftShader host CPU, so read it as
+    relative; it varies run to run, and the previous run gave 0.4 to 1.4 ms on the phone tier):
+    - This run, phone tier (morphs plus the roof crush): 1.0 to 4.4 ms on the impact step.
+    - This run, high tier (morphs plus local dents): 2.5 to 8 ms.
+    - On a phone CPU, expect two to three times the phone-tier figures: about 3 to 13 ms once, on the step of the
+      impact.
+    - Next step if needed: spread the dent and normal recompute over two or three frames, and recompute normals only
+      on the moved triangles.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

@@ -40,7 +40,7 @@ F = {
  "hydrant_war": [("prop", "W 27th St", "A wrench left on a hydrant cap; wet pavement on a dry day", "engine", None)],
  "purse_snatch": [("bark", "W 34th St shoppers", None, "audio", "Hold your bag in front. They grab and run on Thirty-Fourth.")],
  "stuck_elevator": [("sign", "Lisle building lobby elevators, Fifth Ave & W 36th St (two blocks up Fifth from the quest's tower)", "'ELEVATOR INSPECTED 1971' certificate in a frame, yellowed", "interiors", None)],
- "baby_cab": [("sign", "W 26th St", "'PENNINGTON GENERAL · EMERGENCY →' arrow sign two blocks out", "engine", None)],
+ "cardiac_fare": [("sign", "W 26th St", "'PENNINGTON GENERAL · EMERGENCY →' arrow sign two blocks out", "engine", None)],
  "monte": [("bark", "W 42nd St", None, "audio", "Don't play the cards, mister. The lady's never under the one you pick.")],
  "tar_beach": [("bark", "W 35th St walk-up stoop", None, "audio", "Him and that radio. Every Sunday, the ballgame. I could throw it off the roof.")],
  "lost_tourists": [("prop", "Herald Square", "A dropped tourist map on the pavement, folded wrong", "engine", None)],

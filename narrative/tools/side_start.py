@@ -4,7 +4,7 @@ place: {type: system, by: activity.*}; gameplay begins those through its activit
 The prose `where` stays for humans. `who` is set only for named cast (char.*); ambient NPC givers start on `auto`."""
 A, T, E, S = "auto", "talk", "enter_interior", "system"
 START = {
- "baby_cab": (S, "activity.cab_fares"),
+ "cardiac_fare": (S, "activity.cab_fares"),
  "brownout_relief": (S, "activity.brownout_relief"),
  "bryant_brawl": (A, "loc.bryant_park"),
  "bulldog_scoop": (S, "activity.bulldog_run"),

@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_cardiac_fare_1",
+  "context": "Encounter: a woman flags the cab; her husband Artie (adult, a print-shop foreman) is having a heart attack.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_fare_night_worker",
+      "emotion": "strained",
+      "text": "Pennington General. Now. Not in a minute. Now. It's his heart."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_fare_businessman",
+      "emotion": "weak",
+      "text": "It's indigestion, Rose. Tell him it's indigestion."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.cab_fare_night_worker",
+      "emotion": "strained",
+      "text": "Ninth Avenue. Twenty-Sixth. I'll call the turns. You, stop talking."
+    }
+  ]
+}
