@@ -531,3 +531,33 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
    - Taxi bureau: a dispatcher's wire cage with the radio set, mic and chalk call board, staff lockers, a coffee urn on a cart, queue rails.
    - The taxi bureau's new pieces sit near the door, behind the default camera, so the board under-shows them.
 5. **Lighting:** unchanged by design. The `shade` cone, `priority` and `haze` records stay clean for the engine's probe path (ENGINE_REQUESTS 13).
+
+## Lisle office, M19 shaft, payphones, story-state decor, texture tiers (2026-12-02)
+- **Lisle & Associates** (`interior.lisle_office`, gen/heroes/lisle.ts; board docs/interiors/lisle_office_v1.jpg).
+  - Placement: tallest pre-war building on Fifth Ave, at least 12 floors (the buildIndex fallback is now minFloors-aware). No street number on any sign (narrative).
+  - Ground-floor lobby: terrazzo with a border, marble pilasters, bronze sconces, a mail chute and box, floor dials, a three-car bank, a cigar stand, palms, sand urns, a bench, a clock and a hose cabinet.
+  - Suite on 11: reception with a switchboard, a corridor, conference, the records room and the private office.
+  - M20 stealth markup: a reception post, a guard patrol loop, `interior.lisle_records` (restricted) and `interior.lisle_conference`.
+  - Narrative art ids: `int.lisle_lobby_directory`, `int.lisle_nameplate`, `int.lisle_door_goldleaf`, `int.lisle_photo_ribboncut`.
+- **M19 Corwin shaft** (gen/heroes/corwinShaft.ts; board docs/interiors/corwin_shaft_v1.jpg).
+  - Spaces: basement and pit (y −2.8), the dead elevator shaft `interior.corwin_elevator_shaft` with named traversal marks, the machine room on 5 and the floor-5 rear hall. The cab is parked dead (`MoverOut.deadY`).
+  - The MAIN POWER marker `corwin_main_power` is the o2b completion action.
+  - Art ids: `int.corwin_gus_calendar`, `int.corwin_main_power_sign`, `int.corwin_floor_closed_notice`. Accepted by narrative.
+  - Waiting on the engine: below-grade support (request 12), cab render at deadY with a roof collider, named traversal.
+  - The ladder silhouette is still weak.
+- **Ringable payphones:**
+  - `MarkerOut.yaw/src/ring` and `Kit.payphoneMarker`, used by every payphone prop (booth, wall and drugstore).
+  - `Interiors.payphones()` returns the live interiors' phones in world space, using the engine heading convention.
+- **Story-state decor:**
+  - `Kit.variant(id, {quest, show, all, none}, fn)` emits `CellOut.variant`. Variant cells are lit from their parent, have no colliders, and toggle in culling from `Interiors.setWorldState({flag, quest})`.
+  - 13 of the 22 content/foreshadow.json items are placed (foreshadow.ts). Their quest ids are `mission.side_<key>`; their art ids are `int.fs_<key>_<state>`.
+  - Open:
+    - the three rooftop items wait on a roof hero;
+    - `three_am_phone` is probably the engine's street payphone;
+    - `rent_day` needs a building;
+    - `buyers_banquet` waits on the Pennsylvanian hero.
+  - setWorldState wiring is on the engine.
+- **Texture tiers (oversight option A):**
+  - Rule: 2K colour, 1K data, a 512 phone tier; masters stay out of git (docs/interiors/TEXTURE_TIERS.md, sent to the engine for docs/TEXTURES.md).
+  - The 20 sets are being encoded to KTX2 with the engine's tools/textures/ktx2.ts.
+  - The runtime keeps 1K/512 RGBA arrays until engine step 2 (KTX2 array assembly) lands.
