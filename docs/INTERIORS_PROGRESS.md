@@ -573,7 +573,7 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - `facadeOpenings()` returns an ER-only `alcove` (3 × 3 m, at the end of the frontage away from the door), so the world's facade cut matches.
   - The recess has concrete, yellow kerb paint, rubber bumper rails, caged bulkheads, `int.pennington_ambulance_sign` over wire-glass doors, and an `int.pennington_ambulances_only` plate.
   - A stretcher corridor (parked gurney, oxygen, linen hamper) leads into the hall opposite trauma.
-  - The `ambulance_kerb` slot serves narrative's respawn walk-out and the baby_cab arrival.
+  - The `ambulance_kerb` slot serves narrative's respawn walk-out and the cardiac_fare arrival (mission.side_cardiac_fare).
 - **Kit:** `wallClock` is now a round schoolroom clock (rim, ticks, hands at 10:10) everywhere.
 - **vs GTA V/VI:** GTA V's hospitals are exterior-only respawn points. Here the respawn walks out past a dressed ER and a staffed kerb, which is closer to GTA VI's lived-in interiors. Still below that bar: flat lighting from the baked material (no specular on the lino or tile), and the recess shows the test scene's missing exterior around it.
 
