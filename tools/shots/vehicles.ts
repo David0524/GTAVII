@@ -482,6 +482,32 @@ async function main() {
       console.log('doors', report.doors);
     }
 
+    // ------------------------------------------------------------------ handling: body roll in a steady turn, by class
+    if (only.has('handling')) {
+      await open(page, 'mode=drive&quality=high');
+      const hs: Buffer[] = [], hl: string[] = [];
+      for (const [id, label] of [['bancroft', 'land yacht'], ['bancroft_patrol', 'police package'], ['b60', 'box truck'], ['bancroft_cab', 'fleet cab']] as const) {
+        const r = await page.evaluate((id) => {
+          const V = window.__VEH;
+          V.setModel(id, 2, { x: 200, z: 260, yaw: 0 }); V.player.setLights({ head: false }); // open asphalt beyond the blocks
+          V.setAuto({ throttle: 0.8, brake: 0, steer: 0, handbrake: false });
+          let t = 0; while (t < 20 && Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z) < 14) { V.simulate(0.1); t += 0.1; }
+          // steer for a 40 m circle (left, into the open lot): about 0.5 g at 14 m/s
+          const spec = V.player.asset.spec, sp0 = Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z);
+          const steer = -Math.atan(spec.wheelbase / 40) / spec.physics.maxSteer * (1 + sp0 / 22);
+          for (let k = 0; k < 30; k++) { const v = Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z); V.setAuto({ throttle: Math.max(0, Math.min(1, (14 - v) * 0.5 + 0.3)), brake: 0, steer, handbrake: false }); V.simulate(0.1); }
+          const q = V.player.body.rotation(), v = V.player.body.linvel(), w = V.player.body.angvel();
+          const roll = Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.z * q.z + q.x * q.x)) * 180 / Math.PI;
+          const sp = Math.hypot(v.x, v.z);
+          return { roll: Math.abs(roll), g: Math.abs(w.y) * sp / 9.81, mph: sp * 2.237 };
+        }, id);
+        const len = await page.evaluate(() => { const g = window.__VEH.player.asset.lod0; return g.maxZ - g.minZ; });
+        await camRel(page, [0, 1.4 + len * 0.12, 4 + len * 1.05], 36, 0.45); hs.push(await snap(page));
+        hl.push(`${label} (${id}): ${r.roll.toFixed(1)}° roll at ${r.g.toFixed(2)} g, ${r.mph.toFixed(0)} mph`);
+      }
+      await sheet(page, hs, 2, 640, 360, 'handling_roll.jpg', hl);
+    }
+
     // ------------------------------------------------------------------ garage mods (mod slots for gameplay)
     if (only.has('mods')) {
       await open(page, 'mode=drive&quality=high');

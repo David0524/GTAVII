@@ -462,6 +462,44 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     | 60–0 mph | 55.4 m | 50.2 m |
 
     Shot: `mods.jpg`.
+- **Handling pass and bench** (`tools/bench/handling.ts`: headless Rapier with `VehiclePhysics`, no rendering, all 18
+  models in about 5 s; `tests/vehicles_handling.test.ts` guards one model per class). Classes and 1974 target ranges
+  are in `src/vehicles/handlingClasses.ts`. Results are in `docs/vehicles_handling_bench.json`; shot: `handling_roll.jpg`
+  (rear view, steady 40 m circle at about 0.45 g).
+  - **Fixes:**
+    - Trucks were too stiff in roll (about 4°/g), so the truck default anti-roll went from 0.4 to 0.2.
+    - Box trucks and vans now roll 5 to 8°/g; the bus rolls 4.7°/g.
+    - Bench bug: holding a firm brake at a standstill selects reverse (by design). The bench settles on the handbrake instead.
+  - **Classes:**
+    - Land yacht: soft (9.7°/g roll, 4° brake dive), 0.68 g, with a 14% yaw overshoot on the Bancroft (float).
+    - Fleet cab: 6°/g roll.
+    - Police package: 3.6°/g roll, 0.76 g, 0–60 in 10.1 s.
+    - Compact: slow (13.9 s to 60) but light.
+    - Vans and heavy trucks: 0.5–0.65 g and never reach 60 mph in a quarter mile.
+  - **vs GTA V:** GTA V's cars grip about 1 g and do 0–60 in roughly 6–9 s. Ours are deliberately period-soft and slow
+    (brief: "soft 1970s handling"). The weight transfer (roll, dive, squat) is physical and reads on screen like GTA V's
+    exaggerated body motion.
+
+| Model | Class | 0–60 mph (s) | ¼ mile | 60–0 (m) | Dive / squat (°) | Skidpad (g) | Roll (°/g) | Yaw 90% (s) / overshoot |
+|---|---|---|---|---|---|---|---|---|
+| bancroft | landYacht | 11.8 | 18.7 s @ 75 mph | 55.4 | 4 / 1.9 | 0.68 | 9.7 | 0.28 / 14% |
+| bancroft_patrol | policePackage | 10.1 | 17.8 s @ 79 mph | 53.5 | 2.4 / 0.9 | 0.76 | 3.6 | 0.44 / 2% |
+| bancroft_cab | fleetSedan | 12 | 18.8 s @ 75 mph | 55.1 | 2.8 / 0.8 | 0.71 | 6.1 | 0.42 / 1% |
+| tiverton | landYacht | 11.2 | 18.5 s @ 77 mph | 55.5 | 4 / 2.1 | 0.67 | 9.6 | 0.38 / 4% |
+| ferris | compact | 13.9 | 19.9 s @ 64 mph | 55 | 2.6 / 1.1 | 0.71 | 5.8 | 0.34 / 2% |
+| homestead | landYacht | 12.7 | 19.2 s @ 73 mph | 55 | 3.9 / 2.1 | 0.69 | 9.6 | 0.33 / 5% |
+| fareway | fleetSedan | 12.6 | 19.1 s @ 73 mph | 55 | 2.6 / 0.9 | 0.7 | 6.3 | 0.39 / 2% |
+| ct40 | heavy | — | 29.1 s @ 44 mph | 48.3 | 0.4 / 0.3 | 0.5 | 4.7 | 0.55 / 2% |
+| b60 | van | 33.6 | 23.2 s @ 54 mph | 56.9 | 0.9 / 0.5 | 0.62 | 5 | 0.51 / 0% |
+| walkin | van | 31.5 | 22.3 s @ 57 mph | 52.7 | 1.6 / 0.9 | 0.63 | 5.6 | 0.38 / 1% |
+| b80 | heavy | — | 26.2 s @ 47 mph | 56.1 | 1.2 / 1 | 0.56 | 5.9 | 0.57 / 0% |
+| medic | van | 26.1 | 21.9 s @ 58 mph | 53.4 | 2.4 / 1.4 | 0.6 | 7.9 | 0.37 / 1% |
+| pumper | heavy | — | 26.1 s @ 48 mph | 60 | 1 / 0.7 | 0.57 | 5.4 | 0.49 / 0% |
+| ladder | heavy | — | 27.5 s @ 45 mph | 58 | 0.7 / 0.5 | 0.54 | 5.8 | 0.52 / 1% |
+| courier | van | 31.3 | 22.2 s @ 56 mph | 60.8 | 2.6 / 1.5 | 0.62 | 6.9 | 0.32 / 1% |
+| scoop | van | — | 23.6 s @ 54 mph | 53.7 | 2.3 / 1.2 | 0.58 | 7 | 0.39 / 1% |
+| van_coffee | van | — | 22.7 s @ 55 mph | 57 | 2.7 / 1.6 | 0.6 | 7.1 | 0.37 / 2% |
+| stakebed | van | 23.6 | 21.8 s @ 59 mph | 56.3 | 1 / 0.5 | 0.65 | 5 | 0.49 / 0% |
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

@@ -23,7 +23,7 @@ const carPhysics = (o: Partial<PhysicsSpec>): PhysicsSpec => ({
   ...o,
 });
 const truckPhysics = (o: Partial<PhysicsSpec>): PhysicsSpec => carPhysics({
-  mass: 6500, comY: 1.05, frontWeight: 0.42, travel: 0.09, freqF: 1.5, freqR: 1.7, zeta: 0.3, antiRoll: 0.4,
+  mass: 6500, comY: 1.05, frontWeight: 0.42, travel: 0.09, freqF: 1.5, freqR: 1.7, zeta: 0.3, antiRoll: 0.2,
   muPeak: 0.8, muSlide: 0.62, tyreB: 9, tyreC: 1.4,
   torque: 900, peakRpm: 1700, redline: 3200, gears: [5.6, 3.1, 1.75, 1.0], finalDrive: 4.6, reverseRatio: 5.4,
   brakeForce: 0.6, brakeBias: 0.6, maxSteer: 0.62, steerRate: 1.5, cdA: 5.5, ...o,
