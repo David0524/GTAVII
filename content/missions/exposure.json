@@ -147,7 +147,7 @@
     "o9"
   ],
   "rewards": {
-    "money": 0,
+    "money": 9500,
     "setFlags": [
       "flag.have_wurtz_locker"
     ],
@@ -158,7 +158,12 @@
       "char.delphine_moore/char.nick_varelas": 1,
       "char.nick_varelas/char.delphine_moore": 1,
       "char.nick_varelas/char.jimmy_brannock": 0
-    }
+    },
+    "moneyByLead": {
+      "char.delphine_moore": 6500,
+      "char.nick_varelas": 3000
+    },
+    "payNote": "Wurtz's locker cash. Delphine found it, so she takes the larger share."
   },
   "npcs": [
     "char.dennis_wurtz",

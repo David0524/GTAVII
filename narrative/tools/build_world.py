@@ -94,7 +94,7 @@ for id, name, trade, where, sign in [
     ("velvet_moon", "The Velvet Moon", "Grindhouse cinema", "W 42nd St, 7th–8th Aves", "VELVET MOON · 3 FEATURES · CONTINUOUS · $1"),
     ("orbit", "The Orbit Lounge", "Bar", "8th Ave & W 41st St", "ORBIT LOUNGE · COCKTAILS (neon Saturn)"),
     ("mr_lucky", "Mr. Lucky's Lunch", "Lunch counter", "8th Ave & W 41st St", "MR. LUCKY'S LUNCH · HOT DOGS · PAPAYA DRINK"),
-    ("ostrander", "Ostrander Opticians", "Optician", "Madison Ave & E 25th St", "OSTRANDER OPTICIANS · EYES EXAMINED"),
+    ("ludwick", "Ludwick Opticians", "Optician", "Madison Ave & E 25th St", "LUDWICK OPTICIANS · EYES EXAMINED"),
     ("penny_lantern", "The Penny Lantern Diner", "Diner", "W 23rd St & 9th Ave", "PENNY LANTERN DINER · BREAKFAST ALL DAY"),
     ("krause", "Krause Hardware", "Hardware store (Gus's)", "6th Ave & W 31st St", "KRAUSE HARDWARE · KEYS MADE · FANS IN STOCK")]:
     biz(f"biz.{id}", name, trade, where, "Ambient shopfront for signage variety.", [sign], BATCH, story=False)
@@ -105,12 +105,23 @@ for id, name, trade, where, sign in [
     ("cormorant", "The Cormorant", "Grindhouse cinema (ex-legit house)", "W 42nd St, 7th–8th Aves (north side)", "CORMORANT · KUNG FU · HORROR · CONTINUOUS"),
     ("gilded_lyre", "The Gilded Lyre", "Grindhouse cinema (gilt 1910s house, peeling)", "W 42nd St, 7th–8th Aves (south side)", "GILDED LYRE · 2 HITS · AIR COOLED"),
     ("pharaoh", "The Pharaoh", "Grindhouse cinema (Egyptian-revival facade)", "W 42nd St, 7th–8th Aves (south side)", "PHARAOH · ACTION · 24 HRS · 99¢"),
+    ("halcyon", "Halcyon Color", "Film and camera maker (the Grand Central display)", "Grand Central, east balcony", "HALCYON COLOR · CAPTURE THE CITY"),
+    ("gc_oyster_room", "The Concourse Oyster Room", "Vaulted seafood restaurant, Grand Central lower level. Tired and half-empty until 31 Jul 1974; then shuttered, with a REOPENING sign through August and September", "Grand Central, lower level", "THE CONCOURSE OYSTER ROOM · CHOWDER · PAN ROASTS (from 1 Aug: CLOSED · REOPENING THIS FALL UNDER NEW MANAGEMENT)"),
+    ("gc_trackside_news", "Trackside News", "Newsstand, Grand Central concourse", "Grand Central, Main Concourse", "TRACKSIDE NEWS · PAPERS · MAGAZINES · CIGARETTES"),
+    ("gc_gate_shine", "Gate Thirty Shine", "Shoeshine stand, Grand Central", "Grand Central, by the upper-level gates", "GATE 30 SHINE · 50¢"),
+    ("gc_eastbound_cigar", "Eastbound Cigar & Pipe", "Cigar counter, Grand Central passage", "Grand Central, Lexington passage", "EASTBOUND CIGAR & PIPE · IMPORTED · DOMESTIC"),
+    ("gc_last_train_liquor", "Last Train Liquors", "Liquor store, Grand Central lower level", "Grand Central, lower level", "LAST TRAIN LIQUORS · OPEN TILL 1 A.M."),
+    ("gc_atlas_wire", "Atlas Wire Telegrams", "Telegraph office, Grand Central", "Grand Central, Main Concourse (south side)", "ATLAS WIRE · TELEGRAMS · MONEY ORDERS"),
+    ("gc_commuter_counter", "The Commuter's Counter", "Lunch counter, Grand Central", "Grand Central, dining concourse", "THE COMMUTER'S COUNTER · COFFEE 20¢ · EGGS ANY STYLE"),
+    ("gc_platform_flowers", "Platform Flowers", "Florist kiosk, Grand Central", "Grand Central, Main Concourse", "PLATFORM FLOWERS · FOR THE 5:52"),
     ("comet", "The Comet", "Grindhouse cinema (narrow 1930s front)", "W 42nd St, west of 8th Ave", "COMET · LATE SHOW · 3 FEATURES")]:
     biz(f"biz.{id}", name, trade, where, "Ambient shopfront.", [sign], GENERIC, story=False)
 for b in B:
     if b["where"].startswith("loc."):
         pass
 for b in B:
+    if b["id"] == "biz.halcyon":
+        b["check"] = "cleared: exact-name search (Nov 2026), no film or camera brand 'Halcyon Color'; rejected 'Lumachrome' (too close to LomoChrome). The real display's brand and the '-rama' suffix are never used."
     if b["id"] in ("biz.cormorant", "biz.gilded_lyre", "biz.pharaoh", "biz.comet"):
         b["check"] = "cleared: exact-name search (Nov 2026), no NYC cinema/theatre of that name; avoided real Deuce houses (Lyric, Victory, Selwyn, Apollo, Times Square, Liberty, Empire, Harris, Anco, Cine 42, Times, Bryant)"
 

@@ -115,7 +115,8 @@ S("dlg.m23_token_booth", "M23 o4. Herald Square station mezzanine. Delphine at t
   (D, "inner", "The old passage to Penn Station. Half the lights dead. Marcus says the rats own it."))
 
 # ---------------- M24 Flip
-S("dlg.m24_calloway", "M24 o2. (Nick.) Herald Square lunch counter. Calloway slides a single typed page across.",
+S("dlg.m24_calloway", "M24 o2. (Nick.) Grand Central, the whispering arches: Nick and Calloway in opposite corners, faces to the tile; the offer crosses the arch in whispers.",
+  (CAL, "whisper", "Don't turn around, Mr. Varelas. The arch carries. Nothing else does."),
   (CAL, "crisp", "Mr. Varelas. Insurance fraud in a brownout. Lieutenant's men on the corner. Photographs."),
   (CAL, "crisp", "Testify against Lisle, and the insurance matter becomes a misunderstanding."),
   (N, "proud", "You're asking me to sell my lawyer."),
@@ -257,7 +258,7 @@ S("dlg.m29_inventory", "M29 o1. Corwin lobby table. Bernard lays out what the le
   L("l2a", BER, "precise", "Exhibit: Miss Kell's carbons. Fifteen years, in a laundry bag.", requires={"all": ["flag.have_marjorie_carbons"]}),
   L("l2b", BER, "precise", "Exhibit: Sergeant Kearney's Christmas list. Sixty-nine to seventy-one.", requires={"all": ["flag.have_kearney_list"]}),
   L("l2c", BER, "precise", "Exhibit: the lieutenant's own locker. His insurance, now ours.", requires={"all": ["flag.have_wurtz_locker"]}),
-  L("l2d", BER, "precise", "Exhibit: Miss Moore's photographs. Brannock, Wurtz, the park boy.", requires={"all": ["flag.photo_file_3"]}),
+  L("l2d", BER, "precise", "Exhibit: Miss Moore's photographs. Brannock, Wurtz, the park dealer.", requires={"all": ["flag.photo_file_3"]}),
   L("l2e", BER, "precise", "And a picture of a newspaper editor's brother-in-law drinking with Lisle.", requires={"all": ["flag.editor_neutralised"]}),
   (BER, "grave", "Now the question isn't what you have, Mr. Arce. It's who you give it to."))
 S("dlg.m29_choice", "M29 o2. **Branch B.** Untimed. Locked options are shown greyed out with their reason.",

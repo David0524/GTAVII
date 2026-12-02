@@ -102,7 +102,7 @@ s("dlg.side_hack_license_1", "Taxi-licence bureau, a clerk behind three inches o
 s("dlg.side_hack_license_2", "Kehoe's office (Teddy).", ("char.maureen_kehoe", "brisk", "Seven forms, stamped, in order. You did it straight. I'm almost proud. Sign here."))
 s("dlg.side_hill_races_1", "The cabbies' bet at the Iron Gate's back door.", ("npc.cab_driver", "cocky", "Your fancy sedan against my hack. Madison and Thirtieth. Uphill. Twenty bucks."), ("npc.cab_driver", "easy", "Wrong way on a one-way, you lose. That's the only rule. That's the whole city."))
 s("dlg.side_hill_races_2", "Settling up at the finish.", ("npc.cab_driver", "sour", "Okay. You know the hill. Who taught you the hill?"))
-s("dlg.side_hydrant_war_1", "A hot side street near Ninth: an open hydrant, a cop, a block.", ("npc.beat_cop", "weary", "Hydrant's gotta close. Water pressure's down on the whole block. Fire code."), ("npc.penn_south_neighbor", "pleading", "It's a hundred degrees, officer. Let the kids be kids an hour."))
+s("dlg.side_hydrant_war_1", "A hot side street near Ninth: an open hydrant, a cop, a block.", ("npc.beat_cop", "weary", "Hydrant's gotta close. Water pressure's down on the whole block. Fire code."), ("npc.penn_south_neighbor", "pleading", "It's a hundred degrees, officer. Let the block cool off an hour. Just an hour."))
 s("dlg.side_hydrant_war_2", "Settled.", ("npc.beat_cop", "relenting", "Spray cap on, pressure's fine, everybody's happy. Even me. Barely."))
 s("dlg.side_insomnia_drives_1", "Nick, alone in the sedan at 2 a.m. (Nick).", (N, "inner", "There was a club on Thirty-Ninth. Nineteen fifty-two. I danced with Eleni there once."), (N, "inner", "Left here. Is it still there? Everything closes. Some things just change their name."))
 s("dlg.side_insomnia_drives_2", "Nick finds the place (Nick).", (N, "inner", "Still here. Different sign, same door. The doorman's son is the doorman now. Good."))
@@ -110,12 +110,12 @@ s("dlg.side_last_train_1", "A tipsy office worker on the platform at 1 a.m.", ("
 s("dlg.side_last_train_2", "Her stop.", ("npc.subway_rider", "grateful", "Twenty-Third! Thank you. Here's my card. I'm a secretary. I know everybody's secrets."))
 s("dlg.side_locksmith_1", "Krause Hardware (Teddy).", (OTT, "gentle", "Lady on Thirty-Fourth locked out. Dead husband's place. Be gentle."), (T, "quiet", "I'm always gentle with doors."))
 s("dlg.side_locksmith_2", "Inside the flat (Teddy).", (T, "inner", "Three locks inside the bedroom door. Not to keep people out. To keep something in."), (T, "inner", "A box of letters. Not mine to read. Hers."))
-s("dlg.side_lost_tourists_1", "A family from Ohio with a folded map, Herald Square.", ("npc.cab_fare_tourist", "lost", "Excuse me! The Empire Estate Building? The map says it's here. Here is very big."),
+s("dlg.side_lost_tourists_1", "A couple from Ohio with a folded map, Herald Square.", ("npc.cab_fare_tourist", "lost", "Excuse me! The Empire Estate Building? The map says it's here. Here is very big."),
   ch(("Two blocks up, east side of Fifth.", "l_r"), ("Look up.", "l_u"), ("Take the subway. Any one.", "l_w")),
   {"id": "l_r", "speaker": "npc.cab_fare_tourist", "emotion": "happy", "text": "Two blocks up, east side of Fifth. Thank you! New Yorkers are nice!", "goto": "l_e"},
   {"id": "l_u", "speaker": "npc.cab_fare_tourist", "emotion": "startled", "text": "Oh! Oh, there it is. It's right there. I feel foolish. Thank you.", "goto": "l_e"},
   {"id": "l_w", "speaker": "npc.cab_fare_tourist", "emotion": "doubtful", "text": "Any one? Okay… we'll write to the paper about this.", "goto": "l_e"},
-  {"id": "l_e", "speaker": "npc.cab_fare_tourist", "emotion": "warm", "text": "Kids, say thank you to the nice… person."})
+  {"id": "l_e", "speaker": "npc.cab_fare_tourist", "emotion": "warm", "text": "Harold, say thank you to the nice… person."})
 s("dlg.side_lost_tourists_2", "Their thanks.", ("npc.cab_fare_tourist", "warm", "Here's a dollar. Don't argue, my wife says. My wife's in charge of dollars."))
 s("dlg.side_marquee_letters_1", "The Velvet Moon box office.", (MYR, "indignant", "Somebody stole my marquee letters. The whole alphabet."), (MYR, "dry", "Find my letters and I'll put up whatever you want. Within reason. My reason."))
 s("dlg.side_marquee_letters_2", "Handing back the first letters.", (MYR, "pleased", "An R, an O and a K. You could spell 'ROCK'. You could spell 'KORO'. I'll take them."))
@@ -161,9 +161,50 @@ s("dlg.side_water_tank_radio_2", "The man in the tank.", ("npc.park_sleeper", "s
 s("dlg.side_weather_prophet_1", "Herald Square, the man with the barometer.", (OBA, "booming", "The glass is falling, friend. The glass never lies. People lie."), (OBA, "conspiratorial", "Bring me readings from three roof gauges and I'll tell you which blocks go dark."))
 s("dlg.side_weather_prophet_2", "Reporting the first reading.", (OBA, "satisfied", "Twenty-nine point six. Brownout Thursday, west of Sixth. Write it down. Science, friend."))
 
-s("dlg.side_pigeon_bands_1", "Banded pigeons around the core; the Commodore's lost birds.", ("char.ignatz_halloran", "wistful", "Fifteen of my lost birds still wear my bands. Photograph them. I want to know they're fed."))
-s("dlg.side_pigeon_bands_2", "Bringing the band photos back.", ("char.ignatz_halloran", "moved", "Admiral Nelson's granddaughter! On the Library steps! She's fat. Good. Race day, Sunday."))
+s("dlg.side_pigeon_bands_1", "Banded pigeons around the core; the Commodore's lost birds.", ("char.ignatz_hallisey", "wistful", "Fifteen of my lost birds still wear my bands. Photograph them. I want to know they're fed."))
+s("dlg.side_pigeon_bands_2", "Bringing the band photos back.", ("char.ignatz_hallisey", "moved", "Admiral Nelson's granddaughter! On the Library steps! She's fat. Good. Race day, Sunday."))
+
+WF, IL = "char.walter_feeney", "char.ida_lorne"
+s("dlg.side_whispering_corner_1", "Grand Central, the information booth under the clock. Evening rush.",
+  (WF, "precise", "Track twenty-nine. Next. Oh. You're not asking about a train."),
+  (WF, "low", "Thursdays, five-forty, a woman says good night to me across the arches. Eleven years."),
+  (WF, "low", "I've never seen her face. That was the arrangement. Three Thursdays now, nothing."),
+  (WF, "precise", "She mentioned a switchboard once. And a cane she hated. That's all I have."))
+s("dlg.side_whispering_corner_2", "A rooming house on E 41st St. Ida Lorne, ankle in plaster, by the window.",
+  (IL, "sharp", "Walter sent you? Walter doesn't send people. Walter answers questions."),
+  (IL, "softer", "Broken ankle. Six weeks of stairs I can't do. Tell him the ankle, not the age."),
+  (IL, "dry", "Better: stand in my corner Thursday and say it for me. You'll do it badly. Good."))
+s("dlg.side_whispering_corner_3", "Thursday, 17:40, the whispering arches. The player faces the tile in Ida's corner and delivers her message (shown as text, not voiced).",
+  (WF, "whisper", "That's not Ida. Did she send you? Tell me she's all right."),
+  (WF, "whisper", "An ankle. Not the age. Of course she'd say that."),
+  (WF, "whisper", "Good night, Ida. Tell her the five fifty-two still runs. Tell her I'll wait."))
+
+VC = VP = VL = VN = "npc.cart_vendor"
+s("dlg.side_vendor_tipsters_1", "Big Cyrus's cart, 34th & Seventh. Steam, onions.",
+  (VC, "easy", "Thirty-five cents. For a dollar, I'll tell you what I saw this morning."),
+  (VC, "low", "Two plainclothes on the Lacy's corner since nine. They're not shopping."),
+  (VC, "wry", "Come back next week. I see everything from behind this umbrella."))
+s("dlg.side_vendor_tipsters_2", "Peppy's cart, the Bryant Park edge of 42nd St.",
+  (VP, "brisk", "Salt or no salt? Tip's free if you carry my propane up from Sixth."),
+  {"id": "l2", "speaker": VP, "emotion": "low", "text": "There's a door on Forty-First nobody locks. Roof, water tank, the works."},
+  {"id": "l3", "speaker": VP, "emotion": "easy", "text": "Tell the other carts Peppy says you're okay. Now we all watch for you.", "setFlags": ["flag.sidewalk_wire"]})
+s("dlg.side_cart_racket_1", "Mama Lucchese's ice cart, 23rd & Eighth.",
+  (VL, "tired", "Ten a week, they want now. Last year five. Next year my cart."),
+  (VL, "low", "Thursday. A man in a short-sleeve shirt. He works down Eighth, cart by cart."))
+s("dlg.side_cart_racket_2", "Eighth Ave, after.",
+  (VL, "grateful", "Free? Nobody's free on Eighth. But this week, a rainbow ice on me."))
+s("dlg.side_permit_fight_1", "Herald Square: two hot-dog carts nose to nose on one corner.",
+  (VN, "furious", "My permit says this corner! Thirty years this corner!"),
+  (VN, "furious", "Your permit says Thirty-Fifth! Learn to read, Dominick!"),
+  ch(("Check the permit at the licence office.", "l_permit"), ("Seniority wins. Thirty years is thirty.", "l_old"), ("Whoever pays me five bucks.", "l_cash")),
+  {"id": "l_permit", "speaker": VN, "emotion": "grudging", "text": "Fine. The clerk. He's a crook, but he's our crook.", "goto": "l_end", "setFlags": []},
+  {"id": "l_old", "speaker": VN, "emotion": "triumphant", "text": "Thirty years! You hear that? Respect!", "goto": "l_end"},
+  {"id": "l_cash", "speaker": VN, "emotion": "disgusted", "text": "Five bucks. You're worse than the cops.", "goto": "l_end"},
+  {"id": "l_end", "speaker": VN, "emotion": "wry", "text": "Business is like the weather. Terrible, and here we are."})
+s("dlg.side_permit_fight_2", "The corner, settled.",
+  (VN, "satisfied", "Corner's mine. Frank's on me. Kraut too, I'm feeling generous."))
 
 for sid, d in S.items():
     (C / "dialogue" / f"{sid.split('.', 1)[1]}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
 print(len(S), "scripts,", sum(len([l for l in d['lines'] if 'text' in l]) for d in S.values()), "lines;", len(CAST), "side givers")
+

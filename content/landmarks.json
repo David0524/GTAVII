@@ -10,7 +10,36 @@
       ],
       "name": "Lacy's",
       "short": "Lacy's",
-      "sign": "LACY'S · HERALD SQUARE"
+      "sign": "LACY'S · HERALD SQUARE",
+      "signage": [
+        {
+          "slot": "roof",
+          "text": "LACY'S",
+          "note": "Giant red slab-serif rooftop letters with bulb outline (prompt sign.baxter_lowe.roof).",
+          "animate": {
+            "night": "lit",
+            "effect": "bulb outline chase, 0.6 s step"
+          }
+        },
+        {
+          "slot": "facade_banner",
+          "text": "LACY'S · A WHOLE CITY BLOCK OF EVERYTHING",
+          "note": "Long canvas banner over the 34th St entrances. Our wording, not the real store's slogan.",
+          "animate": {
+            "effect": "cloth sway in wind"
+          }
+        },
+        {
+          "slot": "canopy",
+          "text": "LACY'S · HERALD SQUARE",
+          "note": "Brass letters on the entrance canopies."
+        },
+        {
+          "slot": "emblem",
+          "text": null,
+          "note": "A red lace rosette (a round, scalloped doily shape with a small bow), never a star. It goes beside the name on bags, canopies and the banner."
+        }
+      ]
     },
     {
       "id": "lm.met_life",
@@ -21,7 +50,14 @@
         "Metropolitan Life Tower"
       ],
       "name": "Metropolitan Lifeline Tower",
-      "short": "Lifeline Tower"
+      "short": "Lifeline Tower",
+      "signage": [
+        {
+          "slot": "entrance",
+          "text": "METROPOLITAN LIFELINE",
+          "note": "Carved-look letters over the Madison Ave entrance. The clock faces stay plain."
+        }
+      ]
     },
     {
       "id": "lm.ny_life",
@@ -30,7 +66,14 @@
         "New York Life"
       ],
       "name": "New York Lifelong Building",
-      "short": "NY Lifelong Bldg"
+      "short": "NY Lifelong Bldg",
+      "signage": [
+        {
+          "slot": "entrance",
+          "text": "NEW YORK LIFELONG",
+          "note": "Bronze letters over the Madison Ave entrance."
+        }
+      ]
     },
     {
       "id": "lm.msg",
@@ -41,7 +84,23 @@
       ],
       "name": "Penn Square Garden",
       "short": "Penn Sq. Garden",
-      "sign": "PENN SQUARE GARDEN"
+      "sign": "PENN SQUARE GARDEN",
+      "signage": [
+        {
+          "slot": "marquee",
+          "text": "PENN SQUARE GARDEN",
+          "note": "Name band over a three-row changeable-letter board. The renderer sets the card: FRIDAY · 'IRON' EDDIE MALLORY vs. BENNY CRUZ · 10 RDS",
+          "animate": {
+            "night": "lit",
+            "effect": "chaser bulbs, 0.4 s step; letterboard static"
+          }
+        },
+        {
+          "slot": "emblem",
+          "text": null,
+          "note": "A round drum shape with a laurel ring. It nods to the round building and is no real arena mark."
+        }
+      ]
     },
     {
       "id": "lm.hotel_penn",
@@ -52,7 +111,23 @@
       ],
       "name": "Hotel Pennsylvanian",
       "short": "Hotel Pennsylvanian",
-      "sign": "HOTEL PENNSYLVANIAN"
+      "sign": "HOTEL PENNSYLVANIAN",
+      "signage": [
+        {
+          "slot": "roof",
+          "text": "HOTEL PENNSYLVANIAN",
+          "note": "Red neon rooftop letters on a steel frame facing Seventh Ave. Never the real hotel's famous phone exchange.",
+          "animate": {
+            "night": "lit",
+            "effect": "steady neon; one letter flickers every ~20 s"
+          }
+        },
+        {
+          "slot": "canopy",
+          "text": "HOTEL PENNSYLVANIAN · 7TH AVENUE",
+          "note": "Bronze canopy letters."
+        }
+      ]
     },
     {
       "id": "lm.empire_state",
@@ -63,7 +138,23 @@
       ],
       "name": "Empire Estate Building",
       "short": "Empire Estate",
-      "sign": "EMPIRE ESTATE BUILDING"
+      "sign": "EMPIRE ESTATE BUILDING",
+      "signage": [
+        {
+          "slot": "entrance",
+          "text": "EMPIRE ESTATE BUILDING",
+          "note": "Stainless Art Deco letters over the Fifth Ave entrance. No rooftop name: the real tower has none either.",
+          "animate": {
+            "night": "floodlit",
+            "effect": "none"
+          }
+        },
+        {
+          "slot": "observatory",
+          "text": "OBSERVATORY · 86TH FLOOR · OPEN TILL MIDNIGHT",
+          "note": "An enamel sign at the 34th St entrance."
+        }
+      ]
     },
     {
       "id": "lm.wtc",
@@ -84,7 +175,140 @@
       ],
       "name": "Hotel Kelsey",
       "short": "Hotel Kelsey",
-      "sign": "HOTEL KELSEY"
+      "sign": "HOTEL KELSEY",
+      "signage": [
+        {
+          "slot": "blade",
+          "text": "HOTEL KELSEY",
+          "note": "Vertical red neon on a black can, letters stacked, with a small neon crescent at the top. Over the W 23rd St entrance.",
+          "animate": {
+            "night": "lit",
+            "effect": "steady neon; crescent pulses slowly"
+          }
+        },
+        {
+          "slot": "plaque",
+          "text": null,
+          "note": "A bronze plaque frame by the door with no legible text (the renderer may set 'HOTEL KELSEY · EST. 1884')."
+        }
+      ]
+    },
+    {
+      "id": "lm.pan_am",
+      "real": "Pan Am Building",
+      "aliases": [
+        "MetLife Building",
+        "200 Park Avenue"
+      ],
+      "name": "Pan Amity Building",
+      "short": "Pan Amity Bldg",
+      "signage": [
+        {
+          "slot": "roof",
+          "text": "PAN AMITY",
+          "note": "Giant rooftop letters on the north and south faces, lit at night, with the emblem beside them. Name pending the user's pick.",
+          "animate": {
+            "night": "lit",
+            "effect": "steady; letters lit white, emblem backlit blue"
+          }
+        },
+        {
+          "slot": "emblem",
+          "text": null,
+          "note": "A globe made of crossed meridian bands with a single swept wing across it, in a deep sky blue. Distinct from the real airline's globe (no plain banded sphere)."
+        }
+      ],
+      "decided": "User pick via oversight, 27 Nov 2026: Pan Amity (\"Pan Amity World Airways\")"
+    },
+    {
+      "id": "lm.times_tower",
+      "real": "Allied Chemical Tower",
+      "aliases": [
+        "Times Tower",
+        "One Times Square"
+      ],
+      "name": "Amalgamated Chemical Tower",
+      "short": "Amalgamated Tower",
+      "signage": [
+        {
+          "slot": "zipper",
+          "text": null,
+          "note": "The moving news band wrapping the tower: the game runs headlines from content/newspapers.json (Daily Ticker items).",
+          "animate": {
+            "night": "lit",
+            "effect": "news zipper scrolls right-to-left, ~1 letter per 0.12 s; runs day and night"
+          }
+        },
+        {
+          "slot": "crown",
+          "text": "AMALGAMATED",
+          "note": "Plain white letters at the crown.",
+          "animate": {
+            "night": "lit",
+            "effect": "steady"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lm.grand_central",
+      "real": "Grand Central Terminal",
+      "aliases": [
+        "Grand Central",
+        "Grand Central Station"
+      ],
+      "name": "Grand Central Terminal",
+      "short": "Grand Central",
+      "keepReal": "Public terminal and plain place name (oversight and UI agree); no brand issue.",
+      "mapCard": [
+        "Opened 1913; the Main Concourse ceiling shows the zodiac, painted backwards.",
+        "1974: grimy, half-lit, and fought over. Developers want a tower on top; the courts are deciding.",
+        "Under the clock is where New York says 'meet me'."
+      ],
+      "signage": [
+        {
+          "slot": "entrance",
+          "text": "GRAND CENTRAL TERMINAL",
+          "note": "Carved letters over the 42nd St facade (real public name)."
+        }
+      ],
+      "displayConfirmed": "'Grand Central Terminal' (full); 'Grand Central' (short / map label)"
+    },
+    {
+      "id": "lm.chrysler",
+      "real": "Chrysler Building",
+      "aliases": [
+        "405 Lexington Avenue"
+      ],
+      "name": "Chrysalis Building",
+      "short": "Chrysalis Bldg",
+      "mapCard": [
+        "1930 Art Deco: a stainless-steel crown of sunbursts, the tallest building in the world for eleven months.",
+        "1974: still the most beautiful thing on the skyline, and half empty."
+      ],
+      "signage": [
+        {
+          "slot": "entrance",
+          "text": "CHRYSALIS BUILDING",
+          "note": "Stainless Art Deco letters over the Lexington Ave entrance. No rooftop name, true to the real tower.",
+          "animate": {
+            "night": "floodlit crown",
+            "effect": "crown triangles lit in rows"
+          }
+        }
+      ],
+      "decided": "Oversight pick, 27 Nov 2026: Chrysalis Building"
+    },
+    {
+      "id": "lm.pershing_sq",
+      "real": "Pershing Square",
+      "aliases": [
+        "Pershing Square viaduct"
+      ],
+      "name": "Pershing Square",
+      "short": "Pershing Sq",
+      "keepReal": "Plain place name (a street-named square under the Park Ave viaduct), like Herald Square.",
+      "signage": []
     }
   ]
 }

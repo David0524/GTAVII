@@ -22,7 +22,7 @@ def piece(rank, id, title, kind, leads, acts, where, hook, twist, systems, rewar
 # kinds: arc (recurring stranger), job (systemic, skill curve and payout ladder), encounter (random street),
 # lead (lead-specific line), map (tied to a map feature), collectible (story payoff)
 piece(1, "pigeon_commodore", "The Pigeon Commodore", "arc", [ANY], [1, 2, 3], "Rooftop coop over W 29th St & 7th Ave; rooftops across the Fur District",
-      "Old Ignatz Halloran races pigeons from a tar-roof coop and swears someone is stealing his champions mid-race.",
+      "Old Ignatz Hallisey races pigeons from a tar-roof coop and swears someone is stealing his champions mid-race.",
       "Rooftop pursuit by sight: follow a bird's flight line across roofs, fire escapes and stairwells (enterable buildings), photograph its leg band to prove which roof it landed on. In Act 3 his birds carry a message for the march.",
       ["rooftops and interiors", "photo mode", "pigeons (ambient)", "brownout (birds roost early)"], "$20 a race; the final race unlocks a pigeon-post messenger that shows the next story marker",
       "Following is by viewpoint, not aim. Birds pause on landmarks. Every roof route has a stairwell exit.", parts=4)
@@ -104,7 +104,7 @@ piece(22, "own_business", "Own a Business", "job", [ANY], [2, 3], "Businesses fo
       "Weekly income plus 'trouble' events (a health inspector's tip, Lonnie's crew, a skimming night manager) that come as short side jobs.",
       ["economy", "combat", "bribes"], "$40–150 a week", "Trouble events are short and skippable (income dips).")
 piece(23, "hydrant_war", "Hydrant War", "encounter", [ANY], [1, 2], "Any hot afternoon, side streets near 9th Ave",
-      "Kids (ambient) have opened a hydrant; a cop wants it shut; the block wants it open.", "Choose: fit a spray cap (a block party breaks out), shut it (the cop owes you), or bribe the cop to look away. No danger to children (content rule).",
+      "The block's grown-ups have opened a hydrant (garment workers on break, the stoop regulars); a cop wants it shut; the block wants it open.", "Choose: fit a spray cap (a block party breaks out), shut it (the cop owes you), or bribe the cop to look away. No child characters (content rule).",
       ["heat", "bribes", "police"], "Relationship and reputation on the block", "A one-choice scene.")
 piece(24, "purse_snatch", "Snatch on Thirty-Fourth", "encounter", [ANY], [1, 2, 3], "Herald Square crowds", "A purse thief bolts through the shoppers.",
       "Chase through the department store's two doors. Being seen helping lowers your own heat with witnesses (positive witness system).",
@@ -131,7 +131,7 @@ piece(32, "three_am_phone", "The Three A.M. Phone", "arc", [ANY], [2, 3], "Payph
       "An anonymous caller feeds tips about the syndicate, each checkable (a truck, a meeting, a stash). The caller is Marjorie Kell (reveal in part 4).",
       ["payphones", "time of day", "photo mode"], "Story intel; corroboration evidence route for Branch B", "Calls are subtitled; tips are marked on the minimap only after you check them.", parts=4)
 piece(33, "old_beat", "Old Beat Favours", "lead", [T], [1, 2, 3], "Midtown Central; the old foot posts", "Kearney asks for things he can't do in uniform.",
-      "Small off-book favours (find a missing ledger page, sit with a dying informant, return a kid's bike to the right stoop) that build the 'Old Beat' special.",
+      "Small off-book favours (find a missing ledger page, sit with a dying informant, return a stolen bike to the right stoop) that build the 'Old Beat' special.",
       ["Teddy's specials", "relationships", "police system"], "Relationship with Kearney (unlocks report downgrades)", "Short walks and talks.")
 piece(34, "hack_license", "Getting Licensed", "lead", [T], [2], "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth", "Teddy wants his hack licence back. The city wants seven forms.",
       "A comic bureaucracy crawl across the small map: each office needs something from another. Shortcut with a bribe, or do it straight and earn Kehoe's respect.",
@@ -211,10 +211,10 @@ SPECS = {
  "side.hollis_postcards": [O("o1", "deliver", "Bring Mrs. Pruitt the postcards", item="item.hollis_postcard", to="interior.corwin_lobby"),
                            O("o2", "dialogue", "Read them together", script="dlg.side_postcards")]}
 DLG = {
- "dlg.side_pigeon_1": [("char.ignatz_halloran", "conspiratorial", "Somebody's stealing my champions mid-race. Over these roofs. I need young legs."),
-                       ("char.ignatz_halloran", "proud", "That's Admiral Nelson. Blue bar, white band. Follow him. Don't lose him at the tanks.")],
- "dlg.side_pigeon_2": [("char.ignatz_halloran", "triumphant", "The roof with the green door! I knew it. That's Murphy's coop. He's been at it since '61."),
-                       ("char.ignatz_halloran", "warm", "Twenty dollars and a bird named after you. Don't argue.")],
+ "dlg.side_pigeon_1": [("char.ignatz_hallisey", "conspiratorial", "Somebody's stealing my champions mid-race. Over these roofs. I need young legs."),
+                       ("char.ignatz_hallisey", "proud", "That's Admiral Nelson. Blue bar, white band. Follow him. Don't lose him at the tanks.")],
+ "dlg.side_pigeon_2": [("char.ignatz_hallisey", "triumphant", "The roof with the green door! I knew it. That's Murphy's coop. He's been at it since '61."),
+                       ("char.ignatz_hallisey", "warm", "Twenty dollars and a bird named after you. Don't argue.")],
  "dlg.side_stunt_1": [("npc.film_ad", "bullhorn", "You! You drive? Our stunt man quit. Hundred-dollar day, fifty a take."),
                       ("npc.film_ad", "bullhorn", "Hit the mark, skid on cue, miss the camera car. That's the whole job. Picture's up!")],
  "dlg.side_stunt_2": [("npc.film_ad", "bullhorn", "Cut! Print it! Who are you? Never mind. Same time tomorrow!")],
@@ -248,3 +248,6 @@ for x in sorted(P, key=lambda x: x["rank"]):
     L.append(f"| {x['rank']} | **{x['title']}**{star}{up} | {x['kind']}{' ×' + str(x['parts']) if x['parts'] > 1 else ''} | {leads} | {', '.join(map(str, x['acts']))} | {x['where']} | {x['hook']} | {x['twist']} | {', '.join(x['systems'])} | {x['reward']} | {x['mobile']} |")
 (ROOT / "narrative" / "N4B_SIDE_CONTENT.md").write_text("\n".join(L) + "\n")
 print(len(P), "pieces", kinds)
+
+# keep payouts after regenerating slice specs
+import side_pay  # noqa: E402,F401  (applies content/side payouts in place)
