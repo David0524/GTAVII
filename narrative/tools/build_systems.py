@@ -388,7 +388,7 @@ pool("barks.combat", "Generic enemy and ally combat barks (crews, stick-up men, 
  ("ally_delphine", "cold", "Rule twenty-five: don't miss."), ("ally_teddy", "flat", "Drop it. Drop it and walk away."), ("ally_nick", "panicked", "I'm paying you men! Do something!")])
 pool("barks.surrender", "Surrender and arrest lines (player-side and NPC-side).", [
  ("npc_surrender", "panicked", "Okay! Okay! I give up! Don't shoot!"), ("npc_surrender", "tired", "Fine. You win. Can I keep my hat?"),
- ("npc_surrender", "scared", "I got kids! I got kids in Queens!"), ("npc_surrender", "bitter", "Go ahead. Call the cops. They work for Wurtz anyway."),
+ ("npc_surrender", "scared", "I got a family! A family in Queens!"), ("npc_surrender", "bitter", "Go ahead. Call the cops. They work for Wurtz anyway."),
  ("player_arrest_teddy", "tired", "I know the drill, officer. Hands on the car."), ("player_arrest_teddy", "dry", "Tell Kearney I said hello."),
  ("player_arrest_delphine", "cold", "Cuff me gentle. These wrists earn a living."), ("player_arrest_delphine", "dry", "Brannock's badge says married. Yours?"),
  ("player_arrest_nick", "indignant", "Do you know who I am? …That's a no. Call my lawyer."), ("player_arrest_nick", "tired", "Everybody gets paid, officer. Name your number."),

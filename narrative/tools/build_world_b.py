@@ -100,7 +100,7 @@ street = {"_note": "Graffiti tags (invented writers; real 1970s writers' tags av
    {"title": "CONSERVE! TURN IT OFF — CONFUSED EDISON", "acts": [1, 2], "where": "Subway cars, bus shelters"},
    {"title": "LOST: ORANGE CAT 'COMMISSIONER'. ANSWERS TO NOTHING. REWARD.", "acts": [1, 2, 3], "where": "Penn South lampposts"},
    {"title": "ROOF FUND — SACRED HEART AND ALL SAINTS — GIVE WHAT YOU CAN", "acts": [2, 3], "where": "W 31st St church doors"},
-   {"title": "한국어 교실 — KOREAN CLASSES FOR CHILDREN — SATURDAYS — HANYANG HOUSE", "acts": [1, 2, 3], "where": "W 32nd St"},
+   {"title": "한국어 교실 — KOREAN CLASSES — SATURDAYS — HANYANG HOUSE", "acts": [1, 2, 3], "where": "W 32nd St"},
    {"title": "ΧΟΡΟΣ — GREEK DANCE — KASTORIAN SOCIETY — AUGUST 15", "acts": [2], "where": "Fur District"},
    {"title": "ROOMS — WEEKLY — NO QUESTIONS — INQUIRE DESK", "acts": [1, 2, 3], "where": "8th Ave hotel doors"},
    {"title": "MARCH! FRIDAY AUG 23 — CORWIN TO HERALD SQ — WHO OWNS THE TENDERLOIN?", "acts": [3], "where": "Everywhere on Broadway"},

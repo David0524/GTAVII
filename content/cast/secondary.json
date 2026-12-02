@@ -275,16 +275,16 @@
     "age": 31,
     "born": 1943,
     "origin": "Santurce, Puerto Rico; came in 1960",
-    "occupation": "Placed at the Corwin by the welfare department with her two children; does piecework at home",
+    "occupation": "Placed at the Corwin by the welfare department with her elderly mother; does piecework at home",
     "want": "An apartment with a kitchen.",
     "need": "Stop being ashamed of wanting out.",
     "secret": "She has already taken Prentiss's $500 relocation bonus, and she hasn't moved.",
     "speech": {
       "pattern": "Practical and sharp; Spanish under her breath; protective.",
       "samples": [
-        "Two kids, one hot plate, one window. You call that emergency? I call it July.",
+        "Two of us, one hot plate, one window. You call that emergency? I call it July.",
         "Five hundred dollars, Teddy. You got five hundred? Then don't tell me no.",
-        "My kids go to day camp at eight. Whatever happens here happens after eight."
+        "Mama goes to the senior centre at eight. Whatever happens here happens after eight."
       ]
     },
     "home": "loc.corwin_hotel",
@@ -316,7 +316,7 @@
         "to": "09:00",
         "at": "Broadway & W 30th St",
         "activity": "errand",
-        "note": "Back from seeing her children off to day camp (offscreen; no child characters)"
+        "note": "Back from walking her mother to the senior centre"
       },
       {
         "from": "09:00",
@@ -344,7 +344,7 @@
         "weight": -1
       }
     ],
-    "arc": "Takes the buyout in Act 1. In Act 3 she's Prentiss's proof that the arson plan exists. Her children are never on screen (content rule: no child characters anywhere); they're at camp or with her sister.",
+    "arc": "Takes the buyout in Act 1. In Act 3 she's Prentiss's proof that the arson plan exists. Her mother stays with her sister in the Bronx when things get dangerous.",
     "visual": {
       "palette": [
         "#20B2AA",

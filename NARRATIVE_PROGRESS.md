@@ -1129,3 +1129,11 @@ The shooting layer is cutOn, performance (face/eyes/body/lipSync) and pre-broken
 - An M10 shot direction that compared a potted palm to a baby is reworded.
 
 **Validator:** content.py's child-text check now also flags newborn/infant/in labour/giving birth/birth notice/the baby/swaddle. It catches the old file.
+
+## No-children sweep 2 (oversight, 2 Dec)
+- **activities.json:** the club design note's "a sick child" became "a sick mother".
+- **13 voiced lines** that referred to children off-screen now name adult relations instead (mother, family, mortgage). The audio re-render list was sent.
+- **Inez Rivera (cast):** placed with her elderly mother, no longer with two children. M19 and M26 lines match.
+- **Hanyang House sign:** "KOREAN CLASSES" with no "for children".
+- **Validator:** now also errors on "kids", "my kid('s)", toddler, stroller and playground. "Kid" as an address to an adult (Mayhew to Teddy) stays.
+- **radio.json:** stays frozen. Its "Turn it up for the kids" line is on the un-pause checklist above, and radio.json isn't scanned.
