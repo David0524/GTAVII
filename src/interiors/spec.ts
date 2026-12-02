@@ -24,7 +24,11 @@ export interface CellOut {
   level: number;
   /** outdoor cell (roof dressing): visible whenever the interior is resident and in range, not via portals */
   outdoor?: boolean;
+  /** story-state decor (content/foreshadow.json): drawn only while the parent cell `of` is visible and `when` holds */
+  variant?: { id: string; of: number; when: VariantWhen };
 }
+/** quest: show 'before' (quest unmet) or 'after' (quest done); all/none: flags (content/flags.json). All given parts must hold. */
+export interface VariantWhen { quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[] }
 /** A rectangular opening between two cells (or a cell and the street, b = -1). Local coords. */
 export interface PortalOut {
   a: number; b: number;
@@ -58,7 +62,12 @@ export interface SlotOut { id: string; role: string; x: number; y: number; z: nu
 /** Gameplay/economy/time hooks. register/safe = robbery; burglary = apartment/office loot; stash = hidden storage;
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */
 export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop';
-export interface MarkerOut { id: string; type: MarkerType; x: number; y: number; z: number; name?: string }
+export interface MarkerOut {
+  id: string; type: MarkerType; x: number; y: number; z: number; name?: string;
+  /** payphones: stand-facing heading (slots convention), the handset (ring sound source), and when gameplay may ring it
+   *  ([from, to] local time; the 'payphone rings as the lead walks past' activity and scripted calls). Absent = never rings. */
+  yaw?: number; src?: [number, number, number]; ring?: [string, string];
+}
 /**
  * Stealth markup for gameplay's stealth verbs (local frame; Interiors.stealth() returns world space).
  * post: a watcher stands here facing yaw (heading, 0 = -z, the elevator convention). patrol: ordered points, named per
@@ -70,7 +79,7 @@ export interface StealthOut {
   zones: { name: string; x: number; y: number; z: number; r: number; restricted: boolean }[];
 }
 /** A surface the generated-art packs can fill (menu, poster, sign, photo, packaging, calendar). Local frame, facing (nx,nz). */
-export interface ArtSlotOut { id: string; use: 'menu' | 'poster' | 'sign' | 'photo' | 'packaging' | 'calendar' | 'notice'; /** world mover id: the slot shows only while that bank is dead (engine moverDead()) */ mover?: string; /** content/brands.json id the art pack draws for this slot (parody brands only) */ brand?: string; w: number; h: number; x: number; y: number; z: number; nx: number; nz: number }
+export interface ArtSlotOut { id: string; use: 'menu' | 'poster' | 'sign' | 'photo' | 'packaging' | 'calendar' | 'notice'; /** world mover id: the slot shows only while that bank is dead (engine moverDead()) */ mover?: string; /** content/brands.json id the art pack draws for this slot (parody brands only) */ brand?: string; /** narrative prompt-queue id (assets/prompts/sources/interiors.json) for bespoke art */ art?: string; /** set when the slot belongs to story-state decor: show only while this holds */ when?: VariantWhen; w: number; h: number; x: number; y: number; z: number; nx: number; nz: number; /** 1 = the slot lies flat facing up (paper on a floor or desk; nx = nz = 0), its top edge toward heading `yaw` */ ny?: 1; /** flat slots only: engine heading convention, top edge points along (-sin yaw, -cos yaw) */ yaw?: number }
 export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window' | 'shade'; cell: number; flicker?: number; /** shadow-candidate rank for 'shade' lights (engine picks the 2 per cell nearest the camera; higher wins ties) */ priority?: number }
 export interface MoverOut {
   /** vertical elevator cab: shaft position (local x,z), stops (local y), cab size */
@@ -83,6 +92,8 @@ export interface MoverOut {
   deadWhen?: { all: string[]; none?: string[] };
   /** index into stops where the dead car sits */
   deadStop?: number;
+  /** local y of the dead car's floor when it hangs between served stops (M19: stalled at 3); overrides deadStop for the cab render and its roof collider */
+  deadY?: number;
   mesh: MeshArrays;
 }
 
@@ -97,6 +108,8 @@ export interface TraversalMark {
   n?: [number, number]; w?: number; h?: number;
   /** 1 locked, 2 noisy (police notice), 4 one-way down */
   flags?: number;
+  /** narrative marker id for scripted beats (e.g. 'tv.corwin_shaft_ladder'); generic marks leave it out */
+  name?: string;
 }
 /** A placed prop model (src/interiors/props/manifest.json key), interior-local. The runtime instances the GLB. */
 export interface ModelOut { key: string; x: number; y: number; z: number; yaw: number; s?: number; cell: number }

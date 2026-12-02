@@ -23,13 +23,13 @@ import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
 
 type R4 = [number, number, number, number];
-export interface HomePlan { living: R4; bed: R4; foyer: R4; kitchen: R4; bath: R4; y0: number; H: number; win: { living?: [number, number]; bed?: [number, number]; sill: number; head: number } }
+export interface HomePlan { living: R4; bed: R4; foyer: R4; kitchen: R4; bath: R4; dining?: R4; y0: number; H: number; win: { living?: [number, number]; bed?: [number, number]; sill: number; head: number } }
 interface HomeSpec {
   floor: number;                         // 0-based floor index of the home
   grand?: boolean;                       // wide pre-war plan: gallery foyer, living room with every facade bay
   label: string;                         // apartment number on the door
   lobby: 'coop1960' | 'prewar';
-  finishes: { floor: Mat; wall: Mat; bedWall: Mat; ceiling: Mat; hall: Mat; hallFloor: Mat };
+  finishes: { floor: Mat; wall: Mat; bedWall: Mat; ceiling: Mat; hall: Mat; hallFloor: Mat; diningWall?: Mat };
   dress: (k: Kit, p: HomePlan, c: GenCtx) => void;
 }
 
@@ -94,14 +94,28 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   const zf = az0 + Math.min(4.6, Math.max(3.2, D - 2.4)), lw = Wd * 0.58;
   const living: R4 = [ax0, az0, ax0 + lw, zf], bed: R4 = [ax0 + lw + 0.1, az0, ax1, zf];
   // grand: a gallery-width entrance hall
-  const foyer: R4 = [ax1 - (s.grand ? 4.6 : 2.0), zf + 0.1, ax1, cz0], bath: R4 = [ax0, zf + 0.1, ax0 + Math.min(2.2, Wd * 0.3), cz0], kitchen: R4 = [bath[2] + 0.1, zf + 0.1, foyer[0] - 0.1, cz0];
+  // a deep back strip (grand plans) splits: a dining room behind the living room, kitchen and bath behind that
+  const split = cz0 - zf > 5.2, zm = split ? zf + 0.1 + Math.min(4.4, (cz0 - zf) * 0.5) : zf;
+  const foyer: R4 = [ax1 - (s.grand ? 4.6 : 2.0), zf + 0.1, ax1, cz0], bath: R4 = [ax0, zm + 0.1, ax0 + Math.min(2.2, Wd * 0.3), cz0], kitchen: R4 = [bath[2] + 0.1, zm + 0.1, foyer[0] - 0.1, cz0];
+  const dining: R4 | undefined = split ? [ax0, zf + 0.1, foyer[0] - 0.1, zm] : undefined;
   const fin = s.finishes;
   const cellOf = (name: string, r: R4) => k.cell(name, [r[0], y0, r[1], r[2], y0 + H, r[3]], f);
   const cf = cellOf(`home_foyer`, foyer), cl = cellOf('home_living', living), cb = cellOf('home_bedroom', bed), ck = cellOf('home_kitchen', kitchen), cbt = cellOf('home_bath', bath);
+  const cd = dining ? cellOf('home_dining', dining) : -1;
   k.portalRect(hall, cf, doorX - 0.45, cz0, doorX + 0.45, cz0, y0, y0 + 2.05);
   // openings: foyer->living (wide arch through the shared z wall), foyer->kitchen (open side), living->bed door, kitchen->bath door
   const arch = { x0: Math.max(foyer[0], living[0]) + 0.2, x1: Math.min(foyer[2], living[2]) - 0.2 };
   const hasArch = arch.x1 - arch.x0 > 0.9;
+  // the route into the front rooms when the foyer does not reach the living room: a wide cased opening from the dining
+  // room, else a door from the kitchen (both in the shared wall at zf)
+  const pass = dining ?? kitchen, pc = dining ? cd : ck;
+  const po0 = Math.max(pass[0], living[0]) + 0.3, po1 = Math.min(pass[2], living[2]) - 0.3, pm = (po0 + po1) / 2, ph = dining ? Math.min(1.2, (po1 - po0) / 2) : 0.45;
+  const passOp = !hasArch && po1 - po0 > 0.9 ? { x0: pm - ph, x1: pm + ph, y1: y0 + (dining ? 2.3 : 2.05) } : null;
+  // bath door: in the kitchen's x0 wall near its front end, the same span on both sides
+  const bz0 = kitchen[1] + 0.4, bz1 = bz0 + 0.8;
+  // foyer side doors (split plans): double doors into the dining room, a door into the kitchen
+  const fdD = dining ? [Math.max(dining[1] + 0.4, (dining[1] + dining[3]) / 2 - 0.7), 0] : null; if (fdD) fdD[1] = Math.min(dining![3] - 0.3, fdD[0] + 1.4);
+  const fdK = dining ? [kitchen[1] + Math.min(1.0, (kitchen[3] - kitchen[1]) / 2 - 0.45), 0] : null; if (fdK) fdK[1] = fdK[0] + 0.9;
   const bwins = bayWindowSpans(c, living[0], living[2]), bwin = bwins[0], bwin2 = bayWindowSpans(c, bed[0], bed[2])[0];
   const lwins = s.grand ? bwins : bwins.slice(0, 1);
   const [wy0, wy1] = floorWindowY(c, f);
@@ -109,9 +123,10 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   // living room
   k.use(cl);
   k.room(...living.slice(0, 2) as [number, number], ...living.slice(2) as [number, number], y0, y0 + H, { floor: fin.floor, wall: fin.wall, ceiling: fin.ceiling },
-    { z0: lwins.map((bw) => ({ s0: bw[0] - living[0], s1: bw[1] - living[0], y0: sill, y1: head, depth: 0.3 })), x1: [{ s0: 0.6, s1: 1.5, y0, y1: y0 + 2.05 }], z1: hasArch ? [{ s0: living[2] - arch.x1, s1: living[2] - arch.x0, y0, y1: y0 + 2.2 }] : [] });
+    { z0: lwins.map((bw) => ({ s0: bw[0] - living[0], s1: bw[1] - living[0], y0: sill, y1: head, depth: 0.3 })), x1: [{ s0: 0.6, s1: 1.5, y0, y1: y0 + 2.05 }], z1: hasArch ? [{ s0: living[2] - arch.x1, s1: living[2] - arch.x0, y0, y1: y0 + 2.2 }] : passOp ? [{ s0: living[2] - passOp.x1, s1: living[2] - passOp.x0, y0, y1: passOp.y1 }] : [] });
   for (const bw of lwins) { k.portalRect(cl, -1, bw[0], living[1], bw[1], living[1], sill, head); k.box(bw[0], sill, living[1] - 0.02, bw[1], head, living[1] - 0.01, M.glass, { glass: true, occlude: false }); }
   if (hasArch) k.portalRect(cf, cl, arch.x0, zf, arch.x1, zf, y0, y0 + 2.2);
+  if (passOp) k.portalRect(pc, cl, passOp.x0, zf, passOp.x1, zf, y0, passOp.y1);
   // bedroom
   k.use(cb);
   k.room(bed[0], bed[1], bed[2], bed[3], y0, y0 + H, { floor: fin.floor, wall: fin.bedWall, ceiling: fin.ceiling },
@@ -120,12 +135,26 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   k.portalRect(cl, cb, living[2], living[1] + 0.6, living[2], living[1] + 1.5, y0, y0 + 2.05);
   k.door(`${u.id}:bedroom`, living[2] + 0.05, y0, living[1] + 0.6, 0.9, 2.05, Math.PI / 2, 1, { cellA: cl, cellB: cb, mat: fin.floor === M.marble ? M.woodDark : tint(M.paintBrown, '#7a6a58') });
   // foyer, kitchen, bath
-  k.use(cf); k.room(foyer[0], foyer[1], foyer[2], foyer[3], y0, y0 + H, { floor: fin.floor, wall: fin.wall, ceiling: fin.ceiling }, { z1: [{ s0: foyer[2] - (doorX + 0.45), s1: foyer[2] - (doorX - 0.45), y0, y1: y0 + 2.05 }], z0: hasArch ? [{ s0: arch.x0 - foyer[0], s1: arch.x1 - foyer[0], y0, y1: y0 + 2.2 }] : [] }, { skip: ['x0'] });
-  k.use(ck); k.room(kitchen[0], kitchen[1], kitchen[2], kitchen[3], y0, y0 + H, { floor: M.lino, wall: tint(M.enamelWhite, '#e0d8c4'), ceiling: fin.ceiling }, { x0: [{ s0: 0.4, s1: 1.2, y0, y1: y0 + 2.05 }] }, { skip: ['x1'] });
-  k.portalRect(cf, ck, foyer[0], foyer[1], foyer[0], foyer[3], y0, y0 + H);
-  k.use(cbt); k.room(bath[0], bath[1], bath[2], bath[3], y0, y0 + H, { floor: M.hexWhite, wall: M.subway, ceiling: fin.ceiling });
-  k.portalRect(ck, cbt, bath[2], bath[1] + 0.4, bath[2], bath[1] + 1.2, y0, y0 + 2.05);
-  k.door(`${u.id}:bath`, bath[2] + 0.05, y0, bath[1] + 0.4, 0.8, 2.05, Math.PI / 2, -1, { cellA: ck, cellB: cbt, mat: tint(M.enamelWhite, '#d8d0bc') });
+  // room() edges: x0 runs -z from r[3]; x1 runs +z from r[1]; z0 runs +x from r[0]; z1 runs -x from r[2]
+  const foyerX0 = dining ? [{ s0: foyer[3] - fdD![1], s1: foyer[3] - fdD![0], y0, y1: y0 + 2.2 }, { s0: foyer[3] - fdK![1], s1: foyer[3] - fdK![0], y0, y1: y0 + 2.05 }] : [];
+  k.use(cf); k.room(foyer[0], foyer[1], foyer[2], foyer[3], y0, y0 + H, { floor: fin.floor, wall: fin.wall, ceiling: fin.ceiling }, { z1: [{ s0: foyer[2] - (doorX + 0.45), s1: foyer[2] - (doorX - 0.45), y0, y1: y0 + 2.05 }], z0: hasArch ? [{ s0: arch.x0 - foyer[0], s1: arch.x1 - foyer[0], y0, y1: y0 + 2.2 }] : [], x0: foyerX0 }, { skip: dining ? [] : ['x0'] });
+  const kDoorX = (kitchen[0] + kitchen[2]) / 2;
+  k.use(ck); k.room(kitchen[0], kitchen[1], kitchen[2], kitchen[3], y0, y0 + H, { floor: M.lino, wall: tint(M.enamelWhite, '#e0d8c4'), ceiling: fin.ceiling },
+    { x0: [{ s0: kitchen[3] - bz1, s1: kitchen[3] - bz0, y0, y1: y0 + 2.05 }], ...(dining ? { x1: [{ s0: fdK![0] - kitchen[1], s1: fdK![1] - kitchen[1], y0, y1: y0 + 2.05 }], z0: [{ s0: kDoorX - 0.45 - kitchen[0], s1: kDoorX + 0.45 - kitchen[0], y0, y1: y0 + 2.05 }] } : passOp ? { z0: [{ s0: passOp.x0 - kitchen[0], s1: passOp.x1 - kitchen[0], y0, y1: passOp.y1 }] } : {}) },
+    { skip: dining ? [] : ['x1'] });
+  if (dining) {
+    k.portalRect(cf, ck, foyer[0], fdK![0], foyer[0], fdK![1], y0, y0 + 2.05);
+    k.door(`${u.id}:kitchen`, foyer[0] - 0.05, y0, fdK![0], 0.9, 2.05, -Math.PI / 2, 1, { cellA: cf, cellB: ck, mat: tint(M.enamelWhite, '#d8d0bc') });
+    // the dining room: a cased opening to the living room, double doors to the foyer, a swing door to the kitchen
+    k.use(cd); k.room(dining[0], dining[1], dining[2], dining[3], y0, y0 + H, { floor: fin.floor, wall: fin.diningWall ?? fin.wall, ceiling: fin.ceiling },
+      { z0: passOp ? [{ s0: passOp.x0 - dining[0], s1: passOp.x1 - dining[0], y0, y1: passOp.y1 }] : [], x1: [{ s0: fdD![0] - dining[1], s1: fdD![1] - dining[1], y0, y1: y0 + 2.2 }], z1: [{ s0: dining[2] - (kDoorX + 0.45), s1: dining[2] - (kDoorX - 0.45), y0, y1: y0 + 2.05 }] }, { trim: true });
+    k.portalRect(cf, cd, foyer[0], fdD![0], foyer[0], fdD![1], y0, y0 + 2.2);
+    k.portalRect(cd, ck, kDoorX - 0.45, dining[3], kDoorX + 0.45, dining[3], y0, y0 + 2.05);
+    k.door(`${u.id}:pantry`, kDoorX - 0.45, y0, dining[3] + 0.05, 0.9, 2.05, 0, 1, { cellA: cd, cellB: ck, mat: tint(M.paintBrown, '#7a6a58') });
+  } else k.portalRect(cf, ck, foyer[0], foyer[1], foyer[0], foyer[3], y0, y0 + H);
+  k.use(cbt); k.room(bath[0], bath[1], bath[2], bath[3], y0, y0 + H, { floor: M.hexWhite, wall: M.subway, ceiling: fin.ceiling }, { x1: [{ s0: bz0 - bath[1], s1: bz1 - bath[1], y0, y1: y0 + 2.05 }] });
+  k.portalRect(ck, cbt, bath[2], bz0, bath[2], bz1, y0, y0 + 2.05);
+  k.door(`${u.id}:bath`, bath[2] + 0.05, y0, bz0, 0.8, 2.05, Math.PI / 2, -1, { cellA: ck, cellB: cbt, mat: tint(M.enamelWhite, '#d8d0bc') });
   // fixtures common to both: kitchen run, bath fixtures, ceiling lights
   k.use(ck); k.at(y0, () => {
     P.counter(k, { x: kitchen[0] + 0.1, z: kitchen[3] - 0.65, yaw: 0 }, Math.max(1.2, kitchen[2] - kitchen[0] - 0.9), { top: M.formicaCream, front: tint(M.enamelWhite, '#e8e0cc'), h: 0.9, overhang: 0.03 });
@@ -138,8 +167,44 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   k.use(cb); P.globeLight(k, (bed[0] + bed[2]) / 2, (bed[1] + bed[3]) / 2, y0 + H, 1.5);
   k.use(cf); P.globeLight(k, (foyer[0] + foyer[2]) / 2, (foyer[1] + foyer[3]) / 2, y0 + H, 1.2);
   k.marker('spawn', (foyer[0] + foyer[2]) / 2, y0, (foyer[1] + foyer[3]) / 2, `home: ${s.label}`);
-  s.dress(k, { living, bed, foyer, kitchen, bath, y0, H, win: { living: bwin, bed: bwin2, sill, head } }, c);
+  if (dining) { k.use(cd); if (s.grand) diningRoom(k, dining, y0, H, fin); else diningAlcove(k, dining, y0, H); }
+  s.dress(k, { living, bed, foyer, kitchen, bath, dining, y0, H, win: { living: bwin, bed: bwin2, sill, head } }, c);
   k.use(lobby);
+}
+
+/** A formal dining room: table for six under a chandelier, a sideboard with a runner, a china cabinet, a rug, framed pictures. */
+function diningRoom(k: Kit, d: R4, y0: number, H: number, fin: HomeSpec['finishes']) {
+  const [x0, z0, x1, z1] = d, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, tw = Math.min(2.2, x1 - x0 - 2.6), wood = tint(M.woodDark, '#3a2616');
+  k.box(cx - tw / 2 - 0.7, y0 + 0.004, cz - 1.2, cx + tw / 2 + 0.7, y0 + 0.012, cz + 1.2, WM.rug[0], { occlude: false });
+  k.at(y0, () => {
+    P.table(k, { x: cx, z: cz, yaw: 0 }, tw, 1.0, wood, 0.76, wood);
+    for (let q = 0; q < 3; q++) { const x = cx - tw / 2 + 0.35 + q * (tw - 0.7) / 2; P.chair(k, { x, z: cz - 0.75, yaw: 0 }, wood, tint(M.fabricRust, '#6a2a24')); P.chair(k, { x, z: cz + 0.75, yaw: Math.PI }, wood, tint(M.fabricRust, '#6a2a24')); }
+    P.chair(k, { x: cx - tw / 2 - 0.45, z: cz, yaw: -Math.PI / 2 }, wood, tint(M.fabricRust, '#6a2a24'));
+    // sideboard on the party wall, a runner, candlesticks, a fruit bowl; china cabinet in the corner
+    G.bb(k, { x: x0 + 0.3, z: cz, yaw: Math.PI / 2 }, -0.9, 0, -0.25, 0.9, 0.88, 0.25, wood, 0.02, { collide: 'cover' });
+    G.bb(k, { x: x0 + 0.3, z: cz, yaw: Math.PI / 2 }, -0.75, 0.88, -0.12, 0.75, 0.885, 0.12, tint(M.paper, '#e8e0cc'), 0.002);
+    for (const dz of [-0.6, 0.6]) { k.cyl(x0 + 0.3, 0.885, cz + dz, 0.04, 0.02, M.chrome, 8); k.cyl(x0 + 0.3, 0.905, cz + dz, 0.012, 0.22, tint(M.chrome, '#c8b070'), 6); k.cyl(x0 + 0.3, 1.125, cz + dz, 0.01, 0.12, tint(M.enamelWhite, '#f0ead8'), 6); }
+    k.cyl(x0 + 0.3, 0.885, cz, 0.16, 0.08, tint(M.enamelWhite, '#e8e4d8'), 12, { r1: 0.1 });
+    G.bb(k, { x: x1 - 0.4, z: z0 + 0.35, yaw: 0 }, -0.5, 0, -0.22, 0.5, 1.95, 0.22, wood, 0.02, { collide: 'cover' });
+    G.bb(k, { x: x1 - 0.4, z: z0 + 0.35, yaw: 0 }, -0.42, 0.95, 0.2, 0.42, 1.85, 0.225, M.glass, 0.002);
+  });
+  k.artSlot('photo', x0 + 0.03, y0 + 1.65, cz, 0.7, 0.5, 1, 0);
+  k.artSlot('photo', cx, y0 + 1.6, z1 - 0.03, 0.5, 0.4, 0, -1);
+  P.chandelier(k, cx, cz, y0 + H, 2.2);
+  void fin;
+}
+
+/** A modest dining alcove (co-op flats): a chrome dinette for four, a maple hutch with the good dishes, a calendar, a globe light. */
+function diningAlcove(k: Kit, d: R4, y0: number, H: number) {
+  const [x0, z0, x1, z1] = d, cx = x0 + Math.min(1.6, (x1 - x0) * 0.35), cz = (z0 + z1) / 2;
+  k.at(y0, () => {
+    G.dinetteTable(k, { x: cx, z: cz, yaw: 0 }, 1.0, 0.75, tint(M.formicaCream, '#d8c8a0'));
+    for (const [dx, dz, yaw] of [[0, -0.6, 0], [0, 0.6, Math.PI], [-0.75, 0, -Math.PI / 2], [0.75, 0, Math.PI / 2]] as number[][]) G.dinetteChair(k, { x: cx + dx, z: cz + dz, yaw }, tint(M.vinylGreen, '#5a7a5a'));
+    G.bb(k, { x: x0 + 0.27, z: cz, yaw: Math.PI / 2 }, -0.6, 0, -0.22, 0.6, 1.8, 0.22, tint(M.woodLight, '#b08a5a'), 0.02, { collide: 'cover' });
+    for (let q = 0; q < 4; q++) k.cyl(x0 + 0.27, 1.8, cz - 0.42 + q * 0.28, 0.1, 0.01, tint(M.enamelWhite, '#e8e4d8'), 12);   // the good plates stacked on the hutch
+  });
+  k.artSlot('calendar', cx, y0 + 1.55, z1 - 0.03, 0.3, 0.45, 0, -1);
+  P.globeLight(k, cx, cz, y0 + H, 1.5);
 }
 
 // ---------------------------------------------------------------- Delphine Moore, Penn South 7th floor (kept)
@@ -197,7 +262,7 @@ export function genDelphine(c: GenCtx) {
 export function genVarelas(c: GenCtx) {
   genHomeTower(c, {
     floor: 10, label: '11A', lobby: 'prewar', grand: true,
-    finishes: { floor: tint(M.planks, '#6a4a2a'), wall: M.paneling, bedWall: tint(M.wallpaper, '#8a7a5a'), ceiling: M.ceilingPlaster, hall: tint(M.wallpaper, '#a08a64'), hallFloor: M.carpetRed },
+    finishes: { floor: tint(M.planks, '#6a4a2a'), wall: M.paneling, bedWall: tint(M.wallpaper, '#8a7a5a'), ceiling: M.ceilingPlaster, hall: tint(M.wallpaper, '#a08a64'), hallFloor: M.carpetRed, diningWall: tint(M.wallpaperGreen, '#56604a') },
     dress: (k, p) => {
       const { living: Lr, bed: Br, y0 } = p;
       k.use(k.cells.findIndex((cc) => cc.name === 'home_living'));

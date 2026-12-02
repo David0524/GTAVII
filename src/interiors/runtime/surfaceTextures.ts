@@ -14,7 +14,7 @@ import manifest from '../props/textures.json';
 
 export const SLOTS = Object.keys(manifest as Record<string, unknown>);
 export const slotIndex = (name: string) => SLOTS.indexOf(name);
-const N = Math.max(1, SLOTS.length), S = 512;
+const N = Math.max(1, SLOTS.length); let S = 512;
 
 function blank(fill: number[]) { const d = new Uint8Array(S * S * N * 4); for (let i = 0; i < d.length; i += 4) { d[i] = fill[0]; d[i + 1] = fill[1]; d[i + 2] = fill[2]; d[i + 3] = fill[3]; } return d; }
 export const albedoArray = new THREE.DataArrayTexture(blank([128, 128, 128, 255]), S, S, N);
@@ -26,29 +26,40 @@ albedoArray.colorSpace = THREE.SRGBColorSpace; detailArray.colorSpace = THREE.No
 meanTex.colorSpace = THREE.NoColorSpace; meanTex.needsUpdate = true;
 export let texturesReady = false;
 
-async function pixels(url: string): Promise<Uint8ClampedArray | null> {
+async function pixels(url: string, S: number): Promise<Uint8ClampedArray | null> {
   try {
-    const bm = await createImageBitmap(await (await fetch(url)).blob());
+    const r = await fetch(url); if (!r.ok) return null; const bm = await createImageBitmap(await r.blob());
     const cv = new OffscreenCanvas(S, S), cx = cv.getContext('2d')!; cx.drawImage(bm, 0, 0, S, S);
     return cx.getImageData(0, 0, S, S).data;
   } catch { return null; }
 }
-/** Load every slot into the arrays (browser main thread). Safe to call more than once. */
+/**
+ * Load every slot into the arrays (browser main thread). Safe to call more than once; the first call picks the size:
+ * 1024 (desktop High/Ultra) or 512 (Low/Medium, phones). Files follow the engine library layout (albedo, normal GL,
+ * orm R=AO G=rough B=metal); the interim detail array packs normal.xy, AO and roughness for the unlit material.
+ */
 let loading: Promise<void> | null = null;
-export function loadSurfaceTextures(base: string): Promise<void> {
+export function loadSurfaceTextures(base: string, size: 512 | 1024 = 512): Promise<void> {
   if (loading || typeof OffscreenCanvas === 'undefined') return loading ?? Promise.resolve();
+  if (size !== S) {
+    S = size;
+    albedoArray.image = { data: new Uint8Array(S * S * N * 4).fill(128), width: S, height: S, depth: N } as never;
+    detailArray.image = { data: new Uint8Array(S * S * N * 4).fill(128), width: S, height: S, depth: N } as never;
+  }
   loading = (async () => {
     const A = albedoArray.image.data as Uint8Array, D = detailArray.image.data as Uint8Array, Mn = meanTex.image.data as Uint8Array;
     await Promise.all(SLOTS.map(async (slot, layer) => {
       const e = (manifest as Record<string, { files: Record<string, string> | string[] }>)[slot];
       const files = Array.isArray(e.files) ? Object.fromEntries(e.files.map((f) => [f.replace(/\.\w+$/, '').split('/').pop()!, f])) : e.files;
-      const path = (k: string) => { const f = (files as Record<string, string>)[k]; return f ? (f.startsWith('public/') ? base + f.slice(7) : f.startsWith('/') || f.startsWith('http') ? f : `${base}textures/interiors/${slot}/${f.split('/').pop()}`) : null; };
-      const [al, nm, ao, ro] = await Promise.all(['albedo', 'normal', 'ao', 'rough'].map((k) => (path(k) ? pixels(path(k)!) : Promise.resolve(null))));
+      const tier = S === 512 ? '512/' : '';
+      const path = (k: string) => { const f = (files as Record<string, string>)[k]; return f ? `${base}textures/interiors/${slot}/${tier}${f.split('/').pop()}` : null; };
+      const [al, nm, om] = await Promise.all(['albedo', 'normal', 'orm'].map((k) => (path(k) ? pixels(path(k)!, S) : Promise.resolve(null))));
+      const ao = om, ro = om;
       const off = layer * S * S * 4; let r = 0, g = 0, b = 0;
       for (let i = 0; i < S * S; i++) {
         const o = off + i * 4, p = i * 4;
         if (al) { A[o] = al[p]; A[o + 1] = al[p + 1]; A[o + 2] = al[p + 2]; r += al[p]; g += al[p + 1]; b += al[p + 2]; }
-        D[o] = nm ? nm[p] : 128; D[o + 1] = nm ? nm[p + 1] : 128; D[o + 2] = ao ? ao[p] : 255; D[o + 3] = ro ? ro[p] : 180;
+        D[o] = nm ? nm[p] : 128; D[o + 1] = nm ? nm[p + 1] : 128; D[o + 2] = ao ? ao[p] : 255; D[o + 3] = ro ? ro[p + 1] : 180;   // orm: R = AO, G = roughness
       }
       const n = S * S; Mn[layer * 4] = Math.round(r / n); Mn[layer * 4 + 1] = Math.round(g / n); Mn[layer * 4 + 2] = Math.round(b / n); Mn[layer * 4 + 3] = 255;
     }));

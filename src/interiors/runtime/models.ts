@@ -104,13 +104,30 @@ function load(base: string, key: string) {
 export const hasModel = (key: string) => key in M;
 
 /** Place the interior's models under its cell meshes. Resolves when all are attached (missing keys are skipped). */
+/**
+ * Place the interior's CC0 models. Instances of the same model in the same cell become one InstancedMesh per sub-mesh
+ * (oversight: the props cost a draw each; Dukes' garage went 15 -> 38 draws). Singletons stay plain clones.
+ */
 export async function placeModels(base: string, built: BuiltInterior, cellMeshes: THREE.Object3D[]) {
-  await Promise.all(built.models.map(async (m: ModelOut) => {
-    const src = await load(base, m.key); const parent = cellMeshes[m.cell];
+  const groups = new Map<string, ModelOut[]>();
+  for (const m of built.models) { const g = `${m.key}|${m.cell}`; const a = groups.get(g) ?? []; a.push(m); groups.set(g, a); }
+  const tmp = new THREE.Object3D();
+  await Promise.all([...groups.values()].map(async (list) => {
+    const key = list[0].key, src = await load(base, key), parent = cellMeshes[list[0].cell];
     if (!src || !parent) return;
-    const o = src.clone(true); o.userData.shared = true;
-    o.position.set(m.x, m.y, m.z); o.rotation.y = m.yaw + (YAW_OFFSET[m.key] ?? 0); if (m.s) o.scale.setScalar(m.s);
-    parent.add(o);
+    const place = (o: THREE.Object3D, m: ModelOut) => { o.position.set(m.x, m.y, m.z); o.rotation.set(0, m.yaw + (YAW_OFFSET[key] ?? 0), 0); o.scale.setScalar(m.s ?? 1); };
+    if (list.length === 1) { const o = src.clone(true); o.userData.shared = true; place(o, list[0]); parent.add(o); return; }
+    src.updateMatrixWorld(true);
+    const rootInv = new THREE.Matrix4().copy(src.matrixWorld).invert();
+    src.traverse((node) => {
+      const mesh = node as THREE.Mesh; if (!mesh.isMesh) return;
+      const local = new THREE.Matrix4().multiplyMatrices(rootInv, mesh.matrixWorld);    // sub-mesh relative to the model root
+      const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length);
+      inst.userData.shared = true; inst.name = `props_${key}`;
+      list.forEach((m, i) => { place(tmp, m); tmp.updateMatrix(); inst.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(tmp.matrix, local)); });
+      inst.instanceMatrix.needsUpdate = true; inst.computeBoundingSphere();
+      parent.add(inst);
+    });
   }));
 }
 

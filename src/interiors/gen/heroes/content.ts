@@ -8,16 +8,21 @@ import { M, tint } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
-import type { GenCtx } from '../common';
+import { type GenCtx, WALL_T } from '../common';
 import { genDiner, genBar } from '../food';
 import * as R from '../retail';
 import * as Hl from '../halls';
 import { genLoft } from '../vertical';
 import { dressSet, type SetKind } from '../../kit/sets';
 import * as SR from './storyRooms';
+import * as FS from './foreshadow';
 
 type Box = [number, number, number, number, number, number];
 type Dress = (k: Kit, b: Box, c: GenCtx) => void;
+/** Just inside the front glass (the main box can start at z 0 while the facade wall stands at WALL_T). */
+const fz = (b: Box) => Math.max(b[2], WALL_T) + 0.14;
+/** A spot on the shop window beside the door (unit-local x), clamped inside the room. */
+const win = (c: GenCtx, b: Box, off: number) => Math.max(b[0] + 0.5, Math.min(b[3] - 0.5, c.unit.door.t + (c.unit.door.t + off > b[3] - 0.5 || c.unit.door.t + off < b[0] + 0.5 ? -off : off)));
 /** Main sales/work cell: 'shop', else the largest ground-level cell. */
 function mainBox(k: Kit): Box {
   const shop = k.cells.find((cc) => cc.name === 'shop');
@@ -54,7 +59,8 @@ const DRESS: Record<string, Dress> = {
     k.marker('prop', b[0] + 0.5, b[1] + 1.0, b[2] + 1.5, 'pencils on chains');
   },
   // Moss Barbers: three chairs (the barber kind), the pole, a radio, Zeke's scissors
-  'interior.moss_barbers': (k, b) => {
+  'interior.moss_barbers': (k, b, c) => {
+    FS.fsSign(k, 'practice_chair', 'before', win(c, b, 1.3), b[1] + 1.3, fz(b), 0.42, 0.28, 0, -1);   // CHAIR FOR RENT · AFTER HOURS · ASK SAL
     k.box(b[3] - 0.6, b[1] + 1.4, b[2] + 0.4, b[3] - 0.45, b[1] + 1.65, b[2] + 0.6, M.woodDark);
     k.marker('prop', b[3] - 0.5, b[1] + 1.5, b[2] + 0.5, 'radio (the ballgame)');
     k.marker('stash', b[0] + 1.0, b[1] + 0.95, b[5] - 0.4, "Zeke's scissors");
@@ -65,7 +71,8 @@ const DRESS: Record<string, Dress> = {
     k.marker('prop', b[0] + 1.6, b[1] + 1.7, b[5] - 0.3, 'chalkboard of debts');
   },
   // Abend Bail Bonds: the desk, the board of skips (mugshots), a safe
-  'interior.abend_bail': (k, b) => {
+  'interior.abend_bail': (k, b, c) => {
+    FS.fsMugshots(k, 'skip_board', win(c, b, 1.7), b[1] + 1.55, fz(b), -1);
     SR.dressBail(k, b);
     at(k, b, () => { P.desk(k, { x: (b[0] + b[3]) / 2, z: b[5] - 1.6, yaw: 0 }, 1.5, 0.75, M.woodDark); P.chair(k, { x: (b[0] + b[3]) / 2, z: b[5] - 0.9, yaw: Math.PI }); P.fileCabinet(k, { x: b[3] - 0.35, z: b[5] - 0.4, yaw: Math.PI }); });
     board(k, b, b[0] + 1.4, 1.6, 1.8, 1.1, tint(M.paper, '#c8bc9a'), 'photo');
@@ -74,7 +81,8 @@ const DRESS: Record<string, Dress> = {
     k.slot('bondsman', (b[0] + b[3]) / 2, b[1], b[5] - 0.9, Math.PI);
   },
   // Marty Glass: radio-repair counter up front; the back room's shelves of "goods" and a scale
-  'interior.marty_back_room': (k, b) => {
+  'interior.marty_back_room': (k, b, c) => {
+    FS.fsSign(k, 'fence_wants', 'before', win(c, b, 1.3), b[1] + 0.95, fz(b), 0.3, 0.2, 0, -1, '#f2ecd8');   // BUYING: RADIOS, CAMERAS, FURS. ASK MARTY.
     for (let q = 0; q < 6; q++) k.bbox(b[0] + 0.6 + q * 0.45, b[1] + 1.12, b[2] + 1.4, 0.18, 0.11, 0.14, 0, q % 2 ? M.woodDark : tint(M.wood, '#7a5a3a'), 0.02);
     k.marker('prop', b[0] + 1.6, b[1] + 1.1, b[2] + 1.4, 'radios on the repair counter');
     k.marker('stash', b[3] - 0.6, b[1], b[5] - 0.6, "back-room shelves of 'goods'");
@@ -92,13 +100,15 @@ const DRESS: Record<string, Dress> = {
   },
   // Dukes' garage: three bays, the weekly chalk list, parts on shelves
   'interior.dukes_garage': (k, b) => {
+    FS.fsChopList(k, b[0] + 3.4, b[1] + 1.6, b[5] - 0.035, -1);
     SR.dressDukes(k, b);
     board(k, b, b[0] + 1.4, 1.6, 1.6, 1.0, tint(M.black, '#20281e'));
     k.marker('prop', b[0] + 1.4, b[1] + 1.6, b[5] - 0.3, 'the weekly chalk list');
     at(k, b, () => P.shelves(k, { x: b[3] - 0.35, z: b[2] + 1.0, yaw: Math.PI / 2 }, Math.min(5, b[5] - b[2] - 2), { goods: 'hardware', h: 2.0 }));
   },
   // Taxi licence bureau: counters with thick glass, the forms rack, a broken numbered-ticket machine
-  'interior.taxi_bureau': (k, b) => {
+  'interior.taxi_bureau': (k, b, c) => {
+    FS.fsSign(k, 'hack_license', 'before', win(c, b, 0.75), b[1] + 1.5, fz(b), 0.54, 0.36, 0, -1);   // HACK LICENSES · FORMS 1–7 · BRING EVERYTHING
     SR.dressTaxi(k, b);
     const W = b[3] - b[0];
     at(k, b, () => P.counter(k, { x: b[0] + 0.3, z: b[5] - 2.0, yaw: 0 }, W - 0.6, { top: M.formicaCream, front: tint(M.paintGrey, '#7a7a72'), h: 1.05 }));
@@ -134,7 +144,8 @@ const DRESS: Record<string, Dress> = {
     k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.5, b[5] - 0.03, 1.6, 0.4, 0, -1, undefined, 'brand.daily_ticker');   // the paper's masthead over the bureau
   },
   // Telegraph office (Atlas Wire style, a different branch): counter, message pads, messenger bench, bicycles
-  'interior.telegraph_office': (k, b) => {
+  'interior.telegraph_office': (k, b, c) => {
+    FS.fsSign(k, 'telegrams', 'before', win(c, b, 1.6), b[1] + 1.35, fz(b), 0.63, 0.42, 0, -1);   // MESSENGERS WANTED · BICYCLE PROVIDED
     SR.dressTelegraph(k, b);
     const W = b[3] - b[0];
     at(k, b, () => { P.counter(k, { x: b[0] + 0.4, z: b[5] - 1.6, yaw: 0 }, W - 0.8, { top: M.woodDark, front: M.paneling, h: 1.05 }); P.bench(k, { x: b[0] + 0.4, z: b[2] + 1.5, yaw: Math.PI / 2 }, 2.4, M.woodLight); });
@@ -146,6 +157,7 @@ const DRESS: Record<string, Dress> = {
   },
   // Velvet Moon (42nd St grindhouse) lobby: the cinema kind plus the ticket booth marker
   'interior.velvet_moon_lobby': (k, b) => {
+    FS.fsFilmCan(k, Math.min(b[3] - 0.6, (b[0] + b[3]) / 2 + 0.9), b[1], b[2] + 2.3);
     k.marker('shop', (b[0] + b[3]) / 2, b[1], b[2] + 1.2, 'ticket booth');
     k.artSlot('poster', b[0] + 0.03, b[1] + 1.6, (b[2] + b[5]) / 2, 0.7, 1.0, 1, 0);
   },

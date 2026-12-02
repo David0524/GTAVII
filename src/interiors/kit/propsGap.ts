@@ -102,7 +102,7 @@ export function wallPayphone(k: Kit, f: Frame, label = 'payphone') {
   bb(k, f, 0.12, 1.28, -0.08, 0.17, 1.5, -0.03, M.black, 0.02);                                         // handset on its hook
   k.tube(W(f, 0.145, 1.28, -0.055), W(f, 0.1, 1.22, -0.1), 0.008, M.chrome, 5);                        // armoured cord
   bb(k, f, -0.25, 0.95, -0.28, 0.25, 0.98, 0.0, M.steel, 0.006);                                        // directory shelf
-  const [wx, wz] = toWorld(f, 0, -0.3); k.marker('payphone', wx, 1.4, wz, label);
+  const [wx, wz] = toWorld(f, 0, -0.3), [hx, hz] = toWorld(f, 0.14, -0.06); k.payphoneMarker(wx, wz, f.yaw + Math.PI, [hx, 1.4, hz], label);   // facing the phone (frame +z): heading yaw + pi
 }
 
 /** 1960s window air conditioner sitting in a sash window: bevelled enamel case half outside, a louvred grille and

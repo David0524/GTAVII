@@ -531,3 +531,48 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
    - Taxi bureau: a dispatcher's wire cage with the radio set, mic and chalk call board, staff lockers, a coffee urn on a cart, queue rails.
    - The taxi bureau's new pieces sit near the door, behind the default camera, so the board under-shows them.
 5. **Lighting:** unchanged by design. The `shade` cone, `priority` and `haze` records stay clean for the engine's probe path (ENGINE_REQUESTS 13).
+
+## Lisle office, M19 shaft, payphones, story-state decor, texture tiers (2026-12-02)
+- **Lisle & Associates** (`interior.lisle_office`, gen/heroes/lisle.ts; board docs/interiors/lisle_office_v1.jpg).
+  - Placement: tallest pre-war building on Fifth Ave, at least 12 floors (the buildIndex fallback is now minFloors-aware). No street number on any sign (narrative).
+  - Ground-floor lobby: terrazzo with a border, marble pilasters, bronze sconces, a mail chute and box, floor dials, a three-car bank, a cigar stand, palms, sand urns, a bench, a clock and a hose cabinet.
+  - Suite on 11: reception with a switchboard, a corridor, conference, the records room and the private office.
+  - M20 stealth markup: a reception post, a guard patrol loop, `interior.lisle_records` (restricted) and `interior.lisle_conference`.
+  - Narrative art ids: `int.lisle_lobby_directory`, `int.lisle_nameplate`, `int.lisle_door_goldleaf`, `int.lisle_photo_ribboncut`.
+- **M19 Corwin shaft** (gen/heroes/corwinShaft.ts; board docs/interiors/corwin_shaft_v1.jpg).
+  - Spaces: basement and pit (y −2.8), the dead elevator shaft `interior.corwin_elevator_shaft` with named traversal marks, the machine room on 5 and the floor-5 rear hall. The cab is parked dead (`MoverOut.deadY`).
+  - The MAIN POWER marker `corwin_main_power` is the o2b completion action.
+  - Art ids: `int.corwin_gus_calendar`, `int.corwin_main_power_sign`, `int.corwin_floor_closed_notice`. Accepted by narrative.
+  - Waiting on the engine: below-grade support (request 12), cab render at deadY with a roof collider, named traversal.
+  - Ladder silhouette fixed: flat-bar stiles on wall standoffs, worn-bright rungs (docs/interiors/corwin_shaft_ladder_v2.jpg, debug fill).
+- **Ringable payphones:**
+  - `MarkerOut.yaw/src/ring` and `Kit.payphoneMarker`, used by every payphone prop (booth, wall and drugstore).
+  - `Interiors.payphones()` returns the live interiors' phones in world space, using the engine heading convention.
+- **Story-state decor:**
+  - `Kit.variant(id, {quest, show, all, none}, fn)` emits `CellOut.variant`. Variant cells are lit from their parent, have no colliders, and toggle in culling from `Interiors.setWorldState({flag, quest})`.
+  - 13 of the 22 content/foreshadow.json items are placed (foreshadow.ts). Their quest ids are `mission.side_<key>`; their art ids are `int.fs_<key>_<state>`.
+  - Open:
+    - the three rooftop items wait on a roof hero;
+    - `three_am_phone` is probably the engine's street payphone;
+    - `rent_day` needs a building;
+    - `buyers_banquet` waits on the Pennsylvanian hero.
+  - setWorldState wiring is on the engine.
+- **Texture tiers (oversight option A):**
+  - Rule: 2K colour, 1K data, a 512 phone tier; masters stay out of git (docs/interiors/TEXTURE_TIERS.md, sent to the engine for docs/TEXTURES.md).
+  - The 20 sets are being encoded to KTX2 with the engine's tools/textures/ktx2.ts.
+  - The runtime keeps 1K/512 RGBA arrays until engine step 2 (KTX2 array assembly) lands.
+
+## Pennington ER v2: screening and ambulance entrance (2026-12-02)
+- **Board:** docs/interiors/pennington_er_v2.jpg (waiting room, ambulance recess from the kerb, hall into the bays, clock). Stress: 0 failures.
+- **Screening** (v1 critique: the waiting room saw straight into the bays):
+  - The real cause was the waiting room's back wall, which faced the hall, so from the seats you looked through its back face. It now faces the room, and walls are owned by the cell they face (they had baked dark).
+  - The triage window is frosted below eye height, with a pass slot.
+  - The swing doors are solid steel.
+  - A screen wall now stands between the hall and the bays. It has two openings, at the far end and on the stretcher line in front of trauma, and neither lines up with the swing doors.
+- **Ambulance entrance:**
+  - `facadeOpenings()` returns an ER-only `alcove` (3 × 3 m, at the end of the frontage away from the door), so the world's facade cut matches.
+  - The recess has concrete, yellow kerb paint, rubber bumper rails, caged bulkheads, `int.pennington_ambulance_sign` over wire-glass doors, and an `int.pennington_ambulances_only` plate.
+  - A stretcher corridor (parked gurney, oxygen, linen hamper) leads into the hall opposite trauma.
+  - The `ambulance_kerb` slot serves narrative's respawn walk-out and the baby_cab arrival.
+- **Kit:** `wallClock` is now a round schoolroom clock (rim, ticks, hands at 10:10) everywhere.
+- **vs GTA V/VI:** GTA V's hospitals are exterior-only respawn points. Here the respawn walks out past a dressed ER and a staffed kerb, which is closer to GTA VI's lived-in interiors. Still below that bar: flat lighting from the baked material (no specular on the lino or tile), and the recess shows the test scene's missing exterior around it.
