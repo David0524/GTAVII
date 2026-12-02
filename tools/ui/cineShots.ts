@@ -30,7 +30,7 @@ await withServer(async (base) => {
   await page.goto(`${base}/?title=0&quality=${size === 'phone' ? 'low' : 'high'}${size === 'phone' ? '&touch=1' : ''}`);
   // start the scene once the real cast can spawn (the characters factory loads after the title; in play it's long ready)
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema && (window as any).__T74.ui.state !== 'loading', null, { timeout: 240_000 });
-  await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 300_000 }).catch(() => log('no actors host: stand-ins'));
+  await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 720_000, polling: 2000 }).catch(() => log('no actors host: stand-ins'));
   await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema?.tl, null, { timeout: 240_000 });
   log('cutscene loaded');
