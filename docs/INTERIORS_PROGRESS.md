@@ -465,3 +465,69 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - The rooms are still lot-sized rather than period-cramped. I filled them instead of shrinking them, because the shells come from the real building footprints.
   - The bar's window spill and the bright-window contrast of the reference are not done.
   - No people: the reference's density is half people. Characters' NPCs at the slots will close much of that gap.
+
+## Dressing kit rolled out: 21 side interiors and Herald Square (2026-12-02)
+- **Kit:** `src/interiors/kit/sets.ts`, `dressSet(k, kind, box)` for office, shop, bar, workshop, residential and transit. Each set has four layers:
+  1. Wall layer, non-colliding: a calendar art slot, a clock, pinned notices, conduit with a switch plate, cork boards, pegboards, price cards and frames.
+  2. Edge clutter, placed only where the base generator's colliders leave room (rotated-footprint test): file boxes, a water cooler, coat racks, cartons, a broom, a cigarette machine, drums, tyre stacks, a CC0 steel rack, a radiator, a CC0 suitcase, trash cans.
+  3. Mid-floor islands on a grid of free spots, keeping a 2 m entrance zone and the centre aisle clear: desk clusters with chairs, papers and green banker's desk lamps (office); shelving islands (shop); tables with CC0 painted wooden chairs (bar); engine stands and parts carts in the back half only, so the bay lanes stay clear (workshop); benches (transit).
+  4. Grade-scaled litter and cigarette butts.
+- **Light:** desk lamps and the workshop's caged work light use the `shade` cone, so the offices now show pools on the desks.
+- **Applied:**
+  - Every content hero maps to a set. The Teletrack takes the transit set.
+  - The barbers, beauty shop, fur salon, hardware store and Marty's skip the islands, because their floor is the trade.
+  - Herald Square: the mezzanine gets the transit set without islands (benches blocked the turnstile flow). The platform gets gum and candy machines on the columns, trash cans, a garbage-bag heap, thick newspapers and framed poster panels on the track walls.
+- **Boards:** docs/interiors/side_interiors_v1v2.jpg (8 interiors at the gallery default camera; v1 = before this pass) and docs/interiors/herald_square_v1v2.jpg. Stress: 0 failures.
+- **CC0 props now used** (Poly Haven, already in docs/licenses/ASSETS.md): painted wooden chairs (two designs), the steel rack, the toolbox and the suitcase.
+- **Honest critique, vs GTA V / VI / RDR2:**
+  - The offices (Ticker, taxi bureau, bail, telegraph) and the Shamrock moved from empty shells to working rooms. That is about GTA V density, below GTA VI and RDR2, whose rooms carry personal story clutter on every surface.
+  - Primitive props still dominate (engine stands, carts, desks), and the CC0 chairs show how far apart the two kinds look.
+  - Floor stains and oil stains are off: on the unlit baked floor they read as holes and manholes. They return as decals on the PBR path.
+  - The Krause and Marty shops changed little at the default camera, because their own aisles fill the view.
+  - The Herald Square mezzanine is still thin.
+  - Signage and packaging wait for narrative's content/brands.json (user decision: about 75% parody brands, real place names fine).
+- **Next:** 2K desktop textures for hero rooms (user decision) with the ORM repack (engine: per-type arrays across sets); more CC0 props in place of primitives (the steel desk, the club sofa and armchair for lobbies, the settle bench); then the remaining heroes.
+
+## Architecture layer and story-room purpose fill (oversight review 2026-12-02, bar raised to GTA VI)
+- **Board:** docs/interiors/side_interiors_v2v3.jpg (8 rooms, v2 vs v3 at the default camera).
+- **Architecture layer** (`Kit.room()` → `trimEdge`, every interior):
+  - baseboards that stop at doorways;
+  - a darker scuffed lower band (the period two-tone);
+  - door casings, a crown cove at every grade, a switch plate by the first door;
+  - an optional wainscot or tile dado with a chair rail. Pre-war shop shells pick tile for food kinds and beadboard or panelling otherwise.
+- **City-wide fix:** `shelves()` drew its solid panel on the room side, so every generic shop's stock sat behind a black slab (the "black rectangle"). The panel now backs onto the wall.
+- **Story rooms** (`gen/heroes/storyRooms.ts`):
+  - Teletrack OTB parlour on its own base: tote boards, TV odds monitors, grilled windows, ledges, high tables, ashtray stands, ankle-deep tickets, smoke haze.
+  - Dukes' garage: a two-post lift with a `vehicle_on_lift` slot (vehicles team asked) and the car's collider volume, a parts wall, a bench with a CC0 vice, a CC0 tool chest, a compressor, an engine hoist, a CC0 tyre rack.
+  - Krause: rope coils, hung pails, CC0 ladders, a paint-can pyramid, a tool rack, a pegboard, CC0 oil tins.
+  - Ticker newsroom: teletypes spilling paper, bundled papers, a photo wall, a light table, file cabinets.
+  - Telegraph office: writing ledges with blanks, a pigeonhole wall, a rate board (brand.western_reunion).
+  - Taxi bureau: queue rails, a forms rack, notices.
+  - Office-type rooms use `genOfficeBase` (no grocery shelving).
+- **Accessible-zone shrink:** the telegraph office, beauty shop, barbers, fur salon and taxi bureau end at a partition with a locked staff door.
+- **CC0:** 8 more Poly Haven models from PROP_SCOUT_2.md (tyre, drum, jerrycan, bench vice, tool chest, ladder, oil tin, crate), logged in ASSETS.md.
+- **Brands** follow brands.json 591f38b8 by id; all 19 used ids verified.
+- **Stress:** 0 failures.
+- **Honest critique:**
+  - The Teletrack, Dukes', Krause and the Ticker now read as purpose-built rooms: GTA V level, and in the Teletrack's case approaching GTA VI busyness.
+  - The taxi bureau and the bail office are still sparse.
+  - CC0 models are not instanced yet: Dukes went from 15 to 38 draws. They should be merged into one draw per model per interior.
+  - The lift waits for a vehicle from the vehicles team.
+  - No people: every reference frame is half people.
+
+## Review fixes v4 (oversight review of v2/v3, 2026-12-02)
+- **Board:** docs/interiors/side_interiors_v3v4.jpg. Stress: 0 failures.
+1. Ticker "black box": it was the darkroom enclosure from the content dressing, dark-brown board with no features. It is now painted board with a capping rail, a door with a handle, a red in-use lamp, a sign slot and contact sheets pinned outside.
+2. **Shelf stock** (`shelves()`, every shop):
+   - boxes are runs of 2-5 identical facings with label panels and top bands;
+   - cans get label bands;
+   - hardware mixes labelled packet facings with rope and hose coils;
+   - each unit carries one branded `packaging` art slot at eye level (brands.json ids);
+   - size jitter per facing.
+   - Krause went from 20.7k to 35.6k tris on High (labels are skipped on Low).
+3. **Wall finishes per room:** `genOfficeBase` picks painted plaster in a period colour, glazed tile, painted-over brick or panelling, each with its own tint and wear. The Teletrack has its own yellowed plaster.
+4. **Sparse rooms:**
+   - Bail office: shrunk to 8.5 m, with a grilled counter and pass slot, wanted posters, a waiting bench.
+   - Taxi bureau: a dispatcher's wire cage with the radio set, mic and chalk call board, staff lockers, a coffee urn on a cart, queue rails.
+   - The taxi bureau's new pieces sit near the door, behind the default camera, so the board under-shows them.
+5. **Lighting:** unchanged by design. The `shade` cone, `priority` and `haze` records stay clean for the engine's probe path (ENGINE_REQUESTS 13).
