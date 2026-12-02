@@ -1,4 +1,5 @@
 import { charactersActors } from './cinematics/charactersActors';
+import { castEntries } from './cinematics/content';
 import * as THREE from 'three/webgpu';
 import './ui/theme.css';
 import { bootUi } from './ui';
@@ -187,6 +188,7 @@ async function main() {
   let crowd: ReturnType<CharacterFactory['createCrowdRenderer']> | null = null;
   afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then((f) => {
     chars = f;
+    f.registerCast(castEntries() as never); // narrative's cast sheets: supporting cast (Mayhew, Odessa, Prentiss...) built from their sheets, not random peds
     // feet and footstep surfaces: the real collision ground (kerbs, stoops), else the terrain
     f.setGround((x, z) => { const top = heightAt(x, z) + 2.5, d = physics.ray(x, top, z, 0, -1, 0, 4, player.collider); return { y: d === null ? heightAt(x, z) : top - d, surface: 'concrete' }; });
     const climate = () => { const h = worldClock.minutes / 60; f.setClimate({ heat: h > 11 && h < 18 ? 0.7 : 0.35, wetness: worldClock.weather === 'rain' ? 1 : 0 }); };
@@ -361,7 +363,7 @@ async function main() {
       x.g.on('propBroken', (e: { id: string }) => { furniture.setBroken(e.id, true); });
       x.g.on('money', (e: { lead: string; delta: number }) => uiEvents.emit('money', { lead: e.lead as never, delta: e.delta / 100, cash: cashOf(e.lead, 0) }));
       x.g.on('notice', (e: { kind: string; receipt?: { shop?: string; total?: number } }) => {
-        if (e.kind === 'receipt' && e.receipt) uiEvents.emit('notify', { kind: 'toast', text: `${e.receipt.shop ?? 'Receipt'}: $${((e.receipt.total ?? 0) / 100).toFixed(2)}` });
+        if (e.kind === 'receipt' && e.receipt) uiEvents.emit('receipt', e.receipt as never); // UI's register-tape slip (cents)
       });
       if (params.get('tune') === '1') void import('./gameplay/scene/TuningPanel').then((m) => m.mountTuningPanel(x.g, (text) => uiEvents.emit('notify', { kind: 'toast', text })));
       // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
@@ -371,32 +373,18 @@ async function main() {
         player.teleport(p.x, heightAt(p.x, p.z) + SIDEWALK_H, p.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
         if (hours > 0) advanceClock(hours * 60);
       };
-      const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
       x.g.on('wasted', (e: { hospital: Spot; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; checkpoint?: boolean }) => {
         respawnAt(e.hospital, e.hoursLost);
-        const owe = e.debt ? `, ${usd(e.debt)} still owed` : e.writtenOff ? `, ${usd(e.writtenOff)} written off` : '';
-        uiEvents.emit('notify', { kind: 'toast', text: `Wasted. ${e.hospital.name ?? 'Hospital'}: bill ${usd(e.bill ?? 0)}, paid ${usd(e.paid ?? 0)}${owe}.` });
-        if (e.checkpoint) void new Promise<string>((resolve) => uiEvents.emit('choices', { prompt: 'Try the job again from the last checkpoint?', choices: [{ id: 'retry', text: 'Retry' }, { id: 'no', text: 'Not now' }], resolve }))
-          .then((c) => { if (c === 'retry') (x.g as unknown as { retryCheckpoint?(): boolean }).retryCheckpoint?.(); });
+        // UI's reel-change card: the hospital, the hours, the bill; Retry (host.retryCheckpoint) when there's a checkpoint
+        const w = e as typeof e & { lead?: string; debtTotal?: number; lostCash?: number };
+        uiEvents.emit('wasted', { lead: (w.lead ?? party.activeId) as never, hospital: { id: (e.hospital as { id?: string }).id ?? 'hospital', name: e.hospital.name ?? 'Hospital' }, bill: e.bill ?? 0, paid: e.paid ?? 0, debt: e.debt ?? 0, writtenOff: e.writtenOff ?? 0, lostCash: w.lostCash, hoursLost: e.hoursLost, checkpoint: !!e.checkpoint, debtTotal: w.debtTotal });
       });
-      const custody = () => {
-        const v = (x.g as unknown as { custodyView?(): { fine: number; options: { how: string; cents: number; affordable: boolean; note: string; by?: string[] }[] } | null }).custodyView?.();
-        if (!v) return;
-        const label: Record<string, string> = { desk: 'Envelope for the desk sergeant', lawyer: 'Call a lawyer', bail: 'Someone posts bail', night: 'A night in the tank' };
-        void new Promise<string>((resolve) => uiEvents.emit('choices', {
-          prompt: `Booked. Fine ${usd(v.fine)}.`,
-          choices: v.options.map((o) => ({ id: o.how, text: `${label[o.how] ?? o.how}${o.cents ? ` (${usd(o.cents)})` : ''}`, disabled: o.affordable ? undefined : 'Not enough money', confirm: o.note })),
-          resolve,
-        })).then((how) => {
-          const o = v.options.find((q) => q.how === how);
-          const ok = (x.g as unknown as { release(how: string, by?: string): boolean }).release(how, o?.by?.[0]);
-          if (!ok) { uiEvents.emit('notify', { kind: 'toast', text: how === 'desk' ? "The sergeant won't take it." : 'Not possible.' }); custody(); }
-        });
-      };
-      x.g.on('arrested', () => custody());
+      // UI's custody screen opens on `arrested` and drives host.custody (custodyView / release)
+      x.g.on('arrested', (e: { lead: string; precinct: string; station: { id: string; name: string }; fine: number; cashTaken?: number; confiscated?: { id: string; qty: number }[]; priors?: number; kinds?: string[] }) =>
+        uiEvents.emit('arrested', { lead: e.lead as never, precinct: e.precinct, station: { id: e.station.id, name: e.station.name }, fine: e.fine, cashTaken: e.cashTaken, confiscated: e.confiscated, priors: e.priors, kinds: e.kinds }));
       x.g.on('released', (e: { at: Spot; hoursLost: number; finePaid?: number }) => {
         respawnAt(e.at, e.hoursLost);
-        uiEvents.emit('notify', { kind: 'toast', text: `Released at ${e.at.name ?? 'the precinct'}${e.finePaid ? `, fine ${usd(e.finePaid)}` : ''}.` });
+        uiEvents.emit('released', e as never); // UI's reel-change card at the precinct steps
       });
       // police dispatch scanner (audio 14): audio voices gameplay's radio/police events; radio text uses audio's
       // place names (the rendered vocabulary); dispatch lines show as subtitles
@@ -599,6 +587,8 @@ async function main() {
       const r = view.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     },
     // touch combat (UI TouchLayout reads it each frame): gameplay's verbs through UI's adapter once gameplay is up
+    get custody() { return gp ? { view: () => (gp!.g as unknown as { custodyView(): never }).custodyView(), release: (how: string, by?: string) => (gp!.g as unknown as { release(h: string, b?: string): boolean }).release(how, by) } : undefined; },
+    retryCheckpoint: () => { (gp?.g as unknown as { retryCheckpoint?(): boolean } | undefined)?.retryCheckpoint?.(); },
     get touch() { return gp ? (touchHost ??= gameplayTouch(gp.g as never, (x, y, z) => host.project!(x, y, z))) : undefined; },
     freezePlayer: (f) => { frozen = f; },
     playerVisible: (v) => { body.object.visible = v; },
