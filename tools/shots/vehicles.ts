@@ -482,6 +482,89 @@ async function main() {
       console.log('doors', report.doors);
     }
 
+    // ------------------------------------------------------------------ cabin close-ups (hero mesh): seats, gauges, shifter, door cards, headliner, mirror
+    if (only.has('cabin')) {
+      await open(page, 'mode=turntable&quality=ultra');
+      const cs: Buffer[] = [], cl: string[] = [];
+      await page.evaluate(async () => {
+        const V = window.__VEH; V.setModel('bancroft', 3, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.8);
+        V.setHeroRing(true); await V.heroReady(); V.player.setDoor('driver', 1); V.player.setDoor('rearLeft', 1); V.simulate(1.2);
+      });
+      const view = async (c: number[], t: number[], fov: number, label: string) => {
+        await page.evaluate(([c, t, fov]: [number[], number[], number]) => {
+          const V = window.__VEH, o = V.player.object, s = V.player.asset.spec, d = s.seats.driver; o.updateMatrixWorld();
+          const C = o.localToWorld(new o.position.constructor(d[0] + c[0], d[1] + c[1], d[2] + c[2])), T = o.localToWorld(new o.position.constructor(d[0] + t[0], d[1] + t[1], d[2] + t[2]));
+          V.setCamera(C.x, C.y, C.z, T.x, T.y, T.z, fov);
+        }, [c, t, fov] as [number[], number[], number]);
+        cs.push(await snap(page)); cl.push(label);
+      };
+      await view([0.02, 0.5, 0.1], [0.05, 0.25, -1.0], 62, 'driver eye: three-spoke wheel, dials with needles, shift quadrant, vents, radio');
+      await view([-1.5, 0.45, -0.1], [0.2, 0.0, 0.05], 52, 'through the open door: tuck-and-roll bench, piping, door card with pleats and pocket');
+      await view([0.0, 0.48, 1.25], [0.2, 0.3, -0.6], 64, 'from the back seat: the front bench from behind, headliner seams, dome light');
+      await view([0.78, 0.44, 0.05], [0.1, 0.18, -0.95], 64, 'from the passenger seat: dash with vents, radio, ashtray; column shifter and quadrant');
+      await sheet(page, cs, 2, 760, 430, 'cabin.jpg', cl);
+      // interior colours by seed: the same view of four cars (private cars often match the paint; cabs black or tan; police grey or blue)
+      const ic: Buffer[] = [], il: string[] = [];
+      for (const [id, n] of [['bancroft', 1], ['bancroft', 7], ['tiverton', 2], ['bancroft_cab', 4]] as [string, number][]) {
+        const col = await page.evaluate(async ([id, n]: [string, number]) => {
+          const V = window.__VEH; V.setModel(id, n, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.6);
+          V.setHeroRing(true); await V.heroReady(); V.player.setDoor('driver', 1); V.simulate(1.2);
+          return '#' + V.variantOf(id, n).interior.toString(16).padStart(6, '0');
+        }, [id, n] as [string, number]);
+        await view([-1.5, 0.45, -0.1], [0.2, 0.0, 0.05], 52, `${id} #${n}: interior ${col}`);
+        ic.push(cs.pop()!); il.push(cl.pop()!);
+      }
+      await sheet(page, ic, 2, 760, 430, 'cabin_colours.jpg', il);
+    }
+
+    // ------------------------------------------------------------------ close-up tier: high (512² maps, standard hero) vs ultra (2048² maps, flake map, denser hero)
+    if (only.has('closeup')) {
+      const cs: Buffer[] = [], cl: string[] = [];
+      const views: [string, number[], number[], number][] = [
+        ['front fender and wheel', [1.6, 0.9, -1.0], [0.4, 0.45, -1.9], 30],
+        ['driver seat and dash through the open door', [-2.0, 1.15, -0.2], [-0.2, 0.7, -0.6], 44],
+        ['metallic flake on the hood, grazing light', [0.9, 1.15, -2.6], [0.0, 0.9, -1.4], 26],
+      ];
+      for (const q of ['high', 'ultra']) {
+        await open(page, `mode=turntable&quality=${q}`);
+        const info = await page.evaluate(async () => {
+          const V = window.__VEH; let mv = 6; for (let n = 0; n < 200; n++) { const vv = V.variantOf('tiverton', n); if (vv.metallic && vv.wear.age < 0.3 && !vv.wear.mismatch) { mv = n; break; } } V.setModel('tiverton', mv, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.8);
+          V.setHeroRing(true); await V.heroReady(); V.player.setDoor('driver', 1); V.simulate(1.2);
+          const v = V.player; let tris = 0; v.object.traverse((m: any) => { if (m.isMesh && m.visible && m.geometry.index) tris += m.geometry.index.count / 3; });
+          return { tris: Math.round(tris), hero: v.isHero };
+        });
+        for (const [label, c, t, fov] of views) {
+          await page.evaluate(([c, t, fov]: [number[], number[], number]) => {
+            const V = window.__VEH, o = V.player.object, g = V.player.asset.lod0, zc = (g.minZ + g.maxZ) / 2; o.updateMatrixWorld();
+            const C = o.localToWorld(new o.position.constructor(c[0], c[1], c[2] + zc)), T = o.localToWorld(new o.position.constructor(t[0], t[1], t[2] + zc));
+            V.setCamera(C.x, C.y, C.z, T.x, T.y, T.z, fov);
+          }, [c, t, fov] as [number[], number[], number]);
+          cs.push(await snap(page)); cl.push(`${q}: ${label} (hero ${info.hero ? 'on' : 'off'}, ${(info.tris / 1000).toFixed(0)}k tris visible set)`);
+        }
+      }
+      // order: high | ultra side by side per view
+      await sheet(page, [cs[0], cs[3], cs[1], cs[4], cs[2], cs[5]], 2, 700, 400, 'closeup_tiers.jpg', [cl[0], cl[3], cl[1], cl[4], cl[2], cl[5]]);
+    }
+
+    // ------------------------------------------------------------------ lights that light: beacons sweeping the street, wet-road streaks
+    if (only.has('nightlights')) {
+      await open(page, 'mode=drive&quality=high&night=1');
+      const ns: Buffer[] = [], nl: string[] = [];
+      await page.evaluate(() => { const V = window.__VEH; V.setModel('bancroft_patrol', 1, { x: 0, z: -12, yaw: 0 }); V.player.setLights({ head: true, beacon: true }); V.setAuto({ throttle: 0, brake: 0, steer: 0, handbrake: true }); V.simulate(0.5); });
+      for (const t of [0.0, 0.2]) {
+        await page.evaluate((t) => window.__VEH.simulate(0.12 + t), t);
+        await camRel(page, [-7.5, 2.6, 9], 52, 0.3); ns.push(await snap(page)); nl.push(`patrol beacon: a red beam sweeps the street and the walls (frame ${ns.length})`);
+      }
+      await page.evaluate(() => { const V = window.__VEH; V.setWet(0.9); V.simulate(0.2); });
+      await camRel(page, [0.6, 1.3, -16], 46, 0.25); ns.push(await snap(page)); nl.push('wet road: headlamps streak toward the camera');
+      await page.evaluate(() => { const V = window.__VEH; V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: false }); V.simulate(0.3); });
+      await camRel(page, [0.4, 1.2, 14], 46, 0.25); ns.push(await snap(page)); nl.push('wet road, braking: red streaks from the brake lamps; beacon on the wet asphalt');
+      await page.evaluate(() => { const V = window.__VEH; V.setAuto({ throttle: 0, brake: 0, steer: 0, handbrake: true }); V.setPuddles(true); V.simulate(0.3); });
+      await camRel(page, [0.6, 1.3, -16], 46, 0.25); ns.push(await snap(page)); nl.push('with a puddle mask: the left lamp sits on a dry patch (no streak); the right streak breaks up and shimmers');
+      await page.evaluate(() => window.__VEH.setPuddles(false));
+      await sheet(page, ns, 2, 800, 450, 'night_beacons_wet.jpg', nl);
+    }
+
     // ------------------------------------------------------------------ static car on a garage lift (interiors: Dukes' garage)
     if (only.has('lift')) {
       await open(page, 'mode=drive&quality=high');
@@ -641,6 +724,24 @@ async function main() {
         return out;
       });
       console.log('wear', report.wearStats);
+    }
+
+    // ------------------------------------------------------------------ sim's coffee van view: a parked vending vehicle + hatch anchors
+    if (only.has('vendorvan')) {
+      await open(page, 'mode=vendors&quality=high');
+      const a = await page.evaluate(() => {
+        const V = window.__VEH;
+        V.player.body.setTranslation({ x: -30, y: 0.5, z: 60 }, true);
+        // kerb lane on the east side of the street (kerb at x = 6), hatch (+x) to the kerb
+        V.vendorViews.push({ id: 'van1', prop: 'van_coffee', cartX: 4.7, cartZ: -48, cartYaw: 0, open: true, umbrella: false, variant: 0, state: 'open' });
+        V.simulate(1.0);
+        const an = V.vendors.anchors('van1');
+        return { vendor: [an.vendor.x, an.vendor.y, an.vendor.z].map((n: number) => +n.toFixed(2)), counterY: +an.counterY.toFixed(2), queue0: [an.queue[0].x, an.queue[0].z].map((n: number) => +n.toFixed(2)), parked: !!V.vendors.vehicle('van1') };
+      });
+      console.log('vendorvan', JSON.stringify(a));
+      report.vendorVan = a;
+      await page.evaluate(() => window.__VEH.setCamera(9.5, 2.2, -44.5, 5.2, 1.4, -47.5, 50));
+      await sheet(page, [await snap(page)], 1, 900, 500, 'vendor_van.jpg', [`sim view prop 'van_coffee': a parked van; vendor stands at (${a.vendor.join(', ')}), counter at ${a.counterY} m`]);
     }
 
     // ------------------------------------------------------------------ foreshadow.json vehicle-owned props + side-quest physics props

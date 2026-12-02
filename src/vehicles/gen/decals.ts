@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
 import { rng } from './builder';
-import { brandName, FLEET_LIVERIES, TANKER_LIVERIES } from '../brands';
+import { brandName, brandLivery, FLEET_LIVERIES, TANKER_LIVERIES } from '../brands';
 
 /**
  * Period lettering painted on as canvas textures. All text is generic or invented: no real
@@ -166,6 +166,7 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       g.fillStyle = '#6a6a64'; g.fillRect(0, H - 22, W, 22);
       return { c, emissive: true };
     }
+    case 'makerBadge': return { c: drawBadge('interstellar'), emissive: false };
     case 'knight': {
       // Checkmate Cab (brands.json art note): a single black chess-knight roundel on the door, no checkerboard
       const c = canvas(256, 256), g = c.getContext('2d')!;
@@ -183,7 +184,8 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
         // blue and red; a tired horse in place of a flying one
         g.fillStyle = '#1d3f8a'; g.font = `900 120px ${GROT}`; g.textBaseline = 'middle'; g.textAlign = 'left';
         g.fillText(brandName(id).split(' ')[0].toUpperCase(), 250, 110, 740);
-        g.fillStyle = '#c4261e'; g.fillRect(250, 186, 700, 14);
+        g.fillStyle = '#c4261e'; g.fillRect(250, 176, 700, 10);
+        g.font = `600 34px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 250, 218, 700);
         tiredHorse(g, 120, 128, 1.0);
       } else {
         // oval sign, fresh type
@@ -202,6 +204,57 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       return { c, emissive: false };
     }
   }
+}
+
+/** Maker badges (brands.json art notes; all drawn fresh, never the real marks). */
+export function drawBadge(kind: 'harlan' | 'trumpet' | 'swindle' | 'interstellar'): HTMLCanvasElement {
+  if (kind === 'harlan') {
+    // orange and black: a winged 'HD' monogram in a circle (not the bar-and-shield)
+    const c = canvas(512, 256), g = c.getContext('2d')!;
+    g.fillStyle = '#e06a10';
+    for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(256 + sx * 70, 110); for (let k = 0; k < 5; k++) g.lineTo(256 + sx * (110 + k * 34), 96 + k * 14); g.lineTo(256 + sx * 250, 160); g.lineTo(256 + sx * 70, 150); g.fill(); }
+    g.fillStyle = '#111'; g.beginPath(); g.arc(256, 128, 92, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#e06a10'; g.lineWidth = 10; g.beginPath(); g.arc(256, 128, 80, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#e06a10'; g.font = `italic 900 92px ${GROT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HD', 256, 132);
+    return c;
+  }
+  if (kind === 'trumpet') {
+    // cream tank badge: script name, a brass trumpet under it (not the swept R)
+    const c = canvas(512, 256), g = c.getContext('2d')!;
+    g.fillStyle = '#efe6cc'; g.beginPath(); g.ellipse(256, 128, 240, 110, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#5a1a14'; g.font = `italic 800 92px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Trumpet', 256, 100, 420);
+    g.fillStyle = '#b8902a';
+    g.fillRect(130, 168, 200, 12); g.beginPath(); g.moveTo(330, 174); g.lineTo(390, 140); g.lineTo(390, 208); g.closePath(); g.fill(); // bell
+    for (const x of [190, 220, 250]) g.fillRect(x, 150, 10, 22); // valves
+    return c;
+  }
+  if (kind === 'swindle') {
+    // red down-tube script
+    const c = canvas(1024, 160), g = c.getContext('2d')!;
+    g.fillStyle = '#c41e1e'; g.font = `italic 900 120px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Swindle', 512, 84, 980);
+    return c;
+  }
+  // Interstellar Harvester: a red grille badge, a star over a stalk of wheat (not the person-on-tractor mark)
+  const c = canvas(256, 160), g = c.getContext('2d')!;
+  g.fillStyle = '#b81c16'; g.beginPath(); g.roundRect?.(8, 8, 240, 144, 24); if (!g.roundRect) g.rect(8, 8, 240, 144); g.fill();
+  g.fillStyle = '#f2ead6';
+  g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 16 : 36; g.lineTo(128 + Math.cos(a) * r, 52 + Math.sin(a) * r); } g.closePath(); g.fill();
+  g.fillRect(125, 84, 6, 60);
+  for (let k = 0; k < 4; k++) for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(128 + sx * 12, 96 + k * 12, 10, 5, sx * 0.6, 0, Math.PI * 2); g.fill(); }
+  return c;
+}
+
+/** Horn-pad emblem: the maker's initial in a chrome-ringed roundel, its name round the rim (brands.json names). */
+export function drawHornBadge(maker: string): HTMLCanvasElement {
+  const c = canvas(256, 256), g = c.getContext('2d')!;
+  g.fillStyle = '#16140f'; g.beginPath(); g.arc(128, 128, 124, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#d8d4c8'; g.lineWidth = 10; g.beginPath(); g.arc(128, 128, 112, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#b8902a'; g.beginPath(); g.arc(128, 128, 70, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#16140f'; g.font = `italic 900 96px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(maker.charAt(0).toUpperCase(), 128, 134);
+  g.fillStyle = '#d8d4c8'; g.font = `700 22px ${GROT}`;
+  const t = maker.toUpperCase(), a0 = -Math.PI / 2 - (t.length * 0.14) / 2;
+  for (let i = 0; i < t.length; i++) { const a = a0 + i * 0.14; g.save(); g.translate(128 + Math.cos(a) * 92, 128 + Math.sin(a) * 92); g.rotate(a + Math.PI / 2); g.fillText(t[i], 0, 0); g.restore(); }
+  return c;
 }
 
 /** A chess knight (horse-head piece) silhouette, original drawing. */
@@ -238,7 +291,7 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
     g.fillStyle = '#b8161e';
     g.beginPath(); for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, rr = k % 2 ? 42 : 80; g.lineTo(140 + Math.cos(a) * rr, 120 + Math.sin(a) * rr); } g.closePath(); g.fill();
     g.font = `900 120px Rockwell, "Courier New", serif`; g.fillText(name.toUpperCase(), 590, 110, 760);
-    g.font = `600 36px ${GROT}`; g.fillText('HERALD SQUARE  •  DELIVERY', 590, 205, 760);
+    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? 'HERALD SQUARE  •  DELIVERY').toUpperCase(), 590, 205, 760);
     return;
   }
   if (id === 'brand.confused_edison') {
@@ -247,24 +300,24 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
     g.beginPath(); g.arc(130, 105, 62, 0, Math.PI * 2); g.fill(); g.fillRect(104, 160, 52, 40);
     g.fillStyle = '#f4f0e6'; g.font = `900 90px ${GROT}`; g.fillText('?', 130, 108);
     g.fillStyle = '#1d4f9a'; g.font = `800 92px ${GROT}`; g.fillText(name.toUpperCase(), 600, 105, 760);
-    g.font = `600 36px ${GROT}`; g.fillText('GAS  •  ELECTRIC  •  STEAM', 600, 200, 760);
+    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? 'GAS  •  ELECTRIC  •  STEAM').toUpperCase(), 600, 200, 760);
     return;
   }
   if (id === 'brand.daily_ticker') {
     g.fillStyle = '#121212'; g.font = `900 110px "Old English Text MT", Georgia, serif`; g.fillText(name, 512, 100, 960);
     g.fillStyle = '#b8161e'; g.fillRect(80, 172, 864, 8);
-    g.fillStyle = '#121212'; g.font = `600 36px ${GROT}`; g.fillText('ALL THE NEWS THAT FITS, AND SOME THAT DOESN\u2019T', 512, 212, 900);
+    g.fillStyle = '#121212'; g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 212, 900);
     return;
   }
   if (id === 'brand.cola_coma' || id === 'brand.shafter') {
     g.fillStyle = id === 'brand.cola_coma' ? '#b8161e' : '#1d2c4a';
     g.font = `italic 900 128px Georgia, serif`; g.fillText(name, 512, 108, 960);
-    g.font = `600 36px ${GROT}`; g.fillText(id === 'brand.cola_coma' ? 'ICE COLD  •  DRINK IT DAILY' : 'THE ONE BEER TO HAVE WHEN YOU\u2019RE HAVING MORE THAN ONE... OF THEM', 512, 206, 940);
+    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 206, 940);
     return;
   }
   g.fillStyle = ['#7a1d16', '#1d2c4a', '#2a3d22', '#5a3a1a'][Math.floor(r() * 4)];
   g.font = `italic 800 92px ${GROT}`; g.fillText(name.toUpperCase(), 512, 100, 980);
-  g.font = `600 40px ${GROT}`; g.fillText(phone, 512, 200, 900);
+  g.font = `600 40px ${GROT}`; g.fillText(brandLivery(id) ? `${brandLivery(id)!.toUpperCase()}  •  ${phone.split('•')[1].trim()}` : phone, 512, 200, 900);
 }
 
 /** Build the decal meshes for a vehicle. `seed` picks the lettering (unit numbers, routes). */

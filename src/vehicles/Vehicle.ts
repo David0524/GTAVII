@@ -7,7 +7,7 @@ import { G, groups } from '../shared/physicsGroups';
 import { heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { createMaterialSet, type MaterialSet, type Quality } from './gen/materials';
-import { buildDecals, drawPlate } from './gen/decals';
+import { buildDecals, drawPlate, drawHornBadge } from './gen/decals';
 import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
 import { ZONES, type Zone } from './gen/morphs';
@@ -15,7 +15,7 @@ import { SLOTS, angleWeightedNormals, pw } from './gen/builder';
 import { TRUCK_CAB } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { shardsFor } from './shards';
-import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, type LightCandidate, type Lightable } from './lighting';
+import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
 import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
 import {
   type TrimTier, type Condition, type Upgrade, type Components, type Security, type Trunk, type TrunkItem, type GlassPane,
@@ -23,8 +23,15 @@ import {
   effectivePhysics, conditionGrade, newComponents, plateFor, initialState, trunkCapacity, trunkAdd, trunkRemove, EngineSystems, tankLitres, TRIM,
 } from './state';
 
-export type VehicleEventType = 'skid' | 'impact' | 'destroyed' | 'damage' | 'engine' | 'component' | 'theft';
+export type VehicleEventType = 'skid' | 'impact' | 'destroyed' | 'damage' | 'engine' | 'component' | 'theft' | 'carContact';
 export interface SkidEvent { speed: number; wheels: { index: number; x: number; y: number; z: number; slip: number; locked: boolean; spinning: boolean }[] }
+/** A car hit this one (emitted by the target, once per contact episode): feed to gameplay's g.carCollision. */
+export interface CarContactEvent {
+  attacker: string; attackerDriverId: string | null; target: string; targetDriverId: string | null;
+  /** Where on the TARGET. */
+  contact: 'rear_quarter' | 'rear' | 'side' | 'front';
+  closing: number; angleDeg: number; targetSpeed: number; point: THREE.Vector3;
+}
 export interface ImpactEvent {
   vehicleId: string;
   speedChange: number; impulse: number; point: THREE.Vector3; normal: THREE.Vector3; zone: Zone; damage: number; other: RAPIER.Collider | null;
@@ -156,6 +163,9 @@ export class Vehicle implements Lightable {
   private hoodAngle = 0;
   private wheelObjs: { lod: THREE.LOD; pivot: THREE.Object3D; spin: THREE.Object3D }[] = [];
   private beaconMat: THREE.MeshStandardNodeMaterial | null = null;
+  private beaconLocal: THREE.Vector3 | null = null;
+  private candBeacon = { pos: new THREE.Vector3(), color: 0xff2010, angle: 0 };
+  private streaks: THREE.Mesh[] = [];
   private decals: ReturnType<typeof buildDecals>;
   private plateMeshes: THREE.Mesh[] = [];
   private plateTex: THREE.CanvasTexture | null = null;
@@ -163,8 +173,8 @@ export class Vehicle implements Lightable {
   private holeN = 0;
   private smoke: Emitter; private fire: Emitter; private fireLight: THREE.PointLight | null = null;
   private burnT = 0; private fireHeat = 0;
-  private episode = { dv: 0, applied: 0, quiet: 1, emitted: false };
-  private contact = { impulse: 0, point: new THREE.Vector3(), normal: new THREE.Vector3(), other: null as RAPIER.Collider | null };
+  private episode = { dv: 0, applied: 0, quiet: 1, emitted: false, carReported: false };
+  private contact = { impulse: 0, point: new THREE.Vector3(), normal: new THREE.Vector3(), other: null as RAPIER.Collider | null, veh: { impulse: 0, other: null as RAPIER.Collider | null, point: new THREE.Vector3(), normal: new THREE.Vector3() } };
   private lights = { head: false, hazard: false, beacon: false };
   private brakeOverride: boolean | null = null;
   private t = 0;
@@ -210,7 +220,7 @@ export class Vehicle implements Lightable {
     const SEATS = [0x5a4632, 0x6a1e1e, 0x1f2a44, 0x2a2a2a, 0x8a7350, 0x3a4a2a];
     this.mats = createMaterialSet(quality, {
       paint: save?.paint ?? variant.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: variant.metallic, vinyl: variant.vinylColor, dirt: save?.dirt ?? variant.dirt,
-      seat: SEATS[variant.seed % SEATS.length], seeThroughGlass: cabGlass,
+      seat: variant.interior ?? SEATS[variant.seed % SEATS.length], interior: shade(variant.interior ?? SEATS[variant.seed % SEATS.length], 0.55), seeThroughGlass: cabGlass,
       wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec) },
     });
     // distant LODs have no cabin: they keep opaque glass
@@ -264,6 +274,16 @@ export class Vehicle implements Lightable {
       this.steerMesh = new THREE.Mesh(st.geo, this.mats.array);
       this.steerMesh.position.set(-st.centre[0], -st.centre[1], -st.centre[2]);
       this.steerPivot.add(this.steerMesh); lod0.add(this.steerPivot);
+      // the maker's emblem on the horn pad (turns with the wheel)
+      const maker = spec.displayName.split(' ')[0];
+      const bt = new THREE.CanvasTexture(drawHornBadge(maker)); bt.colorSpace = THREE.SRGBColorSpace;
+      const bm = new THREE.MeshStandardNodeMaterial({ map: bt, roughness: 0.35, metalness: 0.3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const badge = new THREE.Mesh(new THREE.CircleGeometry(0.044, 32), bm);
+      const ax = new THREE.Vector3(...st.axis).normalize();
+      badge.position.copy(ax).multiplyScalar(0.0165);
+      badge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ax);
+      this.steerPivot.add(badge);
+      this.hornBadge = { tex: bt, mat: bm };
     }
     g0.doors.forEach((d, i) => {
       const pivot = new THREE.Group();
@@ -301,7 +321,16 @@ export class Vehicle implements Lightable {
     }
     this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other');
     lod0.add(this.decals.group);
+    // lettering painted on a door (cab roundels, fare cards) rides on that door when it opens
+    for (const dm of [...this.decals.group.children]) {
+      const p = dm.position;
+      const door = this.doors.find((d) => Math.sign(p.x) === d.side && p.z > d.z0 + 0.02 && p.z < d.z1 - 0.02 && p.y > spec.sillY - 0.05 && p.y < spec.beltY + 0.02);
+      if (door) door.pivot.attach(dm);
+    }
     if (g0.beacon) {
+      g0.beacon.computeBoundingBox();
+      const bb = g0.beacon.boundingBox!;
+      this.beaconLocal = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y + 0.05, (bb.min.z + bb.max.z) / 2);
       this.beaconMat = new THREE.MeshStandardNodeMaterial({ color: 0x8a0e0a, emissive: 0xff2010, emissiveIntensity: 0.1, roughness: 0.2 });
       const arr = this.mats.array.map((m) => (m === this.mats.bySlot.taillamp ? this.beaconMat! : m));
       lod0.add(new THREE.Mesh(g0.beacon, arr));
@@ -894,6 +923,16 @@ export class Vehicle implements Lightable {
     ph.sampleContacts(this.contact);
     const dvStep = this.contact.impulse / ph.mass;
     this.scuffCool -= dt;
+    // gameplay's g.carCollision: any car-car contact (a glancing PIT included), reported by the car
+    // that was hit, at most once per 0.6 s per pair
+    this.carContactCool -= dt;
+    if (this.contact.veh.impulse / ph.mass > 0.02 && this.carContactCool <= 0 && this.contact.veh.other) {
+      const otherV = vehicleOfCollider(this.contact.veh.other);
+      if (otherV) {
+        const bl = this.blame(otherV);
+        if (bl.attackerId === otherV.id && bl.closingSpeed > 0.5) { this.emit('carContact', this.carContact(otherV, bl.closingSpeed) satisfies CarContactEvent); this.carContactCool = 0.6; }
+      }
+    }
     if (dvStep > 0.035 && this.scuffCool <= 0 && this.contact.other && Math.abs(this.contact.normal.y) < 0.6) { // side and end hits, not the floor
       // every knock and scrape leaves paint transfer and scratches along the slide direction
       this.object.updateMatrixWorld();
@@ -908,9 +947,10 @@ export class Vehicle implements Lightable {
       this.scuffCool = 0.1;
     }
     if (dvStep > 0.3) {
-      if (this.episode.quiet > 0.2) { this.episode.dv = 0; this.episode.applied = 0; this.episode.emitted = false; }
+      if (this.episode.quiet > 0.2) { this.episode.dv = 0; this.episode.applied = 0; this.episode.emitted = false; this.episode.carReported = false; }
       this.episode.quiet = 0;
       this.episode.dv += dvStep;
+
       const sev = Math.max(0, this.episode.dv - 1.6) / 12;
       const delta = sev - this.episode.applied;
       if (delta > 0.002) {
@@ -978,13 +1018,35 @@ export class Vehicle implements Lightable {
     this.updateGroundLights();
     this.updateParts(dt);
     shardsFor(this.scene).step(dt, this);
+    { const lv = ph.body.linvel(); this.preVel.set(lv.x, lv.y, lv.z); } // as it goes into world.step()
     this.stepMs = performance.now() - t0;
   }
 
   /** Who rammed whom: the vehicle driving into the contact harder. */
+  /** Where on THIS car the other one hit, the heading difference, closing and own speed (gameplay's carCollision shape). */
+  private carContact(other: Vehicle, closing: number): CarContactEvent {
+    const g = this.asset.lod0, lp = this.object.worldToLocal(this.contact.veh.point.clone());
+    const rearAxle = Math.max(...g.wheels.map((w) => w.z)), len = g.maxZ - g.minZ;
+    const contact: CarContactEvent['contact'] = lp.z > rearAxle - 0.35 ? (Math.abs(lp.x) > g.halfW * 0.45 && lp.z < g.maxZ - 0.15 ? 'rear_quarter' : 'rear') : lp.z < g.minZ + len * 0.22 ? 'front' : 'side';
+    const fa = _v.set(0, 0, -1).applyQuaternion(this.object.quaternion), fb = _v2.set(0, 0, -1).applyQuaternion(other.object.quaternion);
+    const angleDeg = Math.acos(Math.max(-1, Math.min(1, fa.x * fb.x + fa.z * fb.z))) * 180 / Math.PI;
+    const v = this.preVel;
+    return { attacker: other.id, attackerDriverId: other.driverId, target: this.id, targetDriverId: this.driverId, contact, closing, angleDeg, targetSpeed: Math.hypot(v.x, v.z), point: this.contact.veh.point.clone() };
+  }
+  /**
+   * Gameplay's notice {kind: 'engineHit'}: rounds into the engine block. The radiator and water
+   * jacket go first (steam), then the engine itself; at zero it seizes and dies.
+   */
+  engineHit(damage: number, shooter: string | null = null) {
+    this.hurt('radiator', damage * 0.6, shooter);
+    this.hurt('engine', damage, shooter);
+    if (this.components.engine <= 0.02 && this.engine.running) this.engine.stop();
+  }
+
   private blame(other: Vehicle | null): { attackerId: string | null; attackerDriverId: string | null; closingSpeed: number } {
     if (!other) return { attackerId: null, attackerDriverId: null, closingSpeed: 0 };
-    const a = this.physics.body.linvel(), b = other.physics.body.linvel();
+    // velocities from before the contact step (the solver has already evened them out by now)
+    const a = this.preVel, b = other.preVel;
     const pa = this.physics.body.translation(), pb = other.physics.body.translation();
     const d = _v2.set(pb.x - pa.x, 0, pb.z - pa.z).normalize();
     const va = a.x * d.x + a.z * d.z, vb = -(b.x * d.x + b.z * d.z);
@@ -1056,9 +1118,15 @@ export class Vehicle implements Lightable {
     const headOn = alive && this.lights.head && !this.components.headlamps;
     const brake = alive && this.brakeLight && !this.components.taillamps;
     const tail = alive && this.lights.head && !this.components.taillamps;
-    if (!headOn && !brake && !tail) return null;
+    const beacon = alive && this.lights.beacon && !!this.beaconLocal;
+    if (!headOn && !brake && !tail && !beacon) return null;
     const g = this.asset.lod0;
     const c = this.cand;
+    if (beacon) {
+      this.object.localToWorld(this.candBeacon.pos.copy(this.beaconLocal!));
+      this.candBeacon.angle = this.t * Math.PI * 2 * 1.3 + this.object.rotation.y; // ~78 rpm, like a period gumball
+      c.beacon = this.candBeacon;
+    } else c.beacon = null;
     if (headOn) {
       const hs = g.lamps.head;
       let y = 0.7;
@@ -1079,6 +1147,46 @@ export class Vehicle implements Lightable {
   /** Set by gameplay / the test lot so the player's car always gets real light first. */
   isPlayer = false;
   setRealLights(head: boolean, rear: boolean) { this.real.head = head; this.real.rear = rear; this.updateGroundLights(); }
+  /**
+   * Wet asphalt at night: each lit lamp leaves a long reflection streaking toward the viewer
+   * (headlamps warm white, tail lamps dim red, brake lamps bright red). `level` = wetness x night.
+   */
+  updateReflections(cam: THREE.Vector3, level: number) {
+    const alive = this.stage !== 'destroyed';
+    const headOn = alive && this.lights.head && !this.components.headlamps;
+    const brake = alive && this.brakeLight && !this.components.taillamps;
+    const tail = alive && this.lights.head && !this.components.taillamps;
+    const g = this.asset.lod0;
+    if (!this.streaks.length) {
+      for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(streakGeometry(), streakMaterials().head); m.renderOrder = -1; m.frustumCulled = false; m.visible = false; this.scene.add(m); this.streaks.push(m); }
+    }
+    const show = level > 0.01;
+    const lamps: [THREE.Vector3, THREE.Material, boolean][] = [];
+    const sm = streakMaterials();
+    for (const sx of [-1, 1]) lamps.push([new THREE.Vector3(sx * g.halfW * 0.72, 0, g.minZ - 0.05), sm.head, show && headOn]);
+    for (const sx of [-1, 1]) lamps.push([new THREE.Vector3(sx * g.halfW * 0.8, 0, g.maxZ + 0.05), brake ? sm.brake : sm.tail, show && (brake || tail)]);
+    this.object.updateMatrixWorld();
+    lamps.forEach(([lp, mat, on], i) => {
+      const m = this.streaks[i];
+      m.visible = on;
+      if (!on) return;
+      const w = this.object.localToWorld(lp.clone());
+      const dx = cam.x - w.x, dz = cam.z - w.z, d = Math.hypot(dx, dz) || 1;
+      // a lamp only reflects toward a viewer it faces (front lamps forward, rear lamps back)
+      const out = this.object.localToWorld(lp.clone().setZ(lp.z + (i < 2 ? -1 : 1))).sub(w);
+      if (out.x * dx + out.z * dz <= 0) { m.visible = false; return; }
+      // the engine's wet mask: no streak on a dry spot; the streak runs only as far as the road stays wet
+      const wet0 = wetAt(w.x, w.z);
+      if (wet0 < 0.15) { m.visible = false; return; }
+      let len = Math.min(d * 0.85, 4 + 9 * level);
+      for (let t = 1; t <= 6; t++) { const f = t / 6; if (wetAt(w.x + (dx / d) * len * f, w.z + (dz / d) * len * f) < 0.15) { len *= (t - 0.5) / 6; break; } }
+      m.material = mat;
+      m.position.set(w.x, this.groundY + 0.015, w.z);
+      m.rotation.set(0, Math.atan2(dx, dz), 0);
+      // a rougher (less flooded) surface and a far viewer both smear it wider and longer
+      m.scale.set((0.3 + 0.25 * (1 - wet0) + 0.012 * d) * (0.7 + 0.3 * wet0), 1, len * (0.85 + 0.15 * Math.min(1, d / 30)));
+    });
+  }
   private updateGroundLights() {
     const night = groundLightLevel();
     const alive = this.stage !== 'destroyed';
@@ -1204,6 +1312,7 @@ export class Vehicle implements Lightable {
   prefetchHero() { return requestHeroModel(this.asset.spec, this.variant); }
   private dentLog: { x: number; y: number; z: number; amount: number; radius: number; seed: number }[] = [];
   private mismatchPart: THREE.Mesh | null = null;
+  private hornBadge: { tex: THREE.Texture; mat: THREE.Material } | null = null;
 
   // ============================================================ detachable parts (hood, bumpers)
   private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
@@ -1341,6 +1450,9 @@ export class Vehicle implements Lightable {
     this.scuffs.instanceMatrix.needsUpdate = true;
   }
   private scuffCool = 0;
+  private carContactCool = 0;
+  /** Body velocity as it went into the last world step (for closing speeds at impact). */
+  readonly preVel = new THREE.Vector3();
   /** Every door shut (e.g. after the engine's enter animation). */
   closeAllDoors() { for (const d of this.doors) d.target = 0; }
   private updateDoors(dt: number) {
@@ -1547,6 +1659,8 @@ export class Vehicle implements Lightable {
     this.decals.dispose();
     this.mats.dispose();
     this.beaconMat?.dispose();
+    if (this.hornBadge) { this.hornBadge.tex.dispose(); this.hornBadge.mat.dispose(); }
+    for (const m of this.streaks) m.removeFromParent();
     this.plateTex?.dispose();
     for (const p of this.plateMeshes) p.geometry.dispose();
     this.holes.geometry.dispose(); (this.holes.material as THREE.Material).dispose();
@@ -1579,3 +1693,6 @@ export function colourName(hex: number): string {
   for (const [n, c] of COLOUR_WORDS) { const d = (r - ((c >> 16) & 255)) ** 2 * 0.3 + (g - ((c >> 8) & 255)) ** 2 * 0.59 + (b - (c & 255)) ** 2 * 0.11; if (d < bd) { bd = d; best = n; } }
   return best;
 }
+
+/** A darker shade of an sRGB hex colour (dash and door cards in the seat's colour family). */
+function shade(hex: number, k: number) { const c = (v: number) => Math.round(v * k); return (c((hex >> 16) & 255) << 16) | (c((hex >> 8) & 255) << 8) | c(hex & 255); }

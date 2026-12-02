@@ -10,12 +10,12 @@ import { packModel } from './geoTransfer';
 import { strHash } from './gen/rng';
 
 declare const self: DedicatedWorkerGlobalScope;
-self.onmessage = (e: MessageEvent<{ key: string; specId: string; v: { vinyl: 'none' | 'full' | 'landau'; whitewall: boolean; wheelStyle: never } }>) => {
+self.onmessage = (e: MessageEvent<{ key: string; specId: string; v: { vinyl: 'none' | 'full' | 'landau'; whitewall: boolean; wheelStyle: never }; heroSub?: number }>) => {
   const { key, specId, v } = e.data;
   try {
     const spec = MODEL_BY_ID.get(specId)!;
     const t0 = performance.now();
-    const g = generate(spec, { lod: 0, hero: true, ...v });
+    const g = generate(spec, { lod: 0, hero: true, heroSub: e.data.heroSub ?? 1, ...v });
     addDamageMorphs(g.body, g, strHash(spec.id) % 97);
     if (g.hood) addDamageMorphs(g.hood, g, strHash(spec.id) % 97);
   for (const bg of [g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);

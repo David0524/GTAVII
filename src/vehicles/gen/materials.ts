@@ -96,19 +96,72 @@ export function withLodMask<T extends THREE.Material>(m: T): T {
  */
 type TexKey = 'rubberH' | 'rubberR' | 'leatherH' | 'leatherR' | 'metalR' | 'grime';
 let TEX: Record<TexKey, THREE.Texture> | null = null;
+/** Texture tier: '512' (default) or '2k' (ultra quality: the 2048² versions in public/vehicles/tex2k). */
+let texTier: '512' | '2k' = '512';
+export function textureTier() { return texTier; }
 function cc0(): Record<TexKey, THREE.Texture> {
   if (TEX) return TEX;
-  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + 'vehicles/tex/';
+  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + (texTier === '2k' ? 'vehicles/tex2k/' : 'vehicles/tex/');
   const L = new THREE.TextureLoader();
   const ld = (f: string) => { const t = L.load(base + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t; };
   TEX = { rubberH: ld('rubber_h.jpg'), rubberR: ld('rubber_r.jpg'), leatherH: ld('leather_h.jpg'), leatherR: ld('leather_r.jpg'), metalR: ld('metal_r.jpg'), grime: ld('grime.jpg') };
   return TEX;
 }
 /** Triplanar sample (red channel) of a CC0 map, `scale` tiles per metre. */
-const tri = (k: TexKey, scale: number): N => (triplanarTexture(texture(cc0()[k]) as N, null, null, float(scale)) as N).r;
+/**
+ * Compressed tier (the engine's shared KTX2 pipeline, docs/TEXTURES.md): the six greyscale maps packed
+ * two per texture (R = height or chrome wear, G = roughness or grime) and encoded as UASTC data maps in
+ * public/vehicles/ktx2/<pack>.{512,1024,2048}.ktx2. The engine's loadTexture picks the tier per preset
+ * (High and Ultra get 2K, about 5.3 MiB each on the GPU instead of 16 MiB uncompressed per map).
+ * Call preloadCompressedTextures(renderer, quality) before the first car is made (the factory's `ready`
+ * does it when given the renderer); without the engine's loader the JPEG maps above are used.
+ */
+type Pack = 'rubber' | 'leather' | 'surface';
+const PACKED: Record<TexKey, [Pack, 'r' | 'g']> = { rubberH: ['rubber', 'r'], rubberR: ['rubber', 'g'], leatherH: ['leather', 'r'], leatherR: ['leather', 'g'], metalR: ['surface', 'r'], grime: ['surface', 'g'] };
+let KTX: Record<Pack, THREE.Texture> | null = null;
+export async function preloadCompressedTextures(renderer: THREE.Renderer, quality: Quality): Promise<boolean> {
+  if (KTX || quality === 'low') return !!KTX;
+  const mods = import.meta.glob('/src/render/Textures.ts') as Record<string, () => Promise<{ loadTexture(r: THREE.Renderer, base: string, o: { quality: Quality; kind?: 'data' }): Promise<THREE.Texture> }>>;
+  const load = mods['/src/render/Textures.ts'];
+  if (!load) return false;
+  try {
+    const { loadTexture } = await load();
+    const [rubber, leather, surface] = await Promise.all((['rubber', 'leather', 'surface'] as Pack[]).map((n) => loadTexture(renderer, `vehicles/ktx2/${n}`, { quality, kind: 'data' })));
+    KTX = { rubber, leather, surface };
+    return true;
+  } catch { return false; }
+}
+export const compressedTexturesInUse = () => !!KTX;
+const tri = (k: TexKey, scale: number): N => {
+  if (KTX) { const [pack, ch] = PACKED[k]; return (triplanarTexture(texture(KTX[pack]) as N, null, null, float(scale)) as N)[ch]; }
+  return (triplanarTexture(texture(cc0()[k]) as N, null, null, float(scale)) as N).r;
+};
 
 /** Fades high-frequency detail out with distance (it would only shimmer further away). */
 const near = (d0: number, d1: number): N => smoothstep(float(d1), float(d0), length(positionView));
+
+/**
+ * Metallic flake map for the 2k tier: 2048² of sparse flakes (about 7% coverage), each a few texels
+ * with its own brightness, so the sparkle breaks up like real aluminium flake under a clearcoat.
+ * Generated (ours, no licence); sampled triplanar in body space.
+ */
+let flakeTex: THREE.DataTexture | null = null;
+function flakeTexture() {
+  if (flakeTex) return flakeTex;
+  const N = 2048, d = new Uint8Array(N * N); // one channel (R8): 4 MB rather than 16 MB as RGBA
+  let seed = 1234567;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const count = Math.floor(N * N * 0.018);
+  for (let k = 0; k < count; k++) {
+    const x = Math.floor(rnd() * N), y = Math.floor(rnd() * N), v = 80 + Math.floor(rnd() * 175), r = rnd() < 0.3 ? 2 : 1;
+    for (let dy = 0; dy < r; dy++) for (let dx = 0; dx < r; dx++) { const i = ((y + dy) % N) * N + ((x + dx) % N); d[i] = Math.max(d[i], v); }
+  }
+  flakeTex = new THREE.DataTexture(d, N, N, THREE.RedFormat);
+  // no mip averaging: sparse flakes would average to nothing; unfiltered sampling glitters like real flake
+  flakeTex.wrapS = flakeTex.wrapT = THREE.RepeatWrapping; flakeTex.generateMipmaps = false; flakeTex.minFilter = THREE.NearestFilter; flakeTex.magFilter = THREE.NearestFilter;
+  flakeTex.needsUpdate = true;
+  return flakeTex;
+}
 
 let shared: Partial<Record<Slot, THREE.Material>> & { _q?: Quality; tyre?: THREE.Material } = {};
 function sharedMats(q: Quality) {
@@ -186,8 +239,23 @@ function vinylMat(hex: number, scanned: boolean) {
   return m;
 }
 
-export function createMaterialSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; seeThroughGlass?: boolean; wear?: WearOptions }): MaterialSet {
+/**
+ * Cabin fill: real cabins are lit by sky through the glass, which a forward renderer without probes
+ * leaves nearly black. A local fill (emissive = albedo x fill) brightens interior surfaces by day,
+ * stronger toward window height (light falls off down into the footwells), fading at night.
+ * Replace with the engine's probes when they land (setCabinDaylight(0) disables it).
+ */
+const cabinDay = uniform(1);
+export function setCabinDaylight(day: number) { (cabinDay as unknown as { value: number }).value = day; }
+function cabinFill(m: THREE.MeshStandardNodeMaterial, albedo: number, strength = 0.42) {
+  const y: N = positionLocal.y;
+  const window: N = float(0.35).add(smoothstep(float(0.25), float(1.15), y).mul(0.65)); // brighter near the glass
+  m.emissiveNode = (color(albedo) as N).mul(cabinDay as N).mul(window).mul(strength);
+}
+
+export function createMaterialSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions }): MaterialSet {
   if (q === 'low') crossfade = false; // phones: no always-on discard
+  if (q === 'ultra' && !TEX) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
   const s = sharedMats(q);
   const u: MatUniforms = { dirt: uniform(o.dirt), wet: uniform(0), burnt: uniform(0), cracked: uniform(0), age: uniform(o.wear?.age ?? 0), rust: uniform(o.wear?.rust ?? 0), tint: uniform(0) };
   // arch lips (z, y, r, on) and rocker line, per car
@@ -261,7 +329,10 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     const pl: N = positionLocal;
     const rough0 = metallic ? 0.34 : 0.42;
     // metallic flake: sparse bright specks that lower the roughness (faded with distance)
-    const flake: N = metallic ? (smoothstep(float(0.55), float(0.8), mx_noise_float(pl.mul(700))) as N).mul(near(0.6, 5)) : float(0);
+    const flake: N = !metallic ? float(0)
+      : texTier === '2k' && physical
+        ? ((triplanarTexture(texture(flakeTexture()) as N, null, null, float(1.2)) as N).r as N).mul(2.2).mul(near(1.0, 7))
+        : (smoothstep(float(0.55), float(0.8), mx_noise_float(pl.mul(700))) as N).mul(near(0.6, 5));
     // wet: water darkens the paint and the dirt, the clearcoat sharpens, beads stand on the panels
     const upF: N = smoothstep(float(-0.2), float(0.8), normalWorld.y);
     const cells: N = mx_worley_noise_float(pl.mul(85));
@@ -352,6 +423,14 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const glassL = makeGlass(panes.left.cracked, panes.left.broken, see, { hit: panes.left.hit, laminated: false }), glassR = makeGlass(panes.right.cracked, panes.right.broken, see, { hit: panes.right.hit, laminated: false });
   const lamp = (c: number, e: number) => { const m = withLodMask(new THREE.MeshStandardNodeMaterial({ color: c, roughness: 0.15, metalness: 0, emissive: e, emissiveIntensity: 0 })); owned.push(m); return m; };
   const seat = withLodMask(new THREE.MeshStandardNodeMaterial({ color: o.seat ?? 0x5a4632, roughness: 0.55, metalness: 0 })); // vinyl upholstery
+  // the car's own interior colour (dash, door cards, carpet: a darker shade of the seat vinyl) with the cabin fill
+  let interiorMat: THREE.Material = s.interior!;
+  if (o.interior !== undefined && q !== 'low') {
+    const im = withLodMask(new THREE.MeshStandardNodeMaterial({ color: o.interior, roughness: 0.85, metalness: 0 }));
+    cabinFill(im, o.interior, 0.3);
+    owned.push(im); interiorMat = im;
+  }
+  if (q !== 'low') cabinFill(seat, o.seat ?? 0x5a4632, 0.26);
   if (physical) { seat.normalNode = bumpMap(tri('leatherH', 5).mul(0.0006).mul(near(0.5, 4))); seat.roughnessNode = mix(float(0.45), float(0.7), tri('leatherR', 5)); }
   owned.push(seat);
   const headlamp = lamp(0xe8e4d8, 0xfff0cc);
@@ -362,7 +441,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
 
   const bySlot: Record<Slot, THREE.Material> = {
     paint, paint2, roof, vinyl: vinylMat(o.vinyl, physical), chrome: s.chrome!, trim: s.trim!, rubber: s.rubber!, glass, glassF, glassB, glassL, glassR, under: s.under!, wood: s.wood!,
-    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: s.interior!, seat,
+    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat,
   };
   const array = SLOTS.map((sl) => bySlot[sl]);
   // whitewalls take road dirt: brown on the lower half of the band and in blotches, by the car's dirt

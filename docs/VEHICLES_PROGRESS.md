@@ -552,6 +552,99 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     manhole lids, ladder and hose boxes. Moribund Oil (a tired, wingless horse) or Ex-Oh Gas (oval sign) by seed.
   - **Still outside brands.json:** the Calder motorcycles and Wexford bicycles. Narrative has been asked to register
     names for them.
+- **Lights that light (VISUAL_BAR):**
+  - **Beacons:** emergency beacons borrow real lights from `CarLightPool`: a narrow red SpotLight that turns with the
+    beacon (about 78 rpm) and sweeps the street and walls, plus a soft point fill.
+    - Budget: 0 on low, 1 on medium, 2 on high, 3 on ultra. The nearest beacons get them.
+    - They also show by day at 30%.
+  - **Wet roads:** `setRoadWetness(w)` turns on reflection streaks. Each lit lamp facing the viewer leaves a long,
+    soft streak on the asphalt toward the camera: warm-white headlamps, dim-red tail lamps, bright-red brake lamps.
+    - Strength = wetness × night. Length grows with wetness (4 to 13 m).
+    - Shared materials, so one colour update per frame.
+  - **Shot:** `night_beacons_wet.jpg`.
+  - **Engine:** when the clustered lights land, the pool's spot and point lights become cluster entries. The
+    `LightCandidate` fields (head, rear, beacon) already describe each light.
+- **Static scenery car** (`factory.createStaticCar`) for interiors' lift: wheels on, hanging or off (bare drums),
+  hood open, seeded wear, plates and lettering, no physics. Shot: `static_lift.jpg`.
+- **Close-up tier (ultra quality; "raise the hero-car tier"):**
+  - **Textures:** 2048² CC0 maps replace the 512² ones (tyres, vinyl and seat grain, chrome wear, grime).
+  - **Flake:** a generated 2048² metallic-flake map, sampled unfiltered so it glitters rather than averaging out.
+  - **Meshes:** denser hero meshes (`heroSub` 2: about 93k against 55k triangles, 64-segment wheels, built in the
+    worker in about 240 ms). `setHeroDensity`, `textureTier()`.
+  - **Shot:** `closeup_tiers.jpg`, high against ultra.
+  - **Still to do:** interior geometry. The seats and dash are still boxy; the 2k maps sharpen the grain but not the
+    shapes. Modelled bench seats, a dash with gauges and a door card are the next close-up step.
+- **Makers from narrative** (brands.json @ 25a4fae6):
+  - Chrysalis on the Tiverton, plus the new **Chrysalis Butterfly** sedan: badge-engineered off the Bancroft body, as
+    period makers did, with a vertical-bar grille, dual rectangular lamps and its own palette. It takes 35% of the
+    sedan class.
+  - **Interstellar Harvester** on the medium and heavy trucks (B-60, stake bed, tanker, B-80, pumper, ladder).
+    Ostrander keeps the bus and light vans.
+  - **Harlan-Davies** on the Patrol 650, **Trumpet** on the Calder Twin 650, **Swindle** on the Wexford bicycle and trike.
+  - Livery taglines now come from brands.json's `livery` field (house copy). The earlier Shafter line, which echoed a
+    real slogan, is gone.
+- **Vehicle combat hooks (gameplay):**
+  - The `carContact` event (`CarContactEvent`) is emitted by the car that was hit, at most once per 0.6 s, for any
+    car-car contact including a glancing PIT. Fields: `{attacker, target, contact: 'rear_quarter' | 'rear' | 'side' |
+    'front', closing, angleDeg, targetSpeed}` → `g.carCollision`.
+  - Contact sampling now tracks the strongest vehicle contact separately from the ground and walls.
+  - Closing speeds use each car's velocity going into the step (`preVel`). Before, ram blame read velocities the
+    solver had already evened out.
+  - Test: a patrol car clips a sedan's right rear quarter, giving `rear_quarter`, 5.6 m/s closing, 10°, target at
+    8.7 m/s: a PIT by gameplay's thresholds.
+  - `vehicle.engineHit(damage, shooter)` takes gameplay's `engineHit` notice: radiator first (steam), then the
+    engine, which dies at zero.
+- **Oversight fixes (review of night_beacons_wet and closeup_tiers):**
+  - **Wet streaks are no longer uniform bars.**
+    - Shading: low-frequency dry patches cut them into segments, a shimmer scrolls with time, and a ripple runs
+      along the length.
+    - Shape: the width grows with distance and with a rougher (less wet) surface.
+    - Engine hook: `setWetMask((x, z) => wetness)`. With it, there is no streak where the lamp sits on a dry spot,
+      and each streak stops where the road dries. `setStreakWetBias()` tunes the procedural patches.
+    - The test lot's `setPuddles()` stands in for the engine's mask.
+  - **Wheel-arch chrome:** 40 samples and 8-sided tube on hero meshes (18 and 5 on LOD0); it was 8 samples and
+    3 sides, which showed facets.
+- **KTX2 (engine pipeline, docs/TEXTURES.md):**
+  - **Packing:** the six CC0 greyscale maps are packed two per texture (`rubber`, `leather`, `surface`) and encoded
+    with the engine's encoder into 512, 1K and 2K tiers in `public/vehicles/ktx2/` (17.9 MB on disk).
+  - **Memory:** about 5.3 MiB per pack on the GPU at 2K, so about 16 MiB for all three. The old path used 16 MiB per
+    map as uncompressed RGBA.
+  - **Loading:** `createVehicleFactory({ quality, renderer })` preloads them in `ready` through the engine's
+    `loadTexture`, found with `import.meta.glob`, so this branch builds without it. High and Ultra get 2K and
+    Medium 1K. Without the loader, the JPEG maps are used as before.
+  - **Flake map:** now one channel (R8), 4 MB instead of 16.
+  - **Not yet verified:** the KTX2 runtime path can't run on this branch (no loader or transcoder here). It needs a
+    check after the merge with the engine branch.
+- **Cabin for close-ups and the in-car camera** (hero mesh, about +7k triangles: 61.7k hero, 99.9k close-up tier):
+  - **Seats:** tuck-and-roll bench seats. Each place has overlapping, sunk rolls on the cushion (11) and the back,
+    with piping along the cushion's front edge and chrome side trims on the back.
+  - **Column:** a ball knob on the column shifter, and a P R N D 2 1 quadrant with a red pointer on the column.
+  - **Dash:** round chrome-ringed vents at both ends, an ashtray and a lighter. The three-spoke wheel and the dials
+    with needles were already there.
+  - **Door cards:** a chrome belt strip, pleated vinyl inserts, carpeted kick panels and map-pocket lips. They are
+    cut out with the doors and open with them.
+  - **Headliner:** lengthwise seams, a dome light, two padded sun visors, and a rear-view mirror on a stalk with a
+    silvered face and a day/night tab.
+  - **Bug fix:** the door cut now also splits at the glass-top height and the cabin-width line, which removes a
+    sawtooth along the top of the side glass.
+  - **Shot:** `cabin.jpg` (driver eye, through the open door, from the back seat, from the passenger seat). I couldn't
+    frame the mirror and visors in a clean shot; they are in the mesh.
+- **Cabin review fixes:**
+  - **Fill light:** a cabin fill on the interior and seat materials (emissive = albedo × fill, brighter toward window
+    height). `setGroundLightLevel` fades it at night, and `setCabinDaylight(0)` turns it off when the probes land.
+  - **Interior colours:** a seeded period vinyl colour per car (`Variant.interior`).
+    - Private cars: oxblood, tan, saddle, dark green, blue, black, parchment; 40% are matched to the paint.
+    - Cabs: black or tan. Police: grey or blue. Trucks: plain greys and browns.
+    - Dash, door cards and carpet take a darker shade of the seat colour.
+  - **Seat backs** (what rear passengers see): vertical pleats in two panels, top piping, and a grab strap with chrome
+    ends.
+  - **Steering wheel:** a rounder rim (14 × 64 segments), a chrome horn ring, and a round horn pad with a chrome edge.
+    The maker's emblem (initial and name, from the model's brand) is on a decal that turns with the wheel.
+  - **Dash:** a padded crash-pad roll and a cluster hood in the interior colour, a slotted defroster grille at the
+    windshield base, and a chrome-edged woodgrain strip on the passenger side.
+  - **Bug fix:** lettering painted on a door (cab roundel, fare card) now rides on the door when it opens. It used to
+    stay where the closed door was.
+  - **Shots:** `cabin.jpg` and `cabin_colours.jpg`.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

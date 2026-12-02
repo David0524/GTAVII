@@ -197,3 +197,30 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Why:** heroes all have kind `hero`. With the id, the Arden bar, the Varelas vault, the concourses, the Teletrack and the rest each get their own room tone and reverb.
 - **Fallback:** without the id, a hero plays as a generic interior.
 
+## From vehicles: 12. Analog pedal axes for touch and pad (TOUCH_CONTROLS.md)
+- **What:** `Input` exposes analog `throttle` and `brake` 0..1 from the UI's touch pedals (thumb
+  position on the pedal) and from pad triggers, plus `steer` −1..1. Settings keys go in the UI's
+  settings store: `steerAssist` (on for touch), `steerAssistStrength` (0.6), `autoAccelerate`
+  (off) and `autoCruise` (m/s).
+- **Why:** the user chose analog gas and brake pedals as the touch default. `DriverAssist`
+  (`src/vehicles/assist.ts`) shapes them: pedal curves, steering smoothing, a speed-sensitive
+  ratio, counter-steer by yaw stabilisation with a throttle lift, and auto-accelerate with a
+  cruise governor.
+- **Fallback:** the test lot maps `move.y` to throttle and brake. `?assist=1` turns the assist
+  on, and `?auto=1` turns on auto-accelerate.
+- **Usage:** `vehicle.setInput(assist.apply(rawPedals, vehicle, dt))` each fixed step. Call
+  `vehicle.setParked(true)` when the driver gets out with the engine running; the automatic
+  creeps otherwise.
+
+## From vehicles: 13. Post-merge checks: KTX2 textures, wet mask, cabin light
+- **KTX2:** pass the renderer to `createVehicleFactory({ quality, renderer })` and `await factory.ready` before the first
+  car. On High or Ultra, `compressedTexturesInUse()` should then be `true`: three packs from
+  `public/vehicles/ktx2/{rubber,leather,surface}`, loaded through your `loadTexture` (found with
+  `import.meta.glob('/src/render/Textures.ts')`).
+- **Why:** this branch has no transcoder (`public/basis/`), so that path has never run here. Without it, the JPEG maps
+  are used and nothing breaks, but High doesn't get 2K.
+- **Wet roads:** `setRoadWetness(w)` from the weather, and `setWetMask((x, z) => 0..1)` from your puddle or wetness map.
+  With both, lamp reflections show only on wet asphalt.
+- **Cabin light:** `setGroundLightLevel(night)` (already your time-of-day hook) now also dims the cabin fill. When probes
+  land, call `setCabinDaylight(0)` and let the probes light interiors.
+- **Fallback:** everything works without these calls, with the visual cost described above.

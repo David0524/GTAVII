@@ -160,3 +160,16 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 | metal_brushed | Metal011 | https://ambientcg.com/a/Metal011 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/metal_brushed/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | formica_or_laminate_speckle | Terrazzo001 | https://ambientcg.com/a/Terrazzo001 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/formica_or_laminate_speckle/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | leather_worn | Leather033B | https://ambientcg.com/a/Leather033B | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/leather_worn/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+
+### 2048² tier (ultra quality), added 2026-12-02
+Same four ambientCG assets, from their **2K-JPG** downloads (CC0 1.0, licence re-checked at https://docs.ambientcg.com/license/).
+Converted to greyscale and saved at JPEG q82 in `public/vehicles/tex2k/`: `rubber_h`, `rubber_r` (Rubber004 Displacement
+and Roughness), `leather_h`, `leather_r` (Leather026), `metal_r` (Metal009 Roughness) and `grime` (SurfaceImperfections003
+Color). Total about 4.6 MB, loaded only on ultra quality.
+The metallic-flake map for that tier is generated at runtime in `src/vehicles/gen/materials.ts`; it is ours and has no licence.
+
+### Compressed (KTX2) copies, added 2026-12-02
+`public/vehicles/ktx2/{rubber,leather,surface}.{512,1024,2048}.ktx2` are the same CC0 maps packed two per texture
+(rubber: R Rubber004 displacement, G roughness; leather: R Leather026 displacement, G roughness; surface: R Metal009
+roughness, G SurfaceImperfections003 colour). They were encoded with the engine's shared `tools/textures/ktx2.ts`
+(UASTC data, Basis Universal). The licence is unchanged: CC0 1.0.
