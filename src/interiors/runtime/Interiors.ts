@@ -165,6 +165,17 @@ export class Interiors {
     const f = L.built.frame;
     return L.built.art.map((a) => { const v = new THREE.Vector3(a.x, a.y, a.z).applyMatrix4(L.matrix); return { ...a, x: v.x, y: v.y, z: v.z, nx: f.ux * a.nx + f.nx * a.nz, nz: f.uz * a.nx + f.nz * a.nz }; });
   }
+  /** Elevator banks in world space (engine Elevators.ts via elevatorBanks()): shaft centre, cab facing, stops as world y. */
+  movers(interiorId: string) {
+    const L = this.live.get(interiorId); if (!L) return [];
+    const f = L.built.frame;
+    return L.built.movers.map((m) => {
+      const v = new THREE.Vector3(m.x, 0, m.z).applyMatrix4(L.matrix);
+      // local heading -> world heading: rotate the facing vector (sin, -cos) through the frame basis
+      const lx = Math.sin(m.yaw), lz = -Math.cos(m.yaw), wx = f.ux * lx + f.nx * lz, wz = f.uz * lx + f.nz * lz;
+      return { id: m.id, x: v.x, z: v.z, yaw: Math.atan2(wx, -wz), w: m.w, d: m.d, stops: m.stops.map((y) => y + f.oy), labels: m.labels };
+    });
+  }
   /** Traversal marks (roof hatches, roof-edge ledges; MOVEMENT.md, ENGINE_REQUESTS 10) in world space. */
   traversal(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];

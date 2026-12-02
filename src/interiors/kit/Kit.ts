@@ -105,6 +105,23 @@ export class Kit {
   readonly art: ArtSlotOut[] = [];
   readonly traversal: TraversalMark[] = [];
   readonly models: ModelOut[] = [];
+  /**
+   * Working elevator (engine src/engine/Elevators.ts, request 5): a mover with its cab mesh (local to the shaft centre,
+   * doors toward local -z rotated by yaw). Callers place an elevatorDoors prop at every stop and keep d/2 + 0.7 m in
+   * front of the shaft walkable (the arrival point).
+   */
+  elevator(id: string, x: number, z: number, stops: number[], o: { w?: number; d?: number; yaw?: number; labels?: string[]; panel?: Mat } = {}) {
+    const w = o.w ?? 1.5, d = o.d ?? 1.4, mb = new MeshB(), wall = o.panel ?? ({ c: [0.45, 0.32, 0.2], pat: 11, p: 0, wear: 0.3 } as Mat);
+    const h = 2.3;
+    mb.quad([-w / 2, 0, -d / 2], [w, 0, 0], [0, 0, d], [0, 1, 0], { c: [0.35, 0.3, 0.25], pat: 22, p: 0, wear: 0.4 } as Mat, 99);
+    mb.quad([-w / 2, h, d / 2], [w, 0, 0], [0, 0, -d], [0, -1, 0], { c: [0.8, 0.75, 0.6], pat: 0, p: 0, wear: 0.2 } as Mat, 99);
+    mb.quad([-w / 2, 0, d / 2], [w, 0, 0], [0, h, 0], [0, 0, -1], wall, 99);
+    mb.quad([-w / 2, 0, -d / 2], [0, 0, d], [0, h, 0], [1, 0, 0], wall, 99);
+    mb.quad([w / 2, 0, d / 2], [0, 0, -d], [0, h, 0], [-1, 0, 0], wall, 99);
+    mb.quad([w / 2 - 0.02, 1.0, -d / 2 + 0.15], [0, 0, 0.25], [0, 0.45, 0], [-1, 0, 0], { c: [0.7, 0.58, 0.32], pat: 13, p: 1, wear: 0.2 } as Mat, 99); // brass button panel
+    const mesh = mb.finish();
+    this.movers.push({ id: `${this.id}:${id}`, x, z, stops: stops.map((s) => s + this.oy), w, d, yaw: o.yaw ?? 0, labels: o.labels, mesh });
+  }
   /** Place a free prop model (CC0 GLB). Callers keep emitting the box version as the fallback/collision unless `replace`. */
   model(key: string, x: number, y: number, z: number, yaw: number, s?: number) { this.models.push({ key, x, y: y + this.oy, z, yaw, s, cell: this.cur }); }
   /** occluder boxes for baking shadows/AO (local AABBs) */

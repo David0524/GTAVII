@@ -336,3 +336,10 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - Critique:
     - From the waiting room you see straight into the bays (the triage glass and the open swing doors in the gallery). Real ERs screen this; add a solid lower wall and frosted glass.
     - There is no ambulance bay on the street side yet.
+- **Working elevators** (engine `src/engine/Elevators.ts`, request 5). `Kit.elevator(id, x, z, stops, {w, d, yaw, labels})` emits a `MoverOut`: shaft centre, stops in local y, a cab mesh (panelled walls, floor, ceiling, brass button panel), labels, and the doors' facing (engine heading, 0 = −z). Generators place `elevatorDoors` at every stop and keep d/2 + 0.7 m walkable in front.
+  - `Interiors.movers(id)` returns world-space banks (x, z, heading through the frame, stops as world y).
+  - Wired:
+    - Corwin: L / 9 / 11. The OUT OF ORDER card is removed and doors were added on the 9th and 11th-floor corridors.
+    - Penn South 7C: L / 7.
+    - Madison 11A: L / 11.
+  - Lead homes no longer need a 7–11-flight climb. Stress over all units: 0 failures.

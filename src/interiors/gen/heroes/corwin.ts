@@ -89,7 +89,7 @@ export function genCorwin(c: GenCtx) {
   const ex = Math.max(x0 + 2.4, L.x0 - 1.6);
   P.mailboxes(k, { x: x0 + 0.3, z: zl - 0.02, yaw: 0 }, Math.max(4, Math.min(12, Math.floor((ex - x0 - 1.2) / 0.14))), 6);
   P.wallClock(k, x0 + 0.3 + Math.min(1.0, (ex - x0 - 1.2) / 2), 2.75, zl - 0.02, 0, -1);
-  // elevator: brass gate look, floor dial, an OUT OF ORDER card (stairs carry the story until request 5 ships)
+  // elevator: brass gate look, floor dial; it works (engine Elevators.ts), serving the lobby, 9 and the top floor
   P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.1, 2.25, tint(M.chrome, '#7a6a42'));
   for (let q = 0; q < 9; q++) k.box(ex - 0.5 + q * 0.125, 0.05, zl - 0.09, ex - 0.49 + q * 0.125, 2.2, zl - 0.07, tint(M.chrome, '#7a6a42'), { occlude: false });
   k.box(ex - 0.15, 1.3, zl - 0.1, ex + 0.15, 1.5, zl - 0.095, M.sign, { occlude: false });
@@ -106,7 +106,6 @@ export function genCorwin(c: GenCtx) {
   };
   notice(cx - 0.155 - 0.004, 2.45, (cz0 + cz1) / 2, -1, 0, 0.3, 0.22, 'no_visitors');   // NO VISITORS AFTER 11 P.M. (text via narrative's prompt queue)
   notice(cx - 0.155 - 0.004, 0.75, cz0 + 0.6, -1, 0, 0.22, 0.28, 'rent_due');            // RENT DUE MONDAYS IN ADVANCE
-  notice(ex + 0.95, 1.5, zl - 0.03, 0, -1, 0.25, 0.32, 'elevator');                     // ELEVATOR OUT OF ORDER USE STAIRS
   for (let q = 0; q < 14; q++) { const bx = r.range(x0 + 0.8, cx - 0.8), bz = r.range(WALL_T + 0.8, zl - 0.8), br = r.range(0.015, 0.035); k.cyl(bx, 0.0136, bz, br, 0.001, M.black, 6); } // cigarette burns
   // dead potted palm by the door: brown fronds drooping over a cracked pot
   const px = x0 + 0.5, pz = WALL_T + 0.7;
@@ -118,6 +117,8 @@ export function genCorwin(c: GenCtx) {
   // --- the stair to every floor; floors 9 (index 8) and 11 (index 10) are open
   const top = L.floors - 1, nine = Math.min(8, top - 1);
   const stairs = stairTower(c, L, lobby, [nine, top]);
+  // the elevator works (engine Elevators.ts): lobby, 9 and the top floor; doors on each served corridor's back wall
+  k.elevator('elevator', ex, zl + 0.75, [0, nine * L.fh, top * L.fh], { w: 1.4, d: 1.3, yaw: 0, labels: ['L', '9', `${L.floors}`] });
   corridor(c, L, stairs[nine], nine, '9', [{ label: '9F', open: true, dress: teddy }]);
   corridor(c, L, stairs[top], top, `${L.floors}`, [{ label: `${L.floors}04`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Odessa') }, { label: `${L.floors}12`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Hollis') }], true);
   k.use(lobby);
@@ -136,6 +137,9 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   const cx0 = rc[0];
   const cell = k.cell(`floor${floorLabel}_corridor`, [cx0, y0, cz0, L.x1, y0 + H, cz1], f);
   k.portalRect(stairCell, cell, dx0, cz1, dx0 + 0.9, cz1, y0, y0 + 2.1);
+  // the elevator's doors on this floor (same x as the lobby's; the corridor's back wall is the lobby back-wall plane)
+  const exE = Math.max(PARTY + 2.4, L.x0 - 1.6);
+  k.at(y0, () => P.elevatorDoors(k, { x: exE, z: cz1 - 0.02, yaw: 0 }, 1.1, 2.25, tint(M.chrome, '#7a6a42')));
   // rooms in front (z < cz0) and behind (z > cz1, left of the stair tower), 3.0 m wide
   // the view window: back wall (local +z) when the tower lies more inward than sideways, else the corridor end wall
   const esbLx0 = (ESB.x - u.ox) * u.ux + (ESB.z - u.oz) * u.uz, esbLz0 = (ESB.x - u.ox) * u.nx + (ESB.z - u.oz) * u.nz;
