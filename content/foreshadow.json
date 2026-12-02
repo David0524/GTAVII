@@ -259,7 +259,7 @@
       "what": "'ELEVATOR INSPECTED 1971' certificate in a frame, yellowed"
     },
     {
-      "quest": "mission.side_baby_cab",
+      "quest": "mission.side_cardiac_fare",
       "state": "before",
       "kind": "sign",
       "where": "W 26th St",

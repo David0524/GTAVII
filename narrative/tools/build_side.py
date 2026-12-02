@@ -112,9 +112,9 @@ piece(24, "purse_snatch", "Snatch on Thirty-Fourth", "encounter", [ANY], [1, 2, 
 piece(25, "stuck_elevator", "Between Floors", "encounter", [ANY], [2], "Office buildings on Fifth Ave during brownouts", "A brownout traps people in an elevator.",
       "Use keys and stairwells to reach the machine room, crank the car down by hand (timing prompt), and meet who was inside (sometimes Lisle's secretary).",
       ["brownout", "interiors", "keys"], "Reward and a story contact", "Rhythm prompt; no fail state.")
-piece(26, "baby_cab", "Pennington, Fast", "encounter", [ANY], [1, 2, 3], "Anywhere; ends at Pennington General", "A woman in labour (adult) flags you down.",
-      "Drive to the hospital on the one-ways with her calling the turns between breaths. Potholes hurt; the hills help.",
-      ["driving", "one-ways", "hospital"], "A name you choose for the baby (it appears in the epilogue paper's birth notices)", "Soft timer, never fails.")
+piece(26, "cardiac_fare", "Pennington, Fast", "encounter", [ANY], [1, 2, 3], "Anywhere; ends at Pennington General", "A woman flags you down: her husband, a print-shop foreman, is grey on the bench and holding his arm.",
+      "Drive to the hospital on the one-ways with her calling the turns while he insists it's indigestion. Potholes hurt; the hills help.",
+      ["driving", "one-ways", "hospital"], "A thank-you you word yourself in the epilogue paper's personal column", "Soft timer, never fails.")
 piece(27, "monte", "Three-Card Monte", "encounter", [ANY], [1, 2, 3], "W 42nd St, the Deuce", "A cardboard-box monte game with a crowd.",
       "Spot the shills (Read the Room tells), win once, or bust it and anger the crew. Delphine reads it instantly; Nick loses on purpose to buy information.",
       ["tells", "crews", "betting"], "Cash or information", "Tap-to-pick.")

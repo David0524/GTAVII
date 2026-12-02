@@ -675,7 +675,7 @@
     },
     {
       "rank": 26,
-      "id": "side.baby_cab",
+      "id": "side.cardiac_fare",
       "title": "Pennington, Fast",
       "kind": "encounter",
       "leads": [
@@ -687,14 +687,14 @@
         3
       ],
       "where": "Anywhere; ends at Pennington General",
-      "hook": "A woman in labour (adult) flags you down.",
-      "twist": "Drive to the hospital on the one-ways with her calling the turns between breaths. Potholes hurt; the hills help.",
+      "hook": "A woman flags you down: her husband, a print-shop foreman, is grey on the bench and holding his arm.",
+      "twist": "Drive to the hospital on the one-ways with her calling the turns while he insists it's indigestion. Potholes hurt; the hills help.",
       "systems": [
         "driving",
         "one-ways",
         "hospital"
       ],
-      "reward": "A name you choose for the baby (it appears in the epilogue paper's birth notices)",
+      "reward": "A thank-you you word yourself in the epilogue paper's personal column",
       "mobile": "Soft timer, never fails.",
       "parts": 1,
       "upgrades": null,

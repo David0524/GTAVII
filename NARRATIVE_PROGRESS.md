@@ -1112,3 +1112,20 @@ The shooting layer is cutOn, performance (face/eyes/body/lipSync) and pre-broken
 **Subtitles:** a line over 84 characters now becomes two cards: lines 1–2, then 3–4. This applies to m09 l2 and m21 l1.
 
 **Checks:** a local check ran on all 13 shooting-layer scenes. Lens ranges, minimum shot lengths, cranes only first or last, no dollies, and every choice option covered: the 8 key scenes are clean. Leftovers in UI's earlier M1–M3 set are flagged to UI.
+
+## No-children fix: side.baby_cab → side.cardiac_fare (oversight check, 2 Dec)
+"Pennington, Fast" had a fare in labour, and the player named the newborn. That broke the user's no-children rule, and the validator missed it.
+
+**The rework:**
+- Rose flags the cab: her husband Artie, a print-shop foreman, is having a heart attack and insists it's indigestion.
+- She calls the turns to Pennington General.
+- Dr. Osei: "He'll live."
+- The choice is now how she words the thank-you in the epilogue paper: the hack number, "a friend from Ninth Avenue", or nothing.
+
+**Renamed and removed:**
+- New ids: mission.side_cardiac_fare, dlg.side_cardiac_fare_1/_2.
+- route_calls context "labour" → "emergency".
+- Old files removed.
+- An M10 shot direction that compared a potted palm to a baby is reworded.
+
+**Validator:** content.py's child-text check now also flags newborn/infant/in labour/giving birth/birth notice/the baby/swaddle. It catches the old file.

@@ -64,13 +64,18 @@ def ch(*opts):
     return {"id": "c1", "choices": out}
 
 CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST)
-s("dlg.side_baby_cab_1", "Encounter: a woman in labour flags you down.", ("npc.cab_fare_night_worker", "strained", "Pennington General. Now. Not in a minute. Now."), ("npc.cab_fare_night_worker", "strained", "Ninth Avenue. Twenty-Sixth. I'll tell you the turns. Breathe with me. Or don't."))
-s("dlg.side_baby_cab_2", "At the hospital. She asks the driver to help name the baby.", ("npc.cab_fare_night_worker", "exhausted", "A girl. She came out yelling. Like this city. Pick a name. You earned it."),
-  ch(("Rosa.", "l_r"), ("Grace.", "l_g"), ("Something with a street in it.", "l_s")),
-  {"id": "l_r", "speaker": "npc.cab_fare_night_worker", "emotion": "warm", "text": "Rosa. My mother's name. Good.", "goto": "l_e"},
-  {"id": "l_g", "speaker": "npc.cab_fare_night_worker", "emotion": "warm", "text": "Grace. God knows we'll need it.", "goto": "l_e"},
-  {"id": "l_s", "speaker": "npc.cab_fare_night_worker", "emotion": "laughing", "text": "Madison. Like the square. Fancy. Okay.", "goto": "l_e"},
-  {"id": "l_e", "speaker": "char.dr_osei", "emotion": "dry", "text": "Congratulations to whoever you are. Out of my hallway, please."})
+s("dlg.side_cardiac_fare_1", "Encounter: a woman flags the cab; her husband Artie (adult, a print-shop foreman) is having a heart attack.",
+  ("npc.cab_fare_night_worker", "strained", "Pennington General. Now. Not in a minute. Now. It's his heart."),
+  ("npc.cab_fare_businessman", "weak", "It's indigestion, Rose. Tell him it's indigestion."),
+  ("npc.cab_fare_night_worker", "strained", "Ninth Avenue. Twenty-Sixth. I'll call the turns. You, stop talking."))
+s("dlg.side_cardiac_fare_2", "Pennington General, the ER hallway. Artie will live. Rose wants to thank the driver in the paper.",
+  ("char.dr_osei", "dry", "He'll live. He'll complain, which is a good sign. Who drove?"),
+  ("npc.cab_fare_night_worker", "exhausted", "They print thank-yous in the paper. 'To the driver.' What do I put?"),
+  ch(("Hack number 4471. That's all.", "l_h"), ("A friend from Ninth Avenue.", "l_f"), ("Put nothing. Go sit with him.", "l_n")),
+  {"id": "l_h", "speaker": "npc.cab_fare_night_worker", "emotion": "warm", "text": "Four-four-seven-one. I'll make them print it big.", "goto": "l_e"},
+  {"id": "l_f", "speaker": "npc.cab_fare_night_worker", "emotion": "warm", "text": "A friend from Ninth Avenue. He'll like that. He thinks he has none.", "goto": "l_e"},
+  {"id": "l_n", "speaker": "npc.cab_fare_night_worker", "emotion": "laughing", "text": "Nothing. A cabbie with manners. Now I've seen everything.", "goto": "l_e"},
+  {"id": "l_e", "speaker": "char.dr_osei", "emotion": "dry", "text": "Out of my hallway, please. Both of you. Go home."})
 s("dlg.side_brownout_relief_1", "Brownout block. Neighbours on the stoop.", ("npc.brownout_crowd", "tired", "Ice for the diabetics on four. Candles for the Royal. Somebody check the elevator."), ("npc.brownout_crowd", "wry", "Confused Edison says an hour. Confused Edison always says an hour."))
 s("dlg.side_brownout_relief_2", "The block thanks the helper.", ("npc.brownout_crowd", "warm", "You're all right. Sit. Somebody's got a cold soda left. Somebody always does."))
 s("dlg.side_bryant_brawl_1", "Bryant Park benches at dusk; two men over one bench.", ("npc.park_sleeper", "angry", "That's my bench! Since nineteen sixty-nine!"), ("npc.park_sleeper", "angry", "Benches don't have owners! It's a park!"))

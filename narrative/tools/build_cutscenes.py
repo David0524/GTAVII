@@ -213,7 +213,7 @@ CUTS += [
    shot("s5", "insert", 100, "static", "The slashed tyre: the rubber split clean, water pooling under the rim", "", ["l4 (her voice over the insert)"], 4, dlg=["dlg.m10_moretti#l4"]),
    shot("s6", "choice hold", 85, "static", "Teddy frame-right, the palms behind him; room frame-left for the choice list", "", ["c1 (untimed)"], 0, dlg=["dlg.m10_moretti#c1"]),
    dict(shot("s7a", "two-shot", 40, "static", "Teddy holds out his hand; Moretti slaps the bills into it", "She turns the hose back on, at his shoes", ["Branch: press"], 6, dlg=["dlg.m10_moretti#l_press", "dlg.m10_moretti#l_press2"]), showIf=br("dlg.m10_moretti#c1", 0)),
-   dict(shot("s7b", "two-shot", 40, "static", "Moretti pushes a potted palm into Teddy's arms", "He holds it like a baby he didn't ask for", ["Branch: slide"], 6, dlg=["dlg.m10_moretti#l_slide", "dlg.m10_moretti#l_slide2"]), showIf=br("dlg.m10_moretti#c1", 1)),
+   dict(shot("s7b", "two-shot", 40, "static", "Moretti pushes a potted palm into Teddy's arms", "He holds it like a parcel he didn't sign for", ["Branch: slide"], 6, dlg=["dlg.m10_moretti#l_slide", "dlg.m10_moretti#l_slide2"]), showIf=br("dlg.m10_moretti#c1", 1)),
    shot("s8", "close", 85, "static", "Moretti, low, eyes up the street toward Ninth Ave", "", ["l_end: seeds the Carriers and Villalba", "Out: toGameplay behind Teddy, facing west"], 4, dlg=["dlg.m10_moretti#l_end"], film=["hold 1.0 s after the line"])]},
  {"id": "cut.m21_page_nine", "mission": "mission.carbon_copy", "before": "o10", "time": "00:10", "date": "1974-08-07", "skippable": True,
   "logline": "Act 2 closes in the Corwin lobby at midnight. A retired law clerk reads Lisle's ledger with a magnifying glass, and the first page is Teddy's.",

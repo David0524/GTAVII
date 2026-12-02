@@ -1,5 +1,5 @@
 {
-  "id": "mission.side_baby_cab",
+  "id": "mission.side_cardiac_fare",
   "kind": "side",
   "title": "Pennington, Fast",
   "number": null,
@@ -22,7 +22,7 @@
       "id": "o2",
       "type": "dialogue",
       "text": "The woman flags you down",
-      "script": "dlg.side_baby_cab_1"
+      "script": "dlg.side_cardiac_fare_1"
     },
     {
       "id": "o3",
@@ -34,8 +34,8 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Choose the baby's name",
-      "script": "dlg.side_baby_cab_2"
+      "text": "Thank-you for the paper",
+      "script": "dlg.side_cardiac_fare_2"
     }
   ],
   "fail": [],
@@ -43,9 +43,9 @@
     "o1"
   ],
   "rewards": {
-    "text": "A name you choose for the baby (it appears in the epilogue paper's birth notices)",
+    "text": "A thank-you you word yourself in the epilogue paper's personal column",
     "money": 0,
-    "payNote": "Kindness: no pay. The reward is the name in the epilogue paper."
+    "payNote": "Kindness: no pay. The reward is the thank-you in the epilogue paper."
   },
   "where": "Anywhere; ends at Pennington General",
   "systems": [

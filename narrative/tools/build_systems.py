@@ -347,8 +347,8 @@ pool("barks.route_calls", "No-GPS route call-outs (goto.routeCalledBy). Every vo
  ("cabbie", "easy", "Hang a left on {street}, kid."), ("cabbie", "easy", "Right on {street}. Easy. Mind the hydrant."), ("cabbie", "easy", "Left on {avenue}. Faster than it looks."),
  ("cabbie", "easy", "Swing right on {avenue}. Ride the lights."), ("cabbie", "wry", "Broadway does what it wants. Stay on {avenue}."),
  ("cabbie", "easy", "Pull up by the hydrant. Nobody tickets a hack at the hydrant."),
- ("labour", "strained", "Left. On {street}. Hurry. Please hurry."), ("labour", "strained", "Right on {street}! Right! Don't brake so hard!"),
- ("labour", "strained", "Left on {avenue}. Breathe. Breathe and drive."), ("labour", "strained", "Right on {avenue}. Pennington's on Ninth. Go!"),
+ ("emergency", "strained", "Left. On {street}. Hurry. Please hurry."), ("emergency", "strained", "Right on {street}! Right! Don't brake so hard!"),
+ ("emergency", "strained", "Left on {avenue}. Stay awake, Artie. Left!"), ("emergency", "strained", "Right on {avenue}. Pennington's on Ninth. Go!"),
  ("odessa", "steady", "Slowly, Mr. Arce. Left at {street}. I'm in no hurry. You are."), ("odessa", "steady", "Right on {street}. Mind the old man on the corner. That's me in ten years."),
  ("odessa", "steady", "Left onto {avenue}, if you please."), ("odessa", "dry", "Right on {avenue}. Gently. I'm not a sack of laundry."),
  ("delphine", "brisk", "Left on {street}. Rule nine: never the obvious way."), ("delphine", "brisk", "Right on {street}. Quick, before the light."),
@@ -375,8 +375,8 @@ _pr["audio"] = {"filter": "1970s police two-way radio: band-limited 300-3000 Hz,
 _rc = json.loads((C / "barks" / "route_calls.json").read_text())
 _rc["voiceByPassenger"] = {"npc.cab_fare_businessman": "fare", "npc.cab_fare_night_worker": "fare", "npc.cab_fare_tourist": "fare_tourist",
     "npc.cab_driver": "cabbie", "char.delroy_tate": "cabbie", "char.odessa_pruitt": "odessa", "char.delphine_moore": "delphine",
-    "char.nick_varelas": "nick", "side.baby_cab": "labour", "default": "fare"}
-_rc["voiceNote"] = "Keyed by the passenger's cast id. 'side.baby_cab' overrides to 'labour' for that quest only. Leads riding as passengers in another lead's car use their own voice."
+    "char.nick_varelas": "nick", "side.cardiac_fare": "emergency", "default": "fare"}
+_rc["voiceNote"] = "Keyed by the passenger's cast id. 'side.cardiac_fare' overrides to 'emergency' for that quest only. Leads riding as passengers in another lead's car use their own voice."
 W("barks/route_calls.json", _rc)
 
 pool("barks.combat", "Generic enemy and ally combat barks (crews, stick-up men, security). No slurs.", [

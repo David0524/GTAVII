@@ -334,7 +334,7 @@ def main():
     # CONTENT RULE (user, 27 Nov 2026): no child characters anywhere: none spawn, none on screen, none are customers.
     import re as _re
     CHILD_ID = _re.compile(r"(^|[._])(child|children|kid|kids|boy|girl|teen|teens|baby|babies|toddler|infant|schoolkid|youth)([._]|$)")
-    CHILD_TXT = _re.compile(r"\b(kids|children)\s*\(ambient\)|\bchildren are (ambient|customers)|^kids?,|\bkids are waiting\b|\bchildren appear\b", _re.I)
+    CHILD_TXT = _re.compile(r"\b(kids|children)\s*\(ambient\)|\bchildren are (ambient|customers)|^kids?,|\bkids are waiting\b|\bchildren appear\b|\bnewborns?\b|\binfants?\b|\bin labou?r\b|\bgiv(e|es|ing) birth\b|\bbirth notices?\b|\bname the baby\b|\bthe baby('s)?\b|\bswaddl", _re.I)
     def child_scan(where, x):
         if isinstance(x, dict):
             for k2, v in x.items():
