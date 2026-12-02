@@ -22,6 +22,10 @@ const UA = 'Tenderloin74AssetFetch/0.1 (CC0 game textures; one request per secon
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : undefined; };
 const TEX = +(arg('--tex') ?? 1024) || 1024;
 const ONLY = arg('--only')?.split(',');
+/** --masters DIR: fetch the 2K sources and write 2048 masters (albedo.png, normal.png, orm.png per slot) to DIR for the
+ *  engine's KTX2 encoder (tools/textures/ktx2.ts); public/ and the manifest are left alone. */
+const MASTERS = arg('--masters');
+const RES = MASTERS ? '2K' : '1K';
 
 type Slot = { src: 'acg' | 'ph'; id: string; note: string; mpt: number };
 /** slot -> source asset. `mpt` is our estimate (metres per tile), used only when the asset metadata gives no real size. */
@@ -76,10 +80,10 @@ const AUTHOR_ACG = 'ambientCG (Lennart Demes and contributors)';
 async function fromAmbient(id: string, dir: string): Promise<{ maps: Maps; mpt?: number; authors: string }> {
   const j = await json(`https://ambientcg.com/api/v2/full_json?id=${id}&include=downloadData,dimensionsData`);
   const a = j.foundAssets?.find((x: any) => x.assetId === id); if (!a) throw new Error(`no ambientCG asset ${id}`);
-  const dl = a.downloadFolders.default.downloadFiletypeCategories.zip.downloads.find((d: any) => d.attribute === '1K-JPG');
+  const dl = a.downloadFolders.default.downloadFiletypeCategories.zip.downloads.find((d: any) => d.attribute === `${RES}-JPG`);
   const zip = path.join(dir, `${id}.zip`); fs.writeFileSync(zip, await get(dl.fullDownloadPath));
   execFileSync('unzip', ['-oq', zip, '-d', dir]);
-  const f = (s: string) => { const p = path.join(dir, `${id}_1K-JPG_${s}.jpg`); return fs.existsSync(p) ? p : undefined; };
+  const f = (s: string) => { const p = path.join(dir, `${id}_${RES}-JPG_${s}.jpg`); return fs.existsSync(p) ? p : undefined; };
   const albedo = f('Color'), normal = f('NormalGL'), rough = f('Roughness');
   if (!albedo || !normal || !rough) throw new Error(`${id}: missing maps in zip`);
   return { maps: { albedo, normal, rough, ao: f('AmbientOcclusion') }, mpt: a.dimensionX > 0 ? a.dimensionX / 100 : undefined, authors: AUTHOR_ACG };
@@ -88,7 +92,7 @@ async function fromAmbient(id: string, dir: string): Promise<{ maps: Maps; mpt?:
 async function fromPolyHaven(id: string, dir: string): Promise<{ maps: Maps; mpt?: number; authors: string }> {
   const info = await json(`https://api.polyhaven.com/info/${id}`), files = await json(`https://api.polyhaven.com/files/${id}`);
   const grab = async (k: string) => {
-    const u = files[k]?.['1k']?.jpg?.url; if (!u) return undefined;
+    const u = files[k]?.[RES.toLowerCase()]?.jpg?.url; if (!u) return undefined;
     const p = path.join(dir, `${id}_${k}.jpg`); fs.writeFileSync(p, await get(u)); return p;
   };
   const albedo = await grab('Diffuse'), normal = await grab('nor_gl'), rough = await grab('Rough'), ao = await grab('AO');
@@ -105,6 +109,13 @@ async function main() {
     if (ONLY && !ONLY.includes(slot)) continue;
     const dir = path.join(TMP, slot); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     const r = s.src === 'acg' ? await fromAmbient(s.id, dir) : await fromPolyHaven(s.id, dir);
+    if (MASTERS) {
+      const md = path.join(MASTERS, slot); fs.mkdirSync(md, { recursive: true });
+      execFileSync('convert', [r.maps.albedo, '-resize', '2048x2048!', '-strip', path.join(md, 'albedo.png')]);
+      execFileSync('convert', [r.maps.normal, '-resize', '2048x2048!', '-strip', path.join(md, 'normal.png')]);
+      orm(r.maps.ao, r.maps.rough, slot.startsWith('metal_'), path.join(md, 'orm.png'), 2048);
+      console.log(slot, s.id, 'masters 2048'); continue;
+    }
     const od = path.join(OUT, slot); fs.rmSync(od, { recursive: true, force: true }); fs.mkdirSync(od, { recursive: true });
     const metal = slot.startsWith('metal_');
     for (const [dirOut, size] of [[od, TEX], [path.join(od, '512'), 512]] as [string, number][]) {
@@ -124,6 +135,7 @@ async function main() {
     };
     console.log(slot, s.id, files.length, 'maps', `${(bytes / 1024).toFixed(0)} KiB`);
   }
+  if (MASTERS) return;
   const ordered: Record<string, any> = {}; for (const k of Object.keys(SLOTS)) if (manifest[k]) ordered[k] = manifest[k];
   fs.mkdirSync(path.dirname(mf), { recursive: true });
   fs.writeFileSync(mf, JSON.stringify(ordered, null, 1));
