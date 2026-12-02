@@ -91,6 +91,8 @@ export interface CarView {
   model?: CarModelRef;
 }
 /** A vehicles-generator model reference: paint is sRGB hex, null = the model's palette colour for `variant`. */
+/** gameplay stealthView(): meter 0..1 of the most suspicious watcher (`from`); thresholds .35 curious, .7 searching, 1 spotted. */
+export interface StealthView { active: boolean; meter: number; state: 'calm' | 'curious' | 'searching' | 'spotted'; from: { id: string; x: number; z: number } | null }
 export interface CarModelRef { id: string; paint?: number | null; variant?: number }
 /** A used-car lot or a showroom. */
 export interface LotView {
@@ -162,6 +164,8 @@ export interface UiHost {
    * transparent, ~640×280). Screens show the drawn profile until it resolves, and keep it if this is absent or fails.
    */
   carThumb?(model: CarModelRef, angle: 'side' | 'three-quarter'): Promise<Blob>;
+  /** gameplay.stealthView() (88cff28), polled per frame: the most suspicious watcher's meter and bearing. */
+  stealth?(): StealthView | null;
   readonly input: Input;
   readonly saves: SaveManager | null;
   readonly streets: StreetRec[];
@@ -241,6 +245,9 @@ export interface TouchHost {
   context(): TouchContext | null;
   /** gameplay.doContextAction(moveDir?). */
   doContext(moveDir?: { x: number; z: number }): void;
+  /** gameplay.nudgeLock(dyPx) / releaseNudge() (4539391): a vertical look drag while locked moves the lock to head/legs. */
+  nudgeLock?(dyPx: number): void;
+  releaseNudge?(): void;
   /** gameplay.doAltContextAction(): the context's alt verb (shown when context().alt is set). */
   doAltContext?(): void;
   /** gameplay.lockables(): world points the UI projects and hit-tests for tap-to-lock. */

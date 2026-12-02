@@ -22,6 +22,11 @@ export interface UiEvents {
   waitPrompt: { mission: string; title: string; windowStart: string; windowEnd: string; resolve: (accept: boolean) => void };
   /** A parking summons, a tow or a boot happened to one of the lead's cars. */
   notice: { kind: 'ticket' | 'tow' | 'boot'; car: string; text: string; amount?: number };
+  /** gameplay `hit`, forwarded by the engine with who's who resolved: byPlayer (the player shot/struck), onPlayer (the
+   *  player was hit; `from` = the shooter's position, for the damage-direction arc). */
+  hit: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; byPlayer: boolean; onPlayer: boolean; from?: { x: number; z: number } };
+  /** gameplay `notice` kinds the HUD shows: a jam (touch Reload label), someone downed or spared, the player downed/revived. */
+  combatNotice: { kind: 'jammed' | 'cleared' | 'downed' | 'spared' | 'revived'; onPlayer?: boolean };
   /** speaker/line: who just spoke and what they said (the hero of the choice screen); prompt: a stage direction ("Mayhew waits."). */
   choices: { prompt?: string; speaker?: string; line?: string; seconds?: number; choices: DialogueChoice[]; resolve: (id: string) => void };
   /** A mission ended: the end card (src/ui/hud/MissionCard.ts). `cash` = the player's cut; `lines` = extra label/value rows. */
