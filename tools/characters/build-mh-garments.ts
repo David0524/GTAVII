@@ -26,7 +26,7 @@ const OUT = path.resolve(import.meta.dirname, '../../public/characters/rbg');
 const TMP = path.resolve(import.meta.dirname, 'scratch/rbg');
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
 
-interface Piece { dir: string; recolor?: unknown[]; /** keep only faces whose texture centroid is in these UV rects (e.g. the trousers of a suit) */ keepUV?: [number, number, number, number][]; /** drop faces whose texture centroid falls in these UV rects (e.g. a tie, a fur trim) */ dropUV?: [number, number, number, number][] }
+interface Piece { dir: string; /** fabric of the micro-detail layer: wool (herringbone suitings), twill (gabardine), jersey, poplin, cord, poly (sheen); UV rects may override (fabricUV) */ fabric?: string; fabricUV?: { fabric: string; uv: [number, number, number, number][] }[]; /** UV rects tagging restyle roles per vertex: lapel (1) */ lapelUV?: [number, number, number, number][]; recolor?: unknown[]; /** keep only faces whose texture centroid is in these UV rects (e.g. the trousers of a suit) */ keepUV?: [number, number, number, number][]; /** drop faces whose texture centroid falls in these UV rects (e.g. a tie, a fur trim) */ dropUV?: [number, number, number, number][] }
 /** A garment or an outfit kit: one or more MakeHuman pieces merged into one mesh and one texture atlas (one draw). */
 interface Spec extends Partial<Piece> { id: string; tex?: number; pieces?: Piece[] }
 
@@ -45,7 +45,7 @@ let NK = 0; const srcList: number[] = []; for (let v = 0; v < NSRC; v++) if (kee
 const srcOf = (k: number) => srcList[k];
 const C = (v: number) => { const c = compactOf[v]; if (c < 0) throw new Error(`base vertex ${v} not in the compact body`); return c; };
 
-interface Loaded { ref: number[]; w: number[]; off: number[]; uv: number[]; idx: number[]; hide: number[]; scales: number[][]; licence: string; author: string; dir: string; maps: { c?: string; n?: string; r?: string; b?: string }; dropped: number }
+interface Loaded { fab: number[]; role: number[]; ref: number[]; w: number[]; off: number[]; uv: number[]; idx: number[]; hide: number[]; scales: number[][]; licence: string; author: string; dir: string; maps: { c?: string; n?: string; r?: string; b?: string }; dropped: number }
 function loadPiece(pc: Piece): Loaded {
   const dir = path.join(RAW, 'mh_clothes', pc.dir);
   const clo = fs.readdirSync(dir).find((f) => f.endsWith('.mhclo'))!;
@@ -104,7 +104,11 @@ function loadPiece(pc: Piece): Loaded {
       return best >= 0 && kept[best] === 1;
     });
   }
-  const out: Loaded = { ref: [], w: [], off: [], uv, idx, hide: hidden, scales, licence, author, dir: pc.dir, maps: {}, dropped };
+  const inR = (rs: [number, number, number, number][] | undefined, u: number, v: number) => !!rs && rs.some(([u0, v0, u1, v1]) => u >= u0 && u <= u1 && v >= v0 && v <= v1);
+  const role = src.map((_, i) => (inR(pc.lapelUV, uv[i * 2], uv[i * 2 + 1]) ? 1 : 0));
+  const FAB: Record<string, number> = { wool: 0, twill: 1, jersey: 2, poplin: 3, cord: 4, poly: 5 };
+  const fab = src.map((_, i) => { const o = pc.fabricUV?.find((f) => inR(f.uv, uv[i * 2], uv[i * 2 + 1])); return FAB[o?.fabric ?? pc.fabric ?? 'wool'] ?? 0; });
+  const out: Loaded = { fab, role, ref: [], w: [], off: [], uv, idx, hide: hidden, scales, licence, author, dir: pc.dir, maps: {}, dropped };
   for (const s2 of src) for (let a = 0; a < 3; a++) { out.ref.push(ref[s2 * 3 + a]); out.w.push(w[s2 * 3 + a]); out.off.push(off[s2 * 3 + a]); }
   const mat = fs.readFileSync(path.join(dir, head('material')![0]), 'utf8');
   const texOf = (k: string) => { const t = mat.match(new RegExp(`^${k}\\s+(\\S+)`, 'm'))?.[1]; return t ? path.join(dir, path.basename(t)) : undefined; };
@@ -116,12 +120,13 @@ function loadPiece(pc: Piece): Loaded {
 }
 
 function build(spec: Spec) {
-  const pieces: Piece[] = spec.pieces ?? [{ dir: spec.dir!, recolor: spec.recolor, dropUV: spec.dropUV }];
+  const pieces: Piece[] = spec.pieces ?? [{ ...spec, dir: spec.dir! }];
   const L = pieces.map(loadPiece);
   // atlas: pieces on a grid (1 → whole texture, 2 → halves stacked, 3-4 → quadrants)
   const T = spec.tex ?? 2048, grid = L.length === 1 ? [1, 1] : L.length === 2 ? [1, 2] : [2, 2];
   const cell = (k: number) => ({ u0: (k % grid[0]) / grid[0], v0: 1 - (Math.floor(k / grid[0]) + 1) / grid[1], du: 1 / grid[0], dv: 1 / grid[1] });
   const ref: number[] = [], w: number[] = [], off: number[] = [], uv: number[] = [], idx: number[] = [], piece: number[] = [];
+  const role: number[] = [], fab: number[] = [];
   const hide = new Set<number>();
   L.forEach((p, k) => {
     const base = ref.length / 3, c = cell(k);
@@ -129,6 +134,7 @@ function build(spec: Spec) {
     for (let i = 0; i < p.uv.length; i += 2) uv.push(c.u0 + Math.min(1, Math.max(0, p.uv[i])) * c.du, c.v0 + Math.min(1, Math.max(0, p.uv[i + 1])) * c.dv);
     for (const x of p.idx) idx.push(base + x);
     for (let i = 0; i < p.ref.length / 3; i++) piece.push(k);
+    role.push(...p.role); fab.push(...p.fab);
     for (const h of p.hide) hide.add(h);
   });
   const n = ref.length / 3;
@@ -140,7 +146,7 @@ function build(spec: Spec) {
   const sizes = { c: sz(`${spec.id}_c.webp`), n: sz(`${spec.id}_n.webp`), r: sz(`${spec.id}_r.webp`) };
   const licences = [...new Set(L.map((p) => `${p.licence} (${p.author}: ${p.dir})`))];
   const meta = { id: spec.id, kind: 'mh', source: L.map((p) => p.dir).join('+'), licence: `${licences.join('; ')}, MakeHuman community assets`, scales: L.map((p) => p.scales), tex: T, maps: ['c', 'n', 'r'], lo: true, joints: {} };
-  const blob = writeContainer(meta, { ref: Uint16Array.from(ref), w: Float32Array.from(w), off: Float32Array.from(off), piece: Uint8Array.from(piece), uv: Uint16Array.from(uv.map((x) => Math.round(x * 65535))), idx: n < 65536 ? Uint16Array.from(idx) : Uint32Array.from(idx), hide: Uint16Array.from([...hide]) });
+  const blob = writeContainer(meta, { ref: Uint16Array.from(ref), w: Float32Array.from(w), off: Float32Array.from(off), piece: Uint8Array.from(piece), role: Uint8Array.from(role), fab: Uint8Array.from(fab), uv: Uint16Array.from(uv.map((x) => Math.round(x * 65535))), idx: n < 65536 ? Uint16Array.from(idx) : Uint32Array.from(idx), hide: Uint16Array.from([...hide]) });
   fs.writeFileSync(path.join(OUT, `${spec.id}.bin`), blob);
   const total = blob.length + sizes.c + sizes.n + sizes.r;
   console.log(spec.id.padEnd(20), meta.source.slice(0, 60).padEnd(40), 'verts', n, 'tris', idx.length / 3, 'dropped', L.reduce((a, p) => a + p.dropped, 0), 'hides', hide.size, 'KB', (total / 1024).toFixed(0), sizes);

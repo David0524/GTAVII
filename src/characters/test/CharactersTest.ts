@@ -217,6 +217,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     // garment pipelines A/B: each lead in our procedural garments, then in a modelled garment base
     // (Rocketbox clothed body, restyled; g_<lead>=<id> picks another, gs=<json style>)
     const { loadGarment } = await import('../build/rbGarment');
+    if (qp.has('creasedbg')) (globalThis as { __creaseDebug?: boolean }).__creaseDebug = true;
     const base = import.meta.env.BASE_URL + 'characters/rbg/';
     const sets: Record<string, [string, string]> = { 'char.teddy_arce': ['epilogue', 'teddy_suit'], 'char.delphine_moore': ['act2', 'delphine_coat'], 'char.nick_varelas': ['act2', 'nick_suit'] };
     const only = qp.get('leads')?.split(',');
