@@ -55,7 +55,13 @@ def s(sid, ctx, *lines):
         out.append({"id": f"l{i + 1}", "speaker": sp, "emotion": em, "text": tx})
     S[sid] = {"id": sid, "context": ctx, "lines": out}
 def ch(*opts):
-    return {"id": "c1", "choices": [{"text": t, "goto": g} for t, g in opts]}
+    out = []
+    for o in opts:
+        t, g = o[0], o[1]
+        d = {"text": t, "goto": g}
+        if len(o) > 2: d.update(o[2])
+        out.append(d)
+    return {"id": "c1", "choices": out}
 
 CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST)
 s("dlg.side_baby_cab_1", "Encounter: a woman in labour flags you down.", ("npc.cab_fare_night_worker", "strained", "Pennington General. Now. Not in a minute. Now."), ("npc.cab_fare_night_worker", "strained", "Ninth Avenue. Twenty-Sixth. I'll tell you the turns. Breathe with me. Or don't."))
@@ -197,7 +203,7 @@ s("dlg.side_vendor_tipsters_3", "Bryant Park, a bench by 41st St. Sully, a retir
   ("npc.off_duty_cop", "dry", "You're alright. I'll tell 'em. When Sully says alright, the whole avenue listens."))
 s("dlg.side_cart_racket_2", "Eighth Ave, after the takedown. The collector, bloody-nosed, is Vito: Mama Lucchese's son-in-law.",
   ("npc.stickup_man", "desperate", "Don't tell her. Please. I owe Lonnie's people two hundred. They'd break my hands."),
-  ch(("Tell her. She deserves the truth.", "l_tell"), ("I'll pay your debt. Once.", "l_pay"), ("Work it off on her cart.", "l_work")),
+  ch(("Tell her. She deserves the truth.", "l_tell"), ("I'll pay your debt. Once.", "l_pay", {"money": -20000, "requires": {"money": 20000}, "disabledText": "You need $200"}), ("Work it off on her cart.", "l_work")),
   {"id": "l_tell", "speaker": "npc.stickup_man", "emotion": "broken", "text": "Then she'll know. Maybe that's right.", "goto": "l_end", "setFlags": ["flag.vito_told"]},
   {"id": "l_pay", "speaker": "npc.stickup_man", "emotion": "stunned", "text": "Two hundred? For me? Why would you do that?", "goto": "l_end", "setFlags": ["flag.vito_paid"]},
   {"id": "l_work", "speaker": "npc.stickup_man", "emotion": "grudging", "text": "Push the cart? All summer? In this heat? …Okay. Okay.", "goto": "l_end", "setFlags": ["flag.vito_works"]},
@@ -208,7 +214,8 @@ s("dlg.side_cart_racket_3", "Mama Lucchese's ice cart. She already half knows.",
 s("dlg.side_permit_fight_1", "Herald Square: two hot-dog carts nose to nose on one corner.",
   (VN, "furious", "My permit says this corner! Thirty years this corner!"),
   (VN, "furious", "Your permit says Thirty-Fifth! Learn to read, Dominick!"),
-  ch(("Check the permit at the licence office.", "l_permit"), ("Seniority wins. Thirty years is thirty.", "l_old"), ("Whoever pays me five bucks.", "l_cash"), ("Ask why they hate each other.", "l_pop")),
+  ch(("Check the permit at the licence office.", "l_permit", {"setFlags": ["flag.corner_cyrus"]}), ("Seniority wins. Thirty years is thirty.", "l_old", {"setFlags": ["flag.corner_cyrus"]}),
+     ("Whoever pays me five bucks.", "l_cash", {"setFlags": ["flag.corner_dominick"], "money": 500}), ("Ask why they hate each other.", "l_pop")),
   {"id": "l_pop", "speaker": VN, "emotion": "bitter", "text": "Why? Ask him. He's my brother. Pop's corner. Pop's permit. Pop's dead.", "goto": "l_pop2"},
   {"id": "l_pop2", "speaker": VN, "emotion": "bitter", "text": "Pop had a permit from '51. Find it, and we'll see whose name is on it.", "goto": "l_end"},
   {"id": "l_permit", "speaker": VN, "emotion": "grudging", "text": "Fine. The clerk. He's a crook, but he's our crook.", "goto": "l_end", "setFlags": []},

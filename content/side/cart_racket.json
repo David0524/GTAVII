@@ -72,6 +72,24 @@
   ],
   "rewards": {
     "text": "The carts on Eighth stop paying; free food from the vendors there. Paying Vito's debt costs $200 (choice l_pay).",
+    "vendorPerks": [
+      {
+        "id": "perk.cart_racket",
+        "where": "Eighth Ave, 23rd–30th St",
+        "free": true
+      },
+      {
+        "id": "perk.vito_ices",
+        "vendors": [
+          "brand.mama_lucchese"
+        ],
+        "kinds": [
+          "italian_ice"
+        ],
+        "free": true,
+        "flag": "flag.vito_works"
+      }
+    ],
     "money": 300,
     "payNote": "The carts on Eighth chip in; free food there afterwards."
   },

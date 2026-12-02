@@ -120,6 +120,13 @@ SIDE = [
 ]
 
 
+PERKS = {
+ "cart_racket": [{"id": "perk.cart_racket", "where": "Eighth Ave, 23rd–30th St", "free": True},
+                 {"id": "perk.vito_ices", "vendors": ["brand.mama_lucchese"], "kinds": ["italian_ice"], "free": True, "flag": "flag.vito_works"}],
+ "permit_fight": [{"id": "perk.corner_cyrus", "vendors": ["brand.big_cyrus"], "free": True, "flag": "flag.corner_cyrus"},
+                  {"id": "perk.corner_dominick", "vendors": ["brand.dominick_red_hots"], "free": True, "flag": "flag.corner_dominick"},
+                  {"id": "perk.brothers_cart", "vendors": ["brand.big_cyrus", "brand.dominick_red_hots"], "free": True, "flag": "flag.brothers_reunited"}],
+}
 TWIST = {
  "vendor_tipsters": "Peppy's favour is a pretzel for a man on a Bryant Park bench: Sully, a retired beat cop who ran this street for thirty years. The vendors feed him; he still sees everything. His blessing is what makes every cart trust you.",
  "cart_racket": "The collector is Vito, Mama Lucchese's own son-in-law, skimming the carts to pay his debt to Lonnie's crew. Choose: tell her the truth, cover for him and pay his $200 debt yourself, or make him work it off pushing her cart all summer.",
@@ -173,6 +180,7 @@ def write():
               "rank": rank, "slice": False}
         if sid == "vendor_tipsters": sp["rewards"]["setFlags"] = ["flag.sidewalk_wire"]
         sp["twist"] = TWIST[sid]; sp["vsReference"] = VS[sid]
+        if sid in PERKS: sp["rewards"]["vendorPerks"] = PERKS[sid]
         (C / "side" / f"{sid}.json").write_text(json.dumps(sp, ensure_ascii=False, indent=2) + "\n")
     # image prompts
     R = ("Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. "
@@ -216,7 +224,7 @@ FOLLOWUPS = [
   "requires": {"any": ["flag.vito_told", "flag.vito_paid", "flag.vito_works"], "missionsDone": ["mission.side_cart_racket"]},
   "objectives": [{"id": "o1", "type": "goto", "text": "Mama Lucchese's cart, 23rd & Eighth", "to": "W 23rd St & 8th Ave", "radius": 20},
                  {"id": "o2", "type": "dialogue", "text": "Vito has something to say", "script": "dlg.side_vito_again"}],
-  "fail": [], "checkpoints": [], "rewards": {"text": "Told: his thanks. Paid: $40 back now, $40 by Labor Day. Works: free ices for good"}, "where": "Eighth Ave & W 23rd St",
+  "fail": [], "checkpoints": [], "rewards": {"text": "Told: his thanks. Paid: $40 back now, $40 by Labor Day. Works: free ices for good", "deferred": [{"money": 40, "date": "1974-09-02", "flag": "flag.vito_paid", "note": "Vito's second instalment, handed over at the Labor Day crowd"}]}, "where": "Eighth Ave & W 23rd St",
   "systems": ["flags", "dialogue variants"], "mobile": "No timers.", "rank": 60, "slice": False,
   "twist": "Ten a Week's choice comes back: whichever path you chose, Vito is out of Lonnie's debt, and says so.", "vsReference": "vs GTA V strangers: a returning character whose state reflects your choice. Match: three variants keyed to your choice."},
 ]

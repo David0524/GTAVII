@@ -39,6 +39,14 @@
   "checkpoints": [],
   "rewards": {
     "text": "Told: his thanks. Paid: $40 back now, $40 by Labor Day. Works: free ices for good",
+    "deferred": [
+      {
+        "money": 40,
+        "date": "1974-09-02",
+        "flag": "flag.vito_paid",
+        "note": "Vito's second instalment, handed over at the Labor Day crowd"
+      }
+    ],
     "money": 40,
     "payNote": "Paid path: $40 back now (more at Labor Day)."
   },

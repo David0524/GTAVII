@@ -53,3 +53,5 @@
 | `flag.brothers_reunited` | dlg.side_permit_fight_3 | trigger.amb_brothers_finale, vendor.brothers.umbrella | Cyrus and Dominick share one cart and umbrella; they appear in the Labor Day finale crowd. | Side follow-up (2 Dec 2026). |
 | `flag.corwin_power_cut` | mission.rewiring o1 | interiors (Corwin elevator mover, lobby notice), engine (elevator) | The Corwin's power is cut (Prentiss): the elevator is dead and stalled at 3, and the 'ELEVATOR OUT OF ORDER' card goes up. Lights and fans are off upstairs. | Variety pass, 2 Dec 2026. |
 | `flag.corwin_power_restored` | mission.rewiring o2b | interiors (Corwin elevator mover, lobby notice), engine (elevator) | Power back: the elevator works again and the card comes down. The elevator is dead only while corwin_power_cut is set and this flag isn't. | Variety pass, 2 Dec 2026. |
+| `flag.corner_cyrus` | dlg.side_permit_fight_1 (permit or seniority) | gameplay vendorPerks | Big Cyrus keeps the Herald Square corner; free franks at his cart. | 2 Dec 2026. |
+| `flag.corner_dominick` | dlg.side_permit_fight_1 (the $5 choice) | gameplay vendorPerks | Dominick buys the corner; free franks at his cart. | 2 Dec 2026. |

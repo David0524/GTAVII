@@ -17,7 +17,12 @@
         },
         {
           "text": "I'll pay your debt. Once.",
-          "goto": "l_pay"
+          "goto": "l_pay",
+          "money": -20000,
+          "requires": {
+            "money": 20000
+          },
+          "disabledText": "You need $200"
         },
         {
           "text": "Work it off on her cart.",

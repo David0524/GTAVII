@@ -560,6 +560,28 @@
       ],
       "world": "Power back: the elevator works again and the card comes down. The elevator is dead only while corwin_power_cut is set and this flag isn't.",
       "notes": "Variety pass, 2 Dec 2026."
+    },
+    {
+      "id": "flag.corner_cyrus",
+      "setBy": [
+        "dlg.side_permit_fight_1 (permit or seniority)"
+      ],
+      "readBy": [
+        "gameplay vendorPerks"
+      ],
+      "world": "Big Cyrus keeps the Herald Square corner; free franks at his cart.",
+      "notes": "2 Dec 2026."
+    },
+    {
+      "id": "flag.corner_dominick",
+      "setBy": [
+        "dlg.side_permit_fight_1 (the $5 choice)"
+      ],
+      "readBy": [
+        "gameplay vendorPerks"
+      ],
+      "world": "Dominick buys the corner; free franks at his cart.",
+      "notes": "2 Dec 2026."
     }
   ]
 }

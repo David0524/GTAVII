@@ -61,6 +61,33 @@
   ],
   "rewards": {
     "text": "Whoever you back gives you free food; the other sulks. Brothers path: a shared cart and umbrella, DOMINICK & CYRUS.",
+    "vendorPerks": [
+      {
+        "id": "perk.corner_cyrus",
+        "vendors": [
+          "brand.big_cyrus"
+        ],
+        "free": true,
+        "flag": "flag.corner_cyrus"
+      },
+      {
+        "id": "perk.corner_dominick",
+        "vendors": [
+          "brand.dominick_red_hots"
+        ],
+        "free": true,
+        "flag": "flag.corner_dominick"
+      },
+      {
+        "id": "perk.brothers_cart",
+        "vendors": [
+          "brand.big_cyrus",
+          "brand.dominick_red_hots"
+        ],
+        "free": true,
+        "flag": "flag.brothers_reunited"
+      }
+    ],
     "money": 50,
     "payNote": "The winner's thanks; free franks."
   },
