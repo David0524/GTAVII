@@ -100,3 +100,15 @@ JSON: `docs/gameplay_live_smoke_058edc29.json`. This build has UI's reel-change 
 
 - **Elements** (stick + look + buttons): 4 / 6 / 6 / 7 / 7 / 8. Over six only by Menu, and the look area while driving, which the brief's own tables don't count.
 - **Reach:** every primary control is ≤ 36.4 mm from the thumb.
+
+## Engine 8a33ab50 (506672a1 + gameplay d6fc869f), 2026-12-02: GREEN
+- **Live smoke:** 14/14 (`docs/gameplay_live_smoke_8a33ab50.json`).
+- **Touch:** no UI or input changes since 506672a1, so those results stand.
+- **Mission fights now use narrative's stats:**
+  - M1's stick-up man has a .22 parlor pistol (`weapon.boone_22_parlor`), hp 80, and holds you up.
+  - M2's movers have crowbars, hp 110. The mission moves on to o5 once they're down (`docs/gameplay_live_missions_8a33ab50_m2.json`, M2 alone).
+- **Engine robustness, found by the probe:**
+  - Starting M2 while M1's last dialogue was still running made that dialogue's completion advance M2. Its fight was skipped and the mission ended.
+  - Real play can hit the same thing when a retry or skip lands mid-dialogue.
+  - Fix: `runDialogue(...).then(() => this.next())` should check that the same mission run is still active (a run token).
+- **Teach doubles** (melee and disarm sent twice): already fixed in gameplay eda68858, which this build predates.
