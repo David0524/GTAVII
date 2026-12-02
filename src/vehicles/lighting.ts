@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import type { Quality } from './gen/materials';
+import { texture, uv, uniform, positionWorld, mx_noise_float, mx_fractal_noise_float, smoothstep, float, vec3, vec2, sin, time } from 'three/tsl';
 
 /**
  * Ground contact and car light, the two things VISUAL_BAR.md rejects vehicles for:
@@ -273,10 +274,43 @@ function streakTexture() {
   streakTex = new THREE.DataTexture(d, W, H); streakTex.magFilter = THREE.LinearFilter; streakTex.minFilter = THREE.LinearFilter; streakTex.needsUpdate = true;
   return streakTex;
 }
+/**
+ * Streak shading: wet asphalt breaks a reflection up. Over the soft streak texture:
+ *  - dry patches (low-frequency world-space noise, and the engine's wet mask where given) cut it into
+ *    broken segments;
+ *  - a shimmer that scrolls with time and a ripple across the length make it flicker like real
+ *    reflections on a moving water film.
+ */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const streakCols = new WeakMap<THREE.Material, any>();
+function streakMaterial(hex: number) {
+  const m = additiveMaterial(streakTexture(), 0xffffff);
+  const col: any = uniform(new THREE.Color(hex));
+  const w: any = positionWorld;
+  const base: any = (texture(streakTexture(), uv()) as any).rgb;
+  const wetPatch: any = smoothstep(float(0.26), float(0.48), (mx_fractal_noise_float(vec3(w.x.mul(0.45), float(0), w.z.mul(0.45)), 2) as any).mul(0.5).add(0.5).add(wetBias as any));
+  const shimmer: any = (mx_noise_float(vec3(w.x.mul(2.6), w.z.mul(2.6), (time as any).mul(0.9))) as any).mul(0.5).add(0.5);
+  const ripple: any = (sin((uv() as any).y.mul(46).sub((time as any).mul(3.1)).add((mx_noise_float(vec2(w.x.mul(5), w.z.mul(5))) as any).mul(3))) as any).mul(0.25).add(0.75);
+  const breakup: any = wetPatch.mul(float(0.35).add(shimmer.mul(0.9))).mul(ripple);
+  m.colorNode = base.mul(col).mul(breakup);
+  streakCols.set(m, col);
+  return m;
+}
+/** Bias for the procedural dry-patch mask: 0 = typical wet street, +0.5 = soaked (no dry patches), -0.5 = drying. */
+const wetBias = uniform(0);
+export function setStreakWetBias(b: number) { (wetBias as unknown as { value: number }).value = b; }
 export function streakMaterials() {
-  if (!streakMats) streakMats = { head: additiveMaterial(streakTexture(), 0xffe2b0), tail: additiveMaterial(streakTexture(), 0x9a1408), brake: additiveMaterial(streakTexture(), 0xff2810) };
+  if (!streakMats) streakMats = { head: streakMaterial(0xffe2b0), tail: streakMaterial(0x9a1408), brake: streakMaterial(0xff2810) };
   return streakMats;
 }
+/**
+ * The engine's wetness / puddle mask (0 dry .. 1 standing water) at a world point. When set,
+ * streaks only appear where the road is wet: each lamp's streak is shortened to the wet run ahead
+ * of it and dimmed by the wetness under it.
+ */
+let wetMask: ((x: number, z: number) => number) | null = null;
+export function setWetMask(fn: ((x: number, z: number) => number) | null) { wetMask = fn; }
+export function wetAt(x: number, z: number) { return wetMask ? wetMask(x, z) : 1; }
 /** Unit streak geometry: lying on the ground, width 1 along x, length 1 from z = 0 to z = 1. */
 export const streakGeometry = (() => { let g: THREE.BufferGeometry | null = null; return () => (g ??= new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5)); })();
 /** One call per frame: hand out the real lights, then let every car hide the pools it no longer needs. */
@@ -286,6 +320,6 @@ export function updateCarLights(pool: CarLightPool, cars: readonly Lightable[], 
   pool.assign(cands);
   // streak brightness: wet roads at night (shared materials, one update per frame)
   const sm = streakMaterials(), lvl = wetness * groundLightLevel();
-  sm.head.color.setHex(0xffe2b0).multiplyScalar(0.32 * lvl); sm.tail.color.setHex(0x9a1408).multiplyScalar(0.35 * lvl); sm.brake.color.setHex(0xff2810).multiplyScalar(0.5 * lvl);
+  streakCols.get(sm.head).value.setHex(0xffe2b0).multiplyScalar(0.55 * lvl); streakCols.get(sm.tail).value.setHex(0x9a1408).multiplyScalar(0.5 * lvl); streakCols.get(sm.brake).value.setHex(0xff2810).multiplyScalar(0.7 * lvl);
   cars.forEach((c, i) => { const k = mine[i]; c.setRealLights(!!k && pool.litHead.has(k.key), !!k && pool.litRear.has(k.key)); c.updateReflections?.(cam, lvl); });
 }

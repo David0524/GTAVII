@@ -387,13 +387,15 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     // wheel-lip mouldings follow the arch edge
     if (m.trim.wheelLip) for (const a of axles) for (const sx of [1, -1]) {
       const pts: V3[] = [];
-      for (let k = 0; k <= 7; k++) {
-        const s0 = a.s - archR + (2 * archR * k) / 7;
+      // sampled finely enough that the chrome reads as a smooth curve up close (was 8 points)
+      const nK = o.hero ? 40 : lod === 0 ? 18 : 7;
+      for (let k = 0; k <= nK; k++) {
+        const s0 = a.s - archR + (2 * archR * k) / nK;
         const y = bottomY(s0);
-        if (y <= m.sillY + 0.005 && k > 0 && k < 7) continue;
+        if (y <= m.sillY + 0.005 && k > 0 && k < nK) continue;
         pts.push([sx * (sideX(s0, y + 0.01) + 0.004), y + 0.008, Z(s0)]);
       }
-      if (pts.length > 2) b.tubePath('chrome', pts, 0.011, 3);
+      if (pts.length > 2) b.tubePath('chrome', pts, 0.011, o.hero ? 8 : lod === 0 ? 5 : 3);
     }
     // door shut lines + handles: front edge at the A-pillar foot, a seam at the B-pillar, the rear edge ahead of the rear arch
     if (m.trim.doors) {

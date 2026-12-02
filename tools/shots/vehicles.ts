@@ -524,6 +524,9 @@ async function main() {
       await camRel(page, [0.6, 1.3, -16], 46, 0.25); ns.push(await snap(page)); nl.push('wet road: headlamps streak toward the camera');
       await page.evaluate(() => { const V = window.__VEH; V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: false }); V.simulate(0.3); });
       await camRel(page, [0.4, 1.2, 14], 46, 0.25); ns.push(await snap(page)); nl.push('wet road, braking: red streaks from the brake lamps; beacon on the wet asphalt');
+      await page.evaluate(() => { const V = window.__VEH; V.setAuto({ throttle: 0, brake: 0, steer: 0, handbrake: true }); V.setPuddles(true); V.simulate(0.3); });
+      await camRel(page, [0.6, 1.3, -16], 46, 0.25); ns.push(await snap(page)); nl.push('with a puddle mask: the left lamp sits on a dry patch (no streak); the right streak breaks up and shimmers');
+      await page.evaluate(() => window.__VEH.setPuddles(false));
       await sheet(page, ns, 2, 800, 450, 'night_beacons_wet.jpg', nl);
     }
 

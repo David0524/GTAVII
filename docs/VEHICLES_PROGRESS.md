@@ -594,6 +594,16 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     8.7 m/s: a PIT by gameplay's thresholds.
   - `vehicle.engineHit(damage, shooter)` takes gameplay's `engineHit` notice: radiator first (steam), then the
     engine, which dies at zero.
+- **Oversight fixes (review of night_beacons_wet and closeup_tiers):**
+  - **Wet streaks are no longer uniform bars.**
+    - Shading: low-frequency dry patches cut them into segments, a shimmer scrolls with time, and a ripple runs
+      along the length.
+    - Shape: the width grows with distance and with a rougher (less wet) surface.
+    - Engine hook: `setWetMask((x, z) => wetness)`. With it, there is no streak where the lamp sits on a dry spot,
+      and each streak stops where the road dries. `setStreakWetBias()` tunes the procedural patches.
+    - The test lot's `setPuddles()` stands in for the engine's mask.
+  - **Wheel-arch chrome:** 40 samples and 8-sided tube on hero meshes (18 and 5 on LOD0); it was 8 samples and
+    3 sides, which showed facets.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

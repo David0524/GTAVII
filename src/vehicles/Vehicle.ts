@@ -15,7 +15,7 @@ import { SLOTS, angleWeightedNormals, pw } from './gen/builder';
 import { TRUCK_CAB } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { shardsFor } from './shards';
-import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, type LightCandidate, type Lightable } from './lighting';
+import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
 import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
 import {
   type TrimTier, type Condition, type Upgrade, type Components, type Security, type Trunk, type TrunkItem, type GlassPane,
@@ -1159,11 +1159,16 @@ export class Vehicle implements Lightable {
       // a lamp only reflects toward a viewer it faces (front lamps forward, rear lamps back)
       const out = this.object.localToWorld(lp.clone().setZ(lp.z + (i < 2 ? -1 : 1))).sub(w);
       if (out.x * dx + out.z * dz <= 0) { m.visible = false; return; }
-      const len = Math.min(d * 0.85, 4 + 9 * level);
+      // the engine's wet mask: no streak on a dry spot; the streak runs only as far as the road stays wet
+      const wet0 = wetAt(w.x, w.z);
+      if (wet0 < 0.15) { m.visible = false; return; }
+      let len = Math.min(d * 0.85, 4 + 9 * level);
+      for (let t = 1; t <= 6; t++) { const f = t / 6; if (wetAt(w.x + (dx / d) * len * f, w.z + (dz / d) * len * f) < 0.15) { len *= (t - 0.5) / 6; break; } }
       m.material = mat;
       m.position.set(w.x, this.groundY + 0.015, w.z);
       m.rotation.set(0, Math.atan2(dx, dz), 0);
-      m.scale.set(0.42, 1, len);
+      // a rougher (less flooded) surface and a far viewer both smear it wider and longer
+      m.scale.set((0.3 + 0.25 * (1 - wet0) + 0.012 * d) * (0.7 + 0.3 * wet0), 1, len * (0.85 + 0.15 * Math.min(1, d / 30)));
     });
   }
   private updateGroundLights() {
