@@ -95,6 +95,8 @@ export const BARBER: Record<string, number> = { 'clean-shaven': 150, moustache: 
 export const DRIVEBY_ARC = [Math.PI / 6, (5 * Math.PI) / 6] as const, DRIVEBY_SPREAD = 1.6;
 /** Seconds before an unanswered radio check turns into an officer-down report. */
 export const RADIO_SILENCE = 45;
+/** damage at which a hit plays the heavy reaction (knockback, knee drop) */
+export const HEAVY_HIT = 40;
 /** the pistol permit: fee (cents) and the investigation (game days) */
 export const PERMIT_FEE = 2000, PERMIT_DAYS = 14, PERMIT_LOOKBACK_DAYS = 90;
 /** body-shop respray prices (cents): a quick coat or a proper job */
@@ -478,10 +480,33 @@ export class Gameplay {
     if (!this.pc.cover && !this.canMove('cover').ok) return null;
     if (this.pc.cover) { this.cover.release(this.player.id); this.pc.cover = null; this.pc.peek = false; return null; }
     const p = this.player.position();
-    const c = this.cover.near(p[0], p[2], moveDir);
+    const c = this.cover.near(p[0], p[2], moveDir, undefined, this.playerThreat());
     if (c) { this.cover.claim(c, this.player.id); this.pc.cover = c; }
     return c;
   }
+  /** the nearest hostile who knows you're there (alerted or fighting): what cover should face */
+  playerThreat(): [number, number] | null {
+    const p = this.player?.position(); if (!p) return null;
+    let best: [number, number] | null = null, bd = Infinity;
+    for (const a of this.ai.agents.values()) {
+      if (a.state === 'idle' || a.state === 'dead' || a.state === 'down' || a.state === 'surrender' || a.state === 'flee' || a.state === 'follow' || a.wounded) continue;
+      const d = Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]); if (d < bd) { bd = d; best = [a.pos[0], a.pos[2]]; }
+    }
+    return best;
+  }
+  /** Slide along the cover face (-1 left, +1 right as you face it). Returns the new point, or null at the end of the face. */
+  coverSlide(side: -1 | 1) { const c = this.pc.cover; if (!c || !this.player) return null; const q = this.cover.slide(c, side); if (q) { this.cover.claim(q, this.player.id); this.pc.cover = q; this.pc.peek = false; } return q; }
+  /** Cover to cover: where a dash in this direction would end up (for the UI marker and the engine's run). Null if nothing shields you there. */
+  coverSwapTarget(dir: MoveDir) { const c = this.pc.cover; const d = dirOf(dir); return c && d ? this.cover.swapTarget(c, d, undefined, this.playerThreat()) : null; }
+  /** Arrived at a swap target (or any free point within reach): take it. */
+  takeCoverAt(pointId: string) {
+    const p = this.player; if (!p) return null;
+    this.cover.rebuild(); const q = this.cover.points.find((x) => x.id === pointId); if (!q || (q.occupant && q.occupant !== p.id)) return null;
+    const pos = p.position(); if (Math.hypot(q.x - pos[0], q.z - pos[2]) > 1.5) return null;
+    this.cover.claim(q, p.id); this.pc.cover = q; this.pc.peek = false; return q;
+  }
+  /** for characters' setCover: low cover crouches and rises over; high cover leans out at its edge (or the side you slid to) */
+  coverState() { const c = this.pc.cover; if (!c) return null; return { height: c.height === 'high' ? 'high' as const : 'low' as const, side: c.edge === -1 ? 'left' as const : 'right' as const, peek: this.pc.peek, blind: this.pc.blind, point: c.id, normal: [c.nx, c.nz] as [number, number] }; }
   setBlindFire(on: boolean) { this.pc.blind = on; }
   surrender(on: boolean) { this.pc.surrendered = on; }
   setContext(c: Partial<Pick<PlayerCombatState, 'vehicle' | 'indoors' | 'subway' | 'atHome' | 'device' | 'assist' | 'speed' | 'sprinting' | 'tempF' | 'raining' | 'unlimitedSprint' | 'vehicleYaw' | 'crouch' | 'indoorsPublic' | 'hiding' | 'fireMode' | 'gyro' | 'carrying' | 'cuffed'>>) { Object.assign(this.pc, c); if (c.gyro) this.pc.assist = 'off'; }
@@ -1380,7 +1405,9 @@ export class Gameplay {
       if (byPlayer && this.player) learn(this.inv.ensure(this.player.lead).skills, h.region === 'head' ? 'headshot' : 'shotHit');
       const res = this.applyDamage(h.actorId, { amount: h.damage, region: h.region, source: r.shooter, type: 'bullet', power: r.shot.power });
       if (h.actorId === this.player?.id) this.lastThreatAt = this.time;
-      this.emit('hit', { target: h.actorId, region: h.region, damage: res?.dealt ?? 0, downed: !!res?.downed, point: h.point, shooter: r.shooter, from: shooter?.pos() ?? null, killed: res?.killed, through: h.through });
+      this.emit('hit', { target: h.actorId, region: h.region, damage: res?.dealt ?? 0, downed: !!res?.downed, point: h.point, shooter: r.shooter, from: shooter?.pos() ?? null, killed: res?.killed, through: h.through,
+        // for characters' hit(region, {from: dir, heavy}): the bullet's direction of travel; heavy = a big calibre or a close shotgun
+        dir: r.shot.dir, heavy: (res?.dealt ?? h.damage) >= HEAVY_HIT });
       if (byPlayer && target) {
         const kind: CrimeKind = target.kind === 'cop' || this.policeSys.units.has(target.id) ? (res?.killed ? 'officer_down' : 'assault_officer') : res?.killed ? 'homicide' : 'shooting';
         this.crime(kind, { victim: target.id, noise: this.reg.weapon(r.shot.weapon).noise });
@@ -1468,7 +1495,9 @@ export class Gameplay {
     this.melee.on('hit', (h) => {
       const t = this.actors.get(h.target);
       const res = this.applyDamage(h.target, { amount: h.damage, region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed });
-      this.emit('hit', { target: h.target, region: h.region, damage: res?.dealt ?? 0, melee: h.kind, blocked: h.blocked, counter: h.counter, shooter: h.attacker, from: this.actors.get(h.attacker)?.pos() ?? null, killed: res?.killed });
+      this.emit('hit', { target: h.target, region: h.region, damage: res?.dealt ?? 0, melee: h.kind, blocked: h.blocked, counter: h.counter, shooter: h.attacker, from: this.actors.get(h.attacker)?.pos() ?? null, killed: res?.killed,
+        // the blow's direction (the push it gives) and whether it's heavy (a heavy, a kick, or a counter) for characters' hit()
+        dir: meleeDir(h.push, this.actors.get(h.attacker)?.pos(), this.actors.get(h.target)?.pos()), heavy: h.kind === 'heavy' || h.kind === 'kick' || h.counter });
       this.emit('melee', { ...h, attack: h.kind, kind: 'hit' });
       if (h.attacker === this.player?.id && t && !h.blocked && !this.sanctioned) {
         const armed = this.reg.weapon(this.pc.weapon).class === 'melee' && this.pc.weapon !== 'weapon.fists';
@@ -2943,3 +2972,9 @@ const now = () => (globalThis.performance ? globalThis.performance.now() : Date.
 
 export { DEFAULT_CONTENT } from './data/defaults';
 export type { GameplayContent } from './data/schema';
+/** a melee blow's direction of travel: the push, else attacker → target */
+function meleeDir(push: [number, number], a?: V3, t?: V3): V3 {
+  let x = push[0], z = push[1];
+  if (Math.hypot(x, z) < 1e-6 && a && t) { x = t[0] - a[0]; z = t[2] - a[2]; }
+  const L = Math.hypot(x, z) || 1; return [x / L, 0, z / L];
+}
