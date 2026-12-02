@@ -30,7 +30,7 @@ export function genCorwin(c: GenCtx) {
   coreFacade(c, lobby, { ...L, fh: H }, NICOTINE, tint(M.chrome, '#8a7a5a'), M.woodDark, true);
   k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.hexWhite, '#c9bfa6'), wall: NICOTINE, ceiling: M.tin, wallZ1: HALL_WALL }, {}, { skip: ['z0', 'z1'] });
   // back wall left of the stair tower (the tower draws its own front)
-  k.wall(L.x0 - 0.15, zl, x0, zl, 0, H, HALL_WALL, 1);
+  k.wall(L.x0, zl, x0, zl, 0, H, HALL_WALL, 1);
   // Reference: Aberdeen Hotel lobby, 17 W 32nd St (Gottscho-Schleisner 1941, loc_gs_2018738643/-644), one block north.
   // Period grammar kept: desk as a recessed window in the side wall with pigeonholes behind, square columns down the room,
   // shallow bowl pendants, patterned carpet on a terrazzo border, sofas and lamp tables along the wall, framed pictures,

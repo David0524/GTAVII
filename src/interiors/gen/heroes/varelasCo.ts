@@ -43,7 +43,7 @@ export function genVarelasCo(c: GenCtx) {
   const stairs = stairTower(c, L, dock, [top]);
   // ------------------------------------------------ the vault (behind the dock, x0 side) and the compressor room
   const vx0 = x0 + 0.2, vx1 = Math.max(vx0 + 3.5, vx0 + (ex - 1.2 - vx0) * 0.6), vz0 = zl + 0.2, vz1 = Math.max(vz0 + 4, zEnd - 0.2); // vault 60%, compressor room the rest
-  k.wall(L.x0 - 0.15, zl, x0, zl, 0, H, LOFT_WALL, 1, [{ s0: (L.x0 - 0.15) - (vx0 + 1.9), s1: (L.x0 - 0.15) - (vx0 + 0.7), y0: 0, y1: 2.1, depth: 0.45 }]);
+  k.wall(L.x0, zl, x0, zl, 0, H, LOFT_WALL, 1, [{ s0: L.x0 - (vx0 + 1.9), s1: L.x0 - (vx0 + 0.7), y0: 0, y1: 2.1, depth: 0.45 }]);
   // vault door: a thick steel slab on big hinges, a wheel and bolts, painted maker's plate (art slot); stands ajar
   const vd = k.cell('vco_vault', [vx0, 0, vz0, vx1, 3.0, vz1], 0);
   k.portalRect(dock, vd, vx0 + 0.7, zl, vx0 + 1.9, zl, 0, 2.1);

@@ -396,3 +396,8 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - Index: 28 heroes placed, no building holds two; doors 100%, commercial frontage 71.8%. Stress: 0 failures.
   - Evidence: docs/interiors/side_interiors_v1.jpg.
   - Honest critique: the dressing reads, but the rooms are sparse. The generic-shop base gives bare walls and a lone counter, well below RDR2's density for named places. Next pass per interior: clutter sets (stacks of racing forms and ashtrays at the Teletrack, filing chaos at the bureau, darkroom trays and enlarger at the Ticker), wall dressing, and real props once CC0 models land. Not yet built: the Garden lobby, the Fifth Ave tower machine room (with the elevator machine room backlog), the Pennsylvanian ballroom, the Lisle office, the bank branch, the Velvet Moon auditorium, the Carmen apartment, the pigeon roof, and the Penn Station concourse and IND platform.
+- **Light-leak seams fixed** (oversight review item 3). There were three sources:
+  1. Every tower lobby's back wall stopped 15 cm short of the stair tower's front face (Corwin, Arden, Varelas & Co., both homes): now joined.
+  2. The ground-floor stair compartment had no floor under the first flight or through the doorway: now floored across.
+  3. Room floors and ceilings ended exactly at the wall line (hairlines at oblique angles): they now run 6 cm under the walls.
+  - Re-shot the three flagged views (Arden lobby left edge, boiler room right edge, Varelas dock and stair door): clean.

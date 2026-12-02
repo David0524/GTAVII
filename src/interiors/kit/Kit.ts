@@ -388,8 +388,10 @@ export class Kit {
   /** Rectangular room shell with inward-facing walls. `ops` per side: z0 (facade side), x1, z1, x0. */
   room(x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, m: { floor?: Mat | null; wall: Mat; ceiling?: Mat | null; wallZ0?: Mat; wallX1?: Mat; wallZ1?: Mat; wallX0?: Mat },
     ops: { z0?: Opening[]; x1?: Opening[]; z1?: Opening[]; x0?: Opening[] } = {}, o: { collide?: boolean; skip?: ('z0' | 'x1' | 'z1' | 'x0')[] } = {}) {
-    if (m.floor) this.floor(x0, z0, x1, z1, y0, m.floor);
-    if (m.ceiling) this.ceiling(x0, z0, x1, z1, y1, m.ceiling);
+    // floors and ceilings run 6 cm under the walls so wall/floor edges never open a hairline to the sky (light-leak seams)
+    const e = 0.06;
+    if (m.floor) this.floor(x0 - e, z0 - e, x1 + e, z1 + e, y0, m.floor);
+    if (m.ceiling) this.ceiling(x0 - e, z0 - e, x1 + e, z1 + e, y1, m.ceiling);
     // structural cues per grade: derelict debris and fallen plaster; kept/pristine crown moulding + picture rail
     if (this.grade === 0) {
       const n = Math.round(((x1 - x0) * (z1 - z0)) / 6);

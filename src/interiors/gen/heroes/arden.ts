@@ -27,7 +27,7 @@ export function genArden(c: GenCtx) {
   const lobby = k.cell('arden_lobby', [x0, 0, WALL_T, u.w - PARTY, H, zl], 0);
   coreFacade(c, lobby, { ...L, fh: H }, NICOTINE, tint(M.chrome, '#7a6a42'), M.woodDark, true);
   k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#b8ab90'), wall: WALLPAPER, ceiling: M.tin }, {}, { skip: ['z0', 'z1'] });
-  k.wall(L.x0 - 0.15, zl, x0, zl, 0, H, NICOTINE, 1, [{ s0: L.x0 - 0.15 - (x0 + 1.9), s1: L.x0 - 0.15 - (x0 + 1.0), y0: 0, y1: 2.05, depth: 0.15 }]); // service door behind the bar end
+  k.wall(L.x0, zl, x0, zl, 0, H, NICOTINE, 1, [{ s0: L.x0 - (x0 + 1.9), s1: L.x0 - (x0 + 1.0), y0: 0, y1: 2.05, depth: 0.15 }]); // service door behind the bar end
   // ------------------------------------------------ Rita's lobby bar along the x0 wall
   const bz0 = WALL_T + 1.2, bz1 = Math.min(zl - 1.6, bz0 + 5.0), barX = x0 + 1.6;
   k.at(0, () => {

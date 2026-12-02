@@ -364,7 +364,8 @@ export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: nu
     k.wall(L.x1, L.zs, L.x1, L.ze, y0, y0 + L.fh, wall, 1);
     k.wall(L.x0, L.ze, L.x0, L.zs, y0, y0 + L.fh, wall, 1);
     k.wall(L.x1, L.ze, L.x0, L.ze, y0, y0 + L.fh, wall, 1);
-    if (f === 0) { k.floor(L.x0, L.zs, L.x1, L.zs + L.landing, 0, tread); k.portalRect(lobbyCell, cell, dx0, L.zs - 0.15, dx1, L.zs - 0.15, 0, 2.1); }
+    // f = 0: the floor covers the whole compartment and runs through the doorway (no gaps under the door or the flight)
+    if (f === 0) { k.floor(L.x0, L.zs - 0.16, L.x1, L.ze, 0, tread); k.portalRect(lobbyCell, cell, dx0, L.zs - 0.15, dx1, L.zs - 0.15, 0, 2.1); }
     else k.box(L.x0, y0 - 0.2, L.zs, L.x1, y0, L.zs + L.landing, tread, { collide: true, faces: 0b001100 });
     k.door(`${u.id}:fire${f}`, dx0, y0, L.zs - 0.07, 0.9, 2.1, 0, f === 0 ? -1 : 1, { cellA: cell, cellB: f === 0 ? lobbyCell : -1, locked: f > 0 && !open.includes(f), mat: tint(M.steel, '#5a5a52') });
     cells.push(cell);

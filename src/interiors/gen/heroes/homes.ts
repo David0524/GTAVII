@@ -42,7 +42,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   const coop = s.lobby === 'coop1960';
   coreFacade(c, lobby, { ...L, fh: Hl }, coop ? tint(M.subway, '#c9c2a8') : M.marble, coop ? M.chrome : tint(M.chrome, '#9a8458'), coop ? tint(M.steel, '#8a8a84') : M.woodDark, true);
   k.room(x0, WALL_T, u.w - PARTY, zl, 0, Hl, { floor: coop ? M.terrazzo : M.marble, wall: coop ? tint(M.subway, '#c9c2a8') : M.paneling, ceiling: coop ? M.acoustic : M.ceilingPlaster }, {}, { skip: ['z0', 'z1'] });
-  k.wall(L.x0 - 0.15, zl, x0, zl, 0, Hl, coop ? tint(M.subway, '#c9c2a8') : M.marble, 1);
+  k.wall(L.x0, zl, x0, zl, 0, Hl, coop ? tint(M.subway, '#c9c2a8') : M.marble, 1);
   const lx = (x0 + L.x0) / 2;
   const ex = Math.max(x0 + 0.8, L.x0 - 1.4), doorMat = coop ? tint(M.steel, '#9a9a92') : tint(M.chrome, '#9a8458');
   P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.0, 2.2, doorMat);
