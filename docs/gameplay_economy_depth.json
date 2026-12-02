@@ -15,13 +15,13 @@
   },
   {
    "band": "$100–$1000",
-   "n": 9,
-   "kinds": "weapon, car, home"
+   "n": 30,
+   "kinds": "weapon, car, home, lux.outfit, lux.accessory, lux.home, lux.tool, lux.gift, lux.experience, home (a month)"
   },
   {
    "band": "$1000–$5000",
-   "n": 7,
-   "kinds": "car, business"
+   "n": 9,
+   "kinds": "car, lux.gift, home (buy), business"
   },
   {
    "band": "$5000–$20000",
@@ -35,13 +35,13 @@
   },
   {
    "band": "$100000–∞",
-   "n": 1,
-   "kinds": "business"
+   "n": 2,
+   "kinds": "home (buy), business"
   }
  ],
  "ammoBox": 5,
  "cheapGun": 75,
- "personalTotal": 44567,
+ "personalTotal": 199782,
  "rows": [
   {
    "hour": 1,
@@ -56,20 +56,20 @@
    "leads": {
     "char.teddy_arce": {
      "cash": 835,
-     "affordable": "24/33",
+     "affordable": "40/50",
      "next": "used.compact $900",
      "state": "ok"
     },
     "char.delphine_moore": {
      "cash": 25,
-     "affordable": "8/33",
+     "affordable": "8/52",
      "next": "outfit.teddy_jacket $32",
      "state": "BROKE"
     },
     "char.nick_varelas": {
      "cash": 300,
-     "affordable": "22/33",
-     "next": "item.smg $600",
+     "affordable": "31/51",
+     "next": "lux.luggage $340",
      "state": "ok"
     }
    },
@@ -88,20 +88,20 @@
    "leads": {
     "char.teddy_arce": {
      "cash": 1406,
-     "affordable": "27/33",
+     "affordable": "44/50",
      "next": "used.step_van $1500",
      "state": "ok"
     },
     "char.delphine_moore": {
      "cash": 25,
-     "affordable": "8/33",
+     "affordable": "8/52",
      "next": "outfit.teddy_jacket $32",
      "state": "BROKE"
     },
     "char.nick_varelas": {
      "cash": 300,
-     "affordable": "22/33",
-     "next": "item.smg $600",
+     "affordable": "31/51",
+     "next": "lux.luggage $340",
      "state": "ok"
     }
    },
@@ -122,20 +122,20 @@
    "leads": {
     "char.teddy_arce": {
      "cash": 1416,
-     "affordable": "27/33",
+     "affordable": "44/50",
      "next": "used.step_van $1500",
      "state": "ok"
     },
     "char.delphine_moore": {
      "cash": 25,
-     "affordable": "8/33",
+     "affordable": "8/52",
      "next": "outfit.teddy_jacket $32",
      "state": "BROKE"
     },
     "char.nick_varelas": {
      "cash": 300,
-     "affordable": "22/33",
-     "next": "item.smg $600",
+     "affordable": "31/51",
+     "next": "lux.luggage $340",
      "state": "ok"
     }
    },
@@ -156,20 +156,20 @@
    "leads": {
     "char.teddy_arce": {
      "cash": 1706,
-     "affordable": "29/33",
+     "affordable": "46/50",
      "next": "used.box_truck $1800",
      "state": "ok"
     },
     "char.delphine_moore": {
      "cash": 254,
-     "affordable": "22/33",
-     "next": "item.smg $600",
+     "affordable": "28/52",
+     "next": "lux.suit_summer $260",
      "state": "ok"
     },
     "char.nick_varelas": {
      "cash": 300,
-     "affordable": "22/33",
-     "next": "item.smg $600",
+     "affordable": "31/51",
+     "next": "lux.luggage $340",
      "state": "ok"
     }
    },
@@ -190,20 +190,20 @@
    "leads": {
     "char.teddy_arce": {
      "cash": 2336,
-     "affordable": "30/33",
+     "affordable": "47/50",
      "next": "biz.laundromat $3500",
      "state": "ok"
     },
     "char.delphine_moore": {
      "cash": 1445,
-     "affordable": "27/33",
+     "affordable": "45/52",
      "next": "used.step_van $1500",
      "state": "ok"
     },
     "char.nick_varelas": {
      "cash": 265,
-     "affordable": "22/33",
-     "next": "item.smg $600",
+     "affordable": "30/51",
+     "next": "lux.coat_leather $290",
      "state": "ok"
     }
    },
@@ -224,20 +224,20 @@
    "leads": {
     "char.teddy_arce": {
      "cash": 6416,
-     "affordable": "30/33",
+     "affordable": "47/50",
      "next": "showroom.coupe $7800",
      "state": "ok"
     },
     "char.delphine_moore": {
      "cash": 1925,
-     "affordable": "30/33",
-     "next": "biz.laundromat $3500",
+     "affordable": "48/52",
+     "next": "home.delphine_penn_2br $2100",
      "state": "ok"
     },
     "char.nick_varelas": {
      "cash": 265,
-     "affordable": "22/33",
-     "next": "item.smg $600",
+     "affordable": "30/51",
+     "next": "lux.coat_leather $290",
      "state": "ok"
     }
    },
@@ -258,19 +258,19 @@
    "leads": {
     "char.teddy_arce": {
      "cash": 9513,
-     "affordable": "32/33",
+     "affordable": "49/50",
      "next": "biz.poolhall $10000",
      "state": "ok"
     },
     "char.delphine_moore": {
      "cash": 2725,
-     "affordable": "30/33",
+     "affordable": "49/52",
      "next": "biz.laundromat $3500",
      "state": "ok"
     },
     "char.nick_varelas": {
      "cash": 933,
-     "affordable": "25/33",
+     "affordable": "41/51",
      "next": "used.wagon $1100",
      "state": "ok"
     }
@@ -292,19 +292,19 @@
    "leads": {
     "char.teddy_arce": {
      "cash": 9513,
-     "affordable": "32/33",
+     "affordable": "49/50",
      "next": "biz.poolhall $10000",
      "state": "ok"
     },
     "char.delphine_moore": {
      "cash": 3405,
-     "affordable": "30/33",
+     "affordable": "49/52",
      "next": "biz.laundromat $3500",
      "state": "ok"
     },
     "char.nick_varelas": {
      "cash": 3869,
-     "affordable": "30/33",
+     "affordable": "47/51",
      "next": "showroom.coupe $7800",
      "state": "ok"
     }
@@ -326,19 +326,19 @@
    "leads": {
     "char.teddy_arce": {
      "cash": 4838,
-     "affordable": "30/33",
+     "affordable": "47/50",
      "next": "showroom.coupe $7800",
      "state": "ok"
     },
     "char.delphine_moore": {
      "cash": 4125,
-     "affordable": "30/33",
+     "affordable": "49/52",
      "next": "showroom.coupe $7800",
      "state": "ok"
     },
     "char.nick_varelas": {
      "cash": 4785,
-     "affordable": "30/33",
+     "affordable": "47/51",
      "next": "showroom.coupe $7800",
      "state": "ok"
     }
@@ -361,19 +361,19 @@
    "leads": {
     "char.teddy_arce": {
      "cash": 7141,
-     "affordable": "30/33",
+     "affordable": "47/50",
      "next": "showroom.coupe $7800",
      "state": "ok"
     },
     "char.delphine_moore": {
      "cash": 4125,
-     "affordable": "30/33",
+     "affordable": "49/52",
      "next": "showroom.coupe $7800",
      "state": "ok"
     },
     "char.nick_varelas": {
      "cash": 4785,
-     "affordable": "30/33",
+     "affordable": "47/51",
      "next": "showroom.coupe $7800",
      "state": "ok"
     }

@@ -2,6 +2,7 @@ import { Emitter } from '../core/events';
 import type { Rng } from '../core/rng';
 import type { CrimeKind } from '../police/crime';
 import { plateFor } from '../appearance';
+import { TUNE } from '../tuning';
 
 /**
  * Stealing cars, 1974: no immobilisers (CORE_SYSTEMS §5). Gameplay keeps a record per car it cares
@@ -20,6 +21,18 @@ import { plateFor } from '../appearance';
  * or the report cools.
  */
 export type EntryMethod = 'unlocked' | 'keys' | 'slimjim' | 'smash' | 'hotwire' | 'carjack';
+/** a carjacked driver: hands up and out (a witness who reports once you're gone), runs, runs for a call box, or fights */
+export type Reaction = 'comply' | 'flee' | 'callbox' | 'fight';
+/**
+ * How a driver takes it. A gun in his face: most comply or run, a very few with real nerve still swing. Bare hands:
+ * a nervy driver fights for his car. `nerve` 0..1 (sim's ped nerve), `intimidation` adds to the gun (a lead's menace).
+ */
+export function carjackOdds(armed: boolean, nerve = 0.5, intimidation = 0): Record<Reaction, number> {
+  const fight = armed ? Math.max(0, 0.02 + 0.1 * nerve - 0.05 * intimidation) : Math.max(0.03, 0.1 + 0.4 * nerve - 0.1 * intimidation);
+  const comply = armed ? 0.5 + 0.2 * intimidation - 0.15 * nerve : 0.15;
+  const rest = Math.max(0, 1 - fight - comply);
+  return { fight, comply, flee: rest * 0.55, callbox: rest * 0.45 };
+}
 export interface CarRecord {
   id: string; vclass: string; colour: string; condition: number;
   owner: string;                 // 'npc' or a lead id
@@ -33,7 +46,7 @@ export interface Entry { ok: boolean; seconds: number; noise: number; crimes: Cr
 export interface TheftEvents extends Record<string, unknown> {
   stolen: { car: string; by: string; method: EntryMethod; at: [number, number] };
   ownerReport: { car: string; plate: string; colour: string; vclass: string; at: [number, number]; sawDriver: boolean };
-  driverReacts: { car: string; driver: string; reaction: 'fight' | 'flee' | 'callbox' };
+  driverReacts: { car: string; driver: string; reaction: Reaction };
 }
 
 export const ENTRY: Record<EntryMethod, { seconds: number; noise: number; crimes: CrimeKind[] }> = {
@@ -48,6 +61,8 @@ export const DISCOVER_MIN = 10 * 60, DISCOVER_MAX = 60 * 60; // game seconds bef
 
 export class Cars extends Emitter<TheftEvents> {
   readonly cars = new Map<string, CarRecord>();
+  /** cars whose hot-wire stalled (the retry is quicker) */
+  private readonly stalled = new Set<string>();
   time = 0;
   constructor(private rng: Rng) { super(); }
 
@@ -71,7 +86,7 @@ export class Cars extends Emitter<TheftEvents> {
    * Attempt an entry. `lockMul` is the lead's skills.lockTime (Teddy ≈ 0.9, Nick ≈ 1.4); `tempF` makes
    * hot-wiring stall. Returns time taken, noise radius and crimes the caller reports through police.
    */
-  enter(id: string, lead: string, method: EntryMethod, o: { lockMul?: number; tempF?: number; timing?: number } = {}): Entry {
+  enter(id: string, lead: string, method: EntryMethod, o: { lockMul?: number; tempF?: number; timing?: number; armed?: boolean; nerve?: number; intimidation?: number } = {}): Entry {
     const c = this.cars.get(id);
     const no: Entry = { ok: false, seconds: 0, noise: 0, crimes: [], needsHotwire: false };
     if (!c || !this.methods(id, lead).includes(method) && method !== 'hotwire') return no;
@@ -87,11 +102,16 @@ export class Cars extends Emitter<TheftEvents> {
     if (method === 'hotwire') {
       if (c.keysIn || own) return { ok: true, seconds: 0, noise: 0, crimes: [], needsHotwire: false };
       const stall = (o.tempF ?? 80) >= 88 && this.rng.chance(0.25);
-      return { ok: !stall, stalled: stall, seconds: spec.seconds * lm, noise: spec.noise, crimes: [], needsHotwire: stall };
+      // a retry after a stall is quicker: the wires are already stripped and under your hand
+      const secs = spec.seconds * lm * TUNE.hotwire * (this.stalled.has(id) ? 0.5 : 1);
+      if (stall) this.stalled.add(id); else this.stalled.delete(id);
+      return { ok: !stall, stalled: stall, seconds: secs, noise: spec.noise, crimes: [], needsHotwire: stall };
     }
-    let reaction: 'fight' | 'flee' | 'callbox' | null = null;
+    let reaction: Reaction | null = null;
     if (method === 'carjack' && c.driver) {
-      const roll = this.rng.next(); reaction = roll < 0.2 ? 'fight' : roll < 0.6 ? 'flee' : 'callbox';
+      const odds = carjackOdds(!!o.armed, o.nerve ?? 0.5, o.intimidation ?? 0);
+      let roll = this.rng.next(); reaction = 'callbox';
+      for (const k of ['fight', 'comply', 'flee', 'callbox'] as Reaction[]) { roll -= odds[k]; if (roll < 0) { reaction = k; break; } }
       this.emit('driverReacts', { car: id, driver: c.driver, reaction });
       c.driver = null;
     }

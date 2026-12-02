@@ -1,0 +1,289 @@
+{
+ "parked": [
+  {
+   "lead": "teddy",
+   "lockMul": 0.9,
+   "how": "slimjim",
+   "tempF": 72,
+   "medianSecs": 7.2,
+   "p90Secs": 7.2,
+   "slimjimTries": 1.1,
+   "stallsPerTheft": 0,
+   "noiseM": 4
+  },
+  {
+   "lead": "teddy",
+   "lockMul": 0.9,
+   "how": "smash",
+   "tempF": 72,
+   "medianSecs": 4.9,
+   "p90Secs": 4.9,
+   "slimjimTries": 0,
+   "stallsPerTheft": 0,
+   "noiseM": 40
+  },
+  {
+   "lead": "teddy",
+   "lockMul": 0.9,
+   "how": "slimjim",
+   "tempF": 92,
+   "medianSecs": 7.2,
+   "p90Secs": 9.9,
+   "slimjimTries": 1.11,
+   "stallsPerTheft": 0.34,
+   "noiseM": 4
+  },
+  {
+   "lead": "teddy",
+   "lockMul": 0.9,
+   "how": "smash",
+   "tempF": 92,
+   "medianSecs": 4.9,
+   "p90Secs": 7.2,
+   "slimjimTries": 0,
+   "stallsPerTheft": 0.34,
+   "noiseM": 40
+  },
+  {
+   "lead": "delphine",
+   "lockMul": 1.2,
+   "how": "slimjim",
+   "tempF": 72,
+   "medianSecs": 9.6,
+   "p90Secs": 13.2,
+   "slimjimTries": 1.28,
+   "stallsPerTheft": 0,
+   "noiseM": 4
+  },
+  {
+   "lead": "delphine",
+   "lockMul": 1.2,
+   "how": "smash",
+   "tempF": 72,
+   "medianSecs": 6.4,
+   "p90Secs": 6.4,
+   "slimjimTries": 0,
+   "stallsPerTheft": 0,
+   "noiseM": 40
+  },
+  {
+   "lead": "delphine",
+   "lockMul": 1.2,
+   "how": "slimjim",
+   "tempF": 92,
+   "medianSecs": 9.6,
+   "p90Secs": 16.2,
+   "slimjimTries": 1.25,
+   "stallsPerTheft": 0.34,
+   "noiseM": 4
+  },
+  {
+   "lead": "delphine",
+   "lockMul": 1.2,
+   "how": "smash",
+   "tempF": 92,
+   "medianSecs": 6.4,
+   "p90Secs": 9.4,
+   "slimjimTries": 0,
+   "stallsPerTheft": 0.34,
+   "noiseM": 40
+  },
+  {
+   "lead": "nick",
+   "lockMul": 1.4,
+   "how": "slimjim",
+   "tempF": 72,
+   "medianSecs": 11.2,
+   "p90Secs": 15.4,
+   "slimjimTries": 1.39,
+   "stallsPerTheft": 0,
+   "noiseM": 4
+  },
+  {
+   "lead": "nick",
+   "lockMul": 1.4,
+   "how": "smash",
+   "tempF": 72,
+   "medianSecs": 7.4,
+   "p90Secs": 7.4,
+   "slimjimTries": 0,
+   "stallsPerTheft": 0,
+   "noiseM": 40
+  },
+  {
+   "lead": "nick",
+   "lockMul": 1.4,
+   "how": "slimjim",
+   "tempF": 92,
+   "medianSecs": 11.2,
+   "p90Secs": 19.6,
+   "slimjimTries": 1.4,
+   "stallsPerTheft": 0.34,
+   "noiseM": 4
+  },
+  {
+   "lead": "nick",
+   "lockMul": 1.4,
+   "how": "smash",
+   "tempF": 92,
+   "medianSecs": 7.4,
+   "p90Secs": 10.9,
+   "slimjimTries": 0,
+   "stallsPerTheft": 0.34,
+   "noiseM": 40
+  }
+ ],
+ "carjack": [
+  {
+   "armed": true,
+   "nerve": 0.2,
+   "menace": 0,
+   "fight": 0.04,
+   "comply": 0.47,
+   "flee": 0.27,
+   "callbox": 0.22
+  },
+  {
+   "armed": true,
+   "nerve": 0.2,
+   "menace": 0.5,
+   "fight": 0.02,
+   "comply": 0.57,
+   "flee": 0.23,
+   "callbox": 0.19
+  },
+  {
+   "armed": true,
+   "nerve": 0.5,
+   "menace": 0,
+   "fight": 0.07,
+   "comply": 0.42,
+   "flee": 0.28,
+   "callbox": 0.23
+  },
+  {
+   "armed": true,
+   "nerve": 0.5,
+   "menace": 0.5,
+   "fight": 0.05,
+   "comply": 0.53,
+   "flee": 0.24,
+   "callbox": 0.19
+  },
+  {
+   "armed": true,
+   "nerve": 0.9,
+   "menace": 0,
+   "fight": 0.11,
+   "comply": 0.36,
+   "flee": 0.29,
+   "callbox": 0.24
+  },
+  {
+   "armed": true,
+   "nerve": 0.9,
+   "menace": 0.5,
+   "fight": 0.09,
+   "comply": 0.46,
+   "flee": 0.25,
+   "callbox": 0.2
+  },
+  {
+   "armed": false,
+   "nerve": 0.2,
+   "menace": 0,
+   "fight": 0.18,
+   "comply": 0.15,
+   "flee": 0.37,
+   "callbox": 0.3
+  },
+  {
+   "armed": false,
+   "nerve": 0.2,
+   "menace": 0.5,
+   "fight": 0.13,
+   "comply": 0.15,
+   "flee": 0.4,
+   "callbox": 0.32
+  },
+  {
+   "armed": false,
+   "nerve": 0.5,
+   "menace": 0,
+   "fight": 0.3,
+   "comply": 0.15,
+   "flee": 0.3,
+   "callbox": 0.25
+  },
+  {
+   "armed": false,
+   "nerve": 0.5,
+   "menace": 0.5,
+   "fight": 0.25,
+   "comply": 0.15,
+   "flee": 0.33,
+   "callbox": 0.27
+  },
+  {
+   "armed": false,
+   "nerve": 0.9,
+   "menace": 0,
+   "fight": 0.46,
+   "comply": 0.15,
+   "flee": 0.21,
+   "callbox": 0.18
+  },
+  {
+   "armed": false,
+   "nerve": 0.9,
+   "menace": 0.5,
+   "fight": 0.41,
+   "comply": 0.15,
+   "flee": 0.24,
+   "callbox": 0.2
+  }
+ ],
+ "entry": {
+  "unlocked": {
+   "seconds": 0,
+   "noise": 0,
+   "crimes": [
+    "theft"
+   ]
+  },
+  "keys": {
+   "seconds": 0,
+   "noise": 0,
+   "crimes": [
+    "theft"
+   ]
+  },
+  "slimjim": {
+   "seconds": 3,
+   "noise": 4,
+   "crimes": [
+    "theft"
+   ]
+  },
+  "smash": {
+   "seconds": 0.4,
+   "noise": 40,
+   "crimes": [
+    "theft",
+    "vandalism"
+   ]
+  },
+  "hotwire": {
+   "seconds": 5,
+   "noise": 6,
+   "crimes": []
+  },
+  "carjack": {
+   "seconds": 1.2,
+   "noise": 25,
+   "crimes": [
+    "carjack"
+   ]
+  }
+ }
+}

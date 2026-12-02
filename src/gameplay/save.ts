@@ -40,6 +40,13 @@ export interface SaveV3 {
   book?: unknown;
   questStates?: unknown;
   deferred?: unknown;
+  /** clothing pieces owned, tailoring orders, and the looks composed from them (outfits) */
+  closet?: unknown;
+  looks?: unknown;
+  /** pistol permit applications pending and refused */
+  permits?: unknown;
+  /** luxury goods owned (non-outfit) and each lead's tenancy on the home ladder */
+  luxury?: unknown;
   /** bodies left lying, carried or in trunks; discoverAt is seconds remaining (-1 = never by passers-by) */
   bodies?: unknown;
   activeLead?: string;

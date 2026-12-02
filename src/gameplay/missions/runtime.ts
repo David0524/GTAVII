@@ -31,3 +31,66 @@ export function rotate<T>(pool: readonly T[], visit: number): { item: T; index: 
   const index = Math.min(Math.max(0, Math.floor(visit)), pool.length - 1);
   return { item: pool[index], index, repeat: visit >= pool.length };
 }
+
+/**
+ * Mid-objective checkpoints (the mission audit, 2026-12-02: 17/32 missions replayed > 2 min after a fail, nearly
+ * all inside one long tail, chase, escort or getaway). Every AUTO_CHECKPOINT.everySec of such an objective, when it's
+ * safe (the target in reach, the player not badly hurt), the runtime saves where things stand: the player, the
+ * target, the heat, the elapsed time and the party state (the caller's snapshot, e.g. gameplay's serialize()).
+ * A retry resumes there. `seenDialogue` lets a retry skip lines already heard (GTA V's retry). Pure and serialisable.
+ */
+export const AUTO_CHECKPOINT = { everySec: 90, minHp: 0.3, reachFrac: 0.8 } as const;
+export interface ObjectiveLike { id: string; type: string; getaway?: unknown; keepWithinM?: number; breakDistanceM?: number; catchDistanceM?: number; [k: string]: unknown }
+export interface CheckpointPose {
+  player: { x: number; z: number; yaw?: number; vehicle?: string | null };
+  target?: { id: string; x: number; z: number; yaw?: number; speed?: number } | null;
+  heat: number;
+  /** player health 0..1 (no save when badly hurt: resuming half-dead isn't a checkpoint) */
+  hpFrac?: number;
+  /** the target's distance (m), checked against the objective's keepWithinM (no save while you're losing him) */
+  targetDist?: number;
+}
+export interface MidCheckpoint extends CheckpointPose { objective: string; elapsed: number; party: unknown }
+
+/** Which objectives get automatic mid-checkpoints: tails, chases, escorts and getaways. */
+export function autoCheckpointable(o: ObjectiveLike) { return o.type === 'follow' || o.type === 'chase' || o.type === 'escort' || (o.type === 'deliver' && !!o.getaway) || o.type === 'evade'; }
+/** Is this a safe moment to save? (pure: the caller supplies the pose) */
+export function safeToSave(o: ObjectiveLike, pose: CheckpointPose) {
+  if ((pose.hpFrac ?? 1) < AUTO_CHECKPOINT.minHp) return false;
+  const limit = o.keepWithinM ?? (o.type === 'follow' || o.type === 'escort' ? 60 : undefined);
+  if (limit && pose.targetDist !== undefined && pose.targetDist > limit * AUTO_CHECKPOINT.reachFrac) return false;
+  return true;
+}
+
+export class RetryState {
+  mid: MidCheckpoint | null = null;
+  readonly seen = new Set<string>();
+  retrying = false;
+  private objective: string | null = null;
+  private lastAt = 0;
+  /** an objective starts (or a scripted checkpoint is reached): the clock for mid-checkpoints restarts */
+  begin(objective: string) { if (this.objective !== objective) { this.objective = objective; this.lastAt = 0; if (this.mid && this.mid.objective !== objective) this.mid = null; } }
+  /**
+   * Call every frame (or second) during an objective with its elapsed seconds. Returns the new checkpoint when one is
+   * saved. `party` is called only then (it may be expensive: gameplay's serialize()).
+   */
+  autoCheckpoint(o: ObjectiveLike, elapsed: number, pose: () => CheckpointPose, party: () => unknown = () => null): MidCheckpoint | null {
+    this.begin(o.id);
+    if (!autoCheckpointable(o) || elapsed - this.lastAt < AUTO_CHECKPOINT.everySec) return null;
+    const p = pose();
+    if (!safeToSave(o, p)) return null; // try again next tick
+    this.lastAt = elapsed;
+    this.mid = { ...JSON.parse(JSON.stringify(p)), objective: o.id, elapsed, party: JSON.parse(JSON.stringify(party() ?? null)) };
+    return this.mid;
+  }
+  /** A fail: resume from the mid-checkpoint if this objective has one (null = the scripted checkpoint). */
+  retry(): MidCheckpoint | null { this.retrying = true; if (this.mid) this.lastAt = this.mid.elapsed; return this.mid; }
+  /** a line was heard (dialogue ids or line ids) */
+  heard(id: string) { this.seen.add(id); }
+  /** On a retry, skip lines already heard. */
+  skip(id: string) { return this.retrying && this.seen.has(id); }
+  /** the mission passed or was abandoned */
+  clear() { this.mid = null; this.seen.clear(); this.retrying = false; this.objective = null; this.lastAt = 0; }
+  serialize() { return { mid: this.mid, seen: [...this.seen], retrying: this.retrying, objective: this.objective, lastAt: this.lastAt }; }
+  restore(d: Partial<ReturnType<RetryState['serialize']>> | undefined) { if (!d) return; this.mid = d.mid ?? null; this.seen.clear(); for (const s of d.seen ?? []) this.seen.add(s); this.retrying = !!d.retrying; this.objective = d.objective ?? null; this.lastAt = d.lastAt ?? 0; }
+}

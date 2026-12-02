@@ -93,3 +93,34 @@ test("body shop respray: your own car or the one you're driving hot; a quick coa
   assert.ok(Math.abs(c.condition - Math.min(1, before + 0.1)) < 1e-9, 'a proper job lifts the condition');
   assert.ok(r.events.some((x) => x.type === 'notice' && x.e.kind === 'respray'));
 });
+
+test("car work: one job per slot on your own car, effects multiply for the engine, vehicles' mod list slots in", () => {
+  const r = rig(); const T = 'char.teddy_arce'; r.g.inv.ensure(T).money = 1000000;
+  const id = r.g.ownership.buyNew(T, 'showroom.coupe');
+  assert.ok(id, 'bought new');
+  assert.ok(r.g.carModsView(id!).length >= 3);
+  assert.equal(r.g.installMod(id!, 'mod.tune_up'), 'installed');
+  assert.equal(r.g.installMod(id!, 'mod.tune_up'), 'installed_already');
+  assert.equal(r.g.installMod(id!, 'mod.reinforced_bumpers'), 'installed');
+  assert.deepEqual(r.g.carEffects(id!), { accel: 1.05, topSpeed: 1.02, crashDamage: 0.75 });
+  r.g.addCarMods([{ id: 'mod.v8_rebuild', name: 'Engine rebuild', price: 60000, slot: 'engine', effects: { accel: 1.15, topSpeed: 1.08 } }]);
+  assert.equal(r.g.installMod(id!, 'mod.v8_rebuild'), 'installed');
+  assert.equal(r.g.carEffects(id!).accel, 1.15, 'the rebuild replaced the tune-up (same slot)');
+  assert.equal(r.g.installMod('sedan_nobody', 'mod.tune_up'), 'not_yours');
+});
+
+import { carjackOdds, Cars } from '../cars/theft';
+import { Rng as R2 } from '../core/rng';
+test('carjacked drivers: a gun gets compliance, bare hands get a fight from a nervy one; a stalled hot-wire retries in half the time', () => {
+  const armed = carjackOdds(true, 0.5), bare = carjackOdds(false, 0.9), meek = carjackOdds(false, 0.2);
+  for (const o of [armed, bare, meek]) assert.ok(Math.abs(Object.values(o).reduce((a, b) => a + b, 0) - 1) < 1e-9, 'a distribution');
+  assert.ok(armed.comply > 0.35 && armed.fight < 0.1);
+  assert.ok(bare.fight > 0.4 && meek.fight < bare.fight);
+  // through Cars.enter: over many drivers, armed carjacks see far fewer fights
+  const count = (isArmed: boolean) => { let f = 0; for (let i = 0; i < 400; i++) { const c = new Cars(new R2(i)); c.add({ id: 'c', vclass: 'sedan', colour: 'tan', driver: 'ped:1' } as never); let got = ''; c.on('driverReacts', (e) => (got = e.reaction)); c.enter('c', 'char.teddy_arce', 'carjack', { armed: isArmed, nerve: 0.6 }); if (got === 'fight') f++; } return f; };
+  assert.ok(count(true) * 3 < count(false));
+  // the stall retry
+  let first = 0, retry = 0;
+  for (let i = 0; i < 200 && !retry; i++) { const c = new Cars(new R2(i)); c.add({ id: 'c', vclass: 'sedan', colour: 'tan', locked: false, keysIn: false }); const a = c.enter('c', 'char.teddy_arce', 'hotwire', { tempF: 95 }); if (a.stalled) { first = a.seconds; retry = c.enter('c', 'char.teddy_arce', 'hotwire', { tempF: 95 }).seconds; } }
+  assert.ok(retry > 0 && Math.abs(retry - first / 2) < 1e-9, `${first} → ${retry}`);
+});

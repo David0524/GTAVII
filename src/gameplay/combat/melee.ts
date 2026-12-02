@@ -14,6 +14,8 @@ import type { Region } from '../health/Health';
  *    lead's parryWindow before the hit lands (attacker staggers; your next light hit is a ×2 counter),
  *    DODGE with invulnerability frames.
  *  - Poise: hits drain it; at 0 you stagger; a heavy hit on a staggered fighter knocks them down.
+ *  - Combos: lights that land in rhythm chain (COMBO): the second winds up 15% faster, the third is a finisher
+ *    (×1.6 damage, ×2 poise, a real push that can slam them into what's behind). Miss the rhythm and it resets.
  *  - Environmental shove: a grappled or shoved fighter who meets a wall, car, hydrant or booth within
  *    1.3 m behind them is slammed into it (extra damage, longer stagger, and the prop takes the hit).
  */
@@ -30,6 +32,8 @@ export const ATTACKS: Record<AttackKind, AttackSpec> = {
 /** NPC windups are stretched and padded so a human (≈ 0.25 s reaction on a phone) can see one coming and parry it. */
 export const NPC_TELEGRAPH = 1.2, NPC_TELEGRAPH_ADD = 0.22;
 const DODGE_TIME = 0.45, DODGE_COOLDOWN = 0.6, DODGE_DIST = 2.2;
+/** the light-punch string: the window after a landed punch to throw the next, and what the steps do */
+export const COMBO = { window: 0.45, step2Windup: 0.85, finisher: { damage: 1.6, poise: 2, push: 3 }, slamReach: 1.1 } as const;
 const STAGGER = 0.6, PARRY_STAGGER = 0.85, KNOCKDOWN = 1.3, POISE_MAX = 100, POISE_REGEN = 30, COUNTER_WINDOW = 0.9;
 
 export interface FighterProfile { damage: number; speed: number; parryWindow: number; dodgeIframes: number; npc: boolean }
@@ -39,9 +43,11 @@ export interface Fighter {
   state: FighterState; t: number; attack: AttackKind | null; hitDone: boolean;
   blocking: boolean; blockStart: number; poise: number; dodgeCd: number; counter: number;
   grappleWith: string | null; team: string; breaksLeft: number; stunFor: number;
+  /** light-punch string: 0 opener, 1 follow-up, 2 finisher; `chainUntil` is the rhythm window */
+  chain: number; chainUntil: number;
 }
 
-export interface MeleeHit { attacker: string; target: string; kind: AttackKind; damage: number; region: Region; blocked: boolean; counter: boolean; bleed: number; push: [number, number] }
+export interface MeleeHit { attacker: string; target: string; kind: AttackKind; damage: number; region: Region; blocked: boolean; counter: boolean; bleed: number; push: [number, number]; /** the light string's step (0..2) */ combo?: number }
 export interface MeleeEvents extends Record<string, unknown> {
   windup: { id: string; kind: AttackKind; duration: number };
   hit: MeleeHit;
@@ -66,7 +72,7 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
   add(id: string, o: { pos: V3; yaw: number; weapon: WeaponDef; profile: FighterProfile; team: string; radius?: number }): Fighter {
     const f: Fighter = {
       id, pos: o.pos, yaw: o.yaw, radius: o.radius ?? 0.35, weapon: o.weapon, profile: o.profile, state: 'idle', t: 0, attack: null, hitDone: false,
-      blocking: false, blockStart: -1, poise: POISE_MAX, dodgeCd: 0, counter: 0, grappleWith: null, team: o.team, breaksLeft: o.weapon.melee?.breaks ?? Infinity, stunFor: 0,
+      blocking: false, blockStart: -1, poise: POISE_MAX, dodgeCd: 0, counter: 0, grappleWith: null, team: o.team, breaksLeft: o.weapon.melee?.breaks ?? Infinity, stunFor: 0, chain: 0, chainUntil: -1,
     };
     this.fighters.set(id, f);
     return f;
@@ -78,7 +84,8 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
   private phase(f: Fighter): AttackSpec & { windup: number } {
     const a = ATTACKS[f.attack ?? 'light'];
     const sp = (f.weapon.melee?.speed ?? 1) * f.profile.speed;
-    const windup = f.profile.npc ? (a.windup * NPC_TELEGRAPH) / sp + NPC_TELEGRAPH_ADD : a.windup / sp;
+    const quick = f.attack === 'light' && f.chain === 1 ? COMBO.step2Windup : 1; // the follow-up comes faster
+    const windup = f.profile.npc ? (a.windup * quick * NPC_TELEGRAPH) / sp + NPC_TELEGRAPH_ADD : (a.windup * quick) / sp;
     return { ...a, windup, recover: a.recover / sp };
   }
 
@@ -87,6 +94,8 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
     const f = this.fighters.get(id);
     if (!f || !this.canAct(f) || f.grappleWith) return false;
     f.blocking = false;
+    // in rhythm, a light continues the string; anything else (or a late press) starts over
+    f.chain = kind === 'light' && this.time <= f.chainUntil ? Math.min(2, f.chain + 1) : 0;
     f.state = 'windup'; f.t = 0; f.attack = kind; f.hitDone = false;
     this.emit('windup', { id, kind, duration: this.phase(f).windup });
     return true;
@@ -214,7 +223,9 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
       const fx = t.pos[0] - f.pos[0], fz = t.pos[2] - f.pos[2], L = Math.hypot(fx, fz) || 1;
       const push: [number, number] = [(fx / L) * spec.push, (fz / L) * spec.push];
       const base = (kind === 'heavy' ? f.weapon.melee?.heavy : kind === 'kick' ? 12 : f.weapon.melee?.light) ?? f.weapon.damage;
-      let dmg = base * f.profile.damage;
+      const finisher = kind === 'light' && f.chain === 2;
+      let dmg = base * f.profile.damage * (finisher ? COMBO.finisher.damage : 1);
+      if (finisher) { push[0] *= COMBO.finisher.push; push[1] *= COMBO.finisher.push; }
       const counter = f.counter > 0 && kind === 'light';
       if (counter) { dmg *= 2; f.counter = 0; }
       if (t.blocking) {
@@ -225,10 +236,12 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
           this.applyHit(f, t, kind, dmg * 0.35, 'arm_l', push, true);
         } else this.applyHit(f, t, kind, dmg * 0.2, 'arm_r', [push[0] * 0.3, push[1] * 0.3], true);
       } else {
-        this.applyHit(f, t, kind, dmg, pickRegion(this.rng, spec.regions), push, false, counter);
-        // a shove into a surface (kicks)
-        if (kind === 'kick') {
-          const s = this.surfaceBehind(t, fx / L, fz / L, 1.3);
+        this.applyHit(f, t, kind, dmg, pickRegion(this.rng, spec.regions), push, false, counter, finisher ? COMBO.finisher.poise : 1, kind === 'light' ? f.chain : undefined);
+        // the string continues if the next press comes in rhythm
+        if (kind === 'light') f.chainUntil = finisher ? -1 : this.time + this.phase(f).active + this.phase(f).recover + COMBO.window;
+        // driven into what's behind them: a kick, a heavy, or the combo's finisher
+        if (kind === 'kick' || kind === 'heavy' || finisher) {
+          const s = this.surfaceBehind(t, fx / L, fz / L, kind === 'kick' ? 1.3 : COMBO.slamReach);
           if (s) { const sd = 16 * f.profile.damage; this.emit('slam', { attacker: f.id, target: t.id, surface: s, damage: sd }); this.applyHit(f, t, 'heavy', sd, 'torso', [0, 0], false); }
         }
       }
@@ -237,10 +250,10 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
     if (!any) this.emit('whiff', { id: f.id, kind });
   }
 
-  private applyHit(f: Fighter, t: Fighter, kind: AttackKind, damage: number, region: Region, push: [number, number], blocked: boolean, counter = false) {
+  private applyHit(f: Fighter, t: Fighter, kind: AttackKind, damage: number, region: Region, push: [number, number], blocked: boolean, counter = false, poiseMul = 1, combo?: number) {
     const spec = ATTACKS[kind];
     const bleed = blocked ? 0 : f.weapon.melee?.bleed ?? 0;
-    this.emit('hit', { attacker: f.id, target: t.id, kind, damage, region, blocked, counter, bleed, push });
+    this.emit('hit', { attacker: f.id, target: t.id, kind, damage, region, blocked, counter, bleed, push, ...(combo !== undefined ? { combo } : {}) });
     if (push[0] || push[1]) this.emit('push', { id: t.id, dx: push[0], dz: push[1] });
     // weapon wear (bottles)
     if (f.breaksLeft !== Infinity && !blocked) {
@@ -251,7 +264,7 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
     // a hit interrupts the target's windup (trading blows rewards the faster attack)
     if (!blocked && t.state === 'windup') { t.state = 'idle'; t.attack = null; }
     const wasStaggered = t.state === 'stagger';
-    t.poise -= spec.poise * (blocked ? 0.5 : 1) * (counter ? 1.5 : 1);
+    t.poise -= spec.poise * (blocked ? 0.5 : 1) * (counter ? 1.5 : 1) * poiseMul;
     if (!blocked && kind === 'heavy' && wasStaggered) this.knockdown(t, f.id);
     else if (t.poise <= 0) this.stagger(t, STAGGER);
   }

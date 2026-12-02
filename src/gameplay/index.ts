@@ -13,7 +13,7 @@ import { Rng } from './core/rng';
 import { norm, wrapAngle, type V3 } from './core/vec';
 import type { WorldQuery } from './core/world';
 import { DEFAULT_CONTENT } from './data/defaults';
-import type { GameplayContent, ItemDef, ShopDef, WeaponDef } from './data/schema';
+import type { GameplayContent, GarmentDef, ItemDef, OutfitDef, ShopDef, WeaponDef } from './data/schema';
 import { HealthSystem, pedestrianImpactDamage, occupantImpactDamage, fallDamage, type DamageType, type Region } from './health/Health';
 import { Registry } from './items/registry';
 import { Inventory } from './items/inventory';
@@ -71,6 +71,11 @@ import { Bodies, discoveryDelay, type Body } from './police/bodies';
 import { loadVendorMenus, MONTE, Monte, SHINE, Vendors, VENDOR_KINDS, type MonteDeal, type VendorKind, type VendorMenus } from './economy/vendors';
 import { allowed as moveAllowed, locomotion as moveLocomotion, landing, bargeChance, tackleChance, TACKLE, BARGE_SECONDS, DOORS, LADDER_PER_M, STAMINA_COST, TURNSTILE, type Carrying, type DoorKind, type MoveAction, type MoverState } from './player/movement';
 import { Economy, POOL_RATING } from './economy';
+import { Closet, type GoodsRecord } from './items/clothing';
+import { RetryState, type CheckpointPose, type MidCheckpoint, type ObjectiveLike } from './missions/runtime';
+import { Brands, receipt } from './data/brands';
+import { loadLuxury, periodCost, periodDays, EVICT_AFTER, type HomeDef, type LandlordLines, type LuxGood, type Tenancy } from './economy/luxury';
+import { PERMIT_FLAG } from './data/narrativeAdapter';
 import { Arcade } from './arcade';
 import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
 import { TUNE, SessionRecorder } from './tuning';
@@ -91,6 +96,10 @@ export const BARBER: Record<string, number> = { 'clean-shaven': 150, moustache: 
 export const DRIVEBY_ARC = [Math.PI / 6, (5 * Math.PI) / 6] as const, DRIVEBY_SPREAD = 1.6;
 /** Seconds before an unanswered radio check turns into an officer-down report. */
 export const RADIO_SILENCE = 45;
+/** damage at which a hit plays the heavy reaction (knockback, knee drop) */
+export const HEAVY_HIT = 40;
+/** the pistol permit: fee (cents) and the investigation (game days) */
+export const PERMIT_FEE = 2000, PERMIT_DAYS = 14, PERMIT_LOOKBACK_DAYS = 90;
 /** body-shop respray prices (cents): a quick coat or a proper job */
 export const RESPRAY = { quick: 6000, quality: 18000 } as const;
 /** the most a bar-table game of pool takes without a mission's market behind it ($50) */
@@ -152,6 +161,8 @@ export class Gameplay {
   readonly witnesses: Witnesses;
   readonly policeSys: Police;
   readonly outcomes: Outcomes;
+  /** clothing by the piece: the catalogue, what each lead owns, tailoring orders (items/clothing.ts) */
+  readonly closet: Closet;
   /** playtest numbers for the tuning panel (tuning.ts): stealth, aim, police, outcomes */
   readonly session: SessionRecorder;
   private lastLock: string | null = null;
@@ -222,6 +233,10 @@ export class Gameplay {
     this.world = new BoxWorld();
     this.inv = new Inventory(this.reg);
     this.shops = new Shops(this.reg, this.inv);
+    this.closet = new Closet([...this.reg.garments.values()]);
+    this.closet.seedDefaults();
+    for (const c of ((opts.content as any).clothing ?? []) as { shop: string; sells: string[] }[]) this.closet.addShopStrings(c.shop, c.sells);
+    this.pendingContent = { luxury: (opts.content as any).luxury, brands: (opts.content as any).brands };
     this.shops.flag = (f) => this.flags.has(f);
     this.wardrobe = new Wardrobe(this.reg, this.inv);
     this.phones = new Phones(this.inv);
@@ -233,7 +248,7 @@ export class Gameplay {
     // crimes from economy activities go through the same witness system as everything else
     this.arcade = new Arcade((lead, c) => this.inv.spend(lead, c, 'arcade'), () => this.clock.clock.day);
     this.economy = new Economy({ inv: this.inv, time: this.clock, crime: (kind, o) => { this.crime(kind, o); }, rng: this.rng, flags: (f) => this.flags.has(f) });
-    this.clock.on('timeAdvanced', (e) => { this.ownership.advance(e.fromDay, e.fromMinutes, e.toDay, e.toMinutes); this.ownership.restockWeek(Math.floor(e.toDay / 7)); });
+    this.clock.on('timeAdvanced', (e) => { this.ownership.advance(e.fromDay, e.fromMinutes, e.toDay, e.toMinutes); this.ownership.restockWeek(Math.floor(e.toDay / 7)); if (e.toDay > e.fromDay) this.chargeRent(); });
     this.port = this.nullPort();
     this.policeSys = new Police(this.reg.precincts, this.world, this.rng);
     this.policeSys.bribeSkill = (id) => (id === this.player?.id ? this.reg.leads.get(this.player.lead)?.bribeSkill ?? 0 : 0);
@@ -249,6 +264,7 @@ export class Gameplay {
     this.policeSys.gameMinutes = () => this.clock.clock.day * 1440 + this.clock.clock.minutes;
     this.policeSys.priorsOf = (perp, pct) => (perp === this.player?.id ? this.outcomes.priors(this.player.lead, pct) : 0);
     this.wire();
+    this.loadPendingContent();
   }
 
   // ------------------------------------------------------------------ contract: events
@@ -465,10 +481,33 @@ export class Gameplay {
     if (!this.pc.cover && !this.canMove('cover').ok) return null;
     if (this.pc.cover) { this.cover.release(this.player.id); this.pc.cover = null; this.pc.peek = false; return null; }
     const p = this.player.position();
-    const c = this.cover.near(p[0], p[2], moveDir);
+    const c = this.cover.near(p[0], p[2], moveDir, undefined, this.playerThreat());
     if (c) { this.cover.claim(c, this.player.id); this.pc.cover = c; }
     return c;
   }
+  /** the nearest hostile who knows you're there (alerted or fighting): what cover should face */
+  playerThreat(): [number, number] | null {
+    const p = this.player?.position(); if (!p) return null;
+    let best: [number, number] | null = null, bd = Infinity;
+    for (const a of this.ai.agents.values()) {
+      if (a.state === 'idle' || a.state === 'dead' || a.state === 'down' || a.state === 'surrender' || a.state === 'flee' || a.state === 'follow' || a.wounded) continue;
+      const d = Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]); if (d < bd) { bd = d; best = [a.pos[0], a.pos[2]]; }
+    }
+    return best;
+  }
+  /** Slide along the cover face (-1 left, +1 right as you face it). Returns the new point, or null at the end of the face. */
+  coverSlide(side: -1 | 1) { const c = this.pc.cover; if (!c || !this.player) return null; const q = this.cover.slide(c, side); if (q) { this.cover.claim(q, this.player.id); this.pc.cover = q; this.pc.peek = false; } return q; }
+  /** Cover to cover: where a dash in this direction would end up (for the UI marker and the engine's run). Null if nothing shields you there. */
+  coverSwapTarget(dir: MoveDir) { const c = this.pc.cover; const d = dirOf(dir); return c && d ? this.cover.swapTarget(c, d, undefined, this.playerThreat()) : null; }
+  /** Arrived at a swap target (or any free point within reach): take it. */
+  takeCoverAt(pointId: string) {
+    const p = this.player; if (!p) return null;
+    this.cover.rebuild(); const q = this.cover.points.find((x) => x.id === pointId); if (!q || (q.occupant && q.occupant !== p.id)) return null;
+    const pos = p.position(); if (Math.hypot(q.x - pos[0], q.z - pos[2]) > 1.5) return null;
+    this.cover.claim(q, p.id); this.pc.cover = q; this.pc.peek = false; return q;
+  }
+  /** for characters' setCover: low cover crouches and rises over; high cover leans out at its edge (or the side you slid to) */
+  coverState() { const c = this.pc.cover; if (!c) return null; return { height: c.height === 'high' ? 'high' as const : 'low' as const, side: c.edge === -1 ? 'left' as const : 'right' as const, peek: this.pc.peek, blind: this.pc.blind, point: c.id, normal: [c.nx, c.nz] as [number, number] }; }
   setBlindFire(on: boolean) { this.pc.blind = on; }
   surrender(on: boolean) { this.pc.surrendered = on; }
   setContext(c: Partial<Pick<PlayerCombatState, 'vehicle' | 'indoors' | 'subway' | 'atHome' | 'device' | 'assist' | 'speed' | 'sprinting' | 'tempF' | 'raining' | 'unlimitedSprint' | 'vehicleYaw' | 'crouch' | 'indoorsPublic' | 'hiding' | 'fireMode' | 'gyro' | 'carrying' | 'cuffed'>>) { Object.assign(this.pc, c); if (c.gyro) this.pc.assist = 'off'; }
@@ -518,13 +557,207 @@ export class Gameplay {
     if (!this.player) return null;
     const lead = this.player.lead;
     const carried = this.inv.weapons(lead).map((w) => this.reg.weapon(w));
-    return conceal(this.wardrobe.look(lead), carried, this.pc.weapon, this.inv.has(lead, 'item.bag'), this.pc.tempF);
+    const c = conceal(this.wardrobe.look(lead), carried, this.pc.weapon, this.inv.has(lead, 'item.bag'), this.pc.tempF);
+    // lux.suit_summer: tropical worsted; a jacket in August that doesn't show it
+    if (c.heatLook && this.wearingLux('lux.suit_summer')) c.heatLook = false;
+    return c;
   }
   gunState() { if (!this.player) return null; const w = this.reg.weapon(this.pc.weapon); return w.class === 'melee' ? null : this.inv.ensure(this.player.lead).guns.get(w.id) ?? null; }
   /** Custody: how the lead gets out (desk | lawyer | bail by another lead | night). */
   release(how: Release, by?: string) { return this.outcomes.release(how, by); }
   /** The custody screen: each way out with its cost, hours and whether the property comes back. */
   custodyView() { return this.outcomes.custodyView(); }
+  // ------------------------------------------------------------------ car work
+  carModsView(car: string) { return this.ownership.modsView(car); }
+  installMod(car: string, mod: string) { const p = this.player; if (!p) return 'not_yours' as const; const r = this.ownership.install(p.lead, car, mod); if (r === 'installed') this.emit('notice', { kind: 'carWork', car, mod, effects: this.ownership.effects(car) }); return r; }
+  /** multipliers for the engine's vehicle model: accel, topSpeed, handling, crashDamage (1 = stock) */
+  carEffects(car: string) { return this.ownership.effects(car); }
+  addCarMods(list: Parameters<Ownership['addMods']>[0]) { return this.ownership.addMods(list); }
+  // ------------------------------------------------------------------ luxury goods and the home ladder (narrative content/luxury.json)
+  readonly luxGoods = new Map<string, LuxGood>();
+  readonly homes = new Map<string, HomeDef>();
+  /** each home's landlord and their lines on the rent notices (narrative) */
+  readonly landlord = new Map<string, LandlordLines>();
+  /** the landlord says his piece on a rent notice: a desk or phone bark with narrative's line */
+  private landlordSays(home: string, context: 'movedIn' | 'rentPaid' | 'rentMissed' | 'evicted', lead: string) {
+    const l = this.landlord.get(home); const text = l?.lines[context]; if (!l || !text) return;
+    this.emit('bark', { id: `landlord:${home}`, bark: 'landlord', context, speaker: l.speaker, text, lead, phone: context !== 'movedIn' });
+  }
+  /** lead -> owned luxury good ids (non-outfit; outfit goods are clothing pieces) */
+  private readonly luxOwned = new Map<string, Set<string>>();
+  /** lead -> where they live, how, and the rent ledger */
+  readonly tenancy = new Map<string, Tenancy>();
+  /** the mission runtime decides story gates (missions done, act); default reads flags `done:<mission>` and `act.<n>` */
+  homeRequirementMet: (req: HomeDef['requires'], lead: string) => boolean = (req) =>
+    (req.missionsDone ?? []).every((m) => this.flags.has(`done:${m}`) || this.flags.has(m)) && (req.act === undefined || this.flags.has(`act.${req.act}`)) && (req.flags ?? []).every((f) => this.flags.has(f));
+  // ------------------------------------------------------------------ brands (NAMING.md: parodies from narrative's content/brands.json)
+  readonly brands = new Brands();
+  private pendingContent: { luxury?: unknown; brands?: unknown } | null = null;
+  /** narrative's luxury.json and brands.json, when the content path carried them (loaded once the registry is up) */
+  private loadPendingContent() { const c = this.pendingContent; this.pendingContent = null; if (c?.luxury) this.loadLuxury(c.luxury); if (c?.brands) this.loadBrands(c.brands); }
+  /** Load narrative's brands table: shops, items, weapons and sellers named by it take the parody name. Returns warnings. */
+  loadBrands(json: unknown) {
+    const w: string[] = []; this.brands.load(json, (m) => w.push(m));
+    // copy on rename: the registry shares content objects with every other game (and the defaults)
+    // a product keeps its model name: a maker's brand swaps the maker inside it ("Colt X" -> "Colton X"), never the whole name
+    const rename = (name: string, b: { parody: string; real?: string }) => (b.real && name.includes(b.real) ? name.split(b.real).join(b.parody) : name);
+    for (const it of [...this.reg.items.values()]) { const b = this.brands.of(it.id) ?? (it.weapon ? this.brands.of(it.weapon) : null); if (b) { const n = rename(it.name, b); if (n !== it.name) this.reg.items.set(it.id, { ...it, name: n }); } }
+    for (const wd of [...this.reg.weapons.values()]) { const b = this.brands.of(wd.id) ?? this.brands.of(wd.id.replace(/^weapon\./, 'item.')); if (b) { const n = rename(wd.name, b); if (n !== wd.name) this.reg.weapons.set(wd.id, { ...wd, name: n }); } }
+    for (const sh of [...this.reg.shops.values()]) { const b = this.brands.of(sh.id) ?? (sh.at ? this.brands.of(sh.at) : null); if (b) this.reg.shops.set(sh.id, { ...sh, name: b.parody }); }
+    return w;
+  }
+  /** the name a player sees for any gameplay id (shop, seller, item, vendor brand): the parody if the table has one */
+  displayName(id: string, fallback = id) { return this.brands.name(id, fallback); }
+  private emitReceipt(shop: string, lines: { name: string; qty: number; cents: number }[]) {
+    const name = this.displayName(shop, this.reg.shops.get(shop)?.name ?? this.luxSellerName(shop) ?? shop);
+    this.emit('notice', { kind: 'receipt', receipt: receipt(name, shop, lines, this.clock.clock.day, this.clock.clock.minutes) });
+  }
+  private luxSellerName(shop: string) { for (const g of this.luxGoods.values()) if (g.sellerId === shop) return g.seller.split(/[,(]/)[0].trim(); return null; }
+  loadLuxury(json: unknown) {
+    const w: string[] = []; const { goods, homes, landlord } = loadLuxury(json, (m) => w.push(m));
+    for (const [h, l] of Object.entries(landlord)) this.landlord.set(h, l);
+    for (const g of goods) {
+      this.luxGoods.set(g.id, g);
+      if (g.slot === 'outfit') this.closet.addGoods([{ id: g.id, name: g.name, noun: g.noun ?? g.name, price: g.price, tier: g.tier as never, colours: g.colours, shops: [g.sellerId], leads: g.leads, days: g.days }]);
+    }
+    for (const h of homes) this.homes.set(h.id, h);
+    return w;
+  }
+  /** what a seller shows (or everything): price, slot, the hook, whether it's yours and whether it fits */
+  luxuryView(seller?: string) {
+    const lead = this.player?.lead ?? '';
+    return [...this.luxGoods.values()].filter((g) => !seller || g.sellerId === seller).map((g) => ({ id: g.id, name: this.displayName(g.id, g.name), price: g.price, slot: g.slot, seller: this.displayName(g.sellerId, g.seller), sellerId: g.sellerId, hook: g.hook, days: g.days ?? 0, colours: g.colours ?? [], fits: !g.leads?.length || g.leads.includes(lead), owned: this.ownsLux(g.id, lead) }));
+  }
+  /** Buy a luxury good: an outfit good goes through the tailor (colour, days); the rest is yours now and sets the flag `<id>.<lead>` (lux.watch_steel.char.teddy_arce). */
+  buyLuxury(id: string, colour?: string): 'owned' | 'ordered' | 'unknown' | 'doesnt_fit' | 'owned_already' | 'no_money' | 'not_here' | 'no_colour' {
+    const p = this.player, g = this.luxGoods.get(id); if (!p || !g) return 'unknown';
+    if (g.slot === 'outfit') { const r = this.buyPiece(g.sellerId, id, colour ?? g.colours?.[0] ?? this.closet.pieces.get(id)?.colours[0] ?? ''); if (r === 'owned' || r === 'ordered') this.flags.add(`${id}.${p.lead}`); return r; }
+    if (g.leads?.length && !g.leads.includes(p.lead)) return 'doesnt_fit';
+    if (g.requires && !this.flags.has(g.requires)) return 'not_here';
+    if (this.ownsLux(id) || (g.giftOf && this.ownsLux(g.giftOf)) || [...this.luxGoods.values()].some((o) => o.giftOf === id && this.ownsLux(o.id))) return 'owned_already';
+    if (!this.inv.spend(p.lead, g.price, 'luxury')) return 'no_money';
+    const s = this.luxOwned.get(p.lead) ?? new Set(); s.add(id); this.luxOwned.set(p.lead, s);
+    this.flags.add(`${id}.${p.lead}`); if (g.giftOf) this.flags.add(`${g.giftOf}.${p.lead}`); // the same gift, whichever counter it came from
+    this.emit('notice', { kind: 'luxuryBought', id, slot: g.slot, cents: g.price });
+    this.emitReceipt(g.sellerId, [{ name: this.displayName(id, g.name), qty: 1, cents: g.price }]);
+    return 'owned';
+  }
+  ownsLux(id: string, lead = this.player?.lead ?? '') { return !!this.luxOwned.get(lead)?.has(id) || [...(this.closet.owned.get(lead) ?? [])].some((k) => k.startsWith(`${id}|`)); }
+  /** wearing an outfit good right now (its perk applies while worn) */
+  wearingLux(id: string, lead = this.player?.lead ?? '') { const o = this.reg.outfits.get(this.inv.ensure(lead).wearing) as (OutfitDef & { from?: string[] }) | undefined; return !!o?.from?.includes(id); }
+  /** The lead's rungs: each home with its price, stash, garage, whether it's open to them yet, and where they live now. */
+  homeLadder(lead = this.player?.lead ?? '') {
+    const t = this.tenancy.get(lead);
+    return [...this.homes.values()].filter((h) => h.lead === lead).sort((a, b) => a.step - b.step).map((h) => ({ ...h, open: this.homeRequirementMet(h.requires, lead), current: t?.home === h.id, how: t?.home === h.id ? t.how : null }));
+  }
+  /** Move in: rent (the first period up front) or buy (the price, no rent); a garage adds its monthly price. Your stash moves with you. */
+  moveIn(homeId: string, how: 'rent' | 'buy' = 'rent', garage = false): 'moved' | 'unknown' | 'not_yours' | 'not_open' | 'cant_buy' | 'cant_rent' | 'no_money' | 'too_much_stash' {
+    const p = this.player, h = this.homes.get(homeId); if (!p || !h) return 'unknown';
+    if (h.lead !== p.lead) return 'not_yours';
+    if (!this.homeRequirementMet(h.requires, p.lead)) return 'not_open';
+    if (how === 'buy' && h.buy === null) return 'cant_buy';
+    if (how === 'rent' && !h.rent) return 'cant_rent';
+    if (this.inv.ensure(p.lead).stash.size > h.stash) return 'too_much_stash';
+    const t: Tenancy = { home: h.id, how, garage: garage && (h.garage !== null || h.garageIncluded), since: this.clock.clock.day, paidThrough: this.clock.clock.day, missed: 0 };
+    const first = (how === 'buy' ? h.buy! : 0) + periodCost(h, t);
+    if (!this.inv.spend(p.lead, first, how === 'buy' ? 'home purchase' : 'rent')) { if (!(this.inv.withdraw(p.lead, Math.max(0, first - this.inv.ensure(p.lead).money)) && this.inv.spend(p.lead, first, how === 'buy' ? 'home purchase' : 'rent'))) return 'no_money'; }
+    t.paidThrough = this.clock.clock.day + periodDays(h);
+    this.tenancy.set(p.lead, t); this.inv.stashCap.set(p.lead, h.stash);
+    this.emit('notice', { kind: 'movedIn', home: h.id, how, cents: first }); this.landlordSays(h.id, 'movedIn', p.lead);
+    return 'moved';
+  }
+  /** Rent comes due at the start of each period: cash, then savings. Two missed periods and the landlord changes the lock. */
+  private chargeRent() {
+    const day = this.clock.clock.day;
+    for (const [lead, t] of this.tenancy) {
+      const h = this.homes.get(t.home); if (!h) continue;
+      const cost = periodCost(h, t); if (cost <= 0) continue;
+      while (t.paidThrough <= day) {
+        const l = this.inv.ensure(lead), short = Math.max(0, cost - l.money);
+        const paid = (short === 0 || this.inv.withdraw(lead, short)) && this.inv.spend(lead, cost, 'rent');
+        t.paidThrough += periodDays(h);
+        if (paid) { t.missed = 0; this.emit('notice', { kind: 'rentPaid', lead, home: h.id, cents: cost }); this.landlordSays(h.id, 'rentPaid', lead); continue; }
+        t.missed++;
+        if (t.missed >= EVICT_AFTER) { this.tenancy.delete(lead); this.inv.stashCap.delete(lead); this.emit('notice', { kind: 'evicted', lead, home: h.id }); this.landlordSays(h.id, 'evicted', lead); break; }
+        this.emit('notice', { kind: 'rentMissed', lead, home: h.id, missed: t.missed }); this.landlordSays(h.id, 'rentMissed', lead);
+      }
+    }
+  }
+  // ------------------------------------------------------------------ the gun permit
+  /**
+   * Apply for a pistol permit at the precinct's licence desk: a $20 fee, an investigation, a decision in two game
+   * weeks. Refused with an arrest on the record in the last 90 days (in any house). Approved, the licensed dealer
+   * sells you guns and ammunition at list price; without it, it's the fence at a markup. One application at a time.
+   */
+  applyForPermit(): 'applied' | 'pending' | 'held' | 'no_money' | 'none' {
+    const p = this.player; if (!p) return 'none';
+    const flag = `${PERMIT_FLAG}.${p.lead}`; if (this.flags.has(flag)) return 'held';
+    if (this.permits.has(p.lead)) return 'pending';
+    if (!this.inv.spend(p.lead, PERMIT_FEE, 'permit fee')) return 'no_money';
+    this.permits.set(p.lead, { day: this.clock.clock.day + PERMIT_DAYS });
+    this.emit('notice', { kind: 'permitApplied', decideOn: this.clock.clock.day + PERMIT_DAYS });
+    this.permitBark('permitApplied');
+    return 'applied';
+  }
+  /** 'none' | 'pending' (with the day) | 'held' | 'refused'; deciding a due application as it's asked. */
+  permitStatus(lead = this.player?.lead): { status: 'none' | 'pending' | 'held' | 'refused'; day?: number } {
+    if (!lead) return { status: 'none' };
+    if (this.flags.has(`${PERMIT_FLAG}.${lead}`)) return { status: 'held' };
+    const a = this.permits.get(lead); if (!a) return this.permitRefused.has(lead) ? { status: 'refused' } : { status: 'none' };
+    if (this.clock.clock.day < a.day) return { status: 'pending', day: a.day };
+    this.permits.delete(lead);
+    // the licence division looks back ninety days (narrative's desk line: "Arrest on the sheet, ninety days")
+    const record = [...(this.outcomes.records.get(lead)?.values() ?? [])].some((days) => days.some((d) => this.clock.clock.day - d < PERMIT_LOOKBACK_DAYS));
+    if (record) { this.permitRefused.add(lead); this.emit('notice', { kind: 'permitRefused', lead }); this.permitBark('permitRefused'); return { status: 'refused' }; }
+    this.permitRefused.delete(lead); this.flags.add(`${PERMIT_FLAG}.${lead}`); this.emit('notice', { kind: 'permitGranted', lead }); this.permitBark('permitGranted');
+    return { status: 'held' };
+  }
+  /** the licence desk's lines (narrative barks.permit_desk, contexts = the notice kinds), voiced at the player */
+  private permitBark(context: string) { const p = this.player?.position(); this.emit('bark', { id: 'permit_desk', bark: 'permit_desk', pool: 'barks.permit_desk', context, at: p ? [p[0], p[1] + 1.6, p[2]] : null }); }
+  private readonly permits = new Map<string, { day: number }>();
+  private readonly permitRefused = new Set<string>();
+  // ------------------------------------------------------------------ clothing by the piece
+  /** What a clothing store shows the current lead: pieces by slot, colours (owned or not), price, tier, tailoring days. */
+  clothingView(shop: string) { return this.player ? this.closet.view(shop, this.player.lead) : []; }
+  /** Buy a piece in a colour: off the rack it's yours now (and you can wear it out of the store); a tailored piece is
+   *  paid now and ready `days` later. Returns 'owned' | 'ordered' or the reason it can't be sold. */
+  buyPiece(shop: string, piece: string, colour: string): 'owned' | 'ordered' | 'unknown' | 'not_here' | 'no_colour' | 'doesnt_fit' | 'owned_already' | 'no_money' {
+    const p = this.player; if (!p) return 'unknown';
+    const c = this.closet.check(shop, p.lead, piece, colour);
+    if ('reason' in c) return c.reason === 'owned' ? 'owned_already' : c.reason;
+    if (!this.inv.spend(p.lead, c.cents, 'clothing')) return 'no_money';
+    const r = this.closet.give(shop, p.lead, piece, colour, this.clock.clock.day);
+    this.emit('notice', { kind: r === 'owned' ? 'pieceBought' : 'pieceOrdered', shop, piece, colour, cents: c.cents });
+    this.emitReceipt(shop, [{ name: `${this.displayName(piece, this.closet.pieces.get(piece)!.name)}, ${colour}${r === 'ordered' ? ' (to be fitted)' : ''}`, qty: 1, cents: c.cents }]);
+    return r;
+  }
+  /** Pick up finished tailoring at the shop that took the order. */
+  collectTailoring(shop: string) { const p = this.player; if (!p) return []; const got = this.closet.collect(shop, p.lead, this.clock.clock.day); if (got.length) this.emit('notice', { kind: 'tailoringReady', shop, pieces: got }); return got; }
+  /** The witness words a look would give, before buying or wearing it (the try-on mirror). */
+  previewLook(choice: { piece: string; colour: string }[]) {
+    const pieces = choice.map((c) => { const p = this.closet.pieces.get(c.piece); const g = p && this.closet.garments.get(p.garment); return g ? { slot: g.slot, noun: g.noun, colour: c.colour } : null; }).filter((x): x is { slot: GarmentDef['slot']; noun: string; colour: string } => !!x);
+    const order = ['full', 'outer', 'top', 'hat', 'hair', 'bottom', 'eyes'];
+    const words = pieces.filter((p) => p.slot !== 'shoes').sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot)).map((p) => `${p.colour} ${p.noun}`);
+    return { headline: words[0] ?? 'dark clothes', words };
+  }
+  /** Wear a look composed of owned pieces. `where`: at home, or in the store you bought them in. Returns the outfit id. */
+  wearLook(choice: { piece: string; colour: string }[], where: { atHome?: boolean; inShop?: boolean }, name?: string) {
+    const p = this.player; if (!p) return null;
+    const o = this.closet.compose(p.lead, choice, [...this.reg.outfits.values()].filter((x) => !x.id.startsWith('outfit.look.')), name);
+    if (!o) return null;
+    (o as OutfitDef & { from?: string[] }).from = choice.map((c) => c.piece); // which pieces (luxury perks read it)
+    this.syncGarments(o);
+    this.reg.outfits.set(o.id, o); this.looks.set(o.id, o);
+    this.inv.ensure(p.lead).outfits.add(o.id);
+    return this.wardrobe.change(p.lead, o.id, { atHome: where.atHome, justBought: where.inShop }) ? o.id : null;
+  }
+  /** narrative's aspirational goods list (ids, tiers, colours, shops); returns how many pieces were added */
+  addClothingGoods(list: GoodsRecord[]) { return this.closet.addGoods(list); }
+  /** garments the catalogue sells that no wardrobe set draws yet (for the characters stream) */
+  meshNeeds() { return this.closet.meshNeeds([...this.reg.outfits.values()].filter((x) => !x.id.startsWith('outfit.look.'))); }
+  private readonly looks = new Map<string, OutfitDef>();
+  /** garments the closet made from content ("shoes", "wig") join the registry so descriptions can name them */
+  private syncGarments(o: OutfitDef) { for (const p of o.pieces) { const g = this.closet.garments.get(p.garment); if (g && !this.reg.garments.has(g.id)) this.reg.garments.set(g.id, g); } }
   /**
    * A body shop respray on a car you own or one you're driving hot: a quick job ($60, same colour coat, the old
    * paint shows in the door jambs) or a quality job ($180, the condition goes up a notch). The colour a witness
@@ -549,8 +782,21 @@ export class Gameplay {
   /** A mission checkpoint (the runtime calls it at mission start and at each checkpoint). Wasted or busted inside
    *  a mission, the UI offers Retry (restore this, nothing lost) or Give up (the consequences stand). */
   checkpoint() { this.checkpointSave = JSON.parse(JSON.stringify(this.serialize())); }
-  retryCheckpoint() { const c = this.checkpointSave; if (!c) return false; this.deserialize(JSON.parse(JSON.stringify(c))); return true; }
-  clearCheckpoint() { this.checkpointSave = null; }
+  retryCheckpoint() { const c = this.checkpointSave; if (!c) return false; const r = this.retryState.serialize(); this.deserialize(JSON.parse(JSON.stringify(c))); this.retryState.restore(r); this.retryState.retrying = true; this.retryState.mid = null; return true; }
+  clearCheckpoint() { this.checkpointSave = null; this.retryState.clear(); }
+  /** mid-objective checkpoints and skip-on-retry (missions/runtime.ts RetryState) */
+  readonly retryState = new RetryState();
+  /**
+   * Call each tick during an objective (the mission runtime): every 90 s of a tail, chase, escort or getaway, when it's
+   * safe, saves the pose you give it plus the whole gameplay state (money, ammo, health, heat). Returns the checkpoint when saved.
+   */
+  midCheckpoint(o: ObjectiveLike, elapsed: number, pose: CheckpointPose) { return this.retryState.autoCheckpoint(o, elapsed, () => pose, () => this.serialize()); }
+  /** A fail: if this objective has a mid-checkpoint, restore the gameplay state from it and return the pose to put the
+   *  player, target and timer back; null = retry from the scripted checkpoint (retryCheckpoint). */
+  retryFromMid(): MidCheckpoint | null { const m = this.retryState.retry(); if (!m) return null; if (m.party) this.deserialize(JSON.parse(JSON.stringify(m.party))); return m; }
+  /** dialogue: record a line as heard; on a retry, `skipDialogue` says it can be skipped */
+  dialogueHeard(id: string) { this.retryState.heard(id); }
+  skipDialogue(id: string) { return this.retryState.skip(id); }
   get inCheckpoint() { return !!this.checkpointSave; }
   /** Point a gun at / get in a witness's face. */
   intimidate(pedId: string) {
@@ -596,7 +842,10 @@ export class Gameplay {
     const lead = this.player.lead, sk = skillFx(this.inv.ensure(lead).skills);
     const c = this.cars.cars.get(carId);
     const driver = c?.driver ?? null;
-    const res = this.cars.enter(carId, lead, method, { lockMul: sk.lockTime, tempF: this.pc.tempF, timing });
+    // a carjack reads the gun in your hand, the driver's nerve and the lead's menace (Nick hires muscle: he has some)
+    const armed = this.reg.weapon(this.pc.weapon).class !== 'melee';
+    const nerve = driver ? this.port.ped(driver)?.nerve ?? 0.5 : 0.5;
+    const res = this.cars.enter(carId, lead, method, { lockMul: sk.lockTime, tempF: this.pc.tempF, timing, armed, nerve, intimidation: this.reg.leads.get(lead)?.hiresMuscle ? 0.5 : 0 });
     if (!res.ok) { if (res.failed) this.emit('notice', { kind: 'slimjimFailed' }); return res; }
     for (const k of res.crimes) this.crime(k, { noise: Math.max(res.noise, 8), victim: driver ?? undefined, visible: true });
     if (method === 'slimjim' || method === 'hotwire') learn(this.inv.ensure(lead).skills, method === 'slimjim' ? 'lockPicked' : 'hotwired');
@@ -1116,7 +1365,9 @@ export class Gameplay {
     // stamina and fitness
     const li = this.inv.ensure(lead);
     const mode = this.pc.sprinting ? 'sprint' : this.pc.speed > 2.5 ? 'run' : this.pc.speed > 0.3 ? 'walk' : 'idle';
-    if (!stepStamina(li.stamina, dt, mode, this.time < this.coolUntil ? Math.min(this.pc.tempF, 80) : this.pc.tempF, this.pc.unlimitedSprint)) this.pc.sprinting = false;
+    // lux.hat_panama: shade takes five degrees off the heat; lux.shoes_custom: +10% sprint
+    const tempF = (this.time < this.coolUntil ? Math.min(this.pc.tempF, 80) : this.pc.tempF) - (this.wearingLux('lux.hat_panama') ? 5 : 0);
+    if (!stepStamina(li.stamina, dt, mode, tempF, this.pc.unlimitedSprint, this.wearingLux('lux.shoes_custom') ? 1 / 1.1 : 1)) this.pc.sprinting = false;
     if (mode === 'sprint') learn(li.skills, 'sprintSecond', dt);
     if (li.intox > 0) li.intox = Math.max(0, li.intox - SOBER_PER_S * dt);
     if (this.pc.jamClear > 0) { this.pc.jamClear -= dt; if (this.pc.jamClear <= 0) { const gs = this.gunState(); if (gs) gs.jammed = false; this.emit('notice', { kind: 'jamCleared' }); } }
@@ -1173,7 +1424,9 @@ export class Gameplay {
       if (byPlayer && this.player) learn(this.inv.ensure(this.player.lead).skills, h.region === 'head' ? 'headshot' : 'shotHit');
       const res = this.applyDamage(h.actorId, { amount: h.damage, region: h.region, source: r.shooter, type: 'bullet', power: r.shot.power });
       if (h.actorId === this.player?.id) this.lastThreatAt = this.time;
-      this.emit('hit', { target: h.actorId, region: h.region, damage: res?.dealt ?? 0, downed: !!res?.downed, point: h.point, shooter: r.shooter, from: shooter?.pos() ?? null, killed: res?.killed, through: h.through });
+      this.emit('hit', { target: h.actorId, region: h.region, damage: res?.dealt ?? 0, downed: !!res?.downed, point: h.point, shooter: r.shooter, from: shooter?.pos() ?? null, killed: res?.killed, through: h.through,
+        // for characters' hit(region, {from: dir, heavy}): the bullet's direction of travel; heavy = a big calibre or a close shotgun
+        dir: r.shot.dir, heavy: (res?.dealt ?? h.damage) >= HEAVY_HIT });
       if (byPlayer && target) {
         const kind: CrimeKind = target.kind === 'cop' || this.policeSys.units.has(target.id) ? (res?.killed ? 'officer_down' : 'assault_officer') : res?.killed ? 'homicide' : 'shooting';
         this.crime(kind, { victim: target.id, noise: this.reg.weapon(r.shot.weapon).noise });
@@ -1261,7 +1514,9 @@ export class Gameplay {
     this.melee.on('hit', (h) => {
       const t = this.actors.get(h.target);
       const res = this.applyDamage(h.target, { amount: h.damage, region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed });
-      this.emit('hit', { target: h.target, region: h.region, damage: res?.dealt ?? 0, melee: h.kind, blocked: h.blocked, counter: h.counter, shooter: h.attacker, from: this.actors.get(h.attacker)?.pos() ?? null, killed: res?.killed });
+      this.emit('hit', { target: h.target, region: h.region, damage: res?.dealt ?? 0, melee: h.kind, blocked: h.blocked, counter: h.counter, shooter: h.attacker, from: this.actors.get(h.attacker)?.pos() ?? null, killed: res?.killed,
+        // the blow's direction (the push it gives) and whether it's heavy (a heavy, a kick, or a counter) for characters' hit()
+        dir: meleeDir(h.push, this.actors.get(h.attacker)?.pos(), this.actors.get(h.target)?.pos()), heavy: h.kind === 'heavy' || h.kind === 'kick' || h.counter });
       this.emit('melee', { ...h, attack: h.kind, kind: 'hit' });
       if (h.attacker === this.player?.id && t && !h.blocked && !this.sanctioned) {
         const armed = this.reg.weapon(this.pc.weapon).class === 'melee' && this.pc.weapon !== 'weapon.fists';
@@ -1314,7 +1569,15 @@ export class Gameplay {
       this.emit('police', { kind: 'carReported', car: e.car, plate: e.plate });
     });
     this.cars.on('stolen', (e) => this.emit('notice', { kind: 'stolen', ...e }));
-    this.cars.on('driverReacts', (e) => { if (e.reaction === 'flee' || e.reaction === 'callbox') this.port.command(e.driver, { type: 'flee', fromX: this.player?.position()[0] ?? 0, fromZ: this.player?.position()[2] ?? 0 }); this.emit('notice', { kind: 'driverReacts', ...e }); });
+    this.cars.on('driverReacts', (e) => {
+      const p = this.player?.position();
+      if (e.reaction === 'flee' || e.reaction === 'callbox') this.port.command(e.driver, { type: 'flee', fromX: p?.[0] ?? 0, fromZ: p?.[2] ?? 0 });
+      // he swings for his car: a real brawl (the sim hands the ped over), or at least squares up
+      if (e.reaction === 'fight') { const n = Number(String(e.driver).replace(/^ped:/, '')); if (!(Number.isFinite(n) && this.startBrawl(n, 'robbed'))) this.simLike?.pedAct?.(n, 'square_up', 1.5); }
+      // hands up and out: he watches you go, then reports (the theft report's 30 s)
+      if (e.reaction === 'comply') { const n = Number(String(e.driver).replace(/^ped:/, '')); if (Number.isFinite(n)) this.simLike?.pedAct?.(n, 'hands_up', 3); }
+      this.emit('notice', { kind: 'driverReacts', ...e });
+    });
     this.wireStats();
     this.session.attach((t, fn) => this.on(t as any, fn), () => this.player?.id ?? null);
     // the time lost passes for the world (reports age, units go back to their beats, shops restock), then the cut
@@ -1354,6 +1617,7 @@ export class Gameplay {
     this.bus.on('money', (e) => this.stats.add(e.lead, e.delta > 0 ? 'moneyEarned' : 'moneySpent', Math.abs(e.delta)));
     this.bus.on('call', (e) => { if (e.kind === 'placed') this.stats.add(e.lead, 'phoneCalls'); });
     this.shops.on('outfitBought', (e) => this.stats.add(e.lead, 'outfitsBought'));
+    this.shops.on('bought', (e) => this.emitReceipt(e.shop, [{ name: this.reg.items.get(e.item)?.name ?? e.item, qty: e.qty, cents: e.cents }]));
     this.clock.on('timeAdvanced', (e) => { if (e.how === 'sleep' && this.player) this.stats.add(this.player.lead, 'nightsSlept'); if (e.how === 'live' && e.toDay > e.fromDay) this.shops.restock(); });
   }
 
@@ -2679,10 +2943,19 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
+    // composed looks are outfits: register them before the inventory refers to them
+    this.looks.clear(); for (const o of ((s as any).looks ?? []) as OutfitDef[]) { this.syncGarments(o); this.looks.set(o.id, o); this.reg.outfits.set(o.id, o); }
+    this.closet.restore((s as any).closet);
+    this.permits.clear(); this.permitRefused.clear();
+    this.luxOwned.clear(); this.tenancy.clear();
+    for (const [l, a] of Object.entries(((s as any).luxury?.owned ?? {}) as Record<string, string[]>)) this.luxOwned.set(l, new Set(a));
+    for (const [l, t] of Object.entries(((s as any).luxury?.tenancy ?? {}) as Record<string, Tenancy>)) { this.tenancy.set(l, t); const h = this.homes.get(t.home); if (h) this.inv.stashCap.set(l, h.stash); }
+    for (const [l, a] of Object.entries(((s as any).permits?.pending ?? {}) as Record<string, { day: number }>)) this.permits.set(l, a);
+    for (const l of ((s as any).permits?.refused ?? []) as string[]) this.permitRefused.add(l);
     this.inv.deserialize(s.inventory);
     // resolve legacy '@first:' outfit placeholders and make sure start outfits are owned
     for (const [lead, l] of this.inv.leads) {
@@ -2726,3 +2999,9 @@ const now = () => (globalThis.performance ? globalThis.performance.now() : Date.
 
 export { DEFAULT_CONTENT } from './data/defaults';
 export type { GameplayContent } from './data/schema';
+/** a melee blow's direction of travel: the push, else attacker → target */
+function meleeDir(push: [number, number], a?: V3, t?: V3): V3 {
+  let x = push[0], z = push[1];
+  if (Math.hypot(x, z) < 1e-6 && a && t) { x = t[0] - a[0]; z = t[2] - a[2]; }
+  const L = Math.hypot(x, z) || 1; return [x / L, 0, z / L];
+}

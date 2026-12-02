@@ -7,7 +7,7 @@ import type { Registry } from './registry';
  * profits (buyback < 1 ≤ markup); stock never goes below zero; unlimited stock (-1) stays unlimited;
  * a failed transaction changes nothing.
  */
-export type ShopFail = 'unknown' | 'not_stocked' | 'no_stock' | 'no_money' | 'full' | 'locked' | 'closed' | 'not_buying' | 'not_owned' | 'bad_qty';
+export type ShopFail = 'no_permit' | 'unknown' | 'not_stocked' | 'no_stock' | 'no_money' | 'full' | 'locked' | 'closed' | 'not_buying' | 'not_owned' | 'bad_qty';
 export interface ShopResult { ok: boolean; reason?: ShopFail; cents?: number; qty?: number }
 export interface ShopEvents extends Record<string, unknown> {
   bought: { lead: string; shop: string; item: string; qty: number; cents: number };
@@ -67,6 +67,8 @@ export class Shops extends Emitter<ShopEvents> {
     const st = this.stock.get(shop)!, have = st.get(item)!;
     if (have !== -1 && have < qty) return { ok: false, reason: 'no_stock' };
     const def = this.reg.item(item);
+    const s = this.reg.shops.get(shop)!;
+    if (s.permit && (def.kind === 'weapon' && def.weapon && this.reg.weapon(def.weapon).class !== 'melee' || def.kind === 'ammo') && !this.flag(`${s.permit}.${lead}`) && !this.flag(s.permit)) return { ok: false, reason: 'no_permit' };
     const units = def.kind === 'ammo' ? (def.rounds ?? 1) * qty : qty;
     const cap = def.kind === 'weapon' ? 1 : def.stack;
     if (this.inv.count(lead, item) + units > cap) return { ok: false, reason: 'full' };

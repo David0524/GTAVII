@@ -1,0 +1,309 @@
+{
+ "hp": 90,
+ "combo": {
+  "window": 0.45,
+  "step2Windup": 0.85,
+  "finisher": {
+   "damage": 1.6,
+   "poise": 2,
+   "push": 3
+  },
+  "slamReach": 1.1
+ },
+ "knockouts": [
+  {
+   "lead": "teddy",
+   "weapon": "fists",
+   "plan": "spam",
+   "seconds": 2.9,
+   "blows": 9,
+   "finishers": 3
+  },
+  {
+   "lead": "teddy",
+   "weapon": "fists",
+   "plan": "rhythm",
+   "seconds": 3.57,
+   "blows": 9,
+   "finishers": 3
+  },
+  {
+   "lead": "teddy",
+   "weapon": "fists",
+   "plan": "heavy",
+   "seconds": 3.7,
+   "blows": 5,
+   "finishers": 0
+  },
+  {
+   "lead": "teddy",
+   "weapon": "nightstick",
+   "plan": "spam",
+   "seconds": 1.93,
+   "blows": 6,
+   "finishers": 2
+  },
+  {
+   "lead": "teddy",
+   "weapon": "nightstick",
+   "plan": "rhythm",
+   "seconds": 2.35,
+   "blows": 6,
+   "finishers": 2
+  },
+  {
+   "lead": "teddy",
+   "weapon": "nightstick",
+   "plan": "heavy",
+   "seconds": 2.15,
+   "blows": 3,
+   "finishers": 0
+  },
+  {
+   "lead": "teddy",
+   "weapon": "bat",
+   "plan": "spam",
+   "seconds": 1.82,
+   "blows": 5,
+   "finishers": 1
+  },
+  {
+   "lead": "teddy",
+   "weapon": "bat",
+   "plan": "rhythm",
+   "seconds": 2.22,
+   "blows": 5,
+   "finishers": 1
+  },
+  {
+   "lead": "teddy",
+   "weapon": "bat",
+   "plan": "heavy",
+   "seconds": 2.5,
+   "blows": 3,
+   "finishers": 0
+  },
+  {
+   "lead": "delphine",
+   "weapon": "fists",
+   "plan": "spam",
+   "seconds": 2.18,
+   "blows": 8,
+   "finishers": 2
+  },
+  {
+   "lead": "delphine",
+   "weapon": "fists",
+   "plan": "rhythm",
+   "seconds": 2.65,
+   "blows": 8,
+   "finishers": 2
+  },
+  {
+   "lead": "delphine",
+   "weapon": "fists",
+   "plan": "heavy",
+   "seconds": 2.28,
+   "blows": 4,
+   "finishers": 0
+  },
+  {
+   "lead": "delphine",
+   "weapon": "nightstick",
+   "plan": "spam",
+   "seconds": 1.3,
+   "blows": 5,
+   "finishers": 1
+  },
+  {
+   "lead": "delphine",
+   "weapon": "nightstick",
+   "plan": "rhythm",
+   "seconds": 1.57,
+   "blows": 5,
+   "finishers": 1
+  },
+  {
+   "lead": "delphine",
+   "weapon": "nightstick",
+   "plan": "heavy",
+   "seconds": 1.72,
+   "blows": 3,
+   "finishers": 0
+  },
+  {
+   "lead": "delphine",
+   "weapon": "bat",
+   "plan": "spam",
+   "seconds": 1.13,
+   "blows": 4,
+   "finishers": 1
+  },
+  {
+   "lead": "delphine",
+   "weapon": "bat",
+   "plan": "rhythm",
+   "seconds": 1.38,
+   "blows": 4,
+   "finishers": 1
+  },
+  {
+   "lead": "delphine",
+   "weapon": "bat",
+   "plan": "heavy",
+   "seconds": 1.98,
+   "blows": 3,
+   "finishers": 0
+  },
+  {
+   "lead": "nick",
+   "weapon": "fists",
+   "plan": "spam",
+   "seconds": 3.05,
+   "blows": 8,
+   "finishers": 2
+  },
+  {
+   "lead": "nick",
+   "weapon": "fists",
+   "plan": "rhythm",
+   "seconds": 3.75,
+   "blows": 8,
+   "finishers": 2
+  },
+  {
+   "lead": "nick",
+   "weapon": "fists",
+   "plan": "heavy",
+   "seconds": 4.47,
+   "blows": 5,
+   "finishers": 0
+  },
+  {
+   "lead": "nick",
+   "weapon": "nightstick",
+   "plan": "spam",
+   "seconds": 1.87,
+   "blows": 5,
+   "finishers": 1
+  },
+  {
+   "lead": "nick",
+   "weapon": "nightstick",
+   "plan": "rhythm",
+   "seconds": 2.27,
+   "blows": 5,
+   "finishers": 1
+  },
+  {
+   "lead": "nick",
+   "weapon": "nightstick",
+   "plan": "heavy",
+   "seconds": 2.58,
+   "blows": 3,
+   "finishers": 0
+  },
+  {
+   "lead": "nick",
+   "weapon": "bat",
+   "plan": "spam",
+   "seconds": 1.7,
+   "blows": 4,
+   "finishers": 1
+  },
+  {
+   "lead": "nick",
+   "weapon": "bat",
+   "plan": "rhythm",
+   "seconds": 2.05,
+   "blows": 4,
+   "finishers": 1
+  },
+  {
+   "lead": "nick",
+   "weapon": "bat",
+   "plan": "heavy",
+   "seconds": 3.02,
+   "blows": 3,
+   "finishers": 0
+  }
+ ],
+ "telegraphs": [
+  {
+   "kind": "light",
+   "npcWindup": 0.38
+  },
+  {
+   "kind": "heavy",
+   "npcWindup": 0.7
+  },
+  {
+   "kind": "kick",
+   "npcWindup": 0.51
+  }
+ ],
+ "parry": [
+  {
+   "lead": "teddy",
+   "window": 0.16,
+   "parry_light": 0.68,
+   "block_light": 0.85,
+   "parry_heavy": 0,
+   "block_heavy": 1,
+   "parry_kick": 0.26,
+   "block_kick": 1
+  },
+  {
+   "lead": "delphine",
+   "window": 0.22,
+   "parry_light": 0.8,
+   "block_light": 0.84,
+   "parry_heavy": 0.01,
+   "block_heavy": 1,
+   "parry_kick": 0.56,
+   "block_kick": 1
+  },
+  {
+   "lead": "nick",
+   "window": 0.12,
+   "parry_light": 0.53,
+   "block_light": 0.85,
+   "parry_heavy": 0,
+   "block_heavy": 1,
+   "parry_kick": 0.12,
+   "block_kick": 1
+  }
+ ],
+ "slam": [
+  {
+   "wallBehind": 0.2,
+   "kick": true,
+   "heavy": true,
+   "finisher": true
+  },
+  {
+   "wallBehind": 0.5,
+   "kick": true,
+   "heavy": true,
+   "finisher": true
+  },
+  {
+   "wallBehind": 0.8,
+   "kick": true,
+   "heavy": true,
+   "finisher": true
+  },
+  {
+   "wallBehind": 1.1,
+   "kick": true,
+   "heavy": true,
+   "finisher": true
+  },
+  {
+   "wallBehind": 1.4,
+   "kick": true,
+   "heavy": false,
+   "finisher": false
+  }
+ ]
+}

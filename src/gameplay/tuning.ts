@@ -21,6 +21,8 @@ export const TUNE_DEFAULTS = {
   hospitalBill: 8500,
   // outcomes: the most of the cash on hand a death can take (bill + the attendants' cut)
   deathCap: 0.35,
+  // vehicle theft: the hot-wire's time (× 5 s × the lead's lockwork)
+  hotwire: 1,
 };
 export type TuneKey = keyof typeof TUNE_DEFAULTS;
 export const TUNE: Record<TuneKey, number> = { ...TUNE_DEFAULTS };
@@ -38,6 +40,7 @@ export const KNOBS: Knob[] = [
   { key: 'nudgeSnap', label: 'Nudge snap', group: 'Touch aim', min: 0.3, max: 1, step: 0.05, help: 'Share of the drag at which the head or legs snaps on (aim magnetism on touch).' },
   { key: 'padSnap', label: 'Pad snap', group: 'Pad aim', min: 0, max: 2, step: 0.05, unit: '×', help: 'The pad soft-lock snap angle.' },
   { key: 'padMagnet', label: 'Pad magnetism', group: 'Pad aim', min: 0, max: 2, step: 0.05, unit: '×', help: 'How hard the aim drags along with a moving target.' },
+  { key: 'hotwire', label: 'Hot-wire time', group: 'Outcomes', min: 0.4, max: 1.5, step: 0.05, unit: '×', help: 'Under the dash: 5 s at 1× for an average hand (Teddy 4.5 s, Nick 7 s). A stall\'s retry takes half.' },
   { key: 'deathCap', label: 'Death cost cap', group: 'Outcomes', min: 0.1, max: 1, step: 0.05, help: 'The most of your cash a death can take, bill and the attendants\' cut together. The hospital still bills a broke player $15.' },
   { key: 'hospitalBill', label: 'Hospital bill', group: 'Outcomes', min: 1000, max: 25000, step: 500, unit: '¢', help: 'The bill before injuries (capped at $250).' },
 ];
