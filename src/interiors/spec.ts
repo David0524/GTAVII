@@ -58,7 +58,12 @@ export interface SlotOut { id: string; role: string; x: number; y: number; z: nu
 /** Gameplay/economy/time hooks. register/safe = robbery; burglary = apartment/office loot; stash = hidden storage;
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */
 export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop';
-export interface MarkerOut { id: string; type: MarkerType; x: number; y: number; z: number; name?: string }
+export interface MarkerOut {
+  id: string; type: MarkerType; x: number; y: number; z: number; name?: string;
+  /** payphones: stand-facing heading (slots convention), the handset (ring sound source), and when gameplay may ring it
+   *  ([from, to] local time; the 'payphone rings as the lead walks past' activity and scripted calls). Absent = never rings. */
+  yaw?: number; src?: [number, number, number]; ring?: [string, string];
+}
 /**
  * Stealth markup for gameplay's stealth verbs (local frame; Interiors.stealth() returns world space).
  * post: a watcher stands here facing yaw (heading, 0 = -z, the elevator convention). patrol: ordered points, named per

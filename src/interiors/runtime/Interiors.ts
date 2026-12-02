@@ -177,6 +177,23 @@ export class Interiors {
     for (const z of S.zones) { const v = w(z.x, z.y, z.z); zones[z.name] = { x: v.x, z: v.z, y: v.y, r: z.r, restricted: z.restricted }; }
     return { posts, patrols, zones };
   }
+  /**
+   * Every payphone in the live interiors, world space: stand point, facing (slots convention), the handset (ring sound
+   * source) and its ring window. Gameplay's "a payphone rings as the lead walks past" picks from these; scripted calls
+   * use the name. Desk phones are not listed (no ring window).
+   */
+  payphones() {
+    const out: { id: string; interior: string; name?: string; at: [number, number]; y: number; yaw: number; src: [number, number, number]; ring: [string, string] }[] = [];
+    for (const [id, L] of this.live) {
+      const hy = this.frameYaw(L);
+      for (const m of L.built.markers) {
+        if (m.type !== 'payphone' || !m.ring || !m.src) continue;
+        const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix), s = new THREE.Vector3(...m.src).applyMatrix4(L.matrix);
+        out.push({ id: m.id, interior: id, name: m.name, at: [v.x, v.z], y: v.y, yaw: this.toWorldHeading(L, m.yaw ?? 0, hy), src: [s.x, s.y, s.z], ring: m.ring });
+      }
+    }
+    return out;
+  }
   /** Art slots (generated posters, menus, photos) in world space. */
   artSlots(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];

@@ -166,7 +166,7 @@ export function payphone(k: Kit, f: Frame, label = 'payphone') {
   pbox(k, f, -0.1, 1.42, -0.16, 0.1, 1.5, -0.14, M.steel);
   pbox(k, f, 0.09, 1.25, -0.2, 0.14, 1.52, -0.13, M.black);
   pbox(k, f, -0.32, 0.95, -0.34, 0.32, 1.0, 0, M.steel);
-  const [wx, wz] = toWorld(f, 0, -0.4); k.marker('payphone', wx, 0, wz, label);
+  const [wx, wz] = toWorld(f, 0, -0.4), [hx, hz] = toWorld(f, 0, -0.1); k.payphoneMarker(wx, wz, f.yaw + Math.PI, [hx, 1.4, hz], label);   // facing the phone (frame +z): heading yaw + pi
 }
 export function stoolsAlong(k: Kit, x0: number, z: number, x1: number, step = 0.62, seat: Mat = M.vinylRed, h = 0.72) {
   for (let x = x0; x <= x1 + 1e-6; x += step) stool(k, x, z, seat, h);

@@ -51,7 +51,7 @@ export function phoneBooth(k: Kit, f: Frame, label = 'phone booth') {
   bb(k, f, -0.02, 0.05, -0.47, 0.02, 2.0, -0.45, M.woodDark, 0.005);
   bb(k, f, -0.15, 1.2, 0.38, 0.15, 1.55, 0.44, M.black, 0.02);
   const [lx, lz] = toWorld(f, 0, 0); k.light(lx, 2.05, lz, [1, 0.9, 0.7], 0.4, 'bulb');
-  const [mx, mz] = toWorld(f, 0, -0.6); k.marker('payphone', mx, 1.4, mz, label);
+  const [mx, mz] = toWorld(f, 0, 0.05), [hx, hz] = toWorld(f, 0, 0.38); k.payphoneMarker(mx, mz, f.yaw + Math.PI, [hx, 1.4, hz], label);   // inside the booth, facing the phone
 }
 /** Framed photos and a letter menu board on a wall (frame x along the wall, wall at +z). */
 export function wallFrames(k: Kit, f: Frame, len: number, y = 1.6, n = 4) {

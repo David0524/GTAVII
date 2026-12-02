@@ -547,6 +547,10 @@ export class Kit {
   patrol(name: string, points: [string, number, number][], loop = true) { this.stealth.patrols.push({ name, loop, points: points.map(([n, x, z]) => ({ name: n, x, y: this.oy, z })) }); }
   /** Stealth zone: a circle; restricted = being seen inside it raises suspicion. */
   zone(name: string, x: number, z: number, r: number, restricted = true) { this.stealth.zones.push({ name, x, y: this.oy, z, r, restricted }); }
+  /** A public payphone: the stand point and facing, the handset (sound source) and its ring window. */
+  payphoneMarker(x: number, z: number, yaw: number, src: [number, number, number], name = 'payphone', ring: [string, string] | null = ['08:00', '02:00']) {
+    this.markers.push({ id: `${this.id}:payphone:${this.markers.filter((s) => s.type === 'payphone').length}`, type: 'payphone', x, y: this.oy, z, name, yaw, src: [src[0], src[1] + this.oy, src[2]], ...(ring ? { ring } : {}) });
+  }
   marker(type: MarkerType, x: number, y: number, z: number, name?: string) {
     this.markers.push({ id: `${this.id}:${type}:${this.markers.filter((s) => s.type === type).length}`, type, x, y: y + this.oy, z, name });
   }
