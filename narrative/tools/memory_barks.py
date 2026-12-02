@@ -312,6 +312,42 @@ def apply_grudge():
         f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     print(len(GRUDGE) * 2, "grudge lines")
 
+# Stealth watcher barks (gameplay 88cff28): stealth_curious (glimpse) and stealth_searching (looking), for the watcher pools
+# used by the gated M15/M20 variants; plus Marjorie's cover lines.
+STEALTH = {
+ "office": [("stealth_curious", "puzzled", "Hello? Is someone there? Mr. Lisle doesn't like the door open."),
+            ("stealth_curious", "puzzled", "Was that the records room? Nobody's supposed to be in records."),
+            ("stealth_searching", "nervous", "I'm calling the guard. I'm calling the guard right now."),
+            ("stealth_searching", "nervous", "Mr. Varelas? Mr. Varelas, are you lost?")],
+ "service": [("stealth_curious", "gruff", "Who's that? Building's closed to visitors past the eighth floor."),
+             ("stealth_curious", "suspicious", "Thought I heard a drawer. Probably the pipes. Probably."),
+             ("stealth_searching", "firm", "Come on out, friend. I got a flashlight and all night."),
+             ("stealth_searching", "firm", "Elevator's watched, stairs are watched. Where you gonna go?")],
+ "plainclothes": [("stealth_curious", "flat", "That ice man. Hold on. Turn around, pal."),
+                  ("stealth_curious", "flat", "Nice shoes for an ice man. Real nice."),
+                  ("stealth_searching", "hard", "Nobody leaves the dock till I see every face. Every one."),
+                  ("stealth_searching", "hard", "One of you isn't ice crew. I can smell cologne from here.")],
+}
+MARJORIE = {"id": "barks.marjorie_cover", "core": False,
+ "note": "Marjorie Kell turning a watcher away for 6 s (gameplay stealth 'covers'; M20 gated variant). Adults only.",
+ "lines": [
+  {"context": "cover", "emotion": "brisk", "text": "Doris, Mr. Lisle wants the Whitlock file. Now, he said. Not after lunch."},
+  {"context": "cover", "emotion": "brisk", "text": "Officer, the freight elevator's making that noise again. Would you look?"},
+  {"context": "cover", "emotion": "dry", "text": "Doris, your coffee's cold and your boss is warm. Go."},
+  {"context": "cover_spent", "emotion": "low", "text": "That's all I can do, Mr. Varelas. The rest is your legs."}]}
+
+
+def apply_stealth():
+    for pool, rows in STEALTH.items():
+        f = B / f"{pool}.json"; d = json.loads(f.read_text())
+        d["lines"] = [l for l in d["lines"] if l["context"] not in ("stealth_curious", "stealth_searching")]
+        for c, e, t in rows:
+            assert len(t) <= 90, t
+            d["lines"].append({"context": c, "emotion": e, "text": t})
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    (B / "marjorie_cover.json").write_text(json.dumps(MARJORIE, ensure_ascii=False, indent=2) + "\n")
+    print(sum(len(v) for v in STEALTH.values()) + len(MARJORIE["lines"]), "stealth lines")
+
 
 if __name__ == "__main__":
     apply()
@@ -319,3 +355,4 @@ if __name__ == "__main__":
     apply_apology()
     apply_insulted()
     apply_grudge()
+    apply_stealth()

@@ -59,16 +59,24 @@ def apply_one(m):
         m["checkpoints"] = ["o2", "o3", "o4", "o5"]; m["durationMin"] = 13
         m["variety"] = "Quiet resolution (defend cut, 2 Dec): the lobby chair is the climax."
     elif mid == "mission.brownout":
-        m["gatedVariant"] = {"requires": "gameplay verb: disguise", "status": "fallback = current version (defend the ice truck)",
-            "replaceAfter": "o5", "objectives": [
-              {"id": "o6d", "type": "disguise", "outfit": "Nick's dinner jacket, sleeves rolled", "text": "Pass as one of the ice men, W 30th St",
-               "note": "Blend among the ice crew while Wurtz's man watches the dock; carrying ice keeps the disguise."},
+        m["gatedVariant"] = {"requires": "gameplay verb: disguise (gameplay 88cff28)", "status": "fallback = current version (defend the ice truck)",
+            "replaceAfter": "o5",
+            "watchers": [{"id": "w.wurtz_man", "name": "Wurtz's man", "archetype": "npc.plainclothes", "knower": True, "inspectM": 4,
+                          "post": {"at": "W 30th St loading dock (Varelas & Co. vault door)", "yaw": 90}, "barks": "barks.plainclothes"}],
+            "objectives": [
+              {"id": "o6d", "type": "disguise", "role": "ice_crew", "holds": "crate", "watchers": ["w.wurtz_man"], "outfits": ["outfit.nick_dinner_jacket_rolled"],
+               "text": "Pass as one of the ice men, W 30th St",
+               "note": "Carrying an ice crate keeps the disguise; Wurtz's man inspects anyone within 4 m (knower). Wardrobe: Nick's dinner jacket, sleeves rolled."},
               {"id": "o6e", "type": "dialogue", "script": "dlg.m15_teddy_at_door", "text": "Teddy, at the door, to collect"}]}
     elif mid == "mission.partners_meeting":
-        m["gatedVariant"] = {"requires": "gameplay verb: stealth (sneak, sight cones, bluff fallback)", "status": "fallback = current version (inverted chase)",
-            "replaceFrom": "o4", "objectives": [
-              {"id": "o4s", "type": "sneak", "to": "interior.lisle_records", "text": "Slip out to Lisle's records room",
-               "sightCones": ["Lisle's secretary", "a guard"], "onSpotted": "bluff: Nick claims he was looking for the washroom (dialogue), not a fight",
-               "note": "Marjorie keeps the partners talking; she covers you twice."},
+        m["gatedVariant"] = {"requires": "gameplay verb: stealth (gameplay 88cff28)", "status": "fallback = current version (inverted chase)",
+            "replaceFrom": "o4",
+            "watchers": [{"id": "w.secretary", "name": "Lisle's secretary", "archetype": "npc.office_lunch_crowd", "post": {"at": "interior.lisle_office: reception desk", "yaw": 180}, "barks": "barks.office"},
+                         {"id": "w.guard", "name": "the building guard", "archetype": "npc.night_watchman", "patrol": ["interior.lisle_office: corridor east", "interior.lisle_office: records door", "interior.lisle_office: elevator bank"], "barks": "barks.service"}],
+            "objectives": [
+              {"id": "o4s", "type": "sneak", "to": "interior.lisle_office: records room", "text": "Slip out to Lisle's records room",
+               "watchers": ["w.secretary", "w.guard"], "covers": 2, "coverBy": "char.marjorie_kell", "coverBarks": "barks.marjorie_cover",
+               "bluffs": 1, "bluffDialogue": "dlg.m20_washroom", "note": "Marjorie covers you twice (each turns a watcher away for 6 s). Spotted once: the washroom bluff (choice-based). Spotted again: back to the meeting, no ledger photo (fallback branch)."},
               {"id": "o4t", "type": "photo", "subject": "item.ledger_pages", "text": "Photograph the ledger pages"},
-              {"id": "o5s", "type": "sneak", "to": "interior.lisle_conference", "text": "Back to your chair before the vote"}]}
+              {"id": "o5s", "type": "sneak", "to": "interior.lisle_office: conference room", "text": "Back to your chair before the vote",
+               "watchers": ["w.secretary", "w.guard"], "covers": 0, "bluffs": 1, "bluffDialogue": "dlg.m20_washroom"}]}

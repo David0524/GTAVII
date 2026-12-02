@@ -147,6 +147,26 @@
       "emotion": "furious",
       "text": "That's it. I'm not taking it from you again.",
       "grudge": 3
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "gruff",
+      "text": "Who's that? Building's closed to visitors past the eighth floor."
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "suspicious",
+      "text": "Thought I heard a drawer. Probably the pipes. Probably."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "firm",
+      "text": "Come on out, friend. I got a flashlight and all night."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "firm",
+      "text": "Elevator's watched, stairs are watched. Where you gonna go?"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

@@ -173,16 +173,37 @@
   "design": "Introduces Nick through crisis and money (spending is a verb: the ice costs $300). It ends with the first meeting: Teddy at the vault door in his collector's coat, and Nick in a dinner jacket, sleeves rolled, wet to the elbows. Neither knows the other is tied to the Corwin until the last line. COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
   "timeOfDay": "night",
   "gatedVariant": {
-    "requires": "gameplay verb: disguise",
+    "requires": "gameplay verb: disguise (gameplay 88cff28)",
     "status": "fallback = current version (defend the ice truck)",
     "replaceAfter": "o5",
+    "watchers": [
+      {
+        "id": "w.wurtz_man",
+        "name": "Wurtz's man",
+        "archetype": "npc.plainclothes",
+        "knower": true,
+        "inspectM": 4,
+        "post": {
+          "at": "W 30th St loading dock (Varelas & Co. vault door)",
+          "yaw": 90
+        },
+        "barks": "barks.plainclothes"
+      }
+    ],
     "objectives": [
       {
         "id": "o6d",
         "type": "disguise",
-        "outfit": "Nick's dinner jacket, sleeves rolled",
+        "role": "ice_crew",
+        "holds": "crate",
+        "watchers": [
+          "w.wurtz_man"
+        ],
+        "outfits": [
+          "outfit.nick_dinner_jacket_rolled"
+        ],
         "text": "Pass as one of the ice men, W 30th St",
-        "note": "Blend among the ice crew while Wurtz's man watches the dock; carrying ice keeps the disguise."
+        "note": "Carrying an ice crate keeps the disguise; Wurtz's man inspects anyone within 4 m (knower). Wardrobe: Nick's dinner jacket, sleeves rolled."
       },
       {
         "id": "o6e",

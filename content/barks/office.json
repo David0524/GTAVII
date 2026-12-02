@@ -238,6 +238,26 @@
       "emotion": "furious",
       "text": "I have had it with you. I am done being polite.",
       "grudge": 3
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "puzzled",
+      "text": "Hello? Is someone there? Mr. Lisle doesn't like the door open."
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "puzzled",
+      "text": "Was that the records room? Nobody's supposed to be in records."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "nervous",
+      "text": "I'm calling the guard. I'm calling the guard right now."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "nervous",
+      "text": "Mr. Varelas? Mr. Varelas, are you lost?"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

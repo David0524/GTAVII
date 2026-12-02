@@ -298,6 +298,17 @@ S("dlg.m20_meeting", "M20 o3. Lisle's conference room. Augie, Villalba, Wurtz in
   (N, "startled", "Every hotel?"),
   (WUR, "amused", "The Commission was weather. Weather passes. Paperwork's climate. Right, counselor?"),
   (LIS, "soft", "Notwithstanding the lieutenant's metaphors. Yes. Every hotel."))
+S("dlg.m20_washroom", "M20 gated stealth variant (o4s/o5s bluff). Nick, caught in Lisle's corridor. The choice decides resolveBluff(ok): 'washroom' or 'Marjorie' pass; 'wandering' fails.",
+  ("npc.office_lunch_crowd", "suspicious", "Mr. Varelas? The meeting's that way. Can I help you find something?"),
+  C(ch("The washroom. This building is a maze.", "l_wash", bluffOk=True),
+    ch("Marjorie asked me to fetch a file.", "l_mar", bluffOk=True),
+    ch("Just stretching my legs.", "l_leg", bluffOk=False)),
+  L("l_wash", N, "sheepish", "A man my age, these meetings. You understand.", goto="l_end"),
+  L("l_mar", N, "smooth", "Mrs. Kell. The Kastoria file. She said the grey cabinet.", goto="l_end"),
+  L("l_leg", N, "unconvincing", "My doctor says walk. So I walk. Into offices. Ha."),
+  L("l_leg2", "npc.office_lunch_crowd", "cold", "I'll walk you back, Mr. Varelas. All the way back.", goto="l_end2"),
+  L("l_end", "npc.office_lunch_crowd", "relenting", "Second door on the left. Don't be long, they're voting."),
+  L("l_end2", N, "inner", "No photographs today. Lisle will remember this corridor."))
 S("dlg.m20_marjorie", "M20 o4. After the meeting. Marjorie leaves the ledger open on her desk and goes to get coffee. She looks back once.",
   (N, "inner", "My name. Corwin. The Broadway hotels. The surcharge 'consultancy'. All me."),
   (N, "inner", "And the first page. October 1971. 'Consideration, case 71-4402. C.M.'"),

@@ -233,6 +233,26 @@
       "emotion": "furious",
       "text": "I've been patient. Patience is over.",
       "grudge": 3
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "flat",
+      "text": "That ice man. Hold on. Turn around, pal."
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "flat",
+      "text": "Nice shoes for an ice man. Real nice."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "hard",
+      "text": "Nobody leaves the dock till I see every face. Every one."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "hard",
+      "text": "One of you isn't ice crew. I can smell cologne from here."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
