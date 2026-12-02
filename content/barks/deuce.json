@@ -206,7 +206,25 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Sorry's for church, man. Beat it."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Look who's back. The one with the big mouth.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Talk to me like that again. Go on. I dare you.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

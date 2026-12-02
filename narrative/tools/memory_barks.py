@@ -243,8 +243,44 @@ def apply_apology():
     (B / "passerby.json").write_text(json.dumps(PASSERBY, ensure_ascii=False, indent=2) + "\n")
     print(len(APOLOGY) * 2 + len(PASSERBY["lines"]), "apology/passerby lines")
 
+# "insulted" memory kind (sim/oversight 2 Dec 2026): NPCs who remember being antagonized by the player.
+# greet_known = a cold greeting; antagonize = a provocation. recall "insulted" (gameplay's "antagonized" maps here too).
+INSULTED = {
+ "beat_cop": ("Oh, it's the comedian. Got any more jokes for me?", "Go ahead, mouth off again. I'm writing a book."),
+ "cab_driver": ("You. The wise guy from Thursday. Find another cab.", "Say it again, big mouth. I'm all ears today."),
+ "cab_fare": ("You again. I haven't forgotten what you said.", "Some nerve, showing your face after that mouth."),
+ "commuter": ("Oh. You. I remember you. Charming as ever.", "Still shouting at strangers? Get a hobby."),
+ "deuce": ("Look who's back. The one with the big mouth.", "Talk to me like that again. Go on. I dare you."),
+ "garment": ("You. The guy who called me a bum. Keep walking.", "Open your mouth again and you'll be wearing this rack."),
+ "marcher": ("You're the one who heckled us. Some neighbour.", "Shout at us again. We've got a bullhorn too."),
+ "neighbor": ("Hmph. You. My mother heard what you said.", "On my stoop? After the mouth on you? Get off."),
+ "office": ("Oh. It's you. I'd rather not, thank you.", "I remember you. Rude then, rude now, I imagine."),
+ "park": ("You yelled at me last week. Pigeons have better manners.", "Go on, insult an old man again. Big man."),
+ "plainclothes": ("Well, well. Mr. Personality.", "Mouth off one more time. I'd love the excuse."),
+ "service": ("Oh. You. Line's that way. Way back that way.", "Talk to me like that again and the shine's on your face."),
+ "shopper": ("Hmph. You're the rude one. I told my husband about you.", "Say something else nasty. I've got a heavy bag."),
+ "sro": ("You. The one who cursed at me in the hall. Hello.", "Say it again, louder. The whole floor wants to hear."),
+ "street_tough": ("Big mouth's back. You brought friends this time?", "You talked smack on our corner. Now walk it back."),
+ "strip": ("Oh, look. Mister Manners. Keep walking, sugar.", "Run your mouth at me again and see who's laughing."),
+ "truck_driver": ("You. You've got some mouth for a little guy.", "Say that again with your hands out of your pockets."),
+ "wholesaler": ("You! You called me a crook in front of a customer!", "Again with the mouth? I'm a businessman, not a doormat."),
+}
+
+
+def apply_insulted():
+    for pool, (cold, prov) in INSULTED.items():
+        f = B / f"{pool}.json"; d = json.loads(f.read_text())
+        d["lines"] = [l for l in d["lines"] if l.get("recall") != "insulted"]
+        for c, e, t in (("greet_known", "cold", cold), ("antagonize", "provoking", prov)):
+            assert len(t) <= 90, t
+            d["lines"].append({"context": c, "emotion": e, "text": t, "recall": "insulted", "recallAliases": ["antagonized"]})
+        d["memoryNote"] = d.get("memoryNote", "") + " recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    print(len(INSULTED) * 2, "insulted-memory lines")
+
 
 if __name__ == "__main__":
     apply()
     apply_player()
     apply_apology()
+    apply_insulted()

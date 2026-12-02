@@ -80,7 +80,25 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Too late for sorry, chief."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Big mouth's back. You brought friends this time?",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "You talked smack on our corner. Now walk it back.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

@@ -679,3 +679,4 @@ import memory_barks  # noqa: E402
 memory_barks.apply()
 memory_barks.apply_player()
 memory_barks.apply_apology()
+memory_barks.apply_insulted()

@@ -211,7 +211,25 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Save your sorry for somebody who's buying."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Oh, look. Mister Manners. Keep walking, sugar.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Run your mouth at me again and see who's laughing.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

@@ -206,7 +206,25 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "I'm reporting this to building security."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Oh. It's you. I'd rather not, thank you.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "I remember you. Rude then, rude now, I imagine.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

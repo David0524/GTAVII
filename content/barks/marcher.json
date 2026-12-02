@@ -84,7 +84,25 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Sorry doesn't build anything. Move."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You're the one who heckled us. Some neighbour.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Shout at us again. We've got a bullhorn too.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

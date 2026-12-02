@@ -94,7 +94,25 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Go apologise to the pigeons."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You yelled at me last week. Pigeons have better manners.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Go on, insult an old man again. Big man.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

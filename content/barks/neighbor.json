@@ -100,7 +100,25 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Sorry. On my stoop. Unbelievable."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Hmph. You. My mother heard what you said.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "On my stoop? After the mouth on you? Get off.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

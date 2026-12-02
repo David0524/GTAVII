@@ -211,7 +211,25 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Sorry? You owe me a dress. Two dresses."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You. The guy who called me a bum. Keep walking.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Open your mouth again and you'll be wearing this rack.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

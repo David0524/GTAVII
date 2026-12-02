@@ -206,7 +206,25 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Sorry? Tell it to my fender."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You. The wise guy from Thursday. Find another cab.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Say it again, big mouth. I'm all ears today.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

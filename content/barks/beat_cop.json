@@ -227,7 +227,25 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Sorry don't cover it. Next time it's the wagon."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Oh, it's the comedian. Got any more jokes for me?",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Go ahead, mouth off again. I'm writing a book.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

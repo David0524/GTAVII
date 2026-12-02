@@ -206,7 +206,25 @@
       "context": "reject_apology",
       "emotion": "contemptuous",
       "text": "Hmph. Your mother would be ashamed."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Hmph. You're the rude one. I told my husband about you.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Say something else nasty. I've got a heavy bag.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ]
     }
   ],
-  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face."
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }
