@@ -20,6 +20,7 @@ const { generate } = await import('../../src/vehicles/gen/body.ts');
 const { MODELS, MODEL_BY_ID } = await import('../../src/vehicles/models.ts');
 const { VehiclePhysics } = await import('../../src/vehicles/physics.ts');
 const { effectivePhysics, TRIM } = await import('../../src/vehicles/state.ts');
+const HC = await import('../../src/vehicles/handlingClasses.ts');
 
 const args = process.argv.slice(2);
 const arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
@@ -34,7 +35,7 @@ function rig(id: string, upgrades: string[] = []) {
   world.createCollider(RAPIER.ColliderDesc.cuboid(2000, 0.5, 2000).setTranslation(0, -0.5, 0).setFriction(1));
   const g = generate(spec, { lod: 1, vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle } as never);
   const healthy = { mileage: 20000, shocks: 0, tyres: 0, alignment: 0, brakes: 0, engine: 0, radiator: 0, battery: 0, tyreType: 'bias' as const };
-  const p = effectivePhysics(spec.physics, 'standard' as keyof typeof TRIM, healthy, upgrades as never);
+  const p = effectivePhysics(spec.physics, 'standard' as keyof typeof TRIM, healthy, upgrades as never, HC.handlingScale(id));
   const ph = new VehiclePhysics(world, spec, g, { x: 0, y: 0.5, z: 0, yaw: 0 }, p);
   const step = (n = 1) => { for (let i = 0; i < n; i++) { ph.step(DT); world.step(); } };
   // settle on the handbrake (a firm held brake at a standstill would select reverse)
@@ -134,6 +135,7 @@ function stepSteer(id: string, upgrades: string[]) {
 /** One model's bench numbers (also used by tests/vehicles_handling.test.ts). */
 export function benchModel(id: string, upgrades: string[] = []) { return { ...straight(id, upgrades), ...skidpad(id, upgrades), ...stepSteer(id, upgrades) }; }
 if (process.argv[1]?.endsWith('handling.ts')) {
+HC.setHandlingPreset(arg('preset', 'arcade') as never);
 const ids = arg('models', MODELS.map((m) => m.id).join(',')).split(',');
 const up = arg('upgrades', '').split(',').filter(Boolean);
 const out: Record<string, unknown> = {};

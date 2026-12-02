@@ -1,5 +1,6 @@
 import { sMid, type ModelSpec } from './gen/spec';
 import { MOD_BY_ID, withMod, moddedVariant, type ModDef } from './mods';
+import { handlingScale, handlingVersion } from './handlingClasses';
 import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
@@ -351,7 +352,7 @@ export class Vehicle implements Lightable {
     }
 
     // ---- physics (before wheels: wheel pivots follow the suspension state)
-    this.physics = new VehiclePhysics(world, spec, g0, pose, effectivePhysics(spec.physics, this.trim, this.condition, this.upgrades));
+    this.physics = new VehiclePhysics(world, spec, g0, pose, effectivePhysics(spec.physics, this.trim, this.condition, this.upgrades, handlingScale(spec.id)));
     for (const c of this.physics.colliders) OWNER.set(c.handle, this);
 
     // ---- wheels: pivot (position, steer, flat squash) -> spin -> LOD
@@ -695,7 +696,7 @@ export class Vehicle implements Lightable {
   setTrim(t: TrimTier) { this.trim = t; this.retune(); }
   private retune() {
     const spec = this.asset.spec;
-    this.physics.retune(effectivePhysics(spec.physics, this.trim, this.condition, this.upgrades));
+    this.physics.retune(effectivePhysics(spec.physics, this.trim, this.condition, this.upgrades, handlingScale(spec.id)));
     this.engine.cooling = TRIM[this.trim].cooling * (this.upgrades.includes('policeEngine') ? 1.2 : 1);
   }
   /** Body-shop respray (plates and the reported description stay the same). null = factory paint. */
@@ -882,7 +883,9 @@ export class Vehicle implements Lightable {
 
   // ============================================================ step
   /** Advance one physics step: read contacts from the last world.step(), apply forces, sync visuals. */
+  private tunedAt = handlingVersion();
   update(dt: number) {
+    if (this.tunedAt !== handlingVersion()) { this.tunedAt = handlingVersion(); this.retune(); }
     const t0 = performance.now();
     this.t += dt;
     const ph = this.physics;

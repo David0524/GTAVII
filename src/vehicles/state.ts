@@ -93,7 +93,7 @@ export const UPGRADES: Record<Upgrade, { label: string; note: string }> = {
 };
 
 /** Effective physics for this instance: base x trim x upgrades x static condition. */
-export function effectivePhysics(base: PhysicsSpec, trim: TrimTier, cond: Condition, upgrades: readonly Upgrade[]): PhysicsSpec {
+export function effectivePhysics(base: PhysicsSpec, trim: TrimTier, cond: Condition, upgrades: readonly Upgrade[], scale: { grip: number; torque: number } = { grip: 1, torque: 1 }): PhysicsSpec {
   const t = TRIM[trim];
   const up = new Set(upgrades);
   const radial = up.has('radialTyres') || cond.tyreType === 'radial';
@@ -103,17 +103,18 @@ export function effectivePhysics(base: PhysicsSpec, trim: TrimTier, cond: Condit
   if (up.has('policeEngine')) { torque *= 1.3; redline *= 1.1; }
   else if (up.has('rebuiltV8')) { torque = base.torque * t.power * 1.18; redline *= 1.05; } // fresh internals: no wear loss
   const tyreGrip = (radial ? 1.1 : 1) * (1 - 0.12 * cond.tyres);
+  torque *= scale.torque;
   return {
     ...base,
     mass: base.mass * t.mass,
     torque, redline,
-    brakeForce: base.brakeForce * t.brake * (1 - 0.1 * cond.brakes) * (up.has('policeBrakes') ? 1.3 : 1),
+    brakeForce: base.brakeForce * t.brake * (1 - 0.1 * cond.brakes) * (up.has('policeBrakes') ? 1.3 : 1) * scale.grip,
     freqF: base.freqF * t.freq * (up.has('hdSuspension') ? 1.2 : 1),
     freqR: base.freqR * t.freq * (up.has('hdSuspension') ? 1.2 : 1),
     zeta: base.zeta * t.zeta * (1 - 0.55 * cond.shocks) * (up.has('hdSuspension') ? 1.4 : 1),
     antiRoll: base.antiRoll * t.antiRoll * (up.has('hdSuspension') ? 1.8 : 1),
-    muPeak: base.muPeak * t.mu * tyreGrip,
-    muSlide: base.muSlide * t.mu * tyreGrip,
+    muPeak: base.muPeak * t.mu * tyreGrip * scale.grip,
+    muSlide: base.muSlide * t.mu * tyreGrip * scale.grip,
     steerRate: base.steerRate * t.steer * (up.has('magWheels') ? 1.05 : 1), // lighter wheels: quicker response
     tyreB: base.tyreB * (radial ? 1.25 : 1) * (up.has('magWheels') ? 1.04 : 1),
   };

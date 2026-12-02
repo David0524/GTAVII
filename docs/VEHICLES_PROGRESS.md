@@ -500,6 +500,44 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
 | scoop | van | — | 23.6 s @ 54 mph | 53.7 | 2.3 / 1.2 | 0.58 | 7 | 0.39 / 1% |
 | van_coffee | van | — | 22.7 s @ 55 mph | 57 | 2.7 / 1.6 | 0.6 | 7.1 | 0.37 / 2% |
 | stakebed | van | 23.6 | 21.8 s @ 59 mph | 56.3 | 1 / 0.5 | 0.65 | 5 | 0.49 / 0% |
+- **Handling presets (user: GTA feel on a phone):**
+  - `arcade` is the default. It scales grip (tyres and brakes) and torque per class; springs, dampers and anti-roll
+    are untouched, so the float, lean and dive stay.
+  - `authentic` keeps the period numbers.
+  - API (exported for gameplay's tuning panel): `setHandlingPreset('arcade' | 'authentic')`,
+    `setClassScale(class, { grip, torque })`, `classScales()`. Cars retune on their next step.
+  - Arcade results (`docs/vehicles_handling_bench_arcade.json`):
+
+    | Class | 0–60 | Skidpad |
+    |---|---|---|
+    | Land yacht | 8.0–8.2 s | 0.80–0.82 g |
+    | Cab | 7.7–8 s | 0.83 g |
+    | Police | about 7 s | 0.92 g |
+    | Compact | about 9 s | 0.82 g |
+    | Trucks | 12–31 s | 0.62–0.75 g |
+
+    Land yachts still lean more than twice as much as the police car (9.7 against 3.7°/g). Tests cover both presets.
+
+    | Model | 0–60 mph (s) | ¼ mile | 60–0 (m) | Skidpad (g) | Roll (°/g) |
+    |---|---|---|---|---|---|
+    | bancroft | 8 | 16.4 s @ 86 mph | 47.2 | 0.81 | 9.7 |
+    | bancroft_patrol | 7.4 | 15.7 s @ 96 mph | 44.4 | 0.92 | 3.7 |
+    | bancroft_cab | 8 | 16.3 s @ 89 mph | 46.3 | 0.83 | 6.1 |
+    | tiverton | 8.2 | 16.5 s @ 88 mph | 47.2 | 0.8 | 9.7 |
+    | ferris | 8.9 | 17.3 s @ 82 mph | 47.1 | 0.82 | 5.9 |
+    | homestead | 8 | 16.4 s @ 85 mph | 46.9 | 0.82 | 9.7 |
+    | fareway | 7.7 | 16.2 s @ 88 mph | 46.1 | 0.83 | 6.4 |
+    | ct40 | — | 24.6 s @ 52 mph | 45.9 | 0.65 | 4.6 |
+    | b60 | 15 | 19.7 s @ 66 mph | 51.3 | 0.72 | 5.1 |
+    | walkin | 12.6 | 18.7 s @ 68 mph | 47.8 | 0.75 | 5.7 |
+    | b80 | 28.1 | 22.7 s @ 56 mph | 58.2 | 0.64 | 5.9 |
+    | medic | 11.6 | 18.4 s @ 70 mph | 49.2 | 0.73 | 7.9 |
+    | pumper | 25.4 | 22.4 s @ 57 mph | 57.6 | 0.65 | 5.4 |
+    | ladder | 31.6 | 23.6 s @ 54 mph | 62.9 | 0.62 | 5.8 |
+    | courier | 12.4 | 18.7 s @ 69 mph | 54.3 | 0.75 | 6.9 |
+    | scoop | 15.6 | 19.7 s @ 64 mph | 50.4 | 0.7 | 7.1 |
+    | van_coffee | 13.5 | 19 s @ 67 mph | 52.6 | 0.72 | 7.1 |
+    | stakebed | 11.9 | 18.6 s @ 70 mph | 50.8 | 0.72 | 5.1 |
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

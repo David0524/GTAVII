@@ -39,6 +39,7 @@ export type { TrafficInstance, VehicleClass } from '../shared/traffic';
 export { CLASS_MODELS } from './registry';
 export { MODELS } from './models';
 export { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS, type AssistSettings } from './assist';
+export { setHandlingPreset, handlingPreset, setClassScale, classScales, HANDLING_PRESETS, HANDLING_CLASS, CLASS_TARGETS, type HandlingClass, type HandlingPreset, type HandlingScale } from './handlingClasses';
 export { MODS, MOD_BY_ID, modsFor, withMod, moddedVariant, type ModDef, type ModSlot } from './mods';
 export { colourName } from './Vehicle';
 export { StreetProps, type StreetPropKind, type StreetPropOptions } from './props/streetProps';
