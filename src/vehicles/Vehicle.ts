@@ -891,6 +891,8 @@ export class Vehicle implements Lightable {
       this.dentGeo = null;
     }
     this.dentLog.length = 0;
+    this.roofCrushed = 0;
+    this.smoke.clear(); this.fire.clear();
     this.pendingDent = null;
     this.reattachParts();
     this.refreshDamage();
@@ -970,9 +972,15 @@ export class Vehicle implements Lightable {
       }
     } else this.episode.quiet += dt;
     this.dentCooldown -= dt;
-    if (this.pendingDent && this.dentCooldown <= 0 && this.quality !== 'low') {
+    if (this.pendingDent && this.dentCooldown <= 0) {
       const d = this.pendingDent; this.pendingDent = null;
-      if (d.amount > 0.004) { this.dent(d.p, Math.min(0.2, d.amount), 0.45 + Math.min(0.45, d.amount * 3)); this.dentCooldown = 0.08; }
+      this.object.updateMatrixWorld();
+      const lp = this.object.worldToLocal(d.p.clone());
+      const roof = lp.y > this.asset.spec.beltY + 0.12 && this.asset.spec.cls !== 'bus';
+      // roof hits (a rollover, something falling on it) crush down on every tier; other local dents
+      // are a detail the phone tier skips (its zone morphs carry the crumple)
+      if (roof && d.amount > 0.01) { this.roofCrush(lp, Math.min(0.32, d.amount * 2.2)); this.dentCooldown = 0.12; }
+      else if (this.quality !== 'low' && d.amount > 0.004) { this.dent(d.p, Math.min(0.2, d.amount), 0.45 + Math.min(0.45, d.amount * 3)); this.dentCooldown = 0.08; }
     }
 
     // ---------------------------------------------------- engine systems
@@ -1205,6 +1213,24 @@ export class Vehicle implements Lightable {
    * `amount` metres falling off over `radius`, with a little crumple noise. The shared asset
    * geometry is cloned on the first dent so other cars of the same model stay straight.
    */
+  /**
+   * Roof crush (rollover, a fall onto the roof): the roof and pillars push straight down around a
+   * body-local point, the screens crack and, if it is deep, the side glass bursts. Logged with the
+   * dents (repair() restores it).
+   */
+  roofCrush(local: THREE.Vector3, amount: number) {
+    const d = { x: local.x, y: local.y, z: local.z, amount, radius: 0.9, seed: this.variant.seed * 13.1 + this.dentLog.length * 7.7, down: true };
+    this.dentLog.push(d);
+    const moved = this.applyDent(d);
+    this.roofCrushed = Math.max(this.roofCrushed, amount);
+    for (const pane of ['front', 'rear'] as const) if (this.components.glass[pane] < 1) this.setGlass(pane, 1, this.lastSource);
+    if (amount > 0.12) for (const pane of ['left', 'right'] as const) if (this.components.glass[pane] < 2) this.setGlass(pane, 2, this.lastSource);
+    this.emit('component', { vehicleId: this.id, kind: 'part', detail: `roofCrush:${amount.toFixed(2)}`, source: this.lastSource } satisfies ComponentEvent);
+    return moved;
+  }
+  /** Deepest roof crush so far (m); 0 after repair(). */
+  roofCrushed = 0;
+
   dent(point: { x: number; y: number; z: number }, amount: number, radius = 0.55) {
     this.object.updateMatrixWorld();
     const lp = this.object.worldToLocal(_v.set(point.x, point.y, point.z));
@@ -1219,7 +1245,7 @@ export class Vehicle implements Lightable {
     return { body: h ? h.body : this.asset.lod0.body, hood: h ? h.hood : this.asset.lod0.hood };
   }
 
-  private applyDent(dd: { x: number; y: number; z: number; amount: number; radius: number; seed: number }) {
+  private applyDent(dd: { x: number; y: number; z: number; amount: number; radius: number; seed: number; down?: boolean }) {
     if (!this.dentGeo) {
       const base = this.baseGeo();
       const body = base.body.clone();
@@ -1260,7 +1286,9 @@ export class Vehicle implements Lightable {
         const hold = archHold(x, y, z);
         if (hold <= 0) continue;
         const crumple = 0.75 + 0.5 * Math.sin(x * 23.7 + seed) * Math.sin(y * 19.3 - seed) * Math.sin(z * 17.9 + seed * 0.5);
-        dirAt(x, y, z, d);
+        if (dd.down && y < this.asset.spec.beltY - 0.02) continue; // the crush stops at the belt line
+        if (dd.down) d.set(-x * 0.08, -1, 0).normalize(); // roof crush: straight down, pillars bowing in a little
+        else dirAt(x, y, z, d);
         const k = amount * f * f * (3 - 2 * f) * crumple * hold;
         pos.setXYZ(i, x + d.x * k, y + d.y * k, z + d.z * k);
         moved++;
@@ -1310,7 +1338,7 @@ export class Vehicle implements Lightable {
   }
   /** Start building this car's hero mesh in the background (e.g. at spawn for the player). */
   prefetchHero() { return requestHeroModel(this.asset.spec, this.variant); }
-  private dentLog: { x: number; y: number; z: number; amount: number; radius: number; seed: number }[] = [];
+  private dentLog: { x: number; y: number; z: number; amount: number; radius: number; seed: number; down?: boolean }[] = [];
   private mismatchPart: THREE.Mesh | null = null;
   private hornBadge: { tex: THREE.Texture; mat: THREE.Material } | null = null;
 
@@ -1536,7 +1564,14 @@ export class Vehicle implements Lightable {
     for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); }
     this.partDebris = [];
     for (const pm of this.plateMeshes) pm.visible = true;
-    for (const p of Object.values(this.parts)) if (p) { p.mesh.visible = true; p.sag = 0; if (p.holder !== this.hoodPivot) { p.holder.rotation.set(0, 0, 0); p.holder.position.set(0, 0, 0); } }
+    // bumpers sag on holders that sit at the origin; doors and the deck lid hang on hinge pivots whose
+    // position IS the hinge (resetting it to zero dropped them half a metre after a repair)
+    for (const [name, p] of Object.entries(this.parts)) if (p) {
+      p.mesh.visible = true; p.sag = 0;
+      if (p.holder === this.hoodPivot) continue;
+      p.holder.rotation.set(0, 0, 0);
+      if (name.startsWith('bumper')) p.holder.position.set(0, 0, 0);
+    }
     if (this.components.detached) this.components.detached.length = 0;
     for (const d of this.doors) { d.angle = 0; d.vel = 0; d.target = 0; d.pivot.rotation.y = 0; }
     if (this.lid) { this.lid.angle = 0; this.lid.vel = 0; this.lid.target = 0; this.lid.pivot.rotation.x = 0; }

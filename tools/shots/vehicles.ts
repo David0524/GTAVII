@@ -726,6 +726,75 @@ async function main() {
       console.log('wear', report.wearStats);
     }
 
+    // ------------------------------------------------------------------ crash bench: deformation, glass, parts, lamps, pull, fire, repair; per-impact cost by tier
+    if (only.has('crash')) {
+      const results: Record<string, unknown> = {};
+      for (const q of ['low', 'high'] as const) {
+        await open(page, `mode=drive&quality=${q}`);
+        const imgs: Buffer[] = [], labs: string[] = [];
+        const run = (name: string) => page.evaluate((name: string) => {
+          const V = window.__VEH, P = () => V.player;
+          const times: number[] = [];
+          const sim = (sec: number) => { const n = Math.round(sec * 60); for (let k = 0; k < n; k++) { V.simulate(1 / 60); times.push(P().stepMs); } };
+          const fresh = (id: string, pose: any) => { V.setModel(id, 2, pose); P().setLights({ head: true }); V.setAuto({ throttle: 0, brake: 0, steer: 0, handbrake: false }); V.simulate(0.4); times.length = 0; };
+          if (name.startsWith('front')) {
+            const mph = Number(name.slice(5)); fresh('bancroft', { x: 44, z: 30, yaw: -Math.PI / 2 }); // 7 m run-up to the wall face (x 53.8)
+            P().body.setLinvel({ x: mph * 0.447, y: 0, z: 0 }, true); sim(1.8);
+          } else if (name === 'tbone') {
+            fresh('bancroft', { x: 0, z: 70, yaw: 0 });
+            const o = V.factory.spawn(V.world, V.scene, 'tiverton', { x: -14, y: 0.3, z: 70, yaw: -Math.PI / 2 }, 3); V.parked.push(o);
+            o.body.setLinvel({ x: 13.4, y: 0, z: 0 }, true); sim(1.8);
+          } else if (name === 'rear') {
+            fresh('bancroft', { x: 44, z: 20, yaw: Math.PI / 2 });
+            P().body.setLinvel({ x: 9, y: 0, z: 0 }, true); sim(1.8);
+          } else if (name === 'rollover') {
+            fresh('bancroft', { x: -20, z: 90, yaw: 0.3 });
+            const t = P().body.translation(); P().body.setTranslation({ x: t.x, y: 2.6, z: t.z }, true);
+            P().body.setRotation({ x: 0, y: 0, z: 1, w: 0 }, true); P().body.setLinvel({ x: 0, y: -2, z: 0 }, true); sim(2.5);
+          } else if (name === 'fire') {
+            fresh('bancroft', { x: 44, z: 30, yaw: -Math.PI / 2 });
+            P().body.setLinvel({ x: 26.8, y: 0, z: 0 }, true); sim(1.5);
+            for (let k = 0; k < 6 && P().stage !== 'burning' && P().stage !== 'destroyed'; k++) { P().applyDamage('front', 0.2); sim(0.3); }
+            sim(2.0);
+          }
+          const v = P(), c = v.components;
+          const sorted = [...times].sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)] ?? 0;
+          return {
+            zones: Object.fromEntries(Object.entries(v.zones).map(([k, x]: any) => [k, +x.toFixed(2)])), damage: +v.damage.toFixed(2), stage: v.stage,
+            glass: { ...c.glass }, headlampsBroken: c.headlamps, taillampsBroken: c.taillamps, detached: [...(c.detached ?? [])], roofCrush: +v.roofCrushed.toFixed(2),
+            pull: +v.physics.mods.steerBias.toFixed(3), engine: +c.engine.toFixed(2), radiator: +c.radiator.toFixed(2),
+            stepMsMedian: +med.toFixed(3), stepMsMax: +Math.max(...times).toFixed(2),
+          };
+        }, name);
+        const scen = ['front15', 'front30', 'front45', 'tbone', 'rear', 'rollover', 'fire'];
+        const out: Record<string, unknown> = {};
+        for (const sc of scen) {
+          out[sc] = await run(sc);
+          if (q === 'high') {
+            const rel: Record<string, [number, number, number]> = { front15: [-4.4, 1.7, -4.2], front30: [-4.4, 1.7, -4.2], front45: [-4.4, 1.7, -4.2], tbone: [-5, 2, 1.5], rear: [-4.2, 1.8, 4.2], rollover: [-5, 2.2, -3], fire: [-5, 2.2, -4.5] };
+            if (sc === 'rollover') await page.evaluate(() => { const V = window.__VEH, t = V.player.body.translation(); V.setCamera(t.x - 5, 2.6, t.z + 4.5, t.x, 0.6, t.z, 46); }); // the car is upside down: a world-space camera
+            else await camRel(page, rel[sc], 46, 0.3);
+            imgs.push(await snap(page));
+            const r: any = out[sc];
+            labs.push(`${sc}: ${r.stage}, dmg ${r.damage}, zones F${r.zones.front} R${r.zones.rear} L${r.zones.left} Rt${r.zones.right}${r.roofCrush ? ', roof ' + r.roofCrush + ' m' : ''}${r.detached.length ? ', off: ' + r.detached.join('/') : ''}${r.headlampsBroken ? ', lamps out' : ''}`);
+          }
+        }
+        // repair restores everything
+        out.repair = await page.evaluate(() => {
+          const V = window.__VEH, v = V.player; v.repair(); V.simulate(0.5);
+          const c = v.components;
+          const hinges = v.asset.lod0.doors.map((d: any) => d.hinge);
+          const doorsHome = v.doors.every((d: any, i: number) => Math.hypot(d.pivot.position.x - hinges[i][0], d.pivot.position.y - hinges[i][1], d.pivot.position.z - hinges[i][2]) < 1e-3);
+          return { stage: v.stage, damage: v.damage, zones: { ...v.zones }, glass: { ...c.glass }, headlampsBroken: c.headlamps, detached: [...(c.detached ?? [])], roofCrush: v.roofCrushed, engine: c.engine, pull: +v.physics.mods.steerBias.toFixed(3), doorsHome };
+        });
+        if (q === 'high') { await camRel(page, [-5, 2.2, -4.5], 46, 0.3); imgs.push(await snap(page)); labs.push('repair(): body, glass, parts, lamps, roof and engine restored'); }
+        results[q] = out;
+        if (q === 'high') await sheet(page, imgs, 4, 480, 300, 'crash_bench.jpg', labs);
+      }
+      report.crash = results;
+      console.log('crash', JSON.stringify(results));
+    }
+
     // ------------------------------------------------------------------ sim's coffee van view: a parked vending vehicle + hatch anchors
     if (only.has('vendorvan')) {
       await open(page, 'mode=vendors&quality=high');
