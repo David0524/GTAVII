@@ -15,7 +15,7 @@ import * as D from './dress';
 
 export type Box = [number, number, number, number, number, number];
 /** Ambient parody brands for posters and ads (content/brands.json, narrative 81c98073); real places keep real names. */
-export const AMBIENT = ['brand.cola_coma', 'brand.pep_up', 'brand.marlbrawl', 'brand.ghoul', 'brand.shafter', 'brand.rhinegilt', 'brand.nadines', 'brand.hoarder_hart', 'brand.chock_nerves', 'brand.ny_tomes', 'brand.lacys', 'brand.gambles', 'brand.pan_amity', 'brand.kodiak_color'];
+export const AMBIENT = ['brand.cola_coma', 'brand.pep_up', 'brand.marlbrawl', 'brand.ghoul', 'brand.shafter', 'brand.rhinegilt', 'brand.nadines', 'brand.hoarder_hart', 'brand.chock_nerves', 'brand.ny_tomes', 'brand.mercys', 'brand.gambles', 'brand.pan_amity', 'brand.komodo_color'];
 export type SetKind = 'office' | 'shop' | 'bar' | 'workshop' | 'residential' | 'transit';
 const lowN = (k: Kit, n: number) => (k.low ? Math.max(1, Math.round(n * 0.5)) : n);
 
