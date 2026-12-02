@@ -41,7 +41,7 @@ export class Interiors {
   private pending = new Map<string, { seq: number; at: number }>();
   private workers: Worker[] = []; private busy: number[] = []; private queue: string[] = []; private seq = 0;
   private seqToId = new Map<number, string>();
-  private mat = createInteriorMaterial(); private glass = createGlassMaterial();
+  private mat: ReturnType<typeof createInteriorMaterial>; private glass = createGlassMaterial();
   private power: PowerState[] = [];
   private world: RAPIER.World | null = null;
   private clockMin = 12 * 60;
@@ -56,6 +56,8 @@ export class Interiors {
   readonly onUnloaded = new Set<(id: string) => void>();
 
   constructor(readonly opts: InteriorsOpts) {
+    // surface textures: 1K on desktop High/Ultra (user decision: higher-res hero surfaces; 2K waits for KTX2), 512 elsewhere
+    this.mat = createInteriorMaterial({ texSize: (opts.quality === 'high' || opts.quality === 'ultra') && !/Mobi|Android|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '') ? 1024 : 512 });
     this.object.name = 'interiors';
     this.base = opts.baseUrl ?? (import.meta.env?.BASE_URL ?? '/') + 'data/';
     this.ready = this.load();

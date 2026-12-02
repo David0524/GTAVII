@@ -1,7 +1,11 @@
 /**
  * Free PBR surface textures for 1974 Manhattan interiors (FREE_ASSETS.md, $0). One CC0 set per slot from ambientCG
  * (https://docs.ambientcg.com/license/ , CC0 1.0) or Poly Haven (https://polyhaven.com/license , CC0). Fetches the 1K JPG
- * albedo / normal (GL) / roughness / AO (if present), downsizes to 512x512 JPEG q85 into
+ * albedo / normal (GL) / roughness / AO (if present). Output follows the engine's library layout (ENGINE_RESPONSES to
+ * request 9: per-type arrays, ORM packing R = AO, G = roughness, B = metalness, OpenGL normals, sRGB albedo):
+ * <slot>/{albedo,normal,orm}.jpg at 1024 (desktop High/Ultra) and <slot>/512/{albedo,normal,orm}.jpg (Low/Medium, phones).
+ * 2K masters wait for the KTX2 encoder: uncompressed 2K texture arrays would cost ~270 MB of GPU memory each.
+ * Old layout (kept in the comment for reference): downsizes to 512x512 JPEG q85 into
  * public/textures/interiors/<slot>/{albedo,normal,rough,ao}.jpg, writes src/interiors/props/textures.json and replaces the
  * section "Interiors: surface textures" in docs/licenses/ASSETS.md.
  *   npx tsx tools/interiors/fetchTextures.ts [--tex 512] [--only slot,slot]
@@ -16,7 +20,7 @@ const OUT = path.join(ROOT, 'public/textures/interiors');
 const TMP = path.join(process.env.TMPDIR ?? '/tmp', 'interiors-textures');
 const UA = 'Tenderloin74AssetFetch/0.1 (CC0 game textures; one request per second)';
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : undefined; };
-const TEX = +(arg('--tex') ?? 512) || 512;
+const TEX = +(arg('--tex') ?? 1024) || 1024;
 const ONLY = arg('--only')?.split(',');
 
 type Slot = { src: 'acg' | 'ph'; id: string; note: string; mpt: number };
@@ -56,8 +60,15 @@ async function get(url: string): Promise<Buffer> {
   throw new Error(`failed ${url}`);
 }
 const json = async (u: string) => JSON.parse((await get(u)).toString());
-const shrink = (src: string, dst: string, gray = false) =>
-  execFileSync('convert', [src, '-resize', `${TEX}x${TEX}!`, ...(gray ? ['-colorspace', 'Gray'] : []), '-strip', '-quality', '85', dst]);
+const shrink = (src: string, dst: string, size: number, gray = false) =>
+  execFileSync('convert', [src, '-resize', `${size}x${size}!`, ...(gray ? ['-colorspace', 'Gray'] : []), '-strip', '-quality', '85', dst]);
+/** ORM: R = AO (white if none), G = roughness, B = metalness (0 here; metal slots get a flat 0.8). */
+const orm = (ao: string | undefined, rough: string, metal: boolean, dst: string, size: number) =>
+  execFileSync('convert', [
+    '(', ...(ao ? [ao, '-colorspace', 'Gray', '-resize', `${size}x${size}!`] : ['-size', `${size}x${size}`, 'xc:white']), ')',
+    '(', rough, '-colorspace', 'Gray', '-resize', `${size}x${size}!`, ')',
+    '(', '-size', `${size}x${size}`, metal ? 'xc:gray80' : 'xc:black', ')',
+    '-colorspace', 'sRGB', '-combine', '-strip', '-quality', '90', dst]);
 
 type Maps = { albedo: string; normal: string; rough: string; ao?: string };
 const AUTHOR_ACG = 'ambientCG (Lennart Demes and contributors)';
@@ -95,18 +106,21 @@ async function main() {
     const dir = path.join(TMP, slot); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     const r = s.src === 'acg' ? await fromAmbient(s.id, dir) : await fromPolyHaven(s.id, dir);
     const od = path.join(OUT, slot); fs.rmSync(od, { recursive: true, force: true }); fs.mkdirSync(od, { recursive: true });
-    shrink(r.maps.albedo, path.join(od, 'albedo.jpg'));
-    shrink(r.maps.normal, path.join(od, 'normal.jpg'));
-    shrink(r.maps.rough, path.join(od, 'rough.jpg'), true);
-    if (r.maps.ao) shrink(r.maps.ao, path.join(od, 'ao.jpg'), true);
-    const files = fs.readdirSync(od).sort().map((n) => `textures/interiors/${slot}/${n}`);
-    const bytes = files.reduce((n, f) => n + fs.statSync(path.join(ROOT, 'public', f)).size, 0);
+    const metal = slot.startsWith('metal_');
+    for (const [dirOut, size] of [[od, TEX], [path.join(od, '512'), 512]] as [string, number][]) {
+      fs.mkdirSync(dirOut, { recursive: true });
+      shrink(r.maps.albedo, path.join(dirOut, 'albedo.jpg'), size);
+      shrink(r.maps.normal, path.join(dirOut, 'normal.jpg'), size);
+      orm(r.maps.ao, r.maps.rough, metal, path.join(dirOut, 'orm.jpg'), size);
+    }
+    const files = ['albedo.jpg', 'normal.jpg', 'orm.jpg'].map((n) => `textures/interiors/${slot}/${n}`);
+    const bytes = fs.readdirSync(od, { recursive: true }).map(String).filter((n) => n.endsWith('.jpg')).reduce((n, f) => n + fs.statSync(path.join(od, f)).size, 0);
     const url = s.src === 'acg' ? `https://ambientcg.com/a/${s.id}` : `https://polyhaven.com/a/${s.id}`;
     manifest[slot] = {
       files, source: url, assetId: s.id, licence: 'CC0-1.0',
       authorOrSite: s.src === 'acg' ? r.authors : `${r.authors} (Poly Haven)`,
       metresPerTile: r.mpt ?? s.mpt, metresPerTileFrom: r.mpt ? 'asset metadata' : 'estimate',
-      note: s.note, bytes,
+      note: s.note, bytes, tiers: { 1024: '', 512: '512/' }, layout: 'albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal',
     };
     console.log(slot, s.id, files.length, 'maps', `${(bytes / 1024).toFixed(0)} KiB`);
   }
