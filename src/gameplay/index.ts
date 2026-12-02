@@ -47,6 +47,7 @@ import { Stats } from './meta/stats';
 import { Stealth } from './stealth/stealth';
 import { Book } from './economy/book';
 import { Pool } from './arcade/pool';
+import { Rhythm } from './arcade/rhythm';
 import { Seating, type Guest, type Table } from './economy/seating';
 import { Tells, type TellSubject } from './economy/tells';
 import { startRace, stepRace, type RaceState } from './missions/race';
@@ -1784,6 +1785,19 @@ export class Gameplay {
       x: p[0], z: p[2], crouch: this.pc.crouch, speed: this.pc.speed, sprinting: this.pc.sprinting, noise: this.footstepNoise(), light: this.light(p[0], p[2]),
       outfit: this.wardrobe.wearing(lead), carrying: this.pc.carrying, weaponDrawn: g.class !== 'melee' && (this.pc.aiming || this.pc.firing),
     }, (fx, fz, tx, tz) => this.stealthLos(fx, fz, tx, tz), (id) => { const a = this.actors.get(id); if (!a) return null; const q = a.pos(); return { x: q[0], z: q[2], yaw: a.yaw() }; });
+  }
+  // ---- the Practice Chair (arcade/rhythm.ts): cut, wash and set to the radio, no fail
+  rhythm: Rhythm | null = null;
+  /** Start a session; the UI drives song time and passes presses and releases (seconds since start). */
+  startRhythm(o: { offset?: number } = {}) { this.rhythm = new Rhythm(this.pc.device === 'touch' ? 'touch' : 'pad', o.offset ?? 0); return { notes: this.rhythm.notes.map((n) => ({ i: n.i, t: n.t, kind: n.kind, end: n.end, phase: n.phase })), length: this.rhythm.length }; }
+  rhythmPress(t: number) { return this.rhythm?.press(t) ?? null; }
+  rhythmRelease(t: number) { return this.rhythm?.release(t) ?? null; }
+  /** Advance song time; when the song ends, the result (grade A/B/C for the dialogue) and a notice. */
+  rhythmTick(t: number) {
+    const r = this.rhythm; if (!r || r.over) return null;
+    r.tick(t);
+    if (r.over) { const res = r.result(); this.emit('notice', { kind: 'rhythmDone', ...res }); return res; }
+    return null;
   }
   // ---- table management (economy/seating.ts): the Buyers' Banquet seating plan
   seating: Seating | null = null;

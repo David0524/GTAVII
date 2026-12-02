@@ -327,6 +327,17 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
 - **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
 
+### The Practice Chair: rhythm (SIDE_AUDIT; `arcade/rhythm.ts`, `rhythm.test.ts`)
+- **Thirty seconds in Tina's chair to a 96 BPM song off the radio:**
+  - cut: a tap on every beat;
+  - wash: two-beat holds, released on the beat;
+  - set: rollers on the half beats, with a breath every fourth.
+- **Judging:** each input is perfect, good or miss. Touch windows are wider (±70 / ±140 ms, against ±50 / ±110 ms on a pad), and a calibrated input offset fixes a laggy screen.
+- **No fail:** the song always ends with a grade A, B or C (85% and 60% of the points) for "the regulars talk".
+- **API:** `startRhythm()` returns the chart for UI, then `rhythmPress` / `rhythmRelease` / `rhythmTick(t)`.
+- **Measured:** on the beat (±30 ms) grades A with no misses; doing nothing still finishes, as a C.
+- **vs GTA V / VI / RDR2:** GTA V's minigames are mostly timing taps (yoga breathing, the strip-club dances); RDR2 has none of this kind. Ours is a gentle, unfailable rhythm piece tied to a character beat.
+
 ### Social stealth: the Buyers' Banquet (SIDE_AUDIT; `economy/seating.ts`, `banquet.test.ts`)
 - **Seat the buyers:** `beginSeating(guests, tables)`, `seatGuest`, `checkSeating()`.
   - Guests have likes and feuds (a feud counts from either side); tables have seats and one is the host's.
