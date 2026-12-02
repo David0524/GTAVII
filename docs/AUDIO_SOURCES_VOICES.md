@@ -4,6 +4,8 @@ Every file in `public/audio/voice/` is rendered by `tools/audio/voices.ts` from 
 
 Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 
+Totals: 3912 lines, 133.5 min, Opus 19.6 MB, AAC 27.9 MB.
+
 | Key (`<key>.webm`, `<key>.m4a`) | Speaker | Emotion | eSpeak voice | Seconds |
 |---|---|---|---|---|
 | 990c1b6b8724e606 | char.albertine_cho | steady | wasm en-us+f4 p58 s169 | 2.98 |
@@ -133,6 +135,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 0450200dc51a2124 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 1.20 |
 | 058f71180d2a8e3b | char.delphine_moore | steady | wasm en-us+f4 p66 s172 | 4.98 |
 | 07a30bc35e8d96ea | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 0.80 |
+
 | 097bde539d9ad170 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 5.65 |
 | 135a44bb290f6ab0 | char.delphine_moore | noticing | wasm en-us+f4 p66 s172 | 4.33 |
 | 1429b4002816c297 | char.delphine_moore | tired | wasm en-us+f4 p66 s172 | 5.18 |
@@ -142,6 +145,10 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 194a398c7ee8f493 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.12 |
 | 1d51d021de604ce8 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.02 |
 | 1d8642e8c61d602d | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.62 |
+
+| 1d51d021de604ce8 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.03 |
+| 1d8642e8c61d602d | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.61 |
+| 1eef7546e8e06485 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.39 |
 | 22d2389e82421815 | char.delphine_moore | radio | wasm en-us+f4 p66 s172 | 5.73 |
 | 25e71cbf3cc4db1c | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.45 |
 | 27ec957b182569b0 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.77 |
@@ -152,6 +159,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 4597cfa8191c46bf | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.37 |
 | 4a01bdaa3bfb5d0b | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 4.02 |
 | 4fcedbdf866d4bba | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.21 |
+
+| 4fcedbdf866d4bba | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.20 |
 | 5019465d66e6e264 | char.delphine_moore | steady | wasm en-us+f4 p66 s172 | 4.67 |
 | 51f4988a43e670f9 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.96 |
 | 520abdcd57e16a6a | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.16 |
@@ -220,6 +229,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c9e5a1f8d80ca733 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.74 |
 | ca59d25bd06ca24e | char.delphine_moore | tired | wasm en-us+f4 p66 s172 | 5.48 |
 | ccc311040a346921 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 6.99 |
+
+| cdc5faa1a4a1daec | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.06 |
+| cf6c7b07fb67bb20 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 3.23 |
 | d26adc1de768aec2 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 6.44 |
 | d651a4de26fb30ef | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.55 |
 | d68e10a212e3d9c9 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 2.82 |
@@ -294,6 +306,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | a2015ba5b731fb34 | char.ezekiel_barber | kind | wasm en-us+f5 p59 s169 | 3.29 |
 | e15ba0c341cf3738 | char.ezekiel_barber | kind | wasm en-us+f5 p59 s169 | 4.47 |
 | e62cc8c887153edd | char.ezekiel_barber | fair | wasm en-us+f5 p59 s169 | 4.67 |
+
+| 89cf16449759a659 | char.ezekiel_barber | dry | wasm en-us+f5 p59 s169 | 4.06 |
+| a2015ba5b731fb34 | char.ezekiel_barber | kind | wasm en-us+f5 p59 s169 | 3.29 |
 | 7fe6c33305207d52 | char.gordon_whitlock | cool | wasm en-us+f4 p50 s156 | 5.72 |
 | c74c4f7fed4cf68a | char.gordon_whitlock | smooth | wasm en-us+f4 p50 s156 | 4.67 |
 | cdd3aa2851347325 | char.gordon_whitlock | smooth | wasm en-us+f4 p50 s156 | 4.79 |
@@ -327,11 +342,20 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | adab5764801c1c05 | char.ignatz_hallisey | warm | wasm en-us+m7 p38 s159 | 3.90 |
 | bf2b1647d8458bb2 | char.ignatz_hallisey | conspiratorial | wasm en-us+m7 p38 s159 | 5.12 |
 | dc0290e01d256213 | char.ignatz_hallisey | proud | wasm en-us+m7 p38 s159 | 6.46 |
+
+| 35ff53715f8af5e0 | char.ignatz_halloran | triumphant | wasm en-us+klatt5 p63 s172 | 5.92 |
+| 3915ca032aa6fc6a | char.ignatz_halloran | conspiratorial | wasm en-us+klatt5 p63 s172 | 4.75 |
+| 5dd1fefc6f25bd6b | char.ignatz_halloran | proud | wasm en-us+klatt5 p63 s172 | 5.88 |
+| 7f3f2ffdce52a060 | char.ignatz_halloran | wistful | wasm en-us+klatt5 p63 s172 | 5.59 |
+| aa82e2b0f98874bd | char.ignatz_halloran | warm | wasm en-us+klatt5 p63 s172 | 3.55 |
+| f3626abb84b6bbf6 | char.ignatz_halloran | moved | wasm en-us+klatt5 p63 s172 | 6.29 |
 | 3fc6e9575f714a02 | char.inez_rivera | angry | wasm en-us+klatt4 p60 s164 | 4.31 |
 | 53adecd66f5ac7dd | char.inez_rivera | urgent | wasm en-us+klatt4 p60 s164 | 4.09 |
 | 68660a233c2efc3c | char.inez_rivera | firm | wasm en-us+klatt4 p60 s164 | 4.29 |
 | ee8bdae1a876a0b0 | char.inez_rivera | annoyed | wasm en-us+klatt4 p60 s164 | 4.68 |
 | 2400957b9348547c | char.janos_tibor | practical | wasm en-us+klatt6 p41 s160 | 5.06 |
+
+| 37ba95597719fdd6 | char.janos_tibor | practical | wasm en-us+klatt6 p41 s160 | 4.00 |
 | 4a2418f8af4596eb | char.janos_tibor | breathless | wasm en-us+klatt6 p41 s160 | 7.00 |
 | 5eaaac60a8c345e3 | char.janos_tibor | practical | wasm en-us+klatt6 p41 s160 | 5.38 |
 | 3beb8c93fa89cb54 | char.jimmy_brannock | flat | wasm en-us+m1 p35 s163 | 3.36 |
@@ -400,6 +424,12 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c52a251a72e90427 | char.marty_fence | dry | wasm en-us+m7 p44 s162 | 5.85 |
 | 0e974290e82c8d71 | char.maureen_kehoe | brisk | wasm en-us+m5 p58 s169 | 3.87 |
 | 149117edb2131f12 | char.maureen_kehoe | dry | wasm en-us+m5 p58 s169 | 5.11 |
+
+| 1fc5a76f60bb1640 | char.marty_fence | flat | wasm en-us+m7 p44 s162 | 4.28 |
+| 2978aa1dcf9d22f8 | char.marty_fence | flat | wasm en-us+m7 p44 s162 | 4.77 |
+| c52a251a72e90427 | char.marty_fence | dry | wasm en-us+m7 p44 s162 | 5.85 |
+| 0e974290e82c8d71 | char.maureen_kehoe | brisk | wasm en-us+m5 p58 s169 | 3.87 |
+| 149117edb2131f12 | char.maureen_kehoe | dry | wasm en-us+m5 p58 s169 | 5.10 |
 | ded8d2be2492f6b5 | char.maureen_kehoe | brisk | wasm en-us+m5 p58 s169 | 5.22 |
 | 46789eb6ef439d0b | char.mei_lin_chow | flat | wasm en-us+klatt4 p66 s170 | 5.32 |
 | da0f04214b5703ee | char.mei_lin_chow | flat | wasm en-us+klatt4 p66 s170 | 3.70 |
@@ -419,10 +449,12 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 462ae784cca54bb3 | char.myrna_pelletier | pleased | wasm en-us+m5 p53 s166 | 5.53 |
 | 8e670833bb3d88a2 | char.myrna_pelletier | dry | wasm en-us+m5 p53 s166 | 4.95 |
 | e3c345881ee6e715 | char.myrna_pelletier | indignant | wasm en-us+m5 p53 s166 | 3.25 |
+
+| e3c345881ee6e715 | char.myrna_pelletier | indignant | wasm en-us+m5 p53 s166 | 3.26 |
 | 050493a3dfafacc2 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 5.82 |
 | 0807f0520c8aaa39 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.90 |
 | 0c5727b4194c90cf | char.nick_varelas | alarmed | wasm en-us+m7 p30 s152 | 3.37 |
-| 0f4c4b5a824e0541 | char.nick_varelas | humble | wasm en-us+m7 p30 s152 | 3.27 |
+| 0f4c4b5a824e0541 | char.nick_varelas | humble | wasm en-us+m7 p30 s152 | 3.28 |
 | 0f5d0e5ee6068633 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 3.05 |
 | 105539381a8ba74b | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 | 4.82 |
 | 118d637d03640794 | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 5.89 |
@@ -438,6 +470,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 2ea034e88c2ba901 | char.nick_varelas | startled | wasm en-us+m7 p30 s152 | 0.81 |
 | 32cbd63dd5d6574c | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 6.42 |
 | 3450b9666c1b57f9 | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 6.18 |
+
 | 34ebb98910ae6f7c | char.nick_varelas | honest | wasm en-us+m7 p30 s152 | 3.65 |
 | 36e83fb84327d03f | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 4.78 |
 | 374a8160a746d821 | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 4.11 |
@@ -485,11 +518,15 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 94ae75ff61e37abc | char.nick_varelas | deciding | wasm en-us+m7 p30 s152 | 6.47 |
 | 972a70b3f6fbc462 | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 3.66 |
 | 989034d72d43d082 | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 4.11 |
+
+| 989034d72d43d082 | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 4.12 |
 | 9a28a7f11d3fd9b0 | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 0.80 |
 | 9be39d46f31cd93b | char.nick_varelas | shaken | wasm en-us+m7 p30 s152 | 5.23 |
 | 9dd57bc3c98aa49a | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 4.54 |
 | a1bec1cccafde9e3 | char.nick_varelas | quiet | wasm en-us+m7 p30 s152 | 6.30 |
 | a225d6710f4d310e | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.62 |
+
+| a225d6710f4d310e | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.61 |
 | a2519d77556e679c | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 4.19 |
 | a4a33853e4120680 | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 5.27 |
 | a5530cb85e87e245 | char.nick_varelas | firm | wasm en-us+m7 p30 s152 | 4.70 |
@@ -507,8 +544,10 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c4c85b2db6e79ab4 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 11.33 |
 | c9605aaf7a68fdf8 | char.nick_varelas | urgent | wasm en-us+m7 p30 s152 | 1.26 |
 | cb40049c7ea8f1eb | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 7.03 |
+
+| cb40049c7ea8f1eb | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 7.04 |
 | ccdd3a4cb46beec9 | char.nick_varelas | joking | wasm en-us+m7 p30 s152 | 3.56 |
-| cef6142b4c225afa | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 4.13 |
+| cef6142b4c225afa | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 4.14 |
 | cfd93d5ba1befbce | char.nick_varelas | startled | wasm en-us+m7 p30 s152 | 3.27 |
 | d49ad2b020de5c43 | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 5.76 |
 | d5c2cbc9d7390d7c | char.nick_varelas | evasive | wasm en-us+m7 p30 s152 | 6.33 |
@@ -533,6 +572,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 6948e9804869542f | char.obadiah_vane | satisfied | wasm en-us+m7 p42 s160 | 7.03 |
 | ce6bc0b52f570ab4 | char.obadiah_vane | conspiratorial | wasm en-us+m7 p42 s160 | 4.47 |
 | d58ea838a50143c9 | char.obadiah_vane | booming | wasm en-us+m7 p42 s160 | 4.51 |
+
+| d58ea838a50143c9 | char.obadiah_vane | booming | wasm en-us+m7 p42 s160 | 4.53 |
+| 0ab49ce05f1ee1e3 | char.odessa_pruitt | shaken | wasm en-us+f2 p49 s144 | 5.72 |
 | 0b7338d7f38d33f8 | char.odessa_pruitt | moved | wasm en-us+f2 p49 s144 | 5.86 |
 | 0c74380004cec0fd | char.odessa_pruitt | steady | wasm en-us+f2 p49 s144 | 5.37 |
 | 0cb0476528efb138 | char.odessa_pruitt | dry | wasm en-us+f2 p49 s144 | 6.74 |
@@ -586,6 +628,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | b36eebdcd90a09fd | char.pat_kearney | quiet | wasm en-us+m6 p28 s150 | 7.16 |
 | ee4f017fd49f0cb8 | char.pat_kearney | low | wasm en-us+m6 p28 s150 | 4.39 |
 | f27d28dc381a9089 | char.pat_kearney | low | wasm en-us+m6 p28 s150 | 7.45 |
+
+| ee4f017fd49f0cb8 | char.pat_kearney | low | wasm en-us+m6 p28 s150 | 4.40 |
+| f27d28dc381a9089 | char.pat_kearney | low | wasm en-us+m6 p28 s150 | 7.46 |
 | 15b2bf77c20b3bfe | char.ray_bauer | low | wasm en-us+m5 p44 s159 | 5.22 |
 | 3e2ab356773e79b1 | char.ray_bauer | nervous | wasm en-us+m5 p44 s159 | 4.51 |
 | b60a5c0242517ff5 | char.ray_bauer | nervous | wasm en-us+m5 p44 s159 | 5.80 |
@@ -624,6 +669,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 3487a765d61c62c6 | char.rizo_147 | intense | wasm en-us+klatt5 p45 s162 | 4.55 |
 | 39eb965f8f9265e6 | char.rizo_147 | intense | wasm en-us+klatt5 p45 s162 | 4.41 |
 | 04bcee79747ee4d8 | char.ruth_calloway | whisper | wasm en-us+klatt4 p68 s174 | 4.60 |
+
 | 14fabbd906dfbdce | char.ruth_calloway | crisp | wasm en-us+klatt4 p68 s174 | 3.76 |
 | 286093f6d347f3c7 | char.ruth_calloway | crisp | wasm en-us+klatt4 p68 s174 | 4.40 |
 | 378f5e1150902a70 | char.ruth_calloway | crisp | wasm en-us+klatt4 p68 s174 | 4.48 |
@@ -664,6 +710,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 050182a01ed18c8f | char.teddy_arce | gentle | wasm en-us+m2 p44 s168 | 3.22 |
 | 06ead6d05708a1b3 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.71 |
 | 093ff0d6163a6311 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.77 |
+
+| 093ff0d6163a6311 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.76 |
 | 09c44f0f038f3754 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 1.63 |
 | 0a5cf87a6a5fc17d | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 2.79 |
 | 0a70a642dee880bf | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 0.60 |
@@ -686,6 +734,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 1a70d7452d0f1248 | char.teddy_arce | moved | wasm en-us+m2 p44 s168 | 1.33 |
 | 1a9f1a0ac2c407dd | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 5.66 |
 | 1aa32d83cce8c136 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.45 |
+
+| 1aa32d83cce8c136 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.46 |
 | 1aa5ebcaa9a08bdb | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.41 |
 | 1cd0a9d876b1aeff | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 4.39 |
 | 1ee449074ff64658 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.42 |
@@ -731,12 +781,14 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 59ee58b741df970e | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 1.60 |
 | 5b63b187d2dc0c84 | char.teddy_arce | deadpan | wasm en-us+m2 p44 s168 | 4.06 |
 | 5d4f7a5c71e0210f | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 2.91 |
+
+| 5d4f7a5c71e0210f | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 2.92 |
 | 5d96003415b48f31 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.81 |
 | 5f17ab9e82ba5253 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.06 |
 | 5fe54726fa731439 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.44 |
 | 602d9faa5dbe218f | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.88 |
 | 63dd5b8c6ecb67c3 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.56 |
-| 64e48cfd1003a22c | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.48 |
+| 64e48cfd1003a22c | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.49 |
 | 666bd3a9ed8dc4cc | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 2.35 |
 | 66be68e3936f1f44 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 0.70 |
 | 670471193d5c4c4e | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.00 |
@@ -951,6 +1003,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 086da6840d570d71 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.51 |
 | 0870e8cb1e0f69f6 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.44 |
 | 08732a6f63fe24ec | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.41 |
+| 088649ffc6436826 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.38 |
 | 089f6d52a4746e91 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.97 |
 | 08d74e58eb958fad | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.72 |
 | 0916838fe665c414 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.67 |
@@ -1083,6 +1136,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 195143390d7018fa | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.67 |
 | 195452a6520bb355 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.68 |
 | 196ad5d2ac126521 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.58 |
+
+| 18d7d4066f271c4b | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.36 |
+| 1941f8679410a196 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.10 |
 | 19862de2dbae2c63 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.14 |
 | 1996e92b7d433150 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.31 |
 | 19a34cd8ff2db763 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.33 |
@@ -1098,6 +1154,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 1b19c202db2b83c3 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.27 |
 | 1b2022adc2fb4960 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.33 |
 | 1b43c5d3c4c3dd46 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.53 |
+
+| 1acbedc1ec020f50 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.77 |
 | 1b60e4f4a6108d11 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.53 |
 | 1bb383c3c60d347c | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.74 |
 | 1bbba9f744e00662 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.51 |
@@ -1112,6 +1170,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 1ce10f80d8a150a5 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.39 |
 | 1cedf00292131df3 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.62 |
 | 1d0504a6402fe48d | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.30 |
+
+| 1d0504a6402fe48d | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.31 |
 | 1d10fdd26059a93d | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.63 |
 | 1d4ecfdf2172c800 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.41 |
 | 1d56b5bd0cd74134 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.71 |
@@ -1168,6 +1228,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 23dced9ebf8fc3f5 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.89 |
 | 24006a534e243e2e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.31 |
 | 2419d02d849e0d04 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.34 |
+
+| 23a565ef3a6b3754 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.70 |
 | 24380f288e14ad9f | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.72 |
 | 2455de2c20b1c675 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.65 |
 | 246beb511f9b62b0 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.34 |
@@ -1175,6 +1237,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 2507013241ca491f | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.53 |
 | 250d0638b5ebb06f | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.02 |
 | 2518fb1113b8f930 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.45 |
+
+| 2518fb1113b8f930 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.44 |
 | 252f2e8d0ad59520 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.70 |
 | 254537f2dcb4df0b | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.42 |
 | 25b9bbb63f05c013 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.50 |
@@ -1218,6 +1282,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 2b4ee5e9a3b62e3a | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.29 |
 | 2b5bd5c292021455 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.22 |
 | 2b6cdefbaff35a8c | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.26 |
+
+| 2af160ebb7ba54b2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.89 |
 | 2c0d587f4a30c78e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.45 |
 | 2c0dab6ae2bd8007 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.18 |
 | 2c0f58338f4e31c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.47 |
@@ -1232,6 +1298,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 2d0c33821947a759 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.30 |
 | 2d1c6bcbdd7a0d12 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.32 |
 | 2d3b2e97d8f6bc58 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.82 |
+
+| 2cedf53af1c5fc59 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.27 |
 | 2d7a59ab5ac91b20 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.23 |
 | 2deb76ebad790a1a | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.95 |
 | 2deda64708d6385a | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.49 |
@@ -1288,6 +1356,10 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 34a96ee0b7c66893 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.33 |
 | 34c6b2fa53f70eff | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.79 |
 | 34d1e177d3214948 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.40 |
+
+| 348558639bd82c92 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.42 |
+| 349bd879ed5139ec | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.84 |
+| 34c6b2fa53f70eff | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.80 |
 | 34ec0140af51d823 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.81 |
 | 35060bf0d72bd829 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.81 |
 | 35187c4b1514ddaa | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.73 |
@@ -1364,6 +1436,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 3e2c2e95eadbde20 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.39 |
 | 3e42c25387a3c806 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.93 |
 | 3e772999082ea4e6 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.85 |
+
+| 3e772999082ea4e6 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.82 |
 | 3e85d622935ddb6f | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.93 |
 | 3e9129deebde83c5 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.36 |
 | 3e9f067776c078a4 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.47 |
@@ -1400,6 +1474,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 42794b68a6fea23d | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.60 |
 | 42ad2c4cb0ddd0b3 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.18 |
 | 42ca2265e8c8f066 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.43 |
+
+| 42794b68a6fea23d | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.59 |
 | 42d4598f6b7557f6 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.38 |
 | 42dc312ced894d3d | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.27 |
 | 42face2c65bdc8dd | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.19 |
@@ -1464,6 +1540,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 4dddd73c80ba263d | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.51 |
 | 4de69b91f9f9684c | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.88 |
 | 4deed966caf04ba9 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.26 |
+
+| 4de69b91f9f9684c | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.87 |
 | 4dfd05a4c32a94b1 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.98 |
 | 4e036cfc55679ab3 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.15 |
 | 4e3ff472553b21ab | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.27 |
@@ -1548,6 +1626,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 5a82fb450581fc18 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.84 |
 | 5a8d8c2508d6de6c | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.49 |
 | 5a8e625e2a172085 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.60 |
+
+| 59787f6345c579ea | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.40 |
 | 5abb40976421cbfa | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.62 |
 | 5ad851871d3902e0 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.45 |
 | 5ae19b6f14a5056e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.82 |
@@ -1559,7 +1639,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 5b3aaabd034e762a | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.42 |
 | 5bb25e120fb8c9eb | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.49 |
 | 5bc118fcd22b1e5f | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.84 |
-| 5bddbfbe7ab018b9 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.94 |
+| 5bddbfbe7ab018b9 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.95 |
 | 5be350aec92152f3 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.43 |
 | 5c2ddbcf200eb070 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.42 |
 | 5c9f04b0c0ed2ee5 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.59 |
@@ -1576,6 +1656,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 5dfc256e831645d3 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.56 |
 | 5e47e73061085b55 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.76 |
 | 5e71551ec9f735b1 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.06 |
+
+| 5e71551ec9f735b1 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.07 |
 | 5e8ae13d2518a584 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.53 |
 | 5eaea8fe5941b15b | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.41 |
 | 5ee4190e7074a447 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.52 |
@@ -1585,6 +1667,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 5fe5f452dc946a0f | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.01 |
 | 60215bd02ae06487 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.34 |
 | 6043cf74b96d3729 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.71 |
+
+| 6043cf74b96d3729 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.69 |
 | 604d6e1af7190ded | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.30 |
 | 6057e851026cc886 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.42 |
 | 605cce4855de2b2f | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.52 |
@@ -1625,6 +1709,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 663467bdc37e16f2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.21 |
 | 66cb97bad2d58837 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.04 |
 | 66cf9babb701259e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.29 |
+
+| 66cb97bad2d58837 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.02 |
 | 66d7e13246a2a861 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.99 |
 | 66df351cc17e4c8d | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.34 |
 | 66e55c94f4d2b46f | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.20 |
@@ -1656,6 +1742,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 6a1134c54f04e00c | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.91 |
 | 6a1c4a959404ea9e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.17 |
 | 6a5e99a4696f3e19 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.53 |
+
+| 6a1c4a959404ea9e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.16 |
 | 6a9143cd7991586e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.42 |
 | 6a9ebb754e4dc47a | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.39 |
 | 6b08cb1184c8ffcc | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.49 |
@@ -1695,7 +1783,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 6edc9348aeb5dd65 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.36 |
 | 6f2dd0d0871c30db | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.79 |
 | 6f4c24fb82be2e44 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.41 |
-| 6f5527210b2f767e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.44 |
+| 6f5527210b2f767e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.45 |
 | 6f724e1da09f81c8 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 2.36 |
 | 6f85463f2173881e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.44 |
 | 6f9b6f08173c3195 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.33 |
@@ -1708,6 +1796,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 70830e431d5c28d2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.79 |
 | 70fe06c073b13975 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.92 |
 | 710b0100cfc58707 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.31 |
+
+| 70f9e6aee5b764c5 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.48 |
 | 714c3f318861adca | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.68 |
 | 71da26e4a0dddfcd | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.44 |
 | 71ee4526d4a70841 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.48 |
@@ -1729,6 +1819,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 73cae207c75e4a38 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.92 |
 | 742395001f920ba9 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.45 |
 | 744ae82e0194d79b | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.47 |
+
+| 742395001f920ba9 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.46 |
 | 74be724be128a07c | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.37 |
 | 74d2ff46c04a1fe3 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.32 |
 | 750e10d1add4b3ec | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.29 |
@@ -1770,6 +1862,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 7a2ecf2999fe6d48 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.41 |
 | 7a4799079a1fc3fa | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.95 |
 | 7a63dad70cc90b7e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.65 |
+
+| 7a4799079a1fc3fa | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.94 |
 | 7a643c37b22c7c52 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.14 |
 | 7a6e45442be9eb9b | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.65 |
 | 7a700a009d40a8b9 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.37 |
@@ -1787,6 +1881,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 7c92947d89ad1678 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.40 |
 | 7ca9b597e9b6cfa2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.93 |
 | 7cdf04fc4bf6a8db | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.16 |
+
+| 7c2cbc700cf11bad | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.75 |
 | 7d08b5156156a34a | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.70 |
 | 7d196e3990fbc3b0 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.43 |
 | 7d977b1100f308f0 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.40 |
@@ -1819,7 +1915,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 80d3122ad7f949bf | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.32 |
 | 80e675dbf7bd200a | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.07 |
 | 810df1718983055e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.47 |
-| 812cf446f0de92cf | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.06 |
+| 812cf446f0de92cf | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.05 |
 | 812e3e50d72cf409 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.46 |
 | 812ea77ff1a5317c | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.11 |
 | 81329d0b372715b8 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.89 |
@@ -1855,6 +1951,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 863c745131e22576 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.95 |
 | 870e83e1229d0600 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.90 |
 | 8731304624dde155 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.68 |
+
+| 870e83e1229d0600 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.92 |
 | 875ae45acd45e573 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.40 |
 | 879b435e94871dd5 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.33 |
 | 87c17970be40e115 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.62 |
@@ -1908,6 +2006,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 9086ec725b166797 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.40 |
 | 908c66d3fbe78cb4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.46 |
 | 90a466413c269412 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.61 |
+
+| 908c66d3fbe78cb4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.47 |
 | 911e1ff4e936e7db | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.46 |
 | 913fb2a5b15fe010 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.40 |
 | 919162d38a4ce7c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.06 |
@@ -1921,6 +2021,10 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 92eb630f2b73c4b8 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.86 |
 | 92ef651561760364 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.60 |
 | 933cce1a4015c61f | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.21 |
+
+| 92eb630f2b73c4b8 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.87 |
+| 932bb52cfa4eac49 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.45 |
+| 933cce1a4015c61f | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.20 |
 | 935346d105a95170 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.34 |
 | 93a6c36b6cc3dda6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.27 |
 | 93b42e101a0b1331 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.40 |
@@ -1953,6 +2057,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 976fbc3c1304d5c7 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.57 |
 | 9772c9998dde415c | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.50 |
 | 9779b7e740538dca | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.76 |
+
+| 9762a32080b4cd95 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.48 |
 | 97b800484ea92127 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.13 |
 | 97b8b9bc9e2f19b1 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.58 |
 | 97e109a11515af90 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.74 |
@@ -2011,6 +2117,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | a027ffe229c4098d | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.35 |
 | a034e620da561e85 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.29 |
 | a036ac7aa43295d3 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.75 |
+
+| a036ac7aa43295d3 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.76 |
 | a062d1ed0f44737e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.36 |
 | a07879e05f36e4cf | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.40 |
 | a08ff0bb53da8400 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.93 |
@@ -2054,6 +2162,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | a652bae828f1ce45 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.81 |
 | a69810dfcc89d49c | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.52 |
 | a6c06dfdcac88eee | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.86 |
+
+| a69810dfcc89d49c | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.54 |
 | a6def6c07bd5639b | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.37 |
 | a6e027a1603daafa | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.20 |
 | a6f3043b1728e2d2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.53 |
@@ -2066,6 +2176,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | a8428bba6be0fac9 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.32 |
 | a85b15c49f8afeed | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.32 |
 | a9141f0b8b765d90 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.36 |
+
+| a8dd4a7c48716d47 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.66 |
 | a934d508083bc601 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.21 |
 | a93f1344b2df09a3 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.30 |
 | a949ec6ad74422df | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.69 |
@@ -2080,6 +2192,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | aa55f8b895950491 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.56 |
 | aa6330beb1f240c1 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.06 |
 | aa828c0f83a77e98 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.19 |
+
+| aa55f8b895950491 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.55 |
 | aaafd517d19a5e4a | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.48 |
 | aab9b6ac7ffc56bb | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.38 |
 | aad3141950e79a48 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.31 |
@@ -2099,6 +2213,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | adb760ed6efc1b6c | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.68 |
 | add987756bb503bc | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.06 |
 | adde0827b12e2cf8 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.36 |
+
+| ad8accf3ced6b9c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.61 |
 | ae0933b676b14c8d | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.97 |
 | ae5f9d4634363877 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.61 |
 | ae613afa8ef38b3d | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.03 |
@@ -2133,6 +2249,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | b27a0f1a1e2cf4c1 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.70 |
 | b30bd45e308c4edf | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.92 |
 | b3177f8abfceed17 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.24 |
+
+| b2380af65014911d | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.04 |
 | b32fe1ab3db8aede | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.65 |
 | b33ab09bc7eeba14 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.48 |
 | b3430dc1c6f28f28 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.65 |
@@ -2157,6 +2275,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | b6636585da638d30 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.50 |
 | b6666de77ec96c9a | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.59 |
 | b68175a7c069415e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.62 |
+
+| b6666de77ec96c9a | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.60 |
 | b7068431ad5c9780 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.96 |
 | b71ee0823ad8bcdf | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.60 |
 | b75c48c4f3a9628f | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.32 |
@@ -2198,6 +2318,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | bca3bf85c618c770 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.26 |
 | bcbf6960f7e37dc9 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.69 |
 | bcd841e53512e27a | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.68 |
+
+| bcd841e53512e27a | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.67 |
 | bcfbbbb3f75237f8 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.47 |
 | bd3fbe6c2e4cf9a3 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.41 |
 | bdb8dbd0d85ba1e1 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.34 |
@@ -2287,6 +2409,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c83a32dbf2089f6e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.23 |
 | c84d82964617d765 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.78 |
 | c85010bfc13fee8a | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.64 |
+
+| c7a5062470911ad3 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.41 |
+| c7f97b78e1409d77 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.35 |
 | c86c243aa0c41947 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.38 |
 | c8ac40c9fadebeba | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.86 |
 | c8cba08f9d8807f2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.72 |
@@ -2294,6 +2419,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c9016372a0088035 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.86 |
 | c919690da7dfbb22 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.12 |
 | c9395b9e7d64476f | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.39 |
+
+| c919690da7dfbb22 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.11 |
 | c95006cfcdf18658 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.13 |
 | c975c64054c9b2b1 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.51 |
 | c994053b1ada477c | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.40 |
@@ -2350,6 +2477,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | cf81b2b872ddd0fd | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.52 |
 | cfd4a0ed859e7672 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.40 |
 | cfdbb370bedb4445 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.44 |
+| cfe3655fdc03c060 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.14 |
 | cfe7016027bfb59d | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.01 |
 | d0092eb71f1cf01a | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.62 |
 | d01b46f1c22f74c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.51 |
@@ -2387,6 +2515,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | d4aa2ffab103f075 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.34 |
 | d4c07f7804078555 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.23 |
 | d4cf2e69cd92a0c0 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.28 |
+
+| d446fa35c345bbd6 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.75 |
 | d4d25f982caa9545 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.45 |
 | d4d4c3e9cdb44818 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.19 |
 | d4e2283c78731905 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.24 |
@@ -2414,6 +2544,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | d6c0829ef82ff067 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.24 |
 | d6f9de2c87caea07 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.99 |
 | d704c68927fab3e8 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.81 |
+
+| d6f9de2c87caea07 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.01 |
 | d70f6be8458bbb89 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.33 |
 | d71747ae9a28afc7 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.42 |
 | d73665dfd58efdd8 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.94 |
@@ -2493,6 +2625,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | e2480218931dc2f5 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.47 |
 | e2610a1954af6d40 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.48 |
 | e2656239bd387450 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.19 |
+
+| e2480218931dc2f5 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.48 |
 | e2683ef420fd2b3f | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.74 |
 | e2c09582e080c68b | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.24 |
 | e2d1f410167b6b23 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.36 |
@@ -2732,7 +2866,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | fd207188287c2d2f | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.14 |
 | fd32ea5da5226516 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.22 |
 | fd6343a920efa1a2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.56 |
-| fd85a1efaf5a58cc | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.49 |
+| fd85a1efaf5a58cc | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.50 |
 | fdc1c48df9b8d58c | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.82 |
 | fdefb079eeabecb0 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.32 |
 | fe200e1db70b57f4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.33 |
@@ -2752,6 +2886,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | ff412793f4dfd2b2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.08 |
 | ff7349993f1a920a | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.50 |
 | ff7547b348232f60 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.46 |
+
+| ff412793f4dfd2b2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.06 |
 | ffa7fc226bee1aa7 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.28 |
 | ffe3c1fe7ff65e33 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.57 |
 | 0003af2425d96ce7 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
@@ -2801,7 +2937,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 065fbcf80fffc5c5 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 069c1ce2edcad0b9 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
 | 06cef8aa781aff4d | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
-| 06d833a3dae39400 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.47 |
+| 06d833a3dae39400 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.48 |
 | 07225d2b777764d4 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
 | 07260cd63b29a7b5 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | 077e1c0fcd3f9726 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
@@ -2845,6 +2981,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 0c9e6eec6c2251c7 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.10 |
 | 0cf1f7a14b9711e8 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.40 |
 | 0cfe30da659affe3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
+
+| 0cfeeff611ab4515 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.46 |
 | 0d3187d8abacb909 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.10 |
 | 0d39173eb164124b | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 0d4692e7bdc19d54 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
@@ -2869,12 +3007,12 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 0f7c4facd1d945cd | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.10 |
 | 0fe2e16e7d166867 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 0feddde8201bf35b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
-| 0ffc866a0d6ccd6f | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
+| 0ffc866a0d6ccd6f | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.48 |
 | 104c7b2fe4bcae68 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 105f2c68e37444a1 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.30 |
 | 1093eec04db05ad5 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
 | 10b5b665fb46601c | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
-| 10da0c21c950db1c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.87 |
+| 10da0c21c950db1c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.88 |
 | 10e987a921569374 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.60 |
 | 11107f7a98169da9 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
 | 1113b2e4658a77f7 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
@@ -2898,7 +3036,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 1358806a901d6947 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 13c4f5da6e762131 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.20 |
 | 1401d59533a9e19a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
-| 1418b0771c603594 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.30 |
+| 1418b0771c603594 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.29 |
 | 14269af53d498b28 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 143d033d11100ff0 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | 145538222b7e816f | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
@@ -2911,11 +3049,11 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 15758dba5abeb133 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.20 |
 | 15cdb157b743c5de | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | 1626f68be7e6bed4 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
-| 1691bd86cd12c279 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
+| 1691bd86cd12c279 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.89 |
 | 16a1d0276e0d2ffa | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.00 |
 | 16c0e4a029195c95 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.59 |
 | 16d599e18d8501d2 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
-| 1728f71ab75b0af1 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.27 |
+| 1728f71ab75b0af1 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.26 |
 | 172e9a4c3948084f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.00 |
 | 177508758e4b7d5a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | 17b1b50cc556cbe7 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.30 |
@@ -2931,7 +3069,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 197eafcf2d46e3b4 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 1982c573ad7bc8cc | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.65 |
 | 1984ace46f99c319 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
-| 19a7645c5406fda5 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.50 |
+| 19a7645c5406fda5 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.49 |
 | 19f5e2dde2a8279c | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 1a0547d2b485f04b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.20 |
 | 1a0e66eb86501670 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
@@ -2984,12 +3122,15 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 2059c0abd8fb1fd0 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.90 |
 | 206d3c69c3f1b5d0 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.56 |
 | 208d49916db47ef6 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
+
+| 206d3c69c3f1b5d0 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.57 |
 | 2091290ab2461887 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.47 |
 | 20af84a0302d6fd3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.30 |
 | 20b2f60e627e4117 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | 216fe173fd799a66 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.30 |
 | 218027fe9d45b349 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.30 |
 | 219dc75863dd4caf | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.90 |
+| 21a716e776816ae0 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.78 |
 | 21b641f860815d4f | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 21f0440250827fbd | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | 2204159436d1badd | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
@@ -3006,6 +3147,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 23af8959b6193a4a | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.30 |
 | 244776b1ee42191e | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | 2480b96062058053 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.57 |
+
+| 2480b96062058053 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.58 |
 | 249f9da512643276 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 24b47e1f8ae39238 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | 252b1cb6cf14a7b3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
@@ -3016,6 +3159,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 2592f849b3b9eea8 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | 25c82f2c3094611b | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 25dbffcd5f20f456 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
+| 25f987897b8ac6b6 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.40 |
 | 26518f0f9e57a79a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.00 |
 | 267df1461fcb8111 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.30 |
 | 268f0476ea18e913 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
@@ -3075,6 +3219,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 2ccf436ef20ef1e1 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | 2ce2f51df71c7902 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 2ceda98719f0da1a | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
+| 2d27612192af6806 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.66 |
 | 2d3ebcd68e99de93 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | 2d46dd81ec78fae6 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 2d4965f9db43c1dc | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.20 |
@@ -3083,14 +3228,14 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 2d9a7e5f744948c0 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.39 |
 | 2d9c0844056e8e51 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.10 |
 | 2d9c63cdf0d5c0f4 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
-| 2defa273e690e010 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.45 |
+| 2defa273e690e010 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.44 |
 | 2e0c332795b3f046 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | 2e1b2539aaae57ac | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.10 |
 | 2e2a2c5b81fed5d2 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 2e80983d2fe39b14 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 2eb5cac984269090 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.29 |
 | 2eee7f5d2d7af7b8 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.79 |
-| 2f0ccd4871f88bb7 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
+| 2f0ccd4871f88bb7 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.59 |
 | 2f30cc8ab0d11275 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.00 |
 | 2f4c1e87f731f5ce | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.10 |
 | 2f75417a8f546519 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.30 |
@@ -3103,6 +3248,12 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 3103606172ba9ecc | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
 | 31121e7239839025 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.69 |
 | 311685828339cd43 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
+
+| 2fd510cf521f9616 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
+| 3030942dc0686260 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
+| 309d1b7cea695991 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
+| 30ea6a645207a81d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
+| 31121e7239839025 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | 3153a1435d92b7a2 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 31670315808194f0 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.39 |
 | 31710cf20fcefaf5 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
@@ -3146,6 +3297,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 367251379f85bfa8 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 3680effba37770f2 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.54 |
 | 368cb0662c02530f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
+
+| 368b73d6a19868bd | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
+| 368cb0662c02530f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | 36d23cddbc6c732a | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
 | 36d6e2623c145ed9 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | 36e27d7e69263eff | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.20 |
@@ -3198,6 +3352,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 3d1c98a0f05351c5 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
 | 3d2bb7c81b1f72a3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 3d59a8416072dbba | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.19 |
+
+| 3d59a8416072dbba | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.20 |
 | 3d71e4d34fcdcada | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | 3dafb24720ad76a8 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.30 |
 | 3db748de21d9fe79 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.20 |
@@ -3208,6 +3364,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 3e64f465cd39a6ba | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | 3ee981ed82557616 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.90 |
 | 3f3219a21ceb2b61 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
+| 3f7b69ece94d3d1f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.27 |
 | 3f990dfabbdac5c9 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.00 |
 | 3fa4750efb21752f | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 3fd2c8c02c10f5db | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
@@ -3236,9 +3393,11 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 429f53c3f226d144 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.60 |
 | 42ffa6c6b22b14a3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 4315aaa54ebaa2ae | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
+
+| 4315aaa54ebaa2ae | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | 43313c2a498f7fed | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | 4386e14848747651 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
-| 4398b511466e28d2 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.47 |
+| 4398b511466e28d2 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.48 |
 | 43b4791496369013 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.79 |
 | 43bc2ac57dd53074 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 43d75bb57ceeee56 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
@@ -3352,7 +3511,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 537437019b883d8a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | 539deb2ddbe2df8c | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.89 |
 | 53b30bacdeb3ee6d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
-| 53cba5089af9a161 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
+| 53cba5089af9a161 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.79 |
 | 53ec332a84f24a91 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | 54244e5bc2fafc32 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.96 |
 | 5428d5a7db8db7fc | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.60 |
@@ -3374,6 +3533,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 570c27d9c814ce42 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.48 |
 | 5755cbc069be4af1 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 576906a6de8084fb | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.48 |
+
+| 57680860287d7aa3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
+| 576906a6de8084fb | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.47 |
 | 5782dd4478d51f7d | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 578de7f1370352f4 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.10 |
 | 57aebe3ab45454c9 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
@@ -3404,6 +3566,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 59ffcafb08b88b62 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.30 |
 | 5a052c84f8e6f369 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.88 |
 | 5a07782315dbc2a4 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
+
+| 5a4476c34374cb3c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 5a54cb4a9e07dfb3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 5a94a3ff30c67ac6 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 5a9772f7afd6d290 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
@@ -3445,7 +3609,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 5f8c81fe3ded984b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
 | 5f8ee547d8ed5496 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 5f8eed290062fdba | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
-| 5fbbdcecc3fa90e5 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
+| 5fbbdcecc3fa90e5 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | 5fc482c45d7f5281 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | 5fd1d872c9eb5bc3 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.10 |
 | 5ff77f9173fefbd8 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.00 |
@@ -3456,6 +3620,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 60336921a261b266 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | 609ce0524aa34e8f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
 | 60a20389f776d3b6 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.30 |
+
+| 609ce0524aa34e8f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | 6157ffda8b517fd9 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | 615f7c226accd9c9 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
 | 6173be2621ebdf53 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
@@ -3488,7 +3654,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 649ea1d88f2ab5d3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.64 |
 | 64e2b29939a40122 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.38 |
 | 64f9213ad89d865d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.00 |
-| 65384f7364704bbc | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.54 |
+| 65384f7364704bbc | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.55 |
 | 654e4f454ce38532 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | 655e916938755f86 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 65747ac4ea401087 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
@@ -3499,6 +3665,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 662ba71f3d6e17bc | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | 6635e06c3b82d5a3 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.99 |
 | 666c615c669f2b67 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.90 |
+
+| 6647d5f88adc95ed | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.86 |
 | 666f083bc12c741a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.47 |
 | 6693bca3281e76ca | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 6693e69f9378e334 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
@@ -3527,6 +3695,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 69c59c73305f54bc | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.39 |
 | 69c969f0c78b605d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 69dfc705c9878878 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.18 |
+
+| 69dfc705c9878878 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.20 |
+| 6a551cfde3fd1dac | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | 6a60acb2f07480d7 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.89 |
 | 6a8ab04c0dd7978d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 6a97d535889058d8 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
@@ -3593,6 +3764,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 723eb19f052a6064 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.10 |
 | 72922ca39ff2d016 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
 | 72d6c9384d8babff | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
+
+| 72a39c1cba62e91b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 731310c6dc15d913 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
 | 735fad0647dd1a09 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.10 |
 | 739fddae2f7a5d77 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
@@ -3652,11 +3825,15 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 7b32ef57c70ef50c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | 7b3ad2b809e61e0b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | 7b5708fa76c39923 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.59 |
+
+| 7b5708fa76c39923 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.58 |
 | 7b577e4ab012d239 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
 | 7b8f1427a21f7e6e | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 7c262d357b7dfafe | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | 7c2bc9c1bfb17df6 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | 7c7d60896e8c14fc | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
+
+| 7cbe397110962d76 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | 7cce8c06163e7dc5 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
 | 7cf662216606f358 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
 | 7d2bcb545174dd5b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.30 |
@@ -3678,6 +3855,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 7f72b538b1fd41b9 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
 | 7f75952f55840c0c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | 7fc6b4eca87acf4d | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.09 |
+
+| 7f8e3b27cfd6c2c6 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
+| 7fc6b4eca87acf4d | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.17 |
 | 7fcab4fab4518993 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 7ffdf2985b40db5d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.00 |
 | 80020a40cd8241c7 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
@@ -3741,7 +3921,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 86cd300dd107e56c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.00 |
 | 86f3d71aef1f81b9 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | 8718535a3f033f89 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
-| 872a7693a3e2167a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.48 |
+| 872a7693a3e2167a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.47 |
 | 873ae59c219547e7 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | 87d3f63b2b9fd9a8 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.49 |
 | 87eaa290d8327e05 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
@@ -3751,6 +3931,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 8846edd022ce028b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 88d0ad1082e9245b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | 88e6cfcdd5d18848 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
+| 89285797b8531b20 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.20 |
 | 892a98a830855c91 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.69 |
 | 892d19227bbfe2f5 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | 893545433da3758a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
@@ -3808,6 +3989,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 913255b9832689c0 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 9133c1cf8592ce9c | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | 913656784edfdb11 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
+| 913bcf02ed9dde45 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | 916bac8147c87b9c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.00 |
 | 916d9900226323a7 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 9178c149d3f3a3aa | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
@@ -3815,9 +3997,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 919326cac18961a1 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.88 |
 | 9199316778328af4 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 91a955231bc4adf8 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.10 |
-| 91ae2ff175101d24 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
+| 91ae2ff175101d24 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.54 |
 | 91e6fe01a247a9b2 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
-| 91eab24efbb93ccf | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
+| 91eab24efbb93ccf | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
 | 91ff2064ac2282f3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 922505f5c2ec9232 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.90 |
 | 922e2afa7c09fd11 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
@@ -3850,7 +4032,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 951a72ae6fdd08d5 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 95403c0a5f1615ff | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
 | 95474f112d63eea8 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.54 |
-| 954c956955dd237a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.59 |
+| 954c956955dd237a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.58 |
 | 95751b954095ab50 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 957e4465e6e948be | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 9589e09b7f36dd2e | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
@@ -3861,7 +4043,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 95d76cc4568e271f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.89 |
 | 95d7e12aeaee9399 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.40 |
 | 95ec846b84a32b2a | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
-| 960a0fef70ee7ec6 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.50 |
+| 960a0fef70ee7ec6 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.49 |
 | 96425bc0b17f8e4d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | 967b008af618fff9 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 96abeacc6eaa0d97 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
@@ -3869,11 +4051,14 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 96cd0428c7e46891 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 96ee1d92ece690a1 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 96f1be00a3453fff | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
-| 96f4a8de1d8e05ef | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.00 |
+| 96f4a8de1d8e05ef | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.99 |
 | 97297b50d61885c3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.40 |
 | 97314bf4bfd10e89 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | 977e2f8c9ffb3377 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.50 |
 | 97cf37c2e84804c5 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.40 |
+
+| 97ec039352bd6700 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
+| 9821dcbe2f76660f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.00 |
 | 9842e34b561fdc3c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.65 |
 | 9881c20abd94e8b3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.99 |
 | 98f7e89144d62f0a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.79 |
@@ -3928,6 +4113,13 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 9fc363048838bd3d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.20 |
 | 9fd2dbd3ad8f70b4 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | 9fe3122d9694d2ea | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
+
+| 9f2cc5484c034acf | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.87 |
+| 9f9066ff4c939f72 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.47 |
+| 9fb7cb322fbae471 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.60 |
+| 9fbb2acbfe67dd08 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
+| 9fc363048838bd3d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.20 |
+| 9fe3122d9694d2ea | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.78 |
 | a01b5083f804f71c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
 | a07b927b7ba4793e | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
 | a0b64906f08d8933 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
@@ -3970,6 +4162,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | a5221c3c3d7220bb | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | a57bf97bcf900232 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.39 |
 | a58625d1d8a4aa5a | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
+
+| a57bf97bcf900232 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.40 |
 | a5a25e32de63b813 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | a5b650e552f294e0 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | a5def68ae289b2a3 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
@@ -3984,12 +4178,12 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | a6de16f588269b48 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.10 |
 | a7023aa681dccb7d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | a703c56517a45bdc | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.19 |
-| a7380b1df51a2cd6 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.36 |
+| a7380b1df51a2cd6 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | a76b6f164112ee99 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | a773f97f56e2c03a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
 | a7a4315eb060990d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | a7a89329c6cbb9bc | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
-| a7acf5ab0d8a1c8e | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.47 |
+| a7acf5ab0d8a1c8e | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.48 |
 | a7b23192dddb4cbd | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.89 |
 | a7b6540ba5d7a762 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | a7c94fb91c6a6eaa | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
@@ -4051,9 +4245,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | af7033bce9aa3dfb | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.58 |
 | af9dbca69bdf1c95 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.90 |
 | afa18e93bc433a24 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.87 |
-| afb3fc0d3dd9eb6a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
+| afb3fc0d3dd9eb6a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.48 |
 | afb494d1c8cf8794 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
-| aff7c8748f85ea7b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
+| aff7c8748f85ea7b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
 | b00d5bc08714a4e1 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | b011d2315362144a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.95 |
 | b05f3e71038dde3c | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
@@ -4135,6 +4329,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | b9aff42d2cce6f0a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.83 |
 | b9b67061f8bcb9e4 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | b9ceb0cf464d1460 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
+
+| b9ceb0cf464d1460 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.79 |
 | b9d302abf4e5a2f2 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.00 |
 | b9d670dc189b94c9 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
 | ba059c1954603e20 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
@@ -4153,6 +4349,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | bbe62bfbc0f146b2 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.89 |
 | bc35ecfb25aa6072 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.05 |
 | bcb6751a66f95a7f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
+
+| bc35ecfb25aa6072 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.04 |
 | bcbb124e3b7c2e21 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | bcdb9b2b0684aa36 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | bce72aa3f78efa20 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.69 |
@@ -4185,6 +4383,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c04cda8f340beb0e | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.79 |
 | c0acc2753deb68c8 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | c0b8daacb9bfd92b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.60 |
+| c1021faff12a9566 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | c1032731485caf4c | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
 | c129c33976e1448c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | c156ce4c88e5df1d | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.00 |
@@ -4198,6 +4397,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c2445a0c7f1baf01 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
 | c24d7f32433d3245 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | c28c72746da851eb | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
+| c30afe76872a7765 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.10 |
 | c339c6cf89e9ec28 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.00 |
 | c35607e3e069c418 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | c37558e75380115a | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
@@ -4213,7 +4413,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c494889e38e4926b | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | c49895e8c359ee6b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | c4ac03b007094001 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
-| c4b404cc8fb362eb | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.20 |
+| c4b404cc8fb362eb | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.14 |
 | c4e5e7eb8dba27cc | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | c51a3f42140283c7 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.70 |
 | c5305cf6df103f43 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
@@ -4221,6 +4421,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c56d2fa3a715f1c6 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.00 |
 | c5aa0d4b65cfb4da | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.89 |
 | c5ddbe73eee0e87c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.00 |
+| c6519a89d57b417c | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.89 |
 | c6647bd26413cd21 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
 | c66e322ca61f66c9 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | c6908b8c0bfbd697 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
@@ -4251,7 +4452,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | caf3a47e401f323d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | cb3bf7e649a4ee0b | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
 | cb3eef6eaa6cf1cd | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.79 |
-| cb5d66b26f1b360f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.48 |
+| cb5d66b26f1b360f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.47 |
 | cb614d6e4becdfc1 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | cb63ed3abb48f7a1 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | cbab236b877e679e | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
@@ -4290,10 +4491,10 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | cf0424ebcf3e703a | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.69 |
 | cf4a555e94bfcd69 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.40 |
 | cf6ed693ed2065d4 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.90 |
-| cf9645cbe689b9cc | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.49 |
+| cf9645cbe689b9cc | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.48 |
 | cf9ac29bff7b9896 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | cf9fdde1f39ee990 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.90 |
-| cfc4aa97fd6be8da | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.20 |
+| cfc4aa97fd6be8da | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.17 |
 | cfd4e057fced3c86 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | d0033ece6f8bd253 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | d02c727ac471418d | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
@@ -4323,12 +4524,14 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | d29512ddc596c0aa | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
 | d349dde227839f75 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.26 |
 | d359ffa7f0e8dade | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
+
+| d349dde227839f75 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.27 |
 | d38d781654ccb9cf | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.40 |
 | d391c00aa55972af | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.30 |
 | d3a57dbab66b3c73 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.20 |
 | d3c631191ec6fe94 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.60 |
 | d41c510b4f254376 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
-| d44bbd42ff510711 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.59 |
+| d44bbd42ff510711 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.58 |
 | d4888325bbdd20f2 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | d4900ba2bbf705bb | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.49 |
 | d4d95fdf79c0ea82 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
@@ -4360,7 +4563,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | d9e219cfd115c4f8 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | d9f19fdb7422eb5e | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | da201933c0137236 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
-| da3f541a76b92ef3 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.56 |
+| da3f541a76b92ef3 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.57 |
 | da6835dc01f37f1d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.99 |
 | da6e24d2a0c5bf41 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | da72bca799868a68 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
@@ -4370,7 +4573,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | dafde14fb8e190d2 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.30 |
 | db1b82149230d705 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.89 |
 | db2a59b6957b279b | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
-| db408de2e0f34e6f | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.38 |
+| db408de2e0f34e6f | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
+| db4679b43cb4d931 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | db4b850e8f8eed8d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.20 |
 | db5ec8dac8264453 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.94 |
 | db685026a628dd13 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.30 |
@@ -4449,7 +4653,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | e86519b1c174bdb2 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.90 |
 | e89d537f968a166c | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.50 |
 | e8a01165a05fe99e | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.60 |
-| e8d8ea8f8e7a600e | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.30 |
+| e8d8ea8f8e7a600e | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.29 |
 | e90806a42f547421 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.57 |
 | e92dac063b84281f | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | e93ca94911e378e0 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
@@ -4579,6 +4783,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | f976df2caa18eca3 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
 | f97d73dd54a064a6 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.10 |
 | f984d981d47cdf16 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.48 |
+
+| f984d981d47cdf16 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.47 |
 | f9badd44d00c4c9f | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
 | fa124672bac785b3 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.85 |
 | fab4d074873e2651 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
@@ -4598,6 +4804,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | fccaae4741824c88 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | fcea1b809e531c51 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.39 |
 | fcf46da9884887f4 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
+
+| fcea1b809e531c51 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 1.40 |
 | fd2717a539b13516 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.60 |
 | fd401afc117afd93 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | fd4254d64c3ff05d | dispatch.central | flat | wasm en-us+f2 p50 s172 | 1.60 |
@@ -4616,6 +4824,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | ff520a7ffd4279c4 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.80 |
 | ff532737788fa80a | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | ff768e8273e42c8b | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
+| ffce92425fc7d2c3 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | ffd019c86ecf484d | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | ffe2cdf9efb1caf0 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | 06ac7f87578612a6 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.23 |
@@ -4653,21 +4862,26 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | f70671f079dcd005 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.77 |
 | fc2b5cbea54c431b | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.69 |
 | 0f9897ff013a8f10 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.25 |
+
+| 0f9897ff013a8f10 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.24 |
 | 2b8f4fa24efd470d | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.32 |
 | 37a5584e01cba2f7 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.01 |
 | 4f856d71925d60c6 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.39 |
 | 554a82534b90d22c | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.23 |
 | 7294380fd412ae64 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 5.15 |
-| a1769b9f37bf63fe | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.33 |
+| a1769b9f37bf63fe | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.32 |
 | 6348ce7e17ecbd23 | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.73 |
 | 853f76f75147e844 | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.22 |
 | 8b33d80342085cbc | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.77 |
 | 98fe41aa61923dbb | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.86 |
-| ea6fb6c062fc996b | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.47 |
+| ea6fb6c062fc996b | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.46 |
 | 0448b47ca184c43b | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.81 |
 | 611fa46a9aeb3b97 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.70 |
+
+| 41e38dff360106b2 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 3.93 |
+| 611fa46a9aeb3b97 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.71 |
 | 787feca50f552604 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.04 |
-| b42d78dd6c615950 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.74 |
+| b42d78dd6c615950 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.75 |
 | cb1ec7e934dbd75a | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.46 |
 | cc16aec5be5616e6 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.57 |
 | f0e34218a8089bab | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.14 |
@@ -4682,7 +4896,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 02f2f68c39d637e3 | npc.ambulance | weary | wasm en-us+f4 p59 s170 | 4.56 |
 | 217fcf07d8035334 | npc.ambulance | calm | wasm en-us+f4 p59 s170 | 3.04 |
 | 3dd2ba3fa4b36ea0 | npc.ambulance | urgent | wasm en-us+f4 p59 s170 | 1.82 |
-| 64c25be5c87023d8 | npc.ambulance | weary | wasm en-us+f4 p59 s170 | 4.92 |
+| 64c25be5c87023d8 | npc.ambulance | weary | wasm en-us+f4 p59 s170 | 5.02 |
 | 89b0e3c12cfbd9c0 | npc.ambulance | brisk | wasm en-us+f4 p59 s170 | 1.76 |
 | 9cd09ed116565b14 | npc.ambulance | dry | wasm en-us+f4 p59 s170 | 5.33 |
 | b01cb924a6be2679 | npc.ambulance | calm | wasm en-us+f4 p59 s170 | 4.22 |
@@ -4713,16 +4927,33 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 4d30e41894d68715 | npc.beat_cop | friendly | wasm en-us+m5 p42 s160 | 2.46 |
 | 54a5f1c41c4e4ef9 | npc.beat_cop | flat | wasm en-us+m5 p42 s160 | 2.28 |
 | 5a98c2e94670bfa4 | npc.beat_cop | warning | wasm en-us+m5 p42 s160 | 3.72 |
+
+| 59c3c8dc442fc7ad | npc.bank_teller | flat | wasm en-us+f2 p55 s168 | 2.70 |
+| 6637838f04e9c998 | npc.bank_teller | flat | wasm en-us+f2 p55 s168 | 6.08 |
+| 839f24a1ee50f514 | npc.bank_teller | brisk | wasm en-us+f2 p55 s168 | 2.84 |
+| 9a879f77ec924f74 | npc.bank_teller | brisk | wasm en-us+f2 p55 s168 | 5.61 |
+| af3c415f7bc088e4 | npc.bank_teller | flat | wasm en-us+f2 p55 s168 | 6.41 |
+| 01fb61bbbab963a6 | npc.beat_cop | gruff | wasm en-us+m5 p42 s160 | 1.88 |
+| 0efce63524d63dac | npc.beat_cop | flat | wasm en-us+m5 p42 s160 | 3.54 |
+| 1631527443baf081 | npc.beat_cop | relenting | wasm en-us+m5 p42 s160 | 5.18 |
+| 1bd2ddc242422c43 | npc.beat_cop | annoyed | wasm en-us+m5 p42 s160 | 2.34 |
+| 3a6b7dfa632d13dd | npc.beat_cop | alert | wasm en-us+m5 p42 s160 | 2.50 |
+| 4901c4151e8a5744 | npc.beat_cop | weary | wasm en-us+m5 p42 s160 | 4.31 |
+| 4d30e41894d68715 | npc.beat_cop | friendly | wasm en-us+m5 p42 s160 | 2.46 |
+| 54a5f1c41c4e4ef9 | npc.beat_cop | flat | wasm en-us+m5 p42 s160 | 2.28 |
+| 550813edfc1c959a | npc.beat_cop | friendly | wasm en-us+m5 p42 s160 | 2.67 |
 | 6344f33b1b4e06d0 | npc.beat_cop | weary | wasm en-us+m5 p42 s160 | 4.96 |
 | 7341dff57e761dc0 | npc.beat_cop | low | wasm en-us+m5 p42 s160 | 3.39 |
-| 7deb275ccef9cb67 | npc.beat_cop | alert | wasm en-us+m5 p42 s160 | 3.82 |
+| 7deb275ccef9cb67 | npc.beat_cop | alert | wasm en-us+m5 p42 s160 | 3.84 |
 | 80e721d336435a24 | npc.beat_cop | flat | wasm en-us+m5 p42 s160 | 2.72 |
 | 91c866f7f7b750c0 | npc.beat_cop | cold | wasm en-us+m5 p42 s160 | 3.46 |
 | 960922addf30c49e | npc.beat_cop | grudging | wasm en-us+m5 p42 s160 | 2.40 |
 | a672ed0f955ddf18 | npc.beat_cop | low | wasm en-us+m5 p42 s160 | 4.57 |
+
+| a672ed0f955ddf18 | npc.beat_cop | low | wasm en-us+m5 p42 s160 | 4.58 |
 | a94216fc46447801 | npc.beat_cop | friendly | wasm en-us+m5 p42 s160 | 2.57 |
-| ad2a8ad2082146f3 | npc.beat_cop | wry | wasm en-us+m5 p42 s160 | 3.83 |
-| ad5a990133cbfdaa | npc.beat_cop | annoyed | wasm en-us+m5 p42 s160 | 3.77 |
+| ad5a990133cbfdaa | npc.beat_cop | annoyed | wasm en-us+m5 p42 s160 | 3.79 |
+| b1288401a23a8c8e | npc.beat_cop | wry | wasm en-us+m5 p42 s160 | 3.88 |
 | b1841710dc16e585 | npc.beat_cop | weary | wasm en-us+m5 p42 s160 | 2.58 |
 | b3642810487380bd | npc.beat_cop | tired | wasm en-us+m5 p42 s160 | 4.36 |
 | b591011b2908074a | npc.beat_cop | flat | wasm en-us+m5 p42 s160 | 3.46 |
@@ -4739,7 +4970,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | d74e81f0352e5d67 | npc.beat_cop | wry | wasm en-us+m5 p42 s160 | 4.08 |
 | d9a724d1d9479dfe | npc.beat_cop | flat | wasm en-us+m5 p42 s160 | 3.61 |
 | df4a4734432ed3d7 | npc.beat_cop | flat | wasm en-us+m5 p42 s160 | 0.50 |
-| e036668f4c84477e | npc.beat_cop | gruff | wasm en-us+m5 p42 s160 | 2.92 |
+| e036668f4c84477e | npc.beat_cop | gruff | wasm en-us+m5 p42 s160 | 2.94 |
 | eee00a577e6a0bca | npc.beat_cop | angry | wasm en-us+m5 p42 s160 | 2.69 |
 | f283e7e506ca4358 | npc.beat_cop | weary | wasm en-us+m5 p42 s160 | 4.82 |
 | f5bd07cc59372115 | npc.beat_cop | hard | wasm en-us+m5 p42 s160 | 4.78 |
@@ -4750,12 +4981,19 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 785346cb2c48fd1e | npc.brownout_crowd | wry | wasm en-us+f4 p66 s173 | 4.32 |
 | 870334e002d58599 | npc.brownout_crowd | warm | wasm en-us+f4 p66 s173 | 5.77 |
 | 0cf3eec55b4575e0 | npc.brownout_street | low | wasm en-us+m3 p45 s162 | 3.72 |
+
+| f9ab5e0d6f30c302 | npc.beat_cop | weary | wasm en-us+m5 p42 s160 | 5.65 |
+| fefbb48e44d511d1 | npc.beat_cop | flat | wasm en-us+m5 p42 s160 | 4.31 |
+| 040e09966060497f | npc.brownout_crowd | tired | wasm en-us+f4 p66 s173 | 5.92 |
+| 870334e002d58599 | npc.brownout_crowd | warm | wasm en-us+f4 p66 s173 | 5.77 |
+| c1bbdc81d8a805ac | npc.brownout_crowd | wry | wasm en-us+f4 p66 s173 | 3.89 |
+| 0cf3eec55b4575e0 | npc.brownout_street | low | wasm en-us+m3 p45 s162 | 3.71 |
 | 141649a923debdd4 | npc.brownout_street | worried | wasm en-us+m3 p45 s162 | 2.72 |
 | 2f9e60536658a63a | npc.brownout_street | friendly | wasm en-us+m3 p45 s162 | 3.18 |
 | 35ab1d4fb5e745b0 | npc.brownout_street | wry | wasm en-us+m3 p45 s162 | 4.38 |
 | 42748f2be65f55e6 | npc.brownout_street | low | wasm en-us+m3 p45 s162 | 4.57 |
 | 64177b0aa66f1dfb | npc.brownout_street | worried | wasm en-us+m3 p45 s162 | 2.34 |
-| 78ba7fc9555e0874 | npc.brownout_street | alarmed | wasm en-us+m3 p45 s162 | 2.86 |
+| 78ba7fc9555e0874 | npc.brownout_street | alarmed | wasm en-us+m3 p45 s162 | 2.85 |
 | 8540f05b8b168a10 | npc.brownout_street | grave | wasm en-us+m3 p45 s162 | 3.57 |
 | 8925a5d990513658 | npc.brownout_street | warm | wasm en-us+m3 p45 s162 | 3.69 |
 | b7cca2a864820fd7 | npc.brownout_street | wry | wasm en-us+m3 p45 s162 | 4.16 |
@@ -4765,13 +5003,13 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 0b2e77490822218e | npc.cab_driver | easy | wasm en-us+m5 p40 s160 | 3.78 |
 | 0d6bf4a7020b3d78 | npc.cab_driver | wry | wasm en-us+m5 p40 s160 | 2.82 |
 | 10b59c9e9e6b200f | npc.cab_driver | annoyed | wasm en-us+m5 p40 s160 | 2.29 |
-| 1e1335c4e494bcb7 | npc.cab_driver | angry | wasm en-us+m5 p40 s160 | 1.39 |
+| 1e1335c4e494bcb7 | npc.cab_driver | angry | wasm en-us+m5 p40 s160 | 1.41 |
 | 280a5fdfe4f5ec92 | npc.cab_driver | wry | wasm en-us+m5 p40 s160 | 2.63 |
-| 2912eede5d647db7 | npc.cab_driver | busy | wasm en-us+m5 p40 s160 | 3.85 |
+| 2912eede5d647db7 | npc.cab_driver | busy | wasm en-us+m5 p40 s160 | 3.87 |
 | 2fba1e18a047c727 | npc.cab_driver | weary | wasm en-us+m5 p40 s160 | 4.10 |
 | 32bd4efff9af3bce | npc.cab_driver | softening | wasm en-us+m5 p40 s160 | 3.75 |
 | 38490511b296898e | npc.cab_driver | weary | wasm en-us+m5 p40 s160 | 3.79 |
-| 397a308d99a90c6e | npc.cab_driver | annoyed | wasm en-us+m5 p40 s160 | 3.20 |
+| 397a308d99a90c6e | npc.cab_driver | annoyed | wasm en-us+m5 p40 s160 | 3.19 |
 | 3c6ababd7e3653f4 | npc.cab_driver | angry | wasm en-us+m5 p40 s160 | 2.73 |
 | 4119210b212a7f4a | npc.cab_driver | annoyed | wasm en-us+m5 p40 s160 | 2.71 |
 | 46b16348399424e9 | npc.cab_driver | warm | wasm en-us+m5 p40 s160 | 5.26 |
@@ -4779,9 +5017,15 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 4ef5588f736dcc6c | npc.cab_driver | easy | wasm en-us+m5 p40 s160 | 1.18 |
 | 5a07a76bb5bfa890 | npc.cab_driver | easy | wasm en-us+m5 p40 s160 | 5.35 |
 | 5ed98c0a6088342f | npc.cab_driver | wry | wasm en-us+m5 p40 s160 | 3.19 |
+
+| 4119210b212a7f4a | npc.cab_driver | annoyed | wasm en-us+m5 p40 s160 | 2.70 |
+| 4d78dff7190daa90 | npc.cab_driver | angry | wasm en-us+m5 p40 s160 | 3.14 |
+| 4ef5588f736dcc6c | npc.cab_driver | easy | wasm en-us+m5 p40 s160 | 1.18 |
+| 5a07a76bb5bfa890 | npc.cab_driver | easy | wasm en-us+m5 p40 s160 | 5.33 |
+| 5ed98c0a6088342f | npc.cab_driver | wry | wasm en-us+m5 p40 s160 | 3.18 |
 | 60426d1fd30b4d36 | npc.cab_driver | cocky | wasm en-us+m5 p40 s160 | 5.34 |
 | 61b481f7f59f1d56 | npc.cab_driver | angry | wasm en-us+m5 p40 s160 | 3.04 |
-| 6792ef9481a693f3 | npc.cab_driver | low | wasm en-us+m5 p40 s160 | 4.82 |
+| 6792ef9481a693f3 | npc.cab_driver | low | wasm en-us+m5 p40 s160 | 4.83 |
 | 777bfddd7d989312 | npc.cab_driver | annoyed | wasm en-us+m5 p40 s160 | 1.96 |
 | 79c1573b4afb3d4e | npc.cab_driver | annoyed | wasm en-us+m5 p40 s160 | 3.50 |
 | 828d927648c2f64d | npc.cab_driver | easy | wasm en-us+m5 p40 s160 | 4.24 |
@@ -4794,6 +5038,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | a82a8e871617745e | npc.cab_driver | angry | wasm en-us+m5 p40 s160 | 3.04 |
 | ae17104c2453f583 | npc.cab_driver | contemptuous | wasm en-us+m5 p40 s160 | 2.03 |
 | af748b5eb671d0ad | npc.cab_driver | wry | wasm en-us+m5 p40 s160 | 3.20 |
+
+| af748b5eb671d0ad | npc.cab_driver | wry | wasm en-us+m5 p40 s160 | 3.21 |
 | b2e4d82bada155fc | npc.cab_driver | wry | wasm en-us+m5 p40 s160 | 3.32 |
 | bd94d99dbac774aa | npc.cab_driver | easy | wasm en-us+m5 p40 s160 | 2.68 |
 | bee0b0c71dc5a232 | npc.cab_driver | provoking | wasm en-us+m5 p40 s160 | 3.22 |
@@ -4802,6 +5048,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | cfa22703896eb630 | npc.cab_driver | scared | wasm en-us+m5 p40 s160 | 4.36 |
 | d30f5982c178509f | npc.cab_driver | scared | wasm en-us+m5 p40 s160 | 4.54 |
 | e17aabb2b9668271 | npc.cab_driver | tired | wasm en-us+m5 p40 s160 | 5.29 |
+
+| e17aabb2b9668271 | npc.cab_driver | tired | wasm en-us+m5 p40 s160 | 5.30 |
 | e30d9eca9fb33bbb | npc.cab_driver | impatient | wasm en-us+m5 p40 s160 | 1.98 |
 | ead7aee8cc966135 | npc.cab_driver | alert | wasm en-us+m5 p40 s160 | 3.83 |
 | eb04a202ab2ba749 | npc.cab_driver | easy | wasm en-us+m5 p40 s160 | 4.78 |
@@ -4820,6 +5068,10 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 5a50481c80ed0791 | npc.cab_fare_tourist | startled | wasm en-us+f4 p68 s174 | 4.29 |
 | a420080fa2f712da | npc.cab_fare_tourist | lost | wasm en-us+f4 p68 s174 | 5.65 |
 | c0b482b5f7794eba | npc.cab_fare_tourist | warm | wasm en-us+f4 p68 s174 | 3.00 |
+
+| 497e04e8ffd2dfef | npc.cab_fare_tourist | warm | wasm en-us+f4 p68 s174 | 3.01 |
+| 5a50481c80ed0791 | npc.cab_fare_tourist | startled | wasm en-us+f4 p68 s174 | 4.29 |
+| 60807b0cb026664f | npc.cab_fare_tourist | lost | wasm en-us+f4 p68 s174 | 5.70 |
 | e918a06516432c2c | npc.cab_fare_tourist | warm | wasm en-us+f4 p68 s174 | 5.19 |
 | f53749a28fc2cc09 | npc.cab_fare_tourist | happy | wasm en-us+f4 p68 s174 | 4.82 |
 | 1fe4d53bfeed0068 | npc.cab_fare | brisk | wasm en-us+klatt6 p58 s169 | 3.31 |
@@ -4897,8 +5149,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | f40f6338528889fd | npc.club_waitress | friendly | wasm en-us+klatt6 p64 s173 | 4.82 |
 | fefbaf62f29b27a5 | npc.club_waitress | relieved | wasm en-us+klatt6 p64 s173 | 4.94 |
 | 03c302f28203411b | npc.combat | cocky | wasm en-us+m7 p48 s164 | 1.72 |
-| 0613e496f34e6b85 | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.35 |
-| 0ebd9ea88841a23d | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.63 |
+| 0613e496f34e6b85 | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.33 |
+| 0ebd9ea88841a23d | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.62 |
 | 10673a4c3bc74f17 | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.41 |
 | 11d8585f3be34cb8 | npc.combat | cold | wasm en-us+m7 p48 s164 | 1.76 |
 | 1215db0746e0f8ae | npc.combat | panicked | wasm en-us+m7 p48 s164 | 2.13 |
@@ -4907,6 +5159,10 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 2d599e28969121ed | npc.combat | panicked | wasm en-us+m7 p48 s164 | 1.70 |
 | 3e38b18bc4acab52 | npc.combat | panicked | wasm en-us+m7 p48 s164 | 1.46 |
 | 403f99ace11b9455 | npc.combat | cold | wasm en-us+m7 p48 s164 | 2.24 |
+
+| 26430aeba2b59e84 | npc.combat | cold | wasm en-us+m7 p48 s164 | 1.87 |
+| 2d599e28969121ed | npc.combat | panicked | wasm en-us+m7 p48 s164 | 1.71 |
+| 3e38b18bc4acab52 | npc.combat | panicked | wasm en-us+m7 p48 s164 | 1.45 |
 | 5977c3a3bd9bda1c | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.43 |
 | 59c93ccaf417cad1 | npc.combat | cocky | wasm en-us+m7 p48 s164 | 2.74 |
 | 614e95f982a3142c | npc.combat | flat | wasm en-us+m7 p48 s164 | 2.33 |
@@ -4929,6 +5185,11 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 5e7ed457b6df7cb4 | npc.commuter | furious | wasm en-us+m3 p57 s168 | 3.27 |
 | 6e19115f27852680 | npc.commuter | friendly | wasm en-us+m3 p57 s168 | 2.81 |
 | 6fb58535db591228 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.63 |
+
+| 4946918ef9ffb60f | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.12 |
+| 4c1b7fa8b02b8a77 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.87 |
+| 58cfab230a6d8e1e | npc.commuter | low | wasm en-us+m3 p57 s168 | 3.29 |
+| 6e19115f27852680 | npc.commuter | friendly | wasm en-us+m3 p57 s168 | 2.80 |
 | 7029076ae5af6fb7 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 1.66 |
 | 7120b4f76c40c05a | npc.commuter | wry | wasm en-us+m3 p57 s168 | 2.87 |
 | 72b130ecebb2b8cd | npc.commuter | wry | wasm en-us+m3 p57 s168 | 2.90 |
@@ -4941,6 +5202,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 95e007bce9286197 | npc.commuter | startled | wasm en-us+m3 p57 s168 | 2.16 |
 | a1318222a9104ca3 | npc.commuter | cold | wasm en-us+m3 p57 s168 | 3.89 |
 | af13e4358fdf7f0e | npc.commuter | scared | wasm en-us+m3 p57 s168 | 3.06 |
+
+| 95e007bce9286197 | npc.commuter | startled | wasm en-us+m3 p57 s168 | 2.15 |
 | b523accf8d5d1a7a | npc.commuter | weary | wasm en-us+m3 p57 s168 | 4.37 |
 | b54b795ba83edcc0 | npc.commuter | angry | wasm en-us+m3 p57 s168 | 2.65 |
 | b7a9fe742e60b38d | npc.commuter | worried | wasm en-us+m3 p57 s168 | 3.05 |
@@ -4950,10 +5213,13 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c3b730046b302b67 | npc.commuter | cold | wasm en-us+m3 p57 s168 | 3.47 |
 | c684edd916b63196 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.63 |
 | c6ee8fba2da9669d | npc.commuter | angry | wasm en-us+m3 p57 s168 | 2.86 |
+| cc94aeb35b7e8b70 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.68 |
 | d2f85e4c043e1ab7 | npc.commuter | low | wasm en-us+m3 p57 s168 | 4.08 |
 | d83e7337a36946aa | npc.commuter | weary | wasm en-us+m3 p57 s168 | 4.15 |
 | d9057820da1eff25 | npc.commuter | polite | wasm en-us+m3 p57 s168 | 3.38 |
 | dbcb7b03008f23fe | npc.commuter | scared | wasm en-us+m3 p57 s168 | 4.60 |
+
+| d9057820da1eff25 | npc.commuter | polite | wasm en-us+m3 p57 s168 | 3.39 |
 | dd603b74141f7f27 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 2.76 |
 | f1cc80d40e9e3783 | npc.commuter | grudging | wasm en-us+m3 p57 s168 | 1.93 |
 | f35f62163f84c94d | npc.commuter | worried | wasm en-us+m3 p57 s168 | 2.81 |
@@ -4961,7 +5227,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 02e8bde8480abb8f | npc.cop_killed | grave | wasm en-us+f4 p64 s172 | 4.55 |
 | 112b63268b9c6e89 | npc.cop_killed | cold | wasm en-us+f4 p64 s172 | 3.16 |
 | 14c68897db264c58 | npc.cop_killed | shocked | wasm en-us+f4 p64 s172 | 3.61 |
-| 18c977dae0e80f47 | npc.cop_killed | cold | wasm en-us+f4 p64 s172 | 6.27 |
+| 18c977dae0e80f47 | npc.cop_killed | cold | wasm en-us+f4 p64 s172 | 6.26 |
 | 25c941edd2d2df26 | npc.cop_killed | low | wasm en-us+f4 p64 s172 | 3.50 |
 | 67c6040d31b37cd2 | npc.cop_killed | dry | wasm en-us+f4 p64 s172 | 4.20 |
 | 9d7d4fa78442704e | npc.cop_killed | grave | wasm en-us+f4 p64 s172 | 6.19 |
@@ -4985,7 +5251,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 1d7cff7411a46d6d | npc.deuce | wry | wasm en-us+f4 p67 s174 | 5.52 |
 | 23a55b0fda903ade | npc.deuce | tired | wasm en-us+f4 p67 s174 | 3.24 |
 | 274a893e91f93241 | npc.deuce | weary | wasm en-us+f4 p67 s174 | 3.33 |
-| 29979b55855e7f12 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.67 |
+| 29979b55855e7f12 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.68 |
 | 35a8c7b7947e0f68 | npc.deuce | alert | wasm en-us+f4 p67 s174 | 3.34 |
 | 4032627771c0e034 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 2.80 |
 | 408d686728f39c34 | npc.deuce | weary | wasm en-us+f4 p67 s174 | 3.94 |
@@ -5014,7 +5280,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | ddcc8143ebaf0a08 | npc.deuce | scared | wasm en-us+f4 p67 s174 | 4.28 |
 | de94682823f3353f | npc.deuce | contemptuous | wasm en-us+f4 p67 s174 | 2.62 |
 | e10d6b9e378f6407 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 3.72 |
-| e13e32417f7e64d0 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 3.43 |
+| e13e32417f7e64d0 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 3.42 |
 | e2d09e8feed83838 | npc.deuce | cocky | wasm en-us+f4 p67 s174 | 3.00 |
 | e4171150933f4bd5 | npc.deuce | mocking | wasm en-us+f4 p67 s174 | 4.17 |
 | e455575a6e391797 | npc.deuce | cocky | wasm en-us+f4 p67 s174 | 3.82 |
@@ -5071,6 +5337,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | dafde9df9da6a6dc | npc.fender_bender | furious | wasm en-us+m3 p40 s175 | 3.13 |
 | feb265753fecf77e | npc.fender_bender | groaning | wasm en-us+m3 p40 s175 | 3.49 |
 | 182b240791ee43f0 | npc.film_ad | bullhorn | wasm en-us+f4 p50 s165 | 5.25 |
+
+| 182b240791ee43f0 | npc.film_ad | bullhorn | wasm en-us+f4 p50 s165 | 5.26 |
 | 63d7075cb2824be7 | npc.film_ad | bullhorn | wasm en-us+f4 p50 s165 | 5.78 |
 | eccfa636c49cb18d | npc.film_ad | bullhorn | wasm en-us+f4 p50 s165 | 6.15 |
 | 4dc24e9e53ec6bcb | npc.firefighter | annoyed | wasm en-us+f5 p65 s173 | 3.91 |
@@ -5105,7 +5373,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 077776d8c4956b1b | npc.garment | angry | wasm en-us+f4 p59 s169 | 2.90 |
 | 1f0ad95bfcbf09f6 | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.90 |
 | 1ffd198401c8dfeb | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.64 |
-| 295698257521807c | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.29 |
+| 295698257521807c | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.30 |
 | 2a3790cec18f2543 | npc.garment | tired | wasm en-us+f4 p59 s169 | 3.08 |
 | 3bdbed792b593b10 | npc.garment | furious | wasm en-us+f4 p59 s169 | 3.50 |
 | 41b71cf38193023c | npc.garment | cold | wasm en-us+f4 p59 s169 | 3.91 |
@@ -5166,6 +5434,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 42301fbd115e6fa6 | npc.holiday_stroller | drunk | wasm en-us+f4 p64 s172 | 3.27 |
 | cd18169e8e2c5a77 | npc.holiday_stroller | drunk | wasm en-us+f4 p64 s172 | 4.93 |
 | 00e1f1203523dc65 | npc.hotel_bar_regular | rueful | wasm en-us+klatt6 p47 s163 | 3.08 |
+
+| 42301fbd115e6fa6 | npc.holiday_stroller | drunk | wasm en-us+f4 p64 s172 | 3.27 |
+| cd18169e8e2c5a77 | npc.holiday_stroller | drunk | wasm en-us+f4 p64 s172 | 4.93 |
 | 0d59dfa534e88324 | npc.hotel_bar_regular | cagey | wasm en-us+klatt6 p47 s163 | 5.76 |
 | 16d32e6fd6b0c90c | npc.hotel_bar_regular | low | wasm en-us+klatt6 p47 s163 | 3.62 |
 | 43eb5faed427b2a3 | npc.hotel_bar_regular | chatty | wasm en-us+klatt6 p47 s163 | 5.96 |
@@ -5173,6 +5444,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 823445c93875e624 | npc.hotel_bar_regular | low | wasm en-us+klatt6 p47 s163 | 6.53 |
 | b5d2470fb3377380 | npc.hotel_bar_regular | delighted | wasm en-us+klatt6 p47 s163 | 5.92 |
 | 672549ec6405b909 | npc.hotel_bellhop | frantic | wasm en-us+m5 p63 s172 | 5.32 |
+
+| 672549ec6405b909 | npc.hotel_bellhop | frantic | wasm en-us+m5 p63 s172 | 5.33 |
 | d97b00bfce2e1e96 | npc.hotel_bellhop | caught | wasm en-us+m5 p63 s172 | 5.75 |
 | 644b7c39471ea694 | npc.ice_house_worker | panicked | wasm en-us+klatt6 p66 s173 | 3.94 |
 | 85c76f86b59153e3 | npc.ice_house_worker | relieved | wasm en-us+klatt6 p66 s173 | 4.70 |
@@ -5245,6 +5518,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 61552d0a85c0bc07 | npc.office_cleaner | whisper | wasm en-us+m5 p60 s170 | 5.80 |
 | 2d256a07118312cc | npc.office_lunch_crowd | cold | wasm en-us+m5 p50 s165 | 3.62 |
 | 54ad521ea476780d | npc.office_lunch_crowd | relenting | wasm en-us+m5 p50 s165 | 3.55 |
+
+| 61552d0a85c0bc07 | npc.office_cleaner | whisper | wasm en-us+m5 p60 s170 | 5.80 |
 | 66b87b827da0d721 | npc.office_lunch_crowd | worried | wasm en-us+m5 p50 s165 | 3.16 |
 | 8098643ba3e47e22 | npc.office_lunch_crowd | dry | wasm en-us+m5 p50 s165 | 3.48 |
 | b1990e8554364374 | npc.office_lunch_crowd | suspicious | wasm en-us+m5 p50 s165 | 4.61 |
@@ -5281,12 +5556,13 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c04917e4afa5e091 | npc.office | smug | wasm en-us+klatt5 p51 s165 | 3.97 |
 | c221003cecad56d5 | npc.office | polite | wasm en-us+klatt5 p51 s165 | 3.65 |
 | c4581e0270956f89 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 4.59 |
-| c6983f2011d1cdeb | npc.office | friendly | wasm en-us+klatt5 p51 s165 | 3.28 |
 | cec8b9596714a9b2 | npc.office | weary | wasm en-us+klatt5 p51 s165 | 3.85 |
 | d1190fb786d50904 | npc.office | low | wasm en-us+klatt5 p51 s165 | 4.65 |
 | d3d5e65a315a5bb9 | npc.office | worried | wasm en-us+klatt5 p51 s165 | 3.55 |
 | d7dfffc8eefae6f3 | npc.office | cold | wasm en-us+klatt5 p51 s165 | 2.78 |
 | d8146688effb8091 | npc.office | puzzled | wasm en-us+klatt5 p51 s165 | 4.36 |
+
+| d57e832f17fd69da | npc.office | friendly | wasm en-us+klatt5 p51 s165 | 3.34 |
 | dec7e06533d9b740 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 3.41 |
 | df82cdd80ee5a985 | npc.office | friendly | wasm en-us+klatt5 p51 s165 | 2.02 |
 | e154306ee2870a97 | npc.office | puzzled | wasm en-us+klatt5 p51 s165 | 3.77 |
@@ -5344,6 +5620,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | c6b2375bea651806 | npc.permit_desk | bored | wasm en-us+m5 p56 s168 | 3.70 |
 | d5ba7af18695ae2a | npc.permit_desk | wry | wasm en-us+m5 p56 s168 | 4.06 |
 | 06c60088219bf2b1 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.72 |
+
+| 848b1719c379c8b8 | npc.penn_south_neighbor | pleading | wasm en-us+klatt5 p58 s169 | 4.02 |
 | 0768b0b94f479262 | npc.plainclothes | annoyed | wasm en-us+m7 p40 s159 | 3.20 |
 | 15bf92e53405f458 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.21 |
 | 16f41eb1d07df32e | npc.plainclothes | low | wasm en-us+m7 p40 s159 | 4.23 |
@@ -5354,19 +5632,23 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 36a321de6597ed91 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.64 |
 | 37dee6db517b8f9c | npc.plainclothes | contemptuous | wasm en-us+m7 p40 s159 | 1.99 |
 | 406727ddd5aaac4c | npc.plainclothes | hard | wasm en-us+m7 p40 s159 | 3.59 |
+
+| 36a321de6597ed91 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.65 |
 | 42ac16d9e0331630 | npc.plainclothes | alert | wasm en-us+m7 p40 s159 | 3.17 |
 | 4aba81f0e446af5f | npc.plainclothes | grudging | wasm en-us+m7 p40 s159 | 1.70 |
 | 54b44d6c7bbabfdb | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.35 |
 | 55ebb9f4ede0dcd7 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.25 |
 | 5c2846c211c8ae23 | npc.plainclothes | hard | wasm en-us+m7 p40 s159 | 2.95 |
 | 5e75d02c750d5cd5 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.40 |
-| 603202ac158ebb29 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.08 |
-| 65c1e696e6924d6d | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.79 |
+| 603202ac158ebb29 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.10 |
+| 65c1e696e6924d6d | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.78 |
 | 6808c017843833cc | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 1.85 |
 | 694945d01b590713 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.79 |
 | 6e7056d977df70bc | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 2.85 |
 | 6fa37226cf22589f | npc.plainclothes | furious | wasm en-us+m7 p40 s159 | 2.50 |
 | 779c8b1ee2f86293 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 2.69 |
+
+| 779c8b1ee2f86293 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 2.68 |
 | 7804af98660c38cf | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.80 |
 | 80896861c125d36e | npc.plainclothes | provoking | wasm en-us+m7 p40 s159 | 3.06 |
 | 8e20555f183289ac | npc.plainclothes | tense | wasm en-us+m7 p40 s159 | 4.54 |
@@ -5376,6 +5658,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 9e5e878dad41f74e | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.75 |
 | 9ec657f321bae6ac | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.61 |
 | a38d75fce05d50bb | npc.plainclothes | hard | wasm en-us+m7 p40 s159 | 3.26 |
+
+| 98253c7b41b86b24 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 4.49 |
+| 9a47af6be4583254 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.24 |
 | a68000c3b7c31134 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 4.12 |
 | a863c7ecf4b344ab | npc.plainclothes | hard | wasm en-us+m7 p40 s159 | 3.70 |
 | a8a5bbd3d87c39c6 | npc.plainclothes | softening | wasm en-us+m7 p40 s159 | 2.92 |
@@ -5457,6 +5742,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | d7c09276c32d0add | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 4.22 |
 | d8d6bc775e46f3fa | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 5.70 |
 | e6526a92d1082869 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 1.44 |
+
+| d8d6bc775e46f3fa | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 5.69 |
 | f720b33e608630cb | npc.police_radio | low | wasm en-us+f4 p60 s170 | 4.80 |
 | fe4220b824f1c94b | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 3.43 |
 | 23e7828da9fd1676 | npc.radio_crowd | stunned | wasm en-us+f5 p52 s166 | 2.60 |
@@ -5561,6 +5848,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | faa9bd60567b08c1 | npc.road_rage | weary | wasm en-us+m3 p40 s175 | 4.31 |
 | fb310a70dd56aded | npc.road_rage | furious | wasm en-us+m3 p40 s175 | 3.71 |
 | ff5aad78fc5dadbb | npc.road_rage | groaning | wasm en-us+m3 p40 s175 | 3.48 |
+
 | 2b8102b89a55f6bd | npc.route_calls | relieved | wasm en-us+klatt6 p42 s160 | 2.53 |
 | 51fe1a73dc4955a8 | npc.route_calls | easy | wasm en-us+klatt6 p42 s160 | 4.10 |
 | 591c57432b32330e | npc.route_calls | happy | wasm en-us+klatt6 p42 s160 | 2.60 |
@@ -5578,6 +5866,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 7ce244a546336406 | npc.service | formal | wasm en-us+f2 p55 s168 | 2.09 |
 | 91557ecd4af12f44 | npc.service | annoyed | wasm en-us+f2 p55 s168 | 2.61 |
 | ab75a952c30fd071 | npc.service | suspicious | wasm en-us+f2 p55 s168 | 3.67 |
+
+| 72a5206f01a1c906 | npc.service | weary | wasm en-us+f2 p55 s168 | 2.42 |
+| 7ce244a546336406 | npc.service | formal | wasm en-us+f2 p55 s168 | 2.08 |
 | aef0d4a8e7aec4bd | npc.service | low | wasm en-us+f2 p55 s168 | 4.23 |
 | af13f28ddeb52fb6 | npc.service | proud | wasm en-us+f2 p55 s168 | 3.00 |
 | bbef28a5db19de56 | npc.service | gruff | wasm en-us+f2 p55 s168 | 4.27 |
@@ -5589,6 +5880,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | cc5e598e2c493a37 | npc.service | worried | wasm en-us+f2 p55 s168 | 3.68 |
 | cd8c7f9f3e851d58 | npc.service | tired | wasm en-us+f2 p55 s168 | 3.09 |
 | dc94f033f6b3a820 | npc.service | provoking | wasm en-us+f2 p55 s168 | 3.09 |
+
+| cd8c7f9f3e851d58 | npc.service | tired | wasm en-us+f2 p55 s168 | 3.10 |
 | e2add0e25d2bcdb1 | npc.service | wry | wasm en-us+f2 p55 s168 | 3.89 |
 | e2c395ce0e80d477 | npc.service | wry | wasm en-us+f2 p55 s168 | 3.64 |
 | e8827cdfdbacc83a | npc.service | cold | wasm en-us+f2 p55 s168 | 4.17 |
@@ -5601,6 +5894,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 0a75e32e0b171edf | npc.shopper | scared | wasm en-us+klatt6 p44 s162 | 4.36 |
 | 0f937a3f3ab6a718 | npc.shopper | grateful | wasm en-us+klatt6 p44 s162 | 3.31 |
 | 1b1a830dd0b4266e | npc.shopper | chatty | wasm en-us+klatt6 p44 s162 | 3.57 |
+
 | 217cba0a3e59505d | npc.shopper | wry | wasm en-us+klatt6 p44 s162 | 3.63 |
 | 289c05d8710ebee5 | npc.shopper | weary | wasm en-us+klatt6 p44 s162 | 3.46 |
 | 2acbe792f0b68417 | npc.shopper | softening | wasm en-us+klatt6 p44 s162 | 3.63 |
@@ -5627,11 +5921,13 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | a6b1847b43f88efc | npc.shopper | excited | wasm en-us+klatt6 p44 s162 | 2.36 |
 | ab2d11c8d5cfbf13 | npc.shopper | indignant | wasm en-us+klatt6 p44 s162 | 3.98 |
 | afe367d11cd2e332 | npc.shopper | annoyed | wasm en-us+klatt6 p44 s162 | 1.67 |
+| b2bd410df0f61d10 | npc.shopper | tourist | wasm en-us+klatt6 p44 s162 | 3.33 |
 | bbf496202d1e62d5 | npc.shopper | excited | wasm en-us+klatt6 p44 s162 | 3.02 |
 | bc8486c163c0f2e0 | npc.shopper | excited | wasm en-us+klatt6 p44 s162 | 3.04 |
 | c66b875a4c5298ab | npc.shopper | cold | wasm en-us+klatt6 p44 s162 | 2.93 |
 | d10d2fdce339375d | npc.shopper | friendly | wasm en-us+klatt6 p44 s162 | 2.94 |
 | d14d0e2634eaa719 | npc.shopper | weary | wasm en-us+klatt6 p44 s162 | 4.39 |
+| d6918359f9232e34 | npc.shopper | tourist | wasm en-us+klatt6 p44 s162 | 4.30 |
 | d8bc8d55c4ad4adc | npc.shopper | friendly | wasm en-us+klatt6 p44 s162 | 2.55 |
 | d9ff6d79336e33b2 | npc.shopper | worried | wasm en-us+klatt6 p44 s162 | 2.31 |
 | e164139f3a923d42 | npc.shopper | wry | wasm en-us+klatt6 p44 s162 | 3.47 |
@@ -5681,6 +5977,20 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | fc604fcd14587550 | npc.sro_resident | neutral | wasm en-us+m1 p30 s150 | 3.93 |
 | fd93cb66cbf72129 | npc.sro_resident | angry | wasm en-us+m1 p30 s150 | 3.31 |
 | 03ed0f343c6f634b | npc.sro | contemptuous | wasm en-us+f4 p66 s173 | 2.54 |
+
+| 1e0e3bc23e8430d1 | npc.sro_resident | apologetic | wasm en-us+klatt6 p47 s163 | 5.39 |
+| 5e7d1f3b3947eea2 | npc.sro_resident | proud | wasm en-us+klatt6 p47 s163 | 4.39 |
+| 613a538775640ea6 | npc.sro_resident | proud | wasm en-us+klatt6 p47 s163 | 4.17 |
+| 6c88065aa991f27b | npc.sro_resident | worried | wasm en-us+klatt6 p47 s163 | 4.41 |
+| 76c5ee7b71f1b466 | npc.sro_resident | grateful | wasm en-us+klatt6 p47 s163 | 3.60 |
+| 8e85ef53a989583c | npc.sro_resident | worried | wasm en-us+klatt6 p47 s163 | 4.35 |
+| a9879e6c4cc2f855 | npc.sro_resident | suspicious | wasm en-us+klatt6 p47 s163 | 4.48 |
+| af844beef3dae471 | npc.sro_resident | wary | wasm en-us+klatt6 p47 s163 | 4.19 |
+| b6b81856a0362ba7 | npc.sro_resident | sad | wasm en-us+klatt6 p47 s163 | 4.42 |
+| c244dc39c8a31538 | npc.sro_resident | tired | wasm en-us+klatt6 p47 s163 | 5.79 |
+| f092c9ccbc66061f | npc.sro_resident | angry | wasm en-us+klatt6 p47 s163 | 4.03 |
+| f8a367e2f9bee97b | npc.sro_resident | tired | wasm en-us+klatt6 p47 s163 | 5.37 |
+| fd93cb66cbf72129 | npc.sro_resident | angry | wasm en-us+klatt6 p47 s163 | 2.99 |
 | 0f6b7f912fe4ab98 | npc.sro | sad | wasm en-us+f4 p66 s173 | 4.88 |
 | 13304fc32c3997e6 | npc.sro | warm | wasm en-us+f4 p66 s173 | 2.57 |
 | 17a17c958753c29e | npc.sro | formal | wasm en-us+f4 p66 s173 | 2.79 |
@@ -5699,6 +6009,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 6d459ed9edaf6554 | npc.sro | softening | wasm en-us+f4 p66 s173 | 2.92 |
 | 75360b7fc09e008c | npc.sro | easy | wasm en-us+f4 p66 s173 | 4.15 |
 | 7cc599eebd38a575 | npc.sro | cold | wasm en-us+f4 p66 s173 | 3.70 |
+
+| 6ccd61f2e1f37997 | npc.sro | sad | wasm en-us+f4 p66 s173 | 4.70 |
 | 7d5f66f1d8703956 | npc.sro | angry | wasm en-us+f4 p66 s173 | 3.06 |
 | 7f3a999209378285 | npc.sro | annoyed | wasm en-us+f4 p66 s173 | 3.00 |
 | 8387800de5faea94 | npc.sro | worried | wasm en-us+f4 p66 s173 | 3.40 |
@@ -5739,6 +6051,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 0ec84d9ad6dbd00b | npc.street_tough | grudging | wasm en-us+f2 p45 s162 | 4.22 |
 | 26275578f1ff0a53 | npc.street_tough | grudging | wasm en-us+f2 p45 s162 | 2.02 |
 | 27e5a6f546e6de04 | npc.street_tough | softening | wasm en-us+f2 p45 s162 | 3.11 |
+
+| 40fd31b97cab3030 | npc.stickup_man | flat | wasm en-us+f4 p39 s159 | 6.14 |
+| fad1e1c94274a35e | npc.stickup_man | wry | wasm en-us+f4 p39 s159 | 4.21 |
 | 2f06b04a8fbdcb71 | npc.street_tough | alert | wasm en-us+f2 p45 s162 | 1.71 |
 | 35d3d418f5d9a795 | npc.street_tough | angry | wasm en-us+f2 p45 s162 | 2.30 |
 | 4cff0dd8ba784e1b | npc.street_tough | cold | wasm en-us+f2 p45 s162 | 3.28 |
@@ -5763,13 +6078,13 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 198daa8fc1fc0e94 | npc.strip | cold | wasm en-us+f4 p38 s159 | 4.12 |
 | 1af40c4fc41ee298 | npc.strip | low | wasm en-us+f4 p38 s159 | 4.16 |
 | 33cfe4736f07d204 | npc.strip | tired | wasm en-us+f4 p38 s159 | 3.50 |
-| 390e2127b8b54328 | npc.strip | worried | wasm en-us+f4 p38 s159 | 3.36 |
+| 390e2127b8b54328 | npc.strip | worried | wasm en-us+f4 p38 s159 | 3.37 |
 | 40b8bb501d3ce86b | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.08 |
 | 435c4ea01885f79f | npc.strip | angry | wasm en-us+f4 p38 s159 | 2.90 |
 | 45f2b5938168be8e | npc.strip | furious | wasm en-us+f4 p38 s159 | 3.58 |
 | 548c1718a3c1089d | npc.strip | tired | wasm en-us+f4 p38 s159 | 4.82 |
-| 5c284fff5e2a59fc | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.55 |
-| 635e1dd2b461fa7d | npc.strip | low | wasm en-us+f4 p38 s159 | 4.47 |
+| 5c284fff5e2a59fc | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.54 |
+| 635e1dd2b461fa7d | npc.strip | low | wasm en-us+f4 p38 s159 | 4.46 |
 | 66a2e86fcbff4da8 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.31 |
 | 68d73f86ace16a39 | npc.strip | weary | wasm en-us+f4 p38 s159 | 4.24 |
 | 6bb7aa953084556e | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 3.42 |
@@ -5782,6 +6097,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 961f847a530826c3 | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 0.80 |
 | 96966bb7d5bb75e2 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.23 |
 | 98f9a9b8a54646d9 | npc.strip | cold | wasm en-us+f4 p38 s159 | 4.62 |
+
+| 96966bb7d5bb75e2 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.24 |
 | 9da4cf060fd51e7f | npc.strip | angry | wasm en-us+f4 p38 s159 | 1.76 |
 | a1a9bd15c938ad32 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.57 |
 | a1d86824a356103b | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.10 |
@@ -5796,7 +6113,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | dd31d1220fa7d8bf | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.67 |
 | e211e5560b532ccf | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.80 |
 | e713db20db51681f | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.72 |
-| e8e1a0773f074544 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.33 |
+| e8e1a0773f074544 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.32 |
 | f0de27ed94e7c604 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.61 |
 | f68656a0f83b6ddd | npc.strip | weary | wasm en-us+f4 p38 s159 | 4.46 |
 | fef8f38b15ec9a6c | npc.strip | bitter | wasm en-us+f4 p38 s159 | 3.50 |
@@ -5812,6 +6129,9 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | d32a894568ee044c | npc.stunt_ad | despairing | wasm en-us+klatt5 p68 s174 | 3.43 |
 | cd773a1443b1d7c5 | npc.subway_rider | tipsy | wasm en-us+m3 p55 s168 | 5.29 |
 | fa1647718f01eebc | npc.subway_rider | grateful | wasm en-us+m3 p55 s168 | 6.05 |
+
+| cd773a1443b1d7c5 | npc.subway_rider | tipsy | wasm en-us+m3 p55 s168 | 5.28 |
+| fa1647718f01eebc | npc.subway_rider | grateful | wasm en-us+m3 p55 s168 | 6.06 |
 | 14b2fd265c474e0f | npc.surrender | bitter | wasm en-us+m3 p41 s160 | 3.79 |
 | 16e368b07b36269b | npc.surrender | flat | wasm en-us+m3 p41 s160 | 2.39 |
 | 1db3b4dd94323c6a | npc.surrender | flat | wasm en-us+m3 p41 s160 | 1.60 |
@@ -5824,7 +6144,7 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 87fdfd86ded51f6f | npc.surrender | indignant | wasm en-us+m3 p41 s160 | 3.64 |
 | b1cdb99ae0387cfd | npc.surrender | tired | wasm en-us+m3 p41 s160 | 3.53 |
 | d8e34923aad38ab2 | npc.surrender | tired | wasm en-us+m3 p41 s160 | 4.08 |
-| 43cbea1cdab8e779 | npc.ticker_editor | rapid | wasm en-us+f4 p52 s166 | 6.11 |
+| 43cbea1cdab8e779 | npc.ticker_editor | rapid | wasm en-us+f4 p52 s166 | 6.10 |
 | 5e5e20b078a0a33d | npc.ticker_editor | rapid | wasm en-us+f4 p52 s166 | 4.48 |
 | ec4bab129b95d46f | npc.token_clerk | flat | wasm en-us+klatt6 p63 s172 | 4.61 |
 | 6ef3f12bfa1b2d0a | npc.trade_dinner_guest | charmed | wasm en-us+klatt5 p52 s166 | 2.91 |
@@ -5877,11 +6197,11 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 80014616aa36195b | npc.truck_driver | gruff | wasm en-us+m3 p58 s169 | 2.36 |
 | 855dcf84ea157be1 | npc.truck_driver | furious | wasm en-us+m3 p58 s169 | 3.50 |
 | 88dee67d337984a8 | npc.truck_driver | weary | wasm en-us+m3 p58 s169 | 4.29 |
-| 892394f17311992a | npc.truck_driver | angry | wasm en-us+m3 p58 s169 | 3.43 |
-| 8a223812e7e41261 | npc.truck_driver | wry | wasm en-us+m3 p58 s169 | 3.04 |
+| 892394f17311992a | npc.truck_driver | angry | wasm en-us+m3 p58 s169 | 3.42 |
+| 8a223812e7e41261 | npc.truck_driver | wry | wasm en-us+m3 p58 s169 | 3.03 |
 | 8c782aa5ea35f75a | npc.truck_driver | proud | wasm en-us+m3 p58 s169 | 3.30 |
 | 91a5d85480752bc5 | npc.truck_driver | alert | wasm en-us+m3 p58 s169 | 3.68 |
-| 95fbc100adb81d4d | npc.truck_driver | impatient | wasm en-us+m3 p58 s169 | 2.22 |
+| 95fbc100adb81d4d | npc.truck_driver | impatient | wasm en-us+m3 p58 s169 | 2.23 |
 | 98efc408217e7b81 | npc.truck_driver | gruff | wasm en-us+m3 p58 s169 | 2.61 |
 | 9ba38165e0102af8 | npc.truck_driver | gruff | wasm en-us+m3 p58 s169 | 4.91 |
 | a0c2ea8d072a8988 | npc.truck_driver | scared | wasm en-us+m3 p58 s169 | 3.54 |
@@ -5890,6 +6210,10 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | aaa0badce6d86ac7 | npc.truck_driver | wry | wasm en-us+m3 p58 s169 | 3.72 |
 | ae49dabcf2795839 | npc.truck_driver | low | wasm en-us+m3 p58 s169 | 3.88 |
 | c5451139312e1eda | npc.truck_driver | furious | wasm en-us+m3 p58 s169 | 3.29 |
+
+| a93d92ddd03a0664 | npc.truck_driver | low | wasm en-us+m3 p58 s169 | 3.02 |
+| aaa0badce6d86ac7 | npc.truck_driver | wry | wasm en-us+m3 p58 s169 | 3.73 |
+| ae49dabcf2795839 | npc.truck_driver | low | wasm en-us+m3 p58 s169 | 3.89 |
 | c5713eeb6beaaaf8 | npc.truck_driver | annoyed | wasm en-us+m3 p58 s169 | 2.50 |
 | c7501f4c1f5618bf | npc.truck_driver | angry | wasm en-us+m3 p58 s169 | 1.74 |
 | d2c0eef3d4298b14 | npc.truck_driver | tired | wasm en-us+m3 p58 s169 | 4.38 |
@@ -5931,6 +6255,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | b6bf1f36da1e1257 | npc.vendor_tip_quiet | easy | wasm en-us+klatt6 p64 s172 | 2.99 |
 | ed9b92861580c163 | npc.vendor_tip_quiet | wry | wasm en-us+klatt6 p64 s172 | 2.52 |
 | f04af6454df91946 | npc.vendor_tip_quiet | wry | wasm en-us+klatt6 p64 s172 | 4.82 |
+
+| f72eee895ce4cf16 | npc.truck_driver | wry | wasm en-us+m3 p58 s169 | 4.54 |
 | 003d2429e359052a | npc.wholesaler | wry | wasm en-us+m3 p44 s161 | 3.14 |
 | 0a74fb47e53509ac | npc.wholesaler | angry | wasm en-us+m3 p44 s161 | 3.08 |
 | 145a2ca0210c80dd | npc.wholesaler | grateful | wasm en-us+m3 p44 s161 | 3.95 |
@@ -5946,6 +6272,10 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | 590bfd7b98401e34 | npc.wholesaler | cold | wasm en-us+m3 p44 s161 | 4.19 |
 | 599fff1ae1cda765 | npc.wholesaler | scared | wasm en-us+m3 p44 s161 | 4.14 |
 | 5ed3d11caa421041 | npc.wholesaler | worried | wasm en-us+m3 p44 s161 | 2.72 |
+
+| 4081bf2aed7a816d | npc.wholesaler | angry | wasm en-us+m3 p44 s161 | 3.47 |
+| 4ce9dce2ac1649e9 | npc.wholesaler | angry | wasm en-us+m3 p44 s161 | 2.44 |
+| 5ed3d11caa421041 | npc.wholesaler | worried | wasm en-us+m3 p44 s161 | 2.73 |
 | 62d8410965d32dd6 | npc.wholesaler | wry | wasm en-us+m3 p44 s161 | 4.52 |
 | 6642580a45b53ac7 | npc.wholesaler | gruff | wasm en-us+m3 p44 s161 | 2.83 |
 | 6aa8a76f5405f0d4 | npc.wholesaler | angry | wasm en-us+m3 p44 s161 | 2.83 |
@@ -5967,6 +6297,8 @@ Totals: 5982 lines, 187.2 min, Opus 27.8 MB, AAC 40.0 MB.
 | b10d5fba810eb891 | npc.wholesaler | provoking | wasm en-us+m3 p44 s161 | 3.17 |
 | bbd5df09c760dd38 | npc.wholesaler | scared | wasm en-us+m3 p44 s161 | 3.85 |
 | c015043be4d00778 | npc.wholesaler | weary | wasm en-us+m3 p44 s161 | 5.26 |
+
+| c015043be4d00778 | npc.wholesaler | weary | wasm en-us+m3 p44 s161 | 5.25 |
 | c490e271b400686c | npc.wholesaler | suspicious | wasm en-us+m3 p44 s161 | 2.23 |
 | c8b7e260f771e71d | npc.wholesaler | friendly | wasm en-us+m3 p44 s161 | 2.92 |
 | cb443a15d75e6afe | npc.wholesaler | weary | wasm en-us+m3 p44 s161 | 4.86 |
