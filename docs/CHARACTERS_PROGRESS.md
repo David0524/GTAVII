@@ -1717,3 +1717,21 @@ delphine:act3    mh_delphine_suit
   - Cast sheets with a child age written in build adults.
   - 3000 generated outfits carry no child prop (stroller, pram, buggy, baby).
 - **Bug the test caught:** a NaN `minAge`/`maxAge` gave a NaN age, which then failed the adult clamp. Non-finite bounds now fall back to the defaults (`generateAppearance`).
+
+### Board-65 defects and the walk knees (oversight, 2026-12-02) — shot 69
+- **Delphine's trench, trousers poking through at the hip and pocket:** gone in the close-ups after the layering pass and the skirt bones.
+- **Corrugated folds on the trench belly and camel jacket:** on outerwear (slot 3) the front-of-hip and waist fold sites are now off, other sites run at 0.6×, and the fold frequency is 110 rad/m instead of 170 (heavier cloth). Both belly close-ups are smooth.
+- **The light flap at Teddy's shoulder and the torn back of his collar.** Two causes:
+  1. The suit's trouser UV rectangle (slot 2) also caught 30 vertices of the jacket's upper collar. They took the trousers' colour normalisation and counted as an under-layer. Bottoms above the chest are now reassigned to the outer layer (or the top) at fit time.
+  2. My new layering pass (a590d21f) also ran around the collar, where the pieces fold over each other by design, and tore the back of the neck into jagged shirt, jacket and skin patches. That's the spot a third-person camera looks at most. The pass now runs only below the chest and skips role-tagged vertices.
+  - **Checked:** the back-of-neck close-up is clean again, and the polo belly fix still holds. `?nolayer=1` disables the pass for A/B.
+- **Walk knees (crouched, pelvis low):** `tools/characters/knees.ts` measures knee flexion and hip height over the walk cycle.
+  - The source Walk_Loop has a stance knee of 26° mean (9° minimum) and the hip at 0.949 of leg length.
+  - Ours had 30–32° mean, a 12–16° minimum and the hip at 0.92. The pelvis averaged 0.889 m against a 0.927 m rest: retargeted onto our longer legs, the walk sat 4% low.
+  - **Fix (Animator):** the pelvis lifts by gait (3.2% of rest height at a walk, 1.2% at a jog). Each knee unbends analytically by exactly what keeps its foot in place (d = 2L·cos(k/2), with the thigh pitched back half the change). It needs no foot IK, so the baked crowd gets it too.
+
+| walk at 1.4 m/s | stance knee mean | stance knee min | swing knee max | hip / leg |
+|---|---|---|---|---|
+| source Walk_Loop | 26.0° | 9.2° | 87.7° | 0.949 |
+| ours, before | 29.8–31.5° | 4.6–16.5° | 105.8–108.2° | 0.919–0.923 |
+| ours, after | 12.4–15.4° | 4.6–11.9° | 100.5–103.0° | 0.949–0.955 |

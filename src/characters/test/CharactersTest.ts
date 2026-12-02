@@ -44,6 +44,7 @@ export async function runCharactersTest() {
   const quality = (qp.get('quality') ?? 'high') as 'low' | 'high';
   const tF = performance.now();
   if (qp.has('oldbump')) (globalThis as { __oldBump?: boolean }).__oldBump = true;
+  if (qp.has('nolayer')) (globalThis as { __noLayer?: boolean }).__noLayer = true;
   const factory = await createCharacterFactory({ quality, renderer: qp.has('noktx') ? undefined : renderer });
   const factoryMs = performance.now() - tF;
   if (qp.get('dbg') === 'n') { const mm = characterMaterial(); mm.colorNode = normalGeometry.mul(0.5).add(0.5); mm.normalNode = null; }

@@ -18,6 +18,8 @@ interface Action { clip: number; t: number; w: number; target: number; loop: boo
 /** Public action names → clips and layers. UAL clip names are accepted directly as well. */
 /** spine pitch-back per gait (radians, split over spine_01/02/03), calibrated with tools/characters/posture.ts */
 export const UPRIGHT = { walk: 0.25, jog: 0.62, sprint: 0.8 };
+/** pelvis lift (share of rest pelvis height) by gait: the walk's knees nearly straight at contact */
+export const WALK_LIFT = { walk: 0.032, jog: 0.012 };
 
 export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; loop?: boolean }> = {
   hail_cab: { clip: 'hail_cab', layer: 'upper' }, toss_wrapper: { clip: 'toss_wrapper', layer: 'upper' }, eat: { clip: 'eat', layer: 'upper' }, shine_customer: { clip: 'shine_customer', layer: 'full', loop: true }, monte_shuffle: { clip: 'monte_shuffle', layer: 'upper', loop: true }, hit_head_upper: { clip: 'Hit_Head', layer: 'upper' }, hit_chest: { clip: 'Hit_Chest', layer: 'upper' }, hit_knockback: { clip: 'Hit_Knockback', layer: 'full' }, hit_back: { clip: 'hit_back', layer: 'upper' }, hit_arm_l: { clip: 'hit_arm_l', layer: 'upper' }, hit_arm_r: { clip: 'hit_arm_r', layer: 'upper' }, knee_drop_l: { clip: 'knee_drop_l', layer: 'full' }, knee_drop_r: { clip: 'knee_drop_r', layer: 'full' }, plead: { clip: 'plead', layer: 'full', loop: true }, crawl: { clip: 'crawl', layer: 'full', loop: true }, punch_light: { clip: 'Punch_Jab', layer: 'upper' }, punch_heavy: { clip: 'Punch_Cross', layer: 'upper' }, inspect: { clip: 'inspect', layer: 'full', loop: true }, shove: { clip: 'shove', layer: 'upper', loop: true }, exchange_details: { clip: 'exchange_details', layer: 'upper', loop: true }, play_cards: { clip: 'play_cards', layer: 'full', loop: true }, cooloff: { clip: 'cooloff', layer: 'full', loop: true }, slumped: { clip: 'slumped', layer: 'full', loop: true }, sweep: { clip: 'sweep', layer: 'full', loop: true }, drunk_sway: { clip: 'drunk_sway', layer: 'upper', loop: true }, check_watch: { clip: 'cs.m01.teddy_check_watch', layer: 'upper' }, wave: { clip: 'cs.m01.mayhew_wave', layer: 'upper' }, reload: { clip: 'Pistol_Reload', layer: 'upper' }, shoot: { clip: 'Pistol_Shoot', layer: 'upper' }, sit_stoop: { clip: 'sit_stoop', layer: 'full', loop: true }, climb_ledge: { clip: 'ClimbUp_1m', layer: 'full' }, roll: { clip: 'Roll', layer: 'full' },
@@ -322,6 +324,23 @@ export class Animator {
     rotLocal(out, JI.spine_03, breathe + slump * 0.3 - up * 0.25, 0, 0);
     rotLocal(out, JI.neck_01, slump * 0.4 - this.lean.pitch * 0.4, 0, -this.lean.roll * 0.3);
     rotLocal(out, JI.clavicle_l, breathe * 0.5, 0, -slump * 0.1); rotLocal(out, JI.clavicle_r, breathe * 0.5, 0, slump * 0.1);
+    // taller walk: retargeted onto our longer legs the walk sat 4% low (hip at 0.92 of leg length vs the source's 0.95,
+    // stance knee never straighter than 12-16 degrees: a sneak, not a stroll; tools/characters/knees.ts). Lift the pelvis
+    // by gait and unbend each knee exactly enough that its foot keeps its place (hip-ankle distance d = 2L·cos(k/2) for
+    // thigh ≈ calf = L; the thigh pitches back by half the knee change so the ankle stays on the hip-ankle line), so it
+    // needs no foot IK and the baked crowd gets it too.
+    const lift = this.restPelvis[1] * (WALK_LIFT.walk * this.uprightW.walk + WALK_LIFT.jog * this.uprightW.jog) * this.locoUpright;
+    if (lift > 1e-4) {
+      out.pelvis[1] += lift;
+      const L = Math.max(0.3, (this.restPelvis[1] - 0.07) / 2);
+      for (const [th, ca] of [[JI.thigh_l, JI.calf_l], [JI.thigh_r, JI.calf_r]] as const) {
+        const qx = out.q[ca * 4], qw = out.q[ca * 4 + 3], k = 2 * Math.atan2(qx, qw); // knee flexion (+x)
+        if (k <= 0.03) continue;
+        const d = 2 * L * Math.cos(k / 2), k2 = 2 * Math.acos(Math.min(Math.cos(0.025), (d + lift) / (2 * L)));
+        const dk = k - Math.max(0.03, k2); if (dk <= 0) continue;
+        rotLocal(out, ca, -dk, 0, 0); rotLocal(out, th, dk / 2, 0, 0);
+      }
+    }
     // stair gait: the swing leg lifts higher (more going up), the torso leans into the climb
     if (this.stair !== 0 && this.grounded && moveW > 0.3) {
       const up = Math.max(0, this.stair), down = Math.max(0, -this.stair);
