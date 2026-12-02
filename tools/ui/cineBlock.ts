@@ -59,7 +59,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
   m01_offer: () => {
     const I: XZ = [-250, -666], up = norm([-30.9, -79.5]) /* Broadway, uptown */, west: XZ = [-up[1] * -1 * -1, up[0]] ;
     const wn = norm([-0.932, 0.362]); void west;
-    const P = add(add(I, up, 22), wn, 10.6); // under the awning, on the sidewalk (at 13.6 the pair stood inside the Corwin's facade line)
+    const P = add(add(I, up, 22), wn, 13.6); // under the awning, on the sidewalk (the wide and the crane still lose the pair: open, tools/ui/facadeProbe.ts)
     const esb = norm([-131 - P[0], -861 - P[1]]);
     const teddy: Mark = { at: add(P, esb, -0.62) }, mayhew: Mark = { at: add(P, esb, 0.62), second: true };
     const corwin: XZ = [-290, -680];
