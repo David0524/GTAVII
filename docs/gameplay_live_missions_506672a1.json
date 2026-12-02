@@ -1,0 +1,125 @@
+{
+ "results": [
+  {
+   "id": "M1 o7 stick-up (takedown)",
+   "pass": true,
+   "start": {
+    "idx": 6,
+    "objective": "Stop the stick-up at the desk"
+   },
+   "mid": {
+    "state": {
+     "squad": "obj.o7.6",
+     "mode": "takedown",
+     "alive": 1,
+     "out": 0,
+     "wave": 1,
+     "waves": 1,
+     "elapsed": 2.4,
+     "remaining": null,
+     "done": false,
+     "failed": null
+    },
+    "fighters": [
+     {
+      "id": "obj.o7.6.0.0",
+      "gun": "weapon.snub",
+      "melee": "weapon.fists",
+      "holdUp": true,
+      "hp": 90
+     }
+    ]
+   },
+   "end": {
+    "activeKeys": null,
+    "currentObjective": null,
+    "stateAfter": null
+   }
+  },
+  {
+   "id": "M2 o4b movers (melee)",
+   "pass": true,
+   "start": {
+    "idx": 4,
+    "objective": "Throw Prentiss's 'movers' off eleven"
+   },
+   "mid": {
+    "state": {
+     "squad": "obj.o4b.87",
+     "mode": "melee",
+     "alive": 2,
+     "out": 0,
+     "wave": 1,
+     "waves": 1,
+     "elapsed": 4.3,
+     "remaining": null,
+     "done": false,
+     "failed": null
+    },
+    "fighters": [
+     {
+      "id": "obj.o4b.87.0.0",
+      "gun": null,
+      "melee": "weapon.fists",
+      "holdUp": false,
+      "hp": 110
+     },
+     {
+      "id": "obj.o4b.87.0.1",
+      "gun": null,
+      "melee": "weapon.fists",
+      "holdUp": false,
+      "hp": 110
+     }
+    ]
+   },
+   "end": {
+    "activeKeys": [
+     "def",
+     "idx",
+     "t",
+     "busy",
+     "skipped",
+     "asked",
+     "leg"
+    ],
+    "currentObjective": "o5",
+    "stateAfter": null
+   }
+  },
+  {
+   "id": "teach",
+   "pass": true,
+   "cards": [
+    "Hold to mouth off.New Yorkers mouth back."
+   ],
+   "events": [
+    {
+     "k": "teach",
+     "verb": "alt_talk"
+    },
+    {
+     "k": "teach",
+     "verb": "disarm"
+    },
+    {
+     "k": "teach",
+     "verb": "disarm"
+    },
+    {
+     "k": "teach",
+     "verb": "witness"
+    },
+    {
+     "k": "teach",
+     "verb": "melee"
+    },
+    {
+     "k": "teach",
+     "verb": "melee"
+    }
+   ]
+  }
+ ],
+ "pageErrors": []
+}
