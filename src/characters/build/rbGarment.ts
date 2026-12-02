@@ -14,16 +14,18 @@
 import * as THREE from 'three/webgpu';
 import { readContainer, formatReady } from '../format';
 import { JOINT_INDEX as JI, JOINTS } from '../rig';
+import { attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
+import { fabricMaps } from '../render/materials';
 
 export interface GarmentAsset {
   meta: { id: string; source: string; joints: Record<string, number[]>; tex: number; kind?: 'mh'; /** per piece (kits) or one [a, b, dist] triple per axis (single garments) */ scales?: number[][][] | number[][]; maps?: string[]; lo?: boolean };
   pos: Float32Array; nrm: Int8Array; uv: Uint16Array; sj: Uint8Array; sw: Uint8Array; idx: Uint16Array | Uint32Array;
   /** MakeHuman garments (meta.kind 'mh'): base-mesh binding (3 compact body vertices, weights, scaled offset) and the body vertices hidden */
-  ref?: Uint16Array; w?: Float32Array; off?: Float32Array; hide?: Uint16Array; piece?: Uint8Array;
+  ref?: Uint16Array; w?: Float32Array; off?: Float32Array; hide?: Uint16Array; piece?: Uint8Array; role?: Uint8Array; fab?: Uint8Array;
   maps: { c: THREE.Texture; n: THREE.Texture | null; r: THREE.Texture | null };
 }
 export interface FitBody { pos: Float32Array; nrm: Float32Array; joints: Float32Array; ids: Int32Array; skinJ: Uint8Array; skinW: Uint8Array }
-export interface GarmentStyle { /** extra hem radius of the trousers, metres (flares) */ flare?: number; /** jacket waist suppression 0..1 */ waist?: number; /** minimum ease over the body (m) */ ease?: number; /** MakeHuman coats: minimum ease over the legs, so our trousers underneath never poke through (m) */ legEase?: number; /** a coat over our blouse: clearance over the torso so the blouse never pokes through (m) */ torsoEase?: number }
+export interface GarmentStyle { /** extra hem radius of the trousers, metres (flares) */ flare?: number; /** jacket waist suppression 0..1 */ waist?: number; /** minimum ease over the body (m) */ ease?: number; /** MakeHuman coats: minimum ease over the legs, so our trousers underneath never poke through (m) */ legEase?: number; /** a coat over our blouse: clearance over the torso so the blouse never pokes through (m) */ torsoEase?: number; /** 1974 lapel width factor (role 1 vertices widen away from the roll line), e.g. 1.6 */ lapel?: number }
 
 const cache = new Map<string, Promise<GarmentAsset>>();
 /** garments already loaded, by id: Character builds are synchronous, so leads' kits are preloaded (factory) */
@@ -42,7 +44,7 @@ export function loadGarment(base: string, id: string, lo = false): Promise<Garme
       const [cm, nm, rm] = await Promise.all([tex('c', true), has('n') ? tex('n', false) : null, has('r') ? tex('r', false) : null]);
       const mh = c.meta.kind === 'mh';
       return { meta: c.meta, pos: (b.get('pos') as Float32Array) ?? new Float32Array(0), nrm: (b.get('nrm') as Int8Array) ?? new Int8Array(0), uv: b.get('uv') as Uint16Array, sj: (b.get('sj') as Uint8Array) ?? new Uint8Array(0), sw: (b.get('sw') as Uint8Array) ?? new Uint8Array(0), idx: b.get('idx') as Uint16Array,
-        ...(mh ? { ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array | undefined } : {}), maps: { c: cm, n: nm, r: rm } };
+        ...(mh ? { ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array | undefined, role: b.get('role') as Uint8Array | undefined, fab: b.get('fab') as Uint8Array | undefined } : {}), maps: { c: cm, n: nm, r: rm } };
     })();
     p.then((g) => READY.set(id, g)).catch(() => undefined);
     cache.set(base + id + (lo ? ':lo' : ''), p);
@@ -71,7 +73,7 @@ function rotBetween(a: number[], b: number[]): M3 {
 }
 const norm = (v: number[]) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 
-export interface FitResult { pos: Float32Array; nrm: Float32Array; stats: { ms: number; pushed: number; maxPush: number } }
+export interface FitResult { pos: Float32Array; nrm: Float32Array; /** generated folds: (strength 0..1, ring coordinate along the bone, m) per vertex */ crease?: Float32Array; stats: { ms: number; pushed: number; maxPush: number } }
 
 export function fitGarment(g: GarmentAsset, body: FitBody, style: GarmentStyle = {}): FitResult {
   if (g.meta.kind === 'mh') return fitMh(g, body, style);
@@ -287,10 +289,45 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     Q[v * 3 + ax] = x;
   }
   if (g.sj.length !== n * 4) {
-    const sj = new Uint8Array(n * 4), sw = new Uint8Array(n * 4), acc = new Map<number, number>();
+    const sj = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
+    // 1. weights from the bound body vertices
+    let W: Map<number, number>[] = [];
     for (let v = 0; v < n; v++) {
-      acc.clear();
-      for (let i = 0; i < 3; i++) { const w = Math.max(0, g.w![v * 3 + i]), k = g.ref![v * 3 + i]; if (w <= 0) continue; for (let c = 0; c < 4; c++) { const bw = body.skinW[k * 4 + c]; if (bw) acc.set(body.skinJ[k * 4 + c], (acc.get(body.skinJ[k * 4 + c]) ?? 0) + w * bw); } }
+      const acc = new Map<number, number>();
+      for (let i = 0; i < 3; i++) { const w = Math.max(0, g.w![v * 3 + i]), k = g.ref![v * 3 + i]; if (w <= 0) continue; for (let c = 0; c < 4; c++) { const bw = body.skinW[k * 4 + c]; if (bw) acc.set(body.skinJ[k * 4 + c], (acc.get(body.skinJ[k * 4 + c]) ?? 0) + (w * bw) / 255); } }
+      W.push(acc);
+    }
+    // 2. loose cloth (jacket skirts, coat hems, dress skirts standing off the thigh) moves with the
+    //    pelvis more than with the leg, or neighbouring vertices bound to pelvis and thigh shear apart
+    //    on every step: thigh influence fades toward the pelvis with the garment's offset from the body
+    for (let v = 0; v < n; v++) {
+      const ox = g.off![v * 3], oy = g.off![v * 3 + 1], oz = g.off![v * 3 + 2], o = Math.hypot(ox, oy, oz);
+      const loose = Math.min(1, Math.max(0, (o - 0.015) / 0.04)) * 0.6;
+      if (loose <= 0) continue;
+      const acc = W[v];
+      for (const tj of [JI.thigh_l, JI.thigh_r]) { const w = acc.get(tj); if (!w) continue; acc.set(tj, w * (1 - loose)); acc.set(JI.pelvis, (acc.get(JI.pelvis) ?? 0) + w * loose); }
+    }
+    // 3. diffuse over the garment surface (welded by binding: the same body triangle and weights = the same point)
+    {
+      const key = new Map<string, number>(), wid = new Int32Array(n);
+      for (let v = 0; v < n; v++) { const k = `${g.ref![v * 3]},${g.ref![v * 3 + 1]},${g.ref![v * 3 + 2]},${g.w![v * 3].toFixed(3)},${g.w![v * 3 + 1].toFixed(3)},${g.off![v * 3].toFixed(4)},${g.off![v * 3 + 2].toFixed(4)}`; let w = key.get(k); if (w === undefined) { w = key.size; key.set(k, w); } wid[v] = w; }
+      const nb: Set<number>[] = Array.from({ length: key.size }, () => new Set());
+      for (let i = 0; i < g.idx.length; i += 3) for (let e = 0; e < 3; e++) { const a = wid[g.idx[i + e]], b = wid[g.idx[i + (e + 1) % 3]]; if (a !== b) { nb[a].add(b); nb[b].add(a); } }
+      let WW: Map<number, number>[] = Array.from({ length: key.size }, () => new Map());
+      for (let v = 0; v < n; v++) WW[wid[v]] = W[v];
+      for (let it = 0; it < 3; it++) {
+        const next = WW.map((m, w) => {
+          const o = new Map<number, number>(); for (const [j, x] of m) o.set(j, x * 2);
+          for (const u of nb[w]) for (const [j, x] of WW[u]) o.set(j, (o.get(j) ?? 0) + x);
+          const tot = [...o.values()].reduce((a, x) => a + x, 0) || 1; for (const [j, x] of o) o.set(j, x / tot);
+          return o;
+        });
+        WW = next;
+      }
+      W = Array.from({ length: n }, (_, v) => WW[wid[v]]);
+    }
+    for (let v = 0; v < n; v++) {
+      const acc = W[v];
       const top = [...acc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4), tw = top.reduce((a, x) => a + x[1], 0) || 1;
       let rem = 255;
       top.forEach(([j, w], c) => { const q = c === top.length - 1 ? Math.max(0, rem) : Math.min(rem, Math.floor((w / tw) * 255)); sj[v * 4 + c] = j; sw[v * 4 + c] = q; rem -= q; });
@@ -309,6 +346,24 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
         const u = Math.min(1, Math.max(0, t / (len + 0.06))), px = d[0] - ax[0] * t, pz = d[2] - ax[2] * t, py = d[1] - ax[1] * t, r = Math.hypot(px, py, pz) || 1e-3;
         const s = (r + style.flare * u * u) / r;
         Q[v * 3] = k[0] + ax[0] * t + px * s; Q[v * 3 + 1] = k[1] + ax[1] * t + py * s; Q[v * 3 + 2] = k[2] + ax[2] * t + pz * s;
+      }
+    }
+  }
+  // 1974: wide lapels. Per side, each lapel vertex's lateral distance from the roll line (the lapel's
+  // innermost point at that height) grows by style.lapel; the free outer edge sweeps out over the
+  // front panel and lifts a hair so the two never z-fight. The roll line itself (shared with the
+  // front panel) stays put, so nothing tears.
+  if (style.lapel && g.role) {
+    const cx = body.joints[JI.spine_03 * 3], bin = 0.015;
+    for (const side of [-1, 1]) {
+      const inner = new Map<number, number>();
+      for (let v = 0; v < n; v++) if (g.role[v] === 1 && Math.sign(Q[v * 3] - cx) === side) { const b = Math.round(Q[v * 3 + 1] / bin), d = Math.abs(Q[v * 3] - cx); inner.set(b, Math.min(inner.get(b) ?? Infinity, d)); }
+      for (let v = 0; v < n; v++) {
+        if (g.role[v] !== 1 || Math.sign(Q[v * 3] - cx) !== side) continue;
+        const b = Math.round(Q[v * 3 + 1] / bin), i0 = Math.min(inner.get(b) ?? Infinity, inner.get(b - 1) ?? Infinity, inner.get(b + 1) ?? Infinity);
+        const d = Math.abs(Q[v * 3] - cx), extra = (d - i0) * (style.lapel - 1);
+        if (!(extra > 0)) continue;
+        Q[v * 3] += side * extra; Q[v * 3 + 2] += 0.002 + extra * 0.08;
       }
     }
   }
@@ -350,7 +405,46 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
   }
   const N = weldedNormals(Q, g.idx, null);
-  return { pos: Q, nrm: N, stats: { ms: performance.now() - t0, pushed, maxPush } };
+  return { pos: Q, nrm: N, crease: creaseField(Q, g, body), stats: { ms: performance.now() - t0, pushed, maxPush } };
+}
+
+/**
+ * Generated fold and crease field (the "fold normals" layer): where cloth bunches over a bending
+ * joint, ridges run across the bone. Each site: a joint, the bone axis, how far along it the folds
+ * reach, and which side of the limb gathers them (inside of the elbow, back of the knee, front of
+ * the hip, under the arm). Plus the stacks: sleeve cuffs over the wrist, the trouser break over the shoe.
+ * Out: per vertex (strength, signed distance along the axis), turned into ridges in the shader.
+ */
+function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
+  const n = Q.length / 3, J = body.joints, jp = (j: number) => [J[j * 3], J[j * 3 + 1], J[j * 3 + 2]];
+  const out = new Float32Array(n * 2);
+  // [joint, axis-to joint, reach (m), side vector (null = all round), strength, limb joints that own the vertices]
+  type Site = [number, number, number, number[] | null, number, number[]];
+  const sites: Site[] = [];
+  for (const s of ['l', 'r'] as const) {
+    const L = (k: string) => JI[`${k}_${s}`];
+    sites.push([L('lowerarm'), L('hand'), 0.07, [0, 0, 1], 1.0, [L('upperarm'), L('lowerarm')]]); // inside of the elbow
+    sites.push([L('hand'), L('lowerarm'), 0.07, null, 0.8, [L('lowerarm'), L('hand')]]); // sleeve stack over the wrist
+    sites.push([L('calf'), L('foot'), 0.08, [0, 0, -1], 0.9, [L('thigh'), L('calf')]]); // back of the knee
+    sites.push([L('foot'), L('calf'), 0.09, [0, 0, 1], 0.9, [L('calf'), L('foot')]]); // trouser break over the shoe
+    sites.push([L('thigh'), L('calf'), 0.08, [0, 0, 1], 0.6, [JI.pelvis, L('thigh')]]); // front of the hip
+    sites.push([L('upperarm'), L('lowerarm'), 0.06, [0, -1, 0], 0.7, [L('clavicle'), L('upperarm')]]); // under the arm
+  }
+  sites.push([JI.spine_01, JI.spine_02, 0.06, [0, 0, 1], 0.35, [JI.pelvis, JI.spine_01, JI.spine_02]]); // waist
+  for (const [j, to, reach, side, k, owners] of sites) {
+    const a = jp(j), b = jp(to), ax = norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+    for (let v = 0; v < n; v++) {
+      let own = 0; for (let c = 0; c < 4; c++) if (owners.includes(g.sj[v * 4 + c])) own += g.sw[v * 4 + c] / 255;
+      if (own < 0.3) continue;
+      const d = [Q[v * 3] - a[0], Q[v * 3 + 1] - a[1], Q[v * 3 + 2] - a[2]], t = d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2];
+      const w0 = Math.exp(-((t / reach) ** 2) * 2); if (w0 < 0.05) continue;
+      let sideW = 1;
+      if (side) { const r = norm([d[0] - ax[0] * t, d[1] - ax[1] * t, d[2] - ax[2] * t]); sideW = Math.max(0, r[0] * side[0] + r[1] * side[1] + r[2] * side[2]) * 0.8 + 0.2; }
+      const st = w0 * sideW * k * Math.min(1, own);
+      if (st > out[v * 2]) { out[v * 2] = st; out[v * 2 + 1] = t + j * 0.37; } // offset per site so neighbouring sites don't phase-lock
+    }
+  }
+  return out;
 }
 
 /** push vertices out along the nearest body vertex's normal until they clear it by ease(v) */
@@ -397,8 +491,36 @@ export function garmentMaterial(g: GarmentAsset) {
   let m = MAT.get(g.meta.id);
   if (!m) {
     const mh = g.meta.kind === 'mh';
-    const mm = new THREE.MeshStandardNodeMaterial({ map: g.maps.c, normalMap: g.maps.n, roughnessMap: g.maps.r, roughness: g.maps.r ? 1 : 0.85, metalness: 0, side: mh ? THREE.DoubleSide : THREE.FrontSide });
+    const mm = new THREE.MeshPhysicalNodeMaterial({ map: g.maps.c, normalMap: g.maps.n, roughnessMap: g.maps.r, roughness: g.maps.r ? 1 : 0.85, metalness: 0, side: mh ? THREE.DoubleSide : THREE.FrontSide });
     if (!mh) mm.normalScale.set(1, -1); // 3ds Max (DirectX-style) green channel
+    if (mh && g.fab) {
+      // detail layers over the garment's own maps:
+      //  - fabric micro-relief (CC0 Poly Haven scans, triplanar in rest pose, 0.27 m tiles) by fabric:
+      //    wool herringbone, gabardine twill, jersey, poplin, corduroy; polyester stays smooth
+      //  - generated folds where cloth bunches over joints (creaseField)
+      //  - roughness and sheen by fabric (polyester and satin ties shine, wool and jersey stay matte)
+      const p = positionGeometry, fab = attribute('gfab', 'float'), cr = attribute('gcrease', 'vec2');
+      const tq = p.div(0.27), tw0 = pow(abs(normalGeometry), vec3(4)), tw = tw0.div(tw0.x.add(tw0.y).add(tw0.z).add(1e-5));
+      const tri = (t: THREE.Texture) => texture(t, tq.yz).mul(tw.x).add(texture(t, tq.xz).mul(tw.y)).add(texture(t, tq.xy).mul(tw.z));
+      const fa = tri(fabricMaps.a), fb = tri(fabricMaps.b);
+      const sel = (i: number) => smoothstep(0.5, 0, abs(fab.sub(i)));
+      const weave = fa.x.mul(sel(0)).add(fa.y.mul(sel(1))).add(fa.z.mul(sel(2))).add(fb.x.mul(sel(3))).add(fb.y.mul(sel(4))).add(fb.x.mul(0.15).mul(sel(5)));
+      const ring = sin(cr.y.mul(170).add(mx_noise_float(p.mul(40)).mul(3.5))).mul(0.5).add(0.5);
+      const folds = cr.x.mul(pow(ring, float(3))).mul(smoothstep(-0.2, 0.4, mx_noise_float(p.mul(18))));
+      const h = weave.mul(0.22).add(folds.mul(8));
+      const base = g.maps.n ? normalMap(texture(g.maps.n, uvNode())) : normalView;
+      // screen-space-derivative bump (Mikkelsen): three's bumpMap differentiates by re-sampling UV
+      // textures, which gives nothing for this position- and noise-driven height
+      const dpx = dFdx(positionView), dpy = dFdy(positionView), hx = dFdx(h).mul(0.0009), hy = dFdy(h).mul(0.0009);
+      const r1 = cross(dpy, base), r2 = cross(base, dpx), det = dot(dpx, r1);
+      const grad = sign(det).mul(r1.mul(hx).add(r2.mul(hy)));
+      mm.normalNode = normalize(abs(det).mul(base).sub(grad));
+      const rf = float(1).sub(sel(5).mul(0.45)).sub(sel(3).mul(0.12)).sub(sel(1).mul(0.08));
+      mm.roughnessNode = (g.maps.r ? texture(g.maps.r, uvNode()).g : float(0.85)).mul(rf).clamp(0.25, 1);
+      mm.sheenNode = vec3(sel(5).mul(0.3).add(sel(0).mul(0.08)));
+      mm.sheenRoughnessNode = float(0.45);
+      if ((globalThis as { __creaseDebug?: boolean }).__creaseDebug) mm.colorNode = vec3(cr.x, folds, weave.mul(0.3));
+    }
     MAT.set(g.meta.id, (m = mm));
   }
   return m;
@@ -415,6 +537,10 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.sj), 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
   geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
+  if (g.fab && g.fab.length === n) {
+    geo.setAttribute('gfab', new THREE.BufferAttribute(Float32Array.from(g.fab), 1));
+    geo.setAttribute('gcrease', new THREE.BufferAttribute(fit.crease ?? new Float32Array(n * 2), 2));
+  }
   if (g.maps.n) geo.computeTangents();
   geo.computeBoundingSphere();
   const m = new THREE.SkinnedMesh(geo, garmentMaterial(g));

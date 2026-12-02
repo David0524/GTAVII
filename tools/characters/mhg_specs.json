@@ -47,6 +47,39 @@
     "target": "#6e2228",
     "keep": 1.2
    }
+  ],
+  "lapelUV": [
+   [
+    0.455,
+    0.465,
+    0.515,
+    0.635
+   ]
+  ],
+  "fabric": "wool",
+  "fabricUV": [
+   {
+    "fabric": "poplin",
+    "uv": [
+     [
+      0.56,
+      0.48,
+      0.8,
+      0.83
+     ]
+    ]
+   },
+   {
+    "fabric": "poly",
+    "uv": [
+     [
+      0.83,
+      0.72,
+      0.95,
+      0.99
+     ]
+    ]
+   }
   ]
  },
  {
@@ -91,6 +124,39 @@
     "target": "#2e3550",
     "keep": 1
    }
+  ],
+  "lapelUV": [
+   [
+    0.465,
+    0.425,
+    0.555,
+    0.675
+   ]
+  ],
+  "fabric": "wool",
+  "fabricUV": [
+   {
+    "fabric": "poplin",
+    "uv": [
+     [
+      0.42,
+      0.8,
+      0.8,
+      0.96
+     ]
+    ]
+   },
+   {
+    "fabric": "poly",
+    "uv": [
+     [
+      0.46,
+      0.68,
+      0.56,
+      0.81
+     ]
+    ]
+   }
   ]
  },
  {
@@ -131,7 +197,8 @@
     ],
     "fillGutter": true
    }
-  ]
+  ],
+  "fabric": "twill"
  },
  {
   "id": "mh_nick_suit_charcoal",
@@ -180,6 +247,39 @@
     ],
     "target": "#6e2228",
     "keep": 1.2
+   }
+  ],
+  "lapelUV": [
+   [
+    0.455,
+    0.465,
+    0.515,
+    0.635
+   ]
+  ],
+  "fabric": "wool",
+  "fabricUV": [
+   {
+    "fabric": "poplin",
+    "uv": [
+     [
+      0.56,
+      0.48,
+      0.8,
+      0.83
+     ]
+    ]
+   },
+   {
+    "fabric": "poly",
+    "uv": [
+     [
+      0.83,
+      0.72,
+      0.95,
+      0.99
+     ]
+    ]
    }
   ]
  },
@@ -239,6 +339,39 @@
     0.95,
     0.99
    ]
+  ],
+  "lapelUV": [
+   [
+    0.455,
+    0.465,
+    0.515,
+    0.635
+   ]
+  ],
+  "fabric": "wool",
+  "fabricUV": [
+   {
+    "fabric": "poplin",
+    "uv": [
+     [
+      0.56,
+      0.48,
+      0.8,
+      0.83
+     ]
+    ]
+   },
+   {
+    "fabric": "poly",
+    "uv": [
+     [
+      0.83,
+      0.72,
+      0.95,
+      0.99
+     ]
+    ]
+   }
   ]
  },
  {
@@ -306,6 +439,31 @@
     "target": "#e6dfd0",
     "keep": 0.8
    }
+  ],
+  "fabric": "wool",
+  "fabricUV": [
+   {
+    "fabric": "poplin",
+    "uv": [
+     [
+      0.74,
+      0.86,
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "fabric": "poly",
+    "uv": [
+     [
+      0.74,
+      0.44,
+      1,
+      0.82
+     ]
+    ]
+   }
   ]
  },
  {
@@ -320,7 +478,8 @@
       "keep": 0.9,
       "fillGutter": true
      }
-    ]
+    ],
+    "fabric": "jersey"
    },
    {
     "dir": "toigo_male_suit_tie_and_jacket",
@@ -357,7 +516,8 @@
       "target": "#5a3d2a",
       "keep": 0.5
      }
-    ]
+    ],
+    "fabric": "twill"
    }
   ]
  },
@@ -373,7 +533,8 @@
       "keep": 0.9,
       "fillGutter": true
      }
-    ]
+    ],
+    "fabric": "jersey"
    },
    {
     "dir": "toigo_male_suit_tie_and_jacket",
@@ -410,7 +571,8 @@
       "target": "#3a3a3e",
       "keep": 0.5
      }
-    ]
+    ],
+    "fabric": "twill"
    }
   ]
  },
@@ -424,7 +586,8 @@
     "keep": 0.7,
     "fillGutter": true
    }
-  ]
+  ],
+  "fabric": "jersey"
  },
  {
   "id": "mh_delphine_suit",
@@ -463,6 +626,39 @@
     "minL": 55,
     "target": "#d8cfc0",
     "keep": 0.8
+   }
+  ],
+  "lapelUV": [
+   [
+    0.455,
+    0.465,
+    0.515,
+    0.635
+   ]
+  ],
+  "fabric": "wool",
+  "fabricUV": [
+   {
+    "fabric": "poplin",
+    "uv": [
+     [
+      0.56,
+      0.48,
+      0.8,
+      0.83
+     ]
+    ]
+   },
+   {
+    "fabric": "poly",
+    "uv": [
+     [
+      0.83,
+      0.72,
+      0.95,
+      0.99
+     ]
+    ]
    }
   ]
  }

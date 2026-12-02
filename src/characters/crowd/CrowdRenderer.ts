@@ -143,8 +143,10 @@ export class CrowdRenderer {
   private max: number;
   private carts: THREE.InstancedMesh;
   /** Measurements for the stress test (ms, counts). */
-  /** Optional: tell the renderer which camera drives LOD (else the first camera that draws it). */
-  setCamera(cam: THREE.Camera) { this.camera = cam; }
+  /** Tell the renderer which camera drives LOD and culling (call each frame, e.g. on camera cuts). Without it,
+   *  the camera that last drew the crowd's own meshes is used (a frame late, and none until something draws). */
+  setCamera(cam: THREE.Camera) { this.camera = cam; this.cameraSet = true; }
+  private cameraSet = false;
   /** Pending near-ring builds (tests wait for 0). */
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
   readonly stats = { cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
@@ -169,11 +171,10 @@ export class CrowdRenderer {
     this.carts = new THREE.InstancedMesh(cartGeometry(), new THREE.MeshStandardNodeMaterial({ color: 0x5a4a3a, roughness: 0.8 }), Math.max(8, Math.ceil(opts.max * 0.15)));
     this.carts.count = 0; this.carts.frustumCulled = false;
     this.object.add(this.carts);
-    // camera capture: the first draw of the frame tells us which camera renders us
-    const hook = new THREE.Mesh(new THREE.PlaneGeometry(0.001, 0.001), new THREE.MeshBasicNodeMaterial({ colorWrite: false, depthWrite: false }));
-    hook.frustumCulled = false;
-    hook.onBeforeRender = (_r, _s, cam) => { this.camera = cam; };
-    this.object.add(hook);
+    // camera: the engine calls setCamera(cam) each frame. Fallback when it doesn't: the crowd's own
+    // template meshes report the camera that draws them (onBeforeRender below). There is no drawn
+    // hook object: a 1 mm quad with its own material forced a synchronous pipeline build at the
+    // first crowd draw (engine load trace: 0.55 s JS + 2.8 s blocking GetProgramiv).
     try {
       this.worker = new Worker(new URL('./buildWorker.ts', import.meta.url), { type: 'module' });
       this.worker.onmessage = (e) => this.onWorker(e.data);
@@ -253,6 +254,7 @@ export class CrowdRenderer {
     const attrs = ['iA', 'iB', 'iC', 'iD'].map((n) => { const at = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); at.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, at); return at; });
     geo.instanceCount = 0;
     const mesh = new THREE.Mesh(geo, this.material);
+    mesh.onBeforeRender = (_r, _s, cam) => { if (!this.cameraSet) this.camera = cam; };
     mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
     return { mesh, geo, attrs, count: 0, tris: g.index.length / 3 };
   }
