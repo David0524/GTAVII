@@ -19,7 +19,10 @@ await withServer(async (base) => {
   for (const id of ids) {
     const res = await page.evaluate(async (iid) => {
       const I = (window as any).__T74.interiors;
-      try { await I.ensure(iid); } catch (e) { return { error: String(e) }; }
+      const units = [...I.allUnits()].filter((u: any) => JSON.stringify([u.id, u.interior, u.interiorId]).includes(iid.replace('interior.', ''))).map((u: any) => ({ id: u.id, interior: u.interior ?? u.interiorId, kind: u.kind, ox: u.ox, oz: u.oz, y: u.y }));
+      // ensure() can wait forever on an interior no unit builds: race it, and say which units match
+      const ok = await Promise.race([I.ensure(iid).then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 120_000))]);
+      if (!ok) return { error: 'not built in 120 s', units };
       const unit = [...I.allUnits()].find((u: any) => u.id === iid || u.interior === iid || u.interiorId === iid) ?? null;
       return { slots: I.slots(iid), markers: I.markers(iid), unit, live: [...(I.live?.keys?.() ?? [])] };
     }, id);
