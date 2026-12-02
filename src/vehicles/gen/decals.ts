@@ -242,6 +242,19 @@ export function drawBadge(kind: 'harlan' | 'trumpet' | 'swindle' | 'interstellar
   return c;
 }
 
+/** Horn-pad emblem: the maker's initial in a chrome-ringed roundel, its name round the rim (brands.json names). */
+export function drawHornBadge(maker: string): HTMLCanvasElement {
+  const c = canvas(256, 256), g = c.getContext('2d')!;
+  g.fillStyle = '#16140f'; g.beginPath(); g.arc(128, 128, 124, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#d8d4c8'; g.lineWidth = 10; g.beginPath(); g.arc(128, 128, 112, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#b8902a'; g.beginPath(); g.arc(128, 128, 70, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#16140f'; g.font = `italic 900 96px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(maker.charAt(0).toUpperCase(), 128, 134);
+  g.fillStyle = '#d8d4c8'; g.font = `700 22px ${GROT}`;
+  const t = maker.toUpperCase(), a0 = -Math.PI / 2 - (t.length * 0.14) / 2;
+  for (let i = 0; i < t.length; i++) { const a = a0 + i * 0.14; g.save(); g.translate(128 + Math.cos(a) * 92, 128 + Math.sin(a) * 92); g.rotate(a + Math.PI / 2); g.fillText(t[i], 0, 0); g.restore(); }
+  return c;
+}
+
 /** A chess knight (horse-head piece) silhouette, original drawing. */
 function knight(g: CanvasRenderingContext2D, x: number, y: number, s: number, col: string) {
   g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = col;

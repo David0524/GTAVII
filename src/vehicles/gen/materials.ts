@@ -239,7 +239,21 @@ function vinylMat(hex: number, scanned: boolean) {
   return m;
 }
 
-export function createMaterialSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; seeThroughGlass?: boolean; wear?: WearOptions }): MaterialSet {
+/**
+ * Cabin fill: real cabins are lit by sky through the glass, which a forward renderer without probes
+ * leaves nearly black. A local fill (emissive = albedo x fill) brightens interior surfaces by day,
+ * stronger toward window height (light falls off down into the footwells), fading at night.
+ * Replace with the engine's probes when they land (setCabinDaylight(0) disables it).
+ */
+const cabinDay = uniform(1);
+export function setCabinDaylight(day: number) { (cabinDay as unknown as { value: number }).value = day; }
+function cabinFill(m: THREE.MeshStandardNodeMaterial, albedo: number, strength = 0.42) {
+  const y: N = positionLocal.y;
+  const window: N = float(0.35).add(smoothstep(float(0.25), float(1.15), y).mul(0.65)); // brighter near the glass
+  m.emissiveNode = (color(albedo) as N).mul(cabinDay as N).mul(window).mul(strength);
+}
+
+export function createMaterialSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions }): MaterialSet {
   if (q === 'low') crossfade = false; // phones: no always-on discard
   if (q === 'ultra' && !TEX) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
   const s = sharedMats(q);
@@ -409,6 +423,14 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const glassL = makeGlass(panes.left.cracked, panes.left.broken, see, { hit: panes.left.hit, laminated: false }), glassR = makeGlass(panes.right.cracked, panes.right.broken, see, { hit: panes.right.hit, laminated: false });
   const lamp = (c: number, e: number) => { const m = withLodMask(new THREE.MeshStandardNodeMaterial({ color: c, roughness: 0.15, metalness: 0, emissive: e, emissiveIntensity: 0 })); owned.push(m); return m; };
   const seat = withLodMask(new THREE.MeshStandardNodeMaterial({ color: o.seat ?? 0x5a4632, roughness: 0.55, metalness: 0 })); // vinyl upholstery
+  // the car's own interior colour (dash, door cards, carpet: a darker shade of the seat vinyl) with the cabin fill
+  let interiorMat: THREE.Material = s.interior!;
+  if (o.interior !== undefined && q !== 'low') {
+    const im = withLodMask(new THREE.MeshStandardNodeMaterial({ color: o.interior, roughness: 0.85, metalness: 0 }));
+    cabinFill(im, o.interior, 0.3);
+    owned.push(im); interiorMat = im;
+  }
+  if (q !== 'low') cabinFill(seat, o.seat ?? 0x5a4632, 0.26);
   if (physical) { seat.normalNode = bumpMap(tri('leatherH', 5).mul(0.0006).mul(near(0.5, 4))); seat.roughnessNode = mix(float(0.45), float(0.7), tri('leatherR', 5)); }
   owned.push(seat);
   const headlamp = lamp(0xe8e4d8, 0xfff0cc);
@@ -419,7 +441,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
 
   const bySlot: Record<Slot, THREE.Material> = {
     paint, paint2, roof, vinyl: vinylMat(o.vinyl, physical), chrome: s.chrome!, trim: s.trim!, rubber: s.rubber!, glass, glassF, glassB, glassL, glassR, under: s.under!, wood: s.wood!,
-    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: s.interior!, seat,
+    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat,
   };
   const array = SLOTS.map((sl) => bySlot[sl]);
   // whitewalls take road dirt: brown on the lower half of the band and in blotches, by the car's dirt

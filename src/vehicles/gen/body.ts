@@ -819,17 +819,31 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
   b.box('interior', 0, belt - 0.07, dashFace - dashD / 2, hw * 2, 0.26, dashD);
   b.box('trim', 0, belt + 0.075, dashFace - dashD / 2 + 0.04, hw * 2, 0.04, dashD + 0.02);
   b.box('trim', 0, belt + 0.05, dashFace + 0.015, hw * 2, 0.05, 0.05); // padded lip
+  if (hero) {
+    // padded crash pad: a rounded roll along the lip and over the cluster hood, in the interior colour
+    b.add('interior', new THREE.CylinderGeometry(0.045, 0.045, hw * 2, 16).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(0, belt + 0.06, dashFace + 0.01));
+    b.add('interior', new THREE.CylinderGeometry(0.06, 0.06, 0.52, 16, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2), new THREE.Matrix4().makeTranslation(d[0], belt + 0.075, dashFace - 0.03)); // cluster hood
+    // defroster grille: a slotted strip at the windshield base
+    for (const sx of [-1, 1]) for (let k = 0; k < 14; k++) b.box('grille', sx * (0.1 + k * 0.028), belt + 0.1, dashFace - dashD + 0.12, 0.012, 0.004, 0.08);
+    // simulated woodgrain strip across the dash face, chrome-edged
+    const wx0 = -d[0] * 0.25 + 0.2, wx1 = hw - 0.06, wcx = (wx0 + wx1) / 2, ww = wx1 - wx0; // passenger side, clear of the cluster and radio
+    b.box('wood', wcx, belt - 0.005, dashFace + 0.008, ww, 0.045, 0.006);
+    for (const dy of [-0.025, 0.017]) b.box('chrome', wcx, belt - 0.005 + dy, dashFace + 0.01, ww, 0.004, 0.006);
+  }
   if (hero) b.box('grille', -d[0] * 0.95, belt - 0.12, dashFace + 0.002, 0.36, 0.004, 0.004); // glovebox shut line
   // steering wheel on its column, tilted toward the driver
   const wz = hip - 0.42, wy = belt + 0.08;
   const wheelM = new THREE.Matrix4().makeTranslation(d[0], wy, wz).multiply(new THREE.Matrix4().makeRotationX(-0.45));
-  b.add('trim', new THREE.TorusGeometry(0.19, hero ? 0.017 : 0.016, hero ? 8 : 4, hero ? 32 : 12), wheelM.clone());
+  b.add('trim', new THREE.TorusGeometry(0.19, hero ? 0.018 : 0.016, hero ? 14 : 4, hero ? 64 : 12), wheelM.clone());
   const colLen = Math.hypot(wz - dashFace, 0.12) + 0.05;
   b.add('trim', new THREE.CylinderGeometry(0.025, 0.03, colLen, 6), new THREE.Matrix4().makeTranslation(d[0], wy - 0.06, (wz + dashFace) / 2).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2 - 0.45)));
   if (hero) {
     // three-spoke wheel with a horn pad, and the instrument cluster: two big dials, two small, chrome bezels
     for (const a of [Math.PI / 2, Math.PI / 2 + 2.3, Math.PI / 2 - 2.3]) b.add('trim', new THREE.BoxGeometry(0.17, 0.022, 0.012).translate(0.085, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(a)), wheelM.clone());
-    b.add('chrome', new THREE.CylinderGeometry(0.045, 0.05, 0.03, 16).rotateX(Math.PI / 2), wheelM.clone());
+    // hub: a domed pad (the maker's badge is a decal on its face, Vehicle.ts) and a chrome horn ring
+    b.add('trim', new THREE.CylinderGeometry(0.05, 0.056, 0.03, 36).rotateX(Math.PI / 2), wheelM.clone());
+    b.add('chrome', new THREE.TorusGeometry(0.05, 0.004, 6, 36), wheelM.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, 0.016)));
+    b.add('chrome', new THREE.TorusGeometry(0.125, 0.005, 6, 48, Math.PI * 1.2).rotateZ(-Math.PI * 1.1), wheelM.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, 0.012)));
     const panelZ = dashFace + 0.004, panelY = belt - 0.02;
     for (const [dx, r] of [[-0.1, 0.06], [0.06, 0.06], [0.19, 0.036], [-0.23, 0.036]] as [number, number][]) {
       const x = d[0] + dx;
@@ -896,6 +910,17 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
         }
       }
       b.add('trim', new THREE.CylinderGeometry(0.008, 0.008, hw * 2, 6).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(0, belt - 0.165, back - 0.53)); // piping
+      if (headrests) {
+        // the back's rear face (what rear passengers see): vertical pleats in two panels, piping round
+        // the top edge, and a chrome-ended grab strap across the top
+        for (const sx of [-1, 1]) for (let k = 0; k < 9; k++) {
+          const xk = sx * (0.12 + k * 0.045);
+          b.add('seat', new THREE.CylinderGeometry(0.016, 0.016, hb * 0.72, 8).translate(0, 0, 0.065 - 0.016 * 0.45), backM.clone().multiply(new THREE.Matrix4().makeTranslation(xk, -0.02, 0)));
+        }
+        b.add('trim', new THREE.CylinderGeometry(0.009, 0.009, hw * 2, 6).rotateZ(Math.PI / 2).translate(0, hb / 2, 0.065), backM.clone()); // top piping
+        b.add('trim', new THREE.BoxGeometry(hw * 1.2, 0.022, 0.012).translate(0, hb / 2 - 0.07, 0.078), backM.clone()); // grab strap
+        for (const sx of [-1, 1]) b.add('chrome', new THREE.BoxGeometry(0.03, 0.03, 0.014).translate(sx * hw * 0.6, hb / 2 - 0.07, 0.08), backM.clone());
+      }
       for (const sx of [-1, 1]) b.add('chrome', new THREE.BoxGeometry(0.006, hb * 0.8, 0.02).translate(sx * (hw - 0.005), 0, 0), backM.clone()); // side trims
     }
     if (headrests && ghTop(back + 0.12) - 0.05 > belt + 0.5) for (const sx of [-1, 1]) b.box('seat', sx * Math.abs(d[0]), belt + 0.4, back + 0.07, 0.26, 0.2, 0.1, 0, -0.21);

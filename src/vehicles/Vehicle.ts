@@ -7,7 +7,7 @@ import { G, groups } from '../shared/physicsGroups';
 import { heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { createMaterialSet, type MaterialSet, type Quality } from './gen/materials';
-import { buildDecals, drawPlate } from './gen/decals';
+import { buildDecals, drawPlate, drawHornBadge } from './gen/decals';
 import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
 import { ZONES, type Zone } from './gen/morphs';
@@ -220,7 +220,7 @@ export class Vehicle implements Lightable {
     const SEATS = [0x5a4632, 0x6a1e1e, 0x1f2a44, 0x2a2a2a, 0x8a7350, 0x3a4a2a];
     this.mats = createMaterialSet(quality, {
       paint: save?.paint ?? variant.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: variant.metallic, vinyl: variant.vinylColor, dirt: save?.dirt ?? variant.dirt,
-      seat: SEATS[variant.seed % SEATS.length], seeThroughGlass: cabGlass,
+      seat: variant.interior ?? SEATS[variant.seed % SEATS.length], interior: shade(variant.interior ?? SEATS[variant.seed % SEATS.length], 0.55), seeThroughGlass: cabGlass,
       wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec) },
     });
     // distant LODs have no cabin: they keep opaque glass
@@ -274,6 +274,16 @@ export class Vehicle implements Lightable {
       this.steerMesh = new THREE.Mesh(st.geo, this.mats.array);
       this.steerMesh.position.set(-st.centre[0], -st.centre[1], -st.centre[2]);
       this.steerPivot.add(this.steerMesh); lod0.add(this.steerPivot);
+      // the maker's emblem on the horn pad (turns with the wheel)
+      const maker = spec.displayName.split(' ')[0];
+      const bt = new THREE.CanvasTexture(drawHornBadge(maker)); bt.colorSpace = THREE.SRGBColorSpace;
+      const bm = new THREE.MeshStandardNodeMaterial({ map: bt, roughness: 0.35, metalness: 0.3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const badge = new THREE.Mesh(new THREE.CircleGeometry(0.044, 32), bm);
+      const ax = new THREE.Vector3(...st.axis).normalize();
+      badge.position.copy(ax).multiplyScalar(0.0165);
+      badge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ax);
+      this.steerPivot.add(badge);
+      this.hornBadge = { tex: bt, mat: bm };
     }
     g0.doors.forEach((d, i) => {
       const pivot = new THREE.Group();
@@ -311,6 +321,12 @@ export class Vehicle implements Lightable {
     }
     this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other');
     lod0.add(this.decals.group);
+    // lettering painted on a door (cab roundels, fare cards) rides on that door when it opens
+    for (const dm of [...this.decals.group.children]) {
+      const p = dm.position;
+      const door = this.doors.find((d) => Math.sign(p.x) === d.side && p.z > d.z0 + 0.02 && p.z < d.z1 - 0.02 && p.y > spec.sillY - 0.05 && p.y < spec.beltY + 0.02);
+      if (door) door.pivot.attach(dm);
+    }
     if (g0.beacon) {
       g0.beacon.computeBoundingBox();
       const bb = g0.beacon.boundingBox!;
@@ -1296,6 +1312,7 @@ export class Vehicle implements Lightable {
   prefetchHero() { return requestHeroModel(this.asset.spec, this.variant); }
   private dentLog: { x: number; y: number; z: number; amount: number; radius: number; seed: number }[] = [];
   private mismatchPart: THREE.Mesh | null = null;
+  private hornBadge: { tex: THREE.Texture; mat: THREE.Material } | null = null;
 
   // ============================================================ detachable parts (hood, bumpers)
   private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
@@ -1642,6 +1659,7 @@ export class Vehicle implements Lightable {
     this.decals.dispose();
     this.mats.dispose();
     this.beaconMat?.dispose();
+    if (this.hornBadge) { this.hornBadge.tex.dispose(); this.hornBadge.mat.dispose(); }
     for (const m of this.streaks) m.removeFromParent();
     this.plateTex?.dispose();
     for (const p of this.plateMeshes) p.geometry.dispose();
@@ -1675,3 +1693,6 @@ export function colourName(hex: number): string {
   for (const [n, c] of COLOUR_WORDS) { const d = (r - ((c >> 16) & 255)) ** 2 * 0.3 + (g - ((c >> 8) & 255)) ** 2 * 0.59 + (b - (c & 255)) ** 2 * 0.11; if (d < bd) { bd = d; best = n; } }
   return best;
 }
+
+/** A darker shade of an sRGB hex colour (dash and door cards in the seat's colour family). */
+function shade(hex: number, k: number) { const c = (v: number) => Math.round(v * k); return (c((hex >> 16) & 255) << 16) | (c((hex >> 8) & 255) << 8) | c(hex & 255); }

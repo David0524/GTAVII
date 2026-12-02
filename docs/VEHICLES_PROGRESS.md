@@ -629,6 +629,22 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     sawtooth along the top of the side glass.
   - **Shot:** `cabin.jpg` (driver eye, through the open door, from the back seat, from the passenger seat). I couldn't
     frame the mirror and visors in a clean shot; they are in the mesh.
+- **Cabin review fixes:**
+  - **Fill light:** a cabin fill on the interior and seat materials (emissive = albedo × fill, brighter toward window
+    height). `setGroundLightLevel` fades it at night, and `setCabinDaylight(0)` turns it off when the probes land.
+  - **Interior colours:** a seeded period vinyl colour per car (`Variant.interior`).
+    - Private cars: oxblood, tan, saddle, dark green, blue, black, parchment; 40% are matched to the paint.
+    - Cabs: black or tan. Police: grey or blue. Trucks: plain greys and browns.
+    - Dash, door cards and carpet take a darker shade of the seat colour.
+  - **Seat backs** (what rear passengers see): vertical pleats in two panels, top piping, and a grab strap with chrome
+    ends.
+  - **Steering wheel:** a rounder rim (14 × 64 segments), a chrome horn ring, and a round horn pad with a chrome edge.
+    The maker's emblem (initial and name, from the model's brand) is on a decal that turns with the wheel.
+  - **Dash:** a padded crash-pad roll and a cluster hood in the interior colour, a slotted defroster grille at the
+    windshield base, and a chrome-edged woodgrain strip on the passenger side.
+  - **Bug fix:** lettering painted on a door (cab roundel, fare card) now rides on the door when it opens. It used to
+    stay where the closed door was.
+  - **Shots:** `cabin.jpg` and `cabin_colours.jpg`.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

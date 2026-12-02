@@ -503,6 +503,18 @@ async function main() {
       await view([0.0, 0.48, 1.25], [0.2, 0.3, -0.6], 64, 'from the back seat: the front bench from behind, headliner seams, dome light');
       await view([0.78, 0.44, 0.05], [0.1, 0.18, -0.95], 64, 'from the passenger seat: dash with vents, radio, ashtray; column shifter and quadrant');
       await sheet(page, cs, 2, 760, 430, 'cabin.jpg', cl);
+      // interior colours by seed: the same view of four cars (private cars often match the paint; cabs black or tan; police grey or blue)
+      const ic: Buffer[] = [], il: string[] = [];
+      for (const [id, n] of [['bancroft', 1], ['bancroft', 7], ['tiverton', 2], ['bancroft_cab', 4]] as [string, number][]) {
+        const col = await page.evaluate(async ([id, n]: [string, number]) => {
+          const V = window.__VEH; V.setModel(id, n, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.6);
+          V.setHeroRing(true); await V.heroReady(); V.player.setDoor('driver', 1); V.simulate(1.2);
+          return '#' + V.variantOf(id, n).interior.toString(16).padStart(6, '0');
+        }, [id, n] as [string, number]);
+        await view([-1.5, 0.45, -0.1], [0.2, 0.0, 0.05], 52, `${id} #${n}: interior ${col}`);
+        ic.push(cs.pop()!); il.push(cl.pop()!);
+      }
+      await sheet(page, ic, 2, 760, 430, 'cabin_colours.jpg', il);
     }
 
     // ------------------------------------------------------------------ close-up tier: high (512² maps, standard hero) vs ultra (2048² maps, flake map, denser hero)

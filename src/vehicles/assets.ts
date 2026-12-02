@@ -13,6 +13,8 @@ export interface Variant {
   whitewall: boolean; wheelStyle: ModelSpec['wheelStyle'];
   dirt: number;
   wear: Wear;
+  /** Seat vinyl colour (dash and door cards take a darker shade). */
+  interior: number;
 }
 
 /**
@@ -60,8 +62,17 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
     color: r() < 0.55 ? PRIMERS[Math.floor(r() * PRIMERS.length)] : spec.palette[Math.floor(r() * spec.palette.length)],
   } : null;
   const dents = kept ? (c < 0.2 ? 1 : 0) : Math.floor((age + c) * (fleetHard ? 2.2 : 1.6));
-  if (!wearEnabled) return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt, wear: { age: 0, rust: 0, mismatch: null, dents: 0 } };
-  return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt: wDirt, wear: { age, rust, mismatch, dents } };
+  // interior: a period vinyl colour (fleets plain; private cars often matched to the paint)
+  const ir = r();
+  const pick = (a: number[]) => a[Math.floor(ir * a.length)];
+  const PRIVATE = [0x5a1a1a, 0xa8865a, 0x8a5a2e, 0x26402c, 0x2a3c66, 0x1c1a18, 0x6a2a2a, 0xb89a72, 0xd2c8b4];
+  const near = (c: number) => PRIVATE.reduce((b, x) => { const d = (h: number) => (((c >> 16) & 255) - ((h >> 16) & 255)) ** 2 + (((c >> 8) & 255) - ((h >> 8) & 255)) ** 2 + ((c & 255) - (h & 255)) ** 2; return d(x) < d(b) ? x : b; }, PRIVATE[0]);
+  const interior = spec.cls === 'taxi' ? pick([0x1c1a18, 0xa8865a])
+    : spec.cls === 'police' ? pick([0x5a5c5e, 0x2a3a5a])
+      : ['bus', 'boxtruck', 'garbage', 'stepvan', 'mail', 'icecream', 'ambulance', 'fire', 'ladder'].includes(spec.cls) ? pick([0x2a2a2a, 0x4a4a46, 0x3a2e24])
+        : r() < 0.4 ? near(paint) : pick(PRIVATE);
+  if (!wearEnabled) return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt, wear: { age: 0, rust: 0, mismatch: null, dents: 0 }, interior };
+  return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt: wDirt, wear: { age, rust, mismatch, dents }, interior };
 }
 
 export interface ModelAsset {

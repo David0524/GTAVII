@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import type { Quality } from './gen/materials';
+import { setCabinDaylight, type Quality } from './gen/materials';
 import { texture, uv, uniform, positionWorld, mx_noise_float, mx_fractal_noise_float, smoothstep, float, vec3, vec2, sin, time } from 'three/tsl';
 
 /**
@@ -239,6 +239,7 @@ export function setGroundLightLevel(night: number) {
   const m = groundLightMats();
   if (m.night === night) return;
   m.night = night;
+  setCabinDaylight(1 - night * 0.85);
   m.head.color.copy(HEAD_COL).multiplyScalar(0.16 * night);
   m.brake.color.copy(BRAKE_COL).multiplyScalar(0.4 * night);
   m.tail.color.copy(TAIL_COL).multiplyScalar(0.12 * night);

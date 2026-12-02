@@ -111,3 +111,16 @@ Status as of the engine merge at a24eda4. Already answered by the engine, so **n
 - **Usage:** `vehicle.setInput(assist.apply(rawPedals, vehicle, dt))` each fixed step. Call
   `vehicle.setParked(true)` when the driver gets out with the engine running; the automatic
   creeps otherwise.
+
+## From vehicles: 13. Post-merge checks: KTX2 textures, wet mask, cabin light
+- **KTX2:** pass the renderer to `createVehicleFactory({ quality, renderer })` and `await factory.ready` before the first
+  car. On High or Ultra, `compressedTexturesInUse()` should then be `true`: three packs from
+  `public/vehicles/ktx2/{rubber,leather,surface}`, loaded through your `loadTexture` (found with
+  `import.meta.glob('/src/render/Textures.ts')`).
+- **Why:** this branch has no transcoder (`public/basis/`), so that path has never run here. Without it, the JPEG maps
+  are used and nothing breaks, but High doesn't get 2K.
+- **Wet roads:** `setRoadWetness(w)` from the weather, and `setWetMask((x, z) => 0..1)` from your puddle or wetness map.
+  With both, lamp reflections show only on wet asphalt.
+- **Cabin light:** `setGroundLightLevel(night)` (already your time-of-day hook) now also dims the cabin fill. When probes
+  land, call `setCabinDaylight(0)` and let the probes light interiors.
+- **Fallback:** everything works without these calls, with the visual cost described above.
