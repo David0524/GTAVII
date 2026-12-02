@@ -37,7 +37,7 @@
         "room 1104 (Odessa)",
         "room 1112 (Hollis)",
         "shared bathroom",
-        "window to the Empire Estate"
+        "window to the Empire State"
       ]
     },
     {
@@ -124,7 +124,7 @@
         "24:00"
       ],
       "real": true,
-      "note": "Real public place: the 1968 underground station beneath Penn Square Garden. Two exits (Eighth and Seventh Aves) matter for chases."
+      "note": "Real public place: the 1968 underground station beneath Madison Square Garden. Two exits (Eighth and Seventh Aves) matter for chases."
     },
     {
       "id": "interior.corwin_basement",
@@ -229,7 +229,7 @@
       "id": "interior.herald_lunch_counter",
       "address": "W 34th St & Broadway",
       "facade": "avenue",
-      "name": "Lacy's, lunch counter",
+      "name": "Mercy's, lunch counter",
       "kind": "diner",
       "hours": [
         "00:00",
@@ -412,7 +412,7 @@
         "bed (sleep)",
         "footlocker",
         "hot plate",
-        "airshaft window",
+        "street-facing window on W 31st St, the hotel's red vertical neon just outside (9F faces the street; no airshaft rooms on 9)",
         "broken AC"
       ],
       "dressing": "content/homes.json"
@@ -569,9 +569,9 @@
     },
     {
       "id": "interior.garden_lobby",
-      "address": "8th Ave & W 33rd St (Penn Square Garden entrance)",
+      "address": "8th Ave & W 33rd St (Madison Square Garden entrance)",
       "facade": "street",
-      "name": "Penn Square Garden: doors, lobby, back corridor",
+      "name": "Madison Square Garden: doors, lobby, back corridor",
       "kind": "shop",
       "hours": [
         "17:00",
@@ -605,9 +605,9 @@
     },
     {
       "id": "interior.pennsylvania_ballroom",
-      "address": "7th Ave & W 33rd St (Hotel Pennsylvanian)",
+      "address": "7th Ave & W 33rd St (Hotel Pennsylvania)",
       "facade": "street",
-      "name": "Hotel Pennsylvanian ballroom",
+      "name": "Hotel Pennsylvania ballroom",
       "kind": "bar",
       "hours": [
         "18:00",
@@ -742,6 +742,143 @@
         "bicycles"
       ],
       "usedBy": "side.telegrams"
+    },
+    {
+      "id": "interior.grand_central_concourse",
+      "address": "E 42nd St & Park Ave (Grand Central)",
+      "facade": "street",
+      "name": "Grand Central: Main Concourse",
+      "kind": "station",
+      "hours": [
+        "05:30",
+        "01:30"
+      ],
+      "contains": [
+        "four-faced clock over the information booth",
+        "departures board (split-flap)",
+        "ticket windows",
+        "the Komodo Color Window (giant backlit photo display, east balcony)",
+        "benches",
+        "redcaps' stand",
+        "newsstands"
+      ],
+      "usedBy": "mission.flip (M24), side.whispering_corner, trigger.enc_platform_dip (concourse variant)",
+      "note": "Real public place; plain place name. The real photo display's brand is never used: ours is the Komodo Color Window.",
+      "tenants": [
+        "biz.gc_trackside_news",
+        "biz.gc_gate_shine",
+        "biz.gc_atlas_wire",
+        "biz.gc_platform_flowers"
+      ]
+    },
+    {
+      "id": "interior.gc_whispering_gallery",
+      "address": "Grand Central, dining-concourse level (the tiled arches)",
+      "facade": "interior",
+      "name": "Grand Central: the whispering arches",
+      "kind": "station",
+      "hours": [
+        "05:30",
+        "01:30"
+      ],
+      "contains": [
+        "low tiled vaulted arches",
+        "four corners where a whisper carries across"
+      ],
+      "usedBy": "mission.flip (M24 o1b), side.whispering_corner",
+      "note": "A real acoustic feature (plain description). No real restaurant names nearby."
+    },
+    {
+      "id": "interior.grand_central_lower",
+      "address": "Grand Central, lower level",
+      "facade": "interior",
+      "name": "Grand Central: lower level, shuttle and Lexington links",
+      "kind": "station",
+      "hours": [
+        "05:30",
+        "01:30"
+      ],
+      "contains": [
+        "suburban track gates",
+        "the passage to the Times Square shuttle",
+        "the passage to the Lexington Ave subway",
+        "lockers",
+        "a shoeshine"
+      ],
+      "usedBy": "trigger.enc_platform_dip, ambient",
+      "tenants": [
+        "biz.gc_oyster_room",
+        "biz.gc_last_train_liquor",
+        "biz.gc_commuter_counter",
+        "biz.gc_eastbound_cigar"
+      ],
+      "note": "1974 beat (sources disagree on the dates): the real vaulted seafood restaurant is reported as closing on 31 July 1974 and reopening later that year under new management. In the game, The Concourse Oyster Room is open but tired until 31 Jul, then dark behind a REOPENING sign through Aug–Sep (dateVariants for interiors). Plan: docs/interiors/GRAND_CENTRAL_PLAN.md.",
+      "dateVariants": [
+        {
+          "until": "1974-07-31",
+          "state": "open, tired, half-empty"
+        },
+        {
+          "from": "1974-08-01",
+          "state": "shuttered; tile vaults dark; sign 'CLOSED · REOPENING THIS FALL UNDER NEW MANAGEMENT'"
+        }
+      ]
+    },
+    {
+      "id": "interior.pennington_er",
+      "address": "W 26th St, 9th–10th Aves",
+      "facade": "street",
+      "name": "Pennington General: emergency room",
+      "kind": "hospital",
+      "hours": [
+        "00:00",
+        "24:00"
+      ],
+      "contains": [
+        "triage window",
+        "cashier window",
+        "curtained bays",
+        "trauma room",
+        "waiting-room TV"
+      ],
+      "markers": [
+        "spawn: respawn after death (Pennington General)",
+        "service: triage",
+        "register: cashier window",
+        "6 bay beds",
+        "trauma table",
+        "TV",
+        "locked drug-cabinet stash"
+      ],
+      "usedBy": "respawn after death (barks.ambulance), side.baby_cab (Pennington General), loc.hospital",
+      "note": "Built by interiors as a hero interior (invented hospital). Adults only."
+    },
+    {
+      "id": "interior.corwin_elevator_shaft",
+      "address": "W 31st St (Hotel Corwin), basement to machine room",
+      "facade": "interior",
+      "name": "Hotel Corwin: the dead elevator shaft",
+      "kind": "shaft",
+      "hours": [
+        "00:00",
+        "24:00"
+      ],
+      "parent": "interior.corwin_lobby",
+      "contains": [
+        "service ladder",
+        "stalled car at 3",
+        "cables",
+        "machine-room hatch",
+        "the main power panel"
+      ],
+      "markers": [
+        "tv.corwin_shaft_ladder",
+        "tv.corwin_car_roof",
+        "tv.corwin_shaft_upper",
+        "tv.corwin_machine_room"
+      ],
+      "usedBy": "mission.rewiring (M19 o2b, variety pass 2 Dec)",
+      "note": "Traversal set piece, no enemies: heat, dark, dust in the torch beam. Ties to the 'ELEVATOR OUT OF ORDER' lobby notice."
     }
   ]
 }

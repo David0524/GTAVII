@@ -6,6 +6,7 @@
  * the checks the test asserts on.
  */
 import { AudioSystem, type GunTier, type Material, type ShotReport } from '../index';
+import { ENGINE_DEBUG } from '../synth/live';
 import { MockSim } from './mockSim';
 import { SCENARIOS, type Scenario } from './scenarios';
 import { CityMap } from '../world/cityMap';
@@ -14,6 +15,7 @@ import type { QualityName, LoudnessProfile } from '../config';
 import { AUDIO_PRESETS } from '../config';
 import { GROUPS } from '../assets/bank';
 import { heightAt } from '../../shared/terrain';
+import { hornSource, makeNoise } from '../synth/live';
 
 // ---- connection bookkeeping (independent of the engine's own disposal code)
 const live = new Map<AudioNode, number>();
@@ -32,7 +34,11 @@ function b64(buf: ArrayBuffer): string {
   return btoa(s);
 }
 
-export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean } = {}) {
+export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** Log district weights every ~0.25 s. */ mixLog?: boolean;
+    /** A scripted attached vehicle 6 m from the listener: engine profile and [t, rpm, load] keyframes (linear), skids [t, surface]. */
+    /** Scripted player car 6 m off: keys [t, rpm, load, speed m/s?]; `cabin`: the listener sits in it (at its position);
+     *  `brake` keys [t, pedal]; `indicator` [from, to] s; `surface` under the tyres. */
+    drive?: { profile: string; keys: ([number, number, number] | [number, number, number, number])[]; skids?: [number, string][]; cabin?: boolean; brake?: [number, number][]; indicator?: [number, number]; surface?: string; /** Vehicle id (brake squeal and horn pick by id). */ id?: string; /** Recorded CC0 grains under the synthesis (default true). */ hybrid?: boolean; /** Tests: hear one hybrid layer. */ layer?: 'both' | 'synth' | 'grains' } } = {}) {
   const base = SCENARIOS.find((s) => s.id === id)!;
   const sc: Scenario = { ...base, events: o.events ?? base.events, walk: o.still ? 0 : base.walk }; const seconds = o.seconds ?? 60, sr = o.sr ?? 48000, quality = o.quality ?? 'high';
   live.clear(); created.n = 0;
@@ -48,6 +54,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   if (o.solo) for (const b of ['radio', 'dialogue', 'sfx', 'ambience', 'ui'] as const) if (b !== o.solo) sys.setBusVolume(b, 0);
   sys.setClock(sc.clock.minutes, sc.clock.date); sys.setWeather(sc.weather);
   if (sc.power) sys.setPower('all', sc.power);
+  if (o.interior) sys.setInterior(o.interior, { blend: 1, id: o.interiorId });
   if (sc.weather === 'rain') { sys.debug.env.weather.rain = 1; sys.debug.env.weather.wet = 1; }
   const map = new CityMap(streets);
   const st = sc.start(map);
@@ -62,7 +69,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   for (const v of sc.vendors ?? []) {
     const vx = st.x + v.offset[0], vz = st.z + v.offset[1];
     if (v.type === 'ice_cream_truck') { truck.set(v.id, sys.vendor(v.id, v.type, [vx, heightAt(vx, vz), vz])); continue; }
-    sim.vendorViews.push({ id: v.id, kind: v.type, state: 'open', cartX: vx, cartZ: vz, open: true });
+    sim.vendorViews.push({ id: v.id, kind: v.type, state: 'open', cartX: vx, cartZ: vz, open: true, queue: v.id === 'dogs' ? 4 : v.id === 'nuts' ? 2 : 0 });
     sim.fire('vendorSpawned', { id: v.id, kind: v.type, pedId: -1, x: vx, z: vz - 0.8, cart: { prop: 'cart', x: vx, z: vz, yaw: 0 }, arriving: false });
   }
   const vendorEvent = (e: string, p?: Record<string, number>) => {
@@ -76,10 +83,12 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   /** Fire a raw sim event at an offset from the listener's start (bumps, litter, monte scatter). Strings in params: none needed. */
   const simEvent = (type: string, off: [number, number] = [0, 0], p: Record<string, number> = {}) => {
     const KINDS = ['brush', 'stumble', 'knockdown'], RESP = ['none', 'annoyed', 'angry', 'frightened'];
-    sim.fire(type, { id: 'test', x: st.x + off[0], z: st.z + off[1], kind: KINDS[p.kind ?? 0], response: RESP[p.response ?? 0], archetype: 'npc.garment_pushboy', dirX: 1, dirZ: 0, by: 'ped', byPlayer: !!p.byPlayer });
+    const CTX = ['greet', 'greet_known', 'antagonize', 'fear', 'complain', 'player_running'];
+    const ACTS = ['shout', 'gesture', 'forceIn', 'leanOnHorn', 'shove', 'argue', 'exchangeDetails', 'inspect', 'enterCar'];
+    sim.fire(type, { id: p.who ?? 2, act: ACTS[p.act ?? 0], length: p.length ?? 3, chainDepth: p.depth ?? 0, reason: p.rage ? 'rage' : 'blocked', x: st.x + off[0], z: st.z + off[1], kind: KINDS[p.kind ?? 0], response: RESP[p.response ?? 0], archetype: 'npc.garment_pushboy', pool: 'barks.garment', context: CTX[p.context ?? 0], dirX: 1, dirZ: 0, by: 'ped', byPlayer: !!p.byPlayer });
   };
   // Combat events: 'gun:<tier>', 'hit:<material>', 'whiz' (a round passing ~1.5 m from the listener), 'gunfoley:<kind>'.
-  const shots: (ShotReport & { t: number })[] = [];
+  const shots: (ShotReport & { t: number })[] = []; const mixLog: Record<string, number>[] = [];
   const combatEvent = (e: string, at: [number, number, number], t: number) => {
     const [kind, arg] = e.split(':');
     if (kind === 'gun') { const r = sys.gunshot(at, arg as GunTier, e.endsWith(':click') ? { family: 'test.click' } : {}); if (r) shots.push({ ...r, t }); }
@@ -92,22 +101,44 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   const gp = (t: string, e: unknown) => { for (const cb of gpH.get(t) ?? []) cb(e); };
   const dispatchLog: { t: number; text: string; speaker: string; duration: number; urgent: boolean }[] = [];
   sys.on('dispatch', (e) => dispatchLog.push({ t: +ctx.currentTime.toFixed(2), ...e }));
+  const lineLog: { t: number; speaker: string; text: string }[] = [];
+  sys.dialogue.on('subtitle', (e) => lineLog.push({ t: +ctx.currentTime.toFixed(2), speaker: e.speaker, text: e.text }));
   const gpEvent = (name: string, at: [number, number]) => {
     const place = sys.placeName(at[0], at[1]);
-    if (name === 'report') { gp('reportFiled', { id: 1 }); gp('radio', { precinct: 'precinct.midtown_central', at, text: `Midtown Central, shots fired at ${place}. …Male, thirties, medium build, tan leisure suit, green sedan, plate starting 4K, may be armed…` }); }
+    const desc = { sex: { v: 'male', c: 0.8 }, subject: { v: 'male, thirties, medium build', c: 0.6 }, clothes: [{ v: 'tan leisure suit', c: 0.7 }], vehicle: { id: 'car.9', vclass: { v: 'sedan', c: 0.7 }, colour: { v: 'green', c: 0.7 }, plate: { v: '4K', c: 0.6 } } };
+    if (name === 'heat4') gp('reportFiled', { id: 1, severity: 4.0, description: desc, lastKnown: at, merged: true });
+    else if (name === 'report') { gp('reportFiled', { id: 1, severity: 2.0, description: desc, lastKnown: at, merged: false }); gp('radio', { precinct: 'precinct.midtown_central', at, text: `Midtown Central, shots fired at ${place}. …Male, thirties, medium build, tan leisure suit, green sedan, plate starting 4K, may be armed…` }); }
     else if (name === 'dispatched') gp('police', { kind: 'dispatched', unit: 'unit.7', report: 1 });
     else if (name === 'pursuit') { gp('police', { kind: 'pursuit', unit: 'unit.7', suspect: 'player' }); gp('radio', { precinct: 'precinct.midtown_central', at, text: `All units Midtown Central, in pursuit at ${place}. …Male, tan leisure suit…` }); }
     else if (name === 'lost') gp('police', { kind: 'lost', unit: 'unit.7', report: 1, at });
     else if (name === 'copKilled') gp('copKilled', { id: 'cop.3', by: 'player', at: [at[0], 0, at[1]], precinct: 'precinct.midtown_central' });
     else if (name === 'cleared') gp('police', { kind: 'cleared', report: 1, precinct: 'precinct.midtown_central', why: 'decay' });
   };
-  const step = 768 / sr; const frames = Math.floor(seconds / step) - 1;
+  let skidTick: ((now: number) => void) | null = null;
+  if (o.drive) {
+    const d = o.drive;
+    const lerp = (K: number[][], t: number, k: number) => { const g = (r: number[]) => r[k] ?? 0; if (t <= K[0][0]) return g(K[0]); for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const u = (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); return g(K[i - 1]) + u * (g(K[i]) - g(K[i - 1])); } return g(K[K.length - 1]); };
+    const at = (t: number, k: 1 | 2 | 3) => lerp(d.keys, t, k);
+    const hs: ((e: unknown) => void)[] = [];
+    // In the cabin the car is where the listener is (engine 1.6 m ahead of the driver's head), not 6 m off.
+    const carPos = (): [number, number, number] => d.cabin ? [st.x + 1.6 * st.dx, heightAt(st.x, st.z) + 0.6, st.z + 1.6 * st.dz] : [st.x + 6 * st.dz, heightAt(st.x, st.z) + 0.5, st.z - 6 * st.dx];
+    ENGINE_DEBUG.layer = d.layer ?? 'both';
+    sys.hybridEngines = d.hybrid !== false; if (d.hybrid !== false) await sys.prepareVehicle(d.profile);
+    const vid = d.id ?? 'test.car';
+    sys.attachVehicle({ id: vid, rpm: () => at(ctx.currentTime, 1), load: () => at(ctx.currentTime, 2), position: carPos, speed: () => at(ctx.currentTime, 3), on: (type, cb) => { if (type === 'skid') hs.push(cb); },
+      brake: d.brake ? () => lerp(d.brake!, ctx.currentTime, 1) : undefined, indicator: d.indicator ? () => (ctx.currentTime >= d.indicator![0] && ctx.currentTime < d.indicator![1] ? 1 : 0) : undefined, surface: d.surface ? () => d.surface! : undefined }, d.profile);
+    if (d.cabin) sys.setCabin(vid);
+    skidTick = (now: number) => { for (const [t, surface] of d.skids ?? []) if (now >= t && now < t + 1.0) for (const cb of hs) cb({ intensity: 1, surface }); }; // a 1 s slide each
+  }
+  const step = 768 / sr;
+  // Like the game's loading screen: warm audio at the start position before play starts (the engine calls prewarm too).
+  { const ls = { position: [st.x, heightAt(st.x, st.z) + 1.8, st.z] as [number, number, number], forward: [st.dx, 0, st.dz] as [number, number, number], up: [0, 1, 0] as [number, number, number], velocity: [0, 0, 0] as [number, number, number] }; sys.prewarm(ls); sys.timing.samples.length = 0; } const frames = Math.floor(seconds / step) - 1;
   let x = st.x, z = st.z, maxReal = 0, maxTotal = 0; const voiceLog: number[] = [];
   const listener = () => ({ position: [x, heightAt(x, z) + 1.8, z] as [number, number, number], forward: [st.dx, 0, st.dz] as [number, number, number], up: [0, 1, 0] as [number, number, number], velocity: [st.dx * sc.walk, 0, st.dz * sc.walk] as [number, number, number] });
   let minutes = sc.clock.minutes;
   const tick = () => {
     x += st.dx * sc.walk * step; z += st.dz * sc.walk * step; minutes += step / 60;
-    sim.update(step, { x, z }, minutes / 60);
+    sim.update(step, { x, z }, minutes / 60); skidTick?.(ctx.currentTime);
     for (const w of sim.vendorViews) if (pushing.has(w.id)) w.cartX += 1.1 * step;
     sys.setClock(minutes, sc.clock.date);
     sys.update(step, listener());
@@ -115,13 +146,17 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   };
   for (let k = 1; k <= frames; k++) {
     const t = k * step;
-    void ctx.suspend(t).then(() => { tick(); if (k % 62 === 0) voiceLog.push(sys.stats.voices.real ?? 0); for (const e of sc.events ?? []) if (Math.floor(e.t / step) === k) /* exactly one frame per event (|e.t - t| < step/2 missed half-step times) */ e.play.startsWith('vendor:') ? vendorEvent(e.play, e.params) : e.play.startsWith('sim:') ? simEvent(e.play.slice(4), e.offset, e.params) : e.play.startsWith('gp:') ? gpEvent(e.play.slice(3), [x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)]) : /^(gun|hit|whiz|gunfoley)/.test(e.play) ? combatEvent(e.play, [x + (e.offset?.[0] ?? 0), heightAt(x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)) + 1.4, z + (e.offset?.[1] ?? 0)], t) : sys.play(e.play, e.offset ? [x + e.offset[0], 1, z + e.offset[1]] : undefined, e.params); return ctx.resume(); });
+    void ctx.suspend(t).then(() => { tick(); if (k % 62 === 0) voiceLog.push(sys.stats.voices.real ?? 0); if (o.mixLog && k % 16 === 0) mixLog.push({ t: +t.toFixed(2), x: +x.toFixed(1), z: +z.toFixed(1), ...sys.debug.ambience!.mixState, ...Object.fromEntries(Object.entries(sys.debug.ambience!.mix).map(([a, b]) => [a, +(b as number).toFixed(3)])) }); for (const e of sc.events ?? []) if (Math.floor(e.t / step) === k) /* exactly one frame per event (|e.t - t| < step/2 missed half-step times) */ e.play.startsWith('vendor:') ? vendorEvent(e.play, e.params) : e.play.startsWith('sim:') ? simEvent(e.play.slice(4), e.offset, e.params) : e.play.startsWith('gpshot:') ? (() => { // through gameplay's 'shot' event: origin at the offset, aimed 3 m beside the listener
+      const ox = x + (e.offset?.[0] ?? 0), oz = z + (e.offset?.[1] ?? 0), oy = heightAt(ox, oz) + 1.4, tx = x - 3 * st.dz, tz = z + 3 * st.dx, ty = heightAt(x, z) + 1.6;
+      const L = Math.hypot(tx - ox, ty - oy, tz - oz) || 1; gp('shot', { weapon: e.play.slice(7), origin: [ox, oy, oz], dir: [(tx - ox) / L, (ty - oy) / L, (tz - oz) / L], player: false, indoors: !!e.params?.indoors });
+    })() : e.play.startsWith('weapon:') ? (() => { const r = sys.weaponShot([x + (e.offset?.[0] ?? 0), heightAt(x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)) + 1.4, z + (e.offset?.[1] ?? 0)], e.play.slice(7), { indoors: !!e.params?.indoors }); if (r) shots.push({ ...r, t }); })() : e.play.startsWith('step:') ? sys.footstep({ position: [x + (e.offset?.[0] ?? 1), heightAt(x, z) + 0.05, z + (e.offset?.[1] ?? 0)], surface: e.play.slice(5), intensity: e.params?.intensity ?? 0.8, who: 'player' }) : e.play.startsWith('foley:') ? sys.foley(e.play.slice(6) as 'vault', [x + (e.offset?.[0] ?? 1), heightAt(x, z) + 0.8, z + (e.offset?.[1] ?? 0)], e.params?.intensity ?? 0.7) : e.play.startsWith('quest:') ? sys.questState(e.play.split(':')[1], e.play.split(':')[2] as 'after') : e.play.startsWith('gp:') ? gpEvent(e.play.slice(3), [x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)]) : /^(gun|hit|whiz|gunfoley)/.test(e.play) ? combatEvent(e.play, [x + (e.offset?.[0] ?? 0), heightAt(x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)) + 1.4, z + (e.offset?.[1] ?? 0)], t) : sys.play(e.play, e.offset ? [x + e.offset[0], 1, z + e.offset[1]] : undefined, e.params); return ctx.resume(); });
   }
   sys.update(step, listener());
   const t0 = performance.now();
   const buf = await ctx.startRendering();
   const renderMs = performance.now() - t0;
   const stats = sys.stats;
+  const spikes = sys.timing.samples.map((v, i) => [i, +v.toFixed(1)]).filter((q) => q[1] > 2.5);
   const timing = sys.timing.samples.slice().sort((a, b) => a - b);
   const pct = (p: number) => timing[Math.min(timing.length - 1, Math.floor(timing.length * p))];
   // Unload and count what's still wired.
@@ -137,7 +172,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     id, title: sc.title, quality, profile: o.profile ?? 'mobile', sr, seconds, renderMs, pcm: b64(inter.buffer),
     checks: { nan, subnormals: sub, samplePeak: peak, maxRealVoices: maxReal, voiceCap: preset.voices, maxTotalVoices: maxTotal, connectedBeforeUnload: connectedBefore, leakedNodes: leaked.length, leakedTypes: leaked.slice(0, 20), nodesCreated: created.n, limiter: stats.mixer },
     timing: { frames: timing.length, p50: pct(0.5), p95: pct(0.95), p99: pct(0.99), max: timing[timing.length - 1], mean: timing.reduce((a, b) => a + b, 0) / Math.max(1, timing.length) },
-    stats: { ...stats, voices: stats.voices, voiceLog }, shots, dispatchLog,
+    stats: { ...stats, voices: stats.voices, voiceLog }, inside: { gain: sys.debug.vm.insideGain, lp: sys.debug.vm.insideLp }, shots, mixLog, spikes, crack: sys.debug.gunfire?.lastCrack ?? null, dispatchLog, lineLog,
   };
 }
 
@@ -181,7 +216,15 @@ export async function renderMusic(style: number, seed: number, bpm: number, seco
 }
 
 export function startOffline() {
-  (window as unknown as { __T74AUDIO: unknown }).__T74AUDIO = { render, limiterTest, renderMusic, scenarios: SCENARIOS.filter((s) => !s.extra).map((s) => s.id), extras: SCENARIOS.filter((s) => s.extra).map((s) => s.id), ready: true };
+  (window as unknown as { __T74AUDIO: unknown }).__T74AUDIO = { render, hornKinds, limiterTest, renderMusic, scenarios: SCENARIOS.filter((s) => !s.extra).map((s) => s.id), extras: SCENARIOS.filter((s) => s.extra).map((s) => s.id), ready: true };
   document.getElementById('loading')?.remove();
   document.body.insertAdjacentHTML('beforeend', '<pre id="t74a" style="color:#ccc;padding:20px">audio offline harness ready</pre>');
+}
+
+/** Test: every horn kind, 0.7 s each, 1.5 s apart, through a plain offline context (vehicle-check F). */
+async function hornKinds(kinds: string[], sr = 48000) {
+  const ctx = new OfflineAudioContext(2, Math.round(sr * (kinds.length * 1.5 + 1)), sr); const noise = makeNoise(ctx);
+  kinds.forEach((k, i) => { const g = hornSource(ctx, noise, k, 7, 0.7); g.output.connect(ctx.destination); g.start(0.5 + i * 1.5, 0); });
+  const out = await ctx.startRendering(); const L = out.getChannelData(0), R = out.getChannelData(1); const inter = new Float32Array(L.length * 2); for (let i = 0; i < L.length; i++) { inter[i * 2] = L[i]; inter[i * 2 + 1] = R[i]; }
+  return { pcm: b64(inter.buffer), sr };
 }

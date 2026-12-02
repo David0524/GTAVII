@@ -218,6 +218,37 @@ Self-made (baked synthesis, logged in AUDIO_SOURCES.md), preloaded as group `mov
 - Check: `npx tsx tools/audio/foley-check.ts` (no NaN, peaks in range) writes `shots/audio/movement_foley.ogg`.
 - Honest note: synthesised foley is credible for metal, stone and gravel; cloth and body thuds are the
   weakest (they read as "filtered noise" up close).
+- **Measured by surface (2026-12-02; `npx tsx tools/audio/footstep-check.ts`):** each surface's steps are played through `AudioSystem.footstep`, exactly as the characters' events arrive (player, 1 m, 2 steps/s, quiet street, only foley audible). The check reports per-footfall level (loudest 50 ms), spectral centroid, ring time and octave profile.
+  - **Pass rules:**
+    - every pair of surfaces ≥ 3 dB RMS apart in octave profile, so none read the same;
+    - per-footfall level spread ≤ 10 dB;
+    - the chain-link climb 3–10 dB over the loudest step.
+  - **The first run failed, and the fixes were real:**
+    - subway tile and granite kerb were 0.8 dB apart, i.e. the same sound;
+    - steps spanned 26 dB, because peak-normalising made clicky surfaces far quieter than ringing ones;
+    - fire-escape steel and stoop stone were bass-heavy thumps;
+    - the fence climb was 17 dB over everything.
+
+    Steps are now levelled by energy (`stepLevel`): tile is a glazed high tick with a stairwell slap, granite a broadband stone click, stoop a solid stone click, iron a mid-range clang, gravel a mid-band crunch, and the fence/climb are trimmed. The main suite is unchanged (−16.28 / −23.04 LUFS).
+  - **Result:**
+```
+surface      what                             step dB centroid  decay   octave profile (125 Hz-16 kHz, dB re peak band)
+iron         fire-escape steel                -31.1     779 Hz   275 ms   -10  -2   0  -3  -6 -13 -21 -30
+stoop        stoop stone (brownstone steps)   -31.8     247 Hz   120 ms     0  -1  -7 -14 -19 -25 -31 -40
+subwaytile   subway stairs (tile)             -38.7    5323 Hz    60 ms   -31 -25 -19 -13  -7   0  -2 -13
+gravel       roof gravel / tar                -33.2    2825 Hz    20 ms   -14 -12 -10  -5   0  -1  -9 -17
+granite      granite kerb                     -37.8    1229 Hz    45 ms   -12  -7   0  -0  -2  -8 -15 -25
+concrete     sidewalk concrete                -35.4    1884 Hz    45 ms    -7  -4  -3  -1   0  -3  -9 -16
+rung         ladder rung                      -33.7    1295 Hz   225 ms   -19 -12  -5   0  -5 -10 -18 -28
+grating      subway grating                   -31.4     556 Hz   175 ms   -12  -4   0  -7 -13 -19 -26 -36
+climb        chain-link climb (fence + climb) -21.9    3753 Hz    20 ms    -9 -13 -10  -5  -0   0  -3 -11
+closest pair: granite vs rung, 3.8 dB RMS octave-profile distance (pass >= 3)
+per-footfall level spread 7.6 dB (pass <= 10)
+chain-link climb 9.1 dB over the loudest surface (pass 3..10: a fence rattles louder than a step, not drowning it)
+footstep check passed
+```
+  - Listening copy: `shots/audio/footsteps_by_surface.ogg`.
+  - vs GTA V / VI / RDR2: RDR2 has many recorded surfaces and shoe types with tight animation sync. We have 12 synthesised surfaces, measured distinct and level-matched, but no shoe types, and sync depends on the characters' events (request 9).
 
 ## $0 budget / free-assets licence gate (user decision relayed by oversight, 2026-11-27)
 Audio already meets it: every shipped sound is self-made, and the GPL tools (eSpeak NG WASM, ffmpeg-static)
@@ -226,14 +257,353 @@ Freesound (CC0 / CC-BY) and Sonniss GDC sounds are allowed through the gate. I'd
 is weakest (cloth and body foley, crowd close-ups, gunfire transients), reading each licence first and adding a row
 before any file lands. BBC Sound Effects is out (non-commercial).
 
+## Brand names (user decision via oversight, 2026-12-02; narrative content/brands.json 81c98073)
+- **Audio's own text:** audio authors no brand names. Its code, tools and docs contain none of the 41 real names behind brands.json, and no "Hudson Union".
+- **Narrative's content:** the local copy was refreshed from narrative's branch, where "Confused Edison" replaces "Hudson Union", and voices were re-rendered: 560 changed lines rendered, 5,402 reused from the cache, 0 failed; 5,962 lines in all.
+- **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
+- **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
+
+## Vehicles II: hybrid engines, the driver's seat, brakes (oversight milestone, 2026-12-02)
+`npx tsx tools/audio/vehicle-check.ts` now covers parts A–M. All parts pass. The montages are:
+- `shots/audio/vehicles.ogg`: A–K, plus a drive heard from the seat.
+- `shots/audio/engine_ab.ogg`: the blind A/B. Its key is in `shots/audio/engine_ab_key.md`; listen first, then read.
+
+### Hybrid player-car engines (CC0 recordings + synthesis)
+- **Sources:** three Freesound CC0 recordings (licence read on each page; rows in docs/licenses/ASSETS.md).
+
+  | Class | Recording | rpm | Source firing frequency |
+  |---|---|---|---|
+  | v8_big | 1978 big-block V8, 16 s at cold fast idle | 1,376 | 91.7 Hz |
+  | v8_small | small-block V8, 12 s at warm idle | 748 | 49.9 Hz |
+  | i6_worn | straight-piped inline six, 2.2 s just after start-up | 1,423 | 71.2 Hz |
+
+  - **How each rpm was read:** `engine-grains.ts --spectrum` takes a high-resolution spectrum. The strongest low peak is the firing order, and the half-orders around it fix the crank rate. Example: the big V8 has peaks at 2.5, 3, 3.5 and 6.5 × 22.93 Hz, and none at the 45.9 Hz a 688 rpm engine would fire at.
+  - **Rejected sources:**
+    - A garage Rocket 350 recording: noise below 15 Hz and a smeared comb.
+    - A Duster recording: its comb and its tracker disagreed.
+    - No CC0 source qualified for the compact four or the diesels, so those stay fully procedural.
+- **Method:** pitch-synchronous grains (worklet `t74-grains`).
+  - Each firing pulse of the recording is one grain, Hann-windowed over two of its own periods.
+  - Grains are laid down at the target firing rate, in the recording's own order, so the V8's bank-to-bank burble survives.
+  - Lower rpm spaces the same pulses further apart, as a real engine does. Above the source rate, windows shrink to two target periods, and each grain keeps its energy.
+  - Loops are seamless: every grain is independent.
+  - **The mix:**
+    - The synthesis runs at half level underneath and keeps the load response.
+    - The recorded layer follows the synthesis's pulse-strength model, plus an rpm curve fitted from measurements.
+    - It gets brighter with load and a muffler per class, and fades back toward the synthesis above 2.4× its source rate.
+  - Pitch marks are computed in the browser at load: 13 ms for the 12 s source.
+  - Memory: 0.4–3.1 MB decoded, one class at a time (the attached car's).
+- **Measured:**
+
+  | Check | Result |
+  |---|---|
+  | A. Firing frequency, hybrid classes | v8_big 133.7 Hz (exp. 133.3), v8_small 133.2, i6_worn 100.0. Re-timing puts the rate on target by construction; a mis-tagged source would change timbre, not pitch |
+  | B. Load at 1,600 rpm (v8_small hybrid) | +4.8 dB louder, +6.4 dB brighter. Before the hybrid: +5.8 / +6.0 |
+  | L. Loudness vs the all-synth engine at idle, 2,000 rpm half load and 3,500 full load (pass ±2 dB) | v8_big −1.7 / −0.5 / +0.8; v8_small −0.9 / +1.2 / −0.7; i6_worn +0.3 / −0.4 / +1.9. The recorded layer sits 3.4–6.2 dB above the synth layer at idle and mid, so it carries the timbre |
+  | M. Cycle-to-cycle life: std dev of each 2-revolution cycle's level, synth → hybrid | v8_big idle 0.71 → 0.67 (the synthesis already models big-cam lope), 2,000 rpm 0.11 → 0.72; v8_small 0.24 → 0.30 and 0.19 → 0.72; i6_worn 0.50 → 1.01 and 0.38 → 1.71. Pass: no more regular than the synthesis and under 2 dB (no pumping) |
+  | Cost | +1.45% of one core in headless Chromium (median of 3 runs of a 10 s scene); main-thread update p95 unchanged at 0.20 ms; 0 leaked nodes |
+
+- **Found while measuring:**
+  - **Grain energy:** shortened grains lost energy, so loudness barely rose with rpm. Fixed with per-grain √(length ratio) gain, plus the fitted rpm exponent.
+  - **i6 pumping:** the i6 excerpt's start-up flare made the loop pump (2.4–3.3 dB cycle to cycle). Fixed by flattening each source's 0.25 s envelope at build time.
+- **Honest limits:**
+  - The recordings are free-revving and stationary, so load comes from the synthesis plus filtering, not from loaded recordings.
+  - The sources are 128 kbit/s previews, single positions, one rpm each. Far from a source's rpm, re-timing keeps the pulse but not how the exhaust's resonance changes, so the synthesis takes back over above 2.4× the source rpm.
+  - The big-V8 source is a cold fast idle.
+  - The A/B has been rendered but not yet judged by a human listener.
+
+### The driver's seat, cabin layer, brakes
+| Check | Result |
+|---|---|
+| G. Own engine through the firewall | Energy above 500 Hz −9.4 dB vs outside (FFT; the old octave filters' skirts hid it). A street horn 12 m away: −7.8 dB overall, −10.6 dB above 1 kHz (through the uncompressed mix) |
+| H. Flasher; dash clock | 85 flashes a minute (period standard 60–120); tick vs tock 6.4 dB apart; clock 5.00 ticks a second |
+| I. Brake squeal | Silent above 7 m/s; −18.8 dB below 5 m/s at 4.7 kHz on a worn-brake car; silent on a car whose brakes don't squeal; the deceleration estimate works without a pedal signal |
+| J. Whine | Pinion whine at the mesh frequency within 0.1% at 15 and 25 m/s; planetary whine in first gear 767 Hz (exp. 767); +8.8 dB on drive vs steady cruise; about 19 dB under the engine |
+| K. Trim rattles | 1.0/s at 5 m/s, 2.4/s at 15 m/s; 3.0/s on cobbles at 5 m/s |
+
+- **API and fixes:**
+  - **New calls:** `audio.setCabin(vehicleId, { windows })` and `audio.prepareVehicle(class)`. Engine request 19 also asks for the getters `brake()`, `indicator()` and `surface()`.
+  - **Exemption:** the listener's own car is exempt from "outside" muffling (`VoiceOptions.own`).
+  - **Separate fix:** the check's horn had been placed inside a building, where occlusion already muffled it; it now sits up the street.
+  - **Loudness:** level comparisons use the home-theatre mix, because mobile's 2:1 bus compressor halves differences.
+- **Main suite after this milestone:** sessions −15.76 and −22.57 LUFS, TP −1.50; all checks pass.
+- **vs GTA V / RDR2:**
+  - **Closer to GTA V:** GTA V's player cars are recorded per model across rpm and load, with separate intake and exhaust layers. With one CC0 idle recording per class we now get the real pulse shape and irregularity: 0.7–1.7 dB of cycle-to-cycle life against the synthesis's 0.1–0.5. At idle and low rpm, the part heard in traffic and at lights, that closes most of the "synthetic up close" gap.
+  - **Still behind:** high rpm under load, where GTA V's loaded on-board recordings win.
+  - **Cabin:** GTA V's first-person cabin mix muffles the world and keeps the engine. We do both, plus period cabin details GTA V doesn't attempt: the thermal flasher's tick and tock, drivetrain whine, the dash clock.
+  - **RDR2:** has no cars; its wagons' creak and harness detail is the bar for our trim rattles, which are simpler.
+
+## Vehicles, measured (oversight milestone, 2026-12-02)
+`npx tsx tools/audio/vehicle-check.ts`.
+- **Setup:**
+  - Every render goes through AudioSystem in headless Chromium, the same way as the footstep and weapon checks.
+  - A scripted player car sits 6 m from a still listener on the 3 a.m. side street.
+  - Only the voices under test are audible. The rpm and load come from keyframes.
+- **Listening montage:** `shots/audio/vehicles.ogg` (79 s) holds every engine class, the load step, the truck shift, the V8 lift-off with pops, the four skid surfaces and the ten horns.
+
+| Check | Result |
+|---|---|
+| A. Firing frequency at 2,000 rpm, per class (pass: within 8% of rpm/60 × cyl/2, or × cyl for the two-stroke) | v8_big / v8_small / v8_truck 133.2 Hz (exp. 133.3); i6_worn 100.0 (100.0); i4_compact 66.8 (66.7); diesel_bus (2-stroke) 200.0 (200.0); diesel_truck 100.0 (100.0) |
+| B. Load at a fixed 1,600 rpm, 0.1 → 0.9 (pass: ≥ 4 dB louder, ≥ 3 dB more energy above 500 Hz) | +5.8 dB louder, +6.0 dB brighter (upper-octave share −13.8 → −7.7 dB) |
+| C. Truck shift (1,200 → 2,100 rpm, drop to 1,300 under load) | 1 shift detected; the clunk alone is −22.4 dB against the engine's −14.3 dB over the same 0.5 s, a transient 8 dB under a loud diesel |
+| D. V8 lift-off from 4,000 rpm | 4 pops detected; the pop-only track is −22.1 dB after the lift and silent (−140 dB) before |
+| E. Skid by surface (pass: every pair ≥ 2 dB, profile + ½ level) | closest pair wet vs steel 2.9 dB. Centroids: asphalt 1.6 kHz, cobble 2.2, steel 2.7, wet 3.6 |
+| F. Horns at 10 m, ten kinds (same metric) | closest pair bus vs truck 2.3 dB; the next four pairs are 2.5–2.6 dB |
+
+- **What changed:**
+  - **Engine synth (`t74-engine`):**
+    - Under load the exhaust pulse is shorter and steeper. Pulse width scales by 1.3 − 0.75·load; amplitude is compensated for width so each pulse keeps its energy; the burn gets rougher.
+    - Before, load only opened the muffler. The upper-octave share moved just 0.9 dB, so check B failed honestly until this change.
+  - **Player-car events:** overrun pops (big and small V8s) and shift clunks (trucks, plus the air hiss on buses).
+    - Both are detected from decaying recent peaks of load and rpm. A real lift or shift takes 100–300 ms, so frame-to-frame comparison never tripped.
+    - AI traffic already pops and shifts from its 3-speed model.
+  - **Skids:** a `setSurface` per slide. The surface comes from the vehicle's skid event, or 'wet' when the road is wet.
+  - **Horns:**
+    - Ten voicings. Sedans pick one of four by vehicle id, so the same car always sounds the same.
+    - Police get a brassy heavy-duty pair, compacts a clean "meep" or a buzzy dual.
+    - Honks in a horn chain now differ car to car.
+  - **Engine request 18:** skid `surface` and an explicit `shift` event.
+- **Found and fixed while measuring: the sound bank was evicting load-time sounds.**
+  - Combat and district beds had grown the preloaded groups past the decoded-memory budget, and eviction protected only `boot`.
+  - At High, 25 families were evicted during load. They included `exhaust.pop`, so pops were counted but silent.
+  - At Low, the preloaded set (27.7 MB) no longer fit the 25 MB budget at all.
+  - **Fix:**
+    - Preloaded ("resident") groups are never evicted.
+    - Distant gun reports and canyon tails bake at 32 kHz; they're air-filtered anyway.
+    - Low bakes at 32/24 kHz.
+  - **Resident set:**
+
+    | Tier | Resident set | Available |
+    |---|---|---|
+    | Low | 19.6 MB | 22.6 MB |
+    | Medium | 32.4 MB | 37.6 MB |
+    | High | 41.0 MB | 57.6 MB |
+
+    High measured 40.8 MB resident in the render. `stats.bank.overBudgetBytes` now reports any overshoot.
+- **Main suite after the change:** all checks pass.
+  - Sessions: −15.76 LUFS (mobile) and −22.56 LUFS (home theatre), TP −1.50 dBTP. Before: −15.99 / −22.82.
+  - Herald on Low: −16.57 LUFS.
+  - The gun, weapon, footstep, elevator, ambience and foley checks all re-run and pass.
+- **vs GTA V / RDR2:**
+  - **Where we fall short:**
+    - GTA V's cars are recorded engines: per-model loops at many rpm/load points, crossfaded, with separate intake, exhaust and engine-bay layers. They sound real in a way a physical-model synth at this budget does not yet match.
+    - Our engines are recognisably V8, six or diesel, track load and rpm correctly (measured), and never loop, but up close they are smoother and more "synthesised" than recordings.
+    - RDR2 has no cars; its wagons' and trains' mechanical detail (couplings, brakes, wheel flats) is the bar for our clunks and hisses. Our clunk is clean modal synthesis, simpler than that.
+  - **Where we match GTA V:** overrun pops on V8 lift-off and tyre squeal by surface. We have four surfaces; GTA V has more, plus gravel and dirt.
+  - **Where we go further:** horn variety. GTA V has a handful of horn types plus player-selectable horns; we have ten period voicings, chosen per vehicle and kept stable.
+  - **What's missing:** a turbo or supercharger whine (the blower exists only on the bus profile), transmission whine, brake squeal on the player car, and interior (cabin) perspective. All are backlog.
+
+## CPU: Herald rush hour (2026-12-02)
+- **Cause:** the ambience's awning check scanned every building in the city 4 times a second; at ~1 frame in 16 that alone sat in the p95.
+- **Fix:** a 50 m centroid grid (`geometry.buildingsNear`).
+- **Herald High:** p95 0.9 → 0.7 ms, mean 0.42 → 0.33 ms.
+- **Per part per frame:** voices 0.15, ambience 0.08, vehicles 0.06 ms.
+- **Low preset:** p95 0.5 ms.
+- **Unchanged:** sound (sessions −15.91 / −22.75 LUFS).
+- **Frame spikes, measured:** `report.runs[].spikes` lists frames over 2.5 ms; `stats.ambienceProf` gives the max per ambience sub-step.
+  - **Startup:** the first 3 frames in play were 6–15 ms, building every bed and voice graph at once.
+    Now `audio.prewarm(listener)` does that work during loading (like the engine's shader compileAsync): the first frame's work, every wanted voice built without the per-frame promotion budget, and the HRTF database. The offline test calls it, as the engine should (ENGINE_REQUESTS 17). Those spikes are gone.
+  - **Scattered:** 10–14 frames per minute of 3–6 ms remain, with an occasional 11–18 ms. They land in different frames and different parts (voices, footsteps, ambience) on identical runs, so they look like GC or host scheduling in this shared, CPU-only container, not a code path.
+    The voice manager's per-frame sort no longer allocates. p95 varies 0.6–0.9 ms between identical Herald runs here, which is the measurement noise floor. Real-device numbers come from the device checklist.
+  - The suite still passes: sessions −15.99 / −22.82 LUFS.
+- **Freesound CC0 (oversight FYI):** optional layering stays possible through the licence gate (read each file's licence, log it in docs/licenses/ASSETS.md). Not adopted yet: self-made, measured sound stays primary. No paid TTS.
+
+## Ambience by block and time (2026-12-02)
+- **District beds (`ambience.ts` `districtBeds`):** self-made loops placed in the canyon as line sources (crowd curve):
+  - Garment District at dawn: delivery trucks idling at the docks; weekdays 5–10 a.m., strongest 6–8, with the carts and dock plates already there;
+  - the Deuce (and Eighth Ave) at night: arcade doorways (pinball bells, relays, chimes) with the marquee hum;
+  - the park edge: leaves in the plane trees, swelling with the wind.
+
+  Weights come from the soft district rectangles (40–60 m edges), smoothed at 4 Hz. Avenue vs side street was already distinct (roar brightness, traffic sectors, crowd).
+- **Room tones (`roomRecipes.ts`):** recipes for all 31 of interiors' kinds and narrative's kinds. Each is continuous layers (AC, mains hum, machine textures, walla) plus signature one-shots:
+  - register bells, split-flap boards, typewriters, teleprinters, billiard clicks;
+  - air ratchets, clippers, the key machine, a public-address chime;
+  - all self-made, logged.
+
+  Heroes override by id: the Arden lobby bar, the Varelas vault (cold-storage compressor) and office, the Herald Square lunch counter, Penn and Grand Central concourses, the Teletrack, the Ticker bureau, the Commodore's roof and others. The concourse has its own 4.5 s reverb. Interiors' generic kinds also got reverb profiles.
+  - Needs the engine to pass the interior id: `setInterior(kind, { id })` (ENGINE_REQUESTS 16). Without it, heroes play as their kind.
+- **Fixed while measuring:**
+  - room tones were going through the "muffled street from indoors" filter, so every interior measured the same. A `room` voice flag and a mixer room input now bypass it.
+  - the dock and arcade beds sat 16 dB under traffic as point sources. They're now line sources, raised to carry.
+- **Check (`npx tsx tools/audio/ambience-check.ts`, ambience bus only):**
+  - 12 beds (5 exterior, the concourse, 6 interiors); every pair ≥ 2 dB apart in profile, level and fluctuation; closest pair 2.4 dB.
+  - Walks across W 34th St into the Garment District at dawn and across W 42nd into the Deuce at night: weights change ≤ 2.4% of their range per 0.25 s, so crossfades over ≥ 10 s.
+  - Bed level never jumps more than it does standing still (1.3 / 2.1 dB vs 1.7 / 1.5 dB).
+  - Main suite: sessions −15.92 / −22.75 LUFS (eighth_rain +0.5 LU from the arcade doorways on Eighth Ave at night); Herald p95 0.9 ms.
+```
+1. beds (ambience bus only, 20 s each)
+  Garment District, 6:40 a.m.     -15.2 dB  fluct  0.9 dB     0  -3  -4  -2  -7 -13 -17 -23  {"idle":3.2,"arcade":0,"leaves":0}
+  the Deuce, 11:10 p.m.           -15.2 dB  fluct  1.0 dB    -8  -5  -4   0  -3  -4 -10 -18  {"idle":0,"arcade":2.776,"leaves":0}
+  Bryant Park edge, 1 p.m.        -18.4 dB  fluct  1.1 dB    -3  -2  -1   0  -4  -9 -11 -16  {"idle":0,"arcade":0,"leaves":0.642}
+  7th Ave (avenue), 2 p.m.        -14.8 dB  fluct  0.8 dB    -2  -0   0  -0  -5 -12 -17 -23  {"idle":0,"arcade":0,"leaves":0}
+  W 30th St (side street), 2 p.m.  -17.2 dB  fluct  0.7 dB    -4  -3  -3   0  -4  -9 -14 -19  {"idle":0,"arcade":0,"leaves":0}
+  Grand Central concourse         -26.2 dB  fluct  1.1 dB    -7  -6  -3   0  -4  -8 -12 -17  {"idle":0,"arcade":0,"leaves":0}
+  Arden lobby bar (Rita's)        -27.9 dB  fluct  1.2 dB    -6  -4  -3   0  -4 -10 -15 -20  {"idle":0,"arcade":2.776,"leaves":0}
+  Varelas cold-storage vault      -25.1 dB  fluct  1.1 dB    -1   0  -5  -7 -12 -18 -24 -31  {"idle":0,"arcade":0,"leaves":0}
+  a diner (kind)                  -25.1 dB  fluct  0.5 dB    -4   0  -0  -0  -4  -9 -11 -15  {"idle":0,"arcade":0,"leaves":0}
+  a precinct (kind)               -23.6 dB  fluct  1.0 dB    -3   0  -2  -3  -5  -9 -12 -18  {"idle":0,"arcade":0,"leaves":0}
+  a garage (kind)                 -29.4 dB  fluct  1.4 dB     0  -0  -2  -1  -7 -11 -15 -21  {"idle":0,"arcade":0,"leaves":0}
+  a pool hall (kind)              -26.8 dB  fluct  0.6 dB    -2   0  -2  -1  -7 -13 -15 -22  {"idle":0,"arcade":2.776,"leaves":0}
+  closest pair: Bryant Park edge, 1 p.m. vs W 30th St (side street), 2 p.m., 2.4 dB (pass >= 2)
+2. block edges (walking at 2 m/s)
+  walk_into_garment: garment 0.00 -> 1.00, idle 0.00 -> 3.20; largest weight change 0.9% of its range per 0.25 s (at 9.98 s); bed level max jump 1.3 dB walking vs 1.7 dB standing
+  walk_into_deuce: deuce 0.12 -> 1.00, eighth 0.00 -> 0.00, arcade 0.33 -> 2.77; largest weight change 2.4% of its range per 0.25 s (at 0.51 s); bed level max jump 2.1 dB walking vs 1.5 dB standing
+ambience check passed
+```
+- **vs GTA V / RDR2 (ambience layering):**
+  - The references layer recorded beds per zone and hour under hand-placed emitters, plus scripted vignettes, and crossfade by zone volumes. RDR2's towns and wilderness are the high-water mark.
+  - We layer the same way (city bed, district beds by clock and weekday, crowd from the sim, placed emitters, room tones with signature events, the doorway blend). The zones come from real block geometry and are measured for distinctness and smooth crossfades.
+  - We fall short on source material: synthesised beds are cleaner and more repetitive than location recordings, with fewer unique one-shots per zone, and the walla is unintelligible by design.
+
+## Weapons, measured (gameplay gunplay pass cf30cb3, 2026-12-02)
+`world/gunfire.ts` now takes gameplay's weapon ids. `audio.bindGameplay(gp)` listens to `shot` (jams become dry fire), `impact` (by material) and `hit`.
+- **Per weapon (self-made reports):**
+
+  | Weapon | Report |
+  |---|---|
+  | .38 snub | sharper gas snap than the service revolver |
+  | .38 service | the reference |
+  | 9 mm pistol | tight, with the slide's clack, supersonic |
+  | pump 12-gauge | round and full; pump cycle and the hull |
+  | sawn-off | harsh, wide unburnt-powder blast, loudest |
+  | .30 rifle | hard crack and a big long boom; bolt cycle and the casing |
+  | .45 SMG | fat subsonic thump with the bolt slam |
+
+  Narrative's named guns map by calibre (.22/.25 → pocket gun).
+- **Layers:**
+  - near report to ~25 m, then thinning;
+  - far layer (`gun.far.handgun/shotgun/rifle`: a low rounded pop and the street rolling it) rising from 20 m to full by 120 m;
+  - image-source echoes (report near, far layer past 60 m);
+  - the canyon tail (`gun.tail`), scaled by canyon kind (avenue/intersection > street > park) and stretched to the street's RT60.
+- **Interior vs exterior:**
+  - inside with the listener: the report in the room, no street echoes or tail;
+  - a street shot heard from inside: only the far layer, through the walls;
+  - a shot inside heard from the street: far layer plus a muffled report.
+- **Bullets:**
+  - supersonic rounds (9 mm, .30, buckshot) crack when passing within 15 m: the shock arrives before the report;
+  - subsonic rounds (.38, .45) whiz within 4 m;
+  - impacts by gameplay material (brick, concrete, plaster, asphalt, thick and thin metal, wood, glass, flesh/cloth, water), with ricochets on hard surfaces.
+- **Shells:** brass on the pavement (pistol, SMG every other round, the rifle on its bolt) and hulls from the pump, within 25 m. Grass swallows them.
+- **Check (`npx tsx tools/audio/weapon-check.ts`; all through AudioSystem):**
+  - **Reports:** the closest weapon pair is 2.2 dB apart (pass ≥ 2).
+  - **Distance:** level falls and the sound darkens with range.
+  - **Tails:** the park is much shorter than street and avenue.
+  - **Interior:** no street echoes inside; a street shot heard from inside is about 12 dB quieter and darker.
+  - **Crack:** heard 246–254 ms before the report, as predicted.
+  - **Casings:** heard.
+  - **The first runs failed, and the fixes were real:**
+    - the pump and sawn-off were the same sound, then the snub and the 9 mm, then the service and the SMG; each was redesigned until distinct;
+    - the rifle at 10 m sat pinned on the limiter (its level was cut from +5 to +2 dB);
+    - the crack was quieter than its own 150 m report (it's now the loudest thing in the moment);
+    - my mono measurement cancelled HRTF-panned near shots, so the check now measures both ears.
+
+    One earlier run gave different numbers I couldn't reproduce. Four consecutive runs since are identical.
+  - Regression: gun-check 26/26, shootout_8th passes (TP −1.50, 56/64 voices), main suite unchanged (−16.28 / −23.04).
+```
+A. reports at 10 m (W 39th St canyon, report layer only)
+  weapon.snub             -13.8 dB  centroid   987 Hz    -1   0  -6  -7  -7  -7 -10
+  weapon.service          -13.2 dB  centroid   660 Hz     0  -4 -10 -11 -11 -11 -13
+  weapon.pistol           -15.6 dB  centroid  1131 Hz    -7   0  -5  -9  -6  -8 -11
+  weapon.pump             -11.6 dB  centroid  1547 Hz     0  -4  -4  -4  -3  -4  -7
+  weapon.sawnoff          -12.9 dB  centroid  1730 Hz     0  -3  -3  -2  -1  -2  -6
+  weapon.rifle            -11.0 dB  centroid   941 Hz     0  -7  -9  -9  -9  -9 -12
+  weapon.smg              -15.3 dB  centroid  1064 Hz     0  -7 -10  -8  -7  -8 -11
+  item.boone_22_parlor    -20.5 dB  centroid   787 Hz    -7   0  -7 -11 -12 -11 -13
+  closest pair weapon.pump vs weapon.sawnoff: 2.2 dB (profile RMS + half the level difference; pass >= 2)
+  loudest - quietest: 9.5 dB (rifle/shotguns over pocket guns is expected)
+B. distance layers (all gunfire voices)
+  weapon.pistol      10 m   -15.1 dB  centroid  1251 Hz  layers {"near":1,"far":0,"tail":0.36,"tailRate":0.86}
+  weapon.pistol      60 m   -23.3 dB  centroid  1036 Hz  layers {"near":0.76,"far":0.36,"tail":0.36,"tailRate":0.82}
+  weapon.pistol     200 m   -31.1 dB  centroid   759 Hz  layers {"near":0.4,"far":0.9,"tail":0.36,"tailRate":0.7}
+  weapon.rifle       10 m   -10.9 dB  centroid  1108 Hz  layers {"near":1,"far":0,"tail":0.36,"tailRate":0.86}
+  weapon.rifle       60 m   -18.0 dB  centroid  1149 Hz  layers {"near":0.76,"far":0.36,"tail":0.36,"tailRate":0.82}
+  weapon.rifle      200 m   -26.1 dB  centroid   562 Hz  layers {"near":0.4,"far":0.9,"tail":0.36,"tailRate":0.7}
+C. tails by place: pistol at 25 m
+  side street (W 39th)   T30  1100 ms  echoes 8  tail 0.36
+  avenue (8th Ave)       T30  1420 ms  echoes 1  tail 0.54
+  park (Bryant Park)     T30   340 ms  echoes 2  tail 0.11
+D. interior vs exterior
+  shot in the bar, 5 m              -17.8 dB  centroid   251 Hz  T30   240 ms  echoes 0
+  shot on the street, 5 m           -11.4 dB  centroid   692 Hz  T30  1440 ms  echoes 8
+  street shot 30 m, heard inside    -27.4 dB  centroid   303 Hz  T30   180 ms  echoes 0
+  street shot 30 m, heard outside   -15.5 dB  centroid  1083 Hz  T30  1100 ms  echoes 8
+E. supersonic crack (rifle, 150 m, through gameplay `shot`)
+  output latency from the crack: 7.5 ms; report rise 24.6 dB
+  crack heard 199.2 ms after the trigger (scheduled 191.7), report 453.0 ms (travel 437.5); gap 253.8 ms vs predicted 245.8
+F. casings (pistol at 4 m)
+  brass band 4-12 kHz: -40.6 dB around 963 ms vs -140.0 dB before the shot
+weapon check passed
+```
+- **vs GTA V / VI / RDR2:** this is the structure the references use: recorded near, mid and far layers, distance and environment tails, and supersonic cracks (RDR2's are the benchmark).
+  We have the layers, the per-street tails and the cracks, with timing measured. The sources are synthesised: cleaner than recordings, with one mechanical click per gun rather than RDR2's mechanical detail.
+
+## Side-quest foreshadowing (narrative foreshadow.json fc7bdd37 + 2997168, 2026-12-02)
+`world/foreshadow.ts`: overheard `barks.foreshadow` lines near each quest's place before discovery, and the `<quest>_after` lines once it resolves.
+- **Anchors:** narrative's places are words, so `ANCHORS` maps each context to something locatable:
+  - a street (its nearest point to the listener);
+  - an avenue between two cross streets;
+  - a place from content/places.json (a corner, or mid-block on a street between two avenues; resolved against the map's intersections, then the centrelines' crossing, then their closest approach for Broadway's gap at Herald Square);
+  - live vendors of a type (newsstands, hot-dog carts, carts near Eighth Ave);
+  - the brownout.
+
+  All 25 contexts resolve: club_crisis anchors to Rita's bar in the Hotel Arden (loc.arden_hotel); collections_marked to Calloway's car (narrative's loc.calloway_car, east kerb of 5th Ave at W 33rd). `audio.foreshadowAnchor(context, fn)` overrides any anchor at runtime.
+- **Quest states:** `audio.bindGameplay(gp)` uses gameplay's `bindAudioQuests` (24eb3d9). It replays current states on bind, so a loaded save is right at once.
+- **Gameplay barks that carry a position:** combat AI (barks.combat by context) and vendors (their pool) play through the same bark path.
+  Stealth barks (stealth_curious/searching) arrive without a position or pool; asked gameplay to add `at` and the watcher's pool. hill_races uses Park Ave in the E 30s as an approximation of "cab stands near Murray Hill".
+- **Rules:** within 30 m, outdoors, quest state matching. Gameplay calls `audio.questState(id, 'before' | 'discovered' | 'after')`; unknown quests count as 'before'.
+  One line per context per 5 min, one foreshadow line city-wide per 45 s, positional 2–4 m off the anchor, subtitled as overheard.
+- **Check:** `render.ts --only foreshadow_29th --content` walks W 29th St toward 8th Ave.
+  - The before-line plays; the quest turns 'after' at 30 s, and the after-line plays at 46 s (the 45 s gap).
+  - 0 misses; all places resolve except the two above.
+- **vs GTA V / VI / RDR2:** RDR2 seeds strangers and rumours through overheard conversation near their places; GTA V less so. Ours is the same idea, driven by quest state, but the lines are eSpeak and single-voice.
+
+## Elevators (engine Elevators.ts, 2026-11-27)
+- **Calls:** `audio.play('elevator.call' | 'elevator.doors' | 'elevator.ding', at)`; `'elevator.doors'` with `{ gate: 1 }` plays the Corwin's brass scissor gate.
+- **Ride:** `audio.loop('elevator.ride', at)` returns `{stop()}` for the hoist hum during travel. `loop()` is general-purpose for any loopable family.
+- **Sounds:** all self-made, group `interior` (loaded with interiors). The ride loop seam is 0.65× the average sample step.
+- **In game:** the engine's `Elevators.ts` already calls `audio.play('elevator.call' | 'doors' | 'ding')` on the player.
+  Doors and gate are timed to its 0.9 s door phase: they meet at 0.8 s, before the fade.
+  Audio starts the hoist hum itself as the doors meet and stops it on the ding. The hum is non-positional, because the engine teleports the player during the ride. So no engine change is needed.
+  For the Corwin's brass gate, the engine can pass `{ gate: 1 }` with 'doors' (optional).
+- **Check:** `npx tsx tools/audio/elevator-check.ts` plays the engine's exact sequence (call + doors, 0.9 s, a 2 s ride, ding) through `AudioSystem.play`:
+  - silence −120 dBFS, then call/doors −19.6, ride hum −23.7, ding −14.1;
+  - after the bell, 35 dB below the hum (only the street reverb's tail).
+
+  Listening copy: `shots/audio/elevator_ride.ogg`. Honest note: I can't listen. "By ear" means this measured render plus the ogg for a person to play; the device checklist covers the real build.
+- **Check:** `foley-check.ts elevator`: 5 families, 0 bad (`shots/audio/elevator.ogg`).
+
+## Traffic incidents (sim f9148be, 2026-11-27)
+All wired in `vehicles.ts` from the bound sim. Sounds are self-made; the new `impact.fender` bake is a chrome-bumper clank and ring, a sheet-metal crumple and a few falling bits.
+- **`honk` with chain/chainDepth:**
+  - followers in a chain give short impatient toots, sometimes doubled;
+  - `reason: 'rage'` leans on the horn for 1.6–3 s;
+  - only the first driver in a chain may also shout out of the window.
+- **`hornChain` (3+ drivers):** the chorus builds with 2–6 more horns of mixed classes, each further back down the line and joining 0.25–0.6 s apart.
+- **`roadRage`:**
+  - shout/gesture → a line;
+  - forceIn → tyre chirp and a line;
+  - leanOnHorn → sometimes a line after the long honk;
+  - shove → cloth, a body knock and a line.
+- **`fenderBender`:** the crunch (sometimes a lamp lens tinkles), then two doors as the drivers get out.
+  `incidentAct`: inspect, argue and exchangeDetails → lines; stagger → cloth; enterCar → the door.
+- **Lines:** narrative's `road_rage` pool (in; 36 lines, 12 of them `argue`). The two drivers in an incident speak with two voices:
+  road_rage and fender_bender are rendered twice (`npc.<pool>` m3 and `npc.<pool>.b` m6/f3 in casting.json), and odd ped ids take the second.
+  If a context is ever missing, the line falls back to the driver's own pool (the bark event's `fallback` field).
+  Verified: every line in the scene came from road_rage, with both voices trading in the argument, 0 misses.
+- **Check:** `render.ts --only incidents_7th --content` (7th Ave at W 36th, 5:15 p.m.) runs a chain of 3 plus the chorus, road rage, a fender-bender with the argument and the drivers leaving, all passing.
+  - 6 lines on High, 7 on Low; 0 misses.
+  - Integrated −12.8 LUFS: a deliberately busy rush-hour scene; it's a diagnostic, not in the session target.
+  - Excerpt: `shots/audio/incidents_7th.ogg`.
+- **vs GTA V / VI / RDR2:** GTA's horn chains and road rage are a signature of its streets. We match the behaviours (chains, chorus, rage, fender-benders with arguments), driven by the sim's real incidents. The lines are eSpeak, and the horns are synthesised period horns.
+
 ## Police dispatch (heat backlog, 2026-11-27)
 The scanner lives in `world/dispatch.ts`. Its text and vocabulary are in `dialogue/dispatchText.ts`. API: `audio.bindGameplay(gp)`, `audio.dispatchSay(text)`,
 `audio.officerDown([x, z])`, `audio.placeName(x, z)`; subtitles come from `on('dispatch')`. Engine wiring is ENGINE_REQUESTS "From audio: 14".
 - **Why stitched:** whole lines can't be rendered ahead of time.
   - Gameplay's radio calls are free text built at runtime: precinct, crime, place, and the witness description.
   - Narrative's police_radio lines are templates (`{street}`, `{avenue}`…).
-  - So the build renders a vocabulary instead, with three registers (Central flat, Central urgent, the cars): 772 fragments each.
-    It covers gameplay's fixed phrases, crime words, narrative's template fragments, precinct names, every street on the map, subject, clothing, vehicle, direction and item words, numbers 0–99, and the APCO phonetic alphabet for plates.
+  - So the build renders a vocabulary instead, with four registers (Central calm and urgent, the cars calm and urgent/breathless): about 800 fragments each.
+    It covers gameplay's fixed phrases, crime words, narrative's template fragments and slot vocabularies (police_radio `audio.slots`), precinct names, every street on the map, subject, clothing, vehicle, direction and item words, numbers 0–99, and single letters for plates (narrative's convention: "K-L-four").
     Every word that appears in a phrase is also rendered on its own, as the fallback.
   - At runtime the text is normalised (numbers and ordinals to words, plates spelled), then segmented into the longest phrase available, else single words.
   - Anything outside the vocabulary becomes a burst of garble on air; the subtitle keeps the full text.
@@ -243,6 +613,25 @@ The scanner lives in `world/dispatch.ts`. Its text and vocabulary are in `dialog
   - A static bed runs under it, through a 320 Hz–3 kHz band with a presence bump and light clipping.
   - Each radio car's voice sits slightly differently.
   - Who speaks follows radio procedure: "Central to all cars…" is Central; "Central, car six…" is that car calling in.
+- **Narrative's dispatch set (6c8dcb1, 46 lines):**
+  - Each line's `voice` (dispatcher or car) picks the speaker. Emotions urgent, breathless and alarmed use the urgent register.
+  - Slots are filled truthfully:
+    - street/avenue from `placeName`;
+    - crime from the open report;
+    - sex, build, clothes, car and plate from the witness description gameplay files with `reportFiled`;
+    - direction from narrative's slot list.
+
+    A line needing a slot we can't fill is skipped.
+  - The same line isn't repeated within 90 s.
+  - Car numbers are spoken digit by digit ("car one-four"), and hyphenated tokens are spoken part by part.
+  - The tone shift: narrative's `hot` set (dced70bc) plays three times in the 90 s after officer down, and as the idle chatter while the channel is hot.
+    Its `sergeant` voice is a fifth register (older, slower; only his own lines' fragments are rendered, 34 files). In the heat_8th scene: 0 garbled, 0 misses.
+  - Heat tiers: `reportFiled.severity` → gameplay's `tierOf` → each rising tier puts a `heat1`–`heat5` call on the air. Tiers 4–5 make the channel hot.
+  - Context mapping:
+    - dispatched → `responding`/`ack`;
+    - pursuit → `pursuit_car` if the description has a vehicle, else `pursuit_foot`;
+    - cleared → `all_clear`/`cooldown`/`bribe_heard`;
+    - tour changes (8 a.m., 4 p.m., midnight) → `shift`.
 - **Events:**
   - gameplay `radio` → Central speaks it, in the urgent register for shots, shootings, homicides and pursuits;
   - `police` dispatched → a car acknowledges; pursuit → a car calls it in; lost, investigate and cleared → narrative's lines, with `{street}`/`{avenue}` filled from `placeName`; roadblock → a car reports it;
@@ -254,12 +643,12 @@ The scanner lives in `world/dispatch.ts`. Its text and vocabulary are in `dialog
   - then narrative's cop_killed radio sequence, with car voices for car lines;
   - three cars answering "on the way", and a surge of three sirens;
   - for 90 s the channel stays hot: urgent register and busier chatter. This is the "tone shift".
-- **Measured (`render.ts --only heat_8th --content`):** Eighth Ave at W 33rd St, 9:40 p.m. The scene runs report → dispatched → pursuit → lost → officer down → cleared.
-  - 10–11 transmissions; every fragment was found in the vocabulary (0 garbled, coverage 1.0); voice library 0 misses.
+- **Measured (`render.ts --only heat_8th --content`):** Eighth Ave at W 33rd St, 9:40 p.m. The scene runs report (tier 2) → dispatched → pursuit → heat tier 4 → lost → officer down → cleared.
+  - 11 transmissions; every fragment was found in the vocabulary (0 garbled, coverage 1.0); voice library 0 misses; Central's report goes out before the cars answer.
   - The scanner measures −21.2 LUFS while talking against a −15.2 LUFS street (stems tool), so it's clear without masking the world.
   - Excerpt: `shots/audio/heat_8th.ogg`.
-- **Cost:** about 2,300 extra fragments; the voice deploy grows from 31 to 44 MB (Opus + AAC), fetched per fragment on demand into the 6 MB decoded LRU.
-  The full render took 73 s on a cold cache for the new fragments; a warm cache takes about 1 s.
+- **Cost:** about 3,600 extra fragments (5,028 voice files in all); the voice deploy grows from 31 to 50 MB (Opus 20.7 + AAC 29.6), fetched per fragment on demand into the 6 MB decoded LRU.
+  The new fragments rendered in about 110 s on a cold cache; a warm cache takes about 1 s.
 - **Honest limits:**
   - Stitched eSpeak words sound clipped and robotic, more like a 1970s scanner than an actor, which partly suits the radio.
   - Descriptions need gameplay to use `audio.placeName`; until then its placeholder place names ("the lot on the East Side") still fall inside the vocabulary.
@@ -327,6 +716,10 @@ All sounds are self-made bakes, logged in AUDIO_SOURCES.md. Group `vendors` (3.2
     `collision`, matched to the response: angry → angry; annoyed → annoyed/brisk; frightened → startled/hurt/worried.
     It falls back to any collision line. At most one bump line every 3 s, half of brushes are silent, within 25 m.
     Bumps with `byPlayer: true` (confirmed by sim 554d254: every bump today is player contact) always speak, reach 35 m and wait only 1 s.
+  - pedGreets (sim 39af2cb): a line from the ped's own pool by context (greet, greet_known, antagonize, fear, complain,
+    player_running). Within 20 m, at most one every 4 s (shared with bump lines). Missing contexts fall back: greet_known → greet, antagonize → complain, fear → collision.
+  - Verified with content on (`render.ts --only vendor_corner --content`): 2 bump lines and 2 greetings were spoken with rendered voices, 0 misses, 9 rendered barks.
+    That closes the earlier gap where bump lines had only been checked hermetically.
   - pedGotUp: cloth and scuffs. litter: a new self-made `paper.crumple` (also the newsstand's page sound).
   - monteScatter: the lookout's shout, then four sets of running feet fanning out.
   - Signal chirps: not added, since 1974 NYC had no accessible pedestrian signals (agreeing with sim's note).
@@ -342,6 +735,10 @@ All sounds are self-made bakes, logged in AUDIO_SOURCES.md. Group `vendors` (3.2
   - ice-cream truck: an original chime motif from the roof speaker. It is not any real truck tune.
   - Pushed carts rattle on the pavement, faster with speed.
   - A knock-over plays the crash, tray clang, rolling cans and thudding produce. The cooking loops stop, and the vendor shouts a furious or angry line.
+- **Queue walla:** one shared formant-walla voice (4 talkers) sits at the busiest queue within 25 m. Customers stand on the sidewalk side of the cart.
+  Its density and level follow the queue length: the sim's `vendorViews.queue`, or recent sales for handle-only vendors. It costs one voice and fades out when no queue is near.
+  On the vendor_corner walk it measures −33.8 LUFS, max momentary −25.3: under the cooking (−21.5) and the street (−4.8). Low p95 is 0.8 ms (was 0.7).
+  - vs GTA V / VI / RDR2: RDR2's town vendors have customers murmuring at stalls. We do the same from sim state, but the formant walla is unintelligible by design, and synthetic up close.
 - **Calls:** narrative's `barks/vendor_calls.json` (commit 664cb18 on their branch), by vendor type. They go through
   `barkFrom` (now with an emotion filter) and the build-time voices, and are subtitled as overheard.
   Within 30 m only, with at most one vendor call city-wide every 5 s so corners don't become a shouting match.

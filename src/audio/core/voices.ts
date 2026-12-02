@@ -46,6 +46,10 @@ export interface VoiceOptions {
   onEnd?: () => void;
   /** Start this many seconds from now, sample-accurately (sound propagation delay, echoes). */
   delay?: number;
+  /** Part of the room the listener is in (room tone): not muffled as 'outside', and routed past the exterior filter. */
+  room?: boolean;
+  /** Travels with the listener (their own car while they sit in it): never muffled as 'outside'. May change while playing. */
+  own?: boolean;
 }
 
 let nextId = 1;
@@ -84,7 +88,10 @@ export async function measureHrtfLatency(sr: number): Promise<number> {
   } catch { return 0; }
 }
 
+const byScore = (a: Voice, b: Voice) => b.score - a.score;
+
 export class VoiceManager {
+  private sorted: Voice[] = [];
   /** Seconds of extra latency in the HRTF panner (see measureHrtfLatency). */
   hrtfLatency = 0;
   voices: Voice[] = [];
@@ -160,6 +167,9 @@ export class VoiceManager {
     }
   }
 
+  /** Build every voice that wants to play right now, ignoring the per-frame promotion budget (load-time warm-up). */
+  prewarm(l: Listener) { const k = this.q.promotionsPerFrame; (this.q as { promotionsPerFrame: number }).promotionsPerFrame = 1e6; try { this.update(l, 0); } finally { (this.q as { promotionsPerFrame: number }).promotionsPerFrame = k; } }
+
   update(l: Listener, dt: number) {
     const t0 = performance.now();
     const now = this.ctx.currentTime;
@@ -185,14 +195,15 @@ export class VoiceManager {
         } else if (v.occCheckedAt < 0 || rough >= c.max) { v.app = p; v.pathLen = rough; }
         else if (v.occGain === 1) { v.app = p; v.pathLen = rough; }
         v.dist = rough;
-        att = distanceGain(v.o.category, Math.max(v.pathLen, rough)) * v.occGain * this.insideGain;
+        att = distanceGain(v.o.category, Math.max(v.pathLen, rough)) * v.occGain * (v.o.room || v.o.own ? 1 : this.insideGain);
       }
       v.audibility = v.gain * MIX_GAIN[v.o.category] * att;
       v.score = v.o.pinned ? 1e9 : v.audibility * (1 + (v.o.priority ?? 5) / 5);
     }
     this.rr++;
     // Choose real voices.
-    const sorted = this.voices.slice().sort((a, b) => b.score - a.score);
+    // Reused array (no per-frame allocation: GC pauses showed up as scattered frame spikes).
+    const sorted = this.sorted; sorted.length = 0; for (const v of this.voices) sorted.push(v); sorted.sort(byScore);
     const cap = this.q.voices; let real = 0, hrtfLeft = this.q.hrtf, promos = this.q.promotionsPerFrame;
     for (const v of sorted) {
       const want = real < cap && v.audibility > 0.0004;
@@ -218,7 +229,7 @@ export class VoiceManager {
     const g = ctx.createGain(); g.gain.value = 0;
     const send = ctx.createGain(); send.gain.value = 0;
     let lp: BiquadFilterNode | undefined, pan: PannerNode | undefined;
-    const busIn = v.o.unkeyed ? this.mixer.dialogueUnkeyed : this.mixer.busIn[v.o.bus];
+    const busIn = v.o.unkeyed ? this.mixer.dialogueUnkeyed : v.o.room ? this.mixer.roomIn : this.mixer.busIn[v.o.bus];
     if (v.positional) {
       lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.6; lp.frequency.value = 20000;
       pan = ctx.createPanner(); pan.panningModel = hrtf ? 'HRTF' : 'equalpower'; pan.distanceModel = 'linear'; pan.refDistance = 1; pan.maxDistance = 1e5; pan.rolloffFactor = 0;
@@ -259,8 +270,8 @@ export class VoiceManager {
     let gain = this.mute && this.mute.test(v.o.name) ? 0 : v.gain * MIX_GAIN[v.o.category], wet = CURVES[v.o.category].wet * (v.o.wet ?? 1);
     if (v.positional) {
       const d = Math.max(v.pathLen, v.dist);
-      gain *= distanceGain(v.o.category, d) * v.occGain * this.insideGain;
-      const lpHz = Math.min(airCutoff(d), v.occLp, this.insideLp);
+      gain *= distanceGain(v.o.category, d) * v.occGain * (v.o.room || v.o.own ? 1 : this.insideGain);
+      const lpHz = Math.min(airCutoff(d), v.occLp, v.o.room || v.o.own ? 20000 : this.insideLp);
       if (Math.abs(lpHz - c.llp) > c.llp * 0.02) { c.lp!.frequency.setTargetAtTime(lpHz, now, 0.05); c.llp = lpHz; }
       // Only touch AudioParams when something audible changed (each call crosses into the engine).
       const a = v.app;

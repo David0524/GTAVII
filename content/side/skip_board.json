@@ -48,7 +48,39 @@
           "count": 1
         }
       ],
-      "nonLethalAllowed": true
+      "nonLethalAllowed": true,
+      "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
+      "note": "The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down. The skip runs first: chase him on foot (route), then take him down.",
+      "checkpointAfterMarker": "tv.w41_lot_fence",
+      "traversal": [
+        {
+          "move": "cellar_doors",
+          "at": "he bolts out through the sidewalk cellar doors of the pool hall",
+          "marker": "tv.w41_cellar"
+        },
+        {
+          "move": "fence_climb",
+          "at": "a chain-link fence into a rubble lot off W 41st",
+          "marker": "tv.w41_lot_fence"
+        },
+        {
+          "move": "vault",
+          "at": "a burned-out car hulk in the lot",
+          "marker": "tv.w41_lot_car"
+        },
+        {
+          "move": "fence_climb",
+          "at": "the lot's back fence, onto W 40th",
+          "marker": "tv.w40_fence"
+        }
+      ],
+      "finish": "tackle",
+      "lawful": true,
+      "then": {
+        "restrain": true,
+        "loadIntoCar": true,
+        "doneOn": "notice quarryLoaded (Gameplay 67724f1)"
+      }
     },
     {
       "id": "o6",
@@ -63,7 +95,9 @@
     "o3"
   ],
   "rewards": {
-    "text": "10% of bail; regulars give tips"
+    "text": "10% of bail; regulars give tips",
+    "money": 7500,
+    "payNote": "BIG JOB: the board's top skip (a bonded fur thief, $75,000 bail, 10%). Smaller skips 10% of bail."
   },
   "where": "Abend Bail Bonds, W 31st St & 8th Ave",
   "systems": [
@@ -74,5 +108,12 @@
   ],
   "mobile": "Investigation by talking; takedowns on soft lock.",
   "rank": 13,
-  "slice": false
+  "slice": false,
+  "durationMin": 35,
+  "heat": 3,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "enter_interior",
+    "at": "interior.abend_bail"
+  }
 }

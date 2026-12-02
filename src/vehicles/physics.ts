@@ -323,9 +323,10 @@ export class VehiclePhysics {
   }
 
   /** Total contact impulse on the chassis from the last world.step(), with its strongest point. */
-  sampleContacts(out: { impulse: number; point: THREE.Vector3; normal: THREE.Vector3; other: RAPIER.Collider | null }) {
+  sampleContacts(out: { impulse: number; point: THREE.Vector3; normal: THREE.Vector3; other: RAPIER.Collider | null; veh?: { impulse: number; other: RAPIER.Collider | null; point: THREE.Vector3; normal: THREE.Vector3 } }) {
     out.impulse = 0; out.other = null;
-    let best = 0;
+    if (out.veh) { out.veh.impulse = 0; out.veh.other = null; }
+    let best = 0, bestV = 0;
     for (const c of this.colliders) {
       this.world.contactPairsWith(c, (other) => {
         if (other.parent()?.handle === this.body.handle) return;
@@ -335,6 +336,13 @@ export class VehiclePhysics {
           for (let i = 0; i < n; i++) j += m.contactImpulse(i);
           if (j <= 0) return;
           out.impulse += j;
+          // the strongest contact with another vehicle, tracked apart from walls and the ground
+          if (out.veh && ((other.collisionGroups() >>> 16) & CG.VEHICLE) && j > bestV) {
+            bestV = j; out.veh.impulse = j; out.veh.other = other;
+            const nn = m.normal(); out.veh.normal.set(nn.x, nn.y, nn.z).multiplyScalar(flipped ? -1 : 1);
+            const sp = m.numSolverContacts() > 0 ? m.solverContactPoint(0) : null;
+            if (sp) out.veh.point.set(sp.x, sp.y, sp.z);
+          }
           if (j > best) {
             best = j; out.other = other;
             const nn = m.normal(); out.normal.set(nn.x, nn.y, nn.z).multiplyScalar(flipped ? -1 : 1);

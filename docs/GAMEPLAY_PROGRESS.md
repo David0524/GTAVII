@@ -305,7 +305,7 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
   - Mouth off: shaky people back away (sim `goto` away). Steady ones give it back, shove you on the second taunt in 30 s, and square up on the third (a brawl they start: no crime on you). With a gun out it's `menacing` and they hurry off. Every taunt is `remember('bumped', pedId)` (sim has no "insulted" kind yet).
   - Events: the player's line `bark {id: player, bark: 'barks.player_greet' (context 'warm' | 'plain') | 'barks.player_antagonize' (context 'first' | 'again'), to}`; the reply `bark {id: 'ped:N', bark/pool: 'barks.<archetype>', context: greet | greet_known | antagonize | fear | complain | ignore, mood, recall}` (sim's pedGreets shape) and `pedReply {id, context, mood, recall, archetype}`.
   - **Apologise** (the defuse): for 8 s after a shove, or in a street fight's first 5 s, the button reads **Apologise** (alt still Mouth off). Accepted about 2 times in 3 from an average passer-by (less from the steadier, after more taunts, on a resented block, or mid-fight): the grudge is forgotten and a fight ends there (`brawlOver how: 'calmed'`). Rejected: a parting shot and they walk off; a fight carries on. Player line `barks.player_apologise` (context `shove` | `fight`); replies `accept_apology` | `reject_apology`. Not held against you by the street.
-  - A beat cop (sim's foot police, or a cop archetype) never shoves, fights or runs: the first two taunts get a warning (`antagonize`, mood `warning`), the third, or any with a gun out, is `menacing` in front of an officer (mood `stern`, `escalated: 'stop'`).
+  - A beat cop (sim's foot police, or a cop archetype) never shoves, fights or runs: the first two taunts get a warning (`antagonize`, mood `warning`), the third, or any with a gun out, is `menacing` in front of an officer: reply context `cop_stop` (mood `stern`; `recall: 'violence'` with a gun out), `escalated: 'stop'`.
   - Ped replies fall back to narrative's `barks.passerby` pool only if a ped has no archetype; brawlers keep theirs.
   - Every player line carries `lead` ('teddy' | 'delphine' | 'nick') for narrative's per-lead variants.
   - vs RDR2: Arthur's greet/antagonize/defuse on a lock-on; ours is the one context button with a hold alternative, escalating through shove and fight the same way, with a defuse window. No lock-on needed. GTA V has no equivalent; GTA VI is expected to add one.
@@ -315,12 +315,256 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
   - Vendors read `sim.reputation(x, z)`: on a well-liked block (≥ 2.5) you're a regular one visit sooner; on a resented one (≤ -4, e.g. a robbery there) the vendor won't serve or talk (`vendorMenu().refuses`, `notice {kind: 'vendorRefuses'}`) until it fades (about half an hour). Prices never change: a 1974 hot dog man refuses, he doesn't gouge.
   - vs RDR2: Arthur's honour changes greetings and shop prices across the map. Ours is per block and decays, which suits a city where nobody knows you two streets over; we don't discount for good standing (yet), and sim's greetings (`pedGreets`) carry the street's side.
 - **Saved:** tills and overturned carts.
+- **Added 2026-12-02 (the rest of STREET_VENDORS.md's gameplay list):**
+  - **Carts on foot.** Sprinting into a cart (≥ 4.5 m/s within 1.1 m) knocks it over (`reckless`), and so does anyone running through one at ≥ 4 m/s (measured speed), e.g. a chase quarry. Newsstands, shoeshine boxes and peddlers don't tip.
+  - **Spilled goods.** An overturned cart drops 1–3 of its goods for 90 s (`spills`, and `cartOverturned.spills` with positions). The context button reads "Grab <good>", which eats or pockets it. With the vendor within 6 m it's a petty `theft`.
+  - **The monte lookout.** A uniform within 40 m means no new deal and no Monte on the button, and a stake on the table is swept up as the crew scatters (`monteScatter {lost}`, gone for the hour).
+  - **Tests:** `vendors.test.ts`.
 
 #### vs GTA V / VI / RDR2
 - **References:** GTA V's vendors are mostly ambient (hot-dog stands you can't really use, a few snack machines), and its street scams are scenery. RDR2's camps, stalls and general stores have real menus with stat effects and eating animations, and robbing a store is a full scenario. GTA VI is expected to deepen ambient commerce.
 - **Where we match or exceed:** every cart is usable, with period menus and small, meaningful effects (heal, breath, cooling in the 1974 heatwave, sobering). A rigged hustle you can beat by skill is something neither reference has as a playable minigame. Robbing and knocking over carts go through the same witness heat as everything else.
-- **Where we fall short:** no eating or shine animations yet (characters). The vendor's reaction to a robbery is a flee or cower command, not a scenario with pleading or a fight back. Vendors as tipsters and protection beats are narrative's side content, not wired yet.
+- **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
+
+### Night Rate: Stunt Driver, shot-list judging (SIDE_AUDIT; `missions/stunt.ts`, `stunt.test.ts`)
+- **A take is a shot list of beats, in order:**
+  - `mark`: pass within 6 m, optionally under a speed;
+  - `skid`: a slide on cue, with the heading 25° or more off the direction of travel near a point (measured from the movement itself, nothing new from the engine);
+  - `speed`: hold a band for a few seconds;
+  - `stop`: at rest on the final mark.
+- **Throughout:** a crash (an occupant hit over 2 m/s) spoils it, and the camera car must keep you in frame (its distance in a band) for a share of the take.
+- **The call:** `take {call: 'Print it!' | 'Again!', beats, inFrame, pay}`. A printed take pays (default $50), and retakes are free.
+- **API:** `startTake(list, {cameraPos, payCents})`, `takeView()`.
+- **vs GTA V / VI / RDR2:** GTA V's stunt jumps and Online's stunt races judge landings and checkpoints. Ours judges a director's shot list (marks, a slide on cue, the camera car), closer to the film-shoot missions' framing but systemic and retakeable.
+
+### The Practice Chair: rhythm (SIDE_AUDIT; `arcade/rhythm.ts`, `rhythm.test.ts`)
+- **Thirty seconds in Tina's chair to a 96 BPM song off the radio:**
+  - cut: a tap on every beat;
+  - wash: two-beat holds, released on the beat;
+  - set: rollers on the half beats, with a breath every fourth.
+- **Judging:** each input is perfect, good or miss. Touch windows are wider (±70 / ±140 ms, against ±50 / ±110 ms on a pad), and a calibrated input offset fixes a laggy screen.
+- **No fail:** the song always ends with a grade A, B or C (85% and 60% of the points) for "the regulars talk".
+- **API:** `startRhythm()` returns the chart for UI, then `rhythmPress` / `rhythmRelease` / `rhythmTick(t)`.
+- **Measured:** on the beat (±30 ms) grades A with no misses; doing nothing still finishes, as a C.
+- **vs GTA V / VI / RDR2:** GTA V's minigames are mostly timing taps (yoga breathing, the strip-club dances); RDR2 has none of this kind. Ours is a gentle, unfailable rhythm piece tied to a character beat.
+
+### Social stealth: the Buyers' Banquet (SIDE_AUDIT; `economy/seating.ts`, `banquet.test.ts`)
+- **Seat the buyers:** `beginSeating(guests, tables)`, `seatGuest`, `checkSeating()`.
+  - Guests have likes and feuds (a feud counts from either side); tables have seats and one is the host's.
+  - The plan is right when everyone's seated, no feud shares a table, and the `key` buyers sit with the host. Likes add to `happiness`.
+  - The likes and feuds are found out in the room with Read the Room.
+- **Find the man spiking the champagne:** Read the Room, with `truth` on the saboteur.
+- **Remove him quietly:** a takedown during a stealth section is a **loud act** (`Stealth.loudAct`). The victim's eyes close, and any other watcher with a clear view spots you at once, even in a public room where walking about draws nothing.
+- **vs GTA V / VI / RDR2:** neither reference has a social-stealth room of this kind (GTA V's "blend in" is a disguise outfit). Ours is three shared systems put together (tells, seating and the stealth meter), not a one-off.
+
+### Corner Pocket: eight-ball (SIDE_AUDIT; `arcade/pool.ts`, `pool.test.ts`)
+- **Aim-assisted for touch:** pick a ball and a pocket (UI draws the ghost line; `poolView().options` lists the easiest shots with their odds), then stop the power meter (`timing` 1 = the sweet spot).
+- **Whether it drops comes from the table:** the cut angle (the cosine to the 1.4th power), the path length (e^(−d/5)), any ball blocking either leg, the meter and skill. A straight-in shot of 1.7 m is about 53% for an average player at perfect timing.
+- **Scratches** grow with the cut, a made shot and a poor meter.
+- **The opponent** (rating 0–100) takes the easiest shot he sees.
+- **Simplified rules:** the first ball potted sets the groups; clear yours, then the eight; the eight early, or scratching on it, loses.
+- **Money on it:** `startPool({rating, stake})` puts an even-money side bet in the book that settles on the result.
+- **Measured over 60 racks each:** a good player (70) with a steady meter beats a weak opponent (25) in 40+ of 60; a novice (30) with a shaky meter loses to a shark (85) in 40+ of 60.
+- **vs GTA V / VI / RDR2:** GTA V has no pool (darts, golf and tennis). RDR2's poker and dominoes are full card and tile games. Ours is a light, honest eight-ball whose odds you can read, made for a phone and a bet.
+
+### Read the Room (SIDE_AUDIT: Corner Pocket, Three-Card Monte, Buyers' Banquet; `economy/tells.ts`, `tells.test.ts`)
+- **Scenes:** `beginRoom(scene, subjects)`. Each subject has tells from obvious (0) to very subtle (1), and optionally `truth` (the cop, the saboteur, the sandbagger).
+- **Inspect:** `inspect(scene, id)` (a tap) shows what this lead can make out: tells up to their reach.
+  - Reach = the lead's **perception** + up to 0.4 for watching (4 s within 6 m) − 0.06 per metre past 3 m.
+  - Perception by lead: Delphine 0.9 (her special: the subtle stuff at a glance), Teddy 0.55 (an ex-cop knows the type), Nick 0.4 (he gets there if he watches, close).
+- **Guess:** `guessRoom(scene, id)` checks the pick, once.
+- **Monte:** the palm's tell window uses the better of stealth and perception, so Delphine's eye shows there too.
+- **vs GTA V / VI / RDR2:**
+  - Neither reference has an observation minigame of this kind. RDR2's closest are its "inspect" prompts and its poker tells, and GTA V's investigations are scripted.
+  - Ours makes noticing a lead's strength with a measurable edge, and it's reused across three side pieces and the monte table.
+
+### Narrative's side data, wired (2026-12-02; `data/sideAdapter.ts`, `side_data.test.ts` on narrative's own files)
+- **Markets:** `sideMarkets(spec.markets)` opens races, fights and street bets as written.
+  - Race runners become h1..hN in order. A `tip.fixed: true` fixes the market (Second Thoughts); a con (Rainy Thursday) stays unfixed. `fixed.runner` fixes a fight (Cruz).
+- **Corner Pocket:** `sidePool(market, stake)` plays the opponent's true rating (85), shows the `shownRating` (55) on the view, and puts his tells in a room (`pool:<market>`).
+- **The Banquet:** `sideBanquet(spec.banquet)`. Nick takes a seat at t.nick (the host table), and the waiters' room has Kallis's man as the answer.
+- **Read the Room:** `sideRoom(activity, round)`.
+  - The answer is narrative's `answers[round]` if given, otherwise the subjects whose `truth` describes a cop. The joke round has several.
+  - The saboteur is `target` if given, otherwise the waiter whose truth names Kallis.
+- **Rewards:** `sideRewards(rewards, where)`.
+  - Vendor perks match a vendor by id or brand. The brand comes from sim's `variant` over narrative's `vendors[type].brands`.
+  - `deferred` dated payouts (Vito's Labor Day $40) pay once the clock's date reaches them, if the flag holds.
+  - Units: `rewards.*` money is dollars, as with `rewards.money`; choice costs and market pots are cents.
+- **Stealth:** `coverBy` / `coverBarks` give Marjorie's lines, `cover` and then `cover_spent`.
+- **Spec rooms:** `sideSpecRoom(readRoom, question)` for monte_crowd (shills or the dealer) and pool_hall. **Stunt:** the first A.D.'s `barks.stunt_ad` (context print, crash, the first missed beat's kind, or frame) when a take ends.
+- **Audio:** `questState(id, 'discovered' | 'after')`, and `bindAudioQuests`, for the foreshadow barks (ENGINE_REQUESTS 15).
+
+### The betting book (SIDE_AUDIT: Teletrack Tip, Fight Night, Murray Hill Wagers, Corner Pocket; `economy/book.ts`, `book.test.ts`)
+- **Markets you watch settle**, on top of the existing odds maths (`gambling.ts`):
+  - `openRace`: the Teletrack. Pari-mutuel at a 17% take; the board shows the crowd's odds, and your stake joins the pool.
+  - `openFight`: a ringside bookie at an 8% overround.
+  - `openStreetBet`: the player's own contest, at odds the mission sets.
+- **Betting and settling:** `placeBet(market, runner, cents)`, then `settleMarket(id, winner?)`, which runs the race or bout or takes the contest's result.
+- **The mission's tip or fix:** `fixMarket(id, runner)`.
+- **Limits per ticket:** OTB window $2–$100, ringside $5–$500, street up to the mission's pot. Missions stay the earner.
+- **Measured blind over 4,000 markets each:** OTB ROI in the −5% to −40% band, ringside about −2% to −15%. Both are asserted.
+- Saved, with open markets and tickets. The numbers keep their own daily ledger (`placeNumber`).
+- **vs GTA V / VI / RDR2:**
+  - GTA V's betting is the stock market and Online's horse racing; RDR2 has poker, blackjack and dominoes, not books.
+  - Ours is the 1974 street: OTB windows, a fight card and the numbers, all with honest house edges, and a tip only pays because the mission made it real.
+
+### Side-quest hooks: Ten a Week, Whose Corner Is It?, The Sidewalk Wire (narrative 37fe310a / c849da31)
+- **Choices that cost money** (Vito's $200, `l_pay`): `g.canAfford(cents)` gates the choice and `g.pay(cents, why)` charges it. The runtime calls them when a choice carries `money`. Narrative is adding that field; today the choice only sets `flag.vito_paid`.
+- **Vendor perks** (`addVendorPerk`, saved): goods free or discounted at a set of vendors, chosen by vendor id, area, kind or good, and optionally only while a flag holds.
+  - Ten a Week: "the carts on Eighth chip in" is free food in the 23rd–30th St area.
+  - `flag.vito_works`: Mama Lucchese's ices are free.
+  - The brothers' franks.
+  - Menus show `cents` (after the perk), `listCents` and `perk`; a sale notice carries `free`.
+- **The Sidewalk Wire:** the flag already makes every vendor a contact (tips; b69b367). Nothing in FLAGS.md gives it a price effect, so there isn't one.
+
+### Mission objectives: `chase.race` and `deliver.getaway` (narrative 76eb5fed; `missions/race.ts`, `objectives.test.ts`)
+- **`chase.race`** (M10 o2c), via `beginRace({to, rival, rivalPos?})`:
+  - A race to a corner against an NPC vehicle, with no timer. Progress is distance closed toward the destination from each driver's own start.
+  - The rival rubber-bands, holding about 10 m ahead: its pace multiplier runs 0.75–1.35 and goes to sim as `setVehicleSpeedMul`. Far ahead, it eases off; passed, it pushes.
+  - First within 18 m of the corner settles it: `race {kind: 'raceWon' | 'raceLost'}`, once. Losing is a story beat, not a fail. `raceView()` gives the distances for UI.
+- **`deliver.getaway`** (M18 o3), via `startGetaway({heat: 2, cars: 2, brownout: true})`:
+  - The objective starts mid-chase: a report at heat 2 and radio cars 70 m+ behind, already in pursuit (`Police.startPursuit`).
+  - The brownout darkens every signal (sim `setSignalsDark`); `endBrownout()` brings them back.
+  - Delivering with heat on completes the objective.
+- **vs GTA V / VI / RDR2:**
+  - GTA V's races rubber-band too (catch-up), with checkpoints and a fail on losing. RDR2's mission races are mostly scripted rivals.
+  - Ours keeps the catch-up and drops the fail and the checkpoints.
+  - The getaway starting mid-chase is GTA's "lose the cops" opener, with 1974 radio cars instead of stars.
+
+### Stealth (2026-12-02; `stealth/stealth.ts`, `stealth.test.ts`; narrative's `sneak` M20 and `disguise` M15)
+- **One shared system**, driven by the mission's data through `beginStealth({watchers, zones, disguise, covers, bluffs})`. `stealthFromObjective(objective, watcherByName, zone)` maps narrative's objective fields to it.
+- **Watchers:**
+  - Each is a post, a patrol, or bound to an actor (an AI agent or a sim ped `ped:N`), with a 110° cone, 22 m sight and ears.
+  - Suspicion 0..1 fills while he sees you. Closer, standing (crouch ×0.45), moving faster (still ×0.6, sprint ×2.6), better lit (dark ×0.35) and in a restricted zone (×1.5) all fill it faster.
+  - About 1.6 s to spotted walking 8 m off in a restricted room. Inside 2.2 m it's immediate, and a drawn gun is immediate too.
+  - Heard footsteps in a restricted room fill it slowly and turn him toward the sound.
+  - Unseen, it drains after 2.5 s.
+  - Thresholds: 0.35 **curious** (bark `stealth_curious`), 0.7 **searching** (walks to where he saw you), 1.0 **spotted**.
+- **Zones:** in a restricted room (Lisle's records) being seen is enough. In a public place, walking about is nothing to see; only odd acts count (running, a gun, crouching in a disguise).
+- **Disguise:** a role is passed by wearing one of its outfits or carrying its prop (`holds: 'crate'`, the ice). In role only odd acts count, and a **knower** (Wurtz's man) inspects you inside 4 m.
+- **Spotted:**
+  - An ally **covers** first: Marjorie turns him away for 6 s, twice.
+  - Then a **bluff**: the meter freezes while the mission runs the dialogue, then `resolveBluff(ok)`.
+  - Then **detected**: the objective's `onSpotted`.
+  - Taking a bound watcher down removes his eyes; finding him is the bodies system's job.
+- **Room-wide alerts:**
+  - A watcher who starts searching shouts: everyone within 12 m rises to at least curious and turns toward the spot.
+  - A guard with a radio (`radio: true`) reaches every watcher in the zone.
+  - On detection the same goes out at the searching level.
+  - Event `stealth {kind: 'alerted', watcher, by, at}`.
+- **A phone at her post** (`phone: {countsAsRadio, delaySec}`; the secretary): when she starts searching she calls security, and the whole zone is alerted after the delay (3 s), unless the player reaches her (within 2 m) or she's taken out first. Events `calling`, `callInterrupted` and `calledIn`.
+- **Distraction:** `throwDistraction(at, 'coin' | 'bottle')`, within 15 m.
+  - A coin costs 1¢ and is heard 12 m off; the bottle in your hand is heard 18 m off and is used up.
+  - Calm watchers in earshot walk over, look about for 4 s, then go back to their post (facing as before) or their patrol.
+  - Event `stealth {kind: 'investigating'}`.
+- **For UI:** `stealthView()` → `{meter, state, from: {id, x, z}, watchers: [{x, z, yaw, fov, range, suspicion, state, sees}], covers, bluffs, bluffing, detected}`. Events: `stealth {kind: 'curious' | 'searching' | 'lostInterest' | 'spotted' (resolution 'covered' | 'bluff' | 'detected') | 'bluffResolved'}`.
+- **vs GTA V / VI / RDR2:**
+  - **What the references do:** GTA V has a stealth stance with a noise ring on the minimap, and enemies' awareness shows on the radar. RDR2 has a crouch, line of sight and noise, a "?" over heads and no meter; its disguise is mostly mission-scripted. GTA VI is reported to add more stealth and social cover.
+  - **Where we match:** sight and hearing, posture, speed, light, takedowns on the unaware, and a body found raises the alarm.
+  - **Where we go further:**
+    - Disguise is a system, not a script: a role, its outfit or prop, odd acts, and a knower who looks closely.
+    - Allies cover for you and bluffs are a spotted outcome rather than an instant fail.
+    - Public places don't treat walking as suspicious.
+  - **Where we fall short:**
+    - The crouch-sneak animations are characters'.
+    - Sim peds as watchers rely on sim's facing.
+  - **Plan:** a playtest of the fill rates.
+
+### The downed tier, the touch head nudge and hold progress (2026-12-02, oversight decisions)
+- **Downed** (`Gameplay.DOWNED`):
+  - A would-be-lethal bullet to the body leaves half the gang's combatants wounded on the pavement instead of dead. Never a head shot, never one hit big enough to kill twice over, never the police, never twice.
+  - They drop the gun, crawl away at 0.35 m/s, plead (`bark 'plead'`) and bleed out in 60–120 s.
+  - The next hit finishes them, as a homicide like any other (witnesses, memory).
+  - **Leave him be** (the context button within 2.5 m) spares him: the bleeding stops, an ambulance is called and he stays out of the fight.
+  - Auto-lock and auto-fire never target a downed or surrendered man. Only a deliberate tap (`lockTarget`) can.
+  - Events: `hit {downed: true}`, `notice {kind: 'downed' | 'spared'}`.
+  - vs RDR2: its wounded crawl and plead, and you can finish or leave them; that's the model. GTA V's peds writhe briefly and die.
+- **Touch head shots** (GTA V console-style):
+  - The lock sits on the torso. `nudgeLock(dyPx)` while dragging on the look side walks the aim point up toward the head, snapping on at 70% of 24 px; a drag down goes to the legs. `releaseNudge()` on lift returns it to the torso.
+  - Never automatic. `setLimb` stays for pads and explicit buttons.
+- **Hold progress:** `useHold()` → `{progress 0..1, main, alt}` while `use` is held with an alternate on offer, for UI's radial fill on pad and keys. The alternate fires at 0.4 s.
+
+### Pursuit on real streets (2026-11-27; `tools/gameplay/pursuitHeadless.ts`, `docs/gameplay_pursuit_report.json`)
+- **Bench:**
+  - Driving landed in the engine, so the chase now runs on the real map: the real sim and lane graph, with gameplay bound through the full SimLike path (police mirror, pursuit roles, chokepoints from real junctions).
+  - The player's car follows real lanes at 13 m/s (29 mph), turning at random (seeded). One radio car watches the carjack from 35 m behind on the same lane, and three more are posted at real junctions 150–450 m out.
+  - 8 chases × 3 game minutes, same seeds before and after.
+  - The browser probe (`tools/gameplay/pursuitProbe.ts`) ran at about 0.02× real time under SwiftShader, so it gives frames only (shots/gameplay/pursuit), not timing.
+- **Found and fixed:**
+  1. A cop who saw the crime himself never radioed it in, so posted cars never joined; one sat 6 m from the fleeing car on its post. He now radios it in, and his house's posts within 300 m join.
+  2. A car's 45 m sight suits picking out a face, not keeping a car in view down an avenue. Now 140 m when tailing, and 80 m to pick out a described car.
+  3. One second out of sight flipped every car from chasing to "search", which lost the suspect for good. Contact now survives 4 s (`CORNER_GRACE`).
+  4. Cars rolling in on the radio call drove to a stale point. They now get tail or cut-off roles.
+  5. A cop who saw a violent crime from a car driving away went into `combat` and stood still. It's now a chase; on foot it's still a gunfight.
+  6. An unknown precinct id crashed the frame; it now falls back.
+- **Before → after (medians over 8 runs):**
+
+  | | before | after |
+  |---|---|---|
+  | time a unit sees the car | 4.5% | 23% |
+  | runs using cut-offs | 1 of 8 (94 samples) | 6 of 8 (4,168 samples) |
+  | intercepts (a unit within 15 m ahead) | 15 | 19 |
+  | median time to get away | 62 s | 74 s |
+  | still in pursuit at 3 min | 1 of 8 | 1 of 8 |
+  | gameplay cost per frame | 0.70 ms | 0.62 ms |
+
+- **Limits, stated plainly:**
+  - The bench car is kinematic: it ignores traffic, red lights and pedestrians (17 struck across the runs, each escalating the chase) and never slows for a turn. A player in a physics car is slower through junctions, so these getaway times are an upper bound for skill-free driving.
+  - Sim's police cars obey the lane graph and traffic, run at 1.35× the limit with the siren, and can't go the wrong way down a one-way. That costs them most of the tail distance; the tail settles about 60 m back.
+- **vs GTA V / VI / RDR2:**
+  - **What the references do:** GTA V spawns police near you and they ram and box; losing them at 2–3 stars takes about 30–90 s of breaking line of sight, with the search cones shown. RDR2's lawmen ride you down with no cones, and witnesses matter. GTA VI is expected to add more grounded dispatch.
+  - **Where we match:** a 1–2.5 minute chase that ends in a search, with no stars or cones; police that radio and converge; cut-off cars at real junctions ahead.
+  - **Where we fall short:** nobody spawns in front of you. That's deliberate: units come from posts and the station, never out of thin air, so a skilled driver gets away 7 times in 8. It isn't playtested yet in the physics car with traffic.
+  - **Plan:**
+    - Rerun the bench with a sim-driven player car that stops at reds, as a lower bound.
+    - Tune VEHICLE_TRACK and CORNER_GRACE in a touch playtest.
+    - Ask sim whether a pursuing car may take a one-way the wrong way for a block. NYPD did; the sim lane graph can't.
+
+### Gunplay feel (2026-12-02; `tools/gameplay/gunplayBench.ts`, `docs/gameplay_gunplay_report.json`)
+- **Bench:**
+  - A standard 100 hp enemy at 8 / 15 / 30 / 50 m, 60 seeded trials per row.
+  - **Touch:** lock-on and auto-fire at standard assist (the lock absorbs recoil; spread still applies).
+  - **Pad:** a modelled human. 140 ms to react, a 3° first error that settles over 0.25 s, 0.5° jitter, 60% of the camera recoil pulled back down, and a wait for the sights before a single heavy shot.
+  - **Enemy fire:** a service-revolver gunman shooting an armed player for 10 s, with and without being hit.
+- **Found and fixed:**
+  1. AI gunmen only ever fired from cover. With none within 16 m they walked up to an armed player and threw punches, so nobody fired in the open. Now the one holding the attack token stands and fires bursts from up to 70% of his gun's range, and the rest hold 9 m off.
+  2. Touch lock range was a flat 45 m, so a hunting rifle couldn't lock past 45 m. It's now 75% of the weapon's range, between 25 and 120 m: snub 34, service 45, pump 26, rifle 120.
+  3. The legs lock point sat in the 3 cm gap between the leg hitboxes, so precise weapons missed every leg shot. It's now on the right thigh.
+  4. A jammed gun kept auto-firing dry on touch, forever, and touch has no clear-jam button. Auto-fire now waits, and **Reload racks a jam clear** (on every device).
+  5. Shotguns were patterned far too wide: the pump's aimed cone was about 2 m across at 15 m against roughly 0.4 m for real buckshot. Pump 4.2°→2.0° aimed, falloff [10, 30 m, 0.3]; sawn-off 7°→4°, falloff [6, 18 m, 0.2].
+  6. The SMG's first round was 2.0° with 0.35° of bloom per shot, useless past 15 m. Now 1.1° with 0.25 bloom: short bursts work at 30 m, and a long spray still doesn't.
+- **Now (median time to kill to the torso, touch / pad):**
+
+  | weapon | 8 m | 15 m | 30 m | shots to the torso | to the head |
+  |---|---|---|---|---|---|
+  | service revolver | 0.9 / 1.6 s | 0.9 / 1.6 s | 1.3 / 2.6 s | 3–4 | 1 |
+  | pistol | 0.7 / 1.0 s | 0.7 / 1.3 s | 1.0 / 1.9 s | 4–5 | 1 |
+  | snub | 0.8 / 1.5 s | 1.2 / 2.0 s | 4.0 / 5.6 s | 3–5 | 1 |
+  | pump | 0.15 / 0.65 s | 0.15 / 2.3 s | – / 6.9 s | 1–2 | – |
+  | sawn-off | instant / 0.5 s | 2.2 / 2.9 s | – | 1–3 | – |
+  | rifle | 1.3 / 1.9 s | 1.3 / 1.9 s | 1.3 / 3.2 s | 2 (2 at 50 m on touch) | 1 |
+  | SMG | 0.4 / 0.65 s | 0.4 / 0.65 s | 1.2 / 2.3 s | 4–5 (13–16 at 30 m) | 1 |
+
+  Enemy fire: the gunman hits an armed, standing player with 42% of his shots at 15 m and 33% at 30 m. Hitting him every 1.5 s (his flinch) cuts that to 25% and 8%.
+- **vs GTA V / VI / RDR2** (reference numbers are community estimates; no official or tested figures were found):
+  - **What the references do:**
+    - GTA V: peds go down in about 3 pistol rounds and about 2 shotgun blasts; four targeting modes, from full lock to free aim.
+    - RDR2: a revolver kills in about 3–4 torso shots, and head or upper chest in 1. Lock-on is Normal, Narrow or Wide, and Dead Eye slows time.
+    - GTA VI (previews, unconfirmed): more recoil, free aim by default, and white / yellow / red hit markers for hit, incapacitated and kill.
+  - **Where we match:**
+    - Handguns at 3–4 torso shots and 1 to the head, killing in under 1 s on touch and under 2 s on pad.
+    - Shotguns that settle it up close and fade by 30 m.
+    - Enemies that fire in the open, flinch when hit, and miss early.
+    - Recoil and bloom that make bursts better than sprays.
+  - **Where we fall short:**
+    - No player-side hit marker or kill confirmation yet (UI's), and no directional damage indicator.
+    - Enemies don't stumble or fall on leg hits (characters' ragdoll), and there's no Dead Eye–style skill shot. That last is deliberate for now.
+    - Touch lock makes a lethal head lock easy (1 shot). Needs a playtest; options include a short head-lock settle time or lower damage to the head at range.
+  - **Plan:**
+    - Pass `hit {killed, region}` to UI for a period-appropriate hit cue.
+    - Playtest the head lock on touch.
+    - Rerun this bench after every weapon-data change. It takes about 4 minutes.
 
 ## Measured performance (CPU-only, headless Node in this container, no GPU, no rendering)
 `shots/gameplay/bench.json` (avg / p95 / p99 / max, ms per frame, about 3,500 frames; rerun on 2026-11-26 after the crowd cache):
@@ -351,6 +595,425 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
     the nearest candidates per crime, with heard-only witnesses limited;
   - **AI stopped shooting at a hidden player** (0.9 shots/s for 11 enemies). They now pin his
     cover.
+
+## Death, arrest and the hospital: the flow pass (2026-12-02)
+
+Audit of `outcomes.ts` and its wiring against what the player actually goes through. Bench: `npx tsx tools/gameplay/outcomesBench.ts` (real facade, 200 runs a row) → `docs/gameplay_outcomes_report.json`. Tests: `outcomes.test.ts` (6).
+
+**What was broken (found by the audit and the bench, now fixed):**
+- **Time never passed.** Both events said `hoursLost` (6 h hospital, 1–10 h custody), but nothing advanced the clock, so you woke up with the same report on you and units still converging. Now the facade runs `passTime(hours, 'hospital' | 'custody')`: reports age, units go back to their beats, shops restock, the clock moves. Measured: a street-shooting report is gone after the hospital stay.
+- **Hospital debt was never collected.** It was stored and nothing read it. Now the collector takes 50% of incoming cash until the bill is settled. Withdrawals from your own savings and returned property don't count. `payHospital()` settles it at a cashier, and the wasted event carries `debtTotal`.
+- **The night in the tank cost more than a lawyer.** The bench showed it: at heat 1 the night cost $125 + 10 h, the lawyer $100 + 3 h. The clerk's 20% cash share was returned on the lawyer route only. Now every route returns the wallet at the desk on the way out, and only the contraband stays.
+- **Custody never ended in the test scene.** It showed a fixed "night in the tank" card, and `custody` stayed set. Now `custodyView()` prices every way out (cents, hours, property back, desk odds, which leads can bail you), and the scene shows them as buttons. The night now runs until 07:00 (at least 4 h), and the judge takes the fine out of your pockets: no debt, the rest is time served.
+- **No mission retry.** The doc comment promised it, but there was no code. Now `checkpoint()`, `retryCheckpoint()` and `clearCheckpoint()` exist: the runtime snapshots at mission start and at each checkpoint. Wasted inside a mission, the event has `checkpoint: true`, and the scene offers Retry (restores the snapshot, nothing lost) or Give up (the consequences stand).
+- **No exit point.** `released` now says where you walk out (`at`, the station steps) and how much of the fine you paid (`finePaid`).
+
+**Measured (bench):**
+
+| Wasted | wallet $10 | wallet $100 | wallet $1,000 |
+|---|---|---|---|
+| cash lost (bill + the attendants' cut) | $3.50 (35%) + $11.50 owed | $35 (35%) | $220 (22%) |
+| loose rounds lost | 37 of 74 | 37 of 74 | 37 of 74 |
+| hours | 6 | 6 | 6 |
+
+Arrested with $500 on hand and a revolver, Gramercy house, by heat and pad. Columns are cash lost / hours / gun back:
+
+| heat · pad | envelope | lawyer | bail (Nick pays) | the night |
+|---|---|---|---|---|
+| 1 · none | — | $100 / 3 h / yes | $0 (+$25 Nick) / 2 h / no | $25 / ~10 h / no |
+| 1 · 0.5 | $15 / 1 h / yes | $100 / 3 h / yes | $0 (+$25) / 2 h / yes* | $25 / ~10 h / yes* |
+| 3 · none | — | $150 / 3 h / yes | $0 (+$75) / 2 h / no | $75 / ~10 h / no |
+| 3 · 0.5 | $135 / 1 h / yes | $150 / 3 h / yes | $0 (+$75) / 2 h / yes* | $75 / ~10 h / yes* |
+| 5 · any | — (heat ≥ 4) | $200 / 3 h / yes | $0 (+$125) / 2 h / no* | $125 / ~10 h / no* |
+
+\* A house at pad ≥ 0.5 "loses the paperwork" at booking, so the property comes back whatever the route.
+
+The ~10 h is because the rig's clock reads 21:00 at the arrest; the night always runs to 07:00. A gun left with the clerk costs $15 to retrieve, with a 25% chance some of it "went missing".
+
+The trade-off reads correctly now: money buys time and your property, time is free, and the pad buys both.
+
+**vs GTA V / VI / RDR2:**
+- **Where you wake.** GTA puts you at the nearest hospital or station. RDR2 puts you near where you fell, or at a jail, with the bounty still on you. Ours: the nearest of two hospitals (more come with the map), or the house that made the arrest. The time skip is real for the world: in GTA the police simply forget you, and RDR2's bounty persists. Ours is between the two: the report decays over the skipped hours (a street crime is gone, and so is an officer-down report after a 6 h stay, which is more lenient than RDR2), and the arrest record (priors per house, 30 days) is the long memory. That record raises the next fine and the starting heat of the next report.
+- **What you lose.** Recent GTA games charge a flat-ish fee and you keep your guns. Ours scales with the wallet (a bill capped at $250 plus a cut of the rest), plus half your loose ammo. Busted, ours loses your contraband (guns are illicit) unless you buy it back with a lawyer or the desk. That is harsher than GTA V and closer to the older GTA games and RDR2's jail.
+- **Bribes and choice.** Neither reference gives a choice at the station. Ours has four routes with different money/time/property trades, plus character-switch bail, and a refused envelope is kept, not lost. This is the system's distinctive part.
+- **Retry.** Like GTA V and RDR2, death in a mission offers a checkpoint retry with nothing lost. Free roam keeps the consequences.
+
+**Still open (honest):**
+- **Death cost cap (oversight's decision, done):** a death takes at most 35% of the cash on hand, bill and the attendants' cut together. The hospital still charges a broke player its $15 floor, which goes to the collector; anything above that is written off (`writtenOff` on the event). Before the cap, a $100 wallet lost 87%; now it loses 35%. Both the cap and the bill are on the tuning panel.
+- **Officer down, the description on file (oversight's decision, done):** the active report still clears with the hospital stay. If a witness described you, that description stays on file in the house for three game days. A beat cop of that house who gets within 10 m and sees a match (`stopMatch`) recognises you: the case reopens as officer-down, he stops you, and the full response follows. Three things clear the file: a change of outfit or hat; the desk sergeant's envelope (`g.fixFile(precinct, cents)`, which you keep if he refuses, with odds from corruption and the pad); or a desk release from custody. Otherwise it lapses after three days. Events: `police {kind: 'onFile' | 'recognised' | 'fileCleared'}`. This is RDR2's lasting consequence, carried by our witness, bribe and disguise systems instead of a bounty number.
+- Two hospitals only (west, east): uptown needs one when the map grows.
+- The test-scene panels (custody, retry) are typechecked but not yet seen in a browser. The smoke tool needs a full production build and timed out here.
+- An officer-down report clears over a 6 h hospital stay. Making it outlast skipped time would be a design change, so it's left for oversight to decide.
+
+## Playtest tuning panel (iPhone), 2026-12-02
+
+**Open it:** add `&tune=1` to the test scene URL (`?gameplay=1&tune=1`). A TUNE pill sits top-left inside the safe area. The sheet is 420 px wide, so in landscape the game stays visible beside it. Touches on the sheet never reach the game.
+
+**Knobs** (`src/gameplay/tuning.ts`, read live at the point of use; a test asserts the defaults equal the shipped constants):
+
+| group | knob | default | wired into |
+|---|---|---|---|
+| Stealth | suspicion fill ×, drain × | 1, 1 | `stealth.ts` meter fill and drain |
+| Police | cop recognition × | 1 | `police.ts` description-match recognition rate |
+| Police | description match | 0.55 | `STOP_MATCH` (lower = more stops) |
+| Police | witness sight × | 1 | `witnesses.ts` day/night sight (48 / 24 m) |
+| Touch aim | lock cone °, lock range × | 70, 1 | `aim.ts` lock candidates, `lockRangeFor` |
+| Touch aim | nudge drag px, nudge snap | 24, 0.7 | head/leg nudge (touch magnetism) |
+| Pad aim | snap ×, magnetism × | 1, 1 | pad soft-lock `assist()` |
+| Outcomes | hospital bill | $85 | `Outcomes.hospitalBill` |
+
+Tap a value to reset that knob. Changed values persist on the device (localStorage, best effort), and every change is logged with its time.
+
+**Numbers it records** (`SessionRecorder`, `g.session`, updated live in the sheet):
+- **Stealth:** spotted count, median seconds from first "curious" to "spotted", evade rate (curious that went back to calm).
+- **Aim:** shots, hits, hit rate, head share, kills, locks, median seconds from a lock to the first hit.
+- **Police:** reports, cop sightings, stops, pursuits, times lost.
+- **Outcomes:** wasted and busted, with the cash.
+
+MARK drops a timestamped note ("that felt unfair"). SHARE sends `tl74-session-….json` through the iOS share sheet: AirDrop, Messages or Files. It falls back to the clipboard, then to a download. The file holds the values in force, what changed, the summary and up to 20,000 samples.
+
+**First device session, suggested script (≈20 min):**
+1. Five minutes of free play at defaults, then MARK.
+2. Three sneaks past a watcher (`station=block`). Note whether "spotted" felt fair, and move suspicion fill if not.
+3. Two firefights with touch lock. Watch the hit rate and lock-to-hit; adjust the lock cone and nudge snap.
+4. Commit a crime in view and walk away. Watch reports → stops; adjust description match and cop recognition.
+5. Share the file.
+
+**Verified:**
+- 3 tests in `tuning.test.ts`: defaults match the constants; fill ×2 doubles the meter; drain ×2 roughly doubles the drain; lock range and hospital bill take effect live; the recorder counts a real stealth detection and a death, and logs tuning changes.
+- The panel rendered at iPhone 13 size (390 px): no page errors, no horizontal scroll, and a tap on a slider changes the value.
+- Not verified: the panel inside the live scene. The scene smoke tool doesn't finish under SwiftShader in this container; the device session is the real check.
+
+**vs GTA V / VI / RDR2:** none of them ships a player-facing tuning panel. This is a development tool, comparable to their internal debug menus. What matters for the AAA comparison is that the first device session produces measured numbers for the feel parameters those games tune for months (detection time, aim-assist strength, police response), instead of impressions.
+
+## Economy depth pass (2026-12-02)
+
+**Method:**
+- **Inventory:** every income source and money sink in `src/gameplay`, with amounts, frequency and gates.
+- **A 10-hour player:** `npx tsx tools/gameplay/economyDepth.ts` runs narrative's story with side content and mixed free roam, 5 seeds, hour by hour, and writes `docs/gameplay_economy_depth.json`.
+- **Real catalogue:** each lead's cash is checked against what actually exists to buy (12 weapons, 11 outfits, used and showroom cars, home upgrades, 8 businesses and their upgrades), not against the sim's placeholder purchases.
+
+**Findings:**
+
+| # | finding | measured | status |
+|---|---|---|---|
+| 1 | **Two wallets.** Story pay goes to `party.active.money` in `main.ts` (dollars), which gameplay never sees. Every gameplay shop, bribe, business and the hospital spend from `g.inv`. | Missions plus side content are ~80% of income in hours 2–10, and none of it is spendable in gameplay as wired. | Engine request 16 (shared file). |
+| 2 | **Free roam doesn't pay.** | Jobs, crimes and gambling were ~1% of income in hours 2–10. Full-time probes against missions: best job 0.5%, best crime 8.4% (hijack). | Three mid-tier scores added; crime is now ~6% of hourly income in hours 2–10 (below). Jobs stay at 1974 wages by design. |
+| 3 | **The middle of the catalogue is thin.** | 33 personal goods: 16 under $100, 9 at $100–$1k, and only cars and businesses above. By hour 5 every lead can afford 30 of the 33, and outfits top out at $68. | Body-shop respray added (a sink with a use). Content asks below. |
+| 4 | **Idle cash late.** | No runaway within 10 h (leads end on $4–6k). The 25 h curve ends with ~$108k cash and only big businesses left. | Content asks below. |
+| 5 | **Delphine at $25 until she's played** (~hour 4). | Below "box of ammo plus a gun". The garment floor job and photos are open to her, so it isn't a broke loop. | Noted. |
+| 6 | **Exploits.** | Caller-chosen pool opponent rating (0 = a sure win); `startPool` stake uncapped; daily number uncapped and drawn from a fixed seed (the same number in every playthrough); unlimited $20 bout purse. | Fixed: rating clamped to 35–90; a bar game takes ≤ $50 unless a mission market sets the stake; numbers capped at $5 a day per player with a per-save seed; one purse a day per lead. |
+| 7 | **Free-roam calls not documented** for the UI (jobs, fences, businesses, numbers). | `buyBusiness` is answered by MockHost. | Engine request 17 (the call table). |
+
+**The scores** (`economy/activities.ts`) sit between a register take ($28–90) and the weekly hijack:
+- **Payroll stick-up:** $1.5–4k, armed, once a game week; reported as assault with a weapon and shots fired, 85% witnessed.
+- **Sticking up a card game:** $0.8–3k, armed, every 5 game days; menacing.
+- **Warehouse job:** $1–3.5k, needs a car, every 4 game days; theft, 30% witnessed.
+
+Full-time probes: 3.7%, 2.3% and 6.7% of the mission rate. In the 10-hour mix, crime went from ~$40 to ~$230 a real hour on average (about 6% of income), all of it reported to the witness system like any crime.
+
+**The respray** (`g.respray(car, colour, 'quick' | 'quality')`): $60 or $180, on your own car or one you're driving hot. Police match against the car's live colour, so a witness's "a green sedan" stops fitting. The plate is still the chop shop's job. It's the first mid-priced purchase that changes how the police system treats you.
+
+**Content asks (sent to oversight, not mine to write):**
+- Aspirational personal goods at $100–$1,500: tailored suits, leather and camel coats, a good watch, jewellery (narrative and wardrobe).
+- A home step-up: a better apartment with rent, more stash and a wardrobe.
+- Car work beyond the respray: tune-up, reinforced bumpers (vehicles).
+
+**vs GTA V / VI / RDR2:**
+- **Income split.** GTA V's money is mostly mission and heist pay, with store robberies and armored trucks a small side stream, and businesses and the stock market as the large non-story sinks and sources. RDR2 pays tens to hundreds for bounties, hunting and robberies against mission pay in the hundreds. Ours now has a comparable shape: story ~80%, property 10–20%, free-roam crime ~6%, with a real middle step (the scores) that GTA V's store robberies lack.
+- **Gaps.**
+  - Clothing and car customisation depth. GTA V and VI clothing runs to thousands, and car mods are a major sink.
+  - A mid-priced home ladder. GTA V has safehouses to buy; RDR2 has camp upgrades.
+  - These are content asks.
+- **Distinctive.** Every free-roam score is a witnessed crime with a description, a call box and a precinct, so the money has a police cost GTA's store robberies don't. The respray ties a purchase directly to that system.
+
+## The shop flow: clothing by the piece, the licensed dealer, car work (2026-12-02)
+
+**What was thin:**
+- **Clothing came only as 11 whole outfits ($16–68).** Narrative's two clothing stores ("suit $65", "hat $12", "wig $15"...) were dropped by the adapter, so nothing they listed could be bought.
+- **The gun dealer sold to anyone.** The permit law in narrative's note wasn't modelled, so the fence (a 35–50% markup, introduction needed) had no reason to exist for guns.
+- **Cars had nothing to buy after the car itself.**
+
+**Clothing by the piece** (`items/clothing.ts` Closet; facade `clothingView`, `buyPiece`, `previewLook`, `wearLook`, `collectTailoring`, `addClothingGoods`, `meshNeeds`):
+- **Pieces, not outfits.** A store sells pieces: a garment in a choice of colours, at a price and a tier (street, good, tailored, luxury). Narrative's strings become pieces at their store; gameplay's 22 garments are the everyday stock. Unknown nouns become new garments, flagged for meshes.
+- **Looks.** You compose a look from pieces you own, one per slot. A suit or dress takes the place of trousers, and a shirt goes under it. New slots: `hair` (a wig) and `eyes` (dark glasses), both disguise gear with their own witness salience.
+- **Where you change.** You wear a look out of the store you bought it in, or at home.
+- **What a look is.** It becomes an outfit, so the witness headline, concealment (a coat hides a handgun), the officer-down "description on file" (cleared by the change) and saves all work unchanged. `previewLook` is the try-on mirror: the witness words before you buy.
+- **Tailoring.** Paid now, ready in 3 days at the shop that took the order.
+- **Narrative's goods list.** `addClothingGoods([{id, name, noun|garment, price, tier?, colours?, shops?, leads?, days?}])` takes the aspirational list when it lands; prices may be cents or "$240".
+- **Meshes.** Until characters' garment pipeline lands, a look is drawn with the lead's nearest existing wardrobe set (most shared garments, outer layer and suit counting double). `docs/gameplay_wardrobe_mesh_needs.json` (`tools/gameplay/meshNeeds.ts`) lists the 6 garments the catalogue sells that no set draws yet: suit, dress shirt, shoes, T-shirt, wig, sunglasses.
+
+**The licensed dealer:**
+- **Permit gate.** A shop with `permit` (narrative's `guns` type, i.e. Wexler Sporting Arms) sells firearms and ammunition only to a lead holding `flag.gun_permit.<lead>`; melee weapons are not gated.
+- **Getting a permit.** `applyForPermit()` costs $20 and is decided in 14 game days. It's refused with an arrest on the record in the last 90 days (narrative's licence-desk line). The desk speaks through `barks.permit_desk` on each notice. `permitStatus()` reports none, pending, held or refused.
+- **The trade-off.** List price with a permit, or the fence's markup without one: legal and slow against fast and dear.
+
+**Car work** (`Ownership.mods`; facade `carModsView`, `installMod`, `carEffects`, `addCarMods`):
+- **Jobs.** One job per slot on your own car: tune-up $45, heavy-duty suspension $90, reinforced bumpers $120. These are placeholders until vehicles sends its ids.
+- **Effects.** Multipliers (`accel`, `topSpeed`, `handling`, `crashDamage`) for the engine's vehicle model to apply. Gameplay sells, stores (in the owned-car record, so saves keep them) and reports them.
+- **Respray.** The body-shop respray from the economy pass sits alongside.
+
+**Vehicles' catalogue (4d123f1), integrated:**
+- **The 13 jobs.** Ownership sells vehicles' 13 ids (rebuiltV8, policeEngine, fourBarrel, hdSuspension, policeBrakes, radialTyres, tintedGlass, hiddenCompartment, cbRadio, vinylRoof, magWheels, whitewallSwap, plateSwap) at the middle of their 1974 brackets ($85–$1,000), one per slot.
+- **Physics** is vehicles': the engine calls `vehicle.installMod(id)` for each id in `g.installedMods(car)`.
+- **What gameplay applies:**
+  - **Tinted glass:** witnesses can't describe the occupants (`observe` drops sex, face, clothes, hat and gun when the car is tinted).
+  - **A plate swap** re-plates the car, so old reports stop matching the plate.
+  - **A vinyl roof, mag wheels, whitewalls and a CB antenna** are car features a witness can remember and police match (a new `vfeature` weight).
+  - **A CB** lets you hear the police band (`hearsPoliceBand()`).
+- **Vehicles' description is the truth.** `g.setVehicleDescription(car, vehicle.description())` replaces gameplay's stand-in words after a garage visit or at spawn.
+- **A bug fixed along the way:** the player's appearance now reads the car's live record, so a respray or garage change reaches witnesses without getting out and back in. Before this, the look was a snapshot taken when you got in.
+- **Not yet used:** the hidden compartment waits for a police car search; today trunks are searched only for bodies.
+
+**Tests:** `shop_flow.test.ts` (5) runs on narrative's real content through the adapter: pieces from the strings, buy/try/wear and a save round trip, tailoring and the goods list, slot rules, and the permit. Plus `cars.test.ts` for car work.
+
+**vs GTA V / VI / RDR2:**
+- **Clothing.** GTA V and RDR2 sell pieces you mix, with try-on in the store. Ours does the same, and each look also changes what witnesses say: a wig and dark glasses are a disguise, a coat hides a gun, and a change clears the description on file.
+- **Tailoring.** The 3-day order is RDR2-like (its tailor-made catalogue).
+- **Guns.** GTA's Ammu-Nation sells to anyone; RDR2's gunsmiths don't care either. Ours puts the period's permit law in the way, with the fence as the illegal fast route.
+- **Cars.** GTA V's car mods are a deep sink (Los Santos Customs). Ours has the frame and three jobs, waiting on vehicles' list.
+
+## Luxury goods and the home ladder (narrative content/luxury.json, 2026-12-02)
+
+`economy/luxury.ts` parses narrative's file (prices in dollars, rent strings such as "$45 a week" or "$2,100 equity share"). The facade sells the goods and runs the ladder: `loadLuxury`, `luxuryView(seller?)`, `buyLuxury(id, colour?)`, `ownsLux`, `wearingLux`, `homeLadder`, `moveIn(home, 'rent' | 'buy', garage?)`.
+
+**Goods:**
+- **Outfit goods** are clothing pieces at their seller (shop id `shop.lux.<seller>`): the bespoke suits, the camel and leather coats, the custom shoes, the panama. They have narrative's colours and tailoring days, and are bought, collected and worn through the clothing flow.
+- **Everything else** (accessories, home, tools, gifts, experiences) is owned per lead.
+- **Flags.** Every purchase sets the flag `<id>.<lead>` (e.g. `lux.watch_steel.char.teddy_arce`) for narrative's runtime, the UI and audio.
+
+**Perks wired to gameplay's systems (measured or tested):**
+
+| good | perk | where |
+|---|---|---|
+| lux.shoes_custom (worn) | +10% sprint | stamina drain ×1/1.1 (test: time to exhaustion goes up by more than 5%) |
+| lux.suit_summer (worn) | no heat stain | concealment's `heatLook` is off |
+| lux.hat_panama (worn) | the heat bites less | stamina reads 5°F cooler |
+| lux.pinkie_ring (owned) | intimidation +1 in collections | the collections fail chance ×0.7 (test: fewer failures over 400 tries) |
+
+**Perks left to other streams via the flag:**
+- **Narrative:** suit_abramowitz's respect line, coat_camel in M24, cufflinks, the typewriter in M27, the gifts and the dinner.
+- **UI:** watch_steel's minutes on the clock, watch_gold's engraving.
+- **Audio:** coat_leather (no wet barks).
+- **Engine:** camera_pro's framing.
+- **No system yet:** luggage needs a carry-capacity system, hifi needs a mood system.
+- **Not modelled:** the fur's $900 wholesale price from Nick's vault (one price per good for now).
+
+**The home ladder** (all 6 homes taken):
+- **Opening.** Each home opens by the story. The default check reads the flags `done:<mission>` and `act.<n>`; the mission runtime can replace `homeRequirementMet`.
+- **Renting or buying.** Renting pays the first week or month up front, then rent is charged at each period's start from cash, then savings. Buying pays the price and no rent.
+- **Garages.** The garage option adds its monthly price; the Murray Hill townhouse's is included.
+- **Stash.** It holds `stash` kinds of thing (`Inventory.stashCap`), and you can't move into a smaller one with more than fits.
+- **Eviction.** Two missed periods and the lock is changed (`evicted` notice).
+- **Saves** keep the tenancy, the stash cap and the goods.
+
+**Depth, rerun with the goods and homes in the catalogue:**
+- **The $100–$1,000 band** went from 9 items to 30.
+- **Coverage.** At hour 10 each lead can afford 47–49 of 50–52 personal goods, and the next want is a $7.8k showroom car.
+- **Rent.** It's the first recurring cost that scales with the player's choices.
+
+**vs GTA V / VI / RDR2:**
+- **GTA V's safehouses** are bought outright, with no rent, and its jewellery and accessories are cosmetic.
+- **RDR2's** goods are mostly cosmetic or camp upgrades.
+- **Ours.** Rent can evict you, the stash size is a choice with weight (what's safe from a death or an arrest), and a third of the goods change how the systems treat you.
+
+## Brands (NAMING.md, 2026-12-02)
+Places keep their real names; every company, product or trade name is a ~75% parody from narrative's coming `content/brands.json`. Gameplay invents no brand strings of its own: `data/brands.ts` reads the table (an array or `{brands}`; entries `{id?, parody|name, real?, kind?, joke?, similarity?, ids|appliesTo}`) and `g.loadBrands(json)` renames by gameplay id:
+- shops by id or place (`at`), items, weapons, and luxury sellers and goods (`luxuryView`);
+- copy-on-rename, so one game's table never renames another's defaults;
+- a similarity outside 0.6–0.85 is warned (NAMING.md: never ~95%);
+- `g.displayName(id, fallback)` for anything else the UI shows (vendor brands, receipts).
+
+Every purchase (shop item, clothing piece, luxury good) emits `notice {kind: 'receipt', receipt: {shopName, lines, total, day, minutes}}` with the parody shop name, for the UI to print.
+
+**The real file** (narrative 591f38b, 99 entries with gameplay `ids`) is applied:
+- Stores take their brand name in full (Baxter Lowe's menswear shows as Mercy's).
+- A product keeps its model name: a maker's brand swaps only the maker inside it, so originals such as Hartwell keep their names.
+- Originals (`similarity: null`) are not warned.
+
+Luxury seller ids fold counters into their store: Ludwick Opticians' watch and camera counters become `shop.lux.ludwick_opticians`, and Kallis's jewellery case becomes `shop.lux.kallis_fur_salon`. A good may carry an explicit `sellerId`. Narrative 433c97d set it for the last three, so all 12 luxury sellers now resolve to a brand (the cobbler is Tomasic Custom Shoes).
+
+## Feel benches: melee, cover, vehicle theft (2026-12-02)
+
+Three headless benches, each against the reference feel. Reports: `docs/gameplay_melee_report.json`, `docs/gameplay_cover_report.json`, `docs/gameplay_carjack_report.json` (tools/gameplay/meleeBench.ts, coverBench.ts, carjackBench.ts).
+
+**Melee:**
+- **What changed.**
+  - A light-punch string: in rhythm, the second punch winds up 15% faster, and the third is a finisher (×1.6 damage, ×2 poise, a push that can slam). The hit event's `combo` gives the step.
+  - Heavies slam into what's behind as well as kicks.
+  - Hit events now carry `dir` (direction of travel) and `heavy` for characters' `Character.hit(region, {from, heavy})`; ballistic hits are heavy at ≥ 40 damage.
+- **Putting down a 90 hp brawler with fists:** 8–9 blows in 2.2–3.1 s (Delphine fastest, Nick slowest). Two or three of those are finishers when you keep pressing.
+  - Mashing chains the combo as well as timed presses do: a press is accepted from 60% through the recovery, inside the combo window. That's GTA V's mash-friendliness on a phone, less timing-driven than RDR2.
+  - Waiting for a full idle beat is about 20% slower.
+- **NPC telegraphs:** light 0.38 s, kick 0.51 s, heavy 0.70 s.
+  - A phone player reacting at 0.30 ± 0.08 s parries a light 53–80% of the time (Nick to Delphine) and blocks it 85%.
+  - A heavy can't be parried on reaction: the press comes too early, and a heavy breaks a block. Its answer is the dodge, or a timed parry off the windup ring.
+  - RDR2 telegraphs its big swings the same way.
+- **Slams:** a kick drives someone into a wall up to 1.4 m behind them; a heavy or the finisher up to about 1.1 m.
+
+**Cover:**
+- **What changed.**
+  - The snap reads the nearest alerted threat and prefers the side that shields you, with the reach raised to 3.2 m.
+  - `coverSlide(±1)` moves along a face and round the corner onto the next face.
+  - `coverSwapTarget(dir)` picks cover to cover: another object within 10 m in a 45° cone, never one that's open to the threat. `takeCoverAt(id)` takes it on arrival.
+  - `coverState()` gives characters' `setCover` the height and side.
+- **The shielded-snap rate went from 37% to 74%.** On a street of two cars, a newsstand, a mailbox and a stoop, with a gunman at random 10–25 m, landing on the side that shields you rose from 37% (stick only) to 74% (threat-aware). The rest are spots where nothing within reach shields you from that angle.
+- **Sliding** covers a car's whole long side (5 points, 3.6 m) and rounds the corner.
+- **Cover to cover** finds a target 99% of the time, all of them shielded, with a median dash of 5 m (GTA V's cover-to-cover is the reference).
+
+**Vehicle theft:**
+- **What changed.**
+  - A carjacked driver's reaction now depends on your gun, the driver's nerve (sim's ped nerve) and the lead's menace (Nick).
+  - A new `comply` reaction: hands up and out, then a witness.
+  - A `fight` really starts a brawl (`startBrawl`; it used to do nothing).
+  - A hot-wire retry after a stall takes half the time.
+  - The hot-wire's time is on the tuning panel.
+- **A locked parked car, to driving away** (slim jim at a phone player's timing, then the hot-wire):
+  - **Teddy:** 7.2 s; 4.9 s if he smashes the window, which is heard 40 m away against a slim jim's 4 m.
+  - **Nick:** 11.2 s, or 7.4 s smashing.
+  - **On a 92°F day,** the 90th percentile is 9.9 s for Teddy and 19.6 s for Nick (22.4 s before the half-time retry).
+  - GTA V's break-in plus hot-wire is a few seconds. Ours is deliberately slower, the 1974 tension of a dash without an immobiliser but with a stiff ignition. The device session should judge Nick's worst case on the panel.
+- **Carjacked drivers:**
+  - **At gunpoint:** they comply 36–57% of the time and fight 2–11%.
+  - **Against bare hands:** a timid driver fights 13–18% of the time, a nervy one 41–46%.
+  - GTA V drivers mostly bolt or get dragged out, and sometimes swing. Ours adds the hands-up witness, who reports once you're gone.
+
+**Requests out:**
+- **Sim:** a `hands_up` act for `pedAct` (the complying driver).
+- **Characters:** `hit()` can take gameplay's `dir` and `heavy` as they are.
+- **UI:** `combo` for the punch-string feedback.
+- **Engine:** run the player to `coverSwapTarget`, then call `takeCoverAt`.
+
+## Mission-design audit: all 32 missions against GTA V's mission craft (2026-12-02)
+
+`tools/gameplay/missionAudit.ts` reads narrative's 32 mission files (claude/sharp-maxwell-jnb6hr) and writes `docs/gameplay_mission_audit.json` and the per-mission table `docs/gameplay_mission_audit.md`.
+
+**The duration model (an estimate, stated plainly):**
+- **Fights** keep their benched length: about a minute plus 20 s per target for a firefight, under a minute for a brawl.
+- **Everything else** (travel, tails, dialogue) is scaled so each mission sums to narrative's own `durationMin`.
+- **Branches** (`if`) count once.
+- **Replay** is counted only where you can actually fail: a fight, a chase, a tail, a getaway, a sneak, or an escort with something to protect. A walk-and-talk doesn't count. The figure is from the checkpoint to the end of the failing objective, including the drive before it that you'd repeat.
+- **Calibration.** Until the device session times real players, read the minutes as relative, not exact.
+
+**Findings:**
+
+| | act 1 | act 2 | act 3 |
+|---|---|---|---|
+| missions | 9 | 12 | 11 |
+| mean worst replay (min) | 2.8 | 4.0 | 1.9 |
+| over the 2-minute target | 5 | 8 | 4 |
+| mean difficulty | 2.7 | 2.9 | 2.8 |
+
+1. **Checkpoints: 17 of 32 missions make you replay more than 2 minutes after a fail.**
+   - **Nearly all the worst cases are one long failable objective:** Lunch Counter's 7-minute tail, Cold Storage's brownout getaway, Surcharge's three tails, and the long chases in Five AM, Margin Call and Partners Meeting. GTA V puts a checkpoint mid-tail and mid-getaway.
+   - **Fix (content):** a `checkpointAfterMarker` on each listed objective. The table names them.
+   - **Fix (runtime, engine):** a mission runtime that saves a mid-objective checkpoint every ~90 s of a follow, chase, escort or getaway (target position, elapsed time, heat) would cover the rest without content edits.
+   - **Skipping on retry:** skipping already-heard dialogue on a retry (GTA V's rule) saves little here, 0.1–0.3 min on average. The cost is in the playing, not the talking.
+2. **Fail states: 6 gaps.**
+   - **Chases that can't be lost:** Hack o6b, Margin Call o4b and Partners Meeting o5b have no `target_lost`; Five AM's race has no outcome for losing.
+   - **A tail that must stay unseen** has no consequence for being seen (Independence Day o6).
+   - **A `spotted` fail with nothing marked as the sneak** (Contact Sheet, Contact Prints, Carbon Copy): the runtime can't know when being seen counts. Contact Sheet's tails o3 and o6 need `avoidSpottedM`.
+3. **The difficulty curve is flat by act** (2.7 → 2.9 → 2.8), with peaks in the right places:
+   - the Act 1 finale (Independence Day, 7.2);
+   - the midpoint set piece (Cold Storage, 7.5);
+   - Fire Watch;
+   - the finale (Labor Day).
+   GTA V's acts escalate their baseline as well as their peaks. Here several Act 3 missions have nothing to fail (The Car, Closing, Rewiring). That's a story choice, but it means Act 3's non-finale missions are easier than Act 1's.
+   - **The one early spike** is Contact Sheet (#5: two tails, two photos and an evade, 5.4 against 2.0 for the three before it). Consider making one of its tails generous.
+4. **Phone clarity: clean.** Every objective line is 42 characters or fewer, and travel lines name the place.
+5. **Verb use across the 32:**
+   - **Overused:** melee 11 (a third of the story).
+   - **Light:** firefight 6, tails 6, photo 7, chase 5, evade 5, stealth 4, cover 4.
+   - **Used once:** race (Five AM) and getaway (Cold Storage).
+   - **Broken promise:** Five AM's variety note promises a brawl that no objective has.
+   - GTA V's variety is in mixing a mission's verbs. Moving two of the eleven brawls to a getaway or a race in Act 2 or 3 (both systems are built and benched) would spread the variety.
+
+**Mid-objective checkpoints, built (oversight's call):** `missions/runtime.ts` RetryState is a pure, tested helper, with the facade wrappers `midCheckpoint`, `retryFromMid`, `dialogueHeard` and `skipDialogue` (engine request 20).
+- **When it saves:** every 90 s of a tail, chase, escort, evade or getaway, when it's safe (target within 80% of the leash, hp ≥ 30%).
+- **What it saves:** the player and target pose, the heat, the elapsed time and gameplay's whole state.
+- **Skip-on-retry:** it remembers heard lines.
+- **Effect (the audit's auto column):** missions replaying more than 2 min after a fail drop from **17 to 9**. Mean worst replay goes 2.8 → 2.2 in Act 1, 4.0 → 1.7 in Act 2, and 1.9 → 1.6 in Act 3.
+- **What's left:** the 9 remaining are a drive followed by a fight, which needs a scripted checkpoint before the fight.
+
+**Narrative's fixes applied (42f6f41), re-audited:**
+- **Checkpoints:** narrative added scripted mid-checkpoints, and gameplay's runtime honours them (`midCheckpoint` with `progress`). With the 90 s auto-checkpoints as well, only **2 of 32** missions still replay more than 2 minutes: five_am, whose new conditional brawl o2d needs a checkpoint, and cold_storage at 2.3 min. That's down from 17.
+- **Fail states:** all six gaps closed:
+  - chase outcomes via `chaseOutcome`, including inverted chases with a `caught` fail;
+  - grace spots in stealth;
+  - `avoidSpottedM` marked on the sneaks;
+  - Five AM's lost race unlocks the brawl instead of failing.
+- **Verbs:** melee 11 → 10, race 1 → 2, getaway 1 → 3.
+- **Act 3 baseline:** still at Act 1's level. Narrative kept The Car, Closing and Rewiring as breathers by choice; the raises I suggested for the other Act 3 missions are with narrative.
+
+**Narrative's second round (be5e3c2), re-audited:**
+- **Checkpoints** before every fight a drive or tail leads into.
+- **Act 3 raised:**
+  - harder getaways (The Address, Flip);
+  - armed crews (Exposure, Lease, Shoebox);
+  - two waves in The March;
+  - a 90 s window in The Car.
+- **The curve now rises where it should.** Leaving out narrative's deliberate breathers (Yes, Rewiring, Closing), mean difficulty is 3.5 in Act 1, 3.3 in Act 2 and 4.4 in Act 3.
+- **Replays:** 3 missions still replay more than 2 min with the automatic checkpoints. five_am (the conditional brawl o2d after the race) and the_car (the new timed run, o3) each need a checkpoint at that objective; cold_storage is at 2.3.
+- **Fail-state gaps:** 0.
+
+**Asks out (the first round):**
+- **Narrative:**
+  - the scripted checkpoints before fights (surcharge, contact_sheet, the_club, tax_day, cold_storage, shoebox, flip, fire_watch, the_ledger);
+  - the six fail-state gaps;
+  - Five AM's brawl;
+  - optionally, one Act 2 or 3 mission per act trading a brawl for a getaway or race;
+  - an Act 3 difficulty floor.
+- **Engine:**
+  - automatic mid-objective checkpoints (follow, chase, escort, getaway) every ~90 s;
+  - skip seen dialogue on retry.
+
+## Vehicle combat and 1974 pursuit (2026-12-02)
+
+Bench: `tools/gameplay/vehicleBench.ts` writes `docs/gameplay_vehicle_report.json`. Tests: `vehicle_combat.test.ts` (4).
+
+**Drive-by by seat** (`driveByArc`):
+- **The arcs.** A 1974 car is left-hand drive. Each seat shoots out of its own side at 30°–150° off the nose. Across the car (the driver out of the passenger window, or the reverse) it's only 65°–115°, with spread ×1.5. Nothing goes through the windscreen or out of the back.
+- **Touch lock-on** only picks what the window can reach.
+- **Hit chances, one round on a man, aiming** (service revolver; the SMG is a little worse per round):
+
+| | 8 m | 15 m | 25 m |
+|---|---|---|---|
+| own side, parked | 100% | 50% | 17–20% |
+| own side, 12 m/s | 25% | 7% | 3% |
+| across the car, parked | 77% | 22% | 7–9% |
+| across the car, 12 m/s | 11% | 3% | 1% |
+
+Shooting on the move is a spray, as in GTA V. The place for it is close and slow, or the passenger's job.
+
+**The passenger gunner** (`setGunner`, `gunnerTarget`):
+- **How it works.** A companion riding with you fires in bursts of three (a 0.9 s pause, 0.8 s to settle on a new target), out of the passenger side only. At a car he aims for the tyres; at a person, the chest. Rounds go through ballistics, so tyres, the engine block and bodies all count, and the crimes are his.
+- **Measured, time to the first tyre** on a car beside you (single runs, the target not moving itself):
+  - parked or close: about 1 s at any skill;
+  - at 12 m/s and 15 m: 0.8–1.3 s;
+  - at 12 m/s and 25 m: 6.3 s for skill 0.6–0.9, 17 s for skill 0.4.
+- GTA V's story partners disable a car in a few seconds; ours lands there at chase range.
+
+**Engine block:** rounds into a car's engine block emit `notice {kind: 'engineHit', vehicleId, damage, shooter}` for vehicles' damage model (steam, then a dead engine). Tyres were already `tyreShot`.
+
+**Rams** (`carCollision` → `ramOutcome`):
+- **PIT:** into the target's rear quarter at 10°–50° off its line, closing at 3 m/s or more, with the target doing 8 m/s or more. It spins and stalls 3 s.
+- **T-bone:** into the side, closing at 9 m/s or more. A 6 s stall.
+- **Shunt:** square from behind, closing at 6 m/s or more. No spin.
+- A takedown involving the player is a `takedown` notice, and ramming a police car is assault on an officer.
+
+**1974 pursuit:**
+- **No helicopters at any tier**, not even for a dead cop. The top tier is now four sector cars and three roadblocks; officer-down keeps its surge without the helicopter.
+- **Ramming.** On a violent case (sector-car heat and up) with the suspect driving fast, the second car's role becomes `ram` instead of tailing. The sim drives a `ram` goal once it sets `supportsRam`; until then it falls back to boxing in. Cutoff cars still run for the corners ahead, and roadblock units close them at tier 4 and up.
+
+**vs GTA V / VI / RDR2:**
+- **Drive-by seats:** GTA V limits drive-bys by seat the same way; RDR2 has wagon-seat shooting.
+- **Partner shooting:** GTA V's story chases put the partner on the gun, as ours does. Ours aims for tyres, so a chase can end with the car stopped, not just with a body count.
+- **No helicopters** is the period, and it moves the escalation onto the street: more radio cars, closed corners and rams. GTA V's PIT is the model for the ram.
+
+**Asks out:**
+- **Vehicles:** apply `engineHit` and `tyreShot`; report car-on-car contacts to `g.carCollision` (contact zone on the target, closing speed, heading difference, target speed).
+- **Sim:** a `ram` goal (set `supportsRam`).
+- **Engine:** the passenger seat in `setContext({vehicle: {…, seat}})`; story chases call `setGunner` and `gunnerTarget`.
 
 ## Decisions (and why)
 
@@ -542,3 +1205,80 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
   - the clean bench meets budgets with margin;
   - rare single-frame spikes (JIT/GC) are unexplained beyond that;
   - there's no phone measurement yet.
+
+## Live smoke of the real game, and street furniture (2026-12-02)
+- **The smoke.** Engine build 2eed931d, run headless by `tools/gameplay/liveSmoke.cjs`; report in `docs/gameplay_live_smoke.md`.
+  - The biggest find: the police were dead in the real game. Witnesses saw crimes but had no call box to run to.
+  - Fixed on gameplay's side: `loadNarrativeContent` reads `data/furniture.json`, and `Gameplay` binds it on its first update (`props/furniture.ts`, `bindFurniture`, `removeProp`).
+  - Call boxes and payphones (410) are report points city-wide. Breakable props and cover stream in within 150 m and drop past 210 m.
+  - Live: a report at ≤15 s, units at 30–45 s. Tests: `furniture.test.ts` (3). 272 pass in all.
+- **Still dead in the real game:** death and arrest (no hospital, custody or retry), shop screens, receipts, the lead-switch cash, the tuning panel, prop damage visuals, heavy melee and cover slide, and traffic cars. All are filed as engine request #23 with the exact calls.
+- **vs GTA V / RDR2:** both cut to the hospital or the station with the bill. Ours does the accounting but not the presentation until #23.1.
+
+## Touch ergonomics on an iPhone 17 Pro (2026-12-02)
+- **The measurement.** `tools/gameplay/touchErgo.cjs` measures the live TouchLayout per state, with sizes in pt and mm, thumb reach from a grip model, the safe areas, overlaps, and HUD collisions. Report: `docs/gameplay_touch_ergo.md`; diagrams: `docs/touch_ergo/`.
+- **Blocker, sent to UI:** the context, weapon and drive-by buttons never appear on touch. `TouchLayout.ts:61` reads `host.touch` before gameplay exists, so a phone player can't talk, open doors or get into a car.
+- **Worst ergonomics:**
+  - Exit sits 3 pt above the slide-up gas pedal, and the hand brake 12 pt above the brake.
+  - The district card covers the action cluster.
+  - The full-screen button is 36 pt and the reason every state is over the brief's six elements.
+- **What holds:**
+  - stable positions;
+  - no overlaps;
+  - everything inside the safe areas;
+  - primary buttons within 36 mm of the thumb.
+
+## First-hour onboarding: the audit, combat objectives played, disarm, first-need teaching (2026-12-02)
+- **The audit** is `docs/gameplay_onboarding_audit.md`: a verb table against GTA V's and RDR2's openings, with fixes sent to narrative, UI and engine. The headline: on a phone the first hour can't teach anything today:
+  - there is no help layer on touch;
+  - the engine auto-completes combat and photo objectives;
+  - disarm, crouch and photo don't exist on touch.
+- **Combat objectives** (`missions/combat.ts`; facade `beginCombatObjective(o, anchor, yaw)`, `combatObjectiveState()`, `endCombatObjective()`). One of narrative's objectives becomes spawned fighters:
+  - modes melee, takedown, firefight, survive and defend;
+  - waves;
+  - `protect`;
+  - the player gets the objective's `weapons`.
+  - Archetypes for the 10 named in the missions live in a gameplay table until narrative's data carries them.
+- **Takedown (M1's stick-up):**
+  - The gunman holds you up: gun on you, no shot, until you hit him, he's hit, or you draw.
+  - A heavy blow or a counter **disarms** him. The gun lands a metre off, and he's left with his fists, shaken.
+  - The gun is picked up through the context button, then `loot()`.
+- **Teaching** (`meta/teach.ts`): `teach {verb}` once at the first need, `taught {verb}` once at the first use, persisted in the save.
+  - Verbs: sprint (after 20 m walked), alt_talk, melee, heavy (after two light blows land), disarm, lock_on, cover, drive, witness (a witness heading for a box), heat, crouch, pick_up.
+  - UI's help cards read them.
+- **Tests:** `combat_objective.test.ts` (6). 278 pass in all.
+- **vs GTA V / RDR2:**
+  - Both teach at the moment of need and hold the box until the verb is done. `teach` and `taught` give UI exactly that pair.
+  - RDR2 has disarm; GTA V doesn't. Ours fits the period: a 1974 stick-up is a gun at arm's length, so the lesson is to close the distance and take it.
+
+## Pursuit bench on sim's wrong-way runs (sim 4005aaf vs 1e294c7), 2026-12-02
+- **Setup:** `tools/gameplay/pursuitHeadless.ts`, 6 chases × 4 min per seed (1974 and 7). Each run is the real sim on the real lane graph, with gameplay's pursuit roles, a kinematic stolen car at 13 m/s and 4 radio cars. Reports: `docs/pursuit/`.
+- **Bench fixes:** a dead-end lane no longer crashes a run (the car continues on the nearest lane starting within 40 m). New metrics: mean tail (the nearest unit during a pursuit) and wrong-way runs.
+
+| Sim | Seed | Mean tail | Wrong-way runs | Seen share | Intercepts | Got away (median) |
+|---|---|---|---|---|---|---|
+| before (1e294c7) | 1974 | 89 m | 0 | 0.22 | 15 | 5/6 (56 s) |
+| wrong-way (4005aaf) | 1974 | 89 m | 1 | 0.22 | 15 | 5/6 (56 s) |
+| before | 7 | 96 m | 0 | 0.16 | 9 | 5/6 (56 s) |
+| wrong-way | 7 | 96 m | 0 | 0.16 | 9 | 5/6 (56 s) |
+
+- **Result: no measurable change on real streets** (1 run in 12 chases; role counts identical). Sim's own bench showed 312 → 282 m with a target that ignores lights.
+- **Why, from the data:**
+  - Contraflow is only considered in `mode === 'pursue'`. Gameplay sends `pursue` only to tails, and chases go to `search` quickly (median getaway 56 s).
+  - The cutoff cars race to corners with `goto urgent` and the siren on. There, a one-block wrong-way run pays most, and it's excluded.
+  - Cutoff time was 4,081 role-frames against 4,337 for tails on seed 1974, so it isn't a small share.
+- **Ask to sim:** consider contraflow for `goto` with `urgent` and the siren on (the cutoff role), and for `boxIn`.
+
+## Integration round: rams, witnesses on screen, narrative's fight stats (2026-12-02)
+- **Police rams** (sim 4a6ec45):
+  - `supportsRam` is on. The violent-case second car gets the sim's `ram` goal.
+  - The sim's `policeRam` contact runs through `carCollision`, so a PIT or a T-bone on the player's car is a takedown notice.
+  - Cutoff cars now ask the sim to park across the lanes on arrival (`goto {block: true}`).
+- **Witnesses for UI:**
+  - `g.witnessMarks()` lists each man heading to report you (or on the phone), where he is, and the box, payphone or radio car he's heading for.
+  - Closing on one, the context button offers **Lean on him** (intimidate); held, **Pay him off, $20**. These are narrative M1 o7b's verbs.
+- **Fight stats from narrative:** the content loader reads `content/npc_archetypes/*.json`, and each archetype's `combat` block {weapon, hp, nerve, surrender} wins over gameplay's table.
+  - Weapon items resolve through the registry.
+  - Nerve sets bravery.
+  - `surrender: false` means he runs at the end of his nerve; he never puts his hands up.
+- **Tests:** `witness_ui.test.ts` (2), plus one each in combat_objective and simAdapter. 283 pass in all.

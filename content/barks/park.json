@@ -62,6 +62,73 @@
       "context": "idle",
       "emotion": "friendly",
       "text": "Pigeons know me. Pigeons are good people."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "easy",
+      "text": "Hey, friend. You again. Bench is free, the pigeons aren't."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "grateful",
+      "text": "You chased those punks off my bench. I owe you a sandwich.",
+      "recall": "helped"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "grumbling",
+      "text": "Find your own bench. This one's spoken for since Eisenhower."
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Not here, not in the park! People sleep here!",
+      "recall": "violence"
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Sit down, friend. The bench forgives."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Go apologise to the pigeons."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You yelled at me last week. Pigeons have better manners.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Go on, insult an old man again. Big man.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Sit, sit. Old men don't hold grudges. Too tiring.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "You want trouble with an old man? Come here, then.",
+      "grudge": 3,
+      "recall": "insulted"
     }
-  ]
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

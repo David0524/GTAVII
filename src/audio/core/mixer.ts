@@ -30,7 +30,9 @@ export class Mixer {
   private duckRadio: AudioWorkletNode; private duckAmb: AudioWorkletNode;
   private extFilter: BiquadFilterNode; private extGain: GainNode;
   /** HDR window: world bed and radio dip after loud events (gunfire) so they stay loud without raising the integrated level. */
-  private hdrAmb: GainNode; private hdrRadio: GainNode; private hdrUntil = 0; private hdrDepth = 0;
+  private hdrAmb: GainNode; private hdrRadio: GainNode;
+  /** Room tone input: joins the ambience after the exterior filter (the room you're in isn't 'outside'). */
+  readonly roomIn: GainNode; private roomVol: GainNode; private hdrUntil = 0; private hdrDepth = 0;
   private reverbIn: GainNode; private early: AudioWorkletNode; private fdn: AudioWorkletNode; private reverbOut: GainNode;
   readonly output: AudioNode;
   private nodes: AudioNode[] = [];
@@ -54,7 +56,7 @@ export class Mixer {
     this.duckRadio = duck(-11); this.duckAmb = duck(-5);
     this.duckRadio.port.onmessage = (e) => { this.stats.duckRadioDb = e.data; };
     this.extFilter = ctx.createBiquadFilter(); this.extFilter.type = 'lowpass'; this.extFilter.frequency.value = 20000; this.extFilter.Q.value = 0.5; this.nodes.push(this.extFilter);
-    this.extGain = g(); this.hdrAmb = g(); this.hdrRadio = g();
+    this.extGain = g(); this.hdrAmb = g(); this.hdrRadio = g(); this.roomIn = g(); this.roomVol = g();
 
     for (const b of BUSES) {
       this.busIn[b] = g(); this.busVol[b] = g(); this.sendIn[b] = g(); this.sendVol[b] = g();
@@ -64,6 +66,7 @@ export class Mixer {
       else this.busVol[b].connect(this.masterSum);
       this.sendIn[b].connect(this.sendVol[b]);
     }
+    this.roomIn.connect(this.roomVol).connect(this.hdrAmb);
     this.busVol.dialogue.connect(this.duckRadio, 0, 1);
     this.busVol.dialogue.connect(this.duckAmb, 0, 1);
     this.dialogueUnkeyed = g(); this.dialogueUnkeyedVol = g();
@@ -101,6 +104,7 @@ export class Mixer {
     const set = (p: AudioParam) => { if (t < 0.05) p.value = gv; else p.setTargetAtTime(gv, t, 0.03); };
     if (bus === 'master') { set(this.masterVol.gain); return; }
     set(this.busVol[bus].gain); set(this.sendVol[bus].gain);
+    if (bus === 'ambience') set(this.roomVol.gain);
     if (bus === 'dialogue') set(this.dialogueUnkeyedVol.gain);
   }
 

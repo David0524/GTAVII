@@ -157,6 +157,90 @@
       "context": "rain",
       "emotion": "annoyed",
       "text": "Wipers broke. I'm driving by memory."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "easy",
+      "text": "Hey, Mac! Where to? Not Brooklyn, I'm begging you."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "warm",
+      "text": "You! You pushed my hack out of the intersection. Half fare, today only.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "angry",
+      "text": "You! You stiffed me on Eighth! Get outta my cab!",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "angry",
+      "text": "Off my fender! What, you want to ride on the hood?"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "angry",
+      "text": "You're the maniac from the shooting. I seen you. Keep walking.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Take the cab, take the cab! I got no meter money, I swear!",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Whoa, whoa, easy! I'm just a hack! I don't see nothing!"
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Forget it. Everybody's crazy in July."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Sorry? Tell it to my fender."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You. The wise guy from Thursday. Find another cab.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Say it again, big mouth. I'm all ears today.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Ah, forget it. Life's too short and the meter's running.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "You again? Out of my face before I get out of this cab.",
+      "grudge": 3,
+      "recall": "insulted"
     }
-  ]
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

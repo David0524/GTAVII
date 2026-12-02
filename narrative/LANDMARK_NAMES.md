@@ -1,5 +1,8 @@
 # Landmark names: sound-alike renames (DECIDED 26 Nov 2026: oversight set, see content/landmarks.json)
 
+> **SUPERSEDED 2 Dec 2026.** User decision (via oversight, verbatim): "As far as names, keep iconic places. Empire State Building, Chelsea Hotel, Flatiron are all fine. I'm just more worried about brands. Look at how GTA renames brands. It's a COMPLETE rip off. They are like 75% similar, not 95%." Places now keep their real names (Empire State Building, Madison Square Garden, Hotel Pennsylvania, Hotel Chelsea, World Trade Center: `keepReal` in content/landmarks.json). Brand-named buildings keep ~75% parodies (Lacy's, Pan Amity, Chrysalis, Metropolitan Lifeline, New York Lifelong, Amalgamated). All brand names live in content/brands.json. The text below is history.
+
+
 **User decision (relayed by oversight, verbatim):** "Rename but that's a silly rename. They should be kinda similar to the actual name. Look how GTA does it."
 
 **Rules applied:**
@@ -99,3 +102,37 @@ Added after the UI chat found it among the world.json heroes. In 1974 it was the
 | **Hotel Shelley** | A poet pun for the writers' hotel, with the Chel/Shel sound. | **Collision:** an operating *Hotel Shelley* exists in Miami Beach (Art Deco, Collins Ave). Same service class, so not recommended. |
 
 Avoid *The Chelsean*, an operating hotel at 160 W 25th St.
+
+---
+
+## 9. The Pan Am Building (200 Park Ave, over Grand Central): DECIDED as Pan Amity ("Pan Amity World Airways"), 27 Nov 2026
+The tower carries the airline's name on its roof, so the airline needs a sound-alike name. Grand Central stays a plain place name.
+
+| Option | Why | Search (exact phrase, Nov 2026) |
+|---|---|---|
+| ★ **Pan Amity** ("Pan Amity World Airways") | The same pattern as Lacy's: the real name's sound with an extra real word, and a jet-age goodwill pun ("amity"). Instantly evocative and clearly not the original. | Clear: no airline found. |
+| **Pan Global** | Plain and believable. | Clear for "Pan Global Airways/Airlines". Note that "Global Airlines" (UK, 2021) and "TransGlobal Airways" exist; that's a crowded word, so it's the weaker option. |
+| **Pan Atlantica** | Period glamour, and it suggests the transatlantic routes. | Clear: no airline found. |
+
+**Emblem brief:** a globe drawn as crossed curved meridian bands, with one swept wing crossing it diagonally, in deep sky blue and white. It's jet-age, and it's never a plain banded sphere like the real mark.
+
+## 10. The Times Square tower (1974: Allied Chemical Tower)
+**Amalgamated Chemical Tower**, with "AMALGAMATED" at the crown and the news zipper running Daily Ticker headlines. The search found no "Amalgamated Dye & Chemical" company. The name is evocative of the 1974 owner but distinct from it.
+
+## Signage copy
+All landmark signage is in `content/landmarks.json` → `signage` (slot, text, note). Image prompts are in `assets/prompts/sources/landmarks.json`. **Pre-ship USPTO list additions:** Pan Amity (or the pick), Amalgamated Chemical Tower, plus the banner line "A WHOLE CITY BLOCK OF EVERYTHING".
+
+---
+
+## 11. The 1930 Art Deco tower at Lexington & 42nd: DECIDED as Chrysalis Building (oversight pick, 27 Nov 2026)
+
+| Option | Why | Search (exact phrase, Nov 2026) |
+|---|---|---|
+| ★ **Chrysalis Building** | The same pattern as Lacy's and the Empire Estate: the real name's sound swapped for a real word. A chrysalis is a shell something beautiful hatches from, which suits the crown. Instantly evocative and clearly different. | Clear: no building or company found. |
+| **Crestler Building** | Closer in sound, with "crest" for the crown. | Clear: no building or company of that exact name (only Crestline and Crest construction firms). |
+| **Chromecrest Building** | Descriptive: the stainless crown. The least punny and the least evocative. | Clear: no building of that name (a Chromer Building exists in Seattle). |
+
+**Also decided in the same message:**
+- **Grand Central**: keeps its real name. The display string is "Grand Central Terminal" in full and "Grand Central" as the short form and map label.
+- **Pershing Square**: a plain place name, kept like Herald Square.
+- **Pan Amity**: confirmed.

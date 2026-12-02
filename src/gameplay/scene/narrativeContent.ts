@@ -6,9 +6,11 @@
 import { adaptNarrative, type NarrativeFiles } from '../data/narrativeAdapter';
 import type { GameplayContent } from '../data/schema';
 
-const NAMES = ['ammo', 'consumables', 'weapons', 'keys', 'evidence', 'precincts', 'shops'] as const;
-const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json'], { import: 'default' });
+const NAMES = ['ammo', 'consumables', 'weapons', 'keys', 'evidence', 'precincts', 'shops', 'luxury', 'brands'] as const; // luxury/brands: engine request 19
+const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json', '/content/luxury.json', '/content/brands.json'], { import: 'default' });
 const snapshot = import.meta.glob('../tests/fixtures/narrative/*.json', { import: 'default' });
+/** narrative's archetypes (their `combat` blocks feed mission fights: missions/combat.ts) */
+const archetypeFiles = import.meta.glob('/content/npc_archetypes/*.json', { import: 'default' });
 
 export async function loadNarrativeContent(): Promise<{ content: GameplayContent & { vendors?: unknown }; source: 'content' | 'snapshot'; warnings: string[] }> {
   const useReal = Object.keys(real).length > 0;
@@ -25,5 +27,17 @@ export async function loadNarrativeContent(): Promise<{ content: GameplayContent
   // vendor menus and prices are narrative's (content/vendors.json); gameplay reads them as they are
   const vend = Object.entries(src).find(([p]) => p.endsWith('/vendors.json'));
   if (vend) content.vendors = await vend[1]();
+  // archetype combat blocks, by archetype id
+  { const arch: Record<string, unknown> = {};
+    await Promise.all(Object.values(archetypeFiles).map(async (load) => { const d = (await load()) as { id?: string; combat?: unknown }; if (d?.id && d.combat) arch[d.id] = d.combat; }));
+    if (Object.keys(arch).length) (content as unknown as { archetypes?: unknown }).archetypes = arch; }
+  // the city's street furniture (request 6): the pipeline's data file, the one the engine's StreetFurniture draws.
+  // Gameplay binds it on its first update (call boxes and payphones for witnesses, props and cover around the player).
+  try {
+    const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+    const r = await fetch(`${base}data/furniture.json`);
+    if (r.ok) (content as unknown as { furniture?: unknown }).furniture = ((await r.json()) as { items?: unknown }).items;
+    else warnings.push(`furniture.json: HTTP ${r.status}`);
+  } catch (e) { warnings.push(`furniture.json: ${String(e).slice(0, 80)}`); }
   return { content, source: useReal ? 'content' : 'snapshot', warnings };
 }

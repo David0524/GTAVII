@@ -6,7 +6,7 @@
       "id": "l1",
       "speaker": "char.delphine_moore",
       "emotion": "brisk",
-      "text": "One token. And a minute of your time, if anyone asks."
+      "text": "One token, thirty-five cents. And you never saw me, sugar. That part's free."
     },
     {
       "id": "l2",
@@ -30,7 +30,7 @@
       "id": "l5",
       "speaker": "char.delphine_moore",
       "emotion": "inner",
-      "text": "The old passage to Penn Station. Half the lights dead. Marcus says the rats own it."
+      "text": "Old passage to Penn. Half the lights dead. Marcus says the rats down here pay no rent."
     }
   ]
 }

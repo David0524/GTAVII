@@ -27,8 +27,8 @@
     {
       "id": "o3",
       "type": "goto",
-      "text": "Scout the target car, W 32nd",
-      "to": "W 32nd St & 8th Ave",
+      "text": "Scout the target car, W 33rd",
+      "to": "W 33rd St & 8th Ave",
       "radius": 20
     },
     {
@@ -51,7 +51,9 @@
     "o3"
   ],
   "rewards": {
-    "text": "$100–600 per car"
+    "text": "$100–600 per car",
+    "money": 6000,
+    "payNote": "BIG JOB: the full weekly list delivered in one night. Per car $100–600 on top."
   },
   "where": "The Dyer Avenue Dukes' garage, W 36th St & 9th Ave",
   "systems": [
@@ -61,5 +63,12 @@
   ],
   "mobile": "No precision driving; the garage door is a big target.",
   "rank": 14,
-  "slice": false
+  "slice": false,
+  "durationMin": 35,
+  "heat": 3,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "enter_interior",
+    "at": "interior.dukes_garage"
+  }
 }

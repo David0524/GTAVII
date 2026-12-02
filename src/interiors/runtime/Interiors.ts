@@ -8,7 +8,7 @@ import { placeModels, cellLights } from './models';
 import RAPIER from '../../shared/rapier';
 import { decodeIndex, unitDoor, facadeDoorRec, isCoreKind, type BuildingIdx, type DoorRec, type IndexFile, type UnitRec, type WireIndex } from '../indexFormat';
 import { KINDS, isOpen } from '../catalog';
-import type { BuiltInterior, MeshArrays, DoorOut } from '../spec';
+import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen } from '../spec';
 import type { WorkerReq, WorkerRes } from '../worker';
 import { createGlassMaterial, createInteriorMaterial, type InteriorLook } from './material';
 
@@ -41,7 +41,7 @@ export class Interiors {
   private pending = new Map<string, { seq: number; at: number }>();
   private workers: Worker[] = []; private busy: number[] = []; private queue: string[] = []; private seq = 0;
   private seqToId = new Map<number, string>();
-  private mat = createInteriorMaterial(); private glass = createGlassMaterial();
+  private mat: ReturnType<typeof createInteriorMaterial>; private glass = createGlassMaterial();
   private power: PowerState[] = [];
   private world: RAPIER.World | null = null;
   private clockMin = 12 * 60;
@@ -56,6 +56,8 @@ export class Interiors {
   readonly onUnloaded = new Set<(id: string) => void>();
 
   constructor(readonly opts: InteriorsOpts) {
+    // surface textures: 1K on desktop High/Ultra (user decision: higher-res hero surfaces; 2K waits for KTX2), 512 elsewhere
+    this.mat = createInteriorMaterial({ texSize: (opts.quality === 'high' || opts.quality === 'ultra') && !/Mobi|Android|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '') ? 1024 : 512 });
     this.object.name = 'interiors';
     this.base = opts.baseUrl ?? (import.meta.env?.BASE_URL ?? '/') + 'data/';
     this.ready = this.load();
@@ -154,16 +156,71 @@ export class Interiors {
     const hy = this.frameYaw(L);
     return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { id: s.id, role: s.role, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
   }
+  /** World state for story decor (content/foreshadow.json): the engine/mission runtime installs this. */
+  private story: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' } = { flag: () => false, quest: () => 'unmet' };
+  setWorldState(w: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' }) { this.story = w; }
+  /** Does a variant's condition hold now? before = quest unmet; after = quest done; all/none = flags. */
+  variantOn(w: VariantWhen): boolean {
+    if (w.quest) { const q = this.story.quest(w.quest); if (w.show === 'after' ? q !== 'done' : q !== 'unmet') return false; }
+    if (w.all && !w.all.every((f) => this.story.flag(f))) return false;
+    if (w.none && w.none.some((f) => this.story.flag(f))) return false;
+    return true;
+  }
   /** All marker types are in spec.ts MarkerType (brief contract plus economy/time/burglary additions). */
   markers(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
     return L.built.markers.map((m) => { const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix); return { id: m.id, type: m.type, x: v.x, y: v.y, z: v.z, name: m.name }; });
   }
+  /**
+   * Stealth markup in world space, keyed by the narrative's names (gameplay's stealth verbs):
+   * posts[name] -> { at: [x, z], y, yaw, props }, patrols[name] -> { loop, points: [{ name, at: [x, z], y }] },
+   * zones[name] -> { x, z, y, r, restricted }. yaw uses the slots() heading convention. Empty until the interior is live.
+   */
+  stealth(interiorId: string) {
+    const L = this.live.get(interiorId); if (!L) return null;
+    const w = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix4(L.matrix), hy = this.frameYaw(L), S = L.built.stealth;
+    const posts: Record<string, { at: [number, number]; y: number; yaw: number; props?: string[] }> = {};
+    for (const p of S.posts) { const v = w(p.x, p.y, p.z); posts[p.name] = { at: [v.x, v.z], y: v.y, yaw: this.toWorldHeading(L, p.yaw, hy), props: p.props }; }
+    const patrols: Record<string, { loop: boolean; points: { name: string; at: [number, number]; y: number }[] }> = {};
+    for (const p of S.patrols) patrols[p.name] = { loop: p.loop, points: p.points.map((q) => { const v = w(q.x, q.y, q.z); return { name: q.name, at: [v.x, v.z] as [number, number], y: v.y }; }) };
+    const zones: Record<string, { x: number; z: number; y: number; r: number; restricted: boolean }> = {};
+    for (const z of S.zones) { const v = w(z.x, z.y, z.z); zones[z.name] = { x: v.x, z: v.z, y: v.y, r: z.r, restricted: z.restricted }; }
+    return { posts, patrols, zones };
+  }
+  /**
+   * Every payphone in the live interiors, world space: stand point, facing (slots convention), the handset (ring sound
+   * source) and its ring window. Gameplay's "a payphone rings as the lead walks past" picks from these; scripted calls
+   * use the name. Desk phones are not listed (no ring window).
+   */
+  payphones() {
+    const out: { id: string; interior: string; name?: string; at: [number, number]; y: number; yaw: number; src: [number, number, number]; ring: [string, string] }[] = [];
+    for (const [id, L] of this.live) {
+      const hy = this.frameYaw(L);
+      for (const m of L.built.markers) {
+        if (m.type !== 'payphone' || !m.ring || !m.src) continue;
+        const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix), s = new THREE.Vector3(...m.src).applyMatrix4(L.matrix);
+        out.push({ id: m.id, interior: id, name: m.name, at: [v.x, v.z], y: v.y, yaw: this.toWorldHeading(L, m.yaw ?? 0, hy), src: [s.x, s.y, s.z], ring: m.ring });
+      }
+    }
+    return out;
+  }
   /** Art slots (generated posters, menus, photos) in world space. */
   artSlots(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
+    const f = L.built.frame, hy = this.frameYaw(L);
+    return L.built.art.map((a) => { const v = new THREE.Vector3(a.x, a.y, a.z).applyMatrix4(L.matrix); return { ...a, x: v.x, y: v.y, z: v.z, nx: f.ux * a.nx + f.nx * a.nz, nz: f.uz * a.nx + f.nz * a.nz, ...(a.ny ? { yaw: this.toWorldHeading(L, a.yaw ?? 0, hy) } : {}) }; });
+  }
+  /** Elevator banks in world space (engine Elevators.ts via elevatorBanks()): shaft centre, cab facing, stops as world y. */
+  movers(interiorId: string) {
+    const L = this.live.get(interiorId); if (!L) return [];
     const f = L.built.frame;
-    return L.built.art.map((a) => { const v = new THREE.Vector3(a.x, a.y, a.z).applyMatrix4(L.matrix); return { ...a, x: v.x, y: v.y, z: v.z, nx: f.ux * a.nx + f.nx * a.nz, nz: f.uz * a.nx + f.nz * a.nz }; });
+    return L.built.movers.map((m) => {
+      const v = new THREE.Vector3(m.x, 0, m.z).applyMatrix4(L.matrix);
+      // local heading -> world heading in the engine convention: forward = (-sin h, -cos h) (PlayerController,
+      // Elevators.standPoint), the same as slots() and stealth(); was (sin, -cos), wrong for doors facing +-x
+      void f;
+      return { id: m.id, x: v.x, z: v.z, yaw: this.toWorldHeading(L, m.yaw, 0), w: m.w, d: m.d, stops: m.stops.map((y) => y + f.oy), labels: m.labels, deadWhen: m.deadWhen, deadStop: m.deadStop, ...(m.deadY !== undefined ? { deadY: m.deadY + f.oy } : {}) };
+    });
   }
   /** Traversal marks (roof hatches, roof-edge ledges; MOVEMENT.md, ENGINE_REQUESTS 10) in world space. */
   traversal(interiorId: string) {
@@ -239,7 +296,7 @@ export class Interiors {
     const e = this.units.get(id)!; const f = built.frame;
     const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.ux, 0, f.uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.nx, 0, f.nz)).setPosition(f.ox, f.oy, f.oz);
     const group = new THREE.Group(); group.name = `interior_${id}`; group.matrixAutoUpdate = false; group.matrix.copy(m); group.matrixWorldNeedsUpdate = true;
-    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0 };
+    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 };
     const cells = built.cells.map((c) => {
       const opaque = new THREE.Mesh(geom(c.opaque), this.mat); opaque.name = `cell_${c.name}`; opaque.userData.interior = look; opaque.matrixAutoUpdate = false;
       group.add(opaque);
@@ -269,7 +326,7 @@ export class Interiors {
   private unload(L: Live) {
     if (L.colliders && this.world) for (const c of L.colliders) this.world.removeCollider(c, false);
     for (const d of L.doors) if (d.collider && this.world) this.world.removeCollider(d.collider, false);
-    L.group.traverse((o) => { if ((o as THREE.Mesh).isMesh && !o.userData.shared) (o as THREE.Mesh).geometry.dispose(); });
+    L.group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); else if ((o as THREE.Mesh).isMesh && !o.userData.shared) (o as THREE.Mesh).geometry.dispose(); });
     this.object.remove(L.group);
     this.live.delete(L.id);
     for (const cb of this.onUnloaded) cb(L.id);
@@ -355,7 +412,7 @@ export class Interiors {
       const local = cam.clone().applyMatrix4(L.inv);
       const visible = new Set<number>();
       let start = -1;
-      for (const c of L.built.cells) { const b = c.box; if (local.x >= b[0] - 0.05 && local.x <= b[3] + 0.05 && local.y >= b[1] - 0.05 && local.y <= b[4] + 0.05 && local.z >= b[2] - 0.05 && local.z <= b[5] + 0.05) { start = c.id; break; } }
+      for (const c of L.built.cells) { if (c.variant) continue; const b = c.box; if (local.x >= b[0] - 0.05 && local.x <= b[3] + 0.05 && local.y >= b[1] - 0.05 && local.y <= b[4] + 0.05 && local.z >= b[2] - 0.05 && local.z <= b[5] + 0.05) { start = c.id; break; } }
       const mvp = vp.clone().multiply(L.matrix);
       let streetVisible = false;
       const walk = (cell: number, rect: Rect, depth: number) => {
@@ -384,7 +441,8 @@ export class Interiors {
         }
       }
       for (const c of L.cells) {
-        const id = L.cells.indexOf(c), on = visible.has(id) || !!L.built.cells[id].outdoor;
+        const id = L.cells.indexOf(c), cb = L.built.cells[id];
+        const on = cb.variant ? visible.has(cb.variant.of) && this.variantOn(cb.variant.when) : visible.has(id) || !!cb.outdoor;
         c.opaque.visible = on; if (c.glass) c.glass.visible = on; c.visible = on;
         if (on) { vis++; draws += 1 + (c.glass ? 1 : 0); }
       }

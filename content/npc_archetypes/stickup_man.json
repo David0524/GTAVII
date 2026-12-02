@@ -23,5 +23,12 @@
   },
   "barks": "barks.street_tough",
   "scripted": true,
-  "note": "M1 and M7 stick-ups. Can be disarmed and let go."
+  "note": "M1 and M7 stick-ups. Can be disarmed and let go.",
+  "combat": {
+    "weapon": "item.boone_22_parlor",
+    "hp": 80,
+    "nerve": 0.25,
+    "surrender": true,
+    "style": "Desperate amateur: waves the gun, shouts, fires wild if rushed. Disarmable after one stagger."
+  }
 }

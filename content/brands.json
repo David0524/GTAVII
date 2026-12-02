@@ -14,7 +14,8 @@
         "biz.baxter_lowe",
         "loc.lacys",
         "shop.baxter_lowe_menswear"
-      ]
+      ],
+      "livery": "Have mercy on your wallet"
     },
     {
       "id": "brand.pan_amity",
@@ -80,7 +81,8 @@
       "joke": "'Checkmate: your move, Mac.' The cab that always wins the lane.",
       "art": "Yellow body; instead of a checkerboard band, a single black chess-knight roundel on the door. Rounded '50s-'60s boxy body (vehicles chat draws it fresh).",
       "status": "revised (was Garrity Fareway)",
-      "ids": []
+      "ids": [],
+      "livery": "Your move, Mac"
     },
     {
       "id": "brand.confused_edison",
@@ -93,7 +95,8 @@
       "status": "revised (was Hudson Union)",
       "ids": [
         "biz.hudson_union"
-      ]
+      ],
+      "livery": "Back in an hour (probably)"
     },
     {
       "id": "brand.komodo_color",
@@ -106,7 +109,8 @@
       "status": "revised (was Kodiak, a one-letter insert; before that Halcyon)",
       "ids": [
         "biz.kodiak"
-      ]
+      ],
+      "livery": "Capture the city before it bites"
     },
     {
       "id": "brand.western_reunion",
@@ -119,7 +123,8 @@
       "status": "revised (was Western Onion, a one-letter swap; before that Atlas Wire)",
       "ids": [
         "biz.gc_atlas_wire"
-      ]
+      ],
+      "livery": "Wire home. They'll forgive you."
     },
     {
       "id": "brand.daily_ticker",
@@ -132,7 +137,8 @@
       "status": "in use (slogan revised)",
       "ids": [
         "biz.daily_ticker"
-      ]
+      ],
+      "livery": "New York's Picture-Taking Paper"
     },
     {
       "id": "brand.evening_dispatch",
@@ -194,6 +200,53 @@
       "ids": []
     },
     {
+      "id": "brand.harlan_davies",
+      "real": "Harley-Davidson",
+      "name": "Harlan-Davies Motor Co.",
+      "category": "motorcycles",
+      "similarity": 0.75,
+      "joke": "'Harlan-Davies: loud enough to hear in Jersey.' The police Patrol 650 rides on it.",
+      "art": "Orange and black; a winged 'HD' monogram in a circle, not the bar-and-shield.",
+      "status": "available",
+      "ids": [],
+      "livery": "Loud enough to hear in Jersey"
+    },
+    {
+      "id": "brand.trumpet",
+      "real": "Triumph",
+      "name": "Trumpet Motorcycles",
+      "category": "motorcycles",
+      "similarity": 0.7,
+      "joke": "'Trumpet: you'll hear it coming.' British twins for men in leather.",
+      "art": "Cream tank badge, a brass trumpet under the script, not the real swept 'R'.",
+      "status": "available",
+      "ids": []
+    },
+    {
+      "id": "brand.swindle",
+      "real": "Schwinn",
+      "name": "Swindle Cycle Co.",
+      "category": "bicycles and carrier trikes",
+      "similarity": 0.7,
+      "joke": "'Swindle: it's a steal.' Every messenger's roadster and the delis' carrier trikes.",
+      "art": "Red script on the down-tube, a chainring-and-feather head badge.",
+      "status": "available",
+      "ids": [],
+      "livery": "It's a steal"
+    },
+    {
+      "id": "brand.interstellar",
+      "real": "International Harvester",
+      "name": "Interstellar Harvester",
+      "category": "trucks",
+      "similarity": 0.7,
+      "joke": "'Interstellar: hauling since before the moon landing.'",
+      "art": "Red grille badge, a star over a stalk of wheat, never the real 'IH' person-on-tractor mark.",
+      "status": "available",
+      "ids": [],
+      "livery": "Hauling since before the moon"
+    },
+    {
       "id": "brand.cola_coma",
       "real": "Coca-Cola",
       "name": "Cola-Coma",
@@ -202,7 +255,8 @@
       "joke": "'Cola-Coma: the pause that never ends.'",
       "art": "Red disc, white flowing script, drawn fresh: a sleepy eye in the O.",
       "status": "available",
-      "ids": []
+      "ids": [],
+      "livery": "The pause that never ends"
     },
     {
       "id": "brand.pep_up",
@@ -246,7 +300,8 @@
       "joke": "'The one beer to have when you're having more than one. Then another.'",
       "art": "Gold and red label; a stein instead of the real seal.",
       "status": "available",
-      "ids": []
+      "ids": [],
+      "livery": "Have another. Then another."
     },
     {
       "id": "brand.rhinegilt",
@@ -334,7 +389,8 @@
       "joke": "'Moribund: the gas crisis has never looked better.' (1973-74 shortages)",
       "art": "Red Pegasus replaced by a tired horse; blue and red.",
       "status": "available",
-      "ids": []
+      "ids": [],
+      "livery": "Fill 'er up (odd days only)"
     },
     {
       "id": "brand.ex_oh",
@@ -345,7 +401,8 @@
       "joke": "'Ex-Oh: we changed our name, not our prices.'",
       "art": "Oval sign, fresh type.",
       "status": "available",
-      "ids": []
+      "ids": [],
+      "livery": "New name, same gas"
     },
     {
       "id": "brand.hotel_corwin",
@@ -690,7 +747,8 @@
       "art": "",
       "status": "original",
       "ids": [
-        "biz.rivkin"
+        "biz.rivkin",
+        "shop.lux.rivkin_buttons_trims"
       ]
     },
     {
@@ -1244,6 +1302,19 @@
       "status": "original",
       "ids": [
         "shop.lux.abramowitz_son"
+      ]
+    },
+    {
+      "id": "brand.tomasic_custom_shoes",
+      "real": "(original)",
+      "name": "Tomasic Custom Shoes",
+      "category": "luxury seller",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.lux.cobbler_w37"
       ]
     }
   ],

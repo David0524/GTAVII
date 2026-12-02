@@ -22,7 +22,7 @@ import { Subway, type Grating } from './subway';
 import { CURVE, curve } from './cityMap';
 import { Style } from '../../shared/chunkFormat';
 import { PoiKind } from '../../shared/chunkFormat';
-import { gratingSource, steamSource, acUnitSource, humSource, roarSource, windSource, workletSource, sirenSource, aircraftSource, type GratingHandle, type RoarHandle } from '../synth/live';
+import { bufferSource, gratingSource, steamSource, acUnitSource, humSource, roarSource, windSource, workletSource, sirenSource, aircraftSource, type GratingHandle, type RoarHandle } from '../synth/live';
 import { Rng } from '../worklets/dsp';
 import { heightAt as gh } from '../../shared/terrain';
 import type { RadioSystem } from '../radio/radio';
@@ -59,7 +59,7 @@ export class Ambience {
   private place() {
     const { geo, map } = this.env;
     for (const g of this.subway.gratings) this.addEmitter({ kind: 'grating', x: g.x, y: 0.05, z: g.z, seed: g.seed, ref: g });
-    // Steam: a few Con Edison vents in avenue roadways (deterministic picks of intersections).
+    // Steam: a few utility steam vents in avenue roadways (deterministic picks of intersections).
     geo.intersections.forEach((it, k) => { if (/Avenue|Broadway/.test(it.a + it.b) && k % 9 === 4) this.addEmitter({ kind: 'steam', x: it.x + 5, y: 0.1, z: it.z + 4, seed: k }); });
     // Window AC units on residential and hotel facades that face a street.
     for (let bi = 0; bi < geo.buildings.length; bi++) {
@@ -129,6 +129,43 @@ export class Ambience {
     const [x, , z] = this.env.vm.listener.position; let best = { x: x + 300, z }, bd = Infinity;
     for (const p of this.parkCentroids) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } }
     return best;
+  }
+
+  /**
+   * District signature beds (block by block, by the clock), each a looped self-made bake placed in the canyon:
+   *  - Garment District at dawn: delivery trucks idling at the docks (weekdays, 5-10 a.m., strongest 6-8);
+   *  - the Deuce at night: arcade doorways (pinball bells, relays) on the storefront side, with the marquee buzz (the hum bed);
+   *  - the park edge: leaves in the plane trees, swelling with the wind.
+   * Weights come from the same soft district rectangles as everything else (40-60 m edges), smoothed at 4 Hz, so
+   * crossing a block boundary is a crossfade, never a step (measured: tools/audio/ambience-check.ts).
+   */
+  private districtBeds(h: number, pw: number) {
+    const m = this.mix, wd = this.env.clock.weekday, wk = wd >= 1 && wd <= 5 ? 1 : wd === 6 ? 0.35 : 0.1;
+    const dawn = curve([[0, 0], [4.5, 0], [5.5, 0.6], [6.5, 1], [8, 1], [9.5, 0.4], [10.5, 0], [24, 0]], h);
+    const want: Record<string, number> = {
+      // Levels set with the ambience check: the idling diesels and the arcade doorways must carry their block over the city bed.
+      idle: (m.garment + 0.5 * m.fur) * dawn * wk * 3.2, // stems: was -33 LUFS under -17 traffic; a dawn dock carries (~-23)
+      arcade: Math.max(m.deuce, 0.6 * m.eighth) * Math.max(curve(CURVE.night, h), 0.35) * (0.4 + 0.6 * pw) * 2.8,
+      leaves: m.park * (0.35 + 0.65 * Math.min(1, this.windNow())),
+    };
+    const fam: Record<string, string> = { idle: 'bed.idle', arcade: 'bed.arcade', leaves: 'bed.leaves' };
+    const at: Record<string, () => Vec3> = {
+      idle: () => this.canyonSide(1, 14), arcade: () => this.canyonSide(-1, -6), leaves: () => { const l = this.env.vm.listener.position, p = this.nearestPark(), d = Math.hypot(p.x - l[0], p.z - l[2]) || 1, r = Math.min(d, 14); const x = l[0] + (p.x - l[0]) / d * r, z = l[2] + (p.z - l[2]) / d * r; return [x, gh(x, z) + 6, z]; },
+    };
+    for (const k of Object.keys(want)) {
+      let b = this.beds[k];
+      if (!b && want[k] > 0.01) { const buf = this.env.bank.get(fam[k]); if (!buf) continue; b = this.beds[k] = { v: this.env.vm.play({ name: `bed.${k}`, bus: 'ambience', category: 'crowd', /* a dock of trucks, a row of doorways, a line of trees: line sources, the crowd curve */ priority: 3, loop: true, gain: 0, at: at[k], occlude: false, wet: 1.2, build: (ctx) => bufferSource(ctx, buf, { loop: true }) }) }; }
+      b?.v.setGain(want[k]);
+    }
+    this.mixState.idle = +want.idle.toFixed(3); this.mixState.arcade = +want.arcade.toFixed(3); this.mixState.leaves = +want.leaves.toFixed(3);
+  }
+  /** Bed weights for the ambience check (what the district beds are doing right now). */
+  mixState: Record<string, number> = {};
+  private windNow() { return this.env.weather.kind === 'rain' ? 1 : this.env.weather.kind === 'overcast' ? 0.7 : 0.45; }
+  /** A point on one side of the canyon (sgn +-1), `along` metres down the street from the listener. */
+  private canyonSide(sgn: number, along: number): Vec3 {
+    const l = this.env.vm.listener.position, c = this.env.canyon.state, d = Math.max(3, Math.min(sgn < 0 ? c.dL : c.dR, 14) - 1.5);
+    const x = l[0] - c.az * d * sgn + c.ax * along, z = l[2] + c.ax * d * sgn + c.az * along; return [x, gh(x, z) + 1.2, z];
   }
 
   private setParam(key: string, name: string, v: number) {
@@ -285,9 +322,13 @@ export class Ambience {
   triggerSiren() { this.siren(); }
 
   // ------------------------------------------------------------------ per frame
+  /** Max ms per sub-step of update() (profiling the frame spikes; cheap: a few performance.now() calls). */
+  prof: Record<string, number> = {};
+  private lap(k: string, t0: number) { const d = performance.now() - t0; if (d > (this.prof[k] ?? 0)) this.prof[k] = +d.toFixed(2); return performance.now(); }
   update(dt: number) {
-    const env = this.env;
+    const env = this.env; let tp = performance.now();
     if ((this.mixT -= dt) <= 0) { this.mixT = 0.25; this.updateMix(); }
+    tp = this.lap('mix', tp);
     const [lx, , lz] = env.vm.listener.position;
     const power = env.power(lx, lz);
     if (power !== this.lastPower) {
@@ -297,7 +338,9 @@ export class Ambience {
       for (const e of [...this.active]) { e.voice?.stop(0.3); e.voice = undefined; this.active.delete(e); } // respawn with new power state
     }
     this.subway.update(dt, env.clock.hour, power !== 'off');
+    tp = this.lap('power+subway', tp);
     if ((this.fieldT -= dt) <= 0) { this.fieldT = 0.5; this.updateField(); }
+    tp = this.lap('field', tp);
     for (const e of this.active) {
       if (e.kind === 'grating' && e.voice?.src) { const [r, a, s] = this.subway.gratingState(e.ref!); (e.voice.src as GratingHandle).set(r, a, s); }
       // Condensate dripping off AC units onto the sidewalk below.
@@ -306,6 +349,7 @@ export class Ambience {
         env.oneShot('drip', { category: 'emitter', gain: 0.5, at: [e.x + (e.nx ?? 0) * 0.3, 0.16, e.z + (e.nz ?? 0) * 0.3], rate: this.rng.range(0.9, 1.1) });
       }
     }
+    tp = this.lap('emitters', tp);
     const m = this.mix, h = env.clock.hour; env.parkWeight = m.park;
     const t = env.traffic, inside = env.interior ? 1 : 0;
     const pw = power === 'on' ? 1 : power === 'dim' ? 0.45 : 0;
@@ -328,10 +372,14 @@ export class Ambience {
     const rain = env.weather.rain;
     this.dripLevel = rain > 0.05 ? Math.min(1, this.dripLevel + dt * 0.2) : this.dripLevel * Math.exp(-dt / 120);
     this.beds.rain.v.setGain(rain > 0.01 || this.dripLevel > 0.02 ? 0.6 : 0);
+    tp = this.lap('beds', tp);
+    this.districtBeds(h, pw);
+    tp = this.lap('district', tp);
     this.setParam('rain', 'intensity', rain * (inside ? 0.6 : 1));
     this.setParam('rain', 'puddle', 1); this.setParam('rain', 'pavement', 1.2); this.setParam('rain', 'metal', 0.3 + 1.2 * m.avenue * t.near);
     this.setParam('rain', 'canvas', this.canvas * 1.5); this.setParam('rain', 'leaves', m.park * 2); this.setParam('rain', 'drips', this.dripLevel * (0.4 + 0.6 * m.enclosure)); this.setParam('rain', 'gain', 1);
     if (env.live) this.events(dt);
+    this.lap("events", tp);
   }
 
   dispose() { for (const b of Object.values(this.beds)) b.v.stop(0.05); for (const e of this.active) e.voice?.stop(0.05); this.active.clear(); }

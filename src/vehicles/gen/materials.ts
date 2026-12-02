@@ -19,7 +19,23 @@ export interface MatUniforms {
   wet: FloatUniform;
   burnt: FloatUniform;
   cracked: FloatUniform;
+  /** Wear (seeded per car, see Variant.wear): sun fade / chalky clearcoat, and rust. */
+  age: FloatUniform;
+  rust: FloatUniform;
+  /** Tinted glass (garage mod): 0 clear, 1 dark (cabin barely visible). */
+  tint: FloatUniform;
 }
+
+/**
+ * Where rust starts on a body (local space): the wheel-arch lips (up to 3 axles, |x| mirrored)
+ * and the rockers below the sill. Passed per car as uniforms, so all cars share one shader.
+ */
+export interface WearShape {
+  arches: { z: number; y: number; r: number }[]; halfW: number; sillY: number;
+  /** Cargo box (box trucks, step vans, vendor trucks): rain streaks, soot on the top edge, dirty corner posts. */
+  box?: { y0: number; y1: number; hw: number; z0: number; z1: number };
+}
+export interface WearOptions { age: number; rust: number; shape?: WearShape }
 
 export interface MaterialSet {
   /** Indexed by SLOTS order (matches geometry group materialIndex). */
@@ -31,6 +47,8 @@ export interface MaterialSet {
   /** Per-pane glass state uniforms (0/1). */
   panes: Record<'front' | 'rear' | 'left' | 'right', { cracked: FloatUniform; broken: FloatUniform; hit: ReturnType<typeof v3u> }>;
   setPaint(hex: number): void;
+  /** Another paint with the same wear/dirt/damage uniforms (a mismatched replacement panel). */
+  extraPaint(hex: number): THREE.Material;
   dispose(): void;
 }
 
@@ -78,19 +96,72 @@ export function withLodMask<T extends THREE.Material>(m: T): T {
  */
 type TexKey = 'rubberH' | 'rubberR' | 'leatherH' | 'leatherR' | 'metalR' | 'grime';
 let TEX: Record<TexKey, THREE.Texture> | null = null;
+/** Texture tier: '512' (default) or '2k' (ultra quality: the 2048² versions in public/vehicles/tex2k). */
+let texTier: '512' | '2k' = '512';
+export function textureTier() { return texTier; }
 function cc0(): Record<TexKey, THREE.Texture> {
   if (TEX) return TEX;
-  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + 'vehicles/tex/';
+  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + (texTier === '2k' ? 'vehicles/tex2k/' : 'vehicles/tex/');
   const L = new THREE.TextureLoader();
   const ld = (f: string) => { const t = L.load(base + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t; };
   TEX = { rubberH: ld('rubber_h.jpg'), rubberR: ld('rubber_r.jpg'), leatherH: ld('leather_h.jpg'), leatherR: ld('leather_r.jpg'), metalR: ld('metal_r.jpg'), grime: ld('grime.jpg') };
   return TEX;
 }
 /** Triplanar sample (red channel) of a CC0 map, `scale` tiles per metre. */
-const tri = (k: TexKey, scale: number): N => (triplanarTexture(texture(cc0()[k]) as N, null, null, float(scale)) as N).r;
+/**
+ * Compressed tier (the engine's shared KTX2 pipeline, docs/TEXTURES.md): the six greyscale maps packed
+ * two per texture (R = height or chrome wear, G = roughness or grime) and encoded as UASTC data maps in
+ * public/vehicles/ktx2/<pack>.{512,1024,2048}.ktx2. The engine's loadTexture picks the tier per preset
+ * (High and Ultra get 2K, about 5.3 MiB each on the GPU instead of 16 MiB uncompressed per map).
+ * Call preloadCompressedTextures(renderer, quality) before the first car is made (the factory's `ready`
+ * does it when given the renderer); without the engine's loader the JPEG maps above are used.
+ */
+type Pack = 'rubber' | 'leather' | 'surface';
+const PACKED: Record<TexKey, [Pack, 'r' | 'g']> = { rubberH: ['rubber', 'r'], rubberR: ['rubber', 'g'], leatherH: ['leather', 'r'], leatherR: ['leather', 'g'], metalR: ['surface', 'r'], grime: ['surface', 'g'] };
+let KTX: Record<Pack, THREE.Texture> | null = null;
+export async function preloadCompressedTextures(renderer: THREE.Renderer, quality: Quality): Promise<boolean> {
+  if (KTX || quality === 'low') return !!KTX;
+  const mods = import.meta.glob('/src/render/Textures.ts') as Record<string, () => Promise<{ loadTexture(r: THREE.Renderer, base: string, o: { quality: Quality; kind?: 'data' }): Promise<THREE.Texture> }>>;
+  const load = mods['/src/render/Textures.ts'];
+  if (!load) return false;
+  try {
+    const { loadTexture } = await load();
+    const [rubber, leather, surface] = await Promise.all((['rubber', 'leather', 'surface'] as Pack[]).map((n) => loadTexture(renderer, `vehicles/ktx2/${n}`, { quality, kind: 'data' })));
+    KTX = { rubber, leather, surface };
+    return true;
+  } catch { return false; }
+}
+export const compressedTexturesInUse = () => !!KTX;
+const tri = (k: TexKey, scale: number): N => {
+  if (KTX) { const [pack, ch] = PACKED[k]; return (triplanarTexture(texture(KTX[pack]) as N, null, null, float(scale)) as N)[ch]; }
+  return (triplanarTexture(texture(cc0()[k]) as N, null, null, float(scale)) as N).r;
+};
 
 /** Fades high-frequency detail out with distance (it would only shimmer further away). */
 const near = (d0: number, d1: number): N => smoothstep(float(d1), float(d0), length(positionView));
+
+/**
+ * Metallic flake map for the 2k tier: 2048² of sparse flakes (about 7% coverage), each a few texels
+ * with its own brightness, so the sparkle breaks up like real aluminium flake under a clearcoat.
+ * Generated (ours, no licence); sampled triplanar in body space.
+ */
+let flakeTex: THREE.DataTexture | null = null;
+function flakeTexture() {
+  if (flakeTex) return flakeTex;
+  const N = 2048, d = new Uint8Array(N * N); // one channel (R8): 4 MB rather than 16 MB as RGBA
+  let seed = 1234567;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const count = Math.floor(N * N * 0.018);
+  for (let k = 0; k < count; k++) {
+    const x = Math.floor(rnd() * N), y = Math.floor(rnd() * N), v = 80 + Math.floor(rnd() * 175), r = rnd() < 0.3 ? 2 : 1;
+    for (let dy = 0; dy < r; dy++) for (let dx = 0; dx < r; dx++) { const i = ((y + dy) % N) * N + ((x + dx) % N); d[i] = Math.max(d[i], v); }
+  }
+  flakeTex = new THREE.DataTexture(d, N, N, THREE.RedFormat);
+  // no mip averaging: sparse flakes would average to nothing; unfiltered sampling glitters like real flake
+  flakeTex.wrapS = flakeTex.wrapT = THREE.RepeatWrapping; flakeTex.generateMipmaps = false; flakeTex.minFilter = THREE.NearestFilter; flakeTex.magFilter = THREE.NearestFilter;
+  flakeTex.needsUpdate = true;
+  return flakeTex;
+}
 
 let shared: Partial<Record<Slot, THREE.Material>> & { _q?: Quality; tyre?: THREE.Material } = {};
 function sharedMats(q: Quality) {
@@ -168,10 +239,32 @@ function vinylMat(hex: number, scanned: boolean) {
   return m;
 }
 
-export function createMaterialSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; seeThroughGlass?: boolean }): MaterialSet {
+/**
+ * Cabin fill: real cabins are lit by sky through the glass, which a forward renderer without probes
+ * leaves nearly black. A local fill (emissive = albedo x fill) brightens interior surfaces by day,
+ * stronger toward window height (light falls off down into the footwells), fading at night.
+ * Replace with the engine's probes when they land (setCabinDaylight(0) disables it).
+ */
+const cabinDay = uniform(1);
+export function setCabinDaylight(day: number) { (cabinDay as unknown as { value: number }).value = day; }
+function cabinFill(m: THREE.MeshStandardNodeMaterial, albedo: number, strength = 0.42) {
+  const y: N = positionLocal.y;
+  const window: N = float(0.35).add(smoothstep(float(0.25), float(1.15), y).mul(0.65)); // brighter near the glass
+  m.emissiveNode = (color(albedo) as N).mul(cabinDay as N).mul(window).mul(strength);
+}
+
+export function createMaterialSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions }): MaterialSet {
   if (q === 'low') crossfade = false; // phones: no always-on discard
+  if (q === 'ultra' && !TEX) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
   const s = sharedMats(q);
-  const u: MatUniforms = { dirt: uniform(o.dirt), wet: uniform(0), burnt: uniform(0), cracked: uniform(0) };
+  const u: MatUniforms = { dirt: uniform(o.dirt), wet: uniform(0), burnt: uniform(0), cracked: uniform(0), age: uniform(o.wear?.age ?? 0), rust: uniform(o.wear?.rust ?? 0), tint: uniform(0) };
+  // arch lips (z, y, r, on) and rocker line, per car
+  const sh = o.wear?.shape;
+  const archU = [0, 1, 2].map((i) => { const a = sh?.arches[i]; return uniform(new THREE.Vector4(a?.z ?? 0, a?.y ?? 0, a?.r ?? 0, a ? 1 : 0)); });
+  const sideU = uniform(new THREE.Vector2(sh?.halfW ?? 1, sh?.sillY ?? 0.3));
+  const boxA = uniform(new THREE.Vector4(sh?.box?.y0 ?? 0, sh?.box?.y1 ?? 0, sh?.box?.hw ?? 0, sh?.box ? 1 : 0));
+  const boxB = uniform(new THREE.Vector2(sh?.box?.z0 ?? 0, sh?.box?.z1 ?? 0));
+  const wearOn = !!o.wear && (o.wear.age > 0 || o.wear.rust > 0);
   const physical = q !== 'low';
   const owned: THREE.Material[] = [];
 
@@ -180,24 +273,81 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       ? new THREE.MeshPhysicalNodeMaterial({ metalness: metallic ? 0.55 : 0.0, roughness: metallic ? 0.34 : 0.42, clearcoat: metallic ? 0.9 : 0.75, clearcoatRoughness: 0.12 })
       : new THREE.MeshStandardNodeMaterial({ metalness: metallic ? 0.45 : 0.0, roughness: 0.42 });
     const base = uniform(new THREE.Color(hex));
-    const g = grime(base, u, 0.95, physical);
+    let wearCol: N = base, rustM: N = float(0), ageN: N = float(0);
+    if (wearOn) {
+      const pl0: N = positionLocal;
+      // sun fade: up-facing panels (roof, hood, deck) go pale and chalky; blotchy, never uniform
+      const up: N = smoothstep(float(0.2), float(0.85), normalLocal.y);
+      const blot: N = (mx_fractal_noise_float(pl0.mul(1.7), 3) as N).mul(0.5).add(0.5);
+      // panels weather differently: roof and hood (sun-facing) most, doors and sides much less, and
+      // a low-frequency term so neighbouring panels don't match
+      const panelN: N = (mx_noise_float(pl0.mul(vec3(0.9, 0.6, 0.55)).add(7.3)) as N).mul(0.5).add(0.5);
+      ageN = (u.age as N).mul(float(0.12).add(up.mul(0.88))).mul(float(0.45).add(blot.mul(0.45)).add(panelN.mul(0.45)));
+      const luma: N = (base as N).dot(vec3(0.3, 0.55, 0.15));
+      const chalk: N = mix(base, vec3(luma, luma, luma).mul(0.55).add(0.32), 0.55);
+      wearCol = mix(base, chalk, clamp(ageN, 0, 0.85));
+      // rust: bubbling along the arch lips (a band just outside each opening) and the rockers
+      const sideV: N = sideU;
+      // on the sides only (fender and rocker faces, not the hood or deck tops)
+      const side: N = (smoothstep(sideV.x.mul(0.55), sideV.x.mul(0.85), abs(pl0.x)) as N).mul(smoothstep(float(0.35), float(0.75), abs(normalLocal.x)));
+      let arch: N = float(0);
+      for (const a of archU) {
+        const A: N = a; // (z, y, r, on)
+        const d: N = length(vec3(float(0), pl0.y.sub(A.y), pl0.z.sub(A.x))).sub(A.z); // metres outside the arch radius
+        const lip: N = (smoothstep(float(0.22), float(0.03), d) as N).mul(smoothstep(float(-0.02), float(0.03), d)).mul(A.w);
+        arch = max(arch, lip);
+      }
+      const rocker: N = smoothstep(sideV.y.add(0.14), sideV.y.sub(0.02), pl0.y);
+      const n1: N = (mx_fractal_noise_float(pl0.mul(7.5), 3) as N).mul(0.5).add(0.5);
+      // light rust stays a few freckles at the lips; heavy rust eats the whole lip and rocker
+      const rr: N = (u.rust as N).mul(u.rust as N).mul(0.55).add((u.rust as N).mul(0.45));
+      const raw: N = max(arch, rocker.mul(0.75)).mul(side).mul(rr).mul(1.5);
+      rustM = smoothstep(float(0.42), float(0.66), raw.add(n1.sub(0.5).mul(0.7)));
+      const rustCol: N = mix(color(0x4a2210), color(0x8a4a1e), (mx_noise_float(pl0.mul(31)) as N).mul(0.5).add(0.5));
+      // a paler halo of stain around the rust (bleed under the paint), then the rust itself
+      const halo: N = smoothstep(float(0.25), float(0.45), raw.add(n1.sub(0.5).mul(0.7))).mul(0.35);
+      wearCol = mix(mix(wearCol, color(0x7a5a3a), halo), rustCol, rustM);
+      // vertical rain streaks on upright panels (dirt washed down from the edges above): strong on
+      // cargo boxes, faint on cars
+      const vert: N = smoothstep(float(0.75), float(0.35), abs(normalLocal.y));
+      const streakN: N = (mx_fractal_noise_float(pl0.mul(vec3(16, 0.7, 16)), 2) as N).mul(0.5).add(0.5);
+      const BA: N = boxA, BB: N = boxB;
+      const inBox: N = (step(BA.x, pl0.y) as N).mul(step(pl0.y, BA.y.add(0.02))).mul(step(BB.x.sub(0.02), pl0.z)).mul(step(pl0.z, BB.y.add(0.02))).mul(BA.w);
+      const fromTop: N = clamp(BA.y.sub(pl0.y).div(max(BA.y.sub(BA.x), float(0.1))), 0, 1); // 0 at the top edge, 1 at the floor
+      const streakAmt: N = mix(float(0.18), float(0.85).mul(float(1).sub(fromTop.mul(0.55))), inBox).mul(vert);
+      const streaks: N = smoothstep(float(0.5), float(0.78), streakN).mul(streakAmt).mul(clamp((u.dirt as N).mul(1.3).add(0.15), 0, 1));
+      // soot and diesel film along the top edge of the box, and dirty corner posts (hands, rain run-off)
+      const soot: N = smoothstep(float(0.35), float(0.0), BA.y.sub(pl0.y)).mul(inBox).mul(float(0.55).add(n1.mul(0.45)));
+      const cornerX: N = smoothstep(BA.z.mul(0.85), BA.z.mul(0.99), abs(pl0.x));
+      const cornerZ: N = max(smoothstep(BB.x.add(0.18), BB.x, pl0.z), smoothstep(BB.y.sub(0.18), BB.y, pl0.z));
+      const posts: N = cornerX.mul(cornerZ).mul(inBox).mul(float(0.5).add(n1.mul(0.5)));
+      const grimeAll: N = clamp(streaks.add(soot.mul(0.8)).add(posts.mul(0.75)), 0, 0.9).mul(float(0.6).add((u.dirt as N).mul(0.6)));
+      wearCol = mix(wearCol, color(0x3e352b), grimeAll);
+    }
+    const g = grime(wearCol, u, 0.95, physical);
     const wet: N = u.wet;
     const pl: N = positionLocal;
     const rough0 = metallic ? 0.34 : 0.42;
     // metallic flake: sparse bright specks that lower the roughness (faded with distance)
-    const flake: N = metallic ? (smoothstep(float(0.55), float(0.8), mx_noise_float(pl.mul(700))) as N).mul(near(0.6, 5)) : float(0);
+    const flake: N = !metallic ? float(0)
+      : texTier === '2k' && physical
+        ? ((triplanarTexture(texture(flakeTexture()) as N, null, null, float(1.2)) as N).r as N).mul(2.2).mul(near(1.0, 7))
+        : (smoothstep(float(0.55), float(0.8), mx_noise_float(pl.mul(700))) as N).mul(near(0.6, 5));
     // wet: water darkens the paint and the dirt, the clearcoat sharpens, beads stand on the panels
     const upF: N = smoothstep(float(-0.2), float(0.8), normalWorld.y);
     const cells: N = mx_worley_noise_float(pl.mul(85));
     const bead: N = (smoothstep(float(0.32), float(0.0), cells) as N).mul(wet).mul(float(0.35).add(upF.mul(0.65))).mul(clamp(float(1).sub(g.mask.mul(1.5)), 0, 1));
     p.colorNode = (mix(g.col, (g.col as N).mul(0.72), wet.mul(0.8)) as N).add(flake.mul(0.06));
-    p.roughnessNode = mix(mix(float(rough0).sub(flake.mul(0.2)), float(rough0 * 0.45), wet), float(0.95), clamp(g.mask.mul(float(1).sub(wet.mul(0.5))).add(u.burnt), 0, 1));
+    p.roughnessNode = mix(mix(float(rough0).sub(flake.mul(0.2)).add(ageN.mul(0.3)), float(rough0 * 0.45), wet), float(0.95), clamp(g.mask.mul(float(1).sub(wet.mul(0.5))).add(u.burnt).add(rustM), 0, 1));
     if (physical) {
       const pm = p as THREE.MeshPhysicalNodeMaterial;
-      pm.clearcoatRoughnessNode = mix(float(0.12), float(0.03), wet);
+      pm.clearcoatRoughnessNode = mix(float(0.12).add(ageN.mul(0.35)), float(0.03), wet);
+      // old lacquer is gone in patches (chalky), rust has none
+      if (wearOn) pm.clearcoatNode = float(metallic ? 0.9 : 0.75).mul(float(1).sub(clamp(ageN.mul(0.9), 0, 0.9))).mul(float(1).sub(rustM));
       // orange peel (subtle, only in reflections) + water beads
       const peel: N = (mx_noise_float(pl.mul(70)) as N).mul(0.00012).mul(near(1.2, 7));
-      pm.normalNode = bumpMap(peel.add(bead.mul(0.0012).mul(near(1, 8))));
+      const bubbles: N = wearOn ? rustM.mul(mx_noise_float(pl.mul(60)) as N).mul(0.0009).mul(near(1, 6)) : float(0);
+      pm.normalNode = bumpMap(peel.add(bead.mul(0.0012).mul(near(1, 8))).add(bubbles));
     }
     withLodMask(p);
     (p as unknown as { userData: { base: typeof base } }).userData.base = base;
@@ -257,7 +407,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     if (seeThrough) {
       // tinted, partly transparent so the cabin reads; cracked glass goes milky, shattered is open
       glass.transparent = true; glass.depthWrite = false;
-      glass.opacityNode = mix(mix(float(0.58), float(0.88), (cracked as N)), float(0.0), br);
+      glass.opacityNode = mix(mix(mix(float(0.58), float(0.9), (u.tint as N).mul(impact && impact.laminated ? 0.3 : 1)), float(0.88), (cracked as N)), float(0.0), br);
     }
     withLodMask(glass);
     owned.push(glass);
@@ -273,6 +423,14 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const glassL = makeGlass(panes.left.cracked, panes.left.broken, see, { hit: panes.left.hit, laminated: false }), glassR = makeGlass(panes.right.cracked, panes.right.broken, see, { hit: panes.right.hit, laminated: false });
   const lamp = (c: number, e: number) => { const m = withLodMask(new THREE.MeshStandardNodeMaterial({ color: c, roughness: 0.15, metalness: 0, emissive: e, emissiveIntensity: 0 })); owned.push(m); return m; };
   const seat = withLodMask(new THREE.MeshStandardNodeMaterial({ color: o.seat ?? 0x5a4632, roughness: 0.55, metalness: 0 })); // vinyl upholstery
+  // the car's own interior colour (dash, door cards, carpet: a darker shade of the seat vinyl) with the cabin fill
+  let interiorMat: THREE.Material = s.interior!;
+  if (o.interior !== undefined && q !== 'low') {
+    const im = withLodMask(new THREE.MeshStandardNodeMaterial({ color: o.interior, roughness: 0.85, metalness: 0 }));
+    cabinFill(im, o.interior, 0.3);
+    owned.push(im); interiorMat = im;
+  }
+  if (q !== 'low') cabinFill(seat, o.seat ?? 0x5a4632, 0.26);
   if (physical) { seat.normalNode = bumpMap(tri('leatherH', 5).mul(0.0006).mul(near(0.5, 4))); seat.roughnessNode = mix(float(0.45), float(0.7), tri('leatherR', 5)); }
   owned.push(seat);
   const headlamp = lamp(0xe8e4d8, 0xfff0cc);
@@ -283,13 +441,25 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
 
   const bySlot: Record<Slot, THREE.Material> = {
     paint, paint2, roof, vinyl: vinylMat(o.vinyl, physical), chrome: s.chrome!, trim: s.trim!, rubber: s.rubber!, glass, glassF, glassB, glassL, glassR, under: s.under!, wood: s.wood!,
-    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: s.interior!, seat,
+    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat,
   };
   const array = SLOTS.map((sl) => bySlot[sl]);
+  // whitewalls take road dirt: brown on the lower half of the band and in blotches, by the car's dirt
+  let whitewall: THREE.Material | null = null;
+  if (o.wear) {
+    const ww = withLodMask(new THREE.MeshStandardNodeMaterial({ roughness: 0.7, metalness: 0 }));
+    const pw: N = positionLocal;
+    const nW: N = (mx_fractal_noise_float(pw.mul(14), 2) as N).mul(0.5).add(0.5);
+    const lowW: N = smoothstep(float(0.15), float(-0.3), pw.y); // wheel space: y is up from the hub
+    ww.colorNode = mix(color(0xe0ddd4), color(0x5e4e3c), clamp((u.dirt as N).mul(float(0.55).add(lowW.mul(0.7)).add(nW.mul(0.5))), 0, 0.9));
+    owned.push(ww);
+    whitewall = ww;
+  }
   return {
     array, bySlot, u, panes,
-    wheelArray: array.map((m) => (m === s.rubber ? s.tyre! : m)),
+    wheelArray: array.map((m) => (m === s.rubber ? s.tyre! : m === s.white && whitewall ? whitewall : m)),
     setPaint(hex: number) { ((paint as unknown as { userData: { base: { value: THREE.Color } } }).userData.base.value).setHex(hex); },
+    extraPaint(hex: number) { return makePaint(hex, false); },
     dispose() { for (const m of owned) m.dispose(); },
   };
 }

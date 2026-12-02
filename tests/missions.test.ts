@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Places, type PlaceRec } from '../src/mission/places';
-import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
+import { MissionRuntime, normalizeSide, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
 
 // Headless playthrough (NARRATIVE_BRIEF: "play through each mission headless with the engine's test hooks"):
 // a scripted player walks to every target, enters every interior, switches lead, takes every first choice.
@@ -11,6 +11,7 @@ const world = JSON.parse(fs.readFileSync('public/data/world.json', 'utf8'));
 const placeRecs = new Map((JSON.parse(fs.readFileSync('content/places.json', 'utf8')).places as PlaceRec[]).map((p) => [p.id, p]));
 const interiors = JSON.parse(fs.readFileSync('content/interiors.json', 'utf8')).interiors;
 const missions = new Map(fs.readdirSync('content/missions').filter((f) => f.endsWith('.json')).map((f) => { const m = JSON.parse(fs.readFileSync(`content/missions/${f}`, 'utf8')) as MissionDef; return [m.id, m]; }));
+const sides = new Map(fs.readdirSync('content/side').filter((f) => f.endsWith('.json') && f !== 'side_content.json').map((f) => JSON.parse(fs.readFileSync(`content/side/${f}`, 'utf8')) as MissionDef).filter((m) => Array.isArray(m.objectives)).map((m) => [m.id, normalizeSide(m)]));
 const places = new Places(streets, placeRecs, new Map(world.heroes.map((h: { id: string }) => [h.id, h])));
 
 function play(m: MissionDef) {
@@ -60,4 +61,47 @@ test('mission targets resolve (no objective points into nowhere)', () => {
     if (!places.resolve(addr)) bad.push(`${m.id}/${o.id}: ${ref}`);
   }
   assert.ok(bad.length <= 3, `unresolved targets: ${bad.join('; ')}`);
+});
+
+const placedSides = [...sides.values()].filter((m) => m.start && (m.start.type as string) !== 'system');
+test('every placed side piece starts somewhere real and plays through headless to "passed"', async () => {
+  assert.ok(placedSides.length >= 40, `placed side pieces: ${placedSides.length}`);
+  const noStart = placedSides.filter((m) => !places.resolve(interiors.find((i: { id: string }) => i.id === (m.start.at ?? m.start.marker))?.address ?? m.start.at ?? '')).map((m) => `${m.id}: ${m.start.at}`);
+  assert.deepEqual(noStart, []);
+  const stuck: string[] = [];
+  for (const m of placedSides) {
+    const run = play(m);
+    for (let k = 0; k < 400 && run.end() === null; k++) await run.step();
+    if (run.end() !== 'passed') stuck.push(`${m.id} at ${run.rt.active?.def.objectives[run.rt.active.idx]?.id ?? '?'} (${run.rt.active?.def.objectives[run.rt.active.idx]?.type})`);
+  }
+  assert.deepEqual(stuck, []);
+});
+
+test('side runtime: start from `where`, act list, weekday, rotate by visit, questState, `when`, stealth hooks', async () => {
+  const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
+  const log: string[] = []; const p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null as string | null };
+  let date = '1974-06-23'; // a Sunday
+  const at = places.resolve('loc.arden_hotel') ?? places.resolve('Broadway & W 34th St')!;
+  const def = normalizeSide({ id: 'mission.side_test', title: 'Test', kind: 'side', where: 'Broadway & W 34th St', acts: [1, 2], leads: ['any'],
+    repeatable: { weekday: 'sunday', rotate: ['dlg.a', 'dlg.b'] },
+    objectives: [{ id: 'o1', type: 'dialogue', script: 'dlg.a' }, { id: 'o2', type: 'goto', to: 'Broadway & W 34th St', when: { flag: 'flag.never' } as never }, { id: 'o3', type: 'sneak', to: 'Broadway & W 34th St', radius: 30 }] } as unknown as MissionDef);
+  const host: MissionHost = {
+    player: () => p, clock: () => ({ minutes: 12 * 60, date }), state: () => st,
+    loadDialogue: async (id) => { log.push(`dlg ${id}`); return { lines: [] }; }, say: async () => {}, choose: async () => '0',
+    objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: (e) => log.push(`end ${e.result}`), addMoney: () => {},
+    questState: (id, s) => log.push(`quest ${s}`), stealthBegin: () => log.push('stealth on'), stealthEnd: () => log.push('stealth off'),
+  };
+  const rt = new MissionRuntime(host, places, new Map([[def.id, def]]), interiors, placeRecs);
+  const tick = async (n = 20) => { for (let k = 0; k < n; k++) { rt.update(1); await new Promise((r) => setTimeout(r, 0)); } };
+  const go = async () => { p.x = 5000; p.z = 5000; await tick(2); p.x = at.x; p.z = at.z; await tick(); };
+  const B = places.resolve('Broadway & W 34th St')!; Object.assign(at, B);
+  await go();
+  assert.deepEqual(log, ['quest discovered', 'dlg dlg.a', 'stealth on', 'stealth off', 'quest after', 'end passed'], 'o2 skipped by `when`, sneak completes at the zone');
+  assert.equal(st.visits?.[def.id], 1);
+  log.length = 0; await go();
+  assert.deepEqual(log, [], 'once per day');
+  date = '1974-06-24'; await go(); // Monday
+  assert.deepEqual(log, [], 'weekday gate');
+  date = '1974-06-30'; await go(); // next Sunday
+  assert.ok(log.includes('dlg dlg.b') && log.at(-1) === 'end passed', `second visit rotates: ${log.join(', ')}`);
 });

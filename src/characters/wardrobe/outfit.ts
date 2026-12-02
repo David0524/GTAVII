@@ -87,6 +87,9 @@ export interface Outfit {
   uniform: string | null;
   /** Per-outfit heat response: sweat darkening multiplier. */
   sweat: number;
+  /** A modelled garment kit (public/characters/rbg, build/rbGarment.ts) drawn instead of our pieces;
+   *  keep: our piece slots still drawn (e.g. trousers under a coat); style: 1974 fit edits. */
+  modelled?: { id: string; /** keep the kit's texture colours instead of the outfit's fabrics */ ownColour?: boolean; keep?: number[]; style?: { flare?: number; waist?: number; legEase?: number; torsoEase?: number; lapel?: number; vDepth?: number; collarPoint?: number; skirt?: number } } | null;
 }
 
 export interface OutfitContext {

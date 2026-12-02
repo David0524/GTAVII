@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
-import type { Quality } from './gen/materials';
+import { setCabinDaylight, type Quality } from './gen/materials';
+import { texture, uv, uniform, positionWorld, mx_noise_float, mx_fractal_noise_float, smoothstep, float, vec3, vec2, sin, time } from 'three/tsl';
 
 /**
  * Ground contact and car light, the two things VISUAL_BAR.md rejects vehicles for:
@@ -119,12 +120,14 @@ export interface LightCandidate {
   head: { pos: THREE.Vector3; target: THREE.Vector3 } | null;
   /** Rear lamp glow position (null when no brake/tail light is on). */
   rear: { pos: THREE.Vector3; brake: boolean } | null;
+  /** Rotating beacon (police / ambulance / fire): position, colour and the beam's current heading (rad). */
+  beacon?: { pos: THREE.Vector3; color: number; angle: number } | null;
   dist2: number;
   priority?: number;
 }
 
-export const LIGHT_BUDGET: Record<Quality, { spots: number; glows: number }> = {
-  low: { spots: 1, glows: 1 }, medium: { spots: 3, glows: 2 }, high: { spots: 6, glows: 4 }, ultra: { spots: 8, glows: 6 },
+export const LIGHT_BUDGET: Record<Quality, { spots: number; glows: number; beacons: number }> = {
+  low: { spots: 1, glows: 1, beacons: 0 }, medium: { spots: 3, glows: 2, beacons: 1 }, high: { spots: 6, glows: 4, beacons: 2 }, ultra: { spots: 8, glows: 6, beacons: 3 },
 };
 
 /**
@@ -142,6 +145,10 @@ export class CarLightPool {
   tailIntensity = 0.8;
   private spots: THREE.SpotLight[] = [];
   private glows: THREE.PointLight[] = [];
+  /** Sweeping beacon beams: a narrow spot that turns with the beacon, plus a soft point fill. */
+  private beacons: { spot: THREE.SpotLight; fill: THREE.PointLight }[] = [];
+  beaconIntensity = 160;
+  beaconFill = 2.5;
   /** Keys that got a real headlight / rear glow this frame (their ground pools are hidden). */
   readonly litHead = new Set<string>();
   readonly litRear = new Set<string>();
@@ -161,16 +168,34 @@ export class CarLightPool {
       this.object.add(p);
       this.glows.push(p);
     }
+    for (let i = 0; i < b.beacons; i++) {
+      const spot = new THREE.SpotLight(0xff2010, 0, 45, 0.32, 0.55, 1.6);
+      const fill = new THREE.PointLight(0xff2010, 0, 9, 2);
+      this.object.add(spot, spot.target, fill);
+      this.beacons.push({ spot, fill });
+    }
     scene.add(this.object);
   }
 
-  get budget() { return { spots: this.spots.length, glows: this.glows.length }; }
+  get budget() { return { spots: this.spots.length, glows: this.glows.length, beacons: this.beacons.length }; }
 
   /** Hand the lights to the nearest candidates (priority first, e.g. the player). */
   assign(cands: LightCandidate[]) {
     this.litHead.clear(); this.litRear.clear();
     const order = cands.slice().sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || a.dist2 - b.dist2);
-    let si = 0, gi = 0;
+    let si = 0, gi = 0, bi = 0;
+    // beacons: the nearest flashing rigs sweep the street (also a little by day)
+    const level = Math.max(0.3, groundLightLevel());
+    for (const c of order) {
+      if (!c.beacon || bi >= this.beacons.length) continue;
+      const { spot, fill } = this.beacons[bi++];
+      const p = c.beacon.pos, a = c.beacon.angle;
+      spot.position.copy(p); spot.target.position.set(p.x + Math.cos(a) * 10, p.y - 3.2, p.z + Math.sin(a) * 10);
+      spot.color.setHex(c.beacon.color); fill.color.setHex(c.beacon.color);
+      spot.intensity = this.beaconIntensity * level;
+      fill.position.copy(p); fill.intensity = this.beaconFill * level * (0.6 + 0.4 * Math.abs(Math.sin(a * 2)));
+    }
+    for (; bi < this.beacons.length; bi++) { this.beacons[bi].spot.intensity = 0; this.beacons[bi].fill.intensity = 0; }
     for (const c of order) {
       if (c.head && si < this.spots.length) {
         const s = this.spots[si++];
@@ -193,6 +218,7 @@ export class CarLightPool {
   dispose() {
     for (const s of this.spots) { s.dispose(); }
     for (const p of this.glows) p.dispose();
+    for (const b of this.beacons) { b.spot.dispose(); b.fill.dispose(); }
     this.object.removeFromParent();
   }
 }
@@ -213,6 +239,7 @@ export function setGroundLightLevel(night: number) {
   const m = groundLightMats();
   if (m.night === night) return;
   m.night = night;
+  setCabinDaylight(1 - night * 0.85);
   m.head.color.copy(HEAD_COL).multiplyScalar(0.16 * night);
   m.brake.color.copy(BRAKE_COL).multiplyScalar(0.4 * night);
   m.tail.color.copy(TAIL_COL).multiplyScalar(0.12 * night);
@@ -224,11 +251,76 @@ export interface Lightable {
   lightCandidate(cam: THREE.Vector3, out?: LightCandidate): LightCandidate | null;
   /** Hide the cheap ground pools of lamps that got a real light this frame. */
   setRealLights(head: boolean, rear: boolean): void;
+  /** Wet-road reflections of the lamps, streaked toward the viewer (optional). */
+  updateReflections?(cam: THREE.Vector3, wet: number): void;
 }
+
+// ------------------------------------------------------------------ wet-road light streaks
+let wetness = 0;
+/** Road wetness 0..1 (the engine's weather drives this): lamps streak on wet asphalt toward the viewer. */
+export function setRoadWetness(w: number) { wetness = Math.max(0, Math.min(1, w)); }
+export function roadWetness() { return wetness; }
+let streakMats: { head: THREE.MeshBasicNodeMaterial; tail: THREE.MeshBasicNodeMaterial; brake: THREE.MeshBasicNodeMaterial } | null = null;
+let streakTex: THREE.DataTexture | null = null;
+/** A long soft streak: bright at the lamp end, fading along its length, soft across. */
+function streakTexture() {
+  if (streakTex) return streakTex;
+  const W = 64, H = 256, d = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = (x + 0.5) / W - 0.5, v = (y + 0.5) / H;
+    // soft across, bright near the lamp, a gentle ripple along (wet asphalt breaks it up a little)
+    const a = Math.exp(-(u * u) / 0.018) * Math.pow(1 - v, 1.8) * (0.85 + 0.15 * Math.sin(v * 31 + Math.sin(v * 7) * 2));
+    const i = (y * W + x) * 4; d[i] = d[i + 1] = d[i + 2] = Math.round(255 * Math.max(0, Math.min(1, a))); d[i + 3] = 255;
+  }
+  streakTex = new THREE.DataTexture(d, W, H); streakTex.magFilter = THREE.LinearFilter; streakTex.minFilter = THREE.LinearFilter; streakTex.needsUpdate = true;
+  return streakTex;
+}
+/**
+ * Streak shading: wet asphalt breaks a reflection up. Over the soft streak texture:
+ *  - dry patches (low-frequency world-space noise, and the engine's wet mask where given) cut it into
+ *    broken segments;
+ *  - a shimmer that scrolls with time and a ripple across the length make it flicker like real
+ *    reflections on a moving water film.
+ */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const streakCols = new WeakMap<THREE.Material, any>();
+function streakMaterial(hex: number) {
+  const m = additiveMaterial(streakTexture(), 0xffffff);
+  const col: any = uniform(new THREE.Color(hex));
+  const w: any = positionWorld;
+  const base: any = (texture(streakTexture(), uv()) as any).rgb;
+  const wetPatch: any = smoothstep(float(0.26), float(0.48), (mx_fractal_noise_float(vec3(w.x.mul(0.45), float(0), w.z.mul(0.45)), 2) as any).mul(0.5).add(0.5).add(wetBias as any));
+  const shimmer: any = (mx_noise_float(vec3(w.x.mul(2.6), w.z.mul(2.6), (time as any).mul(0.9))) as any).mul(0.5).add(0.5);
+  const ripple: any = (sin((uv() as any).y.mul(46).sub((time as any).mul(3.1)).add((mx_noise_float(vec2(w.x.mul(5), w.z.mul(5))) as any).mul(3))) as any).mul(0.25).add(0.75);
+  const breakup: any = wetPatch.mul(float(0.35).add(shimmer.mul(0.9))).mul(ripple);
+  m.colorNode = base.mul(col).mul(breakup);
+  streakCols.set(m, col);
+  return m;
+}
+/** Bias for the procedural dry-patch mask: 0 = typical wet street, +0.5 = soaked (no dry patches), -0.5 = drying. */
+const wetBias = uniform(0);
+export function setStreakWetBias(b: number) { (wetBias as unknown as { value: number }).value = b; }
+export function streakMaterials() {
+  if (!streakMats) streakMats = { head: streakMaterial(0xffe2b0), tail: streakMaterial(0x9a1408), brake: streakMaterial(0xff2810) };
+  return streakMats;
+}
+/**
+ * The engine's wetness / puddle mask (0 dry .. 1 standing water) at a world point. When set,
+ * streaks only appear where the road is wet: each lamp's streak is shortened to the wet run ahead
+ * of it and dimmed by the wetness under it.
+ */
+let wetMask: ((x: number, z: number) => number) | null = null;
+export function setWetMask(fn: ((x: number, z: number) => number) | null) { wetMask = fn; }
+export function wetAt(x: number, z: number) { return wetMask ? wetMask(x, z) : 1; }
+/** Unit streak geometry: lying on the ground, width 1 along x, length 1 from z = 0 to z = 1. */
+export const streakGeometry = (() => { let g: THREE.BufferGeometry | null = null; return () => (g ??= new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5)); })();
 /** One call per frame: hand out the real lights, then let every car hide the pools it no longer needs. */
 export function updateCarLights(pool: CarLightPool, cars: readonly Lightable[], cam: THREE.Vector3, extra: LightCandidate[] = []) {
   const mine = cars.map((c) => c.lightCandidate(cam));
   const cands = mine.filter((k): k is LightCandidate => !!k).concat(extra);
   pool.assign(cands);
-  cars.forEach((c, i) => { const k = mine[i]; c.setRealLights(!!k && pool.litHead.has(k.key), !!k && pool.litRear.has(k.key)); });
+  // streak brightness: wet roads at night (shared materials, one update per frame)
+  const sm = streakMaterials(), lvl = wetness * groundLightLevel();
+  streakCols.get(sm.head).value.setHex(0xffe2b0).multiplyScalar(0.55 * lvl); streakCols.get(sm.tail).value.setHex(0x9a1408).multiplyScalar(0.5 * lvl); streakCols.get(sm.brake).value.setHex(0xff2810).multiplyScalar(0.7 * lvl);
+  cars.forEach((c, i) => { const k = mine[i]; c.setRealLights(!!k && pool.litHead.has(k.key), !!k && pool.litRear.has(k.key)); c.updateReflections?.(cam, lvl); });
 }

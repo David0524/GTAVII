@@ -12,15 +12,21 @@
 import * as THREE from 'three/webgpu';
 import { normalGeometry, attribute, vec3, vec2, float, texture, uv } from 'three/tsl';
 import { createRenderer } from '../../engine/renderer';
+import { applyCover } from '../gameplayHooks';
 import { createCharacterFactory, type CharacterFactory, type Character } from '../index';
 import { characterMaterial, surfaceNodes, skinMaps } from '../render/materials';
-import type { AgentView } from '../crowd/CrowdRenderer';
+import { propFor, type AgentView } from '../crowd/CrowdRenderer';
 import { hash2 } from '../util/rng';
 import { generateAppearance } from '../body/appearance';
 import { tintFor } from '../heads/rocketbox';
+import type { WeaponKind } from '../build/weapons';
 
 const qp = new URLSearchParams(location.search);
 const num = (k: string, d: number) => (qp.has(k) ? +qp.get(k)! : d);
+// ?t= captures are meant to repeat exactly: seed Math.random (animator idle phases etc.)
+if (qp.has('t')) { let s = 0x9e3779b9 ^ num('rseed', 1); Math.random = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
+
+const weaponTest = new Map<Character, { at?: [number, number, number]; crouch?: boolean; fire?: boolean }>();
 
 export async function runCharactersTest() {
   const scene = qp.get('scene') ?? 'lineup';
@@ -36,7 +42,9 @@ export async function runCharactersTest() {
   const rim = new THREE.DirectionalLight(0xc0d0ff, 1.0); rim.position.set(-5, 3, -6); world.add(rim);
   }
   const quality = (qp.get('quality') ?? 'high') as 'low' | 'high';
+  const tF = performance.now();
   const factory = await createCharacterFactory({ quality, renderer: qp.has('noktx') ? undefined : renderer });
+  const factoryMs = performance.now() - tF;
   if (qp.get('dbg') === 'n') { const mm = characterMaterial(); mm.colorNode = normalGeometry.mul(0.5).add(0.5); mm.normalNode = null; }
   if (qp.get('dbg') === 'skin2') { const mm = characterMaterial(); const u = attribute('uv1', 'vec3'); mm.colorNode = texture(skinMaps.strip, vec2(u.x, float(1).sub(u.y).add(5).div(18))).rgb.sub(0.5).mul(6).add(0.5); mm.normalNode = null; }
   if (qp.get('dbg') === 'skin3') { const mm = characterMaterial(); mm.colorNode = texture(skinMaps.strip, uv()).rgb; mm.normalNode = null; }
@@ -45,9 +53,9 @@ export async function runCharactersTest() {
   if (qp.get('dbg') === 'fabric') { const mm = characterMaterial(); mm.colorNode = surfaceNodes().detail; mm.normalNode = null; }
   if (qp.get('dbg') === 'nobump') characterMaterial().normalNode = null;
   factory.setClimate({ heat: 0.7 });
-  const report: any = { backend, scene, note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
+  const report: any = { backend, scene, factoryMs: +factoryMs.toFixed(0), note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
-  if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors') tick = await lineup(world, camera, factory, scene, report);
+  if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
   else if (scene === 'street') tick = await (await import('./StreetTest')).street(world, camera, factory, report, qp);
@@ -81,6 +89,7 @@ function floor(world: THREE.Scene, size = 60, color = 0x4c4642) {
 // ------------------------------------------------------------------------------------------------
 async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: CharacterFactory, scene: string, report: any) {
   floor(world);
+  if (qp.get('idle')?.startsWith('rb_') || qp.has('ambient')) report.ambient = await factory.loadAmbientClips();
   const chars: Character[] = [];
   const zoom = qp.get('zoom');
   if (scene === 'rocketbox') {
@@ -89,11 +98,15 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     const act = num('act', 1);
     if (!qp.has('pool')) for (const hero of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas']) {
       // Delphine's candidate head isn't preloaded as a lead (no matching base); load it to compare
-      const cand = /delphine/.test(hero) && factory.heads?.lead('lead_delphine') ? { rbHead: await factory.heads.load('lead_delphine'), ourHair: false } : {};
+      // h_<lead>=<head id>: a candidate head for that lead (ICT boards for sign-off); our hair cards
+      // unless the head grows its own
+      const short = hero.split('.')[1].split('_')[0], hid = qp.get(`h_${short}`) ?? (short === 'delphine' ? qp.get('dhead') ?? 'lead_delphine' : null);
+      const he = hid ? factory.heads?.index.find((h) => h.id === hid) : null;
+      const cand = he && factory.heads ? { rbHead: await factory.heads.load(he.id), ourHair: !he.ownHair } : {};
       chars.push(factory.spawn(world, { seed: 1, hero, act, overrides: { hat: null, ...cand, ...(qp.has('rbhair') ? { ourHair: false } : {}), ...JSON.parse(qp.get('ov') ?? '{}') } }));
       chars.push(factory.spawn(world, { seed: 1, hero, act, overrides: { hat: null, rbHead: false } }));
     }
-    if (qp.has('pool')) {
+    if (qp.has('pool') && !qp.has('heads')) {
       chars.length = 0;
       const heads = factory.heads!;
       const used = new Set<string>();
@@ -106,7 +119,33 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
         i++;
       }
     }
-    report.heads = chars.map((c) => ({ hero: c.desc.hero, head: (c.desc.overrides?.rbHead as any)?.id ?? null, tris: c.stats.tris, draws: c.stats.draws }));
+    if (qp.has('heads')) {
+      // given pool heads (heads=ict: every ICT pool head), each on a generated pedestrian that fits
+      // its tag (sex, age band, a hairstyle its scalp shells can show)
+      for (const c of chars) c.object.removeFromParent();
+      chars.length = 0;
+      const heads = factory.heads!;
+      const want = qp.get('heads') === 'ict' ? heads.pool.filter((h) => h.id.startsWith('ict_')).map((h) => h.id) : qp.get('heads')!.split(',');
+      for (const [k, id] of want.entries()) {
+        const e = heads.pool.find((h) => h.id === id); if (!e?.tag) continue;
+        const others = new Set(heads.pool.map((h) => h.id).filter((x) => x !== id));
+        let seed = 0, a = null as ReturnType<typeof generateAppearance> | null;
+        for (let s = 0; s < 4000; s++) {
+          const q = generateAppearance(hash2(7300 + k * 31, s)), cat = /afro/.test(q.hair.style) ? 'curly' : q.hair.style === 'bald' || q.hair.style === 'buzz' ? 'bald' : '';
+          // (bald is rare in generation: any short-haired man of the band stands in, styled bald below)
+          const catOk = cat === e.tag.hair || (e.tag.hair === 'bald' && q.hair.style === 'short');
+          if (!catOk) continue;
+          // the same gate the crowd uses (sex, age, ancestry, tone after tint): only this head may pass
+          const qq = e.tag.hair === 'bald' ? { ...q, hair: { ...q.hair, style: 'bald' as const } } : q;
+          if (heads.pick(qq, others) === id) { seed = hash2(7300 + k * 31, s); a = q; break; }
+        }
+        if (!a) { console.warn('no pedestrian for', id); continue; }
+        const asset = await heads.load(id);
+        const hair = e.tag.hair === 'bald' && !/bald|buzz/.test(a.hair.style) ? { hair: { style: 'bald' } } : {};
+        chars.push(factory.spawn(world, { seed, overrides: { hat: null, glasses: null, rbHead: asset, headTint: tintFor(asset, a.skin.tone), ...hair } }));
+      }
+    }
+    report.heads = chars.map((c) => ({ hero: c.desc.hero, head: (c.desc.overrides?.rbHead as any)?.id ?? null, tris: c.stats.tris, draws: c.stats.draws, style: c.appearance.hair.style, meshes: (c as any).meshes?.map((m: any) => m.name || m.geometry?.index?.count / 3) }));
   } else if (scene === 'hair') {
     // every hair style on a head; women's and men's styles on matching seeds; hats off
     const styles = (qp.get('styles') ?? 'short,sidePart,slick,combOver,pompadour,feathered,shag,earLength,bob,flip,longStraight,ponytail,braid,updo,setCurls,afro,afroShort,curlyMid,cornrows,buzz').split(',');
@@ -152,14 +191,72 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       const c = factory.spawn(world, { seed: num('seed', 7) * 101 + i * 13, archetype: `npc.${id}` });
       if (id === 'monte_lookout') c.animator.setIdle('idle_pockets');
       if (qp.has('anims') && clips[i]) void c.animator.play(clips[i], { loop: true, blendIn: 0.01 }).catch(() => {});
+      if (qp.has('anims') && clips[i]) c.holdProp(propFor(clips[i], qp.get('carry')));
       chars.push(c);
     });
     if (qp.has('anims')) report.vendorClips = clips;
+  } else if (scene === 'weapons') {
+    // firearms (weaponRig.ts): every weapon holstered, drawn, aimed (level, high, low), crouched,
+    // in high cover and mid-recoil; &t= picks the moment (draws finish by 0.8 s; shots fire at 1.5 s)
+    const S: { kind: WeaponKind; how: 'holster' | 'ready' | 'aim'; at?: [number, number, number]; crouch?: boolean; cover?: 'low' | 'high'; fire?: boolean; peek?: boolean; blind?: boolean }[] = [
+      { kind: 'revolver', how: 'holster' }, { kind: 'revolver', how: 'ready' }, { kind: 'revolver', how: 'aim', at: [0, 1.5, 6] },
+      { kind: 'pistol', how: 'aim', at: [1.5, 3.2, 5] }, { kind: 'snub', how: 'aim', at: [0, 0.3, 4], crouch: true },
+      { kind: 'shotgun', how: 'holster' }, { kind: 'shotgun', how: 'ready' }, { kind: 'shotgun', how: 'aim', at: [0, 1.4, 8], fire: true },
+      { kind: 'sawnoff', how: 'aim', at: [-1, 1.2, 5] }, { kind: 'pistol', how: 'aim', at: [2, 1.5, 6], cover: 'high' },
+      { kind: 'smg', how: 'aim', at: [0, 1.4, 7] },
+      // gameplay coverState: peek and blind fire, low and high (gameplayHooks.applyCover); w=11..14
+      { kind: 'pistol', how: 'ready', cover: 'high', peek: true }, { kind: 'pistol', how: 'aim', at: [0, 1.4, 8], cover: 'high', blind: true },
+      { kind: 'pistol', how: 'ready', cover: 'low', peek: true }, { kind: 'pistol', how: 'aim', at: [0, 1.4, 8], cover: 'low', blind: true },
+    ];
+    const only = qp.get('w')?.split(',').map(Number);
+    S.forEach((w, i) => {
+      if (only && !only.includes(i)) return;
+      const c = factory.spawn(world, { seed: 1, hero: qp.get('hero') ?? 'char.teddy_arce' });
+      c.setWeapon(w.kind);
+      if (w.how !== 'holster') void c.draw();
+      if (w.cover) applyCover(c, { height: w.cover, side: 'left', peek: w.peek, blind: w.blind });
+      weaponTest.set(c, w);
+      chars.push(c);
+    });
+  } else if (scene === 'garments') {
+    // garment pipelines A/B: each lead in our procedural garments, then in a modelled garment base
+    // (Rocketbox clothed body, restyled; g_<lead>=<id> picks another, gs=<json style>)
+    const { loadGarment } = await import('../build/rbGarment');
+    if (qp.has('creasedbg')) (globalThis as { __creaseDebug?: boolean }).__creaseDebug = true;
+    const base = import.meta.env.BASE_URL + 'characters/rbg/';
+    const sets: Record<string, [string, string]> = { 'char.teddy_arce': ['epilogue', 'teddy_suit'], 'char.delphine_moore': ['act2', 'delphine_coat'], 'char.nick_varelas': ['act2', 'nick_suit'] };
+    const only = qp.get('leads')?.split(',');
+    const style = JSON.parse(qp.get('gs') ?? '{"flare":0.03,"waist":1}');
+    for (const [hero, [set, gid]] of Object.entries(sets)) {
+      const short = hero.split('.')[1].split('_')[0];
+      if (only && !only.includes(short)) continue;
+      const a = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, props: [], rbGarment: false } }); a.setWardrobe(set); a.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
+      const ga = await loadGarment(base, qp.get(`g_${short}`) ?? gid);
+      const b = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, rbGarment: ga, garmentStyle: style, props: [] } }); b.setWardrobe(set); b.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
+      const mid = qp.get(`m_${short}`) ?? `mh_${short}_${short === 'delphine' ? 'coat' : 'suit'}`;
+      const gm = await loadGarment(base, mid);
+      const c = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, rbGarment: gm, garmentStyle: short === 'delphine' ? { ...style, legEase: 0.035 } : style, keepSlots: short === 'delphine' ? JSON.parse(qp.get('keep') ?? '[2]') : [], props: [] } }); c.setWardrobe(set); c.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
+      const cols = (qp.get('cols') ?? 'p,r,m').split(',');
+      for (const [k, ch] of [['p', a], ['r', b], ['m', c]] as const) if (cols.includes(k)) chars.push(ch); else ch.object.removeFromParent();
+    }
+    report.garments = chars.map((c) => {
+      const ms = ((c as any).meshes as THREE.Mesh[]);
+      const tex = new Set<THREE.Texture>();
+      for (const m of ms) for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as any[]) for (const k of ['map', 'normalMap', 'roughnessMap']) if (mat[k]?.image) tex.add(mat[k]);
+      const px = [...tex].reduce((a, x: any) => a + x.image.width * x.image.height, 0);
+      return { hero: c.desc.hero, garment: (c.desc.overrides?.rbGarment as any)?.meta?.id ?? 'procedural', tris: c.stats.tris, draws: c.stats.draws, fit: c.garmentFit,
+        meshes: ms.map((m) => ({ name: m.name || 'main', tris: (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, verts: m.geometry.attributes.position.count })),
+        texMPix: +(px / 1e6).toFixed(2), textures: [...tex].map((x: any) => `${x.image.width}x${x.image.height}`) };
+    });
   } else if (scene === 'leads') {
     const act = num('act', 1);
     // review shots: each lead in their own idle (relaxed weight shift, hands behind, hands in pockets)
     const idles: Record<string, string> = { 'char.teddy_arce': 'idle_relaxed', 'char.delphine_moore': 'idle_relaxed', 'char.nick_varelas': 'idle_pockets' };
-    for (const hero of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas']) { const c = factory.spawn(world, { seed: 1, hero, act }); c.animator.setIdle(idles[hero]); chars.push(c); }
+    // wset=a,b,c: a wardrobe set per lead (ours or gameplay's named sets, e.g. teddy.desk,delphine.day,nick.suit)
+    const wsets = qp.get('wset')?.split(',');
+    for (const [i, hero] of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas'].entries()) { const c = factory.spawn(world, { seed: 1, hero, act, overrides: JSON.parse(qp.get('ov') ?? '{}') }); if (wsets?.[i]) c.setWardrobe(wsets[i]); c.animator.setIdle(idles[hero]); chars.push(c); }
+    // acts=a,b,c: a looping act per lead (gameplay poses: hands_up, flag_down, cower, phone)
+    qp.get('acts')?.split(',').forEach((a, i) => { if (a && chars[i]) chars[i].act(a); });
   } else {
     const page = num('page', 0), per = num('n', 10), seed0 = num('seed', 1974);
     // what players see on Medium and above: close pedestrians wear matched Rocketbox heads (rb=0: ours)
@@ -172,13 +269,15 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       else chars.push(factory.spawn(world, { seed }));
     }
   }
+  // solo=i: only that one is shown (boards of one lead in a lineup scene)
+  if (qp.has('solo')) chars.forEach((c, i) => { c.object.visible = i === num('solo', 0); });
   const n = chars.length;
   const gap = scene === 'leads' ? 1.1 : scene === 'shoes' ? 0.5 : 0.85;
   if (scene === 'hair') {
     const per = num('cols', n), rowsN = Math.ceil(n / per);
     chars.forEach((c, i) => { const col = i % per, row = Math.floor(i / per); c.object.position.set((col - (per - 1) / 2) * 0.42, -row * 0.42 + (rowsN - 1) * 0.21, -row * 0.001); });
     if (zoom === 'head') chars.forEach((c, i) => { c.object.position.set(0, 0, 0); c.object.visible = i === num('focus', 0); });
-  } else chars.forEach((c, i) => { c.object.position.set(zoom ? 0 : (i - (n - 1) / 2) * gap, 0, 0); c.object.visible = !zoom || i === num('focus', 0); });
+  } else chars.forEach((c, i) => { c.object.position.set(zoom ? 0 : (i - (n - 1) / 2) * gap, 0, 0); c.object.visible = (!zoom || i === num('focus', 0)) && (!qp.has('solo') || i === num('solo', 0)); });
   const yaw = THREE.MathUtils.degToRad(num('yaw', 0));
   const spin = qp.has('spin');
   if (zoom === 'hand') { camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(0.6, 0.95, 1.1); camera.lookAt(0.2, 0.8, 0); }
@@ -189,15 +288,25 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   else if (scene === 'hair') { camera.fov = 22; camera.position.set(0, 1.56, 0.5 + n * 0.42); camera.lookAt(0, 1.52, 0); camera.updateProjectionMatrix(); }
   else if (scene === 'shoes') { const d = 0.6 + n * 0.32; camera.fov = 22; camera.position.set(0, 0.45, d); camera.lookAt(0, 0.1, 0); camera.updateProjectionMatrix(); }
   else { const w = n * gap; camera.fov = 26; camera.position.set(0, 1.2, Math.max(5.5, w * 1.12 + 1.5)); camera.lookAt(0, 0.92, 0); camera.updateProjectionMatrix(); }
+  // cam=x,y,z,tx,ty,tz[,fov]: explicit framing (boards)
+  if (qp.get('cam')) { const c = qp.get('cam')!.split(',').map(Number); camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); if (c[6]) camera.fov = c[6]; camera.updateProjectionMatrix(); }
   report.people = chars.map((c) => ({ seed: c.desc.seed, hero: c.desc.hero, sex: c.appearance.sex, age: c.appearance.age, hair: c.appearance.hair.style, facialHair: c.appearance.facialHair, top: c.outfit.top.kind, bottom: c.outfit.bottom.kind, outer: c.outfit.outer?.kind ?? null, shoes: c.outfit.shoes.kind, hat: c.outfit.hat?.kind ?? null, props: c.outfit.props, tris: c.stats.tris, draws: c.stats.draws, buildMs: +c.stats.buildMs.toFixed(1) }));
   let t = 0;
   return (dt: number) => {
     t += dt;
     for (const c of chars) {
-      c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw + (spin ? t * 0.6 : 0), mode: 'walk' });
+      const w = weaponTest.get(c);
+      if (w?.at && t > 0.7) { const cy = Math.cos(yaw), sy = Math.sin(yaw); c.setAim(new THREE.Vector3(c.object.position.x + w.at[0] * cy + w.at[2] * sy, w.at[1], c.object.position.z - w.at[0] * sy + w.at[2] * cy)); }
+      if (w?.fire && t - dt < 1.5 && t >= 1.5) c.fire();
+      // walk=<m/s>: treadmill walk in place (garment deformation checks)
+      const wv = num('walk', 0), hd = yaw + (spin ? t * 0.6 : 0);
+      c.setLocomotion({ velocity: [Math.sin(hd) * wv, 0, Math.cos(hd) * wv], grounded: true, heading: hd, mode: w?.crouch ? 'crouch' : 'walk' });
       c.update(dt);
     }
     report.updateMs = chars.map((c) => +c.lastUpdateMs.toFixed(3));
+    if ((globalThis as any).__conform) report.conform = (globalThis as any).__conform;
+    if (qp.has('armprobe')) report.arm = chars.map((c) => { const o = c.object.position, r = (n: string) => c.jointWorld(n).sub(o).toArray().map((x) => +x.toFixed(3)); return { sh: r(`upperarm_${qp.get('armprobe')}`), el: r(`lowerarm_${qp.get('armprobe')}`), wr: r(`hand_${qp.get('armprobe')}`), head: r('Head') }; });
+    if (weaponTest.size) report.weapons = chars.map((c) => ({ state: c.weaponState, ...c.weaponDebug() }));
     report.toneProbes = toneProbes(chars, camera);
   };
 }

@@ -157,6 +157,105 @@
       "context": "idle",
       "emotion": "low",
       "text": "Lieutenant's boat needs a new motor. Collections go up."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "dry",
+      "text": "Small world. Smaller every time I see you."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "flat",
+      "text": "You did us a favour on Thirty-Fourth. Don't make it a habit.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "hard",
+      "text": "Your face is on a card in my pocket. Want to see it?",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "hard",
+      "text": "Keep walking. I'm not working. Yet."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "hard",
+      "text": "You shot up my sector. That's personal now.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Don't. Don't even think it. There's two more of us across the street.",
+      "recall": "violence"
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Smart. Stay smart."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "You'll be sorry. That's a promise."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Well, well. Mr. Personality.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Mouth off one more time. I'd love the excuse.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Clean slate. Don't spend it all at once.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "I've been patient. Patience is over.",
+      "grudge": 3,
+      "recall": "insulted"
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "flat",
+      "text": "That ice man. Hold on. Turn around, pal."
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "flat",
+      "text": "Nice shoes for an ice man. Real nice."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "hard",
+      "text": "Nobody leaves the dock till I see every face. Every one."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "hard",
+      "text": "One of you isn't ice crew. I can smell cologne from here."
     }
-  ]
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

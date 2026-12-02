@@ -1,0 +1,273 @@
+/**
+ * Dressing kit: reusable period clutter sets (bar, garment loft and workshop, dock, office, transit, plant rooms) for every
+ * hero and Tier B room. All pieces are built from bevelled boxes, lofts and tubes and merge into their cell's single
+ * mesh, so they cost triangles, not draw calls. Phone budget: a dressed room should stay under ~25k extra triangles on
+ * Low (k.low trims segment counts and repeats). Random choices draw from Kit.wr so layouts stay stable across grades.
+ * References: Gottscho-Schleisner and NYWTS bar and loft interiors, Hine/NCLC garment shops (references/contact/pass2_loft.jpg),
+ * DOCUMERICA 1973-74 streets and stations.
+ */
+import { type Kit, type V3 } from './Kit';
+import { M, type Mat, tint } from './materials';
+import { toWorld, type Frame } from './props';
+import { bb } from './propsGap';
+import { W as WM } from './wear';
+
+const lowN = (k: Kit, n: number) => (k.low ? Math.max(1, Math.round(n * 0.5)) : n);
+const W = (f: Frame, x: number, y: number, z: number): V3 => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; };
+const GLASS_COLS: Mat[] = [tint(M.glass, '#3a5a2a'), tint(M.glass, '#5a3a1a'), tint(M.glass, '#b08a4a'), tint(M.glass, '#8a9a8a'), tint(M.glass, '#6a2a1a'), tint(M.glass, '#2a3a2a')];
+
+// ---------------------------------------------------------------- bar
+/** One bottle (lofted body, shoulder, neck, cap) standing at (x,y,z). */
+export function bottle(k: Kit, x: number, y: number, z: number, h = 0.3, r = 0.04, mat?: Mat) {
+  const m = mat ?? k.wr.pick(GLASS_COLS), seg = k.low ? 5 : 8;
+  const ring = (rr: number, yy: number): V3[] => Array.from({ length: seg }, (_, i) => { const a = (i / seg) * Math.PI * 2; return [x + Math.cos(a) * rr, yy, z - Math.sin(a) * rr] as V3; });
+  k.loft([ring(r, y), ring(r, y + h * 0.62), ring(r * 0.45, y + h * 0.78), ring(r * 0.32, y + h * 0.95)], m, { capEnd: true });
+  k.cyl(x, y + h * 0.95, z, r * 0.36, h * 0.05, M.chrome, seg);
+}
+/** A back-bar run: tiered shelves of bottles along frame x (wall at +z), under-lit. */
+export function backBar(k: Kit, f: Frame, len: number, tiers = 3) {
+  for (let t = 0; t < tiers; t++) {
+    const y = 1.1 + t * 0.36;
+    bb(k, f, 0, y - 0.03, -0.05, len, y, 0.2, M.woodDark, 0.006);
+    const n = lowN(k, Math.floor(len / 0.09));
+    for (let q = 0; q < n; q++) { const lx = 0.06 + (q / n) * (len - 0.12) + k.wr.range(-0.01, 0.01), lz = 0.05 + k.wr.range(0, 0.08); const [wx, wz] = toWorld(f, lx, lz); bottle(k, wx, y, wz, k.wr.range(0.24, 0.34), k.wr.range(0.03, 0.045)); }
+  }
+  const [lx, lz] = toWorld(f, len / 2, 0.1); k.light(lx, 1.15, lz, [1, 0.85, 0.6], 0.5, 'neon');  // the warm under-shelf glow
+}
+/** Glasses upside down on a bar mat, a few ashtrays and a bowl of matches along a bar top (frame x along the bar). */
+export function barTopClutter(k: Kit, f: Frame, len: number, y: number) {
+  for (let x = 0.3; x < len - 0.2; x += k.wr.range(0.6, 1.2)) {
+    const r = k.wr.next();
+    const [wx, wz] = toWorld(f, x, k.wr.range(0.05, 0.25));
+    if (r < 0.4) { k.cyl(wx, y, wz, 0.07, 0.02, M.glass, 8); for (let q = 0; q < 3; q++) k.cyl(wx + k.wr.range(-0.03, 0.03), y + 0.02, wz + k.wr.range(-0.03, 0.03), 0.006, 0.01, WM.stuffing, 4); }       // ashtray
+    else if (r < 0.8) { for (let q = 0; q < 3; q++) k.cyl(wx + q * 0.08, y, wz, 0.035, 0.1, M.glass, 7, { glass: true, r1: 0.03 }); }    // shot and rocks glasses
+    else { k.cyl(wx, y, wz, 0.05, 0.02, M.paintRed, 8); k.box(wx - 0.04, y + 0.02, wz - 0.02, wx + 0.04, y + 0.025, wz + 0.02, M.paper, { occlude: false }); } // matchbook dish
+  }
+}
+/** A wooden telephone booth with a folding glazed door, a dome light and the phone inside (front toward -z). */
+export function phoneBooth(k: Kit, f: Frame, label = 'phone booth') {
+  bb(k, f, -0.45, 0, -0.45, 0.45, 2.2, 0.45, M.woodDark, 0.02, { collide: true });
+  bb(k, f, -0.4, 0.9, -0.452, 0.4, 2.0, -0.44, M.glass, 0.004, { glass: true });
+  bb(k, f, -0.02, 0.05, -0.47, 0.02, 2.0, -0.45, M.woodDark, 0.005);
+  bb(k, f, -0.15, 1.2, 0.38, 0.15, 1.55, 0.44, M.black, 0.02);
+  const [lx, lz] = toWorld(f, 0, 0); k.light(lx, 2.05, lz, [1, 0.9, 0.7], 0.4, 'bulb');
+  const [mx, mz] = toWorld(f, 0, 0.05), [hx, hz] = toWorld(f, 0, 0.38); k.payphoneMarker(mx, mz, f.yaw + Math.PI, [hx, 1.4, hz], label);   // inside the booth, facing the phone
+}
+/** Framed photos and a letter menu board on a wall (frame x along the wall, wall at +z). */
+export function wallFrames(k: Kit, f: Frame, len: number, y = 1.6, n = 4) {
+  for (let q = 0; q < n; q++) {
+    const w = k.wr.range(0.22, 0.42), h = w * k.wr.range(0.75, 1.3), x = (q + 0.5) * (len / n) + k.wr.range(-0.1, 0.1), yy = y + k.wr.range(-0.12, 0.12);
+    bb(k, f, x - w / 2, yy - h / 2, -0.03, x + w / 2, yy + h / 2, 0, k.wr.pick([M.woodDark, tint(M.chrome, '#9a8458'), M.black]), 0.006);
+    bb(k, f, x - w / 2 + 0.03, yy - h / 2 + 0.03, -0.035, x + w / 2 - 0.03, yy + h / 2 - 0.03, -0.03, tint(M.paper, '#b8ad90'), 0.002);
+    const [ax, az] = toWorld(f, x, -0.04); k.artSlot('photo', ax, yy, az, w - 0.06, h - 0.06, -Math.sin(f.yaw), -Math.cos(f.yaw));
+  }
+}
+export function letterBoard(k: Kit, f: Frame, w = 0.9, h = 0.6, y = 1.8) {
+  bb(k, f, -w / 2, y - h / 2, -0.04, w / 2, y + h / 2, 0, M.woodDark, 0.01);
+  bb(k, f, -w / 2 + 0.04, y - h / 2 + 0.04, -0.045, w / 2 - 0.04, y + h / 2 - 0.04, -0.04, tint(M.black, '#1a1a1a'), 0.002);
+  const [ax, az] = toWorld(f, 0, -0.05); k.artSlot('menu', ax, y, az, w - 0.1, h - 0.1, -Math.sin(f.yaw), -Math.cos(f.yaw));
+}
+
+// ---------------------------------------------------------------- garment loft / fur
+/** A coat on a hanger: hook and bar, sloped shoulders, a tapered body (lofted), optional garment bag and paper tag. */
+export function hangingCoat(k: Kit, x: number, rodY: number, z: number, yaw: number, o: { fur?: boolean; bag?: boolean; mat?: Mat } = {}) {
+  const f: Frame = { x, z, yaw }, seg = k.low ? 6 : 10;
+  const fur: Mat = o.mat ?? (o.fur ? k.wr.pick([tint(WM.ticking, '#5a4232'), tint(WM.ticking, '#3a2a20'), tint(WM.ticking, '#8a7a6a'), tint(WM.ticking, '#c8b8a0'), tint(WM.ticking, '#2a2420')]) : k.wr.pick([M.fabricBrown, M.fabricCamel, M.fabricOlive, tint(M.fabricDenim, '#3a3a4a'), M.fabricRust]));
+  const furMat: Mat = o.fur ? { ...fur, pat: 24, p: 2, wear: 0.15 } : fur;                   // pattern 24 variant 2: the fur sheen
+  k.tube(W(f, 0, rodY + 0.06, 0), W(f, 0, rodY - 0.02, 0), 0.006, M.chrome, 4);                 // hook
+  k.tube(W(f, -0.2, rodY - 0.06, 0), W(f, 0.2, rodY - 0.06, 0), 0.008, M.woodDark, 5);         // hanger bar
+  const L = o.fur ? 1.05 : 0.95, rings: V3[][] = [];
+  const prof: [number, number, number][] = [[0.0, 0.07, 0.05], [0.04, 0.2, 0.07], [0.12, 0.24, 0.1], [0.45, 0.22, 0.11], [L * 0.8, 0.25, 0.12], [L, 0.27, 0.12]]; // [drop, half-width, half-depth]
+  for (const [dy, hw, hd] of prof) { const rg: V3[] = []; for (let i = 0; i < seg; i++) { const a = (i / seg) * Math.PI * 2; rg.push(W(f, Math.cos(a) * hw * (o.fur ? 1.1 : 1), rodY - 0.07 - dy, -Math.sin(a) * hd * (o.fur ? 1.25 : 1))); } rings.push(rg); }
+  k.loft(rings, furMat, { capEnd: true });
+  if (!o.bag) for (const sx of [-1, 1]) {                                                    // sleeves: shoulder seam to cuff, hanging slightly forward
+    const sw = o.fur ? 1.1 : 1;
+    k.tube(W(f, sx * 0.21 * sw, rodY - 0.13, 0), W(f, sx * 0.26 * sw, rodY - 0.5, -0.03), (o.fur ? 0.065 : 0.05), furMat, k.low ? 5 : 7);
+    k.tube(W(f, sx * 0.26 * sw, rodY - 0.5, -0.03), W(f, sx * 0.25 * sw, rodY - 0.78, -0.06), (o.fur ? 0.07 : 0.055), furMat, k.low ? 5 : 7);
+  }
+  if (o.bag) {                                                                                // translucent garment bag over it
+    const bag: V3[][] = [[0.0, 0.1, 0.07], [0.1, 0.3, 0.16], [L + 0.05, 0.31, 0.16]].map(([dy, hw, hd]) => Array.from({ length: seg }, (_, i) => { const a = (i / seg) * Math.PI * 2; return W(f, Math.cos(a) * hw, rodY - 0.05 - dy, -Math.sin(a) * hd); }));
+    k.loft(bag, { c: [0.75, 0.76, 0.74], pat: 0, p: 0, wear: 0.2 } as Mat, { capEnd: true });
+  }
+  if (k.wr.chance(0.7)) { const [tx, tz] = toWorld(f, 0.18, -0.12); k.box(tx - 0.025, rodY - 0.4, tz - 0.002, tx + 0.025, rodY - 0.34, tz + 0.002, M.paper, { occlude: false }); } // paper tag
+}
+/** A rail of coats: two posts, a rod, and coats every ~0.18 m (frame x along the rail). */
+export function coatRail(k: Kit, f: Frame, len: number, o: { fur?: boolean; bagChance?: number; fill?: number; rodY?: number } = {}) {
+  const rodY = o.rodY ?? 1.75;
+  for (const lx of [0, len]) { k.tube(W(f, lx, 0, 0), W(f, lx, rodY + 0.05, 0), 0.02, M.chrome, 6); k.cyl(...([...toWorld(f, lx, 0)] as [number, number]).flatMap((v, i) => (i === 0 ? [v, 0] : [v])) as [number, number, number], 0.18, 0.03, M.steel, 6); }
+  k.tube(W(f, 0, rodY, 0), W(f, len, rodY, 0), 0.016, M.chrome, 6);
+  const n = lowN(k, Math.floor((len - 0.1) / 0.18) + 1);
+  for (let q = 0; q < n; q++) { if (!k.wr.chance(o.fill ?? 0.9)) continue; const [wx, wz] = toWorld(f, 0.08 + (q / Math.max(1, n - 1)) * (len - 0.16), 0); hangingCoat(k, wx, rodY, wz, f.yaw + Math.PI / 2 + k.wr.range(-0.15, 0.15), { fur: o.fur, bag: k.wr.chance(o.bagChance ?? 0) }); }
+  const [cx, cz] = toWorld(f, len / 2, 0); k.collider({ c: [cx, 0.9, cz], h: [len / 2, 0.9, 0.3], yaw: f.yaw, cover: true });
+}
+/** Bolts of fabric on a shelf run (rolled cylinders lying along frame z), and a roll of pattern paper. */
+export function fabricBolts(k: Kit, f: Frame, len: number, y: number) {
+  const n = lowN(k, Math.floor(len / 0.2));
+  for (let q = 0; q < n; q++) { const x = 0.1 + (q / n) * (len - 0.2); k.tube(W(f, x, y + 0.09, 0), W(f, x, y + 0.09, 0.55), 0.085, k.wr.pick([M.fabricOlive, M.fabricRust, M.fabricDenim, M.fabricCamel, tint(M.fabricBrown, '#2a2a2a'), tint(M.paper, '#d8d0c0')]), k.low ? 6 : 9); }
+}
+/** Cutting-table dressing: a spread of pattern paper, chalk, shears, a stack of cut pieces (frame x along the table). */
+export function cuttingTableTop(k: Kit, f: Frame, len: number, y: number) {
+  bb(k, f, 0.2, y, -0.45, len - 0.3, y + 0.004, 0.45, tint(M.paper, '#d8cfb4'), 0.001);
+  k.tube(W(f, len - 0.2, y + 0.07, -0.5), W(f, len - 0.2, y + 0.07, 0.5), 0.065, tint(M.paper, '#e0d8c4'), 10);   // pattern paper roll
+  for (let q = 0; q < 3; q++) { const x = k.wr.range(0.4, len - 0.6); bb(k, f, x, y + 0.004, -0.2, x + 0.45, y + 0.03, 0.15, k.wr.pick([M.fabricOlive, M.fabricBrown, M.fabricRust]), 0.003); }
+  const sx = k.wr.range(0.5, len - 0.8); bb(k, f, sx, y + 0.004, 0.25, sx + 0.25, y + 0.015, 0.29, M.chrome, 0.003);   // shears
+  bb(k, f, sx + 0.35, y + 0.004, 0.25, sx + 0.4, y + 0.012, 0.28, M.enamelWhite, 0.002);                                  // tailor's chalk
+}
+/** Steam press: a padded buck on a cast base, the head on a hinge arm, a hose and a pedal. */
+export function steamPress(k: Kit, f: Frame) {
+  bb(k, f, -0.35, 0, -0.3, 0.35, 0.8, 0.3, tint(M.paintGrey, '#5a5a5a'), 0.03, { collide: 'cover' });
+  bb(k, f, -0.55, 0.8, -0.2, 0.55, 0.92, 0.2, tint(M.fabricCamel, '#c8bca0'), 0.05);
+  bb(k, f, -0.55, 1.1, -0.2, 0.55, 1.2, 0.2, M.chrome, 0.04);
+  k.tube(W(f, 0.3, 1.2, 0.15), W(f, 0.3, 1.5, 0.25), 0.03, M.steel, 6); k.tube(W(f, 0.3, 1.5, 0.25), W(f, 0.3, 0.8, 0.35), 0.03, M.steel, 6);
+  k.tube(W(f, -0.3, 1.15, 0.2), W(f, -0.6, 2.2, 0.5), 0.015, M.rubber, 5);                    // steam hose up to the line
+}
+/** Exposed sprinkler and steam lines across a ceiling (rect in world x/z), with heads every ~3 m. */
+export function ceilingPipes(k: Kit, x0: number, z0: number, x1: number, z1: number, ceil: number) {
+  const zA = z0 + (z1 - z0) * 0.3, zB = z0 + (z1 - z0) * 0.7;
+  for (const z of [zA, zB]) {
+    k.tube([x0 + 0.1, ceil - 0.25, z], [x1 - 0.1, ceil - 0.25, z], 0.03, tint(M.paintRed, '#8a3a2a'), k.low ? 5 : 8);
+    for (let x = x0 + 1.5; x < x1 - 0.5; x += 3) { k.tube([x, ceil - 0.25, z], [x, ceil - 0.38, z], 0.012, M.chrome, 5); k.cyl(x, ceil - 0.42, z, 0.03, 0.04, tint(M.chrome, '#a08850'), 6); }
+    for (let x = x0 + 0.8; x < x1; x += 2.4) k.tube([x, ceil - 0.25, z], [x, ceil, z], 0.008, M.steel, 4);   // hangers
+  }
+  k.tube([x0 + 0.1, ceil - 0.15, z1 - 0.15], [x1 - 0.1, ceil - 0.15, z1 - 0.15], 0.05, tint(M.paintGrey, '#7a7468'), k.low ? 5 : 8); // steam main
+}
+/** Red fire buckets on a wall rack (frame x along the wall). */
+export function fireBuckets(k: Kit, f: Frame, n = 3) {
+  bb(k, f, -0.05, 1.45, -0.08, n * 0.32 + 0.05, 1.5, 0, M.woodDark, 0.005);
+  for (let q = 0; q < n; q++) { const [wx, wz] = toWorld(f, 0.16 + q * 0.32, -0.12); k.cyl(wx, 1.05, wz, 0.1, 0.32, M.paintRed, 8, { r1: 0.14 }); }
+  const [ax, az] = toWorld(f, n * 0.16, -0.05); k.artSlot('sign', ax, 1.62, az, 0.5, 0.12, -Math.sin(f.yaw), -Math.cos(f.yaw)); // FIRE
+}
+/** Time clock and card racks by the door (frame: wall at +z). */
+export function timeClock(k: Kit, f: Frame) {
+  bb(k, f, -0.18, 1.2, -0.18, 0.18, 1.6, 0, tint(M.paintGrey, '#6a6a5a'), 0.02);
+  const [cx, cz] = toWorld(f, 0, -0.185); k.cyl(cx, 1.48, cz, 0.08, 0.005, M.enamelWhite, 12);
+  for (const sx of [-0.5, 0.5]) for (let q = 0; q < 8; q++) bb(k, f, sx - 0.15, 0.9 + q * 0.11, -0.04, sx + 0.15, 0.95 + q * 0.11, 0, M.steel, 0.003);
+  const [mx, mz] = toWorld(f, 0, -0.5); k.marker('prop', mx, 1.4, mz, 'time clock (punch cards)');
+}
+
+// ---------------------------------------------------------------- dock / workshop
+export function pallet(k: Kit, x: number, y: number, z: number, yaw: number, load = true) {
+  const f: Frame = { x, z, yaw };
+  for (let q = 0; q < 5; q++) bb(k, f, -0.6, y + 0.12, -0.5 + q * 0.24, 0.6, y + 0.14, -0.4 + q * 0.24, tint(M.planksWorn, '#8a7050'), 0.004);
+  for (const sx of [-0.55, 0, 0.55]) bb(k, f, sx - 0.05, y, -0.5, sx + 0.05, y + 0.12, 0.5, tint(M.planksWorn, '#7a6040'), 0.004);
+  if (load) for (let q = 0; q < k.wr.int(1, 4); q++) { const s = k.wr.range(0.35, 0.5); const ox = k.wr.range(-0.3, 0.3), oz = k.wr.range(-0.25, 0.25); bb(k, f, ox - s / 2, y + 0.14 + q * 0.42, oz - s / 2, ox + s / 2, y + 0.14 + q * 0.42 + 0.4, oz + s / 2, q % 2 ? WM.cardboard : tint(WM.cardboard, '#8a6a48'), 0.01); }
+  k.collider({ c: [x, y + 0.5, z], h: [0.6, 0.5, 0.5], yaw, cover: true });
+}
+export function crate(k: Kit, x: number, y: number, z: number, s = 0.6) {
+  bb(k, { x, z, yaw: k.wr.range(-0.2, 0.2) }, -s / 2, y, -s / 2, s / 2, y + s * 0.8, s / 2, tint(M.planksWorn, '#8a7050'), 0.01, { collide: 'cover' });
+  for (const t of [0.15, 0.65]) k.box(x - s / 2 - 0.005, y + s * 0.8 * t, z - s / 2 - 0.005, x + s / 2 + 0.005, y + s * 0.8 * t + 0.04, z + s / 2 + 0.005, tint(M.planksWorn, '#6a5030'), { occlude: false });
+}
+/** Platform scale (dock): steel deck, column, the round dial. */
+export function platformScale(k: Kit, f: Frame) {
+  bb(k, f, -0.45, 0, -0.35, 0.45, 0.12, 0.35, M.steel, 0.01, { collide: true });
+  k.tube(W(f, 0, 0.12, 0.33), W(f, 0, 1.3, 0.33), 0.03, tint(M.paintGrey, '#5a5a52'), 6);
+  const [dx, dz] = toWorld(f, 0, 0.3); k.cyl(dx, 1.3, dz, 0.16, 0.06, M.enamelWhite, 12);
+  const [mx, mz] = toWorld(f, 0, -0.6); k.marker('prop', mx, 0.5, mz, 'platform scale');
+}
+
+// ---------------------------------------------------------------- plant room (boiler)
+/** A riveted fire-tube boiler on brick piers, axis along frame x: shell bands with rivet rows, front plate with firebox
+ *  and ash doors, gauge glass and pressure gauges, safety valve, flue, a feed-water line with valve wheels. */
+export function boiler(k: Kit, f: Frame, L = 2.6, R = 0.8, y0 = 0) {
+  const seg = k.low ? 12 : 18, cy = y0 + 0.35 + R;
+  k.tube(W(f, -L / 2, cy, 0), W(f, L / 2, cy, 0), R, tint(M.steel, '#76746a'), seg);
+  for (let q = 0; q <= 4; q++) {                                                            // shell plate seams and rivets
+    const x = -L / 2 + (q / 4) * L; k.tube(W(f, x - 0.02, cy, 0), W(f, x + 0.02, cy, 0), R + 0.012, tint(M.steel, '#55524a'), seg);
+    if (!k.low) for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; const [wx, wz] = toWorld(f, x, Math.sin(a) * (R + 0.015)); k.cyl(wx, cy + Math.cos(a) * (R + 0.015) - 0.008, wz, 0.012, 0.016, tint(M.steel, '#8a867a'), 4); }
+  }
+  for (const px of [-L / 2 + 0.4, L / 2 - 0.4]) bb(k, f, px - 0.25, y0, -0.6, px + 0.25, y0 + 0.38, 0.6, M.brick, 0.01, { collide: true });
+  // front plate: firebox and ash doors, the glow
+  bb(k, f, -L / 2 - 0.06, cy - R, -R, -L / 2, cy + R * 0.9, R, tint(M.steel, '#3a3630'), 0.02);
+  bb(k, f, -L / 2 - 0.1, cy - 0.45, -0.3, -L / 2 - 0.06, cy + 0.05, 0.3, tint(M.black, '#2a1a10'), 0.02);
+  bb(k, f, -L / 2 - 0.1, y0 + 0.4, -0.35, -L / 2 - 0.06, y0 + 0.7, 0.35, tint(M.black, '#1a1410'), 0.02);
+  const [gx, gz] = toWorld(f, -L / 2 - 0.5, 0); k.light(gx, cy - 0.2, gz, [1, 0.45, 0.15], 0.8, 'neon', 2);
+  // gauges, gauge glass, safety valve, flue
+  for (const lz of [-0.35, 0.35]) { const [wx, wz] = toWorld(f, -L / 2 - 0.08, lz); k.cyl(wx, cy + R * 0.6, wz, 0.08, 0.04, M.enamelWhite, 12); }
+  k.tube(W(f, -L / 2 - 0.1, cy + 0.1, 0.55), W(f, -L / 2 - 0.1, cy + 0.6, 0.55), 0.02, M.glass, 6);
+  k.tube(W(f, 0.3, cy + R, 0), W(f, 0.3, cy + R + 0.35, 0), 0.06, tint(M.chrome, '#a08850'), 8);
+  k.tube(W(f, L / 2 - 0.3, cy + R, 0), W(f, L / 2 - 0.3, cy + R + 2.0, 0), 0.18, tint(M.steel, '#3a3630'), 10);
+  // feed-water line with two valve wheels
+  k.tube(W(f, -L / 2 + 0.2, cy + R + 0.2, R + 0.2), W(f, L / 2, cy + R + 0.2, R + 0.2), 0.04, tint(M.paintGrey, '#5a544a'), 8);
+  for (const vx of [-0.4, 0.6]) { const c0 = W(f, vx, cy + R + 0.2, R + 0.32); for (let i = 0; i < 8; i++) { const a0 = (i / 8) * Math.PI * 2, a1 = ((i + 1) / 8) * Math.PI * 2, r = 0.11; const [ux, uz] = toWorld({ x: 0, z: 0, yaw: f.yaw }, 1, 0); k.tube([c0[0] + ux * Math.cos(a0) * r, c0[1] + Math.sin(a0) * r, c0[2] + uz * Math.cos(a0) * r], [c0[0] + ux * Math.cos(a1) * r, c0[1] + Math.sin(a1) * r, c0[2] + uz * Math.cos(a1) * r], 0.012, M.paintRed, 4); } }
+  const [cx, cz] = toWorld(f, 0, 0); k.collider({ c: [cx, cy, cz], h: [L / 2 + 0.1, R, R], yaw: f.yaw, cover: true });
+}
+/** Coal bunker with a chute from the sidewalk hatch, a shovel and a scatter of coal (frame x along the bin). */
+export function coalBunker(k: Kit, f: Frame, w = 1.2, d = 1.1) {
+  bb(k, f, 0, 0, 0, w, 0.9, d, tint(M.planksWorn, '#3a3028'), 0.01, { collide: true });
+  bb(k, f, 0.05, 0.6, 0.05, w - 0.05, 0.86, d - 0.05, M.black, 0.03);
+  k.tube(W(f, w / 2, 0.95, d / 2), W(f, w / 2 + 0.4, 2.8, d + 0.6), 0.22, tint(M.steel, '#3a3630'), 8);       // chute up to the street hatch
+  k.tube(W(f, -0.25, 0, 0.2), W(f, -0.15, 1.3, 0.35), 0.015, M.wood, 5);                                       // shovel handle
+  bb(k, f, -0.4, 0, 0.1, -0.15, 0.02, 0.4, M.steel, 0.005);
+  for (let q = 0; q < lowN(k, 16); q++) { const x = k.wr.range(-0.6, w + 0.3), z = k.wr.range(-0.5, -0.05); const [wx, wz] = toWorld(f, x, z); k.box(wx, 0, wz, wx + 0.08, 0.05, wz + 0.07, M.black, { occlude: false }); }
+}
+/** Caged work light hanging on its cord: a bright pool. */
+export function workLight(k: Kit, x: number, z: number, ceil: number, drop = 1.2, intensity = 2.2) {
+  k.tube([x, ceil, z], [x, ceil - drop, z], 0.004, M.black, 4);
+  k.cyl(x, ceil - drop - 0.14, z, 0.07, 0.14, M.steel, 8, { top: false });
+  k.cyl(x, ceil - drop - 0.12, z, 0.035, 0.08, M.bulb, 6);
+  k.light(x, ceil - drop - 0.12, z, [1, 0.85, 0.6], intensity, 'shade');
+}
+
+// ---------------------------------------------------------------- office / transit
+export function paperStacks(k: Kit, x: number, y: number, z: number, n = 3) {
+  for (let q = 0; q < n; q++) { const h = k.wr.range(0.03, 0.12); const ox = k.wr.range(-0.15, 0.15), oz = k.wr.range(-0.1, 0.1); k.obox(x + ox, y + h / 2, z + oz, 0.11, h / 2, 0.15, k.wr.range(-0.3, 0.3), q % 2 ? M.paper : M.newsprint); }
+}
+export function typewriter(k: Kit, x: number, y: number, z: number, yaw: number) {
+  const f: Frame = { x, z, yaw };
+  bb(k, f, -0.2, y, -0.15, 0.2, y + 0.1, 0.15, M.black, 0.02);
+  bb(k, f, -0.24, y + 0.1, 0.05, 0.24, y + 0.16, 0.12, M.black, 0.03);
+  k.tube(W(f, -0.22, y + 0.17, 0.09), W(f, 0.22, y + 0.17, 0.09), 0.025, M.rubber, 8);
+  bb(k, f, -0.1, y + 0.17, 0.07, 0.1, y + 0.32, 0.075, M.paper, 0.001);
+}
+export function litter(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, n: number) {
+  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), r = k.wr.next(); if (r < 0.5) k.obox(x, y + 0.002, z, k.wr.range(0.05, 0.14), 0.002, k.wr.range(0.04, 0.1), k.wr.range(0, 3), r < 0.25 ? M.newsprint : M.paper); else if (r < 0.75) k.cyl(x, y, z, 0.03, 0.11, k.wr.pick([M.paintRed, M.chrome, M.enamelWhite]), 6); else k.box(x, y, z, x + 0.015, y + 0.005, z + 0.04, WM.stuffing, { occlude: false }); }
+}
+
+// ---------------------------------------------------------------- garment-district carts and floor (Arden/Varelas v3)
+/** Two-wheel hand truck leaning back on its wheels (frame -z = the nose plate side): rails, cross bars, nose plate, wheels, grips. */
+export function handTruck(k: Kit, f: Frame, lean = 0.32, mat: Mat = tint(M.paintRed, '#7a1e18')) {
+  const H = 1.3;
+  const P = (x: number, h: number) => W(f, x, 0.12 + h * Math.cos(lean), -0.05 + h * Math.sin(lean)); // rails rise from the axle, leaning back (+z)
+  for (const x of [-0.2, 0.2]) { k.tube(P(x, 0), P(x, H), 0.016, mat, 6); k.tube(P(x, H), P(x * 0.7, H + 0.12), 0.014, M.rubber, 5); }
+  for (const h of [0.35, 0.75, 1.1]) k.tube(P(-0.2, h), P(0.2, h), 0.01, mat, 4);
+  bb(k, f, -0.2, 0.0, -0.32, 0.2, 0.02, -0.05, M.steel, 0.004);                                             // nose plate on the floor
+  for (const x of [-0.27, 0.27]) { const [cx, cz] = toWorld(f, x, 0.02); k.tube([cx - Math.cos(f.yaw) * 0.03, 0.12, cz + Math.sin(f.yaw) * 0.03], [cx + Math.cos(f.yaw) * 0.03, 0.12, cz - Math.sin(f.yaw) * 0.03], 0.12, M.rubber, k.low ? 8 : 12); }
+  k.tube(W(f, -0.27, 0.12, 0.02), W(f, 0.27, 0.12, 0.02), 0.012, M.steel, 4);                              // axle
+  const [cx, cz] = toWorld(f, 0, 0.2); k.collider({ c: [cx, 0.6, cz], h: [0.3, 0.6, 0.3], yaw: f.yaw, cover: false });
+}
+/** A bolt cart like the 1973 reference: a steel-frame cart on casters, fabric bolts standing in it, a rope over the top. */
+export function boltCart(k: Kit, f: Frame) {
+  const fr = tint(M.steel, '#5a5a56');
+  bb(k, f, -0.45, 0.14, -0.3, 0.45, 0.18, 0.3, fr, 0.005, { collide: 'cover' });
+  for (const [x, z] of [[-0.42, -0.27], [0.42, -0.27], [-0.42, 0.27], [0.42, 0.27]]) { k.tube(W(f, x, 0.16, z), W(f, x, 1.05, z), 0.012, fr, 4); k.cyl(...(W(f, x, 0, z) as [number, number, number]), 0.05, 0.1, M.rubber, 6); }
+  for (const z of [-0.27, 0.27]) k.tube(W(f, -0.42, 1.05, z), W(f, 0.42, 1.05, z), 0.01, fr, 4);
+  for (const x of [-0.42, 0.42]) k.tube(W(f, x, 1.05, -0.27), W(f, x, 1.05, 0.27), 0.01, fr, 4);
+  const cols = [M.fabricOlive, M.fabricRust, M.fabricDenim, M.fabricCamel, tint(M.paper, '#d8d0c0'), tint(M.fabricBrown, '#5a3a2a'), M.fabricPlaid];
+  const n = lowN(k, 9);
+  for (let q = 0; q < n; q++) { const x = -0.33 + (q % 3) * 0.33 + k.wr.range(-0.04, 0.04), z = -0.18 + Math.floor(q / 3) * 0.18; const h = k.wr.range(1.0, 1.35); k.tube(W(f, x, 0.18, z), W(f, x + k.wr.range(-0.05, 0.05), 0.18 + h, z + k.wr.range(-0.05, 0.05)), 0.075, k.wr.pick(cols), k.low ? 6 : 9); }
+  k.tube(W(f, -0.45, 1.25, 0), W(f, 0.45, 1.3, 0.05), 0.008, tint(M.paper, '#c8b890'), 4);                  // rope
+}
+/** Cartons queued for delivery along a wall (frame x along the wall): stacks of 1-3 with paper labels. */
+export function cartonQueue(k: Kit, f: Frame, len: number) {
+  const cols = [tint(M.paper, '#a08060'), tint(M.paper, '#8a6a48'), tint(M.paper, '#b89a70')];
+  for (let x = 0.3; x < len - 0.3; x += k.wr.range(0.55, 0.75)) {
+    const h = 1 + k.wr.int(0, 2); let y = 0;
+    for (let q = 0; q < h; q++) { const s = k.wr.range(0.4, 0.55), hh = k.wr.range(0.3, 0.45); bb(k, { ...f, yaw: f.yaw + k.wr.range(-0.08, 0.08) }, x - s / 2, y, 0.05, x + s / 2, y + hh, 0.05 + s, k.wr.pick(cols), 0.008, { collide: q === 0 ? 'cover' : undefined }); bb(k, f, x - 0.08, y + hh * 0.4, 0.04, x + 0.08, y + hh * 0.7, 0.05, M.paper, 0.001); y += hh; }
+  }
+}
+/** Cutting scraps on the floor around tables: little offcuts of cloth and pattern paper. */
+export function scraps(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, n: number) {
+  const cols = [M.fabricOlive, M.fabricRust, M.fabricDenim, M.fabricCamel, tint(M.paper, '#d8cfb4'), tint(M.fabricBrown, '#5a3a2a')];
+  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), s = k.wr.range(0.05, 0.18); bb(k, { x, z, yaw: k.wr.range(0, Math.PI) }, -s, y, -s * 0.4, s, y + 0.004, s * 0.4, k.wr.pick(cols), 0.001); }
+}
+/** A canvas scrap bin on casters (cutting floor). */
+export function scrapBin(k: Kit, x: number, z: number) {
+  const f: Frame = { x, z, yaw: k.wr.range(-0.3, 0.3) };
+  bb(k, f, -0.4, 0.1, -0.3, 0.4, 0.75, 0.3, tint(M.fabricCamel, '#8a7a5a'), 0.04, { collide: 'cover' });
+  scraps(k, x - 0.3, z - 0.2, x + 0.3, z + 0.2, 0.75, 8);
+}
+/** Time card rack beside the clock: a slotted board with cards. */
+export function timeCardRack(k: Kit, f: Frame, rows = 10) {
+  bb(k, f, -0.25, 1.0, -0.03, 0.25, 1.0 + rows * 0.05 + 0.06, 0, tint(M.woodDark, '#5a4030'), 0.004);
+  for (let q = 0; q < rows * 2; q++) { if (!k.wr.chance(0.8)) continue; const x = q % 2 ? 0.05 : -0.2, y = 1.03 + Math.floor(q / 2) * 0.05; bb(k, f, x, y, -0.045, x + 0.15, y + 0.06, -0.03, tint(M.paper, '#e8e0c8'), 0.001); }
+}

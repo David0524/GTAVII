@@ -125,6 +125,7 @@ const DISTRICTS: Record<string, [string, string, number, number]> = {
   'bryant park': ['6th Avenue', '5th Avenue', 40, 42],
   'murray hill': ['Madison Avenue', '3rd Avenue', 34, 42],
   'tenderloin': ['7th Avenue', '5th Avenue', 23, 42],
+  'grand central': ['Vanderbilt Avenue', 'Lexington Avenue', 41, 45],
 };
 
 export function normalizeStreet(s: string): string {

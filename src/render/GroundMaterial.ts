@@ -8,10 +8,23 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { attribute, positionWorld, vec3, float, fract, smoothstep, mix, select, mx_noise_float, fwidth, min, abs, max } from 'three/tsl';
+import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView } from 'three/tsl';
+import { pbrArrayLayer } from './MaterialLibrary';
 
-export function createGroundMaterial(): THREE.MeshStandardNodeMaterial {
-  const m = new THREE.MeshStandardNodeMaterial();
+/** Material-library layers the ground samples (PBR step 2): 0 road asphalt, 1 sidewalk concrete. */
+export const GROUND_SETS = ['asphalt_road', 'sidewalk'];
+
+/**
+ * PBR detail (step 2): the CC0 sets add albedo variation (as a ratio to the set's mean, so the calibrated
+ * STYLE_GUIDE tones above stay the base colour), normal relief, roughness and AO, faded out with pixel footprint
+ * so distant ground doesn't show tiling. Until the arrays load (`pbr.ready` 0) the material is the procedural one.
+ * Call `(material as GroundMaterial).pbr.load(materialLibrary(renderer, quality))` once.
+ */
+export type GroundMaterial = THREE.MeshStandardNodeMaterial & { pbr: ReturnType<typeof pbrArrayLayer> };
+
+export function createGroundMaterial(): GroundMaterial {
+  const m = new THREE.MeshStandardNodeMaterial() as GroundMaterial;
+  const pbr = m.pbr = pbrArrayLayer(GROUND_SETS);
   const kind: any = attribute('facade', 'vec4').x;
   const p: any = positionWorld;
   const x = p.x, z = p.z;
@@ -53,9 +66,35 @@ export function createGroundMaterial(): THREE.MeshStandardNodeMaterial {
       select(k.lessThan(1.5), concrete,
         select(k.lessThan(2.5), park,
           select(k.lessThan(3.5), lot, concrete)))))));
-  m.colorNode = col;
-  m.roughnessNode = select(k.lessThan(0.5).or(k.greaterThan(2.5).and(k.lessThan(3.5))), float(0.92).sub(patch.mul(0.12)), float(0.95));
+  // ---- PBR detail layer: road, lot and paint sample asphalt; sidewalk and plaza sample concrete. Park and curb
+  // faces (vertical) stay procedural.
+  const onRoad = k.lessThan(0.5).or(k.greaterThan(2.5).and(k.lessThan(3.5))).or(k.greaterThan(19.5));
+  const layer = select(onRoad, float(0), float(1));
+  const usePbr = k.lessThan(1.5).or(k.greaterThan(2.5).and(k.lessThan(4.5))).or(k.greaterThan(19.5));
+  const tile = pbr.pick(pbr.tiles, layer);
+  const tuv = vec2(x, z.negate()).div(tile);
+  const near = smoothstep(0.3, 0.06, px); // metres per pixel: full detail under ~6 cm, gone by 30 cm
+  const w = pbr.ready.mul(near).mul(select(usePbr, float(1), float(0)));
+  const alb = pbr.sample('albedo', tuv, layer).rgb;
+  // high-pass: divide by the set's own 16-texel mip, not its global mean, so only grain/cracks/joints remain and
+  // the procedural noise above carries the large-scale variation (no blotches repeating on the 4 m tile grid)
+  const albLow = pbr.sample('albedo', tuv, layer, pbr.lowLevel).rgb;
+  const ratioC: any = clamp(alb.div(max(albLow, vec3(0.004))), 0.3, 2.2);
+  // mostly luminance: the stock sets' chroma speckle read as purple grain against the warm STYLE_GUIDE asphalt
+  const ratio = mix(vec3(dot(ratioC, vec3(0.2126, 0.7152, 0.0722)) as any), ratioC, 0.25);
+  // paint keeps more of its own colour (the asphalt grain shows through only faintly)
+  const albK = select(k.greaterThan(19.5), float(0.35), select(onRoad, float(0.75), float(0.9)));
+  m.colorNode = col.mul(mix(vec3(1), ratio, w.mul(albK)));
+  const orm = pbr.sample('orm', tuv, layer);
+  const procRough = select(onRoad, float(0.92).sub(patch.mul(0.12)), float(0.95));
+  m.roughnessNode = mix(procRough, clamp(orm.g.mul(1.05), 0.55, 1.0), w.mul(0.85));
   m.metalnessNode = float(0);
+  m.aoNode = mix(float(1), orm.r, w);
+  // tangent space on a horizontal plane: T = +X (u), B = -Z (v runs with -z), N = +Y
+  const nt = pbr.sample('normal', tuv, layer).xyz.mul(2).sub(1);
+  const ns = w.mul(select(onRoad, float(0.7), float(0.9)));
+  const nWorld = normalize(vec3(nt.x.mul(ns), nt.z, nt.y.mul(ns).negate()));
+  m.normalNode = select(w.greaterThan(0.001), transformNormalToView(nWorld), normalView);
   void max;
   return m;
 }

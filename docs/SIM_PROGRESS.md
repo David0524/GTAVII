@@ -561,6 +561,16 @@ on the timetable, once the engine posts the new PLAYABLE and the concourse walka
   (8%, more on a friendly block). Most New Yorkers say nothing.
   Event `pedGreets {id, pool, context, mood, recall, archetype, x, z}`; `pool` is narrative's bark set
   (`barks.<archetype>`), audio picks the line by `context`.
+- **`insulted`** (−0.6, 6 m witnesses): gameplay's antagonize verb writes it; NPCs who remember it greet coldly (`antagonize`/`complain`). `recallTag` (helped | robbed | violence) on `pedGreets` picks narrative's matching line variants.
+- **Grudge (0–3), per person:**
+  - Raised by: insults to their face (`remember('insulted', x, z, {pedId})`) add 1; assault, robbery or a knockdown sets 3.
+  - Lowered by: time (one level per 5 min); a tip (−1) or a favour (−2).
+  - Greeting by level, via narrative's `grudge` lines:
+    - 1: a cold `greet_known`;
+    - 2: `antagonize`;
+    - 3: `last_straw`, then they shove the player (`act:shove`, event `pedConfronts {id, act:'shove', target:'player'}`) and drop to 2. Gameplay decides whether it becomes a fight.
+  - When kindness clears it to 0: `forgiven`, once.
+  - Events and queries: `pedGrudge {id, grudge}` on every change; `sim.grudge(pedId)`.
 - **Test:** a favour is recalled (greet_known), a robbery on another block draws complain/fear/antagonize, and
   reputations have the right sign (seed 7: greet_known 8, fear 1; robbed -4, helped +2.7).
 - **vs RDR2 / GTA V / VI:** RDR2's per-town honour and greet/antagonise is the model; we key it to the city
@@ -573,6 +583,7 @@ on the timetable, once the engine posts the new PLAYABLE and the concourse walka
   - In stop-and-go traffic a follower taps the car ahead, in the kerb lane of a multi-lane street, 35–140 m from the focus. It happens between 07:00 and 22:00, about every 150 s near the player (`setIncidentRate(s)`, 0 = off; `stageFenderBender(x, z)` for missions).
   - Both cars stop with hazards on (vehicle state `incident`, not passable). Traffic queues and lane-changes past.
   - The two drivers get out and stand between the bumpers on the kerb side: `inspect`, then `argue`, then sometimes `shove`/`stagger` with hot heads, then `argue`/`exchangeDetails`. After 40–75 s they `enterCar` and the cars drive on, the leader first.
+  - Back to the cars: each driver walks along the kerb side to his car's passenger door (`act:walkToCar`, 1.6 s; the driver's door faces traffic). He then plays `act:enterCar` for 1.5 s, with `incidentAct {act:'enterCar', vehicle, door:'passenger', duration}`, before he's removed and the cars drive off.
   - Events: `fenderBender {incident, a, b, x, z, drivers, until}`, `incidentAct {incident, id, act}` and `fenderBenderEnd`. Drivers are ordinary peds in `act:<name>`.
 - **Road rage:** an aggressive driver (aggression ≥ 0.55) stuck 9 s or more behind a double-parker, an accident, a kerb stop or a lane block reacts. He leans on the horn, shouts, gestures, or forces into the next lane. Event `roadRage {id, x, z, act, target}`.
 - **Horn chains:**
@@ -584,6 +595,113 @@ on the timetable, once the engine posts the new PLAYABLE and the concourse walka
 - **vs GTA V / VI / RDR2:** GTA V has scripted fender-benders where drivers get out and fight. We add the 1970s Manhattan texture: horn choruses behind a double-parker, and arguments that end in exchanging details. Not yet:
   - a cop stopping by an accident;
   - visible damage on the cars (vehicles stream).
+
+## Ambient scenarios (`src/sim/scenarios.ts`; oversight gap list item 4)
+Small vignettes are placed out of sight 35–160 m from the focus, by time of day and weather. They end on their own and the people walk off. Out of sight and far away, they are cleared.
+
+| Scenario | When | Who and what | Prop |
+|---|---|---|---|
+| stoop | 11:00–22:30, dry | 1–3 neighbours, `act:sitStoop` (up to 5 on warm evenings) | – |
+| cards | 13:00–22:00, dry | 3–4 players round a crate, `act:playCards`, plus a watcher `act:watch` | `card_crate` |
+| hydrant | 11:30–20:00, clear, ≥ 85 °F (`setTemperature(f)`) | 2–4 adults `act:cooloff` plus a watcher, on the sidewalk in the spray | `hydrant_spray`, aimed at the street |
+| drunk | 22:00–04:00 | a walker weaves slowly home (PedView state `drunk`), or someone slumps in a doorway (`act:slumped`) | – |
+| sweep | 06:30–10:00 | a shop owner sweeps back and forth in front of the store, `act:sweep` | `broom` |
+
+- **Adults only:** the spawn tables have no child archetypes, and the test checks that no child appears.
+- **Views and events:** `scenarioViews {id, kind, x, z, heading, prop, peds}` (also in the worker snapshot) and `scenarioStart` / `scenarioEnd`.
+- **Test:** runs at 08:00, at 15:30 / 92 °F and at 23:30. Every kind must start, props must be visible, and nobody may be inside a building.
+- **vs RDR2 / GTA V:** RDR2's ambient vignettes (porch sitters, card tables, drunks) are the bar. GTA V's scenario points are the mechanism. Ours are 1974 Manhattan's own: stoops, the summer hydrant, the morning shop broom.
+- **Not yet:** domino tables, radio-on-the-stoop music (audio), and kids are out by design.
+
+## Main-thread budget on High (oversight ruling: stay on the main thread, trim to 2 ms)
+Nothing in view is thinned.
+- **Update LOD:**
+  - Pedestrians 45 m+ away and civilian cars 60 m+ away step every other frame at twice the step when they're well off the camera cone. Police, scripted, acting and lane-changing agents always run at full rate.
+  - The renderer never sees them, so their half-rate motion doesn't show.
+  - The parity comes from sim time, so it's deterministic per sim.
+- **Turn checks:** the turn-clearance samples are cached per connector. Siren units check the whole turn plus the start of the exit lane, because tight junctions like Flatiron let a fast turn swing into a waiting car.
+- **Responders never start on a loop:** a start whose legal route is more than 2.5× the straight-line distance (or 350 m) is rejected. Rush queues had made long one-way loops look "fast".
+- **Crowd fixes found on the way:**
+  - Commuters coming up a subway stair are spread abreast, and wait while someone is still on the top step.
+  - People leaving a door aim for different points on the sidewalk.
+  - Scenario people walking off spread out.
+  - A walker turning at a corner is put on the tapered band.
+- **Test:** the main High run now sets a camera view every step, as the engine does: at the focus, turning once every ~105 s.
+- **Measured** (container CPU, High 150/400, rush): step avg 1.96–1.98 ms (was 2.37), p95 about 2.6 ms; test:sim green on seeds 1974 and 7.
+- **vs GTA V / VI / RDR2:** all three run ambient agents at reduced rates out of view. The rule here is GTA's: nobody ever thins what the camera sees.
+
+## Grand Central annex lanes (E17 stage 1; engine 99177f0 bounds)
+- **lanes.bin regenerated for the union of core and annex:** 841 lanes, up from 825. The Park Ave viaduct stays filtered until the engine provides deck elevation.
+- **Why the annex needed special treatment:** it's a thin appendix whose ground streets are cut 26–45 m short of its edge, so nothing in it was strongly connected and the SCC prune dropped it all.
+- **Pipeline changes:**
+  - Annex edge entries count from 45 m (25 m elsewhere): Lexington coming down from 44th, 42nd St westbound from Lexington.
+  - Annex groups that lead off the edge are kept as **exit lanes**, the only lanes with no successor.
+- **Exit lanes in the sim:** a car reaching the end of one carries straight on and is removed at the edge (or 45 m on). Signals still hold it at the line, it never stops once over the line, and no lane changes.
+- **Annex density:** at rush on 42nd near Lexington, about 14 vehicles and 90 peds within 60 m.
+- **Fixes found with the new graph and seeds 42/1000:**
+  - Siren units choose where to stop per scene: route metres plus 3× the walk in, among the corridors within 70 m. The block of 7th Ave between 43rd and 42nd is only reachable by a loop; 42nd St 60 m away is a straight run.
+  - Starts are checked against that goal, with a loop start kept only as a last resort.
+  - Siren units never enter a junction without room beyond it; no unit goes on scene or stops with its tail in a junction.
+  - Idle responders don't lane-wait.
+  - Walkers on top of each other at a corner taper also split along the path.
+  - The update LOD stays off for anyone with a neighbour within 1.8 m.
+- **Budget:** step avg about 2.1 ms on this container. The engine merge alone added about 0.17 ms (1.77 → 1.94 ms at the pre-merge commit on the same machine): edgeDistance is now a polygon distance. Car edge distance is now cached at 2 Hz, spawn ramps use a 10 m grid, and neighbour searches reject far candidates early. Still about 0.1 ms over: next trim item.
+- **test:sim:** green on seeds 1974, 7 and 42.
+- **vs GTA V / VI / RDR2:** all three hide map seams with traffic that leaves past the playable edge. Ours drive on through the junction and out of the playable area.
+
+## Gameplay hooks (P1)
+- **`memoryKinds`:** the kinds `remember()` accepts, so gameplay can check before writing a new one. Unknown kinds are now ignored (no NaN reputation). `insulted` sends `recallTag: 'insulted'`, so narrative's insulted lines play.
+- **`setGoal(id, {act: 'look', x, z, duration?})`:** head and body turn toward the point (a noise, a glimpse) for 2.5 s. PedView shows `act:look`, and a `pedAct {act:'look', x, z}` event fires. The ped then carries on. Gameplay's stealth suspicion drives it.
+- **`pedAct(id, 'hands_up', secs)`:** for carjack victims who comply, robbery targets and bluffed watchers. They turn to face the player, hands up, for the duration, then back away briskly (flee at 2.4 m/s), and `pedWitness {id, after:'hands_up'}` fires. Gameplay files the theft report.
+- **`setVehicleSpeedMul(id, mul)`:** race pace (M10). Scales that car's desired speed, clamped to 0.75..1.35.
+- **`setSignalsDark(dark)`:** citywide brownout (M18). Every signal goes dark, so every signalled junction becomes an all-way stop, or all come back on. `setSignalPower(area, on)` still does a local outage.
+- **Test:** all four checked in test:sim.
+- **vs GTA V / VI / RDR2:** GTA V's stealth has peds turn to investigate noises, which is what `look` gives gameplay. RDR2 adds the head-look as people pass; characters can drive that from the same event.
+
+## Wrong-way runs in siren pursuits (`src/sim/contraflow.ts`; oversight decision)
+- **When:** a car in `pursue` with its siren on, within 22 m of the end of its lane, checks the one-way groups ending at the junction ahead, once per lane. It takes one when:
+  - the group is one block (30–260 m) long;
+  - its far end is at least 20 m closer to the target;
+  - the legal route on from that far end is at least 80 m shorter than the legal way round;
+  - one of its lanes is clear at our end.
+- **How:** the car leaves the lane graph for a precomputed path: a curve into that lane, up it against traffic, and a curve into a lane leaving the far junction, where it rejoins traffic. State `contraflow`; events `policeWrongWay {id, street, saved}` and `policeWrongWayEnd`.
+  - It runs at up to 12 m/s, 6 m/s through both junctions, and slows or stops for any car, person in the road or the player on its path.
+  - Everyone else treats it as an obstacle in lookAhead and pulls over for its siren as usual.
+- **Outside siren pursuits police obey one-ways.** `core.allowContraflow = false` turns it off.
+- **Test:** 6 seeded chases of a kinematic target at 11 m/s, with and without wrong-way runs. Seed 1974: 3 runs; mean tail 312 → 282 m; 0 overlaps. Seed 7: 297 → 272 m. The test target ignores lights, so the gaps are large; gameplay's pursuitHeadless gives the real-streets figure.
+- **vs GTA V / VI / RDR2:** GTA V cops drive against traffic freely and plough through. Ours do it the 1974 radio-car way: one block, siren on, slow at the cross streets, traffic yielding.
+
+## Pigeons: coop flights and banded birds (VISUAL_BAR "Life"; foreshadow mission.side_pigeon_bands)
+- **Rooftop coops:** coop flocks (14–25 birds) activate out to 320 m, because a flock wheeling over the roofs shows from far off. They have their own bird allowance on top of the street flocks.
+- **Coop flights:** mornings (06:30–09:00) and evenings (16:30–19:30), when it isn't raining, the keeper flies his birds. The flock climbs out and wheels round the coop at about 12 m/s on a 28–45 m radius, 15–20 m above the roof, each bird a little ahead or behind and above or below. After 1–2 minutes it drops back in. Event `coopFlight {x, z, y, count, radius}`; birds show state `fly`.
+- **Banded pigeons (foreshadow):** a few pigeons (1 in 9) on the West Side between 29th and 38th wear bright leg bands. `WildlifeView.banded`, also in the worker snapshot. Photo mode highlights them.
+- **Density:** High at rush peaks at about 230 animals visible (pigeons, rats, a dog), with 10 startles and 28 rat scatters in 10 minutes. Feeders in the parks.
+- **Test:** at 07:30 around Herald Square, coop flights happen and banded birds are seen.
+- **vs GTA V / VI / RDR2:** GTA V's pigeons are street dressing that scatters. RDR2's birds fly real routes and react. Ours add the period detail: rooftop coops flown by their keepers, the sight over 1970s Manhattan tenements.
+
+## Vendors: the coffee van, Grand Central, quest dressing (STREET_VENDORS pass)
+- **Coffee van (`coffee_van`, vehicles' `van_coffee`):**
+  - Where and when: 05:30–10:30 in the Garment, Fur and Flower districts and by Penn Station.
+  - It parks in the kerb lane with its serving hatch (+x side) to the kerb. The vendor stands inside at the hatch (`pedId`, onRoad, facing the sidewalk), and the queue of up to 6 forms on the sidewalk beside the hatch.
+  - Its kerb space is reserved (`Parking.reserve`), so no parked car sits under it, and freed when it leaves. VendorView: `prop: 'van_coffee'`, `cartX/Z/Yaw` = the van.
+- **Grand Central:** a new district (Vanderbilt to Lexington, 41st–45th) brings shoeshine stands and flower stands to the terminal block; newsstands were already everywhere.
+- **Quest dressing:** `setVendorDress(vendorId, dress, variant?)` puts vehicles' VendorDressing on the view (`dress`), with an optional brand-variant override. This covers foreshadow states such as Whose Corner's half-carts and Vito Again's second apron. `null` clears it.
+- **Audit against the brief:** types, schedules, arrival and departure, weather, queues, calls, change-making, wrappers, gunfire ducking and fleeing, shouting at reckless drivers, police moving peddlers on, and monte crews bolting are all live.
+  - Not yet: the soft-pretzel man walking with a basket, and an argument between two vendors over a corner (narrative's permit-fight beats).
+- **Test:** dawn in the Garment District has a coffee van (with sales) and no parked car under it.
+- **vs GTA V / VI / RDR2:** GTA V's food carts are static props with a buy prompt. RDR2's stores and camp vendors keep hours. Ours keep hours, arrive and leave, queue, and react, and the coffee van serves the garment workers at dawn.
+
+## PIT runs (`ram` goal; gameplay's pursuit role)
+- **Behaviour:** `setPoliceGoal(id, {kind:'ram', target})` tails like `pursue`, wrong-way runs included.
+  - Trigger: the target is fast (> 6 m/s), 8–22 m ahead on roughly the same line (heading within about 40°), and nothing else (cars, people in the road) is between. One try per 10 s.
+  - The car then leaves its lane (state `ramming`) and drives for the target's rear quarter on its own side. Its turn rate is limited, so it comes in at a shallow angle, closing at 3–5 m/s.
+- **Events:**
+  - `policeRamStart`.
+  - On contact, `policeRam {id, target, x, z, relSpeed, angleDeg, side}`. Gameplay's carCollision classifies it; the spin is physics.
+  - `policeRamEnd {why: contact | timeout | blocked | lost | rejoin}`.
+- **Rejoining:** the car rejoins the nearest lane running its way, keeping its true sideways offset (which eases out), so there's no teleport. It gives up after 4 s, or the moment anything else gets in the way.
+- **Test:** 6 chases with `ram`. Seeds 1974 and 7: 1 try → 1 contact each, 0 overlaps with traffic. My kinematic target rarely lets the unit get close; gameplay's pursuitHeadless gives real counts.
+- **vs GTA V / VI / RDR2:** GTA V's cops PIT freely. Ours only when the way is clear and the suspect is fast, then back into the lane: a 1974 radio car's desperate move, not a routine one.
 
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St

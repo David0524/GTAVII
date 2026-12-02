@@ -1,0 +1,402 @@
+{
+ "plaster_painted": {
+  "files": [
+   "textures/interiors/plaster_painted/albedo.jpg",
+   "textures/interiors/plaster_painted/normal.jpg",
+   "textures/interiors/plaster_painted/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/PaintedPlaster017",
+  "assetId": "PaintedPlaster017",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1,
+  "metresPerTileFrom": "estimate",
+  "note": "off-white painted plaster, fine cracks",
+  "bytes": 834213,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "plaster_peeling": {
+  "files": [
+   "textures/interiors/plaster_peeling/albedo.jpg",
+   "textures/interiors/plaster_peeling/normal.jpg",
+   "textures/interiors/plaster_peeling/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/PaintedPlaster009",
+  "assetId": "PaintedPlaster009",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1,
+  "metresPerTileFrom": "estimate",
+  "note": "institutional green paint peeling to plaster",
+  "bytes": 1237257,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "tile_subway_white": {
+  "files": [
+   "textures/interiors/tile_subway_white/albedo.jpg",
+   "textures/interiors/tile_subway_white/normal.jpg",
+   "textures/interiors/tile_subway_white/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Tiles136A",
+  "assetId": "Tiles136A",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.6,
+  "metresPerTileFrom": "estimate",
+  "note": "white subway tile, running bond",
+  "bytes": 735828,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "tile_hex_mosaic": {
+  "files": [
+   "textures/interiors/tile_hex_mosaic/albedo.jpg",
+   "textures/interiors/tile_hex_mosaic/normal.jpg",
+   "textures/interiors/tile_hex_mosaic/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Tiles071",
+  "assetId": "Tiles071",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.45,
+  "metresPerTileFrom": "asset metadata",
+  "note": "white hexagon bathroom mosaic",
+  "bytes": 1116150,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "terrazzo": {
+  "files": [
+   "textures/interiors/terrazzo/albedo.jpg",
+   "textures/interiors/terrazzo/normal.jpg",
+   "textures/interiors/terrazzo/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Terrazzo011",
+  "assetId": "Terrazzo011",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.8,
+  "metresPerTileFrom": "estimate",
+  "note": "lobby terrazzo, beige with brown chips",
+  "bytes": 548992,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "linoleum": {
+  "files": [
+   "textures/interiors/linoleum/albedo.jpg",
+   "textures/interiors/linoleum/normal.jpg",
+   "textures/interiors/linoleum/orm.jpg"
+  ],
+  "source": "https://polyhaven.com/a/linoleum_brown",
+  "assetId": "linoleum_brown",
+  "licence": "CC0-1.0",
+  "authorOrSite": "Rob Tuytel (Poly Haven)",
+  "metresPerTile": 2,
+  "metresPerTileFrom": "asset metadata",
+  "note": "plain brown kitchen linoleum",
+  "bytes": 628366,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "wood_planks_worn": {
+  "files": [
+   "textures/interiors/wood_planks_worn/albedo.jpg",
+   "textures/interiors/wood_planks_worn/normal.jpg",
+   "textures/interiors/wood_planks_worn/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Planks012",
+  "assetId": "Planks012",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1,
+  "metresPerTileFrom": "estimate",
+  "note": "dark worn tenement floorboards",
+  "bytes": 1510627,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "wood_planks_good": {
+  "files": [
+   "textures/interiors/wood_planks_good/albedo.jpg",
+   "textures/interiors/wood_planks_good/normal.jpg",
+   "textures/interiors/wood_planks_good/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Planks035A",
+  "assetId": "Planks035A",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1,
+  "metresPerTileFrom": "estimate",
+  "note": "clean pale-oak floorboards",
+  "bytes": 857645,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "parquet": {
+  "files": [
+   "textures/interiors/parquet/albedo.jpg",
+   "textures/interiors/parquet/normal.jpg",
+   "textures/interiors/parquet/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/WoodFloor053",
+  "assetId": "WoodFloor053",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1.8,
+  "metresPerTileFrom": "asset metadata",
+  "note": "herringbone parquet",
+  "bytes": 672007,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "carpet_patterned_or_plain": {
+  "files": [
+   "textures/interiors/carpet_patterned_or_plain/albedo.jpg",
+   "textures/interiors/carpet_patterned_or_plain/normal.jpg",
+   "textures/interiors/carpet_patterned_or_plain/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Carpet013",
+  "assetId": "Carpet013",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.6,
+  "metresPerTileFrom": "estimate",
+  "note": "red flecked broadloom (plain)",
+  "bytes": 2859558,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "brick_painted": {
+  "files": [
+   "textures/interiors/brick_painted/albedo.jpg",
+   "textures/interiors/brick_painted/normal.jpg",
+   "textures/interiors/brick_painted/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Bricks048",
+  "assetId": "Bricks048",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1,
+  "metresPerTileFrom": "estimate",
+  "note": "brick painted over white",
+  "bytes": 1498029,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "concrete_floor_grimy": {
+  "files": [
+   "textures/interiors/concrete_floor_grimy/albedo.jpg",
+   "textures/interiors/concrete_floor_grimy/normal.jpg",
+   "textures/interiors/concrete_floor_grimy/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Concrete036",
+  "assetId": "Concrete036",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1.5,
+  "metresPerTileFrom": "estimate",
+  "note": "stained basement concrete",
+  "bytes": 727052,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "pressed_tin_ceiling": {
+  "files": [
+   "textures/interiors/pressed_tin_ceiling/albedo.jpg",
+   "textures/interiors/pressed_tin_ceiling/normal.jpg",
+   "textures/interiors/pressed_tin_ceiling/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/CorrugatedSteel003",
+  "assetId": "CorrugatedSteel003",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1,
+  "metresPerTileFrom": "estimate",
+  "note": "STAND-IN: white painted ribbed sheet steel, no true pressed-tin match in CC0 libraries",
+  "bytes": 984234,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "wood_paneling": {
+  "files": [
+   "textures/interiors/wood_paneling/albedo.jpg",
+   "textures/interiors/wood_paneling/normal.jpg",
+   "textures/interiors/wood_paneling/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Wood026",
+  "assetId": "Wood026",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1.2,
+  "metresPerTileFrom": "estimate",
+  "note": "glossy mid-brown veneer wall panelling",
+  "bytes": 689682,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "fabric_upholstery": {
+  "files": [
+   "textures/interiors/fabric_upholstery/albedo.jpg",
+   "textures/interiors/fabric_upholstery/normal.jpg",
+   "textures/interiors/fabric_upholstery/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Fabric040",
+  "assetId": "Fabric040",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.3,
+  "metresPerTileFrom": "estimate",
+  "note": "rust-orange tweed upholstery",
+  "bytes": 1870882,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "fur_or_fleece": {
+  "files": [
+   "textures/interiors/fur_or_fleece/albedo.jpg",
+   "textures/interiors/fur_or_fleece/normal.jpg",
+   "textures/interiors/fur_or_fleece/orm.jpg"
+  ],
+  "source": "https://polyhaven.com/a/curly_teddy_natural",
+  "assetId": "curly_teddy_natural",
+  "licence": "CC0-1.0",
+  "authorOrSite": "colormass, Rico Cilliers (Poly Haven)",
+  "metresPerTile": 0.336,
+  "metresPerTileFrom": "asset metadata",
+  "note": "napped curly fleece for fur coats (sheen)",
+  "bytes": 1114067,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "metal_painted_scratched": {
+  "files": [
+   "textures/interiors/metal_painted_scratched/albedo.jpg",
+   "textures/interiors/metal_painted_scratched/normal.jpg",
+   "textures/interiors/metal_painted_scratched/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/PaintedMetal006",
+  "assetId": "PaintedMetal006",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.5,
+  "metresPerTileFrom": "estimate",
+  "note": "green enamel steel, chipped to rust",
+  "bytes": 1614581,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "metal_brushed": {
+  "files": [
+   "textures/interiors/metal_brushed/albedo.jpg",
+   "textures/interiors/metal_brushed/normal.jpg",
+   "textures/interiors/metal_brushed/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Metal011",
+  "assetId": "Metal011",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.5,
+  "metresPerTileFrom": "estimate",
+  "note": "brushed aluminium / steel",
+  "bytes": 349421,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "formica_or_laminate_speckle": {
+  "files": [
+   "textures/interiors/formica_or_laminate_speckle/albedo.jpg",
+   "textures/interiors/formica_or_laminate_speckle/normal.jpg",
+   "textures/interiors/formica_or_laminate_speckle/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Terrazzo001",
+  "assetId": "Terrazzo001",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.5,
+  "metresPerTileFrom": "estimate",
+  "note": "STAND-IN: pale blue-flecked speckle surface (no true Formica in CC0 libraries)",
+  "bytes": 970486,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "leather_worn": {
+  "files": [
+   "textures/interiors/leather_worn/albedo.jpg",
+   "textures/interiors/leather_worn/normal.jpg",
+   "textures/interiors/leather_worn/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Leather033B",
+  "assetId": "Leather033B",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.3,
+  "metresPerTileFrom": "asset metadata",
+  "note": "dark brown leather, rubbed through",
+  "bytes": 1241847,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ }
+}

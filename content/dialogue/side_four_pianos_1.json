@@ -1,12 +1,12 @@
 {
   "id": "dlg.side_four_pianos_1",
-  "context": "The Tibor brothers' truck on W 35th St.",
+  "context": "The Tibors' truck on W 35th St: János, the father, and his son Laci.",
   "lines": [
     {
       "id": "l1",
       "speaker": "char.janos_tibor",
       "emotion": "practical",
-      "text": "Four pianos, two brothers, one rope. You see the problem."
+      "text": "Four pianos, one old man, one son, one rope. You see the problem."
     },
     {
       "id": "l2",

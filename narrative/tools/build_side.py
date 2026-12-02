@@ -22,7 +22,7 @@ def piece(rank, id, title, kind, leads, acts, where, hook, twist, systems, rewar
 # kinds: arc (recurring stranger), job (systemic, skill curve and payout ladder), encounter (random street),
 # lead (lead-specific line), map (tied to a map feature), collectible (story payoff)
 piece(1, "pigeon_commodore", "The Pigeon Commodore", "arc", [ANY], [1, 2, 3], "Rooftop coop over W 29th St & 7th Ave; rooftops across the Fur District",
-      "Old Ignatz Halloran races pigeons from a tar-roof coop and swears someone is stealing his champions mid-race.",
+      "Old Ignatz Hallisey races pigeons from a tar-roof coop and swears someone is stealing his champions mid-race.",
       "Rooftop pursuit by sight: follow a bird's flight line across roofs, fire escapes and stairwells (enterable buildings), photograph its leg band to prove which roof it landed on. In Act 3 his birds carry a message for the march.",
       ["rooftops and interiors", "photo mode", "pigeons (ambient)", "brownout (birds roost early)"], "$20 a race; the final race unlocks a pigeon-post messenger that shows the next story marker",
       "Following is by viewpoint, not aim. Birds pause on landmarks. Every roof route has a stairwell exit.", parts=4)
@@ -57,14 +57,14 @@ piece(7, "weather_prophet", "The Man Who Sells the Weather", "arc", [ANY], [1, 2
       "His readings become a free-roam forecast: bring him readings from three rooftop gauges and he tells you which blocks go dark next brownout (lets you prepare).",
       ["brownout", "rooftops", "calendar"], "Brownout warnings on the minimap; a barometer prop for a lead's home", "Short walks; no timers.", parts=3)
 piece(8, "four_pianos", "Four Pianos", "arc", [ANY], [1, 2, 3], "Walk-ups across the core; the Varelas apartment",
-      "Two brothers move pianos up tenement stairs for a living, and they're one man short and one rope old.",
+      "A father and son move pianos up tenement stairs for a living; the father's back is gone and the rope is older than the son.",
       "A physics-and-timing job on real stairwells: rope, landings, the piano swinging toward a window. The fourth piano is Nick's, sold in his Act 3 decline (if he sells).",
-      ["interiors (stairwells)", "physics props", "Nick's arc"], "$25 a piano; the brothers become muscle Nick can hire", "One held button with a rhythm prompt; generous timing.", parts=4)
+      ["interiors (stairwells)", "physics props", "Nick's arc"], "$25 a piano; the Tibors become muscle Nick can hire", "One held button with a rhythm prompt; generous timing.", parts=4)
 piece(9, "telegrams", "The Last Telegrams", "job", [ANY], [1, 2, 3], "A telegraph office on W 34th St (invented); deliveries across the core",
       "Telegraph messengers are a dying trade. The office needs someone fast, on foot or bike.",
       "Each telegram is a tiny story you see delivered (a death, a birth, a winning number). Choose whether to deliver bad news before or after the recipient's shift.",
       ["on foot", "bike", "interiors", "time of day"], "$2–4 a telegram + tips; a 'messenger' outfit that makes you invisible to witnesses", "No timers except a soft 'before 6 p.m.'.", parts=1)
-piece(10, "garden_runaway", "The Runaway from the Garden", "encounter", [ANY], [2], "Penn Square Garden / Penn Station / Seventh Ave",
+piece(10, "garden_runaway", "The Runaway from the Garden", "encounter", [ANY], [2], "Madison Square Garden / Penn Station / Seventh Ave",
       "During the summer horse show at the Garden (invented), a horse gets loose and trots down Seventh Avenue.",
       "Herd, don't chase: crowds and traffic spook it. Use the 1974 one-ways to get ahead and calm it with sugar from a diner.",
       ["driving", "crowds", "one-ways"], "$40 from the stable; a Garden ticket stub (fight-card access)", "Slow pursuit; the horse waits at corners.", parts=1)
@@ -83,7 +83,7 @@ piece(14, "chop_list", "The Dukes' Weekly List", "job", [ANY], [2, 3], "The Dyer
 piece(15, "locksmith", "Teddy's Keys: Call-Outs", "lead", [T], [1, 2, 3], "Krause Hardware; doors everywhere", "Locked out, locked in, locked up: the hardware store sends Teddy.",
       "Every call-out is a door with a story behind it (a dead man's flat, a runaway's room (adult), a safe that holds love letters). Teddy's 'Keys' skill opens; his ex-cop eye notices what's wrong.",
       ["keys", "interiors", "Teddy's skills"], "$10–25 a call; one call-out each act feeds a main-story clue", "Lockpicking is a held button with a rhythm, no precision.")
-piece(16, "fight_door", "Fight Night at the Garden", "job", [T, N], [1, 2, 3], "Penn Square Garden (invented fight cards)", "The promoter needs a door man, and Nick likes a ringside bet.",
+piece(16, "fight_door", "Fight Night at the Garden", "job", [T, N], [1, 2, 3], "Madison Square Garden (invented fight cards)", "The promoter needs a door man, and Nick likes a ringside bet.",
       "Teddy works the door (spot the fake tickets, eject the drunk, non-lethal). Nick bets on invented fighters whose records are in the paper (newspapers.json).",
       ["melee", "betting", "newspapers"], "$30 a night; bets", "Ejections are soft-lock takedowns.")
 piece(17, "numbers_runner", "Earl's Runner", "job", [D, T], [2, 3], "Earl's stand and slip spots", "Runner pay, and the street number: the last three digits of the track handle in the paper.", "Pick up slips before noon past plainclothes who know what you're carrying. Ladder: Earl trusts you with the bank on Fridays.",
@@ -104,7 +104,7 @@ piece(22, "own_business", "Own a Business", "job", [ANY], [2, 3], "Businesses fo
       "Weekly income plus 'trouble' events (a health inspector's tip, Lonnie's crew, a skimming night manager) that come as short side jobs.",
       ["economy", "combat", "bribes"], "$40–150 a week", "Trouble events are short and skippable (income dips).")
 piece(23, "hydrant_war", "Hydrant War", "encounter", [ANY], [1, 2], "Any hot afternoon, side streets near 9th Ave",
-      "Kids (ambient) have opened a hydrant; a cop wants it shut; the block wants it open.", "Choose: fit a spray cap (a block party breaks out), shut it (the cop owes you), or bribe the cop to look away. No danger to children (content rule).",
+      "The block's grown-ups have opened a hydrant (garment workers on break, the stoop regulars); a cop wants it shut; the block wants it open.", "Choose: fit a spray cap (a block party breaks out), shut it (the cop owes you), or bribe the cop to look away. No child characters (content rule).",
       ["heat", "bribes", "police"], "Relationship and reputation on the block", "A one-choice scene.")
 piece(24, "purse_snatch", "Snatch on Thirty-Fourth", "encounter", [ANY], [1, 2, 3], "Herald Square crowds", "A purse thief bolts through the shoppers.",
       "Chase through the department store's two doors. Being seen helping lowers your own heat with witnesses (positive witness system).",
@@ -119,8 +119,8 @@ piece(27, "monte", "Three-Card Monte", "encounter", [ANY], [1, 2, 3], "W 42nd St
       "Spot the shills (Read the Room tells), win once, or bust it and anger the crew. Delphine reads it instantly; Nick loses on purpose to buy information.",
       ["tells", "crews", "betting"], "Cash or information", "Tap-to-pick.")
 piece(28, "tar_beach", "Tar Beach Thief", "encounter", [ANY], [1, 2], "Roofs of the W 30s walk-ups", "Someone stole a radio off a tar beach while its owner sunbathed.",
-      "A rooftop chase across parapets and over planks between buildings; the thief drops into a stairwell (enterable).", ["rooftops", "chase", "interiors"], "$10 and a cold soda", "Jumps are auto-vaults.")
-piece(29, "lost_tourists", "Which Way's Up?", "encounter", [ANY], [1, 2, 3], "Herald Square, Penn Station exits", "A family from Ohio with a folded map.",
+      "A rooftop chase across parapets and planks. The thief is the sunbather's own husband, who can't stand the ballgame: return the radio, or broker a truce over which station plays (no station content shown; it's a marital comedy).", ["rooftops", "chase", "interiors"], "$10 and a cold soda", "Jumps are auto-vaults.")
+piece(29, "lost_tourists", "Which Way's Up?", "encounter", [ANY], [1, 2, 3], "Herald Square, Penn Station exits", "A couple from Ohio with a folded map.",
       "Reverse no-GPS: you give the directions as choices ('two blocks up, west side of Seventh'), and they walk it. Wrong directions show up later in the paper as a funny letter.",
       ["map knowledge", "dialogue"], "Small tip; map-knowledge stat", "Choice menu.")
 piece(30, "bryant_brawl", "Break It Up", "encounter", [ANY], [1, 2, 3], "Bryant Park benches", "Two men fight over a bench at dusk.", "Non-lethal takedowns, or talk them down, or let them fight and pick a winner (betting crowd).",
@@ -131,7 +131,7 @@ piece(32, "three_am_phone", "The Three A.M. Phone", "arc", [ANY], [2, 3], "Payph
       "An anonymous caller feeds tips about the syndicate, each checkable (a truck, a meeting, a stash). The caller is Marjorie Kell (reveal in part 4).",
       ["payphones", "time of day", "photo mode"], "Story intel; corroboration evidence route for Branch B", "Calls are subtitled; tips are marked on the minimap only after you check them.", parts=4)
 piece(33, "old_beat", "Old Beat Favours", "lead", [T], [1, 2, 3], "Midtown Central; the old foot posts", "Kearney asks for things he can't do in uniform.",
-      "Small off-book favours (find a missing ledger page, sit with a dying informant, return a kid's bike to the right stoop) that build the 'Old Beat' special.",
+      "Small off-book favours (find a missing ledger page, sit with a dying informant, return a stolen bike to the right stoop) that build the 'Old Beat' special.",
       ["Teddy's specials", "relationships", "police system"], "Relationship with Kearney (unlocks report downgrades)", "Short walks and talks.")
 piece(34, "hack_license", "Getting Licensed", "lead", [T], [2], "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth", "Teddy wants his hack licence back. The city wants seven forms.",
       "A comic bureaucracy crawl across the small map: each office needs something from another. Shortcut with a bribe, or do it straight and earn Kehoe's respect.",
@@ -145,7 +145,7 @@ piece(36, "practice_chair", "The Practice Chair", "lead", [D], [2, 3], "A barber
 piece(37, "rent_day", "Rent Day", "lead", [N], [2, 3], "Nick's properties (the W 29th building, W 37th storefront, the Corwin)", "Rent day at Nick's buildings never goes smoothly.",
       "Trouble events (a burst pipe, a tenant strike, a cop's hand out) where Nick can spend, listen, or fight badly, and each choice shows up in the Corwin's fate.",
       ["economy", "bribes", "relationships"], "Rent income; Odessa trust", "Choice menus with short actions.")
-piece(38, "buyers_banquet", "The Buyers' Banquet", "lead", [N], [2], "Hotel Pennsylvanian ballroom", "Nick hosts out-of-town buyers; Kallis sabotages.",
+piece(38, "buyers_banquet", "The Buyers' Banquet", "lead", [N], [2], "Hotel Pennsylvania ballroom", "Nick hosts out-of-town buyers; Kallis sabotages.",
       "A social stealth puzzle: keep buyers happy at the right table while finding Kallis's man spiking the champagne.", ["interiors", "dialogue", "tells"], "Fall orders (Nick's finances)", "Tap-to-talk.", upgrades="activity.buyers_tour")
 piece(39, "insomnia_drives", "Nick Can't Sleep", "lead", [N], [2, 3], "Night drives anywhere", "Nick drives at night when he can't sleep.",
       "Map discovery as character: each drive reveals a hidden place (an after-hours club, a garage, a rooftop bar) through a memory Nick tells aloud.",
@@ -164,9 +164,9 @@ piece(43, "rizo_147", "RIZO 147", "arc", [D], [2, 3], "Subway cars, the passage,
       ["subway", "photo mode", "time of day"], "His piece on the Ticker's front page; a tag on a lead's home wall", "Train times on the HUD; auto-frame.", parts=3)
 piece(44, "water_tank_radio", "The Water-Tank Voice", "map", [ANY], [2, 3], "A rooftop water tank near W 36th St & 9th Ave",
       "Someone is living in a rooftop water tank, and leaving clues about the block on chalked rooftops.",
-      "A rooftop clue hunt across the walk-ups: read the chalk, climb the right stairwell, find the man in the tank and hear what he's seen from up there. (Reframed 26 Nov: no radio-station content, per the user.)",
+      "A rooftop clue hunt across the walk-ups: read the chalk, climb the right stairwell, and find not a watcher but a love story: an out-of-work set painter painting a giant mural on the inside of the tank for the woman across the air shaft, who has never seen him. Deliver his invitation, or don't. (Reframed 2 Dec: no shared shape with Sully; no radio content.)",
       ["rooftops", "interiors", "map discovery"], "A hidden rooftop place unlocked on the minimap", "Clues are large chalk marks; stairwells are enterable.")
-piece(45, "pigeon_bands", "Leg Bands", "collectible", [ANY], [1, 2, 3], "Pigeons across the core", "The Commodore's lost birds still wear his bands.", "Photograph 15 banded pigeons (ambient flocks); each band leads back to a part of his story.",
+piece(45, "pigeon_bands", "Leg Bands", "collectible", [ANY], [1, 2, 3], "Pigeons across the core", "The Commodore's lost birds still wear his bands.", "Photograph 15 banded pigeons (ambient flocks). The band numbers, read together, are a mystery, not a memoir: they map where the coop thief releases the stolen birds, and lead to who has been stealing them (ties into the Commodore arc and the Who Took the Champion? encounter).",
       ["photo mode", "pigeons"], "The Commodore's final race", "Bands are highlighted when the camera is up.")
 piece(46, "wanted_1971", "The Posters of '71", "collectible", [T], [2, 3], "Station-house corridors, post office walls", "Old wanted posters from 1971 are still pinned up.",
       "Collect 8. Together they show who was on the street the night of Mayhew's meet, adding lore to M25.", ["interiors", "Teddy's past"], "Lore; a hidden line in M25", "Tap to read.")
@@ -211,10 +211,10 @@ SPECS = {
  "side.hollis_postcards": [O("o1", "deliver", "Bring Mrs. Pruitt the postcards", item="item.hollis_postcard", to="interior.corwin_lobby"),
                            O("o2", "dialogue", "Read them together", script="dlg.side_postcards")]}
 DLG = {
- "dlg.side_pigeon_1": [("char.ignatz_halloran", "conspiratorial", "Somebody's stealing my champions mid-race. Over these roofs. I need young legs."),
-                       ("char.ignatz_halloran", "proud", "That's Admiral Nelson. Blue bar, white band. Follow him. Don't lose him at the tanks.")],
- "dlg.side_pigeon_2": [("char.ignatz_halloran", "triumphant", "The roof with the green door! I knew it. That's Murphy's coop. He's been at it since '61."),
-                       ("char.ignatz_halloran", "warm", "Twenty dollars and a bird named after you. Don't argue.")],
+ "dlg.side_pigeon_1": [("char.ignatz_hallisey", "conspiratorial", "Somebody's stealing my champions mid-race. Over these roofs. I need young legs."),
+                       ("char.ignatz_hallisey", "proud", "That's Admiral Nelson. Blue bar, white band. Follow him. Don't lose him at the tanks.")],
+ "dlg.side_pigeon_2": [("char.ignatz_hallisey", "triumphant", "The roof with the green door! I knew it. That's Murphy's coop. He's been at it since '61."),
+                       ("char.ignatz_hallisey", "warm", "Twenty dollars and a bird named after you. Don't argue.")],
  "dlg.side_stunt_1": [("npc.film_ad", "bullhorn", "You! You drive? Our stunt man quit. Hundred-dollar day, fifty a take."),
                       ("npc.film_ad", "bullhorn", "Hit the mark, skid on cue, miss the camera car. That's the whole job. Picture's up!")],
  "dlg.side_stunt_2": [("npc.film_ad", "bullhorn", "Cut! Print it! Who are you? Never mind. Same time tomorrow!")],
@@ -248,3 +248,6 @@ for x in sorted(P, key=lambda x: x["rank"]):
     L.append(f"| {x['rank']} | **{x['title']}**{star}{up} | {x['kind']}{' ×' + str(x['parts']) if x['parts'] > 1 else ''} | {leads} | {', '.join(map(str, x['acts']))} | {x['where']} | {x['hook']} | {x['twist']} | {', '.join(x['systems'])} | {x['reward']} | {x['mobile']} |")
 (ROOT / "narrative" / "N4B_SIDE_CONTENT.md").write_text("\n".join(L) + "\n")
 print(len(P), "pieces", kinds)
+
+# keep payouts after regenerating slice specs
+import side_pay  # noqa: E402,F401  (applies content/side payouts in place)

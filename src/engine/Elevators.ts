@@ -25,8 +25,10 @@ export interface ElevatorDeps {
   fade(a: number): void;
   /** floor choice when a bank has more than two stops; null = cancelled */
   choose(prompt: string, choices: { id: string; text: string }[]): Promise<string | null>;
-  /** the cab's floor indicator, shown while the screen is dark */
+  /** the cab's floor indicator as text (fallback when no dial) */
   indicator(text: string | null): void;
+  /** UI's Design A half-moon dial (ui.elevator.set): at = fractional stop index, so the needle sweeps */
+  dial?(s: { stops: string[]; at: number; dir: 1 | -1 | 0 } | null): void;
   sound?(e: 'call' | 'doors' | 'ding'): void;
 }
 
@@ -100,28 +102,41 @@ export class Elevators {
       p.t += dt;
       // the dial sweeps through the floors between the two stops (labels for stops, numbers between)
       const f = Math.min(1, p.t / p.dur), y = p.bank.stops[p.from].y + (p.bank.stops[p.to].y - p.bank.stops[p.from].y) * f;
-      const dir = p.to > p.from ? '▲' : '▼';
-      const at = f >= 1 ? p.bank.stops[p.to].label : String(Math.max(1, Math.round(y / 3.2) + 1));
-      this.d.indicator(`${dir} ${at}`);
+      if (this.d.dial) this.d.dial({ stops: p.bank.stops.map((st) => st.label), at: p.from + (p.to - p.from) * f, dir: p.to > p.from ? 1 : -1 });
+      else {
+        const dir = p.to > p.from ? '▲' : '▼';
+        const at = f >= 1 ? p.bank.stops[p.to].label : String(Math.max(1, Math.round(y / 3.2) + 1));
+        this.d.indicator(`${dir} ${at}`);
+      }
       if (p.t >= p.dur) { this.d.sound?.('ding'); this.phase = { k: 'opening', t: 0 }; }
     } else if (p.k === 'opening') {
       p.t += dt;
       this.d.fade(Math.max(0, 1 - p.t / T.fadeIn));
-      if (p.t >= T.fadeIn) { this.d.indicator(null); this.d.fade(0); this.d.freeze(false); this.phase = { k: 'idle' }; }
+      if (p.t >= T.fadeIn) { this.d.indicator(null); this.d.dial?.(null); this.d.fade(0); this.d.freeze(false); this.phase = { k: 'idle' }; }
     }
   }
 }
 
 /** World-space mover as the Interiors runtime reports it (interiors request: `Interiors.movers(interiorId)`). */
-export interface MoverWorld { id: string; x: number; z: number; yaw: number; w: number; d: number; stops: number[]; labels?: string[] }
+export interface MoverWorld {
+  id: string; x: number; z: number; yaw: number; w: number; d: number; stops: number[]; labels?: string[];
+  /** out of service while every `all` flag is set and no `none` flag is (Corwin, M19); the car is stalled at deadStop */
+  deadWhen?: { all: string[]; none?: string[] }; deadStop?: number;
+}
+
+/** Whether a mover is out of service under the given story flags. */
+export function moverDead(m: Pick<MoverWorld, 'deadWhen'>, flag: (id: string) => boolean) {
+  const w = m.deadWhen;
+  return !!w && w.all.every(flag) && !(w.none ?? []).some(flag);
+}
 
 /**
  * Banks for one interior from the runtime's movers (absent until interiors ships `movers()`: no banks, no
  * prompt, so the props stay props). Labels default to the dial a 1970s cab shows: L, then floor numbers.
  */
-export function elevatorBanks(src: object, interiorId: string, floorH = 3.2): ElevatorBank[] {
+export function elevatorBanks(src: object, interiorId: string, flag: (id: string) => boolean = () => false, floorH = 3.2): ElevatorBank[] {
   const movers = (src as { movers?(id: string): readonly MoverWorld[] }).movers?.(interiorId) ?? [];
-  return movers.filter((m) => m.stops.length >= 2).map((m) => {
+  return movers.filter((m) => m.stops.length >= 2 && !moverDead(m, flag)).map((m) => {
     const y0 = Math.min(...m.stops);
     return {
       id: m.id, x: m.x, z: m.z, yaw: m.yaw, w: m.w, d: m.d,

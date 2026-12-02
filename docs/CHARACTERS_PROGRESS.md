@@ -118,11 +118,27 @@ the size pass.
      - Delphine's c and o maps: 2048² ETC1S, 0.21 MB and 0.12 MB to download (the WebP versions
        are 0.14 and 0.11 MB).
      - Runtime: `createCharacterFactory({ renderer })` enables three's KTX2Loader, with the
-       transcoder in `public/characters/basis/` (585 KB, ~200 KB gzip, loaded only when used).
+       transcoder in `public/basis/` (shared with the engine since 2026-12-02; 585 KB, ~200 KB gzip, loaded only when used).
        Without a renderer, or on failure, heads fall back to WebP.
      - Visually the same as WebP in the leads shot.
      - The normal map stays WebP (ETC1S is too lossy for normals; UASTC was 0.95 MB).
-     - Next: the Rocketbox leads, and a real phone load and VRAM test.
+     - Nick's colour map is KTX2 too (1024², 0.16 MB) and renders the same as WebP.
+     - **Teddy stays on WebP for now.** His KTX2 colour map renders lighter and more orange than
+       the WebP, even at ETC1S quality 255; Nick's and Delphine's match exactly. Not yet explained
+       (same source format and dimensions), to investigate.
+     - The encoder now uses quality 255 throughout (a size cost of ~+25%).
+   - **Phone load** (`tools/characters/loadtime.ts`: Playwright Pixel 7 profile, CDP throttling at
+     12 Mbit/s with 70 ms RTT):
+
+     | Tier | Raw character bytes | Gzip (what a production server sends) | At 12 Mbit/s | At 30 Mbit/s |
+     |---|---|---|---|---|
+     | Low | 3.95 MB | 1.03 MB | ~1.1 s | ~0.7 s |
+     | High | 11.9 MB | 5.55 MB | ~4.1 s | ~1.9 s |
+
+     - The dev server doesn't gzip, which is why the raw column is so much bigger.
+     - The headless "ready" times (33 s Low, 46 s High) are dominated by SwiftShader shader compile
+       and unbundled dev modules. They're not phone numbers; a real-device run is still needed for
+       parse and compile time and VRAM.
    Earlier trims: the hidden back of the mouth (molars, back gums) and the back halves of the eyeballs
    are cut in the bake. 25.7k → 20.5k vertices; the .bin goes from 391 to 317 KB gzip, and the
    whole head is about 0.66 MB. meshopt is still to do.
@@ -716,6 +732,346 @@ real problems, and the cause went deeper than tuning:
 - **Framing:** `04_leads_act1_vs_refs` now shows the leads head to toe. The lineups (`01`, `02`)
   now show the Medium+ near ring with matched Rocketbox heads, which is what players see close up.
 
+## ICT near-ring pool (oversight order: after Delphine, before the Teddy/Nick boards)
+
+Board: `shots/characters/47_ict_pool.jpg`, from `?characters=1&scene=rocketbox&pool=1&heads=ict&t=2&zoom=head&focus=0..9`.
+
+**What it is.** 10 synthesised adult identities (`tools/characters/ict_pool.json`).
+- Coefficients: seeded random on ICT identity modes 1–11, with mode 0 set for sex, mode 2 for age and mode 3 for breadth.
+- Tones and ancestry tags are set by hand. Never fitted to photographs.
+- Weighted to the gap the Rocketbox pool can't fill: it has 2 curly-haired heads and no adult woman who reads as Black.
+  - 4 Black men: two with afros, two balding.
+  - 3 Black women with afros.
+  - 3 balding men of other ancestries.
+
+**How they're built.**
+- **Shared topology.** In pool mode (`bake-ict.ts --pool`), every cut that picks triangles is decided on ICT's neutral face, not on the identity. All pool heads therefore keep the same 19,620 vertices in the same order.
+- **Light mesh.** `ict-lod.ts` simplifies the neutral once with meshoptimizer: UV, hair and brow weights are attributes, and borders are locked. The result is 10k skin triangles, 7,616 vertices and 12,160 triangles including lash cards, with a geometric error of 0.37 mm. That one index serves every identity.
+- **Download split.**
+  - `ict_pool_topo.bin` (UV, kind, index) is downloaded once: 41 KB gzipped.
+  - Each head ships positions, skin weights and hair/brow weights: 44 KB gzipped.
+  - Normals are rebuilt at load, welded across UV seams.
+  - Textures are 512² WebP: 39 KB.
+  - Total: **about 83 KB per head, plus 41 KB once**. A Rocketbox pool head is 151 KB (32 KB geometry, 119 KB textures). The same light mesh shipped per head, without the shared file, was 158 KB.
+- **Delphine's light mesh** `lead_delphine_l1`: 35.5k → 10k skin triangles, error 0.37 mm, 104 KB gzipped against 263 KB, reusing her full textures (`tex` in index.json). It isn't wired to a distance switch yet.
+
+**Hair.** ICT heads only have scalp shells so far.
+- `HeadLibrary.pick` gives a head with its own hair only to pedestrians whose style the shells can show (`afro`, `afroShort`, `buzz`, `bald`), and only if the hair category matches the head's tag.
+- Balding heads use a `horseshoe` pattern: hair is removed over the crown in the painted texture and in the shell weights, leaving a fringe at the sides and back.
+- Long, tied and straight short hair stays with the Rocketbox pool and our own heads until card hair grows on the ICT scalp.
+
+**In the crowd.**
+- The build worker now treats ICT heads as ICT: our neck is kept, trimmed lower (`headBand` 0.022), and the head is stitched onto the profile measured in the worker. Before this, the crowd path assembled them like Rocketbox heads.
+- Street test (400 agents): 10 near-ring pedestrians, of which 2 have ICT heads, 1 Rocketbox and 7 our own (`crowd.nearHeads` in the report).
+
+**Fixes on the way.**
+- **Neck landmark.** On an identity whose neck ran higher than the neutral's, the neck landmark fell back to the origin, so the head sank into the shoulders. The cut edge is now lifted level onto each identity's own cut, and the bake fails loudly if the neck loop is missing.
+- **Sex convention.** Pool tags follow `HeadTag` (1 = male, 0 = female), the same as the Rocketbox entries.
+- **Repeatable shots.** `?t=` shots now repeat exactly: `Math.random` is seeded in the test page. The animator's random idle phase had made two shots of the same query differ more than the change being checked.
+- **Neck seam for ICT heads (leads too).** Our neck is trimmed to 22 mm above the seam, and the head's stitch band widened to 35 mm. Delphine's collar strip is quieter for it.
+
+**vs GTA V / VI / RDR2.**
+- Silhouette and face variety at 3–10 m are around GTA V's near pedestrians. GTA V's near pedestrians are roughly 5–10k-triangle heads with their own hair meshes and hand-made 512–1024 textures.
+- These faces are scan-based, so proportions read as more real than GTA V's at the same distance.
+- At close range they fall short of V:
+  - flat 512² skin with no pores in the normal map;
+  - shell hair that reads as a cap on the afros;
+  - a darker band at the collar on some heads.
+- RDR2 and VI are well ahead: per-pedestrian hair cards, wrinkle maps, skin variation.
+
+**Open.**
+- Darker collar band on some pool heads (head–body tone and seam shading).
+- Afro shells read as a cap at close range.
+- No card hair on the ICT scalp yet, so most pedestrians can't use these heads.
+- No distance switch between Delphine's full and light meshes.
+- Only 10 identities.
+
+## Hand props for the vendor clips (oversight, item 2)
+
+Board: `shots/characters/57_vendor_props.jpg`. Top: the clips with their props. Bottom: close-ups of eating a frank, dealing cards and tossing the wrapper.
+
+**Props.** `Character.holdProp(kind)` now covers a frank in a bun (with mustard), a pretzel, a paper cup with a blue band, a crumpled wrapper, a shoe brush, cards, a notepad and the broom.
+- Each is a few primitives on the hand bone's knuckle frame.
+- Geometry and materials are built once per kind and shared by every holder.
+
+**Selection.** `CrowdRenderer` chooses the prop from the action and the sim's `carry` (`propFor`):
+
+| Action | Prop |
+|---|---|
+| `eat_walk`, `eat` | frank (a pretzel if the carry says so) |
+| `sip_walk` | cup |
+| `shine_shoes` | brush |
+| `deal_cards`, `monte_shuffle`, `play_cards` | cards |
+| `exchange_details` | notepad |
+| `sweep` | broom |
+| `toss_wrapper` | wrapper, held only while the one-shot plays |
+
+**vs GTA V.** Props in the near ring, as V does. Distant (baked) crowd figures still go without.
+
+## Hair and collar redo (oversight review of boards 51 and 53: not accepted)
+
+Board: `shots/characters/56_hair_collar_redo.jpg`. Top: the review state. Middle: after. Bottom: medium shot of the leads at gameplay distance.
+
+**Asset scouting** (FREE_ASSETS gate; Sonnet helper). No free slicked-back hair card set exists.
+- MakeHuman Hair 01 (CC0): reference card meshes only, none in this style.
+- OpenGameArt "Hair Alphas For Days": its licence page couldn't be read, so it fails the gate until checked.
+- GBH Tool (GPL, build-time only) would let us generate our own atlas, but there's no Blender here.
+- So the strand atlas stays our own generated texture (`tools/characters/hair_strands.py`, CC0 by construction). Nothing was downloaded.
+
+**Hair, against oversight's three requirements.**
+- **(a) Shading.**
+  - Cards already used alpha-to-coverage and a root-to-tip gradient.
+  - Added a Kajiya-Kay strand highlight: the strand direction comes from screen-space derivatives (the cards have no tangents, and the built-in anisotropy broke the WebGL2 shader). A key light from above; a tight bright lobe for pomaded hair, a broad one otherwise.
+  - Pomaded hair also gets lower roughness and stronger specular.
+  - Card tips now fade over the last fifth, so staggered card ends no longer stair-step.
+- **(b) Scalp base.** A hair-coloured base is painted onto the Rocketbox scalp wherever our hair roots cover it, so no skin shows between cards. It is darkened as a root layer, salt-and-pepper by the hair's grey, with a fine combed streak. It is limited to above a hairline from the head's own eye line (front 6.5 cm, sides 2 cm, nape -5 cm, soft over 2 cm).
+- **(c) Distance from the scalp.** Cards were already fitted to the head's scalp (`conformHair`) and pulled 5 mm tighter for pomade. Slick cards are now broad and overlapping (about 1.9 cm wide, 520 cards, a 25% taper), so they read as a combed surface rather than separate cards.
+
+**Second hair pass** (board `shots/characters/58_nick_hair_pass2.jpg`).
+- **Back faces.** Double-sided cards were shaded with a normal that flips on back faces, so the far side of each card lit dark and showed as streaks. Cards now keep the hair volume's radial normal on both sides (`normalViewGeometry`).
+- **Pomade colour.**
+  - Strand-to-strand contrast is much lower (combed ribbons).
+  - The salt-and-pepper is a blend, not an all-or-nothing per strand; at the back that read as stipple noise. Checked with a coverage debug view (`covdbg`) and a shadow-off test: neither the scalp base nor shadows were the cause.
+  - The scalp base sits close to the hair's own colour.
+- **Crown.** Slick cards get almost no lift (crown spikes).
+- **Teddy's closed collar** checked up close: it wraps the throat over the knot, and the coat collar covers it at the back. It reads correctly; the "ring" was the bright white band seen from a distance.
+
+**Collar.**
+- The stand is now 4–7 mm off the neck (was about 2 cm), and the fold 4 mm proud of it.
+- Stand 3.4 cm at the back, fall 3.6 cm; the points keep the 1970s long point.
+- A contact shadow where the stand meets the neck, and an AO line along the jacket collar's top edge where it meets the shirt collar.
+
+**vs GTA V / VI / RDR2.**
+- Nick's hair now reads as combed-back salt-and-pepper with a pomade sheen in three-quarter view, close to GTA V's lead hair at gameplay distance. RDR2's pomaded heads (Dutch, Hosea) have strand-level shading and flyaways; we don't.
+- The collar sits on the neck the way V's do.
+
+**Not done (honest).**
+- The shirt collar is still a separate trim, not part of the shirt mesh.
+- The jacket's back collar shows as a separate flap.
+- No period photo is attached yet. Reference used: NARA DOCUMERICA 1973–74 New York street photos (public domain), noted in `docs/WARDROBE_1974.md`.
+
+## Vendor work, completed (STREET_VENDORS.md)
+
+Board: `shots/characters/55_vendor_work.jpg`. Left to right: wrapper toss, eat, shoeshine customer, monte shuffle, then the existing shine, serve (with making change) and call.
+
+**New clips.**
+- `toss_wrapper`: the wrapper crumpled in both hands, then flicked down and away. A crowd one-shot via `trigger(id, 'toss_wrapper')`.
+- `eat`: the player's standing purchase; food to the mouth twice, chewing between.
+- `shine_customer`: seated on the stand with one foot on the rest, reading. Hold it on the player during gameplay's `shine`.
+- `monte_shuffle`: hands sliding the three cards over each other, for vendors. Held with `hold(id, 'monte_shuffle')`.
+
+**Already in.** Serve with making change, call out, push cart, shine shoes, deal cards, and eating or sipping on the move.
+
+**vs GTA V / VI / RDR2.** The scenario coverage is about what GTA V has for street vendors. The clips are hand-keyed, not mocapped, and there are no food or wrapper props in the hands yet.
+
+## Hit reactions by region, limp, downed (oversight: part of the aim milestone)
+
+Board: `shots/characters/54_hit_reactions.jpg`. Left to right, at 0.45 s: head, chest, from behind, heavy torso knockback, arm, light leg stumble, heavy leg knee drop, plead, crawl.
+
+**`Character.hit(region, { from?, heavy? })`.** `region` matches gameplay's `Region` (head, torso, arm_l/r, leg_l/r). `from` is the shot's direction of travel; `heavy` marks a big calibre or a close shotgun.
+- **Head:** UAL `Hit_Head` on the upper body, plus a procedural snap of the neck and head away from the shot (a damped spring, about 0.4 s).
+- **Torso:**
+  - from the front: varies between `Hit_Chest` and the `flinch` clip;
+  - from behind: `hit_back` (thrown forward, arms flung back);
+  - heavy: `Hit_Knockback`, which ends on the ground.
+- **Arm:** `hit_arm_l/r`: the arm jerks back, then the other hand clutches the wound.
+- **Leg:**
+  - light: `stumble` plus a limp of 0.45;
+  - heavy: `knee_drop_l/r` (down on that knee with a hand to the thigh, then back up) plus a limp of 0.9.
+
+**Limp and downed.**
+- `setLimp(side, amount)`: on the injured leg's stance the hip drops and the torso leans over it.
+- `setDowned('plead' | 'crawl' | 'lie' | null)`: kneeling with hands raised, crawling face down on the forearms (the caller moves the root slowly), lying, or `get_up`.
+- Upper-body reactions keep the legs walking.
+
+**vs GTA V / VI / RDR2.**
+- The region-specific variety is in place, with readable reactions at street distance.
+- Missing: RDR2's Euphoria-style physical response. Our module has no ragdoll yet, so knockbacks and downs are keyframed, and the MOVEMENT.md "blended with ragdoll" is still to do (it needs a physics body from the engine).
+- Missing: hit direction on legs and arms, and a reaction scaled by damage.
+
+## Load time: factory in parallel, prefetch, warm-up (engine ask)
+
+**Parallel factory.** `createCharacterFactory` now starts all four network chains in one `Promise.all`: body + animations, fabric maps, the skin strip, and the head library with the lead heads. Before, they ran one after another.
+
+Measured with `tools/characters/loadtime.ts` (Pixel 7 profile, 12 Mbit/s, 70 ms RTT, cache off); `factory_s` is the factory's own creation time:
+
+| Quality | Before (serial) | After (parallel) |
+|---|---|---|
+| Low | 1.8 s | 1.6 s |
+| High | 7.9 s | 7.3 s |
+
+The gain is small because at 12 Mbit/s the factory is bound by bandwidth, not round trips.
+
+**Prefetch.** `prefetchCharacterAssets(quality)` is a new export: network only, no GPU work. It pulls the same files (and, on Medium and up, the lead heads) into the HTTP cache. The engine can call it at boot so the transfer overlaps the title screen; that is where the remaining seconds are.
+
+**Warm-up.** `factory.warmup(group)` builds one of each material variant into a group for `renderer.compileAsync`, then returns a disposer. The variants: a generated pedestrian, a Rocketbox lead with strand hair, the ICT lead, a Rocketbox and an ICT pool head, a weapon and a hand prop.
+
+## Collars (oversight: "thick white paper rings on Nick and the other suits")
+
+Board: `shots/characters/53_collars.jpg`, before and after.
+
+**Causes found.**
+- **Wrong neck.** With a Rocketbox head, our neck is pulled in to meet that head's neck, but only the skin vertices were moved, at emit time. Garments were built round the original, wider neck, so the shirt collar stood off it as a ring. The conform now runs on the shape before fields and garments are computed (`assemble`), so collars wrap the neck the skin shows. This applies to every Rocketbox head, leads and pool alike.
+- **Hard crease.** Each collar station had three points (stand base, fold, fall edge): straight segments with a hard crease. It now has seven: the stand rises against the neck, rolls over a rounded top (4.5 mm out, 2 mm up) and the fall bulges slightly before its edge. Low LODs keep four.
+- **Flared fall.** The fall hangs close over the stand, at most 7 mm proud of the fold line, where it used to flare out. Only the points spread onto the chest.
+- **Low jacket collar.** The jacket's collar now climbs the neck at the back, to about 1.5 cm below the top of the shirt collar, with a rolled middle where it used to sit on the shoulders. The lapel rows got a matching midpoint.
+
+**vs GTA V / VI / RDR2.**
+- From the front and back, a suit collar now reads at about GTA V's level: shirt collar close to the neck, jacket collar over it.
+- V and RDR2 model the collar as a separate sculpted piece with a stitched edge and normal-mapped roll. Ours is procedural geometry with flat fabric shading.
+
+**Open.**
+- From the side, the shirt collar still stands out as a white wing behind the ear. The neck radius there is measured below the conformed band.
+- A few shirt-collar points poke through the jacket collar at the back.
+
+## Lead hair on the kept heads (user decision: Teddy and Nick keep their current heads)
+
+Board: `shots/characters/51_nick_slick_hair.jpg`, before and after, at the front, three-quarter and back.
+
+**Nick's slicked-back hair.** It was a bulky grey helmet that hung to the collar. Three causes, three fixes:
+- **Grown on the wrong skull.** Our hair cards are grown on our own skull, which is broadened for Nick's sheet, and were drawn unchanged on the narrower Rocketbox head.
+  - `conformHair` in `heads/rocketbox.ts` now measures, per direction from the head centre (24 × 14 bins, smoothed, bilinear), where our scalp is (the innermost hair) and where the substituted head's scalp is (the 70th percentile of its skin, so the ears don't count). Each hair vertex moves radially by the difference.
+  - Measured on Nick: our scalp averages 17.1 cm from the centre and his head's 15.6 cm, so the hair comes in 1.5 cm.
+  - Pomaded styles are pulled a further 5 mm (`hairTight`).
+- **Wrong card shape.** The `slick` style is now short combed-back cards (6–11 cm) lying flat: almost no volume or lift, no per-card twist, and cut above the collar.
+- **Spikes.** The spikes below the ears were fixed earlier (strands stop when the head map jumps).
+
+**Teddy's hair** (board `shots/characters/52_teddy_hair.jpg`). His Rocketbox head paints most of the hair onto the scalp skin, and our skin shader lit it with skin specular and subsurface scattering, which made it a glossy moulded helmet with clumped highlights.
+- Fix: the head material finds hair texels as those much darker than the head's measured skin colour (relative luminance < 0.28 → 0.5).
+- Those texels now get roughness 0.8, no subsurface scattering, and a fine strand break-up from our hair strand texture.
+- This applies to every Rocketbox head, so the crowd pool benefits too. Brows and stubble now shade as hair as well, which is correct.
+- Trying our side-part cards on him again made a mop, so his own hair stays.
+
+**vs GTA V / VI / RDR2.** Nick now has a combed-back silhouette close to the skull, and Teddy a matte short cut; both are roughly GTA V's lead hair at gameplay distance. It is still card-sheet shading with no per-strand detail or specular combing lines; RDR2 and VI hair is far ahead (strand-based shading, flyaways).
+
+**Open.**
+- A few long strands fall around the ear in profile.
+- The temples sit about 1 cm out from the head in the front view.
+- Teddy's front edge is the Rocketbox cards' jagged line.
+
+## Sim acts: fender-bender drivers, ambient scenarios, drunk walkers; M1 cutscene gestures
+
+Board: `shots/characters/50_sim_acts.jpg` (`?characters=1&scene=vendors&anims=1&clips=inspect,argue,shove,exchange_details,play_cards,cooloff,slumped,sweep,drunk_sway`).
+
+**Sim states mapped.** `PedView.state 'act:<name>'` goes through `stateAction` in `CrowdRenderer`, to a baked crowd clip and a near-character action:
+
+| Sim state | Clip |
+|---|---|
+| `inspect` | new: bent at the hips, hands on the knees, head scanning the bumper |
+| `argue` | existing |
+| `shove` | new: a two-handed shove every 1.8 s |
+| `stagger` | existing `stumble` |
+| `exchangeDetails` | new: writing on a pad held at the chest |
+| `sitStoop` | existing `sit_stoop` |
+| `playCards` | new: seated, cards held low, a card played |
+| `watch` | existing |
+| `cooloff` | new: arms up in the hydrant spray, bouncing |
+| `slumped` | new: sitting on the pavement against a wall, head down |
+| `sweep` | new, with a broom (below) |
+
+**Other cases.**
+- `enterCar`: the sim despawns the driver at once, so it's not mapped. `car_enter_l` exists if it ever lingers.
+- Drunk walkers (`state 'drunk'`): the crowd draws a slow walk with the `drunk_sway` overlay. Near characters get `setDrunk(1)`: the heading wobbles, the lower spine rolls, and the upper body sways loose.
+
+**Props for near characters** (`Character.holdProp`, also chosen automatically by `CrowdRenderer`):
+- A broom, aimed each frame from the right fist to the pavement, with the left hand IK'd onto the stick.
+- A hand of cards, and a notepad.
+- Distant crowd figures carry no prop (the baked crowd has no hand props) — a known gap.
+
+**M1 cutscene gestures** (UI & cinematics). Both are upper body and non-looping; alias in brackets:
+- `cs.m01.teddy_check_watch` (1.6 s; alias `check_watch`): the left wrist comes up to the chest and the head bows to it.
+- `cs.m01.mayhew_wave` (1.5 s; alias `wave`): the forearm goes up to head height and the hand rocks.
+
+**How the poses were tuned.** The test scene's `armprobe` reports the shoulder, elbow and wrist positions of each figure, so arm poses were picked from measured grids rather than by eye.
+
+**vs GTA V / VI / RDR2.**
+- GTA V's ambient scenarios use mocapped clips with props on every distance tier. These are hand-keyed: they read at street distance and are stiffer up close.
+- Distant figures carry no props.
+- RDR2-level ambient richness (props on every tier, scenario variants) is ahead.
+
+## Firearms: weapon in hand, draw/holster, aim, recoil, crouch and cover (oversight priority)
+
+Board: `shots/characters/49_weapons_aim.jpg` (`?characters=1&scene=weapons&t=1.4&yaw=90`; `&w=i,j` picks setups).
+
+**Weapons** (`src/characters/build/weapons.ts`). Five generated meshes, invented makes, about 300–700 triangles, two materials each (blued steel and wood):
+- a service revolver, a snub-nose and a semi-auto pistol;
+- a pump shotgun (slung across the back when holstered);
+- a sawn-off double (hidden under the coat when holstered).
+
+**Character API** (`src/characters/weaponRig.ts`), contract sent to the engine:
+- `setWeapon(kind | null)`: equips the weapon holstered. Handguns go in a belt holster on the right hip.
+- `draw()` / `holster()`: promises, 0.55 s for handguns and 0.8 s for long guns. The hand reaches the holster and the gun changes parent halfway through.
+- `setAim(worldPoint | null)`: upper body only, so walking, crouching (`loco.mode 'crouch'`) and cover keep the legs.
+- `fire()`: recoil, plus a `'shot'` event with `{ muzzle, dir }`.
+- `reload()`: the UAL `Pistol_Reload` clip.
+- `muzzle()`: the muzzle position and barrel direction.
+- `setCover({ height: 'low' | 'high', side } | null)`: low cover crouches until aiming, then stands; high cover leans out to `side` when aiming.
+- `weaponState`: one of `none`, `holstered`, `drawing`, `drawn`, `holstering`.
+
+**How the aim works.**
+- **Base pose:** the UAL pistol clips (`Pistol_Idle_Loop` for low-ready; `Pistol_Aim_Down`, `_Neutral` and `_Up` blended by pitch). These are newly retargeted. Spine_01 and spine_02 are masked out, because the clips leaned the torso far back.
+- **Spine:** the chest turns toward the target. Long guns use a bladed stance.
+- **Gun placement.** Handguns sit 0.42 m out on the eye-to-target line, pulled back if out of reach. Long guns have the butt in the right shoulder pocket and re-aim once from their own muzzle.
+- **Hands.** The right arm reaches the grip by two-bone IK, and the hand turns exactly onto the gun. The left hand wraps the grip (handguns) or goes under the forend (long guns). When a hand is out of reach, the clavicle swings the shoulder toward it, as shooters do.
+- **Recoil:** a critically damped spring kicks the muzzle up and the gun back, per weapon.
+
+**Pose pass after oversight review.**
+- Chest kept upright (spine_01 to neck ~6° forward of vertical).
+- Head looks along the aim.
+- Handguns 0.55 m out on the eye line, so the arms are near straight (isosceles), elbows pointing down.
+- The crouch keeps the hips low with an upright torso and the gun at eye line.
+- The shirt shoulder tear is gone in these poses. Small seams remain at the sleeve opening and collar in extreme turns.
+- Board re-shot in side and three-quarter views.
+
+**Engine aliases.**
+- `setHeldWeapon(id)`: a gameplay weapon id, mapped by name to a mesh, then drawn automatically.
+- `setAim(on, pitch)`: aims along the heading at the camera pitch.
+- `melee('light' | 'heavy')`: Punch_Jab or Punch_Cross.
+- New SMG mesh (submachine gun).
+
+**Measured** (report `weapons` in the test):
+- Barrel to target: 0.2–0.8° across all aim setups (handgun level, high, crouched, shotgun, sawn-off, high cover).
+- Right hand on the grip: 0 cm error.
+- Left knuckles to the support point: 6–8 cm, which is the expected palm offset.
+
+**vs GTA V / VI / RDR2.**
+- At the GTA V floor for the core loop: drawn, aimed at the reticle point, recoil, crouch aim, cover lean.
+- Missing next to V: hip-fire versus aim-down-sights distinction, weapon-specific reload clips for the shotgun and revolver, a muzzle-flash light, shell ejection, and holster or draw variants per weapon.
+- RDR2-style per-weapon handling (cocking, fanning, pump action) is not done.
+
+**Open.**
+- The shirt stretches and tears at the shoulder when the shotgun is shouldered (skinning limit at that twist plus a raised arm).
+- No pump action or break-open reload on the shotguns yet (a pistol reload stands in).
+- The shotgun draw grabs the stock at the back of the hip, not over the shoulder.
+
+## Teddy and Nick: current vs ICT candidate board (for the user's sign-off; nothing switched)
+
+Board: `shots/characters/48_teddy_nick_ict_board.jpg`. Each row is current | ICT candidate A | ICT candidate B. To view live: `?characters=1&scene=rocketbox&zoom=head&focus=0&t=2&h_teddy=lead_teddy_ict_a` (Nick: `focus=4&h_nick=lead_nick_ict_a`).
+
+**How the candidates were made.**
+- Synthesised from the written sheets in `heroes.ts`, never from photos:
+  - Teddy: 34, mixed ancestry, nose hump.
+  - Nick: 51, broad head, heavy brow.
+- 12 seeded candidates each, with sex, age and breadth modes set from the sheet. They were shown with `?scene=ict&cands=...` and the two closest picked by eye.
+- Baked as leads at full resolution (about 1.1 MB each, Delphine's budget). They carry:
+  - the sheet's tone, iris and brow colour;
+  - Teddy's stubble (new `stubble` option in `ict_tex.py`);
+  - CC0 MakeHuman photo micro-detail from the young and middle-aged Caucasian male skins.
+- Hair grows from the ICT scalp as a slim shell: 7 mm for `slick`, 12 mm for the side part. Our hair cards don't fit the ICT skull; on it they formed a mop.
+
+**Honest read: the current heads win for both. My recommendation is not to switch yet.**
+- **Hair.** The shell reads as a skull cap. Teddy's Rocketbox hair (its own cards) is far better. Nick's current card hair is a mop, but at least it reads as hair.
+- **Skin.** ICT skin is still flatter than the photographic Rocketbox textures, even with the MakeHuman detail.
+- **Teddy's neck seam.** It's jagged, and the shirt interior (red) shows. His body's neck is thicker than the ICT neck.
+- **Where ICT is ahead.** Proportions are more natural, with no Rocketbox low-poly silhouette, and every candidate keeps the same rig-free pipeline as Delphine.
+
+**What would make ICT win.**
+- Card hair grown on the ICT scalp (the open hair item).
+- Hand-painted or projected pore and wrinkle detail per lead.
+- A neck join that adapts to thicker necks.
+
+**Fixed while making the board: hair spikes.** Long `slick` and `sidePart` cards ran off the head below the ears. There the head map's radial projection lands on the neck or shoulders, and since today's strand texture, those cards showed as thin spikes. Strands now end when a step jumps or they leave the skull radius. This fixes our heads and Nick's current head. Nick's `slick` is still too mop-like; that's logged here.
+
 ## vs GTA V / VI / RDR2 (required on every milestone; `docs/briefs/REFERENCE_GAMES.md`)
 Benchmarks for this stream: faces, skin, hair, clothing, wardrobe variety, facial animation, idle
 variety, and the RDR2 level of animation detail. We study behaviour and quality; we copy nothing.
@@ -905,3 +1261,404 @@ moves the capsule, how traversal detection hands targets to the animation, and r
      sewing, Teddy cleaning a revolver.
    - Interiors: counters, booths, working behind counters, door opening, leaning in
      doorways, tight-space locomotion.
+
+## Garment-pipeline comparison (oversight request, 2026-12-02) — shot 59
+
+**Question:** at gameplay distance the procedural "inflate" garments read as balloons. Do modelled garments do better, at what cost?
+
+**Board** `shots/characters/59_garment_pipelines.jpg`: Teddy (grey suit), Delphine (trench), Nick (navy suit). Each lead appears three ways:
+- **A** our procedural inflate (current);
+- **B** a Rocketbox clothed body (MIT);
+- **C** MakeHuman community clothes (Toigo suits CC0; punkduck winter coat CC BY 3.0).
+
+Each lead has a medium shot of all three plus a three-quarter close-up of each. References are EPA DOCUMERICA street photos (New York, 1973–74; NARA 548426 and 548269, US federal work and public domain). The Commons file pages were not re-checked because Commons rate-limited us.
+
+**Pipelines built**
+- **B** (`tools/characters/build-rb-garments.ts`, `rbg_specs.json`):
+  - Takes the Business_* body material minus the hands and bare skin.
+  - Biped bones are mapped onto our joints by name; the Biped rest joints are kept as landmarks.
+  - At runtime (`src/characters/build/rbGarment.ts`):
+    - Skeleton map: each joint gets a translation, a minimal rotation and a length scale, blended by skin weight.
+    - Girth fit: 24 torso slices (sides, front and back fitted separately) and 8 slices per limb.
+    - Collision: push-out along the body normal, with the push field smoothed.
+- **C** (`tools/characters/build-mh-garments.ts`, `mhg_specs.json`):
+  - The .mhclo barycentric binding is remapped to our compact hm08 vertex order.
+  - Because our body *is* the hm08 base mesh, the garment follows every morph exactly, with no retarget error.
+  - `delete_verts` becomes the hidden-skin list. Skin weights come from the bound body vertices.
+- **Both:**
+  - Restyled for 1974: a Lab recolour of the cloth keeps the baked folds and weave, and the tie and shirt are recoloured separately.
+  - Trousers flare from the knee to the hem (moderate).
+  - B also gets a suppressed jacket waist.
+  - Coats get leg and hip clearance, and our trousers are clipped above mid-thigh under a coat.
+
+**Measurements** (whole character including the head; headless build, SwiftShader host CPU):
+
+| Lead | A tris / draws / textures | B | C |
+|---|---|---|---|
+| Teddy | 25.3k / 2 / none | 9.2k / 3 / 2×1024² + 512² | 20.8k / 3 / 2×1024² + 512² |
+| Delphine | 60.8k / 3 / none | 45.4k / 4 / 2×1024² + 512² | 56.3k / 4 / 1×1024² |
+| Nick | 32.1k / 2 / none | 16.0k / 3 / 2×1024² + 512² | 33.5k / 3 / 2×1024² + 512² |
+
+- **Garment mesh alone:**
+  - B: 2.4–2.7k tris. Rocketbox is low-poly, so the silhouette faceting shows at close-up range.
+  - C: 7.4–16.3k tris.
+- **Fit at build time:** B 41–56 ms, C 10–26 ms.
+- **Download per garment:** B 213–384 KB, C 254–761 KB (WebP; normal maps dominate).
+- **Phone-tier memory per lead garment (estimates, not measured on a device):**
+  - Today, textures decode to RGBA8: about 12.6 MB (2 × 5.6 MB + 1.4 MB, with mips).
+  - With KTX2 at about 1 byte per pixel (ASTC/ETC2): about 3.2 MB at 1024².
+  - At 512² (phone tier): about 0.8 MB.
+- **Draw calls:** +1 per character (the garment needs its own textured material).
+- **The procedural path** has no per-character texture memory, but it spends 18–19k of its 22k main-draw triangles on garments.
+
+**Verdict:**
+- Both B and C clearly beat A. They have tailored shoulders, real lapels, a jacket hem and straight trousers instead of balloon limbs. B and C are close to each other.
+- **C fits our parametric bodies by construction**: Nick's barrel chest, Delphine's long limbs, any crowd body. Its sewing-pattern UVs also make recolouring and pattern swaps trivial, and its CC0 suit catalogue is larger.
+- **B has the best baked fold detail and the lowest triangle count**, but it is a fixed mannequin that must be refitted. Rocketbox also has no women's long coat (Delphine's B is a blazer).
+- **Recommendation:** C as the lead and archetype garment base, with B's suits as alternates where a look is missing.
+
+**vs GTA V/VI/RDR2:**
+- Those games use authored garments per character (and per outfit), with baked fold normals, and RDR2 adds secondary cloth.
+- B and C close the silhouette gap at gameplay distance. They don't yet have cloth secondary motion, a fold normal re-bake for our proportions, or wrinkle maps.
+
+**Not done or known issues (honest list):**
+- 1974 mesh edits:
+  - Lapel widening and longer collar points are **not** done. Only the flare and the waist are.
+  - C's lapels are modern-narrow.
+- Delphine:
+  - C's coat neckline shows bare skin (there is no blouse under it yet).
+  - The coat panel tones differ slightly.
+  - It has no normal or roughness maps.
+- Teddy's B cuff shows a small dark texel.
+- Deformation in motion is not yet verified (`walk=` treadmill added); the shots are idle poses.
+- KTX2 not built for garments.
+- Crowd archetypes not migrated.
+
+### Add-ons folded into the comparison (oversight, after the Sete Colinas brief) — shot 60
+
+**Rocketbox mocap (MIT).**
+- The library has about 157 distinct clips, each exported three ways: in place, xy root motion, xyz root motion (471 FBX). Male and female sets.
+- Clips include:
+  - sitting at a chair or table (idle variants);
+  - phone, newspaper, umbrella, drink, documents, take_picture;
+  - knock on a door, try a door inwards or outwards;
+  - many conversation gestures, idles and drunk idles.
+- `tools/characters/build-anims.ts` now has a Biped source adapter (bones mapped by name). The bind pose comes from a real avatar's figure pose, because a clip file's own rest is just a frame of the take. The pelvis offset is measured from the ground, because the Biped root sits at the pelvis.
+- Seven ambient clips were added as `rb_*`:
+  - rb_sit_chair_idle, rb_phone_talk, rb_knock_door, rb_newspaper_idle, rb_umbrella_idle, rb_drink, rb_idle_neutral.
+  - Each is cropped to its first 12 s.
+  - Together they add about 1.0 MB to anims.bin (1.08 → 2.08 MiB). Before shipping more clips: lower fps or quantise further, and load ambient clips lazily.
+- All seven retarget cleanly onto our rig (shot 60, top row).
+- "Cell phone" is anachronistic for 1974. It becomes a payphone-handset gesture or is cut.
+- The MakeHuman suit deforms cleanly through these poses and a treadmill walk. That is a visual check, not a measured one.
+
+**Subdivide and decimate (the peer game's recipe), Rocketbox suits** (`subdiv: 0.8` in `rbg_specs.json`; `nick_suit_sd`, `teddy_suit_sd`):
+- One step of Loop subdivision on the welded topology, with UV seams and open boundaries kept.
+- Then meshoptimizer down to 80%.
+- Result: 2.4k → 7.6k tris (Nick) and 2.6k → 8.3k tris (Teddy), with 0.7 mm maximum decimation error.
+- Shoulders and sleeves round off visibly. Loop shrinks the mesh slightly, which reads as a little slimmer.
+- Download +110 KB per garment.
+
+**Quaternius Universal Base Characters** (free Standard pack):
+- Licence: CC0 per its `License_Standard.txt`. quaternius.com/license.html adds a no-standalone-redistribution clause, so it needs a legal read if we ship it.
+- The hair, brow and beard meshes are 830–3,284 tris each, opaque and on a UE-style skeleton. They are stylised clumps, not strand cards.
+- Verdict: wrong look for our realistic leads, and no better than our generated cards plus scalp shells. At most a far-LOD silhouette proxy. Not adopted; nothing shipped.
+
+## Lead migration to MakeHuman garment kits (oversight GO, 2026-12-02) — shot 61
+
+**Setup.**
+- Every lead wardrobe set now names a modelled kit (`outfit.modelled`: id, the slots of ours kept, 1974 style).
+- The factory preloads every kit:
+  - High: 2k atlases.
+  - Medium: the half-size `_lo` maps.
+  - Low: still our procedural pieces.
+- Kits (`tools/characters/build-mh-garments.ts`, `mhg_specs.json`) merge one or more MakeHuman pieces into one mesh and one atlas (one draw):
+  - partial pieces (`keepUV`, e.g. a suit's trousers under a polo) hide only the body they cover;
+  - bump maps become normals.
+
+**Coverage.**
+
+| Lead | Set | Kit |
+|---|---|---|
+| Teddy | act 1 | khaki polo + brown trousers |
+| Teddy | act 2 | beige sport coat, paisley tie, brown trousers |
+| Teddy | act 3 | white polo + charcoal trousers |
+| Teddy | epilogue | grey double-breasted suit |
+| Delphine | act 1 | oxblood shift dress |
+| Delphine | act 2 | belted trench over our blouse and navy flares |
+| Delphine | act 3 | camel trouser suit |
+| Nick | act 1, act 2, act 3 closing | navy suit / charcoal suit |
+| Nick | act 3 | charcoal, open collar, no tie |
+
+Still on our pieces (no CC0 garment yet):
+- Teddy's windbreaker sets (act2_wet, act3_night);
+- Delphine's epilogue smock;
+- Nick's epilogue overcoat.
+
+Delphine's act-1 shift dress is sleeveless; her design has 3/4 sleeves.
+
+**Restyle and detail.**
+- Lapels: tagged by UV island and widened 1.7× from the roll line. They stay attached at the roll line, so nothing tears.
+- Trousers: flare from the knee.
+- Coats: hip, leg and torso clearance over our trousers and blouse. Our trousers are clipped above mid-thigh under a coat.
+- Fabric micro-relief per piece (wool herringbone, gabardine twill, jersey, poplin, corduroy, poly): from the CC0 scans, triplanar in rest pose, with roughness and sheen per fabric.
+- Generated fold field: elbow, wrist stack, knee, trouser break, hip, underarm, waist.
+- Bump fix: the bump uses screen-space derivatives. three's `bumpMap` re-samples UV textures, so it gave **zero** for a position- or noise-driven height. Our procedural cloth material uses the same `bumpMap` on triplanar heights and should be checked for the same no-op.
+
+**Deformation check** (`tools/characters/garment-deform.ts`):
+- CPU-skinned: one walk (1.3 m/s) and one run (3.5 m/s) in place, sampled every 6th frame after 1 s.
+- Metrics:
+  - edge length change vs rest (mm). Relative stretch is meaningless on button-size edges.
+  - garment vertices more than 5 mm inside the skinned body (nearest body vertex along its normal).
+
+```
+nick:act2        mh_nick_suit                
+   idle: edge length change p99 5.7mm max 15mm, edges >1cm: 0.16% | inside>5mm 0.36% p99 18.8mm
+   walk: edge length change p99 13.5mm max 55mm, edges >1cm: 2.04% | inside>5mm 1.16% p99 32.8mm  [body skin: p99 2.7mm, >1cm 0.10%]
+   run:  edge length change p99 11.8mm max 42mm, edges >1cm: 1.65% | inside>5mm 0.76% p99 24.9mm  [body skin p99 2.8mm]
+nick:act3        mh_nick_suit_charcoal_open  
+   idle: edge length change p99 6.1mm max 15mm, edges >1cm: 0.17% | inside>5mm 0.41% p99 17.7mm
+   walk: edge length change p99 13.9mm max 55mm, edges >1cm: 2.20% | inside>5mm 1.38% p99 33.0mm  [body skin: p99 2.8mm, >1cm 0.13%]
+   run:  edge length change p99 12.0mm max 42mm, edges >1cm: 1.77% | inside>5mm 0.87% p99 27.4mm  [body skin p99 2.9mm]
+teddy:act1       mh_teddy_shirtsleeves       
+   idle: edge length change p99 6.3mm max 14mm, edges >1cm: 0.12% | inside>5mm 5.04% p99 21.9mm
+   walk: edge length change p99 14.9mm max 38mm, edges >1cm: 3.48% | inside>5mm 2.17% p99 34.7mm  [body skin: p99 7.2mm, >1cm 0.58%]
+   run:  edge length change p99 14.6mm max 33mm, edges >1cm: 2.63% | inside>5mm 0.99% p99 31.6mm  [body skin p99 7.6mm]
+teddy:act2       mh_teddy_sportcoat          
+   idle: edge length change p99 5.4mm max 19mm, edges >1cm: 0.20% | inside>5mm 2.07% p99 26.7mm
+   walk: edge length change p99 11.0mm max 38mm, edges >1cm: 1.27% | inside>5mm 0.91% p99 39.5mm  [body skin: p99 3.2mm, >1cm 0.17%]
+   run:  edge length change p99 10.6mm max 31mm, edges >1cm: 1.19% | inside>5mm 0.73% p99 33.0mm  [body skin p99 3.1mm]
+teddy:epilogue   mh_teddy_suit               
+   idle: edge length change p99 6.3mm max 14mm, edges >1cm: 0.24% | inside>5mm 2.13% p99 16.0mm
+   walk: edge length change p99 15.3mm max 48mm, edges >1cm: 2.79% | inside>5mm 2.56% p99 25.5mm  [body skin: p99 3.2mm, >1cm 0.17%]
+   run:  edge length change p99 14.3mm max 40mm, edges >1cm: 2.23% | inside>5mm 2.04% p99 21.4mm  [body skin p99 3.2mm]
+delphine:act1    mh_delphine_dress           
+   idle: edge length change p99 1.8mm max 3mm, edges >1cm: 0.00% | inside>5mm 3.23% p99 20.3mm
+   walk: edge length change p99 14.1mm max 66mm, edges >1cm: 1.85% | inside>5mm 2.07% p99 30.7mm  [body skin: p99 6.4mm, >1cm 0.29%]
+   run:  edge length change p99 12.9mm max 55mm, edges >1cm: 1.72% | inside>5mm 1.32% p99 25.3mm  [body skin p99 5.3mm]
+delphine:act2    mh_delphine_coat            
+   idle: edge length change p99 5.5mm max 13mm, edges >1cm: 0.09% | inside>5mm 3.58% p99 27.8mm
+   walk: edge length change p99 26.5mm max 124mm, edges >1cm: 6.05% | inside>5mm 1.11% p99 33.5mm  [body skin: p99 9.2mm, >1cm 0.81%]
+   run:  edge length change p99 23.8mm max 100mm, edges >1cm: 5.96% | inside>5mm 0.56% p99 31.8mm  [body skin p99 6.5mm]
+delphine:act3    mh_delphine_suit            
+   idle: edge length change p99 4.9mm max 13mm, edges >1cm: 0.08% | inside>5mm 1.53% p99 24.9mm
+   walk: edge length change p99 14.6mm max 43mm, edges >1cm: 2.36% | inside>5mm 1.75% p99 63.1mm  [body skin: p99 3.8mm, >1cm 0.16%]
+   run:  edge length change p99 12.5mm max 31mm, edges >1cm: 1.91% | inside>5mm 1.18% p99 56.9mm  [body skin p99 4.1mm]
+```
+
+**Reading the numbers.**
+- Suits and shirts: walking changes 1–3.5% of garment edges by more than 1 cm (p99 11–15 mm). The body skin itself is p99 3–9 mm.
+- Dress and coat: worst at 2–7% (p99 14–32 mm). The skirt spans the legs.
+- "Inside > 5 mm" is mostly hidden layers (shirt under jacket, waistbands). Penetration that is actually visible was not seen in the stride shots.
+
+**Tried and reverted.** Binding the coat skirt harder to the pelvis made it worse: the legs pushed through it.
+
+**Next for skirts and coats:** secondary skirt bones or a cheap cloth pass. Without one, coat and dress hems won't reach the GTA VI bar in motion.
+
+**Known issues.**
+- Light speckles where the bump crosses fold bands (the screen-space derivative at triangle edges).
+- A small dark texel on Teddy's polo.
+- 2k download sizes: 0.5–2.9 MB per kit as WebP. Normal maps dominate. KTX2 is next.
+
+**vs GTA V/VI/RDR2.**
+- Silhouettes and construction (lapels, pockets, collars, hems) now read as tailored clothes at gameplay distance.
+- Close-ups still lack baked high-res fold normals and cloth simulation on skirts and coats. GTA VI-class characters have both.
+
+### Garment KTX2 (2026-12-02)
+- `tools/characters/ktx2.ts --garment <id>`: colour and roughness maps go to ETC1S. Normal maps go to UASTC (RDO, Zstd), because ETC1S blocks wreck normals. Both the 2k and phone (`_lo`) sets are built. `rbg/index.json` marks each kit's `ktx2` maps.
+- The factory shares one KTX2 loader between heads and garments, with WebP as the fallback.
+- Garment normal maps now ship one size down: 1k on desktop, 512 on phones. The garments' own normals are mostly weave, which the runtime micro-relief layer supplies. At full size they were 60–80% of the download.
+- Download per kit, all tiers together:
+  - suits 1.8–2.0 MB (before: 4.7–5.9 MB at full-size UASTC normals, 2.2–2.9 MB WebP desktop alone);
+  - the rest 0.4–1.1 MB;
+  - the phone set for all ten kits: 2.3 MB.
+- GPU memory per kit (estimated from formats, not measured on a device):
+  - desktop: about 4.9 MB (colour 2k at 0.5 B/px, normal 1k at 1 B/px, roughness 1k, with mips), against about 31 MB as RGBA8;
+  - phone: about 1.2 MB.
+- KTX2 and WebP render identically in the headless check.
+
+### Crowd archetypes on the kits (2026-12-02)
+- **Kit choice:** `wardrobe/kits.ts kitFor(outfit)` maps generated outfits to the lead kits. Kit geometry, the outfit's own colours.
+  - Men: suit (two cuts), sport or leisure jacket, shirt-sleeves (dress, polo, tee, print or work shirt with trousers).
+  - Women: coat (trench, raincoat or overcoat over trousers or jeans), trouser suit, dress.
+  - Uniforms and everything else keep our pieces.
+- **Offline, per kit:**
+  - a crowd tint slot per vertex, from UV rects: 1 top, 2 bottom, 3 outer, 5 tie;
+  - an atlas-sampled vertex colour;
+  - two meshopt-simplified index sets over the same vertices, so every binding stays valid: about 3,500 and 1,100–2,000 tris.
+- **Runtime:** `assemble(…, { kit })` fits the kit to the template's body and emits it into the same vertex-coloured mesh.
+  - Colour = the outfit fabric for that slot × the kit's luminance (folds, seams, buttons), clamped to 0.7–1.3. Far-dark texels count as texture holes.
+  - The per-instance crowd tint works unchanged.
+  - The near ring (worker-built full characters) gets the same kits: the geometry is posted to the worker once.
+  - The fitting math moved to `build/garmentFit.ts` (no three.js), so it runs in workers.
+- **Measured** (crowd test, 33 templates):
+  - 19 templates use kits;
+  - crowd triangles +12% (655k vs 586k);
+  - CPU per frame unchanged (1.1–1.8 ms; the test's own noise);
+  - near-ring builds as before (10).
+- **Disable with `?kits=0`.** Low quality keeps our pieces.
+- **Known issue:** the polo kit shows small dark gaps at the placket in the crowd (gaps in the polo's own mesh), which the textured leads hide.
+
+### Gameplay's clothing catalogue (2026-12-02) — shot 62
+- **API.** `wardrobe/looks.ts composeLook(base, pieces)` turns gameplay garment ids and witness colour words into an outfit.
+  - Garment ids are those in `src/gameplay/data/defaults.ts`, plus the six "needs": suit, shirt, shoes, t-shirt, wig, sunglasses.
+  - Colour words map through `COLOUR_WORDS`; hex is also accepted.
+  - The modelled kit is then picked by `kitFor`, so any colour works on any kit.
+  - A look is a whole outfit: what it doesn't name isn't worn (outerwear, tie, hat, glasses). Bottoms and shoes carry over.
+  - A kit's tie is dropped when the outfit wears none.
+- **Entry points:**
+  - `Character.setLook(pieces)` for composed looks;
+  - `Character.setWardrobe('teddy.desk' | 'teddy.jacket' | 'leisure.tan' | 'leisure.blue' | 'raincoat.camel' | 'work.grey' | 'delphine.evening' | 'delphine.day' | 'delphine.plain' | 'nick.suit' | 'nick.weekend')`, gameplay's named sets.
+- **Textured kits are coloured from the outfit.** Per-vertex fabric colour per tint slot × the kit's own low-frequency luminance (offline `slotLum`, 256 px), so folds, seams and pockets survive without texture grain. `outfit.modelled.ownColour` keeps the texture colours.
+- **Wig:** sets the hair colour.
+- **Sunglasses:** `sun` or `aviator`, by the colour word (dark, tinted, gold-rimmed).
+- **Still on our procedural pieces** (no CC0 garment yet): windbreaker, undershirt and jeans, blouse + midi skirt, halter + flares. The halter look shows smudges at the waistband (a procedural-piece issue, to fix).
+
+### Ambient acts: Rocketbox mocap, lazily loaded (2026-12-02)
+- **Core pack:** `anims.bin` is back to the Quaternius core (45 clips, 1.08 MB, delta-packed). It doesn't grow.
+- **Ambient pack:** `anims_ambient.bin`. Build with `npx tsx tools/characters/build-anims.ts --ambient`, then `pack-anims.ts <file> --write`.
+  - 34 Rocketbox male clips at 15 fps, the first 12 s of each take.
+  - 2.5 MB raw, 1.08 MB gzipped.
+- **Clips:** sit chair (neutral, relaxed, look around), sit table (neutral, relaxed), newspaper (hand, arm), payphone talk/listen (the cell-phone clips), drink / drink idle, umbrella ×2, knock / try / listen at a door, conversation (talk neutral ×2, relaxed, listen ×2, shrug, low laugh), drunk idles ×2 + drunk gesture, look around, waiting, scratch head, yawn, neutral idle, documents check, take picture, hold bag.
+- **Loading:** `factory.loadAmbientClips()` fetches the pack once and resolves with the `rb_*` names, usable with `animator.setIdle` and `play`. These feed sim's scenarios.
+- **Female set:** the female (f_*) variants aren't in the pack yet.
+
+### Locomotion posture: the hunched walk/run (oversight board-61 review, 2026-12-02) — shot 63
+**Measurement:** `tools/characters/posture.ts`, trunk pitch = pelvis → neck_01 against vertical, forward +. Each value is relative to that skeleton's own bind pose:
+- Quaternius source bind: 4.0°.
+- Our bodies: −1.9 to +0.8°.
+
+| Gait | Source clip | Before | After |
+|---|---|---|---|
+| Walk 1.4 m/s | 7.6° | 19.2° (Teddy 20.4, Delphine 17.2, Nick 16.3) | 8.5° (Teddy 9.7, Delphine 6.7, Nick 6.0) |
+| Jog 3.5 m/s | 21.4° | 36.6° (Teddy 38.1, Nick 36.8) | 10.6° (Teddy 12.3, Nick 11.0) |
+| Sprint 6 m/s | 35.0° | 49.6° | 15.8° |
+| Head pitch, walk (absolute) | — | 37.5° (standing: 21.6°) | 23.0° |
+
+**Where the stoop came from:**
+- About 6° at walk was the retarget itself. Raw FK of the retargeted Walk_Loop on our neutral rest: 13.2° absolute against a −0.8° rest, i.e. 14° vs the source's 7.6°. Our pelvis segment is relatively longer, so the clip's pelvis tilt carries the trunk further.
+- About 2° was the Animator's own layers (speed lean and heat slump).
+- The rest was body proportions.
+
+**The fix:** an upright-locomotion correction in the Animator.
+- The spine pitches back by gait weight (`UPRIGHT` = walk 0.25, jog 0.62, sprint 0.8 rad), split 40/35/25% over spine_01/02/03.
+- It's zero when crouching. `animator.locoUpright` scales it (0 = raw clips).
+- The head comes level with the trunk; no separate head layer was needed.
+- Crowd templates bake through the same Animator, so the crowd gets it too.
+
+**Targets:** GTA/RDR2-style posture: an upright walk with a slight lean (~6°), jog ~12°, sprint ~18°. The run now leans like a run, not a stalk.
+
+### Fabric artifacts fixed (oversight board-61 review, item 2, 2026-12-02) — shot 64
+- **Speckles, dark spots, zebra moiré:** the fold bump used an interpolated ring coordinate, and neighbouring vertices mixed fold sites. Now:
+  - the ring coordinate is rebuilt per pixel from the rest position and a per-vertex site axis (`gaxis`);
+  - the ridge derivative is analytic;
+  - folds fade out where the interpolated site is meaningless (`fwidth(ring) > ~1 cm`).
+- **Grain:** kit colour now comes from a low-frequency per-vertex luminance (`vcol`, a 256 px box sample), not the texture's luminance.
+- **Pinstripe aliasing:** anisotropy 8, plus the weave fades with pixel footprint.
+- **Polo dark spots:** placket holes (ratio < 0.45) take the base colour.
+- **Still open:** a notch in the polo placket geometry at the belly.
+
+### Lapels and collars (item 3, 2026-12-02) — shot 65
+- **Lapel:** the facing is 14% lighter. The free outer edge is darkened to 0.45, the shadow a real lapel's thickness casts.
+- **Deeper V:** the lapels' lower tips sit 3 cm lower (`vDepth`).
+- **Shirt collar:** long collar points; the role-tagged collar wings move 1.8 cm down and out (`collarPoint`).
+- Applies to the leads' suits and the crowd suits.
+- **Still open:** dark smudges inside Delphine's camel lapel (the edge detection).
+
+### Skirt bones: Delphine's dress and trench (item 4, 2026-12-02) — shot 66
+**Problem:** below the hips, LBS split the cloth between two legs swinging opposite ways. In the run, the trench tore open and showed the trousers; the dress opened a slit at the side.
+
+**What changed** (`anim/SkirtBones.ts`, `garmentFit.skirtSkin`, `style.skirt`):
+- **Bones:** 12 skirt bones fan round the hip centre, children of the pelvis. Their pivot is 7 cm above the hip joints, so every weighted vertex sits below it and swings out, never in.
+- **Weights:** below the hips (fading in over 15 cm), cloth moves its leg, pelvis and lower-spine weights onto the two nearest skirt bones by angle. Arms keep theirs.
+  - How much moves depends on whether the cloth bridges the legs or sits over one of them, measured by the left/right weight balance (`SKIRT_MIN` 0.7).
+  - Cloth over one thigh keeps 30% of that thigh's weight. The centre front and back (where LBS tore) go fully to the skirt bones.
+- **Collision, per frame:**
+  - ~450–550 points on our body's surface under the skirt (legs and seat, one per 3 cm cell, each carried rigidly by its main joint) are tested against the cloth's rest radius. That radius is sampled per bone at 6 heights from hip to hem.
+  - Each bone swings out just enough to clear the points under it, capped at 0.55 rad.
+  - Neighbours may differ by at most 0.2 rad, in one pass; iterating the pass cascaded a lifted knee's push into a disc-shaped skirt.
+  - The collision target is a hard floor under the spring.
+- **Spring:** a damped spring follows the target (11 rad/s, ζ 0.55). The pivot's acceleration swings the hem back (inertia 0.03 rad per m/s²). Cloth over a knee is dragged sideways with it.
+- **Frame:** the character's heading, not the pelvis, because the cloth hangs under gravity. Following the pelvis measured worse on both stretch and intersection, at every blend tried.
+- **Folds:** leg-joint creases (knee back, trouser break) are faded out by skirt weight, which removed the horizontal bands near the trench hem.
+- **Coverage:** the leads (Delphine's act 1 dress, act 2 trench) and the crowd's dress and coat kit choices (`kitFor`). The crowd's merged meshes don't run the bones yet; they keep LBS.
+
+**Measured** (`garment-deform.ts`; `NOSKIRT=1` gives the before):
+
+| kit, gait | edge change p99 | max | edges > 1 cm | inside > 5 mm | inside p99 depth |
+|---|---|---|---|---|---|
+| dress walk, before → after | 14.4 → 14.1 mm | 66 → 45 mm | 1.96 → 3.17% | 2.02 → 1.54% | 30.7 → 50.0 mm |
+| dress run | 13.9 → 12.4 mm | 55 → 36 mm | 2.03 → 2.13% | 1.37 → 0.55% | 25.3 → 11.6 mm |
+| trench walk | 26.4 → 26.6 mm | 124 → 91 mm | 6.13 → 5.01% | 1.10 → 0.62% | 33.6 → 36.3 mm |
+| trench run | 24.9 → 23.7 mm | 100 → 71 mm | 6.10 → 5.65% | 0.53 → 0.14% | 31.4 → 41.7 mm |
+
+**How to read it:**
+- The worst tears (max) drop 28–33%, and the count of points inside the body falls by about half (two-thirds or more in the run). That matches the board: the trench no longer opens, and the dress no longer slits.
+- p99 edge change hardly moves. A skirt flaring out stretches its hoop evenly, and the metric counts that like a tear (the earlier 8-bone and iterated versions scored better on p99 and looked worse).
+- The inside-depth p99 rises in three of the four rows. With fewer points inside, the p99 is now set by a few deep ones: the 0.55 rad cap at a high knee lift (dress walk), and the vents and open front of the trench.
+- **Cost:** 85–100 µs per frame per skirted lead (Node, desktop CPU).
+
+**Still open:**
+- At a high knee lift, the dress's front hem stays behind the knee instead of riding up over it.
+- From the front, the trench flares a little bell-shaped in the run.
+- A cloth-sim pass, if ever, would be for the leads only.
+
+**vs GTA V / VI / RDR2:**
+- RDR2's long coats and dresses use the same idea: spring bones with collision against leg capsules, plus authored cloth sim on hero coats. Our bones collide with surface points rather than capsules.
+- GTA V's dresses are mostly plain LBS and tear like our "before".
+- GTA VI's skirts (from trailers) swing with the knee and lag on stops. We now do both, with no cloth sim.
+
+### Garment textures on the engine's shared KTX2 encoder and loader (2026-12-02)
+**Source:** `tools/textures/ktx2.ts`, `src/render/Textures.ts` and `src/render/textureTiers.ts`, copied byte for byte from the engine branch (claude/tenderloin-74-engine-qi54lt) so the branches merge cleanly.
+
+**Encode:** `tools/characters/ktx2-garments.ts` writes a list of every MakeHuman kit's maps and runs the engine encoder. The full-size WebP files are the masters.
+
+| map | format | tiers |
+|---|---|---|
+| colour | ETC1S sRGB | 2048 / 1024 / 512 |
+| normal | UASTC + zstd, hero | its 1024 master, 512 |
+| roughness | UASTC data | 1024 / 512 (the engine's non-hero cap) |
+
+- Output: `<id>_<map>.<tier>.ktx2`, plus the `<id>_<map>.json` sidecar.
+- The older per-kit `.ktx2` files and the `_lo` phone set (both WebP and KTX2) are gone. `mhg_atlas.py` no longer writes `_lo`.
+
+**Load:** `loadGarment(base, id, { quality, renderer, ktx2 })` goes through `loadTexture`, which picks the tier by quality preset (Low 512, Medium 1K, High/Ultra 2K) and falls back down.
+- The factory's KTX2 loader is now the engine's `ktx2Loader(renderer)`: one transcoder, with workers shared by heads, garments and the engine's streams.
+- Headless tools (no renderer) still read the WebP masters.
+
+**Sizes, all 10 kits:**
+- KTX2 files per tier: 2.0 MiB (512), 6.7 MiB (1024), 4.6 MiB (2048).
+- WebP masters: 6.1 MiB.
+- Estimated GPU memory per kit: 5.3 MiB at High, 3.3 MiB at Medium, 0.8 MiB at Low. Low keeps our procedural pieces for leads, so that figure applies only if a phone tier is ever enabled.
+- Before: about 4.9 MiB desktop. Roughness was a 2K ETC1S map; it is now 1K UASTC, sharper per pixel for the same memory.
+
+### Gameplay hooks (2026-12-02) — shot 67
+`src/characters/gameplayHooks.ts` maps gameplay's own shapes (claude/gameplay-74) onto Character, one line of scene glue per hook.
+
+- **`applyHit(c, e)`**: for gameplay's `hit` event, ballistic or melee: `{ region, dir, heavy, blocked }`.
+  - `dir` is the direction of travel and becomes `Character.hit(region, { from, heavy })`.
+  - A melee blow taken on the guard plays `block_impact` instead: a 0.45 s upper-body guard flinch, with no limp and no head snap.
+- **`applyCover(c, game.coverState())`**:
+  - `side 'left' | 'right'` becomes our open side `'l' | 'r'`.
+  - `peek` and `blind` are new fields on `CoverState`, implemented in weaponRig.
+  - **High cover:** a peek leans out 60% of the full aim lean. Blind fire leans 25%, holds the gun one-handed round the open edge, and keeps the chest square and the head behind cover.
+  - **Low cover:** a peek rises out of the crouch. Blind fire stays crouched and holds the gun over the cover above the head.
+  - Muzzle and `shot` events follow the gun, so ballistics use the real blind-fire line.
+- **`applyPose(c, pose)`**: gameplay's stand-in Pose, only acted on when it changes.
+  - `handsUp` plays the new `hands_up` loop. With `{ flagDown: true }` it plays `flag_down` (the right arm waving overhead).
+  - `cower` and `call` (phone) use the existing clips.
+  - **`hands_up`:** elbows out at shoulder height, hands open beside the head, a slight tremble. The arm angles were solved numerically (FK grid search on Teddy) for elbow ≈ (0.42, 1.48, 0.06) m and hand ≈ (0.33, 1.72, 0.12) m.
+- **New Character API:** `act(name)`, `stopAct(name)`, `blockImpact()`, and `Animator.playing(layer)`.
+- **Test scenes:** `scene=leads&acts=hands_up,flag_down,block_impact`; `scene=weapons&w=11,12,13,14` (peek and blind fire, high and low).
+
+- **Measured (FK probe, Teddy):**
+  - High blind fire: the gun hand goes to (0.36, 1.44, 0.07) m, out past the left shoulder. The brace hand sits at (0.08, 1.25, 0.29) m, on the wall in front.
+  - `block_impact` at its peak: hands at 1.44 m (chin height), 0.40 m in front.
+- **Still open:**
+  - High-cover blind fire reads as a gun held beside the open-side shoulder more than an arm round a corner. The test scene has no wall to sell it, and it needs a judge with cover geometry.
+  - There are no in/out transitions (the weights blend in about 0.1 s).
+  - `act()` on a one-shot clip plays it once.
+
+**vs GTA V / VI / RDR2:**
+- GTA V and RDR2 both have blind fire over and round cover, and a peek. Ours is procedural on top of the aim rig, not mocap. The rig pose reads right, but there is no transition clip in and out yet.
+- Hands-up is a held pose in all three, with a slight tremble in RDR2. Ours matches.

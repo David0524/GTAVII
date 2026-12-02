@@ -33,7 +33,15 @@ export interface GameplayGlue {
   context(): string | null;
   doContext(): void;
   /** combat input on foot (contract §3); returns whether the player is aiming (camera + facing) */
-  combat(i: { aim: boolean; fire: boolean; reload: boolean; melee: boolean; cover: boolean; lock: boolean; move: [number, number] }): boolean;
+  combat(i: { aim: boolean; fire: boolean; reload: boolean; melee: boolean | 'heavy'; cover: boolean; lock: boolean; move: [number, number]; dt?: number }): boolean;
+  /** cover-to-cover dash in progress (gameplay coverSwapTarget): main.ts moves the player there, then calls arrived() */
+  dash: { x: number; z: number; id: string } | null;
+  /**
+   * Street cars as cover and targets (gameplay request 22/23.9): the cars near the player, re-posed when they move.
+   * Ids are 'traffic:<sim id>' / 'parked:<id>'. Call ~2 Hz with every car within a radius.
+   */
+  syncCars(list: { id: string; x: number; y: number; z: number; yaw: number; vclass: string }[]): void;
+  dashArrived(): void;
   /** audio 13: gunfire, bullet passes and impacts to audio; shots to the sim (peds/vendors react) */
   bindAudio(a: { gunshot(at: [number, number, number], tier: string, o?: { indoors?: boolean }): unknown; bulletPass(from: [number, number, number], to: [number, number, number]): void; bulletImpact(at: [number, number, number], m: string): void }, indoors: () => boolean): void;
   lastMs: number;
@@ -70,7 +78,8 @@ export async function createGameplay(o: { quality: Quality; physics: Physics; pl
   bind();
   o.saves.provideSection({ name: 'gameplay', capture: () => g.serialize(), restore: (d) => { if (d) g.deserialize(d); } });
 
-  let boundLead = o.lead(), aiming = false, firing = false;
+  let boundLead = o.lead(), aiming = false, firing = false, slideT = 0;
+  const carPoses = new Map<string, { x: number; z: number; yaw: number }>();
   const glue: GameplayGlue = {
     g, lastMs: 0,
     update(dt, ctx) {
@@ -78,7 +87,7 @@ export async function createGameplay(o: { quality: Quality; physics: Physics; pl
       if (o.lead() !== boundLead) { boundLead = o.lead(); bind(); }
       g.setClock({ minutes: ctx.minutes });
       // in a car, Driving sets speed/vehicle itself
-      g.setContext(ctx.inCar ? { raining: ctx.raining, device: ctx.device } : { speed: Math.hypot(o.player.vel.x, o.player.vel.z), sprinting: ctx.sprinting, raining: ctx.raining, device: ctx.device });
+      g.setContext(ctx.inCar ? { raining: ctx.raining, device: ctx.device } : { speed: Math.hypot(o.player.vel.x, o.player.vel.z), sprinting: ctx.sprinting, raining: ctx.raining, device: ctx.device, crouch: o.player.crouched });
       g.update(dt);
       glue.lastMs = performance.now() - t0;
     },
@@ -109,11 +118,36 @@ export async function createGameplay(o: { quality: Quality; physics: Physics; pl
       if (i.aim !== aiming) { aiming = i.aim; g.setAiming(i.aim); }
       if (i.fire !== firing) { firing = i.fire; g.setFiring(i.fire); }
       if (i.reload) g.reload();
-      if (i.melee) g.meleeAttack('light');
-      if (i.cover) g.toggleCover(i.move);
+      if (i.melee) g.meleeAttack(i.melee === 'heavy' ? 'heavy' : 'light');
+      const gx = g as unknown as { pc: { cover?: unknown }; coverSlide?(s: -1 | 1): unknown; coverSwapTarget?(d: [number, number]): { id: string; x: number; z: number } | null };
+      const inCover = !!gx.pc?.cover, moving = Math.hypot(i.move[0], i.move[1]) > 0.5;
+      if (i.cover) {
+        // in cover with a direction: dash to the next piece that shields you (gameplay request 23.8); else enter/leave
+        const t = inCover && moving && !glue.dash ? gx.coverSwapTarget?.(i.move) ?? null : null;
+        if (t) glue.dash = { x: t.x, z: t.z, id: t.id }; else g.toggleCover(i.move);
+      } else if (inCover && !i.aim && Math.abs(i.move[0]) > 0.6 && (slideT -= i.dt ?? 1 / 60) <= 0) {
+        gx.coverSlide?.(i.move[0] > 0 ? 1 : -1); slideT = 0.3; // along the face, a step at a time
+      }
       if (i.lock) g.lockOn();
       return aiming || firing;
     },
+    dash: null,
+    syncCars(list) {
+      const gx = g as unknown as { addCar(id: string, x: number, y: number, z: number, yaw: number): void; removeCar(id: string): void; cars: { cars: Map<string, unknown>; add(c: object): void } };
+      const seen = new Set<string>();
+      for (const c of list) {
+        seen.add(c.id);
+        const was = carPoses.get(c.id);
+        if (!was || Math.hypot(was.x - c.x, was.z - c.z) > 0.4 || Math.abs(was.yaw - c.yaw) > 0.05) {
+          if (was) gx.removeCar(c.id);
+          gx.addCar(c.id, c.x, c.y, c.z, c.yaw);
+          carPoses.set(c.id, { x: c.x, z: c.z, yaw: c.yaw });
+        }
+        if (!gx.cars.cars.has(c.id)) gx.cars.add({ id: c.id, vclass: c.vclass, colour: '#777777', x: c.x, z: c.z, driver: c.id.startsWith('traffic:') ? 'npc' : undefined });
+      }
+      for (const id of [...carPoses.keys()]) if (!seen.has(id)) { gx.removeCar(id); carPoses.delete(id); }
+    },
+    dashArrived() { const d = glue.dash; glue.dash = null; if (d) (g as unknown as { takeCoverAt?(id: string): unknown }).takeCoverAt?.(d.id); },
     bindAudio(a, indoors) {
       // weapon → audio tier (audio 13). Gameplay may add an audioTier field to weapon defs; until then, by id
       const tier = (w: string) => /shotgun|coach|pump/.test(w) ? 'shotgun' : /magnum|357|\.44|python/.test(w) ? 'magnum' : /smg|tommy|thompson|grease|mac|auto/.test(w) ? 'auto' : /saturday|\.22|\.25|derringer|junk|zip/.test(w) ? 'cheap' : 'service';

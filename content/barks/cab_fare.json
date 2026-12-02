@@ -77,6 +77,78 @@
       "context": "idle",
       "emotion": "friendly",
       "text": "Keep the change. Buy yourself an air-conditioner."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "brisk",
+      "text": "Oh, it's you. You drove me last week. You took the long way."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "warm",
+      "text": "You got me to the hospital on time. My sister says God bless.",
+      "recall": "helped"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "annoyed",
+      "text": "I'm not paying for the scenic route. Left. Left!"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Let me out here. Right here. Keep the change. Keep all of it.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Is that a gun? Driver, please, I have a family in Queens."
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Fine. Just let me get my cab."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Save it. I'm calling a policeman."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You again. I haven't forgotten what you said.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Some nerve, showing your face after that mouth.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Fine. Water under the bridge. The Fifty-Ninth Street one.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "I've had it with you. Absolutely had it.",
+      "grudge": 3,
+      "recall": "insulted"
     }
-  ]
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

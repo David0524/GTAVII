@@ -25,8 +25,8 @@
     "agencies": [
       {
         "id": "agency.hudson_union",
-        "name": "Hudson Union Steam & Power",
-        "stencil": "HUDSON UNION — STEAM — KEEP BACK",
+        "name": "Confused Edison",
+        "stencil": "CONFUSED EDISON — STEAM — KEEP BACK",
         "trade": "Invented utility: steam mains, electric conduit and the striped steam chimneys. Takes the place of the real utility everywhere in the game."
       },
       {
@@ -153,7 +153,7 @@
         3
       ],
       "barks": "barks.utility_crew",
-      "sign": "HUDSON UNION — STEAM — KEEP BACK",
+      "sign": "CONFUSED EDISON — STEAM — KEEP BACK",
       "note": "W 31st is westbound and flows out here."
     },
     {
@@ -189,7 +189,7 @@
         3
       ],
       "barks": "barks.utility_crew",
-      "sign": "HUDSON UNION — STEAM — KEEP BACK",
+      "sign": "CONFUSED EDISON — STEAM — KEEP BACK",
       "note": "Eighth is northbound and flows out here; the busiest blocker. A striped steam chimney, steel plates and a night flasher. The work-suspended sign goes up in Act 3."
     },
     {
@@ -220,7 +220,7 @@
       },
       "barks": "barks.utility_crew",
       "sign": "BD. OF MAINS & HYDRANTS — DANGER",
-      "note": "The heat-wave water-main break. Madison is northbound and flows out here. Content rule: children appear only at an opened hydrant on a separate, safe corner."
+      "note": "The heat-wave water-main break. Madison is northbound and flows out here. Content rule: no child characters anywhere; the crowd at the opened hydrant is adults."
     },
     {
       "id": "blocker.trench_madison_north",
@@ -306,7 +306,7 @@
         3
       ],
       "barks": "barks.utility_crew",
-      "sign": "HUDSON UNION — STEAM — KEEP BACK",
+      "sign": "CONFUSED EDISON — STEAM — KEEP BACK",
       "note": "Broadway is southbound and flows out here, just past the Flatiron."
     },
     {
@@ -590,7 +590,7 @@
       },
       {
         "emotion": "flat",
-        "text": "Hudson Union, buddy. We own under the street. You own the sidewalk."
+        "text": "Confused Edison, buddy. We own under the street. You own the sidewalk."
       },
       {
         "emotion": "alarmed",
@@ -688,7 +688,7 @@
       },
       {
         "emotion": "weary",
-        "text": "Hudson Union says an hour. Hudson Union always says an hour."
+        "text": "Confused Edison says an hour. Confused Edison always says an hour."
       },
       {
         "emotion": "alarmed",

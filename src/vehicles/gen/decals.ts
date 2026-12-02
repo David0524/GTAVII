@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
 import { rng } from './builder';
+import { brandName, brandLivery, FLEET_LIVERIES, TANKER_LIVERIES } from '../brands';
 
 /**
  * Period lettering painted on as canvas textures. All text is generic or invented: no real
@@ -26,7 +27,6 @@ const GOTHIC = '"T74 Heros Cn", "Arial Narrow", Impact, sans-serif';
 const MONO = '"T74 Cursor", "Courier New", monospace';
 const GROT = '"Libre Franklin", Helvetica, Arial, sans-serif';
 
-const BUSINESSES = ['DIMARCO BAKERY', 'SUNRISE LINEN SUPPLY', 'KOVAC BROS. MOVERS', 'GARMENT CENTER DELIVERY', 'HUDSON RIVER PRODUCE', 'ESPOSITO & SON PLUMBING', 'MIDTOWN OFFICE FURNITURE', 'TEN-O-ONE DAIRY'];
 const ROUTES = ['34  CROSSTOWN', '42  CROSSTOWN', '6  AVENUE  UPTOWN', '7  AVENUE  DOWNTOWN', '23  CROSSTOWN', 'NOT IN SERVICE'];
 
 function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -108,17 +108,216 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       g.font = `600 40px ${GROT}`; g.fillText('CONES  ·  SUNDAES  ·  SHAKES  ·  15¢', 512, 158, 980);
       return { c, emissive: false };
     }
+    case 'coffee': {
+      // Narrative's brand.sunrise_cart: "Sunrise Coffee & Roll", orange
+      const c = canvas(1024, 192), g = c.getContext('2d')!;
+      g.fillStyle = '#c4581a'; g.textBaseline = 'middle'; g.textAlign = 'center';
+      // a half sun with rays to the left of the name
+      g.beginPath(); g.arc(92, 96, 44, Math.PI, 0); g.fill();
+      for (let k = 0; k < 7; k++) { const a = Math.PI + (k + 0.5) * Math.PI / 7; g.fillRect(92 + Math.cos(a) * 54 - 4, 96 + Math.sin(a) * 54 - 4, 8, 8); }
+      g.fillRect(36, 100, 112, 6);
+      g.font = `italic 800 84px ${GROT}`; g.fillText('Sunrise Coffee & Roll', 580, 68, 820);
+      g.font = `600 38px ${GROT}`; g.fillText('COFFEE 20¢  ·  BUTTERED ROLL 15¢  ·  DANISH 30¢', 512, 158, 980);
+      return { c, emissive: false };
+    }
+    case 'hatchIce':
+    case 'hatchCoffee': {
+      // the inside of a serving hatch, painted with depth: warm-lit back wall, darker side walls
+      // and ceiling (the recess), shelves of stock, the machine, a bare bulb, the counter edge
+      const coffee = kind === 'hatchCoffee';
+      const W = 640, H = 290, c = canvas(W, H), g = c.getContext('2d')!;
+      const wall = g.createRadialGradient(W * 0.5, H * 0.12, 10, W * 0.5, H * 0.4, W * 0.6);
+      wall.addColorStop(0, '#fff1c8'); wall.addColorStop(0.45, coffee ? '#d9a868' : '#e8c8a8'); wall.addColorStop(1, '#5a3c22');
+      g.fillStyle = wall; g.fillRect(0, 0, W, H);
+      // recess: side walls and ceiling as darker trapezoids
+      const inset = 46;
+      g.fillStyle = 'rgba(40,24,12,0.55)';
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(inset, inset * 0.7); g.lineTo(inset, H - 30); g.lineTo(0, H); g.fill();
+      g.beginPath(); g.moveTo(W, 0); g.lineTo(W - inset, inset * 0.7); g.lineTo(W - inset, H - 30); g.lineTo(W, H); g.fill();
+      g.fillStyle = 'rgba(30,18,10,0.45)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W - inset, inset * 0.7); g.lineTo(inset, inset * 0.7); g.fill();
+      // bulb and its glow
+      const bx = W * 0.5, by = inset * 0.7 + 10;
+      const glow = g.createRadialGradient(bx, by, 2, bx, by, 120); glow.addColorStop(0, 'rgba(255,240,190,0.95)'); glow.addColorStop(1, 'rgba(255,220,150,0)');
+      g.fillStyle = glow; g.fillRect(bx - 130, by - 40, 260, 200);
+      g.fillStyle = '#fffbe8'; g.beginPath(); g.arc(bx, by, 7, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#222'; g.fillRect(bx - 1, inset * 0.7 - 12, 2, 14);
+      // two shelves of stock
+      for (const [y, n] of [[92, 9], [150, 8]] as const) {
+        g.fillStyle = '#4a3020'; g.fillRect(inset + 6, y, W - inset * 2 - 12, 7);
+        for (let k = 0; k < n; k++) {
+          const x = inset + 22 + k * ((W - inset * 2 - 50) / n);
+          if (coffee) { g.fillStyle = k % 3 === 0 ? '#c8402a' : k % 3 === 1 ? '#e8e0cc' : '#7a5a3a'; g.fillRect(x, y - 30, 20, 30); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x + 14, y - 30, 6, 30); }
+          else { g.fillStyle = k % 2 ? '#f0e8d8' : '#d88aa6'; g.fillRect(x, y - 22, 26, 22); g.fillStyle = '#c8b088'; g.beginPath(); g.moveTo(x + 4, y - 22); g.lineTo(x + 13, y - 40); g.lineTo(x + 22, y - 22); g.fill(); }
+        }
+      }
+      // the machine at the left: a tall urn (coffee) or the soft-serve freezer with two draw handles
+      g.fillStyle = '#b8b8b0'; const mx = inset + 30;
+      if (coffee) {
+        g.fillRect(mx, 130, 70, 120); g.fillStyle = '#e8e8e0'; g.fillRect(mx + 8, 136, 12, 108);
+        g.fillStyle = '#333'; g.fillRect(mx + 30, 232, 10, 14); g.fillStyle = '#a8a8a0'; g.beginPath(); g.ellipse(mx + 35, 130, 35, 8, 0, 0, Math.PI * 2); g.fill();
+      } else {
+        g.fillRect(mx, 120, 110, 130); g.fillStyle = '#e8e8e0'; g.fillRect(mx + 8, 126, 16, 118);
+        for (const dx of [35, 75]) { g.fillStyle = '#333'; g.fillRect(mx + dx, 200, 12, 18); g.fillStyle = '#c03030'; g.fillRect(mx + dx - 4, 186, 20, 8); }
+      }
+      // a price card and the counter's back edge
+      g.fillStyle = '#f6f0e0'; g.fillRect(W - inset - 120, 172, 96, 60); g.fillStyle = coffee ? '#a8401a' : '#7a2a4a';
+      g.font = `700 15px ${GROT}`; g.textAlign = 'center';
+      for (const [i, t] of (coffee ? ['COFFEE 20¢', 'ROLL 15¢', 'DANISH 30¢'] : ['CONE 15¢', 'SUNDAE 35¢', 'SHAKE 40¢']).entries()) g.fillText(t, W - inset - 72, 192 + i * 17);
+      g.fillStyle = '#6a6a64'; g.fillRect(0, H - 22, W, 22);
+      return { c, emissive: true };
+    }
+    case 'makerBadge': return { c: drawBadge('interstellar'), emissive: false };
+    case 'knight': {
+      // Checkmate Cab (brands.json art note): a single black chess-knight roundel on the door, no checkerboard
+      const c = canvas(256, 256), g = c.getContext('2d')!;
+      g.fillStyle = '#141210'; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#e8c23a'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 104, 0, Math.PI * 2); g.stroke();
+      knight(g, 128, 120, 1.0, '#e8c23a');
+      g.fillStyle = '#e8c23a'; g.font = `30px ${GOTHIC}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('CHECKMATE', 128, 206);
+      return { c, emissive: false };
+    }
+    case 'tanker': {
+      const id = TANKER_LIVERIES[Math.floor(r() * TANKER_LIVERIES.length)];
+      const c = canvas(1024, 256), g = c.getContext('2d')!;
+      if (id === 'brand.moribund') {
+        // blue and red; a tired horse in place of a flying one
+        g.fillStyle = '#1d3f8a'; g.font = `900 120px ${GROT}`; g.textBaseline = 'middle'; g.textAlign = 'left';
+        g.fillText(brandName(id).split(' ')[0].toUpperCase(), 250, 110, 740);
+        g.fillStyle = '#c4261e'; g.fillRect(250, 176, 700, 10);
+        g.font = `600 34px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 250, 218, 700);
+        tiredHorse(g, 120, 128, 1.0);
+      } else {
+        // oval sign, fresh type
+        g.fillStyle = '#f4f0e6'; g.strokeStyle = '#1d3f8a'; g.lineWidth = 12;
+        g.beginPath(); g.ellipse(512, 128, 330, 110, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#c4261e'; g.font = `italic 900 140px ${GROT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(brandName(id).replace(' Gas', '').toUpperCase(), 512, 132, 560);
+      }
+      return { c, emissive: false };
+    }
     case 'fleet':
     default: {
       const c = canvas(1024, 256), g = c.getContext('2d')!;
-      const name = BUSINESSES[Math.floor(r() * BUSINESSES.length)];
-      g.fillStyle = ['#7a1d16', '#1d2c4a', '#2a3d22', '#5a3a1a'][Math.floor(r() * 4)];
-      g.font = `italic 800 96px ${GROT}`; g.textBaseline = 'middle'; g.textAlign = 'center';
-      g.fillText(name, 512, 100, 980);
-      g.font = `600 40px ${GROT}`; g.fillText('NEW YORK, N.Y.  •  CHelsea 3-' + (4000 + Math.floor(r() * 5999)), 512, 200, 900);
+      const id = FLEET_LIVERIES[Math.floor(r() * FLEET_LIVERIES.length)];
+      fleetLivery(g, id, r);
       return { c, emissive: false };
     }
   }
+}
+
+/** Maker badges (brands.json art notes; all drawn fresh, never the real marks). */
+export function drawBadge(kind: 'harlan' | 'trumpet' | 'swindle' | 'interstellar'): HTMLCanvasElement {
+  if (kind === 'harlan') {
+    // orange and black: a winged 'HD' monogram in a circle (not the bar-and-shield)
+    const c = canvas(512, 256), g = c.getContext('2d')!;
+    g.fillStyle = '#e06a10';
+    for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(256 + sx * 70, 110); for (let k = 0; k < 5; k++) g.lineTo(256 + sx * (110 + k * 34), 96 + k * 14); g.lineTo(256 + sx * 250, 160); g.lineTo(256 + sx * 70, 150); g.fill(); }
+    g.fillStyle = '#111'; g.beginPath(); g.arc(256, 128, 92, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#e06a10'; g.lineWidth = 10; g.beginPath(); g.arc(256, 128, 80, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#e06a10'; g.font = `italic 900 92px ${GROT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HD', 256, 132);
+    return c;
+  }
+  if (kind === 'trumpet') {
+    // cream tank badge: script name, a brass trumpet under it (not the swept R)
+    const c = canvas(512, 256), g = c.getContext('2d')!;
+    g.fillStyle = '#efe6cc'; g.beginPath(); g.ellipse(256, 128, 240, 110, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#5a1a14'; g.font = `italic 800 92px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Trumpet', 256, 100, 420);
+    g.fillStyle = '#b8902a';
+    g.fillRect(130, 168, 200, 12); g.beginPath(); g.moveTo(330, 174); g.lineTo(390, 140); g.lineTo(390, 208); g.closePath(); g.fill(); // bell
+    for (const x of [190, 220, 250]) g.fillRect(x, 150, 10, 22); // valves
+    return c;
+  }
+  if (kind === 'swindle') {
+    // red down-tube script
+    const c = canvas(1024, 160), g = c.getContext('2d')!;
+    g.fillStyle = '#c41e1e'; g.font = `italic 900 120px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Swindle', 512, 84, 980);
+    return c;
+  }
+  // Interstellar Harvester: a red grille badge, a star over a stalk of wheat (not the person-on-tractor mark)
+  const c = canvas(256, 160), g = c.getContext('2d')!;
+  g.fillStyle = '#b81c16'; g.beginPath(); g.roundRect?.(8, 8, 240, 144, 24); if (!g.roundRect) g.rect(8, 8, 240, 144); g.fill();
+  g.fillStyle = '#f2ead6';
+  g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 16 : 36; g.lineTo(128 + Math.cos(a) * r, 52 + Math.sin(a) * r); } g.closePath(); g.fill();
+  g.fillRect(125, 84, 6, 60);
+  for (let k = 0; k < 4; k++) for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(128 + sx * 12, 96 + k * 12, 10, 5, sx * 0.6, 0, Math.PI * 2); g.fill(); }
+  return c;
+}
+
+/** Horn-pad emblem: the maker's initial in a chrome-ringed roundel, its name round the rim (brands.json names). */
+export function drawHornBadge(maker: string): HTMLCanvasElement {
+  const c = canvas(256, 256), g = c.getContext('2d')!;
+  g.fillStyle = '#16140f'; g.beginPath(); g.arc(128, 128, 124, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#d8d4c8'; g.lineWidth = 10; g.beginPath(); g.arc(128, 128, 112, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#b8902a'; g.beginPath(); g.arc(128, 128, 70, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#16140f'; g.font = `italic 900 96px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(maker.charAt(0).toUpperCase(), 128, 134);
+  g.fillStyle = '#d8d4c8'; g.font = `700 22px ${GROT}`;
+  const t = maker.toUpperCase(), a0 = -Math.PI / 2 - (t.length * 0.14) / 2;
+  for (let i = 0; i < t.length; i++) { const a = a0 + i * 0.14; g.save(); g.translate(128 + Math.cos(a) * 92, 128 + Math.sin(a) * 92); g.rotate(a + Math.PI / 2); g.fillText(t[i], 0, 0); g.restore(); }
+  return c;
+}
+
+/** A chess knight (horse-head piece) silhouette, original drawing. */
+function knight(g: CanvasRenderingContext2D, x: number, y: number, s: number, col: string) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = col;
+  g.beginPath();
+  g.moveTo(-38, 62); g.lineTo(42, 62); g.lineTo(36, 44); g.lineTo(26, 40);   // base
+  g.bezierCurveTo(30, 10, 34, -18, 20, -40);                                    // back of the neck
+  g.lineTo(12, -62); g.lineTo(4, -46);                                          // ear
+  g.bezierCurveTo(-14, -50, -36, -30, -44, -8);                                 // forehead to muzzle
+  g.lineTo(-40, 4); g.bezierCurveTo(-30, 8, -20, 2, -10, -2);                   // muzzle and jaw
+  g.bezierCurveTo(-18, 14, -26, 26, -24, 40); g.lineTo(-34, 44);                // chest
+  g.closePath(); g.fill();
+  g.fillStyle = '#141210'; g.beginPath(); g.arc(4, -24, 5, 0, Math.PI * 2); g.fill(); // eye
+  g.restore();
+}
+/** Moribund's tired horse: a drooping, wingless nag (original drawing). */
+function tiredHorse(g: CanvasRenderingContext2D, x: number, y: number, s: number) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#c4261e';
+  g.beginPath();
+  g.ellipse(0, 10, 70, 30, 0, 0, Math.PI * 2); g.fill();                       // body
+  g.beginPath(); g.moveTo(55, 0); g.quadraticCurveTo(85, 10, 95, 55); g.lineTo(80, 62); g.quadraticCurveTo(70, 30, 48, 18); g.fill(); // drooping neck and head
+  for (const lx of [-50, -30, 30, 48]) g.fillRect(lx, 30, 9, 52);              // legs
+  g.beginPath(); g.moveTo(-68, 0); g.quadraticCurveTo(-90, 20, -84, 60); g.lineTo(-78, 58); g.quadraticCurveTo(-80, 24, -62, 10); g.fill(); // tail
+  g.restore();
+}
+/** Fleet livery lettering per brand (brands.json names; art notes as listed there). */
+function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
+  const name = brandName(id);
+  const phone = 'NEW YORK, N.Y.  •  CHelsea 3-' + (4000 + Math.floor(r() * 5999));
+  g.textBaseline = 'middle'; g.textAlign = 'center';
+  if (id === 'brand.mercys') {
+    // red slab-serif caps and a red eight-point starburst sale tag
+    g.fillStyle = '#b8161e';
+    g.beginPath(); for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, rr = k % 2 ? 42 : 80; g.lineTo(140 + Math.cos(a) * rr, 120 + Math.sin(a) * rr); } g.closePath(); g.fill();
+    g.font = `900 120px Rockwell, "Courier New", serif`; g.fillText(name.toUpperCase(), 590, 110, 760);
+    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? 'HERALD SQUARE  •  DELIVERY').toUpperCase(), 590, 205, 760);
+    return;
+  }
+  if (id === 'brand.confused_edison') {
+    // blue-and-white utility type; a lightbulb with a question mark in it
+    g.fillStyle = '#1d4f9a';
+    g.beginPath(); g.arc(130, 105, 62, 0, Math.PI * 2); g.fill(); g.fillRect(104, 160, 52, 40);
+    g.fillStyle = '#f4f0e6'; g.font = `900 90px ${GROT}`; g.fillText('?', 130, 108);
+    g.fillStyle = '#1d4f9a'; g.font = `800 92px ${GROT}`; g.fillText(name.toUpperCase(), 600, 105, 760);
+    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? 'GAS  •  ELECTRIC  •  STEAM').toUpperCase(), 600, 200, 760);
+    return;
+  }
+  if (id === 'brand.daily_ticker') {
+    g.fillStyle = '#121212'; g.font = `900 110px "Old English Text MT", Georgia, serif`; g.fillText(name, 512, 100, 960);
+    g.fillStyle = '#b8161e'; g.fillRect(80, 172, 864, 8);
+    g.fillStyle = '#121212'; g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 212, 900);
+    return;
+  }
+  if (id === 'brand.cola_coma' || id === 'brand.shafter') {
+    g.fillStyle = id === 'brand.cola_coma' ? '#b8161e' : '#1d2c4a';
+    g.font = `italic 900 128px Georgia, serif`; g.fillText(name, 512, 108, 960);
+    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 206, 940);
+    return;
+  }
+  g.fillStyle = ['#7a1d16', '#1d2c4a', '#2a3d22', '#5a3a1a'][Math.floor(r() * 4)];
+  g.font = `italic 800 92px ${GROT}`; g.fillText(name.toUpperCase(), 512, 100, 980);
+  g.font = `600 40px ${GROT}`; g.fillText(brandLivery(id) ? `${brandLivery(id)!.toUpperCase()}  •  ${phone.split('•')[1].trim()}` : phone, 512, 200, 900);
 }
 
 /** Build the decal meshes for a vehicle. `seed` picks the lettering (unit numbers, routes). */
@@ -132,7 +331,8 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const m = new THREE.MeshStandardNodeMaterial({ map: tex, transparent: !emissive, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: emissive });
-    if (emissive) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = tex; m.emissiveIntensity = 0.0; lit.push(m); }
+    const practical = a.kind === 'hatchIce' || a.kind === 'hatchCoffee'; // a warm bulb that is always on
+    if (emissive) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = tex; m.emissiveIntensity = practical ? 0.55 : 0.0; if (!practical) lit.push(m); }
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), m);
     mesh.position.set(...a.pos);
     mesh.lookAt(a.pos[0] + a.normal[0], a.pos[1] + a.normal[1], a.pos[2] + a.normal[2]);

@@ -18,7 +18,7 @@ class FakeSim implements SimLike {
   despawnPolice(id: number) { this.police = this.police.filter((p) => p.id !== id); return true; }
   on(_t: string, _cb: (e: any) => void) {}
   emit() {}
-  vehicles: unknown[] = [];
+  vehicles: any[] = [];
 }
 
 test('sim adapter: witnesses run through setGoal, cops are sim agents gameplay steers, positions come back', () => {
@@ -373,6 +373,7 @@ test('antagonize a beat cop: no shove, no fight, no running; a warning, then a s
   assert.equal(g.antagonize('ped:7')!.escalated, 'none', 'no shove from a cop');
   const third = g.antagonize('ped:7')!;
   assert.equal(third.escalated, 'stop'); assert.ok(!g.brawls.size && !sim.released.has(7));
+  assert.equal(third.context, 'cop_stop');
   assert.ok(!g.stumbling);
   void kinds;
   assert.deepEqual((sim as any).mem.map((m: any) => m.kind), ['bumped', 'bumped', 'assault'], 'two warnings, then menacing (an assault to the street)');
@@ -399,4 +400,102 @@ test('use button on pad/keyboard: tap = main verb, hold 0.45 s = the alternate a
   assert.equal(r2.g.contextPrompt('F'), r2.g.contextAction()!.label);
   assert.equal(r2.g.useButton(true, 1 / 60), 'main');
   assert.equal(r2.g.useButton(false, 1 / 60), null);
+});
+
+// ---- measured on real streets (tools/gameplay/pursuitHeadless.ts): the fixes that kept chases alive
+test('pursuit on real streets: a car is kept in view at 140 m, picked out at 80 m; a face still needs 45 m', () => {
+  const g = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } });
+  const u = g.registerPolice('radio_car', 'pct.gramercy', 0, 0, { corrupt: 0 }); u.yaw = 0; // facing -z
+  assert.equal(g.policeSys.sightFor(u, { inVehicle: false }), 45);
+  assert.equal(g.policeSys.sightFor(u, { inVehicle: true }), 80);
+  u.state = 'pursuit';
+  assert.equal(g.policeSys.sightFor(u, { inVehicle: true }), 140);
+  assert.ok(g.policeSys.canSee(u, [0, 1, -120], g.policeSys.sightFor(u, { inVehicle: true })));
+  assert.ok(!g.policeSys.canSee(u, [0, 1, -120]));
+});
+
+test('pursuit on real streets: a cop who sees it radios it in; the house\'s posted cars join and get corners ahead', () => {
+  const sim = new FakeSim();
+  const g = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } });
+  const pos: [number, number, number] = [0, 0, 0];
+  g.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [0, 1.5, 0], dir: [0, 0, -1] }) });
+  g.bindSim(sim as any);
+  const watcher = g.registerPolice('radio_car', 'pct.gramercy', 0, 30, { corrupt: 0 }); watcher.yaw = 0;
+  const posted = g.registerPolice('radio_car', 'pct.gramercy', 200, -150, { corrupt: 0 });
+  g.setContext({ vehicle: { id: 'stolen', vclass: 'sedan', colour: '#5a3a22' }, speed: 12, vehicleYaw: Math.PI / 2 });
+  g.policeSys.chokepoints = (n) => [{ x: n[0] - 200, z: n[1], yaw: 0 }, { x: n[0], z: n[1] - 200, yaw: 0 }];
+  g.crime('carjack', { noise: 20 });
+  assert.equal(watcher.state, 'pursuit');
+  for (let f = 0; f < 30 * 8; f++) { pos[0] -= 12 / 30; g.update(1 / 30); }
+  assert.notEqual(posted.state, 'post', 'heard the radio call and joined');
+  const role = g.mirror!.roles.get(posted.id)?.role;
+  assert.ok(role === 'cutoff' || role === 'tail', `rolling to the chase gets a pursuit role, not a stale point: ${role}`);
+});
+
+test('pursuit on real streets: losing sight round a corner for a couple of seconds is still a chase', () => {
+  const sim = new FakeSim();
+  const g = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } });
+  const pos: [number, number, number] = [0, 0, 0];
+  g.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [0, 1.5, 0], dir: [0, 0, -1] }) });
+  g.bindSim(sim as any);
+  g.setContext({ vehicle: { id: 'car', kind: 'car', seat: 'driver' } as any });
+  const u = g.registerPolice('radio_car', 'pct.gramercy', -40, 0, { corrupt: 0 });
+  u.state = 'pursuit'; u.lostFor = 2;
+  pos[0] = 5; g.update(1 / 30); u.state = 'pursuit'; u.lostFor = 2; g.update(1 / 30);
+  assert.equal(g.mirror!.roles.get(u.id)?.role, 'tail', '2 s out of sight: still tailing');
+});
+
+test('a cop who sees a violent crime from a car driving away gives chase rather than standing in a gunfight', () => {
+  const g = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } });
+  const pos: [number, number, number] = [0, 0, 0];
+  g.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [0, 1.5, 0], dir: [0, 0, -1] }) });
+  const u = g.registerPolice('radio_car', 'pct.gramercy', 0, 30, { corrupt: 0 }); u.yaw = 0;
+  g.setContext({ vehicle: { id: 'stolen', vclass: 'sedan', colour: '#5a3a22' }, speed: 12 });
+  g.crime('homicide');
+  assert.equal(u.state, 'pursuit');
+  const g2 = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } });
+  g2.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [0, 1.5, 0], dir: [0, 0, -1] }) });
+  const u2 = g2.registerPolice('radio_car', 'pct.gramercy', 0, 30, { corrupt: 0 }); u2.yaw = 0;
+  g2.crime('homicide');
+  assert.equal(u2.state, 'combat', 'on foot it is still a gunfight');
+});
+
+test("sim's last straw: a ped shoves you; 'Shove back' (or a blow) inside the window is his brawl, no crime; walk off and it's over", () => {
+  const { sim, g, pos } = handoffRig();
+  sim.peds.push({ id: 61, archetype: 'npc.dockworker', x: 1.2, y: 0, z: 0, yaw: 0, speed: 0, state: 'angry', variant: 1, nerve: 0.9 });
+  const notices: string[] = []; g.on('notice', (e: any) => notices.push(e.kind));
+  const crimes: string[] = []; g.on('crimeWitnessed', (e: any) => crimes.push(e.crime.kind));
+  sim.fire('pedConfronts', { id: 61, act: 'shove', target: 'player', x: 1.2, z: 0 });
+  assert.ok(notices.includes('confronted'));
+  assert.equal(g.contextAction()!.kind, 'shoveBack');
+  g.doContextAction();
+  assert.ok(g.brawls.has('brawl:61') && sim.released.has(61), 'shoving back starts the brawl he asked for');
+  assert.deepEqual(crimes, [], 'no crime: he started it');
+
+  // the moment passes: walk off for 6 s and the button is gone
+  const q = handoffRig();
+  q.sim.peds.push({ id: 62, archetype: 'npc.dockworker', x: 1.2, y: 0, z: 0, yaw: 0, speed: 0, state: 'angry', variant: 1, nerve: 0.9 });
+  q.sim.fire('pedConfronts', { id: 62, act: 'shove', target: 'player', x: 1.2, z: 0 });
+  for (let i = 0; i < 70; i++) q.g.update(0.1);
+  assert.notEqual(q.g.contextAction()?.kind, 'shoveBack');
+  void pos;
+});
+
+test("sim's PIT (policeRam) on the player's car goes through the takedown rules; cutoff cars park across on arrival", () => {
+  const sim = new FakeSim() as FakeSim & { fire?: (t: string, e: any) => void; hs?: Map<string, ((e: any) => void)[]> };
+  const hs = new Map<string, ((e: any) => void)[]>(); (sim as any).on = (t: string, cb: (e: any) => void) => { hs.set(t, [...(hs.get(t) ?? []), cb]); };
+  const g = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } });
+  const pos: [number, number, number] = [0, 0, 0];
+  g.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [0, 1.5, 0], dir: [0, 0, -1] }) });
+  g.bindSim(sim as any);
+  const u = g.policeSys.addUnit('radio_car', g.policeSys.precinctAt(0, 0).id, 0, 20, { state: 'pursuit' });
+  g.update(0.1);
+  const agent = (g as any).mirror.agentOf.get(u.id);
+  assert.ok(agent !== undefined, 'the unit is a sim agent');
+  assert.equal((g as any).mirror.unitOf(agent), u.id);
+  g.setContext({ vehicle: { id: 'mine', vclass: 'sedan', colour: 'tan', seat: 'driver' } as never, speed: 12 });
+  const notes: any[] = []; g.on('notice', (e: any) => { if (e.kind === 'takedown') notes.push(e); });
+  for (const cb of hs.get('policeRam') ?? []) cb({ id: agent, target: 'player', x: 0, z: 5, relSpeed: 4, angleDeg: 25, side: 'left' });
+  assert.equal(notes.length, 1); assert.equal(notes[0].how, 'pit'); assert.equal(notes[0].byPlayer, false);
+  assert.equal((g as any).mirror.supportsRam, true);
 });

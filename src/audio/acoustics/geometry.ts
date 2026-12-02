@@ -31,6 +31,7 @@ export class AcousticGeometry {
   stats = { buildMs: 0, edges: 0, buildings: 0, intersections: 0 };
 
   build(chunks: ChunkData[], streets: StreetRec[]) {
+    this.bgrid = null;
     const t0 = performance.now();
     const edges: number[] = [], heights: number[] = [], bidx: number[] = [];
     let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
@@ -209,7 +210,17 @@ export class AcousticGeometry {
   }
 
   /** Buildings within radius r (centroids), for placing facade emitters. */
-  buildingsNear(x: number, z: number, r: number) { return this.buildings.filter((b) => Math.abs(b.x - x) < r && Math.abs(b.z - z) < r); }
+  buildingsNear(x: number, z: number, r: number) {
+    // 50 m grid of centroids (built on first use): the ambience asks 4x a second, and a scan of every building in the
+    // city was a measurable spike on the frames it ran (tools/audio/render.ts timing parts).
+    if (!this.bgrid) { this.bgrid = new Map(); for (const b of this.buildings) { const k = Math.floor(b.x / 50) * 100003 + Math.floor(b.z / 50); let a = this.bgrid.get(k); if (!a) this.bgrid.set(k, (a = [])); a.push(b); } }
+    const out: AcousticGeometry['buildings'] = [];
+    for (let i = Math.floor((x - r) / 50); i <= Math.floor((x + r) / 50); i++) for (let j = Math.floor((z - r) / 50); j <= Math.floor((z + r) / 50); j++) {
+      const a = this.bgrid.get(i * 100003 + j); if (a) for (const b of a) if (Math.abs(b.x - x) < r && Math.abs(b.z - z) < r) out.push(b);
+    }
+    return out;
+  }
+  private bgrid: Map<number, AcousticGeometry['buildings']> | null = null;
 }
 
 function rayEdge(ox: number, oz: number, dx: number, dz: number, x1: number, z1: number, x2: number, z2: number): number {

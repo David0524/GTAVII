@@ -127,6 +127,11 @@ export class Driving {
     if (g) {
       const lead = this.d.lead();
       if (!g.cars.cars.get(id)) g.cars.add({ id, vclass, colour: `#${((owned.v as unknown as { paint?: number }).paint ?? 0x777777).toString(16).padStart(6, '0')}`, driver, x: owned.v.object.position.x, z: owned.v.object.position.z, ...(driver ? { locked: false } : {}) });
+      // garage work (gameplay request 21): fit what gameplay says is installed, and tell it what the car now looks like
+      const gm = g as unknown as { installedMods?(car: string): string[]; setVehicleDescription?(car: string, d: unknown): void };
+      const vm = owned.v as unknown as { installMod?(id: string): unknown; description?(): unknown };
+      for (const m of gm.installedMods?.(id) ?? []) vm.installMod?.(m);
+      if (vm.description) gm.setVehicleDescription?.(id, vm.description());
       const methods = g.cars.methods(id, lead);
       const method = methods.includes('keys') ? 'keys' : methods.includes('carjack') ? 'carjack' : methods.includes('unlocked') ? 'unlocked' : 'smash';
       const res = g.enterCar(id, method as never);

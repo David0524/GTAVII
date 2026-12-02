@@ -26,8 +26,12 @@ import { Gun } from './weapons';
  * death by default.
  */
 export type Faction = 'gang' | 'hood' | 'corrupt_cop' | 'police' | 'muscle';
+/** in the open: fire from up to this share of the gun's range; without the token, hold at HOLD_DIST metres */
+export const OPEN_FIRE_RANGE = 0.7, HOLD_DIST = 9;
+/** a downed man drags himself along at this speed (m/s) */
+export const CRAWL_SPEED = 0.35;
 export type AiState = 'idle' | 'alert' | 'moveToCover' | 'inCover' | 'peek' | 'suppress' | 'flank' | 'advance' | 'charge' | 'melee' | 'retreat' | 'surrender' | 'flee' | 'down' | 'dead' | 'follow';
-export type Bark = 'spotted' | 'reloading' | 'flanking' | 'cover_me' | 'man_down' | 'behind_cover' | 'surrender' | 'run' | 'lost_him' | 'charge' | 'hit' | 'cease' | 'police';
+export type Bark = 'spotted' | 'reloading' | 'flanking' | 'cover_me' | 'man_down' | 'behind_cover' | 'surrender' | 'run' | 'lost_him' | 'charge' | 'hit' | 'cease' | 'police' | 'plead';
 
 interface FactionSpec { accuracy: number; bravery: [number, number]; discipline: number; surrenders: number; flanks: number; speed: number; peekTime: [number, number] }
 export const FACTIONS: Record<Faction, FactionSpec> = {
@@ -46,8 +50,14 @@ export interface Agent {
   track: number; cover: CoverPoint | null; goal: [number, number] | null; token: boolean; suppressed: number; flinch: number;
   barkCd: Record<string, number>; stance: 'stand' | 'crouch' | 'down'; leader: boolean; aimDir: V3; firing: boolean; burst: number;
   alive: boolean; downedAt: number; looted: boolean;
+  /** the incapacitated tier: down and bleeding, crawling away and pleading; finished by the next hit, or spared */
+  wounded?: boolean; spared?: boolean;
   /** unaware agents build suspicion before they notice someone (stealth) */
   suspicion: number; knockedOut: boolean;
+  /** a hold-up: gun on you, not firing, until hit, drawn on, or disarmed (missions/combat.ts takedown) */
+  holdUp?: boolean;
+  /** narrative's `surrender: false`: at the end of his nerve he runs, he never puts his hands up */
+  noSurrender?: boolean;
 }
 export interface CombatTarget { id: string; pos: V3; vel: [number, number]; team: 'player' | 'enemy'; alive: boolean; inCover: boolean; stance: 'stand' | 'crouch' | 'down'; /** footstep noise radius (m) this frame */ noise?: number; /** 0..1 light at their position */ light?: number }
 
@@ -195,7 +205,7 @@ export class CombatAI extends Emitter<AiEvents> {
 
   private decide(a: Agent, ctx: AiCtx) {
     const st = a.state;
-    if (st === 'dead' || st === 'surrender' || st === 'flee' || a.knockedOut) return;
+    if (st === 'dead' || st === 'surrender' || st === 'flee' || a.knockedOut || a.wounded) return;
     const hp = ctx.health.state(a.id);
     const hpFrac = hp ? hp.hp / hp.maxHp : 1;
     const legs = hp ? Math.max(hp.wear.leg_l, hp.wear.leg_r) : 0;
@@ -231,7 +241,7 @@ export class CombatAI extends Emitter<AiEvents> {
     const m = a.morale * (0.6 + 0.4 * outnumbered) * (0.5 + 0.5 * hpFrac);
     const F = FACTIONS[a.faction];
     if (a.faction !== 'muscle' && (m < 0.12 || (hpFrac < 0.18 && legs >= 1))) {
-      if (dist < 18 && this.rng.chance(F.surrenders)) { this.setState(a, 'surrender'); a.firing = false; this.bark(a, 'surrender', 99); ctx.cover.release(a.id); this.emit('surrendered', { id: a.id }); return; }
+      if (dist < 18 && !a.noSurrender && this.rng.chance(F.surrenders)) { this.setState(a, 'surrender'); a.firing = false; this.bark(a, 'surrender', 99); ctx.cover.release(a.id); this.emit('surrendered', { id: a.id }); return; }
       this.setState(a, 'flee'); a.firing = false; this.bark(a, 'run', 99); ctx.cover.release(a.id); this.emit('fled', { id: a.id }); return;
     }
     if (m < 0.3 && st !== 'retreat' && a.faction !== 'muscle') {
@@ -239,6 +249,8 @@ export class CombatAI extends Emitter<AiEvents> {
       if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'retreat'); this.bark(a, 'cease', 8); return; }
     }
 
+    // --- a hold-up: the gun stays on you and nobody fires until it's broken
+    if (a.holdUp) { a.firing = false; if (st !== 'alert') this.setState(a, 'alert'); return; }
     // --- melee: no gun, out of ammo, or they're right on top of you
     const gunUsable = !!a.gun && (a.gun.loaded > 0 || a.ammo > 0);
     if (!gunUsable || (dist < 2.6 && a.faction !== 'police')) {
@@ -246,12 +258,16 @@ export class CombatAI extends Emitter<AiEvents> {
       return;
     }
     // reload in cover
-    if (a.gun && a.gun.empty && a.ammo > 0 && !a.gun.reloading) { a.gun.startReload(a.ammo); this.bark(a, 'reloading', 4); a.firing = false; if (st === 'peek') this.setState(a, 'inCover'); }
+    if (a.gun && a.gun.empty && a.ammo > 0 && !a.gun.reloading) { a.gun.startReload(a.ammo); this.bark(a, 'reloading', 4); a.firing = false; if (st === 'peek') this.setState(a, a.cover ? 'inCover' : 'alert'); }
 
     switch (st) {
       case 'alert': case 'advance': case 'follow': {
         const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: dist > 22 ? 'toward' : 'near', maxDist: 16 });
         if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'moveToCover'); }
+        // no cover in reach (an open avenue): a gunman with the token stands and shoots; the rest hold at arm's length
+        // rather than walking into a fistfight with a gun in hand (measured: before this, nobody fired in the open)
+        else if (sees && a.token && a.gun && dist <= a.gun.def.range * OPEN_FIRE_RANGE) { a.goal = null; this.setState(a, 'peek'); a.burst = a.gun.def.auto ? this.rng.int(3, 6) : this.rng.int(1, 3); }
+        else if (sees && dist < HOLD_DIST) { a.goal = null; if (st !== 'alert') this.setState(a, 'alert'); }
         else if (st !== 'advance') { a.goal = a.lastKnown; this.setState(a, 'advance'); }
         break;
       }
@@ -333,6 +349,14 @@ export class CombatAI extends Emitter<AiEvents> {
         break;
       }
       case 'surrender': a.stance = 'stand'; break;
+      case 'down': {
+        // wounded: crawl away from whoever shot them, slowly, pleading now and then (knocked-out ones lie still)
+        if (!a.wounded || a.spared) break;
+        a.stance = 'down';
+        if (tgt) { const dx = a.pos[0] - tgt.pos[0], dz = a.pos[2] - tgt.pos[2], L = Math.hypot(dx, dz) || 1; this.moveTo(a, [a.pos[0] + (dx / L) * 4, a.pos[2] + (dz / L) * 4], CRAWL_SPEED, dt, ctx); }
+        this.bark(a, 'plead', 6);
+        break;
+      }
       case 'follow': {
         const leader = ctx.targets.find((t) => t.team === 'player');
         if (leader && Math.hypot(leader.pos[0] - a.pos[0], leader.pos[2] - a.pos[2]) > 3.5) this.moveTo(a, [leader.pos[0] + 1.5, leader.pos[2] + 1.5], 4.5, dt, ctx);

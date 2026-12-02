@@ -1,0 +1,29 @@
+{
+  "id": "npc.first_ad",
+  "behaviour": "worker",
+  "palette": [
+    "#2F4F4F",
+    "#F5DEB3",
+    "#8B0000"
+  ],
+  "wardrobe": "Kettle & Crane's first assistant director: windbreaker, headset round the neck, bullhorn, a clipboard of shot lists. Adult.",
+  "props": [
+    "bullhorn",
+    "clipboard"
+  ],
+  "schedule": [
+    {
+      "from": "21:00",
+      "to": "05:00",
+      "area": "9th Ave & W 41st St night shoot (side.night_rate_stunts)",
+      "activity": "work"
+    }
+  ],
+  "density": {
+    "day": 0.05,
+    "night": 0.6
+  },
+  "barks": "barks.stunt_ad",
+  "scripted": false,
+  "note": ""
+}

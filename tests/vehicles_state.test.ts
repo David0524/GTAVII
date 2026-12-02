@@ -120,3 +120,23 @@ test('engine snapshot round-trips exactly through JSON', () => {
   assert.deepEqual(f.snapshot(), e.snapshot());
   assert.ok(TRIM.police.power > TRIM.luxury.power);
 });
+
+test('garage mods: one per slot, prices in the $50-$1,200 bracket, performance effects', async () => {
+  const { MODS, withMod, modsFor, moddedVariant } = await import('../src/vehicles/mods.ts');
+  const { variantOf } = await import('../src/vehicles/assets.ts');
+  for (const m of MODS) { assert.ok(m.price[0] >= 50 && m.price[1] <= 1200 && m.price[0] < m.price[1], m.id); }
+  assert.equal(new Set(MODS.map((m) => m.id)).size, MODS.length);
+  // a slot holds one mod: the police engine replaces the rebuilt V8
+  assert.deepEqual(withMod(withMod(['fourBarrel'], 'rebuiltV8'), 'policeEngine').sort(), ['fourBarrel', 'policeEngine']);
+  const base = spec('bancroft').physics;
+  const plain = effectivePhysics(base, 'standard', healthy, []);
+  assert.ok(effectivePhysics(base, 'standard', healthy, ['policeBrakes']).brakeForce > plain.brakeForce * 1.25);
+  assert.ok(effectivePhysics(base, 'standard', healthy, ['rebuiltV8']).torque > plain.torque * 1.15);
+  const worn = { ...healthy, engine: 0.8 };
+  assert.ok(effectivePhysics(base, 'standard', worn, ['rebuiltV8']).torque > effectivePhysics(base, 'standard', worn, []).torque * 1.3, 'a rebuild cancels engine wear');
+  // trucks get no vinyl roof; cosmetic mods change the variant's look
+  assert.ok(!modsFor(spec('b60')).some((m) => m.id === 'vinylRoof'));
+  const v = variantOf(spec('bancroft'), 3);
+  const mv = moddedVariant(spec('bancroft'), v, ['magWheels', 'whitewallSwap', 'vinylRoof']);
+  assert.equal(mv.wheelStyle, 'mag'); assert.equal(mv.whitewall, !v.whitewall); assert.notEqual(mv.vinyl, 'none');
+});

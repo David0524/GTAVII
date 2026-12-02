@@ -1,0 +1,120 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { rig } from './harness';
+import { SPRINT_TEACH_M } from '../meta/teach';
+
+const M1_STICKUP = { id: 'o7', mode: 'takedown' as const, targets: [{ archetype: 'npc.stickup_man', count: 1 }], nonLethalAllowed: true };
+
+test('a melee objective: the targets spawn without guns, the player gets the objective\'s weapon, it\'s won when they\'re all out', () => {
+  const r = rig();
+  const squad = r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 2 }], weapons: ['item.tire_iron'] }, [0, 0, 0]);
+  assert.ok(squad);
+  const s0 = r.g.combatObjectiveState()!;
+  assert.equal(s0.alive, 2); assert.equal(s0.done, false);
+  const ids = [...r.g.ai.agents.values()].filter((a) => a.squad === squad);
+  assert.ok(ids.every((a) => a.gun === null), 'a melee fight: nobody draws');
+  assert.equal(r.g.inv.ensure('char.teddy_arce').equipped, 'weapon.pipe', 'the tire iron is in hand');
+  r.g.ai.knockOut(ids[0].id); ids[1].state = 'flee';
+  assert.equal(r.g.combatObjectiveState()!.done, true);
+});
+
+test('takedown (M1): the stick-up man holds you up without firing; a heavy blow knocks the gun out; you pick it up', () => {
+  const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear();
+  const taught: string[] = []; r.g.on('teach', (e) => taught.push(e.verb));
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  assert.ok(a.gun && a.holdUp, 'gun out, holding');
+  assert.ok(taught.includes('disarm'), 'the disarm card is asked for');
+  let shots = 0; r.g.on('shot', (e) => { if (e.shooter === a.id) shots++; });
+  r.step(6);
+  assert.equal(shots, 0, 'a hold-up: the gun stays on you, no shot');
+  // step in and throw a heavy
+  a.pos[0] = 0; a.pos[2] = -1.0;
+  let disarmed = false; r.g.on('notice', (e) => { if (e.kind === 'disarmed') disarmed = true; });
+  for (let i = 0; i < 6 && !disarmed; i++) { r.g.meleeAttack('heavy'); r.step(1.2); }
+  assert.ok(disarmed, 'disarmed by a heavy blow');
+  assert.equal(a.gun, null); assert.equal(r.g.droppedGuns.length, 1);
+  assert.equal(r.g.teach.done.has('disarm'), true);
+  // the gun lies a metre off: walk to it and pick it up
+  const d = r.g.droppedGuns[0]; r.pos[0] = d.x; r.pos[2] = d.z;
+  assert.match(r.g.contextAction()!.label, /Pick up/);
+  r.g.doContextAction();
+  assert.ok(r.g.inv.has('char.teddy_arce', 'item.snub'), 'the snub revolver is in your pockets');
+  assert.equal(r.g.droppedGuns.length, 0);
+});
+
+test('drawing a gun on a hold-up breaks it', () => {
+  const r = rig();
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  r.g.equip('weapon.service'); r.g.setAiming(true);
+  assert.equal(a.holdUp, false);
+});
+
+test('survive is won on the clock; defend is lost if the one you protect goes down; waves come in turn', () => {
+  const r = rig();
+  r.g.beginCombatObjective({ mode: 'survive', targets: [{ archetype: 'npc.plainclothes', count: 2 }], durationSec: 2 }, [0, 0, 0]);
+  r.step(1); assert.equal(r.g.combatObjectiveState()!.done, false); assert.ok(r.g.combatObjectiveState()!.remaining! > 0);
+  r.step(1.2); assert.equal(r.g.combatObjectiveState()!.done, true);
+
+  const q = rig();
+  q.g.healthSys.register('char.odessa_pruitt', { maxHp: 100 });
+  q.g.beginCombatObjective({ mode: 'defend', targets: [{ archetype: 'npc.prentiss_mover', count: 4 }], protect: 'char.odessa_pruitt', waves: [2, 2] }, [0, 0, 0]);
+  const s = q.g.combatObjectiveState()!; assert.equal(s.waves, 2); assert.equal(s.alive, 2, 'the first wave');
+  for (const a of q.g.ai.agents.values()) q.g.ai.knockOut(a.id);
+  const s2 = q.g.combatObjectiveState()!; assert.equal(s2.wave, 2); assert.equal(s2.alive, 2, 'the second wave is in');
+  q.g.healthSys.state('char.odessa_pruitt')!.dead = true;
+  assert.equal(q.g.combatObjectiveState()!.failed, 'protect_down');
+  q.g.endCombatObjective();
+  assert.equal([...q.g.ai.agents.values()].filter((a) => a.alive && !a.knockedOut).length, 0, 'whoever was still standing leaves');
+});
+
+test('teach: walking 20 m asks for the sprint once; sprinting is the use; it survives a save', () => {
+  const r = rig();
+  const seen: string[] = []; r.g.on('teach', (e) => seen.push(`teach:${e.verb}`)); r.g.on('taught', (e) => seen.push(`taught:${e.verb}`));
+  r.g.setContext({ speed: 1.5, sprinting: false });
+  r.step((SPRINT_TEACH_M - 2) / 1.5); assert.ok(!seen.includes('teach:sprint'));
+  r.step(4 / 1.5); assert.equal(seen.filter((x) => x === 'teach:sprint').length, 1);
+  r.step(10); assert.equal(seen.filter((x) => x === 'teach:sprint').length, 1, 'once');
+  r.g.setContext({ speed: 6, sprinting: true }); r.step(0.1);
+  assert.ok(seen.includes('taught:sprint'));
+  const save = r.g.serialize();
+  const q = rig(); q.g.deserialize(JSON.parse(JSON.stringify(save)));
+  assert.ok(q.g.teach.done.has('sprint'));
+  const again: string[] = []; q.g.on('teach', (e) => again.push(e.verb)); q.g.setContext({ speed: 1.5, sprinting: false }); q.step(30);
+  assert.ok(!again.includes('sprint'), 'never retaught');
+});
+
+test('teach: the first fight asks for melee, then for a heavy after two light blows land', () => {
+  const r = rig();
+  const seen: string[] = []; r.g.on('teach', (e) => seen.push(e.verb)); r.g.on('taught', (e) => seen.push(`done:${e.verb}`));
+  r.g.beginCombatObjective({ mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 1 }] }, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0]; a.pos[0] = 0; a.pos[2] = -1.0; a.state = 'charge';
+  r.step(0.5);
+  assert.ok(seen.includes('melee'));
+  for (let i = 0; i < 12 && !seen.includes('heavy'); i++) { r.g.meleeAttack('light'); r.step(0.6); a.pos[0] = 0; a.pos[2] = -1.0; }
+  assert.ok(seen.includes('done:melee'), 'a landed blow'); assert.ok(seen.includes('heavy'), 'then the heavy is asked for');
+});
+
+test("narrative's archetype combat blocks win over gameplay's table: weapon (item id), hp, nerve, surrender", () => {
+  const r = rig();
+  r.g.loadArchetypeCombat({ 'npc.stickup_man': { weapon: 'item.pipe', hp: 80, nerve: 0.25, surrender: false } });
+  r.g.beginCombatObjective({ mode: 'firefight', targets: [{ archetype: 'npc.stickup_man', count: 1 }] }, [0, 0, 0]);
+  const a = [...r.g.ai.agents.values()][0];
+  assert.equal(a.gun, null, 'the pipe is a melee weapon: no gun');
+  assert.equal(a.melee.id, 'weapon.pipe');
+  assert.equal(r.g.healthSys.state(a.id)!.maxHp, 80);
+  assert.equal(a.bravery, 0.25); assert.equal(a.noSurrender, true);
+  // the content loader hands them over too
+  const q = rig();
+  const g2 = new (q.g.constructor as any)({ quality: 'high', content: { items: null, shops: null, weapons: null, archetypes: { 'npc.x': { hp: 150 } } } });
+  assert.equal(g2.archetypeCombat.get('npc.x').hp, 150);
+});
+
+test("enemyWeapons (narrative f74a257e) arm the targets in turn; `weapons` stays the player's", () => {
+  const r = rig();
+  r.g.beginCombatObjective({ mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 2 }], enemyWeapons: ['item.pipe', 'item.bat'], weapons: ['item.tire_iron'] }, [0, 0, 0]);
+  const ms = [...r.g.ai.agents.values()].map((a) => a.melee.id).sort();
+  assert.deepEqual(ms, ['weapon.bat', 'weapon.pipe']);
+  assert.equal(r.g.inv.ensure('char.teddy_arce').equipped, 'weapon.pipe', "the player's tire iron");
+});

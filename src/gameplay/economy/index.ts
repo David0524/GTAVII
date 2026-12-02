@@ -72,7 +72,12 @@ const LOOT_LABELS: Record<LootCategory, string[]> = {
   silver: ['a silver service', 'candlesticks', 'flatware'], appliances: ['a window air conditioner', 'a toaster oven', 'an electric fan'],
 };
 
+/** A numbers runner takes at most this much a day from one player (1974: pennies to a dollar or two; $5 is a big bettor). */
+export const NUMBER_MAX_STAKE = 500;
+/** Bar-table pool opponents: the weakest regular to the best hustler in the neighbourhood. */
+export const POOL_RATING: [number, number] = [35, 90];
 export class Economy extends Emitter<EconomyEvents> {
+  numberSeed: number;
   readonly defs = new Map<string, ActivityDef>();
   readonly supplies: Supplies;
   readonly fences: Fences;
@@ -92,6 +97,8 @@ export class Economy extends Emitter<EconomyEvents> {
   constructor(o: EconomyOptions) {
     super();
     this.inv = o.inv; this.time = o.time; this.crime = o.crime; this.rng = o.rng; this.flags = o.flags; this.seed = o.seed ?? 74;
+    // the daily number: drawn from a seed of this save's own, so it can't be looked up from another playthrough
+    this.numberSeed = o.seed ?? 1 + Math.floor(Math.random() * 0x7ffffffe); // not the shared rng: drawing from it would shift every seeded sequence after it
     for (const a of o.activities ?? DEFAULT_ACTIVITIES) this.defs.set(a.id, a);
     this.supplies = new Supplies(new Map([...this.defs.values()].filter((d) => d.supply).map((d) => [d.id, d.supply as Supply])));
     this.fences = new Fences(o.fences, this.seed);
@@ -120,7 +127,7 @@ export class Economy extends Emitter<EconomyEvents> {
   private dailyTick(day: number) {
     this.emit('daily', { day });
     // the number drawn for the day just ended pays yesterday's bets
-    const drawn = G.drawNumber(day - 1, this.seed);
+    const drawn = G.drawNumber(day - 1, this.numberSeed);
     const keep: G.NumberBet[] = [];
     for (const b of this.numberBets) {
       if (b.day > day - 1) { keep.push(b); continue; }
@@ -199,7 +206,9 @@ export class Economy extends Emitter<EconomyEvents> {
     const report: CrimeFn = (kind, c) => { crimes.push(kind); this.crime(kind, c); };
     const res = (ok: boolean, cents: number, minutes = d.minutes, reason?: string): AttemptResult => ({ ok, cents, minutes, crimes, reason });
     if (d.requires?.item?.consume) this.inv.take(lead, d.requires.item.id, 1);
-    const failed = () => this.rng.chance((d.failChance ?? 0) * (d.kind === 'crime' ? 1 - 0.4 * sk / 100 : 1));
+    // lux.pinkie_ring: the ring on the hand that knocks is half the conversation (intimidation +1 in collections)
+    const ring = d.id === 'crime.collections' && this.flags(`lux.pinkie_ring.${lead}`) ? 0.7 : 1;
+    const failed = () => this.rng.chance((d.failChance ?? 0) * ring * (d.kind === 'crime' ? 1 - 0.4 * sk / 100 : 1));
     const visible = () => this.visibleRoll(d, inv.skills.stealth);
     const bust = () => { report(d.crime!.kind, { noise: d.crime!.noise, visible: true }); return res(false, 0, d.minutes, 'failed'); };
 
@@ -279,7 +288,7 @@ export class Economy extends Emitter<EconomyEvents> {
       case 'number': { const pick = typeof o.pick === 'number' ? o.pick : this.rng.int(0, G.NUMBER_SPACE - 1); net = G.numberNet(stake, pick, this.rng.int(0, G.NUMBER_SPACE - 1)); break; }
       case 'otb': { const r = G.makeRace(this.rng); net = G.otbNet(r, typeof o.pick === 'number' ? o.pick % r.true.length : this.rng.int(0, r.true.length - 1), stake, this.rng); break; }
       case 'cards': net = G.playCards(cash, stake, 6, sk, this.rng).net; break;
-      case 'pool': net = G.playPool(stake, sk, o.pick === undefined ? this.rng.int(35, 75) : Number(o.pick), this.rng); break;
+      case 'pool': net = G.playPool(stake, sk, o.pick === undefined ? this.rng.int(35, 75) : Math.max(POOL_RATING[0], Math.min(POOL_RATING[1], Number(o.pick) || 0)), this.rng); break;
       case 'fight': net = G.fightNet(G.makeBout(this.rng), o.pick === 'b' ? 'b' : 'a', stake, this.rng); break;
     }
     if (net >= 0) this.pay(lead, net, d.id); else this.inv.spend(lead, -net, d.id);
@@ -290,7 +299,9 @@ export class Economy extends Emitter<EconomyEvents> {
   // ---- longer-lived bets, property and loans -------------------------------------------------
   /** Bet the daily number with a runner; it settles when the day's number is drawn at the next midnight. */
   placeNumber(lead: string, pick: number, stake: number): boolean {
-    if (!Number.isInteger(pick) || pick < 0 || pick >= G.NUMBER_SPACE || !this.inv.spend(lead, stake, 'number')) return false;
+    if (!Number.isInteger(pick) || pick < 0 || pick >= G.NUMBER_SPACE || !Number.isInteger(stake) || stake < 1 || stake > NUMBER_MAX_STAKE) return false;
+    const today = this.numberBets.filter((b) => b.lead === lead && b.day === this.time.clock.day).reduce((a, b) => a + b.stake, 0);
+    if (today + stake > NUMBER_MAX_STAKE || !this.inv.spend(lead, stake, 'number')) return false;
     this.numberBets.push({ lead, pick, stake, day: this.time.clock.day });
     return true;
   }
@@ -314,9 +325,10 @@ export class Economy extends Emitter<EconomyEvents> {
   }
 
   serialize() {
-    return { supplies: this.supplies.serialize(), fences: this.fences.serialize(), chop: this.chop.serialize(), registers: this.registers.serialize(), property: this.property.serialize(), loans: this.loans.serialize(), loot: Object.fromEntries(this.loot), numberBets: this.numberBets };
+    return { numberSeed: this.numberSeed, supplies: this.supplies.serialize(), fences: this.fences.serialize(), chop: this.chop.serialize(), registers: this.registers.serialize(), property: this.property.serialize(), loans: this.loans.serialize(), loot: Object.fromEntries(this.loot), numberBets: this.numberBets };
   }
   restore(s: ReturnType<Economy['serialize']>) {
+    if (typeof (s as any).numberSeed === 'number') this.numberSeed = (s as any).numberSeed;
     this.supplies.restore(s.supplies); this.fences.restore(s.fences); this.chop.restore(s.chop); this.registers.restore(s.registers);
     this.property.restore(s.property); this.loans.restore(s.loans);
     this.loot.clear(); for (const [k, v] of Object.entries(s.loot)) this.loot.set(k, v);

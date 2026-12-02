@@ -107,6 +107,21 @@ export const INTERIORS: Record<string, { rt60: number; damp: number; size: numbe
   shop: { rt60: 0.5, damp: 0.5, size: 0.5, predelay: 0.005, wet: 0.2, walls: 3, flutter: 0.1 },
   subway: { rt60: 1.9, damp: 0.25, size: 1.3, predelay: 0.015, wet: 0.45, walls: 5, flutter: 0.4 }, // tiled mezzanine
   stairwell: { rt60: 1.5, damp: 0.25, size: 0.6, predelay: 0.006, wet: 0.42, walls: 2, flutter: 0.6 },
+  // Interiors' generic kinds (src/interiors/catalog.ts KINDS) and the hero halls.
+  home: { rt60: 0.45, damp: 0.6, size: 0.45, predelay: 0.004, wet: 0.16, walls: 2.5, flutter: 0.1 },
+  tenement: { rt60: 0.9, damp: 0.35, size: 0.5, predelay: 0.005, wet: 0.3, walls: 2.5, flutter: 0.4 },
+  office: { rt60: 0.6, damp: 0.5, size: 0.6, predelay: 0.008, wet: 0.22, walls: 4, flutter: 0.1 },
+  office_lobby: { rt60: 1.6, damp: 0.2, size: 1.0, predelay: 0.014, wet: 0.42, walls: 7, flutter: 0.3 }, // marble
+  hotel_lobby: { rt60: 1.2, damp: 0.35, size: 0.9, predelay: 0.012, wet: 0.34, walls: 6, flutter: 0.2 },
+  apartment_lobby: { rt60: 1.1, damp: 0.3, size: 0.6, predelay: 0.008, wet: 0.36, walls: 3.5, flutter: 0.35 },
+  church: { rt60: 3.2, damp: 0.3, size: 2.0, predelay: 0.035, wet: 0.5, walls: 14, flutter: 0.05 },
+  gym: { rt60: 1.4, damp: 0.35, size: 1.2, predelay: 0.016, wet: 0.36, walls: 9, flutter: 0.25 },
+  garage: { rt60: 1.3, damp: 0.3, size: 1.1, predelay: 0.014, wet: 0.38, walls: 8, flutter: 0.2 }, // concrete bays
+  pool_hall: { rt60: 0.7, damp: 0.55, size: 0.8, predelay: 0.01, wet: 0.24, walls: 6, flutter: 0.1 },
+  union_hall: { rt60: 1.3, damp: 0.4, size: 1.1, predelay: 0.014, wet: 0.34, walls: 8, flutter: 0.15 },
+  laundromat: { rt60: 0.6, damp: 0.35, size: 0.5, predelay: 0.006, wet: 0.24, walls: 3.5, flutter: 0.3 },
+  /** Grand Central's main concourse / Penn's: the biggest rooms in the city, long and bright. */
+  concourse: { rt60: 4.5, damp: 0.25, size: 2.4, predelay: 0.05, wet: 0.55, walls: 30, flutter: 0 },
   /** Not an interior acoustically: open air above the canyons (no muffling; see OUTDOOR_KINDS). */
   rooftop: { rt60: 0.6, damp: 0.5, size: 1.8, predelay: 0.05, wet: 0.08, walls: 30, flutter: 0 },
 };

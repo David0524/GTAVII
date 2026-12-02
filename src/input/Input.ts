@@ -23,6 +23,8 @@ export type ButtonAction =
   | 'inventory' | 'weaponSelect' | 'skip' | 'waypoint'
   // camera (CAMERA_SPEC): look behind (hold), shoulder swap
   | 'lookBehind' | 'shoulderSwap'
+  // stealth (gameplay onboarding audit): crouch toggles sneaking
+  | 'crouch'
   // combat (gameplay contract §3): aim / fire (mouse buttons, pad triggers on foot), reload, melee, cover, lock-on
   | 'aim' | 'fire' | 'reload' | 'melee' | 'cover' | 'lock';
 export type Device = 'kbm' | 'touch' | PadFamily;
@@ -36,14 +38,14 @@ const KEYMAP: Record<string, ButtonAction> = {
   Mouse0: 'fire', Mouse2: 'aim', KeyR: 'reload', KeyV: 'melee', KeyT: 'lock',
 };
 /** Keys that also trigger a second action (a key may serve gameplay and a context like cutscenes). */
-const KEY_EXTRA: Record<string, ButtonAction[]> = { Space: ['skip'], Enter: ['skip'], KeyQ: ['cover'] };
+const KEY_EXTRA: Record<string, ButtonAction[]> = { Space: ['skip'], Enter: ['skip'], KeyQ: ['cover'], ControlLeft: ['crouch'] };
 
 /** Default keyboard binding per action (derived from KEYMAP; the settings screen shows and edits these). */
 export const DEFAULT_KEYS: Partial<Record<ButtonAction, string[]>> = {};
 for (const [code, a] of Object.entries(KEYMAP)) (DEFAULT_KEYS[a] ??= []).push(code);
 for (const [code, as] of Object.entries(KEY_EXTRA)) for (const a of as) (DEFAULT_KEYS[a] ??= []).push(code);
 /** Actions the player may rebind (menu navigation stays fixed so a bad binding can always be undone). */
-export const REBINDABLE: ButtonAction[] = ['sprint', 'jump', 'use', 'photo', 'map', 'pause', 'inventory', 'weaponSelect', 'waypoint', 'skip', 'rise', 'sink', 'hud', 'lookBehind', 'shoulderSwap', 'aim', 'fire', 'reload', 'melee', 'cover', 'lock'];
+export const REBINDABLE: ButtonAction[] = ['sprint', 'jump', 'use', 'photo', 'map', 'pause', 'inventory', 'weaponSelect', 'waypoint', 'skip', 'rise', 'sink', 'hud', 'lookBehind', 'shoulderSwap', 'aim', 'fire', 'reload', 'melee', 'cover', 'lock', 'crouch'];
 
 /** Effective code -> actions map: defaults, with any action the player rebound taking only its new keys. */
 function buildKeymap(bindings: Record<string, { keys: string[]; pad: number[] }>): Map<string, ButtonAction[]> {
@@ -71,10 +73,10 @@ function padMap(preset: [Btn, ButtonAction][], bindings: Record<string, { keys: 
   return out;
 }
 export const PAD_PRESETS: Record<'standard' | 'classic' | 'lefthanded', [Btn, ButtonAction][]> = {
-  standard: [[Btn.L3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.R3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.RB, 'cover'], ...MENU_PAD],
-  classic: [[Btn.A, 'sprint'], [Btn.X, 'jump'], [Btn.Y, 'use'], [Btn.R3, 'photo'], [Btn.B, 'reload'], [Btn.RB, 'melee'], [Btn.Down, 'cover'], ...MENU_PAD],
+  standard: [[Btn.L3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.R3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.RB, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
+  classic: [[Btn.A, 'sprint'], [Btn.X, 'jump'], [Btn.Y, 'use'], [Btn.R3, 'photo'], [Btn.B, 'reload'], [Btn.RB, 'melee'], [Btn.Down, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
   // left-handed: same face buttons as standard; sticks (and stick clicks) are swapped in poll()
-  lefthanded: [[Btn.R3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.L3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.LB, 'cover'], ...MENU_PAD],
+  lefthanded: [[Btn.R3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.L3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.LB, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
 };
 
 const MAX_YAW_RATE = 2.8; // rad/s at full stick, sensitivity 1

@@ -86,13 +86,16 @@
       "targets": [
         {
           "archetype": "npc.plainclothes",
-          "count": 3
+          "count": 5
         }
       ],
       "nonLethalAllowed": true,
       "text": "Wurtz's unit corners you at the lockers",
-      "durationSec": 60,
-      "note": "Survive until Nick's hired muscle arrives (Payroll); then the Disappear exit through the concourse. Cops among the targets are ordinary killable police (heat only)."
+      "durationSec": 75,
+      "note": "Survive until Nick's hired muscle arrives (Payroll); then the Disappear exit through the concourse. Cops among the targets are ordinary killable police (heat only).",
+      "weapons": [
+        "item.revolver_service"
+      ]
     },
     {
       "id": "o8",
@@ -147,7 +150,7 @@
     "o9"
   ],
   "rewards": {
-    "money": 0,
+    "money": 9500,
     "setFlags": [
       "flag.have_wurtz_locker"
     ],
@@ -158,7 +161,12 @@
       "char.delphine_moore/char.nick_varelas": 1,
       "char.nick_varelas/char.delphine_moore": 1,
       "char.nick_varelas/char.jimmy_brannock": 0
-    }
+    },
+    "moneyByLead": {
+      "char.delphine_moore": 6500,
+      "char.nick_varelas": 3000
+    },
+    "payNote": "Wurtz's locker cash. Delphine found it, so she takes the larger share."
   },
   "npcs": [
     "char.dennis_wurtz",

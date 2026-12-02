@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 C = ROOT / "content"
 OBJ_TEXT_MAX, LINE_MAX, CHOICE_MAX, CHOICES_MAX = 40, 90, 40, 4
-OBJ_TYPES = {"goto", "enter_vehicle", "deliver", "follow", "enter_interior", "photo", "wait", "dialogue",
+OBJ_TYPES = {"rhythm", "stunt", "disguise", "sneak", "goto", "enter_vehicle", "deliver", "follow", "enter_interior", "photo", "wait", "dialogue",
              "escort", "switch_to", "evade", "combat", "chase"}  # brief contract + accepted engine responses (N4, N5) + request 8
 FAIL_TYPES = {"target_lost", "vehicle_destroyed", "timer", "spotted", "caught", "player_down", "busted", "essential_died"}
 LEADS = {"char.teddy_arce", "char.delphine_moore", "char.nick_varelas"}
@@ -111,6 +111,16 @@ def main():
             for f in o.get("onComplete", {}).get("setFlags", []): flag_ok(ow + " onComplete", f)
             rel_ok(ow, o.get("onComplete", {}).get("relationships"))
             if o["type"] not in OBJ_TYPES: E(f"{ow}: unknown objective type {o['type']}")
+            if "teach" in o:
+                from onboarding import VERBS as _V
+                for v in o["teach"]:
+                    if v not in _V: E(f"{ow}: teach verb {v} unknown")
+            if o.get("witness"):
+                for kk in ("onStopped", "onCalled"):
+                    for f in o["witness"].get(kk, {}).get("setFlags", []): flag_ok(ow + " witness", f)
+                for kk, (spk, line) in o["witness"].get("lines", {}).items():
+                    if len(line) > 90: E(f"{ow}: witness line {kk} > 90 chars")
+                    if spk.startswith("char.") and spk not in cast: E(f"{ow}: witness speaker {spk} unknown")
             t = o.get("text", "")
             if not t: E(f"{ow}: missing objective text")
             if len(t) > OBJ_TEXT_MAX: E(f"{ow}: objective text {len(t)} chars > {OBJ_TEXT_MAX}: {t}")
@@ -282,6 +292,15 @@ def main():
         if f.name == "side_content.json": continue
         sp = jl(f); sw = sp.get("id", f.name)
         if sp.get("kind") != "side": E(f"{sw}: kind must be 'side'")
+        st = sp.get("start")
+        if not st: E(f"{sw}: no start block")
+        elif st.get("type") == "system":
+            if st.get("by") not in {a["id"] for a in jl(C / "activities.json")["activities"]}: E(f"{sw}: start.by {st.get('by')} is not an activity")
+        elif st.get("type") not in ("auto", "talk", "enter_interior"): E(f"{sw}: bad start.type {st.get('type')}")
+        else:
+            loc_ok(f"{sw}.start", st["at"])
+            if st.get("who") and st["who"] not in cast: E(f"{sw}: start.who {st['who']} unknown")
+            if st["type"] == "enter_interior" and not st["at"].startswith("interior."): E(f"{sw}: enter_interior needs an interior id")
         oids = [o["id"] for o in sp.get("objectives", [])]
         if not oids: E(f"{sw}: no objectives")
         for o in sp.get("objectives", []):
@@ -311,6 +330,30 @@ def main():
     walk([list(missions.values()), list(dialogue.values())])
     for f in flags:
         if f not in set_somewhere: W(f"{f}: documented but never set by any mission or dialogue")
+
+    # CONTENT RULE (user, 27 Nov 2026): no child characters anywhere: none spawn, none on screen, none are customers.
+    import re as _re
+    CHILD_ID = _re.compile(r"(^|[._])(child|children|kid|kids|boy|girl|teen|teens|baby|babies|toddler|infant|schoolkid|youth)([._]|$)")
+    CHILD_TXT = _re.compile(r"\b(kids|children)\s*\(ambient\)|\bchildren are (ambient|customers)|^kids?,|\bkids are waiting\b|\bchildren appear\b", _re.I)
+    def child_scan(where, x):
+        if isinstance(x, dict):
+            for k2, v in x.items():
+                if k2 in ("archetype", "npc", "character", "who", "target", "spawn", "id") and isinstance(v, str) and v.startswith(("npc.", "archetype.", "char.")) and CHILD_ID.search(v.split(".", 1)[1]):
+                    E(f"{where}: child entity '{v}' (no child characters anywhere)")
+                if k2 in ("ageRange",) and isinstance(v, list) and v and isinstance(v[0], (int, float)) and v[0] < 18:
+                    E(f"{where}: ageRange {v} includes a minor (no child characters anywhere)")
+                if isinstance(v, str) and CHILD_TXT.search(v):
+                    E(f"{where}: text requires a child on screen: {v[:60]!r}")
+                child_scan(where, v)
+        elif isinstance(x, list):
+            for v in x: child_scan(where, v)
+    for name, coll in (("archetype", archs), ("mission", missions), ("dialogue", dialogue), ("bark", pools), ("trigger", triggers), ("spawn", spawns)):
+        for kk, vv in (coll.items() if isinstance(coll, dict) else enumerate(coll)):
+            child_scan(f"{name} {kk}", vv)
+    for sf in sorted((C / "side").glob("*.json")):
+        child_scan(f"side {sf.stem}", json.loads(sf.read_text()))
+    if (C / "activities.json").exists():
+        child_scan("activities", json.loads((C / "activities.json").read_text()))
 
     for x in warns: print("WARN ", x)
     for x in errs: print("ERROR", x)

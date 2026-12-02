@@ -23,7 +23,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { voiceKey, castVoice, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
 import { measure } from './loudness';
-import { dispatchVocab } from '../../src/audio/dialogue/dispatchText';
+import { dispatchVocab, templateFragments } from '../../src/audio/dialogue/dispatchText';
 
 const args = process.argv.slice(2);
 const opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
@@ -63,6 +63,7 @@ const castOf = (speaker: string): VoiceCast => ({ ...castVoice(speaker, cast.get
 // ------------------------------------------------------------------ lines
 interface Job { speaker: string; emotion: string; text: string; key: string; refs: string[] }
 const jobs = new Map<string, Job>();
+const TWO_VOICE = new Set(['road_rage', 'fender_bender']);
 const add = (speaker: string, emotion: string | undefined, text: string, ref: string) => {
   if (!text?.trim()) return; const em = emotion ?? 'neutral'; const key = voiceKey(speaker, em, text);
   const j = jobs.get(key); if (j) j.refs.push(ref); else jobs.set(key, { speaker, emotion: em, text, key, refs: [ref] });
@@ -75,16 +76,41 @@ for (const f of readdirSync(join(CONTENT, 'barks')).filter((x) => x.endsWith('.j
   const d = JSON.parse(readFileSync(join(CONTENT, 'barks', f), 'utf8')); const pool = f.replace(/\.json$/, '');
   // Templated lines ({street}, {description}...) are dispatch radio: they're stitched from fragments below, never rendered whole.
   for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(`npc.${pool}`, l.emotion, l.text, `barks.${pool}:${l.context}`);
+  // Pools where two people trade lines (an argument between drivers) also get a second voice, `npc.<pool>.b`.
+  if (TWO_VOICE.has(pool)) for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(`npc.${pool}.b`, l.emotion, l.text, `barks.${pool}:${l.context}`);
+}
+// Mission witnesses (objectives[].witness.lines: { key: [speaker, text] }), keyed `<mission id>/witness.<key>`.
+if (existsSync(join(CONTENT, 'missions'))) for (const f of readdirSync(join(CONTENT, 'missions')).filter((x) => x.endsWith('.json'))) {
+  const m = JSON.parse(readFileSync(join(CONTENT, 'missions', f), 'utf8'));
+  for (const o of m.objectives ?? []) for (const [k, v] of Object.entries(o.witness?.lines ?? {})) { const [speaker, text] = v as [string, string]; if (speaker && text) add(speaker, undefined, text, `${m.id ?? f}/witness.${k}`); }
+}
+// Shop keepers' greetings (content/shops.json), speaker `<shop id>.keeper`. Keepers have no cast entry: neutral casting,
+// unless the keeper text itself carries a title (Mrs./Miss/Mr.); first names are never used to guess.
+if (existsSync(join(CONTENT, 'shops.json'))) for (const sh of JSON.parse(readFileSync(join(CONTENT, 'shops.json'), 'utf8')).shops ?? []) {
+  if (!sh.greeting) continue; const spk = `${sh.id}.keeper`; const k = String(sh.keeper ?? '');
+  const pron = /\b(Mrs|Miss|Ms)\.?\s/.test(k) ? 'she' : /\bMr\.?\s/.test(k) ? 'he' : null; if (pron && !cast.has(spk)) cast.set(spk, { pron });
+  add(spk, undefined, sh.greeting, `${sh.id}/greeting`);
 }
 // Police dispatch fragments (src/audio/dialogue/dispatchText.ts): Central in two registers, the radio cars in one.
 {
   const streets = existsSync('public/data/streets.json') ? [...new Set((JSON.parse(readFileSync('public/data/streets.json', 'utf8')) as { n: string }[]).map((x) => x.n))] : [];
   const pf = join(CONTENT, 'police', 'precincts.json'); const precincts = existsSync(pf) ? (JSON.parse(readFileSync(pf, 'utf8')).precincts ?? []).map((x: { name: string }) => x.name) : [];
   const templates: string[] = [];
-  for (const f of ['police_radio', 'cop_killed']) { const bf = join(CONTENT, 'barks', `${f}.json`); if (existsSync(bf)) for (const l of JSON.parse(readFileSync(bf, 'utf8')).lines ?? []) if (f === 'police_radio' || l.context === 'radio') templates.push(l.text); }
-  const vocab = dispatchVocab({ streets, precincts, templates });
-  for (const v of vocab) { add('dispatch.central', 'flat', v, 'dispatch'); add('dispatch.central', 'urgent', v, 'dispatch'); add('dispatch.car', 'flat', v, 'dispatch'); }
-  console.log(`dispatch vocabulary: ${vocab.length} fragments x 3 voice registers`);
+  const slots: string[] = [];
+  for (const f of ['police_radio', 'cop_killed']) {
+    const bf = join(CONTENT, 'barks', `${f}.json`); if (!existsSync(bf)) continue;
+    const d = JSON.parse(readFileSync(bf, 'utf8'));
+    for (const l of d.lines ?? []) if (f === 'police_radio' || l.context === 'radio') templates.push(l.text);
+    // Narrative's slot vocabularies (audio.slots): lists are rendered as-is; prose descriptions are covered by the map/number vocab.
+    for (const v of Object.values(d.audio?.slots ?? {})) if (Array.isArray(v)) slots.push(...(v as string[]));
+  }
+  const vocab = dispatchVocab({ streets, precincts, templates, slots });
+  // Four registers: Central calm/urgent, the cars calm/urgent (urgent also serves 'breathless' foot pursuits).
+  for (const v of vocab) for (const [sp, em] of [['dispatch.central', 'flat'], ['dispatch.central', 'urgent'], ['dispatch.car', 'flat'], ['dispatch.car', 'urgent']]) add(sp, em, v, 'dispatch');
+  // The sergeant (narrative's `voice: sergeant`, older and slower) only says his own lines: render just their fragments and words.
+  const pr = join(CONTENT, 'barks', 'police_radio.json');
+  if (existsSync(pr)) { const sg = (JSON.parse(readFileSync(pr, 'utf8')).lines ?? []).filter((l: { voice?: string }) => l.voice === 'sergeant').map((l: { text: string }) => l.text); const frags = templateFragments(sg); for (const f of new Set([...frags, ...frags.flatMap((x) => x.split(' '))])) if (f && f !== ',') add('dispatch.sergeant', 'flat', f, 'dispatch'); }
+  console.log(`dispatch vocabulary: ${vocab.length} fragments x 4 voice registers`);
 }
 if (existsSync(join(CONTENT, 'radio.json'))) {
   for (const s of JSON.parse(readFileSync(join(CONTENT, 'radio.json'), 'utf8')).stations ?? []) (s.patter ?? []).forEach((p: { text: string }, i: number) => add(`dj.${s.id}`, 'radio', p.text, `${s.id}.p${i}`));

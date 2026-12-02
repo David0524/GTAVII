@@ -861,3 +861,236 @@ ChatGPT image prompts if necessary for signs, branding, etc".
   provisional until the engine defines sign slots. Four Deuce cinemas were added to the registry (The
   Cormorant, The Gilded Lyre, The Pharaoh, The Comet), each exact-name searched and cleared.
 
+- **Cutscene branches:** the UI accepted `showIf {choice, option}` (UI commit cd3cd9d) and merged all 7 new scripts. Branch shot ids (s5a…, s6a…, s4a–s4d) freeze once a scene is laid out, the same rule as other shot ids.
+- **Mission pay (26 Nov 2026):** the user's words, verbatim: "Yes, but in GTA VI you can really rack up money. Like 10s of
+  thousands". The table is in `narrative/tools/pay.py`, applied through `conventions.apply`. It writes rewards.money (the total),
+  moneyByLead, moneyIf (branch adjustments keyed by flag) and payNote (where the money comes from in the fiction).
+  - Base story totals: Teddy $24,950, Delphine $28,850, Nick $52,500. Branch B adds $0–$35k for Teddy, and the Corwin's fate adds
+    −$10k to +$40k for Nick.
+  - Heists: Cold Storage pays $33.5k across the three leads; the finale pays $6k each.
+  - Exceptions: M1, M19, M25 and M28 pay $0; Brownout costs Nick $6k.
+  - Gameplay may tune the figures from its economy simulation.
+- **Chase and traversal pass (27 Nov 2026, per MOVEMENT.md):** `narrative/tools/traversal.py` adds `traversal` beats to chase and evade objectives:
+  - Story missions:
+    - **M8**, the Arden fire escape to the W 38th St roofs and an air-shaft jump;
+    - **M9**, a cab hood, a newsstand and the sidewalk shed down into Penn Station;
+    - **M23**, the turnstile vault (pay the token or risk heat) and the 33rd St passage obstacles.
+  - Side quests:
+    - **purse snatch**, a hot-dog cart, a bus and a stoop;
+    - **tar beach**, a plank bridge, a water tank, a pigeon-coop gap and a rusted drop ladder;
+    - **skip board**, cellar doors and chain-link lot fences.
+  - New pool `barks.traversal`: 19 lead lines.
+  - ENGINE_REQUESTS 15 lists 28 `tv.*` markup points.
+  - Mobile: one button, no timing, soft-fail jumps, and a rubber-banded quarry.
+- **Name sweep (27 Nov 2026, oversight):**
+  - "Checker cab" became "Fareway cab (Garrity)", the vehicles chat's invented taxi model.
+  - Two clashes with the vehicles registry's makes were renamed: Ostrander Opticians became **Ludwick Opticians**, and Ignatz "The Commodore" Halloran became **Hallisey** (id `char.ignatz_hallisey`).
+  - No other real vehicle, consumer or brand names were found in player-facing content.
+  - **Open:** the vehicles chat rejected "Brannock" as a make because the Brannock Device is a well-known trademark. Our principal cop is Jimmy Brannock, so this is flagged to oversight for the user to decide (it's a surname, not a product use).
+
+### vs GTA V / VI / RDR2: chases and traversal
+- **What the references do:**
+  - GTA V's on-foot chases are short and pinned to the street. The quarry follows a scripted path through alleys and over low walls, the player loses only if the gap grows too large, and the chase usually ends in a tackle, a melee hit or a cutscene.
+  - RDR2 puts most chases on horseback. Its on-foot chases end with a tackle or a lasso, and crowds and townsfolk react loudly.
+  - GTA VI's public footage shows denser crowds and more vaulting and climbing woven into the street.
+  - All three keep failure soft: lose the target and you get a quick retry, never instant death from a missed jump.
+- **Where we match:**
+  - Authored routes through period fixtures: fire escapes, air-shaft gaps, sidewalk sheds, turnstiles, chain-link lots.
+  - A rubber-banded quarry, with soft failure on missed jumps and a mid-route checkpoint.
+  - Crowd-push beats.
+  - Story-specific stakes: Brannock is too heavy for the gap, and the turnstile is a fare-or-heat risk choice.
+  - Lead-voiced barks during the climb.
+- **Where we fall short:**
+  - No tackle or takedown verb to end a foot chase. Today a chase hands off to a combat objective.
+  - Every chase is authored; there are no systemic random-event chases yet.
+  - Six routes in total, all short.
+  - No bystander chatter specific to a chase.
+- **Plan:**
+  1. Ask Gameplay for a tackle or grab finisher on `chase`.
+  2. Turn the purse-snatch route into a systemic random encounter that picks its beats from nearby `tv.*` markup.
+  3. Add a rooftop chase to M26 Fire Watch (Prentiss's torch man).
+  4. Add a `barks.chase_bystander` pool ("Hey! My cart!").
+- **Brannock:** the user's words, verbatim: "Keep Jimmy Brannock". "Brannock" is added to the pre-ship trademark check list (the Brannock Device).
+- **Chase pass 2:**
+  - **M26**: new o8c, a rooftop chase after the firebug (a dry-cleaner's fire escape, a skylight, a roof gap with a leaking gas can, a setback ladder, a billboard catwalk), finished with a tackle.
+  - **`barks.chase_bystander`**: 18 lines (carts, car hoods, windows, roofs, subway, lots, newsstands).
+  - **Systemic purse-snatch**: an encounter trigger, `trigger.enc_purse_snatch` (ENGINE_REQUESTS 16).
+- **Content rule (27 Nov 2026, user via oversight): no child characters anywhere.** None spawn, none appear on screen, none are customers.
+  - **Fixed:**
+    - the ice-cream truck activity: customers are now adults (office workers, garment workers on break, park regulars, cabbies);
+    - the beat-cop "Kid, get off the mailbox" line now says "Pal…";
+    - the window bark "Ma! Ma!" now says "Ethel! Ethel!";
+    - the tourist's "Kids, say thank you" now says "Harold…";
+    - Hydrant War: adults opened the hydrant;
+    - Old Beat: "a kid's bike" became "a stolen bike";
+    - "the park boy" became "the park dealer";
+    - M8's fire-escape window "a baby" became "a card game";
+    - Inez's schedule and arc: her children are offscreen only;
+    - the boundaries note.
+  - Offscreen mentions in dialogue ("I got four kids") stay, as words only.
+  - **Validator:** `content.py` now errors on any child entity id, any `ageRange` under 18, and on-screen child cues in text across archetypes, missions, dialogue, barks, triggers, spawns, side specs and activities.
+- **When radio un-pauses:** sweep `content/radio.json` for the no-child rule. One DJ line, "Hydrant's open on Twenty-Seventh. Kids are happy. Turn it up for the kids.", is words only and was left alone because radio is frozen (oversight, 27 Nov).
+- **Landmark signage (27 Nov 2026, user report via oversight):**
+  - Signage copy for every landmark in view is in `content/landmarks.json` → `signage`:
+    - Lacy's: rooftop letters, the banner "A WHOLE CITY BLOCK OF EVERYTHING", the canopy, and a red lace-rosette emblem (never a star);
+    - the Penn Square Garden marquee and a drum-and-laurel emblem;
+    - the Hotel Pennsylvanian rooftop neon, the Hotel Kelsey vertical neon, the Empire Estate entrance letters, and the Lifeline and Lifelong entrances.
+  - New landmarks: the airline tower (pending the user's pick: Pan Amity / Pan Global / Pan Atlantica) and the Amalgamated Chemical Tower (Times Square, with its news zipper).
+  - 12 sign and emblem prompts were added to the queue (61 entries; still NOT YET RUNNABLE). The airline's rooftop-letter prompt follows the pick.
+  - Pre-ship USPTO additions: the airline name, Amalgamated, and the Lacy's banner line.
+- **Airline (user pick via oversight, 27 Nov):** **Pan Amity** ("Pan Amity World Airways"; the Pan Amity Building). Rooftop-letter prompt queued; added to the pre-ship USPTO list.
+- **Signage hints:** each lit landmark sign now carries `animate` hints (bulb chase timing, neon flicker, news-zipper speed) and a night/day state. The image queue now holds day/night twins for the lit signs: 67 entries, still NOT YET RUNNABLE.
+- **Grand Central (27 Nov 2026, user decision via oversight: the map extends east, and the terminal is enterable):**
+  - **Interiors:** the Main Concourse, the whispering arches, and the lower level with the shuttle and Lexington links.
+  - **M24 set piece:** Calloway meets Nick under the clock. She won't be seen with him, so the deal crosses the whispering arches from opposite corners, faces to the tile, with commuters streaming between them. It has a new o1b and a new opening line.
+  - **Side quest "The Whispering Corner":** information-booth clerk Walter Feeney and his Thursday voice, Ida Lorne, a retired switchboard operator with a broken ankle. The player says good night for her. It's a kindness quest.
+  - **Pickpocket:** a Grand Central concourse variant (evening rush) of the platform pickpocket, with routes through a redcap cart, the ramp and the shuttle turnstiles.
+  - **barks.grand_central:** 17 lines (commuters, redcaps, the clerk). New archetypes npc.gc_redcap and npc.gc_commuter, adults only.
+  - **The photo display** is the **Halcyon Color Window** ("HALCYON COLOR · CAPTURE THE CITY"). An exact-name search found nothing; Lumachrome was rejected (too close to LomoChrome). The real brand and the "-rama" suffix are never used. Two prompts were queued (69 entries in total).
+  - **Pending:** the boundaries.json update once the engine posts the new PLAYABLE numbers.
+  - Pre-ship USPTO list additions: Halcyon Color.
+- **Street vendors (27 Nov 2026, user decision via oversight):** `narrative/tools/build_vendors.py` writes `content/vendors.json`, which has three parts:
+  - 6 invented brands with umbrella and cart copy:
+    - Big Cyrus Franks (cleared; Ferraro's was rejected as a real frank maker);
+    - Dominick's Red Hots;
+    - Peppy's Pretzels (cleared);
+    - Mama Lucchese Italian Ices (cleared);
+    - Hot Nuts Harry;
+    - Sunrise Coffee & Roll.
+  - Menus and price boards in 1974 money for 10 vendor types (frank 35¢, pretzel 25¢, ice 25¢, coffee 20¢, cigarettes 60¢, shine 50¢, "gold" watch $10).
+  - 11 vendor placements and hours, including the monte crew.
+  - **Barks:** `barks.vendor_calls`, 31 lines.
+  - **Archetype:** npc.cart_vendor, adults only.
+  - **Side quests:**
+    - The Sidewalk Wire (vendor tipsters);
+    - Ten a Week (an Eighth Ave cart protection racket);
+    - Whose Corner Is It? (a permit fight).
+  - The existing Three-Card Monte covers the monte crew.
+  - **Period fix:** the famous heart slogan is 1977 and real, so souvenir pennants read "NEW YORK · SEE IT TO BELIEVE IT".
+  - **Image prompts:** 13 umbrella, cart, price-board and pennant prompts (82 in the queue; NOT YET RUNNABLE).
+  - **Pre-ship:** USPTO checks on the 6 brands and the pennant line. Dominick's and Hot Nuts Harry are weak (unsearched).
+- **Discovery notifications (27 Nov 2026, user feedback via oversight):** discoveries are silent by default. A toast ("Added to map · <name>") appears only for story contacts, mission givers, side quests and strangers, and properties or cars for sale.
+  - `places.json` → `discovery.notify`: toast for Galloway's lot, Abend's bail bonds, Earl's shine, the bail lawyer and Calloway's luncheonette; everything else silent. Landmarks and mission-revealed places are silent, because the mission already announces them.
+  - Side specs get `discoveryNotify: toast` (systemic encounters are silent). Car sellers get toast.
+  - "Penciled in" appears nowhere in narrative content.
+- **Police radio (27 Nov 2026):** 46 lines in total, now including heat tiers 1–5, foot and car pursuits, responding, ack, all-clear and shift lines, plus more brownout lines. Every line is tagged `voice` (dispatcher or car), and an `audio` block gives the radio filter, voice notes and slot vocabularies for the audio chat's build-time voices.
+- **Grand Central tenants:** 8 tenants, all invented, for the interiors plan:
+  - The Concourse Oyster Room: open until 31 Jul, then dark with a REOPENING sign. This mirrors the real restaurant's 1974 closing and reopening; sources disagree on the dates.
+  - Trackside News, Gate Thirty Shine, Eastbound Cigar & Pipe, Last Train Liquors, Atlas Wire Telegrams, The Commuter's Counter and Platform Flowers.
+
+  The names are generic and descriptive, not searched (weak), and listed for the pre-ship check.
+- **Teddy's room, 9F (oversight ruling, 27 Nov):** it faces the street. The 9th floor has no airshaft rooms, and the city view plays better. homes.json and interiors.json now describe one window on W 31st St, with the Corwin's broken red neon blinking through it. Any airshaft view in a scene uses a hallway window instead. The M8 "air shaft" roof gap is unrelated (it's between the W 38th St roofs) and stays.
+- **NPC memory barks (27 Nov 2026, sim 39af2cb via oversight):** `narrative/tools/memory_barks.py` adds `greet_known`, `antagonize` and `fear` to all 18 archetype pools (111 lines), tagged `recall`: helped, robbed, violence, or untagged for a familiar face. Each archetype has its own voice: the cop with his pension, the wholesaler's "mostly insured", the SRO tenant's hot plate. Adults only.
+- **E17 names (27 Nov):** Grand Central Terminal ("Grand Central" for short); **Chrysalis Building** (the Lexington & 42nd Art Deco tower; oversight's pick); Pershing Square stays real; Pan Amity Building. **Pre-ship USPTO list:** Chrysalis Building.
+- **"Insulted" memory (2 Dec 2026, oversight):** all 18 archetype pools get a cold `greet_known` line and a provoking `antagonize` line (36 lines) for NPCs who remember being mouthed off at. They're tagged `recall: insulted`, alias `antagonized`, so gameplay's existing value matches. Road rage and fender-bender pools were already delivered on 27 Nov. Pre-ship USPTO list still includes Pan Amity and Chrysalis Building.
+- **Grudge escalation (2 Dec 2026, oversight):** every archetype pool has a ladder of lines keyed by a `grudge` field (0–3):
+  - 0: `forgiven` (warm-up);
+  - 1: the cold `greet_known` (recall insulted);
+  - 2: the provoking `antagonize` (recall insulted);
+  - 3: `last_straw`, which leads to a shove.
+
+  36 new lines; sim wires the level.
+- **Vendor side quests as stranger stories (2 Dec 2026):** each quest now has a twist and a "vs" note:
+  - **The Sidewalk Wire:** Peppy's favour leads to Sully, a retired beat cop on a Bryant Park bench whom the carts feed. His word is what makes every vendor trust you.
+  - **Ten a Week:** the collector is Vito, Mama Lucchese's son-in-law, paying off Lonnie's crew. Tell her, pay his $200, or make him work the cart.
+  - **Whose Corner Is It?:** Cyrus and Dominick are estranged brothers fighting over their late father's corner. Find Pop's 1951 permit with both names on it, and they end up sharing one umbrella, "DOMINICK & CYRUS" (prompt queued).
+- **Four Pianos (oversight taste call, 2 Dec):** the movers are now a father and son, János (63) and Laci Tibor, so the game has only one brother story (Cyrus and Dominick).
+- **Foreshadowing cross-check (2 Dec):** `narrative/tools/build_foreshadow.py` writes `content/foreshadow.json`. Every side quest (0 uncovered) has at least one sign, prop or overheard line placed before the player meets it, each with an owner (engine, interiors, vehicles, sim or audio). There's also `barks.foreshadow`, 25 overheard lines keyed by quest. Six big arcs also get `state: after` entries for once the quest resolves (Commodore, Marquee Letters, Whose Corner, the Water-Tank love story, Mrs. Cho, the 3 A.M. Phone).
+- **Mission variety pass applied (2 Dec 2026, oversight "go"):** `narrative/tools/variety.py` is called from `conventions.apply`; to revert it, remove that one line. The changes:
+  - M7 is a comedy dinner (firefight cut).
+  - M10 is a dawn truck race (melee cut).
+  - M18 gets a brownout getaway (starting heat 2, dark signals).
+  - M19 is a shaft climb with no combat (new interior.corwin_elevator_shaft).
+  - M25 is quiet (firefight cut).
+  - M30 is a quiet resolution (defend cut).
+  - M15 (disguise) and M20 (stealth) are written as `gatedVariant`s; the current versions stay live until gameplay ships those verbs.
+  - Combat goes from 28 to 23 of 32 missions. There's a before/after table in MISSION_VARIETY.md.
+- **Aspirational goods and home ladder (2 Dec 2026, for Gameplay's economy pass):** `narrative/tools/build_luxury.py` writes `content/luxury.json`.
+  - **18 goods** at $110–$1,400 (1974 prices). Each has a seller in the world and a perk or story hook:
+    - Abramowitz & Son bespoke suits (search cleared);
+    - Halvorsen watches (search cleared);
+    - a pawned pinkie ring with a story;
+    - a hi-fi and a colour TV;
+    - a mink for someone else (cheaper from Nick's own vault);
+    - a dinner at the Iron Gate, and more.
+  - **Home ladder:** two step-ups per lead, each with address, rent or price, stash size, garage and a moving-in beat:
+    - Teddy: Corwin 11C (Hollis's floor), then a Chelsea floor-through (Carmen and Kearney write his references);
+    - Delphine: a Penn South two-bedroom (the co-op board interview), then the loft over her shop;
+    - Nick: a Murray Hill townhouse (Eleni chooses), then a hideaway studio at the Hotel Kelsey.
+  - Pre-ship USPTO: Abramowitz & Son, Halvorsen.
+- **Naming rule (2 Dec 2026, user via oversight; docs/briefs/NAMING.md):** places keep their real names and brands get GTA-style ~75% parodies.
+  - Restored: Empire State Building, Madison Square Garden, Hotel Pennsylvania, Hotel Chelsea, World Trade Center (Twin Towers). The swap ran across 66 files; radio.json is frozen and still says "Hudson Union" (flagged to audio and oversight).
+  - Brands revised closer to the real names: Checkmate Cab (was Garrity Fareway), Confused Edison (was Hudson Union), Kodiak Color (was Halcyon), Western Onion (was Atlas Wire). The Daily Ticker's slogan is now "New York's Picture-Taking Paper".
+  - New **content/brands.json** (narrative/tools/build_brands.py): 30 entries. Each has real → parody, a joke, an art note and a similarity rating of 0.7–0.8; originals are marked. 14 ambient brands are available (Cola-Coma, Pep-Up, Marlbrawl, Ghoul, Shafter, Rhinegilt, Nadine's Infamous, Hoarder & Hart, Chock Full o' Nerves, New York Tomes, Gambles, Chaste Manhattan, Moribund Oil, Ex-Oh).
+  - **Flag:** the Manhattan Evening Dispatch rates 0.55. Proposed "The Evening Toast"; oversight to decide.
+  - **Pre-ship USPTO list:** every parody in brands.json.
+- **Brand pass 2 (2 Dec 2026, oversight):**
+  - Removed every one-letter swap: Lacy's → **Mercy's** (the red sale-tag starburst replaces the lace rosette), Kodiak → **Komodo Color**, Western Onion → **Western Reunion**, Chaste → **Choose Manhattan Bank**. Ids are unchanged (biz.baxter_lowe, biz.kodiak, biz.gc_atlas_wire, loc.lacys).
+  - The Manhattan Evening Dispatch stays, marked `original`.
+  - brands.json now lists all 99 names, including the originals generated from businesses, shops, vendors, gun makers and luxury sellers. Each entry carries the gameplay `ids` it names.
+  - New content/ui/loading.json (build_loading.py): 20 loading lines and 23 character tips; lead tips are gated with `afterMet`.
+  - Pre-ship USPTO list: Mercy's, Komodo Color, Western Reunion, Choose Manhattan Bank.
+- **Pacing pass (2 Dec 2026, gameplay's mission audit db7e9d7)**, in narrative/tools/pacing.py, applied last in conventions:
+  - `midCheckpoint {atProgress, at}` on 23 long objectives, plus extra objective-start checkpoints.
+  - Losable chases: hack o6b gets `loseDistanceM` and target_lost. margin_call o4b and partners_meeting o5b are inverted shake-a-tails with breakDistanceM/caughtDistanceM and a `caught` fail.
+  - five_am: losing the race sets flag.five_am_race_lost, which gates a new o2d brawl. This is the brawl the mission's note promised.
+  - independence_day o6: `onSpotted`, with one grace spot, then a `spotted` fail.
+  - avoidSpottedM on contact_sheet o3/o6/o7, contact_prints o3/o6 and carbon_copy o7.
+  - Variety: Act 1 hack o4 becomes a cab race; Act 2 tax_day's arcade melee becomes a getaway with the club's money; Act 3 the_address o6b's crowd melee becomes a getaway in Delroy's cab.
+  - Curve: contact_sheet o8 now has a generous tail (60 m break, 180 s fallback).
+- **Vehicle makers (2 Dec 2026, vehicles chat):** added Harlan-Davies Motor Co. (Harley-Davidson, 0.75), Trumpet Motorcycles (Triumph, 0.7), Swindle Cycle Co. (Schwinn, 0.7) and Interstellar Harvester (International Harvester, 0.7). `livery` house copy is set on 13 brands. Pre-ship USPTO: all four.
+- **Dialogue-craft pass (2 Dec 2026, oversight), commit 5182edf4.** 24 line edits in dlg_act1–3, plus two rule renumbers in the systems and barks builders.
+  - **Blind voice test** (Sonnet helper; 45 lead lines, names hidden, guessed from the voice bible alone): before 34/45 (Teddy 14/15, Delphine 8/15, Nick 12/15); after 39/45 (13/15, 11/15, 15/15).
+  - The after-test reuses the same 45 lines, so it favours the lines that were rewritten.
+  - Delphine is still the weakest. Without "Rule", her lines read as Teddy's.
+  - **Fixes:**
+    - Delphine: counting and "honey/sugar" texture.
+    - Nick: money-as-weather and proverbs.
+    - Teddy: Spanish when tender or furious (Hollis, Gus, Carmen).
+    - Rule numbering made unique: six, eleven and twenty were each used twice.
+    - Three exposition lines cut to subtext.
+    - New callbacks: "cash, not coffee"; "park on Thirty-Fifth"; the radio in the '71 car.
+
+## Dialogue craft — pass 2 (Delphine non-rule lines + Nick follow-up)
+- 12 Delphine lines rewritten so they stop leaning on her Rule lines: her voice now comes through care disguised as audit ("Two dollars short, and powder on your cheek in July. Who did that, honey?").
+- **Fresh blind test** on 45 lines that were never sampled before: 35/45 overall. Delphine 12/15 (8/15 before this pass), Teddy 14/15, Nick 9/15.
+- The first retest (39/45) reused the same sample, and that flattered Nick at 15/15. On fresh lines Nick reads generic.
+- 9 follow-up lines target his misses (Greek idiom, money/weather metaphors, debt), plus Teddy's one miss.
+- These follow-up lines have **not** been blind-tested yet.
+- 20 line ids changed in this pass; audio re-render list was sent.
+- **Third fresh blind test (Nick-focused).** Sample: 15 unused Nick lines plus 15 unused decoys.
+  - Nick 14/15, Teddy 7/8, Delphine 6/7: 27/30 overall.
+  - Nick clears the 12/15 bar, so no wider pass is needed.
+  - Caveat: the tester guessed Nick exactly 15 times, so the Nick-heavy mix may have nudged them.
+  - Nick's miss: "Nobody told me there were people in it. Now somebody has." (m30_odessa l_end).
+
+## First-hour onboarding (gameplay audit, docs/gameplay_onboarding_audit.md)
+New post-pass narrative/tools/onboarding.py, hooked after pacing in conventions.apply.
+
+**Mission 1 changes:**
+- **o7b, new: the witness beat is now played.**
+  - The beat: Lefkowitz runs for the Broadway call box. The player can catch him, intimidate him, pay him, or let him call.
+  - If he calls: heat 1, a precinct report goes in, and a radio car collects the stick-up man. The engine's 'Lose the police' gate before o8 then teaches heat.
+  - If he's stopped: no report.
+  - dlg.m01_stickup_after branches on flag.m01_witness_called / flag.m01_witness_stopped.
+- **o4:** no longer requires heat to be clear.
+- **o6 (and M2 o7):** the objective now reads "Use the desk to wait for 11 p.m."
+
+**Other missions:**
+- Combat archetypes added to M1, M2 and M4's archetype lists.
+- M4's mobile note no longer promises a "held button" for racks.
+
+**`teach: [verb]` on the objectives that introduce a verb:**
+- M1: talk, move/look/alt_talk, wait, melee/heavy/disarm, witness/sprint/heat
+- M3: enter_car, drive
+- M4: follow
+- M5: crouch, photo
+- M9 o8b: lock_on, cover
+
+content.py validates teach verbs and witness flags/lines.
+
+**Combat stats:** every combat archetype now has a `combat` block {weapon, hp, nerve, surrender, style}, written by build_archetypes.
+
+**Shops:** shops.json now carries `keeper` + `greeting` for all 11 shops.
+
+**Not done:** the optional 60-second drive in M1/M2. M1's walk up Broadway is the story's opening beat, and Teddy has no car until Delroy's cab in M3. Driving stays at about 0:28.

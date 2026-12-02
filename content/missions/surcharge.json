@@ -47,7 +47,14 @@
       "type": "follow",
       "target": "char.dwayne_little",
       "keepWithinM": 40,
-      "text": "Follow Dwayne and the racks"
+      "text": "Follow Dwayne and the racks",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 36th St & 7th Ave"
+      },
+      "teach": [
+        "follow"
+      ]
     },
     {
       "id": "o3",
@@ -56,7 +63,11 @@
       "to": "W 35th St & 7th Ave",
       "text": "Racks to the store dock, W 35th St",
       "note": "Loading dock of the Herald Square department store (generic until N6 names it).",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 35th St & 7th Ave"
+      }
     },
     {
       "id": "o4",
@@ -64,7 +75,11 @@
       "item": "item.feld_sample_bags",
       "to": "loc.baek_wholesale",
       "text": "Sample bags to W 29th St",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 32nd St & 7th Ave"
+      }
     },
     {
       "id": "o5",
@@ -133,12 +148,13 @@
   "checkpoints": [
     "o2",
     "o3",
+    "o4",
     "o5",
     "o5b",
     "o6"
   ],
   "rewards": {
-    "money": 20,
+    "money": 450,
     "setFlags": [
       "flag.saw_surcharge"
     ],
@@ -148,7 +164,11 @@
     "relationships": {
       "char.teddy_arce/char.dwayne_little": 1,
       "char.teddy_arce/char.augie_lomax": -1
-    }
+    },
+    "moneyByLead": {
+      "char.teddy_arce": 450
+    },
+    "payNote": "Feld's day rate, plus what Augie slips him to keep quiet."
   },
   "npcs": [
     "char.sam_feld",
@@ -161,7 +181,8 @@
   "archetypes": [
     "npc.garment_pushboy",
     "npc.garment_cutter",
-    "npc.truck_driver"
+    "npc.truck_driver",
+    "npc.carrier_muscle"
   ],
   "vehicles": [
     "vehicle_role.box_truck"
@@ -172,7 +193,7 @@
     "loc.baek_wholesale",
     "W 37th St & 7th Ave"
   ],
-  "mobile": "Following is generous (40 m) through rush-hour crowds, and losing Dwayne only fails after 30 s out of range with a 'Dwayne's at 36th & Seventh' hint. Pushing a rack is one held button. The step-in choice is untimed.",
+  "mobile": "Following is generous (40 m) through rush-hour crowds, and losing Dwayne only fails after 30 s out of range with a 'Dwayne's at 36th & Seventh' hint. The step-in choice is untimed.",
   "design": "The surcharge is shown, not explained: envelopes on dashboards, the Baeks' refusal, Augie's 'I remember you from the Christmas list'. The choice sets relationships only (Baek +1 and Augie −1 if Teddy steps in; Baek −1 if he walks on). Those are applied in the dialogue's setRelationships. COMBAT (26 Nov): see COMBAT table in build_act1_missions.py.",
   "timeOfDay": "day",
   "essential": [

@@ -26,6 +26,7 @@ def _speakers(script):
 
 def apply(missions, dialogue_speakers=None):
     for m in missions:
+        import variety as _var; _var.apply_one(m)  # variety pass (2 Dec); remove this line to revert
         combat_idx = [i for i, o in enumerate(m["objectives"]) if o.get("type") in ("combat", "chase", "evade")]
         first_combat = combat_idx[0] if combat_idx else None
         ess = {}
@@ -60,5 +61,9 @@ def apply(missions, dialogue_speakers=None):
         m["essential"] = [{"character": c, "reason": "died"} for c in sorted(ess)]
         keep = [f for f in m.get("fail", []) if f["type"] not in ("player_down", "caught")]
         m["fail"] = keep + STANDARD_FAILS
+        import pay as _pay; _pay.apply_one(m)
+        import traversal as _tv; _tv.apply_mission(m)
+        import pacing as _pc; _pc.apply_one(m)  # gameplay audit pass (2 Dec); remove to revert
+        import onboarding as _ob; _ob.apply_one(m)  # first-hour onboarding audit (2 Dec); remove to revert
         m["conventions"] = "FEATURE_AUDIT 'Mission conventions': cop kills feed heat only; 'Lose the police' gates on requireNoHeat objectives; fail only for standard reasons."
     return missions

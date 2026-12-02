@@ -12,7 +12,25 @@ export interface Variant {
   vinyl: 'none' | 'full' | 'landau'; vinylColor: number;
   whitewall: boolean; wheelStyle: ModelSpec['wheelStyle'];
   dirt: number;
+  wear: Wear;
+  /** Seat vinyl colour (dash and door cards take a darker shade). */
+  interior: number;
 }
+
+/**
+ * Age and wear, seeded per car (1974 NYC: fleets ran hard; cabs and trucks dirtiest).
+ *   age: sun-faded, chalky paint on the up-facing panels. rust: arch lips and rockers.
+ *   mismatch: one replacement panel in another colour or primer. dents: small old dings.
+ */
+export interface Wear {
+  age: number; rust: number;
+  mismatch: { part: 'hood' | 'door' | 'trunk'; door: number; color: number } | null;
+  dents: number;
+}
+const PRIMERS = [0x7a7a74, 0x6e3a2a, 0x8a8478, 0x5a5e5a];
+let wearEnabled = true;
+/** Test/compare switch: false gives factory-clean variants (old dirt, no wear). */
+export function setWearEnabled(on: boolean) { wearEnabled = on; }
 
 const VINYLS = [0xe6e1d2, 0x141414, 0x3a281a, 0xb8a684, 0x141414, 0xe6e1d2];
 
@@ -29,7 +47,32 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
   let wheelStyle = spec.wheelStyle;
   if (car && spec.wheelStyle === 'fullcover' && r() < 0.3) wheelStyle = 'hubcap';
   const dirt = spec.cls === 'taxi' ? 0.35 + r() * 0.45 : spec.cls === 'garbage' ? 0.7 + r() * 0.3 : 0.12 + r() * 0.55;
-  return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt };
+  // wear draws come last so every earlier choice (paint, vinyl, wheels, dirt) is unchanged
+  const fleetHard = spec.cls === 'taxi' || ['boxtruck', 'garbage', 'stepvan', 'mail', 'icecream', 'bus'].includes(spec.cls);
+  const kept = spec.cls === 'police' || spec.cls === 'ambulance' || spec.cls === 'fire' || spec.cls === 'ladder';
+  const a = r(), b = r(), c = r(), d = r(), e = r();
+  let wDirt = dirt, age: number, rust: number;
+  if (kept) { age = 0.1 + a * 0.35; rust = b * 0.25; wDirt = Math.max(dirt * 0.7, 0.2); }
+  else if (fleetHard) { age = 0.45 + a * 0.5; rust = 0.25 + b * 0.65; wDirt = Math.max(dirt, spec.cls === 'garbage' ? 0.75 : 0.5 + c * 0.35); }
+  else { age = a * a * 0.95; rust = Math.max(0, b * b * 1.1 - 0.1) * (0.4 + age); wDirt = dirt; }
+  const mismatchChance = kept ? 0 : spec.cls === 'taxi' ? 0.28 : fleetHard ? 0.14 : 0.2 * (0.3 + age);
+  const mismatch = d < mismatchChance ? {
+    part: (['door', 'door', 'hood', 'trunk'] as const)[Math.floor(e * 4)],
+    door: Math.floor(r() * 4),
+    color: r() < 0.55 ? PRIMERS[Math.floor(r() * PRIMERS.length)] : spec.palette[Math.floor(r() * spec.palette.length)],
+  } : null;
+  const dents = kept ? (c < 0.2 ? 1 : 0) : Math.floor((age + c) * (fleetHard ? 2.2 : 1.6));
+  // interior: a period vinyl colour (fleets plain; private cars often matched to the paint)
+  const ir = r();
+  const pick = (a: number[]) => a[Math.floor(ir * a.length)];
+  const PRIVATE = [0x5a1a1a, 0xa8865a, 0x8a5a2e, 0x26402c, 0x2a3c66, 0x1c1a18, 0x6a2a2a, 0xb89a72, 0xd2c8b4];
+  const near = (c: number) => PRIVATE.reduce((b, x) => { const d = (h: number) => (((c >> 16) & 255) - ((h >> 16) & 255)) ** 2 + (((c >> 8) & 255) - ((h >> 8) & 255)) ** 2 + ((c & 255) - (h & 255)) ** 2; return d(x) < d(b) ? x : b; }, PRIVATE[0]);
+  const interior = spec.cls === 'taxi' ? pick([0x1c1a18, 0xa8865a])
+    : spec.cls === 'police' ? pick([0x5a5c5e, 0x2a3a5a])
+      : ['bus', 'boxtruck', 'garbage', 'stepvan', 'mail', 'icecream', 'ambulance', 'fire', 'ladder'].includes(spec.cls) ? pick([0x2a2a2a, 0x4a4a46, 0x3a2e24])
+        : r() < 0.4 ? near(paint) : pick(PRIVATE);
+  if (!wearEnabled) return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt, wear: { age: 0, rust: 0, mismatch: null, dents: 0 }, interior };
+  return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt: wDirt, wear: { age, rust, mismatch, dents }, interior };
 }
 
 export interface ModelAsset {
@@ -50,7 +93,7 @@ export function getAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitewall'
   const lod0 = generate(spec, { lod: 0, ...v });
   addDamageMorphs(lod0.body, lod0, strHash(spec.id) % 97);
   if (lod0.hood) addDamageMorphs(lod0.hood, lod0, strHash(spec.id) % 97);
-  for (const bg of [lod0.bumperF, lod0.bumperR, ...lod0.doors.map((d) => d.geo)]) if (bg) addDamageMorphs(bg, lod0, strHash(spec.id) % 97);
+  for (const bg of [lod0.bumperF, lod0.bumperR, ...lod0.doors.map((d) => d.geo), lod0.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, lod0, strHash(spec.id) % 97);
   const lod1 = generate(spec, { lod: 1, ...v }); // keeps the whitewalls: LOD1 must read like LOD0 across the crossfade
   a = { spec, lod0, lod1, lod2: impostor(spec, lod0) };
   cache.set(key, a);
@@ -59,7 +102,11 @@ export function getAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitewall'
 
 const heroCache = new Map<string, GeneratedModel>();
 type TrimKey = Pick<Variant, 'vinyl' | 'whitewall' | 'wheelStyle'>;
-const heroKey = (spec: ModelSpec, v: TrimKey) => `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}`;
+let heroDensity = 1;
+/** Hero mesh density: 1 standard, 2 close-up tier (ultra quality; photo mode / cutscenes). New hero meshes only. */
+export function setHeroDensity(n: 1 | 2) { heroDensity = n; }
+export function heroDensityLevel() { return heroDensity; }
+const heroKey = (spec: ModelSpec, v: TrimKey) => `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}|h${heroDensity}`;
 
 // ---- worker pipeline: hero meshes are built off the main thread, never during a frame
 let worker: Worker | null | undefined;
@@ -97,7 +144,7 @@ export function requestHeroModel(spec: ModelSpec, v: TrimKey): Promise<Generated
   if (p) return p;
   const w = heroWorker();
   p = new Promise<GeneratedModel>((resolve, reject) => {
-    if (w) { waiters.set(key, { resolve, reject }); w.postMessage({ key, specId: spec.id, v: { vinyl: v.vinyl, whitewall: v.whitewall, wheelStyle: v.wheelStyle } }); }
+    if (w) { waiters.set(key, { resolve, reject }); w.postMessage({ key, specId: spec.id, v: { vinyl: v.vinyl, whitewall: v.whitewall, wheelStyle: v.wheelStyle }, heroSub: heroDensity }); }
     else {
       const run = () => { try { resolve(getHeroModel(spec, v)); } catch (e) { reject(e); } };
       const ric = (globalThis as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
@@ -113,10 +160,10 @@ export function getHeroModel(spec: ModelSpec, v: TrimKey): GeneratedModel {
   const key = heroKey(spec, v);
   let g = heroCache.get(key);
   if (g) return g;
-  g = generate(spec, { lod: 0, hero: true, ...v });
+  g = generate(spec, { lod: 0, hero: true, heroSub: heroDensity, ...v });
   addDamageMorphs(g.body, g, strHash(spec.id) % 97);
   if (g.hood) addDamageMorphs(g.hood, g, strHash(spec.id) % 97);
-  for (const bg of [g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo)]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);
+  for (const bg of [g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);
   heroCache.set(key, g);
   return g;
 }

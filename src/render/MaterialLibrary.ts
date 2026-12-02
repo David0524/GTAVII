@@ -1,0 +1,130 @@
+/**
+ * PBR material library, runtime side (PBR step 2). Sets are built by tools/textures/materials.ts from
+ * content/materials.json (CC0, ambientCG) into public/textures/materials/<id>/{albedo,normal,orm} (KTX2, tiered by
+ * quality via Textures.ts). Every set is square and shares one size per tier, so sets combine into texture arrays.
+ *
+ *   const lib = materialLibrary(renderer, quality);
+ *   const brick = await lib.set('brick_tenement');               // { albedo, normal, orm, tile, mean }
+ *   const ground = await lib.array(['asphalt_road', 'sidewalk']); // { albedo, normal, orm } CompressedArrayTextures
+ *
+ * Shaders use `pbrArrayLayer()`: TextureNodes on 1×1 placeholder arrays that are swapped for the real arrays when
+ * they arrive (one recompile), plus a `ready` uniform (0 → 1) so materials can blend PBR in without a pop to
+ * placeholder values. ORM channels: R = AO, G = roughness, B = metalness, A = height.
+ */
+import * as THREE from 'three/webgpu';
+import { texture, uniform, select } from 'three/tsl';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Node = any;
+import { loadTexture, type QualityName } from './Textures';
+
+export interface MaterialSetInfo { id: string; tile: number; source: string; use: string; /** mean linear albedo (for detail-ratio shading) */ mean?: [number, number, number] }
+export interface MaterialSet { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture; tile: number; mean: [number, number, number] }
+export interface MaterialArray { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture; ids: string[]; tiles: number[]; means: [number, number, number][] }
+type Map3 = 'albedo' | 'normal' | 'orm';
+
+/**
+ * Stack same-size, same-format compressed textures (each with a full mip chain) into one CompressedArrayTexture.
+ * Mip level i of the array holds every layer's level i back to back, which is the layout three uploads with
+ * compressedTexImage3D / writeTexture. Exported for interiors' per-type arrays (docs/TEXTURES.md).
+ */
+export function assembleArray(layers: THREE.Texture[]): THREE.Texture {
+  const ts = layers as THREE.CompressedTexture[];
+  const f = ts[0];
+  if (!f.mipmaps?.length) throw new Error('assembleArray: layer 0 has no mip chain (not a compressed texture)');
+  for (const t of ts) {
+    if (t.format !== f.format || t.mipmaps.length !== f.mipmaps.length || (t.mipmaps[0] as { width: number }).width !== (f.mipmaps[0] as { width: number }).width) {
+      throw new Error('assembleArray: layers differ in format, size or mip count');
+    }
+  }
+  const mips = (f.mipmaps as { data: ArrayBufferView; width: number; height: number }[]).map((m0, level) => {
+    const parts = ts.map((t) => (t.mipmaps[level] as { data: Uint8Array }).data);
+    const n = parts.reduce((s, p) => s + p.byteLength, 0);
+    const data = new Uint8Array(n); let o = 0;
+    for (const p of parts) { data.set(new Uint8Array(p.buffer, p.byteOffset, p.byteLength), o); o += p.byteLength; }
+    return { data, width: m0.width, height: m0.height };
+  });
+  const arr = new THREE.CompressedArrayTexture(mips as never, mips[0].width, mips[0].height, ts.length, f.format, f.type);
+  arr.colorSpace = f.colorSpace; arr.wrapS = arr.wrapT = THREE.RepeatWrapping;
+  arr.anisotropy = f.anisotropy; arr.minFilter = THREE.LinearMipmapLinearFilter; arr.magFilter = THREE.LinearFilter;
+  arr.generateMipmaps = false; arr.needsUpdate = true;
+  return arr;
+}
+
+const libs = new Map<string, ReturnType<typeof create>>();
+export function materialLibrary(renderer: THREE.Renderer, quality: QualityName) {
+  const k = quality; // one renderer per page
+  return libs.get(k) ?? libs.set(k, create(renderer, quality)).get(k)!;
+}
+
+function create(renderer: THREE.Renderer, quality: QualityName) {
+  const base = 'textures/materials';
+  let indexP: Promise<Map<string, MaterialSetInfo>> | null = null;
+  const index = () => indexP ??= fetch(`${import.meta.env.BASE_URL}${base}/index.json`).then((r) => r.json())
+    .then((j: { sets: MaterialSetInfo[] }) => new Map(j.sets.map((s) => [s.id, s])));
+  const sets = new Map<string, Promise<MaterialSet>>();
+  const set = (id: string) => sets.get(id) ?? sets.set(id, (async () => {
+    const info = (await index()).get(id);
+    if (!info) throw new Error(`material set ${id} is not in ${base}/index.json`);
+    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality })));
+    // normal/ORM are capped at 1K (repo policy) while albedo goes to 2K: arrays need one size per map, which holds.
+    return { albedo, normal, orm, tile: info.tile, mean: info.mean ?? [0.5, 0.5, 0.5] };
+  })()).get(id)!;
+  const array = async (ids: string[]): Promise<MaterialArray> => {
+    const all = await Promise.all(ids.map(set));
+    return {
+      albedo: assembleArray(all.map((s) => s.albedo)), normal: assembleArray(all.map((s) => s.normal)), orm: assembleArray(all.map((s) => s.orm)),
+      ids, tiles: all.map((s) => s.tile), means: all.map((s) => s.mean),
+    };
+  };
+  return { index, set, array };
+}
+
+/** 1×1×n placeholder array: lets a material compile before the real array arrives. */
+function placeholder(n: number, rgba: [number, number, number, number], color: boolean) {
+  const data = new Uint8Array(4 * n);
+  for (let i = 0; i < n; i++) data.set(rgba, i * 4);
+  const t = new THREE.DataArrayTexture(data, 1, 1, n);
+  t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true;
+  return t;
+}
+
+/**
+ * Shader-side handle on a material array. `sample(map, uv, layer)` makes a texture node on a 1×1 placeholder array
+ * and remembers it; `load(lib)` swaps the real array into every node made (one recompile), sets the per-layer
+ * tile/mean uniforms and raises `ready` 0 → 1 so materials blend PBR in instead of popping to placeholder values.
+ * (A node made with `.sample()` is a clone holding its own `value`, which is why sampling goes through here.)
+ */
+export function pbrArrayLayer(ids: string[]) {
+  const n = ids.length;
+  const ph: Record<Map3, THREE.Texture> = {
+    albedo: placeholder(n, [255, 255, 255, 255], true), normal: placeholder(n, [128, 128, 255, 255], false), orm: placeholder(n, [255, 200, 0, 128], false),
+  };
+  const made: { map: Map3; node: { value: THREE.Texture } }[] = [];
+  const ready = uniform(0);
+  const lowLevel = uniform(0);
+  const tiles = ids.map(() => uniform(1));
+  const means = ids.map(() => uniform(new THREE.Vector3(1, 1, 1)));
+  /** Pick a per-layer node by a (float) layer index node. */
+  const pick = <T,>(list: T[], layer: Node) => list.slice(1).reduce((acc: Node, v, i) => select(layer.greaterThan(i + 0.5), v as Node, acc), list[0] as Node);
+  return {
+    ids, ready, tiles, means, pick,
+    /** Mip level that keeps ~16 texels per tile: `sample(..., lowLevel)` gives a set's low-frequency part, which
+     *  callers divide out (high-pass) so a stock set's large blotches don't repeat on the tile grid. */
+    lowLevel,
+    sample(map: Map3, uvNode: Node, layer: Node, level?: Node): Node {
+      let t = texture(ph[map], uvNode).depth(layer);
+      if (level !== undefined) t = t.level(level);
+      made.push({ map, node: t as unknown as { value: THREE.Texture } });
+      return t as unknown as Node;
+    },
+    async load(lib: ReturnType<typeof materialLibrary>) {
+      const a = await lib.array(ids);
+      for (const m of made) m.node.value = a[m.map];
+      lowLevel.value = Math.max(0, ((a.albedo as THREE.CompressedTexture).mipmaps?.length ?? 1) - 5);
+      a.tiles.forEach((t, i) => { tiles[i].value = t; });
+      a.means.forEach((m, i) => means[i].value.set(m[0], m[1], m[2]));
+      ready.value = 1;
+      return a;
+    },
+  };
+}

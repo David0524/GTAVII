@@ -3,10 +3,13 @@ import RAPIER from '../rapier';
 import { createMaterialSet, type MaterialSet, type Quality } from '../gen/materials';
 import { FadeLOD } from '../fadeLod';
 import { Emitter } from '../effects';
-import { vehicleOfCollider } from '../Vehicle';
+import { vehicleOfCollider, Vehicle } from '../Vehicle';
+import { MODEL_BY_ID } from '../models';
+import { getAsset, variantOf } from '../assets';
+import { sMid } from '../gen/spec';
 import { shadowBake, groundPlane, shadowMaterial, glowTexture, additiveMaterial, groundLightLevel } from '../lighting';
 import { GROUPS, G, groups } from '../../shared/physicsGroups';
-import { VENDOR_SPECS, GOODS, buildVendorProp, type VendorPropId, type VendorPropSpec, type GoodsKind } from './vendorModels';
+import { VENDOR_SPECS, GOODS, buildDressedProp, dressSpec, dressKey, umbrellaOf, type VendorPropId, type VendorPropSpec, type GoodsKind, type VendorDressing } from './vendorModels';
 import { brandFor, type VendorBrand } from './brands';
 
 /**
@@ -15,13 +18,18 @@ import { brandFor, type VendorBrand } from './brands';
  */
 export interface VendorView {
   id: string;
-  prop: VendorPropId;
+  /** A cart or stand prop, or a vending vehicle model id ('van_coffee', 'scoop'): spawned as a parked vehicle. */
+  prop: VendorPropId | string;
   cartX: number; cartZ: number; cartYaw: number;
   open: boolean;
   umbrella: boolean;
   variant: number;
   state: string;
+  /** Story dressing (foreshadow.json): half cart, sewn umbrella, second apron, dented body. */
+  dress?: VendorDressing;
 }
+/** A view whose prop is a cart or stand (not a vending vehicle). */
+type CartView = VendorView & { prop: VendorPropId };
 export interface CartHitEvent { id: string; prop: VendorPropId; by: string | null; byVehicle?: string; speed: number }
 export interface CartTippedEvent { id: string; prop: VendorPropId; position: THREE.Vector3 }
 /** A shoved (not tipped) cart came to rest somewhere new: sim moves its queue (vendorCartMoved). */
@@ -34,7 +42,7 @@ const GOODS_LIFE = 60;
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = new THREE.Vector3();
 
 interface Item {
-  view: VendorView;
+  view: CartView;
   spec: VendorPropSpec;
   body: RAPIER.RigidBody;
   collider: RAPIER.Collider;
@@ -51,6 +59,7 @@ interface Item {
   steam: Emitter | null;
   geoKey: string;
   brand: VendorBrand;
+  umbrellaText: THREE.Mesh | null;
   stripes: number;
   kinematic: boolean;
   /** Hit by something: stop following the sim until righted or a new push cycle begins. */
@@ -98,14 +107,27 @@ export class VendorProps {
 
   // ------------------------------------------------------------------ sim sync
   /** Create / update / remove props from the sim's views (call before world.step). */
+  /** Vending vehicles (coffee van, ice-cream truck) parked at their pitch: real parked vehicles. */
+  private vans = new Map<string, Vehicle>();
   sync(views: readonly VendorView[]) {
     const seen = new Set<string>();
     for (const v of views) {
-      if (!VENDOR_SPECS[v.prop]) continue;
+      if (!VENDOR_SPECS[v.prop as VendorPropId]) {
+        const spec = MODEL_BY_ID.get(v.prop);
+        if (!spec) continue;
+        seen.add(v.id);
+        if (!this.vans.has(v.id)) {
+          const va = variantOf(spec, v.variant);
+          const van = new Vehicle(this.world, this.scene, getAsset(spec, va), va, { x: v.cartX, y: this.ground(v.cartX, v.cartZ) + 0.1, z: v.cartZ, yaw: v.cartYaw }, this.quality, { id: `vendor:${v.id}`, running: false });
+          van.setParked(true);
+          this.vans.set(v.id, van);
+        }
+        continue;
+      }
       seen.add(v.id);
       let it = this.items.get(v.id);
-      if (!it) it = this.create(v);
-      it.view = v;
+      if (!it) it = this.create(v as CartView);
+      it.view = v as CartView;
       this.refreshVisuals(it);
       const moving = v.state === 'arriving' || v.state === 'leaving';
       if (moving && !it.lastMoving) it.hitLock = false; // a new push cycle: follow the sim again
@@ -121,11 +143,13 @@ export class VendorProps {
       } else if (it.kinematic) this.setKinematic(it, false); // parked: a dynamic body at rest
     }
     for (const [id, it] of this.items) if (!seen.has(id)) { this.destroy(it); this.items.delete(id); }
+    for (const [id, van] of this.vans) if (!seen.has(id)) { van.dispose(); this.vans.delete(id); }
   }
 
   /** After world.step(): contacts -> hits, tip-over, spilled goods, visuals. */
   update(dt: number) {
     this.t += dt;
+    for (const van of this.vans.values()) van.update(dt);
     for (const it of this.items.values()) {
       it.hitCooldown -= dt;
       this.detectHits(it);
@@ -228,7 +252,19 @@ export class VendorProps {
   }
 
   /** Character anchors in world space: where the vendor stands, the queue, the push handle. */
+  /** The parked vending vehicle for a view id (doors, damage, lights), if it is one. */
+  vehicle(id: string) { return this.vans.get(id) ?? null; }
   anchors(id: string) {
+    const van = this.vans.get(id);
+    if (van) {
+      // vendor stands on the box floor at the serving hatch (+x side), the queue on the kerb outside it
+      const spec = van.asset.spec, box = spec.cargo?.find((c) => c.kind === 'box');
+      const mid = sMid(spec), z = box ? box.s0 + 0.5 + 0.65 - mid : 0, floor = box ? box.y0 : 0.8, hw = box ? box.hw : spec.W / 2;
+      van.object.updateMatrixWorld();
+      const W = (x: number, y: number, zz: number) => van.object.localToWorld(new THREE.Vector3(x, y, zz));
+      const facing = (x: number) => { const a = W(0, 0, 0), b2 = W(x, 0, 0); return Math.atan2(b2.x - a.x, b2.z - a.z); };
+      return { vendor: W(hw - 0.45, floor, z), vendorYaw: facing(1), queue: [0.7, 1.4, 2.1].map((d) => W(hw + d, 0, z)), queueYaw: facing(-1), handle: null, pushYaw: 0, counterY: floor + 0.65 };
+    }
     const it = this.items.get(id);
     if (!it) return null;
     const { w, l } = it.spec;
@@ -243,6 +279,8 @@ export class VendorProps {
   }
 
   dispose() {
+    for (const van of this.vans.values()) van.dispose();
+    this.vans.clear();
     for (const it of this.items.values()) this.destroy(it);
     this.items.clear();
     for (const g of this.goods) this.world.removeRigidBody(g.body);
@@ -258,31 +296,36 @@ export class VendorProps {
     return hit ? 6 - hit.timeOfImpact : 0;
   }
 
-  private geometry(spec: VendorPropSpec, lod: 0 | 1, open: boolean, umbrella: boolean, stripes = 1) {
-    const key = `${spec.id}|${lod}|${open ? 1 : 0}|${umbrella ? 1 : 0}|${stripes}`;
+  private geometry(spec: VendorPropSpec, lod: 0 | 1, open: boolean, umbrella: boolean, stripes = 1, dress?: VendorDressing) {
+    const key = `${spec.id}|${lod}|${open ? 1 : 0}|${umbrella ? 1 : 0}|${stripes}|${dressKey(dress)}`;
     let g = this.geoCache.get(key);
     if (!g) {
-      g = buildVendorProp(spec, lod, open, umbrella, stripes);
+      g = buildDressedProp(spec, lod, open, umbrella, stripes, dress);
       this.geoCache.set(key, g);
     }
     return { g, key };
   }
 
-  private create(v: VendorView): Item {
-    const spec = VENDOR_SPECS[v.prop];
+  private create(v: CartView): Item {
+    const base = VENDOR_SPECS[v.prop], d = v.dress;
+    const spec = dressSpec(base, d);
     const brand = brandFor(v.prop, v.variant);
     // umbrella / awning stripes in the brand's colours (Narrative's umbrellaLook)
     const st = brand.stripes ?? [spec.canvas[v.variant % spec.canvas.length]];
+    // sewn umbrella: this brand's two colours on one half (vinyl, paint2), the other's on the other (roof, white)
+    const other = d?.sewnWith !== undefined ? brandFor(v.prop, d.sewnWith).stripes ?? [0x1f4fa0] : null;
+    const bv = d?.bodyVariant ?? v.variant;
     const mats = createMaterialSet(this.quality, {
-      paint: spec.paint[v.variant % spec.paint.length], paint2: spec.paint2, roof: st.length >= 3 ? st[2] : st[1] ?? 0xf0ece0, metallic: false,
-      vinyl: st[0], dirt: 0.35 + (v.variant % 3) * 0.1, seat: 0x6a1a1a,
+      paint: spec.paint[bv % spec.paint.length], paint2: other ? st[1] ?? spec.paint2 : spec.paint2,
+      roof: other ? other[0] : st.length >= 3 ? st[2] : st[1] ?? 0xf0ece0, metallic: false,
+      vinyl: st[0], dirt: d?.dented ? 0.85 : 0.35 + (bv % 3) * 0.1, seat: 0x6a1a1a,
     });
     const object = new THREE.Group();
     object.name = `vendor:${v.prop}`;
     const lod = new FadeLOD();
     const nStripes = Math.min(3, st.length);
-    const l0 = new THREE.Mesh(this.geometry(spec, 0, v.open, v.umbrella, nStripes).g, mats.array);
-    const l1 = new THREE.Mesh(this.geometry(spec, 1, v.open, v.umbrella, nStripes).g, mats.array);
+    const l0 = new THREE.Mesh(this.geometry(base, 0, v.open, v.umbrella, nStripes, d).g, mats.array);
+    const l1 = new THREE.Mesh(this.geometry(base, 1, v.open, v.umbrella, nStripes, d).g, mats.array);
     l0.castShadow = l1.castShadow = true; l0.receiveShadow = true;
     lod.addLevel(l0, 0); lod.addLevel(l1, LOD_DIST[this.quality]); lod.addLevel(new THREE.Object3D(), LOD_DIST[this.quality] * 4);
     object.add(lod);
@@ -302,6 +345,18 @@ export class VendorProps {
         m.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
         object.add(m); panels.push(m);
       }
+    }
+    // umbrella valance lettering (Narrative's umbrella text, or the dressing's): a ring on the 8 flaps
+    const ut = d?.umbrellaText ?? brand.umbrellaText, uo = umbrellaOf(base, d);
+    let umbrellaText: THREE.Mesh | null = null;
+    if (ut && uo && v.umbrella) {
+      const tex = new THREE.CanvasTexture(drawValance(ut));
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const um = new THREE.MeshStandardNodeMaterial({ map: tex, transparent: true, roughness: 0.8, depthWrite: false });
+      umbrellaText = new THREE.Mesh(new THREE.CylinderGeometry(uo.r * 1.012, uo.r * 1.012, 0.12, 8, 1, true), um);
+      umbrellaText.position.set(uo.x, uo.top - 0.38 - 0.07, uo.z);
+      umbrellaText.name = 'umbrella-text';
+      object.add(umbrellaText);
     }
     // contact shadow (world space, follows the body on the ground)
     const bake = shadowBake('vendor:' + spec.id, { halfW: spec.w / 2, minZ: -spec.l / 2, maxZ: spec.l / 2, wheels: [] });
@@ -338,18 +393,20 @@ export class VendorProps {
     }
     const it: Item = {
       view: v, spec, body, collider, object, lod, meshes: [l0, l1], mats, panels, panelTex, shadow, shadowMat, steam, bulb,
-      geoKey: `${v.open}|${v.umbrella}`, brand, stripes: nStripes, rest: { x: v.cartX, z: v.cartZ, yaw: v.cartYaw }, restT: 0, kinematic: false, hitLock: false, tipped: false, spilled: 0, lastMoving: false, hitCooldown: 0, groundY: gy,
+      geoKey: `${v.open}|${v.umbrella}|${dressKey(d)}`, brand, umbrellaText, stripes: nStripes, rest: { x: v.cartX, z: v.cartZ, yaw: v.cartYaw }, restT: 0, kinematic: false, hitLock: false, tipped: false, spilled: 0, lastMoving: false, hitCooldown: 0, groundY: gy,
     };
     this.items.set(v.id, it);
     return it;
   }
 
   private refreshVisuals(it: Item) {
-    const key = `${it.view.open}|${it.view.umbrella}`;
+    const key = `${it.view.open}|${it.view.umbrella}|${dressKey(it.view.dress)}`;
     if (key === it.geoKey) return;
     it.geoKey = key;
-    it.meshes[0].geometry = this.geometry(it.spec, 0, it.view.open, it.view.umbrella, it.stripes).g;
-    it.meshes[1].geometry = this.geometry(it.spec, 1, it.view.open, it.view.umbrella, it.stripes).g;
+    const base = VENDOR_SPECS[it.view.prop];
+    it.meshes[0].geometry = this.geometry(base, 0, it.view.open, it.view.umbrella, it.stripes, it.view.dress).g;
+    it.meshes[1].geometry = this.geometry(base, 1, it.view.open, it.view.umbrella, it.stripes, it.view.dress).g;
+    if (it.umbrellaText) it.umbrellaText.visible = it.view.umbrella;
   }
 
   private setKinematic(it: Item, on: boolean) {
@@ -440,6 +497,7 @@ export class VendorProps {
     it.object.removeFromParent(); it.shadow.removeFromParent();
     it.shadow.geometry.dispose(); it.shadowMat.dispose();
     it.mats.dispose(); it.panelTex?.dispose();
+    if (it.umbrellaText) { it.umbrellaText.geometry.dispose(); const um = it.umbrellaText.material as THREE.MeshStandardNodeMaterial; um.map?.dispose(); um.dispose(); }
     for (const p of it.panels) { p.geometry.dispose(); (p.material as THREE.Material).dispose(); }
     it.steam?.dispose();
     if (it.bulb) { it.bulb.mesh.geometry.dispose(); it.bulb.mat.dispose(); it.bulb.glow.removeFromParent(); it.bulb.glow.geometry.dispose(); it.bulb.glowMat.dispose(); }
@@ -459,5 +517,17 @@ function drawBrand(lines: string[], accent: number): HTMLCanvasElement {
   g.font = `bold ${b ? 64 : 84}px "League Gothic", "Arial Narrow", Impact, sans-serif`;
   g.fillText(a, 256, b ? 58 : 82, 480);
   if (b) { g.font = '600 30px Archivo, Helvetica, Arial, sans-serif'; g.fillStyle = '#2a2420'; g.fillText(b, 256, 120, 470); }
+  return c;
+}
+
+/** Valance lettering: the text twice around the ring (each half faces one way), hand-painted look. */
+function drawValance(text: string): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 96;
+  const g = c.getContext('2d')!;
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = '#f4efe2'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `700 58px "Archivo Narrow", "Arial Narrow", Arial, sans-serif`;
+  g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 3;
+  for (const cx of [512, 1536]) g.fillText(text, cx, 50, 960);
   return c;
 }

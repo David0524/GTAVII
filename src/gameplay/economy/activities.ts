@@ -96,6 +96,17 @@ export const DEFAULT_ACTIVITIES: ActivityDef[] = [
     payout: { min: usd(8), max: usd(60), skew: 1.8, skillBonus: 0.006 }, crime: { kind: 'theft', noise: 4, witnessChance: 0.15 }, failChance: 0.3, supply: { capacity: 4, perHour: 0.2 } },
   { id: 'crime.collections', name: 'Collections (loan shark)', kind: 'crime', resolver: 'collections', leads: 'any', skill: 'strength', minutes: 670,
     payout: { min: usd(150), max: usd(600) }, crime: { kind: 'menacing', extra: ['assault'], noise: 10, witnessChance: 0.5 }, failChance: 0.25, supply: { capacity: 3, perHour: 0.15 } },
+  // ---- scores: the free-roam middle between a register ($28-90) and the weekly hijack. One every few game days each,
+  //      armed or with a car, loud and witnessed: free roam's answer to a mid-game wallet (economy depth pass 2026-12-02).
+  { id: 'crime.payroll', name: 'Payroll stick-up', kind: 'crime', resolver: 'collections', leads: 'any', skill: 'shooting', minutes: 1500,
+    payout: { min: usd(1500), max: usd(4000), skew: 1.3, skillBonus: 0.004 }, crime: { kind: 'assault_weapon', extra: ['shots_fired'], noise: 26, witnessChance: 0.85 },
+    failChance: 0.25, supply: { capacity: 1, perHour: 1 / 168 }, requires: { armed: true }, note: 'Friday envelopes on their way up to a garment loft. A week to set up again.' },
+  { id: 'crime.card_game', name: 'Sticking up a card game', kind: 'crime', resolver: 'collections', leads: 'any', skill: 'strength', minutes: 1200,
+    payout: { min: usd(800), max: usd(3000), skew: 1.5 }, crime: { kind: 'assault_weapon', extra: ['menacing'], noise: 12, witnessChance: 0.6 },
+    failChance: 0.3, supply: { capacity: 1, perHour: 1 / 120 }, requires: { armed: true }, note: 'A backroom game with real money on the table. The men at it remember faces.' },
+  { id: 'crime.warehouse', name: 'Warehouse job', kind: 'crime', resolver: 'collections', leads: 'any', skill: 'lockwork', minutes: 2400,
+    payout: { min: usd(1000), max: usd(3500), skillBonus: 0.004 }, crime: { kind: 'theft', noise: 8, witnessChance: 0.3 },
+    failChance: 0.2, supply: { capacity: 1, perHour: 1 / 96 }, requires: { car: true }, note: 'After hours at a loading dock: a truckload to the fence, his cut already taken.' },
   { id: 'crime.chop', name: 'Car theft for the chop shop', kind: 'crime', resolver: 'chop', leads: 'any', skill: 'driving', minutes: 3400,
     crime: { kind: 'theft', noise: 12, witnessChance: 0.6 }, failChance: 0.2 },
 

@@ -63,24 +63,11 @@
       "safeZones": [
         "loc.bauer_arcade"
       ],
-      "fallback": "goto loc.bauer_arcade with timeLimitSec 120"
-    },
-    {
-      "id": "o4b",
-      "type": "combat",
-      "mode": "melee",
-      "targets": [
-        {
-          "archetype": "npc.lonnie_crew",
-          "count": 2
-        }
-      ],
-      "nonLethalAllowed": true,
-      "text": "Lonnie's boys corner you in the arcade",
-      "weapons": [
-        "item.straight_razor"
-      ],
-      "note": "Cops among the targets are ordinary killable police (heat only)."
+      "fallback": "goto loc.bauer_arcade with timeLimitSec 120",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 42nd St & 8th Ave"
+      }
     },
     {
       "id": "o5",
@@ -92,10 +79,18 @@
     {
       "id": "o6",
       "type": "deliver",
-      "text": "Hide the money: the Arden boiler room",
+      "text": "Getaway: the money to the Arden",
       "item": "item.club_cash",
       "to": "interior.arden_back_stairs",
-      "requireNoHeat": true
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "8th Ave & W 40th St"
+      },
+      "getaway": {
+        "startHeat": 0,
+        "pursuers": "Lonnie's crew in a two-tone Delacorte",
+        "note": "Act 2 variety (audit): the arcade brawl is traded for a getaway with the club's money. Lose them, then the boiler room."
+      }
     }
   ],
   "fail": [
@@ -115,11 +110,11 @@
   "checkpoints": [
     "o2",
     "o4",
-    "o4b",
-    "o5"
+    "o5",
+    "o6"
   ],
   "rewards": {
-    "money": 0,
+    "money": 1000,
     "setFlags": [],
     "unlock": [
       "mission.lunch_counter"
@@ -127,7 +122,11 @@
     "relationships": {
       "char.delphine_moore/char.ray_bauer": 1,
       "char.delphine_moore/char.tina_mercado": -1
-    }
+    },
+    "moneyByLead": {
+      "char.delphine_moore": 1000
+    },
+    "payNote": "Bauer's fee for keeping his name out of it."
   },
   "npcs": [
     "char.rita_haines",

@@ -22,6 +22,7 @@ try {
   page.setDefaultTimeout(240_000);
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => logs.push(`pageerror: ${e.message}`));
+  page.on('response', (r) => { if (r.status() >= 400) logs.push(`http ${r.status()}: ${r.url().replace(/^https?:\/\/[^/]+/, '')}`); });
   await page.goto(`http://localhost:${PORT}/?webgl=1&quality=low&timescale=0&${view}${extra.includes("time=") ? "" : "&time=12:30"}${extra}`);
   await page.waitForFunction(() => (window as any).__T74);
   await page.evaluate(() => (window as any).__T74.whenIdle());
@@ -31,7 +32,16 @@ try {
   console.log(JSON.stringify(info));
   if (process.env.PROBE) console.log('probe', await page.evaluate(process.env.PROBE)); // ad-hoc page expression
   // HOLD=KeyW:8000 holds a key (ms) after the probe, then PROBE2 runs (e.g. driving a car for a while)
-  if (process.env.HOLD) { const [key, ms] = process.env.HOLD.split(':'); await page.keyboard.down(key); await page.waitForTimeout(+ms / 2); if (process.env.PROBEMID) console.log('probemid', await page.evaluate(process.env.PROBEMID)); await page.waitForTimeout(+ms / 2); await page.keyboard.up(key); }
+  // HOLD=Mouse2:ms holds a mouse button instead (Mouse0 left, Mouse2 right: aim); SHOTMID=file shoots mid-hold
+  if (process.env.HOLD) {
+    const [key, ms] = process.env.HOLD.split(':'), btn = key === 'Mouse0' ? 'left' : key === 'Mouse2' ? 'right' : null;
+    if (btn) { await page.mouse.move(640, 360); await page.mouse.down({ button: btn }); } else await page.keyboard.down(key);
+    await page.waitForTimeout(+ms / 2);
+    if (process.env.PROBEMID) console.log('probemid', await page.evaluate(process.env.PROBEMID));
+    if (process.env.SHOTMID) await page.screenshot({ path: process.env.SHOTMID, type: 'jpeg', quality: 85 });
+    await page.waitForTimeout(+ms / 2);
+    if (btn) await page.mouse.up({ button: btn }); else await page.keyboard.up(key);
+  }
   if (process.env.PROBE2) console.log('probe2', await page.evaluate(process.env.PROBE2));
   await page.screenshot({ path: out, type: 'jpeg', quality: 85 });
 } finally { await browser.close(); stop(); }

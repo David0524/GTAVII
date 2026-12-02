@@ -307,6 +307,350 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     modelled separately yet).
   - At full lock the rim turns 8.4 rad (about 1.3 turns).
 
+- **Trunk (deck) lid on notchback cars.** It is cut out of the body like the doors. Its seams
+  are now real stations: the earlier ±4 mm offsets were dropped by the station filter, which cut
+  through whole cells as a sawtooth; now ±6 mm, for the doors too. It has a dark inner skin and is
+  hinged at its front edge.
+  - `setTrunkLid(0..1)` (about 65°) and `trunkLidOpen()`, for trunk access.
+  - Rear damage over 0.6 springs the latch and the lid bounces. It tears off at rear damage 0.92
+    or a hit of severity 0.75 (`trunk`).
+  - Wagons and trucks have no lid.
+- **Fender-benders (sim `fenderBender {a, b}`):** `vehicle.fenderBender(zone | worldPoint,
+  otherId?)` gives a shallow local dent (12 mm) plus three canvas scuff streaks (grey scratches,
+  a dark rubber smear) on the struck panel.
+  - At most 24 per car; `repair()` clears them.
+  - Emits `component {kind: 'part', detail: 'scuff:<zone>:<other>'}`.
+- Shot: `doors.jpg` (now six panels: trunk open, scuffs).
+
+- **Truck cab doors:** box truck, refuse truck, ambulance, pumper, ladder and ice-cream truck
+  (`TRUCK_CAB`).
+  - **Doors:** one cab door per side, from behind the front arch (or the windshield base) to the
+    end of the side glass, at least 0.7 m long. They get a dark inner skin and the same
+    `setDoor` / `doorOpen` / damage / detach behaviour as the cars.
+  - **Cab interior:** floor, back wall, inner side walls, headliner, bench, dash with a gauge pod,
+    column, and a flat bus-style 3-spoke wheel (r 0.24, tilt 0.75). The wheel is cut out and turns,
+    matching `steeringWheelPose()` for trucks. Cab glass is now see-through.
+  - The bus (folding doors), the walk-in step van and the mail van (sliding doors) keep their
+    own doors.
+
+- **Coffee van `van_coffee`** (STREET_VENDORS.md; sim parks it in the kerb lane, vendor at the
+  side hatch). Registry: `coffee_van` / `van_coffee` → `van_coffee` (proposed classes).
+  - **Body:** the soft-serve truck's chassis with a shorter box (wheelbase 3.0 m, box to 5.3 m),
+    3.2 t, cream with an orange belt stripe. It shares the cab doors and interior.
+  - **Livery:** Narrative's `brand.sunrise_cart`, "Sunrise Coffee & Roll" (orange, a half-sun
+    mark, cart prices).
+    - It is a new `coffee` decal, picked by the new spec field `livery`.
+  - **Roof sign:** a steaming paper cup on a saucer (`cupSign`), an original shape with no logo.
+  - **Hatch:** an urn, cups and a tray of rolls on the counter.
+  - **Both vendor trucks:** the serving hatch now sits lower on the kerb side (+x), with a smaller
+    lettering band above it. Before, the hatch covered the price line; the street side keeps the
+    big lettering.
+  - Shot: `coffee.jpg` (van_coffee vs scoop, kerb side and front three-quarter).
+
+- **Story props (Narrative's `content/foreshadow.json`, vehicle-owned) and side-quest physics props
+  (`narrative/SIDE_AUDIT.md`).** Shot: `foreshadow.jpg`; numbers are in `report.json` under `foreshadow`.
+  - **Cart dressing:** `VendorView.dress` (`VendorDressing`).
+    - `half: 'front' | 'rear'`: one cart cut in two. The geometry is clipped at the cut (triangles
+      split, not dropped), and the cut face gets a bolted plywood plate. The front half gets
+      improvised legs and the rear half a salvaged small wheel. Each half has its own collider,
+      mass and goods.
+    - `sewnWith: <variant>`: two brands' umbrellas sewn together, half and half, with a seam rib.
+    - `umbrellaText`: valance lettering. Umbrellas now always show the brand's umbrella text from
+      Narrative's vendors.json; this field overrides it, e.g. 'DOMINICK & CYRUS'.
+    - `apron2`: a second apron on the push handle.
+    - `dented`: heavy grime.
+    - `bodyVariant`: the two halves share one paint.
+    - Covers Whose Corner (before and after) and Vito Again.
+  - **Stake-bed truck `stakebed`:** the B-60 chassis with a plank flatbed, stake sides, a headboard
+    and a tailgate. There's a new cargo kind `flatbed`, with deck, side and headboard colliders.
+    Proposed class `flatbed`.
+  - **`StreetProps`** (`factory.createStreetProps(world, scene)`, `src/vehicles/props/streetProps.ts`):
+    - `piano` (230 kg; `tarp: true` gives a lashed canvas tarp):
+      - `spawnOnDeck` puts it on the stake bed. It rides on friction plus the stake sides and
+        shifted 0.09 m over a 4 s drive and stop.
+      - `hoist(id, top, haul, length)` hangs it from a block and tackle with four falls, slings and
+        a hauling line. `setHoistLength` lifts it.
+      - `snapRope` drops it. A fall from 6 m gives `smashed` at 10.4 m/s, with case boards and keys
+        as debris.
+    - `garment_rack`:
+      - Four ball casters with min-combine friction, so locked casters grip and unlocked ones roll.
+      - `brokenLock` leaves one caster free (with a hanging red tab).
+      - `tie(id, pole, len)` ties it with string; `cut(id)` fires `loose`. On the 8% hill it runs
+        5.8 m in 4 s and reaches 2.9 m/s.
+      - `hit` events fire on people and cars.
+    - `bundle`: the Ticker's bulldog edition with two wire ties. `dropBundles(truck, n)` throws
+      them off the tail at the truck's speed, and `landed` fires per bundle.
+    - `rope_coil` (`frayed: true`): dressing for the tailgate.
+  - **Test lot:** `addPole(x, z, h)` and `addFacade(x, z, w, h)` (brick wall with windows and a hoist beam).
+  - **Not done:** the stairwell piano carry. It needs the characters' carry animation; the piano
+    body is ready to be carried.
+
+- **Wear layer, VISUAL_BAR gap** (`Variant.wear`, seeded; `wear.jpg`, `wear_before_after.jpg` with the
+  same seeds factory-clean vs worn, `wear_before_after_lineup.jpg`).
+  - **Paint shader:**
+    - Sun fade: up-facing panels go pale and chalky, the clearcoat goes rough and patchy.
+    - Rust: a band just outside each wheel-arch lip, plus the rockers, on side-facing surfaces
+      only. It breaks up with noise, has a stain halo and raised bubbles, and kills the clearcoat.
+    - Arch and sill positions are per-car uniforms, so all cars share one shader.
+  - **Road grime:** stronger on taxis and trucks. The existing low-body mask and the CC0 grime
+    streaks scale with it.
+  - **Whitewalls:** a per-car material that picks up brown road dirt low on the band.
+  - **Mismatched panel:** a replacement door, hood or trunk lid in primer (grey or red oxide) or
+    another palette colour. `respray()` cures it.
+  - **Dings:** 0 to 3 small seeded dents on the sides. `repair()` removes them.
+  - **By class (100 seeds each):**
+    - Cabs: age 0.68, rust 0.58, 26% mismatched, 2.2 dings.
+    - Box trucks: age 0.71, rust 0.56, 2.2 dings.
+    - Private sedans: age about 0.3, rust 0.2 to 0.25, 9 to 19% mismatched.
+    - Patrol cars: kept up (age 0.28, rust 0.13, no mismatch).
+  - **Switch:** `setWearEnabled(false)` (test lot: `V.setWear(false)`) gives factory-clean cars for
+    comparisons. Thumbnails stay showroom-clean.
+  - **Not covered:** the traffic proxies (instanced, far away) have no wear.
+- **Inner panels:**
+  - Torn-off and open doors now have a door-card inner skin and painted edge thickness.
+  - The body is split along the door seams before the doors are cut out (`splitAtPlanes`). Long
+    interior triangles no longer get dragged out as black wedges; that bug was also visible in
+    the old doors.jpg.
+  - The trunk lid's underside is painted, with thickness.
+- **Serving hatches:** lit painted interiors (decals `hatchIce` / `hatchCoffee`): a warm back wall
+  with a recess, a bare bulb, shelves of stock, the urn or soft-serve machine and a price card.
+  Always lit; 3D goods stay on the counter.
+- **Wear follow-ups (oversight review):**
+  - **Cargo boxes and step-van bodies:**
+    - Vertical rain streaks, strongest near the top and fading down.
+    - Soot and diesel film along the top edge, and grimy corner posts.
+    - Box bounds are per-car uniforms. Cars get only faint streaks.
+  - **Fade varies by panel:** roof and hood weight 0.88 against 0.12 for upright panels, plus a
+    low-frequency term so neighbouring panels differ.
+  - **Traffic proxies:** a per-instance `instWear` (dirt, rust, age) from the same seeded variant
+    tints the instanced paint: grime darkens and warms the lower body, rust browns the rocker band
+    and fade lightens the tops. Distant cars now match the near ones.
+  - **Collision scuffs accumulate:**
+    - Every side or end contact (impulse above 0.035 m/s per step, at most one mark per 0.1 s)
+      lays 1 to 3 streaks along the sliding direction, stretched by speed.
+    - The panel comes from the contact normal, so a corner rubbing a wall marks the side.
+      Streaks are kept off the wheel openings and the rounded ends.
+    - A 3.6 s scrape along the crash wall leaves 17 streaks. The ring buffer holds 64 until
+      `repair()`.
+- **Garage mod slots** (`src/vehicles/mods.ts`; gameplay economy). 12 slots, one mod each, priced in 1974
+  dollars ($50 to $1,200 brackets).
+  - **Performance mods:**
+
+    | Mod | Effect |
+    |---|---|
+    | Rebuilt V8 | +18% torque, +5% redline, engine wear reset |
+    | Police engine | +30% torque, +10% redline |
+    | Four-barrel carb | +12% torque |
+    | Heavy-duty suspension | springs +20%, shocks +40%, sway bar +80% |
+    | Police brakes | +30% braking force |
+    | Radial tyres | +10% grip |
+
+  - **Cosmetic and utility mods:** tinted glass (darker side and rear glass), hidden compartment
+    (`vehicle.stash`), CB radio (whip antenna), vinyl roof, slotted mag wheels (new generic wheel
+    style `mag`, slightly quicker response), whitewall swap, and plate swap (new seeded plate).
+  - **API:**
+    - `installMod(id)` puts a mod in its slot, replacing whatever was there; `removeMod(slot)` takes it out.
+    - `description()` returns what a witness reports: model, colour words, mismatched panel, vinyl
+      roof, wheels, whitewalls, tint, CB, plate and damage. Each cosmetic mod or a plate swap changes a field.
+    - Geometry mods (roof, wheels, whitewalls) show when the car is rebuilt from its save:
+      `factory.restore` applies `moddedVariant`.
+  - **Measured (bancroft #5):**
+
+    | | Stock | Fully modded |
+    |---|---|---|
+    | 0–60 mph | 12.5 s | 10.1 s |
+    | 60–0 mph | 55.4 m | 50.2 m |
+
+    Shot: `mods.jpg`.
+- **Handling pass and bench** (`tools/bench/handling.ts`: headless Rapier with `VehiclePhysics`, no rendering, all 18
+  models in about 5 s; `tests/vehicles_handling.test.ts` guards one model per class). Classes and 1974 target ranges
+  are in `src/vehicles/handlingClasses.ts`. Results are in `docs/vehicles_handling_bench.json`; shot: `handling_roll.jpg`
+  (rear view, steady 40 m circle at about 0.45 g).
+  - **Fixes:**
+    - Trucks were too stiff in roll (about 4°/g), so the truck default anti-roll went from 0.4 to 0.2.
+    - Box trucks and vans now roll 5 to 8°/g; the bus rolls 4.7°/g.
+    - Bench bug: holding a firm brake at a standstill selects reverse (by design). The bench settles on the handbrake instead.
+  - **Classes:**
+    - Land yacht: soft (9.7°/g roll, 4° brake dive), 0.68 g, with a 14% yaw overshoot on the Bancroft (float).
+    - Fleet cab: 6°/g roll.
+    - Police package: 3.6°/g roll, 0.76 g, 0–60 in 10.1 s.
+    - Compact: slow (13.9 s to 60) but light.
+    - Vans and heavy trucks: 0.5–0.65 g and never reach 60 mph in a quarter mile.
+  - **vs GTA V:** GTA V's cars grip about 1 g and do 0–60 in roughly 6–9 s. Ours are deliberately period-soft and slow
+    (brief: "soft 1970s handling"). The weight transfer (roll, dive, squat) is physical and reads on screen like GTA V's
+    exaggerated body motion.
+
+| Model | Class | 0–60 mph (s) | ¼ mile | 60–0 (m) | Dive / squat (°) | Skidpad (g) | Roll (°/g) | Yaw 90% (s) / overshoot |
+|---|---|---|---|---|---|---|---|---|
+| bancroft | landYacht | 11.8 | 18.7 s @ 75 mph | 55.4 | 4 / 1.9 | 0.68 | 9.7 | 0.28 / 14% |
+| bancroft_patrol | policePackage | 10.1 | 17.8 s @ 79 mph | 53.5 | 2.4 / 0.9 | 0.76 | 3.6 | 0.44 / 2% |
+| bancroft_cab | fleetSedan | 12 | 18.8 s @ 75 mph | 55.1 | 2.8 / 0.8 | 0.71 | 6.1 | 0.42 / 1% |
+| tiverton | landYacht | 11.2 | 18.5 s @ 77 mph | 55.5 | 4 / 2.1 | 0.67 | 9.6 | 0.38 / 4% |
+| ferris | compact | 13.9 | 19.9 s @ 64 mph | 55 | 2.6 / 1.1 | 0.71 | 5.8 | 0.34 / 2% |
+| homestead | landYacht | 12.7 | 19.2 s @ 73 mph | 55 | 3.9 / 2.1 | 0.69 | 9.6 | 0.33 / 5% |
+| fareway | fleetSedan | 12.6 | 19.1 s @ 73 mph | 55 | 2.6 / 0.9 | 0.7 | 6.3 | 0.39 / 2% |
+| ct40 | heavy | — | 29.1 s @ 44 mph | 48.3 | 0.4 / 0.3 | 0.5 | 4.7 | 0.55 / 2% |
+| b60 | van | 33.6 | 23.2 s @ 54 mph | 56.9 | 0.9 / 0.5 | 0.62 | 5 | 0.51 / 0% |
+| walkin | van | 31.5 | 22.3 s @ 57 mph | 52.7 | 1.6 / 0.9 | 0.63 | 5.6 | 0.38 / 1% |
+| b80 | heavy | — | 26.2 s @ 47 mph | 56.1 | 1.2 / 1 | 0.56 | 5.9 | 0.57 / 0% |
+| medic | van | 26.1 | 21.9 s @ 58 mph | 53.4 | 2.4 / 1.4 | 0.6 | 7.9 | 0.37 / 1% |
+| pumper | heavy | — | 26.1 s @ 48 mph | 60 | 1 / 0.7 | 0.57 | 5.4 | 0.49 / 0% |
+| ladder | heavy | — | 27.5 s @ 45 mph | 58 | 0.7 / 0.5 | 0.54 | 5.8 | 0.52 / 1% |
+| courier | van | 31.3 | 22.2 s @ 56 mph | 60.8 | 2.6 / 1.5 | 0.62 | 6.9 | 0.32 / 1% |
+| scoop | van | — | 23.6 s @ 54 mph | 53.7 | 2.3 / 1.2 | 0.58 | 7 | 0.39 / 1% |
+| van_coffee | van | — | 22.7 s @ 55 mph | 57 | 2.7 / 1.6 | 0.6 | 7.1 | 0.37 / 2% |
+| stakebed | van | 23.6 | 21.8 s @ 59 mph | 56.3 | 1 / 0.5 | 0.65 | 5 | 0.49 / 0% |
+- **Handling presets (user: GTA feel on a phone):**
+  - `arcade` is the default. It scales grip (tyres and brakes) and torque per class; springs, dampers and anti-roll
+    are untouched, so the float, lean and dive stay.
+  - `authentic` keeps the period numbers.
+  - API (exported for gameplay's tuning panel): `setHandlingPreset('arcade' | 'authentic')`,
+    `setClassScale(class, { grip, torque })`, `classScales()`. Cars retune on their next step.
+  - Arcade results (`docs/vehicles_handling_bench_arcade.json`):
+
+    | Class | 0–60 | Skidpad |
+    |---|---|---|
+    | Land yacht | 8.0–8.2 s | 0.80–0.82 g |
+    | Cab | 7.7–8 s | 0.83 g |
+    | Police | about 7 s | 0.92 g |
+    | Compact | about 9 s | 0.82 g |
+    | Trucks | 12–31 s | 0.62–0.75 g |
+
+    Land yachts still lean more than twice as much as the police car (9.7 against 3.7°/g). Tests cover both presets.
+
+    | Model | 0–60 mph (s) | ¼ mile | 60–0 (m) | Skidpad (g) | Roll (°/g) |
+    |---|---|---|---|---|---|
+    | bancroft | 8 | 16.4 s @ 86 mph | 47.2 | 0.81 | 9.7 |
+    | bancroft_patrol | 7.4 | 15.7 s @ 96 mph | 44.4 | 0.92 | 3.7 |
+    | bancroft_cab | 8 | 16.3 s @ 89 mph | 46.3 | 0.83 | 6.1 |
+    | tiverton | 8.2 | 16.5 s @ 88 mph | 47.2 | 0.8 | 9.7 |
+    | ferris | 8.9 | 17.3 s @ 82 mph | 47.1 | 0.82 | 5.9 |
+    | homestead | 8 | 16.4 s @ 85 mph | 46.9 | 0.82 | 9.7 |
+    | fareway | 7.7 | 16.2 s @ 88 mph | 46.1 | 0.83 | 6.4 |
+    | ct40 | — | 24.6 s @ 52 mph | 45.9 | 0.65 | 4.6 |
+    | b60 | 15 | 19.7 s @ 66 mph | 51.3 | 0.72 | 5.1 |
+    | walkin | 12.6 | 18.7 s @ 68 mph | 47.8 | 0.75 | 5.7 |
+    | b80 | 28.1 | 22.7 s @ 56 mph | 58.2 | 0.64 | 5.9 |
+    | medic | 11.6 | 18.4 s @ 70 mph | 49.2 | 0.73 | 7.9 |
+    | pumper | 25.4 | 22.4 s @ 57 mph | 57.6 | 0.65 | 5.4 |
+    | ladder | 31.6 | 23.6 s @ 54 mph | 62.9 | 0.62 | 5.8 |
+    | courier | 12.4 | 18.7 s @ 69 mph | 54.3 | 0.75 | 6.9 |
+    | scoop | 15.6 | 19.7 s @ 64 mph | 50.4 | 0.7 | 7.1 |
+    | van_coffee | 13.5 | 19 s @ 67 mph | 52.6 | 0.72 | 7.1 |
+    | stakebed | 11.9 | 18.6 s @ 70 mph | 50.8 | 0.72 | 5.1 |
+- **Re-badge from brands.json** (`src/vehicles/brands.ts` reads `content/brands.json`, with a fallback copy of the entries we use):
+  - **Cabs:** Checkmate Cab. A black chess-knight roundel (original drawing) on both front doors and no checkerboard
+    band. The Fareway is now the Checkmate Gambit.
+  - **Makers:** trucks and the bus are badged Ostrander.
+  - **Fleet liveries** are drawn only from brands.json:
+    - With bespoke art: Mercy's (red slab caps and an eight-point starburst), Confused Edison (a blue lightbulb with
+      a question mark), The Daily Ticker, Cola-Coma and Shafter Beer.
+    - With generic lettering: Seventh Avenue Carriers' Association, Moretti & Sons, Zissis Cold Storage, Kaplowitz
+      Hangers, Pinsky Bros., Dorfman Dye Works, Komodo Color and Western Reunion.
+    - Taglines are original.
+  - **New gas tanker** `tanker` (proposed class `tanker`): an elliptical barrel with domed heads, catwalk, rails,
+    manhole lids, ladder and hose boxes. Moribund Oil (a tired, wingless horse) or Ex-Oh Gas (oval sign) by seed.
+  - **Still outside brands.json:** the Calder motorcycles and Wexford bicycles. Narrative has been asked to register
+    names for them.
+- **Lights that light (VISUAL_BAR):**
+  - **Beacons:** emergency beacons borrow real lights from `CarLightPool`: a narrow red SpotLight that turns with the
+    beacon (about 78 rpm) and sweeps the street and walls, plus a soft point fill.
+    - Budget: 0 on low, 1 on medium, 2 on high, 3 on ultra. The nearest beacons get them.
+    - They also show by day at 30%.
+  - **Wet roads:** `setRoadWetness(w)` turns on reflection streaks. Each lit lamp facing the viewer leaves a long,
+    soft streak on the asphalt toward the camera: warm-white headlamps, dim-red tail lamps, bright-red brake lamps.
+    - Strength = wetness × night. Length grows with wetness (4 to 13 m).
+    - Shared materials, so one colour update per frame.
+  - **Shot:** `night_beacons_wet.jpg`.
+  - **Engine:** when the clustered lights land, the pool's spot and point lights become cluster entries. The
+    `LightCandidate` fields (head, rear, beacon) already describe each light.
+- **Static scenery car** (`factory.createStaticCar`) for interiors' lift: wheels on, hanging or off (bare drums),
+  hood open, seeded wear, plates and lettering, no physics. Shot: `static_lift.jpg`.
+- **Close-up tier (ultra quality; "raise the hero-car tier"):**
+  - **Textures:** 2048² CC0 maps replace the 512² ones (tyres, vinyl and seat grain, chrome wear, grime).
+  - **Flake:** a generated 2048² metallic-flake map, sampled unfiltered so it glitters rather than averaging out.
+  - **Meshes:** denser hero meshes (`heroSub` 2: about 93k against 55k triangles, 64-segment wheels, built in the
+    worker in about 240 ms). `setHeroDensity`, `textureTier()`.
+  - **Shot:** `closeup_tiers.jpg`, high against ultra.
+  - **Still to do:** interior geometry. The seats and dash are still boxy; the 2k maps sharpen the grain but not the
+    shapes. Modelled bench seats, a dash with gauges and a door card are the next close-up step.
+- **Makers from narrative** (brands.json @ 25a4fae6):
+  - Chrysalis on the Tiverton, plus the new **Chrysalis Butterfly** sedan: badge-engineered off the Bancroft body, as
+    period makers did, with a vertical-bar grille, dual rectangular lamps and its own palette. It takes 35% of the
+    sedan class.
+  - **Interstellar Harvester** on the medium and heavy trucks (B-60, stake bed, tanker, B-80, pumper, ladder).
+    Ostrander keeps the bus and light vans.
+  - **Harlan-Davies** on the Patrol 650, **Trumpet** on the Calder Twin 650, **Swindle** on the Wexford bicycle and trike.
+  - Livery taglines now come from brands.json's `livery` field (house copy). The earlier Shafter line, which echoed a
+    real slogan, is gone.
+- **Vehicle combat hooks (gameplay):**
+  - The `carContact` event (`CarContactEvent`) is emitted by the car that was hit, at most once per 0.6 s, for any
+    car-car contact including a glancing PIT. Fields: `{attacker, target, contact: 'rear_quarter' | 'rear' | 'side' |
+    'front', closing, angleDeg, targetSpeed}` → `g.carCollision`.
+  - Contact sampling now tracks the strongest vehicle contact separately from the ground and walls.
+  - Closing speeds use each car's velocity going into the step (`preVel`). Before, ram blame read velocities the
+    solver had already evened out.
+  - Test: a patrol car clips a sedan's right rear quarter, giving `rear_quarter`, 5.6 m/s closing, 10°, target at
+    8.7 m/s: a PIT by gameplay's thresholds.
+  - `vehicle.engineHit(damage, shooter)` takes gameplay's `engineHit` notice: radiator first (steam), then the
+    engine, which dies at zero.
+- **Oversight fixes (review of night_beacons_wet and closeup_tiers):**
+  - **Wet streaks are no longer uniform bars.**
+    - Shading: low-frequency dry patches cut them into segments, a shimmer scrolls with time, and a ripple runs
+      along the length.
+    - Shape: the width grows with distance and with a rougher (less wet) surface.
+    - Engine hook: `setWetMask((x, z) => wetness)`. With it, there is no streak where the lamp sits on a dry spot,
+      and each streak stops where the road dries. `setStreakWetBias()` tunes the procedural patches.
+    - The test lot's `setPuddles()` stands in for the engine's mask.
+  - **Wheel-arch chrome:** 40 samples and 8-sided tube on hero meshes (18 and 5 on LOD0); it was 8 samples and
+    3 sides, which showed facets.
+- **KTX2 (engine pipeline, docs/TEXTURES.md):**
+  - **Packing:** the six CC0 greyscale maps are packed two per texture (`rubber`, `leather`, `surface`) and encoded
+    with the engine's encoder into 512, 1K and 2K tiers in `public/vehicles/ktx2/` (17.9 MB on disk).
+  - **Memory:** about 5.3 MiB per pack on the GPU at 2K, so about 16 MiB for all three. The old path used 16 MiB per
+    map as uncompressed RGBA.
+  - **Loading:** `createVehicleFactory({ quality, renderer })` preloads them in `ready` through the engine's
+    `loadTexture`, found with `import.meta.glob`, so this branch builds without it. High and Ultra get 2K and
+    Medium 1K. Without the loader, the JPEG maps are used as before.
+  - **Flake map:** now one channel (R8), 4 MB instead of 16.
+  - **Not yet verified:** the KTX2 runtime path can't run on this branch (no loader or transcoder here). It needs a
+    check after the merge with the engine branch.
+- **Cabin for close-ups and the in-car camera** (hero mesh, about +7k triangles: 61.7k hero, 99.9k close-up tier):
+  - **Seats:** tuck-and-roll bench seats. Each place has overlapping, sunk rolls on the cushion (11) and the back,
+    with piping along the cushion's front edge and chrome side trims on the back.
+  - **Column:** a ball knob on the column shifter, and a P R N D 2 1 quadrant with a red pointer on the column.
+  - **Dash:** round chrome-ringed vents at both ends, an ashtray and a lighter. The three-spoke wheel and the dials
+    with needles were already there.
+  - **Door cards:** a chrome belt strip, pleated vinyl inserts, carpeted kick panels and map-pocket lips. They are
+    cut out with the doors and open with them.
+  - **Headliner:** lengthwise seams, a dome light, two padded sun visors, and a rear-view mirror on a stalk with a
+    silvered face and a day/night tab.
+  - **Bug fix:** the door cut now also splits at the glass-top height and the cabin-width line, which removes a
+    sawtooth along the top of the side glass.
+  - **Shot:** `cabin.jpg` (driver eye, through the open door, from the back seat, from the passenger seat). I couldn't
+    frame the mirror and visors in a clean shot; they are in the mesh.
+- **Cabin review fixes:**
+  - **Fill light:** a cabin fill on the interior and seat materials (emissive = albedo × fill, brighter toward window
+    height). `setGroundLightLevel` fades it at night, and `setCabinDaylight(0)` turns it off when the probes land.
+  - **Interior colours:** a seeded period vinyl colour per car (`Variant.interior`).
+    - Private cars: oxblood, tan, saddle, dark green, blue, black, parchment; 40% are matched to the paint.
+    - Cabs: black or tan. Police: grey or blue. Trucks: plain greys and browns.
+    - Dash, door cards and carpet take a darker shade of the seat colour.
+  - **Seat backs** (what rear passengers see): vertical pleats in two panels, top piping, and a grab strap with chrome
+    ends.
+  - **Steering wheel:** a rounder rim (14 × 64 segments), a chrome horn ring, and a round horn pad with a chrome edge.
+    The maker's emblem (initial and name, from the model's brand) is on a decal that turns with the wheel.
+  - **Dash:** a padded crash-pad roll and a cluster hood in the interior colour, a slotted defroster grille at the
+    windshield base, and a chrome-edged woodgrain strip on the passenger side.
+  - **Bug fix:** lettering painted on a door (cab roundel, fare card) now rides on the door when it opens. It used to
+    stay where the closed door was.
+  - **Shots:** `cabin.jpg` and `cabin_colours.jpg`.
+- **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
+  rack's string hangs slack until it is pulled taut.
+  - Shot: `doors.jpg` (two truck panels).
+  - Known: the cars' rear doors are short (0.4 m) because the door may not cross the rear arch.
+    Real rear doors wrap around the arch cut-out.
+
 ### vs GTA V / VI / RDR2 (vehicles)
 - **What the references do:**
   - GTA V player cars are high-poly hero meshes with full interiors and working gauges.

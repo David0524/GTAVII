@@ -15,6 +15,8 @@ import type { Kit } from '../../kit/Kit';
 import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
+import * as FS from './foreshadow';
+import { buildCorwinShaft } from './corwinShaft';
 
 /** The Empire Estate Building (content/landmarks.json name; world.json hero position) for the 11th-floor window. */
 const ESB = { x: -131.4, z: -861.1 };
@@ -30,7 +32,7 @@ export function genCorwin(c: GenCtx) {
   coreFacade(c, lobby, { ...L, fh: H }, NICOTINE, tint(M.chrome, '#8a7a5a'), M.woodDark, true);
   k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.hexWhite, '#c9bfa6'), wall: NICOTINE, ceiling: M.tin, wallZ1: HALL_WALL }, {}, { skip: ['z0', 'z1'] });
   // back wall left of the stair tower (the tower draws its own front)
-  k.wall(L.x0 - 0.15, zl, x0, zl, 0, H, HALL_WALL, 1);
+  k.wall(L.x0, zl, x0, zl, 0, H, HALL_WALL, 1, [{ s0: L.x0 - (x0 + 1.4), s1: L.x0 - (x0 + 0.45), y0: 0, y1: 2.1 }]);   // the basement door (M19: down to Gus, the pit)
   // Reference: Aberdeen Hotel lobby, 17 W 32nd St (Gottscho-Schleisner 1941, loc_gs_2018738643/-644), one block north.
   // Period grammar kept: desk as a recessed window in the side wall with pigeonholes behind, square columns down the room,
   // shallow bowl pendants, patterned carpet on a terrazzo border, sofas and lamp tables along the wall, framed pictures,
@@ -88,8 +90,10 @@ export function genCorwin(c: GenCtx) {
   // mailbox bank on the back wall with a wall clock above (Aberdeen), left of the elevator
   const ex = Math.max(x0 + 2.4, L.x0 - 1.6);
   P.mailboxes(k, { x: x0 + 0.3, z: zl - 0.02, yaw: 0 }, Math.max(4, Math.min(12, Math.floor((ex - x0 - 1.2) / 0.14))), 6);
+  { const cols = Math.max(4, Math.min(12, Math.floor((ex - x0 - 1.2) / 0.14))); FS.fsPostcard(k, x0 + 0.3 + 0.095 + (cols - 3) * 0.14, 1.04 + 4 * 0.16 + 0.02, zl - 0.025); }   // foreshadow: Hollis's postcard, box 11B
+  FS.fsDeskRequests(k, cx - 0.14, 1.06, (cz0 + cz1) / 2);   // foreshadow: the desk bell and the room list on the blotter
   P.wallClock(k, x0 + 0.3 + Math.min(1.0, (ex - x0 - 1.2) / 2), 2.75, zl - 0.02, 0, -1);
-  // elevator: brass gate look, floor dial, an OUT OF ORDER card (stairs carry the story until request 5 ships)
+  // elevator: brass gate look, floor dial; it works (engine Elevators.ts), serving the lobby, 9 and the top floor
   P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.1, 2.25, tint(M.chrome, '#7a6a42'));
   for (let q = 0; q < 9; q++) k.box(ex - 0.5 + q * 0.125, 0.05, zl - 0.09, ex - 0.49 + q * 0.125, 2.2, zl - 0.07, tint(M.chrome, '#7a6a42'), { occlude: false });
   k.box(ex - 0.15, 1.3, zl - 0.1, ex + 0.15, 1.5, zl - 0.095, M.sign, { occlude: false });
@@ -106,7 +110,6 @@ export function genCorwin(c: GenCtx) {
   };
   notice(cx - 0.155 - 0.004, 2.45, (cz0 + cz1) / 2, -1, 0, 0.3, 0.22, 'no_visitors');   // NO VISITORS AFTER 11 P.M. (text via narrative's prompt queue)
   notice(cx - 0.155 - 0.004, 0.75, cz0 + 0.6, -1, 0, 0.22, 0.28, 'rent_due');            // RENT DUE MONDAYS IN ADVANCE
-  notice(ex + 0.95, 1.5, zl - 0.03, 0, -1, 0.25, 0.32, 'elevator');                     // ELEVATOR OUT OF ORDER USE STAIRS
   for (let q = 0; q < 14; q++) { const bx = r.range(x0 + 0.8, cx - 0.8), bz = r.range(WALL_T + 0.8, zl - 0.8), br = r.range(0.015, 0.035); k.cyl(bx, 0.0136, bz, br, 0.001, M.black, 6); } // cigarette burns
   // dead potted palm by the door: brown fronds drooping over a cracked pot
   const px = x0 + 0.5, pz = WALL_T + 0.7;
@@ -117,15 +120,27 @@ export function genCorwin(c: GenCtx) {
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Corwin lobby');
   // --- the stair to every floor; floors 9 (index 8) and 11 (index 10) are open
   const top = L.floors - 1, nine = Math.min(8, top - 1);
-  const stairs = stairTower(c, L, lobby, [nine, top]);
+  const stairs = stairTower(c, L, lobby, [2, 4, nine, top]);   // 3 (index 2): the rent_day corridor; 5 (index 4): the condemned rear hall out of the machine room
+  // the elevator works (engine Elevators.ts): lobby, 9 and the top floor; doors on each served corridor's back wall
+  // M19 (narrative content/flags.json): Prentiss cuts the power; dead from M19 o1 until Teddy restores it in o2b. The stalled
+  // car hangs at 3 in the shaft (the shaft climb); the lobby shows the OUT OF ORDER card while dead (art slot below)
+  k.elevator('elevator', ex, zl + 0.75, [0, nine * L.fh, top * L.fh], { w: 1.4, d: 1.3, yaw: 0, labels: ['L', '9', `${L.floors}`], deadWhen: { all: ['flag.corwin_power_cut'], none: ['flag.corwin_power_restored'] }, deadY: 2 * L.fh - 2.4 });   // stalled between 2 and 3: its roof at the floor-3 sill
+  // M19 o2b: the basement, the shaft climb and the machine room (corwinShaft.ts)
+  buildCorwinShaft({ k, x0, zl, ex, fh: L.fh, roofY: L.floors * L.fh - 0.5, lobby, stairCellF5: stairs[4], towerDoorX: [L.x0 + 0.2, L.x0 + 1.1], uid: u.id });
+  k.use(lobby);
+  k.artSlot('notice', ex + 0.95, 1.5, zl - 0.03, 0.25, 0.32, 0, -1, 'elevator'); // ELEVATOR OUT OF ORDER USE STAIRS: shown only while deadWhen holds (UI/engine reads the mover state)
+  // rent_day foreshadow (narrative 2 Dec): rent notices (RENT DUE MONDAY, not eviction) slid under the doors along 3, one torn in half on the stair landing
+  corridor(c, L, stairs[2], 2, '3', [], false, (rooms, y0, cz0, cz1) => FS.fsRentNotices(k, rooms.filter((_, i) => i % 3 !== 1).map((q) => ({ x: q.door + r.range(-0.2, 0.2), z: q.front ? cz0 + 0.12 : cz1 - 0.12, yaw: r.range(-0.4, 0.4) })), y0));
+  k.use(stairs[2]); FS.fsRentTorn(k, L.x0 + 0.65, 2 * L.fh, L.zs + 0.35);
   corridor(c, L, stairs[nine], nine, '9', [{ label: '9F', open: true, dress: teddy }]);
   corridor(c, L, stairs[top], top, `${L.floors}`, [{ label: `${L.floors}04`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Odessa') }, { label: `${L.floors}12`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Hollis') }], true);
   k.use(lobby);
 }
 
-type Dress = (k: Kit, rc: [number, number, number, number], y0: number) => void;
+/** win: the room's window span in x and its sill y, and which wall it is on (z0 facade or z1 airshaft) */
+type Dress = (k: Kit, rc: [number, number, number, number], y0: number, win?: { x0: number; x1: number; sill: number; wall: 'z0' | 'z1' }) => void;
 /** SRO corridor on floor f off the stair door: rooms both sides, numbered; listed rooms open and dressed. */
-function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: number, f: number, floorLabel: string, open: { label: string; open: boolean; dress: Dress }[], bathAndView = false) {
+function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: number, f: number, floorLabel: string, open: { label: string; open: boolean; dress: Dress }[], bathAndView = false, extra?: (rooms: { door: number; front: boolean }[], y0: number, cz0: number, cz1: number) => void) {
   const { k, unit: u, r } = c;
   const y0 = f * L.fh, H = Math.min(3.0, L.fh - 0.25);
   const dx0 = L.x0 + 0.2;
@@ -135,6 +150,9 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   const cx0 = rc[0];
   const cell = k.cell(`floor${floorLabel}_corridor`, [cx0, y0, cz0, L.x1, y0 + H, cz1], f);
   k.portalRect(stairCell, cell, dx0, cz1, dx0 + 0.9, cz1, y0, y0 + 2.1);
+  // the elevator's doors on this floor (same x as the lobby's; the corridor's back wall is the lobby back-wall plane)
+  const exE = Math.max(PARTY + 2.4, L.x0 - 1.6);
+  k.at(y0, () => P.elevatorDoors(k, { x: exE, z: cz1 - 0.02, yaw: 0 }, 1.1, 2.25, tint(M.chrome, '#7a6a42')));
   // rooms in front (z < cz0) and behind (z > cz1, left of the stair tower), 3.0 m wide
   // the view window: back wall (local +z) when the tower lies more inward than sideways, else the corridor end wall
   const esbLx0 = (ESB.x - u.ox) * u.ux + (ESB.z - u.oz) * u.uz, esbLz0 = (ESB.x - u.ox) * u.nx + (ESB.z - u.oz) * u.nz;
@@ -152,7 +170,9 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   if (back[3] - back[1] > 2.4) for (let x = bx0; x + 2.9 <= bx1; x += 3.0) rooms.push({ label: `${floorLabel}${String(n++).padStart(2, '0')}`, rc: [x + 0.06, cz1, x + 3.0 - 0.06, back[3]], front: false, door: x + 1.0 });
   // assign the story labels: requested labels replace the generic ones (9F is a letter on the 9th floor)
   for (let q = 0; q < open.length && q < rooms.length; q++) {
-    const want = open[q].label; const at = /\d{2}$/.test(want) ? Math.min(rooms.length - 1, Math.max(0, parseInt(want.slice(-2), 10) - 1)) : Math.min(rooms.length - 1, 5);
+    // numbered labels take their number's slot; letter rooms (9F) are the cheap airshaft rooms at the back when there are any
+    const firstBack = rooms.findIndex((rm) => !rm.front);
+    const want = open[q].label; const at = /\d{2}$/.test(want) ? Math.min(rooms.length - 1, Math.max(0, parseInt(want.slice(-2), 10) - 1)) : firstBack >= 0 ? firstBack : Math.min(rooms.length - 1, 5);
     const free = (i: number) => !open.slice(0, q).some((o) => o.label === rooms[i].label);
     let i = at; while (!free(i) && i > 0) i--;
     rooms[i].label = want;
@@ -169,7 +189,7 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   const viewAtLeft = esbLx < 0;
   if (bathAndView && !viewBack) viewOps.push({ s0: 0.2, s1: 1.4, y0: y0 + 0.75, y1: y0 + 2.45 });
   // back-wall bay: a 1.5 m window in the corridor's back wall at the end nearest the tower
-  const bayX0 = bayAtLeft ? cx0 + 0.15 : L.x0 - 1.75, bayX1 = bayX0 + 1.5;
+  const bayX0 = bayAtLeft ? cx0 + 0.15 : Math.max(cx0 + 0.15, exE - 0.9 - 1.65), bayX1 = bayX0 + 1.5;   // clear of the elevator shaft (exE +- 0.85): the passage used to run through it
   if (viewBack) opsBack.push({ s0: L.x1 - bayX1, s1: L.x1 - bayX0, y0, y1: y0 + 2.45, depth: 0.12 });
   k.floor(cx0, cz0, L.x1, cz1, y0, tint(M.lino, '#6a5a44'));
   k.box(cx0, y0 - 0.25, cz0, L.x1, y0, cz1, M.concrete, { collide: true, faces: 0b000100 });
@@ -214,9 +234,23 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
     k.door(`${u.id}:room${q.label}`, hx, y0, hz, 0.9, 2.05, q.front ? Math.PI : 0, q.front ? -1 : -1, { locked: !isOpen, cellA: cell, cellB: -1, mat: tint(M.paintBrown, '#5a3a2a'), key: `key.corwin.${q.label}` });
     k.box(q.door - 0.1, y0 + 2.12, (q.front ? cz0 + 0.015 : cz1 - 0.015) - 0.005, q.door + 0.1, y0 + 2.22, (q.front ? cz0 + 0.015 : cz1 - 0.015) + 0.005, tint(M.chrome, '#b08a4a'), { occlude: false });
     if (!isOpen) continue;
-    const rcell = k.cell(`room_${q.label}`, [q.rc[0], y0, q.rc[1], q.rc[2], y0 + H, q.rc[3]], f);
-    const dz = q.front ? q.rc[3] : q.rc[1];
-    k.portalRect(cell, rcell, q.door - 0.45, dz, q.door + 0.45, dz, y0, y0 + 2.05);
+    // deep front strips (the Corwin's front zone runs ~10 m from facade to corridor): SRO rooms are about 3 x 3.8 m,
+    // so the room keeps the facade window and a 1 m private passage runs from the corridor door to it
+    let dz = q.front ? q.rc[3] : q.rc[1];
+    if (q.front && q.rc[3] - q.rc[1] > 4.6) {
+      const roomZ1 = q.rc[1] + 3.8, px0 = q.door - 0.5, px1 = q.door + 0.5;
+      const pcell = k.cell(`passage_${q.label}`, [px0, y0, roomZ1, px1, y0 + H, q.rc[3]], f);
+      k.room(px0, roomZ1, px1, q.rc[3], y0, y0 + H, { floor: tint(M.planksWorn, '#4a3424'), wall: NICOTINE, ceiling: M.ceilingPlaster }, {}, { skip: ['z0', 'z1'] });
+      k.portalRect(cell, pcell, q.door - 0.45, q.rc[3], q.door + 0.45, q.rc[3], y0, y0 + 2.05);
+      P.bareBulb(k, q.door, (roomZ1 + q.rc[3]) / 2, y0 + H, 0.5);
+      q.rc = [q.rc[0], q.rc[1], q.rc[2], roomZ1];
+      dz = roomZ1;
+      k.use(cell);
+      const rcell0 = k.cell(`room_${q.label}`, [q.rc[0], y0, q.rc[1], q.rc[2], y0 + H, q.rc[3]], f);
+      k.portalRect(pcell, rcell0, q.door - 0.45, dz, q.door + 0.45, dz, y0, y0 + 2.05);
+    }
+    const rcell = q.front && k.cells[k.cur]?.name === `room_${q.label}` ? k.cur : k.cell(`room_${q.label}`, [q.rc[0], y0, q.rc[1], q.rc[2], y0 + H, q.rc[3]], f);
+    if (dz === (q.front ? q.rc[3] : q.rc[1]) && !k.cells.some((cc) => cc.name === `passage_${q.label}`)) k.portalRect(cell, rcell, q.door - 0.45, dz, q.door + 0.45, dz, y0, y0 + 2.05);
     const roomOps = { s0: q.front ? q.door - 0.45 - q.rc[0] : q.rc[2] - (q.door + 0.45), s1: q.front ? q.door + 0.45 - q.rc[0] : q.rc[2] - (q.door - 0.45), y0, y1: y0 + 2.05 };
     const atFacade = q.front && q.rc[1] <= WALL_T + 0.3;
     const bw = bayWindowSpans(c, q.rc[0], q.rc[2])[0] ?? [q.rc[0] + 1.0, q.rc[0] + 2.0]; const [wy0, wy1] = floorWindowY(c, f);
@@ -229,11 +263,14 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
       const ops = q.front ? { z1: [{ ...roomOps, s0: q.rc[2] - (q.door + 0.45), s1: q.rc[2] - (q.door - 0.45) }], ...(atFacade ? { z0: [win] } : {}) } : { z0: [roomOps], z1: [{ s0: (q.rc[2] - q.rc[0]) - 2.0, s1: (q.rc[2] - q.rc[0]) - 1.0, y0: win.y0, y1: win.y1 }] };
       k.room(q.rc[0], q.rc[1], q.rc[2], q.rc[3], y0, y0 + H, { floor: tint(M.planksWorn, '#4a3424'), wall: r.pick([NICOTINE, tint(M.wallpaper, '#9a8460'), tint(M.plasterGreen, '#8a9070')]), ceiling: M.ceilingPlaster }, ops);
       if (atFacade) { k.portalRect(rcell, -1, q.rc[0] + win.s0, q.rc[1], q.rc[0] + win.s1, q.rc[1], win.y0, win.y1); k.box(q.rc[0] + win.s0, win.y0, q.rc[1] - 0.02, q.rc[0] + win.s1, win.y1, q.rc[1] - 0.01, M.glass, { glass: true, occlude: false }); }
-      story!.dress(k, q.rc, y0);
+      story!.dress(k, q.rc, y0, q.front ? (atFacade ? { x0: q.rc[0] + win.s0, x1: q.rc[0] + win.s1, sill: win.y0, wall: 'z0' } : undefined) : { x0: q.rc[2] - 2.0, x1: q.rc[2] - 1.0, sill: win.y0, wall: 'z1' });
     }
-    P.bareBulb(k, (q.rc[0] + q.rc[2]) / 2, (q.rc[1] + q.rc[3]) / 2, y0 + H, 1.0);
+    // the bathroom gets a porcelain ceiling fixture and a mirror sconce (white tile reads cold and bright, not murky)
+    if (q === bath) { P.globeLight(k, (q.rc[0] + q.rc[2]) / 2, (q.rc[1] + q.rc[3]) / 2, y0 + H, 2.4); k.light(q.rc[0] + 0.5, y0 + 1.9, q.rc[1] + 0.25, [1, 0.92, 0.8], 0.9, 'bulb'); }
+    else P.bareBulb(k, (q.rc[0] + q.rc[2]) / 2, (q.rc[1] + q.rc[3]) / 2, y0 + H, 1.35);
     k.use(cell);
   }
+  if (extra) { k.use(cell); extra(rooms, y0, cz0, cz1); }
   k.use(stairCell);
 }
 
@@ -263,7 +300,7 @@ function tenant(k: Kit, rc: [number, number, number, number], y0: number, who: s
 }
 
 /** Teddy Arce, room 9F (content/homes.json portrait; act 1 state). Eight by ten, window onto an airshaft. */
-function teddy(k: Kit, rc: [number, number, number, number], y0: number) {
+function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: { x0: number; x1: number; sill: number; wall: 'z0' | 'z1' }) {
   const [x0, z0, x1, z1] = rc;
   k.at(y0, () => P.bed(k, { x: x0 + 0.55, z: z0 + 0.25, yaw: 0 }, 0.95, Math.min(1.95, z1 - z0 - 1.3), tint(M.fabricOlive, '#5a5a3a')));
   // army footlocker as a table, with the nightstick inside (act 1)
@@ -281,8 +318,13 @@ function teddy(k: Kit, rc: [number, number, number, number], y0: number) {
   k.box(x1 - 0.045, y0 + 1.33, z1 - 1.12, x1 - 0.04, y0 + 1.43, z1 - 0.98, tint(M.paper, '#d8c86a'), { occlude: false });
   k.box(x0 + 0.02, y0 + 1.6, z0 + 1.2, x0 + 0.03, y0 + 1.66, z0 + 1.26, tint(M.chrome, '#b08a4a'), { occlude: false });
   // broken window AC with a towel in it, on the airshaft window sill
-  k.box(x1 - 2.0, y0 + 0.85, z1 - 0.3, x1 - 1.2, y0 + 1.25, z1 + 0.05, M.enamelCream, { collide: true });
-  k.box(x1 - 1.9, y0 + 1.1, z1 - 0.32, x1 - 1.3, y0 + 1.22, z1 - 0.28, tint(M.fabricRust, '#c9a24a'), { occlude: false });
+  if (win) {
+    const zw = win.wall === 'z0' ? z0 : z1, dir = win.wall === 'z0' ? 1 : -1, ax0 = win.x0 + 0.05, ax1 = Math.min(win.x1 - 0.05, ax0 + 0.8);
+    G.windowAC(k, ax0, ax1, win.sill, zw, M.enamelCream, dir);
+    // the Corwin's own broken vertical neon (HOT  CO WIN) just outside: red, blinking all night (content/homes.json)
+    if (win.wall === 'z0') k.light((win.x0 + win.x1) / 2 + 0.6, win.sill + 1.0, zw - dir * 0.6, [1, 0.22, 0.15], 0.9, 'neon', 2);
+    const tz = zw + dir * 0.37; k.box(ax0 + 0.1, win.sill + 0.25, Math.min(tz, tz + dir * 0.03), ax1 - 0.1, win.sill + 0.37, Math.max(tz, tz + dir * 0.03), tint(M.fabricRust, '#c9a24a'), { occlude: false }); // the towel
+  }
   // shelf: Carmen's tupperware (washed, never returned), hot plate and one pan
   k.box(x1 - 0.9, y0 + 0.9, z0 + 0.05, x1 - 0.05, y0 + 0.93, z0 + 0.4, M.woodDark);
   k.box(x1 - 0.8, y0 + 0.93, z0 + 0.1, x1 - 0.55, y0 + 1.0, z0 + 0.3, tint(M.enamelWhite, '#d8d0b0'));

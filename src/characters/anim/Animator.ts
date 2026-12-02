@@ -16,8 +16,11 @@ export interface Personality { stride: number; swing: number; bounce: number; sl
 interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string }
 
 /** Public action names → clips and layers. UAL clip names are accepted directly as well. */
+/** spine pitch-back per gait (radians, split over spine_01/02/03), calibrated with tools/characters/posture.ts */
+export const UPRIGHT = { walk: 0.25, jog: 0.62, sprint: 0.8 };
+
 export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; loop?: boolean }> = {
-  hail_cab: { clip: 'hail_cab', layer: 'upper' }, sit_stoop: { clip: 'sit_stoop', layer: 'full', loop: true }, climb_ledge: { clip: 'ClimbUp_1m', layer: 'full' }, roll: { clip: 'Roll', layer: 'full' },
+  hail_cab: { clip: 'hail_cab', layer: 'upper' }, toss_wrapper: { clip: 'toss_wrapper', layer: 'upper' }, eat: { clip: 'eat', layer: 'upper' }, shine_customer: { clip: 'shine_customer', layer: 'full', loop: true }, monte_shuffle: { clip: 'monte_shuffle', layer: 'upper', loop: true }, hit_head_upper: { clip: 'Hit_Head', layer: 'upper' }, hit_chest: { clip: 'Hit_Chest', layer: 'upper' }, hit_knockback: { clip: 'Hit_Knockback', layer: 'full' }, hit_back: { clip: 'hit_back', layer: 'upper' }, hit_arm_l: { clip: 'hit_arm_l', layer: 'upper' }, hit_arm_r: { clip: 'hit_arm_r', layer: 'upper' }, knee_drop_l: { clip: 'knee_drop_l', layer: 'full' }, knee_drop_r: { clip: 'knee_drop_r', layer: 'full' }, plead: { clip: 'plead', layer: 'full', loop: true }, crawl: { clip: 'crawl', layer: 'full', loop: true }, punch_light: { clip: 'Punch_Jab', layer: 'upper' }, punch_heavy: { clip: 'Punch_Cross', layer: 'upper' }, inspect: { clip: 'inspect', layer: 'full', loop: true }, shove: { clip: 'shove', layer: 'upper', loop: true }, exchange_details: { clip: 'exchange_details', layer: 'upper', loop: true }, play_cards: { clip: 'play_cards', layer: 'full', loop: true }, cooloff: { clip: 'cooloff', layer: 'full', loop: true }, slumped: { clip: 'slumped', layer: 'full', loop: true }, sweep: { clip: 'sweep', layer: 'full', loop: true }, drunk_sway: { clip: 'drunk_sway', layer: 'upper', loop: true }, check_watch: { clip: 'cs.m01.teddy_check_watch', layer: 'upper' }, wave: { clip: 'cs.m01.mayhew_wave', layer: 'upper' }, reload: { clip: 'Pistol_Reload', layer: 'upper' }, shoot: { clip: 'Pistol_Shoot', layer: 'upper' }, sit_stoop: { clip: 'sit_stoop', layer: 'full', loop: true }, climb_ledge: { clip: 'ClimbUp_1m', layer: 'full' }, roll: { clip: 'Roll', layer: 'full' },
   vault: { clip: 'vault', layer: 'full' }, vault_turnstile: { clip: 'vault', layer: 'full' }, climb: { clip: 'climb', layer: 'full' }, fence: { clip: 'fence', layer: 'full' },
   ladder: { clip: 'ladder', layer: 'full', loop: true }, ladder_pull: { clip: 'ladder_pull', layer: 'full' }, hang: { clip: 'hang', layer: 'full', loop: true },
   drop_land: { clip: 'drop_land', layer: 'full' }, drop_roll: { clip: 'Roll', layer: 'full' }, roof_jump: { clip: 'roof_jump', layer: 'full' },
@@ -31,7 +34,7 @@ export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; lo
   nod: { clip: 'Yes', layer: 'upper' }, shake_head: { clip: 'Idle_No_Loop', layer: 'upper' }, fold_arms: { clip: 'Idle_FoldArms_Loop', layer: 'upper', loop: true },
   drink: { clip: 'Consume', layer: 'upper' }, push_cart: { clip: 'Push_Loop', layer: 'full', loop: true }, carry: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true },
   drive: { clip: 'Driving_Loop', layer: 'full', loop: true }, kneel_fix: { clip: 'Fixing_Kneeling', layer: 'full', loop: true }, throw: { clip: 'OverhandThrow', layer: 'upper' },
-  wave_off: { clip: 'wave_off', layer: 'upper', loop: true }, wave_off_bullhorn: { clip: 'wave_off_bullhorn', layer: 'upper', loop: true },
+  wave_off: { clip: 'wave_off', layer: 'upper', loop: true }, hands_up: { clip: 'hands_up', layer: 'upper', loop: true }, flag_down: { clip: 'flag_down', layer: 'upper', loop: true }, block_impact: { clip: 'block_impact', layer: 'upper' }, wave_off_bullhorn: { clip: 'wave_off_bullhorn', layer: 'upper', loop: true },
   // street vendors (sim triggers: docs/SIM_PROGRESS.md "Street vendors")
   vendor_serve: { clip: 'vendor_serve', layer: 'upper' }, vendor_call: { clip: 'vendor_call', layer: 'upper' }, vendor_shout: { clip: 'vendor_shout', layer: 'upper' },
   duck_cart: { clip: 'duck_cart', layer: 'full', loop: true }, right_cart: { clip: 'right_cart', layer: 'full' }, shine_shoes: { clip: 'shine_shoes', layer: 'full', loop: true },
@@ -55,6 +58,11 @@ export class Animator {
   private lib: AnimLibrary;
   private c: Record<string, number> = {};
   private upperMask = new Uint8Array(NUM_JOINTS);
+  /** weapon state, driven by Character: ready (drawn), aim, pitch (-1 down .. 1 up), long gun */
+  readonly gun = { ready: false, aim: false, pitch: 0, long: false, readyW: 0, aimW: 0 };
+  private gunBuf = new Pose();
+  /** the pistol clips' upper body without the lower spine (their spine leans the torso far back) */
+  private gunMask = new Uint8Array(NUM_JOINTS);
   /** Rest pelvis offset from the root (character metres). */
   private restPelvis: [number, number, number];
   private pelvisScale: number;
@@ -107,6 +115,14 @@ export class Animator {
   }
   /** Lean (radians) applied by the procedural layer, exposed for IK/debug. */
   lean = { pitch: 0, roll: 0 };
+  /** gait weights for the upright-locomotion correction (set each update), and its strength (1 = calibrated; 0 = the raw clips) */
+  private uprightW = { walk: 0, jog: 0, sprint: 0 };
+  locoUpright = 1;
+  /** 0..1: drunk (Character.setDrunk): a slow lateral roll and stagger on top of the lean */
+  drunk = 0;
+  /** Character.setLimp: injured leg and severity 0..1 */
+  limp: { side: 'l' | 'r'; amount: number } | null = null;
+  private limpW = 0;
   /** Stair gait (-1 down .. +1 up, set by the character from step cadence): higher knee lift on the swing leg, a forward lean going up. */
   stair = 0;
   /** Contact state per foot (true = planted) for foot locking. */
@@ -117,7 +133,9 @@ export class Animator {
     this.pelvisScale = restPelvis[1] / lib.restPelvisHeight;
 
     for (const n of ['Walk_Loop', 'Walk_Formal_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Crouch_Fwd_Loop', 'Crouch_Idle_Loop', 'Jump_Loop', 'idle_relaxed', 'idle_heat', 'idle_pockets', 'idle_hands_behind', 'strafe_l', 'turn_step']) this.c[n] = lib.get(n);
+    for (const n of ['Pistol_Idle_Loop', 'Pistol_Aim_Neutral', 'Pistol_Aim_Up', 'Pistol_Aim_Down']) this.c[n] = lib.byName.get(n) ?? -1;
     for (const n of MASKS.upper) this.upperMask[JI[n]] = 255;
+    for (const n of MASKS.upper) if (n !== 'spine_01' && n !== 'spine_02') this.gunMask[JI[n]] = 255;
     this.idleClip = p.heat > 0.7 && p.age > 30 ? this.c.idle_heat : this.c.idle_relaxed;
     clearAcc(this.neutral); this.lib.accumulate(this.c.idle_relaxed, 0, 1, this.neutral); normalizePose(this.neutral);
     this.time = Math.random() * 10;
@@ -158,6 +176,8 @@ export class Animator {
     });
   }
   stop(layer?: 'full' | 'upper') { for (const a of this.actions) if (!layer || a.layer === layer) { a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; } }
+  /** the action currently playing (fading in or held) on a layer, or null */
+  playing(layer: 'full' | 'upper') { for (let i = this.actions.length - 1; i >= 0; i--) { const a = this.actions[i]; if (a.layer === layer && a.target > 0) return a.name; } return null; }
   get busy() { return this.actions.some((a) => a.target > 0 && a.layer === 'full'); }
 
   drainEvents(): AnimEvent[] { const e = this.events; this.events = []; return e; }
@@ -174,6 +194,7 @@ export class Animator {
     const wRun = sm(2.0, 2.7, fwdAbs), wSprint = sm(5.0, 6.0, fwdAbs);
     const wWalk = 1 - wRun;
     const wJog = wRun * (1 - wSprint);
+    this.uprightW = { walk: moveW * wWalk * (crouch ? 0 : 1), jog: moveW * wJog * (crouch ? 0 : 1), sprint: moveW * wSprint * (crouch ? 0 : 1) };
     // cadence (cycles/s) from human gait data: walking ≈ 0.55 + 0.27 v, running ≈ 1.25 + 0.04 v
     const cps = Math.max(0.35, (wWalk * (0.55 + 0.27 * fwdAbs) + wRun * (1.25 + 0.04 * fwdAbs)) * (crouch ? 0.8 : 1) / Math.sqrt(this.pelvisScale) / this.p.stride);
     const dir = fwd >= -0.05 ? 1 : -1;
@@ -256,6 +277,25 @@ export class Animator {
     }
     this.actions = this.actions.filter((a) => !(a.done && a.w < 0.01));
 
+    // --- weapon (Character.setWeapon / setAim): handguns hold the pistol idle as low-ready and the
+    // three pistol aim clips blended by pitch when aiming; long guns are posed by Character (IK), so
+    // only the arms' base comes from here. Upper body only; legs keep walking.
+    const gn = this.gun;
+    gn.readyW += ((gn.ready ? 1 : 0) - gn.readyW) * Math.min(1, dt * 10);
+    gn.aimW += ((gn.aim ? 1 : 0) - gn.aimW) * Math.min(1, dt * 14);
+    if (this.c.Pistol_Idle_Loop >= 0 && gn.readyW > 0.01 && !gn.long) {
+      blendInto(out, this.sampleAbs(this.c.Pistol_Idle_Loop, this.time), gn.readyW * (1 - gn.aimW), this.gunMask);
+    }
+    if (this.c.Pistol_Aim_Neutral >= 0 && gn.aimW > 0.01) {
+      const p = this.gunBuf, pt = Math.max(-1, Math.min(1, gn.pitch));
+      clearAcc(p);
+      const other = pt < 0 ? this.c.Pistol_Aim_Down : this.c.Pistol_Aim_Up, wo = Math.abs(pt);
+      lib.accumulate(this.c.Pistol_Aim_Neutral, 0.2, 1 - wo, p);
+      if (wo > 0.001) lib.accumulate(other, 0.2, wo, p);
+      normalizePose(p);
+      blendInto(out, p, gn.aimW, this.gunMask);
+    }
+
     // --- hands: the stock clips clench fists; hold relaxed or gripping hands instead, except
     // where an action shapes the hand itself (hailing, waving off, arguing, talking)
     const handFree = this.actions.some((a) => a.w > 0.05 && /hail|wave|argue|talk|throw|punch/i.test(a.name));
@@ -270,9 +310,15 @@ export class Animator {
     const targetRoll = Math.max(-0.25, Math.min(0.25, -this.lateralAcc * 0.03));
     this.lean.pitch += (targetPitch - this.lean.pitch) * Math.min(1, dt * 6);
     this.lean.roll += (targetRoll - this.lean.roll) * Math.min(1, dt * 6);
-    rotLocal(out, JI.spine_01, this.lean.pitch * 0.5 + slump * 0.3, 0, this.lean.roll * 0.5);
-    rotLocal(out, JI.spine_02, this.lean.pitch * 0.3 + slump * 0.3, 0, this.lean.roll * 0.3);
-    rotLocal(out, JI.spine_03, breathe + slump * 0.3, 0, 0);
+    const dr = this.drunk ? this.drunk * (Math.sin(this.time * 2.1) * 0.14 + Math.sin(this.time * 0.73) * 0.08) : 0;
+    // upright locomotion: retargeted onto our proportions (a relatively longer pelvis segment carries the
+    // clips' pelvis tilt further), the Quaternius walk/jog/sprint stooped the trunk 11-15 degrees past the
+    // source's own lean (tools/characters/posture.ts). Pitch the spine back by gait, toward an upright
+    // GTA/RDR2-style walk (~6 deg trunk lean), jog (~12) and sprint (~18).
+    const up = this.locoUpright * (this.uprightW.walk * UPRIGHT.walk + this.uprightW.jog * UPRIGHT.jog + this.uprightW.sprint * UPRIGHT.sprint);
+    rotLocal(out, JI.spine_01, this.lean.pitch * 0.5 + slump * 0.3 + this.drunk * 0.06 - up * 0.4, 0, this.lean.roll * 0.5 + dr);
+    rotLocal(out, JI.spine_02, this.lean.pitch * 0.3 + slump * 0.3 - up * 0.35, 0, this.lean.roll * 0.3);
+    rotLocal(out, JI.spine_03, breathe + slump * 0.3 - up * 0.25, 0, 0);
     rotLocal(out, JI.neck_01, slump * 0.4 - this.lean.pitch * 0.4, 0, -this.lean.roll * 0.3);
     rotLocal(out, JI.clavicle_l, breathe * 0.5, 0, -slump * 0.1); rotLocal(out, JI.clavicle_r, breathe * 0.5, 0, slump * 0.1);
     // stair gait: the swing leg lifts higher (more going up), the torso leans into the climb
@@ -284,6 +330,14 @@ export class Animator {
         rotLocal(out, side === 'l' ? JI.calf_l : JI.calf_r, 0.55 * up + 0.22 * down, 0, 0);
       }
       rotLocal(out, JI.spine_01, 0.07 * up - 0.03 * down, 0, 0);
+    }
+    // limp (Character.setLimp): on the injured leg's stance the hip drops and the torso leans over it
+    if (this.limp && this.grounded && moveW > 0.2) {
+      const sd = this.limp.side, w = (this.planted[sd] ? 1 : 0), k = this.limp.amount * moveW;
+      this.limpW += (w - this.limpW) * Math.min(1, dt * 12);
+      out.pelvis[1] -= 0.028 * k * this.limpW;
+      rotLocal(out, JI.spine_01, 0.04 * k * this.limpW, 0, (sd === 'l' ? 1 : -1) * 0.1 * k * this.limpW);
+      rotLocal(out, JI.neck_01, 0, 0, (sd === 'l' ? -1 : 1) * 0.05 * k * this.limpW);
     }
     const g = this.p.girth ?? 0;
     if (g) { rotLocal(out, JI.upperarm_l, 0, 0, g); rotLocal(out, JI.upperarm_r, 0, 0, -g); }

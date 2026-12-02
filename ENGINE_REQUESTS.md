@@ -1,0 +1,269 @@
+# ENGINE_REQUESTS
+
+Requests from workstreams to the engine session. Answers go in `ENGINE_RESPONSES.md` on the
+engine branch. Format: `## From <team>: N. Title` with what, why and the fallback we use until it ships.
+
+## From audio: 1. Wire the AudioSystem into the game loop
+- **What:** in `src/main.ts` (engine-owned), construct `new AudioSystem({ quality: quality.name })`
+  from `src/audio/index.ts`; after `world.load()`, call `audio.load({ streets })` (it reads the chunk
+  files itself unless you pass parsed `ChunkData[]` as `chunks`); every frame call
+  `audio.update(dt, { position, forward, up, velocity })` from the camera (velocity = camera
+  position delta / dt, used for Doppler). `unlock()` arms itself on the first user gesture, but please
+  also call it from your own "tap to start"/first-input handler. Pause menu: `audio.suspend()` /
+  `audio.resume()`. Backgrounding, bfcache and iOS interruptions are handled inside.
+- **Why:** the brief's integration contract; the engine owns `main.ts`.
+- **Fallback:** the `?audio=1` test scene (one guarded line in `main.ts`, already on my branch).
+
+## From audio: 2. Audio settings keys in `src/settings/Settings.ts`
+- **What:** add `volMaster`, `volAmbience`, `volSfx`, `volDialogue`, `volRadio`, `volUi` (0..1,
+  default 1; the engine applies a squared taper internally), `loudnessProfile: 'mobile' | 'homeTheatre'`
+  (default `'mobile'`; -16 vs -23 LUFS), `audioIgnoreSilentSwitch: boolean` (default `false`; iOS only:
+  when true the game plays even with the ring/silent switch on), and `radioSubtitles: boolean`
+  (default `false`). Map them to `setBusVolume(bus, v)`, `setLoudnessProfile(p)`,
+  `setIgnoreSilentSwitch(on)` via `settings.subscribe`.
+- **Why:** user volumes per bus are in the brief; loudness profile and silent-switch behaviour are
+  user choices, not mine.
+- **Fallback:** all buses at 1, mobile profile, silent switch respected.
+
+## From audio: 3. World state feeds
+- **What:** call `setClock(minutes, date)` from the world clock (N1), `setWeather(w)` from weather,
+  `setPower(area, state)` from N2, and `setInterior(kind | null)` on interior enter/exit (the
+  narrative `kind`s: diner, sro, bar, precinct, loft, cinema, shop; plus subway, stairwell).
+  For the Interiors stream's `inside(x, y, z) -> { kind, roomVolume }`: call
+  `setInterior(kind, { blend, roomVolume })` every frame near a door, where `blend` goes 0 → 1 as the
+  player passes through the doorway (street sound filtered through the door, then fading; room
+  tone and reverb fade in); `rooftop` is treated as open air (no muffling).
+  `setPower` takes `'all'`, a district id (`garment`, `fur`, `flower`, `eighth`, `deuce`, `herald`)
+  or `'x,z,radius'`. If you'd rather pass your N2 area object (`{ blocks }`, `{ at, radius }`,
+  `{ district }`) I'll accept it as-is; tell me which.
+- **Why:** ambience, AC units, neon and signal relays, subway service and the city hum all follow
+  these.
+- **Fallback:** the clock stays at 17:30 on 1974-06-21, clear weather, power on, outdoors.
+
+## From audio: 4. Lightning is audio-led: please flash the sky on `audio.on('lightning')`
+- **What:** in rain the audio system schedules thunder and first emits
+  `'lightning' { distance, delay, near }`; thunder arrives `delay` seconds later (distance/343).
+  Please flash the sky/clouds on that event (visual equivalent, per the never-audio-only rule).
+  If you would rather own lightning, call `audio.play('thunder', at, { near })` instead and I'll
+  turn the internal scheduler off.
+- **Fallback:** thunder without a flash (ambience only, carries no information).
+
+## From audio: 5. Subtitle channels in the UI
+- **What:** `audio.dialogue.on('subtitle', e)` gives `{ id, speaker, text, duration, channel, overheard?, at? }`
+  with `channel` = `scene | ambient | radio | phone`; `audio.dialogue.on('subtitleEnd', e)` gives
+  `{ id, cut, text? }` where `cut: true` means the overheard line was cut as the player walked away
+  (render the trailing "…", N3). `audio.on('radioSubtitle', e)` carries DJ/news lines for the car
+  radio (behind `radioSubtitles`). `dialogue.play()` resolves only after the line has been on screen
+  for its reading time (~15 chars/s, never under 1.2 s).
+- **Why:** N3 and the narrative rule that nothing is audio-only.
+- **Fallback:** the test scene draws its own subtitles.
+
+## From audio: 6. Content paths for dialogue and radio
+- **What:** I fetch dialogue from `${BASE_URL}content/dialogue/<script>.json` (the narrative format)
+  and will read station definitions from `${BASE_URL}content/radio/stations.json` (schema in
+  `src/audio/radio/stations.ts`). Please serve `content/` at that path (copy to `public/` at build
+  time), or tell me to take scripts through `audio.dialogue.registerScript(json)` from your loader.
+- **Fallback:** a missing line plays as `[missing line script/id]` (subtitle shows it), and the four
+  PLACEHOLDER stations run.
+
+## From audio: 7. Forward to vehicles: rpm, load and event payloads
+- **What:** `attachVehicle({ id, rpm, load, position, speed?, velocity?, on? }, profile)`: please
+  have `Vehicle` expose `rpm` (engine rev/min) and `load` (0..1 throttle-ish) getters, and give
+  `skid` events `{ intensity 0..1, speed m/s, position: [x,y,z] }` and `impact` events
+  `{ impulse N·s, speed m/s, position }`. Profiles: `v8_big`, `v8_small`, `i6_worn`, `i4_compact`,
+  `diesel_bus`, `diesel_truck`, `v8_truck` (or pass a vehicle class and I map it).
+- **Fallback:** I estimate rpm/load from speed through a 3-speed automatic model (the same one used
+  for AI traffic), and impacts from a default impulse.
+
+## From audio: 8. Forward to sim: event payloads
+- **What:** I consume `honk { vehicleId, x, y, z, duration? }`, `collision { x, y, z, impulse?, a?, b? }`,
+  `nearMiss { x, y, z, a? }`, `hail { x, y, z, pedId? }`. Optional, nice to have:
+  `signal { x, z, group, phase }` on phase changes (relay clicks in the controller cabinets) and the
+  `busStop` state on buses (door hiss) — the latter already matches the contract's `state`.
+- **Fallback:** fields are parsed defensively; relay clicks run on my own 90 s cycle per signal POI.
+
+## From audio: 9. Forward to characters: footstep event shape
+- **What:** animation `footstep` events as `{ position: [x,y,z], surface?, intensity 0..1, run?, who }`
+  (`who: 'player'` or the character id) — passed to `audio.footstep(e)`. Surface is optional:
+  I derive grating/asphalt/concrete/park/interior from the world when it's absent. For lip-sync,
+  I can publish per-line syllable timings from the placeholder voice (and amplitude envelopes once
+  real voice files exist) if that helps; say which.
+- **Fallback:** procedural steps for the nearest pedestrians from their sim speed; none for the
+  player until the event exists.
+
+## From audio: 10. Data bug: modern OSM part heights on 1974 stand-ins (Eighth Ave, 40th–42nd)
+- **What:** chunk buildings with `flags = StandIn | OsmPart` carry modern tower heights on
+  period stand-ins: ids 3171–3174 (year 1883, 8 floors, 227–319 m) at about (-835, -1450), the east
+  side of Eighth Ave at W 40th–41st, which is the 2007 tower's parts; and 4258/4259 (1932, 2 floors,
+  157–168 m) and 4262 (1904, 4 floors, 183 m) around W 42nd. Probably the OSM `building:part`
+  replacement runs after the post-1974 stand-in substitution, so parts of a removed tower survive.
+- **Why:** visible skyline anachronism; for audio, the canyon measurement there sees 230–320 m
+  walls, so Eighth Ave at 41st gets far too much reflection energy.
+- **Fallback:** none on my side (I use the chunk data as-is). Found by the canyon ray debug view
+  in `?audio=1`.
+
+## From audio: 11. Build step for rendered speech (user approved build-time rendering, 2026-11-26)
+- **What:** in the deploy build, run `npm run audio:voices:build` before `vite build`, with the
+  narrative `content/` present at `public/content` (copy it in first).
+  - No system packages: eSpeak NG is the npm WASM build and ffmpeg is `ffmpeg-static`, both
+    devDependencies, GPL-3.0, build-time only, never bundled (verified against the production bundle).
+  - **Cache:** renders are keyed by hash(speaker|emotion|text|voice) in `node_modules/.cache/t74-voices/`,
+    which Vercel's build cache restores between builds, so a typical build only renders changed lines;
+    the step then copies the current lines into `public/audio/voice/` (ignored by git).
+  - **Never fails the build** (`--soft`): if content is missing, the WASM or ffmpeg can't load, or a line
+    fails, it logs a warning and exits 0; anything not rendered plays the placeholder voice.
+  - Measured (4 cores, CPU-only): cold cache 223 s; warm cache after a fresh checkout 1 s; missing
+    content exits 0 with a warning.
+    Deployed output 38 MB (Opus + AAC), fetched per line on demand.
+- **Why:** keeps ~35 MB per narrative revision out of git, keeps GPL code out of the shipped game, and
+  keeps preview deploys fast across branches.
+- **Fallback:** without renders, lines play the formant placeholder voice with correct subtitle timing.
+
+## From audio: 12. Street vendors: just bind the sim (updated after sim fb337dc)
+- **What:** nothing vendor-specific for most vendors. `audio.bindSim(sim)` (request 1) now also listens to the
+  sim's vendor events and reads `sim.vendorViews`:
+  - lifecycle and position: vendorSpawned, vendorOpened, vendorGone, and pushed carts from the views;
+  - calls: vendorCall, vendorShout, monteScatter;
+  - sales: vendorServed, vendorAct serve;
+  - knock-overs: vendorAct right_cart, which is the sim's answer to the `cartOverturned` notice;
+  - reactions: vendorCower, vendorFled, vendorRecovered.
+- Also from the bound sim: pedBumped, pedGotUp, litter (sidewalk reactions); nothing to wire.
+- **Two optional extras:**
+  - Physics: when a cart tips, call `audio.vendor` handles' `knockOver(impulse)` for impulse-scaled crashes. A duplicate within 2 s of the sim's report is ignored.
+  - Ice-cream truck: the sim doesn't own it. Use `const h = audio.vendor(id, 'ice_cream_truck', at)` with `h.move(at, speed)` and `h.remove()`.
+- **Why:** audio can't see vendors otherwise. Cost: ≤3 looping voices near the listener; `vendor_corner` scene
+  update p95 0.8 ms on High.
+- **Fallback:** without a bound sim, no vendor audio (nothing breaks).
+
+## From audio: 13. Forward gunfire from gameplay (combat)
+- **Update (2026-12-02):** no per-shot calls are needed any more. `audio.bindGameplay(gameplay)` (request 14) also listens to gameplay's `shot`, `impact` and `hit`. Per-weapon sounds come from gameplay's weapon ids. Bullet cracks, whizzes, casings and interior/exterior handling all run inside audio; pass `indoors` on `shot` if gameplay knows the shooter is inside.
+- **What:** the gameplay/combat code calls audio directly. One call per round:
+  - `audio.gunshot([x, y, z], tier)` at the muzzle. `tier` is 'cheap' | 'service' | 'magnum' | 'shotgun' | 'auto'. Pass `{ indoors: true }` when the shooter is inside.
+  - `audio.bulletPass(muzzle, hitPoint)` for each round's flight.
+  - `audio.bulletImpact(hitPoint, material)`, where material is 'brick' | 'concrete' | 'metal' | 'car' | 'wood' | 'glass' | 'dirt'.
+  - `audio.gunFoley('pump' | 'dry' | 'reload', at)` on those animations.
+- **Why:** audio can't see weapons. Travel time, canyon echoes, the HDR duck and the whiz test all run inside audio.
+- **Also, for sim:** forward the same shots to `sim.emit({ type: 'gunfire', x, z })` as today. Vendors and peds react through the sim, and audio voices those reactions from the sim's events.
+- **Cost:** a shot is 1 voice plus up to 8 echoes (High) or 4 (Low). Measured on the `shootout_8th` scene: p95 0.6 ms on High, voice cap held.
+- **Fallback:** no calls means no gunfire audio.
+
+## From audio: 14. Police dispatch: bind gameplay's emitter, and use audio's place names
+- **What:**
+  - Call `audio.bindGameplay(gameplay)` once. Audio listens to `radio`, `police`, `copKilled` and `reportFiled`, and runs the scanner itself.
+  - Set `policeSys.placeName = (x, z) => audio.placeName(x, z)` ("West 31st and 8th", from the map's real intersections).
+  - Show `audio.on('dispatch', e)` as subtitles. The payload is `{text, speaker: 'Central' | 'Car N', duration, urgent}`.
+- **Why:**
+  - Dispatch is stitched from build-time voice fragments.
+  - Radio text that uses audio's place names stays inside the rendered vocabulary.
+  - Anything outside the vocabulary is garbled on air, but stays readable in the subtitle.
+- **Build:** nothing new. The fragments render in `npm run audio:voices:build` (request 11). The deploy grows from 31 to 50 MB of fetched-on-demand speech, about 3,600 fragments.
+- **Heat:** audio reads the tier from `reportFiled.severity`. If gameplay adds an explicit `heat` event `{tier}`, call `audio.setHeat(tier)`.
+- **Fallback:**
+  - Without the binding, no scanner plays.
+  - Without renders, every word garbles, but the subtitles still work.
+
+## From audio: 15. Side-quest state for foreshadowing
+- **What:** gameplay (or whoever tracks side quests) calls `audio.questState(questId, state)`:
+  - `'discovered'` when the player first meets the quest;
+  - `'after'` when it resolves.
+  - Quest ids are as in content/foreshadow.json (`mission.side_*`).
+- **Why:** audio plays narrative's overheard foreshadowing near each quest's place before discovery, and the after-lines once it resolves.
+- **Fallback:** without calls, every quest counts as 'before'. The lines keep playing (with 5-minute cooldowns) even after the player has met the quest.
+
+
+
+## From interiors: 12. Below-grade interiors: subway stations, the 33rd St passage, cellars
+The subway (Herald Square mezzanine and platforms, the old 33rd Street passage, the Penn Station IND platform), the Arden boiler-room cellar and the Corwin elevator pit (M19) all sit below street level. Interiors can build the geometry and colliders down to about −12 m, but the world ground and terrain colliders at street level block the way down.
+Needed from the engine:
+1. **Ground cut-outs:** a list of polygons (world x/z) where the street or sidewalk ground mesh and its collider are removed. Interiors would publish them per chunk beside the traversal files (`public/data/interiors/below/<i>_<j>.json`). Typical cases: subway stairwells (about 1.6 × 4 m, with a railing kerb), sidewalk cellar doors, building basements (inside footprints, which have no ground collider today).
+2. **Subway stair entrances:** the engine owns the street-level stair kiosk and railings (exterior geometry, the green globe lamps); interiors own everything below the first landing.
+3. **Rendering below grade:** the sky and sun are off when the camera is in a below-grade cell. Interiors already flag such cells; a flag `underground: true` on CellOut is proposed.
+Until this lands, below-grade interiors are built and testable in the `?interiors=1` gallery but not reachable in the game. The Arden boiler room was moved to grade for this reason.
+
+## From interiors: 13. Light records for the PBR/probe foundation (addendum to request 9, 2026-12-02)
+Oversight asked that interiors use the engine's probe and lightmap path, not a parallel one. Until request 9 lands, interiors keep baking into vertex light. The records are already in the shape the foundation will consume, so the switch is a consumer change, not a data change:
+- `BuiltInterior.lights[]` (`LightOut`): per-cell x, y, z, colour, intensity, kind and flicker.
+- **New kind `shade`:** an enamel or steel shade over a bulb. It is a downward spot, full intensity within about 23°, cut off at about 45°, with a 3% spill outside. It is used by `pendant()` and `workLight()`.
+  - These are the natural candidates for the "2 shadowed per cell" budget.
+  - `tube` is a 1.2 m linear fluorescent, `neon` is omnidirectional with little reach, and `bulb` is a bare or opal source that throws more down than up.
+  - Window portals (`PortalOut` with b = -1) carry the glazed opening for sun and sky.
+- **New `BuiltInterior.haze`:** smoke or dust density per metre of view distance (the Arden bar is 0.02). The interiors material fogs toward a lamp-lit warm grey. Please carry it as a per-interior volumetric or fog parameter in the PBR path.
+- **Asks:** confirm `shade` as a spot type in the light importer, and say whether interiors should tag the two shadowed lights per cell explicitly (proposed: `LightOut.shadow?: true`), or whether the engine picks them by intensity and kind.
+
+## From audio: 18 (filed as 16; renumbered, gameplay's 16 is the one-wallet fix). Pass the interior id with the kind
+- **What:**
+  - In main.ts's interior hand-off, call `audioGlue.interior(kind, roomVolume, interiorId)`.
+  - In AudioGlue, pass it on as `audio.setInterior(kind, { roomVolume, id: interiorId })`. `interiorId` is the `inside()` result's `interiorId` (content/interiors.json ids for heroes).
+- **Why:** heroes all have kind `hero`. With the id, the Arden bar, the Varelas vault, the concourses, the Teletrack and the rest each get their own room tone and reverb.
+- **Fallback:** without the id, a hero plays as a generic interior.
+
+## From vehicles: 12. Analog pedal axes for touch and pad (TOUCH_CONTROLS.md)
+- **What:** `Input` exposes analog `throttle` and `brake` 0..1 from the UI's touch pedals (thumb
+  position on the pedal) and from pad triggers, plus `steer` −1..1. Settings keys go in the UI's
+  settings store: `steerAssist` (on for touch), `steerAssistStrength` (0.6), `autoAccelerate`
+  (off) and `autoCruise` (m/s).
+- **Why:** the user chose analog gas and brake pedals as the touch default. `DriverAssist`
+  (`src/vehicles/assist.ts`) shapes them: pedal curves, steering smoothing, a speed-sensitive
+  ratio, counter-steer by yaw stabilisation with a throttle lift, and auto-accelerate with a
+  cruise governor.
+- **Fallback:** the test lot maps `move.y` to throttle and brake. `?assist=1` turns the assist
+  on, and `?auto=1` turns on auto-accelerate.
+- **Usage:** `vehicle.setInput(assist.apply(rawPedals, vehicle, dt))` each fixed step. Call
+  `vehicle.setParked(true)` when the driver gets out with the engine running; the automatic
+  creeps otherwise.
+
+## From vehicles: 13. Post-merge checks: KTX2 textures, wet mask, cabin light
+- **KTX2:** pass the renderer to `createVehicleFactory({ quality, renderer })` and `await factory.ready` before the first
+  car. On High or Ultra, `compressedTexturesInUse()` should then be `true`: three packs from
+  `public/vehicles/ktx2/{rubber,leather,surface}`, loaded through your `loadTexture` (found with
+  `import.meta.glob('/src/render/Textures.ts')`).
+- **Why:** this branch has no transcoder (`public/basis/`), so that path has never run here. Without it, the JPEG maps
+  are used and nothing breaks, but High doesn't get 2K.
+- **Wet roads:** `setRoadWetness(w)` from the weather, and `setWetMask((x, z) => 0..1)` from your puddle or wetness map.
+  With both, lamp reflections show only on wet asphalt.
+- **Cabin light:** `setGroundLightLevel(night)` (already your time-of-day hook) now also dims the cabin fill. When probes
+  land, call `setCabinDaylight(0)` and let the probes light interiors.
+- **Fallback:** everything works without these calls, with the visual cost described above.
+
+## From audio: 17. Call audio.prewarm(listener) on the loading screen
+- **What:** after `audio.load()` resolves, and while the loading screen or title is up, call `audio.prewarm({ position, forward, up, velocity })` once with the spawn camera.
+- **Why:** it builds every bed and voice graph and loads the HRTF database before play. Otherwise the first three frames in play cost 6–15 ms each.
+- **Fallback:** without it, those frames spike once at the start of play.
+
+
+## From audio: 18. Skid surface and gear changes on vehicle events
+- **What:** on the vehicle passed to `audio.attachVehicle(...)` (request 7):
+  - give `skid` events a `surface`: `'asphalt' | 'wet' | 'steel' | 'cobble'` (steel = bridge grating or road plates; cobble = Belgian-block streets);
+  - emit `shift { gear }` when a manual box (trucks, buses) changes gear.
+- **Why:**
+  - Tyres squeal differently on each surface (vehicle-check E measures the four as distinct).
+  - Trucks and buses clunk and hiss on each shift. Without the event, audio guesses a shift from a sharp rpm drop under load, which works for scripted rpm but can mistake a hard brake for a shift.
+- **Fallback:**
+  - Without `surface`, skids are 'wet' when the weather has wet the road, otherwise 'asphalt'.
+  - Without `shift`, the rpm-drop guess stays on. One `shift` event switches it off for that vehicle.
+
+## From audio: 19. Driver's seat, pedals and indicator
+- **What:**
+  - When the camera is in the driver's seat (or close behind it, in first person), call `audio.setCabin(vehicleId, { windows })`, where `windows` runs from 0 (shut) to 1 (down). When the player gets out or the camera leaves the car, call `audio.setCabin(null)`.
+  - On the object passed to `attachVehicle`, add three optional getters:
+    - `brake()`: the pedal, 0..1;
+    - `indicator()`: -1 left, 0 off, 1 right;
+    - `surface()`: the same values as the skid surface in request 18.
+  - Call `audio.prepareVehicle(classOrProfile)` on the loading screen for the player's car, and again when the player walks up to a car. It loads that class's recorded engine, about 0.03–0.26 MB to download and 0.4–3 MB decoded.
+- **Why:**
+  - **Cabin:** the player's engine is heard through the firewall and floor, and the street is muffled by the body and glass. The cabin layer adds drivetrain whine, trim rattles, the dash clock and the flasher. vehicle-check G–K measures all of these.
+  - **Brake and indicator:** the brake squeal and the flasher need these inputs.
+  - **Preloading:** the recorded layer joins the synthesis as soon as it has loaded.
+- **Fallbacks:**
+  - Without `setCabin`, everything is heard from outside.
+  - Without `brake()`, braking is estimated from deceleration while the throttle is shut.
+  - Without `indicator()`, the flasher is silent.
+  - Without `surface()`, rattles assume asphalt.
+  - Without `prepareVehicle`, the recording loads on attach, and the engine stays synthesis-only until the download and decode finish (not measured on devices yet).
+
+## From audio: 20. Speak witness lines and shop greetings through audio.say
+- **What:** play these two kinds of line with `audio.say(speaker, text, position, { subtitle: true })`. The text must be exactly the content's text, because renders are found by speaker and text.
+  - **Witness lines:** when a witness beat fires (`objectives[].witness.lines[key]` holds `[speaker, text]`), pass that speaker and text.
+  - **Shop greetings:** when the player enters a shop, use speaker `<shop id>.keeper` (for example `shop.royal_cafeteria.keeper`) and the shop's `greeting`.
+- **Why:** these lines are rendered (dusk_on_broadway's six witness lines, the 11 greetings), but the generic bark path doesn't look renders up.
+- **Fallback:** a line without a render plays in the formant placeholder voice, with its subtitle.

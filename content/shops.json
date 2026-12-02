@@ -9,7 +9,9 @@
         "item.coffee",
         "item.pie",
         "item.diner_meal"
-      ]
+      ],
+      "keeper": "Hector at the steam table",
+      "greeting": "Tray's on the left, hon. Coffee's on the house if you don't complain."
     },
     {
       "id": "shop.fifth_ave_luncheonette",
@@ -22,7 +24,9 @@
       "menu": [
         "Tuna on rye 85¢",
         "Egg cream 35¢"
-      ]
+      ],
+      "keeper": "Mrs. Halloran",
+      "greeting": "Sit anywhere that isn't sticky. Tuna's fresh. Fresh-ish."
     },
     {
       "id": "shop.penny_lantern",
@@ -31,7 +35,9 @@
       "sells": [
         "item.coffee",
         "item.diner_meal"
-      ]
+      ],
+      "keeper": "Stavros",
+      "greeting": "Night owl special till four. Eggs any way, as long as it's scrambled."
     },
     {
       "id": "shop.baxter_lowe_menswear",
@@ -46,7 +52,9 @@
         "hat $12",
         "raincoat $30"
       ],
-      "note": "Wardrobe changes defeat descriptions (CORE_SYSTEMS)."
+      "note": "Wardrobe changes defeat descriptions (CORE_SYSTEMS).",
+      "keeper": "Mr. Feeney, menswear",
+      "greeting": "Sir looks like a forty-two long who's been wearing a forty."
     },
     {
       "id": "shop.eighth_ave_outlet",
@@ -61,7 +69,9 @@
         "wig $15",
         "sunglasses $5"
       ],
-      "check": "generic/descriptive; low risk"
+      "check": "generic/descriptive; low risk",
+      "keeper": "Rudy",
+      "greeting": "Everything on the rack is a bargain. Some of it was even made this year."
     },
     {
       "id": "shop.eighth_ave_loan",
@@ -78,7 +88,9 @@
         "jewellery",
         "radios",
         "cameras"
-      ]
+      ],
+      "keeper": "Marty Shapiro",
+      "greeting": "Buying or selling? Either way, I'm the one who sets the price."
     },
     {
       "id": "shop.krause_hardware",
@@ -91,7 +103,9 @@
         "flashlight $3",
         "bolt cutters $9",
         "fan $16"
-      ]
+      ],
+      "keeper": "Otto Krause",
+      "greeting": "Ja, ja. Tell me what's broken. Everything in this city is broken."
     },
     {
       "id": "shop.newsstand_herald",
@@ -104,7 +118,9 @@
         "item.subway_token",
         "maps 50¢"
       ],
-      "check": "generic/descriptive; low risk"
+      "check": "generic/descriptive; low risk",
+      "keeper": "Mickey",
+      "greeting": "Paper's fifteen cents, token's thirty-five, directions are free and wrong."
     },
     {
       "id": "shop.drugstore_34",
@@ -116,7 +132,9 @@
         "item.aspirin",
         "item.film_pack"
       ],
-      "check": "generic/descriptive; low risk"
+      "check": "generic/descriptive; low risk",
+      "keeper": "Mr. Ruiz, pharmacist",
+      "greeting": "Aspirin, bandages, film. Whatever happened, I didn't see it."
     },
     {
       "id": "shop.liquor_9th",
@@ -128,7 +146,9 @@
         "bottle of wine $2.50",
         "item.ice"
       ],
-      "check": "generic/descriptive; low risk"
+      "check": "generic/descriptive; low risk",
+      "keeper": "Danny",
+      "greeting": "Ice in the back, rye on the shelf. Cash only, no long stories."
     },
     {
       "id": "shop.gun_shop_38",
@@ -142,7 +162,9 @@
         "ammo"
       ],
       "check": "batch-checked (multi-name query; weak). Re-check individually and USPTO before ship",
-      "note": "A licensed dealer; New York's strict permit law is flavour (a permit card is needed)."
+      "note": "A licensed dealer; New York's strict permit law is flavour (a permit card is needed).",
+      "keeper": "Mr. Wexler",
+      "greeting": "Permit card first, please. Then we talk like gentlemen."
     }
   ]
 }

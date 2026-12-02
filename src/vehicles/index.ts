@@ -15,7 +15,7 @@
 import type RAPIER from './rapier';
 import type * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
-import { getAsset, variantOf } from './assets';
+import { getAsset, variantOf, setHeroDensity } from './assets';
 import { Vehicle, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
 import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
@@ -24,12 +24,16 @@ export type { TwoWheeler, TwoWheelerSave, CrashEvent } from './twowheel/TwoWheel
 export { BIKES } from './twowheel/bikes';
 import { TrafficRenderer } from './traffic';
 import { VendorProps } from './props/VendorProps';
+import { StreetProps } from './props/streetProps';
+import { moddedVariant } from './mods';
+import { createStaticCar, type StaticCarOptions } from './staticCar';
+import { preloadCompressedTextures } from './gen/materials';
 import { resolve } from './registry';
 import type { TrafficInstance, VehicleClass } from '../shared/traffic';
 import { loadDecalFonts } from './gen/decals';
 import type { Quality } from './gen/materials';
 
-export type { Vehicle, VehicleEventType, SkidEvent, ImpactEvent, DamageEvent, DamageStage, ComponentEvent, TheftEvent, EngineEvent, Hit, SeatId, VehicleInit } from './Vehicle';
+export type { Vehicle, VehicleEventType, SkidEvent, ImpactEvent, CarContactEvent, DamageEvent, DamageStage, ComponentEvent, TheftEvent, EngineEvent, Hit, SeatId, VehicleInit } from './Vehicle';
 export { vehicleOfCollider, updateHeroRing, HERO_RING } from './Vehicle';
 export type { VehicleSave, TrimTier, Condition, Upgrade, TrunkItem, FailureKind } from './state';
 export { UPGRADES, TRIM } from './state';
@@ -37,11 +41,19 @@ export type { TrafficInstance, VehicleClass } from '../shared/traffic';
 export { CLASS_MODELS } from './registry';
 export { MODELS } from './models';
 export { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS, type AssistSettings } from './assist';
+export { setHandlingPreset, handlingPreset, setClassScale, classScales, HANDLING_PRESETS, HANDLING_CLASS, CLASS_TARGETS, type HandlingClass, type HandlingPreset, type HandlingScale } from './handlingClasses';
+export { MODS, MOD_BY_ID, modsFor, withMod, moddedVariant, type ModDef, type ModSlot } from './mods';
+export { colourName } from './Vehicle';
+export { createStaticCar, type StaticCarOptions } from './staticCar';
+export { setHeroDensity } from './assets';
+export { textureTier, preloadCompressedTextures, compressedTexturesInUse } from './gen/materials';
+export { StreetProps, type StreetPropKind, type StreetPropOptions } from './props/streetProps';
+export { type VendorDressing } from './props/vendorModels';
 export { VendorProps, type VendorView, type CartHitEvent, type CartTippedEvent, type CartMovedEvent } from './props/VendorProps';
 export { VENDOR_SPECS, type VendorPropId } from './props/vendorModels';
 export { brandFor, type VendorBrand } from './props/brands';
 export { renderThumbnail, renderThumbnailBlob, type ThumbAngle, type ThumbOptions } from './thumbnail';
-export { CarLightPool, updateCarLights, setGroundLightLevel, LIGHT_BUDGET, type LightCandidate, type Lightable } from './lighting';
+export { CarLightPool, updateCarLights, setGroundLightLevel, setRoadWetness, roadWetness, setWetMask, setStreakWetBias, LIGHT_BUDGET, type LightCandidate, type Lightable } from './lighting';
 import type { LightCandidate } from './lighting';
 import { FadeLOD } from './fadeLod';
 /** The camera the game renders with: LOD crossfades follow it (not shadow-map cameras). */
@@ -58,6 +70,10 @@ export interface VehicleFactory {
   /** Visual-only instanced proxies for AI traffic far from the player (no physics body). */
   /** Street-vendor carts and stands as physics props (sync with sim.vendorViews). */
   createVendorProps(world: RAPIER.World, scene: THREE.Object3D): VendorProps;
+  /** Piano (tarp, block-and-tackle hoist), runaway garment rack, bulldog bundles, rope coil. */
+  createStreetProps(world: RAPIER.World, scene: THREE.Object3D): StreetProps;
+  /** A parked car as scenery (no physics): interiors' garage lift, set dressing. */
+  createStaticCar(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, opts?: StaticCarOptions): ReturnType<typeof createStaticCar>;
   createTrafficRenderer(maxInstances: number): {
     /** lit: the CarLightPool after assign(), so cars holding a real light skip their ground pools. */
     setInstances(list: readonly TrafficInstance[], camera?: THREE.Vector3, lit?: { litHead: Set<string>; litRear: Set<string> }): void;
@@ -74,11 +90,17 @@ export interface VehicleFactory {
   preload(modelIds?: string[]): void;
 }
 
-export function createVehicleFactory(opts: { quality: Quality }): VehicleFactory {
+/**
+ * `renderer` (optional): with it, `ready` also preloads the compressed KTX2 texture tier through the engine's shared
+ * loader (High/Ultra 2K, Medium 1K). Await `ready` before spawning the first car to get it.
+ */
+export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.Renderer }): VehicleFactory {
   const q = opts.quality;
+  // ultra = the close-up tier: denser hero meshes (and the 2048² CC0 maps, picked by the first ultra material set)
+  setHeroDensity(q === 'ultra' ? 2 : 1);
   return {
     models: [...MODELS.map((m) => ({ id: m.id, class: m.cls as string, displayName: m.displayName })), ...BIKES.map((b) => ({ id: b.id, class: b.cls as string, displayName: b.displayName }))],
-    ready: loadDecalFonts(),
+    ready: Promise.all([loadDecalFonts(), opts.renderer ? preloadCompressedTextures(opts.renderer, q) : Promise.resolve(false)]).then(() => undefined),
     spawn(world, scene, modelId, pose, variant = 0, init) {
       const spec = MODEL_BY_ID.get(modelId);
       if (!spec) throw new Error(`unknown vehicle model "${modelId}"`);
@@ -88,10 +110,12 @@ export function createVehicleFactory(opts: { quality: Quality }): VehicleFactory
     restore(world, scene, save) {
       const spec = MODEL_BY_ID.get(save.modelId);
       if (!spec) throw new Error(`unknown vehicle model "${save.modelId}"`);
-      const v = variantOf(spec, save.variant);
+      const v = moddedVariant(spec, variantOf(spec, save.variant), save.upgrades);
       return new Vehicle(world, scene, getAsset(spec, v), v, { x: save.pose.x, y: save.pose.y, z: save.pose.z, yaw: 0 }, q, { save });
     },
     createVendorProps(world, scene) { return new VendorProps(world, scene, q); },
+    createStreetProps(world, scene) { return new StreetProps(world, scene, q); },
+    createStaticCar(scene, modelId, pose, opts = {}) { return createStaticCar(scene, modelId, pose, { quality: q, ...opts }); },
     createTrafficRenderer(max) { return new TrafficRenderer(max, q); },
     spawnBike(world, scene, modelId, pose, variant = 0) {
       const spec = BIKE_BY_ID.get(modelId);

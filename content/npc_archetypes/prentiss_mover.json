@@ -24,5 +24,12 @@
   },
   "barks": "barks.street_tough",
   "scripted": true,
-  "note": "M2 brawl."
+  "note": "M2 brawl.",
+  "combat": {
+    "weapon": "item.crowbar",
+    "hp": 110,
+    "nerve": 0.45,
+    "surrender": true,
+    "style": "Hired heavy: slow wide swings, works in pairs, quits when his partner goes down."
+  }
 }

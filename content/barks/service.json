@@ -77,6 +77,99 @@
       "context": "idle",
       "emotion": "wry",
       "text": "Building's quiet at night. Too quiet. I sing."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "friendly",
+      "text": "Morning, Mr. Regular. The usual? You don't have a usual."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "warm",
+      "text": "You carried my bags up four floors. Shine's free today.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Not you. Not in here. I'll call the manager.",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "annoyed",
+      "text": "Line's back there. Like everybody else."
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Take the register! Take it! I'm just the help!",
+      "recall": "violence"
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "No problem. Have a nice day. I mean it, mostly."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Sorry. Right. Next customer, please."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Oh. You. Line's that way. Way back that way.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Talk to me like that again and the shine's on your face.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Water under the bridge. What can I get you?",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "That's it. I'm not taking it from you again.",
+      "grudge": 3,
+      "recall": "insulted"
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "gruff",
+      "text": "Who's that? Building's closed to visitors past the eighth floor."
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "suspicious",
+      "text": "Thought I heard a drawer. Probably the pipes. Probably."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "firm",
+      "text": "Come on out, friend. I got a flashlight and all night."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "firm",
+      "text": "Elevator's watched, stairs are watched. Where you gonna go?"
     }
-  ]
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

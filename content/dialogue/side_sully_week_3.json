@@ -1,0 +1,25 @@
+{
+  "id": "dlg.side_sully_week_3",
+  "context": "Sunday, Bryant Park bench. Sully is wearing his old badge on the inside of his cardigan.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "proud",
+      "text": "Thirty years, no shots fired. Not once. They gave me a watch. It stopped in '69."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "dry",
+      "text": "You're still alive. Good. The carts would miss you. So would I. Don't tell them."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "low",
+      "text": "Same as always: Forty-Second after dark. Mind who's leaning on the lampposts.",
+      "repeatOnly": true
+    }
+  ]
+}

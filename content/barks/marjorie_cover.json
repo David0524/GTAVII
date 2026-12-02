@@ -1,0 +1,27 @@
+{
+  "id": "barks.marjorie_cover",
+  "core": false,
+  "note": "Marjorie Kell turning a watcher away for 6 s (gameplay stealth 'covers'; M20 gated variant). Adults only.",
+  "lines": [
+    {
+      "context": "cover",
+      "emotion": "brisk",
+      "text": "Doris, Mr. Lisle wants the Whitlock file. Now, he said. Not after lunch."
+    },
+    {
+      "context": "cover",
+      "emotion": "brisk",
+      "text": "Officer, the freight elevator's making that noise again. Would you look?"
+    },
+    {
+      "context": "cover",
+      "emotion": "dry",
+      "text": "Doris, your coffee's cold and your boss is warm. Go."
+    },
+    {
+      "context": "cover_spent",
+      "emotion": "low",
+      "text": "That's all I can do, Mr. Varelas. The rest is your legs."
+    }
+  ]
+}

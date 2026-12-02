@@ -10,9 +10,10 @@ import type { OutfitDef } from '../data/schema';
  *  - witness descriptions: what people remember is the loudest piece and its colour.
  */
 export interface Look { outfit: string; pieces: { slot: string; noun: string; colour: string; style: string }[]; headline: string; words: string[] }
-export interface WardrobeEvents extends Record<string, unknown> { wear: { lead: string; outfit: string; wardrobeSet: string } }
+export interface WardrobeEvents extends Record<string, unknown> { wear: { lead: string; outfit: string; wardrobeSet: string; look: { garment: string; colour: string }[] } }
 
-const SALIENCE: Record<string, number> = { full: 5, outer: 4, top: 3, hat: 2.5, bottom: 2, shoes: 0.5 };
+/** what a witness remembers first; a wig and dark glasses are disguise gear (hair 2.2, eyes 1.5) */
+const SALIENCE: Record<string, number> = { full: 5, outer: 4, top: 3, hat: 2.5, hair: 2.2, bottom: 2, eyes: 1.5, shoes: 0.5 };
 
 export class Wardrobe extends Emitter<WardrobeEvents> {
   constructor(private reg: Registry, private inv: Inventory) { super(); }
@@ -28,7 +29,8 @@ export class Wardrobe extends Emitter<WardrobeEvents> {
     if (l.wearing === outfit) return true;
     l.wearing = outfit;
     const o = this.reg.outfits.get(outfit)!;
-    this.emit('wear', { lead, outfit, wardrobeSet: o.wardrobeSet });
+    // `look`: the composed pieces, for characters' Character.setLook([{garment, colour}]) (same g.* ids); wardrobeSet stays as the fallback
+    this.emit('wear', { lead, outfit, wardrobeSet: o.wardrobeSet, look: o.pieces.map((p) => ({ garment: p.garment, colour: p.colour })) });
     return true;
   }
 

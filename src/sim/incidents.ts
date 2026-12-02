@@ -4,6 +4,7 @@
  *  - Fender-benders: in stop-and-go traffic a follower taps the car ahead. Both stop with hazards on in the
  *    kerb lane of a multi-lane street (traffic squeezes past in the other lanes), and the two drivers get out
  *    and stand between the bumpers on the kerb side: `inspect` -> `argue` (and, with hot heads, `shove`)
+ *    -> `walkToCar` along the kerb side to the passenger door -> `enterCar` (1.5 s, with `vehicle` and `door`)
  *    -> back in the cars, which drive on. Events: `fenderBender {a, b, x, z, drivers, until}`,
  *    `incidentAct {incident, id, act}`, `fenderBenderEnd {incident}`. Placed in view (35-140 m from the focus)
  *    at most every couple of minutes, daytime and evening only.
@@ -22,7 +23,7 @@ import { sampleAt } from './geom';
 import { honk } from './traffic';
 import { spawnPedNear, despawnPed, setPedGoal } from './peds';
 
-interface Incident { id: number; a: Vehicle; b: Vehicle; drivers: Ped[]; t0: number; until: number; phase: number; x: number; z: number }
+interface Incident { id: number; a: Vehicle; b: Vehicle; drivers: Ped[]; t0: number; until: number; phase: number; x: number; z: number; t4?: number }
 interface ChainHonk { v: Vehicle; at: number; chain: number; depth: number }
 
 const tmp = [0, 0, 0, 0];
@@ -86,7 +87,7 @@ export class Incidents {
         honk(S, h.v, 'chain', Math.min(1, 0.5 + h.depth * 0.12));
         this.stats.chainHonks++;
         const c = this.chains.get(h.chain);
-        if (c) { c.n++; if (c.n >= 3 && !c.announced) { c.announced = true; this.stats.hornChains++; S.emit('hornChain', { chain: h.chain, x: c.x, z: c.z, length: c.n }); } }
+        if (c) { c.n++; if (c.n >= 3 && !c.announced) { c.announced = true; this.stats.hornChains++; S.emit('hornChain', { chain: h.chain, x: c.x, z: c.z, length: c.n, pool: 'barks.road_rage', context: 'horn_chain' }); } }
       }
     }
     for (const [k, c] of this.chains) if (S.t - c.t > 20) this.chains.delete(k);
@@ -140,7 +141,7 @@ export class Incidents {
       if (!arch) continue;
       const p = spawnPedNear(S, px, pz, arch, 25); if (!p) continue;
       setPedGoal(S, p, { kind: 'act', name: 'inspect', duration: Infinity });
-      p.x = px + tmp[2] * along; p.z = pz + tmp[3] * along; p.px = p.x; p.pz = p.z; p.onRoad = true;
+      p.x = px + tmp[2] * along; p.z = pz + tmp[3] * along; p.px = p.x; p.pz = p.z; p.onRoad = true; p.y = 0;
       p.yaw = Math.atan2(-tmp[2] * along, -tmp[3] * along) + Math.PI; p.pyaw = p.yaw;
       (p as any).incidentCar = v.id;
       inc.drivers.push(p);
@@ -156,13 +157,13 @@ export class Incidents {
   private act(inc: Incident, p: Ped, act: string) {
     if (!p.alive || p.state !== 'act') return;
     p.actName = act;
-    this.S.emit('incidentAct', { incident: inc.id, id: p.id, act, x: p.x, z: p.z });
+    this.S.emit('incidentAct', { incident: inc.id, id: p.id, act, x: p.x, z: p.z, pool: 'barks.fender_bender', context: act === 'exchangeDetails' ? 'details' : act === 'inspect' ? 'inspect' : 'argue' });
   }
 
   private tickIncident(inc: Incident) {
     const S = this.S, el = S.t - inc.t0;
     const gone = !inc.a.alive || !inc.b.alive || inc.a.state !== 'incident' || inc.b.state !== 'incident';
-    if (inc.phase === 0 && el > 5) { inc.phase = 1; for (const p of inc.drivers) this.act(inc, p, 'argue'); }
+    if (inc.phase === 0 && el > 5) { inc.phase = 1; for (const p of inc.drivers) this.act(inc, p, 'argue'); this.bystander(inc.x, inc.z, 'barks.fender_bender', inc.drivers); }
     if (inc.phase === 1 && el > 14) {
       inc.phase = 2;
       const heat = (inc.a.arch.aggression + inc.b.arch.aggression) / 2;
@@ -170,17 +171,53 @@ export class Incidents {
         const [p, q] = S.rng.chance(0.5) ? inc.drivers : [inc.drivers[1], inc.drivers[0]];
         this.act(inc, p, 'shove'); this.act(inc, q, 'stagger');
         this.stats.roadRage++;
-        S.emit('roadRage', { id: p.id, x: p.x, z: p.z, act: 'shove', target: q.id, incident: inc.id });
+        S.emit('roadRage', { id: p.id, x: p.x, z: p.z, act: 'shove', target: q.id, incident: inc.id, pool: 'barks.fender_bender', context: 'argue' });
       }
     }
     if (inc.phase === 2 && el > 20) { inc.phase = 3; for (const p of inc.drivers) this.act(inc, p, S.rng.chance(0.5) ? 'argue' : 'exchangeDetails'); }
-    if ((inc.phase === 3 && S.t > inc.until) || gone) {
-      // back in the cars (the door hides the swap) and off they go
-      for (const p of inc.drivers) if (p.alive) { S.emit('incidentAct', { incident: inc.id, id: p.id, act: 'enterCar', x: p.x, z: p.z, vehicle: (p as any).incidentCar }); despawnPed(S, p); }
+    if (inc.phase === 3 && S.t > inc.until && !gone) {
+      // back to the cars: each walks along the kerb side to his car's passenger door (the driver's door faces the
+      // traffic in the next lane), then gets in (characters play the car-entry clip there)
+      inc.phase = 4; inc.t4 = S.t;
+      for (const p of inc.drivers) if (p.alive) {
+        const car = (p as any).incidentCar === inc.a.id ? inc.a : inc.b;
+        const fx = -Math.sin(car.yaw), fz = -Math.cos(car.yaw), off = car.wid / 2 + 0.35; // right of the car = (-fz, fx)
+        (p as any).walkFrom = [p.x, p.z]; (p as any).door = [car.x - fz * off + fx * 0.4, car.z + fx * off + fz * 0.4];
+        this.act(inc, p, 'walkToCar');
+      }
+    }
+    if (inc.phase === 4) {
+      const k = Math.min(1, (S.t - inc.t4!) / 1.6);
+      for (const p of inc.drivers) if (p.alive && (p as any).door) {
+        const [ax, az] = (p as any).walkFrom, [bx, bz] = (p as any).door;
+        p.px = p.x; p.pz = p.z; p.x = ax + (bx - ax) * k; p.z = az + (bz - az) * k; p.v = k < 1 ? Math.hypot(bx - ax, bz - az) / 1.6 : 0;
+        if (k < 1 && Math.hypot(bx - ax, bz - az) > 0.05) p.yaw = Math.atan2(-(bx - ax), -(bz - az));
+      }
+      if (k >= 1) {
+        inc.phase = 5; inc.t4 = S.t;
+        for (const p of inc.drivers) if (p.alive) {
+          const car = (p as any).incidentCar === inc.a.id ? inc.a : inc.b;
+          p.yaw = p.pyaw = car.yaw - Math.PI / 2; // facing the door
+          p.actName = 'enterCar';
+          S.emit('incidentAct', { incident: inc.id, id: p.id, act: 'enterCar', x: p.x, z: p.z, vehicle: car.id, door: 'passenger', duration: 1.5 });
+        }
+      }
+    }
+    if ((inc.phase === 5 && S.t > inc.t4! + 1.5) || (gone && inc.phase < 9)) {
+      // in, door shut, and off they go
+      for (const p of inc.drivers) if (p.alive) despawnPed(S, p);
       for (const v of [inc.a, inc.b]) if (v.alive && v.state === 'incident') v.dwell = v === inc.b ? 2.5 : 0; // the leader pulls away first
       S.emit('fenderBenderEnd', { incident: inc.id, x: inc.x, z: inc.z });
       inc.phase = 9;
     }
+  }
+
+  /** someone on the sidewalk nearby passes comment (`pedComment {id, pool, context: 'bystander'}`) */
+  private bystander(x: number, z: number, pool: string, skip: Ped[]) {
+    const S = this.S; let best: Ped | null = null, bd = 15;
+    S.pGrid.query(x, z, 15, (i) => { const p = S.peds[i]; if (!p || !p.alive || p.cop2 || skip.includes(p) || (p.state !== 'walk' && p.state !== 'loiter' && p.state !== 'waitCross')) return; const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } });
+    const b = best as Ped | null;
+    if (b) S.emit('pedComment', { id: b.id, x: b.x, z: b.z, pool, context: 'bystander', archetype: b.arch.def.id });
   }
 
   private roadRage() {
@@ -200,7 +237,8 @@ export class Incidents {
       if (act === 'leanOnHorn' || act === 'forceIn') { v.honkCd = 0; honk(S, v, 'rage', 1); }
       if (act === 'forceIn') v.lcCd = 0; // tries the next lane now (aggressive lane change accepts tighter gaps)
       this.stats.roadRage++;
-      S.emit('roadRage', { id: v.id, x: v.x, z: v.z, act, target: target?.id ?? -1, archetype: v.arch.def.id });
+      if (S.rng.chance(0.4)) this.bystander(v.x, v.z, 'barks.road_rage', []);
+      S.emit('roadRage', { id: v.id, x: v.x, z: v.z, act, target: target?.id ?? -1, archetype: v.arch.def.id, pool: 'barks.road_rage', context: act === 'forceIn' ? 'cut_off' : target?.state === 'doubleParked' || target?.state === 'curb' ? 'double_park' : 'slow' });
     }
     if (this.rageCd.size > 400) for (const [k, t] of this.rageCd) if (t < S.t) this.rageCd.delete(k);
   }

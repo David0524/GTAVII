@@ -202,3 +202,99 @@ Gameplay's single context button (`contextAction()` / `doContextAction()`) resol
   - Every press emits `notice {kind: 'door', id, locked}`.
 
 Priority order is in docs/GAMEPLAY_PROGRESS.md, "UI contract for TOUCH_CONTROLS.md".
+
+## From gameplay: 16. One wallet: mission pay must reach the gameplay inventory (found in the economy depth pass)
+- **What's wrong:** `MissionRuntime.finish` pays `rewards.money` through `host.addMoney`, which `main.ts:476` applies as
+  `party.active.money += cents / 100`. That's a dollar ledger the gameplay layer never sees. Everything gameplay sells
+  (shops, cars, businesses, bribes, the hospital, lawyers, the collector) spends from `g.inv.ensure(lead).money`
+  (integer cents). Story pay is about 80% of a player's income in the first 10 hours (`docs/gameplay_economy_depth.json`),
+  so as wired, the money the player earns can't be spent on anything gameplay sells, and the HUD shows a number the
+  shops don't take.
+- **Ask:** make the gameplay inventory the single wallet.
+  - `addMoney: (cents) => gp?.g.inv.addMoney(party.activeId, cents, 'mission')`, and the same for any other `money +=`.
+  - Make `party.leads.get(id).money` a read-through of `g.inv.ensure(id).money / 100`, or drop it.
+  - Save/load already round-trips `g.serialize().inventory`.
+- **Fallback until then:** none that's safe. Gameplay can't see `party`, and syncing two ledgers both ways invites double pay.
+
+## From gameplay: 17. The free-roam economy calls (for the UI's job, fence, business and numbers screens)
+The free-roam economy is wired to the gameplay wallet and the crime system, but no screen calls it yet
+(`buyBusiness` is answered by MockHost). All calls are on `g.economy`; lead = `g.player.lead`.
+
+| Screen | Calls |
+|---|---|
+| Work / jobs / crimes | `economy.gate(lead, id)` → reason or null; `availability(lead, id)` (0..1); `attempt(lead, id)` → `{ok, cents, minutes, reason}`. Crimes report themselves. Ids are in `economy/activities.ts`, including the new scores `crime.payroll`, `crime.card_game`, `crime.warehouse`. |
+| Fence | `economy.loot.get(lead)`, `sellLot(lead, lot, fence?)`, `sellAll(lead)`, `fences.quote(fence, lot, economy.nowH())` |
+| Business | `economy.property.defs`, `buyBusiness(lead, id)`, `buyUpgrade(lead, id, upgrade)`, `attempt(lead, 'property.collect')`, `property.owned` |
+| Numbers runner | `economy.placeNumber(lead, pick 0–999, cents ≤ $5 a day)`; it settles at midnight |
+| Loans (Nick) | `lend(lender, borrower, cents)`, `repay(borrower, cents)` |
+| Body shop | `g.respray(carId, colour, 'quick' $60 \| 'quality' $180)` |
+| Hospital cashier | `g.payHospital(cents?)` |
+
+## From gameplay: 18. To the UI chat (relay): clothing store, gun dealer and garage screens
+| Screen | Calls |
+|---|---|
+| Clothing store | `clothingView(shop)` → pieces by slot `{id, name, slot, tier, price, days, fits, colours:[{colour, owned}]}`; `previewLook([{piece, colour}])` → witness words (the mirror); `buyPiece(shop, piece, colour)` → `'owned' \| 'ordered' \| reason`; `wearLook(choice, {inShop: true})`; `collectTailoring(shop)` |
+| Wardrobe at home | `wearLook(choice, {atHome: true})` from owned pieces; whole outfits as before (`changeOutfit`) |
+| Gun dealer | `shops.buy(lead, shop, item)` → reason `'no_permit'` without one; `applyForPermit()`; `permitStatus()` → `{status: none \| pending \| held \| refused, day?}` |
+| Garage | `carModsView(car)` → jobs with `installed`; `installMod(car, mod)`; `carEffects(car)` (engine: apply to the vehicle model); body shop `respray(car, colour, tier)` |
+
+## From gameplay: 19. Pass narrative's luxury.json and brands.json through to the adapter
+`adaptNarrative(files)` now takes `luxury` (content/luxury.json) and `brands` (content/brands.json) alongside ammo, weapons and shops. The `Gameplay` constructor loads both: the luxury goods, the home ladder and landlord lines, and the brand parodies for shop, item and seller names and receipts. Please add the two files to the narrative content loader that feeds `GameplayGlue`. Until then, the game shows gameplay's placeholder names and has no luxury catalogue.
+
+## From gameplay: 20. Mid-objective checkpoints and skip-on-retry (the mission audit; gameplay owns the logic)
+Gameplay has the logic (`missions/runtime.ts` RetryState, tested); the runtime only calls it. Four calls:
+- **Each tick of an objective:** `g.midCheckpoint(objective, elapsedSec, { player: {x, z, yaw, vehicle}, target: {id, x, z, yaw, speed} | null, heat, hpFrac, targetDist })`.
+  It saves every 90 s of a follow, chase, escort, evade or getaway deliver, only when safe (target within 80% of `keepWithinM`, hp ≥ 30%), together with gameplay's whole state.
+- **On a fail:** `const m = g.retryFromMid()`. If `m` is non-null, gameplay's state is already restored; put the player and target at `m.player` and `m.target` and set the objective timer to `m.elapsed`. If it's null, use `g.retryCheckpoint()` (the scripted checkpoint) as now.
+- **Dialogue:** call `g.dialogueHeard(id)` when a line plays. On a retry, `g.skipDialogue(id)` says it can be skipped.
+- **Mission start:** `g.checkpoint()`. On pass or abandon, `g.clearCheckpoint()` (also clears the mid-checkpoints and the heard lines).
+
+Measured (`tools/gameplay/missionAudit.ts`): missions replaying more than 2 min after a fail drop from 17/32 to 9/32, and Act 2's mean worst replay from 4.0 to 1.7 min. The 9 left are drives followed by a fight and need a scripted checkpoint before the fight (content: narrative has the list).
+- **Narrative's new keys (42f6f41):**
+  - **midCheckpoint:** pass `progress` (0..1) as the 4th argument of `g.midCheckpoint`. Narrative's scripted mid-checkpoint then saves once at `atProgress` and wins over the 90 s clock; `m.place` is its restore place.
+  - **Chases:** `chaseOutcome(objective, {dist, visible, closeFor})` from `missions/runtime.ts` returns 'caught_him' | 'lost_him' (fail target_lost) | 'shook_them' (inverted: success) | 'caught' (inverted: fail) | null. It reads loseDistanceM, catchDistanceM, breakDistanceM and caughtDistanceM.
+  - **Stealth:** `onSpotted.graceSpots` goes through `stealthFromObjective` → `beginStealth`. A grace spot emits `spotted {resolution: 'warned'}` (the meters reset); after it comes the real spot.
+  - **Yours:** `race.onLose.setFlags` and `passenger` on a getaway goto belong to the mission runtime; the race and getaway systems already report the outcome.
+
+## From gameplay: 21. Car work: vehicles' mods through gameplay's garage
+- **Garage screen:** `g.carModsView(car)` lists vehicles' 13 ids with price and installed state; `g.installMod(car, id)` takes the money.
+- **After a garage visit (and at spawn for owned cars):**
+  - for each id in `g.installedMods(car)`, call `vehicle.installMod(id)`, then `factory.restore(...)` for the roof and wheels;
+  - call `g.setVehicleDescription(car, vehicle.description())` so witnesses describe what's really there.
+- **CB:** `g.hearsPoliceBand()` is true while you drive a car with a CB; show the `radio` events then.
+
+## From gameplay: 22. Vehicle combat wiring
+- **Seat:** `setContext({ vehicle: { id, vclass, colour, seat: 'driver' | 'passenger' }, vehicleYaw })`. Drive-by arcs depend on the seat (left-hand drive).
+- **Story chases:** `g.setGunner({ id, weapon, skill })` while a companion rides with you, and `g.gunnerTarget(carOrActorId)`. Clear both with `setGunner(null)`.
+- **Vehicles' damage model:** listen for `tyreShot` and `notice {kind: 'engineHit'}`.
+- **Car-on-car contacts:** call `g.carCollision({ attacker, target, contact: 'rear_quarter' | 'rear' | 'side' | 'front', closing, angleDeg, targetSpeed })`. It returns the takedown (pit, tbone or shunt, with stall seconds) for the AI to play.
+
+## From gameplay: 23. Live-build smoke (engine 2eed931d): what is dead in the real game
+Measured by `tools/gameplay/liveSmoke.cjs` against `npm run build:fast` of engine 2eed931d at `?title=0`. Report: `docs/gameplay_live_smoke.md`. Each item names the place to fix and the gameplay call that already exists.
+
+**Fixed on gameplay's side, no engine change:** the police were dead city-wide. Nothing gave gameplay any call boxes or payphones, so witnesses had nowhere to report: 11 witnesses, 0 reports in 90 s. Gameplay's content loader now reads `data/furniture.json` itself, and `GameplayGlue` already passes the loader's output into `new Gameplay`. Live result: 410 report points; witness → call box → report in about 15 s; two units dispatched.
+
+Still dead, highest impact first:
+
+1. **Death and arrest outside a mission do nothing.**
+   - Where: `main.ts:333`, which only does `M.fail(...)`. In free roam the player stays where they fell, and custody never ends: `custodyView()` stays non-null for good.
+   - On `wasted`: teleport the player to `e.hospital` (it carries name and x/z). Advance the engine clock by `e.hoursLost`. Play the reel card from request 7 with `bill`, `paid`, `debt` and `writtenOff`. When `e.checkpoint` is true, offer **Retry** → `g.retryCheckpoint()`.
+   - On `arrested`: open a custody screen from `g.custodyView()`; each option is `{how, cents, ok}`, and choosing one calls `g.release(how)`.
+   - On `released`: teleport the player to `e.at` (the precinct desk) and advance the clock by `e.hoursLost`.
+2. **No shop can open.**
+   - Where: `host.shop` is `() => null` (`main.ts:504`). The UI's shop route opens the clothing store only if `host.shop(id)?.kind === 'clothes'` (`ui/index.ts:132`), so the clothing store is dead too, even though `host.clothing` is wired.
+   - Fix: map `g.reg.shops.get(id)`, which has `name` (already the brand name), `kind` and `stock`. Prices come from `g.shops.price(shop, item)` (cents).
+   - Buying: `g.shops.buy(lead, shop, item, qty)`, or `g.eatAt(shop, item)` at a diner counter. Live, `g.shops.buy` takes the money (20¢ coffee) and emits the receipt.
+3. **Receipts are never shown.** Every purchase emits `notice {kind: 'receipt', receipt}`, with the shop's brand name, lines, total, day and time. Nothing listens. Forward it to a UI receipt card (UI request).
+4. **Two cash figures disagree.**
+   - `host.party()` uses `l.money` (`main.ts:481`). Live it showed $40 while the wallet and the HUD showed $239.80. Use `cashOf(l.id, l.money)` there, as `inventory()` already does.
+   - Gameplay's `money` events (`{lead, delta, reason}`) aren't forwarded to `uiEvents.emit('money')`, so the HUD's cash-delta flash never plays.
+5. **Pockets are empty.** `inventory().items` is `[]` and the outfit is a placeholder. Map `g.inv.of(lead).items` (`[{id, qty}]`; names via `g.displayName(id, g.reg.items.get(id).name)`), and take the outfit from `g.closet` (worn look, and `hides` from its concealment).
+6. **Street furniture shows no damage.** Gameplay now owns breakable call boxes, payphones, hydrants and other props near the player. `propBroken {id, type}` and `geyser {id, on}` should hide or swap the matching `StreetFurniture` instance; the id is `furn.<type>.<index in furniture.json items>`.
+7. **The tuning panel never mounts in the real game.** `?gameplay=1` routes to the test scene (`main.ts:68`), so `&tune=1` never reaches the live build. Fix: `if (params.get('tune') === '1') import('./gameplay/scene/TuningPanel').then((m) => m.mountTuningPanel(gp.g, say))` once `gp` binds. `say` is any toast function.
+8. **Combat input is one verb deep.**
+   - `combat()` only ever calls `meleeAttack('light')`. A hold or second button should call `meleeAttack('heavy')`; the finisher slam needs it.
+   - Cover is enter and leave only. While in cover, stick left/right → `g.coverSlide(-1 | 1)`; the aim button pointed at another piece → `g.coverSwapTarget(move)`, then `g.takeCoverAt(pointId)`.
+9. **Cars are known to gameplay only once you take one.** `Driving.ts:128` registers a car on entry. Parked and traffic cars aren't cover and can't be shot (tyres, engine block), and there are no gunner targets. Register them as they stream in with `g.addCar(id, x, y, z, yaw, size)` (cover and ballistics) plus `g.cars.add({id, vclass, colour, …})`, as `Driving.ts` already does. This is the rest of request 22.
+
+Wired and working live: the wallet in the HUD and pockets; `g.shops.buy`; the clothing catalogue (28 pieces at Baxter & Lowe), with brands applied to shop names; the luxury goods and homes; the carjack, which picks its method through gameplay's theft rules; the stealth objectives, through `stealthFromObjective` / `interiorWatcher` (read in the code but not played: M15 and M20 can't be reached headless); and the garage and the permit desk host.

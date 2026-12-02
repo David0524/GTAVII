@@ -9,11 +9,12 @@ import { projectOnPoly, sampleAt } from './geom';
 import { LinkFlag, LinkKind, RoadFlag, Turn, type Link } from './laneFormat';
 import { Sig } from './network';
 import type { SimCore, Vehicle, Hail } from './state';
-import { vehDensity, viewWeight, hiddenSpawn } from './state';
+import { vehDensity, viewWeight, hiddenSpawn, edgeDistanceCoarse } from './state';
 import type { VehicleKind, ArchetypeRt } from './archetypes';
 import type { VehicleClass } from '../shared/traffic';
 import { edgeDistance, EDGE } from '../shared/bounds';
 import { policeConnector, policeVehicleTick } from './police';
+import { stepContraflow, stepRam } from './contraflow';
 import { destConnector, rideBehaviour, rideStopStarted, rideTurnCallout, responderLeave, serviceBehaviour, serviceStopStarted } from './service';
 
 /** Body length/width by shared vehicle class (src/shared/traffic.ts). */
@@ -40,6 +41,9 @@ const B_MAX = 8; // emergency braking, m/s^2
 // ------------------------------------------------------------------ helpers
 export function linkOf(S: SimCore, l: number): Link { return S.net.g.links[l]; }
 
+export function occInsertV(S: SimCore, v: Vehicle) { occInsert(S, v); }
+export function occRemoveV(S: SimCore, v: Vehicle) { occRemove(S, v); }
+export function chooseRouteFor(S: SimCore, v: Vehicle) { chooseRoute(S, v); }
 function occInsert(S: SimCore, v: Vehicle) {
   const list = S.occ[v.link];
   if (!list.length) S.occDirty.push(v.link);
@@ -52,7 +56,7 @@ function occRemove(S: SimCore, v: Vehicle) {
 export function rebuildOcc(S: SimCore) {
   for (const l of S.occDirty) S.occ[l].length = 0;
   S.occDirty.length = 0;
-  for (const v of S.vehicles) { const list = S.occ[v.link]; if (!list.length) S.occDirty.push(v.link); list.push(v); }
+  for (const v of S.vehicles) { if (v.state === 'contraflow' || v.state === 'ramming') continue; const list = S.occ[v.link]; if (!list.length) S.occDirty.push(v.link); list.push(v); } // (a wrong-way run is off the lane graph)
   for (const l of S.occDirty) S.occ[l].sort((a, b) => a.s - b.s || a.id - b.id);
 }
 
@@ -130,7 +134,7 @@ function defaultConn(S: SimCore, lane: number, turn: number): number {
 
 function chooseRoute(S: SimCore, v: Vehicle) {
   const L = linkOf(S, v.link);
-  if (L.kind !== LinkKind.Lane) { v.next = -1; v.want = -1; return; }
+  if (L.kind !== LinkKind.Lane || !L.next.length) { v.next = -1; v.want = -1; return; } // (an exit lane off the annex edge: straight on and out)
   if (v.dest && !v.cop) {
     const cn = destConnector(S, v);
     if (cn >= 0) { v.want = cn; v.next = S.srcLane[cn] === v.link ? cn : defaultConn(S, v.link, linkOf(S, cn).turn); rideTurnCallout(S, v); return; }
@@ -231,7 +235,7 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
     if (!arch) continue;
     const kind = arch.vehicle!;
     // the city thickens toward the playable edge (BOUNDARIES layer 3): spawn acceptance ramps up
-    const ramp = Math.max(0, Math.min(1, 1 - edgeDistance(tmp[0], tmp[1]) / EDGE.RAMP));
+    const ramp = Math.max(0, Math.min(1, 1 - edgeDistanceCoarse(tmp[0], tmp[1], edgeDistance) / EDGE.RAMP));
     if (!full && S.rng.next() > 0.45 + 0.55 * ramp) continue;
     const vclass = pickClass(S, kind, arch);
     const [vl] = DIMS[vclass];
@@ -385,6 +389,10 @@ function sirenBlocked(S: SimCore, v: Vehicle): string {
   // physically clear: a siren unit doesn't wait for permission, so make sure no body is on its path (a car
   // whose nose is already over a stop line, someone queued at the line where the gutter swing passes)
   if (pathObstructed(S, v, c) || gutterTurnBlocked(S, v, c)) return 'box';
+  // never into the junction without room to get all the way through it (a stopped tail in the box sits across the
+  // next approach: Flatiron's lanes end 4 m apart); a gutter run past the exit's queue counts as room
+  const out = C.next[0];
+  if (out >= 0 && roomFrom(S, out, S.t) < v.len + 1.5 && !(gutterLat(S, net.g.links[out]) !== 0 && !S.parked?.occupied(out, 0, v.len + 6, gutterSideOf(S, net.g.links[out]) > 0 ? 1 : -1))) return 'box';
   for (const cf of C.conflicts) { // vehicles about to enter on green: let them clear first
     const src = S.srcLane[cf.link];
     for (const w of S.occ[src]) if (w.next === cf.link && net.len[src] - w.s < 12 && w.v > 2) return 'yield';
@@ -402,25 +410,53 @@ function gutterTurnBlocked(S: SimCore, v: Vehicle, c: number): boolean {
 }
 
 /** Any other vehicle's body within the swept path of connector c over its first 18 m (from the gutter offset)? */
-function pathObstructed(S: SimCore, v: Vehicle, c: number): boolean {
-  const net = S.net, len = Math.min(18, net.len[c]), exit = net.g.links[c].next[0];
-  let hit = false;
-  for (let s = 0; s <= len && !hit; s += 2) {
-    sampleAt(net.g.links[c].pts, net.cum[c], s, tmp);
-    // the offset decays over the first few metres of the connector
-    const k = Math.max(0, 1 - s / 6), lat = v.lat * k;
-    let px = tmp[0], pz = tmp[1];
-    if (lat !== 0) { const dx = tmp[2], dz = tmp[3]; px += -dz * lat; pz += dx * lat; }
-    S.vGrid.query(px, pz, 9, (i) => {
-      const w = S.vehicles[i]; if (hit || !w || w === v || !w.alive || w.link === c || (w.link === v.link && Math.abs(v.lat) < 1) || w.link === exit) return; // in the gutter, the lane's queue is being passed, not followed
-      // distance from the sample point to w's axis segment
-      const fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw), h = w.len / 2;
-      const rx = px - w.x, rz = pz - w.z, along = Math.max(-h, Math.min(h, rx * fx + rz * fz));
-      const d = Math.hypot(rx - fx * along, rz - fz * along);
-      if (d < (w.wid + v.wid) / 2 + 0.3) hit = true;
-    });
+const obsPts: number[] = [], obsCand: Vehicle[] = [];
+/** sample points (x, z, dirx, dirz every 2 m) along the first 18 m of a connector, cached per network and connector */
+const pathCaches = new WeakMap<object, Map<number, Float32Array>>();
+function pathSamples(S: SimCore, c: number, full = false): Float32Array {
+  let pathCache = pathCaches.get(S.net); if (!pathCache) pathCaches.set(S.net, pathCache = new Map());
+  const key = full ? -1 - c : c;
+  let a = pathCache.get(key); if (a) return a;
+  const net = S.net, lenC = net.len[c], exit = net.g.links[c].next[0];
+  // the turn (first 18 m); `full`: the whole connector and the first 8 m of the exit lane (siren units take
+  // tight junctions fast, and their body is still swinging round as they straighten)
+  const len = full ? lenC + (exit >= 0 ? Math.min(8, net.len[exit]) : 0) : Math.min(18, lenC);
+  const out: number[] = [];
+  for (let s = 0; s <= len; s += 2) {
+    if (s <= lenC) sampleAt(net.g.links[c].pts, net.cum[c], Math.min(s, lenC), tmp); else sampleAt(net.g.links[exit].pts, net.cum[exit], s - lenC, tmp);
+    out.push(tmp[0], tmp[1], tmp[2], tmp[3]);
   }
-  return hit;
+  a = Float32Array.from(out); pathCache.set(key, a); return a;
+}
+function pathObstructed(S: SimCore, v: Vehicle, c: number): boolean {
+  const exit = S.net.g.links[c].next[0], P = pathSamples(S, c, !!v.cop?.siren);
+  obsPts.length = 0;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (let k = 0, s = 0; k < P.length; k += 4, s += 2) {
+    // the offset decays over the first few metres of the connector
+    const f = Math.max(0, 1 - s / 6), lat = v.lat * f;
+    const px = P[k] - P[k + 3] * lat, pz = P[k + 1] + P[k + 2] * lat;
+    obsPts.push(px, pz);
+    if (px < x0) x0 = px; if (px > x1) x1 = px; if (pz < z0) z0 = pz; if (pz > z1) z1 = pz;
+  }
+  // the vehicles near the path, once
+  obsCand.length = 0;
+  S.vGrid.query((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2 + 9, (i) => {
+    const w = S.vehicles[i];
+    if (!w || w === v || !w.alive || w.link === c || (w.link === v.link && Math.abs(v.lat) < 1) || w.link === exit) return; // in the gutter, the lane's queue is being passed, not followed
+    obsCand.push(w);
+  });
+  for (const w of obsCand) {
+    // distance from each sample point to w's axis segment
+    const fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw), h = w.len / 2, r = (w.wid + v.wid) / 2 + 0.3;
+    for (let k = 0; k < obsPts.length; k += 2) {
+      const rx = obsPts[k] - w.x, rz = obsPts[k + 1] - w.z;
+      if (Math.abs(rx) > h + r || Math.abs(rz) > h + r) continue;
+      const along = Math.max(-h, Math.min(h, rx * fx + rz * fz));
+      if (Math.hypot(rx - fx * along, rz - fz * along) < r) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -603,7 +639,7 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
     } else if (sig === Sig.Red) must = 'red';
     else if (sig === Sig.Yellow && dEnd - v.len / 2 > (v.v * v.v) / (2 * 3.5) + 1) must = 'red';
     // routed vehicles hold at the line until they've merged into the lane for their turn (25 s at most)
-    if (!must && (v.dest || (v.cop && !v.cop.siren)) && v.want >= 0 && S.srcLane[v.want] !== v.link && dEnd < 15 && v.laneWaitT < 25
+    if (!must && (v.dest || (v.cop && !v.cop.siren && v.cop.mode !== 'idle')) && v.want >= 0 && v.s > v.len / 2 + 1 && S.srcLane[v.want] !== v.link && dEnd < 15 && v.laneWaitT < 25
       && net.g.links[S.srcLane[v.want]].group === L.group) { must = 'laneWait'; if (v.v < 0.3) v.laneWaitT += 1 / 30; }
     if (net.dark.has(L.endJ)) { // dead signal = all-way stop: come to a full stop at the line first
       if (dEnd - v.len / 2 < 3 && v.v < 0.3) v.atLine = true;
@@ -613,7 +649,8 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
     if (!must && !siren && v.next >= 0 && S.sirenWant.size && dEnd - v.len / 2 > (v.v * v.v) / (2 * 4.5) + 0.5) {
       for (const cf of net.g.links[v.next].conflicts) if (S.sirenWant.has(cf.link)) { must = 'siren'; break; }
     }
-    if (!must && dEnd < Math.max(18, (v.v * v.v) / (2 * v.bComf) + 10)) must = canEnter(S, v, t);
+    if (!must && L.next.length && dEnd < Math.max(18, (v.v * v.v) / (2 * v.bComf) + 10)) must = canEnter(S, v, t);
+    if (must && !L.next.length && dEnd < v.len / 2) must = ''; // over the line of an exit lane already: carry on out
     if (must) {
       consider(dEnd - v.len / 2 - 0.4, 0, must);
       out.hard = Math.min(out.hard, Math.max(stopS, v.s));
@@ -652,7 +689,7 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
     const rx = p.x - v.x, rz = p.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
     if (ahead > -v.len / 2 && ahead < front + corr && side < v.wid / 2 + 0.8) { consider(Math.max(0, ahead - front - 1.2), 0, 'ped'); if (ahead - front < 1.5) out.hard = Math.min(out.hard, v.s); }
   });
-  for (const a of S.actors) {
+  for (const a of S.contraActors.length ? [...S.actors, ...S.contraActors] : S.actors) {
     const rx = a.x - v.x, rz = a.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
     if (ahead > 0 && ahead < front + corr + 6 && side < v.wid / 2 + a.radius + 0.4) {
       const avl = a.vx * fx + a.vz * fz;
@@ -932,16 +969,28 @@ function updateLights(S: SimCore, v: Vehicle) {
 // ------------------------------------------------------------------ main step
 const obs: Obs = { gap: Infinity, vl: 0, why: '', hard: Infinity };
 
-export function stepVehicles(S: SimCore, dt: number) {
+/** Level of detail (budget): civilian cars well out of sight (off the camera cone, 60 m+ away) step every other frame at twice the step. */
+function lodFarV(S: SimCore, v: Vehicle): boolean {
+  const w = S.view; if (!w || v.cop || v.ride || v.lcT < 1) return false;
+  const dx = v.x - w.x, dz = v.z - w.z, d = Math.hypot(dx, dz);
+  if (d < 60) return false;
+  return (dx * w.dx + dz * w.dz) / d < w.cosHalf - 0.3;
+}
+export function stepVehicles(S: SimCore, dt0: number) {
   const net = S.net, t = S.t;
+  const tick = Math.round(t / dt0);
   // movements siren units are about to take (within 40 m of their line): cross traffic yields to them
   S.sirenWant.clear();
   for (const w of S.vehicles) if (w.alive && w.cop?.siren && w.next >= 0 && S.net.g.links[w.link].kind === LinkKind.Lane && S.net.len[w.link] - w.s < 40) S.sirenWant.add(w.next);
   S.sirens = S.vehicles.filter((w) => w.alive && w.cop?.siren).map((w) => ({ id: w.id, x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.v, vz: -Math.cos(w.yaw) * w.v }));
+  S.contraActors = S.vehicles.filter((w) => w.alive && (w.state === 'contraflow' || w.state === 'ramming')).map((w) => ({ id: `contra${w.id}`, x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.v, vz: -Math.cos(w.yaw) * w.v, radius: w.len / 2, kind: 'vehicle' as const }));
   S.lcList = S.lcList.filter((w) => w.alive && w.lcT < 1 && w.lcFrom >= 0);
   const rainF = S.weather === 'rain' ? 0.85 : 1;
   for (const v of S.vehicles) {
     if (!v.alive) continue;
+    const far = lodFarV(S, v);
+    if (far && ((v.id + tick) & 1)) continue;
+    const dt = far ? dt0 * 2 : dt0;
     v.px = v.x; v.pz = v.z; v.pyaw = v.yaw;
     v.honkCd -= dt; v.lcCd -= dt;
     if (v.lcT < 1) v.lcT = Math.min(1, v.lcT + dt / 2.2);
@@ -960,6 +1009,8 @@ export function stepVehicles(S: SimCore, dt: number) {
     } // and don't carry on along the kerb into the parked cars
     if (!holdLat) v.lat += Math.sign(v.latTarget - v.lat) * Math.min(Math.abs(v.latTarget - v.lat), dt * (v.cop?.siren && L.kind !== LinkKind.Lane ? 3.5 : 1.4));
 
+    if (v.state === 'contraflow') { stepContraflow(S, v, dt); updateLights(S, v); continue; }
+    if (v.state === 'ramming') { stepRam(S, v, dt); updateLights(S, v); if (v.state === 'ramming') continue; else { placeVehicle(S, v); continue; } }
     if (v.cop) policeVehicleTick(S, v, dt);
     if (v.state === 'onScene' && Number.isFinite(v.dwell) && (v.dwell -= dt) <= 0) responderLeave(S, v);
     if (v.state === 'roadblock' || v.state === 'onScene' || v.state === 'boxIn') { v.v = 0; v.acc = 0; v.lat += Math.sign(v.latTarget - v.lat) * Math.min(Math.abs(v.latTarget - v.lat), dt * 1.4); placeVehicle(S, v); updateLights(S, v); continue; }
@@ -977,9 +1028,11 @@ export function stepVehicles(S: SimCore, dt: number) {
     lookAhead(S, v, t, obs);
     v.why = obs.why;
     // last block before the edge: bumper-to-bumper crawl (TODO: retune when bounds.ts shrinks)
-    const ed = edgeDistance(v.x, v.z);
+    // (the union outline is a polygon now: refresh each car's distance to it twice a second)
+    if (!(v.edgeT! > t)) { v.edgeD = edgeDistance(v.x, v.z); v.edgeT = t + 0.5; }
+    const ed = v.edgeD!;
     const edgeF = ed < EDGE.BLOCKERS ? Math.max(0.12, ed / EDGE.BLOCKERS) : 1;
-    const v0 = L.speed * v.v0f * rainF * edgeF;
+    const v0 = L.speed * v.v0f * rainF * edgeF * (v.speedMul ?? 1);
     let a = idm(v, v0, obs.gap, obs.vl);
     // sirens: get out of the way. Kerb-lane cars pull into the parking lane and stop; cars in other lanes
     // slow and move right. Nobody stops in the junction mouth, and a siren that isn't moving is ignored
@@ -1038,9 +1091,15 @@ export function stepVehicles(S: SimCore, dt: number) {
     v.force = v.stopT > 75;
 
     // advance through links
-    let guard = 0;
+    let guard = 0, gone = false;
     while (v.s >= net.len[v.link] && guard++ < 4) {
       const cur = net.g.links[v.link];
+      if (cur.kind === LinkKind.Lane && !cur.next.length) {
+        // exit lane (off the annex edge): carry straight on past the end and leave at the edge
+        v.lcCd = 99;
+        if (edgeDistance(v.x, v.z) < 4 || v.s > net.len[v.link] + 45) { despawnVehicle(S, v); gone = true; }
+        break;
+      }
       const rem = v.s - net.len[v.link];
       let nextLink: number;
       if (cur.kind === LinkKind.Lane) {
@@ -1053,6 +1112,7 @@ export function stepVehicles(S: SimCore, dt: number) {
       if (net.g.links[nextLink].kind === LinkKind.Lane) { chooseRoute(S, v); v.busServed = v.busServed === nextLink ? v.busServed : -1; }
       else v.next = -1;
     }
+    if (gone) continue;
     // lane changes (staggered)
     if (v.lcCd <= 0) { v.lcCd = 0.5; laneChangeLogic(S, v, obs); }
     if (!v.cop) periodBehaviour(S, v, dt);

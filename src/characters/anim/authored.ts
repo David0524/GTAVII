@@ -231,6 +231,226 @@ export function authoredClips(): ClipDef[] {
       { t: 3, j: {} },
     ],
   });
+  // --- sim incidents (fender-bender `incidentAct`) and ambient scenarios (PedView `act:<name>`) -----
+  const SIT_STOOP = { thigh_l: [-95, 0, -8], thigh_r: [-95, 0, 8], calf_l: [100, 0, 0], calf_r: [100, 0, 0], foot_l: [-5, 0, 0], foot_r: [-5, 0, 0], spine_01: [10, 0, 0], spine_02: [10, 0, 0], spine_03: [8, 0, 0] } as Record<string, Euler>;
+  defs.push({ // inspect: bent at the hips over the crumpled bumper, hands on the knees, head scanning the damage
+    name: 'inspect', duration: 4, loop: true,
+    base: merge(R, { thigh_l: [-38, 0, -4], thigh_r: [-38, 0, 4], calf_l: [52, 0, 0], calf_r: [52, 0, 0], foot_l: [-14, 0, 0], foot_r: [-14, 0, 0],
+      spine_01: [17, 0, 0], spine_02: [10, 0, 0], spine_03: [4, 0, 0], neck_01: [16, 0, 0],
+      upperarm_l: [-38, 12, -6], upperarm_r: [-38, -12, 6], lowerarm_l: [0, -22, 0], lowerarm_r: [0, 22, 0] }),
+    keys: [
+      { t: 0, j: { neck_01: [14, 18, 0] }, pelvis: [0, -0.1, -0.06] },
+      { t: 1.6, j: { neck_01: [18, -6, 0], Head: [6, -8, 0] }, pelvis: [0, -0.1, -0.06] },
+      { t: 2.8, j: { neck_01: [10, -22, 0], spine_02: [16, -6, 0] }, pelvis: [0, -0.1, -0.06] },
+      { t: 4, j: { neck_01: [14, 18, 0] }, pelvis: [0, -0.1, -0.06] },
+    ],
+    contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
+  defs.push({ // shove: both hands into the other driver's chest (loops while the act lasts: a shove every 1.8 s)
+    name: 'shove', duration: 1.8, loop: true, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: { upperarm_l: [-45, 10, -10], upperarm_r: [-45, -10, 10], lowerarm_l: [0, -105, 0], lowerarm_r: [0, 105, 0], ...fingers('l', 20), ...fingers('r', 20), spine_02: [-4, 0, 0], neck_01: [-4, 0, 0] } },
+      { t: 0.35, j: { upperarm_l: [-50, 14, -14], upperarm_r: [-50, -14, 14], lowerarm_l: [0, -120, 0], lowerarm_r: [0, 120, 0], ...fingers('l', 10), ...fingers('r', 10), spine_02: [-8, 0, 0], spine_03: [-4, 0, 0] } },
+      { t: 0.55, j: { upperarm_l: [-82, 6, -4], upperarm_r: [-82, -6, 4], lowerarm_l: [0, -12, 0], lowerarm_r: [0, 12, 0], ...fingers('l', -10), ...fingers('r', -10), spine_02: [12, 0, 0], spine_03: [8, 0, 0], neck_01: [-6, 0, 0], jaw: [10, 0, 0] } },
+      { t: 0.9, j: { upperarm_l: [-70, 8, -6], upperarm_r: [-70, -8, 6], lowerarm_l: [0, -30, 0], lowerarm_r: [0, 30, 0], spine_02: [6, 0, 0], spine_03: [4, 0, 0] } },
+      { t: 1.8, j: { upperarm_l: [-45, 10, -10], upperarm_r: [-45, -10, 10], lowerarm_l: [0, -105, 0], lowerarm_r: [0, 105, 0], ...fingers('l', 20), ...fingers('r', 20), spine_02: [-4, 0, 0], neck_01: [-4, 0, 0] } },
+    ],
+  });
+  defs.push({ // exchangeDetails: a pad held at the chest in the left hand, the right hand writing; a glance up
+    name: 'exchange_details', duration: 4.5, loop: true, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: { upperarm_l: [-60, 0, 20], lowerarm_l: [0, -104, 0], hand_l: [0, 0, 18], ...fingers('l', 30), upperarm_r: [-58, 10, -14], lowerarm_r: [0, 102, 0], ...fingers('r', 55), hand_r: [0, 0, -8], neck_01: [20, 4, 0] } },
+      { t: 1.0, j: { upperarm_l: [-60, 0, 20], lowerarm_l: [0, -104, 0], hand_l: [0, 0, 18], ...fingers('l', 30), upperarm_r: [-60, 10, -14], lowerarm_r: [0, 104, 0], ...fingers('r', 55), hand_r: [0, 0, 10], neck_01: [22, 4, 0] } },
+      { t: 2.0, j: { upperarm_l: [-60, 0, 20], lowerarm_l: [0, -104, 0], hand_l: [0, 0, 18], ...fingers('l', 30), upperarm_r: [-58, 10, -14], lowerarm_r: [0, 102, 0], ...fingers('r', 55), hand_r: [0, 0, -8], neck_01: [20, 4, 0] } },
+      { t: 3.0, j: { upperarm_l: [-56, 0, 20], lowerarm_l: [0, -98, 0], hand_l: [0, 0, 18], ...fingers('l', 30), upperarm_r: [-36, 0, -10], lowerarm_r: [0, 80, 0], ...fingers('r', 55), neck_01: [-2, -8, 0] } },
+      { t: 4.5, j: { upperarm_l: [-60, 0, 20], lowerarm_l: [0, -104, 0], hand_l: [0, 0, 18], ...fingers('l', 30), upperarm_r: [-58, 10, -14], lowerarm_r: [0, 102, 0], ...fingers('r', 55), hand_r: [0, 0, -8], neck_01: [20, 4, 0] } },
+    ],
+  });
+  defs.push({ // playCards: seated on a crate or a step round a crate: a hand of cards at the chest, a card played
+    name: 'play_cards', duration: 6, loop: true,
+    base: merge(R, SIT_STOOP, { upperarm_l: [-46, -25, -8], lowerarm_l: [0, -84, 0], hand_l: [0, 0, 20], ...fingers('l', 35), upperarm_r: [-46, 25, 8], lowerarm_r: [0, 80, 0], ...fingers('r', 30), neck_01: [16, 0, 0] }),
+    keys: [
+      { t: 0, j: {}, pelvis: [0, -0.48, -0.08] },
+      { t: 2.6, j: { neck_01: [18, -6, 0] }, pelvis: [0, -0.48, -0.08] },
+      { t: 3.1, j: { upperarm_r: [-62, -8, 4], lowerarm_r: [0, 40, 0], ...fingers('r', 10), spine_02: [16, 0, 0], neck_01: [20, 0, 0] }, pelvis: [0, -0.48, -0.08] },
+      { t: 3.6, j: {}, pelvis: [0, -0.48, -0.08] },
+      { t: 4.8, j: { neck_01: [6, 14, 0] }, pelvis: [0, -0.48, -0.08] },
+      { t: 6, j: {}, pelvis: [0, -0.48, -0.08] },
+    ],
+    contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
+  defs.push({ // cooloff: in an opened hydrant's spray: arms up, turning in it, knees bouncing
+    name: 'cooloff', duration: 2.4, loop: true,
+    base: R,
+    keys: [
+      { t: 0, j: { upperarm_l: [-30, 10, 132], upperarm_r: [-30, -10, -132], lowerarm_l: [-20, -20, 0], lowerarm_r: [-20, 20, 0], ...fingers('l', -10), ...fingers('r', -10), neck_01: [-14, 0, 0], spine_02: [-4, 12, 0], thigh_l: [-8, 0, 0], thigh_r: [-8, 0, 0], calf_l: [14, 0, 0], calf_r: [14, 0, 0] }, pelvis: [0, -0.02, 0] },
+      { t: 0.6, j: { upperarm_l: [-40, 10, 100], upperarm_r: [-40, -10, -100], lowerarm_l: [0, -50, 0], lowerarm_r: [0, 50, 0], neck_01: [-6, 0, 0], spine_02: [-2, 0, 0], thigh_l: [-18, 0, 0], thigh_r: [-18, 0, 0], calf_l: [32, 0, 0], calf_r: [32, 0, 0] }, pelvis: [0, -0.07, 0] },
+      { t: 1.2, j: { upperarm_l: [-30, 10, 140], upperarm_r: [-30, -10, -126], lowerarm_l: [-15, -15, 0], lowerarm_r: [-25, 25, 0], ...fingers('l', -10), ...fingers('r', -10), neck_01: [-18, -8, 0], spine_02: [-4, -14, 0], thigh_l: [-8, 0, 0], thigh_r: [-8, 0, 0], calf_l: [14, 0, 0], calf_r: [14, 0, 0] }, pelvis: [0, -0.02, 0] },
+      { t: 1.8, j: { upperarm_l: [-40, 10, 100], upperarm_r: [-40, -10, -100], lowerarm_l: [0, -50, 0], lowerarm_r: [0, 50, 0], neck_01: [-6, 0, 0], thigh_l: [-18, 0, 0], thigh_r: [-18, 0, 0], calf_l: [32, 0, 0], calf_r: [32, 0, 0] }, pelvis: [0, -0.07, 0] },
+      { t: 2.4, j: { upperarm_l: [-30, 10, 132], upperarm_r: [-30, -10, -132], lowerarm_l: [-20, -20, 0], lowerarm_r: [-20, 20, 0], ...fingers('l', -10), ...fingers('r', -10), neck_01: [-14, 0, 0], spine_02: [-4, 12, 0], thigh_l: [-8, 0, 0], thigh_r: [-8, 0, 0], calf_l: [14, 0, 0], calf_r: [14, 0, 0] }, pelvis: [0, -0.02, 0] },
+    ],
+    contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
+  defs.push({ // slumped: sitting on the pavement against a wall, legs out, head on the chest (a drunk sleeping it off)
+    name: 'slumped', duration: 6, loop: true,
+    base: merge(R, { thigh_l: [-84, 0, -10], thigh_r: [-80, 0, 12], calf_l: [14, 0, 0], calf_r: [28, 0, 0], foot_l: [8, 0, 10], foot_r: [6, 0, -12],
+      spine_01: [-6, 0, 4], spine_02: [8, 0, 3], spine_03: [12, 0, 0], neck_01: [34, 8, 6], Head: [10, 0, 0],
+      upperarm_l: [-18, 12, 18], upperarm_r: [-14, -12, -20], lowerarm_l: [0, -30, 0], lowerarm_r: [0, 26, 0], ...fingers('l', 30), ...fingers('r', 30) }),
+    keys: [
+      { t: 0, j: {}, pelvis: [0, -0.76, -0.12] },
+      { t: 3, j: { spine_03: [14, 0, 0], neck_01: [36, 8, 6] }, pelvis: [0, -0.765, -0.12] },
+      { t: 6, j: {}, pelvis: [0, -0.76, -0.12] },
+    ],
+    contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
+  defs.push({ // sweep: a storekeeper sweeping the pavement in front of the shop (broom in both hands, Character prop)
+    name: 'sweep', duration: 2.2, loop: true,
+    base: merge(R, { thigh_l: [-10, 0, -4], thigh_r: [-6, 0, 4], calf_l: [14, 0, 0], calf_r: [10, 0, 0], spine_01: [14, 0, 0], neck_01: [16, 0, 0],
+      upperarm_l: [-40, 30, -4], lowerarm_l: [0, -84, 0], ...fingers('l', 70), upperarm_r: [-18, -12, 12], lowerarm_r: [0, 46, 0], ...fingers('r', 70) }),
+    keys: [
+      { t: 0, j: { spine_02: [6, 16, 0], spine_03: [4, 6, 0] } },
+      { t: 1.1, j: { spine_02: [8, -14, 0], spine_03: [4, -6, 0], upperarm_r: [-26, -12, 6] } },
+      { t: 2.2, j: { spine_02: [6, 16, 0], spine_03: [4, 6, 0] } },
+    ],
+    contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
+  defs.push({ // drunk: loose upper body over the walk (roll and head lolling; the stagger is Character.setDrunk)
+    name: 'drunk_sway', duration: 2.2, loop: true, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: { spine_02: [6, 0, 7], spine_03: [4, 0, 4], neck_01: [14, 6, 10], upperarm_l: [0, 0, 14], upperarm_r: [0, 0, -10] } },
+      { t: 1.1, j: { spine_02: [8, 0, -8], spine_03: [4, 0, -5], neck_01: [18, -6, -12], upperarm_l: [0, 0, 8], upperarm_r: [0, 0, -16] } },
+      { t: 2.2, j: { spine_02: [6, 0, 7], spine_03: [4, 0, 4], neck_01: [14, 6, 10], upperarm_l: [0, 0, 14], upperarm_r: [0, 0, -10] } },
+    ],
+  });
+  // --- more vendor/customer work (STREET_VENDORS.md: wrapper toss, eating, shoeshine customer, monte shuffle)
+  defs.push({ // done eating: the wrapper crumpled in both hands, then flicked down and away
+    name: 'toss_wrapper', duration: 1.3, loop: false, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.35, j: { upperarm_l: [-40, 20, -4], upperarm_r: [-40, -20, 4], lowerarm_l: [0, -95, 0], lowerarm_r: [0, 95, 0], ...fingers('l', 60), ...fingers('r', 60), neck_01: [16, 0, 0] } },
+      { t: 0.6, j: { upperarm_l: [-38, 20, -4], upperarm_r: [-42, -22, 4], lowerarm_l: [0, -100, 0], lowerarm_r: [0, 100, 0], ...fingers('l', 75), ...fingers('r', 75), neck_01: [14, 0, 0] } },
+      { t: 0.85, j: { upperarm_r: [-30, -10, -35], lowerarm_r: [0, 15, 0], hand_r: [0, 0, -25], ...fingers('r', -10), neck_01: [8, -14, 0], spine_02: [0, -6, 0] } },
+      { t: 1.3, j: {} },
+    ],
+  });
+  defs.push({ // eat (standing, the player's purchase): food to the mouth twice, chewing between
+    name: 'eat', duration: 2.6, loop: false, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.45, j: { upperarm_r: [-44, -14, 10], lowerarm_r: [0, 126, 0], hand_r: [8, 0, 24], ...fingers('r', 55), neck_01: [4, -6, 0], jaw: [16, 0, 0] } },
+      { t: 0.8, j: { upperarm_r: [-34, -12, 8], lowerarm_r: [0, 100, 0], ...fingers('r', 55), jaw: [4, 0, 0] } },
+      { t: 1.1, j: { upperarm_r: [-34, -12, 8], lowerarm_r: [0, 100, 0], ...fingers('r', 55), jaw: [10, 0, 0] } },
+      { t: 1.55, j: { upperarm_r: [-44, -14, 10], lowerarm_r: [0, 126, 0], hand_r: [8, 0, 24], ...fingers('r', 55), neck_01: [4, -6, 0], jaw: [16, 0, 0] } },
+      { t: 1.95, j: { upperarm_r: [-30, -10, 8], lowerarm_r: [0, 90, 0], ...fingers('r', 55), jaw: [6, 0, 0] } },
+      { t: 2.6, j: {} },
+    ],
+  });
+  defs.push({ // the shoeshine's customer: up on the stand's seat, one foot on the rest, reading the paper
+    name: 'shine_customer', duration: 6, loop: true,
+    base: merge(R, { thigh_l: [-85, 0, -6], calf_l: [82, 0, 0], thigh_r: [-70, 0, 8], calf_r: [58, 0, 0], foot_r: [-6, 0, 0], spine_01: [-4, 0, 0], spine_02: [2, 0, 0],
+      upperarm_l: [-40, 18, -6], upperarm_r: [-40, -18, 6], lowerarm_l: [0, -100, 0], lowerarm_r: [0, 100, 0], ...fingers('l', 35), ...fingers('r', 35), neck_01: [18, 0, 0] }),
+    keys: [
+      { t: 0, j: {}, pelvis: [0, -0.4, -0.12] },
+      { t: 3.2, j: { neck_01: [10, 10, 0] }, pelvis: [0, -0.4, -0.12] },
+      { t: 4.2, j: { neck_01: [26, -4, 0] }, pelvis: [0, -0.4, -0.12] },
+      { t: 6, j: {}, pelvis: [0, -0.4, -0.12] },
+    ],
+    contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
+  defs.push({ // three-card monte: hands low over the crate, sliding the three cards over each other
+    name: 'monte_shuffle', duration: 1.6, loop: true, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: { spine_01: [16, 0, 0], spine_02: [10, 0, 0], neck_01: [20, 0, 0], upperarm_l: [-44, 6, -4], upperarm_r: [-44, -6, 4], lowerarm_l: [0, -60, 0], lowerarm_r: [0, 60, 0], ...fingers('l', 25), ...fingers('r', 25) } },
+      { t: 0.4, j: { spine_01: [16, 0, 0], spine_02: [10, 8, 0], neck_01: [20, 6, 0], upperarm_l: [-48, -6, -4], upperarm_r: [-40, 10, 4], lowerarm_l: [0, -70, 0], lowerarm_r: [0, 52, 0], ...fingers('l', 25), ...fingers('r', 25) } },
+      { t: 0.8, j: { spine_01: [16, 0, 0], spine_02: [10, -8, 0], neck_01: [20, -6, 0], upperarm_l: [-40, -10, -4], upperarm_r: [-48, 6, 4], lowerarm_l: [0, -52, 0], lowerarm_r: [0, 70, 0], ...fingers('l', 25), ...fingers('r', 25) } },
+      { t: 1.2, j: { spine_01: [16, 0, 0], spine_02: [10, 4, 0], neck_01: [20, 0, 0], upperarm_l: [-46, 8, -4], upperarm_r: [-46, -8, 4], lowerarm_l: [0, -64, 0], lowerarm_r: [0, 64, 0], ...fingers('l', 25), ...fingers('r', 25) } },
+      { t: 1.6, j: { spine_01: [16, 0, 0], spine_02: [10, 0, 0], neck_01: [20, 0, 0], upperarm_l: [-44, 6, -4], upperarm_r: [-44, -6, 4], lowerarm_l: [0, -60, 0], lowerarm_r: [0, 60, 0], ...fingers('l', 25), ...fingers('r', 25) } },
+    ],
+  });
+  // --- hit reactions (gameplay `hit {region}`; Character.hit picks among variants) -------------------
+  for (const side of ['l', 'r'] as const) {
+    const sg = side === 'l' ? 1 : -1, o = side === 'l' ? 'r' : 'l';
+    defs.push({ // an arm hit: the arm jerks back and out, then the other hand clutches the wound
+      name: `hit_arm_${side}`, duration: 1.1, loop: false, mask: MASKS.upper, base: R,
+      keys: [
+        { t: 0, j: {} },
+        { t: 0.12, j: { [`upperarm_${side}`]: [35, 0, sg * 30], [`lowerarm_${side}`]: [0, sg * -10, 0], [`clavicle_${side}`]: [0, 0, sg * -10], spine_02: [-4, sg * -14, sg * 6], neck_01: [-6, sg * 12, 0], jaw: [10, 0, 0] } },
+        { t: 0.45, j: { [`upperarm_${side}`]: [-20, 0, sg * 22], [`lowerarm_${side}`]: [0, sg * -60, 0], [`upperarm_${o}`]: [-50, sg * 40, sg * 10], [`lowerarm_${o}`]: [0, sg * 110, 0], ...fingers(o, 40), spine_02: [10, sg * 10, 0], neck_01: [20, sg * 18, 0] } },
+        { t: 0.8, j: { [`upperarm_${side}`]: [-20, 0, sg * 22], [`lowerarm_${side}`]: [0, sg * -60, 0], [`upperarm_${o}`]: [-50, sg * 40, sg * 10], [`lowerarm_${o}`]: [0, sg * 110, 0], ...fingers(o, 40), spine_02: [8, sg * 8, 0], neck_01: [14, sg * 14, 0] } },
+        { t: 1.1, j: {} },
+      ],
+    });
+    // a heavy leg hit: down on that knee, a hand to the thigh, then back up (the limp follows)
+    const K = { [`thigh_${side}`]: [-6, 0, sg * 4] as Euler, [`calf_${side}`]: [100, 0, 0] as Euler, [`foot_${side}`]: [45, 0, 0] as Euler,
+      [`thigh_${o}`]: [-82, 0, sg * -6] as Euler, [`calf_${o}`]: [86, 0, 0] as Euler, [`foot_${o}`]: [-4, 0, 0] as Euler,
+      spine_01: [12, 0, 0] as Euler, spine_02: [8, 0, 0] as Euler, [`upperarm_${side}`]: [-22, sg * 10, sg * 12] as Euler, [`lowerarm_${side}`]: [0, sg * -38, 0] as Euler, ...fingers(side, 45), neck_01: [18, 0, 0] as Euler, jaw: [8, 0, 0] as Euler };
+    defs.push({
+      name: `knee_drop_${side}`, duration: 2.6, loop: false, base: R,
+      keys: [
+        { t: 0, j: {} },
+        { t: 0.18, j: { [`thigh_${side}`]: [-20, 0, 0], [`calf_${side}`]: [60, 0, 0], spine_01: [10, 0, 0], neck_01: [10, 0, 0] }, pelvis: [0, -0.12, 0] },
+        { t: 0.45, j: K, pelvis: [0, -0.43, 0.02] },
+        { t: 1.6, j: { ...K, neck_01: [10, 0, 0], spine_02: [4, 0, 0] }, pelvis: [0, -0.43, 0.02] },
+        { t: 2.1, j: { [`thigh_${o}`]: [-50, 0, 0], [`calf_${o}`]: [60, 0, 0], [`thigh_${side}`]: [-20, 0, 0], [`calf_${side}`]: [50, 0, 0], spine_01: [18, 0, 0] }, pelvis: [0, -0.15, 0.04] },
+        { t: 2.6, j: {} },
+      ],
+      contacts: { l: [[0, 1]], r: [[0, 1]] },
+    });
+  }
+  defs.push({ // shot from behind: thrown forward, chest arched, arms flung back
+    name: 'hit_back', duration: 0.9, loop: false, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.14, j: { spine_01: [-8, 0, 0], spine_02: [-14, 0, 0], spine_03: [-8, 0, 0], neck_01: [-20, 0, 0], upperarm_l: [30, 0, 30], upperarm_r: [30, 0, -30], lowerarm_l: [0, -20, 0], lowerarm_r: [0, 20, 0], jaw: [12, 0, 0] } },
+      { t: 0.45, j: { spine_01: [14, 0, 0], spine_02: [12, 0, 0], neck_01: [16, 0, 0], upperarm_l: [-10, 0, 20], upperarm_r: [-10, 0, -20] } },
+      { t: 0.9, j: {} },
+    ],
+  });
+  defs.push({ // downed: on both knees, hands up and open, pleading (head shaking a little)
+    name: 'plead', duration: 3.2, loop: true, base: R,
+    keys: [
+      { t: 0, j: { thigh_l: [-8, 0, -6], thigh_r: [-8, 0, 6], calf_l: [100, 0, 0], calf_r: [100, 0, 0], foot_l: [45, 0, 0], foot_r: [45, 0, 0], spine_01: [4, 0, 0], spine_02: [6, 0, 0], neck_01: [6, 8, 0],
+        upperarm_l: [-62, 18, -12], upperarm_r: [-62, -18, 12], lowerarm_l: [0, -80, 0], lowerarm_r: [0, 80, 0], ...fingers('l', -10), ...fingers('r', -10), jaw: [8, 0, 0] }, pelvis: [0, -0.47, 0.03] },
+      { t: 1.6, j: { thigh_l: [-8, 0, -6], thigh_r: [-8, 0, 6], calf_l: [100, 0, 0], calf_r: [100, 0, 0], foot_l: [45, 0, 0], foot_r: [45, 0, 0], spine_01: [8, 0, 0], spine_02: [8, 0, 0], neck_01: [10, -8, 0],
+        upperarm_l: [-56, 18, -12], upperarm_r: [-56, -18, 12], lowerarm_l: [0, -90, 0], lowerarm_r: [0, 90, 0], ...fingers('l', -10), ...fingers('r', -10), jaw: [4, 0, 0] }, pelvis: [0, -0.47, 0.03] },
+      { t: 3.2, j: { thigh_l: [-8, 0, -6], thigh_r: [-8, 0, 6], calf_l: [100, 0, 0], calf_r: [100, 0, 0], foot_l: [45, 0, 0], foot_r: [45, 0, 0], spine_01: [4, 0, 0], spine_02: [6, 0, 0], neck_01: [6, 8, 0],
+        upperarm_l: [-62, 18, -12], upperarm_r: [-62, -18, 12], lowerarm_l: [0, -80, 0], lowerarm_r: [0, 80, 0], ...fingers('l', -10), ...fingers('r', -10), jaw: [8, 0, 0] }, pelvis: [0, -0.47, 0.03] },
+    ],
+    contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
+  { // downed: face down, dragging forward on the forearms (the engine moves the root slowly)
+    const P = { pelvis: [86, 0, 0] as Euler, thigh_l: [6, 0, -8] as Euler, thigh_r: [6, 0, 8] as Euler, calf_l: [14, 0, 0] as Euler, calf_r: [14, 0, 0] as Euler, foot_l: [40, 0, 0] as Euler, foot_r: [40, 0, 0] as Euler, spine_01: [-8, 0, 0] as Euler, spine_02: [-10, 0, 0] as Euler, neck_01: [-28, 0, 0] as Euler };
+    const reach = (sd: 'l' | 'r') => { const g = sd === 'l' ? 1 : -1; return { [`upperarm_${sd}`]: [-150, 0, g * 20] as Euler, [`lowerarm_${sd}`]: [0, g * -30, 0] as Euler }; };
+    const pull = (sd: 'l' | 'r') => { const g = sd === 'l' ? 1 : -1; return { [`upperarm_${sd}`]: [-100, 0, g * 40] as Euler, [`lowerarm_${sd}`]: [0, g * -95, 0] as Euler }; };
+    defs.push({
+      name: 'crawl', duration: 2.4, loop: true, base: R,
+      keys: [
+        { t: 0, j: { ...P, ...reach('l'), ...pull('r'), thigh_r: [-20, 0, 12], calf_r: [50, 0, 0], spine_02: [-10, 6, 4] }, pelvis: [0, -0.8, 0] },
+        { t: 1.2, j: { ...P, ...pull('l'), ...reach('r'), thigh_l: [-20, 0, -12], calf_l: [50, 0, 0], spine_02: [-10, -6, -4] }, pelvis: [0, -0.8, 0] },
+        { t: 2.4, j: { ...P, ...reach('l'), ...pull('r'), thigh_r: [-20, 0, 12], calf_r: [50, 0, 0], spine_02: [-10, 6, 4] }, pelvis: [0, -0.8, 0] },
+      ],
+    });
+  }
+  // --- cutscene gestures (UI & cinematics: docs/CHARACTERS_PROGRESS.md "Cutscene clips") ---------
+  defs.push({ // Teddy lifts his left wrist and glances at his watch (M1), ~1.6 s, upper body
+    name: 'cs.m01.teddy_check_watch', duration: 1.6, loop: false, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.45, j: { upperarm_l: [-72, 24, -6], lowerarm_l: [0, -128, 0], hand_l: [0, 0, 18], ...fingers('l', 20), neck_01: [16, 14, 0], Head: [6, 6, 0], spine_03: [3, 4, 0] } },
+      { t: 1.05, j: { upperarm_l: [-72, 24, -6], lowerarm_l: [0, -130, 0], hand_l: [0, 0, 18], ...fingers('l', 20), neck_01: [18, 14, 0], Head: [8, 6, 0], spine_03: [3, 4, 0] } },
+      { t: 1.6, j: {} },
+    ],
+  });
+  defs.push({ // Mayhew's small raised-hand greeting across the street (M1), ~1.5 s, upper body
+    name: 'cs.m01.mayhew_wave', duration: 1.5, loop: false, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.35, j: { clavicle_r: [0, 0, 6], upperarm_r: [-110, -15, -70], lowerarm_r: [0, 95, 0], hand_r: [0, 0, 8], ...fingers('r', -10), neck_01: [-3, 0, 0] } },
+      { t: 0.65, j: { clavicle_r: [0, 0, 6], upperarm_r: [-110, -15, -70], lowerarm_r: [0, 95, 0], hand_r: [0, 0, -14], ...fingers('r', -10), neck_01: [-3, 0, 0] } },
+      { t: 0.95, j: { clavicle_r: [0, 0, 6], upperarm_r: [-110, -15, -70], lowerarm_r: [0, 95, 0], hand_r: [0, 0, 12], ...fingers('r', -10), neck_01: [-3, 0, 0] } },
+      { t: 1.5, j: {} },
+    ],
+  });
   defs.push({ // vendorCall: hand cupped at the mouth, head up, calling the wares down the block
     name: 'vendor_call', duration: 2.4, loop: false, mask: MASKS.upper, base: R,
     keys: [
@@ -468,6 +688,34 @@ export function authoredClips(): ClipDef[] {
       { t: 0.2, j: { spine_01: [15, 0, 6], spine_02: [12, 0, 4], upperarm_l: [-40, 20, 50], upperarm_r: [-30, -20, -40], lowerarm_l: [0, -40, 0], lowerarm_r: [0, 40, 0], thigh_l: [-30, 0, 0], calf_l: [40, 0, 0] }, pelvis: [0, -0.06, 0.05] },
       { t: 0.6, j: { spine_01: [8, 0, -3], upperarm_l: [-20, 10, 20], upperarm_r: [-50, -20, -30], thigh_r: [-35, 0, 0], calf_r: [45, 0, 0] }, pelvis: [0, -0.04, 0.04] },
       { t: 1.1, j: {} },
+    ],
+  });
+  // --- gameplay hooks: a guard taking a blow, flagging a car down (gameplayHooks.ts) ---
+  defs.push({ // block_impact: forearms up in a guard, knocked back a little and recovering
+    name: 'block_impact', duration: 0.45, loop: false, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.06, j: { spine_02: [-8, 0, 0], spine_03: [-10, 0, 0], neck_01: [-6, 0, 0], upperarm_l: [-80, 38, 0], upperarm_r: [-80, -38, 0], lowerarm_l: [0, -128, 0], lowerarm_r: [0, 128, 0], ...fingers('l', -60), ...fingers('r', -60) } },
+      { t: 0.18, j: { spine_02: [-3, 0, 0], spine_03: [-4, 0, 0], neck_01: [-3, 0, 0], upperarm_l: [-76, 36, 0], upperarm_r: [-76, -36, 0], lowerarm_l: [0, -125, 0], lowerarm_r: [0, 125, 0], ...fingers('l', -60), ...fingers('r', -60) } },
+      { t: 0.45, j: {} },
+    ],
+  });
+  defs.push({ // hands_up (surrender, a carjack victim, held up): elbows out at shoulder height, hands open beside the head,
+    // palms out; a slight tremble. Arm angles solved by FK (elbow ~(0.42, 1.48, 0.06) m, hand ~(0.33, 1.72, 0.12) on Teddy)
+    name: 'hands_up', duration: 1.6, loop: true, mask: MASKS.upper, base: R,
+    keys: [0, 0.8, 1.6].map((t, i) => ({ t, j: {
+      upperarm_l: [-140, 20, 70 + (i === 1 ? 2 : 0)], upperarm_r: [-140, -20, -70 - (i === 1 ? 2 : 0)],
+      lowerarm_l: [0, -128 + (i === 1 ? 3 : 0), 0], lowerarm_r: [0, 128 - (i === 1 ? 3 : 0), 0],
+      hand_l: [0, 0, 0], hand_r: [0, 0, 0], ...fingers('l', 4), ...fingers('r', 4),
+      neck_01: [-4 + (i === 1 ? 1 : 0), 0, 0], spine_02: [-3, 0, 0], spine_03: [-2, 0, 0],
+    } as Record<string, Euler> })),
+  });
+  defs.push({ // flag_down: the right arm high, waving over the head
+    name: 'flag_down', duration: 1.2, loop: true, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: { upperarm_r: [-30, -10, -128], lowerarm_r: [-10, 25, 0], hand_r: [0, 0, 10], ...fingers('r', -5), neck_01: [-6, 0, 0], spine_02: [0, 0, 4] } },
+      { t: 0.6, j: { upperarm_r: [-30, -10, -150], lowerarm_r: [-10, 10, 0], hand_r: [0, 0, -15], ...fingers('r', -5), neck_01: [-6, 0, 0], spine_02: [0, 0, 6] } },
+      { t: 1.2, j: { upperarm_r: [-30, -10, -128], lowerarm_r: [-10, 25, 0], hand_r: [0, 0, 10], ...fingers('r', -5), neck_01: [-6, 0, 0], spine_02: [0, 0, 4] } },
     ],
   });
   // --- boundary roles: wave off / turn back (film-crew PA, utility crew, barricade cop) ----------

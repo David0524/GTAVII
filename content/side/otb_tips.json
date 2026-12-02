@@ -48,7 +48,9 @@
     "o2"
   ],
   "rewards": {
-    "text": "Bets"
+    "text": "Bets",
+    "money": 2500,
+    "payNote": "The tip's payout if you bet it (stake required)."
   },
   "where": "Eighth Avenue Teletrack (invented OTB parlour)",
   "systems": [
@@ -58,5 +60,52 @@
   ],
   "mobile": "Menus only.",
   "rank": 20,
-  "slice": false
+  "slice": false,
+  "durationMin": 15,
+  "heat": 0,
+  "discoveryNotify": "toast",
+  "markets": [
+    {
+      "id": "mkt.otb_sixth",
+      "kind": "race",
+      "title": "Sixth race, Aqueduct (Teletrack board)",
+      "runners": [
+        "Second Thoughts",
+        "Ninth Avenue Lady",
+        "Brownout Baby",
+        "Kastoria Rose",
+        "Union Card",
+        "Bad Penny"
+      ],
+      "tip": {
+        "runner": "Second Thoughts",
+        "source": "cab fares and bar barks (barks.foreshadow otb_tips)",
+        "fixed": true,
+        "note": "A real fix: Wurtz's unit is in on it. Winning big draws a plainclothes 'chat' (heat 1)."
+      }
+    },
+    {
+      "id": "mkt.otb_eighth",
+      "kind": "race",
+      "title": "Eighth race, Belmont (Teletrack board)",
+      "runners": [
+        "Lucky Quarter",
+        "Gilded Lyre",
+        "Hot Co Win",
+        "Rainy Thursday",
+        "Pop's Corner"
+      ],
+      "tip": {
+        "runner": "Rainy Thursday",
+        "source": "a subway-grate voice",
+        "fixed": false,
+        "note": "A con: the tipster is laying off his own bets. Lose and you'll hear him laughing at the Teletrack window."
+      }
+    }
+  ],
+  "marketsNote": "Gameplay betting (5ffa6ad): openRace + placeBet; fixMarket for tips marked fixed. Horse names are invented.",
+  "start": {
+    "type": "system",
+    "by": "activity.cab_fares"
+  }
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Elevators, standPoint, type ElevatorBank, type ElevatorDeps } from '../src/engine/Elevators';
+import { Elevators, standPoint, elevatorBanks, moverDead, type ElevatorBank, type ElevatorDeps } from '../src/engine/Elevators';
 
 // A Corwin-like bank: lobby (0) and the 9th floor; doors face +x (yaw -90°)
 const bank: ElevatorBank = { id: 'b', x: 10, z: 5, yaw: -Math.PI / 2, w: 1.4, d: 1.6, stops: [{ y: 0, label: 'L' }, { y: 28.8, label: '9' }] };
@@ -67,4 +67,25 @@ test('ride time is capped (an 11-floor ride is not a minute of black)', () => {
   const r = rig([{ ...tower, stops: [tower.stops[0], tower.stops[2]] }], { x: s0.x, y: 0, z: s0.z });
   r.e.use(); let t = 0; while (r.e.busy && t < 20) { r.e.update(1 / 60); t += 1 / 60; }
   assert.ok(t < 0.9 + 4.0 + 0.5 + 0.1, `took ${t.toFixed(2)} s`);
+});
+
+test('UI dial gets a sweeping fractional stop index, then null', () => {
+  const s0 = standPoint(tower, 0), dials: ({ at: number; dir: number } | null)[] = [];
+  const r = rig([{ ...tower, stops: [tower.stops[0], tower.stops[2]] }], { x: s0.x, y: 0, z: s0.z });
+  (r.e as unknown as { d: ElevatorDeps }).d.dial = (s) => dials.push(s && { at: s.at, dir: s.dir });
+  r.e.use(); run(r.e, 8);
+  const ats = dials.filter(Boolean).map((d) => d!.at);
+  assert.ok(ats.length > 5 && ats[0] < 0.5 && Math.abs(ats.at(-1)! - 1) < 1e-9 && ats.every((a, i) => i === 0 || a >= ats[i - 1]));
+  assert.equal(dials.at(-1), null);
+  assert.ok(r.ind.every((t) => t === null), 'no text indicator when the dial is there');
+});
+
+test('a dead bank (Corwin before M19 restores power) gives no banks, so no prompt', () => {
+  const m = { id: 'corwin', x: 0, z: 0, yaw: 0, w: 1.4, d: 1.3, stops: [0, 28.8, 35.2], labels: ['L', '9', '11'], deadWhen: { all: ['flag.corwin_power_cut'], none: ['flag.corwin_power_restored'] } };
+  const src = { movers: () => [m] }, flags = new Set<string>();
+  const has = (f: string) => flags.has(f);
+  assert.equal(elevatorBanks(src, 'x', has).length, 1);
+  flags.add('flag.corwin_power_cut'); assert.ok(moverDead(m, has)); assert.equal(elevatorBanks(src, 'x', has).length, 0);
+  flags.add('flag.corwin_power_restored'); assert.equal(elevatorBanks(src, 'x', has).length, 1);
+  assert.deepEqual(elevatorBanks(src, 'x', has)[0].stops.map((s) => s.label), ['L', '9', '11']);
 });
