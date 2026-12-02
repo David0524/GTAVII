@@ -741,7 +741,7 @@
       ],
       "where": "Roofs of the W 30s walk-ups",
       "hook": "Someone stole a radio off a tar beach while its owner sunbathed.",
-      "twist": "A rooftop chase across parapets and over planks between buildings; the thief drops into a stairwell (enterable).",
+      "twist": "A rooftop chase across parapets and planks. The thief is the sunbather's own husband, who can't stand the ballgame: return the radio, or broker a truce over which station plays (no station content shown; it's a marital comedy).",
       "systems": [
         "rooftops",
         "chase",
@@ -767,7 +767,7 @@
         3
       ],
       "where": "Herald Square, Penn Station exits",
-      "hook": "A family from Ohio with a folded map.",
+      "hook": "A couple from Ohio with a folded map.",
       "twist": "Reverse no-GPS: you give the directions as choices ('two blocks up, west side of Seventh'), and they walk it. Wrong directions show up later in the paper as a funny letter.",
       "systems": [
         "map knowledge",
@@ -1159,7 +1159,7 @@
       ],
       "where": "A rooftop water tank near W 36th St & 9th Ave",
       "hook": "Someone is living in a rooftop water tank, and leaving clues about the block on chalked rooftops.",
-      "twist": "A rooftop clue hunt across the walk-ups: read the chalk, climb the right stairwell, find the man in the tank and hear what he's seen from up there. (Reframed 26 Nov: no radio-station content, per the user.)",
+      "twist": "A rooftop clue hunt across the walk-ups: read the chalk, climb the right stairwell, and find not a watcher but a love story: an out-of-work set painter painting a giant mural on the inside of the tank for the woman across the air shaft, who has never seen him. Deliver his invitation, or don't. (Reframed 2 Dec: no shared shape with Sully; no radio content.)",
       "systems": [
         "rooftops",
         "interiors",
@@ -1186,7 +1186,7 @@
       ],
       "where": "Pigeons across the core",
       "hook": "The Commodore's lost birds still wear his bands.",
-      "twist": "Photograph 15 banded pigeons (ambient flocks); each band leads back to a part of his story.",
+      "twist": "Photograph 15 banded pigeons (ambient flocks). The band numbers, read together, are a mystery, not a memoir: they map where the coop thief releases the stolen birds, and lead to who has been stealing them (ties into the Commodore arc and the Who Took the Champion? encounter).",
       "systems": [
         "photo mode",
         "pigeons"

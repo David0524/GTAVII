@@ -82,5 +82,12 @@
   "systemic": true,
   "durationMin": 8,
   "heat": 0,
-  "discoveryNotify": "silent"
+  "discoveryNotify": "silent",
+  "requires": {
+    "missionsDone": [
+      "mission.side_pigeon_commodore"
+    ]
+  },
+  "twist": "Merged into the Commodore arc after it's started: the Leg Bands mystery points to the thief's release roofs, and this encounter is him striking again. Without the arc it does not fire, so it never duplicates the Commodore's premise.",
+  "vsReference": "vs RDR2: a recurring stranger thread with systemic re-encounters."
 }
