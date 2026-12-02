@@ -85,7 +85,7 @@ function ambulanceEntry(c: GenCtx, amb: [number, number], sx0: number, sx1: numb
   k.box(dc - 0.95, 2.25, zIn - 0.02, dc + 0.95, 2.32, zIn, M.steel, { occlude: false });
   k.box(dc - 0.75, 2.45, zIn - 0.05, dc + 0.75, 2.85, zIn - 0.01, tint(M.enamelWhite, '#c8281e'), { occlude: false });   // the red sign board
   k.artSlot('sign', dc, 2.65, zIn - 0.055, 1.4, 0.35, 0, -1, undefined, undefined, 'int.pennington_ambulance_sign');   // EMERGENCY · AMBULANCE ENTRANCE
-  k.artSlot('notice', a0 + 0.02, 1.6, zIn - 0.8, 0.4, 0.3, 1, 0);   // AMBULANCES ONLY · NO PARKING
+  k.artSlot('notice', a0 + 0.02, 1.6, zIn - 0.8, 0.4, 0.3, 1, 0, undefined, undefined, 'int.pennington_ambulances_only');
   for (const z of [zIn * 0.35, zIn * 0.8]) { k.cyl(dc, ay - 0.12, z, 0.12, 0.12, tint(M.steel, '#4a4a44'), 8); k.cyl(dc, ay - 0.13, z, 0.09, 0.01, M.bulb, 8); k.light(dc, ay - 0.3, z, [1, 0.9, 0.72], 1.6, 'shade'); }
   k.slot('ambulance_kerb', dc, 0, -2.6, Math.PI / 2);
   // the stretcher corridor
@@ -153,13 +153,15 @@ export function genHospitalER(c: GenCtx) {
   const hallOps = [{ s0: doorX - 0.75 - x0, s1: doorX + 0.75 - x0, y0: 0, y1: 2.2 }, { s0: tx0 - x0, s1: tx1 - x0, y0: 1.05, y1: 2.1 }];
   const zAmbIn = WALL_T + 2.6;
   if (amb) hallOps.push({ s0: amb[0] + 0.6 - x0, s1: amb[1] - 0.6 - x0, y0: 0, y1: 2.3 });
+  k.use(wait);   // the waiting-room face belongs to (and is lit by) the waiting room
   k.wall(x1, zWait, x0, zWait, 0, H, PAINT, 1, hallOps.map((q) => ({ s0: (x1 - x0) - q.s1, s1: (x1 - x0) - q.s0, y0: q.y0, y1: q.y1, depth: 0.15 })));
+  k.use(hall);
   k.wall(x0, zWait, x1, zWait, 0, H, PAINT, 1, hallOps, { collide: true });
   k.portalRect(wait, hall, doorX - 0.75, zWait, doorX + 0.75, zWait, 0, 2.2);
   k.door(`${u.id}:swing_a`, doorX - 0.75, 0, zWait + 0.05, 0.75, 2.1, 0, 1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#a8aca0') });
   k.door(`${u.id}:swing_b`, doorX + 0.75, 0, zWait + 0.05, 0.75, 2.1, Math.PI, -1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#a8aca0') });
   for (const px of [doorX - 0.38, doorX + 0.38]) for (const nz of [-1, 1]) { k.cyl(px, 1.45, zWait + 0.05 + nz * 0.03, 0.11, 0.004, M.glass, 12); }   // porthole read (decor; the door leaf is the engine's)
-  if (amb) ambulanceEntry(c, amb, sx0, sx1, zAmbIn, zWait, H, hall);
+  if (amb) { ambulanceEntry(c, amb, sx0, sx1, zAmbIn, zWait, H, hall); k.use(hall); }
   k.floor(x0, zWait, x1, zHall1, 0, tint(M.lino, '#7a7a68')); k.ceiling(x0, zWait, x1, zHall1, H, M.acoustic);
   k.wall(x1, zWait, x1, zHall1, 0, H, PAINT, 1); k.wall(x0, zHall1, x0, zWait, 0, H, PAINT, 1);
   // curved nurses' station (a ring of bevelled counter segments), chart rack, a telephone
@@ -177,8 +179,10 @@ export function genHospitalER(c: GenCtx) {
   // screen wall between the hall and the bays (review: the waiting room saw straight in): a wide opening at the far end for
   // the bays and one in front of the trauma room on the ambulance stretcher line; neither lines up with the swing doors
   const scr = [[x0 + 0.2, x0 + 2.2], [bx1 + 0.3, x1 - 0.3]];
+  k.use(hall);
   k.wall(x0, zHall1, x1, zHall1, 0, H, PAINT, -1, scr.map(([a, b]) => ({ s0: a - x0, s1: b - x0, y0: 0, y1: 2.3 })), { collide: true });
   k.wall(x1, zHall1, x0, zHall1, 0, H, TILE, -1, scr.map(([a, b]) => ({ s0: x1 - b, s1: x1 - a, y0: 0, y1: 2.3 })));
+  k.use(bays);
   for (const [a, b] of scr) k.portalRect(hall, bays, a, zHall1, b, zHall1, 0, 2.3);
   const nBays = Math.max(2, Math.floor((bx1 - x0) / 2.3)), bw = (bx1 - x0) / nBays, bd = Math.min(3.0, (zEnd - zHall1) - 1.2);
   for (let q = 0; q < nBays; q++) {
