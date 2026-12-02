@@ -9,7 +9,8 @@
  * Extensions beyond the contract (all optional): factory.setGround(fn) for foot IK and footstep
  * surfaces, Character.setHandTarget(), Character.stop(), Character.jointWorld().
  */
-import { loadGarment } from './build/rbGarment';
+import { loadGarment, loadGarmentData } from './build/rbGarment';
+import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
 import { BodyModel } from './body/BodyModel';
 import { AnimLibrary } from './anim/AnimLibrary';
@@ -111,6 +112,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     // KTX2 (GPU-compressed: ~4-8x less VRAM) when the renderer supports it; else WebP
     const ix = await fetch(base + 'rbg/index.json').then((r) => r.json()).catch(() => ({ garments: [] })) as { garments: { id: string; ktx2?: string[] }[] };
     const ktx2 = await ktx2P;
+    // crowd templates: the kits' geometry only (vertex-coloured from each outfit)
+    await Promise.all(CROWD_KITS.map((id) => loadGarmentData(base + 'rbg/', id).catch((e) => console.warn('characters: kit', id, e))));
     await Promise.all([...ids].map((id) => {
       const maps = ix.garments.find((g) => g.id === id)?.ktx2;
       return loadGarment(base + 'rbg/', id, opts.quality === 'medium', ktx2 && maps ? { loader: ktx2, maps } : undefined).catch((e) => console.warn('characters: garment', id, e));
@@ -140,7 +143,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       scene.add(ch.object);
       return ch;
     },
-    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads }); },
+    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? '') }); },
     registerArchetypes(defs) { archetypes.register(defs); },
     registerCast(entries) { for (const e of entries) cast.set(e.id, e); },
     setGround(fn) { ground = fn; },

@@ -1476,3 +1476,25 @@ delphine:act3    mh_delphine_suit
   - desktop: about 4.9 MB (colour 2k at 0.5 B/px, normal 1k at 1 B/px, roughness 1k, with mips), against about 31 MB as RGBA8;
   - phone: about 1.2 MB.
 - KTX2 and WebP render identically in the headless check.
+
+### Crowd archetypes on the kits (2026-12-02)
+- **Kit choice:** `wardrobe/kits.ts kitFor(outfit)` maps generated outfits to the lead kits. Kit geometry, the outfit's own colours.
+  - Men: suit (two cuts), sport or leisure jacket, shirt-sleeves (dress, polo, tee, print or work shirt with trousers).
+  - Women: coat (trench, raincoat or overcoat over trousers or jeans), trouser suit, dress.
+  - Uniforms and everything else keep our pieces.
+- **Offline, per kit:**
+  - a crowd tint slot per vertex, from UV rects: 1 top, 2 bottom, 3 outer, 5 tie;
+  - an atlas-sampled vertex colour;
+  - two meshopt-simplified index sets over the same vertices, so every binding stays valid: about 3,500 and 1,100–2,000 tris.
+- **Runtime:** `assemble(…, { kit })` fits the kit to the template's body and emits it into the same vertex-coloured mesh.
+  - Colour = the outfit fabric for that slot × the kit's luminance (folds, seams, buttons), clamped to 0.7–1.3. Far-dark texels count as texture holes.
+  - The per-instance crowd tint works unchanged.
+  - The near ring (worker-built full characters) gets the same kits: the geometry is posted to the worker once.
+  - The fitting math moved to `build/garmentFit.ts` (no three.js), so it runs in workers.
+- **Measured** (crowd test, 33 templates):
+  - 19 templates use kits;
+  - crowd triangles +12% (655k vs 586k);
+  - CPU per frame unchanged (1.1–1.8 ms; the test's own noise);
+  - near-ring builds as before (10).
+- **Disable with `?kits=0`.** Low quality keeps our pieces.
+- **Known issue:** the polo kit shows small dark gaps at the placket in the crowd (gaps in the polo's own mesh), which the textured leads hide.
