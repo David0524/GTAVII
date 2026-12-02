@@ -81,7 +81,7 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
     joint(id) { const a = live.get(id); if (!a) return null; const p = a.ch.object.position; return [p.x, p.y + 1.62, p.z]; },
     update(dt) { for (const a of live.values()) a.ch.update(dt); },
     /** Debug (capture rig): where each cast body is and whether it has anything to draw. */
-    list() { return [...live.entries()].map(([id, a]) => { let meshes = 0; a.ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; }); const p = a.ch.object.position; return { id, cast: a.cast, at: [p.x, p.y, p.z].map((v) => +v.toFixed(2)), visible: a.ch.object.visible, inScene: !!a.ch.object.parent, meshes, full: a.full }; }); },
+    list() { return [...live.entries()].map(([id, a]) => { let meshes = 0; a.ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; }); const p = a.ch.object.position; const ch = a.ch as unknown as { yaw?: number }; return { id, cast: a.cast, at: [p.x, p.y, p.z].map((v) => +v.toFixed(2)), rotY: +a.ch.object.rotation.y.toFixed(2), yaw: ch.yaw !== undefined ? +ch.yaw.toFixed(2) : null, visible: a.ch.object.visible, inScene: !!a.ch.object.parent, meshes, full: a.full }; }); },
     dispose() { for (const id of [...live.keys()]) this.despawn(id); },
   };
 }
