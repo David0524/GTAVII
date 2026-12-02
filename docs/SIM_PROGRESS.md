@@ -703,6 +703,21 @@ Nothing in view is thinned.
 - **Test:** 6 chases with `ram`. Seeds 1974 and 7: 1 try → 1 contact each, 0 overlaps with traffic. My kinematic target rarely lets the unit get close; gameplay's pursuitHeadless gives real counts.
 - **vs GTA V / VI / RDR2:** GTA V's cops PIT freely. Ours only when the way is clear and the suspect is fast, then back into the lane: a 1974 radio car's desperate move, not a routine one.
 
+## Loose horses (`src/sim/horse.ts`; side quest "The Runaway from the Garden")
+- **API:** `spawnHorse(x, z, variant?)`, `horseLure(id, {x,z} | null)`, `horseLead(id, actorId | null)`, `removeHorse(id)`, `horseStates`.
+- **Views:** with the wildlife (`species: 'horse'`; states stand, graze, walk, trot, bolt, eat, led), so it's in the worker snapshot too.
+- **Spooking:**
+  - Triggers: gunfire or threats, a horn right beside it (8 m: Midtown honks all day), a car brushing past fast, someone running at it.
+  - Below calm 0.3 it bolts at 8 m/s away from the fright for 3–6 s, along the streets. A new fright while bolting just turns it.
+  - Calm recovers when nothing troubles it.
+- **Herding:** someone walking up within 8 m moves it on, away from them (a trot inside 4 m), so the player steers it by where they stand.
+- **Sugar lure:** a horse within 18 m that has stopped bolting (calm above 0.25) walks to the sugar, as close as the ground allows, and eats; calm climbs fast. Sugar beats being herded. `horseLead` then has it follow the player at a walk.
+- **Ground:** it stays on open ground, roads and sidewalks, turning off a wall rather than into it.
+- **Others:** drivers and pedestrians treat it as a large actor (stop, step aside), and pigeons scatter from it.
+- **Events:** horseSpooked (at most every 3 s), horseBolt, horseLured, horseLed, horseCalm.
+- **Test:** the player sprints at it (bolt), stands off, holds out sugar (it eats), then leads it; never inside a building.
+- **vs GTA V / VI / RDR2:** RDR2's horses are the gold standard (bonding, fear, calming). Ours is the loose-horse slice of that: fear, herding, the sugar lure, being led. The mounted-police archetype stays a rider on the sidewalk, without horse physics.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

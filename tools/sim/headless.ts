@@ -491,6 +491,39 @@ async function main() {
     report.pigeons = { coopFlights: flights, bandedSeen: banded, maxFlightY: +maxAlt.toFixed(1) };
     if (!flights || !banded) problems.push(`pigeons: ${JSON.stringify(report.pigeons)}`);
   }
+  // a loose horse: spooks from someone running at it, comes to a sugar lure, can be led; never into a building
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 40, maxPeds: 80, fetchBinary }); await sim.load(); sim.setClock(11 * 60);
+    const f = FOCI[1];
+    for (let k = 0; k < 30; k++) sim.update(SIM_DT, f);
+    // on a sidewalk near the focus
+    const net = sim.network, o = [0, 0, 0, 0]; let e0 = -1, bd0 = Infinity;
+    net.g.walkEdges.forEach((E, e) => { if (E.kind !== 0 || net.walkLen[e] < 30) return; sampleAt(E.pts, net.walkCum[e], net.walkLen[e] / 2, o); const d = Math.hypot(o[0] - f.x, o[1] - f.z); if (d < bd0) { bd0 = d; e0 = e; } });
+    sampleAt(net.g.walkEdges[e0].pts, net.walkCum[e0], net.walkLen[e0] / 2, o);
+    const hid = sim.spawnHorse(o[0], o[1]);
+    const ev: Record<string, number> = {}; for (const t of ['horseSpooked', 'horseBolt', 'horseLured', 'horseLed']) sim.on(t, () => { ev[t] = (ev[t] ?? 0) + 1; });
+    let inBld = 0;
+    const tick = (secs: number, player: (h: { x: number; z: number }) => { x: number; z: number; vx: number; vz: number }) => {
+      for (let k = 0; k < secs / SIM_DT; k++) {
+        const h = sim.horseStates[0]; const pl = player(h);
+        sim.setExternalActors([{ id: 'player', ...pl, radius: 0.4, kind: 'player' }]); sim.update(SIM_DT, f);
+        const h2 = sim.horseStates[0]; if (inBuilding.has(h2.x, h2.z)) inBld++;
+      }
+    };
+    // the player sprints straight at it
+    tick(6, (h) => ({ x: h.x + 5, z: h.z, vx: -6, vz: 0 }));
+    const afterRun = sim.horseStates[0].state;
+    // stand off, let it settle, then hold out sugar 8 m away
+    tick(40, (h) => ({ x: h.x + 30, z: h.z + 30, vx: 0, vz: 0 }));
+    const h0 = sim.horseStates[0]; sim.horseLure(hid, { x: h0.x + 6, z: h0.z });
+    const lureTrace: string[] = [];
+    for (let k = 0; k < 20 / SIM_DT; k++) { sim.setExternalActors([{ id: 'player', x: h0.x + 7.5, z: h0.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); sim.update(SIM_DT, f); const h = sim.horseStates[0]; if (k % 60 === 0) lureTrace.push(`${h.state}/${h.calm}/${Math.hypot(h.x - h0.x - 6, h.z - h0.z).toFixed(1)}`); }
+    const fed = sim.horseStates[0].state;
+    sim.horseLure(hid, null); sim.horseLead(hid, 'player');
+    tick(10, () => ({ x: h0.x + 7.5, z: h0.z, vx: 0, vz: 0 }));
+    report.horse = { events: ev, afterRun, fed, lureTrace, final: sim.horseStates[0], inBuilding: inBld };
+    if (!ev.horseSpooked || !ev.horseLured || fed !== 'eat' || inBld) problems.push(`horse: ${JSON.stringify(report.horse)}`);
+  }
   // gameplay hooks (P1): memoryKinds, unknown kinds ignored, look-at act, race pace, citywide brownout
   {
     const sim = new Simulation({ seed: SEED, maxVehicles: 40, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);

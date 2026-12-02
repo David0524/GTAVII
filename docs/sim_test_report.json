@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02T22:20:40.674Z",
+  "generated": "2026-12-02T23:05:41.914Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -12,9 +12,9 @@
       "peds": 400
     },
     "stepMs": {
-      "avg": 1.959,
-      "p95": 2.488,
-      "max": 51.641
+      "avg": 1.98,
+      "p95": 2.535,
+      "max": 47.117
     },
     "failures": {
       "vehOffRoad": 0,
@@ -186,9 +186,9 @@
       "peds": 120
     },
     "stepMs": {
-      "avg": 0.422,
-      "p95": 0.616,
-      "max": 19.598
+      "avg": 0.444,
+      "p95": 0.696,
+      "max": 23.717
     },
     "failures": {
       "vehOffRoad": 0,
@@ -589,6 +589,36 @@
     "coopFlights": 2,
     "bandedSeen": 6,
     "maxFlightY": 40.6
+  },
+  "horse": {
+    "events": {
+      "horseSpooked": 1,
+      "horseBolt": 1,
+      "horseLured": 1,
+      "horseLed": 1
+    },
+    "afterRun": "bolt",
+    "fed": "eat",
+    "lureTrace": [
+      "walk/0.76/6.0",
+      "walk/0.76/3.4",
+      "eat/0.83/1.4",
+      "eat/1/1.4",
+      "eat/1/1.4",
+      "eat/1/1.4",
+      "eat/1/1.4",
+      "eat/1/1.4",
+      "eat/1/1.4",
+      "eat/1/1.4"
+    ],
+    "final": {
+      "id": 900000,
+      "x": -368.03415118211115,
+      "z": -922.4082086123568,
+      "state": "led",
+      "calm": 1
+    },
+    "inBuilding": 0
   },
   "hooks": {
     "ok": true,
