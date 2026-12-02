@@ -231,6 +231,9 @@ export interface UiHost {
   /** gameplay `witness` (heading / calling / filed) resolved to positions: someone running to report you, and where to.
    *  Empty once each has filed or been dealt with. */
   witnesses?(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; y?: number; z: number } }[];
+  /** The set of the cutscene playing now, each frame (engine 506672a1 accepted): ambient pedestrians inside the set's
+   *  radius or the camera-to-subject corridor are hidden (not despawned) so strangers don't stand in a scene; null clears. */
+  cutsceneSet?(set: { center: { x: number; z: number }; radius: number; corridor: [[number, number, number], [number, number, number]] } | null): void;
   /** A cutscene's interior: build it (resolves when resident) and stream interiors around the cutscene camera until
    *  called with null. Scenes without one leave interiors streaming around the player. */
   cutsceneInterior?(id: string | null): Promise<void>;
