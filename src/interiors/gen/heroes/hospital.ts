@@ -11,12 +11,12 @@ import { M, tint } from '../../kit/materials';
 import type { Kit, V3 } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
-import { type GenCtx, WALL_T, PARTY, fitRect } from '../common';
-import { coreFacade } from '../vertical';
-import { coreLayout } from '../../layout';
+import { type GenCtx, WALL_T, PARTY, fitRect, revealBox } from '../common';
+import { facadeOpenings, ambulanceSpan } from '../../facade';
 
 const TILE = tint(M.subway, '#d6d8c8');            // glazed wall tile to dado height
 const PAINT = tint(M.plasterGreen, '#b8c4ae');     // hospital green above
+const FROSTED = tint(M.enamelWhite, '#dde3de');   // obscured glass, read as a pale opaque pane
 const CURTAIN = { c: [0.62, 0.7, 0.66], pat: 24, p: 0, wear: 0.4 } as const;
 
 /** Gurney: steel frame on casters, thin vinyl mattress, a folded sheet. Long axis along frame z. */
@@ -52,60 +52,134 @@ function curtainBay(k: Kit, x0: number, z0: number, x1: number, z1: number, H: n
   }
 }
 
+/** The street wall: the door and transom like coreFacade, plus the open ambulance recess (facade.ts alcove). */
+function erFacade(c: GenCtx, cell: number, H: number) {
+  const { k, unit: u } = c;
+  const fo = facadeOpenings(u, c.b.year, c.b.fh);
+  k.wall(0, WALL_T, u.w, WALL_T, 0, H, TILE, 1, fo.map((q) => ({ s0: q.s0, s1: q.s1, y0: q.y0, y1: Math.min(q.y1, H - 0.05) })));
+  for (const q of fo) if (q.kind !== 'alcove') revealBox(k, q.s0, q.s1, q.y0, Math.min(q.y1, H - 0.05), M.chrome, q.y0 > 0.01);
+  const d = fo.find((q) => q.kind === 'door')!, t = fo.find((q) => q.kind === 'transom');
+  if (t) k.box(t.s0, t.y0, 0.06, t.s1, Math.min(t.y1, H - 0.05), 0.075, M.glass, { glass: true, occlude: false });
+  k.portalRect(cell, -1, d.s0, 0, d.s1, 0, 0, d.y1);
+  k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, locked: u.locked, cellA: cell, cellB: -1, mat: tint(M.steel, '#9a9a92') });
+}
+
+/**
+ * Ambulance entrance: an open recess off the street (concrete, yellow kerb paint, rubber bumper rails, caged bulkheads,
+ * the EMERGENCY · AMBULANCE ENTRANCE sign over wire-glass double doors), then a short stretcher corridor into the hall
+ * opposite the trauma room. The ambulance itself stops at the kerb (slot ambulance_kerb, for the vehicles stream).
+ */
+function ambulanceEntry(c: GenCtx, amb: [number, number], sx0: number, sx1: number, zIn: number, zWait: number, H: number, hall: number) {
+  const { k, unit: u, r } = c;
+  const [a0, a1] = amb, ay = Math.min(3.0, H - 0.15), dc = (a0 + a1) / 2;
+  const CONC = tint(M.concrete, '#8a8880'), YEL = tint(M.enamelCream, '#d8b020'), RUB = tint(M.rubber, '#1a1a1a');
+  // the recess
+  const rec = k.cell('er_ambulance_bay', [a0, 0, 0, a1, ay, zIn], 0);
+  k.portalRect(rec, -1, a0, 0, a1, 0, 0, ay);
+  k.floor(a0, 0, a1, zIn, 0, CONC); k.ceiling(a0, 0, a1, zIn, ay, CONC);
+  k.wall(a0, zIn, a0, 0, 0, ay, CONC, 1); k.wall(a1, 0, a1, zIn, 0, ay, CONC, 1);
+  k.box(a0, 0, 0, a0 + 0.12, 0.004, zIn, YEL, { occlude: false }); k.box(a1 - 0.12, 0, 0, a1, 0.004, zIn, YEL, { occlude: false });
+  for (const [x, nx] of [[a0, 1], [a1, -1]] as [number, number][]) for (const y of [0.45, 0.85]) k.box(Math.min(x, x + nx * 0.08), y, 0.2, Math.max(x, x + nx * 0.08), y + 0.12, zIn - 0.2, RUB, { collide: true });
+  const ops = [{ s0: (a1 - a0) / 2 - 0.9, s1: (a1 - a0) / 2 + 0.9, y0: 0, y1: 2.25 }];
+  k.wall(a0, zIn, a1, zIn, 0, ay, TILE, -1, ops, { collide: true });
+  k.box(dc - 0.95, 2.25, zIn - 0.02, dc + 0.95, 2.32, zIn, M.steel, { occlude: false });
+  k.box(dc - 0.75, 2.45, zIn - 0.05, dc + 0.75, 2.85, zIn - 0.01, tint(M.enamelWhite, '#c8281e'), { occlude: false });   // the red sign board
+  k.artSlot('sign', dc, 2.65, zIn - 0.055, 1.4, 0.35, 0, -1, undefined, undefined, 'int.pennington_ambulance_sign');   // EMERGENCY · AMBULANCE ENTRANCE
+  k.artSlot('notice', a0 + 0.02, 1.6, zIn - 0.8, 0.4, 0.3, 1, 0);   // AMBULANCES ONLY · NO PARKING
+  for (const z of [zIn * 0.35, zIn * 0.8]) { k.cyl(dc, ay - 0.12, z, 0.12, 0.12, tint(M.steel, '#4a4a44'), 8); k.cyl(dc, ay - 0.13, z, 0.09, 0.01, M.bulb, 8); k.light(dc, ay - 0.3, z, [1, 0.9, 0.72], 1.6, 'shade'); }
+  k.slot('ambulance_kerb', dc, 0, -2.6, Math.PI / 2);
+  // the stretcher corridor
+  const corr = k.cell('er_ambulance_hall', [sx0, 0, zIn, sx1, H, zWait], 0);
+  k.portalRect(rec, corr, dc - 0.9, zIn, dc + 0.9, zIn, 0, 2.25);
+  k.portalRect(corr, hall, a0 + 0.6, zWait, a1 - 0.6, zWait, 0, 2.3);
+  k.door(`${u.id}:amb_a`, dc - 0.9, 0, zIn + 0.05, 0.9, 2.2, 0, 1, { cellA: rec, cellB: corr, glazed: true, mat: tint(M.steel, '#8a8e86') });
+  k.door(`${u.id}:amb_b`, dc + 0.9, 0, zIn + 0.05, 0.9, 2.2, Math.PI, -1, { cellA: rec, cellB: corr, glazed: true, mat: tint(M.steel, '#8a8e86') });
+  k.floor(sx0, zIn, sx1, zWait, 0, tint(M.lino, '#7a7a68')); k.ceiling(sx0, zIn, sx1, zWait, H, M.acoustic);
+  k.wall(sx0, zWait, sx0, zIn, 0, H, PAINT, 1); k.wall(sx1, zIn, sx1, zWait, 0, H, PAINT, 1);
+  k.wall(sx1, zIn, sx0, zIn, 0, H, PAINT, -1, [{ s0: sx1 - (dc + 0.9), s1: sx1 - (dc - 0.9), y0: 0, y1: 2.25 }]);
+  for (const [ax, az, bx, bz, nx] of [[sx0, zWait, sx0, zIn, 1], [sx1, zIn, sx1, zWait, -1]] as number[][]) k.quad([ax + nx * 0.004, 0, az], [bx - ax, 0, bz - az], [0, 1.4, 0], [nx, 0, 0], TILE);
+  // a gurney parked against the wall, an oxygen cylinder on its cart, a linen hamper; wall bumper rail at stretcher height
+  k.at(0, () => gurney(k, sx1 - 0.45, (zIn + zWait) / 2, 0));
+  k.cyl(sx0 + 0.3, 0, zIn + 0.4, 0.11, 1.2, tint(M.paintDarkGreen, '#2e5a3a'), 10); k.cyl(sx0 + 0.3, 1.2, zIn + 0.4, 0.03, 0.12, M.chrome, 6);
+  G.bb(k, { x: sx0 + 0.35, z: zWait - 0.6, yaw: 0 }, -0.25, 0, -0.3, 0.25, 0.85, 0.3, tint(M.fabricRust, '#d8d4c4'), 0.04, { collide: true });
+  k.box(sx1 - 0.05, 0.75, zIn + 0.3, sx1, 0.9, zWait - 0.3, tint(M.woodDark, '#5a4a3a'), { occlude: false });
+  k.slot('orderly', dc, 0, zIn + 0.9, 0);
+  P.fluorescent(k, (sx0 + sx1) / 2, (zIn + zWait) / 2, H, 1.22, 2.2, Math.PI / 2, r.chance(0.25) ? 1 : 0);
+}
+
 export function genHospitalER(c: GenCtx) {
   const { k, unit: u, r } = c;
   const H = 3.2;
   const x0 = PARTY, x1 = u.w - PARTY;
   const rc = fitRect(c.ring, [x0, WALL_T, x1, WALL_T + 4], [x0, WALL_T, x1, 24], [], 0.3);
-  const zEnd = Math.max(WALL_T + 12, rc[3] > 0 ? rc[3] : u.d - 0.3), W = x1 - x0;
+  const zEnd = Math.max(WALL_T + 12, rc[3] > 0 ? rc[3] : u.d - 0.3);
   const zWait = WALL_T + Math.min(6, (zEnd - WALL_T) * 0.33);     // waiting room depth
   const zHall1 = zWait + 2.2;                                      // corridor (nurses' station) behind it
+  // ------------------------------------------------ the ambulance strip (facade.ts ambulanceSpan: an open drive-up recess)
+  const amb = ambulanceSpan(u), ambRight = !!amb && amb[0] > u.w / 2;
+  const sx0 = amb ? (ambRight ? amb[0] - 0.15 : x0) : x1, sx1 = amb ? (ambRight ? x1 : amb[1] + 0.15) : x1;
+  const wx0 = amb && !ambRight ? sx1 : x0, wx1 = amb && ambRight ? sx0 : x1, W = wx1 - wx0;   // the waiting room's x range
   // ------------------------------------------------ waiting room + triage
-  const wait = k.cell('er_waiting', [x0, 0, WALL_T, x1, H, zWait], 0);
-  coreFacade(c, wait, { ...coreLayout(u, c.b), fh: H }, TILE, M.chrome, tint(M.steel, '#9a9a92'), true);
-  k.room(x0, WALL_T, x1, zWait, 0, H, { floor: tint(M.lino, '#8a8270'), wall: PAINT, ceiling: M.acoustic }, {}, { skip: ['z0', 'z1'] });
-  for (const [ax, az, bx, bz, nx, nz] of [[x0, WALL_T, x0, zWait, 1, 0], [x1, zWait, x1, WALL_T, -1, 0]] as number[][]) k.quad([ax + nx * 0.004, 0, az], [bx - ax, 0, bz - az], [0, 1.4, 0], [nx, 0, nz], TILE);
+  const wait = k.cell('er_waiting', [wx0, 0, WALL_T, wx1, H, zWait], 0);
+  erFacade(c, wait, H);
+  k.room(wx0, WALL_T, wx1, zWait, 0, H, { floor: tint(M.lino, '#8a8270'), wall: PAINT, ceiling: M.acoustic }, {}, { skip: ['z0', 'z1'] });
+  for (const [ax, az, bx, bz, nx, nz] of [[wx0, WALL_T, wx0, zWait, 1, 0], [wx1, zWait, wx1, WALL_T, -1, 0]] as number[][]) k.quad([ax + nx * 0.004, 0, az], [bx - ax, 0, bz - az], [0, 1.4, 0], [nx, 0, nz], TILE);
   // rows of bolted chrome-and-plastic seats facing the triage window, a TV on a wall bracket
   k.at(0, () => {
-    for (let z = WALL_T + 1.2; z < zWait - 1.6; z += 1.1) for (let x = x0 + 0.6; x < x0 + W * 0.55; x += 0.55) G.dinetteChair(k, { x, z, yaw: Math.PI }, r.pick([M.vinylOrange, M.vinylGreen, tint(M.vinylOrange, '#c8902a')]));
+    for (let z = WALL_T + 1.2; z < zWait - 1.6; z += 1.1) for (let x = wx0 + 0.6; x < wx0 + W * 0.5; x += 0.55) G.dinetteChair(k, { x, z, yaw: Math.PI }, r.pick([M.vinylOrange, M.vinylGreen, tint(M.vinylOrange, '#c8902a')]));
   });
-  k.box(x0 + 0.05, 2.2, zWait - 1.6, x0 + 0.45, 2.25, zWait - 1.2, M.steel, { occlude: false });
-  k.at(2.25, () => P.consoleTV(k, { x: x0 + 0.3, z: zWait - 1.4, yaw: -Math.PI / 2 }, true));
-  k.marker('tv', x0 + 0.3, 2.6, zWait - 1.4, 'waiting-room TV');
-  // triage window and desk on the back wall's right half, cashier window beside it
-  const tx0 = x0 + W * 0.6, tx1 = x1 - 0.3;
+  k.box(wx0 + 0.05, 2.2, zWait - 1.6, wx0 + 0.45, 2.25, zWait - 1.2, M.steel, { occlude: false });
+  k.at(2.25, () => P.consoleTV(k, { x: wx0 + 0.3, z: zWait - 1.4, yaw: -Math.PI / 2 }, true));
+  k.marker('tv', wx0 + 0.3, 2.6, zWait - 1.4, 'waiting-room TV');
+  // triage window and desk on the back wall's right half, cashier window beside it. Screening (review): the window is
+  // frosted below eye height and a solid wall carries it, so the bays are not on view from the seats
+  const tx0 = wx0 + W * 0.58, tx1 = wx1 - 0.3;
   k.at(0, () => G.bb(k, { x: (tx0 + tx1) / 2, z: zWait - 0.35, yaw: 0 }, -(tx1 - tx0) / 2, 0, -0.3, (tx1 - tx0) / 2, 1.05, 0.3, tint(M.formicaCream, '#d8d0b8'), 0.02, { collide: 'cover' }));
-  k.box(tx0, 1.05, zWait - 0.08, tx1, 2.1, zWait - 0.07, M.glass, { glass: true, occlude: false });
+  k.box(tx0, 1.05, zWait - 0.08, tx1, 1.75, zWait - 0.07, FROSTED, { occlude: false });
+  k.box(tx0, 1.75, zWait - 0.08, tx1, 2.1, zWait - 0.07, M.glass, { glass: true, occlude: false });
+  k.box(tx0 + 0.15, 1.05, zWait - 0.1, tx0 + 0.55, 1.12, zWait - 0.06, M.steel, { occlude: false });    // the pass slot
   k.slot('triage_nurse', (tx0 + tx1) / 2, 0, zWait + 0.4, Math.PI);
   k.marker('service', (tx0 + tx1) / 2, 0, zWait - 0.9, 'triage (treatment for cash; the bill comes in an envelope)');
   k.marker('register', tx1 - 0.4, 1.05, zWait - 0.35, 'cashier window');
   k.artSlot('notice', (tx0 + tx1) / 2, 2.3, zWait - 0.06, 1.0, 0.3, 0, -1);
-  k.at(0, () => G.wallPayphone(k, { x: x1 - 0.02, z: WALL_T + 1.2, yaw: Math.PI / 2 }, 'ER payphone'));
-  k.marker('spawn', x0 + W * 0.3, 0, WALL_T + 1.0, 'respawn after death (Pennington General)');
-  k.marker('wait', x0 + 0.9, 0.45, WALL_T + 1.2, 'waiting-room seats');
-  for (let x = x0 + 1.5; x < x1; x += 3) P.fluorescent(k, x, (WALL_T + zWait) / 2, H, 1.22, 2.4, 0, r.chance(0.2) ? 1 : 0);
+  k.at(0, () => G.wallPayphone(k, { x: wx1 - 0.02, z: WALL_T + 1.2, yaw: Math.PI / 2 }, 'ER payphone'));
+  k.marker('spawn', wx0 + W * 0.3, 0, WALL_T + 1.0, 'respawn after death (Pennington General)');
+  k.marker('wait', wx0 + 0.9, 0.45, WALL_T + 1.2, 'waiting-room seats');
+  for (let x = wx0 + 1.5; x < wx1; x += 3) P.fluorescent(k, x, (WALL_T + zWait) / 2, H, 1.22, 2.4, 0, r.chance(0.2) ? 1 : 0);
   // ------------------------------------------------ corridor with the nurses' station
   const hall = k.cell('er_hall', [x0, 0, zWait, x1, H, zHall1], 0);
-  const doorX = x0 + W * 0.3;
-  k.wall(x1, zWait, x0, zWait, 0, H, PAINT, -1, [{ s0: x1 - (doorX + 0.75), s1: x1 - (doorX - 0.75), y0: 0, y1: 2.2, depth: 0.15 }, { s0: x1 - tx1, s1: x1 - tx0, y0: 1.05, y1: 2.1, depth: 0.15 }]);
-  k.wall(x0, zWait, x1, zWait, 0, H, PAINT, 1, [{ s0: doorX - 0.75 - x0, s1: doorX + 0.75 - x0, y0: 0, y1: 2.2 }, { s0: tx0 - x0, s1: tx1 - x0, y0: 1.05, y1: 2.1 }], { collide: true });
+  const doorX = wx0 + W * 0.3;
+  // the swing doors are solid steel with small wired portholes (screening); the triage opening is frosted below eye height
+  const hallOps = [{ s0: doorX - 0.75 - x0, s1: doorX + 0.75 - x0, y0: 0, y1: 2.2 }, { s0: tx0 - x0, s1: tx1 - x0, y0: 1.05, y1: 2.1 }];
+  const zAmbIn = WALL_T + 2.6;
+  if (amb) hallOps.push({ s0: amb[0] + 0.6 - x0, s1: amb[1] - 0.6 - x0, y0: 0, y1: 2.3 });
+  k.wall(x1, zWait, x0, zWait, 0, H, PAINT, 1, hallOps.map((q) => ({ s0: (x1 - x0) - q.s1, s1: (x1 - x0) - q.s0, y0: q.y0, y1: q.y1, depth: 0.15 })));
+  k.wall(x0, zWait, x1, zWait, 0, H, PAINT, 1, hallOps, { collide: true });
   k.portalRect(wait, hall, doorX - 0.75, zWait, doorX + 0.75, zWait, 0, 2.2);
-  k.door(`${u.id}:swing_a`, doorX - 0.75, 0, zWait + 0.05, 0.75, 2.1, 0, 1, { cellA: wait, cellB: hall, glazed: true, mat: tint(M.steel, '#a8aca0') });
-  k.door(`${u.id}:swing_b`, doorX + 0.75, 0, zWait + 0.05, 0.75, 2.1, Math.PI, -1, { cellA: wait, cellB: hall, glazed: true, mat: tint(M.steel, '#a8aca0') });
+  k.door(`${u.id}:swing_a`, doorX - 0.75, 0, zWait + 0.05, 0.75, 2.1, 0, 1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#a8aca0') });
+  k.door(`${u.id}:swing_b`, doorX + 0.75, 0, zWait + 0.05, 0.75, 2.1, Math.PI, -1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#a8aca0') });
+  for (const px of [doorX - 0.38, doorX + 0.38]) for (const nz of [-1, 1]) { k.cyl(px, 1.45, zWait + 0.05 + nz * 0.03, 0.11, 0.004, M.glass, 12); }   // porthole read (decor; the door leaf is the engine's)
+  if (amb) ambulanceEntry(c, amb, sx0, sx1, zAmbIn, zWait, H, hall);
   k.floor(x0, zWait, x1, zHall1, 0, tint(M.lino, '#7a7a68')); k.ceiling(x0, zWait, x1, zHall1, H, M.acoustic);
   k.wall(x1, zWait, x1, zHall1, 0, H, PAINT, 1); k.wall(x0, zHall1, x0, zWait, 0, H, PAINT, 1);
   // curved nurses' station (a ring of bevelled counter segments), chart rack, a telephone
-  const ncx = x0 + W * 0.65, ncz = zHall1 - 0.2;
+  const FW = x1 - x0;
+  const ncx = x0 + FW * 0.65, ncz = zHall1 - 0.2;
   for (let q = 0; q < 7; q++) { const a = Math.PI * (0.1 + q * 0.8 / 6), sx = ncx + Math.cos(a) * 1.4, sz = ncz - Math.sin(a) * 0.9; k.bbox(sx, 0.55, sz, 0.32, 0.55, 0.12, Math.PI / 2 - a, tint(M.formicaCream, '#d0c8b0'), 0.02, { collide: 'cover' }); }
   k.slot('charge_nurse', ncx, 0, ncz - 0.1, 0);
   k.marker('service', ncx, 0, ncz - 1.4, "nurses' station");
   P.fluorescent(k, ncx, ncz - 0.4, H, 1.22, 2.6, Math.PI / 2);
-  P.fluorescent(k, x0 + W * 0.25, (zWait + zHall1) / 2, H, 1.22, 2.2, Math.PI / 2);
+  P.fluorescent(k, x0 + FW * 0.25, (zWait + zHall1) / 2, H, 1.22, 2.2, Math.PI / 2);
   // ------------------------------------------------ treatment bays + trauma room
   const bays = k.cell('er_bays', [x0, 0, zHall1, x1, H, zEnd], 0);
-  k.portalRect(hall, bays, x0, zHall1, x1, zHall1, 0, H);
   k.room(x0, zHall1, x1, zEnd, 0, H, { floor: tint(M.lino, '#8a8a78'), wall: TILE, ceiling: M.acoustic }, {}, { skip: ['z0'] });
-  const traumaW = Math.min(4.2, W * 0.35), bx1 = x1 - traumaW - 0.15;
+  const traumaW = Math.min(4.2, FW * 0.35), bx1 = x1 - traumaW - 0.15;
+  // screen wall between the hall and the bays (review: the waiting room saw straight in): a wide opening at the far end for
+  // the bays and one in front of the trauma room on the ambulance stretcher line; neither lines up with the swing doors
+  const scr = [[x0 + 0.2, x0 + 2.2], [bx1 + 0.3, x1 - 0.3]];
+  k.wall(x0, zHall1, x1, zHall1, 0, H, PAINT, -1, scr.map(([a, b]) => ({ s0: a - x0, s1: b - x0, y0: 0, y1: 2.3 })), { collide: true });
+  k.wall(x1, zHall1, x0, zHall1, 0, H, TILE, -1, scr.map(([a, b]) => ({ s0: x1 - b, s1: x1 - a, y0: 0, y1: 2.3 })));
+  for (const [a, b] of scr) k.portalRect(hall, bays, a, zHall1, b, zHall1, 0, 2.3);
   const nBays = Math.max(2, Math.floor((bx1 - x0) / 2.3)), bw = (bx1 - x0) / nBays, bd = Math.min(3.0, (zEnd - zHall1) - 1.2);
   for (let q = 0; q < nBays; q++) {
     const a = x0 + q * bw, b = a + bw - 0.05, zb0 = zEnd - bd;

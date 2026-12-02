@@ -25,6 +25,12 @@ export function unitEra(u: UnitRec, year: number): Era {
 export const groundCeiling = (fh: number) => Math.max(3.2, Math.min(4.6, fh * 1.12));
 export const DOOR_H = 2.25;
 export const PARTY_INSET = 0.12;
+/** Pennington ER ambulance recess span along the frontage (3 m, at the end farther from the street door), or null if it will not fit. */
+export function ambulanceSpan(u: UnitRec): [number, number] | null {
+  const dt = u.door.t, dw = u.door.w, right = dt <= u.w / 2;
+  const s0 = right ? u.w - PARTY_INSET - 0.45 - 3.0 : PARTY_INSET + 0.45, s1 = s0 + 3.0;
+  return (right ? s0 > dt + dw / 2 + 2.0 : s1 < dt - dw / 2 - 2.0) ? [s0, s1] : null;
+}
 
 export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpening[] {
   const H = groundCeiling(fh), era = unitEra(u, year);
@@ -35,6 +41,8 @@ export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpen
     const wide = u.kind === 'garage';
     out.push({ s0: dt - dw / 2, s1: dt + dw / 2, y0: 0, y1: wide ? 3.6 : DOOR_H, kind: 'door' });
     if (!wide && winTop - DOOR_H > 0.4) out.push({ s0: dt - dw / 2, s1: dt + dw / 2, y0: DOOR_H + 0.08, y1: winTop, kind: 'transom' });
+    // Pennington General's ambulance entrance: an open drive-up recess at the frontage end away from the street door
+    if (u.id === 'interior.pennington_er') { const a = ambulanceSpan(u); if (a) out.push({ s0: a[0], s1: a[1], y0: 0, y1: Math.min(H - 0.15, 3.0), kind: 'alcove' }); }
     return out;
   }
   const sill = u.kind === 'bar' ? 0.9 : era === 'modern' ? 0.35 : 0.55;
