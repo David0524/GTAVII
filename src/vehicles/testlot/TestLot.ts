@@ -10,7 +10,7 @@ import { renderThumbnailBlob } from '../thumbnail';
 import { createVehicleFactory, setVehicleViewCamera, updateHeroRing, HERO_RING, type Vehicle, type SkidEvent, type ImpactEvent, type DamageEvent } from '../index';
 import { SkidMarks } from '../SkidMarks';
 import { MODELS } from '../models';
-import { variantOf, heroGenTimes } from '../assets';
+import { variantOf, heroGenTimes, setWearEnabled } from '../assets';
 import { BIKES } from '../twowheel/bikes';
 import type { TwoWheeler } from '../twowheel/TwoWheeler';
 import { SubwayTrain } from '../subway/SubwayTrain';
@@ -324,6 +324,7 @@ export async function runTestLot() {
   // ------------------------------------------------------------------ vendors (mode=vendors): a row of every prop on the sidewalk
   const vendors = mode === 'vendors' || params.has('vendors') ? factory.createVendorProps(world, scene) : null;
   const vendorViews: VendorView[] = [];
+  const street = factory.createStreetProps(world, scene);
   if (vendors) {
     const ids = Object.keys(VENDOR_SPECS) as VendorPropId[];
     // both sidewalks of the street at x = 0 (kerbs at x = ±6, 0.15 m high), 0.8 m in from the kerb, 3.2 m apart;
@@ -464,6 +465,7 @@ export async function runTestLot() {
     vendors?.sync(vendorViews);
     world.step();
     vendors?.update(DT);
+    street.update(DT);
     skids.update(DT);
     physMs = physMs * 0.95 + (performance.now() - t0) * 0.05;
   };
@@ -518,6 +520,8 @@ export async function runTestLot() {
       return player.applyHit({ point: target, normal: n, type: 'bullet', source: 'tester' });
     },
     /** Variant options (paint, metallic, vinyl...) of a model. */
+    /** Factory-clean vs worn (for before/after shots); applies to cars spawned after the call. */
+    setWear: (on: boolean) => setWearEnabled(on),
     variantOf: (id: string, v: number) => variantOf(MODELS.find((m) => m.id === id)!, v),
     /** Hero mesh ring on/off (off: every car back to the standard LOD0). */
     setHeroRing(on: boolean) { heroOn = on; if (!on) for (const v of [player, ...parked]) v.setHero(false); },
@@ -536,7 +540,30 @@ export async function runTestLot() {
     setNight, get night() { return night; }, carLights,
     /** Dent the player at a local point (metres of push), for damage close-ups. */
     dentAt(x: number, y: number, z: number, amount = 0.1, radius = 0.6) { player.object.updateMatrixWorld(); return player.dent(player.object.localToWorld(new THREE.Vector3(x, y, z)), amount, radius); },
-    vendors, vendorViews, traffic, tcars, RAPIER,
+    vendors, vendorViews, street, traffic, tcars, RAPIER,
+    /** Test dressing: a street pole (lamp post / sign pole), solid. */
+    addPole(x: number, z: number, h = 3.2) {
+      const y0 = roadHeight(x, z) > 0 ? roadHeight(x, z) : 0;
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, h, 10), new THREE.MeshStandardNodeMaterial({ color: 0x3a4a3a, roughness: 0.6, metalness: 0.4 }));
+      m.position.set(x, y0 + h / 2, z); m.castShadow = true; scene.add(m);
+      world.createCollider(RAPIER.ColliderDesc.cylinder(h / 2, 0.065).setTranslation(x, y0 + h / 2, z));
+      return y0;
+    },
+    /** Test dressing: a brick facade (w x h, facing +z) with window openings' sills and a hoist beam out of the top. */
+    addFacade(x: number, z: number, w = 8, h = 12) {
+      const brick = new THREE.MeshStandardNodeMaterial({ color: 0x7a3e2c, roughness: 0.9 });
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.4), brick);
+      wall.position.set(x, h / 2, z - 0.2); wall.receiveShadow = wall.castShadow = true; scene.add(wall);
+      const dark = new THREE.MeshStandardNodeMaterial({ color: 0x1a1814, roughness: 0.4 });
+      for (let fy = 1; fy < h / 3.2 - 0.3; fy++) for (let k = -1; k <= 1; k++) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.6, 0.02), dark); win.position.set(x + k * 2.4, fy * 3.2 + 0.9, z + 0.005); scene.add(win);
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.16), new THREE.MeshStandardNodeMaterial({ color: 0x9a948a })); sill.position.set(x + k * 2.4, fy * 3.2, z + 0.06); scene.add(sill);
+      }
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.25, 1.4), new THREE.MeshStandardNodeMaterial({ color: 0x3a2a1a, roughness: 0.8 }));
+      beam.position.set(x, h - 0.4, z + 0.5); beam.castShadow = true; scene.add(beam);
+      world.createCollider(RAPIER.ColliderDesc.cuboid(w / 2, h / 2, 0.2).setTranslation(x, h / 2, z - 0.2));
+      return { x, y: h - 0.55, z: z + 1.1 };
+    },
     hill: { x: HILL_X, heightAt: (x: number, z: number) => roadHeight(x, z) },
     moveTraffic,
     stats() {

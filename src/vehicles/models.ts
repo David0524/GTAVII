@@ -228,6 +228,16 @@ const b60: ModelSpec = {
   physics: truckPhysics({}),
 };
 
+/** Stake-bed truck: the B-60 chassis with a plank flatbed and stake sides (movers, produce, the piano men). */
+const stakebed: ModelSpec = {
+  ...b60,
+  id: 'stakebed', displayName: 'Halloran B-60 Stake Bed',
+  cargo: [{ kind: 'flatbed', s0: 3.15, s1: 8.7, y0: 0.98, y1: 1.18, hw: 1.2, slot: 'trim' }],
+  frameRails: { s0: 2.6, s1: 8.6, y: 0.92 },
+  palette: [C.forest, C.navy, C.truckRed, C.harvest, C.sgWhite],
+  physics: truckPhysics({ mass: 5200 }),
+};
+
 const walkin: ModelSpec = {
   id: 'walkin', cls: 'stepvan', displayName: 'Halloran Walk-In 10 Step Van',
   L: 6.3, W: 2.25, sF: 0.8, wheelbase: 3.9, wheelR: 0.42, tireW: 0.23, track: 1.82,
@@ -371,5 +381,17 @@ const scoop: ModelSpec = {
   physics: truckPhysics({ mass: 3600, comY: 1.0, frontWeight: 0.45, torque: 420, peakRpm: 2200, redline: 3800, gears: [2.5, 1.5, 1.0], finalDrive: 4.1, reverseRatio: 2.2, cdA: 4.6, freqF: 1.35, freqR: 1.5, brakeForce: 0.7, steerRate: 1.7 }),
 };
 
-export const MODELS: readonly ModelSpec[] = [bancroft, police, bancroftCab, tiverton, ferris, homestead, fareway, ct40, b60, walkin, b80, medic, pumper, ladder, courier, scoop];
+/** Coffee van: a shorter walk-in on the same chassis, serving hatch on the kerb side. Livery is Narrative's Sunrise Coffee & Roll. */
+const vanCoffee: ModelSpec = {
+  ...scoop,
+  id: 'van_coffee', displayName: 'Halloran Walk-In Coffee Van',
+  wheelbase: 3.0,
+  cargo: [{ kind: 'box', s0: 2.22, s1: 5.3, y0: 0.8, y1: 2.5, hw: 1.04, slot: 'paint', band: [1.0, 1.14, 'paint2'] }],
+  extras: ['cupSign', 'serviceWindow', 'mirrorsBoth'],
+  livery: 'coffee',
+  palette: [0xeee3c8, 0xf2ead6], paint2: 0xd8661e,
+  physics: truckPhysics({ mass: 3200, comY: 1.0, frontWeight: 0.47, torque: 420, peakRpm: 2200, redline: 3800, gears: [2.5, 1.5, 1.0], finalDrive: 4.1, reverseRatio: 2.2, cdA: 4.4, freqF: 1.35, freqR: 1.5, brakeForce: 0.72, steerRate: 1.75 }),
+};
+
+export const MODELS: readonly ModelSpec[] = [bancroft, police, bancroftCab, tiverton, ferris, homestead, fareway, ct40, b60, walkin, b80, medic, pumper, ladder, courier, scoop, vanCoffee, stakebed];
 export const MODEL_BY_ID = new Map(MODELS.map((m) => [m.id, m]));

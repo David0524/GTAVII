@@ -108,6 +108,64 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       g.font = `600 40px ${GROT}`; g.fillText('CONES  ·  SUNDAES  ·  SHAKES  ·  15¢', 512, 158, 980);
       return { c, emissive: false };
     }
+    case 'coffee': {
+      // Narrative's brand.sunrise_cart: "Sunrise Coffee & Roll", orange
+      const c = canvas(1024, 192), g = c.getContext('2d')!;
+      g.fillStyle = '#c4581a'; g.textBaseline = 'middle'; g.textAlign = 'center';
+      // a half sun with rays to the left of the name
+      g.beginPath(); g.arc(92, 96, 44, Math.PI, 0); g.fill();
+      for (let k = 0; k < 7; k++) { const a = Math.PI + (k + 0.5) * Math.PI / 7; g.fillRect(92 + Math.cos(a) * 54 - 4, 96 + Math.sin(a) * 54 - 4, 8, 8); }
+      g.fillRect(36, 100, 112, 6);
+      g.font = `italic 800 84px ${GROT}`; g.fillText('Sunrise Coffee & Roll', 580, 68, 820);
+      g.font = `600 38px ${GROT}`; g.fillText('COFFEE 20¢  ·  BUTTERED ROLL 15¢  ·  DANISH 30¢', 512, 158, 980);
+      return { c, emissive: false };
+    }
+    case 'hatchIce':
+    case 'hatchCoffee': {
+      // the inside of a serving hatch, painted with depth: warm-lit back wall, darker side walls
+      // and ceiling (the recess), shelves of stock, the machine, a bare bulb, the counter edge
+      const coffee = kind === 'hatchCoffee';
+      const W = 640, H = 290, c = canvas(W, H), g = c.getContext('2d')!;
+      const wall = g.createRadialGradient(W * 0.5, H * 0.12, 10, W * 0.5, H * 0.4, W * 0.6);
+      wall.addColorStop(0, '#fff1c8'); wall.addColorStop(0.45, coffee ? '#d9a868' : '#e8c8a8'); wall.addColorStop(1, '#5a3c22');
+      g.fillStyle = wall; g.fillRect(0, 0, W, H);
+      // recess: side walls and ceiling as darker trapezoids
+      const inset = 46;
+      g.fillStyle = 'rgba(40,24,12,0.55)';
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(inset, inset * 0.7); g.lineTo(inset, H - 30); g.lineTo(0, H); g.fill();
+      g.beginPath(); g.moveTo(W, 0); g.lineTo(W - inset, inset * 0.7); g.lineTo(W - inset, H - 30); g.lineTo(W, H); g.fill();
+      g.fillStyle = 'rgba(30,18,10,0.45)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W - inset, inset * 0.7); g.lineTo(inset, inset * 0.7); g.fill();
+      // bulb and its glow
+      const bx = W * 0.5, by = inset * 0.7 + 10;
+      const glow = g.createRadialGradient(bx, by, 2, bx, by, 120); glow.addColorStop(0, 'rgba(255,240,190,0.95)'); glow.addColorStop(1, 'rgba(255,220,150,0)');
+      g.fillStyle = glow; g.fillRect(bx - 130, by - 40, 260, 200);
+      g.fillStyle = '#fffbe8'; g.beginPath(); g.arc(bx, by, 7, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#222'; g.fillRect(bx - 1, inset * 0.7 - 12, 2, 14);
+      // two shelves of stock
+      for (const [y, n] of [[92, 9], [150, 8]] as const) {
+        g.fillStyle = '#4a3020'; g.fillRect(inset + 6, y, W - inset * 2 - 12, 7);
+        for (let k = 0; k < n; k++) {
+          const x = inset + 22 + k * ((W - inset * 2 - 50) / n);
+          if (coffee) { g.fillStyle = k % 3 === 0 ? '#c8402a' : k % 3 === 1 ? '#e8e0cc' : '#7a5a3a'; g.fillRect(x, y - 30, 20, 30); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x + 14, y - 30, 6, 30); }
+          else { g.fillStyle = k % 2 ? '#f0e8d8' : '#d88aa6'; g.fillRect(x, y - 22, 26, 22); g.fillStyle = '#c8b088'; g.beginPath(); g.moveTo(x + 4, y - 22); g.lineTo(x + 13, y - 40); g.lineTo(x + 22, y - 22); g.fill(); }
+        }
+      }
+      // the machine at the left: a tall urn (coffee) or the soft-serve freezer with two draw handles
+      g.fillStyle = '#b8b8b0'; const mx = inset + 30;
+      if (coffee) {
+        g.fillRect(mx, 130, 70, 120); g.fillStyle = '#e8e8e0'; g.fillRect(mx + 8, 136, 12, 108);
+        g.fillStyle = '#333'; g.fillRect(mx + 30, 232, 10, 14); g.fillStyle = '#a8a8a0'; g.beginPath(); g.ellipse(mx + 35, 130, 35, 8, 0, 0, Math.PI * 2); g.fill();
+      } else {
+        g.fillRect(mx, 120, 110, 130); g.fillStyle = '#e8e8e0'; g.fillRect(mx + 8, 126, 16, 118);
+        for (const dx of [35, 75]) { g.fillStyle = '#333'; g.fillRect(mx + dx, 200, 12, 18); g.fillStyle = '#c03030'; g.fillRect(mx + dx - 4, 186, 20, 8); }
+      }
+      // a price card and the counter's back edge
+      g.fillStyle = '#f6f0e0'; g.fillRect(W - inset - 120, 172, 96, 60); g.fillStyle = coffee ? '#a8401a' : '#7a2a4a';
+      g.font = `700 15px ${GROT}`; g.textAlign = 'center';
+      for (const [i, t] of (coffee ? ['COFFEE 20¢', 'ROLL 15¢', 'DANISH 30¢'] : ['CONE 15¢', 'SUNDAE 35¢', 'SHAKE 40¢']).entries()) g.fillText(t, W - inset - 72, 192 + i * 17);
+      g.fillStyle = '#6a6a64'; g.fillRect(0, H - 22, W, 22);
+      return { c, emissive: true };
+    }
     case 'fleet':
     default: {
       const c = canvas(1024, 256), g = c.getContext('2d')!;
@@ -132,7 +190,8 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const m = new THREE.MeshStandardNodeMaterial({ map: tex, transparent: !emissive, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: emissive });
-    if (emissive) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = tex; m.emissiveIntensity = 0.0; lit.push(m); }
+    const practical = a.kind === 'hatchIce' || a.kind === 'hatchCoffee'; // a warm bulb that is always on
+    if (emissive) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = tex; m.emissiveIntensity = practical ? 0.55 : 0.0; if (!practical) lit.push(m); }
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), m);
     mesh.position.set(...a.pos);
     mesh.lookAt(a.pos[0] + a.normal[0], a.pos[1] + a.normal[1], a.pos[2] + a.normal[2]);

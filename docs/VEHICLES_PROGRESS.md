@@ -307,6 +307,120 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     modelled separately yet).
   - At full lock the rim turns 8.4 rad (about 1.3 turns).
 
+- **Trunk (deck) lid on notchback cars.** It is cut out of the body like the doors. Its seams
+  are now real stations: the earlier ±4 mm offsets were dropped by the station filter, which cut
+  through whole cells as a sawtooth; now ±6 mm, for the doors too. It has a dark inner skin and is
+  hinged at its front edge.
+  - `setTrunkLid(0..1)` (about 65°) and `trunkLidOpen()`, for trunk access.
+  - Rear damage over 0.6 springs the latch and the lid bounces. It tears off at rear damage 0.92
+    or a hit of severity 0.75 (`trunk`).
+  - Wagons and trucks have no lid.
+- **Fender-benders (sim `fenderBender {a, b}`):** `vehicle.fenderBender(zone | worldPoint,
+  otherId?)` gives a shallow local dent (12 mm) plus three canvas scuff streaks (grey scratches,
+  a dark rubber smear) on the struck panel.
+  - At most 24 per car; `repair()` clears them.
+  - Emits `component {kind: 'part', detail: 'scuff:<zone>:<other>'}`.
+- Shot: `doors.jpg` (now six panels: trunk open, scuffs).
+
+- **Truck cab doors:** box truck, refuse truck, ambulance, pumper, ladder and ice-cream truck
+  (`TRUCK_CAB`).
+  - **Doors:** one cab door per side, from behind the front arch (or the windshield base) to the
+    end of the side glass, at least 0.7 m long. They get a dark inner skin and the same
+    `setDoor` / `doorOpen` / damage / detach behaviour as the cars.
+  - **Cab interior:** floor, back wall, inner side walls, headliner, bench, dash with a gauge pod,
+    column, and a flat bus-style 3-spoke wheel (r 0.24, tilt 0.75). The wheel is cut out and turns,
+    matching `steeringWheelPose()` for trucks. Cab glass is now see-through.
+  - The bus (folding doors), the walk-in step van and the mail van (sliding doors) keep their
+    own doors.
+
+- **Coffee van `van_coffee`** (STREET_VENDORS.md; sim parks it in the kerb lane, vendor at the
+  side hatch). Registry: `coffee_van` / `van_coffee` → `van_coffee` (proposed classes).
+  - **Body:** the soft-serve truck's chassis with a shorter box (wheelbase 3.0 m, box to 5.3 m),
+    3.2 t, cream with an orange belt stripe. It shares the cab doors and interior.
+  - **Livery:** Narrative's `brand.sunrise_cart`, "Sunrise Coffee & Roll" (orange, a half-sun
+    mark, cart prices).
+    - It is a new `coffee` decal, picked by the new spec field `livery`.
+  - **Roof sign:** a steaming paper cup on a saucer (`cupSign`), an original shape with no logo.
+  - **Hatch:** an urn, cups and a tray of rolls on the counter.
+  - **Both vendor trucks:** the serving hatch now sits lower on the kerb side (+x), with a smaller
+    lettering band above it. Before, the hatch covered the price line; the street side keeps the
+    big lettering.
+  - Shot: `coffee.jpg` (van_coffee vs scoop, kerb side and front three-quarter).
+
+- **Story props (Narrative's `content/foreshadow.json`, vehicle-owned) and side-quest physics props
+  (`narrative/SIDE_AUDIT.md`).** Shot: `foreshadow.jpg`; numbers are in `report.json` under `foreshadow`.
+  - **Cart dressing:** `VendorView.dress` (`VendorDressing`).
+    - `half: 'front' | 'rear'`: one cart cut in two. The geometry is clipped at the cut (triangles
+      split, not dropped), and the cut face gets a bolted plywood plate. The front half gets
+      improvised legs and the rear half a salvaged small wheel. Each half has its own collider,
+      mass and goods.
+    - `sewnWith: <variant>`: two brands' umbrellas sewn together, half and half, with a seam rib.
+    - `umbrellaText`: valance lettering. Umbrellas now always show the brand's umbrella text from
+      Narrative's vendors.json; this field overrides it, e.g. 'DOMINICK & CYRUS'.
+    - `apron2`: a second apron on the push handle.
+    - `dented`: heavy grime.
+    - `bodyVariant`: the two halves share one paint.
+    - Covers Whose Corner (before and after) and Vito Again.
+  - **Stake-bed truck `stakebed`:** the B-60 chassis with a plank flatbed, stake sides, a headboard
+    and a tailgate. There's a new cargo kind `flatbed`, with deck, side and headboard colliders.
+    Proposed class `flatbed`.
+  - **`StreetProps`** (`factory.createStreetProps(world, scene)`, `src/vehicles/props/streetProps.ts`):
+    - `piano` (230 kg; `tarp: true` gives a lashed canvas tarp):
+      - `spawnOnDeck` puts it on the stake bed. It rides on friction plus the stake sides and
+        shifted 0.09 m over a 4 s drive and stop.
+      - `hoist(id, top, haul, length)` hangs it from a block and tackle with four falls, slings and
+        a hauling line. `setHoistLength` lifts it.
+      - `snapRope` drops it. A fall from 6 m gives `smashed` at 10.4 m/s, with case boards and keys
+        as debris.
+    - `garment_rack`:
+      - Four ball casters with min-combine friction, so locked casters grip and unlocked ones roll.
+      - `brokenLock` leaves one caster free (with a hanging red tab).
+      - `tie(id, pole, len)` ties it with string; `cut(id)` fires `loose`. On the 8% hill it runs
+        5.8 m in 4 s and reaches 2.9 m/s.
+      - `hit` events fire on people and cars.
+    - `bundle`: the Ticker's bulldog edition with two wire ties. `dropBundles(truck, n)` throws
+      them off the tail at the truck's speed, and `landed` fires per bundle.
+    - `rope_coil` (`frayed: true`): dressing for the tailgate.
+  - **Test lot:** `addPole(x, z, h)` and `addFacade(x, z, w, h)` (brick wall with windows and a hoist beam).
+  - **Not done:** the stairwell piano carry. It needs the characters' carry animation; the piano
+    body is ready to be carried.
+
+- **Wear layer, VISUAL_BAR gap** (`Variant.wear`, seeded; `wear.jpg`, `wear_before_after.jpg` with the
+  same seeds factory-clean vs worn, `wear_before_after_lineup.jpg`).
+  - **Paint shader:**
+    - Sun fade: up-facing panels go pale and chalky, the clearcoat goes rough and patchy.
+    - Rust: a band just outside each wheel-arch lip, plus the rockers, on side-facing surfaces
+      only. It breaks up with noise, has a stain halo and raised bubbles, and kills the clearcoat.
+    - Arch and sill positions are per-car uniforms, so all cars share one shader.
+  - **Road grime:** stronger on taxis and trucks. The existing low-body mask and the CC0 grime
+    streaks scale with it.
+  - **Whitewalls:** a per-car material that picks up brown road dirt low on the band.
+  - **Mismatched panel:** a replacement door, hood or trunk lid in primer (grey or red oxide) or
+    another palette colour. `respray()` cures it.
+  - **Dings:** 0 to 3 small seeded dents on the sides. `repair()` removes them.
+  - **By class (100 seeds each):**
+    - Cabs: age 0.68, rust 0.58, 26% mismatched, 2.2 dings.
+    - Box trucks: age 0.71, rust 0.56, 2.2 dings.
+    - Private sedans: age about 0.3, rust 0.2 to 0.25, 9 to 19% mismatched.
+    - Patrol cars: kept up (age 0.28, rust 0.13, no mismatch).
+  - **Switch:** `setWearEnabled(false)` (test lot: `V.setWear(false)`) gives factory-clean cars for
+    comparisons. Thumbnails stay showroom-clean.
+  - **Not covered:** the traffic proxies (instanced, far away) have no wear.
+- **Inner panels:**
+  - Torn-off and open doors now have a door-card inner skin and painted edge thickness.
+  - The body is split along the door seams before the doors are cut out (`splitAtPlanes`). Long
+    interior triangles no longer get dragged out as black wedges; that bug was also visible in
+    the old doors.jpg.
+  - The trunk lid's underside is painted, with thickness.
+- **Serving hatches:** lit painted interiors (decals `hatchIce` / `hatchCoffee`): a warm back wall
+  with a recess, a bare bulb, shelves of stock, the urn or soft-serve machine and a price card.
+  Always lit; 3D goods stay on the counter.
+- **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
+  rack's string hangs slack until it is pulled taut.
+  - Shot: `doors.jpg` (two truck panels).
+  - Known: the cars' rear doors are short (0.4 m) because the door may not cross the rear arch.
+    Real rear doors wrap around the arch cut-out.
+
 ### vs GTA V / VI / RDR2 (vehicles)
 - **What the references do:**
   - GTA V player cars are high-poly hero meshes with full interiors and working gauges.
