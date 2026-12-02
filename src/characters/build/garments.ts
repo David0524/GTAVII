@@ -488,7 +488,7 @@ function shirtCollar(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, point: number,
       // the fall folds down over the stand and hugs it (outer edge only a little proud of the neck);
       // only the points flare out onto the chest. It never goes inside the body below.
       // rotate outward (keeping the fall's length) until its edge clears the body below
-      let flare = 0.32 + 0.8 * Math.max(0, (u - 0.6) / 0.4), outer: [number, number, number] = fold;
+      let flare = 0.12 + 0.8 * Math.max(0, (u - 0.6) / 0.4), outer: [number, number, number] = fold;
       const ra = a + spread;
       for (let it = 0; it < 12; it++, flare *= 1.35) {
         const dir = [Math.sin(ra) * flare, -1, Math.cos(ra) * flare], dl = Math.hypot(dir[0], dir[1], dir[2]);
@@ -499,13 +499,26 @@ function shirtCollar(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, point: number,
           // clear the stand base, but never ask for more than the fall can reach (at the nape the
           // neck flares into the trapezius faster than a 4 cm fall can follow: it would go flat)
           const rf = Math.hypot(fold[0] - sc[0], fold[2] - sc[1]), rb = Math.hypot(standBase[0] - sc[0], standBase[2] - sc[1]);
-          if (Math.hypot(outer[0] - sc[0], outer[2] - sc[1]) >= Math.min(rb + 0.005, rf + leaf * 0.45) || flare > 0.45 + 0.75 * u) break;
+          // a folded collar's fall hangs close over its stand: just proud of the fold line
+          if (Math.hypot(outer[0] - sc[0], outer[2] - sc[1]) >= Math.min(rb + 0.004, rf + 0.007) || flare > 0.3 + 0.6 * u) break;
         } else {
           const sc = tr.center, surf = tr.at(outer[1], Math.atan2(outer[0] - sc[0], outer[2] - sc[1]), off + 0.006);
           if (Math.hypot(outer[0] - sc[0], outer[2] - sc[1]) >= Math.hypot(surf[0] - sc[0], surf[2] - sc[1])) break;
         }
       }
-      rows.push([outer, fold, standBase]);
+      // soft roll: the stand rises against the neck, rolls over a rounded top (not a crease) and the
+      // fall bulges a little before its edge turns back toward the body (cloth folded over itself)
+      const rad: [number, number, number] = [Math.sin(ra), 0, Math.cos(ra)];
+      const L = (p: [number, number, number], q: [number, number, number], t: number): [number, number, number] => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
+      const add = (p: [number, number, number], d: [number, number, number], k: number): [number, number, number] => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
+      const fallDir: [number, number, number] = [outer[0] - fold[0], outer[1] - fold[1], outer[2] - fold[2]];
+      const s1 = add(L(standBase, fold, 0.45), rad, 0.0006);
+      const s2 = add(L(standBase, fold, 0.82), rad, 0.0018);
+      const apex = add(add(fold, rad, 0.0045), [0, 1, 0], 0.0022);
+      const f1 = add(add(fold, fallDir, 0.12), rad, 0.0068);
+      const f2 = add(add(fold, fallDir, 0.5), rad, 0.0042);
+      const f3 = add(add(fold, fallDir, 0.86), rad, 0.0012);
+      rows.push(ctx.lod <= 1 ? [outer, f3, f2, f1, apex, s2, s1, standBase] : [outer, f2, apex, standBase]);
     }
     ribbon(ctx, mb, rows, m, side < 0, ctx.lod <= 1 ? 0.0025 : 0);
   }
@@ -566,13 +579,20 @@ function lapels(ctx: GarmentCtx, mb: MeshBuilder, o: OuterDesc, off: number, but
       const r = 0.15;
       const inner = tr.at(yy, edge, off + 0.002);
       const outer = tr.at(yy - w * 0.15, edge + side * (w / r), off + 0.003);
-      rows.push([outer, inner]);
+      rows.push([outer, [(outer[0] + inner[0]) / 2, (outer[1] + inner[1]) / 2, (outer[2] + inner[2]) / 2], inner]);
     }
     // collar continues around the back
     for (let i = 1; i <= 8; i++) {
       const u = i / 8;
       const a = side * (openAngle(gorgeY) + u * (Math.PI - openAngle(gorgeY)));
-      rows.push([tr.at(y.neck - 0.035 + u * 0.01, a, off + 0.006), tr.at(y.neck + 0.01, a, off)]);
+      // a jacket collar stands up the neck over the shirt collar (about 1.5 cm of shirt shows above
+      // it at the back), rolling over to the fall that lies on the shoulders
+      const nr = neckRadius(ctx), k = Math.min(1, u * 1.6);
+      const top = nr.at(y.neck + 0.024 * k + 0.01 * (1 - k), a, 0.028);
+      const low = tr.at(y.neck - 0.035 + u * 0.01, a, off + 0.006);
+      const roll: [number, number, number] = [(top[0] + low[0]) / 2, (top[1] + low[1]) / 2 + 0.004, (top[2] + low[2]) / 2];
+      const rr = Math.hypot(roll[0] - nr.center[0], roll[2] - nr.center[1]), rk = (rr + 0.006) / rr;
+      rows.push([low, [nr.center[0] + (roll[0] - nr.center[0]) * rk, roll[1], nr.center[1] + (roll[2] - nr.center[1]) * rk], top]);
     }
     ribbon(ctx, mb, rows, m, side > 0, ctx.lod <= 1 ? 0.004 : 0);
   }

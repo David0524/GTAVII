@@ -33,7 +33,22 @@ export interface Assembled {
 export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number } } = {}): Assembled {
   const t0 = performance.now();
   // heeled shoes stand the body on its heels (foot pitched in the bind pose)
-  const shape = pitchFeet(model, shape0, heelRise(outfit.shoes));
+  const shape1 = pitchFeet(model, shape0, heelRise(outfit.shoes));
+  // a substituted head: our neck conforms to its neck's cut edge just below the seam (the head's
+  // neck then continues it), so the two surfaces neither gap nor poke through each other. Done on
+  // the shape itself, so garments (shirt collars, jacket collars) are built round the same neck the
+  // skin shows: built round the unconformed neck, collars stood off it as rings.
+  const shape = opts.headRing && opts.headRingR && opts.headAxis ? (() => {
+    const pos = Float32Array.from(shape1.pos), ring = opts.headRing!, ringR = opts.headRingR!, ax = opts.headAxis!;
+    for (let k = 0; k < pos.length / 3; k++) {
+      const px = pos[k * 3], py = pos[k * 3 + 1], pz = pos[k * 3 + 2];
+      const ry = ring(px, pz), w = Math.min(1, Math.max(0, (py - (ry - 0.035)) / 0.035));
+      if (w <= 0 || py >= ry + 0.03) continue;
+      const tr = ringR(px, pz) - 0.003, dx = px - ax[0], dz = pz - ax[1], d = Math.hypot(dx, dz) || 1;
+      if (tr > 0.02) { const ww = w * w * (3 - 2 * w), nd = d + (tr - d) * ww; pos[k * 3] = ax[0] + (dx / d) * nd; pos[k * 3 + 2] = ax[1] + (dz / d) * nd; }
+    }
+    return { ...shape1, pos };
+  })() : shape1;
   const F = computeFields(model, shape);
   const ff = faceFrame(shape, F);
   const ctx: GarmentCtx = { model, shape, F, outfit, lod, male: app.sex >= 0.5 };
@@ -88,15 +103,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     const isSkin = m.m1[0] === KIND.skin || m.m1[0] === KIND.hosiery;
     let px = P[k * 3], pz = P[k * 3 + 2];
     const py = P[k * 3 + 1];
-    // a substituted head: our neck conforms to its neck's cut edge just below the seam (the head's
-    // neck then continues it), so the two surfaces neither gap nor poke through each other
-    if (ring && opts.headRingR && opts.headAxis) {
-      const ry = ring(px, pz), w = Math.min(1, Math.max(0, (py - (ry - 0.035)) / 0.035));
-      if (w > 0 && py < ry + 0.03) {
-        const tr = opts.headRingR(px, pz) - 0.003, dx = px - opts.headAxis[0], dz = pz - opts.headAxis[1], d = Math.hypot(dx, dz) || 1;
-        if (tr > 0.02) { const ww = w * w * (3 - 2 * w), nd = d + (tr - d) * ww; px = opts.headAxis[0] + (dx / d) * nd; pz = opts.headAxis[1] + (dz / d) * nd; }
-      }
-    }
+    // (the neck conform for a substituted head is already in `shape`)
     v = mb.vertex([px, py, pz], null, sj, sw, m, [masks[3], masks[6]], isSkin ? [model.splitUV[s * 2], model.splitUV[s * 2 + 1], skinLayer + 1] : undefined); // layer + 1: 0 means "no skin detail" (a mesh without uv1 stays clean)
     used[s] = v;
     return v;

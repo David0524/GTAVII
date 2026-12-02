@@ -786,6 +786,24 @@ Board: `shots/characters/47_ict_pool.jpg`, from `?characters=1&scene=rocketbox&p
 - No distance switch between Delphine's full and light meshes.
 - Only 10 identities.
 
+## Collars (oversight: "thick white paper rings on Nick and the other suits")
+
+Board: `shots/characters/53_collars.jpg`, before and after.
+
+**Causes found.**
+- **Wrong neck.** With a Rocketbox head, our neck is pulled in to meet that head's neck, but only the skin vertices were moved, at emit time. Garments were built round the original, wider neck, so the shirt collar stood off it as a ring. The conform now runs on the shape before fields and garments are computed (`assemble`), so collars wrap the neck the skin shows. This applies to every Rocketbox head, leads and pool alike.
+- **Hard crease.** Each collar station had three points (stand base, fold, fall edge): straight segments with a hard crease. It now has seven: the stand rises against the neck, rolls over a rounded top (4.5 mm out, 2 mm up) and the fall bulges slightly before its edge. Low LODs keep four.
+- **Flared fall.** The fall hangs close over the stand, at most 7 mm proud of the fold line, where it used to flare out. Only the points spread onto the chest.
+- **Low jacket collar.** The jacket's collar now climbs the neck at the back, to about 1.5 cm below the top of the shirt collar, with a rolled middle where it used to sit on the shoulders. The lapel rows got a matching midpoint.
+
+**vs GTA V / VI / RDR2.**
+- From the front and back, a suit collar now reads at about GTA V's level: shirt collar close to the neck, jacket collar over it.
+- V and RDR2 model the collar as a separate sculpted piece with a stitched edge and normal-mapped roll. Ours is procedural geometry with flat fabric shading.
+
+**Open.**
+- From the side, the shirt collar still stands out as a white wing behind the ear. The neck radius there is measured below the conformed band.
+- A few shirt-collar points poke through the jacket collar at the back.
+
 ## Lead hair on the kept heads (user decision: Teddy and Nick keep their current heads)
 
 Board: `shots/characters/51_nick_slick_hair.jpg`, before and after, at the front, three-quarter and back.
