@@ -134,7 +134,7 @@ export const SETTING_COUNT = ROWS.filter((r) => 'key' in r).length;
 const PAD_NAMES = ['A / ✕', 'B / ○', 'X / □', 'Y / △', 'LB / L1', 'RB / R1', 'LT / L2', 'RT / R2', 'View / Create', 'Menu / Options', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'Home'];
 // keyed by string so the engine's combat actions (aim, fire, reload, melee, cover, lock) are named before and after its Input lands here
 const ACTION_NAMES: Partial<Record<ButtonAction | 'aim' | 'fire' | 'reload' | 'melee' | 'cover' | 'lock', string>> & Record<string, string | undefined> = {
-  aim: 'Aim', fire: 'Fire', reload: 'Reload', melee: 'Melee', cover: 'Cover', lock: 'Lock on',
+  aim: 'Aim', fire: 'Fire', reload: 'Reload', melee: 'Melee', cover: 'Cover', lock: 'Lock on', crouch: 'Crouch · stand',
   sprint: 'Sprint', jump: 'Jump · climb', use: 'Use · enter · talk', photo: 'Free camera · photo', map: 'Map', pause: 'Pause', inventory: 'Pockets', weaponSelect: 'Weapon selector',
   waypoint: 'Set a waypoint (map)', skip: 'Skip cutscene (hold)', rise: 'Free camera up', sink: 'Free camera down', hud: 'Developer overlay',
 };

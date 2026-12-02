@@ -19,25 +19,40 @@ const TOUCH_COPY: Record<string, string> = {
   move: 'Drag on the left to walk.',
   look: 'Drag on the right to look around.',
   sprint: 'Push to the rim to run.',
+  talk: 'Tap the button to talk.',
+  alt_talk: 'Hold to mouth off.',
+  wait: 'Hang around. He\'ll come to you.',
   melee: 'Tap to punch. Hold for a heavy blow.',
-  armed: 'Tap a man to lock on. Then Fire.',
-  lock: 'Tap a man to lock on.',
+  heavy: 'Hold for a heavy blow.',
+  disarm: 'Get close and take the gun off him.',
+  pick_up: 'Pick it up before he does.',
+  lock_on: 'Tap a man to lock on. Then Fire.',
   cover: 'Tap Cover by a wall or a car.',
+  enter_car: 'Tap the button by the door to get in.',
   drive: 'Slide up the pedal for more gas.',
   exit: 'Hold Exit to bail out at speed.',
+  follow: 'Keep him in sight. Not too close.',
   witness: 'He\'s running for the call box.',
   heat: 'Get out of sight. Let them lose you.',
-  mouthOff: 'Hold to mouth off.',
   crouch: 'Hang back. Crouch to stay out of sight.',
   photo: 'Frame him, then take the picture.',
 };
+/** Pads and keys: the same beats, the control named by its prompt glyph where it helps. */
 const PAD_COPY: Record<string, string> = {
-  sprint: 'Hold the stick forward and sprint.',
-  melee: 'Punch. Hold for a heavy blow.',
+  sprint: 'Hold Sprint to run.',
+  talk: 'Press Use to talk.',
+  alt_talk: 'Hold Use to mouth off.',
+  melee: 'Melee to punch. Hold for a heavy blow.',
+  heavy: 'Hold Melee for a heavy blow.',
+  lock_on: 'Aim to lock on. Then Fire.',
+  cover: 'Press Cover by a wall or a car.',
+  enter_car: 'Press Use by the door to get in.',
   drive: 'Squeeze to drive.',
-  witness: 'He\'s running for the call box.',
-  heat: 'Get out of sight. Let them lose you.',
+  crouch: 'Crouch to stay out of sight.',
+  photo: 'Free camera to frame him, then take the picture.',
 };
+/** Earlier names for the same verbs (UI d96c056f), kept so either spelling works. */
+const ALIAS: Record<string, string> = { mouthOff: 'alt_talk', armed: 'lock_on', lock: 'lock_on' };
 const MAX_TIMES = 3, HOLD_S = 12;
 
 function store<T>(key: string, init: T): { get(): T; set(v: T): void } {
@@ -75,7 +90,8 @@ export class TeachCards {
 
   private open(e: UiEvents['teach']) {
     const touch = this.host.input.activeDevice === 'touch';
-    const text = e.text ?? (touch ? TOUCH_COPY[e.verb] : PAD_COPY[e.verb] ?? TOUCH_COPY[e.verb]);
+    const v = ALIAS[e.verb] ?? e.verb;
+    const text = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ?? TOUCH_COPY[v]);
     if (!text) return;
     const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s);
     this.cur = { verb: e.verb, t: 0 };
