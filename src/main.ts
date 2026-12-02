@@ -294,6 +294,9 @@ async function main() {
   });
   // ---------------------------------------------------------------- gameplay core (wiring step 6)
   let gp: GameplayGlue | null = null;
+  const pendingPay: [string, number][] = []; // mission pay before gameplay loaded (paid in on bind)
+  // cash shown by UI: gameplay's wallet once it is up (cents → dollars), the party ledger before
+  const cashOf = (lead: string, fallback: number) => gp ? (gp.g.inv.of(lead) as { money: number }).money / 100 : fallback;
   // ---------------------------------------------------------------- interiors (streamed within ~30 m of the player)
   let interiors: Interiors | null = null, insideKind: string | null = null, insideT = 0;
   if (world.interiorCuts) void afterTitle.then(async () => {
@@ -306,6 +309,7 @@ async function main() {
   void afterTitle.then(() => createGameplay({ quality: quality.name, physics, player, lead: () => party.activeId, camera, sim, saves })
     .then((x) => {
       gp = x; loadReport.mark('gameplay');
+      for (const [lead, cents] of pendingPay.splice(0)) x.g.inv.addMoney(lead, cents, 'mission');
       // combat HUD (UI a154c3e8): hits and notices with who's who resolved; the player's actor id is 'player'
       const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
       x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null }) => {
@@ -464,9 +468,9 @@ async function main() {
     input, saves, streets, baseUrl: import.meta.env.BASE_URL, heroes: world.manifest.heroes,
     player: () => { const p = mode === 'onfoot' ? body.object.position : camera.position; return { x: p.x, z: p.z, yaw: mode === 'onfoot' ? orbit.yaw : fly.yaw, heading: mode === 'onfoot' ? player.heading : fly.yaw, speed: driving?.car ? driving.car.v.speed : mode === 'onfoot' ? Math.hypot(player.vel.x, player.vel.z) : 0, inVehicle: !!driving?.driving, lead: party.activeId }; },
     clock: () => ({ date: worldClock.date, minutes: worldClock.minutes, weather: worldClock.weather }),
-    party: () => [...party.leads.values()].map((l) => ({ id: l.id, name: l.displayName, short: l.displayName, tagline: LEAD_STYLE[l.id]?.tagline ?? '', colour: LEAD_STYLE[l.id]?.colour ?? '#c79a3c', cash: l.money, where: l.id === party.activeId ? loc.crossing : 'Elsewhere in the city', available: true })),
+    party: () => [...party.leads.values()].map((l) => ({ id: l.id, name: l.displayName, short: l.displayName, tagline: LEAD_STYLE[l.id]?.tagline ?? '', colour: LEAD_STYLE[l.id]?.colour ?? '#c79a3c', cash: l.money, where: l.id === party.activeId ? loc.crossing : 'Elsewhere in the city', available: true })).map((v) => ({ ...v, cash: cashOf(v.id, v.cash) })),
     health: () => gp?.health() ?? { hp: 100, max: 100, injuries: [], stamina: 1, staminaMax: 1, heatExhaustion: 0 },
-    inventory: (lead = party.activeId) => { const l = party.leads.get(lead) ?? party.active; return { lead: l.id, cash: l.money, savings: 0, outfit: { name: 'Everyday clothes', hides: 'jacket', description: '' }, items: [] }; },
+    inventory: (lead = party.activeId) => { const l = party.leads.get(lead) ?? party.active; return { lead: l.id, cash: cashOf(l.id, l.money), savings: gp ? gp.g.inv.ensure(l.id).savings / 100 : 0, outfit: { name: 'Everyday clothes', hides: 'jacket', description: '' }, items: [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
     stealth: () => (gp?.g as unknown as { stealthView?(): ReturnType<NonNullable<UiHost['stealth']>> } | undefined)?.stealthView?.() ?? null,
     objective: () => objective,
@@ -522,7 +526,8 @@ async function main() {
       clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }),
       state: () => narrativeState as never,
       setObjective: (o) => { objective = o; },
-      addMoney: (cents) => { party.active.money += cents / 100; },
+      // one wallet (gameplay request 16): mission pay goes to gameplay's inventory, which every shop/bribe spends
+      addMoney: (cents) => { if (gp) gp.g.inv.addMoney(party.activeId, cents, 'mission'); else pendingPay.push([party.activeId, cents]); },
       waitTo: (t) => setTime(t),
       audioPlay: (script, line) => audioGlue?.audio.dialogue?.play(script, line),
       gameplay: () => gp?.g ?? null,
