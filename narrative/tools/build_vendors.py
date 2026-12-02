@@ -204,7 +204,34 @@ def write():
     (ROOT / "assets" / "prompts" / "sources" / "vendors.json").write_text(json.dumps(E, ensure_ascii=False, indent=2) + "\n")
     print(len(BRANDS), "brands;", len(VENDORS), "vendor types;", len(pool_lines), "calls;", len(SIDE), "side;", len(E), "prompts")
 
+FOLLOWUPS = [
+ {"id": "mission.side_sully_weekly", "kind": "side", "title": "Sundays with Sully", "number": None, "leads": ["any"], "acts": [1, 2, 3],
+  "requires": {"flags": ["flag.sidewalk_wire"]}, "repeatable": {"weekday": "sunday", "rotate": ["dlg.side_sully_week_1", "dlg.side_sully_week_2", "dlg.side_sully_week_3"]},
+  "objectives": [{"id": "o1", "type": "goto", "text": "Sully's bench, Bryant Park, 41st", "to": "W 41st St & 6th Ave", "radius": 20, "weekday": "sunday"},
+                 {"id": "o2", "type": "dialogue", "text": "Sit with Sully a while", "script": "dlg.side_sully_week_1", "note": "Rotates week to week through side_sully_week_1-3, then repeats week 3's tip line only."}],
+  "fail": [], "checkpoints": [], "rewards": {"text": "A fresh police tip each week (a hint on the map); Sully's stories"}, "where": "Bryant Park, the 41st St bench",
+  "systems": ["schedule (Sunday)", "dialogue rotation", "minimap hints"], "mobile": "No timers; the bench is there all Sunday.", "rank": 59, "slice": False,
+  "twist": "A recurring visit, not a quest: the retired cop's stories trade one tip a week.", "vsReference": "vs RDR2: recurring stranger visits (camp and town regulars). Match: weekly rotating scenes. Short of: three scenes only. Plan: more as the acts turn."},
+ {"id": "mission.side_vito_again", "kind": "side", "title": "Vito, a Summer Later", "number": None, "leads": ["char.teddy_arce", "char.delphine_moore"], "acts": [3],
+  "requires": {"any": ["flag.vito_told", "flag.vito_paid", "flag.vito_works"], "missionsDone": ["mission.side_cart_racket"]},
+  "objectives": [{"id": "o1", "type": "goto", "text": "Mama Lucchese's cart, 23rd & Eighth", "to": "W 23rd St & 8th Ave", "radius": 20},
+                 {"id": "o2", "type": "dialogue", "text": "Vito has something to say", "script": "dlg.side_vito_again"}],
+  "fail": [], "checkpoints": [], "rewards": {"text": "Told: his thanks. Paid: $40 back now, $40 by Labor Day. Works: free ices for good"}, "where": "Eighth Ave & W 23rd St",
+  "systems": ["flags", "dialogue variants"], "mobile": "No timers.", "rank": 60, "slice": False,
+  "twist": "Ten a Week's choice comes back: whichever path you chose, Vito is out of Lonnie's debt, and says so.", "vsReference": "vs GTA V strangers: a returning character whose state reflects your choice. Match: three variants keyed to your choice."},
+]
+
+
+def write_followups():
+    for sp in FOLLOWUPS:
+        (C / "side" / f"{sp['id'].split('side_')[1]}.json").write_text(json.dumps(sp, ensure_ascii=False, indent=2) + "\n")
+    (C / "triggers" / "amb_brothers_finale.json").write_text(json.dumps({"id": "trigger.amb_brothers_finale",
+        "volume": {"at": "W 34th St & 6th Ave", "radius": 60}, "when": {"flags": ["flag.brothers_reunited"], "date": "1974-09-02", "time": ["18:00", "23:59"], "weather": ["any"]},
+        "once": False, "cooldownMin": 30, "do": [{"type": "overhear", "script": "dlg.amb_brothers_finale", "at": "W 34th St & 6th Ave", "radius": 25, "falloff": "soft",
+        "note": "Labor Day finale crowd: the brothers' shared cart under the DOMINICK & CYRUS umbrella (vendor.brothers.umbrella)."}]}, ensure_ascii=False, indent=2) + "\n")
+
 
 if __name__ == "__main__":
     write()
+    write_followups()
     import side_pay  # noqa: E402,F401  (re-applies payouts, durationMin and heat to the new side specs)

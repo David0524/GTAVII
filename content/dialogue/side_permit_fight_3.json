@@ -12,7 +12,10 @@
       "id": "l2",
       "speaker": "npc.cart_vendor",
       "emotion": "gruff",
-      "text": "Alright, Cyrus. One umbrella. Your franks, my kraut. Don't make me regret it."
+      "text": "Alright, Cyrus. One umbrella. Your franks, my kraut. Don't make me regret it.",
+      "setFlags": [
+        "flag.brothers_reunited"
+      ]
     }
   ]
 }

@@ -198,9 +198,9 @@ s("dlg.side_vendor_tipsters_3", "Bryant Park, a bench by 41st St. Sully, a retir
 s("dlg.side_cart_racket_2", "Eighth Ave, after the takedown. The collector, bloody-nosed, is Vito: Mama Lucchese's son-in-law.",
   ("npc.stickup_man", "desperate", "Don't tell her. Please. I owe Lonnie's people two hundred. They'd break my hands."),
   ch(("Tell her. She deserves the truth.", "l_tell"), ("I'll pay your debt. Once.", "l_pay"), ("Work it off on her cart.", "l_work")),
-  {"id": "l_tell", "speaker": "npc.stickup_man", "emotion": "broken", "text": "Then she'll know. Maybe that's right.", "goto": "l_end"},
-  {"id": "l_pay", "speaker": "npc.stickup_man", "emotion": "stunned", "text": "Two hundred? For me? Why would you do that?", "goto": "l_end", "setFlags": []},
-  {"id": "l_work", "speaker": "npc.stickup_man", "emotion": "grudging", "text": "Push the cart? All summer? In this heat? …Okay. Okay.", "goto": "l_end"},
+  {"id": "l_tell", "speaker": "npc.stickup_man", "emotion": "broken", "text": "Then she'll know. Maybe that's right.", "goto": "l_end", "setFlags": ["flag.vito_told"]},
+  {"id": "l_pay", "speaker": "npc.stickup_man", "emotion": "stunned", "text": "Two hundred? For me? Why would you do that?", "goto": "l_end", "setFlags": ["flag.vito_paid"]},
+  {"id": "l_work", "speaker": "npc.stickup_man", "emotion": "grudging", "text": "Push the cart? All summer? In this heat? …Okay. Okay.", "goto": "l_end", "setFlags": ["flag.vito_works"]},
   {"id": "l_end", "speaker": "npc.stickup_man", "emotion": "low", "text": "Ten a week. That's all it ever was. Ten a week and a lie."})
 s("dlg.side_cart_racket_3", "Mama Lucchese's ice cart. She already half knows.",
   (VL, "tired", "It was Vito. I knew it. A mother-in-law knows."),
@@ -217,9 +217,29 @@ s("dlg.side_permit_fight_1", "Herald Square: two hot-dog carts nose to nose on o
   {"id": "l_end", "speaker": VN, "emotion": "wry", "text": "Business is like the weather. Terrible, and here we are."})
 s("dlg.side_permit_fight_3", "Herald Square, with Pop's old permit: both their names on it, in their father's hand.",
   (VN, "quiet", "Both names. He put both names. Thirty years we fought over a corner he gave us both."),
-  (VN, "gruff", "Alright, Cyrus. One umbrella. Your franks, my kraut. Don't make me regret it."))
+  {"id": "l2", "speaker": VN, "emotion": "gruff", "text": "Alright, Cyrus. One umbrella. Your franks, my kraut. Don't make me regret it.", "setFlags": ["flag.brothers_reunited"]})
 s("dlg.side_permit_fight_2", "The corner, settled.",
   (VN, "satisfied", "Corner's mine. Frank's on me. Kraut too, I'm feeling generous."))
+
+# Recurring follow-ups (oversight 2 Dec): Sully's weekly bench, Vito in Act 3, the brothers at the Labor Day finale.
+SUL = "npc.off_duty_cop"
+s("dlg.side_sully_week_1", "Sunday, Bryant Park bench. Sully and the sparrows.",
+  (SUL, "dry", "Big Cyrus raised the frank a nickel. Forty cents. I remember when it was a dime."),
+  (SUL, "low", "Watch the plainclothes on Forty-Second this week. New fella. Too eager."))
+s("dlg.side_sully_week_2", "Sunday, Bryant Park bench. Sully has a crossword he isn't doing.",
+  (SUL, "wistful", "My wife did these. Nine across, 'regret', six letters. I always knew that one."),
+  (SUL, "low", "The roof on Forty-First? The door's locked now. Somebody talked. Use the fire escape."))
+s("dlg.side_sully_week_3", "Sunday, Bryant Park bench. Sully is wearing his old badge on the inside of his cardigan.",
+  (SUL, "proud", "Thirty years, no shots fired. Not once. They gave me a watch. It stopped in '69."),
+  (SUL, "dry", "You're still alive. Good. The carts would miss you. So would I. Don't tell them."))
+s("dlg.side_vito_again", "Act 3, Eighth & 23rd. Vito again, a summer later in his life than it looks.",
+  {"id": "l_t", "speaker": "npc.stickup_man", "emotion": "steady", "text": "She told me to look you in the eye and say thanks. Thanks. I mean it.", "if": "flag.vito_told"},
+  {"id": "l_p", "speaker": "npc.stickup_man", "emotion": "awkward", "text": "I've got forty of your two hundred. Forty more by Labor Day. I keep a list.", "if": "flag.vito_paid"},
+  {"id": "l_w", "speaker": "npc.stickup_man", "emotion": "sunburned", "text": "Rainbow ice? On the house. I'm good at this. Don't tell her I said so.", "if": "flag.vito_works"},
+  {"id": "l_end", "speaker": "npc.stickup_man", "emotion": "low", "text": "Lonnie's boys came round last week. I told 'em I'm out. They laughed. I'm still out."})
+s("dlg.amb_brothers_finale", "Labor Day finale crowd, Herald Square: one cart, one sewn-together umbrella, DOMINICK & CYRUS.",
+  (VN, "cheerful", "Franks! Kraut! Two brothers, one price! Forty cents, Labor Day special!"),
+  (VN, "gruff", "He burned the onions. Thirty years and he still burns the onions."))
 
 for sid, d in S.items():
     (C / "dialogue" / f"{sid.split('.', 1)[1]}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")

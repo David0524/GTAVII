@@ -30,7 +30,10 @@
       "speaker": "npc.stickup_man",
       "emotion": "broken",
       "text": "Then she'll know. Maybe that's right.",
-      "goto": "l_end"
+      "goto": "l_end",
+      "setFlags": [
+        "flag.vito_told"
+      ]
     },
     {
       "id": "l_pay",
@@ -38,14 +41,19 @@
       "emotion": "stunned",
       "text": "Two hundred? For me? Why would you do that?",
       "goto": "l_end",
-      "setFlags": []
+      "setFlags": [
+        "flag.vito_paid"
+      ]
     },
     {
       "id": "l_work",
       "speaker": "npc.stickup_man",
       "emotion": "grudging",
       "text": "Push the cart? All summer? In this heat? …Okay. Okay.",
-      "goto": "l_end"
+      "goto": "l_end",
+      "setFlags": [
+        "flag.vito_works"
+      ]
     },
     {
       "id": "l_end",

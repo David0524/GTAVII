@@ -53,6 +53,8 @@ P = {
  "vendor_tipsters": (0, 12, 0, "Tips, not money."),
  "cart_racket": (300, 18, 2, "The carts on Eighth chip in; free food there afterwards."),
  "permit_fight": (50, 10, 0, "The winner's thanks; free franks."),
+ "sully_weekly": (0, 5, 0, "Tips, not money."),
+ "vito_again": (40, 5, 0, "Paid path: $40 back now (more at Labor Day)."),
  "whispering_corner": (0, 20, 0, "Kindness: no pay. Feeney's track-change tips instead."),
  "rent_day": (2000, 20, 0, "A month's rent roll (Nick)."),
  "rizo_147": (0, 20, 1, "The front page, not money."),

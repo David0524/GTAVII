@@ -1,0 +1,18 @@
+{
+  "id": "dlg.amb_brothers_finale",
+  "context": "Labor Day finale crowd, Herald Square: one cart, one sewn-together umbrella, DOMINICK & CYRUS.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cart_vendor",
+      "emotion": "cheerful",
+      "text": "Franks! Kraut! Two brothers, one price! Forty cents, Labor Day special!"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cart_vendor",
+      "emotion": "gruff",
+      "text": "He burned the onions. Thirty years and he still burns the onions."
+    }
+  ]
+}
