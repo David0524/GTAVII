@@ -5,6 +5,7 @@
  * `ui.update(dt)` once a frame and reads `ui.state` to know when the world is frozen.
  * The lab (uilab.html) uses `createUi` with MockHost.
  */
+import { ElevatorDial } from './hud/ElevatorDial';
 import type { UiHost } from './host/types';
 import { MapModel } from './map/MapModel';
 import { GameHud } from './hud/GameHud';
@@ -40,6 +41,8 @@ export interface UiOptions { model: MapModel; heroes?: { name: string; x: number
 
 export interface UiRoot {
   hud: GameHud; hub: PauseHub; model: MapModel; mapScreen: MapScreen; title: TitleScreen | null;
+  /** Elevator floor indicator over the engine's fade: elevator.set({ stops, at, dir }) each frame of a ride, set(null) after. */
+  elevator: ElevatorDial;
   state: UiState;
   /** Open a screen by name: 'hud', 'map', 'pockets', 'paper', 'business', 'record', 'saves', 'settings', 'credits', 'shop', 'leads', 'weapons', 'choices', 'wait', 'sleep', 'carlot' (param lot), 'cars', 'home'. */
   show(name: string, params?: Record<string, string>): void;
@@ -127,6 +130,15 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     ['sleep', () => sleep.openMenu()],
     ['carlot', (p) => carLot.openLot(p.lot ?? 'sal')],
     ['home', () => home.openHome()],
+    ['elevator', (p) => {
+      const stops = ['L', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+      const fade = Object.assign(document.createElement('div'), { className: 'u-elev-labfade' }); fade.style.cssText = 'position:fixed;inset:0;background:#000;z-index:40';
+      document.body.appendChild(fade);
+      if (p.at) { elevator.set({ stops, at: Number(p.at), dir: 1 }); return; }
+      let t = 0, last = performance.now();
+      const tick = (now: number) => { t += (now - last) / 1000; last = now; const at = Math.min(8, (t % 5) * 2.2); elevator.set({ stops, at, dir: 1 }); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }],
     ['choices', () => choices.ask([
       { id: 'a', text: 'Tell him about Lisle.' }, { id: 'b', text: 'Say nothing. Pour the coffee.' },
       { id: 'c', text: '"Not tonight, Carl."', confirm: 'He won\'t ask twice.' }, { id: 'd', text: 'Ask what he really wants.', disabled: 'He hasn\'t earned it yet' },
@@ -136,8 +148,9 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   let title: TitleScreen | null = null;
   const cinema = new CinematicPlayer(host);
   cinema.askChoice = (cs, resolve) => choices.ask(cs, resolve);
+  const elevator = new ElevatorDial();
   const root: UiRoot = {
-    hud, hub, model: o.model, mapScreen, title: null, toast, extras, cinema, touch,
+    hud, hub, model: o.model, mapScreen, title: null, toast, extras, cinema, touch, elevator,
     playCutscene(id, opts = {}) {
       return new Promise<boolean>((res) => {
         const prev = root.state === 'cutscene' ? 'play' : root.state;

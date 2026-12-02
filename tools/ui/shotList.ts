@@ -6,6 +6,7 @@ export const SHOTS: Shot[] = [
   // regional zoom-out: pulled all the way back, and halfway (the sheet framed in its city)
   { name: 'map_region', q: 'screen=map&discover=some', wait: 2500, act: async (p) => { await p.evaluate(() => { const m = (window as any).__UI.ui.mapScreen.map; m.centerOn(-300, -700, 0.01); }); } },
   { name: 'map_region_mid', q: 'screen=map&discover=some', wait: 2500, act: async (p) => { await p.evaluate(() => { const m = (window as any).__UI.ui.mapScreen.map; m.centerOn(-500, -800, 0.17); }); } },
+  { name: 'elevator', q: 'screen=elevator&at=5.55' },
   { name: 'hud_flat', q: 'screen=hud&discover=some' },
   { name: 'pockets', q: 'screen=pockets' },
   { name: 'paper', q: 'screen=paper' },
