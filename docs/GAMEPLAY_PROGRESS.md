@@ -872,6 +872,61 @@ Three headless benches, each against the reference feel. Reports: `docs/gameplay
 - **UI:** `combo` for the punch-string feedback.
 - **Engine:** run the player to `coverSwapTarget`, then call `takeCoverAt`.
 
+## Mission-design audit: all 32 missions against GTA V's mission craft (2026-12-02)
+
+`tools/gameplay/missionAudit.ts` reads narrative's 32 mission files (claude/sharp-maxwell-jnb6hr) and writes `docs/gameplay_mission_audit.json` and the per-mission table `docs/gameplay_mission_audit.md`.
+
+**The duration model (an estimate, stated plainly):**
+- **Fights** keep their benched length: about a minute plus 20 s per target for a firefight, under a minute for a brawl.
+- **Everything else** (travel, tails, dialogue) is scaled so each mission sums to narrative's own `durationMin`.
+- **Branches** (`if`) count once.
+- **Replay** is counted only where you can actually fail: a fight, a chase, a tail, a getaway, a sneak, or an escort with something to protect. A walk-and-talk doesn't count. The figure is from the checkpoint to the end of the failing objective, including the drive before it that you'd repeat.
+- **Calibration.** Until the device session times real players, read the minutes as relative, not exact.
+
+**Findings:**
+
+| | act 1 | act 2 | act 3 |
+|---|---|---|---|
+| missions | 9 | 12 | 11 |
+| mean worst replay (min) | 2.8 | 4.0 | 1.9 |
+| over the 2-minute target | 5 | 8 | 4 |
+| mean difficulty | 2.7 | 2.9 | 2.8 |
+
+1. **Checkpoints: 17 of 32 missions make you replay more than 2 minutes after a fail.**
+   - **Nearly all the worst cases are one long failable objective:** Lunch Counter's 7-minute tail, Cold Storage's brownout getaway, Surcharge's three tails, and the long chases in Five AM, Margin Call and Partners Meeting. GTA V puts a checkpoint mid-tail and mid-getaway.
+   - **Fix (content):** a `checkpointAfterMarker` on each listed objective. The table names them.
+   - **Fix (runtime, engine):** a mission runtime that saves a mid-objective checkpoint every ~90 s of a follow, chase, escort or getaway (target position, elapsed time, heat) would cover the rest without content edits.
+   - **Skipping on retry:** skipping already-heard dialogue on a retry (GTA V's rule) saves little here, 0.1–0.3 min on average. The cost is in the playing, not the talking.
+2. **Fail states: 6 gaps.**
+   - **Chases that can't be lost:** Hack o6b, Margin Call o4b and Partners Meeting o5b have no `target_lost`; Five AM's race has no outcome for losing.
+   - **A tail that must stay unseen** has no consequence for being seen (Independence Day o6).
+   - **A `spotted` fail with nothing marked as the sneak** (Contact Sheet, Contact Prints, Carbon Copy): the runtime can't know when being seen counts. Contact Sheet's tails o3 and o6 need `avoidSpottedM`.
+3. **The difficulty curve is flat by act** (2.7 → 2.9 → 2.8), with peaks in the right places:
+   - the Act 1 finale (Independence Day, 7.2);
+   - the midpoint set piece (Cold Storage, 7.5);
+   - Fire Watch;
+   - the finale (Labor Day).
+   GTA V's acts escalate their baseline as well as their peaks. Here several Act 3 missions have nothing to fail (The Car, Closing, Rewiring). That's a story choice, but it means Act 3's non-finale missions are easier than Act 1's.
+   - **The one early spike** is Contact Sheet (#5: two tails, two photos and an evade, 5.4 against 2.0 for the three before it). Consider making one of its tails generous.
+4. **Phone clarity: clean.** Every objective line is 42 characters or fewer, and travel lines name the place.
+5. **Verb use across the 32:**
+   - **Overused:** melee 11 (a third of the story).
+   - **Light:** firefight 6, tails 6, photo 7, chase 5, evade 5, stealth 4, cover 4.
+   - **Used once:** race (Five AM) and getaway (Cold Storage).
+   - **Broken promise:** Five AM's variety note promises a brawl that no objective has.
+   - GTA V's variety is in mixing a mission's verbs. Moving two of the eleven brawls to a getaway or a race in Act 2 or 3 (both systems are built and benched) would spread the variety.
+
+**Asks out:**
+- **Narrative:**
+  - the mid-objective checkpoints listed;
+  - the six fail-state gaps;
+  - Five AM's brawl;
+  - optionally, one Act 2 or 3 mission per act trading a brawl for a getaway or race;
+  - an Act 3 difficulty floor.
+- **Engine:**
+  - automatic mid-objective checkpoints (follow, chase, escort, getaway) every ~90 s;
+  - skip seen dialogue on retry.
+
 ## Decisions (and why)
 
 - **No child characters anywhere** (user rule, relayed by oversight 2026-11-27). None exist or spawn: no sim ped, no stand-in ped, no content. Gameplay keeps a `child` guard purely as a safety net (dead code by design): a ped flagged `child` would get no hitbox, no melee, no impact damage, no body and no witness role. `bodies.test.ts` asserts no spawned ped is flagged `child`, and that the guard holds.
