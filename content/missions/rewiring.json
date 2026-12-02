@@ -37,7 +37,12 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Power's off upstairs. Lobby's an oven.",
-      "script": "dlg.m19_heat"
+      "script": "dlg.m19_heat",
+      "onComplete": {
+        "setFlags": [
+          "flag.corwin_power_cut"
+        ]
+      }
     },
     {
       "id": "o2",
@@ -74,6 +79,11 @@
         }
       ],
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed grab catches the next rung or landing (never instant death).",
+      "onComplete": {
+        "setFlags": [
+          "flag.corwin_power_restored"
+        ]
+      },
       "note": "No enemies. Heat, dark and the building's breathing; the grief stays quiet. Power returns, too late for Mr. Hollis.",
       "requireNoHeat": true
     },
@@ -166,7 +176,7 @@
   "mobile": "Interior only. The stairs (the elevator is dead) are a short climb with fading audio, not a stamina test. No timers.",
   "design": "Content rule: **the death is off screen.** Teddy opens the door, the camera stays on his face and on Odessa behind him, and Hollis's radio is still playing. Nothing is shown. Afterwards Carmen arrives with the news that Feld has gone south (flag.feld_left), and grief turns into organising. Prentiss appears with condolence flowers, and the room goes silent. COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
   "timeOfDay": "day",
-  "variety": "Traversal set piece, no combat (grief mission, 2 Dec).",
+  "variety": "Traversal set piece, no combat (grief mission, 2 Dec). The Corwin elevator works all game except during M19: dead from o1 (flag.corwin_power_cut) until o2b (flag.corwin_power_restored).",
   "essential": [],
   "conventions": "FEATURE_AUDIT 'Mission conventions': cop kills feed heat only; 'Lose the police' gates on requireNoHeat objectives; fail only for standard reasons."
 }

@@ -51,3 +51,5 @@
 | `flag.vito_paid` | dlg.side_cart_racket_2 | mission.side_vito_again | You paid Vito's $200; he pays you back $40 at a time. | Side follow-up (2 Dec 2026). |
 | `flag.vito_works` | dlg.side_cart_racket_2 | mission.side_vito_again | Vito pushes Mama Lucchese's cart all summer; free ices. | Side follow-up (2 Dec 2026). |
 | `flag.brothers_reunited` | dlg.side_permit_fight_3 | trigger.amb_brothers_finale, vendor.brothers.umbrella | Cyrus and Dominick share one cart and umbrella; they appear in the Labor Day finale crowd. | Side follow-up (2 Dec 2026). |
+| `flag.corwin_power_cut` | mission.rewiring o1 | interiors (Corwin elevator mover, lobby notice), engine (elevator) | The Corwin's power is cut (Prentiss): the elevator is dead and stalled at 3, and the 'ELEVATOR OUT OF ORDER' card goes up. Lights and fans are off upstairs. | Variety pass, 2 Dec 2026. |
+| `flag.corwin_power_restored` | mission.rewiring o2b | interiors (Corwin elevator mover, lobby notice), engine (elevator) | Power back: the elevator works again and the card comes down. The elevator is dead only while corwin_power_cut is set and this flag isn't. | Variety pass, 2 Dec 2026. |

@@ -536,6 +536,30 @@
       ],
       "world": "Cyrus and Dominick share one cart and umbrella; they appear in the Labor Day finale crowd.",
       "notes": "Side follow-up (2 Dec 2026)."
+    },
+    {
+      "id": "flag.corwin_power_cut",
+      "setBy": [
+        "mission.rewiring o1"
+      ],
+      "readBy": [
+        "interiors (Corwin elevator mover, lobby notice)",
+        "engine (elevator)"
+      ],
+      "world": "The Corwin's power is cut (Prentiss): the elevator is dead and stalled at 3, and the 'ELEVATOR OUT OF ORDER' card goes up. Lights and fans are off upstairs.",
+      "notes": "Variety pass, 2 Dec 2026."
+    },
+    {
+      "id": "flag.corwin_power_restored",
+      "setBy": [
+        "mission.rewiring o2b"
+      ],
+      "readBy": [
+        "interiors (Corwin elevator mover, lobby notice)",
+        "engine (elevator)"
+      ],
+      "world": "Power back: the elevator works again and the card comes down. The elevator is dead only while corwin_power_cut is set and this flag isn't.",
+      "notes": "Variety pass, 2 Dec 2026."
     }
   ]
 }

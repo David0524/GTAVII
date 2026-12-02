@@ -46,8 +46,10 @@ def apply_one(m):
                                                {"move": "climb", "at": "onto the stalled car's roof at 3", "marker": "tv.corwin_car_roof"},
                                                {"move": "ladder", "at": "up past 4 to the machine-room hatch", "marker": "tv.corwin_shaft_upper"},
                                                {"move": "hang_drop", "at": "through the hatch into the machine room", "marker": "tv.corwin_machine_room"}],
-                                 "traversalMobile": MOBILE_TV, "note": "No enemies. Heat, dark and the building's breathing; the grief stays quiet. Power returns, too late for Mr. Hollis."}])
-        m["variety"] = "Traversal set piece, no combat (grief mission, 2 Dec)."
+                                 "traversalMobile": MOBILE_TV, "onComplete": {"setFlags": ["flag.corwin_power_restored"]}, "note": "No enemies. Heat, dark and the building's breathing; the grief stays quiet. Power returns, too late for Mr. Hollis."}])
+        for o in m["objectives"]:
+            if o["id"] == "o1": o["onComplete"] = {"setFlags": ["flag.corwin_power_cut"]}
+        m["variety"] = "Traversal set piece, no combat (grief mission, 2 Dec). The Corwin elevator works all game except during M19: dead from o1 (flag.corwin_power_cut) until o2b (flag.corwin_power_restored)."
     elif mid == "mission.the_car":
         _drop(m, {"o4b"})
         m["checkpoints"] = ["o2", "o3", "o4"]; m["durationMin"] = 14
