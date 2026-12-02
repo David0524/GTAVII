@@ -1,0 +1,218 @@
+{
+ "title": "Cinematics, M1 \u00b7 M2 \u00b7 M3",
+ "intro": "Cutscene camera language (docs/CINE_LANGUAGE.md, enforced by tools/ui/cineLint.ts), Design A chrome over the film (subtitles, cards, hold to skip), the real cast built from narrative's cast sheets, and the screens around it: title and loading, combat feedback, the custody and hospital cards, and the touch teaching layer. Cutscene frames are from the game build under a software GPU (lighting and anti-aliasing are below a real GPU); the last section of each scene says what is still wrong.",
+ "rows": [
+  {
+   "group": "M1 \u00b7 Dusk on Broadway",
+   "title": "Opening: the wordmark over the city",
+   "note": "The one scene allowed to open on a cut (there is no gameplay before it). An aerial crane over Madison Square at dusk with the constructed wordmark inside the 2.39 frame; the crane comes down toward Broadway.",
+   "ref": "<b>RDR2</b> opens on a slow establishing image before a face; <b>GTA V</b> on a set-piece. Ours is the RDR2 grammar: the city first, then the man. <b>GTA VI</b>'s trailers lead with dense, lived-in streets: our crowd and traffic are there, our facade detail is not yet.",
+   "desktop": "img/cine__m01_opening__01b_s1_title_desktop.jpg"
+  },
+  {
+   "group": "M1 \u00b7 Dusk on Broadway",
+   "title": "Opening: Broadway at street level",
+   "note": "Down from the roofline to the avenue: the period bus, the station wagon and the cabs are the live traffic, not set dressing.",
+   "ref": "",
+   "desktop": "img/cine__m01_opening__02_s2_desktop.jpg"
+  },
+  {
+   "group": "M1 \u00b7 Dusk on Broadway",
+   "title": "Opening: Mayhew over Teddy's shoulder",
+   "note": "An over-the-shoulder at 50 mm: Teddy's shoulder in the near third, the speaker on the far third with lead room. Subtitles in the text face, speaker in amber caps, no plate. Known fault: the man answering here is not yet Mayhew from his cast sheet (The offer, from the same build, has him right); being traced.",
+   "ref": "<b>RDR2</b> keeps a speaker's line under a steady OTS rather than cutting per sentence; we hold this one 5 s.",
+   "desktop": "img/cine__m01_opening__05_s5_desktop.jpg"
+  },
+  {
+   "group": "M1 \u00b7 Dusk on Broadway",
+   "title": "Opening: the corner crowd",
+   "note": "The live sidewalk crowd stays in the shot, which is what sells a 1974 evening on Broadway. Known fault: some ambient pedestrians in this frame fall into a broken pose (crowd stream, reported).",
+   "ref": "",
+   "desktop": "img/cine__m01_opening__06_s6_desktop.jpg"
+  },
+  {
+   "group": "M1 \u00b7 Dusk on Broadway",
+   "title": "Opening: \"Walk with me\"",
+   "note": "The wide that hands to play: Broadway uptown into the low sun, the pair in the crowd. The next frame is the gameplay camera (an in-engine blend, no cut, no black).",
+   "ref": "<b>GTA V</b>'s signature in-engine hand-off: the scene camera settles onto the play camera. Same here.",
+   "desktop": "img/cine__m01_opening__07_s7_desktop.jpg"
+  },
+  {
+   "group": "M1 \u00b7 The offer",
+   "title": "Mayhew over Teddy's shoulder",
+   "note": "Mayhew now built from his cast sheet (big, fair, sandy-grey hair; before this pass every supporting character was a random pedestrian). The grammar solver places the reverse on the same side of the line.",
+   "ref": "",
+   "desktop": "img/cine__m01_offer__03_s3_desktop.jpg"
+  },
+  {
+   "group": "M1 \u00b7 The offer",
+   "title": "Teddy, unblinking",
+   "note": "An 85 mm close, eye-line matching the reverse. The face carries the beat; no music sting, no subtitle on the silence.",
+   "ref": "<b>RDR2</b> lets a face hold in silence for a beat longer than feels safe. We give it the full minimum hold (2.5 s).",
+   "desktop": "img/cine__m01_offer__04_s4_desktop.jpg"
+  },
+  {
+   "group": "M1 \u00b7 The offer",
+   "title": "The two-shot and the box",
+   "note": "A 40 mm profile two-shot: the bakery box between them is the offer. Still wrong in this scene: the opening wide frames the building above the pair, and the crane-out at the end loses Mayhew (re-blocked, not re-captured).",
+   "ref": "",
+   "desktop": "img/cine__m01_offer__05_s5_desktop.jpg"
+  },
+  {
+   "group": "M2 \u00b7 Crullers",
+   "title": "Teddy behind the desk glass",
+   "note": "Inside the Corwin lobby, built for the scene before its first frame (a scene now names its interior). Teddy seated at the desk.",
+   "ref": "",
+   "desktop": "img/cine__m02_crullers__03_s3_desktop.jpg"
+  },
+  {
+   "group": "M2 \u00b7 Crullers",
+   "title": "Odessa by the window",
+   "note": "Odessa from her cast sheet: tall, 67, white hair. She doesn't turn her head; the lamp and the lobby's amber walls are the interior's own lighting.",
+   "ref": "<b>RDR2</b>'s interiors are lit by their practicals; ours too. The fill is flatter than theirs under this software GPU.",
+   "desktop": "img/cine__m02_crullers__05_s5_desktop.jpg"
+  },
+  {
+   "group": "M2 \u00b7 Crullers",
+   "title": "Prentiss turns to her with a card",
+   "note": "A handheld medium down the lobby. Still wrong: Prentiss is half behind the desk bars in two shots and the opening wide looks out through the window at the street.",
+   "ref": "",
+   "desktop": "img/cine__m02_crullers__06_s6_desktop.jpg"
+  },
+  {
+   "group": "M2 \u00b7 Shipmate",
+   "title": "Hollis on his bed",
+   "note": "Room 1112 is 3 m wide: the solver's side angles put the lens through the walls, so the coverage is now hand-placed down the room's long axis, door to window. Hollis from his cast sheet.",
+   "ref": "<b>RDR2</b> shoots its boarding-house rooms down their length for the same reason.",
+   "desktop": "img/cine__m02_shipmate__02_s2_desktop.jpg"
+  },
+  {
+   "group": "M2 \u00b7 Shipmate",
+   "title": "Teddy at the stuck window",
+   "note": "Down the room from mid-floor, the city behind Teddy as he works the sash (hand IK, released before the cut). The 180\u00b0 line turns when he crosses; the layout marks that cut as motivated (cross: true). Still wrong: the two closes on seated Hollis frame the crown of his cap (his sitting pose leans him into the lens), and the insert of the cards is too dark.",
+   "ref": "",
+   "desktop": "img/cine__m02_shipmate__03_s3_desktop.jpg"
+  },
+  {
+   "group": "M3 \u00b7 The rules",
+   "title": "Delroy on the kerb at Penn Station",
+   "note": "Delroy from his cast sheet, mid-gesture, Seventh Avenue running downtown behind him into the sun.",
+   "ref": "",
+   "desktop": "img/cine__m03_the_rules__02_s2_desktop.jpg"
+  },
+  {
+   "group": "M3 \u00b7 The rules",
+   "title": "The two-shot with the routes",
+   "note": "\"Twenty-Third, Thirty-Fourth, Forty-Second, two-way.\" The grammar keeps both men on their sides through every cut of the scene.",
+   "ref": "<b>GTA V</b> would cut this exchange in singles; <b>RDR2</b> holds the two-shot. We hold it.",
+   "desktop": "img/cine__m03_the_rules__05_s5_desktop.jpg"
+  },
+  {
+   "group": "M3 \u00b7 The rules",
+   "title": "Insert: the hand",
+   "note": "An insert at 100 mm on Delroy's hand tapping out the streets (hand IK held for the shot). Still wrong: the opening track starts half on a wall.",
+   "ref": "",
+   "desktop": "img/cine__m03_the_rules__07_s7_desktop.jpg"
+  },
+  {
+   "group": "Title & loading",
+   "title": "Loading: Manhattan from the Hudson",
+   "note": "Every tall building in the city data projected as seen from the Jersey shore at dusk, far towers fading, windows lit at random, the skyline reflected in the river. The progress bar is a yellow cab on the riverfront.",
+   "ref": "<b>GTA VI</b>'s loading art is painted key art; <b>RDR2</b>'s are period photographs and lines. Ours is drawn from the game's own city, so it can never show a building the game doesn't have.",
+   "desktop": "img/ui__title_loading_desktop.jpg",
+   "phone": "img/ui__title_loading_phone.jpg"
+  },
+  {
+   "group": "Title & loading",
+   "title": "Loading: a period line",
+   "note": "Lines from content/ui/loading.json alternate with tips; tips you haven't earned yet (\"X says\") stay out.",
+   "ref": "",
+   "desktop": "img/ui__title_loading_tip_desktop.jpg",
+   "phone": "img/ui__title_loading_tip_phone.jpg"
+  },
+  {
+   "group": "Combat feedback",
+   "title": "Hit marker",
+   "note": "Four hairline ticks round the aim point, cream, about 140 ms; nothing else on a hit.",
+   "ref": "<b>RDR2</b>-level restraint: no numbers, no skull, no X. <b>GTA V</b>'s marker is louder; we stay quieter.",
+   "desktop": "img/ui__combat_marker_desktop.jpg",
+   "phone": "img/ui__combat_marker_phone.jpg"
+  },
+  {
+   "group": "Combat feedback",
+   "title": "Kill confirm",
+   "note": "The ticks close in and turn red once.",
+   "ref": "",
+   "desktop": "img/ui__combat_kill_desktop.jpg",
+   "phone": "img/ui__combat_kill_phone.jpg"
+  },
+  {
+   "group": "Combat feedback",
+   "title": "Damage direction",
+   "note": "A thin red arc at the frame edge toward whoever hit you, fading over 1.2 s.",
+   "ref": "",
+   "desktop": "img/ui__combat_hurt_desktop.jpg",
+   "phone": "img/ui__combat_hurt_phone.jpg"
+  },
+  {
+   "group": "Combat feedback",
+   "title": "Stealth meter",
+   "note": "A slim arc under the aim point that fills with the most suspicious watcher's meter and turns to face him, with one caps word. Nothing on the radar.",
+   "ref": "Closer to <b>RDR2</b>'s noticing ring than <b>GTA V</b>'s radar cones.",
+   "desktop": "img/ui__combat_stealth_desktop.jpg",
+   "phone": "img/ui__combat_stealth_phone.jpg"
+  },
+  {
+   "group": "After it goes wrong",
+   "title": "The hospital reel card",
+   "note": "A projectionist's changeover cue flickers twice, then the hospital, the hours lost and the bill. Retry inside a mission.",
+   "ref": "<b>GTA V</b> shows \"Wasted\" then a hospital bill toast; <b>RDR2</b> a slow fade. Ours keeps the bill and adds the film-reel grammar the cutscenes use.",
+   "desktop": "img/board__hospitalRetry_desktop.jpg",
+   "phone": "img/board__hospitalRetry_phone.jpg"
+  },
+  {
+   "group": "After it goes wrong",
+   "title": "Custody",
+   "note": "The ways out of the cell from gameplay: the desk sergeant (with his odds), a lawyer, bail from another lead, or a night in the tank. Each says its cost, the hours and whether you get your things back.",
+   "ref": "",
+   "desktop": "img/board__custody_desktop.jpg",
+   "phone": "img/board__custody_phone.jpg"
+  },
+  {
+   "group": "After it goes wrong",
+   "title": "A receipt",
+   "note": "Every purchase prints a register tape at the right edge for four seconds, then tears off.",
+   "ref": "",
+   "desktop": "img/board__receipt_desktop.jpg",
+   "phone": "img/board__receipt_phone.jpg"
+  },
+  {
+   "group": "Teaching (touch)",
+   "title": "A help card",
+   "note": "One card at a time, at the moment of need (gameplay's teach events, narrative's objective teach fields), held until the verb is done or 12 s, hushed under dialogue. Line 1 the instruction, line 2 narrative's aside.",
+   "ref": "<b>GTA V</b>'s and <b>RDR2</b>'s help boxes are neutral and brief; the voice stays in the world. Same rule here.",
+   "phone": "img/board__onb_teach_phone.jpg"
+  },
+  {
+   "group": "Teaching (touch)",
+   "title": "The first ten seconds",
+   "note": "A ghost thumb where the stick lives and a ghost swipe on the look side; each goes when that side is touched.",
+   "ref": "",
+   "phone": "img/board__onb_ghost_phone.jpg"
+  },
+  {
+   "group": "Teaching (touch)",
+   "title": "The objective's hint",
+   "note": "Narrative's period hint under the objective for 8 s (\"Seventh runs downtown\").",
+   "ref": "",
+   "phone": "img/board__onb_hint_phone.jpg"
+  },
+  {
+   "group": "Teaching (touch)",
+   "title": "Crouch and Photo in their contexts",
+   "note": "Crouch in a stealth context (lit when crouched), Photo while a photo objective is live; the district card sits clear of every button.",
+   "ref": "",
+   "phone": "img/board__onb_buttons_phone.jpg"
+  }
+ ]
+}
