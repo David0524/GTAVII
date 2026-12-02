@@ -258,6 +258,22 @@
       "status": "verified",
       "source": "Wikipedia, 23rd Street station (PATH): opened 1908; no street entrances of its own, reached through the IND Sixth Ave station's entrances",
       "note": "Sim: PATH entrances are the IND's; don't cluster as a separate Sixth Ave station."
+    },
+    {
+      "id": "station.grand_central",
+      "name": "Grand Central–42nd St",
+      "lines": [
+        "IRT Lexington Avenue",
+        "IRT Flushing",
+        "42nd St Shuttle"
+      ],
+      "at": "Lexington Ave & E 42nd St",
+      "status": "confirmed_general",
+      "crossStreet": "42nd",
+      "complex": "grand_central",
+      "inSim": false,
+      "source": "In service since 1904 (Shuttle platforms), 1915 (Flushing) and 1918 (Lexington); that's general knowledge, and I didn't reopen the article in this session. Recheck before ship.",
+      "note": "Added 2 Dec 2026 for the Grand Central extension. Entrances inside the terminal's lower concourse (interior.grand_central_lower) and at Lexington & 42nd."
     }
   ],
   "passages": [
@@ -318,5 +334,8 @@
       "note": "Not a subway line; separate fare. Shares IND Sixth Ave entrances at 23rd St."
     }
   ],
-  "signage": "On 1974 signs, the IND Sixth Ave 42nd St platforms read '42nd St'. The station is known today as 42nd St–Bryant Park; a search found no documented rename date, so use the plain '42nd St' as the period-safe name. Station names are plain place names."
+  "signage": "On 1974 signs, the IND Sixth Ave 42nd St platforms read '42nd St'. The station is known today as 42nd St–Bryant Park; a search found no documented rename date, so use the plain '42nd St' as the period-safe name. Station names are plain place names.",
+  "noStation": {
+    "43rd St": "There was no 43rd St station in 1974, and there isn't one now. An entrance labelled '43 St' is a snapping artifact. Entrances between 42nd and 43rd belong to Times Square–42nd St (7th Ave and Broadway), 42nd St–Port Authority Bus Terminal (8th Ave), 42nd St (IND, 6th Ave), Fifth Avenue (IRT Flushing) or Grand Central–42nd St (Lexington). Label each by its station's 1974 name, not by its cross street (period check, narrative, 2 Dec 2026)."
+  }
 }

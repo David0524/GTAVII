@@ -64,5 +64,10 @@
   "slice": false,
   "durationMin": 15,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "loc.moretti_flowers",
+    "who": "char.anna_moretti"
+  }
 }

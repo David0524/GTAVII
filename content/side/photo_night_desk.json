@@ -60,5 +60,9 @@
   "slice": true,
   "durationMin": 20,
   "heat": 1,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "enter_interior",
+    "at": "interior.ticker_bureau"
+  }
 }

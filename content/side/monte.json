@@ -127,5 +127,9 @@
       ],
       "dealer": "m0"
     }
+  },
+  "start": {
+    "type": "auto",
+    "at": "W 42nd St & 8th Ave"
   }
 }

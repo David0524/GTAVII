@@ -77,5 +77,10 @@
   "slice": false,
   "durationMin": 20,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "interior.grand_central_concourse",
+    "who": "char.walter_feeney"
+  }
 }

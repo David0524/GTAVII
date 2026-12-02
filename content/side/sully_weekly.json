@@ -61,5 +61,9 @@
   "vsReference": "vs RDR2: recurring stranger visits (camp and town regulars). Match: weekly rotating scenes. Short of: three scenes only. Plan: more as the acts turn.",
   "durationMin": 5,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 41st St & 6th Ave"
+  }
 }

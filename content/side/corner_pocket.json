@@ -188,5 +188,9 @@
       "sandbagger": "p1",
       "partner": "p2"
     }
+  },
+  "start": {
+    "type": "enter_interior",
+    "at": "interior.corner_pocket"
   }
 }

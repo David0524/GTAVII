@@ -77,5 +77,9 @@
   "vsReference": "vs RDR2 strangers: small, human errands that reveal a hidden person behind a familiar face. Match: the bench man reframes the whole tipster network. Short of: no recurring visits with Sully. Plan: a weekly bench visit that refreshes the tips with a new story each time.",
   "durationMin": 12,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 34th St & 7th Ave"
+  }
 }

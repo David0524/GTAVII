@@ -58,5 +58,9 @@
   "slice": false,
   "durationMin": 8,
   "heat": 1,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "system",
+    "by": "activity.cab_fares"
+  }
 }

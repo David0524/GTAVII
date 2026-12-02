@@ -67,5 +67,9 @@
   "slice": false,
   "durationMin": 30,
   "heat": 3,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "enter_interior",
+    "at": "interior.marty_back_room"
+  }
 }

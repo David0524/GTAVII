@@ -75,5 +75,9 @@
   "slice": false,
   "durationMin": 18,
   "heat": 1,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "system",
+    "by": "activity.bulldog_run"
+  }
 }

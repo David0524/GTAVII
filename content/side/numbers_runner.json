@@ -67,5 +67,10 @@
   "slice": false,
   "durationMin": 20,
   "heat": 2,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "loc.poole_shine",
+    "who": "char.earl_poole"
+  }
 }

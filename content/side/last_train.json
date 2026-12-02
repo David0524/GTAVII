@@ -59,5 +59,9 @@
   "slice": false,
   "durationMin": 12,
   "heat": 1,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "interior.penn_station_concourse"
+  }
 }

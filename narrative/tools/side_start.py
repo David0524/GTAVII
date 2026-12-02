@@ -1,0 +1,76 @@
+"""Machine-readable `start` blocks for side pieces (engine request 2 Dec 2026). Same shape as main missions:
+{type: auto|talk|enter_interior, at: loc.* | interior.* | "X St & Y Ave", who?: char.*}. Systemic pieces with no single
+place: {type: system, by: activity.*}; gameplay begins those through its activities and the engine skips them.
+The prose `where` stays for humans. `who` is set only for named cast (char.*); ambient NPC givers start on `auto`."""
+A, T, E, S = "auto", "talk", "enter_interior", "system"
+START = {
+ "baby_cab": (S, "activity.cab_fares"),
+ "brownout_relief": (S, "activity.brownout_relief"),
+ "bryant_brawl": (A, "loc.bryant_park"),
+ "bulldog_scoop": (S, "activity.bulldog_run"),
+ "buyers_banquet": (T, "interior.pennsylvania_ballroom", "char.eleni_varelas"),
+ "cart_racket": (A, "W 23rd St & 8th Ave"),
+ "chop_list": (E, "interior.dukes_garage"),
+ "club_crisis": (S, "activity.club_rounds"),
+ "club_ious": (A, "interior.penn_south_delphine"),
+ "collections_marked": (S, "activity.collections"),
+ "coop_thief": (A, "W 29th St & 8th Ave"),
+ "corner_pocket": (E, "interior.corner_pocket"),
+ "desk_requests": (S, "activity.desk_requests"),
+ "fence_wants": (E, "interior.marty_back_room"),
+ "fight_door": (T, "interior.garden_lobby", "char.augustus_kitt"),
+ "fire_escape_gardens": (T, "loc.moretti_flowers", "char.anna_moretti"),
+ "four_pianos": (T, "W 35th St & 8th Ave", "char.janos_tibor"),
+ "garden_runaway": (A, "W 31st St & 7th Ave"),
+ "garment_rush": (S, "activity.garment_rush"),
+ "hack_license": (E, "interior.taxi_bureau"),
+ "hack_turns": (A, "loc.penn_hack_stand"),
+ "hill_races": (A, "loc.steakhouse"),
+ "hollis_postcards": (S, "activity.postcards"),
+ "hydrant_war": (A, "W 28th St & 9th Ave"),
+ "insomnia_drives": (A, "loc.varelas_apartment"),
+ "last_train": (A, "interior.penn_station_concourse"),
+ "locksmith": (T, "interior.krause_hardware", "char.otto_krause"),
+ "lost_tourists": (A, "W 33rd St & 7th Ave"),
+ "marquee_letters": (T, "interior.velvet_moon_lobby", "char.myrna_pelletier"),
+ "monte": (A, "W 42nd St & 8th Ave"),
+ "night_rate_stunts": (A, "W 41st St & 9th Ave"),
+ "numbers_runner": (T, "loc.poole_shine", "char.earl_poole"),
+ "old_beat": (T, "interior.station_house_desk", "char.pat_kearney"),
+ "otb_tips": (S, "activity.cab_fares"),
+ "own_business": (T, "loc.baek_wholesale", "char.mi_sook_baek"),
+ "passage_shops": (A, "interior.passage_33rd"),
+ "permit_fight": (A, "W 34th St & 6th Ave"),
+ "photo_night_desk": (E, "interior.ticker_bureau"),
+ "pigeon_bands": (T, "interior.pigeon_roof", "char.ignatz_hallisey"),
+ "pigeon_commodore": (T, "interior.pigeon_roof", "char.ignatz_hallisey"),
+ "platform_dip": (A, "interior.penn_ind_platform"),
+ "practice_chair": (T, "interior.moss_barbers", "char.ezekiel_barber"),
+ "projectionist": (T, "interior.velvet_moon_auditorium", "char.lou_ferraro"),
+ "purse_snatch": (A, "loc.herald_sq_store"),
+ "rent_day": (T, "interior.varelas_office", "char.eleni_varelas"),
+ "rizo_147": (T, "interior.herald_sq_station", "char.rizo_147"),
+ "runaway_rack": (A, "W 37th St & 8th Ave"),
+ "skip_board": (E, "interior.abend_bail"),
+ "stuck_elevator": (E, "interior.fifth_ave_tower"),
+ "sully_weekly": (A, "W 41st St & 6th Ave"),
+ "tar_beach": (A, "W 32nd St & 8th Ave"),
+ "telegrams": (E, "interior.telegraph_office"),
+ "the_lost_husband": (T, "interior.velvet_moon_lobby", "char.albertine_cho"),
+ "three_am_phone": (A, "W 33rd St & 8th Ave"),
+ "vendor_tipsters": (A, "W 34th St & 7th Ave"),
+ "vito_again": (A, "W 23rd St & 8th Ave"),
+ "wanted_1971": (A, "loc.station_house"),
+ "water_tank_radio": (A, "W 36th St & 9th Ave"),
+ "weather_prophet": (T, "W 34th St & Broadway", "char.obadiah_vane"),
+ "whispering_corner": (T, "interior.grand_central_concourse", "char.walter_feeney"),
+}
+
+
+def apply_side(d):
+    key = d["id"].split(".")[-1].removeprefix("side_")
+    r = START[key]
+    if r[0] == S:
+        d["start"] = {"type": S, "by": r[1]}
+    else:
+        d["start"] = dict({"type": r[0], "at": r[1]}, **({"who": r[2]} if len(r) > 2 else {}))

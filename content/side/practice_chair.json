@@ -71,5 +71,10 @@
   "slice": false,
   "durationMin": 15,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "interior.moss_barbers",
+    "who": "char.ezekiel_barber"
+  }
 }

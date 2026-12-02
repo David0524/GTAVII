@@ -61,5 +61,9 @@
   "slice": true,
   "durationMin": 15,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "loc.penn_hack_stand"
+  }
 }

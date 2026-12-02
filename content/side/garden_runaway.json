@@ -70,5 +70,9 @@
   "slice": false,
   "durationMin": 15,
   "heat": 1,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 31st St & 7th Ave"
+  }
 }

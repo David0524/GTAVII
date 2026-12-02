@@ -62,5 +62,9 @@
   "vsReference": "vs GTA V strangers: a returning character whose state reflects your choice. Match: three variants keyed to your choice.",
   "durationMin": 5,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 23rd St & 8th Ave"
+  }
 }

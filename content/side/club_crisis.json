@@ -60,5 +60,9 @@
   "slice": false,
   "durationMin": 15,
   "heat": 1,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "system",
+    "by": "activity.club_rounds"
+  }
 }
