@@ -33,7 +33,7 @@ import { Police, expectedBribe as expectedBribeOf, type SuspectCtx, type UnitKin
 import { radiusOf as radiusOfCrime, type Crime, type CrimeKind } from './police/crime';
 import type { Appearance } from './police/description';
 import type { AgentCommand, AgentPort, PedSnapshot } from './police/ports';
-import { Outcomes, RECORD_DECAY_DAYS, type Release } from './outcomes';
+import { Outcomes, type Release } from './outcomes';
 import { conceal, rollShot, TIERS, JAM_CLEAR, DEFAULT_GUN, lootGun, type Concealment } from './items/guns';
 import { stepStamina } from './player/stamina';
 import { learn, effects as skillFx } from './player/skills';
@@ -95,7 +95,7 @@ export const DRIVEBY_ARC = [Math.PI / 6, (5 * Math.PI) / 6] as const, DRIVEBY_SP
 /** Seconds before an unanswered radio check turns into an officer-down report. */
 export const RADIO_SILENCE = 45;
 /** the pistol permit: fee (cents) and the investigation (game days) */
-export const PERMIT_FEE = 2000, PERMIT_DAYS = 14;
+export const PERMIT_FEE = 2000, PERMIT_DAYS = 14, PERMIT_LOOKBACK_DAYS = 90;
 /** body-shop respray prices (cents): a quick coat or a proper job */
 export const RESPRAY = { quick: 6000, quality: 18000 } as const;
 /** the most a bar-table game of pool takes without a mission's market behind it ($50) */
@@ -623,7 +623,7 @@ export class Gameplay {
   // ------------------------------------------------------------------ the gun permit
   /**
    * Apply for a pistol permit at the precinct's licence desk: a $20 fee, an investigation, a decision in two game
-   * weeks. Refused with an arrest on the record in the last 30 days (in any house). Approved, the licensed dealer
+   * weeks. Refused with an arrest on the record in the last 90 days (in any house). Approved, the licensed dealer
    * sells you guns and ammunition at list price; without it, it's the fence at a markup. One application at a time.
    */
   applyForPermit(): 'applied' | 'pending' | 'held' | 'no_money' | 'none' {
@@ -633,6 +633,7 @@ export class Gameplay {
     if (!this.inv.spend(p.lead, PERMIT_FEE, 'permit fee')) return 'no_money';
     this.permits.set(p.lead, { day: this.clock.clock.day + PERMIT_DAYS });
     this.emit('notice', { kind: 'permitApplied', decideOn: this.clock.clock.day + PERMIT_DAYS });
+    this.permitBark('permitApplied');
     return 'applied';
   }
   /** 'none' | 'pending' (with the day) | 'held' | 'refused'; deciding a due application as it's asked. */
@@ -642,11 +643,14 @@ export class Gameplay {
     const a = this.permits.get(lead); if (!a) return this.permitRefused.has(lead) ? { status: 'refused' } : { status: 'none' };
     if (this.clock.clock.day < a.day) return { status: 'pending', day: a.day };
     this.permits.delete(lead);
-    const record = [...(this.outcomes.records.get(lead)?.values() ?? [])].some((days) => days.some((d) => this.clock.clock.day - d < RECORD_DECAY_DAYS));
-    if (record) { this.permitRefused.add(lead); this.emit('notice', { kind: 'permitRefused', lead }); return { status: 'refused' }; }
-    this.permitRefused.delete(lead); this.flags.add(`${PERMIT_FLAG}.${lead}`); this.emit('notice', { kind: 'permitGranted', lead });
+    // the licence division looks back ninety days (narrative's desk line: "Arrest on the sheet, ninety days")
+    const record = [...(this.outcomes.records.get(lead)?.values() ?? [])].some((days) => days.some((d) => this.clock.clock.day - d < PERMIT_LOOKBACK_DAYS));
+    if (record) { this.permitRefused.add(lead); this.emit('notice', { kind: 'permitRefused', lead }); this.permitBark('permitRefused'); return { status: 'refused' }; }
+    this.permitRefused.delete(lead); this.flags.add(`${PERMIT_FLAG}.${lead}`); this.emit('notice', { kind: 'permitGranted', lead }); this.permitBark('permitGranted');
     return { status: 'held' };
   }
+  /** the licence desk's lines (narrative barks.permit_desk, contexts = the notice kinds), voiced at the player */
+  private permitBark(context: string) { const p = this.player?.position(); this.emit('bark', { id: 'permit_desk', bark: 'permit_desk', pool: 'barks.permit_desk', context, at: p ? [p[0], p[1] + 1.6, p[2]] : null }); }
   private readonly permits = new Map<string, { day: number }>();
   private readonly permitRefused = new Set<string>();
   // ------------------------------------------------------------------ clothing by the piece

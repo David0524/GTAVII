@@ -745,7 +745,7 @@ Full-time probes: 3.7%, 2.3% and 6.7% of the mission rate. In the 10-hour mix, c
 
 **The licensed dealer:**
 - **Permit gate.** A shop with `permit` (narrative's `guns` type, i.e. Wexler Sporting Arms) sells firearms and ammunition only to a lead holding `flag.gun_permit.<lead>`; melee weapons are not gated.
-- **Getting a permit.** `applyForPermit()` costs $20 and is decided in 14 game days. It's refused with an arrest on the record in the last 30 days. `permitStatus()` reports none, pending, held or refused.
+- **Getting a permit.** `applyForPermit()` costs $20 and is decided in 14 game days. It's refused with an arrest on the record in the last 90 days (narrative's licence-desk line). The desk speaks through `barks.permit_desk` on each notice. `permitStatus()` reports none, pending, held or refused.
 - **The trade-off.** List price with a permit, or the fence's markup without one: legal and slow against fast and dear.
 
 **Car work** (`Ownership.mods`; facade `carModsView`, `installMod`, `carEffects`, `addCarMods`):
