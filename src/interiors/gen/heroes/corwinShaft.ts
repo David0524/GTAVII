@@ -81,7 +81,15 @@ export function buildCorwinShaft(s: ShaftCtx) {
   for (let q = 0; q < 4; q++) { const cx = ex - 0.15 + q * 0.1; k.tube([cx, deadY + 2.45, sz0 + 0.75], [cx, s.roofY - 0.3, sz0 + 0.75], 0.009, GREASE, 4); k.tube([cx, cwY + 2.2, sz1 - 0.2], [cx, s.roofY - 0.3, sz1 - 0.2], 0.009, GREASE, 4); }
   // service ladder: back-left corner, in the gap beside the car, pit -> floor-2 sill, then on past the car to its roof
   const lx = sx0 + 0.16, lz = sz1 - 0.12;
-  const rungs = (y0: number, y1: number) => { for (const dx of [-0.2, 0.2]) k.tube([lx + dx * 0, y0, lz + dx], [lx + dx * 0, y1, lz + dx], 0.015, GREASE, 4); for (let y = y0 + 0.25; y < y1; y += 0.3) k.tube([lx, y, lz - 0.2], [lx, y, lz + 0.2], 0.01, GREASE, 4); };
+  // flat-bar stiles on wall standoffs, rungs worn bright where hands and boots go: reads against the dark shaft wall
+  const WORN = tint(M.steel, '#8a8478');
+  const rungs = (y0: number, y1: number) => {
+    for (const dz of [-0.21, 0.21]) {
+      k.box(lx - 0.03, y0, lz + dz - 0.006, lx + 0.03, y1, lz + dz + 0.006, GREASE, { occlude: false });
+      for (let y = y0 + 0.4; y < y1 - 0.2; y += 1.2) k.box(sx0, y - 0.025, lz + dz - 0.006, lx - 0.03, y + 0.025, lz + dz + 0.006, GREASE, { occlude: false });
+    }
+    for (let y = y0 + 0.25; y < y1 - 0.05; y += 0.3) k.tube([lx, y, lz - 0.205], [lx, y, lz + 0.205], 0.016, WORN, 6);
+  };
   rungs(yb, fh + 0.3);
   k.box(sx0, fh - 0.05, sz0, sx0 + 0.5, fh, sz0 + 0.9, GREASE, { collide: true });   // the floor-2 sill ledge (a hoistway beam)
   rungs(fh, deadY + 2.4 + 0.6);
