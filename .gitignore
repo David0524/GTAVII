@@ -20,3 +20,4 @@ tools/ui/board/img/
 data/region/
 shots/cine/interiors/
 shots/cine/**/*.log
+shots/board/
