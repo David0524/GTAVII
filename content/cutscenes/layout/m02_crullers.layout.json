@@ -89,7 +89,7 @@
      "clips": [
       {
        "t": 0,
-       "clip": "idle_relaxed",
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -215,7 +215,7 @@
      "clips": [
       {
        "t": 0,
-       "clip": "idle_relaxed",
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -300,12 +300,12 @@
       "t": 0,
       "pos": [
        -282.83,
-       2.4,
+       2,
        -677.6
       ],
       "look": [
        -284.24,
-       2.38,
+       1.98,
        -678.4
       ],
       "lensMm": 85,
@@ -316,12 +316,12 @@
       "t": 2.3,
       "pos": [
        -282.83,
-       2.4,
+       2,
        -677.6
       ],
       "look": [
        -284.24,
-       2.38,
+       1.98,
        -678.4
       ],
       "lensMm": 85,
@@ -345,7 +345,7 @@
      "clips": [
       {
        "t": 0,
-       "clip": "idle_relaxed",
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -469,7 +469,7 @@
      "clips": [
       {
        "t": 0,
-       "clip": "idle_relaxed",
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -593,7 +593,7 @@
      "clips": [
       {
        "t": 0,
-       "clip": "idle_relaxed",
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -729,7 +729,7 @@
      "clips": [
       {
        "t": 0,
-       "clip": "idle_relaxed",
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -840,7 +840,7 @@
      "clips": [
       {
        "t": 0,
-       "clip": "idle_relaxed",
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -911,12 +911,12 @@
       "t": 0,
       "pos": [
        -282.83,
-       2.4,
+       2,
        -677.6
       ],
       "look": [
        -284.24,
-       2.38,
+       1.98,
        -678.4
       ],
       "lensMm": 85,
@@ -927,12 +927,12 @@
       "t": 3.6,
       "pos": [
        -282.83,
-       2.4,
+       2,
        -677.6
       ],
       "look": [
        -284.24,
-       2.38,
+       1.98,
        -678.4
       ],
       "lensMm": 85,
@@ -956,7 +956,7 @@
      "clips": [
       {
        "t": 0,
-       "clip": "idle_relaxed",
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -1045,12 +1045,12 @@
       "t": 0,
       "pos": [
        -282.83,
-       2.4,
+       2,
        -677.6
       ],
       "look": [
        -284.24,
-       2.38,
+       1.98,
        -678.4
       ],
       "lensMm": 85,
@@ -1061,12 +1061,12 @@
       "t": 4.2,
       "pos": [
        -282.83,
-       2.4,
+       2,
        -677.6
       ],
       "look": [
        -284.24,
-       2.38,
+       1.98,
        -678.4
       ],
       "lensMm": 85,
@@ -1090,7 +1090,7 @@
      "clips": [
       {
        "t": 0,
-       "clip": "idle_relaxed",
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -1224,7 +1224,7 @@
      "clips": [
       {
        "t": 0,
-       "clip": "idle_relaxed",
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
