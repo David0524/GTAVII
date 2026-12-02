@@ -44,7 +44,7 @@ export function rootAt(shot: Shot, actor: string, t: number): { x: number; z: nu
 export interface LintIssue { shot: string; level: 'error' | 'warn'; rule: string; text: string }
 
 /** Grammar check over a merged scene (script + layout). Errors break the test; warnings are for the tool's panel. */
-export function lint(scene: Cutscene): LintIssue[] {
+export function lint(scene: Cutscene, groundAt: (x: number, z: number) => number = () => 0): LintIssue[] {
   const out: LintIssue[] = [];
   const cast = Object.keys(scene.cast ?? {});
   const laid = scene.shots.filter((s) => s.camera?.keys?.length);
@@ -66,7 +66,7 @@ export function lint(scene: Cutscene): LintIssue[] {
     shortRun = s.durationSec && s.durationSec < 3 ? shortRun + 1 : 0;
     if (shortRun >= 3) add('warn', 'pace', 'three cuts in a row under 3 s');
     // height: people at eye level
-    if (k && k !== 'wide' && k !== 'insert') for (const q of keys) if (q.pos[1] < 1.0 || q.pos[1] > 2.3) { add('warn', 'height', `camera at ${q.pos[1].toFixed(2)} m on a ${k}`); break; }
+    if (k && k !== 'wide' && k !== 'insert') for (const q of keys) { const h = q.pos[1] - groundAt(q.pos[0], q.pos[2]); if (h < 1.0 || h > 2.3) { add('warn', 'height', `camera ${h.toFixed(2)} m above the ground on a ${k}`); break; } }
     // 180° line between the first two cast members present in the shot, at the shot's midpoint
     const present = cast.filter((c) => keysOf(s.actors?.[c]).length);
     if (present.length >= 2 && k !== 'wide') {

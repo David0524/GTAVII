@@ -6,8 +6,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { applyLayout, type Cutscene, type CutsceneLayout } from '../../src/cinematics/schema';
 import { lint, type LintIssue } from '../../src/cinematics/grammar';
+import { setTerrainData, heightAt } from '../../src/shared/terrain';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
+const tb = fs.readFileSync(path.join(ROOT, 'public/data/terrain.bin'));
+setTerrainData(tb.buffer.slice(tb.byteOffset, tb.byteOffset + tb.byteLength) as ArrayBuffer);
+// actors stand on the sidewalk (kerb height above the road surface)
+const ground = (x: number, z: number) => heightAt(x, z) + 0.15;
 export function lintAll(only?: string): Record<string, LintIssue[]> {
   const res: Record<string, LintIssue[]> = {};
   const dir = path.join(ROOT, 'content/cutscenes/layout');
@@ -15,7 +20,7 @@ export function lintAll(only?: string): Record<string, LintIssue[]> {
     const id = f.replace('.layout.json', ''); if (only && id !== only) continue;
     const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', `${id}.json`), 'utf8')) as Cutscene;
     const layout = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as CutsceneLayout;
-    res[id] = lint(applyLayout(script, layout).scene);
+    res[id] = lint(applyLayout(script, layout).scene, ground);
   }
   return res;
 }
