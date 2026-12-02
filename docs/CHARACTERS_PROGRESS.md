@@ -1522,3 +1522,88 @@ delphine:act3    mh_delphine_suit
 - **Clips:** sit chair (neutral, relaxed, look around), sit table (neutral, relaxed), newspaper (hand, arm), payphone talk/listen (the cell-phone clips), drink / drink idle, umbrella ×2, knock / try / listen at a door, conversation (talk neutral ×2, relaxed, listen ×2, shrug, low laugh), drunk idles ×2 + drunk gesture, look around, waiting, scratch head, yawn, neutral idle, documents check, take picture, hold bag.
 - **Loading:** `factory.loadAmbientClips()` fetches the pack once and resolves with the `rb_*` names, usable with `animator.setIdle` and `play`. These feed sim's scenarios.
 - **Female set:** the female (f_*) variants aren't in the pack yet.
+
+### Locomotion posture: the hunched walk/run (oversight board-61 review, 2026-12-02) — shot 63
+**Measurement:** `tools/characters/posture.ts`, trunk pitch = pelvis → neck_01 against vertical, forward +. Each value is relative to that skeleton's own bind pose:
+- Quaternius source bind: 4.0°.
+- Our bodies: −1.9 to +0.8°.
+
+| Gait | Source clip | Before | After |
+|---|---|---|---|
+| Walk 1.4 m/s | 7.6° | 19.2° (Teddy 20.4, Delphine 17.2, Nick 16.3) | 8.5° (Teddy 9.7, Delphine 6.7, Nick 6.0) |
+| Jog 3.5 m/s | 21.4° | 36.6° (Teddy 38.1, Nick 36.8) | 10.6° (Teddy 12.3, Nick 11.0) |
+| Sprint 6 m/s | 35.0° | 49.6° | 15.8° |
+| Head pitch, walk (absolute) | — | 37.5° (standing: 21.6°) | 23.0° |
+
+**Where the stoop came from:**
+- About 6° at walk was the retarget itself. Raw FK of the retargeted Walk_Loop on our neutral rest: 13.2° absolute against a −0.8° rest, i.e. 14° vs the source's 7.6°. Our pelvis segment is relatively longer, so the clip's pelvis tilt carries the trunk further.
+- About 2° was the Animator's own layers (speed lean and heat slump).
+- The rest was body proportions.
+
+**The fix:** an upright-locomotion correction in the Animator.
+- The spine pitches back by gait weight (`UPRIGHT` = walk 0.25, jog 0.62, sprint 0.8 rad), split 40/35/25% over spine_01/02/03.
+- It's zero when crouching. `animator.locoUpright` scales it (0 = raw clips).
+- The head comes level with the trunk; no separate head layer was needed.
+- Crowd templates bake through the same Animator, so the crowd gets it too.
+
+**Targets:** GTA/RDR2-style posture: an upright walk with a slight lean (~6°), jog ~12°, sprint ~18°. The run now leans like a run, not a stalk.
+
+### Fabric artifacts fixed (oversight board-61 review, item 2, 2026-12-02) — shot 64
+- **Speckles, dark spots, zebra moiré:** the fold bump used an interpolated ring coordinate, and neighbouring vertices mixed fold sites. Now:
+  - the ring coordinate is rebuilt per pixel from the rest position and a per-vertex site axis (`gaxis`);
+  - the ridge derivative is analytic;
+  - folds fade out where the interpolated site is meaningless (`fwidth(ring) > ~1 cm`).
+- **Grain:** kit colour now comes from a low-frequency per-vertex luminance (`vcol`, a 256 px box sample), not the texture's luminance.
+- **Pinstripe aliasing:** anisotropy 8, plus the weave fades with pixel footprint.
+- **Polo dark spots:** placket holes (ratio < 0.45) take the base colour.
+- **Still open:** a notch in the polo placket geometry at the belly.
+
+### Lapels and collars (item 3, 2026-12-02) — shot 65
+- **Lapel:** the facing is 14% lighter. The free outer edge is darkened to 0.45, the shadow a real lapel's thickness casts.
+- **Deeper V:** the lapels' lower tips sit 3 cm lower (`vDepth`).
+- **Shirt collar:** long collar points; the role-tagged collar wings move 1.8 cm down and out (`collarPoint`).
+- Applies to the leads' suits and the crowd suits.
+- **Still open:** dark smudges inside Delphine's camel lapel (the edge detection).
+
+### Skirt bones: Delphine's dress and trench (item 4, 2026-12-02) — shot 66
+**Problem:** below the hips, LBS split the cloth between two legs swinging opposite ways. In the run, the trench tore open and showed the trousers; the dress opened a slit at the side.
+
+**What changed** (`anim/SkirtBones.ts`, `garmentFit.skirtSkin`, `style.skirt`):
+- **Bones:** 12 skirt bones fan round the hip centre, children of the pelvis. Their pivot is 7 cm above the hip joints, so every weighted vertex sits below it and swings out, never in.
+- **Weights:** below the hips (fading in over 15 cm), cloth moves its leg, pelvis and lower-spine weights onto the two nearest skirt bones by angle. Arms keep theirs.
+  - How much moves depends on whether the cloth bridges the legs or sits over one of them, measured by the left/right weight balance (`SKIRT_MIN` 0.7).
+  - Cloth over one thigh keeps 30% of that thigh's weight. The centre front and back (where LBS tore) go fully to the skirt bones.
+- **Collision, per frame:**
+  - ~450–550 points on our body's surface under the skirt (legs and seat, one per 3 cm cell, each carried rigidly by its main joint) are tested against the cloth's rest radius. That radius is sampled per bone at 6 heights from hip to hem.
+  - Each bone swings out just enough to clear the points under it, capped at 0.55 rad.
+  - Neighbours may differ by at most 0.2 rad, in one pass; iterating the pass cascaded a lifted knee's push into a disc-shaped skirt.
+  - The collision target is a hard floor under the spring.
+- **Spring:** a damped spring follows the target (11 rad/s, ζ 0.55). The pivot's acceleration swings the hem back (inertia 0.03 rad per m/s²). Cloth over a knee is dragged sideways with it.
+- **Frame:** the character's heading, not the pelvis, because the cloth hangs under gravity. Following the pelvis measured worse on both stretch and intersection, at every blend tried.
+- **Folds:** leg-joint creases (knee back, trouser break) are faded out by skirt weight, which removed the horizontal bands near the trench hem.
+- **Coverage:** the leads (Delphine's act 1 dress, act 2 trench) and the crowd's dress and coat kit choices (`kitFor`). The crowd's merged meshes don't run the bones yet; they keep LBS.
+
+**Measured** (`garment-deform.ts`; `NOSKIRT=1` gives the before):
+
+| kit, gait | edge change p99 | max | edges > 1 cm | inside > 5 mm | inside p99 depth |
+|---|---|---|---|---|---|
+| dress walk, before → after | 14.4 → 14.1 mm | 66 → 45 mm | 1.96 → 3.17% | 2.02 → 1.54% | 30.7 → 50.0 mm |
+| dress run | 13.9 → 12.4 mm | 55 → 36 mm | 2.03 → 2.13% | 1.37 → 0.55% | 25.3 → 11.6 mm |
+| trench walk | 26.4 → 26.6 mm | 124 → 91 mm | 6.13 → 5.01% | 1.10 → 0.62% | 33.6 → 36.3 mm |
+| trench run | 24.9 → 23.7 mm | 100 → 71 mm | 6.10 → 5.65% | 0.53 → 0.14% | 31.4 → 41.7 mm |
+
+**How to read it:**
+- The worst tears (max) drop 28–33%, and the count of points inside the body falls by about half (two-thirds or more in the run). That matches the board: the trench no longer opens, and the dress no longer slits.
+- p99 edge change hardly moves. A skirt flaring out stretches its hoop evenly, and the metric counts that like a tear (the earlier 8-bone and iterated versions scored better on p99 and looked worse).
+- The inside-depth p99 rises in three of the four rows. With fewer points inside, the p99 is now set by a few deep ones: the 0.55 rad cap at a high knee lift (dress walk), and the vents and open front of the trench.
+- **Cost:** 85–100 µs per frame per skirted lead (Node, desktop CPU).
+
+**Still open:**
+- At a high knee lift, the dress's front hem stays behind the knee instead of riding up over it.
+- From the front, the trench flares a little bell-shaped in the run.
+- A cloth-sim pass, if ever, would be for the leads only.
+
+**vs GTA V / VI / RDR2:**
+- RDR2's long coats and dresses use the same idea: spring bones with collision against leg capsules, plus authored cloth sim on hero coats. Our bones collide with surface points rather than capsules.
+- GTA V's dresses are mostly plain LBS and tear like our "before".
+- GTA VI's skirts (from trailers) swing with the knee and lag on stops. We now do both, with no cloth sim.

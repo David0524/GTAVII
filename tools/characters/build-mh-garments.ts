@@ -28,7 +28,7 @@ const OUT = path.resolve(import.meta.dirname, '../../public/characters/rbg');
 const TMP = path.resolve(import.meta.dirname, 'scratch/rbg');
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
 
-interface Piece { dir: string; /** crowd tint slot (MeshBuilder.slot: 1 top, 2 bottom, 3 outer, 5 accessory/tie) for the whole piece, and UV-rect overrides */ slot?: number; slotUV?: { slot: number; uv: [number, number, number, number][] }[]; /** fabric of the micro-detail layer: wool (herringbone suitings), twill (gabardine), jersey, poplin, cord, poly (sheen); UV rects may override (fabricUV) */ fabric?: string; fabricUV?: { fabric: string; uv: [number, number, number, number][] }[]; /** UV rects tagging restyle roles per vertex: lapel (1) */ lapelUV?: [number, number, number, number][]; recolor?: unknown[]; /** keep only faces whose texture centroid is in these UV rects (e.g. the trousers of a suit) */ keepUV?: [number, number, number, number][]; /** drop faces whose texture centroid falls in these UV rects (e.g. a tie, a fur trim) */ dropUV?: [number, number, number, number][] }
+interface Piece { dir: string; /** crowd tint slot (MeshBuilder.slot: 1 top, 2 bottom, 3 outer, 5 accessory/tie) for the whole piece, and UV-rect overrides */ slot?: number; slotUV?: { slot: number; uv: [number, number, number, number][] }[]; /** fabric of the micro-detail layer: wool (herringbone suitings), twill (gabardine), jersey, poplin, cord, poly (sheen); UV rects may override (fabricUV) */ fabric?: string; fabricUV?: { fabric: string; uv: [number, number, number, number][] }[]; /** UV rects tagging restyle roles per vertex: lapel (1), shirt collar leaves (2) */ lapelUV?: [number, number, number, number][]; collarUV?: [number, number, number, number][]; recolor?: unknown[]; /** keep only faces whose texture centroid is in these UV rects (e.g. the trousers of a suit) */ keepUV?: [number, number, number, number][]; /** drop faces whose texture centroid falls in these UV rects (e.g. a tie, a fur trim) */ dropUV?: [number, number, number, number][] }
 /** A garment or an outfit kit: one or more MakeHuman pieces merged into one mesh and one texture atlas (one draw). */
 interface Spec extends Partial<Piece> { id: string; tex?: number; pieces?: Piece[] }
 
@@ -107,7 +107,7 @@ function loadPiece(pc: Piece): Loaded {
     });
   }
   const inR = (rs: [number, number, number, number][] | undefined, u: number, v: number) => !!rs && rs.some(([u0, v0, u1, v1]) => u >= u0 && u <= u1 && v >= v0 && v <= v1);
-  const role = src.map((_, i) => (inR(pc.lapelUV, uv[i * 2], uv[i * 2 + 1]) ? 1 : 0));
+  const role = src.map((_, i) => (inR(pc.lapelUV, uv[i * 2], uv[i * 2 + 1]) ? 1 : inR(pc.collarUV, uv[i * 2], uv[i * 2 + 1]) ? 2 : 0));
   const FAB: Record<string, number> = { wool: 0, twill: 1, jersey: 2, poplin: 3, cord: 4, poly: 5 };
   const fab = src.map((_, i) => { const o = pc.fabricUV?.find((f) => inR(f.uv, uv[i * 2], uv[i * 2 + 1])); return FAB[o?.fabric ?? pc.fabric ?? 'wool'] ?? 0; });
   const slot = src.map((_, i) => pc.slotUV?.find((f) => inR(f.uv, uv[i * 2], uv[i * 2 + 1]))?.slot ?? pc.slot ?? 3);

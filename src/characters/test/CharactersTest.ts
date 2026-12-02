@@ -250,7 +250,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     const idles: Record<string, string> = { 'char.teddy_arce': 'idle_relaxed', 'char.delphine_moore': 'idle_relaxed', 'char.nick_varelas': 'idle_pockets' };
     // wset=a,b,c: a wardrobe set per lead (ours or gameplay's named sets, e.g. teddy.desk,delphine.day,nick.suit)
     const wsets = qp.get('wset')?.split(',');
-    for (const [i, hero] of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas'].entries()) { const c = factory.spawn(world, { seed: 1, hero, act }); if (wsets?.[i]) c.setWardrobe(wsets[i]); c.animator.setIdle(idles[hero]); chars.push(c); }
+    for (const [i, hero] of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas'].entries()) { const c = factory.spawn(world, { seed: 1, hero, act, overrides: JSON.parse(qp.get('ov') ?? '{}') }); if (wsets?.[i]) c.setWardrobe(wsets[i]); c.animator.setIdle(idles[hero]); chars.push(c); }
   } else {
     const page = num('page', 0), per = num('n', 10), seed0 = num('seed', 1974);
     // what players see on Medium and above: close pedestrians wear matched Rocketbox heads (rb=0: ours)
@@ -263,13 +263,15 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       else chars.push(factory.spawn(world, { seed }));
     }
   }
+  // solo=i: only that one is shown (boards of one lead in a lineup scene)
+  if (qp.has('solo')) chars.forEach((c, i) => { c.object.visible = i === num('solo', 0); });
   const n = chars.length;
   const gap = scene === 'leads' ? 1.1 : scene === 'shoes' ? 0.5 : 0.85;
   if (scene === 'hair') {
     const per = num('cols', n), rowsN = Math.ceil(n / per);
     chars.forEach((c, i) => { const col = i % per, row = Math.floor(i / per); c.object.position.set((col - (per - 1) / 2) * 0.42, -row * 0.42 + (rowsN - 1) * 0.21, -row * 0.001); });
     if (zoom === 'head') chars.forEach((c, i) => { c.object.position.set(0, 0, 0); c.object.visible = i === num('focus', 0); });
-  } else chars.forEach((c, i) => { c.object.position.set(zoom ? 0 : (i - (n - 1) / 2) * gap, 0, 0); c.object.visible = !zoom || i === num('focus', 0); });
+  } else chars.forEach((c, i) => { c.object.position.set(zoom ? 0 : (i - (n - 1) / 2) * gap, 0, 0); c.object.visible = (!zoom || i === num('focus', 0)) && (!qp.has('solo') || i === num('solo', 0)); });
   const yaw = THREE.MathUtils.degToRad(num('yaw', 0));
   const spin = qp.has('spin');
   if (zoom === 'hand') { camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(0.6, 0.95, 1.1); camera.lookAt(0.2, 0.8, 0); }

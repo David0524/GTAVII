@@ -16,6 +16,9 @@ export interface Personality { stride: number; swing: number; bounce: number; sl
 interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string }
 
 /** Public action names → clips and layers. UAL clip names are accepted directly as well. */
+/** spine pitch-back per gait (radians, split over spine_01/02/03), calibrated with tools/characters/posture.ts */
+export const UPRIGHT = { walk: 0.25, jog: 0.62, sprint: 0.8 };
+
 export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; loop?: boolean }> = {
   hail_cab: { clip: 'hail_cab', layer: 'upper' }, toss_wrapper: { clip: 'toss_wrapper', layer: 'upper' }, eat: { clip: 'eat', layer: 'upper' }, shine_customer: { clip: 'shine_customer', layer: 'full', loop: true }, monte_shuffle: { clip: 'monte_shuffle', layer: 'upper', loop: true }, hit_head_upper: { clip: 'Hit_Head', layer: 'upper' }, hit_chest: { clip: 'Hit_Chest', layer: 'upper' }, hit_knockback: { clip: 'Hit_Knockback', layer: 'full' }, hit_back: { clip: 'hit_back', layer: 'upper' }, hit_arm_l: { clip: 'hit_arm_l', layer: 'upper' }, hit_arm_r: { clip: 'hit_arm_r', layer: 'upper' }, knee_drop_l: { clip: 'knee_drop_l', layer: 'full' }, knee_drop_r: { clip: 'knee_drop_r', layer: 'full' }, plead: { clip: 'plead', layer: 'full', loop: true }, crawl: { clip: 'crawl', layer: 'full', loop: true }, punch_light: { clip: 'Punch_Jab', layer: 'upper' }, punch_heavy: { clip: 'Punch_Cross', layer: 'upper' }, inspect: { clip: 'inspect', layer: 'full', loop: true }, shove: { clip: 'shove', layer: 'upper', loop: true }, exchange_details: { clip: 'exchange_details', layer: 'upper', loop: true }, play_cards: { clip: 'play_cards', layer: 'full', loop: true }, cooloff: { clip: 'cooloff', layer: 'full', loop: true }, slumped: { clip: 'slumped', layer: 'full', loop: true }, sweep: { clip: 'sweep', layer: 'full', loop: true }, drunk_sway: { clip: 'drunk_sway', layer: 'upper', loop: true }, check_watch: { clip: 'cs.m01.teddy_check_watch', layer: 'upper' }, wave: { clip: 'cs.m01.mayhew_wave', layer: 'upper' }, reload: { clip: 'Pistol_Reload', layer: 'upper' }, shoot: { clip: 'Pistol_Shoot', layer: 'upper' }, sit_stoop: { clip: 'sit_stoop', layer: 'full', loop: true }, climb_ledge: { clip: 'ClimbUp_1m', layer: 'full' }, roll: { clip: 'Roll', layer: 'full' },
   vault: { clip: 'vault', layer: 'full' }, vault_turnstile: { clip: 'vault', layer: 'full' }, climb: { clip: 'climb', layer: 'full' }, fence: { clip: 'fence', layer: 'full' },
@@ -112,6 +115,9 @@ export class Animator {
   }
   /** Lean (radians) applied by the procedural layer, exposed for IK/debug. */
   lean = { pitch: 0, roll: 0 };
+  /** gait weights for the upright-locomotion correction (set each update), and its strength (1 = calibrated; 0 = the raw clips) */
+  private uprightW = { walk: 0, jog: 0, sprint: 0 };
+  locoUpright = 1;
   /** 0..1: drunk (Character.setDrunk): a slow lateral roll and stagger on top of the lean */
   drunk = 0;
   /** Character.setLimp: injured leg and severity 0..1 */
@@ -186,6 +192,7 @@ export class Animator {
     const wRun = sm(2.0, 2.7, fwdAbs), wSprint = sm(5.0, 6.0, fwdAbs);
     const wWalk = 1 - wRun;
     const wJog = wRun * (1 - wSprint);
+    this.uprightW = { walk: moveW * wWalk * (crouch ? 0 : 1), jog: moveW * wJog * (crouch ? 0 : 1), sprint: moveW * wSprint * (crouch ? 0 : 1) };
     // cadence (cycles/s) from human gait data: walking ≈ 0.55 + 0.27 v, running ≈ 1.25 + 0.04 v
     const cps = Math.max(0.35, (wWalk * (0.55 + 0.27 * fwdAbs) + wRun * (1.25 + 0.04 * fwdAbs)) * (crouch ? 0.8 : 1) / Math.sqrt(this.pelvisScale) / this.p.stride);
     const dir = fwd >= -0.05 ? 1 : -1;
@@ -302,9 +309,14 @@ export class Animator {
     this.lean.pitch += (targetPitch - this.lean.pitch) * Math.min(1, dt * 6);
     this.lean.roll += (targetRoll - this.lean.roll) * Math.min(1, dt * 6);
     const dr = this.drunk ? this.drunk * (Math.sin(this.time * 2.1) * 0.14 + Math.sin(this.time * 0.73) * 0.08) : 0;
-    rotLocal(out, JI.spine_01, this.lean.pitch * 0.5 + slump * 0.3 + this.drunk * 0.06, 0, this.lean.roll * 0.5 + dr);
-    rotLocal(out, JI.spine_02, this.lean.pitch * 0.3 + slump * 0.3, 0, this.lean.roll * 0.3);
-    rotLocal(out, JI.spine_03, breathe + slump * 0.3, 0, 0);
+    // upright locomotion: retargeted onto our proportions (a relatively longer pelvis segment carries the
+    // clips' pelvis tilt further), the Quaternius walk/jog/sprint stooped the trunk 11-15 degrees past the
+    // source's own lean (tools/characters/posture.ts). Pitch the spine back by gait, toward an upright
+    // GTA/RDR2-style walk (~6 deg trunk lean), jog (~12) and sprint (~18).
+    const up = this.locoUpright * (this.uprightW.walk * UPRIGHT.walk + this.uprightW.jog * UPRIGHT.jog + this.uprightW.sprint * UPRIGHT.sprint);
+    rotLocal(out, JI.spine_01, this.lean.pitch * 0.5 + slump * 0.3 + this.drunk * 0.06 - up * 0.4, 0, this.lean.roll * 0.5 + dr);
+    rotLocal(out, JI.spine_02, this.lean.pitch * 0.3 + slump * 0.3 - up * 0.35, 0, this.lean.roll * 0.3);
+    rotLocal(out, JI.spine_03, breathe + slump * 0.3 - up * 0.25, 0, 0);
     rotLocal(out, JI.neck_01, slump * 0.4 - this.lean.pitch * 0.4, 0, -this.lean.roll * 0.3);
     rotLocal(out, JI.clavicle_l, breathe * 0.5, 0, -slump * 0.1); rotLocal(out, JI.clavicle_r, breathe * 0.5, 0, slump * 0.1);
     // stair gait: the swing leg lifts higher (more going up), the torso leans into the climb
