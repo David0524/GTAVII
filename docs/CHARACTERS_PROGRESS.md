@@ -786,6 +786,42 @@ Board: `shots/characters/47_ict_pool.jpg`, from `?characters=1&scene=rocketbox&p
 - No distance switch between Delphine's full and light meshes.
 - Only 10 identities.
 
+## Hair and collar redo (oversight review of boards 51 and 53: not accepted)
+
+Board: `shots/characters/56_hair_collar_redo.jpg`. Top: the review state. Middle: after. Bottom: medium shot of the leads at gameplay distance.
+
+**Asset scouting** (FREE_ASSETS gate; Sonnet helper). No free slicked-back hair card set exists.
+- MakeHuman Hair 01 (CC0): reference card meshes only, none in this style.
+- OpenGameArt "Hair Alphas For Days": its licence page couldn't be read, so it fails the gate until checked.
+- GBH Tool (GPL, build-time only) would let us generate our own atlas, but there's no Blender here.
+- So the strand atlas stays our own generated texture (`tools/characters/hair_strands.py`, CC0 by construction). Nothing was downloaded.
+
+**Hair, against oversight's three requirements.**
+- **(a) Shading.**
+  - Cards already used alpha-to-coverage and a root-to-tip gradient.
+  - Added a Kajiya-Kay strand highlight: the strand direction comes from screen-space derivatives (the cards have no tangents, and the built-in anisotropy broke the WebGL2 shader). A key light from above; a tight bright lobe for pomaded hair, a broad one otherwise.
+  - Pomaded hair also gets lower roughness and stronger specular.
+  - Card tips now fade over the last fifth, so staggered card ends no longer stair-step.
+- **(b) Scalp base.** A hair-coloured base is painted onto the Rocketbox scalp wherever our hair roots cover it, so no skin shows between cards. It is darkened as a root layer, salt-and-pepper by the hair's grey, with a fine combed streak. It is limited to above a hairline from the head's own eye line (front 6.5 cm, sides 2 cm, nape -5 cm, soft over 2 cm).
+- **(c) Distance from the scalp.** Cards were already fitted to the head's scalp (`conformHair`) and pulled 5 mm tighter for pomade. Slick cards are now broad and overlapping (about 1.9 cm wide, 520 cards, a 25% taper), so they read as a combed surface rather than separate cards.
+
+**Collar.**
+- The stand is now 4–7 mm off the neck (was about 2 cm), and the fold 4 mm proud of it.
+- Stand 3.4 cm at the back, fall 3.6 cm; the points keep the 1970s long point.
+- A contact shadow where the stand meets the neck, and an AO line along the jacket collar's top edge where it meets the shirt collar.
+
+**vs GTA V / VI / RDR2.**
+- Nick's hair now reads as combed-back salt-and-pepper with a pomade sheen in three-quarter view, close to GTA V's lead hair at gameplay distance. RDR2's pomaded heads (Dutch, Hosea) have strand-level shading and flyaways; we don't.
+- The collar sits on the neck the way V's do.
+
+**Not done (honest).**
+- The crown reads slightly spiky from the front.
+- The back shows strand noise.
+- A closed collar under a tie (Teddy, act 2) still reads as a white ring at the throat.
+- The shirt collar is still a separate trim, not part of the shirt mesh.
+- The jacket's back collar shows as a separate flap.
+- No period photo is attached yet. Reference used: NARA DOCUMERICA 1973–74 New York street photos (public domain), noted in `docs/WARDROBE_1974.md`.
+
 ## Vendor work, completed (STREET_VENDORS.md)
 
 Board: `shots/characters/55_vendor_work.jpg`. Left to right: wrapper toss, eat, shoeshine customer, monte shuffle, then the existing shine, serve (with making change) and call.

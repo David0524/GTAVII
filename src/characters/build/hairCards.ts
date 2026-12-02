@@ -164,7 +164,7 @@ function styleFor(style: HairStyle, ff: FaceFrame, app: Appearance, neckY: numbe
   const frontTop = (root: V3) => root[2] > 0.45 * r && root[1] > 0.1 * r;
   switch (style) {
     // slicked back: combed straight back and lying on the scalp (pomade): short, flat, no lift, cut above the collar
-    case 'slick': return { ...base, fringe: 0.06, flow: combed, len: [0.06, 0.11], cut: () => nape + 0.045, vol: () => 0.0015 * V, lift: (t) => 0.15 + 0.15 * Math.sin(Math.PI * t), count: 420 };
+    case 'slick': return { ...base, fringe: 0.06, flow: combed, len: [0.06, 0.11], cut: () => nape + 0.045, vol: () => 0.0015 * V, lift: (t) => 0.15 + 0.15 * Math.sin(Math.PI * t), count: 520, width: 0.03 };
     case 'short': return { ...base, fringe: 0.045, flow: (p) => { const d = unit(p); const c = combed(p); return [c[0] + sgn(p[0] - part) * 0.25 * Math.max(0, d[1]), c[1], c[2]]; }, len: [0.05, 0.09], cut: () => nape + 0.01, vol: () => 0.007 * V, lift: (t) => 0.5 + 0.5 * Math.sin(Math.PI * t), count: 380 };
     case 'sidePart': return {
       ...base, fringe: 0.05,
@@ -352,7 +352,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
       const tg = norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
       const bn = norm(cross(n, tg));
       const tt = i / nseg;
-      const w = width * (1 - 0.55 * tt) * (0.8 + 0.4 * rng.next());
+      const w = width * (1 - (style === 'slick' ? 0.25 : 0.55) * tt) * (0.8 + 0.4 * rng.next()); // slicked hair: broad overlapping cards (a combed surface)
       const wv = st.wave * Math.sin(wavePh + (tt * len) / waveL * Math.PI * 2) * sm(0, 0.2, tt);
       const row: number[] = [];
       const tw = twist * (0.6 + 0.4 * tt), ct = Math.cos(tw), stw = Math.sin(tw);

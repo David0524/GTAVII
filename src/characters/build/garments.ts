@@ -198,7 +198,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   });
   // without a tie, a big 1970s collar is worn spread out over the jacket's lapels
   const overLapel = !outfit.tie && !!outfit.outer && outfit.outer.lapel > 0;
-  if (t.collar === 'spread' || t.collar === 'polo') trims.push((mb) => (mb.slot = 1, shirtCollar(ctx, mb, t.fabric, t.collarPoint * (t.collar === 'polo' ? 0.7 : 1) * (overLapel ? 0.95 : outfit.outer ? 0.5 : 0.85), topOff + t.fit + 0.002 + (overLapel ? 0.016 : 0), neckBack, !!outfit.tie)));
+  if (t.collar === 'spread' || t.collar === 'polo') trims.push((mb) => (mb.slot = 1, shirtCollar(ctx, mb, t.fabric, t.collarPoint * (t.collar === 'polo' ? 0.7 : 1) * (overLapel ? 0.95 : outfit.outer ? 0.5 : 0.85), 0.004 + t.fit * 0.3 + (overLapel ? 0.016 : 0), neckBack, !!outfit.tie)));
   if (ctx.lod <= 1 && ['dressShirt', 'printShirt', 'workShirt', 'uniformShirt', 'blouse'].includes(t.kind)) {
     const yTop = y.neck - neckFront - 0.012, yBot = topHem + 0.03;
     const ys: number[] = []; const closedJacket = !!outfit.outer && outfit.outer.open < 0.5 && outfit.outer.kind !== 'vest';
@@ -434,10 +434,12 @@ const torsoSkin = (ctx: GarmentCtx, yy: number, outJ: number[], outW: number[]) 
  * the front along its normals and an edge band all round, so collars, lapels and ties have real
  * thickness and a rounded-reading edge instead of a paper cut-out.
  */
-function ribbon(ctx: GarmentCtx, mb: MeshBuilder, rows: [number, number, number][][], m: MatData, flip = false, thick = 0) {
+function ribbon(ctx: GarmentCtx, mb: MeshBuilder, rows: [number, number, number][][], m: MatData, flip = false, thick = 0, shade?: (col: number, w: number) => number) {
   const base = mb.count, i0 = mb.indexCount;
   const sj: number[] = [0, 0, 0, 0], sw: number[] = [0, 0, 0, 0];
-  for (const row of rows) for (const p of row) { torsoSkin(ctx, p[1], sj, sw); mb.vertex(p, null, sj, sw, m); }
+  // shade: per-column colour factor (contact shadow / ambient occlusion where pieces meet)
+  const shaded = (c: number, w: number): MatData => { const k = shade ? shade(c, w) : 1; return k === 1 ? m : { ...m, cA: m.cA.map((x) => x * k) as MatData['cA'], cB: m.cB.map((x) => x * k) as MatData['cB'] }; };
+  for (const row of rows) row.forEach((p, c) => { torsoSkin(ctx, p[1], sj, sw); mb.vertex(p, null, sj, sw, shaded(c, row.length)); });
   const w = rows[0].length, h = rows.length;
   const quad = (a: number, b: number, d: number, e: number, f: boolean) => { if (f) { mb.tri(a, d, b); mb.tri(b, d, e); } else { mb.tri(a, b, d); mb.tri(b, e, d); } };
   for (let r = 0; r + 1 < h; r++) for (let c = 0; c + 1 < w; c++) { const a = base + r * w + c; quad(a, a + 1, a + w, a + w + 1, flip); }
@@ -479,12 +481,12 @@ function shirtCollar(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, point: number,
       const a = side * (Math.PI - u * (Math.PI - (closed ? 0.04 : 0.1)));
       // the back of the band sits up on the neck (it hides the nape); it drops toward the front
       const baseY = y.neck + 0.012 * (1 - u) - 0.004 - (closed ? 0.008 : 0.035) * u * u;
-      const foldY = baseY + 0.032 - 0.012 * u;               // stand height
+      const foldY = baseY + 0.034 - 0.01 * u;                // stand ~3.4 cm at the back (oversight: ~3.5)
       // fall depth 40 mm at the back; `point` is the whole point length at the tip (1970s: 70–125 mm)
-      const leaf = 0.04 + 0.006 * u + (u > 0.6 ? ((u - 0.6) / 0.4) ** 1.4 * Math.max(0, point - 0.046) : 0);
+      const leaf = 0.036 + 0.004 * u + (u > 0.6 ? ((u - 0.6) / 0.4) ** 1.4 * Math.max(0, point - 0.046) : 0);
       const spread = u > 0.6 ? (u - 0.6) * 0.4 * side : 0;
       const standBase = nr.at(baseY, a, off + 0.001);
-      const fold = nr.at(foldY, a, off + 0.007);
+      const fold = nr.at(foldY, a, off + 0.004);
       // the fall folds down over the stand and hugs it (outer edge only a little proud of the neck);
       // only the points flare out onto the chest. It never goes inside the body below.
       // rotate outward (keeping the fall's length) until its edge clears the body below
@@ -520,7 +522,8 @@ function shirtCollar(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, point: number,
       const f3 = add(add(fold, fallDir, 0.86), rad, 0.0012);
       rows.push(ctx.lod <= 1 ? [outer, f3, f2, f1, apex, s2, s1, standBase] : [outer, f2, apex, standBase]);
     }
-    ribbon(ctx, mb, rows, m, side < 0, ctx.lod <= 1 ? 0.0025 : 0);
+    // contact shadow where the stand meets the neck (last column), soft toward the fold
+    ribbon(ctx, mb, rows, m, side < 0, ctx.lod <= 1 ? 0.0025 : 0, (c, w) => (c === w - 1 ? 0.7 : c === w - 2 ? 0.86 : 1));
   }
 }
 
@@ -594,7 +597,8 @@ function lapels(ctx: GarmentCtx, mb: MeshBuilder, o: OuterDesc, off: number, but
       const rr = Math.hypot(roll[0] - nr.center[0], roll[2] - nr.center[1]), rk = (rr + 0.006) / rr;
       rows.push([low, [nr.center[0] + (roll[0] - nr.center[0]) * rk, roll[1], nr.center[1] + (roll[2] - nr.center[1]) * rk], top]);
     }
-    ribbon(ctx, mb, rows, m, side > 0, ctx.lod <= 1 ? 0.004 : 0);
+    // a soft AO line along the jacket collar's top edge, where it meets the shirt collar
+    ribbon(ctx, mb, rows, m, side > 0, ctx.lod <= 1 ? 0.004 : 0, (c, w) => (c === w - 1 ? 0.62 : 1));
   }
 }
 
