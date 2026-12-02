@@ -1363,3 +1363,103 @@ Each lead has a medium shot of all three plus a three-quarter close-up of each. 
 - Licence: CC0 per its `License_Standard.txt`. quaternius.com/license.html adds a no-standalone-redistribution clause, so it needs a legal read if we ship it.
 - The hair, brow and beard meshes are 830–3,284 tris each, opaque and on a UE-style skeleton. They are stylised clumps, not strand cards.
 - Verdict: wrong look for our realistic leads, and no better than our generated cards plus scalp shells. At most a far-LOD silhouette proxy. Not adopted; nothing shipped.
+
+## Lead migration to MakeHuman garment kits (oversight GO, 2026-12-02) — shot 61
+
+**Setup.**
+- Every lead wardrobe set now names a modelled kit (`outfit.modelled`: id, the slots of ours kept, 1974 style).
+- The factory preloads every kit:
+  - High: 2k atlases.
+  - Medium: the half-size `_lo` maps.
+  - Low: still our procedural pieces.
+- Kits (`tools/characters/build-mh-garments.ts`, `mhg_specs.json`) merge one or more MakeHuman pieces into one mesh and one atlas (one draw):
+  - partial pieces (`keepUV`, e.g. a suit's trousers under a polo) hide only the body they cover;
+  - bump maps become normals.
+
+**Coverage.**
+
+| Lead | Set | Kit |
+|---|---|---|
+| Teddy | act 1 | khaki polo + brown trousers |
+| Teddy | act 2 | beige sport coat, paisley tie, brown trousers |
+| Teddy | act 3 | white polo + charcoal trousers |
+| Teddy | epilogue | grey double-breasted suit |
+| Delphine | act 1 | oxblood shift dress |
+| Delphine | act 2 | belted trench over our blouse and navy flares |
+| Delphine | act 3 | camel trouser suit |
+| Nick | act 1, act 2, act 3 closing | navy suit / charcoal suit |
+| Nick | act 3 | charcoal, open collar, no tie |
+
+Still on our pieces (no CC0 garment yet):
+- Teddy's windbreaker sets (act2_wet, act3_night);
+- Delphine's epilogue smock;
+- Nick's epilogue overcoat.
+
+Delphine's act-1 shift dress is sleeveless; her design has 3/4 sleeves.
+
+**Restyle and detail.**
+- Lapels: tagged by UV island and widened 1.7× from the roll line. They stay attached at the roll line, so nothing tears.
+- Trousers: flare from the knee.
+- Coats: hip, leg and torso clearance over our trousers and blouse. Our trousers are clipped above mid-thigh under a coat.
+- Fabric micro-relief per piece (wool herringbone, gabardine twill, jersey, poplin, corduroy, poly): from the CC0 scans, triplanar in rest pose, with roughness and sheen per fabric.
+- Generated fold field: elbow, wrist stack, knee, trouser break, hip, underarm, waist.
+- Bump fix: the bump uses screen-space derivatives. three's `bumpMap` re-samples UV textures, so it gave **zero** for a position- or noise-driven height. Our procedural cloth material uses the same `bumpMap` on triplanar heights and should be checked for the same no-op.
+
+**Deformation check** (`tools/characters/garment-deform.ts`):
+- CPU-skinned: one walk (1.3 m/s) and one run (3.5 m/s) in place, sampled every 6th frame after 1 s.
+- Metrics:
+  - edge length change vs rest (mm). Relative stretch is meaningless on button-size edges.
+  - garment vertices more than 5 mm inside the skinned body (nearest body vertex along its normal).
+
+```
+nick:act2        mh_nick_suit                
+   idle: edge length change p99 5.7mm max 15mm, edges >1cm: 0.16% | inside>5mm 0.36% p99 18.8mm
+   walk: edge length change p99 13.5mm max 55mm, edges >1cm: 2.04% | inside>5mm 1.16% p99 32.8mm  [body skin: p99 2.7mm, >1cm 0.10%]
+   run:  edge length change p99 11.8mm max 42mm, edges >1cm: 1.65% | inside>5mm 0.76% p99 24.9mm  [body skin p99 2.8mm]
+nick:act3        mh_nick_suit_charcoal_open  
+   idle: edge length change p99 6.1mm max 15mm, edges >1cm: 0.17% | inside>5mm 0.41% p99 17.7mm
+   walk: edge length change p99 13.9mm max 55mm, edges >1cm: 2.20% | inside>5mm 1.38% p99 33.0mm  [body skin: p99 2.8mm, >1cm 0.13%]
+   run:  edge length change p99 12.0mm max 42mm, edges >1cm: 1.77% | inside>5mm 0.87% p99 27.4mm  [body skin p99 2.9mm]
+teddy:act1       mh_teddy_shirtsleeves       
+   idle: edge length change p99 6.3mm max 14mm, edges >1cm: 0.12% | inside>5mm 5.04% p99 21.9mm
+   walk: edge length change p99 14.9mm max 38mm, edges >1cm: 3.48% | inside>5mm 2.17% p99 34.7mm  [body skin: p99 7.2mm, >1cm 0.58%]
+   run:  edge length change p99 14.6mm max 33mm, edges >1cm: 2.63% | inside>5mm 0.99% p99 31.6mm  [body skin p99 7.6mm]
+teddy:act2       mh_teddy_sportcoat          
+   idle: edge length change p99 5.4mm max 19mm, edges >1cm: 0.20% | inside>5mm 2.07% p99 26.7mm
+   walk: edge length change p99 11.0mm max 38mm, edges >1cm: 1.27% | inside>5mm 0.91% p99 39.5mm  [body skin: p99 3.2mm, >1cm 0.17%]
+   run:  edge length change p99 10.6mm max 31mm, edges >1cm: 1.19% | inside>5mm 0.73% p99 33.0mm  [body skin p99 3.1mm]
+teddy:epilogue   mh_teddy_suit               
+   idle: edge length change p99 6.3mm max 14mm, edges >1cm: 0.24% | inside>5mm 2.13% p99 16.0mm
+   walk: edge length change p99 15.3mm max 48mm, edges >1cm: 2.79% | inside>5mm 2.56% p99 25.5mm  [body skin: p99 3.2mm, >1cm 0.17%]
+   run:  edge length change p99 14.3mm max 40mm, edges >1cm: 2.23% | inside>5mm 2.04% p99 21.4mm  [body skin p99 3.2mm]
+delphine:act1    mh_delphine_dress           
+   idle: edge length change p99 1.8mm max 3mm, edges >1cm: 0.00% | inside>5mm 3.23% p99 20.3mm
+   walk: edge length change p99 14.1mm max 66mm, edges >1cm: 1.85% | inside>5mm 2.07% p99 30.7mm  [body skin: p99 6.4mm, >1cm 0.29%]
+   run:  edge length change p99 12.9mm max 55mm, edges >1cm: 1.72% | inside>5mm 1.32% p99 25.3mm  [body skin p99 5.3mm]
+delphine:act2    mh_delphine_coat            
+   idle: edge length change p99 5.5mm max 13mm, edges >1cm: 0.09% | inside>5mm 3.58% p99 27.8mm
+   walk: edge length change p99 26.5mm max 124mm, edges >1cm: 6.05% | inside>5mm 1.11% p99 33.5mm  [body skin: p99 9.2mm, >1cm 0.81%]
+   run:  edge length change p99 23.8mm max 100mm, edges >1cm: 5.96% | inside>5mm 0.56% p99 31.8mm  [body skin p99 6.5mm]
+delphine:act3    mh_delphine_suit            
+   idle: edge length change p99 4.9mm max 13mm, edges >1cm: 0.08% | inside>5mm 1.53% p99 24.9mm
+   walk: edge length change p99 14.6mm max 43mm, edges >1cm: 2.36% | inside>5mm 1.75% p99 63.1mm  [body skin: p99 3.8mm, >1cm 0.16%]
+   run:  edge length change p99 12.5mm max 31mm, edges >1cm: 1.91% | inside>5mm 1.18% p99 56.9mm  [body skin p99 4.1mm]
+```
+
+**Reading the numbers.**
+- Suits and shirts: walking changes 1–3.5% of garment edges by more than 1 cm (p99 11–15 mm). The body skin itself is p99 3–9 mm.
+- Dress and coat: worst at 2–7% (p99 14–32 mm). The skirt spans the legs.
+- "Inside > 5 mm" is mostly hidden layers (shirt under jacket, waistbands). Penetration that is actually visible was not seen in the stride shots.
+
+**Tried and reverted.** Binding the coat skirt harder to the pelvis made it worse: the legs pushed through it.
+
+**Next for skirts and coats:** secondary skirt bones or a cheap cloth pass. Without one, coat and dress hems won't reach the GTA VI bar in motion.
+
+**Known issues.**
+- Light speckles where the bump crosses fold bands (the screen-space derivative at triangle edges).
+- A small dark texel on Teddy's polo.
+- 2k download sizes: 0.5–2.9 MB per kit as WebP. Normal maps dominate. KTX2 is next.
+
+**vs GTA V/VI/RDR2.**
+- Silhouettes and construction (lapels, pockets, collars, hems) now read as tailored clothes at gameplay distance.
+- Close-ups still lack baked high-res fold normals and cloth simulation on skirts and coats. GTA VI-class characters have both.

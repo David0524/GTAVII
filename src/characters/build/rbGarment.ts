@@ -289,10 +289,45 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     Q[v * 3 + ax] = x;
   }
   if (g.sj.length !== n * 4) {
-    const sj = new Uint8Array(n * 4), sw = new Uint8Array(n * 4), acc = new Map<number, number>();
+    const sj = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
+    // 1. weights from the bound body vertices
+    let W: Map<number, number>[] = [];
     for (let v = 0; v < n; v++) {
-      acc.clear();
-      for (let i = 0; i < 3; i++) { const w = Math.max(0, g.w![v * 3 + i]), k = g.ref![v * 3 + i]; if (w <= 0) continue; for (let c = 0; c < 4; c++) { const bw = body.skinW[k * 4 + c]; if (bw) acc.set(body.skinJ[k * 4 + c], (acc.get(body.skinJ[k * 4 + c]) ?? 0) + w * bw); } }
+      const acc = new Map<number, number>();
+      for (let i = 0; i < 3; i++) { const w = Math.max(0, g.w![v * 3 + i]), k = g.ref![v * 3 + i]; if (w <= 0) continue; for (let c = 0; c < 4; c++) { const bw = body.skinW[k * 4 + c]; if (bw) acc.set(body.skinJ[k * 4 + c], (acc.get(body.skinJ[k * 4 + c]) ?? 0) + (w * bw) / 255); } }
+      W.push(acc);
+    }
+    // 2. loose cloth (jacket skirts, coat hems, dress skirts standing off the thigh) moves with the
+    //    pelvis more than with the leg, or neighbouring vertices bound to pelvis and thigh shear apart
+    //    on every step: thigh influence fades toward the pelvis with the garment's offset from the body
+    for (let v = 0; v < n; v++) {
+      const ox = g.off![v * 3], oy = g.off![v * 3 + 1], oz = g.off![v * 3 + 2], o = Math.hypot(ox, oy, oz);
+      const loose = Math.min(1, Math.max(0, (o - 0.015) / 0.04)) * 0.6;
+      if (loose <= 0) continue;
+      const acc = W[v];
+      for (const tj of [JI.thigh_l, JI.thigh_r]) { const w = acc.get(tj); if (!w) continue; acc.set(tj, w * (1 - loose)); acc.set(JI.pelvis, (acc.get(JI.pelvis) ?? 0) + w * loose); }
+    }
+    // 3. diffuse over the garment surface (welded by binding: the same body triangle and weights = the same point)
+    {
+      const key = new Map<string, number>(), wid = new Int32Array(n);
+      for (let v = 0; v < n; v++) { const k = `${g.ref![v * 3]},${g.ref![v * 3 + 1]},${g.ref![v * 3 + 2]},${g.w![v * 3].toFixed(3)},${g.w![v * 3 + 1].toFixed(3)},${g.off![v * 3].toFixed(4)},${g.off![v * 3 + 2].toFixed(4)}`; let w = key.get(k); if (w === undefined) { w = key.size; key.set(k, w); } wid[v] = w; }
+      const nb: Set<number>[] = Array.from({ length: key.size }, () => new Set());
+      for (let i = 0; i < g.idx.length; i += 3) for (let e = 0; e < 3; e++) { const a = wid[g.idx[i + e]], b = wid[g.idx[i + (e + 1) % 3]]; if (a !== b) { nb[a].add(b); nb[b].add(a); } }
+      let WW: Map<number, number>[] = Array.from({ length: key.size }, () => new Map());
+      for (let v = 0; v < n; v++) WW[wid[v]] = W[v];
+      for (let it = 0; it < 3; it++) {
+        const next = WW.map((m, w) => {
+          const o = new Map<number, number>(); for (const [j, x] of m) o.set(j, x * 2);
+          for (const u of nb[w]) for (const [j, x] of WW[u]) o.set(j, (o.get(j) ?? 0) + x);
+          const tot = [...o.values()].reduce((a, x) => a + x, 0) || 1; for (const [j, x] of o) o.set(j, x / tot);
+          return o;
+        });
+        WW = next;
+      }
+      W = Array.from({ length: n }, (_, v) => WW[wid[v]]);
+    }
+    for (let v = 0; v < n; v++) {
+      const acc = W[v];
       const top = [...acc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4), tw = top.reduce((a, x) => a + x[1], 0) || 1;
       let rem = 255;
       top.forEach(([j, w], c) => { const q = c === top.length - 1 ? Math.max(0, rem) : Math.min(rem, Math.floor((w / tw) * 255)); sj[v * 4 + c] = j; sw[v * 4 + c] = q; rem -= q; });
