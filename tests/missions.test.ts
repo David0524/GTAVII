@@ -67,18 +67,14 @@ const placedSides = [...sides.values()].filter((m) => m.start && (m.start.type a
 test('every placed side piece starts somewhere real and plays through headless to "passed"', async () => {
   assert.ok(placedSides.length >= 40, `placed side pieces: ${placedSides.length}`);
   const noStart = placedSides.filter((m) => !places.resolve(interiors.find((i: { id: string }) => i.id === (m.start.at ?? m.start.marker))?.address ?? m.start.at ?? '')).map((m) => `${m.id}: ${m.start.at}`);
-  // known (reported to narrative 2026-12-02): side_tar_beach at W 32nd St & 8th Ave, which the Penn Station block interrupts
-  assert.ok(noStart.length <= 2, `side starts that resolve nowhere: ${noStart.join('; ')}`);
+  assert.deepEqual(noStart, []);
   const stuck: string[] = [];
   for (const m of placedSides) {
     const run = play(m);
     for (let k = 0; k < 400 && run.end() === null; k++) await run.step();
     if (run.end() !== 'passed') stuck.push(`${m.id} at ${run.rt.active?.def.objectives[run.rt.active.idx]?.id ?? '?'} (${run.rt.active?.def.objectives[run.rt.active.idx]?.type})`);
   }
-  // known (reported to narrative 2026-12-02): 'W 32nd St & 8th Ave' doesn't exist (Penn Station/Garden and the Post
-  // Office blocks interrupt W 32nd between 7th and 9th), so chop_list o3 and tar_beach o2 have nowhere to go
-  const known = new Set(['mission.side_chop_list', 'mission.side_tar_beach']);
-  assert.deepEqual(stuck.filter((x) => !known.has(x.split(' ')[0])), []);
+  assert.deepEqual(stuck, []);
 });
 
 test('side runtime: start from `where`, act list, weekday, rotate by visit, questState, `when`, stealth hooks', async () => {
