@@ -327,6 +327,17 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
 - **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
 
+### Night Rate: Stunt Driver, shot-list judging (SIDE_AUDIT; `missions/stunt.ts`, `stunt.test.ts`)
+- **A take is a shot list of beats, in order:**
+  - `mark`: pass within 6 m, optionally under a speed;
+  - `skid`: a slide on cue, with the heading 25° or more off the direction of travel near a point (measured from the movement itself, nothing new from the engine);
+  - `speed`: hold a band for a few seconds;
+  - `stop`: at rest on the final mark.
+- **Throughout:** a crash (an occupant hit over 2 m/s) spoils it, and the camera car must keep you in frame (its distance in a band) for a share of the take.
+- **The call:** `take {call: 'Print it!' | 'Again!', beats, inFrame, pay}`. A printed take pays (default $50), and retakes are free.
+- **API:** `startTake(list, {cameraPos, payCents})`, `takeView()`.
+- **vs GTA V / VI / RDR2:** GTA V's stunt jumps and Online's stunt races judge landings and checkpoints. Ours judges a director's shot list (marks, a slide on cue, the camera car), closer to the film-shoot missions' framing but systemic and retakeable.
+
 ### The Practice Chair: rhythm (SIDE_AUDIT; `arcade/rhythm.ts`, `rhythm.test.ts`)
 - **Thirty seconds in Tina's chair to a 96 BPM song off the radio:**
   - cut: a tap on every beat;

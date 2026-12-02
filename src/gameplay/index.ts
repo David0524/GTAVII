@@ -51,6 +51,7 @@ import { Rhythm } from './arcade/rhythm';
 import { Seating, type Guest, type Table } from './economy/seating';
 import { Tells, type TellSubject } from './economy/tells';
 import { startRace, stepRace, type RaceState } from './missions/race';
+import { Take, type ShotList } from './missions/stunt';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
 import type { CrimeKind as _CK } from './police/crime';
 /**
@@ -73,7 +74,7 @@ import { Arcade } from './arcade';
 import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
-export type GameplayEventType = 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
+export type GameplayEventType = 'take' | 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
   | 'impact' | 'bark' | 'radio' | 'witness' | 'police' | 'melee' | 'money' | 'pickup' | 'ring' | 'call' | 'wear' | 'geyser' | 'tyreShot' | 'notice'
   | 'copKilled' | 'essentialKilled' | 'cleared' | 'released' | 'fire' | 'context' | 'cab' | 'tackle';
 
@@ -1051,7 +1052,7 @@ export class Gameplay {
       this.policeSys.file({ witness: 'radio', perp: d.perp, kinds: ['officer_down'], desc: { clothes: [] }, lastKnown: d.where, crimeAt: d.where, via: 'unit', time: this.time });
     }
     this.trackMotion(dt); this.mirror?.update();
-    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace(); this.updateTells(dt);
+    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace(); this.updateTells(dt); this.updateTake(dt);
     const clear = this.heatClear();
     if (clear && !this.wasClear) this.emit('cleared', { at: this.time });
     this.wasClear = clear;
@@ -1534,6 +1535,7 @@ export class Gameplay {
       if (e.driver && e.driver === this.player?.id && res && res.dealt > 0) this.crime(res.killed ? 'homicide' : 'hit_and_run', { victim: e.ped });
     }
     if (e.occupant && e.dv && e.vehicleId && !e.vehicleId.startsWith('sim:')) this.lastCarImpactAt = this.time;
+    if (e.occupant && e.dv && e.occupant === this.player?.id && e.dv > 2) this.take?.take.crash();
     if (e.occupant && e.dv) this.applyDamage(e.occupant, { amount: occupantImpactDamage(e.dv), type: 'impact' });
     if (e.prop && e.speed) { const v = this.cartProp.get(e.prop); if (v) this.cartHit(v, { by: e.driver === this.player?.id ? 'player' : 'car', speed: e.speed, driving: true }); else this.damageProp(e.prop, e.speed * 25, 'impact', e.driver ?? null); }
   }
@@ -1748,6 +1750,20 @@ export class Gameplay {
     if (o.brownout) this.simLike?.setSignalsDark?.(true);
     this.emit('notice', { kind: 'getaway', report: r.id, heat: r.heat, units });
     return { report: r.id, units };
+  }
+  // ---- Night Rate: Stunt Driver (missions/stunt.ts): the shot list, judged
+  take: { take: Take; cameraPos?: () => [number, number] | null; payCents: number } | null = null;
+  /** Roll a take: the shot list, the camera car's position source (optional), and the pay for a printed take. Retakes are free. */
+  startTake(list: ShotList, o: { cameraPos?: () => [number, number] | null; payCents?: number } = {}) { this.take = { take: new Take(list), cameraPos: o.cameraPos, payCents: o.payCents ?? 5000 }; return this.take.take; }
+  takeView() { const t = this.take?.take; return t ? { beat: t.beat, done: t.done, results: t.results } : null; }
+  private updateTake(dt: number) {
+    const tk = this.take; if (!tk || tk.take.done || !this.player) return;
+    const p = this.player.position(), cam = tk.cameraPos?.() ?? null;
+    const res = tk.take.update(dt, [p[0], p[2]], this.pc.speed, this.pc.vehicleYaw ?? 0, cam ? Math.hypot(cam[0] - p[0], cam[1] - p[2]) : null);
+    if (res) {
+      if (res.printed && tk.payCents > 0) this.inv.addMoney(this.player.lead, tk.payCents, 'stunt take');
+      this.emit('take', { ...res, call: res.printed ? 'Print it!' : 'Again!', pay: res.printed ? tk.payCents : 0 });
+    }
   }
   /** the brownout ends (the mission's last objective, or the lights come back) */
   endBrownout() { this.simLike?.setSignalsDark?.(false); }
