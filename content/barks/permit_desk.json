@@ -1,0 +1,37 @@
+{
+  "id": "barks.permit_desk",
+  "core": false,
+  "note": "Gun-permit desk at the station house (gameplay: Wexler's permit note; notices permitApplied, permitGranted, permitRefused). Adults only.",
+  "lines": [
+    {
+      "context": "permitApplied",
+      "emotion": "bored",
+      "text": "Twenty dollars, two weeks, and a clean sheet. Next."
+    },
+    {
+      "context": "permitApplied",
+      "emotion": "dry",
+      "text": "Fill it out in pen. Pencil's for people who plan to change their story."
+    },
+    {
+      "context": "permitGranted",
+      "emotion": "flat",
+      "text": "Your permit. Carry it with the piece. Lose either one, you got problems."
+    },
+    {
+      "context": "permitGranted",
+      "emotion": "wry",
+      "text": "Congratulations. You're now legally armed in the City of New York. Try not to prove anything."
+    },
+    {
+      "context": "permitRefused",
+      "emotion": "flat",
+      "text": "Refused. Arrest on the sheet, ninety days. Come back when you're boring."
+    },
+    {
+      "context": "permitRefused",
+      "emotion": "dry",
+      "text": "Says here you got picked up last month. Says here no."
+    }
+  ]
+}

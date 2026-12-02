@@ -78,11 +78,24 @@ HOMES = {
 }
 
 
+EXTRA = {
+ "lux.suit_abramowitz": {"days": 7, "colours": ["charcoal", "navy", "brown chalk-stripe"]},
+ "lux.suit_summer": {"days": 7, "colours": ["tan", "pale grey"]},
+ "lux.coat_camel": {"colours": ["camel"]},
+ "lux.coat_leather": {"days": 3, "colours": ["black", "oxblood"]},
+ "lux.shoes_custom": {"days": 5},
+ "lux.cufflinks": {"leads": ["char.nick_varelas"]},
+ "lux.typewriter": {"leads": ["char.delphine_moore"]},
+ "lux.camera_pro": {"leads": ["char.delphine_moore"]},
+}
+
+
 def main():
     for g in GOODS:
         assert 100 <= g[2] <= 1500, g
     out = {"_note": "Aspirational goods ($100-$1,500, 1974 prices, dollars) and a home step-up ladder per lead (oversight 2 Dec 2026, for Gameplay's economy pass). Invented brands and businesses; adults only. Interiors builds the apartments later.",
-           "goods": [{"id": i, "name": n, "price": p, "seller": s, "slot": sl, "hook": h} for i, n, p, s, sl, h in GOODS],
+           "goods": [dict({"id": i, "name": n, "price": p, "seller": s, "slot": sl, "hook": h, "tier": "luxury" if p >= 600 else ("tailored" if "Abramowitz" in s or "Custom" in n or "Bespoke" in n else "good")},
+                          **EXTRA.get(i, {})) for i, n, p, s, sl, h in GOODS],
            "homes": HOMES,
            "newBrands": [{"name": "Abramowitz & Son, Bespoke", "check": "cleared: exact-name search (Dec 2026), no tailor found"},
                          {"name": "Halvorsen Chronometer / Halvorsen Royale", "check": "cleared: exact-name search (Dec 2026), no watch brand found (near names: Haldimann, Halda)"}]}

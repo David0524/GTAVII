@@ -7,7 +7,14 @@
       "price": 420,
       "seller": "Abramowitz & Son, Bespoke (W 38th St, 5th floor, Garment District)",
       "slot": "outfit",
-      "hook": "Old Sol Abramowitz measures you twice and says nothing. Three fittings over a week. Perk: doormen and maître d's treat you as known (respect +1 in hotels and restaurants)."
+      "hook": "Old Sol Abramowitz measures you twice and says nothing. Three fittings over a week. Perk: doormen and maître d's treat you as known (respect +1 in hotels and restaurants).",
+      "tier": "tailored",
+      "days": 7,
+      "colours": [
+        "charcoal",
+        "navy",
+        "brown chalk-stripe"
+      ]
     },
     {
       "id": "lux.suit_summer",
@@ -15,7 +22,13 @@
       "price": 260,
       "seller": "Abramowitz & Son, Bespoke",
       "slot": "outfit",
-      "hook": "Cut for July. Perk: no sweat-stain penalty to Nick's or Teddy's 'composed' look in the heat."
+      "hook": "Cut for July. Perk: no sweat-stain penalty to Nick's or Teddy's 'composed' look in the heat.",
+      "tier": "tailored",
+      "days": 7,
+      "colours": [
+        "tan",
+        "pale grey"
+      ]
     },
     {
       "id": "lux.coat_camel",
@@ -23,7 +36,11 @@
       "price": 380,
       "seller": "Kallis Fur Salon (cloth coats on the second floor)",
       "slot": "outfit",
-      "hook": "Kallis sells you a coat with a smile. If Nick buys it, Kallis remembers (a line in M24)."
+      "hook": "Kallis sells you a coat with a smile. If Nick buys it, Kallis remembers (a line in M24).",
+      "tier": "good",
+      "colours": [
+        "camel"
+      ]
     },
     {
       "id": "lux.coat_leather",
@@ -31,7 +48,13 @@
       "price": 290,
       "seller": "Rivkin Buttons & Trims sells the leather; a Seventh Ave cutter makes it",
       "slot": "outfit",
-      "hook": "A cutter on Seventh makes it after hours, cash. Perk: rain no longer soaks the lead (no wet barks)."
+      "hook": "A cutter on Seventh makes it after hours, cash. Perk: rain no longer soaks the lead (no wet barks).",
+      "tier": "good",
+      "days": 3,
+      "colours": [
+        "black",
+        "oxblood"
+      ]
     },
     {
       "id": "lux.watch_steel",
@@ -39,7 +62,8 @@
       "price": 180,
       "seller": "Ludwick Opticians' watch counter (Madison & E 25th)",
       "slot": "accessory",
-      "hook": "A real watch, not a Deuce 'gold' one. Perk: the HUD clock shows minutes, not just the hour."
+      "hook": "A real watch, not a Deuce 'gold' one. Perk: the HUD clock shows minutes, not just the hour.",
+      "tier": "good"
     },
     {
       "id": "lux.watch_gold",
@@ -47,7 +71,8 @@
       "price": 650,
       "seller": "Ludwick Opticians' watch counter",
       "slot": "accessory",
-      "hook": "Engraving included: the shop asks what to write. Delphine's choice reads 'Rule one'."
+      "hook": "Engraving included: the shop asks what to write. Delphine's choice reads 'Rule one'.",
+      "tier": "luxury"
     },
     {
       "id": "lux.pinkie_ring",
@@ -55,7 +80,8 @@
       "price": 240,
       "seller": "Eighth Avenue Loan Office (pawned, unredeemed)",
       "slot": "accessory",
-      "hook": "Somebody else's ring. The pawnbroker tells you whose if you ask (a side tip). Perk: intimidation +1 in collections."
+      "hook": "Somebody else's ring. The pawnbroker tells you whose if you ask (a side tip). Perk: intimidation +1 in collections.",
+      "tier": "good"
     },
     {
       "id": "lux.cufflinks",
@@ -63,7 +89,11 @@
       "price": 120,
       "seller": "Kallis Fur Salon's jewellery case",
       "slot": "accessory",
-      "hook": "Nick only: Eleni notices them (a warm line in M30)."
+      "hook": "Nick only: Eleni notices them (a warm line in M30).",
+      "tier": "good",
+      "leads": [
+        "char.nick_varelas"
+      ]
     },
     {
       "id": "lux.hifi",
@@ -71,7 +101,8 @@
       "price": 540,
       "seller": "Marlowe Import House (Broadway & W 30th)",
       "slot": "home",
-      "hook": "Delivered by two men who argue about the stairs. Placed in your home; plays records (when radio returns, the home radio too). Perk: sleeping at home restores mood faster."
+      "hook": "Delivered by two men who argue about the stairs. Placed in your home; plays records (when radio returns, the home radio too). Perk: sleeping at home restores mood faster.",
+      "tier": "good"
     },
     {
       "id": "lux.tv_color",
@@ -79,7 +110,8 @@
       "price": 460,
       "seller": "Krause Hardware takes the order; delivery Thursday",
       "slot": "home",
-      "hook": "The news in color. Perk: the home TV shows the evening news bulletin (newspaper headlines) before bed."
+      "hook": "The news in color. Perk: the home TV shows the evening news bulletin (newspaper headlines) before bed.",
+      "tier": "good"
     },
     {
       "id": "lux.typewriter",
@@ -87,7 +119,11 @@
       "price": 310,
       "seller": "Marlowe Import House",
       "slot": "home",
-      "hook": "Delphine only: she types the club's ledger clean. Perk: the club's books can't be faked against her (M27 option)."
+      "hook": "Delphine only: she types the club's ledger clean. Perk: the club's books can't be faked against her (M27 option).",
+      "tier": "good",
+      "leads": [
+        "char.delphine_moore"
+      ]
     },
     {
       "id": "lux.camera_pro",
@@ -95,7 +131,11 @@
       "price": 720,
       "seller": "Ludwick Opticians' camera counter",
       "slot": "tool",
-      "hook": "Delphine: sharper photographs (photo objectives accept 30% smaller subjects)."
+      "hook": "Delphine: sharper photographs (photo objectives accept 30% smaller subjects).",
+      "tier": "luxury",
+      "leads": [
+        "char.delphine_moore"
+      ]
     },
     {
       "id": "lux.fur_partner",
@@ -103,7 +143,8 @@
       "price": 1400,
       "seller": "Varelas & Co. (wholesale, Nick's own vault) or Kallis Fur Salon (retail)",
       "slot": "gift",
-      "hook": "Bought from Nick at wholesale, it's $900 and he asks who it's for. From Kallis it's full price and he asks the same thing. A gift for Carmen, Rita or Eleni changes a line."
+      "hook": "Bought from Nick at wholesale, it's $900 and he asks who it's for. From Kallis it's full price and he asks the same thing. A gift for Carmen, Rita or Eleni changes a line.",
+      "tier": "luxury"
     },
     {
       "id": "lux.flowers_standing",
@@ -111,7 +152,8 @@
       "price": 150,
       "seller": "Moretti & Sons (W 28th St)",
       "slot": "gift",
-      "hook": "Anna Moretti delivers to whoever you name. A relationship +1 every week for a month."
+      "hook": "Anna Moretti delivers to whoever you name. A relationship +1 every week for a month.",
+      "tier": "good"
     },
     {
       "id": "lux.dinner_irongate",
@@ -119,7 +161,8 @@
       "price": 220,
       "seller": "The Iron Gate Chop House",
       "slot": "experience",
-      "hook": "Book it and invite three people (a lead pair or contacts). A short dinner scene with a relationship +1 each."
+      "hook": "Book it and invite three people (a lead pair or contacts). A short dinner scene with a relationship +1 each.",
+      "tier": "good"
     },
     {
       "id": "lux.luggage",
@@ -127,7 +170,8 @@
       "price": 340,
       "seller": "Silverglass Luggage (Broadway & W 26th)",
       "slot": "tool",
-      "hook": "Perk: stash capacity on the move. A bigger carried inventory, not a bigger home stash."
+      "hook": "Perk: stash capacity on the move. A bigger carried inventory, not a bigger home stash.",
+      "tier": "good"
     },
     {
       "id": "lux.shoes_custom",
@@ -135,7 +179,9 @@
       "price": 160,
       "seller": "A cobbler on W 37th St above the trims shops",
       "slot": "outfit",
-      "hook": "Perk: sprint stamina +10% (they don't pinch)."
+      "hook": "Perk: sprint stamina +10% (they don't pinch).",
+      "tier": "tailored",
+      "days": 5
     },
     {
       "id": "lux.hat_panama",
@@ -143,7 +189,8 @@
       "price": 110,
       "seller": "Abramowitz & Son, Bespoke (they know a man)",
       "slot": "outfit",
-      "hook": "Perk: the heat-stroke timer runs slower in August."
+      "hook": "Perk: the heat-stroke timer runs slower in August.",
+      "tier": "tailored"
     }
   ],
   "homes": {

@@ -140,6 +140,14 @@ pool("barks.road_rage", False, "Traffic incidents (sim f9148be; audio contexts).
  ("bystander", "weary", "Every summer. Heat makes everybody crazy."),
  ("bystander", "amused", "Ten bucks says the guy in the plaid hat wins."))
 
+pool("barks.permit_desk", False, "Gun-permit desk at the station house (gameplay: Wexler's permit note; notices permitApplied, permitGranted, permitRefused). Adults only.",
+ ("permitApplied", "bored", "Twenty dollars, two weeks, and a clean sheet. Next."),
+ ("permitApplied", "dry", "Fill it out in pen. Pencil's for people who plan to change their story."),
+ ("permitGranted", "flat", "Your permit. Carry it with the piece. Lose either one, you got problems."),
+ ("permitGranted", "wry", "Congratulations. You're now legally armed in the City of New York. Try not to prove anything."),
+ ("permitRefused", "flat", "Refused. Arrest on the sheet, ninety days. Come back when you're boring."),
+ ("permitRefused", "dry", "Says here you got picked up last month. Says here no."))
+
 pool("barks.garment", True, "Pushboys, cutters, pressers, fur workers. Garment and Fur Districts, daytime.",
  ("greet", "cocky", "Morning! Watch the rack, it bites."),
  ("greet", "friendly", "Hey, you new? You look new. Everybody looks new at seven."),
