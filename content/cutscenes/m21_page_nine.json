@@ -1,0 +1,183 @@
+{
+  "id": "cut.m21_page_nine",
+  "mission": "mission.carbon_copy",
+  "before": "o10",
+  "time": "00:10",
+  "date": "1974-08-07",
+  "skippable": true,
+  "logline": "Act 2 closes in the Corwin lobby at midnight. A retired law clerk reads Lisle's ledger with a magnifying glass, and the first page is Teddy's.",
+  "shots": [
+    {
+      "id": "s1",
+      "type": "wide",
+      "lensMm": 28,
+      "move": "static",
+      "framing": "The Corwin lobby at midnight: one lamp, Hollis's radio on the desk, the ledger open on the lobby table",
+      "blocking": "Bernard bent over it with a magnifier; Odessa's chair pulled up to the table; Teddy standing, still in his jacket",
+      "beats": [
+        "Variant: if Teddy copied it, the table holds Marjorie's carbons and his photostats; if he stole it, the ledger itself",
+        "Breath shot: the fan turning; the magnifier's circle of light moving on the page"
+      ],
+      "durationSec": 6,
+      "notes": "audio: the radio: a dance band, very low; the fan; a page turning | lighting: one lamp, a warm pool; the rest of the lobby dark | film: grain; warm, low key",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.bernard_ostrow",
+          "face": "absorbed; a scholar at his last case",
+          "eyes": "on the page under the glass",
+          "body": "bent close, magnifier steady",
+          "lipSync": "none"
+        },
+        {
+          "who": "char.odessa_pruitt",
+          "face": "patient",
+          "eyes": "on Bernard",
+          "body": "hands folded on her bag",
+          "lipSync": "none"
+        },
+        {
+          "who": "char.teddy_arce",
+          "face": "exhausted, still wired from the stairs",
+          "eyes": "on the ledger",
+          "body": "jacket still on, standing",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "insert",
+      "lensMm": 115,
+      "move": "static",
+      "framing": "The magnifier moving over typed legal lines; nothing legible but the words he reads",
+      "blocking": "",
+      "beats": [
+        "l1"
+      ],
+      "durationSec": 5,
+      "dialogue": [
+        "dlg.m21_bernard#l1"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.bernard_ostrow",
+          "face": "precise; reading a man's voice like handwriting",
+          "eyes": "on the page",
+          "body": "the magnifier moves word by word",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "medium",
+      "lensMm": 45,
+      "move": "static",
+      "framing": "Bernard lowers the glass and takes off his reading spectacles",
+      "blocking": "",
+      "beats": [
+        "l2"
+      ],
+      "durationSec": 4.6,
+      "dialogue": [
+        "dlg.m21_bernard#l2"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.bernard_ostrow",
+          "face": "grave",
+          "eyes": "on Teddy, over the spectacles",
+          "body": "takes the spectacles off",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "close",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Odessa, upright, hands folded on her bag",
+      "blocking": "",
+      "beats": [
+        "l3"
+      ],
+      "durationSec": 4.9,
+      "dialogue": [
+        "dlg.m21_bernard#l3"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.odessa_pruitt",
+          "face": "steady; a church face that has decided",
+          "eyes": "straight ahead, at nobody",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "close",
+      "lensMm": 85,
+      "move": "slow push",
+      "framing": "Teddy, looking at the table, not at them",
+      "blocking": "",
+      "beats": [
+        "l4"
+      ],
+      "durationSec": 4.6,
+      "dialogue": [
+        "dlg.m21_bernard#l4"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "quiet; a confession said to a table",
+          "eyes": "on the ledger, never at them",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "insert",
+      "lensMm": 100,
+      "move": "static",
+      "framing": "Page one: a hand-ruled column of dates beginning OCT 1971, the initials C.M. in the margin",
+      "blocking": "Bernard's magnifier lies on it, face down",
+      "beats": [
+        "Closing image of Act 2: hold 1.2 s, then fade to black. Act 3's title card plays at the top of cut.m22_the_address"
+      ],
+      "durationSec": 4,
+      "notes": "film: fade to black on the initials",
+      "cutOn": "beat"
+    }
+  ],
+  "subtitles": {
+    "dlg.m21_bernard#l1": [
+      "Notwithstanding.",
+      "Heretofore. Consideration.",
+      "It's him. Every page is his voice."
+    ],
+    "dlg.m21_bernard#l2": [
+      "Twenty hotels, Mr. Arce. Ours is",
+      "page nine. Mrs. Pruitt is a 'unit'."
+    ],
+    "dlg.m21_bernard#l3": [
+      "Then we're not a unit. We're a page.",
+      "Pages can be read in court."
+    ],
+    "dlg.m21_bernard#l4": [
+      "And the first page is Carl's.",
+      "And mine. I was in the car."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
+}

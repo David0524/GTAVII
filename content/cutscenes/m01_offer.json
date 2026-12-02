@@ -4,14 +4,14 @@
   "before": "o3",
   "time": "20:50",
   "skippable": true,
-  "logline": "Under a wholesaler's dark awning at 31st & Broadway, the offer. The Empire Estate lit up over Mayhew's shoulder.",
+  "logline": "Under a wholesaler's dark awning at 31st & Broadway, the offer. The Empire State lit up over Mayhew's shoulder.",
   "shots": [
     {
       "id": "s1",
       "type": "wide",
       "lensMm": 32,
       "move": "static",
-      "framing": "Broadway & W 31st, roll gates down, one awning; the Empire Estate lit up above the rooftops",
+      "framing": "Broadway & W 31st, roll gates down, one awning; the Empire State lit up above the rooftops",
       "blocking": "The two men stop under the awning; a wholesaler pulls his gate",
       "beats": [
         "Gate rattle"
@@ -25,7 +25,7 @@
       "type": "medium",
       "lensMm": 50,
       "move": "slow push in on Mayhew",
-      "framing": "Mayhew framed by the Empire Estate's lights",
+      "framing": "Mayhew framed by the Empire State's lights",
       "blocking": "He lowers his voice",
       "beats": [
         "l1–l2"
@@ -131,6 +131,117 @@
       ]
     },
     {
+      "id": "s5a",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Teddy and Mayhew under the awning, a foot too close",
+      "blocking": "Teddy doesn't step back",
+      "beats": [
+        "Branch: no"
+      ],
+      "durationSec": 6.4,
+      "dialogue": [
+        "dlg.m01_offer#l_hard",
+        "dlg.m01_offer#l_hard2"
+      ],
+      "showIf": {
+        "choice": "dlg.m01_offer#c1",
+        "option": 0
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "hard; the old cop voice",
+          "eyes": "on Mayhew",
+          "body": "doesn't step back",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.carl_mayhew",
+          "face": "unbothered, almost fond",
+          "eyes": "on Teddy",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s5b",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Teddy already half-turned toward 31st St; Mayhew amused",
+      "blocking": "Teddy checks his watch",
+      "beats": [
+        "Branch: not tonight"
+      ],
+      "durationSec": 5.6,
+      "dialogue": [
+        "dlg.m01_offer#l_soft",
+        "dlg.m01_offer#l_soft2"
+      ],
+      "showIf": {
+        "choice": "dlg.m01_offer#c1",
+        "option": 1
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "polite, a door half-shut",
+          "eyes": "on his watch, then Mayhew",
+          "body": "checks his watch",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.carl_mayhew",
+          "face": "amused",
+          "eyes": "on Teddy",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s5c",
+      "type": "over-the-shoulder",
+      "lensMm": 55,
+      "move": "static",
+      "framing": "Over Teddy's shoulder: Mayhew, pleased the question came",
+      "blocking": "Mayhew taps the notice folded in his breast pocket",
+      "beats": [
+        "Branch: who's buying"
+      ],
+      "durationSec": 5.8,
+      "dialogue": [
+        "dlg.m01_offer#l_who",
+        "dlg.m01_offer#l_who2"
+      ],
+      "showIf": {
+        "choice": "dlg.m01_offer#c1",
+        "option": 2
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.carl_mayhew",
+          "face": "pleased the question came",
+          "eyes": "on Teddy",
+          "body": "taps the folded notice in his breast pocket",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.teddy_arce",
+          "face": "flat",
+          "eyes": "on the pocket",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
       "id": "s6",
       "type": "wide",
       "lensMm": 28,
@@ -178,10 +289,32 @@
       "And kid? Your hotel just got sold.",
       "Ask who's buying. Then call me."
     ],
+    "dlg.m01_offer#l_hard": [
+      "No. I stopped carrying for you",
+      "when I stopped carrying a gun."
+    ],
+    "dlg.m01_offer#l_hard2": [
+      "You never stopped, kid.",
+      "You just stopped getting paid."
+    ],
+    "dlg.m01_offer#l_soft": [
+      "Not tonight, Carl. I got a shift."
+    ],
+    "dlg.m01_offer#l_soft2": [
+      "Sure. Nights are long.",
+      "Think about it in the elevator."
+    ],
+    "dlg.m01_offer#l_who": [
+      "Read the notice. Lawyers love a notice.",
+      "Then think about my offer."
+    ],
+    "dlg.m01_offer#l_who2": [
+      "The answer's still no."
+    ],
     "dlg.m01_offer#l_end": [
       "Go on. Your old men are waiting.",
       "I'll find you."
     ]
   },
-  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
 }

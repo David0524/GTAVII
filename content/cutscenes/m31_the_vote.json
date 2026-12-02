@@ -1,0 +1,240 @@
+{
+  "id": "cut.m31_the_vote",
+  "mission": "mission.lease",
+  "before": "o3",
+  "time": "16:30",
+  "date": "1974-08-31",
+  "skippable": true,
+  "logline": "An empty shop on W 37th St, twenty women and a key on a string. Delphine asks for the vote, and doesn't decide for them.",
+  "shots": [
+    {
+      "id": "s1",
+      "type": "wide",
+      "lensMm": 28,
+      "move": "static",
+      "framing": "The empty storefront: two barber chairs under dust sheets, a sink, FOR LEASE soaped on the window; the club's women on folding chairs and standing along the walls",
+      "blocking": "Delphine at the front by the sink, a fresh cut on her cheekbone from Lonnie's last try",
+      "beats": [
+        "Breath shot: afternoon light through the soaped letters, falling backwards across the floor"
+      ],
+      "durationSec": 6,
+      "notes": "audio: street noise through the glass; folding chairs creaking; someone shushing someone | lighting: late-afternoon sun through soaped glass; dust in the air | film: grain; warm",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "composed, sore; the cut on her cheek ignored",
+          "eyes": "over the room, counting heads",
+          "body": "standing by the sink",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "insert",
+      "lensMm": 100,
+      "move": "static",
+      "framing": "The key on its string in Delphine's palm",
+      "blocking": "",
+      "beats": [
+        "No line: the key is the question"
+      ],
+      "durationSec": 2.5,
+      "cutOn": "action"
+    },
+    {
+      "id": "s3",
+      "type": "medium",
+      "lensMm": 45,
+      "move": "slow push",
+      "framing": "Delphine faces the room, holds up the key, then the club ledger",
+      "blocking": "She asks for the vote without a word",
+      "beats": [
+        "Claudette and Tina in the front row; Mi-sook Baek at the back with her own ledger"
+      ],
+      "durationSec": 4,
+      "cutOn": "action",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "asking without asking",
+          "eyes": "around the room, face by face",
+          "body": "holds up the key, then the ledger",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "choice hold",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Delphine frame-right, counting hands the camera doesn't show; room frame-left for the choice list",
+      "blocking": "",
+      "beats": [
+        "c1 (untimed): the choice is how the count comes out; locked options greyed with reasons"
+      ],
+      "dialogue": [
+        "dlg.m31_lease#c1"
+      ],
+      "waitFor": "choice",
+      "choices": "dlg.m31_lease#c1",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "held; she will abide by it either way",
+          "eyes": "across the room, counting",
+          "body": "",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
+      "id": "s5a",
+      "type": "medium",
+      "lensMm": 45,
+      "move": "static",
+      "framing": "Hands up across the room; Delphine pulls the dust sheet off one chair",
+      "blocking": "",
+      "beats": [
+        "Branch: the shop"
+      ],
+      "durationSec": 9,
+      "dialogue": [
+        "dlg.m31_lease#l_shop",
+        "dlg.m31_lease#l_shop2"
+      ],
+      "showIf": {
+        "choice": "dlg.m31_lease#c1",
+        "option": 0
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "quiet, then warm",
+          "eyes": "on the chair",
+          "body": "pulls the dust sheet off one chair",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s5b",
+      "type": "medium",
+      "lensMm": 45,
+      "move": "static",
+      "framing": "Most hands stay down; Delphine closes her fist on the key and puts it in her pocket",
+      "blocking": "",
+      "beats": [
+        "Branch: the club carries on"
+      ],
+      "durationSec": 5,
+      "dialogue": [
+        "dlg.m31_lease#l_club"
+      ],
+      "showIf": {
+        "choice": "dlg.m31_lease#c1",
+        "option": 1
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "steady; no disappointment shown",
+          "eyes": "on the women",
+          "body": "closes her fist on the key, pockets it",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s5c",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Mi-sook walks up from the back; the two set their ledgers side by side on the sink",
+      "blocking": "",
+      "beats": [
+        "Branch: merge with the kye"
+      ],
+      "durationSec": 6,
+      "dialogue": [
+        "dlg.m31_lease#l_kye"
+      ],
+      "showIf": {
+        "choice": "dlg.m31_lease#c1",
+        "option": 2
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "warm",
+          "eyes": "on Mi-sook",
+          "body": "sets her ledger beside Mi-sook's",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.mi_sook_baek",
+          "face": "sharp, pleased",
+          "eyes": "on the two ledgers",
+          "body": "squares them edge to edge",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "wide",
+      "lensMm": 28,
+      "move": "slow zoom out (1.4x)",
+      "framing": "The room breaking into talk; Delphine alone at the front for one beat",
+      "blocking": "",
+      "beats": [
+        "l_end (inner)",
+        "Out: toGameplay behind Delphine, facing the door"
+      ],
+      "durationSec": 5,
+      "dialogue": [
+        "dlg.m31_lease#l_end"
+      ],
+      "notes": "film: hold 1.0 s after the line",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "the rule that matters, kept",
+          "eyes": "on the room",
+          "body": "",
+          "lipSync": "none"
+        }
+      ]
+    }
+  ],
+  "subtitles": {
+    "dlg.m31_lease#l_shop": [
+      "Two chairs. A sink. A window. Rule one:",
+      "I don't hold money I can't count."
+    ],
+    "dlg.m31_lease#l_shop2": [
+      "Rule sixteen: sometimes you spend it.",
+      "On something real."
+    ],
+    "dlg.m31_lease#l_club": [
+      "No shop. Not yet. The club's the shop.",
+      "Twenty women, one table."
+    ],
+    "dlg.m31_lease#l_kye": [
+      "Twelve families and twenty women. One pot.",
+      "Mrs. Baek counts. I count. Nobody steals."
+    ],
+    "dlg.m31_lease#l_end": [
+      "The women voted. I didn't decide for them.",
+      "That's the rule that matters."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
+}
