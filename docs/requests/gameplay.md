@@ -262,3 +262,9 @@ Measured (`tools/gameplay/missionAudit.ts`): missions replaying more than 2 min 
   - for each id in `g.installedMods(car)`, call `vehicle.installMod(id)`, then `factory.restore(...)` for the roof and wheels;
   - call `g.setVehicleDescription(car, vehicle.description())` so witnesses describe what's really there.
 - **CB:** `g.hearsPoliceBand()` is true while you drive a car with a CB; show the `radio` events then.
+
+## From gameplay: 22. Vehicle combat wiring
+- **Seat:** `setContext({ vehicle: { id, vclass, colour, seat: 'driver' | 'passenger' }, vehicleYaw })`. Drive-by arcs depend on the seat (left-hand drive).
+- **Story chases:** `g.setGunner({ id, weapon, skill })` while a companion rides with you, and `g.gunnerTarget(carOrActorId)`. Clear both with `setGunner(null)`.
+- **Vehicles' damage model:** listen for `tyreShot` and `notice {kind: 'engineHit'}`.
+- **Car-on-car contacts:** call `g.carCollision({ attacker, target, contact: 'rear_quarter' | 'rear' | 'side' | 'front', closing, angleDeg, targetSpeed })`. It returns the takedown (pit, tbone or shunt, with stall seconds) for the AI to play.

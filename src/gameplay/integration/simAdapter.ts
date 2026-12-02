@@ -1,6 +1,6 @@
 import { assignPursuit, type RoleAssignment, type SuspectMotion } from '../police/pursuit';
 import type { AgentCommand, AgentPort, PedSnapshot } from '../police/ports';
-import type { Police, Unit } from '../police/police';
+import { TIER_HEAT, type Police, type Unit } from '../police/police';
 import type { Cars } from '../cars/theft';
 import { tiredMul } from '../player/stamina';
 
@@ -23,6 +23,8 @@ export type SimPoliceGoal =
   | { kind: 'search'; x: number; z: number; radius: number; maxSpeed?: number }
   | { kind: 'pursue'; target: string; maxSpeed?: number }
   | { kind: 'boxIn'; target: string; maxSpeed?: number }
+  /** 1974 pursuit: drive into the suspect's rear quarter to spin him (sims that set `supportsRam`; otherwise boxIn) */
+  | { kind: 'ram'; target: string; maxSpeed?: number }
   | { kind: 'roadblock'; x: number; z: number; yaw?: number; maxSpeed?: number };
 export interface SimLike {
   readonly peds: readonly SimPedView[];
@@ -98,6 +100,8 @@ export class PoliceMirror {
   private lastGoal = new Map<string, string>();
   /** Pursuit roles for this frame (unit id → role), recomputed by `update` when a suspect motion is supplied. */
   roles = new Map<string, RoleAssignment>();
+  /** the sim drives a `ram` goal (else rams fall back to boxIn) */
+  supportsRam = false;
   constructor(private sim: SimLike, private police: Police, private player: () => string = () => 'player', private suspect?: () => SuspectMotion | null) { police.externalMovement = !!sim.spawnPolice; }
 
   update() {
@@ -111,7 +115,9 @@ export class PoliceMirror {
       const live = this.police.units; const pursuing = [...live.values()].filter((u) => u.state === 'pursuit');
       const reports = new Set(pursuing.map((u) => u.report).filter((r): r is number => r !== null));
       const chasers = [...live.values()].filter((u) => u.kind !== 'helicopter' && u.kind !== 'roadblock' && (u.state === 'pursuit' || (u.state === 'enroute' && u.kind.endsWith('car') && u.report !== null && reports.has(u.report))));
-      for (const a of assignPursuit(chasers.map((u) => ({ id: u.id, car: u.kind.endsWith('car'), x: u.x, z: u.z, seesSuspect: u.state === 'pursuit' && u.lostFor < CORNER_GRACE })), s, this.police.chokepoints)) this.roles.set(a.id, a);
+      // a violent case (sector-car heat and up) and a fast suspect: the second car rams
+      const violent = [...reports].some((id) => (this.police.reports.find((r) => r.id === id)?.heat ?? 0) >= TIER_HEAT[2]);
+      for (const a of assignPursuit(chasers.map((u) => ({ id: u.id, car: u.kind.endsWith('car'), x: u.x, z: u.z, seesSuspect: u.state === 'pursuit' && u.lostFor < CORNER_GRACE })), s, this.police.chokepoints, { ram: violent })) this.roles.set(a.id, a);
     }
     for (const u of this.police.units.values()) {
       if (u.kind === 'helicopter' || u.state === 'combat' || u.state === 'down') { this.drop(u.id); continue; }
@@ -143,6 +149,7 @@ export class PoliceMirror {
       case 'pursuit': {
         const r = this.roles.get(u.id);
         if (r?.role === 'box') return { kind: 'boxIn', target: this.player(), maxSpeed: max };
+        if (r?.role === 'ram') return this.supportsRam ? { kind: 'ram', target: this.player(), maxSpeed: max } : { kind: 'boxIn', target: this.player(), maxSpeed: max };
         if (r?.role === 'cutoff' && r.to) return { kind: 'goto', x: r.to[0], z: r.to[1], urgent: true };
         if (r?.role === 'search' && r.to) return { kind: 'search', x: r.to[0], z: r.to[1], radius: 60, maxSpeed: max };
         return { kind: 'pursue', target: this.player(), maxSpeed: max };

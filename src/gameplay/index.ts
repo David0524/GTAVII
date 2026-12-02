@@ -43,6 +43,7 @@ import { TimeKeeper, restQuality, type CantSleep } from './time';
 import { Cars, type EntryMethod } from './cars/theft';
 import { FireSystem } from './props/fire';
 import { TICKET, TICKET_MAJOR, Ownership } from './cars/ownership';
+import { ramOutcome } from './cars/theft';
 import { Stats } from './meta/stats';
 import { Stealth } from './stealth/stealth';
 import { Book } from './economy/book';
@@ -94,8 +95,20 @@ export const DRINK: Record<string, number> = { 'item.beer': 0.18, 'item.whiskey'
 export const BARBER: Record<string, number> = { 'clean-shaven': 150, moustache: 300, sideburns: 300, beard: 300, 'short hair': 300, 'long hair': 300 }, GYM_SESSION = 100, BOUT_PURSE = 2000;
 /** Side-window arc (radians off the car's nose) and spread penalty when shooting from a car. */
 export const DRIVEBY_ARC = [Math.PI / 6, (5 * Math.PI) / 6] as const, DRIVEBY_SPREAD = 1.6;
+/**
+ * Out of a 1974 car's windows, by seat (left-hand drive). Your own side: 30°–150° off the nose. Across the car
+ * (the driver shooting out of the passenger window, or the reverse): only 65°–115°, and the spread ×1.5 (GTA V
+ * limits each seat to its side the same way). `side` > 0 is left.
+ */
+export function driveByArc(seat: 'driver' | 'passenger', signedOff: number): { ok: boolean; spreadMul: number } {
+  const own = seat === 'driver' ? signedOff > 0 : signedOff < 0, a = Math.abs(signedOff);
+  if (own) return { ok: a >= DRIVEBY_ARC[0] && a <= DRIVEBY_ARC[1], spreadMul: 1 };
+  return { ok: a >= (65 * Math.PI) / 180 && a <= (115 * Math.PI) / 180, spreadMul: 1.5 };
+}
 /** Seconds before an unanswered radio check turns into an officer-down report. */
 export const RADIO_SILENCE = 45;
+/** the passenger gunner: rounds per burst and the pause between bursts (s) */
+export const GUNNER = { burst: 3, rest: 0.9, settle: 0.8, sway: 4, swayPerMs: 0.35 } as const;
 /** damage at which a hit plays the heavy reaction (knockback, knee drop) */
 export const HEAVY_HIT = 40;
 /** the pistol permit: fee (cents) and the investigation (game days) */
@@ -188,6 +201,8 @@ export class Gameplay {
   private bus = new Emitter<Record<GameplayEventType, any>>();
   private actors = new Map<string, Actor>();
   private tyres: TyreShape[] = [];
+  /** this frame's drive-by spread multiplier (across the car: ×1.5) */
+  private driveBySpread = 1;
   private pendingShots: { shooter: string; ray: ShotRay }[] = [];
   private crimeSeq = 1;
   private lastShotsCrime = -1e9;
@@ -438,7 +453,9 @@ export class Gameplay {
     if (!this.player) return null;
     this.explicitLock = false;
     this.aimer.range = lockRangeFor(this.currentGun()?.def);
-    const a = this.player.aim(), ts = this.aimTargets();
+    const a = this.player.aim();
+    // from a car, only what the window can reach
+    const ts = this.pc.vehicle ? this.aimTargets().filter((t) => driveByArc((this.pc.vehicle as { seat?: 'driver' | 'passenger' }).seat ?? 'driver', wrapAngle(Math.atan2(-(t.chest[0] - a.origin[0]), -(t.chest[2] - a.origin[2])) - this.pc.vehicleYaw)).ok) : this.aimTargets();
     const L = Math.hypot(a.dir[0], a.dir[2]);
     const flat: V3 = L > 0.05 ? [a.dir[0] / L, 0, a.dir[2] / L] : [-Math.sin(this.melee.fighters.get(this.player.id)?.yaw ?? 0), 0, -Math.cos(this.melee.fighters.get(this.player.id)?.yaw ?? 0)];
     const cur = this.aimer.locked && ts.find((t) => t.id === this.aimer.locked && t.alive && t.visible);
@@ -527,6 +544,55 @@ export class Gameplay {
     ];
     r.tinted = !!d.tintedGlass;
     return true;
+  }
+  // ------------------------------------------------------------------ ramming
+  /**
+   * Vehicles reports a car-on-car contact; gameplay classifies it (ramOutcome). A takedown involving the player is a
+   * `takedown` notice (scoring, the chase objective, the bark), and ramming a police car is assault on an officer.
+   */
+  carCollision(e: { attacker: string; target: string; contact: 'rear_quarter' | 'rear' | 'side' | 'front'; closing: number; angleDeg: number; targetSpeed: number }) {
+    const r = ramOutcome(e); if (!r) return null;
+    const mine = this.pc.vehicle?.id;
+    if (e.attacker === mine || e.target === mine) this.emit('notice', { kind: 'takedown', how: r.kind, stallSec: r.stallSec, attacker: e.attacker, target: e.target, byPlayer: e.attacker === mine });
+    if (e.attacker === mine && this.policeSys.units.has(e.target)) this.crime('assault_officer', { victim: e.target, noise: 20, visible: true });
+    return r;
+  }
+  // ------------------------------------------------------------------ the passenger gunner (story chases)
+  /**
+   * A companion riding with you shoots for you (GTA V's story chases): out of the passenger side (driveByArc), in short
+   * bursts at the target you give it: a car (aims for its tyres, to stop it) or a person. Their skill (0..1) sets the
+   * spread. Rounds are real: tyres, engine block and bodies through ballistics, crimes on the gunner.
+   */
+  setGunner(o: { id: string; weapon: string; skill?: number } | null) { this.gunner = o ? { ...o, gun: new Gun(this.reg.weapon(o.weapon)), skill: o.skill ?? 0.6, burst: 0, rest: 0, settle: 0 } : null; }
+  gunnerTarget(id: string | null) { if (this.gunner) this.gunner.target = id; }
+  private gunner: { id: string; weapon: string; skill: number; gun: Gun; target?: string | null; burst: number; rest: number; on?: string | null; settle: number } | null = null;
+  private updateGunner(dt: number) {
+    const G = this.gunner, p = this.player, v = this.pc.vehicle;
+    if (!G || !p || !v || !G.target) return;
+    G.gun.update(dt, () => G.gun.def.magazine ?? 6); if (G.gun.empty) G.gun.loaded = G.gun.def.magazine ?? 6; // a companion's ammo is the story's business
+    if (G.rest > 0) { G.rest -= dt; return; }
+    const pos = p.position(), yaw = this.pc.vehicleYaw;
+    // the passenger seat: 0.8 m to the right of the driver, at window height
+    const origin: V3 = [pos[0] + Math.cos(yaw) * 0.8, pos[1] + 1.15, pos[2] - Math.sin(yaw) * 0.8];
+    const tyres = this.tyres.filter((t) => t.vehicleId === G.target);
+    const actor = this.actors.get(G.target);
+    let aim: V3 | null = null;
+    if (tyres.length) { const t = tyres.reduce((a, b) => (Math.hypot(b.c[0] - origin[0], b.c[2] - origin[2]) < Math.hypot(a.c[0] - origin[0], a.c[2] - origin[2]) ? b : a)); aim = [t.c[0], t.c[1], t.c[2]]; }
+    else if (actor) { const q = actor.pos(); aim = [q[0], q[1] + 1.2, q[2]]; }
+    if (!aim) return;
+    const d: V3 = [aim[0] - origin[0], aim[1] - origin[1], aim[2] - origin[2]], L = Math.hypot(d[0], d[1], d[2]) || 1;
+    if (L > G.gun.def.range * 0.7) return;
+    if (!driveByArc('passenger', wrapAngle(Math.atan2(-d[0], -d[2]) - yaw)).ok) return;
+    // settling on a new target takes a moment
+    if (G.on !== G.target) { G.on = G.target; G.settle = GUNNER.settle; }
+    if (G.settle > 0) { G.settle -= dt; return; }
+    if (!G.gun.canFire) return;
+    // two cars moving: the jostle grows with speed and shrinks with skill
+    const sway = GUNNER.sway * (1.5 - G.skill) + this.pc.speed * GUNNER.swayPerMs;
+    const rays = G.gun.fire({ origin, dir: [d[0] / L, d[1] / L, d[2] / L], aiming: true, moveFrac: Math.min(1, this.pc.speed / 15), mods: { ...NEUTRAL_MODS, aimMul: 1.6 - G.skill, swayDeg: sway }, blind: false, rng: this.rng });
+    for (const r of rays) this.pendingShots.push({ shooter: G.id, ray: r });
+    this.emit('shot', { shooter: G.id, weapon: G.gun.def.id, origin, dir: rays[0]?.dir ?? d, player: false, gunner: true });
+    if (++G.burst >= GUNNER.burst) { G.burst = 0; G.rest = GUNNER.rest; }
   }
   /** for characters' setCover: low cover crouches and rises over; high cover leans out at its edge (or the side you slid to) */
   coverState() { const c = this.pc.cover; if (!c) return null; return { height: c.height === 'high' ? 'high' as const : 'low' as const, side: c.edge === -1 ? 'left' as const : 'right' as const, peek: this.pc.peek, blind: this.pc.blind, point: c.id, normal: [c.nx, c.nz] as [number, number] }; }
@@ -1323,6 +1389,7 @@ export class Gameplay {
   swipeLock(dir: 1 | -1) { return this.cycleLock(dir); }
   update(dt: number) {
     if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); }
+    this.updateGunner(dt);
     const T0 = now();
     this.time += dt;
     const p = this.player;
@@ -1412,8 +1479,9 @@ export class Gameplay {
         // from a car: drive-by weapons only, out of the side windows (30°–150° off the nose either side)
         if (this.pc.vehicle) {
           if (!g.def.driveBy) { this.pc.firing = false; this.emit('notice', { kind: 'noDriveBy', weapon: g.def.id }); return; }
-          const off = Math.abs(wrapAngle(Math.atan2(-dir[0], -dir[2]) - this.pc.vehicleYaw));
-          if (off < DRIVEBY_ARC[0] || off > DRIVEBY_ARC[1]) return;
+          const arc = driveByArc((this.pc.vehicle as { seat?: 'driver' | 'passenger' }).seat ?? 'driver', wrapAngle(Math.atan2(-dir[0], -dir[2]) - this.pc.vehicleYaw));
+          if (!arc.ok) return;
+          this.driveBySpread = arc.spreadMul;
         }
         const inCover = !!this.pc.cover && !this.pc.peek;
         const blind = inCover && this.pc.blind;
@@ -1423,7 +1491,7 @@ export class Gameplay {
         if (this.pc.jamClear > 0) return;
         if (gs && !rollShot(gs, this.rng, this.pc.raining)) { this.pc.firing = false; g.cooldown = g.def.interval; this.emit('notice', { kind: 'jammed', weapon: g.def.id }); this.emit('shot', { shooter: p.id, weapon: g.def.id, origin, dir, player: true, jammed: true }); return; }
         const drunk = this.inv.ensure(lead).intox;
-        const rays = g.fire({ origin, dir, aiming: this.pc.aiming, moveFrac: Math.min(1, this.pc.speed / 3.4), mods: { ...this.mods(), swayDeg: fx.swayDeg + drunk * 3, aimMul: (1 + drunk * 0.8) * this.mods().aimMul * fx.aimMul * (this.pc.vehicle ? DRIVEBY_SPREAD : 1) }, blind, rng: this.rng });
+        const rays = g.fire({ origin, dir, aiming: this.pc.aiming, moveFrac: Math.min(1, this.pc.speed / 3.4), mods: { ...this.mods(), swayDeg: fx.swayDeg + drunk * 3, aimMul: (1 + drunk * 0.8) * this.mods().aimMul * fx.aimMul * (this.pc.vehicle ? DRIVEBY_SPREAD * this.driveBySpread : 1) }, blind, rng: this.rng });
         for (const r of rays) this.pendingShots.push({ shooter: p.id, ray: r });
         this.inv.ensure(lead).loaded.set(g.def.id, g.loaded);
         this.emit('shot', { shooter: p.id, weapon: g.def.id, origin, dir, player: true, blind });
@@ -1467,6 +1535,8 @@ export class Gameplay {
       for (const a of this.ai.agents.values()) if (a.alive && Math.hypot(a.pos[0] - s.point[0], a.pos[2] - s.point[2]) < 1.5) this.ai.suppress(a.id, 0.6);
     }
     for (const t of r.tyres) this.emit('tyreShot', { vehicleId: t.vehicleId, wheel: t.wheel, shooter: r.shooter });
+    // rounds into the engine block: vehicles' damage model (steam, then a dead engine) reads these
+    for (const s of r.surfaces) if (s.id.endsWith(':engine')) this.emit('notice', { kind: 'engineHit', vehicleId: s.id.slice(0, -':engine'.length), damage: r.shot.damage, shooter: r.shooter, point: s.point });
     void shooter;
   }
 

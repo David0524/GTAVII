@@ -967,6 +967,54 @@ Three headless benches, each against the reference feel. Reports: `docs/gameplay
   - automatic mid-objective checkpoints (follow, chase, escort, getaway) every ~90 s;
   - skip seen dialogue on retry.
 
+## Vehicle combat and 1974 pursuit (2026-12-02)
+
+Bench: `tools/gameplay/vehicleBench.ts` writes `docs/gameplay_vehicle_report.json`. Tests: `vehicle_combat.test.ts` (4).
+
+**Drive-by by seat** (`driveByArc`):
+- **The arcs.** A 1974 car is left-hand drive. Each seat shoots out of its own side at 30°–150° off the nose. Across the car (the driver out of the passenger window, or the reverse) it's only 65°–115°, with spread ×1.5. Nothing goes through the windscreen or out of the back.
+- **Touch lock-on** only picks what the window can reach.
+- **Hit chances, one round on a man, aiming** (service revolver; the SMG is a little worse per round):
+
+| | 8 m | 15 m | 25 m |
+|---|---|---|---|
+| own side, parked | 100% | 50% | 17–20% |
+| own side, 12 m/s | 25% | 7% | 3% |
+| across the car, parked | 77% | 22% | 7–9% |
+| across the car, 12 m/s | 11% | 3% | 1% |
+
+Shooting on the move is a spray, as in GTA V. The place for it is close and slow, or the passenger's job.
+
+**The passenger gunner** (`setGunner`, `gunnerTarget`):
+- **How it works.** A companion riding with you fires in bursts of three (a 0.9 s pause, 0.8 s to settle on a new target), out of the passenger side only. At a car he aims for the tyres; at a person, the chest. Rounds go through ballistics, so tyres, the engine block and bodies all count, and the crimes are his.
+- **Measured, time to the first tyre** on a car beside you (single runs, the target not moving itself):
+  - parked or close: about 1 s at any skill;
+  - at 12 m/s and 15 m: 0.8–1.3 s;
+  - at 12 m/s and 25 m: 6.3 s for skill 0.6–0.9, 17 s for skill 0.4.
+- GTA V's story partners disable a car in a few seconds; ours lands there at chase range.
+
+**Engine block:** rounds into a car's engine block emit `notice {kind: 'engineHit', vehicleId, damage, shooter}` for vehicles' damage model (steam, then a dead engine). Tyres were already `tyreShot`.
+
+**Rams** (`carCollision` → `ramOutcome`):
+- **PIT:** into the target's rear quarter at 10°–50° off its line, closing at 3 m/s or more, with the target doing 8 m/s or more. It spins and stalls 3 s.
+- **T-bone:** into the side, closing at 9 m/s or more. A 6 s stall.
+- **Shunt:** square from behind, closing at 6 m/s or more. No spin.
+- A takedown involving the player is a `takedown` notice, and ramming a police car is assault on an officer.
+
+**1974 pursuit:**
+- **No helicopters at any tier**, not even for a dead cop. The top tier is now four sector cars and three roadblocks; officer-down keeps its surge without the helicopter.
+- **Ramming.** On a violent case (sector-car heat and up) with the suspect driving fast, the second car's role becomes `ram` instead of tailing. The sim drives a `ram` goal once it sets `supportsRam`; until then it falls back to boxing in. Cutoff cars still run for the corners ahead, and roadblock units close them at tier 4 and up.
+
+**vs GTA V / VI / RDR2:**
+- **Drive-by seats:** GTA V limits drive-bys by seat the same way; RDR2 has wagon-seat shooting.
+- **Partner shooting:** GTA V's story chases put the partner on the gun, as ours does. Ours aims for tyres, so a chase can end with the car stopped, not just with a body count.
+- **No helicopters** is the period, and it moves the escalation onto the street: more radio cars, closed corners and rams. GTA V's PIT is the model for the ram.
+
+**Asks out:**
+- **Vehicles:** apply `engineHit` and `tyreShot`; report car-on-car contacts to `g.carCollision` (contact zone on the target, closing speed, heading difference, target speed).
+- **Sim:** a `ram` goal (set `supportsRam`).
+- **Engine:** the passenger seat in `setContext({vehicle: {…, seat}})`; story chases call `setGunner` and `gunnerTarget`.
+
 ## Decisions (and why)
 
 - **No child characters anywhere** (user rule, relayed by oversight 2026-11-27). None exist or spawn: no sim ped, no stand-in ped, no content. Gameplay keeps a `child` guard purely as a safety net (dead code by design): a ped flagged `child` would get no hitbox, no melee, no impact damage, no body and no witness role. `bodies.test.ts` asserts no spawned ped is flagged `child`, and that the guard holds.

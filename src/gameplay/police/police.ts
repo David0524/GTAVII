@@ -99,12 +99,13 @@ const THINK = 0.2;
 export function tierOf(effHeat: number) { let t = 0; for (const h of TIER_HEAT) if (effHeat >= h) t++; return t; }
 export function needs(tier: number, officerDown = false): Partial<Record<UnitKind, number>> {
   const n: Partial<Record<UnitKind, number>> = {};
-  if (officerDown) return { foot: 2, radio_car: 2, sector_car: 4, plainclothes: 2, roadblock: 4, helicopter: 1 }; // the officer-down surge
+  // no helicopters (oversight 2026-12-02: 1974 street pursuits are radio cars, roadblocks and rams)
+  if (officerDown) return { foot: 2, radio_car: 2, sector_car: 4, plainclothes: 2, roadblock: 4 }; // the officer-down surge
   if (tier >= 1) n.foot = 1;
   if (tier >= 2) n.radio_car = 1;
   if (tier >= 3) n.sector_car = 2;
   if (tier >= 4) { n.plainclothes = 1; n.roadblock = 2; }
-  if (tier >= 5) n.helicopter = 1;
+  if (tier >= 5) { n.sector_car = 4; n.roadblock = 3; } // the top tier: more cars and corners closed, not a helicopter
   return n;
 }
 /** Cents a corrupt cop expects to look the other way at a given heat. */

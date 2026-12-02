@@ -145,3 +145,21 @@ export class Cars extends Emitter<TheftEvents> {
   serialize() { return [...this.cars.values()].filter((c) => c.owner !== 'npc' || c.stolenBy).map((c) => ({ ...c, trunk: [...c.trunk] })); }
   deserialize(d: ReturnType<Cars['serialize']>) { for (const c of d ?? []) this.cars.set(c.id, { ...c, trunk: new Map(c.trunk) }); }
 }
+
+/**
+ * A car hitting a car (vehicles reports the contact; gameplay says what it was). GTA V's PIT is the reference:
+ *  - pit:   into the target's rear quarter at 10°–50° off its line, closing ≥ 3 m/s, the target doing ≥ 8 m/s: it spins
+ *           and stalls a few seconds (the 1974 police manoeuvre, and the player's);
+ *  - tbone: into its side, closing ≥ 9 m/s: heavy damage, it may not drive on;
+ *  - shunt: square from behind, closing ≥ 6 m/s: a shove, no spin.
+ * `contact` is where on the TARGET the hit landed; `angleDeg` the difference between the two headings.
+ */
+export const RAM = { pitMin: 3, pitTargetMin: 8, pitAngle: [10, 50], tbone: 9, shunt: 6, pitStall: 3, tboneStall: 6 } as const;
+export type RamKind = 'pit' | 'tbone' | 'shunt';
+export function ramOutcome(o: { contact: 'rear_quarter' | 'rear' | 'side' | 'front'; closing: number; angleDeg: number; targetSpeed: number }): { kind: RamKind; stallSec: number } | null {
+  const a = Math.abs(o.angleDeg);
+  if (o.contact === 'rear_quarter' && o.closing >= RAM.pitMin && o.targetSpeed >= RAM.pitTargetMin && a >= RAM.pitAngle[0] && a <= RAM.pitAngle[1]) return { kind: 'pit', stallSec: RAM.pitStall };
+  if (o.contact === 'side' && o.closing >= RAM.tbone) return { kind: 'tbone', stallSec: RAM.tboneStall };
+  if ((o.contact === 'rear' || o.contact === 'rear_quarter') && o.closing >= RAM.shunt) return { kind: 'shunt', stallSec: 0 };
+  return null;
+}
