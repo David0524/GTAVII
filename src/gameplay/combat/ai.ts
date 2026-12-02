@@ -26,6 +26,8 @@ import { Gun } from './weapons';
  * death by default.
  */
 export type Faction = 'gang' | 'hood' | 'corrupt_cop' | 'police' | 'muscle';
+/** in the open: fire from up to this share of the gun's range; without the token, hold at HOLD_DIST metres */
+export const OPEN_FIRE_RANGE = 0.7, HOLD_DIST = 9;
 export type AiState = 'idle' | 'alert' | 'moveToCover' | 'inCover' | 'peek' | 'suppress' | 'flank' | 'advance' | 'charge' | 'melee' | 'retreat' | 'surrender' | 'flee' | 'down' | 'dead' | 'follow';
 export type Bark = 'spotted' | 'reloading' | 'flanking' | 'cover_me' | 'man_down' | 'behind_cover' | 'surrender' | 'run' | 'lost_him' | 'charge' | 'hit' | 'cease' | 'police';
 
@@ -246,12 +248,16 @@ export class CombatAI extends Emitter<AiEvents> {
       return;
     }
     // reload in cover
-    if (a.gun && a.gun.empty && a.ammo > 0 && !a.gun.reloading) { a.gun.startReload(a.ammo); this.bark(a, 'reloading', 4); a.firing = false; if (st === 'peek') this.setState(a, 'inCover'); }
+    if (a.gun && a.gun.empty && a.ammo > 0 && !a.gun.reloading) { a.gun.startReload(a.ammo); this.bark(a, 'reloading', 4); a.firing = false; if (st === 'peek') this.setState(a, a.cover ? 'inCover' : 'alert'); }
 
     switch (st) {
       case 'alert': case 'advance': case 'follow': {
         const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: dist > 22 ? 'toward' : 'near', maxDist: 16 });
         if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'moveToCover'); }
+        // no cover in reach (an open avenue): a gunman with the token stands and shoots; the rest hold at arm's length
+        // rather than walking into a fistfight with a gun in hand (measured: before this, nobody fired in the open)
+        else if (sees && a.token && a.gun && dist <= a.gun.def.range * OPEN_FIRE_RANGE) { a.goal = null; this.setState(a, 'peek'); a.burst = a.gun.def.auto ? this.rng.int(3, 6) : this.rng.int(1, 3); }
+        else if (sees && dist < HOLD_DIST) { a.goal = null; if (st !== 'alert') this.setState(a, 'alert'); }
         else if (st !== 'advance') { a.goal = a.lastKnown; this.setState(a, 'advance'); }
         break;
       }

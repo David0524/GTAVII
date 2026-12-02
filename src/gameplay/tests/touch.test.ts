@@ -202,3 +202,18 @@ test('touch combat: cover lives on its own button, so the context button does no
   r.g.setContext({ device: 'mouse' });
   assert.equal(r.g.contextAction()?.kind, 'leaveCover');
 });
+
+test('touch: a jammed gun stops auto-firing and Reload racks it clear', () => {
+  const r = touchRig();
+  r.g.equip('weapon.service');
+  r.g.spawnCombatant({ id: 'e', faction: 'hood', squad: 's', pos: [0, 0, -12], weapon: null, hp: 100 });
+  r.g.setContext({ fireMode: 'auto' } as any); r.g.setAiming(true); r.g.lockOn();
+  const gs = r.g.gunState()!; gs.jammed = true;
+  const shots: any[] = []; r.g.on('shot', (e: any) => shots.push(e));
+  r.step(1);
+  assert.equal(shots.length, 0, 'no dry clicks on a jammed gun');
+  r.g.reload();
+  r.step(3);
+  assert.equal(gs.jammed, false, 'Reload cleared it');
+  assert.ok(shots.some((s) => !s.jammed), 'and auto-fire resumed');
+});

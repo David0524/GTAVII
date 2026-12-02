@@ -23,7 +23,7 @@ import { Phones } from './items/phone';
 import { Props, type PropType } from './props/props';
 import { MeleeSystem, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
-import { Aim, type AimTarget, type AssistLevel, type Limb } from './combat/aim';
+import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor } from './combat/aim';
 import { CombatAI, type Faction, type CombatTarget } from './combat/ai';
 import { Gun, NEUTRAL_MODS, type ShooterMods, type ShotRay } from './combat/weapons';
 import { humanoidHitbox, resolveShots, type ActorHitbox, type ShotResult, type TyreShape } from './combat/ballistics';
@@ -394,12 +394,14 @@ export class Gameplay {
   cycleWeapon(dir: 1 | -1) { if (!this.player) return; const ws = this.inv.weapons(this.player.lead); const i = ws.indexOf(this.pc.weapon); this.equip(ws[(i + dir + ws.length) % ws.length]); }
   setAiming(on: boolean) { if (on && !this.canMove('aim').ok) return; this.pc.aiming = on; if (!on && this.pc.device !== 'touch') this.aimer.release(); if (on && this.pc.cover) this.pc.peek = true; if (!on) this.pc.peek = false; }
   setFiring(on: boolean) { this.pc.firing = on && this.canMove('fire').ok; }
-  reload() { const g = this.currentGun(); if (g && this.player) g.startReload(this.inv.reserve(this.player.lead, g.def.id), this.mods()); }
+  /** Reload, or with a jammed gun, rack it clear (the one button a touch player has for both). */
+  reload() { if (this.gunState()?.jammed) { this.clearJam(); return; } const g = this.currentGun(); if (g && this.player) g.startReload(this.inv.reserve(this.player.lead, g.def.id), this.mods()); }
   /** Touch lock-on. */
   /** Touch lock-on: needs no precise aim. Searches a wide cone around where the camera faces (pitch
    *  ignored), then falls back to the best visible threat anywhere in range. */
   lockOn() {
     if (!this.player) return null;
+    this.aimer.range = lockRangeFor(this.currentGun()?.def);
     const a = this.player.aim(), ts = this.aimTargets();
     const L = Math.hypot(a.dir[0], a.dir[2]);
     const flat: V3 = L > 0.05 ? [a.dir[0] / L, 0, a.dir[2] / L] : [-Math.sin(this.melee.fighters.get(this.player.id)?.yaw ?? 0), 0, -Math.cos(this.melee.fighters.get(this.player.id)?.yaw ?? 0)];
@@ -1045,7 +1047,8 @@ export class Gameplay {
     // touch auto-fire: on a locked, visible target with a gun out, it fires by itself (TOUCH_CONTROLS.md)
     if (this.pc.device === 'touch' && this.pc.fireMode === 'auto' && this.aimer.locked && this.currentGun() && !this.pc.surrendered) {
       const t = this.aimTargets().find((x) => x.id === this.aimer.locked);
-      this.pc.firing = !!t && t.visible && t.alive;
+      // a jammed gun doesn't keep clicking: it waits for Reload (which racks it clear)
+      this.pc.firing = !!t && t.visible && t.alive && !this.gunState()?.jammed && this.pc.jamClear <= 0;
     }
     // stamina and fitness
     const li = this.inv.ensure(lead);
@@ -1056,6 +1059,7 @@ export class Gameplay {
     if (this.pc.jamClear > 0) { this.pc.jamClear -= dt; if (this.pc.jamClear <= 0) { const gs = this.gunState(); if (gs) gs.jammed = false; this.emit('notice', { kind: 'jamCleared' }); } }
     const fx = this.healthSys.effects(p.id);
     const g = this.currentGun();
+    this.aimer.range = lockRangeFor(g?.def);
     if (g) {
       const ev = g.update(dt, (n) => this.inv.takeRounds(lead, g.def.id, n));
       if (ev) { this.inv.ensure(lead).loaded.set(g.def.id, g.loaded); this.emit('notice', { kind: ev === 'reloaded' ? 'reloaded' : 'round' }); }
@@ -1440,7 +1444,9 @@ export class Gameplay {
       const p = a.pos(), crouch = a.stance() === 'crouch' ? 0.66 : 1;
       const chest: V3 = [p[0], p[1] + 1.2 * crouch, p[2]];
       const vis = (() => { const d = [chest[0] - eye[0], chest[1] - eye[1], chest[2] - eye[2]] as V3, L = Math.hypot(...d); const hit = this.world.ray(eye, norm(d), L - 0.4); return !hit || hit.material === 'glass' || hit.material === 'metal_thin'; })();
-      out.push({ id: a.id, chest, head: [p[0], p[1] + 1.66 * crouch, p[2]], legs: [p[0], p[1] + 0.55 * crouch, p[2]], hostile, alive: true, visible: vis, threat: ai?.firing ? 1 : ai ? 0.5 : 0 });
+      // legs: the right thigh (0.10 m off centre, as the hitboxes are), never the gap between the legs
+      const yw = a.yaw(), rx = Math.cos(yw) * 0.1, rz = -Math.sin(yw) * 0.1;
+      out.push({ id: a.id, chest, head: [p[0], p[1] + 1.66 * crouch, p[2]], legs: [p[0] + rx, p[1] + 0.55 * crouch, p[2] + rz], hostile, alive: true, visible: vis, threat: ai?.firing ? 1 : ai ? 0.5 : 0 });
     }
     return out;
   }
