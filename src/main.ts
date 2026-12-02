@@ -40,7 +40,7 @@ import { StandInBody, type PlayerBody } from './player/StandInBody';
 import { Party } from './player/Party';
 import { SaveManager } from './save/SaveManager';
 import type { SaveData } from './save/schema';
-import { worldClock, clockLabel, tickClock, setTime } from './world/Clock';
+import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
 import { buildStreetLights, streetLightUniforms } from './world/StreetLights';
 import { Locator } from './world/Districts';
 import { settings } from './settings/Settings';
@@ -345,7 +345,7 @@ async function main() {
         if (!missions) return void setTimeout(bindMissions, 1000);
         const M = missions;
         x.g.bindTalk({ nearestTalkable: (px, pz, r) => M.nearestTalkable(px, pz, r), talk: (id) => M.talk(id) });
-        x.g.on('wasted', () => M.fail('Wasted')); x.g.on('arrested', () => M.fail('Arrested'));
+        x.g.on('wasted', () => M.fail('Wasted')); x.g.on('arrested', () => M.fail('Arrested')); // the respawn itself is below, mission or not
         // stealth objectives: detected → the objective's onSpotted (fail unless it says otherwise); a bluff is
         // offered as a choice (talk your way out / give it up) until narrative scripts bluff dialogue
         x.g.on('stealth', (e: { kind: string; resolution?: string }) => {
@@ -356,6 +356,47 @@ async function main() {
         });
       };
       bindMissions();
+      // breakable street props (gameplay request 23.6): a broken call box, payphone or hydrant disappears from the street
+      x.g.on('propBroken', (e: { id: string }) => { furniture.setBroken(e.id, true); });
+      x.g.on('money', (e: { lead: string; delta: number }) => uiEvents.emit('money', { lead: e.lead as never, delta: e.delta / 100, cash: cashOf(e.lead, 0) }));
+      x.g.on('notice', (e: { kind: string; receipt?: { shop?: string; total?: number } }) => {
+        if (e.kind === 'receipt' && e.receipt) uiEvents.emit('notify', { kind: 'toast', text: `${e.receipt.shop ?? 'Receipt'}: $${((e.receipt.total ?? 0) / 100).toFixed(2)}` });
+      });
+      if (params.get('tune') === '1') void import('./gameplay/scene/TuningPanel').then((m) => m.mountTuningPanel(x.g, (text) => uiEvents.emit('notify', { kind: 'toast', text })));
+      // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
+      type Spot = { x: number; z: number; heading?: number; name?: string };
+      const respawnAt = (p: Spot, hours: number) => {
+        if (driving?.driving) driving.tryExit();
+        player.teleport(p.x, heightAt(p.x, p.z) + SIDEWALK_H, p.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
+        if (hours > 0) advanceClock(hours * 60);
+      };
+      const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
+      x.g.on('wasted', (e: { hospital: Spot; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; checkpoint?: boolean }) => {
+        respawnAt(e.hospital, e.hoursLost);
+        const owe = e.debt ? `, ${usd(e.debt)} still owed` : e.writtenOff ? `, ${usd(e.writtenOff)} written off` : '';
+        uiEvents.emit('notify', { kind: 'toast', text: `Wasted. ${e.hospital.name ?? 'Hospital'}: bill ${usd(e.bill ?? 0)}, paid ${usd(e.paid ?? 0)}${owe}.` });
+        if (e.checkpoint) void new Promise<string>((resolve) => uiEvents.emit('choices', { prompt: 'Try the job again from the last checkpoint?', choices: [{ id: 'retry', text: 'Retry' }, { id: 'no', text: 'Not now' }], resolve }))
+          .then((c) => { if (c === 'retry') (x.g as unknown as { retryCheckpoint?(): boolean }).retryCheckpoint?.(); });
+      });
+      const custody = () => {
+        const v = (x.g as unknown as { custodyView?(): { fine: number; options: { how: string; cents: number; affordable: boolean; note: string; by?: string[] }[] } | null }).custodyView?.();
+        if (!v) return;
+        const label: Record<string, string> = { desk: 'Envelope for the desk sergeant', lawyer: 'Call a lawyer', bail: 'Someone posts bail', night: 'A night in the tank' };
+        void new Promise<string>((resolve) => uiEvents.emit('choices', {
+          prompt: `Booked. Fine ${usd(v.fine)}.`,
+          choices: v.options.map((o) => ({ id: o.how, text: `${label[o.how] ?? o.how}${o.cents ? ` (${usd(o.cents)})` : ''}`, disabled: o.affordable ? undefined : 'Not enough money', confirm: o.note })),
+          resolve,
+        })).then((how) => {
+          const o = v.options.find((q) => q.how === how);
+          const ok = (x.g as unknown as { release(how: string, by?: string): boolean }).release(how, o?.by?.[0]);
+          if (!ok) { uiEvents.emit('notify', { kind: 'toast', text: how === 'desk' ? "The sergeant won't take it." : 'Not possible.' }); custody(); }
+        });
+      };
+      x.g.on('arrested', () => custody());
+      x.g.on('released', (e: { at: Spot; hoursLost: number; finePaid?: number }) => {
+        respawnAt(e.at, e.hoursLost);
+        uiEvents.emit('notify', { kind: 'toast', text: `Released at ${e.at.name ?? 'the precinct'}${e.finePaid ? `, fine ${usd(e.finePaid)}` : ''}.` });
+      });
       // police dispatch scanner (audio 14): audio voices gameplay's radio/police events; radio text uses audio's
       // place names (the rendered vocabulary); dispatch lines show as subtitles
       const bindDispatch = () => {
@@ -495,7 +536,7 @@ async function main() {
     clock: () => ({ date: worldClock.date, minutes: worldClock.minutes, weather: worldClock.weather }),
     party: () => [...party.leads.values()].map((l) => ({ id: l.id, name: l.displayName, short: l.displayName, tagline: LEAD_STYLE[l.id]?.tagline ?? '', colour: LEAD_STYLE[l.id]?.colour ?? '#c79a3c', cash: l.money, where: l.id === party.activeId ? loc.crossing : 'Elsewhere in the city', available: true })).map((v) => ({ ...v, cash: cashOf(v.id, v.cash) })),
     health: () => gp?.health() ?? { hp: 100, max: 100, injuries: [], stamina: 1, staminaMax: 1, heatExhaustion: 0 },
-    inventory: (lead = party.activeId) => { const l = party.leads.get(lead) ?? party.active; return { lead: l.id, cash: cashOf(l.id, l.money), savings: gp ? gp.g.inv.ensure(l.id).savings / 100 : 0, outfit: { name: 'Everyday clothes', hides: 'jacket', description: '' }, items: [] }; },
+    inventory: (lead = party.activeId) => { const l = party.leads.get(lead) ?? party.active; return { lead: l.id, cash: cashOf(l.id, l.money), savings: gp ? gp.g.inv.ensure(l.id).savings / 100 : 0, outfit: { name: 'Everyday clothes', hides: 'jacket', description: '' }, items: gp ? (gp.g.inv.of(l.id) as { items: { id: string; qty: number }[] }).items.map((it) => { const g = gp!.g as unknown as { reg: { items: Map<string, { name: string; kind: string }> }; displayName(id: string, f?: string): string }; const d = g.reg.items.get(it.id); return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, state: 'hidden' as const }; }) : [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
     // shops on gameplay (bc6518e): clothing store, pistol permit, garage (UI 31bcb94b); gameplay owns the rules
     get clothing() {
@@ -517,7 +558,19 @@ async function main() {
     stealth: () => (gp?.g as unknown as { stealthView?(): ReturnType<NonNullable<UiHost['stealth']>> } | undefined)?.stealthView?.() ?? null,
     objective: () => objective,
     location: () => loc,
-    shop: () => null, newspaper: () => null, businesses: () => [], completion: () => [], achievements: () => [],
+    shop: (id) => {
+      const g = gp?.g as unknown as { reg: { shops: Map<string, { id: string; name: string; kind: string; stock: { item: string; qty: number }[]; hours?: [string, string] }>; items: Map<string, { name: string; kind: string }> }; shops: { price(s: string, i: string): number | null }; displayName(id: string, f?: string): string } | undefined;
+      const d = g?.reg.shops.get(id); if (!g || !d) return null;
+      const kindMap: Record<string, string> = { clothing: 'clothes', pharmacy: 'hardware' };
+      const itemKind: Record<string, string> = { consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' };
+      const items = d.stock.map((st) => {
+        const it = g.reg.items.get(st.item), price = g.shops.price(id, st.item);
+        return it && price !== null ? { id: st.item, name: g.displayName(st.item, it.name), price: price / 100, kind: (itemKind[it.kind] ?? it.kind) as never, size: 'pocket' as const, stock: st.qty < 0 ? undefined : st.qty } : null;
+      }).filter((x): x is NonNullable<typeof x> => !!x);
+      const open = !d.hours || ((m: number, [a, b]: [string, string]) => { const t = (h: string) => { const [hh, mm] = h.split(':').map(Number); return hh * 60 + (mm || 0); }; return t(a) <= t(b) ? m >= t(a) && m < t(b) : m >= t(a) || m < t(b); })(worldClock.minutes, d.hours);
+      return { id, name: d.name, kind: (kindMap[d.kind] ?? d.kind) as never, keeper: '', greeting: '', items, open };
+    },
+    newspaper: () => null, businesses: () => [], completion: () => [], achievements: () => [],
     stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }],
     act: (a) => {
       if (a.kind === 'switchLead') {
@@ -525,6 +578,12 @@ async function main() {
         const t = party.active.at; player.teleport(t.x, t.y, t.z, t.heading); placeAt(); spawnLeadBody(); uiEvents.emit('lead', { id: a.lead }); return { ok: true };
       }
       if (a.kind === 'waypoint') return { ok: true };
+      if ((a.kind === 'buy' || a.kind === 'sell') && gp) {
+        const sh = (gp.g as unknown as { shops: { buy(l: string, s: string, i: string, q?: number): unknown; sell(l: string, s: string, i: string, q?: number): unknown } }).shops;
+        const r = a.kind === 'buy' ? sh.buy(party.activeId, a.shop, a.item, a.qty ?? 1) : sh.sell(party.activeId, a.shop, a.item, a.qty ?? 1);
+        const ok = r === true || r === 'ok' || (typeof r === 'object' && r !== null && (r as { ok?: boolean }).ok !== false);
+        return ok ? { ok: true } : { ok: false, text: typeof r === 'string' ? r : (r as { reason?: string } | null)?.reason ?? 'Not possible' };
+      }
       return { ok: false, text: 'Not in the game yet' };
     },
     on: (k, cb) => uiEvents.on(k, cb),
@@ -630,6 +689,7 @@ async function main() {
       if (e === 'doors') { elevHum?.stop(); elevHum = a.loop?.('elevator.ride', at) ?? null; } else if (e === 'ding') { elevHum?.stop(); elevHum = null; }
     },
   });
+  let meleeHeld = 0, meleeHeavyDone = false;
   let elevFrozen = false, elevT = 0, elevHum: { stop(): void } | null = null;
   const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
@@ -699,7 +759,19 @@ async function main() {
       // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
       let aimingNow = false;
       if (gp && playing && !frozen && !elevFrozen && !inCar) {
-        aimingNow = gp.combat({ aim: input.isHeld('aim'), fire: input.isHeld('fire'), reload: input.pressed('reload'), melee: input.pressed('melee'), cover: input.pressed('cover'), lock: input.pressed('lock'), move: [input.move.x, input.move.y] });
+        // melee: a tap throws a light hit on release; holding 0.35 s throws one heavy (the finisher's slam)
+        let melee: boolean | 'heavy' = false;
+        if (input.isHeld('melee')) { meleeHeld += dt; if (meleeHeld >= 0.35 && !meleeHeavyDone) { melee = 'heavy'; meleeHeavyDone = true; } }
+        else { if (meleeHeld > 0 && !meleeHeavyDone) melee = true; meleeHeld = 0; meleeHeavyDone = false; }
+        aimingNow = gp.combat({ aim: input.isHeld('aim'), fire: input.isHeld('fire'), reload: input.pressed('reload'), melee, cover: input.pressed('cover'), lock: input.pressed('lock'), move: [input.move.x, input.move.y], dt });
+        // cover-to-cover dash: run along the ground to the target at sprint pace; a wall in the way cancels it
+        const D = gp.dash;
+        if (D) {
+          const dx = D.x - player.pos.x, dz = D.z - player.pos.z, d = Math.hypot(dx, dz), step = Math.min(d, 6.5 * dt);
+          if (d < 0.6) gp.dashArrived();
+          else if (physics.ray(player.pos.x, player.pos.y + 0.9, player.pos.z, dx / d, 0, dz / d, step + 0.3, player.collider) !== null) gp.dash = null;
+          else { const h = Math.atan2(-dx, -dz), nx = player.pos.x + dx / d * step, nz = player.pos.z + dz / d * step; player.teleport(nx, heightAt(nx, nz) + SIDEWALK_H, nz, h); }
+        }
         if (aimingNow) player.heading = orbit.yaw;
       }
       // the body shows it (characters f6cd2ec): the gun gameplay has equipped in hand, upper-body aim with the
