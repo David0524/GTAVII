@@ -46,6 +46,7 @@ import { TICKET, TICKET_MAJOR, Ownership } from './cars/ownership';
 import { Stats } from './meta/stats';
 import { Stealth } from './stealth/stealth';
 import { Book } from './economy/book';
+import { Pool } from './arcade/pool';
 import { Tells, type TellSubject } from './economy/tells';
 import { startRace, stepRace, type RaceState } from './missions/race';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
@@ -1777,6 +1778,35 @@ export class Gameplay {
       const hit = this.world.ray(eye, [d[0] / L, d[1] / L, d[2] / L], L - 0.3);
       return !hit || hit.material === 'glass';
     }, (id) => { const a = this.actors.get(id); if (!a) return null; const q = a.pos(); return { x: q[0], z: q[2], yaw: a.yaw() }; });
+  }
+  // ---- Corner Pocket (arcade/pool.ts): eight-ball against a rated opponent, optionally with money on it
+  pool: { game: Pool; market: string | null } | null = null;
+  /** Rack up against an opponent (rating 0–100); with `stake`, a side bet at even money settles on the result. */
+  startPool(o: { opponent?: string; rating: number; stake?: number; market?: string }) {
+    if (!this.player) return null;
+    const game = new Pool(this.rng, 50, o.rating);
+    let market: string | null = null;
+    if (o.stake) {
+      market = o.market ?? `pool:${Math.round(this.time * 1000)}`;
+      this.book.openStreet(market, `Eight-ball against ${o.opponent ?? 'the house'}`, [{ id: 'player', name: 'You', odds: 2 }, { id: 'opponent', name: o.opponent ?? 'Him', odds: 2 }], o.stake);
+      if (!this.placeBet(market, 'player', o.stake)) { this.book.markets.delete(market); return null; }
+    }
+    this.pool = { game, market };
+    return this.poolView();
+  }
+  poolView() { const p = this.pool; if (!p) return null; const g = p.game; return { balls: g.balls.map((b) => ({ ...b })), turn: g.turn, group: g.playerGroup, over: g.over, options: g.turn === 'player' ? g.options('player').slice(0, 6) : [], events: g.events.slice(-6) }; }
+  /** Your shot: a ball, a pocket, the meter (1 = sweet spot). Then the opponent plays until it's your turn again. */
+  poolShoot(ball: number, pocket: number, timing: number) {
+    const p = this.pool; if (!p) return null;
+    const res = p.game.shoot(ball, pocket, timing); if (!res) return null;
+    for (let i = 0; i < 30 && p.game.turn === 'opponent' && !p.game.over; i++) p.game.opponentTurn();
+    if (p.game.over) this.finishPool();
+    return this.poolView();
+  }
+  private finishPool() {
+    const p = this.pool; if (!p) return;
+    if (p.market) this.settleMarket(p.market, p.game.over === 'player' ? 'player' : 'opponent');
+    this.emit('notice', { kind: 'poolOver', winner: p.game.over });
   }
   // ---- Read the Room (economy/tells.ts): tells in a scene, read by the lead's perception (Delphine's special)
   readonly tells = new Tells();

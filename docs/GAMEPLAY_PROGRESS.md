@@ -327,6 +327,16 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
 - **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
 
+### Corner Pocket: eight-ball (SIDE_AUDIT; `arcade/pool.ts`, `pool.test.ts`)
+- **Aim-assisted for touch:** pick a ball and a pocket (UI draws the ghost line; `poolView().options` lists the easiest shots with their odds), then stop the power meter (`timing` 1 = the sweet spot).
+- **Whether it drops comes from the table:** the cut angle (the cosine to the 1.4th power), the path length (e^(−d/5)), any ball blocking either leg, the meter and skill. A straight-in shot of 1.7 m is about 53% for an average player at perfect timing.
+- **Scratches** grow with the cut, a made shot and a poor meter.
+- **The opponent** (rating 0–100) takes the easiest shot he sees.
+- **Simplified rules:** the first ball potted sets the groups; clear yours, then the eight; the eight early, or scratching on it, loses.
+- **Money on it:** `startPool({rating, stake})` puts an even-money side bet in the book that settles on the result.
+- **Measured over 60 racks each:** a good player (70) with a steady meter beats a weak opponent (25) in 40+ of 60; a novice (30) with a shaky meter loses to a shark (85) in 40+ of 60.
+- **vs GTA V / VI / RDR2:** GTA V has no pool (darts, golf and tennis). RDR2's poker and dominoes are full card and tile games. Ours is a light, honest eight-ball whose odds you can read, made for a phone and a bet.
+
 ### Read the Room (SIDE_AUDIT: Corner Pocket, Three-Card Monte, Buyers' Banquet; `economy/tells.ts`, `tells.test.ts`)
 - **Scenes:** `beginRoom(scene, subjects)`. Each subject has tells from obvious (0) to very subtle (1), and optionally `truth` (the cop, the saboteur, the sandbagger).
 - **Inspect:** `inspect(scene, id)` (a tap) shows what this lead can make out: tells up to their reach.
