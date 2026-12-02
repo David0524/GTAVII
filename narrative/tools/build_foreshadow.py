@@ -50,7 +50,7 @@ F = {
  "old_beat": [("bark", "Station house steps", None, "audio", "Kearney's asking about Arce again. Says he still owes him.")],
  "club_crisis": [("bark", "Rita's bar", None, "audio", "Del's got three emergencies and one pair of shoes. Somebody help that woman.")],
  "practice_chair": [("sign", "Barber shop window, 8th Ave", "'CHAIR FOR RENT · AFTER HOURS · ASK SAL'", "interiors", None)],
- "rent_day": [("prop", "The Corwin, 3rd-floor corridor and stairs (Nick owns it by Act 2)", "A rent notice under every door, and one torn in half on the stairs", "interiors", None)],
+ "rent_day": [("prop", "The Corwin, 3rd-floor corridor and stairs (Nick owns it by Act 2)", "A rent notice under every door, and one on the stair landing with a corner torn off", "interiors", None)],
  "buyers_banquet": [("sign", "Hotel Pennsylvania lobby easel", "'WELCOME FURRIERS' BUYERS' DINNER · GRAND BALLROOM'", "interiors", None)],
  "insomnia_drives": [("bark", "Nick's doorman", None, "audio", "Mr. Varelas went out again at two. Took the car. No tie.")],
  "projectionist": [("prop", "Velvet Moon lobby", "A film can with a torn label: 'REEL 4 OF 12'", "interiors", None)],
