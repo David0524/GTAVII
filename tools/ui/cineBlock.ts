@@ -107,7 +107,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const O = (extra: Record<string, unknown> = {}) => ({ ...actor(odessa, window, 'Sitting_Idle_Loop', null), ...extra });
     const midPO: XZ = [(prentiss.at[0] + odessa.at[0]) / 2, (prentiss.at[1] + odessa.at[1]) / 2];
     return {
-      anchor: { x: teddy.at[0], z: teddy.at[1] },
+      interior: 'interior.corwin_lobby', anchor: { x: teddy.at[0], z: teddy.at[1] },
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, prentiss: { cast: 'char.vic_prentiss', height: 1.8 }, odessa: { cast: 'char.odessa_reyes', height: 1.62, after: 'ambient' } },
       shots: {
         // from behind the desk glass: the street door swings and Prentiss backs in with the bakery box
@@ -143,7 +143,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const H = (extra: Record<string, unknown> = {}) => actor(hollis, teddy, 'Sitting_Talking_Loop', 'teddy', extra);
     const Tm = (m: Mark, toward: Mark, extra: Record<string, unknown> = {}) => actor(m, toward, 'idle_relaxed', 'hollis', extra);
     return {
-      anchor: { x: hollis.at[0], z: hollis.at[1] },
+      interior: 'interior.corwin_lobby', anchor: { x: hollis.at[0], z: hollis.at[1] },
       cast: { hollis: { cast: 'char.walter_hollis', height: 1.72, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // from the doorway: bed, the seaman's chest, postcards round the mirror; Hollis with the radio on his knee

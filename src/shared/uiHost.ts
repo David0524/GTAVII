@@ -226,6 +226,9 @@ export interface UiHost {
   missionMarkers?(): { id: string; title: string; x: number; z: number; window?: [string, string]; lead?: string; blurb?: string }[];
   on<K extends keyof UiEvents>(k: K, cb: (e: UiEvents[K]) => void): () => void;
   camera?: CameraHost;
+  /** A cutscene's interior: build it (resolves when resident) and stream interiors around the cutscene camera until
+   *  called with null. Scenes without one leave interiors streaming around the player. */
+  cutsceneInterior?(id: string | null): Promise<void>;
   /** gameplay custodyView() / release(how, by): false = refused (the desk sergeant kept his hands off the envelope). */
   custody?: { view(): CustodyView | null; release(how: CustodyRelease, by?: string): boolean };
   /** gameplay retryCheckpoint(): the hospital card's Retry inside a mission. */
