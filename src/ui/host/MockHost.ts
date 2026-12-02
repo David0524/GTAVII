@@ -379,6 +379,28 @@ export class MockHost implements UiHost {
   touchMode: import('../../shared/uiHost').TouchMode = 'foot';
   /** lab ?combat=1: a stealth view to show (null = none). */
   stealthState: import('../../shared/uiHost').StealthView | null = null;
+
+  /** Lab clothing store: a Garment Center tailor with off-the-rail and tailored pieces. */
+  private worn = new Set<string>(['c.sportcoat|tan']);
+  clothing = {
+    view: (shop: string) => ({ id: shop, name: 'Abe Feld · Tailor & Outfitter', keeper: 'Abe Feld', pieces: [
+      { id: 'c.sportcoat', name: 'Single-breasted sport coat', slot: 'outer' as const, tier: 'Good', price: 64, days: 0, colours: ['tan', 'navy', 'brown', 'plaid'].map((c) => ({ colour: c, owned: this.worn.has(`c.sportcoat|${c}`) })) },
+      { id: 'c.trench', name: 'Trench coat, belted', slot: 'outer' as const, tier: 'Good', price: 72, days: 0, colours: ['camel', 'olive', 'black'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.leather', name: 'Leather car coat', slot: 'outer' as const, tier: 'Fine', price: 140, days: 0, colours: ['brown', 'black'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.windbreaker', name: 'Nylon windbreaker', slot: 'outer' as const, tier: 'Plain', price: 14, days: 0, colours: ['navy', 'rust', 'mustard'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.suit3', name: 'Three-piece suit, wide lapel', slot: 'full' as const, tier: 'Fine', price: 185, days: 3, colours: ['charcoal', 'brown', 'navy'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.leisure', name: 'Leisure suit', slot: 'full' as const, tier: 'Good', price: 68, days: 0, colours: ['powder blue', 'tan', 'bottle green'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.oxford', name: 'Oxford shirt', slot: 'top' as const, tier: 'Plain', price: 9, days: 0, colours: ['white', 'powder blue'].map((c) => ({ colour: c, owned: true })) },
+      { id: 'c.fedora', name: 'Felt fedora', slot: 'hat' as const, tier: 'Good', price: 22, days: 0, fits: true, colours: ['grey', 'brown', 'black'].map((c) => ({ colour: c, owned: false })) },
+    ], tailoring: [{ name: 'Three-piece suit, charcoal', ready: false, readyLabel: 'Thursday' }] }),
+    preview: (choice: { piece: string; colour: string }[]) => {
+      const p = choice[0]?.piece ?? '';
+      return p === 'c.leather' ? ['money', 'trouble', 'wise guy'] : p === 'c.trench' ? ['cop', 'out of season'] : p === 'c.suit3' ? ['lawyer', 'church on Sunday'] : p === 'c.leisure' ? ['Saturday night', 'loud'] : ['working man', 'nobody'];
+    },
+    buy: (_shop: string, piece: string, colour: string) => { if (piece === 'c.suit3') return 'ordered'; this.worn.add(`${piece}|${colour}`); return 'owned'; },
+    wear: () => {},
+    collect: () => {},
+  };
   stealth() { return this.stealthState; }
   /** lab ?ctx=greet: the greet/antagonize context (alt verb on hold). */
   greet = false;
