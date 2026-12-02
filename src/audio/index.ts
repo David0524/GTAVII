@@ -23,6 +23,7 @@ import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio } from './w
 import { VehicleAudio, type AttachedVehicle, type SimLike } from './vehicles/vehicles';
 import { Footsteps } from './world/footsteps';
 import { Dispatch } from './world/dispatch';
+import { Foreshadow } from './world/foreshadow';
 import { Gunfire, type GunTier, type Material, type ShotReport } from './world/gunfire';
 import { CrowdReactions } from './world/crowdReactions';
 import { Vendors, type VendorHandle, type VendorType } from './world/vendors';
@@ -60,6 +61,8 @@ export class AudioSystem {
   private crowd!: CrowdReactions;
   private gunfire: Gunfire | null = null;
   private dispatch!: Dispatch;
+  private foreshadow!: Foreshadow;
+  private streetList: StreetRec[] = [];
   private sim: SimLike | null = null;
   private power = new Map<string, Power>();
   private canyonT = 0; private preloadT = 0;
@@ -119,6 +122,8 @@ export class AudioSystem {
     this.vendors = new Vendors(env, (pool, context, at, emotions) => dlg.barkFrom(pool, context, at, `npc.${pool}`, true, emotions));
     this.crowd = new CrowdReactions(env, () => this.footsteps, (pool, context, at, emotions) => dlg.barkFrom(pool, context, at, `npc.${pool}`, true, emotions), this.baseUrl); this.crowd.contentEnabled = this.useContent;
     this.dispatch = new Dispatch(env, this.voiceLib, (e) => env.emit('dispatch', e), () => this.ambience?.triggerSiren(), (x, z) => this.placeName(x, z), this.baseUrl); this.dispatch.contentEnabled = this.useContent;
+    this.foreshadow = new Foreshadow(env, () => this.streetList, () => this.geo.intersections, (t) => this.vendors.positions(t), (context, at) => dlg.barkFrom('foreshadow', context, at, 'npc.foreshadow', true), this.baseUrl);
+    this.foreshadow.contentEnabled = this.useContent;
     this.radio = { setStation: (id) => radio.setStation(id), get stations() { return radio.stations.map((s) => ({ id: s.id, name: s.name })); }, system: radio };
     this.dialogue = { play: (s, l, at, o) => dlg.play(s, l, at, o), on: (t, cb) => dlg.on(t, cb), overhear: (o) => dlg.overhear(o), registerScript: (s) => dlg.registerScript(s), bark: (t, at, sp, sub) => dlg.bark(t, at, sp, sub), system: dlg };
   }
@@ -142,9 +147,9 @@ export class AudioSystem {
     // Pre-warm the HRTF database (Chrome loads it on the first HRTF panner: ~15 ms we don't want mid-game).
     if (this.quality.hrtf > 0) { const pn = this.runtime.ctx.createPanner(); pn.panningModel = 'HRTF'; pn.disconnect(); }
     await loadTerrain(data + 'terrain.bin'); // ground heights for emitters and events (no-op when terrain is off)
-    this.geo.build(chunks, streets!);
+    this.geo.build(chunks, streets!); this.streetList = streets!;
     this.env.map = new CityMap(streets!);
-    await this.voiceLib?.init(this.useContent); await this.dispatch.loadContent();
+    await this.voiceLib?.init(this.useContent); await this.dispatch.loadContent(); await this.foreshadow.load(); this.foreshadow.groundAt = heightAt;
     // Narrative radio content if the engine serves content/ (else the PLACEHOLDER stations stay).
     if (!this.customStations) {
       try { const r = await fetch(this.baseUrl + 'content/radio.json'); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const defs = stationsFromNarrative(await r.json()); if (defs.length) this.radio.system.setStations(defs); } } catch { /* no content */ }
@@ -194,7 +199,7 @@ export class AudioSystem {
     this.radio.system.update(dt); lap('radio');
     this.ambience?.update(dt); lap('ambience');
     this.vehicles.update(dt); lap('vehicles');
-    this.footsteps?.update(dt, this.sim ? this.sim.peds : null); this.roomTone?.update(dt); this.vendors.update(dt); this.dispatch.update(); lap('footsteps');
+    this.footsteps?.update(dt, this.sim ? this.sim.peds : null); this.roomTone?.update(dt); this.vendors.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
     this.vm.update(listener, dt); lap('voices');
     const ms = performance.now() - t0;
     this.timing.updateMs = ms; this.timing.updateMaxMs = Math.max(this.timing.updateMaxMs, ms); this.timing.frames++; this.timing.sumMs += ms;
@@ -297,6 +302,8 @@ export class AudioSystem {
   bindGameplay(gp: { on(type: string, cb: (e: any) => void): void }) { this.dispatch.bindGameplay(gp); }
   dispatchSay(text: string, o: { voice?: 'central' | 'car'; urgent?: boolean; car?: number } = {}) { this.dispatch.say(text, o); }
   officerDown(at: [number, number]) { this.dispatch.officerDown(at); }
+  /** Side-quest state for environmental foreshadowing (content/foreshadow.json): 'before' (default), 'discovered', 'after'. */
+  questState(id: string, state: 'before' | 'discovered' | 'after') { this.foreshadow.questState(id, state); }
   /** Heat tier 0-5 (gameplay's tierOf) if gameplay sends it explicitly; otherwise read from reportFiled. */
   setHeat(tier: number) { this.dispatch.setHeat(tier); }
   /**
@@ -322,7 +329,9 @@ export class AudioSystem {
    */
   foley(action: 'vault' | 'climb' | 'land' | 'roll' | 'ragdoll' | 'cloth' | 'fence', at: Vec3, intensity = 0.7) {
     const fam = action === 'fence' ? 'fence.rattle' : `foley.${action}`; const k = Math.max(0, Math.min(1, intensity));
-    this.oneShot(fam, { category: action === 'ragdoll' ? 'impact' : 'footstep', at, gain: 0.35 + 0.65 * k, rate: 1.06 - 0.12 * k, priority: 7 });
+    // The fence rattle is the whole panel shaking: louder than a step, but measured to sit ~7 dB over the loudest surface (footstep-check).
+    const trim = action === 'fence' ? 0.18 : action === 'climb' ? 0.5 : 1;
+    this.oneShot(fam, { category: action === 'ragdoll' ? 'impact' : 'footstep', at, gain: (0.35 + 0.65 * k) * trim, rate: 1.06 - 0.12 * k, priority: 7 });
   }
 
   /** Engine events out: 'lightning' {distance, delay, near} (flash the sky), 'radioSubtitle', 'bark'. */
@@ -342,7 +351,15 @@ export class AudioSystem {
       case 'thunder': { const near = (params.near ?? 0) > 0.5; void this.bank.loadGroup('rain').then(() => this.oneShot(near ? 'thunder.near' : 'thunder.far', { category: 'weather', gain: near ? 0.42 : 0.28 })); return; }
       case 'footstep': this.footstep({ position: at ?? this.vm.listener.position, intensity: params.intensity }); return;
       // Elevators (engine Elevators.ts): 'elevator.doors' with { gate: 1 } is the Corwin's brass scissor gate.
-      case 'elevator.doors': if (params.gate) { this.play('elevator.gate', at, { ...params, gate: 0 }); return; } break;
+      case 'elevator.doors': {
+        // The engine's ride (Elevators.ts): doors close for 0.9 s, the screen fades, the player is moved, then 'ding'.
+        // Audio starts the hoist hum as the doors meet and stops it on the ding (the engine needs no extra call).
+        if (params.gate) this.oneShot('elevator.gate', { at, category: 'emitter', priority: 6 }); else if (!this.oneShot('elevator.doors', { at, category: 'emitter', priority: 6 })) void this.bank.loadGroup('interior');
+        this.elevRide?.stop(); const ride = this.elevRide = { stop: () => {} };
+        setTimeoutAudio(this.env, 0.8, () => { if (this.elevRide === ride) this.elevRide = this.loop('elevator.ride', undefined, 0.7, 'bed'); });
+        return;
+      }
+      case 'elevator.ding': this.elevRide?.stop(); this.elevRide = null; break;
     }
     if (!this.oneShot(event, { at, gain: params.gain, rate: params.rate })) {
       const g = Object.entries(GROUPS).find(([, f]) => f.includes(event))?.[0];
@@ -351,6 +368,8 @@ export class AudioSystem {
     }
   }
   private warned = new Set<string>();
+  /** The elevator ride hum while the car moves (non-positional: the player is moved during the ride). */
+  private elevRide: { stop(): void } | null = null;
 
   private oneShot(family: string, o: OneShotOpts = {}) {
     const buf = this.bank.get(family);
@@ -365,11 +384,11 @@ export class AudioSystem {
    * A looping sound you start and stop (e.g. 'elevator.ride' for the 1-4 s of travel). Returns a handle; stop() fades it.
    * The family's group loads on first use, so the first call may start a beat late.
    */
-  loop(family: string, at?: Vec3, gain = 1): { stop(): void } {
+  loop(family: string, at?: Vec3, gain = 1, category: Category = at ? 'emitter' : 'bed'): { stop(): void } {
     let v: ReturnType<VoiceManager['play']> | null = null, stopped = false;
     const start = () => {
       if (stopped) return; const buf = this.bank.get(family); if (!buf) return;
-      v = this.vm.play({ name: family, bus: 'sfx', category: at ? 'emitter' : 'ui', priority: 6, gain: gain * this.bank.gainOf(family), at, occlude: !!at, loop: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
+      v = this.vm.play({ name: family, bus: 'sfx', category, priority: 6, gain: gain * this.bank.gainOf(family), at, occlude: !!at, loop: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
     };
     if (this.bank.has(family)) start(); else { const g = Object.entries(GROUPS).find(([, f]) => f.includes(family))?.[0]; if (g) void this.bank.loadGroup(g).then(start); }
     return { stop: () => { stopped = true; v?.stop(0.25); } };
@@ -384,7 +403,7 @@ export class AudioSystem {
   get stats() {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 },
-      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, vehicles: this.vehicles?.stats, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
+      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, vehicles: this.vehicles?.stats, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
       dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };

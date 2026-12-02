@@ -69,4 +69,7 @@ export const SCENARIOS: Scenario[] = [
       { t: 44, play: 'sim:roadRage', offset: [3, 31], params: { act: 4 } }, { t: 50, play: 'sim:incidentAct', offset: [3, 30], params: { act: 6 } },
       { t: 56, play: 'sim:incidentAct', offset: [6, 30], params: { act: 8 } }, { t: 56.5, play: 'sim:incidentAct', offset: [6, 34], params: { act: 8 } },
     ] },
+  { id: 'foreshadow_29th', title: 'W 29th St toward 8th Ave, Monday 6 p.m., side-quest foreshadowing', clock: { minutes: 18 * 60, date: '1974-06-24' }, weather: 'clear', traffic: 0.6, peds: 0.6, extra: true,
+    start: (m) => ({ x: m.x('8th Avenue') + 70, z: m.z(29) + 8, dx: -1, dz: 0 }), walk: 1.2,
+    events: [{ t: 30, play: 'quest:mission.side_pigeon_commodore:after' }] },
 ];

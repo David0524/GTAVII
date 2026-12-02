@@ -218,6 +218,37 @@ Self-made (baked synthesis, logged in AUDIO_SOURCES.md), preloaded as group `mov
 - Check: `npx tsx tools/audio/foley-check.ts` (no NaN, peaks in range) writes `shots/audio/movement_foley.ogg`.
 - Honest note: synthesised foley is credible for metal, stone and gravel; cloth and body thuds are the
   weakest (they read as "filtered noise" up close).
+- **Measured by surface (2026-12-02; `npx tsx tools/audio/footstep-check.ts`):** each surface's steps are played through `AudioSystem.footstep`, exactly as the characters' events arrive (player, 1 m, 2 steps/s, quiet street, only foley audible). The check reports per-footfall level (loudest 50 ms), spectral centroid, ring time and octave profile.
+  - **Pass rules:**
+    - every pair of surfaces ≥ 3 dB RMS apart in octave profile, so none read the same;
+    - per-footfall level spread ≤ 10 dB;
+    - the chain-link climb 3–10 dB over the loudest step.
+  - **The first run failed, and the fixes were real:**
+    - subway tile and granite kerb were 0.8 dB apart, i.e. the same sound;
+    - steps spanned 26 dB, because peak-normalising made clicky surfaces far quieter than ringing ones;
+    - fire-escape steel and stoop stone were bass-heavy thumps;
+    - the fence climb was 17 dB over everything.
+
+    Steps are now levelled by energy (`stepLevel`): tile is a glazed high tick with a stairwell slap, granite a broadband stone click, stoop a solid stone click, iron a mid-range clang, gravel a mid-band crunch, and the fence/climb are trimmed. The main suite is unchanged (−16.28 / −23.04 LUFS).
+  - **Result:**
+```
+surface      what                             step dB centroid  decay   octave profile (125 Hz-16 kHz, dB re peak band)
+iron         fire-escape steel                -31.1     779 Hz   275 ms   -10  -2   0  -3  -6 -13 -21 -30
+stoop        stoop stone (brownstone steps)   -31.8     247 Hz   120 ms     0  -1  -7 -14 -19 -25 -31 -40
+subwaytile   subway stairs (tile)             -38.7    5323 Hz    60 ms   -31 -25 -19 -13  -7   0  -2 -13
+gravel       roof gravel / tar                -33.2    2825 Hz    20 ms   -14 -12 -10  -5   0  -1  -9 -17
+granite      granite kerb                     -37.8    1229 Hz    45 ms   -12  -7   0  -0  -2  -8 -15 -25
+concrete     sidewalk concrete                -35.4    1884 Hz    45 ms    -7  -4  -3  -1   0  -3  -9 -16
+rung         ladder rung                      -33.7    1295 Hz   225 ms   -19 -12  -5   0  -5 -10 -18 -28
+grating      subway grating                   -31.4     556 Hz   175 ms   -12  -4   0  -7 -13 -19 -26 -36
+climb        chain-link climb (fence + climb) -21.9    3753 Hz    20 ms    -9 -13 -10  -5  -0   0  -3 -11
+closest pair: granite vs rung, 3.8 dB RMS octave-profile distance (pass >= 3)
+per-footfall level spread 7.6 dB (pass <= 10)
+chain-link climb 9.1 dB over the loudest surface (pass 3..10: a fence rattles louder than a step, not drowning it)
+footstep check passed
+```
+  - Listening copy: `shots/audio/footsteps_by_surface.ogg`.
+  - vs GTA V / VI / RDR2: RDR2 has many recorded surfaces and shoe types with tight animation sync. We have 12 synthesised surfaces, measured distinct and level-matched, but no shoe types, and sync depends on the characters' events (request 9).
 
 ## $0 budget / free-assets licence gate (user decision relayed by oversight, 2026-11-27)
 Audio already meets it: every shipped sound is self-made, and the GPL tools (eSpeak NG WASM, ffmpeg-static)
@@ -226,10 +257,36 @@ Freesound (CC0 / CC-BY) and Sonniss GDC sounds are allowed through the gate. I'd
 is weakest (cloth and body foley, crowd close-ups, gunfire transients), reading each licence first and adding a row
 before any file lands. BBC Sound Effects is out (non-commercial).
 
+## Side-quest foreshadowing (narrative foreshadow.json fc7bdd37 + 2997168, 2026-12-02)
+`world/foreshadow.ts`: overheard `barks.foreshadow` lines near each quest's place before discovery, and the `<quest>_after` lines once it resolves.
+- **Anchors:** narrative's places are words, so `ANCHORS` maps each context to something locatable:
+  - a street (its nearest point to the listener);
+  - an avenue between two cross streets;
+  - a place from content/places.json (a corner, or mid-block on a street between two avenues; resolved against the map's intersections, then the centrelines' crossing, then their closest approach for Broadway's gap at Herald Square);
+  - live vendors of a type (newsstands, hot-dog carts, carts near Eighth Ave);
+  - the brownout.
+
+  23 of 25 contexts resolve. club_crisis (Rita's bar) and collections_marked (Calloway's parked car) have no position anywhere yet and stay silent until they get one. hill_races uses Park Ave in the E 30s as an approximation of "cab stands near Murray Hill".
+- **Rules:** within 30 m, outdoors, quest state matching. Gameplay calls `audio.questState(id, 'before' | 'discovered' | 'after')`; unknown quests count as 'before'.
+  One line per context per 5 min, one foreshadow line city-wide per 45 s, positional 2–4 m off the anchor, subtitled as overheard.
+- **Check:** `render.ts --only foreshadow_29th --content` walks W 29th St toward 8th Ave.
+  - The before-line plays; the quest turns 'after' at 30 s, and the after-line plays at 46 s (the 45 s gap).
+  - 0 misses; all places resolve except the two above.
+- **vs GTA V / VI / RDR2:** RDR2 seeds strangers and rumours through overheard conversation near their places; GTA V less so. Ours is the same idea, driven by quest state, but the lines are eSpeak and single-voice.
+
 ## Elevators (engine Elevators.ts, 2026-11-27)
 - **Calls:** `audio.play('elevator.call' | 'elevator.doors' | 'elevator.ding', at)`; `'elevator.doors'` with `{ gate: 1 }` plays the Corwin's brass scissor gate.
 - **Ride:** `audio.loop('elevator.ride', at)` returns `{stop()}` for the hoist hum during travel. `loop()` is general-purpose for any loopable family.
 - **Sounds:** all self-made, group `interior` (loaded with interiors). The ride loop seam is 0.65× the average sample step.
+- **In game:** the engine's `Elevators.ts` already calls `audio.play('elevator.call' | 'doors' | 'ding')` on the player.
+  Doors and gate are timed to its 0.9 s door phase: they meet at 0.8 s, before the fade.
+  Audio starts the hoist hum itself as the doors meet and stops it on the ding. The hum is non-positional, because the engine teleports the player during the ride. So no engine change is needed.
+  For the Corwin's brass gate, the engine can pass `{ gate: 1 }` with 'doors' (optional).
+- **Check:** `npx tsx tools/audio/elevator-check.ts` plays the engine's exact sequence (call + doors, 0.9 s, a 2 s ride, ding) through `AudioSystem.play`:
+  - silence −120 dBFS, then call/doors −19.6, ride hum −23.7, ding −14.1;
+  - after the bell, 35 dB below the hum (only the street reverb's tail).
+
+  Listening copy: `shots/audio/elevator_ride.ogg`. Honest note: I can't listen. "By ear" means this measured render plus the ogg for a person to play; the device checklist covers the real build.
 - **Check:** `foley-check.ts elevator`: 5 families, 0 bad (`shots/audio/elevator.ogg`).
 
 ## Traffic incidents (sim f9148be, 2026-11-27)
@@ -395,6 +452,10 @@ All sounds are self-made bakes, logged in AUDIO_SOURCES.md. Group `vendors` (3.2
   - ice-cream truck: an original chime motif from the roof speaker. It is not any real truck tune.
   - Pushed carts rattle on the pavement, faster with speed.
   - A knock-over plays the crash, tray clang, rolling cans and thudding produce. The cooking loops stop, and the vendor shouts a furious or angry line.
+- **Queue walla:** one shared formant-walla voice (4 talkers) sits at the busiest queue within 25 m. Customers stand on the sidewalk side of the cart.
+  Its density and level follow the queue length: the sim's `vendorViews.queue`, or recent sales for handle-only vendors. It costs one voice and fades out when no queue is near.
+  On the vendor_corner walk it measures −33.8 LUFS, max momentary −25.3: under the cooking (−21.5) and the street (−4.8). Low p95 is 0.8 ms (was 0.7).
+  - vs GTA V / VI / RDR2: RDR2's town vendors have customers murmuring at stalls. We do the same from sim state, but the formant walla is unintelligible by design, and synthetic up close.
 - **Calls:** narrative's `barks/vendor_calls.json` (commit 664cb18 on their branch), by vendor type. They go through
   `barkFrom` (now with an emotion filter) and the build-time voices, and are subtitled as overheard.
   Within 30 m only, with at most one vendor call city-wide every 5 s so corners don't become a shouting match.

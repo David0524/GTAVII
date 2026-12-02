@@ -1,8 +1,8 @@
 # Voice files: provenance, one row per line
 
-Every file in `public/audio/voice/` is rendered by `tools/audio/voices.ts` from the narrative team's text (`content/` on `claude/sharp-maxwell-jnb6hr`) with **eSpeak NG 1.51** (formant synthesis, no recorded voice; the program is GPL-3 but its audio output carries no licence obligation). Licence of the files: the project's own. Edits: silence trim, 90 Hz high-pass, loudness normalised to −20 LUFS, encoded with ffmpeg (Opus 16 kb/s VBR `.webm`; AAC-LC 20 kb/s at 16 kHz `.m4a`). Last render: 2026-11-27. Generated; do not edit by hand.
+Every file in `public/audio/voice/` is rendered by `tools/audio/voices.ts` from the narrative team's text (`content/` on `claude/sharp-maxwell-jnb6hr`) with **eSpeak NG 1.51** (formant synthesis, no recorded voice; the program is GPL-3 but its audio output carries no licence obligation). Licence of the files: the project's own. Edits: silence trim, 90 Hz high-pass, loudness normalised to −20 LUFS, encoded with ffmpeg (Opus 16 kb/s VBR `.webm`; AAC-LC 20 kb/s at 16 kHz `.m4a`). Last render: 2026-12-02. Generated; do not edit by hand.
 
-Totals: 5345 lines, 145.1 min, Opus 22.1 MB, AAC 31.6 MB.
+Totals: 5370 lines, 147.0 min, Opus 22.3 MB, AAC 32.0 MB.
 
 | Key (`<key>.webm`, `<key>.m4a`) | Speaker | Emotion | eSpeak voice | Seconds |
 |---|---|---|---|---|
@@ -4811,6 +4811,31 @@ Totals: 5345 lines, 145.1 min, Opus 22.1 MB, AAC 31.6 MB.
 | 63d7075cb2824be7 | npc.film_ad | bullhorn | wasm en-us+f4 p50 s165 | 5.78 |
 | eccfa636c49cb18d | npc.film_ad | bullhorn | wasm en-us+f4 p50 s165 | 6.15 |
 | 4dc24e9e53ec6bcb | npc.firefighter | annoyed | wasm en-us+f5 p65 s173 | 3.91 |
+| 0bfbd63d55c35382 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.69 |
+| 16b7a4c455017ced | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.23 |
+| 1b88f14bd18719ca | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.95 |
+| 2f0c2378003936b5 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.45 |
+| 4f0922df67094010 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.70 |
+| 642153d231f5b0e5 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.68 |
+| 66320d7d1377a294 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.64 |
+| 676503d89fc27dff | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.18 |
+| 6f053aebc6ade9ac | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.75 |
+| 70edda3b4b4046ea | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.12 |
+| 77bd09df2f99489a | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.24 |
+| 7c7cbc583dd8a625 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.65 |
+| 88239c139f53f970 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.48 |
+| a138963ad1702c73 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.45 |
+| a925924c0a86ad49 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.90 |
+| ae15fdcae5994153 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.36 |
+| ae2e068a7bd92a9d | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.13 |
+| b114ead3a4280e06 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.55 |
+| c5442f08b212f625 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.10 |
+| e50960ae4f6d31f7 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.29 |
+| e6f9775b6160d56e | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.28 |
+| f12b246a0c8be701 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.61 |
+| f2530e2f4a1fe800 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.79 |
+| fbd37f118ae1b0ba | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.84 |
+| fd073944e1dbf673 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.72 |
 | 0e70501052c576bb | npc.garment_cutter | low | wasm en-us+klatt5 p47 s163 | 1.66 |
 | 271ece3d1babc76e | npc.garment_cutter | weary | wasm en-us+klatt5 p47 s163 | 5.19 |
 | 077776d8c4956b1b | npc.garment | angry | wasm en-us+f4 p59 s169 | 2.90 |
