@@ -363,6 +363,51 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
     - Tune VEHICLE_TRACK and CORNER_GRACE in a touch playtest.
     - Ask sim whether a pursuing car may take a one-way the wrong way for a block. NYPD did; the sim lane graph can't.
 
+### Gunplay feel (2026-12-02; `tools/gameplay/gunplayBench.ts`, `docs/gameplay_gunplay_report.json`)
+- **Bench:**
+  - A standard 100 hp enemy at 8 / 15 / 30 / 50 m, 60 seeded trials per row.
+  - **Touch:** lock-on and auto-fire at standard assist (the lock absorbs recoil; spread still applies).
+  - **Pad:** a modelled human. 140 ms to react, a 3° first error that settles over 0.25 s, 0.5° jitter, 60% of the camera recoil pulled back down, and a wait for the sights before a single heavy shot.
+  - **Enemy fire:** a service-revolver gunman shooting an armed player for 10 s, with and without being hit.
+- **Found and fixed:**
+  1. AI gunmen only ever fired from cover. With none within 16 m they walked up to an armed player and threw punches, so nobody fired in the open. Now the one holding the attack token stands and fires bursts from up to 70% of his gun's range, and the rest hold 9 m off.
+  2. Touch lock range was a flat 45 m, so a hunting rifle couldn't lock past 45 m. It's now 75% of the weapon's range, between 25 and 120 m: snub 34, service 45, pump 26, rifle 120.
+  3. The legs lock point sat in the 3 cm gap between the leg hitboxes, so precise weapons missed every leg shot. It's now on the right thigh.
+  4. A jammed gun kept auto-firing dry on touch, forever, and touch has no clear-jam button. Auto-fire now waits, and **Reload racks a jam clear** (on every device).
+  5. Shotguns were patterned far too wide: the pump's aimed cone was about 2 m across at 15 m against roughly 0.4 m for real buckshot. Pump 4.2°→2.0° aimed, falloff [10, 30 m, 0.3]; sawn-off 7°→4°, falloff [6, 18 m, 0.2].
+  6. The SMG's first round was 2.0° with 0.35° of bloom per shot, useless past 15 m. Now 1.1° with 0.25 bloom: short bursts work at 30 m, and a long spray still doesn't.
+- **Now (median time to kill to the torso, touch / pad):**
+
+  | weapon | 8 m | 15 m | 30 m | shots to the torso | to the head |
+  |---|---|---|---|---|---|
+  | service revolver | 0.9 / 1.6 s | 0.9 / 1.6 s | 1.3 / 2.6 s | 3–4 | 1 |
+  | pistol | 0.7 / 1.0 s | 0.7 / 1.3 s | 1.0 / 1.9 s | 4–5 | 1 |
+  | snub | 0.8 / 1.5 s | 1.2 / 2.0 s | 4.0 / 5.6 s | 3–5 | 1 |
+  | pump | 0.15 / 0.65 s | 0.15 / 2.3 s | – / 6.9 s | 1–2 | – |
+  | sawn-off | instant / 0.5 s | 2.2 / 2.9 s | – | 1–3 | – |
+  | rifle | 1.3 / 1.9 s | 1.3 / 1.9 s | 1.3 / 3.2 s | 2 (2 at 50 m on touch) | 1 |
+  | SMG | 0.4 / 0.65 s | 0.4 / 0.65 s | 1.2 / 2.3 s | 4–5 (13–16 at 30 m) | 1 |
+
+  Enemy fire: the gunman hits an armed, standing player with 42% of his shots at 15 m and 33% at 30 m. Hitting him every 1.5 s (his flinch) cuts that to 25% and 8%.
+- **vs GTA V / VI / RDR2** (reference numbers are community estimates; no official or tested figures were found):
+  - **What the references do:**
+    - GTA V: peds go down in about 3 pistol rounds and about 2 shotgun blasts; four targeting modes, from full lock to free aim.
+    - RDR2: a revolver kills in about 3–4 torso shots, and head or upper chest in 1. Lock-on is Normal, Narrow or Wide, and Dead Eye slows time.
+    - GTA VI (previews, unconfirmed): more recoil, free aim by default, and white / yellow / red hit markers for hit, incapacitated and kill.
+  - **Where we match:**
+    - Handguns at 3–4 torso shots and 1 to the head, killing in under 1 s on touch and under 2 s on pad.
+    - Shotguns that settle it up close and fade by 30 m.
+    - Enemies that fire in the open, flinch when hit, and miss early.
+    - Recoil and bloom that make bursts better than sprays.
+  - **Where we fall short:**
+    - No player-side hit marker or kill confirmation yet (UI's), and no directional damage indicator.
+    - Enemies don't stumble or fall on leg hits (characters' ragdoll), and there's no Dead Eye–style skill shot. That last is deliberate for now.
+    - Touch lock makes a lethal head lock easy (1 shot). Needs a playtest; options include a short head-lock settle time or lower damage to the head at range.
+  - **Plan:**
+    - Pass `hit {killed, region}` to UI for a period-appropriate hit cue.
+    - Playtest the head lock on touch.
+    - Rerun this bench after every weapon-data change. It takes about 4 minutes.
+
 ## Measured performance (CPU-only, headless Node in this container, no GPU, no rendering)
 `shots/gameplay/bench.json` (avg / p95 / p99 / max, ms per frame, about 3,500 frames; rerun on 2026-11-26 after the crowd cache):
 | Case | Avg | p95 | p99 | Max | Budget |
