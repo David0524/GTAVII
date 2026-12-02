@@ -1005,3 +1005,16 @@ ChatGPT image prompts if necessary for signs, branding, etc".
   - M30 is a quiet resolution (defend cut).
   - M15 (disguise) and M20 (stealth) are written as `gatedVariant`s; the current versions stay live until gameplay ships those verbs.
   - Combat goes from 28 to 23 of 32 missions. There's a before/after table in MISSION_VARIETY.md.
+- **Aspirational goods and home ladder (2 Dec 2026, for Gameplay's economy pass):** `narrative/tools/build_luxury.py` writes `content/luxury.json`.
+  - **18 goods** at $110–$1,400 (1974 prices). Each has a seller in the world and a perk or story hook:
+    - Abramowitz & Son bespoke suits (search cleared);
+    - Halvorsen watches (search cleared);
+    - a pawned pinkie ring with a story;
+    - a hi-fi and a colour TV;
+    - a mink for someone else (cheaper from Nick's own vault);
+    - a dinner at the Iron Gate, and more.
+  - **Home ladder:** two step-ups per lead, each with address, rent or price, stash size, garage and a moving-in beat:
+    - Teddy: Corwin 11C (Hollis's floor), then a Chelsea floor-through (Carmen and Kearney write his references);
+    - Delphine: a Penn South two-bedroom (the co-op board interview), then the loft over her shop;
+    - Nick: a Murray Hill townhouse (Eleni chooses), then a hideaway studio at the Hotel Kelsey.
+  - Pre-ship USPTO: Abramowitz & Son, Halvorsen.
