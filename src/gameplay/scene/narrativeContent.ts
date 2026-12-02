@@ -6,8 +6,8 @@
 import { adaptNarrative, type NarrativeFiles } from '../data/narrativeAdapter';
 import type { GameplayContent } from '../data/schema';
 
-const NAMES = ['ammo', 'consumables', 'weapons', 'keys', 'evidence', 'precincts', 'shops'] as const;
-const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json'], { import: 'default' });
+const NAMES = ['ammo', 'consumables', 'weapons', 'keys', 'evidence', 'precincts', 'shops', 'luxury', 'brands'] as const; // luxury/brands: engine request 19
+const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json', '/content/luxury.json', '/content/brands.json'], { import: 'default' });
 const snapshot = import.meta.glob('../tests/fixtures/narrative/*.json', { import: 'default' });
 
 export async function loadNarrativeContent(): Promise<{ content: GameplayContent & { vendors?: unknown }; source: 'content' | 'snapshot'; warnings: string[] }> {
@@ -25,5 +25,13 @@ export async function loadNarrativeContent(): Promise<{ content: GameplayContent
   // vendor menus and prices are narrative's (content/vendors.json); gameplay reads them as they are
   const vend = Object.entries(src).find(([p]) => p.endsWith('/vendors.json'));
   if (vend) content.vendors = await vend[1]();
+  // the city's street furniture (request 6): the pipeline's data file, the one the engine's StreetFurniture draws.
+  // Gameplay binds it on its first update (call boxes and payphones for witnesses, props and cover around the player).
+  try {
+    const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+    const r = await fetch(`${base}data/furniture.json`);
+    if (r.ok) (content as unknown as { furniture?: unknown }).furniture = ((await r.json()) as { items?: unknown }).items;
+    else warnings.push(`furniture.json: HTTP ${r.status}`);
+  } catch (e) { warnings.push(`furniture.json: ${String(e).slice(0, 80)}`); }
   return { content, source: useReal ? 'content' : 'snapshot', warnings };
 }

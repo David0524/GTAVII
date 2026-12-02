@@ -109,6 +109,34 @@ act("activity.numbers_slips", "Numbers Slips", D, "mission.contact_prints", ["P1
  {"spot": [["W 40th St & 9th Ave", "barber, 40th & 9th"], ["8th Ave & W 40th St", "newsstand, 40th & 8th"], ["W 36th St & 9th Ave", "candy store, 36th"], ["W 37th St & 7th Ave", "Dwayne's rack route"]]},
  {"perRun": 10}, 1440, "A generous noon deadline; missing it only cuts the pay. No gambling mechanics for the player.",
  "The period numbers game as a neighbourhood economy (Earl's 'the state can't shine shoes'). Non-functional: no odds, no instructions.", acts=(2, 3))
+
+# Read the Room subjects (gameplay 3686073): per round, subjects with tells (subtle 0..1) and the truth.
+# Perception: Delphine 0.9, Teddy 0.55, Nick 0.4. Ids s0..s3 match the dialogue choice order.
+def SJ(i, name, truth, *tells):
+    return {"id": f"s{i}", "name": name, "truth": truth, "tells": [{"text": t, "subtle": v} for t, v in tells]}
+RR = {
+ "arden_1": [SJ(0, "The sailor with the tattoo", "a sailor on shore leave", ("An anchor tattoo, fresh and red", 0.1), ("Drinks like he's paying for the whole ship", 0.3)),
+             SJ(1, "The man in white sneakers", "a plainclothes cop", ("White sneakers in a bar", 0.75), ("Nurses one beer for an hour", 0.5), ("A bulge under the left arm", 0.9)),
+             SJ(2, "The salesman with the samples", "a salesman", ("A sample case under the stool", 0.0), ("Tells the same joke twice", 0.3)),
+             SJ(3, "The old man with the racing form", "a horseplayer", ("Pencil behind the ear, the form circled to death", 0.1))],
+ "arden_2": [SJ(0, "The couple fighting quietly", "a married couple", ("Hissing about her mother", 0.1)),
+             SJ(1, "The man who orders club soda", "a plainclothes cop", ("Club soda, in this bar", 0.6), ("A pale band where a wedding ring goes", 0.85)),
+             SJ(2, "The woman with the poodle", "a regular", ("The poodle has its own stool", 0.0)),
+             SJ(3, "The trumpet player on break", "a musician", ("Valve oil on his fingers", 0.4), ("Humming the same four bars", 0.2))],
+ "pennsylvania_1": [SJ(0, "The convention man in the fez", "a conventioneer", ("A fez and a name badge", 0.0)),
+                    SJ(1, "The bellhop on his break", "a bellhop", ("Counts tips under the bar", 0.3)),
+                    SJ(2, "The man reading yesterday's paper", "a plainclothes cop", ("Yesterday's paper, same page for an hour", 0.7), ("His eyes move; the page doesn't", 0.9)),
+                    SJ(3, "The widow with the sherry", "a widow", ("A black armband on a summer dress", 0.2))],
+ "pennsylvania_2": [SJ(0, "The fellow with the ring in his pocket", "a man with a secret, not a cop", ("Turns a wedding ring over in his pocket", 0.5)),
+                    SJ(1, "The quiet man who faces the door", "a plainclothes cop", ("Back to the wall, facing the door", 0.6), ("Never checks the mirror; already knows the room", 0.9)),
+                    SJ(2, "The two nurses", "nurses off shift", ("White shoes, tired feet", 0.1)),
+                    SJ(3, "The man with the cello case", "a cellist", ("Rosin dust on his cuff", 0.6))],
+ "shamrock_1": [SJ(0, "Every man at the bar", "all cops (it's the Shamrock Rail)", ("Every one of them sits facing the door", 0.3), ("Badge chains on half the belts", 0.1)),
+                SJ(1, "The bartender", "an ex-cop", ("Pours like he's taking a statement", 0.5)),
+                SJ(2, "The man asleep in the booth", "an off-duty cop", ("Service shoes, sleeping in them", 0.4)),
+                SJ(3, "The pay phone", "a pay phone", ("It rings; four men reach for it", 0.2))],
+}
+
 act("activity.read_the_room", "Read the Room", D, "mission.tax_day", ["P4", "P3"], ("20:00", "02:00"), ["any"],
  {"type": "enter_interior", "marker": "interior.arden_lobby", "note": "Rita: 'Somebody in here is a cop. Which one?'"},
  [O("o1", "dialogue", "Watch the bar. Who's the cop?", "dlg.act_read_room_{round}"), O("o2", "dialogue", "Tell Rita", "dlg.act_read_room_answer")],
@@ -144,18 +172,18 @@ act("activity.buyers_tour", "The Buyers' Tour", N, "mission.margin_call", ["P2",
  {"type": "talk", "at": "loc.hotel_pennsylvania", "note": "Out-of-town buyers in the lobby want to see the district."},
  [O("o1", "enter_vehicle", "Your sedan on Seventh", "vehicle_role.nick_sedan"), O("o2", "goto", "Show them {sightName}", "{sight}", radius=25),
   O("o3", "dialogue", "Sell them the city", "dlg.act_buyers_{sightKey}")],
- {"sight": [["5th Ave & W 34th St", "the Empire Estate", "empire"], ["W 37th St & 7th Ave", "the Garment District", "garment"], ["W 42nd St & 7th Ave", "Times Square", "times"], ["loc.flatiron_prow", "the Flatiron", "flatiron"]]},
+ {"sight": [["5th Ave & W 34th St", "the Empire State", "empire"], ["W 37th St & 7th Ave", "the Garment District", "garment"], ["W 42nd St & 7th Ave", "Times Square", "times"], ["loc.flatiron_prow", "the Flatiron", "flatiron"]]},
  {"perTour": 30}, 1440, "Short drives with a talkative back seat. No timers.",
  "A guided tour that teaches landmarks (P2) while Nick sells a city that's going broke. The buyers' barks (N5) carry period small talk.", acts=(2, 3), veh=["vehicle_role.nick_sedan"])
 # --- any lead
 act("activity.postcards", "Postcards", [T, D, N], "mission.contact_sheet", ["P2", "P3"], ("06:00", "21:00"), ["clear", "overcast"],
  {"type": "talk", "at": "W 34th St & Broadway", "note": "A postcard printer on Broadway buys photographs of landmarks taken in good light."},
  [O("o1", "photo", "Photograph {landmarkName}", subject="{landmark}", minScreenFraction=0.25)],
- {"landmark": [["loc.flatiron_prow", "the Flatiron"], ["5th Ave & W 34th St", "the Empire Estate"], ["8th Ave & W 33rd St", "the Garden"], ["loc.hotel_pennsylvania", "the Pennsylvania"],
+ {"landmark": [["loc.flatiron_prow", "the Flatiron"], ["5th Ave & W 34th St", "the Empire State"], ["8th Ave & W 33rd St", "the Garden"], ["loc.hotel_pennsylvania", "the Pennsylvania"],
                ["W 34th St & Broadway", "Herald Square"], ["loc.bryant_park", "Bryant Park"], ["W 42nd St & 7th Ave", "Times Square"], ["W 23rd St & 8th Ave", "the Chelsea"],
                ["W 23rd St & 7th Ave", "the towers from 23rd St"]]},
  {"perPhoto": 5, "bonus": "Golden hour pays double."}, 0, "Photo mode with auto-framing. Landmarks are big. No timers.",
- "Photo mode as map teaching. The 'towers from 23rd St' card uses the skyline layer (the World Trading Towers).")
+ "Photo mode as map teaching. The 'towers from 23rd St' card uses the skyline layer (the World Trade Center).")
 act("activity.brownout_relief", "Brownout Relief", [T, D, N], "mission.brownout", ["P5", "P4"], ("20:00", "03:00"), ["any"],
  {"type": "auto", "note": "Only on dim or off power nights (ENGINE N2). Someone on the street needs help."},
  [O("o1", "goto", "{needText}", "{needAt}", radius=20), O("o2", "deliver", "Bring the {itemName}", "{needAt}", item="{item}")],
@@ -171,11 +199,11 @@ act("activity.payphone_calls", "Payphone Calls", [T, D, N], "mission.night_desk"
  {"money": 0, "relationships": "+1 caller"}, 90, "One tap to answer, then a short errand. Ignoring it costs nothing.",
  "Keeps the cast present between missions, and teaches the phone as the 1974 way to reach someone.")
 act("activity.hot_pavement", "Hot Pavement", [T, D, N], "mission.margin_call", ["P3", "P5"], ("13:00", "18:00"), ["clear"],
- {"type": "talk", "at": "W 26th St & 8th Ave", "note": "An ice-cream driver's helper quit in the heat, and the Penn South kids are waiting."},
+ {"type": "talk", "at": "W 26th St & 8th Ave", "note": "An ice-cream driver's helper quit in the heat, and half of Chelsea is melting on its stoops."},
  [O("o1", "enter_vehicle", "Into the ice-cream truck", "vehicle_role.ice_cream_truck"), O("o2", "goto", "Next stop: {stopName}", "{stop}", radius=20)],
  {"stop": [["W 26th St & 8th Ave", "Penn South plaza"], ["W 27th St & 9th Ave", "Chelsea Park"], ["W 29th St & 9th Ave", "the hydrant on 29th"], ["Madison Ave & E 24th St", "Madison Square"]]},
  {"perRun": 8}, 720,
- "Slow, gentle driving through a playful crowd, with no timers. Content rule: children are ambient customers only and never in traffic danger (the truck is limited to walking speed near crowds).",
+ "Slow, gentle driving through a hot crowd, with no timers. Customers are adults: heat-struck office workers, garment workers on break, park regulars, cabbies at the hydrant. Content rule: no child characters anywhere. The truck is limited to walking speed near crowds.",
  "Summer texture and a breather from the crime plot (P3).", veh=["vehicle_role.ice_cream_truck"])
 
 # Field names for each pool's rows: the keys match the {placeholders} in the objective templates.
@@ -209,5 +237,10 @@ for a in A:
         new[pool] = [dict(zip(f, r if isinstance(r, list) else [r])) for r in rows]
     a["pool"] = new
 
+for _a in A:
+    if _a["id"] == "activity.read_the_room":
+        _a["readRoom"] = {"subjects": {k: v for k, v in RR.items()}, "api": "gameplay 3686073: g.beginRoom(scene, subjects[round]); g.inspect; g.guessRoom", "perception": {"delphine": 0.9, "teddy": 0.55, "nick": 0.4},
+                          "choiceOrder": "dialogue choice i == subject s{i}",
+                          "answers": {"arden_1": ["s1"], "arden_2": ["s1"], "pennsylvania_1": ["s2"], "pennsylvania_2": ["s1"], "shamrock_1": ["s0"]}}
 OUT.write_text(json.dumps({"_note": "Repeatable side activities (N4). Objective templates use {placeholders} filled from the pool entries. The schema is proposed in ENGINE_REQUESTS (From narrative: 9). content.py checks every objective after substituting the longest pool value (40-character limit).", "activities": A}, ensure_ascii=False, indent=2) + "\n")
 print(len(A), "activities")

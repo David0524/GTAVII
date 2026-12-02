@@ -94,7 +94,11 @@
       "text": "Lead the ice truck back to W 30th St",
       "target": "vehicle_role.ice_truck",
       "keepWithinM": 80,
-      "to": "loc.varelas_loft"
+      "to": "loc.varelas_loft",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 33rd St & 9th Ave"
+      }
     },
     {
       "id": "o8",
@@ -132,7 +136,7 @@
     "o7"
   ],
   "rewards": {
-    "money": -300,
+    "money": 0,
     "setFlags": [],
     "unlock": [
       "mission.margin_call"
@@ -140,6 +144,13 @@
     "relationships": {
       "char.nick_varelas/char.yiannis_doukas": 1,
       "char.nick_varelas/char.teddy_arce": 0
+    },
+    "payNote": "Exception: Nick runs up a $6,000 debt for the ice trucks, the favours and Teddy's envelope. He is asset-rich and cash-poor (that's M16's squeeze). The debt is repaid automatically from his next income (M18).",
+    "debt": {
+      "lead": "char.nick_varelas",
+      "amount": 6000,
+      "owedTo": "the ice-house men and Wurtz's unit",
+      "repay": "automatic from the lead's next income; loan model per Gameplay"
     }
   },
   "npcs": [
@@ -165,6 +176,47 @@
   "mobile": "The brownout (set_power, ENGINE N2) darkens W 28th–34th. Dark signals are all-way stops for AI. The ice truck is slow and waits for you. There's no timer, but Yiannis calls the thermometer every minute as urgency flavour. The route uses the 1974 one-ways (west on 37th, back down Ninth or Seventh).",
   "design": "Introduces Nick through crisis and money (spending is a verb: the ice costs $300). It ends with the first meeting: Teddy at the vault door in his collector's coat, and Nick in a dinner jacket, sleeves rolled, wet to the elbows. Neither knows the other is tied to the Corwin until the last line. COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
   "timeOfDay": "night",
+  "gatedVariant": {
+    "requires": "gameplay verb: disguise (gameplay 88cff28)",
+    "status": "fallback = current version (defend the ice truck)",
+    "replaceAfter": "o5",
+    "watchers": [
+      {
+        "id": "w.wurtz_man",
+        "name": "Wurtz's man",
+        "archetype": "npc.plainclothes",
+        "knower": true,
+        "inspectM": 4,
+        "post": {
+          "at": "W 30th St loading dock (Varelas & Co. vault door)",
+          "yaw": 90
+        },
+        "barks": "barks.plainclothes"
+      }
+    ],
+    "objectives": [
+      {
+        "id": "o6d",
+        "type": "disguise",
+        "role": "ice_crew",
+        "holds": "crate",
+        "watchers": [
+          "w.wurtz_man"
+        ],
+        "outfits": [
+          "outfit.nick_dinner_jacket_rolled"
+        ],
+        "text": "Pass as one of the ice men, W 30th St",
+        "note": "Carrying an ice crate keeps the disguise; Wurtz's man inspects anyone within 4 m (knower). Wardrobe: Nick's dinner jacket, sleeves rolled."
+      },
+      {
+        "id": "o6e",
+        "type": "dialogue",
+        "script": "dlg.m15_teddy_at_door",
+        "text": "Teddy, at the door, to collect"
+      }
+    ]
+  },
   "essential": [],
   "conventions": "FEATURE_AUDIT 'Mission conventions': cop kills feed heat only; 'Lose the police' gates on requireNoHeat objectives; fail only for standard reasons."
 }

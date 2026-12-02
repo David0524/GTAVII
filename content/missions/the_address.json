@@ -75,20 +75,17 @@
     },
     {
       "id": "o6b",
-      "type": "combat",
-      "mode": "melee",
-      "targets": [
-        {
-          "archetype": "npc.lonnie_crew",
-          "count": 2
-        }
-      ],
-      "nonLethalAllowed": true,
-      "text": "Lonnie's crew moves on Tina in the crowd",
-      "weapons": [
-        "item.straight_razor"
-      ],
-      "note": "Cops among the targets are ordinary killable police (heat only)."
+      "type": "goto",
+      "to": "W 39th St & 8th Ave",
+      "radius": 20,
+      "passenger": "char.tina_mercado",
+      "vehicle": "vehicle_role.cab",
+      "text": "Getaway: Tina out in Delroy's cab",
+      "getaway": {
+        "startHeat": 1,
+        "pursuers": "Lonnie's crew, on foot then in a car",
+        "note": "Act 3 variety (audit): the crowd brawl is traded for a getaway. Delroy drives, Delphine fights off the door."
+      }
     },
     {
       "id": "o7",
@@ -140,13 +137,19 @@
     "o9"
   ],
   "rewards": {
-    "money": 0,
+    "money": 6500,
     "setFlags": [],
     "unlock": [
       "mission.shoebox",
       "mission.flip",
       "mission.the_car"
-    ]
+    ],
+    "moneyByLead": {
+      "char.teddy_arce": 2000,
+      "char.delphine_moore": 1500,
+      "char.nick_varelas": 3000
+    },
+    "payNote": "Resignation night panic: Mayhew's grab bag, the club's emergency fee, Nick's liquidated furs."
   },
   "npcs": [
     "char.odessa_pruitt",
@@ -164,7 +167,8 @@
     "npc.hotel_bellhop"
   ],
   "vehicles": [
-    "vehicle_role.nick_sedan"
+    "vehicle_role.nick_sedan",
+    "vehicle_role.cab"
   ],
   "locations": [
     "loc.corwin_hotel",

@@ -1,0 +1,91 @@
+{
+  "id": "dlg.side_permit_fight_1",
+  "context": "Herald Square: two hot-dog carts nose to nose on one corner.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cart_vendor",
+      "emotion": "furious",
+      "text": "My permit says this corner! Thirty years this corner!"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cart_vendor",
+      "emotion": "furious",
+      "text": "Your permit says Thirty-Fifth! Learn to read, Dominick!"
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Check the permit at the licence office.",
+          "goto": "l_permit",
+          "setFlags": [
+            "flag.corner_cyrus"
+          ]
+        },
+        {
+          "text": "Seniority wins. Thirty years is thirty.",
+          "goto": "l_old",
+          "setFlags": [
+            "flag.corner_cyrus"
+          ]
+        },
+        {
+          "text": "Whoever pays me five bucks.",
+          "goto": "l_cash",
+          "setFlags": [
+            "flag.corner_dominick"
+          ],
+          "money": 500
+        },
+        {
+          "text": "Ask why they hate each other.",
+          "goto": "l_pop"
+        }
+      ]
+    },
+    {
+      "id": "l_pop",
+      "speaker": "npc.cart_vendor",
+      "emotion": "bitter",
+      "text": "Why? Ask him. He's my brother. Pop's corner. Pop's permit. Pop's dead.",
+      "goto": "l_pop2"
+    },
+    {
+      "id": "l_pop2",
+      "speaker": "npc.cart_vendor",
+      "emotion": "bitter",
+      "text": "Pop had a permit from '51. Find it, and we'll see whose name is on it.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_permit",
+      "speaker": "npc.cart_vendor",
+      "emotion": "grudging",
+      "text": "Fine. The clerk. He's a crook, but he's our crook.",
+      "goto": "l_end",
+      "setFlags": []
+    },
+    {
+      "id": "l_old",
+      "speaker": "npc.cart_vendor",
+      "emotion": "triumphant",
+      "text": "Thirty years! You hear that? Respect!",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_cash",
+      "speaker": "npc.cart_vendor",
+      "emotion": "disgusted",
+      "text": "Five bucks. You're worse than the cops.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_end",
+      "speaker": "npc.cart_vendor",
+      "emotion": "wry",
+      "text": "Business is like the weather. Terrible, and here we are."
+    }
+  ]
+}

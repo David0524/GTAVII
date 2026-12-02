@@ -6,7 +6,7 @@
   "chapter": 10,
   "playAs": "char.nick_varelas",
   "date": "1974-08-30",
-  "durationMin": 15,
+  "durationMin": 13,
   "pillars": [
     "P4",
     "P5"
@@ -54,21 +54,6 @@
       "script": "dlg.m30_baeks"
     },
     {
-      "id": "o3b",
-      "type": "combat",
-      "mode": "defend",
-      "targets": [
-        {
-          "archetype": "npc.carrier_muscle",
-          "count": 2
-        }
-      ],
-      "nonLethalAllowed": true,
-      "text": "Kallis's men want the deed unsigned",
-      "protect": "char.jung_ho_baek",
-      "note": "Nick: hire muscle, pay them off, or fight badly. Cops among the targets are ordinary killable police (heat only)."
-    },
-    {
       "id": "o4",
       "type": "goto",
       "text": "The Corwin, W 31st St",
@@ -86,8 +71,7 @@
       "id": "o6",
       "type": "dialogue",
       "text": "Odessa's lobby chair",
-      "script": "dlg.m30_odessa",
-      "requireNoHeat": true
+      "script": "dlg.m30_odessa"
     }
   ],
   "fail": [
@@ -106,7 +90,7 @@
   ],
   "checkpoints": [
     "o2",
-    "o3b",
+    "o3",
     "o4",
     "o5"
   ],
@@ -115,7 +99,28 @@
     "setFlags": [],
     "unlock": [
       "mission.labor_day"
-    ]
+    ],
+    "moneyIf": [
+      {
+        "flag": "flag.corwin_sold_on",
+        "lead": "char.nick_varelas",
+        "money": 40000,
+        "why": "Lisle's people pay over the odds"
+      },
+      {
+        "flag": "flag.corwin_kept",
+        "lead": "char.nick_varelas",
+        "money": -10000,
+        "why": "real wiring and fans on eleven"
+      },
+      {
+        "flag": "flag.corwin_to_council",
+        "lead": "char.nick_varelas",
+        "money": -1,
+        "why": "a dollar the wrong way, on purpose"
+      }
+    ],
+    "payNote": "The Corwin's fate sets Nick's payout."
   },
   "npcs": [
     "char.eleni_varelas",
@@ -142,15 +147,7 @@
   "mobile": "Two short drives and a lobby scene. The resolution choice is untimed. Gated options are greyed with a reason.",
   "design": "Nick's resolution (N3 §3): sell on, keep, or give it to the council. Signing the Baeks' deed sets flag.baek_bought_building if it wasn't already set in M16. 'Nobody told me there were people in it' finally gets its answer from Odessa. COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
   "timeOfDay": "day",
-  "essential": [
-    {
-      "character": "char.jung_ho_baek",
-      "reason": "died"
-    },
-    {
-      "character": "char.odessa_pruitt",
-      "reason": "died"
-    }
-  ],
+  "variety": "Quiet resolution (defend cut, 2 Dec): the lobby chair is the climax.",
+  "essential": [],
   "conventions": "FEATURE_AUDIT 'Mission conventions': cop kills feed heat only; 'Lose the police' gates on requireNoHeat objectives; fail only for standard reasons."
 }

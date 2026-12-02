@@ -33,7 +33,7 @@ async function shot(page: Page, q: string, file: string, settle = 600) {
   if (!q.includes('gallery')) await page.evaluate(() => (window as any).__INT.whenIdle());
   await page.waitForTimeout(settle);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  await page.screenshot({ path: file });
+  await page.screenshot({ path: file, timeout: 150_000 });
   return page.evaluate(() => { const d = (window as any).__INT; return { label: d.gallery?.label, stats: d.interiors?.stats, draws: d.renderer.info.render.drawCalls, tris: d.renderer.info.render.triangles }; });
 }
 
@@ -54,7 +54,7 @@ async function main() {
           await page.waitForTimeout(250);
           const file = path.join(ROOT, `shots/interiors/gallery/${kind}/${view === 'door' ? '' : view + '_'}${String(n).padStart(2, '0')}.png`);
           fs.mkdirSync(path.dirname(file), { recursive: true });
-          await page.screenshot({ path: file });
+          await page.screenshot({ path: file, timeout: 150_000 });
           meta.push({ n, ...(r as object) });
         }
         fs.writeFileSync(path.join(ROOT, `shots/interiors/gallery/${kind}/meta${view === 'door' ? '' : '_' + view}.json`), JSON.stringify(meta, null, 1));

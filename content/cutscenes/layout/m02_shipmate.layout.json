@@ -1,0 +1,905 @@
+{
+ "id": "cut.m02_shipmate",
+ "format": "t74-cutscene-layout",
+ "version": 1,
+ "_about": "Layout layer for content/cutscenes/m02_shipmate.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.",
+ "interior": "interior.corwin_lobby",
+ "anchor": {
+  "x": -271.7,
+  "z": -677.4
+ },
+ "cast": {
+  "hollis": {
+   "cast": "char.walter_hollis",
+   "height": 1.72,
+   "after": "ambient"
+  },
+  "teddy": {
+   "cast": "char.teddy_arce",
+   "height": 1.78
+  }
+ },
+ "shots": {
+  "s1": {
+   "camera": {
+    "fromGameplay": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "look": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 1,
+      "pos": [
+       -272.6,
+       47.75,
+       -680.9
+      ],
+      "look": [
+       -271.7,
+       47.2,
+       -677.4
+      ],
+      "lensMm": 24,
+      "focusM": 3.5,
+      "fStop": 4
+     },
+     {
+      "t": 4,
+      "pos": [
+       -272.6,
+       47.75,
+       -680.9
+      ],
+      "look": [
+       -271.7,
+       47.2,
+       -677.6
+      ],
+      "lensMm": 24,
+      "focusM": 3.5,
+      "fStop": 4,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "hollis": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -271.7,
+       "z": -677.4,
+       "heading": 0.38,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -272.52,
+       "z": -680.6,
+       "heading": -2.89,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "hollis"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   },
+   "cards": [
+    {
+     "t": 1,
+     "text": "Room 1112 · 10:30 PM",
+     "style": "lower",
+     "seconds": 2.4
+    }
+   ]
+  },
+  "s2": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -273.74,
+       47.36,
+       -676.97
+      ],
+      "look": [
+       -271.87,
+       47.34,
+       -677.82
+      ],
+      "lensMm": 40,
+      "focusM": 2.08,
+      "fStop": 2.8
+     },
+     {
+      "t": 3.6,
+      "pos": [
+       -273.74,
+       47.36,
+       -676.97
+      ],
+      "look": [
+       -271.87,
+       47.34,
+       -677.82
+      ],
+      "lensMm": 40,
+      "focusM": 2.08,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "hollis": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -271.7,
+       "z": -677.4,
+       "heading": 0.38,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "smile",
+       "w": 0.9,
+       "blend": 0
+      }
+     ]
+    },
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -272.5,
+       "z": -679.4,
+       "heading": -2.76,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "hollis"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s3": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -269.79,
+       47.65,
+       -674.95
+      ],
+      "look": [
+       -272.5,
+       47.76,
+       -675.95
+      ],
+      "lensMm": 35,
+      "focusM": 2.92,
+      "fStop": 2.8
+     },
+     {
+      "t": 6,
+      "pos": [
+       -269.79,
+       47.65,
+       -674.95
+      ],
+      "look": [
+       -272.5,
+       47.76,
+       -675.95
+      ],
+      "lensMm": 35,
+      "focusM": 2.92,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "hollis": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -271.7,
+       "z": -677.4,
+       "heading": 0.38,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -272.7,
+       "z": -675.5,
+       "heading": -3.14,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "hollis"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0.5,
+       "chain": "hand_l",
+       "at": [
+        -272.9,
+        47.45,
+        -675.1
+       ],
+       "blend": 0.3
+      },
+      {
+       "t": 0.5,
+       "chain": "hand_r",
+       "at": [
+        -272.4,
+        47.45,
+        -675.1
+       ],
+       "blend": 0.3
+      },
+      {
+       "t": 5.4,
+       "chain": "hand_l",
+       "at": null,
+       "blend": 0.5
+      },
+      {
+       "t": 5.4,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0.5
+      }
+     ]
+    }
+   }
+  },
+  "s4": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -272.8,
+       47.8,
+       -676.65
+      ],
+      "look": [
+       -273.5,
+       47.75,
+       -676.1
+      ],
+      "lensMm": 100,
+      "focusM": 0.9,
+      "fStop": 2.8
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       -272.84,
+       47.8,
+       -676.6
+      ],
+      "look": [
+       -273.5,
+       47.75,
+       -676.1
+      ],
+      "lensMm": 100,
+      "focusM": 0.85,
+      "fStop": 2.8
+     }
+    ]
+   },
+   "actors": {
+    "hollis": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -271.7,
+       "z": -677.4,
+       "heading": 0.38,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -272.7,
+       "z": -675.5,
+       "heading": -0.48,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "hollis"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s5": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -271.69,
+       47.36,
+       -675.63
+      ],
+      "look": [
+       -271.78,
+       47.34,
+       -677.24
+      ],
+      "lensMm": 85,
+      "focusM": 1.77,
+      "fStop": 2.8
+     },
+     {
+      "t": 3,
+      "pos": [
+       -271.69,
+       47.36,
+       -675.83
+      ],
+      "look": [
+       -271.77,
+       47.34,
+       -677.26
+      ],
+      "lensMm": 85,
+      "focusM": 1.57,
+      "fStop": 2.8,
+      "ease": "inOut"
+     }
+    ]
+   },
+   "actors": {
+    "hollis": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -271.7,
+       "z": -677.4,
+       "heading": 0.38,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "sad",
+       "w": 0.35,
+       "blend": 0.4
+      }
+     ]
+    },
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -272.7,
+       "z": -675.5,
+       "heading": -0.48,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "hollis"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s6": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -271.24,
+       47.78,
+       -676.5
+      ],
+      "look": [
+       -272.62,
+       47.76,
+       -675.66
+      ],
+      "lensMm": 85,
+      "focusM": 1.77,
+      "fStop": 2.8
+     },
+     {
+      "t": 3,
+      "pos": [
+       -271.24,
+       47.78,
+       -676.5
+      ],
+      "look": [
+       -272.62,
+       47.76,
+       -675.66
+      ],
+      "lensMm": 85,
+      "focusM": 1.77,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "hollis": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -271.7,
+       "z": -677.4,
+       "heading": 0.38,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -272.7,
+       "z": -675.5,
+       "heading": -0.48,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "hollis"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "brow_furrow",
+       "w": 0.25,
+       "blend": 0
+      }
+     ]
+    }
+   }
+  },
+  "s7": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -271.69,
+       47.36,
+       -675.84
+      ],
+      "look": [
+       -271.83,
+       47.34,
+       -677.16
+      ],
+      "lensMm": 50,
+      "focusM": 1.56,
+      "fStop": 2.8
+     },
+     {
+      "t": 4.9,
+      "pos": [
+       -271.69,
+       47.36,
+       -675.84
+      ],
+      "look": [
+       -271.83,
+       47.34,
+       -677.16
+      ],
+      "lensMm": 50,
+      "focusM": 1.56,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "hollis": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -271.7,
+       "z": -677.4,
+       "heading": 0.38,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "jaw_clench",
+       "w": 0.3,
+       "blend": 0
+      }
+     ]
+    },
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -272.7,
+       "z": -675.5,
+       "heading": -0.48,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "hollis"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s8": {
+   "camera": {
+    "toGameplay": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -273.6,
+       47.7,
+       -679.4
+      ],
+      "look": [
+       -272.3,
+       47.3,
+       -677
+      ],
+      "lensMm": 35,
+      "focusM": 3,
+      "fStop": 4
+     },
+     {
+      "t": 5,
+      "pos": [
+       -273.6,
+       47.7,
+       -679.4
+      ],
+      "look": [
+       -272.3,
+       47.3,
+       -677
+      ],
+      "lensMm": 35,
+      "focusM": 3,
+      "fStop": 4
+     }
+    ]
+   },
+   "actors": {
+    "hollis": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -271.7,
+       "z": -677.4,
+       "heading": 0.38,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 2.2,
+       "chain": "hand_r",
+       "at": [
+        -273.36,
+        47.2,
+        -675.92
+       ],
+       "blend": 0.4
+      },
+      {
+       "t": 3.6,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0.4
+      }
+     ]
+    },
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -272.52,
+       "z": -680.6,
+       "heading": -2.89,
+       "y": 46.2
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "hollis"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  }
+ }
+}

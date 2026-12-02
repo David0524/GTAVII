@@ -56,7 +56,12 @@
       "type": "follow",
       "target": "char.howard_lisle",
       "keepWithinM": 60,
-      "text": "Tail Lisle to lunch"
+      "text": "Tail Lisle to lunch",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "Fifth Ave & W 34th St"
+      },
+      "avoidSpottedM": 10
     },
     {
       "id": "o4",
@@ -76,7 +81,12 @@
       "type": "follow",
       "target": "char.howard_lisle",
       "keepWithinM": 70,
-      "text": "Tail Lisle to the Hotel Pennsylvanian"
+      "text": "Tail Lisle to the Hotel Pennsylvania",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 33rd St & 6th Ave"
+      },
+      "avoidSpottedM": 10
     },
     {
       "id": "o7",
@@ -84,7 +94,8 @@
       "subject": "char.carl_mayhew",
       "with": "char.howard_lisle",
       "minScreenFraction": 0.06,
-      "text": "Photograph who he's meeting"
+      "text": "Photograph who he's meeting",
+      "avoidSpottedM": 15
     },
     {
       "id": "o8",
@@ -92,13 +103,18 @@
       "from": [
         "npc.lisle_driver"
       ],
-      "breakDistanceM": 80,
+      "breakDistanceM": 60,
       "safeZones": [
         "loc.hotel_pennsylvania",
         "loc.herald_sq_store"
       ],
       "text": "Lisle's driver saw the camera. Lose him.",
-      "fallback": "goto with timeLimitSec 120"
+      "fallback": "goto with timeLimitSec 180",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 33rd St & 7th Ave"
+      },
+      "note": "Curve (audit): the early spike gets a generous tail: 60 m to break, 180 s fallback."
     }
   ],
   "fail": [
@@ -126,12 +142,14 @@
   ],
   "checkpoints": [
     "o3",
+    "o4",
     "o5",
     "o6",
+    "o7",
     "o8"
   ],
   "rewards": {
-    "money": 0,
+    "money": 500,
     "setFlags": [
       "flag.saw_lisle_mayhew"
     ],
@@ -141,7 +159,11 @@
     "items": [
       "item.photo_lisle_counter",
       "item.photo_lisle_mayhew"
-    ]
+    ],
+    "moneyByLead": {
+      "char.teddy_arce": 500
+    },
+    "payNote": "Navarro pays for the prints of Lisle."
   },
   "npcs": [
     "char.howard_lisle",

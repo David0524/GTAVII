@@ -1,0 +1,631 @@
+{
+  "_note": "Environmental foreshadowing per side quest (oversight 2 Dec 2026). state=before: placed before the player meets the quest; state=after: replaces it once the quest resolves. Barks are in barks.foreshadow (context = quest key).",
+  "entries": [
+    {
+      "quest": "mission.side_pigeon_commodore",
+      "state": "before",
+      "kind": "prop",
+      "where": "Roof over W 29th St & 7th Ave",
+      "owner": "interiors",
+      "what": "A hand-lettered sign wired to the coop: 'IF FOUND, RETURN TO THE COMMODORE. REWARD.'"
+    },
+    {
+      "quest": "mission.side_pigeon_commodore",
+      "state": "before",
+      "kind": "bark",
+      "where": "W 29th St sidewalk",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "pigeon_commodore"
+    },
+    {
+      "quest": "mission.side_pigeon_bands",
+      "state": "before",
+      "kind": "prop",
+      "where": "Ambient flocks near W 29th–38th St",
+      "owner": "sim",
+      "what": "A few pigeons wear bright leg bands; photo mode highlights them"
+    },
+    {
+      "quest": "mission.side_coop_thief",
+      "state": "before",
+      "kind": "prop",
+      "where": "Roofs W 32nd–38th St",
+      "owner": "interiors",
+      "what": "An empty wire basket left on a parapet, feathers in it"
+    },
+    {
+      "quest": "mission.side_night_rate_stunts",
+      "state": "before",
+      "kind": "sign",
+      "where": "9th Ave & W 42nd St",
+      "owner": "engine",
+      "what": "A yellow film-shoot notice taped to a lamppost: 'KETTLE & CRANE · NIGHT SHOOT · NO PARKING'"
+    },
+    {
+      "quest": "mission.side_photo_night_desk",
+      "state": "before",
+      "kind": "bark",
+      "where": "Near any newsstand",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "photo_night_desk"
+    },
+    {
+      "quest": "mission.side_hack_turns",
+      "state": "before",
+      "kind": "sign",
+      "where": "Penn hack stand",
+      "owner": "engine",
+      "what": "A taxi dispatcher's chalkboard: 'DRIVERS WANTED · DAY OR NIGHT'"
+    },
+    {
+      "quest": "mission.side_hack_license",
+      "state": "before",
+      "kind": "sign",
+      "where": "Hack bureau door",
+      "owner": "interiors",
+      "what": "'HACK LICENSES · FORMS 1–7 · BRING EVERYTHING'"
+    },
+    {
+      "quest": "mission.side_hollis_postcards",
+      "state": "before",
+      "kind": "prop",
+      "where": "The Corwin lobby, Hollis's mailbox",
+      "owner": "interiors",
+      "what": "A postcard of a foreign harbour sticking out of mailbox 11B"
+    },
+    {
+      "quest": "mission.side_the_lost_husband",
+      "state": "before",
+      "kind": "sign",
+      "where": "W 42nd St marquees",
+      "owner": "engine",
+      "what": "A Velvet Moon one-sheet for an old crime picture: the bit player's face is in the corner"
+    },
+    {
+      "quest": "mission.side_the_lost_husband",
+      "state": "before",
+      "kind": "bark",
+      "where": "Kafeneio, W 30s",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "the_lost_husband"
+    },
+    {
+      "quest": "mission.side_weather_prophet",
+      "state": "before",
+      "kind": "prop",
+      "where": "Herald Square",
+      "owner": "engine",
+      "what": "A sandwich board: 'THE LIGHTS GO OUT THURSDAY. ASK ME WHERE.'"
+    },
+    {
+      "quest": "mission.side_four_pianos",
+      "state": "before",
+      "kind": "prop",
+      "where": "W 35th St",
+      "owner": "vehicles",
+      "what": "A flatbed truck with a piano under a tarp and a frayed rope coiled on the tailgate"
+    },
+    {
+      "quest": "mission.side_four_pianos",
+      "state": "before",
+      "kind": "bark",
+      "where": "W 35th St",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "four_pianos"
+    },
+    {
+      "quest": "mission.side_telegrams",
+      "state": "before",
+      "kind": "sign",
+      "where": "Telegraph office window, W 34th St",
+      "owner": "interiors",
+      "what": "'MESSENGERS WANTED · BICYCLE PROVIDED'"
+    },
+    {
+      "quest": "mission.side_garden_runaway",
+      "state": "before",
+      "kind": "sign",
+      "where": "Madison Square Garden marquee",
+      "owner": "engine",
+      "what": "'SUMMER HORSE SHOW · ALL WEEK' on the letterboard"
+    },
+    {
+      "quest": "mission.side_garment_rush",
+      "state": "before",
+      "kind": "bark",
+      "where": "7th Ave, garment blocks",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "garment_rush"
+    },
+    {
+      "quest": "mission.side_bulldog_scoop",
+      "state": "before",
+      "kind": "prop",
+      "where": "Newsstands at dawn",
+      "owner": "vehicles",
+      "what": "Bundles of the Ticker's bulldog edition, tied with wire, dropped from a moving truck"
+    },
+    {
+      "quest": "mission.side_skip_board",
+      "state": "before",
+      "kind": "sign",
+      "where": "Abend Bail Bonds window, W 31st & 8th",
+      "owner": "interiors",
+      "what": "Mugshots taped inside the glass: 'WANTED BY THIS OFFICE · REWARD'"
+    },
+    {
+      "quest": "mission.side_chop_list",
+      "state": "before",
+      "kind": "prop",
+      "where": "A Ninth Ave garage",
+      "owner": "interiors",
+      "what": "A chalkboard half-erased: three car models and prices"
+    },
+    {
+      "quest": "mission.side_locksmith",
+      "state": "before",
+      "kind": "sign",
+      "where": "Krause Hardware window",
+      "owner": "engine",
+      "what": "'KEYS MADE · LOCKOUTS · ASK FOR TEDDY'"
+    },
+    {
+      "quest": "mission.side_fight_door",
+      "state": "before",
+      "kind": "sign",
+      "where": "Madison Square Garden one-sheets",
+      "owner": "engine",
+      "what": "Fight-card posters on the boarded walls of W 33rd St"
+    },
+    {
+      "quest": "mission.side_numbers_runner",
+      "state": "before",
+      "kind": "bark",
+      "where": "Earl's shine stand",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "numbers_runner"
+    },
+    {
+      "quest": "mission.side_hill_races",
+      "state": "before",
+      "kind": "bark",
+      "where": "Cab stands near Murray Hill",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "hill_races"
+    },
+    {
+      "quest": "mission.side_corner_pocket",
+      "state": "before",
+      "kind": "sign",
+      "where": "Pool hall door, W 41st St",
+      "owner": "engine",
+      "what": "'BILLIARDS · 50¢ HR · NO HUSTLING (HA)'"
+    },
+    {
+      "quest": "mission.side_otb_tips",
+      "state": "before",
+      "kind": "bark",
+      "where": "Cab fares and bar regulars",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "otb_tips"
+    },
+    {
+      "quest": "mission.side_fence_wants",
+      "state": "before",
+      "kind": "prop",
+      "where": "Pawnshop window, 8th Ave",
+      "owner": "interiors",
+      "what": "A handwritten card in the corner: 'BUYING: RADIOS, CAMERAS, FURS. ASK MARTY.'"
+    },
+    {
+      "quest": "mission.side_own_business",
+      "state": "before",
+      "kind": "sign",
+      "where": "Several shops",
+      "owner": "engine",
+      "what": "'BUSINESS FOR SALE · INQUIRE WITHIN' cards in windows"
+    },
+    {
+      "quest": "mission.side_hydrant_war",
+      "state": "before",
+      "kind": "prop",
+      "where": "W 27th St",
+      "owner": "engine",
+      "what": "A wrench left on a hydrant cap; wet pavement on a dry day"
+    },
+    {
+      "quest": "mission.side_purse_snatch",
+      "state": "before",
+      "kind": "bark",
+      "where": "W 34th St shoppers",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "purse_snatch"
+    },
+    {
+      "quest": "mission.side_stuck_elevator",
+      "state": "before",
+      "kind": "sign",
+      "where": "Office lobby elevators",
+      "owner": "interiors",
+      "what": "'ELEVATOR INSPECTED 1971' certificate in a frame, yellowed"
+    },
+    {
+      "quest": "mission.side_baby_cab",
+      "state": "before",
+      "kind": "sign",
+      "where": "W 26th St",
+      "owner": "engine",
+      "what": "'PENNINGTON GENERAL · EMERGENCY →' arrow sign two blocks out"
+    },
+    {
+      "quest": "mission.side_monte",
+      "state": "before",
+      "kind": "bark",
+      "where": "W 42nd St",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "monte"
+    },
+    {
+      "quest": "mission.side_tar_beach",
+      "state": "before",
+      "kind": "bark",
+      "where": "W 35th St walk-up stoop",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "tar_beach"
+    },
+    {
+      "quest": "mission.side_lost_tourists",
+      "state": "before",
+      "kind": "prop",
+      "where": "Herald Square",
+      "owner": "engine",
+      "what": "A dropped tourist map on the pavement, folded wrong"
+    },
+    {
+      "quest": "mission.side_bryant_brawl",
+      "state": "before",
+      "kind": "bark",
+      "where": "Bryant Park",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "bryant_brawl"
+    },
+    {
+      "quest": "mission.side_runaway_rack",
+      "state": "before",
+      "kind": "prop",
+      "where": "Sloped garment blocks",
+      "owner": "vehicles",
+      "what": "A rack with a broken wheel lock, tied to a pole with string"
+    },
+    {
+      "quest": "mission.side_three_am_phone",
+      "state": "before",
+      "kind": "prop",
+      "where": "A payphone on W 37th St",
+      "owner": "interiors",
+      "what": "The receiver hanging off the hook in daytime; a pencilled '3' on the booth"
+    },
+    {
+      "quest": "mission.side_old_beat",
+      "state": "before",
+      "kind": "bark",
+      "where": "Station house steps",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "old_beat"
+    },
+    {
+      "quest": "mission.side_club_crisis",
+      "state": "before",
+      "kind": "bark",
+      "where": "Rita's bar",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "club_crisis"
+    },
+    {
+      "quest": "mission.side_practice_chair",
+      "state": "before",
+      "kind": "sign",
+      "where": "Barber shop window, 8th Ave",
+      "owner": "interiors",
+      "what": "'CHAIR FOR RENT · AFTER HOURS · ASK SAL'"
+    },
+    {
+      "quest": "mission.side_rent_day",
+      "state": "before",
+      "kind": "prop",
+      "where": "Nick's buildings",
+      "owner": "interiors",
+      "what": "A rent notice under every door, and one torn in half on the stairs"
+    },
+    {
+      "quest": "mission.side_buyers_banquet",
+      "state": "before",
+      "kind": "sign",
+      "where": "Hotel Pennsylvania lobby easel",
+      "owner": "interiors",
+      "what": "'WELCOME FURRIERS' BUYERS' DINNER · GRAND BALLROOM'"
+    },
+    {
+      "quest": "mission.side_insomnia_drives",
+      "state": "before",
+      "kind": "bark",
+      "where": "Nick's doorman",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "insomnia_drives"
+    },
+    {
+      "quest": "mission.side_projectionist",
+      "state": "before",
+      "kind": "prop",
+      "where": "Velvet Moon lobby",
+      "owner": "interiors",
+      "what": "A film can with a torn label: 'REEL 4 OF 12'"
+    },
+    {
+      "quest": "mission.side_passage_shops",
+      "state": "before",
+      "kind": "prop",
+      "where": "Old 33rd St passage",
+      "owner": "interiors",
+      "what": "A shuttered gate with a padlock newer than the gate"
+    },
+    {
+      "quest": "mission.side_last_train",
+      "state": "before",
+      "kind": "sign",
+      "where": "Subway platforms after midnight",
+      "owner": "engine",
+      "what": "'LAST TRAIN 1:12' chalked on a pillar"
+    },
+    {
+      "quest": "mission.side_rizo_147",
+      "state": "before",
+      "kind": "sign",
+      "where": "W 34th St station walls",
+      "owner": "engine",
+      "what": "The tag 'RIZO 147' in bubble letters, half buffed"
+    },
+    {
+      "quest": "mission.side_water_tank_radio",
+      "state": "before",
+      "kind": "prop",
+      "where": "Roofs near W 36th & 9th",
+      "owner": "interiors",
+      "what": "Chalk hearts and an arrow on tar roofs, pointing toward one water tank"
+    },
+    {
+      "quest": "mission.side_water_tank_radio",
+      "state": "before",
+      "kind": "bark",
+      "where": "A 9th Ave stoop",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "water_tank_radio"
+    },
+    {
+      "quest": "mission.side_wanted_1971",
+      "state": "before",
+      "kind": "sign",
+      "where": "Station-house corridor",
+      "owner": "interiors",
+      "what": "A faded 1971 wanted poster, edges curled, under newer ones"
+    },
+    {
+      "quest": "mission.side_marquee_letters",
+      "state": "before",
+      "kind": "sign",
+      "where": "Velvet Moon marquee",
+      "owner": "engine",
+      "what": "Gaps in the letter rows: 'VELV T MO N'"
+    },
+    {
+      "quest": "mission.side_club_ious",
+      "state": "before",
+      "kind": "prop",
+      "where": "The club's cash box",
+      "owner": "interiors",
+      "what": "A rubber-banded stack of IOUs in Delphine's ledger"
+    },
+    {
+      "quest": "mission.side_fire_escape_gardens",
+      "state": "before",
+      "kind": "prop",
+      "where": "West Side fire escapes",
+      "owner": "engine",
+      "what": "Tomato plants in coffee cans on fire escapes"
+    },
+    {
+      "quest": "mission.side_collections_marked",
+      "state": "before",
+      "kind": "bark",
+      "where": "loc.calloway_car (a tan sedan, engine off, east kerb of 5th Ave, W 33rd–34th St)",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "collections_marked"
+    },
+    {
+      "quest": "mission.side_desk_requests",
+      "state": "before",
+      "kind": "prop",
+      "where": "Corwin desk",
+      "owner": "interiors",
+      "what": "The desk bell, and a list of room numbers on the blotter"
+    },
+    {
+      "quest": "mission.side_brownout_relief",
+      "state": "before",
+      "kind": "bark",
+      "where": "Brownout streets",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "brownout_relief"
+    },
+    {
+      "quest": "mission.side_vendor_tipsters",
+      "state": "before",
+      "kind": "bark",
+      "where": "Hot-dog carts",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "vendor_tipsters"
+    },
+    {
+      "quest": "mission.side_sully_weekly",
+      "state": "before",
+      "kind": "prop",
+      "where": "Bryant Park, 41st St bench",
+      "owner": "engine",
+      "what": "A paper bag with a pretzel, set on the same bench every Sunday"
+    },
+    {
+      "quest": "mission.side_cart_racket",
+      "state": "before",
+      "kind": "bark",
+      "where": "Carts on Eighth Ave",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "cart_racket"
+    },
+    {
+      "quest": "mission.side_vito_again",
+      "state": "before",
+      "kind": "prop",
+      "where": "Mama Lucchese's cart",
+      "owner": "vehicles",
+      "what": "A second apron hanging on the cart (if Vito works it)"
+    },
+    {
+      "quest": "mission.side_permit_fight",
+      "state": "before",
+      "kind": "bark",
+      "where": "Herald Square shoppers",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "permit_fight"
+    },
+    {
+      "quest": "mission.side_permit_fight",
+      "state": "before",
+      "kind": "prop",
+      "where": "Both franks carts at Herald Square",
+      "owner": "vehicles",
+      "what": "The same dented 1950s cart body under two different umbrellas: one cart, cut in two"
+    },
+    {
+      "quest": "mission.side_whispering_corner",
+      "state": "before",
+      "kind": "bark",
+      "where": "Grand Central information booth",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "whispering_corner"
+    },
+    {
+      "quest": "mission.side_platform_dip",
+      "state": "before",
+      "kind": "sign",
+      "where": "Penn and Herald Sq platforms",
+      "owner": "engine",
+      "what": "'BEWARE OF PICKPOCKETS' enamel signs"
+    },
+    {
+      "quest": "platform_dip_vendor",
+      "state": "before",
+      "kind": "bark",
+      "where": "Any vendor near a subway entrance",
+      "owner": "audio",
+      "bark": "barks.foreshadow",
+      "context": "platform_dip_vendor"
+    },
+    {
+      "quest": "mission.side_pigeon_commodore",
+      "state": "after",
+      "kind": "prop",
+      "where": "Roof over W 29th St & 7th Ave",
+      "owner": "interiors",
+      "when": "after the quest resolves (its completion, or the flag the quest sets)",
+      "what": "The 'IF FOUND' sign is gone; a new one reads 'CHAMPIONS ALL HOME. THANK YOU, FRIEND.'"
+    },
+    {
+      "quest": "mission.side_pigeon_commodore",
+      "state": "after",
+      "kind": "bark",
+      "where": "W 29th St sidewalk",
+      "owner": "audio",
+      "when": "after the quest resolves (its completion, or the flag the quest sets)",
+      "bark": "barks.foreshadow",
+      "context": "pigeon_commodore_after"
+    },
+    {
+      "quest": "mission.side_marquee_letters",
+      "state": "after",
+      "kind": "sign",
+      "where": "Velvet Moon marquee",
+      "owner": "engine",
+      "when": "after the quest resolves (its completion, or the flag the quest sets)",
+      "what": "The rows are whole again; the bottom row shows the message the player chose"
+    },
+    {
+      "quest": "mission.side_permit_fight",
+      "state": "after",
+      "kind": "prop",
+      "where": "Herald Square",
+      "owner": "vehicles",
+      "when": "after the quest resolves (its completion, or the flag the quest sets)",
+      "what": "One cart under the sewn umbrella 'DOMINICK & CYRUS' (brothers path) or the winner's umbrella alone (other paths)"
+    },
+    {
+      "quest": "mission.side_water_tank_radio",
+      "state": "after",
+      "kind": "prop",
+      "where": "Roofs near W 36th & 9th",
+      "owner": "interiors",
+      "when": "after the quest resolves (its completion, or the flag the quest sets)",
+      "what": "The chalk hearts are washed away; across the air shaft, a second set of hearts in a different hand, pointing back"
+    },
+    {
+      "quest": "mission.side_water_tank_radio",
+      "state": "after",
+      "kind": "bark",
+      "where": "A 9th Ave stoop",
+      "owner": "audio",
+      "when": "after the quest resolves (its completion, or the flag the quest sets)",
+      "bark": "barks.foreshadow",
+      "context": "water_tank_radio_after"
+    },
+    {
+      "quest": "mission.side_the_lost_husband",
+      "state": "after",
+      "kind": "sign",
+      "where": "W 42nd St, Velvet Moon",
+      "owner": "engine",
+      "when": "after the quest resolves (its completion, or the flag the quest sets)",
+      "what": "The old one-sheet is replaced by a hand-lettered card: 'MIDNIGHT SCREENING · ONE NIGHT ONLY'"
+    },
+    {
+      "quest": "mission.side_three_am_phone",
+      "state": "after",
+      "kind": "prop",
+      "where": "The payphone on W 37th St",
+      "owner": "interiors",
+      "when": "after the quest resolves (its completion, or the flag the quest sets)",
+      "what": "The receiver is back on the hook; the pencilled '3' has been scratched out"
+    }
+  ],
+  "uncovered": []
+}

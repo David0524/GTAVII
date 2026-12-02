@@ -1,7 +1,10 @@
+import { sMid, type ModelSpec } from './gen/spec';
+import { MOD_BY_ID, withMod, moddedVariant, type ModDef } from './mods';
+import { handlingScale, handlingVersion } from './handlingClasses';
 import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
-import { heroModelIfReady, requestHeroModel, type ModelAsset, type Variant } from './assets';
+import { heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { createMaterialSet, type MaterialSet, type Quality } from './gen/materials';
 import { buildDecals, drawPlate } from './gen/decals';
@@ -9,6 +12,7 @@ import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
 import { ZONES, type Zone } from './gen/morphs';
 import { SLOTS, angleWeightedNormals, pw } from './gen/builder';
+import { TRUCK_CAB } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { shardsFor } from './shards';
 import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, type LightCandidate, type Lightable } from './lighting';
@@ -16,7 +20,7 @@ import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
 import {
   type TrimTier, type Condition, type Upgrade, type Components, type Security, type Trunk, type TrunkItem, type GlassPane,
   type VehicleSave, type EngineEventType, type FailureKind,
-  effectivePhysics, conditionGrade, newComponents, initialState, trunkCapacity, trunkAdd, trunkRemove, EngineSystems, tankLitres, TRIM,
+  effectivePhysics, conditionGrade, newComponents, plateFor, initialState, trunkCapacity, trunkAdd, trunkRemove, EngineSystems, tankLitres, TRIM,
 } from './state';
 
 export type VehicleEventType = 'skid' | 'impact' | 'destroyed' | 'damage' | 'engine' | 'component' | 'theft';
@@ -72,6 +76,24 @@ const OWNER = new Map<number, Vehicle>();
 export function vehicleOfCollider(c: RAPIER.Collider | null | undefined): Vehicle | null { return c ? OWNER.get(c.handle) ?? null : null; }
 
 const MAX_HOLES = 48;
+const MAX_SCUFFS = 64;
+let scuffMat: THREE.MeshStandardNodeMaterial | null = null;
+/** Scuffs: grey-white scratch streaks and a dark rubber smear, drawn once on a canvas (shared). */
+function scuffMaterial() {
+  if (scuffMat) return scuffMat;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 96;
+  const g = c.getContext('2d')!;
+  g.clearRect(0, 0, 256, 96);
+  for (let i = 0; i < 26; i++) {
+    const y = 20 + Math.random() * 56, x0 = Math.random() * 60, x1 = 180 + Math.random() * 76;
+    g.strokeStyle = i % 5 === 0 ? 'rgba(25,22,20,0.55)' : `rgba(210,206,198,${0.25 + Math.random() * 0.45})`;
+    g.lineWidth = i % 5 === 0 ? 5 + Math.random() * 6 : 0.8 + Math.random() * 1.8;
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y + (Math.random() - 0.5) * 10); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  scuffMat = new THREE.MeshStandardNodeMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  return scuffMat;
+}
 const smoothstep01 = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
 /** How many cars besides the player get the hero mesh, per quality (phones: the player only). */
@@ -184,10 +206,12 @@ export class Vehicle implements Lightable {
     this.engine.on((type, info) => this.emit('engine', { vehicleId: this.id, type, temp: info?.temp ?? this.engine.temp } satisfies EngineEvent));
 
     const passenger = ['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls);
+    const cabGlass = passenger || (TRUCK_CAB.has(spec.cls) && !!spec.trim.doors); // trucks with a modelled cab
     const SEATS = [0x5a4632, 0x6a1e1e, 0x1f2a44, 0x2a2a2a, 0x8a7350, 0x3a4a2a];
     this.mats = createMaterialSet(quality, {
       paint: save?.paint ?? variant.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: variant.metallic, vinyl: variant.vinylColor, dirt: save?.dirt ?? variant.dirt,
-      seat: SEATS[variant.seed % SEATS.length], seeThroughGlass: passenger,
+      seat: SEATS[variant.seed % SEATS.length], seeThroughGlass: cabGlass,
+      wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec) },
     });
     // distant LODs have no cabin: they keep opaque glass
     const opaque = this.mats.array.map((mt, i) => (SLOTS[i].startsWith('glass') ? this.mats.bySlot.glass : mt));
@@ -217,6 +241,21 @@ export class Vehicle implements Lightable {
       holder.add(mesh); lod0.add(holder);
       this.parts[name] = { mesh, holder, body: null, sag: 0 };
     }
+    if (g0.trunkLid) {
+      const tl = g0.trunkLid;
+      const pivot = new THREE.Group();
+      pivot.position.set(...tl.hinge);
+      const mesh = new THREE.Mesh(tl.geo, this.mats.array);
+      mesh.position.set(-tl.hinge[0], -tl.hinge[1], -tl.hinge[2]);
+      mesh.castShadow = true; mesh.updateMorphTargets();
+      pivot.add(mesh); lod0.add(pivot);
+      this.parts.trunk = { mesh, holder: pivot, body: null, sag: 0 };
+      this.lid = { pivot, angle: 0, vel: 0, target: 0 };
+    }
+    // scuff marks (fender-benders): instanced canvas streaks in body space
+    this.scuffs = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.42, 0.14), scuffMaterial(), MAX_SCUFFS);
+    this.scuffs.count = 0; this.scuffs.frustumCulled = false;
+    lod0.add(this.scuffs);
     if (g0.steering) {
       const st = g0.steering;
       this.steerPivot = new THREE.Group();
@@ -237,6 +276,29 @@ export class Vehicle implements Lightable {
       this.parts[name] = { mesh, holder: pivot, body: null, sag: 0 };
       this.doors.push({ name, side: d.side, z0: d.z0, z1: d.z1, pivot, angle: 0, vel: 0, target: 0 });
     });
+    this.applyModVisuals();
+    // ---- wear: a mismatched replacement panel (primer or another car's colour) and old dings
+    const mm = variant.wear.mismatch;
+    if (mm && save?.paint == null) {
+      const target = mm.part === 'hood' ? this.parts.hood : mm.part === 'trunk' ? this.parts.trunk : this.doors.length ? this.parts[this.doors[mm.door % this.doors.length].name] : undefined;
+      if (target) {
+        const pi = SLOTS.indexOf('paint');
+        const arr = this.mats.array.slice(); arr[pi] = this.mats.extraPaint(mm.color);
+        target.mesh.material = arr;
+        this.mismatchPart = target.mesh;
+      }
+    }
+    if (!save) {
+      const g = asset.lod0;
+      for (let k = 0; k < variant.wear.dents; k++) {
+        const h = (variant.seed * 7919 + k * 104729) >>> 0, f = (n: number) => ((h >>> n) % 1000) / 1000;
+        const side = f(0) < 0.5 ? -1 : 1;
+        const z = g.minZ + 0.5 + f(3) * (g.maxZ - g.minZ - 1.0);
+        const y = spec.sillY + 0.05 + f(6) * Math.max(0.1, spec.beltY - spec.sillY - 0.1);
+        this.dentLog.push({ x: side * g.halfW, y, z, amount: 0.012 + f(9) * 0.025, radius: 0.16 + f(12) * 0.14, seed: variant.seed * 13.1 + k * 3.3 });
+      }
+      for (const d of this.dentLog) this.applyDent(d);
+    }
     this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other');
     lod0.add(this.decals.group);
     if (g0.beacon) {
@@ -290,7 +352,7 @@ export class Vehicle implements Lightable {
     }
 
     // ---- physics (before wheels: wheel pivots follow the suspension state)
-    this.physics = new VehiclePhysics(world, spec, g0, pose, effectivePhysics(spec.physics, this.trim, this.condition, this.upgrades));
+    this.physics = new VehiclePhysics(world, spec, g0, pose, effectivePhysics(spec.physics, this.trim, this.condition, this.upgrades, handlingScale(spec.id)));
     for (const c of this.physics.colliders) OWNER.set(c.handle, this);
 
     // ---- wheels: pivot (position, steer, flat squash) -> spin -> LOD
@@ -560,17 +622,85 @@ export class Vehicle implements Lightable {
     }
   }
 
+  // ============================================================ garage: mod slots (mods.ts)
+  /**
+   * Install a garage mod into its slot (replacing what was there). Performance mods retune now;
+   * plate swaps re-plate now; tint and the CB antenna show now; vinyl roof / wheels / whitewalls
+   * show when the car is rebuilt from its save (factory.restore). Returns the installed list.
+   */
+  installMod(id: Upgrade): Upgrade[] {
+    const def = MOD_BY_ID.get(id);
+    if (!def) return this.upgrades;
+    this.upgrades = withMod(this.upgrades, id);
+    if (id === 'rebuiltV8') this.condition.engine = 0;
+    if (id === 'plateSwap') {
+      let h = (this.plate.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) + this.upgrades.length * 977) >>> 0;
+      const r = () => ((h = (h * 1664525 + 1013904223) >>> 0) / 4294967296);
+      this.setPlate(plateFor(this.asset.spec, r));
+    }
+    this.applyModVisuals();
+    this.retune();
+    return this.upgrades;
+  }
+  removeMod(slot: ModDef['slot']) { this.upgrades = this.upgrades.filter((u) => MOD_BY_ID.get(u)?.slot !== slot); this.applyModVisuals(); this.retune(); }
+  hasMod(id: Upgrade) { return this.upgrades.includes(id); }
+  /** Hidden compartment contents (gameplay; police searches of the trunk miss it). Null without the mod. */
+  get stash(): Trunk | null { return this.upgrades.includes('hiddenCompartment') ? (this._stash ??= { capacity: 4, items: [] }) : null; }
+  private _stash: Trunk | null = null;
+  private cbWhip: THREE.Mesh | null = null;
+  private applyModVisuals() {
+    this.mats.u.tint.value = this.upgrades.includes('tintedGlass') ? 1 : 0;
+    const cb = this.upgrades.includes('cbRadio');
+    if (cb && !this.cbWhip) {
+      // a tall CB whip on the rear deck (or the cab roof), with a loading coil at its base
+      const g = this.asset.lod0;
+      const whip = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.005, 1.4, 5).translate(0, 0.7, 0), new THREE.MeshStandardNodeMaterial({ color: 0x9a9a98, metalness: 0.8, roughness: 0.3 }));
+      const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.08, 8).translate(0, 0.04, 0), new THREE.MeshStandardNodeMaterial({ color: 0x1a1a1a, roughness: 0.6 }));
+      whip.add(coil);
+      const truck = !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(this.asset.spec.cls);
+      whip.position.set(-g.halfW * 0.55, truck ? this.asset.spec.gh.roofY : this.asset.spec.beltY + 0.02, truck ? (g.minZ + 1.6) : g.maxZ - 0.45);
+      whip.castShadow = true;
+      this.object.add(whip);
+      this.cbWhip = whip;
+    } else if (!cb && this.cbWhip) { this.cbWhip.removeFromParent(); this.cbWhip.geometry.dispose(); this.cbWhip = null; }
+  }
+
+  /**
+   * What a witness would report: model, colour (and a mismatched panel), roof, wheels, glass,
+   * plate, damage. Gameplay/sim compare descriptions to decide whether a car "matches" an APB:
+   * respray, vinyl roof, wheels, whitewall swap and a plate swap each change a field.
+   */
+  description() {
+    const spec = this.asset.spec;
+    const v = moddedVariant(spec, variantOf(spec, this.variant.seed), this.upgrades); // factory variant + mods
+    const mm = this.mismatchPart ? v.wear.mismatch : null;
+    const has = (u: Upgrade) => this.upgrades.includes(u);
+    const vinyl = v.vinyl;
+    return {
+      model: spec.displayName, cls: spec.cls,
+      colour: colourName(this.paint ?? v.paint),
+      panel: mm ? { part: mm.part, colour: colourName(mm.color) } : null,
+      vinylRoof: vinyl !== 'none' ? colourName(v.vinylColor) : null,
+      wheels: v.wheelStyle,
+      whitewalls: v.whitewall,
+      tintedGlass: has('tintedGlass'),
+      cbAntenna: has('cbRadio'),
+      plate: this.plate,
+      damage: this.stage,
+    };
+  }
+
   // ============================================================ garage: upgrades, respray, repair, tune
   install(u: Upgrade) { if (!this.upgrades.includes(u)) { this.upgrades.push(u); this.retune(); } }
   uninstall(u: Upgrade) { this.upgrades = this.upgrades.filter((x) => x !== u); this.retune(); }
   setTrim(t: TrimTier) { this.trim = t; this.retune(); }
   private retune() {
     const spec = this.asset.spec;
-    this.physics.retune(effectivePhysics(spec.physics, this.trim, this.condition, this.upgrades));
+    this.physics.retune(effectivePhysics(spec.physics, this.trim, this.condition, this.upgrades, handlingScale(spec.id)));
     this.engine.cooling = TRIM[this.trim].cooling * (this.upgrades.includes('policeEngine') ? 1.2 : 1);
   }
   /** Body-shop respray (plates and the reported description stay the same). null = factory paint. */
-  respray(hex: number | null) { this.paint = hex; this.mats.setPaint(hex ?? this.variant.paint); }
+  respray(hex: number | null) { this.paint = hex; this.mats.setPaint(hex ?? this.variant.paint); if (this.mismatchPart) { this.mismatchPart.material = this.mats.array; this.mismatchPart = null; } }
   /** Garage service: new shocks/tyres/brakes etc. Pass the parts to renew (default all wear items). */
   service(parts: (keyof Omit<Condition, 'mileage' | 'tyreType'>)[] = ['shocks', 'tyres', 'alignment', 'brakes', 'engine', 'radiator', 'battery']) {
     for (const p of parts) (this.condition as unknown as Record<string, number>)[p] = 0;
@@ -742,7 +872,7 @@ export class Vehicle implements Lightable {
     ZONES.forEach((z, i) => { infl[i] = this.zones[z]; });
     const hood = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
     if (hood?.morphTargetInfluences) ZONES.forEach((z, i) => { hood.morphTargetInfluences![i] = this.zones[z]; });
-    for (const name of ['bumperF', 'bumperR', ...this.doors.map((d) => d.name)]) { const m = this.parts[name]?.mesh; if (m?.morphTargetInfluences) ZONES.forEach((z, i) => { m.morphTargetInfluences![i] = this.zones[z]; }); }
+    for (const name of ['bumperF', 'bumperR', 'trunk', ...this.doors.map((d) => d.name)]) { const m = this.parts[name]?.mesh; if (m?.morphTargetInfluences) ZONES.forEach((z, i) => { m.morphTargetInfluences![i] = this.zones[z]; }); }
     this.physics.wheels.forEach((w, i) => { w.flat = this.components.tyresFlat[i]; });
     const prev = this.stage;
     if (this.stage !== 'destroyed') {
@@ -753,7 +883,9 @@ export class Vehicle implements Lightable {
 
   // ============================================================ step
   /** Advance one physics step: read contacts from the last world.step(), apply forces, sync visuals. */
+  private tunedAt = handlingVersion();
   update(dt: number) {
+    if (this.tunedAt !== handlingVersion()) { this.tunedAt = handlingVersion(); this.retune(); }
     const t0 = performance.now();
     this.t += dt;
     const ph = this.physics;
@@ -761,6 +893,20 @@ export class Vehicle implements Lightable {
     // ---------------------------------------------------- impacts (contact impulses from last step)
     ph.sampleContacts(this.contact);
     const dvStep = this.contact.impulse / ph.mass;
+    this.scuffCool -= dt;
+    if (dvStep > 0.035 && this.scuffCool <= 0 && this.contact.other && Math.abs(this.contact.normal.y) < 0.6) { // side and end hits, not the floor
+      // every knock and scrape leaves paint transfer and scratches along the slide direction
+      this.object.updateMatrixWorld();
+      const lp = this.object.worldToLocal(this.contact.point.clone());
+      const lv = ph.body.linvel();
+      const slide = new THREE.Vector3(lv.x, lv.y, lv.z).applyQuaternion(this.object.getWorldQuaternion(new THREE.Quaternion()).invert());
+      const speed = slide.length();
+      // the struck face from the contact normal (a corner rubbing a wall marks the side, not the nose)
+      const ln = this.contact.normal.clone().applyQuaternion(this.object.getWorldQuaternion(new THREE.Quaternion()).invert());
+      const face: Zone = Math.abs(ln.x) > Math.abs(ln.z) * 0.8 ? (lp.x > 0 ? 'right' : 'left') : lp.z < 0 ? 'front' : 'rear';
+      this.addScuffs(lp, face, slide, dvStep > 1 ? 3 : 1, 1 + Math.min(2.5, speed * 0.25));
+      this.scuffCool = 0.1;
+    }
     if (dvStep > 0.3) {
       if (this.episode.quiet > 0.2) { this.episode.dv = 0; this.episode.applied = 0; this.episode.emitted = false; }
       this.episode.quiet = 0;
@@ -1044,6 +1190,7 @@ export class Vehicle implements Lightable {
     for (const name of ['bumperF', 'bumperR'] as const) { const p = this.parts[name], ng = g[name]; if (p && ng) { p.mesh.geometry = ng; p.mesh.updateMorphTargets(); } }
     this.doors.forEach((d, i) => { const p = this.parts[d.name], ng = g.doors[i]?.geo; if (p && ng) { p.mesh.geometry = ng; p.mesh.updateMorphTargets(); } });
     if (this.steerMesh && g.steering) this.steerMesh.geometry = g.steering.geo;
+    { const p = this.parts.trunk; if (p && g.trunkLid) { p.mesh.geometry = g.trunkLid.geo; p.mesh.updateMorphTargets(); } }
     this.wheelObjs.forEach((o, i) => {
       const w = this.asset.lod0.wheels[i];
       const lvl = o.lod.levels[0].object;
@@ -1056,12 +1203,16 @@ export class Vehicle implements Lightable {
   /** Start building this car's hero mesh in the background (e.g. at spawn for the player). */
   prefetchHero() { return requestHeroModel(this.asset.spec, this.variant); }
   private dentLog: { x: number; y: number; z: number; amount: number; radius: number; seed: number }[] = [];
+  private mismatchPart: THREE.Mesh | null = null;
 
   // ============================================================ detachable parts (hood, bumpers)
   private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
   /** Doors (LOD0 passenger cars): open amount 0..1 (1 = ~70°), animated toward `target`. */
   private doors: { name: string; side: 1 | -1; z0: number; z1: number; pivot: THREE.Group; angle: number; vel: number; target: number }[] = [];
   private prevVel = new THREE.Vector3();
+  private lid: { pivot: THREE.Group; angle: number; vel: number; target: number } | null = null;
+  private scuffs!: THREE.InstancedMesh;
+  private scuffN = 0;
   private steerPivot: THREE.Group | null = null;
   private steerMesh: THREE.Mesh | null = null;
   private steerAxis = new THREE.Vector3(0, 0, 1);
@@ -1072,7 +1223,7 @@ export class Vehicle implements Lightable {
    * Knock a part off: it becomes a physics body (debris) that keeps the dents and paint it had.
    * `push` (world, m/s) adds to the car's velocity. Returns false if already off or not present.
    */
-  detachPart(name: 'hood' | 'bumperF' | 'bumperR' | `door${number}`, push?: { x: number; y: number; z: number }, source: string | null = null): boolean {
+  detachPart(name: 'hood' | 'trunk' | 'bumperF' | 'bumperR' | `door${number}`, push?: { x: number; y: number; z: number }, source: string | null = null): boolean {
     const part = this.parts[name];
     const list = (this.components.detached ??= []);
     if (!part || list.includes(name)) return false;
@@ -1129,6 +1280,67 @@ export class Vehicle implements Lightable {
   }
   /** Current opening of a seat's door (0..1); null when there is none. */
   doorOpen(seat: SeatId): number | null { const d = this.doorFor(seat); return d ? d.angle : null; }
+  /** Deck lid: open toward `open` (0..1, ~65°) for trunk access. False on cars without one (wagons, trucks). */
+  setTrunkLid(open: number): boolean {
+    if (!this.lid || this.components.detached?.includes('trunk')) return false;
+    this.lid.target = Math.max(0, Math.min(1, open));
+    return true;
+  }
+  trunkLidOpen(): number | null { return this.lid && !this.components.detached?.includes('trunk') ? this.lid.angle : null; }
+  /**
+   * Low-speed knock (sim fenderBender): a shallow dent and scuff marks on the struck panel.
+   * `where` = the zone that took it, or a world point; `other` = the other car's id (for events).
+   */
+  fenderBender(where: Zone | { x: number; y: number; z: number }, other: string | null = null) {
+    const g = this.asset.lod0;
+    this.object.updateMatrixWorld();
+    let lp: THREE.Vector3;
+    if (typeof where === 'string') {
+      const r = () => (Math.random() - 0.5);
+      const zc = (g.minZ + g.maxZ) / 2;
+      lp = where === 'front' ? new THREE.Vector3(r() * g.halfW, 0.45, g.minZ + 0.12)
+        : where === 'rear' ? new THREE.Vector3(r() * g.halfW, 0.5, g.maxZ - 0.12)
+        : new THREE.Vector3((where === 'right' ? 1 : -1) * (g.halfW - 0.03), 0.6, zc + r() * (g.maxZ - g.minZ) * 0.6);
+    } else lp = this.object.worldToLocal(new THREE.Vector3(where.x, where.y, where.z));
+    const zone = typeof where === 'string' ? where : this.zoneOf(where as THREE.Vector3);
+    this.dent(this.object.localToWorld(lp.clone()), 0.012, 0.3);
+    // scuffs: two or three streaks across the panel, facing out of it
+    this.addScuffs(lp, zone, null, 3, 1);
+    this.zones[zone] = Math.min(1, this.zones[zone] + 0.02);
+    this.refreshDamage(true);
+    this.emit('component', { vehicleId: this.id, kind: 'part', detail: `scuff:${zone}${other ? ':' + other : ''}`, source: other } satisfies ComponentEvent);
+  }
+  /**
+   * Scuff and scratch streaks on a panel (body-local point), laid along `slide` (body-local sliding
+   * direction; random when null), stretched by `stretch`. They accumulate (ring buffer of
+   * MAX_SCUFFS) until repair().
+   */
+  private addScuffs(lp: THREE.Vector3, zone: Zone, slide: THREE.Vector3 | null, count: number, stretch: number) {
+    const n = new THREE.Vector3(zone === 'front' ? 0 : zone === 'rear' ? 0 : zone === 'right' ? 1 : -1, 0, zone === 'front' ? -1 : zone === 'rear' ? 1 : 0);
+    const g = this.asset.lod0;
+    // sit on the panel's face (the contact point can be a little inside or outside the skin)
+    const p0 = lp.clone();
+    if (zone === 'left' || zone === 'right') { p0.x = n.x * (g.halfW - 0.02); p0.z = Math.min(Math.max(p0.z, g.minZ + 0.95), g.maxZ - 0.95); } else p0.z = zone === 'front' ? g.minZ + 0.1 : g.maxZ - 0.1;
+    p0.y = Math.min(Math.max(p0.y, 0.45), g.height * 0.6);
+    // never over a wheel opening: lift onto the fender above the arch
+    if (zone === 'left' || zone === 'right') for (const w of g.wheels) if (Math.hypot(p0.y - w.y, p0.z - w.z) < w.r + 0.14) p0.z = w.z + (w.front ? 1 : -1) * (w.r + 0.32); // onto the door side of the arch
+    const t = (slide && slide.lengthSq() > 1e-4 ? slide.clone() : new THREE.Vector3(Math.random() - 0.5, (Math.random() - 0.5) * 0.4, Math.random() - 0.5)).addScaledVector(n, -0);
+    t.addScaledVector(n, -t.dot(n));
+    if (t.lengthSq() < 1e-6) t.set(0, 1, 0).cross(n);
+    t.normalize();
+    for (let k = 0; k < count; k++) {
+      const i = this.scuffN++ % MAX_SCUFFS;
+      const x = t.clone().applyAxisAngle(n, (Math.random() - 0.5) * 0.35);
+      const y = new THREE.Vector3().crossVectors(n, x);
+      const p = p0.clone().add(y.clone().multiplyScalar((Math.random() - 0.5) * 0.14)).addScaledVector(x, (Math.random() - 0.5) * 0.2).addScaledVector(n, 0.012 + k * 0.0015);
+      const m = new THREE.Matrix4().makeBasis(x, y, n).setPosition(p);
+      m.multiply(new THREE.Matrix4().makeScale((0.7 + Math.random() * 0.6) * stretch, 0.6 + Math.random() * 0.5, 1));
+      this.scuffs.setMatrixAt(i, m);
+    }
+    this.scuffs.count = Math.min(MAX_SCUFFS, this.scuffN);
+    this.scuffs.instanceMatrix.needsUpdate = true;
+  }
+  private scuffCool = 0;
   /** Every door shut (e.g. after the engine's enter animation). */
   closeAllDoors() { for (const d of this.doors) d.target = 0; }
   private updateDoors(dt: number) {
@@ -1155,6 +1367,16 @@ export class Vehicle implements Lightable {
         d.vel = 0;
       }
       d.pivot.rotation.y = d.side * d.angle * 1.22;
+    }
+    const lid = this.lid;
+    if (lid && !this.components.detached?.includes('trunk')) {
+      if (this.zones.rear > 0.6) {
+        // latch sprung: the lid bounces on its hinges with the car's pitch and bumps
+        const push = 0.35 - Math.max(0, -acc.z) * 0.05 + acc.y * 0.03;
+        lid.vel += (push - lid.angle) * dt * 18 - lid.vel * dt * 3;
+        lid.angle = Math.max(0, Math.min(1, lid.angle + lid.vel * dt));
+      } else lid.angle += (lid.target - lid.angle) * Math.min(1, dt * 4);
+      lid.pivot.rotation.x = -lid.angle * 1.13;
     }
   }
 
@@ -1190,6 +1412,7 @@ export class Vehicle implements Lightable {
       if (this.zones[zone] > 0.82 || sev > 0.55) this.detachPart(name, { x: fwd.x * 1.5, y: 0.5, z: fwd.z * 1.5 }, source);
     }
     if (zone === 'front' && (this.zones.front > 0.9 || sev > 0.7)) this.detachPart('hood', { x: fwd.x * 0.5, y: 3, z: fwd.z * 0.5 }, source);
+    if (zone === 'rear' && (this.zones.rear > 0.92 || sev > 0.75)) this.detachPart('trunk', { x: fwd.x * 0.5, y: 2.5, z: fwd.z * 0.5 }, source);
     if ((zone === 'left' || zone === 'right') && (this.zones[zone] > 0.88 || sev > 0.6)) {
       const side = zone === 'right' ? 1 : -1;
       const out = _v4.set(side, 0.2, 0).applyQuaternion(this.object.quaternion);
@@ -1204,6 +1427,8 @@ export class Vehicle implements Lightable {
     for (const p of Object.values(this.parts)) if (p) { p.mesh.visible = true; p.sag = 0; if (p.holder !== this.hoodPivot) { p.holder.rotation.set(0, 0, 0); p.holder.position.set(0, 0, 0); } }
     if (this.components.detached) this.components.detached.length = 0;
     for (const d of this.doors) { d.angle = 0; d.vel = 0; d.target = 0; d.pivot.rotation.y = 0; }
+    if (this.lid) { this.lid.angle = 0; this.lid.vel = 0; this.lid.target = 0; this.lid.pivot.rotation.x = 0; }
+    this.scuffN = 0; this.scuffs.count = 0;
   }
 
   private updateLightsAndFx(dt: number) {
@@ -1328,4 +1553,29 @@ export class Vehicle implements Lightable {
     this.physics.dispose();
     this.listeners.clear();
   }
+}
+
+/** Rust sources for the wear shader: one arch per axle (|x| mirrored), the body's half width and sill. */
+function wearShape(g: { wheels: { z: number; y: number; r: number }[]; halfW: number }, spec: ModelSpec) {
+  const arches: { z: number; y: number; r: number }[] = [];
+  for (const w of g.wheels) if (!arches.some((a) => Math.abs(a.z - w.z) < 0.3)) arches.push({ z: w.z, y: w.y, r: w.r + 0.05 });
+  const c = spec.cargo?.find((k) => k.kind === 'box' || k.kind === 'packer');
+  const mid = sMid(spec);
+  // step vans and the mail van are one tall body: treat the part behind the cab as the box
+  const box = c ? { y0: c.y0, y1: c.y1, hw: c.hw, z0: c.s0 - mid, z1: c.s1 - mid }
+    : spec.cls === 'stepvan' || spec.cls === 'mail' ? { y0: spec.sillY, y1: spec.gh.roofY, hw: spec.W / 2, z0: spec.gh.sA1 - mid + 0.4, z1: spec.L - mid } : undefined;
+  return { arches: arches.slice(0, 3), halfW: g.halfW, sillY: spec.sillY, box };
+}
+
+/** Plain colour words a witness would use (nearest of a small period palette). */
+const COLOUR_WORDS: [string, number][] = [
+  ['white', 0xeeeae0], ['black', 0x161616], ['grey', 0x7a7a74], ['silver', 0xb0b0ac], ['red', 0xa02020], ['maroon', 0x5a1a1a],
+  ['brown', 0x5a3a22], ['tan', 0xb89a6a], ['yellow', 0xe0b030], ['gold', 0xb08a3a], ['orange', 0xd0601a], ['green', 0x2f6a3a],
+  ['light green', 0x9ab088], ['dark green', 0x1f3a26], ['blue', 0x2a4a8a], ['light blue', 0x8aa8c8], ['navy', 0x1a2440], ['cream', 0xe8dcb8], ['primer red', 0x6e3a2a],
+];
+export function colourName(hex: number): string {
+  const r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255;
+  let best = COLOUR_WORDS[0][0], bd = Infinity;
+  for (const [n, c] of COLOUR_WORDS) { const d = (r - ((c >> 16) & 255)) ** 2 * 0.3 + (g - ((c >> 8) & 255)) ** 2 * 0.59 + (b - (c & 255)) ** 2 * 0.11; if (d < bd) { bd = d; best = n; } }
+  return best;
 }

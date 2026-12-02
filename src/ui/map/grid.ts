@@ -141,3 +141,30 @@ function pt(px: number, pz: number, ax: number, az: number, bx: number, bz: numb
   const qx = ax + dx * t, qz = az + dz * t;
   return { x: (px + qx) / 2, z: (pz + qz) / 2, d: Math.hypot(px - qx, pz - qz) };
 }
+
+/** Distance from (x,z) to a street's centreline polyline. */
+function distToStreet(s: StreetRec, x: number, z: number) {
+  let best = Infinity;
+  for (let i = 0; i + 3 < s.p.length; i += 2) {
+    const ax = s.p[i], az = s.p[i + 1], bx = s.p[i + 2], bz = s.p[i + 3], ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez;
+    const t = L2 ? Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L2)) : 0;
+    best = Math.min(best, Math.hypot(x - (ax + ex * t), z - (az + ez * t)));
+  }
+  return best;
+}
+/**
+ * The street you're on (nearest named centreline within its half-width + a sidewalk) and, at an intersection,
+ * the cross street (another named street within `crossM` of you). Names as a 1974 sign reads them, shortened.
+ */
+export function streetAt(streets: readonly StreetRec[], x: number, z: number, crossM = 14): { on: string | null; cross: string | null } {
+  const near: { n: string; d: number; slack: number }[] = [];
+  for (const s of streets) {
+    if (!s.n) continue;
+    const d = distToStreet(s, x, z), slack = d - (s.w / 2 + 6);
+    if (slack < 26) near.push({ n: s.n, d, slack });
+  }
+  near.sort((a, b) => a.slack - b.slack);
+  const on = near[0] && near[0].slack < 4 ? near[0].n : null;
+  const cross = on ? near.find((c) => c.n !== on && c.slack < crossM - 6)?.n ?? null : null;
+  return { on: on && shortStreet(on), cross: cross && shortStreet(cross) };
+}

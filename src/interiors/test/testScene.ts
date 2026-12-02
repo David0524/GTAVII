@@ -71,12 +71,13 @@ export async function runInteriorsTest() {
   const galleryKind = params.get('gallery');
   if (galleryKind) {
     const mat = createInteriorMaterial(), glass = createGlassMaterial();
-    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0 };
+    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0 };
     const pw = params.get('power'); if (pw === 'dim') { look.lampPower = 0.45; look.flicker = 1; } else if (pw === 'off') look.lampPower = 0;
     const holder = new THREE.Group(); scene.add(holder);
     // ?woff=x,z renders the gallery interior at world-scale coordinates (game positions are hundreds to thousands of metres out)
-    const WO = (params.get('woff') ?? '0,0').split(',').map(Number); holder.position.set(WO[0], 0, WO[1]);
-    const fset = (x: number, y: number, z: number, yaw: number, pitch: number) => fly.set(x + WO[0], y, z + WO[1], yaw, pitch);
+    const WO = (params.get('woff') ?? '0,0').split(',').map(Number), LIFT = +(params.get('lift') ?? 0); holder.position.set(WO[0], LIFT, WO[1]);
+    // ?lift=m raises the interior so below-grade spaces (subway) can be viewed: the fly camera is clamped above the terrain
+    const fset = (x: number, y: number, z: number, yaw: number, pitch: number) => fly.set(x + WO[0], y + LIFT, z + WO[1], yaw, pitch);
     const streetMat = new THREE.MeshStandardMaterial({ color: 0x3a2f2c, roughness: 1 }), oppMat = new THREE.MeshStandardMaterial({ color: 0x7a3b2c, roughness: 1 });
     const fly = new FlyCamera(camera, new Input(renderer.domElement));
     let label = '';
@@ -95,6 +96,7 @@ export async function runInteriorsTest() {
       const t0 = performance.now();
       // built in the unit's local frame; rendered at the origin (frame ignored)
       const built = buildInterior({ unit: pick.u, building: { ...pick.b, ...(cond !== undefined ? { cond } : {}) }, quality: quality.name, ring, street: interiors.index.streets[pick.u.street] ?? '' });
+      look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);
       const ms = performance.now() - t0;
       let tris = 0;
       const cellMeshes: THREE.Object3D[] = [];

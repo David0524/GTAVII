@@ -12,7 +12,9 @@
  * the layers. Budget: HUD + minimap <= 0.5 ms CPU per frame on mobile Low (UI_PROGRESS has the numbers).
  */
 import { PLAYABLE } from '../../shared/bounds';
+import { playablePath } from './playablePath';
 import type { StreetRec } from './grid';
+import { streetAt } from './grid';
 import type { MapModel } from './MapModel';
 import type { HeatView, ObjectiveView } from '../host/types';
 import { iconSprite, type IconName } from '../icons';
@@ -57,6 +59,9 @@ export class MiniMap {
   private winKey = '';
   private ro: ResizeObserver;
 
+  /** The street under the arrow (and the cross street at a corner), refreshed at 4 Hz. */
+  private street = document.createElement('div');
+  private streetT = 0; private streetKey = '';
   constructor(private model: MapModel, private streets: StreetRec[]) {
     void loadAerial(import.meta.env.BASE_URL).then((x) => { this.aerial = x; this.tiles.clear(); this.tileOrder = []; this.winKey = ''; });
     onAerialTile(() => { if (this.tilesPending) { this.tilesPending = false; this.winKey = ''; } });
@@ -67,7 +72,8 @@ export class MiniMap {
     this.north.className = 't74-mm-n'; this.north.textContent = 'N';
     this.star.className = 't74-mm-star'; this.star.innerHTML = '<b></b><i></i>';
     this.screen.append(this.star, this.player, this.north);
-    this.el.append(this.win, this.canvas, this.screen);
+    this.street.className = 't74-mm-street'; this.street.innerHTML = '<b></b><span></span>';
+    this.el.append(this.win, this.canvas, this.screen, this.street);
     this.g = this.canvas.getContext('2d')!;
     this.ro = new ResizeObserver((e) => { const r = e[0].contentRect; this.measured = { w: r.width, h: r.height }; });
     this.ro.observe(this.el);
@@ -109,7 +115,7 @@ export class MiniMap {
     g.beginPath(); g.rect(X(PLAYABLE.minX - MARGIN), Z(PLAYABLE.minZ - MARGIN), (PLAYABLE.maxX - PLAYABLE.minX + 2 * MARGIN) * s, (PLAYABLE.maxZ - PLAYABLE.minZ + 2 * MARGIN) * s);
     g.fillStyle = PAPER; g.fill(); g.clip();
     // the printed area (playable) a touch darker than the margin, like a street-guide plate
-    g.fillStyle = PAPER_SHADE; g.fillRect(X(PLAYABLE.minX), Z(PLAYABLE.minZ), (PLAYABLE.maxX - PLAYABLE.minX) * s, (PLAYABLE.maxZ - PLAYABLE.minZ) * s);
+    g.fillStyle = PAPER_SHADE; g.beginPath(); playablePath(g, X, Z); g.fill();
     g.lineCap = 'round'; g.lineJoin = 'round';
     const x0 = ox - 40, z0 = oz - 40, x1 = ox + TILE_M + 40, z1 = oz + TILE_M + 40;
     for (const pass of [0, 1]) for (let k = 0; k < this.streets.length; k++) {
@@ -139,7 +145,7 @@ export class MiniMap {
     if (this.aerial) {
       const done = drawAerial(g, this.aerial, ox, oz, ox + TILE_M, oz + TILE_M, s);
       g.fillStyle = 'rgba(8,8,7,.55)'; g.save(); g.beginPath(); g.rect(0, 0, c.width, c.height);
-      g.rect(X(PLAYABLE.minX), Z(PLAYABLE.minZ), (PLAYABLE.maxX - PLAYABLE.minX) * s, (PLAYABLE.maxZ - PLAYABLE.minZ) * s); g.clip('evenodd'); g.fillRect(0, 0, c.width, c.height); g.restore();
+      playablePath(g, X, Z); g.clip('evenodd'); g.fillRect(0, 0, c.width, c.height); g.restore();
       if (!done) { this.tilesPending = true; this.cost.tiles = performance.now() - t0; return c; } // not cached: retried next pass
     }
     this.tiles.set(key, c); this.tileOrder.push(key);
@@ -156,6 +162,11 @@ export class MiniMap {
     this.zoomTarget = f.inVehicle ? 230 + Math.min(120, f.speed * 4) : f.heat.phase === 'pursuit' ? 190 : 140;
     this.rangeM += (this.zoomTarget - this.rangeM) * Math.min(1, dt * 1.5);
     this.ensureScale();
+    if ((this.streetT -= dt) <= 0) {
+      this.streetT = 0.25;
+      const { on, cross } = streetAt(this.streets, f.x, f.z), key = `${on}|${cross}`;
+      if (key !== this.streetKey) { this.streetKey = key; (this.street.firstChild as HTMLElement).textContent = on ?? ''; (this.street.lastChild as HTMLElement).textContent = cross ? `at ${cross}` : ''; this.street.classList.toggle('on', !!on); }
+    }
     const W = this.w, H = this.h, dpr = this.dpr, s = this.pxPerM, cx = W / 2, cy = H * 0.58;
     const k = (H / 2) / this.rangeM; // world m -> CSS px
     const cos = Math.cos(f.yaw), sin = Math.sin(f.yaw);

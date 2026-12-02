@@ -1,0 +1,168 @@
+{
+  "id": "mission.flip",
+  "title": "Flip",
+  "number": 24,
+  "act": 3,
+  "chapter": 8,
+  "playAs": "char.nick_varelas",
+  "date": "1974-08-14",
+  "durationMin": 16,
+  "pillars": [
+    "P4",
+    "P1"
+  ],
+  "giver": "char.ruth_calloway",
+  "requires": {
+    "flags": [],
+    "notFlags": [],
+    "act": 3,
+    "timeWindow": [
+      "11:00",
+      "16:00"
+    ],
+    "weather": [
+      "any"
+    ],
+    "dateRange": [
+      "1974-08-14",
+      "1974-08-14"
+    ]
+  },
+  "start": {
+    "type": "talk",
+    "who": "char.ruth_calloway",
+    "at": "loc.herald_sq_store"
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "enter_interior",
+      "text": "Calloway, under the Grand Central clock",
+      "marker": "interior.grand_central_concourse",
+      "note": "Set piece: noon rush. Calloway won't be seen with Nick, so she walks him down to the whispering arches. They stand in opposite corners, faces to the tile, and the deal crosses the arch in whispers while commuters stream between them."
+    },
+    {
+      "id": "o1b",
+      "type": "enter_interior",
+      "text": "Face the tile, the whispering arches",
+      "marker": "interior.gc_whispering_gallery"
+    },
+    {
+      "id": "o2",
+      "type": "dialogue",
+      "text": "She has an offer. It expires.",
+      "script": "dlg.m24_calloway"
+    },
+    {
+      "id": "o3",
+      "type": "enter_interior",
+      "text": "Augie's garage, 38th & Ninth",
+      "marker": "interior.carriers_garage"
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Augie's selling. To whom?",
+      "script": "dlg.m24_augie"
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Villalba, on the radio, too calm",
+      "script": "dlg.m24_villalba"
+    },
+    {
+      "id": "o5b",
+      "type": "combat",
+      "mode": "firefight",
+      "targets": [
+        {
+          "archetype": "npc.carrier_muscle",
+          "count": 6
+        }
+      ],
+      "nonLethalAllowed": true,
+      "text": "Villalba's drivers ambush the booth",
+      "cover": [
+        "truck bays",
+        "fuel drums"
+      ],
+      "note": "Nick hires muscle beforehand or fights badly; Augie survives (lethal: false). Cops among the targets are ordinary killable police (heat only).",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "half of Villalba's drivers down"
+      }
+    },
+    {
+      "id": "o6",
+      "type": "goto",
+      "text": "Back to the loft before Lisle calls",
+      "to": "loc.varelas_loft",
+      "radius": 20,
+      "getaway": {
+        "startHeat": 2,
+        "pursuers": "radio cars: they heard the shooting",
+        "note": "Act 3 curve: the drive home is a getaway."
+      }
+    }
+  ],
+  "fail": [
+    {
+      "type": "player_down",
+      "note": "Wasted: retry from checkpoint (hospital flow, Gameplay)."
+    },
+    {
+      "type": "busted",
+      "note": "Arrested: retry from checkpoint (booking flow, Gameplay)."
+    },
+    {
+      "type": "essential_died",
+      "note": "Shown as '<Name> died'. Retry from checkpoint; offer a skip after repeated failures."
+    }
+  ],
+  "checkpoints": [
+    "o2",
+    "o3",
+    "o5b",
+    "o6"
+  ],
+  "rewards": {
+    "money": 8000,
+    "setFlags": [],
+    "unlock": [
+      "mission.fire_watch"
+    ],
+    "moneyByLead": {
+      "char.nick_varelas": 8000
+    },
+    "payNote": "Calloway's deal and Augie's buy-out of the trucking contract."
+  },
+  "npcs": [
+    "char.ruth_calloway",
+    "char.augie_lomax",
+    "char.hector_villalba",
+    "char.eleni_varelas"
+  ],
+  "archetypes": [
+    "npc.truck_driver",
+    "npc.lunch_counter_regular"
+  ],
+  "vehicles": [
+    "vehicle_role.nick_sedan"
+  ],
+  "locations": [
+    "loc.herald_sq_store",
+    "loc.carriers_garage",
+    "loc.varelas_loft"
+  ],
+  "mobile": "Calm dialogue plus one cross-town drive (west on 37th, then up Ninth to the garage; back east on 38th, then down Seventh). No timers.",
+  "design": "Calloway's deal: testify against Lisle for immunity on the insurance fraud. Accepting sets flag.nick_flipped (in dialogue), which opens B1 even if Teddy burned the wire. Augie, sick, admits the sale. If Nick's relationship with Villalba is −3, Villalba tips Lisle about Nick's visit. COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
+  "timeOfDay": "day",
+  "essential": [
+    {
+      "character": "char.augie_lomax",
+      "reason": "died"
+    }
+  ],
+  "conventions": "FEATURE_AUDIT 'Mission conventions': cop kills feed heat only; 'Lose the police' gates on requireNoHeat objectives; fail only for standard reasons."
+}

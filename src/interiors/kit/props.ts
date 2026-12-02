@@ -176,8 +176,12 @@ export function stoolsAlong(k: Kit, x0: number, z: number, x1: number, step = 0.
 /** Wall shelving unit with procedural goods (cans, boxes, bottles) across `len`, depth d, facing -z of frame. */
 export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: number; levels?: number; goods?: 'cans' | 'bottles' | 'boxes' | 'mixed' | 'shoes' | 'folded' | 'hardware' | 'jars'; mat?: Mat; fill?: number } = {}) {
   const h = o.h ?? 2.1, d = o.d ?? 0.4, lv = o.levels ?? 5, mat = o.mat ?? M.woodDark, goods = o.goods ?? 'mixed', fill = o.fill ?? 0.85;
-  pbox(k, f, 0, 0, 0, len, h, 0.03 + d, mat, { faces: F.NZ | F.PY | F.NX | F.PX, collide: true, occlude: true });
+  pbox(k, f, 0, 0, 0, len, h, 0.03 + d, mat, { faces: F.PZ | F.PY | F.NX | F.PX, collide: true, occlude: true });
   const r = k.rng;
+  if (goods !== 'folded' && goods !== 'shoes' && len > 0.8 && h > 1.4) {                // one branded packet facing at eye level (brands.json)
+    const [ax, az] = toWorld(f, len * r.range(0.2, 0.8), d * 0.1 - 0.012), nx = -Math.sin(f.yaw), nz = -Math.cos(f.yaw);
+    k.artSlot('packaging', ax, 1.45, az, 0.3, 0.2, nx, nz, undefined, r.pick(['brand.cola_coma', 'brand.pep_up', 'brand.marlbrawl', 'brand.ghoul', 'brand.chock_nerves', 'brand.shafter', 'brand.rhinegilt']));
+  }
   for (let l = 0; l < lv; l++) {
     const y = 0.12 + (l * (h - 0.25)) / lv;
     pbox(k, f, 0.01, y - 0.025, -0.0, len - 0.01, y, d, mat, { occlude: false });
@@ -192,7 +196,8 @@ export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
         pbox(k, f, x, y, d * 0.25, Math.min(len - 0.05, x + ww), y + hh, d * 0.7, col, { occlude: false }); x += ww + 0.02;
       } else if (kind === 'cans' || kind === 'jars') {
         const rad = kind === 'cans' ? 0.038 : 0.045, hh = kind === 'cans' ? 0.12 : 0.14, n = r.int(2, 6);
-        for (let q = 0; q < n && x < len - 0.1; q++, x += rad * 2.1) { const [wx, wz] = toWorld(f, x + rad, d * 0.45); k.cyl(wx, y, wz, rad, hh, col, 7, { top: true }); }
+        const band = LABEL[Math.floor(r.next() * LABEL.length)];
+        for (let q = 0; q < n && x < len - 0.1; q++, x += rad * 2.1) { const [wx, wz] = toWorld(f, x + rad, d * 0.45); k.cyl(wx, y, wz, rad, hh, col, 7, { top: true }); if (!k.low) k.cyl(wx, y + hh * 0.3, wz, rad + 0.002, hh * 0.4, band, 7, { top: false }); }
       } else if (kind === 'bottles') {
         const n = r.int(2, 5);
         for (let q = 0; q < n && x < len - 0.1; q++, x += 0.085) { const [wx, wz] = toWorld(f, x + 0.04, d * 0.45); k.cyl(wx, y, wz, 0.036, 0.2, col, 7, { top: false, glass: col === M.glass }); k.cyl(wx, y + 0.2, wz, 0.014, 0.08, col, 5); }
@@ -201,13 +206,25 @@ export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
       } else if (kind === 'folded') {
         const hh = r.range(0.08, 0.3); pbox(k, f, x, y, d * 0.15, x + 0.36, y + hh, d * 0.9, col); x += 0.4;
       } else if (kind === 'hardware') {
-        const ww = r.range(0.08, 0.3), hh = r.range(0.06, 0.25); pbox(k, f, x, y, d * 0.2, x + ww, y + hh, d * 0.85, col); x += ww + 0.03;
+        const t = r.next();
+        if (t < 0.15 && !k.low) { const [wx, wz] = toWorld(f, x + 0.12, d * 0.5); k.tube([wx - Math.cos(f.yaw) * 0.04, y + 0.12, wz + Math.sin(f.yaw) * 0.04], [wx + Math.cos(f.yaw) * 0.04, y + 0.12, wz - Math.sin(f.yaw) * 0.04], 0.11, r.chance(0.5) ? tint(M.fabricCamel, '#b89a60') : M.rubber, 10); x += 0.27; }   // coil of rope or hose
+        else { const n = r.int(2, 4), ww = r.range(0.08, 0.2), hh = r.range(0.06, 0.22), lab = LABEL[Math.floor(r.next() * LABEL.length)];   // facings: the same packet repeated
+          for (let q = 0; q < n && x < len - 0.1; q++) { pbox(k, f, x, y, d * 0.2, x + ww, y + hh, d * 0.85, col); if (!k.low) pbox(k, f, x + ww * 0.15, y + hh * 0.3, d * 0.2 - 0.003, x + ww * 0.85, y + hh * 0.7, d * 0.2, lab, { occlude: false }); x += ww + 0.01; } x += 0.03; }
       } else {
-        const ww = r.range(0.1, 0.32), hh = r.range(0.12, Math.min(0.34, (h - 0.25) / lv - 0.05)); pbox(k, f, x, y, d * 0.1, x + ww, y + hh, d * 0.9, col); x += ww + 0.02;
+        const ww = r.range(0.1, 0.24), hh = r.range(0.12, Math.min(0.34, (h - 0.25) / lv - 0.05)), n = r.int(2, 5), lab = LABEL[Math.floor(r.next() * LABEL.length)];
+        for (let q = 0; q < n && x < len - 0.08; q++) {                                 // facings: a run of the same packet, label panel and a top band
+          const j = r.range(-0.004, 0.004);
+          pbox(k, f, x, y, d * 0.1 + j, x + ww, y + hh, d * 0.9, col);
+          if (!k.low) { pbox(k, f, x + ww * 0.12, y + hh * 0.35, d * 0.1 + j - 0.003, x + ww * 0.88, y + hh * 0.78, d * 0.1 + j, lab, { occlude: false }); pbox(k, f, x, y + hh * 0.86, d * 0.1 + j - 0.002, x + ww, y + hh * 0.95, d * 0.1 + j, lab, { occlude: false }); }
+          x += ww + 0.006;
+        }
+        x += 0.03;
       }
     }
   }
 }
+/** Label panels: pale fields and bold primaries over the packet colour (1970s packaging read from a distance). */
+const LABEL = ['#f4efe0', '#f0d040', '#ffffff', '#e8382a', '#1a3a8a', '#f2e6c0', '#101010'].map((c) => tint(M.paper, c));
 const PACK = ['#b2302a', '#e3a92a', '#d8cdb4', '#3c4a63', '#6b6b3a', '#c79a3c', '#8e4a2e', '#efe3c4', '#2f5e3a', '#a44030', '#5a3326', '#d9d4c8'].map((c) => tint(M.paper, c));
 const BOTTLE = ['#5a3a1a', '#2e4a2a', '#7a5a2a', '#9fb0aa', '#3a2414', '#b08a4a'].map((c) => tint(M.glass, c));
 function goodsColour(r: number, kind: string): Mat {
@@ -242,11 +259,19 @@ export function pendant(k: Kit, x: number, z: number, ceil: number, drop = 0.7, 
   k.cyl(x, ceil - drop + 0.18, z, 0.008, drop - 0.18, M.black, 4, { top: false });
   k.cyl(x, ceil - drop, z, 0.22, 0.18, shade, 12, { top: true, r1: 0.06 });
   k.cyl(x, ceil - drop - 0.005, z, 0.06, 0.04, M.bulb, 8);
-  k.light(x, ceil - drop - 0.08, z, [1.0, 0.78, 0.5], intensity, 'bulb');
+  k.light(x, ceil - drop - 0.08, z, [1.0, 0.78, 0.5], intensity, 'shade');
 }
 export function globeLight(k: Kit, x: number, z: number, ceil: number, intensity = 2.0) {
-  k.cyl(x, ceil - 0.06, z, 0.12, 0.06, M.chrome, 10);
-  k.cyl(x, ceil - 0.36, z, 0.14, 0.3, M.bulb, 10, { r1: 0.12 });
+  // schoolhouse fixture: brass canopy, short stem, fitter collar and a smooth opal-glass globe (lofted sphere)
+  k.cyl(x, ceil - 0.03, z, 0.09, 0.03, tint(M.chrome, '#9a8458'), 12);
+  k.cyl(x, ceil - 0.16, z, 0.012, 0.13, tint(M.chrome, '#9a8458'), 6, { top: false });
+  k.cyl(x, ceil - 0.21, z, 0.07, 0.05, tint(M.chrome, '#9a8458'), 12, { r1: 0.06 });
+  const rings: V3[][] = [], cy = ceil - 0.36, R0 = 0.15, seg = k.low ? 10 : 16;
+  for (let i = 0; i <= 8; i++) {
+    const t = -Math.PI / 2 + (i / 8) * (Math.PI * 0.86), rr = Math.max(0.004, Math.cos(t) * R0), yy = cy + Math.sin(t) * R0;
+    const rg: V3[] = []; for (let j = 0; j < seg; j++) { const a = (j / seg) * Math.PI * 2; rg.push([x + Math.cos(a) * rr, yy, z - Math.sin(a) * rr]); } rings.push(rg);
+  }
+  k.loft(rings, M.bulb);
   k.light(x, ceil - 0.3, z, [1.0, 0.8, 0.55], intensity, 'bulb');
 }
 export function bareBulb(k: Kit, x: number, z: number, ceil: number, intensity = 1.2) {
@@ -299,9 +324,19 @@ export function radiator(k: Kit, f: Frame, len = 0.9) {
   pbox(k, f, 0, 0, 0.02, len, 0.08, 0.16, M.enamelCream, { occlude: false });
 }
 export function cigaretteMachine(k: Kit, f: Frame) {
+  // 1960s pull-knob vendor: cabinet, lit marquee header, a window of pack faces in rows, a chrome knob under each column,
+  // coin slot and return cup, a scuffed kick plate (no real brands: the pack faces are colour fields)
   pbox(k, f, -0.35, 0, -0.25, 0.35, 1.6, 0.25, M.paintRed, { collide: 'cover' });
-  pbox(k, f, -0.3, 0.75, -0.26, 0.3, 1.45, -0.25, M.glass, { glass: true, occlude: false });
-  for (let c = 0; c < 8; c++) pbox(k, f, -0.28 + c * 0.07, 0.62, -0.28, -0.24 + c * 0.07, 0.7, -0.25, M.chrome, { occlude: false });
+  pbox(k, f, -0.33, 1.47, -0.27, 0.33, 1.58, -0.25, tint(M.neonPink, '#fff0c8', { e: 1.0 }), { occlude: false });
+  { const [mx, mz] = toWorld(f, 0, -0.275); const nx = -Math.sin(f.yaw), nz = -Math.cos(f.yaw); k.artSlot('sign', mx, 1.525, mz, 0.62, 0.1, nx, nz, undefined, k.wr.pick(['brand.marlbrawl', 'brand.ghoul'])); }   // marquee: a parody cigarette brand
+  pbox(k, f, -0.3, 0.78, -0.255, 0.3, 1.42, -0.25, tint(M.paintGrey, '#e8e4dc'), { occlude: false });
+  const packs = [M.paintRed, M.enamelWhite, tint(M.paintGrey, '#c8a040'), tint(M.enamelGreen, '#2a6a3a'), tint(M.paintGrey, '#1a2a6a'), M.enamelCream, tint(M.paintRed, '#8a1a1a'), tint(M.paintGrey, '#e0c890')];
+  for (let row = 0; row < 3; row++) for (let c = 0; c < 8; c++) pbox(k, f, -0.28 + c * 0.07, 0.82 + row * 0.2, -0.262, -0.23 + c * 0.07, 0.97 + row * 0.2, -0.255, packs[(c * 3 + row * 5) % packs.length], { occlude: false });
+  pbox(k, f, -0.3, 0.78, -0.268, 0.3, 1.42, -0.262, M.glass, { glass: true, occlude: false });
+  for (let c = 0; c < 8; c++) { const [wx, wz] = toWorld(f, -0.255 + c * 0.07, -0.25); k.tube([wx, 0.7, wz], [wx + (toWorld(f, 0, -0.06)[0] - f.x), 0.7, wz + (toWorld(f, 0, -0.06)[1] - f.z)], 0.012, M.chrome, 6); }
+  pbox(k, f, 0.18, 1.2, -0.265, 0.24, 1.3, -0.25, M.chrome, { occlude: false });                                    // coin slot plate
+  pbox(k, f, -0.1, 0.38, -0.3, 0.1, 0.5, -0.25, M.chrome, { occlude: false });                                     // pack tray
+  pbox(k, f, -0.35, 0, -0.26, 0.35, 0.15, -0.25, tint(M.steel, '#6a6a66'), { occlude: false });                    // kick plate
 }
 export function jukebox(k: Kit, f: Frame) {
   pbox(k, f, -0.42, 0, -0.3, 0.42, 1.0, 0.3, M.woodDark, { collide: 'cover' });
@@ -348,10 +383,16 @@ export function coatRack(k: Kit, x: number, z: number) {
   if (k.rng.chance(0.6)) k.obox(x + 0.12, 1.2, z, 0.06, 0.45, 0.22, 0, k.rng.pick([M.fabricCamel, M.fabricBrown, M.fabricPlaid]));
 }
 export function consoleTV(k: Kit, f: Frame, on: boolean) {
-  pbox(k, f, -0.5, 0.08, -0.25, 0.5, 0.75, 0.25, M.wood, { collide: 'cover' });
-  for (const lx of [-0.45, 0.45]) pbox(k, f, lx - 0.02, 0, -0.2, lx + 0.02, 0.08, 0.2, M.woodDark, { occlude: false });
-  pbox(k, f, -0.3, 0.25, -0.26, 0.2, 0.68, -0.25, on ? M.tvGlow : tint(M.glass, '#2a3230'), { occlude: false });
-  pbox(k, f, 0.25, 0.3, -0.26, 0.42, 0.65, -0.25, M.fabricBrown, { occlude: false });
+  // 1960s console set: bevelled walnut cabinet on splayed legs, a bulging CRT behind a rounded bezel, speaker cloth, knobs
+  const B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: Mat, r: number, o: BoxOpts = {}) => { const [wx, wz] = toWorld(f, (x0 + x1) / 2, (z0 + z1) / 2); k.bbox(wx, (y0 + y1) / 2, wz, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, f.yaw, m, r, o); };
+  B(-0.52, 0.16, -0.25, 0.52, 0.8, 0.25, M.wood, 0.025, { collide: 'cover' });
+  for (const [lx, lz] of [[-0.44, -0.18], [0.44, -0.18], [-0.44, 0.18], [0.44, 0.18]]) { const [a, b] = toWorld(f, lx, lz), [c2, d2] = toWorld(f, lx * 1.06, lz * 1.15); k.tube([c2, 0, d2], [a, 0.17, b], 0.014, M.woodDark, 6); }
+  B(-0.36, 0.26, -0.262, 0.16, 0.72, -0.25, M.woodDark, 0.03);                                  // bezel
+  // CRT face: shallow dome lofted out of the bezel opening (rounded-rectangle rings)
+  const ringAt = (s: number, zf: number): V3[] => { const out: V3[] = []; const n = 16; for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2, c = Math.cos(t), si = Math.sin(t); const px = -0.1 + Math.sign(c) * Math.pow(Math.abs(c), 0.6) * 0.21 * s, py = 0.49 + Math.sign(si) * Math.pow(Math.abs(si), 0.6) * 0.18 * s; const [wx, wz] = toWorld(f, px, zf); out.push([wx, py, wz]); } return out; };
+  k.loft([ringAt(1, -0.263), ringAt(0.85, -0.278), ringAt(0.5, -0.288)], on ? M.tvGlow : tint(M.glass, '#2a3230'), { capEnd: true, flip: true });
+  B(0.2, 0.3, -0.262, 0.46, 0.68, -0.25, tint(M.fabricBrown, '#6a5a40'), 0.01);                // speaker cloth
+  for (const ky of [0.62, 0.52]) { const [ax, az] = toWorld(f, 0.33, -0.25), [bx, bz] = toWorld(f, 0.33, -0.285); k.tube([ax, ky, az], [bx, ky, bz], 0.022, M.chrome, 8); }
   if (on) { const [wx, wz] = toWorld(f, -0.05, -0.9); k.light(wx, 0.5, wz, [0.6, 0.75, 1.0], 0.35, 'neon', 2); }
 }
 export function bed(k: Kit, f: Frame, w = 1.35, len = 1.95, spread: Mat = M.fabricRust) {

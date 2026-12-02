@@ -26,9 +26,24 @@
     },
     {
       "id": "o3",
-      "type": "wait",
+      "type": "rhythm",
       "text": "Cut, wash and set, rhythm",
-      "seconds": 30
+      "bpm": 96,
+      "durationSec": 30,
+      "phases": [
+        "cut: taps on the beat",
+        "wash: two-beat holds",
+        "set: rollers on the half beats"
+      ],
+      "noFail": true,
+      "gradeTo": "rhythm.grade",
+      "note": "gameplay f34b8b8: startRhythm() -> rhythmDone {grade}"
+    },
+    {
+      "id": "o3b",
+      "type": "dialogue",
+      "text": "Zeke checks the work in the mirror",
+      "script": "dlg.side_practice_chair_grade"
     },
     {
       "id": "o4",
@@ -42,7 +57,9 @@
     "o2"
   ],
   "rewards": {
-    "text": "Tina +1; the epilogue shop's first customers"
+    "text": "Tina +1; the epilogue shop's first customers",
+    "money": 0,
+    "payNote": "Tina +1: no pay."
   },
   "where": "A barbershop on W 38th St (invented)",
   "systems": [
@@ -51,5 +68,13 @@
   ],
   "mobile": "Tap rhythm; no fail.",
   "rank": 36,
-  "slice": false
+  "slice": false,
+  "durationMin": 15,
+  "heat": 0,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "interior.moss_barbers",
+    "who": "char.ezekiel_barber"
+  }
 }

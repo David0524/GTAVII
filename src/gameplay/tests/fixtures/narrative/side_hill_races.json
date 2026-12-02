@@ -1,0 +1,146 @@
+{
+  "id": "mission.side_hill_races",
+  "kind": "side",
+  "title": "Murray Hill Wagers",
+  "number": null,
+  "leads": [
+    "char.nick_varelas",
+    "char.teddy_arce"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The cabbies' bet",
+      "script": "dlg.side_hill_races_1"
+    },
+    {
+      "id": "o2",
+      "type": "enter_vehicle",
+      "text": "Into Nick's sedan",
+      "vehicle": "vehicle_role.sedan"
+    },
+    {
+      "id": "o3",
+      "type": "goto",
+      "text": "Starting line, E 34th & Madison",
+      "to": "E 34th St & Madison Ave",
+      "radius": 20
+    },
+    {
+      "id": "o4",
+      "type": "goto",
+      "text": "Finish at Fifth & 30th",
+      "to": "E 30th St & 5th Ave",
+      "radius": 25
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Collect the stakes",
+      "script": "dlg.side_hill_races_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o3"
+  ],
+  "rewards": {
+    "text": "$20–100 stakes",
+    "money": 5000,
+    "payNote": "BIG JOB: the last race's pot against a Murray Hill heir. Earlier stakes $20–100."
+  },
+  "where": "Races within the core: Madison Ave hills, the 34th St two-way, Fifth's downhill",
+  "systems": [
+    "terrain",
+    "one-ways",
+    "driving"
+  ],
+  "mobile": "Route choice wins, not reflexes; no rubber-banding.",
+  "rank": 18,
+  "slice": false,
+  "durationMin": 25,
+  "heat": 3,
+  "discoveryNotify": "toast",
+  "markets": [
+    {
+      "id": "mkt.hill_1",
+      "kind": "street",
+      "title": "Park Ave South up to 33rd, vs the cabbies from the 34th St line",
+      "runners": [
+        {
+          "id": "player",
+          "name": "You",
+          "odds": 1.8
+        },
+        {
+          "id": "cab_crew",
+          "name": "The 34th St hack line",
+          "odds": 1.6
+        }
+      ],
+      "pot": 2000
+    },
+    {
+      "id": "mkt.hill_2",
+      "kind": "street",
+      "title": "Lexington down to 23rd, vs Delroy's rival",
+      "runners": [
+        {
+          "id": "player",
+          "name": "You",
+          "odds": 2.0
+        },
+        {
+          "id": "rival",
+          "name": "Sal the Bat",
+          "odds": 1.5
+        }
+      ],
+      "pot": 5000
+    },
+    {
+      "id": "mkt.hill_3",
+      "kind": "street",
+      "title": "Murray Hill switchback, vs the cab dispatcher",
+      "runners": [
+        {
+          "id": "player",
+          "name": "You",
+          "odds": 2.2
+        },
+        {
+          "id": "disp",
+          "name": "The dispatcher",
+          "odds": 1.4
+        }
+      ],
+      "pot": 10000
+    },
+    {
+      "id": "mkt.hill_final",
+      "kind": "street",
+      "title": "The heir's race: Murray Hill at midnight",
+      "runners": [
+        {
+          "id": "player",
+          "name": "You",
+          "odds": 2.5
+        },
+        {
+          "id": "heir",
+          "name": "A Murray Hill heir in a Delacorte",
+          "odds": 1.3
+        }
+      ],
+      "pot": 500000,
+      "note": "BIG JOB ($5,000 pot). Heat 3: the heir's father calls the precinct."
+    }
+  ],
+  "marketsNote": "Gameplay betting: openStreetBet; settles on the race result. Pots in cents."
+}

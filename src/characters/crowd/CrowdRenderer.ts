@@ -22,8 +22,12 @@ import { bakeTemplate, CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake'
 import { crowdMaterial, ATLAS_ROWS } from './crowdMaterial';
 import { tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
 import { generateAppearance, type Appearance } from '../body/appearance';
+import type { HandPropKind } from '../weaponRig';
 import { Character, armGirth, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
+import { kitFor, CROWD_KITS } from '../wardrobe/kits';
+import { readyGarmentData } from '../build/rbGarment';
+import { lin } from '../build/garments';
 import type { ArchetypeRegistry } from '../archetypes';
 
 export interface AgentView {
@@ -45,8 +49,21 @@ export const VENDOR_ONE_SHOTS: Record<string, { crowd: string; seconds: number }
   right_cart: { crowd: 'right_cart', seconds: 3 }, pay: { crowd: 'idle', seconds: 2 },
   // pedBumped responses: a stagger, or knocked down (then the sim's 'down' / 'getUp' states take over)
   stumble: { crowd: 'stumble', seconds: 1.1 }, fall_down: { crowd: 'fall', seconds: 0.9 },
+  // a customer done eating drops the wrapper (trigger(id, 'toss_wrapper') when the carry ends)
+  toss_wrapper: { crowd: 'toss', seconds: 1.3 },
 };
-const HOLD_CROWD: Record<string, string> = { shine_shoes: 'shine', deal_cards: 'deal', duck_cart: 'duck', queue: 'queue', watch: 'watch' };
+/** The hand prop a near character holds for an action (and what the sim says it carries). */
+export function propFor(action: string, carry?: string | null): HandPropKind | null {
+  if (action === 'sweep') return 'broom';
+  if (action === 'play_cards' || action === 'deal_cards' || action === 'monte_shuffle') return 'cards';
+  if (action === 'exchange_details') return 'notepad';
+  if (action === 'shine_shoes') return 'brush';
+  if (action === 'toss_wrapper') return 'wrapper';
+  if (action === 'eat_walk' || action === 'eat') return carry && /pretzel/i.test(carry) ? 'pretzel' : 'frank';
+  if (action === 'sip_walk') return 'cup';
+  return null;
+}
+const HOLD_CROWD: Record<string, string> = { shine_shoes: 'shine', shine_customer: 'shine_customer', monte_shuffle: 'shuffle', deal_cards: 'deal', duck_cart: 'duck', queue: 'queue', watch: 'watch' };
 function stateAction(kind: string, a: AgentView): { crowd: string; near: string } | null {
   const s = a.state.toLowerCase(), arch = a.archetype.toLowerCase(), moving = a.speed > 0.15;
   const bump = /^down/.test(s) || /getup|get_up|stumble|angry/.test(s);
@@ -61,6 +78,18 @@ function stateAction(kind: string, a: AgentView): { crowd: string; near: string 
   if (/stumble/.test(s)) return { crowd: 'stumble', near: 'stumble' };
   if (/angry/.test(s)) return { crowd: 'argue', near: 'angry' };
   if (/queue/.test(s)) return { crowd: 'queue', near: 'queue' };
+  // sim acts (PedView state 'act:<name>'): fender-bender drivers and ambient scenarios
+  if (s.startsWith('act:')) {
+    const act = s.slice(4);
+    const ACT: Record<string, { crowd: string; near: string }> = {
+      inspect: { crowd: 'inspect', near: 'inspect' }, argue: { crowd: 'argue', near: 'argue' }, shove: { crowd: 'shove', near: 'shove' },
+      stagger: { crowd: 'stumble', near: 'stumble' }, exchangedetails: { crowd: 'details', near: 'exchange_details' },
+      sitstoop: { crowd: 'sit', near: 'sit_stoop' }, playcards: { crowd: 'cards', near: 'play_cards' }, watch: { crowd: 'watch', near: 'watch' },
+      cooloff: { crowd: 'cooloff', near: 'cooloff' }, slumped: { crowd: 'slumped', near: 'slumped' }, sweep: { crowd: 'sweep', near: 'sweep' },
+    };
+    if (ACT[act]) return ACT[act];
+  }
+  if (s === 'drunk' && moving) return { crowd: 'walk_drunk', near: '' };
   if (/^watch/.test(s) || /monte/.test(s)) return { crowd: 'watch', near: 'watch' };
   if (moving && a.speed < 2.0 && a.carry) {
     if (EAT.test(a.carry)) return { crowd: 'walk_eat', near: 'eat_walk' };
@@ -117,13 +146,16 @@ export class CrowdRenderer {
   private max: number;
   private carts: THREE.InstancedMesh;
   /** Measurements for the stress test (ms, counts). */
-  /** Optional: tell the renderer which camera drives LOD (else the first camera that draws it). */
-  setCamera(cam: THREE.Camera) { this.camera = cam; }
+  /** Tell the renderer which camera drives LOD and culling (call each frame, e.g. on camera cuts). Without it,
+   *  the camera that last drew the crowd's own meshes is used (a frame late, and none until something draws). */
+  setCamera(cam: THREE.Camera) { this.camera = cam; this.cameraSet = true; }
+  private cameraSet = false;
   /** Pending near-ring builds (tests wait for 0). */
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
-  readonly stats = { cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, nearBuilds: 0 };
+  readonly stats = { kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
 
-  constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null }) {
+  constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean }) {
+    this.kits = !!opts.kits;
     this.heads = opts.heads ?? null;
     this.nearLod = opts.nearLod ?? 1;
     this.registry = opts.archetypes ?? null;
@@ -143,20 +175,25 @@ export class CrowdRenderer {
     this.carts = new THREE.InstancedMesh(cartGeometry(), new THREE.MeshStandardNodeMaterial({ color: 0x5a4a3a, roughness: 0.8 }), Math.max(8, Math.ceil(opts.max * 0.15)));
     this.carts.count = 0; this.carts.frustumCulled = false;
     this.object.add(this.carts);
-    // camera capture: the first draw of the frame tells us which camera renders us
-    const hook = new THREE.Mesh(new THREE.PlaneGeometry(0.001, 0.001), new THREE.MeshBasicNodeMaterial({ colorWrite: false, depthWrite: false }));
-    hook.frustumCulled = false;
-    hook.onBeforeRender = (_r, _s, cam) => { this.camera = cam; };
-    this.object.add(hook);
+    // camera: the engine calls setCamera(cam) each frame. Fallback when it doesn't: the crowd's own
+    // template meshes report the camera that draws them (onBeforeRender below). There is no drawn
+    // hook object: a 1 mm quad with its own material forced a synchronous pipeline build at the
+    // first crowd draw (engine load trace: 0.55 s JS + 2.8 s blocking GetProgramiv).
     try {
       this.worker = new Worker(new URL('./buildWorker.ts', import.meta.url), { type: 'module' });
       this.worker.onmessage = (e) => this.onWorker(e.data);
+      if (this.kits) {
+        // the kits' geometry for near-ring builds (structured clone; maps stay on the main thread)
+        const ks = CROWD_KITS.map((id) => readyGarmentData(id)).filter((g): g is NonNullable<typeof g> => !!g).map((g) => ({ ...g, maps: { c: null, n: null, r: null } }));
+        if (ks.length) this.worker.postMessage({ type: 'kits', kits: ks });
+      }
       this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin' });
     } catch { this.worker = null; }
   }
   private plan: { kind: string; archetype?: string }[];
   private registry: ArchetypeRegistry | null;
   private nearLod: number;
+  private kits = false;
 
   /** Build templates progressively (≈ one per call within a small time budget). */
   private buildTemplates(budgetMs: number) {
@@ -179,8 +216,16 @@ export class CrowdRenderer {
     const appearance = generateAppearance(seed, fam.kind === 'police' ? { minAge: 24, maxAge: 55 } : {});
     const outfit = generateOutfit(seed ^ 0x5bd1e995, { sex: appearance.sex, age: appearance.age, ...ctx });
     const shape = this.body.evaluate({ ...appearance.body, stature: appearance.stature });
-    const lod2 = assemble(this.body, shape, appearance, outfit, 2);
-    const lod3 = assemble(this.body, shape, appearance, outfit, 3);
+    // modelled garment kit when one fits the outfit (geometry preloaded by the factory), coloured from the outfit's fabrics
+    const kc = this.kits ? kitFor(outfit, appearance.sex, seed) : null, kg = kc ? readyGarmentData(kc.id) : undefined;
+    const fabricOf = (slot: number): [number, number, number] | null => {
+      const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? (outfit.tie ?? null) : null;
+      return f ? lin(f.color) : null;
+    };
+    const kit = (lod: number) => (kc && kg ? { kit: { g: kg, lod, keep: kc.keep, style: kc.style, colour: fabricOf } } : {});
+    const lod2 = assemble(this.body, shape, appearance, outfit, 2, false, kit(2));
+    const lod3 = assemble(this.body, shape, appearance, outfit, 3, false, kit(3));
+    if (kc && kg) this.stats.kitTemplates = (this.stats.kitTemplates ?? 0) + 1;
     const baked = bakeTemplate(this.lib, lod2.joints, { stride: appearance.gait.stride, swing: appearance.gait.swing, bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance) }, fam.kind);
     const frameBase = this.atlasFrames;
     this.writeAtlas(baked.data, frameBase, baked.frames);
@@ -227,6 +272,7 @@ export class CrowdRenderer {
     const attrs = ['iA', 'iB', 'iC', 'iD'].map((n) => { const at = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); at.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, at); return at; });
     geo.instanceCount = 0;
     const mesh = new THREE.Mesh(geo, this.material);
+    mesh.onBeforeRender = (_r, _s, cam) => { if (!this.cameraSet) this.camera = cam; };
     mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
     return { mesh, geo, attrs, count: 0, tris: g.index.length / 3 };
   }
@@ -236,7 +282,7 @@ export class CrowdRenderer {
     const seed = hash2(a.variant, 0xc0ffee);
     const post = (head: HeadAsset | null) => {
       st.head = head;
-      this.worker!.postMessage({ type: 'build', id: a.id, seed, archetype: a.archetype, lod: this.nearLod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face } : null });
+      this.worker!.postMessage({ type: 'build', id: a.id, seed, archetype: a.archetype, lod: this.nearLod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null });
     };
     if (!this.heads) { post(null); return; }
     const used = new Set<string>();
@@ -268,7 +314,11 @@ export class CrowdRenderer {
     const st = this.agents.get(id), def = VENDOR_ONE_SHOTS[action];
     if (!st || !def) return;
     st.oneShot = { action, until: this.clock + def.seconds, start: this.clock };
-    if (st.near) void st.near.animator.play(action, { blendIn: 0.15 }).catch(() => {});
+    if (st.near) {
+      const ch = st.near, p = propFor(action);
+      if (p) ch.holdProp(p);
+      void ch.animator.play(action, { blendIn: 0.15 }).then(() => { if (p && st.near === ch) ch.holdProp(null); }).catch(() => {});
+    }
   }
   /** Continuous work the sim doesn't carry as a state (shoeshine: 'shine_shoes' while a customer waits); null releases it. */
   hold(id: number, action: string | null) {
@@ -332,7 +382,9 @@ export class CrowdRenderer {
             if (st.nearAction) st.near.animator.stop();
             if (want) void st.near.animator.play(want, { loop: true, blendIn: 0.3 }).catch(() => {});
             st.nearAction = want;
+            st.near.holdProp(propFor(want, a.carry));
           }
+          st.near.setDrunk(a.state === 'drunk' ? 1 : 0);
           if (visible) st.near.update(dt);
           st.near.object.visible = visible;
           near++;
@@ -371,7 +423,9 @@ export class CrowdRenderer {
     }
     for (const [id, st] of this.agents) if (!seen.has(id)) { st.near?.dispose(); this.agents.delete(id); }
     for (const st of this.agents.values()) if (st.near) { draws += st.near.stats.draws; tris += st.near.stats.tris; }
-    Object.assign(this.stats, { cpuMs: performance.now() - t0, near, mid, far, culled, draws, tris });
+    const heads: Record<string, number> = {};
+    for (const s of this.agents.values()) if (s.near) { const k = s.headId ? (s.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1; }
+    Object.assign(this.stats, { cpuMs: performance.now() - t0, near, mid, far, culled, draws, tris, nearHeads: heads });
   }
 
   private pickClip(T: Template, a: AgentView, st: AgentState): number {

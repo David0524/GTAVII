@@ -5,6 +5,9 @@
  * `ui.update(dt)` once a frame and reads `ui.state` to know when the world is frozen.
  * The lab (uilab.html) uses `createUi` with MockHost.
  */
+import { Garage } from './screens/Garage';
+import { ClothingStore } from './screens/ClothingStore';
+import { ElevatorDial } from './hud/ElevatorDial';
 import type { UiHost } from './host/types';
 import { MapModel } from './map/MapModel';
 import { GameHud } from './hud/GameHud';
@@ -19,6 +22,7 @@ import { Record as RecordTab } from './screens/Record';
 import { ShopCounter, LeadPicker, WeaponSelect, Choices } from './screens/Overlays';
 import { WaitPrompt, SleepMenu } from './screens/TimeScreens';
 import { CarLot, MyCarsTab, NoticeCard } from './screens/CarScreens';
+import { CustodyScreen, ReceiptSlip, ReelCard } from './screens/Outcomes';
 import { HomeUpgrades } from './screens/HomeScreens';
 import { Modal } from './screens/Modal';
 import { TouchLayout } from './touch/TouchLayout';
@@ -32,6 +36,7 @@ import { showInstallCard, installCardSnoozed } from './touch/installCard';
 import './ui.css';
 import './a.css';
 import './a-screens.css';
+import './cine-a.css';
 import { CinematicPlayer, type PlayOptions } from '../cinematics/CinematicPlayer';
 import { hasCutscene } from '../cinematics/content';
 
@@ -40,6 +45,8 @@ export interface UiOptions { model: MapModel; heroes?: { name: string; x: number
 
 export interface UiRoot {
   hud: GameHud; hub: PauseHub; model: MapModel; mapScreen: MapScreen; title: TitleScreen | null;
+  /** Elevator floor indicator over the engine's fade: elevator.set({ stops, at, dir }) each frame of a ride, set(null) after. */
+  elevator: ElevatorDial;
   state: UiState;
   /** Open a screen by name: 'hud', 'map', 'pockets', 'paper', 'business', 'record', 'saves', 'settings', 'credits', 'shop', 'leads', 'weapons', 'choices', 'wait', 'sleep', 'carlot' (param lot), 'cars', 'home'. */
   show(name: string, params?: Record<string, string>): void;
@@ -102,10 +109,13 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const touch = input.isTouch ? new TouchLayout(host) : null;
   if (touch) touch.onWheel = () => root.show('weapons');
   if (touch) settingsTab.extraButtons.push(['Edit touch layout', () => { hub.hide(); touch.edit(() => hub.show('settings')); }]);
+  const fsAct = touch?.fullscreenAction; if (fsAct) settingsTab.extraButtons.unshift(['Full screen', () => { hub.hide(); fsAct(); }]);
   const creditsTab = new CreditsTab(host.baseUrl); hub.add(creditsTab);
   // fewer top-level tabs for thumbs (oversight review): Saves, Settings and Credits live under one System tab
   for (const t of [savesTab, settingsTab, creditsTab]) (t as { group?: string }).group = 'System';
   const shop = new ShopCounter(input, host);
+  const clothes = new ClothingStore(input, host);
+  const garage = new Garage(input, host);
   const leads = new LeadPicker(input, host);
   const weapons = new WeaponSelect(input, host);
   const choices = new Choices(input);
@@ -113,20 +123,36 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const sleep = new SleepMenu(input, host); sleep.onToast = toast;
   const carLot = new CarLot(input, host); carLot.onToast = toast;
   const home = new HomeUpgrades(input, host);
-  const modals: Modal[] = [shop, leads, weapons, choices, waitPrompt, sleep, carLot, home];
+  const custody = new CustodyScreen(input, host);
+  const reel = new ReelCard(input, host);
+  new ReceiptSlip(host);
+  const modals: Modal[] = [shop, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
   const extras = { newsRead: new Set<string>(), achievements: {} as Record<string, string>, cutscenesSeen: new Set<string>() };
 
   const screens = new Map<string, (p: Record<string, string>) => void>([
-    ['shop', (p) => shop.openShop(p.shop ?? 'diner')],
+    // a clothes shop with gameplay's wardrobe behind it opens the clothing store; anything else is the counter
+    ['shop', (p) => { const id = p.shop ?? 'diner'; if (host.clothing && host.shop(id)?.kind === 'clothes') clothes.openStore(id); else shop.openShop(id); }],
+    ['clothes', (p) => clothes.openStore(p.shop ?? 'tailor')],
+    ['garage', (p) => garage.openGarage(p.car)],
     ['leads', (p) => leads.openPicker(p.reason === 'bail' ? 'bail' : 'switch')],
     ['weapons', () => weapons.openSelect()],
     ['wait', () => waitPrompt.ask({ mission: 'm.demo', title: 'Dusk on Broadway: meet Mayhew at the Flatiron', windowStart: '21:00', windowEnd: '03:00' }, () => {})],
     ['sleep', () => sleep.openMenu()],
     ['carlot', (p) => carLot.openLot(p.lot ?? 'sal')],
     ['home', () => home.openHome()],
+    ['custody', () => custody.openCustody()],
+    ['elevator', (p) => {
+      const stops = ['L', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+      const fade = Object.assign(document.createElement('div'), { className: 'u-elev-labfade' }); fade.style.cssText = 'position:fixed;inset:0;background:#000;z-index:40';
+      document.body.appendChild(fade);
+      if (p.at) { elevator.set({ stops, at: Number(p.at), dir: 1 }); return; }
+      let t = 0, last = performance.now();
+      const tick = (now: number) => { t += (now - last) / 1000; last = now; const at = Math.min(8, (t % 5) * 2.2); elevator.set({ stops, at, dir: 1 }); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }],
     ['choices', () => choices.ask([
       { id: 'a', text: 'Tell him about Lisle.' }, { id: 'b', text: 'Say nothing. Pour the coffee.' },
       { id: 'c', text: '"Not tonight, Carl."', confirm: 'He won\'t ask twice.' }, { id: 'd', text: 'Ask what he really wants.', disabled: 'He hasn\'t earned it yet' },
@@ -136,8 +162,9 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   let title: TitleScreen | null = null;
   const cinema = new CinematicPlayer(host);
   cinema.askChoice = (cs, resolve) => choices.ask(cs, resolve);
+  const elevator = new ElevatorDial();
   const root: UiRoot = {
-    hud, hub, model: o.model, mapScreen, title: null, toast, extras, cinema, touch,
+    hud, hub, model: o.model, mapScreen, title: null, toast, extras, cinema, touch, elevator,
     playCutscene(id, opts = {}) {
       return new Promise<boolean>((res) => {
         const prev = root.state === 'cutscene' ? 'play' : root.state;
@@ -190,7 +217,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
       if (c.kind === 'new' && hasCutscene('m01_opening')) void root.playCutscene('m01_opening');
-    });
+    }, host.heroes as { id?: string; x: number; z: number; height?: number }[]);
     root.title = title;
   }
   hub.onClose = () => { if (root.state === 'paused') root.state = 'play'; };

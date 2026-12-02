@@ -59,7 +59,8 @@
         "items": [
           "item.print_brannock_2"
         ]
-      }
+      },
+      "avoidSpottedM": 12
     },
     {
       "id": "o4",
@@ -85,7 +86,8 @@
         "items": [
           "item.print_wurtz_ricky"
         ]
-      }
+      },
+      "avoidSpottedM": 15
     },
     {
       "id": "o6b",
@@ -143,13 +145,17 @@
     "o7"
   ],
   "rewards": {
-    "money": 0,
+    "money": 1200,
     "setFlags": [
       "flag.photo_file_3"
     ],
     "unlock": [
       "mission.cold_room"
-    ]
+    ],
+    "moneyByLead": {
+      "char.delphine_moore": 1200
+    },
+    "payNote": "Ricky's leak is paid for; Earl's ledger copies are sold to the Dispatch's morgue."
   },
   "npcs": [
     "char.earl_poole",

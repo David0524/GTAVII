@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-27T14:16:50.352Z",
+  "date": "2026-12-02T17:24:50.394Z",
   "note": "Headless Chromium; WebGL2 via SwiftShader (software). CPU/physics timings meaningful, frame times are not.",
   "crash30mph": {
     "impacts": [
@@ -28,17 +28,17 @@
   "traffic": {
     "high_150": {
       "instances": 150,
-      "setInstancesMsAvg": 0.15500000000004852,
-      "setInstancesMsP95": 0.20000000001164153,
+      "setInstancesMsAvg": 0.1341666666713233,
+      "setInstancesMsP95": 0.30000000074505806,
       "drawCalls": 479,
-      "triangles": 616389
+      "triangles": 619329
     },
     "low_40": {
       "instances": 40,
-      "setInstancesMsAvg": 0.0800000000000485,
-      "setInstancesMsP95": 0.19999999999708962,
+      "setInstancesMsAvg": 0.10583333333488554,
+      "setInstancesMsP95": 0.30000000074505806,
       "drawCalls": 194,
-      "triangles": 35005
+      "triangles": 35047
     }
   },
   "driving": {
@@ -243,20 +243,30 @@
     }
   },
   "triangles": {
-    "bancroft": {
-      "lod0": 10018,
-      "lod1": 1888,
-      "lod2": 72
-    },
-    "bancroft_patrol": {
-      "lod0": 9486,
-      "lod1": 1928,
-      "lod2": 72
-    },
     "bancroft_cab": {
-      "lod0": 9250,
+      "lod0": 13094,
       "lod1": 1832,
       "lod2": 72
+    },
+    "fareway": {
+      "lod0": 12718,
+      "lod1": 1688,
+      "lod2": 72
+    },
+    "b60": {
+      "lod0": 10044,
+      "lod1": 1922,
+      "lod2": 84
+    },
+    "walkin": {
+      "lod0": 6350,
+      "lod1": 1596,
+      "lod2": 72
+    },
+    "tanker": {
+      "lod0": 10300,
+      "lod1": 1994,
+      "lod2": 84
     }
   },
   "systems": {
@@ -508,9 +518,173 @@
     ]
   },
   "doors": {
-    "ajarAfterBraking": 0.17480449201975334,
+    "ajarAfterBraking": 0.17480436062465313,
     "detached": [
       "door0"
+    ],
+    "truckWheelTurn": -8.78
+  },
+  "foreshadow": {
+    "ride": {
+      "shiftOnDeck": 0.09,
+      "pianoY": 1.18
+    },
+    "hoistY": 6.05,
+    "fall": [
+      "snapped at 6.0 m",
+      "smashed at 10.4 m/s"
+    ],
+    "rack": {
+      "loose": 1,
+      "dist": 6,
+      "speed": 3.3,
+      "p": {
+        "x": -92.46057891845703,
+        "y": 1.8628568649291992,
+        "z": 29.2169189453125
+      }
+    },
+    "bundles": [
+      6.3,
+      4.7,
+      6.2
     ]
+  },
+  "wear": {
+    "cab": {
+      "n": 8,
+      "wear": {
+        "age": 0.8927478266879916,
+        "rust": 0.897650345764123,
+        "mismatch": null,
+        "dents": 3
+      },
+      "dirt": 0.7989362540189177
+    },
+    "sed": {
+      "n": 375,
+      "wear": {
+        "age": 0.6155551841051388,
+        "rust": 0,
+        "mismatch": {
+          "part": "hood",
+          "door": 3,
+          "color": 7223850
+        },
+        "dents": 2
+      },
+      "dirt": 0.1389919693628326
+    },
+    "old": {
+      "n": 1,
+      "wear": {
+        "age": 0.8944757335347625,
+        "rust": 0.17143661600576174,
+        "mismatch": null,
+        "dents": 1
+      },
+      "dirt": 0.6260840089689009
+    },
+    "ww": {
+      "n": 4,
+      "wear": {
+        "age": 0.7428353968785062,
+        "rust": 0.9244197450786383,
+        "mismatch": null,
+        "dents": 1
+      },
+      "dirt": 0.6011836985638366
+    },
+    "tr": {
+      "n": 1,
+      "wear": {
+        "age": 0.8882029458647593,
+        "rust": 0.7365033039008267,
+        "mismatch": null,
+        "dents": 2
+      },
+      "dirt": 0.6686883754958399
+    },
+    "pol": {
+      "n": 0,
+      "wear": {
+        "age": 0.1252945182961412,
+        "rust": 0.17348768090596423,
+        "mismatch": null,
+        "dents": 0
+      },
+      "dirt": 0.38158414935204205
+    },
+    "scrapeScuffs": 17
+  },
+  "wearStats": {
+    "bancroft": {
+      "age": 0.33,
+      "rust": 0.25,
+      "mismatchPct": 19,
+      "dentsAvg": 0.84
+    },
+    "bancroft_cab": {
+      "age": 0.68,
+      "rust": 0.58,
+      "mismatchPct": 26,
+      "dentsAvg": 2.15
+    },
+    "tiverton": {
+      "age": 0.3,
+      "rust": 0.21,
+      "mismatchPct": 9,
+      "dentsAvg": 0.76
+    },
+    "b60": {
+      "age": 0.71,
+      "rust": 0.56,
+      "mismatchPct": 24,
+      "dentsAvg": 2.2
+    },
+    "bancroft_patrol": {
+      "age": 0.28,
+      "rust": 0.13,
+      "mismatchPct": 0,
+      "dentsAvg": 0.22
+    }
+  },
+  "mods": {
+    "before": {
+      "model": "Ostrander Bancroft 4-Door",
+      "cls": "sedan",
+      "colour": "maroon",
+      "panel": null,
+      "vinylRoof": "tan",
+      "wheels": "hubcap",
+      "whitewalls": true,
+      "tintedGlass": false,
+      "cbAntenna": false,
+      "plate": "216-HRT",
+      "damage": "intact"
+    },
+    "after": {
+      "model": "Ostrander Bancroft 4-Door",
+      "cls": "sedan",
+      "colour": "maroon",
+      "panel": null,
+      "vinylRoof": "tan",
+      "wheels": "mag",
+      "whitewalls": false,
+      "tintedGlass": true,
+      "cbAntenna": true,
+      "plate": "561-KCY",
+      "damage": "intact"
+    },
+    "perf": {
+      "stock": {
+        "zeroTo60": 12.5,
+        "stop60": 55.4
+      },
+      "modded": {
+        "zeroTo60": 10.1,
+        "stop60": 50.2
+      }
+    }
   }
 }

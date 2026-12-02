@@ -63,25 +63,32 @@ Period photographs in `references/` are reference only (shape and colour) and ar
 
 | Key | Asset | Source | Licence | Checked | Files | Authors / attribution |
 |---|---|---|---|---|---|---|
-| kitchen_chair | Painted Wooden Chair 02 | https://polyhaven.com/a/painted_wooden_chair_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/kitchen_chair.glb | Kirill Sannikov (no attribution required) |
-| kitchen_chair_b | Painted Wooden Chair 01 | https://polyhaven.com/a/painted_wooden_chair_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/kitchen_chair_b.glb | Kuutti Siitonen (no attribution required) |
-| kitchen_table | Painted Wooden Table | https://polyhaven.com/a/painted_wooden_table | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/kitchen_table.glb | Kirill Sannikov (no attribution required) |
-| cloth_table | Dining Table | https://polyhaven.com/a/dining_table | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/cloth_table.glb | Aron Łyczek (no attribution required) |
-| kitchen_cabinet | Painted Wooden Cabinet | https://polyhaven.com/a/painted_wooden_cabinet | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/kitchen_cabinet.glb | Kirill Sannikov (no attribution required) |
-| club_sofa | Sofa 02 | https://polyhaven.com/a/sofa_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/club_sofa.glb | Kirill Sannikov (no attribution required) |
-| parlour_armchair | Arm Chair 01 | https://polyhaven.com/a/ArmChair_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/parlour_armchair.glb | Kirill Sannikov (no attribution required) |
-| settle_bench | Painted Wooden Bench | https://polyhaven.com/a/painted_wooden_bench | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/settle_bench.glb | Kirill Sannikov (no attribution required) |
-| cafe_table | Round Wooden Table 01 | https://polyhaven.com/a/round_wooden_table_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/cafe_table.glb | Ulan Cabanilla (no attribution required) |
-| bar_stool | Metal Stool 01 | https://polyhaven.com/a/metal_stool_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/bar_stool.glb | Ulan Cabanilla (no attribution required) |
-| steel_desk | Metal Office Desk | https://polyhaven.com/a/metal_office_desk | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/steel_desk.glb | Ulan Cabanilla (no attribution required) |
-| steel_rack | Worn Metal Rack | https://polyhaven.com/a/worn_metal_rack | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/steel_rack.glb | Luca B (no attribution required) |
-| barber_chair | Barber Shop Chair 01 | https://polyhaven.com/a/BarberShopChair_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/barber_chair.glb | Fernando Quinn (no attribution required) |
-| bulb_socket | Pull Chain Light Socket | https://polyhaven.com/a/pull_chain_light_socket | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/bulb_socket.glb | Josh Dean (no attribution required) |
-| bulb | Lightbulb 01 | https://polyhaven.com/a/lightbulb_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/bulb.glb | Josh Dean (no attribution required) |
-| enamel_pendant | Hanging Industrial Lamp | https://polyhaven.com/a/hanging_industrial_lamp | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/enamel_pendant.glb | Kuutti Siitonen (no attribution required) |
-| suitcase | Vintage Suitcase | https://polyhaven.com/a/vintage_suitcase | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/suitcase.glb | Maximilian Schuster (no attribution required) |
-| toolbox | Metal Toolbox | https://polyhaven.com/a/metal_toolbox | CC0 1.0 (https://polyhaven.com/license) | 2026-11-27 | public/models/interiors/toolbox.glb | Mateusz Sadek (no attribution required) |
-
+| kitchen_chair | Painted Wooden Chair 02 | https://polyhaven.com/a/painted_wooden_chair_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/kitchen_chair.glb | Kirill Sannikov (no attribution required) |
+| kitchen_chair_b | Painted Wooden Chair 01 | https://polyhaven.com/a/painted_wooden_chair_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/kitchen_chair_b.glb | Kuutti Siitonen (no attribution required) |
+| kitchen_table | Painted Wooden Table | https://polyhaven.com/a/painted_wooden_table | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/kitchen_table.glb | Kirill Sannikov (no attribution required) |
+| cloth_table | Dining Table | https://polyhaven.com/a/dining_table | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/cloth_table.glb | Aron Łyczek (no attribution required) |
+| kitchen_cabinet | Painted Wooden Cabinet | https://polyhaven.com/a/painted_wooden_cabinet | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/kitchen_cabinet.glb | Kirill Sannikov (no attribution required) |
+| club_sofa | Sofa 02 | https://polyhaven.com/a/sofa_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/club_sofa.glb | Kirill Sannikov (no attribution required) |
+| parlour_armchair | Arm Chair 01 | https://polyhaven.com/a/ArmChair_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/parlour_armchair.glb | Kirill Sannikov (no attribution required) |
+| settle_bench | Painted Wooden Bench | https://polyhaven.com/a/painted_wooden_bench | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/settle_bench.glb | Kirill Sannikov (no attribution required) |
+| cafe_table | Round Wooden Table 01 | https://polyhaven.com/a/round_wooden_table_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/cafe_table.glb | Ulan Cabanilla (no attribution required) |
+| bar_stool | Metal Stool 01 | https://polyhaven.com/a/metal_stool_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/bar_stool.glb | Ulan Cabanilla (no attribution required) |
+| steel_desk | Metal Office Desk | https://polyhaven.com/a/metal_office_desk | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/steel_desk.glb | Ulan Cabanilla (no attribution required) |
+| steel_rack | Worn Metal Rack | https://polyhaven.com/a/worn_metal_rack | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/steel_rack.glb | Luca B (no attribution required) |
+| barber_chair | Barber Shop Chair 01 | https://polyhaven.com/a/BarberShopChair_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/barber_chair.glb | Fernando Quinn (no attribution required) |
+| bulb_socket | Pull Chain Light Socket | https://polyhaven.com/a/pull_chain_light_socket | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/bulb_socket.glb | Josh Dean (no attribution required) |
+| bulb | Lightbulb 01 | https://polyhaven.com/a/lightbulb_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/bulb.glb | Josh Dean (no attribution required) |
+| enamel_pendant | Hanging Industrial Lamp | https://polyhaven.com/a/hanging_industrial_lamp | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/enamel_pendant.glb | Kuutti Siitonen (no attribution required) |
+| suitcase | Vintage Suitcase | https://polyhaven.com/a/vintage_suitcase | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/suitcase.glb | Maximilian Schuster (no attribution required) |
+| toolbox | Metal Toolbox | https://polyhaven.com/a/metal_toolbox | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/toolbox.glb | Mateusz Sadek (no attribution required) |
+| old_tyre | Old Tyre | https://polyhaven.com/a/old_tyre | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/old_tyre.glb | MP (no attribution required) |
+| oil_drum | Barrel 03 | https://polyhaven.com/a/barrel_03 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/oil_drum.glb | Serhii Khromov (no attribution required) |
+| jerrycan | Metal Jerrycan Green | https://polyhaven.com/a/metal_jerrycan_green | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/jerrycan.glb | Ulan Cabanilla (no attribution required) |
+| bench_vice | Bench Vice 01 | https://polyhaven.com/a/bench_vice_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/bench_vice.glb | Yann Kervran, Antanas Kep (no attribution required) |
+| tool_chest | Metal Tool Chest | https://polyhaven.com/a/metal_tool_chest | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/tool_chest.glb | Yann Kervran, John Hutcheson (no attribution required) |
+| ladder | Wooden Ladder 02 | https://polyhaven.com/a/wooden_ladder_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/ladder.glb | JN_3DPRINTINGNERD (no attribution required) |
+| oil_tin | Oil Tin | https://polyhaven.com/a/oil_tin | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/oil_tin.glb | Niklas (no attribution required) |
+| wooden_crate | Wooden Crate 01 | https://polyhaven.com/a/wooden_crate_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/wooden_crate.glb | James Ray Cock (no attribution required) |
 ## Characters (claude/characters-74)
 Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source research is in `docs/research/HEAD_SOURCES.md`.
 
@@ -89,12 +96,17 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 
 | Asset | Licence | Key clause (source) | Used for |
 |---|---|---|---|
-| MakeHuman system assets (base mesh, targets, rig, weights, 18 default skins, eyes and teeth) | CC0 1.0 | each .mhmat: "explicitly released as CC0 in september 2020"; makehumancommunity.org asset pages list CC0 | every body; skin detail for all tiers; Delphine's face micro-detail (the high-pass of `skins/young_african_female`, mapped onto her ICT head by 3 landmarks; licence re-verified 2026-11-27 in the .mhmat: "explicitly released as CC0 in september 2020") |
+| MakeHuman system assets (base mesh, targets, rig, weights, 18 default skins, eyes and teeth) | CC0 1.0 | each .mhmat: "explicitly released as CC0 in september 2020"; makehumancommunity.org asset pages list CC0 | every body; skin detail for all tiers; Delphine's face micro-detail (the high-pass of `skins/young_african_female`, mapped onto her ICT head by 3 landmarks; the Teddy/Nick ICT candidates use `skins/young_caucasian_male` and `skins/middleage_caucasian_male` the same way, both .mhmat files read 2026-11-27: "explicitly released as CC0 in september 2020"; licence re-verified 2026-11-27 in the .mhmat: "explicitly released as CC0 in september 2020") |
 | Quaternius Universal Animation Library 1 and 2 | CC0 1.0 | quaternius.com: "CC0" | locomotion and action clips |
 | Poly Haven fabric scans (6) | CC0 1.0 | polyhaven.com/license: "CC0" | cloth relief maps |
-| ICT-FaceKit "Light" (USC ICT) | MIT | github.com/ICT-VGL/ICT-FaceKit LICENSE: "Permission is hereby granted, free of charge... to use, copy, modify, merge, publish, distribute, sublicense, and/or sell"; notice shipped in `public/characters/rb/LICENSE-ICT-FaceKit.md` | Delphine's head (`lead_delphine`): one synthesised identity baked by `tools/characters/bake-ict.ts`; the basis is dev-only and never ships; textures are procedural (ours). Synthesised identities only, never fitted to photos of real people. The separately licensed "Full ICT Face Model" is not used. |
-| Basis Universal transcoder (`public/characters/basis/`, copied from three's `examples/jsm/libs/basis`) | Apache-2.0 | Binomial LLC; redistribution permitted with the licence notice | decoding KTX2 head textures at runtime |
+| ICT-FaceKit "Light" (USC ICT) | MIT | github.com/ICT-VGL/ICT-FaceKit LICENSE: "Permission is hereby granted, free of charge... to use, copy, modify, merge, publish, distribute, sublicense, and/or sell"; notice shipped in `public/characters/rb/LICENSE-ICT-FaceKit.md` | Delphine's head (`lead_delphine`, plus its lighter `lead_delphine_l1`) and the near-ring pool (`ict_*`, `ict_pool_topo.bin`: 10 synthesised adult identities, `tools/characters/ict_pool.json`): baked by `tools/characters/bake-ict.ts` / `bake-ict-pool.ts`; the basis is dev-only and never ships; textures are procedural (ours). Synthesised identities only, never fitted to photos of real people. The separately licensed "Full ICT Face Model" is not used. |
+| Basis Universal transcoder (`public/characters/basis/` and the shared `public/basis/`, copied from three's `examples/jsm/libs/basis`) | Apache-2.0 | Binomial LLC; redistribution permitted with the licence notice | decoding KTX2 textures at runtime (characters' heads; every stream via src/render/Textures.ts) |
 | Microsoft Rocketbox (adult heads) | MIT | repo LICENSE.md "Permission is hereby granted, free of charge... to deal in the Software without restriction"; notice shipped in `public/characters/rb/LICENSE-Rocketbox.md` | Teddy and Nick heads, near-ring heads |
+| Microsoft Rocketbox (adult clothed bodies, Professions/Business_*) | MIT | same repo LICENSE.md; notice shipped in `public/characters/rbg/LICENSE-Rocketbox.md` | garment-pipeline prototype (`public/characters/rbg/{nick_suit,teddy_suit,delphine_coat}`, built by `tools/characters/build-rb-garments.ts`); hands and bare skin dropped, textures recoloured. Adults only: the Children folder is never read |
+| MakeHuman community clothes: MargaretToigo "suits01" pack (`toigo_male_suit_3`, `toigo_male_double-breasted_suit`, others downloaded for evaluation) | CC0 | each .mhclo header: "# license CC0" (read 2026-12-02); pack zip files.makehumancommunity.org/asset_packs/suits01/suits01_cc0.zip | garment-pipeline prototype (`mh_nick_suit`, `mh_teddy_suit`, `tools/characters/build-mh-garments.ts`) |
+| MakeHuman community clothes: punkduck "Winter coat" (dress03 pack) | CC BY 3.0 (attribution: punkduck) | .mhclo header "# author punkduck / # license CC BY 3.0" (read 2026-12-02); files.makehumancommunity.org/asset_packs/dress03/dress03_cc-by.zip | garment-pipeline prototype (`mh_delphine_coat`); credit line required if shipped |
+| MakeHuman community clothes, lead kits (2026-12-02): Toigo `toigo_male_suit_tie_and_jacket` (suits01), `toigo_shift_dress` (dress01), `toigo_female_suit_2` (suits01); Namuhekam `namuhekam_male_polo_shirt` (shirts01) | CC0 | each .mhclo header "# license CC0" / "# license: CC0" (read 2026-12-02); packs at files.makehumancommunity.org/asset_packs/<pack>/<pack>_cc0.zip | `mh_teddy_sportcoat`, `mh_teddy_shirtsleeves`, `mh_teddy_white_shirt`, `mh_delphine_dress`, `mh_delphine_suit` (tools/characters/mhg_specs.json) |
+| Microsoft Rocketbox mocap (Assets/Animations, `all_animations_max_motextr_static`) | MIT | same repo LICENSE.md; notice in `public/characters/rbg/LICENSE-Rocketbox.md` | ambient clips `rb_*` in `public/characters/anims.bin` (tools/characters/build-anims.ts), adult clips only |
 
 ### Approved to adopt (passes the gate)
 
@@ -105,6 +117,8 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 | ACCAD Open Motion Project files | CC BY 3.0 | accad.osu.edu motion-lab system-data page | supplementary mocap; credit required |
 
 ### To verify before use
+
+- Quaternius Universal Base Characters (free Standard pack, evaluated 2026-12-02): `License_Standard.txt` says "CC0 1.0 Universal"; quaternius.com/license.html adds a clause against redistributing the assets as a standalone pack. Not adopted (stylised hair); this needs a read before any use.
 
 | Asset | Status |
 |---|---|
@@ -121,3 +135,28 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 - Lee Perry-Smith head and Sketchfab CC-BY scans: identifiable real people with no game release.
 - Renderpeople, Human Generator, Reallusion: anti-extraction clauses.
 - 3D Scan Store: paid (user: $0).
+
+## Interiors: surface textures (tools/interiors/fetchTextures.ts)
+
+| Key | Asset | Source | Licence | Checked | Files | Authors / attribution |
+|---|---|---|---|---|---|---|
+| plaster_painted | PaintedPlaster017 | https://ambientcg.com/a/PaintedPlaster017 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/plaster_painted/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| plaster_peeling | PaintedPlaster009 | https://ambientcg.com/a/PaintedPlaster009 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/plaster_peeling/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| tile_subway_white | Tiles136A | https://ambientcg.com/a/Tiles136A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/tile_subway_white/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| tile_hex_mosaic | Tiles071 | https://ambientcg.com/a/Tiles071 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/tile_hex_mosaic/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| terrazzo | Terrazzo011 | https://ambientcg.com/a/Terrazzo011 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/terrazzo/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| linoleum | linoleum_brown | https://polyhaven.com/a/linoleum_brown | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/textures/interiors/linoleum/ | Rob Tuytel (Poly Haven) (no attribution required) |
+| wood_planks_worn | Planks012 | https://ambientcg.com/a/Planks012 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/wood_planks_worn/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| wood_planks_good | Planks035A | https://ambientcg.com/a/Planks035A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/wood_planks_good/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| parquet | WoodFloor053 | https://ambientcg.com/a/WoodFloor053 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/parquet/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| carpet_patterned_or_plain | Carpet013 | https://ambientcg.com/a/Carpet013 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/carpet_patterned_or_plain/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| brick_painted | Bricks048 | https://ambientcg.com/a/Bricks048 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/brick_painted/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| concrete_floor_grimy | Concrete036 | https://ambientcg.com/a/Concrete036 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/concrete_floor_grimy/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| pressed_tin_ceiling | CorrugatedSteel003 | https://ambientcg.com/a/CorrugatedSteel003 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/pressed_tin_ceiling/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| wood_paneling | Wood026 | https://ambientcg.com/a/Wood026 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/wood_paneling/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| fabric_upholstery | Fabric040 | https://ambientcg.com/a/Fabric040 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/fabric_upholstery/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| fur_or_fleece | curly_teddy_natural | https://polyhaven.com/a/curly_teddy_natural | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/textures/interiors/fur_or_fleece/ | colormass, Rico Cilliers (Poly Haven) (no attribution required) |
+| metal_painted_scratched | PaintedMetal006 | https://ambientcg.com/a/PaintedMetal006 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/metal_painted_scratched/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| metal_brushed | Metal011 | https://ambientcg.com/a/Metal011 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/metal_brushed/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| formica_or_laminate_speckle | Terrazzo001 | https://ambientcg.com/a/Terrazzo001 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/formica_or_laminate_speckle/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| leather_worn | Leather033B | https://ambientcg.com/a/Leather033B | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/leather_worn/ | ambientCG (Lennart Demes and contributors) (no attribution required) |

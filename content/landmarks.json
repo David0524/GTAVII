@@ -1,5 +1,5 @@
 {
-  "note": "Display names for real landmarks carrying real/trademarked names. User decision 2026-11-26 (via oversight): sound-alike renames, 'kinda similar to the actual name'. `real` is dev-only matching (equals world.json hero names) and must never be displayed. Plain place names (Herald Square, Penn Station, Madison Square park, Flatiron, Times Square) stay real. USPTO clearance pending before ship.",
+  "note": "Display names for landmarks. Places keep their real names (user, 2 Dec 2026: 'keep iconic places... I'm just more worried about brands'). Company-named buildings and logos use GTA-style parodies from content/brands.json (Pan Amity, Chrysalis, Mercy's, Metropolitan Lifeline, New York Lifelong, Amalgamated). `real` is for dev matching.",
   "landmarks": [
     {
       "id": "lm.macys",
@@ -8,9 +8,39 @@
         "Macys",
         "Macy's Herald Square"
       ],
-      "name": "Lacy's",
-      "short": "Lacy's",
-      "sign": "LACY'S · HERALD SQUARE"
+      "name": "Mercy's",
+      "short": "Mercy's",
+      "sign": "MERCY'S · HERALD SQUARE",
+      "signage": [
+        {
+          "slot": "roof",
+          "text": "MERCY'S",
+          "note": "Giant red slab-serif rooftop letters with bulb outline (prompt sign.baxter_lowe.roof).",
+          "animate": {
+            "night": "lit",
+            "effect": "bulb outline chase, 0.6 s step"
+          }
+        },
+        {
+          "slot": "facade_banner",
+          "text": "MERCY'S · A WHOLE CITY BLOCK OF EVERYTHING",
+          "note": "Long canvas banner over the 34th St entrances. Our wording, not the real store's slogan.",
+          "animate": {
+            "effect": "cloth sway in wind"
+          }
+        },
+        {
+          "slot": "canopy",
+          "text": "MERCY'S · HERALD SQUARE",
+          "note": "Brass letters on the entrance canopies."
+        },
+        {
+          "slot": "emblem",
+          "text": null,
+          "note": "A red starburst sale tag (eight short points, like a price ticket), never the five-point star. It goes beside the name on bags, canopies and the banner."
+        }
+      ],
+      "brandParody": true
     },
     {
       "id": "lm.met_life",
@@ -21,7 +51,15 @@
         "Metropolitan Life Tower"
       ],
       "name": "Metropolitan Lifeline Tower",
-      "short": "Lifeline Tower"
+      "short": "Lifeline Tower",
+      "signage": [
+        {
+          "slot": "entrance",
+          "text": "METROPOLITAN LIFELINE",
+          "note": "Carved-look letters over the Madison Ave entrance. The clock faces stay plain."
+        }
+      ],
+      "brandParody": true
     },
     {
       "id": "lm.ny_life",
@@ -30,7 +68,15 @@
         "New York Life"
       ],
       "name": "New York Lifelong Building",
-      "short": "NY Lifelong Bldg"
+      "short": "NY Lifelong Bldg",
+      "signage": [
+        {
+          "slot": "entrance",
+          "text": "NEW YORK LIFELONG",
+          "note": "Bronze letters over the Madison Ave entrance."
+        }
+      ],
+      "brandParody": true
     },
     {
       "id": "lm.msg",
@@ -39,9 +85,26 @@
         "MSG",
         "The Garden"
       ],
-      "name": "Penn Square Garden",
-      "short": "Penn Sq. Garden",
-      "sign": "PENN SQUARE GARDEN"
+      "name": "Madison Square Garden",
+      "short": "Madison Sq. Garden",
+      "sign": "MADISON SQUARE GARDEN",
+      "signage": [
+        {
+          "slot": "marquee",
+          "text": "MADISON SQUARE GARDEN",
+          "note": "Name band over a three-row changeable-letter board. The renderer sets the card: FRIDAY · 'IRON' EDDIE MALLORY vs. BENNY CRUZ · 10 RDS",
+          "animate": {
+            "night": "lit",
+            "effect": "chaser bulbs, 0.4 s step; letterboard static"
+          }
+        },
+        {
+          "slot": "emblem",
+          "text": null,
+          "note": "A round drum shape with a laurel ring. It nods to the round building and is no real arena mark."
+        }
+      ],
+      "keepReal": "Place name kept (user decision 2 Dec 2026: 'keep iconic places'; docs/briefs/NAMING.md)."
     },
     {
       "id": "lm.hotel_penn",
@@ -50,9 +113,26 @@
         "Hotel Penn",
         "The Pennsylvania"
       ],
-      "name": "Hotel Pennsylvanian",
-      "short": "Hotel Pennsylvanian",
-      "sign": "HOTEL PENNSYLVANIAN"
+      "name": "Hotel Pennsylvania",
+      "short": "Hotel Pennsylvania",
+      "sign": "HOTEL PENNSYLVANIA",
+      "signage": [
+        {
+          "slot": "roof",
+          "text": "HOTEL PENNSYLVANIA",
+          "note": "Red neon rooftop letters on a steel frame facing Seventh Ave. Never the real hotel's famous phone exchange.",
+          "animate": {
+            "night": "lit",
+            "effect": "steady neon; one letter flickers every ~20 s"
+          }
+        },
+        {
+          "slot": "canopy",
+          "text": "HOTEL PENNSYLVANIA · 7TH AVENUE",
+          "note": "Bronze canopy letters."
+        }
+      ],
+      "keepReal": "Place name kept (user decision 2 Dec 2026: 'keep iconic places'; docs/briefs/NAMING.md)."
     },
     {
       "id": "lm.empire_state",
@@ -61,9 +141,26 @@
         "Empire State",
         "ESB"
       ],
-      "name": "Empire Estate Building",
-      "short": "Empire Estate",
-      "sign": "EMPIRE ESTATE BUILDING"
+      "name": "Empire State Building",
+      "short": "Empire State",
+      "sign": "EMPIRE STATE BUILDING",
+      "signage": [
+        {
+          "slot": "entrance",
+          "text": "EMPIRE STATE BUILDING",
+          "note": "Stainless Art Deco letters over the Fifth Ave entrance. No rooftop name: the real tower has none either.",
+          "animate": {
+            "night": "floodlit",
+            "effect": "none"
+          }
+        },
+        {
+          "slot": "observatory",
+          "text": "OBSERVATORY · 86TH FLOOR · OPEN TILL MIDNIGHT",
+          "note": "An enamel sign at the 34th St entrance."
+        }
+      ],
+      "keepReal": "Place name kept (user decision 2 Dec 2026: 'keep iconic places'; docs/briefs/NAMING.md)."
     },
     {
       "id": "lm.wtc",
@@ -72,8 +169,9 @@
         "Twin Towers",
         "WTC"
       ],
-      "name": "World Trading Towers",
-      "short": "Trading Towers"
+      "name": "World Trade Center",
+      "short": "Twin Towers",
+      "keepReal": "Place name kept (user decision 2 Dec 2026: 'keep iconic places'; docs/briefs/NAMING.md)."
     },
     {
       "id": "lm.hotel_chelsea",
@@ -82,9 +180,166 @@
         "Chelsea Hotel",
         "The Chelsea"
       ],
-      "name": "Hotel Kelsey",
-      "short": "Hotel Kelsey",
-      "sign": "HOTEL KELSEY"
+      "name": "Hotel Chelsea",
+      "short": "Hotel Chelsea",
+      "sign": "HOTEL CHELSEA",
+      "signage": [
+        {
+          "slot": "blade",
+          "text": "HOTEL CHELSEA",
+          "note": "Vertical red neon on a black can, letters stacked, with a small neon crescent at the top. Over the W 23rd St entrance.",
+          "animate": {
+            "night": "lit",
+            "effect": "steady neon; crescent pulses slowly"
+          }
+        },
+        {
+          "slot": "plaque",
+          "text": null,
+          "note": "A bronze plaque frame by the door with no legible text (the renderer may set 'HOTEL CHELSEA · EST. 1884')."
+        }
+      ],
+      "keepReal": "Place name kept (user decision 2 Dec 2026: 'keep iconic places'; docs/briefs/NAMING.md)."
+    },
+    {
+      "id": "lm.pan_am",
+      "real": "Pan Am Building",
+      "aliases": [
+        "MetLife Building",
+        "200 Park Avenue"
+      ],
+      "name": "Pan Amity Building",
+      "short": "Pan Amity Bldg",
+      "signage": [
+        {
+          "slot": "roof",
+          "text": "PAN AMITY",
+          "note": "Giant rooftop letters on the north and south faces, lit at night, with the emblem beside them. Name pending the user's pick.",
+          "animate": {
+            "night": "lit",
+            "effect": "steady; letters lit white, emblem backlit blue"
+          }
+        },
+        {
+          "slot": "emblem",
+          "text": null,
+          "note": "A globe made of crossed meridian bands with a single swept wing across it, in a deep sky blue. Distinct from the real airline's globe (no plain banded sphere)."
+        }
+      ],
+      "decided": "User pick via oversight, 27 Nov 2026: Pan Amity (\"Pan Amity World Airways\")",
+      "brandParody": true
+    },
+    {
+      "id": "lm.times_tower",
+      "real": "Allied Chemical Tower",
+      "aliases": [
+        "Times Tower",
+        "One Times Square"
+      ],
+      "name": "Amalgamated Chemical Tower",
+      "short": "Amalgamated Tower",
+      "signage": [
+        {
+          "slot": "zipper",
+          "text": null,
+          "note": "The moving news band wrapping the tower: the game runs headlines from content/newspapers.json (Daily Ticker items).",
+          "animate": {
+            "night": "lit",
+            "effect": "news zipper scrolls right-to-left, ~1 letter per 0.12 s; runs day and night"
+          }
+        },
+        {
+          "slot": "crown",
+          "text": "AMALGAMATED",
+          "note": "Plain white letters at the crown.",
+          "animate": {
+            "night": "lit",
+            "effect": "steady"
+          }
+        }
+      ],
+      "brandParody": true
+    },
+    {
+      "id": "lm.grand_central",
+      "real": "Grand Central Terminal",
+      "aliases": [
+        "Grand Central",
+        "Grand Central Station"
+      ],
+      "name": "Grand Central Terminal",
+      "short": "Grand Central",
+      "keepReal": "Place name kept (user decision 2 Dec 2026: 'keep iconic places'; docs/briefs/NAMING.md).",
+      "mapCard": [
+        "Opened 1913; the Main Concourse ceiling shows the zodiac, painted backwards.",
+        "1974: grimy, half-lit, and fought over. Developers want a tower on top; the courts are deciding.",
+        "Under the clock is where New York says 'meet me'."
+      ],
+      "signage": [
+        {
+          "slot": "entrance",
+          "text": "GRAND CENTRAL TERMINAL",
+          "note": "Carved letters over the 42nd St facade (real public name)."
+        }
+      ],
+      "displayConfirmed": "'Grand Central Terminal' (full); 'Grand Central' (short / map label)"
+    },
+    {
+      "id": "lm.chrysler",
+      "real": "Chrysler Building",
+      "aliases": [
+        "405 Lexington Avenue"
+      ],
+      "name": "Chrysalis Building",
+      "short": "Chrysalis Bldg",
+      "mapCard": [
+        "1930 Art Deco: a stainless-steel crown of sunbursts, the tallest building in the world for eleven months.",
+        "1974: still the most beautiful thing on the skyline, and half empty."
+      ],
+      "signage": [
+        {
+          "slot": "entrance",
+          "text": "CHRYSALIS BUILDING",
+          "note": "Stainless Art Deco letters over the Lexington Ave entrance. No rooftop name, true to the real tower.",
+          "animate": {
+            "night": "floodlit crown",
+            "effect": "crown triangles lit in rows"
+          }
+        }
+      ],
+      "decided": "Oversight pick, 27 Nov 2026: Chrysalis Building",
+      "brandParody": true
+    },
+    {
+      "id": "lm.pershing_sq",
+      "real": "Pershing Square",
+      "aliases": [
+        "Pershing Square viaduct"
+      ],
+      "name": "Pershing Square",
+      "short": "Pershing Sq",
+      "keepReal": "Place name kept (user decision 2 Dec 2026: 'keep iconic places'; docs/briefs/NAMING.md).",
+      "signage": []
+    },
+    {
+      "id": "lm.flatiron",
+      "real": "Flatiron Building",
+      "aliases": [
+        "Fuller Building",
+        "the Flatiron"
+      ],
+      "name": "Flatiron Building",
+      "short": "Flatiron Bldg.",
+      "sign": null,
+      "signage": [
+        {
+          "slot": "none",
+          "text": null,
+          "note": "No name on the facade (true in 1974). Ground-floor shop awnings on the Broadway and Fifth sides use invented names from content/brands.json; the prow is plain limestone. Teddy's M1 opening is staged at the prow (loc.flatiron_prow)."
+        }
+      ],
+      "place": "loc.flatiron_prow",
+      "keepReal": "Place name kept (user decision 2 Dec 2026, verbatim: 'Empire State Building, Chelsea Hotel, Flatiron are all fine'; docs/briefs/NAMING.md)."
     }
   ]
 }

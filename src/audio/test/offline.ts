@@ -32,7 +32,7 @@ function b64(buf: ArrayBuffer): string {
   return btoa(s);
 }
 
-export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean } = {}) {
+export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** Log district weights every ~0.25 s. */ mixLog?: boolean } = {}) {
   const base = SCENARIOS.find((s) => s.id === id)!;
   const sc: Scenario = { ...base, events: o.events ?? base.events, walk: o.still ? 0 : base.walk }; const seconds = o.seconds ?? 60, sr = o.sr ?? 48000, quality = o.quality ?? 'high';
   live.clear(); created.n = 0;
@@ -48,6 +48,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   if (o.solo) for (const b of ['radio', 'dialogue', 'sfx', 'ambience', 'ui'] as const) if (b !== o.solo) sys.setBusVolume(b, 0);
   sys.setClock(sc.clock.minutes, sc.clock.date); sys.setWeather(sc.weather);
   if (sc.power) sys.setPower('all', sc.power);
+  if (o.interior) sys.setInterior(o.interior, { blend: 1, id: o.interiorId });
   if (sc.weather === 'rain') { sys.debug.env.weather.rain = 1; sys.debug.env.weather.wet = 1; }
   const map = new CityMap(streets);
   const st = sc.start(map);
@@ -62,7 +63,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   for (const v of sc.vendors ?? []) {
     const vx = st.x + v.offset[0], vz = st.z + v.offset[1];
     if (v.type === 'ice_cream_truck') { truck.set(v.id, sys.vendor(v.id, v.type, [vx, heightAt(vx, vz), vz])); continue; }
-    sim.vendorViews.push({ id: v.id, kind: v.type, state: 'open', cartX: vx, cartZ: vz, open: true });
+    sim.vendorViews.push({ id: v.id, kind: v.type, state: 'open', cartX: vx, cartZ: vz, open: true, queue: v.id === 'dogs' ? 4 : v.id === 'nuts' ? 2 : 0 });
     sim.fire('vendorSpawned', { id: v.id, kind: v.type, pedId: -1, x: vx, z: vz - 0.8, cart: { prop: 'cart', x: vx, z: vz, yaw: 0 }, arriving: false });
   }
   const vendorEvent = (e: string, p?: Record<string, number>) => {
@@ -76,10 +77,12 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   /** Fire a raw sim event at an offset from the listener's start (bumps, litter, monte scatter). Strings in params: none needed. */
   const simEvent = (type: string, off: [number, number] = [0, 0], p: Record<string, number> = {}) => {
     const KINDS = ['brush', 'stumble', 'knockdown'], RESP = ['none', 'annoyed', 'angry', 'frightened'];
-    sim.fire(type, { id: 'test', x: st.x + off[0], z: st.z + off[1], kind: KINDS[p.kind ?? 0], response: RESP[p.response ?? 0], archetype: 'npc.garment_pushboy', dirX: 1, dirZ: 0, by: 'ped', byPlayer: !!p.byPlayer });
+    const CTX = ['greet', 'greet_known', 'antagonize', 'fear', 'complain', 'player_running'];
+    const ACTS = ['shout', 'gesture', 'forceIn', 'leanOnHorn', 'shove', 'argue', 'exchangeDetails', 'inspect', 'enterCar'];
+    sim.fire(type, { id: p.who ?? 2, act: ACTS[p.act ?? 0], length: p.length ?? 3, chainDepth: p.depth ?? 0, reason: p.rage ? 'rage' : 'blocked', x: st.x + off[0], z: st.z + off[1], kind: KINDS[p.kind ?? 0], response: RESP[p.response ?? 0], archetype: 'npc.garment_pushboy', pool: 'barks.garment', context: CTX[p.context ?? 0], dirX: 1, dirZ: 0, by: 'ped', byPlayer: !!p.byPlayer });
   };
   // Combat events: 'gun:<tier>', 'hit:<material>', 'whiz' (a round passing ~1.5 m from the listener), 'gunfoley:<kind>'.
-  const shots: (ShotReport & { t: number })[] = [];
+  const shots: (ShotReport & { t: number })[] = []; const mixLog: Record<string, number>[] = [];
   const combatEvent = (e: string, at: [number, number, number], t: number) => {
     const [kind, arg] = e.split(':');
     if (kind === 'gun') { const r = sys.gunshot(at, arg as GunTier, e.endsWith(':click') ? { family: 'test.click' } : {}); if (r) shots.push({ ...r, t }); }
@@ -92,9 +95,13 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   const gp = (t: string, e: unknown) => { for (const cb of gpH.get(t) ?? []) cb(e); };
   const dispatchLog: { t: number; text: string; speaker: string; duration: number; urgent: boolean }[] = [];
   sys.on('dispatch', (e) => dispatchLog.push({ t: +ctx.currentTime.toFixed(2), ...e }));
+  const lineLog: { t: number; speaker: string; text: string }[] = [];
+  sys.dialogue.on('subtitle', (e) => lineLog.push({ t: +ctx.currentTime.toFixed(2), speaker: e.speaker, text: e.text }));
   const gpEvent = (name: string, at: [number, number]) => {
     const place = sys.placeName(at[0], at[1]);
-    if (name === 'report') { gp('reportFiled', { id: 1 }); gp('radio', { precinct: 'precinct.midtown_central', at, text: `Midtown Central, shots fired at ${place}. …Male, thirties, medium build, tan leisure suit, green sedan, plate starting 4K, may be armed…` }); }
+    const desc = { sex: { v: 'male', c: 0.8 }, subject: { v: 'male, thirties, medium build', c: 0.6 }, clothes: [{ v: 'tan leisure suit', c: 0.7 }], vehicle: { id: 'car.9', vclass: { v: 'sedan', c: 0.7 }, colour: { v: 'green', c: 0.7 }, plate: { v: '4K', c: 0.6 } } };
+    if (name === 'heat4') gp('reportFiled', { id: 1, severity: 4.0, description: desc, lastKnown: at, merged: true });
+    else if (name === 'report') { gp('reportFiled', { id: 1, severity: 2.0, description: desc, lastKnown: at, merged: false }); gp('radio', { precinct: 'precinct.midtown_central', at, text: `Midtown Central, shots fired at ${place}. …Male, thirties, medium build, tan leisure suit, green sedan, plate starting 4K, may be armed…` }); }
     else if (name === 'dispatched') gp('police', { kind: 'dispatched', unit: 'unit.7', report: 1 });
     else if (name === 'pursuit') { gp('police', { kind: 'pursuit', unit: 'unit.7', suspect: 'player' }); gp('radio', { precinct: 'precinct.midtown_central', at, text: `All units Midtown Central, in pursuit at ${place}. …Male, tan leisure suit…` }); }
     else if (name === 'lost') gp('police', { kind: 'lost', unit: 'unit.7', report: 1, at });
@@ -115,7 +122,10 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   };
   for (let k = 1; k <= frames; k++) {
     const t = k * step;
-    void ctx.suspend(t).then(() => { tick(); if (k % 62 === 0) voiceLog.push(sys.stats.voices.real ?? 0); for (const e of sc.events ?? []) if (Math.floor(e.t / step) === k) /* exactly one frame per event (|e.t - t| < step/2 missed half-step times) */ e.play.startsWith('vendor:') ? vendorEvent(e.play, e.params) : e.play.startsWith('sim:') ? simEvent(e.play.slice(4), e.offset, e.params) : e.play.startsWith('gp:') ? gpEvent(e.play.slice(3), [x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)]) : /^(gun|hit|whiz|gunfoley)/.test(e.play) ? combatEvent(e.play, [x + (e.offset?.[0] ?? 0), heightAt(x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)) + 1.4, z + (e.offset?.[1] ?? 0)], t) : sys.play(e.play, e.offset ? [x + e.offset[0], 1, z + e.offset[1]] : undefined, e.params); return ctx.resume(); });
+    void ctx.suspend(t).then(() => { tick(); if (k % 62 === 0) voiceLog.push(sys.stats.voices.real ?? 0); if (o.mixLog && k % 16 === 0) mixLog.push({ t: +t.toFixed(2), x: +x.toFixed(1), z: +z.toFixed(1), ...sys.debug.ambience!.mixState, ...Object.fromEntries(Object.entries(sys.debug.ambience!.mix).map(([a, b]) => [a, +(b as number).toFixed(3)])) }); for (const e of sc.events ?? []) if (Math.floor(e.t / step) === k) /* exactly one frame per event (|e.t - t| < step/2 missed half-step times) */ e.play.startsWith('vendor:') ? vendorEvent(e.play, e.params) : e.play.startsWith('sim:') ? simEvent(e.play.slice(4), e.offset, e.params) : e.play.startsWith('gpshot:') ? (() => { // through gameplay's 'shot' event: origin at the offset, aimed 3 m beside the listener
+      const ox = x + (e.offset?.[0] ?? 0), oz = z + (e.offset?.[1] ?? 0), oy = heightAt(ox, oz) + 1.4, tx = x - 3 * st.dz, tz = z + 3 * st.dx, ty = heightAt(x, z) + 1.6;
+      const L = Math.hypot(tx - ox, ty - oy, tz - oz) || 1; gp('shot', { weapon: e.play.slice(7), origin: [ox, oy, oz], dir: [(tx - ox) / L, (ty - oy) / L, (tz - oz) / L], player: false, indoors: !!e.params?.indoors });
+    })() : e.play.startsWith('weapon:') ? (() => { const r = sys.weaponShot([x + (e.offset?.[0] ?? 0), heightAt(x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)) + 1.4, z + (e.offset?.[1] ?? 0)], e.play.slice(7), { indoors: !!e.params?.indoors }); if (r) shots.push({ ...r, t }); })() : e.play.startsWith('step:') ? sys.footstep({ position: [x + (e.offset?.[0] ?? 1), heightAt(x, z) + 0.05, z + (e.offset?.[1] ?? 0)], surface: e.play.slice(5), intensity: e.params?.intensity ?? 0.8, who: 'player' }) : e.play.startsWith('foley:') ? sys.foley(e.play.slice(6) as 'vault', [x + (e.offset?.[0] ?? 1), heightAt(x, z) + 0.8, z + (e.offset?.[1] ?? 0)], e.params?.intensity ?? 0.7) : e.play.startsWith('quest:') ? sys.questState(e.play.split(':')[1], e.play.split(':')[2] as 'after') : e.play.startsWith('gp:') ? gpEvent(e.play.slice(3), [x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)]) : /^(gun|hit|whiz|gunfoley)/.test(e.play) ? combatEvent(e.play, [x + (e.offset?.[0] ?? 0), heightAt(x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)) + 1.4, z + (e.offset?.[1] ?? 0)], t) : sys.play(e.play, e.offset ? [x + e.offset[0], 1, z + e.offset[1]] : undefined, e.params); return ctx.resume(); });
   }
   sys.update(step, listener());
   const t0 = performance.now();
@@ -137,7 +147,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     id, title: sc.title, quality, profile: o.profile ?? 'mobile', sr, seconds, renderMs, pcm: b64(inter.buffer),
     checks: { nan, subnormals: sub, samplePeak: peak, maxRealVoices: maxReal, voiceCap: preset.voices, maxTotalVoices: maxTotal, connectedBeforeUnload: connectedBefore, leakedNodes: leaked.length, leakedTypes: leaked.slice(0, 20), nodesCreated: created.n, limiter: stats.mixer },
     timing: { frames: timing.length, p50: pct(0.5), p95: pct(0.95), p99: pct(0.99), max: timing[timing.length - 1], mean: timing.reduce((a, b) => a + b, 0) / Math.max(1, timing.length) },
-    stats: { ...stats, voices: stats.voices, voiceLog }, shots, dispatchLog,
+    stats: { ...stats, voices: stats.voices, voiceLog }, shots, mixLog, crack: sys.debug.gunfire?.lastCrack ?? null, dispatchLog, lineLog,
   };
 }
 

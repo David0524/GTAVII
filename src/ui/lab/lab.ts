@@ -67,6 +67,31 @@ async function main() {
   // ?bg=frame: a clean captured game frame (tools/ui/frameCapture.ts) behind everything, to judge menus over the real world
   if (q.get('bg') === 'frame') { const b = document.getElementById('backdrop'); if (b) b.style.background = `#111 url(/shots/ui/frame_${innerWidth < 1000 ? 'phone' : 'desktop'}.png) center / cover`; }
   const screen = q.get('screen') ?? 'hud';
+  // ?combat=hit|kill|downed|hurt|stealth: one combat feedback state held for the screenshot rig
+  const combat = q.get('combat');
+  if (combat) setTimeout(() => {
+    const me = host.pos;
+    if (combat === 'stealth') host.stealthState = { active: true, meter: 0.62, state: 'curious', from: { id: 'npc.doorman', x: me.x + 20, z: me.z - 8 } };
+    else if (combat === 'hurt') { for (const [dx, dz] of [[12, 3], [-6, 14]]) host.emit('hit', { target: 'player', region: 'torso', damage: 18, byPlayer: false, onPlayer: true, from: { x: me.x + dx, z: me.z + dz } }); }
+    else if (combat === 'downedSelf') host.emit('combatNotice', { kind: 'downed', onPlayer: true });
+    else { const go = () => host.emit('hit', { target: 'npc.a', region: combat === 'head' ? 'head' : 'torso', damage: 40, byPlayer: true, onPlayer: false, killed: combat === 'kill', downed: combat === 'downed' }); go(); setInterval(go, 700); }
+  }, 600);
+  // ?outcome=receipt|custody|hospital|hospitalRetry|released: gameplay's after-the-fact screens
+  const outcome = q.get('outcome');
+  if (outcome) setTimeout(() => {
+    const lead = 'char.teddy_arce';
+    if (outcome === 'receipt') host.emit('receipt', { shop: 'shop.chock_nerves', shopName: 'Chock Full o\' Nerves', lines: [{ name: 'Coffee, regular', qty: 1, cents: 20 }, { name: 'Cruller', qty: 2, cents: 30 }, { name: 'Evening Dispatch', qty: 1, cents: 15 }], total: 65, day: 1, minutes: 8 * 60 + 14 });
+    else if (outcome === 'custody') {
+      host.custodyState = { lead, precinct: 'pct.midtown_south', fine: 5000, priors: 1, options: [
+        { how: 'desk', cents: 7500, hours: 1, propertyBack: true, affordable: true, chance: 0.55, note: 'An envelope for the desk sergeant. If he won\'t take it, you keep the money.' },
+        { how: 'lawyer', cents: 20000, hours: 4, propertyBack: true, affordable: false, note: 'A lawyer from the payphone: the fee and the fine. Your property comes back with you.' },
+        { how: 'bail', cents: 5000, hours: 3, propertyBack: false, affordable: true, by: ['char.delphine_moore'], note: 'Someone comes down with the bail. The property clerk keeps what he took.' },
+        { how: 'night', cents: 3820, hours: 9, propertyBack: false, affordable: true, note: 'A night in the tank, out at 7 AM. The judge takes the fine from your pockets.' },
+      ] };
+      host.emit('arrested', { lead, precinct: 'pct.midtown_south', station: { id: 'pct.midtown_south', name: 'Midtown South Precinct, W 35 St' }, fine: 5000, cashTaken: 0, confiscated: [{ id: 'w.snub38', qty: 1 }, { id: 'it.lockpicks', qty: 1 }], priors: 1 });
+    } else if (outcome.startsWith('hospital')) host.emit('wasted', { lead, hospital: { id: 'hosp.st_vincents', name: 'St. Vincent\'s Hospital, Seventh Avenue' }, bill: 18450, paid: 6120, debt: 9330, writtenOff: 3000, hoursLost: 6, checkpoint: outcome === 'hospitalRetry' });
+    else if (outcome === 'released') host.emit('released', { lead, precinct: 'pct.midtown_south', how: 'night', cents: 3820, finePaid: 5000, hoursLost: 9, propertyBack: false, at: { id: 'pct.midtown_south', name: 'Midtown South Precinct, W 35 St' } });
+  }, 500);
   const mEnd = q.get('mission');
   if (mEnd) setTimeout(() => host.emit('missionEnd', mEnd === 'fail'
     ? { result: 'failed', title: 'Walk with Me', reason: 'Mayhew got into a cab without you.' }

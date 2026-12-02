@@ -55,9 +55,11 @@
     "o3"
   ],
   "rewards": {
-    "text": "$40 from the stable; a Garden ticket stub (fight-card access)"
+    "text": "$40 from the stable; a Garden ticket stub (fight-card access)",
+    "money": 40,
+    "payNote": "$40 from the stable, as written."
   },
-  "where": "Penn Square Garden / Penn Station / Seventh Ave",
+  "where": "Madison Square Garden / Penn Station / Seventh Ave",
   "systems": [
     "driving",
     "crowds",
@@ -65,5 +67,12 @@
   ],
   "mobile": "Slow pursuit; the horse waits at corners.",
   "rank": 10,
-  "slice": false
+  "slice": false,
+  "durationMin": 15,
+  "heat": 1,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 31st St & 7th Ave"
+  }
 }

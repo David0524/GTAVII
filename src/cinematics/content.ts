@@ -16,6 +16,9 @@ for (const f of Object.values(LIPSYNC)) if (f?.line && Array.isArray(f.visemes))
 export function lipsync(ref: string) { return LIPS.get(ref) ?? null; }
 const CAST = import.meta.glob<{ id: string; name: string }[]>('/content/cast/*.json', { import: 'default', eager: true });
 
+/** Every cast sheet entry (content/cast/*.json), for the characters factory's registerCast (supporting cast builds). */
+export function castEntries(): { id: string }[] { return Object.values(CAST).flat(); }
+
 export function cutsceneIds(): string[] { return Object.keys(SCENES).map((p) => p.replace(/^.*\/(.*)\.json$/, '$1')); }
 export function hasCutscene(id: string) { return `/content/cutscenes/${id}.json` in SCENES; }
 

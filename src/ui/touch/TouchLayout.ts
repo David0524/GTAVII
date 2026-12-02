@@ -58,23 +58,23 @@ export class TouchLayout {
   onWheel: (() => void) | null = null;
 
   constructor(private host: UiHost, private input: Input = host.input) {
-    const t = host.touch;
-    const armed = () => !!t?.armed();
-    const hasCtx = () => !!t?.context();
+    // read host.touch on every call: the UI boots before gameplay binds it (gameplay touch-ergo report, blocker 1)
+    const armed = () => !!this.host.touch?.armed();
+    const hasCtx = () => !!this.host.touch?.context();
     this.defs = [
       { id: 'jump', slot: 'primary', kind: 'round', w: 80, label: 'Jump', in: ['foot'] },
       { id: 'fire', slot: 'primary', kind: 'round', w: 96, label: 'Fire', in: ['combat'] },
-      { id: 'gas', slot: 'primary', kind: 'pedal', w: 82, h: 164, label: 'Gas', in: ['drive'] },
+      { id: 'gas', slot: 'primary', kind: 'pedal', w: 82, h: 140, label: 'Gas', in: ['drive'] },
       { id: 'ctx', slot: 'ctx', kind: 'round', w: 76, label: '', in: ['foot', 'combat', 'drive'], when: () => this.mode === 'drive' || hasCtx() },
       { id: 'weapon', slot: 'a', kind: 'round', w: 62, label: 'Weapon', in: ['foot'], when: armed },
       { id: 'cover', slot: 'a', kind: 'round', w: 66, label: 'Cover', in: ['combat'] },
-      { id: 'brake', slot: 'a', kind: 'pedal', w: 74, h: 120, label: 'Brake', in: ['drive'] },
+      { id: 'brake', slot: 'a', kind: 'pedal', w: 74, h: 104, label: 'Brake', in: ['drive'] },
       { id: 'reload', slot: 'b', kind: 'round', w: 58, label: 'Reload', in: ['combat'] },
       { id: 'handbrake', slot: 'b', kind: 'round', w: 58, label: 'Hand brake', in: ['drive'] },
       { id: 'driveby', slot: 'c', kind: 'round', w: 56, label: 'Shoot', in: ['drive'], when: armed },
       { id: 'steerL', slot: 'arrowR', kind: 'round', w: 74, label: '◀', in: ['drive'], when: () => settings.get('steerMode') === 'arrows' },
       { id: 'steerR', slot: 'arrowL', kind: 'round', w: 74, label: '▶', in: ['drive'], when: () => settings.get('steerMode') === 'arrows' },
-      { id: 'menu', slot: 'menu', kind: 'small', w: 44, label: 'Menu', in: ['foot', 'combat', 'drive'] },
+      { id: 'menu', slot: 'menu', kind: 'small', w: 48, label: 'Menu', in: ['foot', 'combat', 'drive'] },
     ];
     this.root.className = 'tc';
     const left = document.createElement('div'); left.className = 'tc-zone tc-left';
@@ -96,7 +96,12 @@ export class TouchLayout {
     settings.subscribe((_s, k) => { if (/^touch|^steer|^fireMode|^aimAssist|^gyroAim|^autoAccelerate/.test(k)) this.applySettings(); });
     if (typeof DeviceOrientationEvent !== 'undefined') window.addEventListener('deviceorientation', (e) => { this.tilt = Math.max(-1, Math.min(1, (e.gamma ?? 0) / 28)); });
     this.setMode('foot', true);
+    // a jammed gun (gameplay notice 'jammed'): the Reload button says so until it's racked clear
+    const jam = (on: boolean) => { const b = this.els.get('reload'); if (!b) return; b.classList.toggle('jam', on); (b.firstElementChild as HTMLElement).innerHTML = on ? '<small>Jammed</small>Reload' : 'Reload'; };
+    host.on('combatNotice', (e) => { if (e.kind === 'jammed') jam(true); if (e.kind === 'cleared') jam(false); });
+    this.clearJam = () => jam(false);
   }
+  private clearJam: () => void = () => {};
 
   // ------------------------------------------------------------------ elements
   private build(d: Def) {
@@ -105,12 +110,14 @@ export class TouchLayout {
     el.style.width = `${d.w}px`; el.style.height = `${d.h ?? d.w}px`;
     el.innerHTML = d.kind === 'pedal' ? `<i class="tc-fill"></i><b>${d.label}</b>` : `<b>${d.label}</b>`;
     this.els.set(d.id, el);
-    const t = this.host.touch, inp = this.input;
+    const inp = this.input;
+    let fastExit = false; // this press began at speed: tap honks, hold bails out
     const hap = () => { if (settings.get('haptics')) navigator.vibrate?.(8); };
     let downT = 0, longTimer = 0, sx = 0, long = false;
     el.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); e.preventDefault();
       if (this.editing) { this.editPick(d.id, e); return; }
+      const t = this.host.touch; // live: gameplay binds after the UI boots
       el.setPointerCapture(e.pointerId); el.classList.add('on'); downT = performance.now(); sx = e.clientX; long = false;
       switch (d.id) {
         case 'jump': inp.touchHeld.add('jump'); break;
@@ -122,9 +129,13 @@ export class TouchLayout {
         case 'steerR': this.arrows.r = true; break;
         case 'weapon': longTimer = window.setTimeout(() => { long = true; this.onWheel?.(); hap(); }, 300); break;
         case 'ctx':
-          if (this.mode === 'drive') longTimer = window.setTimeout(() => { long = true; t?.horn?.(true); }, 450);
+          fastExit = this.mode === 'drive' && this.fast();
+          // at speed the button needs a hold to bail out (the ring fills), so a thumb off the throttle can't drop you on the
+          // avenue; a quick tap there honks. Stopped or crawling: tap gets out, hold leans on the horn.
+          if (fastExit) { el.classList.add('holding'); longTimer = window.setTimeout(() => { long = true; el.classList.remove('holding'); if (t) t.doContext(this.moveDir()); else inp.tap('use'); hap(); }, 400); }
+          else if (this.mode === 'drive') longTimer = window.setTimeout(() => { long = true; t?.horn?.(true); }, 450);
           // a context with an alt verb: hold for it (the ring fills over the hold), tap for the main one
-          else if (this.ctxAlt && t?.doAltContext) { el.classList.add('holding'); longTimer = window.setTimeout(() => { long = true; el.classList.remove('holding'); t.doAltContext!(); hap(); }, 450); }
+          else if (this.ctxAlt && t?.doAltContext) { el.classList.add('holding'); longTimer = window.setTimeout(() => { long = true; el.classList.remove('holding'); t.doAltContext!(); hap(); }, 400); }
           break;
       }
     });
@@ -136,6 +147,7 @@ export class TouchLayout {
       if (this.editing) { this.editEnd(); return; }
       if (!el.classList.contains('on')) return;
       el.classList.remove('on', 'holding'); clearTimeout(longTimer);
+      const t = this.host.touch;
       const tap = performance.now() - downT < 300;
       switch (d.id) {
         case 'jump': inp.touchHeld.delete('jump'); break;
@@ -147,9 +159,11 @@ export class TouchLayout {
         case 'steerL': this.arrows.l = false; break;
         case 'steerR': this.arrows.r = false; break;
         case 'weapon': if (!long && tap) t?.drawWeapon?.(); break;
-        case 'reload': { const dx = e.clientX - sx; if (Math.abs(dx) > 28) t?.swapWeapon?.(dx > 0 ? 1 : -1); else t?.reload?.(); hap(); break; }
+        case 'reload': { const dx = e.clientX - sx; if (Math.abs(dx) > 28) t?.swapWeapon?.(dx > 0 ? 1 : -1); else { t?.reload?.(); this.clearJam(); } hap(); break; }
         case 'cover': t?.coverOrRoll?.(this.moveDir()); break;
-        case 'ctx': if (long) { if (this.mode === 'drive') t?.horn?.(false); } else if (t) t.doContext(this.moveDir()); else inp.tap('use'); if (!long) hap(); break;
+        case 'ctx':
+          if (fastExit) { if (!long && t?.horn) { t.horn(true); setTimeout(() => t.horn?.(false), 220); } break; }
+          if (long) { if (this.mode === 'drive') t?.horn?.(false); } else if (t) t.doContext(this.moveDir()); else inp.tap('use'); if (!long) hap(); break;
         case 'menu': inp.tap('pause'); break;
       }
     };
@@ -218,12 +232,17 @@ export class TouchLayout {
       const dx = e.clientX - this.look.lx, dy = e.clientY - this.look.ly;
       this.look.moved += Math.hypot(dx, dy);
       const k = 0.006 * settings.get('touchLookSensitivity') * (this.mode === 'combat' ? settings.get('touchAimSensitivity') : this.mode === 'drive' ? settings.get('touchDriveLookSensitivity') : 1);
-      this.input.addLook(-dx * k, -dy * k);
+      // locked on: a vertical drag nudges the lock up to the head or down to the legs (never automatic; gameplay
+      // nudgeLock(dyPx since the drag began, negative = up)); horizontal still looks
+      const t = this.host.touch;
+      if (t?.nudgeLock && t.locked?.()) { t.nudgeLock(e.clientY - this.look.sy); this.input.addLook(-dx * k, 0); }
+      else this.input.addLook(-dx * k, -dy * k);
       this.look.lx = e.clientX; this.look.ly = e.clientY;
     });
     const end = (e: PointerEvent) => {
       if (e.pointerId !== this.look.id) return;
       this.look.id = -1;
+      this.host.touch?.releaseNudge?.();
       const t = this.host.touch; if (!t || this.mode !== 'combat') return;
       const dt = performance.now() - this.look.t0, dx = e.clientX - this.look.sx, dy = e.clientY - this.look.sy;
       if (dt < 260 && this.look.moved < 12) {
@@ -261,8 +280,17 @@ export class TouchLayout {
     }
   }
   setVisible(v: boolean) {
-    if (v === this.visible) return; this.visible = v; this.root.classList.toggle('hidden', !v); this.fs.style.display = v && this.fsRoute !== 'none' ? '' : 'none';
+    if (v === this.visible) return; this.visible = v; this.root.classList.toggle('hidden', !v); this.fs.style.display = 'none'; // moved into the Menu sheet
     if (!v) { this.input.touchMove.x = this.input.touchMove.y = 0; this.input.touchHeld.clear(); this.input.touchPedals.gas = this.input.touchPedals.brake = 0; this.stick.id = -1; this.look.id = -1; this.stickBase.classList.remove('on'); }
+  }
+
+  /** Moving faster than a walk in a car (3 m/s): Exit wants a hold. */
+  private fast() { const p = this.host.player(); return p.inVehicle && Math.abs(p.speed) > 3; }
+
+  /** Full screen lives in the Menu sheet (gameplay touch-ergo report 4): null when there's no route (installed / desktop). */
+  get fullscreenAction(): (() => void) | null {
+    if (this.fsRoute === 'none') return null;
+    return () => { if (this.fsRoute === 'api') void enterFullscreen(); else if (this.fsRoute === 'install') showInstallCard('fullscreen'); };
   }
 
   update(dt: number) {
@@ -275,6 +303,7 @@ export class TouchLayout {
       this.ctxT = 0.25;
       const c = t?.context() ?? null;
       const label = c?.label ?? (this.mode === 'drive' ? 'Exit' : t ? '' : 'Use');
+      if (this.mode === 'drive') { const f = this.fast(); this.els.get('ctx')!.classList.toggle('hold-exit', f); }
       if (label !== this.lastLabel) { this.lastLabel = label; (this.els.get('ctx')!.firstElementChild as HTMLElement).textContent = label; }
       // the alt verb as a quiet second line ("Hold · Mouth off"), only on foot
       this.ctxAlt = this.mode !== 'drive' && t?.doAltContext ? c?.alt ?? null : null;

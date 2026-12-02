@@ -1,0 +1,71 @@
+{
+  "id": "dlg.m20_washroom",
+  "context": "M20 gated stealth variant (o4s/o5s bluff). Nick, caught in Lisle's corridor. The choice decides resolveBluff(ok): 'washroom' or 'Marjorie' pass; 'wandering' fails.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "suspicious",
+      "text": "Mr. Varelas? The meeting's that way. Can I help you find something?"
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "The washroom. This building is a maze.",
+          "goto": "l_wash",
+          "bluffOk": true
+        },
+        {
+          "text": "Marjorie asked me to fetch a file.",
+          "goto": "l_mar",
+          "bluffOk": true
+        },
+        {
+          "text": "Just stretching my legs.",
+          "goto": "l_leg",
+          "bluffOk": false
+        }
+      ]
+    },
+    {
+      "id": "l_wash",
+      "speaker": "char.nick_varelas",
+      "emotion": "sheepish",
+      "text": "A man my age, these meetings. You understand.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_mar",
+      "speaker": "char.nick_varelas",
+      "emotion": "smooth",
+      "text": "Mrs. Kell. The Kastoria file. She said the grey cabinet.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_leg",
+      "speaker": "char.nick_varelas",
+      "emotion": "unconvincing",
+      "text": "My doctor says walk. So I walk. Into offices. Ha."
+    },
+    {
+      "id": "l_leg2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "cold",
+      "text": "I'll walk you back, Mr. Varelas. All the way back.",
+      "goto": "l_end2"
+    },
+    {
+      "id": "l_end",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "relenting",
+      "text": "Second door on the left. Don't be long, they're voting."
+    },
+    {
+      "id": "l_end2",
+      "speaker": "char.nick_varelas",
+      "emotion": "inner",
+      "text": "No photographs today. Lisle will remember this corridor."
+    }
+  ]
+}

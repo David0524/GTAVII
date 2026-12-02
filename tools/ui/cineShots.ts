@@ -15,6 +15,9 @@ const id = args.find((a) => !a.startsWith('--')) ?? 'm01_opening';
 const size = args.includes('--size') ? args[args.indexOf('--size') + 1] : 'desktop';
 const OUT = path.join(ROOT, 'shots/cine', id);
 fs.mkdirSync(OUT, { recursive: true });
+// progress goes to a file synchronously too (piped stdout is lost if the run is killed)
+const LOG = path.join(OUT, 'run.log'); fs.writeFileSync(LOG, '');
+const log = (...a: unknown[]) => { const t = new Date().toISOString().slice(11, 19); fs.appendFileSync(LOG, `${t} ${a.join(' ')}\n`); console.log(...a); };
 const opts = size === 'phone'
   ? { ...devices['iPhone 13'], viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }
   : { viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 };
@@ -23,31 +26,55 @@ await withServer(async (base) => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext(opts); const page = await ctx.newPage();
   const errs: string[] = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await page.goto(`${base}/?title=0&quality=${size === 'phone' ? 'low' : 'high'}&play=${id}&cinepause=1${size === 'phone' ? '&touch=1' : ''}`);
+  log('goto');
+  await page.goto(`${base}/?title=0&quality=${size === 'phone' ? 'low' : 'high'}${size === 'phone' ? '&touch=1' : ''}`);
+  // start the scene once the real cast can spawn (the characters factory loads after the title; in play it's long ready)
+  await page.waitForFunction(() => (window as any).__T74?.ui?.cinema && (window as any).__T74.ui.state !== 'loading', null, { timeout: 240_000 });
+  await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 720_000, polling: 2000 }).catch(() => log('no actors host: stand-ins'));
+  await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema?.tl, null, { timeout: 240_000 });
+  log('cutscene loaded');
   await page.evaluate(() => document.fonts.ready);
+  // captures show the frame, not the pause menu the rig uses to hold it
+  await page.addStyleTag({ content: '.cine-menu{display:none!important}' });
+  page.on('crash', () => log('PAGE CRASHED'));
+  page.on('framenavigated', (fr) => { if (fr === page.mainFrame()) log('navigated', fr.url()); });
+  if (args.includes('--diag')) {
+    const at = Number(args[args.indexOf('--diag') + 1] ?? 3);
+    await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.setPaused(false); c.seek(tt); }, at);
+    await page.waitForTimeout(3000);
+    const d = await page.evaluate(() => {
+      const T = (window as any).__T74, c = T.ui.cinema, cam = T.camera;
+      const scene: any[] = []; T.scene.traverse((o: any) => { if (o.userData?.cineActor || /cine/i.test(o.name ?? '')) scene.push({ name: o.name, p: o.position.toArray().map((v: number) => +v.toFixed(2)), vis: o.visible }); });
+      return { t: c.t, shot: c.tl.shots[c.tl.shotIndexAt(c.t)].id, cam: cam.position.toArray().map((v: number) => +v.toFixed(2)), dirCam: T.director.camera?.position?.toArray?.().map((v: number) => +v.toFixed(2)), pose: c.pose && { pos: c.pose.pos, look: c.pose.look, lens: c.pose.lensMm }, sameCam: T.director.camera === cam, owner: T.director.currentOwner, hasActorsHost: !!T.ui.cinema.host?.actors, actors: T.ui.cinema.host?.actors?.list?.(), cards: [...document.querySelectorAll('.cine-card')].map((e) => e.className + ' :: ' + e.textContent), standins: scene.slice(0, 10), player: T.player.pos };
+    });
+    log(JSON.stringify(d, null, 1)); await browser.close(); return;
+  }
   const info = await page.evaluate(() => { const c = (window as any).__T74.ui.cinema; return { starts: c.tl.shotStart, durs: c.tl.shots.map((s: any) => s.durationSec), ids: c.tl.shots.map((s: any) => s.id), dur: c.tl.duration }; });
   const frames: [string, number][] = info.ids.map((sid: string, i: number) => [`${String(i + 1).padStart(2, '0')}_${sid}`, info.starts[i] + info.durs[i] * 0.55]);
-  frames.splice(1, 0, ['01b_s1_title', 3.2]);
+  if (id === 'm01_opening') frames.splice(1, 0, ['01b_s1_title', 3.2]);
   for (const [name, t] of frames) {
-    await page.evaluate((tt) => (window as any).__T74.ui.cinema.seek(tt), t);
-    await page.evaluate(() => (window as any).__T74.whenIdle());
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: path.join(OUT, `${name}_${size}.png`) });
-    console.log(`${name} @ ${t.toFixed(1)} s`);
+    // the engine holds the last frame while a cutscene is paused (no re-render), so run a few frames at the seeked time
+    await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.setPaused(false); c.seek(tt); }, t);
+    log('seek', name); await page.evaluate(() => (window as any).__T74.whenIdle()); log('  idle');
+    await page.evaluate((tt) => new Promise<void>((res) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); requestAnimationFrame(() => requestAnimationFrame(() => { c.seek(tt); c.setPaused(true); res(); })); }), t);
+    await page.waitForTimeout(400);
+    const ts = Date.now(); await page.screenshot({ path: path.join(OUT, `${name}_${size}.png`), timeout: 240_000 }); log(`  shot ${Date.now() - ts} ms, paused=${await page.evaluate(() => (window as any).__T74.ui.cinema.paused)}`);
+    log(`${name} @ ${t.toFixed(1)} s`);
   }
-  // live blend out: seek 3 s before the end, play, capture through the hand-back
+  if (!args.includes('--blend')) { await browser.close(); return; }
+  // live blend out (--blend): seek 3 s before the end, play, capture through the hand-back
   await page.evaluate((d) => { const c = (window as any).__T74.ui.cinema; c.seek(d - 3); c.setPaused(false); }, info.dur);
   let after = 0;
   for (let k = 0; k < 40 && after < 3; k++) {
     await page.waitForTimeout(700);
     if (await page.evaluate(() => (window as any).__T74.ui.state === 'play')) after++;
     const st = await page.evaluate(() => { const u = (window as any).__T74.ui; return `${u.state} t=${u.cinema.t.toFixed(2)}`; });
-    await page.screenshot({ path: path.join(OUT, `90_blend_${k}_${size}.png`) });
-    console.log(`blend ${k}: ${st}`);
+    await page.screenshot({ path: path.join(OUT, `90_blend_${k}_${size}.png`), timeout: 120_000 });
+    log(`blend ${k}: ${st}`);
     if (after === 1) await page.screenshot({ path: path.join(OUT, `99_gameplay_after_blend_${size}.png`) });
   }
-  if (errs.length) console.log('ERRORS', errs);
+  if (errs.length) log('ERRORS', errs);
   await browser.close();
 });
 process.exit(0);

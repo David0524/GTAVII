@@ -1,0 +1,33 @@
+{
+  "id": "dlg.side_vito_again",
+  "context": "Act 3, Eighth & 23rd. Vito again, a summer later in his life than it looks.",
+  "lines": [
+    {
+      "id": "l_t",
+      "speaker": "npc.stickup_man",
+      "emotion": "steady",
+      "text": "She told me to look you in the eye and say thanks. Thanks. I mean it.",
+      "if": "flag.vito_told"
+    },
+    {
+      "id": "l_p",
+      "speaker": "npc.stickup_man",
+      "emotion": "awkward",
+      "text": "I've got forty of your two hundred. Forty more by Labor Day. I keep a list.",
+      "if": "flag.vito_paid"
+    },
+    {
+      "id": "l_w",
+      "speaker": "npc.stickup_man",
+      "emotion": "sunburned",
+      "text": "Rainbow ice? On the house. I'm good at this. Don't tell her I said so.",
+      "if": "flag.vito_works"
+    },
+    {
+      "id": "l_end",
+      "speaker": "npc.stickup_man",
+      "emotion": "low",
+      "text": "Lonnie's boys came round last week. I told 'em I'm out. They laughed. I'm still out."
+    }
+  ]
+}

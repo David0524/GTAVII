@@ -1,0 +1,170 @@
+/**
+ * 34th St-Herald Square station (content/interiors.json interior.herald_sq_station, real station, 1974 line names
+ * BMT Broadway / IND Sixth Avenue) with the old 33rd Street passage (interior.passage_33rd, child). Below grade:
+ * reachable in game once engine request 12 (ground cut-outs) lands; buildable and testable in the gallery now.
+ *   street door -> stairs down to the mezzanine (-4.2 m): white tile walls with a mosaic band and name tablets (art
+ *   slots), painted I-beam columns, the token booth (glass, bars, the clerk), a turnstile row (vault marks, noisy: police
+ *   notice fare evasion), a newsstand, the half-shuttered gate to the 33rd St passage;
+ *   stairs down to the platform (-8.6 m): island platform with the yellow edge strip, benches, columns, the track bed
+ *   below (rails, the third rail with its wooden cover board: a visible hazard), litter and rats;
+ *   the 33rd St passage: a long tiled corridor, dead bulbs, shuttered shop windows, a flooded dip, rats, a locked gate
+ *   (Teddy's keys open it in side content).
+ * Grade DERELICT/WORN: 1974 subway: grime, graffiti on cars (not modelled here), puddles, dim tubes.
+ * vs GTA V / VI / RDR2: GTA V's subway is a closed set seen from trains; RDR2 has no metro. A walkable 1974 station with
+ * a fare-evasion vault and a hazard third rail is new ground; the bar is GTA VI's dense interiors for clutter and light.
+ */
+import { M, tint } from '../../kit/materials';
+import type { Kit } from '../../kit/Kit';
+import * as P from '../../kit/props';
+import * as S from '../../kit/sets';
+import * as G from '../../kit/propsGap';
+import { type GenCtx, WALL_T, PARTY } from '../common';
+
+const TILE = tint(M.subway, '#d8d2c0');
+const BAND = tint(M.subway, '#8a6a3a');          // the mosaic band (ochre on the Broadway line)
+const GRIME_FLOOR = tint(M.concrete, '#6a665e');
+const BEAM = tint(M.paintDarkGreen, '#3e4a3a');
+
+function column(k: Kit, x: number, z: number, y0: number, y1: number) {
+  // painted I-beam: web plus two flanges, a riveted base plate
+  k.box(x - 0.04, y0, z - 0.15, x + 0.04, y1, z + 0.15, BEAM, { collide: true });
+  for (const s of [-1, 1]) k.box(x - 0.15, y0, z + s * 0.15 - 0.012, x + 0.15, y1, z + s * 0.15 + 0.012, BEAM, { occlude: false });
+  k.box(x - 0.2, y0, z - 0.22, x + 0.2, y0 + 0.03, z + 0.22, tint(M.steel, '#4a4a44'), { occlude: false });
+}
+function tileRoom(k: Kit, x0: number, z0: number, x1: number, z1: number, y0: number, H: number, ops: Parameters<Kit['room']>[7] = {}, skip: ('z0' | 'x1' | 'z1' | 'x0')[] = []) {
+  k.room(x0, z0, x1, z1, y0, y0 + H, { floor: GRIME_FLOOR, wall: TILE, ceiling: tint(M.ceilingPlaster, '#9a968a') }, ops, { collide: true, skip });
+  // mosaic band at 2.0 m on every drawn wall
+  for (const [ax, az, bx, bz, nx, nz, side] of [[x0, z0, x1, z0, 0, 1, 'z0'], [x1, z0, x1, z1, -1, 0, 'x1'], [x1, z1, x0, z1, 0, -1, 'z1'], [x0, z1, x0, z0, 1, 0, 'x0']] as [number, number, number, number, number, number, string][]) {
+    if (skip.includes(side as never)) continue;
+    k.quad([ax + nx * 0.005, y0 + 1.95, az + nz * 0.005], [bx - ax, 0, bz - az], [0, 0.22, 0], [nx, 0, nz], BAND);
+  }
+  k.box(x0, y0 - 0.3, z0, x1, y0, z1, M.concrete, { collide: true, faces: 0b001000 });
+}
+
+export function genHeraldSquare(c: GenCtx) {
+  const { k, unit: u, r } = c;
+  const x0 = PARTY, W = Math.max(8, u.w - 2 * PARTY);
+  // ------------------------------------------------ street door and stair down (inside the building line)
+  const ent = k.cell('subway_entrance', [x0, -4.4, WALL_T, x0 + 3.2, 3.2, WALL_T + 7.5], 0);
+  k.room(x0, WALL_T, x0 + 3.2, WALL_T + 1.6, 0, 3.0, { floor: GRIME_FLOOR, wall: TILE, ceiling: M.ceilingPlaster }, { z0: [{ s0: 0.9, s1: 2.3, y0: 0, y1: 2.3 }], z1: [{ s0: 0.4, s1: 2.8, y0: 0, y1: 2.6 }] }, { collide: true });
+  k.portalRect(ent, -1, x0 + 0.9, WALL_T, x0 + 2.3, WALL_T, 0, 2.3);
+  k.door(`${u.id}:street`, x0 + 0.9, 0, WALL_T + 0.05, 1.4, 2.3, 0, -1, { street: true, glazed: true, cellA: ent, cellB: -1, mat: tint(M.steel, '#6a6a62') });
+  const sz0 = WALL_T + 1.6, sz1 = sz0 + 4.2 / 0.19 * 0.27 * 0.5;                       // two flights with a landing
+  k.stair(x0 + 1.6, sz0, 0, 1, 2.4, 0, -2.1, GRIME_FLOOR, { run: 0.27, rail: 'both', railMat: M.steel });
+  const land = sz0 + (2.1 / 0.19) * 0.27;
+  k.box(x0 + 0.4, -2.4, land, x0 + 2.8, -2.1, land + 1.4, GRIME_FLOOR, { collide: true });
+  k.stair(x0 + 1.6, land + 1.4, 0, 1, 2.4, -2.1, -4.2, GRIME_FLOOR, { run: 0.27, rail: 'both', railMat: M.steel });
+  const mz0 = land + 1.4 + (2.1 / 0.19) * 0.27;
+  for (const sx of [x0 + 0.38, x0 + 2.82]) k.wall(sx, sz0, sx, mz0, -4.4, 3.0, TILE, sx < x0 + 1 ? -1 : 1, [], { collide: true });
+  k.ceiling(x0 + 0.4, sz0, x0 + 2.8, mz0, 0.2, tint(M.ceilingPlaster, '#9a968a'));
+  P.globeLight(k, x0 + 1.6, sz0 + 1.2, 0.2, 1.6); P.globeLight(k, x0 + 1.6, land + 0.7, -1.6, 1.4);
+  void sz1;
+  // ------------------------------------------------ mezzanine (-4.2)
+  const ym = -4.2, Hm = 2.9, mx0 = x0 - 3, mx1 = x0 + W + 3, mzE = mz0 + 14;
+  const mez = k.cell('subway_mezzanine', [mx0, ym, mz0, mx1, ym + Hm, mzE], -1);
+  k.portalRect(ent, mez, x0 + 0.4, mz0, x0 + 2.8, mz0, ym, ym + 2.6);
+  tileRoom(k, mx0, mz0, mx1, mzE, ym, Hm, { z0: [{ s0: x0 + 0.4 - mx0, s1: x0 + 2.8 - mx0, y0: ym, y1: ym + 2.6 }], x0: [{ s0: 2.0, s1: 5.0, y0: ym, y1: ym + 2.5 }] });
+  for (let x = mx0 + 3; x < mx1 - 1; x += 4.5) for (const z of [mz0 + 4.5, mz0 + 9.5]) column(k, x, z, ym, ym + Hm);
+  // token booth: a glass-and-steel box with a bars window, the clerk's slot, a token tray
+  const tbx = x0 + W * 0.55, tbz = mz0 + 6.8;
+  k.box(tbx - 1.1, ym, tbz - 0.9, tbx + 1.1, ym + 1.0, tbz + 0.9, tint(M.steel, '#5a5a52'), { collide: 'cover' });
+  k.box(tbx - 1.1, ym + 1.0, tbz - 0.9, tbx + 1.1, ym + 2.3, tbz - 0.88, M.glass, { glass: true, occlude: false });
+  k.box(tbx - 1.12, ym + 2.3, tbz - 0.92, tbx + 1.12, ym + 2.55, tbz + 0.92, tint(M.steel, '#4a4a44'), { collide: true });
+  for (let x = tbx - 1.0; x <= tbx + 1.0; x += 0.12) k.tube([x, ym + 1.0, tbz - 0.86], [x, ym + 2.3, tbz - 0.86], 0.006, M.steel, 4);
+  k.collider({ c: [tbx, ym + 1.6, tbz], h: [1.1, 0.7, 0.9], yaw: 0 });
+  k.slot('token_clerk', tbx, ym, tbz, Math.PI);
+  k.marker('shop', tbx, ym, tbz - 1.5, 'token booth (tokens 35¢ in 1974)');
+  k.light(tbx, ym + 2.1, tbz, [0.95, 1.0, 0.9], 1.2, 'tube');
+  // turnstile row between the free and paid areas (vault marks: fare evasion is noisy, police notice)
+  const tz = mz0 + 9.5;
+  for (let q = 0; q < 6; q++) {
+    const qx = x0 + 0.6 + q * 1.0;
+    G.bb(k, { x: qx, z: tz, yaw: 0 }, -0.14, ym, -0.4, 0.14, ym + 0.95, 0.4, tint(M.steel, '#8a8a82'), 0.02, { collide: 'cover' });
+    for (let a = 0; a < 3; a++) { const ang = a * 2.09; k.tube([qx + 0.14, ym + 0.85, tz], [qx + 0.14 + Math.cos(ang) * 0.42 + 0.05, ym + 0.85 + Math.sin(ang) * 0.12, tz + Math.sin(ang) * 0.3], 0.018, M.chrome, 6); }
+    k.traversal.push({ kind: 'vault', a: [qx + 0.5, ym, tz - 0.6], b: [qx + 0.5, ym, tz + 0.6], h: 0.95, flags: 2 });
+  }
+  k.collider({ c: [mx0 + (x0 + 0.1 - mx0) / 2, ym + 0.6, tz], h: [(x0 + 0.1 - mx0) / 2, 0.6, 0.05], yaw: 0 }); // railing beside the turnstiles
+  k.tube([mx0, ym + 1.0, tz], [x0 + 0.1, ym + 1.0, tz], 0.03, M.steel, 6);
+  k.tube([x0 + 6.3, ym + 1.0, tz], [mx1, ym + 1.0, tz], 0.03, M.steel, 6);
+  k.collider({ c: [(x0 + 6.3 + mx1) / 2, ym + 0.6, tz], h: [(mx1 - x0 - 6.3) / 2, 0.6, 0.05], yaw: 0 });
+  // newsstand, name tablets, a payphone, litter
+  k.at(ym, () => { G.bb(k, { x: mx1 - 1.3, z: mz0 + 2.5, yaw: -Math.PI / 2 }, -1.0, 0, -0.5, 1.0, 1.0, 0.5, tint(M.wood, '#5a4a30'), 0.02, { collide: 'cover' }); G.wallPayphone(k, { x: mx0 + 0.02, z: mz0 + 8.0, yaw: -Math.PI / 2 }, 'station payphone'); });
+  k.marker('shop', mx1 - 2.2, ym, mz0 + 2.5, 'newsstand');
+  for (const [ax, nx] of [[mx0 + 0.03, 1], [mx1 - 0.03, -1]] as [number, number][]) k.artSlot('sign', ax, ym + 2.3, (mz0 + mzE) / 2, 2.4, 0.4, nx, 0); // 34 ST name tablets
+  for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 2.2, ym + Hm, 1.22, 1.7, 0, r.chance(0.3) ? 1 : 0);
+  for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 11.5, ym + Hm, 1.22, 1.5, 0, r.chance(0.3) ? 1 : 0);
+  { const pv = k.cur; k.use(mez); S.transitSet(k, [mx0, ym, mz0, mx1, ym + Hm, mzE]); k.use(pv); }   // dressing kit: posters, trash cans, gum, newspapers
+  k.marker('spawn', x0 + 1.6, ym, mz0 + 1.0, 'Herald Square mezzanine');
+  k.marker('hide', mx0 + 0.5, ym, mzE - 0.5, 'behind the column by the far wall');
+  // ------------------------------------------------ stairs down to the platform and the platform (-8.6)
+  const yp = -8.6, Hp = 3.4, pz0 = mzE, pLen = 34, px0 = x0 + 1.0, px1 = px0 + 4.2;
+  k.stair((px0 + px1) / 2, mzE - 4.6, 0, 1, 2.2, ym, yp, GRIME_FLOOR, { run: 0.27, rail: 'both', railMat: M.steel });
+  k.portalFloor(mez, -1, px0 + 1.0, mzE - 4.6, px1 - 1.0, mzE, ym);
+  const plat = k.cell('subway_platform', [px0 - 3.2, yp - 1.3, pz0 - 5, px1 + 3.2, yp + Hp, pz0 + pLen], -2);
+  k.portalRect(mez, plat, px0 + 1.0, mzE, px1 - 1.0, mzE, yp, ym + 2.4);
+  k.box(px0, yp - 0.3, pz0 - 5, px1, yp, pz0 + pLen, GRIME_FLOOR, { collide: true });
+  k.floor(px0, pz0 - 5, px1, pz0 + pLen, yp, GRIME_FLOOR);
+  for (const ex of [px0, px1 - 0.3]) k.box(ex, yp + 0.001, pz0 - 5, ex + 0.3, yp + 0.004, pz0 + pLen, tint(M.plasterYellow, '#d8b830'), { occlude: false }); // yellow edge strips
+  for (let z = pz0; z < pz0 + pLen; z += 5) { column(k, (px0 + px1) / 2 - 1.0, z, yp, yp + Hp); column(k, (px0 + px1) / 2 + 1.0, z, yp, yp + Hp); }
+  k.at(yp, () => { for (let z = pz0 + 2.5; z < pz0 + pLen; z += 10) P.bench(k, { x: (px0 + px1) / 2 - 0.3, z, yaw: Math.PI / 2 }, 1.8, tint(M.wood, '#5a4430')); });
+  // track beds both sides: ballast, sleepers, running rails, the third rail under its cover board (hazard)
+  for (const side of [-1, 1]) {
+    const tx0 = side < 0 ? px0 - 3.0 : px1, tx1 = side < 0 ? px0 : px1 + 3.0, ty = yp - 1.2;
+    k.box(tx0, ty - 0.2, pz0 - 5, tx1, ty, pz0 + pLen, tint(M.concrete, '#3a3630'), { collide: true });
+    for (let z = pz0 - 4.8; z < pz0 + pLen; z += 0.6) k.box(tx0 + 0.4, ty, z, tx1 - 0.4, ty + 0.12, z + 0.22, tint(M.wood, '#3a2e22'), { occlude: false });
+    for (const rx of [tx0 + 0.75, tx0 + 2.2]) k.box(rx - 0.04, ty + 0.12, pz0 - 5, rx + 0.04, ty + 0.27, pz0 + pLen, tint(M.steel, '#6a6058'), { occlude: false });
+    const rail3 = side < 0 ? tx0 + 0.2 : tx1 - 0.2;
+    k.box(rail3 - 0.04, ty + 0.12, pz0 - 5, rail3 + 0.04, ty + 0.3, pz0 + pLen, tint(M.steel, '#5a5048'), { occlude: false });
+    k.box(rail3 - 0.12, ty + 0.36, pz0 - 5, rail3 + 0.12, ty + 0.39, pz0 + pLen, tint(M.wood, '#4a3a28'), { occlude: false });   // cover board
+    k.wall(side < 0 ? tx0 : tx1, pz0 + pLen, side < 0 ? tx0 : tx1, pz0 - 5, ty, yp + Hp, TILE, side < 0 ? 1 : -1, [], { collide: true });
+    k.marker('prop', rail3, ty + 0.3, pz0 + pLen / 2, 'third rail (600 V DC): touching it kills');
+    for (let q = 0; q < 3; q++) k.marker('prop', (tx0 + tx1) / 2 + r.range(-0.8, 0.8), ty + 0.15, pz0 + r.range(0, pLen), 'rats');
+    k.marker('spawn', (tx0 + tx1) / 2, ty + 0.2, pz0 - 4, side < 0 ? 'downtown track (train arrivals: sim)' : 'uptown track (train arrivals: sim)');
+  }
+  k.ceiling(px0 - 3.0, pz0 - 5, px1 + 3.0, pz0 + pLen, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
+  // platform ends: tiled end walls over the platform, black tunnel mouths over each track (no sky at the ends)
+  const TUNNEL = { c: [0.02, 0.02, 0.02], pat: 0, p: 0, wear: 0 } as never;
+  for (const [ez, side] of [[pz0 - 5, 1], [pz0 + pLen, -1]] as [number, 1 | -1][]) {
+    k.wall(side > 0 ? px1 : px0, ez, side > 0 ? px0 : px1, ez, yp, yp + Hp, TILE, 1, [], { collide: true });
+    for (const [a0, a1] of [[px0 - 3.0, px0], [px1, px1 + 3.0]]) k.quad([side > 0 ? a1 : a0, yp - 1.4, ez + side * 0.5], [side > 0 ? a0 - a1 : a1 - a0, 0, 0], [0, Hp + 1.4, 0], [0, 0, side], TUNNEL);
+  }
+  for (let z = pz0; z < pz0 + pLen; z += 4) P.fluorescent(k, (px0 + px1) / 2, z, yp + Hp, 1.22, 1.6, Math.PI / 2, r.chance(0.25) ? 1 : 0);
+  k.artSlot('sign', px0 - 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, 1, 0); k.artSlot('sign', px1 + 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, -1, 0);
+  k.marker('wait', (px0 + px1) / 2, yp + 0.45, pz0 + 2.5, 'platform bench');
+  S.transitFloor(k, [px0 + 0.35, yp, pz0 - 4.8, px1 - 0.35, yp + Hp, pz0 + pLen - 0.2]);
+  // station clutter (dressing kit pass 2): gum and candy machines strapped to the columns, a trash can at every other column,
+  // a heap of garbage bags at the far end, newspapers thick on the platform, framed poster panels across the tracks
+  for (let z = pz0, q = 0; z < pz0 + pLen; z += 5, q++) for (const sx of [-1, 1]) {
+    const cx = (px0 + px1) / 2 + sx * 1.0, fx = cx - sx * 0.16;                        // the column face toward the platform centre
+    if ((q + (sx > 0 ? 1 : 0)) % 2 === 0) {
+      k.box(fx - (sx > 0 ? 0.16 : 0), yp + 0.95, z - 0.13, fx + (sx > 0 ? 0 : 0.16), yp + 1.55, z + 0.13, tint(M.paintRed, r.pick(['#b02018', '#c8a020', '#2a6a3a'])), { occlude: false });
+      k.box(fx - (sx > 0 ? 0.165 : -0.16), yp + 1.25, z - 0.1, fx + (sx > 0 ? -0.16 : 0.165), yp + 1.5, z + 0.1, M.glass, { glass: true, occlude: false });
+      k.box(fx - (sx > 0 ? 0.17 : -0.155), yp + 1.05, z - 0.04, fx + (sx > 0 ? -0.155 : 0.17), yp + 1.1, z + 0.04, M.chrome, { occlude: false });
+    } else if (r.chance(0.8)) k.at(yp, () => P.trashCan(k, cx - sx * 0.5, z + 0.6));
+  }
+  k.at(yp, () => { for (let q = 0; q < 6; q++) { const gx = px1 - 0.5 - r.range(0, 0.8), gz = pz0 + pLen - 0.6 - r.range(0, 1.2); k.loft([0, 0.12, 0.3, 0.42].map((y, i) => Array.from({ length: 8 }, (_, j) => { const a = (j / 8) * Math.PI * 2, rr = [0.2, 0.28, 0.24, 0.08][i]; return [gx + Math.cos(a) * rr, y, gz - Math.sin(a) * rr] as [number, number, number]; })), tint(M.black, '#1a1a18'), { capEnd: true }); } });
+  for (let q = 0; q < (k.low ? 12 : 26); q++) { const x = r.range(px0 + 0.4, px1 - 0.4), z = r.range(pz0 - 4.5, pz0 + pLen - 0.5); G.bb(k, { x, z, yaw: r.range(0, 3) }, -0.22, yp + 0.001, -0.15, 0.22, yp + 0.008, 0.15, M.newsprint, 0.001); }
+  for (const side of [-1, 1]) for (let z = pz0 + 4; z < pz0 + pLen - 3; z += 7) {          // poster frames on the far track walls
+    const wx = side < 0 ? px0 - 2.97 : px1 + 2.97;
+    k.box(wx - (side < 0 ? 0 : 0.03), yp + 0.7, z - 0.65, wx + (side < 0 ? 0.03 : 0), yp + 2.3, z + 0.65, tint(M.steel, '#3a3a34'), { occlude: false });
+    k.artSlot('poster', wx + (side < 0 ? 0.04 : -0.04), yp + 1.5, z, 1.1, 1.4, side < 0 ? 1 : -1, 0, undefined, r.pick(S.AMBIENT));
+  }   // dressing kit: gum, newspapers, grime (not past the yellow strips)
+  // ------------------------------------------------ the old 33rd St passage (west off the mezzanine, half-shuttered)
+  const pasz0 = mz0 + 2.0, pasz1 = pasz0 + 3.0, pLen2 = 40, pasx1 = mx0, pasx0 = mx0 - pLen2;
+  const pas = k.cell('passage_33rd', [pasx0, ym - 0.6, pasz0, pasx1, ym + 2.8, pasz1], -1);
+  k.portalRect(mez, pas, mx0, pasz0, mx0, pasz1, ym, ym + 2.5);
+  tileRoom(k, pasx0, pasz0, pasx1, pasz1, ym, 2.8, {}, ['x1']);
+  // the half-shuttered gate (locked roll-down grille) a little way in
+  for (let y = ym + 1.2; y < ym + 2.5; y += 0.1) k.box(pasx1 - 1.0, y, pasz0, pasx1 - 0.98, y + 0.02, pasz1, M.steel, { occlude: false });
+  k.door(`${u.id}:passage_gate`, pasx1 - 1.0, ym, pasz0 + 0.05, pasz1 - pasz0 - 0.1, 1.2, Math.PI / 2, 1, { locked: true, cellA: pas, cellB: mez, mat: M.steel, key: 'key.teddy.passage' });
+  // shuttered shop windows, dead bulbs, the flooded dip, rats
+  for (let x = pasx1 - 5; x > pasx0 + 2; x -= 6) { k.box(x - 1.4, ym + 0.4, pasz1 - 0.04, x + 1.4, ym + 2.3, pasz1 - 0.02, tint(M.steel, '#5a564c'), { occlude: false }); for (let y = ym + 0.5; y < ym + 2.3; y += 0.12) k.box(x - 1.4, y, pasz1 - 0.05, x + 1.4, y + 0.02, pasz1 - 0.045, tint(M.steel, '#4a463c'), { occlude: false }); }
+  for (let x = pasx1 - 3; x > pasx0; x -= 5) P.bareBulb(k, x, (pasz0 + pasz1) / 2, ym + 2.8, r.chance(0.7) ? 0.05 : 0.8);
+  const dip0 = pasx0 + pLen2 * 0.45;
+  k.box(dip0, ym - 0.35, pasz0, dip0 + 4, ym - 0.05, pasz1, GRIME_FLOOR, { collide: true });
+  k.box(dip0, ym - 0.06, pasz0 + 0.01, dip0 + 4, ym - 0.05, pasz1 - 0.01, { c: [0.15, 0.17, 0.16], pat: 17, p: 0, wear: 0.1 } as never, { occlude: false }); // standing water
+  k.marker('prop', dip0 + 2, ym - 0.05, (pasz0 + pasz1) / 2, 'flooded dip (splash: noisy)');
+  for (let q = 0; q < 4; q++) k.marker('prop', pasx0 + r.range(2, pLen2 - 2), ym, pasz0 + r.range(0.3, 2.7), 'rats');
+  k.marker('hide', pasx0 + 1.0, ym, pasz1 - 0.6, 'dead end by the far shutters');
+  k.use(ent);
+}

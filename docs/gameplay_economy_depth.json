@@ -1,0 +1,387 @@
+{
+ "hours": 10,
+ "seeds": [
+  1974,
+  7,
+  99,
+  3,
+  42
+ ],
+ "catalogueBands": [
+  {
+   "band": "$0–$100",
+   "n": 16,
+   "kinds": "weapon, outfit, home"
+  },
+  {
+   "band": "$100–$1000",
+   "n": 30,
+   "kinds": "weapon, car, home, lux.outfit, lux.accessory, lux.home, lux.tool, lux.gift, lux.experience, home (a month)"
+  },
+  {
+   "band": "$1000–$5000",
+   "n": 9,
+   "kinds": "car, lux.gift, home (buy), business"
+  },
+  {
+   "band": "$5000–$20000",
+   "n": 5,
+   "kinds": "car, business"
+  },
+  {
+   "band": "$20000–$100000",
+   "n": 3,
+   "kinds": "business"
+  },
+  {
+   "band": "$100000–∞",
+   "n": 2,
+   "kinds": "home (buy), business"
+  }
+ ],
+ "ammoBox": 5,
+ "cheapGun": 75,
+ "personalTotal": 199782,
+ "rows": [
+  {
+   "hour": 1,
+   "hourEarn": {
+    "mission": 96,
+    "side": 30,
+    "property": 0,
+    "crime": 726,
+    "legal": 6,
+    "gamble": 0
+   },
+   "leads": {
+    "char.teddy_arce": {
+     "cash": 835,
+     "affordable": "40/50",
+     "next": "used.compact $900",
+     "state": "ok"
+    },
+    "char.delphine_moore": {
+     "cash": 25,
+     "affordable": "8/52",
+     "next": "outfit.teddy_jacket $32",
+     "state": "BROKE"
+    },
+    "char.nick_varelas": {
+     "cash": 300,
+     "affordable": "31/51",
+     "next": "lux.luggage $340",
+     "state": "ok"
+    }
+   },
+   "bought": []
+  },
+  {
+   "hour": 2,
+   "hourEarn": {
+    "mission": 584,
+    "side": 42,
+    "property": 22,
+    "crime": 418,
+    "legal": 8,
+    "gamble": 0
+   },
+   "leads": {
+    "char.teddy_arce": {
+     "cash": 1406,
+     "affordable": "44/50",
+     "next": "used.step_van $1500",
+     "state": "ok"
+    },
+    "char.delphine_moore": {
+     "cash": 25,
+     "affordable": "8/52",
+     "next": "outfit.teddy_jacket $32",
+     "state": "BROKE"
+    },
+    "char.nick_varelas": {
+     "cash": 300,
+     "affordable": "31/51",
+     "next": "lux.luggage $340",
+     "state": "ok"
+    }
+   },
+   "bought": [
+    "biz.newsstand@1.6"
+   ]
+  },
+  {
+   "hour": 3,
+   "hourEarn": {
+    "mission": 770,
+    "side": 72,
+    "property": 108,
+    "crime": 0,
+    "legal": 20,
+    "gamble": 0
+   },
+   "leads": {
+    "char.teddy_arce": {
+     "cash": 1416,
+     "affordable": "44/50",
+     "next": "used.step_van $1500",
+     "state": "ok"
+    },
+    "char.delphine_moore": {
+     "cash": 25,
+     "affordable": "8/52",
+     "next": "outfit.teddy_jacket $32",
+     "state": "BROKE"
+    },
+    "char.nick_varelas": {
+     "cash": 300,
+     "affordable": "31/51",
+     "next": "lux.luggage $340",
+     "state": "ok"
+    }
+   },
+   "bought": [
+    "biz.newsstand@1.6"
+   ]
+  },
+  {
+   "hour": 4,
+   "hourEarn": {
+    "mission": 560,
+    "side": 104,
+    "property": 19,
+    "crime": 0,
+    "legal": 0,
+    "gamble": 0
+   },
+   "leads": {
+    "char.teddy_arce": {
+     "cash": 1706,
+     "affordable": "46/50",
+     "next": "used.box_truck $1800",
+     "state": "ok"
+    },
+    "char.delphine_moore": {
+     "cash": 254,
+     "affordable": "28/52",
+     "next": "lux.suit_summer $260",
+     "state": "ok"
+    },
+    "char.nick_varelas": {
+     "cash": 300,
+     "affordable": "31/51",
+     "next": "lux.luggage $340",
+     "state": "ok"
+    }
+   },
+   "bought": [
+    "biz.newsstand@1.6"
+   ]
+  },
+  {
+   "hour": 5,
+   "hourEarn": {
+    "mission": 1510,
+    "side": 30,
+    "property": 0,
+    "crime": 442,
+    "legal": 19,
+    "gamble": 5
+   },
+   "leads": {
+    "char.teddy_arce": {
+     "cash": 2336,
+     "affordable": "47/50",
+     "next": "biz.laundromat $3500",
+     "state": "ok"
+    },
+    "char.delphine_moore": {
+     "cash": 1445,
+     "affordable": "45/52",
+     "next": "used.step_van $1500",
+     "state": "ok"
+    },
+    "char.nick_varelas": {
+     "cash": 265,
+     "affordable": "30/51",
+     "next": "lux.coat_leather $290",
+     "state": "ok"
+    }
+   },
+   "bought": [
+    "biz.newsstand@1.6"
+   ]
+  },
+  {
+   "hour": 6,
+   "hourEarn": {
+    "mission": 3280,
+    "side": 252,
+    "property": 1037,
+    "crime": 10,
+    "legal": 9,
+    "gamble": 0
+   },
+   "leads": {
+    "char.teddy_arce": {
+     "cash": 6416,
+     "affordable": "47/50",
+     "next": "showroom.coupe $7800",
+     "state": "ok"
+    },
+    "char.delphine_moore": {
+     "cash": 1925,
+     "affordable": "48/52",
+     "next": "home.delphine_penn_2br $2100",
+     "state": "ok"
+    },
+    "char.nick_varelas": {
+     "cash": 265,
+     "affordable": "30/51",
+     "next": "lux.coat_leather $290",
+     "state": "ok"
+    }
+   },
+   "bought": [
+    "biz.newsstand@1.6"
+   ]
+  },
+  {
+   "hour": 7,
+   "hourEarn": {
+    "mission": 1100,
+    "side": 3180,
+    "property": 227,
+    "crime": 892,
+    "legal": 0,
+    "gamble": -1
+   },
+   "leads": {
+    "char.teddy_arce": {
+     "cash": 9513,
+     "affordable": "49/50",
+     "next": "biz.poolhall $10000",
+     "state": "ok"
+    },
+    "char.delphine_moore": {
+     "cash": 2725,
+     "affordable": "49/52",
+     "next": "biz.laundromat $3500",
+     "state": "ok"
+    },
+    "char.nick_varelas": {
+     "cash": 933,
+     "affordable": "41/51",
+     "next": "used.wagon $1100",
+     "state": "ok"
+    }
+   },
+   "bought": [
+    "biz.newsstand@1.6"
+   ]
+  },
+  {
+   "hour": 8,
+   "hourEarn": {
+    "mission": 680,
+    "side": 2760,
+    "property": 0,
+    "crime": 227,
+    "legal": 0,
+    "gamble": 0
+   },
+   "leads": {
+    "char.teddy_arce": {
+     "cash": 9513,
+     "affordable": "49/50",
+     "next": "biz.poolhall $10000",
+     "state": "ok"
+    },
+    "char.delphine_moore": {
+     "cash": 3405,
+     "affordable": "49/52",
+     "next": "biz.laundromat $3500",
+     "state": "ok"
+    },
+    "char.nick_varelas": {
+     "cash": 3869,
+     "affordable": "47/51",
+     "next": "showroom.coupe $7800",
+     "state": "ok"
+    }
+   },
+   "bought": [
+    "biz.newsstand@1.6"
+   ]
+  },
+  {
+   "hour": 9,
+   "hourEarn": {
+    "mission": 2720,
+    "side": 1400,
+    "property": 950,
+    "crime": 70,
+    "legal": 7,
+    "gamble": -1
+   },
+   "leads": {
+    "char.teddy_arce": {
+     "cash": 4838,
+     "affordable": "47/50",
+     "next": "showroom.coupe $7800",
+     "state": "ok"
+    },
+    "char.delphine_moore": {
+     "cash": 4125,
+     "affordable": "49/52",
+     "next": "showroom.coupe $7800",
+     "state": "ok"
+    },
+    "char.nick_varelas": {
+     "cash": 4785,
+     "affordable": "47/51",
+     "next": "showroom.coupe $7800",
+     "state": "ok"
+    }
+   },
+   "bought": [
+    "biz.newsstand@1.6",
+    "biz.poolhall@8.4"
+   ]
+  },
+  {
+   "hour": 10,
+   "hourEarn": {
+    "mission": 4000,
+    "side": 3160,
+    "property": 1131,
+    "crime": 0,
+    "legal": 12,
+    "gamble": 0
+   },
+   "leads": {
+    "char.teddy_arce": {
+     "cash": 7141,
+     "affordable": "47/50",
+     "next": "showroom.coupe $7800",
+     "state": "ok"
+    },
+    "char.delphine_moore": {
+     "cash": 4125,
+     "affordable": "49/52",
+     "next": "showroom.coupe $7800",
+     "state": "ok"
+    },
+    "char.nick_varelas": {
+     "cash": 4785,
+     "affordable": "47/51",
+     "next": "showroom.coupe $7800",
+     "state": "ok"
+    }
+   },
+   "bought": [
+    "biz.newsstand@1.6",
+    "biz.poolhall@8.4"
+   ]
+  }
+ ]
+}

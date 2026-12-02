@@ -66,7 +66,7 @@ function apartment(c: GenCtx, side: 'x0' | 'x1', zDoor: number, y0: number, fh: 
     const sh = r.range(0.1, 0.8);
     k.box(rc[0] + q.s0, q.y1 - (q.y1 - q.y0) * sh, rc[1] + 0.02, rc[0] + q.s1, q.y1, rc[1] + 0.03, r.pick([tint(M.paper, '#d9c99a'), tint(M.paper, '#a8a08a'), tint(M.fabricRust, '#9a5a3a')]), { occlude: false });
     k.box(rc[0] + q.s0, (q.y0 + q.y1) / 2 - 0.03, rc[1] - 0.03, rc[0] + q.s1, (q.y0 + q.y1) / 2 + 0.03, rc[1] + 0.02, M.enamelCream, { occlude: false });
-    if (r.chance(0.18)) k.box(rc[0] + q.s0 + 0.1, q.y0, rc[1] - 0.25, rc[0] + q.s1 - 0.1, q.y0 + 0.42, rc[1] + 0.35, M.enamelCream, { collide: true }); // window AC unit
+    if (r.chance(0.18)) G.windowAC(k, rc[0] + q.s0 + 0.1, rc[0] + q.s1 - 0.1, q.y0, rc[1]); // window AC unit (1960s, bevelled, louvred)
   }
   k.portalRect(hallCell, cell, wallX, zDoor - 0.45, wallX, zDoor + 0.45, y0, y0 + 2.05);
   // furnishing: kitchen corner near the door (tub with cover board, sink, stove, fridge), front room beyond
@@ -364,7 +364,8 @@ export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: nu
     k.wall(L.x1, L.zs, L.x1, L.ze, y0, y0 + L.fh, wall, 1);
     k.wall(L.x0, L.ze, L.x0, L.zs, y0, y0 + L.fh, wall, 1);
     k.wall(L.x1, L.ze, L.x0, L.ze, y0, y0 + L.fh, wall, 1);
-    if (f === 0) { k.floor(L.x0, L.zs, L.x1, L.zs + L.landing, 0, tread); k.portalRect(lobbyCell, cell, dx0, L.zs - 0.15, dx1, L.zs - 0.15, 0, 2.1); }
+    // f = 0: the floor covers the whole compartment and runs through the doorway (no gaps under the door or the flight)
+    if (f === 0) { k.floor(L.x0, L.zs - 0.16, L.x1, L.ze, 0, tread); k.portalRect(lobbyCell, cell, dx0, L.zs - 0.15, dx1, L.zs - 0.15, 0, 2.1); }
     else k.box(L.x0, y0 - 0.2, L.zs, L.x1, y0, L.zs + L.landing, tread, { collide: true, faces: 0b001100 });
     k.door(`${u.id}:fire${f}`, dx0, y0, L.zs - 0.07, 0.9, 2.1, 0, f === 0 ? -1 : 1, { cellA: cell, cellB: f === 0 ? lobbyCell : -1, locked: f > 0 && !open.includes(f), mat: tint(M.steel, '#5a5a52') });
     cells.push(cell);

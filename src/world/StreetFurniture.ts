@@ -55,7 +55,9 @@ function abbreviate(n: string): string {
 export class StreetFurniture {
   readonly root = new THREE.Group();
   private data!: FurnitureData;
-  private meshes = new Map<string, { mesh: THREE.InstancedMesh; pts: [number, number, number][] }>();
+  private meshes = new Map<string, { mesh: THREE.InstancedMesh; pts: [number, number, number, number][] }>();
+  /** items gameplay broke (propBroken: 'furn.<type>.<index in furniture.json items>'), not drawn */
+  private broken = new Set<number>();
   private t = 0;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private p = new THREE.Vector3(); private one = new THREE.Vector3(1, 1, 1); private up = new THREE.Vector3(0, 1, 0);
 
@@ -64,8 +66,8 @@ export class StreetFurniture {
   async load(url: string) {
     this.data = await (await fetch(url)).json();
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 });
-    const byType = new Map<string, [number, number, number][]>();
-    for (const [type, x, z, yaw] of this.data.items) (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw]);
+    const byType = new Map<string, [number, number, number, number][]>();
+    this.data.items.forEach(([type, x, z, yaw], i) => (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]));
     for (const [type, pts] of byType) {
       const make = MODELS[type]; if (!make) continue;
       const mesh = new THREE.InstancedMesh(make(), mat, pts.length); mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = type;
@@ -75,6 +77,14 @@ export class StreetFurniture {
     // the blades use the UI's Helvetica-class face (type direction A); wait for it so the atlas never bakes a fallback
     await document.fonts.load('700 72px "T74 Heros"').catch(() => undefined);
     this.buildSigns();
+  }
+
+  /** Gameplay's breakable props: hide (or restore) one item by its gameplay id 'furn.<type>.<index>'. */
+  setBroken(id: string, broken = true) {
+    const m = /^furn\.[a-z_]+\.(\d+)$/.exec(id); if (!m) return false;
+    const i = +m[1]; if (broken) this.broken.add(i); else this.broken.delete(i);
+    this.t = 0; // rebuild the instances next update
+    return true;
   }
 
   /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own. */
@@ -171,7 +181,8 @@ export class StreetFurniture {
     const R = this.quality.name === 'low' ? 140 : this.quality.name === 'medium' ? 240 : 380;
     for (const { mesh, pts } of this.meshes.values()) {
       let n = 0;
-      for (const [x, z, yaw] of pts) {
+      for (const [x, z, yaw, i] of pts) {
+        if (this.broken.has(i)) continue;
         if (Math.abs(x - cam.x) > R || Math.abs(z - cam.z) > R) continue;
         this.q.setFromAxisAngle(this.up, yaw); this.p.set(x, heightAt(x, z) + CURB_HEIGHT, z); this.m.compose(this.p, this.q, this.one); mesh.setMatrixAt(n++, this.m);
       }

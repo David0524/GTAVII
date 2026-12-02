@@ -12,7 +12,8 @@ import type { OutfitDef } from '../data/schema';
 export interface Look { outfit: string; pieces: { slot: string; noun: string; colour: string; style: string }[]; headline: string; words: string[] }
 export interface WardrobeEvents extends Record<string, unknown> { wear: { lead: string; outfit: string; wardrobeSet: string } }
 
-const SALIENCE: Record<string, number> = { full: 5, outer: 4, top: 3, hat: 2.5, bottom: 2, shoes: 0.5 };
+/** what a witness remembers first; a wig and dark glasses are disguise gear (hair 2.2, eyes 1.5) */
+const SALIENCE: Record<string, number> = { full: 5, outer: 4, top: 3, hat: 2.5, hair: 2.2, bottom: 2, eyes: 1.5, shoes: 0.5 };
 
 export class Wardrobe extends Emitter<WardrobeEvents> {
   constructor(private reg: Registry, private inv: Inventory) { super(); }

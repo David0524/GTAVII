@@ -1,0 +1,297 @@
+{
+  "id": "cut.m02_crullers",
+  "mission": "mission.night_desk",
+  "before": "o2",
+  "time": "21:40",
+  "date": "1974-06-22",
+  "skippable": true,
+  "logline": "New management arrives at the Corwin with a box of crullers and a smile that doesn't reach the residents.",
+  "shots": [
+    {
+      "id": "s1",
+      "type": "wide",
+      "lensMm": 28,
+      "move": "static",
+      "framing": "The Corwin lobby from behind the desk glass: ceiling fan, the dead elevator, residents in chairs",
+      "blocking": "The street door swings; Prentiss backs in, holding the door with his hip and a bakery box",
+      "beats": [
+        "The bell over the door"
+      ],
+      "durationSec": 4,
+      "notes": "audio: door bell; fan; a radio ballgame | lighting: yellow lamps, the street's red neon through the door glass",
+      "cutOn": "action"
+    },
+    {
+      "id": "s2",
+      "type": "medium",
+      "lensMm": 40,
+      "move": "slow push in",
+      "framing": "Prentiss centre, box held up like a trophy",
+      "blocking": "",
+      "beats": [
+        "l1"
+      ],
+      "durationSec": 4.2,
+      "dialogue": [
+        "dlg.m02_prentiss#l1"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.vic_prentiss",
+          "face": "a salesman's beam, eyebrows high",
+          "eyes": "sweeping the room for an ally",
+          "body": "box held up like a trophy",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "close",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Teddy behind the glass, not getting up",
+      "blocking": "",
+      "beats": [
+        "l2"
+      ],
+      "durationSec": 2.3,
+      "dialogue": [
+        "dlg.m02_prentiss#l2"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "flat; he doesn't stand",
+          "eyes": "on the box, then on Prentiss",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "medium",
+      "lensMm": 50,
+      "move": "static",
+      "framing": "Prentiss leaning on the desk ledge, too close to the glass",
+      "blocking": "He sets the box on the ledge",
+      "beats": [
+        "l3-l4"
+      ],
+      "durationSec": 8.7,
+      "dialogue": [
+        "dlg.m02_prentiss#l3",
+        "dlg.m02_prentiss#l4"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.vic_prentiss",
+          "face": "friendly, but the smile doesn't move with the words",
+          "eyes": "on Teddy, too long",
+          "body": "leans on the ledge, too close to the glass",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "medium close",
+      "lensMm": 50,
+      "move": "static",
+      "framing": "Odessa in her chair by the window, hat on, not turning her head",
+      "blocking": "",
+      "beats": [
+        "l5"
+      ],
+      "durationSec": 3,
+      "dialogue": [
+        "dlg.m02_prentiss#l5"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.odessa_pruitt",
+          "face": "still; a church face",
+          "eyes": "straight ahead, out the window",
+          "body": "hands folded on her bag",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "two-shot",
+      "lensMm": 35,
+      "move": "handheld",
+      "framing": "Prentiss turning to Odessa; Teddy soft behind the glass",
+      "blocking": "Prentiss holds out a business card to Odessa; she doesn't take it",
+      "beats": [
+        "l6"
+      ],
+      "durationSec": 4.2,
+      "dialogue": [
+        "dlg.m02_prentiss#l6"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.vic_prentiss",
+          "face": "the beam slips for one frame, then comes back",
+          "eyes": "on Odessa",
+          "body": "holds out the card; she doesn't take it",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "type": "choice hold",
+      "lensMm": 100,
+      "move": "static",
+      "framing": "The card on the desk ledge beside the crullers",
+      "blocking": "",
+      "beats": [
+        "c1 (untimed)"
+      ],
+      "dialogue": [
+        "dlg.m02_prentiss#c1"
+      ],
+      "waitFor": "choice",
+      "choices": "dlg.m02_prentiss#c1",
+      "cutOn": "beat"
+    },
+    {
+      "id": "s8a",
+      "type": "close",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Teddy pockets the card",
+      "blocking": "",
+      "beats": [
+        "Branch: take"
+      ],
+      "durationSec": 3.6,
+      "dialogue": [
+        "dlg.m02_prentiss#l_take"
+      ],
+      "showIf": {
+        "choice": "dlg.m02_prentiss#c1",
+        "option": 0
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "dry",
+          "eyes": "on the card",
+          "body": "pockets it",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s8b",
+      "type": "close",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Teddy slides the card back under the glass",
+      "blocking": "",
+      "beats": [
+        "Branch: tell"
+      ],
+      "durationSec": 4.2,
+      "dialogue": [
+        "dlg.m02_prentiss#l_tell"
+      ],
+      "showIf": {
+        "choice": "dlg.m02_prentiss#c1",
+        "option": 1
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "dry, a little dangerous",
+          "eyes": "on Prentiss",
+          "body": "slides the card back under the glass",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "type": "wide",
+      "lensMm": 28,
+      "move": "static, long hold",
+      "framing": "Prentiss leaving; the box of crullers untouched on the ledge",
+      "blocking": "Nobody moves until the door closes",
+      "beats": [
+        "l_end",
+        "Breath shot: the fan, the crullers, Odessa's hands folded"
+      ],
+      "durationSec": 5,
+      "dialogue": [
+        "dlg.m02_prentiss#l_end"
+      ],
+      "notes": "film: hold 1.2 s on the box after the door",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.vic_prentiss",
+          "face": "laughing it off",
+          "eyes": "on Teddy",
+          "body": "backs out the door",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.odessa_pruitt",
+          "face": "the smallest smile",
+          "eyes": "on Teddy",
+          "body": "",
+          "lipSync": "none"
+        }
+      ]
+    }
+  ],
+  "subtitles": {
+    "dlg.m02_prentiss#l1": [
+      "Folks! Vic Prentiss. New management.",
+      "I brought crullers. Who's the desk man?"
+    ],
+    "dlg.m02_prentiss#l2": [
+      "I am. Desk opens at eleven."
+    ],
+    "dlg.m02_prentiss#l3": [
+      "Teddy, right? Can I call you Teddy?",
+      "Manny told me all about you."
+    ],
+    "dlg.m02_prentiss#l4": [
+      "Big changes coming. Good changes.",
+      "Anybody wants to move, we help. Cash help."
+    ],
+    "dlg.m02_prentiss#l5": [
+      "Nobody here wants to move, Mr. Prentiss."
+    ],
+    "dlg.m02_prentiss#l6": [
+      "Odessa! Can I call you Odessa?",
+      "Everybody wants something. Here's my card."
+    ],
+    "dlg.m02_prentiss#l_take": [
+      "I'll keep it by the phone.",
+      "In case of fire."
+    ],
+    "dlg.m02_prentiss#l_tell": [
+      "Put it with the crullers, Mr.",
+      "Prentiss. Somewhere you can find it."
+    ],
+    "dlg.m02_prentiss#l_end": [
+      "Ha! I like him. I like you,",
+      "Teddy. We're gonna be friends."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
+}

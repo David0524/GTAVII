@@ -61,8 +61,18 @@
     {
       "id": "o5",
       "type": "enter_interior",
-      "text": "Into the old 33rd Street passage",
-      "marker": "interior.passage_33rd"
+      "text": "Over the turnstile, into 33rd St passage",
+      "marker": "interior.passage_33rd",
+      "traversal": [
+        {
+          "move": "turnstile_vault",
+          "at": "the IND turnstiles. Vault (fare evasion: +1 heat if a transit cop sees) or pay the 35¢ token and lose three seconds",
+          "marker": "tv.herald_turnstiles",
+          "note": "Both work. It's the player's choice of risk; neither is a fail."
+        }
+      ],
+      "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
+      "barks": "barks.traversal"
     },
     {
       "id": "o6",
@@ -72,7 +82,7 @@
         "char.jimmy_brannock",
         "npc.plainclothes"
       ],
-      "breakDistanceM": 60,
+      "breakDistanceM": 90,
       "safeZones": [
         "interior.penn_ind_platform"
       ],
@@ -81,7 +91,33 @@
         "flooded section",
         "dead lights"
       ],
-      "fallback": "goto interior.penn_ind_platform with timeLimitSec 150"
+      "fallback": "goto interior.penn_ind_platform with timeLimitSec 150",
+      "traversal": [
+        {
+          "move": "vault",
+          "at": "a fallen 'PASSAGE CLOSED' sawhorse at the 33rd St gate",
+          "marker": "tv.passage_gate"
+        },
+        {
+          "move": "climb",
+          "at": "over a heap of dumped display fixtures from the shuttered shops",
+          "marker": "tv.passage_fixtures"
+        },
+        {
+          "move": "crowd_push",
+          "at": "through a sleeping-bag row by the dead lights (walk; don't run anyone over)",
+          "marker": "tv.passage_sleepers",
+          "note": "Running here is a choice with a reputation cost."
+        },
+        {
+          "move": "cellar_doors",
+          "at": "a service hatch into the Penn IND mezzanine",
+          "marker": "tv.passage_hatch"
+        }
+      ],
+      "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
+      "barks": "barks.traversal",
+      "checkpointAfterMarker": "tv.passage_fixtures"
     },
     {
       "id": "o7",
@@ -95,13 +131,13 @@
       "nonLethalAllowed": true,
       "text": "Brannock catches up on the platform",
       "weapons": [
-        "item.straight_razor"
+        "item.nightstick"
       ],
       "hazards": [
         "platform edge",
         "an arriving train (timed, telegraphed)"
       ],
-      "note": "Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only)."
     },
     {
       "id": "o8",
@@ -117,7 +153,11 @@
       "text": "Box to Hanyang House, W 32nd St",
       "item": "item.club_shoebox",
       "to": "interior.hanyang_house",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 26th St & 7th Ave"
+      }
     },
     {
       "id": "o10",
@@ -161,7 +201,7 @@
     "o9"
   ],
   "rewards": {
-    "money": 0,
+    "money": 4000,
     "setFlags": [],
     "unlock": [
       "mission.fire_watch"
@@ -169,7 +209,11 @@
     "relationships": {
       "char.delphine_moore/char.mi_sook_baek": 1,
       "char.delphine_moore/char.marcus_teague": 1
-    }
+    },
+    "moneyByLead": {
+      "char.delphine_moore": 4000
+    },
+    "payNote": "Delphine's fee for carrying the club money underground. The club's $18,000 is moved, not earned."
   },
   "npcs": [
     "char.marcus_teague",

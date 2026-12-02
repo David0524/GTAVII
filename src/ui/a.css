@@ -192,7 +192,8 @@ body.touch .u-objective .txt { font-size: 18px !important; }
 .t74-reveal.show { clip-path: inset(0 0 0 0); }
 .t74-reveal .name { font: 900 clamp(26px, 3vw, 40px)/1 var(--f-voice) !important; letter-spacing: -.02em !important; }
 .t74-reveal .street { font: 700 11px var(--f-cond) !important; letter-spacing: .14em; text-transform: uppercase; color: var(--dim) !important; margin-top: 7px !important; }
-body.touch .t74-reveal { top: auto !important; left: auto !important; right: calc(96px + var(--safe-r)) !important; bottom: calc(150px + var(--safe-b)) !important; transform: none !important; }
+/* touch: top-centre, clear of every thumb control (gameplay touch-ergo report 3) */
+body.touch .t74-reveal { top: calc(64px + var(--safe-t)) !important; left: 0 !important; right: 0 !important; bottom: auto !important; margin: 0 auto; width: max-content; max-width: 46vw; transform: none !important; }
 
 /* notes / discoveries: a left-edge stack, slid in on an amber rule */
 .u-notes { left: calc(30px + var(--safe-l)) !important; top: 34% !important; bottom: auto !important; transform: none !important; align-items: flex-start !important; gap: 6px !important; }
@@ -284,3 +285,49 @@ body.touch .t74-clock { right: calc(88px + var(--safe-r)) !important; top: calc(
 body.touch .t74-clock .time { font-size: 24px !important; }
 body.touch .u-cash { right: calc(88px + var(--safe-r)) !important; top: calc(64px + var(--safe-t)) !important; }
 body.u-modal .tc .tc-btn { opacity: .22 !important; }
+/* elevator floor indicator (ElevatorDial): over the engine's black fade, centred a little high */
+.u-elev { position: fixed; inset: 0; z-index: 41; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .25s cubic-bezier(.2,.7,.1,1); }
+.u-elev.on { opacity: 1; }
+.u-elev .dial { display: grid; justify-items: center; gap: 2px; transform: translateY(-4vh); }
+.u-elev svg { width: min(440px, 62vw); height: auto; overflow: visible; }
+.u-elev .arc { fill: none; stroke: rgba(242,237,227,.35); stroke-width: 1.2; }
+.u-elev .ticks line { stroke: rgba(242,237,227,.55); stroke-width: 1.2; }
+.u-elev .ticks text { fill: rgba(242,237,227,.72); font: 700 12px var(--f-cond); letter-spacing: .06em; text-anchor: middle; dominant-baseline: middle; }
+.u-elev .needle line { stroke: var(--taxi); stroke-width: 2.4; stroke-linecap: square; }
+.u-elev .needle rect { fill: var(--taxi); }
+.u-elev .read { display: grid; justify-items: center; gap: 4px; margin-top: -6px; }
+.u-elev .dir { color: var(--taxi); min-height: 1em; }
+.u-elev .big { font: 900 64px/1 var(--f-voice); letter-spacing: -.02em; color: var(--cream); font-variant-numeric: tabular-nums; }
+@media (max-height: 480px) { .u-elev svg { width: min(280px, 40vw); } .u-elev .big { font-size: 44px; } }
+/* combat feedback (CombatFeedback.ts): hairlines at the aim point, the three meaning colours, brief */
+.u-combat { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
+.cf-ticks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; --c: var(--cream); --r: 17px; }
+.cf-ticks i { position: absolute; width: 11px; height: 2px; background: var(--c); box-shadow: 0 0 2px rgba(0,0,0,.8); left: -4.5px; top: -.8px; }
+.cf-ticks i:nth-child(1) { transform: rotate(45deg) translateX(var(--r)); } .cf-ticks i:nth-child(2) { transform: rotate(135deg) translateX(var(--r)); }
+.cf-ticks i:nth-child(3) { transform: rotate(225deg) translateX(var(--r)); } .cf-ticks i:nth-child(4) { transform: rotate(315deg) translateX(var(--r)); }
+.cf-ticks.on { opacity: 1; }
+.cf-ticks.head { --r: 19px; } .cf-ticks.head i { width: 13px; }
+.cf-ticks.kill { --c: #e0634a; } .cf-ticks.kill.go { animation: cf-close .42s cubic-bezier(.2,.7,.1,1) forwards; }
+.cf-ticks.downed { --c: var(--taxi); }
+@keyframes cf-close { from { --r: 18px; } to { --r: 8px; opacity: 0; } }
+@property --r { syntax: '<length>'; inherits: true; initial-value: 13px; }
+.cf-arcs { position: absolute; inset: 0; display: grid; place-items: center; }
+.cf-hurt { position: absolute; width: min(78vh, 78vw); height: min(78vh, 78vw); overflow: visible; }
+.cf-hurt path { fill: none; stroke: #c8361f; stroke-width: 3.2; stroke-linecap: butt; filter: drop-shadow(0 0 4px rgba(200,54,31,.6)); }
+.cf-stealth { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; opacity: 0; transition: opacity .25s; display: grid; place-items: end center; }
+.cf-stealth.on { opacity: 1; }
+.cf-stealth svg { position: absolute; inset: 0; overflow: visible; transition: transform .2s; }
+.cf-stealth .track { fill: none; stroke: rgba(242,237,227,.18); stroke-width: 2; }
+.cf-stealth .fill { fill: none; stroke: var(--cream); stroke-width: 2.4; }
+.cf-stealth[data-state="curious"] .fill { stroke: var(--taxi); } .cf-stealth[data-state="searching"] .fill { stroke: #e8862a; } .cf-stealth[data-state="spotted"] .fill { stroke: #e0634a; }
+.cf-stealth .a-label { position: relative; top: 34px; color: var(--cream); text-shadow: 0 1px 3px #000; font-size: 10px; }
+.cf-stealth[data-state="spotted"] .a-label { color: #e0634a; }
+/* the player downed: the frame drains toward warm grey with a dark edge */
+body.u-downed #app canvas, body.u-downed canvas.t74-view { filter: saturate(.25) sepia(.25) brightness(.8); transition: filter .6s; }
+body.u-downed .u-combat::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(20,6,4,.65) 100%); }
+/* minimap street label: the street you're on in caps under the map, the cross street quiet beside it */
+.t74-mm-street { position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; display: flex; align-items: baseline; gap: 8px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; overflow: hidden; }
+.t74-mm-street.on { opacity: 1; }
+.t74-mm-street b { font: 700 11.5px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--cream); text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+.t74-mm-street span { font: 700 10px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: rgba(242,237,227,.62); text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+body.touch .t74-mm-street { margin-top: 4px; } body.touch .t74-mm-street b { font-size: 10px; }

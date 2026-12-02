@@ -327,3 +327,106 @@ export function extractRegions(g: THREE.BufferGeometry, tests: ((cx: number, cy:
   };
   return { rest: make(buckets[0]), parts: buckets.slice(1).map(make) };
 }
+
+/** Append the reverse side of every triangle in the given slot (an inner skin, e.g. a lid's underside). */
+export function withInnerSkin(g: THREE.BufferGeometry, slot: Slot, offset = 0.006, dir?: V3, opts: { skip?: Slot[]; rim?: Slot } = {}): THREE.BufferGeometry {
+  const pos = g.getAttribute('position'), nrm = g.getAttribute('normal'), idx = g.index!;
+  const n = pos.count;
+  const P = new Float32Array(n * 6), N = new Float32Array(n * 6);
+  for (let i = 0; i < n; i++) {
+    for (let c = 0; c < 3; c++) { P[i * 3 + c] = (pos.array as ArrayLike<number>)[i * 3 + c]; N[i * 3 + c] = (nrm.array as ArrayLike<number>)[i * 3 + c]; }
+    const nx = nrm.getX(i), ny = nrm.getY(i), nz = nrm.getZ(i);
+    // offset along a fixed direction when given: vertex normals tilt at creases and would push edges out
+    const ox = dir ? -dir[0] : nx, oy = dir ? -dir[1] : ny, oz = dir ? -dir[2] : nz;
+    P[(n + i) * 3] = pos.getX(i) - ox * offset; P[(n + i) * 3 + 1] = pos.getY(i) - oy * offset; P[(n + i) * 3 + 2] = pos.getZ(i) - oz * offset;
+    if (dir) { N[(n + i) * 3] = -nx; N[(n + i) * 3 + 1] = -ny; N[(n + i) * 3 + 2] = -nz; continue; }
+    P[(n + i) * 3] = pos.getX(i) - nx * offset; P[(n + i) * 3 + 1] = pos.getY(i) - ny * offset; P[(n + i) * 3 + 2] = pos.getZ(i) - nz * offset;
+    N[(n + i) * 3] = -nx; N[(n + i) * 3 + 1] = -ny; N[(n + i) * 3 + 2] = -nz;
+  }
+  const ix: number[] = [];
+  const out = new THREE.BufferGeometry();
+  for (const grp of g.groups) { const start = ix.length; for (let k = grp.start; k < grp.start + grp.count; k++) ix.push(idx.getX(k)); out.addGroup(start, ix.length - start, grp.materialIndex); }
+  // inner copy of every skinned triangle (reversed); glass etc. in opts.skip stays single-sided
+  const skip = new Set((opts.skip ?? []).map((x) => SLOTS.indexOf(x)));
+  const tris: number[] = [];
+  for (const grp of g.groups) if (!skip.has(grp.materialIndex ?? 0)) for (let k = grp.start; k < grp.start + grp.count; k++) tris.push(idx.getX(k));
+  const start = ix.length;
+  for (let k = 0; k < tris.length; k += 3) ix.push(n + tris[k], n + tris[k + 2], n + tris[k + 1]);
+  out.addGroup(start, ix.length - start, SLOTS.indexOf(slot));
+  if (opts.rim) {
+    // the panel's thickness: a wall along the boundary edges between the outer and inner skins.
+    // Vertices are welded by position first (grids duplicate seams), so only true edges get a wall.
+    const key = (i: number) => `${pos.getX(i).toFixed(4)},${pos.getY(i).toFixed(4)},${pos.getZ(i).toFixed(4)}`;
+    const weld = new Map<string, number>(), wid = new Int32Array(n);
+    for (let i = 0; i < n; i++) { const kk = key(i); let w = weld.get(kk); if (w === undefined) weld.set(kk, (w = i)); wid[i] = w; }
+    const edges = new Map<string, { a: number; b: number; c: number }>();
+    for (let k = 0; k < tris.length; k += 3) for (let e = 0; e < 3; e++) {
+      const a = tris[k + e], b = tris[k + (e + 1) % 3], wa = wid[a], wb = wid[b];
+      if (wa === wb) continue;
+      const kk = wa < wb ? `${wa}_${wb}` : `${wb}_${wa}`;
+      const ex = edges.get(kk);
+      if (ex) ex.c++; else edges.set(kk, { a, b, c: 1 });
+    }
+    const rs = ix.length;
+    for (const e of edges.values()) if (e.c === 1) ix.push(e.b, e.a, n + e.a, e.b, n + e.a, n + e.b);
+    if (ix.length > rs) out.addGroup(rs, ix.length - rs, SLOTS.indexOf(opts.rim));
+  }
+  out.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  const uv = g.getAttribute('uv');
+  if (uv) { const U = new Float32Array(n * 4); U.set(uv.array as ArrayLike<number>, 0); U.set(uv.array as ArrayLike<number>, n * 2); out.setAttribute('uv', new THREE.BufferAttribute(U, 2)); }
+  out.setIndex(ix);
+  out.computeBoundingBox(); out.computeBoundingSphere();
+  return out;
+}
+
+/**
+ * Split every triangle that crosses one of the given axis-aligned planes (axis 0 = x, 1 = y,
+ * 2 = z, at value v), keeping both sides. Triangles that cross nothing keep their shared
+ * vertices; cut pieces get new vertices with interpolated attributes. Used before extractRegions
+ * so that a region boundary (a door seam) never drags a long triangle across it.
+ */
+export function splitAtPlanes(g: THREE.BufferGeometry, planes: { axis: 0 | 1 | 2; v: number }[]): THREE.BufferGeometry {
+  const names = Object.keys(g.attributes);
+  const attrs = names.map((n) => g.getAttribute(n) as THREE.BufferAttribute);
+  const pos = g.getAttribute('position');
+  const data = attrs.map((a) => Array.from(a.array as ArrayLike<number>));
+  let count = pos.count;
+  const vert = (i: number) => attrs.map((a, k) => data[k].slice(i * a.itemSize, i * a.itemSize + a.itemSize));
+  const coord = (i: number, axis: number) => data[0 + names.indexOf('position')][i * 3 + axis];
+  const addLerp = (i: number, j: number, t: number) => {
+    const vi = vert(i), vj = vert(j);
+    vi.forEach((x, k) => { for (let c = 0; c < x.length; c++) data[k].push(x[c] + (vj[k][c] - x[c]) * t); });
+    return count++;
+  };
+  const idx = g.index!;
+  const out = new THREE.BufferGeometry();
+  const ix: number[] = [];
+  for (const grp of g.groups) {
+    const start = ix.length;
+    for (let k = grp.start; k < grp.start + grp.count; k += 3) {
+      let polys: number[][] = [[idx.getX(k), idx.getX(k + 1), idx.getX(k + 2)]];
+      for (const pl of planes) {
+        const next: number[][] = [];
+        for (const poly of polys) {
+          const d = poly.map((i) => coord(i, pl.axis) - pl.v);
+          if (d.every((x) => x >= -1e-6) || d.every((x) => x <= 1e-6)) { next.push(poly); continue; }
+          const a: number[] = [], b: number[] = [];
+          for (let e = 0; e < poly.length; e++) {
+            const i = poly[e], j = poly[(e + 1) % poly.length], di = d[e], dj = d[(e + 1) % poly.length];
+            if (di >= 0) a.push(i); if (di <= 0) b.push(i);
+            if ((di > 0 && dj < 0) || (di < 0 && dj > 0)) { const n = addLerp(i, j, di / (di - dj)); a.push(n); b.push(n); }
+          }
+          if (a.length >= 3) next.push(a); if (b.length >= 3) next.push(b);
+        }
+        polys = next;
+      }
+      for (const p of polys) for (let t = 1; t + 1 < p.length; t++) ix.push(p[0], p[t], p[t + 1]);
+    }
+    out.addGroup(start, ix.length - start, grp.materialIndex);
+  }
+  names.forEach((n, k) => out.setAttribute(n, new THREE.BufferAttribute(new Float32Array(data[k]), attrs[k].itemSize)));
+  out.setIndex(ix);
+  out.computeBoundingBox(); out.computeBoundingSphere();
+  return out;
+}

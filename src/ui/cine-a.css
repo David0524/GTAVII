@@ -1,0 +1,58 @@
+/* =====================================================================================================
+   Cutscene chrome in Design A (docs/DESIGN_A.md §6 + docs/CINE_LANGUAGE.md): the film owns the frame, the chrome is
+   small, square and typographic. Pure-black 2.39 bars; subtitles in the text face with the speaker in amber caps;
+   cards use the mission-band grammar (label · Franklin title · caps line) and enter on a mask wipe; hold-to-skip is a
+   caps hint with an amber hairline that fills; the pause menu is the hub's language, not a modal box.
+   ===================================================================================================== */
+.cine-bar { background: #000 !important; }
+.cine-grain { mix-blend-mode: soft-light !important; }
+
+/* subtitles: max two lines, centred over the lower bar, a soft shadow (not a plate) unless the setting asks */
+.cine-sub { font: 600 calc(19px * var(--sub-scale, 1))/1.32 var(--f-ui) !important; letter-spacing: .005em; color: var(--cream) !important;
+  max-width: min(64vw, 860px) !important; text-wrap: balance; text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.55) !important;
+  bottom: calc(max(var(--bar), 0px) + 18px + var(--safe-b)) !important; transition: opacity .18s; }
+.cine-sub .who { display: inline; color: var(--taxi) !important; font: 700 calc(12.5px * var(--sub-scale, 1))/1 var(--f-cond) !important; letter-spacing: .16em !important; margin-right: .7em !important; vertical-align: .1em; }
+.cine-sub[data-bg="solid"] { background: rgba(0,0,0,.78) !important; padding: 6px 14px 7px !important; text-shadow: none !important; }
+
+/* cards: mask wipe in (left to right), fade out */
+.cine-card { opacity: 1 !important; clip-path: inset(0 100% 0 0); transition: clip-path .7s cubic-bezier(.2,.7,.1,1), opacity .6s ease !important; }
+.cine-card.show { clip-path: inset(0 0 0 0); }
+.cine-card:not(.show) { opacity: 0 !important; }
+/* the game's wordmark (title card of the opening) */
+.cine-card.title.wm { left: 7vw !important; top: auto !important; bottom: calc(var(--bar) + 9vh); }
+.cine-card.title.wm img { display: block; width: clamp(260px, 34vw, 560px); height: auto; filter: drop-shadow(0 2px 18px rgba(0,0,0,.5)); }
+/* mission / title card: the band grammar */
+.cine-card.mission, .cine-card.title:not(.wm) { left: 7vw !important; top: auto !important; bottom: calc(var(--bar) + 8vh); display: grid; gap: 8px; max-width: 70vw; }
+.cine-card .lbl { display: flex; align-items: center; gap: 10px; font: 700 12px var(--f-cond); letter-spacing: .18em; text-transform: uppercase; color: var(--taxi); }
+.cine-card .lbl::before { content: ''; width: 22px; height: 2px; background: var(--taxi); }
+.cine-card .w { font: 900 clamp(44px, 6.4vw, 104px)/.9 var(--f-voice) !important; letter-spacing: -.035em !important; color: var(--cream); text-shadow: 0 2px 24px rgba(0,0,0,.45) !important; }
+.cine-card .sub { font: 700 12.5px var(--f-cond); letter-spacing: .16em; text-transform: uppercase; color: rgba(242,237,227,.72); }
+.cine-card .m { display: none !important; }
+/* lower third: a place/time stamp with an amber tick, top-left inside the frame */
+.cine-card.lower { left: 7vw !important; right: auto !important; top: calc(var(--bar) + 28px) !important; bottom: auto !important; background: none !important; padding: 0 !important;
+  display: flex; align-items: center; gap: 10px; font: 700 13px var(--f-cond) !important; letter-spacing: .18em !important; text-transform: uppercase; color: var(--cream); text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.cine-card.lower::before { content: ''; width: 3px; height: 16px; background: var(--taxi); }
+.cine-card.chapter { font: 900 clamp(30px, 4.2vw, 60px)/1 var(--f-voice) !important; letter-spacing: -.02em; }
+
+/* hold to skip: a caps hint in the lower bar; while held, an amber hairline fills under it */
+.cine-skiphint { right: 5vw !important; bottom: calc(var(--bar) / 2 - 7px) !important; font: 700 11px var(--f-cond) !important; letter-spacing: .16em !important; text-transform: uppercase; color: rgba(242,237,227,.5) !important; }
+.cine-skiphint .t74-key { font-size: 10px; }
+.cine-fx.skipping .cine-skiphint { color: var(--cream) !important; }
+.cine-fx.touch .cine-skip { border-radius: 0 !important; background: rgba(0,0,0,.55) !important; min-width: 0 !important; height: 40px !important; padding: 0 2px; box-shadow: inset 0 0 0 1px rgba(242,237,227,.18); }
+.cine-skip span { font: 700 11px var(--f-cond) !important; letter-spacing: .16em !important; padding: 0 14px !important; }
+.cine-skip i { top: auto !important; height: 2px !important; background: var(--taxi) !important; }
+.cine-fx.touch .cine-pause { border-radius: 0 !important; background: rgba(0,0,0,.55) !important; box-shadow: inset 0 0 0 1px rgba(242,237,227,.18); width: 40px !important; height: 40px !important; font-size: 12px !important; }
+
+/* pause: the hub's language over a darkened frame (left-weighted, big word, ruled options) */
+.cine-menu { background: linear-gradient(90deg, rgba(0,0,0,.82), rgba(0,0,0,.45) 55%, rgba(0,0,0,.2)) !important; place-items: center start !important; padding-left: 9vw; }
+.cine-menu > div { min-width: 300px !important; gap: 0 !important; }
+.cine-menu b { font: 900 56px/1 var(--f-voice) !important; letter-spacing: -.03em !important; text-align: left !important; margin: 0 0 18px !important; text-transform: none; }
+.cine-menu button { justify-content: start; place-items: center start !important; padding: 0 16px; min-height: 50px !important; border: 0 !important; border-bottom: 1px solid var(--hair) !important;
+  font: 700 19px var(--f-voice) !important; letter-spacing: -.005em !important; text-transform: none !important; color: rgba(242,237,227,.82); }
+.cine-menu button:first-of-type { border-top: 1px solid var(--hair) !important; }
+.cine-menu button:hover, .cine-menu button:focus-visible { color: var(--cream) !important; background: linear-gradient(90deg, rgba(232,163,23,.22), transparent 85%); box-shadow: inset 3px 0 0 var(--taxi); }
+@media (max-height: 480px) {
+  .cine-sub { font-size: calc(15px * var(--sub-scale, 1)) !important; max-width: 74vw !important; }
+  .cine-card .w { font-size: 40px !important; } .cine-card.title.wm img { width: 240px; }
+  .cine-menu b { font-size: 40px !important; }
+}

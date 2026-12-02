@@ -92,7 +92,15 @@ SV = [
  svc("char.sully_garage", "Sully McNamee", 57, "Parking-garage attendant (owned-car storage)", "W 33rd St, 7th–8th Aves (Penn Garage)",
      "16:00–04:00", ["Monthly's sixty. Hourly's robbery. I don't set the prices, I just park the robbery.", "Your car's on four. Somebody tried the door. I tried his head.", "Leave the keys. I don't drive 'em. Much."],
      "Coveralls, a ticket punch, a transistor radio on the races"),
- svc("char.ignatz_halloran", "Ignatz “The Commodore” Halloran", 71, "Rooftop pigeon racer (side arc)", "Roof coop over W 29th St & 7th Ave",
+ svc("char.walter_feeney", "Walter Feeney", 63, "Information-booth clerk, Grand Central (side quest giver)", "Grand Central, the information booth under the clock",
+     "07:00–19:00 in the booth; 17:40 Thursdays at the whispering arches",
+     ["Track 29, five fifty-two, all stops. Don't run, sir, it's a terminal, not a racetrack.", "Every question in the world comes to this booth. Nobody asks how I am.", "Eleven years she said good night across the arch. Three Thursdays now, nothing."],
+     "Grey booth jacket, a gold watch chain, half-glasses he never uses; stands perfectly still in a moving crowd."),
+ svc("char.ida_lorne", "Ida Lorne", 66, "Retired switchboard operator; Feeney's Thursday voice (side quest)", "A rooming house on E 41st St (Madison–Park); Thursdays, the far corner of the arches",
+     "Home with a broken ankle (offscreen until found); afterwards Thursdays 17:40 at the arches",
+     ["I never once looked at his face. Eleven years. That was the arrangement.", "Tell him the ankle, not the age. Men worry about the wrong things.", "Good night, Walter. There. Say it back. Louder. The arch is old."],
+     "Cardigan over a print dress, a cane she resents, a switchboard operator's precise diction."),
+ svc("char.ignatz_hallisey", "Ignatz “The Commodore” Hallisey", 71, "Rooftop pigeon racer (side arc)", "Roof coop over W 29th St & 7th Ave",
      "06:00–09:00 and 17:00–20:00 on the roof; otherwise in his walk-up below",
      ["Pigeons are the only New Yorkers who always come home.", "That's Admiral Nelson. Blue bar, white band. He's smarter than the mayor.", "Somebody's stealing my champions mid-race. Over these roofs. I need young legs."],
      "Small, wiry, a captain's cap, binoculars, a feed bag, forearms freckled with old scratches", note="Pigeons (user: 'Definitely should be some pigeons'). Side arc rank 1."),
@@ -135,7 +143,7 @@ W("items/quest.json", {"_note": "Carried quest items for activities and side que
   {"id": "item.flower_order", "name": "Flower order (Moretti)"}, {"id": "item.garment_racks", "name": "Garment racks"},
   {"id": "item.ice_candles", "name": "Ice and candles (brownout relief)"}, {"id": "item.money_order", "name": "Postal money order"},
   {"id": "item.paper_bundle", "name": "Newspaper bundle (bulldog edition)"}, {"id": "item.slips", "name": "Numbers slips"},
-  {"id": "item.purse", "name": "Stolen purse"}, {"id": "item.stored_coat", "name": "Customer's stored fur coat"},
+  {"id": "item.purse", "name": "Stolen purse"}, {"id": "item.lifted_wallet", "name": "A commuter's lifted wallet"}, {"id": "item.champion_pigeon", "name": "A banded champion pigeon in a shoebox"}, {"id": "item.stored_coat", "name": "Customer's stored fur coat"},
   {"id": "item.telegram", "name": "Telegram"}, {"id": "item.vehicle", "name": "A car on the Dukes' list (the car itself; Gameplay delivers vehicles)"},
   {"id": "item.wanted_goods", "name": "Marty's want-list goods (radio, camera, fur)"}, {"id": "item.water", "name": "Water cans"},
   {"id": "item.ice", "name": "Ice block"}]})
@@ -193,7 +201,7 @@ W("economy.json", {"_note": "Free-roam money (user: 'Make sure there's a way for
   {"id": "econ.numbers", "who": "char.earl_poole", "where": "loc.poole_shine", "pays": "runner pay $10 a day; the street number is the last three digits of the track handle printed in the paper (no legal daily number until 1980)", "links": "activity.numbers_slips"},
   {"id": "econ.otb", "name": "OTB parlour (invented branch: 'Eighth Avenue Teletrack')", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
   {"id": "econ.card_games", "where": ["Kafeneio Kastoria (tavli and cards)", "the Shamrock Rail back room (poker, cops)", "a pool hall over a W 41st St storefront (invented: Corner Pocket Billiards)"], "pays": "stake-based"},
-  {"id": "econ.fight_cards", "where": "Penn Square Garden (invented fighters)", "pays": "bets; Teddy can work the door", "fighters": ["'Iron' Eddie Mallory", "Benny 'The Bell' Okoro", "Ray 'Sailor' Dempster", "Luis 'Cha-Cha' Ortiz"]},
+  {"id": "econ.fight_cards", "where": "Madison Square Garden (invented fighters)", "pays": "bets; Teddy can work the door", "fighters": ["'Iron' Eddie Mallory", "Benny 'The Bell' Okoro", "Ray 'Sailor' Dempster", "Luis 'Cha-Cha' Ortiz"]},
   {"id": "econ.businesses_for_sale", "items": [
      {"name": "Hanyang House (half share)", "price": 4000, "income": "$60/week", "trouble": "Kallis's men want a cut; a health inspector wants a 'tip'"},
      {"name": "Royal Cafeteria", "price": 9000, "income": "$120/week", "trouble": "Lonnie's crew uses it; the night manager skims"},
@@ -206,7 +214,7 @@ W("economy.json", {"_note": "Free-roam money (user: 'Make sure there's a way for
 # ------------------------------------------------------------------ homes (HOMES_AND_CARS.md)
 W("homes.json", {"_note": "Each lead's own home (user: 'The characters should all have their own home. Apartments should match the characters.'). Portrait dressing for the Interiors chat. Sleeping per TIME.md.", "homes": [
   {"lead": "char.teddy_arce", "interior": "interior.corwin_9f", "where": "Hotel Corwin, room 9F (W 31st St, Broadway–6th Ave)",
-   "why": "The job comes with the room (N1). He lives where he works: eight by ten, a window onto an airshaft.",
+   "why": "The job comes with the room (N1). He lives where he works: eight by ten, one window on West Thirty-First Street: the Corwin's own broken neon (HOT  CO WIN) blinks red through it all night.",
    "portrait": ["Army footlocker as a table", "academy class photo, turned face-down", "expired hack licence tucked in the mirror", "Saint Christopher on a nail", "broken window air-conditioner with a towel in it", "Carmen's tupperware, washed, never returned", "a hot plate and one pan"],
    "byAct": {"1": "the nightstick in the footlocker", "2": "the revolver in a coffee can on the shelf (after M7); collection envelopes counted on the bed", "3": "Hollis's radio on the sill (after M19); the ledger copy under the floorboard (if wire)", "epilogue": "packed (Testimony) / unchanged (Public) / a new suit on the door (New Pad) / bare (Ashes)"},
    "storyObjects": ["item.nightstick", "item.revolver_service", "item.ledger"]},
@@ -221,10 +229,10 @@ W("homes.json", {"_note": "Each lead's own home (user: 'The characters should al
    "byAct": {"2": "bank letters on the hall table; the AC rattling", "3": "a small suitcase by the door (Eleni)", "epilogue": "piano sold (sold-on) / paid bills framed as a joke (kept) / a Housing Council thank-you letter on the piano (council)"},
    "storyObjects": ["item.delacroix_9_continental"]},
   {"lead": "principal", "who": "char.carmen_arce", "interior": "interior.carmen_apartment", "where": "Penn South, W 26th St & 8th Ave", "portrait": ["sewing machine by the window", "saint candles", "Teddy's academy photo, face-up", "a pot always on the stove"]},
-  {"lead": "principal", "who": "char.odessa_pruitt", "interior": "interior.corwin_floor11", "where": "Corwin room 1104", "portrait": ["a window on the Empire Estate", "church hats in boxes", "the court notice in her Bible", "a folding chair"]}]})
+  {"lead": "principal", "who": "char.odessa_pruitt", "interior": "interior.corwin_floor11", "where": "Corwin room 1104", "portrait": ["a window on the Empire State", "church hats in boxes", "the court notice in her Bible", "a folding chair"]}]})
 
 # ------------------------------------------------------------------ cars (HOMES_AND_CARS.md); makes come from the vehicles registry
-W("cars.json", {"_note": "Buying and owning cars (user: 'Should be able to buy/own cars too.'). Makes and models come from the vehicles chat's invented registry; narrative supplies sellers, prices, the insurer and the garage.", "sellers": [
+_CARS = ({"_note": "Buying and owning cars (user: 'Should be able to buy/own cars too.'). Makes and models come from the vehicles chat's invented registry; narrative supplies sellers, prices, the insurer and the garage.", "sellers": [
   {"id": "cars.galloway", "name": "Galloway Auto Exchange", "who": "char.dutch_galloway", "where": "W 25th St & 9th Ave (open lot)", "stock": "used, $400–1,800", "quirk": "One car in five is a lemon. Dutch tells you which if your relationship with him is +2 or more.", "check": WEAK},
   {"id": "cars.park_lane_motors", "name": "Park Lane Motors", "where": "Madison Ave & E 39th St (showroom)", "stock": "new, $3,400–9,500", "quirk": "The salesman ignores Delphine until she pays cash (period commentary; she can make him regret it).", "check": WEAK},
   {"id": "cars.classifieds", "name": "Classifieds (The Daily Ticker, Sundays)", "stock": "private sellers, $250–2,500", "listings": [
@@ -235,6 +243,8 @@ W("cars.json", {"_note": "Buying and owning cars (user: 'Should be able to buy/o
  "insurer": {"name": "Albemarle Casualty & Indemnity", "where": "Fifth Ave & W 33rd St (5th floor)", "policy": "$25/month; replaces a destroyed owned car once per act", "check": WEAK},
  "garages": [{"name": "Penn Garage", "who": "char.sully_garage", "where": "W 33rd St, 7th–8th Aves", "price": "$60/month", "note": "Owned cars persist here (engine E10)"},
              {"name": "Nick's building garage", "where": "Madison Ave & E 37th St", "price": "included (Nick)", "note": "Cas Wojcik has the keys"}]})
+for _sl in _CARS["sellers"]: _sl["discoveryNotify"] = "toast"  # cars for sale: one map toast (user feedback 27 Nov)
+W("cars.json", _CARS)
 
 # ------------------------------------------------------------------ police / combat barks
 def pool(pid, note, lines):
@@ -263,7 +273,37 @@ pool("barks.police_radio", "Dispatch ('Central') and car chatter: the main heat 
  ("brownout", "urgent", "Central to all cars: signals dark from Twenty-Sixth to Thirty-Fourth. Watch the crossings."),
  ("idle", "flat", "Central, car six, out of service for coffee. Ten minutes."),
  ("idle", "wry", "Central, any word on overtime? …Never mind."),
- ("idle", "flat", "Central to Midtown Central: hydrant open again, Thirty-Seventh and Ninth.")])
+ ("idle", "flat", "Central to Midtown Central: hydrant open again, Thirty-Seventh and Ninth."),
+ ("heat1", "flat", "Central to Midtown Central: a disturbance, {street} and {avenue}. One car."),
+ ("heat1", "flat", "Central: a complaint of a man acting suspicious, {street}. Take a look when you can."),
+ ("heat2", "flat", "Central to Midtown Central cars: suspect wanted for {crime}, last seen {street}."),
+ ("heat2", "flat", "Car one-four to Central: we'll swing by {avenue}. Ten-four."),
+ ("heat3", "urgent", "Central to all Midtown cars: armed suspect, {street} and {avenue}. Approach with caution."),
+ ("heat3", "urgent", "Central, car nine: we're setting up on {avenue}. Need another car on the corner."),
+ ("heat4", "urgent", "Central to all cars: shots fired at officers, {street}. Every car in the sector."),
+ ("heat4", "urgent", "Central: sawhorses at {avenue} and {street}. Nobody in or out."),
+ ("heat5", "urgent", "Central to all precincts, all units: Midtown is closed. Every car. Every man."),
+ ("heat5", "grave", "Central: the captain's on the air. Find this one. I don't care how."),
+ ("pursuit_foot", "breathless", "Car six, on foot! He's going {direction} on {street}! Over the fence!"),
+ ("pursuit_foot", "breathless", "Central, I lost him on the roofs. He's up top somewhere. Send a car to {street}."),
+ ("pursuit_car", "urgent", "Car eleven in pursuit, {carColor} {carType}, {direction} on {avenue}! Clear the crossings!"),
+ ("pursuit_car", "urgent", "He went the wrong way on {street}! Wrong way! Central, warn the sector!"),
+ ("responding", "flat", "Car one-four responding. Two minutes."),
+ ("responding", "flat", "Car nine, on our way. We're stuck behind a bus on {avenue}."),
+ ("responding", "wry", "Car three, responding. If the car starts."),
+ ("ack", "flat", "Central, ten-four."),
+ ("ack", "flat", "Ten-four, Central. On it."),
+ ("all_clear", "flat", "Central to Midtown Central: cancel the alarm on {street}. Suspect not located."),
+ ("all_clear", "weary", "Central, show us back in service. Nothing doing."),
+ ("shift", "flat", "Central, all cars: four-to-midnight tour coming on. Look alive."),
+ ("brownout", "urgent", "Central to all cars: Confused Edison says an hour. Treat every crossing as a stop."),
+ ("brownout", "flat", "Central, car six: the lights are out at {avenue}. We're directing traffic by hand."),
+ ("hot", "urgent", "Central to all units: keep this channel clear. Emergency traffic only. Clear the air."),
+ ("hot", "breathless", "Car nine, on {avenue}, coming up on the scene now. Two minutes."),
+ ("hot", "breathless", "Car one-four, we're on {street}. We got the corner. Nobody's leaving."),
+ ("hot", "grave", "This is the sergeant. I'm taking the air. Every car, give me your position."),
+ ("hot", "urgent", "Central: ambulance is rolling. Cars on {avenue}, clear them a lane."),
+ ("hot", "grave", "Sergeant to all cars: you see him, you call it in. You don't go alone. Understood?")])
 pool("barks.cop_killed", "Consequences of killing a police officer (user: 'Fully lethal everywhere'). Heat is Gameplay's; this is flavour. Teddy's lines are a meaningful contrast with his always-available non-lethal option.", [
  ("radio", "urgent", "Central to all cars: officer down, {street} and {avenue}. All units. All units."),
  ("radio", "grave", "Central, the officer is not breathing. Repeat: not breathing."),
@@ -297,6 +337,22 @@ pool("barks.route_calls", "No-GPS route call-outs (goto.routeCalledBy). Every vo
  ("nick", "expansive", "Left on {street}! I own a building on this block, I should know."), ("nick", "expansive", "Right on {street}. My first shop was here. Smaller than this car."),
  ("nick", "expansive", "Left on {avenue}! No, here! Yes, here!"), ("nick", "expansive", "Right on {avenue}. Everybody gets paid on {avenue}.")])
 
+_pr = json.loads((C / "barks" / "police_radio.json").read_text())
+_DISP = {"report", "description", "escalate", "cooldown", "brownout", "idle", "heat1", "heat2", "heat3", "heat4", "heat5", "all_clear", "shift", "bribe_heard"}
+for _l in _pr["lines"]:
+    _t = _l["text"]
+    _l["voice"] = "dispatcher" if _t.startswith(("Central to", "Central:")) or _l["context"] in ("description", "shift") else ("sergeant" if _t.startswith(("This is the sergeant", "Sergeant to")) else "car")
+_pr["audio"] = {"filter": "1970s police two-way radio: band-limited 300-3000 Hz, squelch tail, light static; dispatcher slightly cleaner than cars",
+                "voices": {"sergeant": "one older adult voice, gravel, slow; the hot tier only (audio may map to the car urgent register)", "dispatcher": "one adult voice, calm, flat, fast, Midtown Central dispatch", "car": "several adult patrol voices, rotating; breathless on foot, louder in pursuit"},
+                "tiers": "heat1-heat5 map to Gameplay heat levels; escalate and cop_killed take over at 'officer down'; 'hot' plays in the 90 s after officer down (band clears, cars check in, a sergeant takes the air)",
+                "slots": {"street": "numbered cross streets 21st-45th, spoken ('Thirty-Fourth')", "avenue": "Fifth, Sixth, Seventh, Eighth, Ninth, Madison, Park, Lexington, Broadway",
+                          "direction": ["uptown", "downtown", "east", "west"], "crime": ["a robbery", "an assault", "a car theft", "shots fired", "a hit-and-run"],
+                          "sex": ["male", "female"], "build": ["thin", "heavy-set", "medium build", "tall", "short"],
+                          "topColor": ["dark", "light", "tan", "red", "blue", "green", "brown", "white"], "top": ["jacket", "coat", "shirt", "windbreaker", "dress", "suit"],
+                          "carColor": ["black", "white", "green", "brown", "maroon", "yellow", "blue"], "carType": ["sedan", "cab", "coupe", "wagon", "van", "truck"],
+                          "item": ["bag", "briefcase", "camera", "package", "suitcase"], "plate": "spoken letters and digits, e.g. 'K-L-four'"},
+                "renderNote": "For build-time voices: render each line's fixed parts once and concatenate slot words (slot lists above); or render the most common filled variants."}
+(C / "barks" / "police_radio.json").write_text(json.dumps(_pr, ensure_ascii=False, indent=2) + "\n")
 _rc = json.loads((C / "barks" / "route_calls.json").read_text())
 _rc["voiceByPassenger"] = {"npc.cab_fare_businessman": "fare", "npc.cab_fare_night_worker": "fare", "npc.cab_fare_tourist": "fare_tourist",
     "npc.cab_driver": "cabbie", "char.delroy_tate": "cabbie", "char.odessa_pruitt": "odessa", "char.delphine_moore": "delphine",
@@ -310,7 +366,7 @@ pool("barks.combat", "Generic enemy and ally combat barks (crews, stick-up men, 
  ("reload", "urgent", "I'm empty! Cover me!"), ("hurt", "pained", "I'm hit! I'm hit!"), ("hurt", "pained", "My leg! Ah, my leg!"),
  ("retreat", "panicked", "Forget it! It's not worth it! Go!"), ("retreat", "panicked", "Cops are coming! Scatter!"), ("taunt", "cocky", "That all you got, old man?"),
  ("taunt", "cocky", "Come on out, collector! Bring the envelope!"), ("disarmed", "shocked", "Hey! That's my— Okay. Okay."), ("down_nonlethal", "groaning", "Uhh… nobody pays me enough for this."),
- ("ally_delphine", "cold", "Rule twenty: don't miss."), ("ally_teddy", "flat", "Drop it. Drop it and walk away."), ("ally_nick", "panicked", "I'm paying you men! Do something!")])
+ ("ally_delphine", "cold", "Rule twenty-five: don't miss."), ("ally_teddy", "flat", "Drop it. Drop it and walk away."), ("ally_nick", "panicked", "I'm paying you men! Do something!")])
 pool("barks.surrender", "Surrender and arrest lines (player-side and NPC-side).", [
  ("npc_surrender", "panicked", "Okay! Okay! I give up! Don't shoot!"), ("npc_surrender", "tired", "Fine. You win. Can I keep my hat?"),
  ("npc_surrender", "scared", "I got kids! I got kids in Queens!"), ("npc_surrender", "bitter", "Go ahead. Call the cops. They work for Wurtz anyway."),

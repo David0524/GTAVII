@@ -4,27 +4,28 @@
   "before": "o3",
   "time": "20:50",
   "skippable": true,
-  "logline": "Under a wholesaler's dark awning at 31st & Broadway, the offer. The Empire Estate lit up over Mayhew's shoulder.",
+  "logline": "Under a wholesaler's dark awning at 31st & Broadway, the offer. The Empire State lit up over Mayhew's shoulder.",
   "shots": [
     {
       "id": "s1",
       "type": "wide",
       "lensMm": 32,
       "move": "static",
-      "framing": "Broadway & W 31st, roll gates down, one awning; the Empire Estate lit up above the rooftops",
+      "framing": "Broadway & W 31st, roll gates down, one awning; the Empire State lit up above the rooftops",
       "blocking": "The two men stop under the awning; a wholesaler pulls his gate",
       "beats": [
         "Gate rattle"
       ],
       "durationSec": 5,
-      "notes": "audio: roll gate; a radio from the Corwin's lobby down the block"
+      "notes": "audio: roll gate; a radio from the Corwin's lobby down the block",
+      "cutOn": "action"
     },
     {
       "id": "s2",
       "type": "medium",
       "lensMm": 50,
       "move": "slow push in on Mayhew",
-      "framing": "Mayhew framed by the Empire Estate's lights",
+      "framing": "Mayhew framed by the Empire State's lights",
       "blocking": "He lowers his voice",
       "beats": [
         "l1–l2"
@@ -33,6 +34,16 @@
       "dialogue": [
         "dlg.m01_offer#l1",
         "dlg.m01_offer#l2"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.carl_mayhew",
+          "face": "voice drops, the grin goes flat",
+          "eyes": "on the street both ways before he speaks",
+          "body": "leans in under the awning",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -48,6 +59,16 @@
       "durationSec": 3,
       "dialogue": [
         "dlg.m01_offer#l3"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "no expression; the word lands like a fact",
+          "eyes": "straight at Mayhew",
+          "body": "",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -64,6 +85,23 @@
       "dialogue": [
         "dlg.m01_offer#l4",
         "dlg.m01_offer#l5"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.carl_mayhew",
+          "face": "selling now; eyebrows up on 'favor'",
+          "eyes": "on Teddy",
+          "body": "counts 'two hundred' on his fingers",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.teddy_arce",
+          "face": "jaw set",
+          "eyes": "on the fingers",
+          "body": "",
+          "lipSync": "none"
+        }
       ]
     },
     {
@@ -80,7 +118,17 @@
         "dlg.m01_offer#c1"
       ],
       "waitFor": "choice",
-      "choices": "dlg.m01_offer#c1"
+      "choices": "dlg.m01_offer#c1",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "held; let the player read him",
+          "eyes": "down, then up at Mayhew",
+          "body": "",
+          "lipSync": "none"
+        }
+      ]
     },
     {
       "id": "s6",
@@ -97,7 +145,43 @@
       "dialogue": [
         "dlg.m01_offer#l_end"
       ],
-      "notes": "film: grain; halation on the Corwin neon"
+      "notes": "film: grain; halation on the Corwin neon",
+      "cutOn": "action",
+      "performance": [
+        {
+          "who": "char.carl_mayhew",
+          "face": "-",
+          "eyes": "-",
+          "body": "walks off downtown, hands in pockets, not looking back",
+          "lipSync": "partial"
+        }
+      ]
     }
-  ]
+  ],
+  "subtitles": {
+    "dlg.m01_offer#l1": [
+      "Here it is. People still need to pay.",
+      "Cops can't take it. Not by hand. Not now."
+    ],
+    "dlg.m01_offer#l2": [
+      "So we need a civilian. Somebody who knows",
+      "every door. Somebody nobody watches."
+    ],
+    "dlg.m01_offer#l3": [
+      "A bagman."
+    ],
+    "dlg.m01_offer#l4": [
+      "A courier. Two hundred a week, cash.",
+      "You'd be doing the old crowd a favor."
+    ],
+    "dlg.m01_offer#l5": [
+      "And kid? Your hotel just got sold.",
+      "Ask who's buying. Then call me."
+    ],
+    "dlg.m01_offer#l_end": [
+      "Go on. Your old men are waiting.",
+      "I'll find you."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
 }

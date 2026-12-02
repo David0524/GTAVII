@@ -87,7 +87,7 @@ S("dlg.m11_rounds", "M11 o1. Rita's bar, afternoon. Delphine sets out her day.",
   (RIT, "warm", "Collect the Royal first. Tina's always late. Today, be early."))
 S("dlg.m11_tina", "M11 o3. Royal Cafeteria. Tina picks at pie and won't look up.",
   (TIN, "funny", "Del! Rule twelve: there is no rule twelve. I'm tired of rules."),
-  (D, "quiet", "Rule six, then. You're two weeks behind. That's not like you."),
+  (D, "quiet", "Rule two, Tina. I count everything. Two weeks behind isn't like you."),
   (TIN, "deflecting", "Family stuff. My cousin. Lawyers cost money. I'll catch up."),
   (D, "noticing", "Your cousin is standing at the window, Tina. Waving at me."),
   (LON, "smooth", "Del, baby. A bank needs a guard. I'm offering to be the guard."),
@@ -95,7 +95,7 @@ S("dlg.m11_tina", "M11 o3. Royal Cafeteria. Tina picks at pie and won't look up.
 S("dlg.m11_bauer", "M11 o5. Bauer's office above the arcade. Fluorescent hum. Bauer sweats.",
   (BAU, "nervous", "Del! Ha! Running from Lonnie? Everybody runs from Lonnie. Sit, sit."),
   (BAU, "nervous", "I sell quarters. What people watch for a quarter is between them and God."),
-  (D, "cool", "You're sweating, Ray. It's sixty degrees in here."),
+  (D, "cool", "You're sweating, Ray. Sixty degrees in here. I count two drops. Three."),
   (BAU, "low", "Somebody downtown keeps asking about Wurtz. Asking me. Why me?"),
   (D, "cool", "Maybe because you answer, Ray."),
   (BAU, "nervous", "Legit. That's the word. I'm gonna be so legit you'll be bored."))
@@ -139,7 +139,7 @@ S("dlg.m13_ricky", "M13 o5. Bryant Park, west terrace, rain on the leaves. Ricky
   (D, "cold", "And you told him?"),
   (RIC, "ashamed", "Not yet. I'm not a rat. I'm a guy with a calendar. He's coming now. Hide."))
 S("dlg.m13_rita_prints", "M13 o8. Rita's bar after close. Prints laid out on the bar under a lamp.",
-  (RIT, "low", "Brannock taking. Wurtz with the park boy. Brannock again. You've got a file, sugar."),
+  (RIT, "low", "Brannock taking. Wurtz with the park dealer. Brannock again. You've got a file, sugar."),
   (D, "tired", "Three pictures. Three men who'd lose everything if I mailed them anywhere."),
   (RIT, "warning", "Or three men who'd make you disappear first. Mail them nowhere. Yet."),
   (D, "dry", "Rule nine: a picture you've never shown is worth more than one you have."))
@@ -163,7 +163,7 @@ S("dlg.m14_mayhew", "M14 o6. Kafeneio Kastoria, W 29th & 8th. Backgammon clacks.
   (T, "inner", "He dropped his toothpick. Carl hasn't dropped a toothpick since nineteen sixty-four."),
   (MAY, "forced", "Drink your coffee. Greeks make it like mud. Good mud."))
 # ---------------- M15 Brownout (Nick's introduction)
-S("dlg.m15_ballroom", "M15 o1. Hotel Pennsylvanian ballroom, a furriers' trade dinner. Chandeliers flicker. Nick at the head table.",
+S("dlg.m15_ballroom", "M15 o1. Hotel Pennsylvania ballroom, a furriers' trade dinner. Chandeliers flicker. Nick at the head table.",
   (N, "expansive", "Gentlemen. In Kastoria we say the beaver doesn't ask who wears the coat."),
   (N, "expansive", "I am a beaver. You are all beavers. We work. Somebody else gets warm."),
   (KAL, "cutting", "Niko, the lights. Even the hotel is losing faith in you."),
@@ -250,10 +250,10 @@ S("dlg.m18_plan", "M18 o1. Nick's dark office, second brownout. Eleni, Yiannis a
   (N, "low", "Power's out until three. The compressors stop. We had a failure. Terrible failure."),
   (ELE, "cold", "Half the pledged coats go out the dock. The claim says they spoiled."),
   (YIA, "blunt", "And the lieutenant's men watch the street. For a cut."),
-  (N, "low", "Everybody gets paid, Yiannis. That's payroll."),
+  (N, "low", "Everybody gets paid, Yiannis. Tonight, everybody gets paid twice."),
   (YIA, "blunt", "No. That's theft with a payroll. I'll load the truck. Don't ask me to count."))
 S("dlg.m18_teddy", "M18 o5. (Teddy.) W 30th St in the dark. A box truck at the Varelas dock. Plainclothes on the corner.",
-  (T, "inner", "Collection night, and the furrier's loading coats at midnight in a blackout."),
+  (T, "inner", "Nobody loads furs at midnight in a blackout. Unless the furs aren't the point."),
   (T, "inner", "Wurtz's green sedan on the corner. Brannock smoking. Watching the dock, not the street."),
   (BRA, "flat", "Collector. Envelope's at the car tonight. Lieutenant's collecting personal."),
   (T, "inner", "Wurtz never collects personal. Unless it's big."))
@@ -277,9 +277,9 @@ S("dlg.m19_gus", "M19 o3. Corwin basement, boiler room. Gus beside the main pane
   (T, "cold", "Turn it back on, Gus."),
   (GUS, "defensive", "Boiler's from 1911. I'm not a super, I'm a priest. I do last rites."),
   (GUS, "breaking", "Prentiss said two days. Upgrade. I turned the switch. That's all."),
-  (T, "cold", "Then turn it the other way. Now."))
+  (T, "cold", "Then turn it the other way. Ahora, Gus."))
 S("dlg.m19_hollis", "M19 o5. 11th floor, Room 1112. Camera holds on Teddy's face and Odessa behind him. Nothing else is shown.",
-  (T, "quiet", "Mr. Hollis? It's Teddy. I'm coming in."),
+  (T, "quiet", "Mr. Hollis? Soy yo, Teddy. I'm coming in, viejo."),
   (ODE, "quiet", "…Oh. Oh, Walter."),
   (T, "inner", "His radio's still on. Shipping news. Ships leaving for everywhere."),
   (ODE, "steady", "Close his eyes, Mr. Arce. Then call somebody. Then come back and sit with me."))
@@ -298,15 +298,26 @@ S("dlg.m20_meeting", "M20 o3. Lisle's conference room. Augie, Villalba, Wurtz in
   (N, "startled", "Every hotel?"),
   (WUR, "amused", "The Commission was weather. Weather passes. Paperwork's climate. Right, counselor?"),
   (LIS, "soft", "Notwithstanding the lieutenant's metaphors. Yes. Every hotel."))
+S("dlg.m20_washroom", "M20 gated stealth variant (o4s/o5s bluff). Nick, caught in Lisle's corridor. The choice decides resolveBluff(ok): 'washroom' or 'Marjorie' pass; 'wandering' fails.",
+  ("npc.office_lunch_crowd", "suspicious", "Mr. Varelas? The meeting's that way. Can I help you find something?"),
+  C(ch("The washroom. This building is a maze.", "l_wash", bluffOk=True),
+    ch("Marjorie asked me to fetch a file.", "l_mar", bluffOk=True),
+    ch("Just stretching my legs.", "l_leg", bluffOk=False)),
+  L("l_wash", N, "sheepish", "A man my age, these meetings. You understand.", goto="l_end"),
+  L("l_mar", N, "smooth", "Mrs. Kell. The Kastoria file. She said the grey cabinet.", goto="l_end"),
+  L("l_leg", N, "unconvincing", "My doctor says walk. So I walk. Into offices. Ha."),
+  L("l_leg2", "npc.office_lunch_crowd", "cold", "I'll walk you back, Mr. Varelas. All the way back.", goto="l_end2"),
+  L("l_end", "npc.office_lunch_crowd", "relenting", "Second door on the left. Don't be long, they're voting."),
+  L("l_end2", N, "inner", "No photographs today. Lisle will remember this corridor."))
 S("dlg.m20_marjorie", "M20 o4. After the meeting. Marjorie leaves the ledger open on her desk and goes to get coffee. She looks back once.",
-  (N, "inner", "My name. Corwin. The Broadway hotels. The surcharge 'consultancy'. All me."),
+  (N, "inner", "My name. My name. My name. Howard writes a beautiful hand."),
   (N, "inner", "And the first page. October 1971. 'Consideration, case 71-4402. C.M.'"),
   (MAR, "flat", "Mr. Lisle is in conference. Mr. Lisle is always in conference."),
   (MAR, "low", "I typed every word of it, Mr. Varelas. Nobody ever asks the typist."),
   (N, "quiet", "Miss Kell. I'm asking."),
   (MAR, "low", "Carbons. Nothing in this office happens only once. Good afternoon."))
 S("dlg.m20_eleni_call", "M20 o6. A booth at the Iron Gate. Nick on the house phone.",
-  (N, "low", "Eleni. My name is on everything. The hotels. The trucks. A lieutenant's boat."),
+  (N, "low", "Eleni. In Kastoria we say a signature is a small fence. I signed a whole city."),
   (ELE, "dry", "Of course it is, Nikos. You sign. That's what you're for."),
   (N, "low", "What do I do?"),
   (ELE, "cold", "Read, for once. Then decide what kind of man owns a building with people in it."))
@@ -337,12 +348,12 @@ S("dlg.m21_dinner", "M21 o5. (Nick.) The Iron Gate. Lisle checks his watch. Nick
   (N, "charming", "Then I'll tell it better. Waiter! Two coffees. Greek. It takes a long time."))
 S("dlg.m21_copy", "M21 o8 (wire branch). Lisle's office in lamplight. The ledger on a photocopier in the hall.",
   (T, "inner", "Forty pages. The machine is slow. Every page sounds like a gunshot."),
-  (T, "inner", "First page: October seventy-one. C.M. Carl. The night I waited in the car."),
+  (T, "inner", "First page. October, seventy-one. 'C.M.' …The radio was on. I remember the song."),
   (T, "inner", "Back in the cabinet, exactly. He measures the gaps. Marjorie said so."),
   (T, "inner", "Calloway's wire is hot under my shirt. Everybody sweats."))
 S("dlg.m21_steal", "M21 o8b (burned branch). Lisle's office, lamplight. Teddy lifts the whole ledger.",
   (T, "inner", "No copies. No wire. Just the book. He'll know by morning."),
-  (T, "inner", "First page: October seventy-one. C.M. Carl. The night I waited in the car."),
+  (T, "inner", "First page. October, seventy-one. 'C.M.' …The radio was on. I remember the song."),
   (T, "inner", "Whoever holds this owns the Tenderloin. Tonight that's me."))
 S("dlg.m21_bernard", "M21 o10. Corwin lobby, midnight. Bernard reads with a magnifying glass. Hollis's radio plays softly.",
   (BER, "precise", "Notwithstanding. Heretofore. Consideration. It's him. Every page is his voice."),

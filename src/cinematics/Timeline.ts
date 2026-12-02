@@ -57,7 +57,7 @@ export class Timeline {
       }
       for (const a of s.audio ?? []) if (typeof a === 'object') this.events.push({ t: st + a.t, kind: 'audio', cue: a.cue, shot: s.id });
       for (const c of s.cues ?? []) this.events.push({ t: st + c.t, kind: 'cue', cue: c.cue, data: c.data, shot: s.id });
-      for (const c of s.cards ?? []) this.events.push({ t: st + c.t, kind: 'card', cue: c.text, seconds: c.seconds ?? 4, style: c.style ?? 'title', shot: s.id });
+      for (const c of s.cards ?? []) this.events.push({ t: st + c.t, kind: 'card', cue: c.text, seconds: c.seconds ?? 4, style: c.style ?? 'title', shot: s.id, data: c.label || c.sub ? { label: c.label, sub: c.sub } : undefined });
       for (const [id, ks] of Object.entries(s.actors ?? {})) {
         const arr = this.actorKeys.get(id) ?? [];
         for (const k of keysOf(ks)) arr.push({ ...k, abs: st + k.t });
@@ -155,8 +155,16 @@ function evalKeys(keys: CamKey[], t: number): CamPose {
   const a = keys[i], b = keys[i + 1];
   const raw = (t - a.t) / Math.max(1e-6, b.t - a.t);
   const u = EASE[b.ease ?? a.ease ?? 'inOut'](raw);
-  const p0 = keys[Math.max(0, i - 1)], p3 = keys[Math.min(keys.length - 1, i + 2)];
-  const cr = (q: (k: CamKey) => V3): V3 => [0, 1, 2].map((c) => catmull(q(p0)[c], q(a)[c], q(b)[c], q(p3)[c], u)) as V3;
+  // Catmull-Rom through the keys, but a neighbour key only steers the tangent when its segment is comparable in
+  // length: a held set-up after a long blend from gameplay (or before a long move) would otherwise bulge tens of
+  // metres off the hold. A segment with identical ends doesn't move at all.
+  const d = (p: V3, q: V3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  const tame = (q: (k: CamKey) => V3) => {
+    const seg = d(q(a), q(b)), pp = keys[Math.max(0, i - 1)], nn = keys[Math.min(keys.length - 1, i + 2)];
+    const p0 = seg < 1e-6 || d(q(pp), q(a)) > 3 * seg ? a : pp, p3 = seg < 1e-6 || d(q(b), q(nn)) > 3 * seg ? b : nn;
+    return [0, 1, 2].map((c) => (seg < 1e-6 ? q(a)[c] : catmull(q(p0)[c], q(a)[c], q(b)[c], q(p3)[c], u))) as V3;
+  };
+  const cr = tame;
   const lens = lerp(a.lensMm ?? 35, b.lensMm ?? a.lensMm ?? 35, u);
   return { pos: cr((k) => k.pos), look: cr((k) => k.look), lensMm: lens, fov: lensToFov(lens), focusM: lerp(a.focusM ?? 10, b.focusM ?? a.focusM ?? 10, u), fStop: lerp(a.fStop ?? 4, b.fStop ?? a.fStop ?? 4, u), roll: lerp(a.roll ?? 0, b.roll ?? 0, u) };
 }

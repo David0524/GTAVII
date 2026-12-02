@@ -15,7 +15,7 @@
         3
       ],
       "where": "Rooftop coop over W 29th St & 7th Ave; rooftops across the Fur District",
-      "hook": "Old Ignatz Halloran races pigeons from a tar-roof coop and swears someone is stealing his champions mid-race.",
+      "hook": "Old Ignatz Hallisey races pigeons from a tar-roof coop and swears someone is stealing his champions mid-race.",
       "twist": "Rooftop pursuit by sight: follow a bird's flight line across roofs, fire escapes and stairwells (enterable buildings), photograph its leg band to prove which roof it landed on. In Act 3 his birds carry a message for the march.",
       "systems": [
         "rooftops and interiors",
@@ -205,14 +205,14 @@
         3
       ],
       "where": "Walk-ups across the core; the Varelas apartment",
-      "hook": "Two brothers move pianos up tenement stairs for a living, and they're one man short and one rope old.",
+      "hook": "A father and son move pianos up tenement stairs for a living; the father's back is gone and the rope is older than the son.",
       "twist": "A physics-and-timing job on real stairwells: rope, landings, the piano swinging toward a window. The fourth piano is Nick's, sold in his Act 3 decline (if he sells).",
       "systems": [
         "interiors (stairwells)",
         "physics props",
         "Nick's arc"
       ],
-      "reward": "$25 a piano; the brothers become muscle Nick can hire",
+      "reward": "$25 a piano; the Tibors become muscle Nick can hire",
       "mobile": "One held button with a rhythm prompt; generous timing.",
       "parts": 4,
       "upgrades": null,
@@ -257,7 +257,7 @@
       "acts": [
         2
       ],
-      "where": "Penn Square Garden / Penn Station / Seventh Ave",
+      "where": "Madison Square Garden / Penn Station / Seventh Ave",
       "hook": "During the summer horse show at the Garden (invented), a horse gets loose and trots down Seventh Avenue.",
       "twist": "Herd, don't chase: crowds and traffic spook it. Use the 1974 one-ways to get ahead and calm it with sugar from a diner.",
       "systems": [
@@ -420,7 +420,7 @@
         2,
         3
       ],
-      "where": "Penn Square Garden (invented fight cards)",
+      "where": "Madison Square Garden (invented fight cards)",
       "hook": "The promoter needs a door man, and Nick likes a ringside bet.",
       "twist": "Teddy works the door (spot the fake tickets, eject the drunk, non-lethal). Nick bets on invented fighters whose records are in the paper (newspapers.json).",
       "systems": [
@@ -608,8 +608,8 @@
         2
       ],
       "where": "Any hot afternoon, side streets near 9th Ave",
-      "hook": "Kids (ambient) have opened a hydrant; a cop wants it shut; the block wants it open.",
-      "twist": "Choose: fit a spray cap (a block party breaks out), shut it (the cop owes you), or bribe the cop to look away. No danger to children (content rule).",
+      "hook": "The block's grown-ups have opened a hydrant (garment workers on break, the stoop regulars); a cop wants it shut; the block wants it open.",
+      "twist": "Choose: fit a spray cap (a block party breaks out), shut it (the cop owes you), or bribe the cop to look away. No child characters (content rule).",
       "systems": [
         "heat",
         "bribes",
@@ -741,7 +741,7 @@
       ],
       "where": "Roofs of the W 30s walk-ups",
       "hook": "Someone stole a radio off a tar beach while its owner sunbathed.",
-      "twist": "A rooftop chase across parapets and over planks between buildings; the thief drops into a stairwell (enterable).",
+      "twist": "A rooftop chase across parapets and planks. The thief is the sunbather's own husband, who can't stand the ballgame: return the radio, or broker a truce over which station plays (no station content shown; it's a marital comedy).",
       "systems": [
         "rooftops",
         "chase",
@@ -767,7 +767,7 @@
         3
       ],
       "where": "Herald Square, Penn Station exits",
-      "hook": "A family from Ohio with a folded map.",
+      "hook": "A couple from Ohio with a folded map.",
       "twist": "Reverse no-GPS: you give the directions as choices ('two blocks up, west side of Seventh'), and they walk it. Wrong directions show up later in the paper as a funny letter.",
       "systems": [
         "map knowledge",
@@ -872,7 +872,7 @@
       ],
       "where": "Midtown Central; the old foot posts",
       "hook": "Kearney asks for things he can't do in uniform.",
-      "twist": "Small off-book favours (find a missing ledger page, sit with a dying informant, return a kid's bike to the right stoop) that build the 'Old Beat' special.",
+      "twist": "Small off-book favours (find a missing ledger page, sit with a dying informant, return a stolen bike to the right stoop) that build the 'Old Beat' special.",
       "systems": [
         "Teddy's specials",
         "relationships",
@@ -999,7 +999,7 @@
       "acts": [
         2
       ],
-      "where": "Hotel Pennsylvanian ballroom",
+      "where": "Hotel Pennsylvania ballroom",
       "hook": "Nick hosts out-of-town buyers; Kallis sabotages.",
       "twist": "A social stealth puzzle: keep buyers happy at the right table while finding Kallis's man spiking the champagne.",
       "systems": [
@@ -1159,7 +1159,7 @@
       ],
       "where": "A rooftop water tank near W 36th St & 9th Ave",
       "hook": "Someone is living in a rooftop water tank, and leaving clues about the block on chalked rooftops.",
-      "twist": "A rooftop clue hunt across the walk-ups: read the chalk, climb the right stairwell, find the man in the tank and hear what he's seen from up there. (Reframed 26 Nov: no radio-station content, per the user.)",
+      "twist": "A rooftop clue hunt across the walk-ups: read the chalk, climb the right stairwell, and find not a watcher but a love story: an out-of-work set painter painting a giant mural on the inside of the tank for the woman across the air shaft, who has never seen him. Deliver his invitation, or don't. (Reframed 2 Dec: no shared shape with Sully; no radio content.)",
       "systems": [
         "rooftops",
         "interiors",
@@ -1186,7 +1186,7 @@
       ],
       "where": "Pigeons across the core",
       "hook": "The Commodore's lost birds still wear his bands.",
-      "twist": "Photograph 15 banded pigeons (ambient flocks); each band leads back to a part of his story.",
+      "twist": "Photograph 15 banded pigeons (ambient flocks). The band numbers, read together, are a mystery, not a memoir: they map where the coop thief releases the stolen birds, and lead to who has been stealing them (ties into the Commodore arc and the Who Took the Champion? encounter).",
       "systems": [
         "photo mode",
         "pigeons"

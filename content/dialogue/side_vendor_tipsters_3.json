@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_vendor_tipsters_3",
+  "context": "Bryant Park, a bench by 41st St. Sully, a retired beat cop in a cardigan, feeding sparrows.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "dry",
+      "text": "Peppy sent a pretzel. Peppy always sends a pretzel. Sit."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "low",
+      "text": "Thirty years I walked Sixth. The carts were my eyes. Now I'm theirs."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "dry",
+      "text": "You're alright. I'll tell 'em. When Sully says alright, the whole avenue listens."
+    }
+  ]
+}

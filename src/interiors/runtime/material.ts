@@ -13,10 +13,12 @@ import * as THREE from 'three/webgpu';
 import {
   Fn, attribute, uniform, vec2, vec3, vec4, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, If,
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
+  texture, sqrt, pow, exp, positionView,
 } from 'three/tsl';
+import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures } from './surfaceTextures';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
-export interface InteriorLook { lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number }
+export interface InteriorLook { lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number }
 
 // TSL node graphs are typed loosely here: the generic node types don't compose across Fn boundaries.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -214,6 +216,36 @@ function albedoNode() {
     for (const [k, v] of FEAT) feat = select(id.equal(k), float(v), feat);
     const fade = float(1).sub(smoothstep(feat.mul(0.3), feat.mul(1.1), fw));
     col.assign(mix(c.mul(0.84), col, fade));
+    // CC0 surface textures (surfaceTextures.ts): pattern -> slot, tile size (m), mode (1 replace: texture structure tinted
+    // by the authored colour; 0 detail: procedural layout keeps, texture luminance modulates). Cavity from normal + AO.
+    const MAP: [number, string, number, number, (() => N) | null][] = [
+      [0, 'plaster_painted', 1.2, 0, null], [6, 'plaster_painted', 1.2, 0, null], [8, 'plaster_painted', 1.2, 0, null], [12, 'plaster_painted', 1.0, 0, null],
+      [2, 'tile_hex_mosaic', 0.45, 1, null], [4, 'linoleum', 2.0, 1, null], [7, 'tile_subway_white', 0.6, 1, null],
+      [5, 'terrazzo', 1.0, 1, () => variant.lessThan(1.5)], [10, 'brick_painted', 1.2, 1, null], [11, 'wood_paneling', 1.0, 0, null],
+      [14, 'leather_worn', 0.8, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
+      [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
+      [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
+      [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55)], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55)],
+    ];
+    let layer: N = float(-1), tile: N = float(1), mode: N = float(0);
+    for (const [pid, slot, t, md, extra] of MAP) {
+      const li = slotIndex(slot); if (li < 0) continue;
+      const cond = extra ? id.equal(pid).and(extra()) : id.equal(pid);
+      layer = select(cond, float(li), layer); tile = select(cond, float(t), tile); mode = select(cond, float(md), mode);
+    }
+    If(layer.greaterThanEqual(0), () => {
+      const tuv = uvv.div(tile);
+      const a = texture(albedoArray, tuv).depth(layer).rgb;
+      const meanS = texture(meanTex, vec2(layer.add(0.5).div(SLOTS.length), 0.5)).rgb;
+      const mean = pow(max(meanS, vec3(0.02)), vec3(2.2));
+      const det = texture(detailArray, tuv).depth(layer);
+      const nx = det.r.mul(2).sub(1), ny = det.g.mul(2).sub(1), nz = sqrt(max(float(0), float(1).sub(nx.mul(nx)).sub(ny.mul(ny))));
+      const cavity = det.b.mul(0.35).add(0.65).mul(nz.mul(0.3).add(0.7));
+      const lumA = dot(a, vec3(0.3, 0.59, 0.11)), lumM = dot(mean, vec3(0.3, 0.59, 0.11));
+      const replaced = a.mul(c).div(mean);
+      const detailed = col.mul(mix(float(1), lumA.div(max(lumM, float(0.02))), 0.55));
+      col.assign(select(mode.greaterThan(0.5), replaced, detailed).mul(cavity));
+    });
     // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
     // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
     const wp = mod(positionWorld.xz.add(positionWorld.y.mul(0.37)), float(37));
@@ -235,6 +267,7 @@ function albedoNode() {
 }
 
 export function createInteriorMaterial(): THREE.MeshBasicNodeMaterial {
+  void loadSurfaceTextures((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/');
   const mat = new THREE.MeshBasicNodeMaterial();
   const lampPower = uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1);
   const flick = uniform(0).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.flicker ?? 0);
@@ -249,7 +282,11 @@ export function createInteriorMaterial(): THREE.MeshBasicNodeMaterial {
   const lamp = light.xyz.mul(lampTint).mul(lampPower.mul(fl));
   const lit = albedo.mul(lamp.add(win.mul(light.w)).add(amb));
   const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl));
-  mat.colorNode = select(floor(pat.x.add(0.5)).equal(16), emissive.add(albedo.mul(0.1)), lit);
+  const haze = uniform(0).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.haze ?? 0);
+  // smoke haze: exponential fog by view distance toward a warm, lamp-lit grey (scattering by the room's lamps)
+  const hz = float(1).sub(exp(length(positionView).mul(haze).negate()));
+  const hazeCol = vec3(0.075, 0.058, 0.042).mul(lampTint).mul(lampPower.mul(fl)).add(win.mul(0.02));
+  mat.colorNode = mix(select(floor(pat.x.add(0.5)).equal(16), emissive.add(albedo.mul(0.1)), lit), hazeCol, hz);
   mat.side = THREE.FrontSide;
   return mat;
 }

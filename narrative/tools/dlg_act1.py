@@ -142,7 +142,7 @@ S("dlg.m06_payout_table", "M6 o1. Sunday, the Arden's lobby bar. Rita behind the
   (D, "noticing", "You're short and you're wearing powder on your cheek in July. Who did that?"),
   (TIN, "deflecting", "The door. The door did it. Big mean door. Can we do the money?"),
   (D, "brisk", "We do the money. Then we talk about the door."))
-S("dlg.m06_claudette", "M6 o3. Hotel Pennsylvanian staff entrance, W 33rd St. Claudette in her uniform.",
+S("dlg.m06_claudette", "M6 o3. Hotel Pennsylvania staff entrance, W 33rd St. Claudette in her uniform.",
   (CLA, "formal", "Delphine. You walked all this way with my month in your bag?"),
   (D, "warm", "Ninety-five dollars. Count it. I'd be insulted if you didn't."),
   (CLA, "formal", "I send forty dollars home each week. The club is how I keep the other ten."),
@@ -171,9 +171,17 @@ S("dlg.m07_notices", "M7 o1. Corwin, 4th-floor corridor. Prentiss's man slides y
   (PRE, "friendly", "Thirty days is a conversation, not a deadline. Five hundred if you go early."),
   (T, "cold", "Take your paper off Mr. Hollis's floor."),
   (PRE, "friendly", "I'm in the moving business, Teddy. Moving's healthy. Ask Inez. She's thinking."))
+S("dlg.m07_dinner_sideways", "M7 o2b. Comedy beat (variety pass, 2 Dec). Carmen's Penn South flat: she has invited company. Teddy did not know.",
+  (CAR, "bright", "Teodoro! You remember Gloria Ortiz? From the fourth floor? She's a nurse. A nurse!"),
+  ("npc.penn_south_neighbor", "polite", "Your mother told me you were tall. She lies about everything else, too?"),
+  (T, "dry", "Ma. It's ninety-four degrees. Why is the oven on?"),
+  (CAR, "alarmed", "The pernil! Ay, the pernil! Open a window! Open all the windows!"),
+  ("npc.penn_south_neighbor", "amused", "I'll get the fire escape. You get the smoke alarm. Oh, you don't have one."),
+  (T, "deadpan", "Ma, the cousins are at the door. With a fur coat. In July."),
+  (CAR, "triumphant", "Rafi got it wholesale! Sit, everybody sit! We eat it burnt, it's crispy!"))
 S("dlg.m07_carmen", "M7 o3. Carmen's kitchen, Penn South. Rice, beans, the fan on high. She sees everything.",
   (CAR, "warm", "Mijo, you look like a man who hasn't eaten since the Korean War. Sit."),
-  (T, "tired", "They're putting notices under doors, Ma. Thirty days. Old men, Ma."),
+  (T, "tired", "Notices under doors, Ma. Thirty days. Viejitos. Old men, Ma."),
   (CAR, "firm", "The union built this building. Nobody sells it while I live in it."),
   (CAR, "probing", "Your hotel has no union. So who are you going to ask? Carl?"),
   (T, "quiet", "Carl's offering work. Two hundred a week. Carrying."),
@@ -198,13 +206,13 @@ S("dlg.m07_yes", "M7 o7. The Shamrock Rail, end of the bar. Mayhew alone with a 
   {"id": "l_photo3", "speaker": MAY, "emotion": "shaken", "text": "He's a lawyer. I know lawyers. Everybody knows lawyers. Yes or no?"},
   {"id": "l_photo4", "speaker": T, "emotion": "flat", "text": "Yes. And the Corwin stays open.", "goto": "l_end"},
   {"id": "l_yes", "speaker": T, "emotion": "flat", "text": "Yes. And the Corwin stays open. Every room.", "goto": "l_end"},
-  {"id": "l_money", "speaker": T, "emotion": "flat", "text": "Yes. Two hundred. In advance.", "goto": "l_end"},
+  {"id": "l_money", "speaker": T, "emotion": "flat", "text": "Yes. Two hundred. In advance, Carl. Cash, not coffee.", "goto": "l_end"},
   {"id": "l_end", "speaker": MAY, "emotion": "relieved", "text": "Here's the first week and the list. Collect Thursday. Fourth of July, nice and quiet."})
 # ------------------------------------------------------------------ M8 Back Stairs
 S("dlg.m08_spotted", "M8 o3. 8th & W 38th. The flash goes off. Brannock turns.",
   (BRA, "angry", "Hey! Hey, you with the bag! What was that?"),
   (LON, "alarmed", "That's Del! She's got a camera, Jimmy!"),
-  (D, "inner", "Rule three: when they see you, you're already gone."),
+  (D, "inner", "Rule three."),
   (BRA, "angry", "Stop right there! Police!"))
 S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing hard. Brannock bursts in a beat later.",
   (RIT, "calm", "Sugar, you've been on that stool an hour. Haven't you?"),
@@ -235,21 +243,21 @@ S("dlg.m09_envelope", "M9 o4. Royal Cafeteria, Eighth & 40th. The woman in the o
   {"id": "l_end2", "speaker": D, "emotion": "cool", "text": "Moore. Delphine Moore. Go on. Your sergeant's waiting."})
 S("dlg.m09_ambush", "M9 o7. 8th Ave & W 35th St. Delphine, tailing, sees two men step out of a doorway at Teddy.",
   (D, "inner", "Rule five: know where your money's going. Mine's going to Thirty-First and Eighth."),
-  (D, "inner", "Two of Lonnie's boys. In the doorway. That's not police. That's a stickup."),
+  (D, "inner", "Lonnie's boys, two, in the doorway. Cops don't stand like that, honey."),
   (LON, "offscreen", "Make it look bad, fellas. Jimmy says the new man's soft."),
   (D, "shouting", "Collector! Behind you! Run!"),
   (T, "startled", "Penn Station. Eighth Avenue doors. Go!"))
 S("dlg.m09_concourse", "M9 o10. Penn Station concourse, under the Garden. Fireworks thud far away. They catch their breath.",
   (T, "breathless", "They came for the envelopes. Your fifty's in here."),
   (D, "breathless", "Lonnie wants your job. Brannock wants you to look weak. Congratulations."),
-  (D, "dry", "I followed you. I wanted to see where my money sleeps."),
+  (D, "dry", "I followed you eleven blocks. I wanted to see where my fifty sleeps."),
   (T, "dry", "Now you know. Thirty-First and Eighth, in a sergeant's glove box."),
   C(ch("Give her back her fifty.", "l_give", setFlags=["flag.teddy_returned_tax"], setRelationships=rel(T, D, 2)),
     ch("Keep it. It's not mine to give.", "l_keep")),
   {"id": "l_give", "speaker": T, "emotion": "quiet", "text": "Here. Tell Mayhew I lost it running. He'll believe it."},
   {"id": "l_give2", "speaker": D, "emotion": "moved", "text": "Rule six: nobody gives money back. You're breaking all my rules, Mr. Arce.", "goto": "l_end"},
   {"id": "l_keep", "speaker": T, "emotion": "flat", "text": "It's not mine. That's the whole job. It's never mine."},
-  {"id": "l_keep2", "speaker": D, "emotion": "cool", "text": "Honest. In a way that doesn't help anybody. Okay.", "goto": "l_end"},
+  {"id": "l_keep2", "speaker": D, "emotion": "cool", "text": "Honest. Lord. In a way that doesn't help a single soul. Okay, then.", "goto": "l_end"},
   {"id": "l_end", "speaker": D, "emotion": "warm", "text": "Delphine. Since we've been shot at together. Well, almost."},
   {"id": "l_end2", "speaker": T, "emotion": "warm", "text": "Teddy. Happy Fourth, Delphine."})
 
@@ -283,7 +291,7 @@ S("dlg.m07_revolver", "M7 o8. The Shamrock Rail, after the yes. Mayhew slides a 
   ("npc.off_duty_cop", "alarmed", "Back door! Somebody's at the back door with a gun!"))
 S("dlg.m08_stairwell", "M8 o3b (barks during the stairwell fight).",
   (LON, "smooth", "Del, baby. Give me the film and we're square."),
-  (D, "cold", "Rule eleven: nobody's square with you, Lonnie."))
+  (D, "cold", "Rule two, Lonnie. I count everything. Including what you owe."))
 
 for s in SCRIPTS:
     (OUT / f"{s['id'].split('.', 1)[1]}.json").write_text(json.dumps(s, ensure_ascii=False, indent=2) + "\n")

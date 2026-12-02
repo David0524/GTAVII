@@ -5,6 +5,7 @@ import type { WorldQuery } from '../core/world';
 import { radiusOf, type Crime, type CrimeKind } from './crime';
 import { merge, observe, type Appearance, type Description } from './description';
 import type { AgentPort, LightAt, PedSnapshot } from './ports';
+import { TUNE } from '../tuning';
 
 /**
  * Witnesses. A crime only counts if someone sees or hears it.
@@ -53,7 +54,7 @@ export class Witnesses extends Emitter<WitnessEvents> {
   /** Perception pass for a new crime. `perpPos` is the perpetrator's chest position. */
   crime(c: Crime, perp: Appearance & { evasion: number; pos: [number, number, number] }): Witness[] {
     const t0 = performanceNow();
-    const R = Math.max(radiusOf(c), SIGHT_DAY);
+    const R = Math.max(radiusOf(c), SIGHT_DAY * TUNE.witnessSight);
     const out: Witness[] = [];
     let reporters = [...this.list.values()].filter((w) => w.crimes.has(c.id) && (w.state === 'toReport' || w.state === 'calling')).length;
     // Candidates nearest first. Only the nearest MAX_CANDIDATES get perception (LOS rays) and memory;
@@ -70,7 +71,7 @@ export class Witnesses extends Emitter<WitnessEvents> {
       const dx = c.at[0] - p.x, dz = c.at[2] - p.z;
       const heard = dist <= radiusOf(c);
       const lit = this.light(p.x, p.z);
-      const sight = SIGHT_NIGHT + (SIGHT_DAY - SIGHT_NIGHT) * lit;
+      const sight = (SIGHT_NIGHT + (SIGHT_DAY - SIGHT_NIGHT) * lit) * TUNE.witnessSight;
       const facing = Math.abs(wrapAngle(Math.atan2(-dx, -dz) - p.yaw)) <= FOV / 2;
       let saw = false;
       if (c.visible && dist <= sight && (facing || heard || p.id === c.victim)) saw = this.los(p, perp.pos);

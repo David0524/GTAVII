@@ -23,6 +23,7 @@ import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio } from './w
 import { VehicleAudio, type AttachedVehicle, type SimLike } from './vehicles/vehicles';
 import { Footsteps } from './world/footsteps';
 import { Dispatch } from './world/dispatch';
+import { Foreshadow } from './world/foreshadow';
 import { Gunfire, type GunTier, type Material, type ShotReport } from './world/gunfire';
 import { CrowdReactions } from './world/crowdReactions';
 import { Vendors, type VendorHandle, type VendorType } from './world/vendors';
@@ -41,6 +42,8 @@ export type { Vec3, BusId, QualityName };
 export type { VendorHandle, VendorType } from "./world/vendors";
 export type { GunTier, Material, ShotReport } from "./world/gunfire";
 
+/** barks.combat contexts (gameplay's AI barks name one of these). */
+const COMBAT_CONTEXTS = new Set(['spot', 'cover', 'flank', 'reload', 'hurt', 'retreat', 'taunt', 'disarmed', 'down_nonlethal']);
 const AMBIENT_CATS = new Set<Category>(['animal', 'emitter', 'subway', 'weather', 'bed']);
 
 export class AudioSystem {
@@ -60,6 +63,8 @@ export class AudioSystem {
   private crowd!: CrowdReactions;
   private gunfire: Gunfire | null = null;
   private dispatch!: Dispatch;
+  private foreshadow!: Foreshadow;
+  private streetList: StreetRec[] = [];
   private sim: SimLike | null = null;
   private power = new Map<string, Power>();
   private canyonT = 0; private preloadT = 0;
@@ -110,13 +115,17 @@ export class AudioSystem {
     this.voiceLib = new VoiceLibrary(ctx, this.baseUrl); dlg.lib = this.voiceLib; radio.voices = this.voiceLib;
     radio.onSubtitle = (e) => env.emit('radioSubtitle', e);
     // Reaction barks from the narrative's bark pools (content/barks/*.json), positional, subtitled as overheard.
-    (this.listeners.bark ??= []).push((e: { pool?: string; context?: string; at?: Vec3; delay?: number }) => {
+    // `fallback`: another pool/context to try when the first has no such line (yet).
+    // `voice: 'b'` picks a pool's second rendered voice (two drivers arguing).
+    (this.listeners.bark ??= []).push((e: { pool?: string; context?: string; at?: Vec3; delay?: number; voice?: 'b'; fallback?: { pool: string; context: string } }) => {
       if (!e.pool || !e.context || !e.at) return; const at = e.at;
-      setTimeoutAudio(env, e.delay ?? 0, () => { void dlg.barkFrom(e.pool!, e.context!, at, `npc.${e.pool}`, true); });
+      setTimeoutAudio(env, e.delay ?? 0, () => { void dlg.barkFrom(e.pool!, e.context!, at, `npc.${e.pool}${e.voice === 'b' ? '.b' : ''}`, true).then((ok) => { if (!ok && e.fallback) void dlg.barkFrom(e.fallback.pool, e.fallback.context, at, `npc.${e.fallback.pool}`, true); }); });
     });
     this.vendors = new Vendors(env, (pool, context, at, emotions) => dlg.barkFrom(pool, context, at, `npc.${pool}`, true, emotions));
     this.crowd = new CrowdReactions(env, () => this.footsteps, (pool, context, at, emotions) => dlg.barkFrom(pool, context, at, `npc.${pool}`, true, emotions), this.baseUrl); this.crowd.contentEnabled = this.useContent;
     this.dispatch = new Dispatch(env, this.voiceLib, (e) => env.emit('dispatch', e), () => this.ambience?.triggerSiren(), (x, z) => this.placeName(x, z), this.baseUrl); this.dispatch.contentEnabled = this.useContent;
+    this.foreshadow = new Foreshadow(env, () => this.streetList, () => this.geo.intersections, (t) => this.vendors.positions(t), (context, at) => dlg.barkFrom('foreshadow', context, at, 'npc.foreshadow', true), this.baseUrl);
+    this.foreshadow.contentEnabled = this.useContent;
     this.radio = { setStation: (id) => radio.setStation(id), get stations() { return radio.stations.map((s) => ({ id: s.id, name: s.name })); }, system: radio };
     this.dialogue = { play: (s, l, at, o) => dlg.play(s, l, at, o), on: (t, cb) => dlg.on(t, cb), overhear: (o) => dlg.overhear(o), registerScript: (s) => dlg.registerScript(s), bark: (t, at, sp, sub) => dlg.bark(t, at, sp, sub), system: dlg };
   }
@@ -140,19 +149,20 @@ export class AudioSystem {
     // Pre-warm the HRTF database (Chrome loads it on the first HRTF panner: ~15 ms we don't want mid-game).
     if (this.quality.hrtf > 0) { const pn = this.runtime.ctx.createPanner(); pn.panningModel = 'HRTF'; pn.disconnect(); }
     await loadTerrain(data + 'terrain.bin'); // ground heights for emitters and events (no-op when terrain is off)
-    this.geo.build(chunks, streets!);
+    this.geo.build(chunks, streets!); this.streetList = streets!;
     this.env.map = new CityMap(streets!);
-    await this.voiceLib?.init(this.useContent); await this.dispatch.loadContent();
+    await this.voiceLib?.init(this.useContent); await this.dispatch.loadContent(); await this.foreshadow.load(); this.foreshadow.groundAt = heightAt;
     // Narrative radio content if the engine serves content/ (else the PLACEHOLDER stations stay).
     if (!this.customStations) {
       try { const r = await fetch(this.baseUrl + 'content/radio.json'); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const defs = stationsFromNarrative(await r.json()); if (defs.length) this.radio.system.setStations(defs); } } catch { /* no content */ }
     }
     this.vm.hrtfLatency = await measureHrtfLatency(this.runtime.ctx.sampleRate); this.loadStats.hrtfLatencyMs = +(this.vm.hrtfLatency * 1000).toFixed(2);
     await this.bank.init();
-    await Promise.all([this.bank.loadGroup('boot'), this.bank.loadGroup('power'), this.bank.loadGroup('traffic'), this.bank.loadGroup('movement'), this.bank.loadGroup('combat')]);
+    await Promise.all([this.bank.loadGroup('boot'), this.bank.loadGroup('power'), this.bank.loadGroup('traffic'), this.bank.loadGroup('movement'), this.bank.loadGroup('combat'), this.bank.loadGroup('district')]);
     this.ambience = new Ambience(this.env, REGION, this.radio.system);
     this.footsteps = new Footsteps(this.env, this.ambience.subway.gratings);
     this.gunfire = new Gunfire(this.env, (db) => this.mixer.hdr(db));
+    if (this.gpBound) this.gunfire.bindGameplay(this.gpBound); // bound before load: combat events start now
     this.vendors.groundFn = heightAt; this.crowd.ground = heightAt;
     this.roomTone = new RoomTone(this.env, this.radio.system);
     this.ambience.start(); this.vehicles.start();
@@ -182,7 +192,7 @@ export class AudioSystem {
       this.canyonT = 0.1;
       const s = this.canyon.analyze(listener.position[0], listener.position[2]);
       const I = this.interior;
-      if (I.kind && I.blend > 0) this.mixer.setReverb(lerpReverb(this.canyon.toReverb(s), interiorReverb(I.kind, I.volume), I.blend), 0.15);
+      if (I.kind && I.blend > 0) this.mixer.setReverb(lerpReverb(this.canyon.toReverb(s), interiorReverb(this.roomTone?.reverbKind ?? I.kind, I.volume), I.blend), 0.15);
       else this.mixer.setReverb(this.canyon.toReverb(s), 0.5);
     }
     if ((this.preloadT -= dt) <= 0) { this.preloadT = 2; this.preload(); }
@@ -192,7 +202,7 @@ export class AudioSystem {
     this.radio.system.update(dt); lap('radio');
     this.ambience?.update(dt); lap('ambience');
     this.vehicles.update(dt); lap('vehicles');
-    this.footsteps?.update(dt, this.sim ? this.sim.peds : null); this.roomTone?.update(dt); this.vendors.update(dt); this.dispatch.update(); lap('footsteps');
+    this.footsteps?.update(dt, this.sim ? this.sim.peds : null); this.roomTone?.update(dt); this.vendors.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
     this.vm.update(listener, dt); lap('voices');
     const ms = performance.now() - t0;
     this.timing.updateMs = ms; this.timing.updateMaxMs = Math.max(this.timing.updateMaxMs, ms); this.timing.frames++; this.timing.sumMs += ms;
@@ -217,6 +227,7 @@ export class AudioSystem {
   setIgnoreSilentSwitch(on: boolean) { this.runtime.setIgnoreSilentSwitch(on); }
 
   setClock(minutesSinceMidnight: number, date?: string) {
+    this.dispatch?.clock(minutesSinceMidnight);
     const c = this.env?.clock; if (!c) return;
     c.minutes = ((minutesSinceMidnight % 1440) + 1440) % 1440; c.hour = c.minutes / 60;
     if (date) { c.date = date; c.weekday = weekday(date); }
@@ -247,7 +258,7 @@ export class AudioSystem {
    * Interior acoustics. `blend` (0..1) lets the engine fade through a doorway: 0 = still the street,
    * 1 = inside (default 1 when kind is set). `roomVolume` (m^3) scales the room's reverb.
    */
-  setInterior(kind: string | null, opts: { blend?: number; roomVolume?: number } = {}) {
+  setInterior(kind: string | null, opts: { blend?: number; roomVolume?: number; /** Interior content id (heroes have their own room tone). */ id?: string } = {}) {
     const env = this.env; if (!env) return;
     const blend = kind ? Math.max(0, Math.min(1, opts.blend ?? 1)) : 0;
     this.interior = { kind, blend, volume: opts.roomVolume };
@@ -256,7 +267,7 @@ export class AudioSystem {
     const a = outdoor ? 0 : blend;
     this.mixer.setExterior(a);
     this.vm.insideGain = 1 - 0.7 * a; this.vm.insideLp = 20000 * Math.pow(700 / 20000, a);
-    this.roomTone?.set(kind, blend);
+    this.roomTone?.set(kind, blend, opts.id ?? null);
     if (kind) void this.bank.loadGroup('interior');
     this.canyonT = 0; // re-blend the reverb now
   }
@@ -280,8 +291,10 @@ export class AudioSystem {
    * round of a burst). Returns what was scheduled (distance, delay, echoes) for debugging and tests.
    */
   gunshot(at: Vec3, tier: GunTier = 'service', opts: { indoors?: boolean; family?: string } = {}): ShotReport | null { return this.loaded && this.gunfire ? this.gunfire.shot(at, tier, opts) : null; }
+  /** A shot by gameplay's weapon id (what bindGameplay does on `shot`). */
+  weaponShot(at: Vec3, weapon: string, opts: { indoors?: boolean } = {}): ShotReport | null { return this.loaded && this.gunfire ? this.gunfire.weaponShot(at, weapon, opts) : null; }
   /** A round's flight (muzzle -> hit point): a whiz if it passes near the listener. */
-  bulletPass(from: Vec3, to: Vec3) { if (this.loaded) this.gunfire?.bulletPass(from, to); }
+  bulletPass(from: Vec3, to: Vec3, speed?: number) { if (this.loaded) this.gunfire?.bulletPass(from, to, speed); }
   /** Bullet hit by material ('brick', 'metal', 'car', 'wood', 'glass', 'dirt', 'concrete'). */
   bulletImpact(at: Vec3, material: Material = 'brick') { if (this.loaded) this.gunfire?.impact(at, material); }
   /** Weapon handling: 'pump' | 'dry' (empty / jam) | 'reload'. */
@@ -291,9 +304,27 @@ export class AudioSystem {
    * Police dispatch (world/dispatch.ts): bind gameplay's emitter (`radio`, `police`, `copKilled`, `reportFiled`)
    * and the scanner runs itself. `dispatchSay` queues a line directly. Subtitles arrive as on('dispatch').
    */
-  bindGameplay(gp: { on(type: string, cb: (e: any) => void): void }) { this.dispatch.bindGameplay(gp); }
+  bindGameplay(gp: { on(type: string, cb: (e: any) => void): void; bindAudioQuests?(fn: (id: string, state: 'discovered' | 'after') => void): void }) {
+    this.dispatch.bindGameplay(gp); this.gpBound = gp; if (this.gunfire) this.gunfire.bindGameplay(gp);
+    // Side-quest states for foreshadowing; gameplay replays the current states on bind, so a loaded save is right at once.
+    gp.bindAudioQuests?.((id, state) => this.questState(id, state));
+    // Gameplay's barks that carry a position: combat AI (barks.combat by context), vendors (their pool), anything with a pool.
+    gp.on('bark', (e: { bark?: string; context?: string; pool?: string; at?: Vec3 }) => {
+      if (!e?.at || !e.bark) return;
+      const pool = (e.pool ?? (e.context ? e.bark : COMBAT_CONTEXTS.has(e.bark) ? 'combat' : null))?.replace(/^barks\./, '');
+      const context = e.context ?? e.bark; if (!pool) return;
+      this.env.emit('bark', { pool, context, at: [e.at[0], (e.at[1] || heightAt(e.at[0], e.at[2])) + 1.6, e.at[2]] });
+    });
+  }
+  private gpBound: { on(type: string, cb: (e: any) => void): void } | null = null;
   dispatchSay(text: string, o: { voice?: 'central' | 'car'; urgent?: boolean; car?: number } = {}) { this.dispatch.say(text, o); }
   officerDown(at: [number, number]) { this.dispatch.officerDown(at); }
+  /** Side-quest state for environmental foreshadowing (content/foreshadow.json): 'before' (default), 'discovered', 'after'. */
+  questState(id: string, state: 'before' | 'discovered' | 'after') { this.foreshadow.questState(id, state); }
+  /** A runtime anchor for a foreshadow context (collections_marked: Calloway's parked car once gameplay/vehicles spawn it). */
+  foreshadowAnchor(context: string, at: (() => Vec3 | null) | null) { this.foreshadow.setAnchor(context, at); }
+  /** Heat tier 0-5 (gameplay's tierOf) if gameplay sends it explicitly; otherwise read from reportFiled. */
+  setHeat(tier: number) { this.dispatch.setHeat(tier); }
   /**
    * Spoken place name at x,z: the nearest intersection as dispatch says it ("West 31st and 8th"). Gameplay's
    * `policeSys.placeName` can use this so its radio text stays inside the rendered vocabulary.
@@ -317,7 +348,9 @@ export class AudioSystem {
    */
   foley(action: 'vault' | 'climb' | 'land' | 'roll' | 'ragdoll' | 'cloth' | 'fence', at: Vec3, intensity = 0.7) {
     const fam = action === 'fence' ? 'fence.rattle' : `foley.${action}`; const k = Math.max(0, Math.min(1, intensity));
-    this.oneShot(fam, { category: action === 'ragdoll' ? 'impact' : 'footstep', at, gain: 0.35 + 0.65 * k, rate: 1.06 - 0.12 * k, priority: 7 });
+    // The fence rattle is the whole panel shaking: louder than a step, but measured to sit ~7 dB over the loudest surface (footstep-check).
+    const trim = action === 'fence' ? 0.18 : action === 'climb' ? 0.5 : 1;
+    this.oneShot(fam, { category: action === 'ragdoll' ? 'impact' : 'footstep', at, gain: (0.35 + 0.65 * k) * trim, rate: 1.06 - 0.12 * k, priority: 7 });
   }
 
   /** Engine events out: 'lightning' {distance, delay, near} (flash the sky), 'radioSubtitle', 'bark'. */
@@ -336,6 +369,16 @@ export class AudioSystem {
       case 'siren': this.ambience?.triggerSiren(); return;
       case 'thunder': { const near = (params.near ?? 0) > 0.5; void this.bank.loadGroup('rain').then(() => this.oneShot(near ? 'thunder.near' : 'thunder.far', { category: 'weather', gain: near ? 0.42 : 0.28 })); return; }
       case 'footstep': this.footstep({ position: at ?? this.vm.listener.position, intensity: params.intensity }); return;
+      // Elevators (engine Elevators.ts): 'elevator.doors' with { gate: 1 } is the Corwin's brass scissor gate.
+      case 'elevator.doors': {
+        // The engine's ride (Elevators.ts): doors close for 0.9 s, the screen fades, the player is moved, then 'ding'.
+        // Audio starts the hoist hum as the doors meet and stops it on the ding (the engine needs no extra call).
+        if (params.gate) this.oneShot('elevator.gate', { at, category: 'emitter', priority: 6 }); else if (!this.oneShot('elevator.doors', { at, category: 'emitter', priority: 6 })) void this.bank.loadGroup('interior');
+        this.elevRide?.stop(); const ride = this.elevRide = { stop: () => {} };
+        setTimeoutAudio(this.env, 0.8, () => { if (this.elevRide === ride) this.elevRide = this.loop('elevator.ride', undefined, 0.7, 'bed'); });
+        return;
+      }
+      case 'elevator.ding': this.elevRide?.stop(); this.elevRide = null; break;
     }
     if (!this.oneShot(event, { at, gain: params.gain, rate: params.rate })) {
       const g = Object.entries(GROUPS).find(([, f]) => f.includes(event))?.[0];
@@ -344,14 +387,30 @@ export class AudioSystem {
     }
   }
   private warned = new Set<string>();
+  /** The elevator ride hum while the car moves (non-positional: the player is moved during the ride). */
+  private elevRide: { stop(): void } | null = null;
 
   private oneShot(family: string, o: OneShotOpts = {}) {
     const buf = this.bank.get(family);
     if (!buf) { const g = Object.entries(GROUPS).find(([, f]) => f.includes(family))?.[0]; if (g) void this.bank.loadGroup(g); return null; }
     const rate = o.rate ?? 1; const cat = o.category ?? (family.startsWith('ui.') ? 'ui' : 'impact');
     const bus = o.bus ?? (cat === 'ui' ? 'ui' : AMBIENT_CATS.has(cat) ? 'ambience' : 'sfx');
-    return this.vm.play({ name: family, bus, category: cat, priority: o.priority ?? (cat === 'ui' ? 10 : 5), gain: (o.gain ?? 1) * this.bank.gainOf(family), at: o.at, vel: o.vel, doppler: o.doppler, occlude: o.occlude ?? !!o.at, wet: o.wet, delay: o.delay,
+    return this.vm.play({ name: family, bus, category: cat, priority: o.priority ?? (cat === 'ui' ? 10 : 5), gain: (o.gain ?? 1) * this.bank.gainOf(family), at: o.at, vel: o.vel, doppler: o.doppler, occlude: o.occlude ?? !!o.at, wet: o.wet, delay: o.delay, room: o.room,
       duration: buf.duration / rate, resumable: true, pinned: cat === 'ui', build: (ctx) => bufferSource(ctx, buf, { rate }) });
+  }
+
+  /**
+   * A looping sound you start and stop (e.g. 'elevator.ride' for the 1-4 s of travel). Returns a handle; stop() fades it.
+   * The family's group loads on first use, so the first call may start a beat late.
+   */
+  loop(family: string, at?: Vec3, gain = 1, category: Category = at ? 'emitter' : 'bed'): { stop(): void } {
+    let v: ReturnType<VoiceManager['play']> | null = null, stopped = false;
+    const start = () => {
+      if (stopped) return; const buf = this.bank.get(family); if (!buf) return;
+      v = this.vm.play({ name: family, bus: 'sfx', category, priority: 6, gain: gain * this.bank.gainOf(family), at, occlude: !!at, loop: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
+    };
+    if (this.bank.has(family)) start(); else { const g = Object.entries(GROUPS).find(([, f]) => f.includes(family))?.[0]; if (g) void this.bank.loadGroup(g).then(start); }
+    return { stop: () => { stopped = true; v?.stop(0.25); } };
   }
 
   /** Schedule a callback in audio time (pauses with the context). */
@@ -363,7 +422,7 @@ export class AudioSystem {
   get stats() {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 },
-      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, vehicles: this.vehicles?.stats, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
+      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
       dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };
@@ -372,7 +431,7 @@ export class AudioSystem {
   get context() { return this.runtime.ctx; }
   get listenerState() { return this.vm.listener; }
   get canyonRays() { return this.canyon.lastRays; }
-  get debug() { return { geo: this.geo, ambience: this.ambience, vm: this.vm, mixer: this.mixer, env: this.env, bank: this.bank }; }
+  get debug() { return { geo: this.geo, ambience: this.ambience, vm: this.vm, mixer: this.mixer, env: this.env, bank: this.bank, gunfire: this.gunfire }; }
 
   /** Release every node and listener. After this the instance is dead. */
   dispose(closeContext = true) {

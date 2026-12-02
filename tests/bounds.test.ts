@@ -44,3 +44,18 @@ test('inwardDirection points into the union', () => {
     assert.ok(edgeDistance(x + dx * 5, z + dz * 5) > edgeDistance(x, z), `${x},${z} → ${dx},${dz}`);
   }
 });
+
+test('edgeDistance fast path agrees with the outline walk everywhere', async () => {
+  const { PLAYABLE_OUTLINE } = await import('../src/shared/bounds');
+  const slow = (x: number, z: number) => {
+    let best = Infinity; const n = PLAYABLE_OUTLINE.length;
+    for (let k = 0; k < n; k++) { const [ax, az] = PLAYABLE_OUTLINE[k], [cx, cz] = PLAYABLE_OUTLINE[(k + 1) % n]; const ex = cx - ax, ez = cz - az, L2 = ex * ex + ez * ez; const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L2)); best = Math.min(best, Math.hypot(x - ax - ex * t, z - az - ez * t)); }
+    return inPlayable(x, z) ? best : -best;
+  };
+  let worst = 0;
+  for (let x = -1400; x <= 600; x += 7.3) for (let z = -1900; z <= 200; z += 7.7) worst = Math.max(worst, Math.abs(edgeDistance(x, z) - slow(x, z)));
+  assert.ok(worst < 1e-9, `max difference ${worst}`);
+  const t0 = performance.now(); let acc = 0;
+  for (let i = 0; i < 200000; i++) acc += edgeDistance(-600 + (i % 500), -800 + (i % 700));
+  console.log(`edgeDistance core points: ${((performance.now() - t0) / 200).toFixed(3)} µs/call (${acc > 0})`);
+});

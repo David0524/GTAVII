@@ -13,12 +13,12 @@ import { texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalVi
 import { SkinNodeMaterial } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
-import { hairMaterial } from '../render/materials';
+import { hairMaterial, hairStrands } from '../render/materials';
 import { JOINT_INDEX as JI } from '../rig';
 import type { Appearance } from '../body/appearance';
 
 export interface HeadTag { sex: 0 | 1; age: [number, number]; anc: [number, number, number]; hair: 'short' | 'long' | 'curly' | 'bald' | 'tied' }
-export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[] }
+export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[]; /** lighter LOD of another head: textures are that head's */ tex?: string; lodOf?: string }
 export interface HeadAsset {
   id: string;
   meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { browZ: number; hx: number; zmin: number; zmax: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
@@ -46,7 +46,7 @@ export class HeadLibrary {
   lead(name: string) { return this.index.find((h) => h.lead === name) ?? null; }
   load(id: string): Promise<HeadAsset> {
     let p = this.cache.get(id);
-    if (!p) { p = loadHead(this.base, id, this.ktx2 ? (this.index.find((h) => h.id === id)?.ktx2 ?? []) : [], this.ktx2); this.cache.set(id, p); }
+    if (!p) { const e = this.index.find((h) => h.id === id); p = loadHead(this.base, id, this.ktx2 ? (e?.ktx2 ?? []) : [], this.ktx2, e?.tex); this.cache.set(id, p); }
     return p;
   }
   /**
@@ -64,6 +64,9 @@ export class HeadLibrary {
     for (const h of this.pool) {
       const t = h.tag!;
       if (t.sex !== sex || exclude.has(h.id)) continue;
+      // heads with their own scalp hair (ICT pool) grow shells: close crops, afros, bald only, and
+      // only the hair their weights were baked for (a 'bald' head holds a fringe, an afro head a full scalp)
+      if (h.ownHair && (!SHELL_STYLES.has(app.hair.style) || hairCat(app.hair.style) !== t.hair)) continue;
       const ageGap = app.age < t.age[0] ? t.age[0] - app.age : app.age > t.age[1] ? app.age - t.age[1] : 0;
       const ancGap = Math.abs(anc[0] - t.anc[0]) + Math.abs(anc[1] - t.anc[1]) + Math.abs(anc[2] - t.anc[2]);
       const hl = h.skinRGB.map(toLin);
@@ -81,6 +84,8 @@ export class HeadLibrary {
   }
 }
 
+/** hairstyles the scalp-shell hair (scalpHair.ts) can show */
+export const SHELL_STYLES = new Set(['afro', 'afroShort', 'buzz', 'bald']);
 const hexRGB = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 /** CIE76 distance between two linear-sRGB colours (0..1). */
 function labDist(a: number[], b: number[]) {
@@ -100,13 +105,42 @@ function hairCat(style: string): HeadTag['hair'] {
   return 'short';
 }
 
-async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: { loadAsync(url: string): Promise<THREE.Texture> } | null = null): Promise<HeadAsset> {
+const topoCache = new Map<string, Promise<Map<string, ArrayBufferView>>>();
+function sharedTopo(base: string, id: string) {
+  let p = topoCache.get(base + id);
+  if (!p) { p = fetch(`${base}${id}.bin`).then((r) => r.arrayBuffer()).then((b) => readContainer(b).blobs); topoCache.set(base + id, p); }
+  return p;
+}
+/**
+ * Vertex normals from quantised positions: area-weighted face normals, averaged over every vertex at
+ * the same position (UV seams split vertices; their normals must agree or the seam shows).
+ */
+function seamNormals(qp: Uint16Array, idx: ArrayLike<number>, ext: number[]) {
+  const n = qp.length / 3, acc = new Float64Array(n * 3);
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    // positions are quantised per axis over the bbox: scale back to metres' proportions
+    const e1 = [(qp[b] - qp[a]) * ext[0], (qp[b + 1] - qp[a + 1]) * ext[1], (qp[b + 2] - qp[a + 2]) * ext[2]], e2 = [(qp[c] - qp[a]) * ext[0], (qp[c + 1] - qp[a + 1]) * ext[1], (qp[c + 2] - qp[a + 2]) * ext[2]];
+    const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    for (const v of [a, b, c]) for (let k = 0; k < 3; k++) acc[v + k] += cr[k];
+  }
+  const key = (v: number) => (qp[v * 3] * 65536 + qp[v * 3 + 1]) * 65536 + qp[v * 3 + 2];
+  const sum = new Map<number, [number, number, number]>();
+  for (let v = 0; v < n; v++) { const k = key(v), s = sum.get(k); if (s) { s[0] += acc[v * 3]; s[1] += acc[v * 3 + 1]; s[2] += acc[v * 3 + 2]; } else sum.set(k, [acc[v * 3], acc[v * 3 + 1], acc[v * 3 + 2]]); }
+  const out = new Int8Array(n * 3);
+  for (let v = 0; v < n; v++) { const s = sum.get(key(v))!, l = Math.hypot(s[0], s[1], s[2]) || 1; for (let k = 0; k < 3; k++) out[v * 3 + k] = Math.round((s[k] / l) * 127); }
+  return out;
+}
+
+async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, tex = id): Promise<HeadAsset> {
   const buf = await (await fetch(`${base}${id}.bin`)).arrayBuffer();
   await formatReady();
   const c = readContainer(buf);
   const meta = c.meta;
-  const B = (k: string) => c.blobs.get(k) as any;
-  const qp = B('pos') as Uint16Array, qn = B('nrm') as Int8Array, quv = B('uv') as Uint16Array, qsj = B('sj') as Uint8Array, qsw = B('sw') as Uint8Array, kd = B('kind') as Uint8Array;
+  // pool heads (ICT): uv, kind and index live in a shared topology file, fetched once
+  const sh = meta.shared ? await sharedTopo(base, meta.shared) : null;
+  const B = (k: string) => (c.blobs.get(k) ?? sh?.get(k)) as any;
+  const qp = B('pos') as Uint16Array, qn = (B('nrm') as Int8Array | undefined) ?? seamNormals(qp, B('idx'), meta.bbox.min.map((m: number, i: number) => meta.bbox.max[i] - m)), quv = B('uv') as Uint16Array, qsj = B('sj') as Uint8Array, qsw = B('sw') as Uint8Array, kd = B('kind') as Uint8Array;
   const n = qp.length / 3, mn = meta.bbox.min, mx = meta.bbox.max;
   const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), uvs = new Float32Array(n * 2), sj = new Uint16Array(n * 4), sw = new Float32Array(n * 4), kind = new Float32Array(n);
   for (let v = 0; v < n; v++) {
@@ -126,7 +160,7 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
     }
     const t = await tl.loadAsync(`${base}${f}`); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t;
   };
-  const [color, normal, opacity] = await Promise.all([load(`${id}_c.webp`, true), load(`${id}_n.webp`, false), meta.cardIdx > 0 ? load(`${id}_o.webp`, true) : Promise.resolve(null)]);
+  const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true) : Promise.resolve(null)]);
   meta.face = faceOf(pos, kind, meta.landmarks);
   if (!meta.neckRing) meta.neckRing = neckRingOf(meta.landmarks.Neck, pos, kind, B('idx'), meta.skinIdx);
   return { id, meta, pos, nrm, uv: uvs, sj, sw, kind, idx: B('idx'), color, normal, opacity, bytes: buf.byteLength, hair: c.blobs.get('hair') as Uint8Array | undefined, brow: c.blobs.get('brow') as Uint8Array | undefined };
@@ -252,6 +286,8 @@ export interface HeadMeshOpts {
   lift: number; tint?: [number, number, number]; neck?: ReturnType<typeof neckProfile>;
   /** Body skin tone (hex): the neck's bottom fades into it, so the painted neck shading doesn't ring. */
   bodyTone?: string;
+  /** Pull our hair this much further in (m) when conforming it to the head: pomaded styles lie tight. */
+  hairTight?: number;
   /** Drop the head's own hair/lash cards (our strand cards are drawn instead). */
   noCards?: boolean;
 }
@@ -264,7 +300,9 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
     let p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]);
     // neck stitch: the bottom 25 mm of the head's neck blends onto our neck surface
     if (o.neck && !h.kind[v]) {
-      const rb = fit.ringY(p[0], p[2]), w = sm(rb + 0.025, rb, p[1]);
+      // band: 25 mm (ICT heads: 35 mm, matching assemble's lower trim of our neck, headBand)
+      const band = (h.meta as { packed?: boolean }).packed ? 0.035 : 0.025;
+      const rb = fit.ringY(p[0], p[2]), w = sm(rb + band, rb, p[1]);
       if (w > 0) {
         const { r, cx, cz } = o.neck(p[0], p[1], p[2]);
         if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const tr = d + (r + 0.002 - d) * w; p = [cx + (dx / d) * tr, p[1], cz + (dz / d) * tr]; }
@@ -319,17 +357,25 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // at the seam itself the body colour wins outright (luminance too), so the edge disappears
   const seamC = mix(neckC, neckV, smoothstep(0.55, 1, attribute('hfade', 'float')));
   const cavity = packed ? to.g : float(1);
-  m.colorNode = isCard.select(to.rgb, mix(skinC.mul(cavity), seamC, fadeW));
-  m.skinWeightNode = isCard.select(float(0), packed ? to.b : float(1));
+  // hair painted onto a Rocketbox scalp (no ICT packing): texels much darker than the head's own
+  // measured skin colour. Lit as hair, not skin: rough, no subsurface, a fine strand break-up (the
+  // skin lobes made it a glossy moulded helmet with clumped highlights)
+  const sk = h.meta.skinRGB.map((c) => ((c / 255) <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4));
+  const skinLum = sk[0] * 0.3 + sk[1] * 0.6 + sk[2] * 0.1;
+  const hairM = packed ? float(0) : smoothstep(0.5, 0.28, dot(tc.rgb, vec3(0.3, 0.6, 0.1)).div(skinLum + 1e-4)).mul(isCard.select(float(0), float(1)));
+  const strands = texture(hairStrands(), uv().mul(vec2(70, 9))).r;
+  const hairC = tc.rgb.mul(tintU).mul(mix(float(0.78), float(1.12), strands));
+  m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(cavity), hairC, hairM), seamC, fadeW));
+  m.skinWeightNode = isCard.select(float(0), packed ? to.b : float(1).sub(hairM));
   m.opacityNode = isCard.select(h.opacity ? to.a : float(1), float(1));
   m.alphaTest = 0.4;
   m.alphaToCoverage = true;
   m.normalNode = isCard.select(normalView, normalMap(tn));
-  m.roughnessNode = isCard.select(float(0.65), packed ? to.r : float(0.5));
+  m.roughnessNode = isCard.select(float(0.65), packed ? to.r : mix(float(0.5), float(0.8), hairM));
   // warm transmission through ears and nose, like our own skin shader; none on the cards
   // scaled by the skin's own colour, so darker skin doesn't glow orange
   m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(vec3(1.1, 0.45, 0.3)));
-  m.thicknessScaleNode = isCard.select(float(0), float(0.5));
+  m.thicknessScaleNode = isCard.select(float(0), float(0.5).mul(float(1).sub(hairM)));
   m.thicknessPowerNode = float(3); m.thicknessDistortionNode = float(0.15);
   return m;
 }
@@ -344,12 +390,93 @@ export function tintFor(h: HeadAsset | HeadIndexEntry, targetHex: string): [numb
  * Leads keep our strand-card hair: their head and hair share one draw (2 draws per character).
  * The head's vertices join the hair geometry tagged sub 5 (m1.y) with the fade in m0.x.
  */
+/**
+ * Our hair is grown on our own skull; the substituted head's scalp is narrower or wider. Move each
+ * hair vertex radially (from the head centre) by the difference between the two scalps in its
+ * direction: ours from the innermost hair (the roots lie on our scalp), theirs from the head's own
+ * skin, both binned by direction (24 x 14 over the upper head) and smoothed.
+ */
+function conformHair(pos: Float32Array, hn: number, P: Float32Array, h: HeadAsset, fit: ReturnType<typeof fitHead>, lift: number, tight = 0): { pos: Float32Array; cov: Float32Array } {
+  const lm = h.meta.landmarks.Head, c0 = fit.map(lm[0], lm[1], lm[2]), c = [c0[0], c0[1] + lift - 0.02, c0[2]];
+  const NA = 24, NE = 14, E0 = -0.75, E1 = Math.PI / 2;
+  const bin = (x: number, y: number, z: number) => {
+    const dx = x - c[0], dy = y - c[1], dz = z - c[2], r = Math.hypot(dx, dy, dz) || 1;
+    const el = Math.asin(dy / r); if (el < E0) return { b: -1, r };
+    const a = Math.floor(((Math.atan2(dx, dz) + Math.PI) / (2 * Math.PI)) * NA) % NA, e = Math.min(NE - 1, Math.floor(((el - E0) / (E1 - E0)) * NE));
+    return { b: e * NA + a, r };
+  };
+  const ours = new Float32Array(NA * NE).fill(Infinity), theirs = new Float32Array(NA * NE).fill(0);
+  for (let v = 0; v < hn; v++) { const { b, r } = bin(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); if (b >= 0) ours[b] = Math.min(ours[b], r); }
+  // theirs: a high percentile, not the max (the ears sit in the side bins and would push the hair out)
+  const lists: number[][] = Array.from({ length: NA * NE }, () => []);
+  for (let v = 0; v < P.length / 3; v++) { if (h.kind[v]) continue; const { b, r } = bin(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); if (b >= 0) lists[b].push(r); }
+  lists.forEach((l, i) => { if (l.length) { l.sort((x, y) => x - y); theirs[i] = l[Math.min(l.length - 1, Math.floor(l.length * 0.7))]; } });
+  // delta per bin (where both are known), filled and smoothed over neighbours
+  let d = new Float32Array(NA * NE), known = new Uint8Array(NA * NE);
+  for (let i = 0; i < NA * NE; i++) if (Number.isFinite(ours[i]) && theirs[i] > 0) { d[i] = theirs[i] - (ours[i] - 0.0015) - tight; known[i] = 1; }
+  for (let it = 0; it < 12; it++) {
+    const nd = new Float32Array(d), nk = new Uint8Array(known);
+    for (let e = 0; e < NE; e++) for (let a = 0; a < NA; a++) {
+      const i = e * NA + a; let s = 0, w = 0;
+      for (const [de, da] of [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0]]) { const ee = e + de; if (ee < 0 || ee >= NE) continue; const j = ee * NA + ((a + da + NA) % NA); if (known[j]) { s += d[j] * (de || da ? 1 : 2); w += de || da ? 1 : 2; } }
+      if (w) { nd[i] = s / w; nk[i] = 1; }
+    }
+    d = nd; known = nk;
+  }
+  { // test metrics (scene=rocketbox report.conform)
+    const ks = [...Array(NA * NE).keys()].filter((i) => Number.isFinite(ours[i]) && theirs[i] > 0);
+    const m = (f: (i: number) => number) => +(ks.reduce((t, i) => t + f(i), 0) / (ks.length || 1)).toFixed(4);
+    ((globalThis as any).__conform ??= []).push({ bins: ks.length, ours: m((i) => ours[i]), theirs: m((i) => theirs[i]), d: m((i) => d[i]) });
+  }
+  const out = Float32Array.from(pos);
+  for (let v = 0; v < hn; v++) {
+    const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+    const dx = x - c[0], dy = y - c[1], dz = z - c[2], r = Math.hypot(dx, dy, dz) || 1;
+    // bilinear over the bins (no steps between neighbouring bins); below the head's range: the edge row
+    const fa = ((Math.atan2(dx, dz) + Math.PI) / (2 * Math.PI)) * NA - 0.5, fe = Math.max(0, Math.min(NE - 1, ((Math.asin(dy / r) - E0) / (E1 - E0)) * NE - 0.5));
+    const a0 = Math.floor(fa), e0 = Math.min(NE - 2, Math.floor(fe)), ta = fa - a0, te = Math.min(1, fe - e0);
+    const at = (e: number, a: number) => { const i = e * NA + ((a % NA) + NA) % NA; return known[i] ? d[i] : 0; };
+    const dd = (at(e0, a0) * (1 - ta) + at(e0, a0 + 1) * ta) * (1 - te) + (at(e0 + 1, a0) * (1 - ta) + at(e0 + 1, a0 + 1) * ta) * te;
+    const k = (r + dd) / r;
+    out[v * 3] = c[0] + (x - c[0]) * k; out[v * 3 + 1] = c[1] + (y - c[1]) * k; out[v * 3 + 2] = c[2] + (z - c[2]) * k;
+  }
+  // scalp coverage on the head (painted hair base under the cards, so no skin shows between them):
+  // bins that hold hair roots, blurred once (a soft hairline), outer scalp surface only
+  let g = new Float32Array(NA * NE); for (let i = 0; i < NA * NE; i++) g[i] = Number.isFinite(ours[i]) ? 1 : 0;
+  { const gb = new Float32Array(NA * NE); for (let e = 0; e < NE; e++) for (let a = 0; a < NA; a++) { let t = 0, w = 0; for (const [de, da] of [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0]]) { const ee = e + de; if (ee < 0 || ee >= NE) continue; const wt = de || da ? 1 : 2; t += g[ee * NA + ((a + da + NA) % NA)] * wt; w += wt; } gb[e * NA + a] = t / w; } g = gb; }
+  const le = h.meta.landmarks.LEye, re = h.meta.landmarks.REye, eyeY = (fit.map(le[0], le[1], le[2])[1] + fit.map(re[0], re[1], re[2])[1]) / 2 + lift;
+  const cov = new Float32Array(P.length / 3);
+  for (let v = 0; v < cov.length; v++) {
+    if (h.kind[v]) continue;
+    const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2], dx = x - c[0], dy = y - c[1], dz = z - c[2], r = Math.hypot(dx, dy, dz) || 1;
+    const el = Math.asin(dy / r); if (el < E0) continue;
+    const fa = ((Math.atan2(dx, dz) + Math.PI) / (2 * Math.PI)) * NA - 0.5, fe = Math.max(0, Math.min(NE - 1, ((el - E0) / (E1 - E0)) * NE - 0.5));
+    const a0 = Math.floor(fa), e0 = Math.min(NE - 2, Math.floor(fe)), ta = fa - a0, te = Math.min(1, fe - e0);
+    const at = (e: number, a: number) => g[e * NA + ((a % NA) + NA) % NA];
+    const gv = (at(e0, a0) * (1 - ta) + at(e0, a0 + 1) * ta) * (1 - te) + (at(e0 + 1, a0) * (1 - ta) + at(e0 + 1, a0 + 1) * ta) * te;
+    const b = bin(x, y, z).b, th = b >= 0 ? theirs[b] : 0;
+    const outer = th > 0 ? Math.min(1, Math.max(0, (r - th * 0.9) / (th * 0.08))) : 0;
+    // hairline from the head's own eye line: ~6.5 cm above the eyes at the front, 2 cm at the sides,
+    // 5 cm below at the nape (blended by azimuth), soft over ~2 cm
+    const az = Math.abs(Math.atan2(dx, dz)), fr = Math.min(1, Math.max(0, (1.6 - az) / 0.7)), bk = Math.min(1, Math.max(0, (az - 1.6) / 0.8));
+    const line = eyeY + 0.02 + fr * 0.045 - bk * 0.07;
+    const above = Math.min(1, Math.max(0, (y - line + 0.006) / 0.02));
+    cov[v] = Math.min(1, Math.max(0, (gv - 0.35) / 0.4)) * outer * above;
+  }
+  return { pos: out, cov };
+}
+
 export function headWithHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, hair: GeoArrays, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, o: HeadMeshOpts) {
   const tmp = headMesh(h, fit, skeleton, bindMatrix, { ...o, noCards: true });
   const hg = tmp.geometry;
   const P = hg.attributes.position.array as Float32Array, N = hg.attributes.normal.array as Float32Array, U = hg.attributes.uv.array as Float32Array;
   const F = hg.attributes.hfade.array as Float32Array, idx = hg.index!.array;
   const n = P.length / 3, hn = hair.vertexCount;
+  const conf = conformHair(hair.position as Float32Array, hn, P, h, fit, o.lift, o.hairTight ?? 0);
+  hair = { ...hair, position: conf.pos };
+  // the hair's own base colour and grey amount, for the painted scalp under it
+  const avg = (a: ArrayLike<number>, k: number, c: number) => { let t = 0; for (let v = 0; v < hn; v++) t += a[v * k + c]; return t / Math.max(1, hn); };
+  const hairCA = [0, 1, 2].map((c) => avg(hair.cA, 3, c)), hairGrey = avg(hair.m1, 4, 2);
   const cat = (a: ArrayLike<number>, k: number, extra: (v: number, c: number) => number, Ctor: any = Float32Array) => { const out = new Ctor((hn + n) * k); out.set(a as any); for (let v = 0; v < n; v++) for (let c = 0; c < k; c++) out[(hn + v) * k + c] = extra(v, c); return out; };
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(cat(hair.position, 3, (v, c) => P[v * 3 + c]), 3));
@@ -357,16 +484,16 @@ export function headWithHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, 
   geo.setAttribute('uv', new THREE.BufferAttribute(cat(hair.uv, 2, (v, c) => U[v * 2 + c]), 2));
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(cat(hair.skinIndex, 4, (v, c) => h.sj[v * 4 + c], Uint16Array), 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(cat(hair.skinWeight, 4, (v, c) => h.sw[v * 4 + c]), 4));
-  geo.setAttribute('cA', new THREE.BufferAttribute(cat(hair.cA, 3, () => 0), 3));
+  geo.setAttribute('cA', new THREE.BufferAttribute(cat(hair.cA, 3, (_v, c) => hairCA[c]), 3));
   geo.setAttribute('cB', new THREE.BufferAttribute(cat(hair.cB, 3, () => 0), 3));
-  geo.setAttribute('m0', new THREE.BufferAttribute(cat(hair.m0, 4, (v, c) => (c === 0 ? F[v] : 1)), 4));
-  geo.setAttribute('m1', new THREE.BufferAttribute(cat(hair.m1, 4, (_v, c) => (c === 0 ? 7 : c === 1 ? 5 : 0)), 4));
+  geo.setAttribute('m0', new THREE.BufferAttribute(cat(hair.m0, 4, (v, c) => (c === 0 ? F[v] : c === 2 ? conf.cov[v] : 1)), 4));
+  geo.setAttribute('m1', new THREE.BufferAttribute(cat(hair.m1, 4, (_v, c) => (c === 0 ? 7 : c === 1 ? 5 : c === 2 ? hairGrey : 0)), 4));
   const I = new Uint32Array(hair.index.length + idx.length); I.set(hair.index); for (let i = 0; i < idx.length; i++) I[hair.index.length + i] = idx[i] + hn;
   geo.setIndex(new THREE.BufferAttribute(I, 1));
   geo.computeBoundingSphere();
   tmp.geometry.dispose();
   const bt = o.bodyTone ? hexRGB(o.bodyTone).map(toLin) as [number, number, number] : null;
-  const m = new THREE.SkinnedMesh(geo, hairMaterial({ color: h.color, normal: h.normal, tint: o.tint ?? [1, 1, 1], bodyLin: bt }));
+  const m = new THREE.SkinnedMesh(geo, hairMaterial({ color: h.color, normal: h.normal, tint: o.tint ?? [1, 1, 1], bodyLin: bt, pomade: (o.hairTight ?? 0) > 0 }));
   m.bind(skeleton, bindMatrix);
   m.frustumCulled = false; m.castShadow = true;
   return m;

@@ -12,8 +12,12 @@ import { speakerName } from '../cinematics/content';
 import { readingTime } from '../cinematics/Timeline';
 import type { Emitter, UiEvents } from '../shared/uiEvents';
 import { heightAt } from '../shared/terrain';
+import { stealthFromObjective, interiorWatcher, type WatcherSpec } from '../gameplay/stealth/stealth';
 
 const missionFiles = import.meta.glob('/content/missions/*.json', { eager: true, import: 'default' }) as Record<string, MissionDef>;
+// side pieces (content/side): mission-shaped with a `start` block (narrative 58feb7ca); `start.type: 'system'` pieces
+// are begun by gameplay's activities, not here; side_content.json is an index
+const sideFiles = import.meta.glob(['/content/side/*.json', '!/content/side/side_content.json'], { eager: true, import: 'default' }) as Record<string, MissionDef>;
 const placesFile = import.meta.glob('/content/places.json', { eager: true, import: 'default' }) as Record<string, { places: PlaceRec[] }>;
 const interiorsFile = import.meta.glob('/content/interiors.json', { eager: true, import: 'default' }) as Record<string, { interiors: { id: string; address: string; kind?: string }[] }>;
 const dialogueFiles = import.meta.glob('/content/dialogue/*.json', { import: 'default' }) as Record<string, () => Promise<{ lines: DialogueLine[] }>>;
@@ -28,7 +32,12 @@ export interface MissionGlueDeps {
   addMoney: (cents: number) => void;
   waitTo: (hhmm: string) => void;
   audioPlay?: (script: string, lineId: string) => Promise<void> | undefined;
-  gameplay: () => { missionBegin(id: string): void; missionLines(): { label: string; value: string }[] } | null;
+  gameplay: () => {
+    missionBegin(id: string): void; missionLines(): { label: string; value: string }[];
+    questState?(id: string, s: 'discovered' | 'after'): void; beginStealth?(o: unknown): void; endStealth?(): void;
+  } | null;
+  /** interiors' stealth markup for the interior the player is in (world space), or null */
+  interiorStealth?: () => Parameters<typeof interiorWatcher>[0];
   /** sim handOff: a cast character as the player's companion; returns a release */
   companion?: (castId: string) => (() => void) | null;
   /** spawn a cast character standing at x,z facing the street; returns a remover */
@@ -39,7 +48,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
   const places = (Object.values(placesFile)[0]?.places ?? []);
   const placeRecs = new Map(places.map((p) => [p.id, p]));
   const P = new Places(d.streets, placeRecs, new Map(d.heroes.map((h) => [h.id, h])));
-  const missions = new Map(Object.values(missionFiles).map((m) => [m.id, m]));
+  const missions = new Map([...Object.values(missionFiles), ...Object.values(sideFiles).filter((m) => m?.id && Array.isArray(m.objectives) && m.start && (m.start.type as string) !== 'system')].map((m) => [m.id, m]));
   const interiors = Object.values(interiorsFile)[0]?.interiors ?? [];
   const host: MissionHost = {
     player: d.player, clock: d.clock, state: d.state,
@@ -61,6 +70,26 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     missionLines: () => d.gameplay()?.missionLines() ?? [],
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
     placeGiver: d.spawnCast ? (castId, x, z) => d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {}) : undefined,
+    questState: (id, st) => d.gameplay()?.questState?.(id, st),
+    // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
+    stealthBegin: (o, zone) => {
+      const g = d.gameplay(); if (!g?.beginStealth) return;
+      const marks = d.interiorStealth?.() ?? null;
+      const watcher = (name: string): WatcherSpec | null => interiorWatcher(marks, name) ?? (() => { const w = P.resolve(name); return w ? { id: name, at: [w.x, w.z] as [number, number], yaw: 0 } : null; })();
+      g.beginStealth(stealthFromObjective(o as never, watcher, zone));
+    },
+    stealthEnd: () => d.gameplay()?.endStealth?.(),
+    // retry (gameplay request 20): gameplay owns when a save is safe; the runtime just reports
+    checkpoint: () => (d.gameplay() as unknown as { checkpoint?(): void } | null)?.checkpoint?.(),
+    clearCheckpoint: () => (d.gameplay() as unknown as { clearCheckpoint?(): void } | null)?.clearCheckpoint?.(),
+    midCheckpoint: (o, t) => {
+      const g = d.gameplay() as unknown as { midCheckpoint?(o: unknown, t: number, pose: unknown): void; heat?(): { level?: number }; hud?(): { hp: number; maxHp: number } | null } | null;
+      if (!g?.midCheckpoint) return;
+      const p = d.player(), h = g.hud?.();
+      g.midCheckpoint(o, t, { player: { x: p.x, z: p.z, vehicle: p.inCar ? 'car' : null }, target: null, heat: 0, hpFrac: h ? h.hp / h.maxHp : 1 });
+    },
+    heard: (k) => (d.gameplay() as unknown as { dialogueHeard?(k: string): void } | null)?.dialogueHeard?.(k),
+    skip: (k) => !!(d.gameplay() as unknown as { skipDialogue?(k: string): boolean } | null)?.skipDialogue?.(k),
   };
   const rt = new MissionRuntime(host, P, missions, interiors, placeRecs);
   if (P.misses.length) console.warn('[missions] unresolved places', P.misses);

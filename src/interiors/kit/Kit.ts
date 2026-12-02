@@ -3,8 +3,8 @@
  * markers in the interior's local frame (x along frontage, z inward, y up). Runs in a worker; no
  * three.js. Everything is generated, nothing is shipped.
  */
-import { type Mat, M } from './materials';
-import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut } from '../spec';
+import { type Mat, M, tint } from './materials';
+import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, StealthOut } from '../spec';
 
 export type V3 = [number, number, number];
 
@@ -104,7 +104,27 @@ export class Kit {
   readonly movers: MoverOut[] = [];
   readonly art: ArtSlotOut[] = [];
   readonly traversal: TraversalMark[] = [];
+  readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };
+  /** haze density for BuiltInterior.haze (bars, boiler rooms, lofts with lint) */
+  haze = 0;
   readonly models: ModelOut[] = [];
+  /**
+   * Working elevator (engine src/engine/Elevators.ts, request 5): a mover with its cab mesh (local to the shaft centre,
+   * doors toward local -z rotated by yaw). Callers place an elevatorDoors prop at every stop and keep d/2 + 0.7 m in
+   * front of the shaft walkable (the arrival point).
+   */
+  elevator(id: string, x: number, z: number, stops: number[], o: { w?: number; d?: number; yaw?: number; labels?: string[]; panel?: Mat; deadWhen?: { all: string[]; none?: string[] }; deadStop?: number } = {}) {
+    const w = o.w ?? 1.5, d = o.d ?? 1.4, mb = new MeshB(), wall = o.panel ?? ({ c: [0.45, 0.32, 0.2], pat: 11, p: 0, wear: 0.3 } as Mat);
+    const h = 2.3;
+    mb.quad([-w / 2, 0, -d / 2], [w, 0, 0], [0, 0, d], [0, 1, 0], { c: [0.35, 0.3, 0.25], pat: 22, p: 0, wear: 0.4 } as Mat, 99);
+    mb.quad([-w / 2, h, d / 2], [w, 0, 0], [0, 0, -d], [0, -1, 0], { c: [0.8, 0.75, 0.6], pat: 0, p: 0, wear: 0.2 } as Mat, 99);
+    mb.quad([-w / 2, 0, d / 2], [w, 0, 0], [0, h, 0], [0, 0, -1], wall, 99);
+    mb.quad([-w / 2, 0, -d / 2], [0, 0, d], [0, h, 0], [1, 0, 0], wall, 99);
+    mb.quad([w / 2, 0, d / 2], [0, 0, -d], [0, h, 0], [-1, 0, 0], wall, 99);
+    mb.quad([w / 2 - 0.02, 1.0, -d / 2 + 0.15], [0, 0, 0.25], [0, 0.45, 0], [-1, 0, 0], { c: [0.7, 0.58, 0.32], pat: 13, p: 1, wear: 0.2 } as Mat, 99); // brass button panel
+    const mesh = mb.finish();
+    this.movers.push({ id: `${this.id}:${id}`, x, z, stops: stops.map((s) => s + this.oy), w, d, yaw: o.yaw ?? 0, labels: o.labels, deadWhen: o.deadWhen, deadStop: o.deadStop, mesh });
+  }
   /** Place a free prop model (CC0 GLB). Callers keep emitting the box version as the fallback/collision unless `replace`. */
   model(key: string, x: number, y: number, z: number, yaw: number, s?: number) { this.models.push({ key, x, y: y + this.oy, z, yaw, s, cell: this.cur }); }
   /** occluder boxes for baking shadows/AO (local AABBs) */
@@ -370,9 +390,11 @@ export class Kit {
 
   /** Rectangular room shell with inward-facing walls. `ops` per side: z0 (facade side), x1, z1, x0. */
   room(x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, m: { floor?: Mat | null; wall: Mat; ceiling?: Mat | null; wallZ0?: Mat; wallX1?: Mat; wallZ1?: Mat; wallX0?: Mat },
-    ops: { z0?: Opening[]; x1?: Opening[]; z1?: Opening[]; x0?: Opening[] } = {}, o: { collide?: boolean; skip?: ('z0' | 'x1' | 'z1' | 'x0')[] } = {}) {
-    if (m.floor) this.floor(x0, z0, x1, z1, y0, m.floor);
-    if (m.ceiling) this.ceiling(x0, z0, x1, z1, y1, m.ceiling);
+    ops: { z0?: Opening[]; x1?: Opening[]; z1?: Opening[]; x0?: Opening[] } = {}, o: { collide?: boolean; skip?: ('z0' | 'x1' | 'z1' | 'x0')[]; trim?: boolean; dado?: Mat } = {}) {
+    // floors and ceilings run 6 cm under the walls so wall/floor edges never open a hairline to the sky (light-leak seams)
+    const e = 0.06;
+    if (m.floor) this.floor(x0 - e, z0 - e, x1 + e, z1 + e, y0, m.floor);
+    if (m.ceiling) this.ceiling(x0 - e, z0 - e, x1 + e, z1 + e, y1, m.ceiling);
     // structural cues per grade: derelict debris and fallen plaster; kept/pristine crown moulding + picture rail
     if (this.grade === 0) {
       const n = Math.round(((x1 - x0) * (z1 - z0)) / 6);
@@ -396,6 +418,58 @@ export class Kit {
     if (!sk.includes('x1')) this.wall(x1, z0, x1, z1, y0, y1, m.wallX1 ?? m.wall, 1, ops.x1, { collide: col });
     if (!sk.includes('z1')) this.wall(x1, z1, x0, z1, y0, y1, m.wallZ1 ?? m.wall, 1, ops.z1, { collide: col });
     if (!sk.includes('x0')) this.wall(x0, z1, x0, z0, y0, y1, m.wallX0 ?? m.wall, 1, ops.x0, { collide: col });
+    // architecture layer (oversight: the rooms read as boxes because of the architecture): baseboards that stop at
+    // doorways, a grime band above them, door casings, a crown cove at every grade, a switch plate by the first door,
+    // an optional wainscot or tile dado with a chair rail. Off with o.trim = false (tiled transit rooms, roofs).
+    if (o.trim !== false && y1 - y0 > 2.2) {
+      const edges: [string, number, number, number, number, Opening[] | undefined, Mat][] = [
+        ['z0', x0, z0, x1, z0, ops.z0, m.wallZ0 ?? m.wall], ['x1', x1, z0, x1, z1, ops.x1, m.wallX1 ?? m.wall],
+        ['z1', x1, z1, x0, z1, ops.z1, m.wallZ1 ?? m.wall], ['x0', x0, z1, x0, z0, ops.x0, m.wallX0 ?? m.wall]];
+      let switched = false;
+      for (const [name, ax, az, bx, bz, op, wm] of edges) if (!sk.includes(name as 'z0')) switched = this.trimEdge(ax, az, bx, bz, y0, y1, op ?? [], wm, o.dado, !switched) || switched;
+    }
+  }
+  /** Trim one room edge (see room()). Returns true if it placed the switch plate. */
+  trimEdge(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, op: Opening[], wm: Mat, dado: Mat | undefined, wantSwitch: boolean): boolean {
+    const L = Math.hypot(bx - ax, bz - az); if (L < 0.4) return false;
+    const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx;              // inward normal (walls run counter-clockwise)
+    const g = this.grade, wood: Mat = g <= 1 ? tint(M.paintBrown, '#4a3a2a', { wear: 0.6 }) : g >= 3 ? M.woodDark : tint(M.woodDark, '#5a4230', { wear: 0.35 });
+    const P = (s: number, y: number, off: number): V3 => [ax + dx * s + nx * off, y, az + dz * s + nz * off];
+    const doors = op.filter((q) => q.y0 - 0 < 0.15).map((q) => [q.s0, q.s1, q.y1] as [number, number, number]).sort((a, b) => a[0] - b[0]);
+    // floor-level runs between doorways
+    const runs: [number, number][] = []; let s = 0;
+    for (const [d0, d1] of doors) { if (d0 - 0.08 > s) runs.push([s, d0 - 0.08]); s = Math.max(s, d1 + 0.08); }
+    if (L > s) runs.push([s, L]);
+    const dTop = dado ? 1.05 : 0;
+    const grime: Mat = { ...wm, c: [wm.c[0] * 0.8, wm.c[1] * 0.78, wm.c[2] * 0.74], wear: Math.min(1, (wm.wear ?? 0.3) + 0.4) } as Mat;   // scuffed lower band, darker (reads as the period two-tone)
+    for (const [r0, r1] of runs) {
+      const len = r1 - r0; if (len < 0.05) continue;
+      const bh = g >= 3 ? 0.18 : 0.13, t = 0.022;
+      this.m.quad(P(r0, y0, 0.006), [dx * len, 0, dz * len], [0, dado ? 0 : Math.min(0.5, y1 - y0 - 0.5), 0], [nx, 0, nz], grime, 99);   // scuffed band: the wall's own pattern at high wear
+      if (dado) {                                                                  // wainscot or tile dado, under any window sill
+        let w0 = r0; const cut = op.filter((q) => q.y0 >= 0.15 && q.y0 < dTop).map((q) => [q.s0, q.s1]).sort((a, b) => a[0] - b[0]);
+        const segs: [number, number][] = []; for (const [c0, c1] of cut) { if (c1 < r0 || c0 > r1) continue; if (c0 > w0) segs.push([w0, Math.min(c0, r1)]); w0 = Math.max(w0, c1); } if (r1 > w0) segs.push([w0, r1]);
+        for (const [q0, q1] of segs) { this.m.quad(P(q0, y0, 0.012), [dx * (q1 - q0), 0, dz * (q1 - q0)], [0, dTop, 0], [nx, 0, nz], dado, 99); this.m.quad(P(q0, y0 + dTop, 0.03), [dx * (q1 - q0), 0, dz * (q1 - q0)], [0, 0.045, 0], [nx, 0, nz], wood, 99); this.m.quad(P(q0, y0 + dTop + 0.045, 0.03), [dx * (q1 - q0), 0, dz * (q1 - q0)], [-nx * 0.018, 0, -nz * 0.018], [0, 1, 0], wood, 99); }
+      }
+      this.m.quad(P(r0, y0, t), [dx * len, 0, dz * len], [0, bh, 0], [nx, 0, nz], wood, 99);
+      this.m.quad(P(r0, y0 + bh, t), [dx * len, 0, dz * len], [-nx * t, 0, -nz * t], [0, 1, 0], wood, 99);
+    }
+    // door casings: two jambs and a head, 9 cm wide, proud of the wall
+    for (const [d0, d1, dh] of doors) {
+      const c = 0.09, t = 0.025, h = Math.min(dh, y1 - y0 - 0.05) - 0;
+      for (const [cs, cw] of [[d0 - c, c], [d1, c]] as [number, number][]) { if (cs < 0 || cs + cw > L) continue; this.m.quad(P(cs, y0, t), [dx * cw, 0, dz * cw], [0, h + c, 0], [nx, 0, nz], wood, 99); }
+      if (h + c < y1 - y0) this.m.quad(P(Math.max(0, d0 - c), y0 + h, t), [dx * (Math.min(L, d1 + c) - Math.max(0, d0 - c)), 0, dz * (Math.min(L, d1 + c) - Math.max(0, d0 - c))], [0, c, 0], [nx, 0, nz], wood, 99);
+    }
+    // crown cove at every grade (the kept/pristine moulding above stays for grade >= 3)
+    if (g < 3) { const cv = 0.07, cm: Mat = { ...wm, wear: Math.max(0, (wm.wear ?? 0.3) - 0.1) } as Mat; this.m.quad(P(0, y1 - cv, 0.004), [dx * L, 0, dz * L], [nx * cv, cv, nz * cv], [nx * 0.7, -0.7, nz * 0.7], cm, 99); }
+    // switch plate beside the first doorway (latch side), 1.2 m up
+    if (wantSwitch && doors.length) {
+      const [d0, d1] = doors[0], sp = d1 + 0.28 < L ? d1 + 0.22 : d0 - 0.3; if (sp < 0.05) return false;
+      this.m.quad(P(sp, y0 + 1.15, 0.03), [dx * 0.075, 0, dz * 0.075], [0, 0.12, 0], [nx, 0, nz], M.enamelCream, 99);
+      this.m.quad(P(sp + 0.03, y0 + 1.2, 0.034), [dx * 0.015, 0, dz * 0.015], [0, 0.025, 0], [nx, 0, nz], M.black, 99);
+      return true;
+    }
+    return false;
   }
 
   /** Baseboard strip along a wall (cheap detail that sells a room). */
@@ -456,17 +530,23 @@ export class Kit {
   /** Colliders only (invisible blockers, e.g. behind counters). */
   collider(c: ColliderOut) { this.colliders.push(this.oy ? { ...c, c: [c.c[0], c.c[1] + this.oy, c.c[2]] } : c); }
 
-  light(x: number, y: number, z: number, color: [number, number, number], intensity: number, kind: LightOut['kind'] = 'bulb', flicker?: number) {
+  light(x: number, y: number, z: number, color: [number, number, number], intensity: number, kind: LightOut['kind'] = 'bulb', flicker?: number, priority?: number) {
     const g = GRADE[this.grade]; y += this.oy;
     const dying = kind !== 'neon' && kind !== 'window' && this.wr.chance(g.dying);
-    this.lights.push({ x, y, z, color, intensity: intensity * g.lamp * (dying ? 0.35 : 1), kind, cell: this.cur, flicker: dying ? 1 : flicker });
+    this.lights.push({ x, y, z, color, intensity: intensity * g.lamp * (dying ? 0.35 : 1), kind, cell: this.cur, flicker: dying ? 1 : flicker, ...(priority !== undefined ? { priority } : {}) });
   }
-  artSlot(use: ArtSlotOut['use'], x: number, y: number, z: number, w: number, h: number, nx: number, nz: number) {
-    this.art.push({ id: `${this.id}:art:${use}:${this.art.filter((a) => a.use === use).length}`, use, w, h, x, y: y + this.oy, z, nx, nz });
+  artSlot(use: ArtSlotOut['use'], x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, mover?: string, brand?: string) {
+    this.art.push({ id: `${this.id}:art:${use}:${this.art.filter((a) => a.use === use).length}`, use, w, h, x, y: y + this.oy, z, nx, nz, ...(mover ? { mover: `${this.id}:${mover}` } : {}), ...(brand ? { brand } : {}) });
   }
   slot(role: string, x: number, y: number, z: number, yaw: number, hours?: [string, string]) {
     this.slots.push({ id: `${this.id}:${role}:${this.slots.filter((s) => s.role === role).length}`, role, x, y: y + this.oy, z, yaw, hours });
   }
+  /** Stealth post: a watcher stands at (x, z) facing heading yaw (0 = -z). Floor offset from at(). */
+  post(name: string, x: number, z: number, yaw: number, props?: string[]) { this.stealth.posts.push({ name, x, y: this.oy, z, yaw, props }); }
+  /** Stealth patrol: ordered named points (loop = walk back to the first). */
+  patrol(name: string, points: [string, number, number][], loop = true) { this.stealth.patrols.push({ name, loop, points: points.map(([n, x, z]) => ({ name: n, x, y: this.oy, z })) }); }
+  /** Stealth zone: a circle; restricted = being seen inside it raises suspicion. */
+  zone(name: string, x: number, z: number, r: number, restricted = true) { this.stealth.zones.push({ name, x, y: this.oy, z, r, restricted }); }
   marker(type: MarkerType, x: number, y: number, z: number, name?: string) {
     this.markers.push({ id: `${this.id}:${type}:${this.markers.filter((s) => s.type === type).length}`, type, x, y: y + this.oy, z, name });
   }

@@ -377,6 +377,55 @@ export class MockHost implements UiHost {
   // ---------------------------------------------------------------- touch (TOUCH_CONTROLS.md), scripted
   /** Lab only: lockables are given straight in screen px (z = 0) and project() passes them through. */
   touchMode: import('../../shared/uiHost').TouchMode = 'foot';
+  /** lab ?combat=1: a stealth view to show (null = none). */
+  stealthState: import('../../shared/uiHost').StealthView | null = null;
+
+  /** Lab garage: a Tenth Avenue shop's jobs and the body shop's respray. */
+  private fitted = new Set<string>(['m.tuneup']);
+  garage = {
+    mods: () => [{ id: 'm.tuneup', name: 'Tune-up and new plugs', price: 35, installed: this.fitted.has('m.tuneup') }, { id: 'm.shocks', name: 'Heavy-duty shocks', price: 60, installed: this.fitted.has('m.shocks'), note: 'Takes a pothole on Ninth without a bounce' },
+      { id: 'm.radio', name: 'AM/FM radio with a police band', price: 85, installed: this.fitted.has('m.radio'), note: 'Hear the calls before the sirens' }, { id: 'm.trunk', name: 'False floor in the trunk', price: 120, installed: this.fitted.has('m.trunk'), note: 'A cop with a flashlight won\'t find it' }],
+    install: (_c: string, m: string) => { this.fitted.add(m); return { ok: true }; },
+    respray: () => ({ ok: true }),
+    resprayPrice: (t: 'quick' | 'quality') => (t === 'quick' ? 45 : 140),
+  };
+  /** Lab clothing store: a Garment Center tailor with off-the-rail and tailored pieces. */
+  private worn = new Set<string>(['c.sportcoat|tan']);
+  clothing = {
+    view: (shop: string) => ({ id: shop, name: 'Abe Feld · Tailor & Outfitter', keeper: 'Abe Feld', pieces: [
+      { id: 'c.sportcoat', name: 'Single-breasted sport coat', slot: 'outer' as const, tier: 'Good', price: 64, days: 0, colours: ['tan', 'navy', 'brown', 'plaid'].map((c) => ({ colour: c, owned: this.worn.has(`c.sportcoat|${c}`) })) },
+      { id: 'c.trench', name: 'Trench coat, belted', slot: 'outer' as const, tier: 'Good', price: 72, days: 0, colours: ['camel', 'olive', 'black'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.leather', name: 'Leather car coat', slot: 'outer' as const, tier: 'Fine', price: 140, days: 0, colours: ['brown', 'black'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.windbreaker', name: 'Nylon windbreaker', slot: 'outer' as const, tier: 'Plain', price: 14, days: 0, colours: ['navy', 'rust', 'mustard'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.suit3', name: 'Three-piece suit, wide lapel', slot: 'full' as const, tier: 'Fine', price: 185, days: 3, colours: ['charcoal', 'brown', 'navy'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.leisure', name: 'Leisure suit', slot: 'full' as const, tier: 'Good', price: 68, days: 0, colours: ['powder blue', 'tan', 'bottle green'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.oxford', name: 'Oxford shirt', slot: 'top' as const, tier: 'Plain', price: 9, days: 0, colours: ['white', 'powder blue'].map((c) => ({ colour: c, owned: true })) },
+      { id: 'c.fedora', name: 'Felt fedora', slot: 'hat' as const, tier: 'Good', price: 22, days: 0, fits: true, colours: ['grey', 'brown', 'black'].map((c) => ({ colour: c, owned: false })) },
+    ], tailoring: [{ name: 'Three-piece suit, charcoal', ready: false, readyLabel: 'Thursday' }] }),
+    preview: (choice: { piece: string; colour: string }[]) => {
+      const p = choice[0]?.piece ?? '';
+      return p === 'c.leather' ? ['money', 'trouble', 'wise guy'] : p === 'c.trench' ? ['cop', 'out of season'] : p === 'c.suit3' ? ['lawyer', 'church on Sunday'] : p === 'c.leisure' ? ['Saturday night', 'loud'] : ['working man', 'nobody'];
+    },
+    buy: (_shop: string, piece: string, colour: string) => { if (piece === 'c.suit3') return 'ordered'; this.worn.add(`${piece}|${colour}`); return 'owned'; },
+    wear: () => {},
+    collect: () => {},
+  };
+  stealth() { return this.stealthState; }
+  /** gameplay outcomes.custodyView() shape; the desk sergeant refuses the first envelope so the lab shows the refusal. */
+  custodyState: import('../../shared/uiHost').CustodyView | null = null;
+  private deskTries = 0;
+  custody = {
+    view: () => this.custodyState,
+    release: (how: import('../../shared/uiHost').CustodyRelease, by?: string) => {
+      const c = this.custodyState; if (!c) return false;
+      const o = c.options.find((x) => x.how === how)!;
+      if (how === 'desk' && this.deskTries++ === 0) { c.options = c.options.filter((x) => x.how !== 'desk'); return false; }
+      this.custodyState = null;
+      setTimeout(() => this.emit('released', { lead: c.lead, precinct: c.precinct, how, by, cents: o.cents, finePaid: c.fine, hoursLost: o.hours, propertyBack: o.propertyBack, at: { id: c.precinct, name: 'Midtown South Precinct, W 35 St' } }), 200);
+      return true;
+    },
+  };
+  retryCheckpoint() { this.emit('notify', { kind: 'toast', text: 'Retry from the checkpoint' }); }
   /** lab ?ctx=greet: the greet/antagonize context (alt verb on hold). */
   greet = false;
   touchLog: string[] = [];
