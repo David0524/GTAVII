@@ -139,6 +139,17 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
   // a kit's tie (slot 5) only when the outfit wears one (colour(5) null and no own colours = no tie)
   const noTie = !!(colour && g.slot && !colour(5));
   geo.setIndex(new THREE.BufferAttribute(noTie ? (() => { const out: number[] = []; for (let i = 0; i < g.idx.length; i += 3) if (g.slot![g.idx[i]] !== 5 && g.slot![g.idx[i + 1]] !== 5 && g.slot![g.idx[i + 2]] !== 5) out.push(g.idx[i], g.idx[i + 1], g.idx[i + 2]); return n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); })() : g.idx, 1));
+  // the lapel reads in close-up: its facing a touch lighter, and its free outer edge darker (the shadow a
+  // real lapel's thickness casts on the front). Outer edge = lapel-island boundary not shared with the front.
+  const lapelShade = new Float32Array(n).fill(1);
+  if (g.role) {
+    const key = (v: number) => `${Math.round(fit.pos[v * 3] * 2e3)},${Math.round(fit.pos[v * 3 + 1] * 2e3)},${Math.round(fit.pos[v * 3 + 2] * 2e3)}`;
+    const nonLapel = new Set<string>(); for (let v = 0; v < n; v++) if (g.role[v] !== 1) nonLapel.add(key(v));
+    const e = new Map<string, number>();
+    for (let i = 0; i < g.idx.length; i += 3) { const t = [g.idx[i], g.idx[i + 1], g.idx[i + 2]]; if (!t.every((v) => g.role![v] === 1)) continue; for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3]; const kk = a < b ? `${a},${b}` : `${b},${a}`; e.set(kk, (e.get(kk) ?? 0) + 1); } }
+    for (let v = 0; v < n; v++) if (g.role[v] === 1) lapelShade[v] = 1.14;
+    for (const [kk, c] of e) if (c === 1) for (const v of kk.split(',').map(Number)) if (!nonLapel.has(key(v))) lapelShade[v] = 0.45;
+  }
   if (g.slot && g.slot.length === n) {
     const gc = new Float32Array(n * 4), cache = new Map<number, [number, number, number] | null>();
     for (let v = 0; v < n; v++) {
@@ -148,7 +159,8 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
         // low-frequency shading from the kit's own colours (folds, seams, pockets; 256 px box-sampled offline)
         const L = g.vcol ? (0.2126 * g.vcol[v * 3] + 0.7152 * g.vcol[v * 3 + 1] + 0.0722 * g.vcol[v * 3 + 2]) / 255 : 0, m = g.meta.slotLum?.[k] ?? 0.5;
         const r0 = g.vcol ? L / Math.max(0.02, m) : 1, r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)) ** 2.2;
-        gc[v * 4] = c[0] * r; gc[v * 4 + 1] = c[1] * r; gc[v * 4 + 2] = c[2] * r; gc[v * 4 + 3] = 1;
+        const rr = r * lapelShade[v];
+        gc[v * 4] = c[0] * rr; gc[v * 4 + 1] = c[1] * rr; gc[v * 4 + 2] = c[2] * rr; gc[v * 4 + 3] = 1;
       }
     }
     geo.setAttribute('gcol', new THREE.BufferAttribute(gc, 4));

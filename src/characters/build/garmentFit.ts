@@ -13,7 +13,7 @@ export interface GarmentAsset<T = unknown> {
   maps: { c: T; n: T | null; r: T | null };
 }
 export interface FitBody { pos: Float32Array; nrm: Float32Array; joints: Float32Array; ids: Int32Array; skinJ: Uint8Array; skinW: Uint8Array }
-export interface GarmentStyle { /** extra hem radius of the trousers, metres (flares) */ flare?: number; /** jacket waist suppression 0..1 */ waist?: number; /** minimum ease over the body (m) */ ease?: number; /** MakeHuman coats: minimum ease over the legs, so our trousers underneath never poke through (m) */ legEase?: number; /** a coat over our blouse: clearance over the torso so the blouse never pokes through (m) */ torsoEase?: number; /** 1974 lapel width factor (role 1 vertices widen away from the roll line), e.g. 1.6 */ lapel?: number }
+export interface GarmentStyle { /** extra hem radius of the trousers, metres (flares) */ flare?: number; /** jacket waist suppression 0..1 */ waist?: number; /** minimum ease over the body (m) */ ease?: number; /** MakeHuman coats: minimum ease over the legs, so our trousers underneath never poke through (m) */ legEase?: number; /** a coat over our blouse: clearance over the torso so the blouse never pokes through (m) */ torsoEase?: number; /** 1974 lapel width factor (role 1 vertices widen away from the roll line), e.g. 1.6 */ lapel?: number; /** 1974: a deeper V (m): the lapels' lower tips reach this much further down over the fronts */ vDepth?: number; /** 1974: longer shirt-collar points (m) */ collarPoint?: number }
 
 /** joint → the joint its bone points at (the axis of the skeleton map) */
 const CHILD: Record<string, string> = {
@@ -328,6 +328,24 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
         if (!(extra > 0)) continue;
         Q[v * 3] += side * extra; Q[v * 3 + 2] += 0.002 + extra * 0.08;
       }
+    }
+  }
+  // 1974: a deeper V. The lapels' lower part stretches down over the front panels (the lapel lies on
+  // top of them, so its tip sets where the V closes); the collar end stays put.
+  if (style.vDepth && g.role) {
+    let y0 = Infinity, y1 = -Infinity;
+    for (let v = 0; v < n; v++) if (g.role[v] === 1) { y0 = Math.min(y0, Q[v * 3 + 1]); y1 = Math.max(y1, Q[v * 3 + 1]); }
+    const mid = y0 + (y1 - y0) * 0.6;
+    for (let v = 0; v < n; v++) if (g.role[v] === 1) { const y = Q[v * 3 + 1]; if (y < mid) { const t = (mid - y) / Math.max(1e-3, mid - y0); Q[v * 3 + 1] -= style.vDepth * t; Q[v * 3 + 2] += 0.001 * t; } }
+  }
+  // 1974: long shirt-collar points. The collar leaves' lower front ends pull down and a little out.
+  if (style.collarPoint && g.role) {
+    const cx = body.joints[JI.spine_03 * 3];
+    let y0 = Infinity, y1 = -Infinity;
+    for (let v = 0; v < n; v++) if (g.role[v] === 2) { y0 = Math.min(y0, Q[v * 3 + 1]); y1 = Math.max(y1, Q[v * 3 + 1]); }
+    for (let v = 0; v < n; v++) if (g.role[v] === 2) {
+      const t = Math.max(0, Math.min(1, (y1 - Q[v * 3 + 1]) / Math.max(1e-3, y1 - y0))) ** 1.5, side = Math.sign(Q[v * 3] - cx);
+      Q[v * 3 + 1] -= style.collarPoint * t; Q[v * 3] += side * style.collarPoint * 0.25 * t; Q[v * 3 + 2] += 0.002 * t;
     }
   }
   let pushed = 0, maxPush = 0;

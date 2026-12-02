@@ -16,13 +16,13 @@ export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
   if (o.uniform) return null; // uniforms keep their own construction (badges, belts)
   const male = sex >= 0.5, outer = o.outer?.kind ?? null, flare = { flare: 0.03 };
   if (male) {
-    if (outer === 'suitJacket') return { id: seed % 3 === 0 ? 'mh_teddy_suit' : 'mh_nick_suit', keep: [], style: { ...flare, lapel: 1.6 } };
+    if (outer === 'suitJacket') return { id: seed % 3 === 0 ? 'mh_teddy_suit' : 'mh_nick_suit', keep: [], style: { ...flare, lapel: 1.6, vDepth: 0.03, collarPoint: 0.018 } };
     if (outer === 'sportCoat' || outer === 'leisureJacket') return { id: 'mh_teddy_sportcoat', keep: [], style: flare };
     if (!outer && o.bottom.kind === 'trousers' && ['dressShirt', 'knitPolo', 'tee', 'printShirt', 'workShirt'].includes(o.top.kind)) return { id: 'mh_teddy_shirtsleeves', keep: [], style: flare };
     return null;
   }
   if (outer === 'trench' || outer === 'raincoat' || outer === 'overcoat') return o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans' ? { id: 'mh_delphine_coat', keep: [2], style: { ...flare, legEase: 0.035 } } : null;
-  if (outer === 'suitJacket' && o.bottom.kind === 'trousers') return { id: 'mh_delphine_suit', keep: [], style: { flare: 0.04, lapel: 1.6 } };
+  if (outer === 'suitJacket' && o.bottom.kind === 'trousers') return { id: 'mh_delphine_suit', keep: [], style: { flare: 0.04, lapel: 1.6, vDepth: 0.03 } };
   if (!outer && o.dress) return { id: 'mh_delphine_dress', keep: [], style: {} };
   return null;
 }
