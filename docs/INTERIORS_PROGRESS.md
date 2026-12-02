@@ -576,3 +576,19 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - The `ambulance_kerb` slot serves narrative's respawn walk-out and the baby_cab arrival.
 - **Kit:** `wallClock` is now a round schoolroom clock (rim, ticks, hands at 10:10) everywhere.
 - **vs GTA V/VI:** GTA V's hospitals are exterior-only respawn points. Here the respawn walks out past a dressed ER and a staffed kerb, which is closer to GTA VI's lived-in interiors. Still below that bar: flat lighting from the baked material (no specular on the lino or tile), and the recess shows the test scene's missing exterior around it.
+
+## Hero homes: dining split and reachability fix (2026-12-02)
+- **Board:** docs/interiors/homes_dining_v1.jpg (Nick's living room and dining room, Delphine's living room and dining alcove). Stress: 0 failures.
+- **Bug found:**
+  - In both `genHomeTower` homes, the living room and bedroom connected only through their window portals. The foyer never overlapped the living room, so the arch never formed, and the player couldn't walk from the foyer to the front rooms.
+  - The bath door was also misaligned: the kitchen-side opening was at the back, the bath's portal at the front, and the bath wall had no opening.
+  - A portal-reachability check (scratch tool) now passes for every hero; only roofs are unreachable, and those use hatch traversal.
+- **Plan change:**
+  - A deep back strip (over 5.2 m) splits into a dining room behind the living room, with the kitchen and bath behind that. The dining room has a cased opening to the living room at the foyer end of its back wall, double doors to the foyer, and a pantry door to the kitchen.
+  - Shallow strips get a kitchen door into the living room instead.
+  - Nick's back strip went from an 8.5 × 8.8 m kitchen to a dining room (10.8 × 4.4) plus a kitchen (8.5 × 4.3), which answers the critique.
+- **Dressing:**
+  - Nick gets a formal dining room: damask green walls, a table for seven under a chandelier, a sideboard with candlesticks, a china cabinet and a rug.
+  - Delphine (modest co-op) gets a dinette alcove: a chrome table for four, a maple hutch with the good plates, a calendar.
+  - Delphine's sofa moved to the party wall, and her green-notebook stash sits on the alcove table.
+- **Critique:** Nick's dining room is wider than it needs to be (10.8 m across both columns); a library or study could take the party-wall end. The kitchens are still bare runs (counter and fridge only), so a kitchen dressing pass comes next.
