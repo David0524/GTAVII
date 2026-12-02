@@ -1038,3 +1038,15 @@ ChatGPT image prompts if necessary for signs, branding, etc".
   - avoidSpottedM on contact_sheet o3/o6/o7, contact_prints o3/o6 and carbon_copy o7.
   - Variety: Act 1 hack o4 becomes a cab race; Act 2 tax_day's arcade melee becomes a getaway with the club's money; Act 3 the_address o6b's crowd melee becomes a getaway in Delroy's cab.
   - Curve: contact_sheet o8 now has a generous tail (60 m break, 180 s fallback).
+- **Vehicle makers (2 Dec 2026, vehicles chat):** added Harlan-Davies Motor Co. (Harley-Davidson, 0.75), Trumpet Motorcycles (Triumph, 0.7), Swindle Cycle Co. (Schwinn, 0.7) and Interstellar Harvester (International Harvester, 0.7). `livery` house copy is set on 13 brands. Pre-ship USPTO: all four.
+- **Dialogue-craft pass (2 Dec 2026, oversight), commit 5182edf4.** 24 line edits in dlg_act1–3, plus two rule renumbers in the systems and barks builders.
+  - **Blind voice test** (Sonnet helper; 45 lead lines, names hidden, guessed from the voice bible alone): before 34/45 (Teddy 14/15, Delphine 8/15, Nick 12/15); after 39/45 (13/15, 11/15, 15/15).
+  - The after-test reuses the same 45 lines, so it favours the lines that were rewritten.
+  - Delphine is still the weakest. Without "Rule", her lines read as Teddy's.
+  - **Fixes:**
+    - Delphine: counting and "honey/sugar" texture.
+    - Nick: money-as-weather and proverbs.
+    - Teddy: Spanish when tender or furious (Hollis, Gus, Carmen).
+    - Rule numbering made unique: six, eleven and twenty were each used twice.
+    - Three exposition lines cut to subtext.
+    - New callbacks: "cash, not coffee"; "park on Thirty-Fifth"; the radio in the '71 car.

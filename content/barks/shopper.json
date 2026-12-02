@@ -231,13 +231,15 @@
       "context": "forgiven",
       "emotion": "softening",
       "text": "Well. I'm a Christian woman. I forgive you. Barely.",
-      "grudge": 0
+      "grudge": 0,
+      "recall": "insulted"
     },
     {
       "context": "last_straw",
       "emotion": "furious",
       "text": "You! Again! That's the last straw, do you hear me?",
-      "grudge": 3
+      "grudge": 3,
+      "recall": "insulted"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

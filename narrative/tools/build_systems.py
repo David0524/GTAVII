@@ -366,7 +366,7 @@ pool("barks.combat", "Generic enemy and ally combat barks (crews, stick-up men, 
  ("reload", "urgent", "I'm empty! Cover me!"), ("hurt", "pained", "I'm hit! I'm hit!"), ("hurt", "pained", "My leg! Ah, my leg!"),
  ("retreat", "panicked", "Forget it! It's not worth it! Go!"), ("retreat", "panicked", "Cops are coming! Scatter!"), ("taunt", "cocky", "That all you got, old man?"),
  ("taunt", "cocky", "Come on out, collector! Bring the envelope!"), ("disarmed", "shocked", "Hey! That's my— Okay. Okay."), ("down_nonlethal", "groaning", "Uhh… nobody pays me enough for this."),
- ("ally_delphine", "cold", "Rule twenty: don't miss."), ("ally_teddy", "flat", "Drop it. Drop it and walk away."), ("ally_nick", "panicked", "I'm paying you men! Do something!")])
+ ("ally_delphine", "cold", "Rule twenty-five: don't miss."), ("ally_teddy", "flat", "Drop it. Drop it and walk away."), ("ally_nick", "panicked", "I'm paying you men! Do something!")])
 pool("barks.surrender", "Surrender and arrest lines (player-side and NPC-side).", [
  ("npc_surrender", "panicked", "Okay! Okay! I give up! Don't shoot!"), ("npc_surrender", "tired", "Fine. You win. Can I keep my hat?"),
  ("npc_surrender", "scared", "I got kids! I got kids in Queens!"), ("npc_surrender", "bitter", "Go ahead. Call the cops. They work for Wurtz anyway."),

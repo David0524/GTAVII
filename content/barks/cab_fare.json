@@ -139,13 +139,15 @@
       "context": "forgiven",
       "emotion": "softening",
       "text": "Fine. Water under the bridge. The Fifty-Ninth Street one.",
-      "grudge": 0
+      "grudge": 0,
+      "recall": "insulted"
     },
     {
       "context": "last_straw",
       "emotion": "furious",
       "text": "I've had it with you. Absolutely had it.",
-      "grudge": 3
+      "grudge": 3,
+      "recall": "insulted"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

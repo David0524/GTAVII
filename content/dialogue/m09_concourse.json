@@ -18,7 +18,7 @@
       "id": "l3",
       "speaker": "char.delphine_moore",
       "emotion": "dry",
-      "text": "I followed you. I wanted to see where my money sleeps."
+      "text": "I followed you eleven blocks. I wanted to see where my fifty sleeps."
     },
     {
       "id": "l4",
@@ -68,7 +68,7 @@
       "id": "l_keep2",
       "speaker": "char.delphine_moore",
       "emotion": "cool",
-      "text": "Honest. In a way that doesn't help anybody. Okay.",
+      "text": "Honest. Lord. In a way that doesn't help a single soul. Okay, then.",
       "goto": "l_end"
     },
     {

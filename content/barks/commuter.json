@@ -231,13 +231,15 @@
       "context": "forgiven",
       "emotion": "softening",
       "text": "Look, we all have bad mornings. We're square.",
-      "grudge": 0
+      "grudge": 0,
+      "recall": "insulted"
     },
     {
       "context": "last_straw",
       "emotion": "furious",
       "text": "Every day, you! Every single day! Enough!",
-      "grudge": 3
+      "grudge": 3,
+      "recall": "insulted"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
