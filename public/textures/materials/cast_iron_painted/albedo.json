@@ -1,0 +1,1 @@
+{"kind":"color","tiers":[512,1024,2048],"bytes":{"512":91345,"1024":241411,"2048":815695},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"tools/textures/masters/packed/cast_iron_painted/albedo.png","size":[2048,2048]}

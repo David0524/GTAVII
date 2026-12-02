@@ -26,6 +26,7 @@ import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './en
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { castEntries } from './cinematics/content';
 import { loadTexture } from './render/Textures';
+import { materialLibrary } from './render/MaterialLibrary';
 import { createAudio } from './engine/AudioGlue';
 import { createInteriors, type Interiors } from './interiors';
 import { Driving } from './engine/Driving';
@@ -97,6 +98,11 @@ async function main() {
   await world.load();
   loadReport.mark('manifest');
   scene.add(world.root);
+  // PBR step 2: material-library detail on the ground (asphalt, sidewalk); streams in behind the title, ?pbr=0 off
+  if (params.get('pbr') !== '0') {
+    const lib = materialLibrary(renderer, quality.name as never);
+    void world.groundMat.pbr.load(lib).then(() => loadReport.mark('pbr ground')).catch((e) => console.warn('[pbr] ground sets', e));
+  }
   world.onChunkReady.add((c) => physics.addChunk(c));
   world.onChunkUnload.add((k) => physics.removeChunk(k));
   const base = import.meta.env.BASE_URL + 'data/';
