@@ -826,7 +826,10 @@ export class Gameplay {
     const lead = this.player.lead, sk = skillFx(this.inv.ensure(lead).skills);
     const c = this.cars.cars.get(carId);
     const driver = c?.driver ?? null;
-    const res = this.cars.enter(carId, lead, method, { lockMul: sk.lockTime, tempF: this.pc.tempF, timing });
+    // a carjack reads the gun in your hand, the driver's nerve and the lead's menace (Nick hires muscle: he has some)
+    const armed = this.reg.weapon(this.pc.weapon).class !== 'melee';
+    const nerve = driver ? this.port.ped(driver)?.nerve ?? 0.5 : 0.5;
+    const res = this.cars.enter(carId, lead, method, { lockMul: sk.lockTime, tempF: this.pc.tempF, timing, armed, nerve, intimidation: this.reg.leads.get(lead)?.hiresMuscle ? 0.5 : 0 });
     if (!res.ok) { if (res.failed) this.emit('notice', { kind: 'slimjimFailed' }); return res; }
     for (const k of res.crimes) this.crime(k, { noise: Math.max(res.noise, 8), victim: driver ?? undefined, visible: true });
     if (method === 'slimjim' || method === 'hotwire') learn(this.inv.ensure(lead).skills, method === 'slimjim' ? 'lockPicked' : 'hotwired');
@@ -1550,7 +1553,15 @@ export class Gameplay {
       this.emit('police', { kind: 'carReported', car: e.car, plate: e.plate });
     });
     this.cars.on('stolen', (e) => this.emit('notice', { kind: 'stolen', ...e }));
-    this.cars.on('driverReacts', (e) => { if (e.reaction === 'flee' || e.reaction === 'callbox') this.port.command(e.driver, { type: 'flee', fromX: this.player?.position()[0] ?? 0, fromZ: this.player?.position()[2] ?? 0 }); this.emit('notice', { kind: 'driverReacts', ...e }); });
+    this.cars.on('driverReacts', (e) => {
+      const p = this.player?.position();
+      if (e.reaction === 'flee' || e.reaction === 'callbox') this.port.command(e.driver, { type: 'flee', fromX: p?.[0] ?? 0, fromZ: p?.[2] ?? 0 });
+      // he swings for his car: a real brawl (the sim hands the ped over), or at least squares up
+      if (e.reaction === 'fight') { const n = Number(String(e.driver).replace(/^ped:/, '')); if (!(Number.isFinite(n) && this.startBrawl(n, 'robbed'))) this.simLike?.pedAct?.(n, 'square_up', 1.5); }
+      // hands up and out: he watches you go, then reports (the theft report's 30 s)
+      if (e.reaction === 'comply') { const n = Number(String(e.driver).replace(/^ped:/, '')); if (Number.isFinite(n)) this.simLike?.pedAct?.(n, 'hands_up', 3); }
+      this.emit('notice', { kind: 'driverReacts', ...e });
+    });
     this.wireStats();
     this.session.attach((t, fn) => this.on(t as any, fn), () => this.player?.id ?? null);
     // the time lost passes for the world (reports age, units go back to their beats, shops restock), then the cut

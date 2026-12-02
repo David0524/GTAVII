@@ -816,6 +816,57 @@ Every purchase (shop item, clothing piece, luxury good) emits `notice {kind: 're
 
 The placeholder gun makers in gameplay's defaults (Corbell, Orsolini, Bramwell...) and narrative's invented ones (Hartwell, Mercer...) take whatever names the table gives their ids. Tested with a sample table in `shop_flow.test.ts`; waiting on the real file.
 
+## Feel benches: melee, cover, vehicle theft (2026-12-02)
+
+Three headless benches, each against the reference feel. Reports: `docs/gameplay_melee_report.json`, `docs/gameplay_cover_report.json`, `docs/gameplay_carjack_report.json` (tools/gameplay/meleeBench.ts, coverBench.ts, carjackBench.ts).
+
+**Melee:**
+- **What changed.**
+  - A light-punch string: in rhythm, the second punch winds up 15% faster, and the third is a finisher (×1.6 damage, ×2 poise, a push that can slam). The hit event's `combo` gives the step.
+  - Heavies slam into what's behind as well as kicks.
+  - Hit events now carry `dir` (direction of travel) and `heavy` for characters' `Character.hit(region, {from, heavy})`; ballistic hits are heavy at ≥ 40 damage.
+- **Putting down a 90 hp brawler with fists:** 8–9 blows in 2.2–3.1 s (Delphine fastest, Nick slowest). Two or three of those are finishers when you keep pressing.
+  - Mashing chains the combo as well as timed presses do: a press is accepted from 60% through the recovery, inside the combo window. That's GTA V's mash-friendliness on a phone, less timing-driven than RDR2.
+  - Waiting for a full idle beat is about 20% slower.
+- **NPC telegraphs:** light 0.38 s, kick 0.51 s, heavy 0.70 s.
+  - A phone player reacting at 0.30 ± 0.08 s parries a light 53–80% of the time (Nick to Delphine) and blocks it 85%.
+  - A heavy can't be parried on reaction: the press comes too early, and a heavy breaks a block. Its answer is the dodge, or a timed parry off the windup ring.
+  - RDR2 telegraphs its big swings the same way.
+- **Slams:** a kick drives someone into a wall up to 1.4 m behind them; a heavy or the finisher up to about 1.1 m.
+
+**Cover:**
+- **What changed.**
+  - The snap reads the nearest alerted threat and prefers the side that shields you, with the reach raised to 3.2 m.
+  - `coverSlide(±1)` moves along a face and round the corner onto the next face.
+  - `coverSwapTarget(dir)` picks cover to cover: another object within 10 m in a 45° cone, never one that's open to the threat. `takeCoverAt(id)` takes it on arrival.
+  - `coverState()` gives characters' `setCover` the height and side.
+- **The shielded-snap rate went from 37% to 74%.** On a street of two cars, a newsstand, a mailbox and a stoop, with a gunman at random 10–25 m, landing on the side that shields you rose from 37% (stick only) to 74% (threat-aware). The rest are spots where nothing within reach shields you from that angle.
+- **Sliding** covers a car's whole long side (5 points, 3.6 m) and rounds the corner.
+- **Cover to cover** finds a target 99% of the time, all of them shielded, with a median dash of 5 m (GTA V's cover-to-cover is the reference).
+
+**Vehicle theft:**
+- **What changed.**
+  - A carjacked driver's reaction now depends on your gun, the driver's nerve (sim's ped nerve) and the lead's menace (Nick).
+  - A new `comply` reaction: hands up and out, then a witness.
+  - A `fight` really starts a brawl (`startBrawl`; it used to do nothing).
+  - A hot-wire retry after a stall takes half the time.
+  - The hot-wire's time is on the tuning panel.
+- **A locked parked car, to driving away** (slim jim at a phone player's timing, then the hot-wire):
+  - **Teddy:** 7.2 s; 4.9 s if he smashes the window, which is heard 40 m away against a slim jim's 4 m.
+  - **Nick:** 11.2 s, or 7.4 s smashing.
+  - **On a 92°F day,** the 90th percentile is 9.9 s for Teddy and 19.6 s for Nick (22.4 s before the half-time retry).
+  - GTA V's break-in plus hot-wire is a few seconds. Ours is deliberately slower, the 1974 tension of a dash without an immobiliser but with a stiff ignition. The device session should judge Nick's worst case on the panel.
+- **Carjacked drivers:**
+  - **At gunpoint:** they comply 36–57% of the time and fight 2–11%.
+  - **Against bare hands:** a timid driver fights 13–18% of the time, a nervy one 41–46%.
+  - GTA V drivers mostly bolt or get dragged out, and sometimes swing. Ours adds the hands-up witness, who reports once you're gone.
+
+**Requests out:**
+- **Sim:** a `hands_up` act for `pedAct` (the complying driver).
+- **Characters:** `hit()` can take gameplay's `dir` and `heavy` as they are.
+- **UI:** `combo` for the punch-string feedback.
+- **Engine:** run the player to `coverSwapTarget`, then call `takeCoverAt`.
+
 ## Decisions (and why)
 
 - **No child characters anywhere** (user rule, relayed by oversight 2026-11-27). None exist or spawn: no sim ped, no stand-in ped, no content. Gameplay keeps a `child` guard purely as a safety net (dead code by design): a ped flagged `child` would get no hitbox, no melee, no impact damage, no body and no witness role. `bodies.test.ts` asserts no spawned ped is flagged `child`, and that the guard holds.
