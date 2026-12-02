@@ -263,7 +263,7 @@ for (const [file, names, load] of sources) {
     const contacts: Record<string, [number, number][]> = { l: [], r: [] };
     if (rmAnim) {
       const W0 = clipPose(rm!, rmAnim, 0), W1 = clipPose(rm!, rmAnim, dur);
-      const r0 = posOf(W0[rm.byName.get('root')!]), r1 = posOf(W1[rm.byName.get('root')!]);
+      const r0 = posOf(W0[rm!.byName.get('root')!]), r1 = posOf(W1[rm!.byName.get('root')!]);
       travel = [r1.x - r0.x, r1.y - r0.y, r1.z - r0.z].map((x) => x * (ourPelvisH / srcPelvisH));
       speed = Math.hypot(travel[0], travel[2]) / Math.max(dur, 1e-3);
       // contacts: ball joint nearly still in world space and near its lowest height

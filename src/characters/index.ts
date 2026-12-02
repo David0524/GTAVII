@@ -9,6 +9,7 @@
  * Extensions beyond the contract (all optional): factory.setGround(fn) for foot IK and footstep
  * surfaces, Character.setHandTarget(), Character.stop(), Character.jointWorld().
  */
+import { loadGarment } from './build/rbGarment';
 import * as THREE from 'three/webgpu';
 import { BodyModel } from './body/BodyModel';
 import { AnimLibrary } from './anim/AnimLibrary';
@@ -100,7 +101,13 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(`lead_${n}`); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
     return { heads, leadHeads };
   })();
-  const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP]);
+  // the leads' modelled garment kits (every wardrobe set; Medium: the half-size textures). Low keeps our pieces.
+  const garmentsP = opts.quality === 'low' ? Promise.resolve() : (async () => {
+    const ids = new Set<string>();
+    for (const f of Object.values(HEROES)) for (const set of Object.values(f().wardrobeSets ?? {})) { const m = set(1).modelled; if (m) ids.add(m.id); }
+    await Promise.all([...ids].map((id) => loadGarment(base + 'rbg/', id, opts.quality === 'medium').catch((e) => console.warn('characters: garment', id, e))));
+  })();
+  const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP]);
   registerAuthored(anims);
   const leadOf = (hero: string) => (/teddy/.test(hero) ? 'teddy' : /delphine/.test(hero) ? 'delphine' : /nick/.test(hero) ? 'nick' : '');
   let ground: GroundFn | null = null;

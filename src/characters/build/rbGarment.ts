@@ -16,31 +16,36 @@ import { readContainer, formatReady } from '../format';
 import { JOINT_INDEX as JI, JOINTS } from '../rig';
 
 export interface GarmentAsset {
-  meta: { id: string; source: string; joints: Record<string, number[]>; tex: number; kind?: 'mh'; scales?: [number, number, number][]; maps?: string[] };
+  meta: { id: string; source: string; joints: Record<string, number[]>; tex: number; kind?: 'mh'; /** per piece (kits) or one [a, b, dist] triple per axis (single garments) */ scales?: number[][][] | number[][]; maps?: string[]; lo?: boolean };
   pos: Float32Array; nrm: Int8Array; uv: Uint16Array; sj: Uint8Array; sw: Uint8Array; idx: Uint16Array | Uint32Array;
   /** MakeHuman garments (meta.kind 'mh'): base-mesh binding (3 compact body vertices, weights, scaled offset) and the body vertices hidden */
-  ref?: Uint16Array; w?: Float32Array; off?: Float32Array; hide?: Uint16Array;
+  ref?: Uint16Array; w?: Float32Array; off?: Float32Array; hide?: Uint16Array; piece?: Uint8Array;
   maps: { c: THREE.Texture; n: THREE.Texture | null; r: THREE.Texture | null };
 }
 export interface FitBody { pos: Float32Array; nrm: Float32Array; joints: Float32Array; ids: Int32Array; skinJ: Uint8Array; skinW: Uint8Array }
 export interface GarmentStyle { /** extra hem radius of the trousers, metres (flares) */ flare?: number; /** jacket waist suppression 0..1 */ waist?: number; /** minimum ease over the body (m) */ ease?: number; /** MakeHuman coats: minimum ease over the legs, so our trousers underneath never poke through (m) */ legEase?: number }
 
 const cache = new Map<string, Promise<GarmentAsset>>();
-export function loadGarment(base: string, id: string): Promise<GarmentAsset> {
-  let p = cache.get(base + id);
+/** garments already loaded, by id: Character builds are synchronous, so leads' kits are preloaded (factory) */
+const READY = new Map<string, GarmentAsset>();
+export const readyGarment = (id: string) => READY.get(id);
+export function loadGarment(base: string, id: string, lo = false): Promise<GarmentAsset> {
+  let p = cache.get(base + id + (lo ? ':lo' : ''));
   if (!p) {
     p = (async () => {
       const [buf] = await Promise.all([fetch(`${base}${id}.bin`).then((r) => r.arrayBuffer()), formatReady()]);
       const c = readContainer(buf), b = c.blobs;
       const tl = new THREE.TextureLoader();
-      const tex = (s: string, srgb: boolean) => tl.loadAsync(`${base}${id}_${s}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = true; t.anisotropy = 4; return t; });
+      const sfx = lo && c.meta.lo ? '_lo' : '';
+      const tex = (s: string, srgb: boolean) => tl.loadAsync(`${base}${id}_${s}${sfx}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = true; t.anisotropy = 4; return t; });
       const has = (k: string) => !c.meta.maps || c.meta.maps.includes(k);
       const [cm, nm, rm] = await Promise.all([tex('c', true), has('n') ? tex('n', false) : null, has('r') ? tex('r', false) : null]);
       const mh = c.meta.kind === 'mh';
       return { meta: c.meta, pos: (b.get('pos') as Float32Array) ?? new Float32Array(0), nrm: (b.get('nrm') as Int8Array) ?? new Int8Array(0), uv: b.get('uv') as Uint16Array, sj: (b.get('sj') as Uint8Array) ?? new Uint8Array(0), sw: (b.get('sw') as Uint8Array) ?? new Uint8Array(0), idx: b.get('idx') as Uint16Array,
-        ...(mh ? { ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array } : {}), maps: { c: cm, n: nm, r: rm } };
+        ...(mh ? { ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array | undefined } : {}), maps: { c: cm, n: nm, r: rm } };
     })();
-    cache.set(base + id, p);
+    p.then((g) => READY.set(id, g)).catch(() => undefined);
+    cache.set(base + id + (lo ? ':lo' : ''), p);
   }
   return p;
 }
@@ -272,8 +277,11 @@ export function fitGarment(g: GarmentAsset, body: FitBody, style: GarmentStyle =
 function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
   const t0 = performance.now();
   const B = body.pos, n = g.ref!.length / 3, Q = new Float32Array(n * 3);
-  const sc = g.meta.scales!.map(([a, b, d], ax) => Math.abs(B[a * 3 + ax] - B[b * 3 + ax]) / d);
+  // kits carry one scale triple per piece
+  const raw = g.meta.scales!, perPiece = (Array.isArray(raw[0][0]) ? raw : [raw]) as number[][][];
+  const SC = perPiece.map((tr) => tr.map(([a, b, d], ax) => Math.abs(B[a * 3 + ax] - B[b * 3 + ax]) / d));
   for (let v = 0; v < n; v++) for (let ax = 0; ax < 3; ax++) {
+    const sc = SC[g.piece ? g.piece[v] : 0];
     let x = g.off![v * 3 + ax] * sc[ax];
     for (let i = 0; i < 3; i++) x += g.w![v * 3 + i] * B[g.ref![v * 3 + i] * 3 + ax];
     Q[v * 3 + ax] = x;

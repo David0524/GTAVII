@@ -224,7 +224,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     for (const [hero, [set, gid]] of Object.entries(sets)) {
       const short = hero.split('.')[1].split('_')[0];
       if (only && !only.includes(short)) continue;
-      const a = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, props: [] } }); a.setWardrobe(set); a.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
+      const a = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, props: [], rbGarment: false } }); a.setWardrobe(set); a.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
       const ga = await loadGarment(base, qp.get(`g_${short}`) ?? gid);
       const b = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, rbGarment: ga, garmentStyle: style, props: [] } }); b.setWardrobe(set); b.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
       const mid = qp.get(`m_${short}`) ?? `mh_${short}_${short === 'delphine' ? 'coat' : 'suit'}`;
