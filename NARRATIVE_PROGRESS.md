@@ -1094,3 +1094,21 @@ content.py validates teach verbs and witness flags/lines.
 **Shops:** shops.json now carries `keeper` + `greeting` for all 11 shops.
 
 **Not done:** the optional 60-second drive in M1/M2. M1's walk up Broadway is the story's opening beat, and Teddy has no car until Delroy's cab in M3. Driving stays at about 0:28.
+
+## Shooting scripts: key scenes beyond M3 (oversight, 2 Dec)
+The shooting layer is cutOn, performance (face/eyes/body/lipSync) and pre-broken subtitles, at RDR2 tempo (a 0.6–1.2 s hold after each line, one breath shot per scene). Scenes covered:
+- **Act 1 closer:** m09_concourse.
+- **Act 2 opener:** **m10_five_am** (new).
+- **Midpoint:** m17_two_bankers.
+- **Act 2 closer:** **m21_page_nine** (new).
+- **Act 3 opener:** m22_the_address.
+- **Finale:** m30_lobby_chair, **m31_the_vote** (new), m32_prow.
+
+**Fixes:**
+- **m09:** the choice had no branch shots; added s5a/s5b. The choice hold is now framed on Teddy's face at 85 mm, per UI's CINE_LANGUAGE. The dolly became a zoom.
+- **m01_offer:** the three-way choice had no branch shots; added s5a/b/c.
+- **m32:** the crane lens is now 35 mm, inside the wide range.
+
+**Subtitles:** a line over 84 characters now becomes two cards: lines 1–2, then 3–4. This applies to m09 l2 and m21 l1.
+
+**Checks:** a local check ran on all 13 shooting-layer scenes. Lens ranges, minimum shot lengths, cranes only first or last, no dollies, and every choice option covered: the 8 key scenes are clean. Leftovers in UI's earlier M1–M3 set are flagged to UI.

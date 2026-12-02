@@ -10,7 +10,7 @@
     {
       "id": "s1",
       "type": "establishing aerial (crane down)",
-      "lensMm": 40,
+      "lensMm": 35,
       "move": "the same crane as cut.m01_opening s1, mirrored",
       "framing": "Madison Sq Park at Labor Day dusk; the lights coming on",
       "blocking": "",
@@ -18,7 +18,8 @@
         "Visual rhyme with the opening"
       ],
       "durationSec": 8,
-      "notes": "audio: holiday quiet; a single cab horn"
+      "notes": "audio: holiday quiet; a single cab horn",
+      "cutOn": "beat"
     },
     {
       "id": "s2",
@@ -34,11 +35,28 @@
       "dialogue": [
         "dlg.m32_prow#l1",
         "dlg.m32_prow#l2"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "breathless, pleased",
+          "eyes": "on Teddy",
+          "body": "arriving fast on foot",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.nick_varelas",
+          "face": "tired; a happy kind",
+          "eyes": "on his own car, half on the kerb",
+          "body": "leans on the fender",
+          "lipSync": "full"
+        }
       ]
     },
     {
       "id": "s3",
-      "type": "medium close",
+      "type": "close",
       "lensMm": 85,
       "move": "static",
       "framing": "Teddy, where he stood in the first shot of the game",
@@ -52,6 +70,16 @@
         "dlg.m32_prow#l3b",
         "dlg.m32_prow#l3c",
         "dlg.m32_prow#l3d"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "per ending: quiet / quiet / cold / tired",
+          "eyes": "uptown, then on them",
+          "body": "where he stood in the first shot of the game",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -72,6 +100,23 @@
         "dlg.m32_prow#l5a",
         "dlg.m32_prow#l5b",
         "dlg.m32_prow#l5c"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "per resolution: warm / warm / steady",
+          "eyes": "on Teddy",
+          "body": "",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.nick_varelas",
+          "face": "per resolution: warm / firm / ashamed",
+          "eyes": "on Teddy",
+          "body": "",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -87,6 +132,16 @@
       "durationSec": 5.2,
       "dialogue": [
         "dlg.m32_prow#l3"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "the opening's line, older",
+          "eyes": "up at the Flatiron",
+          "body": "hands in pockets, the same hip as the opening",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -107,7 +162,87 @@
         "dlg.m32_prow#l7c",
         "dlg.m32_prow#l7d"
       ],
-      "notes": "film: grain; end-of-reel flare"
+      "notes": "film: grain; end-of-reel flare",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "per ending: decided / decided / cold / tired",
+          "eyes": "where he's going",
+          "body": "walks (or gets in the car)",
+          "lipSync": "full"
+        }
+      ]
     }
-  ]
+  ],
+  "subtitles": {
+    "dlg.m32_prow#l1": [
+      "Made it. Rule seventeen: always end up",
+      "where you started. Count what changed."
+    ],
+    "dlg.m32_prow#l2": [
+      "I parked on the sidewalk. A ticket?",
+      "Good. For once I'd like to pay what I owe."
+    ],
+    "dlg.m32_prow#l3a": [
+      "Calloway is moving me somewhere safe till",
+      "the trial. Months. The desk will miss me."
+    ],
+    "dlg.m32_prow#l3b": [
+      "Sunday paper's out. Page nine's on every",
+      "stoop. Lisle's not answering his phone."
+    ],
+    "dlg.m32_prow#l3c": [
+      "Lisle's stool is mine from Monday.",
+      "Twelve-forty. Tuna on rye."
+    ],
+    "dlg.m32_prow#l3d": [
+      "It's ashes.",
+      "Nobody gets the Tenderloin. Not even me."
+    ],
+    "dlg.m32_prow#l4a": [
+      "Tina's doing hair Monday.",
+      "My shop. My two chairs."
+    ],
+    "dlg.m32_prow#l4b": [
+      "My shop opens Monday. One chair empty.",
+      "Postcard from Philly on the mirror."
+    ],
+    "dlg.m32_prow#l4c": [
+      "No shop. The club meets Sunday.",
+      "Same table. Clean count."
+    ],
+    "dlg.m32_prow#l5a": [
+      "The Corwin belongs to the council now.",
+      "Mrs. Pruitt sent cookies. Stale."
+    ],
+    "dlg.m32_prow#l5b": [
+      "The Corwin's mine. New wiring Tuesday.",
+      "A fan on every floor."
+    ],
+    "dlg.m32_prow#l5c": [
+      "The Corwin's sold on. October first.",
+      "I'll stand in the lobby. A debt is a debt."
+    ],
+    "dlg.m32_prow#l3": [
+      "Dusk on Broadway. Same corner. I used",
+      "to stand right here like a fire hydrant."
+    ],
+    "dlg.m32_prow#l7a": [
+      "Walk with me. Downtown, this time."
+    ],
+    "dlg.m32_prow#l7b": [
+      "Walk with me. Uptown.",
+      "Like old times. Except it's ours."
+    ],
+    "dlg.m32_prow#l7c": [
+      "Car's here. Back seat. I'll find you,",
+      "Delphine. I find everybody now."
+    ],
+    "dlg.m32_prow#l7d": [
+      "Delroy's cab line is forty deep tonight.",
+      "I'll take a shift. Goodnight."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
 }

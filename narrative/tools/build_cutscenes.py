@@ -13,6 +13,11 @@ def shot(id, type_, lens, move, frame, blocking, beats, dur, dlg=None, audio=Non
     return s
 
 
+def br(choice, opt):
+    """Branch shot: shown only when choice `choice` resolved to option index `opt` (0-based). Proposed to UI as showIf."""
+    return {"choice": choice, "option": opt}
+
+
 CUTS = [
  {"id": "cut.m09_concourse", "mission": "mission.independence_day", "before": "o10", "time": "22:40", "date": "1974-07-04", "skippable": True,
   "logline": "Under Madison Square Garden, after the fight: two strangers who were on opposite sides of an envelope an hour ago.",
@@ -22,8 +27,10 @@ CUTS = [
    shot("s2", "two-shot", 35, "handheld, settling", "Both against a tiled pillar, breathing", "Teddy pats his jacket for the envelopes", ["l1–l2"], 8, dlg=["dlg.m09_concourse#l1", "dlg.m09_concourse#l2"]),
    shot("s3", "close", 85, "static", "Delphine, half-smile, eyes on the stairs behind him", "", ["l3: she followed him"], 4, dlg=["dlg.m09_concourse#l3"]),
    shot("s4", "close", 85, "static", "Teddy, a laugh that doesn't make it out", "", ["l4"], 4, dlg=["dlg.m09_concourse#l4"]),
-   shot("s5", "insert", 100, "static", "The envelope with her fifty, in his hand between them", "", ["The choice c1 is untimed; the envelope holds frame"], 0, dlg=["dlg.m09_concourse#c1"]),
-   shot("s6", "two-shot", 40, "slow dolly back", "The two of them small in the long concourse", "They walk toward the Seventh Ave exit together", ["l_end–l_end2: names exchanged"], 7,
+   shot("s5", "choice hold", 85, "static", "Teddy frame-right, the envelope low in frame in his hand; room frame-left for the choice list", "", ["The choice c1 is untimed"], 0, dlg=["dlg.m09_concourse#c1"]),
+   dict(shot("s5a", "two-shot", 40, "static", "Teddy holds the envelope out; Delphine looks at it before she takes it", "She counts it without opening it, by thickness", ["Branch: give"], 7, dlg=["dlg.m09_concourse#l_give", "dlg.m09_concourse#l_give2"]), showIf=br("dlg.m09_concourse#c1", 0)),
+   dict(shot("s5b", "two-shot", 40, "static", "Teddy puts the envelope back inside his jacket; Delphine watches it go", "", ["Branch: keep"], 7, dlg=["dlg.m09_concourse#l_keep", "dlg.m09_concourse#l_keep2"]), showIf=br("dlg.m09_concourse#c1", 1)),
+   shot("s6", "two-shot", 40, "slow zoom out (1.5x)", "The two of them small in the long concourse", "They walk toward the Seventh Ave exit together", ["l_end–l_end2: names exchanged"], 7,
         dlg=["dlg.m09_concourse#l_end", "dlg.m09_concourse#l_end2"], film=["fade to the Act 2 title card: HEAT"])]},
  {"id": "cut.m15_vault_door", "mission": "mission.brownout", "before": "o8", "time": "00:35", "date": "1974-07-20", "skippable": True,
   "logline": "A dark loading dock on W 30th St. Ice steaming, a rich man soaked to the elbows, and a collector in a cheap tan coat.",
@@ -65,9 +72,9 @@ CUTS = [
  {"id": "cut.m32_prow", "mission": "mission.labor_day", "before": "o8", "time": "20:30", "date": "1974-09-02", "skippable": False,
   "logline": "Dusk on Broadway again. Three people at the Flatiron's prow, and whoever is facing which way.",
   "shots": [
-   shot("s1", "establishing aerial (crane down)", 40, "the same crane as cut.m01_opening s1, mirrored", "Madison Sq Park at Labor Day dusk; the lights coming on", "", ["Visual rhyme with the opening"], 8, audio=["holiday quiet", "a single cab horn"]),
+   shot("s1", "establishing aerial (crane down)", 35, "the same crane as cut.m01_opening s1, mirrored", "Madison Sq Park at Labor Day dusk; the lights coming on", "", ["Visual rhyme with the opening"], 8, audio=["holiday quiet", "a single cab horn"]),
    shot("s2", "wide", 28, "static", "The prow; Nick's sedan parked on the sidewalk; Delphine arriving on foot", "", ["l1–l2"], 7, dlg=["dlg.m32_prow#l1", "dlg.m32_prow#l2"]),
-   shot("s3", "medium close", 85, "static", "Teddy, where he stood in the first shot of the game", "", ["l3a/l3b/l3c/l3d by ending"], 5,
+   shot("s3", "close", 85, "static", "Teddy, where he stood in the first shot of the game", "", ["l3a/l3b/l3c/l3d by ending"], 5,
         dlg=["dlg.m32_prow#l3a", "dlg.m32_prow#l3b", "dlg.m32_prow#l3c", "dlg.m32_prow#l3d"]),
    shot("s4", "two-shot", 50, "static", "Delphine and Nick", "", ["l4a/l4b/l4c and l5a/l5b/l5c by resolution"], 8,
         dlg=["dlg.m32_prow#l4a", "dlg.m32_prow#l4b", "dlg.m32_prow#l4c", "dlg.m32_prow#l5a", "dlg.m32_prow#l5b", "dlg.m32_prow#l5c"]),
@@ -75,10 +82,6 @@ CUTS = [
    shot("s6", "final", 28, "Testimony: camera stays as Teddy walks downtown. Public: he walks uptown, as at the start. New Pad: a car pulls up and he gets in the back. Ashes: the prow empty, seen from a cab window.", "Per N3 §4", "", ["l7a/l7b/l7c/l7d by ending", "FADE OUT; credits over the dusk"], 10,
         dlg=["dlg.m32_prow#l7a", "dlg.m32_prow#l7b", "dlg.m32_prow#l7c", "dlg.m32_prow#l7d"], film=["grain", "end-of-reel flare"])]},
 ]
-
-def br(choice, opt):
-    """Branch shot: shown only when choice `choice` resolved to option index `opt` (0-based). Proposed to UI as showIf."""
-    return {"choice": choice, "option": opt}
 
 
 CUTS += [
@@ -196,6 +199,44 @@ CUTS += [
    shot("s6", "close", 85, "static", "Delroy, serious for one line", "", ["l6"], 4, dlg=["dlg.m03_delroy#l6"]),
    shot("s7", "insert", 100, "static", "The keys dropping into Teddy's palm", "", ["Cut on the drop"], 1.5),
    shot("s8", "wide", 28, "static", "Delroy walking off toward Eighth; Teddy getting into the cab", "", ["l7", "Gameplay blend: the driver's seat"], 4, dlg=["dlg.m03_delroy#l7"])]},
+]
+# ---- Key-scene pass (oversight 2 Dec 2026): Act 2 opener, Act 2 closer, and the finale's middle mission. ----
+CUTS += [
+ {"id": "cut.m10_five_am", "mission": "mission.five_am", "before": "o2", "time": "04:50", "date": "1974-07-08", "skippable": True,
+  "logline": "Act 2 opens at dawn in the Flower District. Teddy's first collection alone, from a woman whose father paid nobody in 1931.",
+  "shots": [
+   shot("s1", "wide", 28, "slow zoom out (1.4x) from the hose to the street", "W 28th St at 4:50: palms and ferns walling the sidewalk, a hose running into the gutter, Moretti's truck on two flat tyres", "Teddy walks in from Sixth Ave, the only man not carrying plants", ["Opens on a cut (new day): lower card MONDAY, JULY 8, 1974 · W 28TH ST · 4:50 A.M.", "Breath shot: water in the gutter, first light on the cornices"], 6,
+        audio=["the hose", "a truck idling", "pigeons", "a radio in a shop door, low"], light="blue pre-dawn; one bare bulb in a shop doorway", film=["grain", "cool grade; the first warm light reaches only the rooftops"]),
+   shot("s2", "medium", 40, "static", "Moretti hosing down palms, sleeves rolled, not looking up", "", ["l1"], 4, dlg=["dlg.m10_moretti#l1"]),
+   shot("s3", "over-the-shoulder", 55, "static", "Over Moretti's shoulder: Teddy stops at the edge of the wet sidewalk", "He doesn't step onto the wet", ["l2"], 3, dlg=["dlg.m10_moretti#l2"]),
+   shot("s4", "medium", 45, "slow push", "Moretti kinks the hose to stop it and faces him", "", ["l3"], 3, dlg=["dlg.m10_moretti#l3"]),
+   shot("s5", "insert", 100, "static", "The slashed tyre: the rubber split clean, water pooling under the rim", "", ["l4 (her voice over the insert)"], 4, dlg=["dlg.m10_moretti#l4"]),
+   shot("s6", "choice hold", 85, "static", "Teddy frame-right, the palms behind him; room frame-left for the choice list", "", ["c1 (untimed)"], 0, dlg=["dlg.m10_moretti#c1"]),
+   dict(shot("s7a", "two-shot", 40, "static", "Teddy holds out his hand; Moretti slaps the bills into it", "She turns the hose back on, at his shoes", ["Branch: press"], 6, dlg=["dlg.m10_moretti#l_press", "dlg.m10_moretti#l_press2"]), showIf=br("dlg.m10_moretti#c1", 0)),
+   dict(shot("s7b", "two-shot", 40, "static", "Moretti pushes a potted palm into Teddy's arms", "He holds it like a baby he didn't ask for", ["Branch: slide"], 6, dlg=["dlg.m10_moretti#l_slide", "dlg.m10_moretti#l_slide2"]), showIf=br("dlg.m10_moretti#c1", 1)),
+   shot("s8", "close", 85, "static", "Moretti, low, eyes up the street toward Ninth Ave", "", ["l_end: seeds the Carriers and Villalba", "Out: toGameplay behind Teddy, facing west"], 4, dlg=["dlg.m10_moretti#l_end"], film=["hold 1.0 s after the line"])]},
+ {"id": "cut.m21_page_nine", "mission": "mission.carbon_copy", "before": "o10", "time": "00:10", "date": "1974-08-07", "skippable": True,
+  "logline": "Act 2 closes in the Corwin lobby at midnight. A retired law clerk reads Lisle's ledger with a magnifying glass, and the first page is Teddy's.",
+  "shots": [
+   shot("s1", "wide", 28, "static", "The Corwin lobby at midnight: one lamp, Hollis's radio on the desk, the ledger open on the lobby table", "Bernard bent over it with a magnifier; Odessa's chair pulled up to the table; Teddy standing, still in his jacket", ["Variant: if Teddy copied it, the table holds Marjorie's carbons and his photostats; if he stole it, the ledger itself", "Breath shot: the fan turning; the magnifier's circle of light moving on the page"], 6,
+        audio=["the radio: a dance band, very low", "the fan", "a page turning"], light="one lamp, a warm pool; the rest of the lobby dark", film=["grain", "warm, low key"]),
+   shot("s2", "insert", 115, "static", "The magnifier moving over typed legal lines; nothing legible but the words he reads", "", ["l1"], 5, dlg=["dlg.m21_bernard#l1"]),
+   shot("s3", "medium", 45, "static", "Bernard lowers the glass and takes off his reading spectacles", "", ["l2"], 4, dlg=["dlg.m21_bernard#l2"]),
+   shot("s4", "close", 85, "static", "Odessa, upright, hands folded on her bag", "", ["l3"], 4, dlg=["dlg.m21_bernard#l3"]),
+   shot("s5", "close", 85, "slow push", "Teddy, looking at the table, not at them", "", ["l4"], 4, dlg=["dlg.m21_bernard#l4"]),
+   shot("s6", "insert", 100, "static", "Page one: a hand-ruled column of dates beginning OCT 1971, the initials C.M. in the margin", "Bernard's magnifier lies on it, face down", ["Closing image of Act 2: hold 1.2 s, then fade to black. Act 3's title card plays at the top of cut.m22_the_address"], 4, film=["fade to black on the initials"])]},
+ {"id": "cut.m31_the_vote", "mission": "mission.lease", "before": "o3", "time": "16:30", "date": "1974-08-31", "skippable": True,
+  "logline": "An empty shop on W 37th St, twenty women and a key on a string. Delphine asks for the vote, and doesn't decide for them.",
+  "shots": [
+   shot("s1", "wide", 28, "static", "The empty storefront: two barber chairs under dust sheets, a sink, FOR LEASE soaped on the window; the club's women on folding chairs and standing along the walls", "Delphine at the front by the sink, a fresh cut on her cheekbone from Lonnie's last try", ["Breath shot: afternoon light through the soaped letters, falling backwards across the floor"], 6,
+        audio=["street noise through the glass", "folding chairs creaking", "someone shushing someone"], light="late-afternoon sun through soaped glass; dust in the air", film=["grain", "warm"]),
+   shot("s2", "insert", 100, "static", "The key on its string in Delphine's palm", "", ["No line: the key is the question"], 2.5),
+   shot("s3", "medium", 45, "slow push", "Delphine faces the room, holds up the key, then the club ledger", "She asks for the vote without a word", ["Claudette and Tina in the front row; Mi-sook Baek at the back with her own ledger"], 4),
+   shot("s4", "choice hold", 85, "static", "Delphine frame-right, counting hands the camera doesn't show; room frame-left for the choice list", "", ["c1 (untimed): the choice is how the count comes out; locked options greyed with reasons"], 0, dlg=["dlg.m31_lease#c1"]),
+   dict(shot("s5a", "medium", 45, "static", "Hands up across the room; Delphine pulls the dust sheet off one chair", "", ["Branch: the shop"], 9, dlg=["dlg.m31_lease#l_shop", "dlg.m31_lease#l_shop2"]), showIf=br("dlg.m31_lease#c1", 0)),
+   dict(shot("s5b", "medium", 45, "static", "Most hands stay down; Delphine closes her fist on the key and puts it in her pocket", "", ["Branch: the club carries on"], 5, dlg=["dlg.m31_lease#l_club"]), showIf=br("dlg.m31_lease#c1", 1)),
+   dict(shot("s5c", "two-shot", 40, "static", "Mi-sook walks up from the back; the two set their ledgers side by side on the sink", "", ["Branch: merge with the kye"], 6, dlg=["dlg.m31_lease#l_kye"]), showIf=br("dlg.m31_lease#c1", 2)),
+   shot("s6", "wide", 28, "slow zoom out (1.4x)", "The room breaking into talk; Delphine alone at the front for one beat", "", ["l_end (inner)", "Out: toGameplay behind Delphine, facing the door"], 5, dlg=["dlg.m31_lease#l_end"], film=["hold 1.0 s after the line"])]},
 ]
 import glob as _g
 _DL = {}

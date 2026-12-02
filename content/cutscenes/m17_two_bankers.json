@@ -18,7 +18,24 @@
         "Two worlds in one frame: let the space sit"
       ],
       "durationSec": 5,
-      "notes": "lighting: late afternoon, gold through tall windows | film: clean; less grain than the street scenes"
+      "notes": "lighting: late afternoon, gold through tall windows | film: clean; less grain than the street scenes",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "a host's ease, a little performed",
+          "eyes": "out at Madison",
+          "body": "hands behind his back at the window",
+          "lipSync": "none"
+        },
+        {
+          "who": "char.delphine_moore",
+          "face": "composed; refuses to be impressed by the room",
+          "eyes": "on the fox stole on the dress form",
+          "body": "ledger squared on her knee",
+          "lipSync": "none"
+        }
+      ]
     },
     {
       "id": "s2",
@@ -33,6 +50,16 @@
       "durationSec": 3.9,
       "dialogue": [
         "dlg.m17_two_bankers#l1"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "charming; the smile arrives before he turns",
+          "eyes": "on Delphine",
+          "body": "turns from the window",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -48,6 +75,16 @@
       "durationSec": 4,
       "dialogue": [
         "dlg.m17_two_bankers#l2"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "brisk; facts, not a plea",
+          "eyes": "on Nick, never down at the page",
+          "body": "turns the ledger to face him",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -63,6 +100,16 @@
       "durationSec": 3.6,
       "dialogue": [
         "dlg.m17_two_bankers#l3"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "impressed despite himself; the charm drops a notch",
+          "eyes": "running down the columns",
+          "body": "a fingertip on one column",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -78,6 +125,16 @@
       "durationSec": 4.9,
       "dialogue": [
         "dlg.m17_two_bankers#l4"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "cool; a long-held fact, not a grievance",
+          "eyes": "on Nick",
+          "body": "",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -94,7 +151,47 @@
       "dialogue": [
         "dlg.m17_two_bankers#l5"
       ],
-      "notes": "film: hold two beats after the line"
+      "notes": "film: hold two beats after the line",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "honest for the first time in the scene",
+          "eyes": "on Delphine, level",
+          "body": "sits down across from her",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.delphine_moore",
+          "face": "one eyebrow; she believes him and doesn't like that she does",
+          "eyes": "on Nick",
+          "body": "",
+          "lipSync": "none"
+        }
+      ]
     }
-  ]
+  ],
+  "subtitles": {
+    "dlg.m17_two_bankers#l1": [
+      "Miss Moore. My agent says you're",
+      "persistent. My agent is right."
+    ],
+    "dlg.m17_two_bankers#l2": [
+      "Twenty women. Five dollars a week.",
+      "Seven years. Not one default."
+    ],
+    "dlg.m17_two_bankers#l3": [
+      "Seven years without a default.",
+      "My bank should hire you."
+    ],
+    "dlg.m17_two_bankers#l4": [
+      "Your bank wouldn't let me in the door,",
+      "Mr. Varelas. Neither would your agent."
+    ],
+    "dlg.m17_two_bankers#l5": [
+      "Then we have something in common.",
+      "My bank won't let me in the door either."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
 }
