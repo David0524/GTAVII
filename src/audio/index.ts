@@ -42,6 +42,8 @@ export type { Vec3, BusId, QualityName };
 export type { VendorHandle, VendorType } from "./world/vendors";
 export type { GunTier, Material, ShotReport } from "./world/gunfire";
 
+/** barks.combat contexts (gameplay's AI barks name one of these). */
+const COMBAT_CONTEXTS = new Set(['spot', 'cover', 'flank', 'reload', 'hurt', 'retreat', 'taunt', 'disarmed', 'down_nonlethal']);
 const AMBIENT_CATS = new Set<Category>(['animal', 'emitter', 'subway', 'weather', 'bed']);
 
 export class AudioSystem {
@@ -160,6 +162,7 @@ export class AudioSystem {
     this.ambience = new Ambience(this.env, REGION, this.radio.system);
     this.footsteps = new Footsteps(this.env, this.ambience.subway.gratings);
     this.gunfire = new Gunfire(this.env, (db) => this.mixer.hdr(db));
+    if (this.gpBound) this.gunfire.bindGameplay(this.gpBound); // bound before load: combat events start now
     this.vendors.groundFn = heightAt; this.crowd.ground = heightAt;
     this.roomTone = new RoomTone(this.env, this.radio.system);
     this.ambience.start(); this.vehicles.start();
@@ -288,8 +291,10 @@ export class AudioSystem {
    * round of a burst). Returns what was scheduled (distance, delay, echoes) for debugging and tests.
    */
   gunshot(at: Vec3, tier: GunTier = 'service', opts: { indoors?: boolean; family?: string } = {}): ShotReport | null { return this.loaded && this.gunfire ? this.gunfire.shot(at, tier, opts) : null; }
+  /** A shot by gameplay's weapon id (what bindGameplay does on `shot`). */
+  weaponShot(at: Vec3, weapon: string, opts: { indoors?: boolean } = {}): ShotReport | null { return this.loaded && this.gunfire ? this.gunfire.weaponShot(at, weapon, opts) : null; }
   /** A round's flight (muzzle -> hit point): a whiz if it passes near the listener. */
-  bulletPass(from: Vec3, to: Vec3) { if (this.loaded) this.gunfire?.bulletPass(from, to); }
+  bulletPass(from: Vec3, to: Vec3, speed?: number) { if (this.loaded) this.gunfire?.bulletPass(from, to, speed); }
   /** Bullet hit by material ('brick', 'metal', 'car', 'wood', 'glass', 'dirt', 'concrete'). */
   bulletImpact(at: Vec3, material: Material = 'brick') { if (this.loaded) this.gunfire?.impact(at, material); }
   /** Weapon handling: 'pump' | 'dry' (empty / jam) | 'reload'. */
@@ -299,11 +304,25 @@ export class AudioSystem {
    * Police dispatch (world/dispatch.ts): bind gameplay's emitter (`radio`, `police`, `copKilled`, `reportFiled`)
    * and the scanner runs itself. `dispatchSay` queues a line directly. Subtitles arrive as on('dispatch').
    */
-  bindGameplay(gp: { on(type: string, cb: (e: any) => void): void }) { this.dispatch.bindGameplay(gp); }
+  bindGameplay(gp: { on(type: string, cb: (e: any) => void): void; bindAudioQuests?(fn: (id: string, state: 'discovered' | 'after') => void): void }) {
+    this.dispatch.bindGameplay(gp); this.gpBound = gp; if (this.gunfire) this.gunfire.bindGameplay(gp);
+    // Side-quest states for foreshadowing; gameplay replays the current states on bind, so a loaded save is right at once.
+    gp.bindAudioQuests?.((id, state) => this.questState(id, state));
+    // Gameplay's barks that carry a position: combat AI (barks.combat by context), vendors (their pool), anything with a pool.
+    gp.on('bark', (e: { bark?: string; context?: string; pool?: string; at?: Vec3 }) => {
+      if (!e?.at || !e.bark) return;
+      const pool = (e.pool ?? (e.context ? e.bark : COMBAT_CONTEXTS.has(e.bark) ? 'combat' : null))?.replace(/^barks\./, '');
+      const context = e.context ?? e.bark; if (!pool) return;
+      this.env.emit('bark', { pool, context, at: [e.at[0], (e.at[1] || heightAt(e.at[0], e.at[2])) + 1.6, e.at[2]] });
+    });
+  }
+  private gpBound: { on(type: string, cb: (e: any) => void): void } | null = null;
   dispatchSay(text: string, o: { voice?: 'central' | 'car'; urgent?: boolean; car?: number } = {}) { this.dispatch.say(text, o); }
   officerDown(at: [number, number]) { this.dispatch.officerDown(at); }
   /** Side-quest state for environmental foreshadowing (content/foreshadow.json): 'before' (default), 'discovered', 'after'. */
   questState(id: string, state: 'before' | 'discovered' | 'after') { this.foreshadow.questState(id, state); }
+  /** A runtime anchor for a foreshadow context (collections_marked: Calloway's parked car once gameplay/vehicles spawn it). */
+  foreshadowAnchor(context: string, at: (() => Vec3 | null) | null) { this.foreshadow.setAnchor(context, at); }
   /** Heat tier 0-5 (gameplay's tierOf) if gameplay sends it explicitly; otherwise read from reportFiled. */
   setHeat(tier: number) { this.dispatch.setHeat(tier); }
   /**
@@ -412,7 +431,7 @@ export class AudioSystem {
   get context() { return this.runtime.ctx; }
   get listenerState() { return this.vm.listener; }
   get canyonRays() { return this.canyon.lastRays; }
-  get debug() { return { geo: this.geo, ambience: this.ambience, vm: this.vm, mixer: this.mixer, env: this.env, bank: this.bank }; }
+  get debug() { return { geo: this.geo, ambience: this.ambience, vm: this.vm, mixer: this.mixer, env: this.env, bank: this.bank, gunfire: this.gunfire }; }
 
   /** Release every node and listener. After this the instance is dead. */
   dispose(closeContext = true) {

@@ -16,7 +16,7 @@ import type { StreetRec, Intersection } from '../acoustics/geometry';
 
 type Anchor =
   | { street: string } | { avenue: string; from: number; to: number } | { place: string | string[] }
-  | { vendor: string | null; nearAvenue?: string } | { brownout: true };
+  | { vendor: string | null; nearAvenue?: string } | { brownout: true } | { dynamic: true };
 
 /** context -> anchor. Comments quote narrative's `where`. */
 export const ANCHORS: Record<string, Anchor> = {
@@ -43,7 +43,8 @@ export const ANCHORS: Record<string, Anchor> = {
   permit_fight: { place: 'loc.herald_sq_store' },               // Herald Square shoppers
   whispering_corner: { place: 'loc.grand_central' },            // Grand Central information booth (heard at the terminal's corner)
   platform_dip_vendor: { vendor: null },                        // Any vendor near a subway entrance (any vendor until subway entrances are known)
-  // No position anywhere yet: club_crisis (Rita's bar), collections_marked (Calloway's parked car).
+  club_crisis: { place: 'loc.arden_hotel' },                    // Rita's bar: the lobby bar of the Hotel Arden (589 8th Ave, interiors)
+  collections_marked: { place: 'loc.calloway_car' },           // Calloway's parked car: east kerb of 5th Ave, W 33rd-34th (narrative places.json); a runtime anchor overrides it
 };
 
 const RANGE = 30, GAP = 45, PER_CONTEXT = 300;
@@ -71,6 +72,10 @@ export class Foreshadow {
     this.stats.missingPlaces = Object.values(ANCHORS).flatMap((x) => ('place' in x ? [x.place].flat() : [])).filter((id) => !this.places.has(id));
     this.stats.missingStreets = Object.values(ANCHORS).flatMap((x) => ('street' in x ? [x.street] : 'avenue' in x ? [x.avenue] : [])).filter((n) => !this.streets().some((st) => st.n === n));
   }
+
+  private dynamic = new Map<string, () => Vec3 | null>();
+  /** A runtime anchor for a context (e.g. collections_marked: Calloway's car, `() => car.position` once it spawns; null removes it). */
+  setAnchor(context: string, at: (() => Vec3 | null) | null) { if (at) this.dynamic.set(context, at); else this.dynamic.delete(context); }
 
   /** 'discovered' silences the before-lines; 'after' switches to the `<quest>_after` lines. */
   questState(id: string, state: 'before' | 'discovered' | 'after') { this.states.set(id, state); this.states.set(id.replace(/^mission\.side_/, ''), state); }
@@ -122,6 +127,7 @@ export class Foreshadow {
     const a = ANCHORS[context]; if (!a) return null;
     if ('street' in a) return this.nearestOn(a.street, x, z);
     if ('avenue' in a) return this.nearestOn(a.avenue, x, z, [a.from, a.to]);
+    if (this.dynamic.has(context)) { const p = this.dynamic.get(context)!(); if (p) return [p[0], p[2]]; }
     if ('place' in a) { let best: [number, number] | null = null, bd = Infinity; for (const id of [a.place].flat()) { const p = this.places.get(id); if (p) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; best = p; } } } return best; }
     if ('vendor' in a) {
       let best: [number, number] | null = null, bd = Infinity;
@@ -132,6 +138,7 @@ export class Foreshadow {
       return best;
     }
     if ('brownout' in a) return this.env.power(x, z) === 'off' ? [x + 6, z + 4] : null;
+    if ('dynamic' in a) { const p = this.dynamic.get(context)?.(); return p ? [p[0], p[2]] : null; }
     return null;
   }
 

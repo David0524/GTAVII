@@ -143,6 +143,33 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   'gun.shotgun': { variants: 4, dur: 1.0, gain: 1, bake: (s, sr) => shot(s, sr, { boom: 72, boomDec: 0.12, noise: 0.04, crack: 0.7, mech: 0.4, tail: 0.14, dur: 1.0 }) },
   /** Test only (tools/audio/gun-check.ts): a 0.3 ms click, so every scheduled arrival is a sharp, separable peak. */
   'test.click': { variants: 1, dur: 0.02, bake: (_s, sr) => { const o = len(0.02, sr); const n = Math.max(2, Math.round(sr * 0.0003)); for (let i = 0; i < n; i++) o[i] = Math.sin(Math.PI * i / n); return o; } },
+  // Per-weapon reports (gameplay's weapons, defaults.ts): barrel length and calibre set the character.
+  /** .38 snub (2" barrel): more unburnt blast and a harder crack than the service revolver. */
+  'gun.snub': { variants: 4, dur: 0.6, gain: 1, bake: (s, sr) => { const o = shot(s, sr, { boom: 190, boomDec: 0.04, noise: 0.024, crack: 1.2, mech: 0.7, tail: 0.06, dur: 0.6 }); const r = new Rng(s + 7), bp = new Biquad().set('bp', 1600, 0.7, sr); for (let i = 0; i < 0.06 * sr; i++) o[i] += bp.run(r.bi()) * 0.7 * Math.exp(-i / sr / 0.016); return normalize(o, 0.95); } }, // 2" barrel: a sharper, louder snap of gas
+  /** 9 mm semi-auto: tighter, snappier report with the slide's clack. */
+  'gun.pistol': { variants: 4, dur: 0.6, gain: 0.85, bake: (s, sr) => { const o = shot(s, sr, { boom: 250, boomDec: 0.03, noise: 0.009, crack: 1.3, mech: 2.2, tail: 0.04, dur: 0.6 }); const r = new Rng(s + 9); modal(o, sr, r, 0.03, [[r.range(2200, 2600), 0.015, 0.35], [r.range(4800, 5600), 0.008, 0.25], [r.range(7500, 8500), 0.004, 0.15]], 0.0004); return normalize(o, 0.95); } },
+  /** Sawn-off 12-gauge: the loudest, widest blast (short barrels burn powder in the air). */
+  'gun.sawnoff': { variants: 4, dur: 1.1, gain: 1, bake: (s, sr) => { const o = shot(s, sr, { boom: 95, boomDec: 0.07, noise: 0.07, crack: 1.2, mech: 0.3, tail: 0.2, dur: 1.1 }); const r = new Rng(s + 5), bp = new Biquad().set('bp', 2600, 0.6, sr); for (let i = 0; i < 0.12 * sr; i++) o[i] += bp.run(r.bi()) * 1.3 * Math.exp(-i / sr / 0.03); return normalize(o, 0.95); } }, // short barrel: a harsh, wide flash-bang of unburnt powder
+  /** .30 hunting rifle: a hard supersonic crack on top of a big, long boom. */
+  'gun.rifle': { variants: 4, dur: 1.2, gain: 1, bake: (s, sr) => shot(s, sr, { boom: 85, boomDec: 0.11, noise: 0.03, crack: 1.4, mech: 0.4, tail: 0.15, dur: 1.2 }) },
+  /** .45 SMG round: a fat, subsonic thump, short (it repeats at 11 rounds/s). */
+  'gun.smg': { variants: 4, dur: 0.45, gain: 0.85, bake: (s, sr) => { const o = shot(s, sr, { boom: 92, boomDec: 0.05, noise: 0.012, crack: 0.7, mech: 1.8, tail: 0.04, dur: 0.45 }); const r = new Rng(s + 11); modal(o, sr, r, 0.04, [[r.range(1300, 1600), 0.02, 0.3], [r.range(3300, 3900), 0.01, 0.15]], 0.0008); return normalize(o, 0.95); } }, // the open bolt slamming home
+  /** Far layers: what's left of a shot past ~100 m: a low pop and the street rolling it around. */
+  'gun.far.handgun': { variants: 3, dur: 1.4, bake: (s, sr) => farShot(s, sr, 220, 0.03, 0.5, 1.4) },
+  'gun.far.shotgun': { variants: 3, dur: 1.8, bake: (s, sr) => farShot(s, sr, 120, 0.05, 0.7, 1.8) },
+  'gun.far.rifle': { variants: 3, dur: 2.4, bake: (s, sr) => farShot(s, sr, 160, 0.04, 1.0, 2.4) },
+  /** The canyon's long tail after a shot: diffuse, darkening, rolling (rate scales it to the street's RT60). */
+  'gun.tail': { variants: 2, dur: 3, bake: (s, sr) => { const r = new Rng(s), o = len(3, sr), lp = new OnePole(1800, sr); for (let i = 0; i < o.length; i++) { const t = i / sr; if ((i & 63) === 0) lp.set(1800 * Math.exp(-t / 1.2) + 150, sr); o[i] = lp.lp(r.bi()) * Math.exp(-t / 0.55) * Math.min(1, t / 0.03) * (1 + 0.35 * Math.sin(2 * Math.PI * (3 + t) * t)); } return fadeOut(normalize(o, 0.7), sr, 0.2); } },
+  /** Supersonic bullet passing: the N-wave crack (a sharp double snap), heard before the report. */
+  'bullet.crack': { variants: 3, dur: 0.12, bake: (s, sr) => { const r = new Rng(s), o = len(0.12, sr), w = Math.max(6, Math.round(sr * r.range(0.0006, 0.0009))); for (let i = 0; i < w; i++) o[i] = 1 - 2 * i / w; const hp = new OnePole(800, sr); for (let i = w; i < o.length; i++) o[i] = hp.hp(r.bi()) * 0.15 * Math.exp(-(i - w) / sr / 0.01); return fadeOut(normalize(o, 0.9), sr); } },
+  /** Bullet into a body or cloth: a dull, wet thwack (no gore detail). */
+  'impact.flesh': { variants: 3, dur: 0.25, bake: (s, sr) => { const r = new Rng(s), o = len(0.25, sr); body(o, sr, r, 0, 0.9); const lp = new OnePole(900, sr); for (let i = 0; i < sr * 0.05; i++) o[i] += lp.lp(r.bi()) * 0.4 * (1 - i / (sr * 0.05)); return fadeOut(normalize(o, 0.6), sr); } },
+  /** Bullet into water (a hydrant pool, the river): a plunk and spray. */
+  'impact.water': { variants: 2, dur: 0.5, bake: (s, sr) => { const r = new Rng(s), o = len(0.5, sr); const m = new Mode(); m.start(r.range(500, 800), 0.03, 0.8, sr, 6); for (let i = 0; i < o.length && m.alive; i++) o[i] += m.run(); const bp = new Biquad().set('bp', 3500, 0.7, sr); for (let i = 0; i < 0.3 * sr; i++) o[i] += bp.run(r.bi()) * 0.4 * Math.exp(-i / sr / 0.08); return fadeOut(normalize(o, 0.6), sr); } },
+  /** A spent brass casing hitting the sidewalk: a few bright, bouncing tinks, then it rolls. */
+  'shell.brass': { variants: 4, dur: 0.9, bake: (s, sr) => { const r = new Rng(s), o = len(0.9, sr); let t = 0, a = 0.8; for (let k = 0; k < 4; k++) { modal(o, sr, r, t, [[r.range(4800, 5600), 0.03, a], [r.range(8200, 9800), 0.015, a * 0.5], [r.range(12500, 14000), 0.008, a * 0.25]], 0.0002); t += r.range(0.05, 0.12) * (1 - k * 0.2); a *= 0.55; } for (let tt = t; tt < 0.8; tt += r.range(0.015, 0.03)) modal(o, sr, r, tt, [[r.range(5000, 6000), 0.004, 0.04]], 0.0002); return fadeOut(normalize(o, 0.6), sr); } },
+  /** A shotgun hull (paper/plastic, brass head) bouncing: hollow tok-tok. */
+  'shell.hull': { variants: 3, dur: 0.7, bake: (s, sr) => { const r = new Rng(s), o = len(0.7, sr); let t = 0, a = 0.8; for (let k = 0; k < 3; k++) { modal(o, sr, r, t, [[r.range(900, 1200), 0.02, a], [r.range(2600, 3200), 0.01, a * 0.4]], 0.0005); t += r.range(0.08, 0.16); a *= 0.5; } return fadeOut(normalize(o, 0.6), sr); } },
   /** Pump-action cycle: fore-end back (slide + clack), forward (clack). */
   'gun.pump': { variants: 2, dur: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.6, sr); const bp = new Biquad().set('bp', 2400, 1.2, sr); for (let i = Math.round(0.02 * sr); i < 0.14 * sr; i++) o[i] += bp.run(r.bi()) * 0.12; modal(o, sr, r, 0.14, [[1900, 0.03, 0.6], [4300, 0.015, 0.35], [7100, 0.008, 0.2]], 0.001); modal(o, sr, r, 0.38, [[2100, 0.03, 0.7], [4600, 0.015, 0.35]], 0.001); return fadeOut(normalize(o, 0.6), sr); } },
   /** Dry fire / jam: hammer falls on nothing. */
@@ -398,6 +425,17 @@ function step(s: number, sr: number, f: number, dec: number, grit: number, kind:
   // low body thump of the heel
   const lp2 = new OnePole(180, sr); for (let i = 0; i < Math.min(o.length, sr * 0.04); i++) o[i] += lp2.lp(r.bi()) * (1 - i / (sr * 0.04)) * 0.8;
   return fadeOut(normalize(o, 0.7), sr);
+}
+
+/** A distant shot: a low, rounded pop (the crack is long gone), then the street rolling it for a second or two. */
+function farShot(s: number, sr: number, f: number, popDec: number, roll: number, dur: number): Float32Array {
+  const r = new Rng(s), o = len(dur, sr), lp = new OnePole(f * 3, sr), lp2 = new OnePole(500, sr); let ph = 0;
+  for (let i = 0; i < o.length; i++) {
+    const t = i / sr; ph += 2 * Math.PI * f * (1 + 0.4 * Math.exp(-t / 0.01)) / sr;
+    o[i] = Math.sin(ph) * Math.exp(-t / popDec) * Math.min(1, t / 0.002) * 0.8 + lp.lp(r.bi()) * Math.exp(-t / (popDec * 0.6)) * 0.5
+      + lp2.lp(r.bi()) * 0.25 * Math.exp(-t / (roll * 0.45)) * Math.min(1, t / 0.08) * (1 + 0.4 * Math.sin(2 * Math.PI * 2.3 * t));
+  }
+  return fadeOut(normalize(o, 0.8), sr, 0.15);
 }
 
 /**
