@@ -230,6 +230,15 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Calls:** `audio.play('elevator.call' | 'elevator.doors' | 'elevator.ding', at)`; `'elevator.doors'` with `{ gate: 1 }` plays the Corwin's brass scissor gate.
 - **Ride:** `audio.loop('elevator.ride', at)` returns `{stop()}` for the hoist hum during travel. `loop()` is general-purpose for any loopable family.
 - **Sounds:** all self-made, group `interior` (loaded with interiors). The ride loop seam is 0.65× the average sample step.
+- **In game:** the engine's `Elevators.ts` already calls `audio.play('elevator.call' | 'doors' | 'ding')` on the player.
+  Doors and gate are timed to its 0.9 s door phase: they meet at 0.8 s, before the fade.
+  Audio starts the hoist hum itself as the doors meet and stops it on the ding. The hum is non-positional, because the engine teleports the player during the ride. So no engine change is needed.
+  For the Corwin's brass gate, the engine can pass `{ gate: 1 }` with 'doors' (optional).
+- **Check:** `npx tsx tools/audio/elevator-check.ts` plays the engine's exact sequence (call + doors, 0.9 s, a 2 s ride, ding) through `AudioSystem.play`:
+  - silence −120 dBFS, then call/doors −19.6, ride hum −23.7, ding −14.1;
+  - after the bell, 35 dB below the hum (only the street reverb's tail).
+
+  Listening copy: `shots/audio/elevator_ride.ogg`. Honest note: I can't listen. "By ear" means this measured render plus the ogg for a person to play; the device checklist covers the real build.
 - **Check:** `foley-check.ts elevator`: 5 families, 0 bad (`shots/audio/elevator.ogg`).
 
 ## Traffic incidents (sim f9148be, 2026-11-27)
@@ -395,6 +404,10 @@ All sounds are self-made bakes, logged in AUDIO_SOURCES.md. Group `vendors` (3.2
   - ice-cream truck: an original chime motif from the roof speaker. It is not any real truck tune.
   - Pushed carts rattle on the pavement, faster with speed.
   - A knock-over plays the crash, tray clang, rolling cans and thudding produce. The cooking loops stop, and the vendor shouts a furious or angry line.
+- **Queue walla:** one shared formant-walla voice (4 talkers) sits at the busiest queue within 25 m. Customers stand on the sidewalk side of the cart.
+  Its density and level follow the queue length: the sim's `vendorViews.queue`, or recent sales for handle-only vendors. It costs one voice and fades out when no queue is near.
+  On the vendor_corner walk it measures −33.8 LUFS, max momentary −25.3: under the cooking (−21.5) and the street (−4.8). Low p95 is 0.8 ms (was 0.7).
+  - vs GTA V / VI / RDR2: RDR2's town vendors have customers murmuring at stalls. We do the same from sim state, but the formant walla is unintelligible by design, and synthetic up close.
 - **Calls:** narrative's `barks/vendor_calls.json` (commit 664cb18 on their branch), by vendor type. They go through
   `barkFrom` (now with an emotion filter) and the build-time voices, and are subtitled as overheard.
   Within 30 m only, with at most one vendor call city-wide every 5 s so corners don't become a shouting match.

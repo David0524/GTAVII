@@ -162,17 +162,18 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   /** Call button: a bakelite click, then the controller relay thunk in the machine room / shaft. */
   'elevator.call': { variants: 2, dur: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.6, sr); modal(o, sr, r, 0.005, [[r.range(2800, 3400), 0.008, 0.5], [r.range(5500, 6500), 0.004, 0.2]], 0.0005); modal(o, sr, r, r.range(0.12, 0.2), [[r.range(110, 140), 0.05, 0.6], [r.range(380, 450), 0.03, 0.35], [r.range(1500, 1900), 0.01, 0.15]], 0.002); return fadeOut(normalize(o, 0.6), sr); } },
   /** Sliding car and landing doors closing: rollers on the track, a rubber-edged bump, the latch. */
-  'elevator.doors': { variants: 2, dur: 2.2, bake: (s, sr) => {
-    const r = new Rng(s), o = len(2.2, sr), lp = new OnePole(700, sr), bp = new Biquad().set('bp', 260, 1.5, sr);
-    for (let i = 0; i < 1.5 * sr; i++) { const t = i / sr, e = Math.sin(Math.PI * Math.min(1, t / 1.5)) ** 0.6; o[i] = (lp.lp(r.bi()) * 0.5 + bp.run(r.bi()) * 0.35) * e * (1 + 0.25 * Math.sin(2 * Math.PI * 17 * t)); }
-    body(o, sr, r, 1.5, 0.5); modal(o, sr, r, 1.56, [[r.range(900, 1200), 0.02, 0.4], [r.range(2400, 2800), 0.01, 0.2]], 0.001);
+  // Timed to the engine's elevator (Elevators.ts T.doors = 0.9 s): the doors meet at 0.8 s, before the fade.
+  'elevator.doors': { variants: 2, dur: 1.4, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.4, sr), lp = new OnePole(700, sr), bp = new Biquad().set('bp', 260, 1.5, sr);
+    for (let i = 0; i < 0.78 * sr; i++) { const t = i / sr, e = Math.sin(Math.PI * Math.min(1, t / 0.78)) ** 0.6; o[i] = (lp.lp(r.bi()) * 0.5 + bp.run(r.bi()) * 0.35) * e * (1 + 0.25 * Math.sin(2 * Math.PI * 17 * t)); }
+    body(o, sr, r, 0.78, 0.5); modal(o, sr, r, 0.82, [[r.range(900, 1200), 0.02, 0.4], [r.range(2400, 2800), 0.01, 0.2]], 0.001);
     return fadeOut(normalize(o, 0.6), sr);
   } },
   /** The Corwin's brass scissor gate drawn shut: the lattice rattling across, then the latch. */
-  'elevator.gate': { variants: 2, dur: 1.8, bake: (s, sr) => {
-    const r = new Rng(s), o = len(1.8, sr);
-    for (let t = 0.02; t < 1.3; t += r.range(0.015, 0.04)) modal(o, sr, r, t, [[r.range(1600, 3200), 0.03, r.range(0.08, 0.2) * Math.sin(Math.PI * Math.min(1, t / 1.3)) ** 0.5], [r.range(4500, 6500), 0.015, 0.05]], 0.0005);
-    modal(o, sr, r, 1.36, [[r.range(700, 900), 0.08, 0.7], [r.range(1900, 2300), 0.05, 0.4], [r.range(4200, 4800), 0.02, 0.2]], 0.001);
+  'elevator.gate': { variants: 2, dur: 1.4, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.4, sr);
+    for (let t = 0.02; t < 0.75; t += r.range(0.012, 0.03)) modal(o, sr, r, t, [[r.range(1600, 3200), 0.03, r.range(0.08, 0.2) * Math.sin(Math.PI * Math.min(1, t / 0.75)) ** 0.5], [r.range(4500, 6500), 0.015, 0.05]], 0.0005);
+    modal(o, sr, r, 0.8, [[r.range(700, 900), 0.08, 0.7], [r.range(1900, 2300), 0.05, 0.4], [r.range(4200, 4800), 0.02, 0.2]], 0.001);
     return fadeOut(normalize(o, 0.65), sr);
   } },
   /** Arrival bell: one stroke of a small gong (generic bell modes, inharmonic partials). */

@@ -62,7 +62,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   for (const v of sc.vendors ?? []) {
     const vx = st.x + v.offset[0], vz = st.z + v.offset[1];
     if (v.type === 'ice_cream_truck') { truck.set(v.id, sys.vendor(v.id, v.type, [vx, heightAt(vx, vz), vz])); continue; }
-    sim.vendorViews.push({ id: v.id, kind: v.type, state: 'open', cartX: vx, cartZ: vz, open: true });
+    sim.vendorViews.push({ id: v.id, kind: v.type, state: 'open', cartX: vx, cartZ: vz, open: true, queue: v.id === 'dogs' ? 4 : v.id === 'nuts' ? 2 : 0 });
     sim.fire('vendorSpawned', { id: v.id, kind: v.type, pedId: -1, x: vx, z: vz - 0.8, cart: { prop: 'cart', x: vx, z: vz, yaw: 0 }, arriving: false });
   }
   const vendorEvent = (e: string, p?: Record<string, number>) => {

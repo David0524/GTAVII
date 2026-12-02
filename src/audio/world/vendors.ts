@@ -17,7 +17,7 @@
 import type { Env } from '../env';
 import type { Vec3 } from '../config';
 import type { Voice } from '../core/voices';
-import { bufferSource } from '../synth/live';
+import { bufferSource, workletSource } from '../synth/live';
 
 /** Types from content/vendors.json, plus the ice-cream truck from the brief. */
 export type VendorType = 'hot_dog' | 'pretzel_knish' | 'italian_ice' | 'nut_roaster' | 'coffee_cart' | 'fruit_stand' | 'flower_stand' | 'newsstand' | 'shoeshine' | 'peddler' | 'monte' | 'ice_cream_truck';
@@ -67,10 +67,10 @@ export interface VendorHandle {
   remove(): void;
 }
 
-interface Vendor { simDriven?: boolean; id: string; type: VendorType; spec: TypeSpec; at: Vec3; speed: number; open: boolean; loops: Voice[]; nextCall: number; nextFx: number; burst: number; rattleT: number }
+interface Vendor { queue?: number; lastSale?: number; simDriven?: boolean; id: string; type: VendorType; spec: TypeSpec; at: Vec3; speed: number; open: boolean; loops: Voice[]; nextCall: number; nextFx: number; burst: number; rattleT: number }
 
 /** The parts of the sim's VendorView audio reads. */
-export interface VendorViewLike { id: string; kind: string; state: string; cartX: number; cartZ: number; open: boolean }
+export interface VendorViewLike { id: string; kind: string; state: string; cartX: number; cartZ: number; open: boolean; queue?: number }
 export interface VendorSim { on(type: string, cb: (e: any) => void): void; vendorViews?: readonly VendorViewLike[] }
 
 export type Bark = (pool: string, context: string, at: () => Vec3, emotions?: readonly string[]) => Promise<boolean>;
@@ -81,7 +81,7 @@ export class Vendors {
   private handles = new Map<string, VendorHandle>();
   private sim: VendorSim | null = null;
   private lastSpill = new Map<string, number>();
-  stats = { vendors: 0, loops: 0, calls: 0, sales: 0, spills: 0 };
+  stats = { vendors: 0, loops: 0, calls: 0, sales: 0, spills: 0, queueWalla: 0 };
 
   constructor(private env: Env, private bark: Bark) {}
 
@@ -93,7 +93,7 @@ export class Vendors {
     if (!this.env.bank.groupsLoaded.has('vendors')) void this.env.bank.loadGroup('vendors');
     const pos = () => v.at;
     const h: VendorHandle = {
-      sale: () => { this.stats.sales++; this.env.oneShot('vendor.change', { category: 'emitter', at: [v.at[0], v.at[1] + 0.9, v.at[2]], gain: 0.5, rate: r.range(0.95, 1.05), priority: 5 }); },
+      sale: () => { this.stats.sales++; v.lastSale = this.env.ctx.currentTime; this.env.oneShot('vendor.change', { category: 'emitter', at: [v.at[0], v.at[1] + 0.9, v.at[2]], gain: 0.5, rate: r.range(0.95, 1.05), priority: 5 }); },
       knockOver: (impulse = 400) => {
         const t = this.env.ctx.currentTime; if (t - (this.lastSpill.get(id) ?? -1e9) < 2) return; this.lastSpill.set(id, t); // physics and the sim notice may both report it
         const k = Math.max(0.3, Math.min(1, impulse / 800)); this.stats.spills++;
@@ -162,7 +162,7 @@ export class Vendors {
       const d = Math.hypot(w.cartX - v.at[0], w.cartZ - v.at[2]);
       v.speed = dt > 0 && d < 5 ? v.speed * 0.8 + 0.2 * (d / dt) : 0;
       v.at[0] = w.cartX; v.at[2] = w.cartZ; if (d > 0.01) v.at[1] = this.ground(w.cartX, w.cartZ);
-      v.open = w.open;
+      v.open = w.open; v.queue = w.queue ?? 0;
     }
   }
 
@@ -193,6 +193,36 @@ export class Vendors {
       }
     }
     this.stats.loops = loops;
+    this.queueWalla(lx, lz);
+  }
+
+  /**
+   * Queue walla (STREET_VENDORS.md: "crowd at queues"): one shared formant-walla voice sits at the busiest queue
+   * within 25 m: a few customers talking, ordering, waiting. Its density follows the queue length (sim's
+   * vendorViews.queue; for handle-only vendors, recent sales stand in). Costs one voice; only built when near.
+   */
+  private walla: { v: Voice; node: AudioWorkletNode | null; at: Vec3 } | null = null;
+  private queueWalla(lx: number, lz: number) {
+    const now = this.env.ctx.currentTime; let best: Vendor | null = null, bestQ = 0;
+    for (const v of this.list.values()) {
+      if (!v.open || v.type === 'ice_cream_truck') continue;
+      const q = v.queue ?? (now - (v.lastSale ?? -1e9) < 20 ? 2 : 0); if (q < 2) continue;
+      if (Math.hypot(v.at[0] - lx, v.at[2] - lz) > 25) continue;
+      if (q > bestQ) { bestQ = q; best = v; }
+    }
+    this.stats.queueWalla = best ? bestQ : 0;
+    if (best && !this.walla) {
+      const holder: { v: Voice; node: AudioWorkletNode | null; at: Vec3 } = { v: null as unknown as Voice, node: null, at: [0, 0, 0] };
+      holder.v = this.env.vm.play({ name: 'vendor.queue', bus: 'ambience', category: 'crowd', priority: 4, loop: true, gain: 0, at: () => holder.at, occlude: true, wet: 1.1,
+        build: (ctx) => { const s = workletSource(ctx, 't74-walla', 2, { seed: 77, talkers: 4 }); holder.node = s.node; return s.graph; } });
+      this.walla = holder;
+    }
+    if (!this.walla) return;
+    if (!best) { this.walla.v.setGain(Math.max(0, this.walla.v.gain - 0.02)); if (this.walla.v.gain <= 0) { this.walla.v.stop(0.3); this.walla = null; } return; }
+    // Customers stand on the sidewalk side of the cart, about 1.5 m off it.
+    this.walla.at = [best.at[0] + 1.2, best.at[1] + 1.6, best.at[2] + 0.8];
+    const target = Math.min(0.55, 0.15 + bestQ * 0.07); this.walla.v.setGain(this.walla.v.gain + (target - this.walla.v.gain) * 0.05);
+    const n = this.walla.node; if (n && this.walla.v.src) { n.parameters.get('density')?.setTargetAtTime(Math.min(1, 0.25 + bestQ * 0.12), now, 0.5); n.parameters.get('excite')?.setTargetAtTime(0.25, now, 0.5); }
   }
 
   private startLoops(v: Vendor) {
@@ -203,5 +233,5 @@ export class Vendors {
     }
   }
 
-  dispose() { for (const v of this.list.values()) this.stopLoops(v); this.list.clear(); }
+  dispose() { for (const v of this.list.values()) this.stopLoops(v); this.list.clear(); this.walla?.v.stop(0.05); this.walla = null; }
 }

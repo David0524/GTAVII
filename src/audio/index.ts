@@ -342,7 +342,15 @@ export class AudioSystem {
       case 'thunder': { const near = (params.near ?? 0) > 0.5; void this.bank.loadGroup('rain').then(() => this.oneShot(near ? 'thunder.near' : 'thunder.far', { category: 'weather', gain: near ? 0.42 : 0.28 })); return; }
       case 'footstep': this.footstep({ position: at ?? this.vm.listener.position, intensity: params.intensity }); return;
       // Elevators (engine Elevators.ts): 'elevator.doors' with { gate: 1 } is the Corwin's brass scissor gate.
-      case 'elevator.doors': if (params.gate) { this.play('elevator.gate', at, { ...params, gate: 0 }); return; } break;
+      case 'elevator.doors': {
+        // The engine's ride (Elevators.ts): doors close for 0.9 s, the screen fades, the player is moved, then 'ding'.
+        // Audio starts the hoist hum as the doors meet and stops it on the ding (the engine needs no extra call).
+        if (params.gate) this.oneShot('elevator.gate', { at, category: 'emitter', priority: 6 }); else if (!this.oneShot('elevator.doors', { at, category: 'emitter', priority: 6 })) void this.bank.loadGroup('interior');
+        this.elevRide?.stop(); const ride = this.elevRide = { stop: () => {} };
+        setTimeoutAudio(this.env, 0.8, () => { if (this.elevRide === ride) this.elevRide = this.loop('elevator.ride', undefined, 0.7, 'bed'); });
+        return;
+      }
+      case 'elevator.ding': this.elevRide?.stop(); this.elevRide = null; break;
     }
     if (!this.oneShot(event, { at, gain: params.gain, rate: params.rate })) {
       const g = Object.entries(GROUPS).find(([, f]) => f.includes(event))?.[0];
@@ -351,6 +359,8 @@ export class AudioSystem {
     }
   }
   private warned = new Set<string>();
+  /** The elevator ride hum while the car moves (non-positional: the player is moved during the ride). */
+  private elevRide: { stop(): void } | null = null;
 
   private oneShot(family: string, o: OneShotOpts = {}) {
     const buf = this.bank.get(family);
@@ -365,11 +375,11 @@ export class AudioSystem {
    * A looping sound you start and stop (e.g. 'elevator.ride' for the 1-4 s of travel). Returns a handle; stop() fades it.
    * The family's group loads on first use, so the first call may start a beat late.
    */
-  loop(family: string, at?: Vec3, gain = 1): { stop(): void } {
+  loop(family: string, at?: Vec3, gain = 1, category: Category = at ? 'emitter' : 'bed'): { stop(): void } {
     let v: ReturnType<VoiceManager['play']> | null = null, stopped = false;
     const start = () => {
       if (stopped) return; const buf = this.bank.get(family); if (!buf) return;
-      v = this.vm.play({ name: family, bus: 'sfx', category: at ? 'emitter' : 'ui', priority: 6, gain: gain * this.bank.gainOf(family), at, occlude: !!at, loop: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
+      v = this.vm.play({ name: family, bus: 'sfx', category, priority: 6, gain: gain * this.bank.gainOf(family), at, occlude: !!at, loop: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
     };
     if (this.bank.has(family)) start(); else { const g = Object.entries(GROUPS).find(([, f]) => f.includes(family))?.[0]; if (g) void this.bank.loadGroup(g).then(start); }
     return { stop: () => { stopped = true; v?.stop(0.25); } };
