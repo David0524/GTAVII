@@ -23,8 +23,15 @@ import {
   effectivePhysics, conditionGrade, newComponents, plateFor, initialState, trunkCapacity, trunkAdd, trunkRemove, EngineSystems, tankLitres, TRIM,
 } from './state';
 
-export type VehicleEventType = 'skid' | 'impact' | 'destroyed' | 'damage' | 'engine' | 'component' | 'theft';
+export type VehicleEventType = 'skid' | 'impact' | 'destroyed' | 'damage' | 'engine' | 'component' | 'theft' | 'carContact';
 export interface SkidEvent { speed: number; wheels: { index: number; x: number; y: number; z: number; slip: number; locked: boolean; spinning: boolean }[] }
+/** A car hit this one (emitted by the target, once per contact episode): feed to gameplay's g.carCollision. */
+export interface CarContactEvent {
+  attacker: string; attackerDriverId: string | null; target: string; targetDriverId: string | null;
+  /** Where on the TARGET. */
+  contact: 'rear_quarter' | 'rear' | 'side' | 'front';
+  closing: number; angleDeg: number; targetSpeed: number; point: THREE.Vector3;
+}
 export interface ImpactEvent {
   vehicleId: string;
   speedChange: number; impulse: number; point: THREE.Vector3; normal: THREE.Vector3; zone: Zone; damage: number; other: RAPIER.Collider | null;
@@ -166,8 +173,8 @@ export class Vehicle implements Lightable {
   private holeN = 0;
   private smoke: Emitter; private fire: Emitter; private fireLight: THREE.PointLight | null = null;
   private burnT = 0; private fireHeat = 0;
-  private episode = { dv: 0, applied: 0, quiet: 1, emitted: false };
-  private contact = { impulse: 0, point: new THREE.Vector3(), normal: new THREE.Vector3(), other: null as RAPIER.Collider | null };
+  private episode = { dv: 0, applied: 0, quiet: 1, emitted: false, carReported: false };
+  private contact = { impulse: 0, point: new THREE.Vector3(), normal: new THREE.Vector3(), other: null as RAPIER.Collider | null, veh: { impulse: 0, other: null as RAPIER.Collider | null, point: new THREE.Vector3(), normal: new THREE.Vector3() } };
   private lights = { head: false, hazard: false, beacon: false };
   private brakeOverride: boolean | null = null;
   private t = 0;
@@ -900,6 +907,16 @@ export class Vehicle implements Lightable {
     ph.sampleContacts(this.contact);
     const dvStep = this.contact.impulse / ph.mass;
     this.scuffCool -= dt;
+    // gameplay's g.carCollision: any car-car contact (a glancing PIT included), reported by the car
+    // that was hit, at most once per 0.6 s per pair
+    this.carContactCool -= dt;
+    if (this.contact.veh.impulse / ph.mass > 0.02 && this.carContactCool <= 0 && this.contact.veh.other) {
+      const otherV = vehicleOfCollider(this.contact.veh.other);
+      if (otherV) {
+        const bl = this.blame(otherV);
+        if (bl.attackerId === otherV.id && bl.closingSpeed > 0.5) { this.emit('carContact', this.carContact(otherV, bl.closingSpeed) satisfies CarContactEvent); this.carContactCool = 0.6; }
+      }
+    }
     if (dvStep > 0.035 && this.scuffCool <= 0 && this.contact.other && Math.abs(this.contact.normal.y) < 0.6) { // side and end hits, not the floor
       // every knock and scrape leaves paint transfer and scratches along the slide direction
       this.object.updateMatrixWorld();
@@ -914,9 +931,10 @@ export class Vehicle implements Lightable {
       this.scuffCool = 0.1;
     }
     if (dvStep > 0.3) {
-      if (this.episode.quiet > 0.2) { this.episode.dv = 0; this.episode.applied = 0; this.episode.emitted = false; }
+      if (this.episode.quiet > 0.2) { this.episode.dv = 0; this.episode.applied = 0; this.episode.emitted = false; this.episode.carReported = false; }
       this.episode.quiet = 0;
       this.episode.dv += dvStep;
+
       const sev = Math.max(0, this.episode.dv - 1.6) / 12;
       const delta = sev - this.episode.applied;
       if (delta > 0.002) {
@@ -984,13 +1002,35 @@ export class Vehicle implements Lightable {
     this.updateGroundLights();
     this.updateParts(dt);
     shardsFor(this.scene).step(dt, this);
+    { const lv = ph.body.linvel(); this.preVel.set(lv.x, lv.y, lv.z); } // as it goes into world.step()
     this.stepMs = performance.now() - t0;
   }
 
   /** Who rammed whom: the vehicle driving into the contact harder. */
+  /** Where on THIS car the other one hit, the heading difference, closing and own speed (gameplay's carCollision shape). */
+  private carContact(other: Vehicle, closing: number): CarContactEvent {
+    const g = this.asset.lod0, lp = this.object.worldToLocal(this.contact.veh.point.clone());
+    const rearAxle = Math.max(...g.wheels.map((w) => w.z)), len = g.maxZ - g.minZ;
+    const contact: CarContactEvent['contact'] = lp.z > rearAxle - 0.35 ? (Math.abs(lp.x) > g.halfW * 0.45 && lp.z < g.maxZ - 0.15 ? 'rear_quarter' : 'rear') : lp.z < g.minZ + len * 0.22 ? 'front' : 'side';
+    const fa = _v.set(0, 0, -1).applyQuaternion(this.object.quaternion), fb = _v2.set(0, 0, -1).applyQuaternion(other.object.quaternion);
+    const angleDeg = Math.acos(Math.max(-1, Math.min(1, fa.x * fb.x + fa.z * fb.z))) * 180 / Math.PI;
+    const v = this.preVel;
+    return { attacker: other.id, attackerDriverId: other.driverId, target: this.id, targetDriverId: this.driverId, contact, closing, angleDeg, targetSpeed: Math.hypot(v.x, v.z), point: this.contact.veh.point.clone() };
+  }
+  /**
+   * Gameplay's notice {kind: 'engineHit'}: rounds into the engine block. The radiator and water
+   * jacket go first (steam), then the engine itself; at zero it seizes and dies.
+   */
+  engineHit(damage: number, shooter: string | null = null) {
+    this.hurt('radiator', damage * 0.6, shooter);
+    this.hurt('engine', damage, shooter);
+    if (this.components.engine <= 0.02 && this.engine.running) this.engine.stop();
+  }
+
   private blame(other: Vehicle | null): { attackerId: string | null; attackerDriverId: string | null; closingSpeed: number } {
     if (!other) return { attackerId: null, attackerDriverId: null, closingSpeed: 0 };
-    const a = this.physics.body.linvel(), b = other.physics.body.linvel();
+    // velocities from before the contact step (the solver has already evened them out by now)
+    const a = this.preVel, b = other.preVel;
     const pa = this.physics.body.translation(), pb = other.physics.body.translation();
     const d = _v2.set(pb.x - pa.x, 0, pb.z - pa.z).normalize();
     const va = a.x * d.x + a.z * d.z, vb = -(b.x * d.x + b.z * d.z);
@@ -1388,6 +1428,9 @@ export class Vehicle implements Lightable {
     this.scuffs.instanceMatrix.needsUpdate = true;
   }
   private scuffCool = 0;
+  private carContactCool = 0;
+  /** Body velocity as it went into the last world step (for closing speeds at impact). */
+  readonly preVel = new THREE.Vector3();
   /** Every door shut (e.g. after the engine's enter animation). */
   closeAllDoors() { for (const d of this.doors) d.target = 0; }
   private updateDoors(dt: number) {

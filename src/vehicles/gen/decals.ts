@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
 import { rng } from './builder';
-import { brandName, FLEET_LIVERIES, TANKER_LIVERIES } from '../brands';
+import { brandName, brandLivery, FLEET_LIVERIES, TANKER_LIVERIES } from '../brands';
 
 /**
  * Period lettering painted on as canvas textures. All text is generic or invented: no real
@@ -181,7 +181,8 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
         // blue and red; a tired horse in place of a flying one
         g.fillStyle = '#1d3f8a'; g.font = `900 120px ${GROT}`; g.textBaseline = 'middle'; g.textAlign = 'left';
         g.fillText(brandName(id).split(' ')[0].toUpperCase(), 250, 110, 740);
-        g.fillStyle = '#c4261e'; g.fillRect(250, 186, 700, 14);
+        g.fillStyle = '#c4261e'; g.fillRect(250, 176, 700, 10);
+        g.font = `600 34px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 250, 218, 700);
         tiredHorse(g, 120, 128, 1.0);
       } else {
         // oval sign, fresh type
@@ -236,7 +237,7 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
     g.fillStyle = '#b8161e';
     g.beginPath(); for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, rr = k % 2 ? 42 : 80; g.lineTo(140 + Math.cos(a) * rr, 120 + Math.sin(a) * rr); } g.closePath(); g.fill();
     g.font = `900 120px Rockwell, "Courier New", serif`; g.fillText(name.toUpperCase(), 590, 110, 760);
-    g.font = `600 36px ${GROT}`; g.fillText('HERALD SQUARE  •  DELIVERY', 590, 205, 760);
+    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? 'HERALD SQUARE  •  DELIVERY').toUpperCase(), 590, 205, 760);
     return;
   }
   if (id === 'brand.confused_edison') {
@@ -245,24 +246,24 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
     g.beginPath(); g.arc(130, 105, 62, 0, Math.PI * 2); g.fill(); g.fillRect(104, 160, 52, 40);
     g.fillStyle = '#f4f0e6'; g.font = `900 90px ${GROT}`; g.fillText('?', 130, 108);
     g.fillStyle = '#1d4f9a'; g.font = `800 92px ${GROT}`; g.fillText(name.toUpperCase(), 600, 105, 760);
-    g.font = `600 36px ${GROT}`; g.fillText('GAS  •  ELECTRIC  •  STEAM', 600, 200, 760);
+    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? 'GAS  •  ELECTRIC  •  STEAM').toUpperCase(), 600, 200, 760);
     return;
   }
   if (id === 'brand.daily_ticker') {
     g.fillStyle = '#121212'; g.font = `900 110px "Old English Text MT", Georgia, serif`; g.fillText(name, 512, 100, 960);
     g.fillStyle = '#b8161e'; g.fillRect(80, 172, 864, 8);
-    g.fillStyle = '#121212'; g.font = `600 36px ${GROT}`; g.fillText('ALL THE NEWS THAT FITS, AND SOME THAT DOESN\u2019T', 512, 212, 900);
+    g.fillStyle = '#121212'; g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 212, 900);
     return;
   }
   if (id === 'brand.cola_coma' || id === 'brand.shafter') {
     g.fillStyle = id === 'brand.cola_coma' ? '#b8161e' : '#1d2c4a';
     g.font = `italic 900 128px Georgia, serif`; g.fillText(name, 512, 108, 960);
-    g.font = `600 36px ${GROT}`; g.fillText(id === 'brand.cola_coma' ? 'ICE COLD  •  DRINK IT DAILY' : 'THE ONE BEER TO HAVE WHEN YOU\u2019RE HAVING MORE THAN ONE... OF THEM', 512, 206, 940);
+    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 206, 940);
     return;
   }
   g.fillStyle = ['#7a1d16', '#1d2c4a', '#2a3d22', '#5a3a1a'][Math.floor(r() * 4)];
   g.font = `italic 800 92px ${GROT}`; g.fillText(name.toUpperCase(), 512, 100, 980);
-  g.font = `600 40px ${GROT}`; g.fillText(phone, 512, 200, 900);
+  g.font = `600 40px ${GROT}`; g.fillText(brandLivery(id) ? `${brandLivery(id)!.toUpperCase()}  •  ${phone.split('•')[1].trim()}` : phone, 512, 200, 900);
 }
 
 /** Build the decal meshes for a vehicle. `seed` picks the lettering (unit numbers, routes). */

@@ -574,6 +574,26 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
   - **Shot:** `closeup_tiers.jpg`, high against ultra.
   - **Still to do:** interior geometry. The seats and dash are still boxy; the 2k maps sharpen the grain but not the
     shapes. Modelled bench seats, a dash with gauges and a door card are the next close-up step.
+- **Makers from narrative** (brands.json @ 25a4fae6):
+  - Chrysalis on the Tiverton, plus the new **Chrysalis Butterfly** sedan: badge-engineered off the Bancroft body, as
+    period makers did, with a vertical-bar grille, dual rectangular lamps and its own palette. It takes 35% of the
+    sedan class.
+  - **Interstellar Harvester** on the medium and heavy trucks (B-60, stake bed, tanker, B-80, pumper, ladder).
+    Ostrander keeps the bus and light vans.
+  - **Harlan-Davies** on the Patrol 650, **Trumpet** on the Calder Twin 650, **Swindle** on the Wexford bicycle and trike.
+  - Livery taglines now come from brands.json's `livery` field (house copy). The earlier Shafter line, which echoed a
+    real slogan, is gone.
+- **Vehicle combat hooks (gameplay):**
+  - The `carContact` event (`CarContactEvent`) is emitted by the car that was hit, at most once per 0.6 s, for any
+    car-car contact including a glancing PIT. Fields: `{attacker, target, contact: 'rear_quarter' | 'rear' | 'side' |
+    'front', closing, angleDeg, targetSpeed}` → `g.carCollision`.
+  - Contact sampling now tracks the strongest vehicle contact separately from the ground and walls.
+  - Closing speeds use each car's velocity going into the step (`preVel`). Before, ram blame read velocities the
+    solver had already evened out.
+  - Test: a patrol car clips a sedan's right rear quarter, giving `rear_quarter`, 5.6 m/s closing, 10°, target at
+    8.7 m/s: a PIT by gameplay's thresholds.
+  - `vehicle.engineHit(damage, shooter)` takes gameplay's `engineHit` notice: radiator first (steam), then the
+    engine, which dies at zero.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

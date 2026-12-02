@@ -60,6 +60,19 @@ const bancroft: ModelSpec = {
   physics: carPhysics({}),
 };
 
+/**
+ * Chrysalis Butterfly (narrative's house joke): Chrysalis's full-size sedan, badge-engineered off the
+ * Ostrander body as period makers did, with its own face (a vertical-bar grille and dual rectangular
+ * lamps), a crisper roof and its own palette.
+ */
+const butterfly: ModelSpec = {
+  ...bancroft, id: 'butterfly', displayName: 'Chrysalis Butterfly Sedan',
+  grille: { kind: 'vert', hw: 0.44, y0: 0.5, y1: 0.74, bars: 16 },
+  headlamps: { kind: 'dualRect', y: 0.63, xOut: 0.14, size: 0.17 },
+  shape: { ...bancroft.shape!, round: 0.55, tumble: 0.965 },
+  palette: [C.sgWhite, C.navy, C.burgundy, C.gold, C.forest, C.tan, C.powder, 0x6a6a64, C.sgMaroon],
+};
+
 const police: ModelSpec = {
   ...bancroft, id: 'bancroft_patrol', cls: 'police', displayName: 'Ostrander Bancroft Patrol',
   twoTone: (s, y) => s > 2.05 && s < 4.3 && y > 0.36,
@@ -82,7 +95,7 @@ const bancroftCab: ModelSpec = {
 };
 
 const tiverton: ModelSpec = {
-  id: 'tiverton', cls: 'coupe', displayName: 'Delacorte Tiverton Hardtop Coupe',
+  id: 'tiverton', cls: 'coupe', displayName: 'Chrysalis Tiverton Hardtop Coupe',
   L: 5.72, W: 2.0, sF: 1.18, wheelbase: 3.1, wheelR: 0.36, tireW: 0.225, track: 1.62,
   sillY: 0.32, beltY: 0.83,
   top: [[0, 0.8], [0.08, 0.845], [2.25, 0.82], [2.36, 0.83], [4.45, 0.83], [4.55, 0.86], [5.55, 0.86], [5.72, 0.8]],
@@ -204,7 +217,7 @@ const truckGh = (sA0: number, sC0: number, roofY: number): GreenhouseSpec => ({
   bands: [{ u: 0, k: 'pillar' }, { u: 0.05, k: 'glass' }, { u: 0.68, k: 'pillar' }], winV: [0.05, 0.9], backlight: 'twoWindows', splitWindshield: true, drip: true,
 });
 const b60: ModelSpec = {
-  id: 'b60', cls: 'boxtruck', displayName: 'Ostrander B-60 Van Body Truck',
+  id: 'b60', cls: 'boxtruck', displayName: 'Interstellar B-60 Van Body Truck',
   L: 3.05, W: 2.15, sF: 1.05, wheelbase: 4.9, wheelR: 0.5, tireW: 0.25, track: 1.85, trackR: 1.75, dualRear: true,
   sillY: 0.72, beltY: 1.62,
   top: [[0, 1.3], [0.05, 1.38], [1.45, 1.48], [1.56, 1.62], [3.05, 1.62]],
@@ -231,7 +244,7 @@ const b60: ModelSpec = {
 /** Stake-bed truck: the B-60 chassis with a plank flatbed and stake sides (movers, produce, the piano men). */
 const stakebed: ModelSpec = {
   ...b60,
-  id: 'stakebed', displayName: 'Ostrander B-60 Stake Bed',
+  id: 'stakebed', displayName: 'Interstellar B-60 Stake Bed',
   cargo: [{ kind: 'flatbed', s0: 3.15, s1: 8.7, y0: 0.98, y1: 1.18, hw: 1.2, slot: 'trim' }],
   frameRails: { s0: 2.6, s1: 8.6, y: 0.92 },
   palette: [C.forest, C.navy, C.truckRed, C.harvest, C.sgWhite],
@@ -261,7 +274,7 @@ const walkin: ModelSpec = {
 };
 
 const b80: ModelSpec = {
-  ...b60, id: 'b80', cls: 'garbage', displayName: 'Ostrander B-80 Rear-Loader Refuse Truck',
+  ...b60, id: 'b80', cls: 'garbage', displayName: 'Interstellar B-80 Rear-Loader Refuse Truck',
   wheelR: 0.52, wheelbase: 4.6,
   cargo: [{ kind: 'packer', s0: 3.15, s1: 9.0, y0: 1.18, y1: 3.25, hw: 1.24, slot: 'paint2', ribs: 7 }],
   frameRails: { s0: 2.6, s1: 8.6, y: 0.95 },
@@ -315,7 +328,7 @@ const fireFront: Pick<ModelSpec, 'grille' | 'headlamps' | 'taillamps' | 'bumper'
   palette: [FIRE_RED, 0x9e1f18], paint2: 0xd8d6cf, roofColor: CAB_WHITE, metallicChance: 0, vinylChance: 0,
 };
 const pumper: ModelSpec = {
-  id: 'pumper', cls: 'fire', displayName: 'Ostrander Cab-Forward Pumper',
+  id: 'pumper', cls: 'fire', displayName: 'Interstellar Cab-Forward Pumper',
   ...fireCab(5.0), ...fireFront,
   cargo: [
     { kind: 'box', s0: 3.05, s1: 8.6, y0: 0.95, y1: 2.35, hw: 1.22, slot: 'paint', ribs: 6, ribSlot: 'chrome', band: [1.0, 1.08, 'chrome'] },
@@ -326,7 +339,7 @@ const pumper: ModelSpec = {
   physics: truckPhysics({ mass: 13500, comY: 1.25, frontWeight: 0.38, torque: 1250, peakRpm: 1800, redline: 2800, gears: [4.5, 2.6, 1.55, 1.0], finalDrive: 4.9, cdA: 7, brakeForce: 0.55, maxSteer: 0.6 }),
 };
 const ladder: ModelSpec = {
-  id: 'ladder', cls: 'ladder', displayName: 'Ostrander Rear-Mount Aerial Ladder',
+  id: 'ladder', cls: 'ladder', displayName: 'Interstellar Rear-Mount Aerial Ladder',
   ...fireCab(5.8), ...fireFront,
   cargo: [
     { kind: 'box', s0: 3.05, s1: 10.0, y0: 0.95, y1: 1.85, hw: 1.22, slot: 'paint', ribs: 8, ribSlot: 'chrome', band: [1.0, 1.08, 'chrome'] },
@@ -384,7 +397,7 @@ const scoop: ModelSpec = {
 /** Gas tanker (Moribund Oil / Ex-Oh Gas liveries from brands.json): the B-60 chassis with an elliptical tank. */
 const tanker: ModelSpec = {
   ...b60,
-  id: 'tanker', displayName: 'Ostrander B-60 Tank Truck',
+  id: 'tanker', displayName: 'Interstellar B-60 Tank Truck',
   cargo: [{ kind: 'tank', s0: 3.2, s1: 8.8, y0: 1.15, y1: 2.85, hw: 1.15, slot: 'paint2', band: [0, 0, 'paint'] }],
   palette: [0xe8e4dc, 0xd8d4cc], paint2: 0xe6e2da,
   physics: truckPhysics({ mass: 9800, comY: 1.35 }),
@@ -402,5 +415,5 @@ const vanCoffee: ModelSpec = {
   physics: truckPhysics({ mass: 3200, comY: 1.0, frontWeight: 0.47, torque: 420, peakRpm: 2200, redline: 3800, gears: [2.5, 1.5, 1.0], finalDrive: 4.1, reverseRatio: 2.2, cdA: 4.4, freqF: 1.35, freqR: 1.5, brakeForce: 0.72, steerRate: 1.75 }),
 };
 
-export const MODELS: readonly ModelSpec[] = [bancroft, police, bancroftCab, tiverton, ferris, homestead, fareway, ct40, b60, walkin, b80, medic, pumper, ladder, courier, scoop, vanCoffee, stakebed, tanker];
+export const MODELS: readonly ModelSpec[] = [bancroft, butterfly, police, bancroftCab, tiverton, ferris, homestead, fareway, ct40, b60, walkin, b80, medic, pumper, ladder, courier, scoop, vanCoffee, stakebed, tanker];
 export const MODEL_BY_ID = new Map(MODELS.map((m) => [m.id, m]));

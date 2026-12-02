@@ -10,7 +10,7 @@ import { BIKE_BY_ID } from './twowheel/bikes';
 
 /** Weighted model choices per class. Taxis: mostly full-size sedans in yellow (STYLE_GUIDE §6). */
 export const CLASS_MODELS: Record<VehicleClass, [string, number][]> = {
-  sedan: [['bancroft', 1]],
+  sedan: [['bancroft', 0.65], ['butterfly', 0.35]],
   hardtop: [['tiverton', 1]],
   compact: [['ferris', 1]],
   wagon: [['homestead', 1]],
