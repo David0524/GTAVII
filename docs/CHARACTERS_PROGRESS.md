@@ -1522,3 +1522,28 @@ delphine:act3    mh_delphine_suit
 - **Clips:** sit chair (neutral, relaxed, look around), sit table (neutral, relaxed), newspaper (hand, arm), payphone talk/listen (the cell-phone clips), drink / drink idle, umbrella ×2, knock / try / listen at a door, conversation (talk neutral ×2, relaxed, listen ×2, shrug, low laugh), drunk idles ×2 + drunk gesture, look around, waiting, scratch head, yawn, neutral idle, documents check, take picture, hold bag.
 - **Loading:** `factory.loadAmbientClips()` fetches the pack once and resolves with the `rb_*` names, usable with `animator.setIdle` and `play`. These feed sim's scenarios.
 - **Female set:** the female (f_*) variants aren't in the pack yet.
+
+### Locomotion posture: the hunched walk/run (oversight board-61 review, 2026-12-02) — shot 63
+**Measurement:** `tools/characters/posture.ts`, trunk pitch = pelvis → neck_01 against vertical, forward +. Each value is relative to that skeleton's own bind pose:
+- Quaternius source bind: 4.0°.
+- Our bodies: −1.9 to +0.8°.
+
+| Gait | Source clip | Before | After |
+|---|---|---|---|
+| Walk 1.4 m/s | 7.6° | 19.2° (Teddy 20.4, Delphine 17.2, Nick 16.3) | 8.5° (Teddy 9.7, Delphine 6.7, Nick 6.0) |
+| Jog 3.5 m/s | 21.4° | 36.6° (Teddy 38.1, Nick 36.8) | 10.6° (Teddy 12.3, Nick 11.0) |
+| Sprint 6 m/s | 35.0° | 49.6° | 15.8° |
+| Head pitch, walk (absolute) | — | 37.5° (standing: 21.6°) | 23.0° |
+
+**Where the stoop came from:**
+- About 6° at walk was the retarget itself. Raw FK of the retargeted Walk_Loop on our neutral rest: 13.2° absolute against a −0.8° rest, i.e. 14° vs the source's 7.6°. Our pelvis segment is relatively longer, so the clip's pelvis tilt carries the trunk further.
+- About 2° was the Animator's own layers (speed lean and heat slump).
+- The rest was body proportions.
+
+**The fix:** an upright-locomotion correction in the Animator.
+- The spine pitches back by gait weight (`UPRIGHT` = walk 0.25, jog 0.62, sprint 0.8 rad), split 40/35/25% over spine_01/02/03.
+- It's zero when crouching. `animator.locoUpright` scales it (0 = raw clips).
+- The head comes level with the trunk; no separate head layer was needed.
+- Crowd templates bake through the same Animator, so the crowd gets it too.
+
+**Targets:** GTA/RDR2-style posture: an upright walk with a slight lean (~6°), jog ~12°, sprint ~18°. The run now leans like a run, not a stalk.
