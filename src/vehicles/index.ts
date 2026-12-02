@@ -25,6 +25,7 @@ export { BIKES } from './twowheel/bikes';
 import { TrafficRenderer } from './traffic';
 import { VendorProps } from './props/VendorProps';
 import { StreetProps } from './props/streetProps';
+import { moddedVariant } from './mods';
 import { resolve } from './registry';
 import type { TrafficInstance, VehicleClass } from '../shared/traffic';
 import { loadDecalFonts } from './gen/decals';
@@ -38,6 +39,8 @@ export type { TrafficInstance, VehicleClass } from '../shared/traffic';
 export { CLASS_MODELS } from './registry';
 export { MODELS } from './models';
 export { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS, type AssistSettings } from './assist';
+export { MODS, MOD_BY_ID, modsFor, withMod, moddedVariant, type ModDef, type ModSlot } from './mods';
+export { colourName } from './Vehicle';
 export { StreetProps, type StreetPropKind, type StreetPropOptions } from './props/streetProps';
 export { type VendorDressing } from './props/vendorModels';
 export { VendorProps, type VendorView, type CartHitEvent, type CartTippedEvent, type CartMovedEvent } from './props/VendorProps';
@@ -93,7 +96,7 @@ export function createVehicleFactory(opts: { quality: Quality }): VehicleFactory
     restore(world, scene, save) {
       const spec = MODEL_BY_ID.get(save.modelId);
       if (!spec) throw new Error(`unknown vehicle model "${save.modelId}"`);
-      const v = variantOf(spec, save.variant);
+      const v = moddedVariant(spec, variantOf(spec, save.variant), save.upgrades);
       return new Vehicle(world, scene, getAsset(spec, v), v, { x: save.pose.x, y: save.pose.y, z: save.pose.z, yaw: 0 }, q, { save });
     },
     createVendorProps(world, scene) { return new VendorProps(world, scene, q); },

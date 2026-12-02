@@ -74,12 +74,22 @@ export function conditionGrade(c: Condition, damage = 0): Grade {
 }
 
 // ============================================================================ upgrades (period only)
-export type Upgrade = 'radialTyres' | 'hdSuspension' | 'fourBarrel' | 'policeEngine';
+export type Upgrade = 'radialTyres' | 'hdSuspension' | 'fourBarrel' | 'policeEngine'
+  | 'rebuiltV8' | 'policeBrakes' | 'tintedGlass' | 'hiddenCompartment' | 'cbRadio' | 'vinylRoof' | 'magWheels' | 'whitewallSwap' | 'plateSwap';
 export const UPGRADES: Record<Upgrade, { label: string; note: string }> = {
   radialTyres: { label: 'Steel-belted radial tyres', note: 'more grip, sharper turn-in, far better in rain' },
   hdSuspension: { label: 'Heavy-duty suspension', note: 'stiffer springs, firmer shocks, thicker sway bar' },
   fourBarrel: { label: 'Four-barrel carburettor', note: 'more power, thirstier' },
   policeEngine: { label: 'Police-package engine', note: 'big power, higher redline, HD cooling (from a fence)' },
+  rebuiltV8: { label: 'Rebuilt V8', note: 'bored .030 over, new cam: more power, fresh internals' },
+  policeBrakes: { label: 'Police-spec brakes', note: 'metallic linings, bigger drums: stronger, less fade' },
+  tintedGlass: { label: 'Tinted glass', note: 'occupants hard to make out' },
+  hiddenCompartment: { label: 'Hidden compartment', note: 'a stash searches miss' },
+  cbRadio: { label: 'CB radio', note: 'police and trucker chatter' },
+  vinylRoof: { label: 'Vinyl roof', note: 'a different look' },
+  magWheels: { label: 'Mag wheels', note: 'lighter, a different look' },
+  whitewallSwap: { label: 'Whitewall swap', note: 'a different look' },
+  plateSwap: { label: 'Plate swap', note: 'new plates' },
 };
 
 /** Effective physics for this instance: base x trim x upgrades x static condition. */
@@ -91,20 +101,21 @@ export function effectivePhysics(base: PhysicsSpec, trim: TrimTier, cond: Condit
   let redline = base.redline * t.redline;
   if (up.has('fourBarrel')) torque *= 1.12;
   if (up.has('policeEngine')) { torque *= 1.3; redline *= 1.1; }
+  else if (up.has('rebuiltV8')) { torque = base.torque * t.power * 1.18; redline *= 1.05; } // fresh internals: no wear loss
   const tyreGrip = (radial ? 1.1 : 1) * (1 - 0.12 * cond.tyres);
   return {
     ...base,
     mass: base.mass * t.mass,
     torque, redline,
-    brakeForce: base.brakeForce * t.brake * (1 - 0.1 * cond.brakes),
+    brakeForce: base.brakeForce * t.brake * (1 - 0.1 * cond.brakes) * (up.has('policeBrakes') ? 1.3 : 1),
     freqF: base.freqF * t.freq * (up.has('hdSuspension') ? 1.2 : 1),
     freqR: base.freqR * t.freq * (up.has('hdSuspension') ? 1.2 : 1),
     zeta: base.zeta * t.zeta * (1 - 0.55 * cond.shocks) * (up.has('hdSuspension') ? 1.4 : 1),
     antiRoll: base.antiRoll * t.antiRoll * (up.has('hdSuspension') ? 1.8 : 1),
     muPeak: base.muPeak * t.mu * tyreGrip,
     muSlide: base.muSlide * t.mu * tyreGrip,
-    tyreB: base.tyreB * (radial ? 1.25 : 1),
-    steerRate: base.steerRate * t.steer,
+    steerRate: base.steerRate * t.steer * (up.has('magWheels') ? 1.05 : 1), // lighter wheels: quicker response
+    tyreB: base.tyreB * (radial ? 1.25 : 1) * (up.has('magWheels') ? 1.04 : 1),
   };
 }
 

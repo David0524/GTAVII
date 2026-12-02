@@ -22,6 +22,8 @@ export interface MatUniforms {
   /** Wear (seeded per car, see Variant.wear): sun fade / chalky clearcoat, and rust. */
   age: FloatUniform;
   rust: FloatUniform;
+  /** Tinted glass (garage mod): 0 clear, 1 dark (cabin barely visible). */
+  tint: FloatUniform;
 }
 
 /**
@@ -187,7 +189,7 @@ function vinylMat(hex: number, scanned: boolean) {
 export function createMaterialSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; seeThroughGlass?: boolean; wear?: WearOptions }): MaterialSet {
   if (q === 'low') crossfade = false; // phones: no always-on discard
   const s = sharedMats(q);
-  const u: MatUniforms = { dirt: uniform(o.dirt), wet: uniform(0), burnt: uniform(0), cracked: uniform(0), age: uniform(o.wear?.age ?? 0), rust: uniform(o.wear?.rust ?? 0) };
+  const u: MatUniforms = { dirt: uniform(o.dirt), wet: uniform(0), burnt: uniform(0), cracked: uniform(0), age: uniform(o.wear?.age ?? 0), rust: uniform(o.wear?.rust ?? 0), tint: uniform(0) };
   // arch lips (z, y, r, on) and rocker line, per car
   const sh = o.wear?.shape;
   const archU = [0, 1, 2].map((i) => { const a = sh?.arches[i]; return uniform(new THREE.Vector4(a?.z ?? 0, a?.y ?? 0, a?.r ?? 0, a ? 1 : 0)); });
@@ -334,7 +336,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     if (seeThrough) {
       // tinted, partly transparent so the cabin reads; cracked glass goes milky, shattered is open
       glass.transparent = true; glass.depthWrite = false;
-      glass.opacityNode = mix(mix(float(0.58), float(0.88), (cracked as N)), float(0.0), br);
+      glass.opacityNode = mix(mix(mix(float(0.58), float(0.9), (u.tint as N).mul(impact && impact.laminated ? 0.3 : 1)), float(0.88), (cracked as N)), float(0.0), br);
     }
     withLodMask(glass);
     owned.push(glass);

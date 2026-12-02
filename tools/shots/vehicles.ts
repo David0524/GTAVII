@@ -482,6 +482,49 @@ async function main() {
       console.log('doors', report.doors);
     }
 
+    // ------------------------------------------------------------------ garage mods (mod slots for gameplay)
+    if (only.has('mods')) {
+      await open(page, 'mode=drive&quality=high');
+      const ms: Buffer[] = [], ml: string[] = [];
+      const desc = (d: any) => `${d.colour}${d.vinylRoof ? ', ' + d.vinylRoof + ' vinyl roof' : ''}, ${d.wheels}${d.whitewalls ? ' whitewalls' : ''}${d.tintedGlass ? ', tinted' : ''}${d.cbAntenna ? ', CB whip' : ''}, plate ${d.plate}`;
+      const before = await page.evaluate(() => { const V = window.__VEH; V.setModel('bancroft', 5, { x: 0, z: 30, yaw: 0.4 }); V.player.setLights({ head: false }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0); return V.player.description(); });
+      await camRel(page, [-5.0, 1.8, -3.0], 40, 0.4); ms.push(await snap(page)); ml.push('stock: ' + desc(before));
+      const after = await page.evaluate(() => {
+        const V = window.__VEH;
+        for (const m of ['rebuiltV8', 'fourBarrel', 'hdSuspension', 'policeBrakes', 'radialTyres', 'tintedGlass', 'cbRadio', 'vinylRoof', 'magWheels', 'whitewallSwap', 'plateSwap']) V.player.installMod(m);
+        V.rebuildPlayer(); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0);
+        return V.player.description();
+      });
+      await camRel(page, [-5.0, 1.8, -3.0], 40, 0.4); ms.push(await snap(page)); ml.push('modded: ' + desc(after));
+      await page.evaluate(() => {
+        const V = window.__VEH, o = V.player.object, w = V.player.asset.lod0.wheels.find((x: any) => x.front && x.side < 0);
+        const t = o.localToWorld(new o.position.constructor(w.x, w.y, w.z)), c = o.localToWorld(new o.position.constructor(w.x - 1.3, w.y + 0.3, w.z - 0.9));
+        V.setCamera(c.x, c.y, c.z, t.x, t.y, t.z, 36);
+      });
+      ms.push(await snap(page)); ml.push('slotted mag wheel, whitewall swapped');
+      await camRel(page, [3.2, 2.2, 4.6], 42, 0.5); ms.push(await snap(page)); ml.push('rear: CB whip on the deck, tinted glass, new plate');
+      // performance: 0-60 mph and 60-0 stopping, stock vs modded
+      const perf = await page.evaluate(() => {
+        const V = window.__VEH;
+        const run = () => {
+          V.player.body.setTranslation({ x: 0, y: 0.6, z: 60 }, true); V.player.body.setLinvel({ x: 0, y: 0, z: 0 }, true); V.player.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+          V.setAuto({ throttle: 1, brake: 0, steer: 0, handbrake: false });
+          let t = 0; while (t < 25 && Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z) < 26.82) { V.simulate(0.05); t += 0.05; }
+          V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: false });
+          const p0 = V.player.body.translation(); let s = 0; while (s < 15 && Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z) > 0.3) { V.simulate(0.05); s += 0.05; }
+          const p1 = V.player.body.translation();
+          return { zeroTo60: +t.toFixed(1), stop60: +Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(1) };
+        };
+        const modded = run();
+        V.setModel('bancroft', 5, { x: 0, z: 60, yaw: 0 }); V.simulate(0.5);
+        const stock = run();
+        return { stock, modded };
+      });
+      report.mods = { before, after, perf };
+      console.log('mods', JSON.stringify(report.mods));
+      await sheet(page, ms, 2, 640, 360, 'mods.jpg', ml);
+    }
+
     // ------------------------------------------------------------------ wear: seeded age, rust, fade, mismatched panels, dings, dirty whitewalls
     if (only.has('wear')) {
       await open(page, 'mode=drive&quality=high');

@@ -432,6 +432,36 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
       Streaks are kept off the wheel openings and the rounded ends.
     - A 3.6 s scrape along the crash wall leaves 17 streaks. The ring buffer holds 64 until
       `repair()`.
+- **Garage mod slots** (`src/vehicles/mods.ts`; gameplay economy). 12 slots, one mod each, priced in 1974
+  dollars ($50 to $1,200 brackets).
+  - **Performance mods:**
+
+    | Mod | Effect |
+    |---|---|
+    | Rebuilt V8 | +18% torque, +5% redline, engine wear reset |
+    | Police engine | +30% torque, +10% redline |
+    | Four-barrel carb | +12% torque |
+    | Heavy-duty suspension | springs +20%, shocks +40%, sway bar +80% |
+    | Police brakes | +30% braking force |
+    | Radial tyres | +10% grip |
+
+  - **Cosmetic and utility mods:** tinted glass (darker side and rear glass), hidden compartment
+    (`vehicle.stash`), CB radio (whip antenna), vinyl roof, slotted mag wheels (new generic wheel
+    style `mag`, slightly quicker response), whitewall swap, and plate swap (new seeded plate).
+  - **API:**
+    - `installMod(id)` puts a mod in its slot, replacing whatever was there; `removeMod(slot)` takes it out.
+    - `description()` returns what a witness reports: model, colour words, mismatched panel, vinyl
+      roof, wheels, whitewalls, tint, CB, plate and damage. Each cosmetic mod or a plate swap changes a field.
+    - Geometry mods (roof, wheels, whitewalls) show when the car is rebuilt from its save:
+      `factory.restore` applies `moddedVariant`.
+  - **Measured (bancroft #5):**
+
+    | | Stock | Fully modded |
+    |---|---|---|
+    | 0–60 mph | 12.5 s | 10.1 s |
+    | 60–0 mph | 55.4 m | 50.2 m |
+
+    Shot: `mods.jpg`.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

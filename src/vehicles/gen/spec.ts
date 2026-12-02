@@ -99,7 +99,7 @@ export interface ModelSpec {
   /** Stripe band in paint2 (bus belt stripe). */
   stripe?: [number, number];
   wood?: { s0: number; s1: number; y0: number; y1: number };
-  wheelStyle: 'fullcover' | 'hubcap' | 'dogdish' | 'truck' | 'wire';
+  wheelStyle: 'fullcover' | 'hubcap' | 'dogdish' | 'truck' | 'wire' | 'mag';
   whitewall: boolean;
   extras: ('taxiLight' | 'bubble' | 'roofRack' | 'destSign' | 'mirrorL' | 'mirrorsBoth' | 'spotlight' | 'busDoor' | 'stepDoor' | 'antenna' | 'hoodPrism'
     | 'lightBar' | 'boxBeacons' | 'coneSign' | 'cupSign' | 'serviceWindow' | 'bell')[];

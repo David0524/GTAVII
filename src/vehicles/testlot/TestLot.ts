@@ -541,6 +541,16 @@ export async function runTestLot() {
     /** Dent the player at a local point (metres of push), for damage close-ups. */
     dentAt(x: number, y: number, z: number, amount = 0.1, radius = 0.6) { player.object.updateMatrixWorld(); return player.dent(player.object.localToWorld(new THREE.Vector3(x, y, z)), amount, radius); },
     vendors, vendorViews, street, traffic, tcars, RAPIER,
+    /** Garage visit: serialize the player, rebuild it from the save (so geometry mods show). */
+    rebuildPlayer() {
+      const save = player.serialize();
+      player.dispose();
+      player = factory.restore(world, scene, save);
+      player.security.keysIn = true; player.isPlayer = true;
+      void player.prefetchHero().catch(() => undefined);
+      wire(player, 'player');
+      return player;
+    },
     /** Test dressing: a street pole (lamp post / sign pole), solid. */
     addPole(x: number, z: number, h = 3.2) {
       const y0 = roadHeight(x, z) > 0 ? roadHeight(x, z) : 0;

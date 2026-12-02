@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-02T16:49:07.301Z",
+  "date": "2026-12-02T16:56:22.593Z",
   "note": "Headless Chromium; WebGL2 via SwiftShader (software). CPU/physics timings meaningful, frame times are not.",
   "crash30mph": {
     "impacts": [
@@ -637,6 +637,44 @@
       "rust": 0.13,
       "mismatchPct": 0,
       "dentsAvg": 0.22
+    }
+  },
+  "mods": {
+    "before": {
+      "model": "Ostrander Bancroft 4-Door",
+      "cls": "sedan",
+      "colour": "maroon",
+      "panel": null,
+      "vinylRoof": "tan",
+      "wheels": "hubcap",
+      "whitewalls": true,
+      "tintedGlass": false,
+      "cbAntenna": false,
+      "plate": "216-HRT",
+      "damage": "intact"
+    },
+    "after": {
+      "model": "Ostrander Bancroft 4-Door",
+      "cls": "sedan",
+      "colour": "maroon",
+      "panel": null,
+      "vinylRoof": "tan",
+      "wheels": "mag",
+      "whitewalls": false,
+      "tintedGlass": true,
+      "cbAntenna": true,
+      "plate": "561-KCY",
+      "damage": "intact"
+    },
+    "perf": {
+      "stock": {
+        "zeroTo60": 12.5,
+        "stop60": 55.4
+      },
+      "modded": {
+        "zeroTo60": 10.1,
+        "stop60": 50.2
+      }
     }
   }
 }

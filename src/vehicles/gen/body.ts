@@ -1138,7 +1138,7 @@ function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry 
   if (m.sillY > 0.4) b.latheX('under', [[rim * 0.99, -w / 2 + 0.004], [0.001, -w / 2 + 0.004]], segs, [0, 0, 0], mir, w);
   const style = o.wheelStyle;
   if (o.lod === 1) { // shallow disc in the cover colour, plus the whitewall: LOD1 must read like LOD0 at 40 m
-    b.latheX(style === 'fullcover' || style === 'wire' || style === 'hubcap' || style === 'dogdish' ? 'chrome' : 'trim', [[rim, w / 2], [rim * 0.6, w / 2 + 0.025], [0.001, w / 2 + 0.04]], segs, [0, 0, 0], mir, -w);
+    b.latheX(style === 'fullcover' || style === 'wire' || style === 'hubcap' || style === 'dogdish' || style === 'mag' ? 'chrome' : 'trim', [[rim, w / 2], [rim * 0.6, w / 2 + 0.025], [0.001, w / 2 + 0.04]], segs, [0, 0, 0], mir, -w);
     if (o.whitewall) b.latheX('white', [[rim + 0.012, w / 2 + 0.004], [R - 0.04, w / 2 + 0.004]], segs, [0, 0, 0], mir, -w);
     return b.build();
   }
@@ -1148,6 +1148,8 @@ function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry 
   if (style === 'fullcover' || style === 'wire') {
     // full wheel cover: rolled outer lip, a recessed concentric groove, a domed centre cap
     b.latheX('chrome', [[rim, face - 0.005], [rim * 0.9, face + 0.018], [rim * 0.72, face + 0.01], [rim * 0.6, face + 0.028], [rim * 0.3, face + 0.03], [rim * 0.22, face + 0.05], [0.001, face + 0.056]], segs, [0, 0, 0], mir, -w);
+  } else if (style === 'mag') {
+    magFace(b, rim, face, segs, mir, w, false);
   } else if (style === 'hubcap' || style === 'dogdish') {
     b.latheX('trim', [[rim, face - 0.005], [rim * 0.9, face + 0.004], [rim * 0.55, face + 0.012], [0.001, face + 0.012]], segs, [0, 0, 0], mir, -w);
     const cr = style === 'dogdish' ? rim * 0.5 : rim * 0.72;
@@ -1219,6 +1221,8 @@ function heroWheel(b: GeoBuilder, m: ModelSpec, o: GenOptions, side: 1 | -1, seg
     b.grid(ring, 'chrome', { closeJ: true, inside: [mir ? w : -w, 0, 0], smooth: false });
     b.latheX('chrome', [[rim * 0.74, face + 0.014], [rim * 0.62, face + 0.03], [rim * 0.42, face + 0.042], [rim * 0.24, face + 0.054], [rim * 0.12, face + 0.06], [0.001, face + 0.062]], segs, [0, 0, 0], mir, -w);
     b.latheX('trim', [[rim * 0.11, face + 0.0615], [0.001, face + 0.0625]], 24, [0, 0, 0], mir, -w); // medallion
+  } else if (style === 'mag') {
+    magFace(b, rim, face, segs, mir, w, true);
   } else if (style === 'hubcap' || style === 'dogdish') {
     b.latheX('trim', [[rim * 0.93, face], [rim * 0.9, face + 0.004], [rim * 0.55, face + 0.012], [0.001, face + 0.012]], segs, [0, 0, 0], mir, -w);
     const cr = style === 'dogdish' ? rim * 0.5 : rim * 0.72;
@@ -1236,6 +1240,26 @@ function heroWheel(b: GeoBuilder, m: ModelSpec, o: GenOptions, side: 1 | -1, seg
     }
   }
   return b.build();
+}
+
+/**
+ * Slotted mag wheel (period aftermarket cast aluminium, generic: no real maker's pattern): a
+ * polished lip, a shallow dished face with five dark oval slots, five lug nuts and a small cap.
+ */
+function magFace(b: GeoBuilder, rim: number, face: number, segs: number, mir: boolean, w: number, hero: boolean) {
+  b.latheX('chrome', [[rim * 1.0, face - 0.004], [rim * 0.97, face + 0.01], [rim * 0.9, face + 0.006], [rim * 0.78, face - 0.01], [rim * 0.4, face - 0.004], [rim * 0.22, face + 0.012], [0.001, face + 0.016]], segs, [0, 0, 0], mir, -w);
+  const x = mir ? -(face - 0.004) : face - 0.004;
+  for (let k = 0; k < 5; k++) {
+    const t = (k / 5) * Math.PI * 2 + Math.PI / 5, rr = rim * 0.6;
+    const sl = new THREE.CylinderGeometry(rim * 0.1, rim * 0.1, 0.006, hero ? 12 : 8).rotateZ(Math.PI / 2);
+    sl.scale(1, 1.9, 1);
+    sl.rotateX(t);
+    b.add('under', sl, new THREE.Matrix4().makeTranslation(x + (mir ? -0.0035 : 0.0035), Math.cos(t) * rr, Math.sin(t) * rr));
+  }
+  for (let k = 0; k < 5; k++) {
+    const t = (k / 5) * Math.PI * 2, rr = rim * 0.3;
+    b.add('chrome', new THREE.CylinderGeometry(0.01, 0.012, 0.018, 6).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(mir ? -(face + 0.004) : face + 0.004, Math.cos(t) * rr, Math.sin(t) * rr));
+  }
 }
 
 // ======================================================================= plates
