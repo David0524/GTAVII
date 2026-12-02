@@ -13,6 +13,7 @@ import { genDiner, genBar } from '../food';
 import * as R from '../retail';
 import * as Hl from '../halls';
 import { genLoft } from '../vertical';
+import { dressSet, type SetKind } from '../../kit/sets';
 
 type Box = [number, number, number, number, number, number];
 type Dress = (k: Kit, b: Box, c: GenCtx) => void;
@@ -47,7 +48,7 @@ const DRESS: Record<string, Dress> = {
     at(k, b, () => P.counter(k, { x: b[0] + 0.2, z: b[5] - 1.3, yaw: 0 }, W - 0.4, { top: M.formicaCream, front: M.paneling, h: 1.05 }));
     board(k, b, (b[0] + b[3]) / 2, 2.6, Math.min(4, W - 1), 0.9, tint(M.black, '#1a2018'), 'sign');
     k.marker('register', b[0] + 1.0, b[1] + 1.05, b[5] - 1.15, 'betting windows');
-    for (let q = 0; q < 40; q++) { const x = b[0] + 0.3 + Math.random() * (W - 0.6), z = b[2] + 0.5 + Math.random() * (b[5] - b[2] - 2.2); k.box(x, b[1] + 0.002, z, x + 0.06, b[1] + 0.004, z + 0.03, M.paper, { occlude: false }); }
+    for (let q = 0; q < 40; q++) { const x = b[0] + 0.3 + k.wr.range(0, W - 0.6), z = b[2] + 0.5 + k.wr.range(0, b[5] - b[2] - 2.2); k.box(x, b[1] + 0.002, z, x + 0.06, b[1] + 0.004, z + 0.03, M.paper, { occlude: false }); }
     for (let q = 0; q < 3; q++) { const x = b[0] + 0.5; at(k, b, () => G.bb(k, { x, z: b[2] + 1.5 + q * 1.4, yaw: Math.PI / 2 }, -0.5, 0.95, -0.15, 0.5, 1.0, 0.15, M.woodDark, 0.01)); }
     k.marker('prop', b[0] + 0.5, b[1] + 1.0, b[2] + 1.5, 'pencils on chains');
   },
@@ -185,11 +186,26 @@ export const CONTENT_HEROES: Record<string, { base: (c: GenCtx) => void; width: 
   'interior.feld_loft': { base: genLoft, width: 10, cond: 1, minFloors: 6 },
 };
 
+/** Dressing-kit category per content hero (kit/sets.ts): wall layer, free-floor clutter and grade grime. */
+const SET_OF: Record<string, SetKind> = {
+  'interior.teletrack': 'shop', 'interior.moss_barbers': 'shop', 'interior.corner_pocket': 'bar', 'interior.abend_bail': 'office',
+  'interior.marty_back_room': 'shop', 'interior.krause_hardware': 'shop', 'interior.dukes_garage': 'workshop', 'interior.taxi_bureau': 'office',
+  'interior.ticker_bureau': 'office', 'interior.telegraph_office': 'office', 'interior.velvet_moon_lobby': 'transit', 'interior.beauty_shop': 'shop',
+  'interior.carriers_garage': 'workshop', 'interior.kallis_salon': 'shop', 'interior.iron_gate': 'bar', 'interior.herald_lunch_counter': 'bar',
+  'interior.hanyang_house': 'bar', 'interior.shamrock_rail': 'bar', 'interior.royal_cafeteria': 'bar', 'interior.feld_loft': 'workshop',
+};
+
 /** Generator for every content hero: base kind, then the signature dressing in the main cell. */
 export function genContentHero(c: GenCtx) {
   const id = c.unit.hero ?? '', spec = CONTENT_HEROES[id];
   if (!spec) return R.genGenericShop(c);
   spec.base(c);
   const d = DRESS[id];
-  if (d) { const b = mainBox(c.k); const prev = c.k.cur; const ci = c.k.cells.findIndex((cc) => cc.box === (b as unknown)); if (ci >= 0) c.k.use(ci); d(c.k, b, c); c.k.use(prev); }
+  const set = SET_OF[id];
+  if (d || set) {
+    const b = mainBox(c.k); const prev = c.k.cur; const ci = c.k.cells.findIndex((cc) => cc.box === (b as unknown)); if (ci >= 0) c.k.use(ci);
+    if (d) d(c.k, b, c);
+    if (set) dressSet(c.k, set, b);   // the category layer after the signature props, so its floor items avoid them
+    c.k.use(prev);
+  }
 }
