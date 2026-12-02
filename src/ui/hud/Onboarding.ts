@@ -15,41 +15,42 @@ import type { UiEvents } from '../../shared/uiEvents';
 import { esc } from '../util';
 
 /** Default copy (gameplay's suggestions); a `teach` event's own text wins. Touch wording; pads/keys get their own. */
+// narrative's copy (2026-12-02): line 1 the plain instruction, line 2 (after \n) a dry period aside; each <= 45 chars
 const TOUCH_COPY: Record<string, string> = {
   move: 'Drag on the left to walk.',
   look: 'Drag on the right to look around.',
   sprint: 'Push to the rim to run.',
   talk: 'Tap the button to talk.',
-  alt_talk: 'Hold to mouth off.',
-  wait: 'Hang around. He\'ll come to you.',
-  melee: 'Tap to punch. Hold for a heavy blow.',
-  heavy: 'Hold for a heavy blow.',
-  disarm: 'Get close and take the gun off him.',
+  alt_talk: 'Hold to mouth off.\nNew Yorkers mouth back.',
+  wait: 'Tap Wait to let the clock run.\nShops close. Streets change.',
+  melee: 'Tap to punch.',
+  heavy: 'Hold for a heavy blow.\nIt staggers a man. Then he\'s open.',
+  disarm: 'Stagger a gunman, then hold:\na heavy blow knocks the gun loose.',
   pick_up: 'Pick it up before he does.',
   lock_on: 'Tap a man to lock on. Then Fire.',
-  cover: 'Tap Cover by a wall or a car.',
+  cover: 'Tap Cover by a wall or a car.\nBrick stops bullets. Glass doesn\'t.',
   enter_car: 'Tap the button by the door to get in.',
-  drive: 'Slide up the pedal for more gas.',
+  drive: 'Slide up the pedal for more gas.\nHold Brake at a stop to reverse.',
   exit: 'Hold Exit to bail out at speed.',
-  follow: 'Keep him in sight. Not too close.',
-  witness: 'He\'s running for the call box.',
-  heat: 'Get out of sight. Let them lose you.',
-  crouch: 'Hang back. Crouch to stay out of sight.',
-  photo: 'Frame him, then take the picture.',
+  follow: 'Keep him in sight. Not too close.\nLet the crowd hide you.',
+  witness: 'He\'s running for the call box.\nStop him, pay him, or let him call.',
+  heat: 'Get out of their sight. Stay out.\nCorners, doorways, the subway.',
+  crouch: 'Tap Crouch to stay out of sight.\nHang back. Let him lead.',
+  photo: 'Frame him, then hold the shutter.\nCloser is clearer. Too close is caught.',
 };
 /** Pads and keys: the same beats, the control named by its prompt glyph where it helps. */
 const PAD_COPY: Record<string, string> = {
   sprint: 'Hold Sprint to run.',
   talk: 'Press Use to talk.',
   alt_talk: 'Hold Use to mouth off.',
-  melee: 'Melee to punch. Hold for a heavy blow.',
+  melee: 'Press Melee to punch.',
   heavy: 'Hold Melee for a heavy blow.',
   lock_on: 'Aim to lock on. Then Fire.',
   cover: 'Press Cover by a wall or a car.',
   enter_car: 'Press Use by the door to get in.',
   drive: 'Squeeze to drive.',
-  crouch: 'Crouch to stay out of sight.',
-  photo: 'Free camera to frame him, then take the picture.',
+  crouch: 'Press Crouch to stay out of sight.',
+  photo: 'Free camera to frame him, then hold the shutter.',
 };
 /** Earlier names for the same verbs (UI d96c056f), kept so either spelling works. */
 const ALIAS: Record<string, string> = { mouthOff: 'alt_talk', armed: 'lock_on', lock: 'lock_on' };
@@ -91,11 +92,13 @@ export class TeachCards {
   private open(e: UiEvents['teach']) {
     const touch = this.host.input.activeDevice === 'touch';
     const v = ALIAS[e.verb] ?? e.verb;
-    const text = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ?? TOUCH_COPY[v]);
+    const aside = TOUCH_COPY[v]?.split('\n')[1];
+    const text = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ? `${PAD_COPY[v]}${aside ? `\n${aside}` : ''}` : TOUCH_COPY[v]);
     if (!text) return;
     const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s);
     this.cur = { verb: e.verb, t: 0 };
-    this.el.innerHTML = `<p>${esc(text)}</p><i class="fuse"></i>`;
+    const [l1, l2] = text.split('\n');
+    this.el.innerHTML = `<p>${esc(l1)}${l2 ? `<small>${esc(l2)}</small>` : ''}</p><i class="fuse"></i>`;
     this.el.classList.add('on');
   }
   private close(learned = false) {
