@@ -36,7 +36,7 @@ function rotBetween(a: number[], b: number[]): M3 {
 }
 const norm = (v: number[]) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 
-export interface FitResult { pos: Float32Array; nrm: Float32Array; /** generated folds: (strength 0..1, ring coordinate along the bone, m) per vertex */ crease?: Float32Array; stats: { ms: number; pushed: number; maxPush: number } }
+export interface FitResult { pos: Float32Array; nrm: Float32Array; /** generated folds: (strength 0..1, ring coordinate along the bone, m) per vertex */ crease?: Float32Array; /** per vertex: the fold site's bone axis (xyz) and offset (ring = dot(p, axis) + w) */ creaseAxis?: Float32Array; stats: { ms: number; pushed: number; maxPush: number } }
 
 export function fitGarment(g: GarmentAsset, body: FitBody, style: GarmentStyle = {}): FitResult {
   if (g.meta.kind === 'mh') return fitMh(g, body, style);
@@ -368,7 +368,8 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
   }
   const N = weldedNormals(Q, g.idx, null);
-  return { pos: Q, nrm: N, crease: creaseField(Q, g, body), stats: { ms: performance.now() - t0, pushed, maxPush } };
+  const cf = creaseField(Q, g, body);
+  return { pos: Q, nrm: N, crease: cf.crease, creaseAxis: cf.axis, stats: { ms: performance.now() - t0, pushed, maxPush } };
 }
 
 /**
@@ -380,7 +381,7 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
  */
 function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
   const n = Q.length / 3, J = body.joints, jp = (j: number) => [J[j * 3], J[j * 3 + 1], J[j * 3 + 2]];
-  const out = new Float32Array(n * 2);
+  const out = new Float32Array(n * 2), axis = new Float32Array(n * 4);
   // [joint, axis-to joint, reach (m), side vector (null = all round), strength, limb joints that own the vertices]
   type Site = [number, number, number, number[] | null, number, number[]];
   const sites: Site[] = [];
@@ -404,10 +405,15 @@ function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
       let sideW = 1;
       if (side) { const r = norm([d[0] - ax[0] * t, d[1] - ax[1] * t, d[2] - ax[2] * t]); sideW = Math.max(0, r[0] * side[0] + r[1] * side[1] + r[2] * side[2]) * 0.8 + 0.2; }
       const st = w0 * sideW * k * Math.min(1, own);
-      if (st > out[v * 2]) { out[v * 2] = st; out[v * 2 + 1] = t + j * 0.37; } // offset per site so neighbouring sites don't phase-lock
+      if (st > out[v * 2]) {
+        out[v * 2] = st; out[v * 2 + 1] = t + j * 0.37; // offset per site so neighbouring sites don't phase-lock
+        // the site's axis and offset, so the shader rebuilds the ring coordinate per pixel from the rest
+        // position (an interpolated coordinate has a per-triangle derivative: blocky bands in the bump)
+        axis[v * 4] = ax[0]; axis[v * 4 + 1] = ax[1]; axis[v * 4 + 2] = ax[2]; axis[v * 4 + 3] = -(a[0] * ax[0] + a[1] * ax[1] + a[2] * ax[2]) + j * 0.37;
+      }
     }
   }
-  return out;
+  return { crease: out, axis };
 }
 
 /** push vertices out along the nearest body vertex's normal until they clear it by ease(v) */

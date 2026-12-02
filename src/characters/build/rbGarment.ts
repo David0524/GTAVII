@@ -13,7 +13,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { readContainer, formatReady } from '../format';
-import { attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
+import { attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, fract, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
 import { fabricMaps } from '../render/materials';
 
 import { fitGarment, type GarmentAsset as GA, type FitBody, type GarmentStyle, type FitResult } from './garmentFit';
@@ -57,8 +57,8 @@ export function loadGarment(base: string, id: string, lo = false, ktx?: { loader
       const sfx = lo && c.meta.lo ? '_lo' : '';
       const tex = (s: string, srgb: boolean) => ktx?.maps.includes(s)
         // KTX2: pre-flipped by the tool (compressed textures can't flip on upload); colour space from the file
-        ? ktx.loader.loadAsync(`${base}${id}_${s}${sfx}.ktx2`).then((t) => { t.flipY = false; t.anisotropy = 4; if (!srgb) t.colorSpace = THREE.NoColorSpace; return t; })
-        : tl.loadAsync(`${base}${id}_${s}${sfx}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = true; t.anisotropy = 4; return t; });
+        ? ktx.loader.loadAsync(`${base}${id}_${s}${sfx}.ktx2`).then((t) => { t.flipY = false; t.anisotropy = 8; if (!srgb) t.colorSpace = THREE.NoColorSpace; return t; })
+        : tl.loadAsync(`${base}${id}_${s}${sfx}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = true; t.anisotropy = 8; return t; });
       const has = (k: string) => !c.meta.maps || c.meta.maps.includes(k);
       const [cm, nm, rm] = await Promise.all([tex('c', true), has('n') ? tex('n', false) : null, has('r') ? tex('r', false) : null]);
       const mh = c.meta.kind === 'mh';
@@ -90,18 +90,25 @@ export function garmentMaterial(g: GarmentAsset) {
       const fa = tri(fabricMaps.a), fb = tri(fabricMaps.b);
       const sel = (i: number) => smoothstep(0.5, 0, abs(fab.sub(i)));
       const weave = fa.x.mul(sel(0)).add(fa.y.mul(sel(1))).add(fa.z.mul(sel(2))).add(fb.x.mul(sel(3))).add(fb.y.mul(sel(4))).add(fb.x.mul(0.15).mul(sel(5)));
-      const ring = sin(cr.y.mul(170).add(mx_noise_float(p.mul(40)).mul(3.5))).mul(0.5).add(0.5);
-      const folds = cr.x.mul(pow(ring, float(3))).mul(smoothstep(-0.2, 0.4, mx_noise_float(p.mul(18))));
+      // folds: ridges across the bone; the ring coordinate is rebuilt per pixel from the rest position and the
+      // site axis (smooth derivative), and the ridge is differentiated analytically (strength and the
+      // breakup mask held constant), so the bump has no per-triangle steps
+      const gx = attribute('gaxis', 'vec4'), ringC = dot(p, gx.xyz).add(gx.w);
+      const phase = ringC.mul(170).add(mx_noise_float(p.mul(40)).mul(3.5));
+      const ring = sin(phase).mul(0.5).add(0.5), mask = smoothstep(-0.2, 0.4, mx_noise_float(p.mul(18)));
+      // where neighbouring vertices belong to different fold sites (or none) the interpolated axis/offset is
+      // meaningless and ringC swings by decimetres across a pixel: no folds there (true cloth: ~1-2 mm per pixel)
+      const foldOk = smoothstep(0.012, 0.004, fwidth(ringC));
+      const foldK = cr.x.mul(mask).mul(foldOk).mul(8).mul(3).mul(ring.mul(ring)).mul(cos(phase).mul(0.5).mul(170)); // d(8·s·m·ring³)/d(ringC)
       // the weave only where a pixel is finer than the weave (else the screen-space bump aliases into sparkle)
-      const px = length(fwidth(p)), weaveFade = smoothstep(0.004, 0.0015, px);
-      const h = weave.mul(0.22).mul(weaveFade).add(folds.mul(8));
+      const px = length(fwidth(p)), weaveFade = smoothstep(0.004, 0.0015, px), wv = weave.mul(0.22).mul(weaveFade);
       const base = g.maps.n ? normalMap(texture(g.maps.n, uvNode())) : normalView;
-      // screen-space-derivative bump (Mikkelsen): three's bumpMap differentiates by re-sampling UV
-      // textures, which gives nothing for this position- and noise-driven height
-      const dpx = dFdx(positionView), dpy = dFdy(positionView), hx = dFdx(h).mul(0.0009), hy = dFdy(h).mul(0.0009);
+      const dpx = dFdx(positionView), dpy = dFdy(positionView);
+      const hx = dFdx(wv).add(foldK.mul(dFdx(ringC))).mul(0.0009), hy = dFdy(wv).add(foldK.mul(dFdy(ringC))).mul(0.0009);
       const r1 = cross(dpy, base), r2 = cross(base, dpx), det = dot(dpx, r1);
       const grad = sign(det).mul(r1.mul(hx).add(r2.mul(hy)));
       mm.normalNode = normalize(abs(det).mul(base).sub(grad));
+      const folds = cr.x.mul(pow(ring, float(3))).mul(mask).mul(foldOk);
       const rf = float(1).sub(sel(5).mul(0.45)).sub(sel(3).mul(0.12)).sub(sel(1).mul(0.08));
       mm.roughnessNode = (g.maps.r ? texture(g.maps.r, uvNode()).g : float(0.85)).mul(rf).clamp(0.25, 1);
       mm.sheenNode = vec3(sel(5).mul(0.3).add(sel(0).mul(0.08)));
@@ -111,7 +118,7 @@ export function garmentMaterial(g: GarmentAsset) {
       // colour from the outfit (per-vertex, shaded by the kit's own low-frequency luminance; see garmentMesh);
       // gcol.a = 0 keeps the texture (patterned ties, or ownColour kits)
       if (g.slot) { const gc = attribute('gcol', 'vec4'); mm.colorNode = gc.w.greaterThan(0.5).select(gc.xyz, texture(g.maps.c, uvNode()).rgb); }
-      if ((globalThis as { __creaseDebug?: boolean }).__creaseDebug) mm.colorNode = vec3(cr.x, folds, weave.mul(0.3));
+      if ((globalThis as { __creaseDebug?: boolean }).__creaseDebug) mm.colorNode = vec3(folds, fract(ringC.mul(10)).mul(foldOk), cr.x);
     }
     MAT.set(g.meta.id, (m = mm));
   }
@@ -150,6 +157,9 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
   if (g.fab && g.fab.length === n) {
     geo.setAttribute('gfab', new THREE.BufferAttribute(Float32Array.from(g.fab), 1));
     geo.setAttribute('gcrease', new THREE.BufferAttribute(fit.crease ?? new Float32Array(n * 2), 2));
+    const ga = fit.creaseAxis ? Float32Array.from(fit.creaseAxis) : new Float32Array(n * 4);
+    for (let v = 0; v < n; v++) ga[v * 4 + 3] -= lift * ga[v * 4 + 1]; // positions here are lifted by the shoe sole
+    geo.setAttribute('gaxis', new THREE.BufferAttribute(ga, 4));
   }
   if (g.maps.n) geo.computeTangents();
   geo.computeBoundingSphere();
