@@ -786,6 +786,31 @@ Board: `shots/characters/47_ict_pool.jpg`, from `?characters=1&scene=rocketbox&p
 - No distance switch between Delphine's full and light meshes.
 - Only 10 identities.
 
+## Hit reactions by region, limp, downed (oversight: part of the aim milestone)
+
+Board: `shots/characters/54_hit_reactions.jpg`. Left to right, at 0.45 s: head, chest, from behind, heavy torso knockback, arm, light leg stumble, heavy leg knee drop, plead, crawl.
+
+**`Character.hit(region, { from?, heavy? })`.** `region` matches gameplay's `Region` (head, torso, arm_l/r, leg_l/r). `from` is the shot's direction of travel; `heavy` marks a big calibre or a close shotgun.
+- **Head:** UAL `Hit_Head` on the upper body, plus a procedural snap of the neck and head away from the shot (a damped spring, about 0.4 s).
+- **Torso:**
+  - from the front: varies between `Hit_Chest` and the `flinch` clip;
+  - from behind: `hit_back` (thrown forward, arms flung back);
+  - heavy: `Hit_Knockback`, which ends on the ground.
+- **Arm:** `hit_arm_l/r`: the arm jerks back, then the other hand clutches the wound.
+- **Leg:**
+  - light: `stumble` plus a limp of 0.45;
+  - heavy: `knee_drop_l/r` (down on that knee with a hand to the thigh, then back up) plus a limp of 0.9.
+
+**Limp and downed.**
+- `setLimp(side, amount)`: on the injured leg's stance the hip drops and the torso leans over it.
+- `setDowned('plead' | 'crawl' | 'lie' | null)`: kneeling with hands raised, crawling face down on the forearms (the caller moves the root slowly), lying, or `get_up`.
+- Upper-body reactions keep the legs walking.
+
+**vs GTA V / VI / RDR2.**
+- The region-specific variety is in place, with readable reactions at street distance.
+- Missing: RDR2's Euphoria-style physical response. Our module has no ragdoll yet, so knockbacks and downs are keyframed, and the MOVEMENT.md "blended with ragdoll" is still to do (it needs a physics body from the engine).
+- Missing: hit direction on legs and arms, and a reaction scaled by damage.
+
 ## Load time: factory in parallel, prefetch, warm-up (engine ask)
 
 **Parallel factory.** `createCharacterFactory` now starts all four network chains in one `Promise.all`: body + animations, fabric maps, the skin strip, and the head library with the lead heads. Before, they ran one after another.

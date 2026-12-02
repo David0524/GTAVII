@@ -322,6 +322,70 @@ export function authoredClips(): ClipDef[] {
       { t: 2.2, j: { spine_02: [6, 0, 7], spine_03: [4, 0, 4], neck_01: [14, 6, 10], upperarm_l: [0, 0, 14], upperarm_r: [0, 0, -10] } },
     ],
   });
+  // --- hit reactions (gameplay `hit {region}`; Character.hit picks among variants) -------------------
+  for (const side of ['l', 'r'] as const) {
+    const sg = side === 'l' ? 1 : -1, o = side === 'l' ? 'r' : 'l';
+    defs.push({ // an arm hit: the arm jerks back and out, then the other hand clutches the wound
+      name: `hit_arm_${side}`, duration: 1.1, loop: false, mask: MASKS.upper, base: R,
+      keys: [
+        { t: 0, j: {} },
+        { t: 0.12, j: { [`upperarm_${side}`]: [35, 0, sg * 30], [`lowerarm_${side}`]: [0, sg * -10, 0], [`clavicle_${side}`]: [0, 0, sg * -10], spine_02: [-4, sg * -14, sg * 6], neck_01: [-6, sg * 12, 0], jaw: [10, 0, 0] } },
+        { t: 0.45, j: { [`upperarm_${side}`]: [-20, 0, sg * 22], [`lowerarm_${side}`]: [0, sg * -60, 0], [`upperarm_${o}`]: [-50, sg * 40, sg * 10], [`lowerarm_${o}`]: [0, sg * 110, 0], ...fingers(o, 40), spine_02: [10, sg * 10, 0], neck_01: [20, sg * 18, 0] } },
+        { t: 0.8, j: { [`upperarm_${side}`]: [-20, 0, sg * 22], [`lowerarm_${side}`]: [0, sg * -60, 0], [`upperarm_${o}`]: [-50, sg * 40, sg * 10], [`lowerarm_${o}`]: [0, sg * 110, 0], ...fingers(o, 40), spine_02: [8, sg * 8, 0], neck_01: [14, sg * 14, 0] } },
+        { t: 1.1, j: {} },
+      ],
+    });
+    // a heavy leg hit: down on that knee, a hand to the thigh, then back up (the limp follows)
+    const K = { [`thigh_${side}`]: [-6, 0, sg * 4] as Euler, [`calf_${side}`]: [100, 0, 0] as Euler, [`foot_${side}`]: [45, 0, 0] as Euler,
+      [`thigh_${o}`]: [-82, 0, sg * -6] as Euler, [`calf_${o}`]: [86, 0, 0] as Euler, [`foot_${o}`]: [-4, 0, 0] as Euler,
+      spine_01: [12, 0, 0] as Euler, spine_02: [8, 0, 0] as Euler, [`upperarm_${side}`]: [-22, sg * 10, sg * 12] as Euler, [`lowerarm_${side}`]: [0, sg * -38, 0] as Euler, ...fingers(side, 45), neck_01: [18, 0, 0] as Euler, jaw: [8, 0, 0] as Euler };
+    defs.push({
+      name: `knee_drop_${side}`, duration: 2.6, loop: false, base: R,
+      keys: [
+        { t: 0, j: {} },
+        { t: 0.18, j: { [`thigh_${side}`]: [-20, 0, 0], [`calf_${side}`]: [60, 0, 0], spine_01: [10, 0, 0], neck_01: [10, 0, 0] }, pelvis: [0, -0.12, 0] },
+        { t: 0.45, j: K, pelvis: [0, -0.43, 0.02] },
+        { t: 1.6, j: { ...K, neck_01: [10, 0, 0], spine_02: [4, 0, 0] }, pelvis: [0, -0.43, 0.02] },
+        { t: 2.1, j: { [`thigh_${o}`]: [-50, 0, 0], [`calf_${o}`]: [60, 0, 0], [`thigh_${side}`]: [-20, 0, 0], [`calf_${side}`]: [50, 0, 0], spine_01: [18, 0, 0] }, pelvis: [0, -0.15, 0.04] },
+        { t: 2.6, j: {} },
+      ],
+      contacts: { l: [[0, 1]], r: [[0, 1]] },
+    });
+  }
+  defs.push({ // shot from behind: thrown forward, chest arched, arms flung back
+    name: 'hit_back', duration: 0.9, loop: false, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.14, j: { spine_01: [-8, 0, 0], spine_02: [-14, 0, 0], spine_03: [-8, 0, 0], neck_01: [-20, 0, 0], upperarm_l: [30, 0, 30], upperarm_r: [30, 0, -30], lowerarm_l: [0, -20, 0], lowerarm_r: [0, 20, 0], jaw: [12, 0, 0] } },
+      { t: 0.45, j: { spine_01: [14, 0, 0], spine_02: [12, 0, 0], neck_01: [16, 0, 0], upperarm_l: [-10, 0, 20], upperarm_r: [-10, 0, -20] } },
+      { t: 0.9, j: {} },
+    ],
+  });
+  defs.push({ // downed: on both knees, hands up and open, pleading (head shaking a little)
+    name: 'plead', duration: 3.2, loop: true, base: R,
+    keys: [
+      { t: 0, j: { thigh_l: [-8, 0, -6], thigh_r: [-8, 0, 6], calf_l: [100, 0, 0], calf_r: [100, 0, 0], foot_l: [45, 0, 0], foot_r: [45, 0, 0], spine_01: [4, 0, 0], spine_02: [6, 0, 0], neck_01: [6, 8, 0],
+        upperarm_l: [-62, 18, -12], upperarm_r: [-62, -18, 12], lowerarm_l: [0, -80, 0], lowerarm_r: [0, 80, 0], ...fingers('l', -10), ...fingers('r', -10), jaw: [8, 0, 0] }, pelvis: [0, -0.47, 0.03] },
+      { t: 1.6, j: { thigh_l: [-8, 0, -6], thigh_r: [-8, 0, 6], calf_l: [100, 0, 0], calf_r: [100, 0, 0], foot_l: [45, 0, 0], foot_r: [45, 0, 0], spine_01: [8, 0, 0], spine_02: [8, 0, 0], neck_01: [10, -8, 0],
+        upperarm_l: [-56, 18, -12], upperarm_r: [-56, -18, 12], lowerarm_l: [0, -90, 0], lowerarm_r: [0, 90, 0], ...fingers('l', -10), ...fingers('r', -10), jaw: [4, 0, 0] }, pelvis: [0, -0.47, 0.03] },
+      { t: 3.2, j: { thigh_l: [-8, 0, -6], thigh_r: [-8, 0, 6], calf_l: [100, 0, 0], calf_r: [100, 0, 0], foot_l: [45, 0, 0], foot_r: [45, 0, 0], spine_01: [4, 0, 0], spine_02: [6, 0, 0], neck_01: [6, 8, 0],
+        upperarm_l: [-62, 18, -12], upperarm_r: [-62, -18, 12], lowerarm_l: [0, -80, 0], lowerarm_r: [0, 80, 0], ...fingers('l', -10), ...fingers('r', -10), jaw: [8, 0, 0] }, pelvis: [0, -0.47, 0.03] },
+    ],
+    contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
+  { // downed: face down, dragging forward on the forearms (the engine moves the root slowly)
+    const P = { pelvis: [86, 0, 0] as Euler, thigh_l: [6, 0, -8] as Euler, thigh_r: [6, 0, 8] as Euler, calf_l: [14, 0, 0] as Euler, calf_r: [14, 0, 0] as Euler, foot_l: [40, 0, 0] as Euler, foot_r: [40, 0, 0] as Euler, spine_01: [-8, 0, 0] as Euler, spine_02: [-10, 0, 0] as Euler, neck_01: [-28, 0, 0] as Euler };
+    const reach = (sd: 'l' | 'r') => { const g = sd === 'l' ? 1 : -1; return { [`upperarm_${sd}`]: [-150, 0, g * 20] as Euler, [`lowerarm_${sd}`]: [0, g * -30, 0] as Euler }; };
+    const pull = (sd: 'l' | 'r') => { const g = sd === 'l' ? 1 : -1; return { [`upperarm_${sd}`]: [-100, 0, g * 40] as Euler, [`lowerarm_${sd}`]: [0, g * -95, 0] as Euler }; };
+    defs.push({
+      name: 'crawl', duration: 2.4, loop: true, base: R,
+      keys: [
+        { t: 0, j: { ...P, ...reach('l'), ...pull('r'), thigh_r: [-20, 0, 12], calf_r: [50, 0, 0], spine_02: [-10, 6, 4] }, pelvis: [0, -0.8, 0] },
+        { t: 1.2, j: { ...P, ...pull('l'), ...reach('r'), thigh_l: [-20, 0, -12], calf_l: [50, 0, 0], spine_02: [-10, -6, -4] }, pelvis: [0, -0.8, 0] },
+        { t: 2.4, j: { ...P, ...reach('l'), ...pull('r'), thigh_r: [-20, 0, 12], calf_r: [50, 0, 0], spine_02: [-10, 6, 4] }, pelvis: [0, -0.8, 0] },
+      ],
+    });
+  }
   // --- cutscene gestures (UI & cinematics: docs/CHARACTERS_PROGRESS.md "Cutscene clips") ---------
   defs.push({ // Teddy lifts his left wrist and glances at his watch (M1), ~1.6 s, upper body
     name: 'cs.m01.teddy_check_watch', duration: 1.6, loop: false, mask: MASKS.upper, base: R,
