@@ -11,7 +11,7 @@ import { GameHud } from './hud/GameHud';
 import { PauseHub, type Tab } from './screens/PauseHub';
 import { MapScreen } from './screens/MapScreen';
 import { applyGlobalUiSettings, uiSettings } from './settings/uiSettings';
-import { el } from './util';
+import { el, gameTime, campaignMinutes } from './util';
 import { Pockets } from './screens/Pockets';
 import { Newspaper } from './screens/Newspaper';
 import { Business } from './screens/Business';
@@ -30,6 +30,8 @@ import { uiSectionProvider } from './save/uiSection';
 import { iosEvictionRisk } from '../save/SaveManager';
 import { showInstallCard, installCardSnoozed } from './touch/installCard';
 import './ui.css';
+import './a.css';
+import './a-screens.css';
 import { CinematicPlayer, type PlayOptions } from '../cinematics/CinematicPlayer';
 import { hasCutscene } from '../cinematics/content';
 
@@ -62,7 +64,7 @@ export async function bootUi(host: UiHost, o: { title: boolean; startLeads?: str
   const model = await MapModel.load(host.baseUrl, host.streets);
   model.discovery.start(o.startLeads ?? [host.player().lead]);
   const ui = createUi(host, { model, heroes: host.heroes, title: o.title });
-  host.saves?.provideSection(uiSectionProvider(model, ui.extras));
+  host.saves?.provideSection(uiSectionProvider(model, ui.extras, () => { const p = host.player(); return { x: p.x, z: p.z }; }));
   return ui;
 }
 
@@ -72,6 +74,10 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const input = host.input;
   const hud = new GameHud(host, o.model);
   const hub = new PauseHub(input);
+  hub.status = () => {
+    const c = host.clock(), loc = host.location?.(), lead = host.party().find((l) => l.id === host.player().lead);
+    return { place: loc?.crossing || loc?.district || 'Manhattan', time: gameTime(campaignMinutes(c.date, c.minutes)), cash: lead ? lead.cash : null };
+  };
   const mapScreen = new MapScreen(host, o.model, o.heroes ?? host.heroes);
   const toast = (text: string) => {
     const t = el('div', 'u-toast'); t.textContent = text; document.body.appendChild(t);
@@ -108,7 +114,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const carLot = new CarLot(input, host); carLot.onToast = toast;
   const home = new HomeUpgrades(input, host);
   const modals: Modal[] = [shop, leads, weapons, choices, waitPrompt, sleep, carLot, home];
-  host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt }));
+  host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
   const extras = { newsRead: new Set<string>(), achievements: {} as Record<string, string>, cutscenesSeen: new Set<string>() };
@@ -123,8 +129,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     ['home', () => home.openHome()],
     ['choices', () => choices.ask([
       { id: 'a', text: 'Tell him about Lisle.' }, { id: 'b', text: 'Say nothing. Pour the coffee.' },
-      { id: 'c', text: '"Not tonight, Carl."' }, { id: 'd', text: 'Ask what he really wants.', disabled: 'He hasn\'t earned it yet' },
-    ], () => {}, { prompt: 'Mayhew waits.' })],
+      { id: 'c', text: '"Not tonight, Carl."', confirm: 'He won\'t ask twice.' }, { id: 'd', text: 'Ask what he really wants.', disabled: 'He hasn\'t earned it yet' },
+    ], () => {}, { speaker: 'Carl Mayhew', line: 'You were on the desk Tuesday. You saw who went up to nine.', prompt: 'He doesn\'t touch the coffee.' })],
   ]);
 
   let title: TitleScreen | null = null;

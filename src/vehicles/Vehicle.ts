@@ -1,12 +1,16 @@
 import * as THREE from 'three/webgpu';
-import type RAPIER from './rapier';
-import type { ModelAsset, Variant } from './assets';
+import RAPIER from './rapier';
+import { G, groups } from '../shared/physicsGroups';
+import { heroModelIfReady, requestHeroModel, type ModelAsset, type Variant } from './assets';
+import type { GeneratedModel } from './gen/body';
 import { createMaterialSet, type MaterialSet, type Quality } from './gen/materials';
 import { buildDecals, drawPlate } from './gen/decals';
 import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
 import { ZONES, type Zone } from './gen/morphs';
-import { SLOTS } from './gen/builder';
+import { SLOTS, angleWeightedNormals, pw } from './gen/builder';
+import { FadeLOD } from './fadeLod';
+import { shardsFor } from './shards';
 import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, type LightCandidate, type Lightable } from './lighting';
 import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
 import {
@@ -29,7 +33,7 @@ export interface ImpactEvent {
   closingSpeed: number;
 }
 export interface DamageEvent { damage: number; stage: DamageStage; zones: Record<Zone, number>; source: string | null }
-export interface ComponentEvent { vehicleId: string; kind: 'glass' | 'tyre' | 'radiator' | 'engine' | 'fuelTank' | 'lamp'; detail: string; source: string | null; point?: THREE.Vector3 }
+export interface ComponentEvent { vehicleId: string; kind: 'glass' | 'tyre' | 'radiator' | 'engine' | 'fuelTank' | 'lamp' | 'part'; detail: string; source: string | null; point?: THREE.Vector3 }
 export interface TheftEvent { vehicleId: string; kind: 'unlock' | 'slimJim' | 'windowSmash' | 'hotwire' | 'lock'; loud: boolean; position: THREE.Vector3 }
 export interface EngineEvent { vehicleId: string; type: EngineEventType; temp: number }
 export type DamageStage = 'intact' | 'dented' | 'battered' | 'smoking' | 'burning' | 'destroyed';
@@ -57,7 +61,7 @@ export interface VehicleInit {
 /** LOD switch distances (m) per quality. */
 const LOD_DIST: Record<Quality, [number, number]> = { low: [14, 70], medium: [28, 120], high: [40, 160], ultra: [60, 220] };
 
-const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _n = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
+const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3(), _n = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 let nextId = 1;
 function vclassOf(modelId: string): string {
   for (const [c, opts] of [...Object.entries(CLASS_MODELS), ...Object.entries(PROPOSED_CLASS_MODELS)]) if (opts.some(([id]) => id === modelId)) return c;
@@ -68,6 +72,25 @@ const OWNER = new Map<number, Vehicle>();
 export function vehicleOfCollider(c: RAPIER.Collider | null | undefined): Vehicle | null { return c ? OWNER.get(c.handle) ?? null : null; }
 
 const MAX_HOLES = 48;
+const smoothstep01 = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
+
+/** How many cars besides the player get the hero mesh, per quality (phones: the player only). */
+export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 3 };
+/**
+ * Give the hero mesh to the player car (priority via isPlayer) and the nearest `n` others within
+ * 30 m, with hysteresis (a car leaves the ring past 38 m or when it drops two places).
+ */
+export function updateHeroRing(cars: readonly Vehicle[], cam: THREE.Vector3, n: number) {
+  // hero meshes come from a worker (setHero returns false until ready); swapping one costs a
+  // geometry upload, so promote at most one car per call
+  let budget = 1;
+  const ranked = cars.filter((c) => !c.isPlayer).map((c) => ({ c, d: c.object.position.distanceTo(cam) })).sort((a, b) => a.d - b.d);
+  for (const c of cars) if (c.isPlayer && !c.isHero && budget > 0 && c.setHero(true)) budget--;
+  ranked.forEach(({ c, d }, i) => {
+    if (c.isHero) { if (d > 38 || i >= n + 1) c.setHero(false); }
+    else if (d < 30 && i < n && budget > 0 && c.setHero(true)) budget--;
+  });
+}
 
 /**
  * One drivable vehicle: generated mesh + raycast physics + damage + per-instance state.
@@ -183,8 +206,37 @@ export class Vehicle implements Lightable {
       hm.position.set(-g0.hoodPivot[0], -g0.hoodPivot[1], -g0.hoodPivot[2]);
       hm.castShadow = true; hm.updateMorphTargets();
       this.hoodPivot.add(hm);
+      this.parts.hood = { mesh: hm, holder: this.hoodPivot, body: null, sag: 0 };
       lod0.add(this.hoodPivot);
     }
+    for (const [name, geo] of [['bumperF', g0.bumperF], ['bumperR', g0.bumperR]] as const) {
+      if (!geo) continue;
+      const holder = new THREE.Group();
+      const mesh = new THREE.Mesh(geo, this.mats.array);
+      mesh.castShadow = true; mesh.receiveShadow = true; mesh.updateMorphTargets();
+      holder.add(mesh); lod0.add(holder);
+      this.parts[name] = { mesh, holder, body: null, sag: 0 };
+    }
+    if (g0.steering) {
+      const st = g0.steering;
+      this.steerPivot = new THREE.Group();
+      this.steerPivot.position.set(...st.centre);
+      this.steerAxis.set(...st.axis);
+      this.steerMesh = new THREE.Mesh(st.geo, this.mats.array);
+      this.steerMesh.position.set(-st.centre[0], -st.centre[1], -st.centre[2]);
+      this.steerPivot.add(this.steerMesh); lod0.add(this.steerPivot);
+    }
+    g0.doors.forEach((d, i) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(...d.hinge);
+      const mesh = new THREE.Mesh(d.geo, this.mats.array);
+      mesh.position.set(-d.hinge[0], -d.hinge[1], -d.hinge[2]);
+      mesh.castShadow = true; mesh.receiveShadow = true; mesh.updateMorphTargets();
+      pivot.add(mesh); lod0.add(pivot);
+      const name = `door${i}`;
+      this.parts[name] = { mesh, holder: pivot, body: null, sag: 0 };
+      this.doors.push({ name, side: d.side, z0: d.z0, z1: d.z1, pivot, angle: 0, vel: 0, target: 0 });
+    });
     this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other');
     lod0.add(this.decals.group);
     if (g0.beacon) {
@@ -216,7 +268,7 @@ export class Vehicle implements Lightable {
     if (g1.beacon) lod1.add(new THREE.Mesh(g1.beacon, this.mats.array));
     const lod2 = new THREE.Mesh(asset.lod2, opaque);
     const [d1, d2] = LOD_DIST[quality];
-    this.lod = new THREE.LOD();
+    this.lod = new FadeLOD();
     this.lod.addLevel(lod0, 0); this.lod.addLevel(lod1, d1); this.lod.addLevel(lod2, d2);
     this.object.add(this.lod);
 
@@ -249,14 +301,14 @@ export class Vehicle implements Lightable {
         const grp = new THREE.Group();
         const offs = w.dual ? [-(spec.tireW / 2 + 0.02), spec.tireW / 2 + 0.02] : [0];
         for (const o of offs) {
-          const m = new THREE.Mesh(geo, this.mats.array);
+          const m = new THREE.Mesh(geo, this.mats.wheelArray);
           m.position.x = o * w.side;
           m.castShadow = true;
           grp.add(m);
         }
         return grp;
       };
-      const wl = new THREE.LOD();
+      const wl = new FadeLOD();
       wl.addLevel(mk(w.side > 0 ? g0.wheelR : g0.wheelL), 0);
       wl.addLevel(mk(w.side > 0 ? g1.wheelR : g1.wheelL), d1);
       wl.addLevel(new THREE.Object3D(), d2);
@@ -293,6 +345,70 @@ export class Vehicle implements Lightable {
 
   /** Park: no creep, wheels held (call when the driver gets out with the engine running). */
   setParked(p: boolean) { this.physics.parked = p; }
+  /**
+   * Integration check: what is acting on this car right now. Lists every collider touching the
+   * chassis (with its collision groups and whether it is a vehicle), the wheel states, and the
+   * drivetrain modifiers. A car that accelerates slowly is usually being held by something
+   * here (a character capsule left inside it, a kerb under the sills).
+   */
+  diagnose() {
+    const ph = this.physics, world = ph.world;
+    // real touching contacts only (contactPairsWith also lists pairs whose bounding boxes merely overlap,
+    // which a chunk-sized trimesh always does)
+    const contacts: { handle: number; membership: string; filter: string; isVehicle: boolean; fixed: boolean; points: number; depth: number; normal: number[]; y: number }[] = [];
+    for (const c of ph.colliders) world.contactPairsWith(c, (o) => {
+      world.contactPair(c, o, (m, flipped) => {
+        const n = m.numContacts();
+        if (!n) return;
+        let depth = 0, y = 0;
+        for (let i = 0; i < n; i++) { depth = Math.max(depth, -m.contactDist(i)); const p = m.localContactPoint1(i); if (p) y += p.y / n; }
+        const nn = m.normal();
+        const g = o.collisionGroups();
+        contacts.push({ handle: o.handle, membership: '0x' + (g >>> 16).toString(16), filter: '0x' + (g & 0xffff).toString(16), isVehicle: !!vehicleOfCollider(o), fixed: o.parent()?.isFixed() ?? true,
+          points: n, depth: +depth.toFixed(3), normal: [nn.x, nn.y, nn.z].map((x) => +((flipped ? -1 : 1) * x).toFixed(2)), y: +y.toFixed(2) });
+      });
+    });
+    const t = ph.body.translation();
+    return {
+      id: this.id, model: this.modelId, mass: ph.mass, speed: ph.speed, rpm: ph.rpm, gear: ph.gear, reverse: ph.reverse, parked: ph.parked,
+      bodyY: +t.y.toFixed(3), input: { ...ph.input }, power: ph.power, mods: { ...ph.mods },
+      engine: { running: this.engine.running, power: this.engine.power, flooded: this.engine.flooded, temp: this.engine.temp, fuel: this.engine.fuel },
+      wheels: ph.wheels.map((w) => ({
+        contact: w.contact, len: +w.len.toFixed(3), load: Math.round(w.load), slip: +w.slip.toFixed(2), locked: w.locked, flat: w.flat,
+        hitY: +w.point.y.toFixed(3), hitNormal: [w.normal.x, w.normal.y, w.normal.z].map((x) => +x.toFixed(2)), hitCollider: w.ground?.handle ?? null,
+      })),
+      chassisContacts: contacts,
+    };
+  }
+  /**
+   * Steering-wheel pose for character hand IK, in world space: rim centre, column axis (pointing at
+   * the driver), the wheel's up (12 o'clock at straight-ahead), rim radius, the rim's current turn
+   * (radians, same sign as the steer input, ~14:1 ratio) and the two grip points (10 and 2 o'clock,
+   * turned with it). The modelled rim turns by the same amount, so hands stay on it.
+   * Matches the modelled wheel in passenger cars; trucks and buses use the same layout from their seat.
+   */
+  steeringWheelPose() {
+    const sp = this.asset.spec, d = sp.seats.driver;
+    const passenger = ['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(sp.cls);
+    const local = passenger ? new THREE.Vector3(d[0], sp.beltY + 0.08, d[2] - 0.42) : new THREE.Vector3(d[0], d[1] + 0.32, d[2] - 0.45);
+    const tilt = passenger ? -0.45 : -0.75; // buses and trucks: a flatter, bus-style wheel
+    const qTilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), tilt);
+    const axisL = new THREE.Vector3(0, 0, 1).applyQuaternion(qTilt), upL = new THREE.Vector3(0, 1, 0).applyQuaternion(qTilt);
+    const front = this.physics.wheels.filter((w) => w.front);
+    const roadSteer = front.length ? front.reduce((a, w) => a + w.steer, 0) / front.length : 0;
+    const turn = roadSteer * 14;
+    const radius = passenger ? 0.19 : 0.24;
+    this.object.updateMatrixWorld();
+    const q = this.object.getWorldQuaternion(new THREE.Quaternion());
+    const centre = this.object.localToWorld(local.clone());
+    const axis = axisL.clone().applyQuaternion(q), up = upL.clone().applyQuaternion(q);
+    const grip = (clock: number) => { // clock angle from 12 o'clock, clockwise as seen by the driver
+      const a = clock + turn;
+      const right = new THREE.Vector3().crossVectors(up, axis).normalize(); // driver's right (+x: the car faces -z)
+      return centre.clone().addScaledVector(up, Math.cos(a) * radius).addScaledVector(right, Math.sin(a) * radius);
+    };
+    return { centre, axis, up, radius, turn, leftGrip: grip(-Math.PI / 3), rightGrip: grip(Math.PI / 3) };
+  }
   /** Steering geometry for the driver assist. */
   get handling() { return { wheelbase: this.asset.spec.wheelbase, maxSteer: this.physics.p.maxSteer }; }
 
@@ -353,6 +469,55 @@ export class Vehicle implements Lightable {
     const doors = this.seats.map((seat) => { const s = this.seatLocal(seat); const side = s.x < 0 ? -1 : 1; return { seat, side, door: W(side * (g.halfW + 0.55), 0.9, s.z), window: W(side * (g.halfW + 0.05), this.asset.spec.beltY + 0.2, s.z) }; });
     const d = this.seatLocal('driver');
     return { doors, dash: W(d.x * 0.6, d.y - 0.1, d.z - 0.55), trunk: W(0, this.asset.spec.beltY, g.maxZ + 0.5), hood: W(0, 1, g.minZ - 0.6) };
+  }
+
+  /**
+   * Anchors for on-foot movement (docs/briefs/MOVEMENT.md), all in world space, refreshed per call:
+   *  - doors: per seat, where to stand to open the door (on the ground, facing the car), the
+   *    handle, the hinge edge, the seat, and where a carjacker stands to pull the occupant out
+   *    (and the direction the victim is thrown);
+   *  - surfaces: hood, roof, deck lid and cargo tops as oriented boxes with their top height and
+   *    the traversal they allow: 'vault' (0.5–1.2 m), 'climb' (1.2–2.2 m) or 'none' (too high).
+   *    Characters land on / vault over the box top; the physics collider is the car's own.
+   */
+  movementAnchors() {
+    this.object.updateMatrixWorld();
+    const M = this.object.matrixWorld;
+    const W = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix4(M);
+    const q = new THREE.Quaternion().setFromRotationMatrix(M);
+    const sp = this.asset.spec, g = this.asset.lod0, gh = sp.gh, mid = sp.sF + sp.wheelbase / 2;
+    const ground = this.groundY; // mean wheel contact height (local y = 0 is the ground at rest)
+    const yawOf = (dx: number, dz: number) => Math.atan2(dx, dz);
+    const doors = this.seats.map((seat) => {
+      const st = this.seatLocal(seat), side = st.x < 0 ? -1 : 1;
+      const stand = W(side * (g.halfW + 0.45), 0, st.z + 0.15); stand.y = ground;
+      const jack = W(side * (g.halfW + 0.75), 0, st.z + 0.35); jack.y = ground;
+      const inward = new THREE.Vector3(-side, 0, 0).applyQuaternion(q);
+      return {
+        seat, side: side < 0 ? 'left' as const : 'right' as const,
+        stand, standYaw: yawOf(inward.x, inward.z),
+        handle: W(side * (g.halfW + 0.02), sp.beltY - 0.07, st.z + 0.45),
+        hinge: W(side * g.halfW, sp.beltY - 0.2, st.z - 0.55),
+        seatPose: this.seatPose(seat),
+        carjack: { stand: jack, throwDir: new THREE.Vector3(side, 0, 0.4).normalize().applyQuaternion(q) },
+        locked: this.security.locked,
+        /** 0..1 door opening (null: no separate door on this model, e.g. trucks and buses). Drive it with setDoor(seat, x). */
+        doorOpen: this.doorOpen(seat),
+      };
+    });
+    const tops = (s: number) => pw(sp.top, s);
+    const kind = (h: number) => { return h < 0.5 ? 'step' as const : h <= 1.2 ? 'vault' as const : h <= 2.2 ? 'climb' as const : 'none' as const; };
+    const surfaces: { name: string; center: THREE.Vector3; halfExtents: THREE.Vector3; quaternion: THREE.Quaternion; top: number; kind: 'step' | 'vault' | 'climb' | 'none' }[] = [];
+    const add = (name: string, s0: number, s1: number, top: number, hw: number) => {
+      if (s1 - s0 < 0.25) return;
+      surfaces.push({ name, center: W(0, top - 0.05, (s0 + s1) / 2 - mid), halfExtents: new THREE.Vector3(hw, 0.05, (s1 - s0) / 2), quaternion: q.clone(), top: ground + top, kind: kind(top) });
+    };
+    const hw = g.halfW * 0.92;
+    if (!sp.cargo) add('hood', 0.1, gh.sA0 - 0.05, tops((0.1 + gh.sA0) / 2), hw);
+    add('roof', gh.sA1 + 0.05, gh.sC1 - 0.05, gh.roofY + gh.crown, gh.roofHalfW);
+    if (!sp.cargo && sp.cls !== 'wagon') add('deck', gh.sC0 + 0.1, sp.L - 0.08, tops((gh.sC0 + sp.L) / 2), hw);
+    for (const c of sp.cargo ?? []) if (!c.dressing) add(`cargo:${c.kind}`, c.s0, c.s1, c.y1, c.hw);
+    return { doors, surfaces };
   }
 
   // ============================================================ theft & ignition
@@ -421,6 +586,7 @@ export class Vehicle implements Lightable {
     const neighbours: Zone[] = zone === 'front' || zone === 'rear' ? ['left', 'right'] : ['front', 'rear'];
     for (const n of neighbours) this.zones[n] = Math.min(1, this.zones[n] + sev * 0.12);
     this.damage = Math.min(1, this.damage + sev * 0.45);
+    this.checkPartLoss(zone, sev, source);
     const c = this.components;
     if (zone === 'front') {
       this.hurt('radiator', sev * 1.1, source); this.hurt('engine', sev * 0.3, source);
@@ -473,7 +639,7 @@ export class Vehicle implements Lightable {
       const pane: GlassPane = lp.z < ghF + 0.45 ? 'front' : lp.z > ghR - 0.35 ? 'rear' : lp.x < 0 ? 'left' : 'right';
       void zc;
       const st = this.components.glass[pane];
-      this.setGlass(pane, (st >= 1 ? 2 : 1) as 0 | 1 | 2, src);
+      this.setGlass(pane, (st >= 1 ? 2 : 1) as 0 | 1 | 2, src, lp);
       comp = `glass:${pane}`;
     }
     if (!comp) {
@@ -522,9 +688,26 @@ export class Vehicle implements Lightable {
     }
   }
 
-  private setGlass(pane: GlassPane, state: 0 | 1 | 2, source: string | null) {
+  /** Rough centre of each pane in body space (the crack origin when no impact point is known). */
+  private paneCentre(pane: GlassPane, out: THREE.Vector3) {
+    const sp = this.asset.spec, gh = sp.gh, mid = sp.sF + sp.wheelbase / 2;
+    const y = (sp.beltY + gh.roofY) / 2;
+    if (pane === 'front') return out.set(0, y, (gh.sA0 + gh.sA1) / 2 - mid);
+    if (pane === 'rear') return out.set(0, y, (gh.sC0 + gh.sC1) / 2 - mid);
+    return out.set((pane === 'left' ? -1 : 1) * (this.asset.lod0.halfW - 0.08), y, (gh.sA1 + gh.sC1) / 2 - mid);
+  }
+  private setGlass(pane: GlassPane, state: 0 | 1 | 2, source: string | null, localPoint?: THREE.Vector3) {
     const prev = this.components.glass[pane];
     if (state <= prev) return;
+    // the crack pattern radiates from the first hit on the pane
+    if (prev === 0) { const h = this.mats.panes[pane].hit.value as THREE.Vector3; if (localPoint) h.copy(localPoint); else this.paneCentre(pane, h); }
+    if (state === 2) {
+      // shattered: tempered side glass bursts into cubes, a laminated windscreen sheds a few chips
+      this.object.updateMatrixWorld();
+      const at = this.object.localToWorld(this.paneCentre(pane, new THREE.Vector3()));
+      const out = new THREE.Vector3(pane === 'left' ? -1 : pane === 'right' ? 1 : 0, 0, pane === 'front' ? -1 : pane === 'rear' ? 1 : 0).applyQuaternion(this.object.quaternion);
+      shardsFor(this.scene).burst(at, out, this.physics.body.linvel(), this.groundY, pane === 'left' || pane === 'right' ? 70 : 18);
+    }
     this.components.glass[pane] = state;
     this.mats.panes[pane].cracked.value = state >= 1 ? 1 : 0;
     this.mats.panes[pane].broken.value = state >= 2 ? 1 : 0;
@@ -542,12 +725,15 @@ export class Vehicle implements Lightable {
     this.holes.count = 0; this.holeN = 0;
     if (this.dentGeo) {
       this.dentGeo.body.dispose(); this.dentGeo.hood?.dispose();
-      this.bodyMesh.geometry = this.asset.lod0.body;
+      const base = this.baseGeo();
+      this.bodyMesh.geometry = base.body;
       const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
-      if (hm && this.asset.lod0.hood) hm.geometry = this.asset.lod0.hood;
+      if (hm && base.hood) hm.geometry = base.hood;
       this.dentGeo = null;
     }
+    this.dentLog.length = 0;
     this.pendingDent = null;
+    this.reattachParts();
     this.refreshDamage();
   }
 
@@ -556,6 +742,7 @@ export class Vehicle implements Lightable {
     ZONES.forEach((z, i) => { infl[i] = this.zones[z]; });
     const hood = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
     if (hood?.morphTargetInfluences) ZONES.forEach((z, i) => { hood.morphTargetInfluences![i] = this.zones[z]; });
+    for (const name of ['bumperF', 'bumperR', ...this.doors.map((d) => d.name)]) { const m = this.parts[name]?.mesh; if (m?.morphTargetInfluences) ZONES.forEach((z, i) => { m.morphTargetInfluences![i] = this.zones[z]; }); }
     this.physics.wheels.forEach((w, i) => { w.flat = this.components.tyresFlat[i]; });
     const prev = this.stage;
     if (this.stage !== 'destroyed') {
@@ -643,6 +830,8 @@ export class Vehicle implements Lightable {
     this.sync();
     this.updateLightsAndFx(dt);
     this.updateGroundLights();
+    this.updateParts(dt);
+    shardsFor(this.scene).step(dt, this);
     this.stepMs = performance.now() - t0;
   }
 
@@ -763,44 +952,258 @@ export class Vehicle implements Lightable {
    * geometry is cloned on the first dent so other cars of the same model stay straight.
    */
   dent(point: { x: number; y: number; z: number }, amount: number, radius = 0.55) {
+    this.object.updateMatrixWorld();
+    const lp = this.object.worldToLocal(_v.set(point.x, point.y, point.z));
+    const d = { x: lp.x, y: lp.y, z: lp.z, amount, radius, seed: this.variant.seed * 13.1 + this.dentLog.length * 7.7 };
+    this.dentLog.push(d);
+    return this.applyDent(d);
+  }
+
+  /** Base (undented) body/hood geometry for the current detail level. */
+  private baseGeo() {
+    const h = this.hero;
+    return { body: h ? h.body : this.asset.lod0.body, hood: h ? h.hood : this.asset.lod0.hood };
+  }
+
+  private applyDent(dd: { x: number; y: number; z: number; amount: number; radius: number; seed: number }) {
     if (!this.dentGeo) {
-      const body = this.bodyMesh.geometry.clone();
+      const base = this.baseGeo();
+      const body = base.body.clone();
       this.bodyMesh.geometry = body;
       let hood: THREE.BufferGeometry | null = null;
       const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
-      if (hm) { hood = hm.geometry.clone(); hm.geometry = hood; }
+      if (hm && base.hood) { hood = base.hood.clone(); hm.geometry = hood; }
       this.dentGeo = { body, hood };
     }
-    const lp = this.object.worldToLocal(_v.set(point.x, point.y, point.z));
+    const { amount, radius, seed } = dd;
     const g = this.asset.lod0;
     // push toward the body's core (horizontal mostly: cars crumple, they don't flatten)
     const core = _v2.set(0, g.height * 0.45, (g.minZ + g.maxZ) / 2);
     const dirAt = (x: number, y: number, z: number, out: THREE.Vector3) => out.set(core.x - x, (core.y - y) * 0.35, core.z - z).normalize();
-    const seed = this.variant.seed * 13.1 + this.holeN;
-    const one = (geo: THREE.BufferGeometry, off: THREE.Vector3 | null) => {
+    // the wheel arches hold their shape (the wheels stay outside the dent): no deformation within
+    // the arch opening plus a 4 cm lip, full deformation 24 cm beyond it
+    const arches = g.wheels.map((w) => ({ z: w.z, y: w.y, r: w.r, side: w.side }));
+    const archHold = (x: number, y: number, z: number) => {
+      let k = 1;
+      for (const a of arches) {
+        if (x * a.side < 0.2) continue;
+        const dyz = Math.hypot(y - a.y, z - a.z);
+        k = Math.min(k, smoothstep01((dyz - (a.r + 0.06)) / 0.2));
+      }
+      return k;
+    };
+    const one = (geo: THREE.BufferGeometry) => {
       const pos = geo.getAttribute('position') as THREE.BufferAttribute;
       const r2 = radius * radius;
       const d = _v3;
       let moved = 0;
       for (let i = 0; i < pos.count; i++) {
-        let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-        if (off) { x += off.x; y += off.y; z += off.z; }
-        const dx = x - lp.x, dy = y - lp.y, dz = z - lp.z;
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const dx = x - dd.x, dy = y - dd.y, dz = z - dd.z;
         const q = dx * dx + dy * dy + dz * dz;
         if (q > r2) continue;
         const f = 1 - Math.sqrt(q) / radius;
+        const hold = archHold(x, y, z);
+        if (hold <= 0) continue;
         const crumple = 0.75 + 0.5 * Math.sin(x * 23.7 + seed) * Math.sin(y * 19.3 - seed) * Math.sin(z * 17.9 + seed * 0.5);
         dirAt(x, y, z, d);
-        const k = amount * f * f * (3 - 2 * f) * crumple;
-        pos.setXYZ(i, pos.getX(i) + d.x * k, pos.getY(i) + d.y * k, pos.getZ(i) + d.z * k);
+        const k = amount * f * f * (3 - 2 * f) * crumple * hold;
+        pos.setXYZ(i, x + d.x * k, y + d.y * k, z + d.z * k);
         moved++;
       }
-      if (moved) { pos.needsUpdate = true; geo.computeVertexNormals(); }
+      if (moved) { pos.needsUpdate = true; angleWeightedNormals(geo); }
       return moved;
     };
-    let moved = one(this.dentGeo.body, null);
-    if (this.dentGeo.hood) moved += one(this.dentGeo.hood, null); // hood geometry is authored in body space
+    let moved = one(this.dentGeo.body);
+    if (this.dentGeo.hood) moved += one(this.dentGeo.hood); // hood geometry is authored in body space
     return moved;
+  }
+
+  // ============================================================ hero detail (player + near ring)
+  private hero: GeneratedModel | null = null;
+  get isHero() { return !!this.hero; }
+  /**
+   * Swap LOD0 to the hero mesh (smooth curvature, 48-segment wheels with tread geometry, ~40k
+   * tris) or back. Dents are replayed on the new mesh. Use updateHeroRing() rather than calling
+   * this directly.
+   */
+  setHero(on: boolean): boolean {
+    if (on === !!this.hero) return true;
+    if (on) {
+      // never generate on the frame: use the mesh only once the worker has delivered it
+      const ready = heroModelIfReady(this.asset.spec, this.variant);
+      if (!ready) { void requestHeroModel(this.asset.spec, this.variant).catch(() => undefined); return false; }
+      this.hero = ready;
+    } else this.hero = null;
+    const g = this.hero ?? this.asset.lod0;
+    if (this.dentGeo) { this.dentGeo.body.dispose(); this.dentGeo.hood?.dispose(); this.dentGeo = null; }
+    this.bodyMesh.geometry = g.body;
+    this.bodyMesh.updateMorphTargets();
+    const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
+    if (hm && g.hood) { hm.geometry = g.hood; hm.updateMorphTargets(); }
+    for (const name of ['bumperF', 'bumperR'] as const) { const p = this.parts[name], ng = g[name]; if (p && ng) { p.mesh.geometry = ng; p.mesh.updateMorphTargets(); } }
+    this.doors.forEach((d, i) => { const p = this.parts[d.name], ng = g.doors[i]?.geo; if (p && ng) { p.mesh.geometry = ng; p.mesh.updateMorphTargets(); } });
+    if (this.steerMesh && g.steering) this.steerMesh.geometry = g.steering.geo;
+    this.wheelObjs.forEach((o, i) => {
+      const w = this.asset.lod0.wheels[i];
+      const lvl = o.lod.levels[0].object;
+      lvl.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).geometry = w.side > 0 ? g.wheelR : g.wheelL; });
+    });
+    for (const d of this.dentLog) this.applyDent(d);
+    this.refreshDamage(true);
+    return true;
+  }
+  /** Start building this car's hero mesh in the background (e.g. at spawn for the player). */
+  prefetchHero() { return requestHeroModel(this.asset.spec, this.variant); }
+  private dentLog: { x: number; y: number; z: number; amount: number; radius: number; seed: number }[] = [];
+
+  // ============================================================ detachable parts (hood, bumpers)
+  private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
+  /** Doors (LOD0 passenger cars): open amount 0..1 (1 = ~70°), animated toward `target`. */
+  private doors: { name: string; side: 1 | -1; z0: number; z1: number; pivot: THREE.Group; angle: number; vel: number; target: number }[] = [];
+  private prevVel = new THREE.Vector3();
+  private steerPivot: THREE.Group | null = null;
+  private steerMesh: THREE.Mesh | null = null;
+  private steerAxis = new THREE.Vector3(0, 0, 1);
+  private partDebris: { mesh: THREE.Mesh; body: RAPIER.RigidBody }[] = [];
+  /** Parts currently off the car. */
+  get detachedParts(): string[] { return [...(this.components.detached ?? [])]; }
+  /**
+   * Knock a part off: it becomes a physics body (debris) that keeps the dents and paint it had.
+   * `push` (world, m/s) adds to the car's velocity. Returns false if already off or not present.
+   */
+  detachPart(name: 'hood' | 'bumperF' | 'bumperR' | `door${number}`, push?: { x: number; y: number; z: number }, source: string | null = null): boolean {
+    const part = this.parts[name];
+    const list = (this.components.detached ??= []);
+    if (!part || list.includes(name)) return false;
+    list.push(name);
+    this.object.updateMatrixWorld();
+    const mesh = part.mesh;
+    const geo = mesh.geometry;
+    geo.computeBoundingBox();
+    const bb = geo.boundingBox!;
+    const c = bb.getCenter(new THREE.Vector3()), half = bb.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+    // debris copy in world space (the car's own mesh just hides, so repair() is trivial)
+    const debris = new THREE.Mesh(geo, this.mats.array);
+    debris.morphTargetInfluences = mesh.morphTargetInfluences ? [...mesh.morphTargetInfluences] : undefined;
+    debris.castShadow = true;
+    mesh.matrixWorld.decompose(debris.position, debris.quaternion, debris.scale);
+    mesh.visible = false;
+    // the plate rides on its bumper
+    if (name !== 'hood') for (const pm of this.plateMeshes) if ((pm.position.z < 0) === (name === 'bumperF')) pm.visible = false;
+    this.scene.add(debris);
+    const lv = this.physics.body.linvel();
+    const p = push ?? { x: 0, y: 0, z: 0 };
+    const world = this.physics.world;
+    const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
+      .setTranslation(debris.position.x, debris.position.y, debris.position.z)
+      .setRotation({ x: debris.quaternion.x, y: debris.quaternion.y, z: debris.quaternion.z, w: debris.quaternion.w })
+      .setLinvel(lv.x * 0.9 + p.x + (Math.random() - 0.5), lv.y + 1.5 + p.y + Math.random(), lv.z * 0.9 + p.z + (Math.random() - 0.5))
+      .setAngvel({ x: (Math.random() - 0.5) * 6, y: (Math.random() - 0.5) * 4, z: (Math.random() - 0.5) * 6 })
+      .setLinearDamping(0.1).setAngularDamping(0.4).setCanSleep(true));
+    // debris hits the world and props, not cars (it starts inside this car's chassis collider).
+    // It joins the PROJECTILE membership so wheel rays (WORLD|VEHICLE|PROP) roll over it instead of
+    // perching the car on a flat hood.
+    world.createCollider(RAPIER.ColliderDesc.cuboid(Math.max(0.03, half.x), Math.max(0.025, half.y), Math.max(0.03, half.z)).setTranslation(c.x, c.y, c.z)
+      .setMass(name === 'hood' ? 22 : name.startsWith('door') ? 30 : 14).setFriction(0.6).setRestitution(0.2).setCollisionGroups(groups(G.PROJECTILE, G.WORLD | G.PROP)), body);
+    this.partDebris.push({ mesh: debris, body });
+    this.emit('component', { vehicleId: this.id, kind: 'part', detail: name, source, point: debris.position.clone() } satisfies ComponentEvent);
+    return true;
+  }
+  // ---- doors: the engine's enter / exit / carjack animations drive these
+  private doorFor(seat: SeatId) {
+    const sl = this.seatLocal(seat), side = sl.x < 0 ? -1 : 1;
+    let best: (typeof this.doors)[number] | null = null, bd = Infinity;
+    for (const d of this.doors) if (d.side === side && !this.components.detached?.includes(d.name)) {
+      const dz = sl.z < d.z0 ? d.z0 - sl.z : sl.z > d.z1 ? sl.z - d.z1 : 0;
+      if (dz < bd) { bd = dz; best = d; }
+    }
+    return best;
+  }
+  /** Swing a seat's door toward `open` (0 closed … 1 wide, ~70°). Returns false if the car has no such door (or it is gone). */
+  setDoor(seat: SeatId, open: number): boolean {
+    const d = this.doorFor(seat);
+    if (!d) return false;
+    d.target = Math.max(0, Math.min(1, open));
+    return true;
+  }
+  /** Current opening of a seat's door (0..1); null when there is none. */
+  doorOpen(seat: SeatId): number | null { const d = this.doorFor(seat); return d ? d.angle : null; }
+  /** Every door shut (e.g. after the engine's enter animation). */
+  closeAllDoors() { for (const d of this.doors) d.target = 0; }
+  private updateDoors(dt: number) {
+    const lv = this.physics.body.linvel();
+    const vel = _v4.set(lv.x, lv.y, lv.z);
+    // car acceleration in its own frame: braking (+z, the car faces -z) swings front-hinged doors open,
+    // cornering throws the outer door open; airflow at speed blows them shut
+    const acc = vel.clone().sub(this.prevVel).divideScalar(Math.max(1e-3, dt)).applyQuaternion(_q.copy(this.object.quaternion).invert());
+    this.prevVel.copy(vel);
+    const speed = Math.abs(this.physics.speed);
+    for (const d of this.doors) {
+      if (this.components.detached?.includes(d.name)) continue;
+      const zone = d.side > 0 ? 'right' : 'left';
+      const unlatched = this.zones[zone] > 0.55;
+      if (unlatched) {
+        const push = Math.max(0, acc.z) * 0.12 + Math.max(0, -d.side * acc.x) * 0.1 - speed * speed * 0.0012;
+        d.vel += (push - d.angle * 1.5 - d.vel * 1.2) * dt * 6;
+        d.angle = Math.max(0, Math.min(1.05, d.angle + d.vel * dt));
+        if (d.angle === 0 || d.angle === 1.05) d.vel *= -0.3; // bang against the frame / the stop
+      } else {
+        // animated by the engine (enter / exit), or shut
+        const k = Math.min(1, dt * 5);
+        d.angle += (d.target - d.angle) * k;
+        d.vel = 0;
+      }
+      d.pivot.rotation.y = d.side * d.angle * 1.22;
+    }
+  }
+
+  /** Bumpers sag with their zone's damage, then come off; the hood flies on a hard front hit. */
+  private updateParts(dt: number) {
+    this.updateDoors(dt);
+    if (this.steerPivot) {
+      // the rim turns with the road wheels (~14:1); positive steer turns it clockwise as the driver sees it
+      const front = this.physics.wheels.filter((w) => w.front);
+      const turn = front.length ? (front.reduce((a, w) => a + w.steer, 0) / front.length) * 14 : 0;
+      this.steerPivot.quaternion.setFromAxisAngle(this.steerAxis, -turn);
+    }
+    for (const [name, zone] of [['bumperF', 'front'], ['bumperR', 'rear']] as const) {
+      const part = this.parts[name];
+      if (!part || this.components.detached?.includes(name)) continue;
+      const z = this.zones[zone];
+      const target = Math.max(0, (z - 0.5) / 0.3);
+      part.sag += (target - part.sag) * Math.min(1, dt * 4);
+      // one end drops (the side that took it), the bar twists down
+      const side = Math.sign(this.zones.right - this.zones.left) || 1;
+      part.holder.rotation.set((zone === 'front' ? 1 : -1) * part.sag * 0.08, 0, side * part.sag * 0.1);
+      part.holder.position.y = -part.sag * 0.06;
+    }
+    for (const d of this.partDebris) {
+      const t = d.body.translation(), r = d.body.rotation();
+      d.mesh.position.set(t.x, t.y, t.z); d.mesh.quaternion.set(r.x, r.y, r.z, r.w);
+    }
+  }
+  private checkPartLoss(zone: Zone, sev: number, source: string | null) {
+    const fwd = _v4.set(0, 0, zone === 'front' ? -1 : 1).applyQuaternion(this.object.quaternion);
+    if (zone === 'front' || zone === 'rear') {
+      const name = zone === 'front' ? 'bumperF' : 'bumperR';
+      if (this.zones[zone] > 0.82 || sev > 0.55) this.detachPart(name, { x: fwd.x * 1.5, y: 0.5, z: fwd.z * 1.5 }, source);
+    }
+    if (zone === 'front' && (this.zones.front > 0.9 || sev > 0.7)) this.detachPart('hood', { x: fwd.x * 0.5, y: 3, z: fwd.z * 0.5 }, source);
+    if ((zone === 'left' || zone === 'right') && (this.zones[zone] > 0.88 || sev > 0.6)) {
+      const side = zone === 'right' ? 1 : -1;
+      const out = _v4.set(side, 0.2, 0).applyQuaternion(this.object.quaternion);
+      const d = this.doors.find((x) => x.side === side && !this.components.detached?.includes(x.name));
+      if (d) this.detachPart(d.name as `door${number}`, { x: out.x * 2, y: 0.8, z: out.z * 2 }, source);
+    }
+  }
+  private reattachParts() {
+    for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); }
+    this.partDebris = [];
+    for (const pm of this.plateMeshes) pm.visible = true;
+    for (const p of Object.values(this.parts)) if (p) { p.mesh.visible = true; p.sag = 0; if (p.holder !== this.hoodPivot) { p.holder.rotation.set(0, 0, 0); p.holder.position.set(0, 0, 0); } }
+    if (this.components.detached) this.components.detached.length = 0;
+    for (const d of this.doors) { d.angle = 0; d.vel = 0; d.target = 0; d.pivot.rotation.y = 0; }
   }
 
   private updateLightsAndFx(dt: number) {
@@ -894,6 +1297,11 @@ export class Vehicle implements Lightable {
     for (const pane of ['front', 'rear', 'left', 'right'] as GlassPane[]) {
       const st = s.components.glass[pane];
       this.mats.panes[pane].cracked.value = st >= 1 ? 1 : 0; this.mats.panes[pane].broken.value = st >= 2 ? 1 : 0;
+      if (st) this.paneCentre(pane, this.mats.panes[pane].hit.value as THREE.Vector3);
+    }
+    for (const name of s.components.detached ?? []) {
+      const p = this.parts[name as 'hood']; if (p) p.mesh.visible = false;
+      if (name !== 'hood') for (const pm of this.plateMeshes) if ((pm.position.z < 0) === (name === 'bumperF')) pm.visible = false;
     }
     if (this.stage === 'destroyed') this.mats.u.burnt.value = 1; else if (this.stage === 'burning') this.mats.u.burnt.value = Math.min(1, this.burnT / 10);
     const b = this.physics.body;
@@ -905,6 +1313,8 @@ export class Vehicle implements Lightable {
     for (const c of this.physics.colliders) OWNER.delete(c.handle);
     this.object.removeFromParent();
     this.ground.removeFromParent();
+    shardsFor(this.scene).release(this);
+    for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); }
     this.shadowMesh.geometry.dispose(); this.shadowMat.dispose();
     this.headPool.geometry.dispose(); this.rearPool.geometry.dispose();
     this.dentGeo?.body.dispose(); this.dentGeo?.hood?.dispose();

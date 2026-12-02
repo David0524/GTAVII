@@ -821,3 +821,76 @@ would add all of Murray Hill).
 UI writes it as one new file behind OrbitCamera's interface. The engine reviews it at the UI merge and
 wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The engine keeps ownership of
 `src/camera`: later changes go through ENGINE_REQUESTS.
+
+## Requests check, 2026-11-27 08:33
+- **UI 6.3, traversal hint `UiHost.traversal?()`: ACCEPTED, game-loop wiring step 6.**
+  - Until gameplay binds, it comes from the engine's ledge probe in `PlayerController.tryClimb`, refactored
+    into a cached `probeLedge()` that runs once per fixed step while grounded.
+    It returns `{ kind: 'climb' | 'vault', x, y, z }` or `null`.
+  - Once gameplay's traversal system is bound, `UiHost.traversal` returns gameplay's answer instead. That
+    keeps one owner for what jump does.
+  - UI 6.1 and 6.2 already shipped at the UI merge: `ThirdPersonCamera`, `lookBehind` and
+    `shoulderSwap`.
+- **Narrative: systemic chase encounters and new `tv.*` markers: REDIRECTED to gameplay.** This covers
+  `enc_purse_snatch`, `enc_platform_dip`, `enc_coop_thief` and the M26 `o8c` tackle finish.
+  - Spawning and the route builder belong to gameplay's encounter and traversal code.
+  - The engine supplies only the markup the markers sit on: roofs, fire escapes and platforms (interiors
+    hookup, after the wiring).
+  - Nothing here forces an architecture or scope decision.
+
+## Requests check, 2026-11-27 10:33
+- **Audio 13, forward gunfire from gameplay: ACCEPTED, wired together with combat input** (gameplay
+  request 3). Combat input isn't in the main game yet; aim, fire and reload come next, after driving.
+  - The glue lives in `src/engine/GameplayGlue.ts`, between gameplay's events and audio:
+    - `shot`: `audio.gunshot(origin, tierOf(weapon), { indoors })`, plus a `bulletPass` per round;
+    - `impact`: `audio.bulletImpact(point, material)`;
+    - reload / pump / dry: `audio.gunFoley`;
+    - the same shots: `sim.emit({ type: 'gunfire', x, z })`.
+  - `indoors` comes from `interiors.inside()`, which is now in the main game. Gameplay owns the
+    weapon → tier map: its weapon defs gain an `audioTier` field.
+  - No architecture or scope impact.
+
+## Requests check, 2026-11-27 14:33
+- **Audio 14 (police dispatch: bind gameplay, use audio's place names): SHIPPED.**
+  - Audio branch merged.
+  - In main, once gameplay is up: `audio.bindGameplay(gameplay)` and
+    `policeSys.placeName = audio.placeName`. `audio.on('dispatch')` becomes UI subtitles on the
+    'ambient' channel.
+  - The deploy build already renders the fragments (audio 11); speech grows from 31 to 44 MB, fetched
+    on demand.
+
+## Engine notice E17 landed (2026-11-27): Grand Central annex, stage 1 (bounds and data)
+- **`src/shared/bounds.ts`:**
+  - `PLAYABLE_RECTS` = core + `PLAYABLE_ANNEX` (x 213..470, z −1755..−1506).
+  - `PLAYABLE` is now the union's **bounding box** (x −1292..470, z −1755..92). It's for extents and grids
+    only, **not a containment test**: Murray Hill south of 41st is inside the box but outside the union.
+  - Containment: `inPlayable(x, z, margin?)`. `edgeDistance()` and `inwardDirection()` work on the union's
+    outline (`PLAYABLE_OUTLINE`); the core/annex seam is not an edge. Tested in tests/bounds.test.ts.
+- **`src/shared/geo.ts`:**
+  - `REGION_RECTS` = core region + `REGION_ANNEX` (the annex + 200 m: x 413..670, z −1955..−1306).
+  - `REGION` is their bounding box; containment is `inModelled()`.
+  - 136 chunks (4 new) and 368 new buildings. The 1930 deco tower at Lexington & 42nd is modelled in full
+    (the period gate allows it by place).
+- **Stable building ids:**
+  - New: `data/building_ids.json` is a committed ledger mapping each building's signature to its id.
+  - All 5526 existing buildings keep their ids, and new ones append from 5740. Before this, widening the
+    area would have renumbered every building and reshuffled every interior seed and saved unit.
+  - Every chunk outside the annex is byte-identical.
+- **Not yet (honest):**
+  - **Terminal and tower are generic massing.** Both render with the procedural office facade. Their hero
+    treatment needs narrative's display names first, then gets a hero style and the viaduct and Pershing
+    Square dressing.
+  - **No annex traffic.** `lanes.bin` is unchanged. Regenerating it adds annex lanes, but sim's headless
+    memory/reputation check then fails on every seed tried, so sim regenerates lanes for the union.
+  - **Interiors' buildIndex** still tests `PLAYABLE` as a box. It should switch to `inPlayable`.
+
+## Requests check, 2026-12-02 10:33
+- **Audio 14, update (dispatch on narrative's 46-line police_radio set): SHIPPED, no engine change.**
+  - On-demand speech grows from 44 to 50 MB (about 3,600 fragments). It's fetched on demand, so first load is unaffected.
+  - Optional heat event: when gameplay emits `heat {tier}`, GameplayGlue forwards it to `audio.setHeat(tier)`. This lands with the next gameplay merge. Until then, audio reads the tier from `reportFiled.severity`.
+- **Also landed since the last check, outside ENGINE_REQUESTS:**
+  - Elevators stage 1 (a5378aa). Interiors still need to ship `movers()`.
+  - Character weapon and aim API (characters f6cd2ec), queued for the next merge.
+  - Audio elevator sounds (audio 0e00dc5).
+  - Narrative's E17 display names (sharp-maxwell): Grand Central Terminal, Chrysalis Building, Pershing Square, Pan Amity Building.
+- Nothing here forces an architecture or scope decision.
