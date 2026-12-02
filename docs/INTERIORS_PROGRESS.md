@@ -561,3 +561,18 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - Rule: 2K colour, 1K data, a 512 phone tier; masters stay out of git (docs/interiors/TEXTURE_TIERS.md, sent to the engine for docs/TEXTURES.md).
   - The 20 sets are being encoded to KTX2 with the engine's tools/textures/ktx2.ts.
   - The runtime keeps 1K/512 RGBA arrays until engine step 2 (KTX2 array assembly) lands.
+
+## Pennington ER v2: screening and ambulance entrance (2026-12-02)
+- **Board:** docs/interiors/pennington_er_v2.jpg (waiting room, ambulance recess from the kerb, hall into the bays, clock). Stress: 0 failures.
+- **Screening** (v1 critique: the waiting room saw straight into the bays):
+  - The real cause was the waiting room's back wall, which faced the hall, so from the seats you looked through its back face. It now faces the room, and walls are owned by the cell they face (they had baked dark).
+  - The triage window is frosted below eye height, with a pass slot.
+  - The swing doors are solid steel.
+  - A screen wall now stands between the hall and the bays. It has two openings, at the far end and on the stretcher line in front of trauma, and neither lines up with the swing doors.
+- **Ambulance entrance:**
+  - `facadeOpenings()` returns an ER-only `alcove` (3 × 3 m, at the end of the frontage away from the door), so the world's facade cut matches.
+  - The recess has concrete, yellow kerb paint, rubber bumper rails, caged bulkheads, `int.pennington_ambulance_sign` over wire-glass doors, and an `int.pennington_ambulances_only` plate.
+  - A stretcher corridor (parked gurney, oxygen, linen hamper) leads into the hall opposite trauma.
+  - The `ambulance_kerb` slot serves narrative's respawn walk-out and the baby_cab arrival.
+- **Kit:** `wallClock` is now a round schoolroom clock (rim, ticks, hands at 10:10) everywhere.
+- **vs GTA V/VI:** GTA V's hospitals are exterior-only respawn points. Here the respawn walks out past a dressed ER and a staffed kerb, which is closer to GTA VI's lived-in interiors. Still below that bar: flat lighting from the baked material (no specular on the lino or tile), and the recess shows the test scene's missing exterior around it.
