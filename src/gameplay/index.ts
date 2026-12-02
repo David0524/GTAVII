@@ -47,6 +47,7 @@ import { Stats } from './meta/stats';
 import { Stealth } from './stealth/stealth';
 import { Book } from './economy/book';
 import { Pool } from './arcade/pool';
+import { Seating, type Guest, type Table } from './economy/seating';
 import { Tells, type TellSubject } from './economy/tells';
 import { startRace, stepRace, type RaceState } from './missions/race';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
@@ -1431,6 +1432,8 @@ export class Gameplay {
       learn(this.inv.ensure(this.player.lead).skills, 'unseenTakedown');
       this.crime(lethal ? 'homicide' : 'assault', { victim: a.id, noise: 4 });
       this.emit('melee', { kind: 'takedown', id: a.id, lethal });
+      // in a stealth section: his eyes close, and anyone else who sees it spots you on the spot ("quietly remove")
+      if (this.stealth.active) { for (const w of [...this.stealth.watchers.values()]) if (w.actor === a.id) this.stealth.watchers.delete(w.id); this.stealth.loudAct([a.pos[0], a.pos[2]], (fx, fz, tx, tz) => this.stealthLos(fx, fz, tx, tz), 'takedown'); }
       return { id: a.id, lethal };
     }
     return null;
@@ -1755,16 +1758,24 @@ export class Gameplay {
    * bound to an actor id such as an AI agent or 'ped:N'), zones (restricted or not), an optional disguise role, and
    * how many ally covers and bluffs the section allows. Events: `stealth {kind, watcher, at, resolution?}`.
    */
-  beginStealth(o: Parameters<Stealth['begin']>[0]) { this.stealth.begin(o); }
+  beginStealth(o: Parameters<Stealth['begin']>[0]) { this.wireStealth(); this.stealth.begin(o); }
   private stealthWired = false;
+  private wireStealth() { if (this.stealthWired) return; this.stealthWired = true; this.stealth.on((e) => { this.emit('stealth', e); if (e.kind === 'curious' || e.kind === 'searching') this.emit('bark', { id: e.watcher, bark: e.kind === 'curious' ? 'stealth_curious' : 'stealth_searching' }); }); }
   endStealth() { this.stealth.end(); }
   /** For UI: the detection meter (0..1, the most suspicious watcher and where he is) and every cone. */
   stealthView() { return this.stealth.view(); }
   /** The mission's bluff dialogue finished: ok lets that watcher go, otherwise the section is blown. */
   resolveBluff(ok: boolean) { return this.stealth.resolveBluff(ok); }
+  /** a watcher's eyes (1.6 m) to a point at chest height: clear, or through glass */
+  private stealthLos(fx: number, fz: number, tx: number, tz: number) {
+    const eye: V3 = [fx, this.world.ground(fx, fz) + 1.6, fz], to: V3 = [tx, this.world.ground(tx, tz) + 1.1, tz];
+    const d: V3 = [to[0] - eye[0], to[1] - eye[1], to[2] - eye[2]], L = Math.hypot(d[0], d[1], d[2]) || 1;
+    const hit = this.world.ray(eye, [d[0] / L, d[1] / L, d[2] / L], L - 0.3);
+    return !hit || hit.material === 'glass';
+  }
   private updateStealth(dt: number) {
     const st = this.stealth; if (!st.active || !this.player) return;
-    if (!this.stealthWired) { this.stealthWired = true; st.on((e) => { this.emit('stealth', e); if (e.kind === 'curious' || e.kind === 'searching') this.emit('bark', { id: e.watcher, bark: e.kind === 'curious' ? 'stealth_curious' : 'stealth_searching' }); }); }
+    this.wireStealth();
     // a watcher who's been knocked out or killed watches nothing (finding him is the bodies system's business)
     for (const w of [...st.watchers.values()]) { if (!w.actor) continue; const a = this.ai.agents.get(w.actor); if ((a && (!a.alive || a.knockedOut || a.wounded)) || this.healthSys.state(w.actor)?.dead) st.watchers.delete(w.id); }
     const p = this.player.position(), lead = this.player.lead;
@@ -1772,13 +1783,13 @@ export class Gameplay {
     st.update(dt, {
       x: p[0], z: p[2], crouch: this.pc.crouch, speed: this.pc.speed, sprinting: this.pc.sprinting, noise: this.footstepNoise(), light: this.light(p[0], p[2]),
       outfit: this.wardrobe.wearing(lead), carrying: this.pc.carrying, weaponDrawn: g.class !== 'melee' && (this.pc.aiming || this.pc.firing),
-    }, (fx, fz, tx, tz) => {
-      const eye: V3 = [fx, this.world.ground(fx, fz) + 1.6, fz], to: V3 = [tx, p[1] + 1.1, tz];
-      const d: V3 = [to[0] - eye[0], to[1] - eye[1], to[2] - eye[2]], L = Math.hypot(d[0], d[1], d[2]) || 1;
-      const hit = this.world.ray(eye, [d[0] / L, d[1] / L, d[2] / L], L - 0.3);
-      return !hit || hit.material === 'glass';
-    }, (id) => { const a = this.actors.get(id); if (!a) return null; const q = a.pos(); return { x: q[0], z: q[2], yaw: a.yaw() }; });
+    }, (fx, fz, tx, tz) => this.stealthLos(fx, fz, tx, tz), (id) => { const a = this.actors.get(id); if (!a) return null; const q = a.pos(); return { x: q[0], z: q[2], yaw: a.yaw() }; });
   }
+  // ---- table management (economy/seating.ts): the Buyers' Banquet seating plan
+  seating: Seating | null = null;
+  beginSeating(guests: Guest[], tables: Table[]) { this.seating = new Seating(guests, tables); return this.seating; }
+  seatGuest(guest: string, table: string) { return this.seating?.seat(guest, table) ?? false; }
+  checkSeating() { return this.seating?.check() ?? null; }
   // ---- Corner Pocket (arcade/pool.ts): eight-ball against a rated opponent, optionally with money on it
   pool: { game: Pool; market: string | null } | null = null;
   /** Rack up against an opponent (rating 0–100); with `stake`, a side bet at even money settles on the result. */

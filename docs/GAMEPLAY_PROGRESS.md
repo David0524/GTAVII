@@ -327,6 +327,15 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
 - **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
 
+### Social stealth: the Buyers' Banquet (SIDE_AUDIT; `economy/seating.ts`, `banquet.test.ts`)
+- **Seat the buyers:** `beginSeating(guests, tables)`, `seatGuest`, `checkSeating()`.
+  - Guests have likes and feuds (a feud counts from either side); tables have seats and one is the host's.
+  - The plan is right when everyone's seated, no feud shares a table, and the `key` buyers sit with the host. Likes add to `happiness`.
+  - The likes and feuds are found out in the room with Read the Room.
+- **Find the man spiking the champagne:** Read the Room, with `truth` on the saboteur.
+- **Remove him quietly:** a takedown during a stealth section is a **loud act** (`Stealth.loudAct`). The victim's eyes close, and any other watcher with a clear view spots you at once, even in a public room where walking about draws nothing.
+- **vs GTA V / VI / RDR2:** neither reference has a social-stealth room of this kind (GTA V's "blend in" is a disguise outfit). Ours is three shared systems put together (tells, seating and the stealth meter), not a one-off.
+
 ### Corner Pocket: eight-ball (SIDE_AUDIT; `arcade/pool.ts`, `pool.test.ts`)
 - **Aim-assisted for touch:** pick a ball and a pocket (UI draws the ghost line; `poolView().options` lists the easiest shots with their odds), then stop the power meter (`timing` 1 = the sweet spot).
 - **Whether it drops comes from the table:** the cut angle (the cosine to the 1.4th power), the path length (e^(−d/5)), any ball blocking either leg, the meter and skill. A straight-in shot of 1.7 m is about 53% for an average player at perfect timing.

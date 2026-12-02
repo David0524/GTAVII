@@ -166,6 +166,20 @@ export class Stealth {
     }
   }
 
+  /**
+   * Something nobody should see (a takedown, a gun drawn, a body dragged): any watcher with a clear view of `at`
+   * within his range spots you at once, public room or not.
+   */
+  loudAct(at: [number, number], los: (fx: number, fz: number, tx: number, tz: number) => boolean, what: string) {
+    if (!this.active || this.detected || this.pendingBluff) return null;
+    for (const w of this.watchers.values()) {
+      if (w.distracted > 0) continue;
+      const dx = at[0] - w.x, dz = at[1] - w.z, d = Math.hypot(dx, dz);
+      const inCone = Math.abs(wrap(Math.atan2(-dx, -dz) - w.yaw)) <= (w.fov * Math.PI / 180) / 2;
+      if (d <= w.range && inCone && los(w.x, w.z, at[0], at[1])) { w.suspicion = 1; w.lastSeen = at; this.step(w, { x: at[0], z: at[1] } as StealthPlayer); return { seenBy: w.id, what }; }
+    }
+    return null;
+  }
   /** The mission's bluff dialogue ended: ok resets that watcher (he lets it go), otherwise you're detected. */
   resolveBluff(ok: boolean) {
     const id = this.pendingBluff; if (!id) return false;
