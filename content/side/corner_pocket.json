@@ -183,6 +183,10 @@
           }
         ]
       }
-    ]
+    ],
+    "answers": {
+      "sandbagger": "p1",
+      "partner": "p2"
+    }
   }
 }

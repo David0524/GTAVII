@@ -1258,7 +1258,24 @@
           "teddy": 0.55,
           "nick": 0.4
         },
-        "choiceOrder": "dialogue choice i == subject s{i}"
+        "choiceOrder": "dialogue choice i == subject s{i}",
+        "answers": {
+          "arden_1": [
+            "s1"
+          ],
+          "arden_2": [
+            "s1"
+          ],
+          "pennsylvania_1": [
+            "s2"
+          ],
+          "pennsylvania_2": [
+            "s1"
+          ],
+          "shamrock_1": [
+            "s0"
+          ]
+        }
       }
     },
     {

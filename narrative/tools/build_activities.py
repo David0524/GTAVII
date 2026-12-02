@@ -240,6 +240,7 @@ for a in A:
 for _a in A:
     if _a["id"] == "activity.read_the_room":
         _a["readRoom"] = {"subjects": {k: v for k, v in RR.items()}, "api": "gameplay 3686073: g.beginRoom(scene, subjects[round]); g.inspect; g.guessRoom", "perception": {"delphine": 0.9, "teddy": 0.55, "nick": 0.4},
-                          "choiceOrder": "dialogue choice i == subject s{i}"}
+                          "choiceOrder": "dialogue choice i == subject s{i}",
+                          "answers": {"arden_1": ["s1"], "arden_2": ["s1"], "pennsylvania_1": ["s2"], "pennsylvania_2": ["s1"], "shamrock_1": ["s0"]}}
 OUT.write_text(json.dumps({"_note": "Repeatable side activities (N4). Objective templates use {placeholders} filled from the pool entries. The schema is proposed in ENGINE_REQUESTS (From narrative: 9). content.py checks every objective after substituting the longest pool value (40-character limit).", "activities": A}, ensure_ascii=False, indent=2) + "\n")
 print(len(A), "activities")

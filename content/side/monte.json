@@ -119,6 +119,13 @@
         ]
       }
     ],
-    "note": "gameplay Read the Room; the palm's tell window uses the better of stealth and perception."
+    "note": "gameplay Read the Room; the palm's tell window uses the better of stealth and perception.",
+    "answers": {
+      "shills": [
+        "m1",
+        "m3"
+      ],
+      "dealer": "m0"
+    }
   }
 }
