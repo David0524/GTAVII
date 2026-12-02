@@ -132,7 +132,7 @@ export function workshopSet(k: Kit, b: Box) {
     for (const [x, z] of wallSpots(k, b, 0.32, lowN(k, 3))) k.cyl(x, 0, z, 0.29, 0.88, k.wr.pick([tint(M.paintRed, '#7a2a1a'), tint(M.paintDarkGreen, '#2a4a2a'), tint(M.paintGrey, '#3a4a6a')]), 12, { collide: true });
     for (const [x, z] of wallSpots(k, b, 0.38, 1)) for (let q = 0; q < k.wr.int(2, 4); q++) { k.cyl(x + k.wr.range(-0.04, 0.04), q * 0.2, z + k.wr.range(-0.04, 0.04), 0.34, 0.19, M.rubber, k.low ? 10 : 14, { collide: q === 0 }); k.cyl(x, q * 0.2 + 0.19, z, 0.2, 0.002, tint(M.black, '#0a0a0a'), 10); }   // a stack of tyres lying flat
   });
-  for (let q = 0; q < lowN(k, 3); q++) { const x = k.wr.range(b[0] + 1, b[3] - 1), z = k.wr.range(b[2] + 1, b[5] - 1), s = k.wr.range(0.2, 0.45); k.cyl(x, b[1] + 0.001, z, s, 0.001, tint(M.concrete, '#55503f'), 10); }   // oil stains under where the cars stand
+  for (let q = 0; q < 0; q++) { const x = k.wr.range(b[0] + 1, b[3] - 1), z = k.wr.range(b[2] + 1, b[5] - 1), s = k.wr.range(0.2, 0.45); k.cyl(x, b[1] + 0.001, z, s, 0.001, tint(M.concrete, '#55503f'), 10); }   // oil stains: off (read as manholes on the baked floor), back with decals on the PBR path
   grime(k, b, 0.8);
 }
 /** Residential: a radiator, a rug, framed photos, a lamp, a laundry line of shirts on a chair back. */
@@ -189,9 +189,10 @@ const SETS: Record<SetKind, (k: Kit, b: Box) => void> = { office: officeSet, sho
  */
 export function midFloor(k: Kit, kind: SetKind, b: Box) {
   if (kind === 'residential') return;
-  const W = b[3] - b[0], Dp = b[5] - b[2], cap = lowN(k, Math.max(1, Math.min(6, Math.floor((W * Dp) / 14))));
+  const W = b[3] - b[0], Dp = b[5] - b[2], cap = lowN(k, Math.max(1, Math.min(kind === 'workshop' ? 2 : 6, Math.floor((W * Dp) / 14))));
   const step = kind === 'shop' ? 2.6 : 2.3, spots: [number, number][] = [];
-  for (let z = b[2] + 2.4; z < b[5] - 1.3; z += step) for (let x = b[0] + 1.4; x < b[3] - 1.3; x += step) spots.push([x + k.wr.range(-0.2, 0.2), z + k.wr.range(-0.2, 0.2)]);
+  for (let z = b[2] + (kind === 'workshop' ? Math.max(2.4, Dp * 0.55) : 2.4); z < b[5] - 1.3; z += step)   // garages: keep the bay lanes by the door clear
+    for (let x = b[0] + 1.4; x < b[3] - 1.3; x += step) spots.push([x + k.wr.range(-0.2, 0.2), z + k.wr.range(-0.2, 0.2)]);
   let n = 0;
   k.at(b[1], () => {
     for (const [x, z] of spots) {

@@ -465,3 +465,25 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - The rooms are still lot-sized rather than period-cramped. I filled them instead of shrinking them, because the shells come from the real building footprints.
   - The bar's window spill and the bright-window contrast of the reference are not done.
   - No people: the reference's density is half people. Characters' NPCs at the slots will close much of that gap.
+
+## Dressing kit rolled out: 21 side interiors and Herald Square (2026-12-02)
+- **Kit:** `src/interiors/kit/sets.ts`, `dressSet(k, kind, box)` for office, shop, bar, workshop, residential and transit. Each set has four layers:
+  1. Wall layer, non-colliding: a calendar art slot, a clock, pinned notices, conduit with a switch plate, cork boards, pegboards, price cards and frames.
+  2. Edge clutter, placed only where the base generator's colliders leave room (rotated-footprint test): file boxes, a water cooler, coat racks, cartons, a broom, a cigarette machine, drums, tyre stacks, a CC0 steel rack, a radiator, a CC0 suitcase, trash cans.
+  3. Mid-floor islands on a grid of free spots, keeping a 2 m entrance zone and the centre aisle clear: desk clusters with chairs, papers and green banker's desk lamps (office); shelving islands (shop); tables with CC0 painted wooden chairs (bar); engine stands and parts carts in the back half only, so the bay lanes stay clear (workshop); benches (transit).
+  4. Grade-scaled litter and cigarette butts.
+- **Light:** desk lamps and the workshop's caged work light use the `shade` cone, so the offices now show pools on the desks.
+- **Applied:**
+  - Every content hero maps to a set. The Teletrack takes the transit set.
+  - The barbers, beauty shop, fur salon, hardware store and Marty's skip the islands, because their floor is the trade.
+  - Herald Square: the mezzanine gets the transit set without islands (benches blocked the turnstile flow). The platform gets gum and candy machines on the columns, trash cans, a garbage-bag heap, thick newspapers and framed poster panels on the track walls.
+- **Boards:** docs/interiors/side_interiors_v1v2.jpg (8 interiors at the gallery default camera; v1 = before this pass) and docs/interiors/herald_square_v1v2.jpg. Stress: 0 failures.
+- **CC0 props now used** (Poly Haven, already in docs/licenses/ASSETS.md): painted wooden chairs (two designs), the steel rack, the toolbox and the suitcase.
+- **Honest critique, vs GTA V / VI / RDR2:**
+  - The offices (Ticker, taxi bureau, bail, telegraph) and the Shamrock moved from empty shells to working rooms. That is about GTA V density, below GTA VI and RDR2, whose rooms carry personal story clutter on every surface.
+  - Primitive props still dominate (engine stands, carts, desks), and the CC0 chairs show how far apart the two kinds look.
+  - Floor stains and oil stains are off: on the unlit baked floor they read as holes and manholes. They return as decals on the PBR path.
+  - The Krause and Marty shops changed little at the default camera, because their own aisles fill the view.
+  - The Herald Square mezzanine is still thin.
+  - Signage and packaging wait for narrative's content/brands.json (user decision: about 75% parody brands, real place names fine).
+- **Next:** 2K desktop textures for hero rooms (user decision) with the ORM repack (engine: per-type arrays across sets); more CC0 props in place of primitives (the steel desk, the club sofa and armchair for lobbies, the settle bench); then the remaining heroes.
