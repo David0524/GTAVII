@@ -131,7 +131,24 @@ export function genHeraldSquare(c: GenCtx) {
   for (let z = pz0; z < pz0 + pLen; z += 4) P.fluorescent(k, (px0 + px1) / 2, z, yp + Hp, 1.22, 1.6, Math.PI / 2, r.chance(0.25) ? 1 : 0);
   k.artSlot('sign', px0 - 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, 1, 0); k.artSlot('sign', px1 + 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, -1, 0);
   k.marker('wait', (px0 + px1) / 2, yp + 0.45, pz0 + 2.5, 'platform bench');
-  S.transitFloor(k, [px0 + 0.35, yp, pz0 - 4.8, px1 - 0.35, yp + Hp, pz0 + pLen - 0.2]);   // dressing kit: gum, newspapers, grime (not past the yellow strips)
+  S.transitFloor(k, [px0 + 0.35, yp, pz0 - 4.8, px1 - 0.35, yp + Hp, pz0 + pLen - 0.2]);
+  // station clutter (dressing kit pass 2): gum and candy machines strapped to the columns, a trash can at every other column,
+  // a heap of garbage bags at the far end, newspapers thick on the platform, framed poster panels across the tracks
+  for (let z = pz0, q = 0; z < pz0 + pLen; z += 5, q++) for (const sx of [-1, 1]) {
+    const cx = (px0 + px1) / 2 + sx * 1.0, fx = cx - sx * 0.16;                        // the column face toward the platform centre
+    if ((q + (sx > 0 ? 1 : 0)) % 2 === 0) {
+      k.box(fx - (sx > 0 ? 0.16 : 0), yp + 0.95, z - 0.13, fx + (sx > 0 ? 0 : 0.16), yp + 1.55, z + 0.13, tint(M.paintRed, r.pick(['#b02018', '#c8a020', '#2a6a3a'])), { occlude: false });
+      k.box(fx - (sx > 0 ? 0.165 : -0.16), yp + 1.25, z - 0.1, fx + (sx > 0 ? -0.16 : 0.165), yp + 1.5, z + 0.1, M.glass, { glass: true, occlude: false });
+      k.box(fx - (sx > 0 ? 0.17 : -0.155), yp + 1.05, z - 0.04, fx + (sx > 0 ? -0.155 : 0.17), yp + 1.1, z + 0.04, M.chrome, { occlude: false });
+    } else if (r.chance(0.8)) k.at(yp, () => P.trashCan(k, cx - sx * 0.5, z + 0.6));
+  }
+  k.at(yp, () => { for (let q = 0; q < 6; q++) { const gx = px1 - 0.5 - r.range(0, 0.8), gz = pz0 + pLen - 0.6 - r.range(0, 1.2); k.loft([0, 0.12, 0.3, 0.42].map((y, i) => Array.from({ length: 8 }, (_, j) => { const a = (j / 8) * Math.PI * 2, rr = [0.2, 0.28, 0.24, 0.08][i]; return [gx + Math.cos(a) * rr, y, gz - Math.sin(a) * rr] as [number, number, number]; })), tint(M.black, '#1a1a18'), { capEnd: true }); } });
+  for (let q = 0; q < (k.low ? 12 : 26); q++) { const x = r.range(px0 + 0.4, px1 - 0.4), z = r.range(pz0 - 4.5, pz0 + pLen - 0.5); G.bb(k, { x, z, yaw: r.range(0, 3) }, -0.22, yp + 0.001, -0.15, 0.22, yp + 0.008, 0.15, M.newsprint, 0.001); }
+  for (const side of [-1, 1]) for (let z = pz0 + 4; z < pz0 + pLen - 3; z += 7) {          // poster frames on the far track walls
+    const wx = side < 0 ? px0 - 2.97 : px1 + 2.97;
+    k.box(wx - (side < 0 ? 0 : 0.03), yp + 0.7, z - 0.65, wx + (side < 0 ? 0.03 : 0), yp + 2.3, z + 0.65, tint(M.steel, '#3a3a34'), { occlude: false });
+    k.artSlot('poster', wx + (side < 0 ? 0.04 : -0.04), yp + 1.5, z, 1.1, 1.4, side < 0 ? 1 : -1, 0);
+  }   // dressing kit: gum, newspapers, grime (not past the yellow strips)
   // ------------------------------------------------ the old 33rd St passage (west off the mezzanine, half-shuttered)
   const pasz0 = mz0 + 2.0, pasz1 = pasz0 + 3.0, pLen2 = 40, pasx1 = mx0, pasx0 = mx0 - pLen2;
   const pas = k.cell('passage_33rd', [pasx0, ym - 0.6, pasz0, pasx1, ym + 2.8, pasz1], -1);
