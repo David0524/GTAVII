@@ -996,3 +996,12 @@ ChatGPT image prompts if necessary for signs, branding, etc".
   - **Whose Corner Is It?:** Cyrus and Dominick are estranged brothers fighting over their late father's corner. Find Pop's 1951 permit with both names on it, and they end up sharing one umbrella, "DOMINICK & CYRUS" (prompt queued).
 - **Four Pianos (oversight taste call, 2 Dec):** the movers are now a father and son, János (63) and Laci Tibor, so the game has only one brother story (Cyrus and Dominick).
 - **Foreshadowing cross-check (2 Dec):** `narrative/tools/build_foreshadow.py` writes `content/foreshadow.json`. Every side quest (0 uncovered) has at least one sign, prop or overheard line placed before the player meets it, each with an owner (engine, interiors, vehicles, sim or audio). There's also `barks.foreshadow`, 25 overheard lines keyed by quest. Six big arcs also get `state: after` entries for once the quest resolves (Commodore, Marquee Letters, Whose Corner, the Water-Tank love story, Mrs. Cho, the 3 A.M. Phone).
+- **Mission variety pass applied (2 Dec 2026, oversight "go"):** `narrative/tools/variety.py` is called from `conventions.apply`; to revert it, remove that one line. The changes:
+  - M7 is a comedy dinner (firefight cut).
+  - M10 is a dawn truck race (melee cut).
+  - M18 gets a brownout getaway (starting heat 2, dark signals).
+  - M19 is a shaft climb with no combat (new interior.corwin_elevator_shaft).
+  - M25 is quiet (firefight cut).
+  - M30 is a quiet resolution (defend cut).
+  - M15 (disguise) and M20 (stealth) are written as `gatedVariant`s; the current versions stay live until gameplay ships those verbs.
+  - Combat goes from 28 to 23 of 32 missions. There's a before/after table in MISSION_VARIETY.md.

@@ -49,18 +49,16 @@
       "script": "dlg.m10_moretti"
     },
     {
-      "id": "o2b",
-      "type": "combat",
-      "mode": "melee",
-      "targets": [
-        {
-          "archetype": "npc.carrier_muscle",
-          "count": 2
-        }
-      ],
-      "nonLethalAllowed": true,
-      "text": "Catch the tyre-slashers in the palms",
-      "note": "Dawn, among Moretti's potted palms (soft collisions) Cops among the targets are ordinary killable police (heat only)."
+      "id": "o2c",
+      "type": "chase",
+      "target": "npc.flower_truck_driver",
+      "vehicleAllowed": true,
+      "race": {
+        "to": "W 28th St & 6th Ave",
+        "rival": "the Carriers' truck"
+      },
+      "text": "Race the Carriers to Moretti's, W 28th",
+      "note": "Dawn race through the Flower District in Moretti's van; one-ways and loading docks. No timer: the rival rubber-bands. Lose and Moretti pays the Carriers' surcharge (story beat, not a fail)."
     },
     {
       "id": "o3",
@@ -73,8 +71,7 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Collect from Mr. Baek. Again.",
-      "script": "dlg.m10_baek",
-      "requireNoHeat": true
+      "script": "dlg.m10_baek"
     },
     {
       "id": "o5",
@@ -105,7 +102,7 @@
   ],
   "checkpoints": [
     "o2",
-    "o2b",
+    "o2c",
     "o4",
     "o5"
   ],
@@ -143,6 +140,7 @@
   "mobile": "Walking at dawn, two blocks between stops, no timers. Moretti's sidewalk jungle of potted palms is a soft-collision crowd, so take it slowly. Both collection choices are untimed.",
   "design": "P3: the Flower District at 5 a.m. Moretti refuses and tells Teddy about her slashed tyres (seeds Villalba). The Baeks pay with their calculator out and ask for a receipt (P1 as comedy). If flag.teddy_returned_tax, Mayhew finds the count short by fifty (handled in dialogue). COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
   "timeOfDay": "dawn",
+  "variety": "Driving set piece (melee cut, 2 Dec).",
   "essential": [
     {
       "character": "char.carl_mayhew",
