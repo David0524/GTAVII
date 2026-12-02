@@ -258,7 +258,7 @@ Board: docs/research/cine/board_cine_01..07.jpg (tools/ui/board/rows_cine.py, `b
   - interior actors are keyed on their floor.
 - Still wrong:
   - shipmate's closes on seated Hollis frame the top of his cap (sitting pose or seat facing, with characters);
-  - in the opening, the man answering Teddy is not Mayhew from his sheet;
+  - in the opening, ambient pedestrians stand between the camera and Mayhew as he walks up (the crowd isn't cleared off a cutscene's set yet; asked of the engine);
   - crullers: Prentiss is half behind the desk bars in two shots, and the opening wide looks out at the street;
   - offer: the opening wide and the crane-out lose the pair (re-blocked, not re-captured);
   - rules: s1 starts half on a wall.

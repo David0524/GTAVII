@@ -14,7 +14,7 @@ ROWS = [
   ('cine/m01_opening/02_s2', 'M1 · Dusk on Broadway', 'Opening: Broadway at street level',
    'Down from the roofline to the avenue: the period bus, the station wagon and the cabs are the live traffic, not set dressing.', ''),
   ('cine/m01_opening/05_s5', 'M1 · Dusk on Broadway', 'Opening: Mayhew over Teddy\'s shoulder',
-   'An over-the-shoulder at 50 mm: Teddy\'s shoulder in the near third, the speaker on the far third with lead room. Subtitles in the text face, speaker in amber caps, no plate. Known fault: the man answering here is not yet Mayhew from his cast sheet (The offer, from the same build, has him right); being traced.',
+   'An over-the-shoulder at 50 mm: Teddy\'s shoulder in the near third, the speaker on the far third with lead room. Subtitles in the text face, speaker in amber caps, no plate. Known fault: Mayhew calls this line walking up from 15 m off, and two ambient pedestrians stand in the sightline (the street crowd isn\'t cleared off a cutscene\'s set yet; asked of the engine).',
    '<b>RDR2</b> keeps a speaker\'s line under a steady OTS rather than cutting per sentence; we hold this one 5 s.'),
   ('cine/m01_opening/06_s6', 'M1 · Dusk on Broadway', 'Opening: the corner crowd',
    'The live sidewalk crowd stays in the shot, which is what sells a 1974 evening on Broadway. Known fault: some ambient pedestrians in this frame fall into a broken pose (crowd stream, reported).', ''),
