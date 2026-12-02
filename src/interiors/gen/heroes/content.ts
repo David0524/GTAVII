@@ -66,6 +66,7 @@ const DRESS: Record<string, Dress> = {
   },
   // Abend Bail Bonds: the desk, the board of skips (mugshots), a safe
   'interior.abend_bail': (k, b) => {
+    SR.dressBail(k, b);
     at(k, b, () => { P.desk(k, { x: (b[0] + b[3]) / 2, z: b[5] - 1.6, yaw: 0 }, 1.5, 0.75, M.woodDark); P.chair(k, { x: (b[0] + b[3]) / 2, z: b[5] - 0.9, yaw: Math.PI }); P.fileCabinet(k, { x: b[3] - 0.35, z: b[5] - 0.4, yaw: Math.PI }); });
     board(k, b, b[0] + 1.4, 1.6, 1.8, 1.1, tint(M.paper, '#c8bc9a'), 'photo');
     k.marker('prop', b[0] + 1.4, b[1] + 1.6, b[5] - 0.3, 'the board of skips');
@@ -113,8 +114,16 @@ const DRESS: Record<string, Dress> = {
     SR.dressTicker(k, b);
     at(k, b, () => { P.desk(k, { x: b[0] + 1.2, z: b[2] + 1.6, yaw: 0 }, 1.5, 0.75, M.steel); P.desk(k, { x: b[0] + 3.2, z: b[2] + 1.6, yaw: 0 }, 1.5, 0.75, M.steel); });
     const dx0 = b[3] - 2.2, dz0 = b[5] - 2.4;
-    k.box(dx0 - 0.05, b[1], dz0, dx0, b[1] + 2.6, b[5], tint(M.paintBrown, '#2a2420'), { collide: true });
-    k.box(dx0, b[1], dz0 - 0.05, b[3], b[1] + 2.6, dz0, tint(M.paintBrown, '#2a2420'), { collide: true });
+    // darkroom enclosure: painted board walls (not a black slab), a door with a red 'in use' lamp over it, a sign slot
+    const DR = tint(M.paintGrey, '#6a6458', { wear: 0.5 });
+    k.box(dx0 - 0.05, b[1], dz0, dx0, b[1] + 2.6, b[5], DR, { collide: true });
+    k.box(dx0, b[1], dz0 - 0.05, b[3], b[1] + 2.6, dz0, DR, { collide: true });
+    k.box(dx0, b[1] + 2.6, dz0 - 0.05, b[3], b[1] + 2.66, b[5], tint(M.woodDark, '#4a3424'), { occlude: false });
+    k.box(dx0 + 0.5, b[1], dz0 - 0.07, dx0 + 1.3, b[1] + 2.05, dz0 - 0.05, tint(M.paintBrown, '#3a2a1e'), { occlude: false });          // door
+    k.box(dx0 + 1.18, b[1] + 1.0, dz0 - 0.1, dx0 + 1.22, b[1] + 1.08, dz0 - 0.07, M.chrome, { occlude: false });
+    k.cyl(dx0 + 0.9, b[1] + 2.18, dz0 - 0.1, 0.05, 0.08, tint(M.neonRed, '#ff2a1a', { e: 1.2 }), 8);
+    k.artSlot('sign', dx0 + 0.9, b[1] + 1.75, dz0 - 0.075, 0.4, 0.12, 0, -1);
+    for (let q = 0; q < 6; q++) k.box(dx0 + 1.5 + q * 0.12, b[1] + 1.2 + (q % 2) * 0.25, dz0 - 0.06, dx0 + 1.6 + q * 0.12, b[1] + 1.35 + (q % 2) * 0.25, dz0 - 0.05, tint(M.paper, '#dcd8d0'), { occlude: false });   // contact sheets pinned outside
     k.light(b[3] - 1.1, b[1] + 2.2, b[5] - 1.2, [1, 0.12, 0.08], 0.6, 'neon');
     k.marker('prop', b[3] - 1.1, b[1] + 1.0, b[5] - 1.2, 'darkroom (red safelight; prints in the trays)');
     k.bbox(b[0] + 0.4, b[1] + 1.0, b[5] - 0.4, 0.2, 0.12, 0.15, 0, M.black, 0.02);
@@ -205,10 +214,10 @@ const SET_OF: Record<string, SetKind> = {
 };
 
 /** Side rooms too deep to dress densely: the accessible zone ends here (metres from the front), behind a locked staff door. */
-const CLOSE_AT: Record<string, number> = { 'interior.telegraph_office': 9.5, 'interior.beauty_shop': 8, 'interior.moss_barbers': 9, 'interior.kallis_salon': 10, 'interior.taxi_bureau': 11 };
+const CLOSE_AT: Record<string, number> = { 'interior.abend_bail': 8.5, 'interior.telegraph_office': 9.5, 'interior.beauty_shop': 8, 'interior.moss_barbers': 9, 'interior.kallis_salon': 10, 'interior.taxi_bureau': 11 };
 
 /** Rooms whose floor is the trade itself (chairs, showroom): no mid-floor islands. */
-const NO_MID = new Set(['interior.telegraph_office', 'interior.taxi_bureau', 'interior.moss_barbers', 'interior.beauty_shop', 'interior.kallis_salon', 'interior.krause_hardware', 'interior.marty_back_room']);
+const NO_MID = new Set(['interior.telegraph_office', 'interior.taxi_bureau', 'interior.abend_bail', 'interior.moss_barbers', 'interior.beauty_shop', 'interior.kallis_salon', 'interior.krause_hardware', 'interior.marty_back_room']);
 
 /** Generator for every content hero: base kind, then the signature dressing in the main cell. */
 export function genContentHero(c: GenCtx) {

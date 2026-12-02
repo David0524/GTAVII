@@ -178,6 +178,10 @@ export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
   const h = o.h ?? 2.1, d = o.d ?? 0.4, lv = o.levels ?? 5, mat = o.mat ?? M.woodDark, goods = o.goods ?? 'mixed', fill = o.fill ?? 0.85;
   pbox(k, f, 0, 0, 0, len, h, 0.03 + d, mat, { faces: F.PZ | F.PY | F.NX | F.PX, collide: true, occlude: true });
   const r = k.rng;
+  if (goods !== 'folded' && goods !== 'shoes' && len > 0.8 && h > 1.4) {                // one branded packet facing at eye level (brands.json)
+    const [ax, az] = toWorld(f, len * r.range(0.2, 0.8), d * 0.1 - 0.012), nx = -Math.sin(f.yaw), nz = -Math.cos(f.yaw);
+    k.artSlot('packaging', ax, 1.45, az, 0.3, 0.2, nx, nz, undefined, r.pick(['brand.cola_coma', 'brand.pep_up', 'brand.marlbrawl', 'brand.ghoul', 'brand.chock_nerves', 'brand.shafter', 'brand.rhinegilt']));
+  }
   for (let l = 0; l < lv; l++) {
     const y = 0.12 + (l * (h - 0.25)) / lv;
     pbox(k, f, 0.01, y - 0.025, -0.0, len - 0.01, y, d, mat, { occlude: false });
@@ -192,7 +196,8 @@ export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
         pbox(k, f, x, y, d * 0.25, Math.min(len - 0.05, x + ww), y + hh, d * 0.7, col, { occlude: false }); x += ww + 0.02;
       } else if (kind === 'cans' || kind === 'jars') {
         const rad = kind === 'cans' ? 0.038 : 0.045, hh = kind === 'cans' ? 0.12 : 0.14, n = r.int(2, 6);
-        for (let q = 0; q < n && x < len - 0.1; q++, x += rad * 2.1) { const [wx, wz] = toWorld(f, x + rad, d * 0.45); k.cyl(wx, y, wz, rad, hh, col, 7, { top: true }); }
+        const band = LABEL[Math.floor(r.next() * LABEL.length)];
+        for (let q = 0; q < n && x < len - 0.1; q++, x += rad * 2.1) { const [wx, wz] = toWorld(f, x + rad, d * 0.45); k.cyl(wx, y, wz, rad, hh, col, 7, { top: true }); if (!k.low) k.cyl(wx, y + hh * 0.3, wz, rad + 0.002, hh * 0.4, band, 7, { top: false }); }
       } else if (kind === 'bottles') {
         const n = r.int(2, 5);
         for (let q = 0; q < n && x < len - 0.1; q++, x += 0.085) { const [wx, wz] = toWorld(f, x + 0.04, d * 0.45); k.cyl(wx, y, wz, 0.036, 0.2, col, 7, { top: false, glass: col === M.glass }); k.cyl(wx, y + 0.2, wz, 0.014, 0.08, col, 5); }
@@ -201,13 +206,25 @@ export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
       } else if (kind === 'folded') {
         const hh = r.range(0.08, 0.3); pbox(k, f, x, y, d * 0.15, x + 0.36, y + hh, d * 0.9, col); x += 0.4;
       } else if (kind === 'hardware') {
-        const ww = r.range(0.08, 0.3), hh = r.range(0.06, 0.25); pbox(k, f, x, y, d * 0.2, x + ww, y + hh, d * 0.85, col); x += ww + 0.03;
+        const t = r.next();
+        if (t < 0.15 && !k.low) { const [wx, wz] = toWorld(f, x + 0.12, d * 0.5); k.tube([wx - Math.cos(f.yaw) * 0.04, y + 0.12, wz + Math.sin(f.yaw) * 0.04], [wx + Math.cos(f.yaw) * 0.04, y + 0.12, wz - Math.sin(f.yaw) * 0.04], 0.11, r.chance(0.5) ? tint(M.fabricCamel, '#b89a60') : M.rubber, 10); x += 0.27; }   // coil of rope or hose
+        else { const n = r.int(2, 4), ww = r.range(0.08, 0.2), hh = r.range(0.06, 0.22), lab = LABEL[Math.floor(r.next() * LABEL.length)];   // facings: the same packet repeated
+          for (let q = 0; q < n && x < len - 0.1; q++) { pbox(k, f, x, y, d * 0.2, x + ww, y + hh, d * 0.85, col); if (!k.low) pbox(k, f, x + ww * 0.15, y + hh * 0.3, d * 0.2 - 0.003, x + ww * 0.85, y + hh * 0.7, d * 0.2, lab, { occlude: false }); x += ww + 0.01; } x += 0.03; }
       } else {
-        const ww = r.range(0.1, 0.32), hh = r.range(0.12, Math.min(0.34, (h - 0.25) / lv - 0.05)); pbox(k, f, x, y, d * 0.1, x + ww, y + hh, d * 0.9, col); x += ww + 0.02;
+        const ww = r.range(0.1, 0.24), hh = r.range(0.12, Math.min(0.34, (h - 0.25) / lv - 0.05)), n = r.int(2, 5), lab = LABEL[Math.floor(r.next() * LABEL.length)];
+        for (let q = 0; q < n && x < len - 0.08; q++) {                                 // facings: a run of the same packet, label panel and a top band
+          const j = r.range(-0.004, 0.004);
+          pbox(k, f, x, y, d * 0.1 + j, x + ww, y + hh, d * 0.9, col);
+          if (!k.low) { pbox(k, f, x + ww * 0.12, y + hh * 0.35, d * 0.1 + j - 0.003, x + ww * 0.88, y + hh * 0.78, d * 0.1 + j, lab, { occlude: false }); pbox(k, f, x, y + hh * 0.86, d * 0.1 + j - 0.002, x + ww, y + hh * 0.95, d * 0.1 + j, lab, { occlude: false }); }
+          x += ww + 0.006;
+        }
+        x += 0.03;
       }
     }
   }
 }
+/** Label panels: pale fields and bold primaries over the packet colour (1970s packaging read from a distance). */
+const LABEL = ['#f4efe0', '#f0d040', '#ffffff', '#e8382a', '#1a3a8a', '#f2e6c0', '#101010'].map((c) => tint(M.paper, c));
 const PACK = ['#b2302a', '#e3a92a', '#d8cdb4', '#3c4a63', '#6b6b3a', '#c79a3c', '#8e4a2e', '#efe3c4', '#2f5e3a', '#a44030', '#5a3326', '#d9d4c8'].map((c) => tint(M.paper, c));
 const BOTTLE = ['#5a3a1a', '#2e4a2a', '#7a5a2a', '#9fb0aa', '#3a2414', '#b08a4a'].map((c) => tint(M.glass, c));
 function goodsColour(r: number, kind: string): Mat {

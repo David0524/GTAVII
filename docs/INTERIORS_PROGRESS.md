@@ -514,3 +514,20 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - CC0 models are not instanced yet: Dukes went from 15 to 38 draws. They should be merged into one draw per model per interior.
   - The lift waits for a vehicle from the vehicles team.
   - No people: every reference frame is half people.
+
+## Review fixes v4 (oversight review of v2/v3, 2026-12-02)
+- **Board:** docs/interiors/side_interiors_v3v4.jpg. Stress: 0 failures.
+1. Ticker "black box": it was the darkroom enclosure from the content dressing, dark-brown board with no features. It is now painted board with a capping rail, a door with a handle, a red in-use lamp, a sign slot and contact sheets pinned outside.
+2. **Shelf stock** (`shelves()`, every shop):
+   - boxes are runs of 2-5 identical facings with label panels and top bands;
+   - cans get label bands;
+   - hardware mixes labelled packet facings with rope and hose coils;
+   - each unit carries one branded `packaging` art slot at eye level (brands.json ids);
+   - size jitter per facing.
+   - Krause went from 20.7k to 35.6k tris on High (labels are skipped on Low).
+3. **Wall finishes per room:** `genOfficeBase` picks painted plaster in a period colour, glazed tile, painted-over brick or panelling, each with its own tint and wear. The Teletrack has its own yellowed plaster.
+4. **Sparse rooms:**
+   - Bail office: shrunk to 8.5 m, with a grilled counter and pass slot, wanted posters, a waiting bench.
+   - Taxi bureau: a dispatcher's wire cage with the radio set, mic and chalk call board, staff lockers, a coffee urn on a cart, queue rails.
+   - The taxi bureau's new pieces sit near the door, behind the default camera, so the board under-shows them.
+5. **Lighting:** unchanged by design. The `shade` cone, `priority` and `haze` records stay clean for the engine's probe path (ENGINE_REQUESTS 13).

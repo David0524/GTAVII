@@ -29,14 +29,18 @@ function slips(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number
 /** Shell, lights and back room for office-type side rooms (bail bonds, bureaus, telegraph): the generic-shop base put
  *  grocery shelving down their walls. Their furniture comes from the content dressing and the office set. */
 export function genOfficeBase(c: GenCtx) {
-  const s = shopShell(c, c.unit.kind, { floor: c.r.pick([tint(M.lino, '#5a5a4a'), M.linoGreen, tint(M.planksWorn, '#6a5a48')]) });
+  // per-room wall finish (oversight: the same brick in four rooms read as copy-paste): painted plaster in a period colour,
+  // glazed tile, painted-over brick or panelling, each with its own tint and wear
+  const r = c.r, hue = r.pick(['#c8c0a0', '#a8b4a0', '#c8b490', '#b0b8b8', '#d0c4a8', '#9aa890']);
+  const wall = r.pick([tint(M.plasterCream, hue, { wear: r.range(0.2, 0.7) }), tint(M.plasterGreen, '#9aa890', { wear: r.range(0.3, 0.7) }), tint(M.brickPainted, hue, { wear: r.range(0.3, 0.8) }), tint(M.panelingLight, '#7a5a3a', { wear: r.range(0.2, 0.5) }), tint(M.subway, '#d8d4c4', { wear: r.range(0.3, 0.6) })]);
+  const s = shopShell(c, c.unit.kind, { wall, floor: r.pick([tint(M.lino, '#5a5a4a'), M.linoGreen, tint(M.planksWorn, '#6a5a48'), tint(M.checkerBW, '#b8b0a0')]) });
   shopLights(c, s, { kind: c.r.chance(0.6) ? 'fluor' : 'globe' });
   backRoom(c, s, 'office');
 }
 
 // ---------------------------------------------------------------- Teletrack (own base)
 export function genTeletrack(c: GenCtx) {
-  const { k } = c; const s = shopShell(c, c.unit.kind, { floor: tint(M.lino, '#6a5e4a') }); shopLights(c, s, { kind: 'fluor', intensity: 1.6 });
+  const { k } = c; const s = shopShell(c, c.unit.kind, { floor: tint(M.lino, '#6a5e4a'), wall: tint(M.plasterYellow, '#b8a878', { wear: 0.7 }) }); shopLights(c, s, { kind: 'fluor', intensity: 1.6 });
   k.haze = 0.03;                                                                     // cigarette smoke over the floor
   const W = s.x1 - s.x0, Dd = s.z1 - s.z0, H = s.H;
   // tote boards high on both side walls: black boards, rows of white result plates, a lit header, art slots for the race cards
@@ -222,5 +226,41 @@ export function dressTaxi(k: Kit, b: Box) {
     for (let q = 0; q < lowN(k, 10); q++) { const left = q % 2 === 0, x = left ? b[0] + 0.015 : b[3] - 0.019, z = b[2] + 1.0 + Math.floor(q / 2) * 1.2, y = 1.3 + (q % 3) * 0.2; k.box(x, y, z, x + 0.004, y + 0.3, z + 0.22, tint(M.paper, '#ece6d4'), { occlude: false }); }
     for (let q = 0; q < 3; q++) { const x = b[0] + 1.0 + q * (W - 2) / 2, z = b[2] + 2.0; k.cyl(x, 0, z, 0.15, 0.02, M.black, 10); k.cyl(x, 0.02, z, 0.02, 0.62, M.chrome, 6); k.cyl(x, 0.64, z, 0.14, 0.05, M.chrome, 10); }
     slips(k, b[0] + 0.4, b[2] + 1.0, b[3] - 0.4, b[5] - 3.0, 0, 50);
+    // dispatcher's cage in the x1 front corner: wire mesh on a counter, the radio set and mic, the chalk call board
+    const cx0 = b[3] - 2.0, cz0 = b[2] + 1.2, cz1 = b[2] + 3.2;
+    k.box(cx0, 0, cz0, cx0 + 0.05, 1.0, cz1, tint(M.paintGrey, '#5a5a52'), { collide: true });
+    k.box(cx0, 0, cz1 - 0.05, b[3], 1.0, cz1, tint(M.paintGrey, '#5a5a52'), { collide: true });
+    for (let z = cz0; z < cz1; z += 0.06) k.tube([cx0 + 0.02, 1.0, z], [cx0 + 0.02, 2.3, z], 0.003, M.steel, 3);
+    for (let x = cx0; x < b[3]; x += 0.06) k.tube([x, 1.0, cz1 - 0.02], [x, 2.3, cz1 - 0.02], 0.003, M.steel, 3);
+    k.box(cx0, 2.3, cz0, b[3], 2.34, cz1, M.steel, { occlude: false });
+    bb(k, { x: b[3] - 0.5, z: cz0 + 0.9, yaw: Math.PI / 2 }, -0.3, 0.75, -0.2, 0.3, 1.0, 0.2, tint(M.paintGrey, '#3a3a36'), 0.02);   // radio set
+    for (let q = 0; q < 4; q++) k.cyl(b[3] - 0.69, 0.88, cz0 + 0.7 + q * 0.12, 0.02, 0.02, M.chrome, 6);
+    k.tube([b[3] - 0.6, 1.0, cz0 + 1.3], [b[3] - 0.7, 1.25, cz0 + 1.35], 0.008, M.black, 4); k.cyl(b[3] - 0.7, 1.25, cz0 + 1.35, 0.03, 0.06, M.black, 6);
+    k.box(b[3] - 0.03, 1.2, cz0 + 0.1, b[3] - 0.015, 2.1, cz1 - 0.2, tint(M.black, '#1e2620'), { occlude: false });
+    for (let q = 0; q < 14; q++) { const z = cz0 + 0.2 + (q % 7) * 0.24, y = 1.3 + Math.floor(q / 7) * 0.4; k.box(b[3] - 0.035, y, z, b[3] - 0.03, y + 0.05, z + 0.16, tint(M.paper, '#e8e4dc'), { occlude: false }); }
+    k.slot('dispatcher', b[3] - 0.9, 0, cz0 + 1.0, -Math.PI / 2);
+    // lockers along the x0 wall past the forms rack, a coffee urn on a cart
+    for (let q = 0; q < 5; q++) { const z = b[2] + 3.2 + q * 0.42; bb(k, { x: b[0] + 0.25, z, yaw: -Math.PI / 2 }, -0.2, 0, -0.22, 0.2, 1.85, 0.22, tint(M.paintGrey, '#5a6a5a', { wear: 0.6 }), 0.01, { collide: q === 0 ? 'cover' : undefined }); for (let v = 0; v < 3; v++) k.box(b[0] + 0.46, 1.4 + v * 0.04, z - 0.12, b[0] + 0.47, 1.42 + v * 0.04, z + 0.12, tint(M.black, '#2a2a28'), { occlude: false }); }
+    k.collider({ c: [b[0] + 0.25, 0.92, b[2] + 3.2 + 0.84], h: [0.22, 0.92, 1.05], yaw: 0, cover: true });
+    const ux = b[0] + W * 0.5, uz = b[2] + 1.0;
+    bb(k, { x: ux, z: uz, yaw: 0 }, -0.35, 0, -0.25, 0.35, 0.8, 0.25, M.steel, 0.02, { collide: 'cover' });
+    k.cyl(ux - 0.12, 0.8, uz, 0.13, 0.42, M.chrome, 12); k.cyl(ux - 0.12, 1.22, uz, 0.06, 0.05, M.black, 8);
+    for (let q = 0; q < 6; q++) k.cyl(ux + 0.12 + (q % 3) * 0.07, 0.8 + Math.floor(q / 3) * 0.1, uz - 0.05, 0.03, 0.09, M.enamelWhite, 8);
+  });
+}
+/** Abend Bail Bonds: a grilled counter across the room, wanted posters, a waiting bench, a water cooler. */
+export function dressBail(k: Kit, b: Box) {
+  const y0 = b[1], W = b[3] - b[0];
+  k.at(y0, () => {
+    const gz = b[5] - 2.6;                                                             // counter with a grille above it, a pass slot
+    bb(k, { x: (b[0] + b[3]) / 2, z: gz, yaw: 0 }, -W / 2 + 0.6, 0, -0.25, W / 2 - 0.9, 1.05, 0.25, tint(M.woodDark, '#4a3424'), 0.02, { collide: true });
+    for (let x = b[0] + 0.65; x < b[3] - 0.95; x += 0.07) k.tube([x, 1.05, gz], [x, 2.25, gz], 0.004, M.steel, 3);
+    k.box(b[0] + 0.6, 2.25, gz - 0.03, b[3] - 0.9, 2.3, gz + 0.03, M.steel, { occlude: false });
+    k.box(b[0] + W / 2 - 0.2, 1.05, gz - 0.27, b[0] + W / 2 + 0.2, 1.08, gz + 0.27, M.chrome, { occlude: false });
+    for (let q = 0; q < lowN(k, 8); q++) { const x = b[0] + 0.012, z = b[2] + 1.2 + (q % 4) * 0.5, y = 1.3 + Math.floor(q / 4) * 0.45; k.box(x, y, z, x + 0.004, y + 0.38, z + 0.28, tint(M.paper, '#e8e0c4'), { occlude: false }); k.box(x + 0.004, y + 0.12, z + 0.06, x + 0.006, y + 0.3, z + 0.22, tint(M.paper, '#8a8478'), { occlude: false }); }
+    k.artSlot('poster', b[0] + 0.02, 1.75, b[2] + 2.0, 1.8, 1.0, 1, 0);
+    P.bench(k, { x: b[3] - 0.35, z: b[2] + 1.4, yaw: Math.PI / 2 }, Math.min(2.6, gz - b[2] - 2.0), M.woodDark);
+    k.slot('waiting', b[3] - 0.4, 0.45, b[2] + 2.0, Math.PI / 2);
+    slips(k, b[0] + 0.4, b[2] + 1.0, b[3] - 0.4, gz - 0.4, 0, 25);
   });
 }
