@@ -472,7 +472,12 @@ async function main() {
       await camRel(page, [-3.0, 2.3, 5.6], 42, 0.4); ds.push(await snap(page)); dl.push('setTrunkLid(1): deck lid open for trunk access');
       await page.evaluate(() => { const V = window.__VEH; V.player.setTrunkLid(0); V.simulate(2.5); V.player.fenderBender('rear', 'veh-b'); V.player.fenderBender('left', 'veh-c'); V.simulate(0.5); });
       await camRel(page, [-3.2, 1.3, 4.2], 36, 0.3); ds.push(await snap(page)); dl.push('fenderBender(): shallow dents + scuffs on the rear and left');
-      report.doors = { ajarAfterBraking: r.ajar, detached: r2 };
+      // truck cab doors: driver door open on the box truck, ambulance cab with the wheel turned
+      await page.evaluate(() => { const V = window.__VEH; V.setModel('b60', 0, { x: 0, z: 30, yaw: 0.4 }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(0.5); V.player.setDoor('driver', 1); V.simulate(1.2); });
+      await camRel(page, [-5.2, 2.4, -6.5], 42, 0.4); ds.push(await snap(page)); dl.push('box truck: driver cab door open (cab interior: bench, dash, wheel)');
+      const tr = await page.evaluate(() => { const V = window.__VEH; V.setModel('medic', 0, { x: 0, z: 30, yaw: 0.4 }); V.setAuto({ throttle: 0, brake: 1, steer: -1, handbrake: true }); V.simulate(1.0); V.player.setDoor('passenger', 1); V.simulate(1.2); const p = V.player.steeringWheelPose(); return { turn: +p.turn.toFixed(2) }; });
+      await camRel(page, [3.8, 2.3, -4.8], 40, 0.55); ds.push(await snap(page)); dl.push(`ambulance: passenger door open, wheel turned ${tr.turn} rad (seen through the glass)`);
+      report.doors = { ajarAfterBraking: r.ajar, detached: r2, truckWheelTurn: tr.turn };
       await sheet(page, ds, 2, 640, 360, 'doors.jpg', dl);
       console.log('doors', report.doors);
     }

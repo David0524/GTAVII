@@ -322,6 +322,20 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
   - Emits `component {kind: 'part', detail: 'scuff:<zone>:<other>'}`.
 - Shot: `doors.jpg` (now six panels: trunk open, scuffs).
 
+- **Truck cab doors:** box truck, refuse truck, ambulance, pumper, ladder and ice-cream truck
+  (`TRUCK_CAB`).
+  - **Doors:** one cab door per side, from behind the front arch (or the windshield base) to the
+    end of the side glass, at least 0.7 m long. They get a dark inner skin and the same
+    `setDoor` / `doorOpen` / damage / detach behaviour as the cars.
+  - **Cab interior:** floor, back wall, inner side walls, headliner, bench, dash with a gauge pod,
+    column, and a flat bus-style 3-spoke wheel (r 0.24, tilt 0.75). The wheel is cut out and turns,
+    matching `steeringWheelPose()` for trucks. Cab glass is now see-through.
+  - The bus (folding doors), the walk-in step van and the mail van (sliding doors) keep their
+    own doors.
+  - Shot: `doors.jpg` (two truck panels).
+  - Known: the cars' rear doors are short (0.4 m) because the door may not cross the rear arch.
+    Real rear doors wrap around the arch cut-out.
+
 ### vs GTA V / VI / RDR2 (vehicles)
 - **What the references do:**
   - GTA V player cars are high-poly hero meshes with full interiors and working gauges.

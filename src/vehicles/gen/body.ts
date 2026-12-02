@@ -161,7 +161,17 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
 
   // ---------------------------------------------------------------- door seams (shared by stations, trim, door split)
   const doorSeams: number[] = [];
-  if (m.trim.doors) {
+  const truckCabDoors = TRUCK_CAB.has(m.cls) && !!m.trim.doors;
+  if (truckCabDoors) {
+    // trucks: one cab door per side, from behind the front arch (or the windshield base) to the end of the side glass
+    const g2 = m.gh;
+    const beltS = (u: number) => lerp(g2.sA0, g2.sC0, u);
+    const glassEnd = [...g2.bands].reverse().find((b2, i, arr) => b2.k === 'pillar' && arr[i + 1]?.k === 'glass');
+    const s0 = Math.max(g2.sA0 + 0.03, m.sF + archR + 0.03);
+    let s1 = glassEnd ? beltS(glassEnd.u) + 0.04 : g2.sC0 - 0.08;
+    s1 = Math.min(g2.sC0 - 0.05, Math.max(s1, s0 + 0.7));
+    if (s1 - s0 > 0.45) doorSeams.push(s0, s1);
+  } else if (m.trim.doors) {
     const g2 = m.gh;
     const beltS = (u: number) => lerp(g2.sA0, g2.sC0, u);
     const bandCentres = g2.bands.map((b2, i) => ({ ...b2, c: (b2.u + (g2.bands[i + 1]?.u ?? 1)) / 2 }));
@@ -242,6 +252,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   greenhouse(b, m, o, Z, halfW, lod);
   if (lod === 0 && PASSENGER.has(m.cls)) cabin(b, m, Z, halfW, !!o.hero);
   if (lod === 0 && PASSENGER.has(m.cls) && m.hood) engineBay(b, m, Z, halfW, topY);
+  if (lod === 0 && TRUCK_CAB.has(m.cls) && m.trim.doors) truckCab(b, m, Z, halfW);
 
   // ---------------------------------------------------------------- cargo modules
   for (const c of m.cargo ?? []) cargo(b, c, Z, lod);
@@ -384,7 +395,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     }
     // door shut lines + handles: front edge at the A-pillar foot, a seam at the B-pillar, the rear edge ahead of the rear arch
     if (m.trim.doors) {
-      const seams = doorSeams;
+      const seams = doorSeams.length ? doorSeams : [m.gh.sA0 + 0.03];
       for (const sx of [1, -1]) {
         for (const sSeam of seams) {
           const pts: V3[] = [];
@@ -573,9 +584,9 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   let body = b.build();
   // ---------------------------------------------------------------- doors: cut out of the body (LOD0 passenger cars)
   const doors: DoorPart[] = [];
-  if (lod === 0 && PASSENGER.has(m.cls) && doorSeams.length >= 2) {
+  if (lod === 0 && (PASSENGER.has(m.cls) || truckCabDoors) && doorSeams.length >= 2) {
     const gh2 = m.gh;
-    const hwCab = halfW((gh2.sA0 + gh2.sC0) / 2) - gh2.beltInset - 0.06;
+    const hwCab = truckCabDoors ? halfW((doorSeams[0] + doorSeams[1]) / 2) * 0.86 : halfW((gh2.sA0 + gh2.sC0) / 2) - gh2.beltInset - 0.06;
     const regions: { side: 1 | -1; z0: number; z1: number; sFront: number }[] = [];
     for (const side of [1, -1] as const) for (let i = 0; i < doorSeams.length - 1; i++) regions.push({ side, z0: Z(doorSeams[i]), z1: Z(doorSeams[i + 1]), sFront: doorSeams[i] });
     const glassSlots = new Set([SLOTS.indexOf('glassL'), SLOTS.indexOf('glassR')]);
@@ -591,7 +602,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       const geo = split.parts[i];
       if (!geo.index || geo.index.count < 3) return;
       const hingeZ = Math.min(r.z0, r.z1); // the front seam (the car faces -z): doors open front-hinged
-      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ], geo });
+      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), geo: truckCabDoors ? withInnerSkin(geo, 'interior', 0.02, [r.side, 0, 0]) : geo, hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ] });
     });
   }
   // ---------------------------------------------------------------- deck (trunk) lid: its own part on notchbacks
@@ -610,15 +621,17 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   }
   // ---------------------------------------------------------------- steering wheel: its own part so it can turn
   let steering: GeneratedModel['steering'] = null;
-  if (lod === 0 && PASSENGER.has(m.cls)) {
-    const d = m.seats.driver;
-    const c: V3 = [d[0], m.beltY + 0.08, d[2] - 0.42];
-    const ax: V3 = [0, Math.sin(0.45), Math.cos(0.45)]; // column axis toward the driver (rotationX(-0.45) of +z)
+  if (lod === 0 && (PASSENGER.has(m.cls) || truckCabDoors)) {
+    const d = m.seats.driver, car = PASSENGER.has(m.cls);
+    const c: V3 = car ? [d[0], m.beltY + 0.08, d[2] - 0.42] : [d[0], d[1] + 0.32, d[2] - 0.45];
+    const tilt = car ? 0.45 : 0.75;
+    const ax: V3 = [0, Math.sin(tilt), Math.cos(tilt)]; // column axis toward the driver (rotationX(-tilt) of +z)
     const sw = extractRegions(body, [(cx, cy, cz) => {
       const dx = cx - c[0], dy = cy - c[1], dz = cz - c[2];
       const along = dx * ax[0] + dy * ax[1] + dz * ax[2];
       const r2 = dx * dx + dy * dy + dz * dz - along * along;
-      return Math.abs(along) < 0.045 && r2 < 0.215 * 0.215;
+      const rr = car ? 0.215 : 0.265;
+      return Math.abs(along) < 0.045 && r2 < rr * rr;
     }]);
     if (sw.parts[0].index && sw.parts[0].index.count >= 3) { body = sw.rest; steering = { geo: sw.parts[0], centre: c, axis: ax }; }
   }
@@ -713,6 +726,36 @@ function heroDetails(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, half
 
 // ======================================================================= cabin (visible through the glass)
 const PASSENGER = new Set<ModelSpec['cls']>(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
+/** Trucks with a conventional cab (separate cab doors): box trucks, refuse, fire apparatus, ambulance, ice cream. */
+export const TRUCK_CAB = new Set<ModelSpec['cls']>(['boxtruck', 'garbage', 'fire', 'ladder', 'ambulance', 'icecream']);
+/**
+ * Truck cab interior (seen through the open door and the glass): floor, back wall, inner side
+ * walls, a bench seat, the dash with a gauge pod, the column and a big flat bus-style steering wheel
+ * (radius 0.24, tilted 0.75 rad: the pose Vehicle.steeringWheelPose reports for trucks).
+ */
+function truckCab(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number) {
+  const g = m.gh, d = m.seats.driver;
+  const s0 = g.sA0 + 0.05, s1 = g.sC0 - 0.06, sc = (s0 + s1) / 2, len = s1 - s0;
+  const hw = halfW(sc) * 0.84, floor = m.sillY + 0.04, top = g.roofY - 0.05;
+  b.box('interior', 0, floor, Z(sc), hw * 2, 0.03, len);
+  b.box('interior', 0, (floor + top) / 2, Z(s1), hw * 2, top - floor, 0.03);                  // back wall
+  for (const sx of [-1, 1]) b.box('interior', sx * hw, (floor + m.beltY) / 2, Z(sc), 0.02, m.beltY - floor, len); // lower side walls
+  b.box('white', 0, top, Z(sc), hw * 2, 0.02, len);                                            // headliner
+  const hip = d[1], zb = d[2] + 0.15;
+  b.box('seat', 0, hip - 0.12, zb - 0.2, hw * 1.9, 0.14, 0.5);                                 // bench cushion
+  b.box('seat', 0, hip + 0.22, zb + 0.08, hw * 1.9, 0.6, 0.12, 0, -0.15);                       // back
+  b.box('interior', 0, hip - 0.4, zb - 0.2, hw * 1.9, (hip - 0.19) - floor, 0.45);              // seat box
+  const dashZ = d[2] - 0.75;
+  b.box('interior', 0, hip + 0.12, dashZ, hw * 2, 0.32, 0.3);                                  // dash
+  b.box('trim', d[0], hip + 0.3, dashZ + 0.14, 0.4, 0.12, 0.05, 0, -0.2);                      // gauge pod
+  for (const dx of [-0.1, 0.1]) b.add('white', new THREE.CircleGeometry(0.045, 16), new THREE.Matrix4().makeTranslation(d[0] + dx, hip + 0.3, dashZ + 0.167));
+  // column + wheel (wheel gets cut out as its own part so it can turn)
+  const wc = new THREE.Vector3(d[0], d[1] + 0.32, d[2] - 0.45);
+  const wheelM = new THREE.Matrix4().makeTranslation(wc.x, wc.y, wc.z).multiply(new THREE.Matrix4().makeRotationX(-0.75));
+  b.add('trim', new THREE.TorusGeometry(0.24, 0.018, 6, 20), wheelM.clone());
+  for (const a of [Math.PI / 2, Math.PI / 2 + Math.PI * 2 / 3, Math.PI / 2 - Math.PI * 2 / 3]) b.add('trim', new THREE.BoxGeometry(0.22, 0.022, 0.012).translate(0.11, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(a)), wheelM.clone());
+  b.add('trim', new THREE.CylinderGeometry(0.03, 0.035, 0.6, 8), new THREE.Matrix4().makeTranslation(wc.x, wc.y - 0.2, wc.z - 0.22).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2 - 0.75)));
+}
 function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number, hero = false) {
   const g = m.gh, belt = m.beltY;
   const hw = halfW((g.sA0 + g.sC0) / 2) - g.beltInset - 0.06;
