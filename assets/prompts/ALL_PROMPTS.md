@@ -488,18 +488,18 @@ Create a small printed card in a brass holder at a ticket window, black letters 
 ```
 
 ### 043. `int.lisle_door_goldleaf` · priority 2 · status: **todo**
-- **file:** `int_lisle_door_goldleaf.png` · **size:** 1000×1400 (1:1.4, provisional) · **owner:** interiors
-- **use:** Lisle & Associates suite door, 11th floor (frosted glass panel); ingest to art/interiors/lisle_door_goldleaf.png
-- **text policy:** exact · **text:** `LISLE & ASSOCIATES · ATTORNEYS AT LAW`
-- **accept:** text letter-perfect and legible at 512 px; the glass panel fills the frame; no real brand or logo; 1974-plausible materials only
+- **file:** `int_lisle_door_goldleaf.png` · **size:** 1600×400 (4:1) · **owner:** interiors
+- **use:** Lisle & Associates reception double door: lettering band across the frosted glass at eye height (1.2 × 0.3 m); ingest to art/interiors/lisle_door_goldleaf.png
+- **text policy:** exact · **text:** `LISLE & ASSOCIATES / ATTORNEYS AT LAW`
+- **accept:** text letter-perfect and legible at 512 px; transparent background (alpha); if the generator can't do alpha, a flat pure-black background for keying; two lines, the second smaller; no real brand or logo
 - **prompt:**
 
 ```text
-Create a frosted-glass office door panel with hand-painted gold-leaf lettering outlined in thin black, in a dark-stained oak frame with a brass push plate. The lettering is classic sign-writer serif capitals, slightly worn. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: "LISLE & ASSOCIATES · ATTORNEYS AT LAW". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1:1.4.
+Create hand-painted gold-leaf sign-writer lettering on a fully transparent background (PNG with alpha), to be laid over frosted glass: classic serif capitals with a thin black outline and a slight burnished sheen, gently worn. Two lines, centred: the first large, the second smaller beneath. Manhattan, 1974. Flat and frontal, evenly lit, no perspective, the lettering filling the frame width. No glass, frame, door or background of any kind; only the letters. No logos, no real brands. EXACT TEXT: line 1 "LISLE & ASSOCIATES", line 2 "ATTORNEYS AT LAW". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.
 ```
 
 ### 044. `int.lisle_lobby_directory` · priority 2 · status: **todo**
-- **file:** `int_lisle_lobby_directory.png` · **size:** 1200×1600 (3:4, provisional) · **owner:** interiors
+- **file:** `int_lisle_lobby_directory.png` · **size:** 1200×1600 (3:4) · **owner:** interiors
 - **use:** 385 Fifth Ave lobby directory board (the 'Fifth & 36th' building); ingest to art/interiors/lisle_lobby_directory.png
 - **text policy:** exact · **text:** `LISLE & ASSOCIATES ........ 1100`
 - **accept:** only the Lisle row is legible; no real company names readable; no real brand or logo; 1974-plausible materials only
@@ -510,7 +510,7 @@ Create a black felt-backed lobby directory board behind glass in a bronze Art De
 ```
 
 ### 045. `int.lisle_nameplate` · priority 2 · status: **todo**
-- **file:** `int_lisle_nameplate.png` · **size:** 1600×400 (4:1, provisional) · **owner:** interiors
+- **file:** `int_lisle_nameplate.png` · **size:** 1600×400 (4:1) · **owner:** interiors
 - **use:** Lisle's private office door nameplate; ingest to art/interiors/lisle_nameplate.png
 - **text policy:** exact · **text:** `HOWARD LISLE`
 - **accept:** text letter-perfect and legible at 512 px; the plate fills the frame; no real brand or logo; 1974-plausible materials only
@@ -521,7 +521,7 @@ Create an engraved brass door nameplate, brushed and lightly tarnished at the co
 ```
 
 ### 046. `int.lisle_photo_ribboncut` · priority 2 · status: **todo**
-- **file:** `int_lisle_photo_ribboncut.png` · **size:** 1600×1200 (4:3, provisional) · **owner:** interiors
+- **file:** `int_lisle_photo_ribboncut.png` · **size:** 1600×1200 (4:3) · **owner:** interiors
 - **use:** Framed photograph on Lisle's office wall; ingest to art/interiors/lisle_photo_ribboncut.png
 - **text policy:** none
 - **accept:** no recognisable real person; reads as late-1960s press photography; no real brand or logo; 1974-plausible materials only
