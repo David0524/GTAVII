@@ -42,10 +42,10 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   const coop = s.lobby === 'coop1960';
   coreFacade(c, lobby, { ...L, fh: Hl }, coop ? tint(M.subway, '#c9c2a8') : M.marble, coop ? M.chrome : tint(M.chrome, '#9a8458'), coop ? tint(M.steel, '#8a8a84') : M.woodDark, true);
   k.room(x0, WALL_T, u.w - PARTY, zl, 0, Hl, { floor: coop ? M.terrazzo : M.marble, wall: coop ? tint(M.subway, '#c9c2a8') : M.paneling, ceiling: coop ? M.acoustic : M.ceilingPlaster }, {}, { skip: ['z0', 'z1'] });
-  k.wall(L.x0 - 0.15, zl, x0, zl, 0, Hl, coop ? tint(M.subway, '#c9c2a8') : M.marble, 1);
+  k.wall(L.x0, zl, x0, zl, 0, Hl, coop ? tint(M.subway, '#c9c2a8') : M.marble, 1);
   const lx = (x0 + L.x0) / 2;
-  P.elevatorDoors(k, { x: Math.max(x0 + 0.8, L.x0 - 1.4), z: zl - 0.02, yaw: 0 }, 1.0, 2.2, coop ? tint(M.steel, '#9a9a92') : tint(M.chrome, '#9a8458'));
-  k.marker('prop', Math.max(x0 + 0.8, L.x0 - 1.4), 0, zl - 0.6, 'elevator (engine request 5: moving platforms)');
+  const ex = Math.max(x0 + 0.8, L.x0 - 1.4), doorMat = coop ? tint(M.steel, '#9a9a92') : tint(M.chrome, '#9a8458');
+  P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.0, 2.2, doorMat);
   P.mailboxes(k, { x: x0 + 0.02, z: WALL_T + 1.4, yaw: -Math.PI / 2 }, 6, 4);
   if (coop) {
     // 1962 co-op: terrazzo, glazed tile, a bulletin board of co-op notices, a bench and a rubber plant, globe ceiling lights
@@ -65,6 +65,9 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   // ------------------------------------------------ the fire stair, open at the home's floor
   const f = Math.min(s.floor, L.floors - 1);
   const stairs = stairTower(c, L, lobby, [f]);
+  // working elevator (engine Elevators.ts): shaft behind the lobby back wall, cab doors facing the lobby (-z); stops at the
+  // lobby and the home floor, with doors on the hall's back wall up there (same wall plane: the hall's back is zl)
+  k.elevator('elevator', ex, zl + 0.75, [0, f * L.fh], { w: 1.5, d: 1.4, yaw: 0, labels: ['L', `${f + 1}`], panel: coop ? tint(M.steel, '#8a8a84') : M.paneling });
   const y0 = f * L.fh, H = Math.min(s.grand ? 3.2 : 2.8, L.fh - 0.2);
   // corridor in front of the stair door, running -x
   const cz1 = L.zs - 0.15, cz0 = cz1 - 1.5, dx0 = L.x0 + 0.2;
@@ -83,6 +86,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   k.wall(L.x1, cz1, cx0, cz1, y0, y0 + H, s.finishes.hall, 1, [{ s0: L.x1 - (dx0 + 0.9), s1: L.x1 - dx0, y0, y1: y0 + 2.1, depth: 0 }]);
   k.wall(cx0, cz1, cx0, cz0, y0, y0 + H, s.finishes.hall, 1); k.wall(L.x1, cz0, L.x1, cz1, y0, y0 + H, s.finishes.hall, 1);
   for (let x = cx0 + 1.2; x < L.x1; x += 3.5) P.globeLight(k, x, (cz0 + cz1) / 2, y0 + H, 1.4);
+  if (ex > cx0 + 0.6 && ex < L.x1 - 0.6) k.at(y0, () => P.elevatorDoors(k, { x: ex, z: cz1 - 0.02, yaw: 0 }, 1.0, 2.2, doorMat));
   k.door(`${u.id}:apt${s.label}`, doorX + 0.45, y0, cz0 + 0.03, 0.9, 2.05, Math.PI, -1, { cellA: hall, cellB: -1, mat: s.lobby === 'prewar' ? M.woodDark : tint(M.paintBrown, '#6a5a48'), key: `key.home.${s.label}` });
   k.box(doorX - 0.08, y0 + 1.55, cz0 + 0.012, doorX + 0.08, y0 + 1.62, cz0 + 0.016, tint(M.chrome, '#b08a4a'), { occlude: false }); // number plate
   k.use(hall);

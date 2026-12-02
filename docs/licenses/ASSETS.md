@@ -121,3 +121,28 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 - Lee Perry-Smith head and Sketchfab CC-BY scans: identifiable real people with no game release.
 - Renderpeople, Human Generator, Reallusion: anti-extraction clauses.
 - 3D Scan Store: paid (user: $0).
+
+## Interiors: surface textures (tools/interiors/fetchTextures.ts)
+
+| Key | Asset | Source | Licence | Checked | Files | Authors / attribution |
+|---|---|---|---|---|---|---|
+| plaster_painted | PaintedPlaster017 | https://ambientcg.com/a/PaintedPlaster017 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/plaster_painted/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| plaster_peeling | PaintedPlaster009 | https://ambientcg.com/a/PaintedPlaster009 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/plaster_peeling/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| tile_subway_white | Tiles136A | https://ambientcg.com/a/Tiles136A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/tile_subway_white/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| tile_hex_mosaic | Tiles071 | https://ambientcg.com/a/Tiles071 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/tile_hex_mosaic/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| terrazzo | Terrazzo011 | https://ambientcg.com/a/Terrazzo011 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/terrazzo/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| linoleum | linoleum_brown | https://polyhaven.com/a/linoleum_brown | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/textures/interiors/linoleum/ | Rob Tuytel (Poly Haven) (no attribution required) |
+| wood_planks_worn | Planks012 | https://ambientcg.com/a/Planks012 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/wood_planks_worn/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| wood_planks_good | Planks035A | https://ambientcg.com/a/Planks035A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/wood_planks_good/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| parquet | WoodFloor053 | https://ambientcg.com/a/WoodFloor053 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/parquet/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| carpet_patterned_or_plain | Carpet013 | https://ambientcg.com/a/Carpet013 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/carpet_patterned_or_plain/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| brick_painted | Bricks048 | https://ambientcg.com/a/Bricks048 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/brick_painted/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| concrete_floor_grimy | Concrete036 | https://ambientcg.com/a/Concrete036 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/concrete_floor_grimy/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| pressed_tin_ceiling | CorrugatedSteel003 | https://ambientcg.com/a/CorrugatedSteel003 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/pressed_tin_ceiling/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| wood_paneling | Wood026 | https://ambientcg.com/a/Wood026 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/wood_paneling/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| fabric_upholstery | Fabric040 | https://ambientcg.com/a/Fabric040 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/fabric_upholstery/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| fur_or_fleece | curly_teddy_natural | https://polyhaven.com/a/curly_teddy_natural | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/textures/interiors/fur_or_fleece/ | colormass, Rico Cilliers (Poly Haven) (no attribution required) |
+| metal_painted_scratched | PaintedMetal006 | https://ambientcg.com/a/PaintedMetal006 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/metal_painted_scratched/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| metal_brushed | Metal011 | https://ambientcg.com/a/Metal011 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/metal_brushed/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| formica_or_laminate_speckle | Terrazzo001 | https://ambientcg.com/a/Terrazzo001 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/formica_or_laminate_speckle/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| leather_worn | Leather033B | https://ambientcg.com/a/Leather033B | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/leather_worn/ | ambientCG (Lennart Demes and contributors) (no attribution required) |

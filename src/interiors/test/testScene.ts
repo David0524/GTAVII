@@ -75,8 +75,9 @@ export async function runInteriorsTest() {
     const pw = params.get('power'); if (pw === 'dim') { look.lampPower = 0.45; look.flicker = 1; } else if (pw === 'off') look.lampPower = 0;
     const holder = new THREE.Group(); scene.add(holder);
     // ?woff=x,z renders the gallery interior at world-scale coordinates (game positions are hundreds to thousands of metres out)
-    const WO = (params.get('woff') ?? '0,0').split(',').map(Number); holder.position.set(WO[0], 0, WO[1]);
-    const fset = (x: number, y: number, z: number, yaw: number, pitch: number) => fly.set(x + WO[0], y, z + WO[1], yaw, pitch);
+    const WO = (params.get('woff') ?? '0,0').split(',').map(Number), LIFT = +(params.get('lift') ?? 0); holder.position.set(WO[0], LIFT, WO[1]);
+    // ?lift=m raises the interior so below-grade spaces (subway) can be viewed: the fly camera is clamped above the terrain
+    const fset = (x: number, y: number, z: number, yaw: number, pitch: number) => fly.set(x + WO[0], y + LIFT, z + WO[1], yaw, pitch);
     const streetMat = new THREE.MeshStandardMaterial({ color: 0x3a2f2c, roughness: 1 }), oppMat = new THREE.MeshStandardMaterial({ color: 0x7a3b2c, roughness: 1 });
     const fly = new FlyCamera(camera, new Input(renderer.domElement));
     let label = '';

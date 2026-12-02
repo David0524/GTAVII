@@ -336,3 +336,82 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - Critique:
     - From the waiting room you see straight into the bays (the triage glass and the open swing doors in the gallery). Real ERs screen this; add a solid lower wall and frosted glass.
     - There is no ambulance bay on the street side yet.
+- **Working elevators** (engine `src/engine/Elevators.ts`, request 5). `Kit.elevator(id, x, z, stops, {w, d, yaw, labels})` emits a `MoverOut`: shaft centre, stops in local y, a cab mesh (panelled walls, floor, ceiling, brass button panel), labels, and the doors' facing (engine heading, 0 = −z). Generators place `elevatorDoors` at every stop and keep d/2 + 0.7 m walkable in front.
+  - `Interiors.movers(id)` returns world-space banks (x, z, heading through the frame, stops as world y).
+  - Wired:
+    - Corwin: L / 9 / 11. The OUT OF ORDER card is removed and doors were added on the 9th and 11th-floor corridors.
+    - Penn South 7C: L / 7.
+    - Madison 11A: L / 11.
+  - Lead homes no longer need a 7–11-flight climb. Stress over all units: 0 failures.
+- **Hero: Hotel Arden** (`interior.arden_lobby` + child `interior.arden_back_stairs`, src/interiors/gen/heroes/arden.ts).
+  - Placement: 589 8th Ave (1927, 23 floors), facing W 39th. The resolver now honours "(door on W 39th)" and corner addresses with a ", NE corner" suffix.
+  - Lobby:
+    - Rita's lobby bar: counter, six stools, back bar of bottles under a mirror, TV on a shelf, register, red neon plus a sign art slot, green bar shades, Rita's slot, shop marker;
+    - the desk behind a wire window with key cubbies and the night clerk's slot;
+    - the porter's stool by the door (porter slot and wait marker);
+    - a payphone, and the hotel stair (upper floors locked).
+  - Service corridor behind the bar end:
+    - the back stairs up to a locked landing door;
+    - a hide spot under the stairs;
+    - the boiler room at grade: a riveted drum on brick piers, firebox glow, gauges, flue; a coal bin (hide); the bench with the club cash box (stash marker); Marcus's slot.
+    - The cellar was moved to grade because the engine's ground collider can't be cut for basements yet. If it can be cut later, the boiler room goes down a flight; that would be a new engine request.
+  - Evidence: docs/interiors/arden_v1.jpg.
+  - vs GTA V / VI / RDR2: RDR2 saloons give a front room, a staff route and a back room with a stash. The Arden matches that structure and is seamless from the street. It falls short on lighting (vertex-baked, until PBR) and on props: the bottles are blocks and the boiler a 16-sided tube.
+- **Hero: Varelas & Co.** (`interior.varelas_office` + child `interior.varelas_vault`, src/interiors/gen/heroes/varelasCo.ts). Placed at 128 W 31st St (a 1925 loft, 17 floors, through-lot onto W 30th), 12 m front, use 5/6 lots only.
+  - Ground:
+    - loading dock: dock plate, hand trucks, receiving desk and clerk slot;
+    - the vault behind a locked steel vault door (key.varelas.vault): rows of coat racks under cold blue light, a burglary marker on the stored furs, a stash on the unlisted back rack, a hide spot;
+    - compressor room: two motor-compressor sets on plinths, risers, a gauge board marker for the sabotage beat.
+  - Freight elevator: DOCK ↔ PH, as a working mover.
+  - Penthouse:
+    - the cutting floor: two cutting tables, fur-sewing machines, rolling racks, dress forms, skylight fluorescents;
+    - a raised platform two steps up with half-glazed fronts: Nick's office (desk, armchair, files, photo art slot) and Eleni's glass office, with slots for both.
+  - Evidence: docs/interiors/varelas_co_v1.jpg.
+  - vs GTA V / VI / RDR2: GTA V's businesses are shells with a counter; ours has a working back of house (dock, vault, plant room, offices) that missions can use. It falls short on props (coats are flat boxes on racks, not hanging garment bags) and lighting (vertex bake). The build is slow at about 750 ms on the main thread (worker in game); trim the rack goods on Low.
+- **Hero: 34th St–Herald Square station + the old 33rd St passage** (`interior.herald_sq_station` + `interior.passage_33rd`, src/interiors/gen/heroes/subway.ts). The entrance is in 1328 Broadway; everything else is below grade, so it is reachable in game only after **engine request 12** (ground cut-outs, subway entrances, underground cells). It is viewable now with `?lift=14` in the gallery.
+  - Entrance: street door, two flights down to the mezzanine (−4.2 m).
+  - Mezzanine:
+    - white tile with an ochre mosaic band, painted I-beam columns;
+    - the token booth (bars, glass, clerk slot, shop marker);
+    - six turnstiles as **vault traversal marks flagged noisy** (fare evasion);
+    - newsstand, payphone, name-tablet art slots.
+  - Stairs down to the island platform (−8.6 m): yellow edge strips, columns, benches, name tablets.
+  - Track beds: ballast, sleepers, running rails, and the **third rail under its cover board** (a hazard marker: touching it kills); rats markers; train-arrival spawns for the sim; dark tunnel mouths at both ends.
+  - The 33rd St passage: a 40 m tiled corridor behind a locked half-shutter (key.teddy.passage); shuttered shopfronts, mostly dead bulbs, a flooded dip (noisy splash), rats, a hide spot.
+  - Evidence: docs/interiors/herald_square_v1.jpg.
+  - vs GTA V / VI / RDR2: GTA V's subway is a closed set seen from the train and RDR2 has none, so a walkable 1974 station with fare-evasion vaulting and a live third rail goes past both. It falls short on grime and graffiti density (one material pass, no decals), on trains (sim-owned) and on lighting (vertex bake). The mezzanine still reads too clean for 1974.
+- **Side interiors, first pass: 20 content heroes** (src/interiors/gen/heroes/content.ts). Each is a Tier B kind generator plus signature dressing and story markers from content/interiors.json `contains`:
+  - Teletrack: betting windows behind glass, results board, pencils on chains, tickets on the floor.
+  - Moss Barbers, plus the radio and Zeke's scissors.
+  - Corner Pocket: chalkboard of debts.
+  - Abend Bail: desk, board of skips, safe.
+  - Marty Glass: repair counter, back-room goods stash, scale.
+  - Krause Hardware: key machine, nail bins, crowbars.
+  - Dukes' garage: chalk list, parts shelves.
+  - Taxi bureau: glazed counters, broken ticket machine, benches.
+  - Daily Ticker: photo desks, darkroom with red safelight, scanner, pneumatic tube.
+  - Telegraph office: counter, messenger bench, bicycles.
+  - Velvet Moon lobby, beauty shop (papered window), carriers' garage (glass dispatch booth), Kallis salon, Iron Gate (Nick's booth slot), Herald lunch counter, Hanyang House (kye back room), Shamrock Rail, Royal Cafeteria, Feld loft.
+  - Placement fixes: avenue-span addresses can't contain "&"; the corner path excludes hero buildings; a relaxed corner fallback takes a free building on the first street within 60 m of the cross street; buildings with no units get an edge-derived inward normal.
+  - Index: 28 heroes placed, no building holds two; doors 100%, commercial frontage 71.8%. Stress: 0 failures.
+  - Evidence: docs/interiors/side_interiors_v1.jpg.
+  - Honest critique: the dressing reads, but the rooms are sparse. The generic-shop base gives bare walls and a lone counter, well below RDR2's density for named places. Next pass per interior: clutter sets (stacks of racing forms and ashtrays at the Teletrack, filing chaos at the bureau, darkroom trays and enlarger at the Ticker), wall dressing, and real props once CC0 models land. Not yet built: the Garden lobby, the Fifth Ave tower machine room (with the elevator machine room backlog), the Pennsylvanian ballroom, the Lisle office, the bank branch, the Velvet Moon auditorium, the Carmen apartment, the pigeon roof, and the Penn Station concourse and IND platform.
+- **Light-leak seams fixed** (oversight review item 3). There were three sources:
+  1. Every tower lobby's back wall stopped 15 cm short of the stair tower's front face (Corwin, Arden, Varelas & Co., both homes): now joined.
+  2. The ground-floor stair compartment had no floor under the first flight or through the doorway: now floored across.
+  3. Room floors and ceilings ended exactly at the wall line (hairlines at oblique angles): they now run 6 cm under the walls.
+  - Re-shot the three flagged views (Arden lobby left edge, boiler room right edge, Varelas dock and stair door): clean.
+- **CC0 surface textures (interim interiors path, until engine request 9).**
+  - Source: 20 texture sets from ambientCG and Poly Haven (CC0, licences verified and logged in docs/licenses/ASSETS.md), fetched by tools/interiors/fetchTextures.ts at 512 px: 4.1 MB.
+  - Format: `runtime/surfaceTextures.ts` packs them into two texture arrays, albedo (sRGB) and detail (normal xy, AO, roughness), plus a per-layer mean colour. The interior material maps pattern → slot:
+    - replace mode for planks (good and worn by wear), hex and subway tile, lino, terrazzo, brick, concrete: the texture's structure, tinted by the authored colour over the texture mean;
+    - detail mode for plaster, wallpaper, dado, panelling, vinyl (leather), carpet, fabric, fur, wood props, brushed metal: the procedural layout stays and the texture's luminance modulates it;
+    - normal and AO become cavity shading (the material is unlit), on top of the baked corner AO.
+  - Stand-ins: the pressed-tin slot is ribbed steel (unused; the procedural tin is kept) and the formica slot is terrazzo (unused).
+  - Evidence: docs/interiors/cc0_textures_sheet.jpg and docs/interiors/cc0_textures_in_use_v1.jpg (subway tile, terrazzo, leather booth seats).
+- **Dressing kit** (src/interiors/kit/dress.ts):
+  - bar: bottles, back bar with under-shelf glow, bar-top ashtrays, glasses and matchbooks, phone booth, wall frames with photo art slots, letter menu board;
+  - garment loft: hanging coats on hangers with sloped shoulders, lofted bodies, fur sheen, garment bags and tags; coat rails; fabric bolts; cutting-table tops with pattern paper, chalk and shears; steam press; ceiling sprinkler and steam lines; fire buckets; time clock;
+  - dock: pallets with cartons, crates, platform scale;
+  - plant room: riveted boiler with seam bands and rivets, firebox and ash doors, gauges, gauge glass, safety valve, flue, feed line with valve wheels; coal bunker with chute and shovel; caged work light;
+  - office and transit: paper stacks, typewriter, litter.

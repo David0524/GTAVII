@@ -105,6 +105,23 @@ export class Kit {
   readonly art: ArtSlotOut[] = [];
   readonly traversal: TraversalMark[] = [];
   readonly models: ModelOut[] = [];
+  /**
+   * Working elevator (engine src/engine/Elevators.ts, request 5): a mover with its cab mesh (local to the shaft centre,
+   * doors toward local -z rotated by yaw). Callers place an elevatorDoors prop at every stop and keep d/2 + 0.7 m in
+   * front of the shaft walkable (the arrival point).
+   */
+  elevator(id: string, x: number, z: number, stops: number[], o: { w?: number; d?: number; yaw?: number; labels?: string[]; panel?: Mat; deadWhen?: { all: string[]; none?: string[] }; deadStop?: number } = {}) {
+    const w = o.w ?? 1.5, d = o.d ?? 1.4, mb = new MeshB(), wall = o.panel ?? ({ c: [0.45, 0.32, 0.2], pat: 11, p: 0, wear: 0.3 } as Mat);
+    const h = 2.3;
+    mb.quad([-w / 2, 0, -d / 2], [w, 0, 0], [0, 0, d], [0, 1, 0], { c: [0.35, 0.3, 0.25], pat: 22, p: 0, wear: 0.4 } as Mat, 99);
+    mb.quad([-w / 2, h, d / 2], [w, 0, 0], [0, 0, -d], [0, -1, 0], { c: [0.8, 0.75, 0.6], pat: 0, p: 0, wear: 0.2 } as Mat, 99);
+    mb.quad([-w / 2, 0, d / 2], [w, 0, 0], [0, h, 0], [0, 0, -1], wall, 99);
+    mb.quad([-w / 2, 0, -d / 2], [0, 0, d], [0, h, 0], [1, 0, 0], wall, 99);
+    mb.quad([w / 2, 0, d / 2], [0, 0, -d], [0, h, 0], [-1, 0, 0], wall, 99);
+    mb.quad([w / 2 - 0.02, 1.0, -d / 2 + 0.15], [0, 0, 0.25], [0, 0.45, 0], [-1, 0, 0], { c: [0.7, 0.58, 0.32], pat: 13, p: 1, wear: 0.2 } as Mat, 99); // brass button panel
+    const mesh = mb.finish();
+    this.movers.push({ id: `${this.id}:${id}`, x, z, stops: stops.map((s) => s + this.oy), w, d, yaw: o.yaw ?? 0, labels: o.labels, deadWhen: o.deadWhen, deadStop: o.deadStop, mesh });
+  }
   /** Place a free prop model (CC0 GLB). Callers keep emitting the box version as the fallback/collision unless `replace`. */
   model(key: string, x: number, y: number, z: number, yaw: number, s?: number) { this.models.push({ key, x, y: y + this.oy, z, yaw, s, cell: this.cur }); }
   /** occluder boxes for baking shadows/AO (local AABBs) */
@@ -371,8 +388,10 @@ export class Kit {
   /** Rectangular room shell with inward-facing walls. `ops` per side: z0 (facade side), x1, z1, x0. */
   room(x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, m: { floor?: Mat | null; wall: Mat; ceiling?: Mat | null; wallZ0?: Mat; wallX1?: Mat; wallZ1?: Mat; wallX0?: Mat },
     ops: { z0?: Opening[]; x1?: Opening[]; z1?: Opening[]; x0?: Opening[] } = {}, o: { collide?: boolean; skip?: ('z0' | 'x1' | 'z1' | 'x0')[] } = {}) {
-    if (m.floor) this.floor(x0, z0, x1, z1, y0, m.floor);
-    if (m.ceiling) this.ceiling(x0, z0, x1, z1, y1, m.ceiling);
+    // floors and ceilings run 6 cm under the walls so wall/floor edges never open a hairline to the sky (light-leak seams)
+    const e = 0.06;
+    if (m.floor) this.floor(x0 - e, z0 - e, x1 + e, z1 + e, y0, m.floor);
+    if (m.ceiling) this.ceiling(x0 - e, z0 - e, x1 + e, z1 + e, y1, m.ceiling);
     // structural cues per grade: derelict debris and fallen plaster; kept/pristine crown moulding + picture rail
     if (this.grade === 0) {
       const n = Math.round(((x1 - x0) * (z1 - z0)) / 6);

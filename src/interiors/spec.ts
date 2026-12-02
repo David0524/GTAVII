@@ -64,7 +64,15 @@ export interface ArtSlotOut { id: string; use: 'menu' | 'poster' | 'sign' | 'pho
 export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window'; cell: number; flicker?: number }
 export interface MoverOut {
   /** vertical elevator cab: shaft position (local x,z), stops (local y), cab size */
-  id: string; x: number; z: number; stops: number[]; w: number; d: number; yaw: number;
+  id: string; x: number; z: number; stops: number[]; w: number; d: number;
+  /** direction the cab doors face (out of the cab into the hall), engine heading convention: 0 = facing -z */
+  yaw: number;
+  /** dial labels parallel to stops (default L, 2, 3...) */
+  labels?: string[];
+  /** story state where the bank is dead (no prompt, car stalled at deadStop): all flags set and none of `none` set */
+  deadWhen?: { all: string[]; none?: string[] };
+  /** index into stops where the dead car sits */
+  deadStop?: number;
   mesh: MeshArrays;
 }
 

@@ -32,7 +32,7 @@ export interface GenCtx {
   hero?: string;
 }
 /** Content overrides of the shared grade for heroes (homes.json grades: Teddy's Corwin worn; Delphine kept; Nick pristine). */
-export const HERO_COND: Record<string, number> = { 'interior.corwin_lobby': 1, 'interior.station_house_desk': 1, 'interior.penn_south_delphine': 3, 'interior.varelas_apartment': 4, 'interior.pennington_er': 1 };
+export const HERO_COND: Record<string, number> = { 'interior.corwin_lobby': 1, 'interior.station_house_desk': 1, 'interior.penn_south_delphine': 3, 'interior.varelas_apartment': 4, 'interior.pennington_er': 1, 'interior.arden_lobby': 1, 'interior.varelas_office': 2, 'interior.herald_sq_station': 1 };
 export const WALL_T = 0.3; // facade wall thickness (engine facade quad at z=0)
 export const PARTY = 0.12; // party-wall inset
 
@@ -40,7 +40,8 @@ export function makeCtx(k: Kit, unit: UnitRec, b: BuildingInfo, quality: GenCtx[
   const r = new Rng(unit.seed ^ 0x51ed);
   const H = groundCeiling(b.fh);
   const era = unitEra(unit, b.year);
-  k.setCondition(unit.kind === 'hero' && HERO_COND[unit.hero ?? ''] !== undefined ? HERO_COND[unit.hero ?? '']! : b.cond ?? 2);
+  const hc = unit.kind === 'hero' ? HERO_COND[unit.hero ?? ''] : undefined;
+  k.setCondition(hc !== undefined ? hc : b.cond ?? 2);
   return { k, unit, b, r, quality, ring, street, H, era };
 }
 
