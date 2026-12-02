@@ -58,5 +58,45 @@
   "slice": false,
   "durationMin": 15,
   "heat": 0,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "markets": [
+    {
+      "id": "mkt.pocket_regular",
+      "kind": "street",
+      "title": "Eight-ball with the regulars",
+      "runners": [
+        {
+          "id": "player",
+          "name": "You",
+          "odds": 1.9
+        },
+        {
+          "id": "regular",
+          "name": "Fat Augie's cousin",
+          "odds": 1.7
+        }
+      ],
+      "pot": 2500
+    },
+    {
+      "id": "mkt.pocket_big",
+      "kind": "street",
+      "title": "The big table: a hustler from Jersey",
+      "runners": [
+        {
+          "id": "player",
+          "name": "You",
+          "odds": 2.4
+        },
+        {
+          "id": "hustler",
+          "name": "The Jersey hustler",
+          "odds": 1.3
+        }
+      ],
+      "pot": 8000,
+      "note": "Delphine reads his tells (Read the Room) and can bet against him; Nick can stake a friend and lose on purpose to buy information."
+    }
+  ],
+  "marketsNote": "Gameplay betting: openStreetBet; Corner Pocket uses the pool minigame result."
 }
