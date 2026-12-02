@@ -48,7 +48,10 @@ test('buy pieces, try the look in the mirror, wear it out of the store: the witn
   assert.equal(g.wearLook(look, { inShop: true }), null, "the slacks aren't his yet");
   assert.equal(g.buyPiece(SHOP, 'piece.slacks', 'navy'), 'owned');
   assert.deepEqual(g.previewLook(look), [`${coatColour} raincoat`, 'grey hat', 'navy slacks']);
+  const worn: any[] = []; g.on('wear', (e) => worn.push(e));
   const id = g.wearLook(look, { inShop: true })!;
+  assert.deepEqual(worn.at(-1)?.look?.map((p: any) => p.colour).sort(), [coatColour, 'grey', 'navy'].sort(), 'the composed pieces go out for characters\' setLook');
+  assert.ok(worn.at(-1).look.every((p: any) => /^g\./.test(p.garment)), 'as g.* garment ids');
   assert.ok(id?.startsWith('outfit.look.'));
   assert.equal(g.wardrobe.wearing(T), id);
   assert.equal(g.wardrobe.look(T).headline, `${coatColour} raincoat`, 'what a witness remembers');

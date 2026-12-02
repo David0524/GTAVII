@@ -1227,3 +1227,44 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - no overlaps;
   - everything inside the safe areas;
   - primary buttons within 36 mm of the thumb.
+
+## First-hour onboarding: the audit, combat objectives played, disarm, first-need teaching (2026-12-02)
+- **The audit** is `docs/gameplay_onboarding_audit.md`: a verb table against GTA V's and RDR2's openings, with fixes sent to narrative, UI and engine. The headline: on a phone the first hour can't teach anything today:
+  - there is no help layer on touch;
+  - the engine auto-completes combat and photo objectives;
+  - disarm, crouch and photo don't exist on touch.
+- **Combat objectives** (`missions/combat.ts`; facade `beginCombatObjective(o, anchor, yaw)`, `combatObjectiveState()`, `endCombatObjective()`). One of narrative's objectives becomes spawned fighters:
+  - modes melee, takedown, firefight, survive and defend;
+  - waves;
+  - `protect`;
+  - the player gets the objective's `weapons`.
+  - Archetypes for the 10 named in the missions live in a gameplay table until narrative's data carries them.
+- **Takedown (M1's stick-up):**
+  - The gunman holds you up: gun on you, no shot, until you hit him, he's hit, or you draw.
+  - A heavy blow or a counter **disarms** him. The gun lands a metre off, and he's left with his fists, shaken.
+  - The gun is picked up through the context button, then `loot()`.
+- **Teaching** (`meta/teach.ts`): `teach {verb}` once at the first need, `taught {verb}` once at the first use, persisted in the save.
+  - Verbs: sprint (after 20 m walked), alt_talk, melee, heavy (after two light blows land), disarm, lock_on, cover, drive, witness (a witness heading for a box), heat, crouch, pick_up.
+  - UI's help cards read them.
+- **Tests:** `combat_objective.test.ts` (6). 278 pass in all.
+- **vs GTA V / RDR2:**
+  - Both teach at the moment of need and hold the box until the verb is done. `teach` and `taught` give UI exactly that pair.
+  - RDR2 has disarm; GTA V doesn't. Ours fits the period: a 1974 stick-up is a gun at arm's length, so the lesson is to close the distance and take it.
+
+## Pursuit bench on sim's wrong-way runs (sim 4005aaf vs 1e294c7), 2026-12-02
+- **Setup:** `tools/gameplay/pursuitHeadless.ts`, 6 chases × 4 min per seed (1974 and 7). Each run is the real sim on the real lane graph, with gameplay's pursuit roles, a kinematic stolen car at 13 m/s and 4 radio cars. Reports: `docs/pursuit/`.
+- **Bench fixes:** a dead-end lane no longer crashes a run (the car continues on the nearest lane starting within 40 m). New metrics: mean tail (the nearest unit during a pursuit) and wrong-way runs.
+
+| Sim | Seed | Mean tail | Wrong-way runs | Seen share | Intercepts | Got away (median) |
+|---|---|---|---|---|---|---|
+| before (1e294c7) | 1974 | 89 m | 0 | 0.22 | 15 | 5/6 (56 s) |
+| wrong-way (4005aaf) | 1974 | 89 m | 1 | 0.22 | 15 | 5/6 (56 s) |
+| before | 7 | 96 m | 0 | 0.16 | 9 | 5/6 (56 s) |
+| wrong-way | 7 | 96 m | 0 | 0.16 | 9 | 5/6 (56 s) |
+
+- **Result: no measurable change on real streets** (1 run in 12 chases; role counts identical). Sim's own bench showed 312 → 282 m with a target that ignores lights.
+- **Why, from the data:**
+  - Contraflow is only considered in `mode === 'pursue'`. Gameplay sends `pursue` only to tails, and chases go to `search` quickly (median getaway 56 s).
+  - The cutoff cars race to corners with `goto urgent` and the siren on. There, a one-block wrong-way run pays most, and it's excluded.
+  - Cutoff time was 4,081 role-frames against 4,337 for tails on seed 1974, so it isn't a small share.
+- **Ask to sim:** consider contraflow for `goto` with `urgent` and the siren on (the cutoff role), and for `boxIn`.

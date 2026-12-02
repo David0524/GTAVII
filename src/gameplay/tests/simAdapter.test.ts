@@ -459,3 +459,24 @@ test('a cop who sees a violent crime from a car driving away gives chase rather 
   g2.crime('homicide');
   assert.equal(u2.state, 'combat', 'on foot it is still a gunfight');
 });
+
+test("sim's last straw: a ped shoves you; 'Shove back' (or a blow) inside the window is his brawl, no crime; walk off and it's over", () => {
+  const { sim, g, pos } = handoffRig();
+  sim.peds.push({ id: 61, archetype: 'npc.dockworker', x: 1.2, y: 0, z: 0, yaw: 0, speed: 0, state: 'angry', variant: 1, nerve: 0.9 });
+  const notices: string[] = []; g.on('notice', (e: any) => notices.push(e.kind));
+  const crimes: string[] = []; g.on('crimeWitnessed', (e: any) => crimes.push(e.crime.kind));
+  sim.fire('pedConfronts', { id: 61, act: 'shove', target: 'player', x: 1.2, z: 0 });
+  assert.ok(notices.includes('confronted'));
+  assert.equal(g.contextAction()!.kind, 'shoveBack');
+  g.doContextAction();
+  assert.ok(g.brawls.has('brawl:61') && sim.released.has(61), 'shoving back starts the brawl he asked for');
+  assert.deepEqual(crimes, [], 'no crime: he started it');
+
+  // the moment passes: walk off for 6 s and the button is gone
+  const q = handoffRig();
+  q.sim.peds.push({ id: 62, archetype: 'npc.dockworker', x: 1.2, y: 0, z: 0, yaw: 0, speed: 0, state: 'angry', variant: 1, nerve: 0.9 });
+  q.sim.fire('pedConfronts', { id: 62, act: 'shove', target: 'player', x: 1.2, z: 0 });
+  for (let i = 0; i < 70; i++) q.g.update(0.1);
+  assert.notEqual(q.g.contextAction()?.kind, 'shoveBack');
+  void pos;
+});

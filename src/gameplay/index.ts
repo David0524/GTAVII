@@ -22,6 +22,8 @@ import { Wardrobe } from './items/wardrobe';
 import { Phones } from './items/phone';
 import { Props, PROP_DEFS, type PropType } from './props/props';
 import { FurnitureStream, type FurnitureItem } from './props/furniture';
+import { Teach, SPRINT_TEACH_M } from './meta/teach';
+import { type CombatObjective, ITEM_WEAPON, fighterFor, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
@@ -84,7 +86,7 @@ import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
 import { TUNE, SessionRecorder } from './tuning';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
-export type GameplayEventType = 'quest' | 'take' | 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
+export type GameplayEventType = 'teach' | 'taught' | 'quest' | 'take' | 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
   | 'impact' | 'bark' | 'radio' | 'witness' | 'police' | 'melee' | 'money' | 'pickup' | 'ring' | 'call' | 'wear' | 'geyser' | 'tyreShot' | 'notice'
   | 'copKilled' | 'essentialKilled' | 'cleared' | 'released' | 'fire' | 'context' | 'cab' | 'tackle';
 
@@ -438,6 +440,112 @@ export class Gameplay {
   }
   removeCar(id: string) { this.world.remove(id); this.world.remove(`${id}:engine`); this.cover.remove(id); this.tyres = this.tyres.filter((t) => t.vehicleId !== id); }
 
+  // ------------------------------------------------------------------ mission combat objectives (missions/combat.ts)
+  /**
+   * Play one of narrative's `combat` objectives: spawn its targets around `anchor` (facing `yaw`), arm the player with
+   * the objective's `weapons`, and track it. Poll `combatObjectiveState()`; call `endCombatObjective()` when the
+   * mission moves on (it clears what's left standing) or on a retry. Returns the squad id, or null with no player.
+   */
+  beginCombatObjective(o: CombatObjective, anchor: V3, yaw = 0): string | null {
+    if (!this.player) return null;
+    this.endCombatObjective();
+    const squad = `obj.${o.id ?? 'combat'}.${Math.round(this.time * 10)}`;
+    // the player's weapons for this fight (narrative item ids); the first melee one is in hand for a melee fight
+    const lead = this.player.lead; let inHand: string | null = null;
+    for (const it of o.weapons ?? []) {
+      const wid = this.reg.weapons.has(it) ? it : ITEM_WEAPON[it]; if (!wid || !this.reg.weapons.has(wid)) continue;
+      const item = this.reg.itemForWeapon(wid); if (item && !this.inv.has(lead, item.id)) this.inv.give(lead, item.id);
+      if (!inHand && (o.mode !== 'melee' || this.reg.weapon(wid).class === 'melee')) inHand = wid;
+    }
+    if (inHand) this.equip(inHand);
+    this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null };
+    this.spawnWave();
+    this.emit('teach', { verb: o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', objective: o.id ?? null });
+    return squad;
+  }
+  /** first-need teaching (meta/teach.ts): `teach {verb}` at the first need, `taught {verb}` at the first use */
+  readonly teach = new Teach((t, e) => this.emit(t, e));
+  private teachT = 0; private heatSeen = false; private playerHits = 0;
+  private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null } | null = null;
+  private spawnWave() {
+    const C = this.combatObj!; const w = C.waves[C.wave] ?? [];
+    const spots = spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave);
+    w.forEach((t, i) => {
+      const f = fighterFor(t, C.o.mode), id = t.character ?? `${C.squad}.${C.wave}.${i}`;
+      const a = this.spawnCombatant({ id, faction: f.faction, squad: C.squad, pos: spots[i], yaw: C.yaw, weapon: f.gun, melee: f.melee, ammo: f.ammo, hp: f.hp, leader: i === 0 });
+      if (!a) return; // over the quality budget: the wave is smaller
+      if (C.o.mode === 'takedown' && a.gun) a.holdUp = true;
+      C.ids.push(id);
+    });
+  }
+  private updateTeach(dt: number) {
+    const T = this.teach, p = this.player; if (!p) return;
+    // walking: "push to the rim to run" after 20 m without sprinting; sprinting is the use
+    if (!this.pc.vehicle) { if (this.pc.sprinting) T.did('sprint'); else if (this.pc.speed > 0.8) { T.walked += this.pc.speed * dt; if (T.walked >= SPRINT_TEACH_M) T.need('sprint'); } }
+    if ((this.teachT -= dt) > 0) return; this.teachT = 0.25;
+    const pos = p.position();
+    const v = this.pc.vehicle as { seat?: string } | null;
+    if (v && (v.seat ?? 'driver') === 'driver') { T.need('drive'); if (this.pc.speed > 5) T.did('drive'); }
+    // heat: the first time the police are on you; losing them is the use
+    const phase = this.policeSys.phase(p.id);
+    if (phase !== 'none') { this.heatSeen = true; T.need('heat'); } else if (this.heatSeen) T.did('heat');
+    // a hostile at arm's length; a hold-up; a gun in hand; a gun on the ground
+    for (const a of this.ai.agents.values()) {
+      if (!a.alive || this.fighterOut(a.id) || a.faction === 'muscle') continue;
+      const d = Math.hypot(a.pos[0] - pos[0], a.pos[2] - pos[2]);
+      if (a.holdUp && d < 5) T.need('disarm', { target: a.id });
+      else if (d < 4 && a.state !== 'idle') T.need('melee', { target: a.id });
+    }
+    if (this.reg.weapon(this.pc.weapon).class !== 'melee') T.need('lock_on');
+    if (this.droppedGuns.some((g) => Math.hypot(g.x - pos[0], g.z - pos[2]) < 4)) T.need('pick_up');
+    // what the context button would offer: cover, and a ped's alternate verb
+    const c = this.contextAction();
+    if (c?.kind === 'cover') T.need('cover');
+    if ((c as { alt?: unknown } | null)?.alt) T.need('alt_talk');
+  }
+  /** Out of the fight: dead, knocked out, down, surrendered or fled. */
+  private fighterOut(id: string) {
+    const a = this.ai.agents.get(id); if (!a) return true;
+    return !a.alive || a.knockedOut || a.state === 'down' || a.state === 'dead' || a.state === 'surrender' || a.state === 'flee' || !!a.wounded;
+  }
+  /** The objective's progress: done, failed (reason), and who's still up. Advances waves and the survive clock. */
+  combatObjectiveState(): { squad: string; mode: string; alive: number; out: number; wave: number; waves: number; elapsed: number; remaining: number | null; done: boolean; failed: string | null } | null {
+    const C = this.combatObj; if (!C) return null;
+    const out = C.ids.filter((id) => this.fighterOut(id)).length, alive = C.ids.length - out;
+    const elapsed = this.time - C.start;
+    if (!C.done && !C.failed) {
+      if (C.o.protect && (this.healthSys.state(C.o.protect)?.dead)) C.failed = 'protect_down';
+      else if (alive === 0 && C.wave + 1 < C.waves.length) { C.wave++; this.spawnWave(); }
+      else if (alive === 0 || (C.o.mode === 'survive' && C.o.durationSec && elapsed >= C.o.durationSec)) {
+        C.done = true; this.emit('notice', { kind: 'combatObjectiveDone', squad: C.squad, objective: C.o.id ?? null });
+      }
+    }
+    const left = C.ids.length - C.ids.filter((id) => this.fighterOut(id)).length;
+    return { squad: C.squad, mode: C.o.mode, alive: left, out: C.ids.length - left, wave: C.wave + 1, waves: C.waves.length, elapsed: +elapsed.toFixed(1),
+      remaining: C.o.mode === 'survive' && C.o.durationSec ? Math.max(0, +(C.o.durationSec - elapsed).toFixed(1)) : null, done: C.done, failed: C.failed };
+  }
+  /** Clear the objective. Fighters still standing (not down, not surrendered) leave the scene. */
+  endCombatObjective() {
+    const C = this.combatObj; if (!C) return;
+    for (const id of C.ids) {
+      const a = this.ai.agents.get(id);
+      if (a && a.alive && !this.fighterOut(id)) { this.ai.remove(id); this.melee.remove(id); this.healthSys.remove(id); this.actors.delete(id); }
+    }
+    this.combatObj = null;
+  }
+  // ------------------------------------------------------------------ disarm and dropped guns
+  /** guns knocked out of hands, lying where they fell (Pick up through the context button) */
+  readonly droppedGuns: { id: string; weapon: string; x: number; z: number; faction: Faction }[] = [];
+  /** Knock the gun out of a gunman's hand: it lands a metre off, he's left with his fists and shaken. */
+  private disarm(a: Agent, push: [number, number]) {
+    if (!a.gun) return false;
+    const L = Math.hypot(push[0], push[1]) || 1;
+    this.droppedGuns.push({ id: `drop.${a.id}.${Math.round(this.time * 10)}`, weapon: a.gun.def.id, x: a.pos[0] + push[0] / L, z: a.pos[2] + push[1] / L, faction: a.faction });
+    const w = a.gun.def.id; a.gun = null; a.ammo = 0; a.firing = false; a.holdUp = false; a.morale *= 0.4;
+    this.emit('notice', { kind: 'disarmed', id: a.id, weapon: w });
+    return true;
+  }
+
   /** Spawn an NPC combatant (mission enemies, hired muscle). Respects the quality budget. */
   spawnCombatant(o: { id: string; faction: Faction; squad: string; pos: V3; yaw?: number; weapon?: string | null; melee?: string; ammo?: number; leader?: boolean; hp?: number }) {
     const live = [...this.ai.agents.values()].filter((a) => a.alive).length;
@@ -474,7 +582,7 @@ export class Gameplay {
   // ------------------------------------------------------------------ player commands (input layer → gameplay)
   equip(weaponId: string) { if (!this.player) return false; if (!this.inv.equip(this.player.lead, weaponId)) return false; this.pc.weapon = weaponId; this.melee.setWeapon(this.player.id, this.meleeWeapon()); this.aimer.release(); return true; }
   cycleWeapon(dir: 1 | -1) { if (!this.player) return; const ws = this.inv.weapons(this.player.lead); const i = ws.indexOf(this.pc.weapon); this.equip(ws[(i + dir + ws.length) % ws.length]); }
-  setAiming(on: boolean) { if (on && !this.canMove('aim').ok) return; this.pc.aiming = on; if (!on && this.pc.device !== 'touch') this.aimer.release(); if (on && this.pc.cover) this.pc.peek = true; if (!on) this.pc.peek = false; }
+  setAiming(on: boolean) { if (on && !this.canMove('aim').ok) return; this.pc.aiming = on; if (on && this.reg.weapon(this.pc.weapon).class !== 'melee') for (const a of this.ai.agents.values()) a.holdUp = false; if (!on && this.pc.device !== 'touch') this.aimer.release(); if (on && this.pc.cover) this.pc.peek = true; if (!on) this.pc.peek = false; }
   setFiring(on: boolean) { this.pc.firing = on && this.canMove('fire').ok; }
   /** Reload, or with a jammed gun, rack it clear (the one button a touch player has for both). */
   reload() { if (this.gunState()?.jammed) { this.clearJam(); return; } const g = this.currentGun(); if (g && this.player) g.startReload(this.inv.reserve(this.player.lead, g.def.id), this.mods()); }
@@ -531,7 +639,7 @@ export class Gameplay {
     if (this.pc.cover) { this.cover.release(this.player.id); this.pc.cover = null; this.pc.peek = false; return null; }
     const p = this.player.position();
     const c = this.cover.near(p[0], p[2], moveDir, undefined, this.playerThreat());
-    if (c) { this.cover.claim(c, this.player.id); this.pc.cover = c; }
+    if (c) { this.cover.claim(c, this.player.id); this.pc.cover = c; this.teach.did('cover'); }
     return c;
   }
   /** the nearest hostile who knows you're there (alerted or fighting): what cover should face */
@@ -630,11 +738,15 @@ export class Gameplay {
   coverState() { const c = this.pc.cover; if (!c) return null; return { height: c.height === 'high' ? 'high' as const : 'low' as const, side: c.edge === -1 ? 'left' as const : 'right' as const, peek: this.pc.peek, blind: this.pc.blind, point: c.id, normal: [c.nx, c.nz] as [number, number] }; }
   setBlindFire(on: boolean) { this.pc.blind = on; }
   surrender(on: boolean) { this.pc.surrendered = on; }
-  setContext(c: Partial<Pick<PlayerCombatState, 'vehicle' | 'indoors' | 'subway' | 'atHome' | 'device' | 'assist' | 'speed' | 'sprinting' | 'tempF' | 'raining' | 'unlimitedSprint' | 'vehicleYaw' | 'crouch' | 'indoorsPublic' | 'hiding' | 'fireMode' | 'gyro' | 'carrying' | 'cuffed'>>) { Object.assign(this.pc, c); if (c.gyro) this.pc.assist = 'off'; }
+  setContext(c: Partial<Pick<PlayerCombatState, 'vehicle' | 'indoors' | 'subway' | 'atHome' | 'device' | 'assist' | 'speed' | 'sprinting' | 'tempF' | 'raining' | 'unlimitedSprint' | 'vehicleYaw' | 'crouch' | 'indoorsPublic' | 'hiding' | 'fireMode' | 'gyro' | 'carrying' | 'cuffed'>>) { if (c.crouch) this.teach.did('crouch'); Object.assign(this.pc, c); if (c.gyro) this.pc.assist = 'off'; }
   /** Take the gun and rounds off a downed enemy within reach. Guns come in random condition and tier. */
   loot(): { weapon: string | null; rounds: number } | null {
     if (!this.player) return null;
     const p = this.player.position(), lead = this.player.lead;
+    { const i = this.droppedGuns.findIndex((d) => Math.hypot(d.x - p[0], d.z - p[2]) < 2);
+      if (i >= 0) { const d = this.droppedGuns.splice(i, 1)[0], item = this.reg.itemForWeapon(d.weapon);
+        if (item) { const state = lootGun(this.rng, d.faction), inv = this.inv.ensure(lead); if (this.inv.give(lead, item.id) > 0) inv.guns.set(d.weapon, state); }
+        this.emit('pickup', { kind: 'gun', weapon: d.weapon, rounds: 0, at: [d.x, p[1], d.z], cents: 0 }); this.teach.did('pick_up'); return { weapon: d.weapon, rounds: 0 }; } }
     for (const a of this.ai.agents.values()) {
       if (a.alive || !a.gun || a.looted || Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) > 2.5) continue;
       a.looted = true;
@@ -1149,6 +1261,7 @@ export class Gameplay {
       sim.on('vehicleTowed', (e) => this.ownership.tow(carOf(e), day()));
     }
     sim.on('pedBumped', (e) => this.onPedBumped(e));
+    sim.on('pedConfronts', (e) => this.onConfront(e as { id: number; act: string; target: string; x: number; z: number }));
     // street vendors placed by the sim (STREET_VENDORS.md): spawned and gone as carts arrive and leave
     sim.on('vendorSpawned', (e) => { this.registerVendor(String(e.id), e.kind, e.x, e.z, e.variant === undefined ? undefined : Number(e.variant)); if (e.pedId !== undefined) this.vendorPed.set(String(e.id), Number(e.pedId)); if (e.cart?.prop) this.cartProp.set(String(e.cart.prop), String(e.id)); });
     sim.on('vendorGone', (e) => this.vendorPos.delete(String(e.id)));
@@ -1282,7 +1395,7 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ one context button (TOUCH_CONTROLS.md)
   /** What the single context button would do right now, highest priority first. The UI shows `label`. */
-  contextAction(): { kind: 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
+  contextAction(): { kind: 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
     const p = this.player.position();
     const enc = [...this.policeSys.units.values()].find((u) => u.state === 'encounter' && Math.hypot(u.x - p[0], u.z - p[2]) < 6);
@@ -1298,6 +1411,7 @@ export class Gameplay {
     }
     { const b = this.bodies.nearest(p[0], p[2], 1.6); if (b && this.pc.carrying === 'none' && !(this.ai.agents.get(b.id)?.gun && !this.ai.agents.get(b.id)?.looted)) return { kind: 'carryBody', label: 'Carry', target: b.id }; }
     for (const a of this.ai.agents.values()) if (!a.alive && a.gun && !a.looted && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 2.5) return { kind: 'pickUp', label: `Pick up ${this.shortName(a.gun.def.id)}`, target: a.id };
+    for (const d of this.droppedGuns) if (Math.hypot(d.x - p[0], d.z - p[2]) < 2) return { kind: 'pickUp', label: `Pick up ${this.shortName(d.weapon)}`, target: d.id };
     for (const a of this.ai.agents.values()) if (this.ai.unaware(a.id) && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 1.4) return { kind: 'takedown', label: 'Takedown', target: a.id };
     const ring = this.phones.pending.find((c) => c.ringing); if (ring) { const ph = this.phones.phones.get(ring.ringing!); if (ph && Math.hypot(ph.x - p[0], ph.z - p[2]) < 3) return { kind: 'answerPhone', label: 'Answer', target: ph.id }; }
     for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3) { const m = this.cars.methods(c.id, this.player.lead); if (m.length) return { kind: 'enterVehicle', label: m[0] === 'keys' || m[0] === 'unlocked' ? 'Get in' : m[0] === 'carjack' ? 'Carjack' : 'Steal car', target: c.id }; }
@@ -1311,6 +1425,7 @@ export class Gameplay {
     { const v = this.vendorNear(p[0], p[2]); if (v && this.pc.carrying === 'none' && this.vendors.open(v, this.economy.nowH()) && !(v.kind === 'monte' && this.copNear(this.vendorPos.get(v.id)!.x, this.vendorPos.get(v.id)!.z, Gameplay.MONTE_LOOKOUT))) return v.kind === 'shoeshine' ? { kind: 'shine', label: `Shine ${this.shinePrice()}¢`, target: v.id } : v.kind === 'monte' ? { kind: 'monte', label: 'Find the lady', target: v.id } : { kind: 'buy', label: 'Buy', target: v.id }; }
     // on foot with nobody to fight and nothing else here: say hello to a passer-by (hold / alt: mouth off)
     for (const a of this.ai.agents.values()) if (a.wounded && a.alive && !a.spared && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < Gameplay.DOWNED.spareR) return { kind: 'spare', label: 'Leave him be', target: a.id };
+    { const c = this.confrontedBy(); if (c) return { kind: 'shoveBack', label: 'Shove back', target: `ped:${c.pedId}` }; }
     { const sorry = this.apologyTarget(); if (sorry) return { kind: 'apologise', label: 'Apologise', target: sorry, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
     if ((!t || t.ped) && this.touchMode() === 'foot' && this.pc.carrying === 'none') { const q = this.nearestGreetable(); if (q) return { kind: 'greet', label: 'Say hello', target: `ped:${q.id}`, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
     // touch in combat has its own Cover/Leave/Roll button (TouchLayout slot a): don't offer the same thing twice
@@ -1328,6 +1443,7 @@ export class Gameplay {
       case 'surrender': this.surrender(true); break;
       case 'payOff': { const r = this.policeSys.reportFor(this.player.id); this.bribe(a.target!, expectedBribeOf(r?.heat ?? 1)); break; }
       case 'pickUp': this.loot(); break;
+      case 'shoveBack': { const c = this.confrontedBy(); if (c) { this.confronts.delete(c.pedId); this.startBrawl(c.pedId, 'shoved'); } break; }
       case 'takedown': this.takedown(); break;
       case 'answerPhone': this.phones.answer(this.player.lead, a.target!); break;
       case 'enterVehicle': { const m = this.cars.methods(a.target!, this.player.lead)[0]; this.enterCar(a.target!, m); break; }
@@ -1435,8 +1551,9 @@ export class Gameplay {
   /** Swipe on the lock reticle: +1 right / −1 left (same as cycleLock). */
   swipeLock(dir: 1 | -1) { return this.cycleLock(dir); }
   update(dt: number) {
-    if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); }
+    if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); if (this.lastLock) this.teach.did('lock_on'); }
     this.updateGunner(dt);
+    this.updateTeach(dt);
     if (this.pendingFurniture) { const f = this.pendingFurniture; this.pendingFurniture = null; this.bindFurniture(f); }
     this.streamFurniture();
     const T0 = now();
@@ -1590,6 +1707,7 @@ export class Gameplay {
   }
 
   private applyDamage(id: string, d: { amount: number; region?: string; source?: string; type: DamageType; bleed?: number; power?: number }) {
+    { const ag = this.ai.agents.get(id); if (ag && ag.holdUp) ag.holdUp = false; }
     if (this.childPeds.has(id)) return null;
     const before = this.healthSys.state(id);
     if (!before || before.dead) return null;
@@ -1664,6 +1782,12 @@ export class Gameplay {
         // the blow's direction (the push it gives) and whether it's heavy (a heavy, a kick, or a counter) for characters' hit()
         dir: meleeDir(h.push, this.actors.get(h.attacker)?.pos(), this.actors.get(h.target)?.pos()), heavy: h.kind === 'heavy' || h.kind === 'kick' || h.counter });
       this.emit('melee', { ...h, attack: h.kind, kind: 'hit' });
+      { const ag = this.ai.agents.get(h.target); if (ag) { ag.holdUp = false; if (h.attacker === this.player?.id && !h.blocked && ag.alive && ag.gun && (h.kind === 'heavy' || h.counter) && this.disarm(ag, h.push)) this.teach.did('disarm'); } }
+      // the player's blows: the first landed is melee learnt; the second asks for a heavy; a heavy is heavy learnt
+      if (h.attacker === this.player?.id && !h.blocked) { this.teach.did('melee'); if (h.kind === 'heavy') this.teach.did('heavy'); else if (++this.playerHits >= 2) this.teach.need('heavy'); }
+      // he shoved first (sim's last straw): hitting back inside the window is the brawl he asked for, not an assault
+      if (h.attacker === this.player?.id && t?.kind === 'ped') { const n = Number(String(t.id).replace(/^ped:/, '')), c = this.confronts.get(n);
+        if (c !== undefined && this.time - c <= Gameplay.CONFRONT.window) { this.confronts.delete(n); this.startBrawl(n, 'shoved'); return; } }
       if (h.attacker === this.player?.id && t && !h.blocked && !this.sanctioned) {
         const armed = this.reg.weapon(this.pc.weapon).class === 'melee' && this.pc.weapon !== 'weapon.fists';
         this.crime(t.kind === 'cop' ? 'assault_officer' : res?.killed ? 'homicide' : armed ? 'assault_weapon' : 'assault', { victim: t.id });
@@ -1694,9 +1818,9 @@ export class Gameplay {
     this.ownership.on('towed', (e) => { for (const b of this.bodies.openTrunk(e.car)) this.bodyFound(b, e.car); });
     this.props.on('coins', (e) => { if (this.player) { this.inv.addMoney(this.player.lead, e.cents, 'coins'); this.emit('pickup', { kind: 'coins', ...e }); } });
     this.witnesses.on('witnessed', (e) => this.emit('witness', { kind: 'witnessed', ...e }));
-    this.witnesses.on('heading', (e) => this.emit('witness', { kind: 'heading', ...e }));
+    this.witnesses.on('heading', (e) => { this.emit('witness', { kind: 'heading', ...e }); if (e.to !== 'unit') this.teach.need('witness', { ped: e.ped, to: e.to, box: e.id, x: e.x, z: e.z }); });
     this.witnesses.on('calling', (e) => this.emit('witness', { kind: 'calling', ...e }));
-    this.witnesses.on('silenced', (e) => this.emit('witness', { kind: 'silenced', ...e }));
+    this.witnesses.on('silenced', (e) => { this.emit('witness', { kind: 'silenced', ...e }); this.teach.did('witness'); });
     this.witnesses.on('panicked', (e) => this.emit('witness', { kind: 'panicked', ...e }));
     this.policeSys.on('reportFiled', (e) => this.emit('reportFiled', { precinct: e.report.precinct, severity: e.report.heat, description: e.report.description, lastKnown: e.report.lastKnown, via: e.via, merged: e.merged, id: e.report.id }));
     this.policeSys.on('radio', (e) => this.emit('radio', e));
@@ -2300,7 +2424,7 @@ export class Gameplay {
    * bound to an actor id such as an AI agent or 'ped:N'), zones (restricted or not), an optional disguise role, and
    * how many ally covers and bluffs the section allows. Events: `stealth {kind, watcher, at, resolution?}`.
    */
-  beginStealth(o: Parameters<Stealth['begin']>[0]) { this.wireStealth(); this.stealth.begin(o); }
+  beginStealth(o: Parameters<Stealth['begin']>[0]) { this.wireStealth(); this.stealth.begin(o); this.teach.need('crouch'); }
   private stealthWired = false;
   private wireStealth() { if (this.stealthWired) return; this.stealthWired = true; this.stealth.on((e) => {
       this.emit('stealth', e);
@@ -2752,7 +2876,7 @@ export class Gameplay {
     return c.alt ? `${c.label} · Hold [${glyph}] ${c.alt.label}` : c.label;
   }
   /** The alternate on the context button (hold on touch, a second key elsewhere): mouth off instead of hello. */
-  doAltContextAction() { const a = this.contextAction(); return a?.alt?.kind === 'antagonize' ? this.antagonize(a.target) : null; }
+  doAltContextAction() { const a = this.contextAction(); if (a?.alt) this.teach.did('alt_talk'); return a?.alt?.kind === 'antagonize' ? this.antagonize(a.target) : null; }
   static BUMP = { shoveBack: 0.35, shoveStumble: 0.5, assaultAfter: 3, window: 30 } as const;
   private shoves = new Map<string, number[]>();
   // ------------------------------------------------------------------ brawlers (sim's releasePed hand-off)
@@ -2761,6 +2885,25 @@ export class Gameplay {
   /** A street fight lasts until someone's down, the brawler loses heart, the player walks off (25 m) or 30 s pass. */
   static BRAWL = { seconds: 30, walkAway: 25, hp: 55 } as const;
   readonly brawls = new Map<string, { pedId: number; until: number; reason: 'shoved' | 'robbed' | 'provoked'; archetype?: string }>();
+  /** sim's last straw (grudge 3): a ped shoved the player. For CONFRONT.window s the player may shove back (a brawl he
+   *  started, so no crime) or hit him (the same); walking off lets it go, and sim lowers his grudge itself. */
+  static CONFRONT = { window: 6, reach: 2.5 } as const;
+  readonly confronts = new Map<number, number>();
+  private onConfront(e: { id: number; act: string; target: string; x: number; z: number }) {
+    if (e.target !== 'player' || !this.player) return;
+    this.confronts.set(Number(e.id), this.time);
+    this.emit('notice', { kind: 'confronted', ped: `ped:${e.id}`, act: e.act, at: [e.x, 0, e.z] });
+    this.emit('melee', { kind: 'stagger', target: this.player.id, attacker: `ped:${e.id}`, light: true }); // the shove lands: a half-step back
+  }
+  /** the ped who just shoved you, if he's still in reach and the moment hasn't passed */
+  private confrontedBy(): { pedId: number } | null {
+    const p = this.player?.position(); if (!p) return null;
+    for (const [pedId, t] of this.confronts) {
+      if (this.time - t > Gameplay.CONFRONT.window) { this.confronts.delete(pedId); continue; }
+      const q = this.port.ped(String(pedId)); if (q && Math.hypot(q.x - p[0], q.z - p[2]) <= Gameplay.CONFRONT.reach) return { pedId };
+    }
+    return null;
+  }
   /** Take a ped over from the sim as a fist fighter (non-lethal fists; the brawler started it, so no crime for the player). */
   startBrawl(pedId: number, reason: 'shoved' | 'robbed' | 'provoked') {
     const sim = this.simLike; if (!sim?.releasePed || !this.player) return false;
@@ -3089,13 +3232,14 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { teach: this.teach.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
     // composed looks are outfits: register them before the inventory refers to them
     this.looks.clear(); for (const o of ((s as any).looks ?? []) as OutfitDef[]) { this.syncGarments(o); this.looks.set(o.id, o); this.reg.outfits.set(o.id, o); }
     this.closet.restore((s as any).closet);
+    this.teach.restore((s as any).teach);
     this.permits.clear(); this.permitRefused.clear();
     this.luxOwned.clear(); this.tenancy.clear();
     for (const [l, a] of Object.entries(((s as any).luxury?.owned ?? {}) as Record<string, string[]>)) this.luxOwned.set(l, new Set(a));

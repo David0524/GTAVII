@@ -54,6 +54,8 @@ export interface Agent {
   wounded?: boolean; spared?: boolean;
   /** unaware agents build suspicion before they notice someone (stealth) */
   suspicion: number; knockedOut: boolean;
+  /** a hold-up: gun on you, not firing, until hit, drawn on, or disarmed (missions/combat.ts takedown) */
+  holdUp?: boolean;
 }
 export interface CombatTarget { id: string; pos: V3; vel: [number, number]; team: 'player' | 'enemy'; alive: boolean; inCover: boolean; stance: 'stand' | 'crouch' | 'down'; /** footstep noise radius (m) this frame */ noise?: number; /** 0..1 light at their position */ light?: number }
 
@@ -245,6 +247,8 @@ export class CombatAI extends Emitter<AiEvents> {
       if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'retreat'); this.bark(a, 'cease', 8); return; }
     }
 
+    // --- a hold-up: the gun stays on you and nobody fires until it's broken
+    if (a.holdUp) { a.firing = false; if (st !== 'alert') this.setState(a, 'alert'); return; }
     // --- melee: no gun, out of ammo, or they're right on top of you
     const gunUsable = !!a.gun && (a.gun.loaded > 0 || a.ammo > 0);
     if (!gunUsable || (dist < 2.6 && a.faction !== 'police')) {

@@ -57,3 +57,23 @@
 | 8 | Hold V → heavy, tap → light | ✅ `["heavy","light"]` on a fresh page, `["heavy"]` after a custody release | ✅ |
 | 8 | Cover slide / swap | read in the code (needs a cover piece under the player) | – |
 | 9 | Traffic and parked cars registered | not yet (engine's next pass) | – |
+
+## Re-run on engine 058edc29, 2026-12-02: all pass
+JSON: `docs/gameplay_live_smoke_058edc29.json`. This build has UI's reel-change cards, the custody screen and the receipt slip.
+
+| # | Item | Result |
+|---|---|---|
+| 0 | Witness → call box → report → units | ✅ |
+| 1a | Wasted | ✅ Gramercy Infirmary card: "Six hours later. Discharged. Bill $85, paid from your pockets $14, written off by the almoner $70, owed to the hospital $1", at the hospital, +360 min |
+| 1b | Arrest → custody screen | ✅ Call a lawyer / Bail · Nick comes down / Sit out the night, each with its note |
+| 1c | Released | ✅ at the Madison Square desk (0 m), custody closed |
+| 2 | Counter shop; clothing store | ✅ Royal Cafeteria; ✅ "Mercy's" (brand), 28 pieces in 6 slots |
+| 3 | Receipt | ✅ register-tape slip: "Royal Cafeteria · Coffee, to go .20 · Total .20 · 06-22-74 7:00A · Thank you · Come again" |
+| 4 | Cash | ✅ HUD = wallet ($287.14); "+$12.34" flash; the lead-switch screen reads the wallet (`main.ts:521` `cashOf`) |
+| 5–7 | Pockets, broken props, `?tune=1` | ✅ |
+| 8 | Hold V → heavy | ✅ `meleeAttack:heavy` |
+
+**Not in this build yet:**
+- the combat-objective driver (gameplay d005b28a): `combat` objectives still auto-complete;
+- traffic and parked cars (#23.9);
+- the vehicles hooks (#22).
