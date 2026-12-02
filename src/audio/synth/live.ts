@@ -63,17 +63,27 @@ export interface EngineHandle extends SourceGraph {
   set(rpm: number, load: number, speed: number, wet: number): void;
   /** 0 = heard from outside, 1 = from the driver's seat: through the firewall (low, boomy) and the floor (road boom). */
   setCabin(a: number): void;
+  /** Hybrid: add the class's recorded engine (CC0 grains) under the synthesis; null = procedural only. */
+  setGrains(src: { data: Float32Array; marks: Float32Array; f0: number; cyl: number; strokes: number } | null, trim?: number): void;
+  readonly hybrid: boolean;
 }
+/** Tests only: hear one layer of the hybrid engine ('synth' | 'grains'), or both. */
+export const ENGINE_DEBUG = { layer: 'both' as 'both' | 'synth' | 'grains' };
+/** Recorded layer's muffler and level per class (level-matched to the synthesis by vehicle-check L). */
+export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.54, k: 0.6, tilt: 9 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6 } };
 export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: string, seed: number, gain = 1): EngineHandle {
+  // (seed also seeds the grain player)
   const g = new Graph(ctx);
   const profile = ENGINE_PROFILES[profileId] ?? ENGINE_PROFILES.v8_small;
   const w = g.worklet('t74-engine', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { profile, seed } });
-  const eg = g.gain(gain * 0.9); w.connect(eg).connect(g.output);
+  // Synthesis (and, in the hybrid, the recorded layer) sum here, then go out directly or through the cabin.
+  const sum = g.gain(1), wsyn = g.gain(1); w.connect(wsyn).connect(sum);
+  const eg = g.gain(gain * 0.9); sum.connect(eg).connect(g.output);
   // Tyre/road roar and wet spray: dominate above ~40 km/h.
   const road = g.loop(noise.pink, 1); const rlp = g.filter('lowpass', 500, 0.5); const rg = g.gain(0); road.connect(rlp).connect(rg).connect(g.output);
   const spray = g.loop(noise.white, 1); const sbp = g.filter('bandpass', 4500, 0.6); const sg = g.gain(0); spray.connect(sbp).connect(sg).connect(g.output);
   // Cabin path: the firewall passes the low end and the body booms; the floor carries road boom, not tyre hiss.
-  const fw = g.filter('lowpass', 380, 0.7), fw2 = g.filter('lowpass', 650, 0.6), boom = g.filter('peaking', 95, 1.4, 6), cg = g.gain(0); w.connect(fw).connect(fw2).connect(boom).connect(cg).connect(g.output);
+  const fw = g.filter('lowpass', 380, 0.7), fw2 = g.filter('lowpass', 650, 0.6), boom = g.filter('peaking', 95, 1.4, 6), cg = g.gain(0); sum.connect(fw).connect(fw2).connect(boom).connect(cg).connect(g.output);
   const rb = g.filter('lowpass', 140, 0.9), rbp = g.filter('peaking', 45, 1.5, 6), rbg = g.gain(0); road.connect(rb).connect(rbp).connect(rbg).connect(g.output);
   const rpm = w.parameters.get('rpm')!, load = w.parameters.get('load')!, pitch = w.parameters.get('pitch')!;
   w.parameters.get('gain')!.value = 1;
@@ -86,8 +96,39 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
     rg.gain.setTargetAtTime(v * v * 0.35 * (1 - 0.85 * cab), t, 0.1); rbg.gain.setTargetAtTime(v * v * 0.6 * cab, t, 0.1);
     sg.gain.setTargetAtTime(wt * v * 0.05 * (1 - 0.7 * cab), t, 0.1);
   };
+  // Hybrid: recorded pulses re-timed to the rpm, brighter and louder with load (the recording is a free-revving
+  // engine), fading back toward the synthesis far above the recording's own rpm where re-timing stops sounding real.
+  let grains: { node: AudioWorkletNode; tilt: BiquadFilterNode; gg: GainNode; f0: number; order: number; trim: number; k: number; span: number } | null = null;
+  (h as { hybrid: boolean }).hybrid = false;
+  h.setGrains = (src, trim = 1) => {
+    if (grains || !src) return;
+    const node = g.worklet('t74-grains', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { data: src.data, marks: src.marks, seed } });
+    const mix = GRAIN_MIX[profileId] ?? { lp: 3000, trim: 1, k: 0.6, tilt: 9 };
+    const tilt = g.filter('highshelf', 900, 0.7, 0), mlp = g.filter('lowpass', mix.lp, 0.7), gg = g.gain(0);
+    node.connect(tilt).connect(mlp).connect(gg).connect(sum);
+    node.parameters.get('gain')!.value = 1;
+    grains = { node, tilt, gg, f0: src.f0, order: src.strokes === 4 ? src.cyl / 2 : src.cyl, trim: trim * mix.trim, k: mix.k, span: mix.tilt };
+    (h as { hybrid: boolean }).hybrid = true;
+    wsyn.gain.setTargetAtTime(0.5, ctx.currentTime, 0.05);
+    lastR = -1; h.set(rpm.value, load.value, sp, wt);
+  };
+  let lastR = -1, lastL = -1;
   h.set = (r, l, speed, wet) => {
     rpm.value = r; load.value = l; rlp.frequency.setTargetAtTime(250 + speed * 35, ctx.currentTime, 0.1);
+    if (grains && (Math.abs(r - lastR) > 2 || Math.abs(l - lastL) > 0.01)) {
+      lastR = r; lastL = l; const t = ctx.currentTime, rate = r / 60 * grains.order, ratio = rate / grains.f0;
+      grains.node.parameters.get('rate')!.setTargetAtTime(rate, t, 0.01);
+      const w = ratio <= 2.4 ? 1 : Math.max(0.35, 1 - (ratio - 2.4) / 1.6 * 0.65);
+      const solo = ENGINE_DEBUG.layer;
+      // Pulse strength follows the synthesis's own model (load^0.8, rpm/redline), normalised at 2,000 rpm half load;
+      // the pulse count per second already follows the rpm.
+      const amp = (x: number, y: number) => (0.22 + 0.78 * Math.pow(y, 0.8)) * (0.45 + 0.55 * x / profile.redline);
+      // Re-timed grains gain less level with rpm than a real engine does (measured, vehicle-check L): ratio^k restores
+      // the synthesis's rpm curve; normalised at 2,000 rpm.
+      const rr = Math.pow(ratio / (2000 / 60 * grains.order / grains.f0), grains.k);
+      grains.gg.gain.setTargetAtTime(solo === 'synth' ? 0 : grains.trim * w * rr * amp(r, l) / amp(2000, 0.5), t, 0.03); grains.tilt.gain.setTargetAtTime(-6 + grains.span * l, t, 0.03);
+      wsyn.gain.setTargetAtTime(solo === 'grains' ? 0 : 1 - 0.5 * w, t, 0.05);
+    }
     if (Math.abs(speed - sp) > 0.2 || wet !== wt) { sp = speed; wt = wet; mix(); }
   };
   h.setCabin = (a) => { a = Math.max(0, Math.min(1, a)); if (a !== cab) { cab = a; mix(); } };

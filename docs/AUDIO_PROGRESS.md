@@ -263,6 +263,76 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Vehicles II: hybrid engines, the driver's seat, brakes (oversight milestone, 2026-12-02)
+`npx tsx tools/audio/vehicle-check.ts` now covers parts A–M. All parts pass. The montages are:
+- `shots/audio/vehicles.ogg`: A–K, plus a drive heard from the seat.
+- `shots/audio/engine_ab.ogg`: the blind A/B. Its key is in `shots/audio/engine_ab_key.md`; listen first, then read.
+
+### Hybrid player-car engines (CC0 recordings + synthesis)
+- **Sources:** three Freesound CC0 recordings (licence read on each page; rows in docs/licenses/ASSETS.md).
+
+  | Class | Recording | rpm | Source firing frequency |
+  |---|---|---|---|
+  | v8_big | 1978 big-block V8, 16 s at cold fast idle | 1,376 | 91.7 Hz |
+  | v8_small | small-block V8, 12 s at warm idle | 748 | 49.9 Hz |
+  | i6_worn | straight-piped inline six, 2.2 s just after start-up | 1,423 | 71.2 Hz |
+
+  - **How each rpm was read:** `engine-grains.ts --spectrum` takes a high-resolution spectrum. The strongest low peak is the firing order, and the half-orders around it fix the crank rate. Example: the big V8 has peaks at 2.5, 3, 3.5 and 6.5 × 22.93 Hz, and none at the 45.9 Hz a 688 rpm engine would fire at.
+  - **Rejected sources:**
+    - A garage Rocket 350 recording: noise below 15 Hz and a smeared comb.
+    - A Duster recording: its comb and its tracker disagreed.
+    - No CC0 source qualified for the compact four or the diesels, so those stay fully procedural.
+- **Method:** pitch-synchronous grains (worklet `t74-grains`).
+  - Each firing pulse of the recording is one grain, Hann-windowed over two of its own periods.
+  - Grains are laid down at the target firing rate, in the recording's own order, so the V8's bank-to-bank burble survives.
+  - Lower rpm spaces the same pulses further apart, as a real engine does. Above the source rate, windows shrink to two target periods, and each grain keeps its energy.
+  - Loops are seamless: every grain is independent.
+  - **The mix:**
+    - The synthesis runs at half level underneath and keeps the load response.
+    - The recorded layer follows the synthesis's pulse-strength model, plus an rpm curve fitted from measurements.
+    - It gets brighter with load and a muffler per class, and fades back toward the synthesis above 2.4× its source rate.
+  - Pitch marks are computed in the browser at load: 13 ms for the 12 s source.
+  - Memory: 0.4–3.1 MB decoded, one class at a time (the attached car's).
+- **Measured:**
+
+  | Check | Result |
+  |---|---|
+  | A. Firing frequency, hybrid classes | v8_big 133.7 Hz (exp. 133.3), v8_small 133.2, i6_worn 100.0. Re-timing puts the rate on target by construction; a mis-tagged source would change timbre, not pitch |
+  | B. Load at 1,600 rpm (v8_small hybrid) | +4.8 dB louder, +6.4 dB brighter. Before the hybrid: +5.8 / +6.0 |
+  | L. Loudness vs the all-synth engine at idle, 2,000 rpm half load and 3,500 full load (pass ±2 dB) | v8_big −1.7 / −0.5 / +0.8; v8_small −0.9 / +1.2 / −0.7; i6_worn +0.3 / −0.4 / +1.9. The recorded layer sits 3.4–6.2 dB above the synth layer at idle and mid, so it carries the timbre |
+  | M. Cycle-to-cycle life: std dev of each 2-revolution cycle's level, synth → hybrid | v8_big idle 0.71 → 0.67 (the synthesis already models big-cam lope), 2,000 rpm 0.11 → 0.72; v8_small 0.24 → 0.30 and 0.19 → 0.72; i6_worn 0.50 → 1.01 and 0.38 → 1.71. Pass: no more regular than the synthesis and under 2 dB (no pumping) |
+  | Cost | +1.45% of one core in headless Chromium (median of 3 runs of a 10 s scene); main-thread update p95 unchanged at 0.20 ms; 0 leaked nodes |
+
+- **Found while measuring:**
+  - **Grain energy:** shortened grains lost energy, so loudness barely rose with rpm. Fixed with per-grain √(length ratio) gain, plus the fitted rpm exponent.
+  - **i6 pumping:** the i6 excerpt's start-up flare made the loop pump (2.4–3.3 dB cycle to cycle). Fixed by flattening each source's 0.25 s envelope at build time.
+- **Honest limits:**
+  - The recordings are free-revving and stationary, so load comes from the synthesis plus filtering, not from loaded recordings.
+  - The sources are 128 kbit/s previews, single positions, one rpm each. Far from a source's rpm, re-timing keeps the pulse but not how the exhaust's resonance changes, so the synthesis takes back over above 2.4× the source rpm.
+  - The big-V8 source is a cold fast idle.
+  - The A/B has been rendered but not yet judged by a human listener.
+
+### The driver's seat, cabin layer, brakes
+| Check | Result |
+|---|---|
+| G. Own engine through the firewall | Energy above 500 Hz −9.4 dB vs outside (FFT; the old octave filters' skirts hid it). A street horn 12 m away: −7.8 dB overall, −10.6 dB above 1 kHz (through the uncompressed mix) |
+| H. Flasher; dash clock | 85 flashes a minute (period standard 60–120); tick vs tock 6.4 dB apart; clock 5.00 ticks a second |
+| I. Brake squeal | Silent above 7 m/s; −18.8 dB below 5 m/s at 4.7 kHz on a worn-brake car; silent on a car whose brakes don't squeal; the deceleration estimate works without a pedal signal |
+| J. Whine | Pinion whine at the mesh frequency within 0.1% at 15 and 25 m/s; planetary whine in first gear 767 Hz (exp. 767); +8.8 dB on drive vs steady cruise; about 19 dB under the engine |
+| K. Trim rattles | 1.0/s at 5 m/s, 2.4/s at 15 m/s; 3.0/s on cobbles at 5 m/s |
+
+- **API and fixes:**
+  - **New calls:** `audio.setCabin(vehicleId, { windows })` and `audio.prepareVehicle(class)`. Engine request 19 also asks for the getters `brake()`, `indicator()` and `surface()`.
+  - **Exemption:** the listener's own car is exempt from "outside" muffling (`VoiceOptions.own`).
+  - **Separate fix:** the check's horn had been placed inside a building, where occlusion already muffled it; it now sits up the street.
+  - **Loudness:** level comparisons use the home-theatre mix, because mobile's 2:1 bus compressor halves differences.
+- **Main suite after this milestone:** sessions −15.76 and −22.57 LUFS, TP −1.50; all checks pass.
+- **vs GTA V / RDR2:**
+  - **Closer to GTA V:** GTA V's player cars are recorded per model across rpm and load, with separate intake and exhaust layers. With one CC0 idle recording per class we now get the real pulse shape and irregularity: 0.7–1.7 dB of cycle-to-cycle life against the synthesis's 0.1–0.5. At idle and low rpm, the part heard in traffic and at lights, that closes most of the "synthetic up close" gap.
+  - **Still behind:** high rpm under load, where GTA V's loaded on-board recordings win.
+  - **Cabin:** GTA V's first-person cabin mix muffles the world and keeps the engine. We do both, plus period cabin details GTA V doesn't attempt: the thermal flasher's tick and tock, drivetrain whine, the dash clock.
+  - **RDR2:** has no cars; its wagons' creak and harness detail is the bar for our trim rattles, which are simpler.
+
 ## Vehicles, measured (oversight milestone, 2026-12-02)
 `npx tsx tools/audio/vehicle-check.ts`.
 - **Setup:**

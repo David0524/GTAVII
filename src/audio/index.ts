@@ -17,6 +17,7 @@ import { AcousticGeometry, type StreetRec } from './acoustics/geometry';
 import { CanyonAnalyzer, interiorReverb, lerpReverb, OUTDOOR_KINDS } from './acoustics/canyon';
 import { RoomTone } from './world/roomTone';
 import { AssetBank, GROUPS, RESIDENT_GROUPS } from './assets/bank';
+import { EngineGrains } from './vehicles/engineGrains';
 import { makeNoise, noiseBytes, bufferSource, type Noise } from './synth/live';
 import { CityMap, weekday } from './world/cityMap';
 import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio } from './world/ambience';
@@ -58,6 +59,9 @@ export class AudioSystem {
   private env!: Env;
   private ambience: Ambience | null = null;
   private vehicles!: VehicleAudio;
+  private engineGrains: EngineGrains | null = null;
+  /** Player-car engines: recorded CC0 grains blended with the synthesis (true) or synthesis only. */
+  set hybridEngines(on: boolean) { if (this.vehicles) this.vehicles.hybrid = on; }
   private footsteps: Footsteps | null = null;
   private vendors!: Vendors;
   private crowd!: CrowdReactions;
@@ -110,6 +114,7 @@ export class AudioSystem {
     };
     this.env = env;
     this.vehicles = new VehicleAudio(env);
+    this.engineGrains = new EngineGrains(ctx, this.baseUrl); this.vehicles.grains = this.engineGrains;
     const radio = new RadioSystem(env, stations);
     const dlg = new DialogueSystem(env, this.baseUrl); dlg.contentEnabled = this.useContent;
     this.voiceLib = new VoiceLibrary(ctx, this.baseUrl); dlg.lib = this.voiceLib; radio.voices = this.voiceLib;
@@ -286,6 +291,8 @@ export class AudioSystem {
   private interior: { kind: string | null; blend: number; volume?: number } = { kind: null, blend: 0 };
   private roomTone: RoomTone | null = null;
 
+  /** Load a vehicle class's recorded engine (hybrid) before it's attached: on the loading screen, or as the player nears a car. */
+  prepareVehicle(profile: string): Promise<void> { return this.vehicles ? this.vehicles.prepare(profile) : Promise.resolve(); }
   attachVehicle(v: AttachedVehicle, profile: string): () => void { return this.vehicles.attach(v, profile); }
 
   /**
@@ -451,7 +458,7 @@ export class AudioSystem {
 
   get stats() {
     return {
-      state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 },
+      state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 }, engineGrains: this.engineGrains ? { ...this.engineGrains.stats } : null,
       canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
       dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,

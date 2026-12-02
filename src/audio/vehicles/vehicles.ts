@@ -16,6 +16,7 @@ import type { Voice } from '../core/voices';
 import type { Vec3 } from '../config';
 import { VehicleLights, type TrafficVehicleView } from '../../shared/traffic';
 import { CLASS_ENGINE, ENGINE_PROFILES } from '../worklets/engineProfile';
+import type { EngineGrains, GrainSource } from './engineGrains';
 import { HORN_KINDS, brakeSource, cabinSource, engineSource, hornSource, sirenSource, skidSource, workletSource, type BrakeHandle, type CabinHandle, type EngineHandle, type SkidHandle } from '../synth/live';
 import { Rng } from '../worklets/dsp';
 import { CURVE, curve } from '../world/cityMap';
@@ -36,6 +37,8 @@ interface Attached {
   prevRpm?: number; prevLoad?: number; popT?: number; shiftT?: number; shiftEvents?: boolean;
   /** Brake squeal (worn brakes on light, slow stops) and the estimate's state. */
   squeals: boolean; brake?: { voice: Voice; h: () => BrakeHandle | null; quiet: number }; prevSp?: number; decel: number;
+  /** The class's recorded engine (hybrid), once loaded. */
+  grain?: GrainSource | null;
 }
 /** Driveline for the whine: rear-axle ratio and pinion teeth (period sedan), tyre rolling radius (m). */
 const AXLE = 3.0, PINION_TEETH = 11, TYRE_R = 0.34, SUN_TEETH = 23;
@@ -85,12 +88,16 @@ export class VehicleAudio {
     }
   }
 
+  /** Load the class's recorded engine ahead of attach (loading screen, or the player walking up to a car). */
+  async prepare(profile: string) { const prof = ENGINE_PROFILES[profile] ? profile : CLASS_ENGINE[profile] ?? 'v8_small'; if (this.grains && this.hybrid) await this.grains.get(prof); }
   attach(v: AttachedVehicle, profile: string): () => void {
     const prof = ENGINE_PROFILES[profile] ? profile : CLASS_ENGINE[profile] ?? 'v8_small';
     let h: EngineHandle | null = null;
     const st: Attached = { v, voice: null as unknown as Voice, h: () => h, vel: [0, 0, 0], last: null, prof, squeals: hash(v.id + 'brake') % 3 !== 2, decel: 0 };
     st.voice = this.env.vm.play({ name: `veh.${v.id}`, bus: 'sfx', category: 'vehicle', priority: 8, loop: true, gain: 1, at: () => v.position(), vel: () => (v.velocity ? v.velocity() : st.vel), doppler: true, occlude: true,
-      build: (ctx) => (h = engineSource(ctx, this.env.noise, prof, hash(v.id), 1)) });
+      build: (ctx) => { h = engineSource(ctx, this.env.noise, prof, hash(v.id), 1); if (st.grain) h.setGrains(st.grain); return h; } });
+    // Hybrid: the class's CC0 recording joins under the synthesis as soon as it has loaded (and on any rebuild).
+    if (this.grains && this.hybrid) void this.grains.get(prof).then((d) => { st.grain = d; if (d && this.attached.get(v.id) === st) h?.setGrains(d); });
     v.on?.('skid', (e) => this.onSkid(v.id, e));
     // An explicit gear change from the vehicles stream (ENGINE_REQUESTS 18) replaces the rpm-drop guess from then on.
     v.on?.('shift', () => { st.shiftEvents = true; this.shifted(v.position(), st.prof, st.prof === 'diesel_bus'); });
@@ -112,6 +119,8 @@ export class VehicleAudio {
     const voice = this.env.vm.play({ name: `cabin.${st.v.id}`, bus: 'sfx', category: 'vehicle', priority: 8, loop: true, gain: 1, own: true, build: (ctx) => (h = cabinSource(ctx, this.env.noise, hash(st.v.id) + 9)) });
     this.cabin = { id: st.v.id, voice, h: () => h, blend: 0, nextRattle: 0, nextTick: 0, flash: { next: 0, on: false } };
   }
+  /** Recorded engine sources (set by AudioSystem); `hybrid` false keeps every engine procedural (A/B tests). */
+  grains: EngineGrains | null = null; hybrid = true;
   private cabin: { id: string; voice: Voice; h: () => CabinHandle | null; blend: number; nextRattle: number; nextTick: number; flash: { next: number; on: boolean } } | null = null;
 
   /** Cabin layers for the vehicle the listener sits in: whine and whir (live), rattles, clock and flasher (scheduled). */

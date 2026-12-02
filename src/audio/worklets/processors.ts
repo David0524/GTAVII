@@ -5,6 +5,7 @@
  * pushes a handful of parameters per frame.
  *
  *   t74-engine   procedural combustion engine (firing pulses -> exhaust waveguides -> muffler)
+ *   t74-grains   recorded engine (CC0) re-timed pulse by pulse to any rpm (pitch-synchronous overlap-add)
  *   t74-traffic  aggregate traffic mass for one sector (engine-grain cloud + road and wet tyre noise)
  *   t74-rain     modal rain: Minnaert bubbles, metal pings, canvas thumps, pavement ticks, drips
  *   t74-walla    crowd babble from N formant talkers (also kids in parks)
@@ -129,6 +130,53 @@ class EngineProcessor extends AudioWorkletProcessor {
   }
 }
 registerProcessor('t74-engine', EngineProcessor);
+
+// ====================================================================================== recorded engine grains
+/**
+ * A recorded engine played at any rpm without changing its timbre: each firing pulse of the recording (found by
+ * its pitch marks) is one grain, Hann-windowed over two of its own periods, and grains are laid down at the
+ * target firing rate in the recording's own order (so a V8's bank-to-bank burble pattern survives). Lower rpm
+ * spaces the same pulses further apart, as a real engine does; above the source rate the window shrinks to two
+ * target periods so at most two grains overlap. Looping is seamless by construction (grains are independent).
+ */
+class GrainsProcessor extends AudioWorkletProcessor {
+  static parameterDescriptors = [
+    { name: 'rate', defaultValue: 50, minValue: 1, maxValue: 2000, automationRate: 'k-rate' as const },
+    { name: 'gain', defaultValue: 1, minValue: 0, maxValue: 4, automationRate: 'k-rate' as const },
+  ];
+  private data: Float32Array; private marks: Float32Array; private k = 1; private acc = 1; private alive = true;
+  // Fixed slots (no allocation on the audio thread): start, length, position per grain; pos >= len means free.
+  private gs = new Int32Array(6); private gl = new Int32Array(6).fill(1); private gp = new Int32Array(6).fill(1); private ga = new Float32Array(6);
+  private gain = new Smooth(0, 30, SR); private rng = new Rng(7);
+  constructor(opts: { processorOptions: { data: Float32Array; marks: Float32Array; seed?: number } }) {
+    super(); this.data = opts.processorOptions.data; this.marks = opts.processorOptions.marks; this.rng = new Rng(opts.processorOptions.seed ?? 7);
+    this.k = 1 + ((this.rng.next() * (this.marks.length - 3)) | 0);
+    this.port.onmessage = (e) => { if (e.data === 'stop') this.alive = false; };
+  }
+  process(_in: Float32Array[][], outputs: Float32Array[][], params: Record<string, Float32Array>) {
+    const out = outputs[0][0]; if (!out) return this.alive;
+    const rate = Math.max(1, params.rate[0]), tg = this.alive ? params.gain[0] : 0, M = this.marks, D = this.data;
+    const inc = rate / SR, tgtP = SR / rate;
+    for (let i = 0; i < out.length; i++) {
+      this.acc += inc;
+      if (this.acc >= 1) {
+        this.acc -= 1 + this.rng.bi() * 0.01; // tiny timing life on top of the recording's own
+        const m = M[this.k], P = 0.5 * (M[this.k + 1] - M[this.k - 1]);
+        const half = Math.min(P, tgtP), len = Math.max(8, Math.round(2 * half)), start = Math.round(m - half);
+        // A shortened window keeps the grain's energy (sqrt of the length ratio), so power follows the pulse rate.
+        const amp = Math.min(2.5, Math.sqrt(P / half));
+        if (start >= 0 && start + len < D.length) for (let j = 0; j < 6; j++) if (this.gp[j] >= this.gl[j]) { this.gs[j] = start; this.gl[j] = len; this.gp[j] = 0; this.ga[j] = amp; break; }
+        this.k++; if (this.k >= M.length - 1) this.k = 1;
+      }
+      let x = 0;
+      for (let j = 0; j < 6; j++) { const p = this.gp[j], l = this.gl[j]; if (p >= l) continue; x += D[this.gs[j] + p] * this.ga[j] * (0.5 - 0.5 * Math.cos(TAU * p / l)); this.gp[j] = p + 1; }
+      out[i] = x * this.gain.step(tg);
+    }
+    for (let c = 1; c < outputs[0].length; c++) outputs[0][c].set(out);
+    return this.alive || this.gain.v > 1e-4;
+  }
+}
+registerProcessor('t74-grains', GrainsProcessor);
 
 // ====================================================================================== traffic mass
 function makeTable(heavy: boolean): Float32Array {

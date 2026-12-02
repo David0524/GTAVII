@@ -6,6 +6,7 @@
  * the checks the test asserts on.
  */
 import { AudioSystem, type GunTier, type Material, type ShotReport } from '../index';
+import { ENGINE_DEBUG } from '../synth/live';
 import { MockSim } from './mockSim';
 import { SCENARIOS, type Scenario } from './scenarios';
 import { CityMap } from '../world/cityMap';
@@ -37,7 +38,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     /** A scripted attached vehicle 6 m from the listener: engine profile and [t, rpm, load] keyframes (linear), skids [t, surface]. */
     /** Scripted player car 6 m off: keys [t, rpm, load, speed m/s?]; `cabin`: the listener sits in it (at its position);
      *  `brake` keys [t, pedal]; `indicator` [from, to] s; `surface` under the tyres. */
-    drive?: { profile: string; keys: ([number, number, number] | [number, number, number, number])[]; skids?: [number, string][]; cabin?: boolean; brake?: [number, number][]; indicator?: [number, number]; surface?: string; /** Vehicle id (brake squeal and horn pick by id). */ id?: string } } = {}) {
+    drive?: { profile: string; keys: ([number, number, number] | [number, number, number, number])[]; skids?: [number, string][]; cabin?: boolean; brake?: [number, number][]; indicator?: [number, number]; surface?: string; /** Vehicle id (brake squeal and horn pick by id). */ id?: string; /** Recorded CC0 grains under the synthesis (default true). */ hybrid?: boolean; /** Tests: hear one hybrid layer. */ layer?: 'both' | 'synth' | 'grains' } } = {}) {
   const base = SCENARIOS.find((s) => s.id === id)!;
   const sc: Scenario = { ...base, events: o.events ?? base.events, walk: o.still ? 0 : base.walk }; const seconds = o.seconds ?? 60, sr = o.sr ?? 48000, quality = o.quality ?? 'high';
   live.clear(); created.n = 0;
@@ -121,6 +122,8 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     const hs: ((e: unknown) => void)[] = [];
     // In the cabin the car is where the listener is (engine 1.6 m ahead of the driver's head), not 6 m off.
     const carPos = (): [number, number, number] => d.cabin ? [st.x + 1.6 * st.dx, heightAt(st.x, st.z) + 0.6, st.z + 1.6 * st.dz] : [st.x + 6 * st.dz, heightAt(st.x, st.z) + 0.5, st.z - 6 * st.dx];
+    ENGINE_DEBUG.layer = d.layer ?? 'both';
+    sys.hybridEngines = d.hybrid !== false; if (d.hybrid !== false) await sys.prepareVehicle(d.profile);
     const vid = d.id ?? 'test.car';
     sys.attachVehicle({ id: vid, rpm: () => at(ctx.currentTime, 1), load: () => at(ctx.currentTime, 2), position: carPos, speed: () => at(ctx.currentTime, 3), on: (type, cb) => { if (type === 'skid') hs.push(cb); },
       brake: d.brake ? () => lerp(d.brake!, ctx.currentTime, 1) : undefined, indicator: d.indicator ? () => (ctx.currentTime >= d.indicator![0] && ctx.currentTime < d.indicator![1] ? 1 : 0) : undefined, surface: d.surface ? () => d.surface! : undefined }, d.profile);

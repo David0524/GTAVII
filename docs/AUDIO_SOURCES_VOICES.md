@@ -2,7 +2,7 @@
 
 Every file in `public/audio/voice/` is rendered by `tools/audio/voices.ts` from the narrative team's text (`content/` on `claude/sharp-maxwell-jnb6hr`) with **eSpeak NG 1.51** (formant synthesis, no recorded voice; the program is GPL-3 but its audio output carries no licence obligation). Licence of the files: the project's own. Edits: silence trim, 90 Hz high-pass, loudness normalised to −20 LUFS, encoded with ffmpeg (Opus 16 kb/s VBR `.webm`; AAC-LC 20 kb/s at 16 kHz `.m4a`). Last render: 2026-12-02. Generated; do not edit by hand.
 
-Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
+Totals: 5962 lines, 185.1 min, Opus 27.5 MB, AAC 39.5 MB.
 
 | Key (`<key>.webm`, `<key>.m4a`) | Speaker | Emotion | eSpeak voice | Seconds |
 |---|---|---|---|---|
@@ -134,30 +134,31 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 0200b935b9a95e6a | char.delphine_moore | careful | wasm en-us+f4 p66 s172 | 1.28 |
 | 0450200dc51a2124 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 1.20 |
 | 058f71180d2a8e3b | char.delphine_moore | steady | wasm en-us+f4 p66 s172 | 4.98 |
+| 07a30bc35e8d96ea | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 0.80 |
 | 097bde539d9ad170 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 5.65 |
 | 09886673d6c5374a | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 6.04 |
 | 1429b4002816c297 | char.delphine_moore | tired | wasm en-us+f4 p66 s172 | 5.18 |
 | 143ce112ec1741d7 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.06 |
-| 15c902c36f00c8de | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 3.07 |
+| 14a1794e4a250fdd | char.delphine_moore | decisive | wasm en-us+f4 p66 s172 | 5.21 |
 | 17a17a5d0e89f98a | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 4.41 |
 | 194a398c7ee8f493 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.12 |
 | 1d51d021de604ce8 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.02 |
 | 1d8642e8c61d602d | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.62 |
-| 1eef7546e8e06485 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.39 |
 | 22d2389e82421815 | char.delphine_moore | radio | wasm en-us+f4 p66 s172 | 5.73 |
 | 25e71cbf3cc4db1c | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.45 |
-| 2690426f14ba5534 | char.delphine_moore | low | wasm en-us+f4 p66 s172 | 4.40 |
 | 26d90a050a1b5bb4 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 4.25 |
 | 28d6ce8cdbf1dd65 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.79 |
 | 2991ec48d8285545 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.57 |
-| 2bfbdfa1eba36c8a | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.49 |
 | 32eb4ad10f4a6262 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 2.94 |
 | 339d243d90ba8336 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.88 |
 | 39db13f2caf9a80b | char.delphine_moore | gentle | wasm en-us+f4 p66 s172 | 1.73 |
+| 4597cfa8191c46bf | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.37 |
 | 4a01bdaa3bfb5d0b | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 4.02 |
 | 4fcedbdf866d4bba | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.21 |
 | 5019465d66e6e264 | char.delphine_moore | steady | wasm en-us+f4 p66 s172 | 4.67 |
+| 51f4988a43e670f9 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.96 |
 | 520abdcd57e16a6a | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.16 |
+| 54a9e9a2637d2299 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.71 |
 | 5ae6c469f62bbc58 | char.delphine_moore | tired | wasm en-us+f4 p66 s172 | 3.65 |
 | 5b1f69bd77902436 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.94 |
 | 5b98fb6c6574c833 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.96 |
@@ -177,14 +178,13 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 7136c6525257dfcd | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.92 |
 | 7185d8c698c4fbd9 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.90 |
 | 741d35a76f938882 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.22 |
-| 752e38cb3954e0e0 | char.delphine_moore | decisive | wasm en-us+f4 p66 s172 | 2.10 |
 | 7747f40ac4df365d | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 | 5.54 |
+| 77e21aa6b2167375 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.75 |
 | 7ccfdc54b9291f77 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.40 |
 | 7cf1595a91a4f927 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.53 |
 | 80c9eda7bd504b94 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.64 |
 | 8211c8421a8004a5 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.52 |
 | 88839ab9880f070a | char.delphine_moore | noticing | wasm en-us+f4 p66 s172 | 4.16 |
-| 88c1611deac5fd62 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 6.92 |
 | 8cdd25c080661739 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.65 |
 | 8ee9d05335fa6432 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 6.47 |
 | 90de554ff2f156dc | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.80 |
@@ -195,6 +195,7 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 97ff990c92d761f3 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.57 |
 | a0eff3da53c0577d | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 3.97 |
 | a1c858bd1de87de6 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 2.77 |
+| a1fc5eb857f0b6db | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 4.24 |
 | a25df3940816d6a7 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 6.14 |
 | a2c3eefa4281c6fd | char.delphine_moore | shouting | wasm en-us+f4 p66 s172 | 2.58 |
 | a5abd12dc6938948 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.61 |
@@ -203,35 +204,34 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | a7cc2675b720a2e6 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.89 |
 | a98fe0eb5b3d433c | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.15 |
 | ab9b3056d9fb93af | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 5.20 |
-| adc43210f961b795 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.13 |
+| b3d2ad16f3983327 | char.delphine_moore | low | wasm en-us+f4 p66 s172 | 6.49 |
 | b3f1c91313355224 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.94 |
 | b4b94fabff29dedc | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.27 |
 | b54c4588f9909f1d | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 3.75 |
 | b5afd9097dbeea7c | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 6.29 |
-| b5ff135e559bcedd | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.69 |
 | b7b01b7f7e8eecb2 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 3.11 |
 | b93b6d62cd1a9869 | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 | 2.91 |
 | bba9b5cf5b8da53a | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.55 |
-| c6069e82c566e393 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 4.94 |
 | c6caec93f6939a6c | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 2.36 |
 | c9cf35a7a078e506 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.18 |
+| c9e5a1f8d80ca733 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.74 |
 | ca59d25bd06ca24e | char.delphine_moore | tired | wasm en-us+f4 p66 s172 | 5.48 |
 | ccc311040a346921 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 6.99 |
 | cdc5faa1a4a1daec | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.06 |
-| cf6c7b07fb67bb20 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 3.23 |
 | d26adc1de768aec2 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 6.44 |
 | d651a4de26fb30ef | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.55 |
 | d68e10a212e3d9c9 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 2.82 |
-| d779759b11a850a2 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 3.23 |
 | db099b540bf1f665 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 3.82 |
 | deeeb1ec648474bb | char.delphine_moore | moved | wasm en-us+f4 p66 s172 | 5.24 |
 | df04db1a10f1af21 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 3.94 |
 | e3ccb2abcec466da | char.delphine_moore | noticing | wasm en-us+f4 p66 s172 | 3.59 |
+| e6bfc1304771cdbf | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 5.23 |
 | e6fbc845ea6217c2 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.13 |
 | e73df1a2c8bf62cf | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 5.66 |
 | ec8912267b217b03 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 4.59 |
 | eef5d2987019c4b9 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 4.49 |
 | ef96e1bb78663130 | char.delphine_moore | decisive | wasm en-us+f4 p66 s172 | 4.50 |
+| f080fe1e4e178b7f | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.57 |
 | f5d1bb3a16275589 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 5.74 |
 | f64925cb82b5c748 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 7.86 |
 | f9e62a84373897f9 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.61 |
@@ -421,7 +421,6 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | e3c345881ee6e715 | char.myrna_pelletier | indignant | wasm en-us+m5 p53 s166 | 3.25 |
 | 050493a3dfafacc2 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 5.82 |
 | 0807f0520c8aaa39 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.90 |
-| 0835a0a16bda928e | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 6.23 |
 | 0c5727b4194c90cf | char.nick_varelas | alarmed | wasm en-us+m7 p30 s152 | 3.37 |
 | 0f4c4b5a824e0541 | char.nick_varelas | humble | wasm en-us+m7 p30 s152 | 3.27 |
 | 0f5d0e5ee6068633 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 3.05 |
@@ -430,13 +429,15 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 135c1d917f562d2c | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 1.06 |
 | 13a3aada02f7283d | char.nick_varelas | ashamed | wasm en-us+m7 p30 s152 | 5.42 |
 | 175fdeab0968c9fa | char.nick_varelas | honest | wasm en-us+m7 p30 s152 | 6.00 |
-| 1975828647d99d77 | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 6.88 |
-| 1c71090d6e7a7732 | char.nick_varelas | calm | wasm en-us+m7 p30 s152 | 3.83 |
+| 19ddb442c6636f4d | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 6.50 |
+| 1cfa32c03fafa703 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 5.63 |
 | 1d94914b97c840f6 | char.nick_varelas | proud | wasm en-us+m7 p30 s152 | 4.50 |
 | 274e5538e7f3f3f3 | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 5.28 |
 | 2b396dc77065919e | char.nick_varelas | weary | wasm en-us+m7 p30 s152 | 4.42 |
+| 2c481b8936e9c6a4 | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 5.88 |
 | 2ea034e88c2ba901 | char.nick_varelas | startled | wasm en-us+m7 p30 s152 | 0.81 |
 | 32cbd63dd5d6574c | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 6.42 |
+| 3450b9666c1b57f9 | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 6.18 |
 | 34ebb98910ae6f7c | char.nick_varelas | honest | wasm en-us+m7 p30 s152 | 3.65 |
 | 36e83fb84327d03f | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 4.78 |
 | 374a8160a746d821 | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 4.11 |
@@ -449,6 +450,7 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 4402e6e88fcdda73 | char.nick_varelas | awkward | wasm en-us+m7 p30 s152 | 4.40 |
 | 462f95088a6a4fd1 | char.nick_varelas | impressed | wasm en-us+m7 p30 s152 | 3.69 |
 | 474c7f93d4cc61e2 | char.nick_varelas | smooth | wasm en-us+m7 p30 s152 | 4.45 |
+| 4754fa2f1039e4d6 | char.nick_varelas | calm | wasm en-us+m7 p30 s152 | 5.17 |
 | 475d26fec399ec8b | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.33 |
 | 4798356a34ae9e61 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.41 |
 | 4b69fd083bfdc227 | char.nick_varelas | unconvincing | wasm en-us+m7 p30 s152 | 4.64 |
@@ -465,11 +467,9 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 6137eaddf806c866 | char.nick_varelas | quiet | wasm en-us+m7 p30 s152 | 3.43 |
 | 63efad0d8b43d8ec | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 4.83 |
 | 64edb6b6ec82f77f | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 2.06 |
-| 6b1bdf8464910df1 | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 3.81 |
 | 6cb7ecbe2a78e361 | char.nick_varelas | evasive | wasm en-us+m7 p30 s152 | 3.52 |
 | 6fa7fecab42fd0e3 | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 2.87 |
 | 73fd0249509453f4 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 | 5.32 |
-| 78059ca5c050f588 | char.nick_varelas | direct | wasm en-us+m7 p30 s152 | 3.21 |
 | 79834381671e06d4 | char.nick_varelas | quiet | wasm en-us+m7 p30 s152 | 5.17 |
 | 7b475c4367766bcc | char.nick_varelas | excited | wasm en-us+m7 p30 s152 | 5.13 |
 | 7e418e0279364545 | char.nick_varelas | uncertain | wasm en-us+m7 p30 s152 | 4.45 |
@@ -499,6 +499,7 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | b4acd7641a3b7b03 | char.nick_varelas | amused | wasm en-us+m7 p30 s152 | 2.19 |
 | b559cb92a7201f2d | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 4.09 |
 | b830de3efe182073 | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 2.78 |
+| ba6c8a43ec455bf8 | char.nick_varelas | direct | wasm en-us+m7 p30 s152 | 6.28 |
 | bd03048ce7dca195 | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 5.40 |
 | bf150b5cf2c50791 | char.nick_varelas | proud | wasm en-us+m7 p30 s152 | 1.91 |
 | bf7db7587c0e8467 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 7.41 |
@@ -520,7 +521,6 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | ea77079ad44b1443 | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 6.34 |
 | ec58746fede6a3aa | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.64 |
 | f0d1383efad77e75 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 4.24 |
-| f4afc3fcd4eb4c37 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 7.14 |
 | f66fa3ccc4403ae3 | char.nick_varelas | incredulous | wasm en-us+m7 p30 s152 | 5.33 |
 | f6a44af3b0c63f28 | char.nick_varelas | honest | wasm en-us+m7 p30 s152 | 2.92 |
 | f7487bdb7b5f177c | char.nick_varelas | humble | wasm en-us+m7 p30 s152 | 2.38 |
@@ -686,7 +686,7 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 1aa5ebcaa9a08bdb | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.41 |
 | 1cd0a9d876b1aeff | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 4.39 |
 | 1ee449074ff64658 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.42 |
-| 2007561865ef1027 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 6.09 |
+| 21411719fb1d517a | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.81 |
 | 227e5a8158e4fe46 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.32 |
 | 236289c7794b5df2 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.87 |
 | 23bbba933c56f964 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.41 |
@@ -708,6 +708,7 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 3926cc91dcab55b4 | char.teddy_arce | firm | wasm en-us+m2 p44 s168 | 3.61 |
 | 3aa2fbcf902487e8 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.07 |
 | 3c1a6b6366a5af46 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.54 |
+| 3e5e8fda58045671 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 2.91 |
 | 3fa0509c9b404db9 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.00 |
 | 460243cbdfb00908 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.85 |
 | 466c7238cb94663d | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.94 |
@@ -730,7 +731,6 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 5f17ab9e82ba5253 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.06 |
 | 5fe54726fa731439 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.44 |
 | 602d9faa5dbe218f | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.88 |
-| 615ae0fc6be693db | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.45 |
 | 63dd5b8c6ecb67c3 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.56 |
 | 64e48cfd1003a22c | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.48 |
 | 666bd3a9ed8dc4cc | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 2.35 |
@@ -738,15 +738,14 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 670471193d5c4c4e | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.00 |
 | 6a8fad385857f26f | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.28 |
 | 6b5d732f8039fa92 | char.teddy_arce | honest | wasm en-us+m2 p44 s168 | 3.06 |
+| 6fc2ceea153940dd | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 6.67 |
 | 703fb9a2dc3d8b71 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 5.23 |
 | 705e6e69d27b8df2 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.98 |
-| 70ea3fd31d5570dc | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.59 |
 | 70f5e956373bb53d | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.76 |
 | 71cbce51f0ba6552 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.56 |
 | 757baa11dc6ba430 | char.teddy_arce | curious | wasm en-us+m2 p44 s168 | 1.70 |
 | 758ba55adae55301 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.86 |
 | 7679bb6f4d05e08a | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.24 |
-| 78eb34a67bc02bb5 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.44 |
 | 7bf910ed48ce1f76 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.35 |
 | 7c6fa66f660c2ffc | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.60 |
 | 7ca80027f370f650 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.56 |
@@ -762,12 +761,11 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 996126590727f98e | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 2.38 |
 | 99a9107035a8e703 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 1.67 |
 | 9ac96a90ee6e500f | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 1.28 |
-| a5239fd3329cf036 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.02 |
 | a5950bc21f776b49 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.11 |
+| a6d9748130a05600 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.61 |
 | a6dfed33b273d28c | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.47 |
 | aa66b512f3aa177f | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.40 |
 | aaca95a9d8f838ea | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.07 |
-| ad5e976c932abe27 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.61 |
 | add47dbbb45544b6 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.72 |
 | ae112d9396ae3128 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.66 |
 | aeaf9607913d004e | char.teddy_arce | evasive | wasm en-us+m2 p44 s168 | 2.44 |
@@ -798,13 +796,16 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | d8cca704d287438f | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.78 |
 | d8ef582b89ade00a | char.teddy_arce | decided | wasm en-us+m2 p44 s168 | 3.71 |
 | d933dd37e153ecaa | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.34 |
+| dc03ff6f12f35254 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 7.29 |
 | dd1dd843b1dc0bf2 | char.teddy_arce | breathless | wasm en-us+m2 p44 s168 | 3.02 |
 | ddf61733d4e9e88e | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.16 |
 | e20a03dc227f4333 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.95 |
 | e3e9184c3367557d | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.28 |
 | e41583fedb43f09f | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.48 |
 | e491dc5552785e8e | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.56 |
+| e5efb0302eefceef | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.86 |
 | e904314e701587e5 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.10 |
+| e998041a120f2585 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.98 |
 | ea3fe014602412c1 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.22 |
 | ea946d6bdb75b868 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.46 |
 | ef4518b1dbca4fbe | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 0.60 |
@@ -815,7 +816,6 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | f1a36c62d8a8b58d | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.09 |
 | f1ac7144e8111099 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.02 |
 | f4457b0068772f69 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.77 |
-| f552bfe67de97673 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 2.37 |
 | f728189ba676cf76 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.25 |
 | f968df6325e3dd14 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 5.68 |
 | f976eb328de6a391 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.57 |
@@ -4858,10 +4858,10 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 8961d6458da884f6 | npc.cart_vendor | tired | wasm en-us+m5 p59 s170 | 3.63 |
 | 9be1135ba1074b6a | npc.cart_vendor | disgusted | wasm en-us+m5 p59 s170 | 2.35 |
 | a5aa770f45676cb2 | npc.cart_vendor | gruff | wasm en-us+m5 p59 s170 | 5.81 |
+| aa9c634d57694586 | npc.cart_vendor | low | wasm en-us+m5 p59 s170 | 4.50 |
 | ba346b817cf6fea0 | npc.cart_vendor | furious | wasm en-us+m5 p59 s170 | 3.30 |
 | c7d4335319493c20 | npc.cart_vendor | low | wasm en-us+m5 p59 s170 | 5.25 |
 | e5df2e568f10be59 | npc.cart_vendor | satisfied | wasm en-us+m5 p59 s170 | 4.33 |
-| e902e02674079863 | npc.cart_vendor | low | wasm en-us+m5 p59 s170 | 4.50 |
 | f238222de9cbcf58 | npc.cart_vendor | furious | wasm en-us+m5 p59 s170 | 3.14 |
 | f244e9868fa72f03 | npc.cart_vendor | tired | wasm en-us+m5 p59 s170 | 5.42 |
 | f5a4a8072eae08bc | npc.cart_vendor | quiet | wasm en-us+m5 p59 s170 | 5.83 |
@@ -4898,9 +4898,9 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 1215db0746e0f8ae | npc.combat | panicked | wasm en-us+m7 p48 s164 | 2.13 |
 | 17415e75fee52bac | npc.combat | pained | wasm en-us+m7 p48 s164 | 1.42 |
 | 1f5fc285dc4f8c14 | npc.combat | angry | wasm en-us+m7 p48 s164 | 1.56 |
-| 26430aeba2b59e84 | npc.combat | cold | wasm en-us+m7 p48 s164 | 1.87 |
 | 2d599e28969121ed | npc.combat | panicked | wasm en-us+m7 p48 s164 | 1.70 |
 | 3e38b18bc4acab52 | npc.combat | panicked | wasm en-us+m7 p48 s164 | 1.46 |
+| 403f99ace11b9455 | npc.combat | cold | wasm en-us+m7 p48 s164 | 2.24 |
 | 5977c3a3bd9bda1c | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.43 |
 | 59c93ccaf417cad1 | npc.combat | cocky | wasm en-us+m7 p48 s164 | 2.74 |
 | 614e95f982a3142c | npc.combat | flat | wasm en-us+m7 p48 s164 | 2.33 |
@@ -5400,7 +5400,7 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | d82a6213d290c6ba | npc.player_antagonize | hard | wasm en-us+m7 p65 s173 | 1.85 |
 | ff09e71c411c0d15 | npc.player_antagonize | cold | wasm en-us+m7 p65 s173 | 2.64 |
 | 38fd8c13a168f3a4 | npc.player_apologise | tired | wasm en-us+m5 p55 s168 | 3.85 |
-| 5e1a64a569e20d72 | npc.player_apologise | cool | wasm en-us+m5 p55 s168 | 3.83 |
+| 690d19415eccb392 | npc.player_apologise | cool | wasm en-us+m5 p55 s168 | 4.19 |
 | 771a1243441563ca | npc.player_apologise | breathless | wasm en-us+m5 p55 s168 | 3.10 |
 | 7793e3cacdbdb991 | npc.player_apologise | stiff | wasm en-us+m5 p55 s168 | 3.57 |
 | a2bd57cb73edc580 | npc.player_apologise | dry | wasm en-us+m5 p55 s168 | 2.87 |
@@ -5594,7 +5594,7 @@ Totals: 5962 lines, 184.7 min, Opus 27.5 MB, AAC 39.5 MB.
 | 09dedd0a049aa111 | npc.shopper | tourist | wasm en-us+klatt6 p44 s162 | 4.24 |
 | 0a75e32e0b171edf | npc.shopper | scared | wasm en-us+klatt6 p44 s162 | 4.36 |
 | 0f937a3f3ab6a718 | npc.shopper | grateful | wasm en-us+klatt6 p44 s162 | 3.31 |
-| 1957d33cc54067b5 | npc.shopper | chatty | wasm en-us+klatt6 p44 s162 | 3.54 |
+| 1b1a830dd0b4266e | npc.shopper | chatty | wasm en-us+klatt6 p44 s162 | 3.57 |
 | 217cba0a3e59505d | npc.shopper | wry | wasm en-us+klatt6 p44 s162 | 3.63 |
 | 289c05d8710ebee5 | npc.shopper | weary | wasm en-us+klatt6 p44 s162 | 3.46 |
 | 2acbe792f0b68417 | npc.shopper | softening | wasm en-us+klatt6 p44 s162 | 3.63 |

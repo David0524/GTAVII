@@ -20,7 +20,7 @@ import ffmpegPath from 'ffmpeg-static';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { rmSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 
 /** PART=GH runs only those parts (A-E run together). */
 const want = (x: string) => !process.env.PART || process.env.PART.toUpperCase().includes(x);
@@ -175,6 +175,59 @@ async function main() {
     const a5 = await rr(5, 'asphalt'), a15 = await rr(15, 'asphalt'), c5 = await rr(5, 'cobble');
     console.log(`  asphalt 5 m/s: ${a5.n.toFixed(1)}/s ${a5.l.toFixed(1)} dB; asphalt 15 m/s: ${a15.n.toFixed(1)}/s ${a15.l.toFixed(1)} dB; cobbles 5 m/s: ${c5.n.toFixed(1)}/s ${c5.l.toFixed(1)} dB`);
     if (a15.n < a5.n * 1.5) fail('rattles should come faster with speed'); if (c5.n < a5.n * 2) fail('cobbles should shake the trim more');
+  }
+  if (want('L')) {
+    console.log('L. hybrid engines (CC0 recordings under the synthesis): layer levels, loudness match to the all-synth engine, cycle-to-cycle life');
+    const HY: [string, number][] = [['v8_big', 620], ['v8_small', 680], ['i6_worn', 650]];
+    for (const [p, idle] of HY) {
+      const pts: [string, number, number][] = [['idle', idle, 0.15], ['2,000 rpm half load', 2000, 0.5], ['3,500 rpm full load', 3500, 0.9]];
+      const row: string[] = [];
+      for (const [label, rpm, load] of pts) {
+        const lv = async (o: Record<string, unknown>) => { const r = await render({ drive: { profile: p, keys: [[0, rpm, load], [9, rpm, load]], ...o } }, 3.5, '^veh\\.'); return { db: rms(seg(r.M, r.sr, 1, 3.3)), r }; };
+        const syn = await lv({ hybrid: false }), hy = await lv({}), gl = await lv({ layer: 'grains' }), sl = await lv({ layer: 'synth' });
+        const d = hy.db - syn.db; row.push(`${label}: synth layer ${sl.db.toFixed(1)}, recorded layer ${gl.db.toFixed(1)}, hybrid ${hy.db.toFixed(1)} vs all-synth ${syn.db.toFixed(1)} dB (${d >= 0 ? '+' : ''}${d.toFixed(1)})`);
+        if (Math.abs(d) > 2) fail(`${p} ${label}: hybrid ${d.toFixed(1)} dB off the all-synth loudness (pass +-2)`);
+        if (gl.db < sl.db - 10) fail(`${p} ${label}: recorded layer too quiet to matter`);
+      }
+      console.log(`  ${p}\n    ${row.join('\n    ')}`);
+    }
+  }
+  if (want('M')) {
+    console.log('M. cycle-to-cycle life (std dev of the level of each engine cycle, 2 revolutions) and the blind A/B montage');
+    const life = (M: Float32Array, sr: number, rpm: number) => { const n = Math.round(sr * 120 / rpm), v: number[] = []; for (let o = Math.round(sr); o + n <= M.length; o += n) v.push(rms(M.subarray(o, o + n))); const m = v.reduce((a, b) => a + b, 0) / v.length; return Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length); };
+    for (const [p, idle] of [['v8_big', 620], ['v8_small', 680], ['i6_worn', 650]] as const) {
+      const out: string[] = [];
+      for (const rpm of [idle, 2000]) {
+        const a = await render({ drive: { profile: p, hybrid: false, keys: [[0, rpm, 0.3], [9, rpm, 0.3]] } }, 5, '^veh\\.'), b = await render({ drive: { profile: p, keys: [[0, rpm, 0.3], [9, rpm, 0.3]] } }, 5, '^veh\\.');
+        const la = life(a.M, a.sr, rpm), lb = life(b.M, b.sr, rpm); out.push(`${rpm} rpm: synth ${la.toFixed(2)} dB, hybrid ${lb.toFixed(2)} dB`);
+        if (lb < la - 0.1) fail(`${p} ${rpm} rpm: hybrid more regular than the synthesis`); if (lb > 2) fail(`${p} ${rpm} rpm: hybrid level pumps (${lb.toFixed(1)} dB cycle to cycle)`);
+      }
+      console.log(`  ${p.padEnd(9)} ${out.join('; ')}`);
+    }
+    // Cost: the same 10 s scene rendered with and without the recorded layer (whole scene, so the difference is the grains).
+    { const t: Record<string, number[]> = { s: [], h: [] }; let leaked = 0, p95s = 0, p95h = 0;
+      for (let k = 0; k < 3; k++) for (const hy of [false, true]) { const r = await render({ drive: { profile: 'v8_big', hybrid: hy, keys: [[0, 2000, 0.5], [9, 2000, 0.5]] } }, 10, '.'); t[hy ? 'h' : 's'].push(r.res.renderMs); leaked += r.res.checks.leakedNodes; if (hy) p95h = Math.max(p95h, r.res.timing.p95); else p95s = Math.max(p95s, r.res.timing.p95); }
+      const med = (a: number[]) => a.sort((x, y) => x - y)[1];
+      console.log(`  cost (10 s scene, median of 3): ${med(t.s).toFixed(0)} ms synthesis only, ${med(t.h).toFixed(0)} ms hybrid (${((med(t.h) - med(t.s)) / 10000 * 100).toFixed(2)}% of one core for the grains); main-thread update p95 ${p95s.toFixed(2)} vs ${p95h.toFixed(2)} ms; leaked nodes ${leaked}`);
+      if (leaked) fail('nodes leaked'); }
+    // Blind A/B: the same drive, synthesis only vs hybrid, per class, in a seeded random order; the key is a separate file.
+    const keys = [[0, 650, 0.15], [3, 650, 0.15], [3.3, 1400, 0.85], [6, 3200, 0.9], [6.15, 2000, 0.85], [8, 2700, 0.6], [8.3, 2500, 0.05], [10.5, 900, 0.05], [11, 680, 0.15], [13, 680, 0.15]];
+    const ab: { L: Float32Array; R: Float32Array; sr: number }[] = []; const key: string[] = []; let seed = 20261202;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+    let n = 0;
+    for (const p of ['v8_big', 'v8_small', 'i6_worn']) {
+      const pair = [false, true]; if (rnd() < 0.5) pair.reverse();
+      for (const hy of pair) {
+        n++; const before = clips.length; await render({ drive: { profile: p, hybrid: hy, keys } }, 13, '^(veh|exhaust)\\.', [], true); ab.push(clips.pop()!); clips.length = before;
+        key.push(`| ${n} | ${p} | ${(n - 1) % 2 ? 'B' : 'A'} | ${hy ? 'hybrid (CC0 recording + synthesis)' : 'synthesis only'} |`);
+      }
+    }
+    const sr = ab[0].sr, gap = Math.round(1.5 * sr), len = ab.reduce((a, c) => a + c.L.length + gap, 0), L = new Float32Array(len), R = new Float32Array(len); let o = 0;
+    for (const c of ab) { L.set(c.L, o); R.set(c.R, o); o += c.L.length + gap; }
+    const tmp = join(tmpdir(), 't74-engine-ab.wav'); writeWav16(tmp, L, R, sr);
+    spawnSync(ffmpegPath as unknown as string, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp, '-c:a', 'libopus', '-b:a', '128k', 'shots/audio/engine_ab.ogg']); rmSync(tmp);
+    writeFileSync('shots/audio/engine_ab_key.md', `# Engine A/B key (shots/audio/engine_ab.ogg)\n\nListen first, then read. Six 13 s clips with 1.5 s gaps: per class an A and a B, the same drive (idle, a pull to 3,200 rpm with a shift, part throttle, a lift back to idle), 6 m from the car. Order drawn by a seeded coin (vehicle-check M).\n\n| Clip | Class | | Engine |\n|---|---|---|---|\n${key.join('\n')}\n`);
+    console.log(`  wrote shots/audio/engine_ab.ogg (${(len / sr).toFixed(0)} s) and its key shots/audio/engine_ab_key.md`);
   }
   await b.close(); await server.close();
   if (clips.length && !process.env.PART) {
