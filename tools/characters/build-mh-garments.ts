@@ -159,13 +159,16 @@ uv = json.load(open(sys.argv[2])); out = []
 for i in range(0, len(uv), 2):
     x = min(W - 1, max(0, int(uv[i] * W))); y = min(H - 1, max(0, int((1 - uv[i + 1]) * H))); out += [int(c) for c in im[y, x]]
 print(json.dumps(out))`, path.join(OUT, `${spec.id}_c.webp`), uvFile], { maxBuffer: 64 << 20 }).toString()));
+  // mean texture luminance per tint slot (over the vertices; Rec.709 on sRGB/255): the runtime colours a kit
+  // from the outfit as fabric colour × (texel luminance / slot mean), so one kit dresses any colour
+  const slotLum = [0, 0, 0, 0, 0, 0, 0].map((_, k) => { let a = 0, n2 = 0; for (let v = 0; v < slot.length; v++) if (slot[v] === k) { const l = (0.2126 * vcol[v * 3] + 0.7152 * vcol[v * 3 + 1] + 0.0722 * vcol[v * 3 + 2]) / 255; if (l > 0.05) { a += l; n2++; } } return n2 ? +(a / n2).toFixed(4) : 0.5; });
   const P = Float32Array.from(rest), I = Uint32Array.from(idx);
   const lodIdx = (tris: number) => { const target = Math.min(I.length, tris * 3); const [ix] = MeshoptSimplifier.simplify(I, P, 3, target, 0.05, ['LockBorder']); return ix; };
   const l2 = lodIdx(3500), l3 = lodIdx(1100);
   const sz = (f: string) => (fs.existsSync(path.join(OUT, f)) ? fs.statSync(path.join(OUT, f)).size : 0);
   const sizes = { c: sz(`${spec.id}_c.webp`), n: sz(`${spec.id}_n.webp`), r: sz(`${spec.id}_r.webp`) };
   const licences = [...new Set(L.map((p) => `${p.licence} (${p.author}: ${p.dir})`))];
-  const meta = { id: spec.id, kind: 'mh', source: L.map((p) => p.dir).join('+'), licence: `${licences.join('; ')}, MakeHuman community assets`, scales: L.map((p) => p.scales), tex: T, maps: ['c', 'n', 'r'], lo: true, joints: {} };
+  const meta = { id: spec.id, kind: 'mh', source: L.map((p) => p.dir).join('+'), licence: `${licences.join('; ')}, MakeHuman community assets`, scales: L.map((p) => p.scales), tex: T, maps: ['c', 'n', 'r'], lo: true, joints: {}, slotLum };
   const blob = writeContainer(meta, { ref: Uint16Array.from(ref), w: Float32Array.from(w), off: Float32Array.from(off), piece: Uint8Array.from(piece), role: Uint8Array.from(role), fab: Uint8Array.from(fab), slot: Uint8Array.from(slot), vcol, idx_l2: n < 65536 ? Uint16Array.from(l2) : l2, idx_l3: n < 65536 ? Uint16Array.from(l3) : l3, uv: Uint16Array.from(uv.map((x) => Math.round(x * 65535))), idx: n < 65536 ? Uint16Array.from(idx) : Uint32Array.from(idx), hide: Uint16Array.from([...hide]) });
   fs.writeFileSync(path.join(OUT, `${spec.id}.bin`), blob);
   const total = blob.length + sizes.c + sizes.n + sizes.r;

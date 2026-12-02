@@ -6,6 +6,7 @@
  */
 import type { Outfit } from './outfit';
 import type { GarmentStyle } from '../build/garmentFit';
+import { lin } from '../build/garments';
 
 export interface KitChoice { id: string; keep: number[]; style: GarmentStyle }
 /** every kit the crowd may use (the factory preloads their geometry) */
@@ -24,4 +25,12 @@ export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
   if (outer === 'suitJacket' && o.bottom.kind === 'trousers') return { id: 'mh_delphine_suit', keep: [], style: { flare: 0.04, lapel: 1.6 } };
   if (!outer && o.dress) return { id: 'mh_delphine_dress', keep: [], style: {} };
   return null;
+}
+
+/** Linear colour per tint slot from the outfit's fabrics (1 top, 2 bottom, 3 outer, 5 tie); null keeps the kit's own texture colour. */
+export function outfitSlotColour(o: Outfit) {
+  return (slot: number): [number, number, number] | null => {
+    const f = slot === 1 ? o.top.fabric : slot === 2 ? o.bottom.fabric : slot === 3 ? (o.outer?.fabric ?? o.top.fabric) : slot === 5 ? o.tie : null;
+    return f ? lin(f.color) : null;
+  };
 }

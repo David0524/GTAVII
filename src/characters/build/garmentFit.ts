@@ -6,7 +6,7 @@ import { JOINT_INDEX as JI, JOINTS } from '../rig';
 
 /** T: the texture type (three.Texture where drawn; opaque to the fitter, so three.js stays out of workers) */
 export interface GarmentAsset<T = unknown> {
-  meta: { id: string; source: string; joints: Record<string, number[]>; tex: number; kind?: 'mh'; /** per piece (kits) or one [a, b, dist] triple per axis (single garments) */ scales?: number[][][] | number[][]; maps?: string[]; lo?: boolean };
+  meta: { id: string; source: string; joints: Record<string, number[]>; tex: number; kind?: 'mh'; /** per piece (kits) or one [a, b, dist] triple per axis (single garments) */ scales?: number[][][] | number[][]; maps?: string[]; lo?: boolean; /** mean texture luminance (display space) per tint slot */ slotLum?: number[] };
   pos: Float32Array; nrm: Int8Array; uv: Uint16Array; sj: Uint8Array; sw: Uint8Array; idx: Uint16Array | Uint32Array;
   /** MakeHuman garments (meta.kind 'mh'): base-mesh binding (3 compact body vertices, weights, scaled offset) and the body vertices hidden */
   ref?: Uint16Array; w?: Float32Array; off?: Float32Array; hide?: Uint16Array; piece?: Uint8Array; role?: Uint8Array; fab?: Uint8Array; slot?: Uint8Array; vcol?: Uint8Array; idx_l2?: Uint16Array | Uint32Array; idx_l3?: Uint16Array | Uint32Array;
@@ -390,10 +390,10 @@ function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
     sites.push([L('hand'), L('lowerarm'), 0.07, null, 0.8, [L('lowerarm'), L('hand')]]); // sleeve stack over the wrist
     sites.push([L('calf'), L('foot'), 0.08, [0, 0, -1], 0.9, [L('thigh'), L('calf')]]); // back of the knee
     sites.push([L('foot'), L('calf'), 0.09, [0, 0, 1], 0.9, [L('calf'), L('foot')]]); // trouser break over the shoe
-    sites.push([L('thigh'), L('calf'), 0.08, [0, 0, 1], 0.6, [JI.pelvis, L('thigh')]]); // front of the hip
+    sites.push([L('thigh'), L('calf'), 0.08, [0, 0, 1], 0.3, [JI.pelvis, L('thigh')]]); // front of the hip
     sites.push([L('upperarm'), L('lowerarm'), 0.06, [0, -1, 0], 0.7, [L('clavicle'), L('upperarm')]]); // under the arm
   }
-  sites.push([JI.spine_01, JI.spine_02, 0.06, [0, 0, 1], 0.35, [JI.pelvis, JI.spine_01, JI.spine_02]]); // waist
+  sites.push([JI.spine_01, JI.spine_02, 0.06, [0, 0, 1], 0.12, [JI.pelvis, JI.spine_01, JI.spine_02]]); // waist
   for (const [j, to, reach, side, k, owners] of sites) {
     const a = jp(j), b = jp(to), ax = norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
     for (let v = 0; v < n; v++) {

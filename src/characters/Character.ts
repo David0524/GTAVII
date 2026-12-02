@@ -8,6 +8,7 @@ import * as THREE from 'three/webgpu';
 import type { BodyModel } from './body/BodyModel';
 import { generateAppearance, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
+import { outfitSlotColour } from './wardrobe/kits';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh } from './heads/scalpHair';
@@ -154,7 +155,7 @@ export class Character {
     const ga = this.garmentAsset();
     if (ga && this.asm.fitBody) {
       const fb = this.asm.fitBody, fit = fitGarment(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, (this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {});
-      this.meshes.push(garmentMesh(ga, fit, this.asm.lift, skeleton, main.bindMatrix));
+      this.meshes.push(garmentMesh(ga, fit, this.asm.lift, skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit)));
       this.garmentFit = fit.stats;
       this.asm.stats.tris += ga.idx.length / 3;
     }

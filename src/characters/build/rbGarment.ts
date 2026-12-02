@@ -13,7 +13,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { readContainer, formatReady } from '../format';
-import { attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
+import { attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
 import { fabricMaps } from '../render/materials';
 
 import { fitGarment, type GarmentAsset as GA, type FitBody, type GarmentStyle, type FitResult } from './garmentFit';
@@ -92,7 +92,9 @@ export function garmentMaterial(g: GarmentAsset) {
       const weave = fa.x.mul(sel(0)).add(fa.y.mul(sel(1))).add(fa.z.mul(sel(2))).add(fb.x.mul(sel(3))).add(fb.y.mul(sel(4))).add(fb.x.mul(0.15).mul(sel(5)));
       const ring = sin(cr.y.mul(170).add(mx_noise_float(p.mul(40)).mul(3.5))).mul(0.5).add(0.5);
       const folds = cr.x.mul(pow(ring, float(3))).mul(smoothstep(-0.2, 0.4, mx_noise_float(p.mul(18))));
-      const h = weave.mul(0.22).add(folds.mul(8));
+      // the weave only where a pixel is finer than the weave (else the screen-space bump aliases into sparkle)
+      const px = length(fwidth(p)), weaveFade = smoothstep(0.004, 0.0015, px);
+      const h = weave.mul(0.22).mul(weaveFade).add(folds.mul(8));
       const base = g.maps.n ? normalMap(texture(g.maps.n, uvNode())) : normalView;
       // screen-space-derivative bump (Mikkelsen): three's bumpMap differentiates by re-sampling UV
       // textures, which gives nothing for this position- and noise-driven height
@@ -104,6 +106,11 @@ export function garmentMaterial(g: GarmentAsset) {
       mm.roughnessNode = (g.maps.r ? texture(g.maps.r, uvNode()).g : float(0.85)).mul(rf).clamp(0.25, 1);
       mm.sheenNode = vec3(sel(5).mul(0.3).add(sel(0).mul(0.08)));
       mm.sheenRoughnessNode = float(0.45);
+      // colour from the outfit: fabric colour × (texel luminance / its slot's mean), in display space, so
+      // folds, seams and weave survive any recolour; gcol.a = 0 keeps the texture (patterned ties)
+      // colour from the outfit (per-vertex, shaded by the kit's own low-frequency luminance; see garmentMesh);
+      // gcol.a = 0 keeps the texture (patterned ties, or ownColour kits)
+      if (g.slot) { const gc = attribute('gcol', 'vec4'); mm.colorNode = gc.w.greaterThan(0.5).select(gc.xyz, texture(g.maps.c, uvNode()).rgb); }
       if ((globalThis as { __creaseDebug?: boolean }).__creaseDebug) mm.colorNode = vec3(cr.x, folds, weave.mul(0.3));
     }
     MAT.set(g.meta.id, (m = mm));
@@ -112,7 +119,8 @@ export function garmentMaterial(g: GarmentAsset) {
 }
 export function resetGarmentMaterials() { MAT = new Map(); }
 
-export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4) {
+/** colour: the outfit's colour per tint slot (kits are then coloured from the outfit; null keeps the texture's colour) */
+export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null) {
   const n = fit.pos.length / 3;
   const pos = Float32Array.from(fit.pos); for (let v = 0; v < n; v++) pos[v * 3 + 1] += lift;
   const geo = new THREE.BufferGeometry();
@@ -122,6 +130,21 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.sj), 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
   geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
+  if (g.slot && g.slot.length === n) {
+    const gc = new Float32Array(n * 4), cache = new Map<number, [number, number, number] | null>();
+    for (let v = 0; v < n; v++) {
+      const k = g.slot[v]; if (!cache.has(k)) cache.set(k, colour ? colour(k) : null);
+      const c = cache.get(k);
+      if (c) {
+        // low-frequency shading from the kit's own colours (folds, seams, pockets; 256 px box-sampled offline)
+        const L = g.vcol ? (0.2126 * g.vcol[v * 3] + 0.7152 * g.vcol[v * 3 + 1] + 0.0722 * g.vcol[v * 3 + 2]) / 255 : 0, m = g.meta.slotLum?.[k] ?? 0.5;
+        const r0 = g.vcol ? L / Math.max(0.02, m) : 1, r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)) ** 2.2;
+        gc[v * 4] = c[0] * r; gc[v * 4 + 1] = c[1] * r; gc[v * 4 + 2] = c[2] * r; gc[v * 4 + 3] = 1;
+      }
+    }
+    geo.setAttribute('gcol', new THREE.BufferAttribute(gc, 4));
+    geo.setAttribute('gslot', new THREE.BufferAttribute(Float32Array.from(g.slot), 1));
+  }
   if (g.fab && g.fab.length === n) {
     geo.setAttribute('gfab', new THREE.BufferAttribute(Float32Array.from(g.fab), 1));
     geo.setAttribute('gcrease', new THREE.BufferAttribute(fit.crease ?? new Float32Array(n * 2), 2));
