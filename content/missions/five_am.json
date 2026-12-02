@@ -83,10 +83,10 @@
       ],
       "nonLethalAllowed": true,
       "text": "Take Moretti's envelope back",
-      "weapons": [
+      "note": "Only if the race was lost (the brawl five_am's note promised). Cops among the targets are ordinary killable police (heat only).",
+      "enemyWeapons": [
         "item.tire_iron"
-      ],
-      "note": "Only if the race was lost (the brawl five_am's note promised). Cops among the targets are ordinary killable police (heat only)."
+      ]
     },
     {
       "id": "o3",
