@@ -31,3 +31,29 @@
 **vs GTA V / VI / RDR2:**
 - **Police.** In GTA V the wanted level appears the instant a cop sees a crime. Ours depends on a witness walking to a box, so the box has to exist. The real city now has 410 of them, all from the pipeline's 1974 placement rules (233 call boxes and 177 payphones). A witness is never more than a block or two from one, the distance the brief's tension needs.
 - **Death and arrest.** The single largest gap with GTA V/RDR2 in the live build. Both games cut to the hospital or station with the bill shown. Ours charges the bill and then leaves you standing where you fell. Request #23.1 is a straight port of the test scene's flow, which already does this.
+
+## Re-run on engine 5ca71c72 (request 23 items 1–8), 2026-12-02
+**Tool:** `tools/gameplay/liveSmoke23.cjs`, plus two focused probes (melee on a fresh page and after custody; HUD against the wallet over 30 s).
+
+**Gameplay fixes found by this run** (on `claude/gameplay-74`; the engine needs to merge them):
+- **The clothing store crashed.** `g.clothingView` returned a bare array priced in cents, but the shared contract (`uiHost.ts` ClothingView) wants `{id, name, keeper?, pieces, tailoring}` in dollars, and `previewLook` should return `string[]`. Both now match the contract (type-checked against the engine's `ClothingHost`).
+- **Receipts printed the shop id.** `receipt.shop` is now the printed brand name, and `shopId` is the id.
+- **Brands would have been dropped.** The engine's request-19 edit to `narrativeContent.ts` (it passes luxury.json and brands.json) was missing on my branch, so the next merge would have reverted it. I've adopted it.
+
+| # | Item | Engine as shipped | With the gameplay fixes |
+|---|---|---|---|
+| 0 | Witness → call box → report → units | ✅ (1 report, 1 unit, 410 points) | ✅ |
+| 1a | Wasted → hospital, hours pass, bill toast | ✅ Gramercy Infirmary, +360 min, "bill $85.00, paid $14.00, $1.00 still owed" | ✅ |
+| 1b | Arrest → custody choices | ✅ lawyer $125, bail $50, night $50, with the notes | ✅ |
+| 1c | Choose → released at the precinct | ✅ "Released at Madison Square, fine $50.00" (a choice with a note takes a second press, by design) | ✅ |
+| 2 | Counter shop screen | ✅ Royal Cafeteria, prices | ✅ |
+| 2 | Clothing store | ❌ crash (`v.pieces` undefined): **gameplay's contract bug** | ✅ "Mercy's", 28 pieces in 6 slots |
+| 3 | Receipt shown | ❌ prints "shop.royal_cafeteria: $0.20": **gameplay's field** | ✅ "Royal Cafeteria: $0.20" |
+| 4 | HUD cash = wallet; money flash | ✅ $52.34 = $52.34; "+$12.34" flash | ✅ |
+| 4 | Lead-switch screen cash | ❌ still $40 (`main.ts:537` reads `cash: l.money`) | ❌ engine |
+| 5 | Pockets list gameplay items | ✅ | ✅ |
+| 6 | Broken street prop | ✅ broken in gameplay; instance hiding read in the code | ✅ |
+| 7 | `?tune=1` panel in the real game | ✅ | ✅ |
+| 8 | Hold V → heavy, tap → light | ✅ `["heavy","light"]` on a fresh page, `["heavy"]` after a custody release | ✅ |
+| 8 | Cover slide / swap | read in the code (needs a cover piece under the player) | – |
+| 9 | Traffic and parked cars registered | not yet (engine's next pass) | – |

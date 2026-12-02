@@ -842,7 +842,22 @@ export class Gameplay {
   private readonly permitRefused = new Set<string>();
   // ------------------------------------------------------------------ clothing by the piece
   /** What a clothing store shows the current lead: pieces by slot, colours (owned or not), price, tier, tailoring days. */
-  clothingView(shop: string) { return this.player ? this.closet.view(shop, this.player.lead) : []; }
+  /**
+   * The clothing store as the UI's contract has it (shared/uiHost.ts ClothingView): the store's display name, its
+   * pieces with prices in DOLLARS (the UI's unit), and this lead's tailoring orders here. The closet itself (cents,
+   * no shop wrapper) is `closet.view`.
+   */
+  clothingView(shop: string): { id: string; name: string; keeper?: string; pieces: (ReturnType<Closet['view']>[number])[]; tailoring: { name: string; ready: boolean; readyLabel: string }[] } {
+    const name = this.displayName(shop, this.reg.shops.get(shop)?.name ?? this.luxSellerName(shop) ?? shop);
+    const p = this.player; if (!p) return { id: shop, name, pieces: [], tailoring: [] };
+    const day = this.clock.clock.day;
+    const pieces = this.closet.view(shop, p.lead).map((x) => ({ ...x, name: this.displayName(x.id, x.name), price: x.price / 100 }));
+    const tailoring = this.closet.orders.filter((o) => o.lead === p.lead && o.shop === shop).map((o) => {
+      const left = o.ready - day, pc = this.closet.pieces.get(o.piece);
+      return { name: `${this.displayName(o.piece, pc?.name ?? o.piece)}, ${o.colour}`, ready: left <= 0, readyLabel: left <= 0 ? 'Ready' : left === 1 ? 'Ready tomorrow' : `Ready in ${left} days` };
+    });
+    return { id: shop, name, pieces, tailoring };
+  }
   /** Buy a piece in a colour: off the rack it's yours now (and you can wear it out of the store); a tailored piece is
    *  paid now and ready `days` later. Returns 'owned' | 'ordered' or the reason it can't be sold. */
   buyPiece(shop: string, piece: string, colour: string): 'owned' | 'ordered' | 'unknown' | 'not_here' | 'no_colour' | 'doesnt_fit' | 'owned_already' | 'no_money' {
@@ -857,12 +872,12 @@ export class Gameplay {
   }
   /** Pick up finished tailoring at the shop that took the order. */
   collectTailoring(shop: string) { const p = this.player; if (!p) return []; const got = this.closet.collect(shop, p.lead, this.clock.clock.day); if (got.length) this.emit('notice', { kind: 'tailoringReady', shop, pieces: got }); return got; }
-  /** The witness words a look would give, before buying or wearing it (the try-on mirror). */
+  /** The witness words a look would give, before buying or wearing it (the try-on mirror); the first is what a witness remembers. */
   previewLook(choice: { piece: string; colour: string }[]) {
     const pieces = choice.map((c) => { const p = this.closet.pieces.get(c.piece); const g = p && this.closet.garments.get(p.garment); return g ? { slot: g.slot, noun: g.noun, colour: c.colour } : null; }).filter((x): x is { slot: GarmentDef['slot']; noun: string; colour: string } => !!x);
     const order = ['full', 'outer', 'top', 'hat', 'hair', 'bottom', 'eyes'];
     const words = pieces.filter((p) => p.slot !== 'shoes').sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot)).map((p) => `${p.colour} ${p.noun}`);
-    return { headline: words[0] ?? 'dark clothes', words };
+    return words.length ? words : ['dark clothes']; // the UI's contract: the witness words, the headline first
   }
   /** Wear a look composed of owned pieces. `where`: at home, or in the store you bought them in. Returns the outfit id. */
   wearLook(choice: { piece: string; colour: string }[], where: { atHome?: boolean; inShop?: boolean }, name?: string) {

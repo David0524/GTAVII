@@ -26,10 +26,11 @@ function game() {
 
 test("clothing by the piece: narrative's menswear strings become pieces at that store, priced and tiered", () => {
   const g = game();
-  const v = g.clothingView(SHOP);
+  const view = g.clothingView(SHOP), v = view.pieces;
+  assert.equal(typeof view.name, 'string'); assert.deepEqual(view.tailoring, []);
   const suit = v.find((p) => p.id === 'piece.baxter_lowe_menswear.suit')!;
-  assert.ok(suit, 'the $65 suit'); assert.equal(suit.price, 6500); assert.equal(suit.slot, 'full');
-  const hat = v.find((p) => p.id === 'piece.baxter_lowe_menswear.hat')!; assert.equal(hat.slot, 'hat'); assert.equal(hat.price, 1200);
+  assert.ok(suit, 'the $65 suit'); assert.equal(suit.price, 65, 'dollars, the UI\'s unit'); assert.equal(suit.slot, 'full');
+  const hat = v.find((p) => p.id === 'piece.baxter_lowe_menswear.hat')!; assert.equal(hat.slot, 'hat'); assert.equal(hat.price, 12);
   assert.ok(v.find((p) => p.id === 'piece.baxter_lowe_menswear.raincoat')!.slot === 'outer');
   assert.ok(v.length > 7, 'plus the house\'s everyday stock');
   assert.ok(v.every((p, i) => i === 0 || ['full', 'outer', 'top', 'bottom', 'shoes', 'hat'].indexOf(v[i - 1].slot) <= ['full', 'outer', 'top', 'bottom', 'shoes', 'hat'].indexOf(p.slot)), 'by slot');
@@ -38,7 +39,7 @@ test("clothing by the piece: narrative's menswear strings become pieces at that 
 test('buy pieces, try the look in the mirror, wear it out of the store: the witness words follow it, and a save keeps it', () => {
   const g = game();
   const raincoat = 'piece.baxter_lowe_menswear.raincoat', hat = 'piece.baxter_lowe_menswear.hat';
-  const coatColour = g.clothingView(SHOP).find((p) => p.id === raincoat)!.colours[0].colour;
+  const coatColour = g.clothingView(SHOP).pieces.find((p) => p.id === raincoat)!.colours[0].colour;
   assert.equal(g.buyPiece(SHOP, raincoat, coatColour), 'owned');
   assert.equal(g.buyPiece(SHOP, raincoat, coatColour), 'owned_already');
   assert.equal(g.buyPiece(SHOP, hat, 'grey'), 'owned');
@@ -46,7 +47,7 @@ test('buy pieces, try the look in the mirror, wear it out of the store: the witn
   const look = [{ piece: raincoat, colour: coatColour }, { piece: hat, colour: 'grey' }, { piece: 'piece.slacks', colour: 'navy' }];
   assert.equal(g.wearLook(look, { inShop: true }), null, "the slacks aren't his yet");
   assert.equal(g.buyPiece(SHOP, 'piece.slacks', 'navy'), 'owned');
-  assert.deepEqual(g.previewLook(look).words, [`${coatColour} raincoat`, 'grey hat', 'navy slacks']);
+  assert.deepEqual(g.previewLook(look), [`${coatColour} raincoat`, 'grey hat', 'navy slacks']);
   const id = g.wearLook(look, { inShop: true })!;
   assert.ok(id?.startsWith('outfit.look.'));
   assert.equal(g.wardrobe.wearing(T), id);
@@ -56,7 +57,7 @@ test('buy pieces, try the look in the mirror, wear it out of the store: the witn
   const s = JSON.parse(JSON.stringify(g.serialize()));
   const h = game(); h.deserialize(s);
   assert.equal(h.wardrobe.wearing(T), id); assert.equal(h.wardrobe.look(T).headline, `${coatColour} raincoat`);
-  assert.equal(h.clothingView(SHOP).find((p) => p.id === hat)!.colours.find((c) => c.colour === 'grey')!.owned, true);
+  assert.equal(h.clothingView(SHOP).pieces.find((p) => p.id === hat)!.colours.find((c) => c.colour === 'grey')!.owned, true);
 });
 
 test("tailoring: paid now, ready in three days at the shop that took the order; narrative's goods list slots in", () => {
@@ -64,13 +65,13 @@ test("tailoring: paid now, ready in three days at the shop that took the order; 
   const n = g.addClothingGoods([{ id: 'piece.custom_suit', name: 'Made-to-measure three-piece', noun: 'suit', price: '$240', tier: 'tailored', shops: [SHOP] },
     { id: 'piece.camel_coat', name: 'Camel-hair overcoat', noun: 'overcoat', price: 19500, shops: [SHOP] }]);
   assert.equal(n, 2);
-  const suit = g.clothingView(SHOP).find((p) => p.id === 'piece.custom_suit')!;
+  const suit = g.clothingView(SHOP).pieces.find((p) => p.id === 'piece.custom_suit')!;
   assert.equal(suit.days, 3); assert.equal(suit.tier, 'tailored');
   assert.equal(g.buyPiece(SHOP, 'piece.custom_suit', suit.colours[0].colour), 'ordered');
   assert.deepEqual(g.collectTailoring(SHOP), [], 'not ready yet');
   g.passTime(3 * 24, 'wait');
   assert.equal(g.collectTailoring(SHOP).length, 1);
-  assert.ok(g.clothingView(SHOP).find((p) => p.id === 'piece.custom_suit')!.colours[0].owned);
+  assert.ok(g.clothingView(SHOP).pieces.find((p) => p.id === 'piece.custom_suit')!.colours[0].owned);
   // an overcoat is a new garment: on the characters' mesh list
   assert.ok(g.meshNeeds().some((m) => m.noun === 'overcoat' && m.slot === 'outer'));
 });
@@ -115,8 +116,9 @@ test('brands (NAMING.md): the parody table names shops, items and sellers by gam
   // a receipt from the clothing store carries its (unbranded) name and the line
   const receipts: any[] = []; g.on('notice', (e) => { if (e.kind === 'receipt') receipts.push(e.receipt); });
   g.buyPiece(SHOP, 'piece.slacks', 'navy');
-  assert.equal(receipts.length, 1); assert.equal(receipts[0].total, g.clothingView(SHOP).find((p) => p.id === 'piece.slacks')!.price);
+  assert.equal(receipts.length, 1); assert.equal(receipts[0].total, g.clothingView(SHOP).pieces.find((p) => p.id === 'piece.slacks')!.price * 100);
   assert.match(receipts[0].lines[0].name, /navy/);
+  assert.equal(receipts[0].shop, g.clothingView(SHOP).name, 'the printed name is the store\'s display name'); assert.equal(receipts[0].shopId, SHOP);
   // a fresh game still has the original names
   assert.doesNotMatch(game().reg.item('item.revolver_service').name, /Hartfield/);
 });
