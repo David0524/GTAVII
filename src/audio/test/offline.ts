@@ -14,6 +14,7 @@ import type { QualityName, LoudnessProfile } from '../config';
 import { AUDIO_PRESETS } from '../config';
 import { GROUPS } from '../assets/bank';
 import { heightAt } from '../../shared/terrain';
+import { hornSource, makeNoise } from '../synth/live';
 
 // ---- connection bookkeeping (independent of the engine's own disposal code)
 const live = new Map<AudioNode, number>();
@@ -32,7 +33,9 @@ function b64(buf: ArrayBuffer): string {
   return btoa(s);
 }
 
-export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** Log district weights every ~0.25 s. */ mixLog?: boolean } = {}) {
+export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** Log district weights every ~0.25 s. */ mixLog?: boolean;
+    /** A scripted attached vehicle 6 m from the listener: engine profile and [t, rpm, load] keyframes (linear), skids [t, surface]. */
+    drive?: { profile: string; keys: [number, number, number][]; skids?: [number, string][] } } = {}) {
   const base = SCENARIOS.find((s) => s.id === id)!;
   const sc: Scenario = { ...base, events: o.events ?? base.events, walk: o.still ? 0 : base.walk }; const seconds = o.seconds ?? 60, sr = o.sr ?? 48000, quality = o.quality ?? 'high';
   live.clear(); created.n = 0;
@@ -108,6 +111,13 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     else if (name === 'copKilled') gp('copKilled', { id: 'cop.3', by: 'player', at: [at[0], 0, at[1]], precinct: 'precinct.midtown_central' });
     else if (name === 'cleared') gp('police', { kind: 'cleared', report: 1, precinct: 'precinct.midtown_central', why: 'decay' });
   };
+  let skidTick: ((now: number) => void) | null = null;
+  if (o.drive) {
+    const d = o.drive, at = (t: number, k: 1 | 2) => { const K = d.keys; if (t <= K[0][0]) return K[0][k]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const u = (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); return K[i - 1][k] + u * (K[i][k] - K[i - 1][k]); } return K[K.length - 1][k]; };
+    const hs: ((e: unknown) => void)[] = [];
+    sys.attachVehicle({ id: 'test.car', rpm: () => at(ctx.currentTime, 1), load: () => at(ctx.currentTime, 2), position: () => [st.x + 6 * st.dz, heightAt(st.x, st.z) + 0.5, st.z - 6 * st.dx], speed: () => 0, on: (type, cb) => { if (type === 'skid') hs.push(cb); } }, d.profile);
+    skidTick = (now: number) => { for (const [t, surface] of d.skids ?? []) if (now >= t && now < t + 1.0) for (const cb of hs) cb({ intensity: 1, surface }); }; // a 1 s slide each
+  }
   const step = 768 / sr;
   // Like the game's loading screen: warm audio at the start position before play starts (the engine calls prewarm too).
   { const ls = { position: [st.x, heightAt(st.x, st.z) + 1.8, st.z] as [number, number, number], forward: [st.dx, 0, st.dz] as [number, number, number], up: [0, 1, 0] as [number, number, number], velocity: [0, 0, 0] as [number, number, number] }; sys.prewarm(ls); sys.timing.samples.length = 0; } const frames = Math.floor(seconds / step) - 1;
@@ -116,7 +126,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   let minutes = sc.clock.minutes;
   const tick = () => {
     x += st.dx * sc.walk * step; z += st.dz * sc.walk * step; minutes += step / 60;
-    sim.update(step, { x, z }, minutes / 60);
+    sim.update(step, { x, z }, minutes / 60); skidTick?.(ctx.currentTime);
     for (const w of sim.vendorViews) if (pushing.has(w.id)) w.cartX += 1.1 * step;
     sys.setClock(minutes, sc.clock.date);
     sys.update(step, listener());
@@ -194,7 +204,15 @@ export async function renderMusic(style: number, seed: number, bpm: number, seco
 }
 
 export function startOffline() {
-  (window as unknown as { __T74AUDIO: unknown }).__T74AUDIO = { render, limiterTest, renderMusic, scenarios: SCENARIOS.filter((s) => !s.extra).map((s) => s.id), extras: SCENARIOS.filter((s) => s.extra).map((s) => s.id), ready: true };
+  (window as unknown as { __T74AUDIO: unknown }).__T74AUDIO = { render, hornKinds, limiterTest, renderMusic, scenarios: SCENARIOS.filter((s) => !s.extra).map((s) => s.id), extras: SCENARIOS.filter((s) => s.extra).map((s) => s.id), ready: true };
   document.getElementById('loading')?.remove();
   document.body.insertAdjacentHTML('beforeend', '<pre id="t74a" style="color:#ccc;padding:20px">audio offline harness ready</pre>');
+}
+
+/** Test: every horn kind, 0.7 s each, 1.5 s apart, through a plain offline context (vehicle-check F). */
+async function hornKinds(kinds: string[], sr = 48000) {
+  const ctx = new OfflineAudioContext(2, Math.round(sr * (kinds.length * 1.5 + 1)), sr); const noise = makeNoise(ctx);
+  kinds.forEach((k, i) => { const g = hornSource(ctx, noise, k, 7, 0.7); g.output.connect(ctx.destination); g.start(0.5 + i * 1.5, 0); });
+  const out = await ctx.startRendering(); const L = out.getChannelData(0), R = out.getChannelData(1); const inter = new Float32Array(L.length * 2); for (let i = 0; i < L.length; i++) { inter[i * 2] = L[i]; inter[i * 2 + 1] = R[i]; }
+  return { pcm: b64(inter.buffer), sr };
 }

@@ -182,3 +182,14 @@ engine branch. Format: `## From <team>: N. Title` with what, why and the fallbac
 - **Why:** it builds every bed and voice graph and loads the HRTF database before play. Otherwise the first three frames in play cost 6–15 ms each.
 - **Fallback:** without it, those frames spike once at the start of play.
 
+
+## From audio: 18. Skid surface and gear changes on vehicle events
+- **What:** on the vehicle passed to `audio.attachVehicle(...)` (request 7):
+  - give `skid` events a `surface`: `'asphalt' | 'wet' | 'steel' | 'cobble'` (steel = bridge grating or road plates; cobble = Belgian-block streets);
+  - emit `shift { gear }` when a manual box (trucks, buses) changes gear.
+- **Why:**
+  - Tyres squeal differently on each surface (vehicle-check E measures the four as distinct).
+  - Trucks and buses clunk and hiss on each shift. Without the event, audio guesses a shift from a sharp rpm drop under load, which works for scripted rpm but can mistake a hard brake for a shift.
+- **Fallback:**
+  - Without `surface`, skids are 'wet' when the weather has wet the road, otherwise 'asphalt'.
+  - Without `shift`, the rpm-drop guess stays on. One `shift` event switches it off for that vehicle.

@@ -85,9 +85,21 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
 const HORNS: Record<string, { f: number[]; q: number; drive: number; bp: number; breath: number }> = {
   car: { f: [415, 520], q: 2.5, drive: 3.5, bp: 1400, breath: 0 },
   taxi: { f: [470], q: 3, drive: 5, bp: 1700, breath: 0 },
-  compact: { f: [560], q: 3, drive: 5, bp: 2000, breath: 0 },
+  compact: { f: [760], q: 3, drive: 1.2, bp: 1000, breath: 0 }, // a small import's thin, clean 'meep'
   bus: { f: [212, 267], q: 1.8, drive: 2.5, bp: 900, breath: 0.08 },
   truck: { f: [156, 196, 248], q: 1.6, drive: 2.2, bp: 800, breath: 0.1 },
+  // More 1970s variety (vehicles pick by id): big-car dual-tone a third apart, a single low note, a worn reedy horn,
+  // a high dual on small imports, a police car's heavier pair.
+  car_low: { f: [294, 370], q: 1.8, drive: 2, bp: 850, breath: 0 }, // a big sedan's deep, mellow pair
+  car_single: { f: [380], q: 2.8, drive: 4.5, bp: 1300, breath: 0 },
+  car_worn: { f: [300], q: 5, drive: 9, bp: 2400, breath: 0.04 }, // a single buzzy reed on a tired car
+  compact_dual: { f: [523, 659], q: 3, drive: 6.5, bp: 1900, breath: 0 }, // a buzzy dual on a small import
+  police: { f: [349, 440], q: 2, drive: 8, bp: 2700, breath: 0 }, // heavy-duty pair, driven hard: brassy and bright
+};
+/** Horn kinds per vehicle class; a vehicle keeps one (picked by its id). */
+export const HORN_KINDS: Record<string, string[]> = {
+  sedan: ['car', 'car_low', 'car_single', 'car_worn'], hardtop: ['car_low', 'car'], wagon: ['car', 'car_worn', 'car_single'], compact: ['compact', 'compact_dual'],
+  taxi: ['taxi', 'car_worn'], police: ['police'], bus: ['bus'], box_truck: ['truck'], step_van: ['car_single', 'car_worn'], garbage: ['truck'],
 };
 export function hornSource(ctx: BaseAudioContext, noise: Noise, kind: string, seed: number, dur: number) {
   const g = new Graph(ctx); const h = HORNS[kind] ?? HORNS.car; const r = new Rng(seed);
@@ -118,7 +130,12 @@ export function sirenSource(ctx: BaseAudioContext, mode: 'wail' | 'yelp' | 'hilo
   return g;
 }
 
-export interface SkidHandle extends SourceGraph { setIntensity(x: number, speed: number): void }
+export interface SkidHandle extends SourceGraph { setIntensity(x: number, speed: number): void; setSurface(s: SkidSurface): void }
+/**
+ * Tyre skid by surface: dry asphalt squeals (a pitched, jittering band + scrub); wet asphalt hisses and barely squeals;
+ * steel (subway gratings, plates, the trolley rails) screeches higher and thinner; Belgian block / brick patches chatter.
+ */
+export type SkidSurface = 'asphalt' | 'wet' | 'steel' | 'cobble';
 export function skidSource(ctx: BaseAudioContext, noise: Noise, seed: number): SkidHandle {
   const g = new Graph(ctx); const r = new Rng(seed);
   const n = g.loop(noise.white); const bp = g.filter('bandpass', 1800, 7); const bp2 = g.filter('bandpass', 3100, 9);
@@ -126,7 +143,14 @@ export function skidSource(ctx: BaseAudioContext, noise: Noise, seed: number): S
   const jitter = g.osc('sine', 13); const jg = g.gain(35); jitter.connect(jg).connect(o.frequency);
   const mix = g.gain(0); n.connect(bp).connect(mix); n.connect(bp2).connect(mix); o.connect(ob).connect(og).connect(mix); mix.connect(g.output);
   const h = g as unknown as SkidHandle;
-  h.setIntensity = (x, speed) => { const t = ctx.currentTime; mix.gain.setTargetAtTime(Math.min(1, x) * 1.2, t, 0.04); o.frequency.setTargetAtTime(650 + speed * 18, t, 0.1); bp.frequency.setTargetAtTime(1400 + speed * 25, t, 0.1); };
+  const chatter = g.osc('square', 38); const cg = g.gain(0); chatter.connect(cg).connect(mix.gain);
+  let surf: SkidSurface = 'asphalt';
+  const S: Record<SkidSurface, { squeal: number; f0: number; band: number; q: number; chat: number }> = {
+    asphalt: { squeal: 0.4, f0: 650, band: 1400, q: 7, chat: 0 }, wet: { squeal: 0.06, f0: 500, band: 2600, q: 1.2, chat: 0 },
+    steel: { squeal: 0.6, f0: 1500, band: 3600, q: 10, chat: 0 }, cobble: { squeal: 0.15, f0: 550, band: 900, q: 2, chat: 0.5 },
+  };
+  h.setSurface = (x: SkidSurface) => { surf = x; const p = S[x], t = ctx.currentTime; og.gain.setTargetAtTime(p.squeal, t, 0.05); bp.Q.setTargetAtTime(p.q, t, 0.05); cg.gain.setTargetAtTime(p.chat, t, 0.05); };
+  h.setIntensity = (x, speed) => { const t = ctx.currentTime, p = S[surf]; mix.gain.setTargetAtTime(Math.min(1, x) * 1.2, t, 0.04); o.frequency.setTargetAtTime(p.f0 + speed * 18, t, 0.1); bp.frequency.setTargetAtTime(p.band + speed * 25, t, 0.1); };
   g.pitchFn = (p) => { o.detune.value = 1200 * Math.log2(p); };
   return h;
 }

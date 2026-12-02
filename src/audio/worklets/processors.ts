@@ -64,10 +64,12 @@ class EngineProcessor extends AudioWorkletProcessor {
     const idleW = clamp(1 - (rpm - p.idle) / 900, 0, 1);
     const lope = 1 + p.lope * idleW * this.lopeT;
     let A = p.level * (0.22 + 0.78 * Math.pow(load, 0.8)) * (0.45 + 0.55 * rpm / p.redline) * lope * (1 + this.rng.bi() * p.rough);
-    let noise = p.pulseNoise;
+    // Under load the cylinder blows down at higher pressure: a shorter, steeper pulse (more harmonics) and a rougher burn.
+    let noise = p.pulseNoise * (0.6 + 0.9 * load);
     if (load < 0.08 && rpm > p.idle * 1.6 && this.rng.next() < p.overrun) { A *= 2.6; noise = 0.9; } // overrun crackle
     const interval = (60 / rpm) * (p.strokes / 2) / p.cylinders * SR;
-    const W = clamp(interval * p.pulseWidth, SR * 0.0006, SR * 0.012);
+    const wl = 1.3 - 0.75 * load, W = clamp(interval * p.pulseWidth * wl, SR * 0.0005, SR * 0.012);
+    A /= Math.sqrt(wl); // same energy per pulse whatever its width
     const pipe = p.bank[k];
     const base = pipe * 12;
     let slot = 0, oldest = -1;

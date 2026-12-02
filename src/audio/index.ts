@@ -16,7 +16,7 @@ import { VoiceManager, measureHrtfLatency, type Listener } from './core/voices';
 import { AcousticGeometry, type StreetRec } from './acoustics/geometry';
 import { CanyonAnalyzer, interiorReverb, lerpReverb, OUTDOOR_KINDS } from './acoustics/canyon';
 import { RoomTone } from './world/roomTone';
-import { AssetBank, GROUPS } from './assets/bank';
+import { AssetBank, GROUPS, RESIDENT_GROUPS } from './assets/bank';
 import { makeNoise, noiseBytes, bufferSource, type Noise } from './synth/live';
 import { CityMap, weekday } from './world/cityMap';
 import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio } from './world/ambience';
@@ -95,7 +95,7 @@ export class AudioSystem {
     this.vm = new VoiceManager(ctx, this.mixer, this.geo, q);
     this.canyon = new CanyonAnalyzer(this.geo, q.canyonRays);
     this.noise = makeNoise(ctx);
-    this.bank = new AssetBank(ctx, q.memoryMB * 1024 * 1024 - noiseBytes(this.noise), this.baseUrl, q.variants);
+    this.bank = new AssetBank(ctx, q.memoryMB * 1024 * 1024 - noiseBytes(this.noise), this.baseUrl, q.variants, q.name === 'low' ? [32000, 24000] : [44100, 32000]);
     const env: Env = {
       ctx, vm: this.vm, bank: this.bank, noise: this.noise, geo: this.geo, map: null as unknown as CityMap, canyon: this.canyon, q, rng: new Rng(1974),
       clock: { minutes: 17 * 60 + 30, date: '1974-06-21', hour: 17.5, weekday: 5 },
@@ -172,7 +172,7 @@ export class AudioSystem {
     }
     this.vm.hrtfLatency = await measureHrtfLatency(this.runtime.ctx.sampleRate); this.loadStats.hrtfLatencyMs = +(this.vm.hrtfLatency * 1000).toFixed(2);
     await this.bank.init();
-    await Promise.all([this.bank.loadGroup('boot'), this.bank.loadGroup('power'), this.bank.loadGroup('traffic'), this.bank.loadGroup('movement'), this.bank.loadGroup('combat'), this.bank.loadGroup('district')]);
+    await Promise.all(RESIDENT_GROUPS.map((g) => this.bank.loadGroup(g)));
     this.ambience = new Ambience(this.env, REGION, this.radio.system);
     this.footsteps = new Footsteps(this.env, this.ambience.subway.gratings);
     this.gunfire = new Gunfire(this.env, (db) => this.mixer.hdr(db));

@@ -263,6 +263,66 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Vehicles, measured (oversight milestone, 2026-12-02)
+`npx tsx tools/audio/vehicle-check.ts`.
+- **Setup:**
+  - Every render goes through AudioSystem in headless Chromium, the same way as the footstep and weapon checks.
+  - A scripted player car sits 6 m from a still listener on the 3 a.m. side street.
+  - Only the voices under test are audible. The rpm and load come from keyframes.
+- **Listening montage:** `shots/audio/vehicles.ogg` (79 s) holds every engine class, the load step, the truck shift, the V8 lift-off with pops, the four skid surfaces and the ten horns.
+
+| Check | Result |
+|---|---|
+| A. Firing frequency at 2,000 rpm, per class (pass: within 8% of rpm/60 × cyl/2, or × cyl for the two-stroke) | v8_big / v8_small / v8_truck 133.2 Hz (exp. 133.3); i6_worn 100.0 (100.0); i4_compact 66.8 (66.7); diesel_bus (2-stroke) 200.0 (200.0); diesel_truck 100.0 (100.0) |
+| B. Load at a fixed 1,600 rpm, 0.1 → 0.9 (pass: ≥ 4 dB louder, ≥ 3 dB more energy above 500 Hz) | +5.8 dB louder, +6.0 dB brighter (upper-octave share −13.8 → −7.7 dB) |
+| C. Truck shift (1,200 → 2,100 rpm, drop to 1,300 under load) | 1 shift detected; the clunk alone is −22.4 dB against the engine's −14.3 dB over the same 0.5 s, a transient 8 dB under a loud diesel |
+| D. V8 lift-off from 4,000 rpm | 4 pops detected; the pop-only track is −22.1 dB after the lift and silent (−140 dB) before |
+| E. Skid by surface (pass: every pair ≥ 2 dB, profile + ½ level) | closest pair wet vs steel 2.9 dB. Centroids: asphalt 1.6 kHz, cobble 2.2, steel 2.7, wet 3.6 |
+| F. Horns at 10 m, ten kinds (same metric) | closest pair bus vs truck 2.3 dB; the next four pairs are 2.5–2.6 dB |
+
+- **What changed:**
+  - **Engine synth (`t74-engine`):**
+    - Under load the exhaust pulse is shorter and steeper. Pulse width scales by 1.3 − 0.75·load; amplitude is compensated for width so each pulse keeps its energy; the burn gets rougher.
+    - Before, load only opened the muffler. The upper-octave share moved just 0.9 dB, so check B failed honestly until this change.
+  - **Player-car events:** overrun pops (big and small V8s) and shift clunks (trucks, plus the air hiss on buses).
+    - Both are detected from decaying recent peaks of load and rpm. A real lift or shift takes 100–300 ms, so frame-to-frame comparison never tripped.
+    - AI traffic already pops and shifts from its 3-speed model.
+  - **Skids:** a `setSurface` per slide. The surface comes from the vehicle's skid event, or 'wet' when the road is wet.
+  - **Horns:**
+    - Ten voicings. Sedans pick one of four by vehicle id, so the same car always sounds the same.
+    - Police get a brassy heavy-duty pair, compacts a clean "meep" or a buzzy dual.
+    - Honks in a horn chain now differ car to car.
+  - **Engine request 18:** skid `surface` and an explicit `shift` event.
+- **Found and fixed while measuring: the sound bank was evicting load-time sounds.**
+  - Combat and district beds had grown the preloaded groups past the decoded-memory budget, and eviction protected only `boot`.
+  - At High, 25 families were evicted during load. They included `exhaust.pop`, so pops were counted but silent.
+  - At Low, the preloaded set (27.7 MB) no longer fit the 25 MB budget at all.
+  - **Fix:**
+    - Preloaded ("resident") groups are never evicted.
+    - Distant gun reports and canyon tails bake at 32 kHz; they're air-filtered anyway.
+    - Low bakes at 32/24 kHz.
+  - **Resident set:**
+
+    | Tier | Resident set | Available |
+    |---|---|---|
+    | Low | 19.6 MB | 22.6 MB |
+    | Medium | 32.4 MB | 37.6 MB |
+    | High | 41.0 MB | 57.6 MB |
+
+    High measured 40.8 MB resident in the render. `stats.bank.overBudgetBytes` now reports any overshoot.
+- **Main suite after the change:** all checks pass.
+  - Sessions: −15.76 LUFS (mobile) and −22.56 LUFS (home theatre), TP −1.50 dBTP. Before: −15.99 / −22.82.
+  - Herald on Low: −16.57 LUFS.
+  - The gun, weapon, footstep, elevator, ambience and foley checks all re-run and pass.
+- **vs GTA V / RDR2:**
+  - **Where we fall short:**
+    - GTA V's cars are recorded engines: per-model loops at many rpm/load points, crossfaded, with separate intake, exhaust and engine-bay layers. They sound real in a way a physical-model synth at this budget does not yet match.
+    - Our engines are recognisably V8, six or diesel, track load and rpm correctly (measured), and never loop, but up close they are smoother and more "synthesised" than recordings.
+    - RDR2 has no cars; its wagons' and trains' mechanical detail (couplings, brakes, wheel flats) is the bar for our clunks and hisses. Our clunk is clean modal synthesis, simpler than that.
+  - **Where we match GTA V:** overrun pops on V8 lift-off and tyre squeal by surface. We have four surfaces; GTA V has more, plus gravel and dirt.
+  - **Where we go further:** horn variety. GTA V has a handful of horn types plus player-selectable horns; we have ten period voicings, chosen per vehicle and kept stable.
+  - **What's missing:** a turbo or supercharger whine (the blower exists only on the bus profile), transmission whine, brake squeal on the player car, and interior (cabin) perspective. All are backlog.
+
 ## CPU: Herald rush hour (2026-12-02)
 - **Cause:** the ambience's awning check scanned every building in the city 4 times a second; at ~1 frame in 16 that alone sat in the p95.
 - **Fix:** a 50 m centroid grid (`geometry.buildingsNear`).
