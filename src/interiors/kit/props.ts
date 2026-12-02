@@ -311,6 +311,7 @@ export function cigaretteMachine(k: Kit, f: Frame) {
   // coin slot and return cup, a scuffed kick plate (no real brands: the pack faces are colour fields)
   pbox(k, f, -0.35, 0, -0.25, 0.35, 1.6, 0.25, M.paintRed, { collide: 'cover' });
   pbox(k, f, -0.33, 1.47, -0.27, 0.33, 1.58, -0.25, tint(M.neonPink, '#fff0c8', { e: 1.0 }), { occlude: false });
+  { const [mx, mz] = toWorld(f, 0, -0.275); const nx = -Math.sin(f.yaw), nz = -Math.cos(f.yaw); k.artSlot('sign', mx, 1.525, mz, 0.62, 0.1, nx, nz, undefined, k.wr.pick(['brand.marlbrawl', 'brand.ghoul'])); }   // marquee: a parody cigarette brand
   pbox(k, f, -0.3, 0.78, -0.255, 0.3, 1.42, -0.25, tint(M.paintGrey, '#e8e4dc'), { occlude: false });
   const packs = [M.paintRed, M.enamelWhite, tint(M.paintGrey, '#c8a040'), tint(M.enamelGreen, '#2a6a3a'), tint(M.paintGrey, '#1a2a6a'), M.enamelCream, tint(M.paintRed, '#8a1a1a'), tint(M.paintGrey, '#e0c890')];
   for (let row = 0; row < 3; row++) for (let c = 0; c < 8; c++) pbox(k, f, -0.28 + c * 0.07, 0.82 + row * 0.2, -0.262, -0.23 + c * 0.07, 0.97 + row * 0.2, -0.255, packs[(c * 3 + row * 5) % packs.length], { occlude: false });

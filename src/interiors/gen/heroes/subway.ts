@@ -147,7 +147,7 @@ export function genHeraldSquare(c: GenCtx) {
   for (const side of [-1, 1]) for (let z = pz0 + 4; z < pz0 + pLen - 3; z += 7) {          // poster frames on the far track walls
     const wx = side < 0 ? px0 - 2.97 : px1 + 2.97;
     k.box(wx - (side < 0 ? 0 : 0.03), yp + 0.7, z - 0.65, wx + (side < 0 ? 0.03 : 0), yp + 2.3, z + 0.65, tint(M.steel, '#3a3a34'), { occlude: false });
-    k.artSlot('poster', wx + (side < 0 ? 0.04 : -0.04), yp + 1.5, z, 1.1, 1.4, side < 0 ? 1 : -1, 0);
+    k.artSlot('poster', wx + (side < 0 ? 0.04 : -0.04), yp + 1.5, z, 1.1, 1.4, side < 0 ? 1 : -1, 0, undefined, r.pick(S.AMBIENT));
   }   // dressing kit: gum, newspapers, grime (not past the yellow strips)
   // ------------------------------------------------ the old 33rd St passage (west off the mezzanine, half-shuttered)
   const pasz0 = mz0 + 2.0, pasz1 = pasz0 + 3.0, pLen2 = 40, pasx1 = mx0, pasx0 = mx0 - pLen2;

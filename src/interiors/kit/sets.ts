@@ -14,6 +14,8 @@ import { bb } from './propsGap';
 import * as D from './dress';
 
 export type Box = [number, number, number, number, number, number];
+/** Ambient parody brands for posters and ads (content/brands.json, narrative 81c98073); real places keep real names. */
+export const AMBIENT = ['brand.cola_coma', 'brand.pep_up', 'brand.marlbrawl', 'brand.ghoul', 'brand.shafter', 'brand.rhinegilt', 'brand.nadines', 'brand.hoarder_hart', 'brand.chock_nerves', 'brand.ny_tomes', 'brand.lacys', 'brand.gambles', 'brand.pan_amity', 'brand.kodiak_color'];
 export type SetKind = 'office' | 'shop' | 'bar' | 'workshop' | 'residential' | 'transit';
 const lowN = (k: Kit, n: number) => (k.low ? Math.max(1, Math.round(n * 0.5)) : n);
 
@@ -45,13 +47,13 @@ function wallSpots(k: Kit, b: Box, r: number, n: number, tries = 40): [number, n
 
 // ---------------------------------------------------------------- the shared wall and floor layers
 /** Wall layer: a calendar (art slot), a clock, pinned notices, a conduit run with a junction box; all non-colliding. */
-export function wallLayer(k: Kit, b: Box, o: { calendar?: boolean; clock?: boolean; notices?: number; conduit?: boolean } = {}) {
+export function wallLayer(k: Kit, b: Box, o: { calendar?: boolean; clock?: boolean; notices?: number; conduit?: boolean; calendarBrand?: string } = {}) {
   const y0 = b[1], H = b[4] - b[1];
   const back = b[5] - 0.02;
   if (o.calendar ?? true) {
     const x = k.wr.range(b[0] + 0.6, b[3] - 0.6);
     k.box(x - 0.17, y0 + 1.35, back - 0.006, x + 0.17, y0 + 1.85, back, tint(M.paper, '#e8e0cc'), { occlude: false });
-    k.artSlot('calendar', x, y0 + 1.7, back - 0.008, 0.3, 0.26, 0, -1);
+    k.artSlot('calendar', x, y0 + 1.7, back - 0.008, 0.3, 0.26, 0, -1, undefined, o.calendarBrand);   // giveaway calendars carried a supplier's brand
   }
   if (o.clock ?? true) P.wallClock(k, k.wr.range(b[0] + 0.6, b[3] - 0.6), y0 + Math.min(2.4, H - 0.5), back, 0, -1);
   for (let q = 0; q < lowN(k, o.notices ?? 3); q++) {                                  // pinned notices on a side wall
@@ -97,7 +99,10 @@ export function officeSet(k: Kit, b: Box) {
 }
 /** Shop: stock cartons in a corner, a broom, a stool behind the counter line, hand-lettered price cards on the walls. */
 export function shopSet(k: Kit, b: Box) {
-  wallLayer(k, b, { notices: 2 });
+  wallLayer(k, b, { notices: 2, calendarBrand: k.wr.pick(['brand.cola_coma', 'brand.pep_up']) });
+  { const x = k.wr.range(b[0] + 0.8, b[3] - 0.8), y = b[1] + 2.25, z = b[5] - 0.025;                  // enamelled tin soda sign over the counter line
+    k.box(x - 0.4, y - 0.18, z - 0.008, x + 0.4, y + 0.18, z, tint(M.paintRed, '#b81e18'), { occlude: false });
+    k.artSlot('sign', x, y, z - 0.01, 0.76, 0.32, 0, -1, undefined, k.wr.pick(['brand.cola_coma', 'brand.pep_up'])); }
   for (let q = 0; q < lowN(k, 5); q++) {                                              // price cards, red on white
     const left = k.wr.chance(0.5), z = k.wr.range(b[2] + 0.8, b[5] - 0.8), y = b[1] + k.wr.range(1.9, 2.3), x = left ? b[0] + 0.012 : b[3] - 0.016;
     k.box(x, y, z - 0.14, x + 0.004, y + 0.12, z + 0.14, tint(M.paper, '#f4f0e0'), { occlude: false });
@@ -111,7 +116,11 @@ export function shopSet(k: Kit, b: Box) {
 }
 /** Bar: coat hooks, a cigarette machine if there is wall, wall frames, a letter board, ashtrays on free table surfaces. */
 export function barSet(k: Kit, b: Box) {
-  wallLayer(k, b, { calendar: true, notices: 1, conduit: false });
+  wallLayer(k, b, { calendar: true, notices: 1, conduit: false, calendarBrand: k.wr.pick(['brand.shafter', 'brand.rhinegilt']) });
+  { const z = k.wr.range(b[2] + 1.5, b[5] - 1.5), y = b[1] + 2.0, x = b[3] - 0.03;                       // lit beer sign on the side wall
+    k.box(x - 0.02, y - 0.22, z - 0.38, x, y + 0.22, z + 0.38, tint(M.neonPink, '#ffd890', { e: 0.6 }), { occlude: false });
+    k.artSlot('sign', x - 0.025, y, z, 0.72, 0.4, -1, 0, undefined, k.wr.pick(['brand.shafter', 'brand.rhinegilt']));
+    k.light(x - 0.3, y, z, [1.0, 0.75, 0.45], 0.35, 'neon'); }
   D.wallFrames(k, { x: b[3] - 0.02, z: b[5] - 1.4, yaw: Math.PI / 2 }, Math.min(2.6, b[5] - b[2] - 2), 1.7, 3);
   for (let q = 0; q < lowN(k, 5); q++) { const z = b[2] + 0.8 + q * 0.3; k.tube([b[0] + 0.01, b[1] + 1.7, z], [b[0] + 0.08, b[1] + 1.75, z], 0.008, tint(M.chrome, '#9a8458'), 4); }   // coat hooks by the door
   k.at(b[1], () => { for (const [x, z, yaw] of wallSpots(k, b, 0.38, 1)) P.cigaretteMachine(k, { x, z, yaw }); });
@@ -119,7 +128,10 @@ export function barSet(k: Kit, b: Box) {
 }
 /** Workshop / garage: oil drums, a tyre stack, a workbench with a vise, a pegboard of tools, oil stains, rags. */
 export function workshopSet(k: Kit, b: Box) {
-  wallLayer(k, b, { calendar: true, notices: 2 });
+  wallLayer(k, b, { calendar: true, notices: 2, calendarBrand: k.wr.pick(['brand.moribund', 'brand.ex_oh']) });
+  { const x = k.wr.range(b[0] + 1.0, b[3] - 1.0), y = b[1] + 2.4, z = b[5] - 0.025;
+    k.box(x - 0.45, y - 0.3, z - 0.008, x + 0.45, y + 0.3, z, tint(M.enamelWhite, '#e8e0c8'), { occlude: false });
+    k.artSlot('sign', x, y, z - 0.01, 0.86, 0.56, 0, -1, undefined, k.wr.pick(['brand.moribund', 'brand.ex_oh'])); }
   const px = k.wr.range(b[0] + 1.0, b[3] - 1.4);                                      // pegboard with tool outlines
   k.box(px - 0.6, b[1] + 1.1, b[5] - 0.03, px + 0.6, b[1] + 1.9, b[5] - 0.015, tint(M.wood, '#8a6a48'), { occlude: false });
   for (let q = 0; q < lowN(k, 9); q++) { const x = px - 0.5 + (q % 5) * 0.24, y = b[1] + 1.25 + Math.floor(q / 5) * 0.32; k.box(x, y, b[5] - 0.05, x + 0.03, y + k.wr.range(0.15, 0.28), b[5] - 0.03, k.wr.pick([M.steel, M.paintRed, M.black, M.chrome]), { occlude: false }); }
@@ -146,7 +158,7 @@ export function residentialSet(k: Kit, b: Box) {
 }
 /** Transit: newspapers and gum on the floor, a trash can, posters (art slots), a route map board. */
 export function transitSet(k: Kit, b: Box) {
-  for (let q = 0; q < lowN(k, 3); q++) { const z = k.wr.range(b[2] + 1, b[5] - 1); k.artSlot('poster', b[0] + 0.03, b[1] + 1.5, z, 0.7, 1.0, 1, 0); k.box(b[0] + 0.01, b[1] + 0.98, z - 0.38, b[0] + 0.025, b[1] + 2.02, z + 0.38, tint(M.steel, '#5a5a52'), { occlude: false }); }
+  for (let q = 0; q < lowN(k, 3); q++) { const z = k.wr.range(b[2] + 1, b[5] - 1); k.artSlot('poster', b[0] + 0.03, b[1] + 1.5, z, 0.7, 1.0, 1, 0, undefined, k.wr.pick(AMBIENT)); k.box(b[0] + 0.01, b[1] + 0.98, z - 0.38, b[0] + 0.025, b[1] + 2.02, z + 0.38, tint(M.steel, '#5a5a52'), { occlude: false }); }
   k.at(b[1], () => { for (const [x, z] of wallSpots(k, b, 0.25, lowN(k, 2))) P.trashCan(k, x, z); });
   transitFloor(k, b);
 }

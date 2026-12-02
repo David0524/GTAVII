@@ -102,6 +102,7 @@ const DRESS: Record<string, Dress> = {
     k.marker('prop', b[0] + 0.4, b[1] + 1.2, b[2] + 1.0, 'numbered-ticket machine (always broken)');
     at(k, b, () => { for (let z = b[2] + 2; z < b[5] - 3; z += 1.2) P.bench(k, { x: b[0] + 1.5, z, yaw: 0 }, Math.min(3, W - 3), M.woodLight); });
     k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.6, 'hack licence windows');
+    k.artSlot('poster', b[3] - 0.03, b[1] + 1.6, b[2] + 2.0, 0.7, 1.0, -1, 0, undefined, 'brand.checkmate_cab');
   },
   // Daily Ticker night bureau: the photo desk, the darkroom (red safelight), police-radio scanner, a pneumatic tube
   'interior.ticker_bureau': (k, b) => {
@@ -116,6 +117,7 @@ const DRESS: Record<string, Dress> = {
     k.tube([b[0] + 2.4, b[1] + 1.0, b[5] - 0.1], [b[0] + 2.4, b[1] + 3.0, b[5] - 0.1], 0.06, tint(M.chrome, '#9a8458'), 10);
     k.marker('prop', b[0] + 2.4, b[1] + 1.1, b[5] - 0.2, 'pneumatic tube');
     k.slot('night_photo_editor', b[0] + 1.2, b[1], b[2] + 2.2, Math.PI);
+    k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.5, b[5] - 0.03, 1.6, 0.4, 0, -1, undefined, 'brand.daily_ticker');   // the paper's masthead over the bureau
   },
   // Telegraph office (Atlas Wire style, a different branch): counter, message pads, messenger bench, bicycles
   'interior.telegraph_office': (k, b) => {
@@ -125,6 +127,7 @@ const DRESS: Record<string, Dress> = {
     k.marker('prop', b[3] - 0.8, b[1] + 0.4, b[2] + 1.4, 'messenger bicycles');
     k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.2, 'telegram counter (message pads)');
     k.slot('messenger', b[0] + 0.5, b[1] + 0.45, b[2] + 2.0, -Math.PI / 2);
+    k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.4, b[5] - 0.03, 1.8, 0.45, 0, -1, undefined, 'brand.western_onion');
   },
   // Velvet Moon (42nd St grindhouse) lobby: the cinema kind plus the ticket booth marker
   'interior.velvet_moon_lobby': (k, b) => {
