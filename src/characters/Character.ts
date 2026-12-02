@@ -9,6 +9,7 @@ import type { BodyModel } from './body/BodyModel';
 import { generateAppearance, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
 import { outfitSlotColour } from './wardrobe/kits';
+import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh } from './heads/scalpHair';
@@ -329,7 +330,19 @@ export class Character {
     }
   }
 
+  /** A composed look from gameplay's clothing catalogue (wardrobe/looks.ts): garment ids + witness colour words over the current outfit. */
+  setLook(pieces: LookPiece[]) {
+    const { outfit, wig } = composeLook(this.outfit, pieces, this.appearance.sex, this.desc.seed);
+    this.outfit = outfit;
+    if (wig) this.appearance = { ...this.appearance, hair: { ...this.appearance.hair, color: wig } };
+    this.applyOutfitOverrides();
+    this.build();
+    this.applyHands();
+  }
+
   setWardrobe(set: string) {
+    // gameplay's named sets (teddy.desk, leisure.tan, ...) compose over the lead's default outfit
+    if (!this.wardrobeSets?.[set] && GAMEPLAY_SETS[set]) { this.outfit = this.wardrobeSets?.default ? this.wardrobeSets.default(this.desc.seed) : this.outfit; this.setLook(GAMEPLAY_SETS[set]); return; }
     const gen = this.wardrobeSets?.[set];
     this.outfit = gen ? gen(this.desc.seed) : generateOutfit(this.desc.seed ^ (set.length * 0x9e3779b9), { sex: this.appearance.sex, age: this.appearance.age, archetype: this.desc.archetype, ...this.outfitCtx });
     this.applyOutfitOverrides();

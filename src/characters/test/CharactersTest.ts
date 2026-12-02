@@ -247,7 +247,9 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     const act = num('act', 1);
     // review shots: each lead in their own idle (relaxed weight shift, hands behind, hands in pockets)
     const idles: Record<string, string> = { 'char.teddy_arce': 'idle_relaxed', 'char.delphine_moore': 'idle_relaxed', 'char.nick_varelas': 'idle_pockets' };
-    for (const hero of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas']) { const c = factory.spawn(world, { seed: 1, hero, act }); c.animator.setIdle(idles[hero]); chars.push(c); }
+    // wset=a,b,c: a wardrobe set per lead (ours or gameplay's named sets, e.g. teddy.desk,delphine.day,nick.suit)
+    const wsets = qp.get('wset')?.split(',');
+    for (const [i, hero] of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas'].entries()) { const c = factory.spawn(world, { seed: 1, hero, act }); if (wsets?.[i]) c.setWardrobe(wsets[i]); c.animator.setIdle(idles[hero]); chars.push(c); }
   } else {
     const page = num('page', 0), per = num('n', 10), seed0 = num('seed', 1974);
     // what players see on Medium and above: close pedestrians wear matched Rocketbox heads (rb=0: ours)

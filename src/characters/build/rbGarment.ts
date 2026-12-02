@@ -129,7 +129,9 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
   geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(Array.from(g.uv, (x) => x / 65535)), 2));
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.sj), 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
-  geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
+  // a kit's tie (slot 5) only when the outfit wears one (colour(5) null and no own colours = no tie)
+  const noTie = !!(colour && g.slot && !colour(5));
+  geo.setIndex(new THREE.BufferAttribute(noTie ? (() => { const out: number[] = []; for (let i = 0; i < g.idx.length; i += 3) if (g.slot![g.idx[i]] !== 5 && g.slot![g.idx[i + 1]] !== 5 && g.slot![g.idx[i + 2]] !== 5) out.push(g.idx[i], g.idx[i + 1], g.idx[i + 2]); return n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); })() : g.idx, 1));
   if (g.slot && g.slot.length === n) {
     const gc = new Float32Array(n * 4), cache = new Map<number, [number, number, number] | null>();
     for (let v = 0; v < n; v++) {

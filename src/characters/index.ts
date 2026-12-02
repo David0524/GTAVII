@@ -109,6 +109,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const garmentsP = opts.quality === 'low' ? Promise.resolve() : (async () => {
     const ids = new Set<string>();
     for (const f of Object.values(HEROES)) for (const set of Object.values(f().wardrobeSets ?? {})) { const m = set(1).modelled; if (m) ids.add(m.id); }
+    // composed looks (gameplay's clothing) may put a lead in any kit
+    for (const id of CROWD_KITS) ids.add(id);
     // KTX2 (GPU-compressed: ~4-8x less VRAM) when the renderer supports it; else WebP
     const ix = await fetch(base + 'rbg/index.json').then((r) => r.json()).catch(() => ({ garments: [] })) as { garments: { id: string; ktx2?: string[] }[] };
     const ktx2 = await ktx2P;

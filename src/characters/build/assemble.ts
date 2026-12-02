@@ -172,7 +172,8 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       o = mb.vertex([fit.pos[v * 3], fit.pos[v * 3 + 1], fit.pos[v * 3 + 2]], [fit.nrm[v * 3], fit.nrm[v * 3 + 1], fit.nrm[v * 3 + 2]], sj, sw, { cA: c, cB: c, m0: [0, 1, 0.8, 0], m1: [KIND.cloth, 0, 0.03, 0] });
       map.set(v, o); return o;
     };
-    for (let i = 0; i < idx.length; i += 3) mb.tri(emit(idx[i]), emit(idx[i + 1]), emit(idx[i + 2]));
+    const noTie = !!(sl && !colour(5)); // the kit's tie only when the outfit wears one
+    for (let i = 0; i < idx.length; i += 3) { if (noTie && (sl![idx[i]] === 5 || sl![idx[i + 1]] === 5 || sl![idx[i + 2]] === 5)) continue; mb.tri(emit(idx[i]), emit(idx[i + 1]), emit(idx[i + 2])); }
   }
 
   // --- hats, glasses, props ---

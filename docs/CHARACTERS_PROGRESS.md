@@ -1498,3 +1498,18 @@ delphine:act3    mh_delphine_suit
   - near-ring builds as before (10).
 - **Disable with `?kits=0`.** Low quality keeps our pieces.
 - **Known issue:** the polo kit shows small dark gaps at the placket in the crowd (gaps in the polo's own mesh), which the textured leads hide.
+
+### Gameplay's clothing catalogue (2026-12-02) — shot 62
+- **API.** `wardrobe/looks.ts composeLook(base, pieces)` turns gameplay garment ids and witness colour words into an outfit.
+  - Garment ids are those in `src/gameplay/data/defaults.ts`, plus the six "needs": suit, shirt, shoes, t-shirt, wig, sunglasses.
+  - Colour words map through `COLOUR_WORDS`; hex is also accepted.
+  - The modelled kit is then picked by `kitFor`, so any colour works on any kit.
+  - A look is a whole outfit: what it doesn't name isn't worn (outerwear, tie, hat, glasses). Bottoms and shoes carry over.
+  - A kit's tie is dropped when the outfit wears none.
+- **Entry points:**
+  - `Character.setLook(pieces)` for composed looks;
+  - `Character.setWardrobe('teddy.desk' | 'teddy.jacket' | 'leisure.tan' | 'leisure.blue' | 'raincoat.camel' | 'work.grey' | 'delphine.evening' | 'delphine.day' | 'delphine.plain' | 'nick.suit' | 'nick.weekend')`, gameplay's named sets.
+- **Textured kits are coloured from the outfit.** Per-vertex fabric colour per tint slot × the kit's own low-frequency luminance (offline `slotLum`, 256 px), so folds, seams and pockets survive without texture grain. `outfit.modelled.ownColour` keeps the texture colours.
+- **Wig:** sets the hair colour.
+- **Sunglasses:** `sun` or `aviator`, by the colour word (dark, tinted, gold-rimmed).
+- **Still on our procedural pieces** (no CC0 garment yet): windbreaker, undershirt and jeans, blouse + midi skirt, halter + flares. The halter look shows smudges at the waistband (a procedural-piece issue, to fix).
