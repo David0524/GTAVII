@@ -94,19 +94,36 @@ test("body shop respray: your own car or the one you're driving hot; a quick coa
   assert.ok(r.events.some((x) => x.type === 'notice' && x.e.kind === 'respray'));
 });
 
-test("car work: one job per slot on your own car, effects multiply for the engine, vehicles' mod list slots in", () => {
-  const r = rig(); const T = 'char.teddy_arce'; r.g.inv.ensure(T).money = 1000000;
-  const id = r.g.ownership.buyNew(T, 'showroom.coupe');
-  assert.ok(id, 'bought new');
-  assert.ok(r.g.carModsView(id!).length >= 3);
-  assert.equal(r.g.installMod(id!, 'mod.tune_up'), 'installed');
-  assert.equal(r.g.installMod(id!, 'mod.tune_up'), 'installed_already');
-  assert.equal(r.g.installMod(id!, 'mod.reinforced_bumpers'), 'installed');
-  assert.deepEqual(r.g.carEffects(id!), { accel: 1.05, topSpeed: 1.02, crashDamage: 0.75 });
-  r.g.addCarMods([{ id: 'mod.v8_rebuild', name: 'Engine rebuild', price: 60000, slot: 'engine', effects: { accel: 1.15, topSpeed: 1.08 } }]);
-  assert.equal(r.g.installMod(id!, 'mod.v8_rebuild'), 'installed');
-  assert.equal(r.g.carEffects(id!).accel, 1.15, 'the rebuild replaced the tune-up (same slot)');
-  assert.equal(r.g.installMod('sedan_nobody', 'mod.tune_up'), 'not_yours');
+test("car work (vehicles' catalogue): one job per slot, ids for the engine; tinted glass hides the occupants, a plate swap re-plates, roof and wheels are things a witness sees", () => {
+  const r = rig(); const T = 'char.teddy_arce'; r.g.inv.ensure(T).money = 5000000;
+  const id = r.g.ownership.buyNew(T, 'showroom.coupe')!;
+  assert.equal(r.g.carModsView(id).length, 13);
+  assert.equal(r.g.installMod(id, 'rebuiltV8'), 'installed');
+  assert.equal(r.g.installMod(id, 'rebuiltV8'), 'installed_already');
+  assert.equal(r.g.installMod(id, 'policeEngine'), 'installed');
+  assert.deepEqual(r.g.installedMods(id), ['policeEngine'], 'one engine at a time');
+  const plate0 = r.g.cars.plate(id);
+  assert.equal(r.g.installMod(id, 'plateSwap'), 'installed'); assert.notEqual(r.g.cars.plate(id), plate0);
+  r.g.installMod(id, 'tintedGlass'); r.g.installMod(id, 'magWheels');
+  const c = r.g.cars.cars.get(id)!;
+  assert.ok(c.tinted); assert.deepEqual(c.features, ['mag wheels']);
+  // vehicles' own description replaces the stand-in words
+  r.g.setVehicleDescription(id, { colour: 'maroon', vinylRoof: 'tan', wheels: 'mag', whitewalls: true, tintedGlass: true });
+  assert.deepEqual(c.features, ['tan vinyl roof', 'mag wheels', 'whitewalls']); assert.equal(c.colour, 'maroon');
+  assert.equal(r.g.installMod('sedan_nobody', 'rebuiltV8'), 'not_yours');
+});
+
+import { observe } from '../police/description';
+test('witnesses and a car: tinted glass leaves no description of the driver; a vinyl roof is remembered and matched', () => {
+  const r = rig(); const app = r.g.appearance();
+  const car = { id: 'c', vclass: 'sedan', colour: 'maroon', plate: 'ABC-123', features: ['tan vinyl roof'], tinted: true };
+  let noPerson = 0, roof = 0;
+  for (let i = 0; i < 200; i++) { const d = observe({ ...app, vehicle: car }, 0.9, new R2(i)); if (!d.sex && !d.clothes.length && !d.hat) noPerson++; if (d.vehicle?.features?.some((f) => f.v === 'tan vinyl roof')) roof++; }
+  assert.equal(noPerson, 200, 'behind tinted glass nobody sees the driver');
+  assert.ok(roof > 100, `the roof is remembered (${roof}/200)`);
+  const d = { clothes: [], vehicle: { id: 'c', features: [{ v: 'tan vinyl roof', c: 1 }], colour: { v: 'maroon', c: 1 } } } as any;
+  const withRoof = match(d, { ...app, vehicle: { ...car, tinted: false } }), without = match(d, { ...app, vehicle: { ...car, tinted: false, features: [] } });
+  assert.ok(withRoof > without, 'a car without the roof matches worse');
 });
 
 import { carjackOdds, Cars } from '../cars/theft';

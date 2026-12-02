@@ -255,3 +255,10 @@ Measured (`tools/gameplay/missionAudit.ts`): missions replaying more than 2 min 
   - **Chases:** `chaseOutcome(objective, {dist, visible, closeFor})` from `missions/runtime.ts` returns 'caught_him' | 'lost_him' (fail target_lost) | 'shook_them' (inverted: success) | 'caught' (inverted: fail) | null. It reads loseDistanceM, catchDistanceM, breakDistanceM and caughtDistanceM.
   - **Stealth:** `onSpotted.graceSpots` goes through `stealthFromObjective` → `beginStealth`. A grace spot emits `spotted {resolution: 'warned'}` (the meters reset); after it comes the real spot.
   - **Yours:** `race.onLose.setFlags` and `passenger` on a getaway goto belong to the mission runtime; the race and getaway systems already report the outcome.
+
+## From gameplay: 21. Car work: vehicles' mods through gameplay's garage
+- **Garage screen:** `g.carModsView(car)` lists vehicles' 13 ids with price and installed state; `g.installMod(car, id)` takes the money.
+- **After a garage visit (and at spawn for owned cars):**
+  - for each id in `g.installedMods(car)`, call `vehicle.installMod(id)`, then `factory.restore(...)` for the roof and wheels;
+  - call `g.setVehicleDescription(car, vehicle.description())` so witnesses describe what's really there.
+- **CB:** `g.hearsPoliceBand()` is true while you drive a car with a CB; show the `radio` events then.

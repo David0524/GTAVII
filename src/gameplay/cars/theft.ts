@@ -37,6 +37,8 @@ export interface CarRecord {
   id: string; vclass: string; colour: string; condition: number;
   owner: string;                 // 'npc' or a lead id
   locked: boolean; keysIn: boolean; driver: string | null; // driver ped id when occupied
+  /** what witnesses could pick out (vehicles' description(): vinyl roof, mag wheels, whitewalls, CB antenna) and tinted glass */
+  features?: string[]; tinted?: boolean;
   plateGen: number;              // swaps at a chop shop bump this
   stolenBy: string | null; stolenAt: number; reportedAt: number; discoverAt: number;
   trunk: Map<string, number>;

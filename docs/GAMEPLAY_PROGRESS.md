@@ -753,6 +753,18 @@ Full-time probes: 3.7%, 2.3% and 6.7% of the mission rate. In the 10-hour mix, c
 - **Effects.** Multipliers (`accel`, `topSpeed`, `handling`, `crashDamage`) for the engine's vehicle model to apply. Gameplay sells, stores (in the owned-car record, so saves keep them) and reports them.
 - **Respray.** The body-shop respray from the economy pass sits alongside.
 
+**Vehicles' catalogue (4d123f1), integrated:**
+- **The 13 jobs.** Ownership sells vehicles' 13 ids (rebuiltV8, policeEngine, fourBarrel, hdSuspension, policeBrakes, radialTyres, tintedGlass, hiddenCompartment, cbRadio, vinylRoof, magWheels, whitewallSwap, plateSwap) at the middle of their 1974 brackets ($85–$1,000), one per slot.
+- **Physics** is vehicles': the engine calls `vehicle.installMod(id)` for each id in `g.installedMods(car)`.
+- **What gameplay applies:**
+  - **Tinted glass:** witnesses can't describe the occupants (`observe` drops sex, face, clothes, hat and gun when the car is tinted).
+  - **A plate swap** re-plates the car, so old reports stop matching the plate.
+  - **A vinyl roof, mag wheels, whitewalls and a CB antenna** are car features a witness can remember and police match (a new `vfeature` weight).
+  - **A CB** lets you hear the police band (`hearsPoliceBand()`).
+- **Vehicles' description is the truth.** `g.setVehicleDescription(car, vehicle.description())` replaces gameplay's stand-in words after a garage visit or at spawn.
+- **A bug fixed along the way:** the player's appearance now reads the car's live record, so a respray or garage change reaches witnesses without getting out and back in. Before this, the look was a snapshot taken when you got in.
+- **Not yet used:** the hidden compartment waits for a police car search; today trunks are searched only for bodies.
+
 **Tests:** `shop_flow.test.ts` (5) runs on narrative's real content through the adapter: pieces from the strings, buy/try/wear and a save round trip, tailoring and the goods list, slot rules, and the permit. Plus `cars.test.ts` for car work.
 
 **vs GTA V / VI / RDR2:**

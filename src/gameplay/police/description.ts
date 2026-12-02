@@ -7,7 +7,11 @@ import type { Look } from '../items/wardrobe';
  * clothes and the car carry most of it, so changing outfit and ditching the car breaks a description,
  * while the person themselves (sex/age/build phrase) keeps a floor that never reaches the stop threshold.
  */
-export interface VehicleLook { id: string; vclass: string; colour: string; plate: string }
+export interface VehicleLook { id: string; vclass: string; colour: string; plate: string;
+  /** what else a witness could pick out: 'tan vinyl roof', 'mag wheels', 'whitewalls', 'CB antenna' (vehicles' description()) */
+  features?: string[];
+  /** tinted glass: nobody can say who was inside */
+  tinted?: boolean }
 export interface Appearance {
   /** lead description phrase, e.g. "male, thirties, medium build" */
   subject: string;
@@ -23,30 +27,35 @@ export interface Description {
   sex?: Field<string>;
   clothes: Field<string>[];         // "tan leisure suit", "orange print shirt"
   hat?: Field<string>;
-  vehicle?: { vclass?: Field<string>; colour?: Field<string>; plate?: Field<string>; id: string };
+  vehicle?: { vclass?: Field<string>; colour?: Field<string>; plate?: Field<string>; features?: Field<string>[]; id: string };
   armed?: Field<boolean>;
 }
 
-export const WEIGHTS = { subject: 0.18, sex: 0.07, clothes: 0.38, hat: 0.07, vclass: 0.08, vcolour: 0.1, plate: 0.12 } as const;
+export const WEIGHTS = { subject: 0.18, sex: 0.07, clothes: 0.38, hat: 0.07, vclass: 0.08, vcolour: 0.1, plate: 0.12, vfeature: 0.06 } as const;
 
 /** A witness forms a description. `clarity` 0..1 (distance, light, how long they looked, lead evasion). */
 export function observe(a: Appearance, clarity: number, rng: Rng): Description {
   const roll = (bias: number) => rng.next() < Math.min(0.98, clarity + bias);
   const conf = (bias: number) => Math.max(0.15, Math.min(1, clarity + bias + rng.range(-0.1, 0.1)));
   const d: Description = { clothes: [] };
+  // behind tinted glass the occupants are shapes: no sex, no face, no clothes, no hat
+  const hidden = !!a.vehicle?.tinted;
+  if (!hidden) {
   if (roll(0.35)) d.sex = { v: a.sex, c: conf(0.3) };
   if (roll(0.05)) d.subject = { v: a.subject, c: conf(0) };
   a.look.words.forEach((w, i) => { if (i < 3 && roll(0.15 - i * 0.3)) d.clothes.push({ v: w, c: conf(-i * 0.15) }); });
   const hat = a.look.pieces.find((p) => p.slot === 'hat');
   if (hat && roll(-0.05)) d.hat = { v: `${hat.colour} ${hat.noun}`, c: conf(-0.1) };
+  }
   if (a.vehicle) {
     d.vehicle = { id: a.vehicle.id };
     if (roll(0.25)) d.vehicle.vclass = { v: a.vehicle.vclass, c: conf(0.1) };
     if (roll(0.2)) d.vehicle.colour = { v: a.vehicle.colour, c: conf(0.1) };
     const chars = Math.floor(clarity * 4.5 * rng.range(0.6, 1.1));
     if (chars >= 2) d.vehicle.plate = { v: a.vehicle.plate.slice(0, Math.min(chars, a.vehicle.plate.length)), c: conf(0) };
+    for (const f of a.vehicle.features ?? []) if (roll(-0.1)) (d.vehicle.features ??= []).push({ v: f, c: conf(0) });
   }
-  if (a.armed && roll(0.4)) d.armed = { v: true, c: conf(0.2) };
+  if (!hidden && a.armed && roll(0.4)) d.armed = { v: true, c: conf(0.2) };
   return d;
 }
 
@@ -65,7 +74,8 @@ export function merge(a: Description, b: Description): Description {
   };
   if (a.vehicle || b.vehicle) {
     const va = a.vehicle, vb = b.vehicle;
-    out.vehicle = { id: va?.id ?? vb!.id, vclass: f(va?.vclass, vb?.vclass), colour: f(va?.colour, vb?.colour), plate: longerPlate(va?.plate, vb?.plate) };
+    const feats = new Map<string, number>(); for (const x of [...(va?.features ?? []), ...(vb?.features ?? [])]) feats.set(x.v, Math.max(feats.get(x.v) ?? 0, x.c));
+    out.vehicle = { id: va?.id ?? vb!.id, vclass: f(va?.vclass, vb?.vclass), colour: f(va?.colour, vb?.colour), plate: longerPlate(va?.plate, vb?.plate), ...(feats.size ? { features: [...feats].map(([v, c]) => ({ v, c })) } : {}) };
   }
   return out;
 }
@@ -97,6 +107,7 @@ export function match(d: Description, a: Appearance): number {
       if (d.vehicle.vclass) add(WEIGHTS.vclass, d.vehicle.vclass.c, d.vehicle.vclass.v === v.vclass);
       if (d.vehicle.colour) add(WEIGHTS.vcolour, d.vehicle.colour.c, d.vehicle.colour.v === v.colour);
       if (d.vehicle.plate) add(WEIGHTS.plate, d.vehicle.plate.c, v.plate.startsWith(d.vehicle.plate.v));
+      for (const x of d.vehicle.features ?? []) add(WEIGHTS.vfeature, x.c, !!v.features?.includes(x.v));
     }
   }
   if (avail <= 0) return 0;

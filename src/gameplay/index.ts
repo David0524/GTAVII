@@ -506,6 +506,28 @@ export class Gameplay {
     const pos = p.position(); if (Math.hypot(q.x - pos[0], q.z - pos[2]) > 1.5) return null;
     this.cover.claim(q, p.id); this.pc.cover = q; this.pc.peek = false; return q;
   }
+  /** the car you're in as it is NOW (a respray, a garage's roof or wheels, tinted glass), not as it was when you got in */
+  private liveVehicle() {
+    const v = this.pc.vehicle; if (!v) return null;
+    const r = this.cars.cars.get(v.id);
+    return r ? { ...v, colour: r.colour ?? v.colour, features: r.features, tinted: r.tinted } : v;
+  }
+  /**
+   * The vehicles stream's word for how a car looks (Vehicle.description(): colour, vinylRoof, wheels, whitewalls,
+   * tintedGlass, cbAntenna, plate). Call at spawn and after a garage visit; witnesses and police read it.
+   */
+  setVehicleDescription(carId: string, d: { colour?: string; vinylRoof?: string | false | null; wheels?: string; whitewalls?: boolean; tintedGlass?: boolean; cbAntenna?: boolean }) {
+    const r = this.cars.cars.get(carId); if (!r) return false;
+    if (d.colour) r.colour = d.colour;
+    r.features = [
+      ...(d.vinylRoof ? [String(d.vinylRoof).includes('roof') ? String(d.vinylRoof) : `${d.vinylRoof} vinyl roof`] : []),
+      ...(d.wheels && /mag/i.test(d.wheels) ? ['mag wheels'] : []),
+      ...(d.whitewalls ? ['whitewalls'] : []),
+      ...(d.cbAntenna ? ['CB antenna'] : []),
+    ];
+    r.tinted = !!d.tintedGlass;
+    return true;
+  }
   /** for characters' setCover: low cover crouches and rises over; high cover leans out at its edge (or the side you slid to) */
   coverState() { const c = this.pc.cover; if (!c) return null; return { height: c.height === 'high' ? 'high' as const : 'low' as const, side: c.edge === -1 ? 'left' as const : 'right' as const, peek: this.pc.peek, blind: this.pc.blind, point: c.id, normal: [c.nx, c.nz] as [number, number] }; }
   setBlindFire(on: boolean) { this.pc.blind = on; }
@@ -572,6 +594,10 @@ export class Gameplay {
   installMod(car: string, mod: string) { const p = this.player; if (!p) return 'not_yours' as const; const r = this.ownership.install(p.lead, car, mod); if (r === 'installed') this.emit('notice', { kind: 'carWork', car, mod, effects: this.ownership.effects(car) }); return r; }
   /** multipliers for the engine's vehicle model: accel, topSpeed, handling, crashDamage (1 = stock) */
   carEffects(car: string) { return this.ownership.effects(car); }
+  /** the installed job ids for the engine (vehicles' vehicle.installMod) */
+  installedMods(car: string) { return this.ownership.installedMods(car); }
+  /** a CB in the car you're driving: you hear the police band (the UI shows `radio` events) */
+  hearsPoliceBand() { const v = this.pc.vehicle; return !!v && this.ownership.hasMod(v.id, 'cbRadio'); }
   addCarMods(list: Parameters<Ownership['addMods']>[0]) { return this.ownership.addMods(list); }
   // ------------------------------------------------------------------ luxury goods and the home ladder (narrative content/luxury.json)
   readonly luxGoods = new Map<string, LuxGood>();
@@ -1766,7 +1792,7 @@ export class Gameplay {
     const p = this.player!;
     const prof = this.reg.lead(p.lead);
     const armed = this.reg.weapon(this.pc.weapon).class !== 'melee' && (this.pc.aiming || this.pc.firing);
-    return { subject: prof.description, sex: prof.sex, build: prof.build, look: this.wardrobe.look(p.lead), vehicle: vehicleLook(this.pc.vehicle, this.pc.vehicle ? this.cars.cars.get(this.pc.vehicle.id)?.plateGen ?? this.inv.ensure(p.lead).plates : 0), armed };
+    return { subject: prof.description, sex: prof.sex, build: prof.build, look: this.wardrobe.look(p.lead), vehicle: vehicleLook(this.liveVehicle(), this.pc.vehicle ? this.cars.cars.get(this.pc.vehicle.id)?.plateGen ?? this.inv.ensure(p.lead).plates : 0), armed };
   }
   suspect(): SuspectCtx | null {
     const p = this.player; if (!p) return null;
