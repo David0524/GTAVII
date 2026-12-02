@@ -112,6 +112,9 @@ export class Vendors {
     return h;
   }
 
+  /** Positions of open vendors of a type (null: any), for foreshadowing anchors. */
+  positions(type: string | null): Vec3[] { const out: Vec3[] = []; for (const v of this.list.values()) if (v.open && (type === null || v.type === type) && v.type !== 'ice_cream_truck') out.push(v.at); return out; }
+
   remove(id: string) { const v = this.list.get(id); if (!v) return; this.stopLoops(v); this.list.delete(id); this.handles.delete(id); this.lastSpill.delete(id); this.stats.vendors = this.list.size; }
 
   private stopLoops(v: Vendor) { for (const l of v.loops) l.stop(0.4); v.loops = []; }

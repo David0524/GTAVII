@@ -226,6 +226,23 @@ Freesound (CC0 / CC-BY) and Sonniss GDC sounds are allowed through the gate. I'd
 is weakest (cloth and body foley, crowd close-ups, gunfire transients), reading each licence first and adding a row
 before any file lands. BBC Sound Effects is out (non-commercial).
 
+## Side-quest foreshadowing (narrative foreshadow.json fc7bdd37 + 2997168, 2026-12-02)
+`world/foreshadow.ts`: overheard `barks.foreshadow` lines near each quest's place before discovery, and the `<quest>_after` lines once it resolves.
+- **Anchors:** narrative's places are words, so `ANCHORS` maps each context to something locatable:
+  - a street (its nearest point to the listener);
+  - an avenue between two cross streets;
+  - a place from content/places.json (a corner, or mid-block on a street between two avenues; resolved against the map's intersections, then the centrelines' crossing, then their closest approach for Broadway's gap at Herald Square);
+  - live vendors of a type (newsstands, hot-dog carts, carts near Eighth Ave);
+  - the brownout.
+
+  23 of 25 contexts resolve. club_crisis (Rita's bar) and collections_marked (Calloway's parked car) have no position anywhere yet and stay silent until they get one. hill_races uses Park Ave in the E 30s as an approximation of "cab stands near Murray Hill".
+- **Rules:** within 30 m, outdoors, quest state matching. Gameplay calls `audio.questState(id, 'before' | 'discovered' | 'after')`; unknown quests count as 'before'.
+  One line per context per 5 min, one foreshadow line city-wide per 45 s, positional 2–4 m off the anchor, subtitled as overheard.
+- **Check:** `render.ts --only foreshadow_29th --content` walks W 29th St toward 8th Ave.
+  - The before-line plays; the quest turns 'after' at 30 s, and the after-line plays at 46 s (the 45 s gap).
+  - 0 misses; all places resolve except the two above.
+- **vs GTA V / VI / RDR2:** RDR2 seeds strangers and rumours through overheard conversation near their places; GTA V less so. Ours is the same idea, driven by quest state, but the lines are eSpeak and single-voice.
+
 ## Elevators (engine Elevators.ts, 2026-11-27)
 - **Calls:** `audio.play('elevator.call' | 'elevator.doors' | 'elevator.ding', at)`; `'elevator.doors'` with `{ gate: 1 }` plays the Corwin's brass scissor gate.
 - **Ride:** `audio.loop('elevator.ride', at)` returns `{stop()}` for the hoist hum during travel. `loop()` is general-purpose for any loopable family.

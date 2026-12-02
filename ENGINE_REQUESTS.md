@@ -160,3 +160,12 @@ engine branch. Format: `## From <team>: N. Title` with what, why and the fallbac
 - **Fallback:**
   - Without the binding, no scanner plays.
   - Without renders, every word garbles, but the subtitles still work.
+
+## From audio: 15. Side-quest state for foreshadowing
+- **What:** gameplay (or whoever tracks side quests) calls `audio.questState(questId, state)`:
+  - `'discovered'` when the player first meets the quest;
+  - `'after'` when it resolves.
+  - Quest ids are as in content/foreshadow.json (`mission.side_*`).
+- **Why:** audio plays narrative's overheard foreshadowing near each quest's place before discovery, and the after-lines once it resolves.
+- **Fallback:** without calls, every quest counts as 'before'. The lines keep playing (with 5-minute cooldowns) even after the player has met the quest.
+
