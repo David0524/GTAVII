@@ -214,7 +214,8 @@
       "recall": "insulted",
       "recallAliases": [
         "antagonized"
-      ]
+      ],
+      "grudge": 1
     },
     {
       "context": "antagonize",
@@ -223,7 +224,20 @@
       "recall": "insulted",
       "recallAliases": [
         "antagonized"
-      ]
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Ah, forget it. Life's too short and the meter's running.",
+      "grudge": 0
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "You again? Out of my face before I get out of this cab.",
+      "grudge": 3
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

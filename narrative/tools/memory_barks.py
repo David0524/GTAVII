@@ -271,12 +271,46 @@ def apply_insulted():
     for pool, (cold, prov) in INSULTED.items():
         f = B / f"{pool}.json"; d = json.loads(f.read_text())
         d["lines"] = [l for l in d["lines"] if l.get("recall") != "insulted"]
-        for c, e, t in (("greet_known", "cold", cold), ("antagonize", "provoking", prov)):
+        for c, e, t, g in (("greet_known", "cold", cold, 1), ("antagonize", "provoking", prov, 2)):
             assert len(t) <= 90, t
-            d["lines"].append({"context": c, "emotion": e, "text": t, "recall": "insulted", "recallAliases": ["antagonized"]})
+            d["lines"].append({"context": c, "emotion": e, "text": t, "recall": "insulted", "recallAliases": ["antagonized"], "grudge": g})
         d["memoryNote"] = d.get("memoryNote", "") + " recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
         f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     print(len(INSULTED) * 2, "insulted-memory lines")
+
+# Grudge escalation (oversight 2 Dec 2026; sim to add grudge level 0-3). context "forgiven" (grudge drops to 0) and
+# "last_straw" (grudge 3: the next beat is a shove).
+GRUDGE = {
+ "beat_cop": ("Alright. Slate's clean. Don't make me regret it.", "That's it. One more word and you're eating sidewalk."),
+ "cab_driver": ("Ah, forget it. Life's too short and the meter's running.", "You again? Out of my face before I get out of this cab."),
+ "cab_fare": ("Fine. Water under the bridge. The Fifty-Ninth Street one.", "I've had it with you. Absolutely had it."),
+ "commuter": ("Look, we all have bad mornings. We're square.", "Every day, you! Every single day! Enough!"),
+ "deuce": ("Alright, alright. You're cool. Forget the other thing.", "You keep testing me, man. Test's over."),
+ "garment": ("Forget it. Help me with this rack and we're even.", "That's the last time. Hear me? The last time."),
+ "marcher": ("Brother, we let it go. Walk with us.", "You don't learn, do you? Get out of our line."),
+ "neighbor": ("Okay, okay. My mother says forgive. So, fine. Forgiven.", "Enough! On my stoop, in my face, every day? Enough!"),
+ "office": ("I suppose everyone's entitled to one bad day. Good morning.", "I have had it with you. I am done being polite."),
+ "park": ("Sit, sit. Old men don't hold grudges. Too tiring.", "You want trouble with an old man? Come here, then."),
+ "plainclothes": ("Clean slate. Don't spend it all at once.", "I've been patient. Patience is over."),
+ "service": ("Water under the bridge. What can I get you?", "That's it. I'm not taking it from you again."),
+ "shopper": ("Well. I'm a Christian woman. I forgive you. Barely.", "You! Again! That's the last straw, do you hear me?"),
+ "sro": ("We're neighbours. Neighbours forgive. Mostly.", "Every night in this hallway! I've had it!"),
+ "street_tough": ("Alright. You paid your respects. We're good.", "You don't listen. Time to make you listen."),
+ "strip": ("Okay, sugar. We're even. Don't start again.", "Last time I warn you. Next time I don't talk."),
+ "truck_driver": ("Ah, forget it. Grab a box and we're square.", "That's it, pal. You and me, right here, right now."),
+ "wholesaler": ("Fine, fine. Forgiven. Wholesale forgiveness, no charge.", "Enough! I don't care who you are! Out, out!"),
+}
+
+
+def apply_grudge():
+    for pool, (fg, ls) in GRUDGE.items():
+        f = B / f"{pool}.json"; d = json.loads(f.read_text())
+        d["lines"] = [l for l in d["lines"] if l["context"] not in ("forgiven", "last_straw")]
+        for c, e, t, g in (("forgiven", "softening", fg, 0), ("last_straw", "furious", ls, 3)):
+            assert len(t) <= 90, t
+            d["lines"].append({"context": c, "emotion": e, "text": t, "grudge": g})
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    print(len(GRUDGE) * 2, "grudge lines")
 
 
 if __name__ == "__main__":
@@ -284,3 +318,4 @@ if __name__ == "__main__":
     apply_player()
     apply_apology()
     apply_insulted()
+    apply_grudge()

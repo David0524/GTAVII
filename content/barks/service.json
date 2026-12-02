@@ -123,7 +123,8 @@
       "recall": "insulted",
       "recallAliases": [
         "antagonized"
-      ]
+      ],
+      "grudge": 1
     },
     {
       "context": "antagonize",
@@ -132,7 +133,20 @@
       "recall": "insulted",
       "recallAliases": [
         "antagonized"
-      ]
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Water under the bridge. What can I get you?",
+      "grudge": 0
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "That's it. I'm not taking it from you again.",
+      "grudge": 3
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

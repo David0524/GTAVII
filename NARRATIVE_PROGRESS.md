@@ -983,3 +983,10 @@ ChatGPT image prompts if necessary for signs, branding, etc".
 - **NPC memory barks (27 Nov 2026, sim 39af2cb via oversight):** `narrative/tools/memory_barks.py` adds `greet_known`, `antagonize` and `fear` to all 18 archetype pools (111 lines), tagged `recall`: helped, robbed, violence, or untagged for a familiar face. Each archetype has its own voice: the cop with his pension, the wholesaler's "mostly insured", the SRO tenant's hot plate. Adults only.
 - **E17 names (27 Nov):** Grand Central Terminal ("Grand Central" for short); **Chrysalis Building** (the Lexington & 42nd Art Deco tower; oversight's pick); Pershing Square stays real; Pan Amity Building. **Pre-ship USPTO list:** Chrysalis Building.
 - **"Insulted" memory (2 Dec 2026, oversight):** all 18 archetype pools get a cold `greet_known` line and a provoking `antagonize` line (36 lines) for NPCs who remember being mouthed off at. They're tagged `recall: insulted`, alias `antagonized`, so gameplay's existing value matches. Road rage and fender-bender pools were already delivered on 27 Nov. Pre-ship USPTO list still includes Pan Amity and Chrysalis Building.
+- **Grudge escalation (2 Dec 2026, oversight):** every archetype pool has a ladder of lines keyed by a `grudge` field (0–3):
+  - 0: `forgiven` (warm-up);
+  - 1: the cold `greet_known` (recall insulted);
+  - 2: the provoking `antagonize` (recall insulted);
+  - 3: `last_straw`, which leads to a shove.
+
+  36 new lines; sim wires the level.
