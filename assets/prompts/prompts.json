@@ -1785,6 +1785,26 @@
       "status": "todo"
     },
     {
+      "id": "int.fs_rent_day_before",
+      "file": "int_fs_rent_day_before.png",
+      "owner": "interiors",
+      "use": "Rent notice slid under Corwin doors, floor 3 (and the torn one on the stair); foreshadow (side quest rent_day, 'before'); ingest to art/interiors/fs_rent_day_before.png",
+      "aspect": "3:4",
+      "size": "900×1200",
+      "sizeFinal": true,
+      "prompt": "Create a mimeographed tenant notice on cheap off-white paper, purple-blue duplicator ink slightly blurred, a red NOTICE band across the top, folded once, a scuffed shoe print at one corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"NOTICE TO TENANTS\", line 2 \"RENT DUE MONDAY\", line 3 \"PAY AT THE DESK ONLY\", line 4 \"N. VARELAS, OWNER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+      "text": "NOTICE TO TENANTS / RENT DUE MONDAY / PAY AT THE DESK ONLY / N. VARELAS, OWNER",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "fills the frame",
+        "no real brand or logo",
+        "1974-plausible materials only"
+      ],
+      "priority": 3,
+      "status": "todo"
+    },
+    {
       "id": "int.fs_skip_board_before",
       "file": "int_fs_skip_board_before.png",
       "owner": "interiors",
