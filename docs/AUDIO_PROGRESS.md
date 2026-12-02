@@ -257,6 +257,16 @@ Freesound (CC0 / CC-BY) and Sonniss GDC sounds are allowed through the gate. I'd
 is weakest (cloth and body foley, crowd close-ups, gunfire transients), reading each licence first and adding a row
 before any file lands. BBC Sound Effects is out (non-commercial).
 
+## CPU: Herald rush hour (2026-12-02)
+- **Cause:** the ambience's awning check scanned every building in the city 4 times a second; at ~1 frame in 16 that alone sat in the p95.
+- **Fix:** a 50 m centroid grid (`geometry.buildingsNear`).
+- **Herald High:** p95 0.9 → 0.7 ms, mean 0.42 → 0.33 ms.
+- **Per part per frame:** voices 0.15, ambience 0.08, vehicles 0.06 ms.
+- **Low preset:** p95 0.5 ms.
+- **Unchanged:** sound (sessions −15.91 / −22.75 LUFS).
+- **Remaining:** spikes of 11–14 ms on single frames (p99 1.3 ms) come from first-use bed construction, not steady state.
+- **Freesound CC0 (oversight FYI):** optional layering stays possible through the licence gate (read each file's licence, log it in docs/licenses/ASSETS.md). Not adopted yet: self-made, measured sound stays primary. No paid TTS.
+
 ## Ambience by block and time (2026-12-02)
 - **District beds (`ambience.ts` `districtBeds`):** self-made loops placed in the canyon as line sources (crowd curve):
   - Garment District at dawn: delivery trucks idling at the docks; weekdays 5–10 a.m., strongest 6–8, with the carts and dock plates already there;
