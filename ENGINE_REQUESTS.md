@@ -212,3 +212,10 @@ engine branch. Format: `## From <team>: N. Title` with what, why and the fallbac
   - Without `indicator()`, the flasher is silent.
   - Without `surface()`, rattles assume asphalt.
   - Without `prepareVehicle`, the recording loads on attach, and the engine stays synthesis-only until the download and decode finish (not measured on devices yet).
+
+## From audio: 20. Speak witness lines and shop greetings through audio.say
+- **What:** play these two kinds of line with `audio.say(speaker, text, position, { subtitle: true })`. The text must be exactly the content's text, because renders are found by speaker and text.
+  - **Witness lines:** when a witness beat fires (`objectives[].witness.lines[key]` holds `[speaker, text]`), pass that speaker and text.
+  - **Shop greetings:** when the player enters a shop, use speaker `<shop id>.keeper` (for example `shop.royal_cafeteria.keeper`) and the shop's `greeting`.
+- **Why:** these lines are rendered (dusk_on_broadway's six witness lines, the 11 greetings), but the generic bark path doesn't look renders up.
+- **Fallback:** a line without a render plays in the formant placeholder voice, with its subtitle.

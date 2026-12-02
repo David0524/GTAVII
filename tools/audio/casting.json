@@ -60,6 +60,12 @@
    "pitch": 62,
    "speed": 178,
    "gap": 0
+  },
+  "npc.sro_resident": {
+   "variant": "m1",
+   "pitch": 30,
+   "speed": 150,
+   "gap": 2
   }
  }
 }

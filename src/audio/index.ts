@@ -293,6 +293,15 @@ export class AudioSystem {
 
   /** Load a vehicle class's recorded engine (hybrid) before it's attached: on the loading screen, or as the player nears a car. */
   prepareVehicle(profile: string): Promise<void> { return this.vehicles ? this.vehicles.prepare(profile) : Promise.resolve(); }
+  /**
+   * One positional line by speaker and text, with its build-time render when there is one (mission witnesses:
+   * the speaker and text from objectives[].witness.lines; shop keepers: speaker `<shop id>.keeper`, the shop's
+   * `greeting`). Falls back to the formant placeholder voice. Resolves when it starts.
+   */
+  async say(speaker: string, text: string, at: Vec3 | (() => Vec3), o: { emotion?: string; subtitle?: boolean } = {}) {
+    if (!this.dialogue) return; const buf = this.voiceLib ? await this.voiceLib.get(speaker, o.emotion, text, 0.8) : null;
+    this.dialogue.system.bark(text, at, speaker, o.subtitle ?? true, o.emotion ?? 'neutral', buf);
+  }
   attachVehicle(v: AttachedVehicle, profile: string): () => void { return this.vehicles.attach(v, profile); }
 
   /**

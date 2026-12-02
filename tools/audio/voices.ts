@@ -79,6 +79,18 @@ for (const f of readdirSync(join(CONTENT, 'barks')).filter((x) => x.endsWith('.j
   // Pools where two people trade lines (an argument between drivers) also get a second voice, `npc.<pool>.b`.
   if (TWO_VOICE.has(pool)) for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(`npc.${pool}.b`, l.emotion, l.text, `barks.${pool}:${l.context}`);
 }
+// Mission witnesses (objectives[].witness.lines: { key: [speaker, text] }), keyed `<mission id>/witness.<key>`.
+if (existsSync(join(CONTENT, 'missions'))) for (const f of readdirSync(join(CONTENT, 'missions')).filter((x) => x.endsWith('.json'))) {
+  const m = JSON.parse(readFileSync(join(CONTENT, 'missions', f), 'utf8'));
+  for (const o of m.objectives ?? []) for (const [k, v] of Object.entries(o.witness?.lines ?? {})) { const [speaker, text] = v as [string, string]; if (speaker && text) add(speaker, undefined, text, `${m.id ?? f}/witness.${k}`); }
+}
+// Shop keepers' greetings (content/shops.json), speaker `<shop id>.keeper`. Keepers have no cast entry: neutral casting,
+// unless the keeper text itself carries a title (Mrs./Miss/Mr.); first names are never used to guess.
+if (existsSync(join(CONTENT, 'shops.json'))) for (const sh of JSON.parse(readFileSync(join(CONTENT, 'shops.json'), 'utf8')).shops ?? []) {
+  if (!sh.greeting) continue; const spk = `${sh.id}.keeper`; const k = String(sh.keeper ?? '');
+  const pron = /\b(Mrs|Miss|Ms)\.?\s/.test(k) ? 'she' : /\bMr\.?\s/.test(k) ? 'he' : null; if (pron && !cast.has(spk)) cast.set(spk, { pron });
+  add(spk, undefined, sh.greeting, `${sh.id}/greeting`);
+}
 // Police dispatch fragments (src/audio/dialogue/dispatchText.ts): Central in two registers, the radio cars in one.
 {
   const streets = existsSync('public/data/streets.json') ? [...new Set((JSON.parse(readFileSync('public/data/streets.json', 'utf8')) as { n: string }[]).map((x) => x.n))] : [];
