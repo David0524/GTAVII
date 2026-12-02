@@ -305,7 +305,7 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
   - Mouth off: shaky people back away (sim `goto` away). Steady ones give it back, shove you on the second taunt in 30 s, and square up on the third (a brawl they start: no crime on you). With a gun out it's `menacing` and they hurry off. Every taunt is `remember('bumped', pedId)` (sim has no "insulted" kind yet).
   - Events: the player's line `bark {id: player, bark: 'barks.player_greet' (context 'warm' | 'plain') | 'barks.player_antagonize' (context 'first' | 'again'), to}`; the reply `bark {id: 'ped:N', bark/pool: 'barks.<archetype>', context: greet | greet_known | antagonize | fear | complain | ignore, mood, recall}` (sim's pedGreets shape) and `pedReply {id, context, mood, recall, archetype}`.
   - **Apologise** (the defuse): for 8 s after a shove, or in a street fight's first 5 s, the button reads **Apologise** (alt still Mouth off). Accepted about 2 times in 3 from an average passer-by (less from the steadier, after more taunts, on a resented block, or mid-fight): the grudge is forgotten and a fight ends there (`brawlOver how: 'calmed'`). Rejected: a parting shot and they walk off; a fight carries on. Player line `barks.player_apologise` (context `shove` | `fight`); replies `accept_apology` | `reject_apology`. Not held against you by the street.
-  - A beat cop (sim's foot police, or a cop archetype) never shoves, fights or runs: the first two taunts get a warning (`antagonize`, mood `warning`), the third, or any with a gun out, is `menacing` in front of an officer (mood `stern`, `escalated: 'stop'`).
+  - A beat cop (sim's foot police, or a cop archetype) never shoves, fights or runs: the first two taunts get a warning (`antagonize`, mood `warning`), the third, or any with a gun out, is `menacing` in front of an officer: reply context `cop_stop` (mood `stern`; `recall: 'violence'` with a gun out), `escalated: 'stop'`.
   - Ped replies fall back to narrative's `barks.passerby` pool only if a ped has no archetype; brawlers keep theirs.
   - Every player line carries `lead` ('teddy' | 'delphine' | 'nick') for narrative's per-lead variants.
   - vs RDR2: Arthur's greet/antagonize/defuse on a lock-on; ours is the one context button with a hold alternative, escalating through shove and fight the same way, with a defuse window. No lock-on needed. GTA V has no equivalent; GTA VI is expected to add one.
@@ -321,6 +321,42 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
 - **Where we match or exceed:** every cart is usable, with period menus and small, meaningful effects (heal, breath, cooling in the 1974 heatwave, sobering). A rigged hustle you can beat by skill is something neither reference has as a playable minigame. Robbing and knocking over carts go through the same witness heat as everything else.
 - **Where we fall short:** no eating or shine animations yet (characters). The vendor's reaction to a robbery is a flee or cower command, not a scenario with pleading or a fight back. Vendors as tipsters and protection beats are narrative's side content, not wired yet.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
+
+### Pursuit on real streets (2026-11-27; `tools/gameplay/pursuitHeadless.ts`, `docs/gameplay_pursuit_report.json`)
+- **Bench:**
+  - Driving landed in the engine, so the chase now runs on the real map: the real sim and lane graph, with gameplay bound through the full SimLike path (police mirror, pursuit roles, chokepoints from real junctions).
+  - The player's car follows real lanes at 13 m/s (29 mph), turning at random (seeded). One radio car watches the carjack from 35 m behind on the same lane, and three more are posted at real junctions 150–450 m out.
+  - 8 chases × 3 game minutes, same seeds before and after.
+  - The browser probe (`tools/gameplay/pursuitProbe.ts`) ran at about 0.02× real time under SwiftShader, so it gives frames only (shots/gameplay/pursuit), not timing.
+- **Found and fixed:**
+  1. A cop who saw the crime himself never radioed it in, so posted cars never joined; one sat 6 m from the fleeing car on its post. He now radios it in, and his house's posts within 300 m join.
+  2. A car's 45 m sight suits picking out a face, not keeping a car in view down an avenue. Now 140 m when tailing, and 80 m to pick out a described car.
+  3. One second out of sight flipped every car from chasing to "search", which lost the suspect for good. Contact now survives 4 s (`CORNER_GRACE`).
+  4. Cars rolling in on the radio call drove to a stale point. They now get tail or cut-off roles.
+  5. A cop who saw a violent crime from a car driving away went into `combat` and stood still. It's now a chase; on foot it's still a gunfight.
+  6. An unknown precinct id crashed the frame; it now falls back.
+- **Before → after (medians over 8 runs):**
+
+  | | before | after |
+  |---|---|---|
+  | time a unit sees the car | 4.5% | 23% |
+  | runs using cut-offs | 1 of 8 (94 samples) | 6 of 8 (4,168 samples) |
+  | intercepts (a unit within 15 m ahead) | 15 | 19 |
+  | median time to get away | 62 s | 74 s |
+  | still in pursuit at 3 min | 1 of 8 | 1 of 8 |
+  | gameplay cost per frame | 0.70 ms | 0.62 ms |
+
+- **Limits, stated plainly:**
+  - The bench car is kinematic: it ignores traffic, red lights and pedestrians (17 struck across the runs, each escalating the chase) and never slows for a turn. A player in a physics car is slower through junctions, so these getaway times are an upper bound for skill-free driving.
+  - Sim's police cars obey the lane graph and traffic, run at 1.35× the limit with the siren, and can't go the wrong way down a one-way. That costs them most of the tail distance; the tail settles about 60 m back.
+- **vs GTA V / VI / RDR2:**
+  - **What the references do:** GTA V spawns police near you and they ram and box; losing them at 2–3 stars takes about 30–90 s of breaking line of sight, with the search cones shown. RDR2's lawmen ride you down with no cones, and witnesses matter. GTA VI is expected to add more grounded dispatch.
+  - **Where we match:** a 1–2.5 minute chase that ends in a search, with no stars or cones; police that radio and converge; cut-off cars at real junctions ahead.
+  - **Where we fall short:** nobody spawns in front of you. That's deliberate: units come from posts and the station, never out of thin air, so a skilled driver gets away 7 times in 8. It isn't playtested yet in the physics car with traffic.
+  - **Plan:**
+    - Rerun the bench with a sim-driven player car that stops at reds, as a lower bound.
+    - Tune VEHICLE_TRACK and CORNER_GRACE in a touch playtest.
+    - Ask sim whether a pursuing car may take a one-way the wrong way for a block. NYPD did; the sim lane graph can't.
 
 ## Measured performance (CPU-only, headless Node in this container, no GPU, no rendering)
 `shots/gameplay/bench.json` (avg / p95 / p99 / max, ms per frame, about 3,500 frames; rerun on 2026-11-26 after the crowd cache):
