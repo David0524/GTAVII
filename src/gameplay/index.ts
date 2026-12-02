@@ -72,6 +72,7 @@ import { loadVendorMenus, MONTE, Monte, SHINE, Vendors, VENDOR_KINDS, type Monte
 import { allowed as moveAllowed, locomotion as moveLocomotion, landing, bargeChance, tackleChance, TACKLE, BARGE_SECONDS, DOORS, LADDER_PER_M, STAMINA_COST, TURNSTILE, type Carrying, type DoorKind, type MoveAction, type MoverState } from './player/movement';
 import { Economy, POOL_RATING } from './economy';
 import { Closet, type GoodsRecord } from './items/clothing';
+import { loadLuxury, periodCost, periodDays, EVICT_AFTER, type HomeDef, type LuxGood, type Tenancy } from './economy/luxury';
 import { PERMIT_FLAG } from './data/narrativeAdapter';
 import { Arcade } from './arcade';
 import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
@@ -242,7 +243,7 @@ export class Gameplay {
     // crimes from economy activities go through the same witness system as everything else
     this.arcade = new Arcade((lead, c) => this.inv.spend(lead, c, 'arcade'), () => this.clock.clock.day);
     this.economy = new Economy({ inv: this.inv, time: this.clock, crime: (kind, o) => { this.crime(kind, o); }, rng: this.rng, flags: (f) => this.flags.has(f) });
-    this.clock.on('timeAdvanced', (e) => { this.ownership.advance(e.fromDay, e.fromMinutes, e.toDay, e.toMinutes); this.ownership.restockWeek(Math.floor(e.toDay / 7)); });
+    this.clock.on('timeAdvanced', (e) => { this.ownership.advance(e.fromDay, e.fromMinutes, e.toDay, e.toMinutes); this.ownership.restockWeek(Math.floor(e.toDay / 7)); if (e.toDay > e.fromDay) this.chargeRent(); });
     this.port = this.nullPort();
     this.policeSys = new Police(this.reg.precincts, this.world, this.rng);
     this.policeSys.bribeSkill = (id) => (id === this.player?.id ? this.reg.leads.get(this.player.lead)?.bribeSkill ?? 0 : 0);
@@ -527,7 +528,10 @@ export class Gameplay {
     if (!this.player) return null;
     const lead = this.player.lead;
     const carried = this.inv.weapons(lead).map((w) => this.reg.weapon(w));
-    return conceal(this.wardrobe.look(lead), carried, this.pc.weapon, this.inv.has(lead, 'item.bag'), this.pc.tempF);
+    const c = conceal(this.wardrobe.look(lead), carried, this.pc.weapon, this.inv.has(lead, 'item.bag'), this.pc.tempF);
+    // lux.suit_summer: tropical worsted; a jacket in August that doesn't show it
+    if (c.heatLook && this.wearingLux('lux.suit_summer')) c.heatLook = false;
+    return c;
   }
   gunState() { if (!this.player) return null; const w = this.reg.weapon(this.pc.weapon); return w.class === 'melee' ? null : this.inv.ensure(this.player.lead).guns.get(w.id) ?? null; }
   /** Custody: how the lead gets out (desk | lawyer | bail by another lead | night). */
@@ -540,6 +544,82 @@ export class Gameplay {
   /** multipliers for the engine's vehicle model: accel, topSpeed, handling, crashDamage (1 = stock) */
   carEffects(car: string) { return this.ownership.effects(car); }
   addCarMods(list: Parameters<Ownership['addMods']>[0]) { return this.ownership.addMods(list); }
+  // ------------------------------------------------------------------ luxury goods and the home ladder (narrative content/luxury.json)
+  readonly luxGoods = new Map<string, LuxGood>();
+  readonly homes = new Map<string, HomeDef>();
+  /** lead -> owned luxury good ids (non-outfit; outfit goods are clothing pieces) */
+  private readonly luxOwned = new Map<string, Set<string>>();
+  /** lead -> where they live, how, and the rent ledger */
+  readonly tenancy = new Map<string, Tenancy>();
+  /** the mission runtime decides story gates (missions done, act); default reads flags `done:<mission>` and `act.<n>` */
+  homeRequirementMet: (req: HomeDef['requires'], lead: string) => boolean = (req) =>
+    (req.missionsDone ?? []).every((m) => this.flags.has(`done:${m}`) || this.flags.has(m)) && (req.act === undefined || this.flags.has(`act.${req.act}`)) && (req.flags ?? []).every((f) => this.flags.has(f));
+  loadLuxury(json: unknown) {
+    const w: string[] = []; const { goods, homes } = loadLuxury(json, (m) => w.push(m));
+    for (const g of goods) {
+      this.luxGoods.set(g.id, g);
+      if (g.slot === 'outfit') this.closet.addGoods([{ id: g.id, name: g.name, noun: g.noun ?? g.name, price: g.price, tier: g.tier as never, colours: g.colours, shops: [g.sellerId], leads: g.leads, days: g.days }]);
+    }
+    for (const h of homes) this.homes.set(h.id, h);
+    return w;
+  }
+  /** what a seller shows (or everything): price, slot, the hook, whether it's yours and whether it fits */
+  luxuryView(seller?: string) {
+    const lead = this.player?.lead ?? '';
+    return [...this.luxGoods.values()].filter((g) => !seller || g.sellerId === seller).map((g) => ({ id: g.id, name: g.name, price: g.price, slot: g.slot, seller: g.seller, sellerId: g.sellerId, hook: g.hook, days: g.days ?? 0, colours: g.colours ?? [], fits: !g.leads?.length || g.leads.includes(lead), owned: this.ownsLux(g.id, lead) }));
+  }
+  /** Buy a luxury good: an outfit good goes through the tailor (colour, days); the rest is yours now and sets the flag `<id>.<lead>` (lux.watch_steel.char.teddy_arce). */
+  buyLuxury(id: string, colour?: string): 'owned' | 'ordered' | 'unknown' | 'doesnt_fit' | 'owned_already' | 'no_money' | 'not_here' | 'no_colour' {
+    const p = this.player, g = this.luxGoods.get(id); if (!p || !g) return 'unknown';
+    if (g.slot === 'outfit') { const r = this.buyPiece(g.sellerId, id, colour ?? g.colours?.[0] ?? this.closet.pieces.get(id)?.colours[0] ?? ''); if (r === 'owned' || r === 'ordered') this.flags.add(`${id}.${p.lead}`); return r; }
+    if (g.leads?.length && !g.leads.includes(p.lead)) return 'doesnt_fit';
+    if (this.ownsLux(id)) return 'owned_already';
+    if (!this.inv.spend(p.lead, g.price, 'luxury')) return 'no_money';
+    const s = this.luxOwned.get(p.lead) ?? new Set(); s.add(id); this.luxOwned.set(p.lead, s);
+    this.flags.add(`${id}.${p.lead}`);
+    this.emit('notice', { kind: 'luxuryBought', id, slot: g.slot, cents: g.price });
+    return 'owned';
+  }
+  ownsLux(id: string, lead = this.player?.lead ?? '') { return !!this.luxOwned.get(lead)?.has(id) || [...(this.closet.owned.get(lead) ?? [])].some((k) => k.startsWith(`${id}|`)); }
+  /** wearing an outfit good right now (its perk applies while worn) */
+  wearingLux(id: string, lead = this.player?.lead ?? '') { const o = this.reg.outfits.get(this.inv.ensure(lead).wearing) as (OutfitDef & { from?: string[] }) | undefined; return !!o?.from?.includes(id); }
+  /** The lead's rungs: each home with its price, stash, garage, whether it's open to them yet, and where they live now. */
+  homeLadder(lead = this.player?.lead ?? '') {
+    const t = this.tenancy.get(lead);
+    return [...this.homes.values()].filter((h) => h.lead === lead).sort((a, b) => a.step - b.step).map((h) => ({ ...h, open: this.homeRequirementMet(h.requires, lead), current: t?.home === h.id, how: t?.home === h.id ? t.how : null }));
+  }
+  /** Move in: rent (the first period up front) or buy (the price, no rent); a garage adds its monthly price. Your stash moves with you. */
+  moveIn(homeId: string, how: 'rent' | 'buy' = 'rent', garage = false): 'moved' | 'unknown' | 'not_yours' | 'not_open' | 'cant_buy' | 'cant_rent' | 'no_money' | 'too_much_stash' {
+    const p = this.player, h = this.homes.get(homeId); if (!p || !h) return 'unknown';
+    if (h.lead !== p.lead) return 'not_yours';
+    if (!this.homeRequirementMet(h.requires, p.lead)) return 'not_open';
+    if (how === 'buy' && h.buy === null) return 'cant_buy';
+    if (how === 'rent' && !h.rent) return 'cant_rent';
+    if (this.inv.ensure(p.lead).stash.size > h.stash) return 'too_much_stash';
+    const t: Tenancy = { home: h.id, how, garage: garage && (h.garage !== null || h.garageIncluded), since: this.clock.clock.day, paidThrough: this.clock.clock.day, missed: 0 };
+    const first = (how === 'buy' ? h.buy! : 0) + periodCost(h, t);
+    if (!this.inv.spend(p.lead, first, how === 'buy' ? 'home purchase' : 'rent')) { if (!(this.inv.withdraw(p.lead, Math.max(0, first - this.inv.ensure(p.lead).money)) && this.inv.spend(p.lead, first, how === 'buy' ? 'home purchase' : 'rent'))) return 'no_money'; }
+    t.paidThrough = this.clock.clock.day + periodDays(h);
+    this.tenancy.set(p.lead, t); this.inv.stashCap.set(p.lead, h.stash);
+    this.emit('notice', { kind: 'movedIn', home: h.id, how, cents: first });
+    return 'moved';
+  }
+  /** Rent comes due at the start of each period: cash, then savings. Two missed periods and the landlord changes the lock. */
+  private chargeRent() {
+    const day = this.clock.clock.day;
+    for (const [lead, t] of this.tenancy) {
+      const h = this.homes.get(t.home); if (!h) continue;
+      const cost = periodCost(h, t); if (cost <= 0) continue;
+      while (t.paidThrough <= day) {
+        const l = this.inv.ensure(lead), short = Math.max(0, cost - l.money);
+        const paid = (short === 0 || this.inv.withdraw(lead, short)) && this.inv.spend(lead, cost, 'rent');
+        t.paidThrough += periodDays(h);
+        if (paid) { t.missed = 0; this.emit('notice', { kind: 'rentPaid', lead, home: h.id, cents: cost }); continue; }
+        t.missed++; this.emit('notice', { kind: 'rentMissed', lead, home: h.id, missed: t.missed });
+        if (t.missed >= EVICT_AFTER) { this.tenancy.delete(lead); this.inv.stashCap.delete(lead); this.emit('notice', { kind: 'evicted', lead, home: h.id }); break; }
+      }
+    }
+  }
   // ------------------------------------------------------------------ the gun permit
   /**
    * Apply for a pistol permit at the precinct's licence desk: a $20 fee, an investigation, a decision in two game
@@ -597,6 +677,8 @@ export class Gameplay {
     const p = this.player; if (!p) return null;
     const o = this.closet.compose(p.lead, choice, [...this.reg.outfits.values()].filter((x) => !x.id.startsWith('outfit.look.')), name);
     if (!o) return null;
+    (o as OutfitDef & { from?: string[] }).from = choice.map((c) => c.piece); // which pieces (luxury perks read it)
+    this.syncGarments(o);
     this.reg.outfits.set(o.id, o); this.looks.set(o.id, o);
     this.inv.ensure(p.lead).outfits.add(o.id);
     return this.wardrobe.change(p.lead, o.id, { atHome: where.atHome, justBought: where.inShop }) ? o.id : null;
@@ -606,6 +688,8 @@ export class Gameplay {
   /** garments the catalogue sells that no wardrobe set draws yet (for the characters stream) */
   meshNeeds() { return this.closet.meshNeeds([...this.reg.outfits.values()].filter((x) => !x.id.startsWith('outfit.look.'))); }
   private readonly looks = new Map<string, OutfitDef>();
+  /** garments the closet made from content ("shoes", "wig") join the registry so descriptions can name them */
+  private syncGarments(o: OutfitDef) { for (const p of o.pieces) { const g = this.closet.garments.get(p.garment); if (g && !this.reg.garments.has(g.id)) this.reg.garments.set(g.id, g); } }
   /**
    * A body shop respray on a car you own or one you're driving hot: a quick job ($60, same colour coat, the old
    * paint shows in the door jambs) or a quality job ($180, the condition goes up a notch). The colour a witness
@@ -1197,7 +1281,9 @@ export class Gameplay {
     // stamina and fitness
     const li = this.inv.ensure(lead);
     const mode = this.pc.sprinting ? 'sprint' : this.pc.speed > 2.5 ? 'run' : this.pc.speed > 0.3 ? 'walk' : 'idle';
-    if (!stepStamina(li.stamina, dt, mode, this.time < this.coolUntil ? Math.min(this.pc.tempF, 80) : this.pc.tempF, this.pc.unlimitedSprint)) this.pc.sprinting = false;
+    // lux.hat_panama: shade takes five degrees off the heat; lux.shoes_custom: +10% sprint
+    const tempF = (this.time < this.coolUntil ? Math.min(this.pc.tempF, 80) : this.pc.tempF) - (this.wearingLux('lux.hat_panama') ? 5 : 0);
+    if (!stepStamina(li.stamina, dt, mode, tempF, this.pc.unlimitedSprint, this.wearingLux('lux.shoes_custom') ? 1 / 1.1 : 1)) this.pc.sprinting = false;
     if (mode === 'sprint') learn(li.skills, 'sprintSecond', dt);
     if (li.intox > 0) li.intox = Math.max(0, li.intox - SOBER_PER_S * dt);
     if (this.pc.jamClear > 0) { this.pc.jamClear -= dt; if (this.pc.jamClear <= 0) { const gs = this.gunState(); if (gs) gs.jammed = false; this.emit('notice', { kind: 'jamCleared' }); } }
@@ -2760,14 +2846,17 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
     // composed looks are outfits: register them before the inventory refers to them
-    this.looks.clear(); for (const o of ((s as any).looks ?? []) as OutfitDef[]) { this.looks.set(o.id, o); this.reg.outfits.set(o.id, o); }
+    this.looks.clear(); for (const o of ((s as any).looks ?? []) as OutfitDef[]) { this.syncGarments(o); this.looks.set(o.id, o); this.reg.outfits.set(o.id, o); }
     this.closet.restore((s as any).closet);
     this.permits.clear(); this.permitRefused.clear();
+    this.luxOwned.clear(); this.tenancy.clear();
+    for (const [l, a] of Object.entries(((s as any).luxury?.owned ?? {}) as Record<string, string[]>)) this.luxOwned.set(l, new Set(a));
+    for (const [l, t] of Object.entries(((s as any).luxury?.tenancy ?? {}) as Record<string, Tenancy>)) { this.tenancy.set(l, t); const h = this.homes.get(t.home); if (h) this.inv.stashCap.set(l, h.stash); }
     for (const [l, a] of Object.entries(((s as any).permits?.pending ?? {}) as Record<string, { day: number }>)) this.permits.set(l, a);
     for (const l of ((s as any).permits?.refused ?? []) as string[]) this.permitRefused.add(l);
     this.inv.deserialize(s.inventory);

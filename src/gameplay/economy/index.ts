@@ -206,7 +206,9 @@ export class Economy extends Emitter<EconomyEvents> {
     const report: CrimeFn = (kind, c) => { crimes.push(kind); this.crime(kind, c); };
     const res = (ok: boolean, cents: number, minutes = d.minutes, reason?: string): AttemptResult => ({ ok, cents, minutes, crimes, reason });
     if (d.requires?.item?.consume) this.inv.take(lead, d.requires.item.id, 1);
-    const failed = () => this.rng.chance((d.failChance ?? 0) * (d.kind === 'crime' ? 1 - 0.4 * sk / 100 : 1));
+    // lux.pinkie_ring: the ring on the hand that knocks is half the conversation (intimidation +1 in collections)
+    const ring = d.id === 'crime.collections' && this.flags(`lux.pinkie_ring.${lead}`) ? 0.7 : 1;
+    const failed = () => this.rng.chance((d.failChance ?? 0) * ring * (d.kind === 'crime' ? 1 - 0.4 * sk / 100 : 1));
     const visible = () => this.visibleRoll(d, inv.skills.stealth);
     const bust = () => { report(d.crime!.kind, { noise: d.crime!.noise, visible: true }); return res(false, 0, d.minutes, 'failed'); };
 

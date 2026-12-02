@@ -45,6 +45,8 @@ export interface SaveV3 {
   looks?: unknown;
   /** pistol permit applications pending and refused */
   permits?: unknown;
+  /** luxury goods owned (non-outfit) and each lead's tenancy on the home ladder */
+  luxury?: unknown;
   /** bodies left lying, carried or in trunks; discoverAt is seconds remaining (-1 = never by passers-by) */
   bodies?: unknown;
   activeLead?: string;

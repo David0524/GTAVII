@@ -761,6 +761,50 @@ Full-time probes: 3.7%, 2.3% and 6.7% of the mission rate. In the 10-hour mix, c
 - **Guns.** GTA's Ammu-Nation sells to anyone; RDR2's gunsmiths don't care either. Ours puts the period's permit law in the way, with the fence as the illegal fast route.
 - **Cars.** GTA V's car mods are a deep sink (Los Santos Customs). Ours has the frame and three jobs, waiting on vehicles' list.
 
+## Luxury goods and the home ladder (narrative content/luxury.json, 2026-12-02)
+
+`economy/luxury.ts` parses narrative's file (prices in dollars, rent strings such as "$45 a week" or "$2,100 equity share"). The facade sells the goods and runs the ladder: `loadLuxury`, `luxuryView(seller?)`, `buyLuxury(id, colour?)`, `ownsLux`, `wearingLux`, `homeLadder`, `moveIn(home, 'rent' | 'buy', garage?)`.
+
+**Goods:**
+- **Outfit goods** are clothing pieces at their seller (shop id `shop.lux.<seller>`): the bespoke suits, the camel and leather coats, the custom shoes, the panama. They have narrative's colours and tailoring days, and are bought, collected and worn through the clothing flow.
+- **Everything else** (accessories, home, tools, gifts, experiences) is owned per lead.
+- **Flags.** Every purchase sets the flag `<id>.<lead>` (e.g. `lux.watch_steel.char.teddy_arce`) for narrative's runtime, the UI and audio.
+
+**Perks wired to gameplay's systems (measured or tested):**
+
+| good | perk | where |
+|---|---|---|
+| lux.shoes_custom (worn) | +10% sprint | stamina drain ×1/1.1 (test: time to exhaustion goes up by more than 5%) |
+| lux.suit_summer (worn) | no heat stain | concealment's `heatLook` is off |
+| lux.hat_panama (worn) | the heat bites less | stamina reads 5°F cooler |
+| lux.pinkie_ring (owned) | intimidation +1 in collections | the collections fail chance ×0.7 (test: fewer failures over 400 tries) |
+
+**Perks left to other streams via the flag:**
+- **Narrative:** suit_abramowitz's respect line, coat_camel in M24, cufflinks, the typewriter in M27, the gifts and the dinner.
+- **UI:** watch_steel's minutes on the clock, watch_gold's engraving.
+- **Audio:** coat_leather (no wet barks).
+- **Engine:** camera_pro's framing.
+- **No system yet:** luggage needs a carry-capacity system, hifi needs a mood system.
+- **Not modelled:** the fur's $900 wholesale price from Nick's vault (one price per good for now).
+
+**The home ladder** (all 6 homes taken):
+- **Opening.** Each home opens by the story. The default check reads the flags `done:<mission>` and `act.<n>`; the mission runtime can replace `homeRequirementMet`.
+- **Renting or buying.** Renting pays the first week or month up front, then rent is charged at each period's start from cash, then savings. Buying pays the price and no rent.
+- **Garages.** The garage option adds its monthly price; the Murray Hill townhouse's is included.
+- **Stash.** It holds `stash` kinds of thing (`Inventory.stashCap`), and you can't move into a smaller one with more than fits.
+- **Eviction.** Two missed periods and the lock is changed (`evicted` notice).
+- **Saves** keep the tenancy, the stash cap and the goods.
+
+**Depth, rerun with the goods and homes in the catalogue:**
+- **The $100–$1,000 band** went from 9 items to 30.
+- **Coverage.** At hour 10 each lead can afford 47–49 of 50–52 personal goods, and the next want is a $7.8k showroom car.
+- **Rent.** It's the first recurring cost that scales with the player's choices.
+
+**vs GTA V / VI / RDR2:**
+- **GTA V's safehouses** are bought outright, with no rent, and its jewellery and accessories are cosmetic.
+- **RDR2's** goods are mostly cosmetic or camp upgrades.
+- **Ours.** Rent can evict you, the stash size is a choice with weight (what's safe from a death or an arrest), and a third of the goods change how the systems treat you.
+
 ## Decisions (and why)
 
 - **No child characters anywhere** (user rule, relayed by oversight 2026-11-27). None exist or spawn: no sim ped, no stand-in ped, no content. Gameplay keeps a `child` guard purely as a safety net (dead code by design): a ped flagged `child` would get no hitbox, no melee, no impact damage, no body and no witness role. `bodies.test.ts` asserts no spawned ped is flagged `child`, and that the guard holds.

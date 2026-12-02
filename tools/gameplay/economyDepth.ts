@@ -12,6 +12,7 @@ import { DEFAULT_CONTENT } from '../../src/gameplay/data/defaults';
 import { DEFAULT_BUSINESSES } from '../../src/gameplay/economy/property';
 import { SHOWROOM, PRICE } from '../../src/gameplay/cars/ownership';
 import { HOME_UPGRADES } from '../../src/gameplay/index';
+import { loadLuxury } from '../../src/gameplay/economy/luxury';
 
 const F = 'src/gameplay/tests/fixtures/narrative/';
 const STORY = storyFromNarrative(JSON.parse(fs.readFileSync(F + 'missions.json', 'utf8')).missions);
@@ -19,7 +20,7 @@ const SIDE = sideFromNarrative(JSON.parse(fs.readFileSync(F + 'side.json', 'utf8
 const $ = (c: number) => Math.round(c / 100);
 const HOURS = Number(process.argv[2] ?? 10);
 
-type Want = { id: string; cents: number; kind: string };
+type Want = { id: string; cents: number; kind: string; lead?: string[] };
 const items = (DEFAULT_CONTENT.items as any[]).filter((i) => i.price > 0);
 const guns: Want[] = items.filter((i) => i.kind === 'weapon').map((i) => ({ id: i.id, cents: i.price, kind: 'weapon' }));
 const outfits: Want[] = (DEFAULT_CONTENT.outfits as any[]).filter((o) => o.price > 0).map((o) => ({ id: o.id, cents: o.price, kind: 'outfit' }));
@@ -28,7 +29,12 @@ const cars: Want[] = [...Object.entries(PRICE).filter(([k]) => !showroom.has(k))
 const home: Want[] = Object.entries(HOME_UPGRADES).map(([k, v]) => ({ id: `home.${k}`, cents: v, kind: 'home' }));
 const biz: Want[] = DEFAULT_BUSINESSES.map((b) => ({ id: b.id, cents: b.price, kind: 'business' }));
 const ups: Want[] = DEFAULT_BUSINESSES.flatMap((b) => b.upgrades.map((u: any) => ({ id: `${b.id}.${u.id}`, cents: u.cost, kind: 'upgrade' })));
-const personal = [...guns, ...outfits, ...cars, ...home];
+// narrative's luxury goods and the home ladder (content/luxury.json): the middle of the catalogue
+const LUX = loadLuxury(JSON.parse(fs.readFileSync(F + 'luxury.json', 'utf8')));
+const luxury: Want[] = LUX.goods.map((g) => ({ id: g.id, cents: g.price, kind: `lux.${g.slot}`, lead: g.leads }));
+const homesWant: Want[] = LUX.homes.map((h) => ({ id: h.id, cents: h.buy ?? (h.rent ? h.rent.cents * (h.rent.per === 'week' ? 4 : 1) : 0), kind: h.buy ? 'home (buy)' : 'home (a month)', lead: [h.lead] })).filter((w) => w.cents > 0);
+const PERSONAL = [...guns, ...outfits, ...cars, ...home, ...luxury, ...homesWant];
+const personal = PERSONAL;
 const all = [...personal, ...biz, ...ups];
 const ammoBox = Math.min(...items.filter((i) => i.kind === 'ammo').map((i) => i.price));
 const cheapGun = Math.min(...guns.filter((g) => g.cents >= 5000).map((g) => g.cents));
@@ -51,6 +57,7 @@ for (let h = 1; h <= HOURS; h++) {
   const hourEarn = Object.fromEntries(cats.map((c) => [c, $(mean((i) => runs[i].earned[c] - (prev ? prev[i].earned[c] : 0)))]));
   const per = Object.fromEntries(Object.keys(runs[0].final).map((l) => {
     const c = mean((i) => runs[i].final[l]), cash = c / 100;
+    const personal = PERSONAL.filter((x) => !x.lead?.length || x.lead.includes(l)), all = [...personal, ...biz, ...ups];
     const affordable = personal.filter((x) => x.cents <= c).length;
     const next = all.filter((x) => x.cents > c).sort((a, b) => a.cents - b.cents)[0];
     const state = c < ammoBox + cheapGun ? 'BROKE' : affordable === personal.length ? 'SATURATED' : 'ok';
