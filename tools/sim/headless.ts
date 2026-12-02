@@ -509,6 +509,22 @@ async function main() {
     sim.remember('robbed', b.x, b.z);
     const rep = sim.reputation(b.x, b.z);
     stand(b.x, b.z, 60);
+    // a grudge: three insults to one man's face -> the last straw and a shove; two tips later -> forgiven
+    const gctx: string[] = []; let shoves = 0;
+    const tgt = sim.debugAgents().peds.find((q) => q.state === 'walk' && !q.cop2);
+    if (tgt) {
+      sim.on('pedGreets', (e) => { if (e.id === tgt.id) gctx.push(`${e.context}/${e.grudge}`); });
+      sim.on('pedConfronts', (e) => { if (e.id === tgt.id) shoves++; });
+      for (let i = 0; i < 3; i++) sim.remember('insulted', tgt.x, tgt.z, { pedId: tgt.id });
+      const g3 = sim.grudge(tgt.id);
+      const follow = (secs: number) => { for (let k = 0; k < secs / SIM_DT; k++) { const q = sim.debugAgents().peds.find((x) => x.id === tgt.id); if (!q) return; sim.setExternalActors([{ id: 'player', x: q.x + 1.2, z: q.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); sim.update(SIM_DT, { x: q.x, z: q.z }); } };
+      follow(3);
+      sim.remember('tipped', tgt.x, tgt.z, { pedId: tgt.id }); sim.remember('tipped', tgt.x, tgt.z, { pedId: tgt.id });
+      const g0 = sim.grudge(tgt.id);
+      follow(25);
+      report.grudge = { afterInsults: g3, afterTips: g0, greets: gctx, shoves };
+      if (g3 !== 3 || g0 !== 0 || !shoves || !gctx.includes('last_straw/3') || !gctx.includes('forgiven/0')) problems.push(`grudge: ${JSON.stringify(report.grudge)}`);
+    }
     report.memory = { contexts: ctx, robbedRep: rep.score, helpedRep: sim.reputation(helpedAt.x, helpedAt.z).score, greetings: sim.greetings };
     if (!ctx.greet_known) problems.push(`memory: nobody recalled the favour ${JSON.stringify(ctx)}`);
     if (!(ctx.complain || ctx.fear || ctx.antagonize)) problems.push(`memory: no one resented the robbery ${JSON.stringify(ctx)}`);

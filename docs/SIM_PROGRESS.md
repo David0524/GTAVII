@@ -562,6 +562,15 @@ on the timetable, once the engine posts the new PLAYABLE and the concourse walka
   Event `pedGreets {id, pool, context, mood, recall, archetype, x, z}`; `pool` is narrative's bark set
   (`barks.<archetype>`), audio picks the line by `context`.
 - **`insulted`** (−0.6, 6 m witnesses): gameplay's antagonize verb writes it; NPCs who remember it greet coldly (`antagonize`/`complain`). `recallTag` (helped | robbed | violence) on `pedGreets` picks narrative's matching line variants.
+- **Grudge (0–3), per person:**
+  - Raised by: insults to their face (`remember('insulted', x, z, {pedId})`) add 1; assault, robbery or a knockdown sets 3.
+  - Lowered by: time (one level per 5 min); a tip (−1) or a favour (−2).
+  - Greeting by level, via narrative's `grudge` lines:
+    - 1: a cold `greet_known`;
+    - 2: `antagonize`;
+    - 3: `last_straw`, then they shove the player (`act:shove`, event `pedConfronts {id, act:'shove', target:'player'}`) and drop to 2. Gameplay decides whether it becomes a fight.
+  - When kindness clears it to 0: `forgiven`, once.
+  - Events and queries: `pedGrudge {id, grudge}` on every change; `sim.grudge(pedId)`.
 - **Test:** a favour is recalled (greet_known), a robbery on another block draws complain/fear/antagonize, and
   reputations have the right sign (seed 7: greet_known 8, fear 1; robbed -4, helped +2.7).
 - **vs RDR2 / GTA V / VI:** RDR2's per-town honour and greet/antagonise is the model; we key it to the city

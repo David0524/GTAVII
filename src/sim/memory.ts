@@ -11,11 +11,13 @@
  *    (shaky nerves), complain on a block with a bad reputation, or greet in passing on a friendly one.
  *    Event `pedGreets {id, pool, context, mood, recall, x, z}`: `pool` is the archetype's bark set
  *    (narrative's barks.*), `context` one of greet | greet_known | antagonize | fear | complain |
- *    player_running. `recallTag` (helped | robbed | violence) picks narrative's matching `recall` line variant.
+ *    player_running | forgiven | last_straw; `grudge` 0..3 (insults to their face raise it, 5 min or a tip/favour
+ *    lower it; at 3 they shove: `pedConfronts`). `recallTag` (helped | robbed | violence) picks narrative's matching `recall` line variant.
  *  - Sources: the sim records player bumps, gunfire, kills and robbed vendors itself; gameplay reports the rest
  *    with `Simulation.remember(kind, x, z, opts)`.
  */
 import type { SimCore, Ped } from './state';
+import { setPedGoal } from './peds';
 
 export type MemKind = 'helped' | 'tipped' | 'insulted' | 'bumped' | 'knockdown' | 'reckless' | 'theft' | 'robbed' | 'assault' | 'gunfire' | 'killed';
 const WEIGHT: Record<MemKind, number> = { helped: 3, tipped: 1.5, insulted: -0.6, bumped: -0.4, knockdown: -1.2, reckless: -1, theft: -2, robbed: -4, assault: -4, gunfire: -3, killed: -6 };
@@ -23,6 +25,7 @@ const WITNESS_R: Record<MemKind, number> = { helped: 12, tipped: 8, insulted: 6,
 export const MEM_KINDS = Object.keys(WEIGHT) as MemKind[];
 const HALF_LIFE = 900; // s
 const PERSONAL = 600; // s
+const GRUDGE_WEAR = 300; // s per grudge level
 
 interface BlockMem { score: number; t: number; last: MemKind; lastT: number }
 
@@ -48,7 +51,31 @@ export class Memory {
       // the worst thing they saw sticks (a favour doesn't erase a shooting)
       if (!p.memKind || S.t - (p.memT ?? -1e9) > PERSONAL || WEIGHT[kind] < WEIGHT[p.memKind as MemKind]) { p.memKind = kind; p.memT = S.t; }
     });
-    if (opts.pedId !== undefined) { const p = S.pedById.get(opts.pedId); if (p) { p.memKind = kind; p.memT = S.t; } }
+    if (opts.pedId !== undefined) {
+      const p = S.pedById.get(opts.pedId);
+      if (p) {
+        p.memKind = kind; p.memT = S.t;
+        // a grudge (0..3) against the player: insults to their face raise it, kindness lets it go
+        const g = this.grudgeOf(p);
+        if (kind === 'insulted') this.setGrudge(p, Math.min(3, g + 1));
+        else if ((kind === 'tipped' || kind === 'helped') && g > 0) { this.setGrudge(p, Math.max(0, g - (kind === 'helped' ? 2 : 1))); if (p.grudge === 0) p.forgive = true; }
+        else if (kind === 'assault' || kind === 'robbed' || kind === 'knockdown') this.setGrudge(p, 3);
+      }
+    }
+  }
+
+  /** Grudge level after time has worn it down (one level per 5 min without a new insult). */
+  grudgeOf(p: Ped): number {
+    const g = p.grudge ?? 0; if (!g) return 0;
+    const worn = Math.floor((this.S.t - (p.grudgeT ?? this.S.t)) / GRUDGE_WEAR);
+    const left = Math.max(0, g - worn);
+    if (left !== g) { p.grudge = left; p.grudgeT = (p.grudgeT ?? this.S.t) + worn * GRUDGE_WEAR; if (!left) p.forgive = true; }
+    return left;
+  }
+  private setGrudge(p: Ped, g: number) {
+    if (g !== (p.grudge ?? 0)) this.S.emit('pedGrudge', { id: p.id, grudge: g, archetype: p.arch.def.id });
+    if (g > (p.grudge ?? 0)) p.greetCd = 0; // a fresh insult: they react the next time the player is close
+    p.grudge = g; p.grudgeT = this.S.t;
   }
 
   private decayed(m: BlockMem) { return m.score * Math.pow(0.5, (this.S.t - m.t) / HALF_LIFE); }
@@ -79,8 +106,13 @@ export class Memory {
       p.greetCd = S.t + 45;
       const personal = p.memKind && S.t - (p.memT ?? -1e9) < PERSONAL ? (p.memKind as MemKind) : null;
       const rep = this.reputation(p.x, p.z).score;
-      let context = '', mood = '';
-      if (personal && WEIGHT[personal] > 0) { context = 'greet_known'; mood = 'grateful'; }
+      const grudge = this.grudgeOf(p);
+      let context = '', mood = '', shove = false;
+      if (grudge === 3) { context = 'last_straw'; mood = 'furious'; shove = true; p.greetCd = S.t + 20; }
+      else if (grudge === 2) { context = 'antagonize'; mood = 'angry'; }
+      else if (grudge === 1) { context = 'greet_known'; mood = 'cold'; }
+      else if (p.forgive) { context = 'forgiven'; mood = 'grudging'; p.forgive = false; }
+      else if (personal && WEIGHT[personal] > 0) { context = 'greet_known'; mood = 'grateful'; }
       else if (personal && WEIGHT[personal] < 0) {
         if (p.nerve >= 0.55 || p.arch.aggression > 0.6) { context = 'antagonize'; mood = 'angry'; }
         else { context = 'fear'; mood = 'scared'; }
@@ -92,8 +124,15 @@ export class Memory {
       this.greetings++;
       if (context === 'fear' && p.state === 'walk') p.v *= 0.4; // a hesitation as the player passes
       if (context === 'antagonize' || context === 'greet_known' || context === 'greet') p.yaw = Math.atan2(dx, dz) + Math.PI; // a look at the player
-      const recallTag = !personal ? undefined : personal === 'helped' || personal === 'tipped' ? 'helped' : personal === 'theft' || personal === 'robbed' ? 'robbed' : personal === 'assault' || personal === 'gunfire' || personal === 'killed' || personal === 'knockdown' ? 'violence' : personal === 'insulted' ? 'insulted' : undefined;
-      S.emit('pedGreets', { recallTag, id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood, recall: personal, archetype: p.arch.def.id, x: p.x, z: p.z });
+      const recallTag = grudge > 0 ? 'insulted' : !personal ? undefined : personal === 'helped' || personal === 'tipped' ? 'helped' : personal === 'theft' || personal === 'robbed' ? 'robbed' : personal === 'assault' || personal === 'gunfire' || personal === 'killed' || personal === 'knockdown' ? 'violence' : personal === 'insulted' ? 'insulted' : undefined;
+      if (shove) {
+        // the last straw: he squares up and shoves the player (gameplay decides if it becomes a fight)
+        setPedGoal(S, p, { kind: 'act', name: 'shove', duration: 1.2 });
+        p.yaw = p.pyaw = Math.atan2(-dx, -dz);
+        S.emit('pedConfronts', { id: p.id, act: 'shove', target: 'player', x: p.x, z: p.z, archetype: p.arch.def.id });
+        this.setGrudge(p, 2); // got it off his chest, for now
+      }
+      S.emit('pedGreets', { grudge, recallTag, id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood, recall: personal, archetype: p.arch.def.id, x: p.x, z: p.z });
     });
     void dt;
   }

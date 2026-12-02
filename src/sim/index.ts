@@ -385,6 +385,8 @@ export class Simulation {
   remember(kind: MemKind, x: number, z: number, opts: { witnessR?: number; pedId?: number } = {}) { this.memory.remember(kind, x, z, opts); }
   /** The player's standing on the block at (x, z): `{score, last, ago}` (score < 0 = feared/resented). */
   reputation(x: number, z: number) { return this.memory.reputation(x, z); }
+  /** This person's grudge against the player (0..3). */
+  grudge(pedId: number): number { const p = this.core.pedById.get(pedId); return p ? this.memory.grudgeOf(p) : 0; }
   /** Greetings emitted so far (`pedGreets` events). */
   get greetings() { return this.memory.greetings; }
   /** Day of week for kerb rules (0 Sun .. 6 Sat; default Friday, 21 June 1974). */

@@ -66,6 +66,8 @@ export interface Ped {
   vendor?: string; carry?: string; carryUntil?: number; buyCd?: number;
   /** memory of the player (memory.ts): the worst thing they saw the player do and when; greeting cooldown */
   memKind?: string; memT?: number; greetCd?: number;
+  /** grudge against the player 0..3 (memory.ts) and when it last changed; forgive = say so next time */
+  grudge?: number; grudgeT?: number; forgive?: boolean;
   /** someone within 1.8 m on the last walk step (update LOD stays off) */
   crowded?: boolean;
   /** seconds held up near the kerb (joins the crossing crowd) */
