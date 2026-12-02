@@ -4,7 +4,7 @@
  * three.js. Everything is generated, nothing is shipped.
  */
 import { type Mat, M } from './materials';
-import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut } from '../spec';
+import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, StealthOut } from '../spec';
 
 export type V3 = [number, number, number];
 
@@ -104,6 +104,9 @@ export class Kit {
   readonly movers: MoverOut[] = [];
   readonly art: ArtSlotOut[] = [];
   readonly traversal: TraversalMark[] = [];
+  readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };
+  /** haze density for BuiltInterior.haze (bars, boiler rooms, lofts with lint) */
+  haze = 0;
   readonly models: ModelOut[] = [];
   /**
    * Working elevator (engine src/engine/Elevators.ts, request 5): a mover with its cab mesh (local to the shaft centre,
@@ -475,17 +478,23 @@ export class Kit {
   /** Colliders only (invisible blockers, e.g. behind counters). */
   collider(c: ColliderOut) { this.colliders.push(this.oy ? { ...c, c: [c.c[0], c.c[1] + this.oy, c.c[2]] } : c); }
 
-  light(x: number, y: number, z: number, color: [number, number, number], intensity: number, kind: LightOut['kind'] = 'bulb', flicker?: number) {
+  light(x: number, y: number, z: number, color: [number, number, number], intensity: number, kind: LightOut['kind'] = 'bulb', flicker?: number, priority?: number) {
     const g = GRADE[this.grade]; y += this.oy;
     const dying = kind !== 'neon' && kind !== 'window' && this.wr.chance(g.dying);
-    this.lights.push({ x, y, z, color, intensity: intensity * g.lamp * (dying ? 0.35 : 1), kind, cell: this.cur, flicker: dying ? 1 : flicker });
+    this.lights.push({ x, y, z, color, intensity: intensity * g.lamp * (dying ? 0.35 : 1), kind, cell: this.cur, flicker: dying ? 1 : flicker, ...(priority !== undefined ? { priority } : {}) });
   }
-  artSlot(use: ArtSlotOut['use'], x: number, y: number, z: number, w: number, h: number, nx: number, nz: number) {
-    this.art.push({ id: `${this.id}:art:${use}:${this.art.filter((a) => a.use === use).length}`, use, w, h, x, y: y + this.oy, z, nx, nz });
+  artSlot(use: ArtSlotOut['use'], x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, mover?: string) {
+    this.art.push({ id: `${this.id}:art:${use}:${this.art.filter((a) => a.use === use).length}`, use, w, h, x, y: y + this.oy, z, nx, nz, ...(mover ? { mover: `${this.id}:${mover}` } : {}) });
   }
   slot(role: string, x: number, y: number, z: number, yaw: number, hours?: [string, string]) {
     this.slots.push({ id: `${this.id}:${role}:${this.slots.filter((s) => s.role === role).length}`, role, x, y: y + this.oy, z, yaw, hours });
   }
+  /** Stealth post: a watcher stands at (x, z) facing heading yaw (0 = -z). Floor offset from at(). */
+  post(name: string, x: number, z: number, yaw: number, props?: string[]) { this.stealth.posts.push({ name, x, y: this.oy, z, yaw, props }); }
+  /** Stealth patrol: ordered named points (loop = walk back to the first). */
+  patrol(name: string, points: [string, number, number][], loop = true) { this.stealth.patrols.push({ name, loop, points: points.map(([n, x, z]) => ({ name: n, x, y: this.oy, z })) }); }
+  /** Stealth zone: a circle; restricted = being seen inside it raises suspicion. */
+  zone(name: string, x: number, z: number, r: number, restricted = true) { this.stealth.zones.push({ name, x, y: this.oy, z, r, restricted }); }
   marker(type: MarkerType, x: number, y: number, z: number, name?: string) {
     this.markers.push({ id: `${this.id}:${type}:${this.markers.filter((s) => s.type === type).length}`, type, x, y: y + this.oy, z, name });
   }

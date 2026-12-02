@@ -121,7 +121,7 @@ export function genCorwin(c: GenCtx) {
   // M19 (narrative content/flags.json): Prentiss cuts the power; dead from M19 o1 until Teddy restores it in o2b. The stalled
   // car hangs at 3 in the shaft (the shaft climb); the lobby shows the OUT OF ORDER card while dead (art slot below)
   k.elevator('elevator', ex, zl + 0.75, [0, nine * L.fh, top * L.fh], { w: 1.4, d: 1.3, yaw: 0, labels: ['L', '9', `${L.floors}`], deadWhen: { all: ['flag.corwin_power_cut'], none: ['flag.corwin_power_restored'] } });
-  k.artSlot('notice', ex + 0.95, 1.5, zl - 0.03, 0.25, 0.32, 0, -1); // ELEVATOR OUT OF ORDER USE STAIRS: shown only while deadWhen holds (UI/engine reads the mover state)
+  k.artSlot('notice', ex + 0.95, 1.5, zl - 0.03, 0.25, 0.32, 0, -1, 'elevator'); // ELEVATOR OUT OF ORDER USE STAIRS: shown only while deadWhen holds (UI/engine reads the mover state)
   corridor(c, L, stairs[nine], nine, '9', [{ label: '9F', open: true, dress: teddy }]);
   corridor(c, L, stairs[top], top, `${L.floors}`, [{ label: `${L.floors}04`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Odessa') }, { label: `${L.floors}12`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Hollis') }], true);
   k.use(lobby);

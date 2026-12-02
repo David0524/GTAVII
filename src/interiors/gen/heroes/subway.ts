@@ -16,6 +16,7 @@
 import { M, tint } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
+import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 
@@ -92,6 +93,7 @@ export function genHeraldSquare(c: GenCtx) {
   for (const [ax, nx] of [[mx0 + 0.03, 1], [mx1 - 0.03, -1]] as [number, number][]) k.artSlot('sign', ax, ym + 2.3, (mz0 + mzE) / 2, 2.4, 0.4, nx, 0); // 34 ST name tablets
   for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 2.2, ym + Hm, 1.22, 1.7, 0, r.chance(0.3) ? 1 : 0);
   for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 11.5, ym + Hm, 1.22, 1.5, 0, r.chance(0.3) ? 1 : 0);
+  { const pv = k.cur; k.use(mez); S.transitSet(k, [mx0, ym, mz0, mx1, ym + Hm, mzE]); k.use(pv); }   // dressing kit: posters, trash cans, gum, newspapers
   k.marker('spawn', x0 + 1.6, ym, mz0 + 1.0, 'Herald Square mezzanine');
   k.marker('hide', mx0 + 0.5, ym, mzE - 0.5, 'behind the column by the far wall');
   // ------------------------------------------------ stairs down to the platform and the platform (-8.6)
@@ -129,6 +131,7 @@ export function genHeraldSquare(c: GenCtx) {
   for (let z = pz0; z < pz0 + pLen; z += 4) P.fluorescent(k, (px0 + px1) / 2, z, yp + Hp, 1.22, 1.6, Math.PI / 2, r.chance(0.25) ? 1 : 0);
   k.artSlot('sign', px0 - 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, 1, 0); k.artSlot('sign', px1 + 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, -1, 0);
   k.marker('wait', (px0 + px1) / 2, yp + 0.45, pz0 + 2.5, 'platform bench');
+  S.transitFloor(k, [px0 + 0.35, yp, pz0 - 4.8, px1 - 0.35, yp + Hp, pz0 + pLen - 0.2]);   // dressing kit: gum, newspapers, grime (not past the yellow strips)
   // ------------------------------------------------ the old 33rd St passage (west off the mezzanine, half-shuttered)
   const pasz0 = mz0 + 2.0, pasz1 = pasz0 + 3.0, pLen2 = 40, pasx1 = mx0, pasx0 = mx0 - pLen2;
   const pas = k.cell('passage_33rd', [pasx0, ym - 0.6, pasz0, pasx1, ym + 2.8, pasz1], -1);

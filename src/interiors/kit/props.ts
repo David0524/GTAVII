@@ -242,7 +242,7 @@ export function pendant(k: Kit, x: number, z: number, ceil: number, drop = 0.7, 
   k.cyl(x, ceil - drop + 0.18, z, 0.008, drop - 0.18, M.black, 4, { top: false });
   k.cyl(x, ceil - drop, z, 0.22, 0.18, shade, 12, { top: true, r1: 0.06 });
   k.cyl(x, ceil - drop - 0.005, z, 0.06, 0.04, M.bulb, 8);
-  k.light(x, ceil - drop - 0.08, z, [1.0, 0.78, 0.5], intensity, 'bulb');
+  k.light(x, ceil - drop - 0.08, z, [1.0, 0.78, 0.5], intensity, 'shade');
 }
 export function globeLight(k: Kit, x: number, z: number, ceil: number, intensity = 2.0) {
   // schoolhouse fixture: brass canopy, short stem, fitter collar and a smooth opal-glass globe (lofted sphere)
@@ -307,9 +307,18 @@ export function radiator(k: Kit, f: Frame, len = 0.9) {
   pbox(k, f, 0, 0, 0.02, len, 0.08, 0.16, M.enamelCream, { occlude: false });
 }
 export function cigaretteMachine(k: Kit, f: Frame) {
+  // 1960s pull-knob vendor: cabinet, lit marquee header, a window of pack faces in rows, a chrome knob under each column,
+  // coin slot and return cup, a scuffed kick plate (no real brands: the pack faces are colour fields)
   pbox(k, f, -0.35, 0, -0.25, 0.35, 1.6, 0.25, M.paintRed, { collide: 'cover' });
-  pbox(k, f, -0.3, 0.75, -0.26, 0.3, 1.45, -0.25, M.glass, { glass: true, occlude: false });
-  for (let c = 0; c < 8; c++) pbox(k, f, -0.28 + c * 0.07, 0.62, -0.28, -0.24 + c * 0.07, 0.7, -0.25, M.chrome, { occlude: false });
+  pbox(k, f, -0.33, 1.47, -0.27, 0.33, 1.58, -0.25, tint(M.neonPink, '#fff0c8', { e: 1.0 }), { occlude: false });
+  pbox(k, f, -0.3, 0.78, -0.255, 0.3, 1.42, -0.25, tint(M.paintGrey, '#e8e4dc'), { occlude: false });
+  const packs = [M.paintRed, M.enamelWhite, tint(M.paintGrey, '#c8a040'), tint(M.enamelGreen, '#2a6a3a'), tint(M.paintGrey, '#1a2a6a'), M.enamelCream, tint(M.paintRed, '#8a1a1a'), tint(M.paintGrey, '#e0c890')];
+  for (let row = 0; row < 3; row++) for (let c = 0; c < 8; c++) pbox(k, f, -0.28 + c * 0.07, 0.82 + row * 0.2, -0.262, -0.23 + c * 0.07, 0.97 + row * 0.2, -0.255, packs[(c * 3 + row * 5) % packs.length], { occlude: false });
+  pbox(k, f, -0.3, 0.78, -0.268, 0.3, 1.42, -0.262, M.glass, { glass: true, occlude: false });
+  for (let c = 0; c < 8; c++) { const [wx, wz] = toWorld(f, -0.255 + c * 0.07, -0.25); k.tube([wx, 0.7, wz], [wx + (toWorld(f, 0, -0.06)[0] - f.x), 0.7, wz + (toWorld(f, 0, -0.06)[1] - f.z)], 0.012, M.chrome, 6); }
+  pbox(k, f, 0.18, 1.2, -0.265, 0.24, 1.3, -0.25, M.chrome, { occlude: false });                                    // coin slot plate
+  pbox(k, f, -0.1, 0.38, -0.3, 0.1, 0.5, -0.25, M.chrome, { occlude: false });                                     // pack tray
+  pbox(k, f, -0.35, 0, -0.26, 0.35, 0.15, -0.25, tint(M.steel, '#6a6a66'), { occlude: false });                    // kick plate
 }
 export function jukebox(k: Kit, f: Frame) {
   pbox(k, f, -0.42, 0, -0.3, 0.42, 1.0, 0.3, M.woodDark, { collide: 'cover' });

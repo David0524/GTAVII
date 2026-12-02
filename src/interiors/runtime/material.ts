@@ -13,12 +13,12 @@ import * as THREE from 'three/webgpu';
 import {
   Fn, attribute, uniform, vec2, vec3, vec4, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, If,
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
-  texture, sqrt, pow,
+  texture, sqrt, pow, exp, positionView,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures } from './surfaceTextures';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
-export interface InteriorLook { lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number }
+export interface InteriorLook { lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number }
 
 // TSL node graphs are typed loosely here: the generic node types don't compose across Fn boundaries.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -282,7 +282,11 @@ export function createInteriorMaterial(): THREE.MeshBasicNodeMaterial {
   const lamp = light.xyz.mul(lampTint).mul(lampPower.mul(fl));
   const lit = albedo.mul(lamp.add(win.mul(light.w)).add(amb));
   const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl));
-  mat.colorNode = select(floor(pat.x.add(0.5)).equal(16), emissive.add(albedo.mul(0.1)), lit);
+  const haze = uniform(0).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.haze ?? 0);
+  // smoke haze: exponential fog by view distance toward a warm, lamp-lit grey (scattering by the room's lamps)
+  const hz = float(1).sub(exp(length(positionView).mul(haze).negate()));
+  const hazeCol = vec3(0.075, 0.058, 0.042).mul(lampTint).mul(lampPower.mul(fl)).add(win.mul(0.02));
+  mat.colorNode = mix(select(floor(pat.x.add(0.5)).equal(16), emissive.add(albedo.mul(0.1)), lit), hazeCol, hz);
   mat.side = THREE.FrontSide;
   return mat;
 }

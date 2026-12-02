@@ -59,9 +59,19 @@ export interface SlotOut { id: string; role: string; x: number; y: number; z: nu
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */
 export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop';
 export interface MarkerOut { id: string; type: MarkerType; x: number; y: number; z: number; name?: string }
+/**
+ * Stealth markup for gameplay's stealth verbs (local frame; Interiors.stealth() returns world space).
+ * post: a watcher stands here facing yaw (heading, 0 = -z, the elevator convention). patrol: ordered points, named per
+ * point. zone: a restricted circle. Names are the narrative's (content/missions/*.json gatedVariant.watchers).
+ */
+export interface StealthOut {
+  posts: { name: string; x: number; y: number; z: number; yaw: number; props?: string[] }[];
+  patrols: { name: string; loop: boolean; points: { name: string; x: number; y: number; z: number }[] }[];
+  zones: { name: string; x: number; y: number; z: number; r: number; restricted: boolean }[];
+}
 /** A surface the generated-art packs can fill (menu, poster, sign, photo, packaging, calendar). Local frame, facing (nx,nz). */
-export interface ArtSlotOut { id: string; use: 'menu' | 'poster' | 'sign' | 'photo' | 'packaging' | 'calendar' | 'notice'; w: number; h: number; x: number; y: number; z: number; nx: number; nz: number }
-export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window'; cell: number; flicker?: number }
+export interface ArtSlotOut { id: string; use: 'menu' | 'poster' | 'sign' | 'photo' | 'packaging' | 'calendar' | 'notice'; /** world mover id: the slot shows only while that bank is dead (engine moverDead()) */ mover?: string; w: number; h: number; x: number; y: number; z: number; nx: number; nz: number }
+export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window' | 'shade'; cell: number; flicker?: number; /** shadow-candidate rank for 'shade' lights (engine picks the 2 per cell nearest the camera; higher wins ties) */ priority?: number }
 export interface MoverOut {
   /** vertical elevator cab: shaft position (local x,z), stops (local y), cab size */
   id: string; x: number; z: number; stops: number[]; w: number; d: number;
@@ -106,8 +116,11 @@ export interface BuiltInterior {
   art: ArtSlotOut[];
   traversal: TraversalMark[];
   models: ModelOut[];
+  stealth: StealthOut;
   /** interior volume (m^3) and reverb class for the audio stream */
   volume: number; reverb: string;
+  /** smoke/dust haze density per metre of view distance (0 = clear); the material fogs toward a lamp-lit haze colour */
+  haze?: number;
   /** local AABB of everything */
   box: [number, number, number, number, number, number];
   stats: { verts: number; tris: number; genMs: number; bakeMs: number; cells: number };

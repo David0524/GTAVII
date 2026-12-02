@@ -4567,5 +4567,21 @@
   "condition": 0,
   "reviewed": "interiors pass3 2026-11-27: viewed; 1960 Loewy 900 Fifth Ave: striped sofa, bay window, plant, dark rug; modernist-luxe",
   "archive": "Library of Congress, Prints and Photographs Division (collection gsc)"
+ },
+ {
+  "id": "documerica_547794",
+  "file": "img/documerica_547794.jpg",
+  "title": "TAVERN IN LAMPASAS",
+  "date": "November 1972",
+  "author": "Bob Smith",
+  "place": "Lampasas, Texas",
+  "topics": [
+   "bar",
+   "interior"
+  ],
+  "source": "https://commons.wikimedia.org/wiki/File:TAVERN_IN_LAMPASAS_-_NARA_-_547794.jpg",
+  "archive": "US National Archives, DOCUMERICA (NAID 547794), via Wikimedia Commons",
+  "rights": "Public domain (work of the US federal government, EPA DOCUMERICA project)",
+  "note": "Not New York: used for tavern light pools (hanging enamel shades), clutter density, worn floor and the darkness of a 1970s bar at day, not for architecture."
  }
 ]
