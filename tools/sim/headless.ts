@@ -471,6 +471,19 @@ async function main() {
     report.wrongWay = { runs: rows, meanGapLegal: +(before / Math.max(1, nOk)).toFixed(1), meanGapWrongWay: +(after / Math.max(1, nOk)).toFixed(1), wrongWayRuns: wrongWays, overlaps };
     if (!wrongWays || overlaps || after > before * 1.05) problems.push(`wrong-way pursuit: ${JSON.stringify(report.wrongWay)}`);
   }
+  // pigeons: coop flocks flown over the roofs in the morning; banded birds on the West Side 29th-38th (foreshadow)
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 30, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(7 * 60 + 30);
+    const f = FOCI[1];
+    let flights = 0, banded = 0, maxAlt = 0;
+    sim.on('coopFlight', () => flights++);
+    for (let k = 0; k < 240 / SIM_DT; k++) {
+      sim.setView(f.x, f.z, Math.sin(k * 0.002), -Math.cos(k * 0.002)); sim.update(SIM_DT, f);
+      if (k % 30 === 0) { banded = Math.max(banded, sim.wildlife.filter((w) => w.banded).length); for (const w of sim.wildlife) if (w.species === 'pigeon' && w.state === 'fly') maxAlt = Math.max(maxAlt, w.y); }
+    }
+    report.pigeons = { coopFlights: flights, bandedSeen: banded, maxFlightY: +maxAlt.toFixed(1) };
+    if (!flights || !banded) problems.push(`pigeons: ${JSON.stringify(report.pigeons)}`);
+  }
   // gameplay hooks (P1): memoryKinds, unknown kinds ignored, look-at act, race pace, citywide brownout
   {
     const sim = new Simulation({ seed: SEED, maxVehicles: 40, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);

@@ -670,6 +670,14 @@ Nothing in view is thinned.
 - **Test:** 6 seeded chases of a kinematic target at 11 m/s, with and without wrong-way runs. Seed 1974: 3 runs; mean tail 312 → 282 m; 0 overlaps. Seed 7: 297 → 272 m. The test target ignores lights, so the gaps are large; gameplay's pursuitHeadless gives the real-streets figure.
 - **vs GTA V / VI / RDR2:** GTA V cops drive against traffic freely and plough through. Ours do it the 1974 radio-car way: one block, siren on, slow at the cross streets, traffic yielding.
 
+## Pigeons: coop flights and banded birds (VISUAL_BAR "Life"; foreshadow mission.side_pigeon_bands)
+- **Rooftop coops:** coop flocks (14–25 birds) activate out to 320 m, because a flock wheeling over the roofs shows from far off. They have their own bird allowance on top of the street flocks.
+- **Coop flights:** mornings (06:30–09:00) and evenings (16:30–19:30), when it isn't raining, the keeper flies his birds. The flock climbs out and wheels round the coop at about 12 m/s on a 28–45 m radius, 15–20 m above the roof, each bird a little ahead or behind and above or below. After 1–2 minutes it drops back in. Event `coopFlight {x, z, y, count, radius}`; birds show state `fly`.
+- **Banded pigeons (foreshadow):** a few pigeons (1 in 9) on the West Side between 29th and 38th wear bright leg bands. `WildlifeView.banded`, also in the worker snapshot. Photo mode highlights them.
+- **Density:** High at rush peaks at about 230 animals visible (pigeons, rats, a dog), with 10 startles and 28 rat scatters in 10 minutes. Feeders in the parks.
+- **Test:** at 07:30 around Herald Square, coop flights happen and banded birds are seen.
+- **vs GTA V / VI / RDR2:** GTA V's pigeons are street dressing that scatters. RDR2's birds fly real routes and react. Ours add the period detail: rooftop coops flown by their keepers, the sight over 1970s Manhattan tenements.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.
