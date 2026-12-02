@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import RAPIER from '../rapier';
 import { createMaterialSet, type MaterialSet, type Quality } from '../gen/materials';
-import { drawPlate } from '../gen/decals';
+import { drawPlate, drawBadge } from '../gen/decals';
 import { rng } from '../gen/rng';
 import type { DriveInput } from '../physics';
 import { buildBike, type BikeSpec, type BikeGeometry } from './bikes';
@@ -70,6 +70,8 @@ export class TwoWheeler {
   private beaconMat: THREE.MeshStandardNodeMaterial | null = null;
   private lights = { head: false, beacon: false };
   private g: BikeGeometry;
+  private badgeTex: THREE.CanvasTexture | null = null;
+  private badgeMat: THREE.Material | null = null;
   private plateTex: THREE.CanvasTexture | null = null;
   private contactJ = 0; private prevSpeed = 0; private prevVel = new THREE.Vector3();
 
@@ -113,6 +115,25 @@ export class TwoWheeler {
       const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.1), new THREE.MeshStandardNodeMaterial({ map: this.plateTex, roughness: 0.45 }));
       pm.position.set(...g0.plate.pos); pm.lookAt(g0.plate.pos[0], g0.plate.pos[1], g0.plate.pos[2] + 1);
       this.visual.add(pm);
+    }
+    // maker badges (brands.json): Harlan-Davies / Trumpet on the tank, Swindle on the down tube or the trike's box
+    {
+      const kind = spec.cls === 'motorcycle' ? (spec.police ? 'harlan' : 'trumpet') : 'swindle';
+      this.badgeTex = new THREE.CanvasTexture(drawBadge(kind));
+      this.badgeTex.colorSpace = THREE.SRGBColorSpace;
+      const bm = new THREE.MeshStandardNodeMaterial({ map: this.badgeTex, transparent: true, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false });
+      this.badgeMat = bm;
+      const zf = -spec.wheelbase / 2;
+      for (const sx of [-1, 1]) {
+        let m: THREE.Mesh;
+        if (spec.cls === 'motorcycle') { m = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.085), bm); m.position.set(sx * 0.168, 0.94, -0.2); m.rotation.y = sx * Math.PI / 2; }
+        else if (spec.cls === 'bicycle') {
+          const h = new THREE.Vector3(0, 0.86, zf + 0.12), b0 = new THREE.Vector3(0, 0.3, 0.02), mid = h.clone().lerp(b0, 0.45);
+          m = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.045), bm); m.position.set(sx * 0.016, mid.y, mid.z);
+          m.rotation.set(0, sx * Math.PI / 2, 0); m.rotateZ(-sx * Math.atan2(h.y - b0.y, b0.z - h.z));
+        } else { const ft = spec.frontTrack ?? 0.78; m = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.066), bm); m.position.set(sx * ((ft - 0.08) / 2 + 0.004), 0.66, zf); m.rotation.y = sx * Math.PI / 2; }
+        this.visual.add(m);
+      }
     }
     this.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
     // contact shadow (the body stays upright, so it can ride along at ground level)
@@ -323,7 +344,7 @@ export class TwoWheeler {
 
   dispose() {
     this.object.removeFromParent();
-    this.mats.dispose(); this.beaconMat?.dispose(); this.plateTex?.dispose(); this.shadowMat.dispose();
+    this.mats.dispose(); this.beaconMat?.dispose(); this.plateTex?.dispose(); this.badgeTex?.dispose(); this.badgeMat?.dispose(); this.shadowMat.dispose();
     this.world.removeRigidBody(this.body);
     this.listeners.clear();
   }

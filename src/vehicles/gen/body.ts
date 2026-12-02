@@ -4,7 +4,7 @@ import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
 /** Where decals (canvas textures) go; created by decals.ts. */
 export interface DecalAnchor {
-  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker';
+  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge';
   pos: V3; normal: V3; w: number; h: number;
 }
 export interface WheelMount { x: number; y: number; z: number; front: boolean; side: 1 | -1; dual: boolean; r: number }
@@ -590,6 +590,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     for (const sx of [1, -1]) decals.push({ kind: 'operator', pos: [sx * (halfW(5) + 0.008), 0.95, Z(5)], normal: [sx, 0, 0], w: 2.4, h: 0.26 });
     decals.push({ kind: 'fleet', pos: [0, 0.95, Z(0) - 0.02], normal: [0, 0, -1], w: 0.5, h: 0.16 });
   }
+  // Interstellar Harvester grille badge (medium and heavy trucks)
+  if (m.displayName.startsWith('Interstellar')) decals.push({ kind: 'makerBadge', pos: [0, m.grille.y1 + 0.07, faceZ(0, m.grille.y1 + 0.07) - 0.025], normal: [0, 0, -1], w: 0.26, h: 0.16 });
   if (m.cls === 'garbage' || m.cls === 'boxtruck') {
     const c = m.cargo?.[0];
     if (c && c.kind === 'tank') for (const sx of [1, -1]) decals.push({ kind: 'tanker', pos: [sx * (c.hw + 0.012), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2)], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: (c.s1 - c.s0) * 0.15 });

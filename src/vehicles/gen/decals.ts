@@ -164,6 +164,7 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       g.fillStyle = '#6a6a64'; g.fillRect(0, H - 22, W, 22);
       return { c, emissive: true };
     }
+    case 'makerBadge': return { c: drawBadge('interstellar'), emissive: false };
     case 'knight': {
       // Checkmate Cab (brands.json art note): a single black chess-knight roundel on the door, no checkerboard
       const c = canvas(256, 256), g = c.getContext('2d')!;
@@ -201,6 +202,44 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       return { c, emissive: false };
     }
   }
+}
+
+/** Maker badges (brands.json art notes; all drawn fresh, never the real marks). */
+export function drawBadge(kind: 'harlan' | 'trumpet' | 'swindle' | 'interstellar'): HTMLCanvasElement {
+  if (kind === 'harlan') {
+    // orange and black: a winged 'HD' monogram in a circle (not the bar-and-shield)
+    const c = canvas(512, 256), g = c.getContext('2d')!;
+    g.fillStyle = '#e06a10';
+    for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(256 + sx * 70, 110); for (let k = 0; k < 5; k++) g.lineTo(256 + sx * (110 + k * 34), 96 + k * 14); g.lineTo(256 + sx * 250, 160); g.lineTo(256 + sx * 70, 150); g.fill(); }
+    g.fillStyle = '#111'; g.beginPath(); g.arc(256, 128, 92, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#e06a10'; g.lineWidth = 10; g.beginPath(); g.arc(256, 128, 80, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#e06a10'; g.font = `italic 900 92px ${GROT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HD', 256, 132);
+    return c;
+  }
+  if (kind === 'trumpet') {
+    // cream tank badge: script name, a brass trumpet under it (not the swept R)
+    const c = canvas(512, 256), g = c.getContext('2d')!;
+    g.fillStyle = '#efe6cc'; g.beginPath(); g.ellipse(256, 128, 240, 110, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#5a1a14'; g.font = `italic 800 92px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Trumpet', 256, 100, 420);
+    g.fillStyle = '#b8902a';
+    g.fillRect(130, 168, 200, 12); g.beginPath(); g.moveTo(330, 174); g.lineTo(390, 140); g.lineTo(390, 208); g.closePath(); g.fill(); // bell
+    for (const x of [190, 220, 250]) g.fillRect(x, 150, 10, 22); // valves
+    return c;
+  }
+  if (kind === 'swindle') {
+    // red down-tube script
+    const c = canvas(1024, 160), g = c.getContext('2d')!;
+    g.fillStyle = '#c41e1e'; g.font = `italic 900 120px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Swindle', 512, 84, 980);
+    return c;
+  }
+  // Interstellar Harvester: a red grille badge, a star over a stalk of wheat (not the person-on-tractor mark)
+  const c = canvas(256, 160), g = c.getContext('2d')!;
+  g.fillStyle = '#b81c16'; g.beginPath(); g.roundRect?.(8, 8, 240, 144, 24); if (!g.roundRect) g.rect(8, 8, 240, 144); g.fill();
+  g.fillStyle = '#f2ead6';
+  g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 16 : 36; g.lineTo(128 + Math.cos(a) * r, 52 + Math.sin(a) * r); } g.closePath(); g.fill();
+  g.fillRect(125, 84, 6, 60);
+  for (let k = 0; k < 4; k++) for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(128 + sx * 12, 96 + k * 12, 10, 5, sx * 0.6, 0, Math.PI * 2); g.fill(); }
+  return c;
 }
 
 /** A chess knight (horse-head piece) silhouette, original drawing. */
