@@ -120,3 +120,11 @@ test('brands (NAMING.md): the parody table names shops, items and sellers by gam
   // a fresh game still has the original names
   assert.notEqual(game().reg.item('item.revolver_service').name, 'Hartfield Arms .38');
 });
+
+test("narrative's real brands.json and luxury.json ride the content path: the facade loads both on construction", () => {
+  const brands = F('brands'), luxuryJson = F('luxury');
+  const g = new Gameplay({ quality: 'high', content: adaptNarrative({ ...files, brands, luxury: luxuryJson }) as never });
+  assert.ok(g.brands.all.length >= 20, `${g.brands.all.length} brands`);
+  assert.equal(g.displayName('brand.lacys', '?'), "Lacy's");
+  assert.ok(g.luxGoods.size >= 19 && g.homes.size >= 6);
+});

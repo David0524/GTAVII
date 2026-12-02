@@ -145,6 +145,9 @@ export interface GameplayContent {
   leads: LeadProfile[];
   /** clothing stores' goods as narrative writes them ("suit $65"): the closet turns them into pieces */
   clothing?: { shop: string; sells: string[] }[];
+  /** narrative's luxury.json and brands.json, loaded by the facade (Gameplay.loadLuxury / loadBrands) */
+  luxury?: unknown;
+  brands?: unknown;
 }
 
 /** Validate and normalise loose content. Throws with every problem listed (content bugs should fail loudly in tests). */

@@ -141,10 +141,24 @@
       "id": "lux.fur_partner",
       "name": "A mink stole, for someone else",
       "price": 1400,
-      "seller": "Varelas & Co. (wholesale, Nick's own vault) or Kallis Fur Salon (retail)",
+      "seller": "Kallis Fur Salon (retail)",
       "slot": "gift",
-      "hook": "Bought from Nick at wholesale, it's $900 and he asks who it's for. From Kallis it's full price and he asks the same thing. A gift for Carmen, Rita or Eleni changes a line.",
+      "hook": "Full price, and Kallis asks who it's for. A gift for Carmen, Rita or Eleni changes a line. Same flag family as lux.fur_partner_wholesale.",
       "tier": "luxury"
+    },
+    {
+      "id": "lux.fur_partner_wholesale",
+      "name": "A mink stole, for someone else (wholesale, from Nick)",
+      "price": 900,
+      "seller": "Varelas & Co. (wholesale, Nick's own vault)",
+      "slot": "gift",
+      "hook": "Teddy or Delphine only, once they know Nick. He asks who it's for and remembers the answer. Same gift effect as lux.fur_partner.",
+      "tier": "luxury",
+      "leads": [
+        "char.teddy_arce",
+        "char.delphine_moore"
+      ],
+      "giftOf": "lux.fur_partner"
     },
     {
       "id": "lux.flowers_standing",
@@ -278,8 +292,8 @@
       {
         "id": "home.nick_kelsey_studio",
         "step": 2,
-        "name": "A top-floor studio at the Hotel Kelsey (the hideaway)",
-        "address": "Hotel Kelsey, W 23rd St, top floor",
+        "name": "A top-floor studio at the Hotel Chelsea (the hideaway)",
+        "address": "Hotel Chelsea, W 23rd St, top floor",
         "rent": "$400 a month",
         "buy": null,
         "stash": 20,
@@ -292,6 +306,62 @@
         }
       }
     ]
+  },
+  "landlordLines": {
+    "home.teddy_corwin_11": {
+      "speaker": "the Corwin's night clerk",
+      "lines": {
+        "movedIn": "Eleven-C. Two windows, one works. Welcome up in the world, Arce.",
+        "rentPaid": "Forty-five. You're the only one on eleven pays on a Friday.",
+        "rentMissed": "Rent's late, Arce. Mr. Hollis paid his, and he's eighty-one.",
+        "evicted": "Your bag's behind the desk. I'm sorry. The owners count the keys."
+      }
+    },
+    "home.teddy_floorthrough": {
+      "speaker": "Mrs. Oberholt, the landlady",
+      "lines": {
+        "movedIn": "Shoes off on the stairs, please. The tenant below is a light sleeper.",
+        "rentPaid": "Thank you, Mr. Arce. Punctual. I'd have given you an A.",
+        "rentMissed": "The first of the month comes every month, Mr. Arce. Even this one.",
+        "evicted": "I'm changing the lock Monday. Your references were very kind. Pity."
+      }
+    },
+    "home.delphine_penn_2br": {
+      "speaker": "the Penn South co-op office",
+      "lines": {
+        "movedIn": "Fourteen-F. The board says welcome. The board says no hot plates.",
+        "rentPaid": "Carrying charge received. Mrs. Lipsky says your hallway is spotless.",
+        "rentMissed": "Second notice, Miss Moore. The board meets Thursday. They talk.",
+        "evicted": "The board voted. Your share is refunded, less what you owe."
+      }
+    },
+    "home.delphine_loft": {
+      "speaker": "Mr. Fink, who owns the building",
+      "lines": {
+        "movedIn": "Freight elevator's yours after six. Don't let the club ride it drunk.",
+        "rentPaid": "Two seventy-five. You run a tighter book than the last three tenants.",
+        "rentMissed": "Miss Moore. The loft's late. The shop's not, so I know you've got it.",
+        "evicted": "I've got a sewing contractor wants the whole floor. I'm sorry, Delphine."
+      }
+    },
+    "home.nick_murray_hill": {
+      "speaker": "the managing agent, Mr. Thornbury",
+      "lines": {
+        "movedIn": "The carriage house sticks in the cold, Mr. Varelas. Lift, then pull.",
+        "rentPaid": "Received with thanks. Mrs. Varelas asked about the garden wall.",
+        "rentMissed": "A gentle reminder, Mr. Varelas. The owners are less gentle.",
+        "evicted": "The owners have instructed me to change the locks. I'm terribly sorry."
+      }
+    },
+    "home.nick_kelsey_studio": {
+      "speaker": "the Hotel Chelsea front desk",
+      "lines": {
+        "movedIn": "Top floor. The painter next door works nights. Earplugs are in the drawer.",
+        "rentPaid": "Paid in cash again. Nobody here asks, Mr. V. We just notice.",
+        "rentMissed": "The manager takes paintings for rent. You don't paint, do you?",
+        "evicted": "We had to let the room go. Your things are in the basement, mostly."
+      }
+    }
   },
   "newBrands": [
     {

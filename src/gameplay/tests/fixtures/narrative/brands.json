@@ -1,0 +1,308 @@
+{
+  "_note": "Brand registry (user decision 2 Dec 2026, docs/briefs/NAMING.md): GTA-style parodies, about 75% similar. Places keep their real names (content/landmarks.json); brands use only names from this file. 'similarity' is narrative's self-rating (target 0.7-0.8). Every parody is on the pre-ship trademark list (a lawyer reviews before release).",
+  "brands": [
+    {
+      "id": "brand.lacys",
+      "real": "Macy's",
+      "name": "Lacy's",
+      "category": "department store",
+      "similarity": 0.8,
+      "joke": "\"Lacy's · A whole city block of everything.\" The lingerie floor is the punchline.",
+      "art": "Red, bold slab-serif caps; a red lace rosette instead of the star. Rooftop letters with bulb outlines.",
+      "status": "in use"
+    },
+    {
+      "id": "brand.pan_amity",
+      "real": "Pan Am (and the Pan Am Building)",
+      "name": "Pan Amity World Airways",
+      "category": "airline",
+      "similarity": 0.75,
+      "joke": "Jet-age goodwill: 'Pan Amity: we're friendly at 30,000 feet.'",
+      "art": "Deep sky blue and white; a meridian globe with one swept wing, never a plain banded sphere.",
+      "status": "in use"
+    },
+    {
+      "id": "brand.chrysalis",
+      "real": "Chrysler (the Chrysler Building)",
+      "name": "Chrysalis",
+      "category": "carmaker / building",
+      "similarity": 0.75,
+      "joke": "A shell something beautiful hatches from. The motor company makes the 'Butterfly' sedan.",
+      "art": "Stainless Art Deco; sunburst crown; entrance letters only.",
+      "status": "in use"
+    },
+    {
+      "id": "brand.met_lifeline",
+      "real": "Metropolitan Life (MetLife)",
+      "name": "Metropolitan Lifeline",
+      "category": "insurer / building",
+      "similarity": 0.8,
+      "joke": "'Throw yourself a Lifeline. Premiums due Tuesday.'",
+      "art": "Carved classical caps over the Madison Ave entrance; the clock faces plain.",
+      "status": "in use"
+    },
+    {
+      "id": "brand.ny_lifelong",
+      "real": "New York Life",
+      "name": "New York Lifelong",
+      "category": "insurer / building",
+      "similarity": 0.8,
+      "joke": "'Coverage for the rest of your life, however long the policy says that is.'",
+      "art": "Bronze caps on grey limestone; the gold pyramid roof unchanged (architecture).",
+      "status": "in use"
+    },
+    {
+      "id": "brand.amalgamated",
+      "real": "Allied Chemical (Allied Chemical Tower)",
+      "name": "Amalgamated Chemical",
+      "category": "chemical company / building",
+      "similarity": 0.7,
+      "joke": "'Amalgamated: better living, mostly.'",
+      "art": "Plain white crown letters; the news zipper below runs the Ticker's headlines.",
+      "status": "in use"
+    },
+    {
+      "id": "brand.checkmate_cab",
+      "real": "Checker (Checker Motors cabs)",
+      "name": "Checkmate Cab",
+      "category": "taxi maker",
+      "similarity": 0.75,
+      "joke": "'Checkmate: your move, Mac.' The cab that always wins the lane.",
+      "art": "Yellow body; instead of a checkerboard band, a single black chess-knight roundel on the door. Rounded '50s-'60s boxy body (vehicles chat draws it fresh).",
+      "status": "revised (was Garrity Fareway)"
+    },
+    {
+      "id": "brand.confused_edison",
+      "real": "Consolidated Edison (Con Ed)",
+      "name": "Confused Edison",
+      "category": "power and gas utility",
+      "similarity": 0.75,
+      "joke": "'Confused Edison says an hour. Confused Edison always says an hour.' A brownout-era jab.",
+      "art": "Blue-and-white utility-truck type; a lightbulb with a question mark in it.",
+      "status": "revised (was Hudson Union)"
+    },
+    {
+      "id": "brand.kodiak_color",
+      "real": "Kodak (the Grand Central Colorama)",
+      "name": "Kodiak Color",
+      "category": "film and cameras",
+      "similarity": 0.8,
+      "joke": "'Kodiak Color: capture the city before it eats you.' A bear on the film box.",
+      "art": "Yellow-and-red film-box feel, drawn fresh: a bear's head in a circle, not the real K logo. The giant backlit Grand Central photo.",
+      "status": "revised (was Halcyon Color)"
+    },
+    {
+      "id": "brand.western_onion",
+      "real": "Western Union",
+      "name": "Western Onion",
+      "category": "telegrams and money orders",
+      "similarity": 0.8,
+      "joke": "'Western Onion: we deliver the bad news, too.' Tears optional.",
+      "art": "Black and yellow; telegram-office lettering; a small onion with lightning-bolt roots.",
+      "status": "revised (was Atlas Wire)"
+    },
+    {
+      "id": "brand.daily_ticker",
+      "real": "New York Daily News",
+      "name": "The Daily Ticker",
+      "category": "morning tabloid",
+      "similarity": 0.7,
+      "joke": "'The Daily Ticker: New York's Picture-Taking Paper.' (no longer the real slogan)",
+      "art": "Tabloid masthead in heavy grotesque; a ticker-tape strip under the name. Not the real masthead.",
+      "status": "in use (slogan revised)"
+    },
+    {
+      "id": "brand.evening_dispatch",
+      "real": "New York Post (the city's evening paper in 1974)",
+      "name": "Manhattan Evening Dispatch",
+      "category": "evening paper",
+      "similarity": 0.55,
+      "joke": "'The Dispatch: All the news by suppertime.'",
+      "art": "Narrow masthead, eagle-free: a small clock at 5 o'clock.",
+      "status": "FLAG: under 0.7. Proposed revision: 'The Evening Toast' (0.75), but it's Nora Finch's paper across many missions. Oversight to decide."
+    },
+    {
+      "id": "brand.lucky_quarter",
+      "real": "(arcade: original)",
+      "name": "Lucky Quarter Amusements",
+      "category": "arcade",
+      "similarity": null,
+      "joke": "",
+      "art": "Chasing bulbs, yellow sheet metal.",
+      "status": "original"
+    },
+    {
+      "id": "brand.ostrander",
+      "real": "(full-line Detroit maker: original)",
+      "name": "Ostrander Motor Car Co.",
+      "category": "carmaker",
+      "similarity": null,
+      "joke": "",
+      "art": "Vehicles chat registry.",
+      "status": "original"
+    },
+    {
+      "id": "brand.delacorte",
+      "real": "(luxury division: original)",
+      "name": "Delacorte",
+      "category": "carmaker",
+      "similarity": null,
+      "joke": "",
+      "art": "Vehicles chat registry.",
+      "status": "original"
+    },
+    {
+      "id": "brand.whitcomb",
+      "real": "(economy division: original)",
+      "name": "Whitcomb",
+      "category": "carmaker",
+      "similarity": null,
+      "joke": "",
+      "art": "Vehicles chat registry.",
+      "status": "original"
+    },
+    {
+      "id": "brand.cola_coma",
+      "real": "Coca-Cola",
+      "name": "Cola-Coma",
+      "category": "soda",
+      "similarity": 0.75,
+      "joke": "'Cola-Coma: the pause that never ends.'",
+      "art": "Red disc, white flowing script, drawn fresh: a sleepy eye in the O.",
+      "status": "available"
+    },
+    {
+      "id": "brand.pep_up",
+      "real": "Pepsi-Cola",
+      "name": "Pep-Up Cola",
+      "category": "soda",
+      "similarity": 0.7,
+      "joke": "'Pep-Up: for the generation that's still awake.'",
+      "art": "Red, white and blue split circle with a lightning stripe.",
+      "status": "available"
+    },
+    {
+      "id": "brand.marlbrawl",
+      "real": "Marlboro",
+      "name": "Marlbrawl",
+      "category": "cigarettes",
+      "similarity": 0.75,
+      "joke": "'Come to where the fighting is.' A cowboy with a black eye.",
+      "art": "Red chevron 'roof' pack feel, drawn fresh with a lasso.",
+      "status": "available"
+    },
+    {
+      "id": "brand.ghoul",
+      "real": "Kool",
+      "name": "Ghoul Menthols",
+      "category": "cigarettes",
+      "similarity": 0.7,
+      "joke": "'Come up to Ghoul.' The ad shows a pale man smiling.",
+      "art": "Green and white, a penguin replaced by a crow.",
+      "status": "available"
+    },
+    {
+      "id": "brand.shafter",
+      "real": "Schaefer beer",
+      "name": "Shafter Beer",
+      "category": "beer",
+      "similarity": 0.8,
+      "joke": "'The one beer to have when you're having more than one. Then another.'",
+      "art": "Gold and red label; a stein instead of the real seal.",
+      "status": "available"
+    },
+    {
+      "id": "brand.rhinegilt",
+      "real": "Rheingold",
+      "name": "Rhinegilt Extra Dry",
+      "category": "beer",
+      "similarity": 0.75,
+      "joke": "'Rhinegilt: my beer is extra dry, my landlord is extra wet.' (Miss Rhinegilt contest posters)",
+      "art": "Gold script on white, a river line underneath.",
+      "status": "available"
+    },
+    {
+      "id": "brand.nadines",
+      "real": "Nathan's Famous",
+      "name": "Nadine's Infamous",
+      "category": "hot dogs (Coney Island chain)",
+      "similarity": 0.75,
+      "joke": "'Nadine's Infamous: the frank they talk about.'",
+      "art": "Green and yellow sign, drawn fresh.",
+      "status": "available"
+    },
+    {
+      "id": "brand.hoarder_hart",
+      "real": "Horn & Hardart",
+      "name": "Hoarder & Hart Automat",
+      "category": "automat chain",
+      "similarity": 0.8,
+      "joke": "'Hoarder & Hart: nickels in, pie out, no questions.'",
+      "art": "Art Deco chrome; a coin-slot window wall.",
+      "status": "available"
+    },
+    {
+      "id": "brand.chock_nerves",
+      "real": "Chock full o'Nuts",
+      "name": "Chock Full o' Nerves",
+      "category": "coffee shop chain",
+      "similarity": 0.8,
+      "joke": "'The heavenly coffee for jumpy people.'",
+      "art": "Black and yellow, the city-skyline can feel drawn fresh.",
+      "status": "available"
+    },
+    {
+      "id": "brand.ny_tomes",
+      "real": "The New York Times",
+      "name": "The New York Tomes",
+      "category": "newspaper",
+      "similarity": 0.8,
+      "joke": "'All the news that's fit to lift.' (it's heavy)",
+      "art": "Blackletter masthead feel, a fresh face.",
+      "status": "available"
+    },
+    {
+      "id": "brand.gambles",
+      "real": "Gimbels",
+      "name": "Gambles",
+      "category": "department store",
+      "similarity": 0.75,
+      "joke": "'Does Lacy's tell Gambles? Gambles tells everybody.'",
+      "art": "Blue serif caps, a striped awning.",
+      "status": "available"
+    },
+    {
+      "id": "brand.chaste_manhattan",
+      "real": "Chase Manhattan Bank",
+      "name": "Chaste Manhattan Bank",
+      "category": "bank",
+      "similarity": 0.8,
+      "joke": "'You have a friend at Chaste. A very proper friend.'",
+      "art": "Octagon-free: a buttoned collar emblem.",
+      "status": "available"
+    },
+    {
+      "id": "brand.moribund",
+      "real": "Mobil",
+      "name": "Moribund Oil",
+      "category": "gasoline",
+      "similarity": 0.7,
+      "joke": "'Moribund: the gas crisis has never looked better.' (1973-74 shortages)",
+      "art": "Red Pegasus replaced by a tired horse; blue and red.",
+      "status": "available"
+    },
+    {
+      "id": "brand.ex_oh",
+      "real": "Esso / Exxon (renamed 1972)",
+      "name": "Ex-Oh Gas",
+      "category": "gasoline",
+      "similarity": 0.7,
+      "joke": "'Ex-Oh: we changed our name, not our prices.'",
+      "art": "Oval sign, fresh type.",
+      "status": "available"
+    }
+  ],
+  "flagged": [
+    "brand.evening_dispatch"
+  ]
+}

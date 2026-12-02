@@ -73,7 +73,7 @@ import { allowed as moveAllowed, locomotion as moveLocomotion, landing, bargeCha
 import { Economy, POOL_RATING } from './economy';
 import { Closet, type GoodsRecord } from './items/clothing';
 import { Brands, receipt } from './data/brands';
-import { loadLuxury, periodCost, periodDays, EVICT_AFTER, type HomeDef, type LuxGood, type Tenancy } from './economy/luxury';
+import { loadLuxury, periodCost, periodDays, EVICT_AFTER, type HomeDef, type LandlordLines, type LuxGood, type Tenancy } from './economy/luxury';
 import { PERMIT_FLAG } from './data/narrativeAdapter';
 import { Arcade } from './arcade';
 import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
@@ -233,6 +233,7 @@ export class Gameplay {
     this.closet = new Closet([...this.reg.garments.values()]);
     this.closet.seedDefaults();
     for (const c of ((opts.content as any).clothing ?? []) as { shop: string; sells: string[] }[]) this.closet.addShopStrings(c.shop, c.sells);
+    this.pendingContent = { luxury: (opts.content as any).luxury, brands: (opts.content as any).brands };
     this.shops.flag = (f) => this.flags.has(f);
     this.wardrobe = new Wardrobe(this.reg, this.inv);
     this.phones = new Phones(this.inv);
@@ -260,6 +261,7 @@ export class Gameplay {
     this.policeSys.gameMinutes = () => this.clock.clock.day * 1440 + this.clock.clock.minutes;
     this.policeSys.priorsOf = (perp, pct) => (perp === this.player?.id ? this.outcomes.priors(this.player.lead, pct) : 0);
     this.wire();
+    this.loadPendingContent();
   }
 
   // ------------------------------------------------------------------ contract: events
@@ -548,6 +550,13 @@ export class Gameplay {
   // ------------------------------------------------------------------ luxury goods and the home ladder (narrative content/luxury.json)
   readonly luxGoods = new Map<string, LuxGood>();
   readonly homes = new Map<string, HomeDef>();
+  /** each home's landlord and their lines on the rent notices (narrative) */
+  readonly landlord = new Map<string, LandlordLines>();
+  /** the landlord says his piece on a rent notice: a desk or phone bark with narrative's line */
+  private landlordSays(home: string, context: 'movedIn' | 'rentPaid' | 'rentMissed' | 'evicted', lead: string) {
+    const l = this.landlord.get(home); const text = l?.lines[context]; if (!l || !text) return;
+    this.emit('bark', { id: `landlord:${home}`, bark: 'landlord', context, speaker: l.speaker, text, lead, phone: context !== 'movedIn' });
+  }
   /** lead -> owned luxury good ids (non-outfit; outfit goods are clothing pieces) */
   private readonly luxOwned = new Map<string, Set<string>>();
   /** lead -> where they live, how, and the rent ledger */
@@ -557,6 +566,9 @@ export class Gameplay {
     (req.missionsDone ?? []).every((m) => this.flags.has(`done:${m}`) || this.flags.has(m)) && (req.act === undefined || this.flags.has(`act.${req.act}`)) && (req.flags ?? []).every((f) => this.flags.has(f));
   // ------------------------------------------------------------------ brands (NAMING.md: parodies from narrative's content/brands.json)
   readonly brands = new Brands();
+  private pendingContent: { luxury?: unknown; brands?: unknown } | null = null;
+  /** narrative's luxury.json and brands.json, when the content path carried them (loaded once the registry is up) */
+  private loadPendingContent() { const c = this.pendingContent; this.pendingContent = null; if (c?.luxury) this.loadLuxury(c.luxury); if (c?.brands) this.loadBrands(c.brands); }
   /** Load narrative's brands table: shops, items, weapons and sellers named by it take the parody name. Returns warnings. */
   loadBrands(json: unknown) {
     const w: string[] = []; this.brands.load(json, (m) => w.push(m));
@@ -574,7 +586,8 @@ export class Gameplay {
   }
   private luxSellerName(shop: string) { for (const g of this.luxGoods.values()) if (g.sellerId === shop) return g.seller.split(/[,(]/)[0].trim(); return null; }
   loadLuxury(json: unknown) {
-    const w: string[] = []; const { goods, homes } = loadLuxury(json, (m) => w.push(m));
+    const w: string[] = []; const { goods, homes, landlord } = loadLuxury(json, (m) => w.push(m));
+    for (const [h, l] of Object.entries(landlord)) this.landlord.set(h, l);
     for (const g of goods) {
       this.luxGoods.set(g.id, g);
       if (g.slot === 'outfit') this.closet.addGoods([{ id: g.id, name: g.name, noun: g.noun ?? g.name, price: g.price, tier: g.tier as never, colours: g.colours, shops: [g.sellerId], leads: g.leads, days: g.days }]);
@@ -592,10 +605,11 @@ export class Gameplay {
     const p = this.player, g = this.luxGoods.get(id); if (!p || !g) return 'unknown';
     if (g.slot === 'outfit') { const r = this.buyPiece(g.sellerId, id, colour ?? g.colours?.[0] ?? this.closet.pieces.get(id)?.colours[0] ?? ''); if (r === 'owned' || r === 'ordered') this.flags.add(`${id}.${p.lead}`); return r; }
     if (g.leads?.length && !g.leads.includes(p.lead)) return 'doesnt_fit';
-    if (this.ownsLux(id)) return 'owned_already';
+    if (g.requires && !this.flags.has(g.requires)) return 'not_here';
+    if (this.ownsLux(id) || (g.giftOf && this.ownsLux(g.giftOf)) || [...this.luxGoods.values()].some((o) => o.giftOf === id && this.ownsLux(o.id))) return 'owned_already';
     if (!this.inv.spend(p.lead, g.price, 'luxury')) return 'no_money';
     const s = this.luxOwned.get(p.lead) ?? new Set(); s.add(id); this.luxOwned.set(p.lead, s);
-    this.flags.add(`${id}.${p.lead}`);
+    this.flags.add(`${id}.${p.lead}`); if (g.giftOf) this.flags.add(`${g.giftOf}.${p.lead}`); // the same gift, whichever counter it came from
     this.emit('notice', { kind: 'luxuryBought', id, slot: g.slot, cents: g.price });
     this.emitReceipt(g.sellerId, [{ name: this.displayName(id, g.name), qty: 1, cents: g.price }]);
     return 'owned';
@@ -621,7 +635,7 @@ export class Gameplay {
     if (!this.inv.spend(p.lead, first, how === 'buy' ? 'home purchase' : 'rent')) { if (!(this.inv.withdraw(p.lead, Math.max(0, first - this.inv.ensure(p.lead).money)) && this.inv.spend(p.lead, first, how === 'buy' ? 'home purchase' : 'rent'))) return 'no_money'; }
     t.paidThrough = this.clock.clock.day + periodDays(h);
     this.tenancy.set(p.lead, t); this.inv.stashCap.set(p.lead, h.stash);
-    this.emit('notice', { kind: 'movedIn', home: h.id, how, cents: first });
+    this.emit('notice', { kind: 'movedIn', home: h.id, how, cents: first }); this.landlordSays(h.id, 'movedIn', p.lead);
     return 'moved';
   }
   /** Rent comes due at the start of each period: cash, then savings. Two missed periods and the landlord changes the lock. */
@@ -634,9 +648,10 @@ export class Gameplay {
         const l = this.inv.ensure(lead), short = Math.max(0, cost - l.money);
         const paid = (short === 0 || this.inv.withdraw(lead, short)) && this.inv.spend(lead, cost, 'rent');
         t.paidThrough += periodDays(h);
-        if (paid) { t.missed = 0; this.emit('notice', { kind: 'rentPaid', lead, home: h.id, cents: cost }); continue; }
-        t.missed++; this.emit('notice', { kind: 'rentMissed', lead, home: h.id, missed: t.missed });
-        if (t.missed >= EVICT_AFTER) { this.tenancy.delete(lead); this.inv.stashCap.delete(lead); this.emit('notice', { kind: 'evicted', lead, home: h.id }); break; }
+        if (paid) { t.missed = 0; this.emit('notice', { kind: 'rentPaid', lead, home: h.id, cents: cost }); this.landlordSays(h.id, 'rentPaid', lead); continue; }
+        t.missed++;
+        if (t.missed >= EVICT_AFTER) { this.tenancy.delete(lead); this.inv.stashCap.delete(lead); this.emit('notice', { kind: 'evicted', lead, home: h.id }); this.landlordSays(h.id, 'evicted', lead); break; }
+        this.emit('notice', { kind: 'rentMissed', lead, home: h.id, missed: t.missed }); this.landlordSays(h.id, 'rentMissed', lead);
       }
     }
   }

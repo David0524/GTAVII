@@ -9,7 +9,9 @@ import { DEFAULT_CONTENT, WEAPONS } from './defaults';
 import type { GunTier } from '../items/guns';
 
 type Json = Record<string, any>;
-export interface NarrativeFiles { ammo?: Json; consumables?: Json; keys?: Json; evidence?: Json; weapons?: Json; shops?: Json; precincts?: Json }
+export interface NarrativeFiles { ammo?: Json; consumables?: Json; keys?: Json; evidence?: Json; weapons?: Json; shops?: Json; precincts?: Json;
+  /** content/luxury.json and content/brands.json: carried through as they are, the facade loads them */
+  luxury?: unknown; brands?: unknown }
 
 const cents = (d: unknown) => (typeof d === 'number' ? Math.round(d * 100) : 0);
 const base = (id: string) => WEAPONS.find((w) => w.id === id)!;
@@ -125,6 +127,7 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
     precincts: precincts.length ? precincts : DEFAULT_CONTENT.precincts,
     leads: DEFAULT_CONTENT.leads,
     clothing,
+    luxury: f.luxury, brands: f.brands,
   };
   // leads' start items must exist: swap placeholders for narrative equivalents
   const swap: Record<string, string> = { 'item.service': 'item.revolver_service', 'item.snub': 'item.mercer_38_pocketbook', 'item.knife': 'item.straight_razor', 'item.bandage': 'item.first_aid' };

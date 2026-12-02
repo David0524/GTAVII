@@ -10,7 +10,15 @@
  *    price. Rent is charged when each period starts, from cash, then savings; two missed periods and you're out.
  */
 export type LuxSlot = 'outfit' | 'accessory' | 'home' | 'tool' | 'gift' | 'experience';
-export interface LuxGood { id: string; name: string; price: number; seller: string; sellerId: string; slot: LuxSlot; tier?: string; days?: number; colours?: string[]; leads?: string[]; hook: string; noun?: string }
+export interface LuxGood { id: string; name: string; price: number; seller: string; sellerId: string; slot: LuxSlot; tier?: string; days?: number; colours?: string[]; leads?: string[]; hook: string; noun?: string;
+  /** the same gift as another good (the fur, wholesale from Nick): owning either counts as both */
+  giftOf?: string;
+  /** a flag the lead needs before the seller deals (the wholesale fur: met:char.nick_varelas) */
+  requires?: string }
+/** a landlord's lines per notice (narrative luxury.json landlordLines) */
+export interface LandlordLines { speaker: string; lines: Partial<Record<'movedIn' | 'rentPaid' | 'rentMissed' | 'evicted', string>> }
+/** narrative's gate for the wholesale fur: the lead knows Nick */
+export const WHOLESALE_GATE: Record<string, string> = { 'lux.fur_partner_wholesale': 'met:char.nick_varelas' };
 export interface Money { cents: number; per: 'week' | 'month' | null }
 export interface HomeDef {
   id: string; lead: string; step: number; name: string; address: string;
@@ -30,14 +38,14 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(
 export const sellerId = (seller: string) => `shop.lux.${slug(seller.split(/[,(]/)[0]).slice(0, 40)}`;
 const NOUNS = ['overcoat', 'raincoat', 'coat', 'suit', 'shoes', 'boots', 'hat', 'panama', 'jacket'];
 
-export function loadLuxury(json: any, warn: (m: string) => void = () => {}): { goods: LuxGood[]; homes: HomeDef[] } {
+export function loadLuxury(json: any, warn: (m: string) => void = () => {}): { goods: LuxGood[]; homes: HomeDef[]; landlord: Record<string, LandlordLines> } {
   const goods: LuxGood[] = [];
   for (const g of json?.goods ?? []) {
     const price = parseMoney(g.price)?.cents;
     if (!g.id || !price || !g.slot) { warn(`luxury ${g.id}: missing id, price or slot`); continue; }
     const lower = String(g.name).toLowerCase();
     const noun = g.slot === 'outfit' ? (NOUNS.find((n) => lower.includes(n)) ?? undefined) : undefined;
-    goods.push({ id: g.id, name: g.name, price, seller: g.seller ?? '', sellerId: sellerId(g.seller ?? g.id), slot: g.slot, tier: g.tier, days: g.days, colours: g.colours, leads: g.leads, hook: g.hook ?? '', noun: noun === 'panama' ? 'hat' : noun === 'coat' ? 'overcoat' : noun });
+    goods.push({ id: g.id, name: g.name, price, seller: g.seller ?? '', sellerId: sellerId(g.seller ?? g.id), slot: g.slot, tier: g.tier, days: g.days, colours: g.colours, leads: g.leads, hook: g.hook ?? '', noun: noun === 'panama' ? 'hat' : noun === 'coat' ? 'overcoat' : noun, giftOf: g.giftOf, requires: g.requires ?? WHOLESALE_GATE[g.id] });
   }
   const homes: HomeDef[] = [];
   for (const [lead, list] of Object.entries(json?.homes ?? {}) as [string, any[]][]) for (const h of list) {
@@ -45,7 +53,7 @@ export function loadLuxury(json: any, warn: (m: string) => void = () => {}): { g
     homes.push({ id: h.id, lead, step: h.step ?? 1, name: h.name, address: h.address ?? '', rent: parseMoney(h.rent), buy: parseMoney(h.buy)?.cents ?? null,
       stash: h.stash ?? 10, garage: g?.cents ?? null, garageIncluded: typeof h.garage === 'string' && !g, requires: h.requires ?? {} });
   }
-  return { goods, homes };
+  return { goods, homes, landlord: (json?.landlordLines ?? {}) as Record<string, LandlordLines> };
 }
 
 export interface Tenancy { home: string; how: 'rent' | 'buy'; garage: boolean; since: number; paidThrough: number; missed: number }

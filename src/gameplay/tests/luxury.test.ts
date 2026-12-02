@@ -9,9 +9,9 @@ const LUX = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures/
 const T = 'char.teddy_arce', N = 'char.nick_varelas', D = 'char.delphine_moore';
 const lux = (lead = T) => { const r = rig(lead); assert.deepEqual(r.g.loadLuxury(LUX), [], 'loads clean'); r.g.inv.ensure(lead).money = 500000; return r; };
 
-test("narrative's luxury file: 18 goods priced in dollars, homes per lead with rent periods, equity and garages", () => {
+test("narrative's luxury file: 19 goods priced in dollars, homes per lead with rent periods, equity and garages", () => {
   const { goods, homes } = loadLuxury(LUX);
-  assert.equal(goods.length, 18);
+  assert.equal(goods.length, 19);
   assert.equal(goods.find((g) => g.id === 'lux.suit_abramowitz')!.price, 42000);
   assert.deepEqual(parseMoney('$45 a week'), { cents: 4500, per: 'week' });
   assert.deepEqual(parseMoney('$2,100 equity share'), { cents: 210000, per: null });
@@ -79,4 +79,27 @@ test('the home ladder: open by the story, rent up front then each period, a stas
   const s = JSON.parse(JSON.stringify(d.g.serialize())); const e = lux(D); e.g.deserialize(s);
   assert.equal(e.g.tenancy.get(D)!.home, 'home.delphine_penn_2br');
   void N;
+});
+
+test("the fur: retail from Kallis or wholesale from Nick once you know him; either is the same gift for narrative", () => {
+  const r = lux();
+  assert.equal(r.g.buyLuxury('lux.fur_partner_wholesale'), 'not_here', 'not before meeting Nick');
+  r.g.setFlags(['met:char.nick_varelas']);
+  const m = r.g.inv.ensure(T).money;
+  assert.equal(r.g.buyLuxury('lux.fur_partner_wholesale'), 'owned');
+  assert.equal(m - r.g.inv.ensure(T).money, 90000);
+  assert.ok((r.g as any).flags.has(`lux.fur_partner.${T}`), 'counts as the gift narrative reads');
+  assert.equal(r.g.buyLuxury('lux.fur_partner'), 'owned_already', 'one fur is the gift');
+  assert.equal(lux(N).g.buyLuxury('lux.fur_partner_wholesale'), 'doesnt_fit', "Nick doesn't buy from his own vault");
+});
+
+test('the landlord speaks on the rent notices: moving in, rent paid, rent missed, the lock changed', () => {
+  const r = lux(); r.g.setFlags(['done:mission.rewiring']);
+  const barks: any[] = []; r.g.on('bark', (e) => { if (e.bark === 'landlord') barks.push(e); });
+  r.g.moveIn('home.teddy_corwin_11');
+  r.g.passTime(7 * 24 + 1, 'wait');
+  r.g.inv.ensure(T).money = 0; r.g.inv.ensure(T).savings = 0;
+  r.g.passTime(14 * 24, 'wait');
+  assert.deepEqual(barks.map((b) => b.context), ['movedIn', 'rentPaid', 'rentMissed', 'evicted']);
+  assert.ok(barks.every((b) => b.speaker && b.text && b.text.length <= 90));
 });

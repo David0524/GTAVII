@@ -237,3 +237,6 @@ The free-roam economy is wired to the gameplay wallet and the crime system, but 
 | Wardrobe at home | `wearLook(choice, {atHome: true})` from owned pieces; whole outfits as before (`changeOutfit`) |
 | Gun dealer | `shops.buy(lead, shop, item)` → reason `'no_permit'` without one; `applyForPermit()`; `permitStatus()` → `{status: none \| pending \| held \| refused, day?}` |
 | Garage | `carModsView(car)` → jobs with `installed`; `installMod(car, mod)`; `carEffects(car)` (engine: apply to the vehicle model); body shop `respray(car, colour, tier)` |
+
+## From gameplay: 19. Pass narrative's luxury.json and brands.json through to the adapter
+`adaptNarrative(files)` now takes `luxury` (content/luxury.json) and `brands` (content/brands.json) alongside ammo, weapons and shops. The `Gameplay` constructor loads both: the luxury goods, the home ladder and landlord lines, and the brand parodies for shop, item and seller names and receipts. Please add the two files to the narrative content loader that feeds `GameplayGlue`. Until then, the game shows gameplay's placeholder names and has no luxury catalogue.
