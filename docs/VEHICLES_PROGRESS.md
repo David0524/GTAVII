@@ -415,6 +415,143 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
 - **Serving hatches:** lit painted interiors (decals `hatchIce` / `hatchCoffee`): a warm back wall
   with a recess, a bare bulb, shelves of stock, the urn or soft-serve machine and a price card.
   Always lit; 3D goods stay on the counter.
+- **Wear follow-ups (oversight review):**
+  - **Cargo boxes and step-van bodies:**
+    - Vertical rain streaks, strongest near the top and fading down.
+    - Soot and diesel film along the top edge, and grimy corner posts.
+    - Box bounds are per-car uniforms. Cars get only faint streaks.
+  - **Fade varies by panel:** roof and hood weight 0.88 against 0.12 for upright panels, plus a
+    low-frequency term so neighbouring panels differ.
+  - **Traffic proxies:** a per-instance `instWear` (dirt, rust, age) from the same seeded variant
+    tints the instanced paint: grime darkens and warms the lower body, rust browns the rocker band
+    and fade lightens the tops. Distant cars now match the near ones.
+  - **Collision scuffs accumulate:**
+    - Every side or end contact (impulse above 0.035 m/s per step, at most one mark per 0.1 s)
+      lays 1 to 3 streaks along the sliding direction, stretched by speed.
+    - The panel comes from the contact normal, so a corner rubbing a wall marks the side.
+      Streaks are kept off the wheel openings and the rounded ends.
+    - A 3.6 s scrape along the crash wall leaves 17 streaks. The ring buffer holds 64 until
+      `repair()`.
+- **Garage mod slots** (`src/vehicles/mods.ts`; gameplay economy). 12 slots, one mod each, priced in 1974
+  dollars ($50 to $1,200 brackets).
+  - **Performance mods:**
+
+    | Mod | Effect |
+    |---|---|
+    | Rebuilt V8 | +18% torque, +5% redline, engine wear reset |
+    | Police engine | +30% torque, +10% redline |
+    | Four-barrel carb | +12% torque |
+    | Heavy-duty suspension | springs +20%, shocks +40%, sway bar +80% |
+    | Police brakes | +30% braking force |
+    | Radial tyres | +10% grip |
+
+  - **Cosmetic and utility mods:** tinted glass (darker side and rear glass), hidden compartment
+    (`vehicle.stash`), CB radio (whip antenna), vinyl roof, slotted mag wheels (new generic wheel
+    style `mag`, slightly quicker response), whitewall swap, and plate swap (new seeded plate).
+  - **API:**
+    - `installMod(id)` puts a mod in its slot, replacing whatever was there; `removeMod(slot)` takes it out.
+    - `description()` returns what a witness reports: model, colour words, mismatched panel, vinyl
+      roof, wheels, whitewalls, tint, CB, plate and damage. Each cosmetic mod or a plate swap changes a field.
+    - Geometry mods (roof, wheels, whitewalls) show when the car is rebuilt from its save:
+      `factory.restore` applies `moddedVariant`.
+  - **Measured (bancroft #5):**
+
+    | | Stock | Fully modded |
+    |---|---|---|
+    | 0–60 mph | 12.5 s | 10.1 s |
+    | 60–0 mph | 55.4 m | 50.2 m |
+
+    Shot: `mods.jpg`.
+- **Handling pass and bench** (`tools/bench/handling.ts`: headless Rapier with `VehiclePhysics`, no rendering, all 18
+  models in about 5 s; `tests/vehicles_handling.test.ts` guards one model per class). Classes and 1974 target ranges
+  are in `src/vehicles/handlingClasses.ts`. Results are in `docs/vehicles_handling_bench.json`; shot: `handling_roll.jpg`
+  (rear view, steady 40 m circle at about 0.45 g).
+  - **Fixes:**
+    - Trucks were too stiff in roll (about 4°/g), so the truck default anti-roll went from 0.4 to 0.2.
+    - Box trucks and vans now roll 5 to 8°/g; the bus rolls 4.7°/g.
+    - Bench bug: holding a firm brake at a standstill selects reverse (by design). The bench settles on the handbrake instead.
+  - **Classes:**
+    - Land yacht: soft (9.7°/g roll, 4° brake dive), 0.68 g, with a 14% yaw overshoot on the Bancroft (float).
+    - Fleet cab: 6°/g roll.
+    - Police package: 3.6°/g roll, 0.76 g, 0–60 in 10.1 s.
+    - Compact: slow (13.9 s to 60) but light.
+    - Vans and heavy trucks: 0.5–0.65 g and never reach 60 mph in a quarter mile.
+  - **vs GTA V:** GTA V's cars grip about 1 g and do 0–60 in roughly 6–9 s. Ours are deliberately period-soft and slow
+    (brief: "soft 1970s handling"). The weight transfer (roll, dive, squat) is physical and reads on screen like GTA V's
+    exaggerated body motion.
+
+| Model | Class | 0–60 mph (s) | ¼ mile | 60–0 (m) | Dive / squat (°) | Skidpad (g) | Roll (°/g) | Yaw 90% (s) / overshoot |
+|---|---|---|---|---|---|---|---|---|
+| bancroft | landYacht | 11.8 | 18.7 s @ 75 mph | 55.4 | 4 / 1.9 | 0.68 | 9.7 | 0.28 / 14% |
+| bancroft_patrol | policePackage | 10.1 | 17.8 s @ 79 mph | 53.5 | 2.4 / 0.9 | 0.76 | 3.6 | 0.44 / 2% |
+| bancroft_cab | fleetSedan | 12 | 18.8 s @ 75 mph | 55.1 | 2.8 / 0.8 | 0.71 | 6.1 | 0.42 / 1% |
+| tiverton | landYacht | 11.2 | 18.5 s @ 77 mph | 55.5 | 4 / 2.1 | 0.67 | 9.6 | 0.38 / 4% |
+| ferris | compact | 13.9 | 19.9 s @ 64 mph | 55 | 2.6 / 1.1 | 0.71 | 5.8 | 0.34 / 2% |
+| homestead | landYacht | 12.7 | 19.2 s @ 73 mph | 55 | 3.9 / 2.1 | 0.69 | 9.6 | 0.33 / 5% |
+| fareway | fleetSedan | 12.6 | 19.1 s @ 73 mph | 55 | 2.6 / 0.9 | 0.7 | 6.3 | 0.39 / 2% |
+| ct40 | heavy | — | 29.1 s @ 44 mph | 48.3 | 0.4 / 0.3 | 0.5 | 4.7 | 0.55 / 2% |
+| b60 | van | 33.6 | 23.2 s @ 54 mph | 56.9 | 0.9 / 0.5 | 0.62 | 5 | 0.51 / 0% |
+| walkin | van | 31.5 | 22.3 s @ 57 mph | 52.7 | 1.6 / 0.9 | 0.63 | 5.6 | 0.38 / 1% |
+| b80 | heavy | — | 26.2 s @ 47 mph | 56.1 | 1.2 / 1 | 0.56 | 5.9 | 0.57 / 0% |
+| medic | van | 26.1 | 21.9 s @ 58 mph | 53.4 | 2.4 / 1.4 | 0.6 | 7.9 | 0.37 / 1% |
+| pumper | heavy | — | 26.1 s @ 48 mph | 60 | 1 / 0.7 | 0.57 | 5.4 | 0.49 / 0% |
+| ladder | heavy | — | 27.5 s @ 45 mph | 58 | 0.7 / 0.5 | 0.54 | 5.8 | 0.52 / 1% |
+| courier | van | 31.3 | 22.2 s @ 56 mph | 60.8 | 2.6 / 1.5 | 0.62 | 6.9 | 0.32 / 1% |
+| scoop | van | — | 23.6 s @ 54 mph | 53.7 | 2.3 / 1.2 | 0.58 | 7 | 0.39 / 1% |
+| van_coffee | van | — | 22.7 s @ 55 mph | 57 | 2.7 / 1.6 | 0.6 | 7.1 | 0.37 / 2% |
+| stakebed | van | 23.6 | 21.8 s @ 59 mph | 56.3 | 1 / 0.5 | 0.65 | 5 | 0.49 / 0% |
+- **Handling presets (user: GTA feel on a phone):**
+  - `arcade` is the default. It scales grip (tyres and brakes) and torque per class; springs, dampers and anti-roll
+    are untouched, so the float, lean and dive stay.
+  - `authentic` keeps the period numbers.
+  - API (exported for gameplay's tuning panel): `setHandlingPreset('arcade' | 'authentic')`,
+    `setClassScale(class, { grip, torque })`, `classScales()`. Cars retune on their next step.
+  - Arcade results (`docs/vehicles_handling_bench_arcade.json`):
+
+    | Class | 0–60 | Skidpad |
+    |---|---|---|
+    | Land yacht | 8.0–8.2 s | 0.80–0.82 g |
+    | Cab | 7.7–8 s | 0.83 g |
+    | Police | about 7 s | 0.92 g |
+    | Compact | about 9 s | 0.82 g |
+    | Trucks | 12–31 s | 0.62–0.75 g |
+
+    Land yachts still lean more than twice as much as the police car (9.7 against 3.7°/g). Tests cover both presets.
+
+    | Model | 0–60 mph (s) | ¼ mile | 60–0 (m) | Skidpad (g) | Roll (°/g) |
+    |---|---|---|---|---|---|
+    | bancroft | 8 | 16.4 s @ 86 mph | 47.2 | 0.81 | 9.7 |
+    | bancroft_patrol | 7.4 | 15.7 s @ 96 mph | 44.4 | 0.92 | 3.7 |
+    | bancroft_cab | 8 | 16.3 s @ 89 mph | 46.3 | 0.83 | 6.1 |
+    | tiverton | 8.2 | 16.5 s @ 88 mph | 47.2 | 0.8 | 9.7 |
+    | ferris | 8.9 | 17.3 s @ 82 mph | 47.1 | 0.82 | 5.9 |
+    | homestead | 8 | 16.4 s @ 85 mph | 46.9 | 0.82 | 9.7 |
+    | fareway | 7.7 | 16.2 s @ 88 mph | 46.1 | 0.83 | 6.4 |
+    | ct40 | — | 24.6 s @ 52 mph | 45.9 | 0.65 | 4.6 |
+    | b60 | 15 | 19.7 s @ 66 mph | 51.3 | 0.72 | 5.1 |
+    | walkin | 12.6 | 18.7 s @ 68 mph | 47.8 | 0.75 | 5.7 |
+    | b80 | 28.1 | 22.7 s @ 56 mph | 58.2 | 0.64 | 5.9 |
+    | medic | 11.6 | 18.4 s @ 70 mph | 49.2 | 0.73 | 7.9 |
+    | pumper | 25.4 | 22.4 s @ 57 mph | 57.6 | 0.65 | 5.4 |
+    | ladder | 31.6 | 23.6 s @ 54 mph | 62.9 | 0.62 | 5.8 |
+    | courier | 12.4 | 18.7 s @ 69 mph | 54.3 | 0.75 | 6.9 |
+    | scoop | 15.6 | 19.7 s @ 64 mph | 50.4 | 0.7 | 7.1 |
+    | van_coffee | 13.5 | 19 s @ 67 mph | 52.6 | 0.72 | 7.1 |
+    | stakebed | 11.9 | 18.6 s @ 70 mph | 50.8 | 0.72 | 5.1 |
+- **Re-badge from brands.json** (`src/vehicles/brands.ts` reads `content/brands.json`, with a fallback copy of the entries we use):
+  - **Cabs:** Checkmate Cab. A black chess-knight roundel (original drawing) on both front doors and no checkerboard
+    band. The Fareway is now the Checkmate Gambit.
+  - **Makers:** trucks and the bus are badged Ostrander.
+  - **Fleet liveries** are drawn only from brands.json:
+    - With bespoke art: Mercy's (red slab caps and an eight-point starburst), Confused Edison (a blue lightbulb with
+      a question mark), The Daily Ticker, Cola-Coma and Shafter Beer.
+    - With generic lettering: Seventh Avenue Carriers' Association, Moretti & Sons, Zissis Cold Storage, Kaplowitz
+      Hangers, Pinsky Bros., Dorfman Dye Works, Komodo Color and Western Reunion.
+    - Taglines are original.
+  - **New gas tanker** `tanker` (proposed class `tanker`): an elliptical barrel with domed heads, catwalk, rails,
+    manhole lids, ladder and hose boxes. Moribund Oil (a tired, wingless horse) or Ex-Oh Gas (oval sign) by seed.
+  - **Still outside brands.json:** the Calder motorcycles and Wexford bicycles. Narrative has been asked to register
+    names for them.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

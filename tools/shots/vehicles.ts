@@ -482,6 +482,91 @@ async function main() {
       console.log('doors', report.doors);
     }
 
+    // ------------------------------------------------------------------ static car on a garage lift (interiors: Dukes' garage)
+    if (only.has('lift')) {
+      await open(page, 'mode=drive&quality=high');
+      const ls: Buffer[] = [], ll: string[] = [];
+      await page.evaluate(() => {
+        const V = window.__VEH;
+        V.setModel('bancroft', 0, { x: -60, z: 120, yaw: 0 });
+        const p = { x: 30, y: 1.65, z: -60, yaw: 0.5 };
+        V.liftCar = V.factory.createStaticCar(V.scene, 'tiverton', p, { variant: 4, wheels: 'hanging', hoodOpen: 0.9, dirt: 0.85 });
+        V.liftCar2 = V.factory.createStaticCar(V.scene, 'bancroft', { x: 36, y: 1.65, z: -60, yaw: 0.5 }, { variant: 9, wheels: 'off', hoodOpen: 0 });
+      });
+      await page.evaluate(() => window.__VEH.setCamera(27, 2.2, -54.5, 31.5, 1.7, -60, 46)); ls.push(await snap(page)); ll.push('static Tiverton on a lift: wheels hanging at full droop, hood up, dirty (body underside at 1.65 m)');
+      await page.evaluate(() => window.__VEH.setCamera(36.5, 0.6, -55.5, 36, 1.5, -60, 50)); ls.push(await snap(page)); ll.push('wheels off: bare brake drums, seen from below');
+      await sheet(page, ls, 2, 640, 400, 'static_lift.jpg', ll);
+    }
+
+    // ------------------------------------------------------------------ handling: body roll in a steady turn, by class
+    if (only.has('handling')) {
+      await open(page, 'mode=drive&quality=high');
+      const hs: Buffer[] = [], hl: string[] = [];
+      for (const [id, label] of [['bancroft', 'land yacht'], ['bancroft_patrol', 'police package'], ['b60', 'box truck'], ['bancroft_cab', 'fleet cab']] as const) {
+        const r = await page.evaluate((id) => {
+          const V = window.__VEH;
+          V.setModel(id, 2, { x: 200, z: 260, yaw: 0 }); V.player.setLights({ head: false }); // open asphalt beyond the blocks
+          V.setAuto({ throttle: 0.8, brake: 0, steer: 0, handbrake: false });
+          let t = 0; while (t < 20 && Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z) < 14) { V.simulate(0.1); t += 0.1; }
+          // steer for a 40 m circle (left, into the open lot): about 0.5 g at 14 m/s
+          const spec = V.player.asset.spec, sp0 = Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z);
+          const steer = -Math.atan(spec.wheelbase / 40) / spec.physics.maxSteer * (1 + sp0 / 22);
+          for (let k = 0; k < 30; k++) { const v = Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z); V.setAuto({ throttle: Math.max(0, Math.min(1, (14 - v) * 0.5 + 0.3)), brake: 0, steer, handbrake: false }); V.simulate(0.1); }
+          const q = V.player.body.rotation(), v = V.player.body.linvel(), w = V.player.body.angvel();
+          const roll = Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.z * q.z + q.x * q.x)) * 180 / Math.PI;
+          const sp = Math.hypot(v.x, v.z);
+          return { roll: Math.abs(roll), g: Math.abs(w.y) * sp / 9.81, mph: sp * 2.237 };
+        }, id);
+        const len = await page.evaluate(() => { const g = window.__VEH.player.asset.lod0; return g.maxZ - g.minZ; });
+        await camRel(page, [0, 1.4 + len * 0.12, 4 + len * 1.05], 36, 0.45); hs.push(await snap(page));
+        hl.push(`${label} (${id}): ${r.roll.toFixed(1)}° roll at ${r.g.toFixed(2)} g, ${r.mph.toFixed(0)} mph`);
+      }
+      await sheet(page, hs, 2, 640, 360, 'handling_roll.jpg', hl);
+    }
+
+    // ------------------------------------------------------------------ garage mods (mod slots for gameplay)
+    if (only.has('mods')) {
+      await open(page, 'mode=drive&quality=high');
+      const ms: Buffer[] = [], ml: string[] = [];
+      const desc = (d: any) => `${d.colour}${d.vinylRoof ? ', ' + d.vinylRoof + ' vinyl roof' : ''}, ${d.wheels}${d.whitewalls ? ' whitewalls' : ''}${d.tintedGlass ? ', tinted' : ''}${d.cbAntenna ? ', CB whip' : ''}, plate ${d.plate}`;
+      const before = await page.evaluate(() => { const V = window.__VEH; V.setModel('bancroft', 5, { x: 0, z: 30, yaw: 0.4 }); V.player.setLights({ head: false }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0); return V.player.description(); });
+      await camRel(page, [-5.0, 1.8, -3.0], 40, 0.4); ms.push(await snap(page)); ml.push('stock: ' + desc(before));
+      const after = await page.evaluate(() => {
+        const V = window.__VEH;
+        for (const m of ['rebuiltV8', 'fourBarrel', 'hdSuspension', 'policeBrakes', 'radialTyres', 'tintedGlass', 'cbRadio', 'vinylRoof', 'magWheels', 'whitewallSwap', 'plateSwap']) V.player.installMod(m);
+        V.rebuildPlayer(); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0);
+        return V.player.description();
+      });
+      await camRel(page, [-5.0, 1.8, -3.0], 40, 0.4); ms.push(await snap(page)); ml.push('modded: ' + desc(after));
+      await page.evaluate(() => {
+        const V = window.__VEH, o = V.player.object, w = V.player.asset.lod0.wheels.find((x: any) => x.front && x.side < 0);
+        const t = o.localToWorld(new o.position.constructor(w.x, w.y, w.z)), c = o.localToWorld(new o.position.constructor(w.x - 1.3, w.y + 0.3, w.z - 0.9));
+        V.setCamera(c.x, c.y, c.z, t.x, t.y, t.z, 36);
+      });
+      ms.push(await snap(page)); ml.push('slotted mag wheel, whitewall swapped');
+      await camRel(page, [3.2, 2.2, 4.6], 42, 0.5); ms.push(await snap(page)); ml.push('rear: CB whip on the deck, tinted glass, new plate');
+      // performance: 0-60 mph and 60-0 stopping, stock vs modded
+      const perf = await page.evaluate(() => {
+        const V = window.__VEH;
+        const run = () => {
+          V.player.body.setTranslation({ x: 0, y: 0.6, z: 60 }, true); V.player.body.setLinvel({ x: 0, y: 0, z: 0 }, true); V.player.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+          V.setAuto({ throttle: 1, brake: 0, steer: 0, handbrake: false });
+          let t = 0; while (t < 25 && Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z) < 26.82) { V.simulate(0.05); t += 0.05; }
+          V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: false });
+          const p0 = V.player.body.translation(); let s = 0; while (s < 15 && Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z) > 0.3) { V.simulate(0.05); s += 0.05; }
+          const p1 = V.player.body.translation();
+          return { zeroTo60: +t.toFixed(1), stop60: +Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(1) };
+        };
+        const modded = run();
+        V.setModel('bancroft', 5, { x: 0, z: 60, yaw: 0 }); V.simulate(0.5);
+        const stock = run();
+        return { stock, modded };
+      });
+      report.mods = { before, after, perf };
+      console.log('mods', JSON.stringify(report.mods));
+      await sheet(page, ms, 2, 640, 360, 'mods.jpg', ml);
+    }
+
     // ------------------------------------------------------------------ wear: seeded age, rust, fade, mismatched panels, dings, dirty whitewalls
     if (only.has('wear')) {
       await open(page, 'mode=drive&quality=high');
@@ -515,7 +600,25 @@ async function main() {
       await show('b60', tr.n, [-5.6, 1.7, 1.5], 0.3, 44, `box truck #${tr.n}: fleet grime low on the body, rusted arches`);
       const pol = await pick('bancroft_patrol', 'true');
       await show('bancroft_patrol', pol.n, [-4.8, 1.4, -2.4], 0.35, 40, `patrol car: kept cleaner (age ${pol.wear.age.toFixed(2)}, rust ${pol.wear.rust.toFixed(2)})`);
-      report.wear = { cab, sed, old, ww, tr, pol };
+      // cargo boxes: rain streaks, soot along the top edge, dirty corner posts
+      const wk = await pick('walkin', 'w.rust > 0.4');
+      await show('walkin', wk.n, [5.8, 2.4, 3.2], 0.55, 44, `step van #${wk.n}: rain streaks, soot on the top edge, grimy corner posts`);
+      await show('b60', tr.n, [6.4, 2.6, 5.6], 0.6, 44, `box truck #${tr.n}: the box side and rear corner posts`);
+      // collision scuffs accumulate: scrape the right side along the crash wall
+      const sc = await page.evaluate(() => {
+        const V = window.__VEH;
+        let vn = 0; for (let n = 0; n < 60; n++) { const c = V.variantOf('tiverton', n).paint; const l = ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255); if (l > 520 && !V.variantOf('tiverton', n).wear.mismatch) { vn = n; break; } }
+        V.setModel('tiverton', vn, { x: 52.0, z: 50, yaw: -0.12 }); V.player.setLights({ head: false });
+        V.setAuto({ throttle: 0.7, brake: 0, steer: 0.22, handbrake: false }); V.simulate(3.6);
+        V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0);
+        V.player.body.setTranslation({ x: 46, y: 0.6, z: V.player.body.translation().z }, true); V.simulate(0.6);
+        return { scuffs: V.player.scuffs.count };
+      });
+      await page.evaluate(() => { const V = window.__VEH, o = V.player.object, g = V.player.asset.lod0;
+        const t = o.localToWorld(new o.position.constructor(g.halfW, 0.55, g.minZ + 1.2)), c = o.localToWorld(new o.position.constructor(g.halfW + 2.2, 1.0, g.minZ + 2.2));
+        V.setCamera(c.x, c.y, c.z, t.x, t.y, t.z, 40); });
+      ws.push(await snap(page)); wl.push(`scraped along a wall: ${sc.scuffs} scuff/scratch streaks laid along the slide`);
+      report.wear = { cab, sed, old, ww, tr, pol, scrapeScuffs: sc.scuffs };
       // before / after: the same seeds factory-clean (wear off) and worn
       const ab: Buffer[] = [], abl: string[] = [];
       const abCars: [string, number][] = [['bancroft_cab', cab.n], ['tiverton', sed.n], ['homestead', old.n], ['b60', tr.n]];

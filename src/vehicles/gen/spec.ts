@@ -36,7 +36,7 @@ export interface GreenhouseSpec {
 
 export interface CargoSpec {
   /** box/packer: bodies. flatbed: plank deck y0..y1 with stake sides (loads ride on it). ladder: rails + rungs at y0 (aerial ladder or side ladder). turntable: ladder base. */
-  kind: 'box' | 'packer' | 'ladder' | 'turntable' | 'flatbed';
+  kind: 'box' | 'packer' | 'ladder' | 'turntable' | 'flatbed' | 'tank';
   s0: number; s1: number; y0: number; y1: number; hw: number;
   slot: Slot;
   ribs?: number;
@@ -99,7 +99,7 @@ export interface ModelSpec {
   /** Stripe band in paint2 (bus belt stripe). */
   stripe?: [number, number];
   wood?: { s0: number; s1: number; y0: number; y1: number };
-  wheelStyle: 'fullcover' | 'hubcap' | 'dogdish' | 'truck' | 'wire';
+  wheelStyle: 'fullcover' | 'hubcap' | 'dogdish' | 'truck' | 'wire' | 'mag';
   whitewall: boolean;
   extras: ('taxiLight' | 'bubble' | 'roofRack' | 'destSign' | 'mirrorL' | 'mirrorsBoth' | 'spotlight' | 'busDoor' | 'stepDoor' | 'antenna' | 'hoodPrism'
     | 'lightBar' | 'boxBeacons' | 'coneSign' | 'cupSign' | 'serviceWindow' | 'bell')[];

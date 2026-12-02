@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-02T11:53:03.110Z",
+  "date": "2026-12-02T17:24:50.394Z",
   "note": "Headless Chromium; WebGL2 via SwiftShader (software). CPU/physics timings meaningful, frame times are not.",
   "crash30mph": {
     "impacts": [
@@ -28,17 +28,17 @@
   "traffic": {
     "high_150": {
       "instances": 150,
-      "setInstancesMsAvg": 0.15500000000004852,
-      "setInstancesMsP95": 0.20000000001164153,
+      "setInstancesMsAvg": 0.1341666666713233,
+      "setInstancesMsP95": 0.30000000074505806,
       "drawCalls": 479,
-      "triangles": 616389
+      "triangles": 619329
     },
     "low_40": {
       "instances": 40,
-      "setInstancesMsAvg": 0.0800000000000485,
-      "setInstancesMsP95": 0.19999999999708962,
+      "setInstancesMsAvg": 0.10583333333488554,
+      "setInstancesMsP95": 0.30000000074505806,
       "drawCalls": 194,
-      "triangles": 35005
+      "triangles": 35047
     }
   },
   "driving": {
@@ -243,20 +243,30 @@
     }
   },
   "triangles": {
-    "bancroft": {
-      "lod0": 10018,
-      "lod1": 1888,
-      "lod2": 72
-    },
-    "bancroft_patrol": {
-      "lod0": 9486,
-      "lod1": 1928,
-      "lod2": 72
-    },
     "bancroft_cab": {
-      "lod0": 9250,
+      "lod0": 13094,
       "lod1": 1832,
       "lod2": 72
+    },
+    "fareway": {
+      "lod0": 12718,
+      "lod1": 1688,
+      "lod2": 72
+    },
+    "b60": {
+      "lod0": 10044,
+      "lod1": 1922,
+      "lod2": 84
+    },
+    "walkin": {
+      "lod0": 6350,
+      "lod1": 1596,
+      "lod2": 72
+    },
+    "tanker": {
+      "lod0": 10300,
+      "lod1": 1994,
+      "lod2": 84
     }
   },
   "systems": {
@@ -604,7 +614,8 @@
         "dents": 0
       },
       "dirt": 0.38158414935204205
-    }
+    },
+    "scrapeScuffs": 17
   },
   "wearStats": {
     "bancroft": {
@@ -636,6 +647,44 @@
       "rust": 0.13,
       "mismatchPct": 0,
       "dentsAvg": 0.22
+    }
+  },
+  "mods": {
+    "before": {
+      "model": "Ostrander Bancroft 4-Door",
+      "cls": "sedan",
+      "colour": "maroon",
+      "panel": null,
+      "vinylRoof": "tan",
+      "wheels": "hubcap",
+      "whitewalls": true,
+      "tintedGlass": false,
+      "cbAntenna": false,
+      "plate": "216-HRT",
+      "damage": "intact"
+    },
+    "after": {
+      "model": "Ostrander Bancroft 4-Door",
+      "cls": "sedan",
+      "colour": "maroon",
+      "panel": null,
+      "vinylRoof": "tan",
+      "wheels": "mag",
+      "whitewalls": false,
+      "tintedGlass": true,
+      "cbAntenna": true,
+      "plate": "561-KCY",
+      "damage": "intact"
+    },
+    "perf": {
+      "stock": {
+        "zeroTo60": 12.5,
+        "stop60": 55.4
+      },
+      "modded": {
+        "zeroTo60": 10.1,
+        "stop60": 50.2
+      }
     }
   }
 }
