@@ -191,16 +191,33 @@ s("dlg.side_vendor_tipsters_2", "Peppy's cart, the Bryant Park edge of 42nd St."
 s("dlg.side_cart_racket_1", "Mama Lucchese's ice cart, 23rd & Eighth.",
   (VL, "tired", "Ten a week, they want now. Last year five. Next year my cart."),
   (VL, "low", "Thursday. A man in a short-sleeve shirt. He works down Eighth, cart by cart."))
-s("dlg.side_cart_racket_2", "Eighth Ave, after.",
-  (VL, "grateful", "Free? Nobody's free on Eighth. But this week, a rainbow ice on me."))
+s("dlg.side_vendor_tipsters_3", "Bryant Park, a bench by 41st St. Sully, a retired beat cop in a cardigan, feeding sparrows.",
+  ("npc.off_duty_cop", "dry", "Peppy sent a pretzel. Peppy always sends a pretzel. Sit."),
+  ("npc.off_duty_cop", "low", "Thirty years I walked Sixth. The carts were my eyes. Now I'm theirs."),
+  ("npc.off_duty_cop", "dry", "You're alright. I'll tell 'em. When Sully says alright, the whole avenue listens."))
+s("dlg.side_cart_racket_2", "Eighth Ave, after the takedown. The collector, bloody-nosed, is Vito: Mama Lucchese's son-in-law.",
+  ("npc.stickup_man", "desperate", "Don't tell her. Please. I owe Lonnie's people two hundred. They'd break my hands."),
+  ch(("Tell her. She deserves the truth.", "l_tell"), ("I'll pay your debt. Once.", "l_pay"), ("Work it off on her cart.", "l_work")),
+  {"id": "l_tell", "speaker": "npc.stickup_man", "emotion": "broken", "text": "Then she'll know. Maybe that's right.", "goto": "l_end"},
+  {"id": "l_pay", "speaker": "npc.stickup_man", "emotion": "stunned", "text": "Two hundred? For me? Why would you do that?", "goto": "l_end", "setFlags": []},
+  {"id": "l_work", "speaker": "npc.stickup_man", "emotion": "grudging", "text": "Push the cart? All summer? In this heat? …Okay. Okay.", "goto": "l_end"},
+  {"id": "l_end", "speaker": "npc.stickup_man", "emotion": "low", "text": "Ten a week. That's all it ever was. Ten a week and a lie."})
+s("dlg.side_cart_racket_3", "Mama Lucchese's ice cart. She already half knows.",
+  (VL, "tired", "It was Vito. I knew it. A mother-in-law knows."),
+  (VL, "softer", "Whatever you did, he came home quiet. Quiet is good. Rainbow ice, on the house. Forever."))
 s("dlg.side_permit_fight_1", "Herald Square: two hot-dog carts nose to nose on one corner.",
   (VN, "furious", "My permit says this corner! Thirty years this corner!"),
   (VN, "furious", "Your permit says Thirty-Fifth! Learn to read, Dominick!"),
-  ch(("Check the permit at the licence office.", "l_permit"), ("Seniority wins. Thirty years is thirty.", "l_old"), ("Whoever pays me five bucks.", "l_cash")),
+  ch(("Check the permit at the licence office.", "l_permit"), ("Seniority wins. Thirty years is thirty.", "l_old"), ("Whoever pays me five bucks.", "l_cash"), ("Ask why they hate each other.", "l_pop")),
+  {"id": "l_pop", "speaker": VN, "emotion": "bitter", "text": "Why? Ask him. He's my brother. Pop's corner. Pop's permit. Pop's dead.", "goto": "l_pop2"},
+  {"id": "l_pop2", "speaker": VN, "emotion": "bitter", "text": "Pop had a permit from '51. Find it, and we'll see whose name is on it.", "goto": "l_end"},
   {"id": "l_permit", "speaker": VN, "emotion": "grudging", "text": "Fine. The clerk. He's a crook, but he's our crook.", "goto": "l_end", "setFlags": []},
   {"id": "l_old", "speaker": VN, "emotion": "triumphant", "text": "Thirty years! You hear that? Respect!", "goto": "l_end"},
   {"id": "l_cash", "speaker": VN, "emotion": "disgusted", "text": "Five bucks. You're worse than the cops.", "goto": "l_end"},
   {"id": "l_end", "speaker": VN, "emotion": "wry", "text": "Business is like the weather. Terrible, and here we are."})
+s("dlg.side_permit_fight_3", "Herald Square, with Pop's old permit: both their names on it, in their father's hand.",
+  (VN, "quiet", "Both names. He put both names. Thirty years we fought over a corner he gave us both."),
+  (VN, "gruff", "Alright, Cyrus. One umbrella. Your franks, my kraut. Don't make me regret it."))
 s("dlg.side_permit_fight_2", "The corner, settled.",
   (VN, "satisfied", "Corner's mine. Frank's on me. Kraut too, I'm feeling generous."))
 

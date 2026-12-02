@@ -48,9 +48,22 @@
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Tell the carts they're free. For now.",
+      "text": "The collector has a face you know",
       "script": "dlg.side_cart_racket_2",
       "requireNoHeat": true
+    },
+    {
+      "id": "o6",
+      "type": "goto",
+      "text": "Back to Mama Lucchese, 23rd & Eighth",
+      "to": "W 23rd St & 8th Ave",
+      "radius": 20
+    },
+    {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Tell her. Or don't.",
+      "script": "dlg.side_cart_racket_3"
     }
   ],
   "fail": [],
@@ -58,7 +71,7 @@
     "o2"
   ],
   "rewards": {
-    "text": "The carts on Eighth stop paying; free food from the vendors there",
+    "text": "The carts on Eighth stop paying; free food from the vendors there. Paying Vito's debt costs $200 (choice l_pay).",
     "money": 300,
     "payNote": "The carts on Eighth chip in; free food there afterwards."
   },
@@ -66,11 +79,14 @@
   "systems": [
     "follow",
     "combat (takedown)",
-    "witness system"
+    "witness system",
+    "dialogue choice"
   ],
   "mobile": "Takedown is non-lethal-friendly; no precise aim.",
   "rank": 57,
   "slice": false,
+  "twist": "The collector is Vito, Mama Lucchese's own son-in-law, skimming the carts to pay his debt to Lonnie's crew. Choose: tell her the truth, cover for him and pay his $200 debt yourself, or make him work it off pushing her cart all summer.",
+  "vsReference": "vs GTA V/VI strangers: a simple job turns into a moral choice with a twist about who's behind it. Match: the collector is family, and the choice changes the cart's life on Eighth. Short of: consequences are local only. Plan: Vito reappears in Act 3 on whichever path you chose.",
   "durationMin": 18,
   "heat": 2,
   "discoveryNotify": "toast"

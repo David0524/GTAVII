@@ -28,8 +28,26 @@
         {
           "text": "Whoever pays me five bucks.",
           "goto": "l_cash"
+        },
+        {
+          "text": "Ask why they hate each other.",
+          "goto": "l_pop"
         }
       ]
+    },
+    {
+      "id": "l_pop",
+      "speaker": "npc.cart_vendor",
+      "emotion": "bitter",
+      "text": "Why? Ask him. He's my brother. Pop's corner. Pop's permit. Pop's dead.",
+      "goto": "l_pop2"
+    },
+    {
+      "id": "l_pop2",
+      "speaker": "npc.cart_vendor",
+      "emotion": "bitter",
+      "text": "Pop had a permit from '51. Find it, and we'll see whose name is on it.",
+      "goto": "l_end"
     },
     {
       "id": "l_permit",

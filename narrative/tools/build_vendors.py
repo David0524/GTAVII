@@ -93,7 +93,9 @@ SIDE = [
    {"id": "o1", "type": "goto", "text": "Big Cyrus's cart, 34th & Seventh", "to": "W 34th St & 7th Ave", "radius": 20},
    {"id": "o2", "type": "dialogue", "text": "Buy a frank. Ask what he's seen.", "script": "dlg.side_vendor_tipsters_1"},
    {"id": "o3", "type": "goto", "text": "Peppy's cart, Bryant Park, 42nd St", "to": "W 42nd St & 6th Ave", "radius": 20},
-   {"id": "o4", "type": "dialogue", "text": "Peppy trades a tip for a favour", "script": "dlg.side_vendor_tipsters_2"}],
+   {"id": "o4", "type": "dialogue", "text": "Peppy trades a tip for a favour", "script": "dlg.side_vendor_tipsters_2"},
+   {"id": "o5", "type": "goto", "text": "A pretzel to the bench man, Bryant Park", "to": "W 41st St & 6th Ave", "radius": 20},
+   {"id": "o6", "type": "dialogue", "text": "The man on the bench used to be the wire", "script": "dlg.side_vendor_tipsters_3"}],
   "Tips: vendors reveal hidden places and tell you which corners are hot (heat hints on the minimap). Sets flag.sidewalk_wire.", 0, 12, 0,
   "Hot-dog and pretzel carts across Midtown", ["dialogue", "minimap hints", "relationships"], "No timers; tips refresh weekly.", 56),
  ("cart_racket", "Ten a Week", ["char.teddy_arce", "char.delphine_moore"], [2, 3], [
@@ -101,17 +103,33 @@ SIDE = [
    {"id": "o2", "type": "dialogue", "text": "She pays ten a week. To whom?", "script": "dlg.side_cart_racket_1"},
    {"id": "o3", "type": "follow", "text": "Follow the collector down Eighth", "target": "npc.stickup_man", "keepWithinM": 60},
    {"id": "o4", "type": "combat", "mode": "takedown", "text": "Stop the shakedown, 26th & Eighth", "targets": [{"archetype": "npc.stickup_man", "count": 2}], "nonLethalAllowed": True},
-   {"id": "o5", "type": "dialogue", "text": "Tell the carts they're free. For now.", "script": "dlg.side_cart_racket_2", "requireNoHeat": True}],
-  "The carts on Eighth stop paying; free food from the vendors there", 300, 18, 2,
-  "Eighth Ave, 23rd–30th St", ["follow", "combat (takedown)", "witness system"], "Takedown is non-lethal-friendly; no precise aim.", 57),
+   {"id": "o5", "type": "dialogue", "text": "The collector has a face you know", "script": "dlg.side_cart_racket_2", "requireNoHeat": True},
+   {"id": "o6", "type": "goto", "text": "Back to Mama Lucchese, 23rd & Eighth", "to": "W 23rd St & 8th Ave", "radius": 20},
+   {"id": "o7", "type": "dialogue", "text": "Tell her. Or don't.", "script": "dlg.side_cart_racket_3"}],
+  "The carts on Eighth stop paying; free food from the vendors there. Paying Vito's debt costs $200 (choice l_pay).", 300, 18, 2,
+  "Eighth Ave, 23rd–30th St", ["follow", "combat (takedown)", "witness system", "dialogue choice"], "Takedown is non-lethal-friendly; no precise aim.", 57),
  ("permit_fight", "Whose Corner Is It?", ["any"], [1, 2, 3], [
    {"id": "o1", "type": "goto", "text": "Herald Sq: two carts, one corner", "to": "W 34th St & 6th Ave", "radius": 20},
    {"id": "o2", "type": "dialogue", "text": "Settle it: permit, seniority or cash", "script": "dlg.side_permit_fight_1"},
    {"id": "o3", "type": "goto", "text": "Licence office clerk, 31st & Eighth", "to": "W 31st St & 8th Ave", "radius": 20, "note": "Only if the player chose the licence office (dlg.side_permit_fight_1 l_permit)."},
-   {"id": "o4", "type": "dialogue", "text": "The corner's settled", "script": "dlg.side_permit_fight_2"}],
-  "Whoever you back gives you free food; the other sulks", 50, 10, 0,
+   {"id": "o4", "type": "dialogue", "text": "The corner's settled", "script": "dlg.side_permit_fight_2"},
+   {"id": "o5", "type": "goto", "text": "Pop's old permit, licence office, 31st", "to": "W 31st St & 8th Ave", "radius": 20, "note": "Only on the brothers path (dlg.side_permit_fight_1 l_pop)."},
+   {"id": "o6", "type": "dialogue", "text": "Two brothers, one umbrella", "script": "dlg.side_permit_fight_3", "note": "Only on the brothers path."}],
+  "Whoever you back gives you free food; the other sulks. Brothers path: a shared cart and umbrella, DOMINICK & CYRUS.", 50, 10, 0,
   "Herald Square, 34th & Sixth", ["dialogue choice", "relationships"], "No timers.", 58),
 ]
+
+
+TWIST = {
+ "vendor_tipsters": "Peppy's favour is a pretzel for a man on a Bryant Park bench: Sully, a retired beat cop who ran this street for thirty years. The vendors feed him; he still sees everything. His blessing is what makes every cart trust you.",
+ "cart_racket": "The collector is Vito, Mama Lucchese's own son-in-law, skimming the carts to pay his debt to Lonnie's crew. Choose: tell her the truth, cover for him and pay his $200 debt yourself, or make him work it off pushing her cart all summer.",
+ "permit_fight": "Big Cyrus and Dominick are brothers who haven't spoken since their father died; the corner was Pop's. A fourth option ('Ask why they hate each other') opens a path: find Pop's old 1951 permit, and they end up sharing one umbrella, 'DOMINICK & CYRUS'.",
+}
+VS = {
+ "vendor_tipsters": "vs RDR2 strangers: small, human errands that reveal a hidden person behind a familiar face. Match: the bench man reframes the whole tipster network. Short of: no recurring visits with Sully. Plan: a weekly bench visit that refreshes the tips with a new story each time.",
+ "cart_racket": "vs GTA V/VI strangers: a simple job turns into a moral choice with a twist about who's behind it. Match: the collector is family, and the choice changes the cart's life on Eighth. Short of: consequences are local only. Plan: Vito reappears in Act 3 on whichever path you chose.",
+ "permit_fight": "vs RDR2 strangers: a comic street dispute with a melancholy truth underneath. Match: the brothers' path and the shared-umbrella ending. Short of: no follow-up scene. Plan: the shared cart shows up at the Labor Day finale crowd.",
+}
 
 
 TIP_POOLS = {
@@ -154,6 +172,7 @@ def write():
               "fail": [], "checkpoints": [objs[1]["id"]], "rewards": {"text": rtxt}, "where": where, "systems": systems, "mobile": mobile,
               "rank": rank, "slice": False}
         if sid == "vendor_tipsters": sp["rewards"]["setFlags"] = ["flag.sidewalk_wire"]
+        sp["twist"] = TWIST[sid]; sp["vsReference"] = VS[sid]
         (C / "side" / f"{sid}.json").write_text(json.dumps(sp, ensure_ascii=False, indent=2) + "\n")
     # image prompts
     R = ("Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. "
@@ -170,6 +189,10 @@ def write():
                   "use": f"{b['name']}: cart side panel", "aspect": "3:1", "size": "3072×1024", "sizeFinal": False,
                   "prompt": f"Create the flat side panel of a 1970s stainless-steel New York street-food cart with hand-painted sign-writer lettering, a little dented and greasy. {R} EXACT TEXT: \"{b['cart']}\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:1.",
                   "text": b["cart"], "textPolicy": "exact", "accept": ["text letter-perfect", "no real brand", "frontal"], "priority": 2})
+    E.append({"id": "vendor.brothers.umbrella", "file": "vendor_brothers_umbrella.png", "owner": "narrative",
+              "use": "Whose Corner Is It? brothers ending: the shared umbrella (appears after side.permit_fight's reunion)", "aspect": "2:1", "size": "2048×1024", "sizeFinal": False,
+              "prompt": f"Create one flat panel of a street-vendor cart umbrella, half yellow-and-red stripes and half blue-and-white stripes sewn together down the middle, unrolled flat, with lettering along the scalloped edge. {R} EXACT TEXT: \"DOMINICK & CYRUS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
+              "text": "DOMINICK & CYRUS", "textPolicy": "exact", "accept": ["text letter-perfect", "two stripe patterns sewn together", "no real brand"], "priority": 3})
     E.append({"id": "vendor.price_board", "file": "vendor_price_board.png", "owner": "narrative", "use": "Generic cart price board (the renderer sets the prices from vendors.json)",
               "aspect": "3:4", "size": "768×1024", "sizeFinal": False,
               "prompt": f"Create a small black-painted price board with a white chalk-line border and EMPTY rows for prices, hung from a street cart. {R} NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 3:4.",

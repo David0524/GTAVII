@@ -990,3 +990,7 @@ ChatGPT image prompts if necessary for signs, branding, etc".
   - 3: `last_straw`, which leads to a shove.
 
   36 new lines; sim wires the level.
+- **Vendor side quests as stranger stories (2 Dec 2026):** each quest now has a twist and a "vs" note:
+  - **The Sidewalk Wire:** Peppy's favour leads to Sully, a retired beat cop on a Bryant Park bench whom the carts feed. His word is what makes every vendor trust you.
+  - **Ten a Week:** the collector is Vito, Mama Lucchese's son-in-law, paying off Lonnie's crew. Tell her, pay his $200, or make him work the cart.
+  - **Whose Corner Is It?:** Cyrus and Dominick are estranged brothers fighting over their late father's corner. Find Pop's 1951 permit with both names on it, and they end up sharing one umbrella, "DOMINICK & CYRUS" (prompt queued).
