@@ -2,7 +2,7 @@
  * SHARED CONTRACT (proposed by the UI stream, engine-owned once merged; ENGINE_RESPONSES ui 1).
  * Game events the UI listens to, emitted by engine, gameplay, narrative and sim through UiHost.on().
  */
-import type { LeadId, ObjectiveView, HeatView, DialogueChoice } from './uiHost';
+import type { LeadId, ObjectiveView, HeatView, DialogueChoice, CustodyRelease } from './uiHost';
 
 export interface UiEvents {
   money: { lead: LeadId; delta: number; cash: number; reason?: string };
@@ -29,6 +29,14 @@ export interface UiEvents {
   combatNotice: { kind: 'jammed' | 'cleared' | 'downed' | 'spared' | 'revived'; onPlayer?: boolean };
   /** speaker/line: who just spoke and what they said (the hero of the choice screen); prompt: a stage direction ("Mayhew waits."). */
   choices: { prompt?: string; speaker?: string; line?: string; seconds?: number; choices: DialogueChoice[]; resolve: (id: string) => void };
+  /** gameplay `notice {kind:'receipt'}`: every purchase. Cents; `day`/`minutes` = the game clock at the till. */
+  receipt: { shop: string; shopName: string; lines: { name: string; qty: number; cents: number }[]; total: number; day: number; minutes: number };
+  /** gameplay `wasted`, after the engine moved the player to the hospital and advanced the clock (cents). */
+  wasted: { lead: LeadId; hospital: { id: string; name: string }; bill: number; paid: number; debt: number; writtenOff: number; lostCash?: number; hoursLost: number; checkpoint: boolean; debtTotal?: number };
+  /** gameplay `arrested`: the UI opens the custody screen over host.custody. */
+  arrested: { lead: LeadId; precinct: string; station: { id: string; name: string }; fine: number; cashTaken?: number; confiscated?: { id: string; qty: number }[]; priors?: number; kinds?: string[] };
+  /** gameplay `released`, after the engine put the player at the precinct desk and advanced the clock (cents). */
+  released: { lead: LeadId; precinct: string; how: CustodyRelease; by?: string; cents: number; finePaid: number; hoursLost: number; propertyBack: boolean; at: { id: string; name: string } };
   /** A mission ended: the end card (src/ui/hud/MissionCard.ts). `cash` = the player's cut; `lines` = extra label/value rows. */
   missionEnd: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[] };
 }

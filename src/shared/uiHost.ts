@@ -122,6 +122,13 @@ export interface Achievement { id: string; name: string; text: string; unlocked?
 /** confirm: a weighty choice (content's `confirm`, e.g. "This choice can't be undone."); the UI marks it and asks for a second press. */
 export interface DialogueChoice { id: string; text: string; disabled?: string; confirm?: string }
 
+/** Ways out of a precinct cell (gameplay outcomes.ts Release). */
+export type CustodyRelease = 'desk' | 'lawyer' | 'bail' | 'night';
+/** gameplay custodyView() option: cents (envelope, fee + fine, bail, or the fine from your pockets), hours lost,
+ *  whether the property clerk gives your things back, a desk sergeant's odds, who can post bail, gameplay's note. */
+export interface CustodyOption { how: CustodyRelease; cents: number; hours: number; propertyBack: boolean; affordable: boolean; chance?: number; by?: string[]; note: string }
+export interface CustodyView { lead: LeadId; precinct: string; fine: number; priors: number; options: CustodyOption[] }
+
 export interface CameraHost {
   /** Matches src/camera/CameraDirector (shipped): take the real camera; gameplay cameras keep updating a proxy. */
   acquire(owner: string): PerspectiveCamera;
@@ -219,6 +226,10 @@ export interface UiHost {
   missionMarkers?(): { id: string; title: string; x: number; z: number; window?: [string, string]; lead?: string; blurb?: string }[];
   on<K extends keyof UiEvents>(k: K, cb: (e: UiEvents[K]) => void): () => void;
   camera?: CameraHost;
+  /** gameplay custodyView() / release(how, by): false = refused (the desk sergeant kept his hands off the envelope). */
+  custody?: { view(): CustodyView | null; release(how: CustodyRelease, by?: string): boolean };
+  /** gameplay retryCheckpoint(): the hospital card's Retry inside a mission. */
+  retryCheckpoint?(): void;
   /** Distance along a ray to the first wall, floor or building (static world only, not people or cars); null if clear.
    *  Cinematics pull the camera in front of whatever stands between it and the subject. */
   cameraRay?(o: [number, number, number], dir: [number, number, number], max: number): number | null;
