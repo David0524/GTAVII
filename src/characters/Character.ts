@@ -11,13 +11,28 @@ import { generateAppearance, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh } from './heads/scalpHair';
-import { neckProfile, headFaceExtents, fitHead, headMesh, headWithHairMesh, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { neckProfile, neckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes } from './render/meshes';
 import { Animator, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
+import { WeaponRig, handProp, aimBroom, type CoverState, type WeaponState } from './weaponRig';
+import type { WeaponKind } from './build/weapons';
+
+/** Gameplay weapon ids to mesh kinds (by name: snub, revolver, shotgun/coach/pump, sawn, smg/tommy, automatic/pistol). */
+export function weaponKindOf(id: string | null): WeaponKind | null {
+  if (!id) return null;
+  const s = id.toLowerCase();
+  if (/fist|unarmed|none|bat|knife|club|pipe/.test(s)) return null;
+  if (/snub|detective|bulldog/.test(s)) return 'snub';
+  if (/sawn|sawed|coach|double/.test(s)) return 'sawnoff';
+  if (/shotgun|pump|riot/.test(s)) return 'shotgun';
+  if (/smg|tommy|submachine|grease|machine/.test(s)) return 'smg';
+  if (/revolver|service|magnum|\.38|357/.test(s)) return 'revolver';
+  return 'pistol';
+}
 
 export interface CharacterDesc { seed: number; archetype?: string; hero?: string; act?: number; overrides?: Record<string, unknown> }
 export type GroundFn = (x: number, z: number) => { y: number; surface?: string } | null;
@@ -103,7 +118,11 @@ export class Character {
     if (prebuilt) {
       this.asm = prebuilt;
       const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
-      if (rb && this.prebuiltHead) { this.rbFit = fitHead(rb, this.prebuiltHead.joints); }
+      if (rb && this.prebuiltHead) {
+        this.rbFit = fitHead(rb, this.prebuiltHead.joints);
+        // ICT heads stitch onto our neck (profile measured in the build worker)
+        this.rbNeck = (rb.meta as { packed?: boolean }).packed ? neckSampler(this.prebuiltHead.neck) : null;
+      }
     }
     else {
       const shape = this.model.evaluate({ ...this.appearance.body, stature: this.appearance.stature });
@@ -113,12 +132,14 @@ export class Character {
       // Pulling our neck in to ICT's thinner neck left a lit ledge above the collar where the skin
       // flared back out to the shoulders. Rocketbox heads keep the body-side conform.
       const ict = !!(rb && (rb.meta as { packed?: boolean }).packed);
-      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? {} : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit) } : {});
+      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: 0.022 } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit) } : {});
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08) : null;
     }
     for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
     const { bones, skeleton, root } = buildSkeleton(this.asm.joints);
     this.bones = bones; this.skeleton = skeleton;
+    // a rebuild (wardrobe change) replaces the bones: re-equip the weapon on the new ones
+    if (this.wrig) { const k = this.wrig.def?.kind ?? null, st = this.wrig.state, cover = this.wrig.cover; this.wrig.dispose(); this.wrig = null; if (k) { this.rig().setWeapon(k); this.rig().cover = cover; if (st === 'drawn' || st === 'drawing') void this.rig().draw(); } }
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
     const merge = !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     const { main, hair } = createSkinnedMeshes(this.asm.main, merge ? null : this.asm.hair, skeleton, root);
@@ -149,6 +170,58 @@ export class Character {
 
   /** Engine controller input. heading: yaw about +Y (radians); the rest pose faces +Z. */
   setLocomotion(s: LocoInput) { this.loco = s; }
+
+  // --- firearms (weaponRig.ts) ------------------------------------------------------------------
+  private wrig: WeaponRig | null = null;
+  private rig() { return (this.wrig ??= new WeaponRig(this.bones, this.object, this.animator, (t, e) => this.emit(t, e))); }
+  /** Equip a weapon, holstered (right hip / across the back / under the coat), or null to unequip. */
+  setWeapon(kind: WeaponKind | null) { this.rig().setWeapon(kind); this.animator.setHands('relaxed', 'relaxed'); }
+  /** Draw (0.55 s handgun, 0.8 s long gun): resolves when the gun is in hand at low-ready. */
+  draw() { this.animator.setHands('relaxed', 'grip'); return this.rig().draw(); }
+  /** Holster: resolves when it is put away. */
+  holster() { return this.rig().holster().then(() => this.animator.setHands('relaxed', 'relaxed')); }
+  /** Aim at a world point (null lowers to low-ready), or setAim(on, pitch): along the heading at a
+   * camera pitch (radians, + up). Upper body only: walk, crouch and cover keep the legs. */
+  setAim(target: THREE.Vector3 | null | boolean, pitch = 0) { if (typeof target === 'boolean') this.rig().setAimPitch(target, pitch); else this.rig().setAim(target); }
+  /** Engine contract: the gameplay weapon id (weapon.revolver_service, weapon.shotgun_pump, ...; fists or
+   * null = none). Equips the matching mesh and draws it (holsters the old one first). */
+  setHeldWeapon(id: string | null) {
+    const kind = weaponKindOf(id);
+    if (kind === (this.wrig?.def?.kind ?? null)) return;
+    const swap = () => { this.setWeapon(kind); if (kind) void this.draw(); };
+    if (this.wrig && (this.wrig.state === 'drawn' || this.wrig.state === 'drawing')) void this.holster().then(swap); else swap();
+  }
+  /** Melee: a jab (light) or a cross (heavy), upper body. */
+  melee(kind: 'light' | 'heavy' = 'light') { return this.animator.play(kind === 'heavy' ? 'punch_heavy' : 'punch_light'); }
+  /** A shot: recoil, and a 'shot' event { muzzle, dir } (ballistics and FX are the caller's). False if not drawn. */
+  fire() { return this.wrig?.fire() ?? false; }
+  /** Reload clip (upper body). */
+  reload() { return this.animator.play('reload'); }
+  /** Muzzle position and barrel direction in world space, or null when no gun is in hand. */
+  muzzle(pos?: THREE.Vector3, dir?: THREE.Vector3) { return this.wrig?.muzzle(pos, dir) ?? null; }
+  /** In cover (low: crouched until aiming; high: leans out to `side` when aiming), or null. */
+  setCover(c: CoverState | null) { this.rig().cover = c; }
+  get weaponState(): WeaponState { return this.wrig?.state ?? 'none'; }
+
+  // --- hand props for actions (near characters): a broom (sweep), a hand of cards, a notepad ----
+  private prop: { kind: string; mesh: THREE.Object3D } | null = null;
+  holdProp(kind: 'broom' | 'cards' | 'notepad' | null) {
+    if ((this.prop?.kind ?? null) === kind) return;
+    this.prop?.mesh.removeFromParent(); this.prop = null;
+    if (!kind) return;
+    const mesh = handProp(kind, this.bones);
+    if (kind === 'broom') this.object.add(mesh);
+    this.prop = { kind, mesh };
+  }
+  /** Drunk (0..1): heading wobble, a lateral roll and the loose upper body (drunk_sway). */
+  setDrunk(amount: number) {
+    const was = this.animator.drunk > 0;
+    this.animator.drunk = amount;
+    if (amount > 0 && !was) void this.animator.play('drunk_sway', { loop: true, blendIn: 0.4 }).catch(() => {});
+    if (amount <= 0 && was) this.animator.stop('upper');
+  }
+  /** test metrics (scene=weapons) */
+  weaponDebug() { return this.wrig?.debug() ?? null; }
   play(action: string, opts?: { loop?: boolean; blendIn?: number; speed?: number }): Promise<void> { return this.animator.play(action, opts); }
   stop() { this.animator.stop(); }
   lookAt(target: THREE.Vector3 | null) { this.lookTarget = target ? target.clone() : null; }
@@ -199,7 +272,7 @@ export class Character {
     this.build();
     this.applyHands();
   }
-  on(type: 'footstep' | 'contact' | 'hail', cb: (e: any) => void) { (this.listeners[type] ??= []).push(cb); }
+  on(type: 'footstep' | 'contact' | 'hail' | 'shot', cb: (e: any) => void) { (this.listeners[type] ??= []).push(cb); }
   private emit(type: string, e: any) { for (const cb of this.listeners[type] ?? []) cb(e); }
 
   update(dt: number) {
@@ -216,10 +289,13 @@ export class Character {
       this.animator.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: this.yaw, mode: 'walk' }, dt);
     } else {
       // turn towards the requested heading (smoothed; fast when running)
-      let d = this.loco.heading - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      const wob = this.animator.drunk ? this.animator.drunk * (Math.sin(this.clock * 1.3) * 0.28 + Math.sin(this.clock * 0.41) * 0.18) : 0;
+      let d = this.loco.heading + wob - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
       this.yaw += d * Math.min(1, dt * 12);
       this.object.rotation.set(0, this.yaw, 0);
-      this.animator.setLocomotion({ ...this.loco, heading: this.yaw }, dt);
+      // low cover: crouched behind it until aiming (then up over it)
+      const mode = this.wrig?.wantsCrouch() ? 'crouch' as const : this.wrig?.cover?.height === 'low' && this.loco.mode === 'crouch' && this.wrig.state === 'drawn' && this.animator.gun.aim ? 'walk' as const : this.loco.mode;
+      this.animator.setLocomotion({ ...this.loco, mode, heading: this.yaw }, dt);
     }
     // steps (kerbs, stoops, stairs): the controller snaps the capsule up or down up to 0.4 m in
     // one frame. Keep the body where it was and let a critically damped spring (about 0.25 s)
@@ -249,6 +325,8 @@ export class Character {
     this.object.updateMatrixWorld(true);
     // procedural layers
     if (!this.seat) this.footIK(dt);
+    this.wrig?.update(dt);
+    if (this.prop?.kind === 'broom') aimBroom(this.prop.mesh, this.bones, this.object);
     this.wheelHands();
     this.handIK();
     this.lookAtLayer(dt);
@@ -332,6 +410,7 @@ export class Character {
   jointWorld(name: string, out = new THREE.Vector3()) { return worldPos(this.bones[JI[name]], out); }
 
   dispose() {
+    this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
     for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
     this.skeleton.dispose();
     this.object.removeFromParent();

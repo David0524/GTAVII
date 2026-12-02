@@ -18,9 +18,14 @@ import type { AgentView } from '../crowd/CrowdRenderer';
 import { hash2 } from '../util/rng';
 import { generateAppearance } from '../body/appearance';
 import { tintFor } from '../heads/rocketbox';
+import type { WeaponKind } from '../build/weapons';
 
 const qp = new URLSearchParams(location.search);
 const num = (k: string, d: number) => (qp.has(k) ? +qp.get(k)! : d);
+// ?t= captures are meant to repeat exactly: seed Math.random (animator idle phases etc.)
+if (qp.has('t')) { let s = 0x9e3779b9 ^ num('rseed', 1); Math.random = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
+
+const weaponTest = new Map<Character, { at?: [number, number, number]; crouch?: boolean; fire?: boolean }>();
 
 export async function runCharactersTest() {
   const scene = qp.get('scene') ?? 'lineup';
@@ -47,7 +52,7 @@ export async function runCharactersTest() {
   factory.setClimate({ heat: 0.7 });
   const report: any = { backend, scene, note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
-  if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors') tick = await lineup(world, camera, factory, scene, report);
+  if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
   else if (scene === 'street') tick = await (await import('./StreetTest')).street(world, camera, factory, report, qp);
@@ -89,11 +94,15 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     const act = num('act', 1);
     if (!qp.has('pool')) for (const hero of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas']) {
       // Delphine's candidate head isn't preloaded as a lead (no matching base); load it to compare
-      const cand = /delphine/.test(hero) && factory.heads?.lead('lead_delphine') ? { rbHead: await factory.heads.load('lead_delphine'), ourHair: false } : {};
+      // h_<lead>=<head id>: a candidate head for that lead (ICT boards for sign-off); our hair cards
+      // unless the head grows its own
+      const short = hero.split('.')[1].split('_')[0], hid = qp.get(`h_${short}`) ?? (short === 'delphine' ? qp.get('dhead') ?? 'lead_delphine' : null);
+      const he = hid ? factory.heads?.index.find((h) => h.id === hid) : null;
+      const cand = he && factory.heads ? { rbHead: await factory.heads.load(he.id), ourHair: !he.ownHair } : {};
       chars.push(factory.spawn(world, { seed: 1, hero, act, overrides: { hat: null, ...cand, ...(qp.has('rbhair') ? { ourHair: false } : {}), ...JSON.parse(qp.get('ov') ?? '{}') } }));
       chars.push(factory.spawn(world, { seed: 1, hero, act, overrides: { hat: null, rbHead: false } }));
     }
-    if (qp.has('pool')) {
+    if (qp.has('pool') && !qp.has('heads')) {
       chars.length = 0;
       const heads = factory.heads!;
       const used = new Set<string>();
@@ -106,7 +115,33 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
         i++;
       }
     }
-    report.heads = chars.map((c) => ({ hero: c.desc.hero, head: (c.desc.overrides?.rbHead as any)?.id ?? null, tris: c.stats.tris, draws: c.stats.draws }));
+    if (qp.has('heads')) {
+      // given pool heads (heads=ict: every ICT pool head), each on a generated pedestrian that fits
+      // its tag (sex, age band, a hairstyle its scalp shells can show)
+      for (const c of chars) c.object.removeFromParent();
+      chars.length = 0;
+      const heads = factory.heads!;
+      const want = qp.get('heads') === 'ict' ? heads.pool.filter((h) => h.id.startsWith('ict_')).map((h) => h.id) : qp.get('heads')!.split(',');
+      for (const [k, id] of want.entries()) {
+        const e = heads.pool.find((h) => h.id === id); if (!e?.tag) continue;
+        const others = new Set(heads.pool.map((h) => h.id).filter((x) => x !== id));
+        let seed = 0, a = null as ReturnType<typeof generateAppearance> | null;
+        for (let s = 0; s < 4000; s++) {
+          const q = generateAppearance(hash2(7300 + k * 31, s)), cat = /afro/.test(q.hair.style) ? 'curly' : q.hair.style === 'bald' || q.hair.style === 'buzz' ? 'bald' : '';
+          // (bald is rare in generation: any short-haired man of the band stands in, styled bald below)
+          const catOk = cat === e.tag.hair || (e.tag.hair === 'bald' && q.hair.style === 'short');
+          if (!catOk) continue;
+          // the same gate the crowd uses (sex, age, ancestry, tone after tint): only this head may pass
+          const qq = e.tag.hair === 'bald' ? { ...q, hair: { ...q.hair, style: 'bald' as const } } : q;
+          if (heads.pick(qq, others) === id) { seed = hash2(7300 + k * 31, s); a = q; break; }
+        }
+        if (!a) { console.warn('no pedestrian for', id); continue; }
+        const asset = await heads.load(id);
+        const hair = e.tag.hair === 'bald' && !/bald|buzz/.test(a.hair.style) ? { hair: { style: 'bald' } } : {};
+        chars.push(factory.spawn(world, { seed, overrides: { hat: null, glasses: null, rbHead: asset, headTint: tintFor(asset, a.skin.tone), ...hair } }));
+      }
+    }
+    report.heads = chars.map((c) => ({ hero: c.desc.hero, head: (c.desc.overrides?.rbHead as any)?.id ?? null, tris: c.stats.tris, draws: c.stats.draws, style: c.appearance.hair.style, meshes: (c as any).meshes?.map((m: any) => m.name || m.geometry?.index?.count / 3) }));
   } else if (scene === 'hair') {
     // every hair style on a head; women's and men's styles on matching seeds; hats off
     const styles = (qp.get('styles') ?? 'short,sidePart,slick,combOver,pompadour,feathered,shag,earLength,bob,flip,longStraight,ponytail,braid,updo,setCurls,afro,afroShort,curlyMid,cornrows,buzz').split(',');
@@ -152,9 +187,30 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       const c = factory.spawn(world, { seed: num('seed', 7) * 101 + i * 13, archetype: `npc.${id}` });
       if (id === 'monte_lookout') c.animator.setIdle('idle_pockets');
       if (qp.has('anims') && clips[i]) void c.animator.play(clips[i], { loop: true, blendIn: 0.01 }).catch(() => {});
+      if (qp.has('anims') && clips[i]) c.holdProp(clips[i] === 'sweep' ? 'broom' : clips[i] === 'play_cards' ? 'cards' : clips[i] === 'exchange_details' ? 'notepad' : null);
       chars.push(c);
     });
     if (qp.has('anims')) report.vendorClips = clips;
+  } else if (scene === 'weapons') {
+    // firearms (weaponRig.ts): every weapon holstered, drawn, aimed (level, high, low), crouched,
+    // in high cover and mid-recoil; &t= picks the moment (draws finish by 0.8 s; shots fire at 1.5 s)
+    const S: { kind: WeaponKind; how: 'holster' | 'ready' | 'aim'; at?: [number, number, number]; crouch?: boolean; cover?: 'low' | 'high'; fire?: boolean }[] = [
+      { kind: 'revolver', how: 'holster' }, { kind: 'revolver', how: 'ready' }, { kind: 'revolver', how: 'aim', at: [0, 1.5, 6] },
+      { kind: 'pistol', how: 'aim', at: [1.5, 3.2, 5] }, { kind: 'snub', how: 'aim', at: [0, 0.3, 4], crouch: true },
+      { kind: 'shotgun', how: 'holster' }, { kind: 'shotgun', how: 'ready' }, { kind: 'shotgun', how: 'aim', at: [0, 1.4, 8], fire: true },
+      { kind: 'sawnoff', how: 'aim', at: [-1, 1.2, 5] }, { kind: 'pistol', how: 'aim', at: [2, 1.5, 6], cover: 'high' },
+      { kind: 'smg', how: 'aim', at: [0, 1.4, 7] },
+    ];
+    const only = qp.get('w')?.split(',').map(Number);
+    S.forEach((w, i) => {
+      if (only && !only.includes(i)) return;
+      const c = factory.spawn(world, { seed: 1, hero: qp.get('hero') ?? 'char.teddy_arce' });
+      c.setWeapon(w.kind);
+      if (w.how !== 'holster') void c.draw();
+      if (w.cover) c.setCover({ height: w.cover, side: 'l' });
+      weaponTest.set(c, w);
+      chars.push(c);
+    });
   } else if (scene === 'leads') {
     const act = num('act', 1);
     // review shots: each lead in their own idle (relaxed weight shift, hands behind, hands in pockets)
@@ -194,10 +250,15 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   return (dt: number) => {
     t += dt;
     for (const c of chars) {
-      c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw + (spin ? t * 0.6 : 0), mode: 'walk' });
+      const w = weaponTest.get(c);
+      if (w?.at && t > 0.7) { const cy = Math.cos(yaw), sy = Math.sin(yaw); c.setAim(new THREE.Vector3(c.object.position.x + w.at[0] * cy + w.at[2] * sy, w.at[1], c.object.position.z - w.at[0] * sy + w.at[2] * cy)); }
+      if (w?.fire && t - dt < 1.5 && t >= 1.5) c.fire();
+      c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw + (spin ? t * 0.6 : 0), mode: w?.crouch ? 'crouch' : 'walk' });
       c.update(dt);
     }
     report.updateMs = chars.map((c) => +c.lastUpdateMs.toFixed(3));
+    if (qp.has('armprobe')) report.arm = chars.map((c) => { const o = c.object.position, r = (n: string) => c.jointWorld(n).sub(o).toArray().map((x) => +x.toFixed(3)); return { sh: r(`upperarm_${qp.get('armprobe')}`), el: r(`lowerarm_${qp.get('armprobe')}`), wr: r(`hand_${qp.get('armprobe')}`), head: r('Head') }; });
+    if (weaponTest.size) report.weapons = chars.map((c) => ({ state: c.weaponState, ...c.weaponDebug() }));
     report.toneProbes = toneProbes(chars, camera);
   };
 }

@@ -122,7 +122,23 @@ the size pass.
        Without a renderer, or on failure, heads fall back to WebP.
      - Visually the same as WebP in the leads shot.
      - The normal map stays WebP (ETC1S is too lossy for normals; UASTC was 0.95 MB).
-     - Next: the Rocketbox leads, and a real phone load and VRAM test.
+     - Nick's colour map is KTX2 too (1024², 0.16 MB) and renders the same as WebP.
+     - **Teddy stays on WebP for now.** His KTX2 colour map renders lighter and more orange than
+       the WebP, even at ETC1S quality 255; Nick's and Delphine's match exactly. Not yet explained
+       (same source format and dimensions), to investigate.
+     - The encoder now uses quality 255 throughout (a size cost of ~+25%).
+   - **Phone load** (`tools/characters/loadtime.ts`: Playwright Pixel 7 profile, CDP throttling at
+     12 Mbit/s with 70 ms RTT):
+
+     | Tier | Raw character bytes | Gzip (what a production server sends) | At 12 Mbit/s | At 30 Mbit/s |
+     |---|---|---|---|---|
+     | Low | 3.95 MB | 1.03 MB | ~1.1 s | ~0.7 s |
+     | High | 11.9 MB | 5.55 MB | ~4.1 s | ~1.9 s |
+
+     - The dev server doesn't gzip, which is why the raw column is so much bigger.
+     - The headless "ready" times (33 s Low, 46 s High) are dominated by SwiftShader shader compile
+       and unbundled dev modules. They're not phone numbers; a real-device run is still needed for
+       parse and compile time and VRAM.
    Earlier trims: the hidden back of the mouth (molars, back gums) and the back halves of the eyeballs
    are cut in the bake. 25.7k → 20.5k vertices; the .bin goes from 391 to 317 KB gzip, and the
    whole head is about 0.66 MB. meshopt is still to do.
@@ -715,6 +731,183 @@ real problems, and the cause went deeper than tuning:
   toward the waist instead of tucking under the pectorals (a drape fill per azimuth).
 - **Framing:** `04_leads_act1_vs_refs` now shows the leads head to toe. The lineups (`01`, `02`)
   now show the Medium+ near ring with matched Rocketbox heads, which is what players see close up.
+
+## ICT near-ring pool (oversight order: after Delphine, before the Teddy/Nick boards)
+
+Board: `shots/characters/47_ict_pool.jpg`, from `?characters=1&scene=rocketbox&pool=1&heads=ict&t=2&zoom=head&focus=0..9`.
+
+**What it is.** 10 synthesised adult identities (`tools/characters/ict_pool.json`).
+- Coefficients: seeded random on ICT identity modes 1–11, with mode 0 set for sex, mode 2 for age and mode 3 for breadth.
+- Tones and ancestry tags are set by hand. Never fitted to photographs.
+- Weighted to the gap the Rocketbox pool can't fill: it has 2 curly-haired heads and no adult woman who reads as Black.
+  - 4 Black men: two with afros, two balding.
+  - 3 Black women with afros.
+  - 3 balding men of other ancestries.
+
+**How they're built.**
+- **Shared topology.** In pool mode (`bake-ict.ts --pool`), every cut that picks triangles is decided on ICT's neutral face, not on the identity. All pool heads therefore keep the same 19,620 vertices in the same order.
+- **Light mesh.** `ict-lod.ts` simplifies the neutral once with meshoptimizer: UV, hair and brow weights are attributes, and borders are locked. The result is 10k skin triangles, 7,616 vertices and 12,160 triangles including lash cards, with a geometric error of 0.37 mm. That one index serves every identity.
+- **Download split.**
+  - `ict_pool_topo.bin` (UV, kind, index) is downloaded once: 41 KB gzipped.
+  - Each head ships positions, skin weights and hair/brow weights: 44 KB gzipped.
+  - Normals are rebuilt at load, welded across UV seams.
+  - Textures are 512² WebP: 39 KB.
+  - Total: **about 83 KB per head, plus 41 KB once**. A Rocketbox pool head is 151 KB (32 KB geometry, 119 KB textures). The same light mesh shipped per head, without the shared file, was 158 KB.
+- **Delphine's light mesh** `lead_delphine_l1`: 35.5k → 10k skin triangles, error 0.37 mm, 104 KB gzipped against 263 KB, reusing her full textures (`tex` in index.json). It isn't wired to a distance switch yet.
+
+**Hair.** ICT heads only have scalp shells so far.
+- `HeadLibrary.pick` gives a head with its own hair only to pedestrians whose style the shells can show (`afro`, `afroShort`, `buzz`, `bald`), and only if the hair category matches the head's tag.
+- Balding heads use a `horseshoe` pattern: hair is removed over the crown in the painted texture and in the shell weights, leaving a fringe at the sides and back.
+- Long, tied and straight short hair stays with the Rocketbox pool and our own heads until card hair grows on the ICT scalp.
+
+**In the crowd.**
+- The build worker now treats ICT heads as ICT: our neck is kept, trimmed lower (`headBand` 0.022), and the head is stitched onto the profile measured in the worker. Before this, the crowd path assembled them like Rocketbox heads.
+- Street test (400 agents): 10 near-ring pedestrians, of which 2 have ICT heads, 1 Rocketbox and 7 our own (`crowd.nearHeads` in the report).
+
+**Fixes on the way.**
+- **Neck landmark.** On an identity whose neck ran higher than the neutral's, the neck landmark fell back to the origin, so the head sank into the shoulders. The cut edge is now lifted level onto each identity's own cut, and the bake fails loudly if the neck loop is missing.
+- **Sex convention.** Pool tags follow `HeadTag` (1 = male, 0 = female), the same as the Rocketbox entries.
+- **Repeatable shots.** `?t=` shots now repeat exactly: `Math.random` is seeded in the test page. The animator's random idle phase had made two shots of the same query differ more than the change being checked.
+- **Neck seam for ICT heads (leads too).** Our neck is trimmed to 22 mm above the seam, and the head's stitch band widened to 35 mm. Delphine's collar strip is quieter for it.
+
+**vs GTA V / VI / RDR2.**
+- Silhouette and face variety at 3–10 m are around GTA V's near pedestrians. GTA V's near pedestrians are roughly 5–10k-triangle heads with their own hair meshes and hand-made 512–1024 textures.
+- These faces are scan-based, so proportions read as more real than GTA V's at the same distance.
+- At close range they fall short of V:
+  - flat 512² skin with no pores in the normal map;
+  - shell hair that reads as a cap on the afros;
+  - a darker band at the collar on some heads.
+- RDR2 and VI are well ahead: per-pedestrian hair cards, wrinkle maps, skin variation.
+
+**Open.**
+- Darker collar band on some pool heads (head–body tone and seam shading).
+- Afro shells read as a cap at close range.
+- No card hair on the ICT scalp yet, so most pedestrians can't use these heads.
+- No distance switch between Delphine's full and light meshes.
+- Only 10 identities.
+
+## Sim acts: fender-bender drivers, ambient scenarios, drunk walkers; M1 cutscene gestures
+
+Board: `shots/characters/50_sim_acts.jpg` (`?characters=1&scene=vendors&anims=1&clips=inspect,argue,shove,exchange_details,play_cards,cooloff,slumped,sweep,drunk_sway`).
+
+**Sim states mapped.** `PedView.state 'act:<name>'` goes through `stateAction` in `CrowdRenderer`, to a baked crowd clip and a near-character action:
+
+| Sim state | Clip |
+|---|---|
+| `inspect` | new: bent at the hips, hands on the knees, head scanning the bumper |
+| `argue` | existing |
+| `shove` | new: a two-handed shove every 1.8 s |
+| `stagger` | existing `stumble` |
+| `exchangeDetails` | new: writing on a pad held at the chest |
+| `sitStoop` | existing `sit_stoop` |
+| `playCards` | new: seated, cards held low, a card played |
+| `watch` | existing |
+| `cooloff` | new: arms up in the hydrant spray, bouncing |
+| `slumped` | new: sitting on the pavement against a wall, head down |
+| `sweep` | new, with a broom (below) |
+
+**Other cases.**
+- `enterCar`: the sim despawns the driver at once, so it's not mapped. `car_enter_l` exists if it ever lingers.
+- Drunk walkers (`state 'drunk'`): the crowd draws a slow walk with the `drunk_sway` overlay. Near characters get `setDrunk(1)`: the heading wobbles, the lower spine rolls, and the upper body sways loose.
+
+**Props for near characters** (`Character.holdProp`, also chosen automatically by `CrowdRenderer`):
+- A broom, aimed each frame from the right fist to the pavement, with the left hand IK'd onto the stick.
+- A hand of cards, and a notepad.
+- Distant crowd figures carry no prop (the baked crowd has no hand props) — a known gap.
+
+**M1 cutscene gestures** (UI & cinematics). Both are upper body and non-looping; alias in brackets:
+- `cs.m01.teddy_check_watch` (1.6 s; alias `check_watch`): the left wrist comes up to the chest and the head bows to it.
+- `cs.m01.mayhew_wave` (1.5 s; alias `wave`): the forearm goes up to head height and the hand rocks.
+
+**How the poses were tuned.** The test scene's `armprobe` reports the shoulder, elbow and wrist positions of each figure, so arm poses were picked from measured grids rather than by eye.
+
+**vs GTA V / VI / RDR2.**
+- GTA V's ambient scenarios use mocapped clips with props on every distance tier. These are hand-keyed: they read at street distance and are stiffer up close.
+- Distant figures carry no props.
+- RDR2-level ambient richness (props on every tier, scenario variants) is ahead.
+
+## Firearms: weapon in hand, draw/holster, aim, recoil, crouch and cover (oversight priority)
+
+Board: `shots/characters/49_weapons_aim.jpg` (`?characters=1&scene=weapons&t=1.4&yaw=90`; `&w=i,j` picks setups).
+
+**Weapons** (`src/characters/build/weapons.ts`). Five generated meshes, invented makes, about 300–700 triangles, two materials each (blued steel and wood):
+- a service revolver, a snub-nose and a semi-auto pistol;
+- a pump shotgun (slung across the back when holstered);
+- a sawn-off double (hidden under the coat when holstered).
+
+**Character API** (`src/characters/weaponRig.ts`), contract sent to the engine:
+- `setWeapon(kind | null)`: equips the weapon holstered. Handguns go in a belt holster on the right hip.
+- `draw()` / `holster()`: promises, 0.55 s for handguns and 0.8 s for long guns. The hand reaches the holster and the gun changes parent halfway through.
+- `setAim(worldPoint | null)`: upper body only, so walking, crouching (`loco.mode 'crouch'`) and cover keep the legs.
+- `fire()`: recoil, plus a `'shot'` event with `{ muzzle, dir }`.
+- `reload()`: the UAL `Pistol_Reload` clip.
+- `muzzle()`: the muzzle position and barrel direction.
+- `setCover({ height: 'low' | 'high', side } | null)`: low cover crouches until aiming, then stands; high cover leans out to `side` when aiming.
+- `weaponState`: one of `none`, `holstered`, `drawing`, `drawn`, `holstering`.
+
+**How the aim works.**
+- **Base pose:** the UAL pistol clips (`Pistol_Idle_Loop` for low-ready; `Pistol_Aim_Down`, `_Neutral` and `_Up` blended by pitch). These are newly retargeted. Spine_01 and spine_02 are masked out, because the clips leaned the torso far back.
+- **Spine:** the chest turns toward the target. Long guns use a bladed stance.
+- **Gun placement.** Handguns sit 0.42 m out on the eye-to-target line, pulled back if out of reach. Long guns have the butt in the right shoulder pocket and re-aim once from their own muzzle.
+- **Hands.** The right arm reaches the grip by two-bone IK, and the hand turns exactly onto the gun. The left hand wraps the grip (handguns) or goes under the forend (long guns). When a hand is out of reach, the clavicle swings the shoulder toward it, as shooters do.
+- **Recoil:** a critically damped spring kicks the muzzle up and the gun back, per weapon.
+
+**Pose pass after oversight review.**
+- Chest kept upright (spine_01 to neck ~6° forward of vertical).
+- Head looks along the aim.
+- Handguns 0.55 m out on the eye line, so the arms are near straight (isosceles), elbows pointing down.
+- The crouch keeps the hips low with an upright torso and the gun at eye line.
+- The shirt shoulder tear is gone in these poses. Small seams remain at the sleeve opening and collar in extreme turns.
+- Board re-shot in side and three-quarter views.
+
+**Engine aliases.**
+- `setHeldWeapon(id)`: a gameplay weapon id, mapped by name to a mesh, then drawn automatically.
+- `setAim(on, pitch)`: aims along the heading at the camera pitch.
+- `melee('light' | 'heavy')`: Punch_Jab or Punch_Cross.
+- New SMG mesh (submachine gun).
+
+**Measured** (report `weapons` in the test):
+- Barrel to target: 0.2–0.8° across all aim setups (handgun level, high, crouched, shotgun, sawn-off, high cover).
+- Right hand on the grip: 0 cm error.
+- Left knuckles to the support point: 6–8 cm, which is the expected palm offset.
+
+**vs GTA V / VI / RDR2.**
+- At the GTA V floor for the core loop: drawn, aimed at the reticle point, recoil, crouch aim, cover lean.
+- Missing next to V: hip-fire versus aim-down-sights distinction, weapon-specific reload clips for the shotgun and revolver, a muzzle-flash light, shell ejection, and holster or draw variants per weapon.
+- RDR2-style per-weapon handling (cocking, fanning, pump action) is not done.
+
+**Open.**
+- The shirt stretches and tears at the shoulder when the shotgun is shouldered (skinning limit at that twist plus a raised arm).
+- No pump action or break-open reload on the shotguns yet (a pistol reload stands in).
+- The shotgun draw grabs the stock at the back of the hip, not over the shoulder.
+
+## Teddy and Nick: current vs ICT candidate board (for the user's sign-off; nothing switched)
+
+Board: `shots/characters/48_teddy_nick_ict_board.jpg`. Each row is current | ICT candidate A | ICT candidate B. To view live: `?characters=1&scene=rocketbox&zoom=head&focus=0&t=2&h_teddy=lead_teddy_ict_a` (Nick: `focus=4&h_nick=lead_nick_ict_a`).
+
+**How the candidates were made.**
+- Synthesised from the written sheets in `heroes.ts`, never from photos:
+  - Teddy: 34, mixed ancestry, nose hump.
+  - Nick: 51, broad head, heavy brow.
+- 12 seeded candidates each, with sex, age and breadth modes set from the sheet. They were shown with `?scene=ict&cands=...` and the two closest picked by eye.
+- Baked as leads at full resolution (about 1.1 MB each, Delphine's budget). They carry:
+  - the sheet's tone, iris and brow colour;
+  - Teddy's stubble (new `stubble` option in `ict_tex.py`);
+  - CC0 MakeHuman photo micro-detail from the young and middle-aged Caucasian male skins.
+- Hair grows from the ICT scalp as a slim shell: 7 mm for `slick`, 12 mm for the side part. Our hair cards don't fit the ICT skull; on it they formed a mop.
+
+**Honest read: the current heads win for both. My recommendation is not to switch yet.**
+- **Hair.** The shell reads as a skull cap. Teddy's Rocketbox hair (its own cards) is far better. Nick's current card hair is a mop, but at least it reads as hair.
+- **Skin.** ICT skin is still flatter than the photographic Rocketbox textures, even with the MakeHuman detail.
+- **Teddy's neck seam.** It's jagged, and the shirt interior (red) shows. His body's neck is thicker than the ICT neck.
+- **Where ICT is ahead.** Proportions are more natural, with no Rocketbox low-poly silhouette, and every candidate keeps the same rig-free pipeline as Delphine.
+
+**What would make ICT win.**
+- Card hair grown on the ICT scalp (the open hair item).
+- Hand-painted or projected pore and wrinkle detail per lead.
+- A neck join that adapts to thicker necks.
+
+**Fixed while making the board: hair spikes.** Long `slick` and `sidePart` cards ran off the head below the ears. There the head map's radial projection lands on the neck or shoulders, and since today's strand texture, those cards showed as thin spikes. Strands now end when a step jumps or they leave the skull radius. This fixes our heads and Nick's current head. Nick's `slick` is still too mop-like; that's logged here.
 
 ## vs GTA V / VI / RDR2 (required on every milestone; `docs/briefs/REFERENCE_GAMES.md`)
 Benchmarks for this stream: faces, skin, hair, clothing, wardrobe variety, facial animation, idle
