@@ -145,3 +145,7 @@ def apply_one(m):
         o["breakDistanceM"] = min(o.get("breakDistanceM", 80), 60)
         o["fallback"] = "goto with timeLimitSec 180"
         o["note"] = (o.get("note", "") + " Curve (audit): the early spike gets a generous tail: 60 m to break, 180 s fallback.").strip()
+    # second pass: checkpoints for objectives inserted above (five_am o2d)
+    if k in CHECKPOINTS:
+        ids = [o["id"] for o in m["objectives"]]
+        m["checkpoints"] = sorted(set(m["checkpoints"]) | {c for c in CHECKPOINTS[k] if c in ids}, key=ids.index)
