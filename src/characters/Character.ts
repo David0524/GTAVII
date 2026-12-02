@@ -9,7 +9,7 @@ import { criticalSpring } from '../shared/spring';
 import type { BodyModel } from './body/BodyModel';
 import { generateAppearance, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
-import { fitGarment, garmentMesh, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
+import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh } from './heads/scalpHair';
 import { neckProfile, neckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, type HeadAsset, type NeckData } from './heads/rocketbox';
@@ -131,8 +131,8 @@ export class Character {
       // Pulling our neck in to ICT's thinner neck left a lit ledge above the collar where the skin
       // flared back out to the shoulders. Rocketbox heads keep the body-side conform.
       const ict = !!(rb && (rb.meta as { packed?: boolean }).packed);
-      const gar = this.desc.overrides?.rbGarment as GarmentAsset | undefined;
-      const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+      const gar = this.garmentAsset();
+      const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
       this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: 0.022 } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...mg } : mg);
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08) : null;
     }
@@ -152,9 +152,9 @@ export class Character {
     // heads that carry their own scalp-hair weights (ICT) grow the hair from their own scalp
     if (rb && this.rbFit && !merge && rb.hair) { const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
     // modelled garments (build/rbGarment.ts): fitted to this body, a textured draw of their own
-    const ga = this.desc.overrides?.rbGarment as GarmentAsset | undefined;
+    const ga = this.garmentAsset();
     if (ga && this.asm.fitBody) {
-      const fb = this.asm.fitBody, fit = fitGarment(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, (this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? {});
+      const fb = this.asm.fitBody, fit = fitGarment(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, (this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {});
       this.meshes.push(garmentMesh(ga, fit, this.asm.lift, skeleton, main.bindMatrix));
       this.garmentFit = fit.stats;
       this.asm.stats.tris += ga.idx.length / 3;
@@ -313,9 +313,17 @@ export class Character {
     }
   }
   setGround(fn: GroundFn | null) { this.ground = fn; }
+  /** The modelled garment kit this outfit wears (a test override, else the outfit's own, if loaded); rbGarment: false opts out */
+  private garmentAsset(): GarmentAsset | undefined {
+    const o = this.desc.overrides?.rbGarment;
+    if (o === false) return undefined;
+    if (o) return o as GarmentAsset;
+    return this.outfit.modelled ? readyGarment(this.outfit.modelled.id) : undefined;
+  }
+
   /** desc.overrides: shallow per-slot outfit overrides; they survive wardrobe changes */
   private applyOutfitOverrides() {
-    if (this.desc.overrides) for (const [k, v] of Object.entries(this.desc.overrides)) if (k in this.outfit && k !== 'hair' && k !== 'rbHead' && k !== 'skinTone' && k !== 'headTint' && k !== 'ourHair') {
+    if (this.desc.overrides) for (const [k, v] of Object.entries(this.desc.overrides)) if (k in this.outfit && k !== 'hair' && k !== 'rbHead' && k !== 'skinTone' && k !== 'headTint' && k !== 'ourHair' && k !== 'rbGarment') {
       const cur = (this.outfit as unknown as Record<string, unknown>)[k];
       (this.outfit as unknown as Record<string, unknown>)[k] = v && typeof v === 'object' && !Array.isArray(v) && cur && typeof cur === 'object' ? { ...cur, ...v } : v;
     }

@@ -224,12 +224,12 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     for (const [hero, [set, gid]] of Object.entries(sets)) {
       const short = hero.split('.')[1].split('_')[0];
       if (only && !only.includes(short)) continue;
-      const a = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, props: [] } }); a.setWardrobe(set); a.animator.setIdle('idle_relaxed');
+      const a = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, props: [], rbGarment: false } }); a.setWardrobe(set); a.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
       const ga = await loadGarment(base, qp.get(`g_${short}`) ?? gid);
-      const b = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, rbGarment: ga, garmentStyle: style, props: [] } }); b.setWardrobe(set); b.animator.setIdle('idle_relaxed');
+      const b = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, rbGarment: ga, garmentStyle: style, props: [] } }); b.setWardrobe(set); b.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
       const mid = qp.get(`m_${short}`) ?? `mh_${short}_${short === 'delphine' ? 'coat' : 'suit'}`;
       const gm = await loadGarment(base, mid);
-      const c = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, rbGarment: gm, garmentStyle: short === 'delphine' ? { ...style, legEase: 0.035 } : style, keepSlots: short === 'delphine' ? JSON.parse(qp.get('keep') ?? '[2]') : [], props: [] } }); c.setWardrobe(set); c.animator.setIdle('idle_relaxed');
+      const c = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, rbGarment: gm, garmentStyle: short === 'delphine' ? { ...style, legEase: 0.035 } : style, keepSlots: short === 'delphine' ? JSON.parse(qp.get('keep') ?? '[2]') : [], props: [] } }); c.setWardrobe(set); c.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
       const cols = (qp.get('cols') ?? 'p,r,m').split(',');
       for (const [k, ch] of [['p', a], ['r', b], ['m', c]] as const) if (cols.includes(k)) chars.push(ch); else ch.object.removeFromParent();
     }

@@ -26,7 +26,9 @@ const OUT = path.resolve(import.meta.dirname, '../../public/characters/rbg');
 const TMP = path.resolve(import.meta.dirname, 'scratch/rbg');
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
 
-interface Spec { id: string; dir: string; tex?: number; recolor?: unknown[]; /** drop faces whose texture centroid falls in these UV rects (e.g. a fur trim) */ dropUV?: [number, number, number, number][] }
+interface Piece { dir: string; recolor?: unknown[]; /** keep only faces whose texture centroid is in these UV rects (e.g. the trousers of a suit) */ keepUV?: [number, number, number, number][]; /** drop faces whose texture centroid falls in these UV rects (e.g. a tie, a fur trim) */ dropUV?: [number, number, number, number][] }
+/** A garment or an outfit kit: one or more MakeHuman pieces merged into one mesh and one texture atlas (one draw). */
+interface Spec extends Partial<Piece> { id: string; tex?: number; pieces?: Piece[] }
 
 // --- the compact vertex order of our body (same rule as build-body.ts) ------------------------------
 const base = parseObj(fs.readFileSync(path.join(RAW, 'base.obj'), 'utf8'));
@@ -39,19 +41,21 @@ const jv = (names: string[]) => names.flatMap((n) => skel.joints[n] as number[])
 for (const j of JOINTS) for (const v of jv(j.mhHead)) keep[v] = 1;
 for (const l of Object.values(LANDMARKS)) for (const v of jv(l)) keep[v] = 1;
 const compactOf = new Int32Array(NSRC).fill(-1);
-let NK = 0; for (let v = 0; v < NSRC; v++) if (keep[v]) compactOf[v] = NK++;
+let NK = 0; const srcList: number[] = []; for (let v = 0; v < NSRC; v++) if (keep[v]) { compactOf[v] = NK++; srcList.push(v); }
+const srcOf = (k: number) => srcList[k];
 const C = (v: number) => { const c = compactOf[v]; if (c < 0) throw new Error(`base vertex ${v} not in the compact body`); return c; };
 
-function build(spec: Spec) {
-  const dir = path.join(RAW, 'mh_clothes', spec.dir);
+interface Loaded { ref: number[]; w: number[]; off: number[]; uv: number[]; idx: number[]; hide: number[]; scales: number[][]; licence: string; author: string; dir: string; maps: { c?: string; n?: string; r?: string; b?: string }; dropped: number }
+function loadPiece(pc: Piece): Loaded {
+  const dir = path.join(RAW, 'mh_clothes', pc.dir);
   const clo = fs.readdirSync(dir).find((f) => f.endsWith('.mhclo'))!;
   const text = fs.readFileSync(path.join(dir, clo), 'utf8').split('\n');
   const head = (k: string) => text.find((l) => l.startsWith(k + ' '))?.split(/\s+/).slice(1);
   const licence = text.find((l) => l.startsWith('# license'))!.slice(10).trim(), author = text.find((l) => l.startsWith('# author'))!.slice(9).trim();
-  if (!/^(CC0|CC BY [34]\.0)$/.test(licence)) throw new Error(`${spec.dir}: licence ${licence} not allowed`);
+  if (!/^(CC0|CC BY [34]\.0)$/.test(licence)) throw new Error(`${pc.dir}: licence ${licence} not allowed`);
+  if (head('basemesh')?.[0] !== 'hm08') throw new Error(`${pc.dir}: not hm08`);
   const sc = (k: string) => { const h = head(k)!; return [C(+h[0]), C(+h[1]), +h[2] * 0.1]; }; // ref distance dm → m
   const scales = [sc('x_scale'), sc('y_scale'), sc('z_scale')];
-  // binding lines
   const ref: number[] = [], w: number[] = [], off: number[] = [], hide: number[] = [];
   let mode = '';
   for (const raw of text) {
@@ -73,40 +77,74 @@ function build(spec: Spec) {
     }
   }
   const obj = parseObj(fs.readFileSync(path.join(dir, head('obj_file')![0]), 'utf8'));
-  if (obj.v.length / 3 !== ref.length / 3) throw new Error(`${spec.dir}: ${obj.v.length / 3} obj verts vs ${ref.length / 3} bindings`);
-  // split per (vertex, texcoord); triangulate
+  if (obj.v.length / 3 !== ref.length / 3) throw new Error(`${pc.dir}: ${obj.v.length / 3} obj verts vs ${ref.length / 3} bindings`);
   const key = new Map<string, number>(), src: number[] = [], uv: number[] = [], idx: number[] = [];
   const corner = (v: number, t: number) => { const k = `${v}/${t}`; let o = key.get(k); if (o === undefined) { o = src.length; key.set(k, o); src.push(v); uv.push(obj.vt[t * 2], obj.vt[t * 2 + 1]); } return o; };
   let dropped = 0;
   for (const f of obj.faces) {
-    if (spec.dropUV) {
+    if (pc.keepUV) {
       const cu = f.t.reduce((a, t) => a + obj.vt[t * 2], 0) / f.t.length, cv = f.t.reduce((a, t) => a + obj.vt[t * 2 + 1], 0) / f.t.length;
-      if (spec.dropUV.some(([u0, v0, u1, v1]) => cu >= u0 && cu <= u1 && cv >= v0 && cv <= v1)) { dropped++; continue; }
+      if (!pc.keepUV.some(([u0, v0, u1, v1]) => cu >= u0 && cu <= u1 && cv >= v0 && cv <= v1)) { dropped++; continue; }
+    }
+    if (pc.dropUV) {
+      const cu = f.t.reduce((a, t) => a + obj.vt[t * 2], 0) / f.t.length, cv = f.t.reduce((a, t) => a + obj.vt[t * 2 + 1], 0) / f.t.length;
+      if (pc.dropUV.some(([u0, v0, u1, v1]) => cu >= u0 && cu <= u1 && cv >= v0 && cv <= v1)) { dropped++; continue; }
     }
     const c = f.v.map((v, i) => corner(v, f.t[i]));
     for (let i = 1; i + 1 < c.length; i++) idx.push(c[0], c[i], c[i + 1]);
   }
-  const n = src.length;
-  const R = new Uint16Array(n * 3), W = new Float32Array(n * 3), O = new Float32Array(n * 3);
-  src.forEach((s, i) => { for (let a = 0; a < 3; a++) { R[i * 3 + a] = ref[s * 3 + a]; W[i * 3 + a] = w[s * 3 + a]; O[i * 3 + a] = off[s * 3 + a]; } });
-  // textures (colour restyled like the Rocketbox ones; the same python job)
+  // a partial piece (keepUV/dropUV) hides only the body vertices whose nearest garment vertex it kept
+  let hidden = hide;
+  if (pc.keepUV || pc.dropUV) {
+    const kept = new Uint8Array(obj.v.length / 3); for (const s2 of src) kept[s2] = 1;
+    hidden = hide.filter((k) => {
+      const bv = srcOf(k), bx = base.v[bv * 3], by = base.v[bv * 3 + 1], bz = base.v[bv * 3 + 2];
+      let best = -1, bd = Infinity;
+      for (let g = 0; g < obj.v.length / 3; g++) { const d = (obj.v[g * 3] - bx) ** 2 + (obj.v[g * 3 + 1] - by) ** 2 + (obj.v[g * 3 + 2] - bz) ** 2; if (d < bd) { bd = d; best = g; } }
+      return best >= 0 && kept[best] === 1;
+    });
+  }
+  const out: Loaded = { ref: [], w: [], off: [], uv, idx, hide: hidden, scales, licence, author, dir: pc.dir, maps: {}, dropped };
+  for (const s2 of src) for (let a = 0; a < 3; a++) { out.ref.push(ref[s2 * 3 + a]); out.w.push(w[s2 * 3 + a]); out.off.push(off[s2 * 3 + a]); }
   const mat = fs.readFileSync(path.join(dir, head('material')![0]), 'utf8');
-  const texOf = (k: string) => mat.match(new RegExp(`^${k}\\s+(\\S+)`, 'm'))?.[1];
-  const T = spec.tex ?? 1024;
-  const job = (src: string | undefined, dst: string, size: number, kind: 'c' | 'n' | 'r') => {
-    if (!src) return 0;
-    const j = path.join(TMP, 'job.json'), pts = path.join(TMP, 'nopts.json'); fs.writeFileSync(pts, '[]');
-    fs.writeFileSync(j, JSON.stringify({ src: path.join(dir, path.basename(src)), dst: path.join(OUT, dst), size, kind, recolor: kind === 'c' ? spec.recolor ?? [] : [], pts, noSkin: true }));
-    execFileSync('python3', ['-I', path.resolve(import.meta.dirname, 'rbg_tex.py'), j], { stdio: ['ignore', 'inherit', 'inherit'] });
-    return fs.statSync(path.join(OUT, dst)).size;
-  };
-  const sizes = { c: job(texOf('diffuseTexture'), `${spec.id}_c.webp`, T, 'c'), n: job(texOf('normalmapTexture'), `${spec.id}_n.webp`, T, 'n'), r: job(texOf('specularmapTexture'), `${spec.id}_r.webp`, T / 2, 'r') };
-  const meta = { id: spec.id, kind: 'mh', source: spec.dir, licence: `${licence} (${author}, MakeHuman community assets)`, scales, tex: T, maps: Object.keys(sizes).filter((k) => (sizes as any)[k] > 0), joints: {} };
-  const blob = writeContainer(meta, { ref: R, w: W, off: O, uv: Uint16Array.from(uv.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 65535))), idx: n < 65536 ? Uint16Array.from(idx) : Uint32Array.from(idx), hide: Uint16Array.from(hide) });
+  const texOf = (k: string) => { const t = mat.match(new RegExp(`^${k}\\s+(\\S+)`, 'm'))?.[1]; return t ? path.join(dir, path.basename(t)) : undefined; };
+  // normal: the material's normal map, else a *norm*/*normal* image in the folder; bump (height) maps become normals in the atlas job
+  const files = fs.readdirSync(dir);
+  const findF = (re: RegExp) => { const f = files.find((x) => re.test(x) && /\.(png|jpe?g)$/i.test(x)); return f ? path.join(dir, f) : undefined; };
+  out.maps = { c: texOf('diffuseTexture'), n: texOf('normalmapTexture') ?? findF(/norm/i), r: texOf('specularmapTexture') ?? texOf('specularTexture') ?? findF(/spec/i), b: texOf('bumpTexture') ?? findF(/bump/i) } as Loaded['maps'];
+  return out;
+}
+
+function build(spec: Spec) {
+  const pieces: Piece[] = spec.pieces ?? [{ dir: spec.dir!, recolor: spec.recolor, dropUV: spec.dropUV }];
+  const L = pieces.map(loadPiece);
+  // atlas: pieces on a grid (1 → whole texture, 2 → halves stacked, 3-4 → quadrants)
+  const T = spec.tex ?? 2048, grid = L.length === 1 ? [1, 1] : L.length === 2 ? [1, 2] : [2, 2];
+  const cell = (k: number) => ({ u0: (k % grid[0]) / grid[0], v0: 1 - (Math.floor(k / grid[0]) + 1) / grid[1], du: 1 / grid[0], dv: 1 / grid[1] });
+  const ref: number[] = [], w: number[] = [], off: number[] = [], uv: number[] = [], idx: number[] = [], piece: number[] = [];
+  const hide = new Set<number>();
+  L.forEach((p, k) => {
+    const base = ref.length / 3, c = cell(k);
+    ref.push(...p.ref); w.push(...p.w); off.push(...p.off);
+    for (let i = 0; i < p.uv.length; i += 2) uv.push(c.u0 + Math.min(1, Math.max(0, p.uv[i])) * c.du, c.v0 + Math.min(1, Math.max(0, p.uv[i + 1])) * c.dv);
+    for (const x of p.idx) idx.push(base + x);
+    for (let i = 0; i < p.ref.length / 3; i++) piece.push(k);
+    for (const h of p.hide) hide.add(h);
+  });
+  const n = ref.length / 3;
+  // textures: each piece restyled at its cell size, composed into the atlas (python job), desktop + phone (_lo, half size)
+  const job = path.join(TMP, 'atlas.json');
+  fs.writeFileSync(job, JSON.stringify({ size: T, grid, out: path.join(OUT, spec.id), pieces: L.map((p, k) => ({ maps: p.maps, recolor: pieces[k].recolor ?? [] })) }));
+  execFileSync('python3', ['-I', path.resolve(import.meta.dirname, 'mhg_atlas.py'), job], { stdio: ['ignore', 'inherit', 'inherit'] });
+  const sz = (f: string) => (fs.existsSync(path.join(OUT, f)) ? fs.statSync(path.join(OUT, f)).size : 0);
+  const sizes = { c: sz(`${spec.id}_c.webp`), n: sz(`${spec.id}_n.webp`), r: sz(`${spec.id}_r.webp`) };
+  const licences = [...new Set(L.map((p) => `${p.licence} (${p.author}: ${p.dir})`))];
+  const meta = { id: spec.id, kind: 'mh', source: L.map((p) => p.dir).join('+'), licence: `${licences.join('; ')}, MakeHuman community assets`, scales: L.map((p) => p.scales), tex: T, maps: ['c', 'n', 'r'], lo: true, joints: {} };
+  const blob = writeContainer(meta, { ref: Uint16Array.from(ref), w: Float32Array.from(w), off: Float32Array.from(off), piece: Uint8Array.from(piece), uv: Uint16Array.from(uv.map((x) => Math.round(x * 65535))), idx: n < 65536 ? Uint16Array.from(idx) : Uint32Array.from(idx), hide: Uint16Array.from([...hide]) });
   fs.writeFileSync(path.join(OUT, `${spec.id}.bin`), blob);
   const total = blob.length + sizes.c + sizes.n + sizes.r;
-  console.log(spec.id.padEnd(18), spec.dir.padEnd(34), licence.padEnd(10), 'verts', n, 'tris', idx.length / 3, 'dropped faces', dropped, 'hides', hide.length, 'KB', (total / 1024).toFixed(0), sizes);
-  return { id: spec.id, source: spec.dir, kind: 'mh', licence, author, bytes: total, tris: idx.length / 3 };
+  console.log(spec.id.padEnd(20), meta.source.slice(0, 60).padEnd(40), 'verts', n, 'tris', idx.length / 3, 'dropped', L.reduce((a, p) => a + p.dropped, 0), 'hides', hide.size, 'KB', (total / 1024).toFixed(0), sizes);
+  return { id: spec.id, source: meta.source, kind: 'mh', licence: meta.licence, bytes: total, tris: idx.length / 3 };
 }
 
 const specs = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'mhg_specs.json'), 'utf8')) as Spec[];

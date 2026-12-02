@@ -1261,3 +1261,105 @@ moves the capsule, how traversal detection hands targets to the animation, and r
      sewing, Teddy cleaning a revolver.
    - Interiors: counters, booths, working behind counters, door opening, leaning in
      doorways, tight-space locomotion.
+
+## Garment-pipeline comparison (oversight request, 2026-12-02) — shot 59
+
+**Question:** at gameplay distance the procedural "inflate" garments read as balloons. Do modelled garments do better, at what cost?
+
+**Board** `shots/characters/59_garment_pipelines.jpg`: Teddy (grey suit), Delphine (trench), Nick (navy suit). Each lead appears three ways:
+- **A** our procedural inflate (current);
+- **B** a Rocketbox clothed body (MIT);
+- **C** MakeHuman community clothes (Toigo suits CC0; punkduck winter coat CC BY 3.0).
+
+Each lead has a medium shot of all three plus a three-quarter close-up of each. References are EPA DOCUMERICA street photos (New York, 1973–74; NARA 548426 and 548269, US federal work and public domain). The Commons file pages were not re-checked because Commons rate-limited us.
+
+**Pipelines built**
+- **B** (`tools/characters/build-rb-garments.ts`, `rbg_specs.json`):
+  - Takes the Business_* body material minus the hands and bare skin.
+  - Biped bones are mapped onto our joints by name; the Biped rest joints are kept as landmarks.
+  - At runtime (`src/characters/build/rbGarment.ts`):
+    - Skeleton map: each joint gets a translation, a minimal rotation and a length scale, blended by skin weight.
+    - Girth fit: 24 torso slices (sides, front and back fitted separately) and 8 slices per limb.
+    - Collision: push-out along the body normal, with the push field smoothed.
+- **C** (`tools/characters/build-mh-garments.ts`, `mhg_specs.json`):
+  - The .mhclo barycentric binding is remapped to our compact hm08 vertex order.
+  - Because our body *is* the hm08 base mesh, the garment follows every morph exactly, with no retarget error.
+  - `delete_verts` becomes the hidden-skin list. Skin weights come from the bound body vertices.
+- **Both:**
+  - Restyled for 1974: a Lab recolour of the cloth keeps the baked folds and weave, and the tie and shirt are recoloured separately.
+  - Trousers flare from the knee to the hem (moderate).
+  - B also gets a suppressed jacket waist.
+  - Coats get leg and hip clearance, and our trousers are clipped above mid-thigh under a coat.
+
+**Measurements** (whole character including the head; headless build, SwiftShader host CPU):
+
+| Lead | A tris / draws / textures | B | C |
+|---|---|---|---|
+| Teddy | 25.3k / 2 / none | 9.2k / 3 / 2×1024² + 512² | 20.8k / 3 / 2×1024² + 512² |
+| Delphine | 60.8k / 3 / none | 45.4k / 4 / 2×1024² + 512² | 56.3k / 4 / 1×1024² |
+| Nick | 32.1k / 2 / none | 16.0k / 3 / 2×1024² + 512² | 33.5k / 3 / 2×1024² + 512² |
+
+- **Garment mesh alone:**
+  - B: 2.4–2.7k tris. Rocketbox is low-poly, so the silhouette faceting shows at close-up range.
+  - C: 7.4–16.3k tris.
+- **Fit at build time:** B 41–56 ms, C 10–26 ms.
+- **Download per garment:** B 213–384 KB, C 254–761 KB (WebP; normal maps dominate).
+- **Phone-tier memory per lead garment (estimates, not measured on a device):**
+  - Today, textures decode to RGBA8: about 12.6 MB (2 × 5.6 MB + 1.4 MB, with mips).
+  - With KTX2 at about 1 byte per pixel (ASTC/ETC2): about 3.2 MB at 1024².
+  - At 512² (phone tier): about 0.8 MB.
+- **Draw calls:** +1 per character (the garment needs its own textured material).
+- **The procedural path** has no per-character texture memory, but it spends 18–19k of its 22k main-draw triangles on garments.
+
+**Verdict:**
+- Both B and C clearly beat A. They have tailored shoulders, real lapels, a jacket hem and straight trousers instead of balloon limbs. B and C are close to each other.
+- **C fits our parametric bodies by construction**: Nick's barrel chest, Delphine's long limbs, any crowd body. Its sewing-pattern UVs also make recolouring and pattern swaps trivial, and its CC0 suit catalogue is larger.
+- **B has the best baked fold detail and the lowest triangle count**, but it is a fixed mannequin that must be refitted. Rocketbox also has no women's long coat (Delphine's B is a blazer).
+- **Recommendation:** C as the lead and archetype garment base, with B's suits as alternates where a look is missing.
+
+**vs GTA V/VI/RDR2:**
+- Those games use authored garments per character (and per outfit), with baked fold normals, and RDR2 adds secondary cloth.
+- B and C close the silhouette gap at gameplay distance. They don't yet have cloth secondary motion, a fold normal re-bake for our proportions, or wrinkle maps.
+
+**Not done or known issues (honest list):**
+- 1974 mesh edits:
+  - Lapel widening and longer collar points are **not** done. Only the flare and the waist are.
+  - C's lapels are modern-narrow.
+- Delphine:
+  - C's coat neckline shows bare skin (there is no blouse under it yet).
+  - The coat panel tones differ slightly.
+  - It has no normal or roughness maps.
+- Teddy's B cuff shows a small dark texel.
+- Deformation in motion is not yet verified (`walk=` treadmill added); the shots are idle poses.
+- KTX2 not built for garments.
+- Crowd archetypes not migrated.
+
+### Add-ons folded into the comparison (oversight, after the Sete Colinas brief) — shot 60
+
+**Rocketbox mocap (MIT).**
+- The library has about 157 distinct clips, each exported three ways: in place, xy root motion, xyz root motion (471 FBX). Male and female sets.
+- Clips include:
+  - sitting at a chair or table (idle variants);
+  - phone, newspaper, umbrella, drink, documents, take_picture;
+  - knock on a door, try a door inwards or outwards;
+  - many conversation gestures, idles and drunk idles.
+- `tools/characters/build-anims.ts` now has a Biped source adapter (bones mapped by name). The bind pose comes from a real avatar's figure pose, because a clip file's own rest is just a frame of the take. The pelvis offset is measured from the ground, because the Biped root sits at the pelvis.
+- Seven ambient clips were added as `rb_*`:
+  - rb_sit_chair_idle, rb_phone_talk, rb_knock_door, rb_newspaper_idle, rb_umbrella_idle, rb_drink, rb_idle_neutral.
+  - Each is cropped to its first 12 s.
+  - Together they add about 1.0 MB to anims.bin (1.08 → 2.08 MiB). Before shipping more clips: lower fps or quantise further, and load ambient clips lazily.
+- All seven retarget cleanly onto our rig (shot 60, top row).
+- "Cell phone" is anachronistic for 1974. It becomes a payphone-handset gesture or is cut.
+- The MakeHuman suit deforms cleanly through these poses and a treadmill walk. That is a visual check, not a measured one.
+
+**Subdivide and decimate (the peer game's recipe), Rocketbox suits** (`subdiv: 0.8` in `rbg_specs.json`; `nick_suit_sd`, `teddy_suit_sd`):
+- One step of Loop subdivision on the welded topology, with UV seams and open boundaries kept.
+- Then meshoptimizer down to 80%.
+- Result: 2.4k → 7.6k tris (Nick) and 2.6k → 8.3k tris (Teddy), with 0.7 mm maximum decimation error.
+- Shoulders and sleeves round off visibly. Loop shrinks the mesh slightly, which reads as a little slimmer.
+- Download +110 KB per garment.
+
+**Quaternius Universal Base Characters** (free Standard pack):
+- Licence: CC0 per its `License_Standard.txt`. quaternius.com/license.html adds a no-standalone-redistribution clause, so it needs a legal read if we ship it.
+- The hair, brow and beard meshes are 830–3,284 tris each, opaque and on a UE-style skeleton. They are stylised clumps, not strand cards.
+- Verdict: wrong look for our realistic leads, and no better than our generated cards plus scalp shells. At most a far-LOD silhouette proxy. Not adopted; nothing shipped.
