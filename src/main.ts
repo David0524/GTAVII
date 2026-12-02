@@ -98,10 +98,12 @@ async function main() {
   await world.load();
   loadReport.mark('manifest');
   scene.add(world.root);
-  // PBR step 2: material-library detail on the ground (asphalt, sidewalk); streams in behind the title, ?pbr=0 off
+  // PBR step 2: material-library detail on the ground (asphalt, sidewalk) and facades (brick, brownstone, terra cotta, cast iron, tar roofs); streams in behind the title, ?pbr=0 off
   if (params.get('pbr') !== '0') {
     const lib = materialLibrary(renderer, quality.name as never);
     void world.groundMat.pbr.load(lib).then(() => loadReport.mark('pbr ground')).catch((e) => console.warn('[pbr] ground sets', e));
+    // facades: 6 extra array fetches per wall pixel; off on Low (phones) until benched on the device, ?pbr=1 forces it
+    if (quality.name !== 'low' || params.get('pbr') === '1') void world.buildingMat.pbr.load(lib).then(() => loadReport.mark('pbr facades')).catch((e) => console.warn('[pbr] facade sets', e));
   }
   world.onChunkReady.add((c) => physics.addChunk(c));
   world.onChunkUnload.add((k) => physics.removeChunk(k));

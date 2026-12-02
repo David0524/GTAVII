@@ -37,3 +37,33 @@ const tex = await loadTexture(renderer, 'textures/<stream>/x', { quality });   /
   array at load time. A helper for that comes with the material library (step 2).
 
 Verified (2026-12-02, headless WebGL2): ETC1S → ETC2 RGB, UASTC → ASTC 4x4, full mip chains, tier pick per preset.
+
+## Material library (PBR step 2, 2026-12-02)
+Nine CC0 sets from ambientCG (`content/materials.json`), built with
+```
+npx tsx tools/textures/materials.ts [--only id,id] [--force]
+```
+It fetches the 2K masters into `tools/textures/masters/` (gitignored), tiles non-square sets to a square, packs
+`orm` = R AO, G roughness, B metalness, **A height**, and encodes `public/textures/materials/<id>/{albedo,normal,orm}`.
+`index.json` gives each set's tile size in metres and its mean linear albedo.
+
+| set | source | used on |
+|---|---|---|
+| brick_tenement | Bricks097 | walk-ups, lofts, taxpayers, Chelsea; postwar white brick (luminance only) |
+| brownstone | Bricks066 + tint | ~30% of tenements (hash per building), base colour replaced by brownstone |
+| terracotta_glazed | Tiles008 + tint | prewar offices, setback towers, Beaux-Arts, civic, Deco |
+| cast_iron_painted | PaintedMetal012 + tint | cast-iron fronts |
+| tar_roof | Asphalt026A | every flat roof |
+| asphalt_road / sidewalk | Asphalt025C / Concrete031 | ground: road, lots, paint / sidewalks, plazas |
+| subway_tile, belgian_block | Tiles010 / PavingStones046 | not wired yet (stations, interiors; old streets, gutters) |
+
+**Runtime** (`src/render/MaterialLibrary.ts`): `materialLibrary(renderer, quality).set(id)` or `.array(ids)`.
+`assembleArray(textures)` stacks same-size KTX2 textures into a `CompressedArrayTexture`; interiors can use it for
+their per-type arrays. `pbrArrayLayer(ids)` is the shader handle. Its `sample(map, uv, layer[, level])` creates nodes on
+placeholders, and `load(lib)` swaps the real arrays in and raises `ready`, so the material blends in rather than pops.
+
+**Shading rule:** detail is a *high-pass ratio*: albedo divided by the set's own 16-texel mip. It is applied to the
+calibrated base colour (STYLE_GUIDE tones and per-building vertex colours stay authoritative). Detail is mostly
+luminance, and normal, roughness and AO are blended by pixel footprint. This keeps stock-set blotches from repeating on
+the tile grid and from shifting the palette. `?pbr=0` turns it off. Facades are off on Low until a phone bench (`?pbr=1`
+forces them on).
