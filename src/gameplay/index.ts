@@ -72,6 +72,7 @@ import { loadVendorMenus, MONTE, Monte, SHINE, Vendors, VENDOR_KINDS, type Monte
 import { allowed as moveAllowed, locomotion as moveLocomotion, landing, bargeChance, tackleChance, TACKLE, BARGE_SECONDS, DOORS, LADDER_PER_M, STAMINA_COST, TURNSTILE, type Carrying, type DoorKind, type MoveAction, type MoverState } from './player/movement';
 import { Economy, POOL_RATING } from './economy';
 import { Closet, type GoodsRecord } from './items/clothing';
+import { RetryState, type CheckpointPose, type MidCheckpoint, type ObjectiveLike } from './missions/runtime';
 import { Brands, receipt } from './data/brands';
 import { loadLuxury, periodCost, periodDays, EVICT_AFTER, type HomeDef, type LandlordLines, type LuxGood, type Tenancy } from './economy/luxury';
 import { PERMIT_FLAG } from './data/narrativeAdapter';
@@ -781,8 +782,21 @@ export class Gameplay {
   /** A mission checkpoint (the runtime calls it at mission start and at each checkpoint). Wasted or busted inside
    *  a mission, the UI offers Retry (restore this, nothing lost) or Give up (the consequences stand). */
   checkpoint() { this.checkpointSave = JSON.parse(JSON.stringify(this.serialize())); }
-  retryCheckpoint() { const c = this.checkpointSave; if (!c) return false; this.deserialize(JSON.parse(JSON.stringify(c))); return true; }
-  clearCheckpoint() { this.checkpointSave = null; }
+  retryCheckpoint() { const c = this.checkpointSave; if (!c) return false; const r = this.retryState.serialize(); this.deserialize(JSON.parse(JSON.stringify(c))); this.retryState.restore(r); this.retryState.retrying = true; this.retryState.mid = null; return true; }
+  clearCheckpoint() { this.checkpointSave = null; this.retryState.clear(); }
+  /** mid-objective checkpoints and skip-on-retry (missions/runtime.ts RetryState) */
+  readonly retryState = new RetryState();
+  /**
+   * Call each tick during an objective (the mission runtime): every 90 s of a tail, chase, escort or getaway, when it's
+   * safe, saves the pose you give it plus the whole gameplay state (money, ammo, health, heat). Returns the checkpoint when saved.
+   */
+  midCheckpoint(o: ObjectiveLike, elapsed: number, pose: CheckpointPose) { return this.retryState.autoCheckpoint(o, elapsed, () => pose, () => this.serialize()); }
+  /** A fail: if this objective has a mid-checkpoint, restore the gameplay state from it and return the pose to put the
+   *  player, target and timer back; null = retry from the scripted checkpoint (retryCheckpoint). */
+  retryFromMid(): MidCheckpoint | null { const m = this.retryState.retry(); if (!m) return null; if (m.party) this.deserialize(JSON.parse(JSON.stringify(m.party))); return m; }
+  /** dialogue: record a line as heard; on a retry, `skipDialogue` says it can be skipped */
+  dialogueHeard(id: string) { this.retryState.heard(id); }
+  skipDialogue(id: string) { return this.retryState.skip(id); }
   get inCheckpoint() { return !!this.checkpointSave; }
   /** Point a gun at / get in a witness's face. */
   intimidate(pedId: string) {

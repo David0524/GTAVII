@@ -109,20 +109,25 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   // replay after a fail: from the checkpoint to the end of the failing objective. `skip`: a retry skips dialogue,
   // switches and doors already seen (GTA V's retry), so only the playing counts.
   const SKIPPABLE = new Set(['dialogue', 'switch_to', 'enter_interior']);
-  const replayOf = (cp: Set<number>, skip: boolean) => {
+  // `auto`: the runtime's mid-objective checkpoints (missions/runtime.ts RetryState, every 90 s in a tail, chase, escort
+  // or getaway): past the first 90 s, a fail replays at most the last 90 s
+  const AUTO = (o: O) => o.type === 'follow' || o.type === 'chase' || o.type === 'escort' || o.type === 'evade' || (o.type === 'deliver' && !!o.getaway);
+  const replayOf = (cp: Set<number>, skip: boolean, auto = false) => {
     let worst = 0, worstAt = '', acc = 0;
     for (let i = 0; i < objs.length; i++) {
       if (cp.has(i)) acc = 0;
       const mid = objs[i].checkpointAfterMarker ? mins[i] / 2 : 0;
       const own = mid ? mins[i] - mid : mins[i];
       // only where you can fail (a fight, a chase, a tail, a getaway, an escort, a sneak) does a replay happen
-      if (hard(objs[i]) > 0 && acc + own > worst) { worst = acc + own; worstAt = objs[i].id; }
+      const r = auto && AUTO(objs[i]) && own > 1.5 ? 1.5 : acc + own;
+      if (hard(objs[i]) > 0 && r > worst) { worst = r; worstAt = objs[i].id; }
       acc += skip && SKIPPABLE.has(objs[i].type) ? 0 : mins[i];
     }
     return { worst, worstAt };
   };
   const { worst, worstAt } = replayOf(cps, false);
   const skipRun = replayOf(cps, true);
+  const autoRun = replayOf(cps, true, true);
   // greedy fix: add a checkpoint at the start of the objective where the replay would cross the limit (with skipping)
   const add: string[] = [], cp2 = new Set(cps), long: string[] = [];
   for (let guard = 0; guard < objs.length; guard++) {
@@ -133,7 +138,6 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   }
   // fails that refer to something the mission doesn't have
   const issues: string[] = [];
-  const types = new Set(objs.map((o) => o.type));
   for (const fl of m.fail ?? []) {
     if (fl.type === 'target_lost' && fl.objective && !objs.some((o) => o.id === fl.objective && ['chase', 'follow', 'escort', 'combat', 'evade'].includes(o.type))) issues.push(`fail target_lost → ${fl.objective} is not a chase/follow/escort/combat`);
     if (fl.type === 'vehicle_destroyed' && !objs.some((o) => o.type === 'enter_vehicle' || o.type === 'deliver' || o.type === 'chase' || o.vehicle || o.vehicleAllowed)) issues.push('fail vehicle_destroyed with no vehicle objective');
@@ -155,7 +159,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   const missing = [...want].filter((v) => !verbs.has(v));
   if (missing.length) issues.push(`variety promises ${missing.join(', ')} but no objective uses it`);
   rows.push({ n: m.number, id: m.id.replace('mission.', ''), act: m.act, lead: (m.playAs ?? '').replace('char.', '').split('_')[0], min: m.durationMin, objectives: objs.length, checkpoints: (m.checkpoints ?? []).length,
-    worstReplayMin: +worst.toFixed(1), replayIfDialogueSkipped: +skipRun.worst.toFixed(1), addCheckpoints: add, needsMidCheckpoint: long, difficulty: +objs.reduce((a, o) => a + hard(o), 0).toFixed(1), verbs: [...verbs].join(' '), clarity, issues });
+    worstReplayMin: +worst.toFixed(1), replayIfDialogueSkipped: +skipRun.worst.toFixed(1), replayWithAutoCheckpoints: +autoRun.worst.toFixed(1), addCheckpoints: add, needsMidCheckpoint: long, difficulty: +objs.reduce((a, o) => a + hard(o), 0).toFixed(1), verbs: [...verbs].join(' '), clarity, issues });
 }
 rows.sort((a, b) => a.n - b.n);
 // the curve: flag a mission more than 1.8x the rolling mean of the three before it, or an act 2/3 mission easier than act 1's mean
@@ -164,12 +168,12 @@ rows.forEach((r, i) => {
   const prev = rows.slice(Math.max(0, i - 3), i); const mean = prev.length ? prev.reduce((a, x) => a + x.difficulty, 0) / prev.length : r.difficulty;
   if (prev.length && r.difficulty > 1.8 * mean + 1.5) r.issues.push(`difficulty spike: ${r.difficulty} vs ${mean.toFixed(1)} for the three before`);
 });
-const byAct = [1, 2, 3].map((a) => { const rs = rows.filter((r) => r.act === a); return { act: a, missions: rs.length, meanDifficulty: +(rs.reduce((s, r) => s + r.difficulty, 0) / Math.max(1, rs.length)).toFixed(1), meanWorstReplay: +(rs.reduce((s, r) => s + r.worstReplayMin, 0) / Math.max(1, rs.length)).toFixed(1), meanIfSkipped: +(rs.reduce((s, r) => s + r.replayIfDialogueSkipped, 0) / Math.max(1, rs.length)).toFixed(1), overReplay: rs.filter((r) => r.worstReplayMin > REPLAY_MAX).length, overIfSkipped: rs.filter((r) => r.replayIfDialogueSkipped > REPLAY_MAX).length }; });
+const byAct = [1, 2, 3].map((a) => { const rs = rows.filter((r) => r.act === a); return { act: a, missions: rs.length, meanDifficulty: +(rs.reduce((s, r) => s + r.difficulty, 0) / Math.max(1, rs.length)).toFixed(1), meanWorstReplay: +(rs.reduce((s, r) => s + r.worstReplayMin, 0) / Math.max(1, rs.length)).toFixed(1), meanIfSkipped: +(rs.reduce((s, r) => s + r.replayIfDialogueSkipped, 0) / Math.max(1, rs.length)).toFixed(1), overReplay: rs.filter((r) => r.worstReplayMin > REPLAY_MAX).length, overIfSkipped: rs.filter((r) => r.replayIfDialogueSkipped > REPLAY_MAX).length, meanWithAuto: +(rs.reduce((s, r) => s + r.replayWithAutoCheckpoints, 0) / Math.max(1, rs.length)).toFixed(1), overWithAuto: rs.filter((r) => r.replayWithAutoCheckpoints > REPLAY_MAX).length }; });
 const verbCount: Record<string, number> = {}; for (const r of rows) for (const v of r.verbs.split(' ').filter(Boolean)) verbCount[v] = (verbCount[v] ?? 0) + 1;
 console.table(rows.map((r) => ({ n: r.n, id: r.id, act: r.act, min: r.min, cps: r.checkpoints, replay: r.worstReplayMin, skip: r.replayIfDialogueSkipped, add: r.addCheckpoints.join(','), mid: r.needsMidCheckpoint.length, diff: r.difficulty, verbs: r.verbs })));
 console.table(byAct); console.log('verbs across the story:', verbCount, 'act-1 mean difficulty', act1.toFixed(1));
 fs.writeFileSync('docs/gameplay_mission_audit.json', JSON.stringify({ replayMaxMin: REPLAY_MAX, textMax: TEXT_MAX, byAct, verbCount, rows }, null, 1));
 // the per-mission table for the doc
-const md = ['| # | mission | act | min | checkpoints | worst replay (min) | add checkpoint at | mid-objective checkpoint | difficulty | verbs | other issues |', '|---|---|---|---|---|---|---|---|---|---|---|',
-  ...rows.map((r) => `| ${r.n} | ${r.id} | ${r.act} | ${r.min} | ${r.checkpoints} | ${r.worstReplayMin}${r.worstReplayMin > REPLAY_MAX ? ' ⚠' : ''} | ${r.addCheckpoints.join(', ') || '—'} | ${r.needsMidCheckpoint.map((x: string) => x.split(' ')[0]).join(', ') || '—'} | ${r.difficulty} | ${r.verbs || '—'} | ${r.issues.filter((i: string) => !i.startsWith('replay')).join('; ') || '—'} |`)];
+const md = ['| # | mission | act | min | checkpoints | worst replay (min) | with auto mid-checkpoints | add checkpoint at | mid-objective checkpoint | difficulty | verbs | other issues |', '|---|---|---|---|---|---|---|---|---|---|---|---|',
+  ...rows.map((r) => `| ${r.n} | ${r.id} | ${r.act} | ${r.min} | ${r.checkpoints} | ${r.worstReplayMin}${r.worstReplayMin > REPLAY_MAX ? ' ⚠' : ''} | ${r.replayWithAutoCheckpoints}${r.replayWithAutoCheckpoints > REPLAY_MAX ? ' ⚠' : ''} | ${r.addCheckpoints.join(', ') || '—'} | ${r.needsMidCheckpoint.map((x: string) => x.split(' ')[0]).join(', ') || '—'} | ${r.difficulty} | ${r.verbs || '—'} | ${r.issues.filter((i: string) => !i.startsWith('replay')).join('; ') || '—'} |`)];
 fs.writeFileSync('docs/gameplay_mission_audit.md', `# Mission audit (generated by tools/gameplay/missionAudit.ts)\n\n${md.join('\n')}\n`);

@@ -240,3 +240,13 @@ The free-roam economy is wired to the gameplay wallet and the crime system, but 
 
 ## From gameplay: 19. Pass narrative's luxury.json and brands.json through to the adapter
 `adaptNarrative(files)` now takes `luxury` (content/luxury.json) and `brands` (content/brands.json) alongside ammo, weapons and shops. The `Gameplay` constructor loads both: the luxury goods, the home ladder and landlord lines, and the brand parodies for shop, item and seller names and receipts. Please add the two files to the narrative content loader that feeds `GameplayGlue`. Until then, the game shows gameplay's placeholder names and has no luxury catalogue.
+
+## From gameplay: 20. Mid-objective checkpoints and skip-on-retry (the mission audit; gameplay owns the logic)
+Gameplay has the logic (`missions/runtime.ts` RetryState, tested); the runtime only calls it. Four calls:
+- **Each tick of an objective:** `g.midCheckpoint(objective, elapsedSec, { player: {x, z, yaw, vehicle}, target: {id, x, z, yaw, speed} | null, heat, hpFrac, targetDist })`.
+  It saves every 90 s of a follow, chase, escort, evade or getaway deliver, only when safe (target within 80% of `keepWithinM`, hp ≥ 30%), together with gameplay's whole state.
+- **On a fail:** `const m = g.retryFromMid()`. If `m` is non-null, gameplay's state is already restored; put the player and target at `m.player` and `m.target` and set the objective timer to `m.elapsed`. If it's null, use `g.retryCheckpoint()` (the scripted checkpoint) as now.
+- **Dialogue:** call `g.dialogueHeard(id)` when a line plays. On a retry, `g.skipDialogue(id)` says it can be skipped.
+- **Mission start:** `g.checkpoint()`. On pass or abandon, `g.clearCheckpoint()` (also clears the mid-checkpoints and the heard lines).
+
+Measured (`tools/gameplay/missionAudit.ts`): missions replaying more than 2 min after a fail drop from 17/32 to 9/32, and Act 2's mean worst replay from 4.0 to 1.7 min. The 9 left are drives followed by a fight and need a scripted checkpoint before the fight (content: narrative has the list).

@@ -916,9 +916,16 @@ Three headless benches, each against the reference feel. Reports: `docs/gameplay
    - **Broken promise:** Five AM's variety note promises a brawl that no objective has.
    - GTA V's variety is in mixing a mission's verbs. Moving two of the eleven brawls to a getaway or a race in Act 2 or 3 (both systems are built and benched) would spread the variety.
 
+**Mid-objective checkpoints, built (oversight's call):** `missions/runtime.ts` RetryState is a pure, tested helper, with the facade wrappers `midCheckpoint`, `retryFromMid`, `dialogueHeard` and `skipDialogue` (engine request 20).
+- **When it saves:** every 90 s of a tail, chase, escort, evade or getaway, when it's safe (target within 80% of the leash, hp ≥ 30%).
+- **What it saves:** the player and target pose, the heat, the elapsed time and gameplay's whole state.
+- **Skip-on-retry:** it remembers heard lines.
+- **Effect (the audit's auto column):** missions replaying more than 2 min after a fail drop from **17 to 9**. Mean worst replay goes 2.8 → 2.2 in Act 1, 4.0 → 1.7 in Act 2, and 1.9 → 1.6 in Act 3.
+- **What's left:** the 9 remaining are a drive followed by a fight, which needs a scripted checkpoint before the fight.
+
 **Asks out:**
 - **Narrative:**
-  - the mid-objective checkpoints listed;
+  - the scripted checkpoints before fights (surcharge, contact_sheet, the_club, tax_day, cold_storage, shoebox, flip, fire_watch, the_ledger);
   - the six fail-state gaps;
   - Five AM's brawl;
   - optionally, one Act 2 or 3 mission per act trading a brawl for a getaway or race;
