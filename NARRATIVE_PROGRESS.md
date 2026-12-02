@@ -1038,3 +1038,4 @@ ChatGPT image prompts if necessary for signs, branding, etc".
   - avoidSpottedM on contact_sheet o3/o6/o7, contact_prints o3/o6 and carbon_copy o7.
   - Variety: Act 1 hack o4 becomes a cab race; Act 2 tax_day's arcade melee becomes a getaway with the club's money; Act 3 the_address o6b's crowd melee becomes a getaway in Delroy's cab.
   - Curve: contact_sheet o8 now has a generous tail (60 m break, 180 s fallback).
+- **Vehicle makers (2 Dec 2026, vehicles chat):** added Harlan-Davies Motor Co. (Harley-Davidson, 0.75), Trumpet Motorcycles (Triumph, 0.7), Swindle Cycle Co. (Schwinn, 0.7) and Interstellar Harvester (International Harvester, 0.7). `livery` house copy is set on 13 brands. Pre-ship USPTO: all four.

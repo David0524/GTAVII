@@ -41,6 +41,15 @@ P = [
  ("brand.ostrander", "(full-line Detroit maker: original)", "Ostrander Motor Car Co.", "carmaker", None, "", "Vehicles chat registry.", "original"),
  ("brand.delacorte", "(luxury division: original)", "Delacorte", "carmaker", None, "", "Vehicles chat registry.", "original"),
  ("brand.whitcomb", "(economy division: original)", "Whitcomb", "carmaker", None, "", "Vehicles chat registry.", "original"),
+ # vehicle makers (vehicles chat request, 2 Dec 2026)
+ ("brand.harlan_davies", "Harley-Davidson", "Harlan-Davies Motor Co.", "motorcycles", 0.75, "'Harlan-Davies: loud enough to hear in Jersey.' The police Patrol 650 rides on it.",
+  "Orange and black; a winged 'HD' monogram in a circle, not the bar-and-shield.", "available"),
+ ("brand.trumpet", "Triumph", "Trumpet Motorcycles", "motorcycles", 0.7, "'Trumpet: you'll hear it coming.' British twins for men in leather.",
+  "Cream tank badge, a brass trumpet under the script, not the real swept 'R'.", "available"),
+ ("brand.swindle", "Schwinn", "Swindle Cycle Co.", "bicycles and carrier trikes", 0.7, "'Swindle: it's a steal.' Every messenger's roadster and the delis' carrier trikes.",
+  "Red script on the down-tube, a chainring-and-feather head badge.", "available"),
+ ("brand.interstellar", "International Harvester", "Interstellar Harvester", "trucks", 0.7, "'Interstellar: hauling since before the moon landing.'",
+  "Red grille badge, a star over a stalk of wheat, never the real 'IH' person-on-tractor mark.", "available"),
  # available for ambient use (period consumer brands), not yet placed
  ("brand.cola_coma", "Coca-Cola", "Cola-Coma", "soda", 0.75, "'Cola-Coma: the pause that never ends.'", "Red disc, white flowing script, drawn fresh: a sleepy eye in the O.", "available"),
  ("brand.pep_up", "Pepsi-Cola", "Pep-Up Cola", "soda", 0.7, "'Pep-Up: for the generation that's still awake.'", "Red, white and blue split circle with a lightning stripe.", "available"),
@@ -60,6 +69,14 @@ P = [
 
 
 # Gameplay ids each parody names (gameplay asks for `ids`; entries without ids resolve by their own id).
+# House copy for liveries (vehicles chat reads `livery`). Slogans are ours; none echoes a real one.
+LIVERY = {"brand.daily_ticker": "New York's Picture-Taking Paper", "brand.cola_coma": "The pause that never ends",
+          "brand.shafter": "Have another. Then another.", "brand.mercys": "Have mercy on your wallet",
+          "brand.confused_edison": "Back in an hour (probably)", "brand.komodo_color": "Capture the city before it bites",
+          "brand.western_reunion": "Wire home. They'll forgive you.", "brand.moribund": "Fill 'er up (odd days only)",
+          "brand.ex_oh": "New name, same gas", "brand.checkmate_cab": "Your move, Mac", "brand.swindle": "It's a steal",
+          "brand.interstellar": "Hauling since before the moon", "brand.harlan_davies": "Loud enough to hear in Jersey"}
+
 IDS = {"brand.mercys": ["biz.baxter_lowe", "shop.baxter_lowe_menswear", "loc.lacys"],
        "brand.komodo_color": ["biz.kodiak"], "brand.western_reunion": ["biz.gc_atlas_wire"],
        "brand.confused_edison": ["biz.hudson_union"], "brand.daily_ticker": ["biz.daily_ticker"],
@@ -108,7 +125,7 @@ def originals(have):
 
 def main():
     out = {"_note": "Brand registry (user decision 2 Dec 2026, docs/briefs/NAMING.md): GTA-style parodies, about 75% similar. Places keep their real names (content/landmarks.json); brands use only names from this file. 'similarity' is narrative's self-rating (target 0.7-0.8). Every parody is on the pre-ship trademark list (a lawyer reviews before release).",
-           "brands": [{"id": i, "real": r, "name": n, "category": c, "similarity": s, "joke": j, "art": a, "status": st, "ids": IDS.get(i, [])}
+           "brands": [{"id": i, "real": r, "name": n, "category": c, "similarity": s, "joke": j, "art": a, "status": st, "ids": IDS.get(i, []), **({"livery": LIVERY[i]} if i in LIVERY else {})}
                       for i, r, n, c, s, j, a, st in P]}
     have = {b["name"]: b for b in out["brands"]}
     out["brands"] += originals(have)
