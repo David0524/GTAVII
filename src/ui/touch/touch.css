@@ -80,3 +80,6 @@ body.touch .t74-clock { right: calc(70px + var(--safe-r)); }
   animation: tc-hold .45s linear forwards; }
 @property --p { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 @keyframes tc-hold { to { --p: 100%; } }
+/* jammed: the Reload button turns red and says so until it's racked */
+.tc-btn.jam { box-shadow: inset 0 0 0 2px #c8361f !important; }
+.tc-btn.jam b small { display: block; font: 700 8.5px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: #e0634a; }

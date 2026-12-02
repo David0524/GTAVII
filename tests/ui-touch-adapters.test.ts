@@ -47,3 +47,11 @@ test('gameplay adapter: the context alt verb (greet / antagonize) passes through
   t.doAltContext!();
   assert.deepEqual(calls, ['alt']);
 });
+
+test('gameplay adapter: head-shot nudge passes through (lock to head/legs on a vertical drag)', () => {
+  const { g, calls } = fakes();
+  g.nudgeLock = (dy) => calls.push(`nudge:${dy}`); g.releaseNudge = () => calls.push('release');
+  const t = gameplayTouch(g, () => null);
+  t.nudgeLock!(-17); t.releaseNudge!();
+  assert.deepEqual(calls, ['nudge:-17', 'release']);
+});

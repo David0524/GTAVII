@@ -16,6 +16,7 @@ import { MiniMap } from '../map/MiniMap';
 import { CATEGORIES, type RevealVia } from '../map/places';
 import { icon, type IconName } from '../icons';
 import { MissionCard } from './MissionCard';
+import { CombatFeedback } from './CombatFeedback';
 import { uiSettings, type Mode3, type UiSettingsData } from '../settings/uiSettings';
 import { radioLine } from './radio';
 import { callout, voicedCallout, routeVoice, type CallLine } from '../map/Route';
@@ -58,6 +59,7 @@ export class GameHud {
   readonly cost = { frame: 0 };
 
   private mcard = new MissionCard();
+  private combat!: CombatFeedback;
   private discoverHints = new Map<string, { notify?: 'silent' | 'toast'; mission?: string }>();
   private addQ: { name: string; cat: string; why?: string; how: string; mission?: string }[] = [];
   private addT = 0;
@@ -93,6 +95,7 @@ export class GameHud {
       <div class="t74-prompts u-prompts"></div>`;
     this.minimap = new MiniMap(model, host.streets);
     this.el.appendChild(this.minimap.el);
+    this.combat = new CombatFeedback(host); this.el.appendChild(this.combat.el);
     this.notes = this.q('.u-notes'); this.sub = this.q('.u-sub');
     document.body.appendChild(this.el);
 
@@ -156,6 +159,7 @@ export class GameHud {
     const t0 = performance.now();
     this.trav(dt);
     this.mcard.update(dt);
+    this.combat.update(dt);
     this.flushAdded(dt);
     this.t += dt;
     for (const [k, v] of this.shown) this.shown.set(k, v - dt);
