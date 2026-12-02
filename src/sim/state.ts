@@ -35,6 +35,8 @@ export interface Vehicle {
   dpDone: boolean; busServed: number; blockedBy: string;
   /** last most-constraining obstacle (debug) */
   why: string;
+  /** cached distance to the playable edge and when to refresh it */
+  edgeD?: number; edgeT?: number;
 }
 
 export interface Ped {
@@ -60,6 +62,8 @@ export interface Ped {
   vendor?: string; carry?: string; carryUntil?: number; buyCd?: number;
   /** memory of the player (memory.ts): the worst thing they saw the player do and when; greeting cooldown */
   memKind?: string; memT?: number; greetCd?: number;
+  /** someone within 1.8 m on the last walk step (update LOD stays off) */
+  crowded?: boolean;
   /** seconds held up near the kerb (joins the crossing crowd) */
   kerbT?: number;
   /** waiting slot at the kerb (edge s and lat; -1: none, e.g. on a traffic island) */
@@ -76,6 +80,8 @@ export interface CopState {
   arriveR?: number;
   /** closest it has come to the goal so far (drive-by detection) */
   minD?: number;
+  /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
+  goalGroup?: number;
   id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'roadblock' | 'idle';
   x: number; z: number; cx: number; cz: number; radius: number; yaw: number; target: string | null; urgent: boolean; siren: boolean; maxSpeed: number;
   route: number[]; arrived: boolean; stuckT: number; blockIds: number;
@@ -179,6 +185,13 @@ export function viewWeight(S: { view: SimCore['view'] }, x: number, z: number): 
   return c >= v.cosHalf ? 1.4 : c >= -0.2 ? 0.95 : 0.45;
 }
 /** May something appear here without being seen popping in? (out of the cone, or in it beyond the fade) */
+/** edgeDistance on a 10 m grid (memoised): for density ramps, where a few metres don't matter. */
+const edgeGrid = new Map<number, number>();
+export function edgeDistanceCoarse(x: number, z: number, exact: (x: number, z: number) => number): number {
+  const i = Math.round(x / 10), j = Math.round(z / 10), k = (i + 4096) * 8192 + (j + 4096);
+  let d = edgeGrid.get(k); if (d === undefined) { d = exact(i * 10, j * 10); edgeGrid.set(k, d); }
+  return d;
+}
 export function hiddenSpawn(S: { view: SimCore['view'] }, x: number, z: number, minOut: number): boolean {
   const v = S.view; if (!v) return false;
   const dx = x - v.x, dz = z - v.z, d = Math.hypot(dx, dz);

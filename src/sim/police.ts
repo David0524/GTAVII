@@ -68,9 +68,8 @@ export function nearestLane(S: SimCore, x: number, z: number): { lane: number; s
 }
 /** Expected siren travel time (s) from a lane group to the lane group nearest (gx,gz). */
 export function sirenTimeTo(S: SimCore, fromGroup: number, gx: number, gz: number): number {
-  const goal = nearestLane(S, gx, gz);
-  if (goal.lane < 0) return Infinity;
-  const to = S.net.g.links[goal.lane].group;
+  const to = goalGroupFrom(S, gx, gz, fromGroup).group;
+  if (to < 0) return Infinity;
   const path = routeGroups(S, fromGroup, to, true);
   if (!path.length) return Infinity;
   let t = 0;
@@ -79,7 +78,7 @@ export function sirenTimeTo(S: SimCore, fromGroup: number, gx: number, gz: numbe
 }
 /** A free lane spot whose siren travel time to (x,z) is close to `targetSec` (a unit already on patrol nearby). */
 export function responderStart(S: SimCore, x: number, z: number, targetSec = 20): { lane: number; s: number } | null {
-  let best: { lane: number; s: number } | null = null, bd = Infinity;
+  let best: { lane: number; s: number } | null = null, bd = Infinity, bestLoop: { lane: number; s: number } | null = null, bdLoop = Infinity;
   for (let tries = 0; tries < 100; tries++) {
     const a = S.rng.next() * Math.PI * 2, r = S.rng.range(80, 260);
     const near = nearestLane(S, x + Math.cos(a) * r, z + Math.sin(a) * r);
@@ -92,15 +91,17 @@ export function responderStart(S: SimCore, x: number, z: number, targetSec = 20)
     if (S.occ[near.lane].some((o) => Math.abs(o.s - s) < o.len / 2 + 9)) continue;
     sampleAt(S.net.g.links[near.lane].pts, S.net.cum[near.lane], s, tmp);
     if (S.vehicles.some((o) => Math.hypot(o.x - tmp[0], o.z - tmp[1]) < o.len / 2 + 7)) continue;
-    // never a start that must loop round the one-way grid (empty avenues can look 'faster' than the queues near the scene)
-    const straight = Math.hypot(tmp[0] - x, tmp[1] - z), goalL = nearestLane(S, x, z).lane;
-    if (goalL >= 0 && routeCost(S, S.net.g.links[near.lane].group, S.net.g.links[goalL].group) > Math.max(350, straight * 2.5)) continue;
+    // never a start that must loop round the one-way grid (empty avenues can look 'faster' than the queues near the
+    // scene); kept only as a last resort
+    const straight = Math.hypot(tmp[0] - x, tmp[1] - z);
+    const loop = goalGroupFrom(S, x, z, S.net.g.links[near.lane].group).cost > Math.max(350, straight * 2.5);
     const t = sirenTimeTo(S, S.net.g.links[near.lane].group, x, z) + (len - s) / 15;
     const dev = Math.abs(t - targetSec);
+    if (loop) { if (dev < bdLoop) { bdLoop = dev; bestLoop = { lane: near.lane, s }; } continue; }
     if (dev < bd) { bd = dev; best = { lane: near.lane, s }; }
     if (dev < 4) break;
   }
-  return best;
+  return best ?? bestLoop;
 }
 /** Driving distance (m) along the legal shortest route between two lane groups (Infinity if unreachable). */
 export function routeCost(S: SimCore, from: number, to: number): number {
@@ -148,6 +149,51 @@ function routeGroups(S: SimCore, from: number, to: number, siren = false): numbe
 }
 
 // ------------------------------------------------------------------ targets
+/**
+ * The lane group a unit drives to for a scene at (gx, gz). A siren unit doesn't drive into a side street
+ * (parked solid, one lane): it stops on the nearest open corridor within ~75 m and the crew walks in
+ * (arrival radius widened to match). Shared by routing and by choosing where responders start.
+ */
+export function goalGroupFor(S: SimCore, gx: number, gz: number, siren: boolean): { group: number; arriveR?: number } {
+  const net = S.net, goal = nearestLane(S, gx, gz); if (goal.lane < 0) return { group: -1 };
+  const g0 = net.g.links[goal.lane].group;
+  if (!siren || groupMajor(S, g0)) return { group: g0 };
+  let bd = 75, alt = -1;
+  for (const l of net.lanesNear(gx, gz, 75, new Set())) {
+    if (net.g.links[l].kind !== LinkKind.Lane || !groupMajor(S, net.g.links[l].group) || groupParked(S, net.g.links[l].group)) continue;
+    const p = net.g.links[l].pts; let d = Infinity;
+    for (let k = 0; k < p.length; k += 2) d = Math.min(d, Math.hypot(p[k] - gx, p[k + 1] - gz));
+    if (d < bd) { bd = d; alt = l; }
+  }
+  return alt >= 0 ? { group: net.g.links[alt].group, arriveR: Math.max(45, bd + 20) } : { group: g0 };
+}
+/**
+ * For a siren unit coming from lane group `from`: the best group to stop on near the scene, weighing the drive
+ * there against the walk in (route metres + 3 x metres from the scene). The nearest lane can be a one-block
+ * one-way only reachable by a loop round the grid (7th Ave between 43rd and 42nd), when the two-way street
+ * 60 m away is a straight run. `cost` = that route's metres.
+ */
+export function goalGroupFrom(S: SimCore, gx: number, gz: number, from: number): { group: number; arriveR?: number; cost: number } {
+  const net = S.net, base = goalGroupFor(S, gx, gz, true);
+  if (base.group < 0) return { group: -1, cost: Infinity };
+  let best = { group: base.group, arriveR: base.arriveR, cost: routeCost(S, from, base.group) };
+  let bestScore = best.cost + 3 * groupDist(S, base.group, gx, gz);
+  const seen = new Set<number>([base.group]);
+  for (const l of net.lanesNear(gx, gz, 70, new Set())) {
+    const L = net.g.links[l]; if (L.kind !== LinkKind.Lane || seen.has(L.group)) continue;
+    seen.add(L.group);
+    if (!groupMajor(S, L.group) || groupParked(S, L.group)) continue;
+    const d = groupDist(S, L.group, gx, gz); if (d > 70) continue;
+    const cost = routeCost(S, from, L.group), score = cost + 3 * d;
+    if (score < bestScore) { bestScore = score; best = { group: L.group, arriveR: Math.max(45, d + 20), cost }; }
+  }
+  return best;
+}
+function groupDist(S: SimCore, g: number, x: number, z: number): number {
+  const p = S.net.g.links[S.net.groups.get(g)![0]].pts; let d = Infinity;
+  for (let k = 0; k < p.length; k += 2) d = Math.min(d, Math.hypot(p[k] - x, p[k + 1] - z));
+  return d;
+}
 function actorPos(S: SimCore, id: string | null): Actor | null {
   if (!id) return null;
   return S.actors.find((a) => a.id === id || (id === 'player' && a.kind === 'player')) ?? null;
@@ -188,18 +234,13 @@ export function routeConnectorTo(S: SimCore, v: Vehicle, gx: number, gz: number,
   const net = S.net, L = net.g.links[v.link];
   if (L.kind !== LinkKind.Lane) return { conn: -1, path: [] };
   if (goalGroup < 0) {
-    const goal = nearestLane(S, gx, gz); if (goal.lane < 0) return { conn: -1, path: [] }; goalGroup = net.g.links[goal.lane].group;
-    // a siren unit doesn't drive into a side street (parked solid, one lane): it stops on the nearest open corridor
-    // within ~75 m and the crew walks in (arrival radius widened to match)
-    if (siren && !groupMajor(S, goalGroup)) {
-      let bd = 75, alt = -1;
-      for (const l of net.lanesNear(gx, gz, 75, new Set())) {
-        if (net.g.links[l].kind !== LinkKind.Lane || !groupMajor(S, net.g.links[l].group) || groupParked(S, net.g.links[l].group)) continue;
-        const p = net.g.links[l].pts; let d = Infinity;
-        for (let k = 0; k < p.length; k += 2) d = Math.min(d, Math.hypot(p[k] - gx, p[k + 1] - gz));
-        if (d < bd) { bd = d; alt = l; }
-      }
-      if (alt >= 0) { goalGroup = net.g.links[alt].group; v.cop!.arriveR = Math.max(45, bd + 20); }
+    const c = v.cop!;
+    if (siren && c.mode === 'goto' && c.goalGroup !== undefined) goalGroup = c.goalGroup; // chosen once per scene
+    else {
+      const gg = siren && c.mode === 'goto' ? goalGroupFrom(S, gx, gz, L.group) : goalGroupFor(S, gx, gz, siren);
+      if (gg.group < 0) return { conn: -1, path: [] };
+      goalGroup = gg.group; if (gg.arriveR) c.arriveR = gg.arriveR;
+      if (siren && c.mode === 'goto') c.goalGroup = gg.group;
     }
   }
   const path = routeGroups(S, L.group, goalGroup, siren);
@@ -237,7 +278,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
     const at = v.s + Math.max(4, v.v * v.v / 5);
     if (at < net.len[v.link] - 4) { v.stopLink = v.link; v.stopAt = at; v.stopKind = 'police'; }
     else if (L.kind === LinkKind.Lane && net.len[v.link] - 4 > v.s + 2) { v.stopLink = v.link; v.stopAt = net.len[v.link] - 4; v.stopKind = 'police'; } // brake hard to the end of the block
-    else if (v.v < 2 && L.kind === LinkKind.Lane) { v.stopLink = v.link; v.stopAt = v.s; v.stopKind = 'police'; } // no room ahead: this is the spot
+    else if (v.v < 2 && L.kind === LinkKind.Lane) { v.stopLink = v.link; v.stopAt = Math.max(v.s, Math.min(v.len / 2 + 2, S.net.len[v.link] - 1)); v.stopKind = 'police'; } // no room ahead: this is the spot
     else c.pullInNext = true;
   }
   // passing the scene within sight but routed the long way round (one-ways): pull in here, the crew walks
@@ -252,7 +293,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   // (a block away if it's stuck in a side street parked solid: nothing will let it through)
   const walkR = groupParked(S, L.group) && !groupMajor(S, L.group) ? 130 : 90;
   if ((c.mode === 'goto' || c.role) && c.mode !== 'roadblock' && !c.arrived && d < walkR && v.v < 0.5 && c.stuckT > 3 && v.stopLink !== v.link) {
-    v.stopLink = v.link; v.stopAt = v.s; v.stopKind = 'police';
+    v.stopLink = v.link; v.stopAt = Math.max(v.s, Math.min(v.len / 2 + 2, S.net.len[v.link] - 1)); v.stopKind = 'police';
   }
   // carried over from the previous block: pull in at the start of this one
   if (c.pullInNext && L.kind === LinkKind.Lane && v.stopLink !== v.link && !c.arrived) {
@@ -260,7 +301,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
     const at = Math.max(v.s + Math.max(3, v.v * v.v / 6), Math.min(12, net.len[v.link] - 4)); // a spot it can actually stop at from this speed, clear of the junction mouth (turning bodies swing into the lane start)
     if (at < net.len[v.link] - 2) { v.stopLink = v.link; v.stopAt = at; v.stopKind = 'police'; }
   }
-  if ((c.mode === 'goto' || c.mode === 'roadblock') && !c.arrived && v.stopLink === v.link && v.s >= v.stopAt - 3 && v.v < 1) {
+  if ((c.mode === 'goto' || c.mode === 'roadblock') && !c.arrived && v.stopLink === v.link && v.s >= v.stopAt - 3 && v.v < 1 && v.s > v.len / 2 + 1.5) { // (never parked with its tail in the junction)
     v.stopLink = -1; v.stopAt = -1; v.v = 0;
     if (c.mode === 'roadblock') startRoadblock(S, v);
     else { v.state = 'onScene'; v.dwell = c.role === 'ambulance' ? S.rng.range(40, 80) : c.role === 'fire' ? S.rng.range(120, 240) : c.role === 'tow' ? S.rng.range(20, 30) : Infinity; v.latTarget = v.lat; } // stay put: the kerb may already be taken
@@ -280,7 +321,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
     const target = sHere > v.s + 2 ? Math.max(sHere, Math.min(12, net.len[v.link] - 4)) : d < 140 ? Math.max(v.s + 8, 12) : -1; // (never in the junction mouth)
     if (target > 0 && target < net.len[v.link] - 4 && v.stopLink !== v.link) { v.stopLink = v.link; v.stopAt = target; v.stopKind = 'police'; }
     const sGoal = v.stopLink === v.link ? v.stopAt : sHere;
-    if (v.stopLink === v.link && v.s >= sGoal - 3 && v.v < 1) {
+    if (v.stopLink === v.link && v.s >= sGoal - 3 && v.v < 1 && v.s > v.len / 2 + 1.5) {
       v.stopLink = -1; v.stopAt = -1; v.v = 0;
       if (c.mode === 'roadblock') startRoadblock(S, v);
       else { v.state = 'onScene'; v.dwell = c.role === 'ambulance' ? S.rng.range(40, 80) : c.role === 'fire' ? S.rng.range(120, 240) : c.role === 'tow' ? S.rng.range(20, 30) : Infinity; v.latTarget = v.lat; } // stay put: the kerb may already be taken
@@ -385,7 +426,7 @@ export function spawnPolice(S: SimCore, opts: { kind: 'foot' | 'car'; x: number;
 }
 
 export function setCopGoal(S: SimCore, c: CopState, agent: Vehicle | Ped, goal: PoliceGoal) {
-  c.arrived = false; c.route = []; c.stuckT = 0; c.minD = undefined; c.arriveR = undefined;
+  c.arrived = false; c.route = []; c.stuckT = 0; c.minD = undefined; c.arriveR = undefined; c.goalGroup = undefined;
   c.maxSpeed = goal.maxSpeed ?? (c.kind === 'car' ? 20 : 4);
   c.urgent = goal.kind === 'goto' ? !!goal.urgent : goal.kind === 'pursue' || goal.kind === 'boxIn' || goal.kind === 'roadblock';
   c.target = goal.kind === 'pursue' || goal.kind === 'boxIn' ? goal.target : null;

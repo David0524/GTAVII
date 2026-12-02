@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readChunk, PoiKind, GroundKind } from '../../src/shared/chunkFormat.ts';
 import { CHUNK_SIZE } from '../../src/shared/geo.ts';
-import { edgeDistance } from '../../src/shared/bounds.ts';
+import { edgeDistance, PLAYABLE_ANNEX } from '../../src/shared/bounds.ts';
 import { cumLengths, hash2, offsetPoly, polyIntersect, polyLength, pointInPolygon, projectOnPoly, reversePoly, sampleAt, subPoly } from '../../src/sim/geom.ts';
 import {
   writeLaneGraph, JuncFlag, WildKind, type WildSpot, LinkKind, RoadFlag, Turn, LinkFlag, WalkKind, SpotKind,
@@ -584,6 +584,8 @@ for (const [a, b] of sideEdge) if (a >= 0 && b >= 0) { walkEdges[a].opposite = b
 {
   const G = groupLanes.length;
   const gAlive = new Array(G).fill(true);
+  const exitGroup = new Set<number>();
+  const annex = (x: number, z: number) => x > PLAYABLE_ANNEX.minX && x < PLAYABLE_ANNEX.maxX && z > PLAYABLE_ANNEX.minZ && z < PLAYABLE_ANNEX.maxZ;
   const tgtGroup = (c: number) => links[links[c].next[0]].group;
   let added = 0;
   for (let outer = 0; outer < 10; outer++) {
@@ -616,18 +618,29 @@ for (const [a, b] of sideEdge) if (a >= 0 && b >= 0) { walkEdges[a].opposite = b
   }
   // entries from the city beyond the edge: a dropped group that starts at the playable edge and leads into the
   // kept network is a source (the sim feeds traffic in there), e.g. 7th Avenue coming down from uptown
-  let entries = 0;
-  for (let g = 0; g < G; g++) {
+  // (the Grand Central annex is a thin appendix whose streets are cut 26-45 m short of its edge: entries there
+  // count from 45 m, and its streets that lead off the edge are kept as exits: the sim drives a car straight on
+  // past the end of an exit lane and removes it at the edge)
+  let entries = 0, exitsN = 0;
+  for (let rep = 0; rep < 3; rep++) for (let g = 0; g < G; g++) {
     if (gAlive[g]) continue;
     const first = links[groupLanes[g][0]].pts;
-    if (edgeDistance(first[0], first[1]) > 25) continue;
+    if (edgeDistance(first[0], first[1]) > (annex(first[0], first[1]) ? 45 : 25)) continue;
     if (!groupLanes[g].some((l) => links[l].next.some((c) => gAlive[tgtGroup(c)]))) continue;
     gAlive[g] = true; entries++;
   }
-  if (outer === 0) log(`edge entries revived: ${entries}`);
+  for (let rep = 0; rep < 3; rep++) for (let g = 0; g < G; g++) {
+    if (gAlive[g]) continue;
+    const pts = links[groupLanes[g][0]].pts, ex = pts[pts.length - 2], ez = pts[pts.length - 1];
+    if (!annex(ex, ez) || edgeDistance(ex, ez) > 45) continue;
+    // reached from the kept network
+    if (!links.some((c, ci) => c.kind !== LinkKind.Lane && tgtGroup(ci) === g && gAlive[links[srcOf.get(ci)!].group])) continue;
+    gAlive[g] = true; exitGroup.add(g); exitsN++;
+  }
+  if (outer === 0) log(`edge entries revived: ${entries}; annex exits: ${exitsN}`);
   // exits for every lane of a surviving group; a group where some lane can't get one is dropped and we re-prune
   let killed = 0;
-  for (let g = 0; g < G; g++) if (gAlive[g]) for (const [i, l] of groupLanes[g].entries()) {
+  for (let g = 0; g < G; g++) if (gAlive[g] && !exitGroup.has(g)) for (const [i, l] of groupLanes[g].entries()) {
     if (links[l].next.some((c) => gAlive[tgtGroup(c)])) continue;
     const sibs = groupLanes[g].flatMap((s2) => links[s2].next).filter((c) => gAlive[tgtGroup(c)])
       .sort((x, y) => links[x].turn - links[y].turn || Math.abs(links[x].laneIndex - i) - Math.abs(links[y].laneIndex - i) || x - y);
@@ -654,8 +667,10 @@ for (const [a, b] of sideEdge) if (a >= 0 && b >= 0) { walkEdges[a].opposite = b
   }
   log(`SCC prune: ${links.length} -> ${kept.length} links (${kept.filter((l) => l.kind === LinkKind.Lane).length} lanes; ${added} exits added)`);
   links = kept;
-  const deadEnds = links.filter((l) => l.kind === LinkKind.Lane && !l.next.length).length;
-  if (deadEnds) throw new Error(`${deadEnds} lanes without exits after pruning`);
+  const deadEnds = links.filter((l) => l.kind === LinkKind.Lane && !l.next.length);
+  const bad = deadEnds.filter((l) => { const p = l.pts, x = p[p.length - 2], z = p[p.length - 1]; return !annex(x, z) || edgeDistance(x, z) > 45; });
+  if (bad.length) throw new Error(`${bad.length} lanes without exits after pruning`);
+  if (deadEnds.length) log(`exit lanes (off the annex edge): ${deadEnds.length}`);
 }
 /** Where two paths come closer than thr (vehicle bodies would touch): [start on a, END of the zone on b],
  *  so a vehicle on b only counts as clear once it has left the whole shared zone. */
