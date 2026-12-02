@@ -320,6 +320,26 @@
       "short": "Pershing Sq",
       "keepReal": "Place name kept (user decision 2 Dec 2026: 'keep iconic places'; docs/briefs/NAMING.md).",
       "signage": []
+    },
+    {
+      "id": "lm.flatiron",
+      "real": "Flatiron Building",
+      "aliases": [
+        "Fuller Building",
+        "the Flatiron"
+      ],
+      "name": "Flatiron Building",
+      "short": "Flatiron Bldg.",
+      "sign": null,
+      "signage": [
+        {
+          "slot": "none",
+          "text": null,
+          "note": "No name on the facade (true in 1974). Ground-floor shop awnings on the Broadway and Fifth sides use invented names from content/brands.json; the prow is plain limestone. Teddy's M1 opening is staged at the prow (loc.flatiron_prow)."
+        }
+      ],
+      "place": "loc.flatiron_prow",
+      "keepReal": "Place name kept (user decision 2 Dec 2026, verbatim: 'Empire State Building, Chelsea Hotel, Flatiron are all fine'; docs/briefs/NAMING.md)."
     }
   ]
 }
