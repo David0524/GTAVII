@@ -1,3 +1,4 @@
+import { sMid, type ModelSpec } from './gen/spec';
 import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
@@ -73,7 +74,7 @@ const OWNER = new Map<number, Vehicle>();
 export function vehicleOfCollider(c: RAPIER.Collider | null | undefined): Vehicle | null { return c ? OWNER.get(c.handle) ?? null : null; }
 
 const MAX_HOLES = 48;
-const MAX_SCUFFS = 24;
+const MAX_SCUFFS = 64;
 let scuffMat: THREE.MeshStandardNodeMaterial | null = null;
 /** Scuffs: grey-white scratch streaks and a dark rubber smear, drawn once on a canvas (shared). */
 function scuffMaterial() {
@@ -208,7 +209,7 @@ export class Vehicle implements Lightable {
     this.mats = createMaterialSet(quality, {
       paint: save?.paint ?? variant.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: variant.metallic, vinyl: variant.vinylColor, dirt: save?.dirt ?? variant.dirt,
       seat: SEATS[variant.seed % SEATS.length], seeThroughGlass: cabGlass,
-      wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec.sillY) },
+      wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec) },
     });
     // distant LODs have no cabin: they keep opaque glass
     const opaque = this.mats.array.map((mt, i) => (SLOTS[i].startsWith('glass') ? this.mats.bySlot.glass : mt));
@@ -819,6 +820,20 @@ export class Vehicle implements Lightable {
     // ---------------------------------------------------- impacts (contact impulses from last step)
     ph.sampleContacts(this.contact);
     const dvStep = this.contact.impulse / ph.mass;
+    this.scuffCool -= dt;
+    if (dvStep > 0.035 && this.scuffCool <= 0 && this.contact.other && Math.abs(this.contact.normal.y) < 0.6) { // side and end hits, not the floor
+      // every knock and scrape leaves paint transfer and scratches along the slide direction
+      this.object.updateMatrixWorld();
+      const lp = this.object.worldToLocal(this.contact.point.clone());
+      const lv = ph.body.linvel();
+      const slide = new THREE.Vector3(lv.x, lv.y, lv.z).applyQuaternion(this.object.getWorldQuaternion(new THREE.Quaternion()).invert());
+      const speed = slide.length();
+      // the struck face from the contact normal (a corner rubbing a wall marks the side, not the nose)
+      const ln = this.contact.normal.clone().applyQuaternion(this.object.getWorldQuaternion(new THREE.Quaternion()).invert());
+      const face: Zone = Math.abs(ln.x) > Math.abs(ln.z) * 0.8 ? (lp.x > 0 ? 'right' : 'left') : lp.z < 0 ? 'front' : 'rear';
+      this.addScuffs(lp, face, slide, dvStep > 1 ? 3 : 1, 1 + Math.min(2.5, speed * 0.25));
+      this.scuffCool = 0.1;
+    }
     if (dvStep > 0.3) {
       if (this.episode.quiet > 0.2) { this.episode.dv = 0; this.episode.applied = 0; this.episode.emitted = false; }
       this.episode.quiet = 0;
@@ -1217,20 +1232,42 @@ export class Vehicle implements Lightable {
     const zone = typeof where === 'string' ? where : this.zoneOf(where as THREE.Vector3);
     this.dent(this.object.localToWorld(lp.clone()), 0.012, 0.3);
     // scuffs: two or three streaks across the panel, facing out of it
-    const n = new THREE.Vector3(zone === 'front' ? 0 : zone === 'rear' ? 0 : zone === 'right' ? 1 : -1, 0, zone === 'front' ? -1 : zone === 'rear' ? 1 : 0);
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
-    for (let k = 0; k < 3; k++) {
-      const i = this.scuffN++ % MAX_SCUFFS;
-      const p = lp.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.12, (Math.random() - 0.5) * 0.25)).addScaledVector(n, 0.012);
-      const rq = q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (Math.random() - 0.5) * 0.5));
-      this.scuffs.setMatrixAt(i, new THREE.Matrix4().compose(p, rq, new THREE.Vector3(0.7 + Math.random() * 0.6, 0.7 + Math.random() * 0.5, 1)));
-    }
-    this.scuffs.count = Math.min(MAX_SCUFFS, this.scuffN);
-    this.scuffs.instanceMatrix.needsUpdate = true;
+    this.addScuffs(lp, zone, null, 3, 1);
     this.zones[zone] = Math.min(1, this.zones[zone] + 0.02);
     this.refreshDamage(true);
     this.emit('component', { vehicleId: this.id, kind: 'part', detail: `scuff:${zone}${other ? ':' + other : ''}`, source: other } satisfies ComponentEvent);
   }
+  /**
+   * Scuff and scratch streaks on a panel (body-local point), laid along `slide` (body-local sliding
+   * direction; random when null), stretched by `stretch`. They accumulate (ring buffer of
+   * MAX_SCUFFS) until repair().
+   */
+  private addScuffs(lp: THREE.Vector3, zone: Zone, slide: THREE.Vector3 | null, count: number, stretch: number) {
+    const n = new THREE.Vector3(zone === 'front' ? 0 : zone === 'rear' ? 0 : zone === 'right' ? 1 : -1, 0, zone === 'front' ? -1 : zone === 'rear' ? 1 : 0);
+    const g = this.asset.lod0;
+    // sit on the panel's face (the contact point can be a little inside or outside the skin)
+    const p0 = lp.clone();
+    if (zone === 'left' || zone === 'right') { p0.x = n.x * (g.halfW - 0.02); p0.z = Math.min(Math.max(p0.z, g.minZ + 0.95), g.maxZ - 0.95); } else p0.z = zone === 'front' ? g.minZ + 0.1 : g.maxZ - 0.1;
+    p0.y = Math.min(Math.max(p0.y, 0.45), g.height * 0.6);
+    // never over a wheel opening: lift onto the fender above the arch
+    if (zone === 'left' || zone === 'right') for (const w of g.wheels) if (Math.hypot(p0.y - w.y, p0.z - w.z) < w.r + 0.14) p0.z = w.z + (w.front ? 1 : -1) * (w.r + 0.32); // onto the door side of the arch
+    const t = (slide && slide.lengthSq() > 1e-4 ? slide.clone() : new THREE.Vector3(Math.random() - 0.5, (Math.random() - 0.5) * 0.4, Math.random() - 0.5)).addScaledVector(n, -0);
+    t.addScaledVector(n, -t.dot(n));
+    if (t.lengthSq() < 1e-6) t.set(0, 1, 0).cross(n);
+    t.normalize();
+    for (let k = 0; k < count; k++) {
+      const i = this.scuffN++ % MAX_SCUFFS;
+      const x = t.clone().applyAxisAngle(n, (Math.random() - 0.5) * 0.35);
+      const y = new THREE.Vector3().crossVectors(n, x);
+      const p = p0.clone().add(y.clone().multiplyScalar((Math.random() - 0.5) * 0.14)).addScaledVector(x, (Math.random() - 0.5) * 0.2).addScaledVector(n, 0.012 + k * 0.0015);
+      const m = new THREE.Matrix4().makeBasis(x, y, n).setPosition(p);
+      m.multiply(new THREE.Matrix4().makeScale((0.7 + Math.random() * 0.6) * stretch, 0.6 + Math.random() * 0.5, 1));
+      this.scuffs.setMatrixAt(i, m);
+    }
+    this.scuffs.count = Math.min(MAX_SCUFFS, this.scuffN);
+    this.scuffs.instanceMatrix.needsUpdate = true;
+  }
+  private scuffCool = 0;
   /** Every door shut (e.g. after the engine's enter animation). */
   closeAllDoors() { for (const d of this.doors) d.target = 0; }
   private updateDoors(dt: number) {
@@ -1446,8 +1483,13 @@ export class Vehicle implements Lightable {
 }
 
 /** Rust sources for the wear shader: one arch per axle (|x| mirrored), the body's half width and sill. */
-function wearShape(g: { wheels: { z: number; y: number; r: number }[]; halfW: number }, sillY: number) {
+function wearShape(g: { wheels: { z: number; y: number; r: number }[]; halfW: number }, spec: ModelSpec) {
   const arches: { z: number; y: number; r: number }[] = [];
   for (const w of g.wheels) if (!arches.some((a) => Math.abs(a.z - w.z) < 0.3)) arches.push({ z: w.z, y: w.y, r: w.r + 0.05 });
-  return { arches: arches.slice(0, 3), halfW: g.halfW, sillY };
+  const c = spec.cargo?.find((k) => k.kind === 'box' || k.kind === 'packer');
+  const mid = sMid(spec);
+  // step vans and the mail van are one tall body: treat the part behind the cab as the box
+  const box = c ? { y0: c.y0, y1: c.y1, hw: c.hw, z0: c.s0 - mid, z1: c.s1 - mid }
+    : spec.cls === 'stepvan' || spec.cls === 'mail' ? { y0: spec.sillY, y1: spec.gh.roofY, hw: spec.W / 2, z0: spec.gh.sA1 - mid + 0.4, z1: spec.L - mid } : undefined;
+  return { arches: arches.slice(0, 3), halfW: g.halfW, sillY: spec.sillY, box };
 }

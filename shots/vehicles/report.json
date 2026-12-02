@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-02T11:53:03.110Z",
+  "date": "2026-12-02T16:49:07.301Z",
   "note": "Headless Chromium; WebGL2 via SwiftShader (software). CPU/physics timings meaningful, frame times are not.",
   "crash30mph": {
     "impacts": [
@@ -28,17 +28,17 @@
   "traffic": {
     "high_150": {
       "instances": 150,
-      "setInstancesMsAvg": 0.15500000000004852,
-      "setInstancesMsP95": 0.20000000001164153,
+      "setInstancesMsAvg": 0.1341666666713233,
+      "setInstancesMsP95": 0.30000000074505806,
       "drawCalls": 479,
-      "triangles": 616389
+      "triangles": 619329
     },
     "low_40": {
       "instances": 40,
-      "setInstancesMsAvg": 0.0800000000000485,
-      "setInstancesMsP95": 0.19999999999708962,
+      "setInstancesMsAvg": 0.10583333333488554,
+      "setInstancesMsP95": 0.30000000074505806,
       "drawCalls": 194,
-      "triangles": 35005
+      "triangles": 35047
     }
   },
   "driving": {
@@ -604,7 +604,8 @@
         "dents": 0
       },
       "dirt": 0.38158414935204205
-    }
+    },
+    "scrapeScuffs": 17
   },
   "wearStats": {
     "bancroft": {

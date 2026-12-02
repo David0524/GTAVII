@@ -28,7 +28,11 @@ export interface MatUniforms {
  * Where rust starts on a body (local space): the wheel-arch lips (up to 3 axles, |x| mirrored)
  * and the rockers below the sill. Passed per car as uniforms, so all cars share one shader.
  */
-export interface WearShape { arches: { z: number; y: number; r: number }[]; halfW: number; sillY: number }
+export interface WearShape {
+  arches: { z: number; y: number; r: number }[]; halfW: number; sillY: number;
+  /** Cargo box (box trucks, step vans, vendor trucks): rain streaks, soot on the top edge, dirty corner posts. */
+  box?: { y0: number; y1: number; hw: number; z0: number; z1: number };
+}
 export interface WearOptions { age: number; rust: number; shape?: WearShape }
 
 export interface MaterialSet {
@@ -188,6 +192,8 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const sh = o.wear?.shape;
   const archU = [0, 1, 2].map((i) => { const a = sh?.arches[i]; return uniform(new THREE.Vector4(a?.z ?? 0, a?.y ?? 0, a?.r ?? 0, a ? 1 : 0)); });
   const sideU = uniform(new THREE.Vector2(sh?.halfW ?? 1, sh?.sillY ?? 0.3));
+  const boxA = uniform(new THREE.Vector4(sh?.box?.y0 ?? 0, sh?.box?.y1 ?? 0, sh?.box?.hw ?? 0, sh?.box ? 1 : 0));
+  const boxB = uniform(new THREE.Vector2(sh?.box?.z0 ?? 0, sh?.box?.z1 ?? 0));
   const wearOn = !!o.wear && (o.wear.age > 0 || o.wear.rust > 0);
   const physical = q !== 'low';
   const owned: THREE.Material[] = [];
@@ -203,7 +209,10 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       // sun fade: up-facing panels (roof, hood, deck) go pale and chalky; blotchy, never uniform
       const up: N = smoothstep(float(0.2), float(0.85), normalLocal.y);
       const blot: N = (mx_fractal_noise_float(pl0.mul(1.7), 3) as N).mul(0.5).add(0.5);
-      ageN = (u.age as N).mul(float(0.3).add(up.mul(0.7))).mul(float(0.55).add(blot.mul(0.6)));
+      // panels weather differently: roof and hood (sun-facing) most, doors and sides much less, and
+      // a low-frequency term so neighbouring panels don't match
+      const panelN: N = (mx_noise_float(pl0.mul(vec3(0.9, 0.6, 0.55)).add(7.3)) as N).mul(0.5).add(0.5);
+      ageN = (u.age as N).mul(float(0.12).add(up.mul(0.88))).mul(float(0.45).add(blot.mul(0.45)).add(panelN.mul(0.45)));
       const luma: N = (base as N).dot(vec3(0.3, 0.55, 0.15));
       const chalk: N = mix(base, vec3(luma, luma, luma).mul(0.55).add(0.32), 0.55);
       wearCol = mix(base, chalk, clamp(ageN, 0, 0.85));
@@ -228,6 +237,22 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       // a paler halo of stain around the rust (bleed under the paint), then the rust itself
       const halo: N = smoothstep(float(0.25), float(0.45), raw.add(n1.sub(0.5).mul(0.7))).mul(0.35);
       wearCol = mix(mix(wearCol, color(0x7a5a3a), halo), rustCol, rustM);
+      // vertical rain streaks on upright panels (dirt washed down from the edges above): strong on
+      // cargo boxes, faint on cars
+      const vert: N = smoothstep(float(0.75), float(0.35), abs(normalLocal.y));
+      const streakN: N = (mx_fractal_noise_float(pl0.mul(vec3(16, 0.7, 16)), 2) as N).mul(0.5).add(0.5);
+      const BA: N = boxA, BB: N = boxB;
+      const inBox: N = (step(BA.x, pl0.y) as N).mul(step(pl0.y, BA.y.add(0.02))).mul(step(BB.x.sub(0.02), pl0.z)).mul(step(pl0.z, BB.y.add(0.02))).mul(BA.w);
+      const fromTop: N = clamp(BA.y.sub(pl0.y).div(max(BA.y.sub(BA.x), float(0.1))), 0, 1); // 0 at the top edge, 1 at the floor
+      const streakAmt: N = mix(float(0.18), float(0.85).mul(float(1).sub(fromTop.mul(0.55))), inBox).mul(vert);
+      const streaks: N = smoothstep(float(0.5), float(0.78), streakN).mul(streakAmt).mul(clamp((u.dirt as N).mul(1.3).add(0.15), 0, 1));
+      // soot and diesel film along the top edge of the box, and dirty corner posts (hands, rain run-off)
+      const soot: N = smoothstep(float(0.35), float(0.0), BA.y.sub(pl0.y)).mul(inBox).mul(float(0.55).add(n1.mul(0.45)));
+      const cornerX: N = smoothstep(BA.z.mul(0.85), BA.z.mul(0.99), abs(pl0.x));
+      const cornerZ: N = max(smoothstep(BB.x.add(0.18), BB.x, pl0.z), smoothstep(BB.y.sub(0.18), BB.y, pl0.z));
+      const posts: N = cornerX.mul(cornerZ).mul(inBox).mul(float(0.5).add(n1.mul(0.5)));
+      const grimeAll: N = clamp(streaks.add(soot.mul(0.8)).add(posts.mul(0.75)), 0, 0.9).mul(float(0.6).add((u.dirt as N).mul(0.6)));
+      wearCol = mix(wearCol, color(0x3e352b), grimeAll);
     }
     const g = grime(wearCol, u, 0.95, physical);
     const wet: N = u.wet;

@@ -415,6 +415,23 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
 - **Serving hatches:** lit painted interiors (decals `hatchIce` / `hatchCoffee`): a warm back wall
   with a recess, a bare bulb, shelves of stock, the urn or soft-serve machine and a price card.
   Always lit; 3D goods stay on the counter.
+- **Wear follow-ups (oversight review):**
+  - **Cargo boxes and step-van bodies:**
+    - Vertical rain streaks, strongest near the top and fading down.
+    - Soot and diesel film along the top edge, and grimy corner posts.
+    - Box bounds are per-car uniforms. Cars get only faint streaks.
+  - **Fade varies by panel:** roof and hood weight 0.88 against 0.12 for upright panels, plus a
+    low-frequency term so neighbouring panels differ.
+  - **Traffic proxies:** a per-instance `instWear` (dirt, rust, age) from the same seeded variant
+    tints the instanced paint: grime darkens and warms the lower body, rust browns the rocker band
+    and fade lightens the tops. Distant cars now match the near ones.
+  - **Collision scuffs accumulate:**
+    - Every side or end contact (impulse above 0.035 m/s per step, at most one mark per 0.1 s)
+      lays 1 to 3 streaks along the sliding direction, stretched by speed.
+    - The panel comes from the contact normal, so a corner rubbing a wall marks the side.
+      Streaks are kept off the wheel openings and the rounded ends.
+    - A 3.6 s scrape along the crash wall leaves 17 streaks. The ring buffer holds 64 until
+      `repair()`.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

@@ -515,7 +515,25 @@ async function main() {
       await show('b60', tr.n, [-5.6, 1.7, 1.5], 0.3, 44, `box truck #${tr.n}: fleet grime low on the body, rusted arches`);
       const pol = await pick('bancroft_patrol', 'true');
       await show('bancroft_patrol', pol.n, [-4.8, 1.4, -2.4], 0.35, 40, `patrol car: kept cleaner (age ${pol.wear.age.toFixed(2)}, rust ${pol.wear.rust.toFixed(2)})`);
-      report.wear = { cab, sed, old, ww, tr, pol };
+      // cargo boxes: rain streaks, soot along the top edge, dirty corner posts
+      const wk = await pick('walkin', 'w.rust > 0.4');
+      await show('walkin', wk.n, [5.8, 2.4, 3.2], 0.55, 44, `step van #${wk.n}: rain streaks, soot on the top edge, grimy corner posts`);
+      await show('b60', tr.n, [6.4, 2.6, 5.6], 0.6, 44, `box truck #${tr.n}: the box side and rear corner posts`);
+      // collision scuffs accumulate: scrape the right side along the crash wall
+      const sc = await page.evaluate(() => {
+        const V = window.__VEH;
+        let vn = 0; for (let n = 0; n < 60; n++) { const c = V.variantOf('tiverton', n).paint; const l = ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255); if (l > 520 && !V.variantOf('tiverton', n).wear.mismatch) { vn = n; break; } }
+        V.setModel('tiverton', vn, { x: 52.0, z: 50, yaw: -0.12 }); V.player.setLights({ head: false });
+        V.setAuto({ throttle: 0.7, brake: 0, steer: 0.22, handbrake: false }); V.simulate(3.6);
+        V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0);
+        V.player.body.setTranslation({ x: 46, y: 0.6, z: V.player.body.translation().z }, true); V.simulate(0.6);
+        return { scuffs: V.player.scuffs.count };
+      });
+      await page.evaluate(() => { const V = window.__VEH, o = V.player.object, g = V.player.asset.lod0;
+        const t = o.localToWorld(new o.position.constructor(g.halfW, 0.55, g.minZ + 1.2)), c = o.localToWorld(new o.position.constructor(g.halfW + 2.2, 1.0, g.minZ + 2.2));
+        V.setCamera(c.x, c.y, c.z, t.x, t.y, t.z, 40); });
+      ws.push(await snap(page)); wl.push(`scraped along a wall: ${sc.scuffs} scuff/scratch streaks laid along the slide`);
+      report.wear = { cab, sed, old, ww, tr, pol, scrapeScuffs: sc.scuffs };
       // before / after: the same seeds factory-clean (wear off) and worn
       const ab: Buffer[] = [], abl: string[] = [];
       const abCars: [string, number][] = [['bancroft_cab', cab.n], ['tiverton', sed.n], ['homestead', old.n], ['b60', tr.n]];
