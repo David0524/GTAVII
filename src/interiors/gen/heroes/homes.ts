@@ -109,7 +109,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   // the route into the front rooms when the foyer does not reach the living room: a wide cased opening from the dining
   // room, else a door from the kitchen (both in the shared wall at zf)
   const pass = dining ?? kitchen, pc = dining ? cd : ck;
-  const po0 = Math.max(pass[0], living[0]) + 0.3, po1 = Math.min(pass[2], living[2]) - 0.3, pm = (po0 + po1) / 2, ph = dining ? Math.min(1.2, (po1 - po0) / 2) : 0.45;
+  const po0 = Math.max(pass[0], living[0]) + 0.3, po1 = Math.min(pass[2], living[2]) - 0.3, ph = dining ? Math.min(1.2, (po1 - po0) / 2) : 0.45, pm = po1 - ph;   // at the foyer end: the sofa owns the middle of that wall
   const passOp = !hasArch && po1 - po0 > 0.9 ? { x0: pm - ph, x1: pm + ph, y1: y0 + (dining ? 2.3 : 2.05) } : null;
   // bath door: in the kitchen's x0 wall near its front end, the same span on both sides
   const bz0 = kitchen[1] + 0.4, bz1 = bz0 + 0.8;
