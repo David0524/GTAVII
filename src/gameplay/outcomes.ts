@@ -4,6 +4,7 @@ import type { HealthSystem } from './health/Health';
 import type { Inventory } from './items/inventory';
 import type { Registry } from './items/registry';
 import { expectedBribe, type Police } from './police/police';
+import { TUNE } from './tuning';
 
 /**
  * Being wasted and being arrested (CORE_SYSTEMS §2–3). Both are quick (a reel-change cut on every
@@ -63,7 +64,7 @@ export class Outcomes extends Emitter<OutcomeEvents> {
   hospitalBill(healthId: string) {
     const s = this.health.state(healthId);
     let wear = 0; if (s) for (const v of Object.values(s.wear)) wear += Math.min(1, v);
-    return Math.min(BILL_CAP, BILL_BASE + Math.round(wear * 2500));
+    return Math.min(BILL_CAP, TUNE.hospitalBill + Math.round(wear * 2500));
   }
   wasted(lead: string, at: [number, number], source: string | null = null, healthId = lead) {
     const h = nearest(HOSPITALS, at);

@@ -644,6 +644,47 @@ The trade-off reads correctly now: money buys time and your property, time is fr
 - The test-scene panels (custody, retry) are typechecked but not yet seen in a browser. The smoke tool needs a full production build and timed out here.
 - An officer-down report clears over a 6 h hospital stay. Making it outlast skipped time would be a design change, so it's left for oversight to decide.
 
+## Playtest tuning panel (iPhone), 2026-12-02
+
+**Open it:** add `&tune=1` to the test scene URL (`?gameplay=1&tune=1`). A TUNE pill sits top-left inside the safe area. The sheet is 420 px wide, so in landscape the game stays visible beside it. Touches on the sheet never reach the game.
+
+**Knobs** (`src/gameplay/tuning.ts`, read live at the point of use; a test asserts the defaults equal the shipped constants):
+
+| group | knob | default | wired into |
+|---|---|---|---|
+| Stealth | suspicion fill ×, drain × | 1, 1 | `stealth.ts` meter fill and drain |
+| Police | cop recognition × | 1 | `police.ts` description-match recognition rate |
+| Police | description match | 0.55 | `STOP_MATCH` (lower = more stops) |
+| Police | witness sight × | 1 | `witnesses.ts` day/night sight (48 / 24 m) |
+| Touch aim | lock cone °, lock range × | 70, 1 | `aim.ts` lock candidates, `lockRangeFor` |
+| Touch aim | nudge drag px, nudge snap | 24, 0.7 | head/leg nudge (touch magnetism) |
+| Pad aim | snap ×, magnetism × | 1, 1 | pad soft-lock `assist()` |
+| Outcomes | hospital bill | $85 | `Outcomes.hospitalBill` |
+
+Tap a value to reset that knob. Changed values persist on the device (localStorage, best effort), and every change is logged with its time.
+
+**Numbers it records** (`SessionRecorder`, `g.session`, updated live in the sheet):
+- **Stealth:** spotted count, median seconds from first "curious" to "spotted", evade rate (curious that went back to calm).
+- **Aim:** shots, hits, hit rate, head share, kills, locks, median seconds from a lock to the first hit.
+- **Police:** reports, cop sightings, stops, pursuits, times lost.
+- **Outcomes:** wasted and busted, with the cash.
+
+MARK drops a timestamped note ("that felt unfair"). SHARE sends `tl74-session-….json` through the iOS share sheet: AirDrop, Messages or Files. It falls back to the clipboard, then to a download. The file holds the values in force, what changed, the summary and up to 20,000 samples.
+
+**First device session, suggested script (≈20 min):**
+1. Five minutes of free play at defaults, then MARK.
+2. Three sneaks past a watcher (`station=block`). Note whether "spotted" felt fair, and move suspicion fill if not.
+3. Two firefights with touch lock. Watch the hit rate and lock-to-hit; adjust the lock cone and nudge snap.
+4. Commit a crime in view and walk away. Watch reports → stops; adjust description match and cop recognition.
+5. Share the file.
+
+**Verified:**
+- 3 tests in `tuning.test.ts`: defaults match the constants; fill ×2 doubles the meter; drain ×2 roughly doubles the drain; lock range and hospital bill take effect live; the recorder counts a real stealth detection and a death, and logs tuning changes.
+- The panel rendered at iPhone 13 size (390 px): no page errors, no horizontal scroll, and a tap on a slider changes the value.
+- Not verified: the panel inside the live scene. The scene smoke tool doesn't finish under SwiftShader in this container; the device session is the real check.
+
+**vs GTA V / VI / RDR2:** none of them ships a player-facing tuning panel. This is a development tool, comparable to their internal debug menus. What matters for the AAA comparison is that the first device session produces measured numbers for the feel parameters those games tune for months (detection time, aim-assist strength, police response), instead of impressions.
+
 ## Decisions (and why)
 
 - **No child characters anywhere** (user rule, relayed by oversight 2026-11-27). None exist or spawn: no sim ped, no stand-in ped, no content. Gameplay keeps a `child` guard purely as a safety net (dead code by design): a ped flagged `child` would get no hitbox, no melee, no impact damage, no body and no witness role. `bodies.test.ts` asserts no spawned ped is flagged `child`, and that the guard holds.

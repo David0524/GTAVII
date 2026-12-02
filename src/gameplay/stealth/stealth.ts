@@ -16,6 +16,7 @@
  * Measured against GTA V (stealth mode: a crouch, noise and sight with a minimap ring) and RDR2 (crouch, sight
  * cones you can't see, a "?" over heads, disguise-free); ours shows the meter and cones only (UI's choice).
  */
+import { TUNE } from '../tuning';
 export type WatcherState = 'calm' | 'curious' | 'searching' | 'spotted';
 export interface WatcherSpec {
   id: string; name?: string;
@@ -152,7 +153,7 @@ export class Stealth {
         if (d <= STEALTH.point && !disguised) rate = 99;
         else {
           const near = Math.max(0.15, 1.3 - d / w.range);
-          let r = STEALTH.fill * near * (p.crouch ? STEALTH.posture.crouch : STEALTH.posture.stand) * motion * (0.35 + 0.65 * p.light);
+          let r = STEALTH.fill * TUNE.stealthFill * near * (p.crouch ? STEALTH.posture.crouch : STEALTH.posture.stand) * motion * (0.35 + 0.65 * p.light);
           if (zone?.restricted) r *= STEALTH.restricted;
           else if (!disguised && !odd) r = 0; // a public place: walking about is nothing to see
           if (disguised) r = odd ? r : r * STEALTH.inRole;
@@ -166,7 +167,7 @@ export class Stealth {
         if (!sees) w.yaw = Math.atan2(-dx, -dz); // turns toward the sound
       } else {
         w.unseenFor += dt;
-        if (w.unseenFor > STEALTH.memory) w.suspicion = Math.max(0, w.suspicion - STEALTH.drain * dt);
+        if (w.unseenFor > STEALTH.memory) w.suspicion = Math.max(0, w.suspicion - STEALTH.drain * TUNE.stealthDrain * dt);
       }
       this.step(w, p);
       if (this.detected || this.pendingBluff) return;

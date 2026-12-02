@@ -7,6 +7,7 @@ import { MAX_HEAT, reportSeverity, SEVERITY, type CrimeKind } from './crime';
 import { describeText, match, merge, observe, type Appearance, type Description } from './description';
 import type { FiledReport } from './witnesses';
 import { makeStamina, stepStamina, tiredMul, type StaminaState } from '../player/stamina';
+import { TUNE } from '../tuning';
 
 /**
  * Police knowledge and response. No wanted meter: the police know what witnesses told them.
@@ -360,8 +361,8 @@ export class Police extends Emitter<PoliceEvents> {
       if (fit >= 0.3) { rep.lastKnown = [s.pos[0], s.pos[2]]; rep.sinceSighting = 0; }
       const dist = Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z);
       if (u.state === 'pursuit' || u.state === 'approach' || u.state === 'encounter') u.lastSeen = [s.pos[0], s.pos[2]];
-      if (fit >= STOP_MATCH && (u.state === 'post' || u.state === 'search' || u.state === 'enroute' || u.state === 'suspicious' || u.state === 'roadblock')) {
-        const rate = (1.6 - dist / this.sightFor(u, s)) * fit * (u.kind === 'helicopter' ? 0.6 : 1) * (1 + 0.25 * Math.min(3, this.priorsOf(s.id, u.precinct)));
+      if (fit >= TUNE.stopMatch && (u.state === 'post' || u.state === 'search' || u.state === 'enroute' || u.state === 'suspicious' || u.state === 'roadblock')) {
+        const rate = (1.6 - dist / this.sightFor(u, s)) * fit * (u.kind === 'helicopter' ? 0.6 : 1) * (1 + 0.25 * Math.min(3, this.priorsOf(s.id, u.precinct))) * TUNE.copRecog;
         u.recog = Math.min(1, u.recog + rate * dt);
         if (u.state !== 'suspicious' && u.state !== 'roadblock') { this.setState(u, 'suspicious'); this.emit('spotted', { unit: u.id, suspect: s.id, match: fit }); }
         if (u.recog >= 1) {

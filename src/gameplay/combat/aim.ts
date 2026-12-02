@@ -1,4 +1,5 @@
 import { clamp, dot, norm, sub, wrapAngle, type V3 } from '../core/vec';
+import { TUNE } from '../tuning';
 
 /**
  * Aiming per device (docs/GAMEPLAY_PROGRESS.md "Aiming"):
@@ -25,8 +26,8 @@ export const NUDGE_PX = 24, NUDGE_SNAP = 0.7;
 
 /** Lock range for a weapon: three quarters of its range, 25–120 m (a snub 34 m, a service revolver 45, a rifle 120). */
 export function lockRangeFor(def: { class?: string; range?: number } | null | undefined) {
-  if (!def || def.class === 'melee' || !def.range) return LOCK_RANGE;
-  return Math.max(25, Math.min(120, def.range * 0.75));
+  if (!def || def.class === 'melee' || !def.range) return LOCK_RANGE * TUNE.lockRange;
+  return Math.max(25, Math.min(120, def.range * 0.75)) * TUNE.lockRange;
 }
 
 export class Aim {
@@ -45,15 +46,15 @@ export class Aim {
   pointOf(t: AimTarget, limb: Limb = this.limb): V3 {
     if (limb === 'torso' && this.nudge !== 0) {
       const k = Math.abs(this.nudge), to = this.nudge > 0 ? t.head : t.legs;
-      if (k >= NUDGE_SNAP) return to;
-      const f = k / NUDGE_SNAP * 0.6; // most of the way there before the snap
+      if (k >= TUNE.nudgeSnap) return to;
+      const f = k / TUNE.nudgeSnap * 0.6; // most of the way there before the snap
       return [t.chest[0] + (to[0] - t.chest[0]) * f, t.chest[1] + (to[1] - t.chest[1]) * f, t.chest[2] + (to[2] - t.chest[2]) * f];
     }
     return limb === 'head' ? t.head : limb === 'legs' ? t.legs : t.chest;
   }
 
   /** Score candidates in a cone around viewDir. Higher threat and nearer the centre wins. */
-  candidates(origin: V3, viewDir: V3, ts: readonly AimTarget[], coneDeg = LOCK_CONE_DEG, range = this.range) {
+  candidates(origin: V3, viewDir: V3, ts: readonly AimTarget[], coneDeg = TUNE.lockCone, range = this.range) {
     const out: { t: AimTarget; ang: number; side: number; score: number }[] = [];
     const cosMax = Math.cos((coneDeg * Math.PI) / 360);
     for (const t of ts) {
@@ -99,7 +100,7 @@ export class Aim {
    * (radians) to apply this frame. `aimingStarted` is the frame the aim trigger was pulled.
    */
   assist(origin: V3, dir: V3, ts: readonly AimTarget[], level: AssistLevel, aimingStarted: boolean, device: 'pad' | 'mouse', dt: number) {
-    const a = ASSIST[level];
+    const b = ASSIST[level], a = { ...b, snap: b.snap * TUNE.padSnap, magnet: b.magnet * TUNE.padMagnet };
     const res = { rateMul: 1, nudgeYaw: 0, nudgePitch: 0, target: null as AimTarget | null };
     if (level === 'off') return res;
     if (aimingStarted) this.snapped = false;

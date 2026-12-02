@@ -24,6 +24,7 @@ import { RapierWorldQuery } from './RapierWorldQuery';
 import { Body, bodyColor, carMesh, CLOTH, Fx, PropMeshes, type Pose } from './Visuals';
 import { Hud, btn, el } from './Hud';
 import { Overlays } from './Overlays';
+import { mountTuningPanel } from './TuningPanel';
 import { plateFor } from '../appearance';
 
 /**
@@ -388,6 +389,7 @@ export async function runGameplayScene() {
   let lastRecoil = 0;
   document.getElementById('loading')?.remove();
   go((params.get('station') as Station) ?? 'lot');
+  if (params.has('tune')) mountTuningPanel(g, (t) => hud.say('notice', t, 2.5));
 
   renderer.setAnimationLoop((t) => {
     clock.update(t);

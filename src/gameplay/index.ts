@@ -23,7 +23,7 @@ import { Phones } from './items/phone';
 import { Props, type PropType } from './props/props';
 import { MeleeSystem, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
-import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor, NUDGE_PX } from './combat/aim';
+import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor } from './combat/aim';
 import { CombatAI, type Faction, type CombatTarget, type Agent } from './combat/ai';
 import { Gun, NEUTRAL_MODS, type ShooterMods, type ShotRay } from './combat/weapons';
 import { humanoidHitbox, resolveShots, type ActorHitbox, type ShotResult, type TyreShape } from './combat/ballistics';
@@ -73,6 +73,7 @@ import { allowed as moveAllowed, locomotion as moveLocomotion, landing, bargeCha
 import { Economy } from './economy';
 import { Arcade } from './arcade';
 import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
+import { TUNE, SessionRecorder } from './tuning';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export type GameplayEventType = 'quest' | 'take' | 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
@@ -147,6 +148,9 @@ export class Gameplay {
   readonly witnesses: Witnesses;
   readonly policeSys: Police;
   readonly outcomes: Outcomes;
+  /** playtest numbers for the tuning panel (tuning.ts): stealth, aim, police, outcomes */
+  readonly session: SessionRecorder;
+  private lastLock: string | null = null;
   readonly budget: { combatants: number; witnesses: number };
   /** gameplay's side of the clock: sleep / wait rules and world effects (TIME.md) */
   readonly clock = new TimeKeeper();
@@ -235,6 +239,7 @@ export class Gameplay {
     this.witnesses.maxReporters = this.budget.witnesses;
     this.witnesses.maxCandidates = this.budget.witnesses * 4;
     this.outcomes = new Outcomes(this.reg, this.inv, this.healthSys, this.policeSys, this.rng);
+    this.session = new SessionRecorder(() => this.time, opts.quality === 'low' ? 'touch' : 'desktop');
     this.outcomes.flag = (f) => this.flags.has(f);
     this.policeSys.payroll = (id) => id === this.player?.id && this.hasAbility('payroll');
     this.policeSys.priorsOf = (perp, pct) => (perp === this.player?.id ? this.outcomes.priors(this.player.lead, pct) : 0);
@@ -436,7 +441,7 @@ export class Gameplay {
    * Touch: a drag on the look side while locked (dyPx, screen pixels, negative = up). Up walks the aim to the head
    * (snaps at 70% of NUDGE_PX), down to the legs; `releaseNudge()` on lift returns it to the torso. Never automatic.
    */
-  nudgeLock(dyPx: number) { if (!this.aimer.locked) return 0; this.aimer.nudge = Math.max(-1, Math.min(1, -dyPx / NUDGE_PX)); return this.aimer.nudge; }
+  nudgeLock(dyPx: number) { if (!this.aimer.locked) return 0; this.aimer.nudge = Math.max(-1, Math.min(1, -dyPx / TUNE.nudgePx)); return this.aimer.nudge; }
   releaseNudge() { this.aimer.nudge = 0; }
   meleeAttack(kind: AttackKind) { if (!this.player || !this.canMove('melee').ok) return false; this.syncPlayerFighter(); return this.melee.attack(this.player.id, kind); }
   block(held: boolean) { if (this.player) { this.syncPlayerFighter(); this.melee.block(this.player.id, held); } }
@@ -1019,6 +1024,7 @@ export class Gameplay {
   /** Swipe on the lock reticle: +1 right / −1 left (same as cycleLock). */
   swipeLock(dir: 1 | -1) { return this.cycleLock(dir); }
   update(dt: number) {
+    if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); }
     const T0 = now();
     this.time += dt;
     const p = this.player;
@@ -1288,6 +1294,7 @@ export class Gameplay {
     this.cars.on('stolen', (e) => this.emit('notice', { kind: 'stolen', ...e }));
     this.cars.on('driverReacts', (e) => { if (e.reaction === 'flee' || e.reaction === 'callbox') this.port.command(e.driver, { type: 'flee', fromX: this.player?.position()[0] ?? 0, fromZ: this.player?.position()[2] ?? 0 }); this.emit('notice', { kind: 'driverReacts', ...e }); });
     this.wireStats();
+    this.session.attach((t, fn) => this.on(t as any, fn), () => this.player?.id ?? null);
     // the time lost passes for the world (reports age, units go back to their beats, shops restock), then the cut
     this.outcomes.on('wasted', (e) => { this.passTime(e.hoursLost, 'hospital'); this.emit('wasted', { ...e, checkpoint: !!this.checkpointSave, debtTotal: this.outcomes.debt.get(e.lead) ?? 0 }); });
     this.outcomes.on('arrested', (e) => { this.equip('weapon.fists'); this.emit('arrested', e); });
