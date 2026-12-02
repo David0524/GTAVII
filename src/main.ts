@@ -298,7 +298,7 @@ async function main() {
   // cash shown by UI: gameplay's wallet once it is up (cents → dollars), the party ledger before
   const cashOf = (lead: string, fallback: number) => gp ? (gp.g.inv.of(lead) as { money: number }).money / 100 : fallback;
   // ---------------------------------------------------------------- interiors (streamed within ~30 m of the player)
-  let interiors: Interiors | null = null, insideKind: string | null = null, insideT = 0;
+  let interiors: Interiors | null = null, insideKind: string | null = null, insideKey: string | null = null, insideT = 0;
   if (world.interiorCuts) void afterTitle.then(async () => {
     const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null } });
     it.onBuilt.add((id) => world.setInteriorLive(id, true));
@@ -737,8 +737,8 @@ async function main() {
       interiors.colliders(physics.world);
       if ((insideT -= dt) <= 0) {
         insideT = 0.2;
-        const ins = interiors.inside(f.x, f.y, f.z), k = ins?.kind ?? null;
-        if (k !== insideKind) { insideKind = k; audioGlue?.interior(k, ins?.roomVolume); }
+        const ins = interiors.inside(f.x, f.y, f.z), k = ins?.kind ?? null, key = ins ? `${k}|${ins.interiorId}` : null;
+        if (key !== insideKey) { insideKey = key; insideKind = k; audioGlue?.interior(k, ins?.roomVolume, ins?.interiorId); } // audio 18: id per hero
       }
     }
     if (missions && playing && !frozen) missions.update(dt);
