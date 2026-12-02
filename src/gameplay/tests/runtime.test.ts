@@ -35,7 +35,6 @@ test('quest state for audio: discovered, then after; never back; replayed to a l
 });
 
 import { RetryState, AUTO_CHECKPOINT, autoCheckpointable, safeToSave } from '../missions/runtime';
-import { rig } from './harness';
 test('mid-objective checkpoints: every 90 s of a tail, chase, escort or getaway, only when safe; a retry resumes there and skips heard lines', () => {
   const tail = { id: 'o5', type: 'follow', keepWithinM: 60 }, talk = { id: 'o1', type: 'dialogue' };
   assert.ok(autoCheckpointable(tail) && !autoCheckpointable(talk) && autoCheckpointable({ id: 'g', type: 'deliver', getaway: { startHeat: 2 } }) && !autoCheckpointable({ id: 'd', type: 'deliver' }));
