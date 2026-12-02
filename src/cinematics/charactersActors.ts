@@ -20,6 +20,7 @@ export interface CharacterLike {
   stop(): void;
   lookAt(target: THREE.Vector3 | null): void;
   setHandTarget(side: 'l' | 'r', target: THREE.Vector3 | null, weight?: number): void;
+  setLocomotion?(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: string }): void;
   dispose(): void;
 }
 export interface CharacterFactoryLike { spawn(scene: THREE.Object3D, desc: { seed: number; hero?: string }): CharacterLike }
@@ -27,10 +28,18 @@ export interface CharacterFactoryLike { spawn(scene: THREE.Object3D, desc: { see
 interface Live { ch: CharacterLike; cast: string; full: string; upper: string }
 type Pose = { x: number; y?: number; z: number; heading: number };
 
-export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean } = {}): ActorHost & { update(dt: number): void; dispose(): void } {
+export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[] } {
   const live = new Map<string, Live>();
   const v = new THREE.Vector3();
-  const place = (a: Live, p: Pose) => { a.ch.object.position.set(p.x, p.y ?? a.ch.object.position.y, p.z); a.ch.object.rotation.y = p.heading; };
+  // keys without y (streets) stand on the ground; interior keys carry their floor
+  // Facing: engine heading 0 faces -Z; a Character's yaw 0 faces +Z (its rest pose), so yaw = heading + PI. The Character
+  // turns smoothly toward its locomotion heading; a cutscene snaps it (a cut must not show a turn), so set both.
+  const place = (a: Live, p: Pose) => {
+    a.ch.object.position.set(p.x, p.y ?? opts.ground?.(p.x, p.z) ?? a.ch.object.position.y, p.z);
+    const yaw = p.heading + Math.PI;
+    (a.ch as unknown as { yaw: number }).yaw = yaw; a.ch.object.rotation.set(0, yaw, 0);
+    a.ch.setLocomotion?.({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' });
+  };
   const seedOf = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) >>> 0;
   return {
     spawn(id, cast, pose) {
@@ -63,6 +72,8 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
     despawn(id) { const a = live.get(id); if (!a) return; a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id); },
     joint(id) { const a = live.get(id); if (!a) return null; const p = a.ch.object.position; return [p.x, p.y + 1.62, p.z]; },
     update(dt) { for (const a of live.values()) a.ch.update(dt); },
+    /** Debug (capture rig): where each cast body is and whether it has anything to draw. */
+    list() { return [...live.entries()].map(([id, a]) => { let meshes = 0; a.ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; }); const p = a.ch.object.position; return { id, cast: a.cast, at: [p.x, p.y, p.z].map((v) => +v.toFixed(2)), visible: a.ch.object.visible, inScene: !!a.ch.object.parent, meshes, full: a.full }; }); },
     dispose() { for (const id of [...live.keys()]) this.despawn(id); },
   };
 }

@@ -462,7 +462,7 @@ async function main() {
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
     // cutscenes play the real cast through UI's adapter once the characters factory is up (capsule stand-ins before)
-    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene)) : undefined; },
+    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: (x, z) => { const top = heightAt(x, z) + 2.5, d = physics.ray(x, top, z, 0, -1, 0, 4, player.collider); return d === null ? heightAt(x, z) : top - d; } })) : undefined; },
     project: (x, y, z) => {
       const v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1) return null;
       const r = view.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
@@ -674,8 +674,9 @@ async function main() {
       if (carLights) updateCarLights(carLights, driving?.cars.map((c) => c.v) ?? [], camera.position, traffic.lightCandidates(sim.vehicles, camera.position));
       traffic.setInstances(sim.vehicles, camera.position, carLights ?? undefined);
     }
-    if (interiors && (playing || ui.state === 'title')) {
-      const f = mode === 'onfoot' ? player.pos : camera.position;
+    if (interiors && (playing || ui.state === 'title' || ui.state === 'cutscene')) {
+      // a cutscene builds the interiors around its camera (a scene inside the Corwin plays wherever the player stands)
+      const f = mode === 'onfoot' && ui.state !== 'cutscene' ? player.pos : camera.position;
       interiors.update(dt, f, worldClock, camera);
       interiors.colliders(physics.world);
       if ((insideT -= dt) <= 0) {
