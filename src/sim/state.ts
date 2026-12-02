@@ -35,6 +35,8 @@ export interface Vehicle {
   dpDone: boolean; busServed: number; blockedBy: string;
   /** last most-constraining obstacle (debug) */
   why: string;
+  /** wrong-way run in a siren pursuit (contraflow.ts) */
+  contra?: import('./contraflow').Contra;
   /** race pace (Simulation.setVehicleSpeedMul) */
   speedMul?: number;
   /** cached distance to the playable edge and when to refresh it */
@@ -156,6 +158,10 @@ export interface SimCore {
   lcList: Vehicle[];
   /** police vehicles with sirens on this step (civilians pull over) */
   sirens: { id: number; x: number; z: number; vx: number; vz: number }[];
+  /** police cars on a wrong-way run (contraflow.ts): everyone else treats them as obstacles */
+  contraActors: Actor[];
+  /** wrong-way runs allowed in siren pursuits (default on) */
+  allowContraflow?: boolean;
   /** lane -> connectors that feed it */
   preds: number[][];
   /** walk edge -> connectors that cross it */

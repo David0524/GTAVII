@@ -14,6 +14,7 @@
  */
 import { sampleAt } from './geom';
 import { LinkKind } from './laneFormat';
+import { considerContraflow } from './contraflow';
 import type { SimCore, CopState, Vehicle, Ped, Actor } from './state';
 import { despawnVehicle, makeVehicle } from './traffic';
 import { despawnPed, setPedGoal, spawnPedNear } from './peds';
@@ -271,6 +272,8 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   if (L.kind !== LinkKind.Lane) return false;
   if (c.mode === 'pursue' || c.mode === 'boxIn') {
     if (c.mode === 'boxIn' && d < 9 && v.v < 3) { v.state = 'boxIn'; v.dwell = Infinity; arrive(S, c); }
+    // siren pursuit only: a block against a one-way when the legal way round is much longer
+    if (c.mode === 'pursue' && c.siren && S.allowContraflow !== false && considerContraflow(S, v, gx, gz)) return true;
     return false;
   }
   // close enough (goto): pull in right here

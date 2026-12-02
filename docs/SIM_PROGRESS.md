@@ -647,6 +647,19 @@ Nothing in view is thinned.
 - **Test:** all four checked in test:sim.
 - **vs GTA V / VI / RDR2:** GTA V's stealth has peds turn to investigate noises, which is what `look` gives gameplay. RDR2 adds the head-look as people pass; characters can drive that from the same event.
 
+## Wrong-way runs in siren pursuits (`src/sim/contraflow.ts`; oversight decision)
+- **When:** a car in `pursue` with its siren on, within 22 m of the end of its lane, checks the one-way groups ending at the junction ahead, once per lane. It takes one when:
+  - the group is one block (30–260 m) long;
+  - its far end is at least 20 m closer to the target;
+  - the legal route on from that far end is at least 80 m shorter than the legal way round;
+  - one of its lanes is clear at our end.
+- **How:** the car leaves the lane graph for a precomputed path: a curve into that lane, up it against traffic, and a curve into a lane leaving the far junction, where it rejoins traffic. State `contraflow`; events `policeWrongWay {id, street, saved}` and `policeWrongWayEnd`.
+  - It runs at up to 12 m/s, 6 m/s through both junctions, and slows or stops for any car, person in the road or the player on its path.
+  - Everyone else treats it as an obstacle in lookAhead and pulls over for its siren as usual.
+- **Outside siren pursuits police obey one-ways.** `core.allowContraflow = false` turns it off.
+- **Test:** 6 seeded chases of a kinematic target at 11 m/s, with and without wrong-way runs. Seed 1974: 3 runs; mean tail 312 → 282 m; 0 overlaps. Seed 7: 297 → 272 m. The test target ignores lights, so the gaps are large; gameplay's pursuitHeadless gives the real-streets figure.
+- **vs GTA V / VI / RDR2:** GTA V cops drive against traffic freely and plough through. Ours do it the 1974 radio-car way: one block, siren on, slow at the cross streets, traffic yielding.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

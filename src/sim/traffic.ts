@@ -14,6 +14,7 @@ import type { VehicleKind, ArchetypeRt } from './archetypes';
 import type { VehicleClass } from '../shared/traffic';
 import { edgeDistance, EDGE } from '../shared/bounds';
 import { policeConnector, policeVehicleTick } from './police';
+import { stepContraflow } from './contraflow';
 import { destConnector, rideBehaviour, rideStopStarted, rideTurnCallout, responderLeave, serviceBehaviour, serviceStopStarted } from './service';
 
 /** Body length/width by shared vehicle class (src/shared/traffic.ts). */
@@ -40,6 +41,9 @@ const B_MAX = 8; // emergency braking, m/s^2
 // ------------------------------------------------------------------ helpers
 export function linkOf(S: SimCore, l: number): Link { return S.net.g.links[l]; }
 
+export function occInsertV(S: SimCore, v: Vehicle) { occInsert(S, v); }
+export function occRemoveV(S: SimCore, v: Vehicle) { occRemove(S, v); }
+export function chooseRouteFor(S: SimCore, v: Vehicle) { chooseRoute(S, v); }
 function occInsert(S: SimCore, v: Vehicle) {
   const list = S.occ[v.link];
   if (!list.length) S.occDirty.push(v.link);
@@ -52,7 +56,7 @@ function occRemove(S: SimCore, v: Vehicle) {
 export function rebuildOcc(S: SimCore) {
   for (const l of S.occDirty) S.occ[l].length = 0;
   S.occDirty.length = 0;
-  for (const v of S.vehicles) { const list = S.occ[v.link]; if (!list.length) S.occDirty.push(v.link); list.push(v); }
+  for (const v of S.vehicles) { if (v.state === 'contraflow') continue; const list = S.occ[v.link]; if (!list.length) S.occDirty.push(v.link); list.push(v); } // (a wrong-way run is off the lane graph)
   for (const l of S.occDirty) S.occ[l].sort((a, b) => a.s - b.s || a.id - b.id);
 }
 
@@ -685,7 +689,7 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
     const rx = p.x - v.x, rz = p.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
     if (ahead > -v.len / 2 && ahead < front + corr && side < v.wid / 2 + 0.8) { consider(Math.max(0, ahead - front - 1.2), 0, 'ped'); if (ahead - front < 1.5) out.hard = Math.min(out.hard, v.s); }
   });
-  for (const a of S.actors) {
+  for (const a of S.contraActors.length ? [...S.actors, ...S.contraActors] : S.actors) {
     const rx = a.x - v.x, rz = a.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
     if (ahead > 0 && ahead < front + corr + 6 && side < v.wid / 2 + a.radius + 0.4) {
       const avl = a.vx * fx + a.vz * fz;
@@ -979,6 +983,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
   S.sirenWant.clear();
   for (const w of S.vehicles) if (w.alive && w.cop?.siren && w.next >= 0 && S.net.g.links[w.link].kind === LinkKind.Lane && S.net.len[w.link] - w.s < 40) S.sirenWant.add(w.next);
   S.sirens = S.vehicles.filter((w) => w.alive && w.cop?.siren).map((w) => ({ id: w.id, x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.v, vz: -Math.cos(w.yaw) * w.v }));
+  S.contraActors = S.vehicles.filter((w) => w.alive && w.state === 'contraflow').map((w) => ({ id: `contra${w.id}`, x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.v, vz: -Math.cos(w.yaw) * w.v, radius: w.len / 2, kind: 'vehicle' as const }));
   S.lcList = S.lcList.filter((w) => w.alive && w.lcT < 1 && w.lcFrom >= 0);
   const rainF = S.weather === 'rain' ? 0.85 : 1;
   for (const v of S.vehicles) {
@@ -1004,6 +1009,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
     } // and don't carry on along the kerb into the parked cars
     if (!holdLat) v.lat += Math.sign(v.latTarget - v.lat) * Math.min(Math.abs(v.latTarget - v.lat), dt * (v.cop?.siren && L.kind !== LinkKind.Lane ? 3.5 : 1.4));
 
+    if (v.state === 'contraflow') { stepContraflow(S, v, dt); updateLights(S, v); continue; }
     if (v.cop) policeVehicleTick(S, v, dt);
     if (v.state === 'onScene' && Number.isFinite(v.dwell) && (v.dwell -= dt) <= 0) responderLeave(S, v);
     if (v.state === 'roadblock' || v.state === 'onScene' || v.state === 'boxIn') { v.v = 0; v.acc = 0; v.lat += Math.sign(v.latTarget - v.lat) * Math.min(Math.abs(v.latTarget - v.lat), dt * 1.4); placeVehicle(S, v); updateLights(S, v); continue; }
