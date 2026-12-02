@@ -51,7 +51,9 @@ export function lint(scene: Cutscene, groundAt: (x: number, z: number) => number
   const laid = scene.shots.filter((s) => s.camera?.keys?.length);
   let lastSide: number | null = null, shortRun = 0;
   scene.shots.forEach((s, i) => {
-    const k = kindOf(s.type), keys = s.camera?.keys ?? [];
+    const k = kindOf(s.type), all = s.camera?.keys ?? [];
+    // the hand-off keys are placeholders for the live gameplay pose: not a camera position to judge
+    const keys = all.filter((_, j) => !(j === 0 && s.camera?.fromGameplay && all.length > 1) && !(j === all.length - 1 && s.camera?.toGameplay && all.length > 1));
     if (!keys.length) return;
     const add = (level: LintIssue['level'], rule: string, text: string) => out.push({ shot: s.id, level, rule, text });
     // lens: within the type's home range (a zoom may leave it by up to 1.6x)

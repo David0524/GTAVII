@@ -108,6 +108,59 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       },
     };
   },
+  /**
+   * M10 "Five A.M." (Act 2 opener): Moretti & Sons, W 28th St between 6th and 7th, south side, 4:50 a.m. The world is
+   * grid-aligned (north -z, east +x): W 28th's centreline is z -429.6 (10.4 m roadway), the building line z -415.6, so
+   * the sidewalk is z -424.4..-415.6. The palms wall the shopfront; the cameras live on the street side, looking south.
+   */
+  m10_five_am: () => {
+    const shop: XZ = [-466.6, -415.6];
+    const anna: Mark = { at: [-466.6, -418.4] }, teddy: Mark = { at: [-463.2, -419.4], second: true };
+    const tyre: XZ = [-470.4, -423.9]; // the truck at the kerb, its front tyre slashed
+    const S = -1 as const; // street side: the palms and the shopfront behind them
+    const g = groundY(anna);
+    const A = (extra: Record<string, unknown> = {}) => actor(anna, teddy, 'idle_relaxed', 'teddy', extra);
+    const T = (extra: Record<string, unknown> = {}) => actor(teddy, anna, 'idle_relaxed', 'anna', extra);
+    // hosing the palms: hands low toward the shopfront, eyes on the work
+    const hosing = { ik: [{ t: 0, chain: 'hand_r', at: [r2(anna.at[0] - 0.2), r2(g + 0.85), r2(anna.at[1] + 0.55)], blend: 0 }, { t: 0, chain: 'hand_l', at: [r2(anna.at[0] - 0.05), r2(g + 0.95), r2(anna.at[1] + 0.4)], blend: 0 }], look: [{ t: 0, at: [r2(anna.at[0] - 0.4), r2(g + 0.6), r2(anna.at[1] + 1.4)], blend: 0 }] };
+    const letGo = { ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0.3 }, { t: 0, chain: 'hand_l', at: null, blend: 0.3 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0.3 }] };
+    const mid: XZ = [(anna.at[0] + teddy.at[0]) / 2, (anna.at[1] + teddy.at[1]) / 2];
+    return {
+      anchor: { x: shop[0], z: shop[1] },
+      cast: { anna: { cast: 'char.anna_moretti', height: 1.66, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
+      shots: {
+        // opens on a cut (the act card): down the block from the west, the palms walling the sidewalk; Teddy walks in from Sixth
+        s1: { camera: { keys: [{ t: 0, pos: [-486, r2(g + 1.6), -424.5], look: [-462, r2(g + 1.3), -418.6], lensMm: 28, focusM: 22, fStop: 4 },
+          { t: 6, pos: [-485.2, r2(g + 1.6), -424.3], look: [-463.5, r2(g + 1.3), -418.9], lensMm: 28, focusM: 20, fStop: 4, ease: 'linear' }] },
+          actors: { anna: A(hosing), teddy: { keys: [{ t: 0, x: -446.5, z: -420.2, heading: r2(facing([-446.5, -420.2], teddy.at)) }, { t: 5.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, anna.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 5.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
+          cards: [{ t: 0.4, text: 'MONDAY, JULY 8, 1974 · W 28TH ST · 4:50 A.M.', style: 'lower', seconds: 3.4 }] },
+        // Moretti hosing, sleeves rolled, not looking up
+        s2: { camera: { keys: shot('medium', anna, teddy, S, 40, 5.5) }, actors: { anna: A(hosing), teddy: T() } },
+        // over her shoulder: Teddy stops at the edge of the wet
+        s3: { camera: { keys: shot('ots', teddy, anna, S, 55, 4.2) }, actors: { anna: A(hosing), teddy: T({ expr: [{ t: 0, name: 'lip_press', w: 0.25, blend: 0 }] }) } },
+        // she kinks the hose and faces him
+        s4: { camera: { keys: shot('medium', anna, teddy, S, 45, 3.9) }, actors: { anna: A({ ...letGo, expr: [{ t: 0, name: 'brow_furrow', w: 0.4, blend: 0.3 }] }), teddy: T() } },
+        // the slashed tyre, water pooling under the rim
+        s5: { camera: { keys: [{ t: 0, pos: [r2(tyre[0] + 0.55), r2(g + 0.3), r2(tyre[1] - 0.7)], look: [tyre[0], r2(g + 0.25), tyre[1]], lensMm: 100, focusM: 0.9, fStop: 2.8 },
+          { t: 5.2, pos: [r2(tyre[0] + 0.5), r2(g + 0.28), r2(tyre[1] - 0.64)], look: [tyre[0], r2(g + 0.22), tyre[1]], lensMm: 100, focusM: 0.85, fStop: 2.8, ease: 'linear' }] },
+          actors: { anna: A(letGo), teddy: T() } },
+        // the choice: Teddy frame-right, the palms behind him
+        s6: { camera: { keys: shot('choice', teddy, anna, S, 85, 6, { drift: 0.12 }) }, actors: { anna: A(letGo), teddy: T({ expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
+        // "take it": his hand out, she slaps the bills into it, then the hose back on at his shoes
+        s7a: { camera: { keys: shot('medium', { at: mid }, teddy, S, 40, 8.1, { cover: 1.8, height: 1.45 }) },
+          actors: { anna: A({ ...letGo, ik: [{ t: 1.2, chain: 'hand_r', at: [r2(mid[0]), r2(g + 1.05), r2(mid[1])], blend: 0.25 }, { t: 2.4, chain: 'hand_r', at: null, blend: 0.3 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.4, blend: 0.2 }] }),
+            teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: [r2(mid[0] + 0.1), r2(g + 1.0), r2(mid[1])], blend: 0.3 }, { t: 3.2, chain: 'hand_r', at: null, blend: 0.4 }] }) } },
+        // "keep it": she pushes a potted palm into his arms; he holds it like a baby he didn't ask for
+        s7b: { camera: { keys: shot('medium', { at: mid }, teddy, S, 40, 7.4, { cover: 1.8, height: 1.45 }) },
+          actors: { anna: A({ ...letGo, expr: [{ t: 0, name: 'smirk', w: 0.3, blend: 0.3 }] }),
+            teddy: T({ ik: [{ t: 1.0, chain: 'hand_r', at: [r2(teddy.at[0] - 0.3), r2(g + 1.05), r2(teddy.at[1] - 0.15)], blend: 0.3 }, { t: 1.0, chain: 'hand_l', at: [r2(teddy.at[0] - 0.3), r2(g + 1.05), r2(teddy.at[1] + 0.15)], blend: 0.3 }], expr: [{ t: 1.2, name: 'brow_raise', w: 0.4, blend: 0.3 }] }) } },
+        // Moretti, low, eyes up the street toward Ninth (west); hold 1 s after the line, then back to play behind Teddy
+        s8: { camera: { toGameplay: true, keys: [...shot('close', anna, teddy, S, 85, 3.9), { t: 4.9, pos: [0, 0, 0], look: [0, 0, 0] }] },
+          actors: { anna: A({ ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0 }, { t: 0, chain: 'hand_l', at: null, blend: 0 }], look: [{ t: 0, at: [r2(anna.at[0] - 30), r2(g + 1.5), r2(anna.at[1] - 2)], blend: 0.4 }], expr: [{ t: 0, name: 'sad', w: 0.3, blend: 0.4 }] }),
+            teddy: T({ ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0.2 }, { t: 0, chain: 'hand_l', at: null, blend: 0.2 }] }) } },
+      },
+    };
+  },
   /** M2 "Crullers": the Corwin lobby (interiors' corwin_lobby build: desk clerk slot, the front-desk ledge, the sofa). */
   m02_crullers: () => {
     const Y = 0.82;
