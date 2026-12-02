@@ -14,6 +14,7 @@ import * as R from '../retail';
 import * as Hl from '../halls';
 import { genLoft } from '../vertical';
 import { dressSet, type SetKind } from '../../kit/sets';
+import * as SR from './storyRooms';
 
 type Box = [number, number, number, number, number, number];
 type Dress = (k: Kit, b: Box, c: GenCtx) => void;
@@ -81,6 +82,7 @@ const DRESS: Record<string, Dress> = {
   },
   // Krause Hardware: key-cutting machine, fans, crowbars, bins of nails
   'interior.krause_hardware': (k, b) => {
+    SR.dressKrause(k, b);
     k.bbox(b[0] + 1.0, b[1] + 1.12, b[5] - 1.0, 0.18, 0.12, 0.14, 0, tint(M.paintGrey, '#5a5a6a'), 0.02);
     k.marker('service', b[0] + 1.0, b[1], b[5] - 1.6, 'key cutting');
     for (let q = 0; q < 4; q++) { const x = b[3] - 0.5 - q * 0.45; k.cyl(x, b[1], b[2] + 1.2, 0.18, 0.35, tint(M.steel, '#6a6a62'), 10, { collide: true }); }
@@ -89,6 +91,7 @@ const DRESS: Record<string, Dress> = {
   },
   // Dukes' garage: three bays, the weekly chalk list, parts on shelves
   'interior.dukes_garage': (k, b) => {
+    SR.dressDukes(k, b);
     board(k, b, b[0] + 1.4, 1.6, 1.6, 1.0, tint(M.black, '#20281e'));
     k.marker('prop', b[0] + 1.4, b[1] + 1.6, b[5] - 0.3, 'the weekly chalk list');
     at(k, b, () => P.shelves(k, { x: b[3] - 0.35, z: b[2] + 1.0, yaw: Math.PI / 2 }, Math.min(5, b[5] - b[2] - 2), { goods: 'hardware', h: 2.0 }));
@@ -106,6 +109,7 @@ const DRESS: Record<string, Dress> = {
   },
   // Daily Ticker night bureau: the photo desk, the darkroom (red safelight), police-radio scanner, a pneumatic tube
   'interior.ticker_bureau': (k, b) => {
+    SR.dressTicker(k, b);
     at(k, b, () => { P.desk(k, { x: b[0] + 1.2, z: b[2] + 1.6, yaw: 0 }, 1.5, 0.75, M.steel); P.desk(k, { x: b[0] + 3.2, z: b[2] + 1.6, yaw: 0 }, 1.5, 0.75, M.steel); });
     const dx0 = b[3] - 2.2, dz0 = b[5] - 2.4;
     k.box(dx0 - 0.05, b[1], dz0, dx0, b[1] + 2.6, b[5], tint(M.paintBrown, '#2a2420'), { collide: true });
@@ -167,16 +171,16 @@ const DRESS: Record<string, Dress> = {
 
 /** id -> base generator, placement width and grade. */
 export const CONTENT_HEROES: Record<string, { base: (c: GenCtx) => void; width: number; cond: number; minFloors?: number }> = {
-  'interior.teletrack': { base: R.genGenericShop, width: 8, cond: 1 },
+  'interior.teletrack': { base: SR.genTeletrack, width: 8, cond: 1 },
   'interior.moss_barbers': { base: (c) => R.genBarber(c, false), width: 6, cond: 2 },
   'interior.corner_pocket': { base: (c) => Hl.genUpstairs(c, 'pool_hall'), width: 7, cond: 1, minFloors: 2 },
-  'interior.abend_bail': { base: R.genGenericShop, width: 6, cond: 1 },
+  'interior.abend_bail': { base: SR.genOfficeBase, width: 6, cond: 1 },
   'interior.marty_back_room': { base: R.genPawn, width: 6, cond: 1 },
   'interior.krause_hardware': { base: R.genHardware, width: 7, cond: 2 },
   'interior.dukes_garage': { base: Hl.genGarage, width: 12, cond: 1 },
-  'interior.taxi_bureau': { base: R.genGenericShop, width: 9, cond: 1 },
-  'interior.ticker_bureau': { base: R.genGenericShop, width: 8, cond: 2 },
-  'interior.telegraph_office': { base: R.genGenericShop, width: 7, cond: 2 },
+  'interior.taxi_bureau': { base: SR.genOfficeBase, width: 9, cond: 1 },
+  'interior.ticker_bureau': { base: SR.genOfficeBase, width: 8, cond: 2 },
+  'interior.telegraph_office': { base: SR.genOfficeBase, width: 7, cond: 2 },
   'interior.velvet_moon_lobby': { base: Hl.genCinemaLobby, width: 10, cond: 0 },
   'interior.beauty_shop': { base: (c) => R.genBarber(c, true), width: 5, cond: 1 },
   'interior.carriers_garage': { base: Hl.genGarage, width: 12, cond: 1 },
