@@ -137,7 +137,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
   /** M2 "Shipmate": Room 1112 on the Corwin's 11th floor (interiors: Hollis's room, his radio, the window). */
   m02_shipmate: () => {
     const Y = 46.2;
-    const door: Mark = { at: [-272.52, -680.6], y: Y, second: true }, hollis: Mark = { at: [-271.7, -677.4], y: Y }, windowM: Mark = { at: [-272.7, -675.5], y: Y, second: true };
+    const door: Mark = { at: [-272.52, -680.6], y: Y, second: true }, hollis: Mark = { at: [-271.7, -677.4], y: Y }, windowM: Mark = { at: [-272.7, -676.05], y: Y, second: true }; // half a metre in from the window wall (at -675.5 he stood in it)
     const teddy: Mark = { at: [-272.5, -679.4], y: Y, second: true };
     const radio: V3 = [-273.36, r2(Y + 1), -675.92], cards: V3 = [-273.5, r2(Y + 1.55), -676.1];
     // Room 1112 is 3 m wide (x -274..-271) and 6 m deep (door z -681, window -675): the solver's side angles put the lens
@@ -147,7 +147,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       { t: dur, pos: [r2(pos[0] + drift[0]), r2(pos[1] + drift[1]), r2(pos[2] + drift[2])] as V3, look, lensMm: lens, focusM: r2(Math.hypot(pos[0] - look[0], pos[2] - look[2])), fStop: 2.8, ease: 'linear' }];
     // Teddy at the window is behind Hollis on the bed: his head doesn't turn to him (the look-at would wrench it right
     // round), he talks to the room, and the closes on him are from the door end
-    const hHead: V3 = [hollis.at[0], r2(Y + 1.12), hollis.at[1]], wHead: V3 = [windowM.at[0], r2(Y + 1.62), windowM.at[1]];
+    const hHead: V3 = [hollis.at[0], r2(Y + 0.95), hollis.at[1]], wHead: V3 = [windowM.at[0], r2(Y + 1.62), windowM.at[1]];
     const H = (extra: Record<string, unknown> = {}) => actor(hollis, teddy, 'Sitting_Talking_Loop', 'teddy', extra);
     const Tm = (m: Mark, toward: Mark, extra: Record<string, unknown> = {}) => actor(m, toward, 'idle_relaxed', 'hollis', extra);
     return {
@@ -166,9 +166,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
             { t: 5.4, chain: 'hand_l', at: null, blend: 0.5 }, { t: 5.4, chain: 'hand_r', at: null, blend: 0.5 }] }) } },
         // insert: the postcards round the mirror (ports, years)
         s4: { camera: { keys: [{ t: 0, pos: [r2(cards[0] + 0.7), r2(cards[1] + 0.05), r2(cards[2] - 0.55)], look: cards, lensMm: 100, focusM: 0.9, fStop: 2.8 }, { t: 2.5, pos: [r2(cards[0] + 0.66), r2(cards[1] + 0.05), r2(cards[2] - 0.5)], look: cards, lensMm: 100, focusM: 0.85, fStop: 2.8 }] }, actors: { hollis: H(), teddy: Tm(windowM, hollis) } },
-        s5: { camera: { keys: fix([-272.75, r2(Y + 1.16), -678.55], hHead, 75, 3, [0.04, 0, 0.08]) }, actors: { hollis: H({ look: [{ t: 0, at: null, blend: 0 }], expr: [{ t: 0, name: 'sad', w: 0.35, blend: 0.4 }] }), teddy: Tm(windowM, hollis) } },
-        s6: { camera: { keys: fix([-272.35, r2(Y + 1.6), -676.95], wHead, 75, 3) }, actors: { hollis: H(), teddy: Tm(windowM, hollis, { expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
-        s7: { camera: { keys: fix([-272.95, r2(Y + 1.22), -679.0], hHead, 50, 4.9) }, actors: { hollis: H({ look: [{ t: 0, at: null, blend: 0 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }), teddy: Tm(windowM, hollis) } },
+        s5: { camera: { keys: fix([-272.75, r2(Y + 1.0), -678.55], hHead, 75, 3, [0.04, 0, 0.08]) }, actors: { hollis: H({ look: [{ t: 0, at: null, blend: 0 }], expr: [{ t: 0, name: 'sad', w: 0.35, blend: 0.4 }] }), teddy: Tm(windowM, hollis) } },
+        s6: { camera: { keys: fix([-272.3, r2(Y + 1.6), -677.5], wHead, 75, 3) }, actors: { hollis: H(), teddy: Tm(windowM, hollis, { expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
+        s7: { camera: { keys: fix([-272.95, r2(Y + 1.08), -679.0], hHead, 50, 4.9) }, actors: { hollis: H({ look: [{ t: 0, at: null, blend: 0 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }), teddy: Tm(windowM, hollis) } },
         // both men, the radio between them; Teddy at the door; he turns the radio up a notch; back to play
         s8: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [-273.6, r2(Y + 1.5), -679.4], look: [-272.3, r2(Y + 1.1), -677], lensMm: 35, focusM: 3, fStop: 4 }, { t: 5, pos: [-273.6, r2(Y + 1.5), -679.4], look: [-272.3, r2(Y + 1.1), -677], lensMm: 35, focusM: 3, fStop: 4 }] },
           actors: { hollis: H({ ik: [{ t: 2.2, chain: 'hand_r', at: radio, blend: 0.4 }, { t: 3.6, chain: 'hand_r', at: null, blend: 0.4 }] }), teddy: Tm(door, hollis) } },
