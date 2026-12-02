@@ -461,7 +461,7 @@ export class Gameplay {
     if (inHand) this.equip(inHand);
     this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0 };
     this.spawnWave();
-    this.emit('teach', { verb: o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', objective: o.id ?? null });
+    this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
     return squad;
   }
   /** first-need teaching (meta/teach.ts): `teach {verb}` at the first need, `taught {verb}` at the first use */

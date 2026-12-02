@@ -73,6 +73,8 @@ export class Emitter {
   }
 
   get active() { return this.pool.some((p) => p.s.visible); }
+  /** Put out everything at once (a repair, a respawn). */
+  clear() { for (const p of this.pool) p.s.visible = false; this.acc = 0; }
 
   dispose() {
     this.group.removeFromParent();

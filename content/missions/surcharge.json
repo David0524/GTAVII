@@ -100,11 +100,11 @@
       ],
       "nonLethalAllowed": true,
       "text": "Fight off the Carriers' men",
-      "weapons": [
-        "item.tire_iron"
-      ],
       "note": "Only if Teddy chose 'Step in'; otherwise they leave and Baek pays (choice-gated, `if`). Cops among the targets are ordinary killable police (heat only).",
-      "if": "flag.teddy_stepped_in_baek"
+      "if": "flag.teddy_stepped_in_baek",
+      "enemyWeapons": [
+        "item.tire_iron"
+      ]
     },
     {
       "id": "o5c",

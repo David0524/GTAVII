@@ -196,7 +196,7 @@ export class MissionRuntime {
     let script = o.script;
     const pool = a.def.repeatable?.rotate;
     if (o.type === 'dialogue' && pool?.length && a.def.objectives.find((x) => x.type === 'dialogue') === o) script = rotate(pool, st.visits?.[a.def.id] ?? 0)?.item ?? script;
-    if (o.type === 'dialogue' && script) { a.busy = true; void this.runDialogue(script).then(() => { a.busy = false; this.next(); }); }
+    if (o.type === 'dialogue' && script) { a.busy = true; const idx = a.idx; void this.runDialogue(script, a).then(() => { if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); }); }
     if (o.type === 'sneak' || o.type === 'disguise') this.host.stealthBegin?.(o, tgt ? { id: o.to ?? o.at ?? 'zone', x: tgt.x, z: tgt.z, r: o.radius ?? 12 } : null, a.def.id);
     if (PLACEHOLDER.has(o.type) && !tgt) this.host.notify(`(${o.type} scene not playable yet: skipped)`);
   }
@@ -216,7 +216,7 @@ export class MissionRuntime {
     if (o.route?.length) {
       const leg = a.leg ?? 0, pt = this.where(o.route[leg]);
       if (!pt || Math.hypot(pt.x - p.x, pt.z - p.z) < (o.radius ?? 18)) {
-        const dlg = o.dialogue?.[leg - 1]; if (leg > 0 && dlg) void this.runDialogue(dlg); // talk while walking
+        const dlg = o.dialogue?.[leg - 1]; if (leg > 0 && dlg) void this.runDialogue(dlg, a); // talk while walking
         a.leg = leg + 1;
         if (a.leg >= o.route.length) { this.next(); return; }
         const nx = this.where(o.route[a.leg]);
@@ -233,7 +233,7 @@ export class MissionRuntime {
         // once per objective: ask (UI waitPrompt) or, headless, skip after 2 s
         if (o.until && a.t > 2 && !a.asked && this.host.waitTo && !inWindow(this.host.clock().minutes, [o.until, o.until])) {
           a.asked = true;
-          if (this.host.askWait) void this.host.askWait(a.def.id, a.def.title, o.until, o.until).then((ok) => { if (ok) this.host.waitTo!(o.until!); else a.asked = false; });
+          if (this.host.askWait) void this.host.askWait(a.def.id, a.def.title, o.until, o.until).then((ok) => { if (this.active !== a) return; if (ok) this.host.waitTo!(o.until!); else a.asked = false; });
           else this.host.waitTo(o.until);
         }
         done = !o.until || inWindow(this.host.clock().minutes, [o.until, o.until.replace(/:(\d\d)$/, (_m, mm) => `:${String(Math.min(59, +mm + 30)).padStart(2, '0')}`)]); break;
@@ -257,15 +257,19 @@ export class MissionRuntime {
     if (done) this.next();
   }
 
-  private async runDialogue(script: string) {
-    const d = await this.host.loadDialogue(script); if (!d) { this.host.notify(`(missing dialogue ${script})`); return; }
+  /** `run`: the mission run that started this dialogue; once it ends (fail, retry, another mission) the rest is dropped */
+  private async runDialogue(script: string, run: MissionRuntime['active'] = this.active) {
+    const live = () => this.active === run;
+    const d = await this.host.loadDialogue(script); if (!live()) return; if (!d) { this.host.notify(`(missing dialogue ${script})`); return; }
     const st = this.host.state(), byId = new Map(d.lines.map((l, i) => [l.id, i]));
     for (let i = 0; i < d.lines.length; i++) {
+      if (!live()) return;
       const l = d.lines[i];
       if (l.if && !st.flags[l.if]) continue;
       if (l.choices?.length) {
         const prev = d.lines.slice(0, i).reverse().find((x) => x.text && !x.choices);
         const pick = await this.host.choose(undefined, l.choices.map((c, k) => ({ id: String(k), text: c.text, confirm: c.confirm })), { speaker: prev?.speaker, line: prev?.text });
+        if (!live()) return;
         const c = l.choices[+pick] ?? l.choices[0];
         (st.choices ??= {})[script] = (c as { id?: string }).id ?? `${l.id}.${+pick || 0}`;
         for (const f of c.setFlags ?? []) st.flags[f] = true;

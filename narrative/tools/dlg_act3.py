@@ -96,7 +96,7 @@ S("dlg.m23_mi_sook", "M23 o5. Hanyang House, the back room. Mi-sook unlocks a st
   (D, "warm", "Rule thirteen: trust a woman who counts faster than you."),
   (MIS, "dry", "There's no thirteen. You made it up just now. I like it."))
 S("dlg.m23_tina", "M23 o7. Rita's bar after close. Tina at the end of the bar, makeup off.",
-  (TIN, "breaking", "Del. Lonnie's my cousin. My mother's sister's kid. I been telling him things."),
+  (TIN, "breaking", "Del. Lonnie's my cousin. My mother's sister's boy. I been telling him things."),
   (TIN, "breaking", "Sunday nights. Where the box was. The eleven hundred went to his lawyer."),
   (D, "quiet", "I covered for that eleven hundred, Tina. Out of my own pocket. Nobody knows."),
   (TIN, "breaking", "I know. That's why I'm telling you. I'm tired of rules. I'm tired of him."),
@@ -165,7 +165,7 @@ S("dlg.m25_the_car", "M25 o4. W 35th St off Eighth, rain on the windshield. Mayh
 S("dlg.m26_rumour", "M26 o1. Night desk. Manny stayed late. Inez in the lobby with her laundry.",
   (MAN, "ashamed", "Teddy. Prentiss asked me which rooms are empty on four. Tonight. Why tonight?"),
   (INE, "urgent", "I took his five hundred. He told me 'Leave by Tuesday. For your own good.'"),
-  (INE, "firm", "My kids are at my sister's. I'm staying. I want to see his face."),
+  (INE, "firm", "Mama's at my sister's. I'm staying. I want to see his face."),
   (T, "flat", "Buildings burn, old wiring, nobody's fault. I've heard that speech."),
   (T, "decisive", "Nobody sleeps on four tonight. Manny, keep the service door. Inez, wake the floors at two."))
 S("dlg.m26_false_alarm", "M26 o7. (Teddy.) 02:40. Fire bells. Engines on W 31st. Tenants on the sidewalk in robes. No smoke.",
@@ -190,7 +190,7 @@ S("dlg.m27_wurtz_club", "M27 o1. (Delphine.) Rita's bar. Wurtz on a stool, mints
   C(ch("Give him Bauer's name.", "l_bauer", setFlags=["flag.bauer_burned"], setRelationships=r((D, BAU, -3), (D, RIT, -1))),
     ch("Give him nothing.", "l_nothing", setRelationships=r((D, WUR, -1)))),
   L("l_bauer", D, "low", "Ray Bauer. Since March of seventy-three, Tuesdays and Fridays. Now get out of Rita's bar."),
-  L("l_bauer2", RIT, "cold", "Sugar… that man has three kids. You just sold him for a quiet month.", goto="l_end"),
+  L("l_bauer2", RIT, "cold", "Sugar… that man has a wife and a mortgage. You just sold him for a quiet month.", goto="l_end"),
   L("l_nothing", D, "cold", "I don't know any names, Lieutenant. I don't even own a radio."),
   L("l_nothing2", WUR, "cold", "Then the club pays double till you remember. Good night.", goto="l_end"),
   L("l_end", D, "inner", "His photographs keep him safe. So I'll keep his photographs. They're safer with me."))

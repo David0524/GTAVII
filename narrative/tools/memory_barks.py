@@ -56,7 +56,7 @@ M = {
   ("antagonize", None, "annoyed", "Watch it! These dresses cost more than your shoes!"),
   ("antagonize", "violence", "cold", "After what you did on Seventh, nobody's pushing anything near you."),
   ("fear", "violence", "scared", "Take the rack! Take it! It's all yours, it's polyester!"),
-  ("fear", None, "scared", "I don't want trouble. I got a union card and two kids at home.")],
+  ("fear", None, "scared", "I don't want trouble. I got a union card and a sick mother at home.")],
  "marcher": [
   ("greet_known", None, "warm", "Brother! You marched with us. Come on, the front's this way."),
   ("greet_known", "helped", "warm", "You held the line at Herald Square. Everybody saw."),
