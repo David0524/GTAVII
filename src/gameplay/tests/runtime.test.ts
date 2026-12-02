@@ -22,3 +22,14 @@ test('weekly rotation: Sully week 1, 2, 3, then week 3\'s tip line for good', ()
   ]);
   assert.equal(rotate([], 0), null);
 });
+
+import { rig } from './harness';
+test('quest state for audio: discovered, then after; never back; replayed to a late binding and saved', () => {
+  const r = rig(); const ev: any[] = []; r.g.on('quest', (e: any) => ev.push(e));
+  r.g.questState('mission.side_cart_racket', 'discovered'); r.g.questState('mission.side_cart_racket', 'discovered');
+  r.g.questState('mission.side_cart_racket', 'after'); r.g.questState('mission.side_cart_racket', 'discovered');
+  assert.deepEqual(ev.map((e) => e.state), ['discovered', 'after']);
+  const calls: string[] = []; r.g.bindAudioQuests((id, st) => calls.push(`${id}:${st}`));
+  assert.deepEqual(calls, ['mission.side_cart_racket:after']);
+  const r2 = rig(); r2.g.deserialize(r.g.serialize()); assert.equal(r2.g.questStates.get('mission.side_cart_racket'), 'after');
+});

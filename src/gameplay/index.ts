@@ -74,7 +74,7 @@ import { Arcade } from './arcade';
 import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
-export type GameplayEventType = 'take' | 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
+export type GameplayEventType = 'quest' | 'take' | 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
   | 'impact' | 'bark' | 'radio' | 'witness' | 'police' | 'melee' | 'money' | 'pickup' | 'ring' | 'call' | 'wear' | 'geyser' | 'tyreShot' | 'notice'
   | 'copKilled' | 'essentialKilled' | 'cleared' | 'released' | 'fire' | 'context' | 'cab' | 'tackle';
 
@@ -1751,6 +1751,15 @@ export class Gameplay {
     this.emit('notice', { kind: 'getaway', report: r.id, heat: r.heat, units });
     return { report: r.id, units };
   }
+  // ---- side-quest state for audio's foreshadow barks (ENGINE_REQUESTS 15): 'discovered' stops the foreshadowing,
+  //      'after' switches to the after lines. The runtime calls this; audio binds or listens to `quest`.
+  readonly questStates = new Map<string, 'discovered' | 'after'>();
+  private audioQuest: ((id: string, state: 'discovered' | 'after') => void) | null = null;
+  bindAudioQuests(fn: (id: string, state: 'discovered' | 'after') => void) { this.audioQuest = fn; for (const [id, st] of this.questStates) fn(id, st); }
+  questState(id: string, state: 'discovered' | 'after') {
+    if (this.questStates.get(id) === state || (this.questStates.get(id) === 'after' && state === 'discovered')) return;
+    this.questStates.set(id, state); this.audioQuest?.(id, state); this.emit('quest', { id, state });
+  }
   // ---- Night Rate: Stunt Driver (missions/stunt.ts): the shot list, judged
   take: { take: Take; cameraPos?: () => [number, number] | null; payCents: number } | null = null;
   /** Roll a take: the shot list, the camera car's position source (optional), and the pay for a printed take. Retakes are free. */
@@ -2552,7 +2561,7 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -2577,6 +2586,7 @@ export class Gameplay {
     if ((s as any).vendorVisits) for (const [k, n] of Object.entries((s as any).vendorVisits as Record<string, number>)) this.vendorVisits.set(k, n);
     this.vendorPerks.clear(); for (const p of ((s as any).vendorPerks ?? []) as any[]) this.vendorPerks.set(p.id, p);
     this.book.restore((s as any).book);
+    this.questStates.clear(); for (const [k, v] of Object.entries(((s as any).questStates ?? {}) as Record<string, 'discovered' | 'after'>)) this.questStates.set(k, v);
     if ((s as any).bodies) this.bodies.restore(((s as any).bodies as any[]).map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : this.time + b.discoverAt })));
     if (this.player) {
       const h = (s.health as any)?.[this.player.lead]; if (h) this.healthSys.deserialize(this.player.id, h);

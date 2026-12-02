@@ -38,6 +38,7 @@ export interface SaveV3 {
   vendorVisits?: unknown;
   vendorPerks?: unknown;
   book?: unknown;
+  questStates?: unknown;
   /** bodies left lying, carried or in trunks; discoverAt is seconds remaining (-1 = never by passers-by) */
   bodies?: unknown;
   activeLead?: string;
