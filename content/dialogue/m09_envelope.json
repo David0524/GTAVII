@@ -56,7 +56,7 @@
       "id": "l_trust",
       "speaker": "char.delphine_moore",
       "emotion": "surprised",
-      "text": "You didn't count. Either you're stupid or you're something else.",
+      "text": "You didn't count. Lord. Either you're a fool or something I haven't met yet.",
       "goto": "l_end"
     },
     {

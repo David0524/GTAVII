@@ -12,7 +12,7 @@
       "id": "l2",
       "speaker": "char.nick_varelas",
       "emotion": "tired",
-      "text": "I parked on the sidewalk. Somebody will give me a ticket. Good. I'll pay it."
+      "text": "I parked on the sidewalk. A ticket? Good. For once I'd like to pay what I owe."
     },
     {
       "id": "l3a",
@@ -119,7 +119,7 @@
       "id": "l5c",
       "speaker": "char.nick_varelas",
       "emotion": "ashamed",
-      "text": "The Corwin's sold on. October first. I'll be there when they come. I owe her that.",
+      "text": "The Corwin's sold on. October first. I'll stand in the lobby. A debt is a debt.",
       "requires": {
         "all": [
           "flag.corwin_sold_on"

@@ -1050,3 +1050,11 @@ ChatGPT image prompts if necessary for signs, branding, etc".
     - Rule numbering made unique: six, eleven and twenty were each used twice.
     - Three exposition lines cut to subtext.
     - New callbacks: "cash, not coffee"; "park on Thirty-Fifth"; the radio in the '71 car.
+
+## Dialogue craft — pass 2 (Delphine non-rule lines + Nick follow-up)
+- 12 Delphine lines rewritten so they stop leaning on her Rule lines: her voice now comes through care disguised as audit ("Two dollars short, and powder on your cheek in July. Who did that, honey?").
+- **Fresh blind test** on 45 lines that were never sampled before: 35/45 overall. Delphine 12/15 (8/15 before this pass), Teddy 14/15, Nick 9/15.
+- The first retest (39/45) reused the same sample, and that flattered Nick at 15/15. On fresh lines Nick reads generic.
+- 9 follow-up lines target his misses (Greek idiom, money/weather metaphors, debt), plus Teddy's one miss.
+- These follow-up lines have **not** been blind-tested yet.
+- 20 line ids changed in this pass; audio re-render list was sent.

@@ -81,7 +81,7 @@ S("dlg.m10_count", "M10 o6. The Shamrock Rail at 07:30, chairs still on tables. 
 # ---------------- M11 Tax Day
 S("dlg.m11_rounds", "M11 o1. Rita's bar, afternoon. Delphine sets out her day.",
   (RIT, "low", "Brannock's car's been on Thirty-Eighth since noon. Watching the door."),
-  (D, "brisk", "Then we move the club's money today. While he's watching the wrong door."),
+  (D, "brisk", "Then we move it today, while he watches the wrong door. Every dollar, counted twice."),
   (RIT, "dry", "Where to? Under the bed? Under my bed?"),
   (D, "brisk", "Boiler room. Marcus's boiler room. Nobody steals from a boiler."),
   (RIT, "warm", "Collect the Royal first. Tina's always late. Today, be early."))
@@ -89,7 +89,7 @@ S("dlg.m11_tina", "M11 o3. Royal Cafeteria. Tina picks at pie and won't look up.
   (TIN, "funny", "Del! Rule twelve: there is no rule twelve. I'm tired of rules."),
   (D, "quiet", "Rule two, Tina. I count everything. Two weeks behind isn't like you."),
   (TIN, "deflecting", "Family stuff. My cousin. Lawyers cost money. I'll catch up."),
-  (D, "noticing", "Your cousin is standing at the window, Tina. Waving at me."),
+  (D, "noticing", "Your cousin's at the window again, Tina. Waving like he's owed something."),
   (LON, "smooth", "Del, baby. A bank needs a guard. I'm offering to be the guard."),
   (D, "cold", "Rule seven: nobody guards my money but me. Excuse me."))
 S("dlg.m11_bauer", "M11 o5. Bauer's office above the arcade. Fluorescent hum. Bauer sweats.",
@@ -97,7 +97,7 @@ S("dlg.m11_bauer", "M11 o5. Bauer's office above the arcade. Fluorescent hum. Ba
   (BAU, "nervous", "I sell quarters. What people watch for a quarter is between them and God."),
   (D, "cool", "You're sweating, Ray. Sixty degrees in here. I count two drops. Three."),
   (BAU, "low", "Somebody downtown keeps asking about Wurtz. Asking me. Why me?"),
-  (D, "cool", "Maybe because you answer, Ray."),
+  (D, "cool", "Maybe because you answer, Ray. Every time. I've kept count."),
   (BAU, "nervous", "Legit. That's the word. I'm gonna be so legit you'll be bored."))
 # ---------------- M12 Lunch Counter
 S("dlg.m12_calloway", "M12 o2. Herald Square lunch counter. Calloway two stools from the end, accordion file at her elbow. **Branch A.**",
@@ -129,14 +129,14 @@ S("dlg.m12_delphine_calloway", "M12 o6. Fifth Ave & W 36th. Delphine knocks on t
 S("dlg.m13_earl", "M13 o2. Earl's stand in the rain under an awning. He opens a small cloth-bound book.",
   (EAR, "slow", "Every man on this street plays a number. Cops play the biggest."),
   (EAR, "slow", "Thirty years I've written down who I pay. Dates. Amounts. Badge numbers."),
-  (D, "careful", "Why show me, Earl?"),
+  (D, "careful", "Why show me, Earl? Nobody gives a woman anything free on this corner."),
   (EAR, "slow", "State's got a lottery and I'm still here. I want to be here when they're not."),
   (EAR, "slow", "Brannock comes at eleven. Stand under the theatre awning. Good light there."))
 S("dlg.m13_ricky", "M13 o5. Bryant Park, west terrace, rain on the leaves. Ricky shakes.",
   (RIC, "jittery", "Fifteen to life, man. For a bag. So yeah, I talk to cops. You would too."),
-  (D, "gentle", "Who do you talk to, Ricky?"),
+  (D, "gentle", "Who do you talk to, Ricky? Names. One at a time. I'll keep the count."),
   (RIC, "jittery", "The big one. Sneakers. He wants to know where the women keep their money."),
-  (D, "cold", "And you told him?"),
+  (D, "cold", "And you told him. Lord, Ricky."),
   (RIC, "ashamed", "Not yet. I'm not a rat. I'm a guy with a calendar. He's coming now. Hide."))
 S("dlg.m13_rita_prints", "M13 o8. Rita's bar after close. Prints laid out on the bar under a lamp.",
   (RIT, "low", "Brannock taking. Wurtz with the park dealer. Brannock again. You've got a file, sugar."),
@@ -173,11 +173,11 @@ S("dlg.m15_compressors", "M15 o4. Varelas vaults, emergency lantern. Yiannis wit
   (YIA, "urgent", "Compressors stopped twenty minutes ago. Forty-one degrees. Climbing."),
   (N, "urgent", "How long before damage?"),
   (YIA, "blunt", "Mink, six hours. Fox, less. Customers' coats, Niko. Not ours."),
-  (N, "deciding", "Ice. Every block in the city. The ice house on Tenth."),
+  (N, "deciding", "Ice. Every block in the city. Money melts too, only slower. The ice house on Tenth."),
   (YIA, "blunt", "Ice house wants cash. In a brownout everybody wants cash."),
   (N, "grim", "Everybody gets paid. That's not corruption. That's payroll. Come on."))
 S("dlg.m15_ice_house", "M15 o6. The ice house, W 37th St & Tenth. Steam off the blocks. A foreman with a ledger and a smile.",
-  (N, "charming", "My friend. I need all the ice you have. All of it."),
+  (N, "charming", "My friend, my brother. All the ice you have. In Kastoria we'd call this a dowry."),
   (N, "charming", "Three hundred, cash, and your wife gets a fox stole in October. Wholesale."),
   (N, "low", "Five minutes ago I was at a banquet. Now I'm buying ice. America."))
 S("dlg.m15_teddy_at_door", "M15 o8. Vault loading dock, W 30th St, after midnight. Ice steaming. A man in a tan sport coat at the door.",
@@ -210,7 +210,7 @@ S("dlg.m16_baeks", "M16 o6. Seoul Star Imports. The Baeks behind the counter. Mr
     ch("Not yet. Ask me in August.", "l_wait")),
   L("l_sell", N, "warm", "Sold. To the only optimists in Manhattan. Eleni will draw the papers."),
   L("l_sell2", MIS, "satisfied", "Good. Now the only landlord we fear is us.", goto="l_end"),
-  L("l_wait", N, "evasive", "Ask me in August. I have… other paper first."),
+  L("l_wait", N, "evasive", "Ask me in August. In July, money and weather both lie. I have… other paper first."),
   L("l_wait2", BAE, "dry", "August. Fine. We will still be optimists in August. Probably.", goto="l_end"),
   L("l_end", N, "inner", "Twelve families and a cigar box. More honest than my bank."))
 S("dlg.m16_lisle", "M16 o8. Lisle's office, 11th floor. Marjorie brings papers. Lisle never touches them.",
@@ -242,7 +242,7 @@ S("dlg.m17_eleni", "M17 o6. (Nick.) Eleni steps out of her glass office with the
 S("dlg.m17_shop", "M17 o8. The empty shop, W 37th. Dust, two old chairs, light through the paper.",
   (D, "quiet", "Two chairs. Tina on one. Me on the other. Women on Eighth getting their hair done."),
   (N, "warm", "My first shop on Twenty-Ninth was smaller. I slept under the table."),
-  (D, "dry", "You slept under a table and now you own the street."),
+  (D, "dry", "You slept under a table. I pressed dresses six years. Two chairs will do me fine."),
   (N, "honest", "I own paper. Paper owns me. Get your shop, Miss Moore. Own something real."),
   (D, "inner", "Rule eleven: don't like the landlord. Too late."))
 # ---------------- M18 Cold Storage
