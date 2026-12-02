@@ -415,3 +415,33 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - dock: pallets with cartons, crates, platform scale;
   - plant room: riveted boiler with seam bands and rivets, firebox and ash doors, gauges, gauge glass, safety valve, flue, feed line with valve wheels; coal bunker with chute and shovel; caged work light;
   - office and transit: paper stacks, typewriter, litter.
+
+## Arden and Varelas & Co. v2 (oversight quality pass, 2026-12-02)
+- **Boards:** docs/interiors/arden_v1v2.jpg and docs/interiors/varelas_co_v1v2.jpg.
+  - v1 was rendered from the previous commit and v2 from this one, at identical cameras: Arden bar, desk and boiler; Varelas dock, vault and cutting floor.
+  - Each board carries one 1970s public-domain reference photo. Arden: DOCUMERICA 547794, a Texas tavern from 1972. No 1970s New York bar interior exists in the PD sets I searched, so it is used for light, clutter and wear only. Varelas: DOCUMERICA 549867, the Garment District in 1973.
+- **Arden v2:**
+  - Back bar with about 120 bottles on three lit tiers, bar-top ashtrays and glasses, a cigarette machine, a phone booth, framed photos, a letter menu board and floor litter.
+  - Boiler room re-framed: riveted fire-tube boiler with seam bands, valve wheels, the feed line, firebed and coal bunker; a work light over the bench; the cash box sits in shadow under the bench.
+  - The boiler shell was lifted from near-black to painted grey-green so the rivets read under the baked light.
+- **Varelas v2:**
+  - The vault is now three long fur rails with two working aisles. Coats hang on hangers with fur sheen, about 45% are in garment bags, and they carry claim tags; there are dress forms at the end.
+  - Dock: pallets of cartons, crates, a platform scale, a time clock, fire buckets, ceiling pipes and litter.
+  - Cutting floor: coat rails, cutting tables with pattern paper, chalk and shears, a steam press, shelves of fabric bolts, fire buckets, a time clock, sprinkler and steam lines.
+- **Cost:**
+  - Arden: 48.9k tris, up from 36.7k.
+  - Varelas: 77.8k tris, up from 51.8k.
+  - The vault on High is the heaviest view so far: it needed the capture screenshot timeout raised to 150 s on SwiftShader. Low trims coats per rail.
+- **Honest critique:**
+  - The Arden bar room is still under-filled: the floor between the stools and the street door is empty (no tables, booths read small), and the cigarette machine is a plain red box with no face.
+  - The coats read as flat panels from the side (no sleeves, weak shoulders).
+  - The Varelas dock's red standpipe rails read as unexplained poles.
+  - The lighting is the biggest gap: no light pools like the reference's hanging enamel shades. It is flat, baked fill, so the bar never gets the reference's dark-room-with-islands look.
+
+### vs GTA V / VI / RDR2 (Arden and Varelas v2)
+| Axis | Reference | Where we are | Gap → plan |
+|---|---|---|---|
+| Set dressing density | RDR2's saloons: every shelf full, things on every surface. GTA V's bars (Vanilla Unicorn, Yellow Jack): dense back bar, signage, clutter | The back bar now reaches RDR2-like shelf density; the vault aisles and cutting floor read as working spaces | Floor-level dressing (tables, chairs, crates at Arden; bins and carts at Varelas) and wall layers (calendars, notices) → next dressing-kit pass on the 20 side interiors and Herald Square |
+| Prop fidelity | RDR2: modelled props with silhouettes (sleeves, folds, labels) | Lofted coats, bevelled cabinets and riveted boiler: GTA V-era silhouettes at best | Coats need sleeves and folds; the cigarette machine needs a face (art slot plus pull knobs); CC0 GLB props where they exist |
+| Light | RDR2: pools of warm light in dark rooms. GTA VI trailers: bounce plus emissive signage | Baked fill, evenly lit; the work light is the only real pool | Hanging-shade pools with lower ambient per grade now; real fix on the PBR path (ENGINE_REQUESTS 9) |
+| Materials | PBR everywhere | CC0 albedo, normal and AO as cavity shading on brick, planks, concrete and fur | Roughness and specular wait for the PBR path |
