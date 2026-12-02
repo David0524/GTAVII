@@ -10,6 +10,7 @@
  * surfaces, Character.setHandTarget(), Character.stop(), Character.jointWorld().
  */
 import { loadGarment, loadGarmentData } from './build/rbGarment';
+import { ktx2Loader } from '../render/Textures';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
 import { BodyModel } from './body/BodyModel';
@@ -76,7 +77,7 @@ export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string
 }
 
 /** opts.renderer (optional): enables KTX2 head textures (GPU-compressed; ~4-8x less VRAM). Without it heads use WebP. */
-export async function createCharacterFactory(opts: { quality: Quality; baseUrl?: string; renderer?: unknown }): Promise<CharacterFactory> {
+export async function createCharacterFactory(opts: { quality: Quality; baseUrl?: string; renderer?: THREE.Renderer }): Promise<CharacterFactory> {
   const base = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/';
   // mobile Low loads a reduced body (≈1 MB: far LOD vertices only, 32 shape components)
   const bodyFile = opts.quality === 'low' ? 'body_low.bin' : 'body.bin';
@@ -97,12 +98,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   // one KTX2 loader for heads and garments (needs the initialised renderer; none on Low)
   const ktx2P = (async () => {
     if (opts.quality === 'low' || !opts.renderer) return null;
-    try {
-      const { KTX2Loader } = await import('three/examples/jsm/loaders/KTX2Loader.js');
-      const l = new KTX2Loader().setTranscoderPath(base + 'basis/');
-      (l as any).detectSupport(opts.renderer); // the renderer is initialised by the caller (engine createRenderer)
-      return l;
-    } catch (e) { console.warn('characters: KTX2 unavailable, WebP textures', e); return null; }
+    // the engine's one KTX2 loader (src/render/Textures.ts: one transcoder, workers shared by every stream)
+    try { return await ktx2Loader(opts.renderer); } catch (e) { console.warn('characters: KTX2 unavailable, WebP textures', e); return null; }
   })();
   const headsP = (async () => {
     const leadHeads = new Map<string, HeadAsset>();
@@ -125,7 +122,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     await Promise.all(CROWD_KITS.map((id) => loadGarmentData(base + 'rbg/', id).catch((e) => console.warn('characters: kit', id, e))));
     await Promise.all([...ids].map((id) => {
       const maps = ix.garments.find((g) => g.id === id)?.ktx2;
-      return loadGarment(base + 'rbg/', id, opts.quality === 'medium', ktx2 && maps ? { loader: ktx2, maps } : undefined).catch((e) => console.warn('characters: garment', id, e));
+      return loadGarment(base + 'rbg/', id, { quality: opts.quality, renderer: ktx2 && opts.renderer ? opts.renderer : undefined, ktx2: maps }).catch((e) => console.warn('characters: garment', id, e));
     }));
   })();
   const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP]);

@@ -690,6 +690,34 @@ export function authoredClips(): ClipDef[] {
       { t: 1.1, j: {} },
     ],
   });
+  // --- gameplay hooks: a guard taking a blow, flagging a car down (gameplayHooks.ts) ---
+  defs.push({ // block_impact: forearms up in a guard, knocked back a little and recovering
+    name: 'block_impact', duration: 0.45, loop: false, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.06, j: { spine_02: [-8, 0, 0], spine_03: [-10, 0, 0], neck_01: [-6, 0, 0], upperarm_l: [-80, 38, 0], upperarm_r: [-80, -38, 0], lowerarm_l: [0, -128, 0], lowerarm_r: [0, 128, 0], ...fingers('l', -60), ...fingers('r', -60) } },
+      { t: 0.18, j: { spine_02: [-3, 0, 0], spine_03: [-4, 0, 0], neck_01: [-3, 0, 0], upperarm_l: [-76, 36, 0], upperarm_r: [-76, -36, 0], lowerarm_l: [0, -125, 0], lowerarm_r: [0, 125, 0], ...fingers('l', -60), ...fingers('r', -60) } },
+      { t: 0.45, j: {} },
+    ],
+  });
+  defs.push({ // hands_up (surrender, a carjack victim, held up): elbows out at shoulder height, hands open beside the head,
+    // palms out; a slight tremble. Arm angles solved by FK (elbow ~(0.42, 1.48, 0.06) m, hand ~(0.33, 1.72, 0.12) on Teddy)
+    name: 'hands_up', duration: 1.6, loop: true, mask: MASKS.upper, base: R,
+    keys: [0, 0.8, 1.6].map((t, i) => ({ t, j: {
+      upperarm_l: [-140, 20, 70 + (i === 1 ? 2 : 0)], upperarm_r: [-140, -20, -70 - (i === 1 ? 2 : 0)],
+      lowerarm_l: [0, -128 + (i === 1 ? 3 : 0), 0], lowerarm_r: [0, 128 - (i === 1 ? 3 : 0), 0],
+      hand_l: [0, 0, 0], hand_r: [0, 0, 0], ...fingers('l', 4), ...fingers('r', 4),
+      neck_01: [-4 + (i === 1 ? 1 : 0), 0, 0], spine_02: [-3, 0, 0], spine_03: [-2, 0, 0],
+    } as Record<string, Euler> })),
+  });
+  defs.push({ // flag_down: the right arm high, waving over the head
+    name: 'flag_down', duration: 1.2, loop: true, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: { upperarm_r: [-30, -10, -128], lowerarm_r: [-10, 25, 0], hand_r: [0, 0, 10], ...fingers('r', -5), neck_01: [-6, 0, 0], spine_02: [0, 0, 4] } },
+      { t: 0.6, j: { upperarm_r: [-30, -10, -150], lowerarm_r: [-10, 10, 0], hand_r: [0, 0, -15], ...fingers('r', -5), neck_01: [-6, 0, 0], spine_02: [0, 0, 6] } },
+      { t: 1.2, j: { upperarm_r: [-30, -10, -128], lowerarm_r: [-10, 25, 0], hand_r: [0, 0, 10], ...fingers('r', -5), neck_01: [-6, 0, 0], spine_02: [0, 0, 4] } },
+    ],
+  });
   // --- boundary roles: wave off / turn back (film-crew PA, utility crew, barricade cop) ----------
   defs.push({
     name: 'wave_off', duration: 2.4, loop: true, mask: MASKS.upper, base: R,

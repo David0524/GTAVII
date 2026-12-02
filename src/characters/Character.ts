@@ -17,7 +17,7 @@ import { scalpHairMesh } from './heads/scalpHair';
 import { neckProfile, neckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes } from './render/meshes';
-import { Animator, type LocoInput } from './anim/Animator';
+import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
@@ -276,6 +276,12 @@ export class Character {
   /** test metrics (scene=weapons) */
   weaponDebug() { return this.wrig?.debug() ?? null; }
   play(action: string, opts?: { loop?: boolean; blendIn?: number; speed?: number }): Promise<void> { return this.animator.play(action, opts); }
+  /** A looping act (hands_up, flag_down, cower, phone, ...) until stopAct; errors (an unknown act) are logged, not thrown. */
+  act(name: string) { void this.animator.play(name, { loop: true, blendIn: 0.2 }).catch((e) => console.warn(e)); }
+  /** Ends the act if it's still the one playing on its layer. */
+  stopAct(name: string) { const l = ACTIONS[name]?.layer; if (l && this.animator.playing(l) === name) this.animator.stop(l); }
+  /** A melee blow taken on the guard: a short upper-body flinch, no limp, no head snap. */
+  blockImpact() { void this.animator.play('block_impact', { blendIn: 0.04 }).catch(() => {}); }
   stop() { this.animator.stop(); }
   lookAt(target: THREE.Vector3 | null) { this.lookTarget = target ? target.clone() : null; }
   /** Hand IK target in world space; weight blends from the animated hand (0) to the target (1). */

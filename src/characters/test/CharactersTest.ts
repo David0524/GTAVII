@@ -12,6 +12,7 @@
 import * as THREE from 'three/webgpu';
 import { normalGeometry, attribute, vec3, vec2, float, texture, uv } from 'three/tsl';
 import { createRenderer } from '../../engine/renderer';
+import { applyCover } from '../gameplayHooks';
 import { createCharacterFactory, type CharacterFactory, type Character } from '../index';
 import { characterMaterial, surfaceNodes, skinMaps } from '../render/materials';
 import { propFor, type AgentView } from '../crowd/CrowdRenderer';
@@ -197,12 +198,15 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   } else if (scene === 'weapons') {
     // firearms (weaponRig.ts): every weapon holstered, drawn, aimed (level, high, low), crouched,
     // in high cover and mid-recoil; &t= picks the moment (draws finish by 0.8 s; shots fire at 1.5 s)
-    const S: { kind: WeaponKind; how: 'holster' | 'ready' | 'aim'; at?: [number, number, number]; crouch?: boolean; cover?: 'low' | 'high'; fire?: boolean }[] = [
+    const S: { kind: WeaponKind; how: 'holster' | 'ready' | 'aim'; at?: [number, number, number]; crouch?: boolean; cover?: 'low' | 'high'; fire?: boolean; peek?: boolean; blind?: boolean }[] = [
       { kind: 'revolver', how: 'holster' }, { kind: 'revolver', how: 'ready' }, { kind: 'revolver', how: 'aim', at: [0, 1.5, 6] },
       { kind: 'pistol', how: 'aim', at: [1.5, 3.2, 5] }, { kind: 'snub', how: 'aim', at: [0, 0.3, 4], crouch: true },
       { kind: 'shotgun', how: 'holster' }, { kind: 'shotgun', how: 'ready' }, { kind: 'shotgun', how: 'aim', at: [0, 1.4, 8], fire: true },
       { kind: 'sawnoff', how: 'aim', at: [-1, 1.2, 5] }, { kind: 'pistol', how: 'aim', at: [2, 1.5, 6], cover: 'high' },
       { kind: 'smg', how: 'aim', at: [0, 1.4, 7] },
+      // gameplay coverState: peek and blind fire, low and high (gameplayHooks.applyCover); w=11..14
+      { kind: 'pistol', how: 'ready', cover: 'high', peek: true }, { kind: 'pistol', how: 'aim', at: [0, 1.4, 8], cover: 'high', blind: true },
+      { kind: 'pistol', how: 'ready', cover: 'low', peek: true }, { kind: 'pistol', how: 'aim', at: [0, 1.4, 8], cover: 'low', blind: true },
     ];
     const only = qp.get('w')?.split(',').map(Number);
     S.forEach((w, i) => {
@@ -210,7 +214,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       const c = factory.spawn(world, { seed: 1, hero: qp.get('hero') ?? 'char.teddy_arce' });
       c.setWeapon(w.kind);
       if (w.how !== 'holster') void c.draw();
-      if (w.cover) c.setCover({ height: w.cover, side: 'l' });
+      if (w.cover) applyCover(c, { height: w.cover, side: 'left', peek: w.peek, blind: w.blind });
       weaponTest.set(c, w);
       chars.push(c);
     });
@@ -251,6 +255,8 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     // wset=a,b,c: a wardrobe set per lead (ours or gameplay's named sets, e.g. teddy.desk,delphine.day,nick.suit)
     const wsets = qp.get('wset')?.split(',');
     for (const [i, hero] of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas'].entries()) { const c = factory.spawn(world, { seed: 1, hero, act, overrides: JSON.parse(qp.get('ov') ?? '{}') }); if (wsets?.[i]) c.setWardrobe(wsets[i]); c.animator.setIdle(idles[hero]); chars.push(c); }
+    // acts=a,b,c: a looping act per lead (gameplay poses: hands_up, flag_down, cower, phone)
+    qp.get('acts')?.split(',').forEach((a, i) => { if (a && chars[i]) chars[i].act(a); });
   } else {
     const page = num('page', 0), per = num('n', 10), seed0 = num('seed', 1974);
     // what players see on Medium and above: close pedestrians wear matched Rocketbox heads (rb=0: ours)

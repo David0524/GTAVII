@@ -16,6 +16,7 @@ import { readContainer, formatReady } from '../format';
 import { attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, fract, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
 import { fabricMaps } from '../render/materials';
 import { JOINTS } from '../rig';
+import { loadTexture, type QualityName } from '../../render/Textures';
 
 import { fitGarment, type GarmentAsset as GA, type FitBody, type GarmentStyle, type FitResult } from './garmentFit';
 export { fitGarment, type FitBody, type GarmentStyle, type FitResult };
@@ -47,19 +48,20 @@ export function loadGarmentData(base: string, id: string): Promise<GarmentAsset>
   return p;
 }
 
-/** ktx: a KTX2 loader (initialised with the renderer) and the maps shipped as KTX2 for this kit (rbg/index.json) */
-export function loadGarment(base: string, id: string, lo = false, ktx?: { loader: { loadAsync(url: string): Promise<THREE.Texture> }; maps: string[] }): Promise<GarmentAsset> {
-  let p = cache.get(base + id + (lo ? ':lo' : ''));
+/** o.renderer + o.ktx2 (the maps rbg/index.json lists as encoded): the engine's shared KTX2 tiers (src/render/Textures.ts),
+ *  picked by quality preset (Medium 1K, High 2K). Without them (headless tools, tests): the full-size WebP masters. */
+export function loadGarment(base: string, id: string, o: { quality?: QualityName; renderer?: THREE.Renderer; ktx2?: string[] } = {}): Promise<GarmentAsset> {
+  const q = o.quality ?? 'high', key = base + id + ':' + q;
+  let p = cache.get(key);
   if (!p) {
     p = (async () => {
       const [buf] = await Promise.all([fetch(`${base}${id}.bin`).then((r) => r.arrayBuffer()), formatReady()]);
       const c = readContainer(buf), b = c.blobs;
       const tl = new THREE.TextureLoader();
-      const sfx = lo && c.meta.lo ? '_lo' : '';
-      const tex = (s: string, srgb: boolean) => ktx?.maps.includes(s)
-        // KTX2: pre-flipped by the tool (compressed textures can't flip on upload); colour space from the file
-        ? ktx.loader.loadAsync(`${base}${id}_${s}${sfx}.ktx2`).then((t) => { t.flipY = false; t.anisotropy = 8; if (!srgb) t.colorSpace = THREE.NoColorSpace; return t; })
-        : tl.loadAsync(`${base}${id}_${s}${sfx}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = true; t.anisotropy = 8; return t; });
+      const tex = (s: string, srgb: boolean) => o.renderer && o.ktx2?.includes(s)
+        // KTX2 (pre-flipped by the encoder; colour space from its sidecar json); the UV atlas doesn't tile: clamp
+        ? loadTexture(o.renderer, `${base}${id}_${s}`, { quality: q }).then((t) => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; })
+        : tl.loadAsync(`${base}${id}_${s}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = true; t.anisotropy = 8; return t; });
       const has = (k: string) => !c.meta.maps || c.meta.maps.includes(k);
       const [cm, nm, rm] = await Promise.all([tex('c', true), has('n') ? tex('n', false) : null, has('r') ? tex('r', false) : null]);
       const mh = c.meta.kind === 'mh';
@@ -67,7 +69,7 @@ export function loadGarment(base: string, id: string, lo = false, ktx?: { loader
         ...(mh ? { ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array | undefined, role: b.get('role') as Uint8Array | undefined, fab: b.get('fab') as Uint8Array | undefined, slot: b.get('slot') as Uint8Array | undefined, vcol: b.get('vcol') as Uint8Array | undefined, idx_l2: b.get('idx_l2') as Uint16Array | undefined, idx_l3: b.get('idx_l3') as Uint16Array | undefined } : {}), maps: { c: cm, n: nm, r: rm } };
     })();
     p.then((g) => READY.set(id, g)).catch(() => undefined);
-    cache.set(base + id + (lo ? ':lo' : ''), p);
+    cache.set(key, p);
   }
   return p;
 }
