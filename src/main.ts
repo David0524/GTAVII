@@ -46,7 +46,7 @@ import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { Simulation, type ArchetypeDef } from './sim';
-import { createCharacterFactory, type CharacterFactory } from './characters';
+import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { createVehicleFactory, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera } from './vehicles';
 
 /**
@@ -112,6 +112,7 @@ async function main() {
   scene.add(furniture.root);
   loadReport.mark('streets+lights');
   void prefetchGameplayContent(); // network-only; resolves during the title (createGameplay awaits it after)
+  void prefetchCharacterAssets(quality.name as never, import.meta.env.BASE_URL).catch(() => undefined); // HTTP cache only, overlaps the title (characters 07d8b6d)
 
   // ---------------------------------------------------------------- ambient sim (traffic, pedestrians, wildlife)
   // Loads in the background: the title and first frame never wait for lanes.bin. ?sim=1 keeps the sim
@@ -190,15 +191,18 @@ async function main() {
     climate(); setInterval(climate, 10_000);
     // Warm the character and crowd shaders off-scene before their first draw: linking them inside a frame
     // stalled one frame for ~20 s headless (getProgramParameter) and held every other loader behind it.
+    // factory.warmup builds one of every material variant (pedestrian, leads, pool heads, weapon, prop)
     const warm = new THREE.Group();
     const probe = f.spawn(warm, { seed: 74, hero: party.activeId });
     if (sim) { crowd = f.createCrowdRenderer(quality.name === 'low' ? 240 : 400); warm.add(crowd.object); }
+    let disposeWarm: (() => void) | null = null;
     return Promise.race([
-      (renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(warm, camera, scene).catch(() => undefined),
+      (f.warmup ? f.warmup(warm).then((d) => { disposeWarm = d; }).catch(() => undefined) : Promise.resolve())
+        .then(() => (renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(warm, camera, scene).catch(() => undefined)),
       new Promise((r) => setTimeout(r, 15_000)), // never hold the characters back on a slow or failed warm-up
     ]).then(() => {
       loadReport.mark('characters-shaders');
-      probe.object.removeFromParent(); probe.dispose();
+      probe.object.removeFromParent(); probe.dispose(); (disposeWarm as (() => void) | null)?.();
       spawnLeadBody();
       if (crowd) scene.add(crowd.object);
       loadReport.mark('characters');
@@ -419,7 +423,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -551,7 +555,7 @@ async function main() {
       if (elevDebug.length) return elevDebug; // __T74.elevatorBanks: test banks for smoke runs
       if (!interiors) return [];
       const ins = interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z);
-      return ins ? elevatorBanks(interiors, ins.interiorId) : [];
+      return ins ? elevatorBanks(interiors, ins.interiorId, (f) => !!(narrativeState.flags as Record<string, unknown>)[f]) : [];
     },
     player: () => player.pos,
     teleport: (x, y, z, h) => { player.teleport(x, y, z, h); orbit.snap(player.pos, h); },
@@ -559,6 +563,7 @@ async function main() {
     fade: (a) => { elevFade.style.opacity = String(a); },
     choose: (prompt, choices) => new Promise((resolve) => uiEvents.emit('choices', { prompt, choices, resolve })),
     indicator: (t) => { elevFade.textContent = t ?? ''; },
+    dial: (st) => uiRef.ui?.elevator?.set(st), // UI's Design A half-moon dial over the fade (UI 08ec022)
     sound: (e) => {
       const a = audioGlue?.audio, at: [number, number, number] = [player.pos.x, player.pos.y + 1.5, player.pos.z];
       if (!a) return;
