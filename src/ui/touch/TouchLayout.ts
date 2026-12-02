@@ -58,23 +58,23 @@ export class TouchLayout {
   onWheel: (() => void) | null = null;
 
   constructor(private host: UiHost, private input: Input = host.input) {
-    const t = host.touch;
-    const armed = () => !!t?.armed();
-    const hasCtx = () => !!t?.context();
+    // read host.touch on every call: the UI boots before gameplay binds it (gameplay touch-ergo report, blocker 1)
+    const armed = () => !!this.host.touch?.armed();
+    const hasCtx = () => !!this.host.touch?.context();
     this.defs = [
       { id: 'jump', slot: 'primary', kind: 'round', w: 80, label: 'Jump', in: ['foot'] },
       { id: 'fire', slot: 'primary', kind: 'round', w: 96, label: 'Fire', in: ['combat'] },
-      { id: 'gas', slot: 'primary', kind: 'pedal', w: 82, h: 164, label: 'Gas', in: ['drive'] },
+      { id: 'gas', slot: 'primary', kind: 'pedal', w: 82, h: 140, label: 'Gas', in: ['drive'] },
       { id: 'ctx', slot: 'ctx', kind: 'round', w: 76, label: '', in: ['foot', 'combat', 'drive'], when: () => this.mode === 'drive' || hasCtx() },
       { id: 'weapon', slot: 'a', kind: 'round', w: 62, label: 'Weapon', in: ['foot'], when: armed },
       { id: 'cover', slot: 'a', kind: 'round', w: 66, label: 'Cover', in: ['combat'] },
-      { id: 'brake', slot: 'a', kind: 'pedal', w: 74, h: 120, label: 'Brake', in: ['drive'] },
+      { id: 'brake', slot: 'a', kind: 'pedal', w: 74, h: 104, label: 'Brake', in: ['drive'] },
       { id: 'reload', slot: 'b', kind: 'round', w: 58, label: 'Reload', in: ['combat'] },
       { id: 'handbrake', slot: 'b', kind: 'round', w: 58, label: 'Hand brake', in: ['drive'] },
       { id: 'driveby', slot: 'c', kind: 'round', w: 56, label: 'Shoot', in: ['drive'], when: armed },
       { id: 'steerL', slot: 'arrowR', kind: 'round', w: 74, label: '◀', in: ['drive'], when: () => settings.get('steerMode') === 'arrows' },
       { id: 'steerR', slot: 'arrowL', kind: 'round', w: 74, label: '▶', in: ['drive'], when: () => settings.get('steerMode') === 'arrows' },
-      { id: 'menu', slot: 'menu', kind: 'small', w: 44, label: 'Menu', in: ['foot', 'combat', 'drive'] },
+      { id: 'menu', slot: 'menu', kind: 'small', w: 48, label: 'Menu', in: ['foot', 'combat', 'drive'] },
     ];
     this.root.className = 'tc';
     const left = document.createElement('div'); left.className = 'tc-zone tc-left';
@@ -271,8 +271,14 @@ export class TouchLayout {
     }
   }
   setVisible(v: boolean) {
-    if (v === this.visible) return; this.visible = v; this.root.classList.toggle('hidden', !v); this.fs.style.display = v && this.fsRoute !== 'none' ? '' : 'none';
+    if (v === this.visible) return; this.visible = v; this.root.classList.toggle('hidden', !v); this.fs.style.display = 'none'; // moved into the Menu sheet
     if (!v) { this.input.touchMove.x = this.input.touchMove.y = 0; this.input.touchHeld.clear(); this.input.touchPedals.gas = this.input.touchPedals.brake = 0; this.stick.id = -1; this.look.id = -1; this.stickBase.classList.remove('on'); }
+  }
+
+  /** Full screen lives in the Menu sheet (gameplay touch-ergo report 4): null when there's no route (installed / desktop). */
+  get fullscreenAction(): (() => void) | null {
+    if (this.fsRoute === 'none') return null;
+    return () => { if (this.fsRoute === 'api') void enterFullscreen(); else if (this.fsRoute === 'install') showInstallCard('fullscreen'); };
   }
 
   update(dt: number) {
