@@ -70,7 +70,7 @@ import type { SuspectMotion } from './police/pursuit';
 import { Bodies, discoveryDelay, type Body } from './police/bodies';
 import { loadVendorMenus, MONTE, Monte, SHINE, Vendors, VENDOR_KINDS, type MonteDeal, type VendorKind, type VendorMenus } from './economy/vendors';
 import { allowed as moveAllowed, locomotion as moveLocomotion, landing, bargeChance, tackleChance, TACKLE, BARGE_SECONDS, DOORS, LADDER_PER_M, STAMINA_COST, TURNSTILE, type Carrying, type DoorKind, type MoveAction, type MoverState } from './player/movement';
-import { Economy } from './economy';
+import { Economy, POOL_RATING } from './economy';
 import { Arcade } from './arcade';
 import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
 import { TUNE, SessionRecorder } from './tuning';
@@ -91,6 +91,10 @@ export const BARBER: Record<string, number> = { 'clean-shaven': 150, moustache: 
 export const DRIVEBY_ARC = [Math.PI / 6, (5 * Math.PI) / 6] as const, DRIVEBY_SPREAD = 1.6;
 /** Seconds before an unanswered radio check turns into an officer-down report. */
 export const RADIO_SILENCE = 45;
+/** body-shop respray prices (cents): a quick coat or a proper job */
+export const RESPRAY = { quick: 6000, quality: 18000 } as const;
+/** the most a bar-table game of pool takes without a mission's market behind it ($50) */
+export const POOL_MAX_STAKE = 5000;
 export const COMBAT_BUDGET: Record<Quality, { combatants: number; witnesses: number }> = {
   low: { combatants: 6, witnesses: 4 }, medium: { combatants: 9, witnesses: 5 }, high: { combatants: 12, witnesses: 6 }, ultra: { combatants: 16, witnesses: 8 },
 };
@@ -521,6 +525,21 @@ export class Gameplay {
   release(how: Release, by?: string) { return this.outcomes.release(how, by); }
   /** The custody screen: each way out with its cost, hours and whether the property comes back. */
   custodyView() { return this.outcomes.custodyView(); }
+  /**
+   * A body shop respray on a car you own or one you're driving hot: a quick job ($60, same colour coat, the old
+   * paint shows in the door jambs) or a quality job ($180, the condition goes up a notch). The colour a witness
+   * gave stops matching; the plate is still the chop shop's business. A respray is a 1974 sink with a use.
+   */
+  respray(car: string, colour: string, tier: 'quick' | 'quality' = 'quick') {
+    const p = this.player; const c = this.cars.cars.get(car);
+    if (!p || !c || !colour || c.colour === colour) return false;
+    const mine = c.owner === p.lead || c.stolenBy === p.lead || c.stolenBy === p.id;
+    if (!mine || !this.inv.spend(p.lead, RESPRAY[tier], 'respray')) return false;
+    const was = c.colour; c.colour = colour;
+    if (tier === 'quality') c.condition = Math.min(1, c.condition + 0.1);
+    this.emit('notice', { kind: 'respray', car, from: was, to: colour, tier, cents: RESPRAY[tier] });
+    return true;
+  }
   /** The desk sergeant's envelope to lose your description from the house's file (after an officer-down). */
   fixFile(precinct: string, cents: number) { const p = this.player; if (!p) return 'nothing' as const; return this.policeSys.fixFile(precinct, p.id, cents, (c) => this.inv.spend(p.lead, c, 'desk')); }
   /** Settle the hospital bill at a cashier. */
@@ -1433,6 +1452,8 @@ export class Gameplay {
     return true;
   }
   /** An amateur bout: a sanctioned fight (no crime), fists only, a purse for the winner. */
+  /** the gym pays one purse a day per lead (sparring after that is for the skill) */
+  private boutPaidDay = new Map<string, number>();
   bout(opponent = 'boxer'): string | null {
     if (!this.player) return null;
     const p = this.player.position();
@@ -1444,7 +1465,7 @@ export class Gameplay {
     this.ringOpponent = opponent;
     const off = this.healthSys.on('damaged', (e) => {
       if (e.id !== opponent) return;
-      if (e.hp < 15) { this.sanctioned = false; this.ringOpponent = null; this.ai.knockOut(opponent); if (this.player) this.inv.addMoney(this.player.lead, BOUT_PURSE, 'purse'); this.emit('notice', { kind: 'boutWon', purse: BOUT_PURSE }); off(); }
+      if (e.hp < 15) { this.sanctioned = false; this.ringOpponent = null; this.ai.knockOut(opponent); const day = this.clock.clock.day; const paid = this.player && this.boutPaidDay.get(this.player.lead) !== day; if (this.player && paid) { this.boutPaidDay.set(this.player.lead, day); this.inv.addMoney(this.player.lead, BOUT_PURSE, 'purse'); } this.emit('notice', { kind: 'boutWon', purse: BOUT_PURSE }); off(); }
     });
     return opponent;
   }
@@ -1944,6 +1965,8 @@ export class Gameplay {
   /** Rack up against an opponent (rating 0–100); with `stake`, a side bet at even money settles on the result. */
   startPool(o: { opponent?: string; rating: number; shownRating?: number; stake?: number; market?: string }) {
     if (!this.player) return null;
+    // a bar table: a real opponent's rating, and a stake a bar game takes unless the mission's market sets it
+    o = { ...o, rating: Math.max(POOL_RATING[0], Math.min(POOL_RATING[1], o.rating)), stake: o.stake && !o.market ? Math.min(o.stake, POOL_MAX_STAKE) : o.stake };
     const game = new Pool(this.rng, 50, o.rating);
     let market: string | null = null;
     if (o.stake) {

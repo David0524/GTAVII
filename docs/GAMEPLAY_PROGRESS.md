@@ -686,6 +686,47 @@ MARK drops a timestamped note ("that felt unfair"). SHARE sends `tl74-session-�
 
 **vs GTA V / VI / RDR2:** none of them ships a player-facing tuning panel. This is a development tool, comparable to their internal debug menus. What matters for the AAA comparison is that the first device session produces measured numbers for the feel parameters those games tune for months (detection time, aim-assist strength, police response), instead of impressions.
 
+## Economy depth pass (2026-12-02)
+
+**Method:**
+- **Inventory:** every income source and money sink in `src/gameplay`, with amounts, frequency and gates.
+- **A 10-hour player:** `npx tsx tools/gameplay/economyDepth.ts` runs narrative's story with side content and mixed free roam, 5 seeds, hour by hour, and writes `docs/gameplay_economy_depth.json`.
+- **Real catalogue:** each lead's cash is checked against what actually exists to buy (12 weapons, 11 outfits, used and showroom cars, home upgrades, 8 businesses and their upgrades), not against the sim's placeholder purchases.
+
+**Findings:**
+
+| # | finding | measured | status |
+|---|---|---|---|
+| 1 | **Two wallets.** Story pay goes to `party.active.money` in `main.ts` (dollars), which gameplay never sees. Every gameplay shop, bribe, business and the hospital spend from `g.inv`. | Missions plus side content are ~80% of income in hours 2–10, and none of it is spendable in gameplay as wired. | Engine request 16 (shared file). |
+| 2 | **Free roam doesn't pay.** | Jobs, crimes and gambling were ~1% of income in hours 2–10. Full-time probes against missions: best job 0.5%, best crime 8.4% (hijack). | Three mid-tier scores added; crime is now ~6% of hourly income in hours 2–10 (below). Jobs stay at 1974 wages by design. |
+| 3 | **The middle of the catalogue is thin.** | 33 personal goods: 16 under $100, 9 at $100–$1k, and only cars and businesses above. By hour 5 every lead can afford 30 of the 33, and outfits top out at $68. | Body-shop respray added (a sink with a use). Content asks below. |
+| 4 | **Idle cash late.** | No runaway within 10 h (leads end on $4–6k). The 25 h curve ends with ~$108k cash and only big businesses left. | Content asks below. |
+| 5 | **Delphine at $25 until she's played** (~hour 4). | Below "box of ammo plus a gun". The garment floor job and photos are open to her, so it isn't a broke loop. | Noted. |
+| 6 | **Exploits.** | Caller-chosen pool opponent rating (0 = a sure win); `startPool` stake uncapped; daily number uncapped and drawn from a fixed seed (the same number in every playthrough); unlimited $20 bout purse. | Fixed: rating clamped to 35–90; a bar game takes ≤ $50 unless a mission market sets the stake; numbers capped at $5 a day per player with a per-save seed; one purse a day per lead. |
+| 7 | **Free-roam calls not documented** for the UI (jobs, fences, businesses, numbers). | `buyBusiness` is answered by MockHost. | Engine request 17 (the call table). |
+
+**The scores** (`economy/activities.ts`) sit between a register take ($28–90) and the weekly hijack:
+- **Payroll stick-up:** $1.5–4k, armed, once a game week; reported as assault with a weapon and shots fired, 85% witnessed.
+- **Sticking up a card game:** $0.8–3k, armed, every 5 game days; menacing.
+- **Warehouse job:** $1–3.5k, needs a car, every 4 game days; theft, 30% witnessed.
+
+Full-time probes: 3.7%, 2.3% and 6.7% of the mission rate. In the 10-hour mix, crime went from ~$40 to ~$230 a real hour on average (about 6% of income), all of it reported to the witness system like any crime.
+
+**The respray** (`g.respray(car, colour, 'quick' | 'quality')`): $60 or $180, on your own car or one you're driving hot. Police match against the car's live colour, so a witness's "a green sedan" stops fitting. The plate is still the chop shop's job. It's the first mid-priced purchase that changes how the police system treats you.
+
+**Content asks (sent to oversight, not mine to write):**
+- Aspirational personal goods at $100–$1,500: tailored suits, leather and camel coats, a good watch, jewellery (narrative and wardrobe).
+- A home step-up: a better apartment with rent, more stash and a wardrobe.
+- Car work beyond the respray: tune-up, reinforced bumpers (vehicles).
+
+**vs GTA V / VI / RDR2:**
+- **Income split.** GTA V's money is mostly mission and heist pay, with store robberies and armored trucks a small side stream, and businesses and the stock market as the large non-story sinks and sources. RDR2 pays tens to hundreds for bounties, hunting and robberies against mission pay in the hundreds. Ours now has a comparable shape: story ~80%, property 10–20%, free-roam crime ~6%, with a real middle step (the scores) that GTA V's store robberies lack.
+- **Gaps.**
+  - Clothing and car customisation depth. GTA V and VI clothing runs to thousands, and car mods are a major sink.
+  - A mid-priced home ladder. GTA V has safehouses to buy; RDR2 has camp upgrades.
+  - These are content asks.
+- **Distinctive.** Every free-roam score is a witnessed crime with a description, a call box and a precinct, so the money has a police cost GTA's store robberies don't. The respray ties a purchase directly to that system.
+
 ## Decisions (and why)
 
 - **No child characters anywhere** (user rule, relayed by oversight 2026-11-27). None exist or spawn: no sim ped, no stand-in ped, no content. Gameplay keeps a `child` guard purely as a safety net (dead code by design): a ped flagged `child` would get no hitbox, no melee, no impact damage, no body and no witness role. `bodies.test.ts` asserts no spawned ped is flagged `child`, and that the guard holds.

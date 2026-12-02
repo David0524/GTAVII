@@ -185,3 +185,17 @@ test('economy is wired into Gameplay: a street job pays, a register robbery is a
   const b = rig(); b.g.deserialize(s);
   assert.deepEqual(b.g.economy.serialize(), r.g.economy.serialize());
 });
+
+import { NUMBER_MAX_STAKE } from '../economy';
+test('exploits closed: numbers stake capped per day and drawn from the save\'s own seed; pool opponents are real, bar stakes capped', () => {
+  const r = rig(); r.g.inv.ensure(T).money = 1000000;
+  assert.ok(!r.g.economy.placeNumber(T, 123, NUMBER_MAX_STAKE + 1), 'over the runner\'s limit');
+  assert.ok(r.g.economy.placeNumber(T, 123, 300)); assert.ok(!r.g.economy.placeNumber(T, 124, 300), 'the day\'s limit is per player');
+  const s = r.g.economy.serialize() as any; assert.equal(typeof s.numberSeed, 'number');
+  const r2 = rig(); r2.g.economy.restore(s); assert.equal(r2.g.economy.numberSeed, s.numberSeed, 'the seed survives a save');
+  // pool: naming a 0-rated opponent doesn't make him one
+  const rp = rig(); rp.g.inv.ensure(T).money = 1000000;
+  const p = rp.g.startPool({ rating: 0, stake: 100000 })!;
+  assert.ok(rp.g.poolView()!.opponentRating >= 35, 'a real bar opponent');
+  assert.ok(rp.g.inv.ensure(T).money >= 1000000 - 5000, 'a bar game takes at most $50 without a mission market'); void p;
+});

@@ -78,3 +78,18 @@ test('shooting from a car: drive-by weapons only, out of the side windows', () =
   r.g.inv.give('char.teddy_arce', 'item.pump'); r.g.equip('weapon.pump');
   r.g.setFiring(true); r.step(0.1); assert.equal(shots.length, 1, 'no pump shotgun from the driver seat');
 });
+
+import { RESPRAY } from '../index';
+test("body shop respray: your own car or the one you're driving hot; a quick coat or a quality job; never someone else's", () => {
+  const r = lot(); const T = 'char.teddy_arce'; r.g.inv.ensure(T).money = 50000;
+  const c = r.g.cars.cars.get('sedan1')!;
+  assert.ok(!r.g.respray('sedan1', 'black'), 'a stranger\'s car');
+  c.stolenBy = T;
+  assert.ok(r.g.respray('sedan1', 'black'));
+  assert.equal(c.colour, 'black'); assert.equal(r.g.inv.ensure(T).money, 50000 - RESPRAY.quick);
+  assert.ok(!r.g.respray('sedan1', 'black'), 'already black');
+  const before = c.condition;
+  assert.ok(r.g.respray('sedan1', 'maroon', 'quality'));
+  assert.ok(Math.abs(c.condition - Math.min(1, before + 0.1)) < 1e-9, 'a proper job lifts the condition');
+  assert.ok(r.events.some((x) => x.type === 'notice' && x.e.kind === 'respray'));
+});

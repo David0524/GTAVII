@@ -202,3 +202,30 @@ Gameplay's single context button (`contextAction()` / `doContextAction()`) resol
   - Every press emits `notice {kind: 'door', id, locked}`.
 
 Priority order is in docs/GAMEPLAY_PROGRESS.md, "UI contract for TOUCH_CONTROLS.md".
+
+## From gameplay: 16. One wallet: mission pay must reach the gameplay inventory (found in the economy depth pass)
+- **What's wrong:** `MissionRuntime.finish` pays `rewards.money` through `host.addMoney`, which `main.ts:476` applies as
+  `party.active.money += cents / 100`. That's a dollar ledger the gameplay layer never sees. Everything gameplay sells
+  (shops, cars, businesses, bribes, the hospital, lawyers, the collector) spends from `g.inv.ensure(lead).money`
+  (integer cents). Story pay is about 80% of a player's income in the first 10 hours (`docs/gameplay_economy_depth.json`),
+  so as wired, the money the player earns can't be spent on anything gameplay sells, and the HUD shows a number the
+  shops don't take.
+- **Ask:** make the gameplay inventory the single wallet.
+  - `addMoney: (cents) => gp?.g.inv.addMoney(party.activeId, cents, 'mission')`, and the same for any other `money +=`.
+  - Make `party.leads.get(id).money` a read-through of `g.inv.ensure(id).money / 100`, or drop it.
+  - Save/load already round-trips `g.serialize().inventory`.
+- **Fallback until then:** none that's safe. Gameplay can't see `party`, and syncing two ledgers both ways invites double pay.
+
+## From gameplay: 17. The free-roam economy calls (for the UI's job, fence, business and numbers screens)
+The free-roam economy is wired to the gameplay wallet and the crime system, but no screen calls it yet
+(`buyBusiness` is answered by MockHost). All calls are on `g.economy`; lead = `g.player.lead`.
+
+| Screen | Calls |
+|---|---|
+| Work / jobs / crimes | `economy.gate(lead, id)` → reason or null; `availability(lead, id)` (0..1); `attempt(lead, id)` → `{ok, cents, minutes, reason}`. Crimes report themselves. Ids are in `economy/activities.ts`, including the new scores `crime.payroll`, `crime.card_game`, `crime.warehouse`. |
+| Fence | `economy.loot.get(lead)`, `sellLot(lead, lot, fence?)`, `sellAll(lead)`, `fences.quote(fence, lot, economy.nowH())` |
+| Business | `economy.property.defs`, `buyBusiness(lead, id)`, `buyUpgrade(lead, id, upgrade)`, `attempt(lead, 'property.collect')`, `property.owned` |
+| Numbers runner | `economy.placeNumber(lead, pick 0–999, cents ≤ $5 a day)`; it settles at midnight |
+| Loans (Nick) | `lend(lender, borrower, cents)`, `repay(borrower, cents)` |
+| Body shop | `g.respray(carId, colour, 'quick' $60 \| 'quality' $180)` |
+| Hospital cashier | `g.payHospital(cents?)` |

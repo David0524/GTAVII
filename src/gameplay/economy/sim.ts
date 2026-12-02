@@ -138,7 +138,7 @@ const LEADS = [TEDDY, DELPHINE, NICK];
 /** Whose hands are on the controller in each stint: mostly Teddy, with Delphine and Nick chapters. */
 const SCHEDULE = [TEDDY, TEDDY, DELPHINE, TEDDY, NICK, TEDDY, TEDDY, DELPHINE, TEDDY, NICK, TEDDY, DELPHINE];
 const LEGAL = ['job.cab', 'job.locksmith', 'job.photos', 'job.bail', 'job.tow'];
-const CRIMES = ['crime.chop', 'crime.register', 'crime.safe', 'crime.burglary', 'crime.hijack', 'crime.collections', 'crime.pickpocket'];
+const CRIMES = ['crime.chop', 'crime.register', 'crime.safe', 'crime.burglary', 'crime.hijack', 'crime.collections', 'crime.pickpocket', 'crime.payroll', 'crime.card_game', 'crime.warehouse'];
 
 export function runPlaythrough(o: SimOptions = {}): SimResult {
   const seed = o.seed ?? DEFAULTS.seed, realHours = o.realHours ?? (o.story ? STORY_DEFAULTS.realHours : DEFAULTS.realHours), share = o.missionShare ?? (o.story ? STORY_DEFAULTS.missionShare : DEFAULTS.missionShare), stint = o.stintHours ?? DEFAULTS.stintHours;
