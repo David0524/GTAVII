@@ -177,3 +177,8 @@ engine branch. Format: `## From <team>: N. Title` with what, why and the fallbac
 - **Why:** heroes all have kind `hero`. With the id, the Arden bar, the Varelas vault, the concourses, the Teletrack and the rest each get their own room tone and reverb.
 - **Fallback:** without the id, a hero plays as a generic interior.
 
+## From audio: 17. Call audio.prewarm(listener) on the loading screen
+- **What:** after `audio.load()` resolves, and while the loading screen or title is up, call `audio.prewarm({ position, forward, up, velocity })` once with the spawn camera.
+- **Why:** it builds every bed and voice graph and loads the HRTF database before play. Otherwise the first three frames in play cost 6–15 ms each.
+- **Fallback:** without it, those frames spike once at the start of play.
+

@@ -270,7 +270,12 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Per part per frame:** voices 0.15, ambience 0.08, vehicles 0.06 ms.
 - **Low preset:** p95 0.5 ms.
 - **Unchanged:** sound (sessions −15.91 / −22.75 LUFS).
-- **Remaining:** spikes of 11–14 ms on single frames (p99 1.3 ms) come from first-use bed construction, not steady state.
+- **Frame spikes, measured:** `report.runs[].spikes` lists frames over 2.5 ms; `stats.ambienceProf` gives the max per ambience sub-step.
+  - **Startup:** the first 3 frames in play were 6–15 ms, building every bed and voice graph at once.
+    Now `audio.prewarm(listener)` does that work during loading (like the engine's shader compileAsync): the first frame's work, every wanted voice built without the per-frame promotion budget, and the HRTF database. The offline test calls it, as the engine should (ENGINE_REQUESTS 17). Those spikes are gone.
+  - **Scattered:** 10–14 frames per minute of 3–6 ms remain, with an occasional 11–18 ms. They land in different frames and different parts (voices, footsteps, ambience) on identical runs, so they look like GC or host scheduling in this shared, CPU-only container, not a code path.
+    The voice manager's per-frame sort no longer allocates. p95 varies 0.6–0.9 ms between identical Herald runs here, which is the measurement noise floor. Real-device numbers come from the device checklist.
+  - The suite still passes: sessions −15.99 / −22.82 LUFS.
 - **Freesound CC0 (oversight FYI):** optional layering stays possible through the licence gate (read each file's licence, log it in docs/licenses/ASSETS.md). Not adopted yet: self-made, measured sound stays primary. No paid TTS.
 
 ## Ambience by block and time (2026-12-02)

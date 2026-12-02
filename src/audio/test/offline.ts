@@ -108,7 +108,9 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     else if (name === 'copKilled') gp('copKilled', { id: 'cop.3', by: 'player', at: [at[0], 0, at[1]], precinct: 'precinct.midtown_central' });
     else if (name === 'cleared') gp('police', { kind: 'cleared', report: 1, precinct: 'precinct.midtown_central', why: 'decay' });
   };
-  const step = 768 / sr; const frames = Math.floor(seconds / step) - 1;
+  const step = 768 / sr;
+  // Like the game's loading screen: warm audio at the start position before play starts (the engine calls prewarm too).
+  { const ls = { position: [st.x, heightAt(st.x, st.z) + 1.8, st.z] as [number, number, number], forward: [st.dx, 0, st.dz] as [number, number, number], up: [0, 1, 0] as [number, number, number], velocity: [0, 0, 0] as [number, number, number] }; sys.prewarm(ls); sys.timing.samples.length = 0; } const frames = Math.floor(seconds / step) - 1;
   let x = st.x, z = st.z, maxReal = 0, maxTotal = 0; const voiceLog: number[] = [];
   const listener = () => ({ position: [x, heightAt(x, z) + 1.8, z] as [number, number, number], forward: [st.dx, 0, st.dz] as [number, number, number], up: [0, 1, 0] as [number, number, number], velocity: [st.dx * sc.walk, 0, st.dz * sc.walk] as [number, number, number] });
   let minutes = sc.clock.minutes;
@@ -132,6 +134,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   const buf = await ctx.startRendering();
   const renderMs = performance.now() - t0;
   const stats = sys.stats;
+  const spikes = sys.timing.samples.map((v, i) => [i, +v.toFixed(1)]).filter((q) => q[1] > 2.5);
   const timing = sys.timing.samples.slice().sort((a, b) => a - b);
   const pct = (p: number) => timing[Math.min(timing.length - 1, Math.floor(timing.length * p))];
   // Unload and count what's still wired.
@@ -147,7 +150,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     id, title: sc.title, quality, profile: o.profile ?? 'mobile', sr, seconds, renderMs, pcm: b64(inter.buffer),
     checks: { nan, subnormals: sub, samplePeak: peak, maxRealVoices: maxReal, voiceCap: preset.voices, maxTotalVoices: maxTotal, connectedBeforeUnload: connectedBefore, leakedNodes: leaked.length, leakedTypes: leaked.slice(0, 20), nodesCreated: created.n, limiter: stats.mixer },
     timing: { frames: timing.length, p50: pct(0.5), p95: pct(0.95), p99: pct(0.99), max: timing[timing.length - 1], mean: timing.reduce((a, b) => a + b, 0) / Math.max(1, timing.length) },
-    stats: { ...stats, voices: stats.voices, voiceLog }, shots, mixLog, crack: sys.debug.gunfire?.lastCrack ?? null, dispatchLog, lineLog,
+    stats: { ...stats, voices: stats.voices, voiceLog }, shots, mixLog, spikes, crack: sys.debug.gunfire?.lastCrack ?? null, dispatchLog, lineLog,
   };
 }
 

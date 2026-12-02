@@ -322,9 +322,13 @@ export class Ambience {
   triggerSiren() { this.siren(); }
 
   // ------------------------------------------------------------------ per frame
+  /** Max ms per sub-step of update() (profiling the frame spikes; cheap: a few performance.now() calls). */
+  prof: Record<string, number> = {};
+  private lap(k: string, t0: number) { const d = performance.now() - t0; if (d > (this.prof[k] ?? 0)) this.prof[k] = +d.toFixed(2); return performance.now(); }
   update(dt: number) {
-    const env = this.env;
+    const env = this.env; let tp = performance.now();
     if ((this.mixT -= dt) <= 0) { this.mixT = 0.25; this.updateMix(); }
+    tp = this.lap('mix', tp);
     const [lx, , lz] = env.vm.listener.position;
     const power = env.power(lx, lz);
     if (power !== this.lastPower) {
@@ -334,7 +338,9 @@ export class Ambience {
       for (const e of [...this.active]) { e.voice?.stop(0.3); e.voice = undefined; this.active.delete(e); } // respawn with new power state
     }
     this.subway.update(dt, env.clock.hour, power !== 'off');
+    tp = this.lap('power+subway', tp);
     if ((this.fieldT -= dt) <= 0) { this.fieldT = 0.5; this.updateField(); }
+    tp = this.lap('field', tp);
     for (const e of this.active) {
       if (e.kind === 'grating' && e.voice?.src) { const [r, a, s] = this.subway.gratingState(e.ref!); (e.voice.src as GratingHandle).set(r, a, s); }
       // Condensate dripping off AC units onto the sidewalk below.
@@ -343,6 +349,7 @@ export class Ambience {
         env.oneShot('drip', { category: 'emitter', gain: 0.5, at: [e.x + (e.nx ?? 0) * 0.3, 0.16, e.z + (e.nz ?? 0) * 0.3], rate: this.rng.range(0.9, 1.1) });
       }
     }
+    tp = this.lap('emitters', tp);
     const m = this.mix, h = env.clock.hour; env.parkWeight = m.park;
     const t = env.traffic, inside = env.interior ? 1 : 0;
     const pw = power === 'on' ? 1 : power === 'dim' ? 0.45 : 0;
@@ -365,11 +372,14 @@ export class Ambience {
     const rain = env.weather.rain;
     this.dripLevel = rain > 0.05 ? Math.min(1, this.dripLevel + dt * 0.2) : this.dripLevel * Math.exp(-dt / 120);
     this.beds.rain.v.setGain(rain > 0.01 || this.dripLevel > 0.02 ? 0.6 : 0);
+    tp = this.lap('beds', tp);
     this.districtBeds(h, pw);
+    tp = this.lap('district', tp);
     this.setParam('rain', 'intensity', rain * (inside ? 0.6 : 1));
     this.setParam('rain', 'puddle', 1); this.setParam('rain', 'pavement', 1.2); this.setParam('rain', 'metal', 0.3 + 1.2 * m.avenue * t.near);
     this.setParam('rain', 'canvas', this.canvas * 1.5); this.setParam('rain', 'leaves', m.park * 2); this.setParam('rain', 'drips', this.dripLevel * (0.4 + 0.6 * m.enclosure)); this.setParam('rain', 'gain', 1);
     if (env.live) this.events(dt);
+    this.lap("events", tp);
   }
 
   dispose() { for (const b of Object.values(this.beds)) b.v.stop(0.05); for (const e of this.active) e.voice?.stop(0.05); this.active.clear(); }

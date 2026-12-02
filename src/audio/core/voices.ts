@@ -86,7 +86,10 @@ export async function measureHrtfLatency(sr: number): Promise<number> {
   } catch { return 0; }
 }
 
+const byScore = (a: Voice, b: Voice) => b.score - a.score;
+
 export class VoiceManager {
+  private sorted: Voice[] = [];
   /** Seconds of extra latency in the HRTF panner (see measureHrtfLatency). */
   hrtfLatency = 0;
   voices: Voice[] = [];
@@ -162,6 +165,9 @@ export class VoiceManager {
     }
   }
 
+  /** Build every voice that wants to play right now, ignoring the per-frame promotion budget (load-time warm-up). */
+  prewarm(l: Listener) { const k = this.q.promotionsPerFrame; (this.q as { promotionsPerFrame: number }).promotionsPerFrame = 1e6; try { this.update(l, 0); } finally { (this.q as { promotionsPerFrame: number }).promotionsPerFrame = k; } }
+
   update(l: Listener, dt: number) {
     const t0 = performance.now();
     const now = this.ctx.currentTime;
@@ -194,7 +200,8 @@ export class VoiceManager {
     }
     this.rr++;
     // Choose real voices.
-    const sorted = this.voices.slice().sort((a, b) => b.score - a.score);
+    // Reused array (no per-frame allocation: GC pauses showed up as scattered frame spikes).
+    const sorted = this.sorted; sorted.length = 0; for (const v of this.voices) sorted.push(v); sorted.sort(byScore);
     const cap = this.q.voices; let real = 0, hrtfLeft = this.q.hrtf, promos = this.q.promotionsPerFrame;
     for (const v of sorted) {
       const want = real < cap && v.audibility > 0.0004;
