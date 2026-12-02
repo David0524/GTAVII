@@ -117,7 +117,10 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
       if (s.via && !throughPortal([px, py, pz], [l.x, l.y, l.z], s.via.pts)) continue;
       if (s.via2 && !throughPortal([px, py, pz], [l.x, l.y, l.z], s.via2.pts)) continue;
       // bulbs in shades throw more down than up
-      const down = l.kind === 'bulb' ? (ly > 0 ? 1 : 0.3) : 1; // shaded fixtures pool light below, ceilings stay darker
+      let down = l.kind === 'bulb' ? (ly > 0 ? 1 : 0.3) : 1; // shaded fixtures pool light below, ceilings stay darker
+      if (l.kind === 'shade') { // enamel or steel shade: a hard cone pool below (cut-off ~45 deg, full ~23 deg), near-dark outside it
+        const c = ly / d; const t = Math.min(1, Math.max(0, (c - 0.7) / 0.22)); down = ly > 0 ? 0.03 + 2.0 * t * t * (3 - 2 * t) : 0.02;
+      }
       let e = (l.intensity * 1.25 * cos * down) / (d2 + 0.3); // near inverse-square: pools under fixtures, fall-off into corners
       if (occ && e > 0.004) e *= occ.traceCached(s.id, px, py, pz, l.x, l.y, l.z, nb);
       r += e * l.color[0]; g += e * l.color[1]; bl += e * l.color[2];

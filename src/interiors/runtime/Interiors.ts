@@ -266,7 +266,7 @@ export class Interiors {
     const e = this.units.get(id)!; const f = built.frame;
     const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.ux, 0, f.uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.nx, 0, f.nz)).setPosition(f.ox, f.oy, f.oz);
     const group = new THREE.Group(); group.name = `interior_${id}`; group.matrixAutoUpdate = false; group.matrix.copy(m); group.matrixWorldNeedsUpdate = true;
-    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0 };
+    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 };
     const cells = built.cells.map((c) => {
       const opaque = new THREE.Mesh(geom(c.opaque), this.mat); opaque.name = `cell_${c.name}`; opaque.userData.interior = look; opaque.matrixAutoUpdate = false;
       group.add(opaque);

@@ -105,6 +105,8 @@ export class Kit {
   readonly art: ArtSlotOut[] = [];
   readonly traversal: TraversalMark[] = [];
   readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };
+  /** haze density for BuiltInterior.haze (bars, boiler rooms, lofts with lint) */
+  haze = 0;
   readonly models: ModelOut[] = [];
   /**
    * Working elevator (engine src/engine/Elevators.ts, request 5): a mover with its cab mesh (local to the shaft centre,

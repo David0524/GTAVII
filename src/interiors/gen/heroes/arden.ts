@@ -13,6 +13,7 @@ import { M, tint } from '../../kit/materials';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
 import * as D from '../../kit/dress';
+import * as W from '../../kit/wear';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
@@ -23,11 +24,12 @@ const NICOTINE = tint(M.plasterCream, '#b89a68');
 export function genArden(c: GenCtx) {
   const { k, unit: u } = c;
   const H = 3.8;
+  k.haze = 0.02; // cigarette smoke: the far wall softens and the lamp pools bloom in the haze
   const L = towerLayout(u, c.b);
   const x0 = PARTY, zl = L.zs - 0.15;
   const lobby = k.cell('arden_lobby', [x0, 0, WALL_T, u.w - PARTY, H, zl], 0);
   coreFacade(c, lobby, { ...L, fh: H }, NICOTINE, tint(M.chrome, '#7a6a42'), M.woodDark, true);
-  k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#b8ab90'), wall: WALLPAPER, ceiling: M.tin }, {}, { skip: ['z0', 'z1'] });
+  k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#8e8470'), wall: WALLPAPER, ceiling: M.tin }, {}, { skip: ['z0', 'z1'] });
   k.wall(L.x0, zl, x0, zl, 0, H, NICOTINE, 1, [{ s0: L.x0 - (x0 + 1.9), s1: L.x0 - (x0 + 1.0), y0: 0, y1: 2.05, depth: 0.15 }]); // service door behind the bar end
   // ------------------------------------------------ Rita's lobby bar along the x0 wall
   const bz0 = WALL_T + 1.2, bz1 = Math.min(zl - 1.6, bz0 + 5.0), barX = x0 + 1.6;
@@ -36,7 +38,7 @@ export function genArden(c: GenCtx) {
     for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75) P.stool(k, barX + 0.55, z, M.vinylRed, 0.76);
     D.backBar(k, { x: x0 + 0.27, z: bz0 + 0.2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.4, 3);
     D.barTopClutter(k, { x: barX, z: bz0, yaw: -Math.PI / 2 }, bz1 - bz0, 1.05);
-    P.cigaretteMachine(k, { x: barX + 0.6, z: bz1 + 0.5, yaw: Math.PI });
+    P.cigaretteMachine(k, { x: barX + 0.6, z: bz1 + 0.5, yaw: 0 }); // face to the door
     D.phoneBooth(k, { x: x0 + 0.55, z: bz1 + 1.1, yaw: -Math.PI / 2 }, 'Arden phone booth');
   });
   P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.8, 0.7, 1.95);
@@ -45,6 +47,20 @@ export function genArden(c: GenCtx) {
   k.slot('bartender_rita', x0 + 0.9, 0, (bz0 + bz1) / 2, Math.PI / 2);
   D.wallFrames(k, { x: u.w - PARTY - 0.02, z: zl - 1.6, yaw: Math.PI / 2 }, 2.6, 1.7, 4);                       // fighters and old Broadway, faded
   D.letterBoard(k, { x: barX + 1.4, z: zl - 0.02, yaw: 0 }, 0.9, 0.6, 1.9);
+  // the floor: three small tables with odd chairs (1974: a hotel bar with tables, not a lounge), a jukebox, a coat rack
+  k.at(0, () => {
+    const tx0 = barX + 2.1, tx1 = u.w - PARTY - 1.75;
+    const spots: [number, number][] = [[tx0, WALL_T + 2.6], [tx1, WALL_T + 4.6], [tx0 + 0.3, Math.min(zl - 2.4, WALL_T + 6.4)]];
+    for (const [tx, tz] of spots) {
+      if (tx1 - tx0 < 0.6 && tx === tx1) continue;
+      const f = { x: tx, z: tz, yaw: k.wr.range(-0.2, 0.2) };
+      P.table(k, f, 0.7, 0.7, tint(M.woodDark, '#4a3424'), 0.74, M.black); W.tableDressing(k, f, 0.7, 0.7, 0.74);
+      G.bb(k, f, -0.06, 0.74, -0.06, 0.06, 0.765, 0.06, M.glass, 0.01);                                          // ashtray
+      for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.25)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); P.chair(k, { x: cx, z: cz, yaw: f.yaw + a + Math.PI + k.wr.range(-0.3, 0.3) }, M.woodDark, M.vinylBrown); }
+    }
+    P.jukebox(k, { x: barX + 2.9, z: zl - 0.35, yaw: 0 });
+    P.coatRack(k, u.door.t - 1.0, WALL_T + 0.45);
+  });
   D.litter(k, x0 + 0.3, WALL_T + 0.3, u.w - PARTY - 0.3, zl - 0.3, 0, 22);
   k.marker('shop', barX + 1.0, 0, (bz0 + bz1) / 2, "Rita's lobby bar");
   k.marker('wait', barX + 0.55, 0.76, bz0 + 1.15, 'bar stool');

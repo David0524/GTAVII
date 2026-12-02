@@ -80,6 +80,11 @@ export function hangingCoat(k: Kit, x: number, rodY: number, z: number, yaw: num
   const prof: [number, number, number][] = [[0.0, 0.07, 0.05], [0.04, 0.2, 0.07], [0.12, 0.24, 0.1], [0.45, 0.22, 0.11], [L * 0.8, 0.25, 0.12], [L, 0.27, 0.12]]; // [drop, half-width, half-depth]
   for (const [dy, hw, hd] of prof) { const rg: V3[] = []; for (let i = 0; i < seg; i++) { const a = (i / seg) * Math.PI * 2; rg.push(W(f, Math.cos(a) * hw * (o.fur ? 1.1 : 1), rodY - 0.07 - dy, -Math.sin(a) * hd * (o.fur ? 1.25 : 1))); } rings.push(rg); }
   k.loft(rings, furMat, { capEnd: true });
+  if (!o.bag) for (const sx of [-1, 1]) {                                                    // sleeves: shoulder seam to cuff, hanging slightly forward
+    const sw = o.fur ? 1.1 : 1;
+    k.tube(W(f, sx * 0.21 * sw, rodY - 0.13, 0), W(f, sx * 0.26 * sw, rodY - 0.5, -0.03), (o.fur ? 0.065 : 0.05), furMat, k.low ? 5 : 7);
+    k.tube(W(f, sx * 0.26 * sw, rodY - 0.5, -0.03), W(f, sx * 0.25 * sw, rodY - 0.78, -0.06), (o.fur ? 0.07 : 0.055), furMat, k.low ? 5 : 7);
+  }
   if (o.bag) {                                                                                // translucent garment bag over it
     const bag: V3[][] = [[0.0, 0.1, 0.07], [0.1, 0.3, 0.16], [L + 0.05, 0.31, 0.16]].map(([dy, hw, hd]) => Array.from({ length: seg }, (_, i) => { const a = (i / seg) * Math.PI * 2; return W(f, Math.cos(a) * hw, rodY - 0.05 - dy, -Math.sin(a) * hd); }));
     k.loft(bag, { c: [0.75, 0.76, 0.74], pat: 0, p: 0, wear: 0.2 } as Mat, { capEnd: true });
@@ -200,7 +205,7 @@ export function workLight(k: Kit, x: number, z: number, ceil: number, drop = 1.2
   k.tube([x, ceil, z], [x, ceil - drop, z], 0.004, M.black, 4);
   k.cyl(x, ceil - drop - 0.14, z, 0.07, 0.14, M.steel, 8, { top: false });
   k.cyl(x, ceil - drop - 0.12, z, 0.035, 0.08, M.bulb, 6);
-  k.light(x, ceil - drop - 0.12, z, [1, 0.85, 0.6], intensity, 'bulb');
+  k.light(x, ceil - drop - 0.12, z, [1, 0.85, 0.6], intensity, 'shade');
 }
 
 // ---------------------------------------------------------------- office / transit
@@ -216,4 +221,53 @@ export function typewriter(k: Kit, x: number, y: number, z: number, yaw: number)
 }
 export function litter(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, n: number) {
   for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), r = k.wr.next(); if (r < 0.5) k.obox(x, y + 0.002, z, k.wr.range(0.05, 0.14), 0.002, k.wr.range(0.04, 0.1), k.wr.range(0, 3), r < 0.25 ? M.newsprint : M.paper); else if (r < 0.75) k.cyl(x, y, z, 0.03, 0.11, k.wr.pick([M.paintRed, M.chrome, M.enamelWhite]), 6); else k.box(x, y, z, x + 0.015, y + 0.005, z + 0.04, WM.stuffing, { occlude: false }); }
+}
+
+// ---------------------------------------------------------------- garment-district carts and floor (Arden/Varelas v3)
+/** Two-wheel hand truck leaning back on its wheels (frame -z = the nose plate side): rails, cross bars, nose plate, wheels, grips. */
+export function handTruck(k: Kit, f: Frame, lean = 0.32, mat: Mat = tint(M.paintRed, '#7a1e18')) {
+  const H = 1.3;
+  const P = (x: number, h: number) => W(f, x, 0.12 + h * Math.cos(lean), -0.05 + h * Math.sin(lean)); // rails rise from the axle, leaning back (+z)
+  for (const x of [-0.2, 0.2]) { k.tube(P(x, 0), P(x, H), 0.016, mat, 6); k.tube(P(x, H), P(x * 0.7, H + 0.12), 0.014, M.rubber, 5); }
+  for (const h of [0.35, 0.75, 1.1]) k.tube(P(-0.2, h), P(0.2, h), 0.01, mat, 4);
+  bb(k, f, -0.2, 0.0, -0.32, 0.2, 0.02, -0.05, M.steel, 0.004);                                             // nose plate on the floor
+  for (const x of [-0.27, 0.27]) { const [cx, cz] = toWorld(f, x, 0.02); k.tube([cx - Math.cos(f.yaw) * 0.03, 0.12, cz + Math.sin(f.yaw) * 0.03], [cx + Math.cos(f.yaw) * 0.03, 0.12, cz - Math.sin(f.yaw) * 0.03], 0.12, M.rubber, k.low ? 8 : 12); }
+  k.tube(W(f, -0.27, 0.12, 0.02), W(f, 0.27, 0.12, 0.02), 0.012, M.steel, 4);                              // axle
+  const [cx, cz] = toWorld(f, 0, 0.2); k.collider({ c: [cx, 0.6, cz], h: [0.3, 0.6, 0.3], yaw: f.yaw, cover: false });
+}
+/** A bolt cart like the 1973 reference: a steel-frame cart on casters, fabric bolts standing in it, a rope over the top. */
+export function boltCart(k: Kit, f: Frame) {
+  const fr = tint(M.steel, '#5a5a56');
+  bb(k, f, -0.45, 0.14, -0.3, 0.45, 0.18, 0.3, fr, 0.005, { collide: 'cover' });
+  for (const [x, z] of [[-0.42, -0.27], [0.42, -0.27], [-0.42, 0.27], [0.42, 0.27]]) { k.tube(W(f, x, 0.16, z), W(f, x, 1.05, z), 0.012, fr, 4); k.cyl(...(W(f, x, 0, z) as [number, number, number]), 0.05, 0.1, M.rubber, 6); }
+  for (const z of [-0.27, 0.27]) k.tube(W(f, -0.42, 1.05, z), W(f, 0.42, 1.05, z), 0.01, fr, 4);
+  for (const x of [-0.42, 0.42]) k.tube(W(f, x, 1.05, -0.27), W(f, x, 1.05, 0.27), 0.01, fr, 4);
+  const cols = [M.fabricOlive, M.fabricRust, M.fabricDenim, M.fabricCamel, tint(M.paper, '#d8d0c0'), tint(M.fabricBrown, '#5a3a2a'), M.fabricPlaid];
+  const n = lowN(k, 9);
+  for (let q = 0; q < n; q++) { const x = -0.33 + (q % 3) * 0.33 + k.wr.range(-0.04, 0.04), z = -0.18 + Math.floor(q / 3) * 0.18; const h = k.wr.range(1.0, 1.35); k.tube(W(f, x, 0.18, z), W(f, x + k.wr.range(-0.05, 0.05), 0.18 + h, z + k.wr.range(-0.05, 0.05)), 0.075, k.wr.pick(cols), k.low ? 6 : 9); }
+  k.tube(W(f, -0.45, 1.25, 0), W(f, 0.45, 1.3, 0.05), 0.008, tint(M.paper, '#c8b890'), 4);                  // rope
+}
+/** Cartons queued for delivery along a wall (frame x along the wall): stacks of 1-3 with paper labels. */
+export function cartonQueue(k: Kit, f: Frame, len: number) {
+  const cols = [tint(M.paper, '#a08060'), tint(M.paper, '#8a6a48'), tint(M.paper, '#b89a70')];
+  for (let x = 0.3; x < len - 0.3; x += k.wr.range(0.55, 0.75)) {
+    const h = 1 + k.wr.int(0, 2); let y = 0;
+    for (let q = 0; q < h; q++) { const s = k.wr.range(0.4, 0.55), hh = k.wr.range(0.3, 0.45); bb(k, { ...f, yaw: f.yaw + k.wr.range(-0.08, 0.08) }, x - s / 2, y, 0.05, x + s / 2, y + hh, 0.05 + s, k.wr.pick(cols), 0.008, { collide: q === 0 ? 'cover' : undefined }); bb(k, f, x - 0.08, y + hh * 0.4, 0.04, x + 0.08, y + hh * 0.7, 0.05, M.paper, 0.001); y += hh; }
+  }
+}
+/** Cutting scraps on the floor around tables: little offcuts of cloth and pattern paper. */
+export function scraps(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, n: number) {
+  const cols = [M.fabricOlive, M.fabricRust, M.fabricDenim, M.fabricCamel, tint(M.paper, '#d8cfb4'), tint(M.fabricBrown, '#5a3a2a')];
+  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), s = k.wr.range(0.05, 0.18); bb(k, { x, z, yaw: k.wr.range(0, Math.PI) }, -s, y, -s * 0.4, s, y + 0.004, s * 0.4, k.wr.pick(cols), 0.001); }
+}
+/** A canvas scrap bin on casters (cutting floor). */
+export function scrapBin(k: Kit, x: number, z: number) {
+  const f: Frame = { x, z, yaw: k.wr.range(-0.3, 0.3) };
+  bb(k, f, -0.4, 0.1, -0.3, 0.4, 0.75, 0.3, tint(M.fabricCamel, '#8a7a5a'), 0.04, { collide: 'cover' });
+  scraps(k, x - 0.3, z - 0.2, x + 0.3, z + 0.2, 0.75, 8);
+}
+/** Time card rack beside the clock: a slotted board with cards. */
+export function timeCardRack(k: Kit, f: Frame, rows = 10) {
+  bb(k, f, -0.25, 1.0, -0.03, 0.25, 1.0 + rows * 0.05 + 0.06, 0, tint(M.woodDark, '#5a4030'), 0.004);
+  for (let q = 0; q < rows * 2; q++) { if (!k.wr.chance(0.8)) continue; const x = q % 2 ? 0.05 : -0.2, y = 1.03 + Math.floor(q / 2) * 0.05; bb(k, f, x, y, -0.045, x + 0.15, y + 0.06, -0.03, tint(M.paper, '#e8e0c8'), 0.001); }
 }

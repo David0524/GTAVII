@@ -71,7 +71,7 @@ export interface StealthOut {
 }
 /** A surface the generated-art packs can fill (menu, poster, sign, photo, packaging, calendar). Local frame, facing (nx,nz). */
 export interface ArtSlotOut { id: string; use: 'menu' | 'poster' | 'sign' | 'photo' | 'packaging' | 'calendar' | 'notice'; w: number; h: number; x: number; y: number; z: number; nx: number; nz: number }
-export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window'; cell: number; flicker?: number }
+export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window' | 'shade'; cell: number; flicker?: number }
 export interface MoverOut {
   /** vertical elevator cab: shaft position (local x,z), stops (local y), cab size */
   id: string; x: number; z: number; stops: number[]; w: number; d: number;
@@ -119,6 +119,8 @@ export interface BuiltInterior {
   stealth: StealthOut;
   /** interior volume (m^3) and reverb class for the audio stream */
   volume: number; reverb: string;
+  /** smoke/dust haze density per metre of view distance (0 = clear); the material fogs toward a lamp-lit haze colour */
+  haze?: number;
   /** local AABB of everything */
   box: [number, number, number, number, number, number];
   stats: { verts: number; tris: number; genMs: number; bakeMs: number; cells: number };
