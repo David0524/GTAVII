@@ -315,11 +315,16 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
   - Vendors read `sim.reputation(x, z)`: on a well-liked block (≥ 2.5) you're a regular one visit sooner; on a resented one (≤ -4, e.g. a robbery there) the vendor won't serve or talk (`vendorMenu().refuses`, `notice {kind: 'vendorRefuses'}`) until it fades (about half an hour). Prices never change: a 1974 hot dog man refuses, he doesn't gouge.
   - vs RDR2: Arthur's honour changes greetings and shop prices across the map. Ours is per block and decays, which suits a city where nobody knows you two streets over; we don't discount for good standing (yet), and sim's greetings (`pedGreets`) carry the street's side.
 - **Saved:** tills and overturned carts.
+- **Added 2026-12-02 (the rest of STREET_VENDORS.md's gameplay list):**
+  - **Carts on foot.** Sprinting into a cart (≥ 4.5 m/s within 1.1 m) knocks it over (`reckless`), and so does anyone running through one at ≥ 4 m/s (measured speed), e.g. a chase quarry. Newsstands, shoeshine boxes and peddlers don't tip.
+  - **Spilled goods.** An overturned cart drops 1–3 of its goods for 90 s (`spills`, and `cartOverturned.spills` with positions). The context button reads "Grab <good>", which eats or pockets it. With the vendor within 6 m it's a petty `theft`.
+  - **The monte lookout.** A uniform within 40 m means no new deal and no Monte on the button, and a stake on the table is swept up as the crew scatters (`monteScatter {lost}`, gone for the hour).
+  - **Tests:** `vendors.test.ts`.
 
 #### vs GTA V / VI / RDR2
 - **References:** GTA V's vendors are mostly ambient (hot-dog stands you can't really use, a few snack machines), and its street scams are scenery. RDR2's camps, stalls and general stores have real menus with stat effects and eating animations, and robbing a store is a full scenario. GTA VI is expected to deepen ambient commerce.
 - **Where we match or exceed:** every cart is usable, with period menus and small, meaningful effects (heal, breath, cooling in the 1974 heatwave, sobering). A rigged hustle you can beat by skill is something neither reference has as a playable minigame. Robbing and knocking over carts go through the same witness heat as everything else.
-- **Where we fall short:** no eating or shine animations yet (characters). The vendor's reaction to a robbery is a flee or cower command, not a scenario with pleading or a fight back. Vendors as tipsters and protection beats are narrative's side content, not wired yet.
+- **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
 
 ### Pursuit on real streets (2026-11-27; `tools/gameplay/pursuitHeadless.ts`, `docs/gameplay_pursuit_report.json`)
