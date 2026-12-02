@@ -368,3 +368,15 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
     - a raised platform two steps up with half-glazed fronts: Nick's office (desk, armchair, files, photo art slot) and Eleni's glass office, with slots for both.
   - Evidence: docs/interiors/varelas_co_v1.jpg.
   - vs GTA V / VI / RDR2: GTA V's businesses are shells with a counter; ours has a working back of house (dock, vault, plant room, offices) that missions can use. It falls short on props (coats are flat boxes on racks, not hanging garment bags) and lighting (vertex bake). The build is slow at about 750 ms on the main thread (worker in game); trim the rack goods on Low.
+- **Hero: 34th St–Herald Square station + the old 33rd St passage** (`interior.herald_sq_station` + `interior.passage_33rd`, src/interiors/gen/heroes/subway.ts). The entrance is in 1328 Broadway; everything else is below grade, so it is reachable in game only after **engine request 12** (ground cut-outs, subway entrances, underground cells). It is viewable now with `?lift=14` in the gallery.
+  - Entrance: street door, two flights down to the mezzanine (−4.2 m).
+  - Mezzanine:
+    - white tile with an ochre mosaic band, painted I-beam columns;
+    - the token booth (bars, glass, clerk slot, shop marker);
+    - six turnstiles as **vault traversal marks flagged noisy** (fare evasion);
+    - newsstand, payphone, name-tablet art slots.
+  - Stairs down to the island platform (−8.6 m): yellow edge strips, columns, benches, name tablets.
+  - Track beds: ballast, sleepers, running rails, and the **third rail under its cover board** (a hazard marker: touching it kills); rats markers; train-arrival spawns for the sim; dark tunnel mouths at both ends.
+  - The 33rd St passage: a 40 m tiled corridor behind a locked half-shutter (key.teddy.passage); shuttered shopfronts, mostly dead bulbs, a flooded dip (noisy splash), rats, a hide spot.
+  - Evidence: docs/interiors/herald_square_v1.jpg.
+  - vs GTA V / VI / RDR2: GTA V's subway is a closed set seen from the train and RDR2 has none, so a walkable 1974 station with fare-evasion vaulting and a live third rail goes past both. It falls short on grime and graffiti density (one material pass, no decals), on trains (sim-owned) and on lighting (vertex bake). The mezzanine still reads too clean for 1974.
