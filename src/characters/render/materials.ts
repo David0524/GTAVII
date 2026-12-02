@@ -250,7 +250,7 @@ export function characterMaterial(): SkinNodeMaterial {
 
 let strandTex: THREE.Texture | null = null;
 /** The hair-card strand texture (loaded once into one Texture object, so materials built before it arrives pick it up). */
-function hairStrands(): THREE.Texture {
+export function hairStrands(): THREE.Texture {
   if (!strandTex) {
     const base = typeof import.meta !== 'undefined' && (import.meta as any).env?.BASE_URL ? (import.meta as any).env.BASE_URL : '/';
     strandTex = new THREE.TextureLoader().load(`${base}characters/hair_strands.png`);

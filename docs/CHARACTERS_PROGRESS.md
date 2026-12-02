@@ -798,11 +798,18 @@ Board: `shots/characters/51_nick_slick_hair.jpg`, before and after, at the front
 - **Wrong card shape.** The `slick` style is now short combed-back cards (6–11 cm) lying flat: almost no volume or lift, no per-card twist, and cut above the collar.
 - **Spikes.** The spikes below the ears were fixed earlier (strands stop when the head map jumps).
 
-**vs GTA V / VI / RDR2.** Now a combed-back silhouette close to the skull, roughly GTA V's lead hair at gameplay distance. It is still card-sheet shading with no per-strand detail or specular combing lines; RDR2 and VI hair is far ahead (strand-based shading, flyaways).
+**Teddy's hair** (board `shots/characters/52_teddy_hair.jpg`). His Rocketbox head paints most of the hair onto the scalp skin, and our skin shader lit it with skin specular and subsurface scattering, which made it a glossy moulded helmet with clumped highlights.
+- Fix: the head material finds hair texels as those much darker than the head's measured skin colour (relative luminance < 0.28 → 0.5).
+- Those texels now get roughness 0.8, no subsurface scattering, and a fine strand break-up from our hair strand texture.
+- This applies to every Rocketbox head, so the crowd pool benefits too. Brows and stubble now shade as hair as well, which is correct.
+- Trying our side-part cards on him again made a mop, so his own hair stays.
+
+**vs GTA V / VI / RDR2.** Nick now has a combed-back silhouette close to the skull, and Teddy a matte short cut; both are roughly GTA V's lead hair at gameplay distance. It is still card-sheet shading with no per-strand detail or specular combing lines; RDR2 and VI hair is far ahead (strand-based shading, flyaways).
 
 **Open.**
 - A few long strands fall around the ear in profile.
 - The temples sit about 1 cm out from the head in the front view.
+- Teddy's front edge is the Rocketbox cards' jagged line.
 
 ## Sim acts: fender-bender drivers, ambient scenarios, drunk walkers; M1 cutscene gestures
 

@@ -13,7 +13,7 @@ import { texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalVi
 import { SkinNodeMaterial } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
-import { hairMaterial } from '../render/materials';
+import { hairMaterial, hairStrands } from '../render/materials';
 import { JOINT_INDEX as JI } from '../rig';
 import type { Appearance } from '../body/appearance';
 
@@ -357,17 +357,25 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // at the seam itself the body colour wins outright (luminance too), so the edge disappears
   const seamC = mix(neckC, neckV, smoothstep(0.55, 1, attribute('hfade', 'float')));
   const cavity = packed ? to.g : float(1);
-  m.colorNode = isCard.select(to.rgb, mix(skinC.mul(cavity), seamC, fadeW));
-  m.skinWeightNode = isCard.select(float(0), packed ? to.b : float(1));
+  // hair painted onto a Rocketbox scalp (no ICT packing): texels much darker than the head's own
+  // measured skin colour. Lit as hair, not skin: rough, no subsurface, a fine strand break-up (the
+  // skin lobes made it a glossy moulded helmet with clumped highlights)
+  const sk = h.meta.skinRGB.map((c) => ((c / 255) <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4));
+  const skinLum = sk[0] * 0.3 + sk[1] * 0.6 + sk[2] * 0.1;
+  const hairM = packed ? float(0) : smoothstep(0.5, 0.28, dot(tc.rgb, vec3(0.3, 0.6, 0.1)).div(skinLum + 1e-4)).mul(isCard.select(float(0), float(1)));
+  const strands = texture(hairStrands(), uv().mul(vec2(70, 9))).r;
+  const hairC = tc.rgb.mul(tintU).mul(mix(float(0.78), float(1.12), strands));
+  m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(cavity), hairC, hairM), seamC, fadeW));
+  m.skinWeightNode = isCard.select(float(0), packed ? to.b : float(1).sub(hairM));
   m.opacityNode = isCard.select(h.opacity ? to.a : float(1), float(1));
   m.alphaTest = 0.4;
   m.alphaToCoverage = true;
   m.normalNode = isCard.select(normalView, normalMap(tn));
-  m.roughnessNode = isCard.select(float(0.65), packed ? to.r : float(0.5));
+  m.roughnessNode = isCard.select(float(0.65), packed ? to.r : mix(float(0.5), float(0.8), hairM));
   // warm transmission through ears and nose, like our own skin shader; none on the cards
   // scaled by the skin's own colour, so darker skin doesn't glow orange
   m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(vec3(1.1, 0.45, 0.3)));
-  m.thicknessScaleNode = isCard.select(float(0), float(0.5));
+  m.thicknessScaleNode = isCard.select(float(0), float(0.5).mul(float(1).sub(hairM)));
   m.thicknessPowerNode = float(3); m.thicknessDistortionNode = float(0.15);
   return m;
 }
