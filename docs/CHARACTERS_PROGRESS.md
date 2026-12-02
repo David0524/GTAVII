@@ -1698,6 +1698,10 @@ delphine:act3    mh_delphine_suit
 - At 3.2 m: slightly more texture.
 - At 7 m: a mean pixel difference of 0.07/255 versus before, so no sparkle.
 
-**Seen in the same shots and still open (procedural crowd garments, not kits):**
-- Dark wedges at a tucked shirt's hem.
-- A beige gap between a shirt and jeans at the belly.
+**Seen in the same shots (procedural crowd garments, not kits), now fixed:**
+- **Dark wedges at a tucked shirt's waist:** the tucked-in part of the shirt (offset 0.005 + 1.2·fit ≈ 1.7 cm) sat *outside* the trouser waist (0.006 + fit ≈ 1.4 cm), so it covered the trousers and the belt (1.8 cm) showed through it in wedges.
+  - A tucked top now drops under the bottoms' offset by 4 mm below the waistband.
+  - An untucked top clears the waistband by 8 mm.
+  - An untucked top that covers the belt hides it.
+  - An untucked hem always reaches 5 cm past the bottoms' top, so low-rise 1970s jeans can't leave a band of belly.
+- **The "beige gap":** not a bug. It was a tan work shirt hanging below an open navy work jacket, checked by ray-casting the front-most surface: slot 1 shirt under slot 3 jacket. It reads like skin only because of the shirt's colour.

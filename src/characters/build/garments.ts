@@ -183,7 +183,10 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
 
   // ---- top ---------------------------------------------------------------------------------------
   const t = outfit.top;
-  const topHem = outfit.dress ? y.waist - 0.02 : t.tucked ? y.waist - 0.07 : Math.max(y.crotch + 0.05, y.hip - 0.07);
+  // where the bottoms start (low-rise 1970s jeans sit well under the waist): an untucked top must reach past it, or a
+  // band of bare belly showed between the hem and the waistband
+  const bottomTop = y.waist + outfit.bottom.rise + (outfit.dress ? 0.01 : 0);
+  const topHem = outfit.dress ? y.waist - 0.02 : t.tucked ? y.waist - 0.07 : Math.min(Math.max(y.crotch + 0.05, y.hip - 0.07), bottomTop - 0.05);
   const neckFront = t.collar === 'v' ? 0.16 : t.collar === 'scoop' ? 0.09 : t.collar === 'crew' || t.collar === 'mock' ? 0.035 : t.collar === 'polo' ? 0.05 + t.open * 0.03 : 0.04 + t.open * 0.035;
   const neckBack = t.collar === 'mock' ? 0.05 : t.collar === 'spread' || t.collar === 'polo' ? 0.025 : 0.0;
   const topOff = 0.005 + t.fit * 0.7;
@@ -193,7 +196,16 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
     // shorter): the sleeve poked through the coat sleeve's inner elbow as light patches by the hips
     fields: [neckline(neckFront, neckBack), sleeve(t.sleeve), above(topHem), noLegs,
       ...(outfit.outer && outfit.outer.sleeve > 1.5 ? [(k: number) => (isArm(k) ? F.armS[k] - (Math.min(outfit.outer!.sleeve, 1.94) - 0.04) : 1)] : [])],
-    offset: (k) => topOff + (isArm(k) ? t.fit * 0.6 + smooth(0, 1.0, F.armS[k]) * 0.004 : t.fit * (0.5 + 0.5 * smooth(y.waist, y.chest, Y(k)))),
+    offset: (k) => {
+      const o = topOff + (isArm(k) ? t.fit * 0.6 + smooth(0, 1.0, F.armS[k]) * 0.004 : t.fit * (0.5 + 0.5 * smooth(y.waist, y.chest, Y(k))));
+      if (outfit.dress || isArm(k)) return o;
+      const bOff = 0.006 + outfit.bottom.fit + (Y(k) < y.hip ? 0.004 : 0); // the bottoms' offset at this height
+      // untucked over the bottoms: clear of the waistband
+      if (!t.tucked && Y(k) < bottomTop + 0.03) return Math.max(o, bOff + 0.008 * smooth(bottomTop + 0.03, bottomTop, Y(k)));
+      // tucked: under the waistband (the shirt sat outside it, over the trousers, and the belt showed through in wedges)
+      if (t.tucked && Y(k) < bottomTop + 0.01) return Math.max(0.003, Math.min(o, bOff - 0.004 * smooth(bottomTop + 0.01, bottomTop - 0.01, Y(k))));
+      return o;
+    },
     sweat: sweatMask,
   });
   // without a tie, a big 1970s collar is worn spread out over the jacket's lapels
@@ -246,7 +258,8 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
       sweat: (k) => (F.part[k] === PART.torso ? sweatMask(k) * 0.4 : 0),
     });
   }
-  if (b.belt && !outfit.dress) {
+  // an untucked top hides the belt (drawn, it poked through the shirt's front as dark or beige wedges on the crowd)
+  if (b.belt && !outfit.dress && (t.tucked || topHem > waistTop - 0.036)) {
     const bt = waistTop - 0.004, bb = waistTop - 0.036;
     pieces.push({ surface: 'helper-tights', fabric: b.belt, kind: KIND.leather, slot: 5, hem: 0.003, hides: false, fields: [below(bt), above(bb), noArms, noLegs], offset: () => 0.006 + b.fit + 0.004 });
   }
