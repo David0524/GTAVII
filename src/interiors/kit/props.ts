@@ -370,11 +370,15 @@ export function mirror(k: Kit, f: Frame, w: number, h: number, y: number) {
   pbox(k, f, -w / 2 - 0.04, y - 0.04, 0.0, w / 2 + 0.04, y + h + 0.04, 0.03, M.woodDark, { occlude: false });
   pbox(k, f, -w / 2, y, -0.005, w / 2, y + h, 0.0, M.mirror, { occlude: false });
 }
+/** Round schoolroom wall clock (steel rim, white face, hour ticks, hands at ten past ten), face along (nx, nz). */
 export function wallClock(k: Kit, x: number, y: number, z: number, nx: number, nz: number) {
-  const f: Frame = { x: x + nx * 0.02, z: z + nz * 0.02, yaw: Math.atan2(-nx, -nz) };
-  pbox(k, f, -0.17, y - 0.17, -0.02, 0.17, y + 0.17, 0.02, M.enamelWhite, { occlude: false });
-  pbox(k, f, -0.01, y, -0.025, 0.01, y + 0.12, -0.02, M.black, { occlude: false });
-  pbox(k, f, -0.09, y - 0.01, -0.026, 0.0, y + 0.01, -0.02, M.black, { occlude: false });
+  const rx = nz, rz = -nx, at = (lx: number, ly: number, d: number): [number, number, number] => [x + rx * lx + nx * d, y + ly, z + rz * lx + nz * d];
+  k.tube(at(0, 0, 0), at(0, 0, 0.045), 0.17, tint(M.steel, '#5a5a56'), 20);
+  k.tube(at(0, 0, 0.045), at(0, 0, 0.05), 0.15, M.enamelWhite, 20);
+  for (let q = 0; q < 12; q++) { const a = (q / 12) * Math.PI * 2, r0 = q % 3 ? 0.125 : 0.11; k.tube(at(Math.sin(a) * r0, Math.cos(a) * r0, 0.051), at(Math.sin(a) * 0.14, Math.cos(a) * 0.14, 0.051), 0.004, M.black, 4); }
+  const ha = (-50 / 360) * Math.PI * 2, ma = (60 / 360) * Math.PI * 2;
+  k.tube(at(0, 0, 0.053), at(Math.sin(ha) * 0.075, Math.cos(ha) * 0.075, 0.053), 0.007, M.black, 4);
+  k.tube(at(0, 0, 0.055), at(Math.sin(ma) * 0.115, Math.cos(ma) * 0.115, 0.055), 0.005, M.black, 4);
 }
 export function trashCan(k: Kit, x: number, z: number) { k.cyl(x, 0, z, 0.22, 0.65, M.steel, 10, { top: false, collide: true }); }
 export function coatRack(k: Kit, x: number, z: number) {
