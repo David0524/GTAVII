@@ -487,3 +487,30 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - The Herald Square mezzanine is still thin.
   - Signage and packaging wait for narrative's content/brands.json (user decision: about 75% parody brands, real place names fine).
 - **Next:** 2K desktop textures for hero rooms (user decision) with the ORM repack (engine: per-type arrays across sets); more CC0 props in place of primitives (the steel desk, the club sofa and armchair for lobbies, the settle bench); then the remaining heroes.
+
+## Architecture layer and story-room purpose fill (oversight review 2026-12-02, bar raised to GTA VI)
+- **Board:** docs/interiors/side_interiors_v2v3.jpg (8 rooms, v2 vs v3 at the default camera).
+- **Architecture layer** (`Kit.room()` → `trimEdge`, every interior):
+  - baseboards that stop at doorways;
+  - a darker scuffed lower band (the period two-tone);
+  - door casings, a crown cove at every grade, a switch plate by the first door;
+  - an optional wainscot or tile dado with a chair rail. Pre-war shop shells pick tile for food kinds and beadboard or panelling otherwise.
+- **City-wide fix:** `shelves()` drew its solid panel on the room side, so every generic shop's stock sat behind a black slab (the "black rectangle"). The panel now backs onto the wall.
+- **Story rooms** (`gen/heroes/storyRooms.ts`):
+  - Teletrack OTB parlour on its own base: tote boards, TV odds monitors, grilled windows, ledges, high tables, ashtray stands, ankle-deep tickets, smoke haze.
+  - Dukes' garage: a two-post lift with a `vehicle_on_lift` slot (vehicles team asked) and the car's collider volume, a parts wall, a bench with a CC0 vice, a CC0 tool chest, a compressor, an engine hoist, a CC0 tyre rack.
+  - Krause: rope coils, hung pails, CC0 ladders, a paint-can pyramid, a tool rack, a pegboard, CC0 oil tins.
+  - Ticker newsroom: teletypes spilling paper, bundled papers, a photo wall, a light table, file cabinets.
+  - Telegraph office: writing ledges with blanks, a pigeonhole wall, a rate board (brand.western_reunion).
+  - Taxi bureau: queue rails, a forms rack, notices.
+  - Office-type rooms use `genOfficeBase` (no grocery shelving).
+- **Accessible-zone shrink:** the telegraph office, beauty shop, barbers, fur salon and taxi bureau end at a partition with a locked staff door.
+- **CC0:** 8 more Poly Haven models from PROP_SCOUT_2.md (tyre, drum, jerrycan, bench vice, tool chest, ladder, oil tin, crate), logged in ASSETS.md.
+- **Brands** follow brands.json 591f38b8 by id; all 19 used ids verified.
+- **Stress:** 0 failures.
+- **Honest critique:**
+  - The Teletrack, Dukes', Krause and the Ticker now read as purpose-built rooms: GTA V level, and in the Teletrack's case approaching GTA VI busyness.
+  - The taxi bureau and the bail office are still sparse.
+  - CC0 models are not instanced yet: Dukes went from 15 to 38 draws. They should be merged into one draw per model per interior.
+  - The lift waits for a vehicle from the vehicles team.
+  - No people: every reference frame is half people.

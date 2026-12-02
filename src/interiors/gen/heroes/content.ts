@@ -98,6 +98,7 @@ const DRESS: Record<string, Dress> = {
   },
   // Taxi licence bureau: counters with thick glass, the forms rack, a broken numbered-ticket machine
   'interior.taxi_bureau': (k, b) => {
+    SR.dressTaxi(k, b);
     const W = b[3] - b[0];
     at(k, b, () => P.counter(k, { x: b[0] + 0.3, z: b[5] - 2.0, yaw: 0 }, W - 0.6, { top: M.formicaCream, front: tint(M.paintGrey, '#7a7a72'), h: 1.05 }));
     for (let x = b[0] + 0.5; x < b[3] - 0.6; x += 1.5) { k.box(x, b[1] + 1.05, b[5] - 2.0, x + 1.2, b[1] + 2.2, b[5] - 1.98, M.glass, { glass: true, occlude: false }); k.slot('clerk', x + 0.6, b[1], b[5] - 1.4, Math.PI); }
@@ -125,6 +126,7 @@ const DRESS: Record<string, Dress> = {
   },
   // Telegraph office (Atlas Wire style, a different branch): counter, message pads, messenger bench, bicycles
   'interior.telegraph_office': (k, b) => {
+    SR.dressTelegraph(k, b);
     const W = b[3] - b[0];
     at(k, b, () => { P.counter(k, { x: b[0] + 0.4, z: b[5] - 1.6, yaw: 0 }, W - 0.8, { top: M.woodDark, front: M.paneling, h: 1.05 }); P.bench(k, { x: b[0] + 0.4, z: b[2] + 1.5, yaw: Math.PI / 2 }, 2.4, M.woodLight); });
     for (let q = 0; q < 2; q++) { const z = b[2] + 1.0 + q * 0.8; k.tube([b[3] - 0.3, b[1] + 0.35, z], [b[3] - 1.4, b[1] + 0.35, z], 0.33, tint(M.black, '#1a1a1a'), 10); } // bicycles as wheels-in-profile proxies

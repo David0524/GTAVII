@@ -187,3 +187,40 @@ export function dressTicker(k: Kit, b: Box) {
   });
 }
 export type { Mat };
+
+// ---------------------------------------------------------------- telegraph office and taxi bureau (public-counter rooms)
+/** Telegraph office: stand-up writing ledges with telegram blanks down both walls, a pigeonhole sorting wall behind the
+ *  counter, a rate board, a bench of messengers' caps. */
+export function dressTelegraph(k: Kit, b: Box) {
+  const y0 = b[1], W = b[3] - b[0], Dd = b[5] - b[2];
+  k.at(y0, () => {
+    for (const [x, nx] of [[b[0] + 0.02, 1], [b[3] - 0.02, -1]] as [number, number][]) {
+      const z0 = b[2] + 1.6, z1 = b[5] - 2.4; if (z1 - z0 < 1) continue;
+      k.box(Math.min(x, x + nx * 0.4), 1.05, z0, Math.max(x, x + nx * 0.4), 1.09, z1, M.woodDark, { collide: true });
+      k.box(Math.min(x, x + nx * 0.03), 1.09, z0, Math.max(x, x + nx * 0.03), 1.5, z1, tint(M.woodDark, '#4a3424'), { occlude: false });
+      for (let z = z0 + 0.3; z < z1 - 0.2; z += 0.75) { D.paperStacks(k, x + nx * 0.2, 1.09, z, 1); k.tube([x + nx * 0.05, 1.25, z + 0.25], [x + nx * 0.25, 1.09, z + 0.3], 0.003, M.steel, 3); bb(k, { x: x + nx * 0.02, z: z + 0.1, yaw: 0 }, -0.01, 1.2, -0.12, 0.01, 1.45, 0.12, tint(M.paper, '#efe6c8'), 0.001); }
+      slips(k, Math.min(x, x + nx * 0.9), z0, Math.max(x, x + nx * 0.9), z1, 0, 30);
+    }
+    const pz = b[5] - 0.04;                                                            // pigeonholes behind the counter
+    k.box(b[0] + 0.5, 1.2, pz - 0.3, b[3] - 0.5, 2.4, pz, tint(M.woodDark, '#5a4030'), { collide: true });
+    for (let q = 0; q < lowN(k, 40); q++) { const cx = b[0] + 0.6 + (q % 10) * ((W - 1.2) / 10), cy = 1.25 + Math.floor(q / 10) * 0.29; k.box(cx, cy, pz - 0.31, cx + (W - 1.2) / 10 - 0.03, cy + 0.26, pz - 0.29, tint(M.black, '#1a140e'), { occlude: false }); if (k.wr.chance(0.6)) k.box(cx + 0.02, cy, pz - 0.33, cx + 0.12, cy + 0.14, pz - 0.3, tint(M.paper, '#efe8d0'), { occlude: false }); }
+    k.box(b[0] + 0.6, 2.5, pz - 0.02, b[0] + 1.8, 3.1, pz, tint(M.black, '#20281e'), { occlude: false });
+    k.artSlot('sign', b[0] + 1.2, 2.8, pz - 0.025, 1.1, 0.55, 0, -1, undefined, 'brand.western_reunion');   // the rate board
+    for (let q = 0; q < 3; q++) k.cyl(b[0] + 0.8 + q * 0.35, 0.47, b[2] + 1.8, 0.1, 0.06, tint(M.fabricDenim, '#2a3048'), 10);   // messengers' caps on the bench
+    void Dd;
+  });
+}
+/** Taxi licence bureau: a forms rack, notices and regulations on the walls, ashtray stands, queue rails at the windows. */
+export function dressTaxi(k: Kit, b: Box) {
+  const y0 = b[1], W = b[3] - b[0];
+  k.at(y0, () => {
+    for (let x = b[0] + 0.6; x < b[3] - 0.6; x += 1.5) { k.cyl(x, 0, b[5] - 2.8, 0.12, 0.02, M.steel, 8); k.cyl(x, 0.02, b[5] - 2.8, 0.025, 0.95, M.chrome, 6); }
+    k.tube([b[0] + 0.6, 0.95, b[5] - 2.8], [b[3] - 0.6, 0.95, b[5] - 2.8], 0.015, tint(M.vinylRed, '#7a1a14'), 5);
+    const fx = b[0] + 0.03;
+    k.box(fx, 0.9, b[2] + 1.6, fx + 0.25, 1.7, b[2] + 2.6, M.woodDark, { collide: true });
+    for (let q = 0; q < 12; q++) { const z = b[2] + 1.65 + (q % 4) * 0.24, y = 0.95 + Math.floor(q / 4) * 0.25; k.box(fx + 0.02, y, z, fx + 0.24, y + 0.18, z + 0.2, tint(M.paper, k.wr.pick(['#efe6c8', '#f0e8a8', '#d8e4ec'])), { occlude: false }); }
+    for (let q = 0; q < lowN(k, 10); q++) { const left = q % 2 === 0, x = left ? b[0] + 0.015 : b[3] - 0.019, z = b[2] + 1.0 + Math.floor(q / 2) * 1.2, y = 1.3 + (q % 3) * 0.2; k.box(x, y, z, x + 0.004, y + 0.3, z + 0.22, tint(M.paper, '#ece6d4'), { occlude: false }); }
+    for (let q = 0; q < 3; q++) { const x = b[0] + 1.0 + q * (W - 2) / 2, z = b[2] + 2.0; k.cyl(x, 0, z, 0.15, 0.02, M.black, 10); k.cyl(x, 0.02, z, 0.02, 0.62, M.chrome, 6); k.cyl(x, 0.64, z, 0.14, 0.05, M.chrome, 10); }
+    slips(k, b[0] + 0.4, b[2] + 1.0, b[3] - 0.4, b[5] - 3.0, 0, 50);
+  });
+}
