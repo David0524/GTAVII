@@ -35,6 +35,8 @@ export const PROPOSED_CLASS_MODELS: Record<string, [string, number][]> = {
   /** Sim: coffee van parked in the kerb lane, vendor serving from the side hatch. */
   coffee_van: [['van_coffee', 1]],
   van_coffee: [['van_coffee', 1]],
+  /** Flatbed / stake-bed (Four Pianos foreshadow: piano under a tarp on W 35th St). */
+  flatbed: [['stakebed', 1]],
 };
 
 export function resolve(vclass: VehicleClass | keyof typeof PROPOSED_CLASS_MODELS, variant: number): { modelId: string; paint: string } {

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-02T10:39:19.415Z",
+  "date": "2026-12-02T11:06:15.462Z",
   "note": "Headless Chromium; WebGL2 via SwiftShader (software). CPU/physics timings meaningful, frame times are not.",
   "crash30mph": {
     "impacts": [
@@ -513,5 +513,31 @@
       "door0"
     ],
     "truckWheelTurn": -8.78
+  },
+  "foreshadow": {
+    "ride": {
+      "shiftOnDeck": 0.09,
+      "pianoY": 1.18
+    },
+    "hoistY": 6.05,
+    "fall": [
+      "snapped at 6.0 m",
+      "smashed at 10.4 m/s"
+    ],
+    "rack": {
+      "loose": 1,
+      "dist": 5.8,
+      "speed": 2.9,
+      "p": {
+        "x": -92.86649322509766,
+        "y": 2.027846336364746,
+        "z": 29.291006088256836
+      }
+    },
+    "bundles": [
+      7.9,
+      7.9,
+      6.8
+    ]
   }
 }

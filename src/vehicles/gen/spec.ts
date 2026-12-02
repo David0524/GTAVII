@@ -35,8 +35,8 @@ export interface GreenhouseSpec {
 }
 
 export interface CargoSpec {
-  /** box/packer: bodies. ladder: rails + rungs at y0 (aerial ladder or side ladder). turntable: ladder base. */
-  kind: 'box' | 'packer' | 'ladder' | 'turntable';
+  /** box/packer: bodies. flatbed: plank deck y0..y1 with stake sides (loads ride on it). ladder: rails + rungs at y0 (aerial ladder or side ladder). turntable: ladder base. */
+  kind: 'box' | 'packer' | 'ladder' | 'turntable' | 'flatbed';
   s0: number; s1: number; y0: number; y1: number; hw: number;
   slot: Slot;
   ribs?: number;

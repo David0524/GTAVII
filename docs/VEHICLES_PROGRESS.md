@@ -346,6 +346,44 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     lettering band above it. Before, the hatch covered the price line; the street side keeps the
     big lettering.
   - Shot: `coffee.jpg` (van_coffee vs scoop, kerb side and front three-quarter).
+
+- **Story props (Narrative's `content/foreshadow.json`, vehicle-owned) and side-quest physics props
+  (`narrative/SIDE_AUDIT.md`).** Shot: `foreshadow.jpg`; numbers are in `report.json` under `foreshadow`.
+  - **Cart dressing:** `VendorView.dress` (`VendorDressing`).
+    - `half: 'front' | 'rear'`: one cart cut in two. The geometry is clipped at the cut (triangles
+      split, not dropped), and the cut face gets a bolted plywood plate. The front half gets
+      improvised legs and the rear half a salvaged small wheel. Each half has its own collider,
+      mass and goods.
+    - `sewnWith: <variant>`: two brands' umbrellas sewn together, half and half, with a seam rib.
+    - `umbrellaText`: valance lettering. Umbrellas now always show the brand's umbrella text from
+      Narrative's vendors.json; this field overrides it, e.g. 'DOMINICK & CYRUS'.
+    - `apron2`: a second apron on the push handle.
+    - `dented`: heavy grime.
+    - `bodyVariant`: the two halves share one paint.
+    - Covers Whose Corner (before and after) and Vito Again.
+  - **Stake-bed truck `stakebed`:** the B-60 chassis with a plank flatbed, stake sides, a headboard
+    and a tailgate. There's a new cargo kind `flatbed`, with deck, side and headboard colliders.
+    Proposed class `flatbed`.
+  - **`StreetProps`** (`factory.createStreetProps(world, scene)`, `src/vehicles/props/streetProps.ts`):
+    - `piano` (230 kg; `tarp: true` gives a lashed canvas tarp):
+      - `spawnOnDeck` puts it on the stake bed. It rides on friction plus the stake sides and
+        shifted 0.09 m over a 4 s drive and stop.
+      - `hoist(id, top, haul, length)` hangs it from a block and tackle with four falls, slings and
+        a hauling line. `setHoistLength` lifts it.
+      - `snapRope` drops it. A fall from 6 m gives `smashed` at 10.4 m/s, with case boards and keys
+        as debris.
+    - `garment_rack`:
+      - Four ball casters with min-combine friction, so locked casters grip and unlocked ones roll.
+      - `brokenLock` leaves one caster free (with a hanging red tab).
+      - `tie(id, pole, len)` ties it with string; `cut(id)` fires `loose`. On the 8% hill it runs
+        5.8 m in 4 s and reaches 2.9 m/s.
+      - `hit` events fire on people and cars.
+    - `bundle`: the Ticker's bulldog edition with two wire ties. `dropBundles(truck, n)` throws
+      them off the tail at the truck's speed, and `landed` fires per bundle.
+    - `rope_coil` (`frayed: true`): dressing for the tailgate.
+  - **Test lot:** `addPole(x, z, h)` and `addFacade(x, z, w, h)` (brick wall with windows and a hoist beam).
+  - **Not done:** the stairwell piano carry. It needs the characters' carry animation; the piano
+    body is ready to be carried.
   - Shot: `doors.jpg` (two truck panels).
   - Known: the cars' rear doors are short (0.4 m) because the door may not cross the rear arch.
     Real rear doors wrap around the arch cut-out.

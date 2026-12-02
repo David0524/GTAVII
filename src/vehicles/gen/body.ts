@@ -327,7 +327,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       b.box('indicator', sx * (centers[0] + 0.02), m.bumper.y + m.bumper.h + 0.05, faceZ(0, m.bumper.y + 0.1) - 0.015, 0.16, 0.05, 0.02);
     }
   }
-  const bodies = (m.cargo ?? []).filter((c) => c.kind === 'box' || c.kind === 'packer');
+  const bodies = (m.cargo ?? []).filter((c) => c.kind === 'box' || c.kind === 'packer' || c.kind === 'flatbed');
   const lastCargo = bodies.length ? bodies[bodies.length - 1] : null;
   // LOD0 bumpers are their own meshes, so they can sag and come off; LOD1 keeps them in the body
   const bumpFB = lod === 0 ? new GeoBuilder() : b, bumpRB = lod === 0 ? new GeoBuilder() : b;
@@ -583,7 +583,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   }
   if (m.cls === 'garbage' || m.cls === 'boxtruck') {
     const c = m.cargo?.[0];
-    if (c) for (const sx of [1, -1]) decals.push({ kind: m.cls === 'garbage' ? 'operator' : 'fleet', pos: [sx * (c.hw + 0.01), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2 - (m.cls === 'garbage' ? 0.6 : 0))], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: 0.5 });
+    if (c && c.kind !== 'flatbed') for (const sx of [1, -1]) decals.push({ kind: m.cls === 'garbage' ? 'operator' : 'fleet', pos: [sx * (c.hw + 0.01), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2 - (m.cls === 'garbage' ? 0.6 : 0))], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: 0.5 });
   }
   if (m.cls === 'stepvan') for (const sx of [1, -1]) decals.push({ kind: 'fleet', pos: [sx * (halfW(3.6) + 0.006), 1.75, Z(3.6)], normal: [sx, 0, 0], w: 2.6, h: 0.55 });
 
@@ -608,6 +608,11 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     cx: 0, cy: (m.beltY + gh.roofY) / 2 + 0.02, cz: Z((gh.sA0 + gh.sA1 + gh.sC1 + gh.sC0) / 4), hx: (gh.roofHalfW + halfW(gh.sA0) - gh.beltInset) / 2, hy: (gh.roofY - m.beltY) / 2, hz: ((gh.sC0 + gh.sC1) / 2 - (gh.sA0 + gh.sA1) / 2) / 2,
   }];
   for (const c of m.cargo ?? []) if (!c.dressing) colliders.push({ cx: 0, cy: (c.y0 + c.y1) / 2, cz: Z((c.s0 + c.s1) / 2), hx: c.hw, hy: (c.y1 - c.y0) / 2, hz: (c.s1 - c.s0) / 2 });
+  // flatbed: stake sides and headboard hold the load (low walls; the tailgate is open dressing)
+  for (const c of m.cargo ?? []) if (c.kind === 'flatbed') {
+    for (const sx of [-1, 1]) colliders.push({ cx: sx * (c.hw - 0.03), cy: c.y1 + FLAT_STAKE / 2, cz: Z((c.s0 + c.s1) / 2), hx: 0.03, hy: FLAT_STAKE / 2, hz: (c.s1 - c.s0) / 2 });
+    colliders.push({ cx: 0, cy: c.y1 + 0.55, cz: Z(c.s0 + 0.04), hx: c.hw, hy: 0.55, hz: 0.04 });
+  }
 
   let body = b.build();
   // ---------------------------------------------------------------- doors: cut out of the body (LOD0 passenger cars)
@@ -996,6 +1001,8 @@ function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) =
 }
 
 // ======================================================================= cargo modules
+/** Stake-side height above a flatbed deck (m). */
+export const FLAT_STAKE = 0.55;
 function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1) {
   if (c.kind === 'ladder') {
     // two rails with rungs, rising from y0 at s1 (base) to y1 at s0 (tip)
@@ -1008,6 +1015,27 @@ function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1
   }
   if (c.kind === 'turntable') {
     b.add(c.slot, new THREE.CylinderGeometry(c.hw, c.hw * 1.05, c.y1 - c.y0, lod === 0 ? 16 : 8), new THREE.Matrix4().makeTranslation(0, (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2)));
+    return;
+  }
+  if (c.kind === 'flatbed') {
+    const zc = Z((c.s0 + c.s1) / 2), len = c.s1 - c.s0, hw = c.hw;
+    b.box(c.slot, 0, (c.y0 + c.y1) / 2 - 0.02, zc, hw * 2, c.y1 - c.y0 - 0.04, len); // steel frame
+    // planks (alternate tones read as separate boards), crossmember ends, rub rails
+    const nPl = lod === 0 ? 9 : 1;
+    for (let i = 0; i < nPl; i++) b.box(i % 2 ? 'wood' : 'interior', -hw + (hw * 2 * (i + 0.5)) / nPl, c.y1 - 0.02, zc, (hw * 2) / nPl - 0.008, 0.04, len - 0.04);
+    for (const sx of [-1, 1]) b.box('trim', sx * (hw + 0.01), c.y1 - 0.06, zc, 0.03, 0.08, len);
+    // stake sides: posts in pockets, two boards each side
+    const nPost = lod === 0 ? 5 : 3;
+    for (const sx of [-1, 1]) {
+      for (let k = 0; k < nPost; k++) b.box('trim', sx * (hw - 0.03), c.y1 + FLAT_STAKE / 2 - 0.05, Z(lerp(c.s0 + 0.15, c.s1 - 0.15, k / (nPost - 1))), 0.05, FLAT_STAKE + 0.1, 0.06);
+      for (const y of [0.2, 0.42]) b.box('wood', sx * (hw - 0.005), c.y1 + y, zc, 0.03, 0.14, len - 0.1);
+    }
+    // headboard (cab guard) of steel slats
+    for (let k = 0; k < (lod === 0 ? 5 : 2); k++) b.box('trim', 0, c.y1 + 0.12 + k * 0.22, Z(c.s0 + 0.04), hw * 2, 0.12, 0.05);
+    for (const sx of [-1, 1]) b.box('trim', sx * (hw - 0.04), c.y1 + 0.55, Z(c.s0 + 0.04), 0.07, 1.1, 0.07);
+    // tailgate (low, hinged at the deck) with chains
+    b.box('wood', 0, c.y1 + 0.17, Z(c.s1) - 0.02, hw * 2 - 0.12, 0.3, 0.04);
+    if (lod === 0) for (const sx of [-1, 1]) b.tubePath('chrome', [[sx * (hw - 0.06), c.y1 + 0.3, Z(c.s1) - 0.03], [sx * (hw - 0.05), c.y1 + 0.22, Z(c.s1) - 0.08], [sx * (hw - 0.04), c.y1 + 0.32, Z(c.s1 - 0.25)]], 0.008, 4);
     return;
   }
   if (c.band) for (const sx of [-1, 1]) b.box(c.band[2], sx * (c.hw + 0.006), (c.band[0] + c.band[1]) / 2, Z((c.s0 + c.s1) / 2), 0.012, c.band[1] - c.band[0], c.s1 - c.s0 - 0.02);

@@ -482,6 +482,109 @@ async function main() {
       console.log('doors', report.doors);
     }
 
+    // ------------------------------------------------------------------ foreshadow.json vehicle-owned props + side-quest physics props
+    if (only.has('foreshadow')) {
+      await open(page, 'mode=vendors&quality=high');
+      const fs: Buffer[] = [], fl: string[] = [];
+      const cam = async (c: number[], t: number[], fov = 40) => { await page.evaluate(([c, t, fov]: [number[], number[], number]) => window.__VEH.setCamera(c[0], c[1], c[2], t[0], t[1], t[2], fov), [c, t, fov] as [number[], number[], number]); };
+      const step = async (sec: number) => page.evaluate((sec) => window.__VEH.simulate(sec), sec);
+      // Whose Corner Is It? before: one dented cart cut in two, two umbrellas (Big Cyrus / Dominick's)
+      await page.evaluate(() => {
+        const V = window.__VEH;
+        V.player.body.setTranslation({ x: -30, y: 0.5, z: 60 }, true);
+        V.vendorViews.push(
+          { id: 'pf_cyrus', prop: 'cart_hot_dog', cartX: 7.25, cartZ: -40, cartYaw: 0, open: true, umbrella: true, variant: 0, state: 'open', dress: { half: 'front', dented: true, bodyVariant: 0 } },
+          { id: 'pf_dom', prop: 'cart_hot_dog', cartX: 7.25, cartZ: -38.2, cartYaw: 0, open: true, umbrella: true, variant: 1, state: 'open', dress: { half: 'rear', dented: true, bodyVariant: 0 } },
+          { id: 'pf_after', prop: 'cart_hot_dog', cartX: 7.25, cartZ: -52, cartYaw: 0, open: true, umbrella: true, variant: 0, state: 'open', dress: { sewnWith: 1, umbrellaText: 'DOMINICK & CYRUS', dented: true } },
+          { id: 'vito', prop: 'cart_ices', cartX: 7.2, cartZ: -60, cartYaw: 0, open: true, umbrella: true, variant: 0, state: 'open', dress: { apron2: true } },
+        );
+        V.simulate(0.6);
+      });
+      await step(0.5);
+      await cam([12.6, 2.6, -35.4], [7.3, 1.2, -39.2], 44); fs.push(await snap(page)); fl.push('Whose Corner (before): one dented cart cut in two, two umbrellas');
+      await cam([10.4, 1.4, -39.0], [7.25, 0.7, -39.0], 40); fs.push(await snap(page)); fl.push('the two cut faces: bolted plywood plates, improvised legs, a salvaged wheel');
+      await cam([10.8, 4.6, -49.6], [7.0, 1.7, -52], 48); fs.push(await snap(page)); fl.push("Whose Corner (after, brothers): sewn umbrella 'DOMINICK & CYRUS'");
+      await cam([8.6, 1.3, -57.9], [7.2, 0.85, -59.6], 42); fs.push(await snap(page)); fl.push('Vito Again: a second apron on the handle');
+      // Four Pianos before: stake bed with a piano under a tarp, a frayed rope coiled on the tailgate
+      const deck = await page.evaluate(() => {
+        const V = window.__VEH;
+        V.setModel('stakebed', 0, { x: -30, z: 20, yaw: 0.5 }); V.player.setLights({ head: false });
+        V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(0.8);
+        const piano = V.street.spawnOnDeck('piano', V.player, { tarp: true }, 0.25);
+        const coil = V.street.spawnOnDeck('rope_coil', V.player, { frayed: true }, 1.0, 0.45);
+        V.simulate(1.0);
+        return { piano, coil };
+      });
+      await camRel(page, [-5.5, 4.2, 7.8], 44, 0.55); fs.push(await snap(page)); fl.push('Four Pianos (before): stake bed, piano under a lashed tarp, frayed rope on the tailgate');
+      // drive off with it: the load rides (friction + stake sides)
+      const ride = await page.evaluate((ids) => {
+        const V = window.__VEH, b = V.street.body(ids.piano), p0 = b.translation(), v0 = V.player.body.translation();
+        const rel0 = { x: p0.x - v0.x, z: p0.z - v0.z };
+        V.setAuto({ throttle: 0.5, brake: 0, steer: 0, handbrake: false }); V.simulate(4);
+        V.setAuto({ throttle: 0, brake: 0.6, steer: 0, handbrake: false }); V.simulate(3);
+        const p1 = b.translation(), v1 = V.player.body.translation();
+        const shift = Math.hypot(p1.x - v1.x - rel0.x, p1.z - v1.z - rel0.z);
+        V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true });
+        return { shiftOnDeck: +shift.toFixed(2), pianoY: +(p1.y - v1.y).toFixed(2) };
+      }, deck);
+      // the hoist: a piano on a block and tackle up a facade; the frayed rope snaps
+      const hz = await page.evaluate(() => {
+        const V = window.__VEH;
+        V.setModel('bancroft', 0, { x: -40, z: 60, yaw: 0 });
+        const top = V.addFacade(30, -70, 9, 12);
+        const id = V.street.spawn('piano', { x: top.x, z: top.z, yaw: 0 });
+        V.street.hoist(id, top, { x: top.x + 1.6, y: 0, z: top.z + 3 }, 9.5);
+        V.simulate(1.0);
+        for (let k = 0; k < 40; k++) { V.street.setHoistLength(id, 9.5 - k * 0.15); V.simulate(0.1); }
+        V.simulate(1.5);
+        return { id, top, y: +V.street.body(id).translation().y.toFixed(2) };
+      });
+      await cam([hz.top.x + 7.5, 3.2, hz.top.z + 9.5], [hz.top.x, hz.y + 0.5, hz.top.z], 46); fs.push(await snap(page)); fl.push(`Four Pianos: hoisted ${hz.y} m up the facade on a block and tackle`);
+      const fall = await page.evaluate((id) => {
+        const V = window.__VEH; const ev: string[] = [];
+        V.street.on('ropeSnapped', (e: any) => ev.push(`snapped at ${e.height.toFixed(1)} m`));
+        V.street.on('smashed', (e: any) => ev.push(`smashed at ${e.speed.toFixed(1)} m/s`));
+        V.street.on('landed', (e: any) => ev.push(`landed ${e.speed.toFixed(1)} m/s`));
+        V.street.snapRope(id); V.simulate(2.5);
+        return ev;
+      }, hz.id);
+      await cam([hz.top.x + 6.5, 2.4, hz.top.z + 7.5], [hz.top.x, 0.5, hz.top.z], 46); fs.push(await snap(page)); fl.push(`the frayed rope snaps: ${fall.join(', ')}`);
+      // Runaway Rack: a garment rack with a broken wheel lock, tied to a pole with string, on the hill
+      const rk = await page.evaluate(() => {
+        const V = window.__VEH, x = V.hill.x + 3.6, z = 24;
+        const y0 = V.addPole(x + 0.95, z, 3.4);
+        const id = V.street.spawn('garment_rack', { x, z, yaw: 0 }, { brokenLock: true, variant: 1 });
+        V.street.setLocked(id, false);
+        V.street.tie(id, { x: x + 0.95, y: y0 + 0.95, z }, 0.35);
+        V.simulate(1.5);
+        const p = V.street.body(id).translation();
+        return { id, x, z, y0, p: { x: p.x, y: p.y, z: p.z } };
+      });
+      await cam([rk.x + 4.5, rk.y0 + 2.2, rk.z - 4.5], [rk.x, rk.y0 + 0.9, rk.z], 42); fs.push(await snap(page)); fl.push('Runaway Rack (before): broken wheel lock, tied to a pole with string, on an 8% grade');
+      const run = await page.evaluate((rk) => {
+        const V = window.__VEH; let loose = 0;
+        V.street.on('loose', () => loose++);
+        V.street.cut(rk.id); V.simulate(4);
+        const p = V.street.body(rk.id).translation(), v = V.street.body(rk.id).linvel();
+        return { loose, dist: +Math.hypot(p.x - rk.p.x, p.z - rk.p.z).toFixed(1), speed: +Math.hypot(v.x, v.z).toFixed(1), p: { x: p.x, y: p.y, z: p.z } };
+      }, rk);
+      await cam([run.p.x + 5, run.p.y + 2.5, run.p.z + 5], [run.p.x, run.p.y + 0.8, run.p.z - 1], 46); fs.push(await snap(page)); fl.push(`string cut: it runs away downhill (${run.dist} m in 4 s, ${run.speed} m/s)`);
+      // Bulldog Scoop: bundles off the back of a moving truck at dawn
+      const bd = await page.evaluate(() => {
+        const V = window.__VEH; const landed: number[] = [];
+        V.street.on('landed', (e: any) => { if (e.kind === 'bundle') landed.push(+e.speed.toFixed(1)); });
+        V.setModel('walkin', 0, { x: 0, z: 60, yaw: Math.PI });
+        V.setAuto({ throttle: 0.6, brake: 0, steer: 0, handbrake: false }); V.simulate(3);
+        const ids = V.street.dropBundles(V.player, 3);
+        V.simulate(0.9);
+        return { ids, landed, v: +Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z).toFixed(1), p: V.street.body(ids[1]).translation() };
+      });
+      await cam([bd.p.x + 4.5, 2.2, bd.p.z + 3.5], [bd.p.x, 0.3, bd.p.z - 2.5], 50); fs.push(await snap(page)); fl.push(`Bulldog Scoop: wire-tied bundles thrown off a truck at ${(bd.v * 2.237).toFixed(0)} mph, landing ${bd.landed.join(', ')} m/s`);
+      report.foreshadow = { ride, hoistY: hz.y, fall, rack: run, bundles: bd.landed };
+      console.log('foreshadow', report.foreshadow);
+      await sheet(page, fs, 3, 520, 300, 'foreshadow.jpg', fl);
+    }
+
     // ------------------------------------------------------------------ coffee van vs the soft-serve truck (same chassis)
     if (only.has('coffee')) {
       await open(page, 'mode=drive&quality=high');

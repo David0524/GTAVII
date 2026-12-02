@@ -24,6 +24,7 @@ export type { TwoWheeler, TwoWheelerSave, CrashEvent } from './twowheel/TwoWheel
 export { BIKES } from './twowheel/bikes';
 import { TrafficRenderer } from './traffic';
 import { VendorProps } from './props/VendorProps';
+import { StreetProps } from './props/streetProps';
 import { resolve } from './registry';
 import type { TrafficInstance, VehicleClass } from '../shared/traffic';
 import { loadDecalFonts } from './gen/decals';
@@ -37,6 +38,8 @@ export type { TrafficInstance, VehicleClass } from '../shared/traffic';
 export { CLASS_MODELS } from './registry';
 export { MODELS } from './models';
 export { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS, type AssistSettings } from './assist';
+export { StreetProps, type StreetPropKind, type StreetPropOptions } from './props/streetProps';
+export { type VendorDressing } from './props/vendorModels';
 export { VendorProps, type VendorView, type CartHitEvent, type CartTippedEvent, type CartMovedEvent } from './props/VendorProps';
 export { VENDOR_SPECS, type VendorPropId } from './props/vendorModels';
 export { brandFor, type VendorBrand } from './props/brands';
@@ -58,6 +61,8 @@ export interface VehicleFactory {
   /** Visual-only instanced proxies for AI traffic far from the player (no physics body). */
   /** Street-vendor carts and stands as physics props (sync with sim.vendorViews). */
   createVendorProps(world: RAPIER.World, scene: THREE.Object3D): VendorProps;
+  /** Piano (tarp, block-and-tackle hoist), runaway garment rack, bulldog bundles, rope coil. */
+  createStreetProps(world: RAPIER.World, scene: THREE.Object3D): StreetProps;
   createTrafficRenderer(maxInstances: number): {
     /** lit: the CarLightPool after assign(), so cars holding a real light skip their ground pools. */
     setInstances(list: readonly TrafficInstance[], camera?: THREE.Vector3, lit?: { litHead: Set<string>; litRear: Set<string> }): void;
@@ -92,6 +97,7 @@ export function createVehicleFactory(opts: { quality: Quality }): VehicleFactory
       return new Vehicle(world, scene, getAsset(spec, v), v, { x: save.pose.x, y: save.pose.y, z: save.pose.z, yaw: 0 }, q, { save });
     },
     createVendorProps(world, scene) { return new VendorProps(world, scene, q); },
+    createStreetProps(world, scene) { return new StreetProps(world, scene, q); },
     createTrafficRenderer(max) { return new TrafficRenderer(max, q); },
     spawnBike(world, scene, modelId, pose, variant = 0) {
       const spec = BIKE_BY_ID.get(modelId);
