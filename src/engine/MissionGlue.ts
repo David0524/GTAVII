@@ -15,8 +15,8 @@ import { heightAt } from '../shared/terrain';
 import { stealthFromObjective, interiorWatcher, type WatcherSpec } from '../gameplay/stealth/stealth';
 
 const missionFiles = import.meta.glob('/content/missions/*.json', { eager: true, import: 'default' }) as Record<string, MissionDef>;
-// side pieces (content/side): mission-shaped. Loaded once narrative gives them a `start` block (their `where` is
-// prose like "Newsstands across the core", not a place); side_content.json is an index
+// side pieces (content/side): mission-shaped with a `start` block (narrative 58feb7ca); `start.type: 'system'` pieces
+// are begun by gameplay's activities, not here; side_content.json is an index
 const sideFiles = import.meta.glob(['/content/side/*.json', '!/content/side/side_content.json'], { eager: true, import: 'default' }) as Record<string, MissionDef>;
 const placesFile = import.meta.glob('/content/places.json', { eager: true, import: 'default' }) as Record<string, { places: PlaceRec[] }>;
 const interiorsFile = import.meta.glob('/content/interiors.json', { eager: true, import: 'default' }) as Record<string, { interiors: { id: string; address: string; kind?: string }[] }>;
@@ -48,7 +48,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
   const places = (Object.values(placesFile)[0]?.places ?? []);
   const placeRecs = new Map(places.map((p) => [p.id, p]));
   const P = new Places(d.streets, placeRecs, new Map(d.heroes.map((h) => [h.id, h])));
-  const missions = new Map([...Object.values(missionFiles), ...Object.values(sideFiles).filter((m) => m?.id && Array.isArray(m.objectives) && m.start)].map((m) => [m.id, m]));
+  const missions = new Map([...Object.values(missionFiles), ...Object.values(sideFiles).filter((m) => m?.id && Array.isArray(m.objectives) && m.start && (m.start.type as string) !== 'system')].map((m) => [m.id, m]));
   const interiors = Object.values(interiorsFile)[0]?.interiors ?? [];
   const host: MissionHost = {
     player: d.player, clock: d.clock, state: d.state,
