@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-02T17:10:22.728Z",
+  "date": "2026-12-02T17:17:55.375Z",
   "note": "Headless Chromium; WebGL2 via SwiftShader (software). CPU/physics timings meaningful, frame times are not.",
   "crash30mph": {
     "impacts": [
@@ -243,20 +243,30 @@
     }
   },
   "triangles": {
-    "bancroft": {
-      "lod0": 10018,
-      "lod1": 1888,
-      "lod2": 72
-    },
-    "bancroft_patrol": {
-      "lod0": 9486,
-      "lod1": 1928,
-      "lod2": 72
-    },
     "bancroft_cab": {
-      "lod0": 9250,
+      "lod0": 13094,
       "lod1": 1832,
       "lod2": 72
+    },
+    "fareway": {
+      "lod0": 12718,
+      "lod1": 1688,
+      "lod2": 72
+    },
+    "b60": {
+      "lod0": 10044,
+      "lod1": 1922,
+      "lod2": 84
+    },
+    "walkin": {
+      "lod0": 6350,
+      "lod1": 1596,
+      "lod2": 72
+    },
+    "tanker": {
+      "lod0": 10300,
+      "lod1": 1994,
+      "lod2": 84
     }
   },
   "systems": {

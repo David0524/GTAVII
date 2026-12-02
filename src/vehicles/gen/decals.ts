@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
 import { rng } from './builder';
+import { brandName, FLEET_LIVERIES, TANKER_LIVERIES } from '../brands';
 
 /**
  * Period lettering painted on as canvas textures. All text is generic or invented: no real
@@ -24,7 +25,6 @@ const GOTHIC = '"League Gothic", "Arial Narrow", Impact, sans-serif';
 const MONO = '"Courier Prime", "Courier New", monospace';
 const GROT = 'Archivo, Helvetica, Arial, sans-serif';
 
-const BUSINESSES = ['DIMARCO BAKERY', 'SUNRISE LINEN SUPPLY', 'KOVAC BROS. MOVERS', 'GARMENT CENTER DELIVERY', 'HUDSON RIVER PRODUCE', 'ESPOSITO & SON PLUMBING', 'MIDTOWN OFFICE FURNITURE', 'TEN-O-ONE DAIRY'];
 const ROUTES = ['34  CROSSTOWN', '42  CROSSTOWN', '6  AVENUE  UPTOWN', '7  AVENUE  DOWNTOWN', '23  CROSSTOWN', 'NOT IN SERVICE'];
 
 function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -164,17 +164,105 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       g.fillStyle = '#6a6a64'; g.fillRect(0, H - 22, W, 22);
       return { c, emissive: true };
     }
+    case 'knight': {
+      // Checkmate Cab (brands.json art note): a single black chess-knight roundel on the door, no checkerboard
+      const c = canvas(256, 256), g = c.getContext('2d')!;
+      g.fillStyle = '#141210'; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#e8c23a'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 104, 0, Math.PI * 2); g.stroke();
+      knight(g, 128, 120, 1.0, '#e8c23a');
+      g.fillStyle = '#e8c23a'; g.font = `30px ${GOTHIC}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('CHECKMATE', 128, 206);
+      return { c, emissive: false };
+    }
+    case 'tanker': {
+      const id = TANKER_LIVERIES[Math.floor(r() * TANKER_LIVERIES.length)];
+      const c = canvas(1024, 256), g = c.getContext('2d')!;
+      if (id === 'brand.moribund') {
+        // blue and red; a tired horse in place of a flying one
+        g.fillStyle = '#1d3f8a'; g.font = `900 120px ${GROT}`; g.textBaseline = 'middle'; g.textAlign = 'left';
+        g.fillText(brandName(id).split(' ')[0].toUpperCase(), 250, 110, 740);
+        g.fillStyle = '#c4261e'; g.fillRect(250, 186, 700, 14);
+        tiredHorse(g, 120, 128, 1.0);
+      } else {
+        // oval sign, fresh type
+        g.fillStyle = '#f4f0e6'; g.strokeStyle = '#1d3f8a'; g.lineWidth = 12;
+        g.beginPath(); g.ellipse(512, 128, 330, 110, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#c4261e'; g.font = `italic 900 140px ${GROT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(brandName(id).replace(' Gas', '').toUpperCase(), 512, 132, 560);
+      }
+      return { c, emissive: false };
+    }
     case 'fleet':
     default: {
       const c = canvas(1024, 256), g = c.getContext('2d')!;
-      const name = BUSINESSES[Math.floor(r() * BUSINESSES.length)];
-      g.fillStyle = ['#7a1d16', '#1d2c4a', '#2a3d22', '#5a3a1a'][Math.floor(r() * 4)];
-      g.font = `italic 800 96px ${GROT}`; g.textBaseline = 'middle'; g.textAlign = 'center';
-      g.fillText(name, 512, 100, 980);
-      g.font = `600 40px ${GROT}`; g.fillText('NEW YORK, N.Y.  •  CHelsea 3-' + (4000 + Math.floor(r() * 5999)), 512, 200, 900);
+      const id = FLEET_LIVERIES[Math.floor(r() * FLEET_LIVERIES.length)];
+      fleetLivery(g, id, r);
       return { c, emissive: false };
     }
   }
+}
+
+/** A chess knight (horse-head piece) silhouette, original drawing. */
+function knight(g: CanvasRenderingContext2D, x: number, y: number, s: number, col: string) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = col;
+  g.beginPath();
+  g.moveTo(-38, 62); g.lineTo(42, 62); g.lineTo(36, 44); g.lineTo(26, 40);   // base
+  g.bezierCurveTo(30, 10, 34, -18, 20, -40);                                    // back of the neck
+  g.lineTo(12, -62); g.lineTo(4, -46);                                          // ear
+  g.bezierCurveTo(-14, -50, -36, -30, -44, -8);                                 // forehead to muzzle
+  g.lineTo(-40, 4); g.bezierCurveTo(-30, 8, -20, 2, -10, -2);                   // muzzle and jaw
+  g.bezierCurveTo(-18, 14, -26, 26, -24, 40); g.lineTo(-34, 44);                // chest
+  g.closePath(); g.fill();
+  g.fillStyle = '#141210'; g.beginPath(); g.arc(4, -24, 5, 0, Math.PI * 2); g.fill(); // eye
+  g.restore();
+}
+/** Moribund's tired horse: a drooping, wingless nag (original drawing). */
+function tiredHorse(g: CanvasRenderingContext2D, x: number, y: number, s: number) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#c4261e';
+  g.beginPath();
+  g.ellipse(0, 10, 70, 30, 0, 0, Math.PI * 2); g.fill();                       // body
+  g.beginPath(); g.moveTo(55, 0); g.quadraticCurveTo(85, 10, 95, 55); g.lineTo(80, 62); g.quadraticCurveTo(70, 30, 48, 18); g.fill(); // drooping neck and head
+  for (const lx of [-50, -30, 30, 48]) g.fillRect(lx, 30, 9, 52);              // legs
+  g.beginPath(); g.moveTo(-68, 0); g.quadraticCurveTo(-90, 20, -84, 60); g.lineTo(-78, 58); g.quadraticCurveTo(-80, 24, -62, 10); g.fill(); // tail
+  g.restore();
+}
+/** Fleet livery lettering per brand (brands.json names; art notes as listed there). */
+function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
+  const name = brandName(id);
+  const phone = 'NEW YORK, N.Y.  •  CHelsea 3-' + (4000 + Math.floor(r() * 5999));
+  g.textBaseline = 'middle'; g.textAlign = 'center';
+  if (id === 'brand.mercys') {
+    // red slab-serif caps and a red eight-point starburst sale tag
+    g.fillStyle = '#b8161e';
+    g.beginPath(); for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, rr = k % 2 ? 42 : 80; g.lineTo(140 + Math.cos(a) * rr, 120 + Math.sin(a) * rr); } g.closePath(); g.fill();
+    g.font = `900 120px Rockwell, "Courier New", serif`; g.fillText(name.toUpperCase(), 590, 110, 760);
+    g.font = `600 36px ${GROT}`; g.fillText('HERALD SQUARE  •  DELIVERY', 590, 205, 760);
+    return;
+  }
+  if (id === 'brand.confused_edison') {
+    // blue-and-white utility type; a lightbulb with a question mark in it
+    g.fillStyle = '#1d4f9a';
+    g.beginPath(); g.arc(130, 105, 62, 0, Math.PI * 2); g.fill(); g.fillRect(104, 160, 52, 40);
+    g.fillStyle = '#f4f0e6'; g.font = `900 90px ${GROT}`; g.fillText('?', 130, 108);
+    g.fillStyle = '#1d4f9a'; g.font = `800 92px ${GROT}`; g.fillText(name.toUpperCase(), 600, 105, 760);
+    g.font = `600 36px ${GROT}`; g.fillText('GAS  •  ELECTRIC  •  STEAM', 600, 200, 760);
+    return;
+  }
+  if (id === 'brand.daily_ticker') {
+    g.fillStyle = '#121212'; g.font = `900 110px "Old English Text MT", Georgia, serif`; g.fillText(name, 512, 100, 960);
+    g.fillStyle = '#b8161e'; g.fillRect(80, 172, 864, 8);
+    g.fillStyle = '#121212'; g.font = `600 36px ${GROT}`; g.fillText('ALL THE NEWS THAT FITS, AND SOME THAT DOESN\u2019T', 512, 212, 900);
+    return;
+  }
+  if (id === 'brand.cola_coma' || id === 'brand.shafter') {
+    g.fillStyle = id === 'brand.cola_coma' ? '#b8161e' : '#1d2c4a';
+    g.font = `italic 900 128px Georgia, serif`; g.fillText(name, 512, 108, 960);
+    g.font = `600 36px ${GROT}`; g.fillText(id === 'brand.cola_coma' ? 'ICE COLD  •  DRINK IT DAILY' : 'THE ONE BEER TO HAVE WHEN YOU\u2019RE HAVING MORE THAN ONE... OF THEM', 512, 206, 940);
+    return;
+  }
+  g.fillStyle = ['#7a1d16', '#1d2c4a', '#2a3d22', '#5a3a1a'][Math.floor(r() * 4)];
+  g.font = `italic 800 92px ${GROT}`; g.fillText(name.toUpperCase(), 512, 100, 980);
+  g.font = `600 40px ${GROT}`; g.fillText(phone, 512, 200, 900);
 }
 
 /** Build the decal meshes for a vehicle. `seed` picks the lettering (unit numbers, routes). */

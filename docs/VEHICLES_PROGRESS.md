@@ -538,6 +538,20 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
     | scoop | 15.6 | 19.7 s @ 64 mph | 50.4 | 0.7 | 7.1 |
     | van_coffee | 13.5 | 19 s @ 67 mph | 52.6 | 0.72 | 7.1 |
     | stakebed | 11.9 | 18.6 s @ 70 mph | 50.8 | 0.72 | 5.1 |
+- **Re-badge from brands.json** (`src/vehicles/brands.ts` reads `content/brands.json`, with a fallback copy of the entries we use):
+  - **Cabs:** Checkmate Cab. A black chess-knight roundel (original drawing) on both front doors and no checkerboard
+    band. The Fareway is now the Checkmate Gambit.
+  - **Makers:** trucks and the bus are badged Ostrander.
+  - **Fleet liveries** are drawn only from brands.json:
+    - With bespoke art: Mercy's (red slab caps and an eight-point starburst), Confused Edison (a blue lightbulb with
+      a question mark), The Daily Ticker, Cola-Coma and Shafter Beer.
+    - With generic lettering: Seventh Avenue Carriers' Association, Moretti & Sons, Zissis Cold Storage, Kaplowitz
+      Hangers, Pinsky Bros., Dorfman Dye Works, Komodo Color and Western Reunion.
+    - Taglines are original.
+  - **New gas tanker** `tanker` (proposed class `tanker`): an elliptical barrel with domed heads, catwalk, rails,
+    manhole lids, ladder and hose boxes. Moribund Oil (a tired, wingless horse) or Ex-Oh Gas (oval sign) by seed.
+  - **Still outside brands.json:** the Calder motorcycles and Wexford bicycles. Narrative has been asked to register
+    names for them.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

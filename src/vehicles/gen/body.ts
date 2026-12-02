@@ -4,7 +4,7 @@ import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
 /** Where decals (canvas textures) go; created by decals.ts. */
 export interface DecalAnchor {
-  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee';
+  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker';
   pos: V3; normal: V3; w: number; h: number;
 }
 export interface WheelMount { x: number; y: number; z: number; front: boolean; side: 1 | -1; dual: boolean; r: number }
@@ -327,7 +327,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       b.box('indicator', sx * (centers[0] + 0.02), m.bumper.y + m.bumper.h + 0.05, faceZ(0, m.bumper.y + 0.1) - 0.015, 0.16, 0.05, 0.02);
     }
   }
-  const bodies = (m.cargo ?? []).filter((c) => c.kind === 'box' || c.kind === 'packer' || c.kind === 'flatbed');
+  const bodies = (m.cargo ?? []).filter((c) => c.kind === 'box' || c.kind === 'packer' || c.kind === 'flatbed' || c.kind === 'tank');
   const lastCargo = bodies.length ? bodies[bodies.length - 1] : null;
   // LOD0 bumpers are their own meshes, so they can sag and come off; LOD1 keeps them in the body
   const bumpFB = lod === 0 ? new GeoBuilder() : b, bumpRB = lod === 0 ? new GeoBuilder() : b;
@@ -576,6 +576,9 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const sFare = lerp(gh.sA0, gh.sC0, 0.7); // middle of the rear door
     for (const sx of [1, -1]) decals.push({ kind: 'fare', pos: [sx * (sideX(sFare, 0.62) + 0.008), 0.62, Z(sFare)], normal: [sx, 0, 0], w: 0.42, h: 0.21 });
     for (const sx of [1, -1]) decals.push({ kind: 'unit', pos: [sx * (sideX(1.4, 0.68) + 0.008), 0.68, Z(1.4)], normal: [sx, 0, 0], w: 0.34, h: 0.11 });
+    // Checkmate Cab knight roundel on each front door
+    const sDoor = gh.sA1 + 0.5;
+    for (const sx of [1, -1]) decals.push({ kind: 'knight', pos: [sx * (sideX(sDoor, 0.6) + 0.009), 0.6, Z(sDoor)], normal: [sx, 0, 0], w: 0.36, h: 0.36 });
   }
   if (m.cls === 'police') {
     for (const sx of [1, -1]) decals.push({ kind: 'police', pos: [sx * (sideX(2.6, 0.6) + 0.008), 0.6, Z(2.6)], normal: [sx, 0, 0], w: 0.82, h: 0.2 });
@@ -587,7 +590,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   }
   if (m.cls === 'garbage' || m.cls === 'boxtruck') {
     const c = m.cargo?.[0];
-    if (c && c.kind !== 'flatbed') for (const sx of [1, -1]) decals.push({ kind: m.cls === 'garbage' ? 'operator' : 'fleet', pos: [sx * (c.hw + 0.01), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2 - (m.cls === 'garbage' ? 0.6 : 0))], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: 0.5 });
+    if (c && c.kind === 'tank') for (const sx of [1, -1]) decals.push({ kind: 'tanker', pos: [sx * (c.hw + 0.012), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2)], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: (c.s1 - c.s0) * 0.15 });
+    if (c && c.kind !== 'flatbed' && c.kind !== 'tank') for (const sx of [1, -1]) decals.push({ kind: m.cls === 'garbage' ? 'operator' : 'fleet', pos: [sx * (c.hw + 0.01), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2 - (m.cls === 'garbage' ? 0.6 : 0))], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: 0.5 });
   }
   if (m.cls === 'stepvan') for (const sx of [1, -1]) decals.push({ kind: 'fleet', pos: [sx * (halfW(3.6) + 0.006), 1.75, Z(3.6)], normal: [sx, 0, 0], w: 2.6, h: 0.55 });
 
@@ -1022,6 +1026,28 @@ function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1
   }
   if (c.kind === 'turntable') {
     b.add(c.slot, new THREE.CylinderGeometry(c.hw, c.hw * 1.05, c.y1 - c.y0, lod === 0 ? 16 : 8), new THREE.Matrix4().makeTranslation(0, (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2)));
+    return;
+  }
+  if (c.kind === 'tank') {
+    // gasoline tank: an elliptical barrel with domed heads, a catwalk and rail on top, a rear ladder and hose box
+    const ry = (c.y1 - c.y0) / 2, yc = (c.y0 + c.y1) / 2, n = lod === 0 ? 24 : 10;
+    const ring = (s: number, k: number): V3[] => { const o: V3[] = []; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; o.push([Math.cos(a) * c.hw * k, yc + Math.sin(a) * ry * k, Z(s)]); } return o; };
+    const rows: V3[][] = [];
+    const dome = lod === 0 ? [0.55, 0.82, 0.95, 1] : [0.7, 1];
+    dome.forEach((k, i) => rows.push(ring(c.s0 + 0.28 * (i / (dome.length - 1)), k)));
+    [...dome].reverse().forEach((k, i) => rows.push(ring(c.s1 - 0.28 * (1 - i / (dome.length - 1)), k)));
+    b.grid(rows, c.slot, { closeJ: true, inside: [0, yc, Z((c.s0 + c.s1) / 2)] });
+    b.cap(rows[0], c.slot, [0, 0, -1]); b.cap(rows[rows.length - 1], c.slot, [0, 0, 1]);
+    if (c.band) for (const sx of [-1, 1]) b.box(c.band[2], sx * (c.hw + 0.004), yc - ry * 0.55, Z((c.s0 + c.s1) / 2), 0.012, 0.12, c.s1 - c.s0 - 0.5);
+    b.box('trim', 0, c.y1 + 0.03, Z((c.s0 + c.s1) / 2), 0.5, 0.04, c.s1 - c.s0 - 0.6); // catwalk
+    if (lod === 0) {
+      for (let k = 0; k < 4; k++) b.add('chrome', new THREE.CylinderGeometry(0.16, 0.16, 0.06, 12), new THREE.Matrix4().makeTranslation(0, c.y1 + 0.06, Z(lerp(c.s0 + 0.7, c.s1 - 0.7, k / 3)))); // manhole lids
+      for (const sx of [-1, 1]) b.box('chrome', sx * 0.3, c.y1 + 0.28, Z((c.s0 + c.s1) / 2), 0.03, 0.03, c.s1 - c.s0 - 0.8); // rails
+      for (let k = 0; k < 5; k++) b.box('chrome', 0.5, c.y0 + 0.2 + k * 0.32, Z(c.s1) + 0.06, 0.4, 0.03, 0.03); // rear ladder rungs
+      for (const sx of [-1, 1]) b.box('trim', sx * (c.hw - 0.15), c.y0 - 0.2, Z(lerp(c.s0, c.s1, 0.55)), 0.4, 0.35, 1.6); // hose boxes
+    }
+    // saddle cradles down to the frame
+    for (const s of [c.s0 + 0.6, (c.s0 + c.s1) / 2, c.s1 - 0.6]) b.box('trim', 0, c.y0 + 0.05, Z(s), c.hw * 1.4, 0.18, 0.18);
     return;
   }
   if (c.kind === 'flatbed') {

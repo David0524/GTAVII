@@ -11,7 +11,7 @@ export const HANDLING_CLASS: Record<string, HandlingClass> = {
   bancroft_cab: 'fleetSedan', fareway: 'fleetSedan',
   bancroft_patrol: 'policePackage',
   ferris: 'compact',
-  walkin: 'van', courier: 'van', medic: 'van', scoop: 'van', van_coffee: 'van', b60: 'van', stakebed: 'van',
+  walkin: 'van', courier: 'van', medic: 'van', scoop: 'van', van_coffee: 'van', b60: 'van', stakebed: 'van', tanker: 'heavy',
   ct40: 'heavy', b80: 'heavy', pumper: 'heavy', ladder: 'heavy',
 };
 export interface ClassTarget { skidpad: [number, number]; roll: [number, number]; zeroTo60: [number, number] | null; stop60: [number, number]; dive: [number, number]; feel: string }

@@ -143,7 +143,7 @@ const homestead: ModelSpec = {
 };
 
 const fareway: ModelSpec = {
-  id: 'fareway', cls: 'taxi', displayName: 'Garrity Fareway Cab',
+  id: 'fareway', cls: 'taxi', displayName: 'Checkmate Gambit Cab',
   L: 5.28, W: 1.98, sF: 0.98, wheelbase: 2.98, wheelR: 0.35, tireW: 0.205, track: 1.6,
   sillY: 0.31, beltY: 0.86,
   top: [[0, 0.7], [0.06, 0.75], [1.82, 0.83], [1.9, 0.86], [4.12, 0.86], [4.2, 0.87], [5.15, 0.86], [5.28, 0.8]],
@@ -173,7 +173,7 @@ function busBands(): GreenhouseSpec['bands'] {
   return out;
 }
 const ct40: ModelSpec = {
-  id: 'ct40', cls: 'bus', displayName: 'Corrigan CT-40 Transit Coach',
+  id: 'ct40', cls: 'bus', displayName: 'Ostrander CT-40 Transit Coach',
   L: 12.2, W: 2.59, sF: 2.2, wheelbase: 7.2, wheelR: 0.5, tireW: 0.28, track: 2.06, trackR: 1.84, dualRear: true,
   sillY: 0.42, beltY: 1.32,
   top: [[0, 1.32], [12.2, 1.32]],
@@ -204,7 +204,7 @@ const truckGh = (sA0: number, sC0: number, roofY: number): GreenhouseSpec => ({
   bands: [{ u: 0, k: 'pillar' }, { u: 0.05, k: 'glass' }, { u: 0.68, k: 'pillar' }], winV: [0.05, 0.9], backlight: 'twoWindows', splitWindshield: true, drip: true,
 });
 const b60: ModelSpec = {
-  id: 'b60', cls: 'boxtruck', displayName: 'Halloran B-60 Van Body Truck',
+  id: 'b60', cls: 'boxtruck', displayName: 'Ostrander B-60 Van Body Truck',
   L: 3.05, W: 2.15, sF: 1.05, wheelbase: 4.9, wheelR: 0.5, tireW: 0.25, track: 1.85, trackR: 1.75, dualRear: true,
   sillY: 0.72, beltY: 1.62,
   top: [[0, 1.3], [0.05, 1.38], [1.45, 1.48], [1.56, 1.62], [3.05, 1.62]],
@@ -231,7 +231,7 @@ const b60: ModelSpec = {
 /** Stake-bed truck: the B-60 chassis with a plank flatbed and stake sides (movers, produce, the piano men). */
 const stakebed: ModelSpec = {
   ...b60,
-  id: 'stakebed', displayName: 'Halloran B-60 Stake Bed',
+  id: 'stakebed', displayName: 'Ostrander B-60 Stake Bed',
   cargo: [{ kind: 'flatbed', s0: 3.15, s1: 8.7, y0: 0.98, y1: 1.18, hw: 1.2, slot: 'trim' }],
   frameRails: { s0: 2.6, s1: 8.6, y: 0.92 },
   palette: [C.forest, C.navy, C.truckRed, C.harvest, C.sgWhite],
@@ -239,7 +239,7 @@ const stakebed: ModelSpec = {
 };
 
 const walkin: ModelSpec = {
-  id: 'walkin', cls: 'stepvan', displayName: 'Halloran Walk-In 10 Step Van',
+  id: 'walkin', cls: 'stepvan', displayName: 'Ostrander Walk-In 10 Step Van',
   L: 6.3, W: 2.25, sF: 0.8, wheelbase: 3.9, wheelR: 0.42, tireW: 0.23, track: 1.82,
   sillY: 0.55, beltY: 1.25,
   top: [[0, 1.0], [0.05, 1.08], [0.55, 1.18], [0.62, 1.25], [6.3, 1.25]],
@@ -261,7 +261,7 @@ const walkin: ModelSpec = {
 };
 
 const b80: ModelSpec = {
-  ...b60, id: 'b80', cls: 'garbage', displayName: 'Halloran B-80 Rear-Loader Refuse Truck',
+  ...b60, id: 'b80', cls: 'garbage', displayName: 'Ostrander B-80 Rear-Loader Refuse Truck',
   wheelR: 0.52, wheelbase: 4.6,
   cargo: [{ kind: 'packer', s0: 3.15, s1: 9.0, y0: 1.18, y1: 3.25, hw: 1.24, slot: 'paint2', ribs: 7 }],
   frameRails: { s0: 2.6, s1: 8.6, y: 0.95 },
@@ -274,7 +274,7 @@ const b80: ModelSpec = {
 const FIRE_RED = 0xa8221a, CAB_WHITE = 0xe8e4d8;
 
 const medic: ModelSpec = {
-  id: 'medic', cls: 'ambulance', displayName: 'Halloran Medic 3 Modular Ambulance',
+  id: 'medic', cls: 'ambulance', displayName: 'Ostrander Medic 3 Modular Ambulance',
   L: 2.55, W: 2.0, sF: 0.75, wheelbase: 3.4, wheelR: 0.4, tireW: 0.22, track: 1.7, trackR: 1.65, dualRear: true,
   sillY: 0.5, beltY: 1.15,
   top: [[0, 0.95], [0.06, 1.02], [0.62, 1.1], [0.7, 1.15], [2.55, 1.15]],
@@ -315,7 +315,7 @@ const fireFront: Pick<ModelSpec, 'grille' | 'headlamps' | 'taillamps' | 'bumper'
   palette: [FIRE_RED, 0x9e1f18], paint2: 0xd8d6cf, roofColor: CAB_WHITE, metallicChance: 0, vinylChance: 0,
 };
 const pumper: ModelSpec = {
-  id: 'pumper', cls: 'fire', displayName: 'Halloran Cab-Forward Pumper',
+  id: 'pumper', cls: 'fire', displayName: 'Ostrander Cab-Forward Pumper',
   ...fireCab(5.0), ...fireFront,
   cargo: [
     { kind: 'box', s0: 3.05, s1: 8.6, y0: 0.95, y1: 2.35, hw: 1.22, slot: 'paint', ribs: 6, ribSlot: 'chrome', band: [1.0, 1.08, 'chrome'] },
@@ -326,7 +326,7 @@ const pumper: ModelSpec = {
   physics: truckPhysics({ mass: 13500, comY: 1.25, frontWeight: 0.38, torque: 1250, peakRpm: 1800, redline: 2800, gears: [4.5, 2.6, 1.55, 1.0], finalDrive: 4.9, cdA: 7, brakeForce: 0.55, maxSteer: 0.6 }),
 };
 const ladder: ModelSpec = {
-  id: 'ladder', cls: 'ladder', displayName: 'Halloran Rear-Mount Aerial Ladder',
+  id: 'ladder', cls: 'ladder', displayName: 'Ostrander Rear-Mount Aerial Ladder',
   ...fireCab(5.8), ...fireFront,
   cargo: [
     { kind: 'box', s0: 3.05, s1: 10.0, y0: 0.95, y1: 1.85, hw: 1.22, slot: 'paint', ribs: 8, ribSlot: 'chrome', band: [1.0, 1.08, 'chrome'] },
@@ -339,7 +339,7 @@ const ladder: ModelSpec = {
 };
 
 const courier: ModelSpec = {
-  id: 'courier', cls: 'mail', displayName: 'Halloran Courier Right-Hand-Drive Mail Van',
+  id: 'courier', cls: 'mail', displayName: 'Ostrander Courier Right-Hand-Drive Mail Van',
   L: 4.4, W: 1.85, sF: 0.65, wheelbase: 2.8, wheelR: 0.36, tireW: 0.2, track: 1.55,
   sillY: 0.45, beltY: 1.05,
   top: [[0, 0.88], [0.05, 0.95], [0.45, 1.02], [0.5, 1.05], [4.4, 1.05]],
@@ -360,7 +360,7 @@ const courier: ModelSpec = {
 };
 
 const scoop: ModelSpec = {
-  id: 'scoop', cls: 'icecream', displayName: 'Halloran Walk-In Soft-Serve Truck',
+  id: 'scoop', cls: 'icecream', displayName: 'Ostrander Walk-In Soft-Serve Truck',
   L: 2.2, W: 2.0, sF: 0.75, wheelbase: 3.3, wheelR: 0.4, tireW: 0.22, track: 1.7,
   sillY: 0.5, beltY: 1.15,
   top: [[0, 0.95], [0.05, 1.02], [0.55, 1.1], [0.62, 1.15], [2.2, 1.15]],
@@ -381,10 +381,19 @@ const scoop: ModelSpec = {
   physics: truckPhysics({ mass: 3600, comY: 1.0, frontWeight: 0.45, torque: 420, peakRpm: 2200, redline: 3800, gears: [2.5, 1.5, 1.0], finalDrive: 4.1, reverseRatio: 2.2, cdA: 4.6, freqF: 1.35, freqR: 1.5, brakeForce: 0.7, steerRate: 1.7 }),
 };
 
+/** Gas tanker (Moribund Oil / Ex-Oh Gas liveries from brands.json): the B-60 chassis with an elliptical tank. */
+const tanker: ModelSpec = {
+  ...b60,
+  id: 'tanker', displayName: 'Ostrander B-60 Tank Truck',
+  cargo: [{ kind: 'tank', s0: 3.2, s1: 8.8, y0: 1.15, y1: 2.85, hw: 1.15, slot: 'paint2', band: [0, 0, 'paint'] }],
+  palette: [0xe8e4dc, 0xd8d4cc], paint2: 0xe6e2da,
+  physics: truckPhysics({ mass: 9800, comY: 1.35 }),
+};
+
 /** Coffee van: a shorter walk-in on the same chassis, serving hatch on the kerb side. Livery is Narrative's Sunrise Coffee & Roll. */
 const vanCoffee: ModelSpec = {
   ...scoop,
-  id: 'van_coffee', displayName: 'Halloran Walk-In Coffee Van',
+  id: 'van_coffee', displayName: 'Ostrander Walk-In Coffee Van',
   wheelbase: 3.0,
   cargo: [{ kind: 'box', s0: 2.22, s1: 5.3, y0: 0.8, y1: 2.5, hw: 1.04, slot: 'paint', band: [1.0, 1.14, 'paint2'] }],
   extras: ['cupSign', 'serviceWindow', 'mirrorsBoth'],
@@ -393,5 +402,5 @@ const vanCoffee: ModelSpec = {
   physics: truckPhysics({ mass: 3200, comY: 1.0, frontWeight: 0.47, torque: 420, peakRpm: 2200, redline: 3800, gears: [2.5, 1.5, 1.0], finalDrive: 4.1, reverseRatio: 2.2, cdA: 4.4, freqF: 1.35, freqR: 1.5, brakeForce: 0.72, steerRate: 1.75 }),
 };
 
-export const MODELS: readonly ModelSpec[] = [bancroft, police, bancroftCab, tiverton, ferris, homestead, fareway, ct40, b60, walkin, b80, medic, pumper, ladder, courier, scoop, vanCoffee, stakebed];
+export const MODELS: readonly ModelSpec[] = [bancroft, police, bancroftCab, tiverton, ferris, homestead, fareway, ct40, b60, walkin, b80, medic, pumper, ladder, courier, scoop, vanCoffee, stakebed, tanker];
 export const MODEL_BY_ID = new Map(MODELS.map((m) => [m.id, m]));

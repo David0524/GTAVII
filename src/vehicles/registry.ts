@@ -37,6 +37,8 @@ export const PROPOSED_CLASS_MODELS: Record<string, [string, number][]> = {
   van_coffee: [['van_coffee', 1]],
   /** Flatbed / stake-bed (Four Pianos foreshadow: piano under a tarp on W 35th St). */
   flatbed: [['stakebed', 1]],
+  /** Gas tanker (Moribund Oil / Ex-Oh Gas). */
+  tanker: [['tanker', 1]],
 };
 
 export function resolve(vclass: VehicleClass | keyof typeof PROPOSED_CLASS_MODELS, variant: number): { modelId: string; paint: string } {
