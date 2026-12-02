@@ -21,9 +21,9 @@ export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
     if (!outer && o.bottom.kind === 'trousers' && ['dressShirt', 'knitPolo', 'tee', 'printShirt', 'workShirt'].includes(o.top.kind)) return { id: 'mh_teddy_shirtsleeves', keep: [], style: flare };
     return null;
   }
-  if (outer === 'trench' || outer === 'raincoat' || outer === 'overcoat') return o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans' ? { id: 'mh_delphine_coat', keep: [2], style: { ...flare, legEase: 0.035 } } : null;
+  if (outer === 'trench' || outer === 'raincoat' || outer === 'overcoat') return o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans' ? { id: 'mh_delphine_coat', keep: [2], style: { ...flare, legEase: 0.035, skirt: 1 } } : null;
   if (outer === 'suitJacket' && o.bottom.kind === 'trousers') return { id: 'mh_delphine_suit', keep: [], style: { flare: 0.04, lapel: 1.6, vDepth: 0.03 } };
-  if (!outer && o.dress) return { id: 'mh_delphine_dress', keep: [], style: {} };
+  if (!outer && o.dress) return { id: 'mh_delphine_dress', keep: [], style: { skirt: 1 } };
   return null;
 }
 

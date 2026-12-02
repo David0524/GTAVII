@@ -8,6 +8,7 @@ import * as THREE from 'three/webgpu';
 import type { BodyModel } from './body/BodyModel';
 import { generateAppearance, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
+import { SkirtBones } from './anim/SkirtBones';
 import { outfitSlotColour } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
@@ -60,6 +61,8 @@ export class Character {
   private asm!: Assembled;
   private bones!: THREE.Bone[];
   private skeleton!: THREE.Skeleton;
+  /** loose cloth below the hips on spring bones (dress and coat skirts; anim/SkirtBones.ts) */
+  skirt: SkirtBones | null = null;
   garmentFit: { ms: number; pushed: number; maxPush: number } | null = null;
   private meshes: THREE.SkinnedMesh[] = [];
   private restPelvis!: [number, number, number];
@@ -155,8 +158,10 @@ export class Character {
     // modelled garments (build/rbGarment.ts): fitted to this body, a textured draw of their own
     const ga = this.garmentAsset();
     if (ga && this.asm.fitBody) {
-      const fb = this.asm.fitBody, fit = fitGarment(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, (this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {});
-      this.meshes.push(garmentMesh(ga, fit, this.asm.lift, skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit)));
+      const fb = this.asm.fitBody, fit = fitGarment(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, { ...((this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {}), ...(this.desc.overrides?.noSkirt ? { skirt: 0 } : {}) });
+      this.skirt?.skeleton.dispose(); this.skirt = null;
+      if (fit.skin) { const pj = JI.pelvis * 3; this.skirt = new SkirtBones(bones, skeleton, [fit.skin.pivot[0] - fb.joints[pj], fit.skin.pivot[1] - fb.joints[pj + 1], fit.skin.pivot[2] - fb.joints[pj + 2]], fit.skin, this.asm.lift); }
+      this.meshes.push(garmentMesh(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit)));
       this.garmentFit = fit.stats;
       this.asm.stats.tris += ga.idx.length / 3;
     }
@@ -416,6 +421,7 @@ export class Character {
     this.wheelHands();
     this.handIK();
     this.lookAtLayer(dt);
+    this.skirt?.update(this.bones, dt);
     // events
     for (const e of this.animator.drainEvents()) {
       if (e.type === 'footstep' && e.foot) {

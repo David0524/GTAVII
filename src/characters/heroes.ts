@@ -68,7 +68,7 @@ function delphine(): CharacterBuild {
     o.bottom = { kind: 'skirt', rise: 0, flare: 0.07, length: 0.03, fit: 0.006, fabric: jersey, belt: null };
     o.shoes = { kind: 'pump', color: LEATHER.black, color2: '#1a1614', sole: 0.012, heel: 0.04, wear: 0.3 };
     o.props = ['shoulderBag'];
-    o.modelled = { id: 'mh_delphine_dress' }; // a sleeveless jersey shift (CC0 Toigo); the design's 3/4 sleeves have no garment yet
+    o.modelled = { id: 'mh_delphine_dress', style: { skirt: 1 } }; // a sleeveless jersey shift (CC0 Toigo); the design's 3/4 sleeves have no garment yet
     return o;
   };
   const act2 = (): Outfit => {
@@ -78,7 +78,7 @@ function delphine(): CharacterBuild {
     o.outer = { kind: 'raincoat', length: 0.55, lapel: 0.09, open: 0.6, sleeve: 1.97, belted: true, fabric: fab(CLOTH.trench) };
     o.shoes = { kind: 'sandal', color: LEATHER.tan, color2: '#3a2a1e', sole: 0.01, heel: 0.012, wear: 0.4 };
     o.props = ['shoulderBag'];
-    o.modelled = { id: 'mh_delphine_coat', keep: [1, 2], style: { flare: 0.03, legEase: 0.035, torsoEase: 0.018 } };
+    o.modelled = { id: 'mh_delphine_coat', keep: [1, 2], style: { flare: 0.03, legEase: 0.035, torsoEase: 0.018, skirt: 1 } };
     return o;
   };
   const act3 = (): Outfit => {

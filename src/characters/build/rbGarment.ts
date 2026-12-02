@@ -15,6 +15,7 @@ import * as THREE from 'three/webgpu';
 import { readContainer, formatReady } from '../format';
 import { attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, fract, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
 import { fabricMaps } from '../render/materials';
+import { JOINTS } from '../rig';
 
 import { fitGarment, type GarmentAsset as GA, type FitBody, type GarmentStyle, type FitResult } from './garmentFit';
 export { fitGarment, type FitBody, type GarmentStyle, type FitResult };
@@ -134,8 +135,9 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(fit.nrm, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(Array.from(g.uv, (x) => x / 65535)), 2));
-  geo.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.sj), 4));
-  geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
+  // skirt bones (fit.skin): this fit's own weights, with indices past the body joints on the skirt bones
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(fit.skin ? fit.skin.sj : Uint16Array.from(g.sj), 4));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(fit.skin ? fit.skin.sw : new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
   // a kit's tie (slot 5) only when the outfit wears one (colour(5) null and no own colours = no tie)
   const noTie = !!(colour && g.slot && !colour(5));
   geo.setIndex(new THREE.BufferAttribute(noTie ? (() => { const out: number[] = []; for (let i = 0; i < g.idx.length; i += 3) if (g.slot![g.idx[i]] !== 5 && g.slot![g.idx[i + 1]] !== 5 && g.slot![g.idx[i + 2]] !== 5) out.push(g.idx[i], g.idx[i + 1], g.idx[i + 2]); return n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); })() : g.idx, 1));
@@ -168,7 +170,10 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
   }
   if (g.fab && g.fab.length === n) {
     geo.setAttribute('gfab', new THREE.BufferAttribute(Float32Array.from(g.fab), 1));
-    geo.setAttribute('gcrease', new THREE.BufferAttribute(fit.crease ?? new Float32Array(n * 2), 2));
+    const cr = fit.crease ? Float32Array.from(fit.crease) : new Float32Array(n * 2);
+    // cloth on the skirt bones has no knee or trouser-break folds (those are leg-joint creases)
+    if (fit.skin) for (let v = 0; v < n; v++) { let sk = 0; for (let c = 0; c < 4; c++) if (fit.skin.sj[v * 4 + c] >= JOINTS.length) sk += fit.skin.sw[v * 4 + c]; cr[v * 2] *= 1 - sk; }
+    geo.setAttribute('gcrease', new THREE.BufferAttribute(cr, 2));
     const ga = fit.creaseAxis ? Float32Array.from(fit.creaseAxis) : new Float32Array(n * 4);
     for (let v = 0; v < n; v++) ga[v * 4 + 3] -= lift * ga[v * 4 + 1]; // positions here are lifted by the shoe sole
     geo.setAttribute('gaxis', new THREE.BufferAttribute(ga, 4));
