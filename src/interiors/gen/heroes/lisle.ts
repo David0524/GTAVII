@@ -14,7 +14,7 @@
 import { M, type Mat, tint } from '../../kit/materials';
 import * as P from '../../kit/props';
 import * as D from '../../kit/dress';
-import { deskLamp, ccChair } from '../../kit/sets';
+import { deskLamp } from '../../kit/sets';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
@@ -39,7 +39,7 @@ export function genLisle(c: GenCtx) {
     G2.bbox(k, x0 + 1.4, zl - 2.6);
     k.box(x0 + 0.02, 1.2, zl - 3.0, x0 + 0.05, 2.6, zl - 1.6, tint(M.black, '#1a1a18'), { occlude: false });
     for (let q = 0; q < 18; q++) k.box(x0 + 0.052, 1.3 + q * 0.07, zl - 2.9, x0 + 0.056, 1.33 + q * 0.07, zl - 1.7 - (q % 3) * 0.2, tint(M.paper, '#e8e4d8'), { occlude: false });
-    k.artSlot('sign', x0 + 0.06, 2.45, zl - 2.3, 1.2, 0.2, 1, 0);
+    k.artSlot('sign', x0 + 0.06, 2.45, zl - 2.3, 1.2, 0.2, 1, 0);   // directory: 'LISLE & ASSOCIATES ........ 1100' among invented tenants; no street number
   });
   for (const z of [WALL_T + 1.8, (WALL_T + zl) / 2, zl - 1.4]) P.globeLight(k, (x0 + x1) / 2, z, Hl, 2.4);
   k.slot('starter', x0 + 1.4, 0, zl - 2.0, Math.PI / 2);
@@ -91,7 +91,7 @@ export function genLisle(c: GenCtx) {
   // Lisle's door: through Marjorie's office only
   k.portalRect(cells['lisle_reception'], cells['lisle_private_office'], ld[0], zf, ld[1], zf, y0, y0 + 2.15);
   k.door(`${u.id}:lisle_private`, ld[0], y0, zf + 0.03, ld[1] - ld[0], 2.15, 0, 1, { cellA: cells['lisle_reception'], cellB: cells['lisle_private_office'], mat: tint(M.woodDark, '#3a2416') });
-  k.artSlot('sign', (ld[0] + ld[1]) / 2, y0 + 2.3, zf + 0.04, 0.5, 0.1, 0, 1);       // F. X. LISLE, PRIVATE
+  k.artSlot('sign', (ld[0] + ld[1]) / 2, y0 + 2.3, zf + 0.04, 0.5, 0.1, 0, 1);       // nameplate: HOWARD LISLE (narrative canon, char.howard_lisle)
   k.use(corr);
   // corridor: panelled, carpet runner, the firm's name on the frosted reception doors, a bench, a fire hose cabinet
   k.room(x0, zc, x1, zl, y0, y0 + H, { floor: tint(M.terrazzo, '#b8b0a0'), wall: SUITE_WALL, ceiling: tint(M.acoustic, '#e0dccc') },
@@ -100,7 +100,7 @@ export function genLisle(c: GenCtx) {
   k.box(x0 + 0.5, y0 + 0.004, zc + 0.5, x1 - 0.5, y0 + 0.01, zl - 0.5, tint(M.carpetRed, '#5a2a22'), { occlude: false });
   const rd = rooms[3].door!;
   k.box(rd[0], y0 + 1.2, zc - 0.035, rd[1], y0 + 1.95, zc - 0.03, FROSTED, { glass: true, occlude: false });
-  k.artSlot('sign', (rd[0] + rd[1]) / 2, y0 + 1.6, zc + 0.04, 1.2, 0.3, 0, 1);         // LISLE & ASSOCIATES in gold leaf
+  k.artSlot('sign', (rd[0] + rd[1]) / 2, y0 + 1.6, zc + 0.04, 1.2, 0.3, 0, 1);         // LISLE & ASSOCIATES · ATTORNEYS AT LAW, gold leaf (never the street number: narrative)
   k.at(y0, () => { P.bench(k, { x: (xr + xc) / 2 + 0.3, z: zl - 0.35, yaw: Math.PI }, 1.8, M.woodDark); });
   k.box(x0 + 1.0, y0 + 0.9, zl - 0.18, x0 + 1.7, y0 + 1.8, zl - 0.02, tint(M.paintRed, '#a02018'), { occlude: false });   // fire hose cabinet
   for (let x = x0 + 2.0; x < x1 - 1; x += 3.2) P.globeLight(k, x, (zc + zl) / 2, y0 + H, 1.6);
@@ -112,9 +112,24 @@ export function genLisle(c: GenCtx) {
     P.chair(k, { x: rx, z: rz - 1.1, yaw: 0 }, M.woodDark, M.vinylGreen);
     D.typewriter(k, rx - 0.35, 0.76, rz - 0.4, 0); deskLamp(k, rx + 0.6, 0.76, rz - 0.55);
     G2.phone(k, rx + 0.25, 0.76, rz - 0.3);
-    for (let q = 0; q < 3; q++) ccChair(k, xc + 0.45, zf + 0.9 + q * 0.7, Math.PI / 2);
     P.fileCabinet(k, { x: x1 - 0.4, z: zc - 0.5, yaw: Math.PI / 2 }); P.fileCabinet(k, { x: x1 - 0.4, z: zc - 1.0, yaw: Math.PI / 2 });
     P.coatRack(k, xc + 0.4, zc - 0.5);
+  });
+  k.at(y0, () => {
+    // switchboard: a cord board cabinet against the side wall, jack field, cords, the operator's headset on its hook
+    const sx = x1 - 0.35, sz = zf + 1.2;
+    k.box(sx - 0.3, 0, sz - 0.45, sx + 0.3, 1.25, sz + 0.45, tint(M.woodDark, '#4a3020'), { collide: 'cover' });
+    k.box(sx - 0.31, 0.8, sz - 0.4, sx - 0.3, 1.2, sz + 0.4, tint(M.black, '#1a1a18'), { occlude: false });
+    for (let q = 0; q < 40; q++) k.cyl(sx - 0.315, 0.85 + Math.floor(q / 10) * 0.08, sz - 0.35 + (q % 10) * 0.078, 0.008, 0.005, M.chrome, 5);
+    for (let q = 0; q < 6; q++) k.tube([sx - 0.32, 0.9 + (q % 3) * 0.08, sz - 0.3 + q * 0.11], [sx - 0.45, 0.78, sz - 0.2 + q * 0.08], 0.004, M.black, 3);
+    k.box(sx - 0.45, 0.76, sz - 0.4, sx - 0.3, 0.8, sz + 0.4, tint(M.woodDark, '#4a3020'), { occlude: false });
+    k.cyl(sx - 0.4, 0.8, sz + 0.3, 0.05, 0.02, M.black, 8);
+    // waiting: a settee instead of loose chairs' clutter, a side table with magazines and an ashtray stand, a rubber plant
+    P.bench(k, { x: xc + 0.35, z: zf + 0.6, yaw: Math.PI / 2 }, 1.8, tint(M.vinylBrown, '#3a2a1e'));
+    k.box(xc + 0.15, 0, zf + 2.6, xc + 0.65, 0.5, zf + 3.1, tint(M.woodDark, '#3a2416'), { collide: 'cover' });
+    for (let q = 0; q < 4; q++) k.box(xc + 0.2 + q * 0.05, 0.5 + q * 0.006, zf + 2.65 + (q % 2) * 0.1, xc + 0.42 + q * 0.05, 0.505 + q * 0.006, zf + 2.95 + (q % 2) * 0.1, tint(M.paper, ['#c84030', '#e8d8b0', '#3a5a8a', '#f0e0a0'][q]), { occlude: false });
+    k.cyl(xc + 0.4, 0, zf + 3.5, 0.13, 0.02, M.black, 10); k.cyl(xc + 0.4, 0.02, zf + 3.5, 0.02, 0.62, M.chrome, 6); k.cyl(xc + 0.4, 0.64, zf + 3.5, 0.13, 0.04, M.chrome, 10);
+    plant(k, x1 - 0.45, zc - 1.6);
   });
   k.at(y0, () => k.post('reception desk', rx, rz - 1.1, Math.PI, ['desk_phone']));
   k.slot('marjorie', rx, y0, rz - 1.1, Math.PI);
@@ -142,9 +157,24 @@ export function genLisle(c: GenCtx) {
   k.at(y0, () => {
     k.box(cx - 0.55, 0.72, cz - tl / 2, cx + 0.55, 0.76, cz + tl / 2, tint(M.woodDark, '#3a2416'), { collide: 'cover' });
     for (const sz of [-tl / 2 + 0.3, tl / 2 - 0.3]) k.box(cx - 0.4, 0, cz + sz - 0.08, cx + 0.4, 0.72, cz + sz + 0.08, tint(M.woodDark, '#3a2416'), { occlude: false });
-    for (let q = 0; q < Math.floor(tl / 0.75); q++) for (const sx of [-0.85, 0.85]) { const z = cz - tl / 2 + 0.4 + q * 0.75; ccChair(k, cx + sx, z, sx > 0 ? Math.PI / 2 : -Math.PI / 2); k.cyl(cx + sx * 0.45, 0.76, z, 0.05, 0.015, M.glass, 8); }
-    ccChair(k, cx, cz - tl / 2 - 0.5, 0); k.cyl(cx, 0.76, cz, 0.07, 0.24, M.glass, 10);
+    for (let q = 0; q < Math.floor(tl / 0.75); q++) for (const sx of [-0.85, 0.85]) { const z = cz - tl / 2 + 0.4 + q * 0.75; P.chair(k, { x: cx + sx, z, yaw: sx > 0 ? Math.PI / 2 : -Math.PI / 2 }, tint(M.woodDark, '#3a2416'), tint(M.vinylBrown, '#4a2418')); k.cyl(cx + sx * 0.45, 0.76, z, 0.05, 0.015, M.glass, 8); }   // dark wood, leather seats (a law firm, not a kitchen); an ashtray per seat
+    P.armchair(k, { x: cx, z: cz - tl / 2 - 0.6, yaw: 0 }, tint(M.vinylBrown, '#4a2418')); k.cyl(cx, 0.76, cz, 0.07, 0.24, M.glass, 10);   // the head of the table; the carafe
   });
+  // on camera in M20 (Marjorie stalls the partners here): the city map, a clock, the credenza with decanters, diplomas
+  k.box(xc - 0.03, y0 + 1.0, cz - 1.4, xc - 0.01, y0 + 2.3, cz + 1.4, tint(M.woodDark, '#3a2416'), { occlude: false });
+  k.box(xc - 0.035, y0 + 1.06, cz - 1.34, xc - 0.03, y0 + 2.24, cz + 1.34, tint(M.paper, '#e8e0c4'), { occlude: false });   // the map sheet (art slot draws over it)
+  for (let q = 0; q < 14; q++) k.box(xc - 0.037, y0 + 1.08, cz - 1.3 + q * 0.2, xc - 0.035, y0 + 2.22, cz - 1.29 + q * 0.2, tint(M.paper, '#b8a888'), { occlude: false });   // avenues
+  for (let q = 0; q < 10; q++) k.box(xc - 0.037, y0 + 1.1 + q * 0.12, cz - 1.32, xc - 0.035, y0 + 1.105 + q * 0.12, cz + 1.32, tint(M.paper, '#c8b898'), { occlude: false });   // streets
+  k.box(xc - 0.038, y0 + 1.1, cz + 0.6, xc - 0.036, y0 + 2.2, cz + 0.95, tint(M.enamelGreen, '#7a9a6a'), { occlude: false });   // the park
+  k.artSlot('poster', xc - 0.035, y0 + 1.65, cz, 2.6, 1.2, -1, 0);                    // framed street map of Manhattan (1960s)
+  P.wallClock(k, (xr + xc) / 2, y0 + H - 0.45, zc - 0.03, 0, -1);
+  k.at(y0, () => {
+    k.box(xr + 0.05, 0, cz - 1.2, xr + 0.5, 0.85, cz + 1.2, tint(M.woodDark, '#3a2416'), { collide: 'cover' });   // credenza
+    for (let q = 0; q < 3; q++) { D.bottle(k, xr + 0.27, 0.85, cz - 0.6 + q * 0.25, 0.26, 0.05, tint(M.glass, ['#8a5a2a', '#c8a050', '#e0e0d8'][q])); }
+    k.box(xr + 0.12, 0.85, cz + 0.2, xr + 0.42, 0.86, cz + 0.6, M.chrome, { occlude: false });                    // silver tray
+    for (let q = 0; q < 4; q++) k.cyl(xr + 0.2 + (q % 2) * 0.14, 0.86, cz + 0.3 + Math.floor(q / 2) * 0.16, 0.03, 0.07, M.glass, 8);
+  });
+  for (let q = 0; q < 4; q++) { const z = cz - 1.0 + q * 0.6; k.box(xr + 0.01, y0 + 1.45, z - 0.17, xr + 0.03, y0 + 1.75, z + 0.17, tint(M.woodDark, '#2a1a10'), { occlude: false }); k.box(xr + 0.03, y0 + 1.48, z - 0.14, xr + 0.035, y0 + 1.72, z + 0.14, tint(M.paper, '#efe8d4'), { occlude: false }); }   // framed diplomas
   k.at(y0, () => k.zone('interior.lisle_conference', cx, cz, Math.min(2.0, (xc - xr) / 2), false));
   for (const dz of [-tl / 3, 0, tl / 3]) P.pendant(k, cx, cz + dz, y0 + H, 0.8, 2.6, M.enamelCream);
   k.use(cells['interior.lisle_records']);
@@ -179,3 +209,10 @@ const G2 = {
     k.box(x - 0.5, 1.1, z - 0.4, x + 0.5, 1.14, z + 0.4, MARBLE, { occlude: false });
   },
 };
+
+/** A rubber plant in a glazed pot (offices, lobbies). */
+function plant(k: import('../../kit/Kit').Kit, x: number, z: number) {
+  k.cyl(x, 0, z, 0.2, 0.42, tint(M.enamelGreen, '#2a4a3a'), 12, { collide: true, r1: 0.24 });
+  k.cyl(x, 0.42, z, 0.012, 0.9, tint(M.woodDark, '#4a3a20'), 5);
+  for (let q = 0; q < 9; q++) { const a = q * 0.8, y = 0.6 + q * 0.08, r = 0.18 + (q % 3) * 0.04; k.loft([[0, 0.02], [0.5, 0.06], [1, 0.0]].map(([t, w]) => [[x + Math.cos(a) * r * t - Math.sin(a) * w, y + t * 0.08, z + Math.sin(a) * r * t + Math.cos(a) * w], [x + Math.cos(a) * r * t + Math.sin(a) * w, y + t * 0.08, z + Math.sin(a) * r * t - Math.cos(a) * w]]) as never, tint(M.enamelGreen, '#2a5a2a')); }
+}
