@@ -117,6 +117,16 @@
       "context": "platform_dip_vendor",
       "emotion": "overheard",
       "text": "Watch your wallet on the platforms. Rush hour's harvest time."
+    },
+    {
+      "context": "pigeon_commodore_after",
+      "emotion": "overheard",
+      "text": "Hallisey's birds are back. He's up there singing to them. Badly."
+    },
+    {
+      "context": "water_tank_radio_after",
+      "emotion": "overheard",
+      "text": "The painter and the lady from 4C. Holding hands on the roof. At their age!"
     }
   ]
 }

@@ -77,21 +77,35 @@ F = {
  "platform_dip_vendor": [("bark", "Any vendor near a subway entrance", None, "audio", "Watch your wallet on the platforms. Rush hour's harvest time.")],
 }
 
+# "After" states (oversight 2 Dec): what replaces the seed once the quest resolves. Owners place both.
+AFTER = {
+ "pigeon_commodore": [("prop", "Roof over W 29th St & 7th Ave", "The 'IF FOUND' sign is gone; a new one reads 'CHAMPIONS ALL HOME. THANK YOU, FRIEND.'", "interiors", None),
+                      ("bark", "W 29th St sidewalk", None, "audio", "Hallisey's birds are back. He's up there singing to them. Badly.")],
+ "marquee_letters": [("sign", "Velvet Moon marquee", "The rows are whole again; the bottom row shows the message the player chose", "engine", None)],
+ "permit_fight": [("prop", "Herald Square", "One cart under the sewn umbrella 'DOMINICK & CYRUS' (brothers path) or the winner's umbrella alone (other paths)", "vehicles", None)],
+ "water_tank_radio": [("prop", "Roofs near W 36th & 9th", "The chalk hearts are washed away; across the air shaft, a second set of hearts in a different hand, pointing back", "interiors", None),
+                      ("bark", "A 9th Ave stoop", None, "audio", "The painter and the lady from 4C. Holding hands on the roof. At their age!")],
+ "the_lost_husband": [("sign", "W 42nd St, Velvet Moon", "The old one-sheet is replaced by a hand-lettered card: 'MIDNIGHT SCREENING · ONE NIGHT ONLY'", "engine", None)],
+ "three_am_phone": [("prop", "The payphone on W 37th St", "The receiver is back on the hook; the pencilled '3' has been scratched out", "interiors", None)],
+}
+
 
 def main():
     side_ids = {p.stem for p in (C / "side").glob("*.json") if p.stem != "side_content"}
     rows, barks = [], []
-    for k, items in F.items():
+    for state, table in (("before", F), ("after", AFTER)):
+      for k, items in table.items():
         for kind, where, what, owner, bark in items:
-            r = {"quest": f"mission.side_{k}" if k in side_ids else k, "kind": kind, "where": where, "owner": owner}
+            r = {"quest": f"mission.side_{k}" if k in side_ids else k, "state": state, "kind": kind, "where": where, "owner": owner}
+            if state == "after": r["when"] = "after the quest resolves (its completion, or the flag the quest sets)"
             if what: r["what"] = what
             if bark:
                 assert len(bark) <= 90, bark
-                r["bark"] = "barks.foreshadow"; r["context"] = k
-                barks.append({"context": k, "emotion": "overheard", "text": bark})
+                r["bark"] = "barks.foreshadow"; r["context"] = k if state == "before" else f"{k}_after"
+                barks.append({"context": r["context"], "emotion": "overheard", "text": bark})
             rows.append(r)
     missing = sorted(side_ids - set(F))
-    (C / "foreshadow.json").write_text(json.dumps({"_note": "Environmental foreshadowing per side quest (oversight 2 Dec 2026). Each entry is placed by its owner before the player meets the quest. Barks are in barks.foreshadow (context = quest key).",
+    (C / "foreshadow.json").write_text(json.dumps({"_note": "Environmental foreshadowing per side quest (oversight 2 Dec 2026). state=before: placed before the player meets the quest; state=after: replaces it once the quest resolves. Barks are in barks.foreshadow (context = quest key).",
         "entries": rows, "uncovered": missing}, ensure_ascii=False, indent=2) + "\n")
     (C / "barks" / "foreshadow.json").write_text(json.dumps({"id": "barks.foreshadow", "core": False,
         "note": "Overheard foreshadowing lines for side quests (context = quest key); play near the quest's location before it is discovered. Adults only.",
