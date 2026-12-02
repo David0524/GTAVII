@@ -22,6 +22,7 @@ import { Parks } from './world/Parks';
 import { StreetFurniture } from './world/StreetFurniture';
 import { SignalHeads } from './world/SignalHeads';
 import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './engine/GameplayGlue';
+import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { createAudio } from './engine/AudioGlue';
 import { createInteriors, type Interiors } from './interiors';
 import { Driving } from './engine/Driving';
@@ -409,7 +410,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get body() { return body; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -471,7 +472,7 @@ async function main() {
       const d = data as { text?: string } | undefined;
       if (cue === 'mission.objective' && d?.text) { objective = { text: d.text }; uiEvents.emit('objective', objective); }
     },
-    prompts: () => (driving?.driving ? [['use', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(carPrompt ? [['use', carPrompt] as [ButtonAction, string]] : gpContext ? [['use', gpContext] as [ButtonAction, string]] : []), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
+    prompts: () => (driving?.driving ? [['use', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [['use', elevPrompt] as [ButtonAction, string]] : carPrompt ? [['use', carPrompt] as [ButtonAction, string]] : gpContext ? [['use', gpContext] as [ButtonAction, string]] : []), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
     newGame: () => {
       loadReport.mark('new-game');
@@ -527,7 +528,29 @@ async function main() {
   const simFwd = new THREE.Vector3();
   // in-view spawns stay beyond this (sim fe9ba45); traffic dithers in over 0.4 s (vehicles 028f6e3), so it can be close
   const simFade = 45;
-  let gpContext: string | null = null, ctxT = 0, carPrompt: string | null = null;
+  let gpContext: string | null = null, ctxT = 0, carPrompt: string | null = null, elevPrompt: string | null = null;
+  // Elevators (stage 1: fade ride; src/engine/Elevators.ts). Banks are interiors' movers in the interior the
+  // player is in; the fade and the floor dial are an engine overlay (the UI's HUD stays as it is).
+  const elevFade = Object.assign(document.createElement('div'), { className: 't74-elevator-fade' });
+  elevFade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;display:flex;align-items:center;justify-content:center;font:600 42px/1 "T74 Heros", system-ui, sans-serif;color:#d8b46a;letter-spacing:.08em;transition:none';
+  document.body.appendChild(elevFade);
+  const elevators = new Elevators({
+    banks: () => {
+      if (elevDebug.length) return elevDebug; // __T74.elevatorBanks: test banks for smoke runs
+      if (!interiors) return [];
+      const ins = interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z);
+      return ins ? elevatorBanks(interiors, ins.interiorId) : [];
+    },
+    player: () => player.pos,
+    teleport: (x, y, z, h) => { player.teleport(x, y, z, h); orbit.snap(player.pos, h); },
+    freeze: (f) => { elevFrozen = f; },
+    fade: (a) => { elevFade.style.opacity = String(a); },
+    choose: (prompt, choices) => new Promise((resolve) => uiEvents.emit('choices', { prompt, choices, resolve })),
+    indicator: (t) => { elevFade.textContent = t ?? ''; },
+    sound: (e) => audioGlue?.audio?.play(`elevator.${e}`, [player.pos.x, player.pos.y + 1.5, player.pos.z]),
+  });
+  let elevFrozen = false, elevT = 0;
+  const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
 
   // ---------------------------------------------------------------- loop
@@ -564,7 +587,7 @@ async function main() {
     if (playing && devTools && input.pressed('photo')) setMode(mode === 'onfoot' ? 'photo' : 'onfoot');
     if (playing && input.pressed('jump')) jumpLatch = true;
     if (playing && mode === 'onfoot' && player.active) saves.tick(dt);
-    if (frozen) jumpLatch = false;
+    if (frozen || elevFrozen) jumpLatch = false;
     if (playing) tickClock(dt); // the clock pauses in menus, the title and cutscenes
     const light = atmosphere.update();
     atmosphere.updateEnvironment(renderer);
@@ -587,14 +610,14 @@ async function main() {
       // paused: world frozen, camera holds
     } else if (mode === 'onfoot') {
       const inCar = !!driving?.driving;
-      physics.update(dt, (h) => { if (!frozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+      physics.update(dt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
       const rp = player.renderPos(physics.alpha);
       if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(player.loco()); }
       driving?.update(dt, light.night, director.gameplay as THREE.PerspectiveCamera);
       body.update(dt);
       // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
       let aimingNow = false;
-      if (gp && playing && !frozen && !inCar) {
+      if (gp && playing && !frozen && !elevFrozen && !inCar) {
         aimingNow = gp.combat({ aim: input.isHeld('aim'), fire: input.isHeld('fire'), reload: input.pressed('reload'), melee: input.pressed('melee'), cover: input.pressed('cover'), lock: input.pressed('lock'), move: [input.move.x, input.move.y] });
         if (aimingNow) player.heading = orbit.yaw;
       }
@@ -605,10 +628,17 @@ async function main() {
       }
       // the one context button: in a car → get out; next to a car → get in; else gameplay's context
       // car actions fire on the press; gameplay's context runs every frame (tap = main verb, 0.45 s hold = alternate)
-      if (playing && !frozen) {
+      if (playing) {
+        elevators.update(dt);
+        // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
+        if ((elevT -= dt) <= 0) { elevT = 0.2; elevPrompt = !inCar ? elevators.prompt() : null; }
+        if (elevPrompt) carPrompt = null;
+      }
+      if (playing && !frozen && !elevFrozen) {
         if (inCar) { if (input.pressed('use') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
+        else if (elevPrompt && input.pressed('use')) { elevPrompt = null; elevators.use(); }
         else if (carPrompt && input.pressed('use')) driving!.tryEnter();
-        else if (gp && !carPrompt) gp.g.useButton(input.isHeld('use'), dt);
+        else if (gp && !carPrompt && !elevPrompt) gp.g.useButton(input.isHeld('use'), dt);
       }
       if (gp && playing && !frozen) {
         gp.update(dt, { minutes: worldClock.minutes, raining: worldClock.weather === 'rain', sprinting: player.mode === 'sprint', device: input.isTouch ? 'touch' : input.activeDevice === 'kbm' ? 'mouse' : 'pad', inCar });
