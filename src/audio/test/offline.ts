@@ -35,7 +35,9 @@ function b64(buf: ArrayBuffer): string {
 
 export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** Log district weights every ~0.25 s. */ mixLog?: boolean;
     /** A scripted attached vehicle 6 m from the listener: engine profile and [t, rpm, load] keyframes (linear), skids [t, surface]. */
-    drive?: { profile: string; keys: [number, number, number][]; skids?: [number, string][] } } = {}) {
+    /** Scripted player car 6 m off: keys [t, rpm, load, speed m/s?]; `cabin`: the listener sits in it (at its position);
+     *  `brake` keys [t, pedal]; `indicator` [from, to] s; `surface` under the tyres. */
+    drive?: { profile: string; keys: ([number, number, number] | [number, number, number, number])[]; skids?: [number, string][]; cabin?: boolean; brake?: [number, number][]; indicator?: [number, number]; surface?: string; /** Vehicle id (brake squeal and horn pick by id). */ id?: string } } = {}) {
   const base = SCENARIOS.find((s) => s.id === id)!;
   const sc: Scenario = { ...base, events: o.events ?? base.events, walk: o.still ? 0 : base.walk }; const seconds = o.seconds ?? 60, sr = o.sr ?? 48000, quality = o.quality ?? 'high';
   live.clear(); created.n = 0;
@@ -113,9 +115,16 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   };
   let skidTick: ((now: number) => void) | null = null;
   if (o.drive) {
-    const d = o.drive, at = (t: number, k: 1 | 2) => { const K = d.keys; if (t <= K[0][0]) return K[0][k]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const u = (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); return K[i - 1][k] + u * (K[i][k] - K[i - 1][k]); } return K[K.length - 1][k]; };
+    const d = o.drive;
+    const lerp = (K: number[][], t: number, k: number) => { const g = (r: number[]) => r[k] ?? 0; if (t <= K[0][0]) return g(K[0]); for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const u = (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); return g(K[i - 1]) + u * (g(K[i]) - g(K[i - 1])); } return g(K[K.length - 1]); };
+    const at = (t: number, k: 1 | 2 | 3) => lerp(d.keys, t, k);
     const hs: ((e: unknown) => void)[] = [];
-    sys.attachVehicle({ id: 'test.car', rpm: () => at(ctx.currentTime, 1), load: () => at(ctx.currentTime, 2), position: () => [st.x + 6 * st.dz, heightAt(st.x, st.z) + 0.5, st.z - 6 * st.dx], speed: () => 0, on: (type, cb) => { if (type === 'skid') hs.push(cb); } }, d.profile);
+    // In the cabin the car is where the listener is (engine 1.6 m ahead of the driver's head), not 6 m off.
+    const carPos = (): [number, number, number] => d.cabin ? [st.x + 1.6 * st.dx, heightAt(st.x, st.z) + 0.6, st.z + 1.6 * st.dz] : [st.x + 6 * st.dz, heightAt(st.x, st.z) + 0.5, st.z - 6 * st.dx];
+    const vid = d.id ?? 'test.car';
+    sys.attachVehicle({ id: vid, rpm: () => at(ctx.currentTime, 1), load: () => at(ctx.currentTime, 2), position: carPos, speed: () => at(ctx.currentTime, 3), on: (type, cb) => { if (type === 'skid') hs.push(cb); },
+      brake: d.brake ? () => lerp(d.brake!, ctx.currentTime, 1) : undefined, indicator: d.indicator ? () => (ctx.currentTime >= d.indicator![0] && ctx.currentTime < d.indicator![1] ? 1 : 0) : undefined, surface: d.surface ? () => d.surface! : undefined }, d.profile);
+    if (d.cabin) sys.setCabin(vid);
     skidTick = (now: number) => { for (const [t, surface] of d.skids ?? []) if (now >= t && now < t + 1.0) for (const cb of hs) cb({ intensity: 1, surface }); }; // a 1 s slide each
   }
   const step = 768 / sr;
@@ -160,7 +169,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     id, title: sc.title, quality, profile: o.profile ?? 'mobile', sr, seconds, renderMs, pcm: b64(inter.buffer),
     checks: { nan, subnormals: sub, samplePeak: peak, maxRealVoices: maxReal, voiceCap: preset.voices, maxTotalVoices: maxTotal, connectedBeforeUnload: connectedBefore, leakedNodes: leaked.length, leakedTypes: leaked.slice(0, 20), nodesCreated: created.n, limiter: stats.mixer },
     timing: { frames: timing.length, p50: pct(0.5), p95: pct(0.95), p99: pct(0.99), max: timing[timing.length - 1], mean: timing.reduce((a, b) => a + b, 0) / Math.max(1, timing.length) },
-    stats: { ...stats, voices: stats.voices, voiceLog }, shots, mixLog, spikes, crack: sys.debug.gunfire?.lastCrack ?? null, dispatchLog, lineLog,
+    stats: { ...stats, voices: stats.voices, voiceLog }, inside: { gain: sys.debug.vm.insideGain, lp: sys.debug.vm.insideLp }, shots, mixLog, spikes, crack: sys.debug.gunfire?.lastCrack ?? null, dispatchLog, lineLog,
   };
 }
 

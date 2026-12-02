@@ -59,7 +59,11 @@ export function bufferSource(ctx: BaseAudioContext, buf: AudioBuffer, opts: { ra
 }
 
 // ------------------------------------------------------------------------------------ vehicles
-export interface EngineHandle extends SourceGraph { set(rpm: number, load: number, speed: number, wet: number): void }
+export interface EngineHandle extends SourceGraph {
+  set(rpm: number, load: number, speed: number, wet: number): void;
+  /** 0 = heard from outside, 1 = from the driver's seat: through the firewall (low, boomy) and the floor (road boom). */
+  setCabin(a: number): void;
+}
 export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: string, seed: number, gain = 1): EngineHandle {
   const g = new Graph(ctx);
   const profile = ENGINE_PROFILES[profileId] ?? ENGINE_PROFILES.v8_small;
@@ -68,16 +72,25 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   // Tyre/road roar and wet spray: dominate above ~40 km/h.
   const road = g.loop(noise.pink, 1); const rlp = g.filter('lowpass', 500, 0.5); const rg = g.gain(0); road.connect(rlp).connect(rg).connect(g.output);
   const spray = g.loop(noise.white, 1); const sbp = g.filter('bandpass', 4500, 0.6); const sg = g.gain(0); spray.connect(sbp).connect(sg).connect(g.output);
+  // Cabin path: the firewall passes the low end and the body booms; the floor carries road boom, not tyre hiss.
+  const fw = g.filter('lowpass', 380, 0.7), fw2 = g.filter('lowpass', 650, 0.6), boom = g.filter('peaking', 95, 1.4, 6), cg = g.gain(0); w.connect(fw).connect(fw2).connect(boom).connect(cg).connect(g.output);
+  const rb = g.filter('lowpass', 140, 0.9), rbp = g.filter('peaking', 45, 1.5, 6), rbg = g.gain(0); road.connect(rb).connect(rbp).connect(rbg).connect(g.output);
   const rpm = w.parameters.get('rpm')!, load = w.parameters.get('load')!, pitch = w.parameters.get('pitch')!;
   w.parameters.get('gain')!.value = 1;
   g.pitchFn = (p) => { pitch.value = p; road.playbackRate.value = p; };
   const h = g as unknown as EngineHandle;
-  h.set = (r, l, speed, wet) => {
-    const t = ctx.currentTime; rpm.value = r; load.value = l;
-    const v = Math.min(speed / 25, 1.4);
-    rg.gain.setTargetAtTime(v * v * 0.35, t, 0.1); rlp.frequency.setTargetAtTime(250 + speed * 35, t, 0.1);
-    sg.gain.setTargetAtTime(wet * v * 0.05, t, 0.1);
+  let cab = 0, sp = 0, wt = 0;
+  const mix = () => {
+    const t = ctx.currentTime, v = Math.min(sp / 25, 1.4);
+    eg.gain.setTargetAtTime(gain * 0.9 * (1 - cab), t, 0.08); cg.gain.setTargetAtTime(gain * 1.25 * cab, t, 0.08);
+    rg.gain.setTargetAtTime(v * v * 0.35 * (1 - 0.85 * cab), t, 0.1); rbg.gain.setTargetAtTime(v * v * 0.6 * cab, t, 0.1);
+    sg.gain.setTargetAtTime(wt * v * 0.05 * (1 - 0.7 * cab), t, 0.1);
   };
+  h.set = (r, l, speed, wet) => {
+    rpm.value = r; load.value = l; rlp.frequency.setTargetAtTime(250 + speed * 35, ctx.currentTime, 0.1);
+    if (Math.abs(speed - sp) > 0.2 || wet !== wt) { sp = speed; wt = wet; mix(); }
+  };
+  h.setCabin = (a) => { a = Math.max(0, Math.min(1, a)); if (a !== cab) { cab = a; mix(); } };
   return h;
 }
 
@@ -152,6 +165,48 @@ export function skidSource(ctx: BaseAudioContext, noise: Noise, seed: number): S
   h.setSurface = (x: SkidSurface) => { surf = x; const p = S[x], t = ctx.currentTime; og.gain.setTargetAtTime(p.squeal, t, 0.05); bp.Q.setTargetAtTime(p.q, t, 0.05); cg.gain.setTargetAtTime(p.chat, t, 0.05); };
   h.setIntensity = (x, speed) => { const t = ctx.currentTime, p = S[surf]; mix.gain.setTargetAtTime(Math.min(1, x) * 1.2, t, 0.04); o.frequency.setTargetAtTime(p.f0 + speed * 18, t, 0.1); bp.frequency.setTargetAtTime(p.band + speed * 25, t, 0.1); };
   g.pitchFn = (p) => { o.detune.value = 1200 * Math.log2(p); };
+  return h;
+}
+
+export interface CabinHandle extends SourceGraph { set(o: { pinionHz: number; pinion: number; planetHz: number; planet: number; speedoHz: number; speedo: number }): void }
+/**
+ * Driver's-seat drivetrain tones: the rear axle's pinion whine (pinion revs x teeth, so it tracks road speed, louder on
+ * drive and on the overrun than at a steady cruise), the automatic's planetary whine in the low gears, and the speedo
+ * cable's whir behind the dash.
+ */
+export function cabinSource(ctx: BaseAudioContext, noise: Noise, seed: number): CabinHandle {
+  const g = new Graph(ctx); const r = new Rng(seed);
+  const real = new Float32Array(4), imag = new Float32Array(4); imag[1] = 1; imag[2] = 0.25; imag[3] = 0.08;
+  const wave = ctx.createPeriodicWave(real, imag);
+  const p = g.osc(wave, 300), pg = g.gain(0); const wob = g.osc('sine', 0.7 + r.next() * 0.5), wg = g.gain(3); wob.connect(wg).connect(p.detune); p.connect(pg).connect(g.output);
+  const q = g.osc(wave, 900), qg = g.gain(0); q.connect(qg).connect(g.output);
+  const n = g.loop(noise.white2, 1), nb = g.filter('bandpass', 600, 6), ng = g.gain(0); n.connect(nb).connect(ng).connect(g.output);
+  const h = g as unknown as CabinHandle;
+  h.set = (o) => {
+    const t = ctx.currentTime;
+    p.frequency.setTargetAtTime(Math.max(20, o.pinionHz), t, 0.05); pg.gain.setTargetAtTime(o.pinion, t, 0.08);
+    q.frequency.setTargetAtTime(Math.max(20, o.planetHz), t, 0.05); qg.gain.setTargetAtTime(o.planet, t, 0.08);
+    nb.frequency.setTargetAtTime(Math.max(60, o.speedoHz), t, 0.1); ng.gain.setTargetAtTime(o.speedo, t, 0.1);
+  };
+  return h;
+}
+
+export interface BrakeHandle extends SourceGraph { set(amount: number): void }
+/**
+ * Brake squeal: a pad exciting a disc or drum mode (one per vehicle, 2-7 kHz) by stick-slip, so it wavers and
+ * chatters; a second, non-harmonic plate mode joins it. Worn 1970s brakes squeal on light, slow stops.
+ */
+export function brakeSource(ctx: BaseAudioContext, noise: Noise, seed: number): BrakeHandle {
+  const g = new Graph(ctx); const r = new Rng(seed);
+  const f0 = 2200 + r.next() * 4500;
+  const a = g.osc('sine', f0), b = g.osc('sine', f0 * (2.3 + r.next() * 0.5)), bg = g.gain(0.25);
+  const vib = g.osc('sine', 5 + r.next() * 4), vg = g.gain(f0 * 0.004); vib.connect(vg).connect(a.frequency);
+  const mix = g.gain(0), am = g.gain(0.6);
+  // Stick-slip: slow random amplitude from low-passed noise riding on the level.
+  const n = g.loop(noise.white, 0.5 + r.next() * 0.3), nl = g.filter('lowpass', 14, 0.7), ng = g.gain(2.2); n.connect(nl).connect(ng).connect(am.gain);
+  a.connect(am); b.connect(bg).connect(am); am.connect(mix).connect(g.output);
+  const h = g as unknown as BrakeHandle;
+  h.set = (x) => mix.gain.setTargetAtTime(Math.max(0, Math.min(1, x)) * 0.5, ctx.currentTime, 0.06);
   return h;
 }
 

@@ -4,7 +4,7 @@
     "samplePeak": -1.5000000201300447,
     "safetyClamps": 0
   },
-  "generated": "2026-12-02T17:20:03.823Z",
+  "generated": "2026-12-02T17:45:47.720Z",
   "note": "Headless Chromium OfflineAudioContext in a CPU-only container: timings are CPU-only, not device numbers.",
   "selfTest": {
     "lufs": -22.993297143031644,
@@ -20,7 +20,7 @@
       "profile": "mobile",
       "sr": 48000,
       "seconds": 60,
-      "renderMs": 30751.5,
+      "renderMs": 28979,
       "checks": {
         "nan": 0,
         "subnormals": 0,
@@ -28,30 +28,30 @@
         "maxRealVoices": 38,
         "voiceCap": 64,
         "maxTotalVoices": 39,
-        "connectedBeforeUnload": 463,
+        "connectedBeforeUnload": 519,
         "leakedNodes": 0,
         "leakedTypes": [],
-        "nodesCreated": 5576,
+        "nodesCreated": 5907,
         "limiter": {
           "limiterGrDb": -5.785964799321649e-12,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.593818045514246,
+          "peakIn": 0.6236745331990586,
           "duckRadioDb": 0,
-          "over1dB": 0.008259355804326537,
+          "over1dB": 0.00830004228612125,
           "over3dB": 0,
-          "maxGrDb": -2.788403552129546,
+          "maxGrDb": -2.7843436814736746,
           "hdrDb": 0,
           "hdrEvents": 0
         }
       },
       "timing": {
         "frames": 3750,
-        "p50": 0.2999999998137355,
-        "p95": 0.7000000001862645,
-        "p99": 1.6999999997206032,
-        "max": 8.200000000186265,
-        "mean": 0.33751999999694526
+        "p50": 0.20000000018626451,
+        "p95": 0.6999999992549419,
+        "p99": 1.300000000745058,
+        "max": 8.799999999813735,
+        "mean": 0.3009600000100831
       },
       "stats": {
         "state": "closed",
@@ -61,32 +61,32 @@
           "total": 35,
           "peakReal": 38,
           "stolen": 0,
-          "promoted": 782,
-          "demoted": 748,
-          "occlusionChecks": 28541,
+          "promoted": 780,
+          "demoted": 746,
+          "occlusionChecks": 28469,
           "updateMs": 0.20000000018626451
         },
         "mixer": {
           "limiterGrDb": -5.785964799321649e-12,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.593818045514246,
+          "peakIn": 0.6236745331990586,
           "duckRadioDb": 0,
-          "over1dB": 0.008259355804326537,
+          "over1dB": 0.00830004228612125,
           "over3dB": 0,
-          "maxGrDb": -2.788403552129546,
+          "maxGrDb": -2.7843436814736746,
           "hdrDb": 0,
           "hdrEvents": 0
         },
         "bank": {
-          "residentBytes": 40794852,
+          "residentBytes": 41130212,
           "overBudgetBytes": 0,
-          "decodedBytes": 60495828,
+          "decodedBytes": 60506292,
           "downloadedBytes": 228949,
-          "bakeMs": 2964.599999998696,
+          "bakeMs": 3058.800000003539,
           "streamed": 4,
-          "baked": 419,
-          "evicted": 10,
+          "baked": 454,
+          "evicted": 21,
           "codec": "opus",
           "failures": [],
           "budget": 60514560,
@@ -138,13 +138,13 @@
           }
         },
         "ambienceProf": {
-          "mix": 2.9,
-          "power+subway": 0.4,
-          "field": 1.8,
-          "beds": 4.2,
-          "district": 0.8,
-          "events": 1.7,
-          "emitters": 6.4
+          "mix": 1.5,
+          "power+subway": 0.1,
+          "field": 0.7,
+          "district": 0.2,
+          "events": 2.2,
+          "emitters": 2.4,
+          "beds": 1.4
         },
         "district": {
           "idle": 0,
@@ -163,7 +163,10 @@
           "roadRage": 0,
           "fenderBenders": 0,
           "pops": 0,
-          "shifts": 4
+          "shifts": 4,
+          "squeals": 0,
+          "rattles": 0,
+          "flashes": 0
         },
         "footsteps": {
           "steps": 572,
@@ -229,35 +232,35 @@
         },
         "radioFeeds": 0,
         "geo": {
-          "buildMs": 139.5,
+          "buildMs": 86.8999999994412,
           "edges": 49116,
           "buildings": 5513,
           "intersections": 361
         },
         "timing": {
-          "updateMs": 0.3000000002793968,
-          "updateMaxMs": 14,
+          "updateMs": 0.2999999998137355,
+          "updateMaxMs": 11.599999999627471,
           "frames": 3751,
-          "sumMs": 1279.6999999885447,
+          "sumMs": 1140.2000000374392,
           "parts": {
-            "canyon": 55.90000000176951,
-            "radio": 10.800000002142042,
-            "ambience": 291.29999999841675,
-            "vehicles": 220.8000000002794,
-            "footsteps": 98.10000000009313,
-            "voices": 593.9999999855645
+            "canyon": 59.69999999180436,
+            "radio": 10.300000000745058,
+            "ambience": 253.90000001434237,
+            "vehicles": 181.9999999916181,
+            "footsteps": 89.7999999942258,
+            "voices": 535.2000000448897
           },
           "partsMax": {
-            "canyon": 1.5,
-            "radio": 1.2000000001862645,
-            "ambience": 6.5,
-            "vehicles": 3.2000000001862645,
-            "footsteps": 2,
-            "voices": 8.100000000093132
+            "canyon": 8.5,
+            "radio": 0.8999999994412065,
+            "ambience": 3.599999999627471,
+            "vehicles": 3.1000000005587935,
+            "footsteps": 7.7999999998137355,
+            "voices": 3.8999999994412065
           }
         },
         "load": {
-          "loadMs": 2289.7000000001863,
+          "loadMs": 1751.9000000003725,
           "hrtfLatencyMs": 6.35
         },
         "emitters": {
@@ -270,9 +273,9 @@
         "outputLatency": 0,
         "baseLatency": 0,
         "voiceLog": [
-          22,
+          20,
+          21,
           23,
-          24,
           24,
           22,
           22,
@@ -332,71 +335,71 @@
           30
         ]
       },
+      "inside": {
+        "gain": 1,
+        "lp": 20000
+      },
       "shots": [],
       "mixLog": [],
       "spikes": [
         [
-          1,
-          2.7
+          20,
+          8.8
         ],
         [
-          84,
-          3.4
-        ],
-        [
-          101,
-          3.9
-        ],
-        [
-          600,
-          4.4
-        ],
-        [
-          664,
-          6.8
-        ],
-        [
-          826,
-          3.6
-        ],
-        [
-          1166,
-          3
-        ],
-        [
-          1288,
-          8.2
-        ],
-        [
-          1805,
-          2.8
-        ],
-        [
-          1989,
-          4.5
-        ],
-        [
-          2790,
+          23,
           2.9
         ],
         [
-          3118,
-          8
+          39,
+          3.5
         ],
         [
-          3230,
-          5.9
+          995,
+          3.3
+        ],
+        [
+          1474,
+          4
+        ],
+        [
+          1663,
+          3.5
+        ],
+        [
+          1896,
+          8.1
+        ],
+        [
+          2175,
+          2.8
+        ],
+        [
+          2179,
+          4.4
+        ],
+        [
+          2584,
+          2.9
+        ],
+        [
+          2795,
+          2.8
+        ],
+        [
+          3727,
+          2.7
         ]
       ],
       "crack": null,
       "dispatchLog": [],
       "lineLog": [],
       "loudness": {
-        "integrated": -15.514671512736612,
-        "momentaryMax": -8.036682773341745,
-        "shortTermMax": -11.22656668813596,
-        "lra": 6.785820361861427,
-        "truePeak": -1.499981363323097,
+        "integrated": -15.519922441629683,
+        "momentaryMax": -8.026693714258572,
+        "shortTermMax": -11.226229158394345,
+        "lra": 6.804176581954087,
+        "truePeak": -1.4999776537444012,
         "samplePeak": -1.5000000201300447,
         "clipped": 0
       },
@@ -414,7 +417,7 @@
         "4k": -37.1,
         "8k": -43.1
       },
-      "correlation": 0.544
+      "correlation": 0.546
     },
     {
       "id": "side_3am",
@@ -423,11 +426,11 @@
       "profile": "mobile",
       "sr": 48000,
       "seconds": 60,
-      "renderMs": 8753.400000000373,
+      "renderMs": 8531.399999999441,
       "checks": {
         "nan": 0,
         "subnormals": 0,
-        "samplePeak": 0.3152455687522888,
+        "samplePeak": 0.3152455985546112,
         "maxRealVoices": 13,
         "voiceCap": 64,
         "maxTotalVoices": 17,
@@ -439,7 +442,7 @@
           "limiterGrDb": 0,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.24643703399971498,
+          "peakIn": 0.2464370378898257,
           "duckRadioDb": 0,
           "over1dB": 0,
           "over3dB": 0,
@@ -450,11 +453,11 @@
       },
       "timing": {
         "frames": 3750,
-        "p50": 0.10000000009313226,
+        "p50": 0.09999999962747097,
         "p95": 0.20000000018626451,
         "p99": 0.40000000037252903,
-        "max": 1.6000000000931323,
-        "mean": 0.10373333333594104
+        "max": 7.6000000005587935,
+        "mean": 0.09200000000173847
       },
       "stats": {
         "state": "closed",
@@ -467,13 +470,13 @@
           "promoted": 93,
           "demoted": 82,
           "occlusionChecks": 15994,
-          "updateMs": 0
+          "updateMs": 0.10000000055879354
         },
         "mixer": {
           "limiterGrDb": 0,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.24643703399971498,
+          "peakIn": 0.2464370378898257,
           "duckRadioDb": 0,
           "over1dB": 0,
           "over3dB": 0,
@@ -482,14 +485,14 @@
           "hdrEvents": 0
         },
         "bank": {
-          "residentBytes": 40794852,
+          "residentBytes": 41130212,
           "overBudgetBytes": 0,
-          "decodedBytes": 60495828,
+          "decodedBytes": 59141588,
           "downloadedBytes": 228949,
-          "bakeMs": 2791.9000000031665,
+          "bakeMs": 2412.800000009127,
           "streamed": 4,
-          "baked": 419,
-          "evicted": 10,
+          "baked": 433,
+          "evicted": 11,
           "codec": "opus",
           "failures": [],
           "budget": 60514560,
@@ -537,13 +540,13 @@
           }
         },
         "ambienceProf": {
-          "mix": 0.9,
-          "field": 0.2,
-          "beds": 1.3,
-          "events": 1.3,
-          "district": 0.1,
-          "power+subway": 0.1,
-          "emitters": 0.1
+          "mix": 0.7,
+          "field": 0.3,
+          "events": 0.3,
+          "beds": 3.5,
+          "district": 0.2,
+          "power+subway": 0.4,
+          "emitters": 0.2
         },
         "district": {
           "idle": 0,
@@ -562,7 +565,10 @@
           "roadRage": 0,
           "fenderBenders": 0,
           "pops": 0,
-          "shifts": 0
+          "shifts": 0,
+          "squeals": 0,
+          "rattles": 0,
+          "flashes": 0
         },
         "footsteps": {
           "steps": 56,
@@ -628,35 +634,35 @@
         },
         "radioFeeds": 0,
         "geo": {
-          "buildMs": 75,
+          "buildMs": 65.29999999981374,
           "edges": 49116,
           "buildings": 5513,
           "intersections": 361
         },
         "timing": {
-          "updateMs": 0.09999999962747097,
-          "updateMaxMs": 5.2999999998137355,
+          "updateMs": 0.10000000055879354,
+          "updateMaxMs": 7.6000000005587935,
           "frames": 3751,
-          "sumMs": 394.3000000095926,
+          "sumMs": 349.90000000596046,
           "parts": {
-            "canyon": 39.099999997764826,
-            "radio": 7.300000001676381,
-            "ambience": 97.20000000251457,
-            "vehicles": 80.6000000028871,
-            "footsteps": 15.100000001024455,
-            "voices": 148.20000000437722
+            "canyon": 33.60000000335276,
+            "radio": 6.900000001303852,
+            "ambience": 88.69999999832362,
+            "vehicles": 69.99999999254942,
+            "footsteps": 15.399999992921948,
+            "voices": 129.3000000193715
           },
           "partsMax": {
-            "canyon": 0.599999999627471,
+            "canyon": 0.5,
             "radio": 0.40000000037252903,
-            "ambience": 1.3999999999068677,
-            "vehicles": 1.400000000372529,
-            "footsteps": 0.39999999990686774,
-            "voices": 3.6999999997206032
+            "ambience": 3.5,
+            "vehicles": 1.7999999998137355,
+            "footsteps": 2.8999999994412065,
+            "voices": 5.7000000001862645
           }
         },
         "load": {
-          "loadMs": 1688.9000000003725,
+          "loadMs": 1440.5,
           "hrtfLatencyMs": 6.35
         },
         "emitters": {
@@ -731,19 +737,36 @@
           11
         ]
       },
+      "inside": {
+        "gain": 1,
+        "lp": 20000
+      },
       "shots": [],
       "mixLog": [],
-      "spikes": [],
+      "spikes": [
+        [
+          2741,
+          3.6
+        ],
+        [
+          2748,
+          3
+        ],
+        [
+          3713,
+          7.6
+        ]
+      ],
       "crack": null,
       "dispatchLog": [],
       "lineLog": [],
       "loudness": {
-        "integrated": -26.194295874238712,
-        "momentaryMax": -21.054911571093037,
-        "shortTermMax": -21.950970452204178,
-        "lra": 6.327048010226196,
-        "truePeak": -10.026741011946243,
-        "samplePeak": -10.027020187374866,
+        "integrated": -26.194295873486947,
+        "momentaryMax": -21.054911548257678,
+        "shortTermMax": -21.950970445140932,
+        "lra": 6.327048014675569,
+        "truePeak": -10.02673930472477,
+        "samplePeak": -10.027019366238278,
         "clipped": 0
       },
       "ffmpeg": {
@@ -769,27 +792,27 @@
       "profile": "mobile",
       "sr": 48000,
       "seconds": 60,
-      "renderMs": 23311.399999999907,
+      "renderMs": 23909.400000000373,
       "checks": {
         "nan": 0,
         "subnormals": 0,
-        "samplePeak": 0.8409793972969055,
+        "samplePeak": 0.8409745693206787,
         "maxRealVoices": 32,
         "voiceCap": 64,
         "maxTotalVoices": 33,
-        "connectedBeforeUnload": 333,
+        "connectedBeforeUnload": 375,
         "leakedNodes": 0,
         "leakedTypes": [],
-        "nodesCreated": 4884,
+        "nodesCreated": 5178,
         "limiter": {
           "limiterGrDb": -5.785964799321649e-12,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.611829372042123,
+          "peakIn": 0.6118375454275307,
           "duckRadioDb": 0,
-          "over1dB": 0.003821747307041752,
+          "over1dB": 0.0038172265868423394,
           "over3dB": 0,
-          "maxGrDb": -1.722825421011118,
+          "maxGrDb": -1.7206226408945027,
           "hdrDb": 0,
           "hdrEvents": 0
         }
@@ -798,9 +821,9 @@
         "frames": 3750,
         "p50": 0.20000000018626451,
         "p95": 0.599999999627471,
-        "p99": 1.1999999997206032,
-        "max": 4.800000000279397,
-        "mean": 0.262266666666915
+        "p99": 1.1000000005587935,
+        "max": 8.199999999254942,
+        "mean": 0.25344000000904005
       },
       "stats": {
         "state": "closed",
@@ -813,29 +836,29 @@
           "promoted": 694,
           "demoted": 671,
           "occlusionChecks": 28045,
-          "updateMs": 0.10000000009313226
+          "updateMs": 0
         },
         "mixer": {
           "limiterGrDb": -5.785964799321649e-12,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.611829372042123,
+          "peakIn": 0.6118375454275307,
           "duckRadioDb": 0,
-          "over1dB": 0.003821747307041752,
+          "over1dB": 0.0038172265868423394,
           "over3dB": 0,
-          "maxGrDb": -1.722825421011118,
+          "maxGrDb": -1.7206226408945027,
           "hdrDb": 0,
           "hdrEvents": 0
         },
         "bank": {
-          "residentBytes": 40794852,
+          "residentBytes": 41130212,
           "overBudgetBytes": 0,
-          "decodedBytes": 60439348,
+          "decodedBytes": 60166708,
           "downloadedBytes": 457898,
-          "bakeMs": 2550.600000000093,
+          "bakeMs": 2443.6000000108033,
           "streamed": 8,
-          "baked": 419,
-          "evicted": 25,
+          "baked": 433,
+          "evicted": 27,
           "codec": "opus",
           "failures": [],
           "budget": 60514560,
@@ -885,12 +908,12 @@
           }
         },
         "ambienceProf": {
-          "mix": 0.4,
-          "district": 0.1,
-          "events": 1,
-          "power+subway": 0.1,
-          "emitters": 1.6,
-          "beds": 2.1,
+          "mix": 0.3,
+          "district": 0.5,
+          "events": 0.5,
+          "beds": 1.6,
+          "emitters": 1.1,
+          "power+subway": 0.8,
           "field": 0.2
         },
         "district": {
@@ -910,7 +933,10 @@
           "roadRage": 0,
           "fenderBenders": 0,
           "pops": 0,
-          "shifts": 1
+          "shifts": 1,
+          "squeals": 0,
+          "rattles": 0,
+          "flashes": 0
         },
         "footsteps": {
           "steps": 561,
@@ -976,35 +1002,35 @@
         },
         "radioFeeds": 0,
         "geo": {
-          "buildMs": 71.1999999997206,
+          "buildMs": 61.40000000037253,
           "edges": 49116,
           "buildings": 5513,
           "intersections": 361
         },
         "timing": {
-          "updateMs": 0.2999999998137355,
-          "updateMaxMs": 4.800000000279397,
+          "updateMs": 0.10000000055879354,
+          "updateMaxMs": 8.199999999254942,
           "frames": 3751,
-          "sumMs": 987.7000000011176,
+          "sumMs": 954.1000000340864,
           "parts": {
-            "canyon": 45.60000000242144,
-            "radio": 9.299999998416752,
-            "ambience": 253.70000000251457,
-            "vehicles": 153.10000000102445,
-            "footsteps": 50.399999998509884,
-            "voices": 466.69999999552965
+            "canyon": 40.7000000057742,
+            "radio": 8.499999999068677,
+            "ambience": 248.50000001490116,
+            "vehicles": 142.79999997932464,
+            "footsteps": 43.59999999497086,
+            "voices": 456.80000003427267
           },
           "partsMax": {
-            "canyon": 2,
+            "canyon": 1,
             "radio": 0.2999999998137355,
-            "ambience": 2.1999999997206032,
-            "vehicles": 1.3000000002793968,
-            "footsteps": 1.7000000001862645,
-            "voices": 3.7000000001862645
+            "ambience": 1.800000000745058,
+            "vehicles": 1.199999999254942,
+            "footsteps": 3.2000000001862645,
+            "voices": 2.5
           }
         },
         "load": {
-          "loadMs": 1543.9000000003725,
+          "loadMs": 1453.2000000001863,
           "hrtfLatencyMs": 6.35
         },
         "emitters": {
@@ -1079,40 +1105,32 @@
           24
         ]
       },
+      "inside": {
+        "gain": 1,
+        "lp": 20000
+      },
       "shots": [],
       "mixLog": [],
       "spikes": [
         [
-          2,
-          2.7
+          745,
+          8.2
         ],
         [
-          1587,
-          3.7
-        ],
-        [
-          1896,
-          3.9
-        ],
-        [
-          3104,
-          4.8
-        ],
-        [
-          3509,
-          2.6
+          2544,
+          3.8
         ]
       ],
       "crack": null,
       "dispatchLog": [],
       "lineLog": [],
       "loudness": {
-        "integrated": -14.888915538956086,
-        "momentaryMax": -11.257623096232926,
-        "shortTermMax": -11.768242670486991,
-        "lra": 5.109080641371541,
-        "truePeak": -1.4986219532838463,
-        "samplePeak": -1.5042928723754723,
+        "integrated": -14.888991403386646,
+        "momentaryMax": -11.257911973431911,
+        "shortTermMax": -11.76836854459879,
+        "lra": 5.108787763232799,
+        "truePeak": -1.4986210399667923,
+        "samplePeak": -1.5043427373176925,
         "clipped": 0
       },
       "ffmpeg": {
@@ -1138,27 +1156,27 @@
       "profile": "homeTheatre",
       "sr": 48000,
       "seconds": 60,
-      "renderMs": 28660.399999999907,
+      "renderMs": 30334.800000000745,
       "checks": {
         "nan": 0,
         "subnormals": 0,
-        "samplePeak": 0.8411203622817993,
+        "samplePeak": 0.8408969044685364,
         "maxRealVoices": 38,
         "voiceCap": 64,
         "maxTotalVoices": 39,
-        "connectedBeforeUnload": 463,
+        "connectedBeforeUnload": 519,
         "leakedNodes": 0,
         "leakedTypes": [],
-        "nodesCreated": 5576,
+        "nodesCreated": 5907,
         "limiter": {
           "limiterGrDb": -5.785964799321649e-12,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.283111113644904,
+          "peakIn": 0.29932394353418185,
           "duckRadioDb": 0,
           "over1dB": 0,
           "over3dB": 0,
-          "maxGrDb": -0.629321712882812,
+          "maxGrDb": -0.624609833064005,
           "hdrDb": 0,
           "hdrEvents": 0
         }
@@ -1166,10 +1184,10 @@
       "timing": {
         "frames": 3750,
         "p50": 0.20000000018626451,
-        "p95": 0.6000000000931323,
+        "p95": 0.6999999992549419,
         "p99": 1.2000000001862645,
-        "max": 4.5,
-        "mean": 0.30013333332960807
+        "max": 5,
+        "mean": 0.3050666666718821
       },
       "stats": {
         "state": "closed",
@@ -1179,32 +1197,32 @@
           "total": 35,
           "peakReal": 38,
           "stolen": 0,
-          "promoted": 782,
-          "demoted": 748,
-          "occlusionChecks": 28541,
-          "updateMs": 0.10000000009313226
+          "promoted": 780,
+          "demoted": 746,
+          "occlusionChecks": 28469,
+          "updateMs": 0.09999999962747097
         },
         "mixer": {
           "limiterGrDb": -5.785964799321649e-12,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.283111113644904,
+          "peakIn": 0.29932394353418185,
           "duckRadioDb": 0,
           "over1dB": 0,
           "over3dB": 0,
-          "maxGrDb": -0.629321712882812,
+          "maxGrDb": -0.624609833064005,
           "hdrDb": 0,
           "hdrEvents": 0
         },
         "bank": {
-          "residentBytes": 40794852,
+          "residentBytes": 41130212,
           "overBudgetBytes": 0,
-          "decodedBytes": 60495828,
+          "decodedBytes": 60506292,
           "downloadedBytes": 228949,
-          "bakeMs": 2504.9000000059605,
+          "bakeMs": 2994.799999989569,
           "streamed": 4,
-          "baked": 419,
-          "evicted": 10,
+          "baked": 454,
+          "evicted": 21,
           "codec": "opus",
           "failures": [],
           "budget": 60514560,
@@ -1257,11 +1275,11 @@
         },
         "ambienceProf": {
           "mix": 0.3,
-          "field": 0.1,
-          "events": 1.4,
-          "emitters": 1.1,
-          "beds": 0.5,
-          "district": 0.3,
+          "beds": 0.9,
+          "events": 0.7,
+          "emitters": 2.5,
+          "district": 0.6,
+          "field": 0.2,
           "power+subway": 0.1
         },
         "district": {
@@ -1281,7 +1299,10 @@
           "roadRage": 0,
           "fenderBenders": 0,
           "pops": 0,
-          "shifts": 4
+          "shifts": 4,
+          "squeals": 0,
+          "rattles": 0,
+          "flashes": 0
         },
         "footsteps": {
           "steps": 572,
@@ -1347,35 +1368,35 @@
         },
         "radioFeeds": 0,
         "geo": {
-          "buildMs": 91,
+          "buildMs": 104.09999999962747,
           "edges": 49116,
           "buildings": 5513,
           "intersections": 361
         },
         "timing": {
-          "updateMs": 0.20000000018626451,
-          "updateMaxMs": 4.5,
+          "updateMs": 0.2999999998137355,
+          "updateMaxMs": 5,
           "frames": 3751,
-          "sumMs": 1128.2999999863096,
+          "sumMs": 1146.700000019744,
           "parts": {
-            "canyon": 62.00000000372529,
-            "radio": 10.400000000372529,
-            "ambience": 251.9999999962747,
-            "vehicles": 184.60000000335276,
-            "footsteps": 77.699999993667,
-            "voices": 532.7999999891035
+            "canyon": 59.80000000912696,
+            "radio": 9.69999999832362,
+            "ambience": 255.60000000614673,
+            "vehicles": 177.30000000074506,
+            "footsteps": 80.79999999701977,
+            "voices": 554.9000000096858
           },
           "partsMax": {
-            "canyon": 2.099999999627471,
-            "radio": 0.39999999990686774,
-            "ambience": 1.5,
-            "vehicles": 1.099999999627471,
-            "footsteps": 1,
-            "voices": 4.399999999906868
+            "canyon": 1.7000000001862645,
+            "radio": 0.2999999998137355,
+            "ambience": 2.5,
+            "vehicles": 2.2000000001862645,
+            "footsteps": 1.199999999254942,
+            "voices": 4.7999999998137355
           }
         },
         "load": {
-          "loadMs": 1467,
+          "loadMs": 1492.6000000005588,
           "hrtfLatencyMs": 6.35
         },
         "emitters": {
@@ -1388,9 +1409,9 @@
         "outputLatency": 0,
         "baseLatency": 0,
         "voiceLog": [
-          22,
+          20,
+          21,
           23,
-          24,
           24,
           22,
           22,
@@ -1450,44 +1471,48 @@
           30
         ]
       },
+      "inside": {
+        "gain": 1,
+        "lp": 20000
+      },
       "shots": [],
       "mixLog": [],
       "spikes": [
         [
-          496,
+          439,
+          2.6
+        ],
+        [
+          2163,
           2.7
         ],
         [
-          1125,
-          4.5
+          2661,
+          5
         ],
         [
-          1567,
-          3.4
+          3052,
+          2.9
         ],
         [
-          1798,
-          3.5
-        ],
-        [
-          2767,
+          3449,
           4
         ],
         [
-          2880,
-          3.7
+          3656,
+          2.9
         ]
       ],
       "crack": null,
       "dispatchLog": [],
       "lineLog": [],
       "loudness": {
-        "integrated": -22.421276852584306,
-        "momentaryMax": -9.094164712246437,
-        "shortTermMax": -16.939424896576266,
-        "lra": 10.176794361243523,
-        "truePeak": -1.5001247859313822,
-        "samplePeak": -1.502837065372931,
+        "integrated": -22.432745722791864,
+        "momentaryMax": -9.093171167733752,
+        "shortTermMax": -16.94381298185841,
+        "lra": 10.203725227263629,
+        "truePeak": -1.5001198018757969,
+        "samplePeak": -1.5051449250537434,
         "clipped": 0
       },
       "ffmpeg": {
@@ -1504,7 +1529,7 @@
         "4k": -44.5,
         "8k": -50.6
       },
-      "correlation": 0.576
+      "correlation": 0.577
     },
     {
       "id": "side_3am",
@@ -1513,11 +1538,11 @@
       "profile": "homeTheatre",
       "sr": 48000,
       "seconds": 60,
-      "renderMs": 8356.600000000093,
+      "renderMs": 10574.799999999814,
       "checks": {
         "nan": 0,
         "subnormals": 0,
-        "samplePeak": 0.1126944050192833,
+        "samplePeak": 0.11269441246986389,
         "maxRealVoices": 13,
         "voiceCap": 64,
         "maxTotalVoices": 17,
@@ -1529,7 +1554,7 @@
           "limiterGrDb": 0,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.08689125160940228,
+          "peakIn": 0.08689125212355824,
           "duckRadioDb": 0,
           "over1dB": 0,
           "over3dB": 0,
@@ -1540,11 +1565,11 @@
       },
       "timing": {
         "frames": 3750,
-        "p50": 0.10000000009313226,
-        "p95": 0.20000000018626451,
-        "p99": 0.39999999990686774,
-        "max": 4.100000000093132,
-        "mean": 0.09152000000737608
+        "p50": 0.10000000055879354,
+        "p95": 0.2999999998137355,
+        "p99": 0.6000000005587935,
+        "max": 3.900000000372529,
+        "mean": 0.13719999998658897
       },
       "stats": {
         "state": "closed",
@@ -1557,13 +1582,13 @@
           "promoted": 93,
           "demoted": 82,
           "occlusionChecks": 15994,
-          "updateMs": 0
+          "updateMs": 0.10000000055879354
         },
         "mixer": {
           "limiterGrDb": 0,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.08689125160940228,
+          "peakIn": 0.08689125212355824,
           "duckRadioDb": 0,
           "over1dB": 0,
           "over3dB": 0,
@@ -1572,14 +1597,14 @@
           "hdrEvents": 0
         },
         "bank": {
-          "residentBytes": 40794852,
+          "residentBytes": 41130212,
           "overBudgetBytes": 0,
-          "decodedBytes": 60495828,
+          "decodedBytes": 59141588,
           "downloadedBytes": 228949,
-          "bakeMs": 2457.2000000053085,
+          "bakeMs": 2719.099999986589,
           "streamed": 4,
-          "baked": 419,
-          "evicted": 10,
+          "baked": 433,
+          "evicted": 11,
           "codec": "opus",
           "failures": [],
           "budget": 60514560,
@@ -1628,12 +1653,12 @@
         },
         "ambienceProf": {
           "mix": 0.3,
-          "field": 0.2,
-          "events": 0.2,
-          "emitters": 0.1,
           "beds": 2.6,
-          "power+subway": 0.1,
-          "district": 0.2
+          "events": 1.5,
+          "power+subway": 0.8,
+          "emitters": 0.3,
+          "district": 0.5,
+          "field": 0.2
         },
         "district": {
           "idle": 0,
@@ -1652,7 +1677,10 @@
           "roadRage": 0,
           "fenderBenders": 0,
           "pops": 0,
-          "shifts": 0
+          "shifts": 0,
+          "squeals": 0,
+          "rattles": 0,
+          "flashes": 0
         },
         "footsteps": {
           "steps": 56,
@@ -1718,35 +1746,35 @@
         },
         "radioFeeds": 0,
         "geo": {
-          "buildMs": 58.40000000037253,
+          "buildMs": 77.6000000005588,
           "edges": 49116,
           "buildings": 5513,
           "intersections": 361
         },
         "timing": {
           "updateMs": 0.20000000018626451,
-          "updateMaxMs": 4.100000000093132,
+          "updateMaxMs": 3.900000000372529,
           "frames": 3751,
-          "sumMs": 346.60000002756715,
+          "sumMs": 517.9999999497086,
           "parts": {
-            "canyon": 35.00000000419095,
-            "radio": 6.999999999068677,
-            "ambience": 85.50000000931323,
-            "vehicles": 67.80000000772998,
-            "footsteps": 10.800000000279397,
-            "voices": 133.60000000568107
+            "canyon": 44.800000003539026,
+            "radio": 12.499999987892807,
+            "ambience": 136.80000001378357,
+            "vehicles": 104.39999996870756,
+            "footsteps": 15.799999999813735,
+            "voices": 196.29999998025596
           },
           "partsMax": {
-            "canyon": 0.20000000018626451,
-            "radio": 0.40000000037252903,
-            "ambience": 2.6000000000931323,
-            "vehicles": 3.8999999999068677,
-            "footsteps": 0.10000000009313226,
-            "voices": 2.3999999999068677
+            "canyon": 0.7000000001862645,
+            "radio": 1.2000000001862645,
+            "ambience": 2.599999999627471,
+            "vehicles": 3.5,
+            "footsteps": 0.20000000018626451,
+            "voices": 2.5
           }
         },
         "load": {
-          "loadMs": 1485.1999999997206,
+          "loadMs": 1646,
           "hrtfLatencyMs": 6.35
         },
         "emitters": {
@@ -1821,28 +1849,32 @@
           11
         ]
       },
+      "inside": {
+        "gain": 1,
+        "lp": 20000
+      },
       "shots": [],
       "mixLog": [],
       "spikes": [
         [
-          1680,
-          2.8
+          403,
+          2.7
         ],
         [
-          3456,
-          4.1
+          2475,
+          3.9
         ]
       ],
       "crack": null,
       "dispatchLog": [],
       "lineLog": [],
       "loudness": {
-        "integrated": -35.278913901004785,
-        "momentaryMax": -30.122452218042586,
-        "shortTermMax": -31.02108004537156,
-        "lra": 6.33425877687576,
-        "truePeak": -18.961626810954378,
-        "samplePeak": -18.961952899864844,
+        "integrated": -35.27891390055825,
+        "momentaryMax": -30.122452213246003,
+        "shortTermMax": -31.021080039830778,
+        "lra": 6.334258782985401,
+        "truePeak": -18.961626550452383,
+        "samplePeak": -18.961952325613456,
         "clipped": 0
       },
       "ffmpeg": {
@@ -1868,23 +1900,23 @@
       "profile": "homeTheatre",
       "sr": 48000,
       "seconds": 60,
-      "renderMs": 23285,
+      "renderMs": 31252.700000000186,
       "checks": {
         "nan": 0,
         "subnormals": 0,
-        "samplePeak": 0.6795173287391663,
+        "samplePeak": 0.6793244481086731,
         "maxRealVoices": 32,
         "voiceCap": 64,
         "maxTotalVoices": 33,
-        "connectedBeforeUnload": 333,
+        "connectedBeforeUnload": 375,
         "leakedNodes": 0,
         "leakedTypes": [],
-        "nodesCreated": 4884,
+        "nodesCreated": 5178,
         "limiter": {
           "limiterGrDb": 0,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.2774278752464044,
+          "peakIn": 0.2774302737617842,
           "duckRadioDb": 0,
           "over1dB": 0,
           "over3dB": 0,
@@ -1895,11 +1927,11 @@
       },
       "timing": {
         "frames": 3750,
-        "p50": 0.20000000018626451,
-        "p95": 0.5,
-        "p99": 1.099999999627471,
-        "max": 6.600000000093132,
-        "mean": 0.2457066666678836
+        "p50": 0.2999999998137355,
+        "p95": 0.7000000001862645,
+        "p99": 1.599999999627471,
+        "max": 6.5,
+        "mean": 0.3403199999938408
       },
       "stats": {
         "state": "closed",
@@ -1912,13 +1944,13 @@
           "promoted": 694,
           "demoted": 671,
           "occlusionChecks": 28045,
-          "updateMs": 0.09999999962747097
+          "updateMs": 0.20000000018626451
         },
         "mixer": {
           "limiterGrDb": 0,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.2774278752464044,
+          "peakIn": 0.2774302737617842,
           "duckRadioDb": 0,
           "over1dB": 0,
           "over3dB": 0,
@@ -1927,14 +1959,14 @@
           "hdrEvents": 0
         },
         "bank": {
-          "residentBytes": 40794852,
+          "residentBytes": 41130212,
           "overBudgetBytes": 0,
-          "decodedBytes": 60439348,
+          "decodedBytes": 60166708,
           "downloadedBytes": 457898,
-          "bakeMs": 2491.3000000040047,
+          "bakeMs": 3748.400000002235,
           "streamed": 8,
-          "baked": 419,
-          "evicted": 25,
+          "baked": 433,
+          "evicted": 27,
           "codec": "opus",
           "failures": [],
           "budget": 60514560,
@@ -1986,11 +2018,11 @@
         "ambienceProf": {
           "mix": 0.3,
           "field": 0.2,
-          "events": 1.5,
-          "emitters": 1.8,
-          "beds": 2,
-          "power+subway": 0.1,
-          "district": 1.7
+          "events": 1.1,
+          "beds": 2.2,
+          "emitters": 5.2,
+          "district": 1.5,
+          "power+subway": 0.1
         },
         "district": {
           "idle": 0,
@@ -2009,7 +2041,10 @@
           "roadRage": 0,
           "fenderBenders": 0,
           "pops": 0,
-          "shifts": 1
+          "shifts": 1,
+          "squeals": 0,
+          "rattles": 0,
+          "flashes": 0
         },
         "footsteps": {
           "steps": 561,
@@ -2075,35 +2110,35 @@
         },
         "radioFeeds": 0,
         "geo": {
-          "buildMs": 46.700000000186265,
+          "buildMs": 52.5,
           "edges": 49116,
           "buildings": 5513,
           "intersections": 361
         },
         "timing": {
-          "updateMs": 0.2999999998137355,
-          "updateMaxMs": 6.600000000093132,
+          "updateMs": 0.20000000018626451,
+          "updateMaxMs": 7.2999999998137355,
           "frames": 3751,
-          "sumMs": 926.2000000043772,
+          "sumMs": 1283.499999976717,
           "parts": {
-            "canyon": 36.899999998975545,
-            "radio": 7.900000000372529,
-            "ambience": 240.70000001322478,
-            "vehicles": 143.9000000199303,
-            "footsteps": 39.80000000214204,
-            "voices": 449.1999999717809
+            "canyon": 53.300000003539026,
+            "radio": 11.599999998696148,
+            "ambience": 366.60000002384186,
+            "vehicles": 199.39999997522682,
+            "footsteps": 57.100000001490116,
+            "voices": 584.2999999755993
           },
           "partsMax": {
-            "canyon": 0.6000000000931323,
-            "radio": 1.5,
-            "ambience": 2,
-            "vehicles": 1.599999999627471,
-            "footsteps": 0.20000000018626451,
-            "voices": 6.600000000093132
+            "canyon": 1.8999999994412065,
+            "radio": 0.599999999627471,
+            "ambience": 5.2000000001862645,
+            "vehicles": 3.099999999627471,
+            "footsteps": 0.599999999627471,
+            "voices": 4.7000000001862645
           }
         },
         "load": {
-          "loadMs": 1488.1000000000931,
+          "loadMs": 2145.5,
           "hrtfLatencyMs": 6.35
         },
         "emitters": {
@@ -2178,32 +2213,68 @@
           24
         ]
       },
+      "inside": {
+        "gain": 1,
+        "lp": 20000
+      },
       "shots": [],
       "mixLog": [],
       "spikes": [
         [
-          456,
+          145,
+          3.5
+        ],
+        [
+          707,
+          6.5
+        ],
+        [
+          902,
           2.6
         ],
         [
-          484,
-          6.6
+          1047,
+          3.1
         ],
         [
-          1676,
-          2.6
+          1099,
+          4
+        ],
+        [
+          1458,
+          3.7
+        ],
+        [
+          1860,
+          2.8
+        ],
+        [
+          2944,
+          2.7
+        ],
+        [
+          3203,
+          3.5
+        ],
+        [
+          3340,
+          4.3
+        ],
+        [
+          3542,
+          3.7
         ]
       ],
       "crack": null,
       "dispatchLog": [],
       "lineLog": [],
       "loudness": {
-        "integrated": -22.01441827851905,
-        "momentaryMax": -15.655173995711735,
-        "shortTermMax": -16.419757655621357,
-        "lra": 8.709133666896797,
-        "truePeak": -3.347847191888567,
-        "samplePeak": -3.355989272219958,
+        "integrated": -22.01478809317091,
+        "momentaryMax": -15.65676607972438,
+        "shortTermMax": -16.420707222280033,
+        "lra": 8.708438283489684,
+        "truePeak": -3.3503193609280406,
+        "samplePeak": -3.3584551073297964,
         "clipped": 0
       },
       "ffmpeg": {
@@ -2229,23 +2300,23 @@
       "profile": "mobile",
       "sr": 48000,
       "seconds": 60,
-      "renderMs": 18663.100000000093,
+      "renderMs": 25789.299999999814,
       "checks": {
         "nan": 0,
         "subnormals": 0,
-        "samplePeak": 0.7389438152313232,
+        "samplePeak": 0.7388809323310852,
         "maxRealVoices": 24,
         "voiceCap": 24,
         "maxTotalVoices": 32,
-        "connectedBeforeUnload": 306,
+        "connectedBeforeUnload": 320,
         "leakedNodes": 0,
         "leakedTypes": [],
-        "nodesCreated": 4536,
+        "nodesCreated": 4859,
         "limiter": {
           "limiterGrDb": 0,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.6120005990349432,
+          "peakIn": 0.6219833242870054,
           "duckRadioDb": 0,
           "over1dB": 0,
           "over3dB": 0,
@@ -2256,11 +2327,11 @@
       },
       "timing": {
         "frames": 3750,
-        "p50": 0.19999999972060323,
-        "p95": 0.5,
-        "p99": 1.1000000000931323,
-        "max": 3.1000000000931323,
-        "mean": 0.22005333332916102
+        "p50": 0.20000000018626451,
+        "p95": 0.8999999994412065,
+        "p99": 1.5,
+        "max": 5.199999999254942,
+        "mean": 0.31418666666671635
       },
       "stats": {
         "state": "closed",
@@ -2270,16 +2341,16 @@
           "total": 29,
           "peakReal": 24,
           "stolen": 109,
-          "promoted": 480,
-          "demoted": 456,
-          "occlusionChecks": 12152,
-          "updateMs": 0.10000000009313226
+          "promoted": 479,
+          "demoted": 455,
+          "occlusionChecks": 12146,
+          "updateMs": 0.09999999962747097
         },
         "mixer": {
           "limiterGrDb": 0,
           "nans": 0,
           "clips": 0,
-          "peakIn": 0.6120005990349432,
+          "peakIn": 0.6219833242870054,
           "duckRadioDb": 0,
           "over1dB": 0,
           "over3dB": 0,
@@ -2288,14 +2359,14 @@
           "hdrEvents": 0
         },
         "bank": {
-          "residentBytes": 19440320,
-          "overBudgetBytes": 3305536,
-          "decodedBytes": 23717120,
+          "residentBytes": 19605440,
+          "overBudgetBytes": 3470656,
+          "decodedBytes": 23810240,
           "downloadedBytes": 228949,
-          "bakeMs": 2135.89999999851,
+          "bakeMs": 2389.000000011176,
           "streamed": 4,
-          "baked": 304,
-          "evicted": 42,
+          "baked": 318,
+          "evicted": 44,
           "codec": "opus",
           "failures": [],
           "budget": 23814400,
@@ -2347,13 +2418,13 @@
           }
         },
         "ambienceProf": {
-          "mix": 0.5,
-          "power+subway": 0.1,
-          "field": 0.1,
-          "district": 2.1,
-          "events": 0.3,
-          "beds": 1.2,
-          "emitters": 2.2
+          "mix": 1.1,
+          "power+subway": 0.4,
+          "field": 1.9,
+          "district": 0.3,
+          "events": 1.3,
+          "beds": 2.5,
+          "emitters": 3.9
         },
         "district": {
           "idle": 0,
@@ -2372,7 +2443,10 @@
           "roadRage": 0,
           "fenderBenders": 0,
           "pops": 0,
-          "shifts": 3
+          "shifts": 3,
+          "squeals": 0,
+          "rattles": 0,
+          "flashes": 0
         },
         "footsteps": {
           "steps": 226,
@@ -2438,35 +2512,35 @@
         },
         "radioFeeds": 0,
         "geo": {
-          "buildMs": 47.700000000186265,
+          "buildMs": 56.69999999925494,
           "edges": 49116,
           "buildings": 5513,
           "intersections": 361
         },
         "timing": {
-          "updateMs": 0.10000000009313226,
-          "updateMaxMs": 3.2999999998137355,
+          "updateMs": 0.2999999998137355,
+          "updateMaxMs": 5.199999999254942,
           "frames": 3751,
-          "sumMs": 828.4999999841675,
+          "sumMs": 1181.9000000003725,
           "parts": {
-            "canyon": 42.000000002328306,
-            "radio": 7.200000000651926,
-            "ambience": 226.7000000094995,
-            "vehicles": 107.2999999965541,
-            "footsteps": 35.09999999497086,
-            "voices": 403.3999999817461
+            "canyon": 55.09999998565763,
+            "radio": 11.799999999813735,
+            "ambience": 345.8999999947846,
+            "vehicles": 160.49999999906868,
+            "footsteps": 53.50000001024455,
+            "voices": 544.9000000087544
           },
           "partsMax": {
-            "canyon": 1.6000000000931323,
-            "radio": 0.5,
-            "ambience": 2.3999999999068677,
-            "vehicles": 2.8999999999068677,
-            "footsteps": 0.20000000018626451,
-            "voices": 1.8000000002793968
+            "canyon": 2.2999999998137355,
+            "radio": 0.7000000001862645,
+            "ambience": 4,
+            "vehicles": 2.199999999254942,
+            "footsteps": 4.2000000001862645,
+            "voices": 4.3999999994412065
           }
         },
         "load": {
-          "loadMs": 882.3999999999069,
+          "loadMs": 993.4000000003725,
           "hrtfLatencyMs": 6.35
         },
         "emitters": {
@@ -2541,28 +2615,72 @@
           24
         ]
       },
+      "inside": {
+        "gain": 1,
+        "lp": 20000
+      },
       "shots": [],
       "mixLog": [],
       "spikes": [
         [
-          19,
-          3.1
+          1149,
+          4.1
         ],
         [
-          2439,
+          1204,
+          3
+        ],
+        [
+          1791,
+          3.2
+        ],
+        [
+          1971,
+          4.6
+        ],
+        [
+          1974,
+          2.6
+        ],
+        [
+          2097,
+          4.5
+        ],
+        [
+          2279,
+          3.8
+        ],
+        [
+          2341,
           2.7
+        ],
+        [
+          2999,
+          4.6
+        ],
+        [
+          3258,
+          4.3
+        ],
+        [
+          3615,
+          3.6
+        ],
+        [
+          3722,
+          5.2
         ]
       ],
       "crack": null,
       "dispatchLog": [],
       "lineLog": [],
       "loudness": {
-        "integrated": -16.5741986003626,
-        "momentaryMax": -13.627587086465855,
-        "shortTermMax": -14.531432241485556,
-        "lra": 3.61588791405428,
-        "truePeak": -2.618656492586444,
-        "samplePeak": -2.6277716289150366,
+        "integrated": -16.573015306276286,
+        "momentaryMax": -13.616586316741687,
+        "shortTermMax": -14.535974592602777,
+        "lra": 3.5938876294836284,
+        "truePeak": -2.6193944919190244,
+        "samplePeak": -2.628510815253361,
         "clipped": 0
       },
       "ffmpeg": {
@@ -2574,9 +2692,9 @@
         "125": -24.5,
         "250": -25,
         "500": -26.2,
-        "1k": -28.9,
+        "1k": -28.8,
         "2k": -32.9,
-        "4k": -37.9,
+        "4k": -37.8,
         "8k": -43.7
       },
       "correlation": 0.584
@@ -2584,21 +2702,21 @@
   ],
   "session": {
     "high/mobile": {
-      "integrated": -15.758315114087692,
-      "momentaryMax": -8.036682773341745,
-      "shortTermMax": -11.22656668813596,
-      "lra": 15.308863552938512,
-      "truePeak": -1.4986219532838463,
+      "integrated": -15.760783887376594,
+      "momentaryMax": -8.026693714258572,
+      "shortTermMax": -11.226229158394345,
+      "lra": 15.31020204241265,
+      "truePeak": -1.4986210399667923,
       "samplePeak": -1.5000000201300447,
       "clipped": 0
     },
     "high/homeTheatre": {
-      "integrated": -22.562249356270236,
-      "momentaryMax": -9.094164712246437,
-      "shortTermMax": -16.419757655621265,
-      "lra": 19.274457195571568,
-      "truePeak": -1.5001247859313822,
-      "samplePeak": -1.502837065372931,
+      "integrated": -22.56788226101374,
+      "momentaryMax": -9.093171167733752,
+      "shortTermMax": -16.42070722228047,
+      "lra": 19.273861734707722,
+      "truePeak": -1.5001198018757969,
+      "samplePeak": -1.5051449250537434,
       "clipped": 0
     }
   },
@@ -2611,7 +2729,7 @@
       "lufs": -19.205051736351773,
       "truePeak": -6.720200501545345,
       "nan": 0,
-      "realtimeFactor": 13.359161044685562
+      "realtimeFactor": 11.72607879924569
     },
     {
       "style": "easy",
@@ -2619,15 +2737,15 @@
       "lufs": -18.88485099854972,
       "truePeak": -3.330781659083078,
       "nan": 0,
-      "realtimeFactor": 12.97690111601585
+      "realtimeFactor": 16.742005692287155
     },
     {
       "style": "jazz",
       "bpm": 132,
-      "lufs": -18.89085908523646,
+      "lufs": -18.890879507445003,
       "truePeak": -8.283939666863033,
       "nan": 0,
-      "realtimeFactor": 10.564682267180295
+      "realtimeFactor": 10.720411663810031
     },
     {
       "style": "salsa",
@@ -2635,7 +2753,7 @@
       "lufs": -19.235845438634257,
       "truePeak": -3.9718019094251162,
       "nan": 0,
-      "realtimeFactor": 14.127286854557724
+      "realtimeFactor": 17.129153819806767
     }
   ]
 }

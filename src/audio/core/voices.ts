@@ -48,6 +48,8 @@ export interface VoiceOptions {
   delay?: number;
   /** Part of the room the listener is in (room tone): not muffled as 'outside', and routed past the exterior filter. */
   room?: boolean;
+  /** Travels with the listener (their own car while they sit in it): never muffled as 'outside'. May change while playing. */
+  own?: boolean;
 }
 
 let nextId = 1;
@@ -193,7 +195,7 @@ export class VoiceManager {
         } else if (v.occCheckedAt < 0 || rough >= c.max) { v.app = p; v.pathLen = rough; }
         else if (v.occGain === 1) { v.app = p; v.pathLen = rough; }
         v.dist = rough;
-        att = distanceGain(v.o.category, Math.max(v.pathLen, rough)) * v.occGain * (v.o.room ? 1 : this.insideGain);
+        att = distanceGain(v.o.category, Math.max(v.pathLen, rough)) * v.occGain * (v.o.room || v.o.own ? 1 : this.insideGain);
       }
       v.audibility = v.gain * MIX_GAIN[v.o.category] * att;
       v.score = v.o.pinned ? 1e9 : v.audibility * (1 + (v.o.priority ?? 5) / 5);
@@ -268,8 +270,8 @@ export class VoiceManager {
     let gain = this.mute && this.mute.test(v.o.name) ? 0 : v.gain * MIX_GAIN[v.o.category], wet = CURVES[v.o.category].wet * (v.o.wet ?? 1);
     if (v.positional) {
       const d = Math.max(v.pathLen, v.dist);
-      gain *= distanceGain(v.o.category, d) * v.occGain * (v.o.room ? 1 : this.insideGain);
-      const lpHz = Math.min(airCutoff(d), v.occLp, v.o.room ? 20000 : this.insideLp);
+      gain *= distanceGain(v.o.category, d) * v.occGain * (v.o.room || v.o.own ? 1 : this.insideGain);
+      const lpHz = Math.min(airCutoff(d), v.occLp, v.o.room || v.o.own ? 20000 : this.insideLp);
       if (Math.abs(lpHz - c.llp) > c.llp * 0.02) { c.lp!.frequency.setTargetAtTime(lpHz, now, 0.05); c.llp = lpHz; }
       // Only touch AudioParams when something audible changed (each call crosses into the engine).
       const a = v.app;

@@ -278,9 +278,7 @@ export class AudioSystem {
     this.interior = { kind, blend, volume: opts.roomVolume };
     const outdoor = !!kind && OUTDOOR_KINDS.has(kind);
     env.interior = kind && blend >= 0.5 && !outdoor ? kind : null;
-    const a = outdoor ? 0 : blend;
-    this.mixer.setExterior(a);
-    this.vm.insideGain = 1 - 0.7 * a; this.vm.insideLp = 20000 * Math.pow(700 / 20000, a);
+    this.insideA = outdoor ? 0 : blend; this.applyInside();
     this.roomTone?.set(kind, blend, opts.id ?? null);
     if (kind) void this.bank.loadGroup('interior');
     this.canyonT = 0; // re-blend the reverb now
@@ -289,6 +287,24 @@ export class AudioSystem {
   private roomTone: RoomTone | null = null;
 
   attachVehicle(v: AttachedVehicle, profile: string): () => void { return this.vehicles.attach(v, profile); }
+
+  /**
+   * The listener is in the driver's seat of this attached vehicle (null when they get out or the camera leaves the
+   * car). Its own engine is heard through the firewall and floor; the street is muffled by the body and glass
+   * (`windows` 0 = shut, 1 = down); the cabin layer plays (whine, rattles, clock, the turn-signal flasher).
+   */
+  setCabin(vehicleId: string | null, opts: { windows?: number } = {}) {
+    if (!this.env) return; this.vehicles.setCabin(vehicleId);
+    const w = Math.max(0, Math.min(1, opts.windows ?? 0));
+    this.cabinA = vehicleId ? 0.85 * (1 - 0.75 * w) : 0; this.applyInside();
+  }
+  private insideA = 0; private cabinA = 0;
+  /** Outside sounds through walls (setInterior) or a car body (setCabin): whichever encloses the listener more. */
+  private applyInside() {
+    const a = Math.max(this.insideA, this.cabinA);
+    this.mixer.setExterior(a);
+    this.vm.insideGain = 1 - 0.7 * a; this.vm.insideLp = 20000 * Math.pow(700 / 20000, a);
+  }
 
   /** Sim feed: traffic/peds for vehicles and footsteps, and street-vendor events (sim src/sim/vendors.ts). */
   bindSim(sim: SimLike) { this.sim = sim; this.vendors.bindSim(sim); this.crowd.bindSim(sim); if (this.loaded) this.vehicles.bindSim(sim); }
@@ -409,7 +425,7 @@ export class AudioSystem {
     if (!buf) { const g = Object.entries(GROUPS).find(([, f]) => f.includes(family))?.[0]; if (g) void this.bank.loadGroup(g); return null; }
     const rate = o.rate ?? 1; const cat = o.category ?? (family.startsWith('ui.') ? 'ui' : 'impact');
     const bus = o.bus ?? (cat === 'ui' ? 'ui' : AMBIENT_CATS.has(cat) ? 'ambience' : 'sfx');
-    return this.vm.play({ name: family, bus, category: cat, priority: o.priority ?? (cat === 'ui' ? 10 : 5), gain: (o.gain ?? 1) * this.bank.gainOf(family), at: o.at, vel: o.vel, doppler: o.doppler, occlude: o.occlude ?? !!o.at, wet: o.wet, delay: o.delay, room: o.room,
+    return this.vm.play({ name: family, bus, category: cat, priority: o.priority ?? (cat === 'ui' ? 10 : 5), gain: (o.gain ?? 1) * this.bank.gainOf(family), at: o.at, vel: o.vel, doppler: o.doppler, occlude: o.occlude ?? !!o.at, wet: o.wet, delay: o.delay, room: o.room, own: o.own,
       duration: buf.duration / rate, resumable: true, pinned: cat === 'ui', build: (ctx) => bufferSource(ctx, buf, { rate }) });
   }
 
