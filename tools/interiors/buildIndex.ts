@@ -449,7 +449,10 @@ for (const h of heroContent) {
       const segB = segs.filter((g) => g.s === sb);
       const dB = (x: number, z: number) => Math.min(...segB.map((g) => { const dx = g.bx - g.ax, dz = g.bz - g.az, t = Math.max(0, Math.min(1, ((x - g.ax) * dx + (z - g.az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(g.ax + dx * t - x, g.az + dz * t - z); }));
       const near = out.filter((b) => b.frontage.some((e) => e[4] === sa) && !b.units.some((q) => q.kind === 'hero') && b.year < 1975)
-        .map((b) => { const src = byIdB.get(b.id)!; return { b, d: dB((src.minX + src.maxX) / 2, (src.minZ + src.maxZ) / 2) }; }).filter((t) => t.d < 60).sort((p2, q2) => p2.d - q2.d);
+        .map((b) => { const src = byIdB.get(b.id)!; return { b, d: dB((src.minX + src.maxX) / 2, (src.minZ + src.maxZ) / 2) }; })
+        // buildings meeting minFloors win (within 120 m of the cross street), then the nearest (a hero on "the 11th floor" needs 12)
+        .filter((t) => t.d < ((place.minFloors ?? 0) > 1 && t.b.floors >= (place.minFloors ?? 0) ? 120 : 60))
+        .sort((p2, q2) => Number(q2.b.floors >= (place.minFloors ?? 0)) - Number(p2.b.floors >= (place.minFloors ?? 0)) || p2.d - q2.d);
       if (near.length) cand.push(near[0].b);
     }
     if (!cand.length) { heroLog.push(`${h.id}: no corner building at "${h.address}" (${sa}, ${sb})`); continue; }

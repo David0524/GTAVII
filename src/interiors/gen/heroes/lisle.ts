@@ -1,0 +1,181 @@
+/**
+ * Lisle & Associates, 11th floor (content/interiors.json interior.lisle_office), 5th Ave & W 36th St, west side: a
+ * pre-war office tower; the firm is a quiet suite of wood panelling, frosted glass and green-shaded lamps. 1974, PRISTINE
+ * grade at the suite, KEPT in the lobby.
+ *   Ground: a marble lobby with a starter's desk, the building directory, the elevator bank (one car serves L and 11) and
+ *   the stair tower (the freight stairs, which the content lists as the way out to W 37th St).
+ *   11th floor: a corridor along the core (the elevator bank at one end, "corridor east" at the other); off it Marjorie's
+ *   outer office (the reception desk), Lisle's office through hers (windows on Fifth), the conference room, and the
+ *   records room behind a locked door (the ledger cabinet: M20's sneak target).
+ * M20 stealth markup (narrative names, gameplay contract): posts['reception desk'] (yaw 180, desk_phone),
+ * patrols['guard'] over 'corridor east' -> 'records door' -> 'elevator bank', zones['interior.lisle_records'] (restricted)
+ * and zones['interior.lisle_conference'] (the return point).
+ */
+import { M, type Mat, tint } from '../../kit/materials';
+import * as P from '../../kit/props';
+import * as D from '../../kit/dress';
+import { deskLamp, ccChair } from '../../kit/sets';
+import { type GenCtx, WALL_T, PARTY } from '../common';
+import { coreFacade, stairTower } from '../vertical';
+import { towerLayout } from '../../layout';
+
+const MARBLE = tint(M.marble, '#d8d0c0');
+const PANEL = tint(M.paneling, '#6a4a30', { wear: 0.1 });
+const SUITE_WALL = tint(M.plasterCream, '#d8ccb0', { wear: 0.12 });
+const CARPET = tint(M.carpetGreen, '#3a4a3a', { wear: 0.15 });
+const FROSTED: Mat = tint(M.glass, '#dfe6e4');
+
+export function genLisle(c: GenCtx) {
+  const { k, unit: u } = c;
+  const L = towerLayout(u, c.b);
+  const x0 = PARTY, x1 = u.w - PARTY, zl = L.zs - 0.15, Hl = 4.2;
+  // ------------------------------------------------ ground: the marble lobby
+  const lobby = k.cell('lisle_lobby', [x0, 0, WALL_T, x1, Hl, zl], 0);
+  coreFacade(c, lobby, { ...L, fh: Hl }, MARBLE, tint(M.chrome, '#b8a878'), M.woodDark, true);
+  k.room(x0, WALL_T, x1, zl, 0, Hl, { floor: tint(M.terrazzo, '#c8bca8'), wall: MARBLE, ceiling: tint(M.ceilingPlaster, '#e8e0cc') }, {}, { skip: ['z0', 'z1'], dado: tint(M.marble, '#8a7a6a') });
+  const ex = Math.max(x0 + 2.4, L.x0 - 1.6);
+  P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.1, 2.3, tint(M.chrome, '#b8a878'));
+  k.at(0, () => {                                                                      // starter's desk and the directory board
+    G2.bbox(k, x0 + 1.4, zl - 2.6);
+    k.box(x0 + 0.02, 1.2, zl - 3.0, x0 + 0.05, 2.6, zl - 1.6, tint(M.black, '#1a1a18'), { occlude: false });
+    for (let q = 0; q < 18; q++) k.box(x0 + 0.052, 1.3 + q * 0.07, zl - 2.9, x0 + 0.056, 1.33 + q * 0.07, zl - 1.7 - (q % 3) * 0.2, tint(M.paper, '#e8e4d8'), { occlude: false });
+    k.artSlot('sign', x0 + 0.06, 2.45, zl - 2.3, 1.2, 0.2, 1, 0);
+  });
+  for (const z of [WALL_T + 1.8, (WALL_T + zl) / 2, zl - 1.4]) P.globeLight(k, (x0 + x1) / 2, z, Hl, 2.4);
+  k.slot('starter', x0 + 1.4, 0, zl - 2.0, Math.PI / 2);
+  k.marker('spawn', u.door.t, 0, WALL_T + 1.4, '5th Ave office lobby (Lisle & Associates, 11)');
+  // ------------------------------------------------ the core: stairs (the freight stairs) and the elevator to 11
+  const f = Math.max(1, Math.min(10, L.floors - 1)), y0 = f * L.fh, H = Math.min(3.3, L.fh - 0.3);
+  const stairs = stairTower(c, L, lobby, [f]);
+  k.elevator('elevator', ex, zl + 0.75, [0, y0], { w: 1.4, d: 1.3, yaw: 0, labels: ['L', `${f + 1}`] });
+  // ------------------------------------------------ the 11th floor suite
+  const zc = zl - 1.8;                                                                  // corridor band zc..zl
+  const corr = k.cell('lisle_corridor', [x0, y0, zc, x1, y0 + H, zl], f);
+  k.use(corr);
+  k.portalRect(stairs[f], corr, L.x0 + 0.2, zl, L.x0 + 1.1, zl, y0, y0 + 2.1);
+  k.at(y0, () => P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.1, 2.3, tint(M.chrome, '#b8a878')));
+  // plan: records (x0 end, off 'corridor east') and the conference room run the full depth; the right half is the corner
+  // suite: Lisle's office across the front (windows on Fifth), Marjorie's reception behind it on the corridor side
+  const W = x1 - x0, xr = x0 + Math.min(3.2, W * 0.2), xc = xr + Math.max(3.4, W * 0.26), zf = WALL_T + Math.max(4.8, (zc - WALL_T) * 0.55);
+  const ld: [number, number] = [x1 - 2.1, x1 - 1.2];                                 // Lisle's door, in the reception's front wall
+  type Rm = { name: string; a: number; b: number; z0: number; z1: number; door: [number, number] | null; locked?: boolean; key?: string; frosted?: boolean };
+  const rooms: Rm[] = [
+    { name: 'interior.lisle_records', a: x0, b: xr, z0: WALL_T, z1: zc, door: [xr - 1.2, xr - 0.3], locked: true, key: 'key.lisle.records' },
+    { name: 'interior.lisle_conference', a: xr, b: xc, z0: WALL_T, z1: zc, door: [xr + 0.6, xr + 1.5], frosted: true },
+    { name: 'lisle_private_office', a: xc, b: x1, z0: WALL_T, z1: zf, door: null },
+    { name: 'lisle_reception', a: xc, b: x1, z0: zf, z1: zc, door: [xc + 1.0, xc + 2.6], frosted: true },
+  ];
+  const cells: Record<string, number> = {};
+  for (const rm of rooms) {
+    const cell = k.cell(rm.name, [rm.a, y0, rm.z0, rm.b, y0 + H, rm.z1], f);
+    cells[rm.name] = cell; k.use(cell);
+    const winOps = [] as { s0: number; s1: number; y0: number; y1: number; depth: number }[];
+    if (rm.z0 === WALL_T) for (let x = rm.a + 0.9; x + 1.1 < rm.b - 0.4; x += 1.9) winOps.push({ s0: x - rm.a, s1: x - rm.a + 1.1, y0: y0 + 0.8, y1: y0 + 2.5, depth: 0.25 });
+    const z1Ops = rm.door ? [{ s0: rm.b - rm.door[1], s1: rm.b - rm.door[0], y0, y1: y0 + 2.15 }] : rm.name === 'lisle_private_office' ? [{ s0: rm.b - ld[1], s1: rm.b - ld[0], y0, y1: y0 + 2.15 }] : [];
+    const z0Ops = rm.name === 'lisle_reception' ? [{ s0: ld[0] - rm.a, s1: ld[1] - rm.a, y0, y1: y0 + 2.15 }] : winOps;
+    const rec = rm.name.includes('records');
+    k.room(rm.a, rm.z0, rm.b, rm.z1, y0, y0 + H, { floor: rec ? tint(M.lino, '#6a6250') : rm.name === 'lisle_private_office' ? tint(M.carpetRed, '#5a2a24', { wear: 0.1 }) : CARPET, wall: rec ? tint(M.plasterGreen, '#a8b098') : SUITE_WALL, ceiling: tint(M.acoustic, '#e0dccc') },
+      { z0: z0Ops, z1: z1Ops }, { dado: rec ? undefined : PANEL });
+    for (const w of winOps) {                                                          // glazing, a sill, venetian blinds half down, window light
+      const wx0 = rm.a + w.s0, wx1 = rm.a + w.s1;
+      k.box(wx0, y0 + 0.8, WALL_T + 0.02, wx1, y0 + 2.5, WALL_T + 0.035, M.glass, { glass: true, occlude: false });
+      k.box(wx0 - 0.05, y0 + 0.76, WALL_T + 0.02, wx1 + 0.05, y0 + 0.8, WALL_T + 0.22, M.enamelWhite, { occlude: false });
+      for (let y = y0 + 2.45; y > y0 + 1.6; y -= 0.05) k.box(wx0, y, WALL_T + 0.08, wx1, y + 0.012, WALL_T + 0.1, tint(M.enamelCream, '#e8e0cc'), { occlude: false });
+      k.portalRect(cell, -1, wx0, WALL_T, wx1, WALL_T, y0 + 0.8, y0 + 2.5);
+    }
+    if (rm.door) {
+      k.portalRect(corr, cell, rm.door[0], zc, rm.door[1], zc, y0, y0 + 2.15);
+      k.door(`${u.id}:${rm.name.replace('interior.', '')}`, rm.door[0], y0, zc - 0.03, rm.door[1] - rm.door[0], 2.15, 0, -1, { cellA: corr, cellB: cell, locked: rm.locked, key: rm.key, mat: rm.frosted ? tint(M.woodDark, '#5a3a24') : tint(M.woodDark, '#4a3020'), glazed: rm.frosted });
+    }
+  }
+  // Lisle's door: through Marjorie's office only
+  k.portalRect(cells['lisle_reception'], cells['lisle_private_office'], ld[0], zf, ld[1], zf, y0, y0 + 2.15);
+  k.door(`${u.id}:lisle_private`, ld[0], y0, zf + 0.03, ld[1] - ld[0], 2.15, 0, 1, { cellA: cells['lisle_reception'], cellB: cells['lisle_private_office'], mat: tint(M.woodDark, '#3a2416') });
+  k.artSlot('sign', (ld[0] + ld[1]) / 2, y0 + 2.3, zf + 0.04, 0.5, 0.1, 0, 1);       // F. X. LISLE, PRIVATE
+  k.use(corr);
+  // corridor: panelled, carpet runner, the firm's name on the frosted reception doors, a bench, a fire hose cabinet
+  k.room(x0, zc, x1, zl, y0, y0 + H, { floor: tint(M.terrazzo, '#b8b0a0'), wall: SUITE_WALL, ceiling: tint(M.acoustic, '#e0dccc') },
+    { z0: rooms.filter((r) => r.door).map((r) => ({ s0: r.door![0] - x0, s1: r.door![1] - x0, y0, y1: y0 + 2.15 })), z1: [{ s0: x1 - (ex + 0.65), s1: x1 - (ex - 0.65), y0, y1: y0 + 2.3 }, { s0: x1 - (L.x0 + 1.1), s1: x1 - (L.x0 + 0.2), y0, y1: y0 + 2.1 }] },
+    { dado: PANEL });
+  k.box(x0 + 0.5, y0 + 0.004, zc + 0.5, x1 - 0.5, y0 + 0.01, zl - 0.5, tint(M.carpetRed, '#5a2a22'), { occlude: false });
+  const rd = rooms[3].door!;
+  k.box(rd[0], y0 + 1.2, zc - 0.035, rd[1], y0 + 1.95, zc - 0.03, FROSTED, { glass: true, occlude: false });
+  k.artSlot('sign', (rd[0] + rd[1]) / 2, y0 + 1.6, zc + 0.04, 1.2, 0.3, 0, 1);         // LISLE & ASSOCIATES in gold leaf
+  k.at(y0, () => { P.bench(k, { x: (xr + xc) / 2 + 0.3, z: zl - 0.35, yaw: Math.PI }, 1.8, M.woodDark); });
+  k.box(x0 + 1.0, y0 + 0.9, zl - 0.18, x0 + 1.7, y0 + 1.8, zl - 0.02, tint(M.paintRed, '#a02018'), { occlude: false });   // fire hose cabinet
+  for (let x = x0 + 2.0; x < x1 - 1; x += 3.2) P.globeLight(k, x, (zc + zl) / 2, y0 + H, 1.6);
+  k.use(cells['lisle_reception']);
+  // ------------------------------------------------ reception: Marjorie's desk faces the corridor door (the post), waiting chairs
+  const rx = (xc + x1) / 2 + 0.6, rz = zf + (zc - zf) * 0.55;
+  k.at(y0, () => {
+    P.desk(k, { x: rx, z: rz, yaw: Math.PI }, 1.6, 0.8, M.woodDark);
+    P.chair(k, { x: rx, z: rz - 1.1, yaw: 0 }, M.woodDark, M.vinylGreen);
+    D.typewriter(k, rx - 0.35, 0.76, rz - 0.4, 0); deskLamp(k, rx + 0.6, 0.76, rz - 0.55);
+    G2.phone(k, rx + 0.25, 0.76, rz - 0.3);
+    for (let q = 0; q < 3; q++) ccChair(k, xc + 0.45, zf + 0.9 + q * 0.7, Math.PI / 2);
+    P.fileCabinet(k, { x: x1 - 0.4, z: zc - 0.5, yaw: Math.PI / 2 }); P.fileCabinet(k, { x: x1 - 0.4, z: zc - 1.0, yaw: Math.PI / 2 });
+    P.coatRack(k, xc + 0.4, zc - 0.5);
+  });
+  k.at(y0, () => k.post('reception desk', rx, rz - 1.1, Math.PI, ['desk_phone']));
+  k.slot('marjorie', rx, y0, rz - 1.1, Math.PI);
+  P.pendant(k, rx, rz - 0.3, y0 + H, 0.7, 2.8, tint(M.enamelGreen, '#2a5a3a')); P.pendant(k, xc + 1.2, zf + 1.6, y0 + H, 0.7, 1.4, M.enamelCream);
+  k.use(cells['lisle_private_office']);
+  // ------------------------------------------------ Lisle's office: the partners' desk with its back to Fifth, leather chairs, bar cart
+  const ox = (xc + x1) / 2, oz = WALL_T + (zf - WALL_T) * 0.4;
+  k.at(y0, () => {
+    P.desk(k, { x: ox, z: oz, yaw: 0 }, 1.9, 0.9, tint(M.woodDark, '#3a2416'));
+    P.armchair(k, { x: ox, z: oz - 0.55, yaw: 0 }, M.vinylBrown);
+    P.armchair(k, { x: ox - 0.7, z: oz + 1.6, yaw: Math.PI + 0.3 }, tint(M.vinylBrown, '#5a2a1a')); P.armchair(k, { x: ox + 0.7, z: oz + 1.6, yaw: Math.PI - 0.3 }, tint(M.vinylBrown, '#5a2a1a'));
+    deskLamp(k, ox - 0.7, 0.76, oz + 0.3); G2.phone(k, ox + 0.6, 0.76, oz + 0.3); D.paperStacks(k, ox, 0.76, oz + 0.45, 2);
+    P.shelves(k, { x: xc + 0.3, z: zf - 0.4, yaw: -Math.PI / 2 }, Math.min(3, zf - WALL_T - 1.0), { h: 2.2, d: 0.35, levels: 6, goods: 'folded', mat: tint(M.woodDark, '#4a2e1a') });
+    P.sofa(k, { x: x1 - 0.5, z: (WALL_T + zf) / 2 + 0.6, yaw: Math.PI / 2 }, 1.8, tint(M.vinylBrown, '#4a2418'));
+    D.bottle(k, x1 - 1.1, 0.85, zf - 0.5, 0.28, 0.04); D.bottle(k, x1 - 1.0, 0.85, zf - 0.5, 0.3, 0.035);
+  });
+  k.box(x1 - 1.35, y0, zf - 0.75, x1 - 0.75, y0 + 0.82, zf - 0.25, tint(M.woodDark, '#3a2416'), { collide: 'cover' });   // bar cart
+  k.artSlot('photo', ox, y0 + 1.8, zf - 0.03, 0.9, 0.6, 0, -1);                      // a framed photograph (art slot)
+  k.slot('lisle', ox, y0, oz - 0.55, 0);
+  k.marker('safe', xc + 0.05, y0 + 1.4, WALL_T + 1.2, "Lisle's wall safe (behind the painting)");
+  P.pendant(k, ox - 1.2, oz + 0.6, y0 + H, 0.7, 3.0, tint(M.enamelGreen, '#2a5a3a')); P.pendant(k, ox + 1.4, oz + 1.6, y0 + H, 0.7, 1.6, M.enamelCream);
+  k.use(cells['interior.lisle_conference']);
+  // ------------------------------------------------ conference room: the long table down the room, chairs, ashtrays, a carafe
+  const cx = (xr + xc) / 2, cz = WALL_T + (zc - WALL_T) * 0.5, tl = Math.min(6.0, zc - WALL_T - 2.6);
+  k.at(y0, () => {
+    k.box(cx - 0.55, 0.72, cz - tl / 2, cx + 0.55, 0.76, cz + tl / 2, tint(M.woodDark, '#3a2416'), { collide: 'cover' });
+    for (const sz of [-tl / 2 + 0.3, tl / 2 - 0.3]) k.box(cx - 0.4, 0, cz + sz - 0.08, cx + 0.4, 0.72, cz + sz + 0.08, tint(M.woodDark, '#3a2416'), { occlude: false });
+    for (let q = 0; q < Math.floor(tl / 0.75); q++) for (const sx of [-0.85, 0.85]) { const z = cz - tl / 2 + 0.4 + q * 0.75; ccChair(k, cx + sx, z, sx > 0 ? Math.PI / 2 : -Math.PI / 2); k.cyl(cx + sx * 0.45, 0.76, z, 0.05, 0.015, M.glass, 8); }
+    ccChair(k, cx, cz - tl / 2 - 0.5, 0); k.cyl(cx, 0.76, cz, 0.07, 0.24, M.glass, 10);
+  });
+  k.at(y0, () => k.zone('interior.lisle_conference', cx, cz, Math.min(2.0, (xc - xr) / 2), false));
+  for (const dz of [-tl / 3, 0, tl / 3]) P.pendant(k, cx, cz + dz, y0 + H, 0.8, 2.6, M.enamelCream);
+  k.use(cells['interior.lisle_records']);
+  // ------------------------------------------------ records room: steel shelving of file boxes, the ledger cabinet (target)
+  const qx = (x0 + xr) / 2, qz = WALL_T + (zc - WALL_T) * 0.5;
+  k.at(y0, () => {
+    for (let z = WALL_T + 0.6; z < zc - 1.4; z += 1.1) P.shelves(k, { x: x0 + 0.3, z, yaw: -Math.PI / 2 }, Math.min(2.4, xr - x0 - 1.0), { h: 2.2, d: 0.4, levels: 5, goods: 'boxes', mat: tint(M.steel, '#5a6a5a') });
+    for (let q = 0; q < 3; q++) P.fileCabinet(k, { x: xr - 0.4, z: WALL_T + 0.5 + q * 0.5, yaw: Math.PI / 2 });
+  });
+  k.marker('stash', xr - 0.4, y0 + 0.7, WALL_T + 1.0, 'the ledger cabinet (ledger pages to photograph)');
+  k.at(y0, () => k.zone('interior.lisle_records', qx, qz, Math.min(1.8, (xr - x0) / 2 + 0.3), true));
+  P.fluorescent(k, qx, qz - 2.5, y0 + H, 1.22, 1.6, 0, 0); P.fluorescent(k, qx, qz + 2.5, y0 + H, 1.22, 1.6, 0, 1);
+  // general fill: opal globes on the ceiling of every suite room (the shade pendants above are the pools on the desks)
+  for (const rm of rooms) { k.use(cells[rm.name]); const n = Math.max(1, Math.round(((rm.b - rm.a) * (rm.z1 - rm.z0)) / 16)); for (let q = 0; q < n; q++) P.globeLight(k, (rm.a + rm.b) / 2 + ((q % 2) - 0.5) * (n > 1 ? (rm.b - rm.a) * 0.4 : 0), rm.z0 + (rm.z1 - rm.z0) * (q + 0.5) / n, y0 + H, rm.name.includes('records') ? 1.4 : 2.0); }
+  k.use(corr);
+  // ------------------------------------------------ the guard's patrol (narrative names) and the corridor post
+  const zm = (zc + zl) / 2;
+  k.at(y0, () => k.patrol('guard', [['corridor east', x0 + 0.9, zm], ['records door', (rooms[0].door![0] + rooms[0].door![1]) / 2, zc + 0.6], ['elevator bank', ex, zl - 0.9]], true));
+  k.marker('hide', (xr + xc) / 2 + 0.3, y0, zl - 0.35, 'corridor bench (sit, read a paper)');
+  k.use(lobby);
+}
+
+// small local helpers (kept here: only the suite needs a 1974 desk phone and the starter's podium)
+const G2 = {
+  phone(k: import('../../kit/Kit').Kit, x: number, y: number, z: number) {
+    k.box(x - 0.1, y, z - 0.09, x + 0.1, y + 0.07, z + 0.09, M.black, { occlude: false });
+    k.box(x - 0.11, y + 0.07, z - 0.03, x + 0.11, y + 0.11, z + 0.03, M.black, { occlude: false });
+    k.cyl(x, y + 0.071, z + 0.03, 0.04, 0.003, tint(M.enamelWhite, '#d8d4cc'), 10);
+  },
+  bbox(k: import('../../kit/Kit').Kit, x: number, z: number) {
+    k.box(x - 0.45, 0, z - 0.35, x + 0.45, 1.1, z + 0.35, tint(M.woodDark, '#4a3020'), { collide: 'cover' });
+    k.box(x - 0.5, 1.1, z - 0.4, x + 0.5, 1.14, z + 0.4, MARBLE, { occlude: false });
+  },
+};
