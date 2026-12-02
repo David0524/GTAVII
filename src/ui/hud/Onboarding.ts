@@ -1,0 +1,155 @@
+/**
+ * Teaching on touch (gameplay's onboarding audit, docs/gameplay_onboarding_audit.md): a phone has no prompt strip, so
+ * the verbs have to be taught where they're needed. Three pieces, all Design A, all quiet:
+ *  - TeachCards: one short card at a time, at the moment of need (gameplay `teach {verb}`, narrative objective
+ *    `teach` fields through the engine), held until the verb is done or 12 s pass (then it may come back next time),
+ *    never while someone is talking, at most two lines. A verb is taught at most 3 times per profile.
+ *  - GhostThumbs: the first 10 s of play on touch, a ghost thumb circles where the floating stick lives and a ghost
+ *    swipe crosses the look side, each gone as soon as that side is touched. Once per profile.
+ *  - WitnessMarks: a witness running for a call box (gameplay `witness heading`), marked over his head with a thin
+ *    red tick and a line of travel to the box, which gets its own mark; "calling" pulses the box; filed clears both.
+ * GTA V's prologue and RDR2's chapter 1 teach the same way: one verb, at the moment, then out of the way.
+ */
+import type { UiHost } from '../../shared/uiHost';
+import type { UiEvents } from '../../shared/uiEvents';
+import { esc } from '../util';
+
+/** Default copy (gameplay's suggestions); a `teach` event's own text wins. Touch wording; pads/keys get their own. */
+const TOUCH_COPY: Record<string, string> = {
+  move: 'Drag on the left to walk.',
+  look: 'Drag on the right to look around.',
+  sprint: 'Push to the rim to run.',
+  melee: 'Tap to punch. Hold for a heavy blow.',
+  armed: 'Tap a man to lock on. Then Fire.',
+  lock: 'Tap a man to lock on.',
+  cover: 'Tap Cover by a wall or a car.',
+  drive: 'Slide up the pedal for more gas.',
+  exit: 'Hold Exit to bail out at speed.',
+  witness: 'He\'s running for the call box.',
+  heat: 'Get out of sight. Let them lose you.',
+  mouthOff: 'Hold to mouth off.',
+  crouch: 'Hang back. Crouch to stay out of sight.',
+  photo: 'Frame him, then take the picture.',
+};
+const PAD_COPY: Record<string, string> = {
+  sprint: 'Hold the stick forward and sprint.',
+  melee: 'Punch. Hold for a heavy blow.',
+  drive: 'Squeeze to drive.',
+  witness: 'He\'s running for the call box.',
+  heat: 'Get out of sight. Let them lose you.',
+};
+const MAX_TIMES = 3, HOLD_S = 12;
+
+function store<T>(key: string, init: T): { get(): T; set(v: T): void } {
+  return {
+    get() { try { const s = localStorage.getItem(key); return s ? JSON.parse(s) as T : init; } catch { return init; } },
+    set(v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode: teach again next session */ } },
+  };
+}
+
+export class TeachCards {
+  readonly el = document.createElement('div');
+  private cur: { verb: string; t: number } | null = null;
+  private queue: UiEvents['teach'][] = [];
+  private talkT = 0;
+  private seen = store<Record<string, number>>('t74.teach', {});
+  constructor(private host: UiHost) {
+    this.el.className = 'u-teach';
+    host.on('teach', (e) => this.teach(e));
+    host.on('subtitle', (e) => { if (e.channel === 'scene') this.talkT = Math.max(this.talkT, (e.seconds ?? 3) + 0.4); });
+    host.on('choices', () => { this.talkT = Math.max(this.talkT, 4); });
+  }
+
+  /** Queue a verb (also the objective's `teach` field, through GameHud). */
+  push(e: UiEvents['teach']) { this.teach(e); }
+  private teach(e: UiEvents['teach']) {
+    if (e.done) { // the verb was performed: retire the card (and count it learned)
+      if (this.cur?.verb === e.verb) this.close(true);
+      this.queue = this.queue.filter((q) => q.verb !== e.verb);
+      return;
+    }
+    const n = this.seen.get()[e.verb] ?? 0;
+    if (n >= MAX_TIMES || this.cur?.verb === e.verb || this.queue.some((q) => q.verb === e.verb)) return;
+    this.queue.push(e);
+  }
+
+  private open(e: UiEvents['teach']) {
+    const touch = this.host.input.activeDevice === 'touch';
+    const text = e.text ?? (touch ? TOUCH_COPY[e.verb] : PAD_COPY[e.verb] ?? TOUCH_COPY[e.verb]);
+    if (!text) return;
+    const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s);
+    this.cur = { verb: e.verb, t: 0 };
+    this.el.innerHTML = `<p>${esc(text)}</p><i class="fuse"></i>`;
+    this.el.classList.add('on');
+  }
+  private close(learned = false) {
+    if (learned && this.cur) { const s = this.seen.get(); s[this.cur.verb] = MAX_TIMES; this.seen.set(s); }
+    this.cur = null; this.el.classList.remove('on');
+  }
+
+  update(dt: number) {
+    this.talkT = Math.max(0, this.talkT - dt);
+    // never over dialogue: hide while a line plays, keep the clock stopped
+    this.el.classList.toggle('hush', this.talkT > 0);
+    if (this.talkT > 0) return;
+    if (this.cur) { this.cur.t += dt; if (this.cur.t > HOLD_S) this.close(); return; }
+    const next = this.queue.shift(); if (next) this.open(next);
+  }
+}
+
+export class GhostThumbs {
+  readonly el = document.createElement('div');
+  private t = 0; private live = false;
+  private done = store<boolean>('t74.ghost', false);
+  constructor(private host: UiHost) {
+    this.el.className = 'u-ghost';
+    this.el.innerHTML = '<div class="gh-move"><i></i><span>Move</span></div><div class="gh-look"><i></i><span>Look</span></div>';
+    addEventListener('pointerdown', (e: PointerEvent) => {
+      if (!this.live) return;
+      const side = e.clientX < innerWidth / 2 ? 'move' : 'look';
+      this.el.querySelector(`.gh-${side}`)!.classList.add('gone');
+      if (this.el.querySelectorAll('.gone').length === 2) this.finish();
+    }, { capture: true });
+  }
+  private finish() { this.live = false; this.el.classList.remove('on'); this.done.set(true); }
+  /** playing: the player has control (not a cutscene, menu or the title). */
+  update(dt: number, playing: boolean) {
+    if (this.done.get() || this.host.input.activeDevice !== 'touch') { if (this.live) this.finish(); return; }
+    if (!playing) { this.el.classList.remove('on'); return; }
+    this.t += dt;
+    if (!this.live && this.t > 1.2) { this.live = true; this.el.classList.add('on'); }
+    if (this.live && this.t > 11.2) this.finish();
+  }
+}
+
+export class WitnessMarks {
+  readonly el = document.createElement('div');
+  private marks = new Map<string, { who: HTMLElement; box: HTMLElement | null }>();
+  constructor(private host: UiHost) { this.el.className = 'u-witness'; }
+
+  update() {
+    const ws = this.host.witnesses?.() ?? [];
+    const seen = new Set<string>();
+    for (const w of ws) {
+      seen.add(w.id);
+      let m = this.marks.get(w.id);
+      if (!m) {
+        const who = document.createElement('div'); who.className = 'wt-who'; who.innerHTML = '<i></i>';
+        const box = w.to ? document.createElement('div') : null; if (box) { box.className = `wt-box ${w.to!.kind}`; box.innerHTML = `<i></i><span>${w.to!.kind === 'unit' ? 'Radio car' : w.to!.kind === 'payphone' ? 'Payphone' : 'Call box'}</span>`; }
+        this.el.append(who, ...(box ? [box] : [])); m = { who, box }; this.marks.set(w.id, m);
+      }
+      this.place(m.who, w.x, w.y + 2.05, w.z);
+      if (m.box && w.to) { this.place(m.box, w.to.x, (w.to.y ?? w.y) + 1.6, w.to.z, true); m.box.classList.toggle('calling', w.state === 'calling'); }
+    }
+    for (const [id, m] of this.marks) if (!seen.has(id)) { m.who.remove(); m.box?.remove(); this.marks.delete(id); }
+  }
+  /** Over the point when on screen; clamped to the frame edge (pointing at it) when not. */
+  private place(el: HTMLElement, x: number, y: number, z: number, edge = false) {
+    const p = this.host.project?.(x, y, z) ?? null;
+    const W = innerWidth, H = innerHeight, pad = 28;
+    if (p && p.x > pad && p.x < W - pad && p.y > pad && p.y < H - pad) { el.style.transform = `translate(${p.x}px, ${p.y}px)`; el.classList.remove('off'); return; }
+    if (!edge && !p) { el.classList.add('off'); el.style.transform = 'translate(-100px,-100px)'; return; }
+    const cx = W / 2, cy = H / 2, dx = (p?.x ?? cx) - cx, dy = (p?.y ?? H) - cy, k = Math.min((W / 2 - pad) / Math.abs(dx || 1), (H / 2 - pad) / Math.abs(dy || 1));
+    el.style.transform = `translate(${cx + dx * k}px, ${cy + dy * k}px)`; el.classList.add('off');
+  }
+}

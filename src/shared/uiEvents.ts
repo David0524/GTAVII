@@ -37,6 +37,9 @@ export interface UiEvents {
   arrested: { lead: LeadId; precinct: string; station: { id: string; name: string }; fine: number; cashTaken?: number; confiscated?: { id: string; qty: number }[]; priors?: number; kinds?: string[] };
   /** gameplay `released`, after the engine put the player at the precinct desk and advanced the clock (cents). */
   released: { lead: LeadId; precinct: string; how: CustodyRelease; by?: string; cents: number; finePaid: number; hoursLost: number; propertyBack: boolean; at: { id: string; name: string } };
+  /** Teach a verb on screen now (gameplay's first-need guess, or an objective's `teach` field); `done` retires it
+   *  when the player performs it. `text` overrides UI's default copy. */
+  teach: { verb: string; text?: string; done?: boolean };
   /** A mission ended: the end card (src/ui/hud/MissionCard.ts). `cash` = the player's cut; `lines` = extra label/value rows. */
   missionEnd: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[] };
 }

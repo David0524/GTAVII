@@ -18,10 +18,10 @@ import { settings } from '../../settings/Settings';
 import { fullscreenRoute, enterFullscreen, showInstallCard, type FullscreenRoute } from './installCard';
 import './touch.css';
 
-type Slot = 'primary' | 'ctx' | 'a' | 'b' | 'c' | 'menu' | 'arrowL' | 'arrowR';
+type Slot = 'primary' | 'ctx' | 'a' | 'b' | 'c' | 'd' | 'menu' | 'arrowL' | 'arrowR';
 /** Centre offsets from the bottom-right safe corner (CSS px at scale 1); menu is from the top-right. */
 export const SLOTS: Record<Slot, { x: number; y: number }> = {
-  primary: { x: 86, y: 104 }, ctx: { x: 86, y: 232 }, a: { x: 196, y: 84 }, b: { x: 196, y: 190 }, c: { x: 196, y: 276 },
+  primary: { x: 86, y: 104 }, ctx: { x: 86, y: 232 }, a: { x: 196, y: 84 }, b: { x: 196, y: 190 }, c: { x: 196, y: 276 }, d: { x: 296, y: 70 },
   menu: { x: 34, y: 32 }, arrowL: { x: -78, y: 84 }, arrowR: { x: -190, y: 84 },
 };
 
@@ -67,6 +67,8 @@ export class TouchLayout {
       { id: 'gas', slot: 'primary', kind: 'pedal', w: 82, h: 140, label: 'Gas', in: ['drive'] },
       { id: 'ctx', slot: 'ctx', kind: 'round', w: 76, label: '', in: ['foot', 'combat', 'drive'], when: () => this.mode === 'drive' || hasCtx() },
       { id: 'weapon', slot: 'a', kind: 'round', w: 62, label: 'Weapon', in: ['foot'], when: armed },
+      { id: 'photo', slot: 'd', kind: 'round', w: 62, label: 'Photo', in: ['foot'], when: () => !!this.host.touch?.photoReady?.() },
+      { id: 'crouch', slot: 'b', kind: 'round', w: 58, label: 'Crouch', in: ['foot'], when: () => !!this.host.touch?.stealthy?.() },
       { id: 'cover', slot: 'a', kind: 'round', w: 66, label: 'Cover', in: ['combat'] },
       { id: 'brake', slot: 'a', kind: 'pedal', w: 74, h: 104, label: 'Brake', in: ['drive'] },
       { id: 'reload', slot: 'b', kind: 'round', w: 58, label: 'Reload', in: ['combat'] },
@@ -84,7 +86,7 @@ export class TouchLayout {
     for (const d of this.defs) this.root.appendChild(this.build(d));
     // fullscreen (tries to lock landscape) and the portrait "rotate" prompt, carried over from the old TouchControls
     // fullscreen: the API where it exists; on iPhone (no element fullscreen) the install card; hidden when installed
-    this.fs.className = 't74-fs'; this.fs.textContent = '⛶'; this.fs.title = 'Full screen';
+    this.fs.className = 't74-fs'; this.fs.textContent = '⛶'; this.fs.title = 'Full screen'; this.fs.style.display = 'none'; // lives in the Menu sheet
     this.fsRoute = fullscreenRoute();
     this.fs.addEventListener('click', () => { if (this.fsRoute === 'api') void enterFullscreen(); else if (this.fsRoute === 'install') showInstallCard('fullscreen'); });
     const rot = document.createElement('div'); rot.className = 't74-rotate'; rot.innerHTML = '↻<br><br>Rotate your phone<br><small>Tenderloin ’74 plays in landscape</small>';
@@ -165,6 +167,8 @@ export class TouchLayout {
           if (fastExit) { if (!long && t?.horn) { t.horn(true); setTimeout(() => t.horn?.(false), 220); } break; }
           if (long) { if (this.mode === 'drive') t?.horn?.(false); } else if (t) t.doContext(this.moveDir()); else inp.tap('use'); if (!long) hap(); break;
         case 'menu': inp.tap('pause'); break;
+        case 'photo': t?.takePhoto?.(); hap(); break;
+        case 'crouch': t?.crouch?.(); hap(); break;
       }
     };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
@@ -313,6 +317,7 @@ export class TouchLayout {
         if (!sm) { sm = document.createElement('small'); sm.className = 'alt'; ctxEl.appendChild(sm); }
         sm.textContent = altL ? `Hold · ${altL}` : ''; ctxEl.classList.toggle('has-alt', !!altL);
       }
+      const cr = this.els.get('crouch'); if (cr) { const on = !!t?.crouched?.(); cr.classList.toggle('lit', on); (cr.firstElementChild as HTMLElement).textContent = on ? 'Stand' : 'Crouch'; }
       const cov = t?.coverLabel?.(); if (cov) (this.els.get('cover')!.firstElementChild as HTMLElement).textContent = cov;
       // the one jump button is also climb and vault (MOVEMENT.md): its label follows the engine's traversal check
       const tr = this.host.traversal?.() ?? null, jl = tr ? TRAVERSAL_VERB[tr.kind] : 'Jump';
