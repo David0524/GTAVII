@@ -78,6 +78,13 @@ export interface MissionHost {
   /** sneak / disguise objectives (gameplay stealthFromObjective + beginStealth); the zone is the objective's place */
   stealthBegin?(o: Objective, zone: { id: string; x: number; z: number; r: number } | null, missionId: string): void;
   stealthEnd?(): void;
+  /** gameplay retry (request 20): a checkpoint at mission start, cleared on pass; mid-objective saves gameplay throttles */
+  checkpoint?(): void;
+  clearCheckpoint?(): void;
+  midCheckpoint?(o: Objective, elapsedSec: number): void;
+  /** a dialogue line was heard / may be skipped on a retry */
+  heard?(lineKey: string): void;
+  skip?(lineKey: string): boolean;
 }
 
 const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return (h % 24) * 60 + (m || 0); };
@@ -152,6 +159,7 @@ export class MissionRuntime {
   }
 
   begin(m: MissionDef, fromObjective = 0) {
+    if (fromObjective === 0 && !this.retrying) this.host.checkpoint?.();
     const g = this.givers.get(m.id); if (g) { g.remove(); this.givers.delete(m.id); }
     this.host.state().missions[m.id] = 'active';
     this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0 };
@@ -198,6 +206,7 @@ export class MissionRuntime {
   private tick(dt: number, p: ReturnType<MissionHost['player']>) {
     const a = this.active!, o = this.current(); if (!o || a.busy) return;
     a.t += dt;
+    this.host.midCheckpoint?.(o, a.t);
     // routes (escort/follow content: "a chain of goto objectives at each route point, each starting its leg's dialogue")
     if (o.route?.length) {
       const leg = a.leg ?? 0, pt = this.where(o.route[leg]);
@@ -249,7 +258,12 @@ export class MissionRuntime {
         if (c.goto && byId.has(c.goto)) i = byId.get(c.goto)! - 1;
         continue;
       }
-      if (l.text) await this.host.say(l, script);
+      if (l.text) {
+        const key = `${script}/${l.id}`;
+        if (this.retrying && this.host.skip?.(key)) continue; // heard before the fail: skip on the retry
+        this.host.heard?.(key);
+        await this.host.say(l, script);
+      }
     }
   }
 
@@ -265,6 +279,26 @@ export class MissionRuntime {
     this.active = null;
     // retry from the last checkpoint reached (the player chooses to start it again by walking back to it; MVP: restart there)
     if (cp) { const idx = a.def.objectives.findIndex((o) => o.id === cp); this.resumeAt = { id: a.def.id, idx }; }
+    this.lastFailed = a.def.id;
+  }
+  private lastFailed: string | null = null;
+  private retrying = false;
+  /**
+   * Retry the mission that just failed (UI's Retry): at gameplay's mid-objective save when there is one (objective id +
+   * elapsed seconds), else at the last scripted checkpoint reached, else from the start. Dialogue heard before the fail
+   * is skipped (gameplay skipDialogue).
+   */
+  retry(mid?: { objective: string; elapsed: number } | null) {
+    const id = this.lastFailed; if (!id || this.active) return false;
+    const m = this.missions.get(id); if (!m) return false;
+    let idx = this.resumeAt?.id === id ? this.resumeAt.idx : 0;
+    if (mid) { const k = m.objectives.findIndex((o) => o.id === mid.objective); if (k >= 0) idx = k; }
+    this.retrying = true;
+    this.begin(m, idx);
+    const act = this.active as { t: number } | null; // set by begin()
+    if (mid && act) act.t = mid.elapsed;
+    this.resumeAt = null; this.lastFailed = null;
+    return true;
   }
   resumeAt: { id: string; idx: number } | null = null;
 
@@ -272,6 +306,7 @@ export class MissionRuntime {
     this.releaseCompanion?.(); this.releaseCompanion = null;
     const a = this.active!, r = a.def.rewards ?? {}, st = this.host.state();
     st.missions[a.def.id] = a.def.repeatable ? `done@${this.host.clock().date}` : 'done';
+    this.host.clearCheckpoint?.(); this.retrying = false;
     if (a.def.repeatable) (st.visits ??= {})[a.def.id] = (st.visits[a.def.id] ?? 0) + 1;
     if (a.def.kind === 'side') this.host.questState?.(a.def.id, 'after');
     for (const f of r.setFlags ?? []) st.flags[f] = true;

@@ -79,6 +79,17 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
       g.beginStealth(stealthFromObjective(o as never, watcher, zone));
     },
     stealthEnd: () => d.gameplay()?.endStealth?.(),
+    // retry (gameplay request 20): gameplay owns when a save is safe; the runtime just reports
+    checkpoint: () => (d.gameplay() as unknown as { checkpoint?(): void } | null)?.checkpoint?.(),
+    clearCheckpoint: () => (d.gameplay() as unknown as { clearCheckpoint?(): void } | null)?.clearCheckpoint?.(),
+    midCheckpoint: (o, t) => {
+      const g = d.gameplay() as unknown as { midCheckpoint?(o: unknown, t: number, pose: unknown): void; heat?(): { level?: number }; hud?(): { hp: number; maxHp: number } | null } | null;
+      if (!g?.midCheckpoint) return;
+      const p = d.player(), h = g.hud?.();
+      g.midCheckpoint(o, t, { player: { x: p.x, z: p.z, vehicle: p.inCar ? 'car' : null }, target: null, heat: 0, hpFrac: h ? h.hp / h.maxHp : 1 });
+    },
+    heard: (k) => (d.gameplay() as unknown as { dialogueHeard?(k: string): void } | null)?.dialogueHeard?.(k),
+    skip: (k) => !!(d.gameplay() as unknown as { skipDialogue?(k: string): boolean } | null)?.skipDialogue?.(k),
   };
   const rt = new MissionRuntime(host, P, missions, interiors, placeRecs);
   if (P.misses.length) console.warn('[missions] unresolved places', P.misses);

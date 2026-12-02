@@ -360,9 +360,7 @@ async function main() {
       // breakable street props (gameplay request 23.6): a broken call box, payphone or hydrant disappears from the street
       x.g.on('propBroken', (e: { id: string }) => { furniture.setBroken(e.id, true); });
       x.g.on('money', (e: { lead: string; delta: number }) => uiEvents.emit('money', { lead: e.lead as never, delta: e.delta / 100, cash: cashOf(e.lead, 0) }));
-      x.g.on('notice', (e: { kind: string; receipt?: { shop?: string; total?: number } }) => {
-        if (e.kind === 'receipt' && e.receipt) uiEvents.emit('notify', { kind: 'toast', text: `${e.receipt.shop ?? 'Receipt'}: $${((e.receipt.total ?? 0) / 100).toFixed(2)}` });
-      });
+      x.g.on('notice', (e: { kind: string; receipt?: unknown }) => { if (e.kind === 'receipt' && e.receipt) uiEvents.emit('receipt', e.receipt as never); });
       if (params.get('tune') === '1') void import('./gameplay/scene/TuningPanel').then((m) => m.mountTuningPanel(x.g, (text) => uiEvents.emit('notify', { kind: 'toast', text })));
       // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
       type Spot = { x: number; z: number; heading?: number; name?: string };
@@ -371,32 +369,14 @@ async function main() {
         player.teleport(p.x, heightAt(p.x, p.z) + SIDEWALK_H, p.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
         if (hours > 0) advanceClock(hours * 60);
       };
-      const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
-      x.g.on('wasted', (e: { hospital: Spot; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; checkpoint?: boolean }) => {
+      x.g.on('wasted', (e: { lead: string; hospital: Spot & { id?: string }; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; lostCash?: number; checkpoint?: boolean; debtTotal?: number }) => {
         respawnAt(e.hospital, e.hoursLost);
-        const owe = e.debt ? `, ${usd(e.debt)} still owed` : e.writtenOff ? `, ${usd(e.writtenOff)} written off` : '';
-        uiEvents.emit('notify', { kind: 'toast', text: `Wasted. ${e.hospital.name ?? 'Hospital'}: bill ${usd(e.bill ?? 0)}, paid ${usd(e.paid ?? 0)}${owe}.` });
-        if (e.checkpoint) void new Promise<string>((resolve) => uiEvents.emit('choices', { prompt: 'Try the job again from the last checkpoint?', choices: [{ id: 'retry', text: 'Retry' }, { id: 'no', text: 'Not now' }], resolve }))
-          .then((c) => { if (c === 'retry') (x.g as unknown as { retryCheckpoint?(): boolean }).retryCheckpoint?.(); });
+        uiEvents.emit('wasted', { lead: e.lead as never, hospital: { id: e.hospital.id ?? 'hospital', name: e.hospital.name ?? 'Hospital' }, bill: e.bill ?? 0, paid: e.paid ?? 0, debt: e.debt ?? 0, writtenOff: e.writtenOff ?? 0, lostCash: e.lostCash, hoursLost: e.hoursLost, checkpoint: !!e.checkpoint, debtTotal: e.debtTotal });
       });
-      const custody = () => {
-        const v = (x.g as unknown as { custodyView?(): { fine: number; options: { how: string; cents: number; affordable: boolean; note: string; by?: string[] }[] } | null }).custodyView?.();
-        if (!v) return;
-        const label: Record<string, string> = { desk: 'Envelope for the desk sergeant', lawyer: 'Call a lawyer', bail: 'Someone posts bail', night: 'A night in the tank' };
-        void new Promise<string>((resolve) => uiEvents.emit('choices', {
-          prompt: `Booked. Fine ${usd(v.fine)}.`,
-          choices: v.options.map((o) => ({ id: o.how, text: `${label[o.how] ?? o.how}${o.cents ? ` (${usd(o.cents)})` : ''}`, disabled: o.affordable ? undefined : 'Not enough money', confirm: o.note })),
-          resolve,
-        })).then((how) => {
-          const o = v.options.find((q) => q.how === how);
-          const ok = (x.g as unknown as { release(how: string, by?: string): boolean }).release(how, o?.by?.[0]);
-          if (!ok) { uiEvents.emit('notify', { kind: 'toast', text: how === 'desk' ? "The sergeant won't take it." : 'Not possible.' }); custody(); }
-        });
-      };
-      x.g.on('arrested', () => custody());
-      x.g.on('released', (e: { at: Spot; hoursLost: number; finePaid?: number }) => {
+      x.g.on('arrested', (e: { lead: string; precinct: string; station: { id: string; name: string }; fine: number; cashTaken?: number; confiscated?: { id: string; qty: number }[]; priors?: number; kinds?: string[] }) => uiEvents.emit('arrested', { ...e, lead: e.lead as never }));
+      x.g.on('released', (e: { lead: string; precinct: string; how: string; by?: string; cents: number; finePaid: number; hoursLost: number; propertyBack: boolean; at: Spot & { id: string; name: string } }) => {
         respawnAt(e.at, e.hoursLost);
-        uiEvents.emit('notify', { kind: 'toast', text: `Released at ${e.at.name ?? 'the precinct'}${e.finePaid ? `, fine ${usd(e.finePaid)}` : ''}.` });
+        uiEvents.emit('released', e as never);
       });
       // police dispatch scanner (audio 14): audio voices gameplay's radio/police events; radio text uses audio's
       // place names (the rendered vocabulary); dispatch lines show as subtitles
@@ -550,6 +530,19 @@ async function main() {
         status: () => { const r = g.permitStatus() as { status: 'none' | 'pending' | 'held' | 'refused'; day?: number }; return { status: r.status, day: r.day === undefined ? undefined : `day ${r.day}` }; },
         apply: () => { const r = g.applyForPermit() as string; return r === 'applied' || r === 'pending' || r === 'held' ? { ok: true, text: r } : { ok: false, text: r }; },
       };
+    },
+    get custody() {
+      const g = gp?.g as unknown as { custodyView(): unknown; release(how: string, by?: string): boolean } | undefined;
+      return g ? { view: () => g.custodyView() as never, release: (how: string, by?: string) => g.release(how, by) } : undefined;
+    },
+    // Retry (request 20): gameplay's mid-objective save first (put the player back there), else the scripted checkpoint
+    retryCheckpoint: () => {
+      const g = gp?.g as unknown as { retryFromMid?(): { objective: string; elapsed: number; player: { x: number; z: number; yaw?: number } } | null; retryCheckpoint?(): boolean } | undefined;
+      if (!g) return;
+      const m = g.retryFromMid?.() ?? null;
+      if (m) player.teleport(m.player.x, heightAt(m.player.x, m.player.z) + SIDEWALK_H, m.player.z, m.player.yaw ?? player.heading);
+      else g.retryCheckpoint?.();
+      missions?.retry(m);
     },
     get garage() {
       const g = gp?.g as unknown as Record<string, (...a: unknown[]) => unknown> | undefined; if (!g?.carModsView) return undefined;
