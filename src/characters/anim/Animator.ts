@@ -17,7 +17,7 @@ interface Action { clip: number; t: number; w: number; target: number; loop: boo
 
 /** Public action names → clips and layers. UAL clip names are accepted directly as well. */
 export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; loop?: boolean }> = {
-  hail_cab: { clip: 'hail_cab', layer: 'upper' }, punch_light: { clip: 'Punch_Jab', layer: 'upper' }, punch_heavy: { clip: 'Punch_Cross', layer: 'upper' }, inspect: { clip: 'inspect', layer: 'full', loop: true }, shove: { clip: 'shove', layer: 'upper', loop: true }, exchange_details: { clip: 'exchange_details', layer: 'upper', loop: true }, play_cards: { clip: 'play_cards', layer: 'full', loop: true }, cooloff: { clip: 'cooloff', layer: 'full', loop: true }, slumped: { clip: 'slumped', layer: 'full', loop: true }, sweep: { clip: 'sweep', layer: 'full', loop: true }, drunk_sway: { clip: 'drunk_sway', layer: 'upper', loop: true }, check_watch: { clip: 'cs.m01.teddy_check_watch', layer: 'upper' }, wave: { clip: 'cs.m01.mayhew_wave', layer: 'upper' }, reload: { clip: 'Pistol_Reload', layer: 'upper' }, shoot: { clip: 'Pistol_Shoot', layer: 'upper' }, sit_stoop: { clip: 'sit_stoop', layer: 'full', loop: true }, climb_ledge: { clip: 'ClimbUp_1m', layer: 'full' }, roll: { clip: 'Roll', layer: 'full' },
+  hail_cab: { clip: 'hail_cab', layer: 'upper' }, toss_wrapper: { clip: 'toss_wrapper', layer: 'upper' }, eat: { clip: 'eat', layer: 'upper' }, shine_customer: { clip: 'shine_customer', layer: 'full', loop: true }, monte_shuffle: { clip: 'monte_shuffle', layer: 'upper', loop: true }, hit_head_upper: { clip: 'Hit_Head', layer: 'upper' }, hit_chest: { clip: 'Hit_Chest', layer: 'upper' }, hit_knockback: { clip: 'Hit_Knockback', layer: 'full' }, hit_back: { clip: 'hit_back', layer: 'upper' }, hit_arm_l: { clip: 'hit_arm_l', layer: 'upper' }, hit_arm_r: { clip: 'hit_arm_r', layer: 'upper' }, knee_drop_l: { clip: 'knee_drop_l', layer: 'full' }, knee_drop_r: { clip: 'knee_drop_r', layer: 'full' }, plead: { clip: 'plead', layer: 'full', loop: true }, crawl: { clip: 'crawl', layer: 'full', loop: true }, punch_light: { clip: 'Punch_Jab', layer: 'upper' }, punch_heavy: { clip: 'Punch_Cross', layer: 'upper' }, inspect: { clip: 'inspect', layer: 'full', loop: true }, shove: { clip: 'shove', layer: 'upper', loop: true }, exchange_details: { clip: 'exchange_details', layer: 'upper', loop: true }, play_cards: { clip: 'play_cards', layer: 'full', loop: true }, cooloff: { clip: 'cooloff', layer: 'full', loop: true }, slumped: { clip: 'slumped', layer: 'full', loop: true }, sweep: { clip: 'sweep', layer: 'full', loop: true }, drunk_sway: { clip: 'drunk_sway', layer: 'upper', loop: true }, check_watch: { clip: 'cs.m01.teddy_check_watch', layer: 'upper' }, wave: { clip: 'cs.m01.mayhew_wave', layer: 'upper' }, reload: { clip: 'Pistol_Reload', layer: 'upper' }, shoot: { clip: 'Pistol_Shoot', layer: 'upper' }, sit_stoop: { clip: 'sit_stoop', layer: 'full', loop: true }, climb_ledge: { clip: 'ClimbUp_1m', layer: 'full' }, roll: { clip: 'Roll', layer: 'full' },
   vault: { clip: 'vault', layer: 'full' }, vault_turnstile: { clip: 'vault', layer: 'full' }, climb: { clip: 'climb', layer: 'full' }, fence: { clip: 'fence', layer: 'full' },
   ladder: { clip: 'ladder', layer: 'full', loop: true }, ladder_pull: { clip: 'ladder_pull', layer: 'full' }, hang: { clip: 'hang', layer: 'full', loop: true },
   drop_land: { clip: 'drop_land', layer: 'full' }, drop_roll: { clip: 'Roll', layer: 'full' }, roof_jump: { clip: 'roof_jump', layer: 'full' },
@@ -114,6 +114,9 @@ export class Animator {
   lean = { pitch: 0, roll: 0 };
   /** 0..1: drunk (Character.setDrunk): a slow lateral roll and stagger on top of the lean */
   drunk = 0;
+  /** Character.setLimp: injured leg and severity 0..1 */
+  limp: { side: 'l' | 'r'; amount: number } | null = null;
+  private limpW = 0;
   /** Stair gait (-1 down .. +1 up, set by the character from step cadence): higher knee lift on the swing leg, a forward lean going up. */
   stair = 0;
   /** Contact state per foot (true = planted) for foot locking. */
@@ -313,6 +316,14 @@ export class Animator {
         rotLocal(out, side === 'l' ? JI.calf_l : JI.calf_r, 0.55 * up + 0.22 * down, 0, 0);
       }
       rotLocal(out, JI.spine_01, 0.07 * up - 0.03 * down, 0, 0);
+    }
+    // limp (Character.setLimp): on the injured leg's stance the hip drops and the torso leans over it
+    if (this.limp && this.grounded && moveW > 0.2) {
+      const sd = this.limp.side, w = (this.planted[sd] ? 1 : 0), k = this.limp.amount * moveW;
+      this.limpW += (w - this.limpW) * Math.min(1, dt * 12);
+      out.pelvis[1] -= 0.028 * k * this.limpW;
+      rotLocal(out, JI.spine_01, 0.04 * k * this.limpW, 0, (sd === 'l' ? 1 : -1) * 0.1 * k * this.limpW);
+      rotLocal(out, JI.neck_01, 0, 0, (sd === 'l' ? -1 : 1) * 0.05 * k * this.limpW);
     }
     const g = this.p.girth ?? 0;
     if (g) { rotLocal(out, JI.upperarm_l, 0, 0, g); rotLocal(out, JI.upperarm_r, 0, 0, -g); }

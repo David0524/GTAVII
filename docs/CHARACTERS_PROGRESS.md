@@ -786,6 +786,163 @@ Board: `shots/characters/47_ict_pool.jpg`, from `?characters=1&scene=rocketbox&p
 - No distance switch between Delphine's full and light meshes.
 - Only 10 identities.
 
+## Hand props for the vendor clips (oversight, item 2)
+
+Board: `shots/characters/57_vendor_props.jpg`. Top: the clips with their props. Bottom: close-ups of eating a frank, dealing cards and tossing the wrapper.
+
+**Props.** `Character.holdProp(kind)` now covers a frank in a bun (with mustard), a pretzel, a paper cup with a blue band, a crumpled wrapper, a shoe brush, cards, a notepad and the broom.
+- Each is a few primitives on the hand bone's knuckle frame.
+- Geometry and materials are built once per kind and shared by every holder.
+
+**Selection.** `CrowdRenderer` chooses the prop from the action and the sim's `carry` (`propFor`):
+
+| Action | Prop |
+|---|---|
+| `eat_walk`, `eat` | frank (a pretzel if the carry says so) |
+| `sip_walk` | cup |
+| `shine_shoes` | brush |
+| `deal_cards`, `monte_shuffle`, `play_cards` | cards |
+| `exchange_details` | notepad |
+| `sweep` | broom |
+| `toss_wrapper` | wrapper, held only while the one-shot plays |
+
+**vs GTA V.** Props in the near ring, as V does. Distant (baked) crowd figures still go without.
+
+## Hair and collar redo (oversight review of boards 51 and 53: not accepted)
+
+Board: `shots/characters/56_hair_collar_redo.jpg`. Top: the review state. Middle: after. Bottom: medium shot of the leads at gameplay distance.
+
+**Asset scouting** (FREE_ASSETS gate; Sonnet helper). No free slicked-back hair card set exists.
+- MakeHuman Hair 01 (CC0): reference card meshes only, none in this style.
+- OpenGameArt "Hair Alphas For Days": its licence page couldn't be read, so it fails the gate until checked.
+- GBH Tool (GPL, build-time only) would let us generate our own atlas, but there's no Blender here.
+- So the strand atlas stays our own generated texture (`tools/characters/hair_strands.py`, CC0 by construction). Nothing was downloaded.
+
+**Hair, against oversight's three requirements.**
+- **(a) Shading.**
+  - Cards already used alpha-to-coverage and a root-to-tip gradient.
+  - Added a Kajiya-Kay strand highlight: the strand direction comes from screen-space derivatives (the cards have no tangents, and the built-in anisotropy broke the WebGL2 shader). A key light from above; a tight bright lobe for pomaded hair, a broad one otherwise.
+  - Pomaded hair also gets lower roughness and stronger specular.
+  - Card tips now fade over the last fifth, so staggered card ends no longer stair-step.
+- **(b) Scalp base.** A hair-coloured base is painted onto the Rocketbox scalp wherever our hair roots cover it, so no skin shows between cards. It is darkened as a root layer, salt-and-pepper by the hair's grey, with a fine combed streak. It is limited to above a hairline from the head's own eye line (front 6.5 cm, sides 2 cm, nape -5 cm, soft over 2 cm).
+- **(c) Distance from the scalp.** Cards were already fitted to the head's scalp (`conformHair`) and pulled 5 mm tighter for pomade. Slick cards are now broad and overlapping (about 1.9 cm wide, 520 cards, a 25% taper), so they read as a combed surface rather than separate cards.
+
+**Collar.**
+- The stand is now 4–7 mm off the neck (was about 2 cm), and the fold 4 mm proud of it.
+- Stand 3.4 cm at the back, fall 3.6 cm; the points keep the 1970s long point.
+- A contact shadow where the stand meets the neck, and an AO line along the jacket collar's top edge where it meets the shirt collar.
+
+**vs GTA V / VI / RDR2.**
+- Nick's hair now reads as combed-back salt-and-pepper with a pomade sheen in three-quarter view, close to GTA V's lead hair at gameplay distance. RDR2's pomaded heads (Dutch, Hosea) have strand-level shading and flyaways; we don't.
+- The collar sits on the neck the way V's do.
+
+**Not done (honest).**
+- The crown reads slightly spiky from the front.
+- The back shows strand noise.
+- A closed collar under a tie (Teddy, act 2) still reads as a white ring at the throat.
+- The shirt collar is still a separate trim, not part of the shirt mesh.
+- The jacket's back collar shows as a separate flap.
+- No period photo is attached yet. Reference used: NARA DOCUMERICA 1973–74 New York street photos (public domain), noted in `docs/WARDROBE_1974.md`.
+
+## Vendor work, completed (STREET_VENDORS.md)
+
+Board: `shots/characters/55_vendor_work.jpg`. Left to right: wrapper toss, eat, shoeshine customer, monte shuffle, then the existing shine, serve (with making change) and call.
+
+**New clips.**
+- `toss_wrapper`: the wrapper crumpled in both hands, then flicked down and away. A crowd one-shot via `trigger(id, 'toss_wrapper')`.
+- `eat`: the player's standing purchase; food to the mouth twice, chewing between.
+- `shine_customer`: seated on the stand with one foot on the rest, reading. Hold it on the player during gameplay's `shine`.
+- `monte_shuffle`: hands sliding the three cards over each other, for vendors. Held with `hold(id, 'monte_shuffle')`.
+
+**Already in.** Serve with making change, call out, push cart, shine shoes, deal cards, and eating or sipping on the move.
+
+**vs GTA V / VI / RDR2.** The scenario coverage is about what GTA V has for street vendors. The clips are hand-keyed, not mocapped, and there are no food or wrapper props in the hands yet.
+
+## Hit reactions by region, limp, downed (oversight: part of the aim milestone)
+
+Board: `shots/characters/54_hit_reactions.jpg`. Left to right, at 0.45 s: head, chest, from behind, heavy torso knockback, arm, light leg stumble, heavy leg knee drop, plead, crawl.
+
+**`Character.hit(region, { from?, heavy? })`.** `region` matches gameplay's `Region` (head, torso, arm_l/r, leg_l/r). `from` is the shot's direction of travel; `heavy` marks a big calibre or a close shotgun.
+- **Head:** UAL `Hit_Head` on the upper body, plus a procedural snap of the neck and head away from the shot (a damped spring, about 0.4 s).
+- **Torso:**
+  - from the front: varies between `Hit_Chest` and the `flinch` clip;
+  - from behind: `hit_back` (thrown forward, arms flung back);
+  - heavy: `Hit_Knockback`, which ends on the ground.
+- **Arm:** `hit_arm_l/r`: the arm jerks back, then the other hand clutches the wound.
+- **Leg:**
+  - light: `stumble` plus a limp of 0.45;
+  - heavy: `knee_drop_l/r` (down on that knee with a hand to the thigh, then back up) plus a limp of 0.9.
+
+**Limp and downed.**
+- `setLimp(side, amount)`: on the injured leg's stance the hip drops and the torso leans over it.
+- `setDowned('plead' | 'crawl' | 'lie' | null)`: kneeling with hands raised, crawling face down on the forearms (the caller moves the root slowly), lying, or `get_up`.
+- Upper-body reactions keep the legs walking.
+
+**vs GTA V / VI / RDR2.**
+- The region-specific variety is in place, with readable reactions at street distance.
+- Missing: RDR2's Euphoria-style physical response. Our module has no ragdoll yet, so knockbacks and downs are keyframed, and the MOVEMENT.md "blended with ragdoll" is still to do (it needs a physics body from the engine).
+- Missing: hit direction on legs and arms, and a reaction scaled by damage.
+
+## Load time: factory in parallel, prefetch, warm-up (engine ask)
+
+**Parallel factory.** `createCharacterFactory` now starts all four network chains in one `Promise.all`: body + animations, fabric maps, the skin strip, and the head library with the lead heads. Before, they ran one after another.
+
+Measured with `tools/characters/loadtime.ts` (Pixel 7 profile, 12 Mbit/s, 70 ms RTT, cache off); `factory_s` is the factory's own creation time:
+
+| Quality | Before (serial) | After (parallel) |
+|---|---|---|
+| Low | 1.8 s | 1.6 s |
+| High | 7.9 s | 7.3 s |
+
+The gain is small because at 12 Mbit/s the factory is bound by bandwidth, not round trips.
+
+**Prefetch.** `prefetchCharacterAssets(quality)` is a new export: network only, no GPU work. It pulls the same files (and, on Medium and up, the lead heads) into the HTTP cache. The engine can call it at boot so the transfer overlaps the title screen; that is where the remaining seconds are.
+
+**Warm-up.** `factory.warmup(group)` builds one of each material variant into a group for `renderer.compileAsync`, then returns a disposer. The variants: a generated pedestrian, a Rocketbox lead with strand hair, the ICT lead, a Rocketbox and an ICT pool head, a weapon and a hand prop.
+
+## Collars (oversight: "thick white paper rings on Nick and the other suits")
+
+Board: `shots/characters/53_collars.jpg`, before and after.
+
+**Causes found.**
+- **Wrong neck.** With a Rocketbox head, our neck is pulled in to meet that head's neck, but only the skin vertices were moved, at emit time. Garments were built round the original, wider neck, so the shirt collar stood off it as a ring. The conform now runs on the shape before fields and garments are computed (`assemble`), so collars wrap the neck the skin shows. This applies to every Rocketbox head, leads and pool alike.
+- **Hard crease.** Each collar station had three points (stand base, fold, fall edge): straight segments with a hard crease. It now has seven: the stand rises against the neck, rolls over a rounded top (4.5 mm out, 2 mm up) and the fall bulges slightly before its edge. Low LODs keep four.
+- **Flared fall.** The fall hangs close over the stand, at most 7 mm proud of the fold line, where it used to flare out. Only the points spread onto the chest.
+- **Low jacket collar.** The jacket's collar now climbs the neck at the back, to about 1.5 cm below the top of the shirt collar, with a rolled middle where it used to sit on the shoulders. The lapel rows got a matching midpoint.
+
+**vs GTA V / VI / RDR2.**
+- From the front and back, a suit collar now reads at about GTA V's level: shirt collar close to the neck, jacket collar over it.
+- V and RDR2 model the collar as a separate sculpted piece with a stitched edge and normal-mapped roll. Ours is procedural geometry with flat fabric shading.
+
+**Open.**
+- From the side, the shirt collar still stands out as a white wing behind the ear. The neck radius there is measured below the conformed band.
+- A few shirt-collar points poke through the jacket collar at the back.
+
+## Lead hair on the kept heads (user decision: Teddy and Nick keep their current heads)
+
+Board: `shots/characters/51_nick_slick_hair.jpg`, before and after, at the front, three-quarter and back.
+
+**Nick's slicked-back hair.** It was a bulky grey helmet that hung to the collar. Three causes, three fixes:
+- **Grown on the wrong skull.** Our hair cards are grown on our own skull, which is broadened for Nick's sheet, and were drawn unchanged on the narrower Rocketbox head.
+  - `conformHair` in `heads/rocketbox.ts` now measures, per direction from the head centre (24 × 14 bins, smoothed, bilinear), where our scalp is (the innermost hair) and where the substituted head's scalp is (the 70th percentile of its skin, so the ears don't count). Each hair vertex moves radially by the difference.
+  - Measured on Nick: our scalp averages 17.1 cm from the centre and his head's 15.6 cm, so the hair comes in 1.5 cm.
+  - Pomaded styles are pulled a further 5 mm (`hairTight`).
+- **Wrong card shape.** The `slick` style is now short combed-back cards (6–11 cm) lying flat: almost no volume or lift, no per-card twist, and cut above the collar.
+- **Spikes.** The spikes below the ears were fixed earlier (strands stop when the head map jumps).
+
+**Teddy's hair** (board `shots/characters/52_teddy_hair.jpg`). His Rocketbox head paints most of the hair onto the scalp skin, and our skin shader lit it with skin specular and subsurface scattering, which made it a glossy moulded helmet with clumped highlights.
+- Fix: the head material finds hair texels as those much darker than the head's measured skin colour (relative luminance < 0.28 → 0.5).
+- Those texels now get roughness 0.8, no subsurface scattering, and a fine strand break-up from our hair strand texture.
+- This applies to every Rocketbox head, so the crowd pool benefits too. Brows and stubble now shade as hair as well, which is correct.
+- Trying our side-part cards on him again made a mop, so his own hair stays.
+
+**vs GTA V / VI / RDR2.** Nick now has a combed-back silhouette close to the skull, and Teddy a matte short cut; both are roughly GTA V's lead hair at gameplay distance. It is still card-sheet shading with no per-strand detail or specular combing lines; RDR2 and VI hair is far ahead (strand-based shading, flyaways).
+
+**Open.**
+- A few long strands fall around the ear in profile.
+- The temples sit about 1 cm out from the head in the front view.
+- Teddy's front edge is the Rocketbox cards' jagged line.
+
 ## Sim acts: fender-bender drivers, ambient scenarios, drunk walkers; M1 cutscene gestures
 
 Board: `shots/characters/50_sim_acts.jpg` (`?characters=1&scene=vendors&anims=1&clips=inspect,argue,shove,exchange_details,play_cards,cooloff,slumped,sweep,drunk_sway`).

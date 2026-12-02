@@ -18,7 +18,7 @@ import { Animator, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
-import { WeaponRig, handProp, aimBroom, type CoverState, type WeaponState } from './weaponRig';
+import { WeaponRig, handProp, aimBroom, type HandPropKind, type CoverState, type WeaponState } from './weaponRig';
 import type { WeaponKind } from './build/weapons';
 
 /** Gameplay weapon ids to mesh kinds (by name: snub, revolver, shotgun/coach/pump, sawn, smg/tommy, automatic/pistol). */
@@ -144,7 +144,7 @@ export class Character {
     const merge = !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     const { main, hair } = createSkinnedMeshes(this.asm.main, merge ? null : this.asm.hair, skeleton, root);
     this.meshes = hair ? [main, hair] : [main];
-    const hopts = { neck: this.rbNeck ?? undefined, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair };
+    const hopts = { neck: this.rbNeck ?? undefined, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) this.meshes.push(headWithHairMesh(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts));
     else if (rb && this.rbFit) this.meshes.push(headMesh(rb, this.rbFit, skeleton, main.bindMatrix, hopts));
@@ -203,9 +203,47 @@ export class Character {
   setCover(c: CoverState | null) { this.rig().cover = c; }
   get weaponState(): WeaponState { return this.wrig?.state ?? 'none'; }
 
+  // --- hit reactions (gameplay `hit {region}`) ------------------------------------------------------
+  private snap = { a: 0, v: 0, axis: new THREE.Vector3(1, 0, 0) };
+  private hitN = 0;
+  /**
+   * A hit on `region` (head, torso, arm_l/r, leg_l/r). `from`: the shot's direction of travel (world),
+   * for front/back and the head snap; `heavy`: a big calibre or a close shotgun. Variety: torso hits
+   * pick among flinches, knockbacks and (from behind) a forward throw; heavy leg hits drop to that
+   * knee and leave a limp (setLimp). Upper-body reactions keep the legs moving.
+   */
+  hit(region: 'head' | 'torso' | 'arm_l' | 'arm_r' | 'leg_l' | 'leg_r', opts: { from?: THREE.Vector3; heavy?: boolean } = {}) {
+    const n = this.hitN++, fwd = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+    const fromBehind = !!opts.from && opts.from.dot(fwd) > 0.3; // travelling the way we face: hit in the back
+    const play = (a: string) => void this.animator.play(a, { blendIn: 0.05 }).catch(() => {});
+    if (region === 'head') {
+      play('hit_head_upper');
+      // the head snaps away from the shot (a damped spring about the axis across the shot)
+      const d = opts.from ? opts.from.clone().setY(0).normalize() : fwd.clone().negate();
+      this.snap.axis.copy(new THREE.Vector3(0, 1, 0).cross(d).normalize()); this.snap.v += opts.heavy ? 14 : 9;
+    } else if (region === 'torso') {
+      if (fromBehind) play('hit_back');
+      else if (opts.heavy) play('hit_knockback');
+      else play(n % 3 === 2 ? 'flinch' : 'hit_chest');
+    } else if (region === 'arm_l' || region === 'arm_r') play(`hit_arm_${region.slice(-1)}`);
+    else {
+      const sd = region.slice(-1) as 'l' | 'r';
+      if (opts.heavy) { play(`knee_drop_${sd}`); this.setLimp(sd, 0.9); }
+      else { play('stumble'); this.setLimp(sd, Math.max(this.animator.limp?.amount ?? 0, 0.45)); }
+    }
+  }
+  /** Limp on a leg (0..1), or null. */
+  setLimp(side: 'l' | 'r' | null, amount = 0.6) { this.animator.limp = side ? { side, amount: Math.max(0, Math.min(1, amount)) } : null; }
+  /** Downed: kneeling and pleading, crawling (the caller moves the root slowly), lying, or null (get up). */
+  setDowned(mode: 'plead' | 'crawl' | 'lie' | null) {
+    this.animator.stop();
+    if (mode) void this.animator.play(mode === 'lie' ? 'down' : mode, { loop: true, blendIn: 0.35 }).catch(() => {});
+    else void this.animator.play('get_up', { blendIn: 0.2 }).catch(() => {});
+  }
+
   // --- hand props for actions (near characters): a broom (sweep), a hand of cards, a notepad ----
   private prop: { kind: string; mesh: THREE.Object3D } | null = null;
-  holdProp(kind: 'broom' | 'cards' | 'notepad' | null) {
+  holdProp(kind: HandPropKind | null) {
     if ((this.prop?.kind ?? null) === kind) return;
     this.prop?.mesh.removeFromParent(); this.prop = null;
     if (!kind) return;
@@ -326,6 +364,15 @@ export class Character {
     // procedural layers
     if (!this.seat) this.footIK(dt);
     this.wrig?.update(dt);
+    // head snap from a head hit (critically damped spring, ~0.4 s)
+    if (Math.abs(this.snap.a) > 1e-4 || Math.abs(this.snap.v) > 1e-3) {
+      const w = 16; this.snap.v += (-w * w * this.snap.a - 2 * w * this.snap.v) * dt; this.snap.a += this.snap.v * dt;
+      for (const [b, k] of [[JI.neck_01, 0.4], [JI.Head, 0.6]] as const) {
+        const bone = this.bones[b]; const pq = bone.parent!.getWorldQuaternion(new THREE.Quaternion());
+        bone.quaternion.premultiply(pq.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(this.snap.axis, this.snap.a * k)).multiply(pq));
+        bone.updateMatrixWorld(true);
+      }
+    }
     if (this.prop?.kind === 'broom') aimBroom(this.prop.mesh, this.bones, this.object);
     this.wheelHands();
     this.handIK();

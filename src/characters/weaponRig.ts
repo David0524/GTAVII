@@ -379,8 +379,12 @@ const PROP_MATS: Record<string, THREE.Material> = {};
 const pm = (k: string, c: number, r = 0.7) => (PROP_MATS[k] ??= new THREE.MeshStandardNodeMaterial({ color: c, roughness: r }));
 /** A prop held in the hand (child of the hand bone): broom (right hand, the handle across the fist),
  * a hand of cards (left), a notepad (left palm). */
-export function handProp(kind: 'broom' | 'cards' | 'notepad', bones: THREE.Bone[]): THREE.Object3D {
-  const side = kind === 'broom' ? 'r' : 'l';
+export type HandPropKind = 'broom' | 'cards' | 'notepad' | 'frank' | 'pretzel' | 'cup' | 'wrapper' | 'brush';
+/** Shared prop geometry (built once per kind; every holder reuses it). */
+const PROP_GEO = new Map<string, THREE.BufferGeometry>();
+const pg = (k: string, make: () => THREE.BufferGeometry) => { let g = PROP_GEO.get(k); if (!g) { g = make(); PROP_GEO.set(k, g); } return g; };
+export function handProp(kind: HandPropKind, bones: THREE.Bone[]): THREE.Object3D {
+  const side = kind === 'cards' || kind === 'notepad' ? 'l' : 'r';
   const { f, n } = handAxes(bones, side);
   const g = new THREE.Group(); g.matrixAutoUpdate = false;
   // frame: x = a (across the fist), y = n (palm normal), z = f (along the fingers); origin at the grip
@@ -397,8 +401,24 @@ export function handProp(kind: 'broom' | 'cards' | 'notepad', bones: THREE.Bone[
     return b; // parented by the caller (the character root), not the hand
   } else if (kind === 'cards') {
     for (let i = 0; i < 5; i++) { const c = new THREE.BoxGeometry(0.062, 0.0008, 0.088); c.translate(0, 0, 0.03); c.rotateY((i - 2) * 0.18); c.translate(0, 0.022 + i * 0.001, 0.01); add(c, pm('card', 0xeee8dc, 0.5)); }
+  } else if (kind === 'notepad') {
+    add(pg('pad', () => { const g = new THREE.BoxGeometry(0.08, 0.01, 0.12); g.translate(0, 0.024, -0.01); return g; }), pm('pad', 0xd8d0b4, 0.8));
+  } else if (kind === 'frank') {
+    // a frank in a bun, held in the fingers across the palm, mustard along the top
+    add(pg('bun', () => { const g = new THREE.CapsuleGeometry(0.02, 0.11, 4, 10); g.rotateX(Math.PI / 2); g.scale(1.1, 0.85, 1); g.translate(0, 0.028, 0.02); return g; }), pm('bun', 0xc89a5a, 0.85));
+    add(pg('frank', () => { const g = new THREE.CapsuleGeometry(0.0115, 0.14, 4, 10); g.rotateX(Math.PI / 2); g.translate(0.002, 0.046, 0.02); return g; }), pm('frank', 0x8a3a22, 0.45));
+    add(pg('mustard', () => { const g = new THREE.BoxGeometry(0.006, 0.003, 0.12); g.translate(0.002, 0.058, 0.02); return g; }), pm('mustard', 0xd8a818, 0.6));
+  } else if (kind === 'pretzel') {
+    add(pg('pretzel', () => { const g = new THREE.TorusGeometry(0.042, 0.011, 8, 18); g.rotateX(Math.PI / 2); g.scale(1, 1, 0.8); g.translate(0, 0.02, 0.03); return g; }), pm('pretzel', 0x9a5a22, 0.55));
+  } else if (kind === 'cup') {
+    add(pg('cup', () => { const g = new THREE.CylinderGeometry(0.036, 0.028, 0.092, 14, 1, true); g.rotateZ(Math.PI / 2); g.translate(0, 0.03, 0); return g; }), pm('cup', 0xf0ece2, 0.6));
+    add(pg('cupband', () => { const g = new THREE.CylinderGeometry(0.0335, 0.031, 0.03, 14, 1, true); g.scale(1.03, 1, 1.03); g.rotateZ(Math.PI / 2); g.translate(0.008, 0.03, 0); return g; }), pm('cupband', 0x2a4a8a, 0.6));
+  } else if (kind === 'wrapper') {
+    add(pg('wrapper', () => { const g = new THREE.IcosahedronGeometry(0.026, 0); g.scale(1, 0.8, 1.1); g.translate(0, 0.02, 0.02); return g; }), pm('wrapper', 0xe8e0cc, 0.9));
   } else {
-    const pad = new THREE.BoxGeometry(0.08, 0.01, 0.12); pad.translate(0, 0.024, -0.01); add(pad, pm('pad', 0xd8d0b4, 0.8));
+    // shoe brush: a wooden back with dark bristles, held across the fingers
+    add(pg('brushback', () => { const g = new THREE.BoxGeometry(0.13, 0.022, 0.045); g.translate(0, 0.03, 0.0); return g; }), pm('wood', 0x8a6a44));
+    add(pg('bristles', () => { const g = new THREE.BoxGeometry(0.12, 0.018, 0.04); g.translate(0, 0.01, 0.0); return g; }), pm('bristleDark', 0x1e1a16, 0.95));
   }
   bones[JI[`hand_${side}`]].add(g);
   return g;

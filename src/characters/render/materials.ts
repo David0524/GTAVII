@@ -13,6 +13,7 @@ import { SkinNodeMaterial } from './skinLighting';
 import {
   attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If, uniform,
   mx_noise_float, mx_worley_noise_float, bumpMap, max, min, floor, dot, length, clamp, atan, pow, normalize, normalMap, normalView, fwidth, positionViewDirection, log2,
+  dFdx, dFdy, positionView, cameraViewMatrix, vec4, sqrt,
 } from 'three/tsl';
 
 /** Global character look controls (heat drives sweat; set by the engine's weather/time). */
@@ -250,7 +251,7 @@ export function characterMaterial(): SkinNodeMaterial {
 
 let strandTex: THREE.Texture | null = null;
 /** The hair-card strand texture (loaded once into one Texture object, so materials built before it arrives pick it up). */
-function hairStrands(): THREE.Texture {
+export function hairStrands(): THREE.Texture {
   if (!strandTex) {
     const base = typeof import.meta !== 'undefined' && (import.meta as any).env?.BASE_URL ? (import.meta as any).env.BASE_URL : '/';
     strandTex = new THREE.TextureLoader().load(`${base}characters/hair_strands.png`);
@@ -263,7 +264,7 @@ function hairStrands(): THREE.Texture {
 let sharedHair: THREE.MeshPhysicalNodeMaterial | null = null;
 const tex2D = texture; // (hairMaterial shadows `texture` with the hair-texture attribute)
 /** rb: a Rocketbox face merged into this draw (leads keep our hair): vertices with sub 5 use its textures. */
-export interface HairFace { color: THREE.Texture; normal: THREE.Texture; tint: [number, number, number]; bodyLin: [number, number, number] | null }
+export interface HairFace { color: THREE.Texture; normal: THREE.Texture; tint: [number, number, number]; bodyLin: [number, number, number] | null; /** pomaded (slicked): tighter, stronger strand highlight */ pomade?: boolean }
 export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   if (sharedHair && !rb) return sharedHair;
   const m = new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide });
@@ -306,7 +307,8 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   const mip = max(float(0), log2(max(fwidth(uvT.x), fwidth(uvT.y)).mul(512)));
   const aRaw = st.a.mul(mip.mul(0.3).add(1));
   const strand = st.r;
-  const cardAlpha = aRaw.sub(0.4).div(max(fwidth(aRaw), 1e-4)).mul(0.5).add(0.5).clamp(0, 1).mul(smoothstep(0.0, 0.04, cv).mul(0.5).add(0.5))
+  // tips fade over the last fifth of the card (staggered card ends stair-stepped)
+  const cardAlpha = aRaw.sub(0.4).div(max(fwidth(aRaw), 1e-4)).mul(0.5).add(0.5).clamp(0, 1).mul(smoothstep(0.0, 0.04, cv).mul(0.5).add(0.5)).mul(smoothstep(1.0, 0.78, cv))
     .mul(mix(float(1), aRaw.mul(1.6).clamp(0, 1), smoothstep(1.0, 2.5, mip)));
   // grey strands: per strand on cards, fine salt-and-pepper on shells (independent of the shell's clump size)
   const greyShell = mix(step(0.5, mx_noise_float(vec3(uvA.mul(900), 3)).add(0.5)), float(0.5), smoothstep(0.35, 1.0, length(fwidth(uvA)).mul(900)));
@@ -327,15 +329,36 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     const tc = tex2D(rb.color, uvA).rgb.mul(vec3(rb.tint[0], rb.tint[1], rb.tint[2]));
     const nb = rb.bodyLin ? vec3(rb.bodyLin[0], rb.bodyLin[1], rb.bodyLin[2]) : tc;
     const neckC = nb.mul(dot(tc, vec3(0.3, 0.6, 0.1)).div(dot(nb, vec3(0.3, 0.6, 0.1)).add(1e-4)).clamp(0.6, 1.4));
-    const faceCol = mix(tc, mix(neckC, nb, smoothstep(0.55, 1, m0.x)), m0.x.mul(rb.bodyLin ? 1 : 0));
+    const faceCol0 = mix(tc, mix(neckC, nb, smoothstep(0.55, 1, m0.x)), m0.x.mul(rb.bodyLin ? 1 : 0));
+    // painted hair base on the scalp under the cards (m0.z: coverage from conformHair): the hair's
+    // colour darkened (it is the shadowed root layer), salt-and-pepper by the hair's grey, a fine
+    // combed streak along the head so it never reads as a flat cap between cards
+    const streak = mx_noise_float(vec3(uvA.x.mul(420), uvA.y.mul(40), 2)).mul(0.5).add(0.5);
+    const scalpCol = mix(cA.mul(0.42), vec3(0.6, 0.58, 0.55), m1.z.mul(greyShell).mul(0.8)).mul(mix(0.75, 1.15, streak));
+    const faceCol = mix(faceCol0, scalpCol, m0.z.mul(0.96));
     const dbgRB = typeof location !== 'undefined' && location.search.includes('rbdbg');
     m.colorNode = isFace.select(dbgRB ? vec3(1, 0, 1) : faceCol, m.colorNode as any) as any;
     m.opacityNode = isFace.select(float(1), m.opacityNode as any) as any;
     m.normalNode = isFace.select(normalMap(tex2D(rb.normal, uvA)), normalView);
-    m.roughnessNode = isFace.select(float(0.5), float(0.62));
+    // strands: an anisotropic highlight stretched across the strand (Kajiya-Kay-like, along uv.y =
+    // root to tip). Pomaded hair is glossier: lower roughness, stronger and tighter highlight.
+    const pom = !!rb.pomade;
+    m.roughnessNode = isFace.select(mix(float(0.5), float(pom ? 0.42 : 0.6), m0.z), float(pom ? 0.36 : 0.58));
+    // Kajiya-Kay strand highlight on the cards (no tangents on these meshes: the strand direction is
+    // the screen-space derivative of position along uv.y, i.e. across uv.x's isolines), for a key
+    // light from above; a tight bright lobe for pomaded hair, a broad one otherwise
+    {
+      const dPdx = dFdx(positionView), dPdy = dFdy(positionView), dUdx = dFdx(uvA.x), dUdy = dFdy(uvA.x);
+      const T = normalize(dPdy.mul(dUdx).sub(dPdx.mul(dUdy)).add(vec3(1e-6, 0, 0)));
+      const L = normalize(cameraViewMatrix.mul(vec4(0.25, 1, 0.35, 0)).xyz);
+      const H = normalize(L.add(positionViewDirection));
+      const th = dot(T, H), sinTH = sqrt(max(float(0), float(1).sub(th.mul(th))));
+      const kk = pow(sinTH, float(pom ? 90 : 40)).mul(pom ? 0.32 : 0.14).mul(max(dot(normalView, L), 0.2));
+      m.emissiveNode = sub.equal(4).select(cB.add(vec3(0.25)).mul(kk), vec3(0));
+    }
     m.sheenNode = isFace.select(vec3(0.03), cA.mul(0.6).add(0.03));
     m.sheenRoughnessNode = float(0.35);
-    m.specularIntensityNode = isFace.select(float(0.5), float(0.3));
+    m.specularIntensityNode = isFace.select(mix(float(0.5), float(pom ? 0.55 : 0.35), m0.z), float(pom ? 0.75 : 0.4));
     return m;
   }
   m.roughnessNode = float(0.62);

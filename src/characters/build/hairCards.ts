@@ -163,7 +163,8 @@ function styleFor(style: HairStyle, ff: FaceFrame, app: Appearance, neckY: numbe
   const base = { fringe: 0.05, width: 0.016, wave: 0.0015 + app.hair.texture * 0.004, count: 420 };
   const frontTop = (root: V3) => root[2] > 0.45 * r && root[1] > 0.1 * r;
   switch (style) {
-    case 'slick': return { ...base, fringe: 0.06, flow: combed, len: [0.1, 0.17], cut: () => nape, vol: () => 0.004 * V, lift: (t) => Math.sin(Math.PI * Math.min(1, t * 1.4)) * 0.7 + 0.3, count: 340 };
+    // slicked back: combed straight back and lying on the scalp (pomade): short, flat, no lift, cut above the collar
+    case 'slick': return { ...base, fringe: 0.06, flow: combed, len: [0.06, 0.11], cut: () => nape + 0.045, vol: () => 0.0015 * V, lift: (t) => 0.15 + 0.15 * Math.sin(Math.PI * t), count: 520, width: 0.03 };
     case 'short': return { ...base, fringe: 0.045, flow: (p) => { const d = unit(p); const c = combed(p); return [c[0] + sgn(p[0] - part) * 0.25 * Math.max(0, d[1]), c[1], c[2]]; }, len: [0.05, 0.09], cut: () => nape + 0.01, vol: () => 0.007 * V, lift: (t) => 0.5 + 0.5 * Math.sin(Math.PI * t), count: 380 };
     case 'sidePart': return {
       ...base, fringe: 0.05,
@@ -341,7 +342,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
     const tLen = pts[total].t || 1;
     // each card twisted about its strand axis (±~30°, more toward the tip) and lifted by its raised
     // edge: cards lying tangent to the scalp read as flat layered sheets on the crown
-    const twist = (rng.next() - 0.5) * 1.05;
+    const twist = (rng.next() - 0.5) * (style === 'slick' ? 0.12 : 1.05); // slicked hair lies flat
     for (let i = 0; i <= nseg; i++) {
       const f = (i / nseg) * total, i0 = Math.min(total - 1, Math.floor(f)), u = f - i0;
       const p: V3 = [0, 1, 2].map((k) => pts[i0].p[k] + (pts[i0 + 1].p[k] - pts[i0].p[k]) * u) as V3;
@@ -351,7 +352,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
       const tg = norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
       const bn = norm(cross(n, tg));
       const tt = i / nseg;
-      const w = width * (1 - 0.55 * tt) * (0.8 + 0.4 * rng.next());
+      const w = width * (1 - (style === 'slick' ? 0.25 : 0.55) * tt) * (0.8 + 0.4 * rng.next()); // slicked hair: broad overlapping cards (a combed surface)
       const wv = st.wave * Math.sin(wavePh + (tt * len) / waveL * Math.PI * 2) * sm(0, 0.2, tt);
       const row: number[] = [];
       const tw = twist * (0.6 + 0.4 * tt), ct = Math.cos(tw), stw = Math.sin(tw);

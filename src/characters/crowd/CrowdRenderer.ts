@@ -22,6 +22,7 @@ import { bakeTemplate, CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake'
 import { crowdMaterial, ATLAS_ROWS } from './crowdMaterial';
 import { tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
 import { generateAppearance, type Appearance } from '../body/appearance';
+import type { HandPropKind } from '../weaponRig';
 import { Character, armGirth, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
 import type { ArchetypeRegistry } from '../archetypes';
@@ -45,8 +46,21 @@ export const VENDOR_ONE_SHOTS: Record<string, { crowd: string; seconds: number }
   right_cart: { crowd: 'right_cart', seconds: 3 }, pay: { crowd: 'idle', seconds: 2 },
   // pedBumped responses: a stagger, or knocked down (then the sim's 'down' / 'getUp' states take over)
   stumble: { crowd: 'stumble', seconds: 1.1 }, fall_down: { crowd: 'fall', seconds: 0.9 },
+  // a customer done eating drops the wrapper (trigger(id, 'toss_wrapper') when the carry ends)
+  toss_wrapper: { crowd: 'toss', seconds: 1.3 },
 };
-const HOLD_CROWD: Record<string, string> = { shine_shoes: 'shine', deal_cards: 'deal', duck_cart: 'duck', queue: 'queue', watch: 'watch' };
+/** The hand prop a near character holds for an action (and what the sim says it carries). */
+export function propFor(action: string, carry?: string | null): HandPropKind | null {
+  if (action === 'sweep') return 'broom';
+  if (action === 'play_cards' || action === 'deal_cards' || action === 'monte_shuffle') return 'cards';
+  if (action === 'exchange_details') return 'notepad';
+  if (action === 'shine_shoes') return 'brush';
+  if (action === 'toss_wrapper') return 'wrapper';
+  if (action === 'eat_walk' || action === 'eat') return carry && /pretzel/i.test(carry) ? 'pretzel' : 'frank';
+  if (action === 'sip_walk') return 'cup';
+  return null;
+}
+const HOLD_CROWD: Record<string, string> = { shine_shoes: 'shine', shine_customer: 'shine_customer', monte_shuffle: 'shuffle', deal_cards: 'deal', duck_cart: 'duck', queue: 'queue', watch: 'watch' };
 function stateAction(kind: string, a: AgentView): { crowd: string; near: string } | null {
   const s = a.state.toLowerCase(), arch = a.archetype.toLowerCase(), moving = a.speed > 0.15;
   const bump = /^down/.test(s) || /getup|get_up|stumble|angry/.test(s);
@@ -280,7 +294,11 @@ export class CrowdRenderer {
     const st = this.agents.get(id), def = VENDOR_ONE_SHOTS[action];
     if (!st || !def) return;
     st.oneShot = { action, until: this.clock + def.seconds, start: this.clock };
-    if (st.near) void st.near.animator.play(action, { blendIn: 0.15 }).catch(() => {});
+    if (st.near) {
+      const ch = st.near, p = propFor(action);
+      if (p) ch.holdProp(p);
+      void ch.animator.play(action, { blendIn: 0.15 }).then(() => { if (p && st.near === ch) ch.holdProp(null); }).catch(() => {});
+    }
   }
   /** Continuous work the sim doesn't carry as a state (shoeshine: 'shine_shoes' while a customer waits); null releases it. */
   hold(id: number, action: string | null) {
@@ -344,7 +362,7 @@ export class CrowdRenderer {
             if (st.nearAction) st.near.animator.stop();
             if (want) void st.near.animator.play(want, { loop: true, blendIn: 0.3 }).catch(() => {});
             st.nearAction = want;
-            st.near.holdProp(want === 'sweep' ? 'broom' : want === 'play_cards' ? 'cards' : want === 'exchange_details' ? 'notepad' : null);
+            st.near.holdProp(propFor(want, a.carry));
           }
           st.near.setDrunk(a.state === 'drunk' ? 1 : 0);
           if (visible) st.near.update(dt);
