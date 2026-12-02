@@ -18,6 +18,7 @@ import type { UiHost } from '../shared/uiHost';
 import { Timeline } from './Timeline';
 import type { Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
+import { kindOf } from './grammar';
 import { settings } from '../settings/Settings';
 import { esc } from '../ui/util';
 
@@ -212,14 +213,31 @@ export class CinematicPlayer {
    */
   private unblock(cam: THREE.PerspectiveCamera, look: V3) {
     this.pulledIn = 0;
-    const ray = this.host.cameraRay; if (!ray) return;
+    const ray = this.host.cameraRay;
     const dx = cam.position.x - look[0], dy = cam.position.y - look[1], dz = cam.position.z - look[2], L = Math.hypot(dx, dy, dz);
     if (L < 0.5) return;
     const d: V3 = [dx / L, dy / L, dz / L], o: V3 = [look[0] + d[0] * 0.35, look[1] + d[1] * 0.35, look[2] + d[2] * 0.35];
-    const hit = ray(o, d, L - 0.35); if (hit === null) return;
-    const keep = Math.max(0.6, 0.35 + hit - 0.25);
-    if (keep >= L) return;
-    this.pulledIn = L - keep;
+    let keep = L;
+    const hit = ray ? ray(o, d, L - 0.35) : null;
+    if (hit !== null) keep = Math.max(0.6, 0.35 + hit - 0.25);
+    // the cast: a body standing between the lens and the subject (or the lens inside one) is cheated out of the way the
+    // same way, the lens moving up the line to just in front of them (people are 0.28 m cylinders from feet to crown)
+    const ots = kindOf(this.tl?.shots[this.tl.shotIndexAt(this.t)]?.type) === 'ots';
+    for (const id of this.tl?.actorIds ?? []) {
+      const a = this.tl!.actor(id, this.t); if (!a) continue;
+      const ax = a.x - look[0], az = a.z - look[2];
+      const along = ax * d[0] + az * d[2], flat = Math.hypot(d[0], d[2]) || 1;
+      const s = along / (flat * flat); // distance along the ray to the point nearest the body's axis (horizontal)
+      if (s < 0.5 || s > keep + 0.3) continue; // the subject themselves, or behind the lens
+      const px = look[0] + d[0] * s, pz = look[2] + d[2] * s, py = look[1] + d[1] * s, base = a.y ?? py - 1.5;
+      if (Math.hypot(px - a.x, pz - a.z) > 0.3 || py < base || py > base + 1.95) continue;
+      const lensInside = s > keep - 0.35;
+      // an over-the-shoulder keeps its foreground shoulder: only a lens inside that body moves, and it steps back out
+      if (ots) { if (lensInside) keep = s + 0.38 / flat; continue; }
+      keep = Math.max(0.6, s - 0.4 / flat);
+    }
+    if (Math.abs(keep - L) < 1e-6) return;
+    this.pulledIn = L - keep; // negative: stepped back out of a foreground body
     cam.position.set(look[0] + d[0] * keep, look[1] + d[1] * keep, look[2] + d[2] * keep);
   }
 
