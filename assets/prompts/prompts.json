@@ -930,6 +930,26 @@
       "status": "todo"
     },
     {
+      "id": "int.pennington_ambulance_sign",
+      "file": "int_pennington_ambulance_sign.png",
+      "owner": "interiors",
+      "use": "Pennington General Hospital (W 26th St & 9th Ave), board over the ambulance entrance recess; ingest to art/interiors/pennington_ambulance_sign.png",
+      "aspect": "4:1",
+      "size": "1400×350",
+      "sizeFinal": true,
+      "prompt": "Create a red porcelain-enamel hospital sign board, white sans-serif capitals, a thin white border, rust blooms at the bolt holes, soot streaks from traffic, 1970s city-hospital style. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no city seal, no modern materials. EXACT TEXT: line 1 \"EMERGENCY · AMBULANCE ENTRANCE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.",
+      "text": "EMERGENCY · AMBULANCE ENTRANCE",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "fills the frame",
+        "no real brand or logo",
+        "1974-plausible materials only"
+      ],
+      "priority": 2,
+      "status": "todo"
+    },
+    {
       "id": "int.teddy_academy_photo",
       "file": "int_teddy_academy_photo.png",
       "owner": "interiors",
@@ -1874,6 +1894,26 @@
       "sizeFinal": true,
       "prompt": "Create a faded police wanted poster on cheap paper, edges curled, thumbtack holes, a blurred photo of an adult man in a work jacket too degraded to recognise. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No department seal. EXACT TEXT: line 1 \"WANTED\", line 2 \"ASSAULT\", line 3 \"W 35TH ST\", line 4 \"OCTOBER 1971\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
       "text": "WANTED / ASSAULT / W 35TH ST / OCTOBER 1971",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "fills the frame",
+        "no real brand or logo",
+        "1974-plausible materials only"
+      ],
+      "priority": 3,
+      "status": "todo"
+    },
+    {
+      "id": "int.pennington_ambulances_only",
+      "file": "int_pennington_ambulances_only.png",
+      "owner": "interiors",
+      "use": "Pennington General ambulance recess, small plate on the recess wall; ingest to art/interiors/pennington_ambulances_only.png",
+      "aspect": "4:3",
+      "size": "800×600",
+      "sizeFinal": true,
+      "prompt": "Create a small stamped-steel regulatory plate, white field, red and black capitals, four rivets, dented at one corner, a sticker residue patch with no readable text. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no city seal, no modern materials. EXACT TEXT: line 1 \"AMBULANCES ONLY\", line 2 \"NO PARKING\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:3.",
+      "text": "AMBULANCES ONLY / NO PARKING",
       "textPolicy": "exact",
       "accept": [
         "text letter-perfect and legible at 512 px",
