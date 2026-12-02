@@ -69,6 +69,10 @@ export interface MoverOut {
   yaw: number;
   /** dial labels parallel to stops (default L, 2, 3...) */
   labels?: string[];
+  /** story state where the bank is dead (no prompt, car stalled at deadStop): all flags set and none of `none` set */
+  deadWhen?: { all: string[]; none?: string[] };
+  /** index into stops where the dead car sits */
+  deadStop?: number;
   mesh: MeshArrays;
 }
 

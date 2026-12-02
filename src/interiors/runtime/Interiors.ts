@@ -173,7 +173,7 @@ export class Interiors {
       const v = new THREE.Vector3(m.x, 0, m.z).applyMatrix4(L.matrix);
       // local heading -> world heading: rotate the facing vector (sin, -cos) through the frame basis
       const lx = Math.sin(m.yaw), lz = -Math.cos(m.yaw), wx = f.ux * lx + f.nx * lz, wz = f.uz * lx + f.nz * lz;
-      return { id: m.id, x: v.x, z: v.z, yaw: Math.atan2(wx, -wz), w: m.w, d: m.d, stops: m.stops.map((y) => y + f.oy), labels: m.labels };
+      return { id: m.id, x: v.x, z: v.z, yaw: Math.atan2(wx, -wz), w: m.w, d: m.d, stops: m.stops.map((y) => y + f.oy), labels: m.labels, deadWhen: m.deadWhen, deadStop: m.deadStop };
     });
   }
   /** Traversal marks (roof hatches, roof-edge ledges; MOVEMENT.md, ENGINE_REQUESTS 10) in world space. */
