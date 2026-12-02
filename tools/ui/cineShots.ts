@@ -52,7 +52,7 @@ await withServer(async (base) => {
   }
   const info = await page.evaluate(() => { const c = (window as any).__T74.ui.cinema; return { starts: c.tl.shotStart, durs: c.tl.shots.map((s: any) => s.durationSec), ids: c.tl.shots.map((s: any) => s.id), dur: c.tl.duration }; });
   const frames: [string, number][] = info.ids.map((sid: string, i: number) => [`${String(i + 1).padStart(2, '0')}_${sid}`, info.starts[i] + info.durs[i] * 0.55]);
-  frames.splice(1, 0, ['01b_s1_title', 3.2]);
+  if (id === 'm01_opening') frames.splice(1, 0, ['01b_s1_title', 3.2]);
   for (const [name, t] of frames) {
     // the engine holds the last frame while a cutscene is paused (no re-render), so run a few frames at the seeked time
     await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.setPaused(false); c.seek(tt); }, t);
@@ -62,7 +62,8 @@ await withServer(async (base) => {
     const ts = Date.now(); await page.screenshot({ path: path.join(OUT, `${name}_${size}.png`), timeout: 240_000 }); log(`  shot ${Date.now() - ts} ms, paused=${await page.evaluate(() => (window as any).__T74.ui.cinema.paused)}`);
     log(`${name} @ ${t.toFixed(1)} s`);
   }
-  // live blend out: seek 3 s before the end, play, capture through the hand-back
+  if (!args.includes('--blend')) { await browser.close(); return; }
+  // live blend out (--blend): seek 3 s before the end, play, capture through the hand-back
   await page.evaluate((d) => { const c = (window as any).__T74.ui.cinema; c.seek(d - 3); c.setPaused(false); }, info.dur);
   let after = 0;
   for (let k = 0; k < 40 && after < 3; k++) {

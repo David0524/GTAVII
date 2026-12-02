@@ -17,7 +17,7 @@ test('solve keeps the camera on the chosen side of the line and frames the subje
   }
   // a close on an 85 mm sits ~1.4-1.7 m from the face
   const c = solve('close', a, b, 1, 85); assert.ok(c.focusM! > 1.2 && c.focusM! < 2.2, `close distance ${c.focusM}`);
-  assert.equal(kindOf('medium close'), 'close'); assert.equal(kindOf('over-the-shoulder'), 'ots'); assert.equal(kindOf('establishing aerial (crane down)'), 'wide');
+  assert.equal(kindOf('medium close'), 'mcu'); assert.equal(kindOf('close'), 'close'); assert.equal(kindOf('over-the-shoulder'), 'ots'); assert.equal(kindOf('establishing aerial (crane down)'), 'wide');
   assert.ok(Math.abs(lensFov(50) - 27) < 0.1);
 });
 

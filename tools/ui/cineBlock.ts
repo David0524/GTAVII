@@ -45,7 +45,7 @@ void still;
 
 function actor(m: Mark, toward: Mark, clip: string, lookAt: string | null, more: Record<string, unknown> = {}) {
   return {
-    keys: [{ t: 0, x: r2(m.at[0]), z: r2(m.at[1]), heading: r2(facing(m.at, toward.at)) }],
+    keys: [{ t: 0, x: r2(m.at[0]), z: r2(m.at[1]), heading: r2(facing(m.at, toward.at)), ...(m.y !== undefined ? { y: m.y } : {}) }],
     clips: [{ t: 0, clip, loop: true }],
     ...(lookAt ? { look: [{ t: 0, at: { actor: lookAt }, blend: 0 }] } : {}),
     lips: 'auto',
@@ -92,6 +92,114 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           { t: 4.4, pos: [r2(P[0] + up[0] * 4 - wn[0] * 3), r2(g + 5.2), r2(P[1] + up[1] * 4 - wn[1] * 3)], look: [corwin[0], r2(g + 2.2), corwin[1]], lensMm: 28, focusM: 14, fStop: 4, ease: 'inOut' }] },
           actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', null),
             mayhew: { keys: [{ t: 0, x: r2(mayhew.at[0]), z: r2(mayhew.at[1]), heading: r2(facing(mayhew.at, add(mayhew.at, up, -10))) }, { t: 6, x: r2(mayhew.at[0] - up[0] * 8), z: r2(mayhew.at[1] - up[1] * 8), heading: r2(facing(mayhew.at, add(mayhew.at, up, -10))) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] } } },
+      },
+    };
+  },
+  /** M2 "Crullers": the Corwin lobby (interiors' corwin_lobby build: desk clerk slot, the front-desk ledge, the sofa). */
+  m02_crullers: () => {
+    const Y = 0.82;
+    const teddy: Mark = { at: [-284.42, -678.39], y: Y }, prentiss: Mark = { at: [-282.35, -678.45], y: Y, second: true };
+    const odessa: Mark = { at: [-278.76, -677.79], y: Y }, door: XZ = [-282.14, -674.9], window: Mark = { at: [-278.76, -674.2], y: Y };
+    const ledge: V3 = [-283.2, r2(Y + 1.02), -678.45];
+    const S = 1 as const;
+    const T = (extra: Record<string, unknown> = {}) => actor(teddy, prentiss, 'idle_relaxed', 'prentiss', extra);
+    const P = (extra: Record<string, unknown> = {}) => actor(prentiss, teddy, 'Idle_Talking_Loop', 'teddy', extra);
+    const O = (extra: Record<string, unknown> = {}) => ({ ...actor(odessa, window, 'Sitting_Idle_Loop', null), ...extra });
+    const midPO: XZ = [(prentiss.at[0] + odessa.at[0]) / 2, (prentiss.at[1] + odessa.at[1]) / 2];
+    return {
+      anchor: { x: teddy.at[0], z: teddy.at[1] },
+      cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, prentiss: { cast: 'char.vic_prentiss', height: 1.8 }, odessa: { cast: 'char.odessa_reyes', height: 1.62, after: 'ambient' } },
+      shots: {
+        // from behind the desk glass: the street door swings and Prentiss backs in with the bakery box
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-285.7, r2(Y + 1.45), -679.7], look: [door[0], r2(Y + 1.3), door[1]], lensMm: 28, focusM: 5, fStop: 4 }, { t: 4, pos: [-285.7, r2(Y + 1.45), -679.7], look: [door[0], r2(Y + 1.3), r2(door[1] - 1.2)], lensMm: 28, focusM: 4, fStop: 4, ease: 'linear' }] },
+          actors: { teddy: T(), odessa: O(), prentiss: { keys: [{ t: 0, x: door[0], z: r2(door[1] + 0.6), heading: 0 }, { t: 3.6, x: prentiss.at[0], z: prentiss.at[1], heading: r2(facing(prentiss.at, teddy.at)) }], clips: [{ t: 0, clip: 'Walk_Carry_Loop', loop: true }, { t: 3.4, clip: 'Idle_Talking_Loop', blend: 0.4, loop: true }], lips: 'auto' } },
+          cards: [{ t: 1, text: 'Hotel Corwin · 9:40 PM', style: 'lower', seconds: 2.6 }] },
+        s2: { camera: { keys: shot('medium', prentiss, teddy, S, 40, 4.2, { push: 0.2 }) }, actors: { teddy: T(), odessa: O(), prentiss: P({ expr: [{ t: 0, name: 'smile', w: 0.9, blend: 0 }, { t: 0, name: 'brow_raise', w: 0.6, blend: 0 }] }) } },
+        s3: { camera: { keys: shot('close', teddy, prentiss, S, 85, 2.3) }, actors: { teddy: T({ expr: [{ t: 0, name: 'lip_press', w: 0.3, blend: 0 }] }), odessa: O(), prentiss: P() } },
+        s4: { camera: { keys: shot('medium', prentiss, teddy, S, 50, 8.7) }, actors: { teddy: T(), odessa: O(), prentiss: P({ expr: [{ t: 0, name: 'smile', w: 0.6, blend: 0 }] }) } },
+        // Odessa by the window, hat on, not turning her head
+        s5: { camera: { keys: shot('close', odessa, window, S, 50, 3, { subjectH: 1.2, cover: 0.75 }) }, actors: { teddy: T(), odessa: O({ expr: [{ t: 0, name: 'lip_press', w: 0.5, blend: 0 }], look: [{ t: 0, at: [window.at[0], r2(Y + 1.3), window.at[1]], blend: 0 }] }), prentiss: P() } },
+        // Prentiss turns to her with a card; she doesn't take it. Teddy soft behind the glass (handheld)
+        s6: { camera: { handheld: 0.25, keys: shot('medium', { at: midPO, y: Y }, odessa, S, 35, 4.2, { cover: 2.1, height: 1.4 }) },
+          actors: { teddy: T(), odessa: O(), prentiss: { ...actor(prentiss, odessa, 'Idle_Talking_Loop', 'odessa'), ik: [{ t: 0.6, chain: 'hand_r', at: [r2(midPO[0] + 0.5), r2(Y + 1.15), r2(midPO[1])], blend: 0.4 }] } } },
+        // the choice hold: the card on the ledge beside the untouched crullers
+        s7: { camera: { keys: [{ t: 0, pos: [r2(ledge[0] + 0.55), r2(ledge[1] + 0.42), r2(ledge[2] + 0.35)], look: ledge, lensMm: 100, focusM: 0.75, fStop: 2.8 }] }, actors: { teddy: T(), odessa: O(), prentiss: P() } },
+        s8a: { camera: { keys: shot('close', teddy, prentiss, S, 85, 3.6) }, actors: { teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: ledge, blend: 0.3 }, { t: 1.6, chain: 'hand_r', at: null, blend: 0.4 }] }), odessa: O(), prentiss: P() } },
+        s8b: { camera: { keys: shot('close', teddy, prentiss, S, 85, 4.2) }, actors: { teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: ledge, blend: 0.3 }, { t: 2, chain: 'hand_r', at: null, blend: 0.4 }] }), odessa: O(), prentiss: P() } },
+        // Prentiss leaves; nobody moves until the door closes; then back to play behind the desk
+        s9: { camera: { toGameplay: true, keys: [{ t: 0, pos: [-285.7, r2(Y + 1.45), -679.7], look: [door[0], r2(Y + 1.2), door[1]], lensMm: 28, focusM: 5, fStop: 4 }, { t: 5, pos: [-285.7, r2(Y + 1.45), -679.7], look: [door[0], r2(Y + 1.2), door[1]], lensMm: 28, focusM: 5, fStop: 4 }] },
+          actors: { teddy: T(), odessa: O(), prentiss: { keys: [{ t: 0, x: prentiss.at[0], z: prentiss.at[1], heading: r2(facing(prentiss.at, door)) }, { t: 3.4, x: door[0], z: r2(door[1] + 0.6), heading: r2(facing(prentiss.at, door)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] } } },
+      },
+    };
+  },
+
+  /** M2 "Shipmate": Room 1112 on the Corwin's 11th floor (interiors: Hollis's room, his radio, the window). */
+  m02_shipmate: () => {
+    const Y = 46.2;
+    const door: Mark = { at: [-272.52, -680.6], y: Y, second: true }, hollis: Mark = { at: [-271.7, -677.4], y: Y }, windowM: Mark = { at: [-272.7, -675.5], y: Y, second: true };
+    const teddy: Mark = { at: [-272.5, -679.4], y: Y, second: true };
+    const radio: V3 = [-273.36, r2(Y + 1), -675.92], cards: V3 = [-273.5, r2(Y + 1.55), -676.1];
+    const S = -1 as const;
+    const H = (extra: Record<string, unknown> = {}) => actor(hollis, teddy, 'Sitting_Talking_Loop', 'teddy', extra);
+    const Tm = (m: Mark, toward: Mark, extra: Record<string, unknown> = {}) => actor(m, toward, 'idle_relaxed', 'hollis', extra);
+    return {
+      anchor: { x: hollis.at[0], z: hollis.at[1] },
+      cast: { hollis: { cast: 'char.walter_hollis', height: 1.72, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
+      shots: {
+        // from the doorway: bed, the seaman's chest, postcards round the mirror; Hollis with the radio on his knee
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-272.6, r2(Y + 1.55), -680.9], look: [hollis.at[0], r2(Y + 1.0), hollis.at[1]], lensMm: 24, focusM: 3.5, fStop: 4 }, { t: 4, pos: [-272.6, r2(Y + 1.55), -680.9], look: [hollis.at[0], r2(Y + 1.0), r2(hollis.at[1] - 0.2)], lensMm: 24, focusM: 3.5, fStop: 4, ease: 'linear' }] },
+          actors: { hollis: H(), teddy: Tm(door, hollis) }, cards: [{ t: 1, text: 'Room 1112 · 10:30 PM', style: 'lower', seconds: 2.4 }] },
+        s2: { camera: { keys: shot('medium', hollis, teddy, S, 40, 3.6, { subjectH: 1.2 }) }, actors: { hollis: H({ expr: [{ t: 0, name: 'smile', w: 0.9, blend: 0 }] }), teddy: Tm(teddy, hollis) } },
+        // Teddy at the window, trying the sash; Hollis watching
+        s3: { camera: { keys: shot('medium', { at: [-272.2, -676.6], y: Y }, windowM, S, 35, 6, { cover: 2.0, height: 1.45 }) },
+          actors: { hollis: H({ look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }] }), teddy: Tm(windowM, { at: [-272.7, -674] }, { ik: [{ t: 0.5, chain: 'hand_l', at: [-272.9, r2(Y + 1.25), -675.1], blend: 0.3 }, { t: 0.5, chain: 'hand_r', at: [-272.4, r2(Y + 1.25), -675.1], blend: 0.3 }] }) } },
+        // insert: the postcards round the mirror (ports, years)
+        s4: { camera: { keys: [{ t: 0, pos: [r2(cards[0] + 0.7), r2(cards[1] + 0.05), r2(cards[2] - 0.55)], look: cards, lensMm: 100, focusM: 0.9, fStop: 2.8 }, { t: 2.5, pos: [r2(cards[0] + 0.66), r2(cards[1] + 0.05), r2(cards[2] - 0.5)], look: cards, lensMm: 100, focusM: 0.85, fStop: 2.8 }] }, actors: { hollis: H(), teddy: Tm(windowM, hollis) } },
+        s5: { camera: { keys: shot('close', hollis, windowM, S, 85, 3, { push: 0.12, subjectH: 1.2 }) }, actors: { hollis: H({ look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }], expr: [{ t: 0, name: 'sad', w: 0.35, blend: 0.4 }] }), teddy: Tm(windowM, hollis) } },
+        s6: { camera: { keys: shot('close', windowM, hollis, S, 85, 3) }, actors: { hollis: H(), teddy: Tm(windowM, hollis, { expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
+        s7: { camera: { keys: shot('close', hollis, windowM, S, 50, 4.9, { subjectH: 1.2, cover: 0.75 }) }, actors: { hollis: H({ look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }), teddy: Tm(windowM, hollis) } },
+        // both men, the radio between them; Teddy at the door; he turns the radio up a notch; back to play
+        s8: { camera: { toGameplay: true, keys: [{ t: 0, pos: [-273.6, r2(Y + 1.5), -679.4], look: [-272.3, r2(Y + 1.1), -677], lensMm: 35, focusM: 3, fStop: 4 }, { t: 5, pos: [-273.6, r2(Y + 1.5), -679.4], look: [-272.3, r2(Y + 1.1), -677], lensMm: 35, focusM: 3, fStop: 4 }] },
+          actors: { hollis: H({ ik: [{ t: 2.2, chain: 'hand_r', at: radio, blend: 0.4 }, { t: 3.6, chain: 'hand_r', at: null, blend: 0.4 }] }), teddy: Tm(door, hollis) } },
+      },
+    };
+  },
+
+  /** M3 "The rules": the Penn Station cab line, west side of 7th Ave at W 32nd; 7th runs downtown, cabs face south. */
+  m03_the_rules: () => {
+    const kerb: XZ = [-616.2, -744], south: XZ = [0, 1], east: XZ = [1, 0];
+    const delroy: Mark = { at: kerb }, teddy: Mark = { at: add(kerb, east, -1.35), second: true };
+    void south;
+    const S = 1 as const, g = groundY(delroy);
+    const mid: XZ = [(delroy.at[0] + teddy.at[0]) / 2, (delroy.at[1] + teddy.at[1]) / 2];
+    const hands: V3 = [r2(mid[0]), r2(g + 1.02), r2(mid[1])];
+    const d = (extra: Record<string, unknown> = {}) => actor(delroy, teddy, 'Idle_Talking_Loop', 'teddy', extra);
+    const t = (extra: Record<string, unknown> = {}) => actor(teddy, delroy, 'idle_relaxed', 'delroy', extra);
+    return {
+      anchor: { x: kerb[0], z: kerb[1] },
+      cast: { delroy: { cast: 'char.delroy_tate', height: 1.83, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
+      shots: {
+        // in from play; a slow track up the sidewalk along the cab line toward Delroy, arms folded on his roof
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] },
+          { t: 1.2, pos: [-620.4, r2(g + 1.7), -722], look: [kerb[0], r2(g + 1.4), r2(kerb[1] + 2)], lensMm: 28, focusM: 22, fStop: 5.6 },
+          { t: 5, pos: [-620.6, r2(g + 1.7), -728.5], look: [kerb[0], r2(g + 1.4), r2(kerb[1] + 1)], lensMm: 28, focusM: 16, fStop: 5.6, ease: 'out' }] },
+          actors: { delroy: actor(delroy, teddy, 'Idle_FoldArms_Loop', null), teddy: { keys: [{ t: 0, x: r2(teddy.at[0] - 0.3), z: r2(teddy.at[1] + 7), heading: Math.PI }, { t: 4.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, delroy.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 4.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
+          cards: [{ t: 1.3, text: 'Penn Station · 7th Ave', style: 'lower', seconds: 2.8 }] },
+        s2: { camera: { keys: shot('medium', delroy, teddy, S, 50, 5.2) }, actors: { delroy: d({ expr: [{ t: 0, name: 'smile', w: 0.7, blend: 0 }] }), teddy: t() } },
+        s3: { camera: { keys: shot('close', teddy, delroy, S, 85, 3) }, actors: { delroy: d(), teddy: t({ expr: [{ t: 0, name: 'smirk', w: 0.2, blend: 0 }] }) } },
+        // the keys dangling between them, Delroy not letting go
+        s4: { camera: { keys: shot('medium', { at: mid }, teddy, S, 40, 5.8, { cover: 1.9, height: 1.45 }) },
+          actors: { delroy: d({ ik: [{ t: 0, chain: 'hand_r', at: hands, blend: 0.3 }] }), teddy: t() } },
+        // the rules, one finger each: a medium that pans a touch with his hand
+        s5: { camera: { keys: shot('medium', delroy, teddy, S, 40, 10, { drift: 0.25 }) }, actors: { delroy: d({ expr: [{ t: 0, name: 'brow_raise', w: 0.35, blend: 0 }] }), teddy: t() } },
+        s6: { camera: { keys: shot('close', delroy, teddy, S, 85, 4.9) }, actors: { delroy: d({ expr: [{ t: 0, name: 'brow_furrow', w: 0.4, blend: 0.3 }] }), teddy: t() } },
+        // insert: the keys drop into Teddy's palm
+        s7: { camera: { keys: [{ t: 0, pos: [r2(hands[0] + 0.15), r2(hands[1] + 0.32), r2(hands[2] + 0.62)], look: hands, lensMm: 100, focusM: 0.7, fStop: 2.8 }, { t: 1.5, pos: [r2(hands[0] + 0.15), r2(hands[1] + 0.3), r2(hands[2] + 0.6)], look: [hands[0], r2(hands[1] - 0.05), hands[2]], lensMm: 100, focusM: 0.68, fStop: 2.8 }] },
+          actors: { delroy: d({ ik: [{ t: 0, chain: 'hand_r', at: hands, blend: 0 }, { t: 0.7, chain: 'hand_r', at: null, blend: 0.4 }] }), teddy: t({ ik: [{ t: 0, chain: 'hand_l', at: [hands[0], r2(hands[1] - 0.08), hands[2]], blend: 0.2 }] }) } },
+        // Delroy walks off toward Eighth (west, down 32nd); Teddy to the driver's door; hands back to play
+        s8: { camera: { toGameplay: true, keys: [{ t: 0, pos: [-621.5, r2(g + 1.65), -736], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }, { t: 4, pos: [-621.5, r2(g + 1.65), -736], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }] },
+          actors: { delroy: { keys: [{ t: 0, x: kerb[0], z: kerb[1], heading: r2(facing(kerb, [kerb[0], kerb[1] - 10])) }, { t: 1.2, x: r2(kerb[0] - 1.6), z: r2(kerb[1] - 3), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }, { t: 4, x: r2(kerb[0] - 5), z: r2(kerb[1] - 7), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] },
+            teddy: { keys: [{ t: 0, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, kerb)) }, { t: 2.2, x: r2(kerb[0] + 0.2), z: r2(kerb[1] + 1.2), heading: r2(facing(teddy.at, kerb)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 2.2, clip: 'car_enter_l', blend: 0.25, loop: false }] } } },
       },
     };
   },

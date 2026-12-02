@@ -7,22 +7,23 @@
 import type { Cutscene, Shot, V3, CamKey } from './schema';
 import { keysOf } from './performance';
 
-export type ShotKind = 'wide' | 'medium' | 'ots' | 'close' | 'insert' | 'choice';
+export type ShotKind = 'wide' | 'medium' | 'ots' | 'mcu' | 'close' | 'insert' | 'choice';
 /** Narrative's script types → the grammar's kinds. */
 export function kindOf(type: string | undefined): ShotKind | null {
   const t = (type ?? '').toLowerCase();
   if (/establish|wide/.test(t)) return 'wide';
   if (/over.?the.?shoulder|\bots\b/.test(t)) return 'ots';
-  if (/close/.test(t)) return 'close'; // "medium close" is a close-up (MCU)
+  if (/medium.?close/.test(t)) return 'mcu'; // medium close-up: chest up, 50-85 mm
+  if (/close/.test(t)) return 'close';
   if (/two.?shot|medium/.test(t)) return 'medium';
   if (/insert/.test(t)) return 'insert';
   if (/choice/.test(t)) return 'choice';
   return null;
 }
 /** Home lens ranges (mm, 35 mm film). */
-export const LENS: Record<ShotKind, [number, number]> = { wide: [24, 35], medium: [35, 50], ots: [50, 65], close: [75, 100], insert: [85, 135], choice: [50, 85] };
+export const LENS: Record<ShotKind, [number, number]> = { wide: [24, 35], medium: [35, 50], ots: [50, 65], mcu: [50, 85], close: [75, 100], insert: [85, 135], choice: [50, 85] };
 /** Minimum hold (s). */
-export const MIN_HOLD: Record<ShotKind, number> = { wide: 4, medium: 2.5, ots: 2.5, close: 2.5, insert: 2, choice: 0 };
+export const MIN_HOLD: Record<ShotKind, number> = { wide: 4, medium: 2.5, ots: 2.5, mcu: 2.5, close: 2.5, insert: 2, choice: 0 };
 /** Vertical field of view (degrees) for a 35 mm-film lens (24 mm gate height); matches Timeline's lens → fov. */
 export const lensFov = (mm: number) => (2 * Math.atan(12 / mm) * 180) / Math.PI;
 
@@ -66,10 +67,11 @@ export function lint(scene: Cutscene, groundAt: (x: number, z: number) => number
     shortRun = s.durationSec && s.durationSec < 3 ? shortRun + 1 : 0;
     if (shortRun >= 3) add('warn', 'pace', 'three cuts in a row under 3 s');
     // height: people at eye level
-    if (k && k !== 'wide' && k !== 'insert') for (const q of keys) { const h = q.pos[1] - groundAt(q.pos[0], q.pos[2]); if (h < 1.0 || h > 2.3) { add('warn', 'height', `camera ${h.toFixed(2)} m above the ground on a ${k}`); break; } }
+    const floors = cast.map((c) => keysOf(s.actors?.[c])[0]?.y).filter((y): y is number => typeof y === 'number');
+    if (k && k !== 'wide' && k !== 'insert') for (const q of keys) { const h = q.pos[1] - (floors.length ? Math.min(...floors) : groundAt(q.pos[0], q.pos[2])); if (h < 1.0 || h > 2.3) { add('warn', 'height', `camera ${h.toFixed(2)} m above the ground on a ${k}`); break; } }
     // 180° line between the first two cast members present in the shot, at the shot's midpoint
     const present = cast.filter((c) => keysOf(s.actors?.[c]).length);
-    if (present.length >= 2 && k !== 'wide') {
+    if (present.length >= 2 && k !== 'wide' && k !== 'insert') { // inserts are neutral (hands, objects)
       const mid = (s.durationSec || 2) / 2, a = rootAt(s, present[0], mid)!, b = rootAt(s, present[1], mid)!;
       const cam = keys[Math.floor(keys.length / 2)].pos, side = sideOf(a, b, { x: cam[0], z: cam[2] });
       if (side && lastSide && side !== lastSide && !(s as Shot & { cross?: boolean }).cross) add('error', '180', `camera crosses the ${present[0]}–${present[1]} line (add a neutral shot, or "cross": true)`);
@@ -85,7 +87,7 @@ export function lint(scene: Cutscene, groundAt: (x: number, z: number) => number
 
 /** Eye height of a standing adult (m above the actor root). */
 export const EYE = 1.62;
-const COVER: Record<ShotKind, number> = { wide: 7, medium: 1.25, ots: 0.9, close: 0.5, insert: 0.32, choice: 0.62 };
+const COVER: Record<ShotKind, number> = { wide: 7, medium: 1.25, ots: 0.9, mcu: 0.7, close: 0.5, insert: 0.32, choice: 0.62 };
 
 /**
  * Place a camera for a shot kind. `subject` is who the shot is about (eye point), `other` the person they're
@@ -100,7 +102,7 @@ export function solve(kind: ShotKind, subject: V3, other: V3 | null, side: 1 | -
   let ax = other ? other[0] - subject[0] : 0, az = other ? other[2] - subject[2] : -1;
   const L = Math.hypot(ax, az) || 1; ax /= L; az /= L;
   // the camera sits off the axis on `side`: near the axis for close/OTS (eye-line close to lens), wider for mediums
-  const off: Record<ShotKind, number> = { wide: 70, medium: 80, ots: 22, close: 28, insert: 60, choice: 26 };
+  const off: Record<ShotKind, number> = { wide: 70, medium: 80, ots: 22, mcu: 26, close: 28, insert: 60, choice: 26 };
   const th = (off[kind] * Math.PI) / 180 * side;
   // direction from subject toward the camera: rotate the axis (subject→other) by th (stay in front of the subject)
   const dx = ax * Math.cos(th) - az * Math.sin(th), dz = ax * Math.sin(th) + az * Math.cos(th);

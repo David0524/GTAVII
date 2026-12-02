@@ -45,6 +45,9 @@ export interface Shot {
   /** Hold this frame, untimed, until something resolves (a dialogue choice: choices = "dlg.x#c1"). */
   waitFor?: 'choice';
   choices?: string;
+  /** Shooting script (narrative): where the cut lands, and per-actor performance notes with lip-sync intent. */
+  cutOn?: 'action' | 'lineEnd' | 'look' | 'beat';
+  performance?: { who: string; face?: string; eyes?: string; body?: string; lipSync?: 'full' | 'partial' | 'none' }[];
   /** Branch shot: plays only when the earlier choice hold `choice` resolved to `option` (0-based). */
   showIf?: { choice: string; option: number };
 }
@@ -55,6 +58,9 @@ export interface Cutscene {
   mission?: string; before?: string; time?: string; date?: string; weather?: string; logline?: string;
   skippable?: boolean;
   anchor?: { x: number; z: number };
+  /** Narrative's pre-broken subtitles per dialogue ref: ≤2 lines of ≤42 chars, broken at natural phrase boundaries. */
+  subtitles?: Record<string, string[]>;
+  shootingNote?: string;
   /** `after`: what the actor becomes when the scene ends (default despawn); see CUTSCENE_PERFORMANCE.md. */
   cast?: Record<string, { cast: string; colour?: string; height?: number; after?: HandOff }>;
   shots: Shot[];
