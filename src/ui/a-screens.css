@@ -679,3 +679,91 @@ body:has(.u-choices.modal-open) .t74-minimap, body:has(.u-choices.modal-open) .u
 .t74-screen .t74-brief .story p:empty { display: none; }
 .t74-screen .t74-brief .prices { font: 700 10.5px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 @media (max-height: 480px) { .t74-screen .t74-brief { bottom: calc(16px + 110px + var(--safe-b)); width: 52vw; } .t74-screen .t74-brief .story b { font-size: 18px; } .t74-screen .t74-brief .story p { font-size: 12px; } }
+/* loading picture (LoadingSkyline): full bleed behind the wordmark and the leader; fades out to the live city */
+.t74-screen .t74-skyline { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; transition: opacity 1.3s ease; }
+.t74-screen .t74-skyline.out { opacity: 0; }
+.t74-screen .t74-leader .ld-line { clip-path: inset(0 100% 0 0); }
+.t74-screen .t74-leader .ld-line.in { clip-path: inset(0 0 0 0); transition: clip-path .6s cubic-bezier(.2,.7,.1,1); color: var(--cream); }
+.t74-screen .t74-brief { bottom: calc(9vh + 170px + var(--safe-b)); }
+@media (max-height: 480px) {
+  .t74-screen .t74-brief { left: calc(24px + var(--safe-l)); bottom: calc(16px + 118px + var(--safe-b)); width: 46vw; gap: 4px; }
+  .t74-screen .t74-brief .story p, .t74-screen .t74-brief .prices { display: none; }
+  .t74-screen .t74-brief .story { min-height: 0; }
+}
+/* ===== clothing store (ClothingStore.ts): slots rail · dense rows with swatches · the mirror as the hero */
+.u-clothes .cs-a { position: absolute; inset: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr) 380px; grid-template-rows: auto 1fr; gap: 0 32px; padding: calc(28px + var(--safe-t)) calc(40px + var(--safe-r)) calc(28px + var(--safe-b)) calc(40px + var(--safe-l));
+  background: linear-gradient(90deg, rgba(10,10,9,.92), rgba(10,10,9,.8) 60%, rgba(10,10,9,.62)); }
+.u-clothes .cs-head { grid-column: 1 / -1; display: flex; align-items: end; gap: 28px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--hair); }
+.u-clothes .cs-head > div:first-child { flex: 1; } .u-clothes .cs-head h2 { margin: 6px 0 0; font: 900 40px/1 var(--f-voice); letter-spacing: -.025em; }
+.u-clothes .cs-cash { display: grid; justify-items: end; gap: 4px; } .u-clothes .cs-cash b { font-size: 26px; }
+.u-clothes .cs-slots { display: grid; align-content: start; border-top: 1px solid var(--hair); }
+.u-clothes .cs-slots button { all: unset; cursor: pointer; display: flex; justify-content: space-between; padding: 12px 12px 12px 14px; border-bottom: 1px solid var(--hair); font: 700 15px var(--f-ui); color: var(--dim); }
+.u-clothes .cs-slots button i { font: 700 12px var(--f-cond); font-style: normal; color: var(--faint); }
+.u-clothes .cs-slots button.on { color: var(--cream); box-shadow: inset 3px 0 0 var(--taxi); background: linear-gradient(90deg, rgba(232,163,23,.16), transparent 80%); }
+.u-clothes .cs-slots button.is-focus, .u-clothes .cs-slots button:hover { color: var(--cream); }
+.u-clothes .cs-list { overflow-y: auto; border-top: 1px solid var(--hair); align-self: stretch; min-height: 0; }
+.u-clothes .cs-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 13px 14px; border-bottom: 1px solid var(--hair); cursor: pointer; }
+.u-clothes .cs-row.on, .u-clothes .cs-row.is-focus, .u-clothes .cs-row:hover { background: linear-gradient(90deg, rgba(232,163,23,.14), transparent 85%); box-shadow: inset 3px 0 0 var(--taxi); }
+.u-clothes .cs-name b { display: block; font: 800 18px/1.2 var(--f-voice); letter-spacing: -.01em; color: var(--cream); }
+.u-clothes .cs-name span { font: 400 12.5px var(--f-ui); color: var(--dim); } .u-clothes .cs-name em { color: #e0634a; font-style: normal; }
+.u-clothes .cs-p { font-size: 18px; text-align: right; } .u-clothes .cs-p small { display: block; font: 700 9.5px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--money); }
+.u-clothes .cs-sws { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.u-clothes .cs-sw { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 5px; box-shadow: inset 0 0 0 1px var(--hair); font: 700 10.5px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.u-clothes .cs-sw i { width: 18px; height: 18px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); }
+.u-clothes .cs-sw.on { color: var(--cream); box-shadow: inset 0 0 0 1.5px var(--taxi); } .u-clothes .cs-sw.own span::after { content: ' · yours'; color: var(--money); }
+.u-clothes .cs-sw.is-focus { box-shadow: inset 0 0 0 1.5px var(--cream); }
+.u-clothes .cs-mirror { display: grid; align-content: start; gap: 8px; padding-left: 28px; border-left: 1px solid var(--hair); }
+.u-clothes .cs-mirror h3 { margin: 4px 0 0; font: 900 30px/1.02 var(--f-voice); letter-spacing: -.02em; } .u-clothes .cs-mirror h3.cs-dim { color: var(--dim); font-size: 22px; }
+.u-clothes .cs-col { margin: 0; font: 700 11px var(--f-cond); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.u-clothes .cs-words { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 14px; }
+.u-clothes .cs-words span { font: 900 26px/1.05 var(--f-voice); letter-spacing: -.02em; color: var(--taxi); }
+.u-clothes .cs-words span::after { content: ','; color: var(--dim); } .u-clothes .cs-words span:last-child::after { content: ''; }
+.u-clothes .cs-note { margin: 0 0 10px; font: 400 12.5px var(--f-ui); color: var(--dim); }
+.u-clothes .cs-price { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); } .u-clothes .cs-price b { font-size: 26px; }
+.u-clothes .cs-btns { display: grid; gap: 6px; margin-top: 6px; }
+.u-clothes .cs-orders { margin-top: 18px; display: grid; gap: 6px; } .u-clothes .cs-order { display: flex; justify-content: space-between; font: 400 13px var(--f-ui); color: var(--dim); } .u-clothes .cs-order b { color: var(--cream); font-weight: 600; }
+.u-clothes .cs-msg { margin: 8px 0 0; font: 700 12px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: var(--money); }
+.u-clothes .cs-empty { color: var(--dim); padding: 14px; }
+@media (max-height: 480px) {
+  .u-clothes .cs-a { grid-template-columns: 150px minmax(0, 1fr) 250px; gap: 0 16px; padding: calc(10px + var(--safe-t)) calc(14px + var(--safe-r)) calc(10px + var(--safe-b)) calc(14px + var(--safe-l)); }
+  .u-clothes .cs-head { padding-bottom: 8px; margin-bottom: 8px; } .u-clothes .cs-head h2 { font-size: 24px; } .u-clothes .cs-cash b { font-size: 18px; }
+  .u-clothes .cs-slots button { padding: 8px 8px; font-size: 12.5px; min-height: 44px; box-sizing: border-box; align-items: center; }
+  .u-clothes .cs-row { padding: 8px 10px; } .u-clothes .cs-name b { font-size: 14.5px; } .u-clothes .cs-name span { font-size: 11px; } .u-clothes .cs-p { font-size: 14px; }
+  .u-clothes .cs-mirror { padding-left: 14px; gap: 4px; } .u-clothes .cs-mirror h3 { font-size: 18px; } .u-clothes .cs-words { margin-top: 4px; } .u-clothes .cs-words span { font-size: 17px; }
+  .u-clothes .cs-note { display: none; } .u-clothes .cs-price b { font-size: 18px; } .u-clothes .cs-price { padding: 6px 0; }
+}
+/* gun dealer: the permit strip above the guns */
+.u-shop .sh-permit { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: inset 3px 0 0 #c8361f; background: rgba(200,54,31,.08); font: 700 12px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--cream); }
+.u-shop .sh-permit.held { box-shadow: inset 3px 0 0 var(--money); background: rgba(63,143,90,.08); }
+.u-shop .sh-permit.pending { box-shadow: inset 3px 0 0 var(--taxi); background: rgba(232,163,23,.08); }
+/* ===== garage (Garage.ts): the car as hero, jobs as rows, respray swatches */
+.u-garage .gr-a { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 36px; padding: calc(28px + var(--safe-t)) calc(40px + var(--safe-r)) calc(24px + var(--safe-b)) calc(40px + var(--safe-l)); background: linear-gradient(90deg, rgba(10,10,9,.9), rgba(10,10,9,.7)); }
+.u-garage .gr-head { grid-column: 1 / -1; display: flex; align-items: end; gap: 28px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--hair); }
+.u-garage .gr-head > div:first-child { flex: 1; } .u-garage .gr-head h2 { margin: 6px 0 4px; font: 900 40px/1 var(--f-voice); letter-spacing: -.025em; } .u-garage .gr-sub { font: 400 13px var(--f-ui); color: var(--dim); }
+.u-garage .gr-cash { display: grid; justify-items: end; gap: 4px; } .u-garage .gr-cash b { font-size: 26px; }
+.u-garage .gr-car { grid-row: 2 / 4; align-self: center; } .u-garage .gr-car svg, .u-garage .gr-car img { width: 100%; height: auto; }
+.u-garage .gr-jobs, .u-garage .gr-paint { display: grid; align-content: start; gap: 0; }
+.u-garage .gr-jobs h4, .u-garage .gr-paint h4 { margin: 0 0 8px; }
+.u-garage .gr-job { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 12px; border-bottom: 1px solid var(--hair); cursor: pointer; }
+.u-garage .gr-jobs h4 + .gr-job { border-top: 1px solid var(--hair); }
+.u-garage .gr-job b { display: block; font: 800 16px/1.2 var(--f-voice); color: var(--cream); } .u-garage .gr-job span { font: 400 12px var(--f-ui); color: var(--dim); }
+.u-garage .gr-job em { font-style: normal; font-size: 16px; } .u-garage .gr-job.done em { font: 700 10.5px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--money); } .u-garage .gr-job.done { cursor: default; } .u-garage .gr-job.done b { color: var(--dim); }
+.u-garage .gr-job.is-focus, .u-garage .gr-job:not(.done):hover { background: linear-gradient(90deg, rgba(232,163,23,.14), transparent 85%); box-shadow: inset 3px 0 0 var(--taxi); }
+.u-garage .gr-paint { margin-top: 22px; }
+.u-garage .gr-tiers { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; } .u-garage .gr-tiers b { margin-left: auto; font-size: 20px; }
+.u-garage .gr-tiers button { all: unset; cursor: pointer; padding: 8px 12px; box-shadow: inset 0 0 0 1px var(--hair); font: 700 11px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.u-garage .gr-tiers button.on { color: var(--cream); box-shadow: inset 0 0 0 1.5px var(--taxi); } .u-garage .gr-tiers button.is-focus { box-shadow: inset 0 0 0 1.5px var(--cream); }
+.u-garage .gr-sws { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.u-garage .gr-sw { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; box-shadow: inset 0 0 0 1px var(--hair); font: 700 11px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.u-garage .gr-sw i { width: 22px; height: 22px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); } .u-garage .gr-sw.cur { color: var(--cream); cursor: default; } .u-garage .gr-sw.cur span::after { content: ' · now'; color: var(--faint); }
+.u-garage .gr-sw.is-focus, .u-garage .gr-sw:hover { color: var(--cream); box-shadow: inset 0 0 0 1.5px var(--taxi); }
+.u-garage .gr-msg { margin: 10px 0 0; font: 700 12px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: var(--money); }
+@media (max-height: 480px) {
+  .u-garage .gr-a { padding: calc(10px + var(--safe-t)) calc(14px + var(--safe-r)) calc(8px + var(--safe-b)) calc(14px + var(--safe-l)); gap: 0 18px; }
+  .u-garage .gr-head { padding-bottom: 8px; margin-bottom: 8px; } .u-garage .gr-head h2 { font-size: 24px; } .u-garage .gr-cash b { font-size: 18px; }
+  .u-garage .gr-job { padding: 7px 10px; min-height: 44px; box-sizing: border-box; } .u-garage .gr-job b { font-size: 13.5px; } .u-garage .gr-paint { margin-top: 10px; } .u-garage .gr-sw { padding: 4px 8px 4px 4px; } .u-garage .gr-sw i { width: 16px; height: 16px; }
+}
+@media (max-height: 480px) { .u-garage .gr-a { overflow-y: auto; grid-template-rows: auto auto auto; } .u-garage .gr-job span { display: none; } .u-garage .gr-car { grid-row: 2 / 4; align-self: start; padding-top: 20px; } .u-garage .gr-tiers b { font-size: 16px; } }
+.t74-screen .t74-brief.tip .story b { font-weight: 700; font-style: italic; font-size: 22px; }
+.t74-screen .t74-brief.tip .story b::before { content: '\201C'; color: var(--taxi); } .t74-screen .t74-brief.tip .story b::after { content: '\201D'; }
+.t74-screen .t74-brief.tip .prices { visibility: hidden; }

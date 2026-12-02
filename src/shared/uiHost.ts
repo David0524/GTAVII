@@ -93,6 +93,18 @@ export interface CarView {
 /** A vehicles-generator model reference: paint is sRGB hex, null = the model's palette colour for `variant`. */
 /** gameplay stealthView(): meter 0..1 of the most suspicious watcher (`from`); thresholds .35 curious, .7 searching, 1 spotted. */
 export interface StealthView { active: boolean; meter: number; state: 'calm' | 'curious' | 'searching' | 'spotted'; from: { id: string; x: number; z: number } | null }
+/** Clothing store (gameplay bc6518e clothingView etc.; the engine maps host.clothing onto gameplay). */
+export type ClothingSlot = 'full' | 'outer' | 'top' | 'bottom' | 'shoes' | 'hat' | 'hair' | 'eyes';
+export interface ClothingPiece { id: string; name: string; slot: ClothingSlot; tier: string; price: number; days: number; fits?: boolean; colours: { colour: string; owned: boolean }[] }
+export interface ClothingView { id: string; name: string; keeper?: string; pieces: ClothingPiece[]; tailoring?: { name: string; ready: boolean; readyLabel: string }[] }
+export interface ClothingHost {
+  view(shop: string): ClothingView;
+  /** Witness words for the look (what people read off you). */
+  preview(choice: { piece: string; colour: string }[]): string[];
+  buy(shop: string, piece: string, colour: string): 'owned' | 'ordered' | string;
+  wear(choice: { piece: string; colour: string }[], o: { inShop?: boolean; atHome?: boolean }): void;
+  collect(shop: string): void;
+}
 export interface CarModelRef { id: string; paint?: number | null; variant?: number }
 /** A used-car lot or a showroom. */
 export interface LotView {
@@ -164,6 +176,17 @@ export interface UiHost {
    * transparent, ~640×280). Screens show the drawn profile until it resolves, and keep it if this is absent or fails.
    */
   carThumb?(model: CarModelRef, angle: 'side' | 'three-quarter'): Promise<Blob>;
+  /** Garage (gameplay bc6518e carModsView / installMod / respray): the engine maps it; reasons come back as text. */
+  garage?: {
+    mods(car: string): { id: string; name: string; price: number; installed: boolean; note?: string }[];
+    install(car: string, mod: string): { ok: boolean; text?: string };
+    respray(car: string, colour: string, tier: 'quick' | 'quality'): { ok: boolean; text?: string };
+    resprayPrice?(tier: 'quick' | 'quality'): number;
+  };
+  /** Pistol permit (gameplay bc6518e permitStatus / applyForPermit): a gun dealer won't sell a legal gun without one. */
+  permit?: { status(): { status: 'none' | 'pending' | 'held' | 'refused'; day?: string }; apply(): { ok: boolean; text?: string } };
+  /** Clothing store (gameplay bc6518e); absent = the store opens as a plain shop. */
+  clothing?: ClothingHost;
   /** gameplay.stealthView() (88cff28), polled per frame: the most suspicious watcher's meter and bearing. */
   stealth?(): StealthView | null;
   readonly input: Input;

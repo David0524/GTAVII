@@ -5,6 +5,8 @@
  * `ui.update(dt)` once a frame and reads `ui.state` to know when the world is frozen.
  * The lab (uilab.html) uses `createUi` with MockHost.
  */
+import { Garage } from './screens/Garage';
+import { ClothingStore } from './screens/ClothingStore';
 import { ElevatorDial } from './hud/ElevatorDial';
 import type { UiHost } from './host/types';
 import { MapModel } from './map/MapModel';
@@ -110,6 +112,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   // fewer top-level tabs for thumbs (oversight review): Saves, Settings and Credits live under one System tab
   for (const t of [savesTab, settingsTab, creditsTab]) (t as { group?: string }).group = 'System';
   const shop = new ShopCounter(input, host);
+  const clothes = new ClothingStore(input, host);
+  const garage = new Garage(input, host);
   const leads = new LeadPicker(input, host);
   const weapons = new WeaponSelect(input, host);
   const choices = new Choices(input);
@@ -117,14 +121,17 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const sleep = new SleepMenu(input, host); sleep.onToast = toast;
   const carLot = new CarLot(input, host); carLot.onToast = toast;
   const home = new HomeUpgrades(input, host);
-  const modals: Modal[] = [shop, leads, weapons, choices, waitPrompt, sleep, carLot, home];
+  const modals: Modal[] = [shop, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
   const extras = { newsRead: new Set<string>(), achievements: {} as Record<string, string>, cutscenesSeen: new Set<string>() };
 
   const screens = new Map<string, (p: Record<string, string>) => void>([
-    ['shop', (p) => shop.openShop(p.shop ?? 'diner')],
+    // a clothes shop with gameplay's wardrobe behind it opens the clothing store; anything else is the counter
+    ['shop', (p) => { const id = p.shop ?? 'diner'; if (host.clothing && host.shop(id)?.kind === 'clothes') clothes.openStore(id); else shop.openShop(id); }],
+    ['clothes', (p) => clothes.openStore(p.shop ?? 'tailor')],
+    ['garage', (p) => garage.openGarage(p.car)],
     ['leads', (p) => leads.openPicker(p.reason === 'bail' ? 'bail' : 'switch')],
     ['weapons', () => weapons.openSelect()],
     ['wait', () => waitPrompt.ask({ mission: 'm.demo', title: 'Dusk on Broadway: meet Mayhew at the Flatiron', windowStart: '21:00', windowEnd: '03:00' }, () => {})],
@@ -204,7 +211,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
       if (c.kind === 'new' && hasCutscene('m01_opening')) void root.playCutscene('m01_opening');
-    });
+    }, host.heroes as { id?: string; x: number; z: number; height?: number }[]);
     root.title = title;
   }
   hub.onClose = () => { if (root.state === 'paused') root.state = 'play'; };

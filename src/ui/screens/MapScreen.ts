@@ -52,7 +52,9 @@ export class MapScreen {
     for (const pl of this.model.discovery.known()) if (pl.cat === 'home' && pl.lead) this.map.ownerNotes[pl.id] = `${leads.find((l) => l.id === pl.lead)?.short ?? ''}'s place`;
     this.map.owned = new Set(this.host.businesses().filter((b) => b.owner).map((b) => b.id.replace('biz.', 'ui.forsale.')));
     this.map.missions = this.host.missionMarkers?.() ?? [];
-    this.map.centerOn(p.x, p.z, Math.max(this.map.zoom, 0.42));
+    // open on the sheet filling the view (the region is a pull-back away), never further out than that
+    const fill = (this.map as AerialMap).sheetZoom?.() ?? 0.42;
+    this.map.centerOn(p.x, p.z, Math.max(this.map.zoom, fill, 0.42));
     this.card.style.display = 'none';
     this.renderSide();
     this.measureOccluders();

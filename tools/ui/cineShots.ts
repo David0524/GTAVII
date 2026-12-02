@@ -46,7 +46,7 @@ await withServer(async (base) => {
     const d = await page.evaluate(() => {
       const T = (window as any).__T74, c = T.ui.cinema, cam = T.camera;
       const scene: any[] = []; T.scene.traverse((o: any) => { if (o.userData?.cineActor || /cine/i.test(o.name ?? '')) scene.push({ name: o.name, p: o.position.toArray().map((v: number) => +v.toFixed(2)), vis: o.visible }); });
-      return { t: c.t, shot: c.tl.shots[c.tl.shotIndexAt(c.t)].id, cam: cam.position.toArray().map((v: number) => +v.toFixed(2)), dirCam: T.director.camera?.position?.toArray?.().map((v: number) => +v.toFixed(2)), pose: c.pose && { pos: c.pose.pos, look: c.pose.look, lens: c.pose.lensMm }, sameCam: T.director.camera === cam, owner: T.director.currentOwner, hasActorsHost: !!T.ui.cinema.host?.actors, actorsKeys: Object.keys(T.ui.cinema.host?.actors ?? {}), cards: [...document.querySelectorAll('.cine-card')].map((e) => e.className + ' :: ' + e.textContent), standins: scene.slice(0, 10), player: T.player.pos };
+      return { t: c.t, shot: c.tl.shots[c.tl.shotIndexAt(c.t)].id, cam: cam.position.toArray().map((v: number) => +v.toFixed(2)), dirCam: T.director.camera?.position?.toArray?.().map((v: number) => +v.toFixed(2)), pose: c.pose && { pos: c.pose.pos, look: c.pose.look, lens: c.pose.lensMm }, sameCam: T.director.camera === cam, owner: T.director.currentOwner, hasActorsHost: !!T.ui.cinema.host?.actors, actors: T.ui.cinema.host?.actors?.list?.(), cards: [...document.querySelectorAll('.cine-card')].map((e) => e.className + ' :: ' + e.textContent), standins: scene.slice(0, 10), player: T.player.pos };
     });
     log(JSON.stringify(d, null, 1)); await browser.close(); return;
   }

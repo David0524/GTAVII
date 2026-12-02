@@ -36,6 +36,19 @@ export class ShopCounter extends Modal {
       const m = this.root.querySelector('.sh-modes')!;
       for (const k of ['buy', 'sell'] as const) { const b = document.createElement('button'); b.className = `sh-mode${this.mode === k ? ' on' : ''}`; b.textContent = k === 'buy' ? `He's selling · ${s.items.length}` : 'Sell to him'; m.appendChild(b); items.push({ el: b, activate: () => { this.mode = k; this.render(); } }); }
     }
+    // a gun dealer (legal guns on the counter): the permit as a strip above them, with the way to get one
+    const legalGuns = s.items.some((it) => it.kind === 'weapon' && !it.illegal);
+    if (this.mode === 'buy' && legalGuns && this.host.permit) {
+      const p = this.host.permit.status();
+      const strip = document.createElement('div'); strip.className = `sh-permit ${p.status}`;
+      const line = p.status === 'held' ? 'Pistol permit · in your wallet' : p.status === 'pending' ? `Pistol permit · applied for${p.day ? `, back ${esc(p.day)}` : ''}` : p.status === 'refused' ? 'Pistol permit · refused' : 'No pistol permit';
+      strip.innerHTML = `<span><i></i>${line}</span>`;
+      if (p.status === 'none' || p.status === 'refused') {
+        const ap = document.createElement('button'); ap.className = 'u-btn'; ap.textContent = 'Apply at Centre Street'; strip.appendChild(ap);
+        items.push({ el: ap, activate: () => { const r = this.host.permit!.apply(); this.msg = r.text ?? (r.ok ? 'Forms, prints, a photograph. They\'ll write.' : 'Not today.'); this.render(); } });
+      }
+      counter.appendChild(strip);
+    }
     if (this.mode === 'buy') {
       for (const it of s.items) {
         const b = document.createElement('button');
@@ -46,7 +59,7 @@ export class ShopCounter extends Modal {
           <span class="tags">${carry ? `<i>Carry · ${carry}</i>` : ''}${it.stock ? `<i>${it.stock} left</i>` : ''}${it.illegal ? '<i class="il">Illegal</i>' : ''}</span>
           <span class="price a-num">${money(it.price)}${short ? `<em>Short ${money(it.price - inv.cash)}</em>` : ''}</span>`;
         counter.appendChild(b);
-        items.push({ el: b, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : (r.text ?? ''); this.render(); } });
+        items.push({ el: b, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : r.text === 'no_permit' ? 'Not without a permit, friend. Centre Street, then come back.' : (r.text ?? ''); this.render(); } });
       }
     } else {
       const sellable = inv.items.filter((i) => s.buys?.includes(i.kind));
