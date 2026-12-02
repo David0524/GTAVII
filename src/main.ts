@@ -330,6 +330,12 @@ async function main() {
       if (cars.length) slotCars.set(id, cars);
     });
     it.onUnloaded.add((id) => { for (const c of slotCars.get(id) ?? []) c.dispose(); slotCars.delete(id); });
+    const phonesSeen = new Set<string>();
+    it.onBuilt.add(() => {
+      const g = gp?.g as unknown as { addReportPoint?(p: { id: string; kind: 'payphone'; x: number; z: number; broken: boolean }): void } | undefined;
+      if (!g?.addReportPoint) return;
+      for (const ph of it.payphones()) if (!phonesSeen.has(ph.id)) { phonesSeen.add(ph.id); g.addReportPoint({ id: ph.id, kind: 'payphone', x: ph.at[0], z: ph.at[1], broken: false }); }
+    });
     await it.ready;
     // story-state decor (interiors c25f4773, narrative foreshadow.json): flags and quest state from the narrative save
     it.setWorldState({
@@ -376,8 +382,25 @@ async function main() {
       // breakable street props (gameplay request 23.6): a broken call box, payphone or hydrant disappears from the street
       x.g.on('propBroken', (e: { id: string }) => { furniture.setBroken(e.id, true); });
       // teaching layer (UI 3e4291cd): gameplay's first-need guesses and their completion
-      x.g.on('teach', (e: { verb: string; text?: string }) => uiEvents.emit('teach', { verb: e.verb, text: e.text }));
-      x.g.on('taught', (e: { verb: string }) => uiEvents.emit('teach', { verb: e.verb, done: true }));
+      const TEACH_VERB: Record<string, string> = { lock_on: 'lock', alt_talk: 'mouthOff' };
+      const TEACH_TEXT: Record<string, string> = { heavy: 'Hold for a heavy blow.', disarm: 'Close in and hit him hard: the gun goes flying.', pick_up: 'Pick up the gun.' };
+      x.g.on('teach', (e: { verb: string; text?: string }) => uiEvents.emit('teach', { verb: TEACH_VERB[e.verb] ?? e.verb, text: e.text ?? TEACH_TEXT[e.verb] }));
+      x.g.on('taught', (e: { verb: string }) => uiEvents.emit('teach', { verb: TEACH_VERB[e.verb] ?? e.verb, done: true }));
+      // witness lines (gameplay ba9d764e): `bark {pool: 'witness', line}` keys into the active objective's witness.lines
+      x.g.on('bark', (e: { id?: string; pool?: string; line?: string }) => {
+        if (e.pool !== 'witness' || !e.line || !missions?.active) return;
+        const a = missions.active, o = a.def.objectives[a.idx] as { target?: string; witness?: { lines?: Record<string, string | [string, string]>; name?: string } };
+        const entry = o?.witness?.lines?.[e.line]; if (!entry) return;
+        // narrative: [speakerId, text]; the witness (the chase target) speaks from his ped, everyone else from the lead
+        const [who, text] = Array.isArray(entry) ? entry : [o.target ?? '', entry];
+        const isWitness = who === o.target || who.startsWith('npc.');
+        const speaker = isWitness ? (o.witness?.name ?? 'Witness') : (party.leads.get(who)?.displayName ?? who.replace(/^char\./, '').split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '));
+        const pp = isWitness && e.id ? (x.g as unknown as { port?: { ped(id: string): { x: number; y: number; z: number } | undefined } }).port?.ped(e.id) : undefined;
+        const at: [number, number, number] = pp ? [pp.x, pp.y + 1.6, pp.z] : [body.object.position.x, body.object.position.y + 1.6, body.object.position.z];
+        const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined;
+        if (A?.say) void A.say(speaker, text, at, { subtitle: false }).catch(() => undefined);
+        uiEvents.emit('subtitle', { speaker, text, channel: 'scene', seconds: Math.max(2, text.length / 14) });
+      });
       // witnesses heading for a call box / payphone (UI host.witnesses): live until they file, are silenced or panic
       x.g.on('witness', (e: { kind: string; ped: string; to?: string; id?: string; x?: number; z?: number; via?: string }) => {
         if (e.kind === 'heading' && e.to && e.to !== 'unit') witnessList.set(e.ped, { state: 'heading', to: { kind: e.to as 'callbox' | 'payphone', x: e.x ?? 0, z: e.z ?? 0 } });
@@ -554,6 +577,8 @@ async function main() {
     inventory: (lead = party.activeId) => { const l = party.leads.get(lead) ?? party.active; return { lead: l.id, cash: cashOf(l.id, l.money), savings: gp ? gp.g.inv.ensure(l.id).savings / 100 : 0, outfit: { name: 'Everyday clothes', hides: 'jacket', description: '' }, items: gp ? (gp.g.inv.of(l.id) as { items: { id: string; qty: number }[] }).items.map((it) => { const g = gp!.g as unknown as { reg: { items: Map<string, { name: string; kind: string }> }; displayName(id: string, f?: string): string }; const d = g.reg.items.get(it.id); return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, state: 'hidden' as const }; }) : [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
     witnesses: () => {
+      const marks = (gp?.g as unknown as { witnessMarks?(): ReturnType<NonNullable<UiHost['witnesses']>> } | undefined)?.witnessMarks?.();
+      if (marks) return marks;
       const port = (gp?.g as unknown as { port?: { ped(id: string): { x: number; y: number; z: number } | undefined } } | undefined)?.port;
       const out = [];
       for (const [id, w] of witnessList) {
