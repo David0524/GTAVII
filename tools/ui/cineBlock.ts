@@ -59,7 +59,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
   m01_offer: () => {
     const I: XZ = [-250, -666], up = norm([-30.9, -79.5]) /* Broadway, uptown */, west: XZ = [-up[1] * -1 * -1, up[0]] ;
     const wn = norm([-0.932, 0.362]); void west;
-    const P = add(add(I, up, 22), wn, 13.6); // under the awning, on the sidewalk
+    const P = add(add(I, up, 22), wn, 10.6); // under the awning, on the sidewalk (at 13.6 the pair stood inside the Corwin's facade line)
     const esb = norm([-131 - P[0], -861 - P[1]]);
     const teddy: Mark = { at: add(P, esb, -0.62) }, mayhew: Mark = { at: add(P, esb, 0.62), second: true };
     const corwin: XZ = [-290, -680];
@@ -102,7 +102,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const teddy: Mark = { at: [-284.42, -678.39], y: Y }, prentiss: Mark = { at: [-282.35, -678.45], y: Y, second: true };
     const odessa: Mark = { at: [-278.76, -677.79], y: Y }, door: XZ = [-282.14, -674.9], window: Mark = { at: [-278.76, -674.2], y: Y };
     const ledge: V3 = [-283.2, r2(Y + 1.02), -678.45];
-    const S = 1 as const;
+    const S = 1 as const; // the desk side: Prentiss is framed through the night-desk cage, Teddy's point of view (the lobby side breaks the line for the Odessa half)
     const T = (extra: Record<string, unknown> = {}) => actor(teddy, prentiss, 'Sitting_Idle_Loop', 'prentiss', extra); // seated behind the glass (narrative)
     const P = (extra: Record<string, unknown> = {}) => actor(prentiss, teddy, 'Idle_Talking_Loop', 'teddy', extra);
     const O = (extra: Record<string, unknown> = {}) => ({ ...actor(odessa, window, 'Sitting_Idle_Loop', null), ...extra });
@@ -193,8 +193,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       shots: {
         // in from play; a slow track up the sidewalk along the cab line toward Delroy, arms folded on his roof
         s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] },
-          { t: 1.2, pos: [-618.2, r2(g + 1.7), -722], look: [kerb[0], r2(g + 1.4), r2(kerb[1] + 2)], lensMm: 28, focusM: 22, fStop: 5.6 },
-          { t: 5, pos: [-618.4, r2(g + 1.7), -728.5], look: [kerb[0], r2(g + 1.4), r2(kerb[1] + 1)], lensMm: 28, focusM: 16, fStop: 5.6, ease: 'out' }] },
+          { t: 1.2, pos: [-617.0, r2(g + 1.7), -722], look: [kerb[0], r2(g + 1.4), r2(kerb[1] + 2)], lensMm: 28, focusM: 22, fStop: 5.6 },
+          { t: 5, pos: [-617.1, r2(g + 1.7), -728.5], look: [kerb[0], r2(g + 1.4), r2(kerb[1] + 1)], lensMm: 28, focusM: 16, fStop: 5.6, ease: 'out' }] },
           actors: { delroy: actor(delroy, teddy, 'Idle_FoldArms_Loop', null), teddy: { keys: [{ t: 0, x: r2(teddy.at[0] - 0.3), z: r2(teddy.at[1] + 7), heading: Math.PI }, { t: 4.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, delroy.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 4.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
           cards: [{ t: 1.3, text: 'Penn Station · 7th Ave', style: 'lower', seconds: 2.8 }] },
         s2: { camera: { keys: shot('medium', delroy, teddy, S, 50, 5.2) }, actors: { delroy: d({ expr: [{ t: 0, name: 'smile', w: 0.7, blend: 0 }] }), teddy: t() } },
