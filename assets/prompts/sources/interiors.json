@@ -264,5 +264,157 @@
    "no real brand or logo",
    "1974-plausible materials only"
   ]
+ },
+ {
+  "id": "int.fs_hack_license_before",
+  "file": "int_fs_hack_license_before.png",
+  "owner": "interiors",
+  "use": "Hack bureau door sign; foreshadow (side quest hack_license, 'before' state); ingest to art/interiors/fs_hack_license_before.png",
+  "aspect": "3:2",
+  "size": "1200×800",
+  "sizeFinal": true,
+  "prompt": "Create a painted sign on a frosted-glass office door panel, black and gold civil-service lettering, a little flaking, taped-on paper arrow. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"HACK LICENSES\", line 2 \"FORMS 1–7\", line 3 \"BRING EVERYTHING\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+  "text": "HACK LICENSES / FORMS 1–7 / BRING EVERYTHING",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "fills the frame",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 3
+ },
+ {
+  "id": "int.fs_telegrams_before",
+  "file": "int_fs_telegrams_before.png",
+  "owner": "interiors",
+  "use": "Telegraph office window card, W 34th St; foreshadow (side quest telegrams, 'before' state); ingest to art/interiors/fs_telegrams_before.png",
+  "aspect": "3:2",
+  "size": "1200×800",
+  "sizeFinal": true,
+  "prompt": "Create a printed window card taped inside shop glass, red and black on cream card stock, sun-faded, a drawing of a bicycle. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"MESSENGERS WANTED\", line 2 \"BICYCLE PROVIDED\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+  "text": "MESSENGERS WANTED / BICYCLE PROVIDED",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "fills the frame",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 3
+ },
+ {
+  "id": "int.fs_skip_board_before",
+  "file": "int_fs_skip_board_before.png",
+  "owner": "interiors",
+  "use": "Abend Bail Bonds window, W 31st & 8th: mugshot header; foreshadow (side quest skip_board, 'before' state); ingest to art/interiors/fs_skip_board_before.png",
+  "aspect": "3:2",
+  "size": "1200×800",
+  "sizeFinal": true,
+  "prompt": "Create a bail-bonds window display: hand-lettered header card above four taped black-and-white mugshot photos of adult men, the faces too small and grainy to recognise, tape yellowed. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. The mugshots carry no name boards or numbers. EXACT TEXT: line 1 \"WANTED BY THIS OFFICE\", line 2 \"REWARD\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+  "text": "WANTED BY THIS OFFICE / REWARD",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "fills the frame",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 3
+ },
+ {
+  "id": "int.fs_chop_list_before",
+  "file": "int_fs_chop_list_before.png",
+  "owner": "interiors",
+  "use": "The Dukes' garage chalkboard, W 36th & 9th (1.4 × 0.9 m); foreshadow (side quest chop_list, 'before' state); ingest to art/interiors/fs_chop_list_before.png",
+  "aspect": "3:2",
+  "size": "1500×1000",
+  "sizeFinal": true,
+  "prompt": "Create a garage chalkboard in a wooden frame, half-erased with a rag so ghost smears remain, three readable rows in quick capitals, an oil thumbprint in the corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. The smeared, erased areas carry no legible letters. EXACT TEXT: line 1 \"WHITCOMB COUPE  BLUE  $150\", line 2 \"DELACORTE 4 DOOR  BLACK  $400\", line 3 \"OSTRANDER WAGON  GREEN  $200\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+  "text": "WHITCOMB COUPE  BLUE  $150 / DELACORTE 4 DOOR  BLACK  $400 / OSTRANDER WAGON  GREEN  $200",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "fills the frame",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 3
+ },
+ {
+  "id": "int.fs_fence_wants_before",
+  "file": "int_fs_fence_wants_before.png",
+  "owner": "interiors",
+  "use": "Marty's pawnshop window card, 8th Ave; foreshadow (side quest fence_wants, 'before' state); ingest to art/interiors/fs_fence_wants_before.png",
+  "aspect": "3:2",
+  "size": "1200×800",
+  "sizeFinal": true,
+  "prompt": "Create a small handwritten index card propped in the corner of a pawnshop window, blue ballpoint capitals, a coffee ring, bent corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"BUYING: RADIOS, CAMERAS, FURS.\", line 2 \"ASK MARTY.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+  "text": "BUYING: RADIOS, CAMERAS, FURS. / ASK MARTY.",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "fills the frame",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 3
+ },
+ {
+  "id": "int.fs_stuck_elevator_before",
+  "file": "int_fs_stuck_elevator_before.png",
+  "owner": "interiors",
+  "use": "Framed elevator certificate by the Lisle building lobby elevator (0.22 × 0.3 m); foreshadow (side quest stuck_elevator, 'before' state); ingest to art/interiors/fs_stuck_elevator_before.png",
+  "aspect": "3:4",
+  "size": "900×1200",
+  "sizeFinal": true,
+  "prompt": "Create a framed elevator inspection certificate, yellowed paper behind dusty glass, a thin black frame, an embossed seal shape with no readable text, a faded signature scrawl. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. The seal and signature are illegible marks, not words. EXACT TEXT: line 1 \"CERTIFICATE OF INSPECTION\", line 2 \"PASSENGER ELEVATOR\", line 3 \"INSPECTED 1971\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+  "text": "CERTIFICATE OF INSPECTION / PASSENGER ELEVATOR / INSPECTED 1971",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "fills the frame",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 3
+ },
+ {
+  "id": "int.fs_practice_chair_before",
+  "file": "int_fs_practice_chair_before.png",
+  "owner": "interiors",
+  "use": "Barber shop window card, 8th Ave; foreshadow (side quest practice_chair, 'before' state); ingest to art/interiors/fs_practice_chair_before.png",
+  "aspect": "3:2",
+  "size": "1200×800",
+  "sizeFinal": true,
+  "prompt": "Create a hand-lettered card in a barber shop window, red and black poster paint on white card, slightly crooked, a barber-pole stripe drawn in the corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"CHAIR FOR RENT\", line 2 \"AFTER HOURS\", line 3 \"ASK SAL\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+  "text": "CHAIR FOR RENT / AFTER HOURS / ASK SAL",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "fills the frame",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 3
+ },
+ {
+  "id": "int.fs_wanted_1971_before",
+  "file": "int_fs_wanted_1971_before.png",
+  "owner": "interiors",
+  "use": "Faded 1971 wanted poster in the station-house corridor, under newer ones; foreshadow (side quest wanted_1971, 'before' state); ingest to art/interiors/fs_wanted_1971_before.png",
+  "aspect": "3:4",
+  "size": "900×1200",
+  "sizeFinal": true,
+  "prompt": "Create a faded police wanted poster on cheap paper, edges curled, thumbtack holes, a blurred photo of an adult man in a work jacket too degraded to recognise. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No department seal. EXACT TEXT: line 1 \"WANTED\", line 2 \"ASSAULT\", line 3 \"W 35TH ST\", line 4 \"OCTOBER 1971\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+  "text": "WANTED / ASSAULT / W 35TH ST / OCTOBER 1971",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "fills the frame",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 3
  }
 ]

@@ -180,12 +180,12 @@ shops = {"_note": "Shops and 1974 prices (narrative content; Gameplay builds the
 # Counter keepers and greetings (engine ask via gameplay, 2 Dec 2026): `keeper` is a display name, `greeting` one line
 # the keeper says when the shop UI opens. Invented people; adults; no brands.
 KEEPERS = {
-  "shop.royal_cafeteria": ("Sal at the steam table", "Tray's on the left, hon. Coffee's on the house if you don't complain."),
+  "shop.royal_cafeteria": ("Hector at the steam table", "Tray's on the left, hon. Coffee's on the house if you don't complain."),
   "shop.fifth_ave_luncheonette": ("Mrs. Halloran", "Sit anywhere that isn't sticky. Tuna's fresh. Fresh-ish."),
   "shop.penny_lantern": ("Stavros", "Night owl special till four. Eggs any way, as long as it's scrambled."),
   "shop.baxter_lowe_menswear": ("Mr. Feeney, menswear", "Sir looks like a forty-two long who's been wearing a forty."),
   "shop.eighth_ave_outlet": ("Rudy", "Everything on the rack is a bargain. Some of it was even made this year."),
-  "shop.eighth_ave_loan": ("Mr. Shapiro", "Buying or selling? Either way, I'm the one who sets the price."),
+  "shop.eighth_ave_loan": ("Marty Shapiro", "Buying or selling? Either way, I'm the one who sets the price."),
   "shop.krause_hardware": ("Otto Krause", "Ja, ja. Tell me what's broken. Everything in this city is broken."),
   "shop.newsstand_herald": ("Mickey", "Paper's fifteen cents, token's thirty-five, directions are free and wrong."),
   "shop.drugstore_34": ("Mr. Ruiz, pharmacist", "Aspirin, bandages, film. Whatever happened, I didn't see it."),

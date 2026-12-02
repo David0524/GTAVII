@@ -254,7 +254,7 @@
       "quest": "mission.side_stuck_elevator",
       "state": "before",
       "kind": "sign",
-      "where": "Office lobby elevators",
+      "where": "Lisle building lobby elevators, Fifth Ave & W 36th St (two blocks up Fifth from the quest's tower)",
       "owner": "interiors",
       "what": "'ELEVATOR INSPECTED 1971' certificate in a frame, yellowed"
     },
@@ -313,8 +313,8 @@
       "quest": "mission.side_three_am_phone",
       "state": "before",
       "kind": "prop",
-      "where": "A payphone on W 37th St",
-      "owner": "interiors",
+      "where": "The street payphone booth, W 33rd St & 8th Ave",
+      "owner": "engine",
       "what": "The receiver hanging off the hook in daytime; a pencilled '3' on the booth"
     },
     {
@@ -347,7 +347,7 @@
       "quest": "mission.side_rent_day",
       "state": "before",
       "kind": "prop",
-      "where": "Nick's buildings",
+      "where": "The Corwin, 3rd-floor corridor and stairs (Nick owns it by Act 2)",
       "owner": "interiors",
       "what": "A rent notice under every door, and one torn in half on the stairs"
     },
@@ -621,8 +621,8 @@
       "quest": "mission.side_three_am_phone",
       "state": "after",
       "kind": "prop",
-      "where": "The payphone on W 37th St",
-      "owner": "interiors",
+      "where": "The street payphone booth, W 33rd St & 8th Ave",
+      "owner": "engine",
       "when": "after the quest resolves (its completion, or the flag the quest sets)",
       "what": "The receiver is back on the hook; the pencilled '3' has been scratched out"
     }
