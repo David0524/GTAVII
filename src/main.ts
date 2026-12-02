@@ -502,7 +502,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -689,7 +689,7 @@ async function main() {
       if (e === 'doors') { elevHum?.stop(); elevHum = a.loop?.('elevator.ride', at) ?? null; } else if (e === 'ding') { elevHum?.stop(); elevHum = null; }
     },
   });
-  let meleeHeld = 0, meleeHeavyDone = false;
+  let meleeHeld = 0, meleeHeavyDone = false, carSyncT = 0;
   let elevFrozen = false, elevT = 0, elevHum: { stop(): void } | null = null;
   const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
@@ -861,6 +861,14 @@ async function main() {
       c.ch.update(dt);
     }
     if (signals && sim) { sigBuf = sim.signalStates(sigBuf); signals.update(dt, sigBuf); }
+    // street cars to gameplay (cover, ballistics, carjack targets): traffic within 45 m, parked within 70 m, 2 Hz
+    if (gp && sim && simReady && (carSyncT -= dt) <= 0) {
+      carSyncT = 0.5;
+      const P = player.pos, near: { id: string; x: number; y: number; z: number; yaw: number; vclass: string }[] = [];
+      for (const v of sim.vehicles) if (Math.abs(v.x - P.x) < 45 && Math.abs(v.z - P.z) < 45) near.push({ id: `traffic:${v.id}`, x: v.x, y: v.y, z: v.z, yaw: v.yaw, vclass: v.vclass });
+      for (const c of parkedList) if (Math.abs(c.x - P.x) < 70 && Math.abs(c.z - P.z) < 70 && !driving?.takenParked.has(c.id)) near.push({ id: `parked:${c.id}`, x: c.x, y: c.y, z: c.z, yaw: c.yaw, vclass: c.vclass });
+      gp.syncCars(near);
+    }
     if (parked && sim && simReady) {
       const f = mode === 'onfoot' ? player.pos : camera.position, quarter = Math.floor(worldClock.minutes / 15);
       if (Math.hypot(f.x - parkedAt.x, f.z - parkedAt.z) > 100 || quarter !== parkedAt.q) {

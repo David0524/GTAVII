@@ -36,6 +36,11 @@ export interface GameplayGlue {
   combat(i: { aim: boolean; fire: boolean; reload: boolean; melee: boolean | 'heavy'; cover: boolean; lock: boolean; move: [number, number]; dt?: number }): boolean;
   /** cover-to-cover dash in progress (gameplay coverSwapTarget): main.ts moves the player there, then calls arrived() */
   dash: { x: number; z: number; id: string } | null;
+  /**
+   * Street cars as cover and targets (gameplay request 22/23.9): the cars near the player, re-posed when they move.
+   * Ids are 'traffic:<sim id>' / 'parked:<id>'. Call ~2 Hz with every car within a radius.
+   */
+  syncCars(list: { id: string; x: number; y: number; z: number; yaw: number; vclass: string }[]): void;
   dashArrived(): void;
   /** audio 13: gunfire, bullet passes and impacts to audio; shots to the sim (peds/vendors react) */
   bindAudio(a: { gunshot(at: [number, number, number], tier: string, o?: { indoors?: boolean }): unknown; bulletPass(from: [number, number, number], to: [number, number, number]): void; bulletImpact(at: [number, number, number], m: string): void }, indoors: () => boolean): void;
@@ -74,6 +79,7 @@ export async function createGameplay(o: { quality: Quality; physics: Physics; pl
   o.saves.provideSection({ name: 'gameplay', capture: () => g.serialize(), restore: (d) => { if (d) g.deserialize(d); } });
 
   let boundLead = o.lead(), aiming = false, firing = false, slideT = 0;
+  const carPoses = new Map<string, { x: number; z: number; yaw: number }>();
   const glue: GameplayGlue = {
     g, lastMs: 0,
     update(dt, ctx) {
@@ -126,6 +132,21 @@ export async function createGameplay(o: { quality: Quality; physics: Physics; pl
       return aiming || firing;
     },
     dash: null,
+    syncCars(list) {
+      const gx = g as unknown as { addCar(id: string, x: number, y: number, z: number, yaw: number): void; removeCar(id: string): void; cars: { cars: Map<string, unknown>; add(c: object): void } };
+      const seen = new Set<string>();
+      for (const c of list) {
+        seen.add(c.id);
+        const was = carPoses.get(c.id);
+        if (!was || Math.hypot(was.x - c.x, was.z - c.z) > 0.4 || Math.abs(was.yaw - c.yaw) > 0.05) {
+          if (was) gx.removeCar(c.id);
+          gx.addCar(c.id, c.x, c.y, c.z, c.yaw);
+          carPoses.set(c.id, { x: c.x, z: c.z, yaw: c.yaw });
+        }
+        if (!gx.cars.cars.has(c.id)) gx.cars.add({ id: c.id, vclass: c.vclass, colour: '#777777', x: c.x, z: c.z, driver: c.id.startsWith('traffic:') ? 'npc' : undefined });
+      }
+      for (const id of [...carPoses.keys()]) if (!seen.has(id)) { gx.removeCar(id); carPoses.delete(id); }
+    },
     dashArrived() { const d = glue.dash; glue.dash = null; if (d) (g as unknown as { takeCoverAt?(id: string): unknown }).takeCoverAt?.(d.id); },
     bindAudio(a, indoors) {
       // weapon → audio tier (audio 13). Gameplay may add an audioTier field to weapon defs; until then, by id
