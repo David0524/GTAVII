@@ -35,6 +35,12 @@ export interface Vehicle {
   dpDone: boolean; busServed: number; blockedBy: string;
   /** last most-constraining obstacle (debug) */
   why: string;
+  /** wrong-way run in a siren pursuit (contraflow.ts) */
+  contra?: import('./contraflow').Contra;
+  /** PIT run under way (contraflow.ts) */
+  ram?: { target: string; t: number; side: number; giveUp?: boolean };
+  /** race pace (Simulation.setVehicleSpeedMul) */
+  speedMul?: number;
   /** cached distance to the playable edge and when to refresh it */
   edgeD?: number; edgeT?: number;
 }
@@ -62,6 +68,8 @@ export interface Ped {
   vendor?: string; carry?: string; carryUntil?: number; buyCd?: number;
   /** memory of the player (memory.ts): the worst thing they saw the player do and when; greeting cooldown */
   memKind?: string; memT?: number; greetCd?: number;
+  /** grudge against the player 0..3 (memory.ts) and when it last changed; forgive = say so next time */
+  grudge?: number; grudgeT?: number; forgive?: boolean;
   /** someone within 1.8 m on the last walk step (update LOD stays off) */
   crowded?: boolean;
   /** seconds held up near the kerb (joins the crossing crowd) */
@@ -82,7 +90,9 @@ export interface CopState {
   minD?: number;
   /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
   goalGroup?: number;
-  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'roadblock' | 'idle';
+  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle';
+  /** ram: earliest next attempt */
+  ramCd?: number;
   x: number; z: number; cx: number; cz: number; radius: number; yaw: number; target: string | null; urgent: boolean; siren: boolean; maxSpeed: number;
   route: number[]; arrived: boolean; stuckT: number; blockIds: number;
   /** passed the scene at speed with no room on that block: pull in on the next one */
@@ -125,6 +135,8 @@ export interface SimCore {
   vehicles: Vehicle[]; peds: Ped[];
   occ: Vehicle[][]; occDirty: number[];
   pGrid: AgentGrid; vGrid: AgentGrid;
+  /** kerb rules (parking.ts): reservations for vendor vans */
+  parking?: import('./parking').Parking;
   /** parked cars in the kerb parking lanes (parked.ts): kerb uses only where there's a gap */
   parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number };
   /** threats reach the vendor layer too (vendors.ts) */
@@ -154,6 +166,10 @@ export interface SimCore {
   lcList: Vehicle[];
   /** police vehicles with sirens on this step (civilians pull over) */
   sirens: { id: number; x: number; z: number; vx: number; vz: number }[];
+  /** police cars on a wrong-way run (contraflow.ts): everyone else treats them as obstacles */
+  contraActors: Actor[];
+  /** wrong-way runs allowed in siren pursuits (default on) */
+  allowContraflow?: boolean;
   /** lane -> connectors that feed it */
   preds: number[][];
   /** walk edge -> connectors that cross it */

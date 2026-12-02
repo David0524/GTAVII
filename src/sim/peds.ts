@@ -477,7 +477,12 @@ export function stepPeds(S: SimCore, dt0: number) {
       case 'dead': p.v = 0; if ((p.timer -= dt) <= 0) { despawnPed(S, p); S.stats.despawnedP++; } break;
       case 'act': // gameplay action (call box, payphone, hands up...): hold still, the crowd renderer animates
         p.v = 0;
-        if ((p.timer -= dt) <= 0) { p.state = p.actPrev === 'free' ? 'free' : 'walk'; p.actName = ''; p.goal = null; }
+        if ((p.timer -= dt) <= 0) {
+          const was = p.actName;
+          p.state = p.actPrev === 'free' ? 'free' : 'walk'; p.actName = ''; p.goal = null;
+          // hands up (carjacked, held up, bluffed): once it's over they back away from the player, fast
+          if (was === 'hands_up') { const pl = S.actors.find((a) => a.kind === 'player'); if (pl) threatenOne(S, p, pl.x, pl.z, 2.4); S.emit('pedWitness', { id: p.id, after: 'hands_up', x: p.x, z: p.z }); }
+        }
         break;
       case 'hold': { // scripted goal reached / escort waiting: stand, face the target, resume when told
         p.v = 0;
@@ -868,6 +873,8 @@ export function setPedGoal(S: SimCore, p: Ped, goal: PedGoal | null) {
   if (goal.kind === 'act') {
     if (goal.name === 'die') { killPed(S, p, goal.duration ?? 120); return; }
     p.actPrev = p.state === 'free' ? 'free' : 'walk'; p.state = 'act'; p.actName = goal.name ?? 'idle'; p.timer = goal.duration ?? Infinity; p.v = 0;
+    if (goal.name === 'hands_up') { const pl = S.actors.find((a) => a.kind === 'player'); if (pl) p.yaw = p.pyaw = Math.atan2(-(pl.x - p.x), -(pl.z - p.z)); } // facing the gun
+    if (goal.name === 'look' && goal.x !== undefined && goal.z !== undefined) { p.yaw = p.pyaw = Math.atan2(-(goal.x - p.x), -(goal.z - p.z)); S.emit('pedAct', { id: p.id, act: 'look', x: goal.x, z: goal.z }); } // head and body toward the point
     return;
   }
   if (goal.kind === 'flee') { threatenOne(S, p, goal.x ?? p.x, goal.z ?? p.z, goal.speed); p.goal = null; return; }

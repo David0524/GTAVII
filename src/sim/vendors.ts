@@ -21,7 +21,7 @@ import { SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
 import { despawnPed, spawnPedNear } from './peds';
 
-export type VendorKind = 'hot_dog' | 'pretzel_knish' | 'italian_ice' | 'nut_roaster' | 'coffee_cart' | 'fruit_stand' | 'flower_stand' | 'newsstand' | 'shoeshine' | 'peddler' | 'monte';
+export type VendorKind = 'coffee_van' | 'hot_dog' | 'pretzel_knish' | 'italian_ice' | 'nut_roaster' | 'coffee_cart' | 'fruit_stand' | 'flower_stand' | 'newsstand' | 'shoeshine' | 'peddler' | 'monte';
 
 interface KindDef {
   hours: [string, string];
@@ -42,19 +42,22 @@ interface KindDef {
   pull: number;
   rain: 'close' | 'umbrella' | 'more' | 'same';
   crew?: number;
+  /** a vehicle parked at the kerb (coffee van): the vendor serves from its hatch, the queue stands on the sidewalk */
+  kerbside?: boolean;
   archetype: string;
 }
 
 export const VENDOR_KINDS: Record<VendorKind, KindDef> = {
+  coffee_van: { hours: ['05:30', '10:30'], spots: [SpotKind.Storefront, SpotKind.Corner], areas: ['garment district', 'fur district', 'flower district', 'penn station'], only: true, base: 0.12, licensed: true, prop: 'van_coffee', pushed: false, queue: 6, serve: [4, 7], goods: ['coffee_cart.coffee', 'coffee_cart.buttered_roll', 'coffee_cart.danish'], pull: 0.14, rain: 'same', kerbside: true, archetype: 'npc.cart_vendor' },
   hot_dog: { hours: ['10:00', '22:00'], spots: [SpotKind.Corner], areas: ['herald square', 'penn station', '42nd street', 'times square', 'madison square', 'bryant park'], base: 0.085, licensed: true, prop: 'cart_hot_dog', pushed: true, queue: 5, serve: [7, 12], goods: ['hot_dog.frank', 'hot_dog.frank_with_kraut_or_onions', 'hot_dog.soda', 'hot_dog.knish'], pull: 0.08, rain: 'umbrella', archetype: 'npc.cart_vendor' },
   pretzel_knish: { hours: ['09:00', '20:00'], spots: [SpotKind.Subway, SpotKind.Corner], areas: ['bryant park', 'herald square', 'penn station'], base: 0.085, licensed: true, prop: 'cart_pretzel', pushed: true, queue: 3, serve: [5, 9], goods: ['pretzel_knish.hot_pretzel', 'pretzel_knish.potato_knish', 'pretzel_knish.kasha_knish'], pull: 0.06, rain: 'same', archetype: 'npc.cart_vendor' },
   italian_ice: { hours: ['12:00', '21:00'], spots: [SpotKind.Corner], areas: ['chelsea', 'madison square', 'bryant park'], only: true, base: 0.204, licensed: true, prop: 'cart_ices', pushed: true, queue: 4, serve: [4, 8], goods: ['italian_ice.small_ice', 'italian_ice.large_ice', 'italian_ice.rainbow_three_flavours'], pull: 0.07, rain: 'close', archetype: 'npc.cart_vendor' },
   nut_roaster: { hours: ['11:00', '23:00'], spots: [SpotKind.Corner], areas: ['times square', 'herald square', '42nd street'], only: true, base: 0.17, licensed: true, prop: 'cart_nuts', pushed: true, queue: 3, serve: [5, 9], goods: ['nut_roaster.cashews_bag', 'nut_roaster.peanuts_bag', 'nut_roaster.almonds_bag'], pull: 0.05, rain: 'umbrella', archetype: 'npc.cart_vendor' },
   coffee_cart: { hours: ['05:00', '10:00'], spots: [SpotKind.Storefront, SpotKind.Corner], areas: ['garment district', 'flower district'], only: true, base: 0.102, licensed: true, prop: 'cart_coffee', pushed: true, queue: 6, serve: [4, 7], goods: ['coffee_cart.coffee', 'coffee_cart.buttered_roll', 'coffee_cart.danish'], pull: 0.12, rain: 'umbrella', archetype: 'npc.cart_vendor' },
   fruit_stand: { hours: ['07:00', '20:00'], spots: [SpotKind.Storefront], areas: ['chelsea', 'eighth avenue strip'], only: true, base: 0.03, licensed: true, prop: 'stand_fruit', pushed: false, queue: 2, serve: [8, 15], goods: ['fruit_stand.apple', 'fruit_stand.banana', 'fruit_stand.bag_of_cherries'], pull: 0.04, rain: 'same', archetype: 'npc.grocer' },
-  flower_stand: { hours: ['08:00', '19:00'], spots: [SpotKind.Storefront, SpotKind.Corner], areas: ['madison square', 'penn station', 'flower district'], only: true, base: 0.102, licensed: true, prop: 'stand_flowers', pushed: false, queue: 2, serve: [10, 20], goods: ['flower_stand.carnation', 'flower_stand.bunch_of_daisies', 'flower_stand.dozen_roses'], pull: 0.025, rain: 'close', archetype: 'npc.flower_seller' },
+  flower_stand: { hours: ['08:00', '19:00'], spots: [SpotKind.Storefront, SpotKind.Corner], areas: ['madison square', 'penn station', 'flower district', 'grand central'], only: true, base: 0.102, licensed: true, prop: 'stand_flowers', pushed: false, queue: 2, serve: [10, 20], goods: ['flower_stand.carnation', 'flower_stand.bunch_of_daisies', 'flower_stand.dozen_roses'], pull: 0.025, rain: 'close', archetype: 'npc.flower_seller' },
   newsstand: { hours: ['05:00', '23:00'], spots: [SpotKind.Subway, SpotKind.Corner], areas: [], base: 0.085, licensed: true, prop: 'stand_news', pushed: false, queue: 2, serve: [3, 6], goods: ['newsstand.newspaper', 'newsstand.magazine', 'newsstand.cigarettes', 'newsstand.candy_bar'], pull: 0.06, rain: 'same', archetype: 'npc.news_vendor' },
-  shoeshine: { hours: ['07:00', '20:00'], spots: [SpotKind.Storefront], areas: ['penn station', '42nd street', 'herald square'], only: true, base: 0.015, licensed: true, prop: 'stand_shoeshine', pushed: false, queue: 1, serve: [60, 110], goods: ['shoeshine.shine'], pull: 0.02, rain: 'close', archetype: 'npc.shoeshine' },
+  shoeshine: { hours: ['07:00', '20:00'], spots: [SpotKind.Storefront], areas: ['penn station', '42nd street', 'herald square', 'grand central'], only: true, base: 0.015, licensed: true, prop: 'stand_shoeshine', pushed: false, queue: 1, serve: [60, 110], goods: ['shoeshine.shine'], pull: 0.02, rain: 'close', archetype: 'npc.shoeshine' },
   peddler: { hours: ['10:00', '22:00'], spots: [SpotKind.Corner, SpotKind.Subway, SpotKind.Storefront], areas: ['times square', 'herald square', 'penn station'], only: true, base: 0.119, licensed: false, prop: 'peddler_case', pushed: false, queue: 2, serve: [6, 14], goods: ['peddler.watch', 'peddler.sunglasses', 'peddler.trinket', 'peddler.record'], pull: 0.03, rain: 'more', archetype: 'npc.peddler' },
   monte: { hours: ['11:00', '23:00'], spots: [SpotKind.Corner, SpotKind.Storefront], areas: ['42nd street', 'times square', 'herald square'], only: true, base: 0.2, licensed: false, prop: 'monte_box', pushed: false, queue: 0, serve: [0, 0], goods: [], pull: 0.1, rain: 'close', crew: 3, archetype: 'npc.monte_dealer' },
 };
@@ -75,10 +78,13 @@ export interface VendorView {
   variant: number;
   /** peddler's line today (watches / umbrellas / ...) */
   goods: string;
+  /** quest dressing set by gameplay/narrative (vehicles' VendorDressing: half, sewnWith, umbrellaText, apron2, dented, bodyVariant) */
+  dress?: Record<string, unknown>;
 }
 
 interface Vendor {
   id: string; kind: VendorKind; def: KindDef; spot: number;
+  dress?: Record<string, unknown>; dressVariant?: number;
   /** the stall's place on the sidewalk graph: edge, arc position, cart offset toward the kerb */
   edge: number; s: number; kl: number;
   x: number; z: number; yaw: number; cx: number; cz: number; cyaw: number;
@@ -204,10 +210,20 @@ export class Vendors {
     // kerb, the vendor behind on the building side facing the kerb; a monte box sits mid-band
     const kerb = -E.side; // sign toward the kerb across the band
     const road = g.roads[E.owner], pathOff = Math.max(1.0, Math.min(2.4, road.sidewalk * 0.42));
-    const kl = kind === 'monte' ? 0 : Math.max(0, pathOff - 0.8);
-    const cx = tmp[0] - dz * kerb * kl, cz = tmp[1] + dx * kerb * kl;
-    const vx = cx + dz * kerb * 1.0, vz = cz - dx * kerb * 1.0;
-    const toKerbYaw = Math.atan2(-(cx - vx), -(cz - vz));
+    const kl = kind === 'monte' ? 0 : def.kerbside ? Math.max(0, pathOff - 0.2) : Math.max(0, pathOff - 0.8);
+    let cx = tmp[0] - dz * kerb * kl, cz = tmp[1] + dx * kerb * kl;
+    let vx = cx + dz * kerb * 1.0, vz = cz - dx * kerb * 1.0;
+    let toKerbYaw = Math.atan2(-(cx - vx), -(cz - vz));
+    let cyaw = Math.atan2(-dx, -dz);
+    if (def.kerbside) {
+      // the van in the parking lane, hatch (its right side) to the kerb; the vendor inside at the hatch, facing out
+      const off = pathOff + 1.25;
+      cx = tmp[0] - dz * kerb * off; cz = tmp[1] + dx * kerb * off;
+      const fx = -dx * kerb, fz = -dz * kerb, rx = -fz, rz = fx; // right side of the van = toward the sidewalk
+      cyaw = Math.atan2(-fx, -fz);
+      vx = cx + rx * 0.55 - fx * 0.6; vz = cz + rz * 0.55 - fz * 0.6;
+      toKerbYaw = Math.atan2(-rx, -rz);
+    }
     const arch = this.arch(def.archetype, 'npc.vendor');
     if (!arch) return;
     const p = spawnPedNear(S, vx, vz, arch, 12);
@@ -215,7 +231,7 @@ export class Vendors {
     const variant = hash(spot, 4242) % 1000;
     const goods = kind === 'peddler' ? (S.weather === 'rain' ? 'umbrellas' : ['watches', 'sunglasses', 'trinkets', 'records'][variant % 4]) : '';
     const v: Vendor = {
-      id: `vendor:${spot}`, kind, def, spot, edge: sp.edge, s, kl, x: vx, z: vz, yaw: toKerbYaw, cx, cz, cyaw: Math.atan2(-dx, -dz),
+      id: `vendor:${spot}`, kind, def, spot, edge: sp.edge, s, kl, x: vx, z: vz, yaw: toKerbYaw, cx, cz, cyaw,
       ped: p, crew: [], state: 'open', timer: 0, queue: [], serving: null, nextCall: S.t + S.rng.range(5, 25), shoutCd: 0,
       closeAt: 0, variant, goods, licensed: def.licensed, watchers: [], reopenT: 0,
     };
@@ -229,7 +245,8 @@ export class Vendors {
     } else {
       p.x = p.px = vx; p.z = p.pz = vz; p.yaw = p.pyaw = toKerbYaw;
     }
-    p.state = 'vendor'; p.v = 0; p.timer = Infinity; p.onRoad = false;
+    p.state = 'vendor'; p.v = 0; p.timer = Infinity; p.onRoad = !!def.kerbside; // (in the van, at the hatch)
+    if (def.kerbside) S.parking?.reserve(`vendor:${spot}`, cx, cz, 5.5);
     // monte: dealer + shills around the box, a lookout up the block
     if (kind === 'monte') {
       const shill = this.arch('npc.monte_shill', 'npc.loiterer'), look = this.arch('npc.monte_lookout', 'npc.loiterer');
@@ -253,8 +270,13 @@ export class Vendors {
     S.emit('vendorSpawned', { id: v.id, kind, pedId: p.id, crew: v.crew.map((q) => q.id), x: vx, z: vz, cart: def.prop ? { prop: def.prop, x: cx, z: cz, yaw: v.cyaw } : null, licensed: v.licensed, goods, variant, arriving: arrive });
   }
 
+  setDress(id: string, dress: Record<string, unknown> | null, variant?: number): boolean {
+    const v = this.list.get(id); if (!v) return false;
+    v.dress = dress ?? undefined; v.dressVariant = dress ? variant : undefined; return true;
+  }
   private remove(v: Vendor, reason: string) {
     const S = this.S;
+    if (v.def.kerbside) S.parking?.release(v.id);
     for (const q of [v.ped, ...v.crew, ...v.queue, ...v.watchers]) if (q && q.alive && q.vendor === v.id) q.vendor = undefined;
     for (const q of v.queue) if (q.alive && q.state === 'queue') q.timer = 0;
     for (const q of v.watchers) if (q.alive && q.state === 'watch') q.timer = 0;
@@ -509,7 +531,7 @@ export class Vendors {
       out.push({
         id: v.id, kind: v.kind, pedId: v.ped?.id ?? -1, crew: v.crew.map((q) => q.id), state: v.state, prop: v.def.prop,
         cartX: v.cx, cartZ: v.cz, cartYaw: v.cyaw, open: v.state === 'open' || v.state === 'serving',
-        umbrella: v.def.rain === 'umbrella' && (this.S.weather === 'rain' || v.kind === 'hot_dog'), queue: v.queue.length, variant: v.variant, goods: v.goods,
+        umbrella: v.def.rain === 'umbrella' && (this.S.weather === 'rain' || v.kind === 'hot_dog'), queue: v.queue.length, variant: v.dressVariant ?? v.variant, goods: v.goods, dress: v.dress,
       });
     }
   }

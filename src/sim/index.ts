@@ -11,7 +11,7 @@ import { heightAt, CURB_HEIGHT, loadTerrain, terrainLoaded } from '../shared/ter
 import { edgeDistance } from '../shared/bounds';
 import { buildSignalHeads, writeSignalStates, type SignalHead } from './signals';
 export { SignalState, type SignalHead } from './signals';
-import { LinkKind, type LaneGraph, readLaneGraph } from './laneFormat';
+import { JuncFlag, LinkKind, type LaneGraph, readLaneGraph } from './laneFormat';
 import { AgentGrid, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
@@ -24,7 +24,7 @@ import { Parking, type ParkingRule } from './parking';
 import { Subway, type Station, type TrainCall } from './subway';
 import { Doors, type DoorRec, type DoorRate } from './doors';
 import { Vendors, type VendorView } from './vendors';
-import { Memory, type MemKind } from './memory';
+import { Memory, MEM_KINDS, type MemKind } from './memory';
 import { Incidents } from './incidents';
 import { Scenarios, type ScenarioView } from './scenarios';
 import { ParkedCars, type ParkedCar } from './parked';
@@ -144,7 +144,7 @@ export class Simulation {
       focus: { x: 0, z: 0 }, maxVehicles: this.opts.maxVehicles, maxPeds: this.opts.maxPeds,
       ringV: [rOutV * 0.6, rOutV], view: null, ringP: [rOutP * 0.6, rOutP], densityHook: this.densityHook,
       emit: (type, e) => this.fire(type, e), stats: newStats(), nextId: 1, pedById: new Map(),
-      busStopOf: new Map(g.busStops.map((b) => [b.link, b])), crossConns, lcList: [], sirens: [], preds: g.links.map(() => []),
+      busStopOf: new Map(g.busStops.map((b) => [b.link, b])), crossConns, lcList: [], sirens: [], contraActors: [], preds: g.links.map(() => []),
       footCount: new Float32Array(g.roads.length), footAvg: new Float32Array(g.roads.length),
       spawnPedAt: (x, z, reason) => spawnPedAt(core, x, z, reason),
       onBusStop: (spot, v) => {
@@ -155,6 +155,7 @@ export class Simulation {
     g.links.forEach((l, i) => { if (l.kind === LinkKind.Connector) core.preds[l.next[0]].push(i); });
     this.core = core;
     this.parking = new Parking(core);
+    core.parking = this.parking;
     this.memory = new Memory(core, (x, z) => this.blockAt(x, z));
     this.incidents = new Incidents(core);
     this.scenarios = new Scenarios(core, (x, z, r) => this.parking.hydrantsNear(x, z, r));
@@ -385,6 +386,8 @@ export class Simulation {
   remember(kind: MemKind, x: number, z: number, opts: { witnessR?: number; pedId?: number } = {}) { this.memory.remember(kind, x, z, opts); }
   /** The player's standing on the block at (x, z): `{score, last, ago}` (score < 0 = feared/resented). */
   reputation(x: number, z: number) { return this.memory.reputation(x, z); }
+  /** This person's grudge against the player (0..3). */
+  grudge(pedId: number): number { const p = this.core.pedById.get(pedId); return p ? this.memory.grudgeOf(p) : 0; }
   /** Greetings emitted so far (`pedGreets` events). */
   get greetings() { return this.memory.greetings; }
   /** Day of week for kerb rules (0 Sun .. 6 Sat; default Friday, 21 June 1974). */
@@ -478,6 +481,8 @@ export class Simulation {
   parkedCars(x: number, z: number, r: number): ParkedCar[] { return this.parked.near(x, z, r); }
   /** Vehicles' cart physics: a cart came to rest somewhere else after a shove (call once it settles). */
   vendorCartMoved(vendorId: string, x: number, z: number, yaw: number): boolean { return this.vendors.cartMoved(vendorId, x, z, yaw); }
+  /** Quest dressing on a vendor's view (vehicles' VendorDressing; foreshadow states). `variant` overrides the brand pick; null clears. */
+  setVendorDress(vendorId: string, dress: Record<string, unknown> | null, variant?: number): boolean { return this.vendors.setDress(vendorId, dress, variant); }
   debugVendors() { return { count: this.vendors.count, byKind: this.vendors.byKind(), sales: this.vendors.sales, scatters: this.vendors.scatters, movedOn: this.vendors.movedOn, calls: this.vendors.calls }; }
 
   // ---------------------------------------------------------------- handing a ped to gameplay (brawls)
@@ -629,10 +634,23 @@ export class Simulation {
     return { peds, vehicles };
   }
   /** Give one pedestrian a scripted goal (goto / follow / escort / flee / flagDownCar); null clears it. Peds with goals don't despawn. */
-  setGoal(pedId: number, goal: PedGoal | null): boolean {
+  setGoal(pedId: number, goal: PedGoal | { act: string; x?: number; z?: number; duration?: number } | null): boolean {
     const p = this.core.pedById.get(pedId); if (!p || !p.alive) return false;
-    setPedGoal(this.core, p, goal); return true;
+    // shorthand: {act:'look', x, z} = turn head and body toward a point (a noise, a glimpse) for a few seconds
+    if (goal && 'act' in goal) goal = { kind: 'act', name: goal.act, x: goal.x, z: goal.z, duration: goal.duration ?? (goal.act === 'look' ? 2.5 : undefined) };
+    setPedGoal(this.core, p, goal as PedGoal | null); return true;
   }
+  /** Race pace (M10): this car's desired speed x mul (0.75..1.35; 1 = normal). Returns false for unknown ids. */
+  setVehicleSpeedMul(vehicleId: number, mul: number): boolean {
+    const v = this.core.vehicles.find((w) => w.id === vehicleId && w.alive); if (!v) return false;
+    v.speedMul = Math.max(0.75, Math.min(1.35, mul)); return true;
+  }
+  /** Citywide brownout (M18, side-quest brownouts): every signal dark (junctions become all-way stops) or all back on. */
+  setSignalsDark(dark: boolean) {
+    this.net.g.junctions.forEach((j, i) => { if (!(j.flags & JuncFlag.Signal)) return; if (dark) this.net.dark.add(i); else this.net.dark.delete(i); });
+  }
+  /** Memory kinds remember() accepts (gameplay feature-checks before writing a new kind). */
+  readonly memoryKinds: readonly MemKind[] = MEM_KINDS;
   /**
    * Escort / companion locomotion (narrative N4): walk `route` on the sidewalk graph, pacing against the
    * player (or `opts.target`): waits when they fall more than `waitRadius` behind, leads when they get ahead.

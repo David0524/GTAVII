@@ -26,7 +26,12 @@ export interface WildlifeView {
   x: number; y: number; z: number; yaw: number; speed: number;
   /** pigeon: peck | walk | fly | perch ; rat/cat: scurry | dash | flee ; dog: trot | sniff | flee */
   state: string; variant: number;
+  /** pigeon wearing a bright leg band (side quest "pigeon bands" foreshadow: W 29th-38th St; photo mode highlights it) */
+  banded?: boolean;
 }
+
+/** Where banded pigeons turn up (content/foreshadow.json mission.side_pigeon_bands): the West Side between 29th and 38th. */
+const BAND_AREA = { minX: -1700, maxX: -19, minZ: -1240, maxZ: -500 };
 
 interface Animal {
   id: number; variant: number; state: string;
@@ -35,19 +40,21 @@ interface Animal {
   tx: number; tz: number; timer: number;
   // flight (quadratic bezier from f to e via c)
   fx: number; fy: number; fz: number; cx: number; cy: number; cz: number; ex: number; ey: number; ez: number;
-  u: number; dur: number; delay: number; hidden: boolean;
+  u: number; dur: number; delay: number; hidden: boolean; banded?: boolean;
 }
 interface Group {
   spot: number; kind: number; animals: Animal[];
   /** pigeons: index of the place they currently sit on (home or a ledge) */
-  at: number; mode: 'ground' | 'air' | 'perch'; timer: number;
+  at: number; mode: 'ground' | 'air' | 'perch' | 'circle'; timer: number;
   cx: number; cz: number; feeder: number; hour: number; cat?: boolean;
+  /** a coop flock being flown in circles over the roofs */
+  circle?: { R: number; dir: number; y0: number; t: number; dur: number; th: number };
 }
 
 /** A stray dog trotting the sidewalk graph. */
 interface Dog extends Animal { edge: number; s: number; dir: number; lat: number }
 
-const PIGEON_R = 110, RAT_R = 55;
+const PIGEON_R = 110, RAT_R = 55, COOP_R = 320; // (a coop flock wheeling 15-20 m up shows over the roofs from far off)
 const groundY = (x: number, z: number) => heightAt(x, z) + CURB_HEIGHT;
 
 export class Wildlife {
@@ -73,7 +80,7 @@ export class Wildlife {
     const S = this.S, f = S.focus, hour = Math.floor(S.minute / 60);
     for (const [i, g] of this.groups) {
       const w = this.spots[g.spot], d = Math.hypot(w.x - f.x, w.z - f.z);
-      const R = this.isPigeon(g.kind) ? PIGEON_R : RAT_R;
+      const R = g.kind === WildKind.PigeonCoop ? COOP_R : this.isPigeon(g.kind) ? PIGEON_R : RAT_R;
       if (d > R + 25 || (g.hour !== hour && d > 60)) this.drop(i, g);
     }
     let [birds, rats] = this.counts();
@@ -93,16 +100,17 @@ export class Wildlife {
       if (this.groups.has(i)) continue;
       const w = this.spots[i], pigeon = this.isPigeon(w.kind);
       const d = Math.hypot(w.x - f.x, w.z - f.z);
-      if (d > (pigeon ? PIGEON_R : RAT_R)) continue;
+      if (d > (w.kind === WildKind.PigeonCoop ? COOP_R : pigeon ? PIGEON_R : RAT_R)) continue;
       const a = pigeon ? pa : ra; if (!a) continue;
       // deterministic per place and hour: the same corner has the same flock all hour
       const roll = (hash2(i * 7.3 + hour, w.x + w.z) % 10000) / 10000;
       let p = S.reg.weight(a, w.x, w.z, S.minute) * (S.weather === 'rain' ? 0.5 : 1);
       if (w.kind === WildKind.PigeonPark) p = Math.min(1, p * 1.6);
+      if (w.kind === WildKind.PigeonCoop) p = 0.85; // a keeper's birds live in their coop
       if (roll >= p) continue;
       const h = hash2(w.z + hour, i);
-      const n = pigeon ? (w.kind === WildKind.PigeonPark ? 6 + (h % 13) : w.kind === WildKind.PigeonCorner ? 3 + (h % 6) : 2 + (h % 5)) : 2 + (h % 4);
-      if (pigeon ? birds + n > this.maxBirds : rats + n > this.maxRats) continue;
+      const n = pigeon ? (w.kind === WildKind.PigeonPark ? 6 + (h % 13) : w.kind === WildKind.PigeonCorner ? 3 + (h % 6) : w.kind === WildKind.PigeonCoop ? 14 + (h % 12) : 2 + (h % 5)) : 2 + (h % 4);
+      if (pigeon ? birds + n > this.maxBirds + (w.kind === WildKind.PigeonCoop ? 40 : 0) : rats + n > this.maxRats) continue; // (coop flocks: far off, their own allowance)
       const g: Group = { spot: i, kind: w.kind, animals: [], at: i, mode: w.y > 0 ? 'perch' : 'ground', timer: S.rng.range(20, 90), cx: w.x, cz: w.z, feeder: -1, hour };
       for (let k = 0; k < n; k++) g.animals.push(this.newAnimal(g, k));
       this.groups.set(i, g);
@@ -120,7 +128,9 @@ export class Wildlife {
     else { const a = S.rng.next() * Math.PI * 2, r = Math.sqrt(S.rng.next()) * rad; x += Math.cos(a) * r; z += Math.sin(a) * r; }
     const y = this.spotY(g.spot);
     const yaw = g.kind === WildKind.PigeonLedge ? w.heading : S.rng.range(-Math.PI, Math.PI);
-    return { id: this.nextId++, variant: S.rng.int(1 << 20), state: this.isPigeon(g.kind) ? (w.y > 0 ? 'perch' : 'peck') : 'scurry',
+    const id = this.nextId++;
+    const banded = this.isPigeon(g.kind) && w.x > BAND_AREA.minX && w.x < BAND_AREA.maxX && w.z > BAND_AREA.minZ && w.z < BAND_AREA.maxZ && hash2(id * 1.7, w.x) % 9 === 0; // a few
+    return { id, banded, variant: S.rng.int(1 << 20), state: this.isPigeon(g.kind) ? (w.y > 0 ? 'perch' : 'peck') : 'scurry',
       x, y, z, yaw, speed: 0, px: x, py: y, pz: z, pyaw: yaw, tx: x, tz: z, timer: S.rng.range(0.3, 2),
       fx: 0, fy: 0, fz: 0, cx: 0, cy: 0, cz: 0, ex: 0, ey: 0, ez: 0, u: 0, dur: 1, delay: 0, hidden: !this.isPigeon(g.kind) && S.rng.chance(0.4) };
   }
@@ -233,6 +243,12 @@ export class Wildlife {
       if (why) { this.takeOff(g, why); return; }
     }
     g.timer -= dt;
+    if (g.mode === 'circle') { this.stepCircle(g, dt); return; }
+    // rooftop coops: the keeper flies his birds, mornings and evenings, in wide circles over the roofs
+    if (g.mode === 'perch' && g.kind === WildKind.PigeonCoop && g.at === g.spot && g.timer <= 0) {
+      const h = S.minute / 60;
+      if (((h > 6.5 && h < 9) || (h > 16.5 && h < 19.5)) && S.weather !== 'rain' && S.rng.chance(0.5)) { this.startCircle(g); return; }
+    }
     if (g.mode === 'perch') {
       // drift back down to the home ground spot when it's quiet there
       if (g.timer <= 0 && w.y === 0 && g.at !== g.spot && !this.disturbance(g.cx, g.cz, 6, false)) this.takeOff(g, 'return');
@@ -253,6 +269,36 @@ export class Wildlife {
         b.tx = cx + Math.cos(a) * r; b.tz = cz + Math.sin(a) * r;
         b.state = 'walk'; b.timer = 4;
       }
+    }
+  }
+
+  private startCircle(g: Group) {
+    const S = this.S, w = this.spots[g.spot];
+    const R = S.rng.range(28, 45), dir = S.rng.chance(0.5) ? 1 : -1, y0 = this.spotY(g.spot);
+    g.circle = { R, dir, y0, t: 0, dur: S.rng.range(60, 140), th: S.rng.next() * Math.PI * 2 };
+    g.mode = 'circle';
+    g.animals.forEach((b, k) => { b.state = 'fly'; b.delay = k * 0.15; b.u = S.rng.range(-0.35, 0.35); /* place in the flock */ b.dur = S.rng.range(-2.5, 2.5); /* height in the flock */ });
+    S.emit('coopFlight', { x: w.x, z: w.z, y: y0, count: g.animals.length, radius: R });
+  }
+  /** a flock wheeling round its coop: one body, each bird a little ahead/behind and above/below */
+  private stepCircle(g: Group, dt: number) {
+    const S = this.S, w = this.spots[g.spot], C = g.circle!;
+    C.t += dt;
+    const om = (12 / C.R) * C.dir; // ~12 m/s
+    C.th += om * dt;
+    const rise = Math.min(1, C.t / 6), fall = Math.min(1, Math.max(0, (C.dur - C.t) / 6)); // climb out, drop back
+    const k = Math.min(rise, fall);
+    for (const b of g.animals) {
+      if (b.delay > 0) { b.delay -= dt; continue; }
+      const th = C.th + b.u, r = C.R * k + 2 * (1 - k);
+      const nx = w.x + Math.cos(th) * r, nz = w.z + Math.sin(th) * r, ny = C.y0 + (14 + b.dur + Math.sin(C.t * 0.4 + b.u * 5) * 2) * k;
+      b.speed = Math.hypot(nx - b.x, nz - b.z) / dt;
+      if (b.speed > 0.01) b.yaw = Math.atan2(-(nx - b.x), -(nz - b.z));
+      b.x = nx; b.y = ny; b.z = nz;
+    }
+    if (C.t >= C.dur) {
+      for (const b of g.animals) { b.x = w.x + (b.x - w.x) * 0.2; b.z = w.z + (b.z - w.z) * 0.2; b.y = C.y0; b.state = 'perch'; b.speed = 0; b.delay = 0; b.u = 0; b.dur = 1; }
+      g.mode = 'perch'; g.circle = undefined; g.timer = S.rng.range(600, 1500);
     }
   }
 
@@ -351,7 +397,7 @@ export class Wildlife {
       for (const a of g.animals) {
         if (a.hidden) continue;
         const o = out[n] ?? (out[n] = { id: 0, species: 'pigeon' as WildlifeView['species'], x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
-        o.id = a.id; o.species = species; o.variant = a.variant; o.state = a.state; o.speed = a.speed;
+        o.id = a.id; o.species = species; o.variant = a.variant; o.state = a.state; o.speed = a.speed; o.banded = a.banded || undefined;
         o.x = a.px + (a.x - a.px) * alpha; o.y = a.py + (a.y - a.py) * alpha; o.z = a.pz + (a.z - a.pz) * alpha; o.yaw = a.yaw;
         n++;
       }

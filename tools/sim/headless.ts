@@ -199,6 +199,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       const L = g.links[v.link];
       // roadway + lane band
       if (inside(v.x, v.z) && !onRoad.has(v.x, v.z)) note('vehOffRoad', `#${v.id} ${v.kind} at ${v.x.toFixed(1)},${v.z.toFixed(1)} link ${v.link}`);
+      if (v.state === 'contraflow' || v.state === 'ramming') continue; // a siren pursuit's wrong-way run / PIT run is off the lane graph on purpose (overlaps still checked)
       const pr = projectOnPoly(L.pts, v.x, v.z);
       // (long vehicles: the pose is the chord between axle points ±0.35 len, which cuts inside the lane line where
       //  the path bends between links)
@@ -308,7 +309,7 @@ async function vendorRun(clock: number, where: { x: number; z: number }, label: 
   await sim.load(); sim.setClock(clock);
   const ev: Record<string, number> = {};
   for (const t of ['vendorSpawned', 'vendorGone', 'vendorServed', 'vendorCall', 'litter', 'monteScatter', 'peddlerMovedOn']) sim.on(t as any, () => { ev[t] = (ev[t] ?? 0) + 1; });
-  let maxQueue = 0, maxWatch = 0, maxKinds = 0; const kinds = new Set<string>();
+  let maxQueue = 0, maxWatch = 0, maxKinds = 0, vanClash = 0; const kinds = new Set<string>();
   for (let k = 0; k < 180 / SIM_DT; k++) {
     sim.setView(where.x, where.z, Math.sin(k * 0.002), -Math.cos(k * 0.002));
     sim.update(SIM_DT, where);
@@ -316,9 +317,11 @@ async function vendorRun(clock: number, where: { x: number; z: number }, label: 
       for (const v of sim.vendorViews) { maxQueue = Math.max(maxQueue, v.queue); kinds.add(v.kind); }
       maxKinds = Math.max(maxKinds, new Set(sim.vendorViews.map((v) => v.kind)).size);
       maxWatch = Math.max(maxWatch, sim.peds.filter((p) => p.state === 'watch').length);
+      // a coffee van takes its kerb space: no parked car under it
+      for (const v of sim.vendorViews) if (v.kind === 'coffee_van') for (const c of sim.parkedCars(v.cartX, v.cartZ, 8)) if (Math.hypot(c.x - v.cartX, c.z - v.cartZ) < 4.5) vanClash++;
     }
   }
-  return { label, clock, kinds: [...kinds].sort(), maxKindsAtOnce: maxKinds, maxQueue, maxWatchers: maxWatch, ...sim.debugVendors(), events: ev };
+  return { label, clock, kinds: [...kinds].sort(), maxKindsAtOnce: maxKinds, maxQueue, maxWatchers: maxWatch, vanClash, ...sim.debugVendors(), events: ev };
 }
 
 async function responseRun(clock: number, where: { x: number; z: number }, label: string) {
@@ -431,6 +434,92 @@ async function main() {
       if (err > 0.05 || gap > 5) problems.push(`handOff: pose error ${err.toFixed(2)} m, companion ${gap.toFixed(1)} m behind`);
     }
   }
+  // wrong-way runs in siren pursuits: the same chases with and without; the tail must close up and nothing may overlap
+  {
+    const chase = async (allow: boolean, run: number, goalKind: 'pursue' | 'ram' = 'pursue') => {
+      const sim = new Simulation({ seed: SEED + run, maxVehicles: 120, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(14 * 60 + 30);
+      sim.debugAgents().core.allowContraflow = allow;
+      const net = sim.network, g = net.g;
+      const starts = [[-20, -51], [120, -200], [-150, 80], [-260, -120], [-380, -915], [-605, -1548]];
+      const [sx, sz] = starts[run % starts.length];
+      let carL = -1, bd = Infinity;
+      for (const l of net.laneIds) { const L = g.links[l]; if (net.len[l] < 90) continue; const d = Math.hypot(L.pts[0] - sx, L.pts[1] - sz); if (d < bd) { bd = d; carL = l; } }
+      let carS = 50, turn = run * 7919; const o = [0, 0, 0, 0];
+      for (let k = 0; k < 8 / SIM_DT; k++) { sampleAt(g.links[carL].pts, net.cum[carL], carS, o); sim.setExternalActors([{ id: 'player', x: o[0], z: o[1], vx: 0, vz: 0, radius: 1.2, kind: 'vehicle' }]); sim.update(SIM_DT, { x: o[0], z: o[1] }); }
+      const b = [0, 0, 0, 0]; sampleAt(g.links[carL].pts, net.cum[carL], carS - 35, b);
+      const id = sim.spawnPolice({ kind: 'car', x: b[0], z: b[1], siren: true }); if (id < 0) return null;
+      sim.setPoliceGoal(id, { kind: goalKind, target: 'player' });
+      let sum = 0, n = 0, runs = 0, overlaps = 0, rams = 0, ramTries = 0;
+      sim.on('policeWrongWay', () => runs++); sim.on('policeRam', () => rams++); sim.on('policeRamStart', () => ramTries++);
+      for (let k = 0; k < 120 / SIM_DT; k++) {
+        carS += 11 * SIM_DT;
+        while (carS > net.len[carL]) { carS -= net.len[carL]; const L = g.links[carL]; const c = L.kind === LinkKind.Lane ? L.next[(turn = (turn * 1103515245 + 12345) >>> 0) % L.next.length] : L.next[0]; if (c === undefined) { carS = net.len[carL]; break; } carL = c; }
+        sampleAt(g.links[carL].pts, net.cum[carL], carS, o);
+        sim.setExternalActors([{ id: 'player', x: o[0], z: o[1], vx: o[2] * 11, vz: o[3] * 11, radius: 1.2, kind: 'vehicle' }]);
+        sim.setView(o[0], o[1], o[2], o[3]); sim.update(SIM_DT, { x: o[0], z: o[1] });
+        const pc = sim.debugAgents().vehicles.find((v) => v.id === sim.police.find((q) => q.id === id)?.agentId) ?? sim.debugAgents().vehicles.find((v) => v.cop?.id === id);
+        if (pc && k > 20 / SIM_DT) { sum += Math.hypot(pc.x - o[0], pc.z - o[1]); n++; }
+        if (k % 15 === 0 && pc && (pc.state === 'contraflow' || pc.state === 'ramming')) for (const w of sim.debugAgents().vehicles) if (w !== pc && Math.hypot(w.x - pc.x, w.z - pc.z) < (w.len + pc.len) / 2 && obbOverlap(w, pc, 0.3)) overlaps++;
+      }
+      return { meanGap: n ? sum / n : Infinity, runs, overlaps, rams, ramTries };
+    };
+    const rows: any[] = []; let before = 0, after = 0, wrongWays = 0, overlaps = 0, nOk = 0;
+    for (let run = 0; run < 6; run++) {
+      const a = await chase(false, run), b2 = await chase(true, run);
+      if (!a || !b2 || !Number.isFinite(a.meanGap) || !Number.isFinite(b2.meanGap)) continue;
+      nOk++; before += a.meanGap; after += b2.meanGap; wrongWays += b2.runs; overlaps += b2.overlaps + a.overlaps;
+      rows.push({ run, legalGap: +a.meanGap.toFixed(1), withWrongWay: +b2.meanGap.toFixed(1), wrongWayRuns: b2.runs });
+    }
+    report.wrongWay = { runs: rows, meanGapLegal: +(before / Math.max(1, nOk)).toFixed(1), meanGapWrongWay: +(after / Math.max(1, nOk)).toFixed(1), wrongWayRuns: wrongWays, overlaps };
+    if (!wrongWays || overlaps || after > before * 1.05) problems.push(`wrong-way pursuit: ${JSON.stringify(report.wrongWay)}`);
+    // PIT: the same chases with a `ram` goal: contacts happen, nothing else is hit
+    let rams = 0, tries = 0, rOver = 0;
+    for (let run = 0; run < 6; run++) { const r = await chase(true, run, 'ram'); if (r) { rams += r.rams; tries += r.ramTries; rOver += r.overlaps; } }
+    report.ram = { tries, contacts: rams, overlaps: rOver };
+    if (!rams || rOver) problems.push(`ram: ${JSON.stringify(report.ram)}`);
+  }
+  // pigeons: coop flocks flown over the roofs in the morning; banded birds on the West Side 29th-38th (foreshadow)
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 30, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(7 * 60 + 30);
+    const f = FOCI[1];
+    let flights = 0, banded = 0, maxAlt = 0;
+    sim.on('coopFlight', () => flights++);
+    for (let k = 0; k < 240 / SIM_DT; k++) {
+      sim.setView(f.x, f.z, Math.sin(k * 0.002), -Math.cos(k * 0.002)); sim.update(SIM_DT, f);
+      if (k % 30 === 0) { banded = Math.max(banded, sim.wildlife.filter((w) => w.banded).length); for (const w of sim.wildlife) if (w.species === 'pigeon' && w.state === 'fly') maxAlt = Math.max(maxAlt, w.y); }
+    }
+    report.pigeons = { coopFlights: flights, bandedSeen: banded, maxFlightY: +maxAlt.toFixed(1) };
+    if (!flights || !banded) problems.push(`pigeons: ${JSON.stringify(report.pigeons)}`);
+  }
+  // gameplay hooks (P1): memoryKinds, unknown kinds ignored, look-at act, race pace, citywide brownout
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 40, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const f = FOCI[1];
+    for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
+    const bad: string[] = [];
+    if (!sim.memoryKinds.includes('insulted')) bad.push('memoryKinds');
+    sim.remember('bogus' as any, f.x, f.z); if (!Number.isFinite(sim.reputation(f.x, f.z).score)) bad.push('unknown kind NaN');
+    const p = sim.debugAgents().peds.find((q) => q.state === 'walk');
+    if (p) { sim.setGoal(p.id, { act: 'look', x: p.x + 10, z: p.z }); sim.update(SIM_DT, f); const v = sim.peds.find((q) => q.id === p.id); if (!v || v.state !== 'act:look' || -Math.sin(v.yaw) < 0.95) bad.push(`look ${v?.state} yaw ${v?.yaw}`); }
+    const car = sim.debugAgents().vehicles[0];
+    if (!car || !sim.setVehicleSpeedMul(car.id, 2) || car.speedMul !== 1.35) bad.push('speedMul');
+    sim.setSignalsDark(true); sim.update(SIM_DT, f);
+    const st = sim.signalStates(); let lit = 0; for (const x of st) if (x !== 0) lit++;
+    sim.setSignalsDark(false); sim.update(SIM_DT, f);
+    let lit2 = 0; for (const x of sim.signalStates()) if (x !== 0) lit2++;
+    if (lit > 0 || lit2 === 0) bad.push(`signalsDark lit ${lit}/${lit2}`);
+    const hu = sim.debugAgents().peds.find((q) => q.state === 'walk' && q.id !== p?.id);
+    if (hu) {
+      sim.setExternalActors([{ id: 'player', x: hu.x + 2, z: hu.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]);
+      sim.pedAct(hu.id, 'hands_up', 1); sim.update(SIM_DT, f);
+      const s1 = sim.peds.find((q) => q.id === hu.id)?.state;
+      for (let k = 0; k < 45; k++) { sim.setExternalActors([{ id: 'player', x: hu.x + 2, z: hu.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); sim.update(SIM_DT, f); }
+      const s2 = sim.peds.find((q) => q.id === hu.id)?.state;
+      if (s1 !== 'act:hands_up' || s2 !== 'flee') bad.push(`hands_up ${s1} -> ${s2}`);
+    }
+    report.hooks = { ok: !bad.length, bad };
+    if (bad.length) problems.push(`gameplay hooks: ${bad.join(', ')}`);
+  }
   // NPC memory and greetings: a favour is recalled by the people who saw it; a robbery sours the block
   {
     const sim = new Simulation({ seed: SEED, maxVehicles: 30, maxPeds: 120, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
@@ -449,6 +538,22 @@ async function main() {
     sim.remember('robbed', b.x, b.z);
     const rep = sim.reputation(b.x, b.z);
     stand(b.x, b.z, 60);
+    // a grudge: three insults to one man's face -> the last straw and a shove; two tips later -> forgiven
+    const gctx: string[] = []; let shoves = 0;
+    const tgt = sim.debugAgents().peds.find((q) => q.state === 'walk' && !q.cop2);
+    if (tgt) {
+      sim.on('pedGreets', (e) => { if (e.id === tgt.id) gctx.push(`${e.context}/${e.grudge}`); });
+      sim.on('pedConfronts', (e) => { if (e.id === tgt.id) shoves++; });
+      for (let i = 0; i < 3; i++) sim.remember('insulted', tgt.x, tgt.z, { pedId: tgt.id });
+      const g3 = sim.grudge(tgt.id);
+      const follow = (secs: number) => { for (let k = 0; k < secs / SIM_DT; k++) { const q = sim.debugAgents().peds.find((x) => x.id === tgt.id); if (!q) return; sim.setExternalActors([{ id: 'player', x: q.x + 1.2, z: q.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); sim.update(SIM_DT, { x: q.x, z: q.z }); } };
+      follow(3);
+      sim.remember('tipped', tgt.x, tgt.z, { pedId: tgt.id }); sim.remember('tipped', tgt.x, tgt.z, { pedId: tgt.id });
+      const g0 = sim.grudge(tgt.id);
+      follow(25);
+      report.grudge = { afterInsults: g3, afterTips: g0, greets: gctx, shoves };
+      if (g3 !== 3 || g0 !== 0 || !shoves || !gctx.includes('last_straw/3') || !gctx.includes('forgiven/0')) problems.push(`grudge: ${JSON.stringify(report.grudge)}`);
+    }
     report.memory = { contexts: ctx, robbedRep: rep.score, helpedRep: sim.reputation(helpedAt.x, helpedAt.z).score, greetings: sim.greetings };
     if (!ctx.greet_known) problems.push(`memory: nobody recalled the favour ${JSON.stringify(ctx)}`);
     if (!(ctx.complain || ctx.fear || ctx.antagonize)) problems.push(`memory: no one resented the robbery ${JSON.stringify(ctx)}`);
@@ -470,7 +575,7 @@ async function main() {
       if (ev.fenderBenderEnd && pair.length && k % 30 === 0) movedAfter ||= sim.vehicles.some((v) => pair.includes(v.id) && v.speed > 1) || !sim.vehicles.some((v) => pair.includes(v.id));
     }
     report.incidents = { events: ev, acts, drivers, movedAfter, stats: sim.incidentStats };
-    if (!ev.fenderBender || drivers < 2 * ev.fenderBender - 1 || !acts.argue || !ev.fenderBenderEnd || !acts.enterCar || !movedAfter) problems.push(`incidents: fender-bender didn't play out ${JSON.stringify(report.incidents)}`);
+    if (!ev.fenderBender || drivers < 2 * ev.fenderBender - 1 || !acts.argue || !ev.fenderBenderEnd || !acts.enterCar || !acts.walkToCar || !movedAfter) problems.push(`incidents: fender-bender didn't play out ${JSON.stringify(report.incidents)}`);
     if (!ev.hornChain) problems.push(`incidents: no horn chain ${JSON.stringify(report.incidents)}`);
     if (!ev.roadRage) problems.push(`incidents: no road rage ${JSON.stringify(report.incidents)}`);
   }
@@ -529,6 +634,8 @@ async function main() {
     if (herald.maxKindsAtOnce < 3 || herald.sales < 10) problems.push(`vendors thin at Herald Square lunch: ${JSON.stringify(herald)}`);
     if (!times.kinds.includes('monte') && !times.events.monteScatter && !herald.events.monteScatter) problems.push('no three-card monte on the Deuce / Herald Square');
     if (!garment.kinds.includes('coffee_cart')) problems.push('no coffee carts in the Garment District at dawn');
+    if (!garment.kinds.includes('coffee_van')) problems.push('no coffee van in the Garment District at dawn');
+    for (const r of vend) if ((r as any).vanClash) problems.push(`coffee van over a parked car: ${(r as any).vanClash} (${r.label})`);
     if (night.count > 2) problems.push(`vendors still out at 23:30: ${JSON.stringify(night.byKind)}`);
   }
   for (const d of dens) {
