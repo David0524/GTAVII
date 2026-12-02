@@ -12,6 +12,7 @@ export const SHOTS: Shot[] = [
   { name: 'combat_stealth', q: 'screen=hud&discover=some&combat=stealth', wait: 1200 },
   { name: 'combat_downed', q: 'screen=hud&discover=some&combat=downedSelf', wait: 1500 },
   { name: 'clothes', q: 'screen=clothes&shop=tailor', act: async (p) => { await p.click('.cs-slots button[data-s="outer"]'); await p.waitForTimeout(150); await p.click('.cs-row[data-id="c.leather"]'); await p.waitForTimeout(200); } },
+  { name: 'garage', q: 'screen=garage' },
   { name: 'hud_flat', q: 'screen=hud&discover=some' },
   { name: 'pockets', q: 'screen=pockets' },
   { name: 'paper', q: 'screen=paper' },

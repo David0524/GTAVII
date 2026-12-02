@@ -732,3 +732,35 @@ body:has(.u-choices.modal-open) .t74-minimap, body:has(.u-choices.modal-open) .u
   .u-clothes .cs-mirror { padding-left: 14px; gap: 4px; } .u-clothes .cs-mirror h3 { font-size: 18px; } .u-clothes .cs-words { margin-top: 4px; } .u-clothes .cs-words span { font-size: 17px; }
   .u-clothes .cs-note { display: none; } .u-clothes .cs-price b { font-size: 18px; } .u-clothes .cs-price { padding: 6px 0; }
 }
+/* gun dealer: the permit strip above the guns */
+.u-shop .sh-permit { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: inset 3px 0 0 #c8361f; background: rgba(200,54,31,.08); font: 700 12px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--cream); }
+.u-shop .sh-permit.held { box-shadow: inset 3px 0 0 var(--money); background: rgba(63,143,90,.08); }
+.u-shop .sh-permit.pending { box-shadow: inset 3px 0 0 var(--taxi); background: rgba(232,163,23,.08); }
+/* ===== garage (Garage.ts): the car as hero, jobs as rows, respray swatches */
+.u-garage .gr-a { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 36px; padding: calc(28px + var(--safe-t)) calc(40px + var(--safe-r)) calc(24px + var(--safe-b)) calc(40px + var(--safe-l)); background: linear-gradient(90deg, rgba(10,10,9,.9), rgba(10,10,9,.7)); }
+.u-garage .gr-head { grid-column: 1 / -1; display: flex; align-items: end; gap: 28px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--hair); }
+.u-garage .gr-head > div:first-child { flex: 1; } .u-garage .gr-head h2 { margin: 6px 0 4px; font: 900 40px/1 var(--f-voice); letter-spacing: -.025em; } .u-garage .gr-sub { font: 400 13px var(--f-ui); color: var(--dim); }
+.u-garage .gr-cash { display: grid; justify-items: end; gap: 4px; } .u-garage .gr-cash b { font-size: 26px; }
+.u-garage .gr-car { grid-row: 2 / 4; align-self: center; } .u-garage .gr-car svg, .u-garage .gr-car img { width: 100%; height: auto; }
+.u-garage .gr-jobs, .u-garage .gr-paint { display: grid; align-content: start; gap: 0; }
+.u-garage .gr-jobs h4, .u-garage .gr-paint h4 { margin: 0 0 8px; }
+.u-garage .gr-job { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 12px; border-bottom: 1px solid var(--hair); cursor: pointer; }
+.u-garage .gr-jobs h4 + .gr-job { border-top: 1px solid var(--hair); }
+.u-garage .gr-job b { display: block; font: 800 16px/1.2 var(--f-voice); color: var(--cream); } .u-garage .gr-job span { font: 400 12px var(--f-ui); color: var(--dim); }
+.u-garage .gr-job em { font-style: normal; font-size: 16px; } .u-garage .gr-job.done em { font: 700 10.5px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--money); } .u-garage .gr-job.done { cursor: default; } .u-garage .gr-job.done b { color: var(--dim); }
+.u-garage .gr-job.is-focus, .u-garage .gr-job:not(.done):hover { background: linear-gradient(90deg, rgba(232,163,23,.14), transparent 85%); box-shadow: inset 3px 0 0 var(--taxi); }
+.u-garage .gr-paint { margin-top: 22px; }
+.u-garage .gr-tiers { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; } .u-garage .gr-tiers b { margin-left: auto; font-size: 20px; }
+.u-garage .gr-tiers button { all: unset; cursor: pointer; padding: 8px 12px; box-shadow: inset 0 0 0 1px var(--hair); font: 700 11px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.u-garage .gr-tiers button.on { color: var(--cream); box-shadow: inset 0 0 0 1.5px var(--taxi); } .u-garage .gr-tiers button.is-focus { box-shadow: inset 0 0 0 1.5px var(--cream); }
+.u-garage .gr-sws { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.u-garage .gr-sw { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; box-shadow: inset 0 0 0 1px var(--hair); font: 700 11px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.u-garage .gr-sw i { width: 22px; height: 22px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); } .u-garage .gr-sw.cur { color: var(--cream); cursor: default; } .u-garage .gr-sw.cur span::after { content: ' · now'; color: var(--faint); }
+.u-garage .gr-sw.is-focus, .u-garage .gr-sw:hover { color: var(--cream); box-shadow: inset 0 0 0 1.5px var(--taxi); }
+.u-garage .gr-msg { margin: 10px 0 0; font: 700 12px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: var(--money); }
+@media (max-height: 480px) {
+  .u-garage .gr-a { padding: calc(10px + var(--safe-t)) calc(14px + var(--safe-r)) calc(8px + var(--safe-b)) calc(14px + var(--safe-l)); gap: 0 18px; }
+  .u-garage .gr-head { padding-bottom: 8px; margin-bottom: 8px; } .u-garage .gr-head h2 { font-size: 24px; } .u-garage .gr-cash b { font-size: 18px; }
+  .u-garage .gr-job { padding: 7px 10px; min-height: 44px; box-sizing: border-box; } .u-garage .gr-job b { font-size: 13.5px; } .u-garage .gr-paint { margin-top: 10px; } .u-garage .gr-sw { padding: 4px 8px 4px 4px; } .u-garage .gr-sw i { width: 16px; height: 16px; }
+}
+@media (max-height: 480px) { .u-garage .gr-a { overflow-y: auto; grid-template-rows: auto auto auto; } .u-garage .gr-job span { display: none; } .u-garage .gr-car { grid-row: 2 / 4; align-self: start; padding-top: 20px; } .u-garage .gr-tiers b { font-size: 16px; } }

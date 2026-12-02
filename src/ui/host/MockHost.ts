@@ -380,6 +380,15 @@ export class MockHost implements UiHost {
   /** lab ?combat=1: a stealth view to show (null = none). */
   stealthState: import('../../shared/uiHost').StealthView | null = null;
 
+  /** Lab garage: a Tenth Avenue shop's jobs and the body shop's respray. */
+  private fitted = new Set<string>(['m.tuneup']);
+  garage = {
+    mods: () => [{ id: 'm.tuneup', name: 'Tune-up and new plugs', price: 35, installed: this.fitted.has('m.tuneup') }, { id: 'm.shocks', name: 'Heavy-duty shocks', price: 60, installed: this.fitted.has('m.shocks'), note: 'Takes a pothole on Ninth without a bounce' },
+      { id: 'm.radio', name: 'AM/FM radio with a police band', price: 85, installed: this.fitted.has('m.radio'), note: 'Hear the calls before the sirens' }, { id: 'm.trunk', name: 'False floor in the trunk', price: 120, installed: this.fitted.has('m.trunk'), note: 'A cop with a flashlight won\'t find it' }],
+    install: (_c: string, m: string) => { this.fitted.add(m); return { ok: true }; },
+    respray: () => ({ ok: true }),
+    resprayPrice: (t: 'quick' | 'quality') => (t === 'quick' ? 45 : 140),
+  };
   /** Lab clothing store: a Garment Center tailor with off-the-rail and tailored pieces. */
   private worn = new Set<string>(['c.sportcoat|tan']);
   clothing = {

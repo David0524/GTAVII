@@ -176,6 +176,15 @@ export interface UiHost {
    * transparent, ~640×280). Screens show the drawn profile until it resolves, and keep it if this is absent or fails.
    */
   carThumb?(model: CarModelRef, angle: 'side' | 'three-quarter'): Promise<Blob>;
+  /** Garage (gameplay bc6518e carModsView / installMod / respray): the engine maps it; reasons come back as text. */
+  garage?: {
+    mods(car: string): { id: string; name: string; price: number; installed: boolean; note?: string }[];
+    install(car: string, mod: string): { ok: boolean; text?: string };
+    respray(car: string, colour: string, tier: 'quick' | 'quality'): { ok: boolean; text?: string };
+    resprayPrice?(tier: 'quick' | 'quality'): number;
+  };
+  /** Pistol permit (gameplay bc6518e permitStatus / applyForPermit): a gun dealer won't sell a legal gun without one. */
+  permit?: { status(): { status: 'none' | 'pending' | 'held' | 'refused'; day?: string }; apply(): { ok: boolean; text?: string } };
   /** Clothing store (gameplay bc6518e); absent = the store opens as a plain shop. */
   clothing?: ClothingHost;
   /** gameplay.stealthView() (88cff28), polled per frame: the most suspicious watcher's meter and bearing. */
