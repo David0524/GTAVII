@@ -257,6 +257,12 @@ Freesound (CC0 / CC-BY) and Sonniss GDC sounds are allowed through the gate. I'd
 is weakest (cloth and body foley, crowd close-ups, gunfire transients), reading each licence first and adding a row
 before any file lands. BBC Sound Effects is out (non-commercial).
 
+## Brand names (user decision via oversight, 2026-12-02; narrative content/brands.json 81c98073)
+- **Audio's own text:** audio authors no brand names. Its code, tools and docs contain none of the 41 real names behind brands.json, and no "Hudson Union".
+- **Narrative's content:** the local copy was refreshed from narrative's branch, where "Confused Edison" replaces "Hudson Union", and voices were re-rendered: 560 changed lines rendered, 5,402 reused from the cache, 0 failed; 5,962 lines in all.
+- **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
+- **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
+
 ## CPU: Herald rush hour (2026-12-02)
 - **Cause:** the ambience's awning check scanned every building in the city 4 times a second; at ~1 frame in 16 that alone sat in the p95.
 - **Fix:** a 50 m centroid grid (`geometry.buildingsNear`).
