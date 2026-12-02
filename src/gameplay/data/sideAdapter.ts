@@ -46,6 +46,13 @@ export function roomRound(activity: { readRoom?: { subjects?: Record<string, Tel
   const answer = activity.readRoom?.answers?.[round] ?? subjects.filter((s) => s.truth === true || (typeof s.truth === 'string' && question.test(s.truth))).map((s) => s.id);
   return { subjects, answer };
 }
+/** A side spec's own `readRoom` block (monte_crowd, pool_hall): `answers` may be keyed by question ({shills: [...], dealer: 'm0'}). */
+export function specRoom(r: { scene: string; subjects: TellSubject[]; answers?: Record<string, string | string[]> | string[] }, question?: string) {
+  const a = r.answers;
+  const raw = Array.isArray(a) ? a : a ? (question ? a[question] : Object.values(a)[0]) : undefined;
+  const answer = raw === undefined ? r.subjects.filter((s) => s.truth === true).map((s) => s.id) : Array.isArray(raw) ? raw : [raw];
+  return { scene: r.scene, subjects: r.subjects, answer };
+}
 /** The Banquet's saboteur scene: `target` if given, else the waiter whose truth names Kallis. */
 export function saboteurScene(b: { saboteur?: { scene: string; subjects: TellSubject[]; target?: string } }) {
   const s = b.saboteur; if (!s) return null;

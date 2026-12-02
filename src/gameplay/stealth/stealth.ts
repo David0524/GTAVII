@@ -26,6 +26,8 @@ export interface WatcherSpec {
   knower?: boolean;
   /** carries a radio (a guard): his alarm reaches every watcher in the zone, not just those in earshot */
   radio?: boolean;
+  /** a phone at her post (the secretary): searching, she calls it in; the zone alert fires after delaySec unless the player gets to her first */
+  phone?: { countsAsRadio: boolean; delaySec: number };
 }
 export interface Watcher extends Required<Pick<WatcherSpec, 'id' | 'fov' | 'range' | 'hearing'>> {
   name: string; x: number; z: number; yaw: number; patrol: [number, number][]; leg: number; actor?: string; knower: boolean;
@@ -34,7 +36,7 @@ export interface Watcher extends Required<Pick<WatcherSpec, 'id' | 'fov' | 'rang
   distracted: number;
   /** a post's facing, resumed once a distraction ends */
   homeYaw: number;
-  home: [number, number]; radio: boolean;
+  home: [number, number]; radio: boolean; phone: { countsAsRadio: boolean; delaySec: number } | null;
   /** checking out a noise (a thrown coin): walks there, looks about, goes back */
   investigate: { at: [number, number]; until: number } | null;
   /** heading back to his post after a look at a noise */
@@ -51,7 +53,8 @@ export type StealthEvent =
   | { kind: 'spotted'; watcher: string; at: [number, number]; resolution: 'covered' | 'bluff' | 'detected' }
   | { kind: 'bluffResolved'; watcher: string; ok: boolean }
   | { kind: 'alerted'; watcher: string; by: string; at: [number, number] }
-  | { kind: 'investigating'; watcher: string; at: [number, number] };
+  | { kind: 'investigating'; watcher: string; at: [number, number] }
+  | { kind: 'calling' | 'callInterrupted' | 'calledIn'; watcher: string; at: [number, number] };
 
 export const STEALTH = {
   /** a shout carries this far; a radio reaches the whole zone */
@@ -86,6 +89,9 @@ export class Stealth {
   /** a bluff in progress: the mission is running the dialogue; everyone freezes their meter meanwhile */
   pendingBluff: string | null = null;
   private clock = 0;
+  /** calls in progress (the secretary dialling security) */
+  readonly calls: { watcher: string; at: [number, number]; fireAt: number }[] = [];
+  static INTERRUPT_R = 2;
   private listeners: ((e: StealthEvent) => void)[] = [];
   on(cb: (e: StealthEvent) => void) { this.listeners.push(cb); }
   private emit(e: StealthEvent) { for (const cb of this.listeners) cb(e); }
@@ -99,13 +105,13 @@ export class Stealth {
       const p = w.at ?? w.patrol?.[0] ?? [0, 0];
       this.watchers.set(w.id, { id: w.id, name: w.name ?? w.id, x: p[0], z: p[1], yaw: w.yaw ?? 0, patrol: w.patrol ?? [], leg: 0, actor: w.actor,
         fov: w.fov ?? STEALTH.fov, range: w.range ?? STEALTH.range, hearing: w.hearing ?? STEALTH.hearing, knower: !!w.knower,
-        suspicion: 0, state: 'calm', lastSeen: null, unseenFor: 99, seesPlayer: false, distracted: 0, homeYaw: w.yaw ?? 0, home: [p[0], p[1]], radio: !!w.radio, investigate: null, returning: false });
+        suspicion: 0, state: 'calm', lastSeen: null, unseenFor: 99, seesPlayer: false, distracted: 0, homeYaw: w.yaw ?? 0, home: [p[0], p[1]], radio: !!w.radio, phone: w.phone ?? null, investigate: null, returning: false });
     }
     this.zones = o.zones ?? []; this.disguise = o.disguise ?? null;
     this.covers = o.covers ?? 0; this.bluffs = o.bluffs ?? 0;
     this.active = true; this.detected = false; this.pendingBluff = null;
   }
-  end() { this.active = false; this.watchers.clear(); this.pendingBluff = null; }
+  end() { this.active = false; this.watchers.clear(); this.pendingBluff = null; this.calls.length = 0; }
 
   inDisguise(p: StealthPlayer) {
     const d = this.disguise; if (!d) return false;
@@ -120,6 +126,12 @@ export class Stealth {
   update(dt: number, p: StealthPlayer, los: (fx: number, fz: number, tx: number, tz: number) => boolean, actorPose?: (id: string) => { x: number; z: number; yaw: number } | null) {
     if (!this.active || this.detected || this.pendingBluff) return;
     this.clock += dt;
+    // calls in progress: the player gets to her (2 m) or she's gone, and it's cut off; else security hears at the delay
+    for (let i = this.calls.length - 1; i >= 0; i--) {
+      const c = this.calls[i], w = this.watchers.get(c.watcher);
+      if (!w || Math.hypot(p.x - w.x, p.z - w.z) <= Stealth.INTERRUPT_R) { this.calls.splice(i, 1); this.emit({ kind: 'callInterrupted', watcher: c.watcher, at: c.at }); continue; }
+      if (this.clock >= c.fireAt) { this.calls.splice(i, 1); this.alertOthers({ ...w, radio: true }, c.at, STEALTH.searching + 0.05); this.emit({ kind: 'calledIn', watcher: c.watcher, at: c.at }); }
+    }
     const zone = this.zoneAt(p.x, p.z);
     const disguised = this.inDisguise(p);
     const motion = p.speed < 0.2 ? STEALTH.motion.still : p.sprinting ? STEALTH.motion.sprint : p.speed > 2.5 ? STEALTH.motion.run : STEALTH.motion.walk;
@@ -168,7 +180,10 @@ export class Stealth {
     w.state = next;
     const at: [number, number] = w.lastSeen ?? [p.x, p.z];
     if (next === 'curious' && was === 'calm') this.emit({ kind: 'curious', watcher: w.id, at });
-    else if (next === 'searching') { this.emit({ kind: 'searching', watcher: w.id, at }); this.alertOthers(w, at, STEALTH.curious + 0.05); }
+    else if (next === 'searching') {
+      this.emit({ kind: 'searching', watcher: w.id, at }); this.alertOthers(w, at, STEALTH.curious + 0.05);
+      if (w.phone?.countsAsRadio && !this.calls.some((c) => c.watcher === w.id)) { this.calls.push({ watcher: w.id, at, fireAt: this.clock + w.phone.delaySec }); this.emit({ kind: 'calling', watcher: w.id, at }); }
+    }
     else if (next === 'calm') this.emit({ kind: 'lostInterest', watcher: w.id, at });
     else if (next === 'spotted') {
       if (this.covers > 0) {

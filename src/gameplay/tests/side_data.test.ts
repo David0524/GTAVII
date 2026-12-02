@@ -63,3 +63,18 @@ test('rewards: vendor perks by brand (sim variant picks the brand) and the defer
   r.g.setClock({ date: '1974-09-02' }); r.g.update(0.1); assert.equal(r.g.inv.ensure(T).money, m0 + 4000, '$40 at Labor Day');
   r.g.update(0.1); assert.equal(r.g.inv.ensure(T).money, m0 + 4000, 'once');
 });
+
+test("monte's crowd from narrative's data: the shills are the answer to 'who's in on it', the dealer to his own question", () => {
+  const r = rig('char.delphine_moore'); const m = J('side_monte.json').readRoom;
+  assert.deepEqual(r.g.sideSpecRoom(m, 'shills'), ['m1', 'm3']);
+  const r2 = rig(); assert.deepEqual(r2.g.sideSpecRoom(m, 'dealer'), ['m0']);
+});
+
+test("the first A.D. calls it: barks.stunt_ad with print, or the first beat missed", () => {
+  const r = rig(); const barks: any[] = []; r.g.on('bark', (e: any) => barks.push(e));
+  r.g.setContext({ vehicle: { id: 'pic', vclass: 'wagon', colour: '#333' } });
+  r.g.startTake({ beats: [{ kind: 'mark', at: [0, -30], r: 6, label: 'Miss the camera car' }, { kind: 'stop', at: [0, -40] }], timeLimit: 5 });
+  for (let i = 0; i < 400; i++) { r.g.setContext({ speed: 0, vehicleYaw: 0 }); r.g.update(1 / 60); }
+  const ad = barks.find((b) => b.bark === 'barks.stunt_ad');
+  assert.equal(ad.context, 'mark'); assert.equal(ad.label, 'Miss the camera car');
+});

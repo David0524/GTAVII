@@ -182,3 +182,17 @@ test("Marjorie's cover lines: 'cover' while she has covers, 'cover_spent' once s
   assert.deepEqual(mine, ['cover', 'cover_spent']);
   assert.ok(barks.every((b) => b.id !== 'char.marjorie_kell' || b.bark === 'barks.marjorie_cover'));
 });
+
+test("the secretary's phone: searching, she calls security; the zone hears in 3 s unless you get to her first", () => {
+  const mk = () => { const s = new Stealth(); const ev: any[] = []; s.on((e) => ev.push(e));
+    s.begin({ watchers: [{ id: 'sec', at: [0, -6], yaw: Math.PI, phone: { countsAsRadio: true, delaySec: 3 } }, { id: 'far', at: [40, -40], yaw: 0 }], zones: [{ id: 'office', x: 0, z: 0, r: 80, restricted: true }] }); return { s, ev }; };
+  const a = mk();
+  run(a.s, 1.3, P({ speed: 1.2, noise: 6 }));
+  assert.ok(a.ev.some((e) => e.kind === 'calling'));
+  run(a.s, 3.5, P({ x: -30, z: 30 })); // walk off: she gets through
+  assert.ok(a.ev.some((e) => e.kind === 'calledIn') && a.ev.some((e) => e.kind === 'alerted' && e.watcher === 'far'));
+  const b = mk();
+  run(b.s, 1.3, P({ speed: 1.2, noise: 6 }));
+  run(b.s, 0.5, P({ x: 0, z: -4.5 })); // at her desk before she finishes dialling
+  assert.ok(b.ev.some((e) => e.kind === 'callInterrupted') && !b.ev.some((e) => e.kind === 'calledIn'));
+});

@@ -392,6 +392,7 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
   - `deferred` dated payouts (Vito's Labor Day $40) pay once the clock's date reaches them, if the flag holds.
   - Units: `rewards.*` money is dollars, as with `rewards.money`; choice costs and market pots are cents.
 - **Stealth:** `coverBy` / `coverBarks` give Marjorie's lines, `cover` and then `cover_spent`.
+- **Spec rooms:** `sideSpecRoom(readRoom, question)` for monte_crowd (shills or the dealer) and pool_hall. **Stunt:** the first A.D.'s `barks.stunt_ad` (context print, crash, the first missed beat's kind, or frame) when a take ends.
 - **Audio:** `questState(id, 'discovered' | 'after')`, and `bindAudioQuests`, for the foreshadow barks (ENGINE_REQUESTS 15).
 
 ### The betting book (SIDE_AUDIT: Teletrack Tip, Fight Night, Murray Hill Wagers, Corner Pocket; `economy/book.ts`, `book.test.ts`)
@@ -452,6 +453,7 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
   - A guard with a radio (`radio: true`) reaches every watcher in the zone.
   - On detection the same goes out at the searching level.
   - Event `stealth {kind: 'alerted', watcher, by, at}`.
+- **A phone at her post** (`phone: {countsAsRadio, delaySec}`; the secretary): when she starts searching she calls security, and the whole zone is alerted after the delay (3 s), unless the player reaches her (within 2 m) or she's taken out first. Events `calling`, `callInterrupted` and `calledIn`.
 - **Distraction:** `throwDistraction(at, 'coin' | 'bottle')`, within 15 m.
   - A coin costs 1¢ and is heard 12 m off; the bottle in your hand is heard 18 m off and is used up.
   - Calm watchers in earshot walk over, look about for 4 s, then go back to their post (facing as before) or their patrol.

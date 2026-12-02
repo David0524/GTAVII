@@ -50,7 +50,7 @@ import { Pool } from './arcade/pool';
 import { Rhythm } from './arcade/rhythm';
 import { Seating, type Guest, type Table } from './economy/seating';
 import { Tells, type TellSubject } from './economy/tells';
-import { marketPlan, banquetPlan, roomRound, saboteurScene, type MarketSpec, type PerkSpec, type DeferredSpec } from './data/sideAdapter';
+import { marketPlan, banquetPlan, roomRound, saboteurScene, specRoom, type MarketSpec, type PerkSpec, type DeferredSpec } from './data/sideAdapter';
 import { startRace, stepRace, type RaceState } from './missions/race';
 import { Take, type ShotList } from './missions/stunt';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
@@ -1781,6 +1781,8 @@ export class Gameplay {
     const sab = saboteurScene(b); if (sab) this.beginRoom(sab.scene, sab.subjects, sab.answer);
     return { tables: plan.tables, guests: plan.guests.length, saboteur: sab?.scene ?? null };
   }
+  /** A side spec's own room (monte.json, corner_pocket.json `readRoom`); `question` picks the answer key (shills, dealer...). */
+  sideSpecRoom(r: Parameters<typeof specRoom>[0], question?: string) { const x = specRoom(r, question); this.beginRoom(x.scene, x.subjects, x.answer); return x.answer; }
   /** A Read the Room round from activity.read_the_room. */
   sideRoom(activity: Parameters<typeof roomRound>[0], round: string) { const r = roomRound(activity, round); if (!r) return null; this.beginRoom(round, r.subjects, r.answer); return r.answer; }
   /** A side piece's rewards beyond money: vendor perks (`where` resolved by the runtime) and dated payouts. */
@@ -1822,6 +1824,9 @@ export class Gameplay {
     if (res) {
       if (res.printed && tk.payCents > 0) this.inv.addMoney(this.player.lead, tk.payCents, 'stunt take');
       this.emit('take', { ...res, call: res.printed ? 'Print it!' : 'Again!', pay: res.printed ? tk.payCents : 0 });
+      // the first A.D. on the bullhorn (narrative's barks.stunt_ad): print, crash, the first beat missed, or out of frame
+      const missed = res.beats.find((b) => !b.ok);
+      this.emit('bark', { id: 'npc.first_ad', bark: 'barks.stunt_ad', context: res.printed ? 'print' : res.crashed ? 'crash' : missed ? missed.kind : 'frame', label: missed?.label });
     }
   }
   /** the brownout ends (the mission's last objective, or the lights come back) */
