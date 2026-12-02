@@ -125,7 +125,10 @@ export function workshopSet(k: Kit, b: Box) {
   for (let q = 0; q < lowN(k, 9); q++) { const x = px - 0.5 + (q % 5) * 0.24, y = b[1] + 1.25 + Math.floor(q / 5) * 0.32; k.box(x, y, b[5] - 0.05, x + 0.03, y + k.wr.range(0.15, 0.28), b[5] - 0.03, k.wr.pick([M.steel, M.paintRed, M.black, M.chrome]), { occlude: false }); }
   k.at(b[1], () => {
     const wb: [number, number] = [px, b[5] - 0.4];
-    if (freeAt(k, b, wb[0], wb[1], 0.35)) { D.workLight(k, wb[0], wb[1] - 0.1, b[4] - b[1], Math.max(0.6, b[4] - b[1] - 2.2), 1.8); bb(k, { x: wb[0], z: wb[1], yaw: 0 }, -0.8, 0, -0.32, 0.8, 0.9, 0.32, tint(M.woodDark, '#4a3a2a'), 0.02, { collide: 'cover' }); bb(k, { x: wb[0] + 0.6, z: wb[1] - 0.25, yaw: 0 }, -0.08, 0.9, -0.08, 0.08, 1.05, 0.08, tint(M.paintGrey, '#3a4a5a'), 0.01); }
+    const bench = freeAt(k, b, wb[0], wb[1], 0.35);
+    if (bench) { D.workLight(k, wb[0], wb[1] - 0.1, b[4] - b[1], Math.max(0.6, b[4] - b[1] - 2.2), 1.8); bb(k, { x: wb[0], z: wb[1], yaw: 0 }, -0.8, 0, -0.32, 0.8, 0.9, 0.32, tint(M.woodDark, '#4a3a2a'), 0.02, { collide: 'cover' }); bb(k, { x: wb[0] + 0.6, z: wb[1] - 0.25, yaw: 0 }, -0.08, 0.9, -0.08, 0.08, 1.05, 0.08, tint(M.paintGrey, '#3a4a5a'), 0.01); }
+    for (const [x, z, yaw] of wallSpots(k, b, 0.5, 1)) { k.model('steel_rack', x, 0, z, yaw); k.collider({ c: [x, 0.9, z], h: [0.5, 0.9, 0.25], yaw, cover: true }); }   // CC0 steel shelving (Poly Haven)
+    if (bench) k.model('toolbox', wb[0] - 0.4, 0.9, wb[1] - 0.05, k.wr.range(-0.3, 0.3));
     for (const [x, z] of wallSpots(k, b, 0.32, lowN(k, 3))) k.cyl(x, 0, z, 0.29, 0.88, k.wr.pick([tint(M.paintRed, '#7a2a1a'), tint(M.paintDarkGreen, '#2a4a2a'), tint(M.paintGrey, '#3a4a6a')]), 12, { collide: true });
     for (const [x, z] of wallSpots(k, b, 0.38, 1)) for (let q = 0; q < k.wr.int(2, 4); q++) { k.cyl(x + k.wr.range(-0.04, 0.04), q * 0.2, z + k.wr.range(-0.04, 0.04), 0.34, 0.19, M.rubber, k.low ? 10 : 14, { collide: q === 0 }); k.cyl(x, q * 0.2 + 0.19, z, 0.2, 0.002, tint(M.black, '#0a0a0a'), 10); }   // a stack of tyres lying flat
   });
@@ -136,7 +139,7 @@ export function workshopSet(k: Kit, b: Box) {
 export function residentialSet(k: Kit, b: Box) {
   wallLayer(k, b, { calendar: true, clock: k.wr.chance(0.5), notices: 0, conduit: false });
   D.wallFrames(k, { x: b[0] + 0.02, z: (b[2] + b[5]) / 2, yaw: -Math.PI / 2 }, Math.min(2, b[5] - b[2] - 1), 1.6, 3);
-  k.at(b[1], () => { for (const [x, z, yaw] of wallSpots(k, b, 0.3, 1)) P.radiator(k, { x, z, yaw }, 0.8); });
+  k.at(b[1], () => { for (const [x, z, yaw] of wallSpots(k, b, 0.3, 1)) P.radiator(k, { x, z, yaw }, 0.8); for (const [x, z, yaw] of wallSpots(k, b, 0.3, 1)) k.model('suitcase', x, 0, z, yaw); for (const [x, z, yaw] of wallSpots(k, b, 0.3, 1)) ccChair(k, x, z, yaw); });
   const rx = (b[0] + b[3]) / 2, rz = (b[2] + b[5]) / 2;
   bb(k, { x: rx, z: rz, yaw: 0 }, -Math.min(1.2, (b[3] - b[0]) / 3), b[1] + 0.001, -Math.min(0.8, (b[5] - b[2]) / 3), Math.min(1.2, (b[3] - b[0]) / 3), b[1] + 0.008, Math.min(0.8, (b[5] - b[2]) / 3), k.wr.pick([M.carpetRed, M.carpetGreen, M.fabricPlaid]), 0.002);
   grime(k, b, 0.5);
@@ -152,6 +155,11 @@ export function transitFloor(k: Kit, b: Box) {
   for (let q = 0; q < lowN(k, 14); q++) { const x = k.wr.range(b[0] + 0.3, b[3] - 0.3), z = k.wr.range(b[2] + 0.3, b[5] - 0.3); k.cyl(x, b[1] + 0.001, z, 0.012, 0.002, tint(M.black, '#3a3630'), 5); }   // gum spots
   for (let q = 0; q < lowN(k, 5); q++) { const x = k.wr.range(b[0] + 0.5, b[3] - 0.5), z = k.wr.range(b[2] + 0.5, b[5] - 0.5); bb(k, { x, z, yaw: k.wr.range(0, 3) }, -0.2, b[1] + 0.001, -0.14, 0.2, b[1] + 0.006, 0.14, M.newsprint, 0.001); }
   grime(k, b, 1.2);
+}
+/** A CC0 painted wooden chair (Poly Haven, two mismatched designs) with its collider. */
+export function ccChair(k: Kit, x: number, z: number, yaw: number) {
+  k.model(k.wr.chance(0.5) ? 'kitchen_chair' : 'kitchen_chair_b', x, 0, z, yaw);
+  k.collider({ c: [x, 0.45, z], h: [0.22, 0.45, 0.22], yaw, cover: false });
 }
 /** Green-shaded banker's lamp: a brass base and stem, the glass shade, a small 'shade' pool on the desk. */
 export function deskLamp(k: Kit, x: number, y: number, z: number) {
@@ -201,7 +209,7 @@ export function midFloor(k: Kit, kind: SetKind, b: Box) {
       } else if (kind === 'bar') {
         P.table(k, f, 0.7, 0.7, tint(M.woodDark, '#4a3424'), 0.74, M.black);
         k.cyl(x, 0.74, z, 0.06, 0.02, M.glass, 8);
-        for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.3)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); P.chair(k, { x: cx, z: cz, yaw: f.yaw + a + Math.PI + k.wr.range(-0.3, 0.3) }, M.woodDark, M.vinylRed); }
+        for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.3)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); ccChair(k, cx, cz, f.yaw + a + Math.PI + k.wr.range(-0.3, 0.3)); }
       } else if (kind === 'workshop') {
         bb(k, f, -0.35, 0, -0.25, 0.35, 0.55, 0.25, tint(M.paintGrey, '#3a4a5a'), 0.02, { collide: 'cover' });       // engine stand
         bb(k, f, -0.3, 0.55, -0.22, 0.3, 0.95, 0.22, tint(M.steel, '#3a3a36'), 0.04);                                   // the engine block
