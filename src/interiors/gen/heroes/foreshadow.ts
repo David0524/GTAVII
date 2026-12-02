@@ -80,21 +80,21 @@ export function fsChopList(k: Kit, x: number, y: number, z: number, nz: 1 | -1) 
 export function fsWanted1971(k: Kit, x: number, y: number, z: number, nx: number, nz: number) {
   fsSign(k, 'wanted_1971', 'before', x, y, z, 0.42, 0.56, nx, nz, '#c8b890');
 }
-/** Eviction notices slid under the doors along a corridor (rent_day): a sheet half under each door, flat on the floor. */
+/** Rent notices slid under the doors along a corridor (rent_day; rent, not eviction: Nick is the reluctant landlord). Flat on the floor. */
 export function fsRentNotices(k: Kit, spots: { x: number; z: number; yaw: number }[], y: number) {
   k.variant('fs_rent_day_before', { quest: Q('rent_day'), show: 'before' }, () => {
     for (const s of spots) {
       const c = Math.cos(s.yaw), n = Math.sin(s.yaw), hw = 0.105 * Math.abs(c) + 0.14 * Math.abs(n), hd = 0.14 * Math.abs(c) + 0.105 * Math.abs(n);
-      k.box(s.x - hw, y + 0.001, s.z - hd, s.x + hw, y + 0.003, s.z + hd, tint(M.paper, '#efe6c8'), { occlude: false });
-      k.box(s.x - hw * 0.7, y + 0.003, s.z - hd * 0.6, s.x + hw * 0.7, y + 0.004, s.z - hd * 0.45, tint(M.paper, '#8a2a1a'), { occlude: false });   // red NOTICE header band
+      k.box(s.x - hw * 0.9, y + 0.001, s.z - hd * 0.9, s.x + hw * 0.9, y + 0.002, s.z + hd * 0.9, tint(M.paper, '#efe6c8'), { occlude: false });   // backing so it reads before the art lands
+      k.artSlot('notice', s.x, y + 0.003, s.z, 0.21, 0.28, 0, 0, undefined, undefined, 'int.fs_rent_day_before', { yaw: s.yaw });
     }
   });
 }
-/** One notice torn in half and dropped on the stair landing (rent_day). */
+/** One rent notice with a corner torn off, dropped on the stair landing (rent_day): the sheet carries the art, the scrap lies beside it. */
 export function fsRentTorn(k: Kit, x: number, y: number, z: number) {
   k.variant('fs_rent_day_before_stair', { quest: Q('rent_day'), show: 'before' }, () => {
-    k.box(x - 0.1, y + 0.001, z - 0.14, x, y + 0.003, z + 0.13, tint(M.paper, '#efe6c8'), { occlude: false });
-    k.box(x + 0.08, y + 0.001, z - 0.05, x + 0.19, y + 0.003, z + 0.22, tint(M.paper, '#e8dec0'), { occlude: false });
-    k.box(x - 0.08, y + 0.003, z - 0.12, x - 0.01, y + 0.004, z - 0.1, tint(M.paper, '#8a2a1a'), { occlude: false });
+    k.box(x - 0.095, y + 0.001, z - 0.125, x + 0.095, y + 0.002, z + 0.125, tint(M.paper, '#efe6c8'), { occlude: false });
+    k.artSlot('notice', x, y + 0.003, z, 0.21, 0.28, 0, 0, undefined, undefined, 'int.fs_rent_day_before', { yaw: 0.35 });
+    k.box(x + 0.16, y + 0.001, z + 0.05, x + 0.24, y + 0.003, z + 0.16, tint(M.paper, '#e8dec0'), { occlude: false });   // the torn-off corner
   });
 }

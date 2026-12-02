@@ -129,7 +129,7 @@ export function genCorwin(c: GenCtx) {
   buildCorwinShaft({ k, x0, zl, ex, fh: L.fh, roofY: L.floors * L.fh - 0.5, lobby, stairCellF5: stairs[4], towerDoorX: [L.x0 + 0.2, L.x0 + 1.1], uid: u.id });
   k.use(lobby);
   k.artSlot('notice', ex + 0.95, 1.5, zl - 0.03, 0.25, 0.32, 0, -1, 'elevator'); // ELEVATOR OUT OF ORDER USE STAIRS: shown only while deadWhen holds (UI/engine reads the mover state)
-  // rent_day foreshadow (narrative 2 Dec): eviction notices slid under the doors along 3, one torn in half on the stair landing
+  // rent_day foreshadow (narrative 2 Dec): rent notices (RENT DUE MONDAY, not eviction) slid under the doors along 3, one torn in half on the stair landing
   corridor(c, L, stairs[2], 2, '3', [], false, (rooms, y0, cz0, cz1) => FS.fsRentNotices(k, rooms.filter((_, i) => i % 3 !== 1).map((q) => ({ x: q.door + r.range(-0.2, 0.2), z: q.front ? cz0 + 0.12 : cz1 - 0.12, yaw: r.range(-0.4, 0.4) })), y0));
   k.use(stairs[2]); FS.fsRentTorn(k, L.x0 + 0.65, 2 * L.fh, L.zs + 0.35);
   corridor(c, L, stairs[nine], nine, '9', [{ label: '9F', open: true, dress: teddy }]);

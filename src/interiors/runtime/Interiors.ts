@@ -207,8 +207,8 @@ export class Interiors {
   /** Art slots (generated posters, menus, photos) in world space. */
   artSlots(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
-    const f = L.built.frame;
-    return L.built.art.map((a) => { const v = new THREE.Vector3(a.x, a.y, a.z).applyMatrix4(L.matrix); return { ...a, x: v.x, y: v.y, z: v.z, nx: f.ux * a.nx + f.nx * a.nz, nz: f.uz * a.nx + f.nz * a.nz }; });
+    const f = L.built.frame, hy = this.frameYaw(L);
+    return L.built.art.map((a) => { const v = new THREE.Vector3(a.x, a.y, a.z).applyMatrix4(L.matrix); return { ...a, x: v.x, y: v.y, z: v.z, nx: f.ux * a.nx + f.nx * a.nz, nz: f.uz * a.nx + f.nz * a.nz, ...(a.ny ? { yaw: this.toWorldHeading(L, a.yaw ?? 0, hy) } : {}) }; });
   }
   /** Elevator banks in world space (engine Elevators.ts via elevatorBanks()): shaft centre, cab facing, stops as world y. */
   movers(interiorId: string) {
