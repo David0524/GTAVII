@@ -195,7 +195,7 @@ def apply_player():
 PLAYER["barks.player_apologise"] = [
  ("shove", "teddy", "tired", "Okay. Okay. My fault. Long night."), ("shove", "teddy", "flat", "Forget it, pal. I'm out of line."),
  ("fight", "teddy", "breathless", "Hold it, hold it. I'm done. We're done."),
- ("shove", "delphine", "cool", "Fine. My mistake. Rule six: know when to walk."), ("shove", "delphine", "dry", "Alright. I'm sorry. Don't make it a speech."),
+ ("shove", "delphine", "cool", "Fine. My mistake. Rule twenty-four: know when to walk."), ("shove", "delphine", "dry", "Alright. I'm sorry. Don't make it a speech."),
  ("fight", "delphine", "breathless", "Enough. I'm not doing this on Eighth Avenue. Sorry."),
  ("shove", "nick", "stiff", "I apologise. Sincerely. I am a gentleman, mostly."), ("shove", "nick", "tired", "Forgive me. It's the heat. And the bank."),
  ("fight", "nick", "breathless", "Stop! Stop. I'm sorry. My heart. My suit. I'm sorry.")]
