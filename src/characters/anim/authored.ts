@@ -7,7 +7,7 @@
  * frame (rest frames are identity-oriented, so +X pitches forward/down for the spine, +Z raises
  * the left arm, −Z the right). Keys are interpolated with smooth (cubic Hermite) easing.
  */
-import { NUM_JOINTS, JOINT_INDEX as JI } from '../rig';
+import { NUM_JOINTS, JOINT_INDEX as JI, JOINTS } from '../rig';
 import type { AnimLibrary, Clip, ClipInfo } from './AnimLibrary';
 
 type Euler = [number, number, number];
@@ -840,5 +840,28 @@ function traversalClips(R: Record<string, Euler>): ClipDef[] {
 
 /** Adds every authored clip to the library. */
 export function registerAuthored(lib: AnimLibrary) {
-  for (const d of authoredClips()) lib.add(buildClip(d));
+  const built = new Map<string, Clip>();
+  for (const d of authoredClips()) { const c = buildClip(d); built.set(d.name, c); lib.add(c); }
+  // the passenger side (sim: incidentAct enterCar, walkToCar): the driver-door clips mirrored left↔right
+  for (const [from, to] of MIRRORED) { const c = built.get(from); if (c) lib.add(mirrorClip(c, to)); }
+}
+
+const MIRRORED: [string, string][] = [['car_enter_l', 'car_enter_r'], ['car_exit_l', 'car_exit_r'], ['pulled_out', 'pulled_out_r']];
+const MIRROR_J = JOINTS.map((j) => { const n = j.name, m = n.endsWith('_l') ? n.slice(0, -2) + '_r' : n.endsWith('_r') ? n.slice(0, -2) + '_l' : n; return JI[m]; });
+/** A clip mirrored left↔right: sides swapped, rotations reflected across the YZ plane (identity-rest rig), pelvis x negated,
+ *  foot contacts and events swapped. */
+export function mirrorClip(c: Clip, name: string): Clip {
+  const F = c.info.frames, rot = new Float32Array(c.rot.length), pel = Float32Array.from(c.pelvis);
+  const src = c.rot instanceof Int16Array ? Float32Array.from(c.rot, (v) => v / 32767) : c.rot;
+  for (let f = 0; f < F; f++) for (let j = 0; j < NUM_JOINTS; j++) {
+    const o = (f * NUM_JOINTS + j) * 4, m = (f * NUM_JOINTS + MIRROR_J[j]) * 4;
+    rot[o] = src[m]; rot[o + 1] = -src[m + 1]; rot[o + 2] = -src[m + 2]; rot[o + 3] = src[m + 3];
+  }
+  for (let f = 0; f < F; f++) pel[f * 3] = -pel[f * 3];
+  let mask: Uint8Array | null = null;
+  if (c.mask) { mask = new Uint8Array(NUM_JOINTS); for (let j = 0; j < NUM_JOINTS; j++) mask[j] = c.mask[MIRROR_J[j]]; }
+  const sw = (s: unknown) => (s === 'l' ? 'r' : s === 'r' ? 'l' : s);
+  const info: ClipInfo = { ...c.info, name, travel: [-c.info.travel[0], c.info.travel[1], c.info.travel[2]], contacts: { l: c.info.contacts.r, r: c.info.contacts.l },
+    events: c.info.events?.map((e) => ({ ...e, data: e.data ? { ...e.data, foot: sw(e.data.foot), hand: sw(e.data.hand) } : e.data })) };
+  return { info, rot, pelvis: pel, mask, pelvisRelative: c.pelvisRelative };
 }

@@ -150,9 +150,12 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
     const key = (v: number) => `${Math.round(fit.pos[v * 3] * 2e3)},${Math.round(fit.pos[v * 3 + 1] * 2e3)},${Math.round(fit.pos[v * 3 + 2] * 2e3)}`;
     const nonLapel = new Set<string>(); for (let v = 0; v < n; v++) if (g.role[v] !== 1) nonLapel.add(key(v));
     const e = new Map<string, number>();
-    for (let i = 0; i < g.idx.length; i += 3) { const t = [g.idx[i], g.idx[i + 1], g.idx[i + 2]]; if (!t.every((v) => g.role![v] === 1)) continue; for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3]; const kk = a < b ? `${a},${b}` : `${b},${a}`; e.set(kk, (e.get(kk) ?? 0) + 1); } }
+    // edges keyed by position, not index: a UV seam inside the lapel splits its vertices, and an index-keyed edge there
+    // counted once read as the free edge (the dark smudges inside Delphine's camel lapel)
+    const byPos = new Map<string, number[]>();
+    for (let i = 0; i < g.idx.length; i += 3) { const t = [g.idx[i], g.idx[i + 1], g.idx[i + 2]]; if (!t.every((v) => g.role![v] === 1)) continue; for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], ka = key(a), kb = key(b); const kk = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`; e.set(kk, (e.get(kk) ?? 0) + 1); (byPos.get(ka) ?? byPos.set(ka, []).get(ka)!).push(a); (byPos.get(kb) ?? byPos.set(kb, []).get(kb)!).push(b); } }
     for (let v = 0; v < n; v++) if (g.role[v] === 1) lapelShade[v] = 1.14;
-    for (const [kk, c] of e) if (c === 1) for (const v of kk.split(',').map(Number)) if (!nonLapel.has(key(v))) lapelShade[v] = 0.45;
+    for (const [kk, c] of e) if (c === 1) for (const kp of kk.split('|')) if (!nonLapel.has(kp)) for (const v of byPos.get(kp) ?? []) lapelShade[v] = 0.45;
   }
   if (g.slot && g.slot.length === n) {
     const gc = new Float32Array(n * 4), cache = new Map<number, [number, number, number] | null>();

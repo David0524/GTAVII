@@ -24,7 +24,7 @@ const body = new BodyModel(rd('public/characters/body.bin')); const lib = new An
 const loadG = (id: string): GarmentAsset => {
   const c = readContainer(rd(`public/characters/rbg/${id}.bin`)), b = c.blobs, t = new THREE.Texture();
   return { meta: c.meta, pos: new Float32Array(0), nrm: new Int8Array(0), uv: b.get('uv') as Uint16Array, sj: new Uint8Array(0), sw: new Uint8Array(0), idx: b.get('idx') as Uint16Array,
-    ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array, role: b.get('role') as Uint8Array, fab: b.get('fab') as Uint8Array, maps: { c: t, n: null, r: null } };
+    ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array, role: b.get('role') as Uint8Array, fab: b.get('fab') as Uint8Array, slot: b.get('slot') as Uint8Array | undefined, vcol: b.get('vcol') as Uint8Array | undefined, maps: { c: t, n: null, r: null } };
 };
 const arg = process.argv.indexOf('--sets');
 const sets = (arg > 0 ? process.argv[arg + 1] : 'nick:act2,nick:act3,teddy:act1,teddy:act2,teddy:epilogue,delphine:act1,delphine:act2,delphine:act3').split(',');
