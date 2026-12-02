@@ -257,6 +257,88 @@ Freesound (CC0 / CC-BY) and Sonniss GDC sounds are allowed through the gate. I'd
 is weakest (cloth and body foley, crowd close-ups, gunfire transients), reading each licence first and adding a row
 before any file lands. BBC Sound Effects is out (non-commercial).
 
+## Weapons, measured (gameplay gunplay pass cf30cb3, 2026-12-02)
+`world/gunfire.ts` now takes gameplay's weapon ids. `audio.bindGameplay(gp)` listens to `shot` (jams become dry fire), `impact` (by material) and `hit`.
+- **Per weapon (self-made reports):**
+
+  | Weapon | Report |
+  |---|---|
+  | .38 snub | sharper gas snap than the service revolver |
+  | .38 service | the reference |
+  | 9 mm pistol | tight, with the slide's clack, supersonic |
+  | pump 12-gauge | round and full; pump cycle and the hull |
+  | sawn-off | harsh, wide unburnt-powder blast, loudest |
+  | .30 rifle | hard crack and a big long boom; bolt cycle and the casing |
+  | .45 SMG | fat subsonic thump with the bolt slam |
+
+  Narrative's named guns map by calibre (.22/.25 → pocket gun).
+- **Layers:**
+  - near report to ~25 m, then thinning;
+  - far layer (`gun.far.handgun/shotgun/rifle`: a low rounded pop and the street rolling it) rising from 20 m to full by 120 m;
+  - image-source echoes (report near, far layer past 60 m);
+  - the canyon tail (`gun.tail`), scaled by canyon kind (avenue/intersection > street > park) and stretched to the street's RT60.
+- **Interior vs exterior:**
+  - inside with the listener: the report in the room, no street echoes or tail;
+  - a street shot heard from inside: only the far layer, through the walls;
+  - a shot inside heard from the street: far layer plus a muffled report.
+- **Bullets:**
+  - supersonic rounds (9 mm, .30, buckshot) crack when passing within 15 m: the shock arrives before the report;
+  - subsonic rounds (.38, .45) whiz within 4 m;
+  - impacts by gameplay material (brick, concrete, plaster, asphalt, thick and thin metal, wood, glass, flesh/cloth, water), with ricochets on hard surfaces.
+- **Shells:** brass on the pavement (pistol, SMG every other round, the rifle on its bolt) and hulls from the pump, within 25 m. Grass swallows them.
+- **Check (`npx tsx tools/audio/weapon-check.ts`; all through AudioSystem):**
+  - **Reports:** the closest weapon pair is 2.2 dB apart (pass ≥ 2).
+  - **Distance:** level falls and the sound darkens with range.
+  - **Tails:** the park is much shorter than street and avenue.
+  - **Interior:** no street echoes inside; a street shot heard from inside is about 12 dB quieter and darker.
+  - **Crack:** heard 246–254 ms before the report, as predicted.
+  - **Casings:** heard.
+  - **The first runs failed, and the fixes were real:**
+    - the pump and sawn-off were the same sound, then the snub and the 9 mm, then the service and the SMG; each was redesigned until distinct;
+    - the rifle at 10 m sat pinned on the limiter (its level was cut from +5 to +2 dB);
+    - the crack was quieter than its own 150 m report (it's now the loudest thing in the moment);
+    - my mono measurement cancelled HRTF-panned near shots, so the check now measures both ears.
+
+    One earlier run gave different numbers I couldn't reproduce. Four consecutive runs since are identical.
+  - Regression: gun-check 26/26, shootout_8th passes (TP −1.50, 56/64 voices), main suite unchanged (−16.28 / −23.04).
+```
+A. reports at 10 m (W 39th St canyon, report layer only)
+  weapon.snub             -13.8 dB  centroid   987 Hz    -1   0  -6  -7  -7  -7 -10
+  weapon.service          -13.2 dB  centroid   660 Hz     0  -4 -10 -11 -11 -11 -13
+  weapon.pistol           -15.6 dB  centroid  1131 Hz    -7   0  -5  -9  -6  -8 -11
+  weapon.pump             -11.6 dB  centroid  1547 Hz     0  -4  -4  -4  -3  -4  -7
+  weapon.sawnoff          -12.9 dB  centroid  1730 Hz     0  -3  -3  -2  -1  -2  -6
+  weapon.rifle            -11.0 dB  centroid   941 Hz     0  -7  -9  -9  -9  -9 -12
+  weapon.smg              -15.3 dB  centroid  1064 Hz     0  -7 -10  -8  -7  -8 -11
+  item.boone_22_parlor    -20.5 dB  centroid   787 Hz    -7   0  -7 -11 -12 -11 -13
+  closest pair weapon.pump vs weapon.sawnoff: 2.2 dB (profile RMS + half the level difference; pass >= 2)
+  loudest - quietest: 9.5 dB (rifle/shotguns over pocket guns is expected)
+B. distance layers (all gunfire voices)
+  weapon.pistol      10 m   -15.1 dB  centroid  1251 Hz  layers {"near":1,"far":0,"tail":0.36,"tailRate":0.86}
+  weapon.pistol      60 m   -23.3 dB  centroid  1036 Hz  layers {"near":0.76,"far":0.36,"tail":0.36,"tailRate":0.82}
+  weapon.pistol     200 m   -31.1 dB  centroid   759 Hz  layers {"near":0.4,"far":0.9,"tail":0.36,"tailRate":0.7}
+  weapon.rifle       10 m   -10.9 dB  centroid  1108 Hz  layers {"near":1,"far":0,"tail":0.36,"tailRate":0.86}
+  weapon.rifle       60 m   -18.0 dB  centroid  1149 Hz  layers {"near":0.76,"far":0.36,"tail":0.36,"tailRate":0.82}
+  weapon.rifle      200 m   -26.1 dB  centroid   562 Hz  layers {"near":0.4,"far":0.9,"tail":0.36,"tailRate":0.7}
+C. tails by place: pistol at 25 m
+  side street (W 39th)   T30  1100 ms  echoes 8  tail 0.36
+  avenue (8th Ave)       T30  1420 ms  echoes 1  tail 0.54
+  park (Bryant Park)     T30   340 ms  echoes 2  tail 0.11
+D. interior vs exterior
+  shot in the bar, 5 m              -17.8 dB  centroid   251 Hz  T30   240 ms  echoes 0
+  shot on the street, 5 m           -11.4 dB  centroid   692 Hz  T30  1440 ms  echoes 8
+  street shot 30 m, heard inside    -27.4 dB  centroid   303 Hz  T30   180 ms  echoes 0
+  street shot 30 m, heard outside   -15.5 dB  centroid  1083 Hz  T30  1100 ms  echoes 8
+E. supersonic crack (rifle, 150 m, through gameplay `shot`)
+  output latency from the crack: 7.5 ms; report rise 24.6 dB
+  crack heard 199.2 ms after the trigger (scheduled 191.7), report 453.0 ms (travel 437.5); gap 253.8 ms vs predicted 245.8
+F. casings (pistol at 4 m)
+  brass band 4-12 kHz: -40.6 dB around 963 ms vs -140.0 dB before the shot
+weapon check passed
+```
+- **vs GTA V / VI / RDR2:** this is the structure the references use: recorded near, mid and far layers, distance and environment tails, and supersonic cracks (RDR2's are the benchmark).
+  We have the layers, the per-street tails and the cracks, with timing measured. The sources are synthesised: cleaner than recordings, with one mechanical click per gun rather than RDR2's mechanical detail.
+
 ## Side-quest foreshadowing (narrative foreshadow.json fc7bdd37 + 2997168, 2026-12-02)
 `world/foreshadow.ts`: overheard `barks.foreshadow` lines near each quest's place before discovery, and the `<quest>_after` lines once it resolves.
 - **Anchors:** narrative's places are words, so `ANCHORS` maps each context to something locatable:
@@ -266,7 +348,7 @@ before any file lands. BBC Sound Effects is out (non-commercial).
   - live vendors of a type (newsstands, hot-dog carts, carts near Eighth Ave);
   - the brownout.
 
-  23 of 25 contexts resolve. club_crisis (Rita's bar) and collections_marked (Calloway's parked car) have no position anywhere yet and stay silent until they get one. hill_races uses Park Ave in the E 30s as an approximation of "cab stands near Murray Hill".
+  24 of 25 contexts resolve: club_crisis anchors to Rita's bar in the Hotel Arden (loc.arden_hotel, per oversight). collections_marked (Calloway's parked car) has a runtime anchor, `audio.foreshadowAnchor('collections_marked', () => carPosition)`, waiting on narrative (where it's parked) or on the car's spawn. hill_races uses Park Ave in the E 30s as an approximation of "cab stands near Murray Hill".
 - **Rules:** within 30 m, outdoors, quest state matching. Gameplay calls `audio.questState(id, 'before' | 'discovered' | 'after')`; unknown quests count as 'before'.
   One line per context per 5 min, one foreshadow line city-wide per 45 s, positional 2–4 m off the anchor, subtitled as overheard.
 - **Check:** `render.ts --only foreshadow_29th --content` walks W 29th St toward 8th Ave.

@@ -136,6 +136,7 @@ engine branch. Format: `## From <team>: N. Title` with what, why and the fallbac
 - **Fallback:** without a bound sim, no vendor audio (nothing breaks).
 
 ## From audio: 13. Forward gunfire from gameplay (combat)
+- **Update (2026-12-02):** no per-shot calls are needed any more. `audio.bindGameplay(gameplay)` (request 14) also listens to gameplay's `shot`, `impact` and `hit`. Per-weapon sounds come from gameplay's weapon ids. Bullet cracks, whizzes, casings and interior/exterior handling all run inside audio; pass `indoors` on `shot` if gameplay knows the shooter is inside.
 - **What:** the gameplay/combat code calls audio directly. One call per round:
   - `audio.gunshot([x, y, z], tier)` at the muzzle. `tier` is 'cheap' | 'service' | 'magnum' | 'shotgun' | 'auto'. Pass `{ indoors: true }` when the shooter is inside.
   - `audio.bulletPass(muzzle, hitPoint)` for each round's flight.
