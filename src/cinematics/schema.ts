@@ -26,6 +26,8 @@ export interface ActorKey { t: number; x: number; z: number; heading: number; y?
 export interface ShotFilm { grain?: number; weave?: number; halation?: number; letterbox?: number; fadeIn?: number; fadeOut?: number }
 
 export interface Shot {
+  /** From the layout: a motivated crossing of the 180° line. */
+  cross?: boolean;
   id: string;
   durationSec: number;
   // script
@@ -143,6 +145,8 @@ export function fovToLens(fovDeg: number) { return 12 / Math.tan((fovDeg * Math.
  * Layout is keyed by shot id; a layout shot the script no longer has is reported, not played.
  */
 export interface ShotLayout {
+  /** A motivated crossing of the 180° line (a character move turns the line); the grammar lint lets it through. */
+  cross?: boolean;
   durationSec?: number;
   camera?: Shot['camera']; actors?: Shot['actors']; cards?: Shot['cards']; cues?: Shot['cues'];
   audio?: { t: number; cue: string }[]; film?: ShotFilm; transition?: Shot['transition'];
@@ -156,7 +160,7 @@ export interface CutsceneLayout {
   shots: Record<string, ShotLayout>;
   [k: string]: unknown;
 }
-const LAYOUT_KEYS = ['camera', 'actors', 'cards', 'cues', 'transition', 'waitFor', 'choices'] as const;
+const LAYOUT_KEYS = ['camera', 'actors', 'cards', 'cues', 'transition', 'waitFor', 'choices', 'cross'] as const;
 
 /** Script + layout -> playable cutscene. Returns the merged scene and any orphaned layout shot ids. */
 export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | undefined): { scene: Cutscene; orphans: string[] } {
