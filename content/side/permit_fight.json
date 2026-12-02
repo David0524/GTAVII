@@ -31,7 +31,9 @@
       "text": "Licence office clerk, 31st & Eighth",
       "to": "W 31st St & 8th Ave",
       "radius": 20,
-      "note": "Only if the player chose the licence office (dlg.side_permit_fight_1 l_permit)."
+      "when": {
+        "choice": "dlg.side_permit_fight_1/l_permit"
+      }
     },
     {
       "id": "o4",
@@ -45,14 +47,18 @@
       "text": "Pop's old permit, licence office, 31st",
       "to": "W 31st St & 8th Ave",
       "radius": 20,
-      "note": "Only on the brothers path (dlg.side_permit_fight_1 l_pop)."
+      "when": {
+        "choice": "dlg.side_permit_fight_1/l_pop"
+      }
     },
     {
       "id": "o6",
       "type": "dialogue",
       "text": "Two brothers, one umbrella",
       "script": "dlg.side_permit_fight_3",
-      "note": "Only on the brothers path."
+      "when": {
+        "choice": "dlg.side_permit_fight_1/l_pop"
+      }
     }
   ],
   "fail": [],

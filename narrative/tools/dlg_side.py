@@ -238,7 +238,8 @@ s("dlg.side_sully_week_2", "Sunday, Bryant Park bench. Sully has a crossword he 
   (SUL, "low", "The roof on Forty-First? The door's locked now. Somebody talked. Use the fire escape."))
 s("dlg.side_sully_week_3", "Sunday, Bryant Park bench. Sully is wearing his old badge on the inside of his cardigan.",
   (SUL, "proud", "Thirty years, no shots fired. Not once. They gave me a watch. It stopped in '69."),
-  (SUL, "dry", "You're still alive. Good. The carts would miss you. So would I. Don't tell them."))
+  (SUL, "dry", "You're still alive. Good. The carts would miss you. So would I. Don't tell them."),
+  {"id": "l3", "speaker": SUL, "emotion": "low", "text": "Same as always: Forty-Second after dark. Mind who's leaning on the lampposts.", "repeatOnly": True})
 s("dlg.side_vito_again", "Act 3, Eighth & 23rd. Vito again, a summer later in his life than it looks.",
   {"id": "l_t", "speaker": "npc.stickup_man", "emotion": "steady", "text": "She told me to look you in the eye and say thanks. Thanks. I mean it.", "if": "flag.vito_told"},
   {"id": "l_p", "speaker": "npc.stickup_man", "emotion": "awkward", "text": "I've got forty of your two hundred. Forty more by Labor Day. I keep a list.", "if": "flag.vito_paid"},

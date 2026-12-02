@@ -71,8 +71,8 @@ def apply_one(m):
     elif mid == "mission.partners_meeting":
         m["gatedVariant"] = {"requires": "gameplay verb: stealth (gameplay 88cff28)", "status": "fallback = current version (inverted chase)",
             "replaceFrom": "o4",
-            "watchers": [{"id": "w.secretary", "name": "Lisle's secretary", "archetype": "npc.office_lunch_crowd", "post": {"at": "interior.lisle_office: reception desk", "yaw": 180}, "barks": "barks.office"},
-                         {"id": "w.guard", "name": "the building guard", "archetype": "npc.night_watchman", "patrol": ["interior.lisle_office: corridor east", "interior.lisle_office: records door", "interior.lisle_office: elevator bank"], "barks": "barks.service"}],
+            "watchers": [{"id": "w.secretary", "name": "Lisle's secretary", "archetype": "npc.office_lunch_crowd", "phone": {"countsAsRadio": True, "delaySec": 3, "note": "She calls security from the desk phone: a zone alert after 3 s, which the player can interrupt"}, "post": {"at": "interior.lisle_office: reception desk", "yaw": 180}, "barks": "barks.office"},
+                         {"id": "w.guard", "name": "the building guard", "archetype": "npc.night_watchman", "radio": True, "patrol": ["interior.lisle_office: corridor east", "interior.lisle_office: records door", "interior.lisle_office: elevator bank"], "barks": "barks.service"}],
             "objectives": [
               {"id": "o4s", "type": "sneak", "to": "interior.lisle_office: records room", "text": "Slip out to Lisle's records room",
                "watchers": ["w.secretary", "w.guard"], "covers": 2, "coverBy": "char.marjorie_kell", "coverBarks": "barks.marjorie_cover",

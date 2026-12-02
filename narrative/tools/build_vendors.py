@@ -111,10 +111,10 @@ SIDE = [
  ("permit_fight", "Whose Corner Is It?", ["any"], [1, 2, 3], [
    {"id": "o1", "type": "goto", "text": "Herald Sq: two carts, one corner", "to": "W 34th St & 6th Ave", "radius": 20},
    {"id": "o2", "type": "dialogue", "text": "Settle it: permit, seniority or cash", "script": "dlg.side_permit_fight_1"},
-   {"id": "o3", "type": "goto", "text": "Licence office clerk, 31st & Eighth", "to": "W 31st St & 8th Ave", "radius": 20, "note": "Only if the player chose the licence office (dlg.side_permit_fight_1 l_permit)."},
+   {"id": "o3", "type": "goto", "text": "Licence office clerk, 31st & Eighth", "to": "W 31st St & 8th Ave", "radius": 20, "when": {"choice": "dlg.side_permit_fight_1/l_permit"}},
    {"id": "o4", "type": "dialogue", "text": "The corner's settled", "script": "dlg.side_permit_fight_2"},
-   {"id": "o5", "type": "goto", "text": "Pop's old permit, licence office, 31st", "to": "W 31st St & 8th Ave", "radius": 20, "note": "Only on the brothers path (dlg.side_permit_fight_1 l_pop)."},
-   {"id": "o6", "type": "dialogue", "text": "Two brothers, one umbrella", "script": "dlg.side_permit_fight_3", "note": "Only on the brothers path."}],
+   {"id": "o5", "type": "goto", "text": "Pop's old permit, licence office, 31st", "to": "W 31st St & 8th Ave", "radius": 20, "when": {"choice": "dlg.side_permit_fight_1/l_pop"}},
+   {"id": "o6", "type": "dialogue", "text": "Two brothers, one umbrella", "script": "dlg.side_permit_fight_3", "when": {"choice": "dlg.side_permit_fight_1/l_pop"}}],
   "Whoever you back gives you free food; the other sulks. Brothers path: a shared cart and umbrella, DOMINICK & CYRUS.", 50, 10, 0,
   "Herald Square, 34th & Sixth", ["dialogue choice", "relationships"], "No timers.", 58),
 ]

@@ -58,5 +58,67 @@
   "slice": false,
   "durationMin": 10,
   "heat": 2,
-  "discoveryNotify": "toast"
+  "discoveryNotify": "toast",
+  "readRoom": {
+    "scene": "monte_crowd",
+    "subjects": [
+      {
+        "id": "m0",
+        "name": "The dealer",
+        "truth": "the dealer (the queen is never where you think)",
+        "tells": [
+          {
+            "text": "The bent corner moves between cards",
+            "subtle": 0.7
+          },
+          {
+            "text": "Lifts with two fingers on the second throw, every time",
+            "subtle": 0.9
+          }
+        ]
+      },
+      {
+        "id": "m1",
+        "name": "The lucky winner in the cap",
+        "truth": "a shill",
+        "tells": [
+          {
+            "text": "Wins twice, never pockets the money",
+            "subtle": 0.4
+          },
+          {
+            "text": "Same cap as the lookout",
+            "subtle": 0.6
+          }
+        ]
+      },
+      {
+        "id": "m2",
+        "name": "The tourist with the camera",
+        "truth": "a real mark",
+        "tells": [
+          {
+            "text": "Out-of-town shoes, counting singles",
+            "subtle": 0.1
+          }
+        ]
+      },
+      {
+        "id": "m3",
+        "name": "The man at the lamppost",
+        "truth": "the lookout",
+        "tells": [
+          {
+            "text": "Watches the corner, not the cards",
+            "subtle": 0.5
+          },
+          {
+            "text": "Whistles two notes when a cop turns onto 42nd",
+            "subtle": 0.8
+          }
+        ]
+      }
+    ],
+    "note": "gameplay Read the Room; the palm's tell window uses the better of stealth and perception."
+  }
 }
