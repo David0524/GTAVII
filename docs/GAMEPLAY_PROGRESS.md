@@ -327,6 +327,17 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
 - **Where we fall short:** no eating or shine animations yet (characters). Protection-racket beats and permit fights are narrative's side content and aren't wired yet; nothing in narrative's files defines them. Spilled goods are gameplay records and events: the engine and vehicles draw them, and until they do they're invisible.
 - **Plan:** the vendor tipsters are in (regulars and heat hints); next, protection-racket beats on vendors for Nick. The vendor who fights back is in (brawler hand-off); give him the ladle once characters have a prop for it.
 
+### Read the Room (SIDE_AUDIT: Corner Pocket, Three-Card Monte, Buyers' Banquet; `economy/tells.ts`, `tells.test.ts`)
+- **Scenes:** `beginRoom(scene, subjects)`. Each subject has tells from obvious (0) to very subtle (1), and optionally `truth` (the cop, the saboteur, the sandbagger).
+- **Inspect:** `inspect(scene, id)` (a tap) shows what this lead can make out: tells up to their reach.
+  - Reach = the lead's **perception** + up to 0.4 for watching (4 s within 6 m) − 0.06 per metre past 3 m.
+  - Perception by lead: Delphine 0.9 (her special: the subtle stuff at a glance), Teddy 0.55 (an ex-cop knows the type), Nick 0.4 (he gets there if he watches, close).
+- **Guess:** `guessRoom(scene, id)` checks the pick, once.
+- **Monte:** the palm's tell window uses the better of stealth and perception, so Delphine's eye shows there too.
+- **vs GTA V / VI / RDR2:**
+  - Neither reference has an observation minigame of this kind. RDR2's closest are its "inspect" prompts and its poker tells, and GTA V's investigations are scripted.
+  - Ours makes noticing a lead's strength with a measurable edge, and it's reused across three side pieces and the monte table.
+
 ### The betting book (SIDE_AUDIT: Teletrack Tip, Fight Night, Murray Hill Wagers, Corner Pocket; `economy/book.ts`, `book.test.ts`)
 - **Markets you watch settle**, on top of the existing odds maths (`gambling.ts`):
   - `openRace`: the Teletrack. Pari-mutuel at a 17% take; the board shows the crowd's odds, and your stake joins the pool.

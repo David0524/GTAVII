@@ -46,6 +46,7 @@ import { TICKET, TICKET_MAJOR, Ownership } from './cars/ownership';
 import { Stats } from './meta/stats';
 import { Stealth } from './stealth/stealth';
 import { Book } from './economy/book';
+import { Tells, type TellSubject } from './economy/tells';
 import { startRace, stepRace, type RaceState } from './missions/race';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
 import type { CrimeKind as _CK } from './police/crime';
@@ -1047,7 +1048,7 @@ export class Gameplay {
       this.policeSys.file({ witness: 'radio', perp: d.perp, kinds: ['officer_down'], desc: { clothes: [] }, lastKnown: d.where, crimeAt: d.where, via: 'unit', time: this.time });
     }
     this.trackMotion(dt); this.mirror?.update();
-    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace();
+    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace(); this.updateTells(dt);
     const clear = this.heatClear();
     if (clear && !this.wasClear) this.emit('cleared', { at: this.time });
     this.wasClear = clear;
@@ -1777,6 +1778,26 @@ export class Gameplay {
       return !hit || hit.material === 'glass';
     }, (id) => { const a = this.actors.get(id); if (!a) return null; const q = a.pos(); return { x: q[0], z: q[2], yaw: a.yaw() }; });
   }
+  // ---- Read the Room (economy/tells.ts): tells in a scene, read by the lead's perception (Delphine's special)
+  readonly tells = new Tells();
+  perception() { return this.player ? this.reg.lead(this.player.lead).perception ?? 0.5 : 0.5; }
+  beginRoom(scene: string, subjects: TellSubject[]) { this.tells.begin(scene, subjects); }
+  endRoom(scene: string) { this.tells.end(scene); }
+  private tellDist(s: TellSubject) {
+    if (!this.player) return null;
+    const p = this.player.position();
+    const at = s.actor ? this.actors.get(s.actor)?.pos() : s.at ? [s.at[0], 0, s.at[1]] : null;
+    return at ? Math.hypot(at[0] - p[0], at[2] - p[2]) : null;
+  }
+  private updateTells(dt: number) { if (this.tells.scenes.size) this.tells.watch(dt, (s) => this.tellDist(s)); }
+  /** Tap someone: the tells this lead can make out from here (more with time spent near them). */
+  inspect(scene: string, subject: string) {
+    const s = this.tells.scenes.get(scene)?.subjects.find((x) => x.id === subject); if (!s) return null;
+    const res = this.tells.inspect(scene, subject, this.perception(), this.tellDist(s) ?? 0);
+    if (res) this.emit('notice', { kind: 'tells', scene, subject, tells: res.tells, more: res.more });
+    return res;
+  }
+  guessRoom(scene: string, subject: string) { const g = this.tells.guess(scene, subject); if (g) this.emit('notice', { kind: 'roomRead', scene, subject, correct: g.correct }); return g; }
   // ---- the betting book (economy/book.ts): Teletrack, ringside, street side bets
   readonly book = new Book(this.rng);
   openRace(id: string, title: string, horses: string[]) { return this.book.view(this.book.openRace(id, title, horses).id); }
@@ -1913,7 +1934,8 @@ export class Gameplay {
     { const at = this.vendorPos.get(id); if (at && this.copNear(at.x, at.z, Gameplay.MONTE_LOOKOUT)) { this.emit('notice', { kind: 'monteLookout', vendor: id }); return null; } }
     const m = this.montes.get(id) ?? (this.montes.set(id, new Monte(this.rng)), this.montes.get(id)!);
     const li = this.inv.ensure(this.player.lead);
-    const eye = Math.max(0, Math.min(1, ((li.skills.stealth ?? 50) / 100) * (1 - li.intox)));
+    // the eye for the palm: the better of stealth and perception (Read the Room helps), dulled by drink
+    const eye = Math.max(0, Math.min(1, Math.max((li.skills.stealth ?? 50) / 100, this.perception()) * (1 - li.intox)));
     const d = m.deal(stakeCents, eye); if (!d) return null;
     if (!this.inv.spend(this.player.lead, stakeCents, 'monte')) return null;
     this.monteDeals.set(d.id, { vendor: id, deal: d });
