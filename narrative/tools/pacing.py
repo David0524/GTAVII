@@ -31,8 +31,25 @@ MID = {  # (mission, objective): (atProgress, where)
  ("the_ledger", "o2b"): (0.5, "half of Wurtz's men down"),
 }
 
-CHECKPOINTS = {"surcharge": ["o4"], "contact_sheet": ["o4", "o7"], "independence_day": ["o6", "o9"], "tax_day": ["o6"],
-               "cold_storage": ["o3"], "fire_watch": ["o5", "o8", "o8c"]}
+CHECKPOINTS = {"surcharge": ["o4", "o5b"], "contact_sheet": ["o4", "o7", "o8"], "independence_day": ["o6", "o9"], "tax_day": ["o6"],
+               "cold_storage": ["o3", "o6"], "fire_watch": ["o5", "o8", "o8b", "o8c"],
+               # gameplay follow-up (26325c6): a scripted checkpoint at the fight that each drive/tail leads into
+               "the_club": ["o5b"], "shoebox": ["o7"], "flip": ["o5b"], "the_ledger": ["o2b"]}
+
+# Act 3 curve (gameplay follow-up 26325c6; oversight wants Act 3 to rise above Act 1). Shallow updates per objective.
+CURVE = {
+ ("the_address", "o6b"): {"getaway": {"startHeat": 2, "pursuers": "Lonnie's crew, four of them: on foot with bottles and a nightstick, then in a car",
+    "note": "Act 3 variety and curve (audit): the crowd brawl is traded for a harder getaway. Delroy drives, Delphine fights off the door."}},
+ ("shoebox", "o6"): {"breakDistanceM": 90},
+ ("shoebox", "o7"): {"weapons": ["item.nightstick"], "note": "Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only)."},
+ ("exposure", "o7b"): {"targets": [{"archetype": "npc.plainclothes", "count": 5}], "weapons": ["item.revolver_service"], "durationSec": 75},
+ ("lease", "o2b"): {"targets": [{"character": "char.lonnie_gage"}, {"archetype": "npc.lonnie_crew", "count": 2}],
+    "text": "Lonnie's last try: him and two more", "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."},
+ ("flip", "o5b"): {"targets": [{"archetype": "npc.carrier_muscle", "count": 6}]},
+ ("flip", "o6"): {"getaway": {"startHeat": 2, "pursuers": "radio cars: they heard the shooting", "note": "Act 3 curve: the drive home is a getaway."}},
+ ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 6}], "waves": [3, 3]},
+ ("the_car", "o3"): {"timeLimitSec": 90, "timerNote": "Mayhew's engine is running. Reach the car before he pulls away (Act 3 curve: one tight window)."},
+}
 
 LOSABLE = {  # chases you can now fail by letting the quarry get away (catch chases) or by being caught (shake-a-tail)
  ("hack", "o6b"): {"loseDistanceM": 120, "loseNote": "He vanishes into the 42nd St crowd. Retry from the mid-checkpoint."},
@@ -67,6 +84,10 @@ def apply_one(m):
     if k in CHECKPOINTS:
         ids = [o["id"] for o in m["objectives"]]
         m["checkpoints"] = sorted(set(m["checkpoints"]) | {c for c in CHECKPOINTS[k] if c in ids}, key=ids.index)
+    for (mk, oid), upd in CURVE.items():
+        o = _o(m, oid) if mk == k else None
+        if o: o.update(upd)
+        if o and "timeLimitSec" in upd: _fail(m, "timer", "Mayhew drove off. Retry from the checkpoint.")
     for (mk, oid), spec in LOSABLE.items():
         o = _o(m, oid) if mk == k else None
         if not o: continue

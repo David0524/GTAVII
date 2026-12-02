@@ -51,7 +51,9 @@
       "type": "goto",
       "text": "Mayhew's car, 35th St off Eighth",
       "to": "W 35th St & 8th Ave",
-      "radius": 20
+      "radius": 20,
+      "timeLimitSec": 90,
+      "timerNote": "Mayhew's engine is running. Reach the car before he pulls away (Act 3 curve: one tight window)."
     },
     {
       "id": "o4",
@@ -68,6 +70,10 @@
     }
   ],
   "fail": [
+    {
+      "type": "timer",
+      "note": "Mayhew drove off. Retry from the checkpoint."
+    },
     {
       "type": "player_down",
       "note": "Wasted: retry from checkpoint (hospital flow, Gameplay)."

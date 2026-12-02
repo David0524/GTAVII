@@ -78,7 +78,7 @@
       "targets": [
         {
           "archetype": "npc.carrier_muscle",
-          "count": 4
+          "count": 6
         }
       ],
       "nonLethalAllowed": true,
@@ -98,7 +98,12 @@
       "type": "goto",
       "text": "Back to the loft before Lisle calls",
       "to": "loc.varelas_loft",
-      "radius": 20
+      "radius": 20,
+      "getaway": {
+        "startHeat": 2,
+        "pursuers": "radio cars: they heard the shooting",
+        "note": "Act 3 curve: the drive home is a getaway."
+      }
     }
   ],
   "fail": [
