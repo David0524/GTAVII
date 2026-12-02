@@ -59,3 +59,14 @@ test('memory: a tip and a caught purse snatcher are remembered kindly; a well-li
   r.g.buyFromVendor('cart', 'hot_dog.frank');
   assert.ok(r.g.isRegular('cart'), 'two franks on a block that likes you');
 });
+
+test('memory: a taunt is "insulted" where sim lists that kind, "bumped" where it does not', () => {
+  const r = rig();
+  (r.sim as any).add('ped_x', 1.5, 0, { nerve: 0.9, archetype: 'npc.dockworker' });
+  // the stand-in exposes memoryKinds with 'insulted'
+  (r.g as any).remember((r.g as any).tauntKind(), [0, 0, 0]);
+  assert.equal((r.sim as any).memLog.at(-1).kind, 'insulted');
+  Object.defineProperty(r.sim, 'memoryKinds', { value: undefined });
+  (r.g as any).remember((r.g as any).tauntKind(), [0, 0, 0]);
+  assert.equal((r.sim as any).memLog.at(-1).kind, 'bumped', 'never an unknown kind');
+});

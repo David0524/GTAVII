@@ -834,7 +834,7 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ one context button (TOUCH_CONTROLS.md)
   /** What the single context button would do right now, highest priority first. The UI shows `label`. */
-  contextAction(): { kind: 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
+  contextAction(): { kind: 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
     const p = this.player.position();
     const enc = [...this.policeSys.units.values()].find((u) => u.state === 'encounter' && Math.hypot(u.x - p[0], u.z - p[2]) < 6);
@@ -859,7 +859,8 @@ export class Gameplay {
     if (t && !t.ped) return { kind: 'talk', label: `Talk`, target: t.id };
     const d = this.nearestDoor(p[0], p[2]);
     if (d) return { kind: 'door', label: d.locked ? (this.doorOpenNow(d) ? 'Knock' : 'Locked') : 'Go in', target: d.id };
-    { const v = this.vendorNear(p[0], p[2]); if (v && this.pc.carrying === 'none' && this.vendors.open(v, this.economy.nowH())) return v.kind === 'shoeshine' ? { kind: 'shine', label: `Shine ${this.shinePrice()}¢`, target: v.id } : v.kind === 'monte' ? { kind: 'monte', label: 'Find the lady', target: v.id } : { kind: 'buy', label: 'Buy', target: v.id }; }
+    { const sp = this.nearestSpill(p[0], p[2]); if (sp && this.pc.carrying === 'none') { const g = this.spills.get(sp)!; return { kind: 'grabSpill', label: `Grab ${this.goodName(g.good)}`, target: sp }; } }
+    { const v = this.vendorNear(p[0], p[2]); if (v && this.pc.carrying === 'none' && this.vendors.open(v, this.economy.nowH()) && !(v.kind === 'monte' && this.copNear(this.vendorPos.get(v.id)!.x, this.vendorPos.get(v.id)!.z, Gameplay.MONTE_LOOKOUT))) return v.kind === 'shoeshine' ? { kind: 'shine', label: `Shine ${this.shinePrice()}¢`, target: v.id } : v.kind === 'monte' ? { kind: 'monte', label: 'Find the lady', target: v.id } : { kind: 'buy', label: 'Buy', target: v.id }; }
     // on foot with nobody to fight and nothing else here: say hello to a passer-by (hold / alt: mouth off)
     { const sorry = this.apologyTarget(); if (sorry) return { kind: 'apologise', label: 'Apologise', target: sorry, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
     if ((!t || t.ped) && this.touchMode() === 'foot' && this.pc.carrying === 'none') { const q = this.nearestGreetable(); if (q) return { kind: 'greet', label: 'Say hello', target: `ped:${q.id}`, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
@@ -888,6 +889,7 @@ export class Gameplay {
       case 'carryBody': this.pickUpBody(); break;
       case 'tackle': this.tackle(); break;
       case 'greet': this.greet(a.target); break;
+      case 'grabSpill': this.grabSpill(a.target!); break;
       case 'apologise': this.apologise(a.target); break;
       case 'restrain': this.restrain(a.target); break;
       case 'loadQuarry': this.loadQuarry(a.target!); break;
@@ -1029,7 +1031,7 @@ export class Gameplay {
       this.policeSys.file({ witness: 'radio', perp: d.perp, kinds: ['officer_down'], desc: { clothes: [] }, lastKnown: d.where, crimeAt: d.where, via: 'unit', time: this.time });
     }
     this.trackMotion(dt); this.mirror?.update();
-    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls();
+    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors();
     const clear = this.heatClear();
     if (clear && !this.wasClear) this.emit('cleared', { at: this.time });
     this.wasClear = clear;
@@ -1557,11 +1559,7 @@ export class Gameplay {
     const g = this.vendorMenus[v.kind].find((x) => x.id === goodId); if (!g || (g.rainOnly && !this.pc.raining)) return false;
     const lead = this.player.lead, li = this.inv.ensure(lead);
     if (!this.inv.spend(lead, g.cents, `vendor:${v.kind}`)) return false;
-    if (g.item) this.inv.give(lead, g.item, 1);
-    if (g.heal) this.healthSys.heal(this.player.id, g.heal);
-    if (g.stamina) li.stamina.value = Math.min(li.stamina.max, li.stamina.value + g.stamina);
-    if (g.sober) li.intox = Math.max(0, li.intox - g.sober);
-    if (g.cool) this.coolUntil = Math.max(this.coolUntil, this.time) + g.cool * 1800;
+    this.applyGood(g); void li;
     { const k = `${lead}|${id}`; this.vendorVisits.set(k, (this.vendorVisits.get(k) ?? 0) + 1); }
     this.emit('notice', { kind: 'vendorSale', vendor: id, good: g.id, cents: g.cents, eatSeconds: g.eatSeconds ?? 0 });
     this.simLike?.vendorNotice?.({ kind: 'vendorSale', vendor: id, good: g.id });
@@ -1650,17 +1648,90 @@ export class Gameplay {
    * A cart is hit (the sim or vehicles report it; or the player barges it): over 3 m/s it goes over, goods spill,
    * and the vendor is out of business for 2 game hours. The player doing it is vandalism on foot, reckless in a car.
    */
+  /** Food and drink effects (bought or grabbed off the pavement). */
+  private applyGood(g: { item?: string; heal?: number; stamina?: number; sober?: number; cool?: number }) {
+    if (!this.player) return;
+    const lead = this.player.lead, li = this.inv.ensure(lead);
+    if (g.item) this.inv.give(lead, g.item, 1);
+    if (g.heal) this.healthSys.heal(this.player.id, g.heal);
+    if (g.stamina) li.stamina.value = Math.min(li.stamina.max, li.stamina.value + g.stamina);
+    if (g.sober) li.intox = Math.max(0, li.intox - g.sober);
+    if (g.cool) this.coolUntil = Math.max(this.coolUntil, this.time) + g.cool * 1800;
+  }
+  private goodName(id: string) { const n = id.split('.').pop() ?? id; return n.replace(/_/g, ' ').replace(/\b(rain only)\b/, '').trim(); }
+  /** a police unit (not down or leaving) within r metres */
+  private copNear(x: number, z: number, r: number) { for (const u of this.policeSys.units.values()) if (u.state !== 'down' && u.state !== 'leave' && Math.hypot(u.x - x, u.z - z) < r) return u; return null; }
+  /** the monte lookout sees a uniform at 40 m: no new deals, and a deal on the table is swept up with your stake */
+  static MONTE_LOOKOUT = 40;
+  /** carts that go over (a hot-dog cart; not a newsstand, a shoeshine box or a peddler's coat) and what knocks them */
+  static CARTS: readonly VendorKind[] = ['hot_dog', 'pretzel_knish', 'italian_ice', 'nut_roaster', 'coffee_cart', 'fruit_stand', 'flower_stand'];
+  static CART_BUMP = { radius: 1.1, playerSpeed: 4.5, npcSpeed: 4 } as const;
+  /** goods on the pavement after a cart goes over: grab one (free; petty theft if the vendor's standing over it) */
+  readonly spills = new Map<string, { vendor: string; good: string; x: number; z: number; until: number }>();
+  private spillSeq = 0;
+  static SPILL = { max: 3, seconds: 90, ownerR: 6 } as const;
+  private updateStreetVendors() {
+    if (!this.player || !this.vendorPos.size) return;
+    const p = this.player.position(), R = Gameplay.CART_BUMP, nowH = this.economy.nowH();
+    // monte crews bolt when a uniform turns up: a stake on the table goes with them
+    for (const [dealId, d] of [...this.monteDeals]) {
+      const at = this.vendorPos.get(d.vendor);
+      if (at && this.copNear(at.x, at.z, Gameplay.MONTE_LOOKOUT)) {
+        this.monteDeals.delete(dealId);
+        const v = this.vendors.list.get(d.vendor); if (v) this.vendors.overturn(v, nowH, 1); // gone for the hour
+        this.emit('notice', { kind: 'monteScatter', vendor: d.vendor, lost: d.deal.stake });
+        this.simLike?.vendorNotice?.({ kind: 'monteScatter', vendor: d.vendor });
+      }
+    }
+    for (const [id, at] of this.vendorPos) {
+      const v = this.vendors.list.get(id); if (!v || !Gameplay.CARTS.includes(v.kind) || !this.vendors.open(v, nowH)) continue;
+      // the player sprinting through it on foot
+      if (!this.pc.vehicle && this.pc.speed >= R.playerSpeed && Math.hypot(p[0] - at.x, p[2] - at.z) < R.radius) { this.cartHit(id, { by: 'player', speed: this.pc.speed }); continue; }
+      // someone fleeing through it (a chase quarry, a brawler legging it)
+      for (const a of this.ai.agents.values()) {
+        if (!a.alive || Math.hypot(a.pos[0] - at.x, a.pos[2] - at.z) >= R.radius) continue;
+        const sp = this.measuredSpeed(a.id); if (sp !== null && sp >= R.npcSpeed) { this.cartHit(id, { by: 'npc', speed: sp }); break; }
+      }
+    }
+    for (const [sid, sp] of this.spills) if (this.time > sp.until) this.spills.delete(sid);
+  }
+  /** Goods spilled within 1.5 m of the player, nearest first. */
+  nearestSpill(x: number, z: number, r = 1.5) {
+    let best: string | null = null, bd = r;
+    for (const [sid, sp] of this.spills) { const d = Math.hypot(sp.x - x, sp.z - z); if (d < bd) { bd = d; best = sid; } }
+    return best;
+  }
+  /** Pick a spilled good up off the pavement and eat or pocket it. With the vendor within 6 m it's a (petty) theft. */
+  grabSpill(sid: string) {
+    const sp = this.spills.get(sid); if (!sp || !this.player) return false;
+    const v = this.vendors.list.get(sp.vendor); const g = v ? this.vendorMenus[v.kind].find((x) => x.id === sp.good) : undefined;
+    this.spills.delete(sid);
+    if (g) this.applyGood(g);
+    const at = this.vendorPos.get(sp.vendor), p = this.player.position();
+    const owner = at && Math.hypot(at.x - p[0], at.z - p[2]) < Gameplay.SPILL.ownerR && (this.vendorPed.get(sp.vendor) === undefined || !this.brawls.has(`brawl:${this.vendorPed.get(sp.vendor)}`));
+    if (owner) this.crime('theft', { victim: sp.vendor, noise: 6 });
+    this.emit('notice', { kind: 'spillGrabbed', vendor: sp.vendor, good: sp.good, theft: !!owner, eatSeconds: g?.eatSeconds ?? 0 });
+    return true;
+  }
   cartHit(id: string, o: { by: 'player' | 'car' | 'npc'; speed: number; driving?: boolean }) {
-    const v = this.vendors.list.get(id); if (!v || o.speed < 3) return false;
+    const v = this.vendors.list.get(id); if (!v || o.speed < 3 || !this.vendors.open(v, this.economy.nowH())) return false;
     this.vendors.overturn(v, this.economy.nowH(), 2);
-    this.emit('notice', { kind: 'cartOverturned', vendor: id, by: o.by, spill: this.vendorMenus[v.kind].map((g) => g.id) });
+    const at0 = this.vendorPos.get(id), goods = this.vendorMenus[v.kind].filter((g) => !g.rainOnly);
+    const spilled: string[] = [];
+    if (at0) for (let i = 0; i < Math.min(Gameplay.SPILL.max, goods.length); i++) {
+      const g = goods[this.rng.int(0, goods.length - 1)], a = this.rng.next() * Math.PI * 2, r = 0.6 + this.rng.next() * 0.9;
+      const sid = `spill${++this.spillSeq}`; this.spills.set(sid, { vendor: id, good: g.id, x: at0.x + Math.cos(a) * r, z: at0.z + Math.sin(a) * r, until: this.time + Gameplay.SPILL.seconds }); spilled.push(sid);
+    }
+    this.emit('notice', { kind: 'cartOverturned', vendor: id, by: o.by, spill: this.vendorMenus[v.kind].map((g) => g.id), spills: spilled.map((sid) => ({ id: sid, ...this.spills.get(sid)! })) });
     this.simLike?.vendorNotice?.({ kind: 'cartOverturned', vendor: id });
-    if (o.by === 'player') { const at = this.vendorPos.get(id); this.crime(o.driving ? 'reckless' : 'vandalism', { victim: id, noise: 20, at: at && this.player ? [at.x, this.player.position()[1], at.z] : undefined }); }
+    if (o.by === 'player') { const at = this.vendorPos.get(id); this.crime('reckless', { victim: id, noise: 20, at: at && this.player ? [at.x, this.player.position()[1], at.z] : undefined }); }
     return true;
   }
   /** Three-card monte: put the stake down and watch the deal. Returns the deal (with the tell timing for the UI). */
   monteDeal(id: string, stakeCents: number) {
     const v = this.vendors.list.get(id); if (!v || v.kind !== 'monte' || !this.player) return null;
+    if (!this.vendors.open(v, this.economy.nowH())) return null;
+    { const at = this.vendorPos.get(id); if (at && this.copNear(at.x, at.z, Gameplay.MONTE_LOOKOUT)) { this.emit('notice', { kind: 'monteLookout', vendor: id }); return null; } }
     const m = this.montes.get(id) ?? (this.montes.set(id, new Monte(this.rng)), this.montes.get(id)!);
     const li = this.inv.ensure(this.player.lead);
     const eye = Math.max(0, Math.min(1, ((li.skills.stealth ?? 50) / 100) * (1 - li.intox)));
@@ -1761,12 +1832,12 @@ export class Gameplay {
       // a beat cop doesn't shove, fight or run: he warns you, then it's a stop (menacing in front of an officer)
       const stop = armed || r.taunts >= T.brawlAfter;
       if (stop) this.crime('menacing', { victim: `ped:${q.id}`, at: [q.x, q.y, q.z], noise: 8 });
-      else this.remember('bumped', [q.x, q.y, q.z], `ped:${q.id}`);
+      else this.remember(this.tauntKind(), [q.x, q.y, q.z], `ped:${q.id}`);
       const out = stop ? this.replyBark(q, 'cop_stop', 'stern', armed ? 'violence' : null) : this.replyBark(q, 'antagonize', 'warning');
       return { target: `ped:${q.id}`, ...out, escalated: stop ? 'stop' as const : 'none' as const };
     }
     if (armed) this.crime('menacing', { victim: `ped:${q.id}`, at: [q.x, q.y, q.z], noise: 8 });
-    else this.remember('bumped', [q.x, q.y, q.z], `ped:${q.id}`);
+    else this.remember(this.tauntKind(), [q.x, q.y, q.z], `ped:${q.id}`);
     if (!tough || armed) {
       const out = this.replyBark(q, 'fear', 'scared');
       this.simLike?.setGoal?.(q.id, { kind: 'goto', x: q.x + (q.x - p[0]) * 4, z: q.z + (q.z - p[2]) * 4, speed: armed ? 4 : 1.8, urgent: armed });
@@ -1789,6 +1860,11 @@ export class Gameplay {
     const sim = this.simLike ?? (this.sim as unknown as SimLike | undefined);
     return !!sim?.police?.some((u) => u.kind === 'foot' && u.agentId === n) || /cop|patrol|police/.test(sim?.peds?.find((x) => x.id === n)?.archetype ?? '');
   }
+  /**
+   * What a taunt is to the street: sim's 'insulted' (agreed 2026-12-02) once sim lists it in `memoryKinds`; until
+   * then 'bumped', the nearest kind sim already weighs (an unknown kind would poison its block score).
+   */
+  private tauntKind(): SimMemKind { const k = (this.memorySim() as { memoryKinds?: readonly string[] } | null)?.memoryKinds; return k?.includes('insulted') ? 'insulted' : 'bumped'; }
   /** the lead as narrative tags lines: 'char.teddy_arce' -> 'teddy' */
   private leadTag() { return (this.player?.lead ?? '').replace(/^char\./, '').split('_')[0]; }
   static SORRY = { window: 8, brawlGrace: 5 } as const;
@@ -1829,7 +1905,7 @@ export class Gameplay {
     return { target: `ped:${n}`, accepted: ok, chance, ...out };
   }
   // ---- the one use button on pad and keyboard, matching UI's touch: tap = main verb, hold 0.45 s = alternate
-  static HOLD_ALT = 0.45;
+  static HOLD_ALT = 0.4; // UI's touch long-press (radial fill), oversight 2026-12-02
   private useBtn = { down: false, t: 0, fired: false };
   /**
    * Call every frame with whether `use` (F / pad Y) is held. With no alternate on offer the main verb fires on the
