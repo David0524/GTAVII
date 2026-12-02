@@ -110,12 +110,14 @@ export class TouchLayout {
     el.style.width = `${d.w}px`; el.style.height = `${d.h ?? d.w}px`;
     el.innerHTML = d.kind === 'pedal' ? `<i class="tc-fill"></i><b>${d.label}</b>` : `<b>${d.label}</b>`;
     this.els.set(d.id, el);
-    const t = this.host.touch, inp = this.input;
+    const inp = this.input;
+    let fastExit = false; // this press began at speed: tap honks, hold bails out
     const hap = () => { if (settings.get('haptics')) navigator.vibrate?.(8); };
     let downT = 0, longTimer = 0, sx = 0, long = false;
     el.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); e.preventDefault();
       if (this.editing) { this.editPick(d.id, e); return; }
+      const t = this.host.touch; // live: gameplay binds after the UI boots
       el.setPointerCapture(e.pointerId); el.classList.add('on'); downT = performance.now(); sx = e.clientX; long = false;
       switch (d.id) {
         case 'jump': inp.touchHeld.add('jump'); break;
@@ -127,7 +129,11 @@ export class TouchLayout {
         case 'steerR': this.arrows.r = true; break;
         case 'weapon': longTimer = window.setTimeout(() => { long = true; this.onWheel?.(); hap(); }, 300); break;
         case 'ctx':
-          if (this.mode === 'drive') longTimer = window.setTimeout(() => { long = true; t?.horn?.(true); }, 450);
+          fastExit = this.mode === 'drive' && this.fast();
+          // at speed the button needs a hold to bail out (the ring fills), so a thumb off the throttle can't drop you on the
+          // avenue; a quick tap there honks. Stopped or crawling: tap gets out, hold leans on the horn.
+          if (fastExit) { el.classList.add('holding'); longTimer = window.setTimeout(() => { long = true; el.classList.remove('holding'); if (t) t.doContext(this.moveDir()); else inp.tap('use'); hap(); }, 400); }
+          else if (this.mode === 'drive') longTimer = window.setTimeout(() => { long = true; t?.horn?.(true); }, 450);
           // a context with an alt verb: hold for it (the ring fills over the hold), tap for the main one
           else if (this.ctxAlt && t?.doAltContext) { el.classList.add('holding'); longTimer = window.setTimeout(() => { long = true; el.classList.remove('holding'); t.doAltContext!(); hap(); }, 400); }
           break;
@@ -141,6 +147,7 @@ export class TouchLayout {
       if (this.editing) { this.editEnd(); return; }
       if (!el.classList.contains('on')) return;
       el.classList.remove('on', 'holding'); clearTimeout(longTimer);
+      const t = this.host.touch;
       const tap = performance.now() - downT < 300;
       switch (d.id) {
         case 'jump': inp.touchHeld.delete('jump'); break;
@@ -154,7 +161,9 @@ export class TouchLayout {
         case 'weapon': if (!long && tap) t?.drawWeapon?.(); break;
         case 'reload': { const dx = e.clientX - sx; if (Math.abs(dx) > 28) t?.swapWeapon?.(dx > 0 ? 1 : -1); else { t?.reload?.(); this.clearJam(); } hap(); break; }
         case 'cover': t?.coverOrRoll?.(this.moveDir()); break;
-        case 'ctx': if (long) { if (this.mode === 'drive') t?.horn?.(false); } else if (t) t.doContext(this.moveDir()); else inp.tap('use'); if (!long) hap(); break;
+        case 'ctx':
+          if (fastExit) { if (!long && t?.horn) { t.horn(true); setTimeout(() => t.horn?.(false), 220); } break; }
+          if (long) { if (this.mode === 'drive') t?.horn?.(false); } else if (t) t.doContext(this.moveDir()); else inp.tap('use'); if (!long) hap(); break;
         case 'menu': inp.tap('pause'); break;
       }
     };
@@ -275,6 +284,9 @@ export class TouchLayout {
     if (!v) { this.input.touchMove.x = this.input.touchMove.y = 0; this.input.touchHeld.clear(); this.input.touchPedals.gas = this.input.touchPedals.brake = 0; this.stick.id = -1; this.look.id = -1; this.stickBase.classList.remove('on'); }
   }
 
+  /** Moving faster than a walk in a car (3 m/s): Exit wants a hold. */
+  private fast() { const p = this.host.player(); return p.inVehicle && Math.abs(p.speed) > 3; }
+
   /** Full screen lives in the Menu sheet (gameplay touch-ergo report 4): null when there's no route (installed / desktop). */
   get fullscreenAction(): (() => void) | null {
     if (this.fsRoute === 'none') return null;
@@ -291,6 +303,7 @@ export class TouchLayout {
       this.ctxT = 0.25;
       const c = t?.context() ?? null;
       const label = c?.label ?? (this.mode === 'drive' ? 'Exit' : t ? '' : 'Use');
+      if (this.mode === 'drive') { const f = this.fast(); this.els.get('ctx')!.classList.toggle('hold-exit', f); }
       if (label !== this.lastLabel) { this.lastLabel = label; (this.els.get('ctx')!.firstElementChild as HTMLElement).textContent = label; }
       // the alt verb as a quiet second line ("Hold · Mouth off"), only on foot
       this.ctxAlt = this.mode !== 'drive' && t?.doAltContext ? c?.alt ?? null : null;
