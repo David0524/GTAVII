@@ -220,6 +220,13 @@ async function main() {
   // The stand-in shows until the characters factory resolves (it loads in the background, never gating
   // the title), then the active lead's real body replaces it. Lead switches respawn the body.
   let body: PlayerBody = new StandInBody();
+  // the weapon/aim half of the characters API (the stand-in has none of it)
+  type ArmedBody = { setHeldWeapon(id: string | null): void; setAim(on: boolean, pitch: number): void; fire(): boolean; reload(): Promise<unknown>; melee(k: 'light' | 'heavy'): Promise<unknown> };
+  let heldWeapon: string | null = null;
+  // Engine heading 0 faces -Z; the characters' rest pose faces +Z (Character.ts). The stand-in uses the engine
+  // convention. Without this the lead walked and aimed facing the camera (found at the aim smoke, 2026-12-02).
+  const faceOffset = () => (body instanceof StandInBody ? 0 : Math.PI);
+  const bodyLoco = () => { const l = player.loco(); return { ...l, heading: l.heading + faceOffset() }; };
   scene.add(body.object);
   let chars: CharacterFactory | null = null;
   const spawnLeadBody = () => {
@@ -227,8 +234,8 @@ async function main() {
     const old = body, vis = old.object.visible;
     const ch = chars.spawn(scene, { seed: 74, hero: party.activeId });
     ch.on('footstep', (e) => audioGlue?.footstep(e));
-    body = ch;
-    body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading; body.object.visible = vis;
+    body = ch; heldWeapon = null; // the new body equips on the next frame
+    body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading + faceOffset(); body.object.visible = vis;
     old.object.removeFromParent(); old.dispose();
   };
   // Gameplay cameras write into director.gameplay; the director owns the real camera (cutscene hand-off).
@@ -294,6 +301,7 @@ async function main() {
   void afterTitle.then(() => createGameplay({ quality: quality.name, physics, player, lead: () => party.activeId, camera, sim, saves })
     .then((x) => {
       gp = x; loadReport.mark('gameplay');
+      x.g.on('shot', (e: { player?: boolean; jammed?: boolean }) => { if (e.player && !e.jammed) (body as Partial<ArmedBody>).fire?.(); }); // recoil on the player's body only
       // the one context button: "Go in" / "Knock" / "Locked" at interiors' doors (gameplay 15)
       const bindVehicles = () => driving ? x.g.bindVehicles(driving.binding as never) : setTimeout(bindVehicles, 1000);
       bindVehicles();
@@ -547,9 +555,15 @@ async function main() {
     fade: (a) => { elevFade.style.opacity = String(a); },
     choose: (prompt, choices) => new Promise((resolve) => uiEvents.emit('choices', { prompt, choices, resolve })),
     indicator: (t) => { elevFade.textContent = t ?? ''; },
-    sound: (e) => audioGlue?.audio?.play(`elevator.${e}`, [player.pos.x, player.pos.y + 1.5, player.pos.z]),
+    sound: (e) => {
+      const a = audioGlue?.audio, at: [number, number, number] = [player.pos.x, player.pos.y + 1.5, player.pos.z];
+      if (!a) return;
+      a.play(`elevator.${e}`, at);
+      // motor hum from the doors closing to the bell (audio 0e00dc5: loop + stop with a 0.25 s fade)
+      if (e === 'doors') { elevHum?.stop(); elevHum = a.loop?.('elevator.ride', at) ?? null; } else if (e === 'ding') { elevHum?.stop(); elevHum = null; }
+    },
   });
-  let elevFrozen = false, elevT = 0;
+  let elevFrozen = false, elevT = 0, elevHum: { stop(): void } | null = null;
   const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
 
@@ -612,7 +626,7 @@ async function main() {
       const inCar = !!driving?.driving;
       physics.update(dt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
       const rp = player.renderPos(physics.alpha);
-      if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(player.loco()); }
+      if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
       driving?.update(dt, light.night, director.gameplay as THREE.PerspectiveCamera);
       body.update(dt);
       // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
@@ -620,6 +634,20 @@ async function main() {
       if (gp && playing && !frozen && !elevFrozen && !inCar) {
         aimingNow = gp.combat({ aim: input.isHeld('aim'), fire: input.isHeld('fire'), reload: input.pressed('reload'), melee: input.pressed('melee'), cover: input.pressed('cover'), lock: input.pressed('lock'), move: [input.move.x, input.move.y] });
         if (aimingNow) player.heading = orbit.yaw;
+      }
+      // the body shows it (characters f6cd2ec): the gun gameplay has equipped in hand, upper-body aim with the
+      // camera pitch (positive up, as the orbit's), reload and melee clips; shots recoil via gameplay's 'shot'
+      {
+        const ch = body as Partial<ArmedBody>;
+        if (ch.setHeldWeapon && gp && !inCar) {
+          const w = (gp.g.pc as { weapon?: string } | undefined)?.weapon ?? null;
+          if (w !== heldWeapon) { heldWeapon = w; ch.setHeldWeapon(w && !/fists/.test(w) ? w : null); }
+          ch.setAim!(aimingNow, aimingNow ? orbit.pitch : 0);
+          if (playing && !frozen && !elevFrozen) {
+            if (input.pressed('reload')) void ch.reload?.();
+            if (input.pressed('melee') && !heldWeapon?.match(/revolver|pistol|auto|shotgun|smg|snub|sawn|coach/)) void ch.melee?.('light');
+          }
+        }
       }
       if (!inCar) {
         orbit.lookBehind = input.isHeld('lookBehind');
@@ -650,7 +678,7 @@ async function main() {
       physics.update(dt, () => { jumpLatch = false; });
       fly.update(dt);
       // the lead stays where it was left (it would otherwise sit at the origin until the first on-foot frame)
-      body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading;
+      body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading + faceOffset();
     }
     input.endFrame();
     director.update(dt);
@@ -688,7 +716,7 @@ async function main() {
       if (d > 40) { o.set(tx, player.pos.y, tz); c.vx = c.vz = 0; } // left behind (cut, car): catch up
       o.x += c.vx * dt; o.z += c.vz * dt; o.y = heightAt(o.x, o.z) + SIDEWALK_H;
       const v = Math.hypot(c.vx, c.vz);
-      c.ch.setLocomotion({ velocity: [c.vx, 0, c.vz], grounded: true, heading: v > 0.2 ? Math.atan2(-c.vx, -c.vz) : h, mode: v > 3 ? 'run' : 'walk' });
+      c.ch.setLocomotion({ velocity: [c.vx, 0, c.vz], grounded: true, heading: v > 0.2 ? Math.atan2(c.vx, c.vz) : h + Math.PI, mode: v > 3 ? 'run' : 'walk' });
       c.ch.update(dt);
     }
     if (signals && sim) { sigBuf = sim.signalStates(sigBuf); signals.update(dt, sigBuf); }
