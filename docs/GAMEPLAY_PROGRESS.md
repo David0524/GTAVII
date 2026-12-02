@@ -923,7 +923,17 @@ Three headless benches, each against the reference feel. Reports: `docs/gameplay
 - **Effect (the audit's auto column):** missions replaying more than 2 min after a fail drop from **17 to 9**. Mean worst replay goes 2.8 → 2.2 in Act 1, 4.0 → 1.7 in Act 2, and 1.9 → 1.6 in Act 3.
 - **What's left:** the 9 remaining are a drive followed by a fight, which needs a scripted checkpoint before the fight.
 
-**Asks out:**
+**Narrative's fixes applied (42f6f41), re-audited:**
+- **Checkpoints:** narrative added scripted mid-checkpoints, and gameplay's runtime honours them (`midCheckpoint` with `progress`). With the 90 s auto-checkpoints as well, only **2 of 32** missions still replay more than 2 minutes: five_am, whose new conditional brawl o2d needs a checkpoint, and cold_storage at 2.3 min. That's down from 17.
+- **Fail states:** all six gaps closed:
+  - chase outcomes via `chaseOutcome`, including inverted chases with a `caught` fail;
+  - grace spots in stealth;
+  - `avoidSpottedM` marked on the sneaks;
+  - Five AM's lost race unlocks the brawl instead of failing.
+- **Verbs:** melee 11 → 10, race 1 → 2, getaway 1 → 3.
+- **Act 3 baseline:** still at Act 1's level. Narrative kept The Car, Closing and Rewiring as breathers by choice; the raises I suggested for the other Act 3 missions are with narrative.
+
+**Asks out (the first round):**
 - **Narrative:**
   - the scripted checkpoints before fights (surcharge, contact_sheet, the_club, tax_day, cold_storage, shoebox, flip, fire_watch, the_ledger);
   - the six fail-state gaps;

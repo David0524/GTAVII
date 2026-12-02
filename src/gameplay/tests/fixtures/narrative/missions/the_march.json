@@ -56,7 +56,11 @@
       "dialogue": [
         "dlg.m28_walk_a",
         "dlg.m28_walk_b"
-      ]
+      ],
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "Broadway & W 32nd St"
+      }
     },
     {
       "id": "o2b",

@@ -87,7 +87,11 @@
         "truck bays",
         "fuel drums"
       ],
-      "note": "Nick hires muscle beforehand or fights badly; Augie survives (lethal: false). Cops among the targets are ordinary killable police (heat only)."
+      "note": "Nick hires muscle beforehand or fights badly; Augie survives (lethal: false). Cops among the targets are ordinary killable police (heat only).",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "half of Villalba's drivers down"
+      }
     },
     {
       "id": "o6",

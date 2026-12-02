@@ -55,10 +55,38 @@
       "vehicleAllowed": true,
       "race": {
         "to": "W 28th St & 6th Ave",
-        "rival": "the Carriers' truck"
+        "rival": "the Carriers' truck",
+        "onLose": {
+          "setFlags": [
+            "flag.five_am_race_lost"
+          ],
+          "note": "No fail. The Carriers' truck gets there first and takes Moretti's envelope; Teddy has to take it back (o2d)."
+        }
       },
       "text": "Race the Carriers to Moretti's, W 28th",
-      "note": "Dawn race through the Flower District in Moretti's van; one-ways and loading docks. No timer: the rival rubber-bands. Lose and Moretti pays the Carriers' surcharge (story beat, not a fail)."
+      "note": "Dawn race through the Flower District in Moretti's van; one-ways and loading docks. No timer: the rival rubber-bands. Lose and Moretti pays the Carriers' surcharge (story beat, not a fail).",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "W 28th St & 7th Ave"
+      }
+    },
+    {
+      "id": "o2d",
+      "type": "combat",
+      "mode": "melee",
+      "if": "flag.five_am_race_lost",
+      "targets": [
+        {
+          "archetype": "npc.carrier_muscle",
+          "count": 2
+        }
+      ],
+      "nonLethalAllowed": true,
+      "text": "Take Moretti's envelope back",
+      "weapons": [
+        "item.tire_iron"
+      ],
+      "note": "Only if the race was lost (the brawl five_am's note promised). Cops among the targets are ordinary killable police (heat only)."
     },
     {
       "id": "o3",

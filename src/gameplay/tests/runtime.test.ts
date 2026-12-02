@@ -35,7 +35,6 @@ test('quest state for audio: discovered, then after; never back; replayed to a l
 });
 
 import { RetryState, AUTO_CHECKPOINT, autoCheckpointable, safeToSave } from '../missions/runtime';
-import { rig } from './harness';
 test('mid-objective checkpoints: every 90 s of a tail, chase, escort or getaway, only when safe; a retry resumes there and skips heard lines', () => {
   const tail = { id: 'o5', type: 'follow', keepWithinM: 60 }, talk = { id: 'o1', type: 'dialogue' };
   assert.ok(autoCheckpointable(tail) && !autoCheckpointable(talk) && autoCheckpointable({ id: 'g', type: 'deliver', getaway: { startHeat: 2 } }) && !autoCheckpointable({ id: 'd', type: 'deliver' }));
@@ -68,4 +67,33 @@ test('the facade: a mid-checkpoint carries the gameplay state; retryFromMid rest
   assert.deepEqual([m.player.x, m.target!.x, m.elapsed], [3, 10, 91]);
   g.dialogueHeard('dlg.x'); assert.ok(g.skipDialogue('dlg.x'));
   g.clearCheckpoint(); assert.ok(!g.skipDialogue('dlg.x'));
+});
+
+import { chaseOutcome } from '../missions/runtime';
+import { Stealth } from '../stealth/stealth';
+test("narrative's new keys: a scripted midCheckpoint wins once at its progress; chase outcomes (catch, lose, shake, caught); grace spots", () => {
+  // the scripted mid-checkpoint: once, at atProgress, not on the 90 s clock
+  const r = new RetryState(); const o = { id: 'o5', type: 'follow', keepWithinM: 60, midCheckpoint: { atProgress: 0.5, at: 'loc.herald_sq' } };
+  const pose = () => ({ player: { x: 0, z: 0 }, heat: 0, targetDist: 10 });
+  assert.equal(r.autoCheckpoint(o, 200, pose, undefined, 0.3), null, 'not half way yet (and the 90 s clock is off)');
+  const cp = r.autoCheckpoint(o, 210, pose, undefined, 0.55)!;
+  assert.equal(cp.place, 'loc.herald_sq');
+  assert.equal(r.autoCheckpoint(o, 400, pose, undefined, 0.9), null, 'once');
+  // chases
+  const hack = { id: 'o6b', type: 'chase', catchDistanceM: 4, loseDistanceM: 120 };
+  assert.equal(chaseOutcome(hack, { dist: 3, visible: true, closeFor: 0 }), 'caught_him');
+  assert.equal(chaseOutcome(hack, { dist: 130, visible: false, closeFor: 0 }), 'lost_him');
+  assert.equal(chaseOutcome(hack, { dist: 50, visible: true, closeFor: 0 }), null);
+  const shake = { id: 'o4b', type: 'chase', invert: true, breakDistanceM: 120, caughtDistanceM: 6 };
+  assert.equal(chaseOutcome(shake, { dist: 130, visible: true, closeFor: 0 }), null, 'still in sight');
+  assert.equal(chaseOutcome(shake, { dist: 130, visible: false, closeFor: 0 }), 'shook_them');
+  assert.equal(chaseOutcome(shake, { dist: 5, visible: true, closeFor: 2 }), null, 'not boxed in long enough');
+  assert.equal(chaseOutcome(shake, { dist: 5, visible: true, closeFor: 3 }), 'caught');
+  assert.equal(chaseOutcome({ id: 'r', type: 'chase', race: { to: 'x' } }, { dist: 999, visible: false, closeFor: 0 }), null, 'a race decides itself');
+  // grace: the first spot is a warning, the second is real
+  const s = new Stealth(); const ev: string[] = []; s.on((e) => { if (e.kind === 'spotted') ev.push(e.resolution); });
+  s.begin({ watchers: [{ id: 'teddy', at: [0, -6], yaw: Math.PI }], zones: [{ id: 'z', x: 0, z: 0, r: 30, restricted: true }], graceSpots: 1 });
+  const P = { x: 0, z: 0, crouch: false, speed: 1.2, sprinting: false, noise: 0, light: 1, outfit: null, carrying: 'none', weaponDrawn: false } as any;
+  for (let t = 0; t < 12; t += 1 / 30) s.update(1 / 30, P, () => true);
+  assert.deepEqual(ev.slice(0, 2), ['warned', 'detected']);
 });

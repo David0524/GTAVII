@@ -56,11 +56,21 @@
     },
     {
       "id": "o4",
-      "type": "goto",
+      "type": "chase",
       "to": "W 34th St & 6th Ave",
       "radius": 20,
-      "text": "Fare: up Sixth to Herald Square",
-      "hint": "Sixth runs uptown. Cut over on 23rd, it's two-way."
+      "text": "Beat a rival cab to Herald Square",
+      "hint": "Sixth runs uptown. Cut over on 23rd, it's two-way.",
+      "target": "npc.cab_driver",
+      "vehicleAllowed": true,
+      "race": {
+        "to": "W 34th St & 6th Ave",
+        "rival": "a Checkmate cab after the same fare",
+        "onLose": {
+          "note": "No fail. The rival takes the fare; Delroy laughs; no tip on this leg."
+        }
+      },
+      "note": "Act 1 variety (audit): the first race, in Delroy's cab. No timer; the rival rubber-bands."
     },
     {
       "id": "o5",
@@ -83,7 +93,13 @@
       "catchDistanceM": 4,
       "vehicleAllowed": true,
       "text": "Catch the fare who took the cash box",
-      "note": "He runs down the 1974 one-ways; the route-knowledge shortcut is 41st St westbound."
+      "note": "He runs down the 1974 one-ways; the route-knowledge shortcut is 41st St westbound.",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "8th Ave & W 38th St"
+      },
+      "loseDistanceM": 120,
+      "loseNote": "He vanishes into the 42nd St crowd. Retry from the mid-checkpoint."
     },
     {
       "id": "o6c",
@@ -106,6 +122,9 @@
     }
   ],
   "fail": [
+    {
+      "type": "target_lost"
+    },
     {
       "type": "vehicle_destroyed"
     },

@@ -250,3 +250,8 @@ Gameplay has the logic (`missions/runtime.ts` RetryState, tested); the runtime o
 - **Mission start:** `g.checkpoint()`. On pass or abandon, `g.clearCheckpoint()` (also clears the mid-checkpoints and the heard lines).
 
 Measured (`tools/gameplay/missionAudit.ts`): missions replaying more than 2 min after a fail drop from 17/32 to 9/32, and Act 2's mean worst replay from 4.0 to 1.7 min. The 9 left are drives followed by a fight and need a scripted checkpoint before the fight (content: narrative has the list).
+- **Narrative's new keys (42f6f41):**
+  - **midCheckpoint:** pass `progress` (0..1) as the 4th argument of `g.midCheckpoint`. Narrative's scripted mid-checkpoint then saves once at `atProgress` and wins over the 90 s clock; `m.place` is its restore place.
+  - **Chases:** `chaseOutcome(objective, {dist, visible, closeFor})` from `missions/runtime.ts` returns 'caught_him' | 'lost_him' (fail target_lost) | 'shook_them' (inverted: success) | 'caught' (inverted: fail) | null. It reads loseDistanceM, catchDistanceM, breakDistanceM and caughtDistanceM.
+  - **Stealth:** `onSpotted.graceSpots` goes through `stealthFromObjective` → `beginStealth`. A grace spot emits `spotted {resolution: 'warned'}` (the meters reset); after it comes the real spot.
+  - **Yours:** `race.onLose.setFlags` and `passenger` on a getaway goto belong to the mission runtime; the race and getaway systems already report the outcome.

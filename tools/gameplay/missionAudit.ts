@@ -23,7 +23,7 @@ function est(o: O): number {
     case 'switch_to': return 0.1;
     case 'enter_interior': return 0.4;
     case 'enter_vehicle': return 0.3;
-    case 'goto': return o.avoidSpottedM ? 2.5 : 1.5;
+    case 'goto': return o.getaway ? 3 : o.avoidSpottedM ? 2.5 : 1.5;
     case 'photo': return 1;
     case 'wait': return o.durationSec ? o.durationSec / 60 : 1;
     case 'follow': return 2.5;
@@ -55,7 +55,7 @@ function hard(o: O): number {
     case 'chase': return o.race ? 2.5 : 1.5;
     case 'follow': return 1.2;
     case 'escort': return o.protect || !o.dialogue ? 1.5 : 0; // a walk-and-talk (dialogue, nothing to protect) can't really fail
-    case 'goto': return o.avoidSpottedM ? 2.5 : 0;
+    case 'goto': return o.getaway ? 1.5 + (o.getaway.startHeat ?? 1) : o.avoidSpottedM ? 2.5 : 0;
     case 'photo': return 0.5;
     default: return 0;
   }
@@ -111,13 +111,14 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   const SKIPPABLE = new Set(['dialogue', 'switch_to', 'enter_interior']);
   // `auto`: the runtime's mid-objective checkpoints (missions/runtime.ts RetryState, every 90 s in a tail, chase, escort
   // or getaway): past the first 90 s, a fail replays at most the last 90 s
-  const AUTO = (o: O) => o.type === 'follow' || o.type === 'chase' || o.type === 'escort' || o.type === 'evade' || (o.type === 'deliver' && !!o.getaway);
+  const AUTO = (o: O) => o.type === 'follow' || o.type === 'chase' || o.type === 'escort' || o.type === 'evade' || ((o.type === 'deliver' || o.type === 'goto') && !!o.getaway);
   const replayOf = (cp: Set<number>, skip: boolean, auto = false) => {
     let worst = 0, worstAt = '', acc = 0;
     for (let i = 0; i < objs.length; i++) {
       if (cp.has(i)) acc = 0;
-      const mid = objs[i].checkpointAfterMarker ? mins[i] / 2 : 0;
-      const own = mid ? mins[i] - mid : mins[i];
+      // narrative's midCheckpoint (atProgress of the way through) or a traversal marker (half way)
+      const frac = objs[i].midCheckpoint ? objs[i].midCheckpoint.atProgress ?? 0.5 : objs[i].checkpointAfterMarker ? 0.5 : 0;
+      const own = frac ? mins[i] * (1 - frac) : mins[i];
       // only where you can fail (a fight, a chase, a tail, a getaway, an escort, a sneak) does a replay happen
       const r = auto && AUTO(objs[i]) && own > 1.5 ? 1.5 : acc + own;
       if (hard(objs[i]) > 0 && r > worst) { worst = r; worstAt = objs[i].id; }
@@ -133,7 +134,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   for (let guard = 0; guard < objs.length; guard++) {
     const r = replayOf(cp2, true); if (r.worst <= REPLAY_MAX) break;
     const i = objs.findIndex((o) => o.id === r.worstAt);
-    if (cp2.has(i)) { if (objs[i].checkpointAfterMarker) break; long.push(`${r.worstAt} (${r.worst.toFixed(1)} min on its own: needs a mid-objective checkpoint)`); objs[i].checkpointAfterMarker = true; continue; }
+    if (cp2.has(i)) { if (objs[i].checkpointAfterMarker || objs[i].midCheckpoint) break; long.push(`${r.worstAt} (${r.worst.toFixed(1)} min on its own: needs a mid-objective checkpoint)`); objs[i].checkpointAfterMarker = true; continue; }
     cp2.add(i); add.push(objs[i].id);
   }
   // fails that refer to something the mission doesn't have
@@ -144,7 +145,12 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
     if (fl.type === 'spotted' && !objs.some((o) => o.avoidSpottedM)) issues.push('fail spotted with no stealth objective (avoidSpottedM)');
   }
   for (const o of objs) if (o.avoidSpottedM && !(m.fail ?? []).some((fl: O) => fl.type === 'spotted')) issues.push(`${o.id} is a stealth objective but there's no 'spotted' fail (or bluff rule)`);
-  for (const o of objs) if ((o.type === 'follow' || o.type === 'chase') && !(m.fail ?? []).some((fl: O) => fl.type === 'target_lost')) issues.push(`${o.id} ${o.type} has no target_lost fail`);
+  for (const o of objs) {
+    if (o.type !== 'follow' && o.type !== 'chase') continue;
+    if (o.race) continue; // a race's loss is an outcome (race.onLose), not a fail
+    if (o.invert) { if (!(m.fail ?? []).some((fl: O) => fl.type === 'caught')) issues.push(`${o.id} inverted chase has no 'caught' fail`); continue; }
+    if (!(m.fail ?? []).some((fl: O) => fl.type === 'target_lost')) issues.push(`${o.id} ${o.type} has no target_lost fail`);
+  }
   if (worst > REPLAY_MAX) issues.push(`replay up to ${worst.toFixed(1)} min after a fail in ${worstAt} (${skipRun.worst.toFixed(1)} if a retry skips dialogue; target ≤ ${REPLAY_MAX})`);
   // clarity on a phone
   const clarity: string[] = [];

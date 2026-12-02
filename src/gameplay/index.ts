@@ -788,9 +788,10 @@ export class Gameplay {
   readonly retryState = new RetryState();
   /**
    * Call each tick during an objective (the mission runtime): every 90 s of a tail, chase, escort or getaway, when it's
-   * safe, saves the pose you give it plus the whole gameplay state (money, ammo, health, heat). Returns the checkpoint when saved.
+   * safe, saves the pose you give it plus the whole gameplay state (money, ammo, health, heat). Where narrative gives the
+   * objective a `midCheckpoint`, that wins: pass `progress` (0..1) and it saves once at `atProgress`. Returns the checkpoint when saved.
    */
-  midCheckpoint(o: ObjectiveLike, elapsed: number, pose: CheckpointPose) { return this.retryState.autoCheckpoint(o, elapsed, () => pose, () => this.serialize()); }
+  midCheckpoint(o: ObjectiveLike, elapsed: number, pose: CheckpointPose, progress?: number) { return this.retryState.autoCheckpoint(o, elapsed, () => pose, () => this.serialize(), progress); }
   /** A fail: if this objective has a mid-checkpoint, restore the gameplay state from it and return the pose to put the
    *  player, target and timer back; null = retry from the scripted checkpoint (retryCheckpoint). */
   retryFromMid(): MidCheckpoint | null { const m = this.retryState.retry(); if (!m) return null; if (m.party) this.deserialize(JSON.parse(JSON.stringify(m.party))); return m; }

@@ -53,7 +53,7 @@ export interface StealthPlayer {
 }
 export type StealthEvent =
   | { kind: 'curious' | 'searching' | 'lostInterest'; watcher: string; at: [number, number] }
-  | { kind: 'spotted'; watcher: string; at: [number, number]; resolution: 'covered' | 'bluff' | 'detected' }
+  | { kind: 'spotted'; watcher: string; at: [number, number]; resolution: 'covered' | 'bluff' | 'detected' | 'warned' }
   | { kind: 'bluffResolved'; watcher: string; ok: boolean }
   | { kind: 'alerted'; watcher: string; by: string; at: [number, number] }
   /** he raised the alarm: a shout (heard within shoutR) or over the radio (the whole zone) */
@@ -89,6 +89,8 @@ export class Stealth {
   zones: Zone[] = [];
   disguise: Disguise | null = null;
   covers = 0; bluffs = 0;
+  /** narrative's onSpotted.graceSpots: the first spots are warnings (he half-turns, the meter resets) before a real one */
+  grace = 0;
   active = false;
   detected = false;
   /** a bluff in progress: the mission is running the dialogue; everyone freezes their meter meanwhile */
@@ -103,7 +105,7 @@ export class Stealth {
 
   /** who covers for you, and her bark pool (narrative: char.marjorie_kell, barks.marjorie_cover) */
   coverBy: { id: string; barks?: string } | null = null;
-  begin(o: { watchers: WatcherSpec[]; zones?: Zone[]; disguise?: Disguise | null; covers?: number; bluffs?: number; coverBy?: string; coverBarks?: string }) {
+  begin(o: { watchers: WatcherSpec[]; zones?: Zone[]; disguise?: Disguise | null; covers?: number; bluffs?: number; coverBy?: string; coverBarks?: string; graceSpots?: number }) {
     this.coverBy = o.coverBy ? { id: o.coverBy, barks: o.coverBarks } : null;
     this.watchers.clear();
     for (const w of o.watchers) {
@@ -113,7 +115,7 @@ export class Stealth {
         suspicion: 0, state: 'calm', lastSeen: null, unseenFor: 99, seesPlayer: false, distracted: 0, homeYaw: w.yaw ?? 0, home: [p[0], p[1]], radio: !!w.radio, phone: w.phone ?? null, investigate: null, returning: false });
     }
     this.zones = o.zones ?? []; this.disguise = o.disguise ?? null;
-    this.covers = o.covers ?? 0; this.bluffs = o.bluffs ?? 0;
+    this.covers = o.covers ?? 0; this.bluffs = o.bluffs ?? 0; this.grace = o.graceSpots ?? 0;
     this.active = true; this.detected = false; this.pendingBluff = null;
   }
   end() { this.active = false; this.watchers.clear(); this.pendingBluff = null; this.calls.length = 0; }
@@ -191,7 +193,12 @@ export class Stealth {
     }
     else if (next === 'calm') this.emit({ kind: 'lostInterest', watcher: w.id, at });
     else if (next === 'spotted') {
-      if (this.covers > 0) {
+      if (this.grace > 0) {
+        // a warning: he half-turns, thinks better of it; every meter resets
+        this.grace--;
+        for (const o of this.watchers.values()) { o.suspicion = 0; o.state = 'calm'; }
+        this.emit({ kind: 'spotted', watcher: w.id, at, resolution: 'warned' });
+      } else if (this.covers > 0) {
         this.covers--; w.suspicion = 0.2; w.state = 'calm'; w.distracted = STEALTH.coverSeconds; w.yaw += Math.PI; // the ally turns him away
         this.emit({ kind: 'spotted', watcher: w.id, at, resolution: 'covered' });
       } else if (this.bluffs > 0) {
@@ -297,7 +304,7 @@ export class Stealth {
  *    `onSpotted` ("bluff: ..." allows one bluff), `covers` (ally covers; M20's Marjorie: 2), `restricted` (default true).
  *  - disguise: `role`, `outfits` (outfit ids) and/or `holds` ('crate' for the ice), `watchers`, the zone.
  */
-export function stealthFromObjective(o: { type: 'sneak' | 'disguise'; sightCones?: string[]; watchers?: string[]; onSpotted?: string; covers?: number; bluffs?: number;
+export function stealthFromObjective(o: { type: 'sneak' | 'disguise'; sightCones?: string[]; watchers?: string[]; onSpotted?: string | { graceSpots?: number }; covers?: number; bluffs?: number;
   role?: string; outfits?: string[]; holds?: 'bag' | 'crate'; restricted?: boolean; coverBy?: string; coverBarks?: string }, watcher: (name: string) => WatcherSpec | null, zone: Omit<Zone, 'restricted'> | null) {
   const names = o.sightCones ?? o.watchers ?? [];
   const watchers = names.map((n) => watcher(n)).filter((w): w is WatcherSpec => !!w);
@@ -306,7 +313,8 @@ export function stealthFromObjective(o: { type: 'sneak' | 'disguise'; sightCones
     zones: zone ? [{ ...zone, restricted: o.restricted ?? true }] : [],
     disguise: o.type === 'disguise' ? { role: o.role ?? 'crew', outfits: o.outfits, holds: o.holds } : null,
     covers: o.covers ?? 0, coverBy: o.coverBy, coverBarks: o.coverBarks,
-    bluffs: o.bluffs ?? (o.onSpotted?.trim().toLowerCase().startsWith('bluff') ? 1 : 0),
+    bluffs: o.bluffs ?? (typeof o.onSpotted === 'string' && o.onSpotted.trim().toLowerCase().startsWith('bluff') ? 1 : 0),
+    graceSpots: typeof o.onSpotted === 'object' && o.onSpotted ? o.onSpotted.graceSpots ?? 0 : 0,
   };
 }
 
