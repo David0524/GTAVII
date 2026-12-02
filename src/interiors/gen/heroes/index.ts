@@ -5,6 +5,7 @@ import { genStationHouse } from './precinct';
 import { genDelphine, genVarelas } from './homes';
 import { genHospitalER } from './hospital';
 import { genArden } from './arden';
+import { genVarelasCo } from './varelasCo';
 
 export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.corwin_lobby': genCorwin,
@@ -13,6 +14,7 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.varelas_apartment': genVarelas,
   'interior.pennington_er': genHospitalER,
   'interior.arden_lobby': genArden,
+  'interior.varelas_office': genVarelasCo,
 };
 /** Hero placement preferences for the address resolver. */
 export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_prewar' | 'lowrise' | 'any'; minFloors?: number; minDepth?: number; minFront?: number; uses?: number[] }> = {
@@ -20,6 +22,7 @@ export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_pr
   'interior.station_house_desk': { width: 12, prefer: 'lowrise', minFloors: 3, minDepth: 18 }, // 1900s precinct house: 3-5 floors
   'interior.penn_south_delphine': { width: 10, prefer: 'any', minFloors: 8 },   // Penn South slab tower (1962)
   'interior.varelas_apartment': { width: 16, prefer: 'any', minFloors: 11, minFront: 15 }, // prewar doorman building, Madison & E 37th: a wide lot so the flat reads grand
+  'interior.varelas_office': { width: 12, prefer: 'any', minFloors: 6, minFront: 12, minDepth: 18, uses: [5, 6] }, // furrier's loft, W 30th
   'interior.arden_lobby': { width: 9, prefer: 'any', minFloors: 5, minFront: 9 },          // Hotel Arden, 8th & W 39th NE corner, door on 39th
   'interior.pennington_er': { width: 14, prefer: 'any', minFloors: 3, uses: [4, 5, 6, 8], minFront: 12, minDepth: 15 },       // Pennington General ER (local entry until narrative lists it)
 };

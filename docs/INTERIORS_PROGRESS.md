@@ -357,3 +357,14 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
     - The cellar was moved to grade because the engine's ground collider can't be cut for basements yet. If it can be cut later, the boiler room goes down a flight; that would be a new engine request.
   - Evidence: docs/interiors/arden_v1.jpg.
   - vs GTA V / VI / RDR2: RDR2 saloons give a front room, a staff route and a back room with a stash. The Arden matches that structure and is seamless from the street. It falls short on lighting (vertex-baked, until PBR) and on props: the bottles are blocks and the boiler a 16-sided tube.
+- **Hero: Varelas & Co.** (`interior.varelas_office` + child `interior.varelas_vault`, src/interiors/gen/heroes/varelasCo.ts). Placed at 128 W 31st St (a 1925 loft, 17 floors, through-lot onto W 30th), 12 m front, use 5/6 lots only.
+  - Ground:
+    - loading dock: dock plate, hand trucks, receiving desk and clerk slot;
+    - the vault behind a locked steel vault door (key.varelas.vault): rows of coat racks under cold blue light, a burglary marker on the stored furs, a stash on the unlisted back rack, a hide spot;
+    - compressor room: two motor-compressor sets on plinths, risers, a gauge board marker for the sabotage beat.
+  - Freight elevator: DOCK ↔ PH, as a working mover.
+  - Penthouse:
+    - the cutting floor: two cutting tables, fur-sewing machines, rolling racks, dress forms, skylight fluorescents;
+    - a raised platform two steps up with half-glazed fronts: Nick's office (desk, armchair, files, photo art slot) and Eleni's glass office, with slots for both.
+  - Evidence: docs/interiors/varelas_co_v1.jpg.
+  - vs GTA V / VI / RDR2: GTA V's businesses are shells with a counter; ours has a working back of house (dock, vault, plant room, offices) that missions can use. It falls short on props (coats are flat boxes on racks, not hanging garment bags) and lighting (vertex bake). The build is slow at about 750 ms on the main thread (worker in game); trim the rack goods on Low.
