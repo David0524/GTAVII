@@ -164,7 +164,7 @@ function styleFor(style: HairStyle, ff: FaceFrame, app: Appearance, neckY: numbe
   const frontTop = (root: V3) => root[2] > 0.45 * r && root[1] > 0.1 * r;
   switch (style) {
     // slicked back: combed straight back and lying on the scalp (pomade): short, flat, no lift, cut above the collar
-    case 'slick': return { ...base, fringe: 0.06, flow: combed, len: [0.06, 0.11], cut: () => nape + 0.045, vol: () => 0.0015 * V, lift: (t) => 0.15 + 0.15 * Math.sin(Math.PI * t), count: 520, width: 0.03 };
+    case 'slick': return { ...base, fringe: 0.06, flow: combed, len: [0.06, 0.11], cut: () => nape + 0.045, vol: () => 0.001 * V, lift: (t) => 0.05 + 0.06 * Math.sin(Math.PI * t), count: 520, width: 0.03 };
     case 'short': return { ...base, fringe: 0.045, flow: (p) => { const d = unit(p); const c = combed(p); return [c[0] + sgn(p[0] - part) * 0.25 * Math.max(0, d[1]), c[1], c[2]]; }, len: [0.05, 0.09], cut: () => nape + 0.01, vol: () => 0.007 * V, lift: (t) => 0.5 + 0.5 * Math.sin(Math.PI * t), count: 380 };
     case 'sidePart': return {
       ...base, fringe: 0.05,
