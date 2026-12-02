@@ -160,14 +160,14 @@ interface Item {
   body: RAPIER.RigidBody; colliders: RAPIER.Collider[];
   mesh: THREE.Mesh; mats: MaterialSet;
   airborne: boolean; minY: number; hitCooldown: number; smashed: boolean;
-  tie: { anchor: RAPIER.RigidBody; joint: RAPIER.ImpulseJoint; at: THREE.Vector3; line: THREE.Mesh; local: V3 } | null;
+  tie: { anchor: RAPIER.RigidBody; joint: RAPIER.ImpulseJoint; at: THREE.Vector3; line: THREE.Mesh[]; local: V3; length: number } | null;
   hoist: Hoist | null;
   locked: boolean; brokenLock: boolean;
 }
 interface Hoist {
   top: THREE.Vector3; haul: THREE.Vector3; length: number;
   anchor: RAPIER.RigidBody; joint: RAPIER.ImpulseJoint | null;
-  upper: THREE.Mesh; lower: THREE.Mesh; falls: THREE.Mesh[]; slings: THREE.Mesh[]; hauling: THREE.Mesh;
+  upper: THREE.Mesh; lower: THREE.Mesh; falls: THREE.Mesh[]; slings: THREE.Mesh[]; hauling: THREE.Mesh[];
   snapped: boolean; frayed: boolean;
 }
 
@@ -298,9 +298,8 @@ export class StreetProps {
     const anchor = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(at.x, at.y, at.z));
     const local: V3 = it.kind === 'garment_rack' ? [it.dim.w / 2 - 0.05, 0.9, 0] : [0, it.dim.h * 0.8, 0];
     const joint = this.world.createImpulseJoint(RAPIER.JointData.rope(length, { x: 0, y: 0, z: 0 }, { x: local[0], y: local[1], z: local[2] }), anchor, it.body, true);
-    const line = new THREE.Mesh(this.ropeGeo, this.stringMat);
-    this.object.add(line);
-    it.tie = { anchor, joint, at: new THREE.Vector3(at.x, at.y, at.z), line, local };
+    const line = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(this.ropeGeo, this.stringMat); this.object.add(m); return m; });
+    it.tie = { anchor, joint, at: new THREE.Vector3(at.x, at.y, at.z), line, local, length };
   }
   /** Cut (or snap) the string: the prop is loose (`loose`). */
   cut(id: string) { const it = this.items.get(id); if (it) this.untie(it, true); }
@@ -308,7 +307,7 @@ export class StreetProps {
     if (!it.tie) return;
     this.world.removeImpulseJoint(it.tie.joint, true);
     this.world.removeRigidBody(it.tie.anchor);
-    it.tie.line.removeFromParent();
+    for (const m of it.tie.line) m.removeFromParent();
     it.tie = null;
     it.body.wakeUp();
     if (emit) this.emit('loose', { id: it.id, kind: it.kind });
@@ -332,7 +331,7 @@ export class StreetProps {
       hook.position.y = -0.18 * s; m.add(hook);
       return m;
     };
-    it.hoist = { top: new THREE.Vector3(top.x, top.y, top.z), haul: new THREE.Vector3(haul.x, haul.y, haul.z), length, anchor, joint: null, upper: block(1.2), lower: block(1), falls: [mkRope(), mkRope(), mkRope(), mkRope()], slings: [mkRope(), mkRope(), mkRope(), mkRope()], hauling: mkRope(), snapped: false, frayed };
+    it.hoist = { top: new THREE.Vector3(top.x, top.y, top.z), haul: new THREE.Vector3(haul.x, haul.y, haul.z), length, anchor, joint: null, upper: block(1.2), lower: block(1), falls: [mkRope(), mkRope(), mkRope(), mkRope()], slings: [mkRope(), mkRope(), mkRope(), mkRope()], hauling: Array.from({ length: 10 }, mkRope), snapped: false, frayed };
     it.hoist.upper.position.copy(it.hoist.top);
     this.setHoistLength(id, length);
   }
@@ -357,7 +356,7 @@ export class StreetProps {
     const h = it.hoist; if (!h) return;
     if (h.joint) this.world.removeImpulseJoint(h.joint, true);
     this.world.removeRigidBody(h.anchor);
-    for (const m of [h.upper, h.lower, ...h.falls, ...h.slings, h.hauling]) m.removeFromParent();
+    for (const m of [h.upper, h.lower, ...h.falls, ...h.slings, ...h.hauling]) m.removeFromParent();
     it.hoist = null;
   }
 
@@ -445,7 +444,9 @@ export class StreetProps {
     if (it.tie) {
       it.mesh.updateMatrixWorld();
       const a = it.mesh.localToWorld(_v.set(...it.tie.local));
-      this.segment(it.tie.line, it.tie.at, a, 0.003);
+      // string hangs in a shallow curve when slack (taut at full length)
+      const dist = a.distanceTo(it.tie.at), slack = Math.max(0, it.tie.length - dist);
+      this.curve(it.tie.line, it.tie.at, a, Math.sqrt((3 * Math.max(dist, 0.05) * slack) / 8), 0.003);
     }
     const h = it.hoist;
     if (h) {
@@ -466,10 +467,18 @@ export class StreetProps {
         h.slings[k].visible = !h.snapped || k < 2;
         this.segment(h.slings[k], h.snapped ? corner.clone().add(new THREE.Vector3(0, 0.4, 0)) : sling, corner, 0.01);
       }
-      this.segment(h.hauling, _w.set(h.top.x + 0.06, h.top.y, h.top.z), h.haul, 0.01);
+      // the hauling line: the men hold it with a little slack, so it bellies out between block and hands
+      const ht = new THREE.Vector3(h.top.x + 0.06, h.top.y, h.top.z);
+      this.curve(h.hauling, ht, h.haul, 0.025 * Math.hypot(h.haul.x - ht.x, h.haul.z - ht.z) + 0.05, 0.01);
     }
   }
 
+  /** A rope hanging between two points as a chain of segments along a parabola sagging `sag` m at mid-span. */
+  private curve(chain: THREE.Mesh[], a: THREE.Vector3, b: THREE.Vector3, sag: number, r: number) {
+    const n = chain.length, p = (t: number, out: THREE.Vector3) => out.lerpVectors(a, b, t).add(_up.clone().multiplyScalar(-4 * sag * t * (1 - t)));
+    const p0 = new THREE.Vector3(), p1 = new THREE.Vector3();
+    for (let i = 0; i < n; i++) { p(i / n, p0); p((i + 1) / n, p1); this.segment(chain[i], p0, p1, r); }
+  }
   /** Stretch a unit rope cylinder between two points. */
   private segment(m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3, r: number) {
     const d = _d.copy(b).sub(a), len = d.length();

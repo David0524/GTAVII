@@ -10,7 +10,7 @@ import { renderThumbnailBlob } from '../thumbnail';
 import { createVehicleFactory, setVehicleViewCamera, updateHeroRing, HERO_RING, type Vehicle, type SkidEvent, type ImpactEvent, type DamageEvent } from '../index';
 import { SkidMarks } from '../SkidMarks';
 import { MODELS } from '../models';
-import { variantOf, heroGenTimes } from '../assets';
+import { variantOf, heroGenTimes, setWearEnabled } from '../assets';
 import { BIKES } from '../twowheel/bikes';
 import type { TwoWheeler } from '../twowheel/TwoWheeler';
 import { SubwayTrain } from '../subway/SubwayTrain';
@@ -520,6 +520,8 @@ export async function runTestLot() {
       return player.applyHit({ point: target, normal: n, type: 'bullet', source: 'tester' });
     },
     /** Variant options (paint, metallic, vinyl...) of a model. */
+    /** Factory-clean vs worn (for before/after shots); applies to cars spawned after the call. */
+    setWear: (on: boolean) => setWearEnabled(on),
     variantOf: (id: string, v: number) => variantOf(MODELS.find((m) => m.id === id)!, v),
     /** Hero mesh ring on/off (off: every car back to the standard LOD0). */
     setHeroRing(on: boolean) { heroOn = on; if (!on) for (const v of [player, ...parked]) v.setHero(false); },

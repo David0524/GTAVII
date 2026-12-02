@@ -12,7 +12,23 @@ export interface Variant {
   vinyl: 'none' | 'full' | 'landau'; vinylColor: number;
   whitewall: boolean; wheelStyle: ModelSpec['wheelStyle'];
   dirt: number;
+  wear: Wear;
 }
+
+/**
+ * Age and wear, seeded per car (1974 NYC: fleets ran hard; cabs and trucks dirtiest).
+ *   age: sun-faded, chalky paint on the up-facing panels. rust: arch lips and rockers.
+ *   mismatch: one replacement panel in another colour or primer. dents: small old dings.
+ */
+export interface Wear {
+  age: number; rust: number;
+  mismatch: { part: 'hood' | 'door' | 'trunk'; door: number; color: number } | null;
+  dents: number;
+}
+const PRIMERS = [0x7a7a74, 0x6e3a2a, 0x8a8478, 0x5a5e5a];
+let wearEnabled = true;
+/** Test/compare switch: false gives factory-clean variants (old dirt, no wear). */
+export function setWearEnabled(on: boolean) { wearEnabled = on; }
 
 const VINYLS = [0xe6e1d2, 0x141414, 0x3a281a, 0xb8a684, 0x141414, 0xe6e1d2];
 
@@ -29,7 +45,23 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
   let wheelStyle = spec.wheelStyle;
   if (car && spec.wheelStyle === 'fullcover' && r() < 0.3) wheelStyle = 'hubcap';
   const dirt = spec.cls === 'taxi' ? 0.35 + r() * 0.45 : spec.cls === 'garbage' ? 0.7 + r() * 0.3 : 0.12 + r() * 0.55;
-  return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt };
+  // wear draws come last so every earlier choice (paint, vinyl, wheels, dirt) is unchanged
+  const fleetHard = spec.cls === 'taxi' || ['boxtruck', 'garbage', 'stepvan', 'mail', 'icecream', 'bus'].includes(spec.cls);
+  const kept = spec.cls === 'police' || spec.cls === 'ambulance' || spec.cls === 'fire' || spec.cls === 'ladder';
+  const a = r(), b = r(), c = r(), d = r(), e = r();
+  let wDirt = dirt, age: number, rust: number;
+  if (kept) { age = 0.1 + a * 0.35; rust = b * 0.25; wDirt = Math.max(dirt * 0.7, 0.2); }
+  else if (fleetHard) { age = 0.45 + a * 0.5; rust = 0.25 + b * 0.65; wDirt = Math.max(dirt, spec.cls === 'garbage' ? 0.75 : 0.5 + c * 0.35); }
+  else { age = a * a * 0.95; rust = Math.max(0, b * b * 1.1 - 0.1) * (0.4 + age); wDirt = dirt; }
+  const mismatchChance = kept ? 0 : spec.cls === 'taxi' ? 0.28 : fleetHard ? 0.14 : 0.2 * (0.3 + age);
+  const mismatch = d < mismatchChance ? {
+    part: (['door', 'door', 'hood', 'trunk'] as const)[Math.floor(e * 4)],
+    door: Math.floor(r() * 4),
+    color: r() < 0.55 ? PRIMERS[Math.floor(r() * PRIMERS.length)] : spec.palette[Math.floor(r() * spec.palette.length)],
+  } : null;
+  const dents = kept ? (c < 0.2 ? 1 : 0) : Math.floor((age + c) * (fleetHard ? 2.2 : 1.6));
+  if (!wearEnabled) return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt, wear: { age: 0, rust: 0, mismatch: null, dents: 0 } };
+  return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt: wDirt, wear: { age, rust, mismatch, dents } };
 }
 
 export interface ModelAsset {

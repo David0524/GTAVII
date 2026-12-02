@@ -482,6 +482,64 @@ async function main() {
       console.log('doors', report.doors);
     }
 
+    // ------------------------------------------------------------------ wear: seeded age, rust, fade, mismatched panels, dings, dirty whitewalls
+    if (only.has('wear')) {
+      await open(page, 'mode=drive&quality=high');
+      const ws: Buffer[] = [], wl: string[] = [];
+      // pick variants that show each kind of wear (deterministic: the same seeds every run)
+      const pick = async (id: string, test: string) => page.evaluate(([id, test]: [string, string]) => {
+        const V = window.__VEH; const f = new Function('w', 'v', 'return ' + test) as (w: any, v: any) => boolean;
+        for (let n = 0; n < 400; n++) { const v = V.variantOf(id, n); if (f(v.wear, v)) return { n, wear: v.wear, dirt: v.dirt }; }
+        return { n: 0, wear: V.variantOf(id, 0).wear, dirt: 0 };
+      }, [id, test] as [string, string]);
+      const show = async (id: string, n: number, rel: [number, number, number], lookY: number, fov: number, label: string) => {
+        await page.evaluate(([id, n]: [string, number]) => { const V = window.__VEH; V.setModel(id, n, { x: 0, z: 30, yaw: 0.4 }); V.player.setLights({ head: false }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0); }, [id, n] as [string, number]);
+        await camRel(page, rel, fov, lookY); ws.push(await snap(page)); wl.push(label);
+      };
+      const cab = await pick('bancroft_cab', 'w.rust > 0.75 && w.age > 0.7');
+      await show('bancroft_cab', cab.n, [-3.2, 0.9, 1.6], 0.25, 36, `cab #${cab.n}: rust ${cab.wear.rust.toFixed(2)} at the arch lips and rockers, age ${cab.wear.age.toFixed(2)}`);
+      const sed = await pick('tiverton', 'w.mismatch && w.mismatch.part === "hood" && w.mismatch.color === 0x6e3a2a && w.dents > 0');
+      await show('tiverton', sed.n, [-4.2, 2.6, -5.0], 0.5, 40, `sedan #${sed.n}: red-oxide primer replacement hood, ${sed.wear.dents} dings`);
+      const old = await pick('homestead', 'w.age > 0.8 && !w.mismatch && v.vinyl === "none"');
+      await show('homestead', old.n, [-3.8, 3.6, -4.6], 0.6, 40, `old wagon #${old.n}: sun-faded, chalky roof and hood (age ${old.wear.age.toFixed(2)})`);
+      const ww = await pick('bancroft', 'v.whitewall && v.dirt > 0.6');
+      await show('bancroft', ww.n, [-4, 1, -2], 0.3, 40, '');
+      ws.pop(); wl.pop();
+      await page.evaluate(() => {
+        const V = window.__VEH, o = V.player.object, w = V.player.asset.lod0.wheels.find((x: any) => x.front && x.side < 0);
+        const t = o.localToWorld(new o.position.constructor(w.x, w.y - 0.05, w.z)), c = o.localToWorld(new o.position.constructor(w.x - 1.5, w.y + 0.25, w.z - 1.1));
+        V.setCamera(c.x, c.y, c.z, t.x, t.y, t.z, 34);
+      });
+      ws.push(await snap(page)); wl.push(`whitewalls with road dirt (dirt ${ww.dirt.toFixed(2)})`);
+      const tr = await pick('b60', 'w.rust > 0.6');
+      await show('b60', tr.n, [-5.6, 1.7, 1.5], 0.3, 44, `box truck #${tr.n}: fleet grime low on the body, rusted arches`);
+      const pol = await pick('bancroft_patrol', 'true');
+      await show('bancroft_patrol', pol.n, [-4.8, 1.4, -2.4], 0.35, 40, `patrol car: kept cleaner (age ${pol.wear.age.toFixed(2)}, rust ${pol.wear.rust.toFixed(2)})`);
+      report.wear = { cab, sed, old, ww, tr, pol };
+      // before / after: the same seeds factory-clean (wear off) and worn
+      const ab: Buffer[] = [], abl: string[] = [];
+      const abCars: [string, number][] = [['bancroft_cab', cab.n], ['tiverton', sed.n], ['homestead', old.n], ['b60', tr.n]];
+      for (const on of [false, true]) for (const [id, n] of abCars) {
+        await page.evaluate(([id, n, on]: [string, number, boolean]) => { const V = window.__VEH; V.setWear(on); V.setModel(id, n, { x: 0, z: 30, yaw: 0.4 }); V.player.setLights({ head: false }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0); }, [id, n, on] as [string, number, boolean]);
+        const d = await page.evaluate(() => { const g = window.__VEH.player.asset.lod0; return Math.max(6, (g.maxZ - g.minZ) * 1.1); });
+        await camRel(page, [-d * 0.62, 1.7, -d * 0.62], 38, 0.4); ab.push(await snap(page)); abl.push(`${on ? 'AFTER' : 'BEFORE'}: ${id} #${n}`);
+      }
+      await page.evaluate(() => window.__VEH.setWear(true));
+      await sheet(page, ab, 4, 400, 260, 'wear_before_after.jpg', abl);
+      await sheet(page, ws, 3, 520, 320, 'wear.jpg', wl);
+      // the same seeds' share of wear across the fleet (100 variants per model)
+      report.wearStats = await page.evaluate(() => {
+        const V = window.__VEH; const out: Record<string, unknown> = {};
+        for (const id of ['bancroft', 'bancroft_cab', 'tiverton', 'b60', 'bancroft_patrol']) {
+          let age = 0, rust = 0, mm = 0, dents = 0;
+          for (let n = 0; n < 100; n++) { const w = V.variantOf(id, n).wear; age += w.age; rust += w.rust; mm += w.mismatch ? 1 : 0; dents += w.dents; }
+          out[id] = { age: +(age / 100).toFixed(2), rust: +(rust / 100).toFixed(2), mismatchPct: mm, dentsAvg: +(dents / 100).toFixed(2) };
+        }
+        return out;
+      });
+      console.log('wear', report.wearStats);
+    }
+
     // ------------------------------------------------------------------ foreshadow.json vehicle-owned props + side-quest physics props
     if (only.has('foreshadow')) {
       await open(page, 'mode=vendors&quality=high');

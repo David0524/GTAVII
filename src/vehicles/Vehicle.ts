@@ -208,6 +208,7 @@ export class Vehicle implements Lightable {
     this.mats = createMaterialSet(quality, {
       paint: save?.paint ?? variant.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: variant.metallic, vinyl: variant.vinylColor, dirt: save?.dirt ?? variant.dirt,
       seat: SEATS[variant.seed % SEATS.length], seeThroughGlass: cabGlass,
+      wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec.sillY) },
     });
     // distant LODs have no cabin: they keep opaque glass
     const opaque = this.mats.array.map((mt, i) => (SLOTS[i].startsWith('glass') ? this.mats.bySlot.glass : mt));
@@ -272,6 +273,28 @@ export class Vehicle implements Lightable {
       this.parts[name] = { mesh, holder: pivot, body: null, sag: 0 };
       this.doors.push({ name, side: d.side, z0: d.z0, z1: d.z1, pivot, angle: 0, vel: 0, target: 0 });
     });
+    // ---- wear: a mismatched replacement panel (primer or another car's colour) and old dings
+    const mm = variant.wear.mismatch;
+    if (mm && save?.paint == null) {
+      const target = mm.part === 'hood' ? this.parts.hood : mm.part === 'trunk' ? this.parts.trunk : this.doors.length ? this.parts[this.doors[mm.door % this.doors.length].name] : undefined;
+      if (target) {
+        const pi = SLOTS.indexOf('paint');
+        const arr = this.mats.array.slice(); arr[pi] = this.mats.extraPaint(mm.color);
+        target.mesh.material = arr;
+        this.mismatchPart = target.mesh;
+      }
+    }
+    if (!save) {
+      const g = asset.lod0;
+      for (let k = 0; k < variant.wear.dents; k++) {
+        const h = (variant.seed * 7919 + k * 104729) >>> 0, f = (n: number) => ((h >>> n) % 1000) / 1000;
+        const side = f(0) < 0.5 ? -1 : 1;
+        const z = g.minZ + 0.5 + f(3) * (g.maxZ - g.minZ - 1.0);
+        const y = spec.sillY + 0.05 + f(6) * Math.max(0.1, spec.beltY - spec.sillY - 0.1);
+        this.dentLog.push({ x: side * g.halfW, y, z, amount: 0.012 + f(9) * 0.025, radius: 0.16 + f(12) * 0.14, seed: variant.seed * 13.1 + k * 3.3 });
+      }
+      for (const d of this.dentLog) this.applyDent(d);
+    }
     this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other');
     lod0.add(this.decals.group);
     if (g0.beacon) {
@@ -605,7 +628,7 @@ export class Vehicle implements Lightable {
     this.engine.cooling = TRIM[this.trim].cooling * (this.upgrades.includes('policeEngine') ? 1.2 : 1);
   }
   /** Body-shop respray (plates and the reported description stay the same). null = factory paint. */
-  respray(hex: number | null) { this.paint = hex; this.mats.setPaint(hex ?? this.variant.paint); }
+  respray(hex: number | null) { this.paint = hex; this.mats.setPaint(hex ?? this.variant.paint); if (this.mismatchPart) { this.mismatchPart.material = this.mats.array; this.mismatchPart = null; } }
   /** Garage service: new shocks/tyres/brakes etc. Pass the parts to renew (default all wear items). */
   service(parts: (keyof Omit<Condition, 'mileage' | 'tyreType'>)[] = ['shocks', 'tyres', 'alignment', 'brakes', 'engine', 'radiator', 'battery']) {
     for (const p of parts) (this.condition as unknown as Record<string, number>)[p] = 0;
@@ -1092,6 +1115,7 @@ export class Vehicle implements Lightable {
   /** Start building this car's hero mesh in the background (e.g. at spawn for the player). */
   prefetchHero() { return requestHeroModel(this.asset.spec, this.variant); }
   private dentLog: { x: number; y: number; z: number; amount: number; radius: number; seed: number }[] = [];
+  private mismatchPart: THREE.Mesh | null = null;
 
   // ============================================================ detachable parts (hood, bumpers)
   private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
@@ -1419,4 +1443,11 @@ export class Vehicle implements Lightable {
     this.physics.dispose();
     this.listeners.clear();
   }
+}
+
+/** Rust sources for the wear shader: one arch per axle (|x| mirrored), the body's half width and sill. */
+function wearShape(g: { wheels: { z: number; y: number; r: number }[]; halfW: number }, sillY: number) {
+  const arches: { z: number; y: number; r: number }[] = [];
+  for (const w of g.wheels) if (!arches.some((a) => Math.abs(a.z - w.z) < 0.3)) arches.push({ z: w.z, y: w.y, r: w.r + 0.05 });
+  return { arches: arches.slice(0, 3), halfW: g.halfW, sillY };
 }

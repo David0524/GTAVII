@@ -384,6 +384,39 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
   - **Test lot:** `addPole(x, z, h)` and `addFacade(x, z, w, h)` (brick wall with windows and a hoist beam).
   - **Not done:** the stairwell piano carry. It needs the characters' carry animation; the piano
     body is ready to be carried.
+
+- **Wear layer, VISUAL_BAR gap** (`Variant.wear`, seeded; `wear.jpg`, `wear_before_after.jpg` with the
+  same seeds factory-clean vs worn, `wear_before_after_lineup.jpg`).
+  - **Paint shader:**
+    - Sun fade: up-facing panels go pale and chalky, the clearcoat goes rough and patchy.
+    - Rust: a band just outside each wheel-arch lip, plus the rockers, on side-facing surfaces
+      only. It breaks up with noise, has a stain halo and raised bubbles, and kills the clearcoat.
+    - Arch and sill positions are per-car uniforms, so all cars share one shader.
+  - **Road grime:** stronger on taxis and trucks. The existing low-body mask and the CC0 grime
+    streaks scale with it.
+  - **Whitewalls:** a per-car material that picks up brown road dirt low on the band.
+  - **Mismatched panel:** a replacement door, hood or trunk lid in primer (grey or red oxide) or
+    another palette colour. `respray()` cures it.
+  - **Dings:** 0 to 3 small seeded dents on the sides. `repair()` removes them.
+  - **By class (100 seeds each):**
+    - Cabs: age 0.68, rust 0.58, 26% mismatched, 2.2 dings.
+    - Box trucks: age 0.71, rust 0.56, 2.2 dings.
+    - Private sedans: age about 0.3, rust 0.2 to 0.25, 9 to 19% mismatched.
+    - Patrol cars: kept up (age 0.28, rust 0.13, no mismatch).
+  - **Switch:** `setWearEnabled(false)` (test lot: `V.setWear(false)`) gives factory-clean cars for
+    comparisons. Thumbnails stay showroom-clean.
+  - **Not covered:** the traffic proxies (instanced, far away) have no wear.
+- **Inner panels:**
+  - Torn-off and open doors now have a door-card inner skin and painted edge thickness.
+  - The body is split along the door seams before the doors are cut out (`splitAtPlanes`). Long
+    interior triangles no longer get dragged out as black wedges; that bug was also visible in
+    the old doors.jpg.
+  - The trunk lid's underside is painted, with thickness.
+- **Serving hatches:** lit painted interiors (decals `hatchIce` / `hatchCoffee`): a warm back wall
+  with a recess, a bare bulb, shelves of stock, the urn or soft-serve machine and a price card.
+  Always lit; 3D goods stay on the counter.
+- **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
+  rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).
   - Known: the cars' rear doors are short (0.4 m) because the door may not cross the rear arch.
     Real rear doors wrap around the arch cut-out.

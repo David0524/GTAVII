@@ -1,10 +1,10 @@
 import * as THREE from 'three/webgpu';
-import { GeoBuilder, SLOTS, extractRegions, withInnerSkin, type Slot, type V3, clamp, lerp, pw, smooth } from './builder';
+import { GeoBuilder, SLOTS, extractRegions, splitAtPlanes, withInnerSkin, type Slot, type V3, clamp, lerp, pw, smooth } from './builder';
 import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
 /** Where decals (canvas textures) go; created by decals.ts. */
 export interface DecalAnchor {
-  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee';
+  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee';
   pos: V3; normal: V3; w: number; h: number;
 }
 export interface WheelMount { x: number; y: number; z: number; front: boolean; side: 1 | -1; dual: boolean; r: number }
@@ -563,6 +563,10 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   }
   if (m.cls === 'fire' || m.cls === 'ladder') for (const sx of [1, -1]) decals.push({ kind: 'fireDept', pos: [sx * (sideX(gh.sA0 + 0.5, m.beltY - 0.35) + 0.01), m.beltY - 0.35, Z(gh.sA0 + 0.5)], normal: [sx, 0, 0], w: 0.9, h: 0.45 });
   if (m.cls === 'mail') for (const sx of [1, -1]) decals.push({ kind: 'mail', pos: [sx * (halfW(m.L * 0.6) + 0.01), m.beltY + 0.45, Z(m.L * 0.6)], normal: [sx, 0, 0], w: 1.4, h: 0.4 });
+  if (m.cls === 'icecream' && box0 && m.extras.includes('serviceWindow')) {
+    // the lit interior seen through the serving hatch (matches the hatch in extras: s0+0.5..+1.8, y0+0.65..+1.25)
+    decals.push({ kind: m.livery === 'coffee' ? 'hatchCoffee' : 'hatchIce', pos: [box0.hw + 0.013, box0.y0 + 0.65 + 0.3, Z(box0.s0 + 0.5 + 0.65)], normal: [1, 0, 0], w: 1.28, h: 0.58 });
+  }
   if (m.cls === 'icecream' && box0) for (const sx of [1, -1]) {
     // street side: big lettering; kerb side (+x, serving hatch): a smaller band above the hatch
     const kerb = sx > 0 && m.extras.includes('serviceWindow'), h = kerb ? Math.min(0.32, box0.y1 - box0.y0 - 1.42) : 0.42;
@@ -623,6 +627,9 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const regions: { side: 1 | -1; z0: number; z1: number; sFront: number }[] = [];
     for (const side of [1, -1] as const) for (let i = 0; i < doorSeams.length - 1; i++) regions.push({ side, z0: Z(doorSeams[i]), z1: Z(doorSeams[i + 1]), sFront: doorSeams[i] });
     const glassSlots = new Set([SLOTS.indexOf('glassL'), SLOTS.indexOf('glassR')]);
+    // cut along every seam first, so long interior triangles (door cards, sills) end at the seams
+    const cut = splitAtPlanes(body, [...new Set(regions.flatMap((r) => [r.z0, r.z1]))].map((v): { axis: 0 | 1 | 2; v: number } => ({ axis: 2, v })).concat([{ axis: 1, v: m.sillY - 0.06 }, { axis: 1, v: m.beltY + 0.015 }]));
+    body.dispose(); body = cut;
     const split = extractRegions(body, regions.map((r) => (cx: number, cy: number, cz: number, slot: number) => {
       if (cx * r.side < hwCab + 0.012) return false;
       if (cz < Math.min(r.z0, r.z1) + 0.002 || cz > Math.max(r.z0, r.z1) - 0.002) return false;
@@ -635,7 +642,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       const geo = split.parts[i];
       if (!geo.index || geo.index.count < 3) return;
       const hingeZ = Math.min(r.z0, r.z1); // the front seam (the car faces -z): doors open front-hinged
-      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), geo: truckCabDoors ? withInnerSkin(geo, 'interior', 0.02, [r.side, 0, 0]) : geo, hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ] });
+      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), geo: withInnerSkin(geo, 'interior', truckCabDoors ? 0.02 : 0.045, [r.side, 0, 0], { skip: ['glass', 'glassF', 'glassB', 'glassL', 'glassR', 'chrome'], rim: 'paint' }), hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ] });
     });
   }
   // ---------------------------------------------------------------- deck (trunk) lid: its own part on notchbacks
@@ -649,7 +656,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         const sC = cz - Z(0);
         return Math.abs(cx) < halfW(sC) * 0.9 && cy > topY(sC) - 0.06;
       }]);
-      if (tl.parts[0].index && tl.parts[0].index.count >= 3) { body = tl.rest; trunkLid = { geo: withInnerSkin(tl.parts[0], 'under', 0.012, [0, 1, 0]), hinge: [0, topY(deck0), zA], z1: zB }; }
+      if (tl.parts[0].index && tl.parts[0].index.count >= 3) { body = tl.rest; trunkLid = { geo: withInnerSkin(tl.parts[0], 'paint', 0.03, [0, 1, 0], { skip: ['chrome', 'taillamp', 'indicator', 'reverse'], rim: 'paint' }), hinge: [0, topY(deck0), zA], z1: zB }; }
     }
   }
   // ---------------------------------------------------------------- steering wheel: its own part so it can turn

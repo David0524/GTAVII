@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-02T11:06:15.462Z",
+  "date": "2026-12-02T11:53:03.110Z",
   "note": "Headless Chromium; WebGL2 via SwiftShader (software). CPU/physics timings meaningful, frame times are not.",
   "crash30mph": {
     "impacts": [
@@ -526,18 +526,116 @@
     ],
     "rack": {
       "loose": 1,
-      "dist": 5.8,
-      "speed": 2.9,
+      "dist": 6,
+      "speed": 3.3,
       "p": {
-        "x": -92.86649322509766,
-        "y": 2.027846336364746,
-        "z": 29.291006088256836
+        "x": -92.46057891845703,
+        "y": 1.8628568649291992,
+        "z": 29.2169189453125
       }
     },
     "bundles": [
-      7.9,
-      7.9,
-      6.8
+      6.3,
+      4.7,
+      6.2
     ]
+  },
+  "wear": {
+    "cab": {
+      "n": 8,
+      "wear": {
+        "age": 0.8927478266879916,
+        "rust": 0.897650345764123,
+        "mismatch": null,
+        "dents": 3
+      },
+      "dirt": 0.7989362540189177
+    },
+    "sed": {
+      "n": 375,
+      "wear": {
+        "age": 0.6155551841051388,
+        "rust": 0,
+        "mismatch": {
+          "part": "hood",
+          "door": 3,
+          "color": 7223850
+        },
+        "dents": 2
+      },
+      "dirt": 0.1389919693628326
+    },
+    "old": {
+      "n": 1,
+      "wear": {
+        "age": 0.8944757335347625,
+        "rust": 0.17143661600576174,
+        "mismatch": null,
+        "dents": 1
+      },
+      "dirt": 0.6260840089689009
+    },
+    "ww": {
+      "n": 4,
+      "wear": {
+        "age": 0.7428353968785062,
+        "rust": 0.9244197450786383,
+        "mismatch": null,
+        "dents": 1
+      },
+      "dirt": 0.6011836985638366
+    },
+    "tr": {
+      "n": 1,
+      "wear": {
+        "age": 0.8882029458647593,
+        "rust": 0.7365033039008267,
+        "mismatch": null,
+        "dents": 2
+      },
+      "dirt": 0.6686883754958399
+    },
+    "pol": {
+      "n": 0,
+      "wear": {
+        "age": 0.1252945182961412,
+        "rust": 0.17348768090596423,
+        "mismatch": null,
+        "dents": 0
+      },
+      "dirt": 0.38158414935204205
+    }
+  },
+  "wearStats": {
+    "bancroft": {
+      "age": 0.33,
+      "rust": 0.25,
+      "mismatchPct": 19,
+      "dentsAvg": 0.84
+    },
+    "bancroft_cab": {
+      "age": 0.68,
+      "rust": 0.58,
+      "mismatchPct": 26,
+      "dentsAvg": 2.15
+    },
+    "tiverton": {
+      "age": 0.3,
+      "rust": 0.21,
+      "mismatchPct": 9,
+      "dentsAvg": 0.76
+    },
+    "b60": {
+      "age": 0.71,
+      "rust": 0.56,
+      "mismatchPct": 24,
+      "dentsAvg": 2.2
+    },
+    "bancroft_patrol": {
+      "age": 0.28,
+      "rust": 0.13,
+      "mismatchPct": 0,
+      "dentsAvg": 0.22
+    }
   }
 }
