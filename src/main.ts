@@ -982,7 +982,7 @@ async function main() {
     if (!combatants && chars && gp) combatants = createCombatantBodies({ factory: chars as never, scene, gameplay: gp.g as never, playerPos: () => body.object.position, ground: (x, z) => heightAt(x, z) + SIDEWALK_H });
     combatants?.update(dt);
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); crowd.setAgents(cutSet ? sim.peds.filter((p) => !inCutSet(p.x, p.z)) : sim.peds); crowd.update?.(dt, camera); } // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowd.setAgents(cutSet || hid?.size ? sim.peds.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : sim.peds); } crowd.update?.(dt, camera); } // the director's camera renders play and cutscenes
     checkSize(); // cheap: two clientWidth reads; catches every size change the events miss
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
     // city behind it: same picture, a fraction of the GPU and battery (and the canvas keeps its last
