@@ -140,3 +140,34 @@ test("narrative's objectives map to a stealth section: M20's sneak (two covers, 
   const m15 = stealthFromObjective({ type: 'disguise', role: 'ice_crew', holds: 'crate', watchers: ["Wurtz's man"] }, (n) => posts[n] ?? null, { id: 'dock', x: 0, z: 0, r: 15 });
   assert.deepEqual(m15.disguise, { role: 'ice_crew', outfits: undefined, holds: 'crate' }); assert.equal(m15.watchers[0].knower, true);
 });
+
+test('room-wide alerts: a searching watcher shouts to those within 12 m; a guard with a radio alerts the whole zone', () => {
+  const s = new Stealth(); const ev: any[] = []; s.on((e) => ev.push(e));
+  s.begin({ watchers: [{ id: 'sec', at: [0, -6], yaw: Math.PI }, { id: 'clerk', at: [8, -10], yaw: 0 }, { id: 'far', at: [40, -40], yaw: 0 }], zones: [{ id: 'office', x: 0, z: 0, r: 80, restricted: true }] });
+  run(s, 2.5, P({ speed: 1.2, noise: 6 }));
+  assert.ok(ev.some((e) => e.kind === 'alerted' && e.watcher === 'clerk' && e.by === 'sec'), 'the clerk 8 m away heard the shout');
+  assert.ok(!ev.some((e) => e.kind === 'alerted' && e.watcher === 'far'), 'the far one did not');
+  assert.ok(s.watchers.get('clerk')!.suspicion >= 0.35);
+  const g = new Stealth(); const ev2: any[] = []; g.on((e) => ev2.push(e));
+  g.begin({ watchers: [{ id: 'guard', at: [0, -6], yaw: Math.PI, radio: true }, { id: 'far', at: [40, -40], yaw: 0 }], zones: [{ id: 'office', x: 0, z: 0, r: 80, restricted: true }] });
+  run(g, 2.5, P({ speed: 1.2, noise: 6 }));
+  assert.ok(ev2.some((e) => e.kind === 'alerted' && e.watcher === 'far' && e.by === 'guard'), 'the radio reaches the zone');
+});
+
+test('a thrown coin: calm watchers in earshot go and look, look about, and go back to their post', () => {
+  const s = new Stealth(); s.begin({ watchers: [{ id: 'sec', at: [0, -6], yaw: Math.PI }, { id: 'deaf', at: [30, 0], yaw: 0 }], zones: [{ id: 'z', x: 0, z: 0, r: 60, restricted: true }] });
+  const going = s.noise([6, -10], 12);
+  assert.deepEqual(going, ['sec']);
+  run(s, 6, P({ x: -20, z: 20 }));
+  const w = s.watchers.get('sec')!;
+  assert.ok(Math.hypot(w.x - 6, w.z - -10) < 1.5, 'went to the noise');
+  run(s, 12, P({ x: -20, z: 20 }));
+  assert.ok(Math.hypot(w.x - 0, w.z - -6) < 0.6 && Math.abs(w.yaw - Math.PI) < 1e-6, 'back at the desk, facing as before');
+  // the facade: a penny, 15 m reach
+  const r = guard(-30, 0);
+  r.g.beginStealth({ watchers: [{ id: 'post', at: [5, -8], yaw: Math.PI }], zones: [] });
+  const m0 = r.g.inv.ensure('char.teddy_arce').money;
+  assert.deepEqual(r.g.throwDistraction([8, -12]), ['post']);
+  assert.equal(r.g.inv.ensure('char.teddy_arce').money, m0 - 1);
+  assert.equal(r.g.throwDistraction([0, -40]), null, 'too far to throw');
+});

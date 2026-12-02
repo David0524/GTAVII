@@ -24,6 +24,8 @@ export interface WatcherSpec {
   fov?: number; range?: number; hearing?: number;
   /** knows the crew by sight: a disguise doesn't fool him up close */
   knower?: boolean;
+  /** carries a radio (a guard): his alarm reaches every watcher in the zone, not just those in earshot */
+  radio?: boolean;
 }
 export interface Watcher extends Required<Pick<WatcherSpec, 'id' | 'fov' | 'range' | 'hearing'>> {
   name: string; x: number; z: number; yaw: number; patrol: [number, number][]; leg: number; actor?: string; knower: boolean;
@@ -32,6 +34,11 @@ export interface Watcher extends Required<Pick<WatcherSpec, 'id' | 'fov' | 'rang
   distracted: number;
   /** a post's facing, resumed once a distraction ends */
   homeYaw: number;
+  home: [number, number]; radio: boolean;
+  /** checking out a noise (a thrown coin): walks there, looks about, goes back */
+  investigate: { at: [number, number]; until: number } | null;
+  /** heading back to his post after a look at a noise */
+  returning: boolean;
 }
 export interface Zone { id: string; x: number; z: number; r: number; restricted: boolean }
 export interface Disguise { role: string; outfits?: string[]; holds?: 'bag' | 'crate' }
@@ -42,9 +49,15 @@ export interface StealthPlayer {
 export type StealthEvent =
   | { kind: 'curious' | 'searching' | 'lostInterest'; watcher: string; at: [number, number] }
   | { kind: 'spotted'; watcher: string; at: [number, number]; resolution: 'covered' | 'bluff' | 'detected' }
-  | { kind: 'bluffResolved'; watcher: string; ok: boolean };
+  | { kind: 'bluffResolved'; watcher: string; ok: boolean }
+  | { kind: 'alerted'; watcher: string; by: string; at: [number, number] }
+  | { kind: 'investigating'; watcher: string; at: [number, number] };
 
 export const STEALTH = {
+  /** a shout carries this far; a radio reaches the whole zone */
+  shoutR: 12,
+  /** a thrown object: how long they look about once they reach it */
+  investigateLook: 4,
   fov: 110, range: 22, hearing: 1,
   fill: 0.45, // per second at mid range: about 1.6 s to spotted walking 8 m off in a restricted room (GTA V / RDR2 take 1–2 s)
   drain: 0.35, memory: 2.5,
@@ -72,6 +85,7 @@ export class Stealth {
   detected = false;
   /** a bluff in progress: the mission is running the dialogue; everyone freezes their meter meanwhile */
   pendingBluff: string | null = null;
+  private clock = 0;
   private listeners: ((e: StealthEvent) => void)[] = [];
   on(cb: (e: StealthEvent) => void) { this.listeners.push(cb); }
   private emit(e: StealthEvent) { for (const cb of this.listeners) cb(e); }
@@ -82,7 +96,7 @@ export class Stealth {
       const p = w.at ?? w.patrol?.[0] ?? [0, 0];
       this.watchers.set(w.id, { id: w.id, name: w.name ?? w.id, x: p[0], z: p[1], yaw: w.yaw ?? 0, patrol: w.patrol ?? [], leg: 0, actor: w.actor,
         fov: w.fov ?? STEALTH.fov, range: w.range ?? STEALTH.range, hearing: w.hearing ?? STEALTH.hearing, knower: !!w.knower,
-        suspicion: 0, state: 'calm', lastSeen: null, unseenFor: 99, seesPlayer: false, distracted: 0, homeYaw: w.yaw ?? 0 });
+        suspicion: 0, state: 'calm', lastSeen: null, unseenFor: 99, seesPlayer: false, distracted: 0, homeYaw: w.yaw ?? 0, home: [p[0], p[1]], radio: !!w.radio, investigate: null, returning: false });
     }
     this.zones = o.zones ?? []; this.disguise = o.disguise ?? null;
     this.covers = o.covers ?? 0; this.bluffs = o.bluffs ?? 0;
@@ -102,6 +116,7 @@ export class Stealth {
    */
   update(dt: number, p: StealthPlayer, los: (fx: number, fz: number, tx: number, tz: number) => boolean, actorPose?: (id: string) => { x: number; z: number; yaw: number } | null) {
     if (!this.active || this.detected || this.pendingBluff) return;
+    this.clock += dt;
     const zone = this.zoneAt(p.x, p.z);
     const disguised = this.inDisguise(p);
     const motion = p.speed < 0.2 ? STEALTH.motion.still : p.sprinting ? STEALTH.motion.sprint : p.speed > 2.5 ? STEALTH.motion.run : STEALTH.motion.walk;
@@ -150,7 +165,7 @@ export class Stealth {
     w.state = next;
     const at: [number, number] = w.lastSeen ?? [p.x, p.z];
     if (next === 'curious' && was === 'calm') this.emit({ kind: 'curious', watcher: w.id, at });
-    else if (next === 'searching') this.emit({ kind: 'searching', watcher: w.id, at });
+    else if (next === 'searching') { this.emit({ kind: 'searching', watcher: w.id, at }); this.alertOthers(w, at, STEALTH.curious + 0.05); }
     else if (next === 'calm') this.emit({ kind: 'lostInterest', watcher: w.id, at });
     else if (next === 'spotted') {
       if (this.covers > 0) {
@@ -161,6 +176,7 @@ export class Stealth {
         this.emit({ kind: 'spotted', watcher: w.id, at, resolution: 'bluff' });
       } else {
         this.detected = true;
+        this.alertOthers(w, at, STEALTH.searching + 0.05);
         this.emit({ kind: 'spotted', watcher: w.id, at, resolution: 'detected' });
       }
     }
@@ -180,6 +196,36 @@ export class Stealth {
     }
     return null;
   }
+  /**
+   * Room-wide alerts: a watcher who starts searching shouts (everyone within shoutR), or radios the zone if he has a
+   * radio. Each of them rises to at least `level` and turns toward where he saw you.
+   */
+  private alertOthers(from: Watcher, at: [number, number], level: number) {
+    const zone = this.zoneAt(from.x, from.z);
+    for (const o of this.watchers.values()) {
+      if (o === from || o.distracted > 0) continue;
+      const heard = Math.hypot(o.x - from.x, o.z - from.z) <= STEALTH.shoutR || (from.radio && zone && this.zoneAt(o.x, o.z) === zone);
+      if (!heard || o.suspicion >= level) continue;
+      o.suspicion = level; o.lastSeen = at; o.investigate = null; o.yaw = Math.atan2(-(at[0] - o.x), -(at[1] - o.z));
+      this.emit({ kind: 'alerted', watcher: o.id, by: from.id, at });
+      const next: WatcherState = level >= STEALTH.searching ? 'searching' : 'curious';
+      if (o.state !== next && o.state !== 'spotted') o.state = next;
+    }
+  }
+  /**
+   * A distraction: a noise at `at` heard within `loudness` metres. Watchers who aren't already onto you (calm) go to
+   * look at it, look about for a few seconds, then go back to their post or patrol. Returns who's going.
+   */
+  noise(at: [number, number], loudness: number) {
+    if (!this.active) return [];
+    const going: string[] = [];
+    for (const w of this.watchers.values()) {
+      if (w.state !== 'calm' || w.actor || Math.hypot(w.x - at[0], w.z - at[1]) > loudness) continue;
+      w.investigate = { at, until: Infinity }; w.yaw = Math.atan2(-(at[0] - w.x), -(at[1] - w.z)); going.push(w.id);
+      this.emit({ kind: 'investigating', watcher: w.id, at });
+    }
+    return going;
+  }
   /** The mission's bluff dialogue ended: ok resets that watcher (he lets it go), otherwise you're detected. */
   resolveBluff(ok: boolean) {
     const id = this.pendingBluff; if (!id) return false;
@@ -194,8 +240,15 @@ export class Stealth {
   /** a fixed post looks along its yaw; a patrol walks its points at strolling pace and looks where it walks;
    *  searching walks toward where he saw you */
   private walk(w: Watcher, dt: number) {
-    const goal: [number, number] | null = w.state === 'searching' && w.lastSeen ? w.lastSeen : w.patrol.length > 1 ? w.patrol[w.leg % w.patrol.length] : null;
-    if (!goal) return;
+    if (w.investigate && w.state === 'calm') {
+      const iv = w.investigate, dx = iv.at[0] - w.x, dz = iv.at[1] - w.z, d = Math.hypot(dx, dz);
+      if (iv.until === Infinity && d < 1.2) iv.until = this.clock + STEALTH.investigateLook; // there: look about
+      if (iv.until !== Infinity) { w.yaw += dt * 1.2; if (this.clock >= iv.until) { w.investigate = null; w.returning = true; } return; }
+      const step = Math.min(d, STEALTH.walkSpeed * dt); w.x += (dx / d) * step; w.z += (dz / d) * step; w.yaw = Math.atan2(-dx, -dz); return;
+    }
+    const away = Math.hypot(w.x - w.home[0], w.z - w.home[1]);
+    const goal: [number, number] | null = w.state === 'searching' && w.lastSeen ? w.lastSeen : w.patrol.length > 1 ? w.patrol[w.leg % w.patrol.length] : away > 0.5 && w.state === 'calm' && w.returning ? w.home : null;
+    if (!goal) { if (w.returning && away <= 0.5) { w.yaw = w.homeYaw; w.returning = false; } return; }
     const dx = goal[0] - w.x, dz = goal[1] - w.z, d = Math.hypot(dx, dz);
     if (d < 0.5) { if (w.state !== 'searching') w.leg++; return; }
     const step = Math.min(d, STEALTH.walkSpeed * dt);

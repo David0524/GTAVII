@@ -432,6 +432,15 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
   - Then a **bluff**: the meter freezes while the mission runs the dialogue, then `resolveBluff(ok)`.
   - Then **detected**: the objective's `onSpotted`.
   - Taking a bound watcher down removes his eyes; finding him is the bodies system's job.
+- **Room-wide alerts:**
+  - A watcher who starts searching shouts: everyone within 12 m rises to at least curious and turns toward the spot.
+  - A guard with a radio (`radio: true`) reaches every watcher in the zone.
+  - On detection the same goes out at the searching level.
+  - Event `stealth {kind: 'alerted', watcher, by, at}`.
+- **Distraction:** `throwDistraction(at, 'coin' | 'bottle')`, within 15 m.
+  - A coin costs 1¢ and is heard 12 m off; the bottle in your hand is heard 18 m off and is used up.
+  - Calm watchers in earshot walk over, look about for 4 s, then go back to their post (facing as before) or their patrol.
+  - Event `stealth {kind: 'investigating'}`.
 - **For UI:** `stealthView()` → `{meter, state, from: {id, x, z}, watchers: [{x, z, yaw, fov, range, suspicion, state, sees}], covers, bluffs, bluffing, detected}`. Events: `stealth {kind: 'curious' | 'searching' | 'lostInterest' | 'spotted' (resolution 'covered' | 'bluff' | 'detected') | 'bluffResolved'}`.
 - **vs GTA V / VI / RDR2:**
   - **What the references do:** GTA V has a stealth stance with a noise ring on the minimap, and enemies' awareness shows on the radar. RDR2 has a crouch, line of sight and noise, a "?" over heads and no meter; its disguise is mostly mission-scripted. GTA VI is reported to add more stealth and social cover.
@@ -442,13 +451,8 @@ Sim places and plays the vendors; gameplay owns the interaction. Adults only, in
     - Public places don't treat walking as suspicious.
   - **Where we fall short:**
     - The crouch-sneak animations are characters'.
-    - Watchers don't yet share what they've seen with each other: one spotted watcher doesn't alert the room.
-    - No distraction verb (throw a coin), which both references have in some form.
     - Sim peds as watchers rely on sim's facing.
-  - **Plan:**
-    - Room-wide alerts once spotted.
-    - A distraction verb: thrown objects that make noise at a point.
-    - A playtest of the fill rates.
+  - **Plan:** a playtest of the fill rates.
 
 ### The downed tier, the touch head nudge and hold progress (2026-12-02, oversight decisions)
 - **Downed** (`Gameplay.DOWNED`):

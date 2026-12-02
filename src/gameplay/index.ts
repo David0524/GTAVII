@@ -1781,6 +1781,21 @@ export class Gameplay {
   endStealth() { this.stealth.end(); }
   /** For UI: the detection meter (0..1, the most suspicious watcher and where he is) and every cone. */
   stealthView() { return this.stealth.view(); }
+  /**
+   * Throw something to make a noise at `at` (up to 15 m away): a coin (a penny; heard 12 m) or the bottle in your hand
+   * (heard 18 m; it's gone). Calm watchers in earshot go and look; returns who went, or null if it can't be thrown.
+   */
+  throwDistraction(at: [number, number], what: 'coin' | 'bottle' = 'coin') {
+    if (!this.player) return null;
+    const p = this.player.position();
+    if (Math.hypot(at[0] - p[0], at[1] - p[2]) > Gameplay.THROW.range) return null;
+    if (what === 'bottle') { if (this.pc.weapon !== 'weapon.bottle') return null; this.holster(); this.inv.take(this.player.lead, 'item.bottle', 1); }
+    else if (!this.inv.spend(this.player.lead, 1, 'thrown coin')) return null;
+    const going = this.stealth.noise(at, Gameplay.THROW.loudness[what]);
+    this.emit('notice', { kind: 'thrown', what, at, going });
+    return going;
+  }
+  static THROW = { range: 15, loudness: { coin: 12, bottle: 18 } } as const;
   /** The mission's bluff dialogue finished: ok lets that watcher go, otherwise the section is blown. */
   resolveBluff(ok: boolean) { return this.stealth.resolveBluff(ok); }
   /** a watcher's eyes (1.6 m) to a point at chest height: clear, or through glass */
