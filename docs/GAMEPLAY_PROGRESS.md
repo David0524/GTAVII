@@ -1268,3 +1268,17 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - The cutoff cars race to corners with `goto urgent` and the siren on. There, a one-block wrong-way run pays most, and it's excluded.
   - Cutoff time was 4,081 role-frames against 4,337 for tails on seed 1974, so it isn't a small share.
 - **Ask to sim:** consider contraflow for `goto` with `urgent` and the siren on (the cutoff role), and for `boxIn`.
+
+## Integration round: rams, witnesses on screen, narrative's fight stats (2026-12-02)
+- **Police rams** (sim 4a6ec45):
+  - `supportsRam` is on. The violent-case second car gets the sim's `ram` goal.
+  - The sim's `policeRam` contact runs through `carCollision`, so a PIT or a T-bone on the player's car is a takedown notice.
+  - Cutoff cars now ask the sim to park across the lanes on arrival (`goto {block: true}`).
+- **Witnesses for UI:**
+  - `g.witnessMarks()` lists each man heading to report you (or on the phone), where he is, and the box, payphone or radio car he's heading for.
+  - Closing on one, the context button offers **Lean on him** (intimidate); held, **Pay him off, $20**. These are narrative M1 o7b's verbs.
+- **Fight stats from narrative:** the content loader reads `content/npc_archetypes/*.json`, and each archetype's `combat` block {weapon, hp, nerve, surrender} wins over gameplay's table.
+  - Weapon items resolve through the registry.
+  - Nerve sets bravery.
+  - `surrender: false` means he runs at the end of his nerve; he never puts his hands up.
+- **Tests:** `witness_ui.test.ts` (2), plus one each in combat_objective and simAdapter. 283 pass in all.

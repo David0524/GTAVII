@@ -73,3 +73,21 @@ export function waves(o: CombatObjective): CombatObjective['targets'][number][][
   if (k < all.length) out[out.length - 1].push(...all.slice(k));
   return out.filter((w) => w.length);
 }
+
+/** narrative's archetype `combat` block (content/npc_archetypes/*.json, narrative 0f1a4f78) */
+export interface NarrativeCombat { weapon?: string; hp?: number; nerve?: number; surrender?: boolean; style?: string }
+export interface Fighter extends Archetype { nerve?: number; noSurrender?: boolean }
+/**
+ * An archetype's fighter: narrative's combat block over gameplay's table. `weapon` is a narrative item id, resolved
+ * to a gameplay weapon by `resolve` (gun or melee by its class); hp, nerve and surrender come straight across.
+ */
+export function withNarrative(base: Archetype, n: NarrativeCombat | undefined, resolve: (item: string) => { id: string; melee: boolean } | null): Fighter {
+  if (!n) return base;
+  const out: Fighter = { ...base };
+  const w = n.weapon ? resolve(n.weapon) : null;
+  if (w) { if (w.melee) { out.melee = w.id; out.gun = null; } else { out.gun = w.id; out.ammo = out.ammo ?? 12; } }
+  if (typeof n.hp === 'number') out.hp = n.hp;
+  if (typeof n.nerve === 'number') out.nerve = Math.max(0, Math.min(1, n.nerve));
+  if (n.surrender === false) out.noSurrender = true;
+  return out;
+}
