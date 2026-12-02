@@ -883,3 +883,14 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - **No annex traffic.** `lanes.bin` is unchanged. Regenerating it adds annex lanes, but sim's headless
     memory/reputation check then fails on every seed tried, so sim regenerates lanes for the union.
   - **Interiors' buildIndex** still tests `PLAYABLE` as a box. It should switch to `inPlayable`.
+
+## Requests check, 2026-12-02 10:33
+- **Audio 14, update (dispatch on narrative's 46-line police_radio set): SHIPPED, no engine change.**
+  - On-demand speech grows from 44 to 50 MB (about 3,600 fragments). It's fetched on demand, so first load is unaffected.
+  - Optional heat event: when gameplay emits `heat {tier}`, GameplayGlue forwards it to `audio.setHeat(tier)`. This lands with the next gameplay merge. Until then, audio reads the tier from `reportFiled.severity`.
+- **Also landed since the last check, outside ENGINE_REQUESTS:**
+  - Elevators stage 1 (a5378aa). Interiors still need to ship `movers()`.
+  - Character weapon and aim API (characters f6cd2ec), queued for the next merge.
+  - Audio elevator sounds (audio 0e00dc5).
+  - Narrative's E17 display names (sharp-maxwell): Grand Central Terminal, Chrysalis Building, Pershing Square, Pan Amity Building.
+- Nothing here forces an architecture or scope decision.
