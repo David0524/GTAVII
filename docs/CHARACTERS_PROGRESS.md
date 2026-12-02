@@ -1670,3 +1670,16 @@ delphine:act3    mh_delphine_suit
   - foot contacts and event `foot`/`hand` swapped.
 - They are in `ACTIONS`, so `play('car_enter_r')` works. They are relative to the seated root, like the `_l` clips; the door is on the character's right (−x).
 - **Checked:** at mid-clip, the mirrored joints match the `_l` clip's reflected positions within 0.9 cm (hands), 0.6 cm (head) and 0 cm (feet, pelvis). The leftover comes from the body's own small asymmetries, not the mirroring.
+
+### Polo notch and lapel edges (open issues from boards 64/65, 2026-12-02)
+**Polo / shirt "notch" at the belly:** this wasn't a hole. Teddy's trouser fly (slot 2, brown) poked out through the shirt front. The shirt's triangles are large there, and the fly's binding put it a little outside them on this body.
+- **Fix:** a layering pass in the fit (`garmentFit.layerPass`). Each vertex casts along its own welded normal against the other pieces' triangles within 3 cm.
+- Where another piece covers it, and the vertex was under that piece in the source (a smaller binding offset), it is kept at least 4 mm under.
+- It uses the garment's own normals because the body vertices under a kit are hidden and carry no normal.
+- **Teddy act 1:** 51 vertices pushed, max 2.4 cm (the fly). The belly is clean at the same close-up.
+- **Cost:** about 10 ms more fit time per lead build (one-off, not per frame).
+- **Side effect:** inner layers sit slightly closer to the body, so "inside > 5 mm" rises a little on suits (Teddy's epilogue suit walk 2.59 → 2.92%, Delphine's suit 1.81 → 2.02%). Edge stretch is unchanged.
+
+**Lapel free-edge shading:** edges are now keyed by position, not vertex index. A UV seam inside a lapel splits its vertices, and an index-keyed edge there counted once and read as the dark free edge.
+
+**Delphine's camel lapel:** her trench has no lapel tags, so the shading never applied to it. At the current build the close-up shows no smudges; the earlier ones went with the vcol / hole-rule fixes (board 64).
