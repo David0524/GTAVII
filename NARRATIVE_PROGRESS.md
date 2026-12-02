@@ -1058,3 +1058,8 @@ ChatGPT image prompts if necessary for signs, branding, etc".
 - 9 follow-up lines target his misses (Greek idiom, money/weather metaphors, debt), plus Teddy's one miss.
 - These follow-up lines have **not** been blind-tested yet.
 - 20 line ids changed in this pass; audio re-render list was sent.
+- **Third fresh blind test (Nick-focused).** Sample: 15 unused Nick lines plus 15 unused decoys.
+  - Nick 14/15, Teddy 7/8, Delphine 6/7: 27/30 overall.
+  - Nick clears the 12/15 bar, so no wider pass is needed.
+  - Caveat: the tester guessed Nick exactly 15 times, so the Nick-heavy mix may have nudged them.
+  - Nick's miss: "Nobody told me there were people in it. Now somebody has." (m30_odessa l_end).
