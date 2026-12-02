@@ -14,6 +14,7 @@
 import { PLAYABLE } from '../../shared/bounds';
 import { playablePath } from './playablePath';
 import type { StreetRec } from './grid';
+import { streetAt } from './grid';
 import type { MapModel } from './MapModel';
 import type { HeatView, ObjectiveView } from '../host/types';
 import { iconSprite, type IconName } from '../icons';
@@ -58,6 +59,9 @@ export class MiniMap {
   private winKey = '';
   private ro: ResizeObserver;
 
+  /** The street under the arrow (and the cross street at a corner), refreshed at 4 Hz. */
+  private street = document.createElement('div');
+  private streetT = 0; private streetKey = '';
   constructor(private model: MapModel, private streets: StreetRec[]) {
     void loadAerial(import.meta.env.BASE_URL).then((x) => { this.aerial = x; this.tiles.clear(); this.tileOrder = []; this.winKey = ''; });
     onAerialTile(() => { if (this.tilesPending) { this.tilesPending = false; this.winKey = ''; } });
@@ -68,7 +72,8 @@ export class MiniMap {
     this.north.className = 't74-mm-n'; this.north.textContent = 'N';
     this.star.className = 't74-mm-star'; this.star.innerHTML = '<b></b><i></i>';
     this.screen.append(this.star, this.player, this.north);
-    this.el.append(this.win, this.canvas, this.screen);
+    this.street.className = 't74-mm-street'; this.street.innerHTML = '<b></b><span></span>';
+    this.el.append(this.win, this.canvas, this.screen, this.street);
     this.g = this.canvas.getContext('2d')!;
     this.ro = new ResizeObserver((e) => { const r = e[0].contentRect; this.measured = { w: r.width, h: r.height }; });
     this.ro.observe(this.el);
@@ -157,6 +162,11 @@ export class MiniMap {
     this.zoomTarget = f.inVehicle ? 230 + Math.min(120, f.speed * 4) : f.heat.phase === 'pursuit' ? 190 : 140;
     this.rangeM += (this.zoomTarget - this.rangeM) * Math.min(1, dt * 1.5);
     this.ensureScale();
+    if ((this.streetT -= dt) <= 0) {
+      this.streetT = 0.25;
+      const { on, cross } = streetAt(this.streets, f.x, f.z), key = `${on}|${cross}`;
+      if (key !== this.streetKey) { this.streetKey = key; (this.street.firstChild as HTMLElement).textContent = on ?? ''; (this.street.lastChild as HTMLElement).textContent = cross ? `at ${cross}` : ''; this.street.classList.toggle('on', !!on); }
+    }
     const W = this.w, H = this.h, dpr = this.dpr, s = this.pxPerM, cx = W / 2, cy = H * 0.58;
     const k = (H / 2) / this.rangeM; // world m -> CSS px
     const cos = Math.cos(f.yaw), sin = Math.sin(f.yaw);
