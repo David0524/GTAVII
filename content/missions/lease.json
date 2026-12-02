@@ -54,14 +54,18 @@
       "targets": [
         {
           "character": "char.lonnie_gage"
+        },
+        {
+          "archetype": "npc.lonnie_crew",
+          "count": 2
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie's last try, at the shop door",
+      "text": "Lonnie's last try: him and two more",
       "weapons": [
         "item.straight_razor"
       ],
-      "note": "Cops among the targets are ordinary killable police (heat only)."
+      "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."
     },
     {
       "id": "o3",

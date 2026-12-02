@@ -27,8 +27,8 @@
     {
       "id": "o3",
       "type": "goto",
-      "text": "Scout the target car, W 32nd",
-      "to": "W 32nd St & 8th Ave",
+      "text": "Scout the target car, W 33rd",
+      "to": "W 33rd St & 8th Ave",
       "radius": 20
     },
     {

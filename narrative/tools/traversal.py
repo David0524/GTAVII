@@ -86,16 +86,16 @@ SIDE = {
      b("car_hood", "a stalled bus on 34th", "tv.w34_bus"),
      b("stoop", "up and over a stoop rail on W 35th", "tv.w35_stoop")],
    "catchDistanceM": 3, "finish": "tackle", "lawful": True},
- # Tar beach: a rooftop chase over the W 30s walk-ups.
+ # Tar beach: a rooftop chase over the W 35th-38th St walk-ups between 8th and 9th (W 32nd stops at 7th Ave: Penn Station).
  ("mission.side_tar_beach", "o3"): {
    "route": [
-     b("vault", "over the sunbather's folding chairs and tar-paper blankets", "tv.w32_tarbeach"),
-     b("roof_jump", "a plank laid across the gap to the next roof (it bounces)", "tv.w32_plank"),
-     b("ladder", "up the steel ladder of a water tank, to see where he went", "tv.w33_watertank"),
-     b("roof_jump", "a short gap to a lower roof with a pigeon coop (the birds explode upward)", "tv.w34_coop_gap"),
-     b("fire_escape", "down a fire escape to the W 35th St side", "tv.w35_fe"),
-     b("drop_ladder", "drop from the lowest platform; the ladder is rusted up", "tv.w35_fe_drop", "Hang-drop instead: a 2.5 m fall, a roll on landing.")],
-   "checkpointAfter": "tv.w33_watertank", "finish": "tackle", "lawful": True},
+     b("vault", "over the sunbather's folding chairs and tar-paper blankets", "tv.w35_tarbeach"),
+     b("roof_jump", "a plank laid across the gap to the next roof (it bounces)", "tv.w35_plank"),
+     b("ladder", "up the steel ladder of a water tank, to see where he went", "tv.w36_watertank"),
+     b("roof_jump", "a short gap to a lower roof with a pigeon coop (the birds explode upward)", "tv.w37_coop_gap"),
+     b("fire_escape", "down a fire escape to the W 38th St side", "tv.w38_fe"),
+     b("drop_ladder", "drop from the lowest platform; the ladder is rusted up", "tv.w38_fe_drop", "Hang-drop instead: a 2.5 m fall, a roll on landing.")],
+   "checkpointAfter": "tv.w36_watertank", "finish": "tackle", "lawful": True},
  # Skip board: the skip runs through a vacant lot.
  ("mission.side_skip_board", "o5"): {
    "preChase": True,

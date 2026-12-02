@@ -42,7 +42,7 @@ F = {
  "stuck_elevator": [("sign", "Office lobby elevators", "'ELEVATOR INSPECTED 1971' certificate in a frame, yellowed", "interiors", None)],
  "baby_cab": [("sign", "W 26th St", "'PENNINGTON GENERAL · EMERGENCY →' arrow sign two blocks out", "engine", None)],
  "monte": [("bark", "W 42nd St", None, "audio", "Don't play the cards, mister. The lady's never under the one you pick.")],
- "tar_beach": [("bark", "W 32nd St walk-up stoop", None, "audio", "Him and that radio. Every Sunday, the ballgame. I could throw it off the roof.")],
+ "tar_beach": [("bark", "W 35th St walk-up stoop", None, "audio", "Him and that radio. Every Sunday, the ballgame. I could throw it off the roof.")],
  "lost_tourists": [("prop", "Herald Square", "A dropped tourist map on the pavement, folded wrong", "engine", None)],
  "bryant_brawl": [("bark", "Bryant Park", None, "audio", "That bench is Morty's. Everybody knows it's Morty's.")],
  "runaway_rack": [("prop", "Sloped garment blocks", "A rack with a broken wheel lock, tied to a pole with string", "vehicles", None)],
