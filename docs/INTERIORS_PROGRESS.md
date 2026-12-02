@@ -343,3 +343,17 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
     - Penn South 7C: L / 7.
     - Madison 11A: L / 11.
   - Lead homes no longer need a 7–11-flight climb. Stress over all units: 0 failures.
+- **Hero: Hotel Arden** (`interior.arden_lobby` + child `interior.arden_back_stairs`, src/interiors/gen/heroes/arden.ts).
+  - Placement: 589 8th Ave (1927, 23 floors), facing W 39th. The resolver now honours "(door on W 39th)" and corner addresses with a ", NE corner" suffix.
+  - Lobby:
+    - Rita's lobby bar: counter, six stools, back bar of bottles under a mirror, TV on a shelf, register, red neon plus a sign art slot, green bar shades, Rita's slot, shop marker;
+    - the desk behind a wire window with key cubbies and the night clerk's slot;
+    - the porter's stool by the door (porter slot and wait marker);
+    - a payphone, and the hotel stair (upper floors locked).
+  - Service corridor behind the bar end:
+    - the back stairs up to a locked landing door;
+    - a hide spot under the stairs;
+    - the boiler room at grade: a riveted drum on brick piers, firebox glow, gauges, flue; a coal bin (hide); the bench with the club cash box (stash marker); Marcus's slot.
+    - The cellar was moved to grade because the engine's ground collider can't be cut for basements yet. If it can be cut later, the boiler room goes down a flight; that would be a new engine request.
+  - Evidence: docs/interiors/arden_v1.jpg.
+  - vs GTA V / VI / RDR2: RDR2 saloons give a front room, a staff route and a back room with a stash. The Arden matches that structure and is seamless from the street. It falls short on lighting (vertex-baked, until PBR) and on props: the bottles are blocks and the boiler a 16-sided tube.

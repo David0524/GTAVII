@@ -438,7 +438,7 @@ for (const h of heroContent) {
   // forms: "W 31st St, 7th–8th Aves, south side" | "W 27th St, 8th–9th Aves (Penn South, 7th floor)" (either side) |
   //        "Madison Ave & E 37th St (11th floor, doorman building)" (corner: the building fronting both)
   let m = /^(.+?),\s*(.+?)[–-](.+?)(?:,\s*(north|south|east|west) side|\s*\(|$)/i.exec(h.address);
-  const corner = /^([^,&(]+?)\s*&\s*([^,(]+?)\s*(?:\(|$)/.exec(h.address);
+  const corner = /^([^,&(]+?)\s*&\s*([^,(]+?)\s*(?:[,(]|$)/.exec(h.address);
   if (!m && corner) {
     const sa = streetNames.indexOf(normaliseStreet(corner[1].trim())), sb = streetNames.indexOf(normaliseStreet(corner[2].trim()));
     const flen = (b: BuildingIdx, s: number) => Math.max(0, ...b.frontage.filter((e) => e[4] === s).map((e) => Math.hypot(e[2] - e[0], e[3] - e[1])));
@@ -446,7 +446,11 @@ for (const h of heroContent) {
       .sort((p, q) => q.floors - p.floors || p.year - q.year);
     if (!cand.length) { heroLog.push(`${h.id}: no corner building at "${h.address}" (${sa}, ${sb})`); continue; }
     // reuse the face-placement path below on the corner building's longer face along the first-named street
-    m = [h.address, corner[1].trim(), '', '', ''] as unknown as RegExpExecArray;
+    // "(door on W 39th)" / "(service door on …)" picks the face the hero's door is on; otherwise the first-named street
+    const doorOn = /door on ([^),]+)/i.exec(h.address)?.[1]?.trim();
+    const faceStreet = doorOn ? (/\bst\b|street/i.test(doorOn) ? doorOn : `${doorOn} St`) : corner[1].trim();
+    if (doorOn && !cand[0].frontage.some((e) => e[4] === streetNames.indexOf(normaliseStreet(faceStreet)))) heroLog.push(`${h.id}: corner building has no frontage on ${faceStreet}; using ${corner[1].trim()}`);
+    m = [h.address, cand[0].frontage.some((e) => e[4] === streetNames.indexOf(normaliseStreet(faceStreet))) ? faceStreet : corner[1].trim(), '', '', ''] as unknown as RegExpExecArray;
     (h as { _corner?: BuildingIdx })._corner = cand[0];
   }
   if (!m) { heroLog.push(`${h.id}: unsupported address form "${h.address}"`); continue; }
