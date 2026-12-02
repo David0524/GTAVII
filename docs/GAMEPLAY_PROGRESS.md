@@ -819,7 +819,7 @@ Every purchase (shop item, clothing piece, luxury good) emits `notice {kind: 're
 - A product keeps its model name: a maker's brand swaps only the maker inside it, so originals such as Hartwell keep their names.
 - Originals (`similarity: null`) are not warned.
 
-Luxury seller ids fold counters into their store: Ludwick Opticians' watch and camera counters become `shop.lux.ludwick_opticians`, and Kallis's jewellery case becomes `shop.lux.kallis_fur_salon`. A good may carry an explicit `sellerId`. Three prose sellers still need one from narrative: the cobbler on W 37th St, Rivkin Buttons & Trims, and Krause Hardware's order desk.
+Luxury seller ids fold counters into their store: Ludwick Opticians' watch and camera counters become `shop.lux.ludwick_opticians`, and Kallis's jewellery case becomes `shop.lux.kallis_fur_salon`. A good may carry an explicit `sellerId`. Narrative 433c97d set it for the last three, so all 12 luxury sellers now resolve to a brand (the cobbler is Tomasic Custom Shoes).
 
 ## Feel benches: melee, cover, vehicle theft (2026-12-02)
 
