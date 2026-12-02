@@ -175,7 +175,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     void south;
     const S = 1 as const, g = groundY(delroy);
     const mid: XZ = [(delroy.at[0] + teddy.at[0]) / 2, (delroy.at[1] + teddy.at[1]) / 2];
-    const hands: V3 = [r2(mid[0]), r2(g + 1.02), r2(mid[1])];
+    // the insert: Delroy's hand tapping out the routes in the air, 0.45 m off his shoulder line toward Teddy (mid-way was past reach)
+    const hands: V3 = [r2(delroy.at[0] - 0.45), r2(g + 1.08), r2(delroy.at[1] + 0.12)];
     const d = (extra: Record<string, unknown> = {}) => actor(delroy, teddy, 'Idle_Talking_Loop', 'teddy', extra);
     const t = (extra: Record<string, unknown> = {}) => actor(teddy, delroy, 'idle_relaxed', 'delroy', extra);
     return {
@@ -198,7 +199,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s6: { camera: { keys: shot('close', delroy, teddy, S, 85, 4.9) }, actors: { delroy: d({ expr: [{ t: 0, name: 'brow_furrow', w: 0.4, blend: 0.3 }] }), teddy: t() } },
         // insert: the keys drop into Teddy's palm
         s7: { camera: { keys: [{ t: 0, pos: [r2(hands[0] + 0.15), r2(hands[1] + 0.32), r2(hands[2] + 0.62)], look: hands, lensMm: 100, focusM: 0.7, fStop: 2.8 }, { t: 1.5, pos: [r2(hands[0] + 0.15), r2(hands[1] + 0.3), r2(hands[2] + 0.6)], look: [hands[0], r2(hands[1] - 0.05), hands[2]], lensMm: 100, focusM: 0.68, fStop: 2.8 }] },
-          actors: { delroy: d({ ik: [{ t: 0, chain: 'hand_r', at: hands, blend: 0 }, { t: 0.7, chain: 'hand_r', at: null, blend: 0.4 }] }), teddy: t({ ik: [{ t: 0, chain: 'hand_l', at: [hands[0], r2(hands[1] - 0.08), hands[2]], blend: 0.2 }] }) } },
+          actors: { delroy: d({ ik: [{ t: 0, chain: 'hand_r', at: hands, blend: 0 }, { t: 2.1, chain: 'hand_r', at: null, blend: 0.3 }] }), teddy: t() } },
         // Delroy walks off toward Eighth (west, down 32nd); Teddy to the driver's door; hands back to play
         s8: { camera: { toGameplay: true, keys: [{ t: 0, pos: [-621.5, r2(g + 1.65), -736], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }, { t: 4, pos: [-621.5, r2(g + 1.65), -736], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }] },
           actors: { delroy: { keys: [{ t: 0, x: kerb[0], z: kerb[1], heading: r2(facing(kerb, [kerb[0], kerb[1] - 10])) }, { t: 1.2, x: r2(kerb[0] - 1.6), z: r2(kerb[1] - 3), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }, { t: 4, x: r2(kerb[0] - 5), z: r2(kerb[1] - 7), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] },
