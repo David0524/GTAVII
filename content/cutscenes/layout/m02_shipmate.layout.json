@@ -3,6 +3,7 @@
  "format": "t74-cutscene-layout",
  "version": 1,
  "_about": "Layout layer for content/cutscenes/m02_shipmate.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.",
+ "interior": "interior.corwin_lobby",
  "anchor": {
   "x": -271.7,
   "z": -677.4
@@ -357,6 +358,18 @@
         -675.1
        ],
        "blend": 0.3
+      },
+      {
+       "t": 5.4,
+       "chain": "hand_l",
+       "at": null,
+       "blend": 0.5
+      },
+      {
+       "t": 5.4,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0.5
       }
      ]
     }

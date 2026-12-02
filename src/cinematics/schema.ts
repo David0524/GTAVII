@@ -58,6 +58,9 @@ export interface Cutscene {
   mission?: string; before?: string; time?: string; date?: string; weather?: string; logline?: string;
   skippable?: boolean;
   anchor?: { x: number; z: number };
+  /** The interior the scene plays in (interiors' id, e.g. interior.corwin_lobby): built before the first frame and kept
+   *  streaming around the camera while the scene runs, wherever the player stands. */
+  interior?: string;
   /** Narrative's pre-broken subtitles per dialogue ref: ≤2 lines of ≤42 chars, broken at natural phrase boundaries. */
   subtitles?: Record<string, string[]>;
   shootingNote?: string;
@@ -149,7 +152,7 @@ export interface ShotLayout {
 }
 export interface CutsceneLayout {
   id: string; format: 't74-cutscene-layout'; version: 1;
-  anchor?: Cutscene['anchor']; cast?: Cutscene['cast'];
+  anchor?: Cutscene['anchor']; cast?: Cutscene['cast']; interior?: string;
   shots: Record<string, ShotLayout>;
   [k: string]: unknown;
 }
@@ -160,6 +163,7 @@ export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | un
   const scene = structuredClone(script);
   if (!layout) return { scene, orphans: [] };
   if (layout.anchor) scene.anchor = layout.anchor;
+  if (layout.interior) scene.interior = layout.interior;
   if (layout.cast) scene.cast = layout.cast;
   const ids = new Set(scene.shots.map((s) => s.id));
   for (const s of scene.shots) {
@@ -178,7 +182,7 @@ export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | un
 /** The inverse, for the tool's Export: only the layout layer of an edited scene (the script is narrative's). */
 export function extractLayout(scene: Cutscene, script: Cutscene): CutsceneLayout {
   const byId = new Map(script.shots.map((s) => [s.id, s]));
-  const out: CutsceneLayout = { id: scene.id, format: 't74-cutscene-layout', version: 1, anchor: scene.anchor, cast: scene.cast, shots: {} };
+  const out: CutsceneLayout = { id: scene.id, format: 't74-cutscene-layout', version: 1, anchor: scene.anchor, cast: scene.cast, ...(scene.interior ? { interior: scene.interior } : {}), shots: {} };
   for (const s of scene.shots) {
     const src = byId.get(s.id), L: ShotLayout = {};
     if (!src || src.durationSec !== s.durationSec) L.durationSec = s.durationSec;

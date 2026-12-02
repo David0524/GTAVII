@@ -511,6 +511,7 @@ async function main() {
   };
   const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = 'onfoot'; };
   let cineActors: ReturnType<typeof charactersActors> | null = null;
+  let cineInterior = false; // a cutscene that names its interior streams interiors around its camera
   const host: UiHost = {
     input, saves, streets, baseUrl: import.meta.env.BASE_URL, heroes: world.manifest.heroes,
     player: () => { const p = mode === 'onfoot' ? body.object.position : camera.position; return { x: p.x, z: p.z, yaw: mode === 'onfoot' ? orbit.yaw : fly.yaw, heading: mode === 'onfoot' ? player.heading : fly.yaw, speed: driving?.car ? driving.car.v.speed : mode === 'onfoot' ? Math.hypot(player.vel.x, player.vel.z) : 0, inVehicle: !!driving?.driving, lead: party.activeId }; },
@@ -582,6 +583,7 @@ async function main() {
     },
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
+    cutsceneInterior: async (id) => { cineInterior = !!id; if (id && interiors) await interiors.ensure(id); },
     cameraRay: (o, d, max) => physics.world.castRay(new RAPIER.Ray({ x: o[0], y: o[1], z: o[2] }, { x: d[0], y: d[1], z: d[2] }), max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(G.PLAYER, G.WORLD))?.timeOfImpact ?? null,
     // cutscenes play the real cast through UI's adapter once the characters factory is up (capsule stand-ins before)
     get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: (x, z) => heightAt(x, z) + SIDEWALK_H })) : undefined; },
@@ -834,8 +836,8 @@ async function main() {
     }
     if (interiors && (playing || ui.state === 'title' || ui.state === 'cutscene')) {
       // a cutscene builds the interiors around its camera (a scene inside the Corwin plays wherever the player stands)
-      // only when the camera is inside a building (an interior scene): outdoors that would build interiors in view
-      const camIn = ui.state === 'cutscene' && !!interiors.inside(camera.position.x, camera.position.y, camera.position.z);
+      // only for a scene that names its interior (the layout's `interior`): outdoors that would build interiors in view
+      const camIn = ui.state === 'cutscene' && cineInterior;
       const f = mode === 'onfoot' && !camIn ? player.pos : camera.position;
       interiors.update(dt, f, worldClock, camera);
       interiors.colliders(physics.world);
