@@ -273,3 +273,66 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - Also adopted the engine's mod-wrap of world position, replaced the sin hash with a sin-free hash12 (stable at Manhattan coordinates), and made the chrome reflection world-space with a floor-bounce level.
   - The gallery gained `?woff=x,z` (world-scale offset), `?unit=<id>` and `?streetDoors=1` to reproduce game conditions.
   - Earlier boards (grades v1–v3, walk-ins) carry this artefact on chrome and vinyl.
+- **Corwin rooms at SRO proportions.** On deep floors the front rooms now stop 3.8 m behind the facade (2.9 × 3.8 m: window, bed, footlocker, shelf), reached from the corridor door by a 1 m private passage (`passage_<label>` cell with portals). The probe shows rooms 9F, 1104, 1112 and BATH at 2.9 × 3.8 m. The bathroom has a porcelain ceiling globe plus a mirror sconce, and now reads as bright white tile. Toilets have oval wooden seat rings with the lid raised. Evidence: docs/interiors/corwin_bath_v2.jpg, docs/interiors/corwin_rooms_split_v1.jpg.
+  - Critique:
+    - The 6.7 m private passages are long and bare. Better: give the inner zone to a second "inside room" (cheaper, no window, period-true), with the passage as its vestibule.
+    - Teddy's room is still dark.
+    - The CC0 chair is over-lit (the interim lighting seam).
+- More gap builds:
+  - schoolhouse globe light: brass canopy, stem, fitter, and a lofted opal sphere (every `globeLight`);
+  - 1960s console TV: bevelled walnut cabinet on splayed legs, a domed CRT in a rounded bezel, speaker cloth, knobs (every `consoleTV`);
+  - window air conditioner: bevelled enamel case half outside, louvred grille, knobs, drip stain (tenement apartments and Teddy's room).
+- Teddy's 9F: the AC with its towel now sits in the room's real window (dressing gets the window span). Letter-labelled rooms prefer the back (airshaft) side when one exists; floor 9 has none, so 9F looks onto the street. The brief says airshaft, so that's flagged for narrative. Evidence: docs/interiors/corwin_teddy_9F_v2.png.
+- Poly Haven props in hero rooms: held at the one test chair until the PBR foundation lands. With the interim lights the models read as pasted-in (much brighter than the baked rooms), so placing more now would make the hero rooms look worse.
+- The Grand Central concourse build spec is added to docs/interiors/GRAND_CENTRAL_PLAN.md: cells, content list, markers and slots, practicals, phone budget, steps.
+- **Hero: Midtown Central station house** (`interior.station_house_desk`, src/interiors/gen/heroes/precinct.ts). Placed at 232 W 31st St, a 1920 seven-storey building, 12 × 21.8 m.
+  - Placement: the resolver now handles "7th–8th Aves" addresses and a `lowrise` preference (floors nearest 4, built before 1935, frontage at least as wide as the hero, depth at least 18 m).
+  - Rooms:
+    - public room: terrazzo floor; the sergeant's raised desk on a platform behind a brass rail, with the log and a green lamp; benches; the WANTED board (art slot); payphone; Kearney's desk slot;
+    - corridor, with the locked squad-room stair door;
+    - booking room: fingerprint stand, height chart (art slot), mugshot camera on a tripod, booking desk; two barred holding cells with steel benches and toilets (spawn and wait markers);
+    - muster room: lectern, rows of chairs, roll-call board;
+    - property clerk's wire cage: counter, shelving, a `deposit_box` marker, an evidence stash.
+  - Evidence: docs/interiors/precinct_v1.jpg.
+  - Critique:
+    - The muster room is narrow (2.9 m) and the property room long (12.8 m): rebalance the back-room widths by the lot width.
+    - The desk front is a flat dark slab; it needs panel mouldings.
+    - The reference pass for precinct interiors is still running; judge against it when it lands.
+
+## Reference pass 3 (heroes: precinct, hospital, co-op, luxury apartment)
+29 entries (catalog 255 → 284); contact sheets in references/contact/pass3_*.jpg.
+- precinct 6: mostly 1950s NYWTS press photos of arrests (people-led; useful only for tiled and plaster walls, cell bars with a strap rail, a cell-block corridor). No desk, booking gear or property cage was found, so precinct_v1 keeps its period-grammar build.
+- hospital 9: curved nurses' station, ward ceiling curtain tracks, tile wards, 1961 NYC iron-bed wards, corridors.
+- coop_apartment 4: two are modest 1956 NYC compact flats; the 1970 dining nook with plants is a designer interior, not modest.
+- luxury_apartment 10: panelled living room with grand piano, library, doorman lobbies (Essex House penthouse noted as a hotel).
+- Rights: five NYWTS items read "No known copyright restriction" (LoC's NYWTS staff-photographer statement), not "No known restrictions". They are kept as internal references only; nothing ships. Press photos of identifiable people are reference-only, never textures.
+- Gaps: sewing machines in homes, ER triage desk, gurneys, waiting benches, a property cage.
+- **Heroes: lead homes** (src/interiors/gen/heroes/homes.ts, shared `genHomeTower`):
+  - Shared plan: building lobby, fire stair open at the home's floor, corridor, then a one-bedroom flat fitted to the footprint (living room and bedroom on the facade with real bay windows; foyer, kitchenette and bath along the corridor).
+  - Resolver: now takes corner addresses ("Madison Ave & E 37th St"), and set-back towers with no street frontage (the tallest building between the avenues within 70 m of the street, entered from its longest wall).
+  - **Delphine**, Penn South: 345 8th Ave, 1960, 22 floors. Apartment 7C, grade kept.
+    - Co-op lobby: terrazzo, glazed tile, notices board, bench, globes, mailboxes, elevator.
+    - Flat: parquet. Sofa, rug and dinette; the sewing machine under the rust cover she made; the pressing iron on a shelf like a trophy; union card and mother's photo (art slots); the green notebook (decoy stash).
+    - Plants everywhere; bedroom with wardrobe and bed markers; string over the bath for the act 2 prints.
+  - **Nick**, Madison & E 37th: 1925, 16 floors. Apartment 11A, grade pristine.
+    - Marble and panelled lobby with the doorman's desk and Cas Wojcik's slot, mirror, chandelier.
+    - Flat: panelled living room with the grand piano (lofted case, three legs, bench), Eleni's reading chair, sofa, rug, chandelier, three photo art slots.
+    - Bedroom desk with the bills drawer (burglary marker) and the velvet case (Delacroix stash marker); dead geraniums at the balcony.
+  - Evidence: docs/interiors/homes_delphine_nick_v1.jpg.
+  - Critique:
+    - Nick's flat is too small for "grand", limited by a 7.3 m frontage. Spread it across two bays or a corner.
+    - The back strip rooms are deep (bath 2.2 × 5.3 m): split it with a closet.
+    - The rug medallions read as targets.
+    - The elevator is a prop until engine request 5; reaching floors 7 and 11 means climbing the stairs.
+- Nick re-placed (oversight): corner lots now need at least 15 m of frontage on the first-named street, so 11A moved to 220 Madison Ave (1941, 15 floors, 16 m frontage). The `grand` plan variant gives a 15.5 m flat, 3.2 m ceilings, a gallery-width entrance hall (4.6 m), and a 9 × 4.6 m living room with every facade bay as a tall window. Evidence: docs/interiors/varelas_grand_living_v2.png. Critique: the back strip is now a very large kitchen (8.5 × 8.8 m). Next pass: split it into a dining room plus a kitchen.
+- **Hero: Pennington General ER** (`interior.pennington_er`, src/interiors/gen/heroes/hospital.ts).
+  - Placement: a local hero entry until narrative lists it in content/interiors.json. It sits at 407 W 25th St (1962, 19 floors), 14 × 14 m. The resolver now excludes buildings that already hold a hero and can filter by land use; minimum frontage and depth now apply to every placement.
+  - Rooms:
+    - waiting room: tile dado, green paint, rows of chrome-and-vinyl seats, a TV on a bracket, triage window and desk, cashier window (register marker), payphone, and the respawn spawn ("You're out…");
+    - glazed double swing doors into the corridor, with a curved nurses' station;
+    - treatment bays: curtains on ceiling tracks (gathered panels), gurneys on casters, IV poles, bed markers, a hide spot;
+    - trauma room behind a half-glazed partition: big surgical lamp, gurney, instrument trolley, locked drug cabinet stash.
+  - Evidence: docs/interiors/pennington_er_v1.jpg.
+  - Critique:
+    - From the waiting room you see straight into the bays (the triage glass and the open swing doors in the gallery). Real ERs screen this; add a solid lower wall and frosted glass.
+    - There is no ambulance bay on the street side yet.
