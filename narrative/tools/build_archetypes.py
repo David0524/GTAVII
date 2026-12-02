@@ -63,6 +63,8 @@ a("npc.gc_commuter", "walker", ["#2F4F4F", "#F5F5DC", "#696969"], "Suits, briefc
   s(("07:00", "10:00", "Grand Central, Main Concourse", "commute"), ("16:30", "19:30", "Grand Central, Main Concourse", "commute")), 0.9, 0.2, "barks.grand_central")
 a("npc.cart_vendor", "vendor", ["#FFFFFF", "#8B0000", "#2F4F4F"], "White apron over shirtsleeves, paper cap or flat cap, a money belt, forearms like hams. Adults only.", ["vendor_cart", "tongs", "change dispenser"],
   s(("09:00", "22:00", "Hotspot corners, park edges, subway mouths (see content/vendors.json)", "work")), 0.5, 0.2, "barks.vendor_calls")
+a("npc.first_ad", "worker", ["#2F4F4F", "#F5DEB3", "#8B0000"], "Kettle & Crane's first assistant director: windbreaker, headset round the neck, bullhorn, a clipboard of shot lists. Adult.", ["bullhorn", "clipboard"],
+  s(("21:00", "05:00", "9th Ave & W 41st St night shoot (side.night_rate_stunts)", "work")), 0.05, 0.6, "barks.stunt_ad")
 a("npc.shopper", "walker", ["#FF6347", "#FFFACD", "#4682B4"], "Summer dresses, shopping bags, sun hats, tourists' cameras.", ["shopping bags"],
   s(("10:00", "19:00", "Herald Square, 34th St", "errand")), 0.7, 0.05, "barks.shopper")
 a("npc.holiday_stroller", "walker", ["#FF0000", "#FFFFFF", "#0000CD"], "Holiday casual: short sleeves, sunglasses.", ["paper flag", "ice-cream cone"],
