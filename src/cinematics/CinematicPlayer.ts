@@ -19,6 +19,7 @@ import { Timeline } from './Timeline';
 import type { Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
 import { kindOf } from './grammar';
+import { subtitleCard } from './subtitles';
 import { settings } from '../settings/Settings';
 import { esc } from '../ui/util';
 
@@ -297,7 +298,10 @@ export class CinematicPlayer {
     (this.fx.querySelector('.cine-fade') as HTMLElement).style.opacity = fade.toFixed(3);
     // subtitles
     const line = tl.lineAt(this.t);
-    const key = line ? `${line.t0}` : '';
+    // a line over 84 chars is pre-broken into two cards (narrative, 2026-12-02): lines 1-2 then 3-4, timed by character share
+    const pre = line ? this.scene?.subtitles?.[line.ref] : undefined;
+    const card = line && pre ? subtitleCard(pre, (this.t - line.t0) / Math.max(0.01, line.t1 - line.t0)) : null;
+    const key = line ? `${line.t0}|${card?.index ?? 0}` : '';
     if (key !== this.lastLine) {
       this.lastLine = key;
       const sub = this.fx.querySelector('.cine-sub') as HTMLElement;
@@ -306,8 +310,7 @@ export class CinematicPlayer {
         const leadCol = this.host.party().find((l) => l.short.toLowerCase() === line.speaker.toLowerCase())?.colour;
         const who = settings.get('subtitleSpeakerNames') && line.speaker ? `<span class="who"${settings.get('subtitleSpeakerColours') && leadCol ? ` style="color:${leadCol}"` : ''}>${esc(line.speaker)}</span>` : '';
         // narrative's pre-broken lines (cutscene.subtitles, ≤42 chars, natural breaks) win over the browser's wrapping
-        const pre = this.scene?.subtitles?.[line.ref];
-        sub.innerHTML = `${who}${pre?.length ? pre.map(esc).join('<br>') : esc(line.text)}`; sub.dataset.bg = settings.get('subtitleBackground'); sub.style.opacity = '1';
+        sub.innerHTML = `${who}${card ? card.lines.map(esc).join('<br>') : esc(line.text)}`; sub.dataset.bg = settings.get('subtitleBackground'); sub.style.opacity = '1';
       } else sub.style.opacity = '0';
     }
   }
@@ -356,3 +359,4 @@ export class CinematicPlayer {
 let heightFn: ((x: number, z: number) => number) | null = null;
 import('../shared/terrain').then((m) => { heightFn = (x, z) => m.heightAt(x, z) + m.CURB_HEIGHT; }).catch(() => {});
 function groundY(x: number, z: number) { return heightFn ? heightFn(x, z) : 0; }
+
