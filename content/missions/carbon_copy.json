@@ -86,7 +86,8 @@
       "type": "enter_interior",
       "text": "Into Lisle's office, 11th floor",
       "marker": "interior.lisle_office",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "avoidSpottedM": 8
     },
     {
       "id": "o8",

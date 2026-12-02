@@ -1,0 +1,126 @@
+"""Pacing pass from Gameplay's mission-design audit (claude/gameplay-74 db7e9d7, docs/gameplay_mission_audit.md), 2 Dec 2026.
+Applied last in conventions.apply. Five parts:
+  1. Mid-objective checkpoints on long, failable objectives: `midCheckpoint: {atProgress, at}`. atProgress is the fraction
+     of the objective done (route distance for follow/escort/deliver/chase; targets down or time survived for combat);
+     `at` names the place for the restore point. Skipped where a traversal `checkpointAfterMarker` already exists.
+  2. More objective-start checkpoints (added to `checkpoints`).
+  3. Fail-state gaps: losable chases (`loseDistanceM` + target_lost), the five_am race outcome, spotted rules.
+  4. Variety: one brawl per act traded for a race or getaway (Act 1 adds a race; its brawls are tutorials).
+  5. Curve: a generous tail on contact_sheet (#5), the early spike.
+Every change is additive and keyed by mission and objective id. Remove the import in conventions.py to revert."""
+
+MID = {  # (mission, objective): (atProgress, where)
+ ("lunch_counter", "o5"): (0.5, "Fifth Ave & W 35th St"),
+ ("cold_storage", "o3"): (0.5, "W 34th St & 9th Ave (half way to 39th & Ninth)"),
+ ("surcharge", "o2"): (0.5, "W 36th St & 7th Ave"), ("surcharge", "o3"): (0.5, "W 35th St & 7th Ave"),
+ ("surcharge", "o4"): (0.5, "W 32nd St & 7th Ave"),
+ ("five_am", "o2c"): (0.5, "W 28th St & 7th Ave"),
+ ("margin_call", "o4b"): (0.5, "the tail drops back once; restore with them 100 m behind"),
+ ("partners_meeting", "o5b"): (0.5, "the tail drops back once; restore with them 100 m behind"),
+ ("brownout", "o7"): (0.5, "W 33rd St & 9th Ave"),
+ ("the_march", "o2"): (0.5, "Broadway & W 32nd St"),
+ ("tax_day", "o4"): (0.5, "W 42nd St & 8th Ave"), ("tax_day", "o6"): (0.5, "8th Ave & W 40th St"),
+ ("independence_day", "o6"): (0.5, "8th Ave & W 38th St"),
+ ("fire_watch", "o8"): (0.5, "W 31st St & 7th Ave"),
+ ("contact_sheet", "o3"): (0.5, "Fifth Ave & W 34th St"), ("contact_sheet", "o6"): (0.5, "W 33rd St & 6th Ave"),
+ ("contact_sheet", "o8"): (0.5, "W 33rd St & 7th Ave"),
+ ("shoebox", "o9"): (0.5, "W 26th St & 7th Ave"),
+ ("hack", "o6b"): (0.5, "8th Ave & W 38th St"),
+ ("the_club", "o2"): (0.5, "8th Ave & W 36th St"),
+ ("flip", "o5b"): (0.5, "half of Villalba's drivers down"),
+ ("the_ledger", "o2b"): (0.5, "half of Wurtz's men down"),
+}
+
+CHECKPOINTS = {"surcharge": ["o4"], "contact_sheet": ["o4", "o7"], "independence_day": ["o6", "o9"], "tax_day": ["o6"],
+               "cold_storage": ["o3"], "fire_watch": ["o5", "o8", "o8c"]}
+
+LOSABLE = {  # chases you can now fail by letting the quarry get away (catch chases) or by being caught (shake-a-tail)
+ ("hack", "o6b"): {"loseDistanceM": 120, "loseNote": "He vanishes into the 42nd St crowd. Retry from the mid-checkpoint."},
+ ("margin_call", "o4b"): {"shake": True, "breakDistanceM": 120, "caughtDistanceM": 6,
+    "loseNote": "Shake-a-tail: success at 120 m out of sight. Fail ('caught') if they box you in (6 m, car stopped 3 s)."},
+ ("partners_meeting", "o5b"): {"shake": True, "breakDistanceM": 120, "caughtDistanceM": 6,
+    "loseNote": "Shake-a-tail: success at 120 m out of sight. Fail ('caught') if the green sedan boxes you in."},
+}
+
+SPOTTED = {  # objectives where being seen counts (missions with a `spotted` fail)
+ ("contact_sheet", "o3"): 10, ("contact_sheet", "o6"): 10, ("contact_sheet", "o7"): 15,
+ ("contact_prints", "o3"): 12, ("contact_prints", "o6"): 15,
+ ("carbon_copy", "o7"): 8,
+}
+
+
+def _o(m, oid):
+    return next((o for o in m["objectives"] if o["id"] == oid), None)
+
+
+def _fail(m, t, note=None):
+    if not any(f["type"] == t for f in m["fail"]):
+        m["fail"].insert(0, dict({"type": t}, **({"note": note} if note else {})))
+
+
+def apply_one(m):
+    k = m["id"].split(".", 1)[1]
+    for (mk, oid), (p, at) in MID.items():
+        o = _o(m, oid) if mk == k else None
+        if o and not o.get("checkpointAfterMarker"):
+            o["midCheckpoint"] = {"atProgress": p, "at": at}
+    if k in CHECKPOINTS:
+        ids = [o["id"] for o in m["objectives"]]
+        m["checkpoints"] = sorted(set(m["checkpoints"]) | {c for c in CHECKPOINTS[k] if c in ids}, key=ids.index)
+    for (mk, oid), spec in LOSABLE.items():
+        o = _o(m, oid) if mk == k else None
+        if not o: continue
+        if spec.get("shake"):
+            o.update(invert=True, breakDistanceM=spec["breakDistanceM"], caughtDistanceM=spec["caughtDistanceM"], loseNote=spec["loseNote"])
+            o.pop("catchDistanceM", None)
+            _fail(m, "caught", "Boxed in by the tail. Retry from the mid-checkpoint.")
+        else:
+            o.update(loseDistanceM=spec["loseDistanceM"], loseNote=spec["loseNote"])
+            _fail(m, "target_lost")
+    for (mk, oid), d in SPOTTED.items():
+        o = _o(m, oid) if mk == k else None
+        if o: o.setdefault("avoidSpottedM", d)
+    if k == "independence_day":
+        o = _o(m, "o6")
+        o["onSpotted"] = {"graceSpots": 1, "first": "Teddy half-turns; Delphine ducks into a doorway (a warning, the meter resets).",
+                          "second": "spotted fail: Teddy sees her. Retry from the mid-checkpoint."}
+        _fail(m, "spotted")
+    if k == "five_am":
+        o = _o(m, "o2c")
+        o["race"]["onLose"] = {"setFlags": ["flag.five_am_race_lost"],
+            "note": "No fail. The Carriers' truck gets there first and takes Moretti's envelope; Teddy has to take it back (o2d)."}
+        if not _o(m, "o2d"):
+            i = m["objectives"].index(o)
+            m["objectives"].insert(i + 1, {"id": "o2d", "type": "combat", "mode": "melee", "if": "flag.five_am_race_lost",
+                "targets": [{"archetype": "npc.carrier_muscle", "count": 2}], "nonLethalAllowed": True,
+                "text": "Take Moretti's envelope back", "weapons": ["item.tire_iron"],
+                "note": "Only if the race was lost (the brawl five_am's note promised). Cops among the targets are ordinary killable police (heat only)."})
+    if k == "hack":
+        o = _o(m, "o4")
+        if o["type"] == "goto":
+            o.update(type="chase", target="npc.cab_driver", vehicleAllowed=True, text="Beat a rival cab to Herald Square",
+                     race={"to": o.get("to", "W 34th St & 6th Ave"), "rival": "a Checkmate cab after the same fare",
+                           "onLose": {"note": "No fail. The rival takes the fare; Delroy laughs; no tip on this leg."}},
+                     note="Act 1 variety (audit): the first race, in Delroy's cab. No timer; the rival rubber-bands.")
+    if k == "tax_day":
+        m["objectives"] = [o for o in m["objectives"] if o["id"] != "o4b"]
+        m["checkpoints"] = [c for c in m["checkpoints"] if c != "o4b"]
+        o = _o(m, "o6")
+        o.pop("requireNoHeat", None)
+        o["getaway"] = {"startHeat": 0, "pursuers": "Lonnie's crew in a two-tone Delacorte", "note":
+                        "Act 2 variety (audit): the arcade brawl is traded for a getaway with the club's money. Lose them, then the boiler room."}
+        o["text"] = "Getaway: the money to the Arden"
+    if k == "the_address":
+        o = _o(m, "o6b")
+        if o.get("type") == "combat":
+            o.clear()
+            o.update(id="o6b", type="goto", to="W 39th St & 8th Ave", radius=20, passenger="char.tina_mercado",
+                     vehicle="vehicle_role.cab", text="Getaway: Tina out in Delroy's cab",
+                     getaway={"startHeat": 1, "pursuers": "Lonnie's crew, on foot then in a car",
+                              "note": "Act 3 variety (audit): the crowd brawl is traded for a getaway. Delroy drives, Delphine fights off the door."})
+            if "vehicle_role.cab" not in m["vehicles"]: m["vehicles"].append("vehicle_role.cab")
+    if k == "contact_sheet":
+        o = _o(m, "o8")
+        o["breakDistanceM"] = min(o.get("breakDistanceM", 80), 60)
+        o["fallback"] = "goto with timeLimitSec 180"
+        o["note"] = (o.get("note", "") + " Curve (audit): the early spike gets a generous tail: 60 m to break, 180 s fallback.").strip()

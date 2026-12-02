@@ -69,7 +69,11 @@
       "type": "follow",
       "text": "Follow her to her car, Fifth Ave",
       "target": "char.ruth_calloway",
-      "keepWithinM": 60
+      "keepWithinM": 60,
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "Fifth Ave & W 35th St"
+      }
     },
     {
       "id": "o5b",

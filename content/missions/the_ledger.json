@@ -65,7 +65,11 @@
       "weapons": [
         "item.revolver_service"
       ],
-      "note": "Whatever Teddy chose, someone tries to take it on W 31st St. Plainclothes are ordinary killable police (heat only). Cops among the targets are ordinary killable police (heat only)."
+      "note": "Whatever Teddy chose, someone tries to take it on W 31st St. Plainclothes are ordinary killable police (heat only). Cops among the targets are ordinary killable police (heat only).",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "half of Wurtz's men down"
+      }
     },
     {
       "id": "o3a",

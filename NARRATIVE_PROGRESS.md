@@ -1030,3 +1030,11 @@ ChatGPT image prompts if necessary for signs, branding, etc".
   - brands.json now lists all 99 names, including the originals generated from businesses, shops, vendors, gun makers and luxury sellers. Each entry carries the gameplay `ids` it names.
   - New content/ui/loading.json (build_loading.py): 20 loading lines and 23 character tips; lead tips are gated with `afterMet`.
   - Pre-ship USPTO list: Mercy's, Komodo Color, Western Reunion, Choose Manhattan Bank.
+- **Pacing pass (2 Dec 2026, gameplay's mission audit db7e9d7)**, in narrative/tools/pacing.py, applied last in conventions:
+  - `midCheckpoint {atProgress, at}` on 23 long objectives, plus extra objective-start checkpoints.
+  - Losable chases: hack o6b gets `loseDistanceM` and target_lost. margin_call o4b and partners_meeting o5b are inverted shake-a-tails with breakDistanceM/caughtDistanceM and a `caught` fail.
+  - five_am: losing the race sets flag.five_am_race_lost, which gates a new o2d brawl. This is the brawl the mission's note promised.
+  - independence_day o6: `onSpotted`, with one grace spot, then a `spotted` fail.
+  - avoidSpottedM on contact_sheet o3/o6/o7, contact_prints o3/o6 and carbon_copy o7.
+  - Variety: Act 1 hack o4 becomes a cab race; Act 2 tax_day's arcade melee becomes a getaway with the club's money; Act 3 the_address o6b's crowd melee becomes a getaway in Delroy's cab.
+  - Curve: contact_sheet o8 now has a generous tail (60 m break, 180 s fallback).
