@@ -1,0 +1,221 @@
+{
+  "id": "cut.m03_the_rules",
+  "mission": "mission.hack",
+  "before": "o1",
+  "time": "19:05",
+  "date": "1974-06-24",
+  "skippable": true,
+  "logline": "The Penn Station hack line. Delroy hands Teddy the keys and the whole city's traffic in five sentences.",
+  "shots": [
+    {
+      "id": "s1",
+      "type": "wide",
+      "lensMm": 28,
+      "move": "slow track along the cab line",
+      "framing": "Seventh Ave cab line at Penn: a row of yellow cabs, drivers smoking, the Garden's drum behind",
+      "blocking": "Delroy leaning on his cab, arms folded",
+      "beats": [
+        "Rush-hour din"
+      ],
+      "durationSec": 5,
+      "notes": "audio: horns; a dispatcher's whistle; a train announcement through the doors | lighting: low sun down 33rd St",
+      "cutOn": "beat"
+    },
+    {
+      "id": "s2",
+      "type": "medium",
+      "lensMm": 50,
+      "move": "static",
+      "framing": "Delroy, grin",
+      "blocking": "",
+      "beats": [
+        "l1"
+      ],
+      "durationSec": 5.2,
+      "dialogue": [
+        "dlg.m03_delroy#l1"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delroy_tate",
+          "face": "a big easy grin",
+          "eyes": "on Teddy, approving",
+          "body": "arms folded on the cab roof",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "close",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Teddy",
+      "blocking": "",
+      "beats": [
+        "l2"
+      ],
+      "durationSec": 3,
+      "dialogue": [
+        "dlg.m03_delroy#l2"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "the first real smile of the game",
+          "eyes": "on the cab",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Delroy dangling the keys between them",
+      "blocking": "He doesn't let go of the keys yet",
+      "beats": [
+        "l3"
+      ],
+      "durationSec": 5.8,
+      "dialogue": [
+        "dlg.m03_delroy#l3"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delroy_tate",
+          "face": "mock-stern",
+          "eyes": "on Teddy",
+          "body": "dangles the keys, doesn't let go",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "medium",
+      "lensMm": 40,
+      "move": "pan with his hand",
+      "framing": "Delroy pointing up and down the avenues as he names them",
+      "blocking": "Each rule gets a finger: up, down, 'does what it wants'",
+      "beats": [
+        "l4-l5: the one-way rules, the game's teaching beat"
+      ],
+      "durationSec": 10,
+      "dialogue": [
+        "dlg.m03_delroy#l4",
+        "dlg.m03_delroy#l5"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delroy_tate",
+          "face": "teaching; serious about it",
+          "eyes": "following his own pointing hand",
+          "body": "a finger per rule: up, down, 'does what it wants'",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "close",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Delroy, serious for one line",
+      "blocking": "",
+      "beats": [
+        "l6"
+      ],
+      "durationSec": 4.9,
+      "dialogue": [
+        "dlg.m03_delroy#l6"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delroy_tate",
+          "face": "deadly serious for one line",
+          "eyes": "straight at Teddy",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "type": "insert",
+      "lensMm": 100,
+      "move": "static",
+      "framing": "The keys dropping into Teddy's palm",
+      "blocking": "",
+      "beats": [
+        "Cut on the drop"
+      ],
+      "durationSec": 1.5,
+      "cutOn": "action"
+    },
+    {
+      "id": "s8",
+      "type": "wide",
+      "lensMm": 28,
+      "move": "static",
+      "framing": "Delroy walking off toward Eighth; Teddy getting into the cab",
+      "blocking": "",
+      "beats": [
+        "l7",
+        "Gameplay blend: the driver's seat"
+      ],
+      "durationSec": 4,
+      "dialogue": [
+        "dlg.m03_delroy#l7"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "warm",
+          "eyes": "after Delroy",
+          "body": "drops into the driver's seat",
+          "lipSync": "partial"
+        }
+      ]
+    }
+  ],
+  "subtitles": {
+    "dlg.m03_delroy#l1": [
+      "There he is. The man with no license",
+      "and all the streets in his head."
+    ],
+    "dlg.m03_delroy#l2": [
+      "License lapsed, Delroy.",
+      "The streets didn't."
+    ],
+    "dlg.m03_delroy#l3": [
+      "I got a date with a plate of ribs. Three",
+      "hours. You drive, you split the meter."
+    ],
+    "dlg.m03_delroy#l4": [
+      "Rules. Sixth goes up, Seventh comes down,",
+      "Broadway does what it wants."
+    ],
+    "dlg.m03_delroy#l5": [
+      "Twenty-Third, Thirty-Fourth, Forty-Second,",
+      "two-way. Everything else, read the arrows."
+    ],
+    "dlg.m03_delroy#l6": [
+      "Wrong way, the fare yells and the tip",
+      "dies. Right way, you're a genius."
+    ],
+    "dlg.m03_delroy#l7": [
+      "Go eat, Delroy.",
+      "I'll bring her back without a scratch."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
+}

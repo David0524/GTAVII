@@ -1,0 +1,235 @@
+{
+  "id": "cut.m02_shipmate",
+  "mission": "mission.night_desk",
+  "before": "o4",
+  "time": "22:30",
+  "date": "1974-06-22",
+  "skippable": true,
+  "logline": "Room 1112: an old sailor in an undershirt, a jammed window and a radio, asking who bought the boat.",
+  "shots": [
+    {
+      "id": "s1",
+      "type": "wide",
+      "lensMm": 24,
+      "move": "static",
+      "framing": "Room 1112 from the doorway: bed, a seaman's chest, postcards pinned round the mirror, the jammed window",
+      "blocking": "Hollis in his armchair, radio on his knee",
+      "beats": [
+        "The heat is visible: a damp shirt on the chair, the curtain dead still"
+      ],
+      "durationSec": 4,
+      "notes": "audio: radio ballgame, low; a fly | lighting: one lamp; street glow through the stuck window",
+      "cutOn": "beat"
+    },
+    {
+      "id": "s2",
+      "type": "medium",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Hollis waving Teddy in",
+      "blocking": "",
+      "beats": [
+        "l1"
+      ],
+      "durationSec": 3.6,
+      "dialogue": [
+        "dlg.m02_hollis#l1"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.walter_hollis",
+          "face": "delighted; a seaman's grin with two teeth missing",
+          "eyes": "on the door",
+          "body": "waves Teddy in with the radio hand",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "two-shot",
+      "lensMm": 35,
+      "move": "static",
+      "framing": "Teddy at the window, trying the sash; Hollis watching",
+      "blocking": "The sash doesn't move",
+      "beats": [
+        "l2-l3"
+      ],
+      "durationSec": 6,
+      "dialogue": [
+        "dlg.m02_hollis#l2",
+        "dlg.m02_hollis#l3"
+      ],
+      "cutOn": "action",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "effort, then giving up",
+          "eyes": "on the sash",
+          "body": "both hands on the window, it won't move",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.walter_hollis",
+          "face": "amused",
+          "eyes": "on Teddy's back",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "insert",
+      "lensMm": 100,
+      "move": "static",
+      "framing": "The postcards round the mirror: ports, years",
+      "blocking": "",
+      "beats": [
+        "Foreshadow: Hollis's Postcards side arc"
+      ],
+      "durationSec": 2.5,
+      "cutOn": "beat"
+    },
+    {
+      "id": "s5",
+      "type": "close",
+      "lensMm": 85,
+      "move": "slow push",
+      "framing": "Hollis, the joke gone out of his face",
+      "blocking": "",
+      "beats": [
+        "l4"
+      ],
+      "durationSec": 3,
+      "dialogue": [
+        "dlg.m02_hollis#l4"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.walter_hollis",
+          "face": "the joke goes out of his face",
+          "eyes": "on Teddy, for the first time steady",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "close",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Teddy",
+      "blocking": "",
+      "beats": [
+        "l5"
+      ],
+      "durationSec": 3,
+      "dialogue": [
+        "dlg.m02_hollis#l5"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "honest; he doesn't know either",
+          "eyes": "down",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "type": "medium close",
+      "lensMm": 50,
+      "move": "static",
+      "framing": "Hollis, chin up",
+      "blocking": "",
+      "beats": [
+        "l6"
+      ],
+      "durationSec": 4.9,
+      "dialogue": [
+        "dlg.m02_hollis#l6"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.walter_hollis",
+          "face": "chin up, proud and frightened",
+          "eyes": "on the stuck window",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "type": "two-shot",
+      "lensMm": 35,
+      "move": "static, long hold",
+      "framing": "Both men, the radio between them",
+      "blocking": "Teddy at the door",
+      "beats": [
+        "l7",
+        "Breath shot: Hollis turns the radio up a notch"
+      ],
+      "durationSec": 5,
+      "dialogue": [
+        "dlg.m02_hollis#l7"
+      ],
+      "notes": "film: hold 1.0 s after l7",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "a promise",
+          "eyes": "on Hollis",
+          "body": "hand on the door frame",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.walter_hollis",
+          "face": "-",
+          "eyes": "-",
+          "body": "turns the radio up a notch",
+          "lipSync": "none"
+        }
+      ]
+    }
+  ],
+  "subtitles": {
+    "dlg.m02_hollis#l1": [
+      "Shipmate! Close the door,",
+      "you're letting the heat in. Ha."
+    ],
+    "dlg.m02_hollis#l2": [
+      "Window still stuck, Mr. Hollis?"
+    ],
+    "dlg.m02_hollis#l3": [
+      "Fan's broke. Window's stuck.",
+      "Otherwise it's a palace."
+    ],
+    "dlg.m02_hollis#l4": [
+      "Odessa says somebody bought the boat.",
+      "That right?"
+    ],
+    "dlg.m02_hollis#l5": [
+      "Somebody bought it.",
+      "I don't know who's steering."
+    ],
+    "dlg.m02_hollis#l6": [
+      "Forty years at sea and I die in a hotel?",
+      "Not this hotel, shipmate."
+    ],
+    "dlg.m02_hollis#l7": [
+      "I'll bring a fan up from the basement.",
+      "Gus owes me."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
+}
