@@ -207,5 +207,62 @@
    "1974-plausible materials only"
   ],
   "priority": 2
+ },
+ {
+  "id": "int.corwin_main_power_sign",
+  "file": "int_corwin_main_power_sign.png",
+  "owner": "interiors",
+  "use": "Corwin machine room (floor 5), plate above the MAIN POWER panel; ingest to art/interiors/corwin_main_power_sign.png",
+  "aspect": "2:1",
+  "size": "1200×600",
+  "sizeFinal": true,
+  "prompt": "Create an enamelled steel warning plate, red top band, white field, black stencil capitals, chipped enamel at the screw holes and a smear of machine grease. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"MAIN POWER\", line 2 \"DANGER 600 V\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
+  "text": "MAIN POWER / DANGER 600 V",
+  "textPolicy": "exact",
+  "priority": 2,
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "fills the frame",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ]
+ },
+ {
+  "id": "int.corwin_floor_closed_notice",
+  "file": "int_corwin_floor_closed_notice.png",
+  "owner": "interiors",
+  "use": "Corwin floor 5 condemned rear hall, notice pasted on the hall door; ingest to art/interiors/corwin_floor_closed_notice.png",
+  "aspect": "3:4",
+  "size": "900×1200",
+  "sizeFinal": true,
+  "prompt": "Create a printed municipal paper notice pasted to a door, yellowed, water-stained at the bottom, one corner torn, heavy black condensed capitals, a thin printed border, a blank signature line. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No city seal. EXACT TEXT: line 1 \"FLOOR CLOSED\", line 2 \"BY ORDER OF THE\", line 3 \"BUILDING DEPT.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+  "text": "FLOOR CLOSED / BY ORDER OF THE / BUILDING DEPT.",
+  "textPolicy": "exact",
+  "priority": 2,
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "fills the frame",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ]
+ },
+ {
+  "id": "int.corwin_gus_calendar",
+  "file": "int_corwin_gus_calendar.png",
+  "owner": "interiors",
+  "use": "Gus Wilkie's switch room in the Corwin basement, wall calendar by the cot, open to July 1974 (M19 is 29 July); ingest to art/interiors/corwin_gus_calendar.png",
+  "aspect": "2:3",
+  "size": "800×1200",
+  "sizeFinal": true,
+  "prompt": "Create a cheap hardware-store wall calendar hanging from a nail, top half a faded photo of a fishing boat at a pier, bottom half the month grid for July 1974 (Monday 1 July; 31 days), days up to 28 crossed off in pencil, a pencil ring around 29, coffee ring on the paper. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No advertiser name. Only text: the word \"JULY\", \"1974\", the weekday initials and the day numbers 1 to 31. Aspect ratio 2:3.",
+  "text": "JULY / 1974 / S M T W T F S / 1–31",
+  "textPolicy": "exact",
+  "priority": 3,
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "fills the frame",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ]
  }
 ]
