@@ -220,10 +220,16 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const useContext = async (want) => {
     for (let i = 0; i < 6; i++) {
       const c = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
-      if (c && (!want || want.test(c))) { await tap('f'); await sleep(900); return c; }
+      if (c && (!want || want.test(c))) {
+        // GTA V on PC (engine 519a3b18): E interacts, F is the car key; older builds had one F 'use' key
+        await tap('e'); await sleep(900);
+        const still = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
+        if (still === c) { await tap('f'); await sleep(900); return `${c} (E did nothing; F did)`; }
+        return c;
+      }
       await sleep(600);
     }
-    await tap('e'); await sleep(600); return null;
+    return null;
   };
   const fight = async (seconds) => { // face the nearest hostile and swing / fire
     const until = Date.now() + seconds * 1000;
@@ -307,9 +313,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       case 'enter_vehicle': {
         const car = await ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; let best = null, bd = 80; for (const c of g?.cars?.cars?.values?.() ?? []) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { bd = d; best = [c.x, c.z]; } } return best; });
         if (car) { const r = await goTo(car, 3, 120, o.id); notes = `to the car (${r.ok ? 'reached' : 'short'})`; }
-        await tap('f'); await sleep(2500);
-        ok = await ev(() => !!window.__T74.driving?.driving); notes += ok ? '; in the car' : '; F did not get him in';
-        if (!ok) { await tap('e'); await sleep(2000); ok = await ev(() => !!window.__T74.driving?.driving); if (ok) notes += ' (E did)'; }
+        await tap('f'); await sleep(2500); // F: the car key (GTA V on PC)
+        ok = await ev(() => !!window.__T74.driving?.driving); notes += ok ? '; in the car (F)' : '; F did not get him in';
         break;
       }
       case 'combat': { ok = await fight(150); notes = ok ? 'hostiles down' : 'fight timed out'; break; }
