@@ -78,7 +78,13 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
       a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id);
     },
     despawn(id) { const a = live.get(id); if (!a) return; a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id); },
-    joint(id) { const a = live.get(id); if (!a) return null; const p = a.ch.object.position; return [p.x, p.y + 1.62, p.z]; },
+    // the real bone when the body has it (cast-sheet builds aren't all 1.8 m, and seated heads sit lower), else a standing eye
+    joint(id, name = 'Head') {
+      const a = live.get(id); if (!a) return null;
+      const jw = (a.ch as unknown as { jointWorld?: (n: string, o?: THREE.Vector3) => THREE.Vector3 }).jointWorld;
+      if (jw) { try { const q = jw.call(a.ch, name, v); if (Number.isFinite(q.y)) return [q.x, q.y, q.z]; } catch { /* no such bone */ } }
+      const p = a.ch.object.position; return [p.x, p.y + 1.62, p.z];
+    },
     update(dt) { for (const a of live.values()) a.ch.update(dt); },
     /** Debug (capture rig): where each cast body is and whether it has anything to draw. */
     list() { return [...live.entries()].map(([id, a]) => { let meshes = 0; a.ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; }); const p = a.ch.object.position; const ch = a.ch as unknown as { yaw?: number }; return { id, cast: a.cast, at: [p.x, p.y, p.z].map((v) => +v.toFixed(2)), rotY: +a.ch.object.rotation.y.toFixed(2), yaw: ch.yaw !== undefined ? +ch.yaw.toFixed(2) : null, visible: a.ch.object.visible, inScene: !!a.ch.object.parent, meshes, full: a.full }; }); },

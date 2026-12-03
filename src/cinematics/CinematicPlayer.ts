@@ -242,10 +242,31 @@ export class CinematicPlayer {
     cam.position.set(look[0] + d[0] * keep, look[1] + d[1] * keep, look[2] + d[2] * keep);
   }
 
+  /**
+   * Closer shots are blocked at a nominal eye line; bodies differ (cast-sheet heights, seated heads, a talking clip's dropped
+   * chin). For close / MCU / choice / OTS, the camera and its look point ride vertically onto the real head of the actor
+   * nearest the look point (the subject), so the eyes land where the grammar put them. At most 0.6 m either way.
+   */
+  private aimAtHead(pose: { pos: V3; look: V3 }, kind: string | null) {
+    if (!kind || !['close', 'mcu', 'choice', 'ots'].includes(kind)) return;
+    const A = this.host.actors; if (!A?.joint || !this.tl) return;
+    let best: [number, number, number] | null = null, bd = 0.7;
+    for (const id of this.tl.actorIds) {
+      const h = A.joint(id, 'Head'); if (!h) continue;
+      const d = Math.hypot(h[0] - pose.look[0], h[2] - pose.look[2]);
+      if (d < bd) { bd = d; best = h; }
+    }
+    if (!best) return;
+    const delta = best[1] + 0.02 - (pose.look[1] + 0.06); // the grammar aims 6 cm under the eyes; the head joint sits ~2 cm under them
+    if (Math.abs(delta) < 0.02 || Math.abs(delta) > 0.6) return;
+    pose.pos = [pose.pos[0], pose.pos[1] + delta, pose.pos[2]]; pose.look = [pose.look[0], pose.look[1] + delta, pose.look[2]];
+  }
+
   /** Pose the camera, actors and film layer for the current time. */
   private apply(dt: number) {
     const tl = this.tl!, si = tl.shotIndexAt(this.t), shot = tl.shots[si];
     const pose = tl.camera(this.t, this.gameplayPose()); this.pose = pose;
+    this.aimAtHead(pose, kindOf(shot.type));
     const cam = this.cam;
     if (cam) {
       cam.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
