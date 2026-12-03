@@ -270,6 +270,10 @@ for pr, names in PRONOUNS.items():
     for n in names:
         assert f"npc.{n}" in _ids, n
         next(x for x in A if x["id"] == f"npc.{n}")["pronouns"] = pr
+# Window spawn (engine 3258fab0: World.windowsNear(x, z, r) -> [x, y, z, yaw, id, floor], fed to sim.setWindowSource).
+next(x for x in A if x["id"] == "npc.window_neighbor")["placement"] = {
+    "kind": "window", "source": "windowsNear", "floors": [2, 5], "radius": 25, "pick": "nearest facing the event",
+    "pose": "lean on the sill, upper body out", "despawn": "window closes after the last line"}
 for x in A:
     (OUT / f"{x['id'].split('.', 1)[1]}.json").write_text(json.dumps(x, ensure_ascii=False, indent=2) + "\n")
 print(len(A), "archetypes")

@@ -164,7 +164,7 @@ DLG = {
 ARCH = [
  ("npc.bike_snatcher", "Bag snatcher (20s) on a stolen delivery bicycle: windbreaker, sneakers, a basket on the front."),
  ("npc.passerby_witness", "A passer-by (adult) who shouts at whoever looks guilty."),
- ("npc.window_neighbor", "A neighbour (adult, 50s) leaning out of a tenement window in an undershirt or a housecoat."),
+ ("npc.window_neighbor", "A neighbor (adult, 50s) leaning out of a tenement window in an undershirt or a housecoat."),
  ("npc.mugger", "Mugger (adult, 20s–30s): denim jacket, a knit cap, a straight razor kept low."),
  ("npc.mug_victim", "A middle-aged man in a summer suit, briefcase held like a shield."),
  ("npc.stoop_husband", "Frank (40s): sleeveless undershirt, the Daily Ticker folded to the lottery numbers."),
