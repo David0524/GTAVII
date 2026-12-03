@@ -233,3 +233,8 @@ engine branch. Format: `## From <team>: N. Title` with what, why and the fallbac
   - `setWeather('rain')` with no intensity is a downpour, as before.
   - Without a listener for `lightning`, there's thunder with no flash.
   - Without `hydrant` calls, only the scheduled summer hydrants run.
+
+## From audio: 22. Sound-source props: the tin bird
+- **What:** when the interiors prop marker "one tin bird still chirping (sound source)" is placed (the clothing-shop window on E 31st St, unit b379u1, the tin_birds stranger's tell), call `const stop = audio.tinBird('prop.tin_bird', windowPosition)`. When the tin_birds stranger is done and the window empties, call `stop()`.
+- **Why:** narrative wants the wind-up chirp every 3–6 s, quiet, audible within about 6 m. props-check measures this: in its band, 8 dB over the 3 a.m. street at 6 m, under it by 15 m. Audio has no prop positions of its own.
+- **Fallback:** without the call the window is silent, and the stranger still works.

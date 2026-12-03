@@ -60,6 +60,15 @@ for (const f of castFiles) for (const c of castLists(f)) {
   const pron = they > 0 ? 'they' : he > she * 2 && he >= 2 ? 'he' : she > he * 2 && she >= 2 ? 'she' : null;
   cast.set(c.id, { age: c.age, pron });
 }
+// NPC archetypes (content/npc_archetypes/*.json, speakers npc.<name>): age from the description ("(71)", "(adult, 50s)"),
+// pronouns only when the description's own are unambiguous (one or more of one kind, none of the other).
+if (existsSync(join(CONTENT, 'npc_archetypes'))) for (const f of readdirSync(join(CONTENT, 'npc_archetypes')).filter((x) => x.endsWith('.json'))) {
+  const a = JSON.parse(readFileSync(join(CONTENT, 'npc_archetypes', f), 'utf8')); if (!a.id || cast.has(a.id)) continue;
+  const text = [a.wardrobe, a.note, a.description].filter((v) => typeof v === 'string').join(' ');
+  const m = text.match(/\((\d{2})\)/) ?? text.match(/\b(\d)0s\b/); const age = m ? (m[1].length === 2 ? +m[1] : +m[1] * 10 + 5) : undefined;
+  const t = text.toLowerCase(), he = (t.match(/\b(he|him|his|himself)\b/g) ?? []).length, she = (t.match(/\b(she|her|hers|herself)\b/g) ?? []).length;
+  cast.set(a.id, { age, pron: he > 0 && she === 0 ? 'he' : she > 0 && he === 0 ? 'she' : null });
+}
 const overrides: Record<string, Partial<VoiceCast>> = existsSync('tools/audio/casting.json') ? JSON.parse(readFileSync('tools/audio/casting.json', 'utf8')).speakers ?? {} : {};
 // Aliases (casting.json): one person under two speaker ids (a shop keeper who is also a side-quest character) speaks
 // with one voice.
@@ -97,6 +106,22 @@ if (existsSync(join(CONTENT, 'shops.json'))) for (const sh of JSON.parse(readFil
   const pron = /\b(Mrs|Miss|Ms)\.?\s/.test(k) ? 'she' : /\bMr\.?\s/.test(k) ? 'he' : null; if (pron && !cast.has(spk)) cast.set(spk, { pron });
   add(spk, undefined, sh.greeting, `${sh.id}/greeting`);
 }
+// Side-quest and random-event specs (content/side/*.json): [speaker, text] pairs under any `lines` (keyed), `overheard`
+// or `barks` (lists), keyed `<file>/<path>`.
+if (existsSync(join(CONTENT, 'side'))) for (const f of readdirSync(join(CONTENT, 'side')).filter((x) => x.endsWith('.json'))) {
+  const walk = (o: any, path: string): void => {
+    if (Array.isArray(o)) { o.forEach((v, i) => walk(v, `${path}[${i}]`)); return; } if (!o || typeof o !== 'object') return;
+    for (const [k, v] of Object.entries(o)) {
+      const pair = (x: any, ref: string) => { if (Array.isArray(x) && x.length >= 2 && typeof x[0] === 'string' && typeof x[1] === 'string' && /^(npc|char)\./.test(x[0])) add(x[0], undefined, x[1], ref); };
+      if (k === 'lines' && v && typeof v === 'object' && !Array.isArray(v)) for (const [kk, x] of Object.entries(v)) pair(x, `side/${f}${path}.${kk}`);
+      else if ((k === 'overheard' || k === 'barks') && Array.isArray(v)) v.forEach((x, i) => pair(x, `side/${f}${path}.${k}[${i}]`));
+      else walk(v, `${path}.${k}`);
+    }
+  };
+  walk(JSON.parse(readFileSync(join(CONTENT, 'side', f), 'utf8')), '');
+}
+// Hollis's postcards (voice-over in his voice, warm: an old cook remembering).
+{ const pf = join(CONTENT, 'collectibles', 'hollis_postcards.json'); if (existsSync(pf)) for (const c of JSON.parse(readFileSync(pf, 'utf8')).spots ?? []) if (c.line && c.speaker) add(c.speaker, 'warm', c.line, c.id); }
 // Police dispatch fragments (src/audio/dialogue/dispatchText.ts): Central in two registers, the radio cars in one.
 {
   const streets = existsSync('public/data/streets.json') ? [...new Set((JSON.parse(readFileSync('public/data/streets.json', 'utf8')) as { n: string }[]).map((x) => x.n))] : [];

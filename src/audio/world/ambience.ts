@@ -416,6 +416,18 @@ export class Ambience {
   train() { const [, , lz] = this.env.vm.listener.position; const x = (this.env.map.x('8th Avenue') ?? -880) - 840; /* ~11th Ave */ this.env.oneShot('train.distant', { category: 'siren', gain: 6, at: [x, 6, lz + this.rng2.range(-400, 400)], wet: 2, occlude: false }); /* over the roofs, not through a kilometre of buildings */ this.stats.events.trainHeard = (this.stats.events.trainHeard ?? 0) + 1; }
   /** Tests: every bed's gain right now (transition smoothness across the day). */
   bedGains(): Record<string, number> { return Object.fromEntries(Object.entries(this.beds).map(([k, b]) => [k, b.v?.gain ?? 0])); }
+  /** Small chirping props (narrative's tin bird in a shop window): each chirps every 3-6 s, irregularly, quietly. */
+  private props = new Map<string, { at: Vec3; next: number }>();
+  tinBird(id: string, at: Vec3): () => void { this.props.set(id, { at, next: this.env.ctx.currentTime + this.rng2.range(0.5, 2) }); return () => { this.props.delete(id); }; }
+  private updateProps() {
+    const env = this.env, now = env.ctx.currentTime, [lx, , lz] = env.vm.listener.position;
+    for (const p of this.props.values()) {
+      if (now < p.next) continue; p.next = now + this.rng2.range(3, 6);
+      if (Math.hypot(p.at[0] - lx, p.at[2] - lz) > 25) continue; // nobody hears it from across the street
+      // Tiny source: the level puts it under the street beyond ~6 m (tools/audio/props-check.ts measures it).
+      env.oneShot('tin.bird', { category: 'footstep', gain: 0.12, at: p.at, rate: this.rng2.range(0.97, 1.03), priority: 4 }); this.stats.events.tinBird = (this.stats.events.tinBird ?? 0) + 1;
+    }
+  }
   /** Tests turn the scheduled storm off so only their own strikes play. */
   autoThunder = true;
   /** Last strike (tests): when, the delay to the thunder, the canyon echo delays. */
@@ -498,6 +510,7 @@ export class Ambience {
     this.setParam('rain', 'puddle', 1); this.setParam('rain', 'pavement', 1.2); this.setParam('rain', 'metal', 0.3 + 1.2 * m.avenue * t.near);
     this.setParam('rain', 'canvas', this.canvas * 1.5); this.setParam('rain', 'leaves', m.park * 2); this.setParam('rain', 'drips', this.dripLevel * (0.4 + 0.6 * m.enclosure)); this.setParam('rain', 'gain', 1);
     }
+    this.updateProps();
     if (env.live) this.events(dt);
     this.lap("events", tp);
   }

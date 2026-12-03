@@ -295,6 +295,9 @@ export class AudioSystem {
   private interior: { kind: string | null; blend: number; volume?: number } = { kind: null, blend: 0 };
   private roomTone: RoomTone | null = null;
 
+  /** Narrative's wind-up tin bird in a shop window (the tin_birds stranger's tell): chirps every 3-6 s, audible within
+   *  ~6 m, until the returned function is called (the stranger done, the window empty). */
+  tinBird(id: string, at: Vec3): () => void { return this.ambience ? this.ambience.tinBird(id, at) : () => {}; }
   /** Open (or shut) a fire hydrant at x, z: a high-pressure jet slapping the street until shut. */
   hydrant(x: number, z: number, open = true) { this.ambience?.hydrant(x, z, open); }
   /** A lightning strike `distance` m away: 'lightning' fires now, the thunder (with canyon echoes) after distance / 343 s. */

@@ -404,6 +404,12 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   'pigeon.flutter': { variants: 4, dur: 1.4, bake: (s, sr) => { const r = new Rng(s), o = len(1.4, sr), bp = new Biquad(); let t = 0.02, rate = r.range(10, 13), a = 1;
     while (t < 1.25) { const n0 = Math.round(t * sr), n1 = Math.min(o.length, n0 + Math.round(0.03 * sr)); bp.set('bp', r.range(900, 2400), 1.2, sr); for (let i = n0; i < n1; i++) { const u = (i - n0) / (n1 - n0); o[i] += bp.run(r.bi()) * a * Math.sin(Math.PI * u) ** 2; } t += 1 / rate; rate *= 0.94; a *= 0.93; }
     return fadeOut(normalize(o, 0.6), sr); } },
+  /** A wind-up tin bird: the spring's gear ratchet ticking, then a tiny bellows whistle chirping two or three notes. */
+  'tin.bird': { variants: 4, dur: 0.9, bake: (s, sr) => { const r = new Rng(s), o = len(0.9, sr); let t = 0.01;
+    for (let k = 0; k < 5 + (r.next() * 4 | 0); k++) { modal(o, sr, r, t, [[r.range(3800, 4600), 0.002, 0.25], [r.range(7000, 8200), 0.0015, 0.12]], 0.0002); t += r.range(0.022, 0.032); }
+    const lp = new OnePole(5000, sr); let ph = 0; const n = 2 + (r.next() * 2 | 0); t += 0.04;
+    for (let k = 0; k < n; k++) { const d = r.range(0.07, 0.12), f0 = r.range(2600, 3400), f1 = f0 * r.range(1.05, 1.25); for (let i = Math.round(t * sr); i < Math.min(o.length, Math.round((t + d) * sr)); i++) { const u = Math.max(0, (i / sr - t) / d), f = f0 + (f1 - f0) * u; ph += 2 * Math.PI * f / sr; o[i] += Math.max(0, Math.sin(Math.PI * u)) * (Math.sin(ph) * 0.6 + lp.lp(r.bi()) * 0.25); } t += d + r.range(0.02, 0.05); }
+    return fadeOut(normalize(o, 0.6), sr); } },
   'bird.pigeon': { dur: 1.3, bake: (s, sr) => {
     const r = new Rng(s), o = len(1.3, sr); let ph = 0; const f0 = r.range(330, 420); const lp = new OnePole(900, sr);
     for (let i = 0; i < o.length; i++) { const t = i / sr; const seg = t < 0.35 ? Math.sin(Math.PI * t / 0.35) : t > 0.45 ? Math.sin(Math.PI * clamp((t - 0.45) / 0.8, 0, 1)) : 0; ph += f0 * (t < 0.35 ? 1 + 0.2 * t : 1.08 - 0.1 * (t - 0.45)) / sr; o[i] = lp.lp(Math.sin(TAU * ph) + 0.4 * Math.sin(2 * TAU * ph) + r.bi() * 0.25) * seg * (1 + 0.5 * Math.sin(TAU * 28 * t)); }
