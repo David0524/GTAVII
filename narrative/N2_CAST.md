@@ -229,6 +229,23 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 | Ricky Vail | informs for | Lt. Dennis Wurtz | -2 |  |
 | Gordon Whitlock | creditor of | Nikos “Nick” Varelas | +0 |  |
 | Gordon Whitlock | listens to | Stavros Kallis | +1 |  |
+| Albertine Cho | widow of | Harold Cho | +3 |  |
+| Albertine Cho | regular of | Lou Ferraro | +1 |  |
+| Albertine Cho | regular of | Myrna Pelletier | +1 |  |
+| Harold Cho | husband of | Albertine Cho | +3 |  |
+| Det. Lt. Joe Mulvaney (the film's hero) | scene partner | Harold Cho | +1 |  |
+| Lou Ferraro | works for | Myrna Pelletier | +2 |  |
+| Lou Ferraro | knows | Albertine Cho | +1 |  |
+| Myrna Pelletier | employs | Lou Ferraro | +2 |  |
+| Obadiah Vane | knows | Teodoro “Teddy” Arce | +1 |  |
+| Ramón “RIZO 147” Ortiz | knows | Nikos “Nick” Varelas | +1 |  |
+| Marty Glass | buys from | Teodoro “Teddy” Arce | +1 |  |
+| János Tibor | hires | Teodoro “Teddy” Arce | +1 |  |
+| Augustus “Gus” Kitt | hires | Teodoro “Teddy” Arce | +1 |  |
+| Ezekiel “Zeke” Moss | mentors | Tina Mercado | +2 |  |
+| Otto Krause | employs | Teodoro “Teddy” Arce | +1 |  |
+| Ignatz “The Commodore” Hallisey | knows | Nikos “Nick” Varelas | +1 |  |
+| Walter Feeney | knows | Nikos “Nick” Varelas | +1 |  |
 
 ## Leads (playable)
 

@@ -50,7 +50,8 @@ CAST = [
      ["Lady on Thirty-Fourth locked out. Dead husband's place. Be gentle.", "You want a key made or a door opened? Opening's extra.", "Fans in stock. Sold out by noon. Every day."],
      "Brown shop coat, a pencil, a ring of key blanks on his belt"),
 ]
-(C / "cast_side.json").write_text(json.dumps({"_note": "Recurring side-quest givers (N4b). Service-tier sheets. Names checked only for famous namesakes.", "characters": CAST}, ensure_ascii=False, indent=2) + "\n")
+import build_cast_side  # noqa: E402  (full sheets live in content/cast/side.json; drop them here so no id is defined twice)
+(C / "cast_side.json").write_text(json.dumps({"_note": "Recurring side-quest givers (N4b). Service-tier sheets. Names checked only for famous namesakes. Givers with full sheets are in content/cast/side.json (build_cast_side.py).", "characters": [c for c in CAST if c["id"] not in build_cast_side.PROMOTED]}, ensure_ascii=False, indent=2) + "\n")
 
 S = {}
 def s(sid, ctx, *lines):
