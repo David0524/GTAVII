@@ -623,3 +623,8 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
 - **Merged** gameplay 7142b3db (named time scales) and UI 72a0a5e4 (readout and weapon wheel).
 - **The weapon wheel now slows the world.** Probe: host.setTimeScale(0.25) gives g.timeScale() 0.25, and setTimeScale(1) restores 1.
 - 182/182 tests pass, the build is clean, and the smoke run has no errors.
+
+## 2026-12-03 — M32 s6c check (UI's request)
+- **The thing at (−5.5, −24.5) is the cutscene's own "sedan" prop.** It was rendering as Bancroft variant 0, which is harvest gold and read as a cab at dusk.
+  - Fix: a plain `sedan` prop with no variant now takes the model's darkest paint (Bancroft v13, maroon). Shot: docs/shots/m32-s6c-dark-sedan.jpg.
+- **Still open, in UI's layout data:** Delphine's mark (−4.4, −22.6) is inside the sedan's rear, so she shows through the trunk. Reported to UI with a clear mark.

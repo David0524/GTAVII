@@ -63,6 +63,8 @@ import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
+import { MODEL_BY_ID } from './vehicles/models';
+import { variantOf } from './vehicles/assets';
 import { createVehicleFactory, renderThumbnailBlob, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar } from './vehicles';
 
 /**
@@ -838,6 +840,13 @@ async function main() {
   // `state: 'flat'` passes through to vehicles' static car as `flat` once vehicles add it. Other kinds wait for interiors.
   type CineProp = { kind: string; model?: string; at: [number, number] | { x: number; z: number }; heading?: number; state?: string; variant?: number };
   const cineProps: { dispose(): void }[] = [];
+  /** the darkest-painted of a model's first 64 variants (Bancroft: v13, maroon 0x4a1f22), for a cutscene's plain "sedan" */
+  const darkVariant = (id: string) => {
+    const spec = MODEL_BY_ID.get(id); if (!spec) return undefined;
+    let best: number | undefined, bl = 1e9;
+    for (let v = 0; v < 64; v++) { const c = variantOf(spec, v).paint; const l = 0.2126 * ((c >> 16) & 255) + 0.7152 * ((c >> 8) & 255) + 0.0722 * (c & 255); if (l < bl) { bl = l; best = v; } }
+    return best;
+  };
   const CINE_MODEL: Record<string, string> = { vehicle: 'bancroft', sedan: 'bancroft', car: 'bancroft', truck: 'walkin', delivery_truck: 'walkin', van: 'walkin', taxi: 'bancroft_cab', police: 'bancroft_patrol' };
   Object.assign(host, {
     /** UI's world-anchored prompt (label, alt verb, worldPos), on every device */
@@ -873,7 +882,10 @@ async function main() {
         const [x, z] = Array.isArray(p.at) ? p.at : [p.at.x, p.at.z];
         const model = p.model ?? CINE_MODEL[p.kind] ?? p.kind;
         try {
-          const c = createStaticCar(scene, model, { x, y: heightAt(x, z), z, yaw: p.heading ?? 0 }, { onGround: true, quality: quality.name, variant: p.variant, ...(p.state === 'flat' ? { flat: [0, 1] } : {}) } as never);
+          // a cutscene's plain "sedan" is the dark car the boards call for (M32 s6c: "a dark sedan pulls up"), not
+          // whatever variant 0 paints (Bancroft's is harvest gold, read as a cab at dusk)
+          const variant = p.variant ?? (p.kind === 'sedan' ? darkVariant(model) : undefined);
+          const c = createStaticCar(scene, model, { x, y: heightAt(x, z), z, yaw: p.heading ?? 0 }, { onGround: true, quality: quality.name, variant, ...(p.state === 'flat' ? { flat: [0, 1] } : {}) } as never);
           cineProps.push(c as unknown as { dispose(): void });
         } catch (e) { console.warn('[cinema] prop not supported yet', p.kind, (e as Error).message); }
       }
