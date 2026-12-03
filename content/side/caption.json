@@ -1,0 +1,96 @@
+{
+  "id": "mission.side_caption",
+  "kind": "side",
+  "title": "Caption Wanted",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The cartoonist at the bar",
+      "script": "dlg.enc_caption_1"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "Listen in at Times Square",
+      "to": "W 43rd St & Broadway",
+      "radius": 25,
+      "overheard": [
+        [
+          "npc.holiday_stroller",
+          "We're not lost, Harold. We're downtown. This is downtown."
+        ],
+        [
+          "npc.evening_commuter",
+          "Forty dollars a month for a room. It's cheaper than Jersey."
+        ]
+      ]
+    },
+    {
+      "id": "o3",
+      "type": "goto",
+      "text": "Listen at the 42nd St bus stop",
+      "to": "W 42nd St & 6th Ave",
+      "radius": 20,
+      "overheard": [
+        [
+          "npc.shopper",
+          "Ask him. He's from here. Excuse me, are you from here?"
+        ],
+        [
+          "npc.evening_commuter",
+          "Nobody's from here. Everybody's from somewhere else."
+        ]
+      ]
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Pick the caption",
+      "script": "dlg.enc_caption_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$15; the cartoon runs in the Ticker's Sunday magazine",
+    "money": 15,
+    "payNote": "Small stranger (density pass): $15; the cartoon runs in the Ticker's Sunday magazine"
+  },
+  "where": "A hotel bar off W 44th St; Times Square; 6th Ave at 42nd",
+  "systems": [
+    "overheard lines",
+    "choice"
+  ],
+  "mobile": "Overheard lines play when you are close; subtitles carry them.",
+  "rank": 78,
+  "slice": false,
+  "durationMin": 4,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.cartoonist"
+  ],
+  "density": {
+    "fills": "W 42nd–44th St, 6th Ave to 5th",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 43rd St & 6th Ave"
+  }
+}

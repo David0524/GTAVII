@@ -322,6 +322,17 @@ def main():
             if cp not in oids: E(f"{sw}: checkpoint {cp} not an objective")
         if not sp.get("mobile"): E(f"{sw}: missing mobile note")
 
+    # collectibles (Hollis's postcards, density pass)
+    hp = C / "collectibles" / "hollis_postcards.json"
+    if hp.exists():
+        hpd = jl(hp)
+        ids = {s["id"] for s in hpd["spots"]}
+        for s_ in hpd["spots"]:
+            loc_ok(s_["id"], s_["at"])
+            if len(s_["line"]) > 90: E(f"{s_['id']}: line > 90 chars")
+        for r in hpd.get("readerCardReveals", []):
+            if r not in ids: E(f"collectibles: readerCardReveals {r} unknown")
+
     # flags: documented but never set by written content -> info only
     set_somewhere = set()
     def walk(x):

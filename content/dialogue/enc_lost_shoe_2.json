@@ -1,0 +1,12 @@
+{
+  "id": "dlg.enc_lost_shoe_2",
+  "context": "The seventh-floor showroom door, buyers' voices inside.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fit_model",
+      "emotion": "breathless",
+      "text": "You're a saint. A sweaty saint. Ten dollars, and they never saw me barefoot."
+    }
+  ]
+}

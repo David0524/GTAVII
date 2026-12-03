@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_ghost_sign_1",
+  "context": "W 25th St & 6th Ave, night. An old sign painter on a rope stage against a faded brick ad.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sign_painter",
+      "emotion": "fond",
+      "text": "Nineteen twenty-eight I painted this wall. Thom's Shoe Polish. It's fading on me."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sign_painter",
+      "emotion": "conspiratorial",
+      "text": "No permit. Just love. Watch the corner. Radio car comes, you whistle."
+    }
+  ]
+}

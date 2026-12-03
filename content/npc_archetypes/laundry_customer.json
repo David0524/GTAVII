@@ -1,0 +1,25 @@
+{
+  "id": "npc.laundry_customer",
+  "behaviour": "walker",
+  "palette": [
+    "#696969",
+    "#F5F5DC"
+  ],
+  "wardrobe": "Walt (40s): big, gentle, a bag of somebody else's sequins.",
+  "props": [],
+  "schedule": [
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Scripted: its stranger encounter only",
+      "activity": "scripted"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.0
+  },
+  "barks": null,
+  "scripted": true,
+  "note": "Small stranger (narrative/tools/build_strangers.py)."
+}

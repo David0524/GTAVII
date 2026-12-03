@@ -69,6 +69,8 @@ P = {
  "water_tank_radio": (0, 15, 0, "A place, not money."),
  "weather_prophet": (50, 15, 0, "Pays for the barometer, and then some."),
 }
+import build_strangers as _bs  # small strangers (density pass)
+P.update(_bs.PAY)
 n = 0
 for f in sorted(SIDE.glob("*.json")):
     if f.name == "side_content.json": continue

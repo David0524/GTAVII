@@ -1,0 +1,76 @@
+{
+  "id": "mission.side_runaway_cab",
+  "kind": "side",
+  "title": "Nobody at the Wheel",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "enter_vehicle",
+      "text": "Jump in the rolling cab",
+      "vehicle": "vehicle_role.cab",
+      "barks": [
+        [
+          "npc.cab_mechanic",
+          "Stop that cab! There's nobody in it!"
+        ]
+      ],
+      "note": "An empty fleet cab rolls out of the garage and down W 32nd St at a jog, toward 10th Ave traffic."
+    },
+    {
+      "id": "o2",
+      "type": "deliver",
+      "text": "Drive it back into the garage",
+      "to": "W 32nd St & 10th Ave",
+      "radius": 8
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "The night mechanic",
+      "script": "dlg.enc_runaway_cab_1"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$10",
+    "money": 10,
+    "payNote": "Small stranger (density pass): $10"
+  },
+  "where": "A fleet cab garage, W 32nd St near 10th Ave",
+  "systems": [
+    "vehicles",
+    "traffic"
+  ],
+  "mobile": "The cab rolls slower than a sprint and stops itself at the curb if you miss it.",
+  "rank": 81,
+  "slice": false,
+  "durationMin": 2,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.cab_mechanic"
+  ],
+  "density": {
+    "fills": "10th Ave 31st–34th (west edge)",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 32nd St & 10th Ave"
+  }
+}

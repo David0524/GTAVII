@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Side-content density on the block grid (oversight milestone, 3 Dec 2026).
+
+Question: from any block in the playable core, is there something to find within a two-minute walk?
+(GTA V strangers / random events, RDR2 strangers and points of interest.)
+
+Model (approximate Manhattan metres; engine owns the real geometry):
+- streets 80 m apart (20 blocks a mile); avenues measured from 9th Ave going east;
+- Broadway is a diagonal, interpolated from Times Sq (43rd, by 7th) to Herald Sq (34th, 6th) to the Flatiron (23rd, 5th);
+- two-minute walk = 200 m on the street grid (Manhattan distance, 1.65 m/s, the default on-foot pace in GTA V and RDR2).
+
+"Finds" (primary): side-piece starts, encounter trigger volumes (incl. alsoAt), activity starts, small encounters in
+content/side/encounters.json, Hollis postcard spots. Secondary (counted, not enough on its own): foreshadow props, landmarks.
+Prints the grid; `--md` also writes narrative/DENSITY.md. `--check` exits 1 if any cell is a gap."""
+import json, re, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+C = ROOT / "content"
+J = lambda p: json.load(open(C / p))
+
+AVE = {"10th": -280, "9th": 0, "8th": 280, "7th": 560, "6th": 840, "5th": 1100, "madison": 1230, "park": 1360, "lexington": 1490}
+WORD = {"tenth": "10th", "ninth": "9th", "eighth": "8th", "seventh": "7th", "sixth": "6th", "fifth": "5th", "americas": "6th"}
+WALK = 200   # two minutes at 1.65 m/s (GTA V / RDR2 default on-foot pace); Manhattan distance
+STREETS = range(22, 44)                       # south edge mid 21st-22nd, north edge mid 43rd-44th
+AVE_ORDER = ["9th", "8th", "7th", "6th", "5th", "madison"]
+XCOLS = [("9th-10th", -140)] + [(f"{a}-{b}", (AVE[a] + AVE[b]) / 2) for a, b in zip(AVE_ORDER, AVE_ORDER[1:])] + [("Mad-Park", 1295)]
+
+
+def broadway_x(st):
+    pts = [(23, 1100), (34, 840), (43, 600)]
+    st = max(23, min(43, st))
+    for (s0, x0), (s1, x1) in zip(pts, pts[1:]):
+        if s0 <= st <= s1:
+            return x0 + (x1 - x0) * (st - s0) / (s1 - s0)
+
+
+def parse(s):
+    """Return (x, y) for an address-ish string, or None."""
+    if not s or not isinstance(s, str):
+        return None
+    t = s.replace("–", "-").replace("—", "-")
+    streets = [int(n) for n in re.findall(r"(?:[WE]\.? )?(\d{1,2})(?:st|nd|rd|th) St", t)]
+    aves = re.findall(r"(\d{1,2}(?:st|nd|rd|th)) Ave", t)
+    for w, v in WORD.items():
+        if re.search(rf"\b{w}\b", t, re.I):
+            aves.append(v)
+    if re.search(r"\bMadison\b", t): aves.append("madison")
+    if re.search(r"\bPark Ave", t): aves.append("park")
+    if re.search(r"\bLexington\b", t): aves.append("lexington")
+    if not streets:
+        return None
+    y = sum(streets) / len(streets)
+    xs = [AVE[a.lower()] for a in aves if a.lower() in AVE]
+    if re.search(r"\bBroadway\b", t):
+        xs.append(broadway_x(y))
+    if not xs:
+        return None
+    return (sum(xs) / len(xs), (y - 22) * 80)
+
+
+def build_index():
+    ix = {}
+    for p in J("places.json")["places"]:
+        b = p.get("between") or ""
+        ix[p["id"]] = (p.get("at") or "") + " " + (" & ".join(b) if isinstance(b, list) else b)
+    for i in J("interiors.json")["interiors"]:
+        ix[i["id"]] = i.get("address", "")
+    return ix
+
+
+def resolve(ref, ix, depth=0):
+    if not ref:
+        return None
+    if ref in ix and depth < 3:
+        r = parse(ix[ref])
+        if r is None and ix[ref].strip() in ix:
+            return resolve(ix[ref].strip(), ix, depth + 1)
+        return r
+    return parse(ref)
+
+
+def finds():
+    ix = build_index()
+    prim, sec, unresolved = [], [], []
+
+    def add(lst, ref, label, kind):
+        r = resolve(ref, ix)
+        if r is None:
+            unresolved.append((label, ref))
+        else:
+            lst.append((r, label, kind))
+
+    for f in sorted((C / "side").glob("*.json")):
+        if f.name in ("side_content.json", "encounters.json"):
+            continue
+        d = json.load(open(f))
+        st = d.get("start", {})
+        if d.get("systemic"):
+            continue                      # placed by its encounter trigger (counted below)
+        if st.get("type") != "system":
+            add(prim, st.get("at"), d["id"], "side")
+    for f in sorted((C / "triggers").glob("enc_*.json")):
+        d = json.load(open(f))
+        v = d["volume"]
+        for at in [v["at"]] + v.get("alsoAt", []):
+            add(prim, at, d["id"], "encounter")
+    for a in J("activities.json")["activities"]:
+        add(prim, a.get("start", {}).get("at"), a["id"], "activity")
+    enc = C / "side" / "encounters.json"
+    if enc.exists():
+        for e in json.load(open(enc))["encounters"]:
+            add(prim, e["at"], e["id"], "stranger")
+    pc = C / "collectibles" / "hollis_postcards.json"
+    if pc.exists():
+        for e in json.load(open(pc))["spots"]:
+            add(prim, e["at"], e["id"], "postcard")
+    for e in J("foreshadow.json")["entries"]:
+        r = resolve(e.get("where"), ix)
+        if r: sec.append((r, e["quest"], "foreshadow"))
+    return prim, sec, unresolved
+
+
+def grid(prim):
+    rows = []
+    for st in STREETS:
+        y = (st + 0.5 - 22) * 80
+        row = []
+        for name, x in XCOLS:
+            best = min((abs(px - x) + abs(py - y), lab) for (px, py), lab, _ in prim) if prim else (9e9, None)
+            n = sum(1 for (px, py), _, _ in prim if abs(px - x) + abs(py - y) <= WALK)
+            row.append((n, best[0], best[1]))
+        rows.append((st, row))
+    return rows
+
+
+def main():
+    prim, sec, unres = finds()
+    rows = grid(prim)
+    gaps = [(st, XCOLS[i][0], d) for st, row in rows for i, (n, d, _) in enumerate(row) if n == 0]
+    cells = len(rows) * len(XCOLS)
+    head = "street  " + " ".join(f"{n:>9}" for n, _ in XCOLS)
+    lines = [head]
+    for st, row in reversed(rows):
+        lines.append(f"{st}-{st+1:<4}" + " ".join(f"{('·' if n == 0 else str(n)):>9}" for n, _, _ in row))
+    out = "\n".join(lines)
+    print(out)
+    print(f"\n{len(prim)} finds ({', '.join(f'{k} {sum(1 for *_, kk in prim if kk == k)}' for k in ['side', 'encounter', 'activity', 'postcard'])}); "
+          f"{len(sec)} foreshadow props; {cells} cells, {len(gaps)} gaps (nothing within {WALK} m)")
+    if unres:
+        print("unresolved (no fixed spot, e.g. anywhere-in-the-core systems):", ", ".join(sorted({l for l, _ in unres})))
+    if "--md" in sys.argv:
+        md = ["# Side-content density (block grid)", "",
+              f"Generated by `narrative/tools/density.py`. A cell is one block (street pair × avenue block). The number is how many finds "
+              f"(side starts, encounters, activities, strangers, postcard spots) are within a two-minute walk ({WALK} m on the grid). "
+              "`·` = a gap. North is up. Reference: GTA V and RDR2 put a stranger, random event or point of interest within a short walk "
+              "almost everywhere in their dense areas.", "", "```", out, "```", "",
+              f"**{len(prim)} finds; {cells} cells; {len(gaps)} gaps.**", ""]
+        if gaps:
+            md += ["Gaps:", ""] + [f"- {st}th–{st+1}th St, {c} ({int(d)} m to the nearest find)" for st, c, d in gaps]
+        (ROOT / "narrative" / "DENSITY.md").write_text("\n".join(md) + "\n")
+    if "--check" in sys.argv and gaps:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

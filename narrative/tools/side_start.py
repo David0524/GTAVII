@@ -67,9 +67,15 @@ START = {
 }
 
 
+
+def _strangers():
+    import build_strangers as bs
+    return bs.START
+
+
 def apply_side(d):
     key = d["id"].split(".")[-1].removeprefix("side_")
-    r = START[key]
+    r = START[key] if key in START else _strangers()[key]
     if r[0] == S:
         d["start"] = {"type": S, "by": r[1]}
     else:

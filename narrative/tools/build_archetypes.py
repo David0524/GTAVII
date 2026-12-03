@@ -150,6 +150,11 @@ a("npc.show_groom", "worker", ["#1C2541", "#F5F5DC"], "Horse-show groom (adult, 
 a("npc.film_ad", "worker", ["#000000", "#FFD700"], "Film crew first A.D.: headset, bullhorn, clipboard, sunburn.", ["bullhorn", "clipboard"], s(("16:00", "05:00", "NIGHT RATE shoot, W 41st St", "work")), 0.0, 0.1, "barks.film_pa", scripted=True)
 a("npc.ticker_editor", "worker", ["#FFFFFF", "#696969"], "Tabloid night photo editor: rolled sleeves, green eyeshade, a phone in each hand.", ["phone"], s(("20:00", "06:00", "The Daily Ticker bureau, W 26th St", "work")), 0.0, 0.0, None, scripted=True)
 
+# Small strangers (density pass, 3 Dec 2026): scripted, placed by their encounter triggers.
+import build_strangers as _bs  # noqa: E402
+for _id, _ward in _bs.ARCH:
+    a(_id, "walker", ["#696969", "#F5F5DC"], _ward, [], s(("00:00", "24:00", "Scripted: its stranger encounter only", "scripted")), 0.0, 0.0, None, scripted=True, note="Small stranger (narrative/tools/build_strangers.py).")
+
 # Combat stats for gameplay's combat-objective driver (onboarding audit, 2 Dec 2026).
 # weapon: the default, from content/items/weapons.json. A combat objective's `enemyWeapons` overrides it for that fight (its `weapons` are the player's).
 # hp: 100 = an average adult man. nerve 0-1: how much punishment before he flees or gives up (low = folds fast).

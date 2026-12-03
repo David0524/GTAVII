@@ -1,0 +1,29 @@
+{
+  "id": "trigger.enc_side_of_beef",
+  "volume": {
+    "at": "W 43rd St & 9th Ave",
+    "radius": 60
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "06:00",
+      "11:00"
+    ],
+    "weather": [
+      "any"
+    ],
+    "notDuringMission": true,
+    "minActs": 1
+  },
+  "once": true,
+  "cooldownMin": 0,
+  "do": [
+    {
+      "type": "encounter",
+      "spec": "mission.side_side_of_beef",
+      "systemic": true,
+      "note": "Small stranger (density pass, 3 Dec 2026). Starts when the player walks within 60 m in the time window; the NPC calls out (first line as a bark). Walking away for 150 m ends it with no penalty and it can fire again."
+    }
+  ]
+}

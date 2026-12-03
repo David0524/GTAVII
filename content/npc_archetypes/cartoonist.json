@@ -1,0 +1,25 @@
+{
+  "id": "npc.cartoonist",
+  "behaviour": "walker",
+  "palette": [
+    "#696969",
+    "#F5F5DC"
+  ],
+  "wardrobe": "Felix, magazine cartoonist (50s): ink on his cuffs, a sketch pad, a rye on the bar.",
+  "props": [],
+  "schedule": [
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Scripted: its stranger encounter only",
+      "activity": "scripted"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.0
+  },
+  "barks": null,
+  "scripted": true,
+  "note": "Small stranger (narrative/tools/build_strangers.py)."
+}

@@ -10,6 +10,38 @@
       "name": "Sugar cubes (lunch-counter bowl)"
     },
     {
+      "id": "item.summons",
+      "name": "A summons in a manila envelope"
+    },
+    {
+      "id": "item.tin_bird",
+      "name": "Wind-up tin bird"
+    },
+    {
+      "id": "item.strobe_case",
+      "name": "Steel strobe case (40 lb)"
+    },
+    {
+      "id": "item.sample_hat",
+      "name": "Milliner's sample hat"
+    },
+    {
+      "id": "item.showroom_shoe",
+      "name": "A fit model's shoe"
+    },
+    {
+      "id": "item.side_of_beef",
+      "name": "Side of beef (200 lb)"
+    },
+    {
+      "id": "item.laundry_bag",
+      "name": "A bag of bowling shirts"
+    },
+    {
+      "id": "item.chewing_gum",
+      "name": "Pack of chewing gum"
+    },
+    {
       "id": "item.flashlights",
       "name": "Box of flashlights"
     },
