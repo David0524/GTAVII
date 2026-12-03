@@ -304,6 +304,26 @@
       "text": "They should hand out ice with the tokens."
     },
     {
+      "context": "player_running",
+      "emotion": "brisk",
+      "text": "Same train? Run! I'll hold the door with my face!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "If you're running for the bus, it saw you. It's leaving anyway."
+    },
+    {
+      "context": "player_running",
+      "emotion": "tired",
+      "text": "Run while you're young. I run in my dreams now. Still miss the train."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Bet you a token it's a local."
+    },
+    {
       "context": "greet_known",
       "emotion": "tired",
       "text": "Morning. Same train, same face. We should form a club."
