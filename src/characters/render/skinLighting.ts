@@ -13,8 +13,16 @@
 import * as THREE from 'three/webgpu';
 import {
   BRDF_GGX, BRDF_Lambert, F_Schlick, float, vec3, mix, normalView, normalViewGeometry, normalWorldGeometry, positionWorld,
-  positionViewDirection, diffuseContribution, roughness, specularColor, specularColorBlended, specularF90, fwidth, length,
+  positionViewDirection, diffuseContribution, roughness, specularColor, specularColorBlended, specularF90, fwidth, length, mrt, vec4, uniform, output,
 } from 'three/tsl';
+
+/** 1 while the screen-space SSS pass (skinSSS.ts) runs: the analytic wrap then only covers what the blur can't
+ *  (sub-pixel scattering on distant faces), so the two don't scatter twice */
+export const skinPost = uniform(0);
+/** Set before the first frame when the frame is drawn through a pass with an `sss` MRT target (skinSSS.ts): skin
+ *  materials then write their weight to it. Off by default: an mrtNode on a material rendered straight to the
+ *  canvas replaces its colour output. */
+export const skinMRT = { enabled: false };
 
 type N = any;
 
@@ -27,10 +35,10 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     const curv = length(fwidth(normalWorldGeometry)).div(length(fwidth(positionWorld)).max(1e-5));
     const c01 = curv.sub(8).div(60).clamp(0, 1).mul(sw);
     const L = lightDirection;
-    const nR = mix(normalView, normalViewGeometry, sw.mul(0.7)).normalize();
+    const nR = mix(normalView, normalViewGeometry, sw.mul(skinPost.mul(-0.4).add(0.7))).normalize();
     const nG = mix(normalView, normalViewGeometry, sw.mul(0.3)).normalize();
     const ndl = vec3(nR.dot(L), nG.dot(L), normalView.dot(L));
-    const wrap = c01.mul(vec3(0.32, 0.12, 0.05)).add(vec3(0.05, 0.018, 0.008).mul(sw));
+    const wrap = c01.mul(vec3(0.32, 0.12, 0.05)).add(vec3(0.05, 0.018, 0.008).mul(sw)).mul(skinPost.mul(-0.6).add(1));
     const pre = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
     // keep the lit side's energy (wrapping lightens the whole surface slightly): at N·L = 1 it's 1
     const diffIrr: N = pre.mul(lightColor);
@@ -55,6 +63,11 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
 export class SkinNodeMaterial extends THREE.MeshSSSNodeMaterial {
   /** 1 = skin (pre-integrated diffuse, dual-lobe specular), 0 = stock physical. */
   skinWeightNode: N = null;
+  /** flags skin pixels for the SSS pass (an `sss` MRT output; ignored when the pass has no such target) */
+  setup(builder: any) {
+    if (skinMRT.enabled && this.skinWeightNode && !(this as any).mrtNode) (this as any).mrtNode = mrt({ output, sss: vec4(this.skinWeightNode, 0, 0, 1) });
+    return super.setup(builder);
+  }
   setupLightingModel(): any {
     const s = this as any;
     return new (SkinLightingModel as any)(s.useClearcoat, s.useSheen, s.useIridescence, s.useAnisotropy, s.useTransmission, s.useDispersion);

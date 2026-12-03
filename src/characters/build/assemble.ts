@@ -33,6 +33,7 @@ export interface Assembled {
 
 /** lod: 0 hero, 1 near crowd, 2 mid, 3 far. ultraSkin uses the full-resolution skin at LOD0 (cutscenes). */
 /** opts.headCutY: drop our head (skin above this height, eyes, teeth, hair) for a substituted head (evaluation). */
+const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.includes('oldneck');
 export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
   /** a modelled garment kit drawn in THIS mesh with vertex colours (crowd templates): colour per tint slot
    *  (null keeps the kit's own colour, e.g. a patterned tie); lod picks the kit's simplified index set */
@@ -116,6 +117,16 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     let px = P[k * 3], pz = P[k * 3 + 2];
     const py = P[k * 3 + 1];
     // (the neck conform for a substituted head is already in `shape`)
+    // an ICT head stitched over our neck (headBand without a ring radius): our neck runs up to headBand above the ring
+    // with a triangle-stepped top edge, which poked through the head's thinner neck as a sawtooth collar in close-ups.
+    // Tuck it in (up to 12 mm at the top) so the edge always sits under the head's neck.
+    if (ring && opts.headBand !== undefined && !opts.headRingR && isSkin && !NECK_TUCK_OFF) {
+      const t = Math.min(1, Math.max(0, (py - ring(px, pz)) / opts.headBand));
+      if (t > 0) {
+        const ax = shape.joints[JI.neck_01 * 3], az = shape.joints[JI.neck_01 * 3 + 2], dx = px - ax, dz = pz - az, d = Math.hypot(dx, dz) || 1;
+        const nd = Math.max(d * 0.6, d - 0.012 * t * t); px = ax + (dx / d) * nd; pz = az + (dz / d) * nd;
+      }
+    }
     v = mb.vertex([px, py, pz], null, sj, sw, m, [masks[3], masks[6]], isSkin ? [model.splitUV[s * 2], model.splitUV[s * 2 + 1], skinLayer + 1] : undefined); // layer + 1: 0 means "no skin detail" (a mesh without uv1 stays clean)
     used[s] = v;
     return v;
@@ -130,6 +141,9 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       const above = (x: number, h: number) => { const k = model.splitSrc[x]; return ring ? P[k * 3 + 1] > ring(P[k * 3], P[k * 3 + 2]) + h : F.part[k] === PART.head || P[k * 3 + 1] > cutY; };
       // fully past the seam, or reaching beyond the conformed band (it would poke through the head)
       if ([a, b, c].every((x) => above(x, 0.003)) || (ring && [a, b, c].some((x) => above(x, opts.headBand ?? 0.03)))) continue;
+      // our own jaw underside and skull base lie almost flat just above the ring: a kept triangle reaching onto them
+      // stuck out sideways under the stitched head as a flap (Delphine's sawtooth collar). Our head part never stays.
+      if (ring && opts.headBand !== undefined && !NECK_TUCK_OFF && [a, b, c].some((x) => F.part[model.splitSrc[x]] === PART.head && above(x, 0.003))) continue;
     }
     mb.tri(skinVert(a), skinVert(b), skinVert(c));
   }

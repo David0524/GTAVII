@@ -13,7 +13,7 @@ import * as THREE from 'three/webgpu';
 import { normalGeometry, attribute, vec3, vec2, float, texture, uv } from 'three/tsl';
 import { createRenderer } from '../../engine/renderer';
 import { applyCover } from '../gameplayHooks';
-import { createCharacterFactory, type CharacterFactory, type Character } from '../index';
+import { createCharacterFactory, type CharacterFactory, type Character, type CastEntry } from '../index';
 import { characterMaterial, surfaceNodes, skinMaps } from '../render/materials';
 import { propFor, type AgentView } from '../crowd/CrowdRenderer';
 import { hash2 } from '../util/rng';
@@ -57,26 +57,42 @@ export async function runCharactersTest() {
   factory.setClimate({ heat: 0.7 });
   const report: any = { backend, scene, factoryMs: +factoryMs.toFixed(0), note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
-  if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments') tick = await lineup(world, camera, factory, scene, report);
+  if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
   else if (scene === 'street') tick = await (await import('./StreetTest')).street(world, camera, factory, report, qp);
   else if (scene === 'move') tick = (await import('./MoveCourse')).moveCourse(world, camera, factory, report, qp);
   else if (scene === 'ict') tick = await (await import('./IctTest')).ictScene(world, camera, report, qp);
+  // ?sss=1: render through a post pipeline with the separable skin SSS (sss=0: the same pipeline, SSS off, for A/B)
+  let draw = () => renderer.render(world, camera);
+  if (qp.has('sss')) {
+    const { skinSSS, sssUniforms } = await import('../render/skinSSS');
+    const { skinPost, skinMRT } = await import('../render/skinLighting');
+    skinMRT.enabled = true;
+    const { pass, mrt, output, vec4: v4, renderOutput } = await import('three/tsl');
+    const post = new THREE.PostProcessing(renderer as unknown as THREE.WebGPURenderer);
+    const sp = pass(world, camera, { samples: 4 }); sp.setMRT(mrt({ output, sss: v4(0) }));
+    const on = qp.get('sss') !== '0';
+    sssUniforms.strength.value = on ? 1 : 0; skinPost.value = on ? 1 : 0;
+    if (qp.has('sssw')) sssUniforms.width.value = num('sssw', 1);
+    const col = qp.get('sssdbg') ? sp.getTextureNode('sss') : skinSSS(sp.getTextureNode('output'), sp.getTextureNode('sss'), sp.getTextureNode('depth'), camera);
+    post.outputNode = col; void renderOutput;
+    draw = () => post.render();
+  }
   const simT = qp.has('t') ? num('t', 0) : -1;
   const frameMs: number[] = [];
   if (simT >= 0) {
     const steps = Math.round(simT * 60);
     for (let i = 0; i < steps; i++) tick(1 / 60);
     if (report.waitFor) { await report.waitFor(tick); delete report.waitFor; }
-    renderer.render(world, camera); // warm-up (shader compile)
-    for (let i = 0; i < 3; i++) { const t0 = performance.now(); tick(1 / 60); renderer.render(world, camera); frameMs.push(performance.now() - t0); }
+    draw(); // warm-up (shader compile)
+    for (let i = 0; i < 3; i++) { const t0 = performance.now(); tick(1 / 60); draw(); frameMs.push(performance.now() - t0); }
     report.renderMsSoftware = frameMs;
     // static capture: stop rendering so the headless screenshot isn't starved by software frames
-    requestAnimationFrame(() => { renderer.render(world, camera); (window as any).__CHAR = { ready: true, report }; });
+    requestAnimationFrame(() => { draw(); (window as any).__CHAR = { ready: true, report }; });
   } else {
     const clock = new THREE.Timer();
-    renderer.setAnimationLoop((t) => { clock.update(t); tick(Math.min(0.05, clock.getDelta())); renderer.render(world, camera); });
+    renderer.setAnimationLoop((t) => { clock.update(t); tick(Math.min(0.05, clock.getDelta())); draw(); });
     (window as any).__CHAR = { ready: true, report };
   }
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
@@ -184,6 +200,13 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       else Object.assign(ov, { outer: null });
       chars.push(factory.spawn(world, { seed, overrides: ov }));
     });
+  } else if (scene === 'cast') {
+    // narrative's supporting cast (fixtures copied from content/cast), in the close-up set: pool heads + garment kits
+    // (&ids=char.x,char.y picks; &plain=1: the old path, our generated head and pieces)
+    const all = [...(await import('./fixtures/cast_principals.json')).default, ...(await import('./fixtures/cast_secondary.json')).default] as CastEntry[];
+    await factory.registerCast(all);
+    const ids = qp.get('ids')?.split(',') ?? ['char.carl_mayhew', 'char.odessa_pruitt', 'char.walter_hollis', 'char.vic_prentiss', 'char.delroy_tate', 'char.anna_moretti', 'char.bernard_ostrow', 'char.manny_soto', 'char.mi_sook_baek'];
+    for (const id of ids) { const c = factory.spawn(world, { seed: 1, hero: id, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} }); chars.push(c); }
   } else if (scene === 'vendors') {
     // street vendors (sim archetypes): one of each, wardrobe presets from src/characters/wardrobe/outfit.ts
     const ids = ['cart_vendor', 'grocer', 'flower_seller', 'news_vendor', 'shoeshine', 'peddler', 'monte_dealer', 'monte_shill', 'monte_lookout'];
@@ -259,6 +282,9 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     for (const [i, hero] of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas'].entries()) { const c = factory.spawn(world, { seed: 1, hero, act, overrides: JSON.parse(qp.get('ov') ?? '{}') }); if (wsets?.[i]) c.setWardrobe(wsets[i]); c.animator.setIdle(idles[hero]); chars.push(c); }
     // acts=a,b,c: a looping act per lead (gameplay poses: hands_up, flag_down, cower, phone)
     qp.get('acts')?.split(',').forEach((a, i) => { if (a && chars[i]) chars[i].act(a); });
+    // props=i:id[@bone],...: cutscene props on lead i (Character.attachProp)
+    // present=1: both hands up in front of the chest (how a cutscene shows a prop)
+    qp.get('props')?.split(',').forEach((s) => { const [i, rest] = s.split(':'); const [id, bone] = rest.split('@'); chars[+i]?.attachProp(id as never, bone || undefined); });
   } else {
     const page = num('page', 0), per = num('n', 10), seed0 = num('seed', 1974);
     // what players see on Medium and above: close pedestrians wear matched Rocketbox heads (rb=0: ours)
@@ -320,6 +346,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       // walk=<m/s>: treadmill walk in place (garment deformation checks)
       const wv = num('walk', 0), hd = yaw + (spin ? t * 0.6 : 0);
       c.setLocomotion({ velocity: [Math.sin(hd) * wv, 0, Math.cos(hd) * wv], grounded: true, heading: hd, mode: w?.crouch ? 'crouch' : 'walk' });
+      if (qp.has('present')) { const ch = c.jointWorld('spine_03'); c.setHandTarget('r', ch.clone().add(new THREE.Vector3(-0.12, -0.05, 0.32)), 1); c.setHandTarget('l', ch.clone().add(new THREE.Vector3(0.12, -0.05, 0.32)), 1); }
       c.update(dt);
     }
     report.updateMs = chars.map((c) => +c.lastUpdateMs.toFixed(3));
