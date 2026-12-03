@@ -496,3 +496,33 @@ export function washer(k: Kit, f: Frame, dryer = false) {
 }
 
 export { hex };
+/** Steel folding chair (church-hall grey, slatted seat, splayed tube legs, a curved back plate); faces local -z. */
+export function foldingChair(k: Kit, f: Frame, paint: Mat = tint(M.paintGrey, '#7a7c74')) {
+  for (const [lx, lz0, lz1] of [[-0.2, -0.24, 0.16], [0.2, -0.24, 0.16]] as number[][]) {
+    const [ax, az] = toWorld(f, lx, lz0), [bx, bz] = toWorld(f, lx, lz1);
+    k.tube([ax, 0, az], [bx, 0.45, bz], 0.012, paint, 5);           // front leg to the seat's back edge
+    k.tube([bx, 0, bz], [ax, 0.45, az], 0.012, paint, 5);           // rear leg crossing it (the X)
+    const [cx, cz] = toWorld(f, lx, 0.2); k.tube([bx, 0.45, bz], [cx, 0.88, cz], 0.012, paint, 5);
+  }
+  for (let q = 0; q < 4; q++) pbox(k, f, -0.21, 0.44, -0.2 + q * 0.1, 0.21, 0.465, -0.12 + q * 0.1, tint(M.wood, '#8a6a42'), { occlude: false });
+  pbox(k, f, -0.2, 0.7, 0.17, 0.2, 0.86, 0.2, paint, { occlude: false });
+  k.collider({ c: [f.x, 0.25, f.z], h: [0.22, 0.25, 0.22], yaw: f.yaw, breakable: 'chair' });
+}
+/** Folding card table: green baize top, a deck and a fanned hand, an ashtray. */
+export function cardTable(k: Kit, f: Frame) {
+  pbox(k, f, -0.42, 0.68, -0.42, 0.42, 0.72, 0.42, tint(M.vinylBrown, '#2a2420'), { collide: 'cover' });
+  pbox(k, f, -0.39, 0.72, -0.39, 0.39, 0.725, 0.39, tint(M.fabricOlive, '#2e5a34'), { occlude: false });
+  for (const [lx, lz] of [[-0.38, -0.38], [0.38, -0.38], [-0.38, 0.38], [0.38, 0.38]]) { const [x, z] = toWorld(f, lx, lz); k.cyl(x, 0, z, 0.012, 0.68, M.steel, 5); }
+  pbox(k, f, -0.04, 0.725, -0.06, 0.04, 0.75, 0.06, tint(M.enamelWhite, '#e8e4d8'), { occlude: false });
+  for (let q = 0; q < 5; q++) { const [x, z] = toWorld(f, -0.18 + q * 0.03, 0.22); k.obox(x, 0.727, z, 0.03, 0.002, 0.045, f.yaw + (q - 2) * 0.25, tint(M.enamelWhite, '#f0ece0')); }
+  const [ax, az] = toWorld(f, 0.25, -0.22); k.cyl(ax, 0.725, az, 0.07, 0.025, tint(M.glass, '#8a9a8a'), 10);
+}
+/** 1950s tabletop radio: walnut cabinet with a rounded top, cloth speaker grille, a lit dial, two knobs; faces local -z. */
+export function tableRadio(k: Kit, x: number, y: number, z: number, yaw: number) {
+  const f: Frame = { x, z, yaw };
+  pbox(k, f, -0.2, y, -0.1, 0.2, y + 0.2, 0.1, tint(M.woodDark, '#4a2e1a'), { occlude: false });
+  const [tx, tz] = toWorld(f, 0, 0); k.obox(tx, y + 0.205, tz, 0.19, 0.012, 0.095, yaw, tint(M.woodDark, '#4a2e1a'));
+  pbox(k, f, -0.18, y + 0.03, -0.102, -0.02, y + 0.17, -0.1, tint(M.fabricCamel, '#b89a6a'), { occlude: false });
+  pbox(k, f, 0.01, y + 0.1, -0.102, 0.17, y + 0.16, -0.1, tint(M.bulb, '#e8c070'), { occlude: false });
+  for (const lx of [0.05, 0.13]) { const [kx, kz] = toWorld(f, lx, -0.11); k.cyl(kx, y + 0.04, kz, 0.018, 0.03, tint(M.black, '#1a1410'), 8); }
+}

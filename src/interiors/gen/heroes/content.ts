@@ -165,6 +165,21 @@ const DRESS: Record<string, Dress> = {
   'interior.beauty_shop': (k, b) => {
     k.box(b[0] + 0.2, b[1] + 0.6, b[2] + 0.07, b[3] - 0.2, b[1] + 2.2, b[2] + 0.08, tint(M.paper, '#c8b890'), { occlude: false });
     k.marker('prop', (b[0] + b[3]) / 2, b[1] + 1.4, b[2] + 0.2, 'papered window');
+    // a shampoo sink at the front (UI m31), backed by the papered window
+    const sx = b[0] + 0.55, sz = b[2] + 0.75;
+    k.box(sx - 0.3, b[1], sz - 0.25, sx + 0.3, b[1] + 0.8, sz + 0.25, tint(M.enamelWhite, '#d8d0c0'), { collide: 'cover' });
+    k.cyl(sx, b[1] + 0.8, sz, 0.24, 0.12, tint(M.enamelWhite, '#ece8e0'), 14, { r1: 0.2 });
+    k.tube([sx, b[1] + 0.92, sz + 0.22], [sx, b[1] + 1.05, sz + 0.12], 0.012, M.chrome, 5);
+    // vacant until Delphine's lease (M31): FOR LEASE on the paper, dust sheets over two chairs and a dryer hood
+    k.variant('beauty_vacant', { quest: 'mission.lease', show: 'before' }, () => {
+      k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 1.5, b[2] + 0.065, 0.8, 0.5, 0, -1, undefined, undefined, 'int.beauty_for_lease');
+      const SHEET = tint(M.paper, '#e4ddcc');
+      for (const [x, z] of [[b[3] - 0.9, b[2] + 2.2], [b[3] - 0.9, b[2] + 3.3]]) {
+        k.loft([0, 0.5, 0.95, 1.05].map((y, i) => Array.from({ length: 10 }, (_, j) => { const a2 = (j / 10) * Math.PI * 2, rr = [0.42, 0.36, 0.3, 0.08][i]; return [x + Math.cos(a2) * rr, b[1] + y, z - Math.sin(a2) * rr * 1.1] as [number, number, number]; })), SHEET, { capEnd: true });
+      }
+      const hx = b[0] + 0.9, hz = b[2] + 3.0;
+      k.loft([0, 0.1, 1.0, 1.45, 1.6].map((y, i) => Array.from({ length: 10 }, (_, j) => { const a2 = (j / 10) * Math.PI * 2, rr = [0.36, 0.3, 0.2, 0.34, 0.06][i]; return [hx + Math.cos(a2) * rr, b[1] + y, hz - Math.sin(a2) * rr] as [number, number, number]; })), SHEET, { capEnd: true });
+    });
   },
   // Carriers' garage: truck bays and a glass dispatch booth
   'interior.carriers_garage': (k, b) => {

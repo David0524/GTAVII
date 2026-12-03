@@ -86,6 +86,20 @@ export function genCorwin(c: GenCtx) {
     else k.box(x0 + 0.01, 1.55, z - 0.3, x0 + 0.015, 2.1, z + 0.3, tint(NICOTINE, '#d8c8a0'), { occlude: false }); // paler patch where a picture hung
   }
   k.slot('resident_lobby', x0 + 0.5, 0.42, WALL_T + 2.4, -Math.PI / 2);
+  // two worn armchairs by the street window, angled at each other (UI m30 'lobby chair': permanent lobby furniture)
+  P.armchair(k, { x: x0 + 1.3, z: WALL_T + 0.75, yaw: Math.PI * 0.8 }, tint(M.fabricRust, '#6a3a2a'));
+  P.armchair(k, { x: x0 + 2.5, z: WALL_T + 0.8, yaw: -Math.PI * 0.8 }, tint(M.fabricOlive, '#4a5238'));
+  k.marker('wait', x0 + 1.3, 0.42, WALL_T + 0.75, 'armchair by the street window');
+  // cutscene set dressing (UI shots/cine): shown only while the scene's flag is set (Interiors.setWorldState flag())
+  k.variant('cine_m21_card_table', { all: ['cine.m21_lobby'] }, () => {         // M21 Carbon Copy: a card table mid-lobby
+    const tx = colX - 1.5, tz = WALL_T + 4.0;
+    P.cardTable(k, { x: tx, z: tz, yaw: 0.1 });
+    P.foldingChair(k, { x: tx, z: tz - 0.7, yaw: Math.PI + 0.1 }); P.foldingChair(k, { x: tx, z: tz + 0.7, yaw: 0.1 });
+  });
+  k.variant('cine_m22_broadcast', { all: ['cine.m22_lobby'] }, () => {         // M22 The Address: residents in rows facing the desk, Hollis's radio on the counter
+    for (let row = 0; row < 3; row++) for (let q = 0; q < 3; q++) P.foldingChair(k, { x: cx - 2.0 - row * 0.9, z: (cz0 + cz1) / 2 - 0.9 + q * 0.9 + (row % 2) * 0.12, yaw: -Math.PI / 2 + (q - 1) * 0.12 });
+    P.tableRadio(k, cx - 0.25, 1.05, (cz0 + cz1) / 2 + 0.5, Math.PI / 2);
+  });
   k.marker('wait', x0 + 0.5, 0.42, WALL_T + 2.8, 'lobby sofa');
   k.cyl(colX, 0, WALL_T + 4.0, 0.16, 0.7, M.steel, 10, { collide: true }); // sand-urn ashtray
   // mailbox bank on the back wall with a wall clock above (Aberdeen), left of the elevator
@@ -297,7 +311,7 @@ function tenant(k: Kit, rc: [number, number, number, number], y0: number, who: s
   k.marker('prop', (x0 + x1) / 2, y0, (z0 + z1) / 2, `${who}'s room`);
   k.marker('burglary', x1 - 0.55, y0, z0 + 0.6, `${who}'s dresser`);
   k.slot(`resident_${who.toLowerCase()}`, x0 + 1.8, y0, z1 - 1.2, Math.PI);
-  if (who === 'Hollis') { k.box(x1 - 0.8, y0 + 0.95, z0 + 0.2, x1 - 0.45, y0 + 1.15, z0 + 0.35, M.woodDark); k.marker('prop', x1 - 0.6, y0 + 1.0, z0 + 0.3, "Hollis's radio"); }
+  if (who === 'Hollis') { P.tableRadio(k, x1 - 0.62, y0 + 0.95, z0 + 0.3, Math.PI); k.marker('prop', x1 - 0.6, y0 + 1.0, z0 + 0.3, "Hollis's radio"); }
 }
 
 /** Teddy Arce, room 9F (content/homes.json portrait; act 1 state). Eight by ten, window onto an airshaft. */
