@@ -959,6 +959,56 @@ async function main() {
       await sheet(page, fs, 2, 640, 360, 'coffee.jpg', fl);
     }
 
+    // ------------------------------------------------------------------ horse: body, coats, tack, gaits
+    if (only.has('horse')) {
+      await open(page, 'mode=drive&quality=high');
+      const hs: Buffer[] = [], hl: string[] = [];
+      const cam = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 34) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, fov]); return snap(page); };
+      await page.evaluate(() => { const V = window.__VEH; V.setModel('bancroft', 0, { x: -80, z: 160, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses(); V.addHorse({ seed: 3, lod: 0 }, { x: 0, z: 30, yaw: Math.PI / 2 }); V.simulate(0.5); });
+      hs.push(await cam(0.3, 1.3, 35.2, 0, 1.05, 30)); hl.push('light build, halter-less, stand (side)');
+      hs.push(await cam(-3.6, 1.6, 33.4, 0, 1.05, 30)); hl.push('front three-quarter');
+      hs.push(await cam(3.8, 1.7, 33.2, 0, 1.0, 30)); hl.push('rear three-quarter');
+      hs.push(await cam(-2.2, 1.85, 30.9, -1.2, 1.6, 30, 30)); hl.push('head close-up');
+      await sheet(page, hs, 2, 640, 400, 'horse_body.jpg', hl);
+      // tack
+      const ts: Buffer[] = [], tl: string[] = [];
+      for (const [tack, seed, label] of [['police', 4, 'police: saddle on a navy pad, breastplate, irons, rolled raincoat, reins to the pommel'], ['carriage', 6, 'carriage (draft build): collar and brass hames, harness saddle, breeching, blinkers, plume, traces, lines'], ['halter', 9, 'loose horse in a headcollar']] as const) {
+        await page.evaluate(([t, sd]) => { const V = window.__VEH; V.clearHorses(); V.addHorse({ seed: sd, tack: t, lod: 0 }, { x: 0, z: 30, yaw: Math.PI / 2 }); V.simulate(0.3); }, [tack, seed] as [string, number]);
+        ts.push(await cam(-3.2, 1.7, 33.6, 0, 1.15, 30)); tl.push(label);
+        if (tack !== 'halter') { ts.push(await cam(2.6, 2.3, 32.6, 0, 1.3, 30)); tl.push(tack + ': from behind the near side'); }
+      }
+      await sheet(page, ts, 2, 640, 400, 'horse_tack.jpg', tl);
+      // gaits and states, side on, mid-stride
+      const gs: Buffer[] = [], gl: string[] = [];
+      for (const [state, speed, label] of [['stand', 0, 'stand: a hind leg cocked'], ['graze', 0, 'graze: neck down, a foreleg forward'], ['walk', 1.4, 'walk 1.4 m/s (4-beat)'], ['trot', 3.2, 'trot 3.2 m/s (diagonal pairs)'], ['bolt', 5.6, 'bolt at 5.6 m/s: canter'], ['bolt', 8, 'bolt at 8 m/s: gallop, head up, ears pinned, tail up'], ['eat', 0, 'eat: sugar from a hand at 1.05 m'], ['led', 1.3, 'led: head low and turned']] as const) {
+        const r = await page.evaluate(([st, sp]) => { const V = window.__VEH; V.clearHorses(); const e = V.addHorse({ seed: 2, lod: 0, tack: 'halter' }, { x: 0, z: 30, yaw: Math.PI / 2 }, { speed: sp, state: st }); V.simulate(st === 'stand' ? 8 : 3.2); const p = e.h.object.position; return { x: p.x, z: p.z }; }, [state, speed] as [string, number]);
+        gs.push(await cam(r.x - 0.6, 1.25, r.z + 5.6, r.x - 0.6, 0.95, r.z, 36)); gl.push(label);
+      }
+      await sheet(page, gs, 2, 640, 400, 'horse_gaits.jpg', gl);
+      // coats
+      const cs: Buffer[] = [], cl: string[] = [];
+      await page.evaluate(() => { const V = window.__VEH; V.clearHorses(); for (let i = 0; i < 6; i++) V.addHorse({ seed: 20 + i * 3, lod: 1 }, { x: -7.5 + i * 3, z: 30, yaw: Math.PI / 2 + 0.25 }); V.simulate(0.3); });
+      cs.push(await cam(0, 2.2, 39, 0, 1.0, 30, 48)); cl.push('coats by seed: ' + (await page.evaluate(() => window.__VEH.horses.map((e: any) => e.h.coat.id + (e.h.coat.face !== 'none' ? ' ' + e.h.coat.face : '')).join(', '))));
+      await sheet(page, cs, 1, 1280, 520, 'horse_coats.jpg', cl);
+      // LOD tiers and cost
+      const lods = await page.evaluate(() => { const V = window.__VEH; V.clearHorses(); const out: any[] = []; for (const l of [0, 1, 2, 3]) { const t0 = performance.now(); const e = V.addHorse({ seed: 100 + l, lod: l, build: 'light' }, { x: -4.5 + l * 3, z: 30, yaw: Math.PI / 2 }); const ms = performance.now() - t0; let tris = 0; e.h.object.traverse((c: any) => { if (c.isMesh && c.visible && c.parent.visible) tris += (c.geometry.index ? c.geometry.index.count : c.geometry.attributes.position.count) / 3; }); out.push({ lod: l, tris: Math.round(tris), buildMs: +ms.toFixed(0) }); } const t0 = performance.now(); for (let i = 0; i < 120; i++) V.simulate(1 / 120); return { lods: out, updateMsPerFrame4: +((performance.now() - t0) / 120).toFixed(3) }; });
+      report.horse = lods;
+      const ls: Buffer[] = [];
+      ls.push(await cam(0, 1.6, 37, 0, 0.95, 30, 44));
+      await sheet(page, ls, 1, 1280, 480, 'horse_lods.jpg', ['LOD 0-3 (left to right): ' + lods.lods.map((x: any) => x.tris + ' tris').join(' / ')]);
+      // the sim's views (species 'horse'): HorseViews builds meshes in the worker and shows each horse once ready
+      await page.evaluate(() => { const V = window.__VEH; V.clearHorses(); V.horseViewList.push(
+        { id: 900000, species: 'horse', x: -3, y: 0, z: 26, yaw: 0.6, speed: 0, state: 'graze', variant: 0 },
+        { id: 900001, species: 'horse', x: 2, y: 0, z: 27, yaw: -0.4, speed: 3.2, state: 'trot', variant: 1 },
+        { id: 900002, species: 'pigeon', x: 0, y: 0, z: 25, yaw: 0, speed: 0, state: 'peck', variant: 0 }); V.simulate(0.1); });
+      for (let i = 0; i < 40 && !(await page.evaluate(() => [...window.__VEH.horseViews.horses.values()].every((e: any) => e.h.ready))); i++) { await page.waitForTimeout(250); await page.evaluate(() => window.__VEH.simulate(1 / 60)); }
+      const vs = await page.evaluate(() => { const V = window.__VEH; V.simulate(1.0); return [...V.horseViews.horses.values()].map((e: any) => ({ ready: e.h.ready, lod: e.h.currentLod, coat: e.h.coat.id })); });
+      report.horseViews = vs;
+      const vv: Buffer[] = [await cam(0, 2.4, 36, 0, 0.9, 26, 46)];
+      await page.evaluate(() => { window.__VEH.horseViewList.length = 0; window.__VEH.simulate(1 / 60); });
+      await sheet(page, vv, 1, 1280, 480, 'horse_views.jpg', ['sim views via HorseViews (worker-built meshes): ' + vs.map((x: any) => `${x.coat} LOD${x.lod}`).join(', ')]);
+    }
+
     // ------------------------------------------------------------------ systems: bullets, heat, theft, respray, plates + measurements
     if (only.has('systems')) {
       await open(page, 'mode=drive&quality=high');

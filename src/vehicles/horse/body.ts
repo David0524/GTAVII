@@ -1,0 +1,249 @@
+/**
+ * The horse's body mesh (ours, generated): primitives laid on the skeleton (rig.ts), meshed by sdf.ts,
+ * skin weights from the primitives each vertex sits near, plus separate small parts the field would
+ * lose at coarse cell sizes (ears, eyes) and hair ribbons (mane, forelock, tail, draft feathering).
+ *
+ * Geometry is per build and LOD and shared by every horse; coat colours are per horse (coat.ts).
+ */
+import * as THREE from 'three/webgpu';
+import { bones, B, LEG_BONES, BUILDS, LEGS, type HorseBuild, type V3, type BoneDef } from './rig';
+import { mesh, fieldOf, primDist, PART_ID, type Prim, type Part } from './sdf';
+
+export type HorseLod = 0 | 1 | 2 | 3;
+/** Cell size per LOD (m): hero, near, mid, far/phone. */
+export const LOD_CELL: Record<HorseLod, number> = { 0: 0.0165, 1: 0.023, 2: 0.033, 3: 0.056 };
+
+export function prims(build: HorseBuild, bd: BoneDef[]): Prim[] {
+  const D = BUILDS[build];
+  const k = D.k, xs = build === 'draft' ? 1.08 : 1;
+  const out: Prim[] = [];
+  const P = (p: V3): V3 => [p[0] * xs, p[1] * k, p[2] * k];
+  const ell = (c: V3, r: V3, kk: number, bone: number, part: Part, leg = -1, w = 1) =>
+    out.push({ kind: 'ell', a: P(c), r: [r[0] * k * w, r[1] * k * (w > 1 ? 1 + (w - 1) * 0.6 : 1), r[2] * k * (w > 1 ? 1 + (w - 1) * 0.3 : 1)], k: kk * k, bone, part, leg });
+  const cone = (a: V3, b: V3, ra: number, rb: number, kk: number, bone: number, part: Part, leg = -1, o: { sx?: number; floor?: boolean; w?: number } = {}) =>
+    out.push({ kind: 'cone', a: P(a), b: P(b), r: [ra * k * (o.w ?? 1), rb * k * (o.w ?? 1), 0], k: kk * k, bone, part, leg, sx: o.sx, floor: o.floor });
+  const W = D.wide, S = -1;
+  // trunk
+  ell([0, 1.16, -0.02], [0.31, 0.37, 0.6], 0.08, S, 'body', -1, W);
+  ell([0, 1.17, -0.52], [0.26, 0.36, 0.34], 0.08, S, 'body', -1, W);
+  ell([0, 1.27, 0.5], [0.285, 0.32, 0.4], 0.08, S, 'body', -1, W);
+  for (const s of [-1, 1]) ell([0.11 * s, 1.33, 0.6], [0.17, 0.24, 0.29], 0.06, B.pelvis, 'body', -1, W);
+  for (const s of [-1, 1]) ell([0.2 * s, 1.37, 0.38], [0.08, 0.08, 0.1], 0.05, B.pelvis, 'body', -1, W);
+  cone([0, 1.4, -0.55], [0, 1.43, 0.55], 0.14, 0.15, 0.08, S, 'body', -1, { w: W });
+  cone([0, 1.46, -0.6], [0, 1.45, -0.22], 0.085, 0.1, 0.07, S, 'body');
+  cone([0, 1.46, 0.35], [0, 1.42, 0.8], 0.12, 0.1, 0.06, B.pelvis, 'body', -1, { w: W });
+  ell([0, 1.08, -0.8], [0.19, 0.2, 0.14], 0.07, B.chest, 'body', -1, W);
+  // neck: deep and narrow
+  cone([0, 1.26, -0.7], [0, 1.56, -0.98], 0.29, 0.2, 0.1, B.neck1, 'neck', -1, { sx: 0.6, w: W });
+  cone([0, 1.56, -0.98], [0, 1.78, -1.17], 0.2, 0.135, 0.08, B.neck2, 'neck', -1, { sx: 0.66, w: Math.sqrt(W) });
+  cone([0, 1.74, -1.13], [0, 1.85, -1.25], 0.115, 0.1, 0.06, B.neck3, 'neck', -1, { sx: 0.78 });
+  cone([0, 1.47, -0.62], [0, 1.68, -0.92], 0.1, 0.085, 0.07, B.neck1, 'neck', -1, { sx: 0.8, w: W });
+  cone([0, 1.68, -0.92], [0, 1.86, -1.2], 0.085, 0.065, 0.06, B.neck2, 'neck', -1, { sx: 0.8 });
+  cone([0, 1.12, -0.82], [0, 1.36, -1.02], 0.15, 0.12, 0.08, B.neck1, 'neck', -1, { sx: 0.75 });
+  cone([0, 1.36, -1.02], [0, 1.6, -1.2], 0.12, 0.09, 0.07, B.neck2, 'neck', -1, { sx: 0.75 });
+  // head (relative to the poll)
+  const H = (d: V3): V3 => [d[0], 1.88 + d[1], -1.27 + d[2]];
+  ell(H([0, -0.03, -0.02]), [0.095, 0.08, 0.1], 0.04, B.head, 'head');
+  ell(H([0, -0.15, -0.04]), [0.112, 0.135, 0.13], 0.05, B.head, 'head');
+  cone(H([0, -0.08, -0.08]), H([0, -0.4, -0.31]), 0.088, 0.072, 0.04, B.head, 'head', -1, { sx: 0.86 });
+  ell(H([0, -0.44, -0.32]), [0.09, 0.085, 0.1], 0.04, B.head, 'muzzle');
+  ell(H([0, -0.1, -0.1]), [0.105, 0.085, 0.1], 0.05, B.head, 'head');
+  for (const s of [-1, 1]) ell(H([0.045 * s, -0.43, -0.37]), [0.035, 0.04, 0.04], 0.025, B.head, 'muzzle');
+  ell(H([0, -0.47, -0.27]), [0.052, 0.04, 0.06], 0.02, B.jaw, 'muzzle');
+  cone(H([0, -0.22, -0.02]), H([0, -0.44, -0.24]), 0.07, 0.045, 0.04, B.jaw, 'head', -1, { sx: 0.9 });
+  // tail dock
+  cone([0, 1.47, 0.84], [0, 1.39, 0.95], 0.065, 0.05, 0.04, B.tail1, 'tail');
+  cone([0, 1.39, 0.95], [0, 1.27, 1.0], 0.05, 0.04, 0.03, B.tail2, 'tail');
+  // legs
+  const L = D.leg, F = D.hoof;
+  LEGS.forEach((leg, li) => {
+    const s = leg.endsWith('L') ? -1 : 1;
+    const [b0, b1, b2, b3, b4, b5] = LEG_BONES[leg];
+    if (leg[0] === 'F') {
+      ell([0.13 * s, 1.2, -0.6], [0.1, 0.27, 0.2], 0.08, b0, 'body', -1, W);
+      cone([0.15 * s, 1.12, -0.78], [0.16 * s, 0.95, -0.64], 0.1, 0.095, 0.07, b1, 'body', -1, { w: W });
+      cone([0.17 * s, 0.93, -0.63], [0.17 * s, 0.56, -0.63], 0.1, 0.052, 0.035, b2, 'legF', li, { w: L });
+      ell([0.165 * s, 0.82, -0.655], [0.075, 0.14, 0.085], 0.035, b2, 'legF', li, L);
+      ell([0.17 * s, 0.53, -0.635], [0.052, 0.062, 0.052], 0.02, b2, 'legF', li, L);
+      cone([0.17 * s, 0.5, -0.632], [0.17 * s, 0.19, -0.635], 0.04, 0.038, 0.015, b3, 'legF', li, { w: L });
+      cone([0.17 * s, 0.47, -0.603], [0.17 * s, 0.21, -0.603], 0.026, 0.029, 0.02, b3, 'legF', li, { w: L });
+      ell([0.17 * s, 0.165, -0.622], [0.048, 0.052, 0.056], 0.02, b4, 'legF', li, L);
+      cone([0.17 * s, 0.16, -0.63], [0.17 * s, 0.088, -0.668], 0.036, 0.041 * F, 0.015, b4, 'legF', li, { w: L });
+      cone([0.17 * s, 0.082, -0.672], [0.17 * s, 0.012, -0.69], 0.047 * F, 0.062 * F, 0.008, b5, 'hoof', li, { floor: true });
+    } else {
+      ell([0.17 * s, 1.1, 0.5], [0.16, 0.26, 0.26], 0.07, b1, 'body', -1, W);
+      cone([0.19 * s, 1.2, 0.56], [0.2 * s, 0.99, 0.36], 0.16, 0.105, 0.08, b1, 'body', -1, { w: W });
+      cone([0.22 * s, 0.97, 0.33], [0.18 * s, 0.58, 0.66], 0.105, 0.054, 0.04, b2, 'legH', li, { w: L });
+      ell([0.2 * s, 0.84, 0.47], [0.075, 0.13, 0.1], 0.04, b2, 'legH', li, L);
+      ell([0.17 * s, 0.56, 0.67], [0.052, 0.068, 0.068], 0.02, b3, 'legH', li, L);
+      cone([0.17 * s, 0.6, 0.69], [0.17 * s, 0.6, 0.735], 0.03, 0.028, 0.02, b3, 'legH', li, { w: L });
+      cone([0.17 * s, 0.52, 0.672], [0.17 * s, 0.19, 0.635], 0.042, 0.039, 0.015, b3, 'legH', li, { w: L });
+      cone([0.17 * s, 0.5, 0.7], [0.17 * s, 0.21, 0.662], 0.027, 0.029, 0.02, b3, 'legH', li, { w: L });
+      ell([0.17 * s, 0.165, 0.642], [0.048, 0.052, 0.056], 0.02, b4, 'legH', li, L);
+      cone([0.17 * s, 0.16, 0.632], [0.17 * s, 0.088, 0.592], 0.036, 0.04 * F, 0.015, b4, 'legH', li, { w: L });
+      cone([0.17 * s, 0.082, 0.588], [0.17 * s, 0.012, 0.572], 0.045 * F, 0.059 * F, 0.008, b5, 'hoof', li, { floor: true });
+    }
+  });
+  void bd;
+  return out;
+}
+
+/** Spine bones weighted by z (pelvis .. chest). */
+function spineWeights(z: number, bd: BoneDef[], out: Map<number, number>, w: number) {
+  const ids = [B.pelvis, B.spine1, B.spine2, B.chest];
+  const zs = ids.map((i) => bd[i].pos[2]);
+  if (z >= zs[0]) { out.set(ids[0], (out.get(ids[0]) ?? 0) + w); return; }
+  if (z <= zs[3]) { out.set(ids[3], (out.get(ids[3]) ?? 0) + w); return; }
+  for (let i = 0; i < 3; i++) if (z <= zs[i] && z >= zs[i + 1]) {
+    const t = (zs[i] - z) / (zs[i] - zs[i + 1]);
+    const s = t * t * (3 - 2 * t);
+    out.set(ids[i], (out.get(ids[i]) ?? 0) + w * (1 - s)); out.set(ids[i + 1], (out.get(ids[i + 1]) ?? 0) + w * s);
+    return;
+  }
+}
+
+export interface BodyGeo {
+  geo: THREE.BufferGeometry;
+  /** per-vertex part id and leg index (coat.ts) */
+  part: Uint8Array; leg: Int8Array;
+  tris: number;
+}
+
+export interface BodyArrays { pos: Float32Array; nrm: Float32Array; index: Uint32Array; skinI: Uint16Array; skinW: Float32Array; part: Uint8Array; leg: Int8Array }
+
+/** The body mesh as plain arrays (runs in the horse worker, or inline). */
+export function computeBody(build: HorseBuild, lod: HorseLod): BodyArrays {
+  const bd = bones(build);
+  const pr = prims(build, bd);
+  const k = BUILDS[build].k;
+  const h = LOD_CELL[lod];
+  const m = mesh(pr, [-0.5 * (build === 'draft' ? 1.12 : 1), -0.02, -1.85 * k], [0.5 * (build === 'draft' ? 1.12 : 1), 2.15 * k, 1.15 * k], h);
+  const nv = m.pos.length / 3;
+  const skinI = new Uint16Array(nv * 4), skinW = new Float32Array(nv * 4);
+  const part = new Uint8Array(nv), leg = new Int8Array(nv);
+  const acc = new Map<number, number>();
+  const ds = new Float64Array(pr.length);
+  for (let v = 0; v < nv; v++) {
+    const x = m.pos[v * 3], y = m.pos[v * 3 + 1], z = m.pos[v * 3 + 2];
+    acc.clear();
+    let dmin = 1e9;
+    for (let i = 0; i < pr.length; i++) { const d = primDist(pr[i], x, y, z); ds[i] = d; if (d < dmin) dmin = d; }
+    for (let i = 0; i < pr.length; i++) {
+      const p = pr[i];
+      const band = Math.max(0.02, p.k * 0.9);
+      const t = 1 - (ds[i] - dmin) / band;
+      if (t <= 0) continue;
+      const w = t * t;
+      if (p.bone < 0) spineWeights(z, bd, acc, w); else acc.set(p.bone, (acc.get(p.bone) ?? 0) + w);
+    }
+    const top = [...acc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const sum = top.reduce((a, e) => a + e[1], 0) || 1;
+    top.forEach(([b, w], i) => { skinI[v * 4 + i] = b; skinW[v * 4 + i] = w / sum; });
+    const np = pr[m.near[v]];
+    part[v] = PART_ID[np.part]; leg[v] = np.leg;
+  }
+  return { pos: m.pos, nrm: m.nrm, index: m.index, skinI, skinW, part, leg };
+}
+
+function toGeo(a: BodyArrays): BodyGeo {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(a.pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(a.nrm, 3));
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(a.skinI, 4));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(a.skinW, 4));
+  geo.setIndex(new THREE.BufferAttribute(a.index, 1));
+  geo.computeBoundingSphere();
+  return { geo, part: a.part, leg: a.leg, tris: a.index.length / 3 };
+}
+
+const cache = new Map<string, BodyGeo>();
+const pending = new Map<string, Promise<BodyGeo>>();
+/** The cached body mesh for a build and LOD, generating it now (on this thread) if needed. */
+export function bodyGeometry(build: HorseBuild, lod: HorseLod): BodyGeo {
+  const key = `${build}:${lod}`;
+  let g = cache.get(key);
+  if (!g) { g = toGeo(computeBody(build, lod)); cache.set(key, g); }
+  return g;
+}
+export const bodyCached = (build: HorseBuild, lod: HorseLod) => cache.has(`${build}:${lod}`);
+
+let worker: Worker | null | undefined;
+let reqId = 0;
+const waiting = new Map<number, (a: BodyArrays | null) => void>();
+function horseWorker(): Worker | null {
+  if (worker !== undefined) return worker;
+  try {
+    worker = typeof Worker !== 'undefined' ? new Worker(new URL('./horseWorker.ts', import.meta.url), { type: 'module' }) : null;
+    worker?.addEventListener('message', (e: MessageEvent<{ id: number; arrays?: BodyArrays; error?: string }>) => { const cb = waiting.get(e.data.id); waiting.delete(e.data.id); cb?.(e.data.arrays ?? null); });
+  } catch { worker = null; }
+  return worker;
+}
+/** The body mesh, generated off the main thread when workers are available (falls back to inline). */
+export function bodyGeometryAsync(build: HorseBuild, lod: HorseLod): Promise<BodyGeo> {
+  const key = `${build}:${lod}`;
+  const hit = cache.get(key);
+  if (hit) return Promise.resolve(hit);
+  let p = pending.get(key);
+  if (p) return p;
+  const w = horseWorker();
+  p = !w ? Promise.resolve(bodyGeometry(build, lod)) : new Promise<BodyGeo>((res) => {
+    const id = ++reqId;
+    waiting.set(id, (a) => { const g = a ? toGeo(a) : toGeo(computeBody(build, lod)); cache.set(key, g); pending.delete(key); res(g); });
+    w.postMessage({ id, build, lod });
+  });
+  pending.set(key, p);
+  return p;
+}
+
+/** Where a ray from `o` along `d` meets the body (rest pose), for placing eyes, mane roots and tack. */
+const primCache = new Map<HorseBuild, { pr: Prim[]; bd: BoneDef[] }>();
+function primsOf(build: HorseBuild) {
+  let c = primCache.get(build);
+  if (!c) { const bd = bones(build); const pr = prims(build, bd); for (const p of pr) primBounds(p); c = { pr, bd }; primCache.set(build, c); }
+  return c;
+}
+
+/** Skin weights (top four bones) for a point on or near the body, as the body mesh itself is weighted. */
+export function skinAt(build: HorseBuild, x: number, y: number, z: number, only?: (p: Prim) => boolean): [number[], number[]] {
+  const { pr, bd } = primsOf(build);
+  const list = only ? pr.filter(only) : pr;
+  const acc = new Map<number, number>();
+  const ds = list.map((p) => primDist(p, x, y, z));
+  const dmin = Math.min(...ds);
+  list.forEach((p, i) => {
+    const t = 1 - (ds[i] - dmin) / Math.max(0.02, p.k * 0.9);
+    if (t <= 0) return;
+    if (p.bone < 0) spineWeights(z, bd, acc, t * t); else acc.set(p.bone, (acc.get(p.bone) ?? 0) + t * t);
+  });
+  const top = [...acc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const sum = top.reduce((a, e) => a + e[1], 0) || 1;
+  const I = [0, 0, 0, 0], W = [0, 0, 0, 0];
+  top.forEach(([b, w], i) => { I[i] = b; W[i] = w / sum; });
+  return [I, W];
+}
+
+export function surfaceHit(build: HorseBuild, o: V3, d: V3, maxT = 2): V3 | null {
+  const { pr } = primsOf(build);
+  let t = 0;
+  for (let i = 0; i < 200 && t < maxT; i++) {
+    const x = o[0] + d[0] * t, y = o[1] + d[1] * t, z = o[2] + d[2] * t;
+    const f = fieldOf(pr, x, y, z);
+    if (f < 0.0005) return [x, y, z];
+    t += Math.max(f * 0.8, 0.001);
+  }
+  return null;
+}
+function primBounds(p: Prim) {
+  const m = p.k + 0.02;
+  if (p.kind === 'ell') { p.lo = [p.a[0] - p.r[0] - m, p.a[1] - p.r[1] - m, p.a[2] - p.r[2] - m]; p.hi = [p.a[0] + p.r[0] + m, p.a[1] + p.r[1] + m, p.a[2] + p.r[2] + m]; }
+  else { const b = p.b!, R = Math.max(p.r[0], p.r[1]) + m; p.lo = [Math.min(p.a[0], b[0]) - R, Math.min(p.a[1], b[1]) - R, Math.min(p.a[2], b[2]) - R]; p.hi = [Math.max(p.a[0], b[0]) + R, Math.max(p.a[1], b[1]) + R, Math.max(p.a[2], b[2]) + R]; }
+}
+
+/** Outward surface normal of the rest body at p (field gradient). */
+export function surfaceNormal(build: HorseBuild, p: V3): V3 {
+  const { pr } = primsOf(build);
+  const e = 0.004, f = (x: number, y: number, z: number) => fieldOf(pr, x, y, z);
+  const g: V3 = [f(p[0] + e, p[1], p[2]) - f(p[0] - e, p[1], p[2]), f(p[0], p[1] + e, p[2]) - f(p[0], p[1] - e, p[2]), f(p[0], p[1], p[2] + e) - f(p[0], p[1], p[2] - e)];
+  const l = Math.hypot(...g) || 1;
+  return [g[0] / l, g[1] / l, g[2] / l];
+}

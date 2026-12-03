@@ -4,6 +4,127 @@ This file is the source of truth for the vehicles workstream: read it first, upd
 Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`, based on
 `claude/tenderloin-74-engine-qi54lt`.
 
+## Session 7: the horse body (oversight queue: after crash amortisation, wheel detach, rollover)
+Code: `src/vehicles/horse/` (`rig.ts`, `sdf.ts`, `body.ts`, `hair.ts`, `coat.ts`, `gait.ts`, `tack.ts`,
+`Horse.ts`, `HorseViews.ts`, `horseWorker.ts`). Tests: `tests/vehicles_horse.test.ts`. Shots: `--only horse`.
+
+- **Sources scouted first (CC0), then not shipped.**
+  - Quaternius *Ultimate Animated Animals*: CC0. The Google Drive download was over its quota, so I
+    could not fetch it.
+  - Quaternius *Farm Animals* (OpenGameArt): CC0, licence file read. Its horse is 690 flat-shaded
+    triangles with walk, run, idle, jump and death clips. It has no trot, graze, eat or led gait,
+    and it sits far below the vehicles' look.
+  - OpenGameArt "Rigged Horse": CC0, a Blender file only. "Horse lowpoly": CC-BY, so excluded.
+  - Poly Haven has only a horse-head carving and a statue. Poly Pizza was blocked (Cloudflare).
+  - Instead, the horse is generated like the cars, so there is no third-party licence. All of this
+    is logged in `docs/licenses/ASSETS.md`.
+- **Body.** About 70 ellipsoids and round cones are laid on a 39-bone skeleton and blended with a
+  smooth minimum.
+  - Meshed by surface nets on a narrow band, with vertices projected onto the surface and normals
+    from the field.
+  - Skin weights come from the primitives each vertex sits near. The trunk is weighted along the
+    spine by z.
+  - Two builds: `light` (riding and police type, about 1.6 m at the withers) and `draft` (carriage
+    type: 5% taller, wider, thicker legs, bigger hooves, fetlock feathering).
+  - LODs 0–3 run 73k / 39k / 18k / 6.7k triangles (light build, mane and tail included). Phone
+    quality uses LOD3 beyond the hero distance.
+  - Meshing costs 70–800 ms of CPU, so `HorseViews` builds in a worker (`horseWorker.ts`). A
+    horse shows once its first LOD is ready, and higher LODs swap in when they arrive.
+- **Small parts and hair.**
+  - Cupped ears and almond eyes (clear-coated) are separate, so they survive coarse cells.
+  - Mane (full, or pulled short on police horses), forelock, a fanned tail and a draft horse's
+    feathering are skinned ribbons with a generated strand alpha map.
+- **Coats.** Bay, dark bay, chestnut, black, dapple grey (cellular dapples), flea-bitten grey and
+  piebald.
+  - Face markings: star, stripe, blaze or snip. Socks per leg, with pale hooves under white.
+  - Bays and greys get black points; the topline is darker and the belly lighter.
+  - Seeded per horse. The police pool is bays, browns, chestnut and black.
+- **Surface.** Physical material with sheen on High/Ultra. A triplanar coat-grain bump and
+  gloss variation is sampled in rest space and fades with distance.
+  - The grain is ours, encoded with the engine's `tools/textures/ktx2.ts` as
+    `public/vehicles/ktx2/coat.{512,1024}.ktx2` (UASTC data).
+  - `preloadHorseTextures(renderer, quality)` loads it through `src/render/Textures.ts`. Without
+    the loader, a 256² runtime copy is used.
+- **Gaits** are procedural, with no clips (`gait.ts`).
+  - Footfall tables and speeds:
+
+    | Gait | Beat | Speed |
+    |---|---|---|
+    | Walk | 4-beat lateral | about 1.4 m/s |
+    | Trot | diagonal pairs | about 3.2 m/s |
+    | Canter | 3-beat | 5–6.5 m/s |
+    | Gallop | transverse 4-beat | 7+ m/s |
+
+  - Gaits are blended by speed, and `bolt` skips the trot.
+  - Hooves follow stance and swing arcs: the fetlock sinks under load, the hoof breaks over at
+    the toe and folds in swing.
+  - Legs are solved by a swinging scapula, humerus or femur plus two-bone IK: the knee bends
+    forward, the hock back.
+  - The trunk bobs (twice per stride at walk and trot) and rocks at the canter and gallop.
+  - The spine and neck bend into turns. The head nods with the forelegs.
+  - Tested: planted hooves slip less than 2 mm a frame in every gait, and the IK reaches within
+    5 mm.
+- **States** (the sim's views):
+  - stand: a hind leg cocked on its toe now and then, looking about, ear flicks, fly-swatting tail.
+  - graze: the neck pivots at its base until the muzzle reaches the grass, with a foreleg forward
+    and steps now and then.
+  - eat: muzzle at hand height (`handY`) while chewing.
+  - led: head low and turned.
+  - bolt: head up, ears pinned, tail up.
+- **Tack** is built on the body surface and skinned to the same bones (`tack.ts`).
+  - Bridle: crownpiece, browband (white on police horses), cheekpieces, noseband, throatlatch,
+    snaffle rings.
+  - `police`: saddle with pommel and cantle on a navy pad with white piping, girth, breastplate,
+    stirrup leathers and irons, a rolled raincoat behind the cantle.
+  - `carriage`: padded collar with brass hames and knobs, harness saddle with terrets and shaft
+    tugs, bellyband, breeching and hip straps, crupper, blinkers, a red plume.
+  - `halter`: a plain headcollar with a chin ring.
+  - Reins, driving lines, traces and the lead rope are live sagging straps:
+    - `h.reinsTo` is the rider's or driver's hands. Unset, police reins drape over the neck to the
+      pommel.
+    - `h.leadTo` is the leader's hand.
+- **Anchors** (`h.anchors()`, world space):
+  - `saddle` (seat matrix), `stirrupL/R`, `bitL/R`, `chin` (lead).
+  - Carriage: `tugL/R` (shaft tugs), `terretL/R`, `traceL/R` (singletree hitch).
+  - Characters seat the mounted officer on `saddle` with feet at the stirrups. A hansom carriage
+    hooks its shafts to the tugs and its singletree to the traces.
+- **Sim hook-up:**
+  - `new HorseViews(scene, { quality, tackOf, leadHand }).sync(wildlifeViews, dt, cameraPos)`
+    takes `species: 'horse'` views from sim's `spawnHorse` / `horseLure` / `horseLead`
+    (`claude/nice-sagan-2jh4m2`).
+  - It eases each pose toward the view and picks the LOD by distance (9 / 22 / 50 m, hidden past
+    160 m).
+  - Seeds the coat from `variant` and id. Loose horses default to a halter.
+  - The shots drive it with a grazing and a trotting view, plus a pigeon view it ignores.
+- **Costs** (headless): pose update for four horses is about 0.22 ms a frame. LOD3 meshing is
+  70–180 ms (in the worker in the game). Tack is 20–45 ms once per horse.
+- **Shots:** `horse_body.jpg` (side, three-quarters, head), `horse_tack.jpg` (police, carriage,
+  halter), `horse_gaits.jpg` (all eight states mid-stride), `horse_coats.jpg`, `horse_lods.jpg`,
+  `horse_views.jpg`.
+  - **Before:** there was no horse. Sim's mounted officer rendered as a ped with a `horse` prop.
+
+### vs GTA V / VI / RDR2 (horse)
+- **GTA V** has no rideable or street horses; its animals are clip-driven quadrupeds. Ours is
+  past that for a city horse: real gaits by speed, tack variants and live reins.
+- **RDR2** is the bar: hand-modelled, muscle-simulated horses with fur shells, mane physics,
+  dirt and sweat, and hundreds of mocap clips. Ours is behind on:
+  - Muscle definition: the field is smooth, with no veins or tendons.
+  - Coat depth: there are no fur shells, only a grain bump and sheen.
+  - Mane and tail motion: they're skinned, with no simulation.
+  - Mocap subtlety in transitions.
+- **GTA VI** (trailers) shows animals at RDR2-like fidelity in a modern city. To get closer:
+  - Muscle and vein normal detail baked from the field.
+  - Fur shells on High/Ultra.
+  - Mane and tail springs.
+  - Sweat and dirt masks like the cars' wear.
+  - A carriage to put behind the carriage horse.
+
+### Next for the horse
+- [ ] Hansom carriage (vehicle-side) on the tug and trace anchors. Rider seating with characters.
+- [ ] Mane and tail spring dynamics. Sweat and lather after a bolt. Hoof sounds to audio
+      (footfall events from `gait.ts`).
+- [ ] Terrain-following hooves on slopes and kerbs (the gait plants on the root plane today).
+
 ## Session 6: item 0, base model fidelity (oversight review of visual_dents)
 - **Hero LOD0** for the player car and the near ring (`updateHeroRing`, `HERO_RING`): low/phone
   = player only, medium +1, high/ultra +3 within 30 m, with hysteresis at 38 m. At most one

@@ -45,6 +45,12 @@ export { setHandlingPreset, handlingPreset, setClassScale, classScales, HANDLING
 export { MODS, MOD_BY_ID, modsFor, withMod, moddedVariant, type ModDef, type ModSlot } from './mods';
 export { colourName } from './Vehicle';
 export { createStaticCar, type StaticCarOptions } from './staticCar';
+export { Horse, preloadHorseTextures, type HorseOptions } from './horse/Horse';
+export { HorseViews, type HorseViewLike, type HorseViewsOptions } from './horse/HorseViews';
+export { coatFor, type Coat, type CoatId } from './horse/coat';
+export type { HorseState, GaitInput } from './horse/gait';
+export type { TackKind } from './horse/tack';
+export type { HorseBuild } from './horse/rig';
 export { setHeroDensity } from './assets';
 export { textureTier, preloadCompressedTextures, compressedTexturesInUse } from './gen/materials';
 export { StreetProps, type StreetPropKind, type StreetPropOptions } from './props/streetProps';

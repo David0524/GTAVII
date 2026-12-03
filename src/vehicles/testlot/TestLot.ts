@@ -20,6 +20,9 @@ import { VehicleLights, type VehicleClass } from '../../shared/traffic';
 import { CarLightPool, updateCarLights, setGroundLightLevel , setRoadWetness, setWetMask } from '../lighting';
 import { VENDOR_SPECS, type VendorPropId } from '../props/vendorModels';
 import type { VendorView } from '../props/VendorProps';
+import { Horse } from '../horse/Horse';
+import { HorseViews } from '../horse/HorseViews';
+import type { GaitInput } from '../horse/gait';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
@@ -467,9 +470,20 @@ export async function runTestLot() {
     vendors?.update(DT);
     street.update(DT);
     skids.update(DT);
+    for (const e of horses) {
+      // test driving: move along the heading at the commanded speed, turning at `turn` rad/s
+      const y = e.h.object.rotation.y + (e.turn ?? 0) * DT;
+      e.h.object.rotation.y = y;
+      e.h.object.position.x -= Math.sin(y) * e.input.speed * DT; e.h.object.position.z -= Math.cos(y) * e.input.speed * DT;
+      e.h.update(DT, e.input);
+    }
+    horseViews.sync(horseViewList, DT, camera.position);
     physMs = physMs * 0.95 + (performance.now() - t0) * 0.05;
   };
   let acc = 0;
+  const horses: { h: Horse; input: GaitInput; turn?: number }[] = [];
+  const horseViews = new HorseViews(scene, { quality: qname as never });
+  const horseViewList: { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number }[] = [];
 
   const api = {
     backend, quality: qname, world, scene, camera, renderer,
@@ -578,6 +592,14 @@ export async function runTestLot() {
       world.createCollider(RAPIER.ColliderDesc.cuboid(w / 2, h / 2, 0.2).setTranslation(x, h / 2, z - 0.2));
       return { x, y: h - 0.55, z: z + 1.1 };
     },
+    /** Horses (procedural body and gaits): add one at a pose and drive it with speed/state (and a turn rate). */
+    addHorse(o: ConstructorParameters<typeof Horse>[0], pose: { x: number; z: number; yaw: number }, input: GaitInput = { speed: 0, state: 'stand' }) {
+      const h = new Horse({ quality: qname as never, ...o });
+      h.setPose(pose.x, 0, pose.z, pose.yaw); scene.add(h.object);
+      const e = { h, input, turn: 0 }; horses.push(e); return e;
+    },
+    clearHorses() { for (const e of horses) e.h.dispose(); horses.length = 0; },
+    horses, Horse, horseViews, horseViewList,
     hill: { x: HILL_X, heightAt: (x: number, z: number) => roadHeight(x, z) },
     moveTraffic,
     stats() {
