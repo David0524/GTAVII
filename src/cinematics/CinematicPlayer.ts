@@ -81,6 +81,7 @@ export class CinematicPlayer {
     this.scene = scene; this.opts = opts;
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
+    const props = (scene as { props?: import('./schema').CutsceneProp[] }).props; if (props?.length) this.host.cutsceneProps?.(props);
     this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n));
     this.tl = this.rebuild();
     this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '';
@@ -373,6 +374,7 @@ export class CinematicPlayer {
     if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
     this.host.cutsceneSet?.(null);
     this.host.post?.reset?.();
+    this.host.clearCutsceneProps?.();
     this.host.scene?.remove(this.actors);
     this.handOffCast(tl);
     this.host.playerVisible?.(true);
