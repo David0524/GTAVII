@@ -63,20 +63,36 @@ export async function runCharactersTest() {
   else if (scene === 'street') tick = await (await import('./StreetTest')).street(world, camera, factory, report, qp);
   else if (scene === 'move') tick = (await import('./MoveCourse')).moveCourse(world, camera, factory, report, qp);
   else if (scene === 'ict') tick = await (await import('./IctTest')).ictScene(world, camera, report, qp);
+  // ?sss=1: render through a post pipeline with the separable skin SSS (sss=0: the same pipeline, SSS off, for A/B)
+  let draw = () => renderer.render(world, camera);
+  if (qp.has('sss')) {
+    const { skinSSS, sssUniforms } = await import('../render/skinSSS');
+    const { skinPost, skinMRT } = await import('../render/skinLighting');
+    skinMRT.enabled = true;
+    const { pass, mrt, output, vec4: v4, renderOutput } = await import('three/tsl');
+    const post = new THREE.PostProcessing(renderer as unknown as THREE.WebGPURenderer);
+    const sp = pass(world, camera, { samples: 4 }); sp.setMRT(mrt({ output, sss: v4(0) }));
+    const on = qp.get('sss') !== '0';
+    sssUniforms.strength.value = on ? 1 : 0; skinPost.value = on ? 1 : 0;
+    if (qp.has('sssw')) sssUniforms.width.value = num('sssw', 1);
+    const col = qp.get('sssdbg') ? sp.getTextureNode('sss') : skinSSS(sp.getTextureNode('output'), sp.getTextureNode('sss'), sp.getTextureNode('depth'), camera);
+    post.outputNode = col; void renderOutput;
+    draw = () => post.render();
+  }
   const simT = qp.has('t') ? num('t', 0) : -1;
   const frameMs: number[] = [];
   if (simT >= 0) {
     const steps = Math.round(simT * 60);
     for (let i = 0; i < steps; i++) tick(1 / 60);
     if (report.waitFor) { await report.waitFor(tick); delete report.waitFor; }
-    renderer.render(world, camera); // warm-up (shader compile)
-    for (let i = 0; i < 3; i++) { const t0 = performance.now(); tick(1 / 60); renderer.render(world, camera); frameMs.push(performance.now() - t0); }
+    draw(); // warm-up (shader compile)
+    for (let i = 0; i < 3; i++) { const t0 = performance.now(); tick(1 / 60); draw(); frameMs.push(performance.now() - t0); }
     report.renderMsSoftware = frameMs;
     // static capture: stop rendering so the headless screenshot isn't starved by software frames
-    requestAnimationFrame(() => { renderer.render(world, camera); (window as any).__CHAR = { ready: true, report }; });
+    requestAnimationFrame(() => { draw(); (window as any).__CHAR = { ready: true, report }; });
   } else {
     const clock = new THREE.Timer();
-    renderer.setAnimationLoop((t) => { clock.update(t); tick(Math.min(0.05, clock.getDelta())); renderer.render(world, camera); });
+    renderer.setAnimationLoop((t) => { clock.update(t); tick(Math.min(0.05, clock.getDelta())); draw(); });
     (window as any).__CHAR = { ready: true, report };
   }
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });

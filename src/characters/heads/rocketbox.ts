@@ -14,6 +14,7 @@ import { SkinNodeMaterial } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
 import { hairMaterial, hairStrands } from '../render/materials';
+import { strandTangents } from '../render/meshes';
 import { JOINT_INDEX as JI } from '../rig';
 import type { Appearance } from '../body/appearance';
 
@@ -490,6 +491,8 @@ export function headWithHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, 
   geo.setAttribute('m1', new THREE.BufferAttribute(cat(hair.m1, 4, (_v, c) => (c === 0 ? 7 : c === 1 ? 5 : c === 2 ? hairGrey : 0)), 4));
   const I = new Uint32Array(hair.index.length + idx.length); I.set(hair.index); for (let i = 0; i < idx.length; i++) I[hair.index.length + i] = idx[i] + hn;
   geo.setIndex(new THREE.BufferAttribute(I, 1));
+  // strand directions from the conformed card positions (the face part gets unused ones)
+  geo.setAttribute('tangent', new THREE.BufferAttribute(strandTangents(geo.attributes.position.array, geo.attributes.uv.array, I, hn + n), 4));
   geo.computeBoundingSphere();
   tmp.geometry.dispose();
   const bt = o.bodyTone ? hexRGB(o.bodyTone).map(toLin) as [number, number, number] : null;

@@ -1809,3 +1809,43 @@ delphine:act3    mh_delphine_suit
   - Greyness is graded: at the temples or flecked 0.3, grey 0.55, white or silver 0.85. Before, every mention of grey meant 0.5.
 - **Still open:** our card hair draws `afroShort` too tall (Delroy's "short, close-cropped Afro" reads as a full Afro). Narrative's styles go into the hair-and-skin milestone as test cases: cornrows under a headwrap, a tall Afro, a bob wig, a comb-over.
 - **Tried and reverted (2026-12-03):** routing `afroShort` to the close-crop path. The top came down to 0.187 m above the head joint (from 0.248; short hair is 0.183), but the card fringe logic then hung a straight fringe over the forehead. The proper fix goes in the hair milestone: a dedicated coily-crop generator (tight curls along the scalp, a soft rounded hairline) rather than the card or round-volume paths. Also for the milestone: grey 0.3 on near-black hair still reads too light.
+
+### Hair-and-skin milestone, part 1: Marschner-lite hair + separable skin SSS (2026-12-03) — shot 75
+- **Hair lighting** (`src/characters/render/hairLighting.ts`, `HairNodeMaterial`). A lighting model after Karis (2016):
+  - per scene light it computes R, TT and TRT lobes (a longitudinal Gaussian with the cuticle shift, Karis's azimuthal and Fresnel/absorption terms) plus a Kajiya-Kay/wrap multiple-scatter diffuse;
+  - it replaces stock GGX plus a hand-placed Kajiya-Kay emissive that used a fixed light direction;
+  - it runs for every light in the scene, so a streetlamp or a backlight now gives the TT glow;
+  - the face merged into a lead's hair draw keeps the stock model (`hairWeightNode` = 0).
+- **Strand direction:** a `tangent` attribute (`meshes.ts strandTangents`, dP/dv from each triangle's uv Jacobian, area-weighted), skinned with the mesh.
+  - The first version took screen-space derivatives, which are constant per triangle, so the highlights came out faceted (A/B with `?hairdT=1`).
+  - Shells use the combed-down direction on the volume.
+- **Self-shadow:** Beer-Lambert through the volume, from layer depth (cards: layer and toward the root; shells: layer) and how far round the head from the light the point faces.
+  - It is not a deep-opacity map: there is no per-light hair shadow pass, so one lock can't shadow another.
+  - It gets the dark interior and the unlit side.
+- **Coily hair:** longitudinal roughness 0.78 against 0.34 for straight hair, and specular ×0.55, so the highlight spreads into a sheen. Pomade: roughness 0.24, specular ×1.7.
+- **Grey/white hair:** per-card tone ±12%, per-strand value on grey strands (before, one flat 0.72 grey), and a darker scalp paint under grey hair. Before, the scalp was a flat light-grey cap that read as a helmet.
+- **A/B:** `?oldhair=1` restores the previous shading.
+- **Skin SSS** (`src/characters/render/skinSSS.ts`). Separable SSS after Jimenez (2015):
+  - two 11-tap passes on the HDR colour, only where the skin materials flag an `sss` MRT output (SkinNodeMaterial adds it when `skinMRT.enabled`);
+  - the kernel is d'Eon & Luebke's six-Gaussian skin profile (red scatters about 3× as far as blue), 3 mm half-width on the skin, scaled by projection and depth;
+  - follow-surface rejects samples across depth jumps or off skin;
+  - non-skin pixels take an early-out after one mask fetch;
+  - while the pass runs, the pre-integrated wrap is cut by 60% and the red normal softening by 40%, so the light doesn't scatter twice.
+  - Test with `?sss=1` (`sss=0` is the same pipeline with SSS off; `sssw=` sets the width; `sssdbg=1` shows the mask).
+- **Engine wiring** is one block in PostFX (not done here: PostFX is the engine's file), set before the first frame:
+  `skinMRT.enabled = true; sp.setMRT(mrt({ output, sss: vec4(0) })); hdr = skinSSS(sp.getTextureNode('output'), sp.getTextureNode('sss'), sp.getTextureNode('depth'), camera)`
+  - The pass needs `samples: 4`, or the hair's alpha-to-coverage falls back to a hard alpha test.
+- **Honest limits:**
+  - The SSS blurs specular too: there is one colour target, and the paper keeps specular separate. Highlights on skin go slightly softer.
+  - Headless SwiftShader frame times say nothing about cost. On a GPU, expect 2 passes × 11 taps × 3 fetches per skin pixel.
+  - Nick's white card hair still shows card structure (flat sheets with stepped edges) from the side. Headless rendering has no MSAA, so alpha-to-coverage is a hard test. The cards are also wide for light hair, which hides nothing. This needs narrower cards for light hair, or strands.
+  - Delphine's coily shell now reads as lumpy clumps rather than a flat black cap: better, but still not tight curls.
+- **vs GTA V/VI/RDR2:**
+  - GTA V's hair is alpha cards with a Kajiya-Kay-style highlight. Ours now has a physically based three-lobe model with the TT backlight glow, which is closer to RDR2/GTA VI-era shading.
+  - RDR2 and GTA VI have deep shadow maps and denser cards or strands, which we lack. Their skin is screen-space SSS with a separate specular. Ours matches the technique but not the separate specular.
+- **Still in the milestone:**
+  - the coily-crop generator for afroShort (Delroy);
+  - the neck seam (Delphine's head-mesh flange shows clearly in close-ups);
+  - grey-on-black reading too light;
+  - narrower cards for white hair;
+  - re-rendering scene=cast.
