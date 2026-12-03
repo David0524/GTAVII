@@ -10,7 +10,7 @@ import type { FaceFrame } from './face';
 import { fabricMat, lin, torsoRadius, type GarmentCtx } from './garments';
 import { KIND, MeshBuilder, type MatData } from './MeshBuilder';
 
-export interface AccCtx extends GarmentCtx { face: FaceFrame; app: Appearance; /** a substituted head's face (Rocketbox/ICT): glasses sit on it */ subHead?: { browZ: number; hx: number; hz: number; cz: number } }
+export interface AccCtx extends GarmentCtx { face: FaceFrame; app: Appearance; /** a substituted head's face (Rocketbox/ICT): glasses sit on it */ subHead?: { browZ: number; hx: number; hz: number; cz: number; eyeL?: [number, number, number]; eyeR?: [number, number, number] } }
 
 type V3 = [number, number, number];
 
@@ -135,7 +135,9 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
 const thickDepth = (k: string) => (k === 'horn' || k === 'catEye' ? 0.004 : 0.0022);
 function glasses(ctx: AccCtx, mb: MeshBuilder) {
   const g = ctx.outfit.glasses!;
-  const ff = ctx.face;
+  // on a substituted head, its own eyes (left/right by x, as our face frame orders them)
+  const se = ctx.subHead?.eyeL && ctx.subHead?.eyeR ? [ctx.subHead.eyeL, ctx.subHead.eyeR].sort((a, b) => (Math.sign(ctx.face.eyeL[0]) > 0 ? b[0] - a[0] : a[0] - b[0])) : null;
+  const ff = se ? { ...ctx.face, eyeL: se[0], eyeR: se[1], eyeDist: Math.hypot(se[0][0] - se[1][0], se[0][1] - se[1][1], se[0][2] - se[1][2]) } : ctx.face;
   const s = ff.eyeDist / 0.064;
   const J = JI.Head;
   const frameM: MatData = { cA: lin(g.frame), cB: lin(g.frame), m0: [0, 0, g.kind === 'aviator' || g.frame === '#b08a3a' || g.frame === '#9a9a98' ? 0.3 : 0.35, 0.6], m1: [g.kind === 'aviator' ? KIND.metal : KIND.leather, 0, 0, 0] };
@@ -163,7 +165,7 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
   const seg = ctx.lod === 0 ? 20 : 12;
   const sj = [J, 0, 0, 0], sw = [1, 0, 0, 0];
   for (const eye of [ff.eyeL, ff.eyeR]) {
-    const cx = eye[0] + Math.sign(eye[0]) * 0.002, cy = eye[1] - 0.002;
+    const cx = eye[0] + Math.sign(eye[0]) * 0.002, cy = eye[1] + 0.001; // lenses centred a touch above the pupil (they rode low)
     const pt = (a: number, grow: number): V3 => {
       let ry = h;
       if (g.kind === 'aviator') ry = h * (Math.sin(a) < 0 ? 1.15 : 0.8);

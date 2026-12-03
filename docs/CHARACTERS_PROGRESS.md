@@ -2070,3 +2070,83 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **Eyes:** dark brown in our renders. UI's solid-white eyes came from their build of her (short dark hair, white blouse, likely a Rocketbox pool head) before the IRIS_UV and sclera fix (8ddc3403).
 - **Not verified:** I couldn't re-check on UI's path from here, and the white shard isn't reproduced here; please re-shoot `side_screening`.
 - **Still open:** her face is our generated head (item 3: MakeHuman pool heads).
+
+### Cast identities replace the doll faces (2026-12-03) — shot 89
+- **Heads:** Marjorie, Mi-sook, Mei-lin, Albertine and Odessa now get heads of their own: `lead_cast_<id>`, picked ahead of the pool in index.ts registerCast.
+  - Shapes are synthesised ICT-FaceKit Light identities, hand-set coefficients (mode 0 feminine, mode 2 age, mode 3 breadth).
+  - Skin detail is MakeHuman CC0 (`middleage_caucasian_female`, `middleage_asian_female`, `old_asian_female`, `old_african_female` from the system-assets zip; every .mhmat reads "explicitly released as CC0 in september 2020"; logged in ASSETS.md).
+  - Tones come from the sheets, so there's no tint. Each head is about 1.1 MB, baked in about 40 s (`npx tsx tools/characters/bake-ict.ts cast_<id>`).
+- **Sheet hair on ICT heads** (Character.ts `sepHair`): ICT heads draw on their own (packed textures), and our card or strand hair is conformed to their scalp (`conformHairTo`) and drawn beside them, at both LODs. Under strands the root shell is kept (no painted scalp on ICT heads) and fades to nothing at the hairline.
+- **Head mesh:** ICT head triangles wholly below the seam ring are dropped (`?keepneckrim`).
+- **Fixed on the way:** the strand-LOD block from 07cee7f7 had split `if (merge) … else if (rb) headMesh`, so a non-merged substituted head with a strand LOD would have lost its head mesh. It never happened in practice, because such heads had no strand hair.
+- **Still open:**
+  - Ancestry isn't steerable in ICT's identity modes, so the East Asian faces read only mildly East Asian. Ages stay young-looking even at mode 2 = 3.
+  - A lighter skin plate at the collar on Mi-sook, Mei-lin and Albertine, where the ICT neck meets our neck.
+  - Odessa's hair is item 6.
+- **Size:** +5.6 MB of heads, loaded only for the cast in a scene (same lazy path as the pool).
+
+### Crowd template pool 40+ in the worker (2026-12-03) — shot 90
+- **Pool per tier:** low (phones) 20, medium 40, high 60, ultra 72 (was 12/20/32/40). Per-instance tints (iC/iD: hue, value, per-slot variation) already vary each template further.
+- **Async builds:** templates are now built in the build worker (`crowd/templateBuild.ts`: appearance, outfit, LOD2+LOD3 assembly, animation bake), two in flight; the main thread only writes the atlas and makes the instanced draws. Before, all templates were built synchronously, and the very first `setAgents` call built every one of them (a 5–10 s stall).
+- **Build order:** round-robin by family share, so the first templates to arrive are a mix (built family by family, the opening street was all police).
+- **Stable assignment:** each agent's intended template is chosen over the whole plan (`wantedTemplate`). It borrows a ready one until its own is built, then switches once (it had stayed on the borrowed one: the whole street wore the first few templates).
+- **Atlas:** baking every clip for every template was ~1300 frames each and overflowed the 32k-frame atlas past ~25 templates (silently: "atlas full", no animation). Now:
+  - every template bakes `CORE_CLIPS` (idles, locomotion, talk, cower, the knock-down chain);
+  - each template also bakes 8 of the other actions (6 on low), rotated by template index; a missing action plays the nearest substitute (near-ring peds are full Characters, unaffected);
+  - the atlas has ceil(templates × 800 / 1024) + 1 columns.
+- **Measured (250 peds, scene=crowd):**
+
+| tier | templates | build | atlas | geometry | crowd CPU |
+|---|---|---|---|---|---|
+| high | 60 (45 on garment kits) | worker 9.1 s total (~150 ms each) | 42.9k of 49k frames (~27 MB) | 50.7 MB | 0.54 ms avg / 1.3 ms p95 |
+| low | 20 | worker 2.4 s | 12.7k of 17k frames (~9.6 MB) | 11.9 MB | 0.26 ms |
+
+- **Open:** template geometry at 50 MB on high is the next size target (LOD2 is ~4k tris + kit garments per template; quantised positions would roughly halve it).
+- **Also in this batch:** `rightOf(fwd)` in rideFrame (fwd × up; the rein hands were swapped) with `tests/ride-right.test.ts`.
+
+### Variety, part 2: dresses, flares, red-suit back (2026-12-03) — shot 91
+- **Dresses no longer read sheer:** `GarmentStyle.drape` (garmentFit `drapeFront`). Front-torso cloth from the waist to the upper chest is lifted to the profile's upper envelope below the bust apex and spans across x on a smooth curve, so there is no tuck under the bust and no cleavage cling. Set on the dress kit (1) and the women's top kits (0.7). Combined with part 1 (no paper-white, prints), the slip look is gone.
+- **Flares hang straight from the knee:** procedural trousers flare only from s 1.35 to 2.05 along the leg (exponent 2.2; it was 1.0 → 2.05, ^1.4, which widened the whole calf), and the generator's flare range is 3–5 cm (was 5–8). Kit trousers also get a radius cap about the shin axis below the knee (~6 cm, rising to ~9.5 cm + flare/2 at the hem; `?legcap=0`).
+  - **Open:** the procedural hem pinches in toward the shoe instead of ending as an open bell.
+- **Red-suit back hole (engine crowd-clothing-b):** not reproduced. Three red women's suits (seeds 299, 819, 1046), and Teddy's suit and sport-coat kits, were all seen from behind at LOD 0, 1 and 2 with no hole. The engine shot likely predates the layering pass. Please re-shoot.
+- **Test tools:** `scene=seeds&s=…` (plain generated peds by seed) and `?lod=N` (force every spawn's LOD).
+
+### Item 6, part 1: Teddy's crown, Carmen's fringe and glasses (2026-12-03) — shot 92
+- **Teddy's crown shard:** it was one of the Rocketbox head's own hair cards. Lead heads now drop those cards (`h.meta.lead`); the painted hair reads clean at 85 mm.
+- **Carmen's glasses "low and oversized":**
+  - Her bob's fringe, conformed onto the Rocketbox scalp, hung over her eyes. `conformHair` now keeps hair over the face from going below that head's own brow line (eye line + 2.2 cm).
+  - The bangs cut is 1 cm higher (bob, pageboy).
+  - Horn-rims are scale 1.0 (they were 1.15: 6 × 4.8 cm lenses), centred 1 mm above the pupil.
+  - `headFaceExtents` now also carries the head's eyes, and the glasses use them.
+- **Still open:**
+  - Carmen's centre-part sliver. A part-line cover (`?partcover`: roots on the part lie back along it) read as a raised stripe, so it's off by default.
+  - Carmen's chin and neck seam patch.
+  - Odessa's set (pressed-curl) hair.
+  - Mayhew's close-up.
+  - Teddy's neck flaps.
+
+### Odessa's hair (2026-12-03) — shot 93
+- **Style:** her sheet says "White hair in a neat bun, nearly always under a hat", so she keeps the updo rather than the pressed-curl set suggested earlier. The fault was the stiff fan of white sticks.
+- **Strands lie flat:** "sleek" combed-back styles (updo, slick, ponytail) now lie against the head. They clump tighter toward the tip, spread less in depth (×0.15), frizz less (×0.2), and the updo has lower lift and volume.
+- **No root shell for white or grey hair on ICT heads:** on light hair the shell read as flat white sheets, with a flap at the nape. The scalp shows between thin white strands, which is right at 67.
+- **Still open:**
+  - The bun is still a smooth shell sphere (it needs strands wound round it).
+  - The ICT neck plate at her collar.
+
+### Mayhew's close-up: stray lower lashes (2026-12-03) — shot 94
+- **Cause:** the dark marks about 1 cm under the eyes of our generated heads (Mayhew; Mei-lin before her own head) were MakeHuman's lower-lash helper, which lands below the eye once the face targets apply.
+- **Fix:** only the upper lashes are drawn now (lash triangles below the eye centre are skipped).
+- **Hair:** his comb-over is on strands since board 83.
+- **Still open:** his face is still our generated head (no pool match for a 46-year-old Caucasian man with his build). A baked identity like the five women's (board 89) is the next step if close-ups need him.
+
+### Mayhew's baked identity: not shipped, the ICT neck stitch is open (2026-12-03) — shot 95
+- **Baked, not shipped:** I baked `cast_carl_mayhew` (synthesised ICT shape with MakeHuman CC0 middle-aged Caucasian male skin detail). The face reads as a real man at 85 mm.
+- **Why not:** the ICT head's neck bottom flares out past his neck as a jagged frill at the jaw. It's the same cause as the lighter "collar plate" on the cast women, and it shows most on his thicker neck.
+- **Tried:** trimming the ICT neck higher (`?icttrim=0.012`) opens gaps under the jaw instead.
+- **Status:** the spec stays in ict_leads.json marked "not shipped". The fix is in the cast path's neck stitch for packed heads; Delphine's lead path stitches cleanly and is the reference to diff against.
+
+### Foot locks reset on teleport (engine, 2026-12-03)
+- **Bug:** planted-foot locks kept their world x/z until the foot lifted. After a teleport (newGame moves the lead 120 m) the IK reached back to the old spot and folded the legs.
+- **API:** `Character.resetFootLocks()` clears the locks, the pelvis drop and the step history. `Character.teleport(x, y, z, yaw?)` places the character and resets them.
+- **Automatic reset:** when the root moves more than 1 m in one update (cine placements, warps), the same reset runs.
+- **Test:** `tests/teleport-feet.test.ts` covers both a raw position set and `teleport()`: both feet end up under the character and on the ground. With the reset disabled, the foot stays 0.9 m behind and the test fails. 20/20 pass.

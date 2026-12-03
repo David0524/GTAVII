@@ -15,20 +15,20 @@ import * as THREE from 'three/webgpu';
 import type { BodyModel } from '../body/BodyModel';
 import type { AnimLibrary } from '../anim/AnimLibrary';
 import { generateOutfit, type Outfit } from '../wardrobe/outfit';
-import { assemble, type Assembled } from '../build/assemble';
+import type { Assembled } from '../build/assemble';
 import type { GeoArrays } from '../build/MeshBuilder';
 import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
-import { bakeTemplate, CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake';
+import { CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake';
+import { computeTemplate, type TemplateSpec, type TemplateResult } from './templateBuild';
 import { crowdMaterial, ATLAS_ROWS } from './crowdMaterial';
 import { tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
 import { generateAppearance, type Appearance } from '../body/appearance';
 import type { HandPropKind } from '../weaponRig';
-import { Character, armGirth, type GroundFn } from '../Character';
+import { Character, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
-import { kitFor, CROWD_KITS } from '../wardrobe/kits';
+import { CROWD_KITS } from '../wardrobe/kits';
 import { readyGarmentData } from '../build/rbGarment';
-import { lin } from '../build/garments';
 import type { ArchetypeRegistry } from '../archetypes';
 
 export interface AgentView {
@@ -110,11 +110,13 @@ interface AgentState { phase: number; clip: number; tpl: number; lastX: number; 
   oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null }
 
+// templates: distinct baked people (body, face, outfit, animation set); per-instance tints (iC/iD) vary each further.
+// Oversight: 12 templates for 247 peds read as clones. 20 on phones (low), 40 / 60 / 72 on desktop tiers.
 const QUALITY = {
-  low: { templates: 12, near: 3, nearR: 9, midR: 30, farR: 90 },
-  medium: { templates: 20, near: 6, nearR: 11, midR: 40, farR: 130 },
-  high: { templates: 32, near: 10, nearR: 13, midR: 50, farR: 170 },
-  ultra: { templates: 40, near: 14, nearR: 15, midR: 60, farR: 220 },
+  low: { templates: 20, actions: 6, near: 3, nearR: 9, midR: 30, farR: 90 },
+  medium: { templates: 40, actions: 8, near: 6, nearR: 11, midR: 40, farR: 130 },
+  high: { templates: 60, actions: 8, near: 10, nearR: 13, midR: 50, farR: 170 },
+  ultra: { templates: 72, actions: 8, near: 14, nearR: 15, midR: 60, farR: 220 },
 } as const;
 
 /** Template pools per archetype family (generic uniforms, no insignia). */
@@ -142,6 +144,10 @@ export class CrowdRenderer {
   private lastT = performance.now();
   private worker: Worker | null = null;
   private workerReady = false;
+  private animsReady = false;
+  private workerFailed = false;
+  private tplInFlight = 0;
+  private tplSent = new Map<number, number>();
   private nearPool = new Map<number, Character>();
   private heads: HeadLibrary | null = null;
   private getGround: () => GroundFn | null;
@@ -154,7 +160,7 @@ export class CrowdRenderer {
   private cameraSet = false;
   /** Pending near-ring builds (tests wait for 0). */
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
-  readonly stats = { kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean }) {
     this.kits = !!opts.kits;
@@ -163,14 +169,21 @@ export class CrowdRenderer {
     this.registry = opts.archetypes ?? null;
     this.body = body; this.lib = lib; this.max = opts.max; this.getGround = opts.ground;
     this.q = QUALITY[opts.quality];
-    const cols = 32;
+    // atlas columns of 1024 frames sized to the tier's template pool (~720 frames per template with CORE_CLIPS + a share of
+    // the actions, 800 with headroom); 23 bones × 3 texels × 8 B per frame: low ~9.6 MB … ultra ~33 MB of half-float texture
+    const cols = Math.ceil((this.q.templates * 800) / ATLAS_ROWS) + 1;
     this.atlasData = new Uint16Array(cols * NB * 3 * ATLAS_ROWS * 4);
     this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
     this.material = crowdMaterial(this.atlas);
     // template plan: families by share, varied sex/age, adults only
     let n = 0;
-    for (const f of FAMILIES) for (let i = 0; i < Math.max(1, Math.round(this.q.templates * f.share)); i++) this.toBuild.push(n++);
+    const byFam: number[][] = FAMILIES.map((f) => Array.from({ length: Math.max(1, Math.round(this.q.templates * f.share)) }, () => n++));
+    // build order round-robin by share (general first): templates arrive from the worker over seconds, and every ped
+    // borrows a ready one meanwhile — built family by family, the opening street was all police
+    const order: number[] = [];
+    for (let k = 0; order.length < n; k++) for (const ids of [...byFam].sort((a, b) => b.length - a.length)) { const per = Math.max(1, Math.round(ids.length / Math.min(...byFam.map((x) => x.length)))); for (let r = 0; r < per; r++) { const id = ids[k * per + r]; if (id !== undefined) order.push(id); } }
+    this.toBuild.push(...order);
     this.plan = [];
     for (const f of FAMILIES) for (let i = 0; i < Math.max(1, Math.round(this.q.templates * f.share)); i++) this.plan.push(f);
     // hand carts for garment workers (one instanced draw)
@@ -190,6 +203,8 @@ export class CrowdRenderer {
         if (ks.length) this.worker.postMessage({ type: 'kits', kits: ks });
       }
       this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin' });
+      // the template bakes need the animation library in the worker too
+      this.worker.postMessage({ type: 'anims', url: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims.bin', ambient: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims_ambient.bin' });
     } catch { this.worker = null; }
   }
   private plan: { kind: string; archetype?: string }[];
@@ -197,44 +212,72 @@ export class CrowdRenderer {
   private nearLod: number;
   private kits = false;
 
-  /** Build templates progressively (≈ one per call within a small time budget). */
-  private buildTemplates(budgetMs: number) {
-    const t0 = performance.now();
-    while (this.toBuild.length && performance.now() - t0 < budgetMs) {
-      const i = this.toBuild.shift()!;
-      this.templates[i] = this.buildTemplate(i);
-      this.stats.templatesReady = this.templates.filter(Boolean).length;
+  private planArch: (string | undefined)[] = [];
+  private planCache = new Map<string, number[]>();
+  /** Template index for an agent over the full plan: its archetype's templates, else its family's, else general. */
+  private wantedTemplate(a: AgentView): number {
+    let ids = this.planCache.get(a.archetype);
+    if (!ids) {
+      for (let i = 0; i < this.plan.length; i++) this.planArch[i] ??= this.templateSpec(i).arch;
+      const byA = this.plan.map((_, i) => i).filter((i) => this.planArch[i] === a.archetype || this.planArch[i] === `npc.${a.archetype}`);
+      const fam = familyOf(a.archetype);
+      ids = byA.length ? byA : this.plan.map((p, i) => (p.kind === fam ? i : -1)).filter((i) => i >= 0);
+      if (!ids.length) ids = this.plan.map((p, i) => (p.kind === 'general' ? i : -1)).filter((i) => i >= 0);
+      this.planCache.set(a.archetype, ids);
     }
+    return ids[hash2(a.variant, 0x51) % ids.length];
   }
 
-  private buildTemplate(i: number): Template {
+  /** The template plan entry: seed, archetype, outfit context (main thread: the archetype registry lives here). */
+  private templateSpec(i: number): TemplateSpec & { arch: string } {
     const fam = this.plan[i];
     const seed = hash2(0x7e3a, i * 7919 + 17);
     // general templates take turns dressing as registered narrative archetypes (street ones, by density)
     let arch = fam.archetype;
     const street = this.registry?.all.filter((d) => !d.scripted && (d.density?.day ?? 0) + (d.density?.night ?? 0) > 0) ?? [];
     if (fam.kind === 'general' && street.length) arch = street[i % street.length].id;
-    const ctx = this.registry?.outfitContext(arch) ?? { archetype: arch };
-    const appearance = generateAppearance(seed, fam.kind === 'police' ? { minAge: 24, maxAge: 55 } : {});
-    const outfit = generateOutfit(seed ^ 0x5bd1e995, { sex: appearance.sex, age: appearance.age, ...ctx });
-    const shape = this.body.evaluate({ ...appearance.body, stature: appearance.stature });
-    // modelled garment kit when one fits the outfit (geometry preloaded by the factory), coloured from the outfit's fabrics
-    const kc = this.kits ? kitFor(outfit, appearance.sex, seed) : null, kg = kc ? readyGarmentData(kc.id) : undefined;
-    const fabricOf = (slot: number): [number, number, number] | null => {
-      const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? (outfit.tie ?? null) : null;
-      return f ? lin(f.color) : null;
-    };
-    const kit = (lod: number) => (kc && kg ? { kit: { g: kg, lod, keep: kc.keep, style: kc.style, colour: fabricOf } } : {});
-    const lod2 = assemble(this.body, shape, appearance, outfit, 2, false, kit(2));
-    const lod3 = assemble(this.body, shape, appearance, outfit, 3, false, kit(3));
-    if (kc && kg) this.stats.kitTemplates = (this.stats.kitTemplates ?? 0) + 1;
-    const baked = bakeTemplate(this.lib, lod2.joints, { stride: appearance.gait.stride, swing: appearance.gait.swing, bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance) }, fam.kind);
+    const ctx = (this.registry?.outfitContext(arch) ?? { archetype: arch }) as Record<string, unknown>;
+    return { i, seed, kind: fam.kind, ctx, police: fam.kind === 'police', actions: this.q.actions, kits: this.kits, arch: arch ?? fam.kind };
+  }
+
+  /**
+   * Templates are built in the worker (crowd/templateBuild.ts: ~175 ms each, assembly + animation bake), a few in flight
+   * at a time; the main thread only writes the atlas and makes the instanced draws. Without a worker: one per call on the
+   * main thread (and all at once on the very first call, as before).
+   */
+  private buildTemplates(budgetMs: number) {
+    if (this.worker && this.workerReady && this.animsReady) {
+      while (this.toBuild.length && this.tplInFlight < 2) {
+        const i = this.toBuild.shift()!, sp = this.templateSpec(i);
+        this.tplInFlight++; this.tplSent.set(i, performance.now());
+        const { arch: _a, ...spec } = sp; void _a;
+        this.worker.postMessage({ type: 'template', spec });
+      }
+      return;
+    }
+    if (this.worker && !this.workerFailed) return; // the worker is still loading: wait for it
+    const t0 = performance.now();
+    while (this.toBuild.length && performance.now() - t0 < budgetMs) {
+      const i = this.toBuild.shift()!, sp = this.templateSpec(i);
+      const tb = performance.now();
+      const r = computeTemplate(this.body, this.lib, sp, (id) => readyGarmentData(id));
+      this.finishTemplate(sp, r, performance.now() - tb);
+    }
+  }
+
+  private finishTemplate(sp: TemplateSpec & { arch?: string }, r: TemplateResult, ms: number) {
+    const arch = sp.arch ?? this.templateSpec(sp.i).arch;
+    if (r.kit) this.stats.kitTemplates = (this.stats.kitTemplates ?? 0) + 1;
     const frameBase = this.atlasFrames;
-    this.writeAtlas(baked.data, frameBase, baked.frames);
-    this.atlasFrames += baked.frames;
-    const lods = [lod2, lod3].map((a) => this.instancedLod(a));
+    this.writeAtlas(r.baked.data, frameBase, r.baked.frames);
+    this.atlasFrames += r.baked.frames;
+    const lods = r.lods.map((a) => this.instancedLod(a as unknown as Assembled));
     for (const l of lods) this.object.add(l.mesh);
-    return { index: i, archetype: arch, appearance, outfit, kind: fam.kind, clips: baked.clips, frameBase, height: appearance.stature, lods };
+    this.templates[sp.i] = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods };
+    this.stats.templateMs = +(this.stats.templateMs + ms).toFixed(1);
+    this.stats.atlasFrames = this.atlasFrames;
+    { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }
+    this.stats.templatesReady = this.templates.filter(Boolean).length;
   }
 
   private writeAtlas(data: Float32Array, frameBase: number, frames: number) {
@@ -329,6 +372,14 @@ export class CrowdRenderer {
 
   private onWorker(m: any) {
     if (m.type === 'ready') { this.workerReady = true; return; }
+    if (m.type === 'animsReady') { this.animsReady = true; return; }
+    if (m.type === 'animsFailed') { this.workerFailed = true; return; }
+    if (m.type === 'template') {
+      this.tplInFlight--;
+      const sent = this.tplSent.get(m.spec.i) ?? performance.now(); this.tplSent.delete(m.spec.i);
+      this.finishTemplate(m.spec, m.result as TemplateResult, m.ms ?? performance.now() - sent);
+      return;
+    }
     if (m.type !== 'built') return;
     const st = this.agents.get(m.id);
     if (!st || !st.pending) return;
@@ -384,11 +435,15 @@ export class CrowdRenderer {
     for (const a of list) {
       seen.add(a.id);
       let st = this.agents.get(a.id);
+      // the template this agent is meant to wear, chosen over the whole PLAN (stable while the pool fills from the worker);
+      // until it is built the agent borrows a ready one of its archetype/family, then switches once (it stayed on the
+      // borrowed one before: with worker builds the whole street wore the first few templates)
+      const want = this.wantedTemplate(a);
       const own = byArch.get(a.archetype) ?? byArch.get(`npc.${a.archetype}`) ?? [];
       const fam = own.length ? own : byFamily.get(familyOf(a.archetype)) ?? byFamily.get('general') ?? ready;
-      const tpl = fam[hash2(a.variant, 0x51) % fam.length];
+      const tpl = this.templates[want] ?? fam[hash2(a.variant, 0x51) % fam.length];
       if (!st) { st = { phase: (hash2(a.id, 3) % 1000) / 1000, clip: 0, tpl: tpl.index, lastX: a.x, lastZ: a.z, vx: 0, vz: 0, near: null, pending: false }; this.agents.set(a.id, st); }
-      if (!this.templates[st.tpl]) st.tpl = tpl.index;
+      if (!this.templates[st.tpl] || (st.tpl !== want && this.templates[want])) st.tpl = tpl.index;
       if (dt > 0) { const k = Math.min(1, dt * 6); st.vx += ((a.x - st.lastX) / dt - st.vx) * k; st.vz += ((a.z - st.lastZ) / dt - st.vz) * k; }
       st.lastX = a.x; st.lastZ = a.z;
       this.lastPos.set(a.id, [a.x, a.z]);
@@ -483,7 +538,9 @@ export class CrowdRenderer {
         [/hail|cab|taxi/, 'hail'], [/cower|panic|hide/, 'cower'], [/rubber|watch|gawk|look/, 'rubberneck'], [/wave|turn_back|block|barric/, 'wave_off'], [/push|cart/, 'push']];
       name = map.find(([r]) => r.test(s))?.[1] ?? ((a.variant % 4 === 0) ? 'idle_heat' : 'idle');
     }
-    const i = idx(name);
+    let i = idx(name);
+    // an action this template didn't bake (CORE_CLIPS + a share of the rest): the nearest it has
+    if (i < 0) { const sub: Record<string, string> = { smoke: 'idle_heat', read: 'idle', sit: 'idle', lean: 'idle', hail: 'talk', rubberneck: 'idle', watch: 'idle', queue: 'idle', wave_off: 'talk', argue: 'talk', shove: 'talk', details: 'talk', cooloff: 'idle_heat' }; i = idx(sub[name] ?? (name.startsWith('walk') ? 'walk_slow' : 'idle')); }
     if (i !== st.clip) { st.clip = i; if (T.clips[i].speed === 0) st.phase = (hash2(a.id, i) % 100) / 100; }
     return i >= 0 ? i : 0;
   }

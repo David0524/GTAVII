@@ -69,7 +69,7 @@ export async function runCharactersTest() {
   factory.setClimate({ heat: 0.7 });
   const report: any = { backend, scene, factoryMs: +factoryMs.toFixed(0), note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
-  if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast') tick = await lineup(world, camera, factory, scene, report);
+  if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
   else if (scene === 'ride') {
@@ -253,6 +253,9 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       else Object.assign(ov, { outer: null });
       chars.push(factory.spawn(world, { seed, overrides: ov }));
     });
+  } else if (scene === 'seeds') {
+    // plain generated pedestrians by seed (&s=299,366): the crowd's near-ring look for a given seed
+    for (const sd of (qp.get('s') ?? '1').split(',').map(Number)) chars.push(factory.spawn(world, { seed: sd }));
   } else if (scene === 'cast') {
     // narrative's supporting cast (fixtures copied from content/cast), in the close-up set: pool heads + garment kits
     // (&ids=char.x,char.y picks; &plain=1: the old path, our generated head and pieces)
@@ -588,12 +591,13 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
     cpu.length = 0; frames = 0;
     for (let i = 0; i < 150; i++) tick(1 / 60);
     const measured = { ...report.crowd };
-    for (let i = 0; i < 300; i++) {
+    const tw0 = performance.now();
+    for (let i = 0; i < 1200; i++) {
       tick(1 / 60);
       await new Promise((r) => setTimeout(r, 50));
-      if (i > 20 && (cr as any).pendingBuilds === 0 && (cr as any).stats.near > 0) break;
+      if (i > 20 && (cr as any).pendingBuilds === 0 && (cr as any).stats.near > 0 && !(cr as any).toBuild.length && !(cr as any).tplInFlight) break;
     }
-    report.crowd = { ...measured, nearAtCapture: (cr as any).stats.near, nearBuilds: (cr as any).stats.nearBuilds };
+    report.crowd = { ...measured, nearAtCapture: (cr as any).stats.near, nearBuilds: (cr as any).stats.nearBuilds, templatesReady: (cr as any).stats.templatesReady, templateMs: (cr as any).stats.templateMs, atlasFrames: (cr as any).stats.atlasFrames, templateGeoKB: (cr as any).stats.templateGeoKB, kitTemplates: (cr as any).stats.kitTemplates, poolWallS: +((performance.now() - tw0) / 1000).toFixed(1) };
   };
   return (dt: number) => {
     for (const a of agents) {

@@ -255,7 +255,9 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
         const base = 0.006 + b.fit;
         if (!isLeg(k)) return base + (Y(k) < y.hip ? 0.004 : 0);
         const s = F.legS[k];
-        return base + 0.004 * smooth(0, 0.3, s) + b.flare * Math.pow(smooth(1.0, 2.05, s), 1.4) + (b.kind === 'shorts' ? 0.01 : 0);
+        // straight from the knee, flaring over the lower shin to the hem (a 1974 bell-bottom); the old ramp from the knee
+        // (smooth 1.0→2.05, ^1.4) widened the whole calf into a balloon (oversight)
+        return base + 0.004 * smooth(0, 0.3, s) + b.flare * Math.pow(smooth(1.35, 2.05, s), 2.2) + (b.kind === 'shorts' ? 0.01 : 0);
       },
       dust: (k) => (isLeg(k) ? smooth(1.6, 2.1, F.legS[k]) : 0),
       sweat: (k) => (F.part[k] === PART.torso ? sweatMask(k) * 0.4 : 0),

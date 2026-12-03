@@ -1,0 +1,34 @@
+/**
+ * One crowd template's heavy part: appearance, outfit, LOD2 + LOD3 assembly and the animation bake (~175 ms).
+ * Runs in the build worker (crowd/buildWorker.ts, type 'template'); CrowdRenderer keeps only the atlas write and the
+ * instanced meshes on the main thread. The same function is the main-thread fallback when no worker is available.
+ */
+import type { BodyModel } from '../body/BodyModel';
+import type { AnimLibrary } from '../anim/AnimLibrary';
+import { generateAppearance } from '../body/appearance';
+import { generateOutfit } from '../wardrobe/outfit';
+import { assemble } from '../build/assemble';
+import { kitFor } from '../wardrobe/kits';
+import { lin } from '../build/garments';
+import { armGirth } from '../Character';
+import { bakeTemplate } from './bake';
+import type { GarmentAsset } from '../build/garmentFit';
+
+export interface TemplateSpec { i: number; seed: number; kind: string; ctx: Record<string, unknown>; police: boolean; actions: number; kits: boolean }
+
+export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSpec, kitData: (id: string) => GarmentAsset | undefined) {
+  const appearance = generateAppearance(s.seed, s.police ? { minAge: 24, maxAge: 55 } : {});
+  const outfit = generateOutfit(s.seed ^ 0x5bd1e995, { sex: appearance.sex, age: appearance.age, ...(s.ctx as object) });
+  const shape = body.evaluate({ ...appearance.body, stature: appearance.stature });
+  const kc = s.kits ? kitFor(outfit, appearance.sex, s.seed) : null, kg = kc ? kitData(kc.id) : undefined;
+  const fabricOf = (slot: number): [number, number, number] | null => {
+    const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? (outfit.tie ?? null) : null;
+    return f ? lin(f.color) : null;
+  };
+  const kit = (lod: number) => (kc && kg ? { kit: { g: kg, lod, keep: kc.keep, style: kc.style, colour: fabricOf } } : {});
+  const lod2 = assemble(body, shape, appearance, outfit, 2, false, kit(2));
+  const lod3 = assemble(body, shape, appearance, outfit, 3, false, kit(3));
+  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: appearance.gait.swing, bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance) }, s.kind, { index: s.i, extra: s.actions });
+  return { appearance, outfit, kit: !!(kc && kg), lods: [{ main: lod2.main, hair: lod2.hair }, { main: lod3.main, hair: lod3.hair }], baked };
+}
+export type TemplateResult = ReturnType<typeof computeTemplate>;
