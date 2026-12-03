@@ -177,6 +177,8 @@ export interface PlayerCombatState {
   carrying: Carrying; cuffed: boolean;
   /** Interiors: inside a public place (diner, shop, lobby) / in a hiding spot marker */
   indoorsPublic: boolean; hiding: boolean;
+  /** ducked into an alley (the engine's alley volumes): shadowed, half sight, cools a little faster */
+  alley: boolean;
   lockLimb: Limb; device: 'touch' | 'pad' | 'mouse'; assist: AssistLevel;
 }
 
@@ -245,7 +247,7 @@ export class Gameplay {
   private bodySeenAt = -1e9; private bodySeq = 0;
   readonly pc: PlayerCombatState = {
     weapon: 'weapon.fists', aiming: false, firing: false, cover: null, peek: false, blind: false, surrendered: false, vehicle: null,
-    indoors: false, subway: false, atHome: false, speed: 0, lockLimb: 'torso', device: 'mouse', assist: 'standard',
+    indoors: false, subway: false, alley: false, atHome: false, speed: 0, lockLimb: 'torso', device: 'mouse', assist: 'standard',
     sprinting: false, tempF: 84, raining: false, unlimitedSprint: false, jamClear: 0, vehicleYaw: 0, crouch: false, indoorsPublic: false, hiding: false, fireMode: 'auto', gyro: false, carrying: 'none', cuffed: false,
   };
   /** Last frame's shot results (debug overlay tracers). */
@@ -957,7 +959,7 @@ export class Gameplay {
   coverState() { const c = this.pc.cover; if (!c) return null; return { height: c.height === 'high' ? 'high' as const : 'low' as const, side: c.edge === -1 ? 'left' as const : 'right' as const, peek: this.pc.peek, blind: this.pc.blind, point: c.id, normal: [c.nx, c.nz] as [number, number] }; }
   setBlindFire(on: boolean) { this.pc.blind = on; }
   surrender(on: boolean) { this.pc.surrendered = on; }
-  setContext(c: Partial<Pick<PlayerCombatState, 'vehicle' | 'indoors' | 'subway' | 'atHome' | 'device' | 'assist' | 'speed' | 'sprinting' | 'tempF' | 'raining' | 'unlimitedSprint' | 'vehicleYaw' | 'crouch' | 'indoorsPublic' | 'hiding' | 'fireMode' | 'gyro' | 'carrying' | 'cuffed'>>) { if (c.crouch) this.teach.did('crouch'); Object.assign(this.pc, c); if (c.gyro) this.pc.assist = 'off'; }
+  setContext(c: Partial<Pick<PlayerCombatState, 'vehicle' | 'indoors' | 'subway' | 'atHome' | 'device' | 'assist' | 'speed' | 'sprinting' | 'tempF' | 'raining' | 'unlimitedSprint' | 'vehicleYaw' | 'crouch' | 'indoorsPublic' | 'hiding' | 'alley' | 'fireMode' | 'gyro' | 'carrying' | 'cuffed'>>) { if (c.crouch) this.teach.did('crouch'); Object.assign(this.pc, c); if (c.gyro) this.pc.assist = 'off'; }
   /** Take the gun and rounds off a downed enemy within reach. Guns come in random condition and tier. */
   loot(): { weapon: string | null; rounds: number } | null {
     if (!this.player) return null;
@@ -2296,12 +2298,18 @@ export class Gameplay {
     const armed = this.reg.weapon(this.pc.weapon).class !== 'melee' && (this.pc.aiming || this.pc.firing);
     return { subject: prof.description, sex: prof.sex, build: prof.build, look: this.wardrobe.look(p.lead), vehicle: vehicleLook(this.liveVehicle(), this.pc.vehicle ? this.cars.cars.get(this.pc.vehicle.id)?.plateGen ?? this.inv.ensure(p.lead).plates : 0), armed };
   }
+  /**
+   * The chase for the UI (minimap and HUD, no stars): phase, tier in 1974 words, the last-known ghost, the search
+   * circle, every unit's sight cone, roadblocks with sawhorse and cruiser positions, and the projected cooling time.
+   * Changes at 4 Hz; poll it, or on the 'police' events.
+   */
+  searchView() { const p = this.player; return this.policeSys.searchView(p?.id ?? 'player', this.suspect() ?? undefined); }
   suspect(): SuspectCtx | null {
     const p = this.player; if (!p) return null;
     const h = this.healthSys.state(p.id);
     return {
       id: p.id, pos: p.position(), appearance: this.appearance(), speed: this.pc.speed, weaponDrawn: (this.pc.aiming && this.reg.weapon(this.pc.weapon).class !== 'melee') || (this.concealment()?.visible.some((w) => this.reg.weapon(w).class !== 'melee') ?? false), oddLook: this.concealment()?.heatLook ?? false, crowd: this.playerCrowd(), indoorsPublic: this.pc.indoorsPublic, hiding: this.pc.hiding,
-      bleeding: !!h && h.bleeds.length > 0, indoors: this.pc.indoors, subway: this.pc.subway, inVehicle: !!this.pc.vehicle, surrendered: this.pc.surrendered,
+      bleeding: !!h && h.bleeds.length > 0, indoors: this.pc.indoors, subway: this.pc.subway, alley: this.pc.alley, inVehicle: !!this.pc.vehicle, surrendered: this.pc.surrendered,
     };
   }
   /** Crowd cover at a point: pedestrians within 6 m (4+ = a crowd) × the lead's blend. */

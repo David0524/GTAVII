@@ -1326,3 +1326,66 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - The loader now reads narrative's `items/quest.json`. Before this, a pick-up of the sugar, the extinguisher or a postcard would have thrown "unknown item".
   - `giveItem` registers any undeclared id instead of throwing.
 - **Tests:** `random_events.test.ts` (5). 301 pass in all.
+
+## Wanted level and chase feel: search, escalation, hiding, escape times (2026-12-03)
+- **The search, for the UI** (`Gameplay.searchView()`, `police.searchView`; no stars):
+  - `phase`: none / spotted / pursuit / lost / searching / cooling.
+  - `tier` and `tierName` in 1974 words: the beat cop, radio cars, sector cars converging, roadblocks, the precinct surge.
+  - `ghost`: the "last known position" the radio has, with its age in seconds. It is null while someone has eyes on him.
+  - `radius`: the circle the cars are combing (`searchRadius`). It starts at 25 m when he's lost, grows 1.2 m a second, and caps at 150 m. The units' search points use the same function, so the circle on the minimap is the real one.
+  - `cones`: every unit on the report or on a post, with position, facing, sight range and field of view. The range is the real one for him right now, so it is halved when he's in an alley.
+  - `roadblocks`: each with its props (below).
+  - `coolingS`: a projection of how long until the report is gone if he stays as he is. It is integrated over the real cooling rules, tier changes included.
+- **Roadblocks you can see** (`roadblockLayout`):
+  - two radio cars angled nose to nose in a shallow V across the middle;
+  - wooden sawhorses (2.4 m) from the cars' ends to each kerb, overlapping ones staggered;
+  - one 1.2 m walk gap by the right kerb, where the patrolman stands.
+  - World positions are given for the engine's props.
+- **Escalation, verified by the bench** (the unit kinds that actually turned out per level):
+
+  | Level | Units that turned out |
+  |---|---|
+  | L1 | the beat cop |
+  | L2 | the beat cop and a radio car |
+  | L3 | the above plus sector cars (5 units at peak) |
+  | L4 | the above plus plainclothes and roadblocks (8 at peak) |
+  | L5 | the surge (9 at peak) |
+
+  No helicopter kind exists.
+- **Fix: dispatch re-checks the tier when a car comes due.** Before, a radio car queued at tier 2 still rolled out after heat had dropped back to the beat cop. L1 used to bring a radio car.
+- **Fix: a cop who turns suspicious and then loses sight of him cools off.** Before, suspicion only decayed while the suspect was still in view and didn't fit. A cop who looked away stayed "suspicious" forever, and the phase stayed "spotted".
+- **Hiding** (`HIDE`, `hideFactor`, `TIER_DECAY` in police.ts):
+  - **Cooling multipliers:** subway ×3, a bar or lobby (indoors) ×2, an alley ×1.5. An alley is new: `setContext({ alley })`, in shadow with sight ×0.5.
+  - **Canvassing:** from roadblocks up the precinct walks the bars and asks at the token booths. Hiding keeps 75% of its edge at tier 4 and 60% at the surge.
+  - **A change of clothes:** once the description on the air stops fitting (match < 0.5; face and build still match, about 0.4), the report cools ×1.6 wherever he is.
+  - **Tiers 4–5 hold on longer:** cooling ×0.8 and ×0.65.
+  - **Cooling rate:** now one function, `coolRate`, shared by the update and the projection.
+- **Escape times, headless** (`tools/gameplay/escapeSim.ts`, table runner `escapeBench.ts`, results in `docs/gameplay_escape_report.json`):
+  - **World:** a Manhattan grid of brick blocks (avenues 250 m apart, streets 80 m) that blocks sight, over the three default precincts.
+  - **Police:** gameplay's own reports, dispatch, sight, search and cooling. The bench only moves the units along the streets at gameplay's pace.
+  - **Player:** runs at 5 m/s while seen, walks at 1.4 m/s otherwise, and at corners turns away from the nearest unit.
+  - **Setup:** a beat cop 25 m away sees an assault, then the report is set to the level's heat.
+  - **Escape** means the report is gone. There are 3 seeded starts per cell, and the median is shown.
+
+  | Level | Target (run) | Run | Alley | Bar/lobby | Subway | Change clothes |
+  |---|---|---|---|---|---|---|
+  | 1 | 30–75 s | 63 s | 49 s | 42 s | 63 s | 47 s |
+  | 2 | 60–150 s | 117 s | 90 s | 77 s | 117 s | 87 s |
+  | 3 | 100–240 s | 157 s | 117 s | 97 s | 136 s | 112 s |
+  | 4 | 160–360 s | 237 s | 148 s | 121 s | 220 s | 140 s |
+  | 5 | 240–540 s | 286 s | 186 s | 151 s | 245 s | 195 s |
+
+  - **Running:** in the target band at every level.
+  - **Tactics** (as a fraction of the run time): an alley 0.63–0.78, a bar 0.51–0.67, new clothes 0.59–0.75, the subway 0.86–1.0. All fall inside the 0.45–0.95 tactic band except the subway at L1 and L2.
+  - **Why the subway misses at L1–L2:** the stairs are only at corners, and at a walk from mid-block the low report has cooled before he gets there.
+  - **Honest limits:**
+    - Nobody was caught in 75 runs. The bench player knows where every unit is, so these are skilled-player times, not average ones.
+    - The grid has no crowds, traffic or interiors. Alleys and doorways are idealised as one step away.
+    - The test suite runs a slice of the bench, L1 and L3 run vs bar, from `chase_feel.test.ts`.
+- **vs GTA V / VI / RDR2:**
+  - **GTA V:** stars, a flashing search radius and vision cones on the radar. At 1–2 stars you lose them in about 30–90 s. At 4–5 stars it's minutes, and helicopters make hiding mostly a matter of being under cover.
+  - **Ours:** the same legible loop (seen, lost, a circle that grows, cool-off) without stars. The ghost and the circle are the radio's real knowledge, and the escalation is cars and sawhorses, not air units. Hiding is richer than V's "get out of the circle": the bar, the subway and the alley each have their own weight, and the surge blunts them.
+  - **RDR2:** a witness-driven bounty and a "wanted" search zone, plus the bandana and changing clothes to break recognition. Our change of clothes works on the actual description (garments and hat), not a mask toggle. It speeds the cooling instead of instantly clearing.
+  - **GTA VI:** shown with a more systemic, witness-driven police. We already file reports per precinct from witnesses and call boxes.
+  - **Behind those games:** chase music and VO stings, and real crowds and traffic in the sim. That is the engine's and audio's side.
+- **Tests:** `chase_feel.test.ts` (6) covers escalation, hiding factors, roadblock layout, `searchView` (ghost, widening circle, cones, cooling shortened by each kind of hiding), the suspicion fix and the bench slice. 307 pass in all.
