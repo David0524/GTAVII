@@ -108,6 +108,50 @@ export class Kit {
   /** prop primitives per cell (box/cyl/tube/loft/obox/model outside room/wall/trim): the density metric (art pass) */
   readonly props: number[] = [];
   private arch = 0;
+  /** Build architecture (shells, walls drawn as boxes): no prop count, no contact (contact shadows, the validator). */
+  /** Roof footprints the roof dressing must keep clear (x0, z0, x1, z1): penthouses, machine rooms. */
+  readonly roofKeepOut: [number, number, number, number][] = [];
+  /**
+   * Bake plain geometry (positions, normals, per-vertex colours, indices; local frame, +x forward) at (x, y, z), turned by
+   * yaw (local +x -> (cos yaw, -sin yaw)) and scaled by s. Used for the shared pigeon (src/shared/pigeon.ts).
+   */
+  rawMesh(g: { positions: number[]; normals: number[]; colors: number[]; indices: number[] }, x: number, y: number, z: number, yaw: number, s = 1, pat: Mat['pat'] = 0 as Mat['pat']) {
+    this.countProp();
+    const c = Math.cos(yaw), sn = Math.sin(yaw), base = this.m.vcount, n = g.positions.length / 3;
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const lx = g.positions[3 * i] * s, ly = g.positions[3 * i + 1] * s, lz = g.positions[3 * i + 2] * s;
+      const wx = x + lx * c + lz * sn, wy = y + ly + this.oy, wz = z - lx * sn + lz * c;
+      const nx = g.normals[3 * i], ny = g.normals[3 * i + 1], nz = g.normals[3 * i + 2];
+      this.m.v(wx, wy, wz, nx * c + nz * sn, ny, -nx * sn + nz * c, 0, 0, { c: [g.colors[3 * i], g.colors[3 * i + 1], g.colors[3 * i + 2]], pat, p: 0, wear: 0.2 });
+      x0 = Math.min(x0, wx); y0 = Math.min(y0, wy); z0 = Math.min(z0, wz); x1 = Math.max(x1, wx); y1 = Math.max(y1, wy); z1 = Math.max(z1, wz);
+    }
+    for (let i = 0; i < g.indices.length; i += 3) this.m.tri(base + g.indices[i], base + g.indices[i + 1], base + g.indices[i + 2]);
+    this.contact(x0, y0, z0, x1, y1, z1);
+  }
+  /** A flat polygon at height y (x/z ring, either winding), ear-clipped, facing up: roof membranes over a footprint. */
+  polyFloor(ring: ArrayLike<number>, y: number, mat: Mat) {
+    const pts: [number, number][] = []; for (let i = 0; i < ring.length; i += 2) pts.push([ring[i], ring[i + 1]]);
+    let area = 0; for (let i = 0; i < pts.length; i++) { const j = (i + 1) % pts.length; area += pts[i][0] * pts[j][1] - pts[j][0] * pts[i][1]; }
+    const ord = pts.map((_, i) => i); if (area < 0) ord.reverse();
+    const base = this.m.vcount; for (const [px, pz] of pts) this.m.v(px, y + this.oy, pz, 0, 1, 0, px, pz, mat);
+    const cr = (a: number, b: number, c2: number) => (pts[b][0] - pts[a][0]) * (pts[c2][1] - pts[a][1]) - (pts[b][1] - pts[a][1]) * (pts[c2][0] - pts[a][0]);
+    const inside = (p: number, a: number, b: number, c2: number) => cr(a, b, p) >= 0 && cr(b, c2, p) >= 0 && cr(c2, a, p) >= 0;
+    let guard = 0;
+    while (ord.length > 3 && guard++ < 5000) {
+      let cut = false;
+      for (let i = 0; i < ord.length; i++) {
+        const a = ord[(i + ord.length - 1) % ord.length], b = ord[i], c2 = ord[(i + 1) % ord.length];
+        if (cr(a, b, c2) <= 1e-9) continue;
+        if (ord.some((p) => p !== a && p !== b && p !== c2 && inside(p, a, b, c2))) continue;
+        this.m.tri(base + a, base + c2, base + b); ord.splice(i, 1); cut = true; break;   // CCW in x/z faces -y: swap for +y
+      }
+      if (!cut) break;
+    }
+    if (ord.length === 3) this.m.tri(base + ord[0], base + ord[2], base + ord[1]);
+    this.glassContacts.push([Math.min(...pts.map((p) => p[0])), y + this.oy - 0.02, Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), y + this.oy, Math.max(...pts.map((p) => p[1]))]);
+  }
+  asArch<T>(fn: () => T): T { this.arch++; try { return fn(); } finally { this.arch--; } }
   private countProp() { if (!this.arch) this.props[this.cur] = (this.props[this.cur] ?? 0) + 1; }
   readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };
   /** haze density for BuiltInterior.haze (bars, boiler rooms, lofts with lint) */
@@ -145,7 +189,7 @@ export class Kit {
   readonly records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] = [];
   record(type: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) { this.records.push({ type, box: [Math.min(x0, x1), Math.min(y0, y1) + this.oy, Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1) + this.oy, Math.max(z0, z1)], cell: this.cur }); }
   private contact(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, glass?: boolean) {
-    if (this.arch || Math.max(x1 - x0, z1 - z0) < 0.012) return;
+    if (this.arch || Math.max(x1 - x0, y1 - y0, z1 - z0) < 0.012 || [x1 - x0, y1 - y0, z1 - z0].filter((d) => d < 0.006).length >= 2) return;   // cords and poles count; hairline wires (mesh guards) do not
     if (glass) { this.glassContacts.push([x0, y0, z0, x1, y1, z1]); return; }   // thin wide boards stay (shelves, tabletops): the bake skips them, the validator needs them
     this.contacts.push([x0, y0, z0, x1, y1, z1]);
   }

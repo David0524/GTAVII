@@ -103,8 +103,8 @@ export function genPennsylvanian(c: GenCtx) {
   // seating groups between the columns, palms and sand urns, a clock over the gallery
   k.at(0, () => {
     for (const [sx, sz, yaw] of [[x0 + W / 2 - 2.2, WALL_T + 6.5, Math.PI / 2], [x0 + W / 2 + 2.2, WALL_T + 6.5, -Math.PI / 2]] as number[][]) {
-      CV.chesterfield(k, { x: sx, z: sz, yaw }, 2.0, tint(M.vinylBrown, '#6a2420'));   // v3: oxblood chesterfields and club chairs
-      CV.clubChair(k, { x: sx + (yaw > 0 ? 1.4 : -1.4), z: sz - 1.6, yaw: yaw > 0 ? Math.PI * 0.75 : -Math.PI * 0.75 }, tint(M.vinylBrown, '#4a2e1c'));
+      CV.chesterfield(k, { x: sx, z: sz, yaw }, 2.0, { ...tint(M.vinylBrown, '#6a2420'), p: 1 });   // v3: oxblood chesterfields and club chairs
+      CV.clubChair(k, { x: sx + (yaw > 0 ? 1.4 : -1.4), z: sz - 1.6, yaw: yaw > 0 ? Math.PI * 0.75 : -Math.PI * 0.75 }, { ...tint(M.vinylBrown, '#4a2e1c'), p: 1 });
     }
     P.table(k, { x: x0 + W / 2, z: WALL_T + 6.5, yaw: 0 }, 1.0, 0.6, tint(M.woodDark, '#3a2416'), 0.45, tint(M.woodDark, '#3a2416'));
     for (const [px, pz] of [[x0 + 3.6, WALL_T + 0.9], [x1 - 3.0, WALL_T + 0.8], [gal.x0 - 0.7, zl - 0.6], [gal.x1 + 0.7, zl - 0.6]] as [number, number][]) palm(k, px, pz);

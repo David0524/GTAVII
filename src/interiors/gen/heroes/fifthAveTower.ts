@@ -17,13 +17,15 @@ import * as G from '../../kit/propsGap';
 import * as D from '../../kit/dress';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
+import * as CV from '../../kit/civic';
+import { ceilingCoffers, wallBreakup } from '../../kit/arch';
 import { towerLayout } from '../../layout';
 
 const MARBLE = tint(M.marble, '#cfc6b4');
 const MARBLE_DK = tint(M.marble, '#5a4a3e');
 const BRONZE = tint(M.chrome, '#9a7a4a');
 const GREASE = tint(M.steel, '#2e2a26');
-const MACH = tint(M.paintDarkGreen, '#2a3a2a', { wear: 0.7 });
+const MACH = tint(M.paintDarkGreen, '#3e5a40', { wear: 0.7 });   // v2: a lighter machinery green so the hoists read under the work light
 
 function hoist(k: Kit, x: number, z: number, crank: boolean) {
   k.tube([x - 0.55, 0.5, z], [x + 0.1, 0.5, z], 0.3, MACH, 14);                                                  // motor
@@ -50,7 +52,8 @@ export function genFifthAveTower(c: GenCtx) {
   // ------------------------------------------------ the lobby at brownout
   const lobby = k.cell('fifth_ave_tower_lobby', [x0, 0, WALL_T, x1, H, zl], 0);
   coreFacade(c, lobby, { ...L, fh: H }, MARBLE, BRONZE, BRONZE, true);
-  k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.terrazzo, '#b8b0a0'), wall: MARBLE, ceiling: tint(M.ceilingPlaster, '#d8ccb0') }, {}, { skip: ['z0', 'z1'], dado: MARBLE_DK });
+  k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.marble, '#bdb29c'), wall: MARBLE,   // v2.1: a step darker so the veining reads under the emergency light
+    ceiling: tint(M.ceilingPlaster, '#d8ccb0') }, {}, { skip: ['z0', 'z1'], dado: MARBLE_DK });
   k.wall(L.x0, zl, x0, zl, 0, H, MARBLE, 1);
   // the elevator bank on the back wall: three cars, dials over each, the middle needle stopped between 9 and 10
   const cars = [0, 1, 2].map((q) => Math.max(x0 + 1.2, L.x0 - 1.0 - q * 1.7)).filter((x, q, a) => a.indexOf(x) === q);
@@ -66,7 +69,16 @@ export function genFifthAveTower(c: GenCtx) {
   k.marker('wait', stuck, 0, zl - 0.9, 'car 2 doors (who was inside steps out here, o5)');
   // the doorman's desk with a battery lantern, the building directory, a bench
   const dx = x0 + 1.2, dz = WALL_T + 2.6;
-  k.at(0, () => G.bb(k, { x: dx, z: dz, yaw: Math.PI / 2 }, -0.9, 0, -0.35, 0.9, 1.05, 0.35, tint(M.woodDark, '#3a2414'), 0.02, { collide: 'cover' }));
+  // v2.1: a deco reception desk: black marble plinth, walnut body with bronze fluting and a band, an overhanging marble top,
+  // bronze end columns, the logbook and a phone (front faces +x, into the lobby)
+  k.box(dx - 0.38, 0, dz - 0.95, dx + 0.38, 0.1, dz + 0.95, MARBLE_DK, { occlude: false });
+  k.box(dx - 0.33, 0.1, dz - 0.9, dx + 0.33, 1.0, dz + 0.9, tint(M.woodDark, '#3a2414'), { collide: 'cover' });
+  for (let z = dz - 0.78; z < dz + 0.8; z += 0.12) k.box(dx + 0.33, 0.18, z - 0.015, dx + 0.345, 0.9, z + 0.015, BRONZE, { occlude: false });
+  k.box(dx + 0.33, 0.9, dz - 0.9, dx + 0.35, 0.95, dz + 0.9, BRONZE, { occlude: false });
+  for (const ez of [dz - 0.9, dz + 0.9]) k.cyl(dx + 0.3, 0.1, ez, 0.07, 0.9, BRONZE, 10);
+  k.box(dx - 0.4, 1.0, dz - 0.97, dx + 0.45, 1.05, dz + 0.97, MARBLE_DK, { occlude: false });
+  k.box(dx - 0.2, 1.05, dz + 0.25, dx + 0.12, 1.08, dz + 0.65, tint(M.paper, '#3a2a20'), { occlude: false }); k.box(dx - 0.18, 1.08, dz + 0.27, dx + 0.1, 1.085, dz + 0.63, tint(M.paper, '#efe6c8'), { occlude: false });   // the logbook, open
+  k.box(dx - 0.2, 1.05, dz - 0.6, dx + 0.02, 1.13, dz - 0.4, M.black, { occlude: false });   // the desk phone
   k.box(dx - 0.12, 1.05, dz - 0.1, dx + 0.12, 1.3, dz + 0.1, tint(M.steel, '#4a5a4a'), { occlude: false });
   k.light(dx, 1.35, dz, [1.0, 0.85, 0.6], 0.9, 'bulb', 0.3);
   k.slot('doorman', dx - 0.6, 0, dz, Math.PI / 2); k.marker('service', dx + 0.9, 0, dz, "the doorman's plea (o2)");
@@ -78,7 +90,24 @@ export function genFifthAveTower(c: GenCtx) {
   P.globeLight(k, (x0 + x1) / 2, (WALL_T + zl) / 2, H, 0.0);
   for (const [ex, ez] of [[(x0 + x1) / 2, WALL_T + 0.1], [stuck, zl - 0.1]] as [number, number][]) { k.box(ex - 0.2, H - 0.6, ez - 0.05, ex + 0.2, H - 0.45, ez + 0.05, tint(M.steel, '#8a8a82'), { occlude: false }); for (const sx of [-0.12, 0.12]) k.cyl(ex + sx, H - 0.68, ez, 0.05, 0.08, M.bulb, 8); k.light(ex, H - 0.8, ez + (ez < 1 ? 0.6 : -0.6), [1.0, 0.95, 0.85], 1.1, 'shade', 0, 1); }
   k.marker('spawn', (x0 + x1) / 2, 0, WALL_T + 1.2, 'Fifth Ave tower lobby');
+  // ------------------------------------------------ art pass v2 (3 Dec): a 1908 lobby re-clad in deco bronze in the '30s
+  {
+    ceilingCoffers(k, x0, WALL_T, x1, zl, H, 2.2, tint(M.plasterCream, '#d8ccb0'), BRONZE);
+    for (const [ax, nx] of [[x0, 1], [x1, -1]] as [number, number][]) wallBreakup(k, ax, nx > 0 ? zl : WALL_T, ax, nx > 0 ? WALL_T : zl, nx, 0, 0, H, { pilaster: tint(M.marble, '#b8ae9a'), panel: BRONZE, cornice: tint(M.plasterCream, '#d8ccb0'), every: 2.6, skip: nx > 0 ? [[zl - (WALL_T + 2.6) - 1.3, zl - (WALL_T + 2.6) + 1.3], [0.8, 3.2]] : [] });
+    // stepped bronze surrounds over each car (a deco ziggurat header), fluted bronze jambs
+    for (const ex of cars) { for (let st = 0; st < 3; st++) k.box(ex - 0.75 + st * 0.15, 2.5 + st * 0.12, zl - 0.06, ex + 0.75 - st * 0.15, 2.62 + st * 0.12, zl - 0.02, BRONZE, { occlude: false }); for (const sd of [-1, 1]) for (let fl = 0; fl < 3; fl++) k.box(ex + sd * 0.68 - 0.025 + fl * 0.02 * sd, 0, zl - 0.05, ex + sd * 0.68 + 0.005 + fl * 0.02 * sd, 2.5, zl - 0.02, BRONZE, { occlude: false }); }
+    // a black marble border band and a rubber mat inside the doors
+    for (const [ax, az, bx, bz] of [[x0 + 0.4, WALL_T + 0.4, x1 - 0.4, WALL_T + 0.62], [x0 + 0.4, zl - 0.62, x1 - 0.4, zl - 0.4], [x0 + 0.4, WALL_T + 0.4, x0 + 0.62, zl - 0.4], [x1 - 0.62, WALL_T + 0.4, x1 - 0.4, zl - 0.4]] as number[][]) k.box(ax, 0.001, az, bx, 0.006, bz, tint(M.marble, '#22201c'), { occlude: false });
+    k.box((x0 + x1) / 2 - 1.1, 0.007, WALL_T + 0.15, (x0 + x1) / 2 + 1.1, 0.02, WALL_T + 1.2, tint(M.black, '#2a2826'), { occlude: false });
+    // the bronze mail chute down the back wall between the cars, its box at the foot
+    if (cars.length > 1) { const mx = (cars[0] + cars[1]) / 2; k.box(mx - 0.08, 1.2, zl - 0.09, mx + 0.08, H - 0.4, zl - 0.02, BRONZE, { occlude: false }); k.box(mx - 0.05, 1.25, zl - 0.095, mx + 0.05, H - 0.45, zl - 0.09, M.glass, { glass: true, occlude: false }); k.box(mx - 0.22, 0.75, zl - 0.2, mx + 0.22, 1.25, zl - 0.02, BRONZE, { collide: 'cover' }); k.box(mx - 0.14, 1.12, zl - 0.205, mx + 0.14, 1.15, zl - 0.2, M.black, { occlude: false }); }
+    // a plant in a bronze urn, the out-of-service sawhorse by car 2, the doorman's flashlight
+    k.at(0, () => CV.pottedPalm(k, x1 - 0.7, zl - 3.8, BRONZE, 1.45));
+    { const sx = stuck + 0.2, sz = zl - 1.3; for (const dz of [-0.25, 0.25]) { k.tube([sx - 0.55, 0, sz + dz], [sx - 0.5, 0.9, sz], 0.02, tint(M.paintRed, '#c8a020'), 4); k.tube([sx + 0.55, 0, sz + dz], [sx + 0.5, 0.9, sz], 0.02, tint(M.paintRed, '#c8a020'), 4); } k.box(sx - 0.6, 0.78, sz - 0.02, sx + 0.6, 0.96, sz + 0.02, tint(M.paintRed, '#e8e0d0'), { collide: 'cover' }); for (let q = 0; q < 4; q++) k.box(sx - 0.6 + q * 0.3, 0.78, sz - 0.025, sx - 0.45 + q * 0.3, 0.96, sz + 0.025, tint(M.paintRed, '#c82a1a'), { occlude: false }); }
+    k.cyl(dx + 0.2, 1.05, dz + 0.4, 0.025, 0.04, M.black, 8); k.tube([dx + 0.2, 1.09, dz + 0.4], [dx + 0.2, 1.09, dz + 0.62], 0.02, tint(M.chrome, '#8a8a82'), 6);
+  }
   // ------------------------------------------------ the stair tower to the roof (lobby door), then the machine-room penthouse
+  { const qx1 = L.x0 - 0.3; k.roofKeepOut.push([Math.max(x0, qx1 - 5.4), L.zs, qx1, Math.min(L.ze + 1.5, L.zs + 4.4)]); }   // the penthouse: no chimney through it
   stairTower(c, L, lobby, []);
   const y = L.roofY, ph = 3.0, px1 = L.x0 - 0.3, px0 = Math.max(x0, px1 - 5.4), pz0 = L.zs, pz1 = Math.min(L.ze + 1.5, L.zs + 4.4);
   if (px1 - px0 < 3.0) { k.use(lobby); return; }
@@ -91,10 +120,12 @@ export function genFifthAveTower(c: GenCtx) {
   // the penthouse's outside: brick shell with a tar cap, the door cut (owned by the outdoor roof cell, lit like the bulkhead)
   const roofCell = k.cells.findIndex((cc) => cc.name === 'roof'); if (roofCell >= 0) k.use(roofCell);
   const ext = tint(M.brick, '#5a3a2a'), t = 0.25;
+  k.asArch(() => {   // the shell is architecture: not a prop box (the validator's cameras stood 'inside' it)
   k.box(px0 - t, y - 0.05, pz0 + 0.01, px1 + t, y + ph + 0.1, pz1 + t, ext, { faces: F.NX | F.PX | F.PY | F.PZ, occlude: false });
   k.wall(px1 + t, pz0 - t, px0 - t, pz0 - t, y - 0.05, y + ph + 0.1, ext, 1, [{ s0: px1 + t - (doorX + 0.9), s1: px1 + t - doorX, y0: y, y1: y + 2.05 }], { collide: false });
   k.box(px0 - t, y - 0.05, pz0 - t, px1 + t, y + ph + 0.1, pz0 + 0.01, ext, { faces: F.NX | F.PX, occlude: false });
   k.box(px0 - t - 0.05, y + ph + 0.1, pz0 - t - 0.05, px1 + t + 0.05, y + ph + 0.22, pz1 + t + 0.05, M.tar, { occlude: false });
+  });
   k.artSlot('notice', doorX + 0.45, y + 1.55, pz0 - t - 0.01, 0.3, 0.2, 0, -1);   // ELEVATOR MACHINE ROOM · AUTHORIZED PERSONNEL ONLY
   k.use(mr);
   k.at(y, () => {
@@ -105,11 +136,14 @@ export function genFifthAveTower(c: GenCtx) {
     k.box(px0 + 0.3, 0.4, pz1 - 0.08, px1 - 1.3, 2.2, pz1 - 0.04, tint(M.black, '#1e1e1a'), { occlude: false });
     for (let q = 0; q < 30; q++) k.box(px0 + 0.4 + (q % 10) * ((px1 - px0 - 1.9) / 10), 0.55 + Math.floor(q / 10) * 0.5, pz1 - 0.12, px0 + 0.55 + (q % 10) * ((px1 - px0 - 1.9) / 10), 0.8 + Math.floor(q / 10) * 0.5, pz1 - 0.08, tint(M.steel, '#8a8070'), { occlude: false });
     G.bb(k, { x: px0 + 0.45, z: pz0 + 0.9, yaw: Math.PI / 2 }, -0.6, 0, -0.3, 0.6, 0.85, 0.3, tint(M.woodDark, '#4a3424'), 0.02, { collide: 'cover' });
-    D.workLight(k, (px0 + px1) / 2, pz0 + 1.2, ph, 1.0, 1.3);   // the battery work light the doorman lent
+    D.workLight(k, (px0 + px1) / 2, pz0 + 1.2, ph, 1.0, 2.0);
+    // v2: brass nameplates on the hoists, the rope slots dark in the floor, an oil can, the inspection card by the door
+    for (let q = 0; q < n; q++) { const hx = px0 + 1.4 + q * 1.8, hz = (pz0 + pz1) / 2 + 0.4; k.box(hx + 0.3, 0.45, hz - 0.325, hx + 0.54, 0.6, hz - 0.322, tint(M.chrome, '#b08a4a'), { occlude: false }); k.box(hx + 1.0, 0.001, hz - 0.2, hx + 1.2, 0.004, hz + 0.2, M.black, { occlude: false }); }
+    k.cyl(px0 + 0.45, 0.85, pz0 + 0.6, 0.06, 0.14, tint(M.paintRed, '#a82a1a'), 10); k.tube([px0 + 0.45, 0.99, pz0 + 0.6], [px0 + 0.62, 1.05, pz0 + 0.6], 0.008, M.steel, 4);   // the battery work light the doorman lent
   });
   const cx = px0 + 1.4 + Math.min(1, Math.max(1, Math.min(3, Math.floor((px1 - px0 - 0.6) / 1.8))) - 1) * 1.8;
   k.marker('service', cx - 1.1, y, (pz0 + pz1) / 2 + 0.4, 'car 2 handwheel and brake release (side.stuck_elevator o4: crank the car down)');
   k.marker('prop', cx - 0.35, y + 1.4, (pz0 + pz1) / 2 + 0.9, 'brake release lever');
-  k.light((px0 + px1) / 2, y + 2.6, pz0 + 0.6, [0.55, 0.6, 0.7], 0.35, 'bulb');
+  k.light((px0 + px1) / 2, y + 2.6, pz0 + 0.6, [0.55, 0.6, 0.7], 0.5, 'bulb');
   k.use(lobby);
 }

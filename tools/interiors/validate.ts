@@ -15,7 +15,7 @@ const idx = decodeIndex(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/
  * Validate hero interiors: npx tsx tools/interiors/validate.ts [ids...] (default: the art-pass heroes). Prints the issue
  * count per kind and the issues; exit code 1 when any camera or scale issue is found (floating is advisory).
  */
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['interior.bank_branch', 'interior.velvet_moon_lobby', 'interior.station_house_desk', 'interior.carmen_apartment', 'interior.corwin_lobby', 'interior.pennington_er', 'interior.varelas_apartment', 'interior.penn_south_delphine', 'interior.penn_station_concourse', 'interior.pennsylvania_ballroom'];
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['interior.bank_branch', 'interior.velvet_moon_lobby', 'interior.station_house_desk', 'interior.carmen_apartment', 'interior.corwin_lobby', 'interior.pennington_er', 'interior.varelas_apartment', 'interior.penn_south_delphine', 'interior.penn_station_concourse', 'interior.pennsylvania_ballroom', 'interior.fifth_ave_tower', 'interior.pigeon_roof'];
 let hard = 0;
 for (const id of ids) {
   const pick = idx.buildings.flatMap((b) => b.units.filter((u) => u.id === id).map((u) => ({ b, u })))[0];

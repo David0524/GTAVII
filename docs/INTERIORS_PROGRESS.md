@@ -1185,3 +1185,69 @@ Board: `docs/interiors/velvet_moon_house_lights.jpg`.
 - **Independent of the projector.** House up with the projector off is "between shows". House down with the projector on is the show.
 - **Gallery:** `?house=up`.
 - **How it works:** the switch rides on the same `screenLook` as the projector spill (getters on `lampPower` and `lampTint`), so it costs nothing to switch.
+
+## Marble and leather v3.1 (oversight 3 Dec)
+
+Board: `docs/interiors/marble_leather_v31.jpg`. Both changes affect every marble and leather surface in the game.
+
+**Marble (`Pat.Terrazzo` variant 2).**
+- Veins come from domain-warped ridged noise, so they branch and wander.
+- Their width varies along each vein, and a low-frequency mask fades them out. A faint secondary web sits over a warm, cloudy body.
+- Contrast is lower: at most 60% toward the vein tone.
+- The polish term is higher for marble (0.85, against 0.55 for terrazzo), and the lobby's chandelier glints reflect in it.
+
+**Leather (`Pat.Vinyl`).**
+- The leather texture is tiled at 0.2 m, and its luminance modulation is clamped and damped to 22%. It had read as mottled camouflage.
+- Tufted vinyl (variant 0) keeps its diamonds and gains darker creases along the diamond seams and in the button hollows.
+- New variant 1 is plain leather: grain, sheen, and lighter rubbed wear on upward faces such as arm tops and seat fronts. The chesterfields and club chairs use it; their buttons are geometry.
+
+## Fifth Ave tower (lobby and machine-room penthouse), art pass v2 (3 Dec)
+
+Board: `docs/interiors/fifth_ave_v1v2.jpg`.
+
+**Lobby** (a 1908 lobby re-clad in deco bronze in the '30s):
+- Ceiling coffers with bronze rosettes.
+- Marble pilasters with bronze panel mouldings on the side walls.
+- A stepped bronze ziggurat header and fluted jambs on each car.
+- A marble floor with a black border band, and a rubber mat at the doors.
+- A bronze mail chute and box between the cars.
+- A CC0 plant in a bronze urn.
+- An out-of-service sawhorse by car 2, and a flashlight on the doorman's desk.
+
+**Machine room**
+- A lighter machinery green and a brighter battery work light, so the hoists read in the brownout.
+- Brass nameplates, rope slots and an oil can.
+
+**Fixes**
+- Roof dressing could put a chimney through the penthouse. `Kit.roofKeepOut` now lists roof footprints the dressing keeps clear of, and the chimney's fallback spot is skipped if it isn't clear.
+- The penthouse's exterior shell is built under the new `Kit.asArch`, so it no longer reads as a room-sized prop to the validator.
+- `Kit.contact` now keeps cords and poles (any box at least 1.2 cm in some dimension) and drops only hairline wires (thinner than 6 mm in two dimensions). This made the work light's cord a support, and Corwin's floating count fell from 5 to 3.
+
+**Validator and budget:** 0 issues on Fifth Ave, which is now in the default list. Low is 16k tris.
+
+**Next:** the doorman's desk as a real piece; floor marble exposure.
+
+**Fifth Ave v2.1** (board `docs/interiors/fifth_ave_v21_desk.jpg`):
+- The doorman's desk is now a deco reception desk: black marble plinth, walnut body with bronze fluting and a band, an overhanging marble top, bronze end columns, an open logbook and a desk phone.
+- The lobby's marble floor is a step darker, so its veining reads under the emergency light.
+
+## The Commodore's pigeon roof, art pass v2 (3 Dec)
+
+Board: `docs/interiors/pigeon_roof_v1v2.jpg`.
+
+**Dressing** (all on the tar near the coop):
+- Tar patches, puddles (`Pat.Puddle`) and droppings.
+- The coop's regulars on its roof and on the feed bin, with feed scattered in front of the landing board.
+- Burlap feed sacks and a galvanized fountain on a brick.
+- The Commodore's corner: a weathered club chair, a crate table with his radio, and tomato buckets planted with the CC0 small fern on Medium and up.
+- A line of washing.
+
+**Fixes**
+- The tenement's back half-landing bulb hung from nothing; it now has a drop cord from the next landing (`vertical.ts`).
+- The validator skips corner cameras in the generic `floorN` stair halls of walk-ups.
+
+**Gallery**
+- The engine draws a building's roof in the game. The gallery now draws a tar plane at the roof cell's level, so roof heroes stand on something in boards.
+- The dressing's `y` was checked against the building's real top: both are 21.86 here.
+
+**Validator and budget:** 0 issues; the pigeon roof is in the default list. Low is 16k tris.

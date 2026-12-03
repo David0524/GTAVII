@@ -12,6 +12,109 @@ import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import { type GenCtx } from '../common';
 import { genTenement } from '../vertical';
+import { Pat, type Mat } from '../../kit/materials';
+import * as G from '../../kit/propsGap';
+import * as CV from '../../kit/civic';
+import { pigeonGeometry, type PigeonPose } from '../../../shared/pigeon';
+
+/**
+ * Art pass v2 (3 Dec): the tar gets puddles (Pat.Puddle), patches and seams and droppings; the coop its regulars on the roof,
+ * scattered feed, burlap sacks and a galvanized fountain; the Commodore a weathered armchair with a crate table and his
+ * radio, tomato buckets, and a line of washing. Everything stays inside the roof ring.
+ */
+/**
+ * The roof's architecture (oversight: parapet, coping, flashing, vents, skylight, fire-escape top): a brick parapet on every
+ * footprint edge with tar flashing up its inner face and a stone coping cap (a gap where the chase plank crosses), cast-iron
+ * vent stacks, a hipped wire-glass skylight over the stair hall, and the fire escape's gooseneck ladder over the rear parapet.
+ */
+function roofArchitecture(k: Kit, y: number, cx: number, cz: number, ring: Float64Array | null, r: () => number) {
+  if (!ring) return;
+  const n = ring.length / 2; let area = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; area += ring[2 * i] * ring[2 * j + 1] - ring[2 * j] * ring[2 * i + 1]; }
+  const sgn = area > 0 ? 1 : -1, BRICK = tint(M.brick, '#7a4434'), COPING = tint(M.concrete, '#b8b2a4'), FLASH = tint(M.tar, '#1c1a18');
+  const gaps = k.traversal.filter((t) => t.kind === 'roof_gap').map((t) => t.a);
+  let back = { z: -Infinity, ax: 0, az: 0, bx: 0, bz: 0, nx: 0, nz: 0 };
+  k.asArch(() => {
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, ax = ring[2 * i], az = ring[2 * i + 1], bx = ring[2 * j], bz = ring[2 * j + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.6) continue;
+      const ux = (bx - ax) / L, uz = (bz - az) / L, inx = -((bz - az) / L) * sgn, inz = ((bx - ax) / L) * sgn;   // inward normal
+      if ((az + bz) / 2 > back.z) back = { z: (az + bz) / 2, ax, az, bx, bz, nx: -inx, nz: -inz };
+      // split the edge around any plank crossing (a 1.2 m gap)
+      const cuts: [number, number][] = [[0, L]];
+      for (const g of gaps) { const t = (g[0] - ax) * ux + (g[2] - az) * uz, dist = Math.abs((g[0] - ax) * inx + (g[2] - az) * inz); if (dist < 1.0 && t > 0 && t < L) { const c0 = cuts.pop()!; cuts.push([c0[0], t - 0.6], [t + 0.6, c0[1]]); } }
+      for (const [s0, s1] of cuts) {
+        if (s1 - s0 < 0.2) continue;
+        const m0 = (s0 + s1) / 2, hl = (s1 - s0) / 2, yaw = Math.atan2(-uz, ux), px = ax + ux * m0, pz = az + uz * m0;
+        k.obox(px + inx * 0.15, y + 0.45, pz + inz * 0.15, hl, 0.45, 0.15, yaw, BRICK, { collide: true });                         // the parapet
+        k.obox(px + inx * 0.31, y + 0.15, pz + inz * 0.31, hl, 0.15, 0.012, yaw, FLASH);                                         // flashing up the inner face
+        k.obox(px + inx * 0.15, y + 0.94, pz + inz * 0.15, hl + 0.02, 0.04, 0.2, yaw, COPING);                                  // coping cap with an overhang
+      }
+    }
+  });
+  const ok = (x: number, z: number) => inRing(ring, x, z);
+  // cast-iron vent stacks with caps
+  for (const [vx, vz] of [[cx + 3.2, cz - 2.6], [cx + 3.7, cz - 2.2], [cx - 3.4, cz + 3.6]] as [number, number][]) if (ok(vx, vz)) { k.cyl(vx, y, vz, 0.07, 0.9, tint(M.steel, '#3a3634'), 10, { collide: true }); k.cyl(vx, y + 0.9, vz, 0.12, 0.05, tint(M.steel, '#2e2a28'), 10); k.cyl(vx, y + 0.95, vz, 0.03, 0.08, tint(M.steel, '#2e2a28'), 6); }
+  // a hipped wire-glass skylight on a tarred curb
+  { const sx = cx + 0.6, sz = cz + 4.6, w = 1.3, d = 0.9;
+    if (ok(sx - w / 2, sz - d / 2) && ok(sx + w / 2, sz + d / 2)) {
+      k.box(sx - w / 2, y, sz - d / 2, sx + w / 2, y + 0.3, sz + d / 2, tint(M.tar, '#24211e'), { collide: true });
+      for (const sd of [-1, 1]) k.obox(sx, y + 0.42, sz + sd * d / 4, w / 2, 0.006, d / 4 + 0.03, 0, tint(M.glass, '#9aa8a8'), { glass: true });
+      k.box(sx - w / 2, y + 0.3, sz - 0.02, sx + w / 2, y + 0.56, sz + 0.02, tint(M.steel, '#4a4a44'), { occlude: false });   // the ridge
+      for (let q = 0; q < 5; q++) k.box(sx - w / 2 + q * (w / 4) - 0.01, y + 0.3, sz - d / 2, sx - w / 2 + q * (w / 4) + 0.01, y + 0.56, sz + d / 2, tint(M.steel, '#4a4a44'), { occlude: false });   // glazing bars
+    } }
+  // the fire escape's gooseneck ladder over the rear parapet, the top landing just below outside
+  if (Number.isFinite(back.z)) {
+    const mx = back.ax + (back.bx - back.ax) * 0.7, mz = back.az + (back.bz - back.az) * 0.7, nx = back.nx, nz = back.nz, ux = (back.bx - back.ax), uz = (back.bz - back.az), ul = Math.hypot(ux, uz), px = -uz / ul * 0.0 + ux / ul, pz = uz / ul;
+    const IRON = tint(M.steel, '#2a2a28');
+    for (const sd of [-0.25, 0.25]) {
+      const ox = mx + px * sd, oz = mz + pz * sd;
+      k.tube([ox + nx * 0.5, y - 1.2, oz + nz * 0.5], [ox + nx * 0.5, y + 1.15, oz + nz * 0.5], 0.018, IRON, 5);
+      k.tube([ox + nx * 0.5, y + 1.15, oz + nz * 0.5], [ox - nx * 0.45, y + 1.15, oz - nz * 0.45], 0.018, IRON, 5);
+      k.tube([ox - nx * 0.45, y + 1.15, oz - nz * 0.45], [ox - nx * 0.45, y, oz - nz * 0.45], 0.018, IRON, 5);
+    }
+    for (let q = 0; q < 7; q++) { const ry = y - 1.0 + q * 0.3; k.tube([mx + px * -0.25 + nx * 0.5, ry, mz + pz * -0.25 + nz * 0.5], [mx + px * 0.25 + nx * 0.5, ry, mz + pz * 0.25 + nz * 0.5], 0.012, IRON, 4); }
+    const lx = mx + nx * 0.9, lz = mz + nz * 0.9;
+    k.obox(lx, y - 1.3, lz, 0.9, 0.02, 0.45, Math.atan2(-pz, px), IRON);
+    k.tube([lx - px * 0.9 + nx * 0.45, y - 0.4, lz - pz * 0.9 + nz * 0.45], [lx + px * 0.9 + nx * 0.45, y - 0.4, lz + pz * 0.9 + nz * 0.45], 0.016, IRON, 5);
+    k.marker('prop', mx, y, mz, 'fire escape gooseneck ladder (down to the rear fire escape)');
+  }
+  void r;
+}
+
+function roofDress(k: Kit, cx: number, y: number, cz: number, ring: Float64Array | null, r: () => number) {
+  const ok = (x: number, z: number) => inRing(ring, x, z);
+  const DROP = tint(M.paper, '#e8e4dc');
+  // v3 (oversight: "a flat black plane"): our own rolled-roofing membrane over the footprint (Pat.Tar: courses and laps,
+  // sun-fade, gravel ballast, repairs), puddles in the low spots
+  if (ring) k.polyFloor(ring, y + 0.006, { c: [0.13, 0.125, 0.12], pat: Pat.Tar, p: 0, wear: 0.6 });
+  roofArchitecture(k, y, cx, cz, ring, r);
+  for (const [px, pz, R] of [[cx + 1.4, cz - 2.8, 0.8], [cx - 1.6, cz - 3.0, 0.6], [cx + 3.0, cz + 2.6, 1.0]] as [number, number, number][]) if (ok(px - R, pz - R) && ok(px + R, pz + R)) k.quad([px - R, y + 0.01, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] });
+  for (let q = 0; q < (k.low ? 30 : 90); q++) { const x = cx - 2.2 + r() * 4.6, z = cz - 2.4 + r() * 2.6; if (ok(x, z)) k.box(x, y + 0.002, z, x + 0.025, y + 0.006, z + 0.025, DROP, { occlude: false }); }
+  // the regulars on the coop roof and the bin, feed scattered in front of the landing board
+  const poses: PigeonPose[] = ['stand', 'peck', 'peck', 'preen', 'stand', 'flap'];
+  const bird = (bx: number, by: number, bz: number, yaw: number) => k.rawMesh(pigeonGeometry(poses[Math.floor(r() * poses.length)], k.low ? 'low' : 'high'), bx, by, bz, yaw);
+  for (let q = 0; q < 6; q++) bird(cx - 1.4 + q * 0.5 + r() * 0.2, y + 0.5 + 1.7 + 0.07, cz - 0.2 + r() * 0.6, r() * 6.28);
+  for (let q = 0; q < 2; q++) bird(cx + 2.4 + q * 0.25, y + 0.6, cz - 0.1 + q * 0.2, r() * 6.28);
+  for (let q = 0; q < 4; q++) bird(cx - 1.0 + r() * 2.0, y, cz - 1.6 - r() * 1.0, r() * 6.28);
+  for (let q = 0; q < (k.low ? 20 : 60); q++) { const x = cx - 1.2 + r() * 2.4, z = cz - 1.0 - r() * 1.4; k.box(x, y + 0.002, z, x + 0.012, y + 0.008, z + 0.012, tint(M.paper, '#d8b860'), { occlude: false }); }
+  // burlap feed sacks against the bin, a galvanized fountain on a brick
+  k.at(y, () => {
+    for (let q = 0; q < 2; q++) G.bb(k, { x: cx + 2.5, z: cz + 0.7 + q * 0.5, yaw: r() * 0.4 }, -0.25, 0, -0.18, 0.25, 0.55 - q * 0.08, 0.18, tint(M.fabricCamel, '#a8885a'), 0.08);
+    k.box(cx - 0.3, 0, cz - 1.4, cx + 0.0, 0.08, cz - 1.25, tint(M.brick, '#8a4a3a'));
+    k.cyl(cx - 0.15, 0.08, cz - 1.32, 0.14, 0.2, tint(M.chrome, '#a8aaa4'), 12, { r1: 0.1 }); k.cyl(cx - 0.15, 0.08, cz - 1.32, 0.17, 0.03, tint(M.chrome, '#9a9c96'), 12);
+  });
+  // the Commodore's armchair (weathered), a crate for a table with his radio, tomato buckets
+  const ax = cx - 2.6, az = cz - 1.0;
+  if (ok(ax - 0.6, az - 0.6) && ok(ax + 1.6, az + 0.6)) k.at(y, () => {
+    CV.clubChair(k, { x: ax, z: az, yaw: Math.PI * 0.85 }, tint(M.fabricOlive, '#6a6a4a'));   // a club chair carried up and left to the weather
+    k.box(ax + 0.7, 0, az - 0.25, ax + 1.2, 0.4, az + 0.25, tint(M.planksWorn, '#8a7a5a'), { collide: 'cover' });
+    k.box(ax + 0.8, 0.4, az - 0.1, ax + 1.1, 0.58, az + 0.02, tint(M.paintRed, '#7a2a1a'));
+    for (let q = 0; q < 3; q++) { const bx = ax - 0.4 + q * 0.5, bz = az + 1.2; k.cyl(bx, 0, bz, 0.16, 0.32, tint(M.chrome, '#8a8c86'), 10, { r1: 0.19 }); k.cyl(bx, 0.3, bz, 0.17, 0.015, tint(M.concrete, '#3a2a1c'), 10); const cr = CV.plantCrown('fern_small', 0.9); if (!k.low && cr) k.model(cr.key, bx, 0.315, bz, r() * 6.28, cr.s); else for (let l = 0; l < 4; l++) k.tube([bx, 0.32, bz], [bx + Math.cos(l * 1.6) * 0.18, 0.55, bz + Math.sin(l * 1.6) * 0.18], 0.02, tint(M.fabricBrown, '#4a6a34'), 4); }
+  });
+  // a line of washing between the pole and the coop's corner post
+  { const x0 = cx - 2.3, z0 = cz - 1.45, x1 = cx - 1.7, z1 = cz + 0.8, yl = y + 1.9;
+    if (ok(x0, z0) && ok(x1, z1)) { k.tube([x0, yl, z0], [x1, yl, z1], 0.004, tint(M.paper, '#d8d0c0'), 4);
+      for (let q = 1; q < 5; q++) { const t = q / 5, wx = x0 + (x1 - x0) * t, wz = z0 + (z1 - z0) * t; k.obox(wx, yl - 0.3, wz, 0.2, 0.28, 0.006, Math.atan2(-(z1 - z0), x1 - x0), tint(M.fabricRust, ['#e8e4dc', '#4a6a9a', '#c8a050', '#e8e4dc'][q - 1])); } } }
+}
 
 const Q = (key: string) => `mission.side_${key}`;
 const WOOD = tint(M.planksWorn, '#7a6448'), WIRE = tint(M.steel, '#8a8a82');
@@ -21,23 +124,60 @@ function inRing(r: Float64Array | null, x: number, z: number) {
   for (let a = 0, b = n - 1; a < n; b = a++) { const xi = r[2 * a], zi = r[2 * a + 1], xj = r[2 * b], zj = r[2 * b + 1]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) ins = !ins; }
   return ins;
 }
-/** A pigeon loft on legs: frame, plank back and roof, chicken-wire front, landing board with a trap, birds. Faces -z. */
+/**
+ * A pigeon loft on legs (v2, oversight: "a flat plank wall"): corner posts and rails, board walls with gaps and battens,
+ * a braced side, a deep tar-paper roof with rafter ends, a diagonal chicken-wire front on its own frame, a wire door, nest
+ * boxes on the back wall, perches, the landing board with a bob-wire trap, birds (the shared rock dove). Faces -z.
+ */
 export function pigeonCoop(k: Kit, x: number, y: number, z: number, w = 3.4, r: () => number) {
-  const d = 1.6, h = 1.7, lift = 0.5;
-  for (const [lx, lz] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) k.box(x + lx - 0.05, y, z + lz - 0.05, x + lx + 0.05, y + lift + h, z + lz + 0.05, WOOD, { collide: true });
+  const d = 1.6, h = 1.7, lift = 0.5, top = y + lift + h, fz = z - d / 2;
+  const POST = tint(M.planksWorn, '#6a5438'), BOARD = [tint(M.planksWorn, '#7a6448'), tint(M.planksWorn, '#8a7254'), tint(M.planksWorn, '#6e5a40')];
+  for (const [lx, lz] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) k.box(x + lx - 0.045, y, z + lz - 0.045, x + lx + 0.045, top, z + lz + 0.045, POST, { collide: true });
   k.box(x - w / 2, y + lift, z - d / 2, x + w / 2, y + lift + 0.05, z + d / 2, WOOD, { collide: true });                       // floor
-  k.box(x - w / 2, y + lift, z + d / 2 - 0.04, x + w / 2, y + lift + h, z + d / 2, WOOD, { collide: true });                   // back
-  for (const sx of [-1, 1]) k.box(x + sx * w / 2 - 0.02, y + lift, z - d / 2, x + sx * w / 2 + 0.02, y + lift + h, z + d / 2, WOOD, { collide: true });
-  k.box(x - w / 2 - 0.15, y + lift + h, z - d / 2 - 0.25, x + w / 2 + 0.15, y + lift + h + 0.06, z + d / 2 + 0.1, tint(M.tar, '#2a2622'), { occlude: false });   // tar-paper roof
-  for (let s = -w / 2; s <= w / 2; s += 0.1) k.box(x + s - 0.003, y + lift + 0.05, z - d / 2 - 0.003, x + s + 0.003, y + lift + h, z - d / 2 + 0.003, WIRE, { occlude: false });   // chicken wire (vertical strands)
-  for (let s = 0.15; s < h; s += 0.15) k.box(x - w / 2, y + lift + s - 0.003, z - d / 2 - 0.003, x + w / 2, y + lift + s + 0.003, z - d / 2 + 0.003, WIRE, { occlude: false });
-  k.collider({ c: [x, y + lift + h / 2, z - d / 2], h: [w / 2, h / 2, 0.03], yaw: 0 });
-  // landing board and the trap at the top of the front, birds on it and inside
-  k.box(x - 0.8, y + lift + h - 0.45, z - d / 2 - 0.45, x + 0.8, y + lift + h - 0.42, z - d / 2, WOOD, { occlude: false });
-  const bird = (bx: number, by: number, bz: number) => { k.box(bx - 0.08, by, bz - 0.05, bx + 0.08, by + 0.1, bz + 0.05, tint(M.paintGrey, r() < 0.3 ? '#e8e4dc' : '#6a6c74'), { occlude: false }); k.box(bx + 0.06, by + 0.07, bz - 0.03, bx + 0.12, by + 0.13, bz + 0.03, tint(M.paintGrey, '#5a5c64'), { occlude: false }); };
-  for (let q = 0; q < 4; q++) bird(x - 0.6 + q * 0.4, y + lift + h - 0.42, z - d / 2 - 0.25);
-  for (let q = 0; q < 10; q++) bird(x - w / 2 + 0.3 + r() * (w - 0.6), y + lift + 0.05 + Math.floor(r() * 3) * 0.5, z - d / 2 + 0.3 + r() * (d - 0.6));
-  for (let q = 0; q < 3; q++) k.box(x - w / 2 + 0.1, y + lift + 0.5 + q * 0.5, z + d / 2 - 0.35, x + w / 2 - 0.1, y + lift + 0.52 + q * 0.5, z + d / 2 - 0.05, WOOD, { occlude: false });   // perches
+  for (const ry of [y + lift + 0.05, top - 0.06]) k.box(x - w / 2, ry, fz - 0.05, x + w / 2, ry + 0.06, fz, POST, { occlude: false });   // front rails
+  k.box(x - 0.03, y + lift + 0.05, fz - 0.05, x + 0.03, top - 0.06, fz, POST, { occlude: false });                             // mullion
+  // board walls: back and both sides, 0.18 m boards with hairline gaps, two battens across
+  for (let s = -w / 2, q = 0; s < w / 2 - 0.01; s += 0.18, q++) k.box(x + s + 0.004, y + lift, z + d / 2 - 0.03, x + Math.min(w / 2, s + 0.18) - 0.004, top, z + d / 2, BOARD[q % 3], { occlude: false });
+  k.box(x - w / 2, y + lift, z + d / 2 - 0.035, x + w / 2, top, z + d / 2 - 0.03, tint(M.black, '#120f0c'), { occlude: false });   // dark behind the gaps
+  for (const sx of [-1, 1]) {
+    for (let s = -d / 2, q = 0; s < d / 2 - 0.01; s += 0.18, q++) k.box(x + sx * w / 2 - 0.015, y + lift, z + s + 0.004, x + sx * w / 2 + 0.015, top, z + Math.min(d / 2, s + 0.18) - 0.004, BOARD[(q + 1) % 3], { occlude: false });
+    k.box(x + sx * w / 2 - 0.02, y + lift, z - d / 2, x + sx * w / 2 - 0.016, top, z + d / 2, tint(M.black, '#120f0c'), { occlude: false });
+    for (const by of [y + lift + 0.4, top - 0.4]) k.box(x + sx * (w / 2 + 0.015), by, z - d / 2, x + sx * (w / 2 + 0.04), by + 0.08, z + d / 2, POST, { occlude: false });   // battens
+    k.tube([x + sx * (w / 2 + 0.03), y + 0.05, z - d / 2 + 0.05], [x + sx * (w / 2 + 0.03), y + lift - 0.02, z + d / 2 - 0.05], 0.025, POST, 4);   // brace under the floor
+  }
+  for (const by of [y + lift + 0.4, top - 0.4]) k.box(x - w / 2, by, z + d / 2, x + w / 2, by + 0.08, z + d / 2 + 0.025, POST, { occlude: false });
+  // roof: a deep tar-paper lid with an overhang and rafter ends showing under it
+  k.box(x - w / 2 - 0.18, top, z - d / 2 - 0.3, x + w / 2 + 0.18, top + 0.07, z + d / 2 + 0.12, tint(M.tar, '#2a2622'), { occlude: false });
+  for (let s = -w / 2; s <= w / 2 + 0.01; s += 0.6) k.box(x + s - 0.025, top - 0.06, z - d / 2 - 0.28, x + s + 0.025, top, z + d / 2 + 0.1, POST, { occlude: false });
+  // chicken wire on the front: two diagonal sets of fine strands (real gaps), set just behind the frame
+  const wz = fz + 0.01, wy0 = y + lift + 0.11, wy1 = top - 0.06, ww = w - 0.12, sp = 0.09;
+  for (let t = -1.8; t < ww + 1.8; t += sp) for (const dir of [1, -1]) {
+    let ax = t, ay = 0, bx = t + dir * (wy1 - wy0), by = wy1 - wy0;
+    const clip = (px: number, py: number, qx: number, qy: number): [number, number, number, number] | null => {
+      // clip the segment p->q to 0..ww in x
+      if ((px < 0 && qx < 0) || (px > ww && qx > ww)) return null;
+      const f = (xv: number) => py + ((xv - px) / (qx - px)) * (qy - py);
+      if (px < 0) { py = f(0); px = 0; } if (px > ww) { py = f(ww); px = ww; } if (qx < 0) { qy = f(0); qx = 0; } if (qx > ww) { qy = f(ww); qx = ww; }
+      return [px, py, qx, qy];
+    };
+    const c = clip(ax, ay, bx, by); if (!c) continue; [ax, ay, bx, by] = c;
+    if (k.low && dir < 0) continue;
+    k.tube([x - ww / 2 + ax, wy0 + ay, wz], [x - ww / 2 + bx, wy0 + by, wz], 0.0018, WIRE, 3);
+  }
+  k.collider({ c: [x, y + lift + h / 2, fz], h: [w / 2, h / 2, 0.03], yaw: 0 });
+  // the wire door at the right end of the front: its own frame and hinges
+  { const dx0 = x + w / 2 - 0.75, dx1 = x + w / 2 - 0.1; for (const [a0, a1, b0, b1] of [[dx0, dx0 + 0.04, wy0, wy1 - 0.1], [dx1 - 0.04, dx1, wy0, wy1 - 0.1], [dx0, dx1, wy0, wy0 + 0.04], [dx0, dx1, wy1 - 0.14, wy1 - 0.1]]) k.box(a0, b0, fz - 0.07, a1, b1, fz - 0.05, POST, { occlude: false }); for (const hy of [wy0 + 0.2, wy1 - 0.3]) k.box(dx1 - 0.01, hy, fz - 0.075, dx1 + 0.03, hy + 0.06, fz - 0.05, tint(M.steel, '#3a3a36'), { occlude: false }); }
+  // nest boxes on the back wall: two rows of five open pigeonholes
+  { const nw = (w - 0.4) / 5; for (let row = 0; row < 2; row++) { const ny = y + lift + 0.75 + row * 0.42; k.box(x - w / 2 + 0.2, ny, z + d / 2 - 0.36, x + w / 2 - 0.2, ny + 0.025, z + d / 2 - 0.03, WOOD, { occlude: false }); for (let q = 0; q <= 5; q++) k.box(x - w / 2 + 0.2 + q * nw - 0.012, ny, z + d / 2 - 0.36, x - w / 2 + 0.2 + q * nw + 0.012, ny + 0.4, z + d / 2 - 0.03, WOOD, { occlude: false }); } }
+  for (let q = 0; q < 2; q++) k.box(x - w / 2 + 0.1, y + lift + 0.35 + q * 0.28, z - 0.1, x + w / 2 - 0.1, y + lift + 0.37 + q * 0.28, z + 0.05, WOOD, { occlude: false });   // perches across the middle
+  // the landing board and its bob-wire trap
+  k.box(x - 0.8, top - 0.45, fz - 0.45, x + 0.8, top - 0.42, fz, WOOD, { occlude: false });
+  for (let q = 0; q < 10; q++) k.tube([x - 0.45 + q * 0.1, top - 0.13, fz - 0.06], [x - 0.45 + q * 0.1, top - 0.4, fz - 0.06], 0.003, WIRE, 3);
+  k.box(x - 0.5, top - 0.15, fz - 0.08, x + 0.5, top - 0.12, fz - 0.04, POST, { occlude: false });
+  // birds: the shared rock dove, on the landing board and inside on the perches and nest ledges
+  const det = k.low ? 'low' : 'high', poses: PigeonPose[] = ['stand', 'stand', 'peck', 'preen', 'stand'];
+  for (let q = 0; q < 4; q++) k.rawMesh(pigeonGeometry(poses[Math.floor(r() * poses.length)], det), x - 0.6 + q * 0.4, top - 0.42, fz - 0.22, Math.PI / 2 + (r() - 0.5) * 1.2);
+  for (let q = 0; q < (k.low ? 4 : 9); q++) { const row = Math.floor(r() * 3); const by = row === 0 ? y + lift + 0.37 : row === 1 ? y + lift + 0.65 : y + lift + 0.775; k.rawMesh(pigeonGeometry(poses[Math.floor(r() * poses.length)], det), x - w / 2 + 0.35 + r() * (w - 0.7), by, row === 2 ? z + d / 2 - 0.2 : z - 0.02, (r() - 0.5) * 6); }
   k.light(x, y + lift + h - 0.2, z, [1, 0.9, 0.7], 0.25, 'bulb');
 }
 
@@ -92,6 +232,7 @@ export function genPigeonRoof(c: GenCtx) {
       k.marker('prop', ax, y + 0.05, az, 'the plank to the next roof');
     }
   }
+  roofDress(k, cx, y, cz, ring, () => r.next());
   k.marker('spawn', cx, y, cz - 2.8, "the Commodore's roof");
   k.use(pv);
 }

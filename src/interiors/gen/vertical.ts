@@ -141,9 +141,10 @@ function roofTop(c: GenCtx, L: CoreLayout, stairCell: number) {
   const fr = k.rng;
   // dressing on the tar: chimney stack, TV antennas, vent pipes, a pigeon coop, beach chairs, clothesline, water tank
   const spots = [[-3.5, 1.5], [3.0, 2.5], [-2.5, 6.5], [4.5, 7.0], [0.5, 9.0], [-5.0, 4.0]].map(([ox, oz]) => [L.x0 + ox, L.zs + oz]);
-  const inRoof = (x: number, z: number) => !c.ring || pointInRing(c.ring, x, z);
+  const clearOf = (x: number, z: number) => !k.roofKeepOut.some(([a, b, cc, d]) => x > a - 1.8 && x < cc + 1.8 && z > b - 1.8 && z < d + 1.8);
+  const inRoof = (x: number, z: number) => (!c.ring || pointInRing(c.ring, x, z)) && clearOf(x, z);
   const [chx, chz] = spots.find(([x, z]) => inRoof(x, z)) ?? [L.x0 - 1, L.zs + 1];
-  k.box(chx - 0.5, y, chz - 0.35, chx + 0.5, y + 1.3, chz + 0.35, ext, { collide: true });
+  if (clearOf(chx, chz)) k.box(chx - 0.5, y, chz - 0.35, chx + 0.5, y + 1.3, chz + 0.35, ext, { collide: true });
   for (let a = 0; a < fr.int(1, 3); a++) { const [x, z] = spots[(a + 1) % spots.length]; if (!inRoof(x, z)) continue; k.cyl(x, y, z, 0.02, 3.2, M.steel, 4, { top: false }); for (let b = 0; b < 5; b++) k.box(x - 0.6 + b * 0.05, y + 2.4 + b * 0.15, z - 0.01, x + 0.6 - b * 0.05, y + 2.42 + b * 0.15, z + 0.01, M.steel, { occlude: false }); }
   if (fr.chance(0.3)) { const [x, z] = spots[3]; if (inRoof(x, z)) { k.box(x - 1.2, y, z - 0.8, x + 1.2, y + 1.6, z + 0.8, M.planksWorn, { collide: true }); k.box(x - 1.15, y + 0.3, z - 0.82, x + 1.15, y + 1.4, z - 0.8, tint(M.steel, '#4a4a44'), { occlude: false }); k.slot('pigeon_keeper', x, y, z - 1.4, 0); } }
   if (fr.chance(0.6)) { const [x, z] = spots[1]; if (inRoof(x, z)) { for (const ox of [0, 0.8]) { k.box(x + ox, y + 0.1, z, x + ox + 0.55, y + 0.14, z + 1.5, tint(M.fabricRust, fr.pick(['#c9a24a', '#3c6a8a', '#b2302a'])), { occlude: false }); k.box(x + ox, y, z, x + ox + 0.55, y + 0.1, z + 0.05, M.chrome, { occlude: false }); } k.slot('sunbather', x + 0.3, y + 0.15, z + 0.7, 0); } }
@@ -253,7 +254,7 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
     // newel post + bulb on the landing, half-landing window light
     k.box(L.x0 + fw - 0.06, ya, zFront + L.landing - 0.06, L.x0 + fw + 0.06, ya + 1.1, zFront + L.landing + 0.06, st.rail, { collide: true });
     P.bareBulb(k, (L.x0 + L.x1) / 2, (WALL_T + L.zs) / 2 + 0.5, y0 + L.fh - 0.25, st.bulbI * (r.chance(0.12) ? 0.25 : 1));
-    if (r.chance(0.7)) P.bareBulb(k, (L.x0 + L.x1) / 2, (zBackL + L.ze) / 2, yb + 2.4 > yc + 1 ? yc : yb + 2.3, st.bulbI * 0.7);
+    if (r.chance(0.7)) { const bx = (L.x0 + L.x1) / 2, bz = (zBackL + L.ze) / 2, by = yb + 2.4 > yc + 1 ? yc : yb + 2.3; k.tube([bx, by, bz], [bx, yb + L.fh - 0.2, bz], 0.004, M.black, 4); P.bareBulb(k, bx, bz, by, st.bulbI * 0.7); }   // on a drop cord from the next half landing (validator: it hung from nothing)
     k.at(y0, () => P.radiator(k, { x: L.x0 + 0.02, z: L.zs - 1.2, yaw: -Math.PI / 2 }, 0.6));
     if (f > 0 && r.chance(0.3)) k.at(y0, () => P.trashCan(k, L.x1 - 0.35, L.zs - 0.4));
     if (prevCell >= 0) k.portalFloor(prevCell, cell, L.x0, L.zs + L.landing, L.x1, L.ze, y0);
