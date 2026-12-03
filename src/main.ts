@@ -848,6 +848,12 @@ async function main() {
     sideComplete: (missionId: string) => narrativeState.missions[missionId] === 'done',
     /** guns on the ground and by bodies (GroundItems draws them), for the prompt's anchor */
     pickups: () => groundItems?.pickups() ?? [],
+    /** UI: the weapon wheel slows the world (0.25 open, 1 on close) through gameplay 7142b3db's named time scales;
+     *  a no-op until that gameplay merge lands */
+    setTimeScale: (scale: number) => {
+      const g = gp?.g as unknown as { setTimeScale?(s: number, k: string): void; clearTimeScale?(k: string): void } | undefined;
+      if (scale < 1) g?.setTimeScale?.(scale, 'weaponWheel'); else g?.clearTimeScale?.('weaponWheel');
+    },
     /** UI 08213f80: a cutscene line's rendered length (audio 0486db79 voiceDuration), undefined before a render exists */
     voiceDuration: (speakerId: string, text: string, emotion?: string) =>
       (audioGlue?.audio as unknown as { voiceDuration?(s: string, t: string, e?: string): number | undefined } | undefined)?.voiceDuration?.(speakerId, text, emotion),

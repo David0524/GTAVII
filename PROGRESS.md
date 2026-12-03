@@ -610,3 +610,11 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
 - **Horses render:** HorseViews is wired to `sim.wildlife`, with `audio.bindHorse` per horse. Pigeons and rats still aren't drawn.
 - Shot: docs/shots/newgame-sidewalk-spawn.jpg.
   - Critique: the street-lamp pool is still a flat orange disc. That's next, as the streetlight pass.
+
+## 2026-12-03 — merge batch 4b
+- **Merged:**
+  - characters 335e4712: seated clips keep the hips over the root (the theatre busts P0).
+  - vehicles 927213d5 + 065da897: street cars up close (dirt, chrome, glass, sidewalls, LOD1).
+- **`host.setTimeScale`** (UI's weapon wheel): routed to gameplay's named `setTimeScale(s, 'weaponWheel')` / `clearTimeScale`. It's a no-op until gameplay 7142b3db is merged.
+- `audio.bindHorse` is called for each HorseView as it's created.
+- 180/180 tests pass. Smoke: new-game spawn on the sidewalk, no errors.
