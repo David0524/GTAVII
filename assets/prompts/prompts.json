@@ -2254,6 +2254,82 @@
       "status": "todo"
     },
     {
+      "id": "int.velvet_moon_onesheet_blood_moon",
+      "file": "int_velvet_moon_onesheet_blood_moon.png",
+      "owner": "interiors",
+      "use": "Velvet Moon lobby poster slot (one-sheet, 27×41 in) — invented grindhouse film; ingest to art/interiors/velvet_moon_onesheet_blood_moon.png",
+      "aspect": "2:3",
+      "size": "1000×1500",
+      "sizeFinal": true,
+      "prompt": "Create a 1970s grindhouse movie poster, a horror one-sheet: a huge red moon over a dark marsh and refinery stacks, a clawed shadow on the water, dripping title, green and crimson inks, sun-faded, a water stain. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No logos, no real brands, no real films or actors, no nudity, no modern materials. EXACT TEXT: line 1 \"BLOOD MOON\", line 2 \"OVER BAYONNE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:3.",
+      "text": "BLOOD MOON / OVER BAYONNE",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "no real film, actor, brand or logo",
+        "1974-plausible print look"
+      ],
+      "priority": 3,
+      "status": "todo"
+    },
+    {
+      "id": "int.velvet_moon_onesheet_brass_fist",
+      "file": "int_velvet_moon_onesheet_brass_fist.png",
+      "owner": "interiors",
+      "use": "Velvet Moon lobby poster slot (one-sheet, 27×41 in) — invented grindhouse film; ingest to art/interiors/velvet_moon_onesheet_brass_fist.png",
+      "aspect": "2:3",
+      "size": "1000×1500",
+      "sizeFinal": true,
+      "prompt": "Create a 1970s grindhouse movie poster, a martial-arts one-sheet: a painted adult fighter in a white gi mid-kick against a red sunburst, a tenement fire escape behind, brush-stroke title, faded red and yellow inks, worn edges. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No logos, no real brands, no real films or actors, no nudity, no modern materials. EXACT TEXT: line 1 \"THE BRASS FIST\", line 2 \"OF CANAL STREET\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:3.",
+      "text": "THE BRASS FIST / OF CANAL STREET",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "no real film, actor, brand or logo",
+        "1974-plausible print look"
+      ],
+      "priority": 3,
+      "status": "todo"
+    },
+    {
+      "id": "int.velvet_moon_onesheet_hot_asphalt",
+      "file": "int_velvet_moon_onesheet_hot_asphalt.png",
+      "owner": "interiors",
+      "use": "Velvet Moon lobby poster slot (one-sheet, 27×41 in) — invented grindhouse film; ingest to art/interiors/velvet_moon_onesheet_hot_asphalt.png",
+      "aspect": "2:3",
+      "size": "1000×1500",
+      "sizeFinal": true,
+      "prompt": "Create a 1970s grindhouse movie poster, a crime-chase one-sheet: a battered muscle car mid-skid under elevated subway tracks, sparks and steam, lurid orange and black duotone, halftone dots, a fold crease and pin holes in each corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No logos, no real brands, no real films or actors, no nudity, no modern materials. EXACT TEXT: line 1 \"HOT ASPHALT\", line 2 \"NOBODY WALKS AWAY\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:3.",
+      "text": "HOT ASPHALT / NOBODY WALKS AWAY",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "no real film, actor, brand or logo",
+        "1974-plausible print look"
+      ],
+      "priority": 3,
+      "status": "todo"
+    },
+    {
+      "id": "int.velvet_moon_onesheet_switchyard",
+      "file": "int_velvet_moon_onesheet_switchyard.png",
+      "owner": "interiors",
+      "use": "Velvet Moon lobby poster slot (one-sheet, 27×41 in) — invented grindhouse film; ingest to art/interiors/velvet_moon_onesheet_switchyard.png",
+      "aspect": "2:3",
+      "size": "1000×1500",
+      "sizeFinal": true,
+      "prompt": "Create a 1970s grindhouse movie poster, a gritty cop-drama one-sheet: a lone adult detective in a trench coat silhouetted between freight cars at night, a single sodium lamp, blue and amber duotone, coarse halftone, a torn lower corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No logos, no real brands, no real films or actors, no nudity, no modern materials. EXACT TEXT: line 1 \"SWITCHYARD\", line 2 \"RATED R\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:3.",
+      "text": "SWITCHYARD / RATED R",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "no real film, actor, brand or logo",
+        "1974-plausible print look"
+      ],
+      "priority": 3,
+      "status": "todo"
+    },
+    {
       "id": "lm.amalgamated_crown",
       "file": "lm_amalgamated_crown.png",
       "owner": "narrative",
