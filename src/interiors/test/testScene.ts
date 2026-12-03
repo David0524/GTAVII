@@ -30,6 +30,7 @@ import { placeModels, cellLights } from '../runtime/models';
 import { buildShell, type ShellArrays, type WindowArrays } from './testShell';
 import { createWindowRoomMaterial } from '../windowRooms';
 import { roofHatchesWorld } from '../layout';
+import { validateBuilt } from '../validate';
 import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createInteriorMaterial, createGlassMaterial, type InteriorLook } from '../runtime/material';
@@ -96,7 +97,9 @@ export async function runInteriorsTest() {
       const ring = rec ? Array.from(rec.rings[0], (v, k) => v + ((k % 2 ? pick.b.j : pick.b.i) + 0.5) * 200) : null;
       const t0 = performance.now();
       // built in the unit's local frame; rendered at the origin (frame ignored)
-      const built = buildInterior({ unit: pick.u, building: { ...pick.b, ...(cond !== undefined ? { cond } : {}) }, quality: quality.name, ring, street: interiors.index.streets[pick.u.street] ?? '' });
+      const built = buildInterior({ unit: pick.u, building: { ...pick.b, ...(cond !== undefined ? { cond } : {}) }, quality: quality.name, ring, street: interiors.index.streets[pick.u.street] ?? '', debug: params.has('validate') });
+      const vIssues = params.has('validate') ? validateBuilt(built) : null;
+      if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);
       const ms = performance.now() - t0;
       let tris = 0;
@@ -104,7 +107,7 @@ export async function runInteriorsTest() {
       const story = params.get('story') ?? 'before';   // ?story=before|after: which foreshadow variants the gallery shows
       for (const c of built.cells) for (const [m, mt] of [[c.opaque, mat], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m), mt); me.userData.interior = look; holder.add(me); tris += m.index.length / 3; if (mt === mat) cellMeshes.push(me); }
       if (!params.has('noModels') && built.models.length) { cellLights(built, cellMeshes); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes); }
-      for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5) continue; const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * 1.5; const me = new THREE.Mesh(geom(d.mesh), mat); me.userData.interior = look; g.add(me); holder.add(g); }
+      for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5) continue; const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh), mat); me.userData.interior = look; g.add(me); holder.add(g); }
       // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
       for (const a of built.art) {
@@ -118,16 +121,17 @@ export async function runInteriorsTest() {
       const street = new THREE.Mesh(new THREE.PlaneGeometry(80, 30).rotateX(-Math.PI / 2), streetMat); street.position.set(pick.u.w / 2, -0.05, -15); holder.add(street);
       const opp = new THREE.Mesh(new THREE.BoxGeometry(80, 25, 2), oppMat); opp.position.set(pick.u.w / 2, 12, -22); holder.add(opp);
       const cp = params.get('cam')?.split(',').map(Number);
-      const cellRe = view.startsWith('cell:') ? new RegExp(view.slice(5), 'i') : null;
+      const oppC = view.startsWith('cell2:');   // the opposite corner of the cell, looking back across the diagonal
+      const cellRe = view.startsWith('cell:') || oppC ? new RegExp(view.slice(oppC ? 6 : 5), 'i') : null;
       const vc = cellRe ? built.cells.find((c) => cellRe.test(c.name) && c.box[4] - c.box[1] < 5.5) : undefined;
       if (vc) {
         // inside a named cell: stand in one corner at eye height, look across the diagonal
-        const [x0, y0, z0, x1, , z1] = vc.box, ex = x0 + 0.35, ez = z0 + 0.35;
-        fset(ex, y0 + 1.6, ez, Math.atan2(-(x1 - ex), -(z1 - ez)), -0.16);
+        const [x0, y0, z0, x1, , z1] = vc.box, ex = oppC ? x1 - 0.35 : x0 + 0.35, ez = oppC ? z1 - 0.35 : z0 + 0.35, tx = oppC ? x0 : x1, tz = oppC ? z0 : z1;
+        fset(ex, y0 + 1.6, ez, Math.atan2(-(tx - ex), -(tz - ez)), -0.16);
       } else if (view === 'cam' && cp) fset(cp[0], cp[1], cp[2], THREE.MathUtils.degToRad(cp[3]), THREE.MathUtils.degToRad(cp[4] ?? 0));
       else if (view === 'back') fset(Math.min(pick.u.w - 0.6, Math.max(0.6, pick.u.w * 0.75)), 1.65, pick.u.d - 1.0, 0.25 * (pick.u.w > 3 ? 1 : 0), -0.1);
       else fset(pick.u.door.t, 1.6, Math.min(1.8, pick.u.d * 0.18), Math.PI, -0.12);
-      label = `${kind} #${n}  b${pick.b.id} ${pick.b.address ?? ''}  ${pick.b.year} use ${pick.b.use} style ${pick.b.style}  ${pick.u.w.toFixed(1)}x${pick.u.d.toFixed(1)} m  ${pick.b.district}  ${interiors.index.streets[pick.u.street] ?? ''}\nbuild ${ms.toFixed(0)} ms (main thread, ${quality.name})  verts ${built.stats.verts} tris ${tris} cells ${built.cells.length} slots ${built.slots.length} markers ${built.markers.length} colliders ${built.colliders.length}  [${backend}]`;
+      label = `${kind} #${n}  b${pick.b.id} ${pick.b.address ?? ''}  ${pick.b.year} use ${pick.b.use} style ${pick.b.style}  ${pick.u.w.toFixed(1)}x${pick.u.d.toFixed(1)} m  ${pick.b.district}  ${interiors.index.streets[pick.u.street] ?? ''}\nbuild ${ms.toFixed(0)} ms (main thread, ${quality.name})  verts ${built.stats.verts} tris ${tris} cells ${built.cells.length} slots ${built.slots.length} markers ${built.markers.length} colliders ${built.colliders.length}  [${backend}]${vIssues ? `\nvalidator: floating ${vIssues.filter((i) => i.kind === 'floating').length}  scale ${vIssues.filter((i) => i.kind === 'scale').length}  camera ${vIssues.filter((i) => i.kind === 'camera').length}` : ''}`;
       debug.gallery = { label, stats: built.stats, ms, slots: built.slots.length, markers: built.markers.length, colliders: built.colliders.length, building: pick.b.id, unit: pick.u.id };
       return debug.gallery;
     };

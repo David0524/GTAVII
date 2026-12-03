@@ -157,7 +157,7 @@ export function genHeraldSquare(c: GenCtx) {
   tileRoom(k, pasx0, pasz0, pasx1, pasz1, ym, 2.8, {}, ['x1']);
   // the half-shuttered gate (locked roll-down grille) a little way in
   for (let y = ym + 1.2; y < ym + 2.5; y += 0.1) k.box(pasx1 - 1.0, y, pasz0, pasx1 - 0.98, y + 0.02, pasz1, M.steel, { occlude: false });
-  k.door(`${u.id}:passage_gate`, pasx1 - 1.0, ym, pasz0 + 0.05, pasz1 - pasz0 - 0.1, 1.2, Math.PI / 2, 1, { locked: true, cellA: pas, cellB: mez, mat: M.steel, key: 'key.teddy.passage' });
+  k.door(`${u.id}:passage_gate`, pasx1 - 1.0, ym, pasz0 + 0.05, pasz1 - pasz0 - 0.1, 1.2, -Math.PI / 2, -1, { locked: true, cellA: pas, cellB: mez, mat: M.steel, key: 'key.teddy.passage' });
   FS.fsPadlock(k, pasx1 - 1.0, ym + 1.0, (pasz0 + pasz1) / 2);   // foreshadow: a padlock newer than the gate
   // shuttered shop windows, dead bulbs, the flooded dip, rats
   for (let x = pasx1 - 5; x > pasx0 + 2; x -= 6) { k.box(x - 1.4, ym + 0.4, pasz1 - 0.04, x + 1.4, ym + 2.3, pasz1 - 0.02, tint(M.steel, '#5a564c'), { occlude: false }); for (let y = ym + 0.5; y < ym + 2.3; y += 0.12) k.box(x - 1.4, y, pasz1 - 0.05, x + 1.4, y + 0.02, pasz1 - 0.045, tint(M.steel, '#4a463c'), { occlude: false }); }

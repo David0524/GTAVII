@@ -334,7 +334,7 @@ function sroDress(k: Kit, rc: [number, number, number, number], y0: number, H: n
     if (z < sz1 - 0.1) { k.cyl(x0 + 0.1, y0 + 1.625, z + 0.06, 0.045, 0.08, tint(M.chrome, '#c8c0a8'), 10); }
   }
   // coat hooks on the x1 wall toward the window end, with a coat
-  { const hz = z0 + 0.5; if (D2(x1, hz) && hz + 0.5 < z1 - 1.3) { k.box(x1 - 0.025, y0 + 1.7, hz, x1, y0 + 1.78, hz + 0.6, tint(M.wood, '#7a5a3a'), { occlude: false }); for (let q = 0; q < 3; q++) k.tube([x1 - 0.02, y0 + 1.74, hz + 0.1 + q * 0.2], [x1 - 0.1, y0 + 1.76, hz + 0.1 + q * 0.2], 0.008, M.chrome, 4); DR.hangingCoat(k, x1 - 0.18, y0 + 1.75, hz + 0.3, Math.PI / 2); } }
+  { const hz = z0 + 0.5; if (D2(x1, hz) && hz + 0.5 < z1 - 1.3) { k.box(x1 - 0.025, y0 + 1.7, hz, x1, y0 + 1.78, hz + 0.6, tint(M.wood, '#7a5a3a'), { occlude: false }); for (let q = 0; q < 3; q++) k.tube([x1 - 0.02, y0 + 1.74, hz + 0.1 + q * 0.2], [x1 - 0.1, y0 + 1.76, hz + 0.1 + q * 0.2], 0.008, M.chrome, 4); DR.hangingCoat(k, x1 - 0.13, y0 + 1.75, hz + 0.3, Math.PI / 2); } }   // on the hook tips (validator: it hung 8 cm off them)
   // a curtain on a wire over the window
   if (win) { const zc = win.z + win.nz * 0.06; k.tube([win.x0 - 0.15, win.top + 0.08, zc], [win.x1 + 0.15, win.top + 0.08, zc], 0.004, M.steel, 4); k.box(win.x0 - 0.15, win.top - 0.9, Math.min(zc, zc + win.nz * 0.02), win.x0 + 0.25, win.top + 0.06, Math.max(zc, zc + win.nz * 0.02), tint(M.paper, r.pick(['#d8c8a0', '#c8b8a8', '#a8b8a0'])), { occlude: false }); }
   k.at(y0, () => {

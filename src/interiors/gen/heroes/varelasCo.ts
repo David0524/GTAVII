@@ -79,7 +79,7 @@ export function genVarelasCo(c: GenCtx) {
     const cr = k.cell('vco_compressor', [cx0, 0, vz0, cx1, 3.0, vz1], 0);
     k.portalRect(vd, cr, vx1, vz0 + 0.5, vx1, vz0 + 1.4, 0, 2.05);
     k.room(cx0, vz0, cx1, vz1, 0, 3.0, { floor: M.concrete, wall: tint(M.paintGrey, '#6a6a62'), ceiling: tint(M.concrete, '#5a5650') }, { x0: [{ s0: (vz1 - vz0) - 1.4, s1: (vz1 - vz0) - 0.5, y0: 0, y1: 2.05 }] });
-    k.use(vd); k.door(`${u.id}:compressor`, vx1 - 0.05, 0, vz0 + 0.5, 0.9, 2.05, Math.PI / 2, 1, { cellA: vd, cellB: cr, mat: tint(M.steel, '#5a5a52') });
+    k.use(vd); k.door(`${u.id}:compressor`, vx1 - 0.05, 0, vz0 + 0.5, 0.9, 2.05, -Math.PI / 2, -1, { cellA: vd, cellB: cr, mat: tint(M.steel, '#5a5a52') });
     k.use(cr);
     for (let q = 0; q < 2; q++) {
       const mz = vz0 + 1.2 + q * 1.8, mx = (cx0 + cx1) / 2;
