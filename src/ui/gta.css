@@ -370,3 +370,20 @@ body.u-modal .tc .tc-btn.off { opacity: 0 !important; }   /* a.css ghosted every
   .hub-tabs button { font-size: 14px !important; min-height: 40px; padding: 8px 12px 10px !important; letter-spacing: 0 !important; }
   .hub-tabs button span { display: inline !important; }
 }
+
+/* ---------------------------------------------------------------- HUD pass 3 (2): saves as GTA's list: one big row per slot (where,
+   when, how long played), its actions open under it as full-size buttons; nothing tiny on a row */
+.sv-row { display: block !important; padding: 0 !important; }
+.sv-row .sv-hit { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: max(64px, 7vh) 1fr auto; align-items: center; gap: 12px;
+  min-height: max(52px, 6.2vh); padding: 6px 14px; border-top: 1px solid rgba(255,255,255,.1); }
+.sv-row .sv-hit.is-focus, .sv-row.open .sv-hit { background: rgba(255,255,255,.08); }
+.sv-row .id { font: 400 max(13px, 1.6vh) var(--f-ui); color: rgba(255,255,255,.6); }
+.sv-row .lbl { font: 600 max(16px, 2vh)/1.2 var(--f-ui); color: #fff; display: grid; }
+.sv-row .lbl small { font: 400 max(12px, 1.45vh) var(--f-ui); color: rgba(255,255,255,.65); }
+.sv-row.empty .lbl { color: rgba(255,255,255,.45); font-weight: 400; }
+.sv-row .chev { font: 400 max(18px, 2.2vh) var(--f-ui); color: rgba(255,255,255,.6); }
+.sv-row .acts { display: flex !important; gap: 8px; padding: 0 14px; flex-wrap: wrap; }
+.sv-row.open .acts { padding: 6px 14px 12px; }
+.sv-row .acts button { all: unset; cursor: pointer; font: 600 max(14px, 1.75vh) var(--f-ui); color: #fff; padding: 0 18px; min-height: max(44px, 5vh); display: inline-grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.sv-row .acts button:first-child { background: #f2f2f2; color: #111; box-shadow: none; }
+.sv-row .acts button.is-focus { box-shadow: inset 0 0 0 2px #fff; }
