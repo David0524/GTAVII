@@ -520,5 +520,88 @@
   ],
   "note": "slatted wooden crate (docks, transit)",
   "bytes": 345500
+ },
+ "potted_plant": {
+  "file": "models/interiors/potted_plant.glb",
+  "source": "https://polyhaven.com/a/potted_plant_04",
+  "name": "Potted Plant 04",
+  "tris": 6097,
+  "bounds": [
+   -0.084,
+   0,
+   -0.084,
+   0.084,
+   0.268,
+   0.101
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "note": "potted house plant, alpha-card leaves (6k tris)",
+  "bytes": 421328
+ },
+ "calathea": {
+  "file": "models/interiors/calathea.glb",
+  "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+  "name": "Calathea Orbifolia 01",
+  "tris": 16688,
+  "bounds": [
+   -0.294,
+   -0.008,
+   -0.315,
+   0.307,
+   0.416,
+   0.21
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "note": "calathea leaf crown, alpha-card leaves (5.9k tris), seated in a kit pot",
+  "bytes": 529100
+ },
+ "fern": {
+  "file": "models/interiors/fern.glb",
+  "source": "https://polyhaven.com/a/fern_02",
+  "name": "Fern 02",
+  "tris": 6232,
+  "bounds": [
+   -0.528,
+   -0.031,
+   -0.422,
+   0.462,
+   0.397,
+   0.472
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "note": "Boston-fern-style crown, alpha-card fronds (2.4k tris), on a kit plant stand",
+  "bytes": 266116
+ },
+ "fern_small": {
+  "file": "models/interiors/fern_small.glb",
+  "source": "https://polyhaven.com/a/fern_02",
+  "name": "Fern 02",
+  "tris": 6232,
+  "bounds": [
+   -0.298,
+   -0.029,
+   -0.311,
+   0.254,
+   0.258,
+   0.302
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "note": "small fern crown (0.8k tris) for sills and desks",
+  "bytes": 266076
  }
 }

@@ -139,11 +139,14 @@ export class Kit {
   private riserDone = false;
   /** prop AABBs for baked contact shadows (art pass v3): every non-architectural, non-glass solid that is not a flat floor decal */
   readonly contacts: [number, number, number, number, number, number][] = [];
+  /** glass boxes (shelves, case tops): not contact shadows, but the validator counts them as supports */
+  readonly glassContacts: [number, number, number, number, number, number][] = [];
   /** typed scale records for the validator (validate.ts SCALE): lamp_shade, bed, nightstand, towel, door, chair, sofa ... */
   readonly records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] = [];
   record(type: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) { this.records.push({ type, box: [Math.min(x0, x1), Math.min(y0, y1) + this.oy, Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1) + this.oy, Math.max(z0, z1)], cell: this.cur }); }
   private contact(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, glass?: boolean) {
-    if (this.arch || glass || Math.max(x1 - x0, z1 - z0) < 0.012) return;   // thin wide boards stay (shelves, tabletops): the bake skips them, the validator needs them
+    if (this.arch || Math.max(x1 - x0, z1 - z0) < 0.012) return;
+    if (glass) { this.glassContacts.push([x0, y0, z0, x1, y1, z1]); return; }   // thin wide boards stay (shelves, tabletops): the bake skips them, the validator needs them
     this.contacts.push([x0, y0, z0, x1, y1, z1]);
   }
   cur = 0;
@@ -222,6 +225,7 @@ export class Kit {
       else if (dx <= dy) mb.quad([(x0 + x1) / 2, y0, z0], [0, 0, dz], [0, dy, 0], [1, 0, 0], mat, 99, [z0, y0], sh);
       else mb.quad([x0, (y0 + y1) / 2, z0], [dx, 0, 0], [0, 0, dz], [0, 1, 0], mat, 99, [x0, z0], sh);
       if (o.collide) this.addCol({ c: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], h: [dx / 2, dy / 2, dz / 2], yaw: 0, cover: o.collide === 'cover', breakable: o.breakable });
+      this.contact(x0, y0, z0, x1, y1, z1, true);   // a support for the validator (glass shelves, case tops)
       return;
     }
     const big = Math.max(dx, dy, dz) > this.tess * 1.5;

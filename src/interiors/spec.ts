@@ -120,7 +120,7 @@ export interface TraversalMark {
 export interface ModelOut { key: string; x: number; y: number; z: number; yaw: number; s?: number; cell: number }
 export interface BuiltInterior {
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
-  debug?: { contacts: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] };
+  debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] };
   id: string;
   kind: string;
   buildingId: number;

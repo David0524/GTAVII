@@ -5,7 +5,8 @@
  *             wall-mounted (within 10 cm of its cell's walls) nor hung (touching the ceiling or a prop above it);
  *   scale     a typed record (Kit.record: lamp shades, beds, nightstands, towels, doors, chairs, sofas) outside its
  *             real-world range;
- *   camera    a board camera (the gallery's cell corner cameras and the interior's camera marks) inside a prop box.
+ *   camera    a board camera (the gallery's cell corner cameras and the interior's camera marks) inside a prop box or
+ *             a plant's leaf volume ('plant' records).
  * Heuristic by design: walls built by k.wall inside a cell are not known, so wall-hung props on partitions can show as
  * floating; review the list, fix the real ones.
  */
@@ -33,7 +34,8 @@ function measure(b: Box, m: 'width' | 'length' | 'height' | 'diameter') {
 export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKind?: number } = {}): Issue[] {
   const out: Issue[] = [];
   const dbg = b.debug; if (!dbg) return out;
-  const C = dbg.contacts, tol = o.floatTol ?? 0.02;
+  // glass boxes (shelves, case tops) are supports but are not checked themselves: they follow the props, index >= nP
+  const nP = dbg.contacts.length, C = [...dbg.contacts, ...(dbg.glass ?? [])] as Box[], tol = o.floatTol ?? 0.02;
   const cvol = (c: { box: number[] }) => (c.box[3] - c.box[0]) * (c.box[4] - c.box[1]) * (c.box[5] - c.box[2]);
   const cellOf = (x: number, y: number, z: number) => b.cells.filter((c) => !c.variant && x >= c.box[0] && x <= c.box[3] && z >= c.box[2] && z <= c.box[5] && y >= c.box[1] - 0.05 && y <= c.box[4] + 0.05).sort((p, q) => cvol(p) - cvol(q))[0];   // the smallest containing cell (an office inside a hall)
   // bucket the boxes on a 0.5 m grid
@@ -60,7 +62,7 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
     });
   }
   C.forEach((c, i) => {
-    if (ok[i]) return; const cb = cellBox[i]!; const cx = (c[0] + c[3]) / 2, cz = (c[2] + c[5]) / 2;
+    if (ok[i] || i >= nP) return; const cb = cellBox[i]!; const cx = (c[0] + c[3]) / 2, cz = (c[2] + c[5]) / 2;
     const cell = cellOf(cx, c[1] + 0.01, cz)!;
     out.push({ kind: 'floating', cell: cell.name, at: [+cx.toFixed(2), +c[1].toFixed(2), +cz.toFixed(2)], detail: `box ${(c[3] - c[0]).toFixed(2)} x ${(c[4] - c[1]).toFixed(2)} x ${(c[5] - c[2]).toFixed(2)} m, ${(c[1] - cb[1]).toFixed(2)} m above the cell floor` });
   });
@@ -86,7 +88,9 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
   for (const c of b.cells) { if (c.variant || c.box[4] - c.box[1] >= 5.5 || /stair|bulkhead|shaft|elevator|passage|roof/i.test(c.name)) continue; /* board rooms only */ const [x0, y0, z0, x1, , z1] = c.box; cams.push({ name: `${c.name} corner`, p: [x0 + 0.35, y0 + 1.6, z0 + 0.35] }, { name: `${c.name} opposite corner`, p: [x1 - 0.35, y0 + 1.6, z1 - 0.35] }); }
   for (const m of b.markers) if (m.type === 'camera') cams.push({ name: `camera mark ${m.name}`, p: [m.x, m.y, m.z] });
   for (const cam of cams) {
-    const [x, y, z] = cam.p, hit = C.find((c) => x > c[0] - 0.1 && x < c[3] + 0.1 && y > c[1] - 0.1 && y < c[4] + 0.1 && z > c[2] - 0.1 && z < c[5] + 0.1 && Math.min(c[3] - c[0], c[5] - c[2]) > 0.03);
+    // plant records (civic.pottedPalm, homes plantAt) count whole: their leaves are thin tubes or model cards the contact list misses
+    const [x, y, z] = cam.p, hit = C.find((c) => x > c[0] - 0.1 && x < c[3] + 0.1 && y > c[1] - 0.1 && y < c[4] + 0.1 && z > c[2] - 0.1 && z < c[5] + 0.1 && Math.min(c[3] - c[0], c[5] - c[2]) > 0.03)
+      ?? dbg.records.filter((r) => r.type === 'plant').map((r) => r.box).find((c) => x > c[0] && x < c[3] && y > c[1] && y < c[4] && z > c[2] && z < c[5]);
     if (hit) out.push({ kind: 'camera', cell: cam.name, at: cam.p.map((v) => +v.toFixed(2)) as [number, number, number], detail: `inside or within 10 cm of a prop box ${(hit[3] - hit[0]).toFixed(2)} x ${(hit[4] - hit[1]).toFixed(2)} x ${(hit[5] - hit[2]).toFixed(2)} m at y ${hit[1].toFixed(2)}` });
   }
   // biggest first: a floating counter matters more than a floating screw

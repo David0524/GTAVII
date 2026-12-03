@@ -83,5 +83,6 @@ export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number,
     k.box(x - 0.24, y + 0.4, z - 0.22, x + 0.24, y + 1.0, z - 0.19, wood, { occlude: false });                                // the back shell
     if (rim > 0.02) k.box(x - 0.235, y + 0.995, z - 0.222, x + 0.235, y + 1.006, z - 0.2, RIM, { occlude: false });   // a thin lit line along the shell's top edge
   }
-  if (!k.low && xs.length) { const x = xs[xs.length - 1]; k.box(x + pitch / 2 - 0.02, y, z - 0.18, x + pitch / 2 + 0.02, y + 0.62, z + 0.3, iron, { occlude: false }); k.box(x + pitch / 2 - 0.035, y + 0.62, z - 0.12, x + pitch / 2 + 0.035, y + 0.66, z + 0.32, wood, { occlude: false }); }
+  /* a closing standard at the end of every run (before an aisle and after the last seat), not only the row's last */
+  if (!k.low) for (const [q, x] of xs.entries()) if (q === xs.length - 1 || xs[q + 1] - x > pitch + 0.01) { k.box(x + pitch / 2 - 0.02, y, z - 0.18, x + pitch / 2 + 0.02, y + 0.62, z + 0.3, iron, { occlude: false }); k.box(x + pitch / 2 - 0.035, y + 0.62, z - 0.12, x + pitch / 2 + 0.035, y + 0.66, z + 0.32, wood, { occlude: false }); }
 }
