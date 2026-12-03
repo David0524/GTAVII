@@ -10,7 +10,6 @@ Refs: this checkout's content/ plus `origin/claude/tenderloin-74-engine-qi54lt`,
 | SPELL | `tenderloin-74-engine-qi54lt:src/audio/world/roomRecipes.ts` | neighbour | a radiator ticking, a neighbour\'s muffled talk through the wall, plumbing |
 | SPELL | `tenderloin-74-engine-qi54lt:src/audio/world/roomRecipes.ts` | parlour | OTB parlour: a tense crowd, the results board, pencils |
 | SPELL | `tenderloin-74-engine-qi54lt:src/audio/world/roomRecipes.ts` | neighbour | the 11th-floor corridor and rooms: a neighbour\'s television through the wall, plumbing; radiators i |
-| SPELL | `tenderloin-74-engine-qi54lt:src/gameplay/items/clothing.ts` | grey | pinstripe grey |
 | SPELL | `tenderloin-74-engine-qi54lt:src/interiors/gen/heroes/velvetMoon.ts` | centre | screen centre |
 | SPELL | `tenderloin-74-engine-qi54lt:src/interiors/props/manifest.json` | Tyre | Old Tyre |
 | SPELL | `tenderloin-74-engine-qi54lt:src/interiors/validate.ts` | centre | closed leaf centre is outside its portal (yaw ${(d.yaw * 180 / Math.PI).toFixed(0)}°): it covers the |
@@ -20,7 +19,6 @@ Refs: this checkout's content/ plus `origin/claude/tenderloin-74-engine-qi54lt`,
 | SPELL | `ui-cinematics:src/audio/world/roomRecipes.ts` | neighbour | a radiator ticking, a neighbour\'s muffled talk through the wall, plumbing |
 | SPELL | `ui-cinematics:src/audio/world/roomRecipes.ts` | parlour | OTB parlour: a tense crowd, the results board, pencils |
 | SPELL | `ui-cinematics:src/audio/world/roomRecipes.ts` | neighbour | the 11th-floor corridor and rooms: a neighbour\'s television through the wall, plumbing; radiators i |
-| SPELL | `ui-cinematics:src/gameplay/items/clothing.ts` | grey | pinstripe grey |
 | SPELL | `ui-cinematics:src/interiors/gen/heroes/velvetMoon.ts` | centre | screen centre |
 | SPELL | `ui-cinematics:src/interiors/props/manifest.json` | Tyre | Old Tyre |
 | SPELL | `ui-cinematics:src/interiors/validate.ts` | centre | closed leaf centre is outside its portal (yaw ${(d.yaw * 180 / Math.PI).toFixed(0)}°): it covers the |
