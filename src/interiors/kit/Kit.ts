@@ -136,6 +136,7 @@ export class Kit {
   readonly occluders: [number, number, number, number, number, number][] = [];
   /** v4: chair rails, stepped cornices, outlets, vents and riser pipes on every room() wall (heroes) */
   rich = false;
+  private riserDone = false;
   /** prop AABBs for baked contact shadows (art pass v3): every non-architectural, non-glass solid that is not a flat floor decal */
   readonly contacts: [number, number, number, number, number, number][] = [];
   private contact(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, glass?: boolean) {
@@ -481,6 +482,7 @@ export class Kit {
         ['z0', x0, z0, x1, z0, ops.z0, m.wallZ0 ?? m.wall], ['x1', x1, z0, x1, z1, ops.x1, m.wallX1 ?? m.wall],
         ['z1', x1, z1, x0, z1, ops.z1, m.wallZ1 ?? m.wall], ['x0', x0, z1, x0, z0, ops.x0, m.wallX0 ?? m.wall]];
       let switched = false;
+      this.riserDone = false;
       for (const [name, ax, az, bx, bz, op, wm] of edges) if (!sk.includes(name as 'z0')) switched = this.trimEdge(ax, az, bx, bz, y0, y1, op ?? [], wm, o.dado, !switched) || switched;
     }
   }
@@ -534,7 +536,13 @@ export class Kit {
       // outlet plates at 0.3 m along the floor runs, a vent grille high on long walls, a riser pipe in worn rooms
       for (const [r0, r1] of runs) for (let sp = r0 + 1.2; sp < r1 - 0.4; sp += 3.2) { this.m.quad(P(sp, y0 + 0.28, 0.024), [dx * 0.07, 0, dz * 0.07], [0, 0.11, 0], [nx, 0, nz], M.enamelCream, 99); for (const oy of [0.31, 0.35]) this.m.quad(P(sp + 0.025, y0 + oy, 0.026), [dx * 0.02, 0, dz * 0.02], [0, 0.02, 0], [nx, 0, nz], M.black, 99); }
       if (L > 2.8) { const vs = L * 0.62, vy = y1 - 0.62; if (!op.some((q) => vs + 0.3 > q.s0 && vs - 0.3 < q.s1 && q.y1 > vy - 0.05)) { const vm = tint(M.steel, '#8a8a82'); this.m.quad(P(vs - 0.25, vy, 0.02), [dx * 0.5, 0, dz * 0.5], [0, 0.22, 0], [nx, 0, nz], vm, 99); for (let q = 0; q < 5; q++) this.m.quad(P(vs - 0.22, vy + 0.03 + q * 0.035, 0.03), [dx * 0.44, 0, dz * 0.44], [-nx * 0.012, 0.012, -nz * 0.012], [nx * 0.7, 0.7, nz * 0.7], tint(M.steel, '#4a4a46'), 99); } }
-      if (g <= 2 && L > 2 && !op.some((q) => q.s0 < 0.35)) { const pm = tint(M.paintGrey, '#9a9a8a', { wear: 0.6 }), px = ax + dx * 0.12 + nx * 0.07, pz = az + dz * 0.12 + nz * 0.07; const hh = y1 - y0; this.m.quad([px - 0.03, y0, pz + 0.03], [0.06, 0, 0], [0, hh, 0], [0, 0, 1], pm, 99); this.m.quad([px - 0.03, y0, pz - 0.03], [0.06, 0, 0], [0, hh, 0], [0, 0, -1], pm, 99); this.m.quad([px + 0.03, y0, pz - 0.03], [0, 0, 0.06], [0, hh, 0], [1, 0, 0], pm, 99); this.m.quad([px - 0.03, y0, pz - 0.03], [0, 0, 0.06], [0, hh, 0], [-1, 0, 0], pm, 99); }
+      if (g <= 2 && L > 2 && !this.riserDone && !op.some((q) => q.s0 < 0.35)) {   // one riser per room, tight in the corner, bracketed to the wall
+        this.riserDone = true;
+        const pm = tint(M.paintGrey, '#9a9a8a', { wear: 0.6 }), px = ax + dx * 0.07 + nx * 0.045, pz = az + dz * 0.07 + nz * 0.045, hh = y1 - y0, r = 0.022;
+        this.m.quad([px - r, y0, pz + r], [2 * r, 0, 0], [0, hh, 0], [0, 0, 1], pm, 99); this.m.quad([px - r, y0, pz - r], [2 * r, 0, 0], [0, hh, 0], [0, 0, -1], pm, 99);
+        this.m.quad([px + r, y0, pz - r], [0, 0, 2 * r], [0, hh, 0], [1, 0, 0], pm, 99); this.m.quad([px - r, y0, pz - r], [0, 0, 2 * r], [0, hh, 0], [-1, 0, 0], pm, 99);
+        for (let by = 0.4; by < hh - 0.2; by += 1.1) { const bm = tint(M.steel, '#5a5a54'); this.m.quad(P(0.02, y0 + by, 0.075), [dx * 0.1, 0, dz * 0.1], [0, 0.035, 0], [nx, 0, nz], bm, 99); this.m.quad(P(0.02, y0 + by + 0.035, 0.075), [dx * 0.1, 0, dz * 0.1], [-nx * 0.07, 0, -nz * 0.07], [0, 1, 0], bm, 99); }
+      }
     }
     // switch plate beside the first doorway (latch side), 1.2 m up
     if (wantSwitch && doors.length) {

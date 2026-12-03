@@ -13,7 +13,7 @@ import * as THREE from 'three/webgpu';
 import {
   Fn, attribute, uniform, vec2, vec3, vec4, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, If,
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
-  texture, sqrt, pow, exp, positionView,
+  texture, sqrt, pow, exp, positionView, dFdx, dFdy,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures } from './surfaceTextures';
 
@@ -61,7 +61,19 @@ const film = Fn(([q, t]: [N, N]) => {
   const lit = step(0.64, h21(wc.add(vec2(3, 9))));
   const wmask = smoothstep(0.12, 0.34, wf.x).mul(smoothstep(0.88, 0.66, wf.x)).mul(smoothstep(0.16, 0.38, wf.y)).mul(smoothstep(0.84, 0.62, wf.y));
   const halo = exp(length(wf.sub(0.5).mul(vec2(1.0, 1.3))).mul(-3.2)).mul(0.32);
-  const c0 = mix(sky, lit.mul(wmask.mul(0.62).add(halo)).add(0.05), inB);
+  // v4.1 roofline variety: setbacks on some towers, water tanks on legs with conical caps, one spire on a stepped base
+  const lx = fract(bxf);
+  const ext = h21(vec2(bx, 13)).mul(0.08).mul(step(0.45, h21(vec2(bx, 11))));
+  const tier = step(abs(lx.sub(0.5)), float(0.24)).mul(smoothstep(bh.add(ext).add(0.006), bh.add(ext).sub(0.006), p.y)).mul(step(bh.sub(0.01), p.y));
+  const hasTank = step(0.55, h21(vec2(bx, 17))), tb = bh.add(0.012);
+  const tankBody = step(abs(lx.sub(0.68)), float(0.09)).mul(step(tb, p.y)).mul(step(p.y, tb.add(0.032)));
+  const tankCap = step(abs(lx.sub(0.68)), tb.add(0.046).sub(p.y).mul(6.5)).mul(step(tb.add(0.032), p.y)).mul(step(p.y, tb.add(0.046)));
+  const legs = step(abs(abs(lx.sub(0.68)).sub(0.07)), float(0.012)).mul(step(bh, p.y)).mul(step(p.y, tb));
+  const tank = hasTank.mul(max(max(tankBody, tankCap), legs));
+  const spBase = step(abs(p.x.sub(0.63)), float(0.035)).mul(step(p.y, float(0.66)));
+  const spire = step(abs(p.x.sub(0.63)), float(0.9).sub(p.y).mul(0.06)).mul(step(p.y, float(0.9)));
+  const sil = max(max(tier, tank), max(spBase, spire)).mul(float(1).sub(inB));
+  const c0 = mix(mix(sky, lit.mul(wmask.mul(0.62).add(halo)).add(0.05), inB), float(0.045), sil);
   // 1 silhouette in a doorway
   const door = step(abs(p.x.sub(0.5)), float(0.2)).mul(step(p.y, float(0.88)));
   const bg = mix(float(0.1), float(0.82), door);
@@ -366,7 +378,19 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   // the variant slot; stronger at grazing angles, weaker where worn (wear in pat.z)
   const isGlint = floor(patG.x.add(0.5)).equal(29);
   const gR = max(patG.y, float(0.1)), gvy = clamp(normalize(cameraPosition.sub(positionWorld)).y, 0, 1);
-  const glintOp = exp(length(uvG).div(gR).pow(2).mul(-3.0)).mul(float(1).sub(gvy).pow(2).mul(0.55).add(0.12)).mul(float(1).sub(patG.z.mul(0.85))).mul(lampPower);
+  // v4.1: a stretched reflection, long toward the camera and narrow across. The decal's local uv axes are mapped to world
+  // xz with screen derivatives (R = [dW/dx dW/dy][du/dx du/dy]^-1), so the streak follows the view in any building yaw
+  const wx = dFdx(positionWorld.xz), wy = dFdy(positionWorld.xz), ux = dFdx(uvG), uy = dFdy(uvG);
+  const det = ux.x.mul(uy.y).sub(uy.x.mul(ux.y));
+  const sd = select(abs(det).greaterThan(1e-9), det, float(1e-9));
+  // inverse of [ux uy]: (1/det) [[uy.y, -uy.x], [-ux.y, ux.x]]; R = [wx wy] * inv
+  const r00 = wx.x.mul(uy.y).sub(wy.x.mul(ux.y)).div(sd), r01 = wy.x.mul(ux.x).sub(wx.x.mul(uy.x)).div(sd);
+  const r10 = wx.y.mul(uy.y).sub(wy.y.mul(ux.y)).div(sd), r11 = wy.y.mul(ux.x).sub(wx.y.mul(uy.x)).div(sd);
+  const off = vec2(r00.mul(uvG.x).add(r01.mul(uvG.y)), r10.mul(uvG.x).add(r11.mul(uvG.y)));
+  const toCam = normalize(cameraPosition.xz.sub(positionWorld.xz));
+  const along = dot(off, toCam).sub(gR.mul(0.2)), across = dot(off, vec2(toCam.y.negate(), toCam.x));
+  const streak = exp(along.div(gR.mul(0.5)).pow(2).add(across.div(gR.mul(0.055)).pow(2)).mul(-1.0)).mul(0.8);
+  const glintOp = streak.mul(float(1).sub(gvy).pow(2).mul(0.6).add(0.08)).mul(float(1).sub(patG.z.mul(0.85))).mul(lampPower);
   mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), glassCol));
   mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, glassOp));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;

@@ -151,7 +151,7 @@ export function sconce(k: Kit, x: number, y: number, z: number, nx: number, nz: 
 
 /** A globe pendant hung from the ceiling: stem, canopy, a three-band frosted globe, a light. */
 export function globePendant(k: Kit, x: number, z: number, ceil: number, drop: number, metal: Mat, power = 1.6, floorY?: number) {
-  if (floorY !== undefined) { const R = 0.9; k.quad([x - R, floorY + 0.006, z - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.1 }, { glass: true, tess: 99, uv0: [-R, -R] }); }   // v4: its reflection in a polished floor
+  if (floorY !== undefined) { const R = 1.6; k.quad([x - R, floorY + 0.006, z - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.1 }, { glass: true, tess: 99, uv0: [-R, -R] }); }   // v4: its reflection in a polished floor
   k.cyl(x, ceil - 0.06, z, 0.1, 0.06, metal, 10);
   k.tube([x, ceil - 0.06, z], [x, ceil - drop, z], 0.012, metal, 5);
   const g = tint(M.glass, '#f4ecd8', { e: 0.9 }), y = ceil - drop;
