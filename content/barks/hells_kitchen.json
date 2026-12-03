@@ -259,6 +259,31 @@
       "text": "Slow down! This street's got old ladies and long memories!"
     },
     {
+      "context": "night",
+      "emotion": "warm",
+      "text": "Fire escapes full tonight. Whole block sleeping outside like a campground."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Midnight on Ninth. Bakery's lights come on at two. Worth waiting for."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hydrant's open, block's in it, cops drove by and pretended not to see."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "My apartment's a hundred. The hall's ninety. I live in the hall now."
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "Rain. The tunnel traffic goes slower and honks faster."
+    },
+    {
       "context": "greet_known",
       "emotion": "easy",
       "text": "You again. The block's starting to know you. That's good or bad."

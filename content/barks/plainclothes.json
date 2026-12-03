@@ -159,6 +159,31 @@
       "text": "Lieutenant's boat needs a new motor. Collections go up."
     },
     {
+      "context": "night",
+      "emotion": "dry",
+      "text": "Late shift. The city shows you what it really does after midnight."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Coffee number six. Stakeout number who's counting."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Plainclothes in August means a jacket over a holster. I'm boiling politely."
+    },
+    {
+      "context": "heat",
+      "emotion": "dry",
+      "text": "Heat brings 'em out. Tempers, knives, bad ideas."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Car's an oven. Stakeout in an oven. Detective work."
+    },
+    {
       "context": "greet_known",
       "emotion": "dry",
       "text": "Small world. Smaller every time I see you."

@@ -284,6 +284,41 @@
       "text": "Bump me again and you owe me a movie ticket."
     },
     {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Two a.m. on the Deuce. This is rush hour for people who don't have hours."
+    },
+    {
+      "context": "night",
+      "emotion": "dry",
+      "text": "Late show lets out at three. Everybody blinks like owls."
+    },
+    {
+      "context": "night",
+      "emotion": "sly",
+      "text": "Night shift's the real Forty-Second. Daytime's just the rehearsal."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Marquee lights put out more heat than the sun. And they're on longer."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot dog cart's cooler than I am. The hot dogs are sweating less."
+    },
+    {
+      "context": "heat",
+      "emotion": "dry",
+      "text": "Air-conditioned! says the sign. The sign lies. Signs here lie."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain on the Deuce. Washes nothing. Just moves it around."
+    },
+    {
       "context": "greet_known",
       "emotion": "slick",
       "text": "Hey, my man's back. You buying or browsing?"

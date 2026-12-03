@@ -1391,3 +1391,8 @@ Oversight asked for barks that don't repeat within about 10 minutes of normal pl
 - 7 older lines that assumed a male player were rewritten.
 
 **Dead contexts.** The idle, rain, heat, brownout and night contexts are never emitted by the sim today, so those lines go unheard. Asked of sim.
+
+**Ambient top-up (sim fa968fd8).** Sim now plays idle, rain, heat, night and brownout lines, one every 1.5–3 minutes. barksim.py models them now. Night was short in the Deuce, neighbor, park and shopper pools. Heat needed depth, since a 90°F day swaps idle for heat from 10:00 to 20:00.
+- 85 lines added.
+- Every ambient pool now has at least 4 night, 4 heat and 3 rain lines.
+- Under a shuffle-bag, 0 of 73 pool·contexts repeat more than 5% within 10 minutes.

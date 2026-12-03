@@ -194,6 +194,31 @@
       "text": "Watch the cartons! That's a thousand ashtrays!"
     },
     {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Pull the gates. Count the drawer. Count it again. Never matches."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Broadway after dark. All the gates down, like teeth."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Plastic flowers are wilting. That's not supposed to happen."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Selling electric fans at cost. Today, cost means I keep one."
+    },
+    {
+      "context": "heat",
+      "emotion": "annoyed",
+      "text": "Too hot to haggle. You want it? Pay the sticker. I'm dying."
+    },
+    {
       "context": "greet_known",
       "emotion": "shrewd",
       "text": "My friend! For you, wholesale. For everybody else, also wholesale."

@@ -254,6 +254,31 @@
       "text": "My hat! It's a good hat! It's the only good thing I have!"
     },
     {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Nine p.m. and I'm still here. My wife thinks I'm having an affair. With a ledger."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Cleaning crew knows more about this company than the board does."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Lights off on every floor but mine. Very inspiring. Very sad."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot enough to melt the carbon paper. Everything's in triplicate. Triplicate sweat."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Lunch in the park? Too hot. Lunch in the office? Hotter."
+    },
+    {
       "context": "greet_known",
       "emotion": "polite",
       "text": "Oh, hello again. You're always around here, aren't you?"

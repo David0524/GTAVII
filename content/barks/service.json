@@ -134,6 +134,46 @@
       "text": "My mop! You stepped in my clean part!"
     },
     {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Night shift. The building creaks like it's talking to me. Mostly complaints."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Lobby at three a.m. Just me, the clock and a fern that's seen things."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Last guest in at two. Last guest out at four. Same guest."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Kitchen's a hundred and fifteen. The cook's stopped speaking English. Or anything."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Guests want ice. Everyone wants ice. I want ice."
+    },
+    {
+      "context": "heat",
+      "emotion": "annoyed",
+      "text": "The fan in the lobby just pushes the heat around politely."
+    },
+    {
+      "context": "rain",
+      "emotion": "tired",
+      "text": "Rain. Now everybody tracks it across my lobby."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Umbrella stand's full of umbrellas nobody comes back for. I'm rich in umbrellas."
+    },
+    {
       "context": "greet_known",
       "emotion": "friendly",
       "text": "Morning, Mr. Regular. The usual? You don't have a usual."

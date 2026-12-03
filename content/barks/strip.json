@@ -234,6 +234,26 @@
       "text": "Bump me again and it's ten dollars. Kidding. Twenty."
     },
     {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Four a.m. Nothing good comes up Eighth after four. Nothing good comes up before, either."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Moon's out. So are we. The moon gets paid better."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ninety at midnight. The asphalt's still cooking from noon."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot night. Customers sweat, cops sweat, I just glow."
+    },
+    {
       "context": "greet_known",
       "emotion": "dry",
       "text": "You again, sugar. Looking or just looking?"

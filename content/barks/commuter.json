@@ -279,6 +279,31 @@
       "text": "Sorry! No, you're sorry. Okay, we're both sorry. Train!"
     },
     {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Last train's at one-ten. I always catch the one-twelve. There is no one-twelve."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Empty platform at midnight. Every sound is a decision."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Car's air-conditioning broke. The whole car is one big armpit."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Ninety-four degrees and I'm wearing wool. My boss says it's professional."
+    },
+    {
+      "context": "heat",
+      "emotion": "annoyed",
+      "text": "They should hand out ice with the tokens."
+    },
+    {
       "context": "greet_known",
       "emotion": "tired",
       "text": "Morning. Same train, same face. We should form a club."

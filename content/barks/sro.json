@@ -234,6 +234,26 @@
       "text": "My radio! The ball game's on that thing!"
     },
     {
+      "context": "night",
+      "emotion": "low",
+      "text": "Hall light's out again. I count the doors to mine. Eleven."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Radio next door plays the ball game till two. We lose every night."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Fire escape's my bedroom in August. Very exclusive. Pigeons included."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ice from the corner. One block home. Half a block of ice."
+    },
+    {
       "context": "greet_known",
       "emotion": "easy",
       "text": "Evening, neighbor. Elevator's out again. Course it is."

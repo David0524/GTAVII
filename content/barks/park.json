@@ -104,6 +104,46 @@
       "text": "Ow! I live here, you know. This is my living room."
     },
     {
+      "context": "night",
+      "emotion": "low",
+      "text": "Park at night. Everybody's somebody you shouldn't ask about."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Stars? In Manhattan? That's a streetlight, friend."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Two more hours till the sprinklers. Then I move benches."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Shade moved. I didn't. Now I'm a raisin."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Fountain's dry. Pigeons are filing a complaint."
+    },
+    {
+      "context": "heat",
+      "emotion": "low",
+      "text": "Library's air-conditioned. Library closes at six. Then it's me and the heat."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain. The newspapers I sleep under are getting a second edition."
+    },
+    {
+      "context": "rain",
+      "emotion": "tired",
+      "text": "Under the library arch. Me and six strangers and one opinion: rain stinks."
+    },
+    {
       "context": "greet_known",
       "emotion": "easy",
       "text": "Hey, friend. You again. Bench is free, the pigeons aren't."

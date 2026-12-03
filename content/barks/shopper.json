@@ -249,6 +249,36 @@
       "text": "Excuse me! I've been on my feet since the doors opened!"
     },
     {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Stores closed at nine and my feet closed at eight."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Window shopping at night. All the things, none of the salesmen."
+    },
+    {
+      "context": "night",
+      "emotion": "worried",
+      "text": "Let's get a cab. I don't like the walk to the bus this late."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Inside's cold, outside's hot. I'll catch something either way."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "I'm only going back in for the air-conditioning. I might buy a sock."
+    },
+    {
+      "context": "heat",
+      "emotion": "annoyed",
+      "text": "Ninety-two degrees and the escalator's broken. On purpose, I bet."
+    },
+    {
       "context": "greet_known",
       "emotion": "chatty",
       "text": "Oh, you're always on Thirty-Fourth. Do you live at Mercy's?"

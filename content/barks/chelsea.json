@@ -259,6 +259,31 @@
       "text": "Slow down! This isn't the West Side Highway! That's falling down anyway!"
     },
     {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Midnight. The hotel on Twenty-Third is just warming up. Somebody's singing badly."
+    },
+    {
+      "context": "night",
+      "emotion": "warm",
+      "text": "Lights in all the brownstones. Everybody pretending not to watch each other."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Opened every window. The heat came in and sat down."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Ninety-six degrees. The ivy's the only thing on this block still green."
+    },
+    {
+      "context": "rain",
+      "emotion": "warm",
+      "text": "Rain on the brownstones. Best sound in the city. After the ice-cream man."
+    },
+    {
       "context": "greet_known",
       "emotion": "easy",
       "text": "Oh, it's you again. Our new regular. Hello, regular."

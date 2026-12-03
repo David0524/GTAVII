@@ -279,6 +279,31 @@
       "text": "The zippers! They're all unzipped now! Thanks a lot!"
     },
     {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Ten o'clock and the cutting room lights are still on. Rush order. Always rush."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Garment District at night: a million dresses, nobody wearing one."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Last bus to the Bronx. If I miss it, I sleep on a bolt of muslin."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Steam presses at a hundred and ten, and they want it crisp."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot enough to iron a shirt by holding it up."
+    },
+    {
       "context": "greet_known",
       "emotion": "cocky",
       "text": "Hey, it's the guy who keeps walking into my racks."

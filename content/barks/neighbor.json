@@ -119,6 +119,46 @@
       "text": "Easy! The chair! My chair has a name. It's Carlos."
     },
     {
+      "context": "night",
+      "emotion": "warm",
+      "text": "Late! Everybody inside! Okay, one more hand of dominoes."
+    },
+    {
+      "context": "night",
+      "emotion": "friendly",
+      "text": "Look at the towers lit up. Ten buildings, a thousand windows, all ours."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Midnight and the plaza's still talking. Nobody sleeps in August."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ay, this heat. Even the pigeons are lying down."
+    },
+    {
+      "context": "heat",
+      "emotion": "warm",
+      "text": "Hot! Bring the fan to the window! Bring the window to the fan!"
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Ninety-five. My mother says in Ponce this is spring."
+    },
+    {
+      "context": "rain",
+      "emotion": "warm",
+      "text": "Rain! Finally! Stand in it! Free shower!"
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain on the plaza and the old men won't move. They say it's good for the bones."
+    },
+    {
       "context": "greet_known",
       "emotion": "warm",
       "text": "Ay, look who it is. You eat today? You look thin."

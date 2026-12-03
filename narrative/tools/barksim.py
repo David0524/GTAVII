@@ -16,7 +16,7 @@ What it models (engine branch claude/tenderloin-74-engine-qi54lt, read 3 Dec):
 
 Assumptions (stated, tunable below): normal on-foot play = 10 minutes in one neighbourhood, sprinting 30% of the time;
 peds passing within 3.5 m per minute walking (busier blocks higher); sprinting meets 2.5x as many peds and bumps
-~2 per minute. Memory contexts (greet_known, antagonize, fear, complain) depend on reputation and are not drawn here.
+~2 per minute. Ambient: one line every 1.5-3 min (sim fa968fd8), scored as idle by day and night at night (rain/heat/brownout\nare rarer subsets). Memory contexts (greet_known, antagonize, fear, complain) depend on reputation and are not drawn here.
 Standard library only. Narrative-team tooling."""
 import json, random, re, sys
 from collections import Counter, defaultdict
@@ -134,6 +134,14 @@ def simulate(hood, tod, arch, P, rng):
                 elif not sprint and rng.random() < GREET_P: events.append((tt, pool, "greet", False))
                 tt += rng.expovariate(r)
         t += seg
+    # ambient lines (sim fa968fd8): every 1.5-3 min a ped within 12 m speaks; brownout > rain > heat > night > idle
+    ta = rng.uniform(90, 180)
+    while ta < MINUTES * 60:
+        tab = rng.choice(tables); tot = sum(w for _, _, w in tab); q = rng.random() * tot
+        for aid, pool, w in tab:
+            q -= w
+            if q <= 0: break
+        events.append((ta, pool, "night" if tod == "night" else "idle", False)); ta += rng.uniform(90, 180)
     events.sort()
     heard, last = [], -99.0
     for tt, pool, ctx, bump in events:

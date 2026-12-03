@@ -196,6 +196,128 @@ GROW = {
   ("collision", "alarmed", "Watch the cartons! That's a thousand ashtrays!")],
 }
 
+# Ambient top-up (sim fa968fd8 now plays idle/rain/heat/night/brownout every 1.5-3 min). Every ambient pool gets
+# night >= 4, heat >= 4 (a 90°F day swaps idle for heat from 10:00 to 20:00) and rain >= 3.
+AMBIENT = {
+ "barks.garment": [
+  ("night", "tired", "Ten o'clock and the cutting room lights are still on. Rush order. Always rush."),
+  ("night", "wry", "Garment District at night: a million dresses, nobody wearing one."),
+  ("night", "low", "Last bus to the Bronx. If I miss it, I sleep on a bolt of muslin."),
+  ("heat", "tired", "Steam presses at a hundred and ten, and they want it crisp."),
+  ("heat", "wry", "Hot enough to iron a shirt by holding it up."),
+  ],
+ "barks.deuce": [
+  ("night", "wry", "Two a.m. on the Deuce. This is rush hour for people who don't have hours."),
+  ("night", "dry", "Late show lets out at three. Everybody blinks like owls."),
+  ("night", "sly", "Night shift's the real Forty-Second. Daytime's just the rehearsal."),
+  ("heat", "tired", "Marquee lights put out more heat than the sun. And they're on longer."),
+  ("heat", "wry", "Hot dog cart's cooler than I am. The hot dogs are sweating less."),
+  ("heat", "dry", "Air-conditioned! says the sign. The sign lies. Signs here lie."),
+  ("rain", "wry", "Rain on the Deuce. Washes nothing. Just moves it around."),
+  ],
+ "barks.commuter": [
+  ("night", "tired", "Last train's at one-ten. I always catch the one-twelve. There is no one-twelve."),
+  ("night", "low", "Empty platform at midnight. Every sound is a decision."),
+  ("heat", "tired", "Car's air-conditioning broke. The whole car is one big armpit."),
+  ("heat", "wry", "Ninety-four degrees and I'm wearing wool. My boss says it's professional."),
+  ("heat", "annoyed", "They should hand out ice with the tokens."),
+  ],
+ "barks.office": [
+  ("night", "tired", "Nine p.m. and I'm still here. My wife thinks I'm having an affair. With a ledger."),
+  ("night", "wry", "Cleaning crew knows more about this company than the board does."),
+  ("night", "low", "Lights off on every floor but mine. Very inspiring. Very sad."),
+  ("heat", "wry", "Hot enough to melt the carbon paper. Everything's in triplicate. Triplicate sweat."),
+  ("heat", "tired", "Lunch in the park? Too hot. Lunch in the office? Hotter."),
+  ],
+ "barks.shopper": [
+  ("night", "tired", "Stores closed at nine and my feet closed at eight."),
+  ("night", "wry", "Window shopping at night. All the things, none of the salesmen."),
+  ("night", "worried", "Let's get a cab. I don't like the walk to the bus this late."),
+  ("heat", "tired", "Inside's cold, outside's hot. I'll catch something either way."),
+  ("heat", "wry", "I'm only going back in for the air-conditioning. I might buy a sock."),
+  ("heat", "annoyed", "Ninety-two degrees and the escalator's broken. On purpose, I bet."),
+  ],
+ "barks.sro": [
+  ("night", "low", "Hall light's out again. I count the doors to mine. Eleven."),
+  ("night", "wry", "Radio next door plays the ball game till two. We lose every night."),
+  ("heat", "wry", "Fire escape's my bedroom in August. Very exclusive. Pigeons included."),
+  ("heat", "tired", "Ice from the corner. One block home. Half a block of ice."),
+  ],
+ "barks.strip": [
+  ("night", "tired", "Four a.m. Nothing good comes up Eighth after four. Nothing good comes up before, either."),
+  ("night", "wry", "Moon's out. So are we. The moon gets paid better."),
+  ("heat", "tired", "Ninety at midnight. The asphalt's still cooking from noon."),
+  ("heat", "wry", "Hot night. Customers sweat, cops sweat, I just glow."),
+  ],
+ "barks.service": [
+  ("night", "tired", "Night shift. The building creaks like it's talking to me. Mostly complaints."),
+  ("night", "wry", "Lobby at three a.m. Just me, the clock and a fern that's seen things."),
+  ("night", "low", "Last guest in at two. Last guest out at four. Same guest."),
+  ("heat", "tired", "Kitchen's a hundred and fifteen. The cook's stopped speaking English. Or anything."),
+  ("heat", "wry", "Guests want ice. Everyone wants ice. I want ice."),
+  ("heat", "annoyed", "The fan in the lobby just pushes the heat around politely."),
+  ("rain", "tired", "Rain. Now everybody tracks it across my lobby."),
+  ("rain", "wry", "Umbrella stand's full of umbrellas nobody comes back for. I'm rich in umbrellas."),
+  ],
+ "barks.neighbor": [
+  ("night", "warm", "Late! Everybody inside! Okay, one more hand of dominoes."),
+  ("night", "friendly", "Look at the towers lit up. Ten buildings, a thousand windows, all ours."),
+  ("night", "wry", "Midnight and the plaza's still talking. Nobody sleeps in August."),
+  ("heat", "tired", "Ay, this heat. Even the pigeons are lying down."),
+  ("heat", "warm", "Hot! Bring the fan to the window! Bring the window to the fan!"),
+  ("heat", "wry", "Ninety-five. My mother says in Ponce this is spring."),
+  ("rain", "warm", "Rain! Finally! Stand in it! Free shower!"),
+  ("rain", "wry", "Rain on the plaza and the old men won't move. They say it's good for the bones."),
+  ],
+ "barks.park": [
+  ("night", "low", "Park at night. Everybody's somebody you shouldn't ask about."),
+  ("night", "wry", "Stars? In Manhattan? That's a streetlight, friend."),
+  ("night", "tired", "Two more hours till the sprinklers. Then I move benches."),
+  ("heat", "tired", "Shade moved. I didn't. Now I'm a raisin."),
+  ("heat", "wry", "Fountain's dry. Pigeons are filing a complaint."),
+  ("heat", "low", "Library's air-conditioned. Library closes at six. Then it's me and the heat."),
+  ("rain", "wry", "Rain. The newspapers I sleep under are getting a second edition."),
+  ("rain", "tired", "Under the library arch. Me and six strangers and one opinion: rain stinks."),
+  ],
+ "barks.wholesaler": [
+  ("night", "tired", "Pull the gates. Count the drawer. Count it again. Never matches."),
+  ("night", "wry", "Broadway after dark. All the gates down, like teeth."),
+  ("heat", "tired", "Plastic flowers are wilting. That's not supposed to happen."),
+  ("heat", "wry", "Selling electric fans at cost. Today, cost means I keep one."),
+  ("heat", "annoyed", "Too hot to haggle. You want it? Pay the sticker. I'm dying."),
+  ],
+ "barks.hells_kitchen": [
+  ("night", "warm", "Fire escapes full tonight. Whole block sleeping outside like a campground."),
+  ("night", "wry", "Midnight on Ninth. Bakery's lights come on at two. Worth waiting for."),
+  ("heat", "wry", "Hydrant's open, block's in it, cops drove by and pretended not to see."),
+  ("heat", "tired", "My apartment's a hundred. The hall's ninety. I live in the hall now."),
+  ("rain", "dry", "Rain. The tunnel traffic goes slower and honks faster."),
+  ],
+ "barks.chelsea": [
+  ("night", "wry", "Midnight. The hotel on Twenty-Third is just warming up. Somebody's singing badly."),
+  ("night", "warm", "Lights in all the brownstones. Everybody pretending not to watch each other."),
+  ("heat", "tired", "Opened every window. The heat came in and sat down."),
+  ("heat", "wry", "Ninety-six degrees. The ivy's the only thing on this block still green."),
+  ("rain", "warm", "Rain on the brownstones. Best sound in the city. After the ice-cream man." ),
+  ],
+ "barks.beat_cop": [
+  ("night", "tired", "Midnight to eight. The precinct calls it the quiet shift. The precinct's never worked it."),
+  ("night", "wry", "Three a.m. Me, the call box and a cat with a record."),
+  ("heat", "tired", "Ninety-five in the shade. They don't issue shade."),
+  ("heat", "wry", "Hot days, short tempers. I'll be breaking up fights by four."),
+  ("heat", "dry", "Somebody opened a hydrant. I'll close it. Eventually. After I cool off."),
+  ],
+ "barks.plainclothes": [
+  ("night", "dry", "Late shift. The city shows you what it really does after midnight."),
+  ("night", "tired", "Coffee number six. Stakeout number who's counting."),
+  ("heat", "tired", "Plainclothes in August means a jacket over a holster. I'm boiling politely."),
+  ("heat", "dry", "Heat brings 'em out. Tempers, knives, bad ideas."),
+  ("heat", "wry", "Car's an oven. Stakeout in an oven. Detective work."),
+  ],
+}
+for _pid, _rows in AMBIENT.items():
+    GROW.setdefault(_pid, []).extend(_rows)
+
 # Neighbourhood pools: (context, emotion, text)
 HELLS_KITCHEN = ("barks.hells_kitchen", "Hell's Kitchen west of 8th Ave, W 34th–44th: Irish, Italian, Greek and Puerto Rican "
  "tenement blocks, 9th Ave food shops, out-of-work longshoremen, tunnel traffic. Tight-knit, wary of outsiders, funny about it.", [
@@ -350,14 +472,14 @@ NEUTRAL = [
 
 
 def apply(P, pool):
+    for pid, note, rows in (HELLS_KITCHEN, CHELSEA):
+        for r in rows: assert len(r[2]) <= 90, r
+        pool(pid, True, note, *rows)
     for pid, rows in GROW.items():
         have = {l["text"] for l in P[pid]["lines"]}
         for c, e, t in rows:
             assert len(t) <= 90, (pid, t)
             if t not in have: P[pid]["lines"].append({"context": c, "emotion": e, "text": t})
-    for pid, note, rows in (HELLS_KITCHEN, CHELSEA):
-        for r in rows: assert len(r[2]) <= 90, r
-        pool(pid, True, note, *rows)
     for pid, old, new in NEUTRAL:
         hit = [l for l in P[pid]["lines"] if l["text"] == old]
         assert hit or any(l["text"] == new for l in P[pid]["lines"]), (pid, old)
