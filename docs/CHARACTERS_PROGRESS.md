@@ -2070,3 +2070,17 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **Eyes:** dark brown in our renders. UI's solid-white eyes came from their build of her (short dark hair, white blouse, likely a Rocketbox pool head) before the IRIS_UV and sclera fix (8ddc3403).
 - **Not verified:** I couldn't re-check on UI's path from here, and the white shard isn't reproduced here; please re-shoot `side_screening`.
 - **Still open:** her face is our generated head (item 3: MakeHuman pool heads).
+
+### Cast identities replace the doll faces (2026-12-03) — shot 89
+- **Heads:** Marjorie, Mi-sook, Mei-lin, Albertine and Odessa now get heads of their own: `lead_cast_<id>`, picked ahead of the pool in index.ts registerCast.
+  - Shapes are synthesised ICT-FaceKit Light identities, hand-set coefficients (mode 0 feminine, mode 2 age, mode 3 breadth).
+  - Skin detail is MakeHuman CC0 (`middleage_caucasian_female`, `middleage_asian_female`, `old_asian_female`, `old_african_female` from the system-assets zip; every .mhmat reads "explicitly released as CC0 in september 2020"; logged in ASSETS.md).
+  - Tones come from the sheets, so there's no tint. Each head is about 1.1 MB, baked in about 40 s (`npx tsx tools/characters/bake-ict.ts cast_<id>`).
+- **Sheet hair on ICT heads** (Character.ts `sepHair`): ICT heads draw on their own (packed textures), and our card or strand hair is conformed to their scalp (`conformHairTo`) and drawn beside them, at both LODs. Under strands the root shell is kept (no painted scalp on ICT heads) and fades to nothing at the hairline.
+- **Head mesh:** ICT head triangles wholly below the seam ring are dropped (`?keepneckrim`).
+- **Fixed on the way:** the strand-LOD block from 07cee7f7 had split `if (merge) … else if (rb) headMesh`, so a non-merged substituted head with a strand LOD would have lost its head mesh. It never happened in practice, because such heads had no strand hair.
+- **Still open:**
+  - Ancestry isn't steerable in ICT's identity modes, so the East Asian faces read only mildly East Asian. Ages stay young-looking even at mode 2 = 3.
+  - A lighter skin plate at the collar on Mi-sook, Mei-lin and Albertine, where the ICT neck meets our neck.
+  - Odessa's hair is item 6.
+- **Size:** +5.6 MB of heads, loaded only for the cast in a scene (same lazy path as the pool).

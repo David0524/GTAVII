@@ -66,7 +66,7 @@ const STYLES: Record<HairStyle, StyleShape> = {
   pressedCurl: { length: -0.04, thick: (u, _f, s) => 0.016 + 0.014 * u + 0.006 * s, fringe: 0.04, density: 1.4, freq: 240, layers: 6 },
 };
 
-export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean }
+export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean; /** keep the root shell under strands (an ICT head: no painted scalp; conformHairTo lays the shell on its scalp) */ rootShell?: boolean }
 
 /** Scalp coverage field for skin tinting under the hair (≥ 0 under hair). */
 export function scalpField(ctx: Omit<HairCtx, 'covered'>): (k: number) => number {
@@ -220,7 +220,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
     const js: number[] = [], ws: number[] = [];
     const vol = app.hair.volume;
-    for (let L = 0; L < (cards && ctx.strands && NO_ROOT_SHELL ? 0 : layerCount); L++) {
+    for (let L = 0; L < (cards && ctx.strands && NO_ROOT_SHELL && !ctx.rootShell ? 0 : layerCount); L++) {
       const h = cards ? 0 : layerCount === 1 ? 0.5 : L / (layerCount - 1);
       const base = mb.count, i0 = mb.indexCount;
       const map = res.verts.map((v) => {
@@ -270,7 +270,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
         }
         // under cards the scalp shell fades in over the first 12 mm inside the hairline (no hard edge)
         let soft = 1;
-        if (cardHL) { let fy = 0; for (let i = 0; i < v.ids.length; i++) fy += hairline(v.ids[i]) * v.w[i]; soft = 0.35 + 0.65 * sm(0, 0.012, fy); }
+        if (cardHL) { let fy = 0; for (let i = 0; i < v.ids.length; i++) fy += hairline(v.ids[i]) * v.w[i]; soft = ctx.strands ? sm(0.004, 0.03, fy) : 0.35 + 0.65 * sm(0, 0.012, fy); } // under strands: gone at the hairline (its edge read as a dark band)
         return mb.vertex(pos, [nrm[0] / nl, nrm[1] / nl, nrm[2] / nl], sj, sw, {
           cA: col, cB: tip,
           // under cards the shells are the hair mass: dense, low-frequency, the cards carry the strands

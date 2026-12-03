@@ -149,7 +149,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       // supporting cast: their pool head (registerCast), unless the scene picked one
       const ch0 = desc.hero && !lh ? castHeads.get(desc.hero) : undefined;
       // the sheet's hair, not the pool head's painted hair: our strand cards over the face, as on the leads (ICT shells keep their own)
-      if (ch0 && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { rbHead: ch0.asset, headTint: ch0.tint, ourHair: !(ch0.asset.meta as { packed?: boolean }).packed && !ch0.asset.hair, ...desc.overrides } };
+      if (ch0 && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { rbHead: ch0.asset, headTint: ch0.tint, ourHair: ch0.asset.meta.lead?.startsWith('lead_cast_') || (!(ch0.asset.meta as { packed?: boolean }).packed && !ch0.asset.hair), ...desc.overrides } };
       if (desc.overrides?.rbHead === false) { const { rbHead: _x, ...rest } = desc.overrides; void _x; desc = { ...desc, overrides: rest }; }
       const ch = new Character(body, anims, desc, { lod: hero ? heroLod : pedLod, build, heat: charUniforms.heat.value, outfitCtx: archetypes.outfitContext(desc.archetype) });
       if (build && desc.act) ch.setWardrobe(`act${desc.act}`);
@@ -171,12 +171,15 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
         const app = castBuild(e).appearance;
         // a face of its own if the pool has one; else share a pool face (cast members rarely share a frame), then a looser
         // match: our generated heads read as masks in close-ups (board 80: dark-ringed eyes, ashen)
-        const id = heads.pick(app, new Set([...castHeadIds, ...ownHair])) ?? heads.pick(app, new Set(ownHair)) ?? heads.pick(app, new Set(ownHair), true);
+        // a baked identity of their own first (tools/characters/ict_leads.json cast_*: synthesised ICT shape with MakeHuman
+        // CC0 skin detail; the pool had no fair match for them and our generated head read as a doll)
+        const own = heads.lead(`lead_cast_${e.id.replace(/^char\./, '')}`)?.id;
+        const id = own ?? heads.pick(app, new Set([...castHeadIds, ...ownHair])) ?? heads.pick(app, new Set(ownHair)) ?? heads.pick(app, new Set(ownHair), true);
         if (typeof location !== 'undefined' && location.search.includes('castdbg')) console.log('CHAR castHead', e.id, id, JSON.stringify({ sex: app.sex, age: app.age, tone: app.skin.tone, macro: app.body.macro }));
         if (!id) { castHeads.set(e.id, null); return; }
         castHeadIds.add(id);
         const asset = await heads.load(id).catch(() => null);
-        castHeads.set(e.id, asset ? { asset, tint: tintFor(asset, app.skin.tone) } : null);
+        castHeads.set(e.id, asset ? { asset, tint: own ? [1, 1, 1] : tintFor(asset, app.skin.tone) } : null);
       })).then(() => undefined);
     },
     setGround(fn) { ground = fn; },

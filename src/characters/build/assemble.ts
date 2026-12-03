@@ -227,7 +227,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   const wantHair = lod <= 3 && (cutY === undefined || opts.keepHair);
   const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered }) : null;
   // LOD 0 card styles also get the strand LOD (close-ups; Character switches by camera distance)
-  const hairNear = wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true }) : null;
+  const hairNear = wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, rootShell: opts.headBand !== undefined }) : null;
 
   // --- shoe sole lift ---
   const lift = shoes.lift;

@@ -345,7 +345,17 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(h.sj, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(h.sw, 4));
   geo.setAttribute('hkind', new THREE.BufferAttribute(h.kind, 1));
-  geo.setIndex(new THREE.BufferAttribute(o.noCards || (typeof location !== 'undefined' && location.search.includes('rbnocards')) ? h.idx.slice(0, h.meta.skinIdx) : h.idx, 1));
+  // packed (ICT) heads with our hair: their neck below the seam ring stood out past garment collars as a flat skin plate
+  // (cast identities, board 89); our neck (tucked under theirs) carries on there. ?keepneckrim keeps it.
+  let idx0 = o.noCards || (typeof location !== 'undefined' && location.search.includes('rbnocards')) ? h.idx.slice(0, h.meta.skinIdx) : h.idx;
+  if ((h.meta as { packed?: boolean }).packed && o.noCards && !(typeof location !== 'undefined' && location.search.includes('keepneckrim'))) {
+    const below = new Uint8Array(n);
+    for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]); below[v] = p[1] < fit.ringY(p[0], p[2]) - 0.002 ? 1 : 0; }
+    const keep: number[] = [];
+    for (let i = 0; i < idx0.length; i += 3) { const a = idx0[i], b = idx0[i + 1], c = idx0[i + 2]; if (below[a] && below[b] && below[c]) continue; keep.push(a, b, c); }
+    idx0 = (idx0 instanceof Uint32Array ? Uint32Array : Uint16Array).from(keep) as typeof idx0;
+  }
+  geo.setIndex(new THREE.BufferAttribute(idx0, 1));
   // packed (ICT) heads: tangents for the iris parallax (and a stable tangent frame for the normal map)
   if ((h.meta as { packed?: boolean }).packed) geo.computeTangents();
   geo.computeBoundingSphere();
@@ -430,6 +440,11 @@ export function tintFor(h: HeadAsset | HeadIndexEntry, targetHex: string): [numb
  * direction: ours from the innermost hair (the roots lie on our scalp), theirs from the head's own
  * skin, both binned by direction (24 x 14 over the upper head) and smoothed.
  */
+/** Our hair (GeoArrays) conformed to a substituted head drawn on its own (packed ICT heads with the sheet's hair:
+ * the cast's own identities). headPos: the head mesh's bind-space positions. */
+export function conformHairTo<T extends { position: Float32Array; vertexCount: number }>(hair: T, headPos: Float32Array, h: HeadAsset, fit: ReturnType<typeof fitHead>, lift: number, tight = 0): T {
+  return { ...hair, position: conformHair(hair.position, hair.vertexCount, headPos, h, fit, lift, tight).pos };
+}
 function conformHair(pos: Float32Array, hn: number, P: Float32Array, h: HeadAsset, fit: ReturnType<typeof fitHead>, lift: number, tight = 0): { pos: Float32Array; cov: Float32Array } {
   const lm = h.meta.landmarks.Head, c0 = fit.map(lm[0], lm[1], lm[2]), c = [c0[0], c0[1] + lift - 0.02, c0[2]];
   const NA = 24, NE = 14, E0 = -0.75, E1 = Math.PI / 2;
