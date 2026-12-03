@@ -24,10 +24,10 @@ EV = []
 
 
 def ev(key, title, spots, time, objectives, barks, *, money, minutes, cooldown, reward, archetypes, systems, mobile,
-       outcomes, heat=0, traversal_kinds=None, note=""):
+       outcomes, heat=0, traversal_kinds=None, note="", scenario=None):
     EV.append(dict(key=key, title=title, spots=spots, time=time, objectives=objectives, barks=barks, money=money,
                    minutes=minutes, cooldown=cooldown, reward=reward, archetypes=archetypes, systems=systems,
-                   mobile=mobile, outcomes=outcomes, heat=heat, traversal_kinds=traversal_kinds, note=note))
+                   mobile=mobile, outcomes=outcomes, heat=heat, traversal_kinds=traversal_kinds, note=note, scenario=scenario))
 
 
 THF, SHP = "npc.stickup_man", "npc.shopper"
@@ -102,7 +102,8 @@ ev("cart_fire", "Cart on Fire", ["W 37th St & 6th Ave", "E 41st St & Madison Ave
     "lost": ["npc.cart_vendor", "Twenty-two years. Twenty-two years and a cigar did it."]},
    money=0, minutes=2, cooldown=240, reward="Free franks at that vendor for the rest of the week (or nothing, if the cart's lost)",
    archetypes=["npc.cart_vendor"], systems=["fire (small)", "vendors"], mobile="One hold; a generous clock.",
-   outcomes={"saved": {"vendorFreeDays": 7}, "lost": {"vendorClosedDays": 3}},
+   outcomes={"saved": {"vendorFreeDays": 7, "sim": "vendorFreeDays(vendorId, 7)"},
+             "lost": {"vendorClosedDays": 3, "sim": "vendorClosedDays(vendorId, 3)"}},  # sim 9d390d52; days count midnights
    note="Vendors are sim-placed (content/vendors.json): this fires at the nearest cart to a spot.")
 
 # 5. A shouting match on a stoop
@@ -116,11 +117,12 @@ ev("stoop_opera", "Stoop Opera", ["W 24th St & 9th Ave", "W 29th St & 9th Ave", 
     "ignored": ["npc.stoop_husband", "Even the stranger don't care, Lorraine! Even the stranger!"]},
    money=0, minutes=2, cooldown=240, reward="A laugh, and the block's goodwill (neighbors tip off the next police sweep)",
    archetypes=["npc.stoop_husband", "npc.stoop_wife", "npc.window_neighbor"], systems=["dialogue choice", "neighbourhood goodwill"],
-   mobile="One untimed choice.", outcomes={"any": {"blockGoodwill": 1}},
-   note="A loud argument about money and luck, played for comedy. Nobody is hurt or threatened.")
+   mobile="One untimed choice.", outcomes={"any": {"blockGoodwill": 1, "sim": "addBlockGoodwill(x, z, 1) at the stoop"}},  # sim 9d390d52
+   note="A loud argument about money and luck, played for comedy. Nobody is hurt or threatened. Until sim can place "
+        "window-leaning peds (needs engine facade data), the 'window' line comes from a neighbour in the stoop's doorway.")
 
 # 6. Pickpocket in a crowd
-ev("light_fingers", "Light Fingers", ["W 42nd St & 5th Ave", "W 34th St & 5th Ave", "W 43rd St & 6th Ave", "E 24th St & Madison Ave", "W 35th St, 5th–6th Ave"],
+ev("light_fingers", "Light Fingers", ["W 42nd St & 5th Ave", "W 34th St & 5th Ave", "W 43rd St & 6th Ave", "E 24th St & Madison Ave"],
    ["10:00", "19:00"], [
     O("o1", "photo", "Spot the lift in the crowd", subject="npc.pickpocket", minScreenFraction=0.05,
       note="A tourist crowd (library steps, the Empire State queue). One man bumps, apologises, and his hand comes away with a wallet: "
@@ -138,7 +140,9 @@ ev("light_fingers", "Light Fingers", ["W 42nd St & 5th Ave", "W 34th St & 5th Av
    archetypes=["npc.pickpocket", "npc.pickpocket_partner", "npc.beat_cop"], systems=["observation", "tail", "chase", "witness system"],
    mobile="The tell repeats every 20 s until spotted; the tail has a wide radius.",
    outcomes={"return": {"heat": -1}, "keep": {"cash": [20, 60], "heatIfWitnessed": 1, "crime": "theft", "crimeVisible": True}},
-   traversal_kinds=["crowd_push", "vault", "stoop", "subway_stairs"])
+   traversal_kinds=["crowd_push", "vault", "stoop", "subway_stairs"],
+   scenario={"kind": "tourists", "note": "Starts inside a sim tourist crowd (scenarioStart {kind:'tourists', place}, sim 9d390d52): "
+             "dry days 10:00-19:00 at the library steps, 34th & 5th, 43rd & 6th, Madison Square Park. The pickpocket works that crowd."})
 
 DLG = {
  "dlg.ev_mugging_after": {"id": "dlg.ev_mugging_after", "context": "Random event: the man in the doorway, shaking, straightening his tie.", "lines": [
@@ -203,7 +207,8 @@ def write():
         if e["traversal_kinds"]:
             do["traversalFrom"] = {"markupKinds": e["traversal_kinds"], "withinM": 150, "beats": [3, 5]}
         trig = {"id": f"trigger.enc_ev_{e['key']}", "volume": {"at": e["spots"][0], "radius": 120, "alsoAt": e["spots"][1:]},
-                "when": {"flags": [], "time": e["time"], "weather": ["any"], "notDuringMission": True, "noHeat": True, "minActs": 1},
+                "when": {"flags": [], "time": e["time"], "weather": ["any"], "notDuringMission": True, "noHeat": True, "minActs": 1,
+                         **({"scenario": e["scenario"]} if e.get("scenario") else {})},
                 "once": False, "cooldownMin": e["cooldown"],
                 "group": "random_event", "groupCooldownMin": 6, "groupMaxLive": 1, "groupMinMFromLast": 150,
                 "do": [do]}

@@ -161,7 +161,7 @@ piece(42, "last_train", "Last Train Home", "map", [ANY], [1, 2, 3], "Subway plat
       ["subway", "escort", "time of day"], "Her thanks and a business card (a future job)", "Pace-matched escort.")
 piece(43, "rizo_147", "RIZO 147", "arc", [D], [2, 3], "Subway cars, the passage, a rooftop", "A graffiti writer wants his best piece photographed before the Transit Authority buffs it.",
       "Find his whole-car piece on a moving train by timing station arrivals, photograph it, and protect his sketchbook from a rival crew. It's about art, not vandalism glamour.",
-      ["subway", "photo mode", "time of day"], "His piece on the Ticker's front page; a tag on a lead's home wall", "Train times on the HUD; auto-frame.", parts=3)
+      ["subway", "photo mode", "time of day"], "His piece on the Ticker's front page; a tag on a lead's home wall", "Train times on the HUD from sim paintTrain(line, dir, artId, car), which returns each station and time; subwayTrains() for platform rendering; auto-frame.", parts=3)
 piece(44, "water_tank_radio", "The Water-Tank Voice", "map", [ANY], [2, 3], "A rooftop water tank near W 36th St & 9th Ave",
       "Someone is living in a rooftop water tank, and leaving clues about the block on chalked rooftops.",
       "A rooftop clue hunt across the walk-ups: read the chalk, climb the right stairwell, and find not a watcher but a love story: an out-of-work set painter painting a giant mural on the inside of the tank for the woman across the air shaft, who has never seen him. Deliver his invitation, or don't. (Reframed 2 Dec: no shared shape with Sully; no radio content.)",

@@ -80,10 +80,12 @@
   },
   "outcomes": {
     "saved": {
-      "vendorFreeDays": 7
+      "vendorFreeDays": 7,
+      "sim": "vendorFreeDays(vendorId, 7)"
     },
     "lost": {
-      "vendorClosedDays": 3
+      "vendorClosedDays": 3,
+      "sim": "vendorClosedDays(vendorId, 3)"
     }
   },
   "spotNote": "Objectives written for the first spot; at another spot, every place equal to the first spot is that spot.",

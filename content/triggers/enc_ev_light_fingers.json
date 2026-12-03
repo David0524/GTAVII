@@ -6,8 +6,7 @@
     "alsoAt": [
       "W 34th St & 5th Ave",
       "W 43rd St & 6th Ave",
-      "E 24th St & Madison Ave",
-      "W 35th St, 5th–6th Ave"
+      "E 24th St & Madison Ave"
     ]
   },
   "when": {
@@ -21,7 +20,11 @@
     ],
     "notDuringMission": true,
     "noHeat": true,
-    "minActs": 1
+    "minActs": 1,
+    "scenario": {
+      "kind": "tourists",
+      "note": "Starts inside a sim tourist crowd (scenarioStart {kind:'tourists', place}, sim 9d390d52): dry days 10:00-19:00 at the library steps, 34th & 5th, 43rd & 6th, Madison Square Park. The pickpocket works that crowd."
+    }
   },
   "once": false,
   "cooldownMin": 180,

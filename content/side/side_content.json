@@ -1140,7 +1140,7 @@
         "time of day"
       ],
       "reward": "His piece on the Ticker's front page; a tag on a lead's home wall",
-      "mobile": "Train times on the HUD; auto-frame.",
+      "mobile": "Train times on the HUD from sim paintTrain(line, dir, artId, car), which returns each station and time; subwayTrains() for platform rendering; auto-frame.",
       "parts": 3,
       "upgrades": null,
       "slice": false
