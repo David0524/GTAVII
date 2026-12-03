@@ -263,7 +263,7 @@ export class MiniMap {
     }
     if (heat.searchArea) {
       g.save(); g.setLineDash([5 * d, 5 * d]); g.strokeStyle = 'rgba(158,42,36,.75)'; g.lineWidth = 2.2 * d;
-      g.beginPath(); g.arc(X(heat.searchArea.x), Z(heat.searchArea.z), heat.searchArea.r * s, 0, Math.PI * 2); g.stroke(); g.fillStyle = 'rgba(158,42,36,.08)'; g.fill(); g.restore();
+      g.beginPath(); g.arc(X(heat.searchArea.x), Z(heat.searchArea.z), heat.searchArea.r * s, 0, Math.PI * 2); g.stroke(); g.fillStyle = 'rgba(176,38,32,.24)'; g.fill(); g.restore();
     }
     for (const c of heat.cones) {
       const x = X(c.x), z = Z(c.z), r = c.r * s, a = c.dir;

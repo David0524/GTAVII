@@ -187,7 +187,8 @@ export class GameHud {
     const moved = Math.hypot(p.x - this.lastPos.x, p.z - this.lastPos.z) > 0.05;
     this.lastPos = { x: p.x, z: p.z };
     this.idleT = moved ? 0 : this.idleT + dt;
-    if (moved && p.speed > 0.5) this.ping('minimap', 6);
+    // GTA VI's default: the HUD fades when it isn't needed. Holding the HUD key brings the map, cash, bars and clock back.
+    if (h.input.isHeld('hud')) { for (const k of ['minimap', 'cash', 'clock']) this.ping(k, 5); }
 
     // heat: radio line on phase change, minimap stays up while there's any heat
     if (heat.phase !== this.heatPhase) { this.heatPhase = heat.phase; const l = radioLine(heat); if (l) this.radio(l); }
@@ -200,7 +201,9 @@ export class GameHud {
     if ((++this.frameN & 1) === 0) { this.slowUpdate(this.slowDt, h, p, heat, obj, moved); this.slowDt = 0; }
 
     // minimap
-    const mmOn = this.mode('hudMinimap') !== 'off'; // always up, as in GTA (it carries the health bars); off only by choice
+    // up while there's a route, a chase, a car or a wound; Classic (on) keeps it; it carries the health bars
+    const hurt = (this.hp?.hp ?? 100) < (this.hp?.max ?? 100) * 0.6;
+    const mmOn = this.vis('minimap', 'hudMinimap', !!this.model.waypoint || heat.phase !== 'none' || p.inVehicle || hurt || h.input.activeDevice === 'touch'); // a phone has no HUD key to call it back
     if (this.minimap.el.classList.contains('dim') === mmOn) this.minimap.el.classList.toggle('dim', !mmOn);
     if (mmOn) this.minimap.draw({ x: p.x, z: p.z, yaw: uiSettings.get('minimapOrientation') === 'north' ? 0 : p.yaw, heading: p.heading ?? p.yaw, speed: p.speed, inVehicle: p.inVehicle, heat, objective: obj, t: this.t }, dt);
     this.model.discovery.tick(p.x, p.z);
@@ -234,7 +237,7 @@ export class GameHud {
     if ((this.pollT -= dt) <= 0 || this.dirtyPoll) { this.pollT = 0.25; this.dirtyPoll = false; this.inv = h.inventory(); this.hp = h.health(); }
     const inv = this.inv!;
     if (inv.cash !== this.lastCash) { this.lastCash = inv.cash; this.set('.u-cash .amt', esc(money(inv.cash))); }
-    this.show('.u-cash', this.mode('hudCash') !== 'off');
+    this.show('.u-cash', this.vis('cash', 'hudCash'));
     this.stars(heat);
 
     // weapon + concealment

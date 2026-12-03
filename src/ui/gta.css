@@ -84,7 +84,8 @@ body.touch .u-hud .u-cash .amt { font-size: 19px !important; }
 body.touch .u-hud .t74-clock { top: calc(62px + var(--safe-t)) !important; }
 
 /* ------------------------------------------------------------ the minimap and its two bars */
-.u-hud .t74-minimap { box-shadow: 0 0 0 1px rgba(0,0,0,.6) !important; }
+.u-hud .t74-minimap { box-shadow: 0 0 0 1px rgba(0,0,0,.6) !important; border-radius: 9px !important; } /* GTA VI's rounded square */
+.u-hud .t74-minimap.dim { opacity: 0 !important; }
 .u-hud .u-bars { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 3px; height: 7px; padding: 3px; box-sizing: content-box; background: rgba(0,0,0,.62); z-index: 2; }
 .u-hud .t74-minimap .turn { bottom: 13px !important; }
 .u-hud .u-bars i { display: block; height: 100%; background: rgba(0,0,0,.6); box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
