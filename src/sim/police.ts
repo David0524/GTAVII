@@ -315,10 +315,10 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
     const at = Math.max(v.s + Math.max(3, v.v * v.v / 6), Math.min(12, net.len[v.link] - 4)); // a spot it can actually stop at from this speed, clear of the junction mouth (turning bodies swing into the lane start)
     if (at < net.len[v.link] - 2) { v.stopLink = v.link; v.stopAt = at; v.stopKind = 'police'; }
   }
-  if ((c.mode === 'goto' || c.mode === 'roadblock') && !c.arrived && v.stopLink === v.link && v.s >= v.stopAt - 3 && v.v < 1 && v.s > v.len / 2 + 1.5) { // (never parked with its tail in the junction)
+  if ((c.mode === 'goto' || c.mode === 'roadblock') && !c.arrived && v.stopLink === v.link && v.s >= v.stopAt - 3 && v.v < 1 && v.s > v.len / 2 + 0.5) { // (never parked with its tail in the junction)
     v.stopLink = -1; v.stopAt = -1; v.v = 0;
     if (c.mode === 'roadblock' || c.block) startRoadblock(S, v); // (goto {block}: a cutoff car parks across the lanes)
-    else { v.state = 'onScene'; v.dwell = c.role === 'ambulance' ? S.rng.range(40, 80) : c.role === 'fire' ? S.rng.range(120, 240) : c.role === 'tow' ? S.rng.range(20, 30) : Infinity; onSceneLat(S, v); } // stay put (toward the kerb where there's room, so traffic can squeeze by)
+    else { v.state = 'onScene'; v.dwell = c.role === 'ambulance' ? S.rng.range(40, 80) : c.role === 'fire' ? S.rng.range(120, 240) : c.role === 'tow' ? S.rng.range(20, 30) : Infinity; v.latTarget = v.lat; } // stay put: the kerb may already be taken
     arrive(S, c);
     return false;
   }
@@ -335,22 +335,16 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
     const target = sHere > v.s + 2 ? Math.max(sHere, Math.min(12, net.len[v.link] - 4)) : d < 140 ? Math.max(v.s + 8, 12) : -1; // (never in the junction mouth)
     if (target > 0 && target < net.len[v.link] - 4 && v.stopLink !== v.link) { v.stopLink = v.link; v.stopAt = target; v.stopKind = 'police'; }
     const sGoal = v.stopLink === v.link ? v.stopAt : sHere;
-    if (v.stopLink === v.link && v.s >= sGoal - 3 && v.v < 1 && v.s > v.len / 2 + 1.5) {
+    if (v.stopLink === v.link && v.s >= sGoal - 3 && v.v < 1 && v.s > v.len / 2 + 0.5) {
       v.stopLink = -1; v.stopAt = -1; v.v = 0;
       if (c.mode === 'roadblock' || c.block) startRoadblock(S, v); // (goto {block}: a cutoff car parks across the lanes)
-      else { v.state = 'onScene'; v.dwell = c.role === 'ambulance' ? S.rng.range(40, 80) : c.role === 'fire' ? S.rng.range(120, 240) : c.role === 'tow' ? S.rng.range(20, 30) : Infinity; onSceneLat(S, v); } // stay put (toward the kerb where there's room, so traffic can squeeze by)
+      else { v.state = 'onScene'; v.dwell = c.role === 'ambulance' ? S.rng.range(40, 80) : c.role === 'fire' ? S.rng.range(120, 240) : c.role === 'tow' ? S.rng.range(20, 30) : Infinity; v.latTarget = v.lat; } // stay put: the kerb may already be taken
       arrive(S, c);
     }
   }
   return false;
 }
 
-/** Parked on scene: pull toward the kerb and let traffic squeeze past where the lane is wide enough (like a double-parker). */
-function onSceneLat(S: SimCore, v: Vehicle) {
-  const L = S.net.g.links[v.link];
-  if (L.kind === LinkKind.Lane && L.width >= 5) { v.passable = true; v.latTarget = (L.width - v.wid) / 2 - 0.2; }
-  else v.latTarget = v.lat;
-}
 function arrive(S: SimCore, c: CopState) {
   if (c.arrived) return;
   c.arrived = true;

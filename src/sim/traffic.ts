@@ -443,7 +443,7 @@ function pathObstructed(S: SimCore, v: Vehicle, c: number): boolean {
   obsCand.length = 0;
   S.vGrid.query((x0 + x1) / 2, (z0 + z1) / 2, hyp(x1 - x0, z1 - z0) / 2 + 9, (i) => {
     const w = S.vehicles[i];
-    if (!w || w === v || !w.alive || w.link === c || (w.link === v.link && Math.abs(v.lat) < 1) || w.link === exit) return; // in the gutter, the lane's queue is being passed, not followed
+    if (!w || w === v || !w.alive || w.link === c || (w.link === v.link && Math.abs(v.lat) < 1) || (w.link === exit && Math.abs(w.lat) < 0.5 && w.lcT >= 1)) return; // in the gutter, the lane's queue is being passed, not followed; (the exit lane's queue is followed, unless pulled aside or mid lane change into the swing)
     // two at their lines, each waiting for the other's body to clear its path: the lower id goes first
     if (w.blockedBy === 'box' && w.v < 0.3 && w.id > v.id && S.net.g.links[w.link].kind === LinkKind.Lane && S.net.len[w.link] - w.s < w.len / 2 + 3) return;
     obsCand.push(w);
@@ -691,6 +691,15 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
     const rx = p.x - v.x, rz = p.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
     if (ahead > -v.len / 2 && ahead < front + corr && side < v.wid / 2 + 0.8) { consider(Math.max(0, ahead - front - 1.2), 0, 'ped'); if (ahead - front < 1.5) out.hard = Math.min(out.hard, v.s); }
   });
+  // in a junction: any other body on the path ahead (lane data can put a connector right beside a lane, e.g. at
+  // Flatiron where Broadway crosses Fifth at a shallow angle; conflicts only cover connector pairs)
+  if (L.kind !== LinkKind.Lane && v.cop?.siren) { // (siren units only: they take junctions fast and without permission)
+    S.vGrid.query(cx, cz, corr / 2 + front + 3, (wi) => {
+      const w = S.vehicles[wi]; if (!w || w === v || !w.alive || w.link === v.link || w.link === L.next[0]) return;
+      const rx = w.x - v.x, rz = w.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
+      if (ahead > 0 && ahead < front + corr + w.len / 2 && side < (v.wid + w.wid) / 2 + 0.3) consider(Math.max(0, ahead - front - w.len / 2 - 1), 0, 'box');
+    });
+  }
   for (const a of S.contraActors.length ? [...S.actors, ...S.contraActors] : S.actors) {
     const rx = a.x - v.x, rz = a.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
     if (ahead > 0 && ahead < front + corr + 6 && side < v.wid / 2 + a.radius + 0.4) {
@@ -719,6 +728,7 @@ function tryLaneChange(S: SimCore, v: Vehicle, toLane: number, aggressive: boole
   const slowRouted = (v.dest || v.cop) && v.v < 2;
   if (s2 < 3 || s2 > net.len[toLane] - (slowRouted ? v.len / 2 + 0.5 : 6)) return false;
   for (const b of S.blocks) if (b.link === toLane && Math.abs(b.s - s2) < 10) return false;
+  if (!v.cop?.siren) for (const sr of S.sirens) if (sr.id !== v.id && (sr.x - v.x) ** 2 + (sr.z - v.z) ** 2 < 2025) return false; // (a siren close by: hold your lane, it's working round you)
   let [ahead, behind, , foll] = gapsOn(S, toLane, s2, v);
   // vehicles still in the junction, about to enter the target lane from behind
   if (s2 < 45) for (const c of S.preds[toLane]) for (const w of S.occ[c]) {
@@ -979,6 +989,32 @@ function updateLights(S: SimCore, v: Vehicle) {
   v.lights = m;
 }
 
+/** Is the kerb strip to the right of v's lane another movement's path? (At Flatiron Broadway's connectors run
+ *  where Fifth's parking lane would be.) Static geometry: worked out once per lane, over every link. */
+const pullTmp = [0, 0, 0, 0];
+const kerbOnPath = new WeakMap<object, Map<number, boolean>>();
+function pullSpotOnAPath(S: SimCore, v: Vehicle, lat: number): boolean {
+  const net = S.net;
+  let m = kerbOnPath.get(net); if (!m) kerbOnPath.set(net, m = new Map());
+  let r = m.get(v.link);
+  if (r === undefined) {
+    r = false;
+    const L = net.g.links[v.link], len = net.len[v.link];
+    for (let s = 2; s < len - 2 && !r; s += 4) {
+      sampleAt(L.pts, net.cum[v.link], s, pullTmp);
+      const px = pullTmp[0] - pullTmp[3] * lat, pz = pullTmp[1] + pullTmp[2] * lat;
+      for (let k = 0; k < net.g.links.length && !r; k++) {
+        const K = net.g.links[k]; if (K.group === L.group && K.kind === LinkKind.Lane) continue;
+        const p = K.pts; let near = false;
+        for (let i = 0; i < p.length; i += 2) if (Math.abs(p[i] - px) < 40 && Math.abs(p[i + 1] - pz) < 40) { near = true; break; }
+        if (near && k !== v.link && projectOnPoly(p, px, pz).d < (K.width || 3) / 2 + 0.9) r = true;
+      }
+    }
+    m.set(v.link, r);
+  }
+  return r;
+}
+
 // ------------------------------------------------------------------ main step
 const obs: Obs = { gap: Infinity, vl: 0, why: '', hard: Infinity };
 
@@ -1075,7 +1111,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
         a = Math.min(a, v.v > 0.2 ? -2.8 : 0); v.blockedBy = 'siren';
         const kerbBusy = S.occ[v.link].some((w) => w !== v && (w.state !== 'drive' || w.passable) && Math.abs(w.s - v.s) < (w.len + v.len) / 2 + 4)
           || !!S.parked?.occupied(v.link, v.s - v.len / 2 - 2, v.s + v.len / 2 + 2, 1);
-        if (!kerbBusy && v.latTarget >= 0 && L.flags & LinkFlag.RightKerbRoom) { v.latTarget = (L.width - v.wid) / 2 + 1.1; kerbPull = true; }
+        if (!kerbBusy && v.latTarget >= 0 && L.flags & LinkFlag.RightKerbRoom && !pullSpotOnAPath(S, v, (L.width - v.wid) / 2 + 1.1)) { v.latTarget = (L.width - v.wid) / 2 + 1.1; kerbPull = true; }
       }
       else if (v.v > 4) a = Math.min(a, -1.5); // slow down
     } else if (v.pullT > -0.1 && (v.latTarget > 0.35 || Math.abs(v.latTarget) <= 0.35) && v.latTarget !== 0 && v.state === 'drive' && !v.cop && !v.passable) v.latTarget = 0; // undo pull-over offsets only (not passing)

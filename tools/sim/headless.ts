@@ -589,18 +589,18 @@ async function main() {
     const f = FOCI[1];
     for (let k = 0; k < 30; k++) sim.update(SIM_DT, f);
     const plan = sim.paintTrain('sixth', 'uptown', 'art.rizo147', 4);
-    let seen = false, onTime = 0, late = 0;
+    let seen = false, onTime = 0, late = 0, maxRiders = 0, carsOk = true;
     if (plan) {
       const tEnd = plan.stops[plan.stops.length - 1].t + 30;
       while (sim.time < tEnd && sim.time < 1500) {
         sim.update(SIM_DT, f);
         const tr = sim.subwayTrains().find((q) => q.id === plan.id);
-        if (tr) { seen = true; if (!tr.art || tr.art.artId !== 'art.rizo147') late++; }
+        if (tr) { seen = true; if (!tr.art || tr.art.artId !== 'art.rizo147') late++; maxRiders = Math.max(maxRiders, tr.riders); carsOk &&= tr.carLoads.length === tr.cars; }
         for (const st of plan.stops) if (Math.abs(sim.time - (st.t + 5)) < SIM_DT / 2) { if (tr && tr.atStation === st.station) onTime++; else late++; }
       }
     }
-    report.paintedTrain = { plan: plan && { id: plan.id, stops: plan.stops.length }, seen, onTime, misses: late, trainsNow: sim.subwayTrains().length };
-    if (!plan || !seen || onTime < plan.stops.length || late) problems.push(`painted train: ${JSON.stringify(report.paintedTrain)}`);
+    report.paintedTrain = { plan: plan && { id: plan.id, stops: plan.stops.length }, seen, onTime, misses: late, trainsNow: sim.subwayTrains().length, maxRiders, carsOk, loads: sim.subwayTrains().slice(0, 4).map((t) => `${t.id} ${t.riders} lf${t.loadFactor}`) };
+    if (!plan || !seen || onTime < plan.stops.length || late || !maxRiders || !carsOk) problems.push(`painted train: ${JSON.stringify(report.paintedTrain)}`);
   }
   // gameplay hooks (P1): memoryKinds, unknown kinds ignored, look-at act, race pace, citywide brownout
   {

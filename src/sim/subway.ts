@@ -160,6 +160,10 @@ export class Subway {
     return { dir: dir === 0 ? 'uptown' : 'downtown', sec: this.stopOffset(b, dir) - this.stopOffset(a, dir) - DWELL };
   }
 
+  /** riders aboard per run (train id), set at each station call */
+  private loads = new Map<string, number>();
+  /** crush load of a train: 10 cars x ~180 (PATH: 6 smaller cars) */
+  capacity(line: string) { return line === 'path' ? 6 * 140 : 10 * 180; }
   // ---------------------------------------------------------------- moving trains (RIZO 147: whole-car art)
   /** painted cars: train id -> art; a train id is line/dir/cycle and is stable for that run */
   private art = new Map<string, { car: number; artId: string }>();
@@ -170,7 +174,7 @@ export class Subway {
    * views). Each: id (line:dir:cycle, stable for the run), position between stations (interpolated along the
    * straight run, y below the street), heading, `atStation` while dwelling, cars, and a whole-car art slot.
    */
-  trains(): { id: string; line: string; dir: 'uptown' | 'downtown'; x: number; z: number; y: number; yaw: number; speed: number; atStation: number; cars: number; art: { car: number; artId: string } | null }[] {
+  trains(): { id: string; line: string; dir: 'uptown' | 'downtown'; x: number; z: number; y: number; yaw: number; speed: number; atStation: number; cars: number; art: { car: number; artId: string } | null; riders: number; loadFactor: number; carLoads: number[] }[] {
     const S = this.S, hw = headway(S.minute), out: ReturnType<Subway['trains']> = [];
     for (const L of LINES) for (const dir of [0, 1] as const) {
       const seq = this.seq(L.key, dir); if (seq.length < 1) continue;
@@ -186,7 +190,12 @@ export class Subway {
         if (tr > dwellEnd && b !== a) { const u = Math.min(1, (tr - dwellEnd) / Math.max(1, t0s[i + 1] - dwellEnd)); x = a.x + (b.x - a.x) * u; z = a.z + (b.z - a.z) * u; sp = L.speed; at = -1; }
         const yaw = b !== a ? Math.atan2(-(b.x - a.x), -(b.z - a.z)) : (dir === 0 ? 0 : Math.PI);
         const id = `${L.key}:${dir}:${n}`;
-        out.push({ id, line: L.key, dir: dir === 0 ? 'uptown' : 'downtown', x, z, y: -9, yaw, speed: sp, atStation: at, cars: L.key === 'path' ? 6 : 10, art: this.art.get(id) ?? null });
+        const cars = L.key === 'path' ? 6 : 10, riders = Math.round(this.loads.get(id) ?? 0), cap = this.capacity(L.key);
+        // the middle cars (by the stairs) fill first
+        const w = Array.from({ length: cars }, (_, k) => 1.25 - 0.5 * Math.abs(k - (cars - 1) / 2) / ((cars - 1) / 2));
+        const ws = w.reduce((a, b) => a + b, 0);
+        out.push({ id, line: L.key, dir: dir === 0 ? 'uptown' : 'downtown', x, z, y: -9, yaw, speed: sp, atStation: at, cars, art: this.art.get(id) ?? null,
+          riders, loadFactor: +(riders / (cap * 0.6)).toFixed(2), carLoads: w.map((x2) => Math.round(riders * x2 / ws)) });
       }
     }
     return out;
@@ -231,13 +240,17 @@ export class Subway {
         const ph = Math.floor((S.t - off) / hw), inCycle = (S.t - off) - ph * hw;
         if (ph !== this.lastPhase[st.id][dir] && inCycle >= 0 && inCycle < DWELL + dt) {
           this.lastPhase[st.id][dir] = ph;
-          // train in: board (car capacity ~ 10 cars) and alight a share that rises at rush hours
-          const board = Math.min(this.crowd[st.id][dir], 1000);
+          // train in: riders aboard (this run's load) get off, the platform gets on up to crush capacity
+          const id = `${st.line}:${dir}:${ph}`, cap = this.capacity(st.line);
+          let load = this.loads.get(id) ?? Math.round(cap * (0.15 + 0.55 * dens) * (0.8 + 0.4 * S.rng.next())); // through riders from beyond the map
+          const alight = Math.min(load, Math.round(load * (0.12 + 0.2 * dens) + (6 + 30 * dens) * (0.6 + 0.8 * S.rng.next())));
+          load -= alight;
+          const board = Math.min(this.crowd[st.id][dir], cap - load), left = Math.max(0, this.crowd[st.id][dir] - board);
+          load += board; this.loads.set(id, load);
           this.crowd[st.id][dir] -= board; this.boarded += board; this.arrivals++;
-          const alight = Math.round((6 + 30 * dens) * (0.6 + 0.8 * S.rng.next()));
           this.alighted += alight;
           if (near) {
-            S.emit('trainArriving', { station: st.id, name: st.name, line: st.line, dir: dir === 0 ? 'uptown' : 'downtown', boarded: Math.round(board), alighting: alight });
+            S.emit('trainArriving', { station: st.id, name: st.name, line: st.line, dir: dir === 0 ? 'uptown' : 'downtown', train: id, boarded: Math.round(board), alighting: alight, riders: Math.round(load), leftBehind: Math.round(left) });
             // a handful surface at the entrances over the next 25 s (the rest go elsewhere underground)
             this.exits.push({ st: st.id, n: Math.min(8, Math.round(alight / 6)), t: S.t });
           }
@@ -257,5 +270,6 @@ export class Subway {
       }
     }
     this.exits = this.exits.filter((e) => e.n > 0 && S.t - e.t < 60);
+    if (this.loads.size > 400) { const live = new Set(this.trains().map((t) => t.id)); for (const k of this.loads.keys()) if (!live.has(k)) this.loads.delete(k); }
   }
 }

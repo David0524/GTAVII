@@ -801,6 +801,22 @@ Nothing in view is thinned.
   - A unit on scene with room to spare pulls toward the kerb so traffic can squeeze by.
 - **Known:** the corner of 34th & 7th by Penn Station mills slowly at the late-morning peak. Walkers get through, but slowly (the directions test's walker takes about 20 min there on seed 7). Next on the crowd list.
 
+## Subway ridership and car loading (oversight queue 2)
+- **Loads:** each train run (id line:dir:cycle) carries riders.
+  - It arrives at the first station in the modelled stretch with a through-load from beyond the map that scales with the time of day.
+  - At each call a share alights (more at the rush), then the platform boards up to the train's crush capacity (10 cars × 180; PATH 6 × 140). Anyone left behind waits for the next train.
+- **Views:** `subwayTrains()` has `riders`, `loadFactor` (riders over the nominal 60% of crush) and `carLoads` (the middle cars, by the stairs, fill first).
+- **Events:** `trainArriving` adds `train`, `riders` and `leftBehind`.
+- **Test:** the painted train is carrying riders (seed 1974: up to 724) with one load per car.
+
+## More fixes found with the new timings
+- **Flatiron lane data:** Broadway's connector 1819 runs about 0.8 m from Fifth Avenue's kerb lane 547 for 8 m.
+  - Cars don't pull over into a kerb strip that another movement's path crosses; this is static per lane and cached.
+  - Cars don't start a lane change within 45 m of a siren.
+  - Siren units in a junction brake for any other vehicle's body on their path.
+- **On-scene arrival:** a unit that stops just past a junction mouth (half its length plus 0.5 m) still counts as arrived. A cutoff car had stopped a few centimetres short of the old threshold and never parked.
+- **Known:** a lanes.ts pass should split or drop connectors that overlap a lane (no conflict data covers connector against lane).
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.
