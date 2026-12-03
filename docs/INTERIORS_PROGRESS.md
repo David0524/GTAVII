@@ -1130,3 +1130,22 @@ Board: `docs/interiors/pennsylvanian_v1v2.jpg`. The work is in `hpDress` in `pen
 - The carts are on wheels.
 
 **Validator and budget:** 0 issues (it was 11 floating and 1 camera). Low is 54k tris, inside the 60k target. The Pennsylvanian is now in the validator's default list.
+
+## Velvet Moon seats v2 (oversight 3 Dec: "flat maroon slabs")
+
+Board: `docs/interiors/velvet_moon_seats_v1v2.jpg`.
+
+**The seat.** `arch.theatreRow` now builds a 1970s movie-house seat:
+- a lofted back, reclined and bowed toward the sitter, on a wooden rear shell;
+- a rounded cushion (about 12% tipped up, for UI's empty-seat beat) with a darker sat-in patch;
+- worn seats are a darker velour, not black;
+- cast-iron standards (foot, leg, arm bracket) shared between neighbours, with rounded wooden armrests;
+- on aisle ends, an octagonal cast ornament and a brass row plate.
+
+**Cost.** About 170 tris a seat on High, fewer on Medium; Low keeps the box seats. The Velvet Moon is 238k on High and unchanged at 44k on Low.
+
+**Not GPU-instanced.** The house is lit by baked screen spill that the projector switches (`screenLook`). Instanced models are lit by up to two point lights per cell, so they would receive neither the spill nor the switch. This should be revisited once the engine offers per-instance baked light.
+
+**Rows.** Sticky soda spills (small `Pat.Puddle` decals), gum and spilled popcorn under the seats. A red glow from the exit signs. The raked floor, aisle runners, sconces and step lights were already there.
+
+**Reference.** No RDR2 frames are in the board: third-party game captures cannot go into the CC0 repository.

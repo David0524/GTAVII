@@ -84,7 +84,8 @@ export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number,
   const pitch = 0.54, xs: number[] = [];
   for (let x = x0 + pitch / 2; x < x1 - pitch / 2 + 0.01; x += pitch) if (!skip.some(([a, b]) => x > a && x < b)) xs.push(x);
   const nb = k.tess <= 0.6 ? 5 : 3;   // High/Ultra tessellate at 0.6
-  const sat = tint(plush, '#4a1612'), brass = tint(wood, '#b08a4a');
+  const dk = (m: Mat, f: number): Mat => ({ ...m, c: m.c.map((v) => v * f) as Mat['c'] });
+  const sat = dk(plush, 0.8), worn = dk(plush, 0.72), brass = tint(wood, '#b08a4a');
   const standard = (sx: number, end: boolean) => {
     k.box(sx - 0.02, y, z - 0.2, sx + 0.02, y + 0.05, z + 0.3, iron, { occlude: false });              // the foot
     k.box(sx - 0.015, y + 0.05, z - 0.04, sx + 0.015, y + 0.58, z + 0.14, iron, { occlude: false });   // the leg
@@ -108,13 +109,13 @@ export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number,
       back.push(sec(bx, z - 0.13 + bow, y + 0.72, 0.05, 0.29, 8, 0.45, 0.17));
       if (i % 2 === 0) shell.push(sec(bx, z - 0.2 + bow, y + 0.71, 0.014, 0.31, 6, 0.6, 0.17));   // the shell: every other ring
     }
-    k.loft(back, torn ? tint(plush, '#4a1410') : plush, { capStart: true, capEnd: true });
+    k.loft(back, torn ? worn : plush, { capStart: true, capEnd: true });
     k.loft(shell, wood, { capStart: true, capEnd: true });
     if (rim > 0.02) k.box(x - 0.225, y + 1.0, z - 0.27, x + 0.225, y + 1.012, z - 0.2, RIM, { occlude: false });
     // the cushion: down (with the sat-in patch and the pan under it) or tipped up against the back
     if (up) { k.loft([sec(x - 0.22, z - 0.01, y + 0.42, 0.05, 0.2, 8, 0.4), sec(x + 0.22, z - 0.01, y + 0.42, 0.05, 0.2, 8, 0.4)], plush, { capStart: true, capEnd: true }); k.box(x - pitch / 2 + 0.02, y + 0.2, z - 0.03, x + pitch / 2 - 0.02, y + 0.24, z + 0.01, iron, { occlude: false }); }
     else {
-      k.loft([sec(x - 0.225, z + 0.19, y + 0.41, 0.215, 0.055, 8, 0.4), sec(x + 0.225, z + 0.19, y + 0.41, 0.215, 0.055, 8, 0.4)], torn ? tint(plush, '#4a1410') : plush, { capStart: true, capEnd: true });
+      k.loft([sec(x - 0.225, z + 0.19, y + 0.41, 0.215, 0.055, 8, 0.4), sec(x + 0.225, z + 0.19, y + 0.41, 0.215, 0.055, 8, 0.4)], torn ? worn : plush, { capStart: true, capEnd: true });
       k.box(x - 0.13, y + 0.464, z + 0.1, x + 0.13, y + 0.467, z + 0.3, sat, { occlude: false });
       k.box(x - pitch / 2 + 0.02, y + 0.3, z + 0.02, x + pitch / 2 - 0.02, y + 0.355, z + 0.34, iron, { occlude: false });   // the pan spans standard to standard
     }
