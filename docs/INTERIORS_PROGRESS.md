@@ -1149,3 +1149,30 @@ Board: `docs/interiors/velvet_moon_seats_v1v2.jpg`.
 **Rows.** Sticky soda spills (small `Pat.Puddle` decals), gum and spilled popcorn under the seats. A red glow from the exit signs. The raked floor, aisle runners, sconces and step lights were already there.
 
 **Reference.** No RDR2 frames are in the board: third-party game captures cannot go into the CC0 repository.
+
+## The Pennsylvanian v3 (oversight 3 Dec: what still read "blockout")
+
+Board: `docs/interiors/pennsylvanian_v2v3.jpg`.
+
+**Lighting.** A darker mood: lobby chandeliers at 1.6 and 2.1, ballroom chandeliers at 2.8. Warm glint pools (`Pat.Glint`) sit under the lobby chandeliers in the marble, and the sconces are stronger. Contact shadows and AO come from the bake.
+
+**Walls.**
+- Lobby: striped paper above the panelled dado.
+- Ballroom: a red trellis damask.
+- The panel mouldings stay.
+
+**Mirrors.** The mirror material is now smoked, antiqued silver: a view-dependent band, foxing spots and a self-lit term carrying the room's light. They were rendering as black slabs.
+
+**Tablecloths.** A draped skirt: a loft whose folds deepen toward a slightly flared hem (32 segments; 16 on Low).
+
+**Seating.**
+- New `civic.chesterfield`: bun feet, a plinth with piping, loose cushions, a back as high as the rolled arms, button tufting.
+- New `civic.clubChair`: rolled arms, a rolled and tufted back, piping, short legs.
+- Both replace the lobby's box sofas and armchairs.
+
+**Floor.**
+- Marble veining at higher contrast: sharp primary veins, fine secondary veins, a cloudy body. This applies to all marble.
+- Black inlay lines on both edges of the red border band.
+- The lobby rug has a patterned field and a knotted fringe (`civic.rug` fringe option; a single strip on Low).
+
+**Validator and budget:** 0 issues. Low is 57k tris.

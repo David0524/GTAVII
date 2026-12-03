@@ -164,8 +164,12 @@ function albedoNode() {
     // 5 terrazzo (variant 2: marble)
     If(id.equal(5), () => {
       If(variant.greaterThan(1.5), () => {
+        // v5 (oversight: "veining at higher contrast"): sharp dark primary veins, fine secondary veins, cloudy body
         const v = abs(sin(uvv.x.mul(2.1).add(uvv.y.mul(1.3)).add(fbm(uvv.mul(1.7)).mul(7))));
-        col.assign(c.mul(smoothstep(0, 0.12, v).mul(0.25).add(0.75)));
+        const v2 = abs(sin(uvv.x.mul(-4.3).add(uvv.y.mul(5.1)).add(fbm(uvv.mul(3.1).add(4.2)).mul(9))));
+        const vein = float(1).sub(smoothstep(0.0, 0.1, v)).mul(0.72).add(float(1).sub(smoothstep(0.0, 0.045, v2)).mul(0.34));
+        const cloud = fbm(uvv.mul(0.9).add(1.7)).mul(0.22).add(0.89);
+        col.assign(mix(c.mul(cloud), c.mul(vec3(0.38, 0.36, 0.34)), clamp(vein, 0, 0.85)));
       }).Else(() => {
         const chip = step(0.72, noise2(uvv.mul(55))); const chip2 = step(0.8, noise2(uvv.mul(35).add(7)));
         const strips = lines(fract(uvv.div(1.2)), float(0.006));
@@ -241,8 +245,12 @@ function albedoNode() {
     });
     // 17 mirror: dark, silvered, view dependent
     If(id.equal(17), () => {
+      // v5 (oversight: "black slabs"): smoked, antiqued silver; a bright band where the reflection looks up toward the lit
+      // ceiling, foxing (dark desilvered spots) and a warm cast; the final pass adds a self-lit term (see mirrorAdd)
       const r = positionViewDirection.negate().reflect(normalView);
-      col.assign(c.mul(0.35).add(vec3(0.25, 0.22, 0.18).mul(smoothstep(-0.2, 0.5, r.y))).mul(fbm(uvv.mul(4)).mul(0.25).add(0.75)));
+      const fox = smoothstep(0.62, 0.78, fbm(uvv.mul(5.5).add(2.3)));
+      const band = smoothstep(-0.25, 0.55, r.y).mul(0.55).add(0.35);
+      col.assign(vec3(0.62, 0.58, 0.5).mul(band).mul(float(1).sub(fox.mul(0.55))).mul(fbm(uvv.mul(1.3)).mul(0.2).add(0.85)));
     });
     // 18 baize felt
     If(id.equal(18), () => { col.assign(c.mul(noise2(uvv.mul(90)).mul(0.12).add(0.9))); });
@@ -363,7 +371,8 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024 } = {}): 
   const vy = clamp(normalize(cameraPosition.sub(positionWorld)).y, 0, 1);
   const scuff = (Fn(() => fbm(mod(positionWorld.xz, float(29)).mul(0.6)))()).mul(0.5).add(0.5);
   const polish = select(isPol, float(1).sub(vy).pow(3).mul(float(1).sub(pat.z.mul(0.85))).mul(scuff).mul(0.55), float(0));
-  const lit = lit0.add(lamp.add(win.mul(light.w)).mul(polish).mul(vec3(0.95, 0.92, 0.86)));
+  const mirrorAdd = select(floor(pat.x.add(0.5)).equal(17), albedo.mul(lampPower.mul(0.16).add(0.04)), vec3(0));   // antiqued mirrors carry the room's light
+  const lit = lit0.add(lamp.add(win.mul(light.w)).mul(polish).mul(vec3(0.95, 0.92, 0.86))).add(mirrorAdd);
   const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl));
   const haze = uniform(0).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.haze ?? 0);
   // smoke haze: exponential fog by view distance toward a warm, lamp-lit grey (scattering by the room's lamps)
