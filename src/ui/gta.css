@@ -209,8 +209,10 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(220px, 2
 }
 /* a buy / primary button: white with a black label */
 :is(.u-shop, .u-carlot, .u-clothes, .u-garage, .u-wait, .u-sleep, .u-home, .u-hub) :is(.primary, .a-btn.primary, button.primary) { background: #f2f2f2 !important; color: #111 !important; box-shadow: none !important; }
-@media (min-height: 1000px) { body:not(.touch) :is(.u-hub, .t74-screen, .u-screen) { zoom: 1.2; } }
-@media (min-height: 1300px) { body:not(.touch) :is(.u-hub, .t74-screen, .u-screen) { zoom: 1.55; } }
+/* HUD pass 3: the standalone screens (tailor, home, lead switcher, car lot, garage, custody, sleep, wait) scale with the hub;
+   at 1080p they rendered at phone size */
+@media (min-height: 1000px) { body:not(.touch) :is(.u-hub, .t74-screen, .u-screen, .u-clothes, .u-home, .u-leads, .u-carlot, .u-garage, .u-custody, .u-sleep, .u-wait) { zoom: 1.2; } }
+@media (min-height: 1300px) { body:not(.touch) :is(.u-hub, .t74-screen, .u-screen, .u-clothes, .u-home, .u-leads, .u-carlot, .u-garage, .u-custody, .u-sleep, .u-wait) { zoom: 1.55; } }
 /* the report going cold: a ring that empties while they search (gameplay coolingS) */
 .u-hud .u-stars .cool { width: max(18px, 2.3vh); height: max(18px, 2.3vh); order: -2; transform: rotate(-90deg); }
 .u-hud .u-stars .cool circle { fill: none; stroke: rgba(255,255,255,.85); stroke-width: 2.4; filter: drop-shadow(0 0 1px #000); }
