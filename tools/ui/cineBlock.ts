@@ -207,11 +207,13 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
    */
   m21_page_nine: () => {
     const Y = 0.82;
-    const table: XZ = [-281.0, -681.0], top = r2(Y + 0.76);
-    const bernard: Mark = { at: [-281.85, -681.0], y: Y }, odessa: Mark = { at: [-280.15, -681.35], y: Y, second: true }, teddy: Mark = { at: [-281.05, -682.45], y: Y, second: true };
+    // the lobby has no table: the ledger lies open on the front desk's counter (the ledge at y+1.02), Bernard standing over
+    // it with the magnifier, Odessa on the lobby sofa pulled round, Teddy at the end of the counter
+    const table: XZ = [-282.2, -678.45], top = r2(Y + 1.02);
+    const bernard: Mark = { at: [-281.45, -678.6], y: Y }, odessa: Mark = { at: [-278.9, -678.3], y: Y, second: true }, teddy: Mark = { at: [-281.6, -679.75], y: Y, second: true };
     const page: V3 = [table[0], top, table[1]];
     const S = 1 as const;
-    const B = (extra: Record<string, unknown> = {}) => actor(bernard, { at: table }, 'Sitting_Idle_Loop', null, extra);
+    const B = (extra: Record<string, unknown> = {}) => actor(bernard, { at: table }, 'idle_relaxed', null, extra);
     const O = (extra: Record<string, unknown> = {}) => actor(odessa, bernard, 'Sitting_Idle_Loop', null, extra);
     const T = (extra: Record<string, unknown> = {}) => actor(teddy, { at: table }, 'idle_relaxed', null, { look: [{ t: 0, at: page, blend: 0 }], ...extra });
     const reading = { ik: [{ t: 0, chain: 'hand_r', at: [r2(table[0] - 0.12), r2(top + 0.12), r2(table[1] + 0.05)], blend: 0 }], look: [{ t: 0, at: page, blend: 0 }] };
@@ -220,14 +222,14 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       cast: { bernard: { cast: 'char.bernard_ostrow', height: 1.72 }, odessa: { cast: 'char.odessa_pruitt', height: 1.75 }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // midnight: one lamp, the radio on the desk, the ledger open on the table; Bernard bent over it with a magnifier
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-278.9, r2(Y + 1.7), -684.6], look: [table[0], r2(Y + 0.9), table[1]], lensMm: 28, focusM: 4.5, fStop: 4 },
-          { t: 6, pos: [-279.2, r2(Y + 1.62), -684.2], look: [table[0], r2(Y + 0.88), table[1]], lensMm: 28, focusM: 4, fStop: 4, ease: 'linear' }] },
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-279.2, r2(Y + 1.7), -683.2], look: [table[0], r2(Y + 1.0), table[1]], lensMm: 28, focusM: 5.5, fStop: 4 },
+          { t: 6, pos: [-279.4, r2(Y + 1.62), -682.9], look: [table[0], r2(Y + 0.98), table[1]], lensMm: 28, focusM: 5, fStop: 4, ease: 'linear' }] },
           actors: { bernard: B(reading), odessa: O(), teddy: T() } },
         // the magnifier over typed legal lines
         s2: { camera: { keys: [{ t: 0, pos: [r2(page[0] - 0.05), r2(top + 0.55), r2(page[2] + 0.42)], look: page, lensMm: 115, focusM: 0.6, fStop: 2.8 }, { t: 5, pos: [r2(page[0] - 0.02), r2(top + 0.55), r2(page[2] + 0.4)], look: [r2(page[0] + 0.03), top, page[2]], lensMm: 115, focusM: 0.58, fStop: 2.8, ease: 'linear' }] },
           actors: { bernard: B(reading), odessa: O(), teddy: T() } },
         // Bernard lowers the glass and takes off his reading spectacles
-        s3: { camera: { keys: shot('medium', bernard, odessa, S, 45, 4.6, { subjectH: 1.2 }) }, actors: { bernard: B({ expr: [{ t: 0.6, name: 'brow_furrow', w: 0.35, blend: 0.4 }] }), odessa: O(), teddy: T() } },
+        s3: { camera: { keys: shot('medium', bernard, odessa, S, 45, 4.6) }, actors: { bernard: B({ expr: [{ t: 0.6, name: 'brow_furrow', w: 0.35, blend: 0.4 }] }), odessa: O(), teddy: T() } },
         // Odessa, upright, hands folded on her bag
         s4: { camera: { keys: shot('close', odessa, bernard, S, 85, 4.9, { subjectH: 1.22 }) }, actors: { bernard: B(), odessa: O({ look: [{ t: 0, at: { actor: 'bernard' }, blend: 0 }], expr: [{ t: 0, name: 'lip_press', w: 0.4, blend: 0 }] }), teddy: T() } },
         // Teddy, looking at the table, not at them
