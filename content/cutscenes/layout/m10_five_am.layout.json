@@ -13,7 +13,7 @@
  },
  "props": [
   {
-   "kind": "car:florist_truck",
+   "kind": "delivery_truck",
    "at": {
     "x": -472.6,
     "z": -423.9
