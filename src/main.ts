@@ -31,6 +31,7 @@ import { materialLibrary } from './render/MaterialLibrary';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createGunplayFx } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
+import M1_JSON from '../content/missions/dusk_on_broadway.json';
 import { createGroundItems } from './engine/GroundItems';
 import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
 import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
@@ -633,7 +634,11 @@ async function main() {
   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
     'char.teddy_arce': { colour: '#c79a3c', tagline: 'Night desk, Hotel Corwin' }, 'char.delphine_moore': { colour: '#b2302a', tagline: 'Eighth Avenue' }, 'char.nick_varelas': { colour: '#2e4a6b', tagline: 'Varelas & Co., furs' },
   };
-  const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = 'onfoot'; };
+  // SHIM until characters ships a reset (reported 2026-12-03): Character's foot locks keep a planted foot's world x/z until
+  // it lifts, so an idle lead teleported by newGame / continue reached 120 m back to the old spawn and folded both legs
+  // up to the pelvis (feet 0.95 m off the pavement). Releasing the locks on every placement stands it on its feet.
+  const releaseFootLocks = () => { const fl = (body as unknown as { footLock?: Record<'l' | 'r', { w: number; was: boolean }> }).footLock; if (fl) for (const k of ['l', 'r'] as const) { fl[k].w = 0; fl[k].was = false; } };
+  const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); releaseFootLocks(); mode = 'onfoot'; };
   let cineActors: ReturnType<typeof charactersActors> | null = null;
   let cineInterior = false; // a cutscene that names its interior streams interiors around its camera
   // cutscene set (UI 86ade5ac): ambient peds inside the scene's radius or the camera-to-subject corridor (1.5 m wide)
@@ -795,6 +800,14 @@ async function main() {
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
     newGame: () => {
       loadReport.mark('new-game');
+      // gameplay's first-hour bot: a new game left the clock at the demo's 12:31, and M1 (dusk_on_broadway) needs 20:15-21:45
+      // on 1974-06-21, clear: eight game-hours with nothing to do. The opening starts at the top of M1's window (?time= still wins).
+      if (!params.get('time')) {
+        const req = (M1_JSON as { requires?: { timeWindow?: string[]; dateRange?: string[]; weather?: string[] } }).requires;
+        worldClock.date = req?.dateRange?.[0] ?? '1974-06-21';
+        worldClock.weather = (req?.weather?.[0] ?? 'clear') as typeof worldClock.weather;
+        setTime(req?.timeWindow?.[0] ?? '20:15');
+      }
       const p0 = missions?.resolve('Broadway & 5th Ave & E 23rd St'), s0 = p0 ? { x: p0.x, z: p0.z + 4, heading: 0 } : spawn;
       const y = heightAt(s0.x, s0.z) + SIDEWALK_H; player.teleport(s0.x, y, s0.z, s0.heading); placeAt();
     },
@@ -820,6 +833,16 @@ async function main() {
     sideComplete: (missionId: string) => narrativeState.missions[missionId] === 'done',
     /** guns on the ground and by bodies (GroundItems draws them), for the prompt's anchor */
     pickups: () => groundItems?.pickups() ?? [],
+    /** UI 08213f80: a cutscene line's rendered length (audio's voice manifest `dur`), undefined before a render exists.
+     *  Audio has no public accessor yet (asked): this reads its voice library, and falls back to undefined. */
+    voiceDuration: (speakerId: string, text: string, emotion?: string) =>
+      (audioGlue?.audio as unknown as { voiceLib?: { duration(s: string, e: string | undefined, t: string): number | undefined } | null } | undefined)?.voiceLib?.duration(speakerId, emotion, text),
+    /** UI 08213f80: speak a cutscene line now with its render (or the placeholder voice), no subtitle (the cutscene draws
+     *  its own). Audio's say() is positional, so the line is placed at the listener: the camera, which centres it. */
+    voiceLine: (speakerId: string, text: string, emotion?: string) => {
+      const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: () => [number, number, number], o: { emotion?: string; subtitle?: boolean }): Promise<void> } | undefined;
+      void A?.say?.(speakerId, text, () => [camera.position.x, camera.position.y, camera.position.z], { emotion, subtitle: false });
+    },
     /** UI: a studio render of an item (the street's itemModel), transparent 512 px webp; angle is the turntable yaw */
     itemThumb: (itemId: string, angle = 0) => itemThumb(renderer, itemId, angle),
     /** UI (HANDOFF_WIRING, queued with vehicles e046440): the real car for the Cars screen, lot and Switch */

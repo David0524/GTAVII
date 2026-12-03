@@ -121,8 +121,14 @@ export class Input {
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
     window.addEventListener('blur', () => { this.keys.clear(); this.touchHeld.clear(); this.touchMove.x = this.touchMove.y = 0; this.touchPedals.gas = this.touchPedals.brake = 0; });
     dom.addEventListener('click', () => { if (this.activeDevice === 'kbm' && document.pointerLockElement !== dom) dom.requestPointerLock?.(); });
+    // Chromium can report a huge movementX/Y on the first events after the pointer locks (the cursor's jump from where
+    // it was): skip the first event after a lock and any single event over 300 px, so a menu click can't fling the view.
+    let freshLock = false;
+    document.addEventListener('pointerlockchange', () => { freshLock = document.pointerLockElement === this.dom; });
     document.addEventListener('mousemove', (e) => {
       if (document.pointerLockElement !== this.dom) return;
+      if (freshLock) { freshLock = false; return; }
+      if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return;
       const k = 0.0022 * settings.get('mouseSensitivity');
       this.addLook(-e.movementX * k, -e.movementY * k * (settings.get('mouseInvertY') ? -1 : 1));
       this.setDevice('kbm');
