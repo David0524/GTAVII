@@ -11,6 +11,7 @@ import { M, tint } from '../../kit/materials';
 import type { Kit, V3 } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
+import * as D from '../../kit/dress';
 import { type GenCtx, WALL_T, PARTY, fitRect, revealBox } from '../common';
 import { facadeOpenings, ambulanceSpan } from '../../facade';
 
@@ -212,4 +213,84 @@ export function genHospitalER(c: GenCtx) {
   k.at(0, () => { G.bb(k, { x: tcx + 1.1, z: tcz - 0.4, yaw: 0 }, -0.3, 0.8, -0.2, 0.3, 0.83, 0.2, M.steel, 0.01); for (const [lx, lz] of [[-0.27, -0.17], [0.27, -0.17], [-0.27, 0.17], [0.27, 0.17]]) k.cyl(tcx + 1.1 + lx, 0, tcz - 0.4 + lz, 0.01, 0.8, M.chrome, 5); });
   k.marker('bed', tcx, 0.78, tcz, 'trauma room table');
   k.marker('stash', x1 - 0.4, 0, zEnd - 0.3, 'drug cabinet (locked)');
+  // ------------------------------------------------ art pass v2 (3 Dec): equipment, density, practicals
+  const STEEL = tint(M.steel, '#a8aca4'), ENAMEL = tint(M.enamelWhite, '#e4e4dc');
+  k.use(bays);
+  for (let q = 0; q < nBays; q++) {
+    const a = x0 + q * bw, b = a + bw - 0.05, zb0 = zEnd - bd, cx = (a + b) / 2;
+    k.at(0, () => {
+      // bedside cabinet with drawers, a kidney dish and a water jug on top
+      G.bb(k, { x: a + 0.35, z: zEnd - 0.35, yaw: 0 }, -0.22, 0.05, -0.2, 0.22, 0.75, 0.2, ENAMEL, 0.015, { collide: 'cover' });
+      for (let d = 0; d < 3; d++) k.box(a + 0.15, 0.12 + d * 0.2, zEnd - 0.555, a + 0.55, 0.28 + d * 0.2, zEnd - 0.545, STEEL, { occlude: false });
+      for (const [lx, lz] of [[-0.18, -0.16], [0.18, -0.16], [-0.18, 0.16], [0.18, 0.16]]) k.cyl(a + 0.35 + lx, 0, zEnd - 0.35 + lz, 0.025, 0.05, M.rubber, 6);
+      k.cyl(a + 0.28, 0.75, zEnd - 0.3, 0.05, 0.16, tint(M.glass, '#c8d8d8'), 10, { r1: 0.04 }); k.bbox(a + 0.42, 0.765, zEnd - 0.4, 0.09, 0.015, 0.05, 0, STEEL, 0.01, { occlude: false });
+      // a visitor's chair, a pedal bin, a folded blanket and the chart on the gurney's foot
+      P.chromeChair(k, { x: a + 0.4, z: zb0 + 0.7, yaw: Math.PI / 2 + 0.3 }, tint(M.vinylBrown, '#5a6a6a'));
+      k.cyl(b - 0.25, 0, zb0 + 0.9, 0.14, 0.42, ENAMEL, 10); k.cyl(b - 0.25, 0.42, zb0 + 0.9, 0.15, 0.03, STEEL, 10);
+      const gz = zEnd - bd / 2 - 0.1;
+      k.bbox(cx, 0.81, gz - 0.55, 0.27, 0.03, 0.18, 0, tint(M.fabricCamel, '#c8b89a'), 0.02, { occlude: false });
+      k.box(cx - 0.12, 0.45, gz - 0.97, cx + 0.12, 0.75, gz - 0.95, tint(M.wood, '#a8885a'), { occlude: false }); k.box(cx - 0.1, 0.47, gz - 0.975, cx + 0.1, 0.72, gz - 0.97, tint(M.paper, '#f0ece0'), { occlude: false });
+    });
+    // the wall panel over the head: oxygen and suction outlets with gauges, a BP gauge on its cuff hook, a call button
+    k.box(cx - 0.45, 1.3, zEnd - 0.04, cx + 0.45, 1.65, zEnd - 0.01, tint(M.enamelWhite, '#d8dcd4'), { occlude: false });
+    for (const [gx, col] of [[-0.3, '#3a8a4a'], [-0.1, '#e8e8e0'], [0.15, '#2a2a2a']] as [number, string][]) { k.tube([cx + gx, 1.48, zEnd - 0.04], [cx + gx, 1.48, zEnd - 0.09], 0.035, tint(M.paintRed, col), 10); k.tube([cx + gx, 1.48, zEnd - 0.09], [cx + gx, 1.48, zEnd - 0.095], 0.03, tint(M.enamelWhite, '#f4f4ec'), 10); }
+    k.box(cx + 0.28, 1.36, zEnd - 0.07, cx + 0.42, 1.6, zEnd - 0.04, tint(M.steel, '#5a5a56'), { occlude: false }); k.tube([cx + 0.35, 1.36, zEnd - 0.06], [cx + 0.3, 1.0, zEnd - 0.08], 0.006, M.black, 4);
+    k.cyl(cx - 0.3, 1.24, zEnd - 0.04, 0.05, 0.12, tint(M.glass, '#d8e4e0'), 10);   // the suction bottle
+    // an exam lamp on a wall arm, glove and towel dispensers, a sharps box, a shelf of dressings over the cabinet
+    k.cyl(b - 0.15, 1.75, zEnd - 0.05, 0.04, 0.08, STEEL, 8); k.tube([b - 0.15, 1.8, zEnd - 0.05], [b - 0.5, 1.9, zEnd - 0.5], 0.012, STEEL, 5); k.tube([b - 0.5, 1.9, zEnd - 0.5], [b - 0.6, 1.75, zEnd - 0.65], 0.01, STEEL, 5);
+    k.cyl(b - 0.6, 1.62, zEnd - 0.65, 0.11, 0.13, tint(M.enamelWhite, '#e8e8e0'), 12, { r1: 0.05 });
+    k.box(a + 0.7, 1.15, zEnd - 0.1, a + 0.95, 1.3, zEnd - 0.01, tint(M.paper, '#5a8ab8'), { occlude: false }); k.box(a + 1.0, 1.1, zEnd - 0.12, a + 1.25, 1.35, zEnd - 0.01, tint(M.enamelWhite, '#f0f0ea'), { occlude: false });
+    k.box(b - 0.12, 1.0, zEnd - 1.3, b - 0.05, 1.2, zEnd - 1.15, tint(M.paintRed, '#c8a020'), { occlude: false });
+    k.box(a + 0.12, 1.4, zEnd - 0.3, a + 0.6, 1.42, zEnd - 0.02, STEEL, { occlude: false });
+    for (let q2 = 0; q2 < 5; q2++) k.box(a + 0.14 + q2 * 0.09, 1.42, zEnd - 0.25, a + 0.21 + q2 * 0.09, 1.5 + (q2 % 2) * 0.04, zEnd - 0.08, tint(M.paper, ['#f0ece0', '#c8d8e8', '#e8d8c8'][q2 % 3]), { occlude: false });
+  }
+  k.at(0, () => {
+    // the crash cart: a red steel trolley with drawers, the defibrillator on top; a wheelchair and a linen cart in the aisle ends
+    const cxc = x0 + 0.6, czc = zHall1 + 0.5;
+    G.bb(k, { x: cxc, z: czc, yaw: Math.PI / 2 }, -0.35, 0.12, -0.25, 0.35, 1.0, 0.25, tint(M.paintRed, '#b02a24'), 0.02, { collide: 'cover' });
+    for (let d = 0; d < 4; d++) k.box(cxc + 0.255, 0.18 + d * 0.2, czc - 0.3, cxc + 0.265, 0.34 + d * 0.2, czc + 0.3, tint(M.paintRed, '#c83a30'), { occlude: false });
+    for (const [lx, lz] of [[-0.2, -0.3], [0.2, -0.3], [-0.2, 0.3], [0.2, 0.3]]) k.cyl(cxc + lx, 0, czc + lz, 0.045, 0.12, M.rubber, 8);
+    k.bbox(cxc, 1.1, czc, 0.2, 0.1, 0.18, 0, tint(M.steel, '#4a4a46'), 0.02, { occlude: false }); for (const pz of [-0.08, 0.08]) k.cyl(cxc - 0.05, 1.2, czc + pz, 0.04, 0.04, tint(M.enamelWhite, '#e8e4d8'), 8);
+    { const wx = bx1 - 0.6, wz = zHall1 + 0.5, f = { x: wx, z: wz, yaw: Math.PI / 2 };   // the wheelchair
+      for (const s2 of [-1, 1]) { const [hx, hz] = P.toWorld(f, s2 * 0.28, 0.05); k.tube([hx, 0.3, hz - 0.0], [hx, 0.3, hz], 0.3, M.chrome, 16); }
+      G.bb(k, f, -0.24, 0.45, -0.2, 0.24, 0.5, 0.22, tint(M.vinylBrown, '#2a2a2a'), 0.02); G.bb(k, f, -0.24, 0.5, 0.2, 0.24, 0.95, 0.24, tint(M.vinylBrown, '#2a2a2a'), 0.02);
+      for (const s2 of [-1, 1]) { const [px, pz] = P.toWorld(f, s2 * 0.22, -0.3); k.cyl(px, 0, pz, 0.06, 0.03, M.rubber, 8); }
+      k.collider({ c: [wx, 0.45, wz], h: [0.32, 0.45, 0.35], yaw: Math.PI / 2, cover: true }); }
+  });
+  // trauma room: an instrument tray, the anaesthesia machine, oxygen cylinders, a scrub sink, a lit X-ray viewbox
+  k.at(0, () => {
+    for (let q = 0; q < 6; q++) k.box(tcx + 0.88 + q * 0.07, 0.83, tcz - 0.5, tcx + 0.9 + q * 0.07, 0.84, tcz - 0.3, tint(M.chrome, '#d8d8d0'), { occlude: false });
+    const ax = x1 - 0.45, az = tcz + 0.9;
+    G.bb(k, { x: ax, z: az, yaw: Math.PI / 2 }, -0.3, 0.1, -0.25, 0.3, 1.2, 0.25, tint(M.paintGrey, '#8a9a8a'), 0.02, { collide: 'cover' });
+    for (let q = 0; q < 3; q++) k.tube([ax - 0.26, 1.0, az - 0.15 + q * 0.15], [ax - 0.3, 1.0, az - 0.15 + q * 0.15], 0.045, tint(M.enamelWhite, '#f0f0e8'), 10);
+    k.cyl(ax, 1.2, az, 0.06, 0.3, tint(M.glass, '#2a3a3a'), 10); k.tube([ax - 0.1, 1.3, az], [tcx + 0.3, 0.9, tcz + 0.3], 0.012, M.black, 4);
+    for (let q = 0; q < 2; q++) { k.cyl(x1 - 0.2, 0, zEnd - 0.5 - q * 0.25, 0.1, 1.2, tint(M.paintDarkGreen, '#2a6a3a'), 10); k.cyl(x1 - 0.2, 1.2, zEnd - 0.5 - q * 0.25, 0.04, 0.1, M.chrome, 6); }
+    P.sink(k, { x: bx1 + 0.55, z: zEnd - 0.3, yaw: 0 });
+  });
+  k.box(x1 - 0.04, 1.4, tcz - 0.9, x1 - 0.02, 2.0, tcz - 0.1, tint(M.enamelWhite, '#f4f8ff', { e: 1.2 }), { occlude: false });   // X-ray viewbox
+  k.at(0, () => P.shelves(k, { x: bx1 + 0.35, z: tcz - 0.2, yaw: -Math.PI / 2 }, 1.6, { h: 1.0, d: 0.35, levels: 3, goods: 'boxes', mat: STEEL }));
+  // suspended ceiling grid (T-bars at 0.6 x 1.2 m) over the bays and the corridor
+  for (const [gz0, gz1, gc] of [[zHall1, zEnd, bays], [zWait, zHall1, hall]] as [number, number, number][]) {
+    k.use(gc);
+    for (let x = x0 + 0.6; x < x1 - 0.1; x += 0.6) k.box(x - 0.012, H - 0.02, gz0, x + 0.012, H - 0.002, gz1, tint(M.enamelWhite, '#e8e8e0'), { occlude: false });
+    for (let z = gz0 + 1.2; z < gz1 - 0.1; z += 1.2) k.box(x0, H - 0.02, z - 0.012, x1, H - 0.002, z + 0.012, tint(M.enamelWhite, '#e8e8e0'), { occlude: false });
+  }
+  k.use(bays);
+  k.box(x1 - 0.045, 1.5, tcz - 0.8, x1 - 0.042, 1.9, tcz - 0.5, tint(M.glass, '#3a4a5a'), { occlude: false });
+  k.light(x1 - 0.4, 1.7, tcz - 0.5, [0.85, 0.92, 1.0], 0.9, 'tube');
+  // ------------------------------------------------ the corridor: the station's dressing, a parked gurney, notices
+  k.use(hall);
+  { const top = 1.1;
+    for (let q = 0; q < 3; q++) { const a2 = Math.PI * (0.3 + q * 0.2), sx = ncx + Math.cos(a2) * 1.3, sz = ncz - Math.sin(a2) * 0.8; D.paperStacks(k, sx, top, sz, 2); }
+    k.bbox(ncx - 0.7, top + 0.035, ncz - 0.45, 0.1, 0.035, 0.12, 0, M.black, 0.02, { occlude: false }); k.tube([ncx - 0.82, top + 0.08, ncz - 0.45], [ncx - 0.58, top + 0.08, ncz - 0.45], 0.022, M.black, 6);
+    D.typewriter(k, ncx + 0.4, top, ncz - 0.5, Math.PI);
+    k.box(ncx - 0.6, 0, ncz + 0.05, ncx + 0.6, 1.6, ncz + 0.15, tint(M.wood, '#a8885a'), { occlude: false });   // chart rack behind the station
+    for (let r2 = 0; r2 < 4; r2++) for (let c2 = 0; c2 < 6; c2++) k.box(ncx - 0.55 + c2 * 0.19, 0.6 + r2 * 0.24, ncz + 0.03, ncx - 0.4 + c2 * 0.19, 0.78 + r2 * 0.24, ncz + 0.05, tint(M.paper, (r2 + c2) % 3 ? '#d8d0b8' : '#c8d8e8'), { occlude: false });
+    k.at(0, () => { for (const sx of [ncx - 0.4, ncx + 0.4]) { k.cyl(sx, 0, ncz - 0.3, 0.2, 0.03, M.chrome, 10); k.cyl(sx, 0.03, ncz - 0.3, 0.03, 0.6, M.chrome, 6); k.cyl(sx, 0.63, ncz - 0.3, 0.18, 0.06, tint(M.vinylBrown, '#3a4a4a'), 12); } });
+    k.at(0, () => gurney(k, x0 + 0.5, (zWait + zHall1) / 2, Math.PI / 2));
+    k.cyl(x1 - 0.12, 0.9, zWait + 0.4, 0.08, 0.5, tint(M.paintRed, '#b02018'), 10);   // extinguisher
+    P.wallClock(k, ncx, 2.6, zHall1 - 0.05, 0, -1);
+    for (let q = 0; q < 4; q++) k.box(x0 + 1.4 + q * 0.4, 1.4 + (q % 2) * 0.1, zWait + 0.02, x0 + 1.7 + q * 0.4, 1.8 + (q % 2) * 0.1, zWait + 0.025, tint(M.paper, q % 2 ? '#f0e8d0' : '#e0e8f0'), { occlude: false });
+    k.box(x0 + 0.01, 0.95, zWait + 0.2, x0 + 0.06, 1.0, zHall1 - 0.2, STEEL, { occlude: false });   // a handrail down the wall
+  }
 }

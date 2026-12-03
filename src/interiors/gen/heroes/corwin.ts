@@ -10,6 +10,8 @@
  */
 import { M, tint, type Mat } from '../../kit/materials';
 import * as P from '../../kit/props';
+import * as DM from '../../kit/domestic';
+import * as DR from '../../kit/dress';
 import * as G from '../../kit/propsGap';
 import type { Kit } from '../../kit/Kit';
 import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } from '../common';
@@ -274,6 +276,7 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
       k.room(q.rc[0], q.rc[1], q.rc[2], q.rc[3], y0, y0 + H, { floor: tint(M.planksWorn, '#4a3424'), wall: r.pick([NICOTINE, tint(M.wallpaper, '#9a8460'), tint(M.plasterGreen, '#8a9070')]), ceiling: M.ceilingPlaster }, ops);
       if (atFacade) { k.portalRect(rcell, -1, q.rc[0] + win.s0, q.rc[1], q.rc[0] + win.s1, q.rc[1], win.y0, win.y1); k.box(q.rc[0] + win.s0, win.y0, q.rc[1] - 0.02, q.rc[0] + win.s1, win.y1, q.rc[1] - 0.01, M.glass, { glass: true, occlude: false }); }
       story!.dress(k, q.rc, y0, q.front ? (atFacade ? { x0: q.rc[0] + win.s0, x1: q.rc[0] + win.s1, sill: win.y0, wall: 'z0' } : undefined) : { x0: q.rc[2] - 2.0, x1: q.rc[2] - 1.0, sill: win.y0, wall: 'z1' });
+      sroDress(k, q.rc, y0, H, q.front ? (atFacade ? { x0: q.rc[0] + win.s0, x1: q.rc[0] + win.s1, top: win.y1, z: q.rc[1], nz: 1 } : undefined) : { x0: q.rc[2] - 2.0, x1: q.rc[2] - 1.0, top: win.y1, z: q.rc[3], nz: -1 }, q.front ? { z: q.rc[3], x: q.door } : { z: q.rc[1], x: q.door });
     }
     // the bathroom gets a porcelain ceiling fixture and a mirror sconce (white tile reads cold and bright, not murky)
     if (q === bath) { P.globeLight(k, (q.rc[0] + q.rc[2]) / 2, (q.rc[1] + q.rc[3]) / 2, y0 + H, 2.4); k.light(q.rc[0] + 0.5, y0 + 1.9, q.rc[1] + 0.25, [1, 0.92, 0.8], 0.9, 'bulb'); }
@@ -282,6 +285,37 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   }
   if (extra) { k.use(cell); extra(rooms, y0, cz0, cz1); }
   k.use(stairCell);
+}
+
+/** Art pass v2 (3 Dec): what every lived-in SRO room has on top of its story dressing, kept to the walls and the free
+ *  strip beside the bed so it never fights the story props: a picture rail, a shelf over the bed (canned goods, a jar of
+ *  coffee, paperbacks, an alarm clock), coat hooks with a coat, a curtain on a wire, a rag rug, a cardboard suitcase,
+ *  empties by the bed, a calendar. Skips anything within a metre of the door. */
+function sroDress(k: Kit, rc: [number, number, number, number], y0: number, H: number, win: { x0: number; x1: number; top: number; z: number; nz: number } | undefined, door: { x: number; z: number }) {
+  const [x0, z0, x1, z1] = rc, r = k.rng, D2 = (x: number, z: number) => Math.hypot(x - door.x, z - door.z) > 1.0;
+  DM.railRound(k, rc, y0 + 2.15, tint(M.woodDark, '#5a3a24'));
+  // the shelf on the x0 wall over the bed
+  const sz0 = z0 + 0.5, sz1 = Math.min(z1 - 0.8, sz0 + 0.9);
+  if (sz1 - sz0 > 0.5 && D2(x0, (sz0 + sz1) / 2)) {
+    k.box(x0, y0 + 1.6, sz0, x0 + 0.22, y0 + 1.625, sz1, tint(M.wood, '#7a5a3a'), { occlude: false });
+    for (const bz of [sz0 + 0.1, sz1 - 0.1]) k.box(x0, y0 + 1.45, bz - 0.01, x0 + 0.18, y0 + 1.6, bz + 0.01, tint(M.steel, '#3a3a36'), { occlude: false });
+    let z = sz0 + 0.06;
+    for (let q = 0; q < 3; q++, z += 0.1) k.cyl(x0 + 0.1, y0 + 1.625, z, 0.038, 0.11, tint(M.paintRed, r.pick(['#c83a2a', '#e8c040', '#3a6ac8', '#e8e0d0'])), 8);
+    k.cyl(x0 + 0.1, y0 + 1.625, z + 0.02, 0.05, 0.14, tint(M.glass, '#4a3020'), 10); z += 0.14;
+    for (let q = 0; q < 4 && z < sz1 - 0.12; q++, z += 0.035) k.box(x0 + 0.04, y0 + 1.625, z, x0 + 0.17, y0 + 1.8 + (q % 2) * 0.02, z + 0.03, tint(M.paper, r.pick(['#c84a2a', '#2a5a8a', '#e8d870', '#3a3a3a'])), { occlude: false });
+    if (z < sz1 - 0.1) { k.cyl(x0 + 0.1, y0 + 1.625, z + 0.06, 0.045, 0.08, tint(M.chrome, '#c8c0a8'), 10); }
+  }
+  // coat hooks on the x1 wall toward the window end, with a coat
+  { const hz = z0 + 0.5; if (D2(x1, hz) && hz + 0.5 < z1 - 1.3) { k.box(x1 - 0.025, y0 + 1.7, hz, x1, y0 + 1.78, hz + 0.6, tint(M.wood, '#7a5a3a'), { occlude: false }); for (let q = 0; q < 3; q++) k.tube([x1 - 0.02, y0 + 1.74, hz + 0.1 + q * 0.2], [x1 - 0.1, y0 + 1.76, hz + 0.1 + q * 0.2], 0.008, M.chrome, 4); DR.hangingCoat(k, x1 - 0.18, y0 + 1.75, hz + 0.3, Math.PI / 2); } }
+  // a curtain on a wire over the window
+  if (win) { const zc = win.z + win.nz * 0.06; k.tube([win.x0 - 0.15, win.top + 0.08, zc], [win.x1 + 0.15, win.top + 0.08, zc], 0.004, M.steel, 4); k.box(win.x0 - 0.15, win.top - 0.9, Math.min(zc, zc + win.nz * 0.02), win.x0 + 0.25, win.top + 0.06, Math.max(zc, zc + win.nz * 0.02), tint(M.paper, r.pick(['#d8c8a0', '#c8b8a8', '#a8b8a0'])), { occlude: false }); }
+  k.at(y0, () => {
+    k.box(x0 + 1.08, 0.004, z0 + 0.7, x0 + 1.7, 0.012, z0 + 1.7, tint(M.fabricRust, r.pick(['#8a5a4a', '#5a6a7a', '#7a6a4a'])), { occlude: false });   // rag rug
+    if (D2(x0 + 1.3, z0 + 0.4)) { k.bbox(x0 + 1.3, 0.22, z0 + 0.32, 0.3, 0.2, 0.09, 0, tint(M.paper, '#8a6a4a'), 0.015, { collide: 'cover' }); k.box(x0 + 1.22, 0.42, z0 + 0.3, x0 + 1.38, 0.45, z0 + 0.34, M.black, { occlude: false }); }   // cardboard suitcase
+    for (let q = 0; q < r.int(1, 4); q++) k.cyl(x0 + 1.1 + q * 0.08, 0, z0 + 2.2 + (q % 2) * 0.06, 0.035, 0.24, tint(M.glass, r.pick(['#3a6a3a', '#6a4a2a'])), 8);   // empties
+  });
+  DM.wallCalendar(k, x1 - 0.01, y0 + 1.5, Math.min(z1 - 1.4, z0 + 1.6), -1, 0, r.pick(['#c8783a', '#5a8ab8', '#8a5a9a']));
+  void H;
 }
 
 function bathroom(k: Kit, rc: [number, number, number, number], y0: number) {
