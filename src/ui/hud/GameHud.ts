@@ -69,7 +69,7 @@ export class GameHud {
   private pickupMarks!: PickupMarks;
   private ctx!: ContextPrompt;
   private bars = document.createElement('div');
-  private objT = 0; private starsKey = '';
+  private objT = 0; private starsKey = ''; private coolMax = 0;
   private hintKey = ''; private hintT = 0;
   private discoverHints = new Map<string, { notify?: 'silent' | 'toast'; mission?: string }>();
   private addQ: { name: string; cat: string; why?: string; how: string; mission?: string }[] = [];
@@ -316,9 +316,14 @@ export class GameHud {
     const n = heat.phase === 'none' ? 0 : heat.tier ?? (heat.phase === 'spotted' ? 1 : Math.min(5, 2 + Math.max(0, seeing - 1) + (heat.units.length > 3 ? 1 : 0)));
     const lost = heat.phase === 'lost' || heat.phase === 'searching' || heat.phase === 'cooling';
     const word = heat.tierName ?? (heat.phase === 'spotted' ? 'spotted' : lost ? 'searching' : n ? 'pursuit' : '');
-    const k = `${n}|${lost}|${word}`; if (k === this.starsKey) return; this.starsKey = k;
+    // the report going cold (gameplay coolingS): a small ring that empties beside the meter while they search
+    const cs = heat.coolingS ?? null;
+    if (cs !== null && cs > 0) { if (cs > this.coolMax) this.coolMax = cs; } else this.coolMax = 0;
+    const frac = cs && this.coolMax ? Math.max(0, Math.min(1, cs / this.coolMax)) : 0;
+    const k = `${n}|${lost}|${word}|${frac.toFixed(2)}`; if (k === this.starsKey) return; this.starsKey = k;
     const el = this.q('.u-stars');
-    el.innerHTML = n ? `<span class="mtr">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="height:${40 + i * 15}%"></i>`).join('')}</span><span class="wd">${esc(word)}</span>` : '';
+    const ring = frac > 0 ? `<svg class="cool" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/></svg>` : '';
+    el.innerHTML = n ? `${ring}<span class="mtr">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="height:${40 + i * 15}%"></i>`).join('')}</span><span class="wd">${esc(word)}</span>` : '';
     el.classList.toggle('lost', lost);
   }
 

@@ -289,6 +289,8 @@ export interface UiHost {
   touch?: TouchHost;
   /** gameplay g.nearestInteractable() (186dba71): the one thing the use key acts on now, with where it is (worldPos null
    *  for things about the player himself: Get out, Put down). The context prompt reads this first on every device. */
+  /** gameplay g.useHold() (186dba71): the use key held toward the alt verb, 0..1 (0.45 s); the prompt fills its keycap. */
+  useHold?(): { progress: number; main: string; alt: string | null } | null;
   interactable?(): { id: string; verb: string; label: string; kind: string; keyAction: 'use' | 'vehicle'; key?: string; alt: { verb: string; label: string } | null; worldPos: [number, number, number] | null } | null;
   /** Static map data. */
   readonly heroes: { name: string; x: number; z: number }[];

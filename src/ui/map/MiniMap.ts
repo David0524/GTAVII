@@ -264,6 +264,11 @@ export class MiniMap {
     if (heat.searchArea) {
       g.save(); g.setLineDash([5 * d, 5 * d]); g.strokeStyle = 'rgba(158,42,36,.75)'; g.lineWidth = 2.2 * d;
       g.beginPath(); g.arc(X(heat.searchArea.x), Z(heat.searchArea.z), heat.searchArea.r * s, 0, Math.PI * 2); g.stroke(); g.fillStyle = 'rgba(176,38,32,.24)'; g.fill(); g.restore();
+      // the ghost: where the radio last had him (gameplay searchView), a faded figure at the centre of the search
+      const gx = X(heat.searchArea.x), gz = Z(heat.searchArea.z);
+      g.save(); g.globalAlpha = 0.55; g.fillStyle = '#f2f2f2'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1 * d;
+      g.beginPath(); g.arc(gx, gz - 4 * d, 2.6 * d, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(gx - 3.4 * d, gz + 4.5 * d); g.lineTo(gx, gz - 1 * d); g.lineTo(gx + 3.4 * d, gz + 4.5 * d); g.closePath(); g.fill(); g.stroke(); g.restore();
     }
     for (const c of heat.cones) {
       const x = X(c.x), z = Z(c.z), r = c.r * s, a = c.dir;

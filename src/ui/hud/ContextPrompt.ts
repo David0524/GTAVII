@@ -63,6 +63,10 @@ export class ContextPrompt {
     this.el.classList.toggle('touch', touch);
     if (anchored) this.el.style.transform = `translate(${p!.x.toFixed(1)}px, ${p!.y.toFixed(1)}px)`;
     else this.el.style.transform = '';
+    // holding toward the alt verb: the alt line's keycap fills clockwise (gameplay useHold, 0.45 s)
+    const hp = h.useHold?.()?.progress ?? 0;
+    this.el.style.setProperty('--hold', String(Math.max(0, Math.min(1, hp))));
+    this.el.classList.toggle('holding', hp > 0.02);
     if (!this.el.classList.contains('on')) this.el.classList.add('on');
   }
 }

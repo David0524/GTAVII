@@ -88,3 +88,6 @@ body.touch .t74-clock { right: calc(70px + var(--safe-r)); }
 .tc-btn.hold-exit::before { content: 'Hold'; position: absolute; bottom: 14%; left: 0; right: 0; text-align: center; pointer-events: none; font: 700 8px/1 var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: rgba(242,237,227,.62); }
 .tc-btn.hold-exit.holding::after { animation-duration: .4s; }
 .tc-btn.lit { background: rgba(232,163,23,.28); box-shadow: inset 0 0 0 1.5px var(--taxi); }
+/* the lock-on candidate: one small white chevron over the head (the HUD's marker language), not a ring per person */
+.tc-mark.cand { box-shadow: none; border-radius: 0; width: 12px; height: 10px; left: -6px; top: -26px; background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 0 1px #000); }
+.tc-btn small.alt, .tc-btn.jam b small, .tc-btn.hold-exit::before { letter-spacing: 0 !important; text-transform: none !important; font-family: var(--f-ui) !important; font-size: 9.5px !important; }

@@ -13,6 +13,7 @@ const SHOTS: Shot[] = [
   { name: 'audit_caption_lead', q: 'screen=hud&discover=some&waypoint=0', wait: 1200,
     act: async (p) => { await p.evaluate(say('Teddy', 'I used to make a lot of things in an afternoon, Carl.')); } },
   { name: 'audit_prompt', q: 'screen=hud&discover=some&pickup=1&touchmode=combat&waypoint=0', wait: 4200 },
+  { name: 'audit_search', q: 'screen=hud&discover=some&heat=searching&waypoint=0', wait: 1500, act: async (p) => { await p.evaluate("window.__UI.host.emit('teach', { verb: 'heat' })"); } },
   { name: 'audit_hud', q: 'screen=hud&discover=some&heat=pursuit&hint=1', wait: 1500 },
 ];
 await capture(SHOTS.map((s) => ({ ...s, sizes: SIZES })));

@@ -149,6 +149,9 @@ export class MockHost implements UiHost {
       units: [{ x: x + 70, z: z - 60, kind: 'car', seeing: this.heatPhase === 'pursuit' }, { x: x - 110, z: z + 30, kind: 'foot', seeing: false }],
       searchArea: this.heatPhase === 'searching' || this.heatPhase === 'lost' ? { x: x + 20, z: z - 30, r: 140, age: 30 } : undefined,
       description: 'Male, Hispanic, thirties, tan sport coat, on foot heading uptown on Broadway',
+      // gameplay searchView (fb6acc88) as the engine maps it: tier 0-5 in words, and the report going cold while they search
+      tier: this.heatPhase === 'spotted' ? 1 : 2, tierName: this.heatPhase === 'spotted' ? 'the beat cop' : 'radio cars',
+      coolingS: this.heatPhase === 'searching' || this.heatPhase === 'lost' || this.heatPhase === 'cooling' ? 26 - (performance.now() / 1000) % 20 : null,
     };
   }
   objective() { return this.obj; }
