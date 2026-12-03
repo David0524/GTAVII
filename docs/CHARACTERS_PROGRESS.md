@@ -1906,3 +1906,29 @@ delphine:act3    mh_delphine_suit
   - White card hair (Odessa, Nick) still reads as sheets.
   - Anna's headscarf reads as a beanie.
   - Oversight's list, in order: Nick's card hair, Teddy's lip smear, a backlit SSS check, irises, dark skin reading flat in warm interiors, Odessa's hair, drape on women's garments, outfit variety, the floating ambient ped.
+
+### Oversight's close-up list: Nick's card hair, Teddy's lip, eyes, backlit SSS, dark skin (2026-12-03) — shot 78
+- **Teddy's red smear under the lower lip** came from the skin lighting, not the texture (`?noskinlight=1` removed it). Isolated with toggles:
+  - The red channel shaded with 70% of the geometric normal. In the head's low-poly lip crease that normal faces the light while the detail normal is in shadow, so the crease glowed red. Now 10% (green 5%); the screen-space SSS does the softening properly when it runs.
+  - The curvature wrap was cut to about a third (0.12/0.04/0.015, curvature squared). It cast orange over the whole face.
+  - Transmission is weighted by curvature (thin parts only) instead of the same everywhere.
+- **Nick's eyes:** Rocketbox heads share a UV template with the eyeball as its own island (`heads/eyeUV.ts`, a disc round uv 0.266, 0.082).
+  - The skin tint and skin lighting reached it, turning his sclera yellow and his irises "jaundiced".
+  - The island now skips the tint and the skin terms, the sclera is desaturated to off-white, and a yellow-green iris is shifted to hazel-brown at its own luminance. Brown and blue irises are left alone.
+  - This works in both the head material and the lead hair draw that carries the face.
+- **Light card hair (Nick, Odessa):**
+  - 2.5x the cards at 0.6x the width for light hair (slicked styles keep their broad ribbons: narrowing opened gaps);
+  - longer, thinner tips;
+  - the solid root shell under the cards is drawn as hair in its own shadow (×0.55, specular ×0.2, full self-shadow). Before, it was a light-grey glossy surface that read as a helmet; found with `?subdbg=1`.
+  - The painted scalp is matte and darker.
+  - Honest result: depth and a salt-and-pepper read instead of a flat cap, but from the side it is still card geometry. Strands (or many more, finer cards) are the real fix.
+- **Backlit check** (`?backlit=1`: warm key behind and to the side, weak front fill). It exposed:
+  - our body skin transmitting at 1.2 everywhere: the neck and chest glowed orange through their facets. Now 0.12;
+  - black coily hair glowing as a beige cap: the TT lobe now fades with longitudinal roughness (coily scatters incoherently) and with albedo.
+  - The ears show a modest red rim. The SSS difference is visible but subtle at this distance.
+- **Dark skin:** Delphine's sheet tone (#5a3825, about 0.055 linear luminance) is a realistic albedo, so the flat read was the specular, not the colour.
+  - The skin lobes are lifted up to 1.6x for dark albedo (`?darkspec0=1` for the A/B). Forehead, nose and cheekbones now carry the form.
+  - Not yet checked under UI's warm interior (lobby) light; that needs their scene.
+- **vs GTA V/VI/RDR2:**
+  - eyes: they use dedicated eye shaders (wet cornea, refraction); ours is a texture island with a low roughness;
+  - skin: RDR2/VI dark-skin faces hold form through tuned specular/sheen and SSS. This brings ours closer, but it isn't validated in their lighting rigs.

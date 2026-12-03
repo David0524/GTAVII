@@ -20,6 +20,7 @@ import { Rng } from '../util/rng';
 type V3 = [number, number, number];
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+const LIGHT_CARDS = !(typeof location !== 'undefined' && location.search.includes('oldcards'));
 
 /** Styles drawn with cards (the rest stay shells: afros, curls, cornrows, buzz, bald). */
 export const CARD_STYLES = new Set<HairStyle>(['short', 'sidePart', 'slick', 'combOver', 'pompadour', 'shag', 'earLength', 'feathered', 'longStraight', 'bob', 'ponytail', 'braid', 'updo', 'flip']);
@@ -262,8 +263,12 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
   const thinCrown = app.hair.thinning > 0.6 && style !== 'combOver';
   // narrower, more numerous cards (each carries ~35 textured strands): wide cards read as flat
   // ribbons; the same coverage from 0.62x width and 1.6x count breaks the mass into clumps
-  const count = Math.round(st.count * 1.6 * (lod === 0 ? 1 : 0.55) * (style === 'combOver' ? 1 : 1 - app.hair.thinning * 0.35));
-  const width = st.width * 0.62 * (lod === 0 ? 1 : 1.4);
+  // light hair (white, grey, blond) shows its card structure: no dark gaps hide the sheets, and every card edge
+  // catches light. 2.5x the cards at 0.6x the width for the same coverage (Nick, Odessa: "stacked paper")
+  const hc0 = lin(app.hair.color), lum0 = 0.3 * hc0[0] + 0.6 * hc0[1] + 0.1 * hc0[2];
+  const light = LIGHT_CARDS ? sm(0.12, 0.35, lum0 + (0.45 - lum0) * app.hair.grey) : 0;
+  const count = Math.round(st.count * 1.6 * (lod === 0 ? 1 : 0.55) * (style === 'combOver' ? 1 : 1 - app.hair.thinning * 0.35) * (1 + 1.5 * light));
+  const width = st.width * 0.62 * (lod === 0 ? 1 : 1.4) * (1 - (style === 'slick' ? 0 : 0.4) * light); // slicked hair is broad combed ribbons: narrowing opened gaps
   const segLen = lod === 0 ? 0.015 : 0.026;
   const col = lin(app.hair.color);
   const tip = col.map((x) => Math.min(1, x * 1.2 + 0.015)) as V3;

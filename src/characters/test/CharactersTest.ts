@@ -37,9 +37,17 @@ export async function runCharactersTest() {
   const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 400);
   // late-afternoon light: warm key, cool sky fill, back rim
   if (scene !== 'street') { // the street scene uses the engine's atmosphere
+  if (qp.has('backlit')) {
+    // backlit check (ears, nostrils, the rim of a cheek: where skin transmission and SSS show): a strong warm key from
+    // behind and to the side, a weak cool fill from the front
+    world.add(new THREE.HemisphereLight(0xb0bcd0, 0x30281f, 0.45));
+    const key = new THREE.DirectionalLight(0xffdcb0, 4.0); key.position.set(-3, 2.2, -6); world.add(key);
+    const fill = new THREE.DirectionalLight(0xc8d4ff, 0.35); fill.position.set(3, 2, 6); world.add(fill);
+  } else {
   world.add(new THREE.HemisphereLight(0xc8d2e6, 0x4a3c30, 1.25));
   const sun = new THREE.DirectionalLight(0xffe8cc, 2.6); sun.position.set(4, 7, 6); world.add(sun);
   const rim = new THREE.DirectionalLight(0xc0d0ff, 1.0); rim.position.set(-5, 3, -6); world.add(rim);
+  }
   }
   const quality = (qp.get('quality') ?? 'high') as 'low' | 'high';
   const tF = performance.now();

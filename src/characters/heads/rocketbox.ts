@@ -15,6 +15,7 @@ import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
 import { hairMaterial, hairStrands } from '../render/materials';
 import { strandTangents } from '../render/meshes';
+import { eyeIsland, eyeColour } from './eyeUV';
 import { JOINT_INDEX as JI } from '../rig';
 import type { Appearance } from '../body/appearance';
 
@@ -355,6 +356,11 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   return m;
 }
 
+/**
+ * The eyes' texture regions (Rocketbox heads paint the eyes into the face texture on a handful of vertices: the eye
+ * landmark's vertex, then the lid ring ~16 mm out): [u, v, radius] per eye, the radius 0.72 of the way to the ring.
+ * The skin tint and skin lighting stay off them (the tint turned Nick's sclera yellow and his irises jaundiced).
+ */
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
 function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [number, number, number] | null) {
   const m = new SkinNodeMaterial({ side: THREE.DoubleSide, roughness: 0.5 });
@@ -375,7 +381,9 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   const neckU = uniform(bodyLin ? new THREE.Vector3(bodyLin[0], bodyLin[1], bodyLin[2]) : new THREE.Vector3());
   const fadeW = attribute('hfade', 'float').mul(bodyLin ? 1 : 0);
   // keep the texture's fine detail (luminance ratio) while the colour moves to the body tone
-  const skinC = tc.rgb.mul(tintU);
+  const eyeW = packed ? float(0) : eyeIsland(uv());
+  const EYEDBG = typeof location !== 'undefined' && location.search.includes('eyedbg');
+  const skinC = mix(tc.rgb.mul(tintU), EYEDBG ? vec3(1, 0, 1) : eyeColour(tc.rgb, uv()), eyeW);
   const neckV = neckU;
   const neckC = neckV.mul(dot(skinC, vec3(0.3, 0.6, 0.1)).div(dot(neckV, vec3(0.3, 0.6, 0.1)).add(1e-4)).clamp(0.6, 1.4));
   // at the seam itself the body colour wins outright (luminance too), so the edge disappears
@@ -390,16 +398,16 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   const strands = texture(hairStrands(), uv().mul(vec2(70, 9))).r;
   const hairC = tc.rgb.mul(tintU).mul(mix(float(0.78), float(1.12), strands));
   m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(cavity), hairC, hairM), seamC, fadeW));
-  m.skinWeightNode = isCard.select(float(0), packed ? to.b : float(1).sub(hairM));
+  m.skinWeightNode = isCard.select(float(0), packed ? to.b : float(1).sub(hairM).mul(float(1).sub(eyeW)));
   m.opacityNode = isCard.select(h.opacity ? to.a : float(1), float(1));
   m.alphaTest = 0.4;
   m.alphaToCoverage = true;
   m.normalNode = isCard.select(normalView, normalMap(tn));
-  m.roughnessNode = isCard.select(float(0.65), packed ? to.r : mix(float(0.5), float(0.8), hairM));
+  m.roughnessNode = isCard.select(float(0.65), packed ? to.r : mix(mix(float(0.5), float(0.8), hairM), float(0.12), eyeW));
   // warm transmission through ears and nose, like our own skin shader; none on the cards
   // scaled by the skin's own colour, so darker skin doesn't glow orange
   m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(vec3(1.1, 0.45, 0.3)));
-  m.thicknessScaleNode = isCard.select(float(0), float(0.5).mul(float(1).sub(hairM)));
+  m.thicknessScaleNode = isCard.select(float(0), float(0.5).mul(float(1).sub(hairM)).mul(float(1).sub(eyeW)));
   m.thicknessPowerNode = float(3); m.thicknessDistortionNode = float(0.15);
   return m;
 }
@@ -519,7 +527,7 @@ export function headWithHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, 
   geo.computeBoundingSphere();
   tmp.geometry.dispose();
   const bt = o.bodyTone ? hexRGB(o.bodyTone).map(toLin) as [number, number, number] : null;
-  const m = new THREE.SkinnedMesh(geo, hairMaterial({ color: h.color, normal: h.normal, tint: o.tint ?? [1, 1, 1], bodyLin: bt, pomade: (o.hairTight ?? 0) > 0 }));
+  const m = new THREE.SkinnedMesh(geo, hairMaterial({ color: h.color, normal: h.normal, tint: o.tint ?? [1, 1, 1], bodyLin: bt, pomade: (o.hairTight ?? 0) > 0, eyes: !(h.meta as { packed?: boolean }).packed }));
   m.bind(skeleton, bindMatrix);
   m.frustumCulled = false; m.castShadow = true;
   return m;
