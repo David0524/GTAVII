@@ -20,10 +20,13 @@ import { Rng } from '../util/rng';
 type V3 = [number, number, number];
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+/** strand LOD at lod 0 (?nostrands: textured cards, for comparison) */
+const STRANDS = !(typeof location !== 'undefined' && location.search.includes('nostrands'));
+const SDENS = typeof location !== 'undefined' && location.search.includes('sdens=') ? +new URLSearchParams(location.search).get('sdens')! : 2.5;
 const LIGHT_CARDS = !(typeof location !== 'undefined' && location.search.includes('oldcards'));
 
 /** Styles drawn with cards (the rest stay shells: afros, curls, cornrows, buzz, bald). */
-export const CARD_STYLES = new Set<HairStyle>(['short', 'sidePart', 'slick', 'combOver', 'pompadour', 'shag', 'earLength', 'feathered', 'longStraight', 'bob', 'ponytail', 'braid', 'updo', 'flip']);
+export const CARD_STYLES = new Set<HairStyle>(['short', 'sidePart', 'slick', 'combOver', 'pompadour', 'shag', 'earLength', 'feathered', 'longStraight', 'bob', 'ponytail', 'braid', 'updo', 'flip', 'setCurls']);
 
 export interface HeadMap {
   c: V3;
@@ -121,6 +124,8 @@ interface CardStyle {
   width: number;
   /** Lateral wave amplitude (m) and wavelength (m) for wavy textures. */
   wave: number;
+  /** Wavelength range (m) of the wave; default 3–6 cm. Set curls are tight (1.2–2 cm). */
+  waveL?: [number, number];
   count: number;
 }
 
@@ -220,6 +225,14 @@ function styleFor(style: HairStyle, ff: FaceFrame, app: Appearance, neckY: numbe
       len: [0.12, 0.28], cut: (az) => (app.hair.parting === 0 && Math.abs(az) < 0.55 ? ff.browY + 0.004 : chinY - 0.005),
       vol: () => 0.014 * V, lift: (t) => (t < 0.8 ? 0.6 + 0.4 * Math.sin(Math.PI * t / 0.8) : 0.6 * (1 - (t - 0.8) / 0.2) + 0.1), count: 460, wave: 0.001,
     };
+    // 1970s roller set: lifted and combed back off the face over a teased crown, falling into tight curls
+    // around the ears and jaw (was a shell stack: a blotchy matte helmet at 85 mm, board 83 before)
+    case 'setCurls': return {
+      ...base, fringe: 0.035,
+      flow: (p, root) => (root[2] > 0.2 * r && root[1] > 0 ? combed(p) : falling(p, 0.5)),
+      len: [0.08, 0.14 * Math.max(0.8, L)], cut: () => mouthY + 0.008, vol: (root) => (0.018 + 0.014 * sm(-0.2 * r, 0.7 * r, root[1])) * V,
+      lift: (t) => 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.1)), count: 480, wave: 0.0045, waveL: [0.012, 0.02],
+    };
     case 'flip': return {
       ...base, fringe: 0.03, flow: (p) => falling(p, 0.45),
       len: [0.16, 0.32], cut: () => neckY - 0.02, vol: () => 0.016 * V, lift: (t) => (t < 0.75 ? 0.6 + 0.3 * Math.sin(Math.PI * t / 0.75) : 0.6 + 2.4 * ((t - 0.75) / 0.25) ** 2), count: 460,
@@ -282,6 +295,47 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
   const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
   const norm = (v: V3): V3 => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  // ---- strand LOD (lod 0: close-ups): each card's path carries a clump of thin strand ribbons ----
+  // At 85 mm a textured card reads as a flat sheet (its edges, its one plane). Here the card is only
+  // a guide: ~1 strand per 0.6 mm of its width, spread across it and in depth, converging toward the
+  // tip (a clump), each with its own length, frizz and ribbon orientation (random about the strand
+  // axis, so no viewing angle sees the whole clump edge-on). uv.x = strand id + across, m1.w = 3.
+  let strandId = 0;
+  const strands = (path: { p: V3; n: V3; tg: V3; bt: V3; w: number; wv: number; tt: number }[], ci: number) => {
+    if (path.length < 2) return;
+    const w0 = path[0].w;
+    const K = Math.max(4, Math.round((w0 / 0.0006) * (style === 'slick' ? 0.8 : 1) * SDENS));
+    const sw0 = 0.00055 * (1 + 0.6 * light); // white hair: a little wider (alpha carries the softness)
+    const tight = style === 'slick' ? 0.25 : 0.5 + 0.3 * rng.next(); // how much the clump narrows at the tip
+    for (let k = 0; k < K; k++) {
+      const ax = rng.range(-0.5, 0.5), dz = rng.range(-0.5, 0.5) * w0 * 0.45;
+      const lenF = 1 - Math.pow(rng.next(), 2.5) * 0.45, rot = rng.range(0, Math.PI);
+      const fA = rng.range(0, 0.0012) * (1 - 0.7 * (style === 'slick' ? 1 : 0)), fPh = rng.range(0, 6.28), fL = rng.range(0.015, 0.035);
+      const cr = Math.cos(rot), sr = Math.sin(rot);
+      const last = Math.max(1, Math.round((path.length - 1) * lenF));
+      const id = strandId++;
+      let prev: number[] | null = null;
+      for (let i = 0; i <= last; i++) {
+        const q = path[i], tt = q.tt;
+        const conv = 1 - tight * sm(0.2, 1, tt);
+        const fr = fA * sm(0, 0.4, tt) * Math.sin(fPh + (tt * 0.1) / fL * 6.28);
+        const across = ax * q.w * conv + q.wv, depth = dz * conv + fr;
+        const c0: V3 = [q.p[0] + q.bt[0] * across + q.n[0] * depth, q.p[1] + q.bt[1] * across + q.n[1] * depth, q.p[2] + q.bt[2] * across + q.n[2] * depth];
+        // ribbon direction: rotated about the strand axis
+        const rd: V3 = norm([q.bt[0] * cr + q.n[0] * sr, q.bt[1] * cr + q.n[1] * sr, q.bt[2] * cr + q.n[2] * sr]);
+        const ws = sw0 * (1 - 0.65 * (i / last));
+        const row: number[] = [];
+        for (const side of [-0.5, 0.5]) {
+          const v: V3 = [c0[0] + rd[0] * ws * side, c0[1] + rd[1] * ws * side, c0[2] + rd[2] * ws * side];
+          skin(v[1], sj, sw);
+          row.push(mb.vertex(v, q.n, sj, sw, { cA: col, cB: tip, m0: [Math.min(1, Math.max(0, 0.5 + dz / (w0 * 0.45))), 1, (i / last) * lenF, app.hair.texture], m1: [KIND.hair, 4, grey, 3] }, [id + side + 0.5, (i / last) * lenF]));
+        }
+        if (prev) { mb.tri(prev[0], row[0], row[1]); mb.tri(prev[0], row[1], prev[1]); }
+        prev = row;
+      }
+    }
+    void ci;
+  };
   // ---- roots: stratified directions over the scalp inside the hairline -----------------------
   const roots: V3[] = [];
   let tries = 0;
@@ -306,7 +360,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
     const vol = st.vol(rootRel);
     const az0 = Math.atan2(d0[0], d0[2]);
     const cutY = st.cut(az0) - rng.range(0, 0.012);
-    const wavePh = rng.range(0, Math.PI * 2), waveL = rng.range(0.03, 0.06);
+    const wavePh = rng.range(0, Math.PI * 2), waveL = rng.range(...(st.waveL ?? [0.03, 0.06]));
     // integrate the flow on the head-map surface
     const pts: { p: V3; n: V3; t: number }[] = [];
     let d = d0, s = 0;
@@ -348,6 +402,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
     // each card twisted about its strand axis (±~30°, more toward the tip) and lifted by its raised
     // edge: cards lying tangent to the scalp read as flat layered sheets on the crown
     const twist = (rng.next() - 0.5) * (style === 'slick' ? 0.12 : 1.05); // slicked hair lies flat
+    const path: { p: V3; n: V3; tg: V3; bt: V3; w: number; wv: number; tt: number }[] = [];
     for (let i = 0; i <= nseg; i++) {
       const f = (i / nseg) * total, i0 = Math.min(total - 1, Math.floor(f)), u = f - i0;
       const p: V3 = [0, 1, 2].map((k) => pts[i0].p[k] + (pts[i0 + 1].p[k] - pts[i0].p[k]) * u) as V3;
@@ -363,6 +418,8 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
       const tw = twist * (0.6 + 0.4 * tt), ct = Math.cos(tw), stw = Math.sin(tw);
       const bt: V3 = [bn[0] * ct + n[0] * stw, bn[1] * ct + n[1] * stw, bn[2] * ct + n[2] * stw];
       const lift = Math.abs(stw) * w * 0.5;
+      path.push({ p: [p[0] + n[0] * lift, p[1] + n[1] * lift, p[2] + n[2] * lift], n, tg, bt, w, wv, tt });
+      if (STRANDS && lod === 0) continue;
       for (const side of [-0.5, 0.5]) {
         const q: V3 = [p[0] + bt[0] * (w * side + wv) + n[0] * lift, p[1] + bt[1] * (w * side + wv) + n[1] * lift, p[2] + bt[2] * (w * side + wv) + n[2] * lift];
         skin(q[1], sj, sw);
@@ -372,6 +429,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
       }
       rows.push(row);
     }
+    if (STRANDS && lod === 0) { strands(path, ci); continue; }
     for (let i = 0; i + 1 < rows.length; i++) { mb.tri(rows[i][0], rows[i + 1][0], rows[i + 1][1]); mb.tri(rows[i][0], rows[i + 1][1], rows[i][1]); }
   }
   // ---- ponytail / braid / bun --------------------------------------------------------------

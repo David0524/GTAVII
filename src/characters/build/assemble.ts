@@ -111,7 +111,8 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     } else {
       const red = app.skin.redness * (F.part[k] === PART.head ? 1 : 0.5);
       const sc = Math.min(1, Math.max(0, scalp(k) / 0.012)) * (1 - app.hair.thinning * 0.6);
-      const tone = sc > 0 ? skinBase.map((c, i) => c + (hairLin[i] * 0.7 - c) * sc * 0.85) as [number, number, number] : skinBase;
+      // toward the hair's colour, but never lighter than the skin: white hair over dark skin painted a pale patch at the temples (Odessa)
+      const tone = sc > 0 ? skinBase.map((c, i) => c + (Math.min(hairLin[i] * 0.7, c * 1.05) - c) * sc * 0.85) as [number, number, number] : skinBase;
       m = { cA: tone, cB: [red, app.skin.freckles, app.skin.ageSpots], m0: [masks[0], masks[1], masks[2] * stubble, masks[5]], m1: [KIND.skin, app.skin.melanin, age01, app.skin.sheen] };
     }
     const isSkin = m.m1[0] === KIND.skin || m.m1[0] === KIND.hosiery;

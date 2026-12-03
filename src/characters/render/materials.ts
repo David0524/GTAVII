@@ -324,7 +324,11 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   const st = tex2D(hairStrands(), uvT);
   const mip = max(float(0), log2(max(fwidth(uvT.x), fwidth(uvT.y)).mul(512)));
   const aRaw = st.a.mul(mip.mul(0.3).add(1));
-  const strand = st.r;
+  // strand LOD (hairCards.ts strands, m1.w = 3): one ribbon is one strand: a soft round profile across, a
+  // tapering, thinning tip; tone per strand instead of the card texture
+  const isStr = m1.w.greaterThan(2.5);
+  const sHash = fract(sin(seed.mul(78.233).add(1.3)).mul(43758.5453));
+  const strand = isStr.select(sHash.mul(0.7).add(0.15), st.r);
   // tips fade over the last fifth of the card (staggered card ends stair-stepped)
   // light hair: longer, thinner tips (a hard card end catches light on white hair: the "paper" read)
   const lumA = dot(cA, vec3(0.3, 0.6, 0.1)), lightK = OLD_HAIR ? float(0) : smoothstep(0.12, 0.35, lumA.add(float(0.45).sub(lumA).mul(m1.z)));
@@ -333,15 +337,18 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   // grey strands: per strand on cards, fine salt-and-pepper on shells (independent of the shell's clump size)
   const greyShell = mix(step(0.5, mx_noise_float(vec3(uvA.mul(900), 3)).add(0.5)), float(0.5), smoothstep(0.35, 1.0, length(fwidth(uvA)).mul(900)));
   const greyCard = mix(step(0.5, mx_noise_float(vec3(cu.mul(11).add(seed.mul(5.3)), seed, 7)).add(0.5)), float(0.5), smoothstep(0.7, 1.8, footK));
-  const grey = m1.z.mul(sub.equal(4).select(greyCard, greyShell));
-  m.opacityNode = sub.equal(4).select(cardAlpha, alpha());
+  const greyStr = step(float(1).sub(m1.z), fract(sHash.mul(17.31)));
+  const grey = m1.z.mul(sub.equal(4).select(isStr.select(greyStr.div(max(m1.z, 1e-3)), greyCard), greyShell)).clamp(0, 1);
+  const across = abs(cu.mul(2).sub(1));
+  const strAlpha = smoothstep(1.0, 0.25, across).mul(smoothstep(1.0, 0.7, cv)).mul(0.6).add(smoothstep(0.85, 0.6, across).mul(0.5)).clamp(0, 1).mul(smoothstep(1.0, 0.82, cv).mul(0.6).add(0.4));
+  m.opacityNode = sub.equal(4).select(isStr.select(strAlpha, cardAlpha), alpha());
   m.alphaTest = 0.3;
   m.alphaToCoverage = true;
 
   // inner layers darker (self-shadowing), tips lighter; grey strands mixed in by age
   const shellCol = mix(cA.mul(m1.w.greaterThan(1.5).select(float(0.82), float(0.55))), cB, h.mul(0.8).add(0.1)).mul(mix(0.8, 1.15, n));
   // cards: darker near the root and on inner layers, strand-to-strand variation, lighter tips
-  const cardCol = mix(cA.mul(0.62), cB, cv.mul(0.55).add(h.mul(0.25))).mul(mix(0.62, 1.25, strand)).mul(st.g.mul(0.35).add(0.65));
+  const cardCol = mix(cA.mul(0.62), cB, cv.mul(0.55).add(h.mul(0.25))).mul(mix(0.62, 1.25, strand)).mul(isStr.select(float(1), st.g.mul(0.35).add(0.65)));
   // per-card tone (±12%) and per-strand value for grey/white strands: one flat grey made light hair read as sheets
   const cardVar = OLD_HAIR ? float(1) : sub.equal(4).select(fract(sin(seed.mul(12.9898)).mul(43758.5453)).mul(0.24).add(0.88), float(1));
   const greyCol = OLD_HAIR ? vec3(0.72, 0.7, 0.67) : vec3(0.72, 0.7, 0.67).mul(sub.equal(4).select(mix(0.62, 1.12, strand).mul(st.g.mul(0.3).add(0.7)), mix(0.8, 1.1, n)));
@@ -351,6 +358,7 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   // white card hair (Nick, Odessa)
   const rootShell = OLD_HAIR ? float(0) : sub.equal(0).and(h.lessThan(0.02)).select(float(1), float(0));
   m.colorNode = (m.colorNode as any).mul(rootShell.mul(-0.45).add(1));
+  if (!rb && typeof location !== 'undefined' && location.search.includes('subdbg')) m.colorNode = sub.equal(4).select(isStr.select(vec3(0.1, 0.8, 0.1), vec3(0.1, 0.3, 0.9)), sub.equal(0).and(h.lessThan(0.02)).select(vec3(0.9, 0.1, 0.1), vec3(0.9, 0.5, 0.1)));
   // Marschner-lite inputs (render/hairLighting.ts). Strand direction: on cards, dP/dv from screen derivatives
   // (the inverse uv Jacobian: v runs root → tip); on shells, the combed-down direction on the volume surface.
   {
@@ -370,8 +378,11 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     m.hairDepthNode = sub.equal(4).select(float(1).sub(h).mul(float(1).sub(uvA.y.mul(0.45))).mul(0.85), float(1).sub(h).mul(0.9)).max(rootShell);
     m.hairDensityNode = sub.equal(4).select(float(1), density.clamp(0.3, 1.2));
     // coily hair: the highlight spreads into a soft sheen (many fibre directions under a pixel)
-    m.hairRoughnessNode = mix(float(rb?.pomade ? 0.24 : 0.34), float(0.78), smoothstep(0.4, 0.9, texture));
-    m.hairSpecularNode = float(rb?.pomade ? 1.7 : 1).mul(mix(float(1), float(0.55), smoothstep(0.4, 0.9, texture))).mul(rootShell.mul(-0.8).add(1));
+    // grey and white hair: a broader, weaker highlight. Unpigmented fibres scatter more inside; a sharp strong R lobe on
+    // light hair read as silver plastic (board 82: Nick, Odessa, Mayhew). Off-white, not chrome.
+    const lightHair = OLD_HAIR ? float(0) : max(lightK, m1.z.mul(0.8));
+    m.hairRoughnessNode = mix(float(rb?.pomade ? 0.24 : 0.34), float(0.78), smoothstep(0.4, 0.9, texture)).add(lightHair.mul(0.1));
+    m.hairSpecularNode = float(rb?.pomade ? 1.7 : 1).mul(mix(float(1), float(0.55), smoothstep(0.4, 0.9, texture))).mul(rootShell.mul(-0.8).add(1)).mul(mix(float(1), float(0.5), lightHair));
     m.hairWeightNode = sub.equal(5).select(float(0), float(1));
   }
   if (rb) {

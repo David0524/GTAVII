@@ -1990,3 +1990,27 @@ Board 80 showed Mi-sook, Carmen and Marjorie with black, hollow eye sockets and 
   - Odessa (African, 67) and Marjorie (very pale, #eed4c2) still use our generated head, because the pool has no African women and no head that pale. Mi-sook's generated head also still reads flat and mask-like next to the Rocketbox faces; a better generated head is the real fix.
   - Odessa's dress is pale and sheer, and goes into the variety item.
 - **vs GTA V/RDR2:** both games use hand-sculpted or scanned heads for every named character. We match that for Carmen and Inez (Rocketbox). The generated heads are crowd quality, not cutscene quality.
+
+### Hair at 85 mm: strand LOD (2026-12-03) — shot 83
+Request: Nick, Odessa, Mayhew, Carmen and Marjorie at 85 mm (`zoom=p85`, a 16° vertical field of view at 1.35 m; `&q=1` gives a 3/4 view). The strand-atlas texture with alpha-to-coverage and the Marschner-lite R/TT/TRT lobes already existed. At 85 mm the cards still read as cards: flat translucent shards, white hair like silver plastic, and Marjorie's set curls as a blotchy matte helmet.
+- **Strand LOD at LOD 0** (`build/hairCards.ts` strands; `?nostrands` for comparison):
+  - Each card's flow path now guides a clump of strand ribbons instead of one textured quad. There are about 2.5 strands per 0.6 mm of card width (`?sdens=` to tune; at 5 the hair turned to mush).
+  - Strands spread across the card and in depth, and converge toward the tip (a clump).
+  - Each strand has its own length (up to −45%), frizz, and ribbon orientation about its axis. No viewing angle sees a whole clump edge-on.
+  - Shading: a soft round profile across each ribbon, a tapering tip, tone per strand, and grey decided per strand (salt-and-pepper from the grey fraction).
+- **No root shell under strands** (`?keepshell` brings it back): the single root shell sat on MakeHuman's hair helper, centimetres off the scalp and hanging below the ear. Under fine strands it was the translucent "sheet" on Odessa and Mayhew. The skin's scalp tint now shows between strands, which is right for thin grey hair (Mayhew's comb-over).
+- **Scalp tint never lightens the skin:** white hair over dark skin had painted a pale patch at Odessa's temples.
+- **Grey and white hair:** specular ×0.5 and roughness +0.1, scaled by lightness and grey. Unpigmented fibres give a broad, weak highlight: off-white, not chrome.
+- **Set curls move onto cards and strands:** a 1970s roller set, lifted and combed back from the face over a teased crown, falling in tight waves (1.2–2 cm wavelength) to the jaw. Crowd shells for set curls use the round curl-clump noise instead of straight-strand noise.
+- **Cost:** LOD 0 only (close-ups and cutscenes). Crowds keep cards plus shells.
+- **Still open:**
+  - Curls are lateral waves, not 3D helices.
+  - Marjorie's set reads frizzier than a fresh salon set.
+  - Odessa's updo is sparse; a pressed, curled 1974 style would suit her better.
+  - No hair-on-hair shadowing beyond the depth term.
+  - Strands thinner than a pixel rely on MSAA; at far LOD the cards take over.
+- **vs GTA V/RDR2/VI:**
+  - GTA V uses textured cards everywhere.
+  - RDR2 uses dense cards with strand-like alpha and per-strand shading in close-ups.
+  - GTA VI, from its trailers, appears to use strand-level hair on leads.
+  - Our LOD 0 is now geometric strands (thousands per head) with Marschner shading: past card quality at 85 mm, short of simulated strand hair.

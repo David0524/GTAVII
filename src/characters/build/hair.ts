@@ -86,6 +86,10 @@ export function scalpField(ctx: Omit<HairCtx, 'covered'>): (k: number) => number
   };
 }
 
+/** ?noshellsnap: the root shell under strands stays on the hair helper (comparison) */
+/** strand LOD: no root shell (it read as a translucent sheet under fine strands); the skin's scalp tint shows between strands. ?keepshell for comparison */
+const NO_ROOT_SHELL = !(typeof location !== 'undefined' && location.search.includes('keepshell'));
+const SNAP_SHELL = !(typeof location !== 'undefined' && location.search.includes('noshellsnap'));
 export function buildHair(ctx: HairCtx): GeoArrays | null {
   const { model, shape, F, app, face: ff, lod } = ctx;
   const mb = new MeshBuilder();
@@ -99,6 +103,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
   // grazing angles (their layer edges); the cards carry the volume
   const layerCount = cards ? 1 : Math.max(1, Math.round(st.layers * [1, 0.6, 0.35, 0.2][lod]));
   const cardHL = cards ? cardHairline(ctx) : null;
+  const hmap = cards ? headMap({ ...ctx, face: ff }) : null;
   const col = lin(app.hair.color);
   const tip = col.map((c) => Math.min(1, c * 1.25 + 0.02)) as [number, number, number];
   const hc = ff.headCenter;
@@ -209,7 +214,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
     const js: number[] = [], ws: number[] = [];
     const vol = app.hair.volume;
-    for (let L = 0; L < layerCount; L++) {
+    for (let L = 0; L < (cards && lod === 0 && NO_ROOT_SHELL ? 0 : layerCount); L++) {
       const h = cards ? 0 : layerCount === 1 ? 0.5 : L / (layerCount - 1);
       const base = mb.count, i0 = mb.indexCount;
       const map = res.verts.map((v) => {
@@ -251,6 +256,12 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
         }
         mergeSkin(js, ws, sj, sw);
         const nl = Math.hypot(nrm[0], nrm[1], nrm[2]) || 1;
+        // strand LOD: the root shell lies on the scalp (2.5 mm). Built on MakeHuman's hair helper it stood centimetres
+        // off the head and hung below the ear: under fine strands it showed as a translucent sheet (Odessa, Mayhew)
+        if (cards && lod === 0 && SNAP_SHELL) {
+          const d = [pos[0] - hmap!.c[0], pos[1] - hmap!.c[1], pos[2] - hmap!.c[2]], dl = Math.hypot(d[0], d[1], d[2]) || 1;
+          const q = hmap!.at([d[0] / dl, d[1] / dl, d[2] / dl], 0.0025); pos[0] = q[0]; pos[1] = q[1]; pos[2] = q[2];
+        }
         // under cards the scalp shell fades in over the first 12 mm inside the hairline (no hard edge)
         let soft = 1;
         if (cardHL) { let fy = 0; for (let i = 0; i < v.ids.length; i++) fy += hairline(v.ids[i]) * v.w[i]; soft = 0.35 + 0.65 * sm(0, 0.012, fy); }
@@ -259,7 +270,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
           // under cards the shells are the hair mass: dense, low-frequency, the cards carry the strands
           m0: [h, soft * st.density * (cardHL ? 3 : 1) * (app.hair.style === 'combOver' ? 0.6 : 1) * (1 - app.hair.thinning * 0.4), st.freq * (cardHL ? 0.35 : 1), app.hair.texture],
           // m1.w: 1 cornrows, 2 coily clumps (afro, curls)
-          m1: [KIND.hair, 0, app.hair.grey, app.hair.style === 'cornrows' ? 1 : ['afro', 'afroShort', 'curlyMid'].includes(app.hair.style) ? 2 : 0],
+          m1: [KIND.hair, 0, app.hair.grey, app.hair.style === 'cornrows' ? 1 : ['afro', 'afroShort', 'curlyMid', 'setCurls'].includes(app.hair.style) ? 2 : 0],
         }, [u, vv]);
       });
       for (let i = 0; i < res.tris.length; i += 3) mb.tri(map[res.tris[i]], map[res.tris[i + 1]], map[res.tris[i + 2]]);
@@ -268,7 +279,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
   }
   }
 
-  if (cards) buildCards({ ...ctx, face: ff, app }, mb, headMap({ ...ctx, face: ff }));
+  if (cards) buildCards({ ...ctx, face: ff, app }, mb, hmap ?? headMap({ ...ctx, face: ff }));
 
   // ---- facial hair, brows (shells on the face) ---------------------------------------------------
   if (lod <= 2) {
