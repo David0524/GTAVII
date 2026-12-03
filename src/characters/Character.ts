@@ -506,6 +506,23 @@ export class Character {
     }
   }
   setGround(fn: GroundFn | null) { this.ground = fn; }
+  private lastRootPos: THREE.Vector3 | null = null;
+  /**
+   * Forget planted-foot locks and the foot-IK / step history: call after placing or warping the character (spawn,
+   * cutscene placement, teleport). Also done automatically when the root moves more than 1 m in one update.
+   */
+  resetFootLocks() {
+    for (const side of ['l', 'r'] as const) { const L = this.footLock[side]; L.w = 0; L.was = false; }
+    this.pelvisDrop = 0; this.stepOff = 0; this.stepVel = 0; this.lastRootY = null;
+    this.lastRootPos = null;
+  }
+  /** Move the character to a world position (and heading, radians) as a teleport: foot locks and IK history reset. */
+  teleport(x: number, y: number, z: number, yaw?: number) {
+    this.object.position.set(x, y, z);
+    if (yaw !== undefined) this.yaw = yaw;
+    this.resetFootLocks();
+    this.lastRootPos = new THREE.Vector3(x, y, z);
+  }
   /** The modelled garment kit this outfit wears (a test override, else the outfit's own, if loaded); rbGarment: false opts out */
   private garmentAsset(): GarmentAsset | undefined {
     const o = this.desc.overrides?.rbGarment;
@@ -572,6 +589,10 @@ export class Character {
     // one frame. Keep the body where it was and let a critically damped spring (about 0.25 s)
     // carry it over, while foot IK plants each foot on the true ground: a dip and recover, no pop.
     this.clock += dt;
+    // a teleport or warp (the root jumped > 1 m in one update, e.g. newGame moving the lead 120 m, a cine cut placing an
+    // actor): drop the foot locks and IK history, or the planted feet reach back to the old spot and fold the legs
+    // (engine: feet 0.61 m up, kneeling at spawn)
+    { const p = this.object.position; if (this.lastRootPos && Math.hypot(p.x - this.lastRootPos.x, p.y - this.lastRootPos.y, p.z - this.lastRootPos.z) > 1) this.resetFootLocks(); (this.lastRootPos ??= new THREE.Vector3()).copy(p); }
     const rootY = this.object.position.y;
     if (this.lastRootY !== null && this.loco.grounded && !this.seat && !this.ride && this.stepSmoothing) {
       const dy = rootY - this.lastRootY;

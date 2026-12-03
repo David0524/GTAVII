@@ -2144,3 +2144,9 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **Why not:** the ICT head's neck bottom flares out past his neck as a jagged frill at the jaw. It's the same cause as the lighter "collar plate" on the cast women, and it shows most on his thicker neck.
 - **Tried:** trimming the ICT neck higher (`?icttrim=0.012`) opens gaps under the jaw instead.
 - **Status:** the spec stays in ict_leads.json marked "not shipped". The fix is in the cast path's neck stitch for packed heads; Delphine's lead path stitches cleanly and is the reference to diff against.
+
+### Foot locks reset on teleport (engine, 2026-12-03)
+- **Bug:** planted-foot locks kept their world x/z until the foot lifted. After a teleport (newGame moves the lead 120 m) the IK reached back to the old spot and folded the legs.
+- **API:** `Character.resetFootLocks()` clears the locks, the pelvis drop and the step history. `Character.teleport(x, y, z, yaw?)` places the character and resets them.
+- **Automatic reset:** when the root moves more than 1 m in one update (cine placements, warps), the same reset runs.
+- **Test:** `tests/teleport-feet.test.ts` covers both a raw position set and `teleport()`: both feet end up under the character and on the ground. With the reset disabled, the foot stays 0.9 m behind and the test fails. 20/20 pass.
