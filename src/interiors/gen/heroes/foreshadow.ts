@@ -117,3 +117,52 @@ export function fsEasel(k: Kit, key: string, x: number, z: number, yaw: number) 
     k.artSlot('sign', bx + fx * 0.012, 1.185, bz + fz * 0.012, 0.6, 0.8, fx, fz, undefined, undefined, `int.fs_${key}_before`);
   });
 }
+
+// ---------------------------------------------------------------- tells in generated units (resolved by buildIndex)
+/** Unit-local tells for Tier B units: `w` is the unit width, `d` its depth; the shop window is the z = WALL_T front. */
+export const UNIT_TELLS: Record<string, (k: Kit, key: string, w: number, d: number) => void> = {
+  // side.tin_birds: a window full of wind-up tin birds on wire perches; one still chirping (a sound-source prop marker)
+  tin_birds: (k, key, w) => k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const z = 0.65, y0 = 0.9;
+    for (let row = 0; row < 3; row++) {
+      const y = y0 + row * 0.38, xa = 0.6, xb = Math.min(w - 0.6, 4.5);
+      k.tube([xa, y, z], [xb, y, z], 0.004, tint(M.steel, '#8a8478'), 3);
+      for (let x = xa + 0.15; x < xb - 0.1; x += 0.22) {
+        const c = ['#c84a32', '#3a7ac8', '#d8b020', '#3a9a5a'][Math.floor(x * 7 + row) % 4];
+        k.box(x - 0.05, y + 0.005, z - 0.025, x + 0.05, y + 0.06, z + 0.025, tint(M.chrome, c), { occlude: false });
+        k.box(x + 0.04, y + 0.04, z - 0.008, x + 0.07, y + 0.05, z + 0.008, tint(M.chrome, '#d8a020'), { occlude: false });   // beak
+      }
+    }
+    k.marker('prop', (0.6 + Math.min(w - 0.6, 4.5)) / 2, y0 + 0.4, z, 'one tin bird still chirping (sound source)');
+  }),
+  // side.hat_wind: hats on wooden heads in the window, one head bare
+  hat_wind: (k, key, w) => k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const z = 0.7, n = Math.max(3, Math.min(6, Math.floor((w - 1) / 0.6))), bare = Math.floor(n / 2);
+    for (let q = 0; q < n; q++) {
+      const x = 0.7 + q * ((w - 1.4) / Math.max(1, n - 1));
+      k.cyl(x, 0.9, z, 0.05, 0.45, tint(M.woodLight, '#b08a5a'), 8);                                   // stand
+      k.cyl(x, 1.35, z, 0.1, 0.22, tint(M.woodLight, '#c8a070'), 10, { r1: 0.085 });                     // the wooden head
+      if (q !== bare) { k.cyl(x, 1.5, z, 0.2, 0.012, tint(M.fabricCamel, ['#3a2a1a', '#7a1a2a', '#2a3a5a', '#e8e0cc'][q % 4]), 14); k.cyl(x, 1.51, z, 0.11, 0.12, tint(M.fabricCamel, ['#3a2a1a', '#7a1a2a', '#2a3a5a', '#e8e0cc'][q % 4]), 12, { r1: 0.1 }); }
+    }
+    k.marker('prop', 0.7 + bare * ((w - 1.4) / Math.max(1, n - 1)), 1.4, z, 'the bare wooden head');
+  }),
+  // side.lost_shoe: a stencilled plate on the freight elevator gate at the back: FREIGHT ONLY · GATE STICKS · LIFT HARD
+  lost_shoe: (k, key, w, d) => k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const x = w / 2, z = d - 0.45;
+    for (let s2 = -0.8; s2 <= 0.8; s2 += 0.1) k.box(x + s2 - 0.008, 0.05, z - 0.01, x + s2 + 0.008, 2.1, z + 0.01, tint(M.steel, '#6a6a62'), { occlude: false });   // the gate's slats
+    k.box(x - 0.85, 2.08, z - 0.03, x + 0.85, 2.16, z + 0.03, tint(M.steel, '#5a5a52'), { occlude: false });
+    k.box(x - 0.25, 1.35, z - 0.035, x + 0.25, 1.55, z - 0.025, tint(M.paintGrey, '#c8b878'), { occlude: false });
+    k.artSlot('notice', x, 1.45, z - 0.04, 0.48, 0.18, 0, -1, undefined, undefined, `int.fs_${key}_before`);
+  }),
+  // side.caption: framed magazine cartoons along the bar wall; one empty frame marked NEXT WEEK
+  caption: (k, key, _w, d) => k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const x = 0.03, n = Math.max(4, Math.min(8, Math.floor((d - 3) / 0.55)));
+    for (let q = 0; q < n; q++) {
+      const z = 1.6 + q * 0.55, empty = q === n - 2;
+      k.box(x, 1.55, z - 0.2, x + 0.02, 2.0, z + 0.2, tint(M.woodDark, '#2a1e14'), { occlude: false });
+      k.box(x + 0.02, 1.58, z - 0.17, x + 0.025, 1.97, z + 0.17, tint(M.paper, empty ? '#d8d0bc' : '#efe8d4'), { occlude: false });
+      if (empty) k.artSlot('notice', x + 0.027, 1.775, z, 0.3, 0.36, 1, 0, undefined, undefined, `int.fs_${key}_before`);   // NEXT WEEK
+      else k.artSlot('photo', x + 0.027, 1.775, z, 0.3, 0.36, 1, 0);
+    }
+  }),
+};

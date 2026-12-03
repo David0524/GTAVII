@@ -67,7 +67,7 @@ export class Interiors {
   private async load() {
     const w = (await (await fetch(this.base + 'interiors/index.json')).json()) as WireIndex;
     this.index = decodeIndex(w, (k) => (KINDS as Record<string, { hours?: [string, string] }>)[k]?.hours);
-    try { const cj = (await (await fetch(this.base + 'interiors/collectibles.json')).json()) as { byUnit: Record<string, { id: string; hint: string; near?: string }[]> }; this.collect = cj.byUnit ?? {}; } catch { this.collect = {}; }
+    try { const cj = (await (await fetch(this.base + 'interiors/collectibles.json')).json()) as { byUnit: Record<string, { id: string; hint: string; near?: string }[]>; tellsByUnit?: Record<string, { tell: string; key: string }[]> }; this.collect = cj.byUnit ?? {}; this.tells = cj.tellsByUnit ?? {}; } catch { this.collect = {}; this.tells = {}; }
     for (const b of this.index.buildings) if (b.facadeDoors.length) { const fd = b.facadeDoors[0]; const key = `${Math.floor(fd.x / 200)}_${Math.floor(fd.z / 200)}`; (this.facadeByChunk.get(key) ?? this.facadeByChunk.set(key, []).get(key)!).push(b); }
     for (const b of this.index.buildings) for (const u of b.units) {
       this.units.set(u.id, { b, u });
@@ -162,6 +162,7 @@ export class Interiors {
   private story: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' } = { flag: () => false, quest: () => 'unmet' };
   /** collectibles resolved to units (buildIndex), passed into each unit's build */
   private collect: Record<string, { id: string; hint: string; near?: string }[]> = {};
+  private tells: Record<string, { tell: string; key: string }[]> = {};
   setWorldState(w: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' }) { this.story = w; }
   /** Does a variant's condition hold now? before = quest unmet; after = quest done; all/none = flags. */
   variantOn(w: VariantWhen): boolean {
@@ -275,7 +276,7 @@ export class Interiors {
       const { b, u } = e;
       const msg: WorkerReq = {
         seq, chunkUrl: new URL(`${this.base}chunks/${b.i}_${b.j}.bin`, location.href).href,
-        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: b.cond }, quality: this.opts.quality, street: this.index.streets[u.street] ?? '', ...(this.collect[u.id] ? { collectibles: this.collect[u.id] } : {}) },
+        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: b.cond }, quality: this.opts.quality, street: this.index.streets[u.street] ?? '', ...(this.collect[u.id] ? { collectibles: this.collect[u.id] } : {}), ...(this.tells[u.id] ? { tells: this.tells[u.id] } : {}) },
       };
       this.workers[k].postMessage(msg);
     }

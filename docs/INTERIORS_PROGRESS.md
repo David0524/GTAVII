@@ -683,3 +683,11 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - the governor, controller boards and a workbench, under the doorman's battery work light.
 - **Not working cars:** the cars are decor (no mover), because the upper floors aren't built. The quest runs on markers: o2 doorman, o4 handwheel, o5 "car 2 doors".
 - **Address mismatch:** the side quest's text says E 34th & 5th, which would be the Empire State Building. content/interiors.json says W 35th, west side; I followed interiors.json and flagged it to narrative.
+- **Foreshadow tells in generated units (3 Dec):**
+  - `buildIndex` resolves four of narrative's newer interior tells to Tier B units (the same pass as the collectibles; `tellsByUnit` in public/data/interiors/collectibles.json). The runtime passes them into the build, and foreshadow.ts `UNIT_TELLS` draws each as a story-state variant:
+    - tin birds on wire perches in a clothing-shop window, E 31st;
+    - hats on wooden heads with one bare, in a W 39th garment showroom;
+    - the freight-gate plate (int.fs_lost_shoe_before) at a W 37th showroom near 7th Ave;
+    - a cartoon wall with the empty NEXT WEEK frame (int.fs_caption_before) in a W 44th bar.
+  - Foreshadow is now 19 of 25. Left: the three rooftop items, which wait for the pigeon roof.
+  - The postcard resolve now places 15 cards in interiors, with 0 unmatched after narrative's moves.

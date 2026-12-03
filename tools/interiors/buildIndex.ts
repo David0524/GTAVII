@@ -665,7 +665,27 @@ console.log(coverage, 'lost commercial frontage m:', lost, kindCount, `index ${(
     if (pick) { (byUnit[pick.u.id] ??= []).push({ id: sp.id, hint: sp.hiding }); report.push(`| ${sp.id} | ${sp.at} | ${pick.u.id} (${pick.u.kind}) |`); }
     else report.push(`| ${sp.id} | ${sp.at} | **no ${kinds.join('/')} on this block face**: please move |`);
   }
-  fs.writeFileSync(path.join(DATA, 'interiors/collectibles.json'), JSON.stringify({ byUnit }));
+  // foreshadow tells in generated units (content/foreshadow.json owner interiors, generated storefronts): one unit per quest
+  const TELL_RULES: { key: string; tell: string; street: string; kinds: string[]; near?: string }[] = [
+    { key: 'tin_birds', tell: 'tin_birds', street: 'East 31st Street', kinds: ['clothing', 'garment_showroom', 'hardware', 'bodega'] },
+    { key: 'hat_wind', tell: 'hat_wind', street: 'West 39th Street', kinds: ['garment_showroom', 'clothing'] },
+    { key: 'lost_shoe', tell: 'lost_shoe', street: 'West 37th Street', kinds: ['loft', 'garage', 'garment_showroom'], near: '7th Ave' },
+    { key: 'caption', tell: 'caption', street: 'West 44th Street', kinds: ['bar', 'hotel_lobby'] },
+  ];
+  const tellsByUnit: Record<string, { tell: string; key: string }[]> = {};
+  for (const tr of TELL_RULES) {
+    let pick: { u: BuildingIdx['units'][number]; d: number } | null = null;
+    for (const b of out) for (const u of b.units) {
+      if (!tr.kinds.includes(u.kind) || streetNames[u.street] !== tr.street) continue;
+      const wx = u.ox + u.ux * u.door.t, wz = u.oz + u.uz * u.door.t;
+      const d = tr.near ? Math.abs(wx - avenueXAt(avN(tr.near), wz)) : tr.kinds.indexOf(u.kind) * 1000 + (u.seed % 97);
+      if (tr.near && !(d < 90)) continue;
+      if (!pick || d < pick.d) pick = { u, d };
+    }
+    if (pick) { (tellsByUnit[pick.u.id] ??= []).push({ tell: tr.tell, key: tr.key }); report.push(`| fs ${tr.key} | ${tr.street}${tr.near ? ' near ' + tr.near : ''} | ${pick.u.id} (${pick.u.kind}) |`); }
+    else report.push(`| fs ${tr.key} | ${tr.street} | **no ${tr.kinds.join('/')} unit** |`);
+  }
+  fs.writeFileSync(path.join(DATA, 'interiors/collectibles.json'), JSON.stringify({ byUnit, tellsByUnit }));
   fs.writeFileSync(path.join(ROOT, 'docs/interiors/collectibles_resolve.md'), `# Hollis postcards: interiors resolve (buildIndex)\n\n| card | at | resolved to |\n|---|---|---|\n${report.join('\n')}\n`);
   console.log(`collectibles: ${Object.values(byUnit).flat().length} placed in interiors, ${report.filter((l) => l.includes('please move')).length} unmatched`);
 }

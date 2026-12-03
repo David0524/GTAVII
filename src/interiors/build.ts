@@ -1,6 +1,7 @@
 /**
  * Interior build entry point (worker-safe): unit record -> generator -> bake -> BuiltInterior.
  */
+import { UNIT_TELLS } from './gen/heroes/foreshadow';
 import { Kit } from './kit/Kit';
 import type { UnitRec } from './indexFormat';
 import type { BuiltInterior, MeshArrays } from './spec';
@@ -19,6 +20,8 @@ export interface BuildRequest {
   street: string;
   /** collectibles resolved to this unit (public/data/interiors/collectibles.json, buildIndex): a marker each */
   collectibles?: { id: string; hint: string; near?: string }[];
+  /** story-state tells resolved to this unit (foreshadow.ts UNIT_TELLS keys with the quest key), buildIndex */
+  tells?: { tell: string; key: string }[];
 }
 
 /** Place each resolved collectible beside the unit's best anchor (counter/register, then service, shop, wait, spawn). */
@@ -49,6 +52,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   (GENERATORS[u.kind] ?? genGenericShop)(ctx);
   if (u.kind !== 'hero') dressCells(k); // heroes are hand-dressed
   if (req.collectibles?.length) placeCollectibles(k, req.collectibles);
+  if (req.tells?.length) { const pv = k.cur; k.use(0); for (const t of req.tells) UNIT_TELLS[t.tell]?.(k, t.key, u.w, u.d); k.use(pv); }
   const cells = k.finishCells();
   const t1 = performance.now();
   // bounds

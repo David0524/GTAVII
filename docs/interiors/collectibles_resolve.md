@@ -22,3 +22,7 @@
 | postcard.hollis_18 | W 24th St, 5th–6th Ave | b2080u0 (newsstand) |
 | postcard.hollis_19 | W 31st St & 8th Ave | outdoor / street (not interiors) |
 | postcard.hollis_20 | E 33rd St, Madison–Park Ave | b1545u3 (pawn) |
+| fs tin_birds | East 31st Street | b379u1 (clothing) |
+| fs hat_wind | West 39th Street | b4620u11 (garment_showroom) |
+| fs lost_shoe | West 37th Street near 7th Ave | b1190u6 (garment_showroom) |
+| fs caption | West 44th Street | b4462u23 (bar) |
