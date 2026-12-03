@@ -516,3 +516,19 @@ scripts, never reorder existing lines, and the engine resolves conflicts at merg
 ## Narrative team
 `NARRATIVE_BRIEF.md` is the prompt and brief for the story/characters/missions team, including
 the draft hook contract the engine will implement in Phase 7.
+
+## 2026-12-03 — merge batch, one verified deploy
+Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interiors, gameplay and UI into the engine branch.
+- Conflicts: .gitignore (union); three dialogue files where UI held an older read-only copy. Kept narrative's newer continuity pass.
+- Verified locally: tsc clean, `npm test` 153 pass / 0 fail, production build, WebGL2 wire smoke.
+  - Smoke: 62 cars, 247 peds, 258 draws, no page errors.
+  - Vertex-buffer guard packed 33 geometries; none over 8 buffers.
+  - Measured bodies are 1.51 m head to feet.
+- Shot: docs/shots/merge-batch-street.jpg. The crowd stands at full height on both kerbs and the E prompt glyphs come from bindKeyGlyphs.
+- Honest critique of the shot:
+  - Facades still read flat and boxy at street level (look steps 3–5 are still to come).
+  - The trees are low-poly blobs.
+  - The far pavement is one flat slab.
+- Still open:
+  - Real-GPU before/after perf numbers need a `?hud=1&bench=1` report from a desktop.
+  - The Vercel `ignoreCommand` (build only `[deploy]` commits) needs the user's approval; until then every push builds.
