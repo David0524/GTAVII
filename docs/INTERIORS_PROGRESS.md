@@ -703,3 +703,16 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
 - **Whitlock's corner office:** walnut panelling, the desk with the file on the blotter, a green-shaded banker's lamp, two client chairs, a bookcase, glass onto the hall. Markers: `whitlock` slot, M16 o2 service marker.
 - **Fixes during review:** the office first z-fought with the hall's floor and walls (now inset), and the partition above it baked dark (now owned by the hall).
 - **Art ids:** int.ashgrove_trust_sign, int.ashgrove_whitlock_nameplate.
+
+## Carmen's apartment v1 (2026-12-03)
+- **Id:** `interior.carmen_apartment`, flat 5D. Board: docs/interiors/carmen_apartment_v1.jpg. Stress: 0 failures.
+- **Placement:**
+  - Pinned to building 2445, a 1962 slab on the W 26th St face (`HERO_PLACEMENT.building` + `face`). The data's address for it is 407 W 25th St.
+  - The 8th Ave corner buildings have cruciform plans or narrow ends that squeeze `genHomeTower`'s flat to unwalkable widths. I tested each Penn South-era candidate with the reachability check before choosing.
+  - Placement gained `minYear` (skip pre-Penn South buildings) and `face`.
+- **Dressing (homes.json portrait):**
+  - living room: the sewing machine by the window with a mending basket, the sofa with a crocheted throw, a console TV, the saint candles (five glass novena candles lit, a framed saint, Teddy's academy photo face-up);
+  - kitchen: the kit run with the pot on the front burner, the red oilcloth kitchen table;
+  - bedroom: a chenille bed and a dresser.
+  - The kitchen kit's dinette now takes a per-home tabletop (`finishes.kitchenTable`).
+- **Critique:** `genHomeTower` still assumes the flat grows toward −x from the stair tower. A layout that picks the side with room would let the 8th Ave buildings work; noted for the homes pass.

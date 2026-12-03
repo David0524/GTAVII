@@ -441,17 +441,21 @@ for (const h of heroContent) {
   const corner = /^([^,&(]+?)\s*&\s*([^,(]+?)\s*(?:[,(]|$)/.exec(h.address);
   // pinned building (HERO_PLACEMENT.building): the data's footprint does not front both named streets (the Garden block)
   const pinned = place.building !== undefined ? out.find((b) => b.id === place.building) : undefined;
-  if (pinned && corner) { m = [h.address, corner[1].trim(), '', '', ''] as unknown as RegExpExecArray; (h as { _corner?: BuildingIdx })._corner = pinned; }
+  if (pinned && corner) {
+    const fronts = (n: string) => pinned.frontage.some((e) => e[4] === streetNames.indexOf(normaliseStreet(n.trim())));
+    const face = place.face && fronts(place.face) ? place.face : fronts(corner[1]) ? corner[1].trim() : fronts(corner[2]) ? corner[2].trim() : streetNames[pinned.frontage[0][4]];
+    m = [h.address, face, '', '', ''] as unknown as RegExpExecArray; (h as { _corner?: BuildingIdx })._corner = pinned;
+  }
   else if (!m && corner) {
     const sa = streetNames.indexOf(normaliseStreet(corner[1].trim())), sb = streetNames.indexOf(normaliseStreet(corner[2].trim()));
     const flen = (b: BuildingIdx, s: number) => Math.max(0, ...b.frontage.filter((e) => e[4] === s).map((e) => Math.hypot(e[2] - e[0], e[3] - e[1])));
-    const cand = out.filter((b) => b.frontage.some((e) => e[4] === sa) && b.frontage.some((e) => e[4] === sb) && b.year < 1975 && b.floors >= (place.minFloors ?? 0) && flen(b, sa) >= (place.minFront ?? 0) && !b.units.some((q) => q.kind === 'hero'))
+    const cand = out.filter((b) => b.frontage.some((e) => e[4] === sa) && b.frontage.some((e) => e[4] === sb) && b.year < 1975 && b.year >= (place.minYear ?? 0) && b.floors >= (place.minFloors ?? 0) && flen(b, sa) >= (place.minFront ?? 0) && !b.units.some((q) => q.kind === 'hero'))
       .sort((p, q) => q.floors - p.floors || p.year - q.year);
     if (!cand.length) {
       // relaxed: a free building fronting the first street whose centre lies within 60 m of the cross street
       const segB = segs.filter((g) => g.s === sb);
       const dB = (x: number, z: number) => Math.min(...segB.map((g) => { const dx = g.bx - g.ax, dz = g.bz - g.az, t = Math.max(0, Math.min(1, ((x - g.ax) * dx + (z - g.az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(g.ax + dx * t - x, g.az + dz * t - z); }));
-      const near = out.filter((b) => b.frontage.some((e) => e[4] === sa) && !b.units.some((q) => q.kind === 'hero') && b.year < 1975)
+      const near = out.filter((b) => b.frontage.some((e) => e[4] === sa) && !b.units.some((q) => q.kind === 'hero') && b.year < 1975 && b.year >= (place.minYear ?? 0))
         .map((b) => { const src = byIdB.get(b.id)!; return { b, d: dB((src.minX + src.maxX) / 2, (src.minZ + src.maxZ) / 2) }; })
         // buildings meeting minFloors win (within 120 m of the cross street), then the nearest (a hero on "the 11th floor" needs 12)
         .filter((t) => t.d < ((place.minFloors ?? 0) > 1 && t.b.floors >= (place.minFloors ?? 0) ? 120 : 60))

@@ -30,7 +30,7 @@ interface HomeSpec {
   grand?: boolean;                       // wide pre-war plan: gallery foyer, living room with every facade bay
   label: string;                         // apartment number on the door
   lobby: 'coop1960' | 'prewar';
-  finishes: { floor: Mat; wall: Mat; bedWall: Mat; ceiling: Mat; hall: Mat; hallFloor: Mat; diningWall?: Mat };
+  finishes: { floor: Mat; wall: Mat; bedWall: Mat; ceiling: Mat; hall: Mat; hallFloor: Mat; diningWall?: Mat; kitchenTable?: Mat };
   dress: (k: Kit, p: HomePlan, c: GenCtx) => void;
 }
 
@@ -167,7 +167,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
     kitchenRun(k, kf, 0.05, kitchen[2] - kitchen[0] - 0.05, ks, (fx) => G.bb(k, { x: kitchen[0] + fx + 0.36, z: kitchen[3] - 0.35, yaw: 0 }, -0.33, 0, -0.32, 0.33, 1.6, 0.32, ks.appliance, 0.06, { collide: 'cover' }));
     if (kitchen[3] - kitchen[1] > 3.2 && kitchen[2] - kitchen[0] > 2.4) {
       const tx = (kitchen[0] + kitchen[2]) / 2, tz = kitchen[1] + (kitchen[3] - kitchen[1] - 0.62) / 2;
-      G.dinetteTable(k, { x: tx, z: tz, yaw: 0 }, 0.9, 0.7, s.grand ? tint(M.formicaCream, '#e8e0cc') : M.formicaTeal);
+      G.dinetteTable(k, { x: tx, z: tz, yaw: 0 }, 0.9, 0.7, s.finishes.kitchenTable ?? (s.grand ? tint(M.formicaCream, '#e8e0cc') : M.formicaTeal));
       G.dinetteChair(k, { x: tx - 0.6, z: tz, yaw: -Math.PI / 2 }, s.grand ? tint(M.vinylBrown, '#8a6a4a') : M.vinylGreen);
       G.dinetteChair(k, { x: tx + 0.6, z: tz, yaw: Math.PI / 2 }, s.grand ? tint(M.vinylBrown, '#8a6a4a') : M.vinylGreen);
     }
@@ -315,6 +315,44 @@ export function genVarelas(c: GenCtx) {
       k.marker('bed', (Br[0] + Br[2]) / 2, y0 + 0.55, Br[1] + 1.0, "Nick's bed (save / sleep)");
       // the balcony door in the living-room window bay, dead geraniums in a box outside it
       if (p.win.living) { const [w0, w1] = p.win.living; k.use(k.cells.findIndex((cc) => cc.name === 'home_living')); k.box(w0 + 0.1, y0, Lr[1] - 0.6, w1 - 0.1, y0 + 0.3, Lr[1] - 0.35, tint(M.wood, '#5a3a24'), { occlude: false }); for (let q = 0; q < 5; q++) k.tube([w0 + 0.2 + q * (w1 - w0 - 0.4) / 4, y0 + 0.3, Lr[1] - 0.48], [w0 + 0.25 + q * (w1 - w0 - 0.4) / 4, y0 + 0.55, Lr[1] - 0.5], 0.01, WM.deadLeaf, 4); k.marker('prop', (w0 + w1) / 2, y0 + 0.3, Lr[1] - 0.5, 'balcony with dead geraniums'); }
+    },
+  });
+}
+
+// ---------------------------------------------------------------- Carmen Arce, Penn South, W 26th St & 8th Ave (kept)
+// content/homes.json: sewing machine by the window, saint candles, Teddy's academy photo face-up, a pot always on the stove;
+// interiors.json: the kitchen table. Two buildings over from Delphine; they nod in the elevator.
+export function genCarmen(c: GenCtx) {
+  genHomeTower(c, {
+    floor: 4, label: '5D', lobby: 'coop1960',
+    finishes: { floor: tint(M.lino, '#9a8a6a'), wall: tint(M.plasterYellow, '#e4d4a4'), bedWall: tint(M.plasterBlue, '#b4c0c8'), ceiling: M.ceilingPlaster, hall: tint(M.subway, '#d0c8ae'), hallFloor: M.terrazzo, kitchenTable: tint(M.formicaCream, '#c84a3a') },   // the red oilcloth table
+    dress: (k, p) => {
+      const { living: Lr, bed: Br, y0 } = p;
+      const cell = (n: string) => k.cells.findIndex((cc) => cc.name === n);
+      k.use(cell('home_living'));
+      k.at(y0, () => {
+        // the sewing machine by the window, with a basket of mending; the sofa with a crocheted throw; the TV
+        if (p.win.living) { const [w0, w1] = p.win.living; P.sewingMachine(k, { x: (w0 + w1) / 2, z: Lr[1] + 0.55, yaw: Math.PI }); G.bb(k, { x: (w0 + w1) / 2 + 0.9, z: Lr[1] + 0.5, yaw: 0 }, -0.22, 0, -0.18, 0.22, 0.3, 0.18, tint(M.wood, '#b08a5a'), 0.05); }
+        P.sofa(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.9, Lr[3] - Lr[1] - 1.6), tint(M.fabricRust, '#8a4a2a'));
+        P.consoleTV(k, { x: Lr[2] - 0.45, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: Math.PI / 2 }, false);
+      });
+      k.box(Lr[0] + 0.15, y0 + 0.86, (Lr[1] + Lr[3]) / 2 - 0.5, Lr[0] + 0.85, y0 + 0.9, (Lr[1] + Lr[3]) / 2 + 1.1, tint(M.fabricCamel, '#c8a04a'), { occlude: false });   // crocheted throw
+      // the saint candles: a shelf altar with tall glass novena candles, a framed saint, Teddy's academy photo face-up
+      const ax = Lr[2] - 0.03, az = Lr[3] - 1.1;   // the back of the x1 wall (the bedroom door is at its front)
+      k.box(ax - 0.25, y0 + 1.0, az - 0.45, ax, y0 + 1.03, az + 0.45, tint(M.woodDark, '#4a3424'), { occlude: false });
+      for (let q = 0; q < 5; q++) { const cz = az - 0.36 + q * 0.18, col = ['#c82a2a', '#e8e0c0', '#2a6ac8', '#c82a2a', '#d8b020'][q]; k.cyl(ax - 0.12, y0 + 1.03, cz, 0.035, 0.2, tint(M.glass, col), 8); k.light(ax - 0.12, y0 + 1.28, cz, [1.0, 0.7, 0.4], 0.22, 'bulb', 0.6); }
+      k.artSlot('photo', ax - 0.005, y0 + 1.45, az - 0.2, 0.22, 0.3, -1, 0);    // the saint
+      k.artSlot('photo', ax - 0.005, y0 + 1.45, az + 0.22, 0.24, 0.3, -1, 0);   // Teddy's academy class photo, face-up
+      k.marker('prop', ax - 0.12, y0 + 1.1, az, 'saint candles and Teddy\'s academy photo (face-up)');
+      // the kitchen: the pot always on the stove, the kitchen table with the oilcloth
+      k.use(cell('home_kitchen'));
+      const K = p.kitchen;
+      k.marker('prop', K[2] - 1.35, y0 + 1.0, K[3] - 0.45, 'a pot always on the stove');
+      k.marker('wait', (K[0] + K[2]) / 2 - 0.6, y0 + 0.45, K[1] + (K[3] - K[1] - 0.62) / 2, 'the kitchen table');
+      // bedroom: the bed with a chenille spread, a dresser with a mirror, a rosary on the post
+      k.use(cell('home_bedroom'));
+      k.at(y0, () => { P.bed(k, { x: (Br[0] + Br[2]) / 2, z: Br[1] + 0.25, yaw: 0 }, 1.4, Math.min(2.0, Br[3] - Br[1] - 1.1), tint(M.fabricCamel, '#e8dcc0')); P.dresser(k, { x: Br[2] - 0.3, z: Br[3] - 0.9, yaw: Math.PI / 2 }); });
+      k.marker('bed', (Br[0] + Br[2]) / 2, y0 + 0.55, Br[1] + 1.0, "Carmen's bed");
     },
   });
 }
