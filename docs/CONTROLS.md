@@ -34,16 +34,21 @@ button. We follow that, with selectable **presets**.
 |---|---|---|---|
 | Sprint (hold, or full stick = run) | Shift | L3 / L3 | A / ✕ |
 | Jump / climb | Space | A / ✕ | X / □ |
-| Enter / exit vehicle, interact | F | Y / △ | Y / △ |
+| Interact (talk, pick up, doors, vendors; hold for the alternate) | E | Y / △ | Y / △ |
+| Enter / exit vehicle | F | Y / △ (a car nearby wins) | Y / △ (a car nearby wins) |
 | Map | M | View / Create | View / Create |
 | Photo mode | P | R3 / R3 | R3 / R3 |
 | Accelerate / brake-reverse | W / S | RT / LT (R2 / L2) | RT / LT (R2 / L2) |
 | Handbrake | Space | A / ✕ | RB / R1 |
-| Horn | E | L3 / L3 | L3 / L3 |
+| Horn | (not yet bound; was E) | L3 / L3 | L3 / L3 |
 | Headlights | H | D-pad left | D-pad left |
 | Radio station | Q / wheel | D-pad right | D-pad right |
 | Look behind | C | R3 (in vehicle) | R3 (in vehicle) |
 | Cinematic camera / auto-cruise to waypoint | V hold | B hold / ○ hold | B hold / ○ hold |
+| Perf overlay (dev) | F9 | — | — |
+| Photo-mode fly up / down (dev) | PageUp / PageDown (Space / Q too) | — | — |
+
+Keyboard follows GTA V on PC since 2026-12-03 (playtest): E interact, F vehicle.
 
 ## Settings that already exist (`src/settings/Settings.ts`)
 These are saved per device. The pause-menu settings screen will expose them.
