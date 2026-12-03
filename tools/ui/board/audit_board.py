@@ -97,3 +97,24 @@ for k, (hd, txt) in enumerate([
     ('vs GTA VI (primary), GTA V, RDR2', 'GTA VI and V hold their big moments as large type over the frozen, graded frame and clear the HUD; ours does the same with our grade, our type and our words (never "Mission passed", "Wasted", "Busted"). GTA VI\'s minimap is the rounded square at a size that reads at a glance; ours now matches the scale. GTA voices police radio without printing it; our rule is that nothing is audio-only, so it reads like a caption and leaves with the voice.')]):
     x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_06.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 7: the touch controls pass (iPhone 13 landscape): before, then on foot, combat, driving, idle
+P7 = [('hud2/after/hud2_phone_phone.png', 'BEFORE · outlined circles, words, ghost labels'), ('hud2/touch/touch_foot_phone.png', 'AFTER · on foot, the context verb the big one'),
+      ('hud2/touch/touch_combat_phone.png', 'AFTER · combat: fire, reload, cover, the context'), ('hud2/touch/touch_drive_phone.png', 'AFTER · driving: pedals, hand brake, drive-by, get out'),
+      ('hud2/touch/touch_idle_phone.png', 'AFTER · idle 3.5 s: the buttons drop back'), ('hud2/touch/hud2_hospital_phone.png', 'AFTER · a card on the phone: thumb-height buttons')]
+rows = (len(P7) + 1) // 2
+page = Image.new('RGB', (W, 100 + rows * (h + 60) + 380), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'Touch controls (HUD pass 2)', font=f_h, fill=(240, 240, 240))
+d.text((W - pad - 640, 40), 'iPhone 13 landscape, judged against GTA and RDR2 on phones', font=f_s, fill=(160, 160, 160))
+for k, (p, label) in enumerate(P7):
+    im = Image.open(os.path.join(root, 'shots', p)).convert('RGB'); im = im.resize((col, int(im.height * col / im.width)))
+    x = pad + (k % 2) * (col + pad); y = 100 + (k // 2) * (h + 60)
+    page.paste(im.crop((0, 0, col, min(h, im.height))), (x, y))
+    d.text((x, y + min(h, im.height) + 12), label, font=f_l, fill=(240, 194, 58) if k else (200, 90, 80))
+y0 = 100 + rows * (h + 60) + 10
+for k, (hd, txt) in enumerate([
+    ('Before', 'Generic outlined circles with words ("Jump", "Weapon", "Steal car"); under any menu every button showed at a fifth, hidden ones too, so "Brake" sat over "Weapon" and "Gas" over "Jump"; the pressed state in amber; Jump the biggest thing on the right.'),
+    ('After', 'Glyphs, not words (jump, fire, gas, brake, hand brake, weapon, reload, cover, crouch, photo, menu); the word returns small under a glyph only when it changes (Climb, Jammed, Stand, Leave, Auto). The context verb is the big button and the only one that speaks ("Pick up .38", "Steal car", "Get out"), right above the primary in the right thumb\'s arc. Buttons not in play are gone, not ghosted. White is the only accent. After 3.5 s without a thumb on the glass everything drops back so the street shows; any touch lifts it.'),
+    ('vs GTA / RDR2 on phones', 'GTA\'s and RDR2\'s phone and remote-play layouts: few buttons, glyphs, the action you can take now as the big contextual one, controls that fade when unused. Ours keeps that grammar with our own glyphs and type and our contextual verbs; the movement stick still appears where the thumb lands.')]):
+    x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_07.jpg'); page.save(out, quality=82); print(out)
