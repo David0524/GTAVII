@@ -91,11 +91,6 @@ export function genCorwin(c: GenCtx) {
   P.armchair(k, { x: x0 + 2.5, z: WALL_T + 0.8, yaw: -Math.PI * 0.8 }, tint(M.fabricOlive, '#4a5238'));
   k.marker('wait', x0 + 1.3, 0.42, WALL_T + 0.75, 'armchair by the street window');
   // cutscene set dressing (UI shots/cine): shown only while the scene's flag is set (Interiors.setWorldState flag())
-  k.variant('cine_m21_card_table', { all: ['cine.m21_lobby'] }, () => {         // M21 Carbon Copy: a card table mid-lobby
-    const tx = colX - 1.5, tz = WALL_T + 4.0;
-    P.cardTable(k, { x: tx, z: tz, yaw: 0.1 });
-    P.foldingChair(k, { x: tx, z: tz - 0.7, yaw: Math.PI + 0.1 }); P.foldingChair(k, { x: tx, z: tz + 0.7, yaw: 0.1 });
-  });
   k.variant('cine_m22_broadcast', { all: ['cine.m22_lobby'] }, () => {         // M22 The Address: residents in rows facing the desk, Hollis's radio on the counter
     for (let row = 0; row < 3; row++) for (let q = 0; q < 3; q++) P.foldingChair(k, { x: cx - 2.0 - row * 0.9, z: (cz0 + cz1) / 2 - 0.9 + q * 0.9 + (row % 2) * 0.12, yaw: -Math.PI / 2 + (q - 1) * 0.12 });
     P.tableRadio(k, cx - 0.25, 1.05, (cz0 + cz1) / 2 + 0.5, Math.PI / 2);
