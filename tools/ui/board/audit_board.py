@@ -78,3 +78,22 @@ for k, (hd, txt) in enumerate([
     ('vs GTA VI (primary), GTA V, RDR2', 'GTA VI and V: a radial wheel by class with slow motion while it is held, and the weapon as a picture with its ammo top right. RDR2: a wheel too, with a period object\'s heft. Ours keeps the genre\'s mechanic (hold, aim, release; slow-mo; the gun as a picture) but not their geometry, colours or icons: enamel and chrome, our own type, and concealment in the hub, our mechanic.')]):
     x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_05.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 6: HUD pass 2, items 3-5: the outcome cards, the minimap, dispatch on the air
+P6 = [('hud2/after/hud2_done_hd.png', 'AFTER · a mission done, 1080p'), ('hud2/after/hud2_hospital_hd.png', 'AFTER · the hospital, 1080p'),
+      ('hud2/after/hud2_route_hd.png', 'AFTER · minimap 28vh, the route, dispatch as a caption'), ('hud2/after/hud2_hospital_phone.png', 'AFTER · the hospital, iPhone landscape')]
+page = Image.new('RGB', (W, 100 + 2 * (h + 60) + 380), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'Outcome cards, minimap, dispatch (HUD pass 2, items 3-5)', font=f_h, fill=(240, 240, 240))
+d.text((W - pad - 640, 40), 'our words and grade in GTA VI\'s grammar', font=f_s, fill=(160, 160, 160))
+for k, (p, label) in enumerate(P6):
+    im = Image.open(os.path.join(root, 'shots', p)).convert('RGB'); im = im.resize((col, int(im.height * col / im.width)))
+    x = pad + (k % 2) * (col + pad); y = 100 + (k // 2) * (h + 60)
+    page.paste(im.crop((0, 0, col, min(h, im.height))), (x, y))
+    d.text((x, y + min(h, im.height) + 12), label, font=f_l, fill=(240, 194, 58))
+y0 = 100 + 2 * (h + 60) + 10
+for k, (hd, txt) in enumerate([
+    ('Before', 'Mission end: a black band wiped across the frame with an amber rule, "DONE" in tracked amber caps over the mission name. Hospital and release: a black screen with a cream panel and amber Retry. The minimap at 25vh with a thin route. Dispatch: a log line in a box at mid-left, cut off with an ellipsis, up for 6 s whether or not it was still being said.'),
+    ('After', 'The street freezes behind the card, graded down (greyer for a failure) and the HUD and touch controls step aside; the head in narrative\'s film-reel words, large and white ("That\'s a wrap", "Back to one", "Lights out", "Sprung"), the mission, the reason or the hospital and the bill under it; the facts in sentence case; a white Retry. The minimap at 28vh with a heavier route and north on a rim tab. Dispatch prints as a caption on the air, the whole line, for as long as it is spoken (the no-audio-only rule), then goes.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA VI and V hold their big moments as large type over the frozen, graded frame and clear the HUD; ours does the same with our grade, our type and our words (never "Mission passed", "Wasted", "Busted"). GTA VI\'s minimap is the rounded square at a size that reads at a glance; ours now matches the scale. GTA voices police radio without printing it; our rule is that nothing is audio-only, so it reads like a caption and leaves with the voice.')]):
+    x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_06.jpg'); page.save(out, quality=82); print(out)
