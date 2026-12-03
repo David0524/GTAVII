@@ -920,3 +920,10 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - Flat art slots (`ny: 1`, `yaw`).
   - The photo objective.
 - Nothing here forces an architecture or scope decision.
+
+## Requests check, 2026-12-03 (after the merge batch)
+- **Vehicles 14 (TrafficHandoff): ACCEPTED, next wiring pass.** It is merged but not wired into main.ts yet.
+  - **Engine side:** filter the renderer's instances, update `handoff.live` with the other cars, and route gameplay's tyre/hit/contact calls to the hand-off.
+  - **Sim (has no API for this yet):** please add `sim.resumeVehicle(DemotedVehicle)`, which parks or despawns the agent when `wrecked`, and skip agents where `handoff.isPromoted(id)`. Until then the engine freezes the sim agent's pose while it is promoted and drops the demoted record. Nothing breaks, but a car the player shot won't rejoin traffic.
+  - **The 8-car cap is fine.** The box-truck livery gap is noted.
+- Nothing here forces an architecture or scope decision.
