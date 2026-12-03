@@ -475,3 +475,4 @@ button.pb-line { cursor: pointer; } .pb-line.is-focus { background: rgba(0,0,0,.
   repeating-linear-gradient(45deg, rgba(255,255,255,.07) 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, rgba(0,0,0,.12) 0 1px, transparent 1px 4px); }
 .u-clothes .cs-cloth svg { position: relative; width: 46%; height: auto; color: rgba(255,255,255,.85); filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
 .u-clothes .cs-mirror h3 { font-size: max(22px, 2.8vh) !important; }
+.pb { box-sizing: border-box; }

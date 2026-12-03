@@ -158,6 +158,9 @@ export class MockHost implements UiHost {
   /** The Pocketbook in the lab: Teddy's first three story missions done, the fourth open, two side jobs found. */
   missionState(id: string): 'locked' | 'open' | 'done' {
     const story = ['mission.dusk_on_broadway', 'mission.night_desk', 'mission.hack', 'mission.surcharge', 'mission.contact_sheet'];
+    /* Delphine's and Nick's first jobs too, so each lead's book has pages in the lab */
+    if (['mission.the_club', 'mission.brownout'].includes(id)) return 'done';
+    if (['mission.back_stairs', 'mission.margin_call'].includes(id)) return 'open';
     const i = story.indexOf(id); if (i < 0) return 'locked';
     return i < 3 ? 'done' : i < 4 ? 'open' : 'locked';
   }
