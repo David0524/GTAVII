@@ -13,19 +13,20 @@ import { M, tint } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
+import * as D from '../../kit/dress';
 import * as FS from './foreshadow';
 import { type GenCtx, WALL_T, PARTY, fitRect } from '../common';
 import { facadeOpenings } from '../../facade';
 import { theatreRow, wallBreakup, rosetteAt } from '../../kit/arch';
 
-const CARPET = tint(M.carpetRed, '#6a1a1e');
+const CARPET = tint(M.carpetRed, '#8e2a2c');
 const PAPER_RED = tint(M.wallpaper, '#9a4434');   // lighter than true oxblood so the room reads under the baked light
-const PLUSH = tint(M.fabricRust, '#6e1a1c');   // worn red mohair plush
+const PLUSH = tint(M.fabricRust, '#b03a3c');   // worn red mohair plush
 const GILT = tint(M.chrome, '#b08a4a');
 
 /** A row of shaped theatre seats (kit/arch.ts theatreRow): plush cushions and backs, cast standards, wooden armrests. */
 function seatRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], r: () => number) {
-  theatreRow(k, x0, x1, z, y, skip, PLUSH, tint(M.steel, '#2a2622'), tint(M.woodDark, '#3a2416'), r);
+  theatreRow(k, x0, x1, z, y, skip, PLUSH, tint(M.steel, '#5a524a'), tint(M.woodDark, '#7a4c2c'), r);
 }
 
 /** Rosettes down the centre of the house ceiling, each with a small pendant glow (most dead). */
@@ -46,9 +47,9 @@ export function genVelvetMoon(c: GenCtx) {
   k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: lob, cellB: -1, mat: GILT });
   const dw = 1.4, dA = [x0 + 0.9, x0 + 0.9 + dw], dB = [x1 - 0.9 - dw, x1 - 0.9];
   const stairDoor = { z0: WALL_T + 0.5, z1: WALL_T + 1.4 };
-  k.room(x0, WALL_T, x1, zl, 0, H, { floor: CARPET, wall: PAPER_RED, ceiling: M.tin },
+  k.room(x0, WALL_T, x1, zl, 0, H, { floor: CARPET, wall: PAPER_RED, ceiling: tint(M.tin, '#d0c0a0') },
     { z1: [{ s0: x1 - dA[1], s1: x1 - dA[0], y0: 0, y1: 2.3 }, { s0: x1 - dB[1], s1: x1 - dB[0], y0: 0, y1: 2.3 }], x1: [{ s0: stairDoor.z0 - WALL_T, s1: stairDoor.z1 - WALL_T, y0: 0, y1: 2.05 }] },
-    { collide: true, skip: ['z0'], dado: tint(M.paneling, '#3a2014') });
+    { collide: true, skip: ['z0'], dado: tint(M.paneling, '#7a4a2c') });
   // ticket booth, concession, poster frames, the film-can foreshadow
   k.box(x0 + 0.3, 0, WALL_T + 0.6, x0 + 1.8, 1.0, WALL_T + 1.8, GILT, { collide: true });
   k.box(x0 + 0.3, 1.0, WALL_T + 0.6, x0 + 1.8, 2.2, WALL_T + 0.63, M.glass, { glass: true, occlude: false });
@@ -61,7 +62,7 @@ export function genVelvetMoon(c: GenCtx) {
   FS.fsFilmCan(k, (x0 + x1) / 2 + 0.9, 0, WALL_T + 2.6);
   // art pass (3 Dec): panelled walls with pilasters and a cornice, a rosette and chandelier, a velvet-rope queue to the
   // doors, the popcorn machine on the concession, a cigarette machine, sand-urn ashtrays, a cardboard standee, a runner
-  const LB = { pilaster: tint(M.paneling, '#4a2414'), panel: GILT, cornice: tint(M.plasterCream, '#b88a5a'), y0: 1.0, every: 2.2 };
+  const LB = { pilaster: tint(M.paneling, '#8a5434'), panel: GILT, cornice: tint(M.plasterCream, '#b88a5a'), y0: 1.0, every: 2.2 };
   wallBreakup(k, x0, zl, x0, WALL_T, 1, 0, 0, H, { ...LB, skip: [[0.3, 1.9]] });
   wallBreakup(k, x1, WALL_T, x1, zl, -1, 0, 0, H, { ...LB, skip: [[stairDoor.z0 - WALL_T - 0.1, stairDoor.z1 - WALL_T + 0.1]] });
   rosetteAt(k, (x0 + x1) / 2, H, (WALL_T + zl) / 2, tint(M.plasterCream, '#c8a878'), 0.45);
@@ -81,13 +82,26 @@ export function genVelvetMoon(c: GenCtx) {
     k.box((x0 + x1) / 2 + 2.0, 0, WALL_T + 2.0, (x0 + x1) / 2 + 2.02, 1.75, WALL_T + 2.7, tint(M.paper, '#d8c8a0'), { occlude: false });   // cardboard standee
   });
   k.artSlot('poster', (x0 + x1) / 2 + 2.025, 0.95, WALL_T + 2.35, 0.65, 1.5, 1, 0, undefined, undefined, 'int.velvet_moon_onesheet_brass_fist');
+  // density pass: a bench between the house doors under a coming-attractions letter board, butt cans in the corners, framed
+  // stills over the concession, a clock by the entrance, radiators under the one-sheets, a payphone by the front
+  k.at(0, () => {
+    P.bench(k, { x: (x0 + x1) / 2, z: zl - 0.3, yaw: 0 }, 1.6, tint(M.woodDark, '#6a4428'));
+    D.letterBoard(k, { x: (x0 + x1) / 2, z: zl - 0.02, yaw: 0 }, 1.4, 0.7, 2.5);
+    for (const tx of [x0 + 0.4, x1 - 0.4]) P.trashCan(k, tx, zl - 0.4);
+    D.wallFrames(k, { x: x1 - 0.02, z: WALL_T + 3.4, yaw: Math.PI / 2 }, 2.6, 2.5, 3);
+    P.wallClock(k, x0 + 0.02, 2.6, WALL_T + 1.2, 1, 0);
+    for (const rz of [WALL_T + 2.85, WALL_T + 5.65]) if (rz < zl - 2) P.radiator(k, { x: x0 + 0.12, z: rz, yaw: -Math.PI / 2 }, 0.8);
+    P.payphone(k, { x: x1 - 0.15, z: WALL_T + 1.0, yaw: Math.PI / 2 });
+    P.shelves(k, { x: x1 - 0.2, z: WALL_T + 3.4, yaw: Math.PI / 2 }, 2.8, { h: 1.7, d: 0.3, levels: 5, goods: 'boxes', fill: 0.95 });   // candy stock behind the counter
+    for (let q = 0; q < 12; q++) k.box(x1 - 0.95 - (q % 3) * 0.13, 1.6 + Math.floor(q / 3) * 0.002, WALL_T + 2.2 + Math.floor(q / 3) * 0.14, x1 - 0.85 - (q % 3) * 0.13, 1.78, WALL_T + 2.3 + Math.floor(q / 3) * 0.14, tint(M.paper, q % 2 ? '#e8d8b0' : '#c83a2a'), { occlude: false });   // popcorn boxes on the case
+  });
 
   k.marker('spawn', (x0 + x1) / 2, 0, WALL_T + 1.4, 'Velvet Moon lobby');
   // ------------------------------------------------ the auditorium: the full width of the building behind the lobby
   const ar = fitRect(c.ring, [x0, zl, x1, zl + 12], [x0 - 12, zl, x1 + 14, zl + 26], [], 0.25);
   const ax0 = ar[0], ax1 = ar[2], az0 = zl + 0.15, az1 = Math.max(ar[3], zl + 14), AH = 9.0, yS = -1.6;   // floor steps down to the stage at yS
   const aud = k.cell('interior.velvet_moon_auditorium', [ax0, yS - 0.2, az0, ax1, AH, az1], 0);
-  k.wall(x0, az0, x1, az0, 0, AH, M.black, 1, [{ s0: dA[0] - x0, s1: dA[1] - x0, y0: 0, y1: 2.3 }, { s0: dB[0] - x0, s1: dB[1] - x0, y0: 0, y1: 2.3 }]);
+  k.wall(x0, az0, x1, az0, 0, AH, tint(PAPER_RED, '#7a3428'), 1, [{ s0: dA[0] - x0, s1: dA[1] - x0, y0: 0, y1: 2.3 }, { s0: dB[0] - x0, s1: dB[1] - x0, y0: 0, y1: 2.3 }]);
   for (const dd of [dA, dB]) k.portalRect(lob, aud, dd[0], zl, dd[1], zl, 0, 2.3);
   k.room(ax0, az0, ax1, az1, yS, AH, { floor: CARPET, wall: tint(PAPER_RED, '#7a3428'), ceiling: tint(M.ceilingPlaster, '#8a7258') }, {}, { collide: true, skip: ['z0'] });
   if (ax0 < x0) k.wall(ax0, az0, x0, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: true });
@@ -103,7 +117,7 @@ export function genVelvetMoon(c: GenCtx) {
     seatRow(k, ax0 + 0.9, ax1 - 0.9, z + 0.45, y, aisle, () => r.next());
   });
   // the stage: apron, proscenium arch with gilt, red curtains drawn back, the screen
-  k.box(ax0 + 1.0, yS, stageZ - 0.2, ax1 - 1.0, yS + 0.9, az1, tint(M.woodDark, '#2a1810'), { collide: true });
+  k.box(ax0 + 1.0, yS, stageZ - 0.2, ax1 - 1.0, yS + 0.9, az1, tint(M.woodDark, '#6a3e24'), { collide: true });
   for (const [cx, w] of [[ax0 + 0.2, 1.6], [ax1 - 1.8, 1.6]] as [number, number][]) k.box(cx, yS, stageZ - 0.6, cx + w, AH - 0.5, stageZ, tint(M.plasterCream, '#8a6a4a'), { collide: true });
   k.box(ax0 + 0.2, AH - 2.2, stageZ - 0.6, ax1 - 0.2, AH - 0.5, stageZ, tint(M.plasterCream, '#8a6a4a'), { occlude: false });
   k.box(ax0 + 1.8, AH - 2.3, stageZ - 0.62, ax1 - 1.8, AH - 2.2, stageZ - 0.6, GILT, { occlude: false });
@@ -119,10 +133,12 @@ export function genVelvetMoon(c: GenCtx) {
   ceilingRosettes(k, ax0, az0, ax1, stageZ, AH);
   // side aisles: sconces with amber shades, exit signs, a fire door each side
   for (let z = az0 + 3; z < stageZ - 1; z += 4) for (const [x, nx] of [[ax0, 1], [ax1, -1]] as [number, number][]) { k.box(Math.min(x, x + nx * 0.12), 2.6, z - 0.15, Math.max(x, x + nx * 0.12), 2.9, z + 0.15, tint(M.bulb, '#ff9050', { e: 1.2 }), { occlude: false }); k.light(x + nx * 0.5, 2.7, z, [1, 0.62, 0.38], 1.3, 'bulb', r.chance(0.3) ? 1 : 0); }
-  for (const [x, nx] of [[ax0, 1], [ax1, -1]] as [number, number][]) { k.box(Math.min(x, x + nx * 0.03), yS + 2.3, stageZ - 2.6, Math.max(x, x + nx * 0.03), yS + 2.5, stageZ - 1.9, M.exitSign, { occlude: false }); k.box(Math.min(x, x + nx * 0.04), yS, stageZ - 2.8, Math.max(x, x + nx * 0.04), yS + 2.2, stageZ - 1.7, tint(M.steel, '#3a2a24'), { collide: true }); }
+  for (const [x, nx] of [[ax0, 1], [ax1, -1]] as [number, number][]) { k.box(Math.min(x, x + nx * 0.03), yS + 2.3, stageZ - 2.6, Math.max(x, x + nx * 0.03), yS + 2.5, stageZ - 1.9, M.exitSign, { occlude: false }); k.box(Math.min(x, x + nx * 0.04), yS, stageZ - 2.8, Math.max(x, x + nx * 0.04), yS + 2.2, stageZ - 1.7, tint(M.steel, '#7a5446'), { collide: true }); }
   // the balcony overhead (closed: chained stair, rats): a slab over the back rows with a parapet and stepped seats on it
   const bz0 = az0 + 0.3, bz1 = az0 + Math.min(8, (stageZ - az0) * 0.45), by = 4.2;
   k.box(ax0, by - 0.4, bz0, ax1, by, bz1, tint(M.plasterCream, '#6a5a48'), { collide: true });
+  for (let x = ax0 + 2; x < ax1 - 1; x += 3) { k.cyl(x, by - 0.46, (bz0 + bz1) / 2, 0.14, 0.06, tint(M.bulb, '#ffd8a0', { e: 1.0 }), 10); k.light(x, by - 0.6, (bz0 + bz1) / 2, [1, 0.82, 0.6], 1.4, 'bulb'); }   // under-balcony downlights
+  k.light((ax0 + ax1) / 2, AH - 1.0, bz1 + 1.5, [0.8, 0.85, 1.0], 2.2, 'bulb');   // projector beam spill off the booth port
   k.box(ax0, by, bz1 - 0.2, ax1, by + 0.9, bz1, tint(M.plasterCream, '#8a6a4a'), { collide: true });
   k.box(ax0, by + 0.88, bz1 - 0.24, ax1, by + 0.95, bz1 + 0.04, GILT, { occlude: false });
   // the back 3 m of the balcony sit under the projection booth
@@ -143,6 +159,10 @@ export function genVelvetMoon(c: GenCtx) {
   k.room(stx0, WALL_T, stx1, az0 + 3.0, 0, by0 + 2.6, { floor: tint(M.planksWorn, '#4a3424'), wall: tint(M.plasterCream, '#8a7a5a'), ceiling: M.ceilingPlaster }, { x0: [{ s0: az0 + 3.0 - stairDoor.z1, s1: az0 + 3.0 - stairDoor.z0, y0: 0, y1: 2.05 }, { s0: 0.25, s1: 1.45, y0: by0, y1: by0 + 2.1 }] }, { collide: true });
   k.stair((stx0 + stx1) / 2, WALL_T + 1.6, 0, 1, stx1 - stx0 - 0.1, 0, by0, tint(M.planksWorn, '#4a3424'), { run: 0.26, rail: 'right', railMat: M.steel });
   P.bareBulb(k, (stx0 + stx1) / 2, WALL_T + 4, by0 + 2.6, 0.8);
+  for (let q = 0; q < 3; q++) D.crate(k, stx0 + 0.45, q * 0.5, WALL_T + 0.45, 0.5);   // spare reel crates at the foot
+  D.fireBuckets(k, { x: stx1 - 0.1, z: WALL_T + 0.9, yaw: Math.PI / 2 }, 2);
+  P.trashCan(k, stx1 - 0.35, WALL_T + 0.3);
+  D.paperStacks(k, stx0 + 0.45, 1.5, WALL_T + 0.45, 2);
   // the booth: a long room over the lobby end of the auditorium at by0, ports onto the screen
   const bx0 = x0 + 1.0, bx1 = stx0, bzz0 = az0, bzz1 = az0 + 3.0;   // the booth ends at the stair's wall; the stair arrives at its top end
   const booth = k.cell('velvet_moon_projection_booth', [bx0, by0, bzz0, bx1, by0 + 2.6, bzz1], 0);
@@ -165,6 +185,15 @@ export function genVelvetMoon(c: GenCtx) {
     G.bb(k, { x: bx1 - 2.4, z: bzz0 + 0.45, yaw: 0 }, -0.9, 0, -0.3, 0.9, 0.85, 0.3, tint(M.woodDark, '#4a3424'), 0.02, { collide: 'cover' });   // rewind bench
     for (let q = 0; q < 6; q++) k.cyl(bx1 - 3.1 + (q % 3) * 0.42, 0.85 + Math.floor(q / 3) * 0.05, bzz0 + 0.45, 0.19, 0.04, tint(M.steel, '#8a8478'), 14);   // film cans
     for (let q = 0; q < 8; q++) k.cyl(bx0 + 0.4 + (q % 2) * 0.42, q * 0.045, bzz0 + 0.5, 0.19, 0.04, tint(M.steel, '#7a7468'), 14);   // a stack of cans by the wall
+    // density pass: reel shelving, a file cabinet of cue sheets, the operator's chair, coat hook, radio, fire buckets, butt can
+    P.shelves(k, { x: bx0 + 2.6, z: bzz0 + 0.2, yaw: Math.PI }, 1.8, { h: 1.9, d: 0.35, levels: 4, goods: 'boxes', mat: tint(M.steel, '#6a7066') });
+    P.fileCabinet(k, { x: bx1 - 0.6, z: bzz0 + 0.35, yaw: Math.PI });
+    P.chair(k, { x: bx1 - 2.4, z: bzz0 + 1.15, yaw: 0 }, tint(M.wood, '#7a5434'));
+    P.coatRack(k, bx0 + 0.4, bzz1 - 0.4);
+    P.trashCan(k, bx1 - 1.2, bzz1 - 0.4);
+    P.tableRadio(k, bx1 - 1.75, 0.85, bzz0 + 0.4, Math.PI);
+    D.paperStacks(k, bx1 - 2.05, 0.85, bzz0 + 0.45, 2);
+    D.fireBuckets(k, { x: bx0 + 0.1, z: bzz0 + 1.6, yaw: -Math.PI / 2 }, 3);
   });
   // seen from the house: the booth and the stair are boxes in the back corner; give them outward faces (auditorium-owned)
   { const pv = k.cur; k.use(aud);
