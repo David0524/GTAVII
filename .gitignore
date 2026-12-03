@@ -24,3 +24,7 @@ tools/textures/scratch/
 tools/textures/masters/
 shots/board/
 shots/board_cine.png
+/node_modules
+shots/audit/
+shots/onb/
+shots/outcomes/
