@@ -278,7 +278,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // M1 must be startable from a new game: its time window vs the clock New game leaves you at
   const m1 = await ev(() => { const T = window.__T74, m = T.missions; const d = [...(m?.missions?.values() ?? [])].find((x) => x.number === 1 && x.kind !== 'side'); if (!d) return null; const c = T.gameplay?.g?.clock?.clock; const mins = T.missions.host?.clock?.().minutes ?? c?.minutes; return { id: d.id, status: m.status(d.id), window: d.requires?.timeWindow ?? null, date: d.requires?.dateRange?.[0] ?? null, clock: mins, note: d.start?.note ?? '' }; });
   const hhmm = (x) => (x == null ? '?' : `${String(Math.floor(x / 60) % 24).padStart(2, '0')}:${String(Math.floor(x % 60)).padStart(2, '0')}`);
-  const m1ok = m1 && m1.status === 'available';
+  const m1ok = m1 && (m1.status === 'available' || m1.status === 'active'); // auto-start missions are already active by now
   const st = await step('new game: M1 can start', !!m1ok, m1 ? `${m1.id} ${m1.status}; window ${m1.window?.join('–')} vs new-game clock ${hhmm(m1.clock)}` : 'no M1', m1ok ? {} : { owner: 'engine (newGame should set the clock to M1\'s dusk start)' });
   if (!m1ok) st.issues.push({ owner: 'engine', what: `New game leaves the clock at ${hhmm(m1?.clock)}; M1 needs ${m1?.window?.join('–')} ("${(m1?.note || '').slice(0, 60)}")` });
   if (!m1ok && m1?.window) {
@@ -334,7 +334,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         const door = await ev((t) => { const g = window.__T74.gameplay?.g; const d = g?.nearestDoor?.(t[0], t[1], 40); return d ? [d.x, d.z] : null; }, o.target ?? [0, 0]);
         const r = await goTo(door ?? o.target, door ? 1.2 : 4, 300, o.id); notes = `${door ? 'to the door' : 'to the marker'} (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
         const used = await useContext(/door/); notes += `; used ${used}`;
-        await sleep(2500); ok = await ev(() => !!window.__T74.missions?.host?.player?.().interior);
+        ok = false; for (let i = 0; i < 8 && !ok; i++) { await sleep(1000); ok = !!(await ev(() => !!window.__T74.missions?.host?.player?.().interior)); } // the interior loads in
         if (!ok) notes += '; not inside';
         break;
       }

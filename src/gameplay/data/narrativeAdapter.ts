@@ -69,6 +69,9 @@ function rect(x0: number, x1: number, z0: number, z1: number) { return [x0, z0, 
 /** the gun permit flag (per lead: `flag.gun_permit.<lead>`); the facade's permit application sets it */
 export const PERMIT_FLAG = 'flag.gun_permit';
 
+/** gameplay's placeholder item ids → narrative's canon ids (loadouts, old saves, debug calls); resolved by giveItem */
+export const LEGACY_ITEM_IDS: Record<string, string> = { 'item.service': 'item.revolver_service', 'item.snub': 'item.mercer_38_pocketbook', 'item.knife': 'item.straight_razor', 'item.bandage': 'item.first_aid' };
+
 export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = () => {}): GameplayContent {
   const items: ItemDef[] = [];
   const weapons: WeaponDef[] = [...DEFAULT_CONTENT.weapons.filter((w) => w.id === 'weapon.fists')];
@@ -132,7 +135,7 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
     luxury: f.luxury, brands: f.brands,
   };
   // leads' start items must exist: swap placeholders for narrative equivalents
-  const swap: Record<string, string> = { 'item.service': 'item.revolver_service', 'item.snub': 'item.mercer_38_pocketbook', 'item.knife': 'item.straight_razor', 'item.bandage': 'item.first_aid' };
+  const swap = LEGACY_ITEM_IDS;
   out.leads = out.leads.map((l) => ({ ...l, startItems: l.startItems.map((s) => (out.items.some((i) => i.id === s.id) ? s : swap[s.id] && out.items.some((i) => i.id === swap[s.id]) ? { ...s, id: swap[s.id] } : null)).filter((x): x is { id: string; qty: number } => !!x) }));
   return out;
 }

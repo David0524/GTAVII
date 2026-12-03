@@ -19,6 +19,7 @@
  * Tailored pieces are ordered: paid up front, ready `days` later, collected at the shop.
  * Pure and deterministic; the facade owns the money.
  */
+import { us } from '../core/usText';
 import type { GarmentDef, OutfitDef } from '../data/schema';
 
 export type Slot = GarmentDef['slot'];
@@ -118,7 +119,7 @@ export class Closet {
     return [...this.pieces.values()].filter((p) => !p.shops.length || p.shops.includes(shop)).map((p) => ({
       id: p.id, name: p.name, slot: p.slot, tier: p.tier, price: p.price, days: p.days ?? 0,
       fits: !p.leads?.length || p.leads.includes(lead),
-      colours: p.colours.map((c) => ({ colour: c, owned: own.has(`${p.id}|${c}`) })),
+      colours: p.colours.map((c) => ({ colour: c, label: us(c), owned: own.has(`${p.id}|${c}`) })), // colour: the id (renderer, saves); label: what the shop shows, in US spelling
     })).sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot) || a.price - b.price);
   }
   /** Can this lead buy it here? Returns the price, or a reason. */
