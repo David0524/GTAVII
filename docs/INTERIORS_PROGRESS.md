@@ -736,3 +736,40 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
 - **Desk:** the desk front was a featureless dark slab at eye level. It now has raised panels with a dark plinth and top moulding, and a brass DESK OFFICER plate (int.precinct_desk_officer).
 - **Room:** the flag on its staff behind the desk (moved off the gate passage), a wall clock and the MIDTOWN CENTRAL PRECINCT plaque over the desk (int.precinct_plaque), a patrol-notice cork board, a radiator, a coat rack.
 - **Housekeeping:** Whitlock's nameplate comment corrected to G. R. (Gordon). Narrative's brand renames (Manhattan Tomes, Shuffler, Valmonde, Halvorsen) need no change, because interiors reference brands by id only.
+
+## Art upgrade, first four heroes (3 Dec)
+
+Oversight's directive: real meshes, trim on every wall and ceiling, practicals that emit, nothing black, and a measured prop density. Boards: `docs/interiors/velvet_moon_v1v2.jpg`, `bank_branch_v1v2.jpg`, `station_house_v1v2.jpg`, `carmen_apartment_v1v2.jpg`.
+
+**New kit**
+- `kit/arch.ts`: wallBreakup (pilasters, panel mouldings, frieze and cornice), ceilingCoffers with rosettes, theatreRow (shaped seats).
+- `kit/civic.ts`: potted palm, rug, stanchions, big clock, flag stand, pedestal desk, banker's lamp, bookcase, sconce, globe pendant.
+- `kit/domestic.ts`: panelled bed, nightstand, table and floor lamps, curtains, picture rail, coffee table, crucifix, calendar, hall tree, telephone bench, bath fittings.
+- Low tier simplifies palms, grilles, flutes, books, rosette beads and clock ticks.
+
+**Tooling and lighting**
+- `tools/interiors/density.ts` prints props/m² and tris per room. Targets: public ≥6, homes ≥8, back-of-house ≥4. Circulation is exempt.
+- Bake: an absolute fill floor, so no face bakes to black.
+
+**Per room** (tris are High / Low; draws are the gallery's draw calls for the whole interior)
+
+| Interior | Room | m² | props/m² (v1 → v2) | tris High / Low | Draws |
+|---|---|---|---|---|---|
+| Velvet Moon | lobby | 70 | 2.4 → 6.7 | 12.7k / 6.6k | 6–13 |
+| | auditorium | 485 | 9.5 | 99.6k / 31.8k | |
+| | booth | 27 | 1.1 → 6.5 | 4.2k / 1.8k | |
+| Bank | hall | 347 | 1.1 → 7.4 | 82.4k / 38.1k | 10 |
+| | Whitlock's office | 23 | 2.0 → 16.4 | 8.0k / 4.0k | |
+| Precinct | public room | 83 | 1.5 → 7.9 | 18.7k / 9.4k | 10–14 |
+| | booking | 75 | 1.4 → 4.1 | 9.9k / 6.8k | |
+| | corridor | 19 | 0.2 → 3.7 | 2.5k / 1.5k | |
+| Carmen 5D | living | 21 | 2.5 → 13.4 | 7.2k / 4.3k | 24–34 |
+| | bedroom | 15 | 0.9 → 9.2 | 4.8k / 2.8k | |
+| | kitchen | 17 | 5.4 → 7.6 | 4.4k / 2.8k | |
+| | bath | 11 | 2.1 → 6.0 | 2.8k / 1.8k | |
+| | foyer | 10 | 0.4 → 4.7 | 2.0k / 1.3k | |
+
+**Still short**
+- Carmen's foyer and bath are under the homes target of 8. Both are small rooms that hold their fixtures.
+- Velvet Moon's auditorium is the heaviest room at 31.8k Low tris. Seat rows beyond the screen's falloff could drop to the Low seat on mid tiers.
+- No engine number for the phone tier exists yet. The working target is ≤60k Low tris per resident interior, and all four heroes are under it. I've asked the engine to confirm.
