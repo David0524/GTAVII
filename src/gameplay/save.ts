@@ -22,6 +22,8 @@ export interface SaveV3 {
   teach?: { shown: string[]; done: string[] };
   /** collectibles picked up (meta/collectibles.ts) */
   collected?: string[];
+  /** random events: last-fired times (meta/randomEvents.ts) */
+  randomEvents?: unknown;
   v: 3 | 4;
   inventory: Record<string, SavedLeadInv>;
   health: Record<string, unknown>;

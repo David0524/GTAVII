@@ -24,6 +24,7 @@ import { Props, PROP_DEFS, type PropType } from './props/props';
 import { FurnitureStream, type FurnitureItem } from './props/furniture';
 import { Teach, SPRINT_TEACH_M } from './meta/teach';
 import { Collectibles, type CollectibleSpot } from './meta/collectibles';
+import { RandomEvents, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
@@ -482,6 +483,75 @@ export class Gameplay {
     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
     return squad;
   }
+  // ------------------------------------------------------------------ random events (meta/randomEvents.ts)
+  /** narrative's repeatable random events: when and where one fires (heat, clock, act, cooldowns, one live at a time) */
+  readonly randomEvents = new RandomEvents();
+  private story = { act: 1, inMission: false };
+  private eventT = 0;
+  /** the engine's resolved triggers (spots as x/z) */
+  loadEventTriggers(list: readonly EventTrigger[]) { return this.randomEvents.load(list); }
+  /** the story state the triggers read: the act, and whether a story mission is running */
+  setStory(o: { act?: number; inMission?: boolean }) { Object.assign(this.story, o); }
+  /** the engine ends the encounter (done, ignored, walked away): frees its live slot */
+  randomEventEnded(id: string) { return this.randomEvents.ended(id); }
+  private updateRandomEvents(dt: number) {
+    if ((this.eventT -= dt) > 0 || !this.player) return; this.eventT = 1;
+    const p = this.player.position();
+    const fired = this.randomEvents.tick({ x: p[0], z: p[2], minutes: this.clock.clock.minutes, day: this.clock.clock.day, heat: this.policeSys.phase(this.player.id) !== 'none', inMission: this.story.inMission, act: this.story.act });
+    if (fired) this.emit('notice', { kind: 'randomEvent', id: fired.trigger.id, spec: fired.trigger.spec, spot: fired.spot });
+  }
+  /** deliver's `softTimerS`: full pay on time, a quarter less per soft-timer's worth late, never below half */
+  latePay(base: number, elapsedS: number, softTimerS?: number) { return latePay(base, elapsedS, softTimerS); }
+  /**
+   * An event's outcome (narrative's `outcomes.<choice>`): tip / cash [min, max] in dollars, an item given (keep) and
+   * fenced for `fence` dollars, a kept item as a witnessed `crime` (`crimeVisible`: the witness system decides),
+   * `heat` -1 (wallets handed to a cop), `vendorFreeDays` / `vendorClosedDays` at the spot, `blockGoodwill` (the block
+   * remembers you helped). Returns what was applied.
+   */
+  applyEventOutcome(o: Record<string, unknown>, ctx: { at?: [number, number]; id?: string } = {}) {
+    const p = this.player; if (!p) return null;
+    const lead = p.lead, pos = p.position(), at = ctx.at ?? [pos[0], pos[2]];
+    const range = (v: unknown) => (Array.isArray(v) ? Math.round((Number(v[0]) + this.rng.next() * (Number(v[1] ?? v[0]) - Number(v[0]))) * 100) : typeof v === 'number' ? v * 100 : 0);
+    const out: Record<string, unknown> = {};
+    const tip = range(o.tip) + range(o.cash); if (tip) { this.inv.addMoney(lead, tip, 'event'); out.cents = tip; }
+    if (typeof o.item === 'string') {
+      if (!this.reg.items.has(o.item)) this.reg.items.set(o.item, { id: o.item, name: o.item.replace(/^item\./, '').replace(/_/g, ' '), kind: 'misc', price: 0, stack: 9, sellable: true } as ItemDef);
+      if (typeof o.fence === 'number') { this.inv.addMoney(lead, o.fence * 100, 'fence'); out.fenced = o.fence * 100; } else { this.inv.give(lead, o.item, 1); out.item = o.item; }
+    }
+    if (typeof o.crime === 'string') { const c = this.crime(o.crime as CrimeKind, { at: [at[0], pos[1], at[1]], visible: o.crimeVisible !== false }); out.crime = c ? c.kind : null; }
+    if (typeof o.heat === 'number' && o.heat < 0) { let n = -o.heat; for (const r of [...this.policeSys.reports].filter((r) => r.perp === p.id).sort((a, b) => b.heat - a.heat)) { if (n <= 0) break; r.heat = Math.max(0, r.heat - 1); n--; } out.heat = o.heat; }
+    if (typeof o.vendorFreeDays === 'number') { const id = `ev.free.${ctx.id ?? 'event'}.${this.clock.clock.day}`; this.addVendorPerk({ id, where: { x: at[0], z: at[1], r: 25 }, free: true }); this.timedPerks.push({ id, until: this.clock.clock.day + o.vendorFreeDays }); out.vendorFreeDays = o.vendorFreeDays; }
+    if (typeof o.vendorClosedDays === 'number') { this.emit('notice', { kind: 'vendorClosed', at, days: o.vendorClosedDays }); out.vendorClosedDays = o.vendorClosedDays; }
+    if (typeof o.blockGoodwill === 'number') { for (let i = 0; i < o.blockGoodwill; i++) this.remember('helped', [at[0], 0, at[1]]); out.blockGoodwill = o.blockGoodwill; }
+    this.emit('notice', { kind: 'eventOutcome', id: ctx.id ?? null, ...out });
+    return out;
+  }
+  /** Give an item, registering an id the content didn't declare as a quest item instead of throwing (objective pick-ups). */
+  giveItem(lead: string, id: string, qty = 1) {
+    if (!this.reg.items.has(id)) this.reg.items.set(id, { id, name: id.replace(/^item\./, '').replace(/_/g, ' '), kind: 'misc', price: 0, stack: 20, sellable: false } as ItemDef);
+    return this.inv.give(lead, id, qty);
+  }
+  private timedPerks: { id: string; until: number }[] = [];
+  // the hot-dog cart fire: a real fire on the cart, an extinguisher to put it out, 40 s before the umbrella goes
+  private cartFire: { fire: string; t: number; out: boolean; lost: boolean; douseFor: number } | null = null;
+  static CART_FIRE = { loseAfterS: 40, douseS: 8, reach: 3 } as const;
+  startCartFire(at: [number, number]) { const f = this.fire.start(at[0], at[1], 'wood', null, 1.4); f.fuel = 60; this.cartFire = { fire: f.id, t: 0, out: false, lost: false, douseFor: 0 }; return f.id; }
+  cartFireState() { const c = this.cartFire; return c ? { out: c.out, lost: c.lost, elapsedS: +c.t.toFixed(1) } : null; }
+  private updateCartFire(dt: number) {
+    const c = this.cartFire; if (!c || c.out || c.lost) return;
+    c.t += dt;
+    if (c.douseFor > 0) { c.douseFor -= dt; if (this.fire.douse(c.fire, (60 / Gameplay.CART_FIRE.douseS) * dt)) { c.out = true; this.emit('notice', { kind: 'cartFireOut' }); return; } }
+    if (!this.fire.fires.has(c.fire)) { c.out = true; return; }
+    if (c.t >= Gameplay.CART_FIRE.loseAfterS) { c.lost = true; this.emit('notice', { kind: 'cartLost' }); }
+  }
+  /** crouched within `r` m behind a ped who hasn't turned to you: the radio thief, caught in the act */
+  sneakedUpOn(pedId: string, r = 3) {
+    const p = this.player, q = this.port.ped(pedId); if (!p || !q || !this.pc.crouch) return false;
+    const pos = p.position(), d = Math.hypot(q.x - pos[0], q.z - pos[2]); if (d > r) return false;
+    const facing = Math.abs(wrapAngle(Math.atan2(-(pos[0] - q.x), -(pos[2] - q.z)) - q.yaw));
+    return facing > Math.PI * 0.55; // he's looking the other way (behind his shoulder line)
+  }
+
   /** things to pick up off the street (meta/collectibles.ts): Hollis's postcards, a goto's scattered `collect` items */
   readonly collectibles = new Collectibles();
   /** Place collectibles (the engine resolves narrative's `at` to x/z). Unknown items are registered as quest items. Returns how many were placed. */
@@ -1547,7 +1617,7 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ one context button (TOUCH_CONTROLS.md)
   /** What the single context button would do right now, highest priority first. The UI shows `label`. */
-  contextAction(): { kind: 'collect' | 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
+  contextAction(): { kind: 'douse' | 'collect' | 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
     const p = this.player.position();
     const enc = [...this.policeSys.units.values()].find((u) => u.state === 'encounter' && Math.hypot(u.x - p[0], u.z - p[2]) < 6);
@@ -1579,6 +1649,7 @@ export class Gameplay {
     for (const a of this.ai.agents.values()) if (a.wounded && a.alive && !a.spared && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < Gameplay.DOWNED.spareR) return { kind: 'spare', label: 'Leave him be', target: a.id };
     { const c = this.confrontedBy(); if (c) return { kind: 'shoveBack', label: 'Shove back', target: `ped:${c.pedId}` }; }
     { const hc = this.horseContext(p); if (hc) return hc as never; }
+    { const c = this.cartFire; if (c && !c.out && !c.lost && this.inv.has(this.player!.lead, 'item.fire_extinguisher')) { const f = this.fire.fires.get(c.fire); if (f && Math.hypot(f.x - p[0], f.z - p[2]) <= Gameplay.CART_FIRE.reach) return { kind: 'douse', label: 'Put it out', target: c.fire } as never; } }
     { const c = this.collectibles.nearest(p[0], p[2]); if (c) return { kind: 'collect', label: `Pick up the ${this.reg.items.get(c.item)?.name ?? 'thing'}`, target: c.id } as never; }
     // a witness on his way to report you, within reach: lean on him, or (hold) pay him off (narrative M1 o7b's verbs)
     for (const w of this.witnesses.list.values()) {
@@ -1605,6 +1676,7 @@ export class Gameplay {
       case 'pickUp': this.loot(); break;
       case 'leanOnWitness': if (a.target) this.intimidate(a.target); break;
       case 'collect': if (a.target) this.pickUpCollectible(a.target); break;
+      case 'douse': if (this.cartFire) this.cartFire.douseFor = 1.2; break; // a press keeps the spray on ~1 s; holding (repeated presses) puts it out
       case 'sootheHorse': if (this.horse?.soothe) this.horse.soothe.holding = true; break;
       case 'takeHalter': this.leadHorse(true); break;
       case 'shoveBack': { const c = this.confrontedBy(); if (c) { this.confronts.delete(c.pedId); this.startBrawl(c.pedId, 'shoved'); } break; }
@@ -1719,6 +1791,9 @@ export class Gameplay {
     this.updateGunner(dt);
     this.updateTeach(dt);
     this.updateHorse(dt);
+    this.updateRandomEvents(dt);
+    this.updateCartFire(dt);
+    if (this.timedPerks.length) for (const t of this.timedPerks.splice(0)) { if (this.clock.clock.day >= t.until) this.removeVendorPerk(t.id); else this.timedPerks.push(t); }
     if (this.pendingFurniture) { const f = this.pendingFurniture; this.pendingFurniture = null; this.bindFurniture(f); }
     this.streamFurniture();
     const T0 = now();
@@ -3429,7 +3504,7 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -3438,6 +3513,7 @@ export class Gameplay {
     this.closet.restore((s as any).closet);
     this.teach.restore((s as any).teach);
     this.collectibles.restore((s as any).collected);
+    this.randomEvents.restore((s as any).randomEvents);
     this.permits.clear(); this.permitRefused.clear();
     this.luxOwned.clear(); this.tenancy.clear();
     for (const [l, a] of Object.entries(((s as any).luxury?.owned ?? {}) as Record<string, string[]>)) this.luxOwned.set(l, new Set(a));

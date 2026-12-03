@@ -1305,3 +1305,24 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - A spot glints within 6 m and is picked up within 1.5 m. It gives the item (unknown quest items are registered on the fly), and a `collected` notice carries narrative's line and speaker.
   - What's been picked up is saved and never comes back. Test: `collectibles.test.ts`. 295 pass in all.
 - **Visual smoke** on engine 5ce60b10: 7/7, with dropped guns drawn.
+
+## Narrative's random events: the director, outcomes, the cart fire (2026-12-03)
+- **The director** (`meta/randomEvents.ts`; facade `loadEventTriggers`, `setStory`, `randomEventEnded`, notice `randomEvent {id, spec, spot}`):
+  - Gameplay decides when and where one of narrative's six repeatable events fires. The engine resolves the spots.
+  - A spot must be within `radius`, inside the time window (which can wrap midnight). The player must have no heat and not be in a story mission, and the story must be at act `minActs` or later.
+  - Each event has its own cooldown. The group allows one live event at a time, 6 min between any two, and never within 150 m of the last one's spot.
+  - Cooldowns are saved.
+- **Outcomes** (`applyEventOutcome`, narrative's `outcomes.<choice>`):
+  - tip or cash ranges;
+  - a fence's price;
+  - a kept item as a witnessed theft (the witness system decides whether anyone saw);
+  - heat −1 when the wallets go to a cop;
+  - vendor free days, which expire, and vendor closed days;
+  - block goodwill (the street remembers you helped).
+- **The hot-dog cart fire:** a real gameplay fire. With the extinguisher, "Put it out" on the context button empties it in about 8 s of spray. Left 40 s, the cart is lost. Fire's new `douse` verb.
+- **`sneakedUpOn(ped)`:** crouched within 3 m, behind him. This is the radio thief's "caught in the act".
+- **`latePay`:** deliver's `softTimerS`. Full pay on time, a quarter less per soft-timer's worth late, never below half.
+- **Quest items:**
+  - The loader now reads narrative's `items/quest.json`. Before this, a pick-up of the sugar, the extinguisher or a postcard would have thrown "unknown item".
+  - `giveItem` registers any undeclared id instead of throwing.
+- **Tests:** `random_events.test.ts` (5). 301 pass in all.
