@@ -58,3 +58,23 @@ y0 = 100 + len(MENUS) * (h + 56) + 10
 wrap(d, pad, y0, 'Before: Design A\'s tells everywhere: tiny tracked capitals for every label (CASH ON HAND, HE\'S SELLING · 5, CARRY · POCKET), amber bars and amber-tinted selections, an amber Buy button; the tab keys printed as "BRACKET".', f_n, 120, (215, 215, 215))
 wrap(d, pad + col + pad, y0, 'After: sentence case with no tracking (the period newspaper keeps its caps), white as the only accent (a white-tinted selection, a white Buy button with a black label); shops show the focused item big (drawing, facts, price, how short you are) and the car lot opens on its first car as the hero, rows at Pockets size; the real key names ([ and ]), and the menus scaled up on taller screens (x1.2 at 1080p, x1.55 at 1440p). GTA VI and V menus: white on dark, plain labels, one accent; ours now the same, in our own type.', f_n, 120, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_04.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 5: HUD pass 2, the weapon readout and the weapon wheel (before 1080p / after 1080p, the wheel at 1080p and on a phone)
+P5 = [('audit/now/audit_hud_hd.png', 'BEFORE · readout: a text label and pips'), ('hud2/after/hud2_readout_hd.png', 'AFTER · readout: the gun and its rounds'),
+      ('hud2/after/hud2_wheel_hd.png', 'AFTER · the wheel, 1080p'), ('hud2/after/hud2_wheel_touch_phone.png', 'AFTER · the wheel, iPhone landscape, touch')]
+col = (W - pad * 3) // 2; h = int(col * 9 / 16)
+page = Image.new('RGB', (W, 100 + 2 * (h + 60) + 360), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'The weapon wheel and the weapon readout (HUD pass 2)', font=f_h, fill=(240, 240, 240))
+d.text((W - pad - 640, 40), 'our 1974 object in GTA VI\'s grammar', font=f_s, fill=(160, 160, 160))
+for k, (p, label) in enumerate(P5):
+    im = Image.open(os.path.join(root, 'shots', p)).convert('RGB'); im = im.resize((col, int(im.height * col / im.width)))
+    x = pad + (k % 2) * (col + pad); y = 100 + (k // 2) * (h + 60)
+    page.paste(im.crop((0, 0, col, min(h, im.height))), (x, y))
+    d.text((x, y + min(h, im.height) + 12), label, font=f_l, fill=(240, 194, 58) if k else (200, 90, 80))
+y0 = 100 + 2 * (h + 60) + 10; c3 = (W - pad * 4) // 3
+for k, (hd, txt) in enumerate([
+    ('Before', 'The equipped gun was a text label with pips for rounds and "12 spare". The selector was a list on a hairline ellipse: names and notes, no picture of the gun, no direction to aim, no slow-down.'),
+    ('After', 'Top right: the gun itself (engine itemThumb, the drawn icon until the render lands; the lab has no engine, so these frames show the icon), rounds in it over rounds on you, the name and what shows. The wheel: a ring of black enamel segments with a chrome rim, the lit slot in cream enamel, the gun in each slot with its total rounds, a gold dot on the one drawn; the hub gives name, rounds, whether it prints, and what your coat hides. Hold the selector, aim with the mouse, either stick or the finger still down from the long-press, let go to draw; a tap works too. The world runs at a quarter speed while it\'s open (gameplay 7142b3db).'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA VI and V: a radial wheel by class with slow motion while it is held, and the weapon as a picture with its ammo top right. RDR2: a wheel too, with a period object\'s heft. Ours keeps the genre\'s mechanic (hold, aim, release; slow-mo; the gun as a picture) but not their geometry, colours or icons: enamel and chrome, our own type, and concealment in the hub, our mechanic.')]):
+    x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_05.jpg'); page.save(out, quality=82); print(out)
