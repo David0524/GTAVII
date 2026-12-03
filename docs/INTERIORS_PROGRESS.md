@@ -592,3 +592,26 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - Delphine (modest co-op) gets a dinette alcove: a chrome table for four, a maple hutch with the good plates, a calendar.
   - Delphine's sofa moved to the party wall, and her green-notebook stash sits on the alcove table.
 - **Critique:** Nick's dining room is wider than it needs to be (10.8 m across both columns); a library or study could take the party-wall end. The kitchens are still bare runs (counter and fridge only), so a kitchen dressing pass comes next.
+
+## Penn Station v1: concourse, IND platform, two exits (2026-12-03)
+- **Ids:** `interior.penn_station_concourse` (the root unit) and child `interior.penn_ind_platform`. Board: docs/interiors/penn_station_v1.jpg (concourse, IND mezzanine, IND platform, 7th Ave stair). Stress: 0 failures.
+- **Placement:**
+  - The Garden's 8th Ave frontage, building 4188 (a 1968 strip). The data's footprint for that block doesn't front W 33rd, so `HERO_PLACEMENT.building` pins it.
+  - The 8th Ave stair stays inside the footprint.
+  - The 7th Ave stair rises to the west sidewalk near W 32nd. Its ground cut-out is baked by tools/interiors/bakeBelow.ts, which buildIndex now runs, to public/data/interiors/below/-4_-4.json at world y −0.02.
+- **Plan:** local frame, s along 8th Ave and d toward 7th.
+  - Vestibule with double doors and a newsstand, then a stair down 5 m to the junction.
+  - West: the IND Eighth Ave mezzanine under the avenue. Token booth; a turnstile line closed by railings, so fare evasion means vaulting; a stair down to the island platform at −9.6 with the third-rail hazard and solid tunnel mouths.
+  - East: the main concourse, 44 × 54 m:
+    - split-flap departures board, Amtrak and LIRR windows with queue stanchions, information booth;
+    - benches (the M09 o10 breather), closed track gates with stair heads, coin lockers (loc.penn_station_lockers, locker 1147 stash), Nadine's hot-dog counter, shoeshine stand, payphone bank, transit police post;
+    - porter, commuter and sleeper slots, baggage carts, hanging direction signs;
+    - the M09 o9 safe zone.
+  - Then a 175 m passage (shuttered shops, a stair up halfway) to the 7th Ave stair hall.
+- **Runtime:** `ensure(childId)` builds the parent via `HERO_CHILDREN`: the IND platform, the Corwin basement and shaft, and the 33rd St passage (renamed to `interior.passage_33rd`).
+- **Tooling:** the gallery camera clamps to terrain height, so below-grade captures need `&lift=14`. probe.ts prints per-cell triangles (`TRIS=1`, `Q=high`).
+- **Critique:**
+  - Triangles on High: concourse 85k, passage 64k, platform 52k. Mostly the bake tessellation over long surfaces; portal culling shows one or two of these cells at a time.
+  - The concourse is still a big open hall: real 1974 Penn had retail islands, low soffits and a cramped LIRR side. A density pass with partitions comes next.
+  - The 7th Ave sidewalk kiosk and railings are the engine's (request 12).
+- **Art ids for narrative:** int.penn_station_sign, int.penn_wayfinding, int.penn_departures_board, int.penn_amtrak_tickets, int.penn_lirr_tickets, int.penn_track_0..2, int.penn_police_post, int.penn_information, int.penn_7th_ave_exit, int.penn_ind_tablet.
