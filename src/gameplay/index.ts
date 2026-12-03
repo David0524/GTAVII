@@ -26,6 +26,7 @@ import { Teach, SPRINT_TEACH_M } from './meta/teach';
 import { Collectibles, type CollectibleSpot } from './meta/collectibles';
 import { LEGACY_ITEM_IDS } from './data/narrativeAdapter';
 import { us } from './core/usText';
+import { Notebook, type ContactLine, type JobLine, type AddressLine } from './meta/notebook';
 import { RandomEvents, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
@@ -93,7 +94,7 @@ import { TUNE, SessionRecorder } from './tuning';
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export type GameplayEventType = 'teach' | 'taught' | 'quest' | 'take' | 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
   | 'impact' | 'bark' | 'radio' | 'witness' | 'police' | 'melee' | 'money' | 'pickup' | 'ring' | 'call' | 'wear' | 'geyser' | 'tyreShot' | 'notice'
-  | 'copKilled' | 'essentialKilled' | 'cleared' | 'released' | 'fire' | 'context' | 'cab' | 'tackle';
+  | 'copKilled' | 'essentialKilled' | 'cleared' | 'released' | 'fire' | 'context' | 'cab' | 'tackle' | 'notebook';
 
 /** Per-quality budgets (brief: 12 combatants on High within 1.5 ms; 6 on mobile Low). */
 /** How much a drink goes to your head (0..1 scale; effects stay modest and wear off in a few minutes). */
@@ -351,6 +352,7 @@ export class Gameplay {
     const prev = this.player;
     if (prev && prev.id !== p.id) { this.healthSys.remove(prev.id); this.melee.remove(prev.id); this.actors.delete(prev.id); }
     this.player = p;
+    { const L = this.reg.leads.get(p.lead); if (L?.home && L.homeAt) this.noteAddress({ id: L.home, name: `${L.name}'s place`, x: L.homeAt[0], z: L.homeAt[1], note: 'home' }); } // the first line in his notebook
     const prof = this.reg.lead(p.lead);
     const inv = this.inv.ensure(p.lead);
     if (!this.healthSys.state(p.id)) this.healthSys.register(p.id, { maxHp: prof.maxHp, regenCeiling: prof.regenCeiling, isPlayer: true, armor: inv.armor });
@@ -568,6 +570,15 @@ export class Gameplay {
     return out;
   }
   /** Give an item, registering an id the content didn't declare as a quest item instead of throwing (objective pick-ups). */
+  // ------------------------------------------------------------------ the pocket notebook (meta/notebook.ts; UI's Pocketbook page)
+  readonly notebookStore = new Notebook((section, line, isNew) => this.emit('notebook', { section, line, isNew }));
+  /** What the Pocketbook page shows: { contacts, jobs (open first), addresses }. 'notebook' {section, line, isNew} on every new or changed line. */
+  notebook() { return this.notebookStore.view(); }
+  /** The engine / narrative write lines from mission and dialogue events (met someone, a job offered or closed, an address given). */
+  noteContact(c: Omit<ContactLine, 'met'>) { return this.notebookStore.contact(c, this.clock.clock.day); }
+  noteJob(j: Omit<JobLine, 'written'>) { return this.notebookStore.job(j, this.clock.clock.day); }
+  noteAddress(a: Omit<AddressLine, 'written'>) { return this.notebookStore.address(a, this.clock.clock.day); }
+
   /**
    * The canonical item id for anything a caller might pass: the id itself; gameplay's placeholder ids (item.snub →
    * narrative's item.mercer_38_pocketbook); or a weapon id (weapon.X → the item that carries it). null if nothing fits.
@@ -1846,7 +1857,8 @@ export class Gameplay {
       case 'stowBody': this.stowBody(a.target!); break;
       case 'door': { const d = this.nearestDoor(this.player.position()[0], this.player.position()[2]); if (d && !d.locked) this.doors?.open?.(d.id); this.emit('notice', { kind: 'door', id: a.target, locked: d?.locked ?? false }); break; }
       case 'talk': {
-        if (this.talkers && this.talkers.nearestTalkable(this.player.position()[0], this.player.position()[2], 2)?.id === a.target) this.talkers.talk(a.target!);
+        const tk = this.talkers?.nearestTalkable(this.player.position()[0], this.player.position()[2], 2);
+        if (tk && tk.id === a.target) { this.talkers!.talk(a.target!); if (tk.id.startsWith('mission.')) this.noteJob({ id: tk.id, title: tk.name, status: 'open', at: [tk.x, tk.z] }); } // a giver's offer goes in the notebook
         else { this.port.command(a.target!, { type: 'face', x: this.player.position()[0], z: this.player.position()[2] }); this.emit('bark', { who: a.target, line: 'greet' }); }
         break;
       }
@@ -3681,7 +3693,7 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(), notebook: this.notebookStore.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -3691,6 +3703,7 @@ export class Gameplay {
     this.teach.restore((s as any).teach);
     this.collectibles.restore((s as any).collected);
     this.randomEvents.restore((s as any).randomEvents);
+    this.notebookStore.restore((s as any).notebook);
     this.permits.clear(); this.permitRefused.clear();
     this.luxOwned.clear(); this.tenancy.clear();
     for (const [l, a] of Object.entries(((s as any).luxury?.owned ?? {}) as Record<string, string[]>)) this.luxOwned.set(l, new Set(a));

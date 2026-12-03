@@ -24,6 +24,8 @@ export interface SaveV3 {
   collected?: string[];
   /** random events: last-fired times (meta/randomEvents.ts) */
   randomEvents?: unknown;
+  /** the pocket notebook: contacts, jobs, addresses (meta/notebook.ts) */
+  notebook?: unknown;
   v: 3 | 4;
   inventory: Record<string, SavedLeadInv>;
   health: Record<string, unknown>;
