@@ -139,7 +139,7 @@ for k, (hd, txt) in enumerate([
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_08.jpg'); page.save(out, quality=82); print(out)
 
 # ---- page 9: the Pocketbook (narrative 2eac1cd6): our phone, RDR2's journal in 1974
-P9 = [('pb/pocketbook_people_hd', 'Teddy\'s memo book, 1080p'), ('pb/pocketbook_delphine_hd', 'Delphine\'s steno pad, 1080p'), ('pb/pocketbook_nick_hd', 'Nick\'s diary, 1080p'), ('pb/pocketbook_people_phone', 'Teddy\'s book, iPhone'), ('pb/pocketbook_jobs_hd', 'Jobs (a waypoint on jobs with a place)'), ('pb/clothes_hd', 'The tailor\'s mirror, never empty')]
+P9 = [('pb/pocketbook_people_hd', 'Teddy\'s memo book, 1080p'), ('pb/pocketbook_people_phone', 'Teddy\'s book, iPhone: name and tabs on one row, short fade'), ('pb/pocketbook_delphine_hd', 'Delphine\'s steno pad, 1080p (centre line faint)'), ('pb/pocketbook_nick_phone', 'Nick\'s diary, iPhone'), ('pb/clothes_hd', 'Tailor, 1080p: the cloth with the garment drawn on it, Order bar in view'), ('pb/clothes_phone', 'Tailor, iPhone: mirror, read-offs and price fit')]
 page = Image.new('RGB', (W, 100 + 3 * (h + 60) + 330), (18, 18, 18)); d = ImageDraw.Draw(page)
 d.text((pad, 30), 'The Pocketbook (HUD pass 3)', font=f_h, fill=(240, 240, 240))
 d.text((W - pad - 640, 40), 'GTA VI\'s phone, as a 1974 lead would carry it', font=f_s, fill=(160, 160, 160))

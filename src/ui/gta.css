@@ -510,3 +510,19 @@ body:not(.touch) .u-clothes .cs-a { grid-template-columns: 200px minmax(300px, .
   .pb .pb-tabs { grid-column: 2; margin: 0 !important; }
   .pb .pb-page { grid-column: 1 / -1; }
 }
+/* tailor: vh is multiplied by the menu zoom, so size the cloth against the zoom; the Order/Buy button rides the bottom of the
+   mirror and never scrolls out of view (oversight: "Order · $185" clipped at 1080p) */
+body:not(.touch) .u-clothes .cs-cloth { height: calc(26vh / var(--menu-zoom, 1)) !important; }
+.u-clothes .cs-mirror { display: flex; flex-direction: column; }
+.u-clothes .cs-mirror > * { flex: none; }
+.u-clothes .cs-btns { position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding: 8px 0 2px; background: linear-gradient(to bottom, transparent, #0d0d0d 10px); }
+.u-clothes .cs-btns:empty { display: none; }
+.u-clothes .cs-cloth .cs-garment { height: 82% !important; max-height: 82%; width: auto !important; }
+.u-clothes .cs-cloth { place-items: center; }
+@media (max-height: 480px) {
+  .u-clothes .cs-cloth { height: 22vh !important; }
+  .u-clothes .cs-reads { font-size: 14px !important; margin-top: 2px; }
+  .u-clothes .cs-mirror h3 { font-size: 15px !important; }
+  .u-clothes .cs-btns { padding-top: 6px; }
+  .u-clothes .cs-btns .u-btn { min-height: 40px; padding-top: 6px !important; padding-bottom: 6px !important; }
+}
