@@ -98,3 +98,93 @@ export function fsRentTorn(k: Kit, x: number, y: number, z: number) {
     k.box(x + 0.16, y + 0.001, z + 0.05, x + 0.24, y + 0.003, z + 0.16, tint(M.paper, '#e8dec0'), { occlude: false });   // the torn-off corner
   });
 }
+/** After side.high_line: a framed print of a freight train on the High Line, hung behind the Corwin desk (narrative density pass). */
+export function fsHighLinePrint(k: Kit, x: number, y: number, z: number, nx: number, nz: number) {
+  k.variant('fs_high_line_after', { quest: Q('high_line'), show: 'after' }, () => {
+    const tx = Math.abs(nz) > 0.5 ? 0.3 : 0.012, tz = Math.abs(nx) > 0.5 ? 0.3 : 0.012;
+    k.box(x - tx, y - 0.23, z - tz, x + tx, y + 0.23, z + tz, tint(M.woodDark, '#2a1e14'), { occlude: false });
+    k.artSlot('photo', x + nx * 0.014, y, z + nz * 0.014, 0.52, 0.39, nx, nz, undefined, undefined, 'int.fs_high_line_after');
+  });
+}
+/** An easel sign in a hotel lobby (buyers_banquet: WELCOME FURRIERS · BUYERS' DINNER · GRAND BALLROOM), facing heading yaw. */
+export function fsEasel(k: Kit, key: string, x: number, z: number, yaw: number) {
+  k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw), BR = tint(M.chrome, '#b8985a');
+    for (const s2 of [-1, 1]) k.tube([x + rx * s2 * 0.32 + fx * 0.12, 0, z + rz * s2 * 0.32 + fz * 0.12], [x + rx * s2 * 0.26, 1.75, z + rz * s2 * 0.26], 0.012, BR, 5);
+    k.tube([x - fx * 0.45, 0, z - fz * 0.45], [x, 1.6, z], 0.012, BR, 5);
+    const bx = x + fx * 0.06, bz = z + fz * 0.06;
+    k.box(bx - Math.abs(rx) * 0.33 - Math.abs(fx) * 0.01, 0.75, bz - Math.abs(rz) * 0.33 - Math.abs(fz) * 0.01, bx + Math.abs(rx) * 0.33 + Math.abs(fx) * 0.01, 1.62, bz + Math.abs(rz) * 0.33 + Math.abs(fz) * 0.01, tint(M.paper, '#efe8d4'), { occlude: false });
+    k.artSlot('sign', bx + fx * 0.012, 1.185, bz + fz * 0.012, 0.6, 0.8, fx, fz, undefined, undefined, `int.fs_${key}_before`);
+  });
+}
+
+// ---------------------------------------------------------------- tells in generated units (resolved by buildIndex)
+/** Unit-local tells for Tier B units: `w` is the unit width, `d` its depth; the shop window is the z = WALL_T front. */
+/** The roof cell's floor height and box of a unit with a roof (vertical.ts roofTop), or null. */
+function roofOf(k: Kit) { const i = k.cells.findIndex((cc) => cc.name === 'roof'); if (i < 0) return null; const b = k.cells[i].box; return { i, y: b[1] + 0.5, b }; }
+export const UNIT_TELLS: Record<string, (k: Kit, key: string, w: number, d: number) => void> = {
+  // side.coop_thief: an empty wire basket left on a parapet, feathers in it (a roof W 32nd-38th)
+  coop_thief: (k, key, w) => { const R = roofOf(k); if (!R) return; const pv = k.cur; k.use(R.i); k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const x = Math.max(1, w * 0.3), z = 0.6, y = R.y + 0.9;   // on the street parapet
+    for (let s2 = -0.25; s2 <= 0.25; s2 += 0.05) { k.box(x + s2 - 0.003, y, z - 0.2, x + s2 + 0.003, y + 0.3, z - 0.197, tint(M.steel, '#8a8a82'), { occlude: false }); k.box(x + s2 - 0.003, y, z + 0.197, x + s2 + 0.003, y + 0.3, z + 0.2, tint(M.steel, '#8a8a82'), { occlude: false }); }
+    k.box(x - 0.25, y, z - 0.2, x + 0.25, y + 0.01, z + 0.2, tint(M.steel, '#7a7a72'), { occlude: false });
+    for (let q = 0; q < 5; q++) k.box(x - 0.15 + q * 0.07, y + 0.01, z - 0.1 + (q % 2) * 0.1, x - 0.1 + q * 0.07, y + 0.02, z - 0.06 + (q % 2) * 0.1, tint(M.paintGrey, '#c8c4bc'), { occlude: false });   // feathers
+    k.marker('prop', x, y, z, 'an empty pigeon basket, feathers in it');
+  }); k.use(pv); },
+  // side.water_tank_radio: chalk hearts and an arrow on the tar pointing at the water tank (before); after: washed away and
+  // a second set in a different hand on the far side, pointing back
+  water_tank_radio: (k, key, w) => { const R = roofOf(k); if (!R) return; const pv = k.cur; k.use(R.i);
+    const tx = Math.max(1.8, w * 0.35), tz = 9;   // the tank this roof's chalk points at
+    for (const [lx, lz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]]) k.box(tx + lx - 0.07, R.y, tz + lz - 0.07, tx + lx + 0.07, R.y + 3.0, tz + lz + 0.07, M.steel, { collide: true });
+    k.box(tx - 1.3, R.y + 3.0, tz - 1.3, tx + 1.3, R.y + 3.12, tz + 1.3, M.steel, { occlude: false });
+    k.cyl(tx, R.y + 3.12, tz, 1.5, 3.2, tint(M.wood, '#6a5038'), 16, { top: false }); k.cyl(tx, R.y + 6.32, tz, 1.6, 0.8, tint(M.wood, '#5a4030'), 16, { r1: 0.12 });
+    const CHALK = tint(M.enamelWhite, '#e8e4dc');
+    const heart = (hx: number, hz: number, s2: number) => { for (let q = 0; q < 10; q++) { const a = (q / 10) * Math.PI * 2, rx = Math.sin(a) ** 3 * 0.25 * s2, rz = -(Math.cos(a) * 0.2 - Math.cos(2 * a) * 0.08 - Math.cos(3 * a) * 0.03) * s2; k.box(hx + rx - 0.02, R.y + 0.002, hz + rz - 0.02, hx + rx + 0.02, R.y + 0.004, hz + rz + 0.02, CHALK, { occlude: false }); } };
+    k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => { heart(tx - 1.2, tz - 4.0, 1); heart(tx - 0.5, tz - 3.6, 0.8); for (let q = 0; q < 6; q++) k.box(tx - 0.3 + q * 0.0, R.y + 0.002, tz - 3.0 + q * 0.25, tx - 0.26, R.y + 0.004, tz - 2.8 + q * 0.25, CHALK, { occlude: false }); k.marker('prop', tx, R.y, tz - 3.4, 'chalk hearts and an arrow toward the water tank'); });
+    k.variant(`fs_${key}_after`, { quest: Q(key), show: 'after' }, () => { heart(tx + 1.8, tz + 2.2, 0.9); heart(tx + 2.4, tz + 2.6, 0.7); k.marker('prop', tx + 2, R.y, tz + 2.4, 'a second set of hearts in a different hand, pointing back'); });
+    k.use(pv); },
+  // side.tin_birds: a window full of wind-up tin birds on wire perches; one still chirping (a sound-source prop marker)
+  tin_birds: (k, key, w) => k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const z = 0.65, y0 = 0.9;
+    for (let row = 0; row < 3; row++) {
+      const y = y0 + row * 0.38, xa = 0.6, xb = Math.min(w - 0.6, 4.5);
+      k.tube([xa, y, z], [xb, y, z], 0.004, tint(M.steel, '#8a8478'), 3);
+      for (let x = xa + 0.15; x < xb - 0.1; x += 0.22) {
+        const c = ['#c84a32', '#3a7ac8', '#d8b020', '#3a9a5a'][Math.floor(x * 7 + row) % 4];
+        k.box(x - 0.05, y + 0.005, z - 0.025, x + 0.05, y + 0.06, z + 0.025, tint(M.chrome, c), { occlude: false });
+        k.box(x + 0.04, y + 0.04, z - 0.008, x + 0.07, y + 0.05, z + 0.008, tint(M.chrome, '#d8a020'), { occlude: false });   // beak
+      }
+    }
+    k.marker('prop', (0.6 + Math.min(w - 0.6, 4.5)) / 2, y0 + 0.4, z, 'one tin bird still chirping (sound source)');
+  }),
+  // side.hat_wind: hats on wooden heads in the window, one head bare
+  hat_wind: (k, key, w) => k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const z = 0.7, n = Math.max(3, Math.min(6, Math.floor((w - 1) / 0.6))), bare = Math.floor(n / 2);
+    for (let q = 0; q < n; q++) {
+      const x = 0.7 + q * ((w - 1.4) / Math.max(1, n - 1));
+      k.cyl(x, 0.9, z, 0.05, 0.45, tint(M.woodLight, '#b08a5a'), 8);                                   // stand
+      k.cyl(x, 1.35, z, 0.1, 0.22, tint(M.woodLight, '#c8a070'), 10, { r1: 0.085 });                     // the wooden head
+      if (q !== bare) { k.cyl(x, 1.5, z, 0.2, 0.012, tint(M.fabricCamel, ['#3a2a1a', '#7a1a2a', '#2a3a5a', '#e8e0cc'][q % 4]), 14); k.cyl(x, 1.51, z, 0.11, 0.12, tint(M.fabricCamel, ['#3a2a1a', '#7a1a2a', '#2a3a5a', '#e8e0cc'][q % 4]), 12, { r1: 0.1 }); }
+    }
+    k.marker('prop', 0.7 + bare * ((w - 1.4) / Math.max(1, n - 1)), 1.4, z, 'the bare wooden head');
+  }),
+  // side.lost_shoe: a stencilled plate on the freight elevator gate at the back: FREIGHT ONLY · GATE STICKS · LIFT HARD
+  lost_shoe: (k, key, w, d) => k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const x = w / 2, z = d - 0.45;
+    for (let s2 = -0.8; s2 <= 0.8; s2 += 0.1) k.box(x + s2 - 0.008, 0.05, z - 0.01, x + s2 + 0.008, 2.1, z + 0.01, tint(M.steel, '#6a6a62'), { occlude: false });   // the gate's slats
+    k.box(x - 0.85, 2.08, z - 0.03, x + 0.85, 2.16, z + 0.03, tint(M.steel, '#5a5a52'), { occlude: false });
+    k.box(x - 0.25, 1.35, z - 0.035, x + 0.25, 1.55, z - 0.025, tint(M.paintGrey, '#c8b878'), { occlude: false });
+    k.artSlot('notice', x, 1.45, z - 0.04, 0.48, 0.18, 0, -1, undefined, undefined, `int.fs_${key}_before`);
+  }),
+  // side.caption: framed magazine cartoons along the bar wall; one empty frame marked NEXT WEEK
+  caption: (k, key, _w, d) => k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const x = 0.03, n = Math.max(4, Math.min(8, Math.floor((d - 3) / 0.55)));
+    for (let q = 0; q < n; q++) {
+      const z = 1.6 + q * 0.55, empty = q === n - 2;
+      k.box(x, 1.55, z - 0.2, x + 0.02, 2.0, z + 0.2, tint(M.woodDark, '#2a1e14'), { occlude: false });
+      k.box(x + 0.02, 1.58, z - 0.17, x + 0.025, 1.97, z + 0.17, tint(M.paper, empty ? '#d8d0bc' : '#efe8d4'), { occlude: false });
+      if (empty) k.artSlot('notice', x + 0.027, 1.775, z, 0.3, 0.36, 1, 0, undefined, undefined, `int.fs_${key}_before`);   // NEXT WEEK
+      else k.artSlot('photo', x + 0.027, 1.775, z, 0.3, 0.36, 1, 0);
+    }
+  }),
+};

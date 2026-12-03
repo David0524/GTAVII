@@ -1,0 +1,319 @@
+/**
+ * Penn Station, 1974 (content/interiors.json interior.penn_station_concourse, child interior.penn_ind_platform): the 1968
+ * station under the Garden, entered from the 8th Ave doors (the hero unit sits in the Garden's 8th Ave frontage, a thin
+ * 1968 strip), with the second way out at 7th Ave (M09 o9: the escape is route knowledge, two exits). Below grade
+ * (ENGINE_REQUESTS 12): the 8th Ave stair stays inside the building footprint; the 7th Ave stair rises to a sidewalk kiosk
+ * and publishes a ground cut-out (BuiltInterior.below). Local frame: x = s along 8th Ave (+ toward W 33rd), z = d inward
+ * (toward 7th Ave: its west building line runs d ≈ 245–248 and the kerb d ≈ 250 near W 32nd; the sidewalk is 2.73 m above the 8th Ave floor).
+ *   8th Ave vestibule (doors, a newsstand) -> stair down 5 m -> the junction:
+ *     west: the IND Eighth Avenue mezzanine under the avenue (token booth, turnstiles) and the island platform (-9.6)
+ *     east: the connector into the main concourse (-5): low eggcrate ceilings on clad columns, the split-flap departures
+ *           board, Amtrak and LIRR ticket windows, waiting benches, track gates with stairs down (closed off), the coin
+ *           lockers (loc.penn_station_lockers), a hot-dog counter, a shoeshine stand, a payphone bank, the police post
+ *     then the long 7th Ave passage (shuttered shops at night, a stair up halfway) and the 7th Ave stair to the street.
+ * Grade WORN: 1974 Penn was six years old and already grim (stained ceiling tiles, dead tubes, litter, sleepers on benches).
+ * vs GTA V / VI / RDR2: GTA V's Union Depot is a facade; RDR2's stations are small halls. A walkable 1974 Penn with two
+ * real exits for a chase and a working subway platform underneath is new ground; GTA VI's density is the bar for clutter.
+ */
+import { M, tint } from '../../kit/materials';
+import type { Kit } from '../../kit/Kit';
+import * as P from '../../kit/props';
+import * as S from '../../kit/sets';
+import * as G from '../../kit/propsGap';
+import { type GenCtx, WALL_T } from '../common';
+
+const TERRAZZO = tint(M.terrazzo, '#a8a294');
+const WALLTILE = tint(M.subway, '#cfc6ae');          // 1968 buff glazed tile
+const PLASTER = tint(M.plasterCream, '#c8c0a8');
+const EGGCRATE = tint(M.acoustic, '#b8b4a8');
+const CLAD = tint(M.terrazzo, '#8a847a');            // clad square columns
+const IND_TILE = tint(M.subway, '#d8d2c0');
+const IND_BAND = tint(M.subway, '#2a5a8a');           // IND blue band
+const GRIME = tint(M.concrete, '#6a665e');
+const BEAM = tint(M.paintDarkGreen, '#3e4a3a');
+
+/** Where the 7th Ave stair meets the sidewalk (local; d = 7th Ave west sidewalk, y = sidewalk above the 8th Ave floor). */
+export const PENN_7TH = { s0: 15.6, s1: 26.4, d0: 247.2, d1: 249.2, y: 2.73 };   // north of 392 7th Ave's face (ends s = 9.4), kerb at d ≈ 250–251 here
+
+function squareColumn(k: Kit, x: number, z: number, y0: number, y1: number, h = 0.32) {
+  k.box(x - h, y0, z - h, x + h, y1, z + h, CLAD, { collide: true });
+  k.box(x - h - 0.02, y0, z - h - 0.02, x + h + 0.02, y0 + 0.12, z + h + 0.02, tint(M.terrazzo, '#4a4640'), { occlude: false });
+}
+function ibeam(k: Kit, x: number, z: number, y0: number, y1: number) {
+  k.box(x - 0.15, y0, z - 0.04, x + 0.15, y1, z + 0.04, BEAM, { collide: true });
+  for (const s of [-1, 1]) k.box(x - 0.15 + 0, y0, z + s * 0.15 - 0.012, x + 0.15, y1, z + s * 0.15 + 0.012, BEAM, { occlude: false });
+}
+/** Recessed fluorescent troffers on a grid (the 1968 eggcrate ceiling), some dead. */
+function troffers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, step: number, dead: number) {
+  for (let x = x0 + step / 2; x < x1; x += step) for (let z = z0 + step / 2; z < z1; z += step) P.fluorescent(k, x, z, y, 1.22, 1.5, 0, k.rng.chance(dead) ? 1 : 0);
+}
+
+export function genPennStation(c: GenCtx) {
+  const { k, unit: u, r } = c;
+  const yC = -5.0, HC = 3.4;                         // concourse level and height
+  // ------------------------------------------------ 8th Ave vestibule and the stair down (inside the 1968 strip)
+  const vx0 = -12.4, vx1 = Math.min(12, u.w), vz0 = WALL_T, vz1 = 2.9;
+  const ent = k.cell('penn_8th_ave_entrance', [vx0, yC - 0.2, vz0, vx1, 3.2, vz1], 0);
+  const door = { s0: u.door.t - 1.6, s1: u.door.t + 1.6 };     // a double pair of doors
+  k.room(-0.2, vz0, vx1, vz1, 0, 3.2, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, { z0: [{ s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 0, y1: 2.3 }] }, { collide: true, skip: ['x0'] });
+  k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 0, 2.3);
+  k.door(`${u.id}:street_a`, door.s0, 0, vz0 + 0.05, 1.6, 2.3, 0, -1, { street: true, glazed: true, cellA: ent, cellB: -1, mat: tint(M.steel, '#8a8a82') });
+  k.door(`${u.id}:street_b`, door.s1, 0, vz0 + 0.05, 1.6, 2.3, Math.PI, 1, { cellA: ent, cellB: -1, glazed: true, mat: tint(M.steel, '#8a8a82') });
+  k.artSlot('sign', u.door.t, 2.65, vz1 - 0.02, 2.4, 0.4, 0, -1, undefined, undefined, 'int.penn_station_sign');   // PENNSYLVANIA STATION · TRAINS · SUBWAY ▼
+  k.at(0, () => G.bb(k, { x: vx1 - 1.0, z: (vz0 + vz1) / 2, yaw: Math.PI / 2 }, -0.9, 0, -0.4, 0.9, 1.1, 0.4, tint(M.wood, '#5a4a30'), 0.02, { collide: 'cover' }));
+  k.artSlot('packaging', vx1 - 1.0, 1.25, (vz0 + vz1) / 2 + 0.41, 0.8, 0.3, 0, 1, undefined, 'brand.ny_tomes');
+  k.marker('shop', vx1 - 2.1, 0, (vz0 + vz1) / 2, 'newsstand at the 8th Ave doors');
+  P.fluorescent(k, 3, (vz0 + vz1) / 2, 3.2, 1.22, 1.8, 0); P.fluorescent(k, 8, (vz0 + vz1) / 2, 3.2, 1.22, 1.6, 0);
+  // the stair runs along -x inside the strip: 0 -> -2.5 (landing) -> -5.0, then the junction landing
+  const sw = 2.1, sz = (vz0 + vz1) / 2, run = 0.27;
+  const f1 = (2.5 / 0.19 | 0) * run;
+  k.stair(-0.2, sz, -1, 0, sw, 0, -2.5, TERRAZZO, { run, rail: 'both', railMat: M.chrome });
+  const land1 = -0.2 - Math.round(2.5 / 0.19) * run;
+  k.box(land1 - 1.2, -2.8, vz0, land1, -2.5, vz1, TERRAZZO, { collide: true });
+  k.stair(land1 - 1.2, sz, -1, 0, sw, -2.5, yC, TERRAZZO, { run, rail: 'both', railMat: M.chrome });
+  const sBot = land1 - 1.2 - Math.round(2.5 / 0.19) * run;
+  void f1;
+  for (const wz of [vz0, vz1]) k.wall(sBot - 0.2, wz, -0.2, wz, yC, 3.2, WALLTILE, wz === vz0 ? 1 : -1, [], { collide: true });
+  k.ceiling(sBot, vz0, -0.2, vz1, 0.0, EGGCRATE);
+  P.fluorescent(k, -2.5, sz, 0.0, 1.22, 1.4, 0); P.fluorescent(k, land1 - 0.6, sz, -1.0, 1.22, 1.3, 0);
+  // junction landing at the stair foot: IND west (through the z0 side, under the sidewalk), concourse east (z1 side)
+  const jx0 = vx0, jx1 = sBot;
+  k.room(jx0, vz0, jx1, vz1, yC, yC + 2.8, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE },
+    { z0: [{ s0: 0.4, s1: jx1 - jx0 - 0.4, y0: yC, y1: yC + 2.5 }], z1: [{ s0: 0.4, s1: jx1 - jx0 - 0.4, y0: yC, y1: yC + 2.5 }] }, { collide: true, skip: ['x1'] });
+  k.artSlot('sign', jx0 + 0.03, yC + 2.2, sz, 1.6, 0.35, 1, 0, undefined, undefined, 'int.penn_wayfinding');   // ← IND 8 AV SUBWAY · AMTRAK · LIRR →
+  P.fluorescent(k, (jx0 + jx1) / 2, sz, yC + 2.8, 1.22, 1.5, 0);
+  // ------------------------------------------------ IND Eighth Avenue mezzanine (under the avenue) and platform (child)
+  const ind = indPlatform(c, ent, jx0, jx1, yC);
+  // ------------------------------------------------ connector east into the main concourse
+  const cz0 = vz1, cz1 = 10;
+  const con = k.cell('penn_8th_ave_passage', [jx0 - 0.6, yC, cz0, jx1 + 0.6, yC + 2.8, cz1], -1);
+  k.portalRect(ent, con, jx0 + 0.4, vz1, jx1 - 0.4, vz1, yC, yC + 2.5);
+  k.room(jx0 - 0.6, cz0, jx1 + 0.6, cz1, yC, yC + 2.8, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, {}, { collide: true, skip: ['z0', 'z1'] });
+  P.fluorescent(k, (jx0 + jx1) / 2, (cz0 + cz1) / 2, yC + 2.8, 1.22, 1.4, Math.PI / 2, r.chance(0.3) ? 1 : 0);
+  k.at(yC, () => G.wallPayphone(k, { x: jx0 - 0.58, z: cz0 + 2.0, yaw: -Math.PI / 2 }, 'passage payphone'));
+  // ------------------------------------------------ main concourse
+  const mx0 = -14, mx1 = 30, mz0 = cz1, mz1 = 64;
+  const main = k.cell('interior.penn_station_concourse', [mx0, yC, mz0, mx1, yC + HC, mz1], -1);
+  k.portalRect(con, main, jx0 - 0.6, mz0, jx1 + 0.6, mz0, yC, yC + 2.8);
+  const pass = { x0: 17.5, x1: 26.5 };                                        // the 7th Ave passage leaves the far wall here
+  k.room(mx0, mz0, mx1, mz1, yC, yC + HC, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE },
+    { z0: [{ s0: jx0 - 0.6 - mx0, s1: jx1 + 0.6 - mx0, y0: yC, y1: yC + 2.8 }], z1: [{ s0: mx1 - pass.x1, s1: mx1 - pass.x0, y0: yC, y1: yC + 2.8 }] }, { collide: true, dado: PLASTER });
+  for (let x = mx0 + 7; x < mx1 - 3; x += 8) for (let z = mz0 + 9; z < mz1 - 4; z += 9) squareColumn(k, x, z, yC, yC + HC);
+  troffers(k, mx0, mz0, mx1, mz1, yC + HC, 4.5, 0.18);
+  // the split-flap departures board hung from the ceiling over the middle, facing the ticket windows (-z)
+  const bx = (mx0 + mx1) / 2, bz = mz0 + 20;
+  k.box(bx - 4.2, yC + 2.35, bz - 0.15, bx + 4.2, yC + 3.3, bz + 0.15, tint(M.black, '#141414'), { occlude: false });
+  for (let row = 0; row < 6; row++) for (let q = 0; q < 24; q++) k.box(bx - 4.0 + q * 0.335, yC + 3.15 - row * 0.13, bz - 0.17, bx - 3.72 + q * 0.335, yC + 3.05 - row * 0.13, bz - 0.155, tint(M.enamelWhite, r.chance(0.7) ? '#2a2a28' : '#d8d4c4'), { occlude: false });
+  for (const sx of [-3.2, 3.2]) k.tube([bx + sx, yC + 3.3, bz], [bx + sx, yC + HC, bz], 0.02, M.steel, 4);
+  k.artSlot('sign', bx, yC + 2.83, bz - 0.18, 8.0, 0.9, 0, -1, undefined, undefined, 'int.penn_departures_board');
+  k.light(bx, yC + 2.6, bz - 0.8, [0.9, 0.95, 1.0], 1.0, 'tube');
+  // ticket windows along the near wall (Amtrak left of the passage, LIRR right): counters with grilles and the window signs
+  for (const [t0, t1, art] of [[mx0 + 1.0, jx0 - 1.8, 'int.penn_amtrak_tickets'], [jx1 + 1.8, mx1 - 6.0, 'int.penn_lirr_tickets']] as [number, number, string][]) {
+    k.at(yC, () => G.bb(k, { x: (t0 + t1) / 2, z: mz0 + 0.4, yaw: 0 }, -(t1 - t0) / 2, 0, -0.35, (t1 - t0) / 2, 1.05, 0.35, tint(M.formicaCream, '#b8ae96'), 0.02, { collide: 'cover' }));
+    k.box(t0, yC + 1.05, mz0 + 0.74, t1, yC + 2.3, mz0 + 0.76, M.glass, { glass: true, occlude: false });
+    for (let x = t0 + 0.6; x < t1; x += 1.6) { for (let q = 0; q < 8; q++) k.tube([x - 0.3 + q * 0.085, yC + 1.1, mz0 + 0.78], [x - 0.3 + q * 0.085, yC + 1.6, mz0 + 0.78], 0.005, M.steel, 4); k.slot('ticket_clerk', x, yC, mz0 + 0.1, Math.PI); }
+    k.box(t0, yC + 2.3, mz0 + 0.02, t1, yC + 2.75, mz0 + 0.8, tint(M.steel, '#3a3a36'), { collide: true });
+    k.artSlot('sign', (t0 + t1) / 2, yC + 2.52, mz0 + 0.81, Math.min(4, t1 - t0 - 0.4), 0.36, 0, 1, undefined, undefined, art);
+    k.marker('shop', (t0 + t1) / 2, yC, mz0 + 1.6, art.includes('lirr') ? 'LIRR ticket windows' : 'Amtrak ticket windows');
+  }
+  // waiting area: rows of benches under the board (the M09 o10 breather), sleepers on two of them
+  k.at(yC, () => { for (let row = 0; row < 3; row++) for (const sx of [-1, 1]) P.bench(k, { x: bx + sx * 3.0, z: bz + 3.0 + row * 2.2, yaw: 0 }, 3.2, tint(M.wood, '#6a5038')); });
+  k.marker('wait', bx - 3.0, yC + 0.45, bz + 3.0, 'waiting-room bench under the board (catch your breath)');
+  k.slot('sleeper', bx + 3.0, yC + 0.45, bz + 5.2, Math.PI / 2); k.slot('sleeper', bx - 3.0, yC + 0.45, bz + 7.4, -Math.PI / 2);
+  // track gates on the far wall: stair heads down to the platforms, closed off by folding gates at night
+  for (let q = 0; q < 3; q++) {
+    const gx = mx0 + 4 + q * 9, gz = mz1 - 3.4;
+    k.box(gx - 1.6, yC - 0.02, gz - 1.6, gx + 1.6, yC, gz + 3.4, GRIME, { occlude: false });
+    k.stair(gx, gz - 1.4, 0, 1, 2.6, yC, yC - 1.9, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
+    k.box(gx - 1.4, yC - 1.9, gz + 1.0, gx + 1.4, yC - 1.88, gz + 3.3, GRIME, { collide: true });
+    k.box(gx - 1.6, yC - 1.9, gz + 3.3, gx + 1.6, yC + 0.3, gz + 3.4, tint(M.black, '#0c0c0c'), { collide: true });   // the dark below
+    for (let t = -1.4; t <= 1.4; t += 0.14) k.box(gx + t, yC, gz - 1.6, gx + t + 0.02, yC + 2.1, gz - 1.58, M.steel, { occlude: false });   // folding gate
+    k.collider({ c: [gx, yC + 1.05, gz - 1.6], h: [1.45, 1.05, 0.05], yaw: 0 });
+    for (const sx of [-1.6, 1.6]) k.box(gx + sx - 0.05, yC, gz - 1.6, gx + sx + 0.05, yC + 1.0, gz + 3.4, tint(M.steel, '#6a6a62'), { collide: true });
+    k.artSlot('sign', gx, yC + 2.6, gz - 1.62, 2.2, 0.35, 0, -1, undefined, undefined, `int.penn_track_${q}`);   // TRACKS 13·14 / 15·16 / 17·18
+  }
+  // coin lockers (loc.penn_station_lockers): banks of small steel doors along the west wall, a stash marker, a hiding gap
+  for (let q = 0; q < 3; q++) {
+    const lz0 = mz0 + 14 + q * 6.0;
+    k.box(mx0 + 0.02, yC, lz0, mx0 + 0.55, yC + 1.95, lz0 + 4.2, tint(M.steel, '#7a7e74'), { collide: true });
+    for (let row = 0; row < 5; row++) for (let col = 0; col < 12; col++) k.box(mx0 + 0.55, yC + 0.12 + row * 0.36, lz0 + 0.05 + col * 0.345, mx0 + 0.56, yC + 0.44 + row * 0.36, lz0 + 0.36 + col * 0.345, tint(M.steel, r.chance(0.08) ? '#a83020' : '#8a8e84'), { occlude: false });
+    k.artSlot('notice', mx0 + 0.57, yC + 2.15, lz0 + 2.1, 0.8, 0.25, 1, 0);   // LOCKERS 25¢ · 24 HOURS
+  }
+  k.marker('stash', mx0 + 0.6, yC + 0.9, mz0 + 16.1, 'coin locker 1147 (loc.penn_station_lockers)');
+  k.marker('hide', mx0 + 0.6, yC, mz0 + 18.6, 'the gap between two locker banks');
+  // hot-dog counter, the shoeshine stand, a payphone bank, the police post
+  const hx = mx1 - 3.0, hz = mz0 + 14;
+  k.at(yC, () => { G.bb(k, { x: hx, z: hz, yaw: -Math.PI / 2 }, -2.2, 0, -0.45, 2.2, 1.05, 0.45, tint(M.formicaCream, '#c87a2a'), 0.02, { collide: 'cover' }); for (let q = 0; q < 4; q++) G.dinetteChair(k, { x: hx - 1.0, z: hz - 1.5 + q * 1.0, yaw: Math.PI / 2 }, tint(M.vinylOrange, '#b84a20')); });
+  k.box(hx + 0.6, yC, hz - 2.4, mx1 - 0.02, yC + 2.6, hz + 2.4, tint(M.enamelWhite, '#e8dcc0'), { collide: true });
+  k.artSlot('sign', hx - 0.05, yC + 2.95, hz, 3.0, 0.5, -1, 0, undefined, 'brand.nadines');
+  k.light(hx - 0.4, yC + 2.4, hz, [1.0, 0.85, 0.6], 1.4, 'tube');
+  k.slot('counterman', hx + 0.3, yC, hz, -Math.PI / 2); k.marker('shop', hx - 1.4, yC, hz, "Nadine's Infamous hot dogs");
+  const shx = mx1 - 1.2, shz = mz0 + 26;
+  k.at(yC, () => { k.box(shx - 0.8, 0, shz - 1.4, shx + 0.8, 0.45, shz + 1.4, tint(M.wood, '#5a3a24'), { collide: 'cover' }); for (const dz of [-0.8, 0, 0.8]) { k.at(yC + 0.45, () => P.chair(k, { x: shx + 0.2, z: shz + dz, yaw: -Math.PI / 2 }, tint(M.woodDark, '#3a2616'), tint(M.vinylBrown, '#6a2a1a'))); } });
+  k.slot('shoeshine', shx - 1.1, yC, shz, Math.PI / 2); k.marker('shop', shx - 1.3, yC, shz, 'shoeshine stand (loc.poole_shine)');
+  k.at(yC, () => { for (let q = 0; q < 4; q++) G.wallPayphone(k, { x: mx1 - 0.02, z: mz0 + 33 + q * 1.1, yaw: Math.PI / 2 }, `concourse payphone ${q + 1}`); });
+  const pbx = (mx0 + mx1) / 2 + 9, pbz = mz0 + 6;
+  k.at(yC, () => G.bb(k, { x: pbx, z: pbz, yaw: 0 }, -0.9, 0, -0.9, 0.9, 2.3, 0.9, tint(M.paintGrey, '#4a5a6a'), 0.03, { collide: true }));
+  k.box(pbx - 0.92, yC + 1.2, pbz - 0.92, pbx + 0.92, yC + 1.9, pbz - 0.9, M.glass, { glass: true, occlude: false });
+  k.artSlot('sign', pbx, yC + 2.1, pbz - 0.93, 1.2, 0.22, 0, -1, undefined, undefined, 'int.penn_police_post');   // POLICE · TRANSIT AUTHORITY
+  k.slot('transit_cop', pbx, yC, pbz - 1.3, 0);
+  // porters, holiday strollers, sleepers; posters and the transit dressing kit
+  for (let q = 0; q < 3; q++) k.slot('penn_porter', mx0 + 6 + q * 12, yC, mz0 + 6 + r.range(0, 30), r.range(0, 6.28));
+  for (let q = 0; q < 6; q++) k.slot('commuter', r.range(mx0 + 3, mx1 - 3), yC, r.range(mz0 + 4, mz1 - 6), r.range(0, 6.28));
+  for (let z = mz0 + 10; z < mz1 - 6; z += 8) k.artSlot('poster', mx1 - 0.03, yC + 1.5, z, 1.1, 1.5, -1, 0, undefined, r.pick(S.AMBIENT));
+  { const pv = k.cur; k.use(main); S.transitFloor(k, [mx0 + 1, yC, mz0 + 2, mx1 - 1, yC + HC, mz1 - 6]); k.use(pv); }
+  // information booth under the board's near edge, queue stanchions at the windows, baggage carts, trash cans at the
+  // columns, hanging direction signs (art slots), newspaper stacks
+  const ibx = bx + 7, ibz = bz - 4;
+  k.at(yC, () => { k.cyl(ibx, 0, ibz, 1.3, 1.05, tint(M.formicaCream, '#b8a888'), 16, { collide: true }); k.cyl(ibx, 1.05, ibz, 1.35, 0.05, M.chrome, 16); k.cyl(ibx, 1.1, ibz, 0.05, 1.3, M.chrome, 6); k.cyl(ibx, 2.4, ibz, 0.6, 0.35, tint(M.enamelWhite, '#e8e4d8'), 12); });
+  k.artSlot('sign', ibx, yC + 2.58, ibz - 0.61, 1.0, 0.25, 0, -1, undefined, undefined, 'int.penn_information');
+  k.slot('info_clerk', ibx, yC, ibz, 0); k.marker('service', ibx, yC, ibz - 1.7, 'information booth');
+  for (const [t0, t1] of [[mx0 + 1.0, jx0 - 1.8], [jx1 + 1.8, mx1 - 6.0]] as [number, number][]) for (let x = t0 + 0.6; x < t1; x += 1.6) for (const dz of [1.4, 2.6]) { k.cyl(x - 0.4, yC, mz0 + dz, 0.12, 0.02, M.chrome, 8); k.cyl(x - 0.4, yC + 0.02, mz0 + dz, 0.025, 0.95, M.chrome, 6); k.cyl(x + 0.4, yC, mz0 + dz, 0.12, 0.02, M.chrome, 8); k.cyl(x + 0.4, yC + 0.02, mz0 + dz, 0.025, 0.95, M.chrome, 6); k.box(x - 0.4, yC + 0.85, mz0 + dz - 0.015, x + 0.4, yC + 0.92, mz0 + dz + 0.015, tint(M.fabricRust, '#7a1a1a'), { occlude: false }); }
+  for (let q = 0; q < 4; q++) { const cx = r.range(mx0 + 4, mx1 - 8), cz = r.range(mz0 + 8, mz1 - 10); k.at(yC, () => { G.bb(k, { x: cx, z: cz, yaw: r.range(0, 3) }, -0.5, 0.35, -0.9, 0.5, 0.42, 0.9, tint(M.steel, '#5a5a52'), 0.01, { collide: 'cover' }); for (const [lx, lz] of [[-0.4, -0.8], [0.4, -0.8], [-0.4, 0.8], [0.4, 0.8]]) k.cyl(cx + lx, 0, cz + lz, 0.08, 0.35, M.rubber, 8); if (r.chance(0.6)) G.bb(k, { x: cx, z: cz + 0.2, yaw: 0 }, -0.35, 0.42, -0.25, 0.35, 0.82, 0.25, tint(M.vinylBrown, r.pick(['#4a2a1a', '#2a3a4a', '#6a5a3a'])), 0.04); }); }
+  for (let x = mx0 + 7; x < mx1 - 3; x += 16) for (let z = mz0 + 9; z < mz1 - 4; z += 18) k.at(yC, () => P.trashCan(k, x + 0.7, z));
+  for (const [sx2, sz2, art] of [[jx0 + 2, mz0 + 4, 'int.penn_wayfinding'], [bx - 8, bz + 10, 'int.penn_7th_ave_exit'], [bx + 8, mz1 - 8, 'int.penn_wayfinding']] as [number, number, string][]) { k.box(sx2 - 1.0, yC + 2.6, sz2 - 0.04, sx2 + 1.0, yC + 3.0, sz2 + 0.04, tint(M.black, '#1a1a1a'), { occlude: false }); for (const sx3 of [-0.8, 0.8]) k.tube([sx2 + sx3, yC + 3.0, sz2], [sx2 + sx3, yC + HC, sz2], 0.012, M.steel, 4); k.artSlot('sign', sx2, yC + 2.8, sz2 - 0.05, 1.9, 0.36, 0, -1, undefined, undefined, art); }
+  k.at(yC, () => { for (let q = 0; q < 5; q++) G.bb(k, { x: ibx + 1.6 + q * 0.1, z: ibz + 0.6, yaw: r.range(0, 0.4) }, -0.2, q * 0.06, -0.15, 0.2, q * 0.06 + 0.055, 0.15, M.newsprint, 0.003); });
+  // density (v2): a retail island between the columns (coffee shop, lunch counter, florist), glass fronts on the long
+  // sides, signs above, a solid roof at 2.8 under the eggcrate; low soffit bulkheads around the walls so the hall closes in
+  const ix0 = 12.6, ix1 = 23.4, iz0 = mz0 + 32, iz1 = mz0 + 40.5, ih = 2.8;
+  k.box(ix0, yC, iz0, ix1, yC + 0.9, iz1, tint(M.terrazzo, '#6a5e52'), { collide: true });
+  k.box(ix0, yC + ih, iz0, ix1, yC + ih + 0.25, iz1, tint(M.steel, '#3a3630'), { collide: true });
+  for (const [x, w] of [[ix0, 0.15], [ix1 - 0.15, 0.15], [(ix0 + ix1) / 2 - 0.08, 0.16]] as [number, number][]) k.box(x, yC, iz0, x + w, yC + ih, iz1, tint(M.terrazzo, '#6a5e52'), { collide: true });
+  for (const [z, nz] of [[iz0, -1], [iz1, 1]] as [number, 1 | -1][]) {
+    k.box(ix0, yC + 0.9, Math.min(z, z + nz * 0.02), ix1, yC + 2.3, Math.max(z, z + nz * 0.02), M.glass, { glass: true, occlude: false });
+    k.box(ix0, yC + 2.3, Math.min(z, z + nz * 0.04), ix1, yC + ih, Math.max(z, z + nz * 0.04), tint(M.black, '#1a1814'), { occlude: false });
+    for (let q = 0; q < 2; q++) {
+      const sx = ix0 + (ix1 - ix0) * (0.25 + q * 0.5);
+      k.artSlot('sign', sx, yC + 2.55, z + nz * 0.05, 3.6, 0.36, 0, nz, undefined, nz < 0 ? (q ? 'brand.the_commuter_s_counter' : 'brand.chock_nerves') : (q ? 'brand.mr_lucky_s_lunch' : 'brand.nadines'));
+      k.light(sx, yC + 2.0, z - nz * 1.2, [1.0, 0.9, 0.7], 0.9, 'tube');
+      k.at(yC, () => { for (let w = 0; w < 4; w++) G.bb(k, { x: sx - 1.6 + w * 1.0, z: z - nz * 0.6, yaw: 0 }, -0.35, 0.9, -0.2, 0.35, 1.0, 0.2, tint(M.formicaCream, '#d8c8a0'), 0.01); });   // counters seen through the glass
+    }
+  }
+  k.marker('shop', (ix0 + ix1) / 2, yC, iz0 - 0.8, 'concourse coffee shop (shuttered at night)');
+  k.marker('hide', ix1 + 0.5, yC, iz1 - 0.6, 'the corner of the retail island');
+  for (const [ax, az, bx2, bz2] of [[mx0, mz0, mx1, mz0 + 1.3], [mx0, mz1 - 1.3, mx1, mz1], [mx0, mz0, mx0 + 1.3, mz1], [mx1 - 1.3, mz0, mx1, mz1]] as number[][]) k.box(ax, yC + 2.9, az, bx2, yC + HC, bz2, PLASTER, { occlude: false });
+  k.marker('spawn', bx, yC, mz0 + 4, 'Penn Station concourse');
+  k.at(yC, () => k.zone('interior.penn_station_concourse', bx, (mz0 + mz1) / 2, 30, false));   // M09 o9 safe zone (the evade breaks inside)
+  // ------------------------------------------------ the 7th Ave passage: level, a stair up halfway, level, the stair hall
+  const pz0 = mz1, pzS = 196, pzS1 = pzS + Math.round(2.7 / 0.19) * 0.27, pz1 = PENN_7TH.d0 - 2.6, yU = yC + 2.7;
+  const p1 = k.cell('penn_7th_ave_passage', [pass.x0, yC, pz0, pass.x1, yU + 2.8, pz1], -1);
+  k.portalRect(main, p1, pass.x0, mz1, pass.x1, mz1, yC, yC + 2.8);
+  k.room(pass.x0, pz0, pass.x1, pzS, yC, yC + 2.8, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, {}, { collide: true, skip: ['z0', 'z1'] });
+  k.stair((pass.x0 + pass.x1) / 2, pzS, 0, 1, pass.x1 - pass.x0 - 0.2, yC, yU, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
+  for (const [wx, side] of [[pass.x0, -1], [pass.x1, 1]] as [number, 1 | -1][]) k.wall(wx, pzS, wx, pzS1, yC, yU + 2.8, WALLTILE, side === -1 ? 1 : -1, [], { collide: true });
+  k.ceiling(pass.x0, pzS, pass.x1, pzS1, yU + 2.8, EGGCRATE);
+  k.room(pass.x0, pzS1, pass.x1, pz1, yU, yU + 2.8, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, {}, { collide: true, skip: ['z0', 'z1'] });
+  // shuttered shopfronts along the passage (night), dead tubes, litter
+  for (let z = pz0 + 6; z < pz1 - 4; z += 9) {
+    if (z > pzS - 3 && z < pzS1 + 3) continue;
+    const y = z < pzS ? yC : yU, wx = r.chance(0.5) ? pass.x0 + 0.02 : pass.x1 - 0.02, sgn = wx < (pass.x0 + pass.x1) / 2 ? 1 : -1;
+    k.box(Math.min(wx, wx + sgn * 0.04), y + 0.1, z - 1.6, Math.max(wx, wx + sgn * 0.04), y + 2.4, z + 1.6, tint(M.steel, '#5a5850'), { occlude: false });
+    for (let yy = y + 0.2; yy < y + 2.4; yy += 0.12) k.box(Math.min(wx, wx + sgn * 0.05), yy, z - 1.6, Math.max(wx, wx + sgn * 0.05), yy + 0.02, z + 1.6, tint(M.steel, '#4a4840'), { occlude: false });
+    k.artSlot('sign', wx + sgn * 0.06, y + 2.55, z, 2.4, 0.3, sgn, 0, undefined, r.pick(['brand.chock_nerves', 'brand.the_commuter_s_counter', 'brand.mr_lucky_s_lunch', 'brand.ny_tomes']));
+  }
+  for (let z = pz0 + 4; z < pz1; z += 7) { const y = z < pzS ? yC : z < pzS1 ? -99 : yU; if (y > -50) P.fluorescent(k, (pass.x0 + pass.x1) / 2, z, y + 2.8, 1.22, 1.3, Math.PI / 2, r.chance(0.3) ? 1 : 0); }
+  { const pv = k.cur; k.use(p1); S.transitFloor(k, [pass.x0 + 0.6, yC, pz0 + 1, pass.x1 - 0.6, yC + 2.8, pzS - 1]); k.use(pv); }
+  k.marker('hide', pass.x0 + 0.5, yU, pz1 - 1.0, 'dark corner by the 7th Ave stair');
+  // ------------------------------------------------ the 7th Ave stair hall: two flights up along -x to the sidewalk kiosk
+  const E = PENN_7TH, hx0 = E.s0 - 1.4, hx1 = Math.max(E.s1 + 1.2, pass.x1), hz1 = E.d1 + 0.3;
+  const sh = k.cell('penn_7th_ave_stair', [hx0, yU, pz1, hx1, E.y + 3.0, hz1], -1);
+  k.portalRect(p1, sh, pass.x0, pz1, pass.x1, pz1, yU, yU + 2.8);
+  const rise = E.y - yU, nR = Math.round(rise / 2 / 0.19), fl = nR * 0.27, ym = yU + rise / 2, sc = (E.d0 + E.d1) / 2;
+  k.room(hx0, pz1, hx1, E.d0 - 0.1, yU, yU + 2.8, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, { z0: [{ s0: pass.x0 - hx0, s1: pass.x1 - hx0, y0: yU, y1: yU + 2.8 }], z1: [{ s0: hx1 - E.s1, s1: hx1 - E.s0, y0: yU, y1: yU + 2.8 }] }, { collide: true });
+  // bottom of flight 1 at x = E.s1, climbing toward -x; landing; flight 2 continues -x to the street at E.s0
+  k.floor(E.s0 - 1.2, E.d0, E.s1 + 1.0, E.d1, yU, TERRAZZO);
+  k.stair(E.s1, sc, -1, 0, E.d1 - E.d0, yU, ym, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
+  const lx1 = E.s1 - fl, lx0 = lx1 - 1.2;
+  k.box(lx0, ym - 0.3, E.d0, lx1, ym, E.d1, TERRAZZO, { collide: true });
+  k.stair(lx0, sc, -1, 0, E.d1 - E.d0, ym, E.y, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
+  for (const [wz, side] of [[E.d0, 1], [E.d1, -1]] as [number, 1 | -1][]) k.wall(E.s1 + 1.0, wz, E.s0 - 1.2, wz, yU, E.y, WALLTILE, side === 1 ? -1 : 1, [], { collide: true });
+  k.wall(E.s1 + 1.0, E.d1, E.s1 + 1.0, E.d0, yU, E.y, WALLTILE, 1, [], { collide: true });
+  k.wall(E.s0 - 1.2, E.d0, E.s0 - 1.2, E.d1, yU, E.y, WALLTILE, 1, [], { collide: true });
+  P.fluorescent(k, E.s1 - 0.6, sc, ym + 2.2, 1.22, 1.3, 0); P.fluorescent(k, lx0 - 1.5, sc, E.y - 0.2, 1.22, 1.2, 0);
+  k.portalRect(sh, -1, E.s0 - 1.2, E.d0, E.s0 - 1.2 + (lx0 - (E.s0 - 1.2)), E.d0, E.y - 0.1, E.y + 2.5);   // open to the sky over the top flight
+  k.artSlot('sign', E.s1 + 0.97, yU + 2.2, sc, 1.6, 0.35, -1, 0, undefined, undefined, 'int.penn_7th_ave_exit');   // 7 AV · 32 ST ↑ STREET
+  k.marker('spawn', E.s0 - 0.6, E.y, sc, 'Penn Station 7th Ave exit (sidewalk kiosk)');
+  // ground cut-out over the stairwell for the engine (ENGINE_REQUESTS 12): kiosk railings around it, globe lamps
+  k.below.push({ kind: 'subway_stair', poly: [[E.s0 - 1.2, E.d0], [E.s1 + 1.0, E.d0], [E.s1 + 1.0, E.d1], [E.s0 - 1.2, E.d1]], open: [E.s0 - 1.2, E.d0, E.s0 - 0.2, E.d1], y: E.y });
+  void ind;
+  k.use(ent);
+}
+
+/** IND Eighth Avenue: the mezzanine under the avenue (token booth, turnstiles) and an island platform below (child id). */
+function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: number) {
+  const { k, r } = c;
+  const zx0 = -22, zx1 = WALL_T, ix0 = jx0 - 3.6, ix1 = jx1 + 3.6, Hm = 2.8;
+  const mez = k.cell('penn_ind_mezzanine', [ix0, yC, zx0, ix1, yC + Hm, zx1], -1);
+  k.portalRect(ent, mez, jx0 + 0.4, WALL_T, jx1 - 0.4, WALL_T, yC, yC + 2.5);
+  const isl0 = -17.5, isl1 = -12.5, sx = (isl0 + isl1) / 2;
+  const sTop = ix0 + 1.2, nR = Math.round(4.6 / 0.19), sLen = nR * 0.27;
+  k.room(ix0, zx0, ix1, zx1, yC, yC + Hm, { floor: GRIME, wall: IND_TILE, ceiling: tint(M.ceilingPlaster, '#9a968a') }, { z1: [{ s0: ix1 - (jx1 - 0.4), s1: ix1 - (jx0 + 0.4), y0: yC, y1: yC + 2.5 }] }, { collide: true });
+  for (const [ax, az, bx, bz, nx, nz] of [[ix0, zx0, ix1, zx0, 0, 1], [ix1, zx0, ix1, zx1, -1, 0], [ix0, zx1, ix0, zx0, 1, 0]] as number[][]) k.quad([ax + nx * 0.005, yC + 1.95, az + nz * 0.005], [bx - ax, 0, bz - az], [0, 0.22, 0], [nx, 0, nz], IND_BAND);
+  // token booth and the turnstile line across the mezzanine (free side toward the 8th Ave stair, paid side west)
+  const tz = -7.0, tbx = ix1 - 1.6;
+  k.box(tbx - 1.0, yC, tz + 0.6, tbx + 1.0, yC + 1.0, tz + 2.2, tint(M.steel, '#5a5a52'), { collide: 'cover' });
+  k.box(tbx - 1.0, yC + 1.0, tz + 2.2, tbx + 1.0, yC + 2.3, tz + 2.22, M.glass, { glass: true, occlude: false });
+  k.box(tbx - 1.02, yC + 2.3, tz + 0.58, tbx + 1.02, yC + 2.55, tz + 2.24, tint(M.steel, '#4a4a44'), { collide: true });
+  k.collider({ c: [tbx, yC + 1.6, tz + 1.4], h: [1.0, 0.7, 0.8], yaw: 0 });
+  k.slot('token_clerk', tbx, yC, tz + 1.4, 0); k.marker('shop', tbx, yC, tz + 2.9, 'IND token booth');
+  let lastQ = ix0 + 0.8;
+  for (let q = 0; q < 8; q++) {
+    const qx = ix0 + 0.8 + q * 1.0; if (qx > tbx - 1.6) break;
+    G.bb(k, { x: qx, z: tz, yaw: 0 }, -0.14, yC, -0.4, 0.14, yC + 0.95, 0.4, tint(M.steel, '#8a8a82'), 0.02, { collide: 'cover' });
+    k.traversal.push({ kind: 'vault', a: [qx + 0.5, yC, tz + 0.6], b: [qx + 0.5, yC, tz - 0.6], h: 0.95, flags: 2 });
+    lastQ = qx;
+  }
+  // railings close the line: wall to the first turnstile, last turnstile to the booth, booth to the far wall (vaultable)
+  for (const [a0, a1] of [[ix0, ix0 + 0.66], [lastQ + 0.14, tbx - 1.0], [tbx + 1.0, ix1]] as [number, number][]) {
+    if (a1 - a0 < 0.05) continue;
+    k.tube([a0, yC + 1.0, tz], [a1, yC + 1.0, tz], 0.03, M.steel, 6); for (let x = a0 + 0.02; x < a1; x += 0.9) k.tube([x, yC, tz], [x, yC + 1.0, tz], 0.02, M.steel, 5);
+    k.collider({ c: [(a0 + a1) / 2, yC + 0.5, tz], h: [(a1 - a0) / 2, 0.5, 0.05], yaw: 0 });
+    k.traversal.push({ kind: 'vault', a: [(a0 + a1) / 2, yC, tz + 0.6], b: [(a0 + a1) / 2, yC, tz - 0.6], h: 1.0, flags: 2 });
+  }
+  // stair down from the paid side onto the island platform (runs -z... along x toward the far end)
+  k.portalFloor(mez, -1, sTop, isl0 + 1.0, sTop + sLen, isl1 - 1.0, yC);
+  k.stair(sTop, sx, 1, 0, 2.4, yC, yC - 4.6, GRIME, { run: 0.27, rail: 'both', railMat: M.steel });
+  for (const wz of [isl0 + 1.0, isl1 - 1.0]) k.box(sTop, yC, wz - 0.03, sTop + sLen, yC + 1.0, wz + 0.03, M.steel, { collide: true });
+  k.artSlot('sign', ix0 + 0.03, yC + 2.3, (zx0 + zx1) / 2, 2.4, 0.4, 1, 0, undefined, undefined, 'int.penn_ind_tablet');   // 34 ST · PENN STATION (IND blue)
+  for (let x = ix0 + 2; x < ix1; x += 4) P.fluorescent(k, x, -4, yC + Hm, 1.22, 1.5, 0, r.chance(0.3) ? 1 : 0);
+  for (let x = ix0 + 2; x < ix1; x += 4) P.fluorescent(k, x, -15, yC + Hm, 1.22, 1.4, 0, r.chance(0.3) ? 1 : 0);
+  k.at(yC, () => G.wallPayphone(k, { x: ix1 - 0.02, z: -3.0, yaw: Math.PI / 2 }, 'IND payphone'));
+  // ------------------------------------------------ the platform (child interior.penn_ind_platform)
+  const yp = yC - 4.6, Hp = 3.4, px0 = -45, px1 = 30, tw = 3.0;
+  const plat = k.cell('interior.penn_ind_platform', [px0, yp - 1.3, isl0 - tw, px1, yp + Hp, isl1 + tw], -2);
+  k.portalRect(mez, plat, sTop, isl0 + 1.0, sTop, isl1 - 1.0, yp, yC);
+  k.box(px0, yp - 1.25, isl0, px1, yp, isl1, GRIME, { collide: true });   // the island is solid down to the track bed (no void under the edge)
+  k.floor(px0, isl0, px1, isl1, yp, GRIME);
+  for (const ez of [isl0, isl1 - 0.3]) k.box(px0, yp + 0.001, ez, px1, yp + 0.004, ez + 0.3, tint(M.plasterYellow, '#d8b830'), { occlude: false });
+  for (let x = px0 + 3; x < px1; x += 5) { ibeam(k, x, isl0 + 0.9, yp, yp + Hp); ibeam(k, x, isl1 - 0.9, yp, yp + Hp); }
+  k.at(yp, () => { for (let x = px0 + 6; x < px1 - 2; x += 12) if (Math.abs(x - (sTop + sLen)) > 4) P.bench(k, { x, z: sx, yaw: 0 }, 1.8, tint(M.wood, '#5a4430')); });
+  for (const side of [-1, 1]) {
+    const tz0 = side < 0 ? isl0 - tw : isl1, tz1 = side < 0 ? isl0 : isl1 + tw, ty = yp - 1.2;
+    k.box(px0, ty - 0.2, tz0, px1, ty, tz1, tint(M.concrete, '#3a3630'), { collide: true });
+    for (let x = px0 + 0.2; x < px1; x += 0.6) k.box(x, ty, tz0 + 0.4, x + 0.22, ty + 0.12, tz1 - 0.4, tint(M.wood, '#3a2e22'), { occlude: false });
+    for (const rz of [tz0 + 0.75, tz0 + 2.2]) k.box(px0, ty + 0.12, rz - 0.04, px1, ty + 0.27, rz + 0.04, tint(M.steel, '#6a6058'), { occlude: false });
+    const r3 = side < 0 ? tz0 + 0.2 : tz1 - 0.2;
+    k.box(px0, ty + 0.12, r3 - 0.04, px1, ty + 0.3, r3 + 0.04, tint(M.steel, '#5a5048'), { occlude: false });
+    k.box(px0, ty + 0.36, r3 - 0.12, px1, ty + 0.39, r3 + 0.12, tint(M.wood, '#4a3a28'), { occlude: false });
+    k.wall(px0, side < 0 ? tz0 : tz1, px1, side < 0 ? tz0 : tz1, ty, yp + Hp, IND_TILE, side < 0 ? 1 : -1, [], { collide: true });
+    k.quad([px0, yp + 1.95, (side < 0 ? tz0 : tz1) - side * 0.005], [px1 - px0, 0, 0], [0, 0.22, 0], [0, 0, -side], IND_BAND);
+    k.marker('prop', (px0 + px1) / 2, ty + 0.3, r3, 'third rail (600 V DC): touching it kills');
+    k.marker('spawn', px0 + 4, ty + 0.2, (tz0 + tz1) / 2, side < 0 ? 'downtown A/C/E track (train arrivals: sim)' : 'uptown A/C/E track (train arrivals: sim)');
+    for (let x = px0 + 8; x < px1 - 4; x += 15) k.artSlot('poster', x, yp + 1.5, (side < 0 ? tz0 : tz1) - side * 0.04, 1.1, 1.4, 0, -side, undefined, r.pick(S.AMBIENT));
+  }
+  k.ceiling(px0, isl0 - tw, px1, isl1 + tw, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
+  const TUNNEL = { c: [0.02, 0.02, 0.02], pat: 0, p: 0, wear: 0 } as never;
+  // platform ends: a tiled end wall over the island, black tunnel mouths over the tracks (solid boxes: no sky either way)
+  for (const [ex, side] of [[px0, 1], [px1, -1]] as [number, 1 | -1][]) {
+    const e0 = side > 0 ? ex : ex - 0.3, e1 = side > 0 ? ex + 0.3 : ex;
+    k.box(e0, yp, isl0, e1, yp + Hp, isl1, IND_TILE, { collide: true });
+    k.box(side > 0 ? ex - 0.6 : ex, yp - 1.45, isl0 - tw, side > 0 ? ex : ex + 0.6, yp + Hp, isl0, TUNNEL, { collide: true });
+    k.box(side > 0 ? ex - 0.6 : ex, yp - 1.45, isl1, side > 0 ? ex : ex + 0.6, yp + Hp, isl1 + tw, TUNNEL, { collide: true });
+  }
+  for (let x = px0 + 2; x < px1; x += 4) P.fluorescent(k, x, sx, yp + Hp, 1.22, 1.6, 0, r.chance(0.25) ? 1 : 0);
+  for (const sz of [isl0 - tw + 0.03, isl1 + tw - 0.03]) k.artSlot('sign', (px0 + px1) / 2, yp + 1.6, sz, 2.4, 0.5, 0, sz < sx ? 1 : -1, undefined, undefined, 'int.penn_ind_tablet');
+  k.marker('wait', px0 + 6, yp + 0.45, sx, 'IND platform bench');
+  k.marker('hide', px0 + 1.0, yp, isl1 - 0.6, 'the dark end of the platform');
+  S.transitFloor(k, [px0 + 0.4, yp, isl0 + 0.35, px1 - 0.4, yp + Hp, isl1 - 0.35]);
+  return plat;
+}

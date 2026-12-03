@@ -168,8 +168,11 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
     sumR += r; sumG += g; sumB += bl;
   }
   // one-bounce fill: a fraction of the mean direct light, everywhere in the cell (AO-weighted)
-  const k = nv ? 0.1 / nv : 0; // one-bounce fill kept low so dead fixtures leave real dark patches
-  const fr = sumR * k, fg = sumG * k, fb = sumB * k;
+  // art pass (oversight 3 Dec, GTA VI bar: nothing reads black in a screenshot): a stronger bounce plus an absolute warm
+  // floor until the engine's GI and probes land; dead fixtures still leave visibly darker patches above the floor
+  const k = nv ? 0.17 / nv : 0;
+  const FLOOR = [0.2, 0.18, 0.15];
+  const fr = Math.max(sumR * k, FLOOR[0]), fg = Math.max(sumG * k, FLOOR[1]), fb = Math.max(sumB * k, FLOOR[2]);
   for (let v = 0; v < nv; v++) {
     const y = P[3 * v + 1], ao = 0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2);
     L[4 * v] += fr * ao; L[4 * v + 1] += fg * ao; L[4 * v + 2] += fb * ao;

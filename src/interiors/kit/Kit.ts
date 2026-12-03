@@ -4,7 +4,7 @@
  * three.js. Everything is generated, nothing is shipped.
  */
 import { type Mat, M, tint } from './materials';
-import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, StealthOut, VariantWhen } from '../spec';
+import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, StealthOut, VariantWhen, BelowOut } from '../spec';
 
 export type V3 = [number, number, number];
 
@@ -104,6 +104,11 @@ export class Kit {
   readonly movers: MoverOut[] = [];
   readonly art: ArtSlotOut[] = [];
   readonly traversal: TraversalMark[] = [];
+  readonly below: BelowOut[] = [];
+  /** prop primitives per cell (box/cyl/tube/loft/obox/model outside room/wall/trim): the density metric (art pass) */
+  readonly props: number[] = [];
+  private arch = 0;
+  private countProp() { if (!this.arch) this.props[this.cur] = (this.props[this.cur] ?? 0) + 1; }
   readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };
   /** haze density for BuiltInterior.haze (bars, boiler rooms, lofts with lint) */
   haze = 0;
@@ -126,7 +131,7 @@ export class Kit {
     this.movers.push({ id: `${this.id}:${id}`, x, z, stops: stops.map((s) => s + this.oy), w, d, yaw: o.yaw ?? 0, labels: o.labels, deadWhen: o.deadWhen, deadStop: o.deadStop, ...(o.deadY !== undefined ? { deadY: o.deadY + this.oy } : {}), mesh });
   }
   /** Place a free prop model (CC0 GLB). Callers keep emitting the box version as the fallback/collision unless `replace`. */
-  model(key: string, x: number, y: number, z: number, yaw: number, s?: number) { this.models.push({ key, x, y: y + this.oy, z, yaw, s, cell: this.cur }); }
+  model(key: string, x: number, y: number, z: number, yaw: number, s?: number) { this.countProp(); this.models.push({ key, x, y: y + this.oy, z, yaw, s, cell: this.cur }); }
   /** occluder boxes for baking shadows/AO (local AABBs) */
   readonly occluders: [number, number, number, number, number, number][] = [];
   cur = 0;
@@ -193,6 +198,7 @@ export class Kit {
 
   /** Axis-aligned box. Large faces are tessellated so baked light reads across them. */
   box(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, mat: Mat, o: BoxOpts = {}) {
+    this.countProp();
     y0 += this.oy; y1 += this.oy;
     if (x1 < x0) [x0, x1] = [x1, x0]; if (y1 < y0) [y0, y1] = [y1, y0]; if (z1 < z0) [z0, z1] = [z1, z0];
     const mb = o.glass ? this.g : this.m, f = o.faces ?? F.ALL, dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
@@ -219,6 +225,7 @@ export class Kit {
   }
   /** Box rotated by yaw about its centre (props). Not tessellated. */
   obox(cx: number, cy: number, cz: number, hx: number, hy: number, hz: number, yaw: number, mat: Mat, o: BoxOpts = {}) {
+    this.countProp();
     cy += this.oy;
     const c = Math.cos(yaw), s = Math.sin(yaw);
     const R = (x: number, z: number): [number, number] => [cx + x * c + z * s, cz - x * s + z * c];
@@ -245,6 +252,7 @@ export class Kit {
    * r = chamfer size (clamped to a third of the smallest half-extent).
    */
   bbox(cx: number, cy: number, cz: number, hx: number, hy: number, hz: number, yaw: number, mat: Mat, r = 0.012, o: BoxOpts = {}) {
+    this.countProp();
     cy += this.oy;
     r = Math.min(r, hx / 3, hy / 3, hz / 3);
     const c = Math.cos(yaw), s = Math.sin(yaw), mb = o.glass ? this.g : this.m, sh = o.shade ?? 1;
@@ -284,6 +292,7 @@ export class Kit {
    * capEnd closes the last ring with a fan (flat). Winding: rings counter-clockwise seen from +y give outward faces.
    */
   loft(rings: V3[][], mat: Mat, o: { capEnd?: boolean; capStart?: boolean; flip?: boolean } = {}) {
+    this.countProp();
     if (this.oy) rings = rings.map((rg) => rg.map((p) => [p[0], p[1] + this.oy, p[2]] as V3));
     const mb = this.m, R = rings.length, S = rings[0].length;
     const nrm: V3[][] = rings.map((ring) => ring.map(() => [0, 0, 0] as V3));
@@ -315,6 +324,7 @@ export class Kit {
   }
   /** Cylinder between two points (rolled sofa arms, piping, rails, pipes), capped. */
   tube(a: V3, b: V3, r: number, mat: Mat, seg = 10) {
+    this.countProp();
     if (this.oy) { a = [a[0], a[1] + this.oy, a[2]]; b = [b[0], b[1] + this.oy, b[2]]; }
     if (this.low) seg = Math.max(5, Math.round(seg * 0.6));
     const mb = this.m, d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(d[0], d[1], d[2]); if (L < 1e-4) return;
@@ -337,6 +347,7 @@ export class Kit {
   }
   /** Vertical cylinder (stools, poles, columns, bottles). */
   cyl(cx: number, y0: number, cz: number, r: number, h: number, mat: Mat, seg = 10, o: BoxOpts & { top?: boolean; r1?: number } = {}) {
+    this.countProp();
     y0 += this.oy;
     if (this.low) seg = Math.max(4, Math.round(seg * 0.5));
     const mb = o.glass ? this.g : this.m, r1 = o.r1 ?? r, v0 = mb.vcount, sh = o.shade ?? 1;
@@ -359,7 +370,8 @@ export class Kit {
    * normal (-dz,dx)). Openings are in wall coordinates (s along a->b from a, y). Each opening gets
    * reveals of `depth` going away from the visible side (into the wall).
    */
-  wall(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, mat: Mat, side: 1 | -1, openings: Opening[] = [], o: { collide?: boolean; thick?: number } = {}) {
+  wall(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, mat: Mat, side: 1 | -1, openings: Opening[] = [], o: { collide?: boolean; thick?: number } = {}) { this.arch++; try { return this._wall(ax, az, bx, bz, y0, y1, mat, side, openings, o); } finally { this.arch--; } }
+  private _wall(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, mat: Mat, side: 1 | -1, openings: Opening[] = [], o: { collide?: boolean; thick?: number } = {}) {
     const L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) return;
     const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz * side, nz = dx * side;
     const ops = openings.map((q) => ({ ...q, s0: Math.max(0, q.s0), s1: Math.min(L, q.s1), y0: Math.max(y0, q.y0), y1: Math.min(y1, q.y1) })).filter((q) => q.s1 - q.s0 > 0.01 && q.y1 - q.y0 > 0.01);
@@ -402,6 +414,8 @@ export class Kit {
 
   /** Rectangular room shell with inward-facing walls. `ops` per side: z0 (facade side), x1, z1, x0. */
   room(x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, m: { floor?: Mat | null; wall: Mat; ceiling?: Mat | null; wallZ0?: Mat; wallX1?: Mat; wallZ1?: Mat; wallX0?: Mat },
+    ops: { z0?: Opening[]; x1?: Opening[]; z1?: Opening[]; x0?: Opening[] } = {}, o: { collide?: boolean; skip?: ('z0' | 'x1' | 'z1' | 'x0')[]; trim?: boolean; dado?: Mat } = {}) { this.arch++; try { return this._room(x0, z0, x1, z1, y0, y1, m, ops, o); } finally { this.arch--; } }
+  private _room(x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, m: { floor?: Mat | null; wall: Mat; ceiling?: Mat | null; wallZ0?: Mat; wallX1?: Mat; wallZ1?: Mat; wallX0?: Mat },
     ops: { z0?: Opening[]; x1?: Opening[]; z1?: Opening[]; x0?: Opening[] } = {}, o: { collide?: boolean; skip?: ('z0' | 'x1' | 'z1' | 'x0')[]; trim?: boolean; dado?: Mat } = {}) {
     // floors and ceilings run 6 cm under the walls so wall/floor edges never open a hairline to the sky (light-leak seams)
     const e = 0.06;
@@ -442,7 +456,8 @@ export class Kit {
     }
   }
   /** Trim one room edge (see room()). Returns true if it placed the switch plate. */
-  trimEdge(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, op: Opening[], wm: Mat, dado: Mat | undefined, wantSwitch: boolean): boolean {
+  trimEdge(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, op: Opening[], wm: Mat, dado: Mat | undefined, wantSwitch: boolean): boolean { this.arch++; try { return this._trimEdge(ax, az, bx, bz, y0, y1, op, wm, dado, wantSwitch); } finally { this.arch--; } }
+  private _trimEdge(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, op: Opening[], wm: Mat, dado: Mat | undefined, wantSwitch: boolean): boolean {
     const L = Math.hypot(bx - ax, bz - az); if (L < 0.4) return false;
     const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx;              // inward normal (walls run counter-clockwise)
     const g = this.grade, wood: Mat = g <= 1 ? tint(M.paintBrown, '#4a3a2a', { wear: 0.6 }) : g >= 3 ? M.woodDark : tint(M.woodDark, '#5a4230', { wear: 0.35 });
