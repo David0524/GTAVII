@@ -363,9 +363,11 @@ export class GameHud {
     setTimeout(() => e.classList.remove('show'), 2600);
   }
 
-  radio(line: string, seconds = 6) {
+  /** Dispatch on the air: printed like a caption for as long as it's spoken (no information audio-only), then gone. */
+  radio(line: string, seconds?: number) {
     if (this.mode('hudRadio') === 'off') return;
-    this.set('.u-radio .line', `<b class="who">Dispatch:</b> ${esc(line)}`); this.show('.u-radio', true); this.radioT = seconds;
+    const said = seconds ?? Math.min(9, Math.max(3, line.split(/\s+/).length * 0.32 + 1.4));
+    this.set('.u-radio .line', `<b class="who">Dispatch:</b> ${esc(line)}`); this.show('.u-radio', true); this.radioT = said;
   }
 
   note(label: string, html: string, seconds = 4) {
