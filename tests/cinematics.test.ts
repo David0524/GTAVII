@@ -114,3 +114,21 @@ test('branch shots (showIf) play only for the picked option, and timing before t
   const bad = structuredClone(c); bad.shots[0].showIf = { choice: hold.choices!, option: 0 };
   assert.ok(validateCutscene(bad).some((e) => /not an earlier choice hold/.test(e)));
 });
+
+test('the screening plays its full version when Mrs. Cho\'s quest is done, solo when it isn\'t (showIf sideComplete)', () => {
+  const sc = JSON.parse(fs.readFileSync('content/cutscenes/side_screening.json', 'utf8')) as Cutscene;
+  assert.deepEqual(validateCutscene(sc), []);
+  const ids = (done: boolean) => new Timeline(structuredClone(sc), () => null, (s) => s, new Map(), () => null, () => undefined, (m) => m === 'mission.side_the_lost_husband' && done).shots.map((s) => s.id);
+  const full = ids(true), solo = ids(false);
+  assert.ok(full.includes('s2') && full.includes('s7') && full.includes('s9') && !full.includes('s2b'));
+  assert.ok(solo.includes('s2b') && solo.includes('s9b') && !solo.includes('s7'));
+  assert.ok(full.includes('s4') && solo.includes('s4'), 'the film plays in both');
+});
+
+test('a layout shot can turn a cinema projector off (projector: false reaches the merged shot)', async () => {
+  const { applyLayout } = await import('../src/cinematics/schema');
+  const script = { id: 'cut.x', shots: [{ id: 's1', type: 'wide', durationSec: 2 }, { id: 's2', type: 'wide', durationSec: 2 }] } as never;
+  const { scene } = applyLayout(script, { id: 'cut.x', format: 't74-cutscene-layout', version: 1, shots: { s2: { projector: false } } });
+  assert.equal((scene.shots[0] as { projector?: boolean }).projector, undefined);
+  assert.equal((scene.shots[1] as { projector?: boolean }).projector, false);
+});

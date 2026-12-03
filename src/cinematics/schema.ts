@@ -49,7 +49,12 @@ export interface Shot {
   audio?: (string | { t: number; cue: string })[];
   cues?: { t: number; cue: string; data?: unknown }[];
   /** title: the game's wordmark (text "Tenderloin '74") or a big title; mission: label + title + sub (DESIGN_A); lower: a place/time stamp; chapter: centred. */
-  cards?: { t: number; text: string; style?: 'title' | 'mission' | 'lower' | 'chapter'; seconds?: number; label?: string; sub?: string }[];
+  cards?: { t: number; text: string; style?: 'title' | 'mission' | 'lower' | 'chapter' | 'intertitle'; seconds?: number; label?: string; sub?: string }[];
+  /** The film within the film (narrative's screening): the shot is the old picture itself, black and white at 1.37:1 inside
+   *  the frame, gate weave, flicker, scratches; its string cards are intertitles. */
+  screen?: boolean;
+  /** The scene interior's projector for this shot (a cinema): false is the beam off and a dark screen; unset keeps it as is. */
+  projector?: boolean;
   lighting?: string | Record<string, unknown>;
   film?: ShotFilm | string[];
   transition?: 'cut' | 'dissolve' | 'blend';
@@ -62,7 +67,9 @@ export interface Shot {
   /** Branch shot: plays only when the earlier choice hold `choice` resolved to `option` (0-based). */
   /** A branch shot: plays only for the picked option of an earlier choice hold, or (flag form) when a game flag has a
    *  value, e.g. the finale's ending: {flag: 'ending', value: 'public'}. */
-  showIf?: { choice: string; option: number } | { flag: string; value: string | number | boolean };
+  /** A branch shot: a choice's option, a story flag's value, or whether a side quest is done (narrative e485ab91: the
+   *  screening plays in full when Mrs. Cho's quest is complete, solo when it isn't). */
+  showIf?: { choice: string; option: number } | { flag: string; value: string | number | boolean } | { sideComplete: string; value: boolean };
 }
 
 export interface Cutscene {
@@ -137,14 +144,27 @@ export function validateCutscene(c: Cutscene): string[] {
     if (s.showIf && 'choice' in s.showIf) {
       if (!holds.has(s.showIf.choice)) errs.push(`shots[${i}] (${s.id}): showIf.choice ${s.showIf.choice} is not an earlier choice hold`);
       if (!Number.isInteger(s.showIf.option) || s.showIf.option < 0) errs.push(`shots[${i}] (${s.id}): showIf.option must be a 0-based index`);
-    } else if (s.showIf && (typeof s.showIf.flag !== 'string' || !s.showIf.flag)) errs.push(`shots[${i}] (${s.id}): showIf needs {choice, option} or {flag, value}`);
+    } else if (s.showIf && 'sideComplete' in s.showIf) {
+      if (typeof s.showIf.sideComplete !== 'string' || !s.showIf.sideComplete || typeof s.showIf.value !== 'boolean') errs.push(`shots[${i}] (${s.id}): showIf.sideComplete needs a mission id and a boolean value`);
+    } else if (s.showIf && (typeof s.showIf.flag !== 'string' || !s.showIf.flag)) errs.push(`shots[${i}] (${s.id}): showIf needs {choice, option}, {flag, value} or {sideComplete, value}`);
     if (s.waitFor === 'choice' && s.choices) holds.add(s.choices);
   });
   return errs;
 }
 
 /** A choice hold may omit durationSec (it holds until the choice resolves): treat it as 0. */
-export function normaliseCutscene(c: Cutscene): Cutscene { for (const s of c.shots ?? []) if (s.waitFor && s.durationSec === undefined) (s as { durationSec: number }).durationSec = 0; return c; }
+export function normaliseCutscene(c: Cutscene): Cutscene {
+  for (const s of c.shots ?? []) {
+    if (s.waitFor && s.durationSec === undefined) (s as { durationSec: number }).durationSec = 0;
+    // narrative writes a film's title cards as plain strings: spread them across the shot as intertitles
+    const cs = s.cards as unknown[] | undefined;
+    if (cs?.length && cs.every((x) => typeof x === 'string')) {
+      const n = cs.length, slot = (s.durationSec ?? 4) / n;
+      s.cards = (cs as string[]).map((text, i) => ({ t: +(i * slot + 0.15).toFixed(2), text, style: 'intertitle' as const, seconds: +Math.max(1.2, slot - 0.35).toFixed(2) }));
+    }
+  }
+  return c;
+}
 
 /** Vertical field of view (degrees) for a 35 mm-film focal length (24 mm gate height). */
 export function lensToFov(mm: number) { return (2 * Math.atan(12 / mm) * 180) / Math.PI; }
@@ -159,6 +179,8 @@ export function fovToLens(fovDeg: number) { return 12 / Math.tan((fovDeg * Math.
 export interface ShotLayout {
   /** A motivated crossing of the 180° line (a character move turns the line); the grammar lint lets it through. */
   cross?: boolean;
+  /** A cinema's projector for the shot (Shot.projector). */
+  projector?: boolean;
   durationSec?: number;
   camera?: Shot['camera']; actors?: Shot['actors']; cards?: Shot['cards']; cues?: Shot['cues'];
   audio?: { t: number; cue: string }[]; film?: ShotFilm; transition?: Shot['transition'];
@@ -172,7 +194,7 @@ export interface CutsceneLayout {
   shots: Record<string, ShotLayout>;
   [k: string]: unknown;
 }
-const LAYOUT_KEYS = ['camera', 'actors', 'cards', 'cues', 'transition', 'waitFor', 'choices', 'cross'] as const;
+const LAYOUT_KEYS = ['camera', 'actors', 'cards', 'cues', 'transition', 'waitFor', 'choices', 'cross', 'projector'] as const;
 
 /** Script + layout -> playable cutscene. Returns the merged scene and any orphaned layout shot ids. */
 export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | undefined): { scene: Cutscene; orphans: string[] } {

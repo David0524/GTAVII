@@ -255,6 +255,10 @@ export interface UiHost {
   /** A cutscene's interior: build it (resolves when resident) and stream interiors around the cutscene camera until
    *  called with null. Scenes without one leave interiors streaming around the player. */
   cutsceneInterior?(id: string | null): Promise<void>;
+  /** The interior's cinema screen (engine 519a3b18 over interiors' screen()): null before interiors load. */
+  interiorScreen?(interiorId: string): { setSource(tex: unknown): void; setShot(n: 0 | 1 | 2 | null): void; setPlaying(on: boolean): void } | null;
+  /** Whether a side quest is complete (a cutscene's showIf {sideComplete}: the screening's full or solo version). */
+  sideComplete?(missionId: string): boolean;
   /** A story flag's value (the finale's `ending`, mission outcomes): cutscene branch shots with showIf {flag, value}. */
   flag?(name: string): string | number | boolean | undefined;
   /** gameplay custodyView() / release(how, by): false = refused (the desk sergeant kept his hands off the envelope). */

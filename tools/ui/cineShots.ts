@@ -1,7 +1,8 @@
 /**
  * Captures frames of a cutscene in the real game: one per shot midpoint plus the blend into gameplay.
  *   npx tsx tools/ui/cineShots.ts [m01_opening] [--size phone|desktop] [--flag flag.ledger_kept=true …]
- * --flag forces a story flag for the run (branch shots with showIf {flag, value}, e.g. m32's four endings).
+ * --flag forces a story flag for the run (branch shots with showIf {flag, value}, e.g. m32's four endings); a mission id
+ * (--flag mission.side_the_lost_husband=true) forces sideComplete for showIf {sideComplete}.
  * Seeks the paused timeline, waits for streaming, screenshots; then plays the last 3 s live and
  * captures frames across the hand-back to prove there's no cut and no black frame.
  */
@@ -34,7 +35,7 @@ await withServer(async (base) => {
   // start the scene once the real cast can spawn (the characters factory loads after the title; in play it's long ready)
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema && (window as any).__T74.ui.state !== 'loading', null, { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 720_000, polling: 2000 }).catch(() => log('no actors host: stand-ins'));
-  if (Object.keys(flags).length) await page.evaluate(`(() => { const h = window.__T74.ui.cinema.host, f = ${JSON.stringify(flags)}, o = h.flag?.bind(h); h.flag = (n) => (n in f ? f[n] : o?.(n)); })()`);
+  if (Object.keys(flags).length) await page.evaluate(`(() => { const h = window.__T74.ui.cinema.host, f = ${JSON.stringify(flags)}, o = h.flag?.bind(h); h.flag = (n) => (n in f ? f[n] : o?.(n)); const sc = h.sideComplete?.bind(h); h.sideComplete = (m) => (m in f ? !!f[m] : !!sc?.(m)); })()`);
   await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema?.tl, null, { timeout: 240_000 });
   log('cutscene loaded');

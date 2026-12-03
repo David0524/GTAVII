@@ -62,7 +62,7 @@ export class CinematicPlayer {
   constructor(private host: UiHost) {
     this.actors.name = 'cinematics-actors';
     this.fx.className = 'cine-fx'; this.fx.style.display = 'none';
-    this.fx.innerHTML = `<div class="cine-grain"></div><div class="cine-vig"></div><div class="cine-bar top"></div><div class="cine-bar bot"></div><div class="cine-fade"></div>
+    this.fx.innerHTML = `<div class="cine-grain"></div><div class="cine-vig"></div><div class="cine-bar top"></div><div class="cine-bar bot"></div><div class="cine-film49"><i class="bw"></i><i class="pill l"></i><i class="pill r"></i><i class="flick"></i><i class="scr"></i></div><div class="cine-fade"></div>
       <div class="cine-cards"></div><div class="cine-sub"></div>
       <button class="cine-pause" aria-label="Pause">❚❚</button><button class="cine-skip"><i></i><span>HOLD TO SKIP</span></button><div class="cine-skiphint"></div>
       <div class="cine-menu"><div><b>PAUSED</b><button data-a="resume">Resume</button><button data-a="skip">Skip the scene</button></div></div>`;
@@ -91,7 +91,7 @@ export class CinematicPlayer {
       if (engine.length) this.host.cutsceneProps?.(engine);
       if (mine.length && this.host.scene) { this.setProps = placeProps(mine); this.host.scene.add(this.setProps); }
     }
-    this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n));
+    this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n), (m) => !!this.host.sideComplete?.(m));
     this.tl = this.rebuild();
     this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '';
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
@@ -222,6 +222,14 @@ export class CinematicPlayer {
    * subject (the look point) and the lens, the lens moves in front of it along the same line, keeping the framing's
    * direction. Hits within 0.35 m of the subject are ignored (the look point may sit in a desk or a doorway).
    */
+  private mono = false;
+  private projector: boolean | undefined;
+  /** The 1949 picture: grayscale and a harder curve on the biggest canvas on the page (the game's). */
+  private setMono(on: boolean) {
+    this.mono = on;
+    const cv = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    if (cv) cv.style.filter = on ? 'grayscale(1) contrast(1.3) brightness(0.95)' : '';
+  }
   private unblock(cam: THREE.PerspectiveCamera, look: V3) {
     this.pulledIn = 0;
     const ray = this.host.cameraRay;
@@ -295,7 +303,13 @@ export class CinematicPlayer {
       if (pose.roll) cam.rotateZ((pose.roll * Math.PI) / 180);
       cam.fov = pose.fov; cam.updateProjectionMatrix();
     }
-    const film: ShotFilm = shot.film && !Array.isArray(shot.film) ? shot.film : {};
+    // the film within the film: the 1949 picture's grain and gate weave from the post pipeline, the rest in the overlay
+    const film: ShotFilm = { ...(shot.screen ? { grain: 1.3, weave: 1, vignette: 1.5 } : {}), ...(shot.film && !Array.isArray(shot.film) ? shot.film : {}) };
+    if (this.fx.classList.contains('film49') !== !!shot.screen) this.fx.classList.toggle('film49', !!shot.screen);
+    if (shot.projector !== undefined && this.scene?.interior && this.projector !== shot.projector) { this.projector = shot.projector; this.host.interiorScreen?.(this.scene.interior)?.setPlaying(shot.projector); }
+    // black and white on the game canvas itself (the overlay's backdrop-filter isn't composited over WebGPU everywhere)
+    if (this.fx.classList.contains('film49') !== this.mono) this.setMono(!!shot.screen);
+    if (shot.screen) this.fx.classList.toggle('no-flash', !!settings.get('reduceFlashing'));
     // scene defaults (the layout's scene film), the shot's own film over them
     const sf = (this.scene as { film?: ShotFilm } | null)?.film ?? {};
     this.host.post?.set({ dofFocusM: pose.focusM, fStop: pose.fStop, focalMm: pose.lensMm, grain: film.grain ?? sf.grain, weave: film.weave ?? sf.weave, letterbox: film.letterbox ?? sf.letterbox,
@@ -389,6 +403,9 @@ export class CinematicPlayer {
       this.host.camera!.release(skipped || !last.camera?.toGameplay ? 0.9 : 0);
       this.cam = null;
     }
+    this.setMono(false);
+    if (this.projector === false && this.scene?.interior) this.host.interiorScreen?.(this.scene.interior)?.setPlaying(true);
+    this.projector = undefined;
     if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
     this.host.cutsceneSet?.(null);
     this.host.post?.reset?.();
