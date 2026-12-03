@@ -650,7 +650,7 @@ pool("barks.emergency", False, "Firefighters and ambulance crews (scripted scene
 
 pool("barks.sleep", False, "TIME.md: waking up (by lead), a bad night in the heat, and the SRO desk clerk renting a room. 'who' marks lead-specific lines.",
  ("wake", "groggy", "(Teddy) Seven a.m. Somebody's radio. Somebody's always got a radio."),
- ("wake", "dry", "(Teddy) Up. Shower down the hall. Hot water's a rumour."),
+ ("wake", "dry", "(Teddy) Up. Shower down the hall. Hot water's a rumor."),
  ("wake", "tired", "(Teddy) Dreamt about the car again. Thirty-Fifth Street. Coffee."),
  ("wake", "brisk", "(Delphine) Rule one before coffee: count the box. Then coffee."),
  ("wake", "warm", "(Delphine) Afternoon light through the curtain. Nobody banging on the door. A good day."),

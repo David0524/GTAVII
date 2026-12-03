@@ -194,8 +194,8 @@ S("dlg.m16_whitlock", "M16 o2. Ashgrove Trust, corner office. Whitlock taps a pe
   (WHI, "smooth", "Nick, the bank loves you. The bank simply loves you less in July."),
   (N, "charming", "Gordon. Love is seasonal. Fur is seasonal. October, you'll love me again."),
   (WHI, "smooth", "We're not calling the loan. We're inviting it home. By September."),
-  (WHI, "cool", "And Nick? Someone suggested your vault is… popular collateral. Rumours."),
-  (N, "cold", "Rumours from a man in a white suit, I'd guess."))
+  (WHI, "cool", "And Nick? Someone suggested your vault is… popular collateral. Rumors."),
+  (N, "cold", "Rumors from a man in a white suit, I'd guess."))
 S("dlg.m16_kallis", "M16 o4. Kallis Fur Salon. Kallis pours two coffees. Neither drinks.",
   (KAL, "courtly", "Niko. I offer you a fair price. Fair for July."),
   (N, "proud", "You want my firm for the price of a winter coat."),
@@ -219,7 +219,7 @@ S("dlg.m16_lisle", "M16 o8. Lisle's office, 11th floor. Marjorie brings papers. 
   (N, "tired", "What am I signing, Howard?"),
   (LIS, "soft", "Notwithstanding the foregoing, your future. Sign where Marjorie marks."),
   (MAR, "flat", "Here. And here. And here."),
-  (N, "inner", "I signed without reading. Like always. The secretary watched me do it."))
+  (N, "inner", "I signed without reading. Like always. Marjorie looked away. That's new."))
 # ---------------- M17 The Lease (midpoint)
 S("dlg.m17_agent", "M17 o2. The papered window on W 37th. A rental agent with a key ring, smiling too much.",
   (D, "brisk", "Two chairs, a sink, a window. I can pay six months in advance. Cash."),
@@ -304,7 +304,7 @@ S("dlg.m20_washroom", "M20 gated stealth variant (o4s/o5s bluff). Nick, caught i
     ch("Marjorie asked me to fetch a file.", "l_mar", bluffOk=True),
     ch("Just stretching my legs.", "l_leg", bluffOk=False)),
   L("l_wash", N, "sheepish", "A man my age, these meetings. You understand.", goto="l_end"),
-  L("l_mar", N, "smooth", "Mrs. Kell. The Kastoria file. She said the grey cabinet.", goto="l_end"),
+  L("l_mar", N, "smooth", "Mrs. Kell. The Kastoria file. She said the gray cabinet.", goto="l_end"),
   L("l_leg", N, "unconvincing", "My doctor says walk. So I walk. Into offices. Ha."),
   L("l_leg2", "npc.office_lunch_crowd", "cold", "I'll walk you back, Mr. Varelas. All the way back.", goto="l_end2"),
   L("l_end", "npc.office_lunch_crowd", "relenting", "Second door on the left. Don't be long, they're voting."),

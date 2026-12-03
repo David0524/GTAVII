@@ -128,7 +128,7 @@ S("dlg.m04_augie", "M4 o7. 37th & Seventh, the morning jam. Augie Lomax steps ou
   (AUG, "warning", "You carry for Feld, fine. You carry opinions, you carry 'em someplace else."))
 # ------------------------------------------------------------------ M5 Contact Sheet
 S("dlg.m05_recognition", "M5 o5. Through the luncheonette window, telephoto, Lisle at the counter. Teddy's inner voice.",
-  (T, "inner", "Tall. Grey suit. Eats like he's being graded."),
+  (T, "inner", "Tall. Gray suit. Eats like he's being graded."),
   (T, "inner", "I know that face. Not from a notice. From a back seat."),
   (T, "inner", "Carl's car, Thirty-Fifth Street, fall of seventy-one. I kept the motor running."),
   (T, "inner", "He got in the back with a briefcase. He got out without it."),

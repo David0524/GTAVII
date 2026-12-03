@@ -1274,3 +1274,10 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
   - shared activity templates (one recording reused)
   - branch variants (m21_copy and m21_steal)
   - Nick's signature line returning as a callback in m28
+
+## Writing-quality pass 6 (3 Dec): M16–M18
+- **Changed voiced line (1):** dlg.m16_lisle l6 now reads "Marjorie looked away. That's new." It foreshadows Marjorie turning.
+- **Wider US-spelling sweep (subtitles only, no re-render):** 7 more lines:
+  - rumour(s) → rumor(s): m16_whitlock l4 and l5, plus the sleep bark
+  - grey → gray: m05_recognition l1, m20_washroom l_mar, side_three_am_phone_1 l1, plus the police_radio bark
+- Scene directions (context) keep British spelling; players never see them.

@@ -280,7 +280,7 @@ pool("barks.police_radio", "Dispatch ('Central') and car chatter: the main heat 
  ("description_vague", "flat", "Description's vague, Central. A woman, dark coat. That's all we've got."),
  ("description_vague", "wry", "Witness says 'a guy'. Just 'a guy'. Thanks, Central."),
  ("description_teddy", "flat", "Witness says he looked like a cop. Walked like a cop. Says he's no cop."),
- ("description_nick", "flat", "Heavy-set male, expensive suit, grey hair, big black sedan. Real memorable."),
+ ("description_nick", "flat", "Heavy-set male, expensive suit, gray hair, big black sedan. Real memorable."),
  ("escalate", "urgent", "Central to all cars: officer down, {street} and {avenue}. All units respond."),
  ("escalate", "urgent", "Central, we need a second car. Suspect is armed."),
  ("search", "flat", "Car one-four, canvass the block. Check the doorways and the subway."),
