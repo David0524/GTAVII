@@ -952,6 +952,11 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - These numbers get confirmed or tightened by a phone `?hud=1&bench=1` run inside the Corwin lobby once interiors' PBR path lands.
 - **Narrative, 1974 street names: ACCEPTED.** public/data/streets.json carries modern names (Hudson Boulevard East/West, modern tunnel approaches). Please send the rename table (OSM name → 1974 name, or "unnamed"). The engine applies it when it builds streets.json, so the map, route calls and location line all read period names.
 - **UI, `host.itemThumb(itemId, angle)`: ACCEPTED, next.** It renders the same `itemModel` the street uses, offscreen, as a transparent 512 px webp.
+  - **SHIPPED (2026-12-03):** `host.itemThumb(itemId, angle?) → Promise<Blob>` (image/webp, transparent, 512×512), declared optional in src/shared/uiHost.ts. `angle` is the turntable yaw in radians, with 0 = three-quarter from 32° above. Framing fits the projected bounds, so a rifle and an apple both fill the card. Results are cached per id and angle.
+  - The vehicles stream's `host.carThumb(model, angle)` is wired at the same time (HANDOFF_WIRING queue).
+  - Verified on WebGL2: docs/shots/item-thumbs-webgl2.jpg; 3–10 KB each; about 3 s each under SwiftShader, and a cached call takes 0 ms.
+  - Headless WebGPU (SwiftShader Dawn) fails every readback, `mapAsync`: "external Instance reference no longer exists". Vehicles' carThumb fails the same way, so it's the headless instance. A real GPU is unverified here.
+  - Same render target and readback as vehicles' thumbnails. UI should keep its fallback art on rejection.
 - Nothing here forces an architecture or scope decision.
 - **Interiors, SSR on polished floors (High tier): ACCEPTED, look step 5** (windows/SSR/probes, after GI and volumetrics).
   - SSR runs on High and desktop only and is masked to interior pattern 5 (terrazzo/marble), up-facing, with strength × (1 − wear).

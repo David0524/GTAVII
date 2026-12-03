@@ -541,3 +541,6 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
 - Shot: docs/shots/merge-batch-2-street.jpg.
   - Honest critique: the facades are still blank brick and stucco grids with no storefronts, and the corner plaza reads as a flat slab. The facade pass is next after itemThumb and the street renames.
 - Deploy is still blocked: vercel.json carries `"ignoreCommand": "exit 0"` (from the UI merge), which needs the user to remove it.
+- **itemThumb shipped:** `host.itemThumb(id, angle)` renders the street's itemModel as a transparent 512 px webp, and `host.carThumb` is wired too.
+  - Shot: docs/shots/item-thumbs-webgl2.jpg.
+  - Critique: the revolvers' grip is a plain block (weaponMesh is shared with hands). The pretzel is a ring, not a knot. Headless WebGPU readback fails for every thumbnail renderer, including vehicles', so WebGPU is unverified until a real-GPU run.
