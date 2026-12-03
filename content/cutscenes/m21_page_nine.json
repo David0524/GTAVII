@@ -5,15 +5,15 @@
   "time": "00:10",
   "date": "1974-08-07",
   "skippable": true,
-  "logline": "Act 2 closes in the Corwin lobby at midnight. A retired law clerk reads Lisle's ledger with a magnifying glass, and the first page is Teddy's.",
+  "logline": "Act 2 closes in the Corwin lobby at midnight. A retired court stenographer reads Lisle's ledger with a magnifying glass, and the first page is Teddy's.",
   "shots": [
     {
       "id": "s1",
       "type": "wide",
       "lensMm": 28,
       "move": "static",
-      "framing": "The Corwin lobby at midnight: one lamp, Hollis's radio on the desk, the ledger open on the lobby table",
-      "blocking": "Bernard bent over it with a magnifier; Odessa's chair pulled up to the table; Teddy standing, still in his jacket",
+      "framing": "The Corwin lobby at midnight: one lamp, Hollis's radio on the desk, the ledger open on the front-desk counter",
+      "blocking": "Bernard standing over it with a magnifier; Odessa on the lobby sofa, pulled round to face the desk; Teddy at the end of the counter, still in his jacket",
       "beats": [
         "Variant: if Teddy copied it, the table holds Marjorie's carbons and his photostats; if he stole it, the ledger itself",
         "Breath shot: the fan turning; the magnifier's circle of light moving on the page"
@@ -125,7 +125,7 @@
       "type": "close",
       "lensMm": 85,
       "move": "slow push",
-      "framing": "Teddy, looking at the table, not at them",
+      "framing": "Teddy, looking at the ledger on the counter, not at them",
       "blocking": "",
       "beats": [
         "l4"
