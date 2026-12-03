@@ -113,7 +113,7 @@ export class Incidents {
       if (!v.alive || v.state !== 'drive' || v.cop || v.kind === 'bus' || v.kind === 'service' || v.ride || v.v < 0.8 || v.v > 6 || v.lcT < 1) continue;
       const L = net.g.links[v.link];
       if (L.kind !== LinkKind.Lane || L.laneIndex !== 0 || (net.groups.get(L.group)?.length ?? 1) < 2) continue;
-      if (v.s < 12 || net.len[v.link] - v.s < 25) continue;
+      if (v.s < 35 || net.len[v.link] - v.s < 25) continue; // (never in a junction's mouth: the lane's entry stays open)
       const d = Math.hypot(v.x - cx, v.z - cz);
       if (d < 35 || d > 140) continue;
       // the car right in front, slower or braking, almost touching

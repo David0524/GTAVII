@@ -298,3 +298,8 @@ Still dead, highest impact first:
 9. **Cars are known to gameplay only once you take one.** `Driving.ts:128` registers a car on entry. Parked and traffic cars aren't cover and can't be shot (tyres, engine block), and there are no gunner targets. Register them as they stream in with `g.addCar(id, x, y, z, yaw, size)` (cover and ballistics) plus `g.cars.add({id, vclass, colour, …})`, as `Driving.ts` already does. This is the rest of request 22.
 
 Wired and working live: the wallet in the HUD and pockets; `g.shops.buy`; the clothing catalogue (28 pieces at Baxter & Lowe), with brands applied to shop names; the luxury goods and homes; the carjack, which picks its method through gameplay's theft rules; the stealth objectives, through `stealthFromObjective` / `interiorWatcher` (read in the code but not played: M15 and M20 can't be reached headless); and the garage and the permit desk host.
+
+## 2026-12-03: chase feel (fb6acc88)
+- **Roadblock props:** spawn 2 radio cars and the sawhorses at `searchView().roadblocks[].cruisers` / `.sawhorses` when the `roadblock` police event fires, and remove them when the unit leaves. `roadblockLayout(x, z, yaw, width)` takes your street width.
+- **Alley volumes:** call `g.setContext({ alley: true | false })` as the player enters or leaves one. It halves police sight on him and cools heat ×1.5.
+- **UI:** the minimap reads `searchView()` for the ghost, the search circle, the cones and the cooling time. This was sent to the UI session.

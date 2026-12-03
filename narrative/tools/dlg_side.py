@@ -85,7 +85,7 @@ s("dlg.side_bulldog_scoop_2", "At the bureau after the run (Teddy).", ("char.nor
 s("dlg.side_buyers_banquet_1", "Nick's briefing before the buyers' banquet (Nick).", (N, "expansive", "Ohio at table four, Chicago at table two. Never seat Chicago near Ohio."), ("char.eleni_varelas", "dry", "And Kallis's man is a waiter tonight. I saw his shoes."))
 s("dlg.side_buyers_banquet_2", "Seating the buyers (Nick).", ("npc.trade_dinner_guest", "pleased", "Varelas! A window seat. You remembered I like the view of the Garden."), (N, "charming", "I remember everything about my buyers. Especially the size of their orders."))
 s("dlg.side_buyers_banquet_3", "Catching the saboteur (Nick).", ("npc.hotel_bellhop", "caught", "It's just salt, Mr. Varelas! Salt in the champagne. Mr. Kallis said it was a joke!"), (N, "cold", "Tell Mr. Kallis the joke is on his account now. Out."))
-s("dlg.side_chop_list_1", "The Dukes' garage on W 36th. A chalkboard of wanted cars.", ("npc.stickup_man", "flat", "List's on the board. Colour, make, condition. No cabs. Cabbies are family."), ("npc.stickup_man", "wry", "And no doctors' cars. Bad luck. We tried once."))
+s("dlg.side_chop_list_1", "The Dukes' garage on W 36th. A chalkboard of wanted cars.", ("npc.stickup_man", "flat", "List's on the board. Color, make, condition. No cabs. Cabbies are family."), ("npc.stickup_man", "wry", "And no doctors' cars. Bad luck. We tried once."))
 s("dlg.side_club_crisis_1", "A club member's emergency (Delphine).", ("npc.club_waitress", "panicked", "Del, the landlord changed my lock. Mama's inside. She can't do stairs. My rent's paid!"), (D, "steady", "Rule one: I count everything. Including landlords. Show me the receipt."))
 s("dlg.side_club_crisis_2", "Settled (Delphine).", ("npc.club_waitress", "relieved", "You got it open. How did you— Never mind. Thank you. Sunday I pay double."), (D, "warm", "Sunday you pay five. Like everybody. That's the point."))
 s("dlg.side_club_ious_1", "Delphine finds the IOUs of women who left the city.", (D, "inner", "Six IOUs. Six women who went home, or somewhere. They paid in. Nobody paid out."), (D, "inner", "Money orders, then. Philadelphia, Wilmington, San Juan. Rule twenty-two: finish the count."))
@@ -170,7 +170,7 @@ s("dlg.side_tar_beach_2", "Returning it.", ("npc.hotel_bar_regular", "delighted"
 s("dlg.side_telegrams_1", "A telegraph office on W 34th St.", ("npc.bank_teller", "brisk", "Twelve telegrams. Births, deaths, one horse-race result. Bad news after six p.m. only."), ("npc.bank_teller", "brisk", "Company policy. People take it better after supper."))
 s("dlg.side_the_lost_husband_1", "Mrs. Cho at the Velvet Moon's box office.", (CHO, "certain", "Harold is alive. I saw him Tuesday. Third feature, second reel."), (CHO, "proud", "He always said he'd be in pictures. Nobody believed him."), (CHO, "steady", "I'm not crazy. I'm a widow. It's different."))
 s("dlg.side_the_lost_husband_2", "The projectionist's booth.", (LOU, "gentle", "Harold Cho? Bit part in 'Pier Seventeen', forty-nine. A waiter. Two lines. Good lines."), (LOU, "gentle", "I'll run the reel for her. Midnight. No charge. Some things you don't charge for."))
-s("dlg.side_three_am_phone_1", "The payphone at W 33rd & 8th rings at 3 a.m.", ("npc.office_cleaner", "whisper", "(Payphone) Thirty-Sixth and Ninth. A grey truck. Look at the dashboard. Don't call back."))
+s("dlg.side_three_am_phone_1", "The payphone at W 33rd & 8th rings at 3 a.m.", ("npc.office_cleaner", "whisper", "(Payphone) Thirty-Sixth and Ninth. A gray truck. Look at the dashboard. Don't call back."))
 s("dlg.side_wanted_1971_1", "A faded poster in a station-house corridor (Teddy).", (T, "inner", "Nineteen seventy-one. I remember these faces. I remember the week they went up."))
 s("dlg.side_wanted_1971_2", "The first poster (Teddy).", (T, "inner", "'Wanted: assault, W 35th St, October.' The trucker. The case Lisle made go away."))
 s("dlg.side_water_tank_radio_1", "Chalk on a rooftop near W 36th & Ninth.", ("npc.night_reader", "curious", "Somebody chalks the roofs at night. Arrows, numbers, all toward the tank on Thirty-Sixth."))
@@ -225,7 +225,7 @@ s("dlg.side_cart_racket_3", "Mama Lucchese's ice cart. She already half knows.",
 s("dlg.side_permit_fight_1", "Herald Square: two hot-dog carts nose to nose on one corner.",
   (VN, "furious", "My permit says this corner! Thirty years this corner!"),
   (VN, "furious", "Your permit says Thirty-Fifth! Learn to read, Dominick!"),
-  ch(("Check the permit at the licence office.", "l_permit", {"setFlags": ["flag.corner_cyrus"]}), ("Seniority wins. Thirty years is thirty.", "l_old", {"setFlags": ["flag.corner_cyrus"]}),
+  ch(("Check the permit at the license office.", "l_permit", {"setFlags": ["flag.corner_cyrus"]}), ("Seniority wins. Thirty years is thirty.", "l_old", {"setFlags": ["flag.corner_cyrus"]}),
      ("Whoever pays me five bucks.", "l_cash", {"setFlags": ["flag.corner_dominick"], "money": 500}), ("Ask why they hate each other.", "l_pop")),
   {"id": "l_pop", "speaker": VN, "emotion": "bitter", "text": "Why? Ask him. He's my brother. Pop's corner. Pop's permit. Pop's dead.", "goto": "l_pop2"},
   {"id": "l_pop2", "speaker": VN, "emotion": "bitter", "text": "Pop had a permit from '51. Find it, and we'll see whose name is on it.", "goto": "l_end"},

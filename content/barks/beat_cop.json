@@ -159,6 +159,31 @@
       "text": "Duck under the awning, folks. It'll pass."
     },
     {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Midnight to eight. The precinct calls it the quiet shift. The precinct's never worked it."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Three a.m. Me, the call box and a cat with a record."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ninety-five in the shade. They don't issue shade."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot days, short tempers. I'll be breaking up fights by four."
+    },
+    {
+      "context": "heat",
+      "emotion": "dry",
+      "text": "Somebody opened a hydrant. I'll close it. Eventually. After I cool off."
+    },
+    {
       "context": "greet_known",
       "emotion": "easy",
       "text": "You again. Staying out of trouble? Don't answer that."

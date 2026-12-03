@@ -1,0 +1,23 @@
+{
+  "note": "Sky keyframes for the HDRI blend (look step 2b). CC0 'pure sky' HDRIs from Poly Haven (polyhaven.com, CC0 1.0). Baked by tools/textures/hdri.py: the sun disc is removed (the engine draws its own at the true position), the upper hemisphere is kept, encoded 8-bit with a linear scale. `el` is the nominal sun elevation (deg) the keyframe stands for; the runtime blends the two keyframes of the current weather nearest the real sun elevation, morning and evening sides kept apart by `side`.",
+  "sets": {
+    "clear": [
+      { "id": "qwantani_night_puresky", "el": -18, "side": "any" },
+      { "id": "qwantani_dawn_puresky", "el": -4, "side": "am" },
+      { "id": "qwantani_sunrise_puresky", "el": 2, "side": "am" },
+      { "id": "qwantani_morning_puresky", "el": 15, "side": "am" },
+      { "id": "qwantani_mid_morning_puresky", "el": 35, "side": "am" },
+      { "id": "qwantani_noon_puresky", "el": 65, "side": "any" },
+      { "id": "qwantani_late_afternoon_puresky", "el": 25, "side": "pm" },
+      { "id": "qwantani_sunset_puresky", "el": 3, "side": "pm" },
+      { "id": "qwantani_dusk_1_puresky", "el": -2, "side": "pm" },
+      { "id": "qwantani_dusk_2_puresky", "el": -6, "side": "pm" }
+    ],
+    "overcast": [
+      { "id": "kloppenheim_07_puresky", "el": -18, "side": "any" },
+      { "id": "kloppenheim_01_puresky", "el": 1, "side": "any" },
+      { "id": "overcast_soil_puresky", "el": 20, "side": "any" },
+      { "id": "kloofendal_overcast_puresky", "el": 45, "side": "any" }
+    ]
+  }
+}

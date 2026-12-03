@@ -13,8 +13,8 @@
     {
       "id": "o1",
       "type": "goto",
-      "text": "Dark office tower, E 34th & 5th",
-      "to": "E 34th St & 5th Ave",
+      "text": "Dark office tower, 5th Ave & W 35th",
+      "to": "5th Ave & W 35th St",
       "radius": 20
     },
     {
@@ -27,7 +27,7 @@
       "id": "o3",
       "type": "goto",
       "text": "Find the stairwell and machine room",
-      "to": "E 34th St & 5th Ave",
+      "to": "5th Ave & W 35th St",
       "radius": 10
     },
     {

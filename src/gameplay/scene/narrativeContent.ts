@@ -6,8 +6,8 @@
 import { adaptNarrative, type NarrativeFiles } from '../data/narrativeAdapter';
 import type { GameplayContent } from '../data/schema';
 
-const NAMES = ['ammo', 'consumables', 'weapons', 'keys', 'evidence', 'precincts', 'shops', 'luxury', 'brands'] as const; // luxury/brands: engine request 19
-const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json', '/content/luxury.json', '/content/brands.json'], { import: 'default' });
+const NAMES = ['ammo', 'consumables', 'weapons', 'keys', 'evidence', 'quest', 'precincts', 'shops', 'luxury', 'brands'] as const; // luxury/brands: engine request 19
+const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence,quest}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json', '/content/luxury.json', '/content/brands.json'], { import: 'default' });
 const snapshot = import.meta.glob('../tests/fixtures/narrative/*.json', { import: 'default' });
 /** narrative's archetypes (their `combat` blocks feed mission fights: missions/combat.ts) */
 const archetypeFiles = import.meta.glob('/content/npc_archetypes/*.json', { import: 'default' });

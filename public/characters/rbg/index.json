@@ -160,6 +160,45 @@
     "n",
     "r"
    ]
+  },
+  {
+   "id": "mh_women_top_slacks",
+   "source": "toigo_basic_tucked_t-shirt+toigo_wool_pants",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_basic_tucked_t-shirt); CC0 (MRT: toigo_wool_pants), MakeHuman community assets",
+   "bytes": 492060,
+   "tris": 5374,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_women_top_skirt",
+   "source": "toigo_basic_tucked_t-shirt+toigo_long_full_skirt",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_basic_tucked_t-shirt); CC0 (MRT: toigo_long_full_skirt), MakeHuman community assets",
+   "bytes": 1069892,
+   "tris": 8548,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_women_knit_slacks",
+   "source": "toigo_fisherman_sweater+toigo_wool_pants",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_fisherman_sweater); CC0 (MRT: toigo_wool_pants), MakeHuman community assets",
+   "bytes": 904790,
+   "tris": 6838,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   }
  ]
 }

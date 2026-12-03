@@ -60,7 +60,7 @@ S("dlg.m22_lobby_radio", "M22 o1. Corwin lobby, 21:00. Every resident around Hol
 S("dlg.m22_mayhew", "M22 o3. The Shamrock Rail. Every cop at the bar staring at the TV. Mayhew grabs Teddy's sleeve.",
   L("l1w", MAY, "panicked", "You wore a wire. Wurtz's man at the DA's office saw your name. A wire, kid!",
     **{"if": "flag.branch_a_wire"}),
-  L("l2w", T, "flat", "You drove me to a meet in seventy-one, Carl. I'm just returning the favour.",
+  L("l2w", T, "flat", "You drove me to a meet in seventy-one, Carl. I'm just returning the favor.",
     **{"if": "flag.branch_a_wire"}),
   L("l1b", MAY, "panicked", "The book's gone from Lisle's office. Everybody knows it's you. Everybody!",
     **{"if": "flag.branch_a_burned"}),
@@ -71,8 +71,8 @@ S("dlg.m22_crowd", "M22 o6. (Delphine.) W 45th & Seventh. A crowd around a cab w
   (RIT, "quiet", "Never thought I'd see Times Square this quiet. Listen to that."),
   (D, "noticing", "Tina's on the payphone, back to us. Nine years, Tina never once showed me her back."),
   (TIN, "low", "…I told you, Lonnie, Sunday nights. Leave me alone now. Please."),
-  (D, "inner", "Sunday nights. The club. Rule twelve, Tina. There is no rule twelve."),
-  (RIT, "grave", "If a President can go down, sugar, anybody can. Anybody."))
+  (D, "inner", "Sunday nights. The club. Oh, Tina."),
+  (RIT, "grave", "Twenty years on this avenue, sugar. First time I ever saw the cops scared."))
 S("dlg.m22_lisle_call", "M22 o8. (Nick.) Varelas office, lights low. The phone. Lisle's voice, perfectly calm.",
   (LIS, "soft", "Nicholas. Historic night. People will make rash decisions. Don't."),
   (LIS, "soft", "Come to the Pennsylvania. We'll reassure our partners. Together."),
@@ -81,7 +81,7 @@ S("dlg.m22_lisle_call", "M22 o8. (Nick.) Varelas office, lights low. The phone. 
 S("dlg.m22_lobby_deals", "M22 o10. (Nick.) The Pennsylvania lobby at midnight. Men in clusters. Lisle working them like a host.",
   (AUG, "gruff", "Varelas. Your lawyer's selling lifeboats. You got a seat?"),
   (BAU, "nervous", "Mr. Varelas! Ray Bauer. Legit. Very legit. Is the deal still on? Is anything on?"),
-  (NOR, "rapid", "Nora Finch, Evening paper. City's broke and somebody's buying hotels. You?"),
+  (NOR, "rapid", "Nora Finch, the Dispatch. City's broke and somebody's buying hotels. You?"),
   (N, "low", "Not tonight, Miss Finch."),
   (N, "inner", "Everyone's selling everyone. And my name is the merchandise."))
 # ---------------- M23 Shoebox
@@ -89,7 +89,7 @@ S("dlg.m23_marcus", "M23 o2. The Arden's boiler room, rain drumming on the stree
   (MAR, "formal", "Miss Moore. Ricky talked. Brannock knows the box isn't in your room."),
   (MAR, "formal", "He doesn't know it's here. Yet. Ricky's still thinking."),
   (D, "decisive", "Then we move it tonight. To the only other bank on the West Side that's ours."),
-  (MAR, "formal", "Back stairs are open, Miss Moore. They're always open for you."))
+  (MAR, "formal", "Back stairs, Miss Moore. I said I hoped you'd never need them. I lied a little."))
 S("dlg.m23_mi_sook", "M23 o5. Hanyang House, the back room. Mi-sook unlocks a steel cabinet behind the kimchi crocks.",
   (MIS, "sharp", "Kye is twelve families, one pot. Same as your friend's club, Miss Moore."),
   (MIS, "sharp", "Your money sleeps next to ours. Nobody robs twelve Korean grandmothers."),
@@ -109,7 +109,7 @@ S("dlg.m23_tina", "M23 o7. Rita's bar after close. Tina at the end of the bar, m
   L("l_end", TIN, "quiet", "I'm gonna do hair, Del. Hair don't hit you. Hair don't ask for a cut."))
 S("dlg.m23_token_booth", "M23 o4. Herald Square station mezzanine. Delphine at the token booth with the shoebox in a shopping bag.",
   (D, "brisk", "One token, thirty-five cents. And you never saw me, sugar. That part's free."),
-  ("npc.token_clerk", "flat", "Thirty-five cents, lady. My time's not for sale. Neither's the minute."),
+  ("npc.token_clerk", "flat", "Thirty-five cents, lady. I don't see faces. I see quarters and dimes."),
   (D, "inner", "Brannock at the top of the stairs. White sneakers. Rule three."),
   (BRA, "shouting", "Delphine! Hold it right there!"),
   (D, "inner", "Old passage to Penn. Half the lights dead. Marcus says the rats down here pay no rent."))
@@ -191,7 +191,7 @@ S("dlg.m27_wurtz_club", "M27 o1. (Delphine.) Rita's bar. Wurtz on a stool, mints
     ch("Give him nothing.", "l_nothing", setRelationships=r((D, WUR, -1)))),
   L("l_bauer", D, "low", "Ray Bauer. Since March of seventy-three, Tuesdays and Fridays. Now get out of Rita's bar."),
   L("l_bauer2", RIT, "cold", "Sugar… that man has a wife and a mortgage. You just sold him for a quiet month.", goto="l_end"),
-  L("l_nothing", D, "cold", "I don't know any names, Lieutenant. I don't even own a radio."),
+  L("l_nothing", D, "cold", "I don't know any names, Lieutenant. I can't even work a toaster."),
   L("l_nothing2", WUR, "cold", "Then the club pays double till you remember. Good night.", goto="l_end"),
   L("l_end", D, "inner", "His photographs keep him safe. So I'll keep his photographs. They're safer with me."))
 S("dlg.m27_wurtz_showroom", "M27 o3. (Nick.) Varelas showroom. Wurtz runs a finger down a mink. Brannock behind him.",
@@ -200,7 +200,7 @@ S("dlg.m27_wurtz_showroom", "M27 o3. (Nick.) Varelas showroom. Wurtz runs a fing
   (N, "calm", "Everybody gets paid, Lieutenant. Like rain. You'll be wet by Friday."),
   (N, "inner", "His man by the door has a skim, Delphine says. A man with a skim has a price."))
 S("dlg.m27_brannock_key", "M27 o4. (Nick.) The loading dock. Brannock smoking. Nick holds out an envelope.",
-  (N, "charming", "Detective. You keep a little something in your spare tyre, I hear."),
+  (N, "charming", "Detective. You keep a little something in your spare tire, I hear."),
   (BRA, "flat", "Who told you that?"),
   (N, "charming", "Nobody. I'm generous, like a good October. The lieutenant's locker key. Penn Station?"),
   (BRA, "flat", "…Four-eighteen. He checks it Fridays. Today's Thursday. Make it fast."),
@@ -209,7 +209,7 @@ S("dlg.m27_locker", "M27 o7. (Delphine.) Penn Station coin lockers, 8th Ave side
   (D, "inner", "He wrote it all down. Cops always write it down, honey. That's what gets them."),
   (D, "inner", "Insurance against Lisle. Now it's mine. Rule fifteen: own the other man's insurance."),
   (CLA, "radio", "(Payphone) Delphine. The paper's man drinks at the Pennsylvania bar. With Lisle. Now."),
-  (D, "decisive", "One more picture tonight, then. One's my favourite number. Easy to count."))
+  (D, "decisive", "One more picture tonight, then. One's my favorite number. Easy to count."))
 S("dlg.m27_tina", "M27 o10. Rita's bar, closing. Tina with a suitcase, or without one.",
   L("l1s", TIN, "warm", "I'm staying, Del. I told Lonnie no. He laughed. Then he stopped laughing.",
     requires={"all": ["flag.delphine_forgave_tina"]}, setFlags=["flag.tina_stays"]),
@@ -237,7 +237,7 @@ S("dlg.m28_walk_b", "M28 escort leg 2: Broadway & W 32nd to Herald Square. The c
   (T, "quiet", "Today? You do."))
 S("dlg.m28_operators", "M28 o4. (Delphine.) 34th & Seventh. The garment operators turn the corner with a union banner.",
   (MCH, "flat", "Union lady said wait. Machines don't wait. We came."),
-  (CAR, "warm", "You're Teddy's friend. The one he gave the fifty back to. Ay, he told me nothing."),
+  (CAR, "warm", "You're Teddy's friend. The Fourth of July one. Ay, he told me nothing."),
   (D, "warm", "He tells everyone nothing, Mrs. Arce. It's how I knew he was honest."),
   (CAR, "proud", "Walk with us. Women in front. Men carry the banner. Men are good at carrying."))
 S("dlg.m28_owner", "M28 o7. (Nick.) Herald Square. Nick walks through the crowd to Odessa. People recognise him. The noise drops.",
@@ -286,7 +286,7 @@ S("dlg.m29_handover", "M29 o4. The hand-over, with lines keyed to the Branch B f
   L("l1c", LIS, "soft", "Mr. Arce. I'd heard you were sensible. Sit. What would you like to be called?",
     requires={"all": ["flag.ledger_kept"]}),
   L("l2c", T, "cold", "Arce. And the Corwin stays open. Forever, counsel. Notwithstanding.", requires={"all": ["flag.ledger_kept"]}),
-  L("l1d", T, "inner", "Forty pages in the Corwin's 1911 boiler. Lisle's voice, going up the chimney.",
+  L("l1d", T, "inner", "Forty pages into the boiler. Lisle's voice, going up the chimney.",
     requires={"all": ["flag.ledger_burned"]}),
   L("l2d", GUS, "quiet", "Boiler's from 1911. I'm a priest. I do last rites.", requires={"all": ["flag.ledger_burned"]}))
 # ---------------- M30 Closing
@@ -335,7 +335,7 @@ S("dlg.m31_lease", "M31 o3. The shop on W 37th. A key on a string in Delphine's 
     ch("Keep the club moving.", "l_club"),
     ch("Merge with the kye.", "l_kye", setFlags=["flag.club_merged_kye"],
        requires={"relationship": {f"{D}/{MIS}": ">=1"}}, disabledText="Mrs. Baek hasn't agreed.")),
-  L("l_shop", D, "quiet", "Two chairs. A sink. A window. Rule one: I don't hold money I can't count."),
+  L("l_shop", D, "quiet", "Two chairs. A sink. A window. Seven years of fives, and it fits in my hand."),
   L("l_shop2", D, "warm", "Rule sixteen: sometimes you spend it. On something real.", goto="l_end"),
   L("l_club", D, "steady", "No shop. Not yet. The club's the shop. Twenty women, one table.", goto="l_end"),
   L("l_kye", D, "warm", "Twelve families and twenty women. One pot. Mrs. Baek counts. I count. Nobody steals.", goto="l_end"),
@@ -358,7 +358,7 @@ S("dlg.m32_prow", "M32 o8. The Flatiron prow, Labor Day night. Lines keyed to th
   L("l5a", N, "warm", "The Corwin belongs to the council now. Mrs. Pruitt sent cookies. Stale.", requires={"all": ["flag.corwin_to_council"]}),
   L("l5b", N, "firm", "The Corwin's mine. New wiring Tuesday. A fan on every floor.", requires={"all": ["flag.corwin_kept"]}),
   L("l5c", N, "ashamed", "The Corwin's sold on. October first. I'll stand in the lobby. A debt is a debt.", requires={"all": ["flag.corwin_sold_on"]}),
-  (T, "quiet", "Dusk on Broadway. Same corner. I used to stand right here like a fire hydrant."),
+  (T, "quiet", "Dusk on Broadway. Same corner. Long enough now the dogs know me by name."),
   L("l7a", T, "decided", "Walk with me. Downtown, this time.", requires={"all": ["flag.ledger_to_prosecutor"]}),
   L("l7b", T, "decided", "Walk with me. Uptown. Like old times. Except it's ours.", requires={"all": ["flag.ledger_to_press"]}),
   L("l7c", T, "cold", "Car's here. Back seat. I'll find you, Delphine. I find everybody now.", requires={"all": ["flag.ledger_kept"]}),

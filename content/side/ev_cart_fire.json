@@ -1,0 +1,97 @@
+{
+  "id": "mission.side_ev_cart_fire",
+  "kind": "side",
+  "title": "Cart on Fire",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "goto",
+      "text": "The burning cart",
+      "to": "W 37th St & 6th Ave",
+      "radius": 25,
+      "note": "A frank cart's charcoal tray has caught; flames lick the umbrella. The vendor is beating it with his apron."
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "Grab an extinguisher from the diner",
+      "to": "W 37th St & 6th Ave",
+      "radius": 30,
+      "pickup": "item.fire_extinguisher",
+      "note": "The nearest lunch counter or diner door; the counterman holds it out. Any open shop works."
+    },
+    {
+      "id": "o3",
+      "type": "wait",
+      "text": "Put out the fire",
+      "seconds": 8,
+      "note": "Hold the extinguisher on the base of the flames. If it takes more than 40 s from the start, the umbrella goes up and the cart is a loss (no fail; the vendor just sits down on the curb)."
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "The vendor's thanks",
+      "script": "dlg.ev_cart_fire_after"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o1"
+  ],
+  "rewards": {
+    "text": "Free franks at that vendor for the rest of the week (or nothing, if the cart's lost)",
+    "money": 0,
+    "payNote": "Repeatable street event: Free franks at that vendor for the rest of the week (or nothing, if the cart's lost)"
+  },
+  "where": "W 37th St & 6th Ave; E 41st St & Madison Ave; W 23rd St & 8th Ave; W 32nd St & 6th Ave",
+  "systems": [
+    "fire (small)",
+    "vendors"
+  ],
+  "mobile": "One hold; a generous clock.",
+  "rank": 93,
+  "slice": false,
+  "durationMin": 2,
+  "heat": 0,
+  "systemic": true,
+  "repeatable": true,
+  "randomEvent": true,
+  "archetypes": [
+    "npc.cart_vendor"
+  ],
+  "barks": {
+    "start": [
+      "npc.cart_vendor",
+      "Fire! My cart! Somebody, a bucket, anything!"
+    ],
+    "lost": [
+      "npc.cart_vendor",
+      "Twenty-two years. Twenty-two years and a cigar did it."
+    ]
+  },
+  "outcomes": {
+    "saved": {
+      "vendorFreeDays": 7
+    },
+    "lost": {
+      "vendorClosedDays": 3
+    }
+  },
+  "spotNote": "Objectives written for the first spot; at another spot, every place equal to the first spot is that spot.",
+  "reference": "GTA V random events: repeatable, a few minutes, a moral beat (return or keep), ignorable.",
+  "note": "Vendors are sim-placed (content/vendors.json): this fires at the nearest cart to a spot.",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 37th St & 6th Ave"
+  }
+}

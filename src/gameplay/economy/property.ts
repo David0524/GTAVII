@@ -47,7 +47,7 @@ export const DEFAULT_BUSINESSES: BusinessDef[] = [
   { id: 'biz.diner', name: 'All-night diner', block: 'block.deuce', price: usd(16000), weeklyBase: usd(9330), wages: usd(1800), pad: usd(450), tier: 'mid', sideline: 'a back booth for meets',
     upgrades: [up('neon', 'Neon sign', usd(1150), 0.12, 'a neon sign'), up('grill', 'Second grill', usd(1440), 0.15, 'a longer counter')] },
   { id: 'biz.poolhall', name: 'Pool hall', block: 'block.penn', price: usd(10000), weeklyBase: usd(6975), wages: usd(900), pad: usd(300), tier: 'mid', sideline: 'a card game upstairs',
-    upgrades: [up('tables', 'Re-clothed tables', usd(660), 0.11, 'green felt'), up('bar', 'Beer licence', usd(960), 0.16, 'a lit beer sign')] },
+    upgrades: [up('tables', 'Re-clothed tables', usd(660), 0.11, 'green felt'), up('bar', 'Beer license', usd(960), 0.16, 'a lit beer sign')] },
   // big (late game)
   { id: 'biz.arcade', name: 'Deuce arcade', block: 'block.deuce', price: usd(50000), weeklyBase: usd(16840), wages: usd(2500), pad: usd(900), tier: 'big', sideline: 'launders cash',
     upgrades: [up('machines', 'New machines', usd(4800), 0.16, 'new cabinets'), up('neon', 'Neon marquee', usd(3000), 0.10, 'a neon marquee')] },
@@ -56,7 +56,7 @@ export const DEFAULT_BUSINESSES: BusinessDef[] = [
   { id: 'biz.rooming_house', name: 'Rooming house on Thirtieth', block: 'block.penn', price: usd(90000), weeklyBase: usd(26895), wages: usd(2500), pad: usd(1200), tier: 'big', sideline: 'rooms to lie low in',
     upgrades: [up('boiler', 'New boiler', usd(6480), 0.12, 'heat in the halls'), up('lobby', 'Lobby and buzzer', usd(4320), 0.08, 'a lit lobby', true)] },
   { id: 'biz.supper_club', name: 'Supper club off Broadway', block: 'block.midtown', price: usd(150000), weeklyBase: usd(45645), wages: usd(6000), pad: usd(2000), tier: 'big', lead: 'char.nick_varelas', sideline: "Nick's back room: the book and the precinct's table",
-    upgrades: [up('band', 'House band', usd(12600), 0.14, 'a bandstand'), up('awning', 'Canopy to the kerb', usd(7200), 0.08, 'a canopy and doorman', true)] },
+    upgrades: [up('band', 'House band', usd(12600), 0.14, 'a bandstand'), up('awning', 'Canopy to the curb', usd(7200), 0.08, 'a canopy and doorman', true)] },
 ];
 /** Foot traffic by block, a 0.6..1.6 multiplier. Sim owns the real numbers per block (setTraffic). */
 export const DEFAULT_TRAFFIC: Record<string, number> = { 'block.eighth': 1.0, 'block.ninth': 0.95, 'block.deuce': 1.25, 'block.garment': 1.1, 'block.penn': 1.1, 'block.midtown': 1.0 };

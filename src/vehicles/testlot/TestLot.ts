@@ -17,9 +17,13 @@ import { SubwayTrain } from '../subway/SubwayTrain';
 import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS } from '../assist';
 import { ZONES } from '../gen/morphs';
 import { VehicleLights, type VehicleClass } from '../../shared/traffic';
+import { TrafficHandoff } from '../handoff';
 import { CarLightPool, updateCarLights, setGroundLightLevel , setRoadWetness, setWetMask } from '../lighting';
 import { VENDOR_SPECS, type VendorPropId } from '../props/vendorModels';
 import type { VendorView } from '../props/VendorProps';
+import { Horse, DUCHESS } from '../horse/Horse';
+import { HorseViews } from '../horse/HorseViews';
+import type { GaitInput } from '../horse/gait';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
@@ -287,14 +291,15 @@ export async function runTestLot() {
   let heroOn = !params.has('nohero');
   const prerender = () => {
     if (heroOn) updateHeroRing([player, ...parked], camera.position, HERO_RING[qname]);
-    updateCarLights(carLights, [player, ...parked], camera.position, lastTrafficCands);
+    updateCarLights(carLights, [player, ...parked, ...(handoff ? [...handoff.live.values()].map((e) => e.v) : [])], camera.position, lastTrafficCands);
   };
   if (params.has('night')) setNight(Number(params.get('night')) || 1);
 
   // ------------------------------------------------------------------ traffic (visual-only instanced proxies)
   const nTraffic = mode === 'traffic' ? Number(params.get('n') ?? (qname === 'low' ? 40 : 150)) : 0;
   const traffic = nTraffic ? factory.createTrafficRenderer(nTraffic) : null;
-  const tcars: { vclass: VehicleClass; variant: number; x: number; y: number; z: number; yaw: number; lights: number; lane: number; axis: 0 | 1; dir: number; v: number }[] = [];
+  const tcars: { vclass: VehicleClass; variant: number; x: number; y: number; z: number; yaw: number; lights: number; lane: number; axis: 0 | 1; dir: number; v: number; id: number; speed: number; state: string }[] = [];
+  const handoff = traffic ? new TrafficHandoff(world, scene, factory, { renderer: traffic }) : null;
   if (traffic) {
     scene.add(traffic.object);
     const weights: VehicleClass[] = ['taxi', 'taxi', 'taxi', 'sedan', 'sedan', 'hardtop', 'compact', 'wagon', 'box_truck', 'step_van', 'police', 'bus', 'garbage', 'bicycle', 'motorcycle', 'ambulance', 'mail_truck', 'police_motorcycle', 'fire_engine', 'ice_cream', 'ladder_truck', 'bicycle'];
@@ -302,7 +307,7 @@ export async function runTestLot() {
       const axis = (i % 2) as 0 | 1, dir = i % 4 < 2 ? 1 : -1;
       const lane = Math.floor(i / 4) % 5 - 2;
       const road = lane * (BLOCK + ROAD);
-      tcars.push({ vclass: weights[(i * 7) % weights.length], variant: i, x: 0, y: 0, z: 0, yaw: 0, lights: 0, lane: road + dir * 2.6, axis, dir, v: 4 + (i % 5) });
+      tcars.push({ vclass: weights[(i * 7) % weights.length], variant: i, x: 0, y: 0, z: 0, yaw: 0, lights: 0, lane: road + dir * 2.6, axis, dir, v: 4 + (i % 5), id: i, speed: 4 + (i % 5), state: 'drive' });
       const c = tcars[i];
       const along = ((i * 37) % 300) - 150;
       if (axis === 0) { c.x = c.lane; c.z = along - 50; c.yaw = dir > 0 ? Math.PI : 0; } else { c.z = c.lane - 6; c.x = along; c.yaw = dir > 0 ? -Math.PI / 2 : Math.PI / 2; }
@@ -311,14 +316,18 @@ export async function runTestLot() {
   const moveTraffic = (dt: number) => {
     if (!traffic) return;
     for (const c of tcars) {
+      if (handoff?.isPromoted(c.id)) continue;
       const d = c.v * dt * c.dir;
       if (c.axis === 0) { c.z += d; if (c.z > 100) c.z -= 300; if (c.z < -200) c.z += 300; } else { c.x += d; if (c.x > 150) c.x -= 300; if (c.x < -150) c.x += 300; }
       const brake = Math.sin(c.x * 0.1 + c.z * 0.13) > 0.6;
       c.lights = VehicleLights.Head | (brake ? VehicleLights.Brake : 0) | (c.vclass === 'taxi' && c.variant % 3 === 0 ? VehicleLights.RoofLight : 0)
         | (c.vclass === 'police' && c.variant % 2 === 0 ? VehicleLights.Siren : 0) | (c.variant % 17 === 0 ? VehicleLights.Hazard : 0);
     }
-    lastTrafficCands = traffic.lightCandidates(tcars, camera.position);
-    traffic.setInstances(tcars, camera.position, carLights);
+    // demoted cars rejoin where the physics car stopped (a wrecked one would be parked or despawned by the sim)
+    for (const d of handoff!.update(dt, camera)) { const c = tcars[d.simId]; c.x = d.x; c.z = d.z; c.yaw = d.yaw; }
+    const drawn = handoff!.filter(tcars);
+    lastTrafficCands = traffic.lightCandidates(drawn, camera.position);
+    traffic.setInstances(drawn, camera.position, carLights);
   };
 
   // ------------------------------------------------------------------ vendors (mode=vendors): a row of every prop on the sidewalk
@@ -461,15 +470,27 @@ export async function runTestLot() {
     player.update(DT);
     for (const b of bikes) b.update(DT);
     for (const v of parked) v.update(DT);
+    if (handoff) for (const e of handoff.live.values()) e.v.update(DT);
     runTrain(DT);
     vendors?.sync(vendorViews);
     world.step();
     vendors?.update(DT);
     street.update(DT);
     skids.update(DT);
+    for (const e of horses) {
+      // test driving: move along the heading at the commanded speed, turning at `turn` rad/s
+      const y = e.h.object.rotation.y + (e.turn ?? 0) * DT;
+      e.h.object.rotation.y = y;
+      e.h.object.position.x -= Math.sin(y) * e.input.speed * DT; e.h.object.position.z -= Math.cos(y) * e.input.speed * DT;
+      e.h.update(DT, e.input);
+    }
+    horseViews.sync(horseViewList, DT, camera.position);
     physMs = physMs * 0.95 + (performance.now() - t0) * 0.05;
   };
   let acc = 0;
+  const horses: { h: Horse; input: GaitInput; turn?: number }[] = [];
+  const horseViews = new HorseViews(scene, { quality: qname as never });
+  const horseViewList: { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number }[] = [];
 
   const api = {
     backend, quality: qname, world, scene, camera, renderer,
@@ -544,7 +565,7 @@ export async function runTestLot() {
     setPuddles(on: boolean) { setWetMask(on ? (x, z) => (Math.sin(x * 0.55) * Math.cos(z * 0.38) + Math.sin(z * 0.9 + x * 0.2) * 0.6 > -0.75 ? 1 : 0.05) : null); },
     /** Dent the player at a local point (metres of push), for damage close-ups. */
     dentAt(x: number, y: number, z: number, amount = 0.1, radius = 0.6) { player.object.updateMatrixWorld(); return player.dent(player.object.localToWorld(new THREE.Vector3(x, y, z)), amount, radius); },
-    vendors, vendorViews, street, traffic, tcars, RAPIER,
+    vendors, vendorViews, street, traffic, tcars, handoff, RAPIER,
     /** Garage visit: serialize the player, rebuild it from the save (so geometry mods show). */
     rebuildPlayer() {
       const save = player.serialize();
@@ -578,6 +599,14 @@ export async function runTestLot() {
       world.createCollider(RAPIER.ColliderDesc.cuboid(w / 2, h / 2, 0.2).setTranslation(x, h / 2, z - 0.2));
       return { x, y: h - 0.55, z: z + 1.1 };
     },
+    /** Horses (procedural body and gaits): add one at a pose and drive it with speed/state (and a turn rate). */
+    addHorse(o: ConstructorParameters<typeof Horse>[0], pose: { x: number; z: number; yaw: number }, input: GaitInput = { speed: 0, state: 'stand' }) {
+      const h = new Horse({ quality: qname as never, ...o });
+      h.setPose(pose.x, 0, pose.z, pose.yaw); scene.add(h.object);
+      const e = { h, input, turn: 0 }; horses.push(e); return e;
+    },
+    clearHorses() { for (const e of horses) e.h.dispose(); horses.length = 0; },
+    horses, Horse, DUCHESS, horseViews, horseViewList,
     hill: { x: HILL_X, heightAt: (x: number, z: number) => roadHeight(x, z) },
     moveTraffic,
     stats() {
@@ -622,7 +651,7 @@ export async function runTestLot() {
       `glass F${player.components.glass.front} R${player.components.glass.rear} L${player.components.glass.left} R${player.components.glass.right} · tyres ${player.components.tyresFlat.map((f) => (f ? 'X' : 'o')).join('')} · radiator ${(player.components.radiator * 100).toFixed(0)}% engine ${(player.components.engine * 100).toFixed(0)}% tank ${(player.components.fuelTank * 100).toFixed(0)}%\n` +
       `physics ${physMs.toFixed(2)} ms/step (all vehicles)  player ${player.stepMs.toFixed(2)} ms` + (traffic ? `  traffic ${nTraffic} inst ${traffic.lastMs.toFixed(2)} ms` : '') + '\n' +
       log.slice(0, 4).join('\n') + '\n' +
-      (input.isTouch ? 'stick drive · BRAKE · HAND · NEXT model · CAM' : 'WASD drive · Space handbrake · F model · V variant · H lights · B beacon · C cam · R reset · 1-4 dent · 5 crash test · I ignition · G shoot · O overheat · K dead battery · U vapour lock · N bikes · J right a bike'),
+      (input.isTouch ? 'stick drive · BRAKE · HAND · NEXT model · CAM' : 'WASD drive · Space handbrake · F model · V variant · H lights · B beacon · C cam · R reset · 1-4 dent · 5 crash test · I ignition · G shoot · O overheat · K dead battery · U vapor lock · N bikes · J right a bike'),
     );
   };
   renderer.setAnimationLoop(loop);

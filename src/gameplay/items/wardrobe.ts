@@ -1,3 +1,4 @@
+import { us } from '../core/usText';
 import { Emitter } from '../core/events';
 import type { Inventory } from './inventory';
 import type { Registry } from './registry';
@@ -45,6 +46,6 @@ export function describeOutfit(reg: Registry, o: OutfitDef | undefined): Look {
   if (!o) return { outfit: '', pieces: [], headline: 'dark clothes', words: ['dark clothes'] };
   const pieces = o.pieces.map((p) => { const g = reg.garments.get(p.garment)!; return { slot: g.slot, noun: g.noun, colour: p.colour, style: g.style }; });
   const sorted = [...pieces].sort((a, b) => (SALIENCE[b.slot] ?? 0) - (SALIENCE[a.slot] ?? 0));
-  const words = sorted.filter((p) => p.slot !== 'shoes').map((p) => `${p.colour} ${p.noun}`);
+  const words = sorted.filter((p) => p.slot !== 'shoes').map((p) => us(`${p.colour} ${p.noun}`)); // the witness words are text the player reads (radio, HUD)
   return { outfit: o.id, pieces, headline: words[0] ?? 'dark clothes', words };
 }

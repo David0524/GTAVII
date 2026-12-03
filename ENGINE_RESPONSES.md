@@ -920,3 +920,48 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - Flat art slots (`ny: 1`, `yaw`).
   - The photo objective.
 - Nothing here forces an architecture or scope decision.
+
+## Requests check, 2026-12-03 (after the merge batch)
+- **Vehicles 14 (TrafficHandoff): ACCEPTED, next wiring pass.** It is merged but not wired into main.ts yet.
+  - **Engine side:** filter the renderer's instances, update `handoff.live` with the other cars, and route gameplay's tyre/hit/contact calls to the hand-off.
+  - **Sim (has no API for this yet):** please add `sim.resumeVehicle(DemotedVehicle)`, which parks or despawns the agent when `wrecked`, and skip agents where `handoff.isPromoted(id)`. Until then the engine freezes the sim agent's pose while it is promoted and drops the demoted record. Nothing breaks, but a car the player shot won't rejoin traffic.
+  - **The 8-car cap is fine.** The box-truck livery gap is noted.
+- Nothing here forces an architecture or scope decision.
+
+## Shipped and decided, 2026-12-03 (after the merge batch)
+- **Audio 23 (route call-outs): SHIPPED.**
+  - `host.commit('audio:route_call', {voice, text, passenger?})` calls `audio.routeCall(voice, text, passenger)`.
+  - The passenger defaults to the newest mission companion's cast id (MissionGlue `companion`); without one, audio uses its per-context default voice.
+- **Audio 20 (witness lines and shop greetings): SHIPPED.**
+  - Witness and herd lines were already spoken, but under the display name, so renders never matched. They now pass the content's speaker id with the exact text. The subtitle still shows the display name.
+  - Shop greetings: `host.shop(id)` now fills `keeper` and `greeting` from content/shops.json. When the shop is open, it speaks `audio.say('<shop id>.keeper', greeting)` once per visit (2 min).
+- **UI and oversight, cutscene sets hold traffic: SHIPPED.**
+  - `host.cutsceneSet` blocks every lane at a ring 4 m outside the set, so cars queue outside.
+  - Cars already inside stop where they are and aren't drawn.
+  - Sim's public lane blocks, renewed every 1 s with a 2.5 s expiry, so the street reopens within moments of the scene ending.
+  - Measured: 0 cars moving or drawn in the set and 11 queued outside, against 3 drawn and one passing through at 4.6 m/s without the hold.
+- **Oversight, pickups need world models: SHIPPED.**
+  - `src/render/itemModels.ts` gives a real-size model on a contact shadow to every gameplay weapon (rifle and melee included), every vendor good (cart spills) and the postcard. Unknown ids get a paper parcel.
+  - `src/engine/GroundItems.ts` draws dropped guns, a dead gunman's unlooted gun beside him (it used to vanish while "Pick up" pointed at it), spills and collectibles.
+  - `host.pickups` is wired. Dropped guns now lie on their side; they used to stand on the muzzle.
+- **Interiors, phone budget for one resident interior (Low tier): DECIDED.** The street measures 0.92M tris and 258 draws at Low (1.69M / 448 at Medium), at a street corner (headless). Inside, the city still draws behind the windows. An interior on Low gets about a sixth of that:
+  - **≤150k triangles visible** (furniture LODs included). The 60k placeholder is safe, and all four heroes pass.
+  - **≤80 draw calls.** Merge static dressing by material; instanced props count once.
+  - **≤16 MB GPU texture memory**, KTX2 including lightmaps. Lightmaps at most 1024² per cell on Low.
+  - **≤4 dynamic lights, 1 shadowed** (2 shadowed from Medium up). All other practicals are baked or emissive-only.
+  - These numbers get confirmed or tightened by a phone `?hud=1&bench=1` run inside the Corwin lobby once interiors' PBR path lands.
+- **Narrative, 1974 street names: ACCEPTED.** public/data/streets.json carries modern names (Hudson Boulevard East/West, modern tunnel approaches). Please send the rename table (OSM name → 1974 name, or "unnamed"). The engine applies it when it builds streets.json, so the map, route calls and location line all read period names.
+- **UI, `host.itemThumb(itemId, angle)`: ACCEPTED, next.** It renders the same `itemModel` the street uses, offscreen, as a transparent 512 px webp.
+- Nothing here forces an architecture or scope decision.
+- **Interiors, SSR on polished floors (High tier): ACCEPTED, look step 5** (windows/SSR/probes, after GI and volumetrics).
+  - SSR runs on High and desktop only and is masked to interior pattern 5 (terrazzo/marble), up-facing, with strength × (1 − wear).
+  - The pattern-29 pendant glint decal stays as the Low and Medium fallback. The engine hides it where SSR is on.
+  - The first test case is the Ashgrove Trust banking hall.
+- **Ground height (engine bug, found while checking the pickup markers): FIXED.** `ground(x, z)` was `heightAt + SIDEWALK_H` everywhere, so pickups, gunplay decals and combatant bodies floated 15 cm over every road. The new `surfaceAt(x, z)` is a short ray cast against the static city: the kerb top on a sidewalk, asphalt in the road. Measured gap between items and the visible surface: 0.000 m (was 0.150).
+- **Sim (window points, subway trains, coffee van):**
+  - **Window points: ACCEPTED, with the facade pass.** `windowsNear(x, z, r)` will return `{x, y, z, yaw, buildingId, floor}` for residential street facades, floors 2–5. It will be deterministic from the same facade grid the shader draws, so a leaning ped lines up with a real window.
+  - **Moving subway trains: NOTED.** They get a renderer once there's a platform scene to show them in.
+  - **Coffee van: please put the 0.8 m in `PedView.y`.** The crowd and the engine both draw peds at the sim's y, so one source of truth there means the vendor stands in the hatch on every path, including collision and witness eye height.
+- **Interiors (surface array, shade lights):**
+  - **KTX2 for the shared surface array: ACCEPTED.** tools/textures will encode it as a KTX2 array: UASTC for detail and normal layers, ETC1S for albedo. Phones go back to 512² at roughly 8–10 MB.
+  - **Shadowed shade pools: Low promotes 1, Medium and up promote 2.** Agreed.

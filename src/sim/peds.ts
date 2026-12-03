@@ -95,6 +95,32 @@ export function separatePeds(S: SimCore, parity = -1) {
       else { nudge(p, dx * over * 0.5, dz * over * 0.5); nudge(q, -dx * over * 0.5, -dz * over * 0.5); }
     });
   }
+  // the player is a body too: nobody stands in him (corner crowds, waiting slots, people walking past)
+  for (const a of S.actors) {
+    if (a.kind !== 'player') continue;
+    const R = a.radius + 0.3;
+    S.pGrid.query(a.x, a.z, R + 0.5, (i) => {
+      const p = S.peds[i];
+      if (!p || !p.alive || FIXED.has(p.state) || p.cop2 || p.onRoad) return;
+      let dx = p.x - a.x, dz = p.z - a.z, d = Math.hypot(dx, dz);
+      if (d >= R) return;
+      if (d < 1e-4) { const t = (p.id * 2.399) % (Math.PI * 2); dx = Math.cos(t); dz = Math.sin(t); d = 1e-4; } else { dx /= d; dz /= d; }
+      if (p.state === 'waitCross' && (p.slotS ?? -1) < 0) { p.slotS = p.s; p.slotLat = p.lat; } // (holding the corner node: step aside from it)
+      const x0 = p.x, z0 = p.z;
+      nudge(p, dx * (R - d), dz * (R - d));
+      // pinned against the edge of the band (the corner tapers to a path): step back along the sidewalk instead
+      if (Math.hypot(p.x - a.x, p.z - a.z) < R - 0.05 && Math.hypot(p.x - x0, p.z - z0) < (R - d) * 0.5) {
+        const E = S.net.g.walkEdges[p.edge];
+        if (E) {
+          sampleAt(E.pts, S.net.walkCum[p.edge], p.s, tmp);
+          let al = (p.x - a.x) * tmp[2] + (p.z - a.z) * tmp[3];
+          if (Math.abs(al) < 0.05) al = p.s < S.net.walkLen[p.edge] / 2 ? 1 : -1;
+          const sg = Math.sign(al), need = R - Math.hypot(p.x - a.x, p.z - a.z) + 0.05;
+          nudge(p, tmp[2] * sg * need, tmp[3] * sg * need);
+        }
+      }
+    });
+  }
 }
 
 // ------------------------------------------------------------------ spawning
@@ -326,12 +352,18 @@ function waitSlot(S: SimCore, p: Ped, _cw: number, _node: number) {
   const len = net.walkLen[p.edge], atEnd = p.dir > 0 ? len : 0;
   const taken: [number, number][] = [];
   S.pGrid.query(p.x, p.z, 10, (i) => { const q = S.peds[i]; if (q && q !== p && q.alive && q.edge === p.edge && q.state === 'waitCross' && (q.slotS ?? -1) >= 0) taken.push([q.slotS!, q.slotLat ?? 0]); });
-  for (let k = 0; k < (island ? 8 : 48); k++) {
-    const back = (island ? 0.15 : 1.6) + Math.floor(k / 4) * (island ? 0.45 : 0.6), ss = atEnd - p.dir * back; // a step back from the corner, where the sidewalk is full width
+  const pl = S.actors.find((a) => a.kind === 'player' && Math.hypot(a.x - p.x, a.z - p.z) < 12);
+  for (let k = 0; k < (island ? 8 : 40); k++) {
+    // islands: 4 abreast in two shallow rows; sidewalks: 2 abreast on the kerb half, rows back from the corner,
+    // leaving the building side free for people walking past the crowd
+    const per = island ? 4 : 2;
+    const back = (island ? 0.15 : 1.6) + Math.floor(k / per) * (island ? 0.45 : 0.6), ss = atEnd - p.dir * back; // a step back from the corner, where the sidewalk is full width
     if (ss < 0.1 || ss > len - 0.1) break;
     const endRoom = Math.min(ss, len - ss), lim = island ? Math.min(E.half, 1.0) : Math.min(E.half, Math.max(0.3, endRoom * 0.6));
-    const lat = Math.max(-lim, Math.min(lim, ((k % 4) - 1.5) * 0.6));
+    const kerbLat = -E.side; // lat sign toward the kerb
+    const lat = island ? Math.max(-lim, Math.min(lim, ((k % 4) - 1.5) * 0.6)) : kerbLat * Math.max(0, Math.min(lim, lim - 0.25 - (k % 2) * 0.6));
     if (taken.some(([ts, tl]) => Math.hypot(ts - ss, tl - lat) < 0.5)) continue;
+    if (pl) { sampleAt(E.pts, net.walkCum[p.edge], ss, tmp); if (Math.hypot(tmp[0] - tmp[3] * lat - pl.x, tmp[1] + tmp[2] * lat - pl.z) < pl.radius + 0.6) continue; } // not where the player stands
     p.slotS = ss; p.slotLat = lat; return;
   }
   p.slotS = p.s; p.slotLat = p.lat; // corner full: wait where they stand (the separation pass spreads them along the band)
@@ -527,7 +559,7 @@ export function stepPeds(S: SimCore, dt0: number) {
         const Ew = g.walkEdges[p.edge], toEnd = Ew && Ew.kind === WalkKind.Sidewalk ? (p.dir > 0 ? net.walkLen[p.edge] - p.s : p.s) : 0;
         if (go && toEnd > 0.4 && !p.jaywalking) { p.state = 'walk'; p.crossNext = p.toEdge; p.v = p.speed * 0.6; } // step up to the kerb and over
         else if (go) { const j = p.jaywalking; p.state = 'walk'; enterEdge(S, p, p.toEdge, p.node); p.jaywalking = j; }
-        else if (p.timer > 120) { // give up: take any sidewalk instead
+        else if (p.timer > ((p as any).directions ? 400 : 120)) { // give up: take any sidewalk instead (someone following directions waits it out)
           const alt = S.net.walkAdj[p.node].find(([e]) => g.walkEdges[e].kind === WalkKind.Sidewalk && e !== p.toEdge);
           if (alt) { p.state = 'walk'; enterEdge(S, p, alt[0], p.node); } else p.timer = 0;
         }
@@ -613,7 +645,12 @@ function walk(S: SimCore, p: Ped, dt: number) {
       if (qf < 0) goalR = Math.min(half, Math.max(goalR, side + 0.85)); // oncoming: sidestep right
       else if (q.v < 0.2) { goalR = side > 0 ? side - 0.85 : side + 0.85; speed = Math.min(speed, 0.6); } // standing person: step around, never queue behind
       else if (q.v < speed && ahead < 1.3) speed = Math.min(speed, Math.max(0, q.v)); // follow slower ped
-      if (ahead < 0.55 && Math.abs(side) < 0.5 && qf >= 0) speed = 0; // never walk into someone's back
+      if (ahead < 0.55 && Math.abs(side) < 0.5 && qf >= 0) {
+        // never walk into someone's back; but two stopped face to face (a standoff in a crowd) sidestep and ease past
+        const facing = -Math.sin(q.yaw) * fx + -Math.cos(q.yaw) * fz;
+        speed = q.v < 0.2 && facing < -0.3 ? Math.min(speed, 0.3) : 0;
+        if (speed > 0) goalR = Math.max(-half, Math.min(half, side >= 0 ? side - 0.7 : side + 0.7));
+      }
     }
   });
   for (const a of S.actors) {
@@ -621,6 +658,8 @@ function walk(S: SimCore, p: Ped, dt: number) {
     const rx = a.x - p.x, rz = a.z - p.z, ahead = rx * fx + rz * fz, side = rx * -fz + rz * fx;
     const closing = Math.max(0, -(a.vx * fx + a.vz * fz)), look = 3 + Math.min(5, closing * 0.9);
     if (ahead > 0 && ahead < look && Math.abs(side) < 0.6 + a.radius) goalR = Math.max(-half, Math.min(half, side > 0 ? side - a.radius - 0.7 : side + a.radius + 0.7));
+    // right in front and no room to get round yet: wait for the gap rather than walk into them
+    if (ahead > 0 && ahead < a.radius + 0.75 && Math.abs(side) < a.radius + 0.35) speed = Math.min(speed, Math.abs(goalR - myRight) < 0.1 ? 0.25 : 0);
   }
   // static obstacles (hydrants, mailboxes, newsstands, trash baskets...): step around them, no stopping
   S.obsGrid.query(p.x + fx * 1.5, p.z + fz * 1.5, 2.5, (i) => {
@@ -645,11 +684,13 @@ function walk(S: SimCore, p: Ped, dt: number) {
   if (E.kind === WalkKind.Sidewalk && (p.s >= len || p.s <= 0) && Math.abs(p.lat) > Math.min(half, 0.3)) p.lat = Math.sign(p.lat) * Math.min(half, 0.3);
   if (p.goal?.kind === 'goto' && p.goal.edge === p.edge && !p.path.length && Math.abs(p.s - (p.goal.s ?? -9)) < 0.8) {
     placeOnEdge(S, p); p.state = 'hold'; p.v = 0; S.emit('goalReached', { id: p.id, x: p.x, z: p.z });
+    const dr = (p as any).directions; if (dr) { S.emit('directionsDone', { id: p.id, x: p.x, z: p.z, ...dr }); (p as any).directions = undefined; }
     if (p.goal.then === 'subway') { const tx = p.goal.x!, tz = p.goal.z!; p.goal = null; goFree(p, tx, tz, 'vanish'); }
     else if (p.goal.then === 'door' && p.goal.doorId) { const id = p.goal.doorId; p.goal = null; S.doorArrived?.(p, id); }
     return;
   }
-  if (p.s >= len || p.s <= 0) { p.s = Math.max(0, Math.min(len, p.s)); placeOnEdge(S, p); arriveNode(S, p); placeOnEdge(S, p); return; }
+  if ((p.s >= len && p.dir > 0) || (p.s <= 0 && p.dir < 0)) { p.s = Math.max(0, Math.min(len, p.s)); placeOnEdge(S, p); arriveNode(S, p); placeOnEdge(S, p); return; } // (the end it's walking to: standing at the start isn't arriving)
+  p.s = Math.max(0, Math.min(len, p.s));
   // held up at the kerb behind people waiting to cross: decide at the corner from here and join them in a
   // waiting slot, instead of pressing into the crowd in single file
   const toEnd = p.dir > 0 ? len - p.s : p.s;
@@ -934,4 +975,56 @@ export function rejoinSidewalk(S: SimCore, p: Ped) {
   p.s = Math.max(0.1, Math.min(L - 0.1, p.s + S.rng.range(-2, 2)));
   sampleAt(e.pts, S.net.walkCum[p.edge], p.s, tmp);
   p.toEdge = p.edge; p.toS = p.s; goFree(p, tmp[0], tmp[1], 'attach'); // (attach puts them on the centre line)
+}
+
+/**
+ * Walk the directions someone was given (narrative "Which Way's Up?"): steps like [{turn:'straight', blocks:2},
+ * {turn:'left', blocks:1}] from where they stand, facing the way they're walking. Each step turns at the corner
+ * (left/right = round the corner onto the cross street, straight = carry on, crossing streets as needed) and
+ * walks that many block faces. The ped follows exactly that route (right or wrong) and holds at the end;
+ * returns the route's end point, or null if the first step leads nowhere. Event `directionsDone {id, x, z, steps,
+ * walked}` on arrival (via goalReached). A dead end cuts the route short (walked < steps).
+ */
+export function walkDirections(S: SimCore, p: Ped, steps: { turn: 'left' | 'right' | 'straight'; blocks: number }[]): { x: number; z: number; walked: number } | null {
+  const net = S.net, g = net.g;
+  if (p.state !== 'walk' && p.state !== 'hold') return null; // (asked while walking or standing on the sidewalk)
+  const E = g.walkEdges[p.edge];
+  sampleAt(E.pts, net.walkCum[p.edge], p.s, tmp);
+  let hx = tmp[2] * p.dir, hz = tmp[3] * p.dir;
+  let node = p.dir > 0 ? E.b : E.a, prev = p.edge;
+  const path: number[] = [];
+  let walked = 0;
+  const dirOf = (e: number, from: number): [number, number] => {
+    const W = g.walkEdges[e], fwd = W.a === from, pts = W.pts, n = pts.length;
+    const ax = fwd ? pts[0] : pts[n - 2], az = fwd ? pts[1] : pts[n - 1], bx = fwd ? pts[n - 2] : pts[0], bz = fwd ? pts[n - 1] : pts[1];
+    const d = Math.hypot(bx - ax, bz - az) || 1; return [(bx - ax) / d, (bz - az) / d];
+  };
+  for (const st of steps) {
+    if (st.turn === 'left') [hx, hz] = [hz, -hx]; // (x, z) plan: left of heading (hx, hz) = (hz, -hx)
+    else if (st.turn === 'right') [hx, hz] = [-hz, hx];
+    let faces = 0, guard = 0, ok = true;
+    while (faces < Math.max(1, st.blocks) && guard++ < 40) {
+      let best = -1, bd = 0.55, bnode = -1;
+      for (const [e, other] of net.walkAdj[node]) {
+        if (e === prev) continue;
+        const [dx, dz] = dirOf(e, node), dot = dx * hx + dz * hz;
+        const score = dot + (g.walkEdges[e].kind === WalkKind.Sidewalk ? 0.05 : 0);
+        if (score > bd) { bd = score; best = e; bnode = other; }
+      }
+      if (best < 0) { ok = false; break; }
+      path.push(best); prev = best; node = bnode;
+      const W = g.walkEdges[best];
+      if (W.kind === WalkKind.Sidewalk) { const [dx, dz] = dirOf(best, W.a === node ? W.b : W.a); hx = dx; hz = dz; if (net.walkLen[best] > 30) faces++; }
+    }
+    if (!ok) break;
+    walked++;
+  }
+  if (!path.length) return null;
+  const last = path[path.length - 1], L = g.walkEdges[last], endS = L.b === node ? net.walkLen[last] - 0.5 : 0.5;
+  sampleAt(L.pts, net.walkCum[last], endS, tmp);
+  const dir0 = p.dir;
+  setPedGoal(S, p, { kind: 'goto', x: tmp[0], z: tmp[1], edge: last, s: endS } as PedGoal);
+  p.dir = dir0; p.path = path.slice(); p.state = 'walk'; // this route, not the shortest one; on the way they were facing
+  (p as any).directions = { steps: steps.length, walked };
+  return { x: tmp[0], z: tmp[1], walked };
 }

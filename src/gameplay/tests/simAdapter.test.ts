@@ -319,7 +319,7 @@ test('antagonize: a shy one backs off; with a gun out it is menacing and they hu
   const t2 = talkRig(0.9);
   t2.g.addProp('box', 'call_box', 30, 0, -10);
   t2.sim.peds.push({ id: 8, archetype: 'npc.commuter', x: 5, y: 0, z: -3, yaw: Math.PI, speed: 0, state: 'walk', variant: 1, nerve: 0.9 });
-  t2.g.equip('weapon.service');
+  t2.g.giveItem('char.teddy_arce', 'item.service', 1); t2.g.equip('weapon.service');
   const kinds: string[] = []; t2.g.on('crimeWitnessed', (e: any) => kinds.push(e.crime.kind));
   const b = t2.g.antagonize('ped:7')!;
   assert.equal(b.context, 'fear', 'nobody squares up to a gun');

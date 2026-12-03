@@ -650,7 +650,7 @@ pool("barks.emergency", False, "Firefighters and ambulance crews (scripted scene
 
 pool("barks.sleep", False, "TIME.md: waking up (by lead), a bad night in the heat, and the SRO desk clerk renting a room. 'who' marks lead-specific lines.",
  ("wake", "groggy", "(Teddy) Seven a.m. Somebody's radio. Somebody's always got a radio."),
- ("wake", "dry", "(Teddy) Up. Shower down the hall. Hot water's a rumour."),
+ ("wake", "dry", "(Teddy) Up. Shower down the hall. Hot water's a rumor."),
  ("wake", "tired", "(Teddy) Dreamt about the car again. Thirty-Fifth Street. Coffee."),
  ("wake", "brisk", "(Delphine) Rule one before coffee: count the box. Then coffee."),
  ("wake", "warm", "(Delphine) Afternoon light through the curtain. Nobody banging on the door. A good day."),
@@ -675,6 +675,10 @@ pool("barks.sleep", False, "TIME.md: waking up (by lead), a bad night in the hea
  ("rent_room", "wry", "Cash. In advance. I don't take checks, IOUs, or sad stories."),
  ("cant_sleep", "flat", "Can't sleep now. Sirens on the block. Somebody's looking for somebody."),
  ("cant_sleep", "tired", "Not now. Too much going on. Sleep's for people with nothing to do."))
+
+# Bark pass (3 Dec): grown greet/player_running/collision, Hell's Kitchen and Chelsea pools (sized by barksim.py)
+import bark_grow  # noqa: E402
+bark_grow.apply(P, pool)
 
 for p in P.values():
     (OUT / f"{p['id'].split('.', 1)[1]}.json").write_text(json.dumps(p, ensure_ascii=False, indent=2) + "\n")

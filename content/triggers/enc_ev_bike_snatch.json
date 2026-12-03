@@ -1,0 +1,54 @@
+{
+  "id": "trigger.enc_ev_bike_snatch",
+  "volume": {
+    "at": "E 31st St & Madison Ave",
+    "radius": 120,
+    "alsoAt": [
+      "E 24th St & Madison Ave",
+      "E 38th St & Madison Ave",
+      "W 23rd St & 6th Ave",
+      "E 23rd St & Madison Ave"
+    ]
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "09:00",
+      "21:00"
+    ],
+    "weather": [
+      "any"
+    ],
+    "notDuringMission": true,
+    "noHeat": true,
+    "minActs": 1
+  },
+  "once": false,
+  "cooldownMin": 120,
+  "group": "random_event",
+  "groupCooldownMin": 6,
+  "groupMaxLive": 1,
+  "groupMinMFromLast": 150,
+  "do": [
+    {
+      "type": "encounter",
+      "spec": "mission.side_ev_bike_snatch",
+      "systemic": true,
+      "note": "Repeatable random event (narrative/tools/build_events.py). Fires at whichever spot the player is near.",
+      "traversalFrom": {
+        "markupKinds": [
+          "vault",
+          "stoop",
+          "car_hood",
+          "crowd_push",
+          "cellar_doors"
+        ],
+        "withinM": 150,
+        "beats": [
+          3,
+          5
+        ]
+      }
+    }
+  ]
+}

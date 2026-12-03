@@ -67,7 +67,7 @@ export interface AttemptResult {
 }
 
 const LOOT_LABELS: Record<LootCategory, string[]> = {
-  jewelry: ['a jewellery box', 'wristwatches', 'a pearl strand'], furs: ['a fox stole', 'a mink wrap', 'rabbit jackets'],
+  jewelry: ['a jewelry box', 'wristwatches', 'a pearl strand'], furs: ['a fox stole', 'a mink wrap', 'rabbit jackets'],
   electronics: ['a console television', 'a hi-fi set', 'a portable radio'], liquor: ['cased bourbon', 'imported gin', 'rye by the case'],
   silver: ['a silver service', 'candlesticks', 'flatware'], appliances: ['a window air conditioner', 'a toaster oven', 'an electric fan'],
 };

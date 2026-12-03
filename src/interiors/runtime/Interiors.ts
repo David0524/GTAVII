@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { HERO_CHILDREN } from '../heroChildren';
 import * as THREE from 'three/webgpu';
 import { placeModels, cellLights } from './models';
 import RAPIER from '../../shared/rapier';
@@ -66,6 +67,7 @@ export class Interiors {
   private async load() {
     const w = (await (await fetch(this.base + 'interiors/index.json')).json()) as WireIndex;
     this.index = decodeIndex(w, (k) => (KINDS as Record<string, { hours?: [string, string] }>)[k]?.hours);
+    try { const cj = (await (await fetch(this.base + 'interiors/collectibles.json')).json()) as { byUnit: Record<string, { id: string; hint: string; near?: string }[]>; tellsByUnit?: Record<string, { tell: string; key: string }[]> }; this.collect = cj.byUnit ?? {}; this.tells = cj.tellsByUnit ?? {}; } catch { this.collect = {}; this.tells = {}; }
     for (const b of this.index.buildings) if (b.facadeDoors.length) { const fd = b.facadeDoors[0]; const key = `${Math.floor(fd.x / 200)}_${Math.floor(fd.z / 200)}`; (this.facadeByChunk.get(key) ?? this.facadeByChunk.set(key, []).get(key)!).push(b); }
     for (const b of this.index.buildings) for (const u of b.units) {
       this.units.set(u.id, { b, u });
@@ -158,6 +160,9 @@ export class Interiors {
   }
   /** World state for story decor (content/foreshadow.json): the engine/mission runtime installs this. */
   private story: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' } = { flag: () => false, quest: () => 'unmet' };
+  /** collectibles resolved to units (buildIndex), passed into each unit's build */
+  private collect: Record<string, { id: string; hint: string; near?: string }[]> = {};
+  private tells: Record<string, { tell: string; key: string }[]> = {};
   setWorldState(w: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' }) { this.story = w; }
   /** Does a variant's condition hold now? before = quest unmet; after = quest done; all/none = flags. */
   variantOn(w: VariantWhen): boolean {
@@ -229,7 +234,10 @@ export class Interiors {
     return (L.built.traversal ?? []).map((t) => ({ ...t, a: w(t.a), b: w(t.b), n: t.n ? [f.ux * t.n[0] + f.nx * t.n[1], f.uz * t.n[0] + f.nz * t.n[1]] as [number, number] : undefined }));
   }
   /** Ensure an interior is built (missions, previews); resolves when resident. */
+  /** Build (or return) an interior by unit id; a child id (HERO_CHILDREN: the IND platform, the Corwin basement) builds its
+   *  parent and resolves with it; the child is the parent's cell named with the child id. */
   ensure(id: string): Promise<BuiltInterior> {
+    id = HERO_CHILDREN[id] ?? id;
     const L = this.live.get(id); if (L) return Promise.resolve(L.built);
     if (!this.pending.has(id) && !this.queue.includes(id)) this.queue.unshift(id);
     this.pump();
@@ -268,7 +276,7 @@ export class Interiors {
       const { b, u } = e;
       const msg: WorkerReq = {
         seq, chunkUrl: new URL(`${this.base}chunks/${b.i}_${b.j}.bin`, location.href).href,
-        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: b.cond }, quality: this.opts.quality, street: this.index.streets[u.street] ?? '' },
+        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: b.cond }, quality: this.opts.quality, street: this.index.streets[u.street] ?? '', ...(this.collect[u.id] ? { collectibles: this.collect[u.id] } : {}), ...(this.tells[u.id] ? { tells: this.tells[u.id] } : {}) },
       };
       this.workers[k].postMessage(msg);
     }

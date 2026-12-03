@@ -6,7 +6,8 @@
  *    hum       transformers, ballasts and neon (60 Hz family); drops out in a brownout
  *    wind      light summer gusts in the canyons
  *    walla x2  crowd on the left and right sidewalks, placed from the canyon measurement
- *    kids      walla in child mode in the nearest park, daytime
+ *    parkTalk  adult park life by day: chess-table chatter at the nearest park's tables (with piece clacks and clock
+ *              presses), and a bench conversation near the listener inside a park. Adult voices only (no-child rule).
  *    rain      modal rain with surfaces from the surroundings; drips continue after rain stops
  *  Point emitters (streamed in and out by distance, capped per kind):
  *    subway gratings, steam, window AC units, neon buzz, window radios
@@ -22,15 +23,17 @@ import { Subway, type Grating } from './subway';
 import { CURVE, curve } from './cityMap';
 import { Style } from '../../shared/chunkFormat';
 import { PoiKind } from '../../shared/chunkFormat';
-import { bufferSource, gratingSource, steamSource, acUnitSource, humSource, roarSource, windSource, workletSource, sirenSource, aircraftSource, type GratingHandle, type RoarHandle } from '../synth/live';
+import { type WindHandle, downspoutSource, drainSource, hydrantSource, type FlowHandle, bufferSource, gratingSource, steamSource, acUnitSource, humSource, roarSource, windSource, workletSource, sirenSource, aircraftSource, type GratingHandle, type RoarHandle } from '../synth/live';
 import { Rng } from '../worklets/dsp';
 import { heightAt as gh } from '../../shared/terrain';
 import type { RadioSystem } from '../radio/radio';
 
-type EmitterKind = 'grating' | 'steam' | 'ac' | 'neon' | 'radio';
-interface Emitter { kind: EmitterKind; x: number; y: number; z: number; seed: number; ref?: Grating; voice?: Voice; station?: string; bar?: boolean; nx?: number; nz?: number; dripT?: number }
-const KIND_RADIUS: Record<EmitterKind, number> = { grating: 75, steam: 70, ac: 45, neon: 32, radio: 55 };
-const KIND_CAP: Record<EmitterKind, number> = { grating: 6, steam: 3, ac: 8, neon: 4, radio: 2 };
+type EmitterKind = 'grating' | 'steam' | 'ac' | 'neon' | 'radio' | 'downspout' | 'drain' | 'hydrant';
+interface Emitter { h?: FlowHandle | null; kind: EmitterKind; x: number; y: number; z: number; seed: number; ref?: Grating; voice?: Voice; station?: string; bar?: boolean; nx?: number; nz?: number; dripT?: number }
+/** Event kinds that draw from rng2. */
+const NEW_EVENTS = new Set(['robin', 'dove', 'train', 'chess', 'flutter']);
+const KIND_RADIUS: Record<EmitterKind, number> = { grating: 75, steam: 70, ac: 45, neon: 32, radio: 55, downspout: 30, drain: 40, hydrant: 90 };
+const KIND_CAP: Record<EmitterKind, number> = { grating: 6, steam: 3, ac: 8, neon: 4, radio: 2, downspout: 4, drain: 2, hydrant: 1 };
 
 interface Mix { avenue: number; park: number; garment: number; fur: number; eighth: number; deuce: number; herald: number; night: number; dark: number; enclosure: number }
 
@@ -43,12 +46,24 @@ export class Ambience {
   mix: Mix = { avenue: 0, park: 0, garment: 0, fur: 0, eighth: 0, deuce: 0, herald: 0, night: 0, dark: 0, enclosure: 0 };
   private mixT = 0; private fieldT = 0;
   private timers: Record<string, number> = {};
-  private rng = new Rng(7411);
+  private rng: Rng = new Rng(7411);
+  /** Gusts and the newer event kinds (see NEW_EVENTS). */
+  private rng2 = new Rng(9137);
   private dripLevel = 0; private canvas = 0;
+  /** Water running off roofs (0..1): fills over ~15 s of rain, drains over ~90 s after it stops. */
+  flow = 0;
+  private parkDry = 1; private crowdS = 0;
+  private windH: WindHandle | null = null;
+  /** Gust state: an Ornstein-Uhlenbeck process (mean 1, ~4 s memory); deeper between tall, close facades. */
+  gust = 1; whistle = 0;
+  /** Tests: one rain surface alone ('puddle' | 'pavement' | 'metal' | 'canvas' | 'leaves' | 'roof'). */
+  rainSolo: string | null = null;
+  /** Hydrants opened by the game (audio.hydrant), on top of the summer-afternoon ones. */
+  openHydrants = new Set<string>();
   private lastPower: string = 'on';
   private signalPhase: { x: number; z: number; off: number }[] = [];
   private parkCentroids: { x: number; z: number }[] = [];
-  stats = { emitters: 0, activeEmitters: 0, events: {} as Record<string, number> };
+  stats = { emitters: 0, activeEmitters: 0, events: {} as Record<string, number>, walla: { n: 0, maxF0: 0, maxScale: 0 } };
 
   constructor(private env: Env, region: { minZ: number; maxZ: number }, private radio: RadioSystem | null) {
     this.subway = new Subway(env.map, env.geo.streets, region);
@@ -91,6 +106,19 @@ export class Ambience {
         }
       }
     }
+    // Rain water: a downspout at the street corner of every walk-up and prewar building (the ring vertex nearest a
+    // street), storm-drain catch basins at two corners of each intersection; open hydrants on summer side streets.
+    for (let bi = 0; bi < geo.buildings.length; bi++) {
+      const b = geo.buildings[bi]; if (b.floors < 3) continue; const ring = b.ring, n = ring.length / 2;
+      let best = -1, bd = 1e9, bns: ReturnType<typeof geo.nearestStreet> = null;
+      for (let k = 0; k < n; k++) { const ns = geo.nearestStreet(ring[k * 2], ring[k * 2 + 1], 25); if (ns && ns.d < bd) { bd = ns.d; best = k; bns = ns; } }
+      if (best < 0 || !bns) continue; const vx = ring[best * 2], vz = ring[best * 2 + 1], dl = Math.hypot(bns.px - vx, bns.pz - vz) || 1;
+      this.addEmitter({ kind: 'downspout', x: vx + (bns.px - vx) / dl * 0.15, y: 0.4, z: vz + (bns.pz - vz) / dl * 0.15, seed: bi * 31 + 7 });
+    }
+    geo.intersections.forEach((it, k) => {
+      const o = it.w / 2 + 0.3; this.addEmitter({ kind: 'drain', x: it.x + o, y: 0.05, z: it.z + o, seed: k * 3 + 1 }); this.addEmitter({ kind: 'drain', x: it.x - o, y: 0.05, z: it.z - o, seed: k * 3 + 2 });
+      if (!/Avenue|Broadway/.test(it.a + it.b) && k % 23 === 7) this.addEmitter({ kind: 'hydrant', x: it.x + o + 3, y: 0.6, z: it.z - o, seed: k });
+    });
     for (const p of geo.pois) if (p.kind === PoiKind.Signal) this.signalPhase.push({ x: p.x, z: p.z, off: ((p.x * 0.013 + p.z * 0.0071) % 1 + 1) % 1 });
     for (const pk of geo.parks) { let x = 0, z = 0; const n = pk.ring.length / 2; for (let k = 0; k < n; k++) { x += pk.ring[k * 2]; z += pk.ring[k * 2 + 1]; } if (n) this.parkCentroids.push({ x: x / n, z: z / n }); }
     this.stats.emitters = this.emitters.length;
@@ -107,11 +135,14 @@ export class Ambience {
     this.beds.roar = { v: vm.play({ name: 'bed.roar', bus: 'ambience', category: 'bed', priority: 6, loop: true, gain: 1, build: (ctx) => (roar = roarSource(ctx, noise)) }) };
     void roar;
     this.beds.hum = { v: vm.play({ name: 'bed.hum', bus: 'ambience', category: 'bed', priority: 3, loop: true, gain: 0, build: (ctx) => humSource(ctx, noise) }) };
-    this.beds.wind = { v: vm.play({ name: 'bed.wind', bus: 'ambience', category: 'bed', priority: 2, loop: true, gain: 0, build: (ctx) => windSource(ctx, noise, 5) }) };
+    this.beds.wind = { v: vm.play({ name: 'bed.wind', bus: 'ambience', category: 'bed', priority: 2, loop: true, gain: 0, build: (ctx) => (this.windH = windSource(ctx, noise, 5)) }) };
     const worklet = (name: string, key: string, ch: number, opts: Record<string, unknown>, at?: () => Vec3) => {
       const holder: { v: Voice; node?: AudioWorkletNode | null } = { v: null as unknown as Voice, node: null };
       holder.v = vm.play({ name: `bed.${key}`, bus: 'ambience', category: at ? 'crowd' : 'weather', priority: 4, loop: true, gain: 0, at, occlude: false, wet: 1.2,
-        build: (ctx) => { const s = workletSource(ctx, name, ch, opts); holder.node = s.node; return s.graph; } });
+        build: (ctx) => { const s = workletSource(ctx, name, ch, opts); holder.node = s.node;
+          // Walla reports its talkers' voices: kept for tools/audio/no-child-check.ts (adult f0 and formant scale only).
+          if (name === 't74-walla') s.node.port.onmessage = (e) => { for (const t of e.data?.talkers ?? []) { this.stats.walla.n++; this.stats.walla.maxF0 = Math.max(this.stats.walla.maxF0, t.f0); this.stats.walla.maxScale = Math.max(this.stats.walla.maxScale, t.scale); } };
+          return s.graph; } });
       this.beds[key] = holder;
     };
     const side = (sgn: number) => (): Vec3 => {
@@ -121,10 +152,13 @@ export class Ambience {
     };
     worklet('t74-walla', 'wallaL', 2, { seed: 21, talkers: this.env.q.wallaTalkers }, side(-1));
     worklet('t74-walla', 'wallaR', 2, { seed: 22, talkers: this.env.q.wallaTalkers }, side(1));
-    worklet('t74-walla', 'kids', 2, { seed: 23, talkers: Math.max(4, this.env.q.wallaTalkers - 2) }, () => { const p = this.nearestPark(); return [p.x, gh(p.x, p.z) + 1.35, p.z]; });
+    worklet('t74-walla', 'parkTalk', 2, { seed: 23, talkers: 5 }, () => { const p = this.nearestPark(); return [p.x, gh(p.x, p.z) + 1.3, p.z]; });
+    // A bench conversation: two people a few metres off, toward the park's middle (only inside a park).
+    worklet('t74-walla', 'bench', 2, { seed: 25, talkers: 2 }, () => { const l = this.env.vm.listener.position, p = this.nearestPark(); const dx = p.x - l[0], dz = p.z - l[2], d = Math.hypot(dx, dz) || 1; const x = l[0] + dx / d * 6, z = l[2] + dz / d * 6; return [x, gh(x, z) + 1.1, z]; });
     worklet('t74-rain', 'rain', 2, { seed: 24 });
   }
 
+  private dist2Park() { const [x, , z] = this.env.vm.listener.position, p = this.nearestPark(); return Math.hypot(p.x - x, p.z - z); }
   private nearestPark() {
     const [x, , z] = this.env.vm.listener.position; let best = { x: x + 300, z }, bd = Infinity;
     for (const p of this.parkCentroids) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } }
@@ -208,8 +242,28 @@ export class Ambience {
     this.stats.activeEmitters = this.active.size;
   }
 
+  /** The game opens (or shuts) a hydrant at x, z: an emitter there if none is within 3 m. */
+  hydrant(x: number, z: number, open: boolean) {
+    let e = this.emitters.find((m) => m.kind === 'hydrant' && Math.hypot(m.x - x, m.z - z) < 3);
+    if (!e && open) { e = { kind: 'hydrant', x, y: 0.6, z, seed: Math.round(x * 7 + z * 13) >>> 0 }; this.addEmitter(e); }
+    if (!e) return; const k = `${Math.round(e.x)},${Math.round(e.z)}`; if (open) this.openHydrants.add(k); else { this.openHydrants.delete(k); this.shut.add(k); }
+    this.fieldT = 0;
+  }
+  /** Hydrants the game has shut (they stay shut even on a summer afternoon). */
+  private shut = new Set<string>();
+  /** Tests: how many placed hydrants the summer schedule has open right now. */
+  hydrantsOpenNow() { return this.emitters.filter((e) => e.kind === 'hydrant' && this.hydrantsOpen(e)).length; }
+
+  /** Summer side-street hydrants, opened on hot afternoons (June to August, noon to 8 p.m., not in rain). */
+  private hydrantsOpen(e: Emitter): boolean {
+    const k = `${Math.round(e.x)},${Math.round(e.z)}`; if (this.openHydrants.has(k)) return true; if (this.shut.has(k)) return false;
+    const mo = +this.env.clock.date.slice(5, 7), h = this.env.clock.hour; return mo >= 6 && mo <= 8 && h > 12 && h < 20 && this.env.weather.kind !== 'rain';
+  }
+
   private enabled(e: Emitter): boolean {
     const p = this.env.power(e.x, e.z), h = this.env.clock.hour;
+    if (e.kind === 'downspout' || e.kind === 'drain') return this.flow > 0.02;
+    if (e.kind === 'hydrant') return this.hydrantsOpen(e);
     if (e.kind === 'ac') return p !== 'off' && (h > 10 || h < 2 || (e.seed % 3 === 0)); // hot June: most units run afternoon to late night
     if (e.kind === 'neon') return p === 'on' && curve(CURVE.dark, h) > 0.3;
     if (e.kind === 'radio' && !this.radio?.enabled) return false;
@@ -227,6 +281,9 @@ export class Ambience {
       case 'steam': build = (ctx) => steamSource(ctx, noise, e.seed); gain = 0.5; break;
       case 'ac': build = (ctx) => acUnitSource(ctx, noise, e.seed, sag); gain = 0.35; break;
       case 'neon': build = (ctx) => humSource(ctx, noise); gain = 0.3; break;
+      case 'downspout': build = (ctx) => (e.h = downspoutSource(ctx, noise, e.seed)); gain = 0.5; break;
+      case 'drain': build = (ctx) => (e.h = drainSource(ctx, noise, e.seed)); gain = 0.55; break;
+      case 'hydrant': build = (ctx) => (e.h = hydrantSource(ctx, noise, e.seed)); gain = 0.9; break;
       case 'radio': {
         const st = this.radio!.stations[e.seed % this.radio!.stations.length]; e.station = st.id;
         build = (ctx) => this.radio!.worldSpeaker(ctx, st.id, e.bar ? 'bar' : 'window'); gain = e.bar ? 0.7 : 0.45; cat = 'radio'; break;
@@ -238,12 +295,16 @@ export class Ambience {
   // ------------------------------------------------------------------ scheduled events
   private every(key: string, ratePerSec: number, dt: number): boolean {
     if (ratePerSec <= 0) return false;
-    if (this.timers[key] === undefined) this.timers[key] = this.rng.exp(ratePerSec);
+    // Event kinds added for weather and time of day draw from their own generator, so the established events keep their
+    // timeline (the main suite's scenes stay comparable across changes).
+    const r = NEW_EVENTS.has(key) ? this.rng2 : this.rng;
+    if (this.timers[key] === undefined) this.timers[key] = r.exp(ratePerSec);
     if ((this.timers[key] -= dt) > 0) return false;
-    this.timers[key] = this.rng.exp(ratePerSec);
+    this.timers[key] = r.exp(ratePerSec);
     this.stats.events[key] = (this.stats.events[key] ?? 0) + 1;
     return true;
   }
+  private around2(minD: number, maxD: number, y = 1.5): Vec3 { const r = this.rng; this.rng = this.rng2; try { return this.around(minD, maxD, y); } finally { this.rng = r; } }
   private around(minD: number, maxD: number, y = 1.5): Vec3 {
     const [x, , z] = this.env.vm.listener.position; const a = this.rng.next() * Math.PI * 2, d = this.rng.range(minD, maxD);
     const px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; return [px, gh(px, pz) + y, pz];
@@ -272,8 +333,18 @@ export class Ambience {
     const day = curve(CURVE.birds, h) * (env.weather.kind === 'rain' ? 0.15 : 1);
     if (this.every('sparrow', day * (0.15 + m.park * 1.8), dt)) env.oneShot(this.rng.next() < 0.75 ? 'bird.sparrow' : 'bird.starling', { category: 'animal', gain: 0.45, at: this.around(8, 40, this.rng.range(3, 9)), rate: this.rng.range(0.92, 1.08) });
     if (this.every('pigeon', (1 - curve(CURVE.dark, h)) * 0.06 * (env.weather.kind === 'rain' ? 0.3 : 1), dt)) env.oneShot('bird.pigeon', { category: 'animal', gain: 0.35, at: this.around(6, 25, this.rng.range(5, 14)) });
+    // Park tables: chess pieces set down and clocks punched; pigeons breaking into flight.
+    { const pd = curve([[0, 0], [8, 0], [9.5, 1], [18.5, 1], [20, 0], [24, 0]], h) * (env.weather.kind === 'rain' ? 0 : 1) * Math.max(0, 1 - this.dist2Park() / 120);
+      if (this.every('chess', pd * 0.5, dt)) { const p = this.nearestPark(), a = this.rng2.next() * 6.28, r = this.rng2.range(2, 12); const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; env.oneShot('chess.clack', { category: 'emitter', gain: 0.6, at: [x, gh(x, z) + 0.8, z], rate: this.rng2.range(0.95, 1.05) }); }
+      if (this.every('flutter', day * (0.01 + m.park * 0.06), dt)) env.oneShot('pigeon.flutter', { category: 'animal', gain: 0.5, at: this.around2(6, 30, this.rng2.range(0.5, 3)) }); }
+    // Dawn chorus (late spring / summer): robins and doves start before first light, strongest in the parks' trees.
+    const chorus = curve(CURVE.chorus, h) * (env.weather.kind === 'rain' ? 0.2 : 1);
+    if (this.every('robin', chorus * (0.08 + m.park * 1.4), dt)) env.oneShot('bird.robin', { category: 'animal', gain: 0.4, at: this.around2(10, 55, this.rng2.range(4, 12)), rate: this.rng2.range(0.94, 1.06) });
+    if (this.every('dove', (chorus * 0.6 + day * 0.15) * (0.05 + m.park * 0.35), dt)) env.oneShot('bird.dove', { category: 'animal', gain: 0.35, at: this.around2(12, 50, this.rng2.range(4, 10)) });
+    // Distant freight on the West Side line; at night, with the city quiet, it carries across the island.
+    if (this.every('train', 0.0008 + 0.0025 * m.night, dt)) this.train();
     // Night: ship horns from the Hudson piers.
-    if (this.every('ship', m.night * 0.004, dt)) env.oneShot('ship.horn', { category: 'siren', gain: 0.5, at: [-2600, 5, lz + this.rng.range(-600, 600)], wet: 2 });
+    if (this.every('ship', m.night * 0.004, dt)) env.oneShot('ship.horn', { category: 'siren', gain: 3, at: [(env.map.x('8th Avenue') ?? -880) - 1250, 5, lz + this.rng.range(-600, 600)], wet: 2, occlude: false }); // Hudson piers past 12th Ave, over the roofs (was placed beyond the curve's 1.8 km and occluded: silent)
     // Aircraft high overhead (rare, quieter in rain).
     if (this.every('aircraft', (h > 6 && h < 23 ? 0.0035 : 0.0008), dt)) {
       const dur = 38; env.vm.play({ name: 'aircraft', bus: 'ambience', category: 'bed', priority: 2, duration: dur, gain: 0.25, build: (ctx) => aircraftSource(ctx, env.noise, dur) });
@@ -281,10 +352,8 @@ export class Ambience {
     // Sanitation trucks before dawn.
     if (this.every('garbage', (h > 4 && h < 7.5 ? 0.012 : 0), dt)) env.oneShot('truck.compactor', { category: 'vehicle', gain: 0.75, at: this.around(30, 120, 1.2) });
     // Thunder (visual flash first: the engine gets 'lightning' with the delay to the thunder).
-    if (env.weather.kind === 'rain' && this.every('thunder', 0.025 * env.weather.rain, dt)) {
-      const near = this.rng.next() < 0.3, dist = near ? this.rng.range(400, 1200) : this.rng.range(2500, 7000);
-      env.emit('lightning', { distance: dist, delay: dist / 343, near });
-      setTimeoutAudio(env, dist / 343, () => env.oneShot(near ? 'thunder.near' : 'thunder.far', { category: 'weather', gain: near ? 0.42 : 0.28, priority: 6 }));
+    if (this.autoThunder && env.weather.kind === 'rain' && this.every('thunder', 0.025 * env.weather.rain, dt)) {
+      this.thunder(this.rng.next() < 0.3 ? this.rng.range(400, 1200) : this.rng.range(2500, 7000));
     }
     // Sunday church bells (generic bells; two real parish locations near Penn Station).
     if (wd === 0 && ((h > 8.75 && h < 9) || (h > 10.75 && h < 11))) {
@@ -313,10 +382,56 @@ export class Ambience {
     const t0 = env.ctx.currentTime; const mode = (['wail', 'wail', 'yelp', 'hilo'] as const)[(this.rng.next() * 4) | 0];
     const pos = (): Vec3 => { const t = env.ctx.currentTime - t0; const x = it.x + dx * sp * t, z = it.z + dz * sp * t; return [x, gh(x, z) + 2, z]; };
     const seed = this.rng.u32();
-    const v = env.vm.play({ name: 'siren', bus: 'sfx', category: 'siren', priority: 5, duration: dur, gain: 1.6, at: pos, vel: () => [dx * sp, 0, dz * sp], doppler: true, occlude: true, wet: 1.6,
+    const v = env.vm.play({ name: 'siren', bus: 'sfx', category: 'siren', priority: 5, duration: dur, gain: 1.6 * 0.3, at: pos, vel: () => [dx * sp, 0, dz * sp], doppler: true, occlude: false, wet: 1.6, // 250-900 m off: heard over the roofs (~-10 dB diffraction), not through the blocks
       build: (ctx) => { const s = sirenSource(ctx, mode, seed); const o = s.start.bind(s); s.start = (w, off) => { s.output.gain.setValueAtTime(0, w); s.output.gain.linearRampToValueAtTime(1, w + 2); s.output.gain.setValueAtTime(1, w + dur - 4); s.output.gain.linearRampToValueAtTime(0, w + dur - 0.5); o(w, off); }; return s; } });
     void v;
   }
+
+  /**
+   * A lightning strike `dist` metres away: 'lightning' goes to the engine now (flash the sky), the thunder lands after
+   * dist / 343 s. Near strikes crack, far ones only rumble (darker, quieter: air absorbs the highs). In a street
+   * canyon the roll comes back off the facades: a copy after the facade-to-facade round trip and one off the
+   * street-end facades, darker and quieter, from the same take.
+   */
+  thunder(dist: number) {
+    const env = this.env, near = dist < 1500, delay = dist / 343;
+    env.emit('lightning', { distance: dist, delay, near }); this.stats.events.thunder = (this.stats.events.thunder ?? 0) + 1;
+    void env.loadGroup('rain'); // streamed takes: resident long before the sound arrives (>= 1.2 s)
+    const fam = near ? 'thunder.near' : 'thunder.far', take = this.rng2.u32() % 8;
+    // Level: spreading from a long channel (~ 1/sqrt(d)); the far takes are baked ~6 dB hotter, hence their trim.
+    // Air absorption: several dB per km above 1 kHz, so by 4-5 km little above ~600 Hz is left.
+    const gain = (near ? 0.42 * Math.sqrt(800 / dist) : 0.28 * 0.45 * Math.sqrt(4000 / dist)), lp = Math.max(500, 9000 * Math.exp(-dist / 1500));
+    const c = env.canyon.state; const echoes: [number, number, number][] = [];
+    if (c.kind !== 'open' && c.kind !== 'park') {
+      echoes.push([2 * Math.max(8, c.width) / 343, 0.45 * Math.max(0.3, c.flutter || 0.5), lp * 0.6]);
+      const end = Math.min(c.dF, c.dB); if (end < 200) echoes.push([2 * end / 343, 0.3, lp * 0.45]);
+    }
+    this.lastThunder = { at: env.ctx.currentTime, delay, echoes: echoes.map((e) => e[0]) };
+    setTimeoutAudio(env, Math.max(0, delay - 0.05), () => {
+      env.oneShot(fam, { category: 'weather', gain: Math.min(0.42, gain), priority: 6, variant: take, lp, delay: 0.05 }); // 0.42: the level a near strike always had (main-suite loudness)
+      for (const [d, g, f] of echoes) env.oneShot(fam, { category: 'weather', gain: Math.min(0.42, gain) * g, priority: 4, variant: take, lp: f, delay: 0.05 + d });
+    });
+  }
+  /** A freight on the West Side line (12th Ave, the Hudson yards): far west of the listener, kilometres off. */
+  train() { const [, , lz] = this.env.vm.listener.position; const x = (this.env.map.x('8th Avenue') ?? -880) - 840; /* ~11th Ave */ this.env.oneShot('train.distant', { category: 'siren', gain: 6, at: [x, 6, lz + this.rng2.range(-400, 400)], wet: 2, occlude: false }); /* over the roofs, not through a kilometre of buildings */ this.stats.events.trainHeard = (this.stats.events.trainHeard ?? 0) + 1; }
+  /** Tests: every bed's gain right now (transition smoothness across the day). */
+  bedGains(): Record<string, number> { return Object.fromEntries(Object.entries(this.beds).map(([k, b]) => [k, b.v?.gain ?? 0])); }
+  /** Small chirping props (narrative's tin bird in a shop window): each chirps every 3-6 s, irregularly, quietly. */
+  private props = new Map<string, { at: Vec3; next: number }>();
+  tinBird(id: string, at: Vec3): () => void { this.props.set(id, { at, next: this.env.ctx.currentTime + this.rng2.range(0.5, 2) }); return () => { this.props.delete(id); }; }
+  private updateProps() {
+    const env = this.env, now = env.ctx.currentTime, [lx, , lz] = env.vm.listener.position;
+    for (const p of this.props.values()) {
+      if (now < p.next) continue; p.next = now + this.rng2.range(3, 6);
+      if (Math.hypot(p.at[0] - lx, p.at[2] - lz) > 25) continue; // nobody hears it from across the street
+      // Tiny source: the level puts it under the street beyond ~6 m (tools/audio/props-check.ts measures it).
+      env.oneShot('tin.bird', { category: 'footstep', gain: 0.12, at: p.at, rate: this.rng2.range(0.97, 1.03), priority: 4 }); this.stats.events.tinBird = (this.stats.events.tinBird ?? 0) + 1;
+    }
+  }
+  /** Tests turn the scheduled storm off so only their own strikes play. */
+  autoThunder = true;
+  /** Last strike (tests): when, the delay to the thunder, the canyon echo delays. */
+  lastThunder: { at: number; delay: number; echoes: number[] } | null = null;
 
   /** Emit a siren on demand (test scene button, scripted events). */
   triggerSiren() { this.siren(); }
@@ -359,25 +474,43 @@ export class Ambience {
     if (roarV.src) (roarV.src as RoarHandle).set(roarLvl, 0.35 + 0.4 * m.avenue + 0.25 * (1 - m.enclosure));
     this.beds.hum.v.setGain(pw * (0.12 + 0.35 * m.dark + 0.4 * (m.eighth + m.deuce) * m.night));
     this.beds.wind.v.setGain((0.12 + 0.3 * m.park + 0.15 * (1 - m.enclosure)) * (env.weather.kind === 'rain' ? 1.6 : env.weather.kind === 'overcast' ? 1.2 : 1));
+    // Gusts: wind channelled between towers comes in deeper surges (height-to-width ratio of the canyon), and in the
+    // strongest ones the building corners whistle.
+    { const c = env.canyon.state, hw = c.width > 0 ? Math.min(3, c.height / c.width) : 0, sigma = 0.25 + 0.3 * hw, tau = 4;
+      this.gust += (1 - this.gust) * dt / tau + sigma * Math.sqrt(2 * dt / tau) * this.rng2.bi() * 1.73;
+      this.gust = Math.max(0.15, Math.min(2.6, this.gust));
+      const wantWhistle = hw > 1 && this.gust > 1.6 ? Math.min(1, (this.gust - 1.6) / 0.6) : 0; if (wantWhistle > 0 && this.whistle === 0) this.stats.events.whistle = (this.stats.events.whistle ?? 0) + 1; this.whistle = wantWhistle;
+      this.windH?.set(this.gust, this.whistle); }
     // Crowds: sim pedestrian count near the listener, else the clock curve by district.
     const peds = env.peds.fromSim ? env.peds.near : curve(CURVE.peds, h) * (0.35 + 0.5 * m.avenue + 0.6 * m.herald + 0.3 * m.garment * curve(CURVE.garment, h) + 0.7 * (m.eighth + m.deuce) * m.night);
     const rainK = 1 - 0.75 * env.weather.rain;
     // Parks fill at lunch and on summer evenings regardless of the street pedestrian count.
     const parkLife = m.park * Math.max(curve([[0, 0], [7, 0.1], [11.5, 0.5], [12.5, 1], [14, 0.6], [17, 0.5], [19, 0.7], [21, 0.2], [24, 0]], h), 0);
-    const crowd = Math.min(1, Math.max(peds * (1 - m.park * 0.5), parkLife)) * rainK;
+    // Eased (~1.5 s): the sim's nearby-pedestrian count steps as people walk in and out of range (3.9 dB steps, weather-check H).
+    this.crowdS += (Math.min(1, Math.max(peds * (1 - m.park * 0.5), parkLife)) * rainK - this.crowdS) * Math.min(1, dt / 1.5); const crowd = this.crowdS;
     for (const k of ['wallaL', 'wallaR']) { this.beds[k].v.setGain(Math.min(1, 0.25 + crowd) * crowd * 1.1); this.setParam(k, 'density', Math.min(1, crowd * 1.2)); this.setParam(k, 'excite', Math.min(1, 0.2 + 0.6 * (m.eighth + m.deuce) * m.night + 0.2 * m.herald)); this.setParam(k, 'gain', 1); }
-    const kidsOn = h > 9 && h < 19.5 && env.weather.kind !== 'rain' ? (env.clock.weekday === 0 || env.clock.weekday === 6 ? 1 : 0.8) : 0;
-    this.beds.kids.v.setGain(kidsOn * 0.7); this.setParam('kids', 'density', 0.6); this.setParam('kids', 'child', 1); this.setParam('kids', 'excite', 0.8); this.setParam('kids', 'gain', 1);
+    // Adult park life by day: chess players and lunch crowds at the tables, someone talking on a bench; they drift in
+    // through the morning and out in the evening (by the clock) and go under cover when it rains (eased over ~20 s).
+    this.parkDry += ((env.weather.kind === 'rain' ? 0 : 1) - this.parkDry) * Math.min(1, dt / 20);
+    const parkDay = curve([[0, 0], [7.5, 0], [9, 0.7], [12, 1], [14, 0.8], [18.5, 0.8], [20.5, 0], [24, 0]], h) * this.parkDry;
+    this.beds.parkTalk.v.setGain(parkDay * 0.55); this.setParam('parkTalk', 'density', 0.5); this.setParam('parkTalk', 'excite', 0.35); this.setParam('parkTalk', 'gain', 1);
+    this.beds.bench.v.setGain(parkDay * Math.max(0, m.park - 0.4) / 0.6 * 0.4); this.setParam('bench', 'density', 0.8); this.setParam('bench', 'excite', 0.15); this.setParam('bench', 'gain', 1);
     // Rain and its surfaces; after the rain, drips off fire escapes and AC units for minutes.
     const rain = env.weather.rain;
     this.dripLevel = rain > 0.05 ? Math.min(1, this.dripLevel + dt * 0.2) : this.dripLevel * Math.exp(-dt / 120);
-    this.beds.rain.v.setGain(rain > 0.01 || this.dripLevel > 0.02 ? 0.6 : 0);
+    this.flow += (rain - this.flow) * Math.min(1, dt / (rain > this.flow ? 15 : 90));
+    for (const e of this.active) if (e.h && (e.kind === 'downspout' || e.kind === 'drain')) e.h.set(this.flow); else if (e.h && e.kind === 'hydrant') e.h.set(1);
+    this.beds.rain.v.setGain(rain > 0.01 || this.dripLevel > 0.02 ? 0.32 : 0); // 0.6 before the drop pool stopped saturating (+2.6 dB on a side street, +2.9 on an avenue at full rain): same downpour level as before
     tp = this.lap('beds', tp);
     this.districtBeds(h, pw);
     tp = this.lap('district', tp);
     this.setParam('rain', 'intensity', rain * (inside ? 0.6 : 1));
+    if (this.rainSolo) { for (const k of ['puddle', 'pavement', 'metal', 'canvas', 'leaves', 'roof', 'drips']) this.setParam('rain', k, k === this.rainSolo ? 1.5 : 0); this.setParam('rain', 'gain', 1); }
+    else {
     this.setParam('rain', 'puddle', 1); this.setParam('rain', 'pavement', 1.2); this.setParam('rain', 'metal', 0.3 + 1.2 * m.avenue * t.near);
     this.setParam('rain', 'canvas', this.canvas * 1.5); this.setParam('rain', 'leaves', m.park * 2); this.setParam('rain', 'drips', this.dripLevel * (0.4 + 0.6 * m.enclosure)); this.setParam('rain', 'gain', 1);
+    }
+    this.updateProps();
     if (env.live) this.events(dt);
     this.lap("events", tp);
   }

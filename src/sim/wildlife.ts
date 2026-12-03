@@ -22,7 +22,7 @@ import type { ArchetypeRt } from './archetypes';
 import { spawnPedNear } from './peds';
 
 export interface WildlifeView {
-  id: number; species: 'pigeon' | 'rat' | 'cat' | 'dog';
+  id: number; species: 'pigeon' | 'rat' | 'cat' | 'dog' | 'horse';
   x: number; y: number; z: number; yaw: number; speed: number;
   /** pigeon: peck | walk | fly | perch ; rat/cat: scurry | dash | flee ; dog: trot | sniff | flee */
   state: string; variant: number;

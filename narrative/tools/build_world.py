@@ -167,7 +167,7 @@ week(4, "1974-07-12", "1974-07-18", DS, "WHO OWNS THE OLD HOTELS?", "A paper tra
      ["Bryant Park: dealers back by dusk, office workers stay away", "Drug-law cases clog the courts; mandatory terms bite", "Fur trade's slow summer: 'we're storing, not selling'"],
      real=["Bryant Park's decline [S13]", "the 1973 drug laws [S14]"])
 week(5, "1974-07-19", "1974-07-25", TK, "LIGHTS OUT!", "Brownout darkens Fur District; vault owners race for ice",
-     ["Signals dead from 26th to 34th; cops direct traffic by flashlight", "Confused Edison: 'equipment strain, not shortage'", "Herald Square store opens its doors as a cooling centre"],
+     ["Signals dead from 26th to 34th; cops direct traffic by flashlight", "Confused Edison: 'equipment strain, not shortage'", "Herald Square store opens its doors as a cooling center"],
      real=["invented brownout, consistent with the projected shortfall [S15]"])
 week(6, "1974-07-26", "1974-08-01", DS, "OLD SEAMAN DIES IN HOTEL HEAT", "Power was cut for 'rewiring', tenants say. Owners send flowers.",
      ["Second brownout: furrier reports vault failure, coats 'spoiled'", "Dress house quits 37th St overnight; workers find empty loft", "Heat wave to break 'by the weekend' (it doesn't)"])

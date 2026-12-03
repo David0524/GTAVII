@@ -1043,5 +1043,98 @@
     0.82
    ]
   ]
+ },
+ {
+  "id": "mh_women_top_slacks",
+  "pieces": [
+   {
+    "dir": "toigo_basic_tucked_t-shirt",
+    "recolor": [
+     {
+      "where": "cloth",
+      "target": "#d8cfc0",
+      "keep": 0.6,
+      "fillGutter": true
+     }
+    ],
+    "fabric": "jersey",
+    "slot": 1
+   },
+   {
+    "dir": "toigo_wool_pants",
+    "recolor": [
+     {
+      "where": "cloth",
+      "target": "#5a3d2a",
+      "keep": 0.6,
+      "fillGutter": true
+     }
+    ],
+    "fabric": "twill",
+    "slot": 2
+   }
+  ]
+ },
+ {
+  "id": "mh_women_top_skirt",
+  "pieces": [
+   {
+    "dir": "toigo_basic_tucked_t-shirt",
+    "recolor": [
+     {
+      "where": "cloth",
+      "target": "#d8cfc0",
+      "keep": 0.6,
+      "fillGutter": true
+     }
+    ],
+    "fabric": "jersey",
+    "slot": 1
+   },
+   {
+    "dir": "toigo_long_full_skirt",
+    "recolor": [
+     {
+      "where": "cloth",
+      "target": "#5a3d2a",
+      "keep": 0.6,
+      "fillGutter": true
+     }
+    ],
+    "fabric": "twill",
+    "slot": 2
+   }
+  ]
+ },
+ {
+  "id": "mh_women_knit_slacks",
+  "pieces": [
+   {
+    "dir": "toigo_fisherman_sweater",
+    "recolor": [
+     {
+      "where": "cloth",
+      "target": "#d8cfc0",
+      "keep": 0.7,
+      "fillGutter": true
+     }
+    ],
+    "fabric": "wool",
+    "slot": 1
+   },
+   {
+    "dir": "toigo_wool_pants",
+    "recolor": [
+     {
+      "where": "cloth",
+      "target": "#5a3d2a",
+      "keep": 0.6,
+      "fillGutter": true
+     }
+    ],
+    "fabric": "twill",
+    "slot": 2
+   }
+  ]
  }
 ]

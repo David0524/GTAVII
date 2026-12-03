@@ -62,18 +62,20 @@ export function capacityOf(look: Look): Bulk {
 export interface Concealment { capacity: Bulk; visible: string[]; hidden: string[]; bagged: string[]; heatLook: boolean }
 /**
  * Carried weapons → what anyone on the street can see. The weapon in hand is always visible.
- * A bag (item.bag) hides one long gun (you can't use it until you take it out).
+ * A bag (item.bag) hides one long gun (you can't use it until you take it out). A handbag (item.handbag) hides one
+ * pocket-size gun and it's drawn straight from it (Delphine's snub-nose).
  * `hot` (°F ≥ 85): a long coat in the summer heat draws looks by itself.
  */
-export function conceal(look: Look, carried: WeaponDef[], inHand: string, hasBag: boolean, tempF = 80): Concealment {
+export function conceal(look: Look, carried: WeaponDef[], inHand: string, hasBag: boolean, tempF = 80, handbag = false): Concealment {
   const capacity = capacityOf(look);
   const out: Concealment = { capacity, visible: [], hidden: [], bagged: [], heatLook: capacity === 'coat' && tempF >= 85 };
-  let bag = hasBag;
+  let bag = hasBag, purse = handbag;
   for (const w of carried) {
     if (w.id === 'weapon.fists') continue;
     if (w.id === inHand) { out.visible.push(w.id); continue; }
     const b = bulkOf(w);
     if (RANK[b] <= RANK[capacity]) out.hidden.push(w.id);
+    else if (b === 'pocket' && purse) { out.hidden.push(w.id); purse = false; }
     else if (b === 'long' && bag) { out.bagged.push(w.id); bag = false; }
     else out.visible.push(w.id);
   }

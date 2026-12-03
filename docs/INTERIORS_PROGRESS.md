@@ -592,3 +592,199 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - Delphine (modest co-op) gets a dinette alcove: a chrome table for four, a maple hutch with the good plates, a calendar.
   - Delphine's sofa moved to the party wall, and her green-notebook stash sits on the alcove table.
 - **Critique:** Nick's dining room is wider than it needs to be (10.8 m across both columns); a library or study could take the party-wall end. The kitchens are still bare runs (counter and fridge only), so a kitchen dressing pass comes next.
+
+## Penn Station v1: concourse, IND platform, two exits (2026-12-03)
+- **Ids:** `interior.penn_station_concourse` (the root unit) and child `interior.penn_ind_platform`. Board: docs/interiors/penn_station_v1.jpg (concourse, IND mezzanine, IND platform, 7th Ave stair). Stress: 0 failures.
+- **Placement:**
+  - The Garden's 8th Ave frontage, building 4188 (a 1968 strip). The data's footprint for that block doesn't front W 33rd, so `HERO_PLACEMENT.building` pins it.
+  - The 8th Ave stair stays inside the footprint.
+  - The 7th Ave stair rises to the west sidewalk near W 32nd. Its ground cut-out is baked by tools/interiors/bakeBelow.ts, which buildIndex now runs, to public/data/interiors/below/-4_-4.json at world y −0.02.
+- **Plan:** local frame, s along 8th Ave and d toward 7th.
+  - Vestibule with double doors and a newsstand, then a stair down 5 m to the junction.
+  - West: the IND Eighth Ave mezzanine under the avenue. Token booth; a turnstile line closed by railings, so fare evasion means vaulting; a stair down to the island platform at −9.6 with the third-rail hazard and solid tunnel mouths.
+  - East: the main concourse, 44 × 54 m:
+    - split-flap departures board, Amtrak and LIRR windows with queue stanchions, information booth;
+    - benches (the M09 o10 breather), closed track gates with stair heads, coin lockers (loc.penn_station_lockers, locker 1147 stash), Nadine's hot-dog counter, shoeshine stand, payphone bank, transit police post;
+    - porter, commuter and sleeper slots, baggage carts, hanging direction signs;
+    - the M09 o9 safe zone.
+  - Then a 175 m passage (shuttered shops, a stair up halfway) to the 7th Ave stair hall.
+- **Runtime:** `ensure(childId)` builds the parent via `HERO_CHILDREN`: the IND platform, the Corwin basement and shaft, and the 33rd St passage (renamed to `interior.passage_33rd`).
+- **Tooling:** the gallery camera clamps to terrain height, so below-grade captures need `&lift=14`. probe.ts prints per-cell triangles (`TRIS=1`, `Q=high`).
+- **Critique:**
+  - Triangles on High: concourse 85k, passage 64k, platform 52k. Mostly the bake tessellation over long surfaces; portal culling shows one or two of these cells at a time.
+  - The concourse is still a big open hall: real 1974 Penn had retail islands, low soffits and a cramped LIRR side. A density pass with partitions comes next.
+  - The 7th Ave sidewalk kiosk and railings are the engine's (request 12).
+- **Art ids for narrative:** int.penn_station_sign, int.penn_wayfinding, int.penn_departures_board, int.penn_amtrak_tickets, int.penn_lirr_tickets, int.penn_track_0..2, int.penn_police_post, int.penn_information, int.penn_7th_ave_exit, int.penn_ind_tablet.
+
+## Kitchen dressing pass (2026-12-03)
+- **Board:** docs/interiors/homes_kitchens_v1.jpg (Nick's kitchen, left; Delphine's, right).
+- **New kit module kit/kitchen.ts.** `kitchenRun` lays out one wall: refrigerator, gas range, base cabinets and a porcelain sink with a gooseneck faucet, then wall cabinets and a hood shelf. Its parts:
+  - the gas range has a backguard and clock panel, four grates, knobs and a chrome oven handle;
+  - the base cabinets have a formica top with a steel edge band, door seams and knobs;
+  - grade-aware clutter: canisters, bread box, toaster, dish rack, a pot on the front burner, a dish towel on the oven handle.
+- **Homes:**
+  - Nick's grand flat: white enamel and chrome, plus a breakfast table.
+  - Delphine's co-op: mint cabinets and maple uppers.
+  - Kitchens over 3.2 m deep get a dinette.
+- **Earlier the same day (cutscene set dressing for UI):**
+  - Corwin lobby armchairs by the street window (m30).
+  - The m22 broadcast rows and radio, shown only while the `cine.m22_lobby` flag is set.
+  - The beauty shop's vacant state before `mission.lease` (FOR LEASE, dust sheets), plus a shampoo sink.
+  - Kit: foldingChair, cardTable, tableRadio.
+
+## Hotel Pennsylvania v1: lobby, ballroom, service corridor (2026-12-03)
+- **Id:** `interior.pennsylvania_ballroom` at 401 7th Ave (1919, 22 floors), on the 7th Ave face. Board: docs/interiors/pennsylvanian_v1.jpg. Stress: 0 failures.
+- **Used by:** M06 (the staff entrance), Brownout's opening scene, the M15 opener, M22's lobby deals, and side.buyers_banquet. The hotel is the real Hotel Pennsylvania; the ballroom is the invented Carmine Room (narrative 3 Dec).
+- **Lobby:**
+  - marble floor with a red border band, square marble columns, a panelled dado, three chandeliers;
+  - the front desk with pigeonholes and a key rack, bell and register book;
+  - a three-car elevator bank, a cigar and newspaper counter, seating groups, palms and sand urns, a clock over the gallery.
+- **Gallery:** framed big-band photographs.
+- **Ballroom (Café Rouge grammar):**
+  - red carpet, mirrored pilasters with gilt capitals and sconces, red banquettes;
+  - a parquet dance floor and round tables in white cloth with settings and carnations, each table with a `wait` marker;
+  - the bandstand: scalloped riser, six music stands with logo slots, a drum kit, an upright piano, CAFÉ ROUGE over it, shade lights;
+  - the champagne station (coupe tower, ice buckets) beside the service doors.
+- **Service corridor:** inside the hero's frontage. Carts with plates, a linen hamper (the quiet takedown `hide` spot), a restricted zone `interior.pennsylvania_service`, and a STAFF ONLY notice.
+- **Not built:**
+  - M06's staff entrance on W 33rd is another face of the building, which facade openings can't cut. The corridor carries a prop marker toward it; the exterior door is the engine's.
+  - interior.garden_lobby is blocked: the Garden building isn't in the world data. Engine has been asked.
+- **Art ids:** int.pennsylvanian_desk_sign, int.pennsylvanian_cafe_rouge, int.pennsylvanian_bandstand_logo.
+- **Penn v2 density** (board docs/interiors/penn_station_v1v2.jpg, v1 top-left against v2):
+  - A retail island between the columns: a coffee shop, a lunch counter and Nadine's, with glass fronts on both long sides, brand signs, counters behind the glass and a `hide` corner.
+  - Low soffit bulkheads around all four walls.
+  - Narrative queued all 12 Penn art ids. The ticket headers read INTERCITY / LONG ISLAND TICKETS under the invented-brands rule; the ids are unchanged.
+
+## Velvet Moon v1: lobby, auditorium, projection booth (2026-12-03)
+- **Ids:** `interior.velvet_moon_lobby`, with child `interior.velvet_moon_auditorium` (HERO_CHILDREN). Building: 229 W 42nd St (1918), the building's only unit. Board: docs/interiors/velvet_moon_v1.jpg (house and back views use the `amb` debug fill). Stress: 0 failures.
+- **Generator:** a dedicated one (gen/heroes/velvetMoon.ts) replaces the generic cinema base. The content-hero wrapper keeps its placement and condition.
+- **Lobby:** ticket booth, concession, poster frames, the film-can foreshadow.
+- **Auditorium:**
+  - The full building width (23 m) behind the lobby, about 21 m deep.
+  - A cross aisle, then raked rows stepping down 1.6 m to the stage, in three banks with two aisles. Some seats are folded or torn.
+  - Proscenium with gilt and red curtains, the glowing screen, amber sconces, exit signs and fire doors.
+  - The closed balcony overhead: slab, parapet, stepped seats, rats.
+  - Markers: row M's aisle seat (side.the_lost_husband) and hide spots.
+- **Projection booth:**
+  - Reached by a staff stair from the lobby.
+  - Two projectors on pedestals at their ports, a rewind bench and film cans. The stash reads "reel 4 of 12 is missing" (side.projectionist).
+  - Outward shells keep the booth and stair from reading as holes when seen from the house.
+- **Critique:**
+  - The theatre is very dark without the fill (by design: the screen and sconces are the light). The engine's GI and probes will matter here.
+  - The film reels are flat stand-ins; edge-on discs would need a rotated cylinder primitive.
+
+## Fifth Ave tower v1 (side.stuck_elevator) (2026-12-03)
+- **Id:** `interior.fifth_ave_tower` at 366 5th Ave (1908, 12 floors), by the corner resolver on "5th Ave & W 35th St". Board: docs/interiors/fifth_ave_tower_v1.jpg. Stress: 0 failures.
+- **Lobby at brownout:** marble with a dark dado, three elevator cars with bronze dials (car 2's needle stopped between 9 and 10, a taped OUT OF ORDER card), the doorman's desk with a battery lantern (the o2 marker), the directory, a bench. The ceiling fixtures are dead; two battery emergency lamps give the light.
+- **Stair tower:** from vertical.ts, lobby to the roof bulkhead.
+- **Machine-room penthouse on the roof:** brick shell with a tar cap, owned by the roof cell. Inside:
+  - three hoist machines (motor, gearbox, sheave, ropes, brake drum);
+  - car 2 with the yellow brake-release lever and handwheel (the o4 service marker);
+  - the governor, controller boards and a workbench, under the doorman's battery work light.
+- **Not working cars:** the cars are decor (no mover), because the upper floors aren't built. The quest runs on markers: o2 doorman, o4 handwheel, o5 "car 2 doors".
+- **Address mismatch:** the side quest's text says E 34th & 5th, which would be the Empire State Building. content/interiors.json says W 35th, west side; I followed interiors.json and flagged it to narrative.
+- **Foreshadow tells in generated units (3 Dec):**
+  - `buildIndex` resolves four of narrative's newer interior tells to Tier B units (the same pass as the collectibles; `tellsByUnit` in public/data/interiors/collectibles.json). The runtime passes them into the build, and foreshadow.ts `UNIT_TELLS` draws each as a story-state variant:
+    - tin birds on wire perches in a clothing-shop window, E 31st;
+    - hats on wooden heads with one bare, in a W 39th garment showroom;
+    - the freight-gate plate (int.fs_lost_shoe_before) at a W 37th showroom near 7th Ave;
+    - a cartoon wall with the empty NEXT WEEK frame (int.fs_caption_before) in a W 44th bar.
+  - Foreshadow is now 19 of 25. Left: the three rooftop items, which wait for the pigeon roof.
+  - The postcard resolve now places 15 cards in interiors, with 0 unmatched after narrative's moves.
+
+## Ashgrove Trust, 34th St branch v1 (M16 Margin Call) (2026-12-03)
+- **Id:** `interior.bank_branch` at 358 5th Ave (1920, 13 floors). Board: docs/interiors/bank_branch_v1.jpg. Stress: 0 failures.
+- **Banking hall:** marble with a dark dado, a coffered ceiling with bronze pendants, and:
+  - the teller line (marble counter, brass grille, glazed windows, pen stands, number plates, a teller slot at each window);
+  - check-writing stands down the middle with deposit slips;
+  - the guard post, a clock, the ASHGROVE TRUST COMPANY sign;
+  - the officers' platform behind a bronze rail (two desks, a secretary, a bench);
+  - the vault door open on its hinge behind the locked day gate.
+- **Whitlock's corner office:** walnut panelling, the desk with the file on the blotter, a green-shaded banker's lamp, two client chairs, a bookcase, glass onto the hall. Markers: `whitlock` slot, M16 o2 service marker.
+- **Fixes during review:** the office first z-fought with the hall's floor and walls (now inset), and the partition above it baked dark (now owned by the hall).
+- **Art ids:** int.ashgrove_trust_sign, int.ashgrove_whitlock_nameplate.
+
+## Carmen's apartment v1 (2026-12-03)
+- **Id:** `interior.carmen_apartment`, flat 5D. Board: docs/interiors/carmen_apartment_v1.jpg. Stress: 0 failures.
+- **Placement:**
+  - Pinned to building 2445, a 1962 slab on the W 26th St face (`HERO_PLACEMENT.building` + `face`). The data's address for it is 407 W 25th St.
+  - The 8th Ave corner buildings have cruciform plans or narrow ends that squeeze `genHomeTower`'s flat to unwalkable widths. I tested each Penn South-era candidate with the reachability check before choosing.
+  - Placement gained `minYear` (skip pre-Penn South buildings) and `face`.
+- **Dressing (homes.json portrait):**
+  - living room: the sewing machine by the window with a mending basket, the sofa with a crocheted throw, a console TV, the saint candles (five glass novena candles lit, a framed saint, Teddy's academy photo face-up);
+  - kitchen: the kit run with the pot on the front burner, the red oilcloth kitchen table;
+  - bedroom: a chenille bed and a dresser.
+  - The kitchen kit's dinette now takes a per-home tabletop (`finishes.kitchenTable`).
+- **Critique:** `genHomeTower` still assumes the flat grows toward −x from the stair tower. A layout that picks the side with room would let the 8th Ave buildings work; noted for the homes pass.
+
+## The Commodore's roof v1, and the rooftop foreshadow (2026-12-03)
+- **Id:** `interior.pigeon_roof` at 207 W 28th St (1925, 6 floors), fronting W 29th through the block. Board: docs/interiors/pigeon_roof_v1.jpg; the gallery has no roof surface (the engine draws it), so the floor below shows. Stress: 0 failures.
+- **Placement:** gained `maxFloors`. Walk-ups only; the first pick was a 21-floor tower.
+- **Build:** a walk-up tenement base (genTenement: hall, stair, bulkhead, tar), plus:
+  - the Commodore's coop: a loft on legs with chicken-wire front, tar-paper roof, perches, landing board, about 14 birds, a feed bin;
+  - his folding chair and coffee can (`the_commodore` slot, `wait` marker) and a bamboo flagging pole with its rag;
+  - a tar beach (two beach chairs, a towel, a transistor radio);
+  - a plank across the nearest non-street parapet to the next roof (`roof_gap` traversal `tv.pigeon_roof_plank`).
+- **Foreshadow:**
+  - pigeon_commodore before/after: the IF FOUND sign, then CHAMPIONS ALL HOME (int.fs_pigeon_commodore_before/after), on the coop.
+  - coop_thief: an empty wire basket with feathers on a W 35th tenement's parapet.
+  - water_tank_radio: chalk hearts and an arrow toward a water tank on a W 36th tenement near 9th, with the after-state second set pointing back.
+  - Both are UNIT_TELLS roof tells resolved by buildIndex.
+  - **All 25 interiors-owned foreshadow items are now placed.**
+
+## Quality pass: precinct front room (2026-12-03)
+- **Desk:** the desk front was a featureless dark slab at eye level. It now has raised panels with a dark plinth and top moulding, and a brass DESK OFFICER plate (int.precinct_desk_officer).
+- **Room:** the flag on its staff behind the desk (moved off the gate passage), a wall clock and the MIDTOWN CENTRAL PRECINCT plaque over the desk (int.precinct_plaque), a patrol-notice cork board, a radiator, a coat rack.
+- **Housekeeping:** Whitlock's nameplate comment corrected to G. R. (Gordon). Narrative's brand renames (Manhattan Tomes, Shuffler, Valmonde, Halvorsen) need no change, because interiors reference brands by id only.
+
+## Art upgrade, first four heroes (3 Dec)
+
+Oversight's directive: real meshes, trim on every wall and ceiling, practicals that emit, nothing black, and a measured prop density. Boards: `docs/interiors/velvet_moon_v1v2.jpg`, `bank_branch_v1v2.jpg`, `station_house_v1v2.jpg`, `carmen_apartment_v1v2.jpg`.
+
+**New kit**
+- `kit/arch.ts`: wallBreakup (pilasters, panel mouldings, frieze and cornice), ceilingCoffers with rosettes, theatreRow (shaped seats).
+- `kit/civic.ts`: potted palm, rug, stanchions, big clock, flag stand, pedestal desk, banker's lamp, bookcase, sconce, globe pendant.
+- `kit/domestic.ts`: panelled bed, nightstand, table and floor lamps, curtains, picture rail, coffee table, crucifix, calendar, hall tree, telephone bench, bath fittings.
+- Low tier simplifies palms, grilles, flutes, books, rosette beads and clock ticks.
+
+**Tooling and lighting**
+- `tools/interiors/density.ts` prints props/m² and tris per room. Targets: public ≥6, homes ≥8, back-of-house ≥4. Circulation is exempt.
+- Bake: an absolute fill floor, so no face bakes to black.
+
+**Per room** (tris are High / Low; draws are the gallery's draw calls for the whole interior)
+
+| Interior | Room | m² | props/m² (v1 → v2) | tris High / Low | Draws |
+|---|---|---|---|---|---|
+| Velvet Moon | lobby | 70 | 2.4 → 6.7 | 12.7k / 6.6k | 6–13 |
+| | auditorium | 485 | 9.5 | 99.6k / 31.8k | |
+| | booth | 27 | 1.1 → 6.5 | 4.2k / 1.8k | |
+| Bank | hall | 347 | 1.1 → 7.4 | 82.4k / 38.1k | 10 |
+| | Whitlock's office | 23 | 2.0 → 16.4 | 8.0k / 4.0k | |
+| Precinct | public room | 83 | 1.5 → 7.9 | 18.7k / 9.4k | 10–14 |
+| | booking | 75 | 1.4 → 4.1 | 9.9k / 6.8k | |
+| | corridor | 19 | 0.2 → 3.7 | 2.5k / 1.5k | |
+| Carmen 5D | living | 21 | 2.5 → 13.4 | 7.2k / 4.3k | 24–34 |
+| | bedroom | 15 | 0.9 → 9.2 | 4.8k / 2.8k | |
+| | kitchen | 17 | 5.4 → 7.6 | 4.4k / 2.8k | |
+| | bath | 11 | 2.1 → 6.0 | 2.8k / 1.8k | |
+| | foyer | 10 | 0.4 → 4.7 | 2.0k / 1.3k | |
+
+**Still short**
+- Carmen's foyer and bath are under the homes target of 8. Both are small rooms that hold their fixtures.
+- Velvet Moon's auditorium is the heaviest room at 31.8k Low tris. Seat rows beyond the screen's falloff could drop to the Low seat on mid tiers.
+- No engine number for the phone tier exists yet. The working target is ≤60k Low tris per resident interior, and all four heroes are under it. I've asked the engine to confirm.
+
+**The Corwin and the ER (3 Dec)**
+
+Boards: `docs/interiors/corwin_sro_v1v2.jpg` and `pennington_er_v2v3.jpg`.
+
+- **Corwin SRO rooms:** a shared `sroDress` pass runs on top of each story dressing. It adds a picture rail, a shelf over the bed (cans, a coffee jar, paperbacks, a clock), coat hooks with a coat, a curtain on a wire, a rag rug, a cardboard suitcase, empties and a calendar. Nothing goes within a metre of the door.
+  - Props/m²: 9F 2.8 → 6.6, 1104 1.8 → 5.5, 1112 2.4 → 6.1.
+  - Each room is about 2k tris High.
+- **Pennington ER:** bays 1.1 → 4.4 props/m², corridor 0.4 → 3.7. Bays are about 17k tris High / 10k Low; the whole ER is about 33k High.
+  - Bays: cabinets, wall gas panels with gauges and a BP gauge, exam lamps, dispensers, sharps boxes, dressing shelves, visitors' chairs, pedal bins, blankets and charts.
+  - Equipment: a crash cart with a defibrillator and a wheelchair.
+  - Trauma room: instruments, an anesthesia machine, O2 cylinders, a scrub sink, supply shelving, and a lit X-ray viewbox that is a practical light.
+  - Corridor: the station is dressed (chart rack, phone, typewriter, stools) and there is a parked gurney, a handrail and notices.
+  - Both ceilings have a suspended T-bar grid.
+- **Still short:** the ER bays (4.4) and the Corwin corridors (1.5, counted as circulation) are under the public target of 6.

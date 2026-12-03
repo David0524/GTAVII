@@ -4,6 +4,7 @@
  * resolver from narrative's address like every hero. Built with the same kit; lighting comes with the PBR foundation.
  * Imports go to the kind modules directly (not gen/registry) to avoid an import cycle.
  */
+import { genVelvetMoon } from './velvetMoon';
 import { M, tint } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
@@ -106,7 +107,7 @@ const DRESS: Record<string, Dress> = {
     k.marker('prop', b[0] + 1.4, b[1] + 1.6, b[5] - 0.3, 'the weekly chalk list');
     at(k, b, () => P.shelves(k, { x: b[3] - 0.35, z: b[2] + 1.0, yaw: Math.PI / 2 }, Math.min(5, b[5] - b[2] - 2), { goods: 'hardware', h: 2.0 }));
   },
-  // Taxi licence bureau: counters with thick glass, the forms rack, a broken numbered-ticket machine
+  // Hack License Bureau: counters with thick glass, the forms rack, a broken numbered-ticket machine
   'interior.taxi_bureau': (k, b, c) => {
     FS.fsSign(k, 'hack_license', 'before', win(c, b, 0.75), b[1] + 1.5, fz(b), 0.54, 0.36, 0, -1);   // HACK LICENSES · FORMS 1–7 · BRING EVERYTHING
     SR.dressTaxi(k, b);
@@ -116,7 +117,7 @@ const DRESS: Record<string, Dress> = {
     k.bbox(b[0] + 0.4, b[1] + 1.2, b[2] + 1.0, 0.15, 0.2, 0.12, 0, M.paintRed, 0.02);
     k.marker('prop', b[0] + 0.4, b[1] + 1.2, b[2] + 1.0, 'numbered-ticket machine (always broken)');
     at(k, b, () => { for (let z = b[2] + 2; z < b[5] - 3; z += 1.2) P.bench(k, { x: b[0] + 1.5, z, yaw: 0 }, Math.min(3, W - 3), M.woodLight); });
-    k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.6, 'hack licence windows');
+    k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.6, 'hack license windows');
     k.artSlot('poster', b[3] - 0.03, b[1] + 1.6, b[2] + 2.0, 0.7, 1.0, -1, 0, undefined, 'brand.checkmate_cab');
   },
   // Daily Ticker night bureau: the photo desk, the darkroom (red safelight), police-radio scanner, a pneumatic tube
@@ -155,16 +156,25 @@ const DRESS: Record<string, Dress> = {
     k.slot('messenger', b[0] + 0.5, b[1] + 0.45, b[2] + 2.0, -Math.PI / 2);
     k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.4, b[5] - 0.03, 1.8, 0.45, 0, -1, undefined, 'brand.western_reunion');
   },
-  // Velvet Moon (42nd St grindhouse) lobby: the cinema kind plus the ticket booth marker
-  'interior.velvet_moon_lobby': (k, b) => {
-    FS.fsFilmCan(k, Math.min(b[3] - 0.6, (b[0] + b[3]) / 2 + 0.9), b[1], b[2] + 2.3);
-    k.marker('shop', (b[0] + b[3]) / 2, b[1], b[2] + 1.2, 'ticket booth');
-    k.artSlot('poster', b[0] + 0.03, b[1] + 1.6, (b[2] + b[5]) / 2, 0.7, 1.0, 1, 0);
-  },
   // Beauty shop: two old chairs, papered window
   'interior.beauty_shop': (k, b) => {
     k.box(b[0] + 0.2, b[1] + 0.6, b[2] + 0.07, b[3] - 0.2, b[1] + 2.2, b[2] + 0.08, tint(M.paper, '#c8b890'), { occlude: false });
     k.marker('prop', (b[0] + b[3]) / 2, b[1] + 1.4, b[2] + 0.2, 'papered window');
+    // a shampoo sink at the front (UI m31), backed by the papered window
+    const sx = b[0] + 0.55, sz = b[2] + 0.75;
+    k.box(sx - 0.3, b[1], sz - 0.25, sx + 0.3, b[1] + 0.8, sz + 0.25, tint(M.enamelWhite, '#d8d0c0'), { collide: 'cover' });
+    k.cyl(sx, b[1] + 0.8, sz, 0.24, 0.12, tint(M.enamelWhite, '#ece8e0'), 14, { r1: 0.2 });
+    k.tube([sx, b[1] + 0.92, sz + 0.22], [sx, b[1] + 1.05, sz + 0.12], 0.012, M.chrome, 5);
+    // vacant until Delphine's lease (M31): FOR LEASE on the paper, dust sheets over two chairs and a dryer hood
+    k.variant('beauty_vacant', { quest: 'mission.lease', show: 'before' }, () => {
+      k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 1.5, b[2] + 0.065, 0.8, 0.5, 0, -1, undefined, undefined, 'int.beauty_for_lease');
+      const SHEET = tint(M.paper, '#e4ddcc');
+      for (const [x, z] of [[b[3] - 0.9, b[2] + 2.2], [b[3] - 0.9, b[2] + 3.3]]) {
+        k.loft([0, 0.5, 0.95, 1.05].map((y, i) => Array.from({ length: 10 }, (_, j) => { const a2 = (j / 10) * Math.PI * 2, rr = [0.42, 0.36, 0.3, 0.08][i]; return [x + Math.cos(a2) * rr, b[1] + y, z - Math.sin(a2) * rr * 1.1] as [number, number, number]; })), SHEET, { capEnd: true });
+      }
+      const hx = b[0] + 0.9, hz = b[2] + 3.0;
+      k.loft([0, 0.1, 1.0, 1.45, 1.6].map((y, i) => Array.from({ length: 10 }, (_, j) => { const a2 = (j / 10) * Math.PI * 2, rr = [0.36, 0.3, 0.2, 0.34, 0.06][i]; return [hx + Math.cos(a2) * rr, b[1] + y, hz - Math.sin(a2) * rr] as [number, number, number]; })), SHEET, { capEnd: true });
+    });
   },
   // Carriers' garage: truck bays and a glass dispatch booth
   'interior.carriers_garage': (k, b) => {
@@ -204,7 +214,7 @@ export const CONTENT_HEROES: Record<string, { base: (c: GenCtx) => void; width: 
   'interior.taxi_bureau': { base: SR.genOfficeBase, width: 9, cond: 1 },
   'interior.ticker_bureau': { base: SR.genOfficeBase, width: 8, cond: 2 },
   'interior.telegraph_office': { base: SR.genOfficeBase, width: 7, cond: 2 },
-  'interior.velvet_moon_lobby': { base: Hl.genCinemaLobby, width: 10, cond: 0 },
+  'interior.velvet_moon_lobby': { base: genVelvetMoon, width: 10, cond: 0 },   // lobby, auditorium (child), projection booth
   'interior.beauty_shop': { base: (c) => R.genBarber(c, true), width: 5, cond: 1 },
   'interior.carriers_garage': { base: Hl.genGarage, width: 12, cond: 1 },
   'interior.kallis_salon': { base: (c) => R.genClothing(c, 'fur_showroom'), width: 8, cond: 3 },
@@ -220,7 +230,7 @@ export const CONTENT_HEROES: Record<string, { base: (c: GenCtx) => void; width: 
 const SET_OF: Record<string, SetKind> = {
   'interior.teletrack': 'transit', 'interior.moss_barbers': 'shop', 'interior.corner_pocket': 'bar', 'interior.abend_bail': 'office',
   'interior.marty_back_room': 'shop', 'interior.krause_hardware': 'shop', 'interior.dukes_garage': 'workshop', 'interior.taxi_bureau': 'office',
-  'interior.ticker_bureau': 'office', 'interior.telegraph_office': 'office', 'interior.velvet_moon_lobby': 'transit', 'interior.beauty_shop': 'shop',
+  'interior.ticker_bureau': 'office', 'interior.telegraph_office': 'office', 'interior.beauty_shop': 'shop',
   'interior.carriers_garage': 'workshop', 'interior.kallis_salon': 'shop', 'interior.iron_gate': 'bar', 'interior.herald_lunch_counter': 'bar',
   'interior.hanyang_house': 'bar', 'interior.shamrock_rail': 'bar', 'interior.royal_cafeteria': 'bar', 'interior.feld_loft': 'workshop',
 };

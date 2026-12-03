@@ -1,0 +1,102 @@
+{
+  "id": "mission.side_ev_bike_snatch",
+  "kind": "side",
+  "title": "Snatch and Pedal",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "chase",
+      "text": "Catch the bike thief",
+      "target": "npc.bike_snatcher",
+      "catchDistanceM": 3,
+      "finish": "tackle",
+      "lawful": true,
+      "traversalMobile": "One context button (climb/vault/tackle), auto-aligned. No precise timing. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
+      "barks": "barks.chase_bystander",
+      "note": "He rides a stolen delivery bicycle on the sidewalk; cutting across a corner or a stoop gains ground. A tackle spills him and the bag."
+    },
+    {
+      "id": "o2",
+      "type": "deliver",
+      "text": "Bag back to its owner",
+      "item": "item.shopping_bag",
+      "to": "E 31st St & Madison Ave",
+      "radius": 15
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o1"
+  ],
+  "rewards": {
+    "text": "Owner's tip $10–30, or keep the bag (pawn $15–40; +1 heat if a witness sees)",
+    "money": 0,
+    "payNote": "Repeatable street event: Owner's tip $10–30, or keep the bag (pawn $15–40; +1 heat if a witness sees)"
+  },
+  "where": "E 31st St & Madison Ave; E 24th St & Madison Ave; E 38th St & Madison Ave; W 23rd St & 6th Ave; E 23rd St & Madison Ave",
+  "systems": [
+    "chase",
+    "witness system",
+    "traversal markup"
+  ],
+  "mobile": "Bike speed is capped at a sprint; corners favour the player.",
+  "rank": 90,
+  "slice": false,
+  "durationMin": 3,
+  "heat": 0,
+  "systemic": true,
+  "repeatable": true,
+  "randomEvent": true,
+  "archetypes": [
+    "npc.bike_snatcher",
+    "npc.shopper"
+  ],
+  "barks": {
+    "start": [
+      "npc.shopper",
+      "My bag! He took my bag! The bicycle, the bicycle!"
+    ],
+    "caught": [
+      "npc.bike_snatcher",
+      "Take it! It's just shoes! Who steals shoes? I steal shoes."
+    ],
+    "returned": [
+      "npc.shopper",
+      "Oh, you darling. Here, for your trouble. Don't argue."
+    ],
+    "kept": [
+      "npc.passerby_witness",
+      "Hey! That's not yours either! Somebody get a cop!"
+    ]
+  },
+  "outcomes": {
+    "return": {
+      "tip": [
+        10,
+        30
+      ]
+    },
+    "keep": {
+      "item": "item.shopping_bag",
+      "heatIfWitnessed": 1,
+      "crime": "theft",
+      "crimeVisible": true
+    }
+  },
+  "spotNote": "Objectives written for the first spot; at another spot, every place equal to the first spot is that spot.",
+  "reference": "GTA V random events: repeatable, a few minutes, a moral beat (return or keep), ignorable.",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "E 31st St & Madison Ave"
+  }
+}

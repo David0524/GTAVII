@@ -123,6 +123,7 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 | MakeHuman community clothes: MargaretToigo "suits01" pack (`toigo_male_suit_3`, `toigo_male_double-breasted_suit`, others downloaded for evaluation) | CC0 | each .mhclo header: "# license CC0" (read 2026-12-02); pack zip files.makehumancommunity.org/asset_packs/suits01/suits01_cc0.zip | garment-pipeline prototype (`mh_nick_suit`, `mh_teddy_suit`, `tools/characters/build-mh-garments.ts`) |
 | MakeHuman community clothes: punkduck "Winter coat" (dress03 pack) | CC BY 3.0 (attribution: punkduck) | .mhclo header "# author punkduck / # license CC BY 3.0" (read 2026-12-02); files.makehumancommunity.org/asset_packs/dress03/dress03_cc-by.zip | garment-pipeline prototype (`mh_delphine_coat`); credit line required if shipped |
 | MakeHuman community clothes, lead kits (2026-12-02): Toigo `toigo_male_suit_tie_and_jacket` (suits01), `toigo_shift_dress` (dress01), `toigo_female_suit_2` (suits01); Namuhekam `namuhekam_male_polo_shirt` (shirts01) | CC0 | each .mhclo header "# license CC0" / "# license: CC0" (read 2026-12-02); packs at files.makehumancommunity.org/asset_packs/<pack>/<pack>_cc0.zip | `mh_teddy_sportcoat`, `mh_teddy_shirtsleeves`, `mh_teddy_white_shirt`, `mh_delphine_dress`, `mh_delphine_suit` (tools/characters/mhg_specs.json) |
+| MakeHuman community clothes, women's everyday kits (2026-12-03): Toigo (MRT) `toigo_basic_tucked_t-shirt`, `toigo_wool_pants`, `toigo_long_full_skirt`, `toigo_fisherman_sweater` | CC0 | each .mhclo header "# author MRT / # license CC0" (read 2026-12-03). Rejected by the build's licence gate: `elvs_ruffle_sleeve_peasant_blouse_1` ("# license CC-by", no version) | `mh_women_top_slacks`, `mh_women_top_skirt`, `mh_women_knit_slacks` (tools/characters/mhg_specs.json) |
 | Microsoft Rocketbox mocap (Assets/Animations, `all_animations_max_motextr_static`) | MIT | same repo LICENSE.md; notice in `public/characters/rbg/LICENSE-Rocketbox.md` | ambient clips `rb_*` in `public/characters/anims.bin` (tools/characters/build-anims.ts), adult clips only |
 
 ### Approved to adopt (passes the gate)
@@ -190,3 +191,18 @@ The metallic-flake map for that tier is generated at runtime in `src/vehicles/ge
 (rubber: R Rubber004 displacement, G roughness; leather: R Leather026 displacement, G roughness; surface: R Metal009
 roughness, G SurfaceImperfections003 colour). They were encoded with the engine's shared `tools/textures/ktx2.ts`
 (UASTC data, Basis Universal). The licence is unchanged: CC0 1.0.
+
+### Horse (2026-12-03): sources scouted, none shipped
+The horse is generated (`src/vehicles/horse/`), so it is ours and carries no third-party licence. The CC0 sources checked
+first:
+- **Quaternius, *Ultimate Animated Animals*** (quaternius.com): CC0 1.0. Not downloaded, because the Google Drive copy was
+  over its quota.
+- **Quaternius, *Farm Animals*** (opengameart.org/content/lowpoly-animated-farm-animal-pack): CC0 1.0, licence file read.
+  The horse is 690 triangles with walk, run, idle, jump and death clips, and no trot, graze or eat clips. Inspected but not
+  used (below the look bar, and missing the sim's gaits).
+- **"Rigged Horse"** (opengameart.org/content/rigged-horse): CC0, a Blender file only. Not used.
+- **"Horse lowpoly"** (opengameart.org/content/horse-lowpoly): CC-BY 3.0. Excluded (CC0 only).
+- **Poly Haven** (API listing of 522 models): only `horse_head` and `horse_statue_01`, which are statues with no rigged animal. Poly Pizza refused the fetch.
+
+`public/vehicles/ktx2/coat.{512,1024}.ktx2` is our generated coat-grain map (hair strokes), encoded with the engine's
+`tools/textures/ktx2.ts` (UASTC data). No licence applies.

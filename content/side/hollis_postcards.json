@@ -44,12 +44,12 @@
   "mobile": "Cards glint at close range; an 'ask around' prompt points to the right block.",
   "rank": 5,
   "slice": true,
+  "collectibles": "content/collectibles/hollis_postcards.json",
   "durationMin": 20,
   "heat": 0,
   "discoveryNotify": "toast",
   "start": {
     "type": "system",
     "by": "activity.postcards"
-  },
-  "collectibles": "content/collectibles/hollis_postcards.json"
+  }
 }

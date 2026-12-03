@@ -2,12 +2,17 @@
 import { type GenCtx, HERO_COND } from '../common';
 import { genCorwin } from './corwin';
 import { genStationHouse } from './precinct';
-import { genDelphine, genVarelas } from './homes';
+import { genDelphine, genVarelas, genCarmen } from './homes';
 import { genHospitalER } from './hospital';
 import { genArden } from './arden';
 import { genVarelasCo } from './varelasCo';
 import { genHeraldSquare } from './subway';
 import { genLisle } from './lisle';
+import { genPennStation } from './pennStation';
+import { genPennsylvanian } from './pennsylvanian';
+import { genFifthAveTower } from './fifthAveTower';
+import { genBank } from './bank';
+import { genPigeonRoof } from './pigeonRoof';
 import { CONTENT_HEROES, genContentHero } from './content';
 
 export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
@@ -17,13 +22,19 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.penn_south_delphine': genDelphine,
   'interior.varelas_apartment': genVarelas,
   'interior.pennington_er': genHospitalER,
+  'interior.penn_station_concourse': genPennStation,
+  'interior.pennsylvania_ballroom': genPennsylvanian,
+  'interior.fifth_ave_tower': genFifthAveTower,
+  'interior.bank_branch': genBank,
+  'interior.carmen_apartment': genCarmen,
+  'interior.pigeon_roof': genPigeonRoof,
   'interior.arden_lobby': genArden,
   'interior.varelas_office': genVarelasCo,
   'interior.herald_sq_station': genHeraldSquare,
   ...Object.fromEntries(Object.keys(CONTENT_HEROES).map((id) => [id, genContentHero])),
 };
 /** Hero placement preferences for the address resolver. */
-export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_prewar' | 'lowrise' | 'any'; minFloors?: number; minDepth?: number; minFront?: number; uses?: number[] }> = {
+export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_prewar' | 'lowrise' | 'any'; minFloors?: number; minDepth?: number; minFront?: number; uses?: number[]; /** pin to a building id when the footprint does not front both named streets */ building?: number; /** e.g. Penn South (1962): skip older buildings */ minYear?: number; /** pinned buildings: the street face the door goes on (a slab's long side) */ face?: string; /** walk-ups: skip taller buildings */ maxFloors?: number }> = {
   'interior.corwin_lobby': { width: 8, prefer: 'tallest_prewar', minFloors: 10 },
   'interior.lisle_office': { width: 15, prefer: 'tallest_prewar', minFloors: 12, minFront: 14, minDepth: 16 }, // 5th Ave & W 36th: pre-war office tower, the suite on 11
   'interior.station_house_desk': { width: 12, prefer: 'lowrise', minFloors: 3, minDepth: 18 }, // 1900s precinct house: 3-5 floors
@@ -32,6 +43,12 @@ export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_pr
   'interior.varelas_office': { width: 12, prefer: 'any', minFloors: 6, minFront: 12, minDepth: 18, uses: [5, 6] }, // furrier's loft, W 30th
   'interior.herald_sq_station': { width: 10, prefer: 'any', minFloors: 1, minFront: 10 },  // street entrance in the corner building; station below grade (engine request 12)
   'interior.arden_lobby': { width: 9, prefer: 'any', minFloors: 5, minFront: 9 },          // Hotel Arden, 8th & W 39th NE corner, door on 39th
+  'interior.penn_station_concourse': { width: 12, prefer: 'any', minFloors: 1, minFront: 12, building: 1137, face: '8th Ave' },   // the Garden (1968), east side of 8th Ave between W 31st and W 33rd   // 8th Ave doors of the 1968 station under the Garden; concourse below grade
+  'interior.pennsylvania_ballroom': { width: 24, prefer: 'any', minFloors: 15, minFront: 24 },   // Hotel Pennsylvanian, 401 7th Ave (1919): lobby and the Café Rouge ballroom
+  'interior.fifth_ave_tower': { width: 9, prefer: 'tallest_prewar', minFloors: 12, minFront: 9 },   // side.stuck_elevator: lobby, stair tower, roof machine room
+  'interior.bank_branch': { width: 16, prefer: 'any', minFloors: 3, minFront: 16 },   // Ashgrove Trust, 34th St branch (M16 margin_call)
+  'interior.carmen_apartment': { width: 10, prefer: 'any', minFloors: 8, minYear: 1955, building: 2445, face: 'W 26th St' },   // a 1962 Penn South-era slab on W 26th St (the 8th Ave corner buildings' plans squeeze the flat)
+  'interior.pigeon_roof': { width: 8, prefer: 'lowrise', minFloors: 5, maxFloors: 7, minFront: 8 },   // the Commodore's walk-up roof, W 29th St & 7th Ave
   'interior.pennington_er': { width: 14, prefer: 'any', minFloors: 3, uses: [4, 5, 6, 8], minFront: 12, minDepth: 15 },       // Pennington General ER (local entry until narrative lists it)
 };
 // content heroes (side interiors): placement from their widths

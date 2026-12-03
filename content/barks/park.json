@@ -64,6 +64,86 @@
       "text": "Pigeons know me. Pigeons are good people."
     },
     {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Evening. Bench is taken. All the benches are taken. By me, mostly."
+    },
+    {
+      "context": "greet",
+      "emotion": "low",
+      "text": "Spare a quarter? No? A dime? A spare word, then?"
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Nice night. The library lions are watching. They don't miss much."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Whoa! Some of us are sleeping here!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Running through the park at night? Brave. Or dumb. Mostly dumb."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Go on, scare the pigeons. They had it coming."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "You kicked my book! I was on the good part!"
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "Ow! I live here, you know. This is my living room."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Park at night. Everybody's somebody you shouldn't ask about."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Stars? In Manhattan? That's a streetlight, friend."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Two more hours till the sprinklers. Then I move benches."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Shade moved. I didn't. Now I'm a raisin."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Fountain's dry. Pigeons are filing a complaint."
+    },
+    {
+      "context": "heat",
+      "emotion": "low",
+      "text": "Library's air-conditioned. Library closes at six. Then it's me and the heat."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain. The newspapers I sleep under are getting a second edition."
+    },
+    {
+      "context": "rain",
+      "emotion": "tired",
+      "text": "Under the library arch. Me and six strangers and one opinion: rain stinks."
+    },
+    {
       "context": "greet_known",
       "emotion": "easy",
       "text": "Hey, friend. You again. Bench is free, the pigeons aren't."

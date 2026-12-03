@@ -16,7 +16,8 @@ interface P { s: THREE.Sprite; m: THREE.SpriteNodeMaterial; v: THREE.Vector3; ag
 
 /**
  * Small sprite emitter living in world space (so trails stay behind a moving car).
- * kind 'smoke' fades grey->dark depending on `darkness`; 'fire' is additive orange.
+ * kind 'smoke' fades grey->dark depending on `darkness`; 'fire' is additive orange; 'spark' is
+ * a shower of short-lived white-orange streaks that fall (a hub or a sill dragging on the road).
  */
 export class Emitter {
   readonly group = new THREE.Group();
@@ -24,12 +25,12 @@ export class Emitter {
   private acc = 0;
   darkness = 0;
 
-  constructor(parent: THREE.Object3D, readonly kind: 'smoke' | 'fire', max = 28) {
+  constructor(parent: THREE.Object3D, readonly kind: 'smoke' | 'fire' | 'spark', max = 28) {
     this.group.name = `vehicle-${kind}`;
     parent.add(this.group);
     for (let i = 0; i < max; i++) {
-      const m = new THREE.SpriteNodeMaterial({ map: puff(), transparent: true, depthWrite: false, blending: kind === 'fire' ? THREE.AdditiveBlending : THREE.NormalBlending, fog: true });
-      m.color = new THREE.Color(kind === 'fire' ? 0xff7a1e : 0xdddddd);
+      const m = new THREE.SpriteNodeMaterial({ map: puff(), transparent: true, depthWrite: false, blending: kind !== 'smoke' ? THREE.AdditiveBlending : THREE.NormalBlending, fog: true });
+      m.color = new THREE.Color(kind === 'fire' ? 0xff7a1e : kind === 'spark' ? 0xffd28a : 0xdddddd);
       const s = new THREE.Sprite(m);
       s.visible = false;
       this.group.add(s);
@@ -52,6 +53,13 @@ export class Emitter {
         p.life = this.kind === 'fire' ? 0.5 + Math.random() * 0.4 : 2.2 + Math.random() * 1.5;
         p.size = this.kind === 'fire' ? 0.6 + Math.random() * 0.5 : 0.3 + Math.random() * 0.25;
         p.grow = this.kind === 'fire' ? -0.4 : 0.55;
+        if (this.kind === 'spark') {
+          // thrown back and up off the road, fast, tiny, gone in a fraction of a second
+          p.v.set((Math.random() - 0.5) * 3, 0.8 + Math.random() * 2.2, (Math.random() - 0.5) * 3);
+          if (vel) p.v.addScaledVector(vel, -0.35);
+          p.life = 0.18 + Math.random() * 0.3; p.size = 0.035 + Math.random() * 0.04; p.grow = -0.05;
+          p.m.color.setHSL(0.09 + Math.random() * 0.05, 1, 0.65 + Math.random() * 0.25);
+        }
         if (this.kind === 'smoke') {
           const d = this.darkness;
           const c = THREE.MathUtils.lerp(0.85, 0.12, d) * (0.85 + Math.random() * 0.15);
@@ -65,10 +73,10 @@ export class Emitter {
       const t = p.age / p.life;
       if (t >= 1) { p.s.visible = false; continue; }
       p.s.position.addScaledVector(p.v, dt);
-      p.v.multiplyScalar(1 - dt * 0.6);
+      if (this.kind === 'spark') p.v.y -= 9.81 * dt; else p.v.multiplyScalar(1 - dt * 0.6);
       const sz = Math.max(0.05, p.size + p.grow * p.age);
       p.s.scale.setScalar(sz);
-      p.m.opacity = (this.kind === 'fire' ? 0.9 : 0.4) * Math.sin(Math.PI * Math.min(1, t * 1.2)) * (this.kind === 'fire' ? 1 : 1 - t * 0.5);
+      p.m.opacity = (this.kind === 'spark' ? 1 : this.kind === 'fire' ? 0.9 : 0.4) * Math.sin(Math.PI * Math.min(1, t * 1.2)) * (this.kind === 'fire' ? 1 : 1 - t * 0.5);
     }
   }
 

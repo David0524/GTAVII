@@ -9,7 +9,7 @@ import { DEFAULT_CONTENT, WEAPONS } from './defaults';
 import type { GunTier } from '../items/guns';
 
 type Json = Record<string, any>;
-export interface NarrativeFiles { ammo?: Json; consumables?: Json; keys?: Json; evidence?: Json; weapons?: Json; shops?: Json; precincts?: Json;
+export interface NarrativeFiles { ammo?: Json; consumables?: Json; keys?: Json; evidence?: Json; /** content/items/quest.json: quest items (sugar, extinguisher, postcards...) */ quest?: Json; weapons?: Json; shops?: Json; precincts?: Json;
   /** content/luxury.json and content/brands.json: carried through as they are, the facade loads them */
   luxury?: unknown; brands?: unknown }
 
@@ -77,6 +77,8 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
   for (const c of f.consumables?.items ?? []) add({ id: c.id, name: c.name, kind: 'consumable', price: cents(c.price), stack: 10, sellable: false, ...effect(c.effect) });
   for (const k of f.keys?.items ?? []) add({ id: k.id, name: k.name, kind: 'key', price: 0, stack: 1, sellable: false });
   for (const e of f.evidence?.items ?? []) add({ id: e.id, name: e.name, kind: e.id.startsWith('item.photo') || e.id.startsWith('item.print') ? 'photo' : 'evidence', price: 0, stack: 20, sellable: false });
+  // quest items (narrative content/items/quest.json): carried, not sold; pick-ups and deliveries hand them over
+  for (const q of (f.quest?.items ?? []) as { id: string; name?: string }[]) if (q?.id) add({ id: q.id, name: q.name ?? q.id, kind: 'misc', price: 0, stack: 20, sellable: false } as never);
   for (const w of f.weapons?.weapons ?? []) {
     const arch = ARCHETYPE[w.class];
     if (!arch) { warn(`weapon ${w.id}: unknown class "${w.class}"`); continue; }
@@ -84,7 +86,7 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
     const wid = w.id.replace(/^item\./, 'weapon.');
     const melee = b.class === 'melee';
     const ammo = melee ? undefined : CALIBRE.find(([re]) => re.test(w.id) || re.test(w.name))?.[1];
-    if (!melee && !ammo) { warn(`weapon ${w.id}: no calibre`); continue; }
+    if (!melee && !ammo) { warn(`weapon ${w.id}: no caliber`); continue; }
     if (ammo && !items.some((i) => i.id === ammo)) add({ id: ammo, name: `${ammo.replace('item.ammo_', '')} rounds (box)`, kind: 'ammo', ammo, rounds: ROUNDS[ammo] ?? 50, price: 600, stack: 999, sellable: true, illicit: true });
     weapons.push({ ...b, id: wid, name: w.name, damage: Math.round(b.damage * (arch.dmg ?? 1)), magazine: melee ? undefined : arch.mag ?? b.magazine, ammo, bulk: arch.bulk, ...(melee && w.id.includes('razor') ? { melee: { ...b.melee!, bleed: 2.2 } } : {}) });
     const handgun = !melee && b.class === 'handgun';

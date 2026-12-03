@@ -180,12 +180,12 @@
     {
       "id": "brand.delacorte",
       "real": "(luxury division: original)",
-      "name": "Delacorte",
+      "name": "Valmonde",
       "category": "carmaker",
       "similarity": null,
       "joke": "",
       "art": "Vehicles chat registry.",
-      "status": "original",
+      "status": "original, renamed (was Delacorte, shared with a live publisher; brand pass 3 Dec; web check found no live Valmonde carmaker)",
       "ids": []
     },
     {
@@ -1255,7 +1255,7 @@
     {
       "id": "brand.mercer",
       "real": "(original)",
-      "name": "Mercer",
+      "name": "Halvorsen",
       "category": "gun maker",
       "similarity": null,
       "joke": "",
@@ -1318,5 +1318,77 @@
       ]
     }
   ],
-  "flagged": []
+  "flagged": [],
+  "trademarkCheck": {
+    "note": "Pre-ship trademark list (NAMING.md section 3). All parodies, plus originals renamed for clashing with a real mark. Re-check each individually (and USPTO) before ship.",
+    "parodies": [
+      "Mercy's",
+      "Pan Amity World Airways",
+      "Chrysalis",
+      "Megapolitan Life",
+      "New Yawk Life",
+      "Amalgamated Chemical",
+      "Checkmate Cab",
+      "Confused Edison",
+      "Komodo Color",
+      "Western Reunion",
+      "The Daily Ticker",
+      "Harlan-Davies Motor Co.",
+      "Trumpet Motorcycles",
+      "Swindle Cycle Co.",
+      "Interstellar Harvester",
+      "Cola-Coma",
+      "Pep-Up Cola",
+      "Marlbrawl",
+      "Ghoul Menthols",
+      "Shuffler Beer",
+      "Rhinegilt Extra Dry",
+      "Nadine's Infamous",
+      "Hoarder & Hart Automat",
+      "Chock Full o' Nerves",
+      "The Manhattan Tomes",
+      "Gambles",
+      "Choose Manhattan Bank",
+      "Moribund Oil",
+      "Ex-Oh Gas"
+    ],
+    "renamed3Dec": [
+      {
+        "id": "brand.met_lifeline",
+        "was": "Metropolitan Lifeline",
+        "now": "Megapolitan Life",
+        "why": "real name verbatim + suffix"
+      },
+      {
+        "id": "brand.ny_lifelong",
+        "was": "New York Lifelong",
+        "now": "New Yawk Life",
+        "why": "real name verbatim + suffix"
+      },
+      {
+        "id": "brand.shafter",
+        "was": "Shafter Beer",
+        "now": "Shuffler Beer",
+        "why": "sound-alike of Schaefer"
+      },
+      {
+        "id": "brand.ny_tomes",
+        "was": "The New York Tomes",
+        "now": "The Manhattan Tomes",
+        "why": "one-letter swap"
+      },
+      {
+        "id": "brand.delacorte",
+        "was": "Delacorte",
+        "now": "Valmonde",
+        "why": "original that shared a live publisher's name (Delacorte Press)"
+      },
+      {
+        "id": "item.mercer_38_pocketbook (maker)",
+        "was": "Mercer",
+        "now": "Halvorsen",
+        "why": "original that shared a defunct real carmaker's name; web check found no live Halvorsen Arms"
+      }
+    ]
+  }
 }

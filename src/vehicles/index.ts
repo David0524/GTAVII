@@ -45,6 +45,12 @@ export { setHandlingPreset, handlingPreset, setClassScale, classScales, HANDLING
 export { MODS, MOD_BY_ID, modsFor, withMod, moddedVariant, type ModDef, type ModSlot } from './mods';
 export { colourName } from './Vehicle';
 export { createStaticCar, type StaticCarOptions } from './staticCar';
+export { Horse, DUCHESS, preloadHorseTextures, type HorseOptions } from './horse/Horse';
+export { HorseViews, type HorseViewLike, type HorseViewsOptions } from './horse/HorseViews';
+export { coatFor, type Coat, type CoatId } from './horse/coat';
+export type { HorseState, GaitInput } from './horse/gait';
+export type { TackKind } from './horse/tack';
+export type { HorseBuild } from './horse/rig';
 export { setHeroDensity } from './assets';
 export { textureTier, preloadCompressedTextures, compressedTexturesInUse } from './gen/materials';
 export { StreetProps, type StreetPropKind, type StreetPropOptions } from './props/streetProps';
@@ -79,6 +85,8 @@ export interface VehicleFactory {
     setInstances(list: readonly TrafficInstance[], camera?: THREE.Vector3, lit?: { litHead: Set<string>; litRear: Set<string> }): void;
     /** Real-light requests for nearby traffic (feed to updateCarLights' extra list). */
     lightCandidates(list: readonly TrafficInstance[], camera: THREE.Vector3, radius?: number): LightCandidate[];
+    /** Drop instances by sim view id at once (no dither-out): TrafficHandoff calls this on promote. */
+    cut(ids: Iterable<number | string>): void;
     object: THREE.Object3D; dispose(): void; lastMs: number;
   };
   /** Registry: every VehicleClass resolves to >= 1 model; the variant seeds model choice, paint, dirt, dents. */
@@ -135,3 +143,4 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
     },
   };
 }
+export { TrafficHandoff, parseTrafficId, type DemotedVehicle, type HandoffOptions } from './handoff';

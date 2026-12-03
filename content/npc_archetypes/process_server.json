@@ -21,5 +21,6 @@
   },
   "barks": null,
   "scripted": true,
-  "note": "Small stranger (narrative/tools/build_strangers.py)."
+  "note": "Small stranger (narrative/tools/build_strangers.py).",
+  "pronouns": "she"
 }

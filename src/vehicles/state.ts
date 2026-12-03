@@ -77,7 +77,7 @@ export function conditionGrade(c: Condition, damage = 0): Grade {
 export type Upgrade = 'radialTyres' | 'hdSuspension' | 'fourBarrel' | 'policeEngine'
   | 'rebuiltV8' | 'policeBrakes' | 'tintedGlass' | 'hiddenCompartment' | 'cbRadio' | 'vinylRoof' | 'magWheels' | 'whitewallSwap' | 'plateSwap';
 export const UPGRADES: Record<Upgrade, { label: string; note: string }> = {
-  radialTyres: { label: 'Steel-belted radial tyres', note: 'more grip, sharper turn-in, far better in rain' },
+  radialTyres: { label: 'Steel-belted radial tires', note: 'more grip, sharper turn-in, far better in rain' },
   hdSuspension: { label: 'Heavy-duty suspension', note: 'stiffer springs, firmer shocks, thicker sway bar' },
   fourBarrel: { label: 'Four-barrel carburettor', note: 'more power, thirstier' },
   policeEngine: { label: 'Police-package engine', note: 'big power, higher redline, HD cooling (from a fence)' },

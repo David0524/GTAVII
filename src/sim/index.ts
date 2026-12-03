@@ -15,7 +15,7 @@ import { JuncFlag, LinkKind, type LaneGraph, readLaneGraph } from './laneFormat'
 import { AgentGrid, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
-import { cullPedsBehindView, separatePeds, despawnPed, dodgeActors, gunfire, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
+import { walkDirections, cullPedsBehindView, separatePeds, despawnPed, dodgeActors, gunfire, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
 import { newStats, type Actor, type Ped, type PedGoal, type SimCore, type Stats, type Vehicle } from './state';
 export type { PedGoal } from './state';
 import { Wildlife, type WildlifeView } from './wildlife';
@@ -26,6 +26,7 @@ import { Doors, type DoorRec, type DoorRate } from './doors';
 import { Vendors, type VendorView } from './vendors';
 import { Memory, MEM_KINDS, type MemKind } from './memory';
 import { Incidents } from './incidents';
+import { Horses } from './horse';
 import { Scenarios, type ScenarioView } from './scenarios';
 import { ParkedCars, type ParkedCar } from './parked';
 export type { DoorRec, DoorRate } from './doors';
@@ -77,7 +78,10 @@ export class Simulation {
   readonly vehicles: readonly TrafficVehicleView[] = [];
   readonly peds: readonly PedView[] = [];
   /** Pigeons and rats near the focus (one view per animal; instance them). */
-  get wildlife(): readonly WildlifeView[] { return this.wild?.views ?? []; }
+  get wildlife(): readonly WildlifeView[] {
+    if (!this.horses?.list.length) return this.wild?.views ?? [];
+    const out = (this.wild?.views ?? []).slice(); this.horses.views(out); return out;
+  }
   private wild!: Wildlife;
   /** Wall-clock ms spent in the last update() call, and how many fixed steps it ran. */
   lastUpdateMs = 0;
@@ -158,7 +162,10 @@ export class Simulation {
     core.parking = this.parking;
     this.memory = new Memory(core, (x, z) => this.blockAt(x, z));
     this.incidents = new Incidents(core);
+    this.horses = new Horses(core);
+    this.on('honk', (e: any) => this.horses.onHonk(e.x, e.z));
     this.scenarios = new Scenarios(core, (x, z, r) => this.parking.hydrantsNear(x, z, r));
+    this.memory.tempF = () => this.scenarios.tempF;
     core.hornHook = (v, reason) => this.incidents.onHonk(v, reason);
     this.on('pedBumped', (e: any) => { if (e.byPlayer) this.memory.remember(e.kind === 'knockdown' ? 'knockdown' : 'bumped', e.x, e.z, { pedId: e.id }); });
     // hydrants are sidewalk obstacles too (the same positions the kerb rules use)
@@ -212,6 +219,7 @@ export class Simulation {
     // expire events
     if (S.blocks.length) S.blocks = S.blocks.filter((b) => b.until > S.t);
     for (const [r, until] of S.closedRoads) if (until <= S.t) S.closedRoads.delete(r);
+    if (this.horses.list.length || S.actors.some((a) => a.id.startsWith('horse'))) S.actors = S.actors.filter((a) => !a.id.startsWith('horse')).concat(this.horses.actors()); // loose horses ride along as actors
     rebuildOcc(S);
     S.pGrid.clear();
     for (let i = 0; i < S.peds.length; i++) S.pGrid.add(S.peds[i].x, S.peds[i].z, i);
@@ -225,6 +233,7 @@ export class Simulation {
     separatePeds(S, this.sepParity ^= 1);
     vehicleContacts(S, this.contactCd);
     this.wild.step(h);
+    this.horses.step(h);
     this.parking.step(h);
     this.subway.step(h);
     this.doors.step(h);
@@ -365,6 +374,17 @@ export class Simulation {
   get scenarioStats() { return { ...this.scenarios.started }; }
   /** Air temperature (F) from gameplay/weather: open hydrants on hot afternoons (>= 85 F), more stoop sitting when warm. */
   setTemperature(f: number) { this.scenarios.tempF = f; }
+  // ---------------------------------------------------------------- loose horses (horse.ts)
+  private horses!: Horses;
+  /** A loose horse on the street (side quest "The Runaway from the Garden", a bolted carriage horse). Returns its id. */
+  spawnHorse(x: number, z: number, variant = 0): number { return this.horses.spawn(x, z, variant); }
+  /** Sugar lure held out at (x, z) (null = put away): a calm horse within 18 m walks over and eats. */
+  horseLure(id: number, at: { x: number; z: number } | null): boolean { return this.horses.lure(id, at); }
+  /** Caught: it follows that actor (e.g. 'player') at a walk; null lets go. */
+  horseLead(id: number, actorId: string | null): boolean { return this.horses.lead(id, actorId); }
+  removeHorse(id: number) { this.horses.remove(id); }
+  /** Loose horses: position, state and calm (0..1). */
+  get horseStates() { return this.horses.list.map((h) => ({ id: h.id, x: h.x, z: h.z, state: h.state, calm: +h.calm.toFixed(2) })); }
   // ---------------------------------------------------------------- traffic incidents (incidents.ts)
   private incidents!: Incidents;
   /** Fender-benders in progress (cars, drivers, where, until). */
@@ -571,13 +591,13 @@ export class Simulation {
     if (event.type === 'gunfire') {
       const loud = event.loudness ?? event.radius ?? 120;
       gunfire(S, event.x, event.z, loud);
-      this.wild.alarm(event.x, event.z, loud * 0.8);
-      for (const v of S.vehicles) if (Math.hypot(v.x - event.x, v.z - event.z) < loud * 0.5) honk(S, v, 'gunfire', 1);
+      this.wild.alarm(event.x, event.z, loud * 0.8); this.horses.alarm(event.x, event.z, loud * 0.8);
+      for (const v of S.vehicles.filter((w) => Math.hypot(w.x - event.x, w.z - event.z) < loud * 0.5).sort((a, b) => Math.hypot(a.x - event.x, a.z - event.z) - Math.hypot(b.x - event.x, b.z - event.z)).slice(0, 3)) honk(S, v, 'gunfire', 1); // the nearest few lean on the horn, not every car in earshot
     } else if (event.type === 'threat') {
       const r = event.radius ?? 25;
       threaten(S, event.x, event.z, r);
-      this.wild.alarm(event.x, event.z, r * 2);
-      for (const v of S.vehicles) if (Math.hypot(v.x - event.x, v.z - event.z) < r * 1.5) honk(S, v, 'threat', 1);
+      this.wild.alarm(event.x, event.z, r * 2); this.horses.alarm(event.x, event.z, r * 2);
+      for (const v of S.vehicles.filter((w) => Math.hypot(w.x - event.x, w.z - event.z) < r * 1.5).sort((a, b) => Math.hypot(a.x - event.x, a.z - event.z) - Math.hypot(b.x - event.x, b.z - event.z)).slice(0, 2)) honk(S, v, 'threat', 1);
     } else if (event.type === 'blockLane') {
       const r = event.radius ?? 6;
       let best = -1, bs = 0, bd = r;
@@ -632,6 +652,15 @@ export class Simulation {
     }
     peds.sort((a, b) => a.distance - b.distance); vehicles.sort((a, b) => a.distance - b.distance);
     return { peds, vehicles };
+  }
+  /**
+   * "Which Way's Up?": the player gives directions and this person walks them exactly (right or wrong), e.g.
+   * [{turn:'straight', blocks:2}, {turn:'left', blocks:1}] from where they stand. Returns the route's end point
+   * (or null); `directionsDone {id, x, z, steps, walked}` when they get there (walked < steps: a dead end cut it short).
+   */
+  walkDirections(pedId: number, steps: { turn: 'left' | 'right' | 'straight'; blocks: number }[]) {
+    const p = this.core.pedById.get(pedId); if (!p || !p.alive) return null;
+    return walkDirections(this.core, p, steps);
   }
   /** Give one pedestrian a scripted goal (goto / follow / escort / flee / flagDownCar); null clears it. Peds with goals don't despawn. */
   setGoal(pedId: number, goal: PedGoal | { act: string; x?: number; z?: number; duration?: number } | null): boolean {

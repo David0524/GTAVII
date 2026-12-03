@@ -51,7 +51,7 @@ export const ITEMS: ItemDef[] = [
   I({ id: 'item.blue_plate', name: 'Blue-plate special', kind: 'consumable', price: 185, stack: 1, sellable: false, heal: 40, stopsBleeding: true, note: 'Eaten at the counter: a diner stops bleeding (you get cleaned up in the washroom).' }),
   I({ id: 'item.beer', name: 'Beer', kind: 'consumable', price: 50, stack: 6, sellable: false, note: 'drink: modest, short sway' }),
   I({ id: 'item.whiskey', name: 'Shot of rye', kind: 'consumable', price: 100, stack: 3, sellable: false, note: 'drink' }),
-  I({ id: 'item.vest', name: 'Police-issue vest', kind: 'armor', armor: 60, price: 15000, stack: 1, sellable: true, illicit: true, note: 'Rare. Soft body armour was only reaching patrol in the mid-70s.' }),
+  I({ id: 'item.vest', name: 'Police-issue vest', kind: 'armor', armor: 60, price: 15000, stack: 1, sellable: true, illicit: true, note: 'Rare. Soft body armor was only reaching patrol in the mid-70s.' }),
   I({ id: 'item.newspaper', name: 'Evening paper', kind: 'misc', price: 20, stack: 1, sellable: false }),
   I({ id: 'item.street_map', name: 'Folding street map', kind: 'misc', price: 75, stack: 1, sellable: false }),
   I({ id: 'item.dime', name: 'Dimes (roll)', kind: 'misc', price: 500, stack: 5, sellable: false, note: '50 dimes for the payphone.' }),
@@ -60,6 +60,7 @@ export const ITEMS: ItemDef[] = [
   I({ id: 'item.key_corwin', name: 'Corwin pass key', kind: 'key', price: 0, stack: 1, sellable: false }),
   I({ id: 'item.molotov', name: 'Firebomb', kind: 'misc', price: 300, stack: 3, sellable: false, illicit: true, note: 'Fence only. An item, never a recipe (content rule 6).' }),
   I({ id: 'item.photo_evidence', name: 'Instant photo: a cop with his hand out', kind: 'photo', price: 0, stack: 20, sellable: false }),
+  I({ id: 'item.handbag', name: 'Handbag', kind: 'misc', price: 600, stack: 1, sellable: false, note: 'Hides one small gun; drawn straight from the bag.' }),
   I({ id: 'item.bag', name: 'Gym bag', kind: 'misc', price: 450, stack: 1, sellable: true, note: 'Hides one long gun; you must take it out to use it.' }),
   I({ id: 'item.ledger_page', name: 'Ledger page', kind: 'evidence', price: 0, stack: 20, sellable: false }),
   // street vendors and peddlers (STREET_VENDORS.md; invented goods, 1974 prices)
@@ -143,7 +144,7 @@ export const LEADS: LeadProfile[] = [
     aim: { revolver: 0.7, pistol: 0.7, long: 1.0, auto: 1.15, default: 0.85 }, recoilControl: 0.75, reloadSpeed: 0.7,
     melee: { damage: 1.0, speed: 1.0, parryWindow: 0.16, dodgeIframes: 0.22 }, sprint: 1.0, evasion: 0.24, bribeSkill: 0.15, hiresMuscle: false, regenCeiling: 0.6,
     skills: { stamina: 50, strength: 60, shooting: 80, driving: 60, stealth: 40, lockwork: 70 }, crowdCover: 0.4, perception: 0.55, abilities: ['old_beat', 'keys'],
-    startMoney: 4000, startItems: [{ id: 'item.service', qty: 1 }, { id: 'item.ammo_38', qty: 24 }, { id: 'item.bandage', qty: 2 }, { id: 'item.key_corwin', qty: 1 }],
+    startMoney: 4000, startItems: [{ id: 'item.bandage', qty: 2 }, { id: 'item.key_corwin', qty: 1 }], // no gun at new game (narrative canon: Mayhew hands back his old service revolver in M7; act 1 he has the nightstick in the footlocker at home)
     startOutfits: ['outfit.teddy_desk', 'outfit.teddy_jacket'], home: 'loc.corwin_hotel', homeAt: [-200, -680],
   },
   {
@@ -151,7 +152,7 @@ export const LEADS: LeadProfile[] = [
     aim: { revolver: 1.15, pistol: 1.15, long: 1.6, auto: 1.3, default: 1.15 }, recoilControl: 1.05, reloadSpeed: 0.95,
     melee: { damage: 1.15, speed: 1.3, parryWindow: 0.22, dodgeIframes: 0.32 }, sprint: 1.12, evasion: 0.42, bribeSkill: 0.05, hiresMuscle: false, regenCeiling: 0.6,
     skills: { stamina: 80, strength: 55, shooting: 50, driving: 30, stealth: 85, lockwork: 40 }, crowdCover: 0.9, perception: 0.9, abilities: ['evidence', 'disappear'],
-    startMoney: 2500, startItems: [{ id: 'item.knife', qty: 1 }, { id: 'item.film_pack', qty: 1 }, { id: 'item.bandage', qty: 1 }],
+    startMoney: 2500, startItems: [{ id: 'item.knife', qty: 1 }, { id: 'item.snub', qty: 1 }, { id: 'item.ammo_38', qty: 10 }, { id: 'item.handbag', qty: 1 }, { id: 'item.film_pack', qty: 1 }, { id: 'item.bandage', qty: 1 }], // narrative canon: razor + the Halvorsen .38 Pocketbook in her handbag from M6 (M27 hands it to her as the player weapon)
     startOutfits: ['outfit.delphine_strip', 'outfit.delphine_day'], home: 'loc.arden_hotel', homeAt: [-860, -1180],
   },
   {
@@ -159,7 +160,7 @@ export const LEADS: LeadProfile[] = [
     aim: { revolver: 1.45, pistol: 1.45, long: 1.3, auto: 1.6, default: 1.45 }, recoilControl: 1.4, reloadSpeed: 1.35,
     melee: { damage: 1.1, speed: 0.8, parryWindow: 0.12, dodgeIframes: 0.16 }, sprint: 0.88, evasion: 0.06, bribeSkill: 0.3, hiresMuscle: true, regenCeiling: 0.5,
     skills: { stamina: 30, strength: 50, shooting: 30, driving: 80, stealth: 20, lockwork: 20 }, crowdCover: 0.2, perception: 0.4, abilities: ['payroll', 'muscle'],
-    startMoney: 30000, startItems: [{ id: 'item.snub', qty: 1 }, { id: 'item.ammo_38', qty: 15 }],
+    startMoney: 30000, startItems: [], // narrative canon: Nick never fights; he hires muscle
     startOutfits: ['outfit.nick_suit', 'outfit.nick_weekend'], home: 'loc.varelas_loft', homeAt: [-470, -600],
   },
 ];

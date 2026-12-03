@@ -267,3 +267,42 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
   - **Shop greetings:** when the player enters a shop, use speaker `<shop id>.keeper` (for example `shop.royal_cafeteria.keeper`) and the shop's `greeting`.
 - **Why:** these lines are rendered (dusk_on_broadway's six witness lines, the 11 greetings), but the generic bark path doesn't look renders up.
 - **Fallback:** a line without a render plays in the formant placeholder voice, with its subtitle.
+
+## From vehicles: 14. Traffic hand-off: promote a hit traffic car to physics (`TrafficHandoff`)
+- **What:** `new TrafficHandoff(world, scene, factory, { renderer: trafficRenderer })` from `src/vehicles`. When a traffic car takes a damaging hit, it spawns a full `Vehicle` with the same model, variant, paint and wear, the instance's pose and speed, and the id `traffic:<simId>`. Then it applies the hit. The driver brakes to a stop and turns the hazards on.
+- **Hits (gameplay):**
+  - `handoff.tyreShot({ vehicleId: 'traffic:<simId>', wheel, source }, sim.vehicles)` (wheel 0 FL, 1 FR, 2 RL, 3 RR).
+  - `handoff.hit('traffic:<simId>', hit, sim.vehicles)` for glass, engine, fire or any `Hit`.
+  - `handoff.contact(simId, impulse, point, sim.vehicles, source)` for collisions. Below an impulse/mass of 1.6 m/s nothing happens.
+- **Each frame (engine glue):**
+  - `renderer.setInstances(handoff.filter(sim.vehicles), cam)`, so a promoted car isn't drawn twice.
+  - `vehicle.update(dt)` for each `handoff.live` entry, with your other cars.
+  - `for (const d of handoff.update(dt, camera)) sim.resumeVehicle(d)`.
+- **Sim:** skip agents where `handoff.isPromoted(id)`, or listen to `onPromote`. A `DemotedVehicle` comes back once the car has been far (90 m), unseen and stopped for 4 s. It holds `{ simId, vclass, variant, x, y, z, yaw, speed, save, wrecked }`. Resume the agent from that pose, or park or despawn it if `wrecked`. Keep `save` if you want the damage to persist when it's promoted again (`promote(view, save)`).
+- **Player takes the car:** `handoff.keep(simId)` stops the hand-off from driving or demoting it. Once the sim has despawned the agent, `handoff.forget(simId)` hands the Vehicle over to gameplay.
+- **Cap:** at most 8 cars are promoted at once (`maxLive`). Past that, the farthest is demoted early and returned by the next `update()`.
+- **Known gap:** the proxy's cargo box doesn't carry the box-truck livery yet, so the lettering appears when a truck is promoted.
+
+## From audio: 21. Weather, lightning and hydrants
+- **What:**
+  - **Weather:** call `audio.setWeather('rain', intensity)` with an intensity from 0.2 (drizzle) to 1 (downpour). It used to be all-or-nothing.
+  - **Lightning:** flash the sky on `audio.on('lightning', { distance, delay, near })`. Audio already emits it, and the thunder arrives `delay` seconds later (distance / 343). A scripted storm can call `audio.thunder(distanceMetres)`.
+  - **Hydrants:** when the player opens or shuts one (or a script does), call `audio.hydrant(x, z, open)`.
+- **Why:**
+  - Rain level, its texture (patter to roar), the downspouts and the splashes all follow the intensity.
+  - The thunder delay is measured against distance (weather-check E).
+  - Summer side-street hydrants run on their own schedule; these calls add or stop game-driven ones.
+- **Fallback:**
+  - `setWeather('rain')` with no intensity is a downpour, as before.
+  - Without a listener for `lightning`, there's thunder with no flash.
+  - Without `hydrant` calls, only the scheduled summer hydrants run.
+
+## From audio: 22. Sound-source props: the tin bird
+- **What:** when the interiors prop marker "one tin bird still chirping (sound source)" is placed (the clothing-shop window on E 31st St, unit b379u1, the tin_birds stranger's tell), call `const stop = audio.tinBird('prop.tin_bird', windowPosition)`. When the tin_birds stranger is done and the window empties, call `stop()`.
+- **Why:** narrative wants the wind-up chirp every 3–6 s, quiet, audible within about 6 m. props-check measures this: in its band, 8 dB over the 3 a.m. street at 6 m, under it by 15 m. Audio has no prop positions of its own.
+- **Fallback:** without the call the window is silent, and the stranger still works.
+
+## From audio: 23. Forward route call-outs to audio
+- **What:** the HUD already commits `'audio:route_call', { voice, text }` (GameHud.ts). Forward it to `audio.routeCall(voice, text, passengerCastId)`. `passengerCastId` is the companion's cast id (for example `char.odessa_pruitt`, `npc.cab_fare_night_worker`), when there is one.
+- **Why:** the call is spoken in the passenger's own voice, stitched from build-time fragments, with the line as subtitle. route-check covers all 1,105 context × speaker × template × street combinations; Nick's double-slot line is included.
+- **Fallback:** without the passenger id, each context's default voice is used: a businessman fare, the cab driver, Rose for the cardiac fare. Without the forwarding, the HUD shows the turn and nobody speaks.

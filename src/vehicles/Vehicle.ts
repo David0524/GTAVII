@@ -11,7 +11,7 @@ import { buildDecals, drawPlate, drawHornBadge } from './gen/decals';
 import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
 import { ZONES, type Zone } from './gen/morphs';
-import { SLOTS, angleWeightedNormals, pw } from './gen/builder';
+import { SLOTS, partialNormals, pw } from './gen/builder';
 import { TRUCK_CAB } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { shardsFor } from './shards';
@@ -74,6 +74,11 @@ const LOD_DIST: Record<Quality, [number, number]> = { low: [14, 70], medium: [28
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3(), _n = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 let nextId = 1;
+type DentOp = { x: number; y: number; z: number; amount: number; radius: number; seed: number; down?: boolean };
+type DentMoved = { body: number[]; hood: number[]; extra: Map<string, number[]> };
+/** Cars allowed to be mid-deformation at once, per quality (others queue). */
+const DEFORM_SLOTS: Record<Quality, number> = { low: 1, medium: 2, high: 3, ultra: 3 };
+const deforming = new Set<Vehicle>();
 function vclassOf(modelId: string): string {
   for (const [c, opts] of [...Object.entries(CLASS_MODELS), ...Object.entries(PROPOSED_CLASS_MODELS)]) if (opts.some(([id]) => id === modelId)) return c;
   return 'sedan';
@@ -171,7 +176,7 @@ export class Vehicle implements Lightable {
   private plateTex: THREE.CanvasTexture | null = null;
   private holes: THREE.InstancedMesh;
   private holeN = 0;
-  private smoke: Emitter; private fire: Emitter; private fireLight: THREE.PointLight | null = null;
+  private smoke: Emitter; private fire: Emitter; private sparks: Emitter; private fireLight: THREE.PointLight | null = null;
   private burnT = 0; private fireHeat = 0;
   private episode = { dv: 0, applied: 0, quiet: 1, emitted: false, carReported: false };
   private contact = { impulse: 0, point: new THREE.Vector3(), normal: new THREE.Vector3(), other: null as RAPIER.Collider | null, veh: { impulse: 0, other: null as RAPIER.Collider | null, point: new THREE.Vector3(), normal: new THREE.Vector3() } };
@@ -194,7 +199,8 @@ export class Vehicle implements Lightable {
   private candHead = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
   private candRear = { pos: new THREE.Vector3(), brake: false };
   // ---- local dents (copy-on-write clone of the shared body geometry)
-  private dentGeo: { body: THREE.BufferGeometry; hood: THREE.BufferGeometry | null } | null = null;
+  /** Dented copies: body, hood, and the doors and deck lid (all authored in body space). */
+  private dentGeo: { body: THREE.BufferGeometry; hood: THREE.BufferGeometry | null; extra: Map<string, THREE.BufferGeometry> } | null = null;
   private dentCooldown = 0;
   private pendingDent: { p: THREE.Vector3; amount: number } | null = null;
 
@@ -412,6 +418,7 @@ export class Vehicle implements Lightable {
     // ---- effects in world space
     this.smoke = new Emitter(scene, 'smoke', 30);
     this.fire = new Emitter(scene, 'fire', 24);
+    this.sparks = new Emitter(scene, 'spark', 40);
     scene.add(this.object);
 
     // ---- restore / initial engine state
@@ -882,15 +889,9 @@ export class Vehicle implements Lightable {
     this.engine.coolant = 1;
     this.mats.u.burnt.value = 0; this.mats.u.cracked.value = 0;
     this.holes.count = 0; this.holeN = 0;
-    if (this.dentGeo) {
-      this.dentGeo.body.dispose(); this.dentGeo.hood?.dispose();
-      const base = this.baseGeo();
-      this.bodyMesh.geometry = base.body;
-      const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
-      if (hm && base.hood) hm.geometry = base.hood;
-      this.dentGeo = null;
-    }
+    this.dropDentGeo(true);
     this.dentLog.length = 0;
+    this.dentJobs.length = 0; deforming.delete(this);
     this.roofCrushed = 0;
     this.smoke.clear(); this.fire.clear();
     this.pendingDent = null;
@@ -983,6 +984,16 @@ export class Vehicle implements Lightable {
       else if (this.quality !== 'low' && d.amount > 0.004) { this.dent(d.p, Math.min(0.2, d.amount), 0.45 + Math.min(0.45, d.amount * 3)); this.dentCooldown = 0.08; }
     }
 
+    this.pumpDents();
+    // a missing wheel's hub drags on the road: a spark shower while the car moves
+    {
+      let hub: THREE.Vector3 | null = null;
+      const sp = Math.abs(ph.speed);
+      for (const w of ph.wheels) if (w.missing && sp > 1.5) { this.object.updateMatrixWorld(); const p = this.object.localToWorld(_v.set(w.hp.x, w.r * 0.45, w.hp.z)); if (p.y - this.groundY < 0.3) { hub = p.setY(this.groundY + 0.05).clone(); break; } }
+      const lv = ph.body.linvel();
+      this.sparks.update(dt, hub, hub ? 40 + sp * 8 : 0, hub ? _v3.set(lv.x, lv.y, lv.z) : undefined);
+    }
+
     // ---------------------------------------------------- engine systems
     const inp = ph.input;
     if (this.stage === 'destroyed') { inp.throttle = 0; this.engine.running = false; }
@@ -1004,7 +1015,8 @@ export class Vehicle implements Lightable {
     ph.mods.brake = this.engine.brakeFade;
     const bentDir = Math.sign(this.zones.right - this.zones.left) || Math.sign(this.condition.alignment) || 1;
     const flatPull = this.components.tyresFlat.reduce((a, f, i) => a + (f && ph.wheels[i].front ? ph.wheels[i].side * 0.012 : 0), 0);
-    ph.mods.steerBias = this.condition.alignment * 0.012 + Math.max(0, this.zones.front - 0.3) * 0.07 * bentDir + flatPull;
+    const missingPull = ph.wheels.reduce((a, w) => a + (w.missing ? w.side * (w.front ? 0.09 : 0.04) : 0), 0);
+    ph.mods.steerBias = this.condition.alignment * 0.012 + Math.max(0, this.zones.front - 0.3) * 0.07 * bentDir + flatPull + missingPull;
     ph.mods.engineOn = this.engine.running;
     const stagePower = this.stage === 'destroyed' ? 0 : this.damage > 0.8 ? 0.55 : this.damage > 0.6 ? 0.8 : 1;
     ph.power = this.engine.power * stagePower;
@@ -1219,9 +1231,18 @@ export class Vehicle implements Lightable {
    * dents (repair() restores it).
    */
   roofCrush(local: THREE.Vector3, amount: number) {
-    const d = { x: local.x, y: local.y, z: local.z, amount, radius: 0.9, seed: this.variant.seed * 13.1 + this.dentLog.length * 7.7, down: true };
-    this.dentLog.push(d);
-    const moved = this.applyDent(d);
+    const seed = this.variant.seed * 13.1 + this.dentLog.length * 7.7;
+    this.queueDent({ x: local.x, y: local.y, z: local.z, amount, radius: 0.9, seed, down: true });
+    // the cabin folds, not just the roof skin: the A-pillar tops bow inward (both sides) and the
+    // door tops on the side that took it buckle in at the belt
+    const sp = this.asset.spec, g = sp.gh, mid = sMid(sp);
+    if (amount > 0.06) {
+      for (const sx of [-1, 1]) this.queueDent({ x: sx * g.roofHalfW, y: g.roofY - 0.12, z: g.sA1 - mid + 0.05, amount: amount * 0.55, radius: 0.42, seed: seed + sx });
+      const side = Math.sign(local.x) || 1;
+      this.queueDent({ x: side * this.asset.lod0.halfW, y: sp.beltY + 0.04, z: (g.sA0 + g.sC0) / 2 - mid, amount: amount * 0.45, radius: 0.75, seed: seed + 3 });
+      this.queueDent({ x: side * g.roofHalfW, y: g.roofY - 0.1, z: (g.sA1 + g.sC1) / 2 - mid, amount: amount * 0.5, radius: 0.55, seed: seed + 5 }); // the roof rail
+    }
+    const moved = 0;
     this.roofCrushed = Math.max(this.roofCrushed, amount);
     for (const pane of ['front', 'rear'] as const) if (this.components.glass[pane] < 1) this.setGlass(pane, 1, this.lastSource);
     if (amount > 0.12) for (const pane of ['left', 'right'] as const) if (this.components.glass[pane] < 2) this.setGlass(pane, 2, this.lastSource);
@@ -1235,8 +1256,8 @@ export class Vehicle implements Lightable {
     this.object.updateMatrixWorld();
     const lp = this.object.worldToLocal(_v.set(point.x, point.y, point.z));
     const d = { x: lp.x, y: lp.y, z: lp.z, amount, radius, seed: this.variant.seed * 13.1 + this.dentLog.length * 7.7 };
-    this.dentLog.push(d);
-    return this.applyDent(d);
+    this.queueDent(d);
+    return 0;
   }
 
   /** Base (undented) body/hood geometry for the current detail level. */
@@ -1245,7 +1266,7 @@ export class Vehicle implements Lightable {
     return { body: h ? h.body : this.asset.lod0.body, hood: h ? h.hood : this.asset.lod0.hood };
   }
 
-  private applyDent(dd: { x: number; y: number; z: number; amount: number; radius: number; seed: number; down?: boolean }) {
+  private ensureDentGeo() {
     if (!this.dentGeo) {
       const base = this.baseGeo();
       const body = base.body.clone();
@@ -1253,8 +1274,33 @@ export class Vehicle implements Lightable {
       let hood: THREE.BufferGeometry | null = null;
       const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
       if (hm && base.hood) { hood = base.hood.clone(); hm.geometry = hood; }
-      this.dentGeo = { body, hood };
+      const extra = new Map<string, THREE.BufferGeometry>();
+      for (const name of [...this.doors.map((d) => d.name), 'trunk']) {
+        const p = this.parts[name];
+        if (!p) continue;
+        const c = p.mesh.geometry.clone(); p.mesh.geometry = c; extra.set(name, c);
+      }
+      this.dentGeo = { body, hood, extra };
     }
+  }
+  /** Drop the dented copies (repair, hero swap, dispose); `restore` puts the clean meshes back. */
+  private dropDentGeo(restore: boolean) {
+    if (!this.dentGeo) return;
+    this.dentGeo.body.dispose(); this.dentGeo.hood?.dispose();
+    for (const g of this.dentGeo.extra.values()) g.dispose();
+    if (restore) {
+      const base = this.baseGeo(), g = this.hero ?? this.asset.lod0;
+      this.bodyMesh.geometry = base.body;
+      const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
+      if (hm && base.hood) hm.geometry = base.hood;
+      this.doors.forEach((d, i) => { const p = this.parts[d.name], ng = g.doors[i]?.geo; if (p && ng) p.mesh.geometry = ng; });
+      if (this.parts.trunk && g.trunkLid) this.parts.trunk.mesh.geometry = g.trunkLid.geo;
+    }
+    this.dentGeo = null;
+  }
+  /** Displace the dented copies around a dent; returns the moved vertex indices per geometry (normals untouched). */
+  private displaceDent(dd: DentOp): DentMoved {
+    this.ensureDentGeo();
     const { amount, radius, seed } = dd;
     const g = this.asset.lod0;
     // push toward the body's core (horizontal mostly: cars crumple, they don't flatten)
@@ -1276,7 +1322,7 @@ export class Vehicle implements Lightable {
       const pos = geo.getAttribute('position') as THREE.BufferAttribute;
       const r2 = radius * radius;
       const d = _v3;
-      let moved = 0;
+      const moved: number[] = [];
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
         const dx = x - dd.x, dy = y - dd.y, dz = z - dd.z;
@@ -1291,15 +1337,50 @@ export class Vehicle implements Lightable {
         else dirAt(x, y, z, d);
         const k = amount * f * f * (3 - 2 * f) * crumple * hold;
         pos.setXYZ(i, x + d.x * k, y + d.y * k, z + d.z * k);
-        moved++;
+        moved.push(i);
       }
-      if (moved) { pos.needsUpdate = true; angleWeightedNormals(geo); }
+      if (moved.length) pos.needsUpdate = true;
       return moved;
     };
-    let moved = one(this.dentGeo.body);
-    if (this.dentGeo.hood) moved += one(this.dentGeo.hood); // hood geometry is authored in body space
-    return moved;
+    const extra = new Map<string, number[]>();
+    for (const [name, geo] of this.dentGeo!.extra) { if (this.components.detached?.includes(name)) continue; const m = one(geo); if (m.length) extra.set(name, m); }
+    return { body: one(this.dentGeo!.body), hood: this.dentGeo!.hood ? one(this.dentGeo!.hood) : [], extra };
   }
+  /** Re-light the dented area: normals only around the moved vertices. */
+  private fixDentNormals(m: DentMoved) {
+    if (!this.dentGeo) return;
+    partialNormals(this.dentGeo.body, m.body);
+    if (this.dentGeo.hood) partialNormals(this.dentGeo.hood, m.hood);
+    for (const [name, mv] of m.extra) { const g = this.dentGeo.extra.get(name); if (g) partialNormals(g, mv); }
+  }
+  /** Apply a dent at once (replays: the hero swap, spawn-time dings). Collisions queue theirs (queueDent). */
+  private applyDent(dd: DentOp) {
+    const m = this.displaceDent(dd);
+    this.fixDentNormals(m);
+    return m.body.length + m.hood.length + [...m.extra.values()].reduce((a, x) => a + x.length, 0);
+  }
+  /**
+   * Collision dents are spread over frames and capped across cars (oversight: a pile-up must not
+   * deform every car in one frame): each dent is three steps (copy the mesh if needed, move the
+   * vertices, re-light around them), one step per car update, and only DEFORM_SLOTS cars at a time
+   * hold a slot; the rest wait their turn.
+   */
+  private queueDent(dd: DentOp) { this.dentLog.push(dd); this.dentJobs.push({ op: dd, stage: this.dentGeo ? 1 : 0, moved: null }); }
+  private dentJobs: { op: DentOp; stage: number; moved: DentMoved | null }[] = [];
+  private pumpDents() {
+    if (!this.dentJobs.length) { deforming.delete(this); return; }
+    if (!deforming.has(this)) { if (deforming.size >= DEFORM_SLOTS[this.quality]) return; deforming.add(this); }
+    const j = this.dentJobs[0];
+    if (j.stage === 0) { this.ensureDentGeo(); j.stage = 1; return; }
+    if (j.stage === 1) { j.moved = this.displaceDent(j.op); j.stage = 2; return; }
+    this.fixDentNormals(j.moved!);
+    this.dentJobs.shift();
+    if (!this.dentJobs.length) deforming.delete(this);
+  }
+  /** Cars mid-deformation right now (capped by DEFORM_SLOTS). */
+  static get deformingNow() { return deforming.size; }
+  /** Dents waiting to be applied (0 when the car's mesh is up to date). */
+  get pendingDents() { return this.dentJobs.length; }
 
   // ============================================================ hero detail (player + near ring)
   private hero: GeneratedModel | null = null;
@@ -1318,7 +1399,7 @@ export class Vehicle implements Lightable {
       this.hero = ready;
     } else this.hero = null;
     const g = this.hero ?? this.asset.lod0;
-    if (this.dentGeo) { this.dentGeo.body.dispose(); this.dentGeo.hood?.dispose(); this.dentGeo = null; }
+    this.dropDentGeo(false); // the new detail level's meshes go on just below
     this.bodyMesh.geometry = g.body;
     this.bodyMesh.updateMorphTargets();
     const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
@@ -1332,7 +1413,10 @@ export class Vehicle implements Lightable {
       const lvl = o.lod.levels[0].object;
       lvl.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).geometry = w.side > 0 ? g.wheelR : g.wheelL; });
     });
-    for (const d of this.dentLog) this.applyDent(d);
+    // re-apply the dents to the new mesh through the same frame-spread queue (a swap mid-pile-up must not
+    // replay every dent in one frame)
+    this.dentJobs = this.dentLog.map((op) => ({ op, stage: 0, moved: null }));
+    if (!this.dentJobs.length) deforming.delete(this);
     this.refreshDamage(true);
     return true;
   }
@@ -1559,6 +1643,51 @@ export class Vehicle implements Lightable {
       const d = this.doors.find((x) => x.side === side && !this.components.detached?.includes(x.name));
       if (d) this.detachPart(d.name as `door${number}`, { x: out.x * 2, y: 0.8, z: out.z * 2 }, source);
     }
+    // a heavy side hit at a wheel tears it off (the hub and the stub axle give)
+    // (by where the blow landed, not the zone label: a hit on a front wheel often reads as 'front')
+    this.object.updateMatrixWorld();
+    const lpw = this.object.worldToLocal(this.contact.point.clone());
+    if (sev > 0.55 && Math.abs(lpw.x) > this.asset.lod0.halfW * 0.7) {
+      const side = lpw.x > 0 ? 1 : -1;
+      const lp = lpw;
+      let best = -1, bd = Infinity;
+      this.physics.wheels.forEach((w, i) => { if (w.side === side && !w.missing) { const dz = Math.abs(w.hp.z - lp.z); if (dz < bd) { bd = dz; best = i; } } });
+      if (best >= 0 && bd < 1.1) this.detachWheel(best, source);
+    }
+  }
+  /**
+   * Tear a wheel off: it rolls away as a spinning debris body, that corner of the car drops onto
+   * its hub and drags (sparks while moving), and the car pulls hard to that side. repair() refits it.
+   */
+  detachWheel(i: number, source: string | null = null): boolean {
+    const w = this.physics.wheels[i], o = this.wheelObjs[i];
+    const list = (this.components.detached ??= []);
+    if (!w || !o || w.missing) return false;
+    w.missing = true;
+    list.push(`wheel${i}`);
+    o.lod.visible = false;
+    this.object.updateMatrixWorld();
+    const wp = o.pivot.getWorldPosition(new THREE.Vector3());
+    const g = this.asset.lod0;
+    const debris = new THREE.Mesh(w.side > 0 ? g.wheelR : g.wheelL, this.mats.wheelArray);
+    debris.position.copy(wp); debris.quaternion.copy(this.object.quaternion); debris.castShadow = true;
+    this.scene.add(debris);
+    const lv = this.physics.body.linvel();
+    const out = _v4.set(w.side, 0, 0).applyQuaternion(this.object.quaternion);
+    const axle = new THREE.Vector3(1, 0, 0).applyQuaternion(this.object.quaternion);
+    const world = this.physics.world;
+    const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(wp.x, wp.y, wp.z)
+      .setRotation({ x: debris.quaternion.x, y: debris.quaternion.y, z: debris.quaternion.z, w: debris.quaternion.w })
+      .setLinvel(lv.x + out.x * 3, lv.y + 1.2, lv.z + out.z * 3)
+      .setAngvel({ x: axle.x * 18, y: axle.y * 18 + (Math.random() - 0.5) * 3, z: axle.z * 18 })
+      .setLinearDamping(0.05).setAngularDamping(0.15).setCanSleep(true));
+    // a cylinder along the axle (x): Rapier cylinders run along y, so turn it a quarter about z
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+    world.createCollider(RAPIER.ColliderDesc.cylinder(this.asset.spec.tireW / 2, w.r).setRotation({ x: q.x, y: q.y, z: q.z, w: q.w })
+      .setMass(22).setFriction(0.9).setRestitution(0.25).setCollisionGroups(groups(G.PROJECTILE, G.WORLD | G.PROP)), body);
+    this.partDebris.push({ mesh: debris, body });
+    this.emit('component', { vehicleId: this.id, kind: 'tyre', detail: `wheelOff:${i}`, source, point: wp.clone() } satisfies ComponentEvent);
+    return true;
   }
   private reattachParts() {
     for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); }
@@ -1572,6 +1701,8 @@ export class Vehicle implements Lightable {
       p.holder.rotation.set(0, 0, 0);
       if (name.startsWith('bumper')) p.holder.position.set(0, 0, 0);
     }
+    this.physics.wheels.forEach((w, i) => { if (w.missing) { w.missing = false; this.wheelObjs[i].lod.visible = true; } });
+    this.sparks.clear();
     if (this.components.detached) this.components.detached.length = 0;
     for (const d of this.doors) { d.angle = 0; d.vel = 0; d.target = 0; d.pivot.rotation.y = 0; }
     if (this.lid) { this.lid.angle = 0; this.lid.vel = 0; this.lid.target = 0; this.lid.pivot.rotation.x = 0; }
@@ -1682,6 +1813,7 @@ export class Vehicle implements Lightable {
   }
 
   dispose() {
+    deforming.delete(this);
     for (const c of this.physics.colliders) OWNER.delete(c.handle);
     this.object.removeFromParent();
     this.ground.removeFromParent();
@@ -1689,8 +1821,8 @@ export class Vehicle implements Lightable {
     for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); }
     this.shadowMesh.geometry.dispose(); this.shadowMat.dispose();
     this.headPool.geometry.dispose(); this.rearPool.geometry.dispose();
-    this.dentGeo?.body.dispose(); this.dentGeo?.hood?.dispose();
-    this.smoke.dispose(); this.fire.dispose();
+    this.dropDentGeo(false);
+    this.smoke.dispose(); this.fire.dispose(); this.sparks.dispose();
     this.decals.dispose();
     this.mats.dispose();
     this.beaconMat?.dispose();
@@ -1718,7 +1850,7 @@ function wearShape(g: { wheels: { z: number; y: number; r: number }[]; halfW: nu
 
 /** Plain colour words a witness would use (nearest of a small period palette). */
 const COLOUR_WORDS: [string, number][] = [
-  ['white', 0xeeeae0], ['black', 0x161616], ['grey', 0x7a7a74], ['silver', 0xb0b0ac], ['red', 0xa02020], ['maroon', 0x5a1a1a],
+  ['white', 0xeeeae0], ['black', 0x161616], ['gray', 0x7a7a74], ['silver', 0xb0b0ac], ['red', 0xa02020], ['maroon', 0x5a1a1a],
   ['brown', 0x5a3a22], ['tan', 0xb89a6a], ['yellow', 0xe0b030], ['gold', 0xb08a3a], ['orange', 0xd0601a], ['green', 0x2f6a3a],
   ['light green', 0x9ab088], ['dark green', 0x1f3a26], ['blue', 0x2a4a8a], ['light blue', 0x8aa8c8], ['navy', 0x1a2440], ['cream', 0xe8dcb8], ['primer red', 0x6e3a2a],
 ];

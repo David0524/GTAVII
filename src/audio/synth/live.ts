@@ -51,9 +51,10 @@ class Graph implements SourceGraph {
 }
 
 /** One-shot (or looping) buffer playback. */
-export function bufferSource(ctx: BaseAudioContext, buf: AudioBuffer, opts: { rate?: number; loop?: boolean; gain?: number } = {}) {
+export function bufferSource(ctx: BaseAudioContext, buf: AudioBuffer, opts: { rate?: number; loop?: boolean; gain?: number; lp?: number } = {}) {
   const g = new Graph(ctx); const s = ctx.createBufferSource(); s.buffer = buf; s.loop = !!opts.loop; const r = opts.rate ?? 1; s.playbackRate.value = r; g.srcs.push(s);
-  g.output.gain.value = opts.gain ?? 1; s.connect(g.output);
+  g.output.gain.value = opts.gain ?? 1;
+  if (opts.lp) s.connect(g.filter('lowpass', opts.lp, 0.6)).connect(g.output); else s.connect(g.output);
   g.pitchFn = (p) => { s.playbackRate.value = r * p; };
   return g;
 }
@@ -251,6 +252,51 @@ export function brakeSource(ctx: BaseAudioContext, noise: Noise, seed: number): 
   return h;
 }
 
+// ------------------------------------------------------------------------------------ water
+export interface FlowHandle extends SourceGraph { set(flow: number): void }
+/**
+ * A tin downspout in the rain: water falling inside a hollow pipe (its air column rings, ~300-700 Hz, and gulps as
+ * slugs of water pass) and spilling out of the shoe onto the pavement. `flow` 0..1.
+ */
+export function downspoutSource(ctx: BaseAudioContext, noise: Noise, seed: number): FlowHandle {
+  const g = new Graph(ctx); const r = new Rng(seed);
+  const n = g.loop(noise.white, 0.9 + r.next() * 0.2);
+  // Modulation multiplies (a unity gain node with the noise added to its gain), then the flow scales the result.
+  const p1 = g.filter('bandpass', 320 + r.next() * 300, 5), p2 = g.filter('bandpass', 900 + r.next() * 500, 4), pm = g.gain(1), pg = g.gain(0);
+  n.connect(p1).connect(pm); n.connect(p2).connect(pm); pm.connect(pg);
+  // Gulps: slow random amplitude (slugs of water) on the pipe.
+  const am = g.loop(noise.brown, 3 + r.next() * 2), amg = g.gain(0.9); am.connect(amg).connect(pm.gain);
+  const sp = g.loop(noise.white2, 1), shp = g.filter('highpass', 1800, 0.7), slp = g.filter('lowpass', 7000, 0.7), sm = g.gain(1), sg = g.gain(0);
+  sp.connect(shp).connect(slp).connect(sm).connect(sg);
+  const fl = g.loop(noise.brown2, 6), flg = g.gain(0.6); fl.connect(flg).connect(sm.gain);
+  pg.connect(g.output); sg.connect(g.output);
+  const h = g as unknown as FlowHandle;
+  h.set = (f) => { const t = ctx.currentTime, x = Math.max(0, Math.min(1, f)); pg.gain.setTargetAtTime(0.9 * x, t, 0.5); sg.gain.setTargetAtTime(0.35 * Math.sqrt(x), t, 0.5); };
+  return h;
+}
+/** Gutter water running along the curb and cascading through a storm-drain grate into the catch basin below. */
+export function drainSource(ctx: BaseAudioContext, noise: Noise, seed: number): FlowHandle {
+  const g = new Graph(ctx); const r = new Rng(seed);
+  const n = g.loop(noise.pink, 0.95 + r.next() * 0.1), bp = g.filter('bandpass', 1400 + r.next() * 400, 0.8), cm = g.gain(1), cg = g.gain(0);
+  n.connect(bp).connect(cm).connect(cg).connect(g.output);
+  const am = g.loop(noise.brown, 8 + r.next() * 4), amg = g.gain(0.7); am.connect(amg).connect(cm.gain); // trickle chatter
+  const low = g.loop(noise.brown2, 1), lp = g.filter('lowpass', 260, 0.8), res = g.filter('peaking', 140 + r.next() * 40, 4, 8), lg = g.gain(0); // the hollow basin
+  low.connect(lp).connect(res).connect(lg).connect(g.output);
+  const h = g as unknown as FlowHandle;
+  h.set = (f) => { const t = ctx.currentTime, x = Math.max(0, Math.min(1, f)); cg.gain.setTargetAtTime(0.6 * x, t, 0.5); lg.gain.setTargetAtTime(0.5 * x, t, 0.5); };
+  return h;
+}
+/** An opened fire hydrant: a high-pressure jet hissing and a heavy sheet of water slapping the street. */
+export function hydrantSource(ctx: BaseAudioContext, noise: Noise, seed: number): FlowHandle {
+  const g = new Graph(ctx); const r = new Rng(seed);
+  const j = g.loop(noise.white, 1), jh = g.filter('highpass', 2500, 0.7), jg = g.gain(0); j.connect(jh).connect(jg).connect(g.output);
+  const w = g.loop(noise.pink, 0.9 + r.next() * 0.2), wb = g.filter('bandpass', 700, 0.6), wm = g.gain(1), wg = g.gain(0); w.connect(wb).connect(wm).connect(wg).connect(g.output);
+  const s = g.loop(noise.brown, 10 + r.next() * 4), sgn = g.gain(0.5); s.connect(sgn).connect(wm.gain); // the sheet breaking up
+  const h = g as unknown as FlowHandle;
+  h.set = (f) => { const t = ctx.currentTime, x = Math.max(0, Math.min(1, f)); jg.gain.setTargetAtTime(0.35 * x, t, 0.3); wg.gain.setTargetAtTime(0.8 * x, t, 0.3); };
+  return h;
+}
+
 // ------------------------------------------------------------------------------------ world emitters
 export interface GratingHandle extends SourceGraph { set(rumble: number, air: number, screech: number): void }
 /** Subway ventilation grating: rumble from below, the air push ahead of a train, flange squeal. */
@@ -323,13 +369,20 @@ export function roarSource(ctx: BaseAudioContext, noise: Noise): RoarHandle {
 }
 
 /** Light summer wind through the canyons: slow gusts of filtered noise. */
-export function windSource(ctx: BaseAudioContext, noise: Noise, seed: number) {
+export interface WindHandle extends SourceGraph { set(gust: number, whistle: number): void }
+/**
+ * Wind in the canyons: broadband rush whose level and brightness follow the gust (0..~2, driven by the ambience),
+ * and a narrow whistle off building corners and window frames that sings only in strong gusts (pitch rises with speed).
+ */
+export function windSource(ctx: BaseAudioContext, noise: Noise, seed: number): WindHandle {
   const g = new Graph(ctx); const r = new Rng(seed);
   const n = g.loop(noise.pink, 0.8); const bp = g.filter('bandpass', 350, 0.5); const out = g.gain(0.25);
-  const gust = g.osc('sine', 0.07 + r.next() * 0.04); const gg = g.gain(0.2); gust.connect(gg).connect(out.gain);
-  const sweep = g.osc('sine', 0.05); const sg = g.gain(150); sweep.connect(sg).connect(bp.frequency);
   n.connect(bp).connect(out).connect(g.output);
-  return g;
+  const w = g.loop(noise.white2, 1), wb = g.filter('bandpass', 700 + r.next() * 300, 12), wg = g.gain(0); w.connect(wb).connect(wg).connect(g.output);
+  const f0 = wb.frequency.value;
+  const h = g as unknown as WindHandle;
+  h.set = (gust, whistle) => { const t = ctx.currentTime, x = Math.max(0, gust); out.gain.setTargetAtTime(0.25 * x, t, 0.25); bp.frequency.setTargetAtTime(250 + 220 * x, t, 0.3); wg.gain.setTargetAtTime(0.5 * Math.max(0, whistle), t, 0.2); wb.frequency.setTargetAtTime(f0 * (0.85 + 0.25 * x), t, 0.3); };
+  return h;
 }
 
 /** Generic worklet source (rain, walla, traffic sectors, voice, music, static). */

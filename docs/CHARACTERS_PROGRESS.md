@@ -1757,3 +1757,152 @@ delphine:act3    mh_delphine_suit
 - `npc.beat_cop`'s narrative palette [navy, white, black] was applied over the police preset (only vendors were exempt), so cops wore white trousers.
 - Every uniform preset now keeps its colours.
 - Test: the uniform case in `tests/adults-only.test.ts` (palette applied, trousers stay navy, flare 0.015).
+
+### Supporting cast in close-ups, and Teddy's neck seam (oversight list item 6, 2026-12-03) — shot 71
+- **Faces:** `factory.registerCast(entries)` now returns a Promise. It picks a matched pool head per cast member, once, so it's the same face in every scene, and preloads it. Spawning that character then wears it with its tint.
+  - Hair comes from the sheet, drawn with our strand cards over the face, as on the leads. The pool head's painted hair would have overridden the sheet (one dark-haired woman came out bald).
+  - The cast member keeps our generated head only where the pool has no fair match on sex, age, ancestry and tone.
+- **Clothes:** `castBuild` puts every wardrobe set on the garment kit that fits it (`kitFor`), coloured from the sheet; sets without a fitting kit keep our pieces.
+- **Secondary sheets:** these have no `appearance` block. Build and gait are now read from `visual.silhouette`.
+  - Hair, skin and face are still random by seed for Hollis, Prentiss, Delroy, Anna Moretti, Ostrow, Soto and Baek. Narrative has been asked (via oversight) for appearance blocks.
+- **Test scene:** `scene=cast[&ids=...][&plain=1]`. The sheets are copied as fixtures from narrative's content/cast.
+- **Still open:**
+  - Women's everyday outfits (blouse with trousers or a skirt, knit tops) have no kit yet. That needs new CC0 MakeHuman kits.
+  - Curly and white hairstyles on our cards still clump. That belongs to the hair-and-skin milestone.
+- **Teddy's neck seam:** below the head's stitch, our body skin was pinker and glossier than the head's neck texture, leaving a band under the collar in close-ups.
+  - Over the 12 cm below the stitch, the body now takes the head's measured neck colour (`meta.neckRGB`, tinted) and sheds its redness and 70% of its sheen.
+  - The band is gone. A faint edge from the head mesh's lower boundary remains, and the shading models still differ; skin unification is in the hair-and-skin milestone.
+
+### Women's everyday kits (2026-12-03) — shot 72
+- **New kits** (`mhg_specs.json`; KTX2 tiers via `ktx2-garments.ts`, 2.6 MiB across all tiers). All from CC0 Toigo (MRT) pieces, logged in ASSETS.md:
+  - `mh_women_top_slacks`: tucked tee + wool pants.
+  - `mh_women_top_skirt`: tucked tee + long full skirt, on skirt bones.
+  - `mh_women_knit_slacks`: fisherman sweater + wool pants.
+- **Wiring:** `kitFor` gives a woman with no outer layer a kit for a top over trousers or jeans, a knit over trousers, or a top with a skirt. Crowd templates and the cast get them too (added to `CROWD_KITS`).
+- **Licence gate:** the ruffle-sleeve peasant blouse (Elvaerwyn) was the intended 1974 top, but its header says only "CC-by" with no version. The build's gate rejects that, so the tee stands in. A halter midi dress was built and then dropped, because no outfit uses it yet.
+- **Board:** Odessa now wears a fitted tee and slacks instead of the balloon pieces.
+- **Still open:**
+  - Women in a jacket or cardigan over a skirt (Anna, Mi-sook, Carmen) have no kit yet. That needs a women's jacket piece that works with the skirt kits.
+  - Trouser hems crumple at the ankle on the slacks kits.
+
+### Cutscene hand props (UI cinematics request, 2026-12-03) — shot 73
+- **API:** `Character.attachProp(id | null, bone?, offset?, rot?)` (`props/castProps.ts`). There's one prop per bone; it is kept across wardrobe rebuilds, and `null` removes it. UI's props lane, `PropKey { t, prop, attach, offset?, rot? }`, maps onto it one to one.
+- **The 13 props** (plain, low-poly, period, no brands):
+  - m10: `bills`, `potted_palm` (on spine_03; the scene IKs the arms round it), `hose_nozzle`.
+  - m01: `wristwatch`, `notice` (breast pocket).
+  - m09: `bank_envelope`.
+  - m21/m22: `magnifier`, `spectacles` (Head bone, placed between the eyes from the eye joints), `ledger_open`, `ledger_closed`, `phone_handset` (with a coiled cord), `newspaper`.
+  - m31: `key_on_string`.
+- **Frames:**
+  - On a hand bone, a prop sits in the grip frame shared with `handProp`: x across the fist, y the palm normal, z along the fingers.
+  - On other bones it uses the bone's own frame.
+  - `PROP_DEFAULT_BONE` gives the usual bone for each prop.
+- **Test:** `scene=leads&present=1&props=0:ledger_open,1:bills,...[@bone]`. `present` raises both hands to the chest the way a cutscene insert would.
+- **Still open:**
+  - The phone cord is static: it runs down the forearm and doesn't swing.
+  - The spectacle arms pass slightly through the head on wide heads.
+
+### Cast appearance blocks from narrative (2026-12-03) — shot 74
+- **Fixtures:** refreshed from claude/sharp-maxwell-jnb6hr (ca1c1cb5/8085338f). All 26 secondary sheets now carry `appearance`. Delroy now builds as a Black man with deep warm brown skin, a moustache, no glasses, a big frame and a slow amble.
+- **Two reader fixes:**
+  - The cast no longer gets pool heads with baked scalp hair (ICT shells): their own hair overrode the sheet's.
+  - Greyness is graded: at the temples or flecked 0.3, grey 0.55, white or silver 0.85. Before, every mention of grey meant 0.5.
+- **Still open:** our card hair draws `afroShort` too tall (Delroy's "short, close-cropped Afro" reads as a full Afro). Narrative's styles go into the hair-and-skin milestone as test cases: cornrows under a headwrap, a tall Afro, a bob wig, a comb-over.
+- **Tried and reverted (2026-12-03):** routing `afroShort` to the close-crop path. The top came down to 0.187 m above the head joint (from 0.248; short hair is 0.183), but the card fringe logic then hung a straight fringe over the forehead. The proper fix goes in the hair milestone: a dedicated coily-crop generator (tight curls along the scalp, a soft rounded hairline) rather than the card or round-volume paths. Also for the milestone: grey 0.3 on near-black hair still reads too light.
+
+### Hair-and-skin milestone, part 1: Marschner-lite hair + separable skin SSS (2026-12-03) — shot 75
+- **Hair lighting** (`src/characters/render/hairLighting.ts`, `HairNodeMaterial`). A lighting model after Karis (2016):
+  - per scene light it computes R, TT and TRT lobes (a longitudinal Gaussian with the cuticle shift, Karis's azimuthal and Fresnel/absorption terms) plus a Kajiya-Kay/wrap multiple-scatter diffuse;
+  - it replaces stock GGX plus a hand-placed Kajiya-Kay emissive that used a fixed light direction;
+  - it runs for every light in the scene, so a streetlamp or a backlight now gives the TT glow;
+  - the face merged into a lead's hair draw keeps the stock model (`hairWeightNode` = 0).
+- **Strand direction:** a `tangent` attribute (`meshes.ts strandTangents`, dP/dv from each triangle's uv Jacobian, area-weighted), skinned with the mesh.
+  - The first version took screen-space derivatives, which are constant per triangle, so the highlights came out faceted (A/B with `?hairdT=1`).
+  - Shells use the combed-down direction on the volume.
+- **Self-shadow:** Beer-Lambert through the volume, from layer depth (cards: layer and toward the root; shells: layer) and how far round the head from the light the point faces.
+  - It is not a deep-opacity map: there is no per-light hair shadow pass, so one lock can't shadow another.
+  - It gets the dark interior and the unlit side.
+- **Coily hair:** longitudinal roughness 0.78 against 0.34 for straight hair, and specular ×0.55, so the highlight spreads into a sheen. Pomade: roughness 0.24, specular ×1.7.
+- **Grey/white hair:** per-card tone ±12%, per-strand value on grey strands (before, one flat 0.72 grey), and a darker scalp paint under grey hair. Before, the scalp was a flat light-grey cap that read as a helmet.
+- **A/B:** `?oldhair=1` restores the previous shading.
+- **Skin SSS** (`src/characters/render/skinSSS.ts`). Separable SSS after Jimenez (2015):
+  - two 11-tap passes on the HDR colour, only where the skin materials flag an `sss` MRT output (SkinNodeMaterial adds it when `skinMRT.enabled`);
+  - the kernel is d'Eon & Luebke's six-Gaussian skin profile (red scatters about 3× as far as blue), 3 mm half-width on the skin, scaled by projection and depth;
+  - follow-surface rejects samples across depth jumps or off skin;
+  - non-skin pixels take an early-out after one mask fetch;
+  - while the pass runs, the pre-integrated wrap is cut by 60% and the red normal softening by 40%, so the light doesn't scatter twice.
+  - Test with `?sss=1` (`sss=0` is the same pipeline with SSS off; `sssw=` sets the width; `sssdbg=1` shows the mask).
+- **Engine wiring** is one block in PostFX (not done here: PostFX is the engine's file), set before the first frame:
+  `skinMRT.enabled = true; sp.setMRT(mrt({ output, sss: vec4(0) })); hdr = skinSSS(sp.getTextureNode('output'), sp.getTextureNode('sss'), sp.getTextureNode('depth'), camera)`
+  - The pass needs `samples: 4`, or the hair's alpha-to-coverage falls back to a hard alpha test.
+- **Honest limits:**
+  - The SSS blurs specular too: there is one colour target, and the paper keeps specular separate. Highlights on skin go slightly softer.
+  - Headless SwiftShader frame times say nothing about cost. On a GPU, expect 2 passes × 11 taps × 3 fetches per skin pixel.
+  - Nick's white card hair still shows card structure (flat sheets with stepped edges) from the side. Headless rendering has no MSAA, so alpha-to-coverage is a hard test. The cards are also wide for light hair, which hides nothing. This needs narrower cards for light hair, or strands.
+  - Delphine's coily shell now reads as lumpy clumps rather than a flat black cap: better, but still not tight curls.
+- **vs GTA V/VI/RDR2:**
+  - GTA V's hair is alpha cards with a Kajiya-Kay-style highlight. Ours now has a physically based three-lobe model with the TT backlight glow, which is closer to RDR2/GTA VI-era shading.
+  - RDR2 and GTA VI have deep shadow maps and denser cards or strands, which we lack. Their skin is screen-space SSS with a separate specular. Ours matches the technique but not the separate specular.
+- **Still in the milestone:**
+  - the coily-crop generator for afroShort (Delroy);
+  - the neck seam (Delphine's head-mesh flange shows clearly in close-ups);
+  - grey-on-black reading too light;
+  - narrower cards for white hair;
+  - re-rendering scene=cast.
+
+### Hair-and-skin part 2: ICT neck seam (2026-12-03) — shot 76
+- **Defect:** Delphine's close-ups showed a jagged collar of skin flaps at the base of the head's neck, worst at the sides and nape.
+- **Cause:**
+  - The radial profile of our neck that the ICT head's neck stitches onto took the outermost body vertex per bin over 9 cm of height.
+  - That window also caught our own hidden jaw underside and skull base. Both lie nearly flat 1–3 cm above the seam and are culled from view, but they were still measured.
+  - The stitched head neck was pulled out to them.
+  - Found by elimination: hiding the head (`?nohead=1`) showed our neck clean, and two body-side fixes changed nothing.
+- **Fix** (`heads/rocketbox.ts neckProfileData(…, ring)`):
+  - One radius per angle, measured in a thin window at the seam (6 mm below to 10 mm above it).
+  - A 14 mm stitch band for ICT heads (was 35 mm).
+  - On the body side (`assemble`): our neck's triangle-stepped top is tucked in by up to 12 mm, and no triangle touching our own head part above the seam is kept.
+- **Tried and rejected:**
+  - Capping the profile at the neck's upper radius: no change.
+  - Excluding vertices above our kept neck but filling the empty bins from below: the base bins reach the trapezius, so the fill made a flat disc.
+- **Result:** no flaps from the front, side or back. A faint line remains where the two necks meet at the nape (a shading step, not geometry). A/B with `?oldneck=1`.
+- **Coverage:** the build worker gets the same profile, so ICT pool heads in the crowd's near ring are fixed too.
+- **vs GTA V/VI/RDR2:** their heads and bodies are authored as one mesh or with a hidden seam under the collar. Ours stitches a separately sourced CC-BY head onto a CC0 body, and from this change the seam no longer reads at close-up distance on bare necks.
+
+### P0: floating heads on WebGPU, and holes in garment backs (2026-12-03) — shot 77
+- **Floating heads (user playtest):**
+  - WebGPU binds at most 8 vertex buffers per pipeline by default; WebGL allows 16. Our meshes kept each attribute in its own buffer:
+    - body + procedural garments: 11 (position, normal, uv, uv1, skin index/weight, cA, cB, m0, m1, slot);
+    - hair: 12 (with the strand tangent);
+    - crowd LODs: 11 + 4 instanced.
+  - On WebGPU those pipelines failed validation (`Vertex buffer count (10) exceeds the maximum number of vertex buffers (8)`, reproduced headless on Dawn/SwiftShader) and didn't draw. Only the heads (8 or fewer) did.
+  - **Fix:** `render/meshes.ts packVertexBuffers` interleaves every float attribute into one buffer (skin indices stay separate), leaving 2–3 buffers.
+  - It is applied to every mesh a Character builds (body, garment kits, heads, hair) at the end of the build, and to the crowd's instanced LODs (per-vertex floats in one buffer, plus the 4 instanced ones).
+  - `tests/vertex-buffers.test.ts`: checks values are preserved and that built characters (2 seeds × LOD 0/2, body and hair) fit in 3 buffers.
+  - Headless WebGPU: the pipeline errors are gone. A visual check didn't work, because SwiftShader's WebGPU never presents the canvas to a screenshot, and readback of the full scene times out.
+- **Holes in shirt and trouser backs** (engine street shots; lineup from behind, top of board 77):
+  - These are the procedural pieces, not the kits.
+  - Under a long-sleeved jacket the shirt keeps only its cuffs, so it has an armhole cut loop at the back of the armpit.
+  - Every cut loop is Taubin-relaxed 16 times to clean its zigzag. Over that concave patch the loop pulled into chords off the surface and out through the jacket as pale shards.
+  - Ray test on a suit: 84 of 391 upper-back shirt vertices sat outside the jacket.
+  - **Fixes:**
+    - (1) Under a long-sleeved jacket or coat the shirt keeps only its front (the opening), its collar trim and its cuffs. Its back is never visible, so it isn't built (`?shirtback=1` restores it).
+    - (2) Cut-loop relaxing is capped at 4 mm per vertex (`?noloopcap=1`).
+    - (3) `build/layering.ts` runs a post-build layering pass over the pieces: each vertex of an inner piece (a shirt under a jacket or coat; tucked under trousers, or trousers under an untucked hem) is ray-cast outwards; where the outer piece is within 2 cm inside or less than 4 mm outside, the inner vertex goes 4 mm under it. Where the ray misses, the nearest outer vertex's tangent plane is used. Trims are excluded (a collar worn over the lapels stays out). `?nolayer2=1` turns the pass off.
+- **Still visible:** the 1974 spread-collar wings catch the jacket's shoulder line in side views. Props carried against a skirt read as pale patches.
+- **vs GTA V/VI/RDR2:** their clothing is authored in layers with proxy collision, so it never shows the inner layer. Our procedural layering is now ordered by construction plus a post-build check, but it is still a generator, not authored garments.
+
+### Cast sheets, the coily crop, greying at the temples (2026-12-03)
+- **Cast sheets wear only what they name:**
+  - Delroy's random horn-rim glasses came from the base outfit generator; the sheet never mentions glasses. Hats and glasses now come only from the wardrobe text, or from glasses written into the face line.
+  - "Cabbie cap" now reads as a newsboy cap.
+- **Hat crowns** are stretched to clear the skull top by 12 mm. Delroy's skull top is 17 cm above the head joint, and it came through his cap.
+- **`afroShort`** (Delroy): a close crop on the round-volume grid that follows the scalp (9 mm, plus 8 mm on top) instead of a sphere round the head centre. The hair top above the head joint went from 0.248 m to 0.189 m (new `hairTop` in the scene report).
+  - Under a hat the crop is pressed flat from the band up, and nothing is built above the band.
+  - (The earlier "afroShort too tall" was partly this, and partly Delroy's tall skull: no pool head matched him, so he's on our generated head.)
+  - `?oldcrop=1` gives the A/B.
+- **Greying at the temples:** `appearance.hair.greyAt = 'temples'` from the sheet ("going grey at the temples"). The grey gathers at the sides and sideburns and the crown stays dark. Before, 30% grey strands everywhere read as light grey all over on black hair.
+- **Honest state of the cast close-ups:**
+  - Generated faces (Odessa, Anna, Mi-sook) are weak next to the pool heads.
+  - White card hair (Odessa, Nick) still reads as sheets.
+  - Anna's headscarf reads as a beanie.
+  - Oversight's list, in order: Nick's card hair, Teddy's lip smear, a backlit SSS check, irises, dark skin reading flat in warm interiors, Odessa's hair, drape on women's garments, outfit variety, the floating ambient ped.

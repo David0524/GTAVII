@@ -10,6 +10,7 @@ import type { BodyModel } from './body/BodyModel';
 import { generateAppearance, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
 import { SkirtBones } from './anim/SkirtBones';
+import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 import { outfitSlotColour } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
@@ -17,7 +18,7 @@ import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outf
 import { scalpHairMesh } from './heads/scalpHair';
 import { neckProfile, neckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
-import { createSkinnedMeshes } from './render/meshes';
+import { createSkinnedMeshes, packVertexBuffers } from './render/meshes';
 import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
@@ -141,7 +142,7 @@ export class Character {
       const gar = this.garmentAsset();
       const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
       this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: 0.022 } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...mg } : mg);
-      this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08) : null;
+      this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
     }
     for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
     const { bones, skeleton, root } = buildSkeleton(this.asm.joints);
@@ -151,6 +152,23 @@ export class Character {
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
     const merge = !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     const { main, hair } = createSkinnedMeshes(this.asm.main, merge ? null : this.asm.hair, skeleton, root);
+    // the neck seam: below the head's stitch our body skin is pinker and glossier than the head's neck texture (a
+    // visible band under the collar in close-ups). Over the 12 cm below the stitch, take the head's measured neck colour
+    // (with its tint) and shed our redness and sheen.
+    if (rb && this.rbFit) {
+      const g = main.geometry, P = g.attributes.position, A = g.attributes.cA, B = g.attributes.cB, M1 = g.attributes.m1;
+      const tint = (this.desc.overrides?.headTint as [number, number, number] | undefined) ?? [1, 1, 1];
+      const nl = rb.meta.neckRGB.map((c, i) => ((c / 255) <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4) * tint[i]);
+      const y1 = this.rbFit.neckBottom + this.asm.lift, y0 = y1 - 0.12;
+      if (A && B && M1 && nl.every(Number.isFinite)) for (let v = 0; v < P.count; v++) {
+        if (M1.getX(v) !== 0) continue; // skin only
+        const y = P.getY(v); if (y < y0) continue;
+        const w = Math.min(1, (y - y0) / (y1 - y0)), ws = w * w * (3 - 2 * w);
+        A.setXYZ(v, A.getX(v) + (nl[0] - A.getX(v)) * ws, A.getY(v) + (nl[1] - A.getY(v)) * ws, A.getZ(v) + (nl[2] - A.getZ(v)) * ws);
+        B.setX(v, B.getX(v) * (1 - ws)); M1.setW(v, M1.getW(v) * (1 - 0.7 * ws));
+      }
+      if (A) A.needsUpdate = true; if (B) B.needsUpdate = true; if (M1) M1.needsUpdate = true;
+    }
     this.meshes = hair ? [main, hair] : [main];
     const hopts = { neck: this.rbNeck ?? undefined, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
@@ -168,13 +186,16 @@ export class Character {
       this.garmentFit = fit.stats;
       this.asm.stats.tris += ga.idx.length / 3;
     }
-    for (const m of this.meshes) this.object.add(m);
+    // one interleaved vertex buffer per mesh (WebGPU's 8-buffer pipeline limit: see packVertexBuffers)
+    for (const m of this.meshes) { packVertexBuffers(m.geometry); this.object.add(m); }
     const p = bones[JI.pelvis].position;
     this.restPelvis = [p.x, p.y, p.z];
     this.stats.tris = this.asm.stats.tris + this.asm.stats.hairTris;
     this.stats.hairTris = this.asm.stats.hairTris;
     this.stats.draws = this.meshes.reduce((n, m) => n + (Array.isArray(m.material) ? m.material.length : 1), 0);
     if (rb) this.stats.tris += rb.idx.length / 3;
+    // cutscene props follow the new bones
+    for (const [b, p] of this.castProps ?? []) { p.obj.removeFromParent(); this.object.updateMatrixWorld(true); p.obj = attachCastProp(p.id, this.bones, b, p.offset, p.rot); }
     this.stats.buildMs = performance.now() - t0;
   }
 
@@ -265,6 +286,25 @@ export class Character {
 
   // --- hand props for actions (near characters): a broom (sweep), a hand of cards, a notepad ----
   private prop: { kind: string; mesh: THREE.Object3D } | null = null;
+  // --- cutscene props (UI's props lane): one per bone; kept across wardrobe rebuilds ------------------------------
+  private castProps = new Map<string, { id: CastPropId; offset?: readonly number[]; rot?: readonly number[]; obj: THREE.Object3D }>();
+  /**
+   * A 1974 prop on a bone (props/castProps.ts): `id` null removes what that bone holds (bone omitted: everything).
+   * bone defaults per prop (hand_r for bills, hand_l for the ledger and the handset, Head for spectacles, spine_03 for
+   * the pocket notice). Hand bones use the grip frame; offset (m) and rot (rad, XYZ) adjust it.
+   */
+  attachProp(id: CastPropId | null, bone?: string, offset?: readonly number[], rot?: readonly number[]) {
+    if (!id) {
+      for (const [b, p] of this.castProps) if (!bone || b === bone) { p.obj.removeFromParent(); this.castProps.delete(b); }
+      return null;
+    }
+    const b = bone ?? PROP_DEFAULT_BONE[id];
+    this.castProps.get(b)?.obj.removeFromParent();
+    this.object.updateMatrixWorld(true);
+    const obj = attachCastProp(id, this.bones, b, offset, rot);
+    this.castProps.set(b, { id, offset, rot, obj });
+    return obj;
+  }
   holdProp(kind: HandPropKind | null) {
     if ((this.prop?.kind ?? null) === kind) return;
     this.prop?.mesh.removeFromParent(); this.prop = null;

@@ -322,6 +322,99 @@ improve, with no frame-time regression on the Low preset.
 10. [ ] Street furniture and call-box POIs with colliders, manholes and steam.
 Not a fit: Gaussian splats, and SSGI or volumetrics on phones.
 
+## Playtest P0: "all the characters are small floating heads" (2026-12-03)
+- **Cause:** WebGPU allows 8 vertex buffers per pipeline, and three binds each BufferAttribute as its own. Character
+  bodies (11 attributes), crowd LODs (11 + 4 instanced) and richer garments (up to 10) failed pipeline validation and
+  weren't drawn; heads (7) were. WebGL2 has no such limit, and every smoke shot ran WebGL2, so nothing caught it.
+- **Proof:** a 13-buffer mesh on Dawn WebGPU (headless, SwiftShader) gives "Invalid CommandBuffer" and no pixels; packed,
+  it draws.
+- **Fix:** `src/render/vertexBuffers.ts`, engine-wide on both backends. Before a geometry's first draw, if it binds more
+  than 8 buffers, its static Float32 per-vertex attributes are interleaved into one buffer. Integer (skinIndex),
+  instanced and already interleaved attributes are untouched, and names and values are unchanged, so shaders don't
+  change. It wraps `renderer.renderObject`, because the post pipeline nulls the render-object hook during its scene
+  pass. Street scene: 41 geometries packed. `?vbguard=0` turns it off.
+- **Guard against a repeat:** `tools/dev/wireSmoke.ts` now fails if any visible mesh binds more than 8 vertex buffers,
+  and prints each nearby character's head-to-feet height in metres and on-screen pixels. `WEBGPU=1` runs the smoke on
+  the WebGPU backend, but headless Chromium on SwiftShader loses the device when images upload (shared-image backing),
+  so full WebGPU frames still need a real GPU. Unit tests: `tests/vertexBuffers.test.ts`.
+- **Shot:** `docs/shots/heads-fix-street.jpg` (WebGL2, guard on; the guard-off frame is identical in look).
+  Characters: the holes in the back of trousers and shirts are there with and without the guard; reported to characters.
+
+## Playtest P0: "pretty laggy on my computer" (2026-12-03)
+- **What a desktop was drawing** (High, Madison Sq street, measured headless):
+  - 2.8 M triangles and 578 draws per frame, at devicePixelRatio up to 2 (on a 1440p Retina window that's 5K pixels);
+  - 3 shadow cascades (the near one re-rendered every frame);
+  - bloom plus halation (two bloom chains);
+  - the crowd at 570k triangles, every one casting shadows.
+- **CPU breakdown:** new `FrameProfile` (`__T74.prof.top()`, and the first line of the `?hud=1` perf report) times each
+  main-loop section. Headless SwiftShader inflates everything, and the GPU emulation lands in "render submit", so only
+  the ranking means anything. After render submit come player+physics+gameplay, then traffic (half of it vehicles' car-light
+  pool update), then sim. Real desktop numbers need the user's `?hud=1&bench=1` report.
+- **Ordered auto-quality** (`src/engine/AutoQuality.ts`, on by default, `?autoq=0` off, `?autoq=<n>` pins a level). Levels:
+  1. effects cadence (far cascades refresh every 90 frames, not 30; the sky probe every 6 deg);
+  2. shadow distance 60% and no crowd shadows;
+  3. shadow distance 40%;
+  4. bloom and halation off (PostFX rebuilds its graph);
+  5–8. render resolution 90 → 60% (desktop; touch keeps AdaptiveResolution).
+  - Judged in 2 s windows against 60 Hz (desktop) or 30 Hz (phone): down after two slow windows, up after five
+    comfortable ones, never back to a level left within 30 s.
+  - The level it lands on is remembered per preset, backend and screen size, and the next session starts there.
+- **Verified headless:** at about 0.4 fps it walks all 8 steps (shadows 600 → 240 m, glow rebuild, crowd shadows off,
+  DPR 1 → 0.6) without errors, and the frame still renders (shot in the session log).
+- **Not yet done:** a real-GPU before/after (frame ms, top costs). It needs the user's machine, via the `?hud=1` report:
+  its first lines now show the CPU breakdown and the auto-quality level and history.
+
+## Look work vs GTA VI (docs/briefs/RENDER_TARGET_GTA6.md)
+
+### Step 2a: cascaded sun shadows with cached far cascades (2026-12-03)
+- **Before:** one 2k shadow map, 160 m across, following the player (`?csm=0`). Nothing beyond about 80 m cast a
+  shadow, so the long late-day shadows of towers across cross streets and the park were missing.
+- **After:** `src/render/CachedCSM.ts`. High and Ultra get 3 cascades to 600 m (practical splits, about 0–100, 100–215
+  and 215–600 m); Medium gets 2 to 320 m; Low has no shadows.
+  - The near cascade is fitted to the frustum every frame.
+  - Far cascades are camera-centred squares, so turning the camera never invalidates them. They re-render only on a
+    move of a quarter of their half-width, a sun turn over about 0.15°, `invalidate()`, or age (30 or 60 frames,
+    staggered so they never render in the same frame).
+  - Standing still: about 1.05 cascade renders per frame, against 3 for stock CSM (`?csmcache=0`). Walking adds a far
+    refresh about every 25–50 m.
+- **Shots:** `docs/shots/csm-before.jpg` and `csm-after.jpg` (Madison Sq, 17:30, crane height). After: the park and
+  the bases of the far towers fall into the shadows of the blocks to the west; the near street is unchanged.
+- **Verified:** the luminance diff against stock CSM is within a few levels in the mid-distance bands. The bottom-right
+  difference is traffic.
+- **Bug found and fixed:** a cascade cached on the first frame held an empty, not-yet-streamed city behind a still
+  camera. The age refresh fixes it.
+- **vs GTA VI:** this is row 1 (soft cascaded sun shadows) in part.
+  - Done: cascades and caching.
+  - Missing: PCSS-style contact-hard, distance-soft penumbrae (we use fixed PCF soft); contact shadows; coloured-glass
+    tinting.
+  - Cost: not measurable in headless swiftshader. To be measured on desktop WebGPU and the phone with the perf overlay
+    before the next step's numbers.
+
+### Step 2b: photographed sky keyframes over the physical sky (2026-12-03)
+- **Before:** three's analytic (Preetham) SkyMesh plus an additive twilight dome (`?sky=analytic`). At noon its exposed
+  brightness bloomed the whole frame cream-white: the towers barely separated from the sky.
+- **After:** `src/render/HdriSky.ts`, `src/world/skyModel.ts`, bake `tools/textures/hdri.py`, keyframes `content/sky.json`.
+  - 14 CC0 Poly Haven "pure sky" HDRIs: 10 clear (night, dawn, sunrise, morning, mid-morning, noon, late afternoon,
+    sunset, two dusks) and 4 overcast (rain uses these). Baked: sun disc, aureole and lens rays inside 14 deg filled
+    radially from the surrounding sky, upper hemisphere, 2048x512 8-bit, about 30-85 KB each, 640 KB for all.
+  - Runtime: the two keyframes of the current weather nearest the real sun elevation (morning and evening kept apart)
+    cross-fade on a sphere over the SkyMesh. Each is rotated so its photographed sun sits at our sun's azimuth, and
+    scaled to the analytic sky's cosine-weighted mean (CPU port of the SkyMesh's Preetham model), soft-limited once
+    exposed so noon doesn't bloom white. Chroma is lifted 1.3x against the film grade, and our own sun disc is drawn on top.
+  - By day the photograph is shown alone. At twilight and night, 45% of the analytic sky (its violet dusk, the twilight
+    dome) shows through it.
+  - The haze takes the photographed horizon's hue (not its level). Under `?env=`, the PMREM IBL captures the same
+    sphere and re-captures when the keyframe pair changes.
+  - Memory: at most 4 keyframes resident (the pair plus the next either way), 4 MiB each.
+- **Shot:** `docs/shots/sky-hdri-sweep.jpg` (left analytic, right HDRI; 12:30, 17:30, 20:40, 23:00, High).
+  - Noon is the clear win: the towers read against a soft sky, with the aureole at frame right.
+  - Dusk and night are close to before, a little greyer.
+  - **Critique:** 17:30 reads greyer than the analytic blue, and the overcast set is not yet checked in a shot. Visible
+    seams between keyframes are not checked in motion (time-lapse). The night photograph's low lamp glow on the
+    horizon remains.
+- **vs GTA VI:** this is row "physical sky + HDRI blend per time/weather", in part. Missing: volumetric clouds (desktop)
+  and cloud motion. The skies are static photographs, rotated with the sun only.
+
 ## Real-device findings and the integration checklist (2026-11-26)
 - **First iPhone report:** iOS 27, Chrome for iOS (WebKit). WebGPU works. Preset Low, DPR 1.13 on
   a DPR-3 screen, 392k triangles, pinned at 30 Hz.
@@ -423,3 +516,19 @@ scripts, never reorder existing lines, and the engine resolves conflicts at merg
 ## Narrative team
 `NARRATIVE_BRIEF.md` is the prompt and brief for the story/characters/missions team, including
 the draft hook contract the engine will implement in Phase 7.
+
+## 2026-12-03 — merge batch, one verified deploy
+Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interiors, gameplay and UI into the engine branch.
+- Conflicts: .gitignore (union); three dialogue files where UI held an older read-only copy. Kept narrative's newer continuity pass.
+- Verified locally: tsc clean, `npm test` 153 pass / 0 fail, production build, WebGL2 wire smoke.
+  - Smoke: 62 cars, 247 peds, 258 draws, no page errors.
+  - Vertex-buffer guard packed 33 geometries; none over 8 buffers.
+  - Measured bodies are 1.51 m head to feet.
+- Shot: docs/shots/merge-batch-street.jpg. The crowd stands at full height on both kerbs and the E prompt glyphs come from bindKeyGlyphs.
+- Honest critique of the shot:
+  - Facades still read flat and boxy at street level (look steps 3–5 are still to come).
+  - The trees are low-poly blobs.
+  - The far pavement is one flat slab.
+- Still open:
+  - Real-GPU before/after perf numbers need a `?hud=1&bench=1` report from a desktop.
+  - The Vercel `ignoreCommand` (build only `[deploy]` commits) needs the user's approval; until then every push builds.

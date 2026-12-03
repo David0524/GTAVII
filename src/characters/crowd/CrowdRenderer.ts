@@ -18,6 +18,7 @@ import { generateOutfit, type Outfit } from '../wardrobe/outfit';
 import { assemble, type Assembled } from '../build/assemble';
 import type { GeoArrays } from '../build/MeshBuilder';
 import { crowdJoint } from '../rig';
+import { packVertexBuffers } from '../render/meshes';
 import { bakeTemplate, CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake';
 import { crowdMaterial, ATLAS_ROWS } from './crowdMaterial';
 import { tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
@@ -269,6 +270,8 @@ export class CrowdRenderer {
     geo.setAttribute('cj', new THREE.BufferAttribute(cj, 4));
     geo.setAttribute('cw', new THREE.BufferAttribute(g.skinWeight, 4));
     geo.setIndex(new THREE.BufferAttribute(g.vertexCount < 65536 ? Uint16Array.from(g.index) : g.index, 1));
+    // 11 per-vertex buffers + 4 per-instance went past WebGPU's 8: the per-vertex ones share one interleaved buffer
+    packVertexBuffers(geo);
     const attrs = ['iA', 'iB', 'iC', 'iD'].map((n) => { const at = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); at.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, at); return at; });
     geo.instanceCount = 0;
     const mesh = new THREE.Mesh(geo, this.material);

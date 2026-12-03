@@ -109,18 +109,18 @@ W("cast_service.json", {"_note": "Service-tier characters for systems (precincts
 
 # ------------------------------------------------------------------ items: weapons (invented makers), ammo, consumables, keys, evidence
 weapons = {"_note": "Invented makers and models by tier (street / service / quality). No real makers, models or trademarks. Stats are Gameplay's; narrative gives names, period price, flavour and where it's found. No functional or instructional detail (content rule 6).",
- "makers": [{"name": n, "check": WEAK} for n in ["Hartwell Arms", "Ferrante Arms", "Lyle-Brandt", "Akers", "Mercer", "Boone", "Delacroix"]],
+ "makers": [{"name": n, "check": WEAK} for n in ["Hartwell Arms", "Ferrante Arms", "Lyle-Brandt", "Akers", "Halvorsen", "Boone", "Delacroix"]],
  "weapons": [
   {"id": "item.akers_25_vestpocket", "name": "Akers .25 “Vestpocket”", "tier": "street", "class": "pocket pistol", "price": 25, "where": ["fences", "the Deuce (street sale)"], "flavour": "Fits in a sock. Misses in a sock."},
   {"id": "item.boone_22_parlor", "name": "Boone .22 “Parlor”", "tier": "street", "class": "small revolver", "price": 30, "where": ["pawnshops"], "flavour": "Grandfather's target gun, pawned twice."},
-  {"id": "item.mercer_38_pocketbook", "name": "Mercer .38 “Pocketbook”", "tier": "street", "class": "snub-nose revolver", "price": 45, "where": ["fences", "Delphine's bag (start of game)"], "flavour": "Delphine's. Five shots, short barrel, heavy for its size."},
+  {"id": "item.mercer_38_pocketbook", "name": "Halvorsen .38 “Pocketbook”", "tier": "street", "class": "snub-nose revolver", "price": 45, "where": ["fences", "Delphine's bag (start of game)"], "flavour": "Delphine's. Five shots, short barrel, heavy for its size."},
   {"id": "item.revolver_service", "name": "Hartwell .38 “Patrolman”", "tier": "service", "class": "service revolver", "price": 110, "where": ["M7 (Mayhew returns Teddy's)", "the gun shop on W 38th St"], "flavour": "Six shots, four-inch barrel. Teddy's old service piece, oiled by Mayhew for two years."},
   {"id": "item.ferrante_12_farmhand", "name": "Ferrante 12-gauge “Farmhand”", "tier": "service", "class": "pump shotgun", "price": 95, "where": ["the gun shop", "the Carriers' garage (looted)"], "flavour": "Built for Ohio barns, sold on Ninth Avenue."},
   {"id": "item.lyle_brandt_45_commissioner", "name": "Lyle-Brandt .45 “Commissioner”", "tier": "quality", "class": "automatic pistol", "price": 210, "where": ["Lisle's security (looted)", "a fence's special order"], "flavour": "Heavy, accurate, expensive. Rich men's bodyguards carry it."},
   {"id": "item.delacroix_9_continental", "name": "Delacroix 9mm “Continental”", "tier": "quality", "class": "automatic pistol", "price": 240, "where": ["Nick's desk drawer (unloaded, since 1956)"], "flavour": "European, elegant. Nick bought it to feel like a man who'd use it."},
   {"id": "item.hartwell_30_longshot", "name": "Hartwell .30 “Longshot”", "tier": "quality", "class": "hunting rifle", "price": 160, "where": ["the gun shop (permit required)"], "flavour": "A deer rifle in a city with no deer."},
   {"id": "item.straight_razor", "name": "Straight razor", "tier": "melee", "class": "blade", "price": 4, "where": ["barber supply", "Delphine (start)"], "flavour": "Her father's, from Wilmington."},
-  {"id": "item.tire_iron", "name": "Tyre iron", "tier": "melee", "class": "blunt", "price": 3, "where": ["any truck", "hardware store"]},
+  {"id": "item.tire_iron", "name": "Tire iron", "tier": "melee", "class": "blunt", "price": 3, "where": ["any truck", "hardware store"]},
   {"id": "item.nightstick", "name": "Nightstick", "tier": "melee", "class": "blunt", "price": 0, "where": ["Teddy's footlocker"], "flavour": "Teddy kept it. Nobody asked for it back."},
   {"id": "item.crowbar", "name": "Crowbar", "tier": "melee", "class": "blunt/tool", "price": 4, "where": ["hardware store"], "flavour": "Opens crates and arguments."},
   {"id": "item.bat", "name": "Softball bat", "tier": "melee", "class": "blunt", "price": 6, "where": ["sporting goods", "Penn South"]}]}
@@ -139,7 +139,7 @@ W("items/consumables.json", {"items": [
   {"id": "item.subway_token", "name": "Subway token", "price": 0.35}, {"id": "item.newspaper", "name": "Newspaper", "price": 0.15, "effect": "reveals map tips (discovery)"},
   {"id": "item.film_pack", "name": "Instant-camera film pack", "price": 4.50, "effect": "10 photos (Delphine)"}, {"id": "item.dime", "name": "Dime (payphone)", "price": 0.10}]})
 W("items/quest.json", {"_note": "Carried quest items for activities and side quests (not weapons or evidence).", "items": [
-  {"id": "item.film_reel", "name": "Film reel (1947 picture)"}, {"id": "item.sugar_cubes", "name": "Sugar cubes (lunch-counter bowl)"}, {"id": "item.summons", "name": "A summons in a manila envelope"}, {"id": "item.tin_bird", "name": "Wind-up tin bird"}, {"id": "item.strobe_case", "name": "Steel strobe case (40 lb)"}, {"id": "item.sample_hat", "name": "Milliner's sample hat"}, {"id": "item.showroom_shoe", "name": "A fit model's shoe"}, {"id": "item.side_of_beef", "name": "Side of beef (200 lb)"}, {"id": "item.laundry_bag", "name": "A bag of bowling shirts"}, {"id": "item.chewing_gum", "name": "Pack of chewing gum"}, {"id": "item.flashlights", "name": "Box of flashlights"},
+  {"id": "item.film_reel", "name": "Film reel (1947 picture)"}, {"id": "item.sugar_cubes", "name": "Sugar cubes (lunch-counter bowl)"}, {"id": "item.summons", "name": "A summons in a manila envelope"}, {"id": "item.tin_bird", "name": "Wind-up tin bird"}, {"id": "item.strobe_case", "name": "Steel strobe case (40 lb)"}, {"id": "item.sample_hat", "name": "Milliner's sample hat"}, {"id": "item.showroom_shoe", "name": "A fit model's shoe"}, {"id": "item.side_of_beef", "name": "Side of beef (200 lb)"}, {"id": "item.laundry_bag", "name": "A bag of bowling shirts"}, {"id": "item.chewing_gum", "name": "Pack of chewing gum"}, {"id": "item.shopping_bag", "name": "A shopping bag (new shoes)"}, {"id": "item.car_radio", "name": "An 8-track car radio"}, {"id": "item.fire_extinguisher", "name": "Diner's fire extinguisher"}, {"id": "item.flashlights", "name": "Box of flashlights"},
   {"id": "item.flower_order", "name": "Flower order (Moretti)"}, {"id": "item.garment_racks", "name": "Garment racks"},
   {"id": "item.ice_candles", "name": "Ice and candles (brownout relief)"}, {"id": "item.money_order", "name": "Postal money order"},
   {"id": "item.paper_bundle", "name": "Newspaper bundle (bulldog edition)"}, {"id": "item.slips", "name": "Numbers slips"},
@@ -218,7 +218,7 @@ W("economy.json", {"_note": "Free-roam money (user: 'Make sure there's a way for
   {"id": "econ.fences", "who": "The Eighth Avenue Loan Office; Marty the fence (invented, W 39th & 9th)", "where": ["biz.pawn_8th", "W 39th St & 9th Ave"], "pays": "30–50% of value", "wants": "a weekly want list: watches, radios, a fur (!), cameras"},
   {"id": "econ.chop_shop", "who": "The Dyer Avenue Dukes' chop shop", "where": "W 36th St & 9th Ave (garage)", "pays": "$100–600 per car on the weekly list", "note": "Car theft is Gameplay's system; narrative gives the list and the owner, 'Cuffs' Delaney (invented)."},
   {"id": "econ.numbers", "who": "char.earl_poole", "where": "loc.poole_shine", "pays": "runner pay $10 a day; the street number is the last three digits of the track handle printed in the paper (no legal daily number until 1980)", "links": "activity.numbers_slips"},
-  {"id": "econ.otb", "name": "OTB parlour (invented branch: 'Eighth Avenue Teletrack')", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
+  {"id": "econ.otb", "name": "OTB parlor (invented branch: 'Eighth Avenue Teletrack')", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
   {"id": "econ.card_games", "where": ["Kafeneio Kastoria (tavli and cards)", "the Shamrock Rail back room (poker, cops)", "a pool hall over a W 41st St storefront (invented: Corner Pocket Billiards)"], "pays": "stake-based"},
   {"id": "econ.fight_cards", "where": "Madison Square Garden (invented fighters)", "pays": "bets; Teddy can work the door", "fighters": ["'Iron' Eddie Mallory", "Benny 'The Bell' Okoro", "Ray 'Sailor' Dempster", "Luis 'Cha-Cha' Ortiz"]},
   {"id": "econ.businesses_for_sale", "items": [
@@ -280,7 +280,7 @@ pool("barks.police_radio", "Dispatch ('Central') and car chatter: the main heat 
  ("description_vague", "flat", "Description's vague, Central. A woman, dark coat. That's all we've got."),
  ("description_vague", "wry", "Witness says 'a guy'. Just 'a guy'. Thanks, Central."),
  ("description_teddy", "flat", "Witness says he looked like a cop. Walked like a cop. Says he's no cop."),
- ("description_nick", "flat", "Heavy-set male, expensive suit, grey hair, big black sedan. Real memorable."),
+ ("description_nick", "flat", "Heavy-set male, expensive suit, gray hair, big black sedan. Real memorable."),
  ("escalate", "urgent", "Central to all cars: officer down, {street} and {avenue}. All units respond."),
  ("escalate", "urgent", "Central, we need a second car. Suspect is armed."),
  ("search", "flat", "Car one-four, canvass the block. Check the doorways and the subway."),

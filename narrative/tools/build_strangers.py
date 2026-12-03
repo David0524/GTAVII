@@ -255,13 +255,13 @@ BEN = "npc.cab_mechanic"
 L("dlg.enc_runaway_cab_1", "After the cab is stopped. The night mechanic jogs up, wiping his hands.",
   (BEN, "winded", "Handbrake's been shot since Easter. I told 'em. Nobody listens to the night man."),
   (BEN, "sly", "Want a job? No? Then here's ten, and you never saw this. The fleet boss neither."))
-enc("runaway_cab", "Nobody at the Wheel", "W 32nd St & 10th Ave", ["18:00", "05:00"], [
+enc("runaway_cab", "Nobody at the Wheel", "W 33rd St & 10th Ave", ["18:00", "05:00"], [
     O("o1", "enter_vehicle", "Jump in the rolling cab", vehicle="vehicle_role.cab",
       barks=[[BEN, "Stop that cab! There's nobody in it!"]],
-      note="An empty fleet cab rolls out of the garage and down W 32nd St at a jog, toward 10th Ave traffic."),
-    O("o2", "deliver", "Drive it back into the garage", to="W 32nd St & 10th Ave", radius=8),
+      note="An empty fleet cab rolls out of the garage and down W 33rd St at a jog, toward 10th Ave traffic."),
+    O("o2", "deliver", "Drive it back into the garage", to="W 33rd St & 10th Ave", radius=8),
     O("o3", "dialogue", "The night mechanic", script="dlg.enc_runaway_cab_1")],
-    money=10, minutes=2, reward="$10", archetypes=[BEN], where="A fleet cab garage, W 32nd St near 10th Ave",
+    money=10, minutes=2, reward="$10", archetypes=[BEN], where="A fleet cab garage, W 33rd St near 10th Ave",
     systems=["vehicles", "traffic"], fills="10th Ave 31st–34th (west edge)",
     mobile="The cab rolls slower than a sprint and stops itself at the curb if you miss it.")
 
@@ -355,14 +355,14 @@ ITEMS = [("item.summons", "A summons in a manila envelope"), ("item.tin_bird", "
 # galley cook, Baltimore, 1918-64 (content/cast/secondary.json). One sentence of his voice per card; the last answers 'shipmate'.
 PC = [
  ("W 43rd St, 7th–8th Ave", "In the used-paperback bin outside a newsstand", "Liverpool", 1918, "Eighteen and seasick. Cook says I've got the hands for bread. Mama, I'm a baker now."),
- ("E 43rd St, 5th–Madison Ave", "In a hotel lobby's writing desk, under the blotter", "Marseille", 1921, "They put garlic in everything here. Now I put garlic in everything. Sorry, crew."),
+ ("E 44th St, 5th–Madison Ave", "In a hotel lobby's writing desk, under the blotter", "Marseille", 1921, "They put garlic in everything here. Now I put garlic in everything. Sorry, crew."),
  ("W 40th St, 7th–8th Ave", "Behind the brushes at a shoeshine stand by the bus terminal", "Buenos Aires", 1923, "Danced a tango with a lady twice my size. Lost a shoe. Kept the memory. Fair trade."),
- ("W 37th St, 9th–10th Ave", "Under a pawnshop's glass counter, with the old watches", "Yokohama", 1926, "The whole town's new since the quake. Folks here bow to the cook. I could get used to it."),
- ("W 33rd St, 9th–10th Ave", "In a box of old charts at a ship-chandler's junk shop", "Cape Town", 1928, "Table Mountain wears a cloud like a tablecloth. Even the mountains set a table here."),
+ ("W 36th St, 9th–10th Ave", "Under a pawnshop's glass counter, with the old watches", "Yokohama", 1926, "The whole town's new since the quake. Folks here bow to the cook. I could get used to it."),
+ ("W 34th St, 9th–10th Ave", "In a box of old charts at a ship-chandler's junk shop", "Cape Town", 1928, "Table Mountain wears a cloud like a tablecloth. Even the mountains set a table here."),
  ("W 32nd St, 5th–6th Ave", "In a fence's shoebox marked MISC. PAPER", "Valparaíso", 1930, "Ninety-nine hills and every one has stairs. My knees send their regards."),
- ("W 27th St, 7th–8th Ave", "In a furrier's window, tucked behind a mink stole", "Bombay", 1932, "Made a curry that made the chief engineer cry. Happy tears, he says."),
- ("W 25th St, 9th–10th Ave", "On the corkboard of a seamen's reading room", "Shanghai", 1934, "Bought a jade cat for luck. The bosun bought two. Still unlucky. Proves something."),
- ("W 24th St, 7th–8th Ave", "A bookmark in a hotel lobby's lending shelf", "Naples", 1936, "A man here sings to his fish before he sells them. The fish don't mind. Neither did I."),
+ ("W 27th St, 6th–7th Ave", "In a furrier's window, tucked behind a mink stole", "Bombay", 1932, "Made a curry that made the chief engineer cry. Happy tears, he says."),
+ ("W 25th St, 8th–9th Ave", "On the corkboard of a seamen's reading room", "Shanghai", 1934, "Bought a jade cat for luck. The bosun bought two. Still unlucky. Proves something."),
+ ("W 25th St, 6th–7th Ave", "A bookmark in a hotel lobby's lending shelf", "Naples", 1936, "A man here sings to his fish before he sells them. The fish don't mind. Neither did I."),
  ("Broadway & W 32nd St", "In the shipping-news rack at Hollis's own newsstand", "Oslo", 1937, "Sun's up at midnight. Baked bread at three in the morning and called it breakfast."),
  ("loc.poole_shine", "In Earl's tin of polishing rags", "Murmansk", 1942, "Convoy made it. Not all of it. I fed the ones who did. That's my war, and it's enough."),
  ("W 41st St, 9th–10th Ave", "In a jukebox's song-card slot at a Ninth Ave bar", "Algiers", 1943, "Oranges big as your fist. Hid a crate under the flour. Don't tell the captain."),
@@ -372,8 +372,8 @@ PC = [
  ("W 22nd St, 6th–7th Ave", "On a diner's POSTCARDS FROM OUR CUSTOMERS wall, crooked", "Pusan", 1951, "Another war, another galley. The men eat fast and don't complain. I complain for them."),
  ("W 39th St, 6th–7th Ave", "In a button wholesaler's drawer of oddments", "Honolulu", 1953, "Swam in water warm as soup. First time I ever got in the soup on purpose."),
  ("W 24th St, 5th–6th Ave", "In a stamp dealer's approvals book", "Piraeus", 1956, "Old men play backgammon on the dock like their lives depend on it. Maybe they do."),
- ("W 31st St & 8th Ave", "On the corkboard by the main post office's stamp windows", "Havana", 1958, "Music on every corner and a storm in the air. Glad we sailed when we did."),
- ("E 39th St, Madison–Park Ave", "In a Murray Hill antique shop's sea chest", "Baltimore", 1964, "Home port, last voyage. Whoever finds these: you're my shipmate now. That's how it works."),
+ ("W 31st St & 8th Ave", "Behind a loose brass plate at the foot of the post office steps", "Havana", 1958, "Music on every corner and a storm in the air. Glad we sailed when we did."),
+ ("E 33rd St, Madison–Park Ave", "In a Murray Hill antique shop's sea chest", "Baltimore", 1964, "Home port, last voyage. Whoever finds these: you're my shipmate now. That's how it works."),
 ]
 POSTCARDS = [{"id": f"postcard.hollis_{i + 1:02d}", "at": at, "hiding": h, "port": port, "year": y, "line": ln,
               "speaker": "char.walter_hollis", "item": "item.hollis_postcard", "glint": "close range (RDR2-style collectible glint, 6 m)"}

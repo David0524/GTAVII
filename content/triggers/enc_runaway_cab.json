@@ -1,7 +1,7 @@
 {
   "id": "trigger.enc_runaway_cab",
   "volume": {
-    "at": "W 32nd St & 10th Ave",
+    "at": "W 33rd St & 10th Ave",
     "radius": 60
   },
   "when": {

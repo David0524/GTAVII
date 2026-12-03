@@ -57,17 +57,38 @@ export class PostFX {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private bloomNode: any = null;
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private scenePass: any;
+  private q: QualitySettings;
+  /** what the graph was built with (auto-quality turns glow off and on) */
+  readonly glow = { bloom: false, halation: false };
+
   constructor(renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.Camera, q: QualitySettings) {
-    const P = postUniforms;
     this.post = new THREE.PostProcessing(renderer);
-    const scenePass = pass(scene, camera);
-    const color = scenePass.getTextureNode('output');
+    this.scenePass = pass(scene, camera);
+    this.q = q;
+    this.build(q.bloom, q.halation);
+  }
+
+  /** Auto-quality: drop (or restore) bloom and halation. Rebuilds the graph, so it costs one shader compile; the preset's
+   *  own setting is the ceiling. */
+  setGlow(on: boolean) {
+    const b = on && this.q.bloom, h = on && this.q.halation;
+    if (b === this.glow.bloom && h === this.glow.halation) return;
+    this.build(b, h);
+  }
+
+  private build(withBloom: boolean, withHalation: boolean) {
+    const P = postUniforms, q = this.q;
+    this.glow.bloom = withBloom; this.glow.halation = withHalation;
+    this.bloomNode = null;
+    const color = this.scenePass.getTextureNode('output');
     let hdr: any = vec4(color);
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
     const glowIn = min(vec4(color), vec4(3.0, 3.0, 3.0, 1.0));
-    if (q.bloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
-    if (q.halation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
+    if (withBloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
+    if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
 
     const ldr = renderOutput(vec4(hdr.rgb.mul(P.exposure), hdr.a)); // renderer tone mapping (ACES filmic) + sRGB
 
@@ -107,6 +128,7 @@ export class PostFX {
     }
     this.post.outputNode = q.taa || q.grade ? fxaa(out) : out;
     this.post.outputColorTransform = false;
+    this.post.needsUpdate = true;
   }
 
   /** Time-of-day look: night lowers the bloom threshold (lit windows and lamps get a little glow); blue hour

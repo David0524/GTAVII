@@ -13,6 +13,7 @@
  *  same modes; Gameplay passes maxSpeed for stamina.
  */
 import { sampleAt } from './geom';
+import { edgeDistance } from '../shared/bounds';
 import { LinkKind } from './laneFormat';
 import { considerContraflow, considerRam } from './contraflow';
 import type { SimCore, CopState, Vehicle, Ped, Actor } from './state';
@@ -93,6 +94,7 @@ export function responderStart(S: SimCore, x: number, z: number, targetSec = 20)
     const s = Math.max(6, Math.min(len - 10, near.s));
     if (S.occ[near.lane].some((o) => Math.abs(o.s - s) < o.len / 2 + 9)) continue;
     sampleAt(S.net.g.links[near.lane].pts, S.net.cum[near.lane], s, tmp);
+    if (edgeDistance(tmp[0], tmp[1]) < 8) continue; // (edge-entry lanes start beyond the playable edge)
     if (S.vehicles.some((o) => Math.hypot(o.x - tmp[0], o.z - tmp[1]) < o.len / 2 + 7)) continue;
     // never a start that must loop round the one-way grid (empty avenues can look 'faster' than the queues near the
     // scene); kept only as a last resort
@@ -271,7 +273,11 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   // stuck reporting
   c.stuckT = v.v < 0.3 ? c.stuckT + dt : 0;
   if (c.stuckT > 8) { c.stuckT = -20; S.emit('policeBlocked', { id: c.id }); }
-  if (L.kind !== LinkKind.Lane) return false;
+  if (L.kind !== LinkKind.Lane) {
+    // stuck in a junction within sight of the scene: the crew gets out and walks (the car stays in the queue)
+    if (c.mode === 'goto' && !c.arrived && d < 90 && c.stuckT > 5) arrive(S, c);
+    return false;
+  }
   if (c.mode === 'pursue' || c.mode === 'boxIn' || c.mode === 'ram') {
     if (c.mode === 'boxIn' && d < 9 && v.v < 3) { v.state = 'boxIn'; v.dwell = Infinity; arrive(S, c); }
     if (c.mode === 'ram' && c.target && considerRam(S, v, c.target)) return true;

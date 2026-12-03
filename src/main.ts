@@ -4,6 +4,7 @@ import './ui/theme.css';
 import { bootUi } from './ui';
 import type { UiHost, StreetRec } from './shared/uiHost';
 import { Emitter, type UiEvents } from './shared/uiEvents';
+import { installVertexBufferGuard } from './render/vertexBuffers';
 import { createRenderer } from './engine/renderer';
 import { qualityFromUrl } from './engine/quality';
 import { World } from './world/World';
@@ -29,6 +30,8 @@ import { loadTexture } from './render/Textures';
 import { materialLibrary } from './render/MaterialLibrary';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createGunplayFx } from './engine/GunplayFx';
+import { createGroundItems } from './engine/GroundItems';
+import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
 import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
 import { createAudio } from './engine/AudioGlue';
 import { createInteriors, type Interiors } from './interiors';
@@ -37,6 +40,8 @@ import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime } from './mission/MissionRuntime';
 import { Bench } from './engine/debug/Bench';
+import { FrameProfile } from './engine/debug/FrameProfile';
+import { AutoQuality } from './engine/AutoQuality';
 import { buildReport, mountReportButton, perfSamples } from './engine/debug/PerfReport';
 import { Physics } from './physics/Physics';
 import RAPIER from './shared/rapier';
@@ -78,6 +83,8 @@ async function main() {
   const quality = qualityFromUrl();
   const app = document.getElementById('app')!;
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio);
+  const prof = new FrameProfile();
+  const vbGuard = new URLSearchParams(location.search).get('vbguard') === '0' ? { packed: -1, max: 8 } : installVertexBufferGuard(renderer); // WebGPU: meshes over 8 vertex buffers are interleaved (the 'floating heads' bug)
   loadReport.mark('renderer');
   const expMul = Number(params.get('exp') ?? 1) || 1; // ?exp=: exposure multiplier for look A/B
   const trackGpu = (params.get('hud') === '1' || params.get('gpu') === '1') && params.get('gpu') !== '0';
@@ -88,9 +95,15 @@ async function main() {
   const atmosphere = new Atmosphere(scene);
   if (params.has('ao')) facadeUniforms.aoStrength.value = Number(params.get('ao'));
   // sky IBL: opt-in until verified against the look target; ?env=<intensity> (the raw sky is ~20x brighter than the fill)
+  if (params.get('sky') !== 'analytic') { atmosphere.enableHdri(`${import.meta.env.BASE_URL}textures/sky/`); if (params.has('skyknee')) atmosphere.hdri!.knee = Number(params.get('skyknee')); } // ?sky=analytic: the old sky, for A/B
   atmosphere.envEnabled = params.has('env') && params.get('env') !== '0';
   if (atmosphere.envEnabled) atmosphere.envIntensity = Number(params.get('env')) || 0.05;
-  if (quality.shadows && params.get('shadows') !== '0') atmosphere.enableShadows(renderer, quality.name === 'high' || quality.name === 'ultra' ? 2048 : 1024);
+  // sun shadows: cascades with cached far ones (High/Ultra 3 to 600 m, Medium 2 to 320 m); ?csm=0 = the old single 160 m map
+  if (quality.shadows && params.get('shadows') !== '0') {
+    const hi = quality.name === 'high' || quality.name === 'ultra', csm = params.get('csm') !== '0';
+    atmosphere.enableShadows(renderer, hi ? 2048 : 1024, csm ? (hi ? 3 : 2) : 1, hi ? 600 : 320);
+    if (atmosphere.csm && params.get('csmcache') === '0') atmosphere.csm.cachedFrom = 99; // stock CSM (every cascade every frame), for comparison
+  }
 
   const [physics] = await Promise.all([Physics.create(), loadTerrain()]);
   loadReport.mark('physics+terrain');
@@ -175,6 +188,8 @@ async function main() {
   let driving: Driving | null = null;
   /** mission companions walking with the player (MissionGlue companion) */
   const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number }[] = [];
+  /** their cast ids, newest first (route call-outs are spoken by the passenger) */
+  const companionCast: string[] = [];
   let missions: MissionRuntime | null = null;
   if (sim) void afterTitle.then(async () => {
     const vf = createVehicleFactory({ quality: quality.name, renderer });
@@ -199,6 +214,10 @@ async function main() {
   // Pedestrians: the characters crowd renderer, fed from sim.peds (created with the factory).
   let crowd: ReturnType<CharacterFactory['createCrowdRenderer']> | null = null;
   let combatants: ReturnType<typeof createCombatantBodies> | null = null;
+  /** The walkable surface at (x, z): kerb top on a sidewalk, asphalt in the road. `heightAt + SIDEWALK_H` put things
+   *  15 cm in the air over every road. A short ray from just above the kerb, under awnings and car roofs. */
+  const surfaceAt = (x: number, z: number) => { const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
+  let groundItems: ReturnType<typeof createGroundItems> | null = null;
   let gunFx: ReturnType<typeof createGunplayFx> | null = null, lightsOnLevel = 0;
   const vehEuler = new THREE.Euler();
   let beatPosts = false;
@@ -357,6 +376,9 @@ async function main() {
   void afterTitle.then(() => createGameplay({ quality: quality.name, physics, player, lead: () => party.activeId, camera, sim, saves })
     .then((x) => {
       gp = x; loadReport.mark('gameplay');
+      // prompts print the live bindings (GTA V keys: E interact, F car); gameplay asks per verb and device
+      { const bind = () => (x.g as unknown as { bindKeyGlyphs?(f: (a: string, d: 'mouse' | 'pad' | 'touch') => string | null): void }).bindKeyGlyphs?.((a, d) => input.glyph(a === 'vehicle' ? 'vehicle' : 'use', d));
+        bind(); settings.subscribe((_s, k) => { if (k === 'bindings' || k === 'controlPreset' || k === 'buttonPrompts') bind(); }); }
       // rounds into a physics car: its damage model resolves glass, tyres (a flat), radiator, engine, tank, lamps, holes
       x.g.on('impact', ((e: { point: [number, number, number]; id?: string; shooter?: string }) => {
         const m = /^veh:(.+?)(?::.*)?$/.exec(e.id ?? ''); if (!m) return;
@@ -413,7 +435,7 @@ async function main() {
             const [who, text] = ln, speaker = party.leads.get(who)?.displayName ?? who.replace(/^(char|npc)\./, '').split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
             const at: [number, number, number] = [body.object.position.x, body.object.position.y + 1.6, body.object.position.z];
             const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined;
-            if (A?.say) void A.say(speaker, text, at, { subtitle: false }).catch(() => undefined);
+            if (A?.say) void A.say(who, text, at, { subtitle: false }).catch(() => undefined); // audio 20: renders are keyed by speaker id + text
             uiEvents.emit('subtitle', { speaker, text, channel: 'scene', seconds: Math.max(2, text.length / 14) });
           }
           return;
@@ -428,7 +450,7 @@ async function main() {
         const pp = isWitness && e.id ? (x.g as unknown as { port?: { ped(id: string): { x: number; y: number; z: number } | undefined } }).port?.ped(e.id) : undefined;
         const at: [number, number, number] = pp ? [pp.x, pp.y + 1.6, pp.z] : [body.object.position.x, body.object.position.y + 1.6, body.object.position.z];
         const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined;
-        if (A?.say) void A.say(speaker, text, at, { subtitle: false }).catch(() => undefined);
+        if (A?.say) void A.say(who || speaker, text, at, { subtitle: false }).catch(() => undefined); // audio 20: by speaker id + text
         uiEvents.emit('subtitle', { speaker, text, channel: 'scene', seconds: Math.max(2, text.length / 14) });
       });
       // witnesses heading for a call box / payphone (UI host.witnesses): live until they file, are silenced or panic
@@ -563,12 +585,26 @@ async function main() {
   if (params.has('lit')) facadeUniforms.litScale.value = Number(params.get('lit'));
   // Film-look post stack (bloom, halation, tonemap, 1974 grade, grain); ?post=0 renders raw.
   const postfx = params.get('post') === '0' ? null : new PostFX(renderer, scene, camera, quality);
+  // ordered auto-quality (engine/AutoQuality.ts): cadence -> shadow distance -> bloom -> resolution (desktop), remembered
+  const csmBaseFar = atmosphere.csm?.maxFar ?? 0;
+  let crowdShadows = true, crowdShadowsApplied: boolean | null = null;
+  const autoqParam = params.get('autoq');
+  const autoq = autoqParam === '0' ? null : new AutoQuality({
+    cadence: (slow) => { if (atmosphere.csm) atmosphere.csm.maxAgeFrames = slow ? 90 : 30; atmosphere.envStepDeg = slow ? 6 : 2; },
+    shadowDistance: (f, crowdSh) => {
+      const c = atmosphere.csm as unknown as { maxFar: number; camera: unknown; updateFrustums(): void } | null;
+      if (c && csmBaseFar) { c.maxFar = csmBaseFar * f; if (c.camera) c.updateFrustums(); }
+      crowdShadows = crowdSh;
+    },
+    glow: (on) => postfx?.setGlow(on),
+    resolution: (scale) => { if (!input.isTouch && !adaptive) { renderer.setPixelRatio(basePr * scale); onResize(true); } },
+  }, { touch: matchMedia('(pointer: coarse)').matches, key: `${quality.name}|${backend}|${screen.width}x${screen.height}`, pinned: autoqParam && autoqParam !== '1' ? Number(autoqParam) : null });
   const frames = new FrameStats();
   const clock = new THREE.Timer();
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, get cutHold() { return cutHold; }, get fly() { return fly; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -578,7 +614,7 @@ async function main() {
   const report = mountReportButton(() => buildReport({
     renderer, backend, quality: quality.name, frames, world, device: input.activeDevice,
     view: `${camera.position.x.toFixed(0)},${camera.position.y.toFixed(0)},${camera.position.z.toFixed(0)} ${mode}`,
-    extra: [adaptive ? adaptive.describe() : 'adaptive dpr off', ...(bench ? [bench.text()] : []), `props radius ${quality.propsRadius} m · lod0 ${quality.lod0Radius} m · lod1 ${quality.lod1Radius} m`],
+    extra: [prof.text(), autoq ? autoq.describe() : 'auto-quality off', adaptive ? adaptive.describe() : 'adaptive dpr off', ...(bench ? [bench.text()] : []), `props radius ${quality.propsRadius} m · lod0 ${quality.lod0Radius} m · lod1 ${quality.lod1Radius} m`],
   }));
   report.show(hud.visible);
   document.getElementById('loading')?.remove();
@@ -606,6 +642,11 @@ async function main() {
     const t = Math.max(0, Math.min(1, ((x - c.ax) * dx + (z - c.az) * dz) / L));
     return (x - c.ax - t * dx) ** 2 + (z - c.az - t * dz) ** 2 < 0.75 * 0.75;
   };
+  // and its cars: held at the set's edge, those inside stopped and not drawn (UI/oversight: a live cab ran Teddy down in M32)
+  const cutHold = sim ? createCutsceneTrafficHold(sim as never) : null;
+  // shop keepers and greetings (narrative content/shops.json); a greeting is spoken once per visit (2 min)
+  const SHOP_TEXT = new Map(((Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; keeper?: string; greeting?: string }[] } | undefined)?.shops ?? []).map((x) => [x.id, x]));
+  const shopGreeted = new Map<string, number>();
   const witnessList = new Map<string, { state: 'heading' | 'calling'; to: { kind: 'callbox' | 'payphone'; x: number; z: number } }>();
   const host: UiHost = {
     // story flags for cutscene branches (showIf) and anything else that reads narrative's state
@@ -674,7 +715,13 @@ async function main() {
         return it && price !== null ? { id: st.item, name: g.displayName(st.item, it.name), price: price / 100, kind: (itemKind[it.kind] ?? it.kind) as never, size: 'pocket' as const, stock: st.qty < 0 ? undefined : st.qty } : null;
       }).filter((x): x is NonNullable<typeof x> => !!x);
       const open = !d.hours || ((m: number, [a, b]: [string, string]) => { const t = (h: string) => { const [hh, mm] = h.split(':').map(Number); return hh * 60 + (mm || 0); }; return t(a) <= t(b) ? m >= t(a) && m < t(b) : m >= t(a) || m < t(b); })(worldClock.minutes, d.hours);
-      return { id, name: d.name, kind: (kindMap[d.kind] ?? d.kind) as never, keeper: '', greeting: '', items, open };
+      const sc = SHOP_TEXT.get(id);
+      if (sc?.greeting && open && performance.now() - (shopGreeted.get(id) ?? -1e9) > 120_000) {
+        shopGreeted.set(id, performance.now());
+        const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined;
+        void A?.say?.(`${id}.keeper`, sc.greeting, [body.object.position.x, body.object.position.y + 1.6, body.object.position.z], { subtitle: false })?.catch(() => undefined);
+      }
+      return { id, name: d.name, kind: (kindMap[d.kind] ?? d.kind) as never, keeper: sc?.keeper ?? '', greeting: sc?.greeting ?? '', items, open };
     },
     newspaper: () => null, businesses: () => [], completion: () => [], achievements: () => [],
     stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }],
@@ -711,8 +758,17 @@ async function main() {
     get touch() {
       if (!gp) return undefined;
       if (!touchHost) {
+        const gameplayDoContext = (d: unknown) => (gp!.g as unknown as { doContextAction(d?: unknown): void }).doContextAction(d);
         const g = gp.g as unknown as { stealth?: { active?: boolean } };
-        touchHost = Object.assign(gameplayTouch(gp.g as never, (x, y, z) => host.project!(x, y, z)), {
+        const base = gameplayTouch(gp.g as never, (x, y, z) => host.project!(x, y, z));
+        touchHost = Object.assign(base, {
+          // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
+          doContext: ((d: unknown) => {
+            if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
+            if (carPrompt && !elevPrompt) { driving?.tryEnter(); return; }
+            if (elevPrompt) { elevPrompt = null; elevators.use(); return; }
+            gameplayDoContext(d);
+          }) as typeof base.doContext,
           stealthy: () => !!g.stealth?.active || player.crouched,
           crouch: () => { player.crouched = !player.crouched; },
           crouched: () => player.crouched,
@@ -726,8 +782,13 @@ async function main() {
       // Phase 7's mission runtime takes these over; until then the objective cue sets the HUD line.
       const d = data as { text?: string } | undefined;
       if (cue === 'mission.objective' && d?.text) { objective = { text: d.text }; uiEvents.emit('objective', objective); }
+      if (cue === 'audio:route_call') {
+        const r = data as { voice?: string; text?: string; passenger?: string } | undefined;
+        const A = audioGlue?.audio as unknown as { routeCall?(voice: string, text: string, passenger?: string): Promise<void> } | undefined;
+        if (r?.voice && r.text) void A?.routeCall?.(r.voice, r.text, r.passenger ?? companionCast[0])?.catch(() => undefined);
+      }
     },
-    prompts: () => (driving?.driving ? [['use', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [['use', elevPrompt] as [ButtonAction, string]] : carPrompt ? [['use', carPrompt] as [ButtonAction, string]] : gpContext ? [['use', gpContext] as [ButtonAction, string]] : []), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
+    prompts: () => (driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [['use', elevPrompt] as [ButtonAction, string]] : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext && !(carPrompt && input.activeDevice !== 'kbm') ? [['use', gpContext] as [ButtonAction, string]] : [])]), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
     newGame: () => {
       loadReport.mark('new-game');
@@ -748,6 +809,10 @@ async function main() {
   const cineProps: { dispose(): void }[] = [];
   const CINE_MODEL: Record<string, string> = { vehicle: 'bancroft', sedan: 'bancroft', car: 'bancroft', truck: 'walkin', delivery_truck: 'walkin', van: 'walkin', taxi: 'bancroft_cab', police: 'bancroft_patrol' };
   Object.assign(host, {
+    /** UI's world-anchored prompt (label, alt verb, worldPos), on every device */
+    interactable: () => (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null,
+    /** guns on the ground and by bodies (GroundItems draws them), for the prompt's anchor */
+    pickups: () => groundItems?.pickups() ?? [],
     cutsceneProps(list: CineProp[]) {
       for (const p of list) {
         const [x, z] = Array.isArray(p.at) ? p.at : [p.at.x, p.at.z];
@@ -780,11 +845,12 @@ async function main() {
       // escort/follow: the real cast character (characters factory) walks at the player's shoulder; the sim's
       // registry has no cast archetypes, so handOff would have sent a random walker
       companion: (castId) => {
+        companionCast.unshift(castId);
         if (!chars) return null;
         const ch = chars.spawn(scene, { seed: 11, hero: castId });
         ch.object.position.set(player.pos.x + 1.5, player.pos.y, player.pos.z + 1.5);
         const c = { ch, vx: 0, vz: 0 }; companions.push(c);
-        return () => { companions.splice(companions.indexOf(c), 1); ch.object.removeFromParent(); ch.dispose(); };
+        return () => { companionCast.splice(companionCast.indexOf(castId), 1); companions.splice(companions.indexOf(c), 1); ch.object.removeFromParent(); ch.dispose(); };
       },
       spawnCast: (castId, x, y, z) => {
         if (!chars) return null;
@@ -840,10 +906,12 @@ async function main() {
 
   // ---------------------------------------------------------------- loop
   renderer.setAnimationLoop((t) => {
-    const cpu0 = performance.now();
+    const cpu0 = performance.now(); prof.begin();
     clock.update(t);
     const rawDt = clock.getDelta(); loadReport.frame(rawDt * 1000); if (frameCount > 0) perfSamples.interval.push(rawDt * 1000);
     if (adaptive && !(bench && !bench.done) && frameCount > 0 && (ui.state === 'play' || titleReady) && world.idle) adaptive.update(rawDt * 1000, rawDt);
+    if (autoq && !(bench && !bench.done) && frameCount > 0 && ui.state === 'play' && !ui.paused && !ui.hub.open && world.idle) autoq.update(rawDt * 1000, rawDt);
+    if (crowd && crowdShadows !== crowdShadowsApplied) { crowdShadowsApplied = crowdShadows; crowd.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = crowdShadows; }); }
     const dt = Math.min(rawDt, 0.1);
     frames.push(dt * 1000);
     facadeUniforms.time.value += dt;
@@ -865,10 +933,11 @@ async function main() {
       if (near.ready === near.total && shadersReady && frameCount > 3 && !titleReady) { titleReady = true; loadReport.mark('title-ready'); releaseAfterTitle(); console.info('[T74 load]\n' + loadReport.text()); void saves.latest().then((l) => ui.titleReady(l ? l.label : null)); }
     }
     ui.update(dt);
+    prof.mark('input+ui');
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); cineActors?.update(dt); }
     const playing = ui.state === 'play' && !ui.paused;
     // no data credit during play (user request): it lives on the title footer, the map screen and Credits › Data sources
-    if (playing && input.pressed('hud')) { hud.toggle(); report.show(hud.visible); }
+    if (playing && input.pressed('perf')) { hud.toggle(); report.show(hud.visible); } // F9 (dev); the 'hud' key belongs to UI (hold to show the HUD)
     if (playing && devTools && input.pressed('photo')) setMode(mode === 'onfoot' ? 'photo' : 'onfoot');
     if (playing && input.pressed('jump')) jumpLatch = true;
     if (playing && mode === 'onfoot' && player.active) saves.tick(dt);
@@ -885,6 +954,7 @@ async function main() {
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
     postfx?.setTimeOfDay(light.night, light.blueHour);
+    prof.mark('atmosphere+env');
 
     // physics colliders stream around the player; the player waits until the ground under it exists
     if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize); syncT = 0.2; }
@@ -947,10 +1017,12 @@ async function main() {
         if (elevPrompt) carPrompt = null;
       }
       if (playing && !frozen && !elevFrozen) {
-        if (inCar) { if (input.pressed('use') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
+        if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
         else if (elevPrompt && input.pressed('use')) { elevPrompt = null; elevators.use(); }
-        else if (carPrompt && input.pressed('use')) driving!.tryEnter();
-        else if (gp && !carPrompt && !elevPrompt) gp.g.useButton(input.isHeld('use'), dt);
+        else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();
+        // GTA V keys: F (car) and E (interact) are separate, so a car nearby no longer swallows E; on the pad Y serves both
+        // and the car wins, as before
+        if (gp && !inCar && !elevPrompt && !(carPrompt && input.activeDevice !== 'kbm')) gp.g.useButton(input.isHeld('use'), dt);
       }
       if (gp && playing && !frozen) {
         gp.update(dt, { minutes: worldClock.minutes, raining: worldClock.weather === 'rain', sprinting: player.mode === 'sprint', device: input.isTouch ? 'touch' : input.activeDevice === 'kbm' ? 'mouse' : 'pad', inCar });
@@ -965,9 +1037,11 @@ async function main() {
       body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading + faceOffset();
     }
     input.endFrame();
+    prof.mark('player+physics+gameplay');
     director.update(dt);
     // a cutscene streams the world around its camera (the scene may be away from where the player stands)
     world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position);
+    prof.mark('world streaming');
     if (sim && simReady && !simPaused && (playing || ui.state === 'title')) {
       const f = mode === 'onfoot' ? body.object.position : camera.position;
       sim.setClock(worldClock.minutes); sim.setWeather(worldClock.weather);
@@ -977,11 +1051,15 @@ async function main() {
       sim.setExternalActors(carActor ? [carActor] : mode === 'onfoot' ? simActors : []);
       sim.update(dt, f);
     }
+    prof.mark('sim');
     if (traffic && sim && simReady) {
       setGroundLightLevel(light.lightsOn);
       if (carLights) updateCarLights(carLights, driving?.cars.map((c) => c.v) ?? [], camera.position, traffic.lightCandidates(sim.vehicles, camera.position));
-      traffic.setInstances(sim.vehicles, camera.position, carLights ?? undefined);
+      prof.mark('traffic: car lights');
+      cutHold?.update(cutSet, dt);
+      traffic.setInstances(cutHold?.hidden.size ? sim.vehicles.filter((v) => !cutHold.hidden.has(v.id)) : sim.vehicles, camera.position, carLights ?? undefined);
     }
+    prof.mark('traffic');
     if (interiors && (playing || ui.state === 'title' || ui.state === 'cutscene')) {
       // a cutscene builds the interiors around its camera (a scene inside the Corwin plays wherever the player stands)
       // only for a scene that names its interior (the layout's `interior`): outdoors that would build interiors in view
@@ -995,6 +1073,7 @@ async function main() {
         if (key !== insideKey) { insideKey = key; insideKind = k; audioGlue?.interior(k, ins?.roomVolume, ins?.interiorId); } // audio 18: id per hero
       }
     }
+    prof.mark('interiors');
     if (missions && playing && !frozen) missions.update(dt);
     for (const c of companions) {
       // keep 1.6 m off the player's right shoulder; walk to it (run if far), stop when there
@@ -1033,27 +1112,33 @@ async function main() {
       }
       parked.setInstances((driving?.takenParked.size ? parkedList.filter((c) => !driving!.takenParked.has(c.id)) : parkedList) as never, camera.position);
     }
-    if (!combatants && chars && gp) combatants = createCombatantBodies({ factory: chars as never, scene, gameplay: gp.g as never, playerPos: () => body.object.position, ground: (x, z) => heightAt(x, z) + SIDEWALK_H });
+    if (!combatants && chars && gp) combatants = createCombatantBodies({ factory: chars as never, scene, gameplay: gp.g as never, playerPos: () => body.object.position, ground: surfaceAt });
     if (!beatPosts && gp && missions) {
       beatPosts = true; // gameplay's beat posts (four fixed posts, five avenue beats), corners resolved by the mission places
       try { const placed = (gp.g as unknown as { registerBeatPosts?(r: (c: string) => { x: number; z: number } | null | undefined): unknown[] }).registerBeatPosts?.((c) => missions!.resolve(c)); console.info('[police] beat posts', placed?.length ?? 0); } catch (e) { console.warn('[police] beat posts', e); }
     }
+    prof.mark('missions+companions+parked');
     combatants?.update(dt);
-    if (!gunFx && gp) gunFx = createGunplayFx({ scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: (x, z) => heightAt(x, z) + SIDEWALK_H, daylight: () => 1 - lightsOnLevel });
+    if (!gunFx && gp) gunFx = createGunplayFx({ scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: surfaceAt, daylight: () => 1 - lightsOnLevel });
     gunFx?.update(dt);
+    if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: surfaceAt, camera: () => camera });
+    groundItems?.update();
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
     if (crowd && sim && simReady) { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowd.setAgents(cutSet || hid?.size ? sim.peds.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : sim.peds); } crowd.update?.(dt, camera); } // the director's camera renders play and cutscenes
+    prof.mark('combat bodies+fx+crowd');
     checkSize(); // cheap: two clientWidth reads; catches every size change the events miss
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
     // city behind it: same picture, a fraction of the GPU and battery (and the canvas keeps its last
     // presented frame). Render again on any resize, which clears the drawing buffer.
     const hold = ui.hub.open || (ui.state === 'play' && ui.paused) || (ui.state === 'cutscene' && ui.cinema.paused);
     audioGlue?.update(dt, camera, worldClock, hold);
+    prof.mark('audio');
     const vw = view.width, vh = view.height;
     // Battery on phones (engine): the title drift renders at 24 fps on touch devices.
     const capTitle = ui.state === 'title' && input.isTouch && frameCount > 3 && t - lastRenderT < 1000 / 24;
     if (!capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); lastRenderT = t; }
     heldFrames = hold ? heldFrames + 1 : 0; heldW = vw; heldH = vh;
+    prof.mark('render submit'); prof.end();
     if (frameCount === 0) loadReport.mark('first-frame');
     loadReport.frameCpu(performance.now() - cpu0); perfSamples.cpu.push(performance.now() - cpu0);
     if (bench && frameCount > 0 && (ui.state === 'play' || mode === 'photo') && world.idle && (player.active || mode === 'photo')) bench.update(dt, rawDt * 1000, performance.now() - cpu0, lastGpuMs);

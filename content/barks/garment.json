@@ -164,6 +164,146 @@
       "text": "You seen Dwayne? Kid owes me a sketch."
     },
     {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Morning. Mind the hand truck. No brakes, no conscience."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "Psst. Irregulars. One sleeve a little long. Ten bucks, you'll never notice."
+    },
+    {
+      "context": "greet",
+      "emotion": "proud",
+      "text": "Coming through with the fall line! In July! That's fashion!"
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "You know a good tailor? I am one. Never mind."
+    },
+    {
+      "context": "greet",
+      "emotion": "tired",
+      "text": "Lunch at eleven, back at eleven-oh-five. Glamorous life."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "If Feld asks, you didn't see me sitting down."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Buttons, zippers, thread. Thirty-Eighth has everything but sleep."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Hot one. The steam press is hotter. Enjoy your air."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Around the racks, not through 'em! Through is a felony!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Where you going so fast? Paris? Fashion week's in March!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Look at that stride. Somebody hem those pants for speed."
+    },
+    {
+      "context": "player_running",
+      "emotion": "tired",
+      "text": "There goes another one late for the cutting table."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running on Thirty-Seventh? Nobody gets anywhere on Thirty-Seventh."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Racks have the right of way! Read the sign! There's no sign! Still!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "cocky",
+      "text": "If that's a buyer running, I'm cutting prices!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Faster than a buyer with a bad check."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "Slow down! You'll catch a sleeve on a rack and leave without it!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Watch the bolts! That's forty yards of gabardine!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "My buttons! Now I gotta pick up four hundred buttons!"
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "You walked into a rack of mink. Say sorry to the mink."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "Easy! I'm carrying the whole spring line on one finger!"
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "Watch it, I'm full of pins! Now you're full of pins too!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "The zippers! They're all unzipped now! Thanks a lot!"
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Ten o'clock and the cutting room lights are still on. Rush order. Always rush."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Garment District at night: a million dresses, nobody wearing one."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Last bus to the Bronx. If I miss it, I sleep on a bolt of muslin."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Steam presses at a hundred and ten, and they want it crisp."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot enough to iron a shirt by holding it up."
+    },
+    {
       "context": "greet_known",
       "emotion": "cocky",
       "text": "Hey, it's the guy who keeps walking into my racks."

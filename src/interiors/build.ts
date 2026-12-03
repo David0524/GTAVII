@@ -1,6 +1,7 @@
 /**
  * Interior build entry point (worker-safe): unit record -> generator -> bake -> BuiltInterior.
  */
+import { UNIT_TELLS } from './gen/heroes/foreshadow';
 import { Kit } from './kit/Kit';
 import type { UnitRec } from './indexFormat';
 import type { BuiltInterior, MeshArrays } from './spec';
@@ -17,6 +18,21 @@ export interface BuildRequest {
   /** footprint outer ring, world x/z interleaved */
   ring: number[] | null;
   street: string;
+  /** collectibles resolved to this unit (public/data/interiors/collectibles.json, buildIndex): a marker each */
+  collectibles?: { id: string; hint: string; near?: string }[];
+  /** story-state tells resolved to this unit (foreshadow.ts UNIT_TELLS keys with the quest key), buildIndex */
+  tells?: { tell: string; key: string }[];
+}
+
+/** Place each resolved collectible beside the unit's best anchor (counter/register, then service, shop, wait, spawn). */
+function placeCollectibles(k: Kit, list: { id: string; hint: string; near?: string }[]) {
+  const order = ['register', 'service', 'shop', 'wait', 'spawn'];
+  const anchors = order.flatMap((t) => k.markers.filter((m) => m.type === t));
+  list.forEach((c, q) => {
+    const a = (c.near && k.markers.find((m) => m.name?.includes(c.near!))) || anchors[q % Math.max(1, anchors.length)];
+    const x = a ? a.x + 0.35 : 1, z = a ? a.z + 0.25 : 1, y = a ? Math.max(a.y, 0) + (a.type === 'register' ? 0.05 : 0.9) : 1;
+    k.markers.push({ id: `${k.id}:collectible:${c.id}`, type: 'collectible', x, y, z, name: `${c.id}: ${c.hint}` });
+  });
 }
 
 export function buildInterior(req: BuildRequest): BuiltInterior {
@@ -35,6 +51,8 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   const ctx: GenCtx = makeCtx(k, u, req.building, req.quality, ring, req.street);
   (GENERATORS[u.kind] ?? genGenericShop)(ctx);
   if (u.kind !== 'hero') dressCells(k); // heroes are hand-dressed
+  if (req.collectibles?.length) placeCollectibles(k, req.collectibles);
+  if (req.tells?.length) { const pv = k.cur; k.use(0); for (const t of req.tells) UNIT_TELLS[t.tell]?.(k, t.key, u.w, u.d); k.use(pv); }
   const cells = k.finishCells();
   const t1 = performance.now();
   // bounds
@@ -51,9 +69,9 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   return {
     id: u.id, kind: u.kind, buildingId: req.building.id,
     frame: { ox: u.ox, oy: u.y, oz: u.oz, ux: u.ux, uz: u.uz, nx: u.nx, nz: u.nz },
-    cells, portals: k.portals, colliders: k.colliders, doors: k.doors, slots: k.slots, markers: k.markers, lights: k.lights, movers: k.movers, art: k.art, traversal: k.traversal, models: k.models, stealth: k.stealth,
+    cells, portals: k.portals, colliders: k.colliders, doors: k.doors, slots: k.slots, markers: k.markers, lights: k.lights, movers: k.movers, art: k.art, traversal: k.traversal, below: k.below, models: k.models, stealth: k.stealth,
     volume: Math.round(volume), haze: k.haze, reverb: u.kind === 'hero' ? 'hall' : KINDS[u.kind].reverb, box,
-    stats: { verts, tris, genMs: +(t1 - t0).toFixed(2), bakeMs: +(t2 - t1).toFixed(2), cells: cells.length },
+    stats: { verts, tris, genMs: +(t1 - t0).toFixed(2), bakeMs: +(t2 - t1).toFixed(2), cells: cells.length, props: cells.map((c) => k.props[c.id] ?? 0) },
   };
 }
 function fillLight(m: MeshArrays, v: number) { for (let i = 0; i < m.light.length; i += 4) { m.light[i] = v; m.light[i + 1] = v * 0.9; m.light[i + 2] = v * 0.75; m.light[i + 3] = 0.3; } }

@@ -2,7 +2,7 @@
  * Story-critical side rooms brought to the hand-dressed level (oversight, 2026-12-02: "purpose fill, not a sprinkle").
  * Each is a dense, purpose-specific dressing pass over its Tier B base (or its own base for the Teletrack), with repeated
  * stock generated procedurally into the cell's merged mesh, so density costs vertices, not draw calls.
- *   Teletrack (OTB parlour): tote boards, TV odds monitors, grilled betting windows, standing ledges and high tables,
+ *   Teletrack (OTB parlor): tote boards, TV odds monitors, grilled betting windows, standing ledges and high tables,
  *     ashtray stands, ankle-deep discarded tickets, overflowing bins, smoke.
  *   Dukes' garage: a two-post lift (vehicle slot for the vehicles system), a parts wall, a bench with a vice, an air
  *     compressor and hose reel, an engine hoist, a creeper, drip pans, a tyre rack.
@@ -214,7 +214,7 @@ export function dressTelegraph(k: Kit, b: Box) {
     void Dd;
   });
 }
-/** Taxi licence bureau: a forms rack, notices and regulations on the walls, ashtray stands, queue rails at the windows. */
+/** Hack License Bureau: a forms rack, notices and regulations on the walls, ashtray stands, queue rails at the windows. */
 export function dressTaxi(k: Kit, b: Box) {
   const y0 = b[1], W = b[3] - b[0];
   k.at(y0, () => {

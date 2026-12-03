@@ -42,6 +42,18 @@
       "name": "Pack of chewing gum"
     },
     {
+      "id": "item.shopping_bag",
+      "name": "A shopping bag (new shoes)"
+    },
+    {
+      "id": "item.car_radio",
+      "name": "An 8-track car radio"
+    },
+    {
+      "id": "item.fire_extinguisher",
+      "name": "Diner's fire extinguisher"
+    },
+    {
       "id": "item.flashlights",
       "name": "Box of flashlights"
     },

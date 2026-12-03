@@ -19,6 +19,8 @@ export interface WheelState {
   restLen: number; k: number; c: number;
   /** Shot-out / blown tyre: runs on the rim. */
   flat: boolean;
+  /** Torn off in a crash: no suspension or tyre force; that corner of the chassis drops and drags. */
+  missing?: boolean;
   len: number; prevLen: number; contact: boolean;
   load: number; steer: number;
   spin: number; omega: number;
@@ -208,6 +210,7 @@ export class VehiclePhysics {
       // wheel steer (Ackermann)
       // steer > 0 turns right; the inner wheel turns more (Ackermann)
       w.steer = w.front && Math.abs(tanD) > 1e-4 ? Math.atan(wb / (wb / tanD - w.side * tr / 2)) : 0;
+      if (w.missing) { w.prevLen = w.len; w.contact = false; w.len = w.restLen; w.ground = null; comps.push(0); continue; }
       // hardpoint world
       _hp.copy(w.hp).applyQuaternion(_q).add(_o.set(t.x, t.y, t.z));
       // steered forward in world

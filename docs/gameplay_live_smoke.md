@@ -112,3 +112,45 @@ JSON: `docs/gameplay_live_smoke_058edc29.json`. This build has UI's reel-change 
   - Real play can hit the same thing when a retry or skip lands mid-dialogue.
   - Fix: `runDialogue(...).then(() => this.next())` should check that the same mission run is still active (a run token).
 - **Teach doubles** (melee and disarm sent twice): already fixed in gameplay eda68858, which this build predates.
+
+## VISUAL smoke on engine f2afb341 (2026-12-03): RED on one item
+Oversight's lesson: the earlier smokes passed while M1/M2's enemies were invisible. `tools/gameplay/liveVisual.cjs` now asserts that a rendered Character is in the scene graph where gameplay puts each entity, and takes a screenshot looking at it (CDP capture). Results and shots: `docs/visual_f2afb341/`.
+
+| # | Entity | Result |
+|---|---|---|
+| V1 | the player | ✅ `character:char.teddy_arce` at the player |
+| V2 | pedestrians (sim crowd) | ✅ 204 drawn against 179 sim peds within 60 m |
+| V3 | M2's movers | ✅ two `npc.prentiss_mover` bodies, each at 0 m from its agent |
+| V4 | M1's gunman | ✅ `npc.stickup_man`, gun in hand. The drawn gun is the generic `weapon.pistol`, not gameplay's `weapon.boone_22_parlor` (weapon model fallback). |
+| V5 | a brawler taken over from the crowd | ✅ a ped body at the agent |
+| V6 | a foot patrolman | ✅ `npc.beat_cop` at the unit (new in f2afb341) |
+| V7 | a gun knocked out of a hand (disarm) | ❌ nothing drawn where gameplay drops it. **M1's first-hour disarm lesson asks for a pickup the player can't see.** |
+
+**Logic-only entities found** (gameplay creates them; nothing in the engine draws them):
+- **Dropped guns** (`g.droppedGuns`, `{id, weapon, x, z}`): draw the weapon model on the ground, and remove it when it leaves the list (picked up).
+- **Fires on props:** a burning newsstand or trash can (`fire` events: ignited, spread, out).
+- **Hydrant geysers** (`geyser {id, on}`): already on the engine's effects list.
+- **The thrown distraction object** (stealth throw): its flight and landing.
+- **The passenger gunner** (`setGunner`): no body seated and posed in the passenger seat.
+- **The loose horse** (sim `horseStates`): the vehicles stream is building the body.
+
+## VISUAL smoke on engine 5ce60b10 (2026-12-03): GREEN, 7/7
+Shots and JSON: `docs/visual_5ce60b10/`.
+
+| # | Entity | Result |
+|---|---|---|
+| V1–V6 | player, crowd, M2's movers, M1's gunman, brawler, foot patrolman | ✅ as on f2afb341. The patrolman is `cop10`: the nine boot-time beat posts (registerBeatPosts) took cop1–cop9. |
+| V7 | the disarmed gun | ✅ drawn on the ground in `gunplay-fx` at gameplay's drop point (engine GunplayFx) |
+
+- **The gun is hard to see.** In the shot it's a small dark shape in the roadway, so a phone player can easily miss it. UI could mark a dropped gun the way it marks witnesses.
+- **The gunman's gun model** is still the generic `weapon.pistol` (the engine has per-weapon models on its list).
+- **Since f2afb341**, the engine says GunplayFx also draws prop fires and hydrant geysers.
+- **Still logic-only:**
+  - the stealth thrown object;
+  - the passenger gunner's seated body;
+  - the loose horse (vehicles).
+
+## The Runaway from the Garden, live on engine ff8a7cdf (2026-12-03): not playable yet
+**Tool:** `tools/gameplay/liveHorse.cjs` (`docs/live_horse_ff8a7cdf/`). It starts the quest at its herd objective through MissionRuntime and puts the player on her north side.
+
+**Result:** no horse and no herd. The engine's wiring is in place (MissionGlue systemPrepare → `bindHorse`, then `beginHerd`). But this build's sim has no `spawnHorse`, because sim's horses (c58fcb72) aren't merged. So `bindHorse` returns null and the objective falls back to its escort. The horse's body (vehicles) is also still to come. Re-run once both are merged.

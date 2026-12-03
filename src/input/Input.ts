@@ -17,7 +17,7 @@ import { GamepadState, Btn, type PadFamily } from './Gamepad';
 import { settings } from '../settings/Settings';
 
 export type ButtonAction =
-  | 'rise' | 'sink' | 'sprint' | 'jump' | 'use' | 'photo' | 'map' | 'hud' | 'pause'
+  | 'rise' | 'sink' | 'sprint' | 'jump' | 'use' | 'vehicle' | 'photo' | 'map' | 'hud' | 'perf' | 'pause'
   | 'confirm' | 'back' | 'navUp' | 'navDown' | 'navLeft' | 'navRight' | 'tabPrev' | 'tabNext'
   // UI stream (ENGINE_RESPONSES ui 3): pockets, weapon selector, cutscene skip (hold), map waypoint
   | 'inventory' | 'weaponSelect' | 'skip' | 'waypoint'
@@ -30,8 +30,8 @@ export type ButtonAction =
 export type Device = 'kbm' | 'touch' | PadFamily;
 
 const KEYMAP: Record<string, ButtonAction> = {
-  KeyE: 'rise', Space: 'jump', KeyQ: 'sink', ControlLeft: 'sink', ShiftLeft: 'sprint', ShiftRight: 'sprint',
-  KeyF: 'use', KeyP: 'photo', KeyM: 'map', F3: 'hud', Backquote: 'hud', Escape: 'pause',
+  KeyE: 'use', PageUp: 'rise', Space: 'jump', KeyQ: 'sink', PageDown: 'sink', ControlLeft: 'sink', ShiftLeft: 'sprint', ShiftRight: 'sprint',
+  KeyF: 'vehicle', KeyP: 'photo', KeyM: 'map', F3: 'hud', Backquote: 'hud', F9: 'perf', Escape: 'pause',
   Enter: 'confirm', Backspace: 'back', ArrowUp: 'navUp', ArrowDown: 'navDown', ArrowLeft: 'navLeft', ArrowRight: 'navRight',
   BracketLeft: 'tabPrev', BracketRight: 'tabNext',
   KeyI: 'inventory', Tab: 'weaponSelect', KeyX: 'waypoint', KeyB: 'lookBehind', KeyC: 'shoulderSwap',
@@ -45,7 +45,7 @@ export const DEFAULT_KEYS: Partial<Record<ButtonAction, string[]>> = {};
 for (const [code, a] of Object.entries(KEYMAP)) (DEFAULT_KEYS[a] ??= []).push(code);
 for (const [code, as] of Object.entries(KEY_EXTRA)) for (const a of as) (DEFAULT_KEYS[a] ??= []).push(code);
 /** Actions the player may rebind (menu navigation stays fixed so a bad binding can always be undone). */
-export const REBINDABLE: ButtonAction[] = ['sprint', 'jump', 'use', 'photo', 'map', 'pause', 'inventory', 'weaponSelect', 'waypoint', 'skip', 'rise', 'sink', 'hud', 'lookBehind', 'shoulderSwap', 'aim', 'fire', 'reload', 'melee', 'cover', 'lock', 'crouch'];
+export const REBINDABLE: ButtonAction[] = ['sprint', 'jump', 'use', 'vehicle', 'photo', 'map', 'pause', 'inventory', 'weaponSelect', 'waypoint', 'skip', 'rise', 'sink', 'hud', 'lookBehind', 'shoulderSwap', 'aim', 'fire', 'reload', 'melee', 'cover', 'lock', 'crouch'];
 
 /** Effective code -> actions map: defaults, with any action the player rebound taking only its new keys. */
 function buildKeymap(bindings: Record<string, { keys: string[]; pad: number[] }>): Map<string, ButtonAction[]> {
@@ -73,10 +73,10 @@ function padMap(preset: [Btn, ButtonAction][], bindings: Record<string, { keys: 
   return out;
 }
 export const PAD_PRESETS: Record<'standard' | 'classic' | 'lefthanded', [Btn, ButtonAction][]> = {
-  standard: [[Btn.L3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.R3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.RB, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
-  classic: [[Btn.A, 'sprint'], [Btn.X, 'jump'], [Btn.Y, 'use'], [Btn.R3, 'photo'], [Btn.B, 'reload'], [Btn.RB, 'melee'], [Btn.Down, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
+  standard: [[Btn.L3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.R3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.RB, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
+  classic: [[Btn.A, 'sprint'], [Btn.X, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.R3, 'photo'], [Btn.B, 'reload'], [Btn.RB, 'melee'], [Btn.Down, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
   // left-handed: same face buttons as standard; sticks (and stick clicks) are swapped in poll()
-  lefthanded: [[Btn.R3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.L3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.LB, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
+  lefthanded: [[Btn.R3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.L3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.LB, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
 };
 
 const MAX_YAW_RATE = 2.8; // rad/s at full stick, sensitivity 1
@@ -147,6 +147,21 @@ export class Input {
     this.activeDevice = d;
     if (d !== 'kbm' && document.pointerLockElement === this.dom) document.exitPointerLock?.();
     for (const l of this.deviceListeners) l(d);
+  }
+  /** The label a prompt should print for an action on a device ('E', 'F', 'Y', '△'), from the live bindings; null on touch
+   *  or when unbound. */
+  glyph(action: ButtonAction, device: 'mouse' | 'pad' | 'touch'): string | null {
+    if (device === 'touch') return null;
+    if (device === 'mouse') {
+      for (const [code, as] of this.keymap) if (as.includes(action)) return code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Mouse0$/, 'LMB').replace(/^Mouse2$/, 'RMB');
+      return null;
+    }
+    const s = settings.data, pm = padMap(PAD_PRESETS[s.controlPreset] ?? PAD_PRESETS.standard, s.bindings);
+    const b = pm.find(([, a]) => a === action)?.[0];
+    if (b === undefined) return null;
+    const ps = this.promptStyle === 'playstation';
+    const names: Record<number, string> = ps ? { 0: '✕', 1: '○', 2: '□', 3: '△' } : { 0: 'A', 1: 'B', 2: 'X', 3: 'Y' };
+    return names[b] ?? ['LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', 'Up', 'Down', 'Left', 'Right'][b - 4] ?? null;
   }
   /** Which glyph set prompts should use (respects the settings override). */
   get promptStyle(): 'xbox' | 'playstation' | 'keyboard' | 'touch' {

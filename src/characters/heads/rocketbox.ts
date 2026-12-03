@@ -14,6 +14,7 @@ import { SkinNodeMaterial } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
 import { hairMaterial, hairStrands } from '../render/materials';
+import { strandTangents } from '../render/meshes';
 import { JOINT_INDEX as JI } from '../rig';
 import type { Appearance } from '../body/appearance';
 
@@ -258,8 +259,14 @@ export type HeadFace = NonNullable<ReturnType<typeof headFaceExtents>>;
  */
 export interface NeckData { r: Float32Array; y0: number; y1: number; cx: number; cz: number }
 const NA = 32, NY = 8;
+/** ?oldneck=1: the previous ICT neck stitch (tall-window profile, 35 mm band, no tuck), for A/B */
+export const OLD_NECK = typeof location !== 'undefined' && location.search.includes('oldneck');
 /** Raw neck profile (transferable from the build worker). */
-export function neckProfileData(pos: Float32Array, joints: Float32Array, y0: number, y1: number): NeckData {
+/** ring: the head's seam height by angle. Given, the profile is one radius per angle measured in a thin window at the
+ *  seam (6 mm under to 10 mm over it): any taller window also measured our hidden jaw underside and skull base (which
+ *  lie nearly flat 1-3 cm over the seam) or, lower, the trapezius, and the stitched head neck was pulled out to them as
+ *  a jagged collar in close-ups (Delphine, board 75). */
+export function neckProfileData(pos: Float32Array, joints: Float32Array, y0: number, y1: number, ring?: (x: number, z: number) => number): NeckData {
   const cx = joints[JI.neck_01 * 3], cz = joints[JI.neck_01 * 3 + 2];
   const r = new Float32Array(NA * NY);
   for (let k = 0; k < pos.length / 3; k++) {
@@ -271,6 +278,21 @@ export function neckProfileData(pos: Float32Array, joints: Float32Array, y0: num
     r[b * NA + a] = Math.max(r[b * NA + a], Math.hypot(x, z));
   }
   for (let it = 0; it < 4; it++) for (let b = 0; b < NY; b++) for (let a = 0; a < NA; a++) if (!r[b * NA + a]) r[b * NA + a] = Math.max(r[b * NA + (a + 1) % NA], r[b * NA + (a + NA - 1) % NA], b > 0 ? r[(b - 1) * NA + a] : 0);
+  if (ring && !OLD_NECK) {
+    const r1 = new Float32Array(NA);
+    for (let k = 0; k < pos.length / 3; k++) {
+      const x = pos[k * 3] - cx, y = pos[k * 3 + 1], z = pos[k * 3 + 2] - cz;
+      if (Math.abs(x) > 0.09 || Math.abs(z) > 0.09) continue;
+      const t = ring(pos[k * 3], pos[k * 3 + 2]);
+      if (y < t - 0.006 || y > t + 0.01) continue;
+      const a = Math.floor(((Math.atan2(x, z) + Math.PI) / (2 * Math.PI)) * NA) % NA;
+      r1[a] = Math.max(r1[a], Math.hypot(x, z));
+    }
+    for (let it = 0; it < 6; it++) for (let a = 0; a < NA; a++) if (!r1[a]) r1[a] = Math.max(r1[(a + 1) % NA], r1[(a + NA - 1) % NA]);
+    // a light smoothing round the neck (single stray vertices)
+    const sm1 = r1.map((v, a) => (r1[(a + NA - 1) % NA] + 2 * v + r1[(a + 1) % NA]) / 4);
+    for (let b = 0; b < NY; b++) for (let a = 0; a < NA; a++) r[b * NA + a] = sm1[a];
+  }
   return { r, y0, y1, cx, cz };
 }
 export function neckSampler(d: NeckData) {
@@ -280,7 +302,7 @@ export function neckSampler(d: NeckData) {
   };
 }
 /** Radial profile of our neck (pre-lift), for stitching the head's neck ring onto our body. */
-export function neckProfile(pos: Float32Array, joints: Float32Array, y0: number, y1: number) { return neckSampler(neckProfileData(pos, joints, y0, y1)); }
+export function neckProfile(pos: Float32Array, joints: Float32Array, y0: number, y1: number, ring?: (x: number, z: number) => number) { return neckSampler(neckProfileData(pos, joints, y0, y1, ring)); }
 
 export interface HeadMeshOpts {
   lift: number; tint?: [number, number, number]; neck?: ReturnType<typeof neckProfile>;
@@ -301,7 +323,8 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
     // neck stitch: the bottom 25 mm of the head's neck blends onto our neck surface
     if (o.neck && !h.kind[v]) {
       // band: 25 mm (ICT heads: 35 mm, matching assemble's lower trim of our neck, headBand)
-      const band = (h.meta as { packed?: boolean }).packed ? 0.035 : 0.025;
+      // (ICT: 14 mm, with the thin-window profile; our neck's teeth above it are tucked in by assemble)
+      const band = (h.meta as { packed?: boolean }).packed ? (OLD_NECK ? 0.035 : 0.014) : 0.025;
       const rb = fit.ringY(p[0], p[2]), w = sm(rb + band, rb, p[1]);
       if (w > 0) {
         const { r, cx, cz } = o.neck(p[0], p[1], p[2]);
@@ -327,6 +350,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   const bt = o.bodyTone ? hexRGB(o.bodyTone).map(toLin) : null;
   const m = new THREE.SkinnedMesh(geo, headMaterial(h, o.tint ?? [1, 1, 1], bt as [number, number, number] | null));
   m.bind(skeleton, bindMatrix);
+  if (typeof location !== 'undefined' && location.search.includes('nohead')) m.visible = false; // debug: our neck alone
   m.frustumCulled = false; m.castShadow = true;
   return m;
 }
@@ -490,6 +514,8 @@ export function headWithHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, 
   geo.setAttribute('m1', new THREE.BufferAttribute(cat(hair.m1, 4, (_v, c) => (c === 0 ? 7 : c === 1 ? 5 : c === 2 ? hairGrey : 0)), 4));
   const I = new Uint32Array(hair.index.length + idx.length); I.set(hair.index); for (let i = 0; i < idx.length; i++) I[hair.index.length + i] = idx[i] + hn;
   geo.setIndex(new THREE.BufferAttribute(I, 1));
+  // strand directions from the conformed card positions (the face part gets unused ones)
+  geo.setAttribute('tangent', new THREE.BufferAttribute(strandTangents(geo.attributes.position.array, geo.attributes.uv.array, I, hn + n), 4));
   geo.computeBoundingSphere();
   tmp.geometry.dispose();
   const bt = o.bodyTone ? hexRGB(o.bodyTone).map(toLin) as [number, number, number] : null;

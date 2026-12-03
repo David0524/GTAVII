@@ -82,30 +82,38 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
   const J = JI.Head;
   const seg = ctx.lod === 0 ? 28 : ctx.lod === 1 ? 18 : 10;
   const tilt = (a: number, _r: number, y: number): V3 => [0, -Math.cos(a) * 0.012 * (y < 0.02 ? 1 : 0.5), 0];
+  // crowns are sized for an average skull: on a tall head (Delroy's, 17 cm from the head joint to the crown) the
+  // skull came through the top of a cap. Stretch a crown profile so its top clears our skull top by 12 mm.
+  let skullTop = -Infinity; for (let k = 0; k < ctx.F.n; k++) if (ctx.F.part[k] === PART.head) skullTop = Math.max(skullTop, ctx.shape.pos[k * 3 + 1]);
+  const fit = (prof: [number, number][]): [number, number][] => {
+    const top = Math.max(...prof.map((q) => q[1]));
+    const k = Number.isFinite(skullTop) ? Math.max(1, (skullTop + 0.012 + volume * 0.5 - c[1]) / top) : 1;
+    return prof.map(([r, y]) => [r, y > 0 ? y * k : y]);
+  };
   switch (h.kind) {
     case 'fedora': case 'straw': {
       const brim = h.kind === 'straw' ? 0.045 : 0.055;
       // brim (snap-brim: down at the front, up at the back)
       lathe(mb, c, rx, rz, [[1 + (brim / rx), -0.004], [1.0, 0.0], [1.0, 0.004], [1 + (brim / rx), 0.002]], seg, m, J, (a, r) => [0, (r > 1.05 ? 1 : 0) * (Math.cos(a) > 0 ? -0.012 : 0.01) * Math.abs(Math.cos(a)), 0]);
       lathe(mb, c, rx, rz, [[1.0, 0.0], [1.0, 0.03]], seg, band, J, tilt);
-      lathe(mb, c, rx, rz, [[1.0, 0.03], [0.97, 0.08], [0.85, 0.11], [0.45, 0.105], [0.0, 0.09]], seg, m, J, (a, r, y) => [0, y > 0.09 ? -Math.max(0, Math.cos(a)) * 0.012 - (r < 0.6 ? 0.012 : 0) : 0, 0]);
+      lathe(mb, c, rx, rz, fit([[1.0, 0.03], [0.97, 0.08], [0.85, 0.11], [0.45, 0.105], [0.0, 0.09]]), seg, m, J, (a, r, y) => [0, y > 0.09 ? -Math.max(0, Math.cos(a)) * 0.012 - (r < 0.6 ? 0.012 : 0) : 0, 0]);
       break;
     }
     case 'flatCap': case 'newsboy': {
       const puff = h.kind === 'newsboy' ? 1.12 : 1.02;
-      lathe(mb, c, rx, rz, [[1.0, -0.005], [1.02 * puff, 0.025], [0.95 * puff, 0.05], [0.5, 0.065], [0, 0.066]], seg, m, J, (a, _r, y) => [0, 0, y > 0.02 ? Math.max(0, Math.cos(a)) * 0.03 : 0]);
+      lathe(mb, c, rx, rz, fit([[1.0, -0.005], [1.02 * puff, 0.025], [0.95 * puff, 0.05], [0.5, 0.065], [0, 0.066]]), seg, m, J, (a, _r, y) => [0, 0, y > 0.02 ? Math.max(0, Math.cos(a)) * 0.03 : 0]);
       // bill
       visor(mb, c, rx, rz, 0.055, -0.002, -0.012, m, J);
       break;
     }
     case 'knit': case 'beret': {
       if (h.kind === 'beret') lathe(mb, [c[0] + 0.01, c[1] + 0.01, c[2]], rx * 1.15, rz * 1.15, [[0.92, -0.01], [1.05, 0.03], [0.6, 0.06], [0, 0.065]], seg, m, J);
-      else lathe(mb, c, rx, rz, [[1.01, -0.015], [1.03, 0.03], [0.95, 0.07], [0.6, 0.11], [0, 0.12]], seg, m, J);
+      else lathe(mb, c, rx, rz, fit([[1.01, -0.015], [1.03, 0.03], [0.95, 0.07], [0.6, 0.11], [0, 0.12]]), seg, m, J);
       break;
     }
     case 'sunHat':
       lathe(mb, c, rx, rz, [[1 + 0.095 / rx, -0.02], [1.0, 0.0], [1.0, 0.004], [1 + 0.095 / rx, -0.016]], seg, m, J);
-      lathe(mb, c, rx, rz, [[1.0, 0.0], [0.95, 0.07], [0.5, 0.09], [0, 0.092]], seg, m, J);
+      lathe(mb, c, rx, rz, fit([[1.0, 0.0], [0.95, 0.07], [0.5, 0.09], [0, 0.092]]), seg, m, J);
       break;
     case 'headscarf':
       lathe(mb, [c[0], c[1] - 0.03, c[2] - 0.005], rx + 0.01, rz + 0.01, [[1.02, -0.02], [1.04, 0.03], [0.95, 0.08], [0.6, 0.12], [0, 0.13]], seg, m, J, (a, _r, y) => [0, Math.cos(a) > 0.6 && y < 0.04 ? 0.04 * (Math.cos(a) - 0.6) : 0, 0]);

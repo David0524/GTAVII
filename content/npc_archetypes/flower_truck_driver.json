@@ -13,8 +13,9 @@
     {
       "from": "04:00",
       "to": "09:00",
-      "area": "W 28th St and deliveries",
-      "activity": "drive"
+      "area": "Flower District",
+      "activity": "drive",
+      "where": "W 28th St and deliveries"
     }
   ],
   "density": {

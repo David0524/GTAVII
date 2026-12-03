@@ -18,6 +18,7 @@ import { CanyonAnalyzer, interiorReverb, lerpReverb, OUTDOOR_KINDS } from './aco
 import { RoomTone } from './world/roomTone';
 import { AssetBank, GROUPS, RESIDENT_GROUPS } from './assets/bank';
 import { EngineGrains } from './vehicles/engineGrains';
+import { ROUTE_DEFAULT_SPEAKER, matchCall, slotEmotion, speakersFor, splitCall, type CallLine } from './dialogue/routeCalls';
 import { makeNoise, noiseBytes, bufferSource, type Noise } from './synth/live';
 import { CityMap, weekday } from './world/cityMap';
 import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio } from './world/ambience';
@@ -60,6 +61,8 @@ export class AudioSystem {
   private ambience: Ambience | null = null;
   private vehicles!: VehicleAudio;
   private engineGrains: EngineGrains | null = null;
+  /** CC0 field-recording layer (blended with the synthesis, which stays as the fallback). false = synthesis only (A/B). */
+  recordings = true;
   /** Player-car engines: recorded CC0 grains blended with the synthesis (true) or synthesis only. */
   set hybridEngines(on: boolean) { if (this.vehicles) this.vehicles.hybrid = on; }
   private footsteps: Footsteps | null = null;
@@ -110,6 +113,7 @@ export class AudioSystem {
       peds: { near: 0, fromSim: false },
       emit: (type, e) => { for (const cb of this.listeners[type] ?? []) cb(e); },
       oneShot: (family, o) => this.oneShot(family, o),
+      loadGroup: (g) => this.bank.loadGroup(g),
       live: true,
     };
     this.env = env;
@@ -202,9 +206,10 @@ export class AudioSystem {
     runAudioTimers(this.runtime.ctx); runAudioSleepers(this.runtime.ctx);
     this.vm.listener = listener;
     // Weather smoothing: rain ramps over ~15 s; roads stay wet ~15 min after.
-    const w = env.weather; const target = this.weatherTarget === 'rain' ? 1 : 0;
+    const w = env.weather; const target = this.weatherTarget === 'rain' ? this.rainTarget : 0;
     w.rain += (target - w.rain) * Math.min(1, dt / 15); if (w.rain < 1e-3) w.rain = 0;
     w.wet = Math.max(w.rain, w.wet - dt / 900); w.kind = this.weatherTarget;
+    this.mixer.setLineActive(this.vm.speaking()); // street (horns, sirens, traffic) under any line
     // Canyon acoustics at 10 Hz.
     let tc = performance.now();
     if ((this.canyonT -= dt) <= 0) {
@@ -238,6 +243,8 @@ export class AudioSystem {
     if (m.night > 0.2) want.push('night');
     if (this.env.interior) want.push('interior');
     if (this.env.clock.weekday === 0 || this.env.clock.date.endsWith('-07-04')) want.push('calendar');
+    if (this.recordings && this.bank.recFamilies.length) want.push('rec'); // loops from CC0 field recordings (traffic wash, room, rain on cloth)
+    this.bank.wanted = new Set(want);
     for (const g of want) if (!this.bank.groupsLoaded.has(g)) void this.bank.loadGroup(g);
   }
 
@@ -251,7 +258,9 @@ export class AudioSystem {
     c.minutes = ((minutesSinceMidnight % 1440) + 1440) % 1440; c.hour = c.minutes / 60;
     if (date) { c.date = date; c.weekday = weekday(date); }
   }
-  setWeather(w: Weather) { this.weatherTarget = w; if (this.env && w === 'rain' && this.env.weather.rain === 0) this.env.weather.rain = 0.02; }
+  /** `rain` 0..1 for 'rain' (0.2 drizzle, 0.5 steady, 1 downpour); the level eases there over ~15 s. */
+  setWeather(w: Weather, rain = 1) { this.weatherTarget = w; this.rainTarget = Math.max(0, Math.min(1, rain)); if (this.env && w === 'rain' && this.env.weather.rain === 0) this.env.weather.rain = 0.02; }
+  private rainTarget = 1;
 
   /** area: 'all', a district id ('garment','fur','flower','eighth','deuce','herald') or 'x,z,radius'. */
   setPower(area: string, state: Power) {
@@ -291,6 +300,40 @@ export class AudioSystem {
   private interior: { kind: string | null; blend: number; volume?: number } = { kind: null, blend: 0 };
   private roomTone: RoomTone | null = null;
 
+  /**
+   * A route call-out from the UI ('audio:route_call' { voice, text }): narrative's template filled with the turn's
+   * name, spoken by the passenger. `passenger` (their cast id) picks the voice within the context when known.
+   * Stitched from build-time fragments (dialogue/routeCalls.ts); any missing fragment falls back to the placeholder.
+   */
+  async routeCall(voice: string, text: string, passenger?: string) {
+    if (!this.dialogue || !this.env) return;
+    this.routePool ??= fetch(this.baseUrl + 'content/barks/route_calls.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const pool = await this.routePool; const lines: CallLine[] = pool?.lines ?? []; const table: Record<string, string> = pool?.voiceByPassenger ?? {};
+    const speaker = passenger && speakersFor(voice, table).includes(passenger) ? passenger : ROUTE_DEFAULT_SPEAKER[voice] ?? 'npc.cab_fare_businessman';
+    const m = matchCall(text, voice, lines), lib = this.voiceLib; let buf: AudioBuffer | null = null;
+    if (lib && m) {
+      // Fixed parts and the slot name interleaved: part0 slot part1 [slot part2 ...]; empty parts skipped.
+      const sp = splitCall(m.line.text)!, em = m.line.emotion, se = slotEmotion(voice, lines); const seq: string[][] = [];
+      sp.parts.forEach((p, i) => { if (p) seq.push([em ?? 'neutral', p]); if (i < sp.parts.length - 1) seq.push([se, m.value]); });
+      const parts = await Promise.all(seq.map(([e, t]) => lib.get(speaker, e, t, 0.8))); const need = seq.map(() => true);
+      if (parts.every((b, i) => !need[i] || b)) {
+        const bufs = parts.filter((b): b is AudioBuffer => !!b), gap = Math.round(0.06 * this.env.ctx.sampleRate);
+        const n = bufs.reduce((a, b) => a + b.length, 0) + gap * (bufs.length - 1); buf = this.env.ctx.createBuffer(1, n, this.env.ctx.sampleRate);
+        let o = 0; for (const b of bufs) { buf.copyToChannel(b.getChannelData(0), 0, o); o += b.length + gap; }
+      }
+    } else if (lib && !/[{}]/.test(text)) buf = await lib.get(speaker, lines.find((l) => l.text === text)?.emotion, text, 0.8);
+    if (buf) this.routeStats.stitched++; else this.routeStats.placeholder++;
+    const l = this.vm.listener.position; this.dialogue.system.bark(text, () => [l[0], l[1], l[2]] as Vec3, speaker, true, m?.line.emotion ?? 'neutral', buf);
+  }
+  private routePool: Promise<{ lines: CallLine[]; voiceByPassenger: Record<string, string> } | null> | null = null;
+  routeStats = { stitched: 0, placeholder: 0 };
+  /** Narrative's wind-up tin bird in a shop window (the tin_birds stranger's tell): chirps every 3-6 s, audible within
+   *  ~6 m, until the returned function is called (the stranger done, the window empty). */
+  tinBird(id: string, at: Vec3): () => void { return this.ambience ? this.ambience.tinBird(id, at) : () => {}; }
+  /** Open (or shut) a fire hydrant at x, z: a high-pressure jet slapping the street until shut. */
+  hydrant(x: number, z: number, open = true) { this.ambience?.hydrant(x, z, open); }
+  /** A lightning strike `distance` m away: 'lightning' fires now, the thunder (with canyon echoes) after distance / 343 s. */
+  thunder(distance: number) { this.ambience?.thunder(distance); }
   /** Load a vehicle class's recorded engine (hybrid) before it's attached: on the loading screen, or as the player nears a car. */
   prepareVehicle(profile: string): Promise<void> { return this.vehicles ? this.vehicles.prepare(profile) : Promise.resolve(); }
   /**
@@ -409,11 +452,12 @@ export class AudioSystem {
   play(event: string, at?: Vec3, params: Record<string, number> = {}): void {
     if (!this.loaded) return;
     switch (event) {
-      case 'horn': this.vehicles.horn(['sedan', 'taxi', 'bus', 'box_truck', 'compact'][params.kind ?? 0] ?? 'sedan', at ?? this.vm.listener.position, params.duration ?? 0.6); return;
+      case 'horn': this.vehicles.horn(['sedan', 'taxi', 'bus', 'box_truck', 'compact'][params.kind ?? 0] ?? 'sedan', at ?? this.vm.listener.position, params.duration ?? 0.6, undefined, { force: true }); return; // scripted: always sounds
       case 'impact': this.vehicles.impact(at ?? this.vm.listener.position, params.impulse ?? 5000); return;
       case 'skid': this.vehicles.tyreChirp(at ?? this.vm.listener.position, params.intensity ?? 0.8); return;
       case 'siren': this.ambience?.triggerSiren(); return;
-      case 'thunder': { const near = (params.near ?? 0) > 0.5; void this.bank.loadGroup('rain').then(() => this.oneShot(near ? 'thunder.near' : 'thunder.far', { category: 'weather', gain: near ? 0.42 : 0.28 })); return; }
+      case 'train': this.ambience?.train(); return;
+      case 'thunder': { const near = (params.near ?? 0) > 0.5; this.ambience?.thunder(params.distance ?? (near ? 800 : 4000)); return; }
       case 'footstep': this.footstep({ position: at ?? this.vm.listener.position, intensity: params.intensity }); return;
       // Elevators (engine Elevators.ts): 'elevator.doors' with { gate: 1 } is the Corwin's brass scissor gate.
       case 'elevator.doors': {
@@ -437,12 +481,12 @@ export class AudioSystem {
   private elevRide: { stop(): void } | null = null;
 
   private oneShot(family: string, o: OneShotOpts = {}) {
-    const buf = this.bank.get(family);
+    const buf = this.bank.get(family, o.variant);
     if (!buf) { const g = Object.entries(GROUPS).find(([, f]) => f.includes(family))?.[0]; if (g) void this.bank.loadGroup(g); return null; }
     const rate = o.rate ?? 1; const cat = o.category ?? (family.startsWith('ui.') ? 'ui' : 'impact');
     const bus = o.bus ?? (cat === 'ui' ? 'ui' : AMBIENT_CATS.has(cat) ? 'ambience' : 'sfx');
     return this.vm.play({ name: family, bus, category: cat, priority: o.priority ?? (cat === 'ui' ? 10 : 5), gain: (o.gain ?? 1) * this.bank.gainOf(family), at: o.at, vel: o.vel, doppler: o.doppler, occlude: o.occlude ?? !!o.at, wet: o.wet, delay: o.delay, room: o.room, own: o.own,
-      duration: buf.duration / rate, resumable: true, pinned: cat === 'ui', build: (ctx) => bufferSource(ctx, buf, { rate }) });
+      duration: buf.duration / rate, resumable: true, pinned: cat === 'ui', build: (ctx) => bufferSource(ctx, buf, { rate, lp: o.lp }) });
   }
 
   /**
@@ -468,7 +512,7 @@ export class AudioSystem {
   get stats() {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 }, engineGrains: this.engineGrains ? { ...this.engineGrains.stats } : null,
-      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
+      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, route: { ...this.routeStats }, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
       dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };

@@ -11,7 +11,7 @@ import type { Rng } from './worklets/dsp';
 export type Weather = 'clear' | 'overcast' | 'rain';
 export type Power = 'on' | 'dim' | 'off';
 
-export interface OneShotOpts { bus?: Exclude<BusId, 'master'>; category?: Category; gain?: number; rate?: number; priority?: number; at?: Vec3 | (() => Vec3); vel?: () => Vec3; wet?: number; doppler?: boolean; /** Start delay in seconds (sample-accurate). */ delay?: number; /** Override occlusion (image-source echoes sit behind the wall they model). */ occlude?: boolean; /** In the listener's room (room tone): not muffled as outside. */ room?: boolean; /** With the listener (their own car): not muffled as outside. */ own?: boolean }
+export interface OneShotOpts { bus?: Exclude<BusId, 'master'>; category?: Category; gain?: number; rate?: number; priority?: number; at?: Vec3 | (() => Vec3); vel?: () => Vec3; wet?: number; doppler?: boolean; /** Start delay in seconds (sample-accurate). */ delay?: number; /** Override occlusion (image-source echoes sit behind the wall they model). */ occlude?: boolean; /** In the listener's room (room tone): not muffled as outside. */ room?: boolean; /** With the listener (their own car): not muffled as outside. */ own?: boolean; /** This variant of the family (echoes of one take). */ variant?: number; /** Low-pass the take (Hz): distance, echoes off far facades. */ lp?: number }
 
 export interface Env {
   ctx: BaseAudioContext;
@@ -32,6 +32,8 @@ export interface Env {
   peds: { near: number; fromSim: boolean };
   emit(type: string, e: unknown): void;
   oneShot(family: string, o?: OneShotOpts): Voice | null;
+  /** Make a bank group resident (async). */
+  loadGroup(group: string): Promise<void>;
   /** Gate for anything that schedules: false while the context is suspended or the game is paused. */
   live: boolean;
   /** 0..1 how much the listener is in a park (set by the ambience mix). */

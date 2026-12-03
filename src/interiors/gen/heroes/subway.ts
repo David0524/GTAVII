@@ -152,7 +152,7 @@ export function genHeraldSquare(c: GenCtx) {
   }   // dressing kit: gum, newspapers, grime (not past the yellow strips)
   // ------------------------------------------------ the old 33rd St passage (west off the mezzanine, half-shuttered)
   const pasz0 = mz0 + 2.0, pasz1 = pasz0 + 3.0, pLen2 = 40, pasx1 = mx0, pasx0 = mx0 - pLen2;
-  const pas = k.cell('passage_33rd', [pasx0, ym - 0.6, pasz0, pasx1, ym + 2.8, pasz1], -1);
+  const pas = k.cell('interior.passage_33rd', [pasx0, ym - 0.6, pasz0, pasx1, ym + 2.8, pasz1], -1);
   k.portalRect(mez, pas, mx0, pasz0, mx0, pasz1, ym, ym + 2.5);
   tileRoom(k, pasx0, pasz0, pasx1, pasz1, ym, 2.8, {}, ['x1']);
   // the half-shuttered gate (locked roll-down grille) a little way in

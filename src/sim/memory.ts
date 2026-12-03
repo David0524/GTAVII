@@ -93,11 +93,36 @@ export class Memory {
     return WEIGHT[p.memKind as MemKind] <= -3 && p.nerve < 0.55;
   }
 
+  /** air temperature (F) for heat lines (Simulation passes the scenarios' value) */
+  tempF = () => 75;
+  private nextAmbient = 60;
+  ambient = 0;
+
+  /** People talking to themselves and each other about the day (narrative's idle / rain / heat / brownout / night
+   *  pools): now and then (every 1.5-3 min) someone standing or walking near the player says a line. */
+  private ambientLine(pl: { x: number; z: number }) {
+    const S = this.S;
+    if (S.t < this.nextAmbient) return;
+    this.nextAmbient = S.t + S.rng.range(90, 180);
+    const cands: Ped[] = [];
+    S.pGrid.query(pl.x, pl.z, 12, (i) => { const p = S.peds[i]; if (p && p.alive && !p.cop2 && (p.greetCd ?? 0) <= S.t && ['loiter', 'queue', 'waitBus', 'waitCross', 'walk', 'vendor'].includes(p.state) && Math.hypot(p.x - pl.x, p.z - pl.z) < 12) cands.push(p); });
+    if (!cands.length) { this.nextAmbient = S.t + 20; return; }
+    const p = cands[S.rng.int(cands.length)];
+    // what's on people's minds: a dark signal nearby, the rain, the heat, the hour
+    let dark = false;
+    for (const j of S.net.dark) { const J = S.net.g.junctions[j]; if (Math.hypot(J.x - p.x, J.z - p.z) < 90) { dark = true; break; } }
+    const h = S.minute / 60;
+    const context = dark ? 'brownout' : S.weather === 'rain' ? 'rain' : this.tempF() >= 90 && h > 10 && h < 20 ? 'heat' : h >= 22 || h < 5 ? 'night' : 'idle';
+    p.greetCd = S.t + 45; this.ambient++;
+    S.emit('pedGreets', { id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood: 'ambient', recall: null, archetype: p.arch.def.id, x: p.x, z: p.z, ambient: true });
+  }
+
   step(dt: number) {
     const S = this.S;
     if (S.t < this.nextGreet) return;
     this.nextGreet = S.t + 0.5;
     const pl = S.actors.find((a) => a.kind === 'player'); if (!pl) return;
+    this.ambientLine(pl);
     const sp = Math.hypot(pl.vx, pl.vz);
     S.pGrid.query(pl.x, pl.z, 4, (i) => {
       const p = S.peds[i];

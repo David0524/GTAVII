@@ -18,10 +18,10 @@ P = [
   "Deep sky blue and white; a meridian globe with one swept wing, never a plain banded sphere.", "in use"),
  ("brand.chrysalis", "Chrysler (the Chrysler Building)", "Chrysalis", "carmaker / building", 0.75, "A shell something beautiful hatches from. The motor company makes the 'Butterfly' sedan.",
   "Stainless Art Deco; sunburst crown; entrance letters only.", "in use"),
- ("brand.met_lifeline", "Metropolitan Life (MetLife)", "Metropolitan Lifeline", "insurer / building", 0.8, "'Throw yourself a Lifeline. Premiums due Tuesday.'",
-  "Carved classical caps over the Madison Ave entrance; the clock faces plain.", "in use"),
- ("brand.ny_lifelong", "New York Life", "New York Lifelong", "insurer / building", 0.8, "'Coverage for the rest of your life, however long the policy says that is.'",
-  "Bronze caps on grey limestone; the gold pyramid roof unchanged (architecture).", "in use"),
+ ("brand.met_lifeline", "Metropolitan Life (MetLife)", "Megapolitan Life", "insurer / building", 0.75, "'Megapolitan Life: a big policy for a big city. Premiums due Tuesday.'",
+  "Carved classical caps over the Madison Ave entrance; the clock faces plain.", "revised (was Metropolitan Lifeline: the real name verbatim plus a suffix; brand pass 3 Dec)"),
+ ("brand.ny_lifelong", "New York Life", "New Yawk Life", "insurer / building", 0.75, "'New Yawk Life: we'll tawk you into it. Coverage for life, however long the policy says that is.'",
+  "Bronze caps on grey limestone; the gold pyramid roof unchanged (architecture).", "revised (was New York Lifelong: the real name verbatim plus a suffix; brand pass 3 Dec)"),
  ("brand.amalgamated", "Allied Chemical (Allied Chemical Tower)", "Amalgamated Chemical", "chemical company / building", 0.7, "'Amalgamated: better living, mostly.'",
   "Plain white crown letters; the news zipper below runs the Ticker's headlines.", "in use"),
  ("brand.checkmate_cab", "Checker (Checker Motors cabs)", "Checkmate Cab", "taxi maker", 0.75, "'Checkmate: your move, Mac.' The cab that always wins the lane.",
@@ -39,7 +39,7 @@ P = [
  ("brand.lucky_quarter", "(arcade: original)", "Lucky Quarter Amusements", "arcade", None, "", "Chasing bulbs, yellow sheet metal.", "original"),
  # vehicles chat's makes (originals)
  ("brand.ostrander", "(full-line Detroit maker: original)", "Ostrander Motor Car Co.", "carmaker", None, "", "Vehicles chat registry.", "original"),
- ("brand.delacorte", "(luxury division: original)", "Delacorte", "carmaker", None, "", "Vehicles chat registry.", "original"),
+ ("brand.delacorte", "(luxury division: original)", "Valmonde", "carmaker", None, "", "Vehicles chat registry.", "original, renamed (was Delacorte, shared with a live publisher; brand pass 3 Dec; web check found no live Valmonde carmaker)"),
  ("brand.whitcomb", "(economy division: original)", "Whitcomb", "carmaker", None, "", "Vehicles chat registry.", "original"),
  # vehicle makers (vehicles chat request, 2 Dec 2026)
  ("brand.harlan_davies", "Harley-Davidson", "Harlan-Davies Motor Co.", "motorcycles", 0.75, "'Harlan-Davies: loud enough to hear in Jersey.' The police Patrol 650 rides on it.",
@@ -55,12 +55,12 @@ P = [
  ("brand.pep_up", "Pepsi-Cola", "Pep-Up Cola", "soda", 0.7, "'Pep-Up: for the generation that's still awake.'", "Red, white and blue split circle with a lightning stripe.", "available"),
  ("brand.marlbrawl", "Marlboro", "Marlbrawl", "cigarettes", 0.75, "'Come to where the fighting is.' A cowboy with a black eye.", "Red chevron 'roof' pack feel, drawn fresh with a lasso.", "available"),
  ("brand.ghoul", "Kool", "Ghoul Menthols", "cigarettes", 0.7, "'Come up to Ghoul.' The ad shows a pale man smiling.", "Green and white, a penguin replaced by a crow.", "available"),
- ("brand.shafter", "Schaefer beer", "Shafter Beer", "beer", 0.8, "'The one beer to have when you're having more than one. Then another.'", "Gold and red label; a stein instead of the real seal.", "available"),
+ ("brand.shafter", "Schaefer beer", "Shuffler Beer", "beer", 0.75, "'The one beer to have when you're shuffling home after more than one.'", "Gold and red label; a stein instead of the real seal.", "available, revised (was Shafter: a sound-alike; brand pass 3 Dec)"),
  ("brand.rhinegilt", "Rheingold", "Rhinegilt Extra Dry", "beer", 0.75, "'Rhinegilt: my beer is extra dry, my landlord is extra wet.' (Miss Rhinegilt contest posters)", "Gold script on white, a river line underneath.", "available"),
  ("brand.nadines", "Nathan's Famous", "Nadine's Infamous", "hot dogs (Coney Island chain)", 0.75, "'Nadine's Infamous: the frank they talk about.'", "Green and yellow sign, drawn fresh.", "available"),
  ("brand.hoarder_hart", "Horn & Hardart", "Hoarder & Hart Automat", "automat chain", 0.8, "'Hoarder & Hart: nickels in, pie out, no questions.'", "Art Deco chrome; a coin-slot window wall.", "available"),
  ("brand.chock_nerves", "Chock full o'Nuts", "Chock Full o' Nerves", "coffee shop chain", 0.8, "'The heavenly coffee for jumpy people.'", "Black and yellow, the city-skyline can feel drawn fresh.", "available"),
- ("brand.ny_tomes", "The New York Times", "The New York Tomes", "newspaper", 0.8, "'All the news that's fit to lift.' (it's heavy)", "Blackletter masthead feel, a fresh face.", "available"),
+ ("brand.ny_tomes", "The New York Times", "The Manhattan Tomes", "newspaper", 0.7, "'All the news that's fit to lift.' (it's heavy)", "Blackletter masthead feel, a fresh face.", "available, revised (was New York Tomes: a one-letter swap; brand pass 3 Dec)"),
  ("brand.gambles", "Gimbels", "Gambles", "department store", 0.75, "'Does Mercy's tell Gambles? Gambles tells everybody.'", "Blue serif caps, a striped awning.", "available"),
  ("brand.choose_manhattan", "Chase Manhattan Bank", "Choose Manhattan Bank", "bank", 0.75, "'You have a friend at Choose. Choose wisely.'", "Never the octagon: a pair of crossed arrows (a choice) in a square.", "available"),
  ("brand.moribund", "Mobil", "Moribund Oil", "gasoline", 0.7, "'Moribund: the gas crisis has never looked better.' (1973-74 shortages)", "Red Pegasus replaced by a tired horse; blue and red.", "available"),
@@ -91,6 +91,9 @@ def slug(s):
 ALIAS = {"Western Reunion Telegrams": "Western Reunion", "Moretti & Sons": "Moretti & Sons Wholesale Florists"}
 
 
+KEEP_ID = {"Halvorsen": "brand.mercer"}   # renamed 3 Dec (was Mercer, a real defunct carmaker); id kept so references hold
+
+
 def originals(have):
     """Every invented business, shop, vendor brand, gun maker and luxury seller, with the gameplay ids that name it."""
     J = lambda f: json.loads((C / f).read_text())
@@ -111,7 +114,7 @@ def originals(have):
     w = J("items/weapons.json")
     for m in w["makers"]:
         n = m["name"]; first = n.split()[0].split("-")[0]
-        add(n, "gun maker", [x["id"] for x in w["weapons"] if x["name"].startswith(first)])
+        add(n, "gun maker", [x["id"] for x in w["weapons"] if x["name"].startswith(first)], KEEP_ID.get(n))
     for g in J("luxury.json")["goods"]:
         SID = {"shop.lux.rivkin_buttons_trims": "Rivkin Buttons & Trims", "shop.krause_hardware": "Krause Hardware", "shop.lux.cobbler_w37": "Tomasic Custom Shoes"}
         if g.get("sellerId") in SID:
@@ -132,6 +135,17 @@ def main():
     ids = [b["id"] for b in out["brands"]]; assert len(ids) == len(set(ids)), [x for x in ids if ids.count(x) > 1]
     flagged = [b["id"] for b in out["brands"] if b["similarity"] is not None and not (0.7 <= b["similarity"] <= 0.8)]
     out["flagged"] = flagged
+    # Pre-ship trademark list: every parody (real != original) plus renamed originals; a lawyer reviews before release.
+    out["trademarkCheck"] = {
+        "note": "Pre-ship trademark list (NAMING.md section 3). All parodies, plus originals renamed for clashing with a real mark. Re-check each individually (and USPTO) before ship.",
+        "parodies": [b["name"] for b in out["brands"] if b["similarity"] is not None],
+        "renamed3Dec": [
+            {"id": "brand.met_lifeline", "was": "Metropolitan Lifeline", "now": "Megapolitan Life", "why": "real name verbatim + suffix"},
+            {"id": "brand.ny_lifelong", "was": "New York Lifelong", "now": "New Yawk Life", "why": "real name verbatim + suffix"},
+            {"id": "brand.shafter", "was": "Shafter Beer", "now": "Shuffler Beer", "why": "sound-alike of Schaefer"},
+            {"id": "brand.ny_tomes", "was": "The New York Tomes", "now": "The Manhattan Tomes", "why": "one-letter swap"},
+            {"id": "brand.delacorte", "was": "Delacorte", "now": "Valmonde", "why": "original that shared a live publisher's name (Delacorte Press)"},
+            {"id": "item.mercer_38_pocketbook (maker)", "was": "Mercer", "now": "Halvorsen", "why": "original that shared a defunct real carmaker's name; web check found no live Halvorsen Arms"}]}
     (C / "brands.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     print(len(out["brands"]), "brands (", len(P), "curated );", "flagged:", flagged)
 
