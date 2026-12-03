@@ -559,7 +559,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const house = { cho: seated(cho), lead: seated(lead), lou: louPort, harold: offstage(-726.6, -1574.0), mulvaney: offstage(-726.9, -1574.0) };
     const y42 = r2(heightAt(-731, -1558) + SIDEWALK);
     const harold: XZ = [-735.54, -1569.48], mul: XZ = [-734.22, -1569.48];
-    const shots: Record<string, { actors?: Record<string, { keys: { t: number }[] }> }> = {
+    type Held = Record<string, unknown> & { actors?: Record<string, Record<string, unknown> & { keys: (Record<string, unknown> & { t: number })[] }> };
+    const shots: Record<string, Held> = {
         // the house from the back aisle: the two heads in row F, the empty seat, the beam over them from the booth port
         s1: { camera: { keys: fixCam([-733.2, 5.3, -1574.9], [-732.2, 4.1, -1587.5], 24, 6, [0, -0.05, -1.0]) }, actors: house },
         // Mrs. Cho in profile from the aisle, her hand on the empty seat's armrest
