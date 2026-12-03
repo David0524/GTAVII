@@ -5,7 +5,7 @@
  * keyboard input (W/Shift/F/E/Space/1-4/Enter, CDP-trusted) and mouse look. Reads the game only the way a player reads
  * the screen: the objective's target and the minimap's pencilled route (T.ui.model.route), the prompt, the HUD.
  *
- *   node tools/gameplay/firstHourBot.cjs <built checkout (dist/)> <out dir> [webgl|webgpu] [minutes cap = 45]
+ *   node tools/gameplay/firstHourBot.cjs <built checkout (dist/)> <out dir> [webgl|webgpu] [minutes cap = 45] [quality: low|medium|high]
  *
  * Mouse look: Chromium's CDP mouse events carry no movementX under pointer lock, so look deltas are dispatched as
  * `mousemove` events with movementX on the locked element: the engine's own Input handler takes them exactly as a mouse.
@@ -29,7 +29,8 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const [W, OUT, BACKEND = 'webgl', CAP_MIN = '45'] = process.argv.slice(2);
+const [W, OUT, BACKEND = 'webgl', CAP_MIN = '45', QUALITY = ''] = process.argv.slice(2);
+const QS = (extra = '') => { const q = [BACKEND === 'webgl' ? 'webgl=1' : '', QUALITY ? `quality=${QUALITY}` : '', extra].filter(Boolean).join('&'); return q ? `?${q}` : ''; };
 if (!W || !OUT) { console.error('usage: firstHourBot.cjs <built checkout> <out dir> [webgl|webgpu] [minutes]'); process.exit(2); }
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 4300 + Math.floor(Math.random() * 300);
@@ -226,7 +227,9 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
   const teleport = (target) => ev((t) => window.__T74.player.teleport?.(t[0], t[1]) ?? null, target);
 
   // ------------------------------------------------------------------ the hour
-  await p.goto(`http://localhost:${PORT}/${BACKEND === 'webgl' ? '?webgl=1' : ''}`, { timeout: 180000 });
+  let crashed = null; p.on('crash', () => { crashed = `page crashed at ${el().toFixed(0)} s`; });
+  try {
+  await p.goto(`http://localhost:${PORT}/${QS()}`, { timeout: 180000 });
   const titled = await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
   await sleep(2500);
   await step('title', titled, `backend ${await ev(() => window.__T74?.backend)}`);
@@ -250,7 +253,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
   if (!m1ok && m1?.window) {
     // carry on at M1's window with the engine's rig parameter, so the rest of the hour still gets played
     const [hh, mm] = m1.window[0].split(':').map(Number), at = `${String(hh).padStart(2, '0')}:${String(mm + 5).padStart(2, '0')}`;
-    await p.goto(`http://localhost:${PORT}/?time=${at}${BACKEND === 'webgl' ? '&webgl=1' : ''}`, { timeout: 180000 });
+    await p.goto(`http://localhost:${PORT}/${QS(`time=${at}`)}`, { timeout: 180000 });
     await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).catch(() => {});
     await sleep(2000); await p.getByText('New game', { exact: true }).first().click().catch(() => {}); await sleep(3000); await handleModals();
     await p.waitForFunction(() => window.__T74.screen === 'play', null, { timeout: 600000, polling: 2000 }).catch(() => {}); await lock();
@@ -311,6 +314,10 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
     if (!o.start && num === 3 && after && (after.start ? after.number > 3 : after.mission !== o.mission)) break;
   }
   await step('end', true, `hour capped at ${CAP_MIN} min; ran ${(el() / 60).toFixed(1)} min`);
+  } catch (e) {
+    steps.push({ step: crashed ? 'PAGE CRASHED' : 'bot error', pass: false, t: +el().toFixed(0), shot: null, notes: (crashed ?? e.message).slice(0, 200), issues: [{ owner: crashed ? 'engine' : 'bot', what: crashed ? `the tab crashed (${BACKEND}${QUALITY ? `, quality ${QUALITY}` : ''}): out of memory under SwiftShader?` : e.message.slice(0, 160) }] });
+    log(`FAIL ${steps.at(-1).step}: ${steps.at(-1).notes}`);
+  }
 
   // ------------------------------------------------------------------ table + contact sheet
   const md = ['| # | step | pass | t (s) | frame p50/p95 ms | notes | issues (owner) |', '|---|---|---|---|---|---|---|',
