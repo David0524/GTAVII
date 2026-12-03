@@ -234,6 +234,7 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 2
 .u-shop .sh-preview:empty { display: none; }
 .u-shop .pv-art { display: grid; place-items: center; min-height: 220px; color: #f2f2f2; opacity: .92; }
 .u-shop .pv-art svg { width: min(260px, 60%); height: auto; }
+.u-shop .pv-art img { width: min(300px, 70%); height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
 .u-shop .pv-nm { font: 700 30px/1.1 var(--f-voice); color: #fff; }
 .u-shop .pv-note { margin: 0; font: 400 17px/1.35 var(--f-ui); color: rgba(255,255,255,.78); }
 .u-shop .pv-facts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font: 400 15.5px var(--f-ui); color: rgba(255,255,255,.85); }

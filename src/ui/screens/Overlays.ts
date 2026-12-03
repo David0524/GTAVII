@@ -34,10 +34,16 @@ export class ShopCounter extends Modal {
         <div class="sh-cash"><span class="a-label">In your pocket</span><b class="a-num">${money(inv.cash)}</b></div></aside></div><div class="u-foot">${this.footer()}</div>`;
     // GTA's shops show the thing itself, big, with its facts and price: the focused row drives this pane
     const pv = this.root.querySelector<HTMLElement>('.sh-preview')!;
-    const preview = (name: string, note: string | undefined, facts: string[], price: string, kind: string, warn = '') => {
+    const preview = (name: string, note: string | undefined, facts: string[], price: string, kind: string, warn = '', itemId = '') => {
       const ic = (kind === 'weapon' ? 'weapon' : kind === 'clothing' ? 'clothes' : kind === 'food' ? 'food' : kind === 'valuable' ? 'cash' : 'pockets') as IconName;
       pv.innerHTML = `<div class="pv-art">${icon(ic, 220)}</div><b class="pv-nm">${esc(name)}</b>${note ? `<p class="pv-note">${esc(note)}</p>` : ''}
         <ul class="pv-facts">${facts.map((f) => `<li>${f}</li>`).join('')}</ul><div class="pv-price"><b class="a-num">${price}</b>${warn ? `<em>${warn}</em>` : ''}</div>`;
+      // the thing itself, as the street draws it (engine itemThumb); the drawn icon stays if the render fails
+      pv.dataset.item = itemId;
+      if (itemId && this.host.itemThumb) void itemThumbUrl(this.host, itemId).then((url) => {
+        if (!url || pv.dataset.item !== itemId) return;
+        const art = pv.querySelector('.pv-art'); if (art) art.innerHTML = `<img src="${url}" alt="">`;
+      });
     };
     const close = document.createElement('button'); close.className = 'u-btn'; close.textContent = 'Leave'; this.root.querySelector('.close')!.appendChild(close);
     const counter = this.root.querySelector('.sh-counter')!;
@@ -68,7 +74,7 @@ export class ShopCounter extends Modal {
           <span class="tags">${carry ? `<i>Carry · ${carry}</i>` : ''}${it.stock ? `<i>${it.stock} left</i>` : ''}${it.illegal ? '<i class="il">Illegal</i>' : ''}</span>
           <span class="price a-num">${money(it.price)}${short ? `<em>Short ${money(it.price - inv.cash)}</em>` : ''}</span>`;
         counter.appendChild(b);
-        const show = () => preview(it.name, it.note, [carry ? `Carried in: ${carry.toLowerCase()}` : '', it.stock ? `${it.stock} left` : '', it.illegal ? '<span class="il">Illegal to carry</span>' : ''].filter(Boolean), money(it.price), it.kind, short ? `You're ${money(it.price - inv.cash)} short` : '');
+        const show = () => preview(it.name, it.note, [carry ? `Carried in: ${carry.toLowerCase()}` : '', it.stock ? `${it.stock} left` : '', it.illegal ? '<span class="il">Illegal to carry</span>' : ''].filter(Boolean), money(it.price), it.kind, short ? `You're ${money(it.price - inv.cash)} short` : '', it.id);
         if (!items.some((x) => x.focus)) show();
         items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : r.text === 'no_permit' ? 'Not without a permit, friend. Centre Street, then come back.' : (r.text ?? ''); this.render(); } });
       }
@@ -80,7 +86,7 @@ export class ShopCounter extends Modal {
         const b = document.createElement('button'); b.className = `sh-card${it.hot ? ' illegal' : ''}`;
         b.innerHTML = `<span class="nm"><b>${esc(it.name)}</b><small>${it.hot ? 'Hot: he pays less for it.' : 'He looks it over.'}</small></span><span class="tags">${it.hot ? '<i class="il">Hot</i>' : ''}</span><span class="price a-num">${money(v, false)}</span>`;
         counter.appendChild(b);
-        const show = () => preview(it.name, it.hot ? 'Hot: he pays less for it.' : 'He looks it over.', [], money(v, false), it.kind);
+        const show = () => preview(it.name, it.hot ? 'Hot: he pays less for it.' : 'He looks it over.', [], money(v, false), it.kind, '', it.id);
         if (!items.some((x) => x.focus)) show();
         items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'sell', shop: s.id, item: it.id }); this.msg = r.text ?? ''; this.render(); } });
       }
@@ -202,4 +208,12 @@ export class Choices extends Modal {
     this.nav.update(dt); // back does nothing: a choice must be made (untimed ones wait forever)
     if (this.nav.index !== before && this.armed) { this.armed = ''; this.root.querySelectorAll('.ch-btn.armed').forEach((x) => x.classList.remove('armed')); }
   }
+}
+
+/** One render per item id for the session (engine caches too); null when the host can't render (headless WebGPU readback). */
+const thumbUrls = new Map<string, Promise<string | null>>();
+function itemThumbUrl(host: UiHost, id: string): Promise<string | null> {
+  let p = thumbUrls.get(id);
+  if (!p) { p = host.itemThumb!(id).then((b) => URL.createObjectURL(b), () => null); thumbUrls.set(id, p); }
+  return p;
 }
