@@ -18,6 +18,7 @@ import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 import { facadeOpenings } from '../../facade';
+import * as FS from './foreshadow';
 
 const MARBLE = tint(M.marble, '#d8d0c0');
 const MARBLE_DK = tint(M.marble, '#6a5a4a');
@@ -95,6 +96,7 @@ export function genPennsylvanian(c: GenCtx) {
     for (const ux of [x0 + W * 0.25 + 0.7, x0 + W * 0.75 - 0.7]) { k.cyl(ux, 0, WALL_T + 4.2, 0.18, 0.62, tint(M.chrome, '#8a8478'), 12, { collide: true }); k.cyl(ux, 0.62, WALL_T + 4.2, 0.16, 0.01, tint(M.paper, '#c8b890'), 10); }
   });
   P.wallClock(k, (gal.x0 + gal.x1) / 2, 3.95, zl - 0.03, 0, -1);
+  FS.fsEasel(k, 'buyers_banquet', gal.x1 + 1.6, zl - 1.4, 0.4);   // foreshadow: WELCOME FURRIERS · BUYERS' DINNER · GRAND BALLROOM
   for (const x of [x0 + W * 0.25, x0 + W * 0.5, x0 + W * 0.75]) P.chandelier(k, x, (WALL_T + zl) / 2, H, x === x0 + W * 0.5 ? 2.6 : 2.0);
   k.marker('spawn', x0 + W / 2, 0, WALL_T + 1.4, 'Hotel Pennsylvanian lobby');
   k.marker('wait', x0 + W / 2 - 2.2, 0.42, WALL_T + 6.5, 'lobby sofa');

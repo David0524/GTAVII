@@ -106,3 +106,14 @@ export function fsHighLinePrint(k: Kit, x: number, y: number, z: number, nx: num
     k.artSlot('photo', x + nx * 0.014, y, z + nz * 0.014, 0.52, 0.39, nx, nz, undefined, undefined, 'int.fs_high_line_after');
   });
 }
+/** An easel sign in a hotel lobby (buyers_banquet: WELCOME FURRIERS · BUYERS' DINNER · GRAND BALLROOM), facing heading yaw. */
+export function fsEasel(k: Kit, key: string, x: number, z: number, yaw: number) {
+  k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw), BR = tint(M.chrome, '#b8985a');
+    for (const s2 of [-1, 1]) k.tube([x + rx * s2 * 0.32 + fx * 0.12, 0, z + rz * s2 * 0.32 + fz * 0.12], [x + rx * s2 * 0.26, 1.75, z + rz * s2 * 0.26], 0.012, BR, 5);
+    k.tube([x - fx * 0.45, 0, z - fz * 0.45], [x, 1.6, z], 0.012, BR, 5);
+    const bx = x + fx * 0.06, bz = z + fz * 0.06;
+    k.box(bx - Math.abs(rx) * 0.33 - Math.abs(fx) * 0.01, 0.75, bz - Math.abs(rz) * 0.33 - Math.abs(fz) * 0.01, bx + Math.abs(rx) * 0.33 + Math.abs(fx) * 0.01, 1.62, bz + Math.abs(rz) * 0.33 + Math.abs(fz) * 0.01, tint(M.paper, '#efe8d4'), { occlude: false });
+    k.artSlot('sign', bx + fx * 0.012, 1.185, bz + fz * 0.012, 0.6, 0.8, fx, fz, undefined, undefined, `int.fs_${key}_before`);
+  });
+}
