@@ -42,6 +42,11 @@ export interface SimLike {
   /** missions (requested from sim 2026-12-02): a race rival's pace multiplier; the brownout's dark signals */
   setVehicleSpeedMul?(vehicleId: number, mul: number): void;
   setSignalsDark?(dark: boolean): void;
+  /** loose horses (sim c58fcb72: The Runaway from the Garden) */
+  spawnHorse?(x: number, z: number, variant?: number): number;
+  horseLure?(id: number, at: { x: number; z: number } | null): boolean;
+  horseLead?(id: number, actorId: string | null): boolean;
+  readonly horseStates?: readonly { id: number; x: number; z: number; state: string; calm: number }[];
   readonly vehicles?: readonly { id: number; x: number; z: number }[];
   /** sim memory.ts (39af2cb): the street remembers what the player did; the block's standing decays (~15 min half-life). */
   remember?(kind: SimMemKind, x: number, z: number, opts?: { witnessR?: number; pedId?: number }): void;

@@ -23,6 +23,7 @@ import { Phones } from './items/phone';
 import { Props, PROP_DEFS, type PropType } from './props/props';
 import { FurnitureStream, type FurnitureItem } from './props/furniture';
 import { Teach, SPRINT_TEACH_M } from './meta/teach';
+import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, type AttackKind, type FighterProfile } from './combat/melee';
@@ -514,6 +515,75 @@ export class Gameplay {
       C.ids.push(id);
     });
   }
+  // ------------------------------------------------------------------ the loose horse (missions/horse.ts; sim's horse)
+  /** the quest's horse: its sim id, and which verb is running (herd, soothe, lead) */
+  private horse: { id: number; herd: HerdState | null; soothe: SootheState | null; lead: boolean; leadWanted: boolean; broke: boolean; flavour: Set<string>; herdT: number } | null = null;
+  /** Put the quest's horse on the street through the sim (or adopt one already there). Returns its id, or null with no sim support. */
+  bindHorse(at: [number, number] | { id: number }) {
+    const sim = this.simLike; if (!sim?.spawnHorse) return null;
+    const id = 'id' in (at as object) ? (at as { id: number }).id : sim.spawnHorse((at as [number, number])[0], (at as [number, number])[1]);
+    this.horse = { id, herd: null, soothe: null, lead: false, leadWanted: false, broke: false, flavour: new Set(), herdT: 0 };
+    if (!this.horseWired) {
+      this.horseWired = true;
+      // what breaks a soothe: gunfire on the block, a horn close by; her bolt is the groom's line
+      this.on('shot', (e: { origin?: V3 }) => { const v = this.horseView(); if (this.horse && v && (!e.origin || Math.hypot(e.origin[0] - v.x, e.origin[2] - v.z) < 120)) this.horse.broke = true; });
+      sim.on?.('honk', (e: { x: number; z: number }) => { const v = this.horseView(); if (this.horse && v && Math.hypot(e.x - v.x, e.z - v.z) < SOOTHE.breakR) this.horse.broke = true; });
+      sim.on?.('horseBolt', (e: { id: number }) => { if (this.horse && e.id === this.horse.id) this.horseBark('bolt'); });
+    }
+    return id;
+  }
+  private horseWired = false;
+  private horseView() { const h = this.horse; return h ? this.simLike?.horseStates?.find((x) => x.id === h.id) ?? null : null; }
+  /** o4 herd: from/to as positions (the engine resolves narrative's corners). Poll herdState(). */
+  beginHerd(spec: HerdSpec) { if (!this.horse) return false; this.horse.herd = startHerd(spec); this.horse.herdT = 0; this.horse.soothe = null; this.leadHorse(false); return true; }
+  herdState() { const h = this.horse?.herd, v = this.horseView(); if (!h || !v) return null; return { done: h.done, toGoM: Math.round(Math.hypot(v.x - h.spec.to[0], v.z - h.spec.to[1])), pausedS: Math.max(0, +h.pauseFor.toFixed(1)), horse: v.state }; }
+  /** o5 soothe: `seconds` beside her with the button held (doubled without sugar). Poll sootheState(). */
+  beginSoothe(o: { seconds?: number; withinM?: number } = {}) {
+    if (!this.horse || !this.player) return false;
+    const sugar = this.inv.has(this.player.lead, 'item.sugar_cubes');
+    this.horse.herd = null; this.horse.soothe = startSoothe({ ...o, sugar }); return true;
+  }
+  sootheState() { const s = this.horse?.soothe; return s ? { done: s.done, progress: +(s.got / s.need).toFixed(2), seconds: s.need, holding: s.holding } : null; }
+  /** o6 lead: on the halter, she follows at a walk; a sprint drops it (the context button takes it back). */
+  leadHorse(on: boolean) {
+    const h = this.horse; if (!h) return false;
+    if (on) { h.soothe = null; h.herd = null; } // the lead is the last verb: it replaces the others
+    h.leadWanted = on; h.lead = on && !!this.simLike?.horseLead?.(h.id, on ? (this.player?.id ?? 'player') : null);
+    if (!on) this.simLike?.horseLead?.(h.id, null);
+    return h.lead;
+  }
+  /** a line from the quest (narrative's herd.lines keys: start, bolt, corner, rack, cab, done) */
+  private horseBark(line: string) { const h = this.horse; if (!h) return; const v = this.horseView(); this.emit('bark', { id: `horse:${h.id}`, pool: 'horse', line, bark: line, at: v ? [v.x, 0, v.z] : null }); }
+  private updateHorse(dt: number) {
+    const h = this.horse, p = this.player; if (!h || !p) return;
+    const v = this.horseView(); if (!v) return;
+    const pos = p.position();
+    if (h.herd) {
+      h.herdT += dt;
+      const r = stepHerd(h.herd, { x: v.x, z: v.z, bolting: v.state === 'bolt' }, { x: pos[0], z: pos[2] }, dt);
+      this.simLike?.horseLure?.(h.id, r.lure);
+      for (const e of h.herd.events) this.horseBark(e);
+      if (h.herdT > 6 && !h.flavour.has('rack')) { h.flavour.add('rack'); this.horseBark('rack'); } // she's been at the racks on 37th
+      if (!h.flavour.has('cab') && (this.simLike?.vehicles ?? []).some((c: { x: number; z: number; speed?: number }) => Math.hypot(c.x - v.x, c.z - v.z) < 9 && (c.speed ?? 0) < 0.5)) { h.flavour.add('cab'); this.horseBark('cab'); }
+    }
+    if (h.soothe) {
+      const d = Math.hypot(v.x - pos[0], v.z - pos[2]);
+      const r = stepSoothe(h.soothe, { dist: d, speed: this.pc.speed, sprinting: this.pc.sprinting, broke: h.broke }, dt);
+      h.broke = false;
+      if (r === 'broken') this.emit('notice', { kind: 'horseStartled', id: h.id });
+      if (r === 'done' && !h.flavour.has('soothed')) { h.flavour.add('soothed'); if (this.inv.has(p.lead, 'item.sugar_cubes')) this.inv.take(p.lead, 'item.sugar_cubes'); this.emit('notice', { kind: 'horseCalm', id: h.id }); }
+    }
+    if (h.leadWanted && h.lead && this.pc.sprinting) { h.lead = false; this.simLike?.horseLead?.(h.id, null); this.emit('notice', { kind: 'leadDropped', id: h.id }); }
+  }
+  /** the context button beside the horse: soothe (o5), take the halter (o6) */
+  private horseContext(p: V3) {
+    const h = this.horse, v = this.horseView(); if (!h || !v) return null;
+    if (Math.hypot(v.x - p[0], v.z - p[2]) > SOOTHE.withinM + 0.5) return null;
+    if (h.soothe && !h.soothe.done && !h.soothe.holding) return { kind: 'sootheHorse', label: 'Soothe her', target: `horse:${h.id}` };
+    if (h.leadWanted && !h.lead) return { kind: 'takeHalter', label: 'Take the halter', target: `horse:${h.id}` };
+    return null;
+  }
+
   private updateTeach(dt: number) {
     const T = this.teach, p = this.player; if (!p) return;
     // walking: "push to the rim to run" after 20 m without sprinting; sprinting is the use
@@ -1453,7 +1523,7 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ one context button (TOUCH_CONTROLS.md)
   /** What the single context button would do right now, highest priority first. The UI shows `label`. */
-  contextAction(): { kind: 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
+  contextAction(): { kind: 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
     const p = this.player.position();
     const enc = [...this.policeSys.units.values()].find((u) => u.state === 'encounter' && Math.hypot(u.x - p[0], u.z - p[2]) < 6);
@@ -1484,6 +1554,7 @@ export class Gameplay {
     // on foot with nobody to fight and nothing else here: say hello to a passer-by (hold / alt: mouth off)
     for (const a of this.ai.agents.values()) if (a.wounded && a.alive && !a.spared && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < Gameplay.DOWNED.spareR) return { kind: 'spare', label: 'Leave him be', target: a.id };
     { const c = this.confrontedBy(); if (c) return { kind: 'shoveBack', label: 'Shove back', target: `ped:${c.pedId}` }; }
+    { const hc = this.horseContext(p); if (hc) return hc as never; }
     // a witness on his way to report you, within reach: lean on him, or (hold) pay him off (narrative M1 o7b's verbs)
     for (const w of this.witnesses.list.values()) {
       if (w.perp !== this.player?.id || (w.state !== 'toReport' && w.state !== 'calling')) continue;
@@ -1508,6 +1579,8 @@ export class Gameplay {
       case 'payOff': { const r = this.policeSys.reportFor(this.player.id); this.bribe(a.target!, expectedBribeOf(r?.heat ?? 1)); break; }
       case 'pickUp': this.loot(); break;
       case 'leanOnWitness': if (a.target) this.intimidate(a.target); break;
+      case 'sootheHorse': if (this.horse?.soothe) this.horse.soothe.holding = true; break;
+      case 'takeHalter': this.leadHorse(true); break;
       case 'shoveBack': { const c = this.confrontedBy(); if (c) { this.confronts.delete(c.pedId); this.startBrawl(c.pedId, 'shoved'); } break; }
       case 'takedown': this.takedown(); break;
       case 'answerPhone': this.phones.answer(this.player.lead, a.target!); break;
@@ -1619,6 +1692,7 @@ export class Gameplay {
     if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); if (this.lastLock) this.teach.did('lock_on'); }
     this.updateGunner(dt);
     this.updateTeach(dt);
+    this.updateHorse(dt);
     if (this.pendingFurniture) { const f = this.pendingFurniture; this.pendingFurniture = null; this.bindFurniture(f); }
     this.streamFurniture();
     const T0 = now();

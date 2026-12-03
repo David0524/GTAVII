@@ -1282,3 +1282,17 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - Nerve sets bravery.
   - `surrender: false` means he runs at the end of his nerve; he never puts his hands up.
 - **Tests:** `witness_ui.test.ts` (2), plus one each in combat_objective and simAdapter. 283 pass in all.
+
+## Beat cops, no helicopters, The Runaway from the Garden (2026-12-03)
+- **No helicopters at all.** The `helicopter` unit kind is gone; before, no tier dispatched one, but the kind still existed and could be added. A test escalates a chase to the top tier, with an officer down, and asserts nothing is in the air.
+- **Beat posts:** `registerBeatPosts(resolve)` puts nine men on foot through the engine's corner resolver (`BEAT_POSTS`).
+  - Four fixed posts: Herald Square, Penn Station, Times Square and Madison Square.
+  - Five walking beats: 8th Ave 34th–42nd, 7th Ave 23rd–31st, 6th Ave 35th–42nd, Broadway 26th–33rd and 5th Ave 26th–36th. They walk out and back at a stroll, pausing at each end, and the sim walks them through `goto` when it drives the police.
+  - Before this, the live game had no street cop until a report came in.
+- **The Runaway from the Garden** (narrative `garden_runaway.json`, sim c58fcb72), in `missions/horse.ts` and the facade:
+  - **Herd** (`bindHorse`, `beginHerd`, `herdState`): she walks away from the player. Within 6 m she's lured 5 m directly away, kept inside the avenue's lane box with soft walls. She pauses 3 s at each cross street (the cue to get to her north side). Done within 15 m of 33rd. Bolts never fail.
+  - **Soothe** (`beginSoothe`, `sootheState`, and the context button "Soothe her"): 12 s beside her at a walk, or 24 s without the counter sugar (`item.sugar_cubes`, used up). Gunfire, a horn within 15 m or a sprint halves the progress.
+  - **Lead** (`leadHorse`, and the context button "Take the halter"): she follows at a walk; a sprint drops the halter.
+  - **Barks** use narrative's keys (start, bolt, corner, rack, cab, done) in pool `horse`.
+- **Tests:** `beat_posts.test.ts` (2), `horse.test.ts` (2), and the helicopter check. 292 pass in all.
+- **vs RDR2:** the same three verbs as RDR2's horse handling (approach slow, soothe, lead by the halter), without riding: in 1974 Manhattan she's a problem on Seventh Avenue, not a mount.
