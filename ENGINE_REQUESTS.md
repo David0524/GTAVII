@@ -311,3 +311,10 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **What:** when the player opens or closes an umbrella, call `audio.setUmbrella(open: boolean)`. Indoors needs nothing; audio already mutes it there.
 - **Why:** rain on the canopy over the head comes from a CC0 field recording, about 3 dB under the rain bed around it. With recordings off, the rain synthesis's canvas surface stands in. Measured by tools/audio/realism-check.ts E.
 - **Fallback:** without the call, no umbrella layer plays. Everything else in the rain is unchanged.
+
+## From vehicles: 15. Vehicle reflection environment (one call at startup, one per time-of-day change)
+- **Why:** car paint (clearcoat), glass, chrome and lamp lenses now reflect their own static street-canyon panorama instead of `scene.environment`. Cars always have a sky and a city to reflect on every tier, Low included.
+- **Startup:** `setVehicleEnvironment(vehicleEnvironmentTexture(renderer))`, both exported from `src/vehicles`. It takes one PMREM pass of a 1024×512 canvas, so it's cheap.
+- **Time of day:** `setVehicleEnvironmentIntensity(k)` with k from 1 (day) to about 0.12 (night). The test lot uses `lerp(1, 0.12, night)`.
+- **If not called:** materials fall back to `scene.environment`, which works but reads flatter.
+- **Later:** when the city has real reflection probes, pass a probe's PMREM texture to `setVehicleEnvironment` instead.

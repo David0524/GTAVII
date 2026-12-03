@@ -65,6 +65,8 @@ import { FadeLOD } from './fadeLod';
 /** The camera the game renders with: LOD crossfades follow it (not shadow-map cameras). */
 export function setVehicleViewCamera(camera: THREE.Camera) { FadeLOD.viewCamera = camera; }
 export { setLodCrossfade } from './gen/materials';
+export { setVehicleEnvironment, setVehicleEnvironmentIntensity } from './gen/materials';
+export { vehicleEnvironmentTexture } from './gen/reflectEnv';
 
 export interface VehicleFactory {
   models: readonly { id: string; class: string; displayName: string }[];

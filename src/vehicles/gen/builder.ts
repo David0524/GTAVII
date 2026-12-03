@@ -7,6 +7,8 @@ import * as THREE from 'three/webgpu';
 export const SLOTS = [
   'paint', 'paint2', 'roof', 'vinyl', 'chrome', 'trim', 'rubber', 'glass', 'glassF', 'glassB', 'glassL', 'glassR', 'under',
   'wood', 'white', 'headlamp', 'taillamp', 'indicator', 'reverse', 'grille', 'interior', 'seat',
+  // door / deck-lid shut faces: the body colour in shadow (the panel edge seen in the gap)
+  'shut',
 ] as const;
 export type Slot = (typeof SLOTS)[number];
 

@@ -1055,6 +1055,41 @@ async function main() {
       await sheet(page, cs, 2, 800, 500, 'streetcars_closeup.jpg', cl);
     }
 
+    // ------------------------------------------------------------------ street cars 2: clearcoat + reflections (A/B), grille, lamps, wear, brake dust
+    if (only.has('streetcars2')) {
+      await open(page, 'mode=turntable&quality=high');
+      const cs: Buffer[] = [], cl: string[] = [];
+      const place = (model: string, clean: boolean, dirt: number, night = 0) => page.evaluate(async ([model, clean, dirt, night]) => {
+        const V = window.__VEH; V.setHeroRing(false); V.setNight(night);
+        let mv = 3; if (clean) for (let n = 0; n < 400; n++) { const vv = V.variantOf(model, n); if (vv.wear.age < 0.35 && vv.wear.rust < 0.15 && !vv.wear.mismatch) { mv = n; break; } }
+        V.setModel(model, mv, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: night > 0.3 }); V.simulate(0.5); V.setHeroRing(true); await V.heroReady(); V.player.mats.u.dirt.value = dirt; V.simulate(0.3);
+      }, [model, clean, dirt, night] as [string, boolean, number, number]);
+      const view = async (c: number[], t: number[], fov: number, env = true) => {
+        await page.evaluate(([c, t, fov, env]: [number[], number[], number, boolean]) => {
+          const V = window.__VEH; V.vehicleEnv(env); const o = V.player.object, g = V.player.asset.lod0, zc = (g.minZ + g.maxZ) / 2; o.updateMatrixWorld();
+          const C = o.localToWorld(new o.position.constructor(c[0], c[1], c[2] + zc)), T = o.localToWorld(new o.position.constructor(t[0], t[1], t[2] + zc));
+          V.setCamera(C.x, C.y, C.z, T.x, T.y, T.z, fov);
+        }, [c, t, fov, env] as [number[], number[], number, boolean]);
+        return snap(page);
+      };
+      const EYE: [number[], number[], number] = [[2.9, 1.65, -2.3], [0.5, 0.75, -0.9], 62];
+      const SIDE: [number[], number[], number] = [[3.0, 1.2, 0.3], [0, 0.7, 0], 58];
+      await place('bancroft', true, 0.12);
+      for (const env of [false, true]) { cs.push(await view(...EYE, env)); cl.push(`clean sedan, eye level 2 m, day: vehicle reflection env ${env ? 'ON (clearcoat reflects the street canyon)' : 'off (before)'}`); }
+      await place('bancroft_cab', true, 0.12);
+      for (const env of [false, true]) { cs.push(await view(...SIDE, env)); cl.push(`clean cab, side, day: env ${env ? 'ON: skyline streak along the shoulder, city in the glass' : 'off (before)'}`); }
+      await place('bancroft', true, 0.12, 0.55);
+      for (const env of [false, true]) { cs.push(await view(...EYE, env)); cl.push(`clean sedan, dusk: env ${env ? 'ON (scaled with the time of day)' : 'off (before)'}`); }
+      await place('bancroft_cab', false, 0.5);
+      cs.push(await view([0.9, 0.8, -4.2], [0.25, 0.6, -2.6], 34)); cl.push('cab front: recessed egg-crate grille (blades, back plate, deep chrome surround), sealed-beam lamps');
+      cs.push(await view([0.95, 0.75, -3.4], [0.7, 0.62, -2.7], 30)); cl.push('sealed beams: rolled bezel, parabolic reflector and bulb under a prismatic glass lens');
+      await place('bancroft', false, 0.55);
+      cs.push(await view([2.1, 0.5, -1.0], [0.85, 0.35, -1.45], 30)); cl.push('worn sedan: brake dust on the hubcap toward the rim, kerb-scuffed lettered tyre');
+      cs.push(await view([1.7, 1.0, 0.1], [0.9, 0.85, 0.35], 34)); cl.push('worn sedan: scratches through the clear, fingernail scuffs at the handle, edges rubbed to primer');
+      await sheet(page, cs, 2, 800, 500, 'streetcars_reflections_wear.jpg', cl);
+      await page.evaluate(() => { window.__VEH.setNight(0); window.__VEH.vehicleEnv(true); });
+    }
+
     if (only.has('hansom')) {
       await open(page, 'mode=drive&quality=high');
       const cam = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 34) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, fov]); return snap(page); };
