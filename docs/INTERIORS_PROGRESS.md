@@ -1230,3 +1230,24 @@ Board: `docs/interiors/fifth_ave_v1v2.jpg`.
 **Fifth Ave v2.1** (board `docs/interiors/fifth_ave_v21_desk.jpg`):
 - The doorman's desk is now a deco reception desk: black marble plinth, walnut body with bronze fluting and a band, an overhanging marble top, bronze end columns, an open logbook and a desk phone.
 - The lobby's marble floor is a step darker, so its veining reads under the emergency light.
+
+## The Commodore's pigeon roof, art pass v2 (3 Dec)
+
+Board: `docs/interiors/pigeon_roof_v1v2.jpg`.
+
+**Dressing** (all on the tar near the coop):
+- Tar patches, puddles (`Pat.Puddle`) and droppings.
+- The coop's regulars on its roof and on the feed bin, with feed scattered in front of the landing board.
+- Burlap feed sacks and a galvanized fountain on a brick.
+- The Commodore's corner: a weathered club chair, a crate table with his radio, and tomato buckets planted with the CC0 small fern on Medium and up.
+- A line of washing.
+
+**Fixes**
+- The tenement's back half-landing bulb hung from nothing; it now has a drop cord from the next landing (`vertical.ts`).
+- The validator skips corner cameras in the generic `floorN` stair halls of walk-ups.
+
+**Gallery**
+- The engine draws a building's roof in the game. The gallery now draws a tar plane at the roof cell's level, so roof heroes stand on something in boards.
+- The dressing's `y` was checked against the building's real top: both are 21.86 here.
+
+**Validator and budget:** 0 issues; the pigeon roof is in the default list. Low is 21k tris.

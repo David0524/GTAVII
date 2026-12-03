@@ -254,7 +254,7 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
     // newel post + bulb on the landing, half-landing window light
     k.box(L.x0 + fw - 0.06, ya, zFront + L.landing - 0.06, L.x0 + fw + 0.06, ya + 1.1, zFront + L.landing + 0.06, st.rail, { collide: true });
     P.bareBulb(k, (L.x0 + L.x1) / 2, (WALL_T + L.zs) / 2 + 0.5, y0 + L.fh - 0.25, st.bulbI * (r.chance(0.12) ? 0.25 : 1));
-    if (r.chance(0.7)) P.bareBulb(k, (L.x0 + L.x1) / 2, (zBackL + L.ze) / 2, yb + 2.4 > yc + 1 ? yc : yb + 2.3, st.bulbI * 0.7);
+    if (r.chance(0.7)) { const bx = (L.x0 + L.x1) / 2, bz = (zBackL + L.ze) / 2, by = yb + 2.4 > yc + 1 ? yc : yb + 2.3; k.tube([bx, by, bz], [bx, yb + L.fh - 0.2, bz], 0.004, M.black, 4); P.bareBulb(k, bx, bz, by, st.bulbI * 0.7); }   // on a drop cord from the next half landing (validator: it hung from nothing)
     k.at(y0, () => P.radiator(k, { x: L.x0 + 0.02, z: L.zs - 1.2, yaw: -Math.PI / 2 }, 0.6));
     if (f > 0 && r.chance(0.3)) k.at(y0, () => P.trashCan(k, L.x1 - 0.35, L.zs - 0.4));
     if (prevCell >= 0) k.portalFloor(prevCell, cell, L.x0, L.zs + L.landing, L.x1, L.ze, y0);

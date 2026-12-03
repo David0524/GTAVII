@@ -122,6 +122,9 @@ export async function runInteriorsTest() {
       }
       const street = new THREE.Mesh(new THREE.PlaneGeometry(80, 30).rotateX(-Math.PI / 2), streetMat); street.position.set(pick.u.w / 2, -0.05, -15); holder.add(street);
       const opp = new THREE.Mesh(new THREE.BoxGeometry(80, 25, 2), oppMat); opp.position.set(pick.u.w / 2, 12, -22); holder.add(opp);
+      // the building's own roof (the engine draws it in the game at the roof cell's level): a tar plane over the footprint,
+      // so roof heroes' boards show their dressing standing on something
+      { const rc = built.cells.find((cc) => cc.outdoor); if (rc) { const tar = new THREE.Mesh(new THREE.PlaneGeometry(pick.u.w, pick.u.d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2e2b28 })); tar.position.set(pick.u.w / 2, rc.box[1] + 0.5 - 0.004, pick.u.d / 2); holder.add(tar); } }
       const cp = params.get('cam')?.split(',').map(Number);
       const oppC = view.startsWith('cell2:');   // the opposite corner of the cell, looking back across the diagonal
       const cellRe = view.startsWith('cell:') || oppC ? new RegExp(view.slice(oppC ? 6 : 5), 'i') : null;

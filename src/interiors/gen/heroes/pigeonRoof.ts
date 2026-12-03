@@ -12,6 +12,48 @@ import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import { type GenCtx } from '../common';
 import { genTenement } from '../vertical';
+import { Pat, type Mat } from '../../kit/materials';
+import * as G from '../../kit/propsGap';
+import * as CV from '../../kit/civic';
+
+/**
+ * Art pass v2 (3 Dec): the tar gets puddles (Pat.Puddle), patches and seams and droppings; the coop its regulars on the roof,
+ * scattered feed, burlap sacks and a galvanized fountain; the Commodore a weathered armchair with a crate table and his
+ * radio, tomato buckets, and a line of washing. Everything stays inside the roof ring.
+ */
+function roofDress(k: Kit, cx: number, y: number, cz: number, ring: Float64Array | null, r: () => number) {
+  const ok = (x: number, z: number) => inRing(ring, x, z);
+  const TAR = tint(M.tar, '#1e1c1a'), DROP = tint(M.paper, '#e8e4dc');
+  // tar: patched squares, lap seams, puddles in the low spots
+  for (let q = 0; q < 6; q++) { const x = cx - 3 + r() * 5, z = cz - 3.2 + r() * 2.2, w = 0.5 + r() * 0.9, d = 0.4 + r() * 0.7;   // near the coop: known tar (the ring has light wells)
+    if (ok(x, z) && ok(x + w, z + d)) k.box(x, y + 0.001, z, x + w, y + 0.008, z + d, TAR, { occlude: false }); }
+  for (const [px, pz, R] of [[cx + 1.4, cz - 2.8, 0.8], [cx - 1.6, cz - 3.0, 0.6]] as [number, number, number][]) if (ok(px - R, pz - R) && ok(px + R, pz + R)) k.quad([px - R, y + 0.01, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] });
+  for (let q = 0; q < (k.low ? 30 : 90); q++) { const x = cx - 2.2 + r() * 4.6, z = cz - 2.4 + r() * 2.6; if (ok(x, z)) k.box(x, y + 0.002, z, x + 0.025, y + 0.006, z + 0.025, DROP, { occlude: false }); }
+  // the regulars on the coop roof and the bin, feed scattered in front of the landing board
+  const bird = (bx: number, by: number, bz: number, yaw: number) => { const m = tint(M.paintGrey, r() < 0.3 ? '#e8e4dc' : r() < 0.5 ? '#8a6a5a' : '#6a6c74'); k.obox(bx, by + 0.05, bz, 0.08, 0.05, 0.05, yaw, m); k.obox(bx + Math.cos(yaw) * 0.08, by + 0.12, bz - Math.sin(yaw) * 0.08, 0.03, 0.03, 0.03, yaw, m); };
+  for (let q = 0; q < 6; q++) bird(cx - 1.4 + q * 0.5 + r() * 0.2, y + 0.5 + 1.7 + 0.06, cz - 0.2 + r() * 0.6, r() * 6.28);
+  for (let q = 0; q < 2; q++) bird(cx + 2.4 + q * 0.25, y + 0.6, cz - 0.1 + q * 0.2, r() * 6.28);
+  for (let q = 0; q < 4; q++) bird(cx - 1.0 + r() * 2.0, y, cz - 1.6 - r() * 1.0, r() * 6.28);
+  for (let q = 0; q < (k.low ? 20 : 60); q++) { const x = cx - 1.2 + r() * 2.4, z = cz - 1.0 - r() * 1.4; k.box(x, y + 0.002, z, x + 0.012, y + 0.008, z + 0.012, tint(M.paper, '#d8b860'), { occlude: false }); }
+  // burlap feed sacks against the bin, a galvanized fountain on a brick
+  k.at(y, () => {
+    for (let q = 0; q < 2; q++) G.bb(k, { x: cx + 2.5, z: cz + 0.7 + q * 0.5, yaw: r() * 0.4 }, -0.25, 0, -0.18, 0.25, 0.55 - q * 0.08, 0.18, tint(M.fabricCamel, '#a8885a'), 0.08);
+    k.box(cx - 0.3, 0, cz - 1.4, cx + 0.0, 0.08, cz - 1.25, tint(M.brick, '#8a4a3a'));
+    k.cyl(cx - 0.15, 0.08, cz - 1.32, 0.14, 0.2, tint(M.chrome, '#a8aaa4'), 12, { r1: 0.1 }); k.cyl(cx - 0.15, 0.08, cz - 1.32, 0.17, 0.03, tint(M.chrome, '#9a9c96'), 12);
+  });
+  // the Commodore's armchair (weathered), a crate for a table with his radio, tomato buckets
+  const ax = cx - 2.6, az = cz - 1.0;
+  if (ok(ax - 0.6, az - 0.6) && ok(ax + 1.6, az + 0.6)) k.at(y, () => {
+    CV.clubChair(k, { x: ax, z: az, yaw: Math.PI * 0.85 }, tint(M.fabricOlive, '#6a6a4a'));   // a club chair carried up and left to the weather
+    k.box(ax + 0.7, 0, az - 0.25, ax + 1.2, 0.4, az + 0.25, tint(M.planksWorn, '#8a7a5a'), { collide: 'cover' });
+    k.box(ax + 0.8, 0.4, az - 0.1, ax + 1.1, 0.58, az + 0.02, tint(M.paintRed, '#7a2a1a'));
+    for (let q = 0; q < 3; q++) { const bx = ax - 0.4 + q * 0.5, bz = az + 1.2; k.cyl(bx, 0, bz, 0.16, 0.32, tint(M.chrome, '#8a8c86'), 10, { r1: 0.19 }); k.cyl(bx, 0.3, bz, 0.17, 0.015, tint(M.concrete, '#3a2a1c'), 10); const cr = CV.plantCrown('fern_small', 0.9); if (!k.low && cr) k.model(cr.key, bx, 0.315, bz, r() * 6.28, cr.s); else for (let l = 0; l < 4; l++) k.tube([bx, 0.32, bz], [bx + Math.cos(l * 1.6) * 0.18, 0.55, bz + Math.sin(l * 1.6) * 0.18], 0.02, tint(M.fabricBrown, '#4a6a34'), 4); }
+  });
+  // a line of washing between the pole and the coop's corner post
+  { const x0 = cx - 2.3, z0 = cz - 1.45, x1 = cx - 1.7, z1 = cz + 0.8, yl = y + 1.9;
+    if (ok(x0, z0) && ok(x1, z1)) { k.tube([x0, yl, z0], [x1, yl, z1], 0.004, tint(M.paper, '#d8d0c0'), 4);
+      for (let q = 1; q < 5; q++) { const t = q / 5, wx = x0 + (x1 - x0) * t, wz = z0 + (z1 - z0) * t; k.obox(wx, yl - 0.3, wz, 0.2, 0.28, 0.006, Math.atan2(-(z1 - z0), x1 - x0), tint(M.fabricRust, ['#e8e4dc', '#4a6a9a', '#c8a050', '#e8e4dc'][q - 1])); } } }
+}
 
 const Q = (key: string) => `mission.side_${key}`;
 const WOOD = tint(M.planksWorn, '#7a6448'), WIRE = tint(M.steel, '#8a8a82');
@@ -92,6 +134,7 @@ export function genPigeonRoof(c: GenCtx) {
       k.marker('prop', ax, y + 0.05, az, 'the plank to the next roof');
     }
   }
+  roofDress(k, cx, y, cz, ring, () => r.next());
   k.marker('spawn', cx, y, cz - 2.8, "the Commodore's roof");
   k.use(pv);
 }

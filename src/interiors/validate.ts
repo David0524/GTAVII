@@ -85,7 +85,7 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
   }
   // board cameras inside props
   const cams: { name: string; p: [number, number, number] }[] = [];
-  for (const c of b.cells) { if (c.variant || c.box[4] - c.box[1] >= 5.5 || /stair|bulkhead|shaft|elevator|passage|roof/i.test(c.name)) continue; /* board rooms only */ const [x0, y0, z0, x1, , z1] = c.box; cams.push({ name: `${c.name} corner`, p: [x0 + 0.35, y0 + 1.6, z0 + 0.35] }, { name: `${c.name} opposite corner`, p: [x1 - 0.35, y0 + 1.6, z1 - 0.35] }); }
+  for (const c of b.cells) { if (c.variant || c.box[4] - c.box[1] >= 5.5 || /stair|bulkhead|shaft|elevator|passage|roof|^floor\d+$/i.test(c.name)) continue; /* board rooms only (floorN: generic walk-up stair halls) */ const [x0, y0, z0, x1, , z1] = c.box; cams.push({ name: `${c.name} corner`, p: [x0 + 0.35, y0 + 1.6, z0 + 0.35] }, { name: `${c.name} opposite corner`, p: [x1 - 0.35, y0 + 1.6, z1 - 0.35] }); }
   for (const m of b.markers) if (m.type === 'camera') cams.push({ name: `camera mark ${m.name}`, p: [m.x, m.y, m.z] });
   for (const cam of cams) {
     // plant records (civic.pottedPalm, homes plantAt) count whole: their leaves are thin tubes or model cards the contact list misses
