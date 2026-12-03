@@ -238,8 +238,23 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
   await step('in play', inPlay, `pointer lock ${await ev(() => !!document.pointerLockElement)}`);
   // the first minute: nobody should be after a man who has done nothing
   await p.keyboard.down('w'); await sleep(15000); await p.keyboard.up('w');
-  const wanted = await ev(() => window.__T74.gameplay?.g?.searchView?.() ?? null);
-  await step('first minute: not wanted', !!wanted && wanted.phase === 'none', `phase ${wanted?.phase}, ${wanted?.tierName}`);
+  const wanted = await ev(() => { const g = window.__T74.gameplay?.g; const v = g?.searchView?.() ?? null; const reps = (g?.policeSys?.reports ?? []).map((r) => `${r.kinds.join('+')} (${r.precinct}, heat ${r.heat.toFixed(1)})`); const cc = g?.concealment?.(); return v && { phase: v.phase, tier: v.tierName, reps, gunShows: cc?.visible ?? [], tempF: g?.pc?.tempF }; });
+  await step('first minute: not wanted', !!wanted && wanted.phase === 'none', `phase ${wanted?.phase}, ${wanted?.tier}; reports ${wanted?.reps?.join('; ') || 'none'}; visible ${wanted?.gunShows?.join(',') || 'nothing'} at ${wanted?.tempF}°F`, wanted && wanted.phase !== 'none' ? { owner: 'gameplay+narrative' } : {});
+  // M1 must be startable from a new game: its time window vs the clock New game leaves you at
+  const m1 = await ev(() => { const T = window.__T74, m = T.missions; const d = [...(m?.missions?.values() ?? [])].find((x) => x.number === 1 && x.kind !== 'side'); if (!d) return null; const c = T.gameplay?.g?.clock?.clock; const mins = T.missions.host?.clock?.().minutes ?? c?.minutes; return { id: d.id, status: m.status(d.id), window: d.requires?.timeWindow ?? null, date: d.requires?.dateRange?.[0] ?? null, clock: mins, note: d.start?.note ?? '' }; });
+  const hhmm = (x) => (x == null ? '?' : `${String(Math.floor(x / 60) % 24).padStart(2, '0')}:${String(Math.floor(x % 60)).padStart(2, '0')}`);
+  const m1ok = m1 && m1.status === 'available';
+  const st = await step('new game: M1 can start', !!m1ok, m1 ? `${m1.id} ${m1.status}; window ${m1.window?.join('–')} vs new-game clock ${hhmm(m1.clock)}` : 'no M1', m1ok ? {} : { owner: 'engine (newGame should set the clock to M1\'s dusk start)' });
+  if (!m1ok) st.issues.push({ owner: 'engine', what: `New game leaves the clock at ${hhmm(m1?.clock)}; M1 needs ${m1?.window?.join('–')} ("${(m1?.note || '').slice(0, 60)}")` });
+  if (!m1ok && m1?.window) {
+    // carry on at M1's window with the engine's rig parameter, so the rest of the hour still gets played
+    const [hh, mm] = m1.window[0].split(':').map(Number), at = `${String(hh).padStart(2, '0')}:${String(mm + 5).padStart(2, '0')}`;
+    await p.goto(`http://localhost:${PORT}/?time=${at}${BACKEND === 'webgl' ? '&webgl=1' : ''}`, { timeout: 180000 });
+    await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).catch(() => {});
+    await sleep(2000); await p.getByText('New game', { exact: true }).first().click().catch(() => {}); await sleep(3000); await handleModals();
+    await p.waitForFunction(() => window.__T74.screen === 'play', null, { timeout: 600000, polling: 2000 }).catch(() => {}); await lock();
+    await step(`restart at ${at} (rig ?time=)`, (await screen()) === 'play', 'to test the rest of the hour');
+  }
 
   let lastKey = '', stallFor = 0;
   while (Date.now() < deadline) {

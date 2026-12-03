@@ -143,7 +143,7 @@ export const LEADS: LeadProfile[] = [
     aim: { revolver: 0.7, pistol: 0.7, long: 1.0, auto: 1.15, default: 0.85 }, recoilControl: 0.75, reloadSpeed: 0.7,
     melee: { damage: 1.0, speed: 1.0, parryWindow: 0.16, dodgeIframes: 0.22 }, sprint: 1.0, evasion: 0.24, bribeSkill: 0.15, hiresMuscle: false, regenCeiling: 0.6,
     skills: { stamina: 50, strength: 60, shooting: 80, driving: 60, stealth: 40, lockwork: 70 }, crowdCover: 0.4, perception: 0.55, abilities: ['old_beat', 'keys'],
-    startMoney: 4000, startItems: [{ id: 'item.service', qty: 1 }, { id: 'item.ammo_38', qty: 24 }, { id: 'item.bandage', qty: 2 }, { id: 'item.key_corwin', qty: 1 }],
+    startMoney: 4000, startItems: [{ id: 'item.bandage', qty: 2 }, { id: 'item.key_corwin', qty: 1 }], // no gun at new game (narrative canon: Mayhew hands back his old service revolver in M7; act 1 he has the nightstick in the footlocker at home)
     startOutfits: ['outfit.teddy_desk', 'outfit.teddy_jacket'], home: 'loc.corwin_hotel', homeAt: [-200, -680],
   },
   {

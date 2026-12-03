@@ -3,7 +3,7 @@
  "storyPay": 113800,
  "storyHours": 8.72,
  "storyEndRealHour": 21.480555555555554,
- "netWorth": 129925.32,
+ "netWorth": 128832.99,
  "realHours": 25,
  "gameHours": 750,
  "curve": [
@@ -30,9 +30,9 @@
   {
    "realHour": 2,
    "gameHour": 60,
-   "total": 1003.74,
+   "total": 1092.24,
    "leads": {
-    "Teddy": 678.74,
+    "Teddy": 767.24,
     "Delphine": 25,
     "Nick": 300
    }
@@ -40,9 +40,9 @@
   {
    "realHour": 3,
    "gameHour": 90,
-   "total": 2897.14,
+   "total": 2922.56,
    "leads": {
-    "Teddy": 2572.14,
+    "Teddy": 2597.56,
     "Delphine": 25,
     "Nick": 300
    }
@@ -50,9 +50,9 @@
   {
    "realHour": 4,
    "gameHour": 120,
-   "total": 3166.15,
+   "total": 3191.57,
    "leads": {
-    "Teddy": 2532.14,
+    "Teddy": 2557.56,
     "Delphine": 334.01,
     "Nick": 300
    }
@@ -60,9 +60,9 @@
   {
    "realHour": 5,
    "gameHour": 150,
-   "total": 4416.02,
+   "total": 4441.44,
    "leads": {
-    "Teddy": 2997.14,
+    "Teddy": 3022.56,
     "Delphine": 1153.88,
     "Nick": 265
    }
@@ -70,9 +70,9 @@
   {
    "realHour": 6,
    "gameHour": 180,
-   "total": 7332.14,
+   "total": 7221.43,
    "leads": {
-    "Teddy": 5313.26,
+    "Teddy": 5202.55,
     "Delphine": 1753.88,
     "Nick": 265
    }
@@ -80,9 +80,9 @@
   {
    "realHour": 7,
    "gameHour": 210,
-   "total": 15608.04,
+   "total": 15447.15,
    "leads": {
-    "Teddy": 13643.16,
+    "Teddy": 13482.27,
     "Delphine": 1753.88,
     "Nick": 211
    }
@@ -90,9 +90,9 @@
   {
    "realHour": 8,
    "gameHour": 240,
-   "total": 16634.87,
+   "total": 16473.98,
    "leads": {
-    "Teddy": 13643.16,
+    "Teddy": 13482.27,
     "Delphine": 2753.88,
     "Nick": 237.83
    }
@@ -100,9 +100,9 @@
   {
    "realHour": 9,
    "gameHour": 270,
-   "total": 14380.8,
+   "total": 14096.98,
    "leads": {
-    "Teddy": 6696.22,
+    "Teddy": 6412.4,
     "Delphine": 3953.88,
     "Nick": 3730.7
    }
@@ -110,9 +110,9 @@
   {
    "realHour": 10,
    "gameHour": 300,
-   "total": 18206.66,
+   "total": 17872.66,
    "leads": {
-    "Teddy": 10522.08,
+    "Teddy": 10188.08,
     "Delphine": 3953.88,
     "Nick": 3730.7
    }
@@ -120,9 +120,9 @@
   {
    "realHour": 11,
    "gameHour": 330,
-   "total": 18686.09,
+   "total": 19477.04,
    "leads": {
-    "Teddy": 11071.51,
+    "Teddy": 11862.46,
     "Delphine": 3918.88,
     "Nick": 3695.7
    }
@@ -130,9 +130,9 @@
   {
    "realHour": 12,
    "gameHour": 360,
-   "total": 53231.55,
+   "total": 52774.15,
    "leads": {
-    "Teddy": 17616.97,
+    "Teddy": 17159.57,
     "Delphine": 8918.88,
     "Nick": 26695.7
    }
@@ -140,9 +140,9 @@
   {
    "realHour": 13,
    "gameHour": 390,
-   "total": 57876.06,
+   "total": 57418.66,
    "leads": {
-    "Teddy": 23116.97,
+    "Teddy": 22659.57,
     "Delphine": 8063.39,
     "Nick": 26695.7
    }
@@ -150,9 +150,9 @@
   {
    "realHour": 14,
    "gameHour": 420,
-   "total": 64582.14,
+   "total": 64019.3,
    "leads": {
-    "Teddy": 22323.05,
+    "Teddy": 21760.21,
     "Delphine": 8063.39,
     "Nick": 34195.7
    }
@@ -160,9 +160,9 @@
   {
    "realHour": 15,
    "gameHour": 450,
-   "total": 66794.99,
+   "total": 66157.1,
    "leads": {
-    "Teddy": 24535.9,
+    "Teddy": 23898.01,
     "Delphine": 8063.39,
     "Nick": 34195.7
    }
@@ -170,9 +170,9 @@
   {
    "realHour": 16,
    "gameHour": 480,
-   "total": 72686.14,
+   "total": 72048.25,
    "leads": {
-    "Teddy": 25622.05,
+    "Teddy": 24984.16,
     "Delphine": 13528.39,
     "Nick": 33535.7
    }
@@ -180,9 +180,9 @@
   {
    "realHour": 17,
    "gameHour": 510,
-   "total": 77122.14,
+   "total": 76377.89,
    "leads": {
-    "Teddy": 28758.05,
+    "Teddy": 28013.8,
     "Delphine": 13528.39,
     "Nick": 34835.7
    }
@@ -190,9 +190,9 @@
   {
    "realHour": 18,
    "gameHour": 540,
-   "total": 82192.03,
+   "total": 81400.35,
    "leads": {
-    "Teddy": 32327.94,
+    "Teddy": 31536.26,
     "Delphine": 15028.39,
     "Nick": 34835.7
    }
@@ -200,9 +200,9 @@
   {
    "realHour": 19,
    "gameHour": 570,
-   "total": 82955.5,
+   "total": 82163.82,
    "leads": {
-    "Teddy": 32667.94,
+    "Teddy": 31876.26,
     "Delphine": 12451.86,
     "Nick": 37835.7
    }
@@ -210,9 +210,9 @@
   {
    "realHour": 20,
    "gameHour": 600,
-   "total": 82955.5,
+   "total": 82163.82,
    "leads": {
-    "Teddy": 32667.94,
+    "Teddy": 31876.26,
     "Delphine": 12451.86,
     "Nick": 37835.7
    }
@@ -220,9 +220,9 @@
   {
    "realHour": 21,
    "gameHour": 630,
-   "total": 90884.62,
+   "total": 89958.5,
    "leads": {
-    "Teddy": 36597.06,
+    "Teddy": 35670.94,
     "Delphine": 16451.86,
     "Nick": 37835.7
    }
@@ -230,9 +230,9 @@
   {
    "realHour": 22,
    "gameHour": 660,
-   "total": 110206.17,
+   "total": 109225.26,
    "leads": {
-    "Teddy": 43988.61,
+    "Teddy": 43007.7,
     "Delphine": 22416.86,
     "Nick": 43800.7
    }
@@ -240,9 +240,9 @@
   {
    "realHour": 23,
    "gameHour": 690,
-   "total": 112046.6,
+   "total": 110999.85,
    "leads": {
-    "Teddy": 45829.04,
+    "Teddy": 44782.29,
     "Delphine": 22416.86,
     "Nick": 43800.7
    }
@@ -250,9 +250,9 @@
   {
    "realHour": 24,
    "gameHour": 720,
-   "total": 118725.32,
+   "total": 117632.99,
    "leads": {
-    "Teddy": 51673.04,
+    "Teddy": 50580.71,
     "Delphine": 23251.58,
     "Nick": 43800.7
    }
@@ -260,20 +260,20 @@
   {
    "realHour": 25,
    "gameHour": 750,
-   "total": 118725.32,
+   "total": 117632.99,
    "leads": {
-    "Teddy": 51673.04,
+    "Teddy": 50580.71,
     "Delphine": 23251.58,
     "Nick": 43800.7
    }
   }
  ],
  "final": {
-  "Teddy": 51673.04,
+  "Teddy": 50580.71,
   "Delphine": 23251.58,
   "Nick": 43800.7
  },
- "totalCash": 118725.32,
+ "totalCash": 117632.99,
  "assetsAtPurchasePrice": 12100,
  "startCash": 365,
  "earned": {
@@ -281,18 +281,18 @@
   "legal": 127.75,
   "crime": 9680.25,
   "gamble": -5.88,
-  "property": 26595.84,
+  "property": 25415.01,
   "side": 25495
  },
  "spent": {
   "clothes": 162,
+  "gun": 150,
+  "ammo": 13,
   "bribe": 878,
   "business": 11200,
   "car": 900,
-  "upgrade": 290,
+  "upgrade": 120,
   "film": 10.98,
-  "gun": 75,
-  "ammo": 6.5,
   "licence": 150,
   "rent": 420,
   "tailored suits": 2550,
