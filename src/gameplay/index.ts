@@ -393,7 +393,14 @@ export class Gameplay {
     for (const p of this.port.peds()) { if (!p.alive) continue; const k = Math.hypot(p.x - x, p.z - z); if (k <= bd) { bd = k; best = p; } }
     return best ? { id: best.id, name: 'passer-by', ped: true } : null;
   }
+  /**
+   * Set once the engine binds its driving (bindVehicles): getting in and out of cars is the engine's (Driving.tryEnter /
+   * useInCar, which set our `vehicle` context), so gameplay neither offers nor performs enterVehicle / exitVehicle
+   * itself. Without it, a press the engine passed on would "drive" a car the engine never entered (first-hour bot, M1).
+   */
+  externalDriving = false;
   bindVehicles(v: VehiclesBinding) {
+    this.externalDriving = true;
     v.on('impact', (e) => this.onVehicleImpact(e));
     v.on('destroyed', (e) => this.emit('notice', { kind: 'vehicleDestroyed', ...e }));
   }
@@ -1655,7 +1662,7 @@ export class Gameplay {
     const p = this.player.position();
     const enc = [...this.policeSys.units.values()].find((u) => u.state === 'encounter' && Math.hypot(u.x - p[0], u.z - p[2]) < 6);
     if (enc) return this.inv.ensure(this.player.lead).money >= 1000 && enc.corrupt !== undefined ? { kind: 'payOff', label: 'Pay off', target: enc.id } : { kind: 'surrender', label: 'Hands up', target: enc.id };
-    if (this.pc.vehicle) return { kind: 'exitVehicle', label: 'Get out' };
+    if (this.pc.vehicle) return this.externalDriving ? null : { kind: 'exitVehicle', label: 'Get out' };
     if (this.breakFree) return { kind: 'holdOn', label: 'Hold on!', target: this.breakFree.id };
     for (const q of this.chaseTargets.keys()) { const a = this.ai.agents.get(q); if (a?.knockedOut && !this.restrained.has(q) && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 2) return { kind: 'restrain', label: 'Restrain', target: q }; }
     if ([...this.restrained.values()].some((r) => !r.car)) for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3.5) return { kind: 'loadQuarry', label: 'In the car', target: c.id };
@@ -1669,7 +1676,7 @@ export class Gameplay {
     for (const d of this.droppedGuns) if (Math.hypot(d.x - p[0], d.z - p[2]) < 2) return { kind: 'pickUp', label: `Pick up ${this.shortName(d.weapon)}`, target: d.id };
     for (const a of this.ai.agents.values()) if (this.ai.unaware(a.id) && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 1.4) return { kind: 'takedown', label: 'Takedown', target: a.id };
     const ring = this.phones.pending.find((c) => c.ringing); if (ring) { const ph = this.phones.phones.get(ring.ringing!); if (ph && Math.hypot(ph.x - p[0], ph.z - p[2]) < 3) return { kind: 'answerPhone', label: 'Answer', target: ph.id }; }
-    for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3) { const m = this.cars.methods(c.id, this.player.lead); if (m.length) return { kind: 'enterVehicle', label: m[0] === 'keys' || m[0] === 'unlocked' ? 'Get in' : m[0] === 'carjack' ? 'Carjack' : 'Steal car', target: c.id }; }
+    if (!this.externalDriving) for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3) { const m = this.cars.methods(c.id, this.player.lead); if (m.length) return { kind: 'enterVehicle', label: m[0] === 'keys' || m[0] === 'unlocked' ? 'Get in' : m[0] === 'carjack' ? 'Carjack' : 'Steal car', target: c.id }; }
     const ph = this.phones.nearest(p[0], p[2], 2.5); if (ph) return { kind: 'usePhone', label: 'Phone 10¢', target: ph.id };
     if (this.reg.weapon(this.pc.weapon).family === 'blunt') for (const pr of this.props.list.values()) if (pr.type === 'hydrant' && !this.props.isBroken(pr.id) && Math.hypot(pr.x - p[0], pr.z - p[2]) < 1.6) return { kind: 'openHydrant', label: 'Open hydrant', target: pr.id };
     const t = this.nearestTalkable(p[0], p[2]);
@@ -1869,7 +1876,27 @@ export class Gameplay {
   }
   /** Swipe on the lock reticle: +1 right / −1 left (same as cycleLock). */
   swipeLock(dir: 1 | -1) { return this.cycleLock(dir); }
-  update(dt: number) {
+  // ------------------------------------------------------------------ time scale (UI's weapon wheel slow-mo, oversight 2026-12-03)
+  private timeScales = new Map<string, number>();
+  /**
+   * Slow the world while something is up (the weapon wheel at ~0.25). Stackable by reason: the slowest wins; clearing
+   * one reason leaves the others. Gameplay's own update runs on the scaled clock (AI, police, fire, timers); the engine
+   * multiplies its sim, physics and animation dt by `timeScale()` and leaves UI and UI audio on real time.
+   */
+  setTimeScale(scale: number, reason: string) {
+    const s = Math.max(0, Math.min(1, Number.isFinite(scale) ? scale : 1));
+    const before = this.timeScale(); this.timeScales.set(reason, s);
+    if (this.timeScale() !== before) this.emit('notice', { kind: 'timeScale', scale: this.timeScale(), reasons: [...this.timeScales.keys()] });
+  }
+  clearTimeScale(reason: string) {
+    const before = this.timeScale(); this.timeScales.delete(reason);
+    if (this.timeScale() !== before) this.emit('notice', { kind: 'timeScale', scale: this.timeScale(), reasons: [...this.timeScales.keys()] });
+  }
+  /** The world's clock rate now: the slowest of the active reasons, 1 when none. */
+  timeScale() { let s = 1; for (const v of this.timeScales.values()) s = Math.min(s, v); return s; }
+
+  update(realDt: number) {
+    const dt = realDt * this.timeScale();
     if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); if (this.lastLock) this.teach.did('lock_on'); }
     this.updateGunner(dt);
     this.updateTeach(dt);
