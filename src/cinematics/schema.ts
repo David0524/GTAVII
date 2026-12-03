@@ -30,7 +30,9 @@ export interface ShotFilm { grain?: number; weave?: number; halation?: number; l
 /** Set dressing a scene places while it plays (engine ff8a7cdf host.cutsceneProps): kind is a vehicle class ('sedan', 'truck',
  *  'delivery_truck', 'van', 'taxi', 'police') or a vehicles model id, placed on the ground as a static car; 'furniture:<id>' and
  *  'prop:<id>' wait on interiors. state e.g. 'flat' (tyres), 'sheeted' (dust sheets). y defaults to the ground. */
-export interface CutsceneProp { kind: string; at: { x: number; y?: number; z: number }; heading?: number; state?: string }
+export interface CutsceneProp { kind: string; at: { x: number; y?: number; z: number }; heading?: number; state?: string;
+  /** Only in these shots (a ghost light for the last shot); in every shot when unset. Set dressing built here only. */
+  shots?: string[] }
 /** Grade looks for cutscenes (RENDER_TARGET_GTA6 film row): the time-of-day grade, or a light source's own colour. */
 export type FilmGrade = 'auto' | 'dawn' | 'day' | 'dusk' | 'night' | 'tungsten' | 'fluorescent' | 'neon';
 

@@ -18,7 +18,7 @@ import type { UiHost } from '../shared/uiHost';
 import { Timeline } from './Timeline';
 import type { Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
-import { ownProps, placeProps } from './setDressing';
+import { ownProps, placeProps, showPropsFor } from './setDressing';
 import { speakerColour } from '../ui/speakerColour';
 import { kindOf } from './grammar';
 import { subtitleCard } from './subtitles';
@@ -224,6 +224,7 @@ export class CinematicPlayer {
    */
   private mono = false;
   private voiced = '';
+  private propShot = '';
   private projector: boolean | undefined;
   /** The 1949 picture: grayscale and a harder curve on the biggest canvas on the page (the game's). */
   private setMono(on: boolean) {
@@ -310,6 +311,7 @@ export class CinematicPlayer {
     if (shot.projector !== undefined && this.scene?.interior && this.projector !== shot.projector) { this.projector = shot.projector; this.host.interiorScreen?.(this.scene.interior)?.setPlaying(shot.projector); }
     // black and white on the game canvas itself (the overlay's backdrop-filter isn't composited over WebGPU everywhere)
     if (this.fx.classList.contains('film49') !== this.mono) this.setMono(!!shot.screen);
+    if (this.setProps && this.propShot !== shot.id) { this.propShot = shot.id; showPropsFor(this.setProps, shot.id); }
     if (shot.screen) this.fx.classList.toggle('no-flash', !!settings.get('reduceFlashing'));
     // scene defaults (the layout's scene film), the shot's own film over them
     const sf = (this.scene as { film?: ShotFilm } | null)?.film ?? {};
@@ -415,7 +417,7 @@ export class CinematicPlayer {
     this.host.cutsceneSet?.(null);
     this.host.post?.reset?.();
     this.host.clearCutsceneProps?.();
-    if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; }
+    if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; } this.propShot = '';
     this.host.scene?.remove(this.actors);
     this.handOffCast(tl);
     this.host.playerVisible?.(true);

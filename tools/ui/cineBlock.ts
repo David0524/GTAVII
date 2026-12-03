@@ -592,8 +592,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { ...house, cho: seated(cho, { look: [{ t: 0, at: screen, blend: 0 }, { t: 6.5, at: { actor: 'lead' }, blend: 0.6 }] }), lou: louPort } },
         s9b: { camera: { keys: fixCam([-731.57, 4.1, -1582.6], [-731.57, 3.95, -1580.0], 40, 9) },
           actors: { ...house, cho: offstage(-726.3, -1574.0), lou: { ...seated(behind), look: [{ t: 0, at: screen, blend: 0 }] } } },
-        // the empty house from the stage: one seat on the aisle, empty
-        s10: { projector: false, camera: { toGameplay: true, keys: [...fixCam([-731.4, 6.1, -1590.4], [aisleSeat[0], 3.3, aisleSeat[1]], 24, 3.2), { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
+        // the empty house from upstage, past the ghost light: one seat on the aisle, empty
+        s10: { projector: false, camera: { toGameplay: true, keys: [...fixCam([-731.2, 5.2, -1593.3], [aisleSeat[0], 3.5, aisleSeat[1]], 24, 3.2), { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { cho: offstage(-726.3, -1574.0), lead: offstage(-726.6, -1574.4), lou: louAway, harold: offstage(-726.6, -1574.0), mulvaney: offstage(-726.9, -1574.0) } },
     };
     // actor keys run in absolute time across cuts: hold every actor on its last mark to the end of the shot, or it slides
@@ -608,6 +608,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       film: { grade: 'night', exposureEV: -0.3, bloom: 1.2, vignette: 1.4 }, interior: 'interior.velvet_moon_lobby',
       /* the splice in Lou's hands and the reel over the gate (s3); the 1949 picture's hard key on the counter (s6) */
       props: [{ kind: 'prop:film_strip', at: { x: -728.84, y: 10.36, z: -1575.2 }, heading: 0 }, { kind: 'prop:film_reel', at: { x: -728.84, y: 11.12, z: -1575.34 }, heading: 0 },
+        { kind: 'prop:ghost_light', state: '7', at: { x: -733.4, y: 2.7, z: -1591.2 }, shots: ['s10'] },
         { kind: 'light:key', state: '45', at: { x: -733.5, y: 6.35, z: -1567.9 }, heading: r2(facing([-733.5, -1567.9], [-734.88, -1569.48])) }], anchor: { x: cho.at[0], z: cho.at[1] },
       cast: { cho: { cast: 'char.albertine_cho', height: 1.6 }, lead: { cast: 'char.teddy_arce', height: 1.8 }, lou: { cast: 'char.lou_ferraro', height: 1.72 }, harold: { cast: 'char.harold_cho', height: 1.7 }, mulvaney: { cast: 'char.pier17_detective', height: 1.82 } },
       shots,

@@ -101,11 +101,27 @@ function keyLight(state?: string): THREE.Object3D {
   l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0005;
   l.target.position.set(0, -0.75, -1); g.add(l, l.target); return g;
 }
-const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight };
+/** A theatre's ghost light: a bare bulb in a cage on a pipe stand, left centre stage when the house is dark. */
+function ghostLight(state?: string): THREE.Object3D {
+  const g = new THREE.Group(), iron = new THREE.MeshStandardMaterial({ color: 0x2a2826, roughness: 0.6, metalness: 0.6 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.05, 16), iron); base.position.y = 0.025; g.add(base);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.55, 8), iron); pole.position.y = 0.8; g.add(pole);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 6 }));
+  bulb.position.y = 1.66; g.add(bulb);
+  for (let q = 0; q < 4; q++) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.004, 4, 16, Math.PI), iron); w.position.y = 1.66; w.rotation.y = (q * Math.PI) / 4; g.add(w); }
+  const l = new THREE.PointLight(0xffd9a8, Number(state) || 6, 18, 1.6); l.position.y = 1.66; l.castShadow = true; l.shadow.mapSize.set(1024, 1024); g.add(l);
+  return g;
+}
+const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight };
 
 /** Split a scene's props: the ones built here, and the rest (for the engine). */
 export function ownProps(list: CutsceneProp[]): { mine: CutsceneProp[]; engine: CutsceneProp[] } {
   return { mine: list.filter((p) => BUILD[p.kind]), engine: list.filter((p) => !BUILD[p.kind]) };
+}
+
+/** Show the props that belong to a shot (CutsceneProp.shots), hide the ones that don't. */
+export function showPropsFor(root: THREE.Object3D, shotId: string) {
+  for (const o of root.children) { const s = o.userData.shots as string[] | undefined; if (s) o.visible = s.includes(shotId); }
 }
 
 /** Place the props this module builds; y is required (they sit on desks, not the ground). Returns the group to remove. */
@@ -114,6 +130,7 @@ export function placeProps(list: CutsceneProp[], groundY: (x: number, z: number)
   for (const p of list) {
     const o = BUILD[p.kind]?.(p.state); if (!o) continue;
     o.position.set(p.at.x, p.at.y ?? groundY(p.at.x, p.at.z), p.at.z); o.rotation.y = p.heading ?? 0;
+    if (p.shots) { o.userData.shots = p.shots; o.visible = false; }
     o.traverse((m) => { if (!(m as THREE.Mesh).isMesh) return; (m as THREE.Mesh).castShadow = true; (m as THREE.Mesh).receiveShadow = true; });
     root.add(o);
   }
