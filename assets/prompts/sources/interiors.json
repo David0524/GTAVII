@@ -965,5 +965,41 @@
       "1974-plausible materials only"
     ],
     "priority": 2
+  },
+  {
+    "id": "int.precinct_desk_officer",
+    "file": "int_precinct_desk_officer.png",
+    "owner": "interiors",
+    "use": "Brass plate on the front of the sergeant's desk, Midtown Central station house (0.66×0.12 m); ingest to art/interiors/precinct_desk_officer.png",
+    "aspect": "5.5:1",
+    "size": "2200×400",
+    "sizeFinal": true,
+    "prompt": "Create a brass desk plate: engraved black-filled capitals on worn brass, rounded corners, four small screws, polish rubbed bright at the edges by years of elbows. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"DESK OFFICER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5.5:1.",
+    "text": "DESK OFFICER",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_plaque",
+    "file": "int_precinct_plaque.png",
+    "owner": "interiors",
+    "use": "Wall plaque over the desk, Midtown Central station house (1.7×0.32 m); invented precinct, no number by canon (content/police/precincts.json); ingest to art/interiors/precinct_plaque.png",
+    "aspect": "5.3:1",
+    "size": "2120×400",
+    "sizeFinal": true,
+    "prompt": "Create a carved walnut wall plaque with gilt incised serif capitals, dark varnish crazed with age, a thin gilt border, faint dust in the letter grooves. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"MIDTOWN CENTRAL PRECINCT\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5.3:1.",
+    "text": "MIDTOWN CENTRAL PRECINCT",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
   }
 ]
