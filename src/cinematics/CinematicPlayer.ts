@@ -226,10 +226,18 @@ export class CinematicPlayer {
     const ray = this.host.cameraRay;
     const dx = cam.position.x - look[0], dy = cam.position.y - look[1], dz = cam.position.z - look[2], L = Math.hypot(dx, dy, dz);
     if (L < 0.5) return;
-    const d: V3 = [dx / L, dy / L, dz / L], o: V3 = [look[0] + d[0] * 0.35, look[1] + d[1] * 0.35, look[2] + d[2] * 0.35];
+    const d: V3 = [dx / L, dy / L, dz / L];
     let keep = L;
-    const hit = ray ? ray(o, d, L - 0.35) : null;
-    if (hit !== null) keep = Math.max(0.6, 0.35 + hit - 0.25);
+    // the physics ray also meets the cast's own capsules: a hit on one of them is skipped (the cast pass below decides
+    // about bodies), and the ray goes on past it, so only walls and set pieces pull the lens in
+    let from = 0.35;
+    for (let k = 0; ray && k < 4 && from < L; k++) {
+      const hit = ray([look[0] + d[0] * from, look[1] + d[1] * from, look[2] + d[2] * from], d, L - from); if (hit === null) break;
+      const at = from + hit, hx = look[0] + d[0] * at, hy = look[1] + d[1] * at, hz = look[2] + d[2] * at;
+      const body = (this.tl?.actorIds ?? []).some((id) => { const a = this.tl!.actor(id, this.t); return !!a && Math.hypot(hx - a.x, hz - a.z) < 0.45 && hy > (a.y ?? hy - 1) - 0.1 && hy < (a.y ?? hy - 1) + 2.0; });
+      if (!body) { keep = Math.max(0.6, at - 0.25); break; }
+      from = at + 0.6;
+    }
     // the cast: a body standing between the lens and the subject (or the lens inside one) is cheated out of the way the
     // same way, the lens moving up the line to just in front of them (people are 0.28 m cylinders from feet to crown)
     const ots = kindOf(this.tl?.shots[this.tl.shotIndexAt(this.t)]?.type) === 'ots';
