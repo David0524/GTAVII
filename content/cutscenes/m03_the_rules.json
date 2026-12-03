@@ -171,7 +171,7 @@
         "l7",
         "Gameplay blend: the driver's seat"
       ],
-      "durationSec": 4,
+      "durationSec": 4.9,
       "dialogue": [
         "dlg.m03_delroy#l7"
       ],
@@ -213,8 +213,8 @@
       "dies. Right way, you're a genius."
     ],
     "dlg.m03_delroy#l7": [
-      "Go eat, Delroy.",
-      "I'll bring her back without a scratch."
+      "Go eat. For the record,",
+      "I never scratched a car I didn't mean to."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

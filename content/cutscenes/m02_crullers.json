@@ -81,7 +81,7 @@
       "beats": [
         "l3-l4"
       ],
-      "durationSec": 8.7,
+      "durationSec": 9.0,
       "dialogue": [
         "dlg.m02_prentiss#l3",
         "dlg.m02_prentiss#l4"
@@ -107,7 +107,7 @@
       "beats": [
         "l5"
       ],
-      "durationSec": 3,
+      "durationSec": 4.2,
       "dialogue": [
         "dlg.m02_prentiss#l5"
       ],
@@ -270,11 +270,14 @@
       "Manny told me all about you."
     ],
     "dlg.m02_prentiss#l4": [
-      "Big changes coming. Good changes.",
-      "Anybody wants to move, we help. Cash help."
+      "Big changes. Good changes.",
+      "",
+      "Anybody here ever dream about Florida?",
+      "We help. Cash help."
     ],
     "dlg.m02_prentiss#l5": [
-      "Nobody here wants to move, Mr. Prentiss."
+      "I've seen Florida, Mr. Prentiss.",
+      "It's where they send you to die."
     ],
     "dlg.m02_prentiss#l6": [
       "Odessa! Can I call you Odessa?",

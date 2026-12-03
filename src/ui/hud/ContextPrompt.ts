@@ -23,6 +23,12 @@ export class ContextPrompt {
 
   private current(): TouchContext | null {
     const h = this.host;
+    // gameplay's nearestInteractable: one answer, priority resolved, with a position for anything in the world
+    const ni = h.interactable?.();
+    if (ni !== undefined) {
+      if (!ni) return null;
+      return { kind: ni.verb, label: ni.label, alt: ni.alt ? { kind: ni.alt.verb, label: ni.alt.label } : undefined, at: ni.worldPos ? { x: ni.worldPos[0], y: ni.worldPos[1], z: ni.worldPos[2] } : undefined };
+    }
     const c = (h.touch?.context?.() ?? null) as TouchContext | null;
     if (c) {
       if (!c.at && /pick/i.test(c.kind)) {

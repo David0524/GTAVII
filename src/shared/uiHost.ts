@@ -284,6 +284,9 @@ export interface UiHost {
   project?(x: number, y: number, z: number): { x: number; y: number } | null;
   /** Touch controls (docs/briefs/TOUCH_CONTROLS.md). Absent: the touch layer runs on foot only (move, look, jump, use). */
   touch?: TouchHost;
+  /** gameplay g.nearestInteractable() (186dba71): the one thing the use key acts on now, with where it is (worldPos null
+   *  for things about the player himself: Get out, Put down). The context prompt reads this first on every device. */
+  interactable?(): { id: string; verb: string; label: string; kind: string; keyAction: 'use'; alt: { verb: string; label: string } | null; worldPos: [number, number, number] | null } | null;
   /** Static map data. */
   readonly heroes: { name: string; x: number; z: number }[];
 }

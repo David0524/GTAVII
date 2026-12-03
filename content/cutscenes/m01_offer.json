@@ -271,19 +271,21 @@
   ],
   "subtitles": {
     "dlg.m01_offer#l1": [
-      "Here it is. People still need to pay.",
-      "Cops can't take it. Not by hand. Not now."
+      "Here's the thing. People still gotta pay.",
+      "",
+      "But since Knapp,",
+      "no cop touches it by hand."
     ],
     "dlg.m01_offer#l2": [
-      "So we need a civilian. Somebody who knows",
-      "every door. Somebody nobody watches."
+      "So we need a civilian. Knows every door.",
+      "Nobody looks at him twice."
     ],
     "dlg.m01_offer#l3": [
       "A bagman."
     ],
     "dlg.m01_offer#l4": [
-      "A courier. Two hundred a week, cash.",
-      "You'd be doing the old crowd a favor."
+      "A courier. Two hundred a week,",
+      "cash. Bagman's an ugly word, Teddy."
     ],
     "dlg.m01_offer#l5": [
       "And kid? Your hotel just got sold.",

@@ -1,0 +1,18 @@
+{
+  "id": "dlg.ev_mugging_after",
+  "context": "Random event: the man in the doorway, shaking, straightening his tie.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.mug_victim",
+      "emotion": "shaken",
+      "text": "I've lived here thirty years. Thirty. Never once. Here, take twenty, please."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.mug_victim",
+      "emotion": "shaken",
+      "text": "I'm taking a cab home. I'm taking cabs home forever."
+    }
+  ]
+}
