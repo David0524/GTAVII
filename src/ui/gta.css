@@ -195,7 +195,7 @@ body.touch .u-hud .u-radio { top: calc(12px + var(--safe-t)) !important; left: c
 .u-hud .u-radio > div { min-width: 0; max-width: 100%; overflow: hidden; }
 .u-hud .u-radio .line { display: block; }
 /* the radar at GTA scale: about a quarter of the screen's height */
-body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 25vh) !important; }
+body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(220px, 28vh) !important; }   /* HUD pass 2: GTA VI's scale at 1080p */
 
 /* ============================================================ menus (pause hub, map, pockets, settings, shops, car lot,
  * wait, saves): the same restraint. Sentence case, no tracking, no amber; white is the accent, as in GTA's menus; the
@@ -316,3 +316,5 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 2
 .u-weapons .ws-slot .hands { font-size: max(11px, calc(var(--R) * .06)) !important; }
 body.u-outcome .u-hud, body.u-outcome .tc { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s; }
 .u-reel .rl-btns .primary { background: #f2f2f2 !important; color: #111 !important; box-shadow: none !important; }
+/* north: a letter on a small dark tab riding the rim, not loose type */
+.u-hud .t74-mm-n { font: 700 max(10px, 1.25vh) var(--f-ui) !important; color: #fff !important; background: rgba(0,0,0,.7); border-radius: 3px; padding: 1px 4px; text-shadow: none !important; letter-spacing: 0 !important; }

@@ -288,7 +288,7 @@ export class MiniMap {
       }
       // the route (DESIGN_A): amber on a dark casing, as on the pause map
       const line = () => { g.beginPath(); for (let q = 0; q < pts.length; q += 2) (q ? g.lineTo : g.moveTo).call(g, pts[q], pts[q + 1]); };
-      g.lineCap = g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 6 * d; line(); g.stroke(); g.strokeStyle = '#e8a317'; g.lineWidth = 3.2 * d; line(); g.stroke();
+      g.lineCap = g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = 8 * d; line(); g.stroke(); g.strokeStyle = '#e8a317'; g.lineWidth = 4.4 * d; line(); g.stroke();   /* HUD pass 2: heavier, reads at a glance */
     }
     if (m.waypoint) { const sp = iconSprite('waypoint', 18, 1, { colour: '#e8a317' }); g.drawImage(sp, X(m.waypoint.x) - sp.width / 2 + 3 * d, Z(m.waypoint.z) - sp.height + 4 * d, sp.width * d, sp.height * d); }
   }
