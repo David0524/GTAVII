@@ -36,3 +36,14 @@ test('no child props in spawnable outfits', () => {
     for (const p of o.props) assert.doesNotMatch(String(p), /stroller|pram|buggy|baby|toddler|child/i, `seed ${s}: prop ${p}`);
   }
 });
+
+test('uniform presets keep their colours under an archetype palette (beat_cop trousers stay navy)', () => {
+  for (let s = 1; s <= 50; s++) {
+    const a = generateAppearance(s);
+    const plain = generateOutfit(s, { ...a, archetype: 'npc.beat_cop' } as never);
+    const pal = generateOutfit(s, { ...a, archetype: 'npc.beat_cop', palette: ['#1C2541', '#FFFFFF', '#000000'] } as never);
+    assert.equal(pal.uniform, 'police');
+    assert.equal(pal.bottom.fabric.color, plain.bottom.fabric.color);
+    assert.equal(pal.bottom.flare, 0.015);
+  }
+});
