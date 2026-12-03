@@ -72,7 +72,7 @@ S("dlg.m22_crowd", "M22 o6. (Delphine.) W 45th & Seventh. A crowd around a cab w
   (D, "noticing", "Tina's on the payphone, back to us. Nine years, Tina never once showed me her back."),
   (TIN, "low", "…I told you, Lonnie, Sunday nights. Leave me alone now. Please."),
   (D, "inner", "Sunday nights. The club. Rule twelve, Tina. There is no rule twelve."),
-  (RIT, "grave", "If a President can go down, sugar, anybody can. Anybody."))
+  (RIT, "grave", "Thirty years on this avenue, sugar. First time I ever saw the cops scared."))
 S("dlg.m22_lisle_call", "M22 o8. (Nick.) Varelas office, lights low. The phone. Lisle's voice, perfectly calm.",
   (LIS, "soft", "Nicholas. Historic night. People will make rash decisions. Don't."),
   (LIS, "soft", "Come to the Pennsylvania. We'll reassure our partners. Together."),
@@ -81,7 +81,7 @@ S("dlg.m22_lisle_call", "M22 o8. (Nick.) Varelas office, lights low. The phone. 
 S("dlg.m22_lobby_deals", "M22 o10. (Nick.) The Pennsylvania lobby at midnight. Men in clusters. Lisle working them like a host.",
   (AUG, "gruff", "Varelas. Your lawyer's selling lifeboats. You got a seat?"),
   (BAU, "nervous", "Mr. Varelas! Ray Bauer. Legit. Very legit. Is the deal still on? Is anything on?"),
-  (NOR, "rapid", "Nora Finch, Evening paper. City's broke and somebody's buying hotels. You?"),
+  (NOR, "rapid", "Nora Finch, the Dispatch. City's broke and somebody's buying hotels. You?"),
   (N, "low", "Not tonight, Miss Finch."),
   (N, "inner", "Everyone's selling everyone. And my name is the merchandise."))
 # ---------------- M23 Shoebox
@@ -89,7 +89,7 @@ S("dlg.m23_marcus", "M23 o2. The Arden's boiler room, rain drumming on the stree
   (MAR, "formal", "Miss Moore. Ricky talked. Brannock knows the box isn't in your room."),
   (MAR, "formal", "He doesn't know it's here. Yet. Ricky's still thinking."),
   (D, "decisive", "Then we move it tonight. To the only other bank on the West Side that's ours."),
-  (MAR, "formal", "Back stairs are open, Miss Moore. They're always open for you."))
+  (MAR, "formal", "Back stairs, Miss Moore. I said I hoped you'd never need them. I lied a little."))
 S("dlg.m23_mi_sook", "M23 o5. Hanyang House, the back room. Mi-sook unlocks a steel cabinet behind the kimchi crocks.",
   (MIS, "sharp", "Kye is twelve families, one pot. Same as your friend's club, Miss Moore."),
   (MIS, "sharp", "Your money sleeps next to ours. Nobody robs twelve Korean grandmothers."),
@@ -109,7 +109,7 @@ S("dlg.m23_tina", "M23 o7. Rita's bar after close. Tina at the end of the bar, m
   L("l_end", TIN, "quiet", "I'm gonna do hair, Del. Hair don't hit you. Hair don't ask for a cut."))
 S("dlg.m23_token_booth", "M23 o4. Herald Square station mezzanine. Delphine at the token booth with the shoebox in a shopping bag.",
   (D, "brisk", "One token, thirty-five cents. And you never saw me, sugar. That part's free."),
-  ("npc.token_clerk", "flat", "Thirty-five cents, lady. My time's not for sale. Neither's the minute."),
+  ("npc.token_clerk", "flat", "Thirty-five cents, lady. I don't see faces. I see quarters and dimes."),
   (D, "inner", "Brannock at the top of the stairs. White sneakers. Rule three."),
   (BRA, "shouting", "Delphine! Hold it right there!"),
   (D, "inner", "Old passage to Penn. Half the lights dead. Marcus says the rats down here pay no rent."))

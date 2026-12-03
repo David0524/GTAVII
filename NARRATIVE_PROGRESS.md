@@ -1287,3 +1287,10 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
   - dlg.m19_heat l1. Odessa no longer says "six to fourteen" in military time.
   - dlg.m20_eleni_call l2. "Of course it is" didn't answer Nick's line.
 - **Left alone:** Hollis's death and wake (M19) are the emotional core and already land. So does the M21 heist build-up.
+
+## Writing-quality pass 8 (3 Dec): M22–M24
+- **Changed voiced lines (4)**, none of them in a cutscene:
+  - dlg.m22_crowd l5. It echoed Bernard's "If a President can..." line from the same mission.
+  - dlg.m22_lobby_deals l3. Nora now names her paper: "the Dispatch".
+  - dlg.m23_marcus l4. It pays off his M6 "I hope you never do."
+  - dlg.m23_token_booth l2.
