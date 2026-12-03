@@ -31,12 +31,12 @@ export interface GaitInput {
 }
 
 type Gait = 'walk' | 'trot' | 'canter' | 'gallop';
-interface GaitDef { off: Record<LegId, number>; duty: number; f: (v: number) => number; lift: [number, number]; flex: [number, number]; bob: number; beats: 1 | 2; rock: number; nod: number; sink: number }
+interface GaitDef { off: Record<LegId, number>; duty: number; hindBack?: number; f: (v: number) => number; lift: [number, number]; flex: [number, number]; bob: number; beats: 1 | 2; rock: number; nod: number; sink: number }
 const GAITS: Record<Gait, GaitDef> = {
   walk: { off: { HL: 0, FL: 0.25, HR: 0.5, FR: 0.75 }, duty: 0.62, f: (v) => 0.62 + 0.16 * v, lift: [0.1, 0.08], flex: [1.0, 0.7], bob: 0.012, beats: 2, rock: 0.0, nod: 0.07, sink: 0.12 },
   trot: { off: { FL: 0, HR: 0, FR: 0.5, HL: 0.5 }, duty: 0.42, f: (v) => 1.25 + 0.07 * v, lift: [0.2, 0.15], flex: [1.5, 1.0], bob: 0.03, beats: 2, rock: 0.0, nod: 0.025, sink: 0.22 },
-  canter: { off: { HL: 0, HR: 0.3, FL: 0.3, FR: 0.56 }, duty: 0.4, f: (v) => 1.55 + 0.05 * v, lift: [0.24, 0.18], flex: [1.6, 1.1], bob: 0.05, beats: 1, rock: 0.07, nod: 0.13, sink: 0.28 },
-  gallop: { off: { HL: 0, HR: 0.1, FL: 0.44, FR: 0.55 }, duty: 0.3, f: (v) => 1.85 + 0.04 * v, lift: [0.28, 0.22], flex: [1.7, 1.2], bob: 0.06, beats: 1, rock: 0.08, nod: 0.16, sink: 0.32 },
+  canter: { off: { HL: 0, HR: 0.3, FL: 0.3, FR: 0.56 }, duty: 0.4, hindBack: 0.05, f: (v) => 1.55 + 0.05 * v, lift: [0.24, 0.18], flex: [1.6, 1.1], bob: 0.05, beats: 1, rock: 0.07, nod: 0.13, sink: 0.28 },
+  gallop: { off: { HL: 0, HR: 0.1, FL: 0.44, FR: 0.55 }, duty: 0.3, hindBack: 0.08, f: (v) => 1.85 + 0.04 * v, lift: [0.28, 0.22], flex: [1.7, 1.2], bob: 0.06, beats: 1, rock: 0.08, nod: 0.16, sink: 0.32 },
 };
 /** Gait weights by speed (m/s): bands with short blends between. */
 export function gaitWeights(v: number, bolt: boolean): Record<Gait, number> {
@@ -68,6 +68,10 @@ export class HorseGait {
   v = 0; phase = 0; t = 0;
   /** smoothed ground under the fore and hind hooves (m, relative to the root) and the trunk's slope pitch */
   gF = 0; gH = 0; slope = 0;
+  private femPrev: Record<'HL' | 'HR', number | null> = { HL: null, HR: null };
+  /** the hooves that touched down this update (footfall events) */
+  readonly footfalls: LegId[] = [];
+  private planted: Record<LegId, boolean> = { FL: true, FR: true, HL: true, HR: true };
   private groundFn: ((x: number, z: number) => number) | null = null;
   weights: Record<Gait, number> = { walk: 1, trot: 0, canter: 0, gallop: 0 };
   /** 0..1 how far the neck is down (graze) */
@@ -222,6 +226,7 @@ export class HorseGait {
     }
 
     // ------------------------------------------------ legs
+    this.footfalls.length = 0;
     for (const leg of LEGS) this.solveLeg(leg, ph, amp, stride, cockK);
   }
 
@@ -263,26 +268,33 @@ export class HorseGait {
     // toe trajectory and hoof pitch, blended across gaits
     const coronetR = R[b5], fetR = R[b4];
     const toeRest = new THREE.Vector3(coronetR.x, 0, coronetR.z - (fore ? 0.045 : 0.035));
-    let dz = 0, lift = 0, alpha = 0, beta = 0;
+    let dz = 0, lift = 0, alpha = 0, beta = 0, hock = 0;
     for (const g of Object.keys(GAITS) as Gait[]) {
       const G = GAITS[g], k = w[g];
       if (k < 1e-4) continue;
       const p = frac(ph - G.off[leg]);
       const exc = stride * G.duty;
+      // canter and gallop drive from behind: the hind stride sits further back (a long push-off extension)
+      if (!fore) dz += k * (G.hindBack ?? 0);
       if (p < G.duty) {
         const u = p / G.duty;
         dz += k * exc * (u - 0.5);
         beta += k * Math.sin(Math.PI * u) * G.sink;
         if (u > 0.78) alpha += k * -((u - 0.78) / 0.22) * 0.45;
+        // the hock in stance: loaded a little mid-stance, opening right out at push-off
+        hock += k * (150 - 14 * Math.sin(Math.PI * u) + 15 * u * u * u);
       } else {
         const s = (p - G.duty) / (1 - G.duty);
         dz += k * exc * 0.5 * Math.cos(Math.PI * s);
         lift += k * G.lift[fore ? 0 : 1] * Math.pow(Math.sin(Math.PI * s), 0.9) * Math.min(1, stride / 1.2 + 0.4);
         const fl = -G.flex[fore ? 0 : 1] * Math.sin(Math.PI * Math.min(1, s * 1.15));
         alpha += k * (fl - (s < 0.15 ? 0.45 * (1 - s / 0.15) : 0));
+        // ... and in the swing: folding as the foot comes through (deeper the faster the gait), open again to land
+        hock += k * (165 + (150 - 165) * s - 65 * (G.flex[1] / 1.2) * Math.sin(Math.PI * Math.min(1, s * 1.1)));
       }
     }
     dz *= amp; lift *= amp; alpha *= amp; beta *= amp;
+    const hockDeg = hock;
     // standing details: a cocked hind leg (resting on the toe), a front leg forward when grazing
     if (!fore && cockK && leg === this.cockLeg) { dz += -0.1; lift += 0.03; alpha += -0.55; beta += -0.4; }
     if (fore) {
@@ -303,6 +315,10 @@ export class HorseGait {
       if (lift > 0.005) gy = Math.max(gy, this.groundFn(toeRest.x, zt - 0.12));
     }
     const toe = this.toe[leg].copy(toeRest).add(tmpV.set(0, Math.max(0, lift) + gy, dz));
+    // a touchdown: the hoof was in the air (more than 1.5 cm up) and is down again
+    const down = toe.y - gy < 0.004;
+    if (down && !this.planted[leg]) this.footfalls.push(leg);
+    if (toe.y - gy > 0.015) this.planted[leg] = false; else if (down) this.planted[leg] = true;
     const qa = qx(alpha);
     const coronet = coronetR.clone().sub(toeRest).applyQuaternion(qa).add(toe);
     const qb = qx(beta + alpha * 0.7);
@@ -350,18 +366,36 @@ export class HorseGait {
       let fem = -(ang - restAng) * 0.6;
       const l1 = R[b3].distanceTo(R[b2]), l2 = R[b4].distanceTo(R[b3]);
       let stifle = new THREE.Vector3();
-      for (let it = 0; it < 6; it++) {
-        tmpQ.copy(Q[B.pelvis]).multiply(qx(fem));
-        stifle = R[b2].clone().sub(R[b1]).applyQuaternion(tmpQ).add(hip);
-        if (stifle.distanceTo(fet) <= l1 + l2 - 0.004) break;
-        const a1 = Math.atan2(fet.z - hip.z, hip.y - fet.y), a0 = Math.atan2(stifle.z - hip.z, hip.y - stifle.y);
-        fem += -(a1 - a0) * 0.6 - Math.sign(fet.z - stifle.z) * 0.02;
+      // the femur is set so the hock takes the angle the stride wants (a profile over the cycle, not whatever the
+      // foot's distance leaves it): extended at push-off, folded in the swing, the rest angle standing. A 1-D search
+      // over the femur's swing, kept near last frame's so the leg never snaps between solutions.
+      const restHock = angleAt(R[b2], R[b3], R[b4]);
+      const want = (restHock + (hockDeg - restHock) * amp) * Math.PI / 180;
+      const dWant = Math.min(l1 + l2 - 0.004, Math.sqrt(l1 * l1 + l2 * l2 - 2 * l1 * l2 * Math.cos(want)));
+      const stifleAt = (f: number) => { tmpQ.copy(Q[B.pelvis]).multiply(qx(f)); return R[b2].clone().sub(R[b1]).applyQuaternion(tmpQ).add(hip); };
+      const prev = this.femPrev[leg as 'HL' | 'HR'];
+      let best = fem, bestE = Infinity;
+      for (let f = -1.5; f <= 1.0; f += 0.02) {
+        const d = stifleAt(f).distanceTo(fet);
+        const e = Math.abs(d - dWant) + (d > l1 + l2 - 0.004 ? 10 * (d - l1 - l2) : 0) + (prev === null ? 0 : 0.04 * Math.abs(f - prev));
+        if (e < bestE) { bestE = e; best = f; }
       }
+      // refine, then make sure the foot is in reach
+      for (let it = 0; it < 6; it++) {
+        const e0 = Math.abs(stifleAt(best).distanceTo(fet) - dWant), ep = Math.abs(stifleAt(best + 0.004).distanceTo(fet) - dWant), em = Math.abs(stifleAt(best - 0.004).distanceTo(fet) - dWant);
+        if (ep < e0) best += 0.004; else if (em < e0) best -= 0.004; else break;
+      }
+      fem = best;
+      for (let it = 0; it < 20 && stifleAt(fem).distanceTo(fet) > l1 + l2 - 0.004; it++) {
+        const a = stifleAt(fem + 0.02).distanceTo(fet), b = stifleAt(fem - 0.02).distanceTo(fet); fem += a < b ? 0.02 : -0.02;
+      }
+      this.femPrev[leg as 'HL' | 'HR'] = fem;
+      stifle = stifleAt(fem);
       Q[b1].copy(Q[B.pelvis]).multiply(qx(fem));
       P[b2].copy(stifle);
-      const hock = twoBone(stifle, fet, l1, l2, new THREE.Vector3(0, -0.1, 1));
-      set(b2, stifle, R[b3].clone().sub(R[b2]), hock.clone().sub(stifle));
-      set(b3, hock, R[b4].clone().sub(R[b3]), fet.clone().sub(hock));
+      const hockP = twoBone(stifle, fet, l1, l2, new THREE.Vector3(0, -0.1, 1));
+      set(b2, stifle, R[b3].clone().sub(R[b2]), hockP.clone().sub(stifle));
+      set(b3, hockP, R[b4].clone().sub(R[b3]), fet.clone().sub(hockP));
     }
     set(b4, fet, coronetR.clone().sub(fetR), coronet.clone().sub(fet));
     Q[b5].copy(qa); P[b5].copy(coronet);
@@ -380,6 +414,9 @@ export class HorseGait {
     }
   }
 }
+
+/** The angle at b (degrees) between a and c. */
+function angleAt(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) { const u = a.clone().sub(b).normalize(), w = c.clone().sub(b).normalize(); return Math.acos(Math.max(-1, Math.min(1, u.dot(w)))) * 180 / Math.PI; }
 
 /** Two-bone IK: the middle joint for root a, end target t, lengths l1, l2, bending toward `pole`. */
 export function twoBone(a: THREE.Vector3, t: THREE.Vector3, l1: number, l2: number, pole: THREE.Vector3): THREE.Vector3 {
