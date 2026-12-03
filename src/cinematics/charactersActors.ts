@@ -26,7 +26,7 @@ export interface CharacterLike {
 }
 export interface CharacterFactoryLike { spawn(scene: THREE.Object3D, desc: { seed: number; hero?: string }): CharacterLike }
 
-interface Live { ch: CharacterLike; cast: string; full: string; upper: string; props?: string }
+interface Live { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; floorY?: number }
 type Pose = { x: number; y?: number; z: number; heading: number };
 
 export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[] } {
@@ -40,6 +40,10 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
   // turns smoothly toward its locomotion heading; a cutscene snaps it (a cut must not show a turn), so set both.
   const place = (a: Live, p: Pose) => {
     a.ch.object.position.set(p.x, p.y ?? opts.ground?.(p.x, p.z) ?? a.ch.object.position.y, p.z);
+    // a mark with its own floor (an upper storey, the office platform): the feet plant on that plane. The engine's ground
+    // sampler rays down from street height + 2.5 m, so above that it found the street and foot IK dropped the pelvis its
+    // full 0.35 m (Nick and Delphine at the Varelas office, Hollis on the 11th floor)
+    if (p.y !== undefined && a.floorY !== p.y) { a.floorY = p.y; const fy = p.y; (a.ch as unknown as { setGround?(fn: (x: number, z: number) => { y: number; surface?: string } | null): void }).setGround?.(() => ({ y: fy, surface: 'wood' })); }
     const yaw = p.heading + Math.PI;
     (a.ch as unknown as { yaw: number }).yaw = yaw; a.ch.object.rotation.set(0, yaw, 0);
     a.ch.setLocomotion?.({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' });
