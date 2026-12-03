@@ -112,3 +112,24 @@ JSON: `docs/gameplay_live_smoke_058edc29.json`. This build has UI's reel-change 
   - Real play can hit the same thing when a retry or skip lands mid-dialogue.
   - Fix: `runDialogue(...).then(() => this.next())` should check that the same mission run is still active (a run token).
 - **Teach doubles** (melee and disarm sent twice): already fixed in gameplay eda68858, which this build predates.
+
+## VISUAL smoke on engine f2afb341 (2026-12-03): RED on one item
+Oversight's lesson: the earlier smokes passed while M1/M2's enemies were invisible. `tools/gameplay/liveVisual.cjs` now asserts that a rendered Character is in the scene graph where gameplay puts each entity, and takes a screenshot looking at it (CDP capture). Results and shots: `docs/visual_f2afb341/`.
+
+| # | Entity | Result |
+|---|---|---|
+| V1 | the player | ✅ `character:char.teddy_arce` at the player |
+| V2 | pedestrians (sim crowd) | ✅ 204 drawn against 179 sim peds within 60 m |
+| V3 | M2's movers | ✅ two `npc.prentiss_mover` bodies, each at 0 m from its agent |
+| V4 | M1's gunman | ✅ `npc.stickup_man`, gun in hand. The drawn gun is the generic `weapon.pistol`, not gameplay's `weapon.boone_22_parlor` (weapon model fallback). |
+| V5 | a brawler taken over from the crowd | ✅ a ped body at the agent |
+| V6 | a foot patrolman | ✅ `npc.beat_cop` at the unit (new in f2afb341) |
+| V7 | a gun knocked out of a hand (disarm) | ❌ nothing drawn where gameplay drops it. **M1's first-hour disarm lesson asks for a pickup the player can't see.** |
+
+**Logic-only entities found** (gameplay creates them; nothing in the engine draws them):
+- **Dropped guns** (`g.droppedGuns`, `{id, weapon, x, z}`): draw the weapon model on the ground, and remove it when it leaves the list (picked up).
+- **Fires on props:** a burning newsstand or trash can (`fire` events: ignited, spread, out).
+- **Hydrant geysers** (`geyser {id, on}`): already on the engine's effects list.
+- **The thrown distraction object** (stealth throw): its flight and landing.
+- **The passenger gunner** (`setGunner`): no body seated and posed in the passenger seat.
+- **The loose horse** (sim `horseStates`): the vehicles stream is building the body.
