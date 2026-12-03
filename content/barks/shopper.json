@@ -131,7 +131,8 @@
     {
       "context": "complain",
       "emotion": "weary",
-      "text": "My husband's at the hardware counter. Since noon."
+      "text": "My husband's at the hardware counter. Since noon.",
+      "voice": "woman"
     },
     {
       "context": "idle",
@@ -287,7 +288,8 @@
       "context": "greet_known",
       "emotion": "grateful",
       "text": "You got my bags back! My husband didn't believe me!",
-      "recall": "helped"
+      "recall": "helped",
+      "voice": "woman"
     },
     {
       "context": "greet_known",
@@ -335,7 +337,8 @@
       "recallAliases": [
         "antagonized"
       ],
-      "grudge": 1
+      "grudge": 1,
+      "voice": "woman"
     },
     {
       "context": "antagonize",

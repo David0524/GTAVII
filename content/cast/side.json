@@ -1,0 +1,1329 @@
+[
+  {
+    "id": "char.albertine_cho",
+    "tier": "side",
+    "name": "Albertine Cho",
+    "age": 68,
+    "born": 1906,
+    "pronouns": "she",
+    "origin": "Brooklyn (Chinese-American); bookkeeper for a Mott St importer 1928–66",
+    "occupation": "Retired bookkeeper",
+    "want": "Prove to someone, anyone, that she really saw Harold on a 42nd St screen.",
+    "need": "Let Harold be gone, and keep the part of him the film kept.",
+    "secret": "She knows he only had two lines. She has known since 1949. She goes anyway.",
+    "speech": {
+      "pattern": "Precise, dry, a bookkeeper's exactness; corrects your grammar, never raises her voice.",
+      "samples": [
+        "Harold is alive. I saw him Tuesday. Third feature, second reel.",
+        "He always said he'd be in pictures. Nobody believed him.",
+        "I'm not crazy. I'm a widow. It's different."
+      ]
+    },
+    "home": "W 39th St & 9th Ave",
+    "haunts": [
+      {
+        "at": "W 42nd St & 8th Ave",
+        "why": "Row F, one in from the aisle, at the midnight show"
+      },
+      {
+        "at": "W 39th St & 9th Ave",
+        "why": "Her stoop, coat on in July"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "W 39th St & 9th Ave",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "21:00",
+        "at": "W 39th St & 9th Ave",
+        "activity": "home"
+      },
+      {
+        "from": "21:00",
+        "to": "23:59",
+        "at": "W 42nd St & 8th Ave",
+        "activity": "socialize"
+      },
+      {
+        "from": "23:59",
+        "to": "00:00",
+        "at": "W 39th St & 9th Ave",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.harold_cho",
+        "kind": "widow_of",
+        "weight": 3
+      },
+      {
+        "to": "char.lou_ferraro",
+        "kind": "regular_of",
+        "weight": 1
+      },
+      {
+        "to": "char.myrna_pelletier",
+        "kind": "regular_of",
+        "weight": 1
+      }
+    ],
+    "arc": "The Lost Husband: she swears Harold is alive on a grindhouse screen. The midnight screening of 'Pier Seventeen' lets her watch his two lines with someone beside her, and say the last one with him.",
+    "visual": {
+      "palette": [
+        "#2F3B4C",
+        "#C9B79C",
+        "#7A1F2B"
+      ],
+      "silhouette": "Small and neat, very upright; the handbag held in front like a shield.",
+      "wardrobe": "A good navy wool coat buttoned in July over a gray print dress, low black pumps, a small felt hat, white gloves.",
+      "props": [
+        "black handbag",
+        "a ticket stub from 1949 in a coin purse",
+        "a folded handkerchief"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_the_lost_husband",
+      "mission.side_projectionist"
+    ],
+    "appearance": {
+      "build": "Small and slight, very upright",
+      "heightCm": 152,
+      "skinTone": "Light golden-beige, fine lines at the eyes",
+      "skinHex": "#D9B48F",
+      "hair": "Short gray hair set in neat waves, pinned at the sides",
+      "hairHex": "#A9A6A2",
+      "face": "Small oval face, dark watchful eyes, a firm mouth that rarely smiles but means it when it does",
+      "posture": "Upright, ankles crossed, the handbag on her knees",
+      "gait": "Small, even, unhurried steps",
+      "mannerisms": [
+        "smooths her gloves finger by finger",
+        "checks her ticket stub twice",
+        "says 'Harold' as if he's in the next room"
+      ]
+    }
+  },
+  {
+    "id": "char.harold_cho",
+    "tier": "side",
+    "name": "Harold Cho",
+    "age": 43,
+    "born": 1906,
+    "pronouns": "he",
+    "origin": "Brooklyn (Chinese-American); waiter at a Ninth Avenue diner; extra and bit player 1946–52",
+    "occupation": "Waiter (on film)",
+    "want": "To be in pictures. He got two lines.",
+    "need": "(On film only.)",
+    "secret": "The studio cut his third line. Albertine never knew there was a third.",
+    "speech": {
+      "pattern": "Quick, warm, a little too pleased to be on camera.",
+      "samples": [
+        "Mister, on Ninth Avenue everybody's seen everybody.",
+        "That I can do.",
+        "Pie's on the house. Don't tell the boss."
+      ]
+    },
+    "home": "off_map",
+    "haunts": [
+      {
+        "at": "off_map",
+        "why": "Seen only on screen in 'Pier Seventeen' (1949); died 1971"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "12:00",
+        "at": "off_map",
+        "activity": "sleep"
+      },
+      {
+        "from": "12:00",
+        "to": "00:00",
+        "at": "off_map",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.albertine_cho",
+        "kind": "husband_of",
+        "weight": 3
+      }
+    ],
+    "arc": "Seen only in the screening cutscene, on film: a diner waiter in 'Pier Seventeen', 43 years old on screen.",
+    "visual": {
+      "palette": [
+        "#F2EFE6",
+        "#1E1E1E",
+        "#8C8C8C"
+      ],
+      "silhouette": "Slim, quick, a grin he can't keep off his face.",
+      "wardrobe": "A white waiter's jacket buttoned to the throat, black trousers, a white apron, a pencil behind his ear.",
+      "props": [
+        "order pad",
+        "coffee pot"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_projectionist",
+      "mission.side_the_lost_husband"
+    ],
+    "appearance": {
+      "build": "Slim and quick",
+      "heightCm": 168,
+      "skinTone": "Light golden-beige (shown in black and white)",
+      "skinHex": "#D2AC86",
+      "hair": "Short black hair combed back with a side part",
+      "hairHex": "#1A1614",
+      "face": "Narrow face, high cheekbones, bright eyes, a wide grin",
+      "posture": "Leans on the counter, then straightens when the detective looks",
+      "gait": "A waiter's brisk glide",
+      "mannerisms": [
+        "flips the order pad shut",
+        "glances at the camera, then away"
+      ]
+    },
+    "seenIn": 1949
+  },
+  {
+    "id": "char.pier17_detective",
+    "tier": "side",
+    "name": "Det. Lt. Joe Mulvaney (the film's hero)",
+    "age": 40,
+    "born": 1909,
+    "pronouns": "he",
+    "origin": "An invented role in 'Pier Seventeen' (Harrowgate Pictures, 1949), played by an invented contract player",
+    "occupation": "Detective lieutenant (on film)",
+    "want": "Find the man in the photograph.",
+    "need": "(On film only.)",
+    "secret": "None on screen; the picture ends before he finds out.",
+    "speech": {
+      "pattern": "Clipped, two words where one would do.",
+      "samples": [
+        "Seen this man?",
+        "Coffee.",
+        "Thanks. I'll be back."
+      ]
+    },
+    "home": "off_map",
+    "haunts": [
+      {
+        "at": "off_map",
+        "why": "Seen only on screen in 'Pier Seventeen' (1949)"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "12:00",
+        "at": "off_map",
+        "activity": "sleep"
+      },
+      {
+        "from": "12:00",
+        "to": "00:00",
+        "at": "off_map",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.harold_cho",
+        "kind": "scene_partner",
+        "weight": 1
+      }
+    ],
+    "arc": "Seen only in the screening cutscene, on film: the hero of 'Pier Seventeen'.",
+    "visual": {
+      "palette": [
+        "#3A3A3A",
+        "#BDB6A8",
+        "#141414"
+      ],
+      "silhouette": "Tall and square, a jaw like a bridge abutment.",
+      "wardrobe": "A belted trench coat over a double-breasted suit, a wide-brimmed fedora, a loosened tie.",
+      "props": [
+        "a creased photograph",
+        "a cigarette he never lights"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_projectionist"
+    ],
+    "appearance": {
+      "build": "Tall, broad-shouldered, square",
+      "heightCm": 185,
+      "skinTone": "Fair (shown in black and white)",
+      "skinHex": "#E0BFA4",
+      "hair": "Short dark hair under the fedora, a side part; clean-shaven",
+      "hairHex": "#2B231E",
+      "face": "Square jaw, heavy brows, tired eyes",
+      "posture": "Hat tipped back, one elbow on the counter",
+      "gait": "A long, heavy stride",
+      "mannerisms": [
+        "slides the photograph across the counter",
+        "tips his hat back with a thumb"
+      ]
+    },
+    "seenIn": 1949
+  },
+  {
+    "id": "char.lou_ferraro",
+    "tier": "side",
+    "name": "Lou Ferraro",
+    "age": 66,
+    "born": 1908,
+    "pronouns": "he",
+    "origin": "Hell's Kitchen; projectionist since 1927 (Local 306)",
+    "occupation": "Projectionist, the Velvet Moon",
+    "want": "Find the twelve reels of 'Pier Seventeen' he lost in 1952 and run them once more.",
+    "need": "Admit the city he wants back is gone, and show it anyway.",
+    "secret": "He lost the reels in a card game, not a fire, as he tells it.",
+    "speech": {
+      "pattern": "Soft, careful, film jargon; talks about the past as if it's on reel two.",
+      "samples": [
+        "Twelve reels. Nineteen forty-nine. Shot on these streets. I lost them.",
+        "Every grindhouse on the Deuce has had one. Some still do.",
+        "Bring me a reel, I'll show you a city that's gone."
+      ]
+    },
+    "home": "W 43rd St & 9th Ave",
+    "haunts": [
+      {
+        "at": "W 42nd St & 8th Ave",
+        "why": "The projection booth"
+      },
+      {
+        "at": "W 43rd St & 9th Ave",
+        "why": "His room over a bakery"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "W 43rd St & 9th Ave",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "11:00",
+        "at": "W 43rd St & 9th Ave",
+        "activity": "home"
+      },
+      {
+        "from": "11:00",
+        "to": "23:59",
+        "at": "W 42nd St & 8th Ave",
+        "activity": "work"
+      },
+      {
+        "from": "23:59",
+        "to": "00:00",
+        "at": "W 43rd St & 9th Ave",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.myrna_pelletier",
+        "kind": "works_for",
+        "weight": 2
+      },
+      {
+        "to": "char.albertine_cho",
+        "kind": "knows",
+        "weight": 1
+      }
+    ],
+    "arc": "The Projectionist: the lead finds his lost reels. The payoff is the midnight screening of 'Pier Seventeen'.",
+    "visual": {
+      "palette": [
+        "#5B4A3A",
+        "#A89F91",
+        "#2E2A26"
+      ],
+      "silhouette": "Stooped and soft, peering up through thick lenses.",
+      "wardrobe": "Thick glasses, a brown cardigan with cigarette burns over a white shirt, gray slacks, felt slippers in the booth.",
+      "props": [
+        "a reel can",
+        "splicing tape",
+        "a flashlight"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_projectionist"
+    ],
+    "appearance": {
+      "build": "Soft and stooped, round-shouldered",
+      "heightCm": 170,
+      "skinTone": "Pale olive, a booth pallor",
+      "skinHex": "#D8BC9E",
+      "hair": "Thinning gray hair combed over; gray stubble",
+      "hairHex": "#9A958E",
+      "face": "Round face, eyes huge behind thick lenses, a gentle mouth",
+      "posture": "Hunched at the port, one hand on the projector",
+      "gait": "A slow shuffle",
+      "mannerisms": [
+        "listens to the projector like a heartbeat",
+        "wipes his glasses on the cardigan"
+      ]
+    }
+  },
+  {
+    "id": "char.myrna_pelletier",
+    "tier": "side",
+    "name": "Myrna Pelletier",
+    "age": 61,
+    "born": 1913,
+    "pronouns": "she",
+    "origin": "Montreal; came to New York as a chorus dancer in 1932; has owned the Velvet Moon since 1944",
+    "occupation": "Owner, the Velvet Moon",
+    "want": "Get her marquee letters back and keep the house open one more year.",
+    "need": "Sell before the house falls down around her.",
+    "secret": "The bank holds a second mortgage on the Velvet Moon. She hasn't told Lou.",
+    "speech": {
+      "pattern": "Brassy, French-Canadian vowels; a showgirl's patter.",
+      "samples": [
+        "Somebody stole my marquee letters. The whole alphabet.",
+        "Thirty years I've run this house. I've seen worse. Not much.",
+        "Find my letters and I'll put up whatever you want. Within reason."
+      ]
+    },
+    "home": "W 44th St & 8th Ave",
+    "haunts": [
+      {
+        "at": "W 42nd St & 8th Ave",
+        "why": "The box office"
+      },
+      {
+        "at": "W 44th St & 8th Ave",
+        "why": "Her apartment over the deli"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "W 44th St & 8th Ave",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "12:00",
+        "at": "W 44th St & 8th Ave",
+        "activity": "home"
+      },
+      {
+        "from": "12:00",
+        "to": "23:00",
+        "at": "W 42nd St & 8th Ave",
+        "activity": "work"
+      },
+      {
+        "from": "23:00",
+        "to": "00:00",
+        "at": "W 44th St & 8th Ave",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.lou_ferraro",
+        "kind": "employs",
+        "weight": 2
+      }
+    ],
+    "arc": "Marquee Letters: the lead recovers her letters and chooses what the marquee says.",
+    "visual": {
+      "palette": [
+        "#E8E0D0",
+        "#B0102A",
+        "#1A1A1A"
+      ],
+      "silhouette": "Tall and bony, all elbows in the box-office window.",
+      "wardrobe": "A platinum wig, cat-eye glasses, a red cardigan over a black dress, too much costume jewelry.",
+      "props": [
+        "cash-box key on a chain",
+        "a ticket roll"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_marquee_letters"
+    ],
+    "appearance": {
+      "build": "Tall and bony",
+      "heightCm": 172,
+      "skinTone": "Fair, heavily powdered",
+      "skinHex": "#EFD3BE",
+      "hair": "Platinum wig in a stiff bouffant",
+      "hairHex": "#E9E1C8",
+      "face": "Long face, penciled brows, red lipstick, sharp eyes behind cat-eye frames",
+      "posture": "Elbows on the ticket counter",
+      "gait": "A dancer's walk gone stiff",
+      "mannerisms": [
+        "taps the glass with a long nail",
+        "counts the till twice"
+      ]
+    }
+  },
+  {
+    "id": "char.obadiah_vane",
+    "tier": "side",
+    "name": "Obadiah Vane",
+    "age": 59,
+    "born": 1915,
+    "pronouns": "he",
+    "origin": "Tidewater Virginia; Navy weather observer 1942–46",
+    "occupation": "Street weather prophet, Herald Square",
+    "want": "Be believed once. Out loud. In public.",
+    "need": "Notice that people already rely on him.",
+    "secret": "He reads the forecast in the morning paper first. He's still right more than the paper.",
+    "speech": {
+      "pattern": "Preacher's cadence, science words, calls everyone 'friend'.",
+      "samples": [
+        "The glass is falling, friend. The glass never lies. People lie.",
+        "Brownout Thursday, west of Sixth. Write it down.",
+        "Science, my friend. Science and a good nose."
+      ]
+    },
+    "home": "W 30th St & 7th Ave",
+    "haunts": [
+      {
+        "at": "W 34th St & Broadway",
+        "why": "By the newsstand, the sandwich board out"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "W 30th St & 7th Ave",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "08:00",
+        "at": "W 30th St & 7th Ave",
+        "activity": "home"
+      },
+      {
+        "from": "08:00",
+        "to": "18:00",
+        "at": "W 34th St & Broadway",
+        "activity": "work"
+      },
+      {
+        "from": "18:00",
+        "to": "00:00",
+        "at": "W 30th St & 7th Ave",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.teddy_arce",
+        "kind": "knows",
+        "weight": 1
+      }
+    ],
+    "arc": "Weather Prophet: the lead helps him prove one forecast in public.",
+    "visual": {
+      "palette": [
+        "#3B2F2A",
+        "#C8A95A",
+        "#E9E3D6"
+      ],
+      "silhouette": "Tall and thin under a sandwich board, a bowler hat on top.",
+      "wardrobe": "A sandwich board ('THE WEATHER, 10¢') over a frayed black suit, a bowler hat, a white shirt buttoned to the top.",
+      "props": [
+        "brass barometer on a strap",
+        "a notebook of forecasts"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_weather_prophet"
+    ],
+    "appearance": {
+      "build": "Tall and thin",
+      "heightCm": 183,
+      "skinTone": "Deep brown",
+      "skinHex": "#5E3F2C",
+      "hair": "Short gray hair under the bowler; a trimmed gray beard",
+      "hairHex": "#8F8A84",
+      "face": "Long face, high forehead, deep-set eyes that look at the sky",
+      "posture": "Very straight, chin up",
+      "gait": "A slow, deliberate step",
+      "mannerisms": [
+        "taps the barometer glass",
+        "licks a finger and holds it up"
+      ]
+    }
+  },
+  {
+    "id": "char.rizo_147",
+    "tier": "side",
+    "name": "Ramón “RIZO 147” Ortiz",
+    "age": 20,
+    "born": 1954,
+    "pronouns": "he",
+    "origin": "Washington Heights (W 147th St); stock boy by day",
+    "occupation": "Graffiti writer; stock boy",
+    "want": "Get his whole-car piece photographed before the yard buffs it.",
+    "need": "Be seen as an artist by someone who isn't a writer.",
+    "secret": "His mother thinks he works nights at a bakery.",
+    "speech": {
+      "pattern": "Fast, proud, writer slang; talks about trains like galleries.",
+      "samples": [
+        "It's not vandalism. It's a gallery that moves.",
+        "My piece runs on the downtown local till they buff it. Two days, maybe.",
+        "Shoot it from the platform. Whole car. Nobody does whole cars."
+      ]
+    },
+    "home": "off_map",
+    "haunts": [
+      {
+        "at": "W 34th St & 7th Ave",
+        "why": "Platforms, watching the downtown local"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "off_map",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "17:00",
+        "at": "off_map",
+        "activity": "home"
+      },
+      {
+        "from": "17:00",
+        "to": "22:00",
+        "at": "W 34th St & 7th Ave",
+        "activity": "loiter"
+      },
+      {
+        "from": "22:00",
+        "to": "00:00",
+        "at": "off_map",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.nick_varelas",
+        "kind": "knows",
+        "weight": 1
+      }
+    ],
+    "arc": "RIZO 147: the lead photographs his piece from the platform before it is buffed. Art, not glamour.",
+    "visual": {
+      "palette": [
+        "#2F6BA8",
+        "#F2C230",
+        "#1C1C1C"
+      ],
+      "silhouette": "Lanky, restless, sketchbook under one arm.",
+      "wardrobe": "Paint-flecked white sneakers, jeans, a striped knit shirt, a denim jacket with paint on the cuffs.",
+      "props": [
+        "canvas bag of spray cans",
+        "a sketchbook he guards"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_rizo_147"
+    ],
+    "appearance": {
+      "build": "Lanky and wiry",
+      "heightCm": 178,
+      "skinTone": "Warm medium brown",
+      "skinHex": "#A9734E",
+      "hair": "Short afro, neatly shaped; a thin moustache",
+      "hairHex": "#1B1513",
+      "face": "Long face, quick dark eyes, a cocky half-smile",
+      "posture": "Weight on one hip, always ready to go",
+      "gait": "A loose, bouncing stride",
+      "mannerisms": [
+        "sketches on anything",
+        "looks down the tunnel for headlights"
+      ]
+    }
+  },
+  {
+    "id": "char.marty_fence",
+    "tier": "side",
+    "name": "Marty Glass",
+    "age": 55,
+    "born": 1919,
+    "pronouns": "he",
+    "origin": "Bensonhurst; radio repairman since 1946",
+    "occupation": "Radio repairman (and fence)",
+    "want": "Fill his weekly want list at thirty percent.",
+    "need": "Get out before the precinct stops taking his envelopes.",
+    "secret": "He informs on rival fences to keep his own shop open.",
+    "speech": {
+      "pattern": "Flat, dry, numbers first; never says 'stolen'.",
+      "samples": [
+        "This week I want a radio, a camera, and a fur. Don't ask about the fur.",
+        "Thirty percent. Forty if it's clean. Nothing's clean.",
+        "I don't buy from cops, drunks, or people who cry."
+      ]
+    },
+    "home": "W 39th St & 9th Ave",
+    "haunts": [
+      {
+        "at": "W 39th St & 9th Ave",
+        "why": "The back room behind the radio-repair shop"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "W 40th St & 9th Ave",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "10:00",
+        "at": "W 40th St & 9th Ave",
+        "activity": "home"
+      },
+      {
+        "from": "10:00",
+        "to": "20:00",
+        "at": "W 39th St & 9th Ave",
+        "activity": "work"
+      },
+      {
+        "from": "20:00",
+        "to": "00:00",
+        "at": "W 40th St & 9th Ave",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.teddy_arce",
+        "kind": "buys_from",
+        "weight": 1
+      }
+    ],
+    "arc": "Fence Wants: a weekly want list the lead can fill.",
+    "visual": {
+      "palette": [
+        "#6B5B4B",
+        "#C9C2B4",
+        "#2A2A2A"
+      ],
+      "silhouette": "Round-shouldered over a workbench.",
+      "wardrobe": "A brown cardigan over a short-sleeved shirt, wool slacks, reading glasses pushed up on his head.",
+      "props": [
+        "jeweler's loupe on a cord",
+        "a half-assembled radio"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_fence_wants"
+    ],
+    "appearance": {
+      "build": "Medium, soft in the middle",
+      "heightCm": 173,
+      "skinTone": "Fair olive",
+      "skinHex": "#DDBB9A",
+      "hair": "Short dark hair going gray, receding",
+      "hairHex": "#4A3F38",
+      "face": "Round face, heavy eyelids, a thin mouth",
+      "posture": "Hunched over the counter",
+      "gait": "A short, flat-footed walk",
+      "mannerisms": [
+        "holds things up to the light",
+        "taps prices out on the counter"
+      ]
+    }
+  },
+  {
+    "id": "char.janos_tibor",
+    "tier": "side",
+    "name": "János Tibor",
+    "age": 63,
+    "born": 1911,
+    "pronouns": "he",
+    "origin": "Budapest; came as a 1956 refugee with his son Laci (34)",
+    "occupation": "Piano mover (with his son Laci)",
+    "want": "Move four pianos up five flights by Friday without losing one.",
+    "need": "Let Laci run the business.",
+    "secret": "He has a bad heart and won't see a doctor.",
+    "speech": {
+      "pattern": "Hungarian-accented, shouts at Laci with love, invokes his late wife.",
+      "samples": [
+        "Four pianos, one old man, one son, one rope. You see the problem.",
+        "Up five flights. The piano doesn't care. Neither should you.",
+        "Laci, the corner! The corner! Your mother is watching from heaven, Laci!"
+      ]
+    },
+    "home": "W 35th St & 10th Ave",
+    "haunts": [
+      {
+        "at": "W 35th St & 8th Ave",
+        "why": "Their truck, ramp down"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "W 35th St & 10th Ave",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "07:30",
+        "at": "W 35th St & 10th Ave",
+        "activity": "home"
+      },
+      {
+        "from": "07:30",
+        "to": "17:00",
+        "at": "W 35th St & 8th Ave",
+        "activity": "work"
+      },
+      {
+        "from": "17:00",
+        "to": "00:00",
+        "at": "W 35th St & 10th Ave",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.teddy_arce",
+        "kind": "hires",
+        "weight": 1
+      }
+    ],
+    "arc": "Four Pianos: the lead helps father and son move four pianos. Laci (34) works beside him.",
+    "visual": {
+      "palette": [
+        "#7C7F84",
+        "#4E3B2A",
+        "#D8D2C4"
+      ],
+      "silhouette": "Broad and bull-necked, leather straps over his shoulders.",
+      "wardrobe": "A gray work shirt with sleeves rolled, gray work trousers, heavy boots, leather shoulder straps.",
+      "props": [
+        "coil of rope",
+        "furniture blankets"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_four_pianos"
+    ],
+    "appearance": {
+      "build": "Broad, thick-armed, barrel-chested",
+      "heightCm": 175,
+      "skinTone": "Fair, ruddy",
+      "skinHex": "#E2B89A",
+      "hair": "Gray hair cropped short; a heavy gray moustache",
+      "hairHex": "#8E8983",
+      "face": "Broad face, big nose, pale eyes squinting",
+      "posture": "Bent forward as if under a load",
+      "gait": "A heavy, rolling walk",
+      "mannerisms": [
+        "wipes his face with a handkerchief",
+        "shouts 'Laci!' at everything"
+      ]
+    }
+  },
+  {
+    "id": "char.augustus_kitt",
+    "tier": "side",
+    "name": "Augustus “Gus” Kitt",
+    "age": 58,
+    "born": 1916,
+    "pronouns": "he",
+    "origin": "Philadelphia; club fighter 1934–41, promoter since 1950",
+    "occupation": "Fight promoter",
+    "want": "Get a full house for Okoro's fight.",
+    "need": "Stop betting against his own fighters.",
+    "secret": "He has a side bet on the undercard he'd rather nobody checked.",
+    "speech": {
+      "pattern": "Barker's patter, every sentence a poster.",
+      "samples": [
+        "Fight night. I need a door man who knows a fake ticket and a real drunk.",
+        "Mallory's a bum. Okoro's a poet. Bet the poet.",
+        "Ten bucks and a ringside folding chair. Don't sit on it."
+      ]
+    },
+    "home": "W 31st St & 8th Ave",
+    "haunts": [
+      {
+        "at": "W 33rd St & 8th Ave",
+        "why": "The Garden's back corridor"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "W 31st St & 8th Ave",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "14:00",
+        "at": "W 31st St & 8th Ave",
+        "activity": "home"
+      },
+      {
+        "from": "14:00",
+        "to": "23:30",
+        "at": "W 33rd St & 8th Ave",
+        "activity": "work"
+      },
+      {
+        "from": "23:30",
+        "to": "00:00",
+        "at": "W 31st St & 8th Ave",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.teddy_arce",
+        "kind": "hires",
+        "weight": 1
+      }
+    ],
+    "arc": "Fight Door: the lead works the door on fight night and spots the fakes.",
+    "visual": {
+      "palette": [
+        "#B59A6E",
+        "#E8DDCB",
+        "#3A2A1E"
+      ],
+      "silhouette": "Heavy and wide, a cigar leading the way.",
+      "wardrobe": "A camel coat over a sweat-stained white shirt, a loud tie loosened, brown wingtips.",
+      "props": [
+        "a cigar the size of a candle",
+        "a roll of tickets"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_fight_door"
+    ],
+    "appearance": {
+      "build": "Heavy and wide, an ex-fighter gone soft",
+      "heightCm": 176,
+      "skinTone": "Fair, flushed",
+      "skinHex": "#E0B596",
+      "hair": "Bald on top, gray at the sides; a broken-nosed profile",
+      "hairHex": "#8A857F",
+      "face": "Broad face, flattened nose, cauliflower ear, small shrewd eyes",
+      "posture": "Leans back, belly forward",
+      "gait": "A heavy waddle",
+      "mannerisms": [
+        "jabs the air with the cigar",
+        "counts heads at the door"
+      ]
+    }
+  },
+  {
+    "id": "char.ezekiel_barber",
+    "tier": "side",
+    "name": "Ezekiel “Zeke” Moss",
+    "age": 72,
+    "born": 1902,
+    "pronouns": "he",
+    "origin": "Savannah; barber in Midtown since 1934",
+    "occupation": "Barber, Moss Barbers",
+    "want": "Leave the chair to someone who'll keep it honest.",
+    "need": "Close the shop before his hands give out.",
+    "secret": "His hands shake in the mornings; he books no shaves before noon.",
+    "speech": {
+      "pattern": "Slow Georgia drawl, proverbs, calls young people 'young lady' or 'young man'.",
+      "samples": [
+        "Chair's yours after eight. Don't cut anybody I like.",
+        "Forty years of heads. Every one tells you something.",
+        "Hair's patient, young lady. People ain't."
+      ]
+    },
+    "home": "W 38th St & 8th Ave",
+    "haunts": [
+      {
+        "at": "W 38th St & 8th Ave",
+        "why": "Moss Barbers"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "W 39th St & 8th Ave",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "09:00",
+        "at": "W 39th St & 8th Ave",
+        "activity": "home"
+      },
+      {
+        "from": "09:00",
+        "to": "20:00",
+        "at": "W 38th St & 8th Ave",
+        "activity": "work"
+      },
+      {
+        "from": "20:00",
+        "to": "00:00",
+        "at": "W 39th St & 8th Ave",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.tina_mercado",
+        "kind": "mentors",
+        "weight": 2
+      }
+    ],
+    "arc": "Practice Chair: he lets Tina practice after hours.",
+    "visual": {
+      "palette": [
+        "#F4F2EC",
+        "#2B2B2B",
+        "#8B6B4A"
+      ],
+      "silhouette": "Small and dapper in a white smock.",
+      "wardrobe": "A white barber's smock over a pressed shirt and bow tie, black trousers, polished shoes, half-glasses.",
+      "props": [
+        "scissors in his breast pocket like a pen",
+        "a straight razor"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_practice_chair"
+    ],
+    "appearance": {
+      "build": "Small and dapper",
+      "heightCm": 168,
+      "skinTone": "Deep brown",
+      "skinHex": "#4E3324",
+      "hair": "Close-cropped white hair; a neat white moustache",
+      "hairHex": "#E4E0D8",
+      "face": "Lean face, deep lines, kind eyes over half-glasses",
+      "posture": "Upright behind the chair",
+      "gait": "A careful, light step",
+      "mannerisms": [
+        "snips the air while thinking",
+        "brushes off the chair before anyone sits"
+      ]
+    }
+  },
+  {
+    "id": "char.otto_krause",
+    "tier": "side",
+    "name": "Otto Krause",
+    "age": 64,
+    "born": 1910,
+    "pronouns": "he",
+    "origin": "Yorkville (German-American); locksmith since 1931",
+    "occupation": "Hardware store owner",
+    "want": "Keep the store open against the discount chains.",
+    "need": "Train someone to take over the lock work.",
+    "secret": "He keeps copies of every key he's cut since 1946.",
+    "speech": {
+      "pattern": "Precise, gruff, German turns of phrase; never wastes a word.",
+      "samples": [
+        "Lady on Thirty-Fourth locked out. Dead husband's place. Be gentle.",
+        "You want a key made or a door opened? Opening's extra.",
+        "Fans in stock. Sold out by noon. Every day."
+      ]
+    },
+    "home": "W 31st St & 6th Ave",
+    "haunts": [
+      {
+        "at": "W 31st St & 6th Ave",
+        "why": "Krause Hardware"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "W 30th St & 6th Ave",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "08:00",
+        "at": "W 30th St & 6th Ave",
+        "activity": "home"
+      },
+      {
+        "from": "08:00",
+        "to": "18:00",
+        "at": "W 31st St & 6th Ave",
+        "activity": "work"
+      },
+      {
+        "from": "18:00",
+        "to": "00:00",
+        "at": "W 30th St & 6th Ave",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.teddy_arce",
+        "kind": "employs",
+        "weight": 1
+      }
+    ],
+    "arc": "Locksmith: he sends Teddy on lock call-outs.",
+    "visual": {
+      "palette": [
+        "#6E4F33",
+        "#D7CFC1",
+        "#3A3A3A"
+      ],
+      "silhouette": "Square and solid in a brown shop coat.",
+      "wardrobe": "A brown shop coat over a white shirt and tie, gray trousers, sensible shoes.",
+      "props": [
+        "a ring of key blanks on his belt",
+        "a pencil behind his ear"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_locksmith"
+    ],
+    "appearance": {
+      "build": "Square, solid, thick hands",
+      "heightCm": 177,
+      "skinTone": "Fair, pinkish",
+      "skinHex": "#EAC6AE",
+      "hair": "Short white hair, crew cut",
+      "hairHex": "#DCD8D0",
+      "face": "Square face, pale blue eyes, a firm jaw",
+      "posture": "Planted behind the counter",
+      "gait": "A steady, unhurried walk",
+      "mannerisms": [
+        "files a key while he talks",
+        "taps the counter twice to end a conversation"
+      ]
+    }
+  },
+  {
+    "id": "char.ignatz_hallisey",
+    "tier": "side",
+    "name": "Ignatz “The Commodore” Hallisey",
+    "age": 71,
+    "born": 1903,
+    "pronouns": "he",
+    "origin": "Hell's Kitchen; tugboat deckhand 1920–60",
+    "occupation": "Retired; rooftop pigeon racer",
+    "want": "Win the Atlantic City race one more time.",
+    "need": "Hand the coop to someone before he can't climb the ladder.",
+    "secret": "He sold his best bird in 1968 to pay rent and tells everyone it flew off.",
+    "speech": {
+      "pattern": "Nautical, proud, names birds after admirals.",
+      "samples": [
+        "Pigeons are the only New Yorkers who always come home.",
+        "That's Admiral Nelson. Blue bar, white band. He's smarter than the mayor.",
+        "Somebody's stealing my champions mid-race. Over these roofs. I need young legs."
+      ]
+    },
+    "home": "W 29th St & 7th Ave",
+    "haunts": [
+      {
+        "at": "W 29th St & 7th Ave",
+        "why": "The roof coop"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "05:00",
+        "at": "W 29th St & 7th Ave",
+        "activity": "sleep"
+      },
+      {
+        "from": "05:00",
+        "to": "06:00",
+        "at": "W 29th St & 7th Ave",
+        "activity": "home"
+      },
+      {
+        "from": "06:00",
+        "to": "19:00",
+        "at": "W 29th St & 7th Ave",
+        "activity": "work"
+      },
+      {
+        "from": "19:00",
+        "to": "00:00",
+        "at": "W 29th St & 7th Ave",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.nick_varelas",
+        "kind": "knows",
+        "weight": 1
+      }
+    ],
+    "arc": "Pigeon Bands and The Commodore: the lead helps find who steals his champions mid-race.",
+    "visual": {
+      "palette": [
+        "#2C3E50",
+        "#E5E1D8",
+        "#8A7D6B"
+      ],
+      "silhouette": "Small and wiry under a captain's cap.",
+      "wardrobe": "A captain's cap, a flannel shirt with rolled sleeves, suspenders, work trousers, rubber boots.",
+      "props": [
+        "binoculars",
+        "a feed bag"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_pigeon_bands",
+      "mission.side_pigeon_commodore"
+    ],
+    "appearance": {
+      "build": "Small and wiry",
+      "heightCm": 163,
+      "skinTone": "Fair, freckled and sun-spotted",
+      "skinHex": "#E6BFA3",
+      "hair": "White hair, short, under the cap; white stubble",
+      "hairHex": "#E2DED6",
+      "face": "Narrow face, squinting blue eyes, a beaky nose",
+      "posture": "Leans on the coop rail",
+      "gait": "A quick little step, surefooted on roofs",
+      "mannerisms": [
+        "whistles the birds home",
+        "checks leg bands by feel"
+      ]
+    }
+  },
+  {
+    "id": "char.walter_feeney",
+    "tier": "side",
+    "name": "Walter Feeney",
+    "age": 63,
+    "born": 1911,
+    "pronouns": "he",
+    "origin": "Yonkers; New York Central clerk since 1936",
+    "occupation": "Information-booth clerk, Grand Central",
+    "want": "Find out why the woman across the arch stopped saying good night.",
+    "need": "Ask how someone is, for once.",
+    "secret": "He has never spoken to her. Eleven years of good nights across the whispering arch, and no name.",
+    "speech": {
+      "pattern": "Courteous, timetable precision; calls everyone 'sir' or 'ma'am'.",
+      "samples": [
+        "Track 29, five fifty-two, all stops. Don't run, sir, it's a terminal, not a racetrack.",
+        "Every question in the world comes to this booth. Nobody asks how I am.",
+        "Eleven years she said good night across the arch. Three Thursdays now, nothing."
+      ]
+    },
+    "home": "off_map",
+    "haunts": [
+      {
+        "at": "loc.grand_central_concourse",
+        "why": "The information booth under the clock"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "off_map",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "08:00",
+        "at": "off_map",
+        "activity": "home"
+      },
+      {
+        "from": "08:00",
+        "to": "18:00",
+        "at": "loc.grand_central_concourse",
+        "activity": "work"
+      },
+      {
+        "from": "18:00",
+        "to": "00:00",
+        "at": "off_map",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.nick_varelas",
+        "kind": "knows",
+        "weight": 1
+      }
+    ],
+    "arc": "Whispering Corner: the lead finds out what happened to the woman across the arch.",
+    "visual": {
+      "palette": [
+        "#5F6368",
+        "#C9A54A",
+        "#E8E4DA"
+      ],
+      "silhouette": "Perfectly still in a moving crowd.",
+      "wardrobe": "A gray booth jacket with brass buttons, white shirt, dark tie, a gold watch chain, half-glasses.",
+      "props": [
+        "pocket watch",
+        "a timetable"
+      ]
+    },
+    "missions": [],
+    "sideQuests": [
+      "mission.side_whispering_corner"
+    ],
+    "appearance": {
+      "build": "Medium, narrow-shouldered",
+      "heightCm": 174,
+      "skinTone": "Fair, pale",
+      "skinHex": "#EBCDB6",
+      "hair": "Gray hair, neat side part",
+      "hairHex": "#9A968F",
+      "face": "Long face, pale gray eyes, a patient mouth",
+      "posture": "Perfectly still, hands folded on the counter",
+      "gait": "A measured, even walk",
+      "mannerisms": [
+        "checks his watch against the clock",
+        "answers before you finish asking"
+      ]
+    }
+  }
+]

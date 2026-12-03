@@ -58,7 +58,7 @@
     "money": 0,
     "payNote": "Repeatable street event: Heat -1 and the cop's thanks, or $20–60 (+1 heat if seen)"
   },
-  "where": "W 42nd St & 5th Ave; W 34th St & 5th Ave; W 43rd St & 6th Ave; E 24th St & Madison Ave; W 35th St, 5th–6th Ave",
+  "where": "W 42nd St & 5th Ave; W 34th St & 5th Ave; W 43rd St & 6th Ave; E 24th St & Madison Ave",
   "systems": [
     "observation",
     "tail",

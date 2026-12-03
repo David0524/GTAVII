@@ -101,7 +101,8 @@
     {
       "context": "player_running",
       "emotion": "wry",
-      "text": "Look at that. Faster than my husband ever ran from work."
+      "text": "Look at that. Faster than my husband ever ran from work.",
+      "voice": "woman"
     },
     {
       "context": "collision",
