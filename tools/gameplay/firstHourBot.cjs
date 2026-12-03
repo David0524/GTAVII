@@ -35,7 +35,11 @@ if (!W || !OUT) { console.error('usage: firstHourBot.cjs <built checkout> <out d
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 4300 + Math.floor(Math.random() * 300);
 const MAIN = ['M1', 'M2', 'M3'];
-const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the camera -0.44 rad)
+const LOOK_K = 0.0022;
+const VIEW = (process.env.BOT_VIEW || '1280x720').split('x').map(Number);
+const RSS_CAP_MB = Number(process.env.BOT_RSS_CAP_MB || 11000);
+/** resident memory of every headless Chromium process, MB (the tab's real footprint under SwiftShader) */
+const chromeRssMb = () => { try { const out = require('child_process').execSync("ps -eo rss,comm | grep -i chrome | awk '{s+=$1} END {print s}'").toString().trim(); return Math.round(Number(out || 0) / 1024); } catch { return null; } }; // rad per movementX px (measured: +200 px turned the camera -0.44 rad)
 
 (async () => {
   const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true });
@@ -44,7 +48,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
   for (let i = 0; i < 90; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
   const args = BACKEND === 'webgpu' ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   const browser = await chromium.launch({ args });
-  const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const p = await browser.newPage({ viewport: { width: VIEW[0], height: VIEW[1] } });
   const cdp = await p.context().newCDPSession(p);
   let errs = [];
   p.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 180)));
@@ -124,8 +128,9 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
     const issues = [...(c.issues ?? [])];
     if (s.lum !== null && s.lum < 12) issues.push({ owner: 'engine', what: `3D view black (luminance ${s.lum}, ${BACKEND})` });
     const e = errs.splice(0); if (e.length) issues.push({ owner: 'engine', what: `${e.length} console/page errors: ${e[0]}` });
+    const rss = chromeRssMb(); if (rss && rss > RSS_CAP_MB * 0.8) issues.push({ owner: 'engine', what: `browser at ${rss} MB resident (${BACKEND}${QUALITY ? `, ${QUALITY}` : ''})` });
     const ok = pass && !issues.length;
-    const row = { step: name, pass: ok, objectivePass: pass, camPitch: c.camPitch, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
+    const row = { step: name, pass: ok, objectivePass: pass, camPitch: c.camPitch, rssMb: rss, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
     steps.push(row); log(`${ok ? 'PASS' : 'FAIL'} ${name} ${notes} ${issues.map((i) => `[${i.owner}] ${i.what}`).join('; ')}`);
     fs.writeFileSync(path.join(OUT, 'steps.json'), JSON.stringify(steps, null, 1));
     return row;
@@ -181,6 +186,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
     await lock(); await p.keyboard.down('w');
     try {
       while (Date.now() < until && Date.now() < deadline) {
+        const mem = chromeRssMb(); if (mem && mem > RSS_CAP_MB) throw new Error(`MEMORY: browser at ${mem} MB resident (cap ${RSS_CAP_MB})`);
         await handleModals(); await lock();
         const [x, z] = await pos();
         const d = Math.hypot(target[0] - x, target[1] - z); best = Math.min(best, d);
@@ -318,13 +324,14 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
   }
   await step('end', true, `hour capped at ${CAP_MIN} min; ran ${(el() / 60).toFixed(1)} min`);
   } catch (e) {
-    steps.push({ step: crashed ? 'PAGE CRASHED' : 'bot error', pass: false, t: +el().toFixed(0), shot: null, notes: (crashed ?? e.message).slice(0, 200), issues: [{ owner: crashed ? 'engine' : 'bot', what: crashed ? `the tab crashed (${BACKEND}${QUALITY ? `, quality ${QUALITY}` : ''}): out of memory under SwiftShader?` : e.message.slice(0, 160) }] });
+    const memStop = /^MEMORY/.test(e.message);
+    steps.push({ step: crashed ? 'PAGE CRASHED' : memStop ? 'MEMORY CAP' : 'bot error', pass: false, t: +el().toFixed(0), shot: null, notes: (crashed ?? e.message).slice(0, 200), issues: [{ owner: crashed || memStop ? 'engine' : 'bot', what: memStop ? e.message : crashed ? `the tab crashed (${BACKEND}${QUALITY ? `, quality ${QUALITY}` : ''}): out of memory under SwiftShader?` : e.message.slice(0, 160) }] });
     log(`FAIL ${steps.at(-1).step}: ${steps.at(-1).notes}`);
   }
 
   // ------------------------------------------------------------------ table + contact sheet
-  const md = ['| # | step | pass | t (s) | frame p50/p95 ms | notes | issues (owner) |', '|---|---|---|---|---|---|---|',
-    ...steps.map((s, i) => `| ${i + 1} | ${s.step.replace(/\|/g, '/')} | ${s.pass ? 'PASS' : 'FAIL'} | ${s.t} | ${s.p50 ?? '—'}/${s.p95 ?? '—'} | ${(s.notes || '').replace(/\|/g, '/')} | ${s.issues.map((x) => `${x.what} (${x.owner})`).join('; ').replace(/\|/g, '/')} |`)];
+  const md = ['| # | step | pass | t (s) | frame p50/p95 ms | browser MB | notes | issues (owner) |', '|---|---|---|---|---|---|---|---|',
+    ...steps.map((s, i) => `| ${i + 1} | ${s.step.replace(/\|/g, '/')} | ${s.pass ? 'PASS' : 'FAIL'} | ${s.t} | ${s.p50 ?? '—'}/${s.p95 ?? '—'} | ${s.rssMb ?? '—'} | ${(s.notes || '').replace(/\|/g, '/')} | ${s.issues.map((x) => `${x.what} (${x.owner})`).join('; ').replace(/\|/g, '/')} |`)];
   fs.writeFileSync(path.join(OUT, 'steps.md'), md.join('\n') + '\n');
   const cells = steps.filter((s) => s.shot).map((s, i) => `<figure class="${s.pass ? 'ok' : 'bad'}"><img src="file://${path.resolve(OUT, s.shot)}"><figcaption><b>${i + 1}. ${s.pass ? 'PASS' : 'FAIL'}</b> ${s.step.replace(/</g, '&lt;')}</figcaption></figure>`).join('');
   const sheet = await browser.newPage({ viewport: { width: 1600, height: 900 } });
