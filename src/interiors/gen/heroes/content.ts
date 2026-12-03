@@ -107,7 +107,7 @@ const DRESS: Record<string, Dress> = {
     k.marker('prop', b[0] + 1.4, b[1] + 1.6, b[5] - 0.3, 'the weekly chalk list');
     at(k, b, () => P.shelves(k, { x: b[3] - 0.35, z: b[2] + 1.0, yaw: Math.PI / 2 }, Math.min(5, b[5] - b[2] - 2), { goods: 'hardware', h: 2.0 }));
   },
-  // Taxi licence bureau: counters with thick glass, the forms rack, a broken numbered-ticket machine
+  // Hack License Bureau: counters with thick glass, the forms rack, a broken numbered-ticket machine
   'interior.taxi_bureau': (k, b, c) => {
     FS.fsSign(k, 'hack_license', 'before', win(c, b, 0.75), b[1] + 1.5, fz(b), 0.54, 0.36, 0, -1);   // HACK LICENSES · FORMS 1–7 · BRING EVERYTHING
     SR.dressTaxi(k, b);
@@ -117,7 +117,7 @@ const DRESS: Record<string, Dress> = {
     k.bbox(b[0] + 0.4, b[1] + 1.2, b[2] + 1.0, 0.15, 0.2, 0.12, 0, M.paintRed, 0.02);
     k.marker('prop', b[0] + 0.4, b[1] + 1.2, b[2] + 1.0, 'numbered-ticket machine (always broken)');
     at(k, b, () => { for (let z = b[2] + 2; z < b[5] - 3; z += 1.2) P.bench(k, { x: b[0] + 1.5, z, yaw: 0 }, Math.min(3, W - 3), M.woodLight); });
-    k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.6, 'hack licence windows');
+    k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.6, 'hack license windows');
     k.artSlot('poster', b[3] - 0.03, b[1] + 1.6, b[2] + 2.0, 0.7, 1.0, -1, 0, undefined, 'brand.checkmate_cab');
   },
   // Daily Ticker night bureau: the photo desk, the darkroom (red safelight), police-radio scanner, a pneumatic tube
