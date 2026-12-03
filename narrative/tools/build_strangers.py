@@ -255,13 +255,13 @@ BEN = "npc.cab_mechanic"
 L("dlg.enc_runaway_cab_1", "After the cab is stopped. The night mechanic jogs up, wiping his hands.",
   (BEN, "winded", "Handbrake's been shot since Easter. I told 'em. Nobody listens to the night man."),
   (BEN, "sly", "Want a job? No? Then here's ten, and you never saw this. The fleet boss neither."))
-enc("runaway_cab", "Nobody at the Wheel", "W 32nd St & 10th Ave", ["18:00", "05:00"], [
+enc("runaway_cab", "Nobody at the Wheel", "W 33rd St & 10th Ave", ["18:00", "05:00"], [
     O("o1", "enter_vehicle", "Jump in the rolling cab", vehicle="vehicle_role.cab",
       barks=[[BEN, "Stop that cab! There's nobody in it!"]],
-      note="An empty fleet cab rolls out of the garage and down W 32nd St at a jog, toward 10th Ave traffic."),
-    O("o2", "deliver", "Drive it back into the garage", to="W 32nd St & 10th Ave", radius=8),
+      note="An empty fleet cab rolls out of the garage and down W 33rd St at a jog, toward 10th Ave traffic."),
+    O("o2", "deliver", "Drive it back into the garage", to="W 33rd St & 10th Ave", radius=8),
     O("o3", "dialogue", "The night mechanic", script="dlg.enc_runaway_cab_1")],
-    money=10, minutes=2, reward="$10", archetypes=[BEN], where="A fleet cab garage, W 32nd St near 10th Ave",
+    money=10, minutes=2, reward="$10", archetypes=[BEN], where="A fleet cab garage, W 33rd St near 10th Ave",
     systems=["vehicles", "traffic"], fills="10th Ave 31st–34th (west edge)",
     mobile="The cab rolls slower than a sprint and stops itself at the curb if you miss it.")
 
