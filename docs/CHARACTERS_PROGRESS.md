@@ -2103,3 +2103,10 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 
 - **Open:** template geometry at 50 MB on high is the next size target (LOD2 is ~4k tris + kit garments per template; quantised positions would roughly halve it).
 - **Also in this batch:** `rightOf(fwd)` in rideFrame (fwd × up; the rein hands were swapped) with `tests/ride-right.test.ts`.
+
+### Variety, part 2: dresses, flares, red-suit back (2026-12-03) — shot 91
+- **Dresses no longer read sheer:** `GarmentStyle.drape` (garmentFit `drapeFront`). Front-torso cloth from the waist to the upper chest is lifted to the profile's upper envelope below the bust apex and spans across x on a smooth curve, so there is no tuck under the bust and no cleavage cling. Set on the dress kit (1) and the women's top kits (0.7). Combined with part 1 (no paper-white, prints), the slip look is gone.
+- **Flares hang straight from the knee:** procedural trousers flare only from s 1.35 to 2.05 along the leg (exponent 2.2; it was 1.0 → 2.05, ^1.4, which widened the whole calf), and the generator's flare range is 3–5 cm (was 5–8). Kit trousers also get a radius cap about the shin axis below the knee (~6 cm, rising to ~9.5 cm + flare/2 at the hem; `?legcap=0`).
+  - **Open:** the procedural hem pinches in toward the shoe instead of ending as an open bell.
+- **Red-suit back hole (engine crowd-clothing-b):** not reproduced. Three red women's suits (seeds 299, 819, 1046), and Teddy's suit and sport-coat kits, were all seen from behind at LOD 0, 1 and 2 with no hole. The engine shot likely predates the layering pass. Please re-shoot.
+- **Test tools:** `scene=seeds&s=…` (plain generated peds by seed) and `?lod=N` (force every spawn's LOD).

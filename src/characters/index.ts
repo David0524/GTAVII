@@ -151,7 +151,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       // the sheet's hair, not the pool head's painted hair: our strand cards over the face, as on the leads (ICT shells keep their own)
       if (ch0 && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { rbHead: ch0.asset, headTint: ch0.tint, ourHair: ch0.asset.meta.lead?.startsWith('lead_cast_') || (!(ch0.asset.meta as { packed?: boolean }).packed && !ch0.asset.hair), ...desc.overrides } };
       if (desc.overrides?.rbHead === false) { const { rbHead: _x, ...rest } = desc.overrides; void _x; desc = { ...desc, overrides: rest }; }
-      const ch = new Character(body, anims, desc, { lod: hero ? heroLod : pedLod, build, heat: charUniforms.heat.value, outfitCtx: archetypes.outfitContext(desc.archetype) });
+      const forceLod = typeof location !== 'undefined' && /[?&]lod=\d/.test(location.search) ? +new URLSearchParams(location.search).get('lod')! : null; // test: ?lod=N for every spawn
+      const ch = new Character(body, anims, desc, { lod: forceLod ?? (hero ? heroLod : pedLod), build, heat: charUniforms.heat.value, outfitCtx: archetypes.outfitContext(desc.archetype) });
       if (build && desc.act) ch.setWardrobe(`act${desc.act}`);
       ch.setGround(ground);
       scene.add(ch.object);

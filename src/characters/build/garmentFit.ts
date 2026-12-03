@@ -13,7 +13,7 @@ export interface GarmentAsset<T = unknown> {
   maps: { c: T; n: T | null; r: T | null };
 }
 export interface FitBody { pos: Float32Array; nrm: Float32Array; joints: Float32Array; ids: Int32Array; skinJ: Uint8Array; skinW: Uint8Array }
-export interface GarmentStyle { /** extra hem radius of the trousers, metres (flares) */ flare?: number; /** jacket waist suppression 0..1 */ waist?: number; /** minimum ease over the body (m) */ ease?: number; /** MakeHuman coats: minimum ease over the legs, so our trousers underneath never poke through (m) */ legEase?: number; /** a coat over our blouse: clearance over the torso so the blouse never pokes through (m) */ torsoEase?: number; /** 1974 lapel width factor (role 1 vertices widen away from the roll line), e.g. 1.6 */ lapel?: number; /** 1974: a deeper V (m): the lapels' lower tips reach this much further down over the fronts */ vDepth?: number; /** 1974: longer shirt-collar points (m) */ collarPoint?: number; /** skirt bones for loose cloth below the hips (dresses, coat skirts): 0..1 share moved off the legs */ skirt?: number }
+export interface GarmentStyle { /** extra hem radius of the trousers, metres (flares) */ flare?: number; /** jacket waist suppression 0..1 */ waist?: number; /** minimum ease over the body (m) */ ease?: number; /** MakeHuman coats: minimum ease over the legs, so our trousers underneath never poke through (m) */ legEase?: number; /** a coat over our blouse: clearance over the torso so the blouse never pokes through (m) */ torsoEase?: number; /** 1974 lapel width factor (role 1 vertices widen away from the roll line), e.g. 1.6 */ lapel?: number; /** 1974: a deeper V (m): the lapels' lower tips reach this much further down over the fronts */ vDepth?: number; /** 1974: longer shirt-collar points (m) */ collarPoint?: number; /** skirt bones for loose cloth below the hips (dresses, coat skirts): 0..1 share moved off the legs */ skirt?: number; /** 0..1: cloth over the front torso bridges from the bust down and across the cleavage instead of clinging (a dress hung over a body, not shrink-wrapped: board 82 "sheer" dresses) */ drape?: number }
 
 /** joint → the joint its bone points at (the axis of the skeleton map) */
 const CHILD: Record<string, string> = {
@@ -306,7 +306,8 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     g.sj = sj; g.sw = sw;
   }
   // 1974 restyle: trouser legs flare from the knee (bell-bottoms, moderate), radially about the shin
-  if (style.flare) {
+  const FLAREK = typeof location !== 'undefined' && location.search.includes('flarek=') ? +new URLSearchParams(location.search).get('flarek')! : 1;
+  if (style.flare && FLAREK) {
     const J = body.joints, jp = (j: number) => [J[j * 3], J[j * 3 + 1], J[j * 3 + 2]];
     for (const [calf, foot] of [[JI.calf_l, JI.foot_l], [JI.calf_r, JI.foot_r]]) {
       const k = jp(calf), f = jp(foot), ax = norm([f[0] - k[0], f[1] - k[1], f[2] - k[2]]), len = Math.hypot(f[0] - k[0], f[1] - k[1], f[2] - k[2]);
@@ -315,8 +316,29 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
         if (w < 0.5) continue;
         const d = [Q[v * 3] - k[0], Q[v * 3 + 1] - k[1], Q[v * 3 + 2] - k[2]], t = d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2];
         const u = Math.min(1, Math.max(0, t / (len + 0.06))), px = d[0] - ax[0] * t, pz = d[2] - ax[2] * t, py = d[1] - ax[1] * t, r = Math.hypot(px, py, pz) || 1e-3;
-        const s = (r + style.flare * u * u) / r;
+        const s = (r + style.flare * FLAREK * u * u) / r;
         Q[v * 3] = k[0] + ax[0] * t + px * s; Q[v * 3 + 1] = k[1] + ax[1] * t + py * s; Q[v * 3 + 2] = k[2] + ax[2] * t + pz * s;
+      }
+    }
+  }
+  // trouser legs below the knee hang straight and flare only toward the hem: a kit's own wide leg, scaled by this body's
+  // hips, ballooned into a cone (oversight: "flared trousers ballooning"). Radius about the shin axis capped at a 1974
+  // bell-bottom's: ~6 cm at the knee to ~9.5 cm at the hem (plus the style's flare). Skirt-boned cloth (dresses, coats) is
+  // left alone. ?legcap=0 for comparison.
+  if (!style.skirt && !(typeof location !== 'undefined' && location.search.includes('legcap=0'))) {
+    const J = body.joints, jp = (j: number) => [J[j * 3], J[j * 3 + 1], J[j * 3 + 2]];
+    for (const [calf, foot] of [[JI.calf_l, JI.foot_l], [JI.calf_r, JI.foot_r]]) {
+      const k = jp(calf), f = jp(foot), ax = norm([f[0] - k[0], f[1] - k[1], f[2] - k[2]]), len = Math.hypot(f[0] - k[0], f[1] - k[1], f[2] - k[2]);
+      for (let v = 0; v < n; v++) {
+        let w = 0; for (let c = 0; c < 4; c++) if (g.sj[v * 4 + c] === calf || g.sj[v * 4 + c] === foot) w += g.sw[v * 4 + c] / 255;
+        if (w < 0.5) continue;
+        const d = [Q[v * 3] - k[0], Q[v * 3 + 1] - k[1], Q[v * 3 + 2] - k[2]], t = d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2];
+        if (t < 0) continue;
+        const u = Math.min(1, t / (len + 0.06)), px = d[0] - ax[0] * t, py = d[1] - ax[1] * t, pz = d[2] - ax[2] * t, r = Math.hypot(px, py, pz) || 1e-3;
+        const cap = 0.06 + (0.035 + (style.flare ?? 0) * 0.5) * u * u;
+        if (r <= cap) continue;
+        const sc = cap / r;
+        Q[v * 3] = k[0] + ax[0] * t + px * sc; Q[v * 3 + 1] = k[1] + ax[1] * t + py * sc; Q[v * 3 + 2] = k[2] + ax[2] * t + pz * sc;
       }
     }
   }
@@ -396,6 +418,7 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     const r = pushOff(Q, body, (v) => { const y = Q[v * 3 + 1]; if (y < y0 || y > y1) return 0; let arm = 0; for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c]; if (j === JI.upperarm_l || j === JI.upperarm_r || j === JI.lowerarm_l || j === JI.lowerarm_r) arm += g.sw[v * 4 + c] / 255; } return style.torsoEase! * Math.min(1, (y - y0) / 0.04, (y1 - y) / 0.03) * (arm > 0.5 ? 0.7 : 1); });
     pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
   }
+  if (style.drape) { const r = drapeFront(Q, body, style.drape); pushed += r; }
   if (g.slot && g.off && g.ref && !(globalThis as { __noLayer?: boolean }).__noLayer) { const r = layerPass(Q, g, body.joints[JI.spine_02 * 3 + 1]); pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush); }
   const N = weldedNormals(Q, g.idx, null);
   const cf = creaseField(Q, g, body);
@@ -600,3 +623,36 @@ function weldedNormals(Q: Float32Array, idx: ArrayLike<number>, src: Int8Array |
   return N;
 }
 
+
+/**
+ * Drape over the front torso (style.drape): fitted kits follow the body under the bust and between the breasts, which
+ * reads as a clinging, sheer slip. Front vertices from the waist to the upper chest are lifted to (a) the profile's
+ * upper envelope down the body (the cloth falls straight from the bust apex, no tuck under it) and (b) a smooth span
+ * across x (no cleavage). Only outward moves; returns the count moved.
+ */
+function drapeFront(Q: Float32Array, body: FitBody, k: number): number {
+  const J = body.joints, cx = J[JI.spine_02 * 3], cz = J[JI.spine_02 * 3 + 2];
+  const y0 = J[JI.spine_01 * 3 + 1], y1 = J[JI.spine_03 * 3 + 1] + 0.06;
+  const n = Q.length / 3, BIN = 0.01, nb = Math.ceil((y1 - y0) / BIN) + 1;
+  const front = (v: number) => Q[v * 3 + 2] - cz > 0.04 && Math.abs(Q[v * 3] - cx) < 0.16 && Q[v * 3 + 1] > y0 && Q[v * 3 + 1] < y1;
+  // (a) the front-most z per height over the central band, then its upper envelope from the top down (a hanging line)
+  const zmax = new Float32Array(nb).fill(-Infinity);
+  for (let v = 0; v < n; v++) if (front(v) && Math.abs(Q[v * 3] - cx) < 0.12) { const b = Math.floor((Q[v * 3 + 1] - y0) / BIN); zmax[b] = Math.max(zmax[b], Q[v * 3 + 2]); }
+  let apex = -1; for (let b = 0; b < nb; b++) if (zmax[b] > (apex >= 0 ? zmax[apex] : -Infinity)) apex = b;
+  if (apex < 0) return 0;
+  const env = Float32Array.from(zmax);
+  // below the apex the cloth hangs: never further in than a line falling ~0.35 m per 0.1 m outward slope back to the waist
+  for (let b = apex - 1; b >= 0; b--) { const fall = zmax[apex] - (apex - b) * BIN * 0.35; env[b] = Math.max(Number.isFinite(env[b]) ? env[b] : -Infinity, fall); }
+  let moved = 0;
+  for (let v = 0; v < n; v++) {
+    if (!front(v)) continue;
+    const b = Math.floor((Q[v * 3 + 1] - y0) / BIN); const e = env[b]; if (!Number.isFinite(e)) continue;
+    // (b) across x: the span drops off with the square of the distance from the centre (a smooth curve, no cleavage)
+    const dx = Math.abs(Q[v * 3] - cx), target = e - 2.2 * dx * dx - 0.004;
+    // fade at the band's top and bottom and toward the sides
+    const w = k * Math.min(1, (Q[v * 3 + 1] - y0) / 0.05, (y1 - Q[v * 3 + 1]) / 0.05) * Math.min(1, (0.16 - dx) / 0.05);
+    const z = Q[v * 3 + 2];
+    if (target > z && w > 0) { Q[v * 3 + 2] = z + (target - z) * w; moved++; }
+  }
+  return moved;
+}
