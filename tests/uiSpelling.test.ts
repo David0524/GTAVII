@@ -42,7 +42,7 @@ test('UI and cinematics strings use US spelling', () => {
       const m = RX.exec(visible(l).replace(PROPER, '')); if (m) hits.push(`${f}: "${m[0]}" in ${JSON.stringify(l.slice(0, 80))}`);
     }
   }
-  for (const f of walk('public/data/ui').filter((f) => f.endsWith('.json'))) {
+  for (const f of [...walk('public/data/ui'), ...walk('src/ui/data')].filter((f) => f.endsWith('.json'))) {
     for (const v of values(JSON.parse(fs.readFileSync(f, 'utf8')))) { const m = RX.exec(v); if (m) hits.push(`${f}: "${m[0]}" in ${JSON.stringify(v.slice(0, 80))}`); }
   }
   assert.deepEqual(hits, []);

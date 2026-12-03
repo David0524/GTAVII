@@ -1,0 +1,49 @@
+{
+  "_note": "News the player made (src/ui/news/PlayerNews.ts). The Evening Dispatch's voice, 1974. Story heads in sentence case, like the paper's own. Fields: {place} district, {street} crossing, {when} e.g. 'Tuesday night', {n} count, {at} precinct or hospital, {who} the lead's name. UI-owned; narrative to review the copy. US spelling (tests/uiSpelling.test.ts).",
+  "killing": [
+    {
+      "head": "Man shot dead at {street}",
+      "body": "A man was shot and killed at {street} {when}. Police from the precinct said there were witnesses but no one who would give a name. Detectives are canvassing {place}."
+    },
+    {
+      "head": "Slaying in {place}",
+      "body": "One man is dead after gunfire at {street} {when}. A cab driver told reporters he heard two shots and saw a man walk, not run, toward the avenue."
+    }
+  ],
+  "shooting": [
+    {
+      "head": "Shots fired on {street}",
+      "body": "Residents of {place} reported {n} shots near {street} {when}. Police found shell casings and a broken window but no victim. 'It's that kind of summer,' a doorman said."
+    },
+    {
+      "head": "Gunfire rattles {place}",
+      "body": "Gunfire near {street} {when} sent shoppers into doorways. No one was reported hurt. Police ask anyone who saw the shooter to call the precinct."
+    }
+  ],
+  "chase": [
+    {
+      "head": "Suspect eludes police in {place}",
+      "body": "Radio cars chased a man through {place} {when} and lost him near {street}. Police said the man fit the description of a suspect in a Midtown incident. No arrest was made."
+    },
+    {
+      "head": "Foot chase ends without arrest",
+      "body": "A man wanted for questioning slipped away from patrolmen near {street} {when}. 'He knew the streets,' one officer said. The search of {place} was called off after an hour."
+    }
+  ],
+  "arrest": [
+    {
+      "head": "Midtown man booked",
+      "body": "{who} was booked at {at} {when} after an incident near {street}. A desk officer said the charges would be decided in the morning."
+    },
+    {
+      "head": "Arrest near {street}",
+      "body": "Police arrested {who} near {street} {when}. The arrest followed complaints from {place} merchants, a precinct spokesman said."
+    }
+  ],
+  "hospital": [
+    {
+      "head": "Man hurt in {place}",
+      "body": "A man was taken to {at} {when} after he was found hurt near {street}. Hospital officials described his condition as fair."
+    }
+  ]
+}
