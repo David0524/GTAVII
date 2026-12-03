@@ -56,7 +56,10 @@ import { Party } from './player/Party';
 import { SaveManager } from './save/SaveManager';
 import type { SaveData } from './save/schema';
 import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
-import { buildStreetLights, streetLightUniforms } from './world/StreetLights';
+import { buildStreetLights, setStreetLightsOn } from './world/StreetLights';
+import { buildLampGrid } from './world/lampField';
+import { vertexColor } from 'three/tsl';
+import { applyLampLight, setLampGrid, lampUniforms } from './render/lampLight';
 import { Locator } from './world/Districts';
 import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
@@ -137,6 +140,9 @@ async function main() {
   scene.add(skyline);
   const streetLights = buildStreetLights(streets);
   scene.add(streetLights);
+  // the lamp field: world materials sum the four nearest lamps per fragment (streetlight pass; replaces the disc pools)
+  setLampGrid(buildLampGrid(streetLights.userData.lamps));
+  for (const m of [world.groundMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
   const parks = new Parks(quality);
   await parks.load(base + 'parks.json').catch((e) => console.warn('parks', e));
   scene.add(parks.root);
@@ -627,7 +633,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -1021,7 +1027,7 @@ async function main() {
     parks.update(dt, camera.position);
     furniture.update(dt, camera.position);
     storefronts.update(dt, camera.position, lightsOnLevel);
-    streetLightUniforms.lightsOn.value = light.lightsOn;
+    setStreetLightsOn(light.lightsOn);
     renderer.toneMappingExposure = light.exposure * expMul;
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;

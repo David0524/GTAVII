@@ -628,3 +628,24 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
 - **The thing at (−5.5, −24.5) is the cutscene's own "sedan" prop.** It was rendering as Bancroft variant 0, which is harvest gold and read as a cab at dusk.
   - Fix: a plain `sedan` prop with no variant now takes the model's darkest paint (Bancroft v13, maroon). Shot: docs/shots/m32-s6c-dark-sedan.jpg.
 - **Still open, in UI's layout data:** Delphine's mark (−4.4, −22.6) is inside the sedan's rear, so she shows through the trunk. Reported to UI with a clear mark.
+
+## 2026-12-03 — streetlight pass (oversight's order, item 2)
+- **The additive orange disc is gone.** The 2,108 fixtures are now a *lamp field*: src/world/lampField.ts builds an 8 m grid listing each cell's four strongest lamps, and src/render/lampLight.ts sums them per fragment.
+  - The ground, facade and prop materials get `albedo · E / π`.
+  - The model is a cobra-head distribution: 0.06 + 0.94·cos³θ from the nadir, soft cut-off at the housing, more throw over the roadway than back at the wall, inverse-square, with a windowed 20 m reach.
+  - Light lands on what it hits (asphalt, curb faces, sidewalk, storefronts, lower facades), with a tight hotspot under each head.
+  - Cost is constant (9 texel fetches per fragment) whatever the lamp count. Grid 3.4 MB.
+- **Fixtures:**
+  - Octagonal tapered pole and collar, davit arm, teardrop cobra-head housing.
+  - Emissive refractor bowl (blooms).
+  - Camera-facing glare billboard, so far lamps read as points down the avenue.
+  - Three draw calls, as before.
+- **The 1974 mix is mercury vapour (blue-green white) almost everywhere.** Sodium only on whole avenues already converted (35% of avenues by name, 2% of fixtures).
+- Shots:
+  - docs/shots/streetlights-newgame-before-after.jpg
+  - docs/shots/streetlights-avenue-before-after.jpg
+- **Critique (honest):**
+  - People and cars aren't lit by the lamps. There are no real lights; they keep IBL and headlights. A small real-spot budget for the nearest lamps, excluded from world materials, is the next step.
+  - Diffuse only: no specular, so no wet-street lamp glints yet. That's needed for rain.
+  - The truck's headlight ground pool (vehicles' decal) is a hard-edged rectangle. Reported to vehicles.
+  - GPU cost of the 9 fetches is unmeasured on a real GPU. Headless timing isn't representative.

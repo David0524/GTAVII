@@ -68,7 +68,7 @@ export class World {
   private pendingCount = 0;
   readonly buildingMat = createFacadeMaterial();
   readonly groundMat = createGroundMaterial();
-  readonly propMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 });
+  readonly propMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 });
   /** Storefront spill on the sidewalk: additive, warm, radial falloff from the door; on with the street lights. */
   readonly spillMat = (() => {
     const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
