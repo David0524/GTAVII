@@ -634,6 +634,10 @@ export class Kit {
   payphoneMarker(x: number, z: number, yaw: number, src: [number, number, number], name = 'payphone', ring: [string, string] | null = ['08:00', '02:00']) {
     this.markers.push({ id: `${this.id}:payphone:${this.markers.filter((s) => s.type === 'payphone').length}`, type: 'payphone', x, y: this.oy, z, name, yaw, src: [src[0], src[1] + this.oy, src[2]], ...(ring ? { ring } : {}) });
   }
+  /** A camera mark for cutscenes: eye position, facing (local slot convention: facing = (sin yaw, cos yaw)), pitch in degrees. */
+  camMark(name: string, x: number, y: number, z: number, yaw: number, pitch: number) {
+    this.markers.push({ id: `${this.id}:camera:${this.markers.filter((s) => s.type === 'camera').length}`, type: 'camera', x, y: y + this.oy, z, name, yaw, pitch });
+  }
   marker(type: MarkerType, x: number, y: number, z: number, name?: string) {
     this.markers.push({ id: `${this.id}:${type}:${this.markers.filter((s) => s.type === type).length}`, type, x, y: y + this.oy, z, name });
   }

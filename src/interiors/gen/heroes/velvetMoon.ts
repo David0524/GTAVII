@@ -213,6 +213,20 @@ export function genVelvetMoon(c: GenCtx) {
     });
     k.light(px, by0 + 1.4, bzz1 - 1.0, [1.0, 0.95, 0.85], 0.8, 'bulb');
   }
+  // cutscene marks (UI/cinematics: the Projectionist's Reels and Mrs. Cho's midnight screening): two seats on the left aisle
+  // of the centre block in the 6th row from the back, the booth port, the screen centre, three camera marks
+  { const pv = k.cur; k.use(aud);
+    const rq = Math.min(rows.length - 1, 5), rz = rows[rq] + 0.45, ry = -Math.min(-yS - 0.1, (rq + 1) * (-yS / rows.length));
+    const sx = aisle[0][1] + 0.27;
+    k.slot('screening_cho', sx + 0.54, ry, rz, 0); k.slot('screening_lead', sx, ry, rz, 0);
+    k.marker('prop', bx0 + 1.7, by0 + 1.45, bzz1, 'booth port (projector A, the running one)');
+    k.marker('prop', sx0 + sw / 2, scy, az1 - 0.26, 'screen centre');
+    const back = { x: (ax0 + ax1) / 2, y: 1.6, z: az0 + 1.0 };
+    k.camMark('screen_from_back_rows', back.x, back.y, back.z, 0, -Math.atan2(back.y - scy, (az1 - 0.3) - back.z) * 180 / Math.PI);
+    const pd = [sx0 + sw / 2 - (bx0 + 1.7), scy - (by0 + 1.45), (az1 - 0.3) - (bzz1 + 0.15)];
+    k.camMark('booth_down_the_beam', bx0 + 1.7, by0 + 1.45, bzz1 + 0.15, Math.atan2(pd[0], pd[2]), Math.atan2(pd[1], Math.hypot(pd[0], pd[2])) * 180 / Math.PI);
+    k.camMark('faces_lit_by_screen', sx + 0.27, ry + 1.15, rz + 1.45, Math.PI, -6);
+    k.use(pv); }
   // the beam from the running projector's port to the screen, through the house haze (auditorium-owned, glass mesh)
   { const pv = k.cur; k.use(aud); k.beam([bx0 + 1.7, by0 + 1.45, bzz1 + 0.05], [sx0 + sw / 2, scy, az1 - 0.3], 0.07, sw * 0.5, sh2 * 0.5, { c: [1, 1, 1], pat: Pat.Beam }); k.use(pv); }
   k.at(by0, () => {

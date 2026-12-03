@@ -48,10 +48,21 @@ const lines = Fn(([f, w]: [N, N]) => {
  * frame, our own"). q = frame coords 0..1. Three shots cut every 7 s: a night skyline with lit windows, a man in a hat
  * in silhouette against a lit doorway, headlights on a wet street. 18 fps gate weave, grain, scratches, flicker, vignette.
  */
+/**
+ * Screen hook (UI/cinematics, 3 Dec): a cutscene can feed its own picture (a render target of a second camera) into the
+ * film path, pick a shot, or stop the projector. The material is shared by every interior, so this drives every Pat.Film
+ * surface (in practice the one running screen). The source is graded to B&W with the same weave, grain, scratches,
+ * flicker and vignette as the procedural reels.
+ */
+const filmBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); filmBlank.needsUpdate = true;
+const filmTexNodes: N[] = [];   // every compiled sampler of the screen source (one per material build)
+let filmSrc: THREE.Texture = filmBlank;
+export const filmUniforms = { mix: uniform(0), shot: uniform(-1), play: uniform(1) };
+export function setFilmSource(tex: THREE.Texture | null) { filmSrc = tex ?? filmBlank; for (const n of filmTexNodes) n.value = filmSrc; filmUniforms.mix.value = tex ? 1 : 0; }
 const film = Fn(([q, t]: [N, N]) => {
   const fr = floor(t.mul(18));
   const p = q.add(vec2(h21(vec2(fr, 2.3)).sub(0.5).mul(0.003), h21(vec2(fr, 3.1)).sub(0.5).mul(0.005)));
-  const shot = mod(floor(t.div(7)), float(3));
+  const shot = select(filmUniforms.shot.greaterThanEqual(0), filmUniforms.shot, mod(floor(t.div(7)), float(3)));
   // 0 skyline (v4: soft silhouettes, rounded windows with halation, a glowing horizon)
   const sky = mix(float(0.5), float(0.1), smoothstep(0.2, 1.0, p.y));
   const bxf = p.x.mul(12), bx = floor(bxf), blend = smoothstep(0.9, 1.0, fract(bxf));
@@ -86,13 +97,17 @@ const film = Fn(([q, t]: [N, N]) => {
   const hl = (c: N) => exp(length(p.sub(c)).mul(-26)).mul(1.3);
   const streak = (x: N) => exp(abs(p.x.sub(x)).mul(-60)).mul(step(p.y, float(0.38))).mul(p.y.mul(2.2)).mul(0.6);
   const c2 = float(0.06).add(hl(vec2(0.42, 0.42))).add(hl(vec2(0.58, 0.42))).add(streak(float(0.42))).add(streak(float(0.58))).add(step(p.y, float(0.4)).mul(0.04));
-  const base = select(shot.lessThan(0.5), c0, select(shot.lessThan(1.5), c1, c2));
+  const proc: N = select(shot.lessThan(0.5), c0, select(shot.lessThan(1.5), c1, c2));
+  const tn: N = texture(filmSrc, p); filmTexNodes.push(tn);
+  const src = tn.rgb;   // the cutscene's picture, B&W graded (slightly crushed blacks, soft highlights)
+  const srcL: N = smoothstep(0.04, 0.95, dot(src, vec3(0.3, 0.59, 0.11)));
+  const base: N = mix(proc, srcL, filmUniforms.mix);
   const grain = h21(mod(p.mul(vec2(640, 360)).add(fr.mul(17.3)), float(997))).sub(0.5).mul(0.06);
   const sx = h21(vec2(fr, 1.7)), sc = step(abs(p.x.sub(sx)), float(0.0016)).mul(step(0.55, h21(vec2(fr, 9.2)))).mul(0.45);
   const flick = h21(vec2(fr, 5.5)).mul(0.14).add(0.86);
   const vign = smoothstep(0.78, 0.25, length(p.sub(0.5)).mul(1.15));
   const lum = max(base.add(grain).add(sc), float(0)).mul(flick).mul(vign);
-  return vec3(lum).mul(vec3(1.0, 0.96, 0.88));
+  return vec3(lum).mul(vec3(1.0, 0.96, 0.88)).mul(filmUniforms.play).add(float(1).sub(filmUniforms.play).mul(0.035));   // stopped: a dark screen
 });
 
 function albedoNode() {
