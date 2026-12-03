@@ -44,6 +44,8 @@ export interface ChunkMeshes {
   detail: MeshArrays[];
   /** Night light meshes: storefront spill pools (additive) and marquee bulb bands (emissive), may be empty. */
   spill: MeshArrays; marquee: MeshArrays;
+  /** residential street windows (sim): [x, y, z, yaw, buildingId, floor] per window, chunk-local (props.ts) */
+  windows: Float32Array;
   /** Storefront plugs: a quad in every facade opening, just inside the shell (shown while that unit's interior
    *  isn't streamed). uv = metres within the opening; facade.x = kind (0 door, 1 alcove, 2 window, 3 transom),
    *  facade.y = unit hash 0..1. `plugUnits` maps each unit to its vertex range so it can be hidden when live. */
@@ -310,13 +312,13 @@ export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = ()
     }
   }
   const buildings = bAll.finish(), ground = g.finish(), buildingsLod1 = bLod.finish();
-  const { props, detail, spill, marquee } = buildProps(data, hf, !!opts.openings);
+  const { props, detail, spill, marquee, windows } = buildProps(data, hf, !!opts.openings);
   // plug ranges per unit: quads are pushed per opening, so a unit's quads may not be contiguous; record each quad
   const plugUnits: ChunkMeshes['plugUnits'] = [];
   for (const [id, vs] of cut?.units ?? []) for (const v0 of vs) plugUnits.push({ id, v0, n: 4 });
   const plugs = plugB.finish();
   return {
-    key: `${data.i}_${data.j}`, i: data.i, j: data.j, buildings, ground, buildingsLod1, props, detail, spill, marquee, plugs, plugUnits, maxHeight,
+    key: `${data.i}_${data.j}`, i: data.i, j: data.j, buildings, ground, buildingsLod1, props, detail, spill, marquee, windows, plugs, plugUnits, maxHeight,
     stats: { buildings: data.buildings.length, tris: (buildings.index.length + ground.index.length) / 3, trisLod1: buildingsLod1.index.length / 3 },
   };
 }

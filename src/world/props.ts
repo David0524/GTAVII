@@ -83,8 +83,10 @@ class UVGeo {
   finish(): MeshArrays { return { position: new Float32Array(this.p), normal: new Float32Array(this.n), color: new Float32Array(this.c), index: new Uint32Array(this.idx), uv: new Float32Array(this.uv) }; }
 }
 
-export function buildProps(data: ChunkData, hf: HeightFn, cuts = false): { props: MeshArrays; detail: MeshArrays[]; spill: MeshArrays; marquee: MeshArrays } {
+export function buildProps(data: ChunkData, hf: HeightFn, cuts = false): { props: MeshArrays; detail: MeshArrays[]; spill: MeshArrays; marquee: MeshArrays; windows: Float32Array } {
   const g = new Geo();
+  /** residential street windows, floors 2-5, on the shader's grid (sim's leaning peds): [x, y, z, yaw, buildingId, floor] chunk-local */
+  const win: number[] = [];
   const dq = [new Geo(), new Geo(), new Geo(), new Geo()];
   const D = (x: number, z: number, cat: string) => { const q = dq[(x >= 0 ? 1 : 0) + (z >= 0 ? 2 : 0)]; q.cat = cat; return q; };
   const rings = data.buildings.map((b) => b.rings[0]);
@@ -128,6 +130,28 @@ export function buildProps(data: ChunkData, hf: HeightFn, cuts = false): { props
       if (!openAt(mx + wx * 5, mz + wz * 5)) continue; // party wall
       const uxs = -wz, uzs = wx; // u axis such that box() 'w' = outward
       const style = b.style;
+      // cornice (facade pass, 2026-12-03): the crown that made a 1974 block read as pre-war. Tenements and lofts carry
+      // pressed-metal cornices on brackets, painted dark; pre-war offices a stone-coloured crown; taxpayers and low
+      // commercial a plain coping. Ends run past the wall so corners close. Post-war and setback towers have none.
+      g.cat = 'cornice';
+      if (style >= 1 && style <= 4 || style === 7 || (style === 0 && b.year < 1935)) {
+        const metal = style === 1 || style === 2 || style === 3;
+        const paint: RGB[] = [[0.12, 0.11, 0.1], [0.2, 0.15, 0.11], [0.09, 0.12, 0.1], [0.33, 0.3, 0.26], [0.42, 0.38, 0.32]];
+        const col: RGB = metal ? paint[Math.floor(rand(b.id, 90) * 3)] : style === 4 ? [0.46, 0.42, 0.36] : paint[3 + Math.floor(rand(b.id, 91) * 2)];
+        const low = style === 7 || b.floors <= 2;
+        const out = low ? 0.16 : metal ? 0.5 : 0.38, crownH = low ? 0.18 : metal ? 0.42 : 0.34, friezeH = low ? 0 : metal ? 0.55 : 0.4;
+        const ext = out;   // run past each end by the projection so neighbouring walls' cornices meet
+        const half = L / 2 + ext;
+        g.box(mx + wx * out / 2, top - crownH / 2, mz + wz * out / 2, half, crownH / 2, out / 2, uxs, uzs, col);
+        if (friezeH) {
+          g.box(mx + wx * 0.06, top - crownH - friezeH / 2, mz + wz * 0.06, L / 2, friezeH / 2, 0.06, uxs, uzs, col);
+          // brackets under a metal cornice, every ~1.3 m (detail: they only read up close)
+          if (metal) for (let s2 = 0.65; s2 < L - 0.3; s2 += 1.3) {
+            const bx = x0 + ux * s2 + wx * out * 0.45, bz = z0 + uz * s2 + wz * out * 0.45;
+            D(bx, bz, 'cornice').box(bx, top - crownH - friezeH * 0.45, bz, 0.07, friezeH * 0.45, out * 0.45, uxs, uzs, col);
+          }
+        }
+      }
       g.cat = 'fire escape';
       // fire escape: tenements and lofts, middle of the wall, floors 2..top-1
       if ((style === 1 || style === 2 || style === 3) && b.floors >= 4 && L > 8 && rand(b.id, 20 + k) < 0.75) {
@@ -156,8 +180,12 @@ export function buildProps(data: ChunkData, hf: HeightFn, cuts = false): { props
       if (style !== 5 && b.year < 1974) {
         const i0 = Math.ceil(along[k] / bay - 0.5), i1 = Math.floor((along[k] + L) / bay - 0.5);
         for (let f = 1; f < Math.min(b.floors, 14); f++) for (let i = i0; i <= i1; i++) {
-          if (rand(b.id * 31 + k, f * 97 + i) > 0.16) continue;
           const s = (i + 0.5) * bay - along[k]; if (s < 0.6 || s > L - 0.6) continue; // whole unit on this wall
+          if (rand(b.id * 31 + k, f * 97 + i) > 0.16) {
+            // an open window (no AC unit in it) on a residential facade, floors 2-5: a point at the sill, facing out
+            if (f <= 4 && (style === 1 || (b.use >= 1 && b.use <= 4))) win.push(x0 + ux * s + wx * 0.02, gAvg + (f + sill) * floorH, z0 + uz * s + wz * 0.02, Math.atan2(-wx, -wz), b.id, f + 1);
+            continue;
+          }
           const sx = x0 + ux * s + wx * 0.24, sz = z0 + uz * s + wz * 0.24;
           D(sx, sz, 'ac unit').box(sx, gAvg + (f + sill) * floorH + 0.2, sz, 0.3, 0.2, 0.26, uxs, uzs, [0.22, 0.21, 0.19], true);
         }
@@ -176,7 +204,7 @@ export function buildProps(data: ChunkData, hf: HeightFn, cuts = false): { props
   const spill = new UVGeo(), marquee = new UVGeo();
   buildDoors(data, hf, g, spill, marquee, cuts);
   for (const geo of [g, ...dq]) for (const [k, v] of Object.entries(geo.tris)) propTris[k] = (propTris[k] ?? 0) + v;
-  return { props: g.finish(), detail: dq.map((q) => q.finish()), spill: spill.finish(), marquee: marquee.finish() };
+  return { props: g.finish(), detail: dq.map((q) => q.finish()), spill: spill.finish(), marquee: marquee.finish(), windows: new Float32Array(win) };
 }
 /**
  * Door geometry from the chunk's door records (one per building, interiors' DoorRec fields): a stone or iron

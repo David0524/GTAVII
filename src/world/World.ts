@@ -3,6 +3,7 @@ import type { ChunkRequest, ChunkResponse } from './chunkWorker';
 import type { ChunkMeshes, MeshArrays } from './meshBuilder';
 import type { QualitySettings } from '../engine/quality';
 import { heightAt, terrainLoaded } from '../shared/terrain';
+import { CHUNK_SIZE } from '../shared/geo';
 import { createFacadeMaterial } from '../render/FacadeMaterial';
 import { createGroundMaterial } from '../render/GroundMaterial';
 import { loadReport } from '../engine/debug/LoadReport';
@@ -27,6 +28,8 @@ type ChunkState = {
   key: string; cx: number; cz: number; info: WorldManifest['chunks'][number];
   status: 'idle' | 'loading' | 'ready';
   group?: THREE.Group; lod0?: THREE.Group; lod1?: THREE.Mesh; props?: THREE.Mesh; detail?: THREE.Mesh[];
+  /** residential street windows in world coordinates [x, y, z, yaw, buildingId, floor]* (props.ts) */
+  windows?: Float32Array;
   /** storefront plugs and each unit's quads (vertex starts) in them */
   plugs?: { hide: THREE.BufferAttribute; pos: THREE.BufferAttribute; orig: Float32Array; units: Map<string, number[]> };
   lod: -1 | 0 | 1;
@@ -232,6 +235,21 @@ export class World {
     this.pump();
   }
 
+  /**
+   * Sim's window points (accepted 2026-12-03): open windows on residential street facades, floors 2-5, at the sill,
+   * on the same grid the facade shader draws (AC-filled windows excluded). Loaded chunks only (the LOD0 ring around
+   * the camera). `yaw` faces out of the window, in the sim's convention: forward = (-sin yaw, -cos yaw).
+   */
+  windowsNear(x: number, z: number, r: number): { x: number; y: number; z: number; yaw: number; buildingId: number; floor: number }[] {
+    const out: { x: number; y: number; z: number; yaw: number; buildingId: number; floor: number }[] = [];
+    const r2 = r * r, S = CHUNK_SIZE;
+    for (const c of this.chunks.values()) {
+      const w = c.windows; if (!w || Math.abs(c.cx - x) > S / 2 + r || Math.abs(c.cz - z) > S / 2 + r) continue;
+      for (let k = 0; k < w.length; k += 6) if ((w[k] - x) ** 2 + (w[k + 2] - z) ** 2 <= r2) out.push({ x: w[k], y: w[k + 1], z: w[k + 2], yaw: w[k + 3], buildingId: w[k + 4], floor: w[k + 5] });
+    }
+    return out;
+  }
+
   private install(m: ChunkMeshes) {
     const c = this.chunks.get(m.key);
     if (!c || c.status !== 'loading') return;
@@ -263,7 +281,8 @@ export class World {
     const lod1 = new THREE.Mesh(toGeometry(m.buildingsLod1), this.buildingMat); lod1.name = 'lod1';
     group.add(lod0, lod1);
     lod0.visible = false; lod1.visible = false;
-    Object.assign(c, { group, lod0, lod1, props: pr, detail, plugs, status: 'ready', lod: -1 });
+    const win = m.windows; for (let k = 0; k < win.length; k += 6) { win[k] += c.cx; win[k + 2] += c.cz; }
+    Object.assign(c, { group, lod0, lod1, props: pr, detail, plugs, windows: win, status: 'ready', lod: -1 });
     group.userData = { chunk: m.key, stats: m.stats };
     this.root.add(group);
     this.stats.ready++;
@@ -281,7 +300,7 @@ export class World {
     if (!c.group) return;
     c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
     this.root.remove(c.group);
-    Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, status: 'idle', lod: -1 });
+    Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1 });
     this.stats.ready--;
     for (const cb of this.onChunkUnload) cb(c.key);
   }

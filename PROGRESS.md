@@ -566,3 +566,30 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
 - **Wired for UI 08213f80:** `host.voiceDuration` (audio's voice manifest) and `host.voiceLine` (spoken at the listener, no subtitle).
 - Shot: docs/shots/newgame-m1-dusk.jpg.
   - Critique: the street-lamp pool is a flat orange disc, and dusk facades go nearly black with few lit windows. The facade pass addresses the second.
+
+## 2026-12-03 — facade pass, part 1: storefront signs, cornices, window points
+- **Storefront signs** (src/world/storefrontText.ts plans them, src/world/Storefronts.ts renders them):
+  - One fascia board for each of 6,575 shop units in the interiors index, sitting above the storefront glass and inside the unit's frontage.
+  - Wording is 1974 trade words per interior kind (LUNCHEONETTE, DELICATESSEN, WINES & LIQUORS, SHOE REPAIR · SHINE…), sometimes with a generic proprietor's name (SAL'S, KAPLAN). No brands.
+  - Three builds:
+    - painted boards with a keyline (3,504);
+    - neon letters on a dark backing that glow at night (1,338);
+    - lightboxes whose panel glows (1,733).
+  - Rendering: one InstancedMesh (+1 draw), culled to 120/200/300 m by tier. The single-channel atlas has 190 texts and keeps letter proportions on any board.
+  - `?signs=0` turns them off for A/B. Tests: tests/storefrontSigns.test.ts covers no blank boards, placement above the glass, proud of the wall, and generic wording.
+- **Cornices** (src/world/props.ts):
+  - tenements and lofts: pressed-metal crown, frieze and brackets (brackets in the short-radius detail layer);
+  - pre-war offices: a stone crown;
+  - taxpayers: a coping;
+  - ends run past each wall so corners close.
+- **`world.windowsNear(x, z, r)`** for sim: open windows (AC-filled ones excluded) on residential street facades, floors 2–5.
+  - Each point is at the sill, from the shader's own grid (built in the chunk worker), with yaw facing out.
+  - Exposed as `__T74.windowsNear`, and passed to `sim.setWindowSource` if sim adds it.
+  - Markers land on every sill (docs/shots/facade-window-points.jpg).
+- Shots: docs/shots/facade-signs-cornices-day.jpg, facade-signs-night.jpg, facade-window-points.jpg.
+- Low street view: 264 draws (263 before).
+- Honest critique:
+  - No projecting blade signs yet; bars and hotels want vertical neon.
+  - Awnings are still random lengths, not tied to the shop units.
+  - Window glass is still flat: depth comes next, in the facade shader.
+  - Lightbox letters bloom a little at night.
