@@ -649,3 +649,24 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
   - Diffuse only: no specular, so no wet-street lamp glints yet. That's needed for rain.
   - The truck's headlight ground pool (vehicles' decal) is a hard-edged rectangle. Reported to vehicles.
   - GPU cost of the 9 fetches is unmeasured on a real GPU. Headless timing isn't representative.
+
+## 2026-12-03 — merge batch 5 + M1 start fix
+- **Merged:**
+  - vehicles 3a32c64a (reflections and wear)
+  - interiors 348259e2, f44a9a81, 7f2163b6, 02446355 (the pigeon roof)
+  - UI fed7c98d and 8dea5b77 (touch controls, the wheel, the Pocketbook contract)
+  - narrative b59f49ed
+  - audio 4b3a5071 (voice banks)
+  - gameplay 2cb4c6d3 (the pocket notebook)
+- **Wired:**
+  - Vehicle reflection environment at startup, with intensity going from 1 by day to 0.12 at night.
+  - `audio.preloadDialogue` with every `dlg.*` a mission names, as it begins.
+  - `audio.preloadBarks` for the prow's pools (optional until audio f2e41f7f).
+  - `host.notebook(lead)` and `host.missionState`.
+  - gameplay `storyEvent` for missionOpen, missionDone, sideFound and placeFound, plus `bindPlaces` through the mission runtime's resolver.
+  - NAMING.md §2: ruling R1.
+- **M1 never started from a new game** (gameplay's bot).
+  - Cause: `loc.flatiron_prow` ("Broadway & 5th Ave & E 23rd St") resolved on its first two streets only. Broadway × 5th cross at 25th St, 127 m from the sidewalk spawn, so the 40 m auto-start never fired.
+  - Fix: three-street places now take every pair's crossing and average the closest two, which gives (3.5, −31.4) at the prow.
+  - Verified through the real title flow (Enter, cutscene skipped): M1 goes active at objective 0. Test: tests/placesThreeStreets.test.ts.
+- 190/190 tests pass.

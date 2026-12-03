@@ -37,7 +37,10 @@ export interface MissionGlueDeps {
   gameplay: () => {
     missionBegin(id: string): void; missionLines(): { label: string; value: string }[];
     questState?(id: string, s: 'discovered' | 'after'): void; beginStealth?(o: unknown): void; endStealth?(): void;
+    storyEvent?(kind: 'missionOpen' | 'missionDone' | 'sideFound' | 'placeFound', id: string): unknown;
   } | null;
+  /** audio's voice banks (4b3a5071): load a mission's dialogue scripts as it begins, so its first line isn't late */
+  preloadDialogue?: (scriptIds: string[]) => void;
   /** interiors' stealth markup for the interior the player is in (world space), or null */
   interiorStealth?: () => Parameters<typeof interiorWatcher>[0];
   /** sim handOff: a cast character as the player's companion; returns a release */
@@ -55,6 +58,18 @@ interface HorseApi {
   leadHorse?(on: boolean): void;
 }
 let horseBound = false, sys: 'herd' | 'soothe' | 'lead' | null = null;
+
+/** every dialogue script a mission names anywhere in its definition (dlg.<id>, with or without #line) */
+export function dialogueIds(m: unknown): string[] {
+  const out = new Set<string>();
+  const walk = (v: unknown) => {
+    if (typeof v === 'string') { const k = /^(dlg\.[\w-]+)(#.*)?$/.exec(v); if (k) out.add(k[1]); }
+    else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  };
+  walk(m);
+  return [...out];
+}
 
 export function createMissions(d: MissionGlueDeps): MissionRuntime {
   const places = (Object.values(placesFile)[0]?.places ?? []);
@@ -75,10 +90,11 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     askWait: (missionId, title, from, to) => new Promise((resolve) => d.ui.emit('waitPrompt', { mission: missionId, title, windowStart: from, windowEnd: to, resolve })),
     objective: (o) => { d.setObjective(o); d.ui.emit('objective', o); },
     notify: (text) => d.ui.emit('notify', { kind: 'toast', text }),
-    discover: (placeId, notify, mission) => d.ui.emit('discover', { placeId, via: 'mission', notify, mission }),
+    discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
+    story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
     missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', e); },
     addMoney: d.addMoney, waitTo: d.waitTo,
-    missionBegin: (id) => d.gameplay()?.missionBegin(id),
+    missionBegin: (id) => { d.gameplay()?.missionBegin(id); const m = missions.get(id); if (m && d.preloadDialogue) d.preloadDialogue(dialogueIds(m)); },
     missionLines: () => d.gameplay()?.missionLines() ?? [],
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
     placeGiver: d.spawnCast ? (castId, x, z) => d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {}) : undefined,

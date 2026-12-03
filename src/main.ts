@@ -68,7 +68,7 @@ import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
 import { variantOf } from './vehicles/assets';
-import { createVehicleFactory, renderThumbnailBlob, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar } from './vehicles';
+import { createVehicleFactory, renderThumbnailBlob, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar, setVehicleEnvironment, setVehicleEnvironmentIntensity, vehicleEnvironmentTexture } from './vehicles';
 
 /**
  * URL parameters (all optional):
@@ -234,10 +234,15 @@ async function main() {
     scene.add(traffic.object);
     const pr = vf.createTrafficRenderer(quality.name === 'low' ? 160 : 400);
     scene.add(pr.object); parked = pr;
+    // vehicles 3a32c64a (request 15): cars reflect their own street-canyon panorama, on every tier
+    try { setVehicleEnvironment(vehicleEnvironmentTexture(renderer)); } catch (e) { console.warn('[vehicles] reflection env', e); }
     if (quality.name === 'high' || quality.name === 'ultra') carLights = new CarLightPool(scene, quality.name, false);
   });
   // ---------------------------------------------------------------- audio (wiring step 7); ?sound=0 leaves it out (?audio= is the audio test scene)
   const audioGlue = params.get('sound') === '0' ? null : createAudio({ quality: quality.name, streets, sim });
+  // audio f2e41f7f: the bark banks of where play starts (the Flatiron prow: commuters, the garment blocks, Chelsea) load
+  // during the title, so the first bark isn't the placeholder voice on a slow network (optional until that merge)
+  void (audioGlue?.audio as unknown as { preloadBarks?(p: string[]): Promise<void> } | undefined)?.preloadBarks?.(['commuter', 'garment', 'chelsea'])?.catch?.(() => undefined);
   // Pedestrians: the characters crowd renderer, fed from sim.peds (created with the factory).
   let crowd: ReturnType<CharacterFactory['createCrowdRenderer']> | null = null;
   let combatants: ReturnType<typeof createCombatantBodies> | null = null;
@@ -403,6 +408,8 @@ async function main() {
   void afterTitle.then(() => createGameplay({ quality: quality.name, physics, player, lead: () => party.activeId, camera, sim, saves })
     .then((x) => {
       gp = x; loadReport.mark('gameplay');
+      // pocketbook (gameplay 2cb4c6d3): addresses and jobs get world x/z from the mission runtime's place resolver
+      (x.g as unknown as { bindPlaces?(f: (r: string) => { x: number; z: number } | null): void }).bindPlaces?.((r) => missions?.resolve(r) ?? null);
       // prompts print the live bindings (GTA V keys: E interact, F car); gameplay asks per verb and device
       { const bind = () => (x.g as unknown as { bindKeyGlyphs?(f: (a: string, d: 'mouse' | 'pad' | 'touch') => string | null): void }).bindKeyGlyphs?.((a, d) => input.glyph(a === 'vehicle' ? 'vehicle' : 'use', d));
         bind(); settings.subscribe((_s, k) => { if (k === 'bindings' || k === 'controlPreset' || k === 'buttonPrompts') bind(); }); }
@@ -863,6 +870,16 @@ async function main() {
     sideComplete: (missionId: string) => narrativeState.missions[missionId] === 'done',
     /** guns on the ground and by bodies (GroundItems draws them), for the prompt's anchor */
     pickups: () => groundItems?.pickups() ?? [],
+    /** UI's Pocketbook (gameplay 2cb4c6d3): the lead's book with narrative's triggers applied; silent (no toast) */
+    notebook: (lead?: string) => (gp?.g as unknown as { notebook?(l?: string): never } | undefined)?.notebook?.(lead) ?? null,
+    /** UI's Pocketbook: a mission's state (narrative state; 'unlocked'/'available' read as open) */
+    missionState: (id: string) => {
+      const v = (narrativeState.missions as Record<string, string | undefined>)[id];
+      if (v === undefined) return missions && missions.status?.(id) === 'available' ? 'open' : undefined;
+      if (v === 'unlocked' || v === 'available') return 'open';
+      if (v.startsWith('done')) return 'done';
+      return v as 'locked' | 'active' | 'failed';
+    },
     /** UI: the weapon wheel slows the world (0.25 open, 1 on close) through gameplay 7142b3db's named time scales;
      *  a no-op until that gameplay merge lands */
     setTimeScale: (scale: number) => {
@@ -913,6 +930,7 @@ async function main() {
       addMoney: (cents) => { if (gp) gp.g.inv.addMoney(party.activeId, cents, 'mission'); else pendingPay.push([party.activeId, cents]); },
       waitTo: (t) => setTime(t),
       audioPlay: (script, line) => audioGlue?.audio.dialogue?.play(script, line),
+      preloadDialogue: (ids) => { void (audioGlue?.audio as unknown as { preloadDialogue?(i: string[]): Promise<void> } | undefined)?.preloadDialogue?.(ids); },
       gameplay: () => (gp?.g ?? null) as never,
       interiorStealth: () => { const ins = interiors?.inside(player.pos.x, player.pos.y + 1, player.pos.z); return ins ? ((interiors as unknown as { stealth?(id: string): never }).stealth?.(ins.interiorId) ?? null) : null; },
       // escort/follow: the real cast character (characters factory) walks at the player's shoulder; the sim's
@@ -1021,6 +1039,7 @@ async function main() {
     if (frozen || elevFrozen) jumpLatch = false;
     if (playing) tickClock(dt); // the clock pauses in menus, the title and cutscenes
     const light = atmosphere.update(); lightsOnLevel = light.lightsOn;
+    setVehicleEnvironmentIntensity(1 - 0.88 * light.lightsOn); // vehicles: 1 by day … 0.12 at night
     atmosphere.updateEnvironment(renderer);
     facadeUniforms.night.value = nightOverride ?? light.night;
     facadeUniforms.minutes.value = worldClock.minutes;

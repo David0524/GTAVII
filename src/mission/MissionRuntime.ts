@@ -76,6 +76,8 @@ export interface MissionHost {
   companion?(castId: string): () => void;
   /** giver standing at a place, talkable; returns a remover */
   placeGiver?(castId: string, x: number, z: number): () => void;
+  /** story beats for gameplay's pocketbook (g.storyEvent, 2cb4c6d3): a mission offered, a side piece found, a mission done */
+  story?(kind: 'missionOpen' | 'missionDone' | 'sideFound', id: string): void;
   /** gameplay g.questState: a side piece discovered (player near its place) / resolved */
   questState?(id: string, state: 'discovered' | 'after'): void;
   /** sneak / disguise objectives (gameplay stealthFromObjective + beginStealth); the zone is the objective's place */
@@ -121,6 +123,8 @@ export class MissionRuntime {
     for (const [id, m] of missions) if (!m.start) missions.set(id, normalizeSide(m));
   }
   private discovered = new Set<string>();
+  /** missions already reported as offered (story missionOpen fires once per session per mission) */
+  private opened = new Set<string>();
 
   /** Resolve a narrative place reference (loc.*, interior.*, intersection, address) to world x/z. */
   resolve(ref: string) { return this.where(ref); }
@@ -162,11 +166,12 @@ export class MissionRuntime {
     if ((this.checkT -= dt) > 0) return; this.checkT = 0.5;
     for (const m of this.missions.values()) {
       const st = this.status(m.id);
+      if (st === 'available' && !this.opened.has(m.id)) { this.opened.add(m.id); this.host.story?.('missionOpen', m.id); }
       const at = this.where(m.start.at ?? m.start.marker);
       const giver = this.givers.get(m.id);
       if (st !== 'available' || !at) { if (giver) { giver.remove(); this.givers.delete(m.id); } continue; }
       const d = Math.hypot(at.x - p.x, at.z - p.z);
-      if (m.kind === 'side' && d < 150 && !this.discovered.has(m.id)) { this.discovered.add(m.id); this.host.questState?.(m.id, 'discovered'); }
+      if (m.kind === 'side' && d < 150 && !this.discovered.has(m.id)) { this.discovered.add(m.id); this.host.questState?.(m.id, 'discovered'); this.host.story?.('sideFound', m.id); }
       if (m.playAs && m.playAs !== p.lead) continue;
       if (m.start.type === 'talk') {
         if (d < 150 && !giver && this.host.placeGiver && m.start.who) this.givers.set(m.id, { remove: this.host.placeGiver(m.start.who, at.x, at.z), x: at.x, z: at.z });
@@ -367,6 +372,7 @@ export class MissionRuntime {
     this.host.clearCheckpoint?.(); this.retrying = false;
     if (a.def.repeatable) (st.visits ??= {})[a.def.id] = (st.visits[a.def.id] ?? 0) + 1;
     if (a.def.kind === 'side') this.host.questState?.(a.def.id, 'after');
+    if (passed) this.host.story?.('missionDone', a.def.id);
     for (const f of r.setFlags ?? []) st.flags[f] = true;
     if (r.money) this.host.addMoney(r.money * 100);
     const lines = [...(this.host.missionLines?.() ?? [])];
