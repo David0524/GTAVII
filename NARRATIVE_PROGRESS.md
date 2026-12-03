@@ -1252,3 +1252,15 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
   - dlg.m03_delroy: l7
   - dlg.m02_prentiss: l4, l5
   - dlg.m06_payout_table: l3
+
+## Writing-quality pass 4 (3 Dec): M10–M12, plus a US-spelling sweep
+- **M10–M12 were already at the bar.** One line changed: dlg.m10_count l3 now reads "Wurtz asked about you. By name. Lieutenants don't usually know names."
+- **US spelling across all dialogue and bark text.** 1974 New York subtitles shouldn't read British. Changes:
+  - tyre → tire
+  - theatre → theater
+  - favour / favourite → favor / favorite
+  - colour → color
+  - neighbour → neighbor
+  - apologise → apologize
+- 15 lines changed spelling only. They're pronounced the same, so no re-render is needed.
+- The m10_moretti cutscene subtitles changed: l4, l_slide and l_end now say "tires".

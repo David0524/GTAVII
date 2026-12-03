@@ -60,7 +60,7 @@ S("dlg.m22_lobby_radio", "M22 o1. Corwin lobby, 21:00. Every resident around Hol
 S("dlg.m22_mayhew", "M22 o3. The Shamrock Rail. Every cop at the bar staring at the TV. Mayhew grabs Teddy's sleeve.",
   L("l1w", MAY, "panicked", "You wore a wire. Wurtz's man at the DA's office saw your name. A wire, kid!",
     **{"if": "flag.branch_a_wire"}),
-  L("l2w", T, "flat", "You drove me to a meet in seventy-one, Carl. I'm just returning the favour.",
+  L("l2w", T, "flat", "You drove me to a meet in seventy-one, Carl. I'm just returning the favor.",
     **{"if": "flag.branch_a_wire"}),
   L("l1b", MAY, "panicked", "The book's gone from Lisle's office. Everybody knows it's you. Everybody!",
     **{"if": "flag.branch_a_burned"}),
@@ -200,7 +200,7 @@ S("dlg.m27_wurtz_showroom", "M27 o3. (Nick.) Varelas showroom. Wurtz runs a fing
   (N, "calm", "Everybody gets paid, Lieutenant. Like rain. You'll be wet by Friday."),
   (N, "inner", "His man by the door has a skim, Delphine says. A man with a skim has a price."))
 S("dlg.m27_brannock_key", "M27 o4. (Nick.) The loading dock. Brannock smoking. Nick holds out an envelope.",
-  (N, "charming", "Detective. You keep a little something in your spare tyre, I hear."),
+  (N, "charming", "Detective. You keep a little something in your spare tire, I hear."),
   (BRA, "flat", "Who told you that?"),
   (N, "charming", "Nobody. I'm generous, like a good October. The lieutenant's locker key. Penn Station?"),
   (BRA, "flat", "…Four-eighteen. He checks it Fridays. Today's Thursday. Make it fast."),
@@ -209,7 +209,7 @@ S("dlg.m27_locker", "M27 o7. (Delphine.) Penn Station coin lockers, 8th Ave side
   (D, "inner", "He wrote it all down. Cops always write it down, honey. That's what gets them."),
   (D, "inner", "Insurance against Lisle. Now it's mine. Rule fifteen: own the other man's insurance."),
   (CLA, "radio", "(Payphone) Delphine. The paper's man drinks at the Pennsylvania bar. With Lisle. Now."),
-  (D, "decisive", "One more picture tonight, then. One's my favourite number. Easy to count."))
+  (D, "decisive", "One more picture tonight, then. One's my favorite number. Easy to count."))
 S("dlg.m27_tina", "M27 o10. Rita's bar, closing. Tina with a suitcase, or without one.",
   L("l1s", TIN, "warm", "I'm staying, Del. I told Lonnie no. He laughed. Then he stopped laughing.",
     requires={"all": ["flag.delphine_forgave_tina"]}, setFlags=["flag.tina_stays"]),

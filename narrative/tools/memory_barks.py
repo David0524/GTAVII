@@ -83,7 +83,7 @@ M = {
   ("fear", "violence", "scared", "Not here, not in the park! People sleep here!")],
  "plainclothes": [
   ("greet_known", None, "dry", "Small world. Smaller every time I see you."),
-  ("greet_known", "helped", "flat", "You did us a favour on Thirty-Fourth. Don't make it a habit."),
+  ("greet_known", "helped", "flat", "You did us a favor on Thirty-Fourth. Don't make it a habit."),
   ("greet_known", "robbed", "hard", "Your face is on a card in my pocket. Want to see it?"),
   ("antagonize", None, "hard", "Keep walking. I'm not working. Yet."),
   ("antagonize", "violence", "hard", "You shot up my sector. That's personal now."),
@@ -103,7 +103,7 @@ M = {
   ("fear", "violence", "scared", "Oh my God. Oh my God. Not here. I came for towels."),
   ("fear", None, "scared", "Here, take my bag! There's nothing in it but receipts!")],
  "sro": [
-  ("greet_known", None, "easy", "Evening, neighbour. Elevator's out again. Course it is."),
+  ("greet_known", None, "easy", "Evening, neighbor. Elevator's out again. Course it is."),
   ("greet_known", "helped", "grateful", "You brought my pills up from the drugstore. God bless you."),
   ("greet_known", "robbed", "cold", "Lock your door. That one's back. You know which one."),
   ("antagonize", None, "grumbling", "Quiet in the hall! Some of us sleep days!"),
@@ -168,7 +168,7 @@ PLAYER = {
   ("warm", "delphine", "dry", "You still owe me a coffee. I'm counting."),
   ("plain", "delphine", "cool", "Evening."), ("plain", "delphine", "cool", "Mm-hm. How you doing."), ("plain", "delphine", "dry", "Nice shoes. Keep 'em out of puddles."),
   ("warm", "nick", "expansive", "My friend! How's business? Good? Good!"), ("warm", "nick", "expansive", "You look well! Eat something, you look well but thin."),
-  ("warm", "nick", "warm", "Ah, the neighbourhood. Best people in the city."),
+  ("warm", "nick", "warm", "Ah, the neighborhood. Best people in the city."),
   ("plain", "nick", "polite", "Good afternoon."), ("plain", "nick", "expansive", "A beautiful day! Terrible heat, beautiful day."), ("plain", "nick", "polite", "Hello, hello.")],
  "barks.player_antagonize": [
   ("first", "teddy", "hard", "You got a problem, pal? Because I'm listening."), ("first", "teddy", "dry", "Keep looking at me like that. See what happens."),
@@ -197,7 +197,7 @@ PLAYER["barks.player_apologise"] = [
  ("fight", "teddy", "breathless", "Hold it, hold it. I'm done. We're done."),
  ("shove", "delphine", "cool", "Fine. My mistake. Rule twenty-four: know when to walk."), ("shove", "delphine", "dry", "Alright. I'm sorry. Don't make it a speech."),
  ("fight", "delphine", "breathless", "Enough. I'm not doing this on Eighth Avenue. Sorry."),
- ("shove", "nick", "stiff", "I apologise. Sincerely. I am a gentleman, mostly."), ("shove", "nick", "tired", "Forgive me. It's the heat. And the bank."),
+ ("shove", "nick", "stiff", "I apologize. Sincerely. I am a gentleman, mostly."), ("shove", "nick", "tired", "Forgive me. It's the heat. And the bank."),
  ("fight", "nick", "breathless", "Stop! Stop. I'm sorry. My heart. My suit. I'm sorry.")]
 APOLOGY = {
  "beat_cop": ("Alright. Go home and cool off.", "Sorry don't cover it. Next time it's the wagon."),
@@ -209,7 +209,7 @@ APOLOGY = {
  "marcher": ("Alright. We're all tired. Walk with us.", "Sorry doesn't build anything. Move."),
  "neighbor": ("Okay, okay. Go eat something.", "Sorry. On my stoop. Unbelievable."),
  "office": ("Apology accepted. Please just go.", "I'm reporting this to building security."),
- "park": ("Sit down, friend. The bench forgives.", "Go apologise to the pigeons."),
+ "park": ("Sit down, friend. The bench forgives.", "Go apologize to the pigeons."),
  "plainclothes": ("Smart. Stay smart.", "You'll be sorry. That's a promise."),
  "service": ("No problem. Have a nice day. I mean it, mostly.", "Sorry. Right. Next customer, please."),
  "shopper": ("Well. Alright. Manners cost nothing, you know.", "Hmph. Your mother would be ashamed."),
@@ -252,7 +252,7 @@ INSULTED = {
  "commuter": ("Oh. You. I remember you. Charming as ever.", "Still shouting at strangers? Get a hobby."),
  "deuce": ("Look who's back. The one with the big mouth.", "Talk to me like that again. Go on. I dare you."),
  "garment": ("You. The guy who called me a bum. Keep walking.", "Open your mouth again and you'll be wearing this rack."),
- "marcher": ("You're the one who heckled us. Some neighbour.", "Shout at us again. We've got a bullhorn too."),
+ "marcher": ("You're the one who heckled us. Some neighbor.", "Shout at us again. We've got a bullhorn too."),
  "neighbor": ("Hmph. You. My mother heard what you said.", "On my stoop? After the mouth on you? Get off."),
  "office": ("Oh. It's you. I'd rather not, thank you.", "I remember you. Rude then, rude now, I imagine."),
  "park": ("You yelled at me last week. Pigeons have better manners.", "Go on, insult an old man again. Big man."),
@@ -294,7 +294,7 @@ GRUDGE = {
  "plainclothes": ("Clean slate. Don't spend it all at once.", "I've been patient. Patience is over."),
  "service": ("Water under the bridge. What can I get you?", "That's it. I'm not taking it from you again."),
  "shopper": ("Well. I'm a Christian woman. I forgive you. Barely.", "You! Again! That's the last straw, do you hear me?"),
- "sro": ("We're neighbours. Neighbours forgive. Mostly.", "Every night in this hallway! I've had it!"),
+ "sro": ("We're neighbors. Neighbors forgive. Mostly.", "Every night in this hallway! I've had it!"),
  "street_tough": ("Alright. You paid your respects. We're good.", "You don't listen. Time to make you listen."),
  "strip": ("Okay, sugar. We're even. Don't start again.", "Last time I warn you. Next time I don't talk."),
  "truck_driver": ("Ah, forget it. Grab a box and we're square.", "That's it, pal. You and me, right here, right now."),

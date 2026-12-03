@@ -56,14 +56,14 @@ S("dlg.m10_moretti", "M10 o2. W 28th St at 04:50. Moretti hoses palms on the sid
   (MOR, "loud", "Five a.m. I've got gladiolus, roses and a cop who wants twenty. One of those wilts."),
   (T, "flat", "I'm not a cop, Mrs. Moretti. I'm the guy they send instead."),
   (MOR, "angry", "My father paid nobody in 1931. I'm not paying in 1974."),
-  (MOR, "angry", "And look at my truck. Two tyres, slashed. Third time since June. Who does that?"),
+  (MOR, "angry", "And look at my truck. Two tires, slashed. Third time since June. Who does that?"),
   C(ch("Press her. It's the job.", "l_press", setRelationships=r((T, MOR, -1), (T, MAY, 1))),
     ch("Let it slide this week.", "l_slide", setRelationships=r((T, MOR, 2), (T, MAY, -1)))),
   L("l_press", T, "tired", "Twenty, Mrs. Moretti. Or next week they send somebody who isn't polite."),
   L("l_press2", MOR, "cold", "Take it. Choke on it. Mind the fronds on your way out.", goto="l_end"),
-  L("l_slide", T, "quiet", "I'll tell them you weren't open yet. Get your tyres fixed."),
+  L("l_slide", T, "quiet", "I'll tell them you weren't open yet. Get your tires fixed."),
   L("l_slide2", MOR, "surprised", "…Huh. You want to help? Grab a palm. Mind the fronds.", goto="l_end"),
-  L("l_end", MOR, "low", "Ask the Carriers' boys about my tyres. Ask the one with the radio voice."))
+  L("l_end", MOR, "low", "Ask the Carriers' boys about my tires. Ask the one with the radio voice."))
 S("dlg.m10_baek", "M10 o4. Seoul Star Imports, W 29th. Mr. Baek at the counter, pocket calculator out. Mrs. Baek in back.",
   (BAE, "dry", "Again you. Last month a truck. This month a gentleman. Next month, what? A dog?"),
   (MIS, "sharp", "My husband talks. I count. Today we counted wrong."),
@@ -77,7 +77,7 @@ S("dlg.m10_count", "M10 o6. The Shamrock Rail at 07:30, chairs still on tables. 
   L("l2b", T, "flat", "I told you. I lost it running. Lonnie's boys.", **{"if": "flag.teddy_returned_tax"}),
   L("l2c", MAY, "cold", "Lost it. Sure. I'll make it up out of your next week. Like a bank.", **{"if": "flag.teddy_returned_tax"}),
   (MAY, "warm", "Two hundred. And here's the list for next week. The furs are on it. Easy people."),
-  (MAY, "serious", "And kid? Wurtz asked about you. Means you're doing fine. Keep doing fine."))
+  (MAY, "serious", "And kid? Wurtz asked about you. By name. Lieutenants don't usually know names."))
 # ---------------- M11 Tax Day
 S("dlg.m11_rounds", "M11 o1. Rita's bar, afternoon. Delphine sets out her day.",
   (RIT, "low", "Brannock's car's been on Thirty-Eighth since noon. Watching the door."),
@@ -131,7 +131,7 @@ S("dlg.m13_earl", "M13 o2. Earl's stand in the rain under an awning. He opens a 
   (EAR, "slow", "Thirty years I've written down who I pay. Dates. Amounts. Badge numbers."),
   (D, "careful", "Why show me, Earl? Nobody gives a woman anything free on this corner."),
   (EAR, "slow", "State's got a lottery and I'm still here. I want to be here when they're not."),
-  (EAR, "slow", "Brannock comes at eleven. Stand under the theatre awning. Good light there."))
+  (EAR, "slow", "Brannock comes at eleven. Stand under the theater awning. Good light there."))
 S("dlg.m13_ricky", "M13 o5. Bryant Park, west terrace, rain on the leaves. Ricky shakes.",
   (RIC, "jittery", "Fifteen to life, man. For a bag. So yeah, I talk to cops. You would too."),
   (D, "gentle", "Who do you talk to, Ricky? Names. One at a time. I'll keep the count."),
