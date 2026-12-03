@@ -14,7 +14,7 @@ import { lensToFov, normaliseCutscene } from './schema';
 import { Performance, keysOf, type PerfWorld, type ActorFrame } from './performance';
 
 export interface CamPose { pos: V3; look: V3; fov: number; lensMm: number; focusM: number; fStop: number; roll: number }
-export interface ScheduledLine { t0: number; t1: number; ref: string; speaker: string; speakerId?: string; text: string; shot: string }
+export interface ScheduledLine { t0: number; t1: number; ref: string; speaker: string; speakerId?: string; text: string; shot: string; emotion?: string }
 export interface TimedEvent { t: number; kind: 'cue' | 'audio' | 'card'; cue: string; data?: unknown; seconds?: number; style?: string; shot: string }
 
 const EASE = {
@@ -36,28 +36,31 @@ export class Timeline {
 
   constructor(readonly scene: Cutscene, dialogue: (ref: string) => DialogueLine | null = () => null, speakerName: (id: string) => string = (s) => s,
     picks: ReadonlyMap<string, number> | 'all' = new Map(), lipsync: (ref: string) => [number, string, number][] | null = () => null,
-    flag: (name: string) => unknown = () => undefined, sideComplete: (missionId: string) => boolean = () => false) {
+    flag: (name: string) => unknown = () => undefined, sideComplete: (missionId: string) => boolean = () => false,
+    voiceDur: (speakerId: string, text: string, emotion?: string) => number | undefined = () => undefined) {
     normaliseCutscene(scene);
     // Unresolved branches are left out, so a scene plays straight to its choice hold; the player rebuilds
     // the timeline with the pick, which leaves every shot before the hold where it was.
     // flag branches (the finale's ending) are known up front; choice branches follow the picks
     this.shots = scene.shots.filter((s) => !s.showIf || picks === 'all' || ('choice' in s.showIf ? picks.get(s.showIf.choice) === s.showIf.option : 'sideComplete' in s.showIf ? sideComplete(s.showIf.sideComplete) === s.showIf.value : flag(s.showIf.flag) === s.showIf.value));
-    let t = 0;
-    for (const s of this.shots) { this.shotStart.push(t); t += s.durationSec; }
-    this.duration = t;
-    this.shots.forEach((s, i) => {
-      const st = this.shotStart[i];
+    // shots start where the last one ended; a shot whose voiced lines (audio's rendered speech) run past its end is held
+    // until they finish, so the scene is timed to the voices, not to the script's estimate
+    let T = 0;
+    this.shots.forEach((s) => {
+      const st = T; this.shotStart.push(st);
       let cursor = 0.3;
       for (const d of s.dialogue ?? []) {
         const ref = typeof d === 'string' ? d : d.ref;
         const line = dialogue(ref);
         const text = line?.text ?? `[${ref}]`;
-        const dur = (typeof d === 'object' && d.seconds) || readingTime(text);
+        const voiced = line ? voiceDur(line.speaker, text, line.emotion) : undefined;
+        const dur = (typeof d === 'object' && d.seconds) || (voiced ? voiced + 0.25 : readingTime(text));
         // a line that runs on (a rewrite made it longer, a carry-over from the last shot) pushes the next one back a beat
         // rather than overlapping it; it still ends where its shot allows
         const prev = this.lines[this.lines.length - 1];
         const t0 = Math.max(typeof d === 'object' && d.t !== undefined ? d.t : cursor, prev ? prev.t1 + 0.12 - st : -Infinity);
-        this.lines.push({ t0: st + t0, t1: st + Math.min(s.durationSec + 0.6, t0 + dur), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id });
+        if (voiced && t0 + dur + 0.35 > s.durationSec) s.durationSec = Math.round((t0 + dur + 0.35) * 100) / 100;
+        this.lines.push({ t0: st + t0, t1: st + Math.min(s.durationSec + 0.6, t0 + dur), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id, emotion: line?.emotion });
         cursor = t0 + dur + 0.25;
       }
       for (const a of s.audio ?? []) if (typeof a === 'object') this.events.push({ t: st + a.t, kind: 'audio', cue: a.cue, shot: s.id });
@@ -67,6 +70,18 @@ export class Timeline {
         const arr = this.actorKeys.get(id) ?? [];
         for (const k of keysOf(ks)) arr.push({ ...k, abs: st + k.t });
         this.actorKeys.set(id, arr);
+      }
+      T += s.durationSec;
+    });
+    this.duration = T;
+    // an actor placed with one key in a shot stays on that mark to the cut (keys run in absolute time, so it would
+    // otherwise slide toward its next shot's mark for the whole shot); an actor with a move keeps its authored timing
+    this.shots.forEach((s, i) => {
+      const end = this.shotStart[i] + s.durationSec - 0.01;
+      for (const [id, ks] of Object.entries(s.actors ?? {})) {
+        const own = keysOf(ks); if (own.length !== 1) continue;
+        const arr = this.actorKeys.get(id)!, last = arr.filter((k) => k.abs <= end && k.abs >= this.shotStart[i]).pop();
+        if (last && last.abs < end) arr.push({ ...last, abs: end });
       }
     });
     this.events.sort((a, b) => a.t - b.t);

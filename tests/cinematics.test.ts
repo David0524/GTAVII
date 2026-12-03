@@ -132,3 +132,25 @@ test('a layout shot can turn a cinema projector off (projector: false reaches th
   assert.equal((scene.shots[0] as { projector?: boolean }).projector, undefined);
   assert.equal((scene.shots[1] as { projector?: boolean }).projector, false);
 });
+
+test('voiced lines time the scene: a shot is held until its rendered line ends; unvoiced lines keep the reading estimate', () => {
+  const scene = { id: 'cut.v', shots: [
+    { id: 's1', type: 'medium', durationSec: 2, dialogue: ['d#a'] },
+    { id: 's2', type: 'medium', durationSec: 3, dialogue: ['d#b'] },
+  ] } as unknown as Cutscene;
+  const lines: Record<string, DialogueLine> = { 'd#a': { id: 'a', speaker: 'char.x', text: 'A long rendered line that runs on.' }, 'd#b': { id: 'b', speaker: 'char.y', text: 'Short.' } };
+  const tl = new Timeline(scene, (r) => lines[r] ?? null, (s) => s, new Map(), () => null, () => undefined, () => false, (sp) => (sp === 'char.x' ? 4.0 : undefined));
+  assert.ok(tl.shots[0].durationSec >= 0.3 + 4.25, 'the shot stretched to the voice');
+  assert.equal(tl.shotStart[1], tl.shots[0].durationSec);
+  assert.equal(tl.shots[1].durationSec, 3, 'an unvoiced shot keeps its length');
+});
+
+test('an actor placed with one key holds that mark to the cut instead of sliding to the next shot', () => {
+  const scene = { id: 'cut.h', shots: [
+    { id: 's1', type: 'wide', durationSec: 4, actors: { a: { keys: [{ t: 0, x: 0, z: 0, heading: 0 }] } } },
+    { id: 's2', type: 'wide', durationSec: 4, actors: { a: { keys: [{ t: 0, x: 10, z: 0, heading: 0 }] } } },
+  ] } as unknown as Cutscene;
+  const tl = new Timeline(scene);
+  assert.ok(Math.abs(tl.actor('a', 3.5)!.x) < 1e-6, 'still on the s1 mark late in s1');
+  assert.ok(Math.abs(tl.actor('a', 4.2)!.x - 10) < 1e-6, 'on the s2 mark after the cut');
+});
