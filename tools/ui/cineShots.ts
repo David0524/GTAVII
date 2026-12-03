@@ -12,7 +12,7 @@ import { withServer } from './shots';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
-const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--flag' && args[i - 1] !== '--size' && args[i - 1] !== '--diag') ?? 'm01_opening';
+const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--flag' && args[i - 1] !== '--size' && args[i - 1] !== '--diag' && args[i - 1] !== '--only') ?? 'm01_opening';
 const size = args.includes('--size') ? args[args.indexOf('--size') + 1] : 'desktop';
 const flags: Record<string, unknown> = {};
 args.forEach((a, i) => { if (a === '--flag') { const [k, v = 'true'] = (args[i + 1] ?? '').split('='); flags[k] = v === 'true' ? true : v === 'false' ? false : Number.isFinite(Number(v)) ? Number(v) : v; } });
@@ -57,6 +57,8 @@ await withServer(async (base) => {
   const info = await page.evaluate(() => { const c = (window as any).__T74.ui.cinema; return { starts: c.tl.shotStart, durs: c.tl.shots.map((s: any) => s.durationSec), ids: c.tl.shots.map((s: any) => s.id), dur: c.tl.duration }; });
   const frames: [string, number][] = info.ids.map((sid: string, i: number) => [`${String(i + 1).padStart(2, '0')}_${sid}`, info.starts[i] + info.durs[i] * 0.55]);
   if (id === 'm01_opening') frames.splice(1, 0, ['01b_s1_title', 3.2]);
+  // --only s2,s5: just those shots (quick re-checks)
+  if (args.includes('--only')) { const keep = args[args.indexOf('--only') + 1].split(','); frames.splice(0, frames.length, ...frames.filter(([n]) => keep.some((k) => n.endsWith('_' + k)))); }
   for (const [name, t] of frames) {
     // the engine holds the last frame while a cutscene is paused (no re-render), so run a few frames at the seeked time
     await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.setPaused(false); c.seek(tt); }, t);
