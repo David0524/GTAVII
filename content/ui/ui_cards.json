@@ -1,0 +1,133 @@
+{
+  "_note": "Outcome cards (oversight, 3 Dec 2026): large white type over a graded freeze-frame. Our words, never 'Mission passed', 'Wasted' or 'Busted'. 'head' is 1-4 words; UI may set it in caps. 'sub' is one optional line with fields, dropped if a field is missing or zero. Pick a variant at random, never the same one twice running. Lead-neutral (any of the three leads); US spelling; 1974 film-reel voice: the city as an old picture that keeps running. Fields: {mission} mission title, {hospital} hospital name, {bill} what was paid (formatted $), {debt} what's still owed, {lost} cash the attendants 'lost', {precinct} precinct name, {fine} fine paid, {taken} cash held, {hours} hours lost, {reason} the fail reason UI already shows.",
+  "mission_passed": [
+    {
+      "head": "That's a wrap",
+      "sub": "{mission}"
+    },
+    {
+      "head": "Print it",
+      "sub": "{mission}"
+    },
+    {
+      "head": "Done and done",
+      "sub": "{mission}"
+    },
+    {
+      "head": "The city owes you",
+      "sub": "{mission}"
+    },
+    {
+      "head": "Clean take",
+      "sub": "{mission}"
+    }
+  ],
+  "mission_failed": [
+    {
+      "head": "Cut",
+      "sub": "{reason}"
+    },
+    {
+      "head": "Back to one",
+      "sub": "{reason}"
+    },
+    {
+      "head": "Not tonight",
+      "sub": "{reason}"
+    },
+    {
+      "head": "Blown take",
+      "sub": "{reason}"
+    },
+    {
+      "head": "The reel snapped",
+      "sub": "{reason}"
+    }
+  ],
+  "side_passed": [
+    {
+      "head": "Favor done",
+      "sub": "{mission}"
+    },
+    {
+      "head": "Good turn",
+      "sub": "{mission}"
+    },
+    {
+      "head": "Somebody noticed",
+      "sub": "{mission}"
+    }
+  ],
+  "hospital": [
+    {
+      "head": "Lights out",
+      "sub": "{hospital} · {bill} · {hours} hours gone"
+    },
+    {
+      "head": "Fade to white",
+      "sub": "{hospital} · {bill}. The ambulance kept {lost}."
+    },
+    {
+      "head": "Stitched and billed",
+      "sub": "{hospital} · {bill} paid, {debt} owed"
+    },
+    {
+      "head": "Still breathing",
+      "sub": "{hospital} · {hours} hours on a gurney"
+    },
+    {
+      "head": "Patched up",
+      "sub": "{hospital} · {bill} · discharged"
+    }
+  ],
+  "custody": [
+    {
+      "head": "Collared",
+      "sub": "{precinct} · {fine} fine"
+    },
+    {
+      "head": "Booked",
+      "sub": "{precinct} · {taken} held at the desk"
+    },
+    {
+      "head": "Night in the tank",
+      "sub": "{precinct} · {hours} hours"
+    },
+    {
+      "head": "Downtown",
+      "sub": "{precinct} · fine {fine}"
+    },
+    {
+      "head": "Hands on the car",
+      "sub": "{precinct}"
+    }
+  ],
+  "released": [
+    {
+      "head": "Back on the street",
+      "sub": "{precinct}"
+    },
+    {
+      "head": "Sprung",
+      "sub": "{precinct} · {fine} paid"
+    },
+    {
+      "head": "Out the side door",
+      "sub": "{precinct}"
+    }
+  ],
+  "escaped": [
+    {
+      "head": "Lost them",
+      "sub": ""
+    },
+    {
+      "head": "Gone",
+      "sub": ""
+    },
+    {
+      "head": "Cold trail",
+      "sub": ""
+    }
+  ]
+}
