@@ -56,6 +56,9 @@ const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _n = new THREE.Vector
 /** vehicles' Horse.anchors() (world space): what a rider needs of it */
 export interface RideAnchors { saddle: THREE.Matrix4 | null; stirrupL?: THREE.Vector3 | null; stirrupR?: THREE.Vector3 | null; bitL?: THREE.Vector3 | null; bitR?: THREE.Vector3 | null }
 
+/** Foot IK ignores ground hits more than this above the character's base (m). */
+export const FOOT_IK_MAX_STEP = 0.45;
+
 export class Character {
   readonly object = new THREE.Group();
   readonly desc: CharacterDesc;
@@ -623,7 +626,11 @@ export class Character {
       const rootY = this.object.position.y;
       // animated height of the ankle above the character's base plane
       const animAbove = fp.y - rootY - restAnkle;
-      const groundY = Math.max(gh.y, gt ? gt.y : gh.y);
+      // a hit far above the character's own base (a rail, a ledge, a car roof beside him) is not ground for a standing foot:
+      // the IK lifted Teddy's foot 0.7 m onto the prow rail in M32. Anything over one high step (0.45 m) falls back to the
+      // base plane; the step-up itself is the controller's job, not the foot IK's.
+      const cap = (y: number) => (y - rootY > FOOT_IK_MAX_STEP ? rootY : y);
+      const groundY = Math.max(cap(gh.y), gt ? cap(gt.y) : cap(gh.y));
       const desired = groundY + restAnkle + Math.max(0, animAbove);
       // slope normal from heel/toe heights
       _n.set(0, 1, 0);

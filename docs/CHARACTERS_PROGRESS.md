@@ -2051,3 +2051,9 @@ New test cameras: `zoom=p85&q=2` (rear 3/4) and `&q=3` (back).
 - **Crowd clone rule:** the signature is now coarse: sex, the colour family of the dominant garment (hue in 8 sectors × lightness in 4 bands), solid or patterned, hair style and hair colour family. Exact hex never matched before, because colours are jittered per ped.
 - **Strand hair is now a true LOD:** at LOD 0 the card hair and the strand hair are both built. The main mesh's onBeforeRender switches between them by metres per pixel: strands when a pixel covers under 1.1 mm, with hysteresis up to 1.3 mm. Full-body shots had sparkled because sub-pixel strands alias.
 - **Still to do:** the template pool (40+), per-instance tints in the crowd renderer, sheer dresses, and the red-suit back hole.
+
+### Teddy's floating feet in M32 (P0, 2026-12-03) — shot 87
+- **Cause:** `Character.footIK` plants each foot on whatever `ground(x, z)` returns under it. On the M32 prow the rail beside Teddy's left foot is ~0.7 m above the deck he stands on, so the IK stood that foot on the rail. Nick and Delphine were fine on the same clip because their feet weren't over the rail. Reproduced headless in `tools/characters/feet-grounded.ts`: with a 0.85 m rail under one foot, the foot went 0.92–0.95 m up on every idle.
+- **Fix:** a ground hit more than `FOOT_IK_MAX_STEP` (0.45 m, one high step) above the character's base is ignored for a standing foot, and the base plane is used instead. Real step-ups remain the controller's job.
+- **Test:** `tests/feet-grounded.test.ts` runs every lead and cast member (41) × 4 idle clips × 3 grounds (flat, rail under the left foot, rail under the right). Both feet must stay within 10 cm of the base: 492 cases, 0 off the ground (about 5 s).
+- **Not run here:** the engine/UI repro (`tools/ui/cineShots.ts m32_prow --only s6c`) lives on the UI branch. The headless case reproduces the same mechanism and numbers.
