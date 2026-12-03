@@ -61,7 +61,7 @@ const LOTS: Record<string, LotView> = {
       { id: 'l.kestrel', name: 'Kestrel Sprint 2-dr hardtop', year: 1969, colour: 'Harvest gold', cls: 'Two-door hardtop', trim: 'Sprint V8', condition: 0.48, mileage: 88200, asking: 1220, notes: 'Pulls left under braking. Fast anyway.' },
       { id: 'l.dunmore', name: 'Dunmore Villager wagon', year: 1968, colour: 'Avocado', cls: 'Station wagon', trim: 'Woodgrain panels', condition: 0.4, mileage: 102300, asking: 770, notes: 'Smells like a dog. A good dog.' },
       { id: 'l.corsair', name: 'Corsair Commuter 2-dr', year: 1972, colour: 'Sky blue', cls: 'Compact', trim: 'Four-cylinder', condition: 0.78, mileage: 38900, asking: 885, notes: 'Gets twenty-two to the gallon. Honest.' },
-      { id: 'l.lancaster', name: 'Lancaster Hauler pickup', year: 1966, colour: 'Primer grey', cls: 'Pickup', trim: 'Stepside', condition: 0.33, mileage: 121000, asking: 975, notes: 'Starts when she feels like it.' },
+      { id: 'l.lancaster', name: 'Lancaster Hauler pickup', year: 1966, colour: 'Primer gray', cls: 'Pickup', trim: 'Stepside', condition: 0.33, mileage: 121000, asking: 975, notes: 'Starts when she feels like it.' },
       { id: 'l.halvorsen', name: 'Halvorsen Royale 4-dr', year: 1973, colour: 'Midnight green', cls: 'Full-size sedan', trim: 'Royale, 455 V8', condition: 0.88, mileage: 21500, asking: 1270, notes: 'Retired lady, Fort Lee. Tires like new.' },
     ] },
   halvorsen: { id: 'halvorsen', name: 'Halvorsen Motors, Eighth Avenue', kind: 'showroom', salesman: 'Mr. Pruitt',
@@ -149,6 +149,9 @@ export class MockHost implements UiHost {
       units: [{ x: x + 70, z: z - 60, kind: 'car', seeing: this.heatPhase === 'pursuit' }, { x: x - 110, z: z + 30, kind: 'foot', seeing: false }],
       searchArea: this.heatPhase === 'searching' || this.heatPhase === 'lost' ? { x: x + 20, z: z - 30, r: 140, age: 30 } : undefined,
       description: 'Male, Hispanic, thirties, tan sport coat, on foot heading uptown on Broadway',
+      // gameplay searchView (fb6acc88) as the engine maps it: tier 0-5 in words, and the report going cold while they search
+      tier: this.heatPhase === 'spotted' ? 1 : 2, tierName: this.heatPhase === 'spotted' ? 'the beat cop' : 'radio cars',
+      coolingS: this.heatPhase === 'searching' || this.heatPhase === 'lost' || this.heatPhase === 'cooling' ? 26 - (performance.now() / 1000) % 20 : null,
     };
   }
   objective() { return this.obj; }
@@ -465,6 +468,9 @@ export class MockHost implements UiHost {
   /** Lab only: witnesses in screen px (project() passes through). */
   witnessList: ReturnType<NonNullable<import('../../shared/uiHost').UiHost['witnesses']>> = [];
   witnesses = () => this.witnessList;
+  /** Lab only: guns on the ground in screen px (project() passes through; the player is at the lab origin). */
+  pickupList: { id: string; x: number; y: number; z: number; label: string }[] = [];
+  pickups = () => this.pickupList;
 
   // ---------------------------------------------------------------- traversal hint (MOVEMENT.md), scripted
   /** Lab only: the edge sits at a fixed screen point and project() passes it through. */

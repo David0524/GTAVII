@@ -65,7 +65,7 @@ function store<T>(key: string, init: T): { get(): T; set(v: T): void } {
 
 export class TeachCards {
   readonly el = document.createElement('div');
-  private cur: { verb: string; t: number } | null = null;
+  private cur: { verb: string; t: number; hold: number } | null = null;
   private queue: UiEvents['teach'][] = [];
   private talkT = 0;
   private seen = store<Record<string, number>>('t74.teach', {});
@@ -78,12 +78,15 @@ export class TeachCards {
 
   /** Queue a verb (also the objective's `teach` field, through GameHud). */
   push(e: UiEvents['teach']) { this.teach(e); }
+  /** A plain line in the help box (the objective's period hint): queued like a verb, never counted. */
+  say(text: string, seconds = 9) { this.queue.push({ verb: `say:${text}`, text, seconds } as UiEvents['teach'] & { seconds: number }); }
   private teach(e: UiEvents['teach']) {
     if (e.done) { // the verb was performed: retire the card (and count it learned)
       if (this.cur?.verb === e.verb) this.close(true);
       this.queue = this.queue.filter((q) => q.verb !== e.verb);
       return;
     }
+    if (e.verb.startsWith('say:')) { if (!this.queue.some((q) => q.verb === e.verb)) this.queue.push(e); return; }
     const n = this.seen.get()[e.verb] ?? 0;
     if (n >= MAX_TIMES || this.cur?.verb === e.verb || this.queue.some((q) => q.verb === e.verb)) return;
     this.queue.push(e);
@@ -95,10 +98,10 @@ export class TeachCards {
     const aside = TOUCH_COPY[v]?.split('\n')[1];
     const text = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ? `${PAD_COPY[v]}${aside ? `\n${aside}` : ''}` : TOUCH_COPY[v]);
     if (!text) return;
-    const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s);
-    this.cur = { verb: e.verb, t: 0 };
+    if (!e.verb.startsWith('say:')) { const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s); }
+    this.cur = { verb: e.verb, t: 0, hold: (e as { seconds?: number }).seconds ?? HOLD_S };
     const [l1, l2] = text.split('\n');
-    this.el.innerHTML = `<p>${esc(l1)}${l2 ? `<small>${esc(l2)}</small>` : ''}</p><i class="fuse"></i>`;
+    this.el.innerHTML = `<p>${esc(l1)}${l2 ? `<small>${esc(l2)}</small>` : ''}</p>`;
     this.el.classList.add('on');
   }
   private close(learned = false) {
@@ -111,7 +114,7 @@ export class TeachCards {
     // never over dialogue: hide while a line plays, keep the clock stopped
     this.el.classList.toggle('hush', this.talkT > 0);
     if (this.talkT > 0) return;
-    if (this.cur) { this.cur.t += dt; if (this.cur.t > HOLD_S) this.close(); return; }
+    if (this.cur) { this.cur.t += dt; if (this.cur.t > this.cur.hold) this.close(); return; }
     const next = this.queue.shift(); if (next) this.open(next);
   }
 }
@@ -170,5 +173,28 @@ export class WitnessMarks {
     if (!edge && !p) { el.classList.add('off'); el.style.transform = 'translate(-100px,-100px)'; return; }
     const cx = W / 2, cy = H / 2, dx = (p?.x ?? cx) - cx, dy = (p?.y ?? H) - cy, k = Math.min((W / 2 - pad) / Math.abs(dx || 1), (H / 2 - pad) / Math.abs(dy || 1));
     el.style.transform = `translate(${cx + dx * k}px, ${cy + dy * k}px)`; el.classList.add('off');
+  }
+}
+
+/**
+ * A dropped or disarmed gun on the ground (oversight, from gameplay's visual smoke): a small dark shape in the road is easy
+ * to miss on a phone. Within 8 m of the player a thin cream diamond sits over it, fading with distance; inside 3 m the gun's
+ * name shows in caps under it. The context button carries the verb ("Pick up .22"); this only says where.
+ */
+export class PickupMarks {
+  readonly el = document.createElement('div');
+  private marks = new Map<string, HTMLElement>();
+  constructor(private host: UiHost) { this.el.className = 'u-pickups'; }
+  update() {
+    const list = this.host.pickups?.() ?? [], me = this.host.player(), seen = new Set<string>();
+    for (const g of list) {
+      const d = Math.hypot(g.x - me.x, g.z - me.z); if (d > 8 || me.inVehicle) continue;
+      const p = this.host.project?.(g.x, g.y + 0.35, g.z); if (!p) continue;
+      seen.add(g.id);
+      let m = this.marks.get(g.id);
+      if (!m) { m = document.createElement('div'); m.className = 'pk'; m.innerHTML = `<i></i><span>${esc(g.label)}</span>`; this.el.appendChild(m); this.marks.set(g.id, m); }
+      m.style.transform = `translate(${p.x}px, ${p.y}px)`; m.style.opacity = (1 - Math.max(0, d - 3) / 5).toFixed(2); m.classList.toggle('near', d < 3);
+    }
+    for (const [id, m] of this.marks) if (!seen.has(id)) { m.remove(); this.marks.delete(id); }
   }
 }

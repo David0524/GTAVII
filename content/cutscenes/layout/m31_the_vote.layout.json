@@ -3,6 +3,29 @@
  "format": "t74-cutscene-layout",
  "version": 1,
  "_about": "Layout layer for content/cutscenes/m31_the_vote.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.",
+ "film": {
+  "grade": "fluorescent",
+  "exposureEV": -0.2
+ },
+ "props": [
+  {
+   "kind": "furniture:dust_sheets",
+   "at": {
+    "x": -843.77,
+    "y": -2.32,
+    "z": -1136.69
+   },
+   "state": "sheeted"
+  },
+  {
+   "kind": "furniture:shampoo_sink",
+   "at": {
+    "x": -842.2,
+    "y": -2.32,
+    "z": -1139.85
+   }
+  }
+ ],
  "interior": "interior.beauty_shop",
  "anchor": {
   "x": -842.55,
@@ -118,33 +141,33 @@
      {
       "t": 0,
       "pos": [
-       -842.67,
-       -1,
-       -1138.5
+       -842.37,
+       -0.82,
+       -1138.15
       ],
       "look": [
-       -842.57,
-       -1.27,
-       -1138.83
+       -842.63,
+       -1.32,
+       -1138.63
       ],
-      "lensMm": 100,
-      "focusM": 0.34,
+      "lensMm": 85,
+      "focusM": 0.55,
       "fStop": 2.8
      },
      {
       "t": 2.5,
       "pos": [
-       -842.67,
-       -1,
-       -1138.5
+       -842.37,
+       -0.84,
+       -1138.18
       ],
       "look": [
-       -842.57,
-       -1.27,
-       -1138.83
+       -842.63,
+       -1.32,
+       -1138.63
       ],
-      "lensMm": 100,
-      "focusM": 0.34,
+      "lensMm": 85,
+      "focusM": 0.55,
       "fStop": 2.8,
       "ease": "linear"
      }
@@ -169,14 +192,32 @@
       }
      ],
      "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "key_on_string",
+       "attach": "hand_r"
+      }
+     ],
      "ik": [
       {
        "t": 0,
        "chain": "hand_r",
        "at": [
-        -842.57,
-        -1.27,
-        -1138.83
+        -842.63,
+        -1.24,
+        -1138.63
+       ],
+       "blend": 0
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": [
+        -842.63,
+        -1.32,
+        -1138.63
        ],
        "blend": 0
       }
@@ -260,14 +301,21 @@
       }
      ],
      "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "key_on_string",
+       "attach": "hand_r"
+      }
+     ],
      "ik": [
       {
        "t": 0.4,
        "chain": "hand_r",
        "at": [
-        -842.6,
-        -0.77,
-        -1138.7
+        -842.89,
+        -0.9,
+        -1138.77
        ],
        "blend": 0.3
       }

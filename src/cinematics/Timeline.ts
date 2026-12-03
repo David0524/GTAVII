@@ -53,7 +53,10 @@ export class Timeline {
         const line = dialogue(ref);
         const text = line?.text ?? `[${ref}]`;
         const dur = (typeof d === 'object' && d.seconds) || readingTime(text);
-        const t0 = typeof d === 'object' && d.t !== undefined ? d.t : cursor;
+        // a line that runs on (a rewrite made it longer, a carry-over from the last shot) pushes the next one back a beat
+        // rather than overlapping it; it still ends where its shot allows
+        const prev = this.lines[this.lines.length - 1];
+        const t0 = Math.max(typeof d === 'object' && d.t !== undefined ? d.t : cursor, prev ? prev.t1 + 0.12 - st : -Infinity);
         this.lines.push({ t0: st + t0, t1: st + Math.min(s.durationSec + 0.6, t0 + dur), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id });
         cursor = t0 + dur + 0.25;
       }

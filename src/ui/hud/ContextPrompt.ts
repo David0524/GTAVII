@@ -1,0 +1,72 @@
+/**
+ * The context prompt (user playtest 2026-12-03: "I don't know how to interact with items. Real GTA shows the buttons on
+ * screen"). One prompt at a time, the nearest thing you can act on, always shown (no idle gate): the control's glyph next
+ * to the verb, "[F] Pick up .22", with a small marker on the thing itself. An alt verb gets a second line ("Hold [F]
+ * Mouth off"). Where the thing's position is known (context().at, or the nearest gun on the ground for a pick-up) the
+ * prompt sits beside it in the world; otherwise it sits bottom right, where RDR2 keeps its prompts.
+ * On touch the context button already says the verb, so only the marker shows.
+ */
+import type { UiHost, TouchContext } from '../../shared/uiHost';
+import { glyph } from '../Prompts';
+import type { ButtonAction } from '../../input/Input';
+import { esc } from '../util';
+
+export class ContextPrompt {
+  readonly el = document.createElement('div');
+  private mark = document.createElement('i');
+  private plate = document.createElement('div');
+  private key = '';
+  constructor(private host: UiHost) {
+    this.el.className = 'u-ctx';
+    this.mark.className = 'mk'; this.plate.className = 'pl';
+    this.el.append(this.mark, this.plate);
+  }
+
+  private current(): (TouchContext & { key?: ButtonAction }) | null {
+    const h = this.host;
+    // gameplay's nearestInteractable: one answer, priority resolved, with a position for anything in the world
+    const ni = h.interactable?.();
+    if (ni !== undefined) {
+      if (!ni) return null;
+      const key = ((ni as { key?: string }).key ?? ni.keyAction ?? 'use') as ButtonAction; // 'use' (E) or 'vehicle' (F), per verb
+      return { kind: ni.verb, label: ni.label, key, alt: ni.alt ? { kind: ni.alt.verb, label: ni.alt.label } : undefined, at: ni.worldPos ? { x: ni.worldPos[0], y: ni.worldPos[1], z: ni.worldPos[2] } : undefined };
+    }
+    const c = (h.touch?.context?.() ?? null) as TouchContext | null;
+    if (c) {
+      if (!c.at && /pick/i.test(c.kind)) {
+        const me = h.player(); let best: { x: number; y: number; z: number } | null = null, bd = 3;
+        for (const g of h.pickups?.() ?? []) { const d = Math.hypot(g.x - me.x, g.z - me.z); if (d < bd) { bd = d; best = { x: g.x, y: g.y, z: g.z }; } }
+        if (best) return { ...c, at: best };
+      }
+      return c;
+    }
+    // older hosts: the 'use' entry of the prompt list is the context verb
+    const use = h.prompts?.().find(([a]) => a === 'use');
+    return use ? { kind: 'use', label: use[1] } : null;
+  }
+
+  update() {
+    const h = this.host, c0 = this.current();
+    // GTA never prompts the way out of a car on keys or a pad (touch has its Exit button anyway)
+    const c = c0 && c0.kind === 'exitVehicle' && h.input.promptStyle !== 'touch' ? null : c0;
+    if (!c) { if (this.el.classList.contains('on')) this.el.classList.remove('on'); this.key = ''; return; }
+    const style = h.input.promptStyle, touch = style === 'touch';
+    const k = `${c.kind}|${c.label}|${c.alt?.label ?? ''}|${c.key ?? ''}|${style}`;
+    if (k !== this.key) {
+      this.key = k;
+      const ka = c.key ?? 'use'; this.plate.innerHTML = touch ? '' : `<div class="ln">${glyph(ka, style)}<span>${esc(c.label)}</span></div>${c.alt ? `<div class="ln alt"><em>Hold</em>${glyph(ka, style)}<span>${esc(c.alt.label)}</span></div>` : ''}`;
+    }
+    const p = c.at ? h.project?.(c.at.x, c.at.y + 0.45, c.at.z) ?? null : null;
+    const W = innerWidth, H = innerHeight;
+    const anchored = !!p && p.x > 40 && p.x < W - 40 && p.y > 40 && p.y < H - 60;
+    this.el.classList.toggle('anchored', anchored);
+    this.el.classList.toggle('touch', touch);
+    if (anchored) this.el.style.transform = `translate(${p!.x.toFixed(1)}px, ${p!.y.toFixed(1)}px)`;
+    else this.el.style.transform = '';
+    // holding toward the alt verb: the alt line's keycap fills clockwise (gameplay useHold, 0.45 s)
+    const hp = h.useHold?.()?.progress ?? 0;
+    this.el.style.setProperty('--hold', String(Math.max(0, Math.min(1, hp))));
+    this.el.classList.toggle('holding', hp > 0.02);
+    if (!this.el.classList.contains('on')) this.el.classList.add('on');
+  }
+}

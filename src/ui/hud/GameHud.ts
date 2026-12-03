@@ -16,7 +16,7 @@ import { MiniMap } from '../map/MiniMap';
 import { CATEGORIES, type RevealVia } from '../map/places';
 import { icon, type IconName } from '../icons';
 import { MissionCard } from './MissionCard';
-import { TeachCards, GhostThumbs, WitnessMarks } from './Onboarding';
+import { TeachCards, GhostThumbs, WitnessMarks, PickupMarks } from './Onboarding';
 import { CombatFeedback } from './CombatFeedback';
 import { uiSettings, type Mode3, type UiSettingsData } from '../settings/uiSettings';
 import { radioLine } from './radio';
@@ -26,6 +26,8 @@ const CALL_POOL = CALLS?.lines ?? [];
 const VOICES = CALLS?.voiceByPassenger ?? {};
 import { esc, money, blocks, distance } from '../util';
 import { promptStrip, glyph } from '../Prompts';
+import { ContextPrompt } from './ContextPrompt';
+import { speakerColour } from '../speakerColour';
 import { TRAVERSAL_VERB } from '../../shared/uiHost';
 
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
@@ -64,6 +66,10 @@ export class GameHud {
   private teachCards!: TeachCards;
   private ghost!: GhostThumbs;
   private witness!: WitnessMarks;
+  private pickupMarks!: PickupMarks;
+  private ctx!: ContextPrompt;
+  private bars = document.createElement('div');
+  private objT = 0; private starsKey = ''; private coolMax = 0;
   private hintKey = ''; private hintT = 0;
   private discoverHints = new Map<string, { notify?: 'silent' | 'toast'; mission?: string }>();
   private addQ: { name: string; cat: string; why?: string; how: string; mission?: string }[] = [];
@@ -97,13 +103,17 @@ export class GameHud {
       <div class="u-notes"></div>
       <div class="u-trav"></div>
       <div class="t74-sub u-sub" style="opacity:0"></div>
-      <div class="t74-prompts u-prompts"></div>`;
+      <div class="t74-prompts u-prompts"></div>
+      <div class="u-stars" aria-label="wanted"></div>`;
     this.minimap = new MiniMap(model, host.streets);
     this.el.appendChild(this.minimap.el);
+    // GTA's two bars sit under the minimap: health (left, wide) and stamina (right) in place of armour
+    this.bars.className = 'u-bars'; this.bars.innerHTML = '<i class="hp"><b></b></i><i class="st"><b></b></i>'; this.minimap.el.appendChild(this.bars);
+    this.ctx = new ContextPrompt(host); this.el.appendChild(this.ctx.el);
     this.combat = new CombatFeedback(host); this.el.appendChild(this.combat.el);
     // teaching on touch (gameplay onboarding audit): help cards, the first-10-s ghost thumbs, the witness marks
-    this.teachCards = new TeachCards(host); this.ghost = new GhostThumbs(host); this.witness = new WitnessMarks(host);
-    this.el.append(this.teachCards.el, this.ghost.el, this.witness.el);
+    this.teachCards = new TeachCards(host); this.ghost = new GhostThumbs(host); this.witness = new WitnessMarks(host); this.pickupMarks = new PickupMarks(host);
+    this.el.append(this.teachCards.el, this.ghost.el, this.witness.el, this.pickupMarks.el);
     this.notes = this.q('.u-notes'); this.sub = this.q('.u-sub');
     document.body.appendChild(this.el);
 
@@ -168,7 +178,8 @@ export class GameHud {
     this.trav(dt);
     this.mcard.update(dt);
     this.combat.update(dt);
-    this.teachCards.update(dt); this.ghost.update(dt, true); this.witness.update(); this.hintT = Math.max(0, this.hintT - dt);
+    this.ctx.update(); this.objT = Math.max(0, this.objT - dt);
+    this.teachCards.update(dt); this.ghost.update(dt, true); this.witness.update(); this.pickupMarks.update(); this.hintT = Math.max(0, this.hintT - dt);
     this.flushAdded(dt);
     this.t += dt;
     for (const [k, v] of this.shown) this.shown.set(k, v - dt);
@@ -176,7 +187,11 @@ export class GameHud {
     const moved = Math.hypot(p.x - this.lastPos.x, p.z - this.lastPos.z) > 0.05;
     this.lastPos = { x: p.x, z: p.z };
     this.idleT = moved ? 0 : this.idleT + dt;
-    if (moved && p.speed > 0.5) this.ping('minimap', 6);
+    // GTA VI's default: the HUD fades when it isn't needed. Holding the HUD key brings the map, cash, bars and clock back.
+    if (h.input.isHeld('hud')) { for (const k of ['minimap', 'cash']) this.ping(k, 5); }
+    // one transient at a time up top on a phone: help, then the radio, then the route
+    const helpOn = this.teachCards.el.classList.contains('on') && !this.teachCards.el.classList.contains('hush');
+    this.el.classList.toggle('t-help', helpOn); this.el.classList.toggle('t-radio', this.radioT > 0);
 
     // heat: radio line on phase change, minimap stays up while there's any heat
     if (heat.phase !== this.heatPhase) { this.heatPhase = heat.phase; const l = radioLine(heat); if (l) this.radio(l); }
@@ -189,7 +204,9 @@ export class GameHud {
     if ((++this.frameN & 1) === 0) { this.slowUpdate(this.slowDt, h, p, heat, obj, moved); this.slowDt = 0; }
 
     // minimap
-    const mmOn = this.vis('minimap', 'hudMinimap', !!this.model.waypoint);
+    // up while there's a route, a chase, a car or a wound; Classic (on) keeps it; it carries the health bars
+    const hurt = (this.hp?.hp ?? 100) < (this.hp?.max ?? 100) * 0.6;
+    const mmOn = this.vis('minimap', 'hudMinimap', !!this.model.waypoint || heat.phase !== 'none' || p.inVehicle || hurt || h.input.activeDevice === 'touch'); // a phone has no HUD key to call it back
     if (this.minimap.el.classList.contains('dim') === mmOn) this.minimap.el.classList.toggle('dim', !mmOn);
     if (mmOn) this.minimap.draw({ x: p.x, z: p.z, yaw: uiSettings.get('minimapOrientation') === 'north' ? 0 : p.yaw, heading: p.heading ?? p.yaw, speed: p.speed, inVehicle: p.inVehicle, heat, objective: obj, t: this.t }, dt);
     this.model.discovery.tick(p.x, p.z);
@@ -200,7 +217,7 @@ export class GameHud {
     const pm = this.mode('hudPrompts'), items = h.prompts?.() ?? [];
     const pk = `${h.input.promptStyle}|${items.map((i) => i.join(':')).join(',')}`;
     if (pk !== this.last.prompts) { this.last.prompts = pk; this.q('.u-prompts').innerHTML = h.input.promptStyle === 'touch' ? '' : promptStrip(h.input, items); }
-    this.css('.u-prompts', 'opacity', pm === 'on' || (pm === 'dynamic' && this.idleT > 3) ? '1' : '0');
+    this.css('.u-prompts', 'opacity', pm === 'on' ? '1' : '0'); // the full strip only if asked for in Settings; the context prompt is always on
     const ms = performance.now() - t0;
     this.cost.frame = this.cost.frame ? this.cost.frame * 0.95 + ms * 0.05 : ms;
   }
@@ -213,17 +230,18 @@ export class GameHud {
     // clock (dynamic: when standing still, when the hour turns, or when the objective is time-gated)
     const c = h.clock(), hr = Math.floor(c.minutes / 60), mn = c.minutes % 60;
     const timeStr = uiSettings.get('clock24') ? `${String(hr).padStart(2, '0')}:${String(mn).padStart(2, '0')}` : `${((hr + 11) % 12) + 1}:${String(mn).padStart(2, '0')} <span style="font-size:.55em">${hr < 12 ? 'AM' : 'PM'}</span>`;
-    if (this.last.hour !== String(hr)) { this.last.hour = String(hr); this.ping('clock', 6); }
+    // the time shows on the map, in the phone, or when an objective is timed; not on the hour
     const d = new Date(`${c.date}T12:00:00Z`);
     this.set('.u-clockel .time', timeStr);
     this.set('.u-clockel .date', `${DAYS[d.getUTCDay()]} · ${MON[d.getUTCMonth()]} ${d.getUTCDate()}${c.tempF ? ` · ${c.tempF}°` : ''}`);
-    this.show('.u-clockel', this.vis('clock', 'hudClock', this.idleT > 4 || /\d{1,2}(:\d\d)? ?(a\.?m|p\.?m)/i.test(obj?.text ?? '')));
+    this.show('.u-clockel', this.vis('clock', 'hudClock', /\d{1,2}(:\d\d)? ?(a\.?m|p\.?m)/i.test(obj?.text ?? ''))); // the hour turning, a timed objective, the HUD key
 
     // cash
     if ((this.pollT -= dt) <= 0 || this.dirtyPoll) { this.pollT = 0.25; this.dirtyPoll = false; this.inv = h.inventory(); this.hp = h.health(); }
     const inv = this.inv!;
-    if (inv.cash !== this.lastCash) { this.lastCash = inv.cash; this.set('.u-cash .amt', `${money(inv.cash).replace(/\.(\d\d)$/, '<i>$1</i>')}`); }
-    this.show('.u-cash', this.vis('cash', 'hudCash', this.idleT > 4));
+    if (inv.cash !== this.lastCash) { this.lastCash = inv.cash; this.set('.u-cash .amt', esc(money(inv.cash))); }
+    this.show('.u-cash', this.vis('cash', 'hudCash'));
+    this.level(heat);
 
     // weapon + concealment
     const w = inv.items.find((i) => i.equipped && i.kind === 'weapon');
@@ -245,8 +263,11 @@ export class GameHud {
     this.css('.u-heat', 'opacity', Math.max(0, hp.heatExhaustion - 0.2).toFixed(2));
     this.set('.u-injuries', hp.injuries.map((i) => `<span class="${i.bandaged ? '' : 'raw'}">${esc(i.region)} · ${i.bandaged ? 'bandaged' : i.kind}</span>`).join(''));
     this.show('.u-injuries', hp.injuries.length > 0 && this.vis('injuries', 'hudInjuries', hp.hp < 60));
+    this.css('.u-bars .hp b', 'width', `${Math.max(0, Math.min(100, (hp.hp / hp.max) * 100)).toFixed(0)}%`);
+    this.bars.classList.toggle('low', hp.hp / hp.max < 0.3);
     // stamina
     const st = hp.stamina / hp.staminaMax;
+    this.css('.u-bars .st b', 'width', `${(st * 100).toFixed(0)}%`);
     this.css('.u-stamina i', 'width', `${(st * 100).toFixed(0)}%`);
     if (this.q('.u-stamina').classList.contains('low') !== st < 0.25) this.q('.u-stamina').classList.toggle('low', st < 0.25);
     this.show('.u-stamina', this.mode('hudStamina') === 'on' || (this.mode('hudStamina') === 'dynamic' && st < 0.98));
@@ -269,17 +290,41 @@ export class GameHud {
   }
 
   private objective(o: ObjectiveView | null, x: number, z: number) {
-    const on = !!o && this.mode('hudObjective') !== 'off';
+    // GTA gives an objective once, at the bottom of the screen where the subtitles live, then gets out of the way (the
+    // route on the minimap carries it after that); 'on' in Settings keeps it up
+    // one line at the bottom at a time: a subtitle takes the slot and the objective waits (its clock runs on)
+    const on = !!o && this.mode('hudObjective') !== 'off' && (this.mode('hudObjective') === 'on' || this.objT > 0) && this.subT <= 0;
     this.show('.u-objective', on);
+    this.q('.u-objective').classList.toggle('under-sub', this.subT > 0);
     if (!o) return;
     let txt = o.text;
     if (txt.length > 40) { if (import.meta.env.DEV) console.warn(`objective over 40 chars: "${txt}"`); txt = `${txt.slice(0, 39)}…`; }
-    this.set('.u-objective .txt', esc(txt));
+    const tl = o.target?.label; // the place in the line goes yellow, as GTA marks its destinations
+    this.set('.u-objective .txt', tl && txt.includes(tl) ? esc(txt).replace(esc(tl), `<b>${esc(tl)}</b>`) : esc(txt));
     // a new objective: its period-voice hint for 8 s under the line, and any verbs it introduces to the help cards
     const key = `${o.mission ?? ''}|${o.text}`;
-    if (key !== this.hintKey) { this.hintKey = key; this.hintT = o.hint ? 8 : 0; this.set('.u-objective .hint', esc(o.hint ?? '')); for (const v of o.teach ?? []) this.teachCards.push({ verb: v }); }
+    if (key !== this.hintKey) { this.hintKey = key; this.objT = 7; this.hintT = 0; if (o.hint) this.teachCards.say(o.hint, 9); for (const v of o.teach ?? []) this.teachCards.push({ verb: v }); }
     this.q('.u-objective').classList.toggle('with-hint', this.hintT > 0);
     this.set('.u-objective .dist', o.target ? `${blocks(Math.hypot(o.target.x - x, o.target.z - z))}${o.target.label ? ` · ${esc(o.target.label)}` : ''}` : '');
+  }
+
+  /** How hard the police are looking, top right, in our own motif (no stars: the gameplay brief's witness-based police
+   *  has none, and we don't copy Rockstar's): a five-step dispatch meter driven by gameplay's tier, the tier in words
+   *  under it ("radio cars", "roadblocks"), red while they're on you, grey and slow while they search. */
+  private level(heat: HeatView) {
+    const seeing = heat.units.filter((u) => u.seeing).length;
+    const n = heat.phase === 'none' ? 0 : heat.tier ?? (heat.phase === 'spotted' ? 1 : Math.min(5, 2 + Math.max(0, seeing - 1) + (heat.units.length > 3 ? 1 : 0)));
+    const lost = heat.phase === 'lost' || heat.phase === 'searching' || heat.phase === 'cooling';
+    const word = heat.tierName ?? (heat.phase === 'spotted' ? 'spotted' : lost ? 'searching' : n ? 'pursuit' : '');
+    // the report going cold (gameplay coolingS): a small ring that empties beside the meter while they search
+    const cs = heat.coolingS ?? null;
+    if (cs !== null && cs > 0) { if (cs > this.coolMax) this.coolMax = cs; } else this.coolMax = 0;
+    const frac = cs && this.coolMax ? Math.max(0, Math.min(1, cs / this.coolMax)) : 0;
+    const k = `${n}|${lost}|${word}|${frac.toFixed(2)}`; if (k === this.starsKey) return; this.starsKey = k;
+    const el = this.q('.u-stars');
+    const ring = frac > 0 ? `<svg class="cool" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/></svg>` : '';
+    el.innerHTML = n ? `${ring}<span class="mtr">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="height:${40 + i * 15}%"></i>`).join('')}</span><span class="wd">${esc(word)}</span>` : '';
+    el.classList.toggle('lost', lost);
   }
 
   private turnCallout(x: number, z: number, inVehicle: boolean) {
@@ -317,7 +362,7 @@ export class GameHud {
 
   radio(line: string, seconds = 6) {
     if (this.mode('hudRadio') === 'off') return;
-    this.set('.u-radio .line', `“${esc(line)}”`); this.show('.u-radio', true); this.radioT = seconds;
+    this.set('.u-radio .line', `<b class="who">Dispatch:</b> ${esc(line)}`); this.show('.u-radio', true); this.radioT = seconds;
   }
 
   note(label: string, html: string, seconds = 4) {
@@ -334,8 +379,9 @@ export class GameHud {
     const mode = uiSettings.get('subtitleMode');
     if (!uiSettings.get('subtitles') || mode === 'off' || (mode === 'scene' && channel === 'ambient')) return;
     const lead = this.host.party().find((l) => l.short === speaker || l.name === speaker || l.id === speaker);
-    const col = uiSettings.get('subtitleSpeakerColours') && lead ? ` style="color:${lead.colour}"` : '';
-    const who = uiSettings.get('subtitleSpeakerNames') && speaker ? `<span class="who"${col}>${esc(lead?.short ?? speaker)}</span>` : '';
+    const name = lead?.short ?? speaker;
+    const col = uiSettings.get('subtitleSpeakerColours') ? ` style="color:${speakerColour(lead?.id ?? name)}"` : '';
+    const who = uiSettings.get('subtitleSpeakerNames') && speaker ? `<span class="who"${col}>${esc(name)}:</span> ` : '';
     this.sub.className = `t74-sub u-sub${channel === 'ambient' ? ' ambient' : ''}`;
     this.sub.innerHTML = `${who}${esc(text)}${channel === 'ambient' ? '' : ''}`;
     this.sub.style.opacity = '1'; this.subT = seconds;

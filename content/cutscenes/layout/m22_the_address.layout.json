@@ -3,11 +3,108 @@
  "format": "t74-cutscene-layout",
  "version": 1,
  "_about": "Layout layer for content/cutscenes/m22_the_address.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.",
+ "film": {
+  "grade": "tungsten",
+  "exposureEV": -0.5,
+  "vignette": 1.3
+ },
  "interior": "interior.corwin_lobby",
  "anchor": {
   "x": -282,
   "z": -679.5
  },
+ "props": [
+  {
+   "kind": "prop:hollis_radio",
+   "at": {
+    "x": -283.05,
+    "y": 1.87,
+    "z": -678.9
+   },
+   "heading": 1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -280.7,
+    "y": 0.82,
+    "z": -679.9
+   },
+   "heading": -1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -279.8,
+    "y": 0.82,
+    "z": -679.9
+   },
+   "heading": -1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -278.9,
+    "y": 0.82,
+    "z": -679.9
+   },
+   "heading": -1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -280.7,
+    "y": 0.82,
+    "z": -681
+   },
+   "heading": -1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -279.8,
+    "y": 0.82,
+    "z": -681
+   },
+   "heading": -1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -278.9,
+    "y": 0.82,
+    "z": -681
+   },
+   "heading": -1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -280.7,
+    "y": 0.82,
+    "z": -682.1
+   },
+   "heading": -1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -279.8,
+    "y": 0.82,
+    "z": -682.1
+   },
+   "heading": -1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -278.9,
+    "y": 0.82,
+    "z": -682.1
+   },
+   "heading": -1.57
+  }
+ ],
  "cast": {
   "odessa": {
    "cast": "char.odessa_pruitt",
@@ -47,33 +144,33 @@
      {
       "t": 1.2,
       "pos": [
-       -278.6,
-       2.57,
-       -683.2
+       -278.75,
+       2.87,
+       -683.1
       ],
       "look": [
-       -283.2,
-       1.82,
-       -678.8
+       -283,
+       1.87,
+       -679
       ],
       "lensMm": 24,
-      "focusM": 5,
+      "focusM": 5.8,
       "fStop": 4
      },
      {
       "t": 6,
       "pos": [
-       -278.9,
-       2.52,
+       -278.95,
+       2.82,
        -682.9
       ],
       "look": [
-       -283.2,
-       1.82,
-       -678.8
+       -283,
+       1.87,
+       -679
       ],
       "lensMm": 24,
-      "focusM": 5,
+      "focusM": 5.6,
       "fStop": 4,
       "ease": "linear"
      }
@@ -102,7 +199,7 @@
        "t": 0,
        "at": [
         -283.05,
-        1.94,
+        1.97,
         -678.9
        ],
        "blend": 0
@@ -132,7 +229,7 @@
        "t": 0,
        "at": [
         -283.05,
-        1.94,
+        1.97,
         -678.9
        ],
        "blend": 0
@@ -186,33 +283,33 @@
      {
       "t": 0,
       "pos": [
-       -282.5,
-       2.02,
-       -679.1
+       -282.75,
+       2.09,
+       -679.75
       ],
       "look": [
        -283.05,
-       1.94,
+       1.95,
        -678.9
       ],
-      "lensMm": 100,
-      "focusM": 0.6,
+      "lensMm": 75,
+      "focusM": 0.91,
       "fStop": 2.8
      },
      {
       "t": 7.4,
       "pos": [
-       -282.57,
-       2.01,
-       -679.07
+       -282.78,
+       2.09,
+       -679.67
       ],
       "look": [
        -283.05,
-       1.94,
+       1.95,
        -678.9
       ],
-      "lensMm": 100,
-      "focusM": 0.52,
+      "lensMm": 75,
+      "focusM": 0.91,
       "fStop": 2.8,
       "ease": "linear"
      }
@@ -241,7 +338,7 @@
        "t": 0,
        "at": [
         -283.05,
-        1.94,
+        1.97,
         -678.9
        ],
        "blend": 0
@@ -271,7 +368,7 @@
        "t": 0,
        "at": [
         -283.05,
-        1.94,
+        1.97,
         -678.9
        ],
        "blend": 0
@@ -380,7 +477,7 @@
        "t": 0,
        "at": [
         -283.05,
-        1.94,
+        1.97,
         -678.9
        ],
        "blend": 0
@@ -418,7 +515,7 @@
        "t": 0,
        "at": [
         -283.05,
-        1.94,
+        1.97,
         -678.9
        ],
        "blend": 0
@@ -472,33 +569,33 @@
      {
       "t": 0,
       "pos": [
-       -282.17,
-       1.98,
-       -682.47
+       -282.3,
+       2.02,
+       -681.75
       ],
       "look": [
-       -281.07,
-       1.96,
-       -680.74
+       -280.7,
+       1.87,
+       -681
       ],
-      "lensMm": 40,
-      "focusM": 2.08,
+      "lensMm": 45,
+      "focusM": 1.77,
       "fStop": 2.8
      },
      {
       "t": 5.2,
       "pos": [
-       -282.17,
-       1.98,
-       -682.47
+       -282.3,
+       2.02,
+       -681.71
       ],
       "look": [
-       -281.07,
-       1.96,
-       -680.74
+       -280.7,
+       1.87,
+       -681
       ],
-      "lensMm": 40,
-      "focusM": 2.08,
+      "lensMm": 45,
+      "focusM": 1.77,
       "fStop": 2.8,
       "ease": "linear"
      }
@@ -527,7 +624,7 @@
        "t": 0,
        "at": [
         -283.05,
-        1.94,
+        1.97,
         -678.9
        ],
        "blend": 0
@@ -557,13 +654,20 @@
        "t": 0,
        "at": [
         -283.05,
-        1.94,
+        1.97,
         -678.9
        ],
        "blend": 0
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "newspaper",
+       "attach": "hand_l"
+      }
+     ]
     },
     "manny": {
      "keys": [
@@ -680,7 +784,7 @@
        "t": 0,
        "at": [
         -283.05,
-        1.94,
+        1.97,
         -678.9
        ],
        "blend": 0
@@ -710,7 +814,7 @@
        "t": 0,
        "at": [
         -283.05,
-        1.94,
+        1.97,
         -678.9
        ],
        "blend": 0
@@ -745,6 +849,13 @@
       }
      ],
      "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "phone_handset",
+       "attach": "hand_r"
+      }
+     ],
      "ik": [
       {
        "t": 0.3,

@@ -26,7 +26,7 @@ export interface CharacterLike {
 }
 export interface CharacterFactoryLike { spawn(scene: THREE.Object3D, desc: { seed: number; hero?: string }): CharacterLike }
 
-interface Live { ch: CharacterLike; cast: string; full: string; upper: string }
+interface Live { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; floorY?: number }
 type Pose = { x: number; y?: number; z: number; heading: number };
 
 export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[] } {
@@ -40,6 +40,10 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
   // turns smoothly toward its locomotion heading; a cutscene snaps it (a cut must not show a turn), so set both.
   const place = (a: Live, p: Pose) => {
     a.ch.object.position.set(p.x, p.y ?? opts.ground?.(p.x, p.z) ?? a.ch.object.position.y, p.z);
+    // a mark with its own floor (an upper storey, the office platform): the feet plant on that plane. The engine's ground
+    // sampler rays down from street height + 2.5 m, so above that it found the street and foot IK dropped the pelvis its
+    // full 0.35 m (Nick and Delphine at the Varelas office, Hollis on the 11th floor)
+    if (p.y !== undefined && a.floorY !== p.y) { a.floorY = p.y; const fy = p.y; (a.ch as unknown as { setGround?(fn: (x: number, z: number) => { y: number; surface?: string } | null): void }).setGround?.(() => ({ y: fy, surface: 'wood' })); }
     const yaw = p.heading + Math.PI;
     (a.ch as unknown as { yaw: number }).yaw = yaw; a.ch.object.rotation.set(0, yaw, 0);
     a.ch.setLocomotion?.({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' });
@@ -69,6 +73,13 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
       if (la) { const h = f.root.heading, dx = la[0] - f.root.x, dz = la[2] - f.root.z, L = Math.hypot(dx, dz); if (L > 0.05 && (-Math.sin(h) * dx - Math.cos(h) * dz) / L < Math.cos((110 * Math.PI) / 180)) la = null; }
       a.ch.lookAt(la ? v.set(la[0], la[1], la[2]) : null);
       for (const side of ['l', 'r'] as const) { const k = f.ik[`hand_${side}`]; a.ch.setHandTarget(side, k ? new THREE.Vector3(...k.at) : null, k?.weight ?? 0); }
+      // hand props (characters b68bdb1b attachProp): re-attach only when the set changes; attach '' / null = the prop's usual bone
+      const pk = JSON.stringify(f.props);
+      if (pk !== a.props) {
+        a.props = pk;
+        const ap = (a.ch as unknown as { attachProp?: (id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]) => unknown }).attachProp;
+        if (ap) { ap.call(a.ch, null); for (const q of f.props) { try { ap.call(a.ch, q.prop, q.attach || undefined, q.offset, q.rot); } catch { /* unknown prop id */ } } }
+      }
     },
     handOff(id, after, pose) {
       const a = live.get(id); if (!a) return;
@@ -78,7 +89,13 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
       a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id);
     },
     despawn(id) { const a = live.get(id); if (!a) return; a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id); },
-    joint(id) { const a = live.get(id); if (!a) return null; const p = a.ch.object.position; return [p.x, p.y + 1.62, p.z]; },
+    // the real bone when the body has it (cast-sheet builds aren't all 1.8 m, and seated heads sit lower), else a standing eye
+    joint(id, name = 'Head') {
+      const a = live.get(id); if (!a) return null;
+      const jw = (a.ch as unknown as { jointWorld?: (n: string, o?: THREE.Vector3) => THREE.Vector3 }).jointWorld;
+      if (jw) { try { const q = jw.call(a.ch, name, v); if (Number.isFinite(q.y)) return [q.x, q.y, q.z]; } catch { /* no such bone */ } }
+      const p = a.ch.object.position; return [p.x, p.y + 1.62, p.z];
+    },
     update(dt) { for (const a of live.values()) a.ch.update(dt); },
     /** Debug (capture rig): where each cast body is and whether it has anything to draw. */
     list() { return [...live.entries()].map(([id, a]) => { let meshes = 0; a.ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; }); const p = a.ch.object.position; const ch = a.ch as unknown as { yaw?: number }; return { id, cast: a.cast, at: [p.x, p.y, p.z].map((v) => +v.toFixed(2)), rotY: +a.ch.object.rotation.y.toFixed(2), yaw: ch.yaw !== undefined ? +ch.yaw.toFixed(2) : null, visible: a.ch.object.visible, inScene: !!a.ch.object.parent, meshes, full: a.full }; }); },

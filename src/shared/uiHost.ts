@@ -53,6 +53,9 @@ export interface HeatView {
   units: { x: number; z: number; kind: 'foot' | 'car' | 'horse'; seeing: boolean }[];
   searchArea?: { x: number; z: number; r: number; age: number };
   description?: string; // the overheard description
+  /** gameplay searchView (fb6acc88): how hard they're looking, 0-5, in words ('radio cars', 'roadblocks', 'the precinct surge'),
+   *  and seconds until the report goes cold if he stays as he is (null while chased). */
+  tier?: number; tierName?: string; coolingS?: number | null;
 }
 
 /** hint: narrative's period-voice hint ("Seventh runs downtown."), shown under the objective for 8 s when it starts;
@@ -238,12 +241,17 @@ export interface UiHost {
   missionMarkers?(): { id: string; title: string; x: number; z: number; window?: [string, string]; lead?: string; blurb?: string }[];
   on<K extends keyof UiEvents>(k: K, cb: (e: UiEvents[K]) => void): () => void;
   camera?: CameraHost;
+  /** Guns lying on the ground (dropped, disarmed): gameplay's pickup items in world space with their short name (".22"). */
+  pickups?(): { id: string; x: number; y: number; z: number; label: string }[];
   /** gameplay `witness` (heading / calling / filed) resolved to positions: someone running to report you, and where to.
    *  Empty once each has filed or been dealt with. */
   witnesses?(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; y?: number; z: number } }[];
   /** The set of the cutscene playing now, each frame (engine 506672a1 accepted): ambient pedestrians inside the set's
    *  radius or the camera-to-subject corridor are hidden (not despawned) so strangers don't stand in a scene; null clears. */
   cutsceneSet?(set: { center: { x: number; z: number }; radius: number; corridor: [[number, number, number], [number, number, number]] } | null): void;
+  /** Set dressing for the cutscene playing now (engine 5ce60b10 accepted): placed at play, cleared at the end. */
+  cutsceneProps?(props: import('../cinematics/schema').CutsceneProp[]): void;
+  clearCutsceneProps?(): void;
   /** A cutscene's interior: build it (resolves when resident) and stream interiors around the cutscene camera until
    *  called with null. Scenes without one leave interiors streaming around the player. */
   cutsceneInterior?(id: string | null): Promise<void>;
@@ -279,6 +287,11 @@ export interface UiHost {
   project?(x: number, y: number, z: number): { x: number; y: number } | null;
   /** Touch controls (docs/briefs/TOUCH_CONTROLS.md). Absent: the touch layer runs on foot only (move, look, jump, use). */
   touch?: TouchHost;
+  /** gameplay g.nearestInteractable() (186dba71): the one thing the use key acts on now, with where it is (worldPos null
+   *  for things about the player himself: Get out, Put down). The context prompt reads this first on every device. */
+  /** gameplay g.useHold() (186dba71): the use key held toward the alt verb, 0..1 (0.45 s); the prompt fills its keycap. */
+  useHold?(): { progress: number; main: string; alt: string | null } | null;
+  interactable?(): { id: string; verb: string; label: string; kind: string; keyAction: 'use' | 'vehicle'; key?: string; alt: { verb: string; label: string } | null; worldPos: [number, number, number] | null } | null;
   /** Static map data. */
   readonly heroes: { name: string; x: number; z: number }[];
 }
@@ -295,7 +308,9 @@ export type TraversalKind = 'vault' | 'climb' | 'fence' | 'ladder' | 'drop' | 'g
 /** Verbs shown for each traversal (touch button label, HUD chip). */
 export const TRAVERSAL_VERB: Record<TraversalKind, string> = { vault: 'Vault', climb: 'Climb', fence: 'Over', ladder: 'Up', drop: 'Drop', gap: 'Jump' };
 /** alt: a second verb on the same button (gameplay's greet/antagonize: "Say hello" / alt "Mouth off"); touch = long-press, pad/keys = hold `use`. */
-export interface TouchContext { kind: string; label: string; alt?: { kind: string; label: string } }
+/** at: where the thing is (the car door, the gun, the person, the vendor's counter), so the prompt and its marker sit on
+ *  it in the world (UI ContextPrompt, playtest 2026-12-03). Without it the prompt sits bottom right. */
+export interface TouchContext { kind: string; label: string; alt?: { kind: string; label: string }; at?: { x: number; y: number; z: number } }
 export interface TouchHost {
   /** Which control state to show. Combat = a weapon drawn or under fire. */
   mode(): TouchMode;

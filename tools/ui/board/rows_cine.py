@@ -1,7 +1,7 @@
 # Cinematics board: cutscene frames from the real game (tools/ui/cineShots.ts -> shots/cine/<id>/<frame>_desktop.png), the
 # title and loading screens, combat feedback, the after-the-fact screens and the touch teaching layer (lab shots).
 # Rows: (shot path, group, title, note, vs GTA V / VI / RDR2 note).
-TITLE = 'Cinematics, M1 · M2 · M3'
+TITLE = 'Cinematics, M1–M3 and the key scenes M10–M32'
 INTRO = ('Cutscene camera language (docs/CINE_LANGUAGE.md, enforced by tools/ui/cineLint.ts), Design A chrome over the film '
          '(subtitles, cards, hold to skip), the real cast built from narrative\'s cast sheets, and the screens around it: title and '
          'loading, combat feedback, the custody and hospital cards, and the touch teaching layer. Cutscene frames are from the game '
@@ -51,6 +51,42 @@ ROWS = [
    '<b>GTA V</b> would cut this exchange in singles; <b>RDR2</b> holds the two-shot. We hold it.'),
   ('cine/m03_the_rules/07_s7', 'M3 · The rules', 'Insert: the hand',
    'An insert at 100 mm on Delroy\'s hand tapping out the streets (hand IK held for the shot). Still wrong: the opening track starts half on a wall.', ''),
+  # ---------------------------------------------------------------- the key scenes (narrative's shooting scripts)
+  ('cine/m10_five_am/01_s1', 'M10 · Five A.M.', 'W 28th St before dawn',
+   'The flower district at 4:50: the florist\'s truck at the kerb (a scene prop, the engine\'s static car), the low sun down the block, graded dawn at −0.3 EV.',
+   '<b>RDR2</b> opens chapters on a held wide in the light of the hour; <b>GTA VI</b>\'s trailers open on the street at golden hour. Ours does the same with 1974\'s flower market.'),
+  ('cine/m10_five_am/06_s6', 'M10 · Five A.M.', 'Anna Moretti',
+   'An 85 mm close on the florist; her face now reads (the camera rides onto the real head joint). Still wrong: the slashed-tire insert finds pavement (the insert was blocked on the truck\'s old mark), and the two singles before it catch the back of her head.', ''),
+  ('cine/m17_two_bankers/01_s1', 'M17 · Two Bankers', 'Nick\'s office, from the back corner',
+   'Re-blocked inside the real room (x −461.55…−466.41, z −618.9…−623.1, from the interior\'s own generator): Delphine at the desk, Nick at the glass over his cutting floor. The lens had been outside the building wall.',
+   '<b>GTA V</b>\'s office scenes (Devin Weston, the FIB floors) shoot from a corner to show the room before the faces; same grammar.'),
+  ('cine/m17_two_bankers/04_s4', 'M17 · Two Bankers', 'Over Delphine: Nick at the desk',
+   'An over-the-shoulder at 50 mm. Fixed this pass: on upper floors every actor had been sunk 0.35 m (the engine\'s ground ray started at street height, so foot IK dropped the pelvis); actors now plant on their mark\'s floor.', ''),
+  ('cine/m17_two_bankers/06_s6', 'M17 · Two Bankers', 'Level, across the desk',
+   'Nick sits: the desk between them in profile, for the first time level. Hand-placed lenses throughout; the solver\'s side angles don\'t fit a 4.9 m room.',
+   '<b>RDR2</b> holds a two-shot in profile across a table for a negotiation (the Braithwaite parlour); so do we.'),
+  ('cine/m21_page_nine/01_s1', 'M21 · Page Nine', 'Midnight at the desk cage',
+   'The Corwin lobby at midnight, one lamp: Bernard and Teddy at the desk window, the ledger open on the counter shelf. Fixed: the wide had been pulled into Bernard\'s head by the camera\'s collision ray hitting his capsule; the ray now skips the cast.', ''),
+  ('cine/m21_page_nine/02_s2', 'M21 · Page Nine', 'Insert: the ledger',
+   'The ledger is set dressing the cinematics build (ruled pages, dated entries, C.M. pencilled in the margin) and sits on the counter\'s real shelf. Inserts at 100 mm.',
+   '<b>RDR2</b> lives on inserts of paper (letters, ledgers, the journal); <b>GTA VI</b>\'s trailers cut to phone screens the same way. The document carries the beat.'),
+  ('cine/m21_page_nine/04_s4', 'M21 · Page Nine', 'Odessa',
+   'An 85 mm close, backlit by the lamp. Still wrong: her cast-sheet hair renders as a white cap at this distance (characters).', ''),
+  ('cine/m22_the_address/03_s3', 'M22 · The Address', 'The lobby around the radio',
+   'Bernard and Odessa on folding chairs (built by the cinematics; the engine\'s props are cars only), listening. Still wrong: the opening wide sits too close and dark, Bernard\'s medium (s4) cuts him at the frame edge.', ''),
+  ('cine/m22_the_address/05_s5', 'M22 · The Address', 'Manny with the phone over the glass',
+   'Manny behind the desk cage holds the handset out to Teddy: the call that starts the last act, framed through the bars.', ''),
+  ('cine/m30_lobby_chair/02_s2', 'M30 · The Lobby Chair', 'Odessa and Nick, Hollis\'s chair',
+   'Midday in the lobby: Nick in the good suit in the dead man\'s armchair, Odessa beside him. (Captured before the caption rebuild: the speaker still in the old small caps.)',
+   '<b>RDR2</b> lets two people sit in one frame and talk past each other; we hold the pair rather than cut singles.'),
+  ('cine/m31_the_vote/01_s1', 'M31 · The Vote', 'The closed beauty shop',
+   'Fluorescent grade, the chairs under dust sheets, Delphine at the front with the key. Still wrong: the key insert (s2) shows her open palm but not the key (the hand prop isn\'t rendering on this body yet).', ''),
+  ('cine/m32_prow/02_s2', 'M32 · The Prow', 'Madison Square from above',
+   'The finale returns to the opening\'s crane, at dusk.', '<b>GTA V</b> and <b>RDR2</b> both end where they began; the last scene rhymes with the first.'),
+  ('cine/m32_prow/05_s5', 'M32 · The Prow', '"Same corner"',
+   'Teddy on the corner where the game began, the echo of the opening line (narrative 2d009281). One of four endings plays next, by the ledger\'s fate.', ''),
+  ('cine/m32_prow__ledger_kept/06_s6c', 'M32 · The Prow', 'Ending: he kept it (s6c)',
+   'Captured by forcing the flag (cineShots --flag flag.ledger_kept=true). Still wrong: Teddy walks into a live cab and is knocked flat; the cutscene set clears pedestrians but not traffic (asked of the engine).', ''),
   # ---------------------------------------------------------------- title, loading
   ('ui/title_loading', 'Title & loading', 'Loading: Manhattan from the Hudson',
    'Every tall building in the city data projected as seen from the Jersey shore at dusk, far towers fading, windows lit at random, the skyline reflected in the river. The progress bar is a yellow cab on the riverfront.',
@@ -73,11 +109,5 @@ ROWS = [
   ('board/custody', 'After it goes wrong', 'Custody',
    'The ways out of the cell from gameplay: the desk sergeant (with his odds), a lawyer, bail from another lead, or a night in the tank. Each says its cost, the hours and whether you get your things back.', ''),
   ('board/receipt', 'After it goes wrong', 'A receipt', 'Every purchase prints a register tape at the right edge for four seconds, then tears off.', ''),
-  # ---------------------------------------------------------------- teaching (touch first)
-  ('board/onb_teach', 'Teaching (touch)', 'A help card',
-   'One card at a time, at the moment of need (gameplay\'s teach events, narrative\'s objective teach fields), held until the verb is done or 12 s, hushed under dialogue. Line 1 the instruction, line 2 narrative\'s aside.',
-   '<b>GTA V</b>\'s and <b>RDR2</b>\'s help boxes are neutral and brief; the voice stays in the world. Same rule here.'),
-  ('board/onb_ghost', 'Teaching (touch)', 'The first ten seconds', 'A ghost thumb where the stick lives and a ghost swipe on the look side; each goes when that side is touched.', ''),
-  ('board/onb_hint', 'Teaching (touch)', 'The objective\'s hint', 'Narrative\'s period hint under the objective for 8 s ("Seventh runs downtown").', ''),
-  ('board/onb_buttons', 'Teaching (touch)', 'Crouch and Photo in their contexts', 'Crouch in a stealth context (lit when crouched), Photo while a photo objective is live; the district card sits clear of every button.', ''),
+  # (teaching on touch: superseded by the HUD rebuild, docs/research/ui_audit/gta_audit_01..04.jpg)
 ]

@@ -18,6 +18,8 @@ import type { UiHost } from '../shared/uiHost';
 import { Timeline } from './Timeline';
 import type { Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
+import { ownProps, placeProps } from './setDressing';
+import { speakerColour } from '../ui/speakerColour';
 import { kindOf } from './grammar';
 import { subtitleCard } from './subtitles';
 import { settings } from '../settings/Settings';
@@ -75,12 +77,20 @@ export class CinematicPlayer {
   }
   private touchHold: () => boolean = () => false;
 
+  private setProps: THREE.Group | null = null;
+
   async play(id: string, opts: PlayOptions = {}) {
     const { scene, dialogue, choices, speaker } = await loadCutscene(id);
     this.choicesOf = choices; this.held.clear(); this.waiting = false;
     this.scene = scene; this.opts = opts;
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
+    const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
+    if (props?.length) {
+      const { mine, engine } = ownProps(props);
+      if (engine.length) this.host.cutsceneProps?.(engine);
+      if (mine.length && this.host.scene) { this.setProps = placeProps(mine); this.host.scene.add(this.setProps); }
+    }
     this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n));
     this.tl = this.rebuild();
     this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '';
@@ -217,10 +227,18 @@ export class CinematicPlayer {
     const ray = this.host.cameraRay;
     const dx = cam.position.x - look[0], dy = cam.position.y - look[1], dz = cam.position.z - look[2], L = Math.hypot(dx, dy, dz);
     if (L < 0.5) return;
-    const d: V3 = [dx / L, dy / L, dz / L], o: V3 = [look[0] + d[0] * 0.35, look[1] + d[1] * 0.35, look[2] + d[2] * 0.35];
+    const d: V3 = [dx / L, dy / L, dz / L];
     let keep = L;
-    const hit = ray ? ray(o, d, L - 0.35) : null;
-    if (hit !== null) keep = Math.max(0.6, 0.35 + hit - 0.25);
+    // the physics ray also meets the cast's own capsules: a hit on one of them is skipped (the cast pass below decides
+    // about bodies), and the ray goes on past it, so only walls and set pieces pull the lens in
+    let from = 0.35;
+    for (let k = 0; ray && k < 4 && from < L; k++) {
+      const hit = ray([look[0] + d[0] * from, look[1] + d[1] * from, look[2] + d[2] * from], d, L - from); if (hit === null) break;
+      const at = from + hit, hx = look[0] + d[0] * at, hy = look[1] + d[1] * at, hz = look[2] + d[2] * at;
+      const body = (this.tl?.actorIds ?? []).some((id) => { const a = this.tl!.actor(id, this.t); return !!a && Math.hypot(hx - a.x, hz - a.z) < 0.45 && hy > (a.y ?? hy - 1) - 0.1 && hy < (a.y ?? hy - 1) + 2.0; });
+      if (!body) { keep = Math.max(0.6, at - 0.25); break; }
+      from = at + 0.6;
+    }
     // the cast: a body standing between the lens and the subject (or the lens inside one) is cheated out of the way the
     // same way, the lens moving up the line to just in front of them (people are 0.28 m cylinders from feet to crown)
     const ots = kindOf(this.tl?.shots[this.tl.shotIndexAt(this.t)]?.type) === 'ots';
@@ -229,7 +247,7 @@ export class CinematicPlayer {
       const ax = a.x - look[0], az = a.z - look[2];
       const along = ax * d[0] + az * d[2], flat = Math.hypot(d[0], d[2]) || 1;
       const s = along / (flat * flat); // distance along the ray to the point nearest the body's axis (horizontal)
-      if (s < 0.5 || s > keep + 0.3) continue; // the subject themselves, or behind the lens
+      if (s < 0.9 || s > keep + 0.3) continue; // the subject, or someone at their side (part of the shot), or behind the lens
       const px = look[0] + d[0] * s, pz = look[2] + d[2] * s, py = look[1] + d[1] * s, base = a.y ?? py - 1.5;
       if (Math.hypot(px - a.x, pz - a.z) > 0.3 || py < base || py > base + 1.95) continue;
       const lensInside = s > keep - 0.35;
@@ -242,10 +260,31 @@ export class CinematicPlayer {
     cam.position.set(look[0] + d[0] * keep, look[1] + d[1] * keep, look[2] + d[2] * keep);
   }
 
+  /**
+   * Closer shots are blocked at a nominal eye line; bodies differ (cast-sheet heights, seated heads, a talking clip's dropped
+   * chin). For close / MCU / choice / OTS, the camera and its look point ride vertically onto the real head of the actor
+   * nearest the look point (the subject), so the eyes land where the grammar put them. At most 0.6 m either way.
+   */
+  private aimAtHead(pose: { pos: V3; look: V3 }, kind: string | null) {
+    if (!kind || !['close', 'mcu', 'choice', 'ots'].includes(kind)) return;
+    const A = this.host.actors; if (!A?.joint || !this.tl) return;
+    let best: [number, number, number] | null = null, bd = 0.7;
+    for (const id of this.tl.actorIds) {
+      const h = A.joint(id, 'Head'); if (!h) continue;
+      const d = Math.hypot(h[0] - pose.look[0], h[2] - pose.look[2]);
+      if (d < bd) { bd = d; best = h; }
+    }
+    if (!best) return;
+    const delta = best[1] + 0.02 - (pose.look[1] + 0.06); // the grammar aims 6 cm under the eyes; the head joint sits ~2 cm under them
+    if (Math.abs(delta) < 0.02 || Math.abs(delta) > 0.6) return;
+    pose.pos = [pose.pos[0], pose.pos[1] + delta, pose.pos[2]]; pose.look = [pose.look[0], pose.look[1] + delta, pose.look[2]];
+  }
+
   /** Pose the camera, actors and film layer for the current time. */
   private apply(dt: number) {
     const tl = this.tl!, si = tl.shotIndexAt(this.t), shot = tl.shots[si];
     const pose = tl.camera(this.t, this.gameplayPose()); this.pose = pose;
+    this.aimAtHead(pose, kindOf(shot.type));
     const cam = this.cam;
     if (cam) {
       cam.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
@@ -312,8 +351,9 @@ export class CinematicPlayer {
       const sub = this.fx.querySelector('.cine-sub') as HTMLElement;
       const on = settings.get('subtitles') && settings.get('subtitleMode') !== 'off';
       if (line && on) {
-        const leadCol = this.host.party().find((l) => l.short.toLowerCase() === line.speaker.toLowerCase())?.colour;
-        const who = settings.get('subtitleSpeakerNames') && line.speaker ? `<span class="who"${settings.get('subtitleSpeakerColours') && leadCol ? ` style="color:${leadCol}"` : ''}>${esc(line.speaker)}</span>` : '';
+        // the speaker's own colour (src/ui/speakerColour.ts), "Name:" before the line, as in play
+        const col = speakerColour(line.speakerId ?? line.speaker);
+        const who = settings.get('subtitleSpeakerNames') && line.speaker ? `<span class="who"${settings.get('subtitleSpeakerColours') ? ` style="color:${col}"` : ''}>${esc(line.speaker)}:</span> ` : '';
         // narrative's pre-broken lines (cutscene.subtitles, ≤42 chars, natural breaks) win over the browser's wrapping
         sub.innerHTML = `${who}${card ? card.lines.map(esc).join('<br>') : esc(line.text)}`; sub.dataset.bg = settings.get('subtitleBackground'); sub.style.opacity = '1';
       } else sub.style.opacity = '0';
@@ -352,6 +392,8 @@ export class CinematicPlayer {
     if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
     this.host.cutsceneSet?.(null);
     this.host.post?.reset?.();
+    this.host.clearCutsceneProps?.();
+    if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; }
     this.host.scene?.remove(this.actors);
     this.handOffCast(tl);
     this.host.playerVisible?.(true);

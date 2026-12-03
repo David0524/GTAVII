@@ -11,16 +11,16 @@
 
 .tc-btn { position: absolute; transform: translate(50%, 50%) scale(var(--s, 1)); display: grid; place-items: center;
   opacity: var(--tc-alpha, .85); transition: opacity var(--tc-ease), transform var(--tc-ease), right var(--tc-ease), bottom var(--tc-ease), left var(--tc-ease);
-  color: #f4f1ea; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; font-weight: 700; }
+  color: #f4f1ea; text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 600; } /* plain labels, no tracked caps */
 .tc.lefty .tc-btn { transform: translate(-50%, 50%) scale(var(--s, 1)); }
 .tc-btn.tc-small { transform: translate(50%, -50%) scale(var(--s, 1)); }
 .tc.lefty .tc-btn.tc-small { transform: translate(50%, -50%) scale(var(--s, 1)); }
 .tc.editing .tc-mark { display: none; }
 .tc-btn.off { opacity: 0; pointer-events: none; transform: translate(50%, 50%) scale(calc(var(--s, 1) * .85)); }
 .tc-round, .tc-small { border-radius: 50%; background: #0e0e0e8c; box-shadow: inset 0 0 0 1.5px #ffffff8c; }
-.tc-small { border-radius: 10px; font-size: 11px; letter-spacing: .06em; }
+.tc-small { border-radius: 10px; font-size: 11px; letter-spacing: 0; }
 .tc-btn b { font-weight: inherit; text-align: center; line-height: 1.1; padding: 0 6px; pointer-events: none; }
-.tc-id-fire { box-shadow: inset 0 0 0 2px #fff; font-size: 13px; }
+.tc-id-fire { box-shadow: inset 0 0 0 1.5px #ffffffb3; font-size: 12px; } /* one ring weight for every button */
 .tc-id-ctx { font-size: 12px; letter-spacing: .02em; text-transform: none; font-weight: 600; }
 .tc-btn.on { background: var(--taxi); color: #111; box-shadow: none; }
 
@@ -88,3 +88,6 @@ body.touch .t74-clock { right: calc(70px + var(--safe-r)); }
 .tc-btn.hold-exit::before { content: 'Hold'; position: absolute; bottom: 14%; left: 0; right: 0; text-align: center; pointer-events: none; font: 700 8px/1 var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: rgba(242,237,227,.62); }
 .tc-btn.hold-exit.holding::after { animation-duration: .4s; }
 .tc-btn.lit { background: rgba(232,163,23,.28); box-shadow: inset 0 0 0 1.5px var(--taxi); }
+/* the lock-on candidate: one small white chevron over the head (the HUD's marker language), not a ring per person */
+.tc-mark.cand { box-shadow: none; border-radius: 0; width: 12px; height: 10px; left: -6px; top: -26px; background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 0 1px #000); }
+.tc-btn small.alt, .tc-btn.jam b small, .tc-btn.hold-exit::before { letter-spacing: 0 !important; text-transform: none !important; font-family: var(--f-ui) !important; font-size: 9.5px !important; }

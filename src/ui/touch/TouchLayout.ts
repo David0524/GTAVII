@@ -335,16 +335,20 @@ export class TouchLayout {
     this.cost.frame += (performance.now() - t0 - this.cost.frame) * 0.1;
   }
 
-  /** Combat: a thin ring on every lockable in view; brackets on the locked one. */
+  /** Combat: GTA marks the target, not the crowd. Brackets on the locked one; otherwise one small chevron over the
+   *  best candidate (the lockable nearest the screen centre), so a tap knows who it will take. Nothing on the rest. */
   private drawMarks() {
     const t = this.host.touch; let n = 0;
     if (this.mode === 'combat' && t?.lockables && t.project) {
       const locked = t.locked?.() ?? null;
+      let best: { x: number; y: number; id: string } | null = null, bd = Infinity, lp: { x: number; y: number } | null = null;
       for (const l of t.lockables()) {
-        if (n >= this.marks.length) break;
         const p = t.project(l.x, l.y, l.z); if (!p) continue;
-        const m = this.marks[n++]; m.style.transform = `translate(${p.x}px, ${p.y}px)`; m.classList.add('on'); m.classList.toggle('locked', l.id === locked);
+        if (l.id === locked) { lp = p; continue; }
+        const d = Math.hypot(p.x - innerWidth / 2, p.y - innerHeight / 2); if (d < bd) { bd = d; best = { x: p.x, y: p.y, id: l.id }; }
       }
+      const show = (p: { x: number; y: number }, isLocked: boolean) => { const m = this.marks[n++]; m.style.transform = `translate(${p.x}px, ${p.y}px)`; m.classList.add('on'); m.classList.toggle('locked', isLocked); m.classList.toggle('cand', !isLocked); };
+      if (lp) show(lp, true); else if (best) show(best, false);
     }
     for (let i = n; i < this.marks.length; i++) this.marks[i].classList.remove('on');
   }
