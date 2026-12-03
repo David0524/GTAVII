@@ -42,23 +42,23 @@
     {
       "id": "brand.met_lifeline",
       "real": "Metropolitan Life (MetLife)",
-      "name": "Metropolitan Lifeline",
+      "name": "Megapolitan Life",
       "category": "insurer / building",
-      "similarity": 0.8,
-      "joke": "'Throw yourself a Lifeline. Premiums due Tuesday.'",
+      "similarity": 0.75,
+      "joke": "'Megapolitan Life: a big policy for a big city. Premiums due Tuesday.'",
       "art": "Carved classical caps over the Madison Ave entrance; the clock faces plain.",
-      "status": "in use",
+      "status": "revised (was Metropolitan Lifeline: the real name verbatim plus a suffix; brand pass 3 Dec)",
       "ids": []
     },
     {
       "id": "brand.ny_lifelong",
       "real": "New York Life",
-      "name": "New York Lifelong",
+      "name": "New Yawk Life",
       "category": "insurer / building",
-      "similarity": 0.8,
-      "joke": "'Coverage for the rest of your life, however long the policy says that is.'",
+      "similarity": 0.75,
+      "joke": "'New Yawk Life: we'll tawk you into it. Coverage for life, however long the policy says that is.'",
       "art": "Bronze caps on grey limestone; the gold pyramid roof unchanged (architecture).",
-      "status": "in use",
+      "status": "revised (was New York Lifelong: the real name verbatim plus a suffix; brand pass 3 Dec)",
       "ids": []
     },
     {
@@ -294,12 +294,12 @@
     {
       "id": "brand.shafter",
       "real": "Schaefer beer",
-      "name": "Shafter Beer",
+      "name": "Shuffler Beer",
       "category": "beer",
-      "similarity": 0.8,
-      "joke": "'The one beer to have when you're having more than one. Then another.'",
+      "similarity": 0.75,
+      "joke": "'The one beer to have when you're shuffling home after more than one.'",
       "art": "Gold and red label; a stein instead of the real seal.",
-      "status": "available",
+      "status": "available, revised (was Shafter: a sound-alike; brand pass 3 Dec)",
       "ids": [],
       "livery": "Have another. Then another."
     },
@@ -350,12 +350,12 @@
     {
       "id": "brand.ny_tomes",
       "real": "The New York Times",
-      "name": "The New York Tomes",
+      "name": "The Manhattan Tomes",
       "category": "newspaper",
-      "similarity": 0.8,
+      "similarity": 0.7,
       "joke": "'All the news that's fit to lift.' (it's heavy)",
       "art": "Blackletter masthead feel, a fresh face.",
-      "status": "available",
+      "status": "available, revised (was New York Tomes: a one-letter swap; brand pass 3 Dec)",
       "ids": []
     },
     {
