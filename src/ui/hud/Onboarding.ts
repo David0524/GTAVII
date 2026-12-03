@@ -172,3 +172,26 @@ export class WitnessMarks {
     el.style.transform = `translate(${cx + dx * k}px, ${cy + dy * k}px)`; el.classList.add('off');
   }
 }
+
+/**
+ * A dropped or disarmed gun on the ground (oversight, from gameplay's visual smoke): a small dark shape in the road is easy
+ * to miss on a phone. Within 8 m of the player a thin cream diamond sits over it, fading with distance; inside 3 m the gun's
+ * name shows in caps under it. The context button carries the verb ("Pick up .22"); this only says where.
+ */
+export class PickupMarks {
+  readonly el = document.createElement('div');
+  private marks = new Map<string, HTMLElement>();
+  constructor(private host: UiHost) { this.el.className = 'u-pickups'; }
+  update() {
+    const list = this.host.pickups?.() ?? [], me = this.host.player(), seen = new Set<string>();
+    for (const g of list) {
+      const d = Math.hypot(g.x - me.x, g.z - me.z); if (d > 8 || me.inVehicle) continue;
+      const p = this.host.project?.(g.x, g.y + 0.35, g.z); if (!p) continue;
+      seen.add(g.id);
+      let m = this.marks.get(g.id);
+      if (!m) { m = document.createElement('div'); m.className = 'pk'; m.innerHTML = `<i></i><span>${esc(g.label)}</span>`; this.el.appendChild(m); this.marks.set(g.id, m); }
+      m.style.transform = `translate(${p.x}px, ${p.y}px)`; m.style.opacity = (1 - Math.max(0, d - 3) / 5).toFixed(2); m.classList.toggle('near', d < 3);
+    }
+    for (const [id, m] of this.marks) if (!seen.has(id)) { m.remove(); this.marks.delete(id); }
+  }
+}

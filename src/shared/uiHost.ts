@@ -238,6 +238,8 @@ export interface UiHost {
   missionMarkers?(): { id: string; title: string; x: number; z: number; window?: [string, string]; lead?: string; blurb?: string }[];
   on<K extends keyof UiEvents>(k: K, cb: (e: UiEvents[K]) => void): () => void;
   camera?: CameraHost;
+  /** Guns lying on the ground (dropped, disarmed): gameplay's pickup items in world space with their short name (".22"). */
+  pickups?(): { id: string; x: number; y: number; z: number; label: string }[];
   /** gameplay `witness` (heading / calling / filed) resolved to positions: someone running to report you, and where to.
    *  Empty once each has filed or been dealt with. */
   witnesses?(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; y?: number; z: number } }[];

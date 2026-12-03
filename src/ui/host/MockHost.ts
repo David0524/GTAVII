@@ -465,6 +465,9 @@ export class MockHost implements UiHost {
   /** Lab only: witnesses in screen px (project() passes through). */
   witnessList: ReturnType<NonNullable<import('../../shared/uiHost').UiHost['witnesses']>> = [];
   witnesses = () => this.witnessList;
+  /** Lab only: guns on the ground in screen px (project() passes through; the player is at the lab origin). */
+  pickupList: { id: string; x: number; y: number; z: number; label: string }[] = [];
+  pickups = () => this.pickupList;
 
   // ---------------------------------------------------------------- traversal hint (MOVEMENT.md), scripted
   /** Lab only: the edge sits at a fixed screen point and project() passes it through. */

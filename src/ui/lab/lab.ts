@@ -96,6 +96,7 @@ async function main() {
   const teach = q.get('teach'); if (teach) setTimeout(() => host.emit('teach', { verb: teach }), 400);
   if (q.get('hint') === '1') host.obj = { text: 'Take the fare to Penn Station', target: { x: 18, z: -240, label: '7 Av & W 33 St' }, mission: 'The Rules', hint: 'Seventh runs downtown. Cut over on 23rd, it\'s two-way.' };
   if (q.get('witness') === '1') host.witnessList = [{ id: 'ped.w1', x: innerWidth * 0.58, y: innerHeight * 0.5, z: 0, state: q.get('calling') ? 'calling' : 'heading', to: { kind: 'callbox', x: innerWidth * 0.78, y: innerHeight * 0.44, z: 0 } }];
+  if (q.get('pickup') === '1') { const me = host.pos; host.pickupList = [{ id: 'g1', x: me.x + 2, y: 0, z: me.z + 1, label: '.22' }]; host.project = ((x: number, _y: number, z: number) => ({ x: innerWidth * 0.5 + (x - me.x) * 60, y: innerHeight * 0.62 + (z - me.z) * 20 })) as never; }
   if (q.get('photo') === '1') host.photoObjective = true;
   if (q.get('stealth') === '1') host.stealthCtx = true;
   const mEnd = q.get('mission');

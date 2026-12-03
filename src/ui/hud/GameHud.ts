@@ -16,7 +16,7 @@ import { MiniMap } from '../map/MiniMap';
 import { CATEGORIES, type RevealVia } from '../map/places';
 import { icon, type IconName } from '../icons';
 import { MissionCard } from './MissionCard';
-import { TeachCards, GhostThumbs, WitnessMarks } from './Onboarding';
+import { TeachCards, GhostThumbs, WitnessMarks, PickupMarks } from './Onboarding';
 import { CombatFeedback } from './CombatFeedback';
 import { uiSettings, type Mode3, type UiSettingsData } from '../settings/uiSettings';
 import { radioLine } from './radio';
@@ -64,6 +64,7 @@ export class GameHud {
   private teachCards!: TeachCards;
   private ghost!: GhostThumbs;
   private witness!: WitnessMarks;
+  private pickupMarks!: PickupMarks;
   private hintKey = ''; private hintT = 0;
   private discoverHints = new Map<string, { notify?: 'silent' | 'toast'; mission?: string }>();
   private addQ: { name: string; cat: string; why?: string; how: string; mission?: string }[] = [];
@@ -102,8 +103,8 @@ export class GameHud {
     this.el.appendChild(this.minimap.el);
     this.combat = new CombatFeedback(host); this.el.appendChild(this.combat.el);
     // teaching on touch (gameplay onboarding audit): help cards, the first-10-s ghost thumbs, the witness marks
-    this.teachCards = new TeachCards(host); this.ghost = new GhostThumbs(host); this.witness = new WitnessMarks(host);
-    this.el.append(this.teachCards.el, this.ghost.el, this.witness.el);
+    this.teachCards = new TeachCards(host); this.ghost = new GhostThumbs(host); this.witness = new WitnessMarks(host); this.pickupMarks = new PickupMarks(host);
+    this.el.append(this.teachCards.el, this.ghost.el, this.witness.el, this.pickupMarks.el);
     this.notes = this.q('.u-notes'); this.sub = this.q('.u-sub');
     document.body.appendChild(this.el);
 
@@ -168,7 +169,7 @@ export class GameHud {
     this.trav(dt);
     this.mcard.update(dt);
     this.combat.update(dt);
-    this.teachCards.update(dt); this.ghost.update(dt, true); this.witness.update(); this.hintT = Math.max(0, this.hintT - dt);
+    this.teachCards.update(dt); this.ghost.update(dt, true); this.witness.update(); this.pickupMarks.update(); this.hintT = Math.max(0, this.hintT - dt);
     this.flushAdded(dt);
     this.t += dt;
     for (const [k, v] of this.shown) this.shown.set(k, v - dt);
