@@ -166,7 +166,7 @@
     {
       "context": "greet_known",
       "emotion": "easy",
-      "text": "Evening, neighbour. Elevator's out again. Course it is."
+      "text": "Evening, neighbor. Elevator's out again. Course it is."
     },
     {
       "context": "greet_known",
@@ -235,7 +235,7 @@
     {
       "context": "forgiven",
       "emotion": "softening",
-      "text": "We're neighbours. Neighbours forgive. Mostly.",
+      "text": "We're neighbors. Neighbors forgive. Mostly.",
       "grudge": 0,
       "recall": "insulted"
     },
