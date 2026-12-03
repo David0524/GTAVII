@@ -17,7 +17,7 @@ import book from '../data/pocketbook.json';
 type When = { missionOpen?: string; missionDone?: string; sideFound?: string; placeFound?: string; flag?: string };
 interface Person { id: string; book: string; name: string; where: string; note: string; phone?: string; when: When; update?: { when: When; note: string } }
 interface Job { id: string; books: string[]; mission: string; title: string; note: string; done?: string; side?: boolean; when: When; strike?: When }
-interface Address { id: string; book: string; place: string; name: string; at: string; waypoint: string; when: When }
+interface Address { id: string; book: string; place: string; name: string; at: string; waypoint: string; when: When; /** gameplay's own lines carry their spot */ xz?: [number, number] }
 interface Book { hands: Record<string, { book: string; hand: string; habit: string }>; empty: Record<string, string>; tabs: { id: string; label: string }[]; people: Person[]; jobs: Job[]; addresses: Address[] }
 const B = book as unknown as Book;
 type Page = 'people' | 'jobs' | 'addresses';
@@ -43,23 +43,31 @@ export class Pocketbook implements Tab {
   }
   private done_(m?: string) { if (!m) return false; const st = this.host.missionState?.(m); return st ? st === 'done' : !!this.host.sideComplete?.(m); }
   private met(w: When | undefined): boolean {
-    if (!w) return true;
+    if (!w || !Object.keys(w).length) return true;   /* gameplay's own lines are written when they happen */
     if (w.missionOpen) return this.open_(w.missionOpen);
     if (w.missionDone) return this.done_(w.missionDone);
     if (w.sideFound) return !!this.host.sideFound?.(w.sideFound) || this.open_(w.sideFound);
     if (w.placeFound) return this.model.discovery.known().some((p) => p.id === w.placeFound);
+    if (w.flag === '__always') return true;
     if (w.flag) return !!this.host.flag?.(w.flag);
     return false;
   }
   private mine(b: string | string[]) { const lead = this.host.player().lead; return Array.isArray(b) ? b.includes(lead) || b.includes('any') : b === lead || b === 'any'; }
 
-  /** Every line the current lead has written, by page (ids for the pencil tick). */
+  /** Every line the current lead has written, by page (ids for the pencil tick): narrative's scripted lines, then the ones
+   *  gameplay wrote in play (g.notebook(): the lead's home, a giver's job) that narrative's book doesn't already hold. */
   lines() {
-    return {
+    const out = {
       people: B.people.filter((p) => this.mine(p.book) && this.met(p.when)),
       jobs: B.jobs.filter((j) => this.mine(j.books) && this.met(j.when)),
       addresses: B.addresses.filter((a) => this.mine(a.book) && this.met(a.when)),
     };
+    const nb = this.host.notebook?.(); if (!nb) return out;
+    const has = (list: { name?: string; title?: string; mission?: string }[], key: string) => list.some((x) => (x.name ?? x.title ?? '').toLowerCase() === key.toLowerCase() || x.mission === key);
+    for (const c of nb.contacts) if (!has(out.people, c.name)) out.people.push({ id: `pb.g.${c.id}`, book: 'any', name: c.name, where: c.where ?? '', note: c.note ?? '', when: {} });
+    for (const j of nb.jobs) if (!has(out.jobs, j.id) && !has(out.jobs, j.title)) out.jobs.push({ id: `pb.g.${j.id}`, books: ['any'], mission: j.id, title: j.title, note: j.note ?? '', done: j.status === 'failed' ? 'Gone wrong.' : j.status === 'done' ? 'Done.' : undefined, when: {}, strike: j.status === 'open' ? undefined : { flag: '__always' } });
+    for (const a of nb.addresses) if (!has(out.addresses, a.name)) out.addresses.push({ id: `pb.g.${a.id}`, book: 'any', place: '', name: a.name, at: a.note ?? '', waypoint: '', when: {}, xz: [a.x, a.z] } as Address);
+    return out;
   }
   /** How many lines (and updates and strikes) the player hasn't opened the book on yet. */
   unread(): number {
@@ -111,7 +119,7 @@ export class Pocketbook implements Tab {
       }
     }
     if (this.page === 'addresses') for (const a of l.addresses as Address[]) {
-      const p = this.model.discovery.known().find((q) => q.id === a.waypoint);
+      const k = this.model.discovery.known().find((q) => q.id === a.waypoint), p = k ?? (a.xz ? { x: a.xz[0], z: a.xz[1] } : null);
       row(`<span class="pb-name">${esc(a.name)}</span><span class="pb-where">${esc(a.at)}</span>${p ? '<span class="pb-go">Set waypoint</span>' : ''}`, 'addr', p ? () => {
         const me = this.host.player();
         this.model.setWaypoint({ x: p.x, z: p.z }, { x: me.x, z: me.z, inVehicle: !!me.inVehicle });
