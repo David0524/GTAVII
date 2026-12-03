@@ -166,7 +166,7 @@ export class CinematicPlayer {
   setPaused(p: boolean) { this.paused = p; this.fx.classList.toggle('paused', p); }
   seek(t: number) {
     if (!this.tl) return;
-    this.t = Math.max(0, Math.min(this.tl.duration, t)); this.lastLine = '';
+    this.t = Math.max(0, Math.min(this.tl.duration, t)); this.lastLine = '\u0000';   /* not '' (the no-line key), or a seek onto silence keeps the old line */
     // cards that should be on screen at t (they only start by crossing their time when playing)
     for (const c of this.cardEls) c.remove(); this.cardEls = [];
     for (const e of this.tl.events) if (e.kind === 'card' && e.t <= this.t && this.t < e.t + (e.seconds ?? 4)) this.card(e.cue, e.style ?? 'title', e.t + (e.seconds ?? 4) - this.t, e.data as CardExtra);
