@@ -188,6 +188,8 @@ async function main() {
   let driving: Driving | null = null;
   /** mission companions walking with the player (MissionGlue companion) */
   const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number }[] = [];
+  /** their cast ids, newest first (route call-outs are spoken by the passenger) */
+  const companionCast: string[] = [];
   let missions: MissionRuntime | null = null;
   if (sim) void afterTitle.then(async () => {
     const vf = createVehicleFactory({ quality: quality.name, renderer });
@@ -430,7 +432,7 @@ async function main() {
             const [who, text] = ln, speaker = party.leads.get(who)?.displayName ?? who.replace(/^(char|npc)\./, '').split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
             const at: [number, number, number] = [body.object.position.x, body.object.position.y + 1.6, body.object.position.z];
             const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined;
-            if (A?.say) void A.say(speaker, text, at, { subtitle: false }).catch(() => undefined);
+            if (A?.say) void A.say(who, text, at, { subtitle: false }).catch(() => undefined); // audio 20: renders are keyed by speaker id + text
             uiEvents.emit('subtitle', { speaker, text, channel: 'scene', seconds: Math.max(2, text.length / 14) });
           }
           return;
@@ -445,7 +447,7 @@ async function main() {
         const pp = isWitness && e.id ? (x.g as unknown as { port?: { ped(id: string): { x: number; y: number; z: number } | undefined } }).port?.ped(e.id) : undefined;
         const at: [number, number, number] = pp ? [pp.x, pp.y + 1.6, pp.z] : [body.object.position.x, body.object.position.y + 1.6, body.object.position.z];
         const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined;
-        if (A?.say) void A.say(speaker, text, at, { subtitle: false }).catch(() => undefined);
+        if (A?.say) void A.say(who || speaker, text, at, { subtitle: false }).catch(() => undefined); // audio 20: by speaker id + text
         uiEvents.emit('subtitle', { speaker, text, channel: 'scene', seconds: Math.max(2, text.length / 14) });
       });
       // witnesses heading for a call box / payphone (UI host.witnesses): live until they file, are silenced or panic
@@ -639,6 +641,9 @@ async function main() {
   };
   // and its cars: held at the set's edge, those inside stopped and not drawn (UI/oversight: a live cab ran Teddy down in M32)
   const cutHold = sim ? createCutsceneTrafficHold(sim as never) : null;
+  // shop keepers and greetings (narrative content/shops.json); a greeting is spoken once per visit (2 min)
+  const SHOP_TEXT = new Map(((Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; keeper?: string; greeting?: string }[] } | undefined)?.shops ?? []).map((x) => [x.id, x]));
+  const shopGreeted = new Map<string, number>();
   const witnessList = new Map<string, { state: 'heading' | 'calling'; to: { kind: 'callbox' | 'payphone'; x: number; z: number } }>();
   const host: UiHost = {
     // story flags for cutscene branches (showIf) and anything else that reads narrative's state
@@ -707,7 +712,13 @@ async function main() {
         return it && price !== null ? { id: st.item, name: g.displayName(st.item, it.name), price: price / 100, kind: (itemKind[it.kind] ?? it.kind) as never, size: 'pocket' as const, stock: st.qty < 0 ? undefined : st.qty } : null;
       }).filter((x): x is NonNullable<typeof x> => !!x);
       const open = !d.hours || ((m: number, [a, b]: [string, string]) => { const t = (h: string) => { const [hh, mm] = h.split(':').map(Number); return hh * 60 + (mm || 0); }; return t(a) <= t(b) ? m >= t(a) && m < t(b) : m >= t(a) || m < t(b); })(worldClock.minutes, d.hours);
-      return { id, name: d.name, kind: (kindMap[d.kind] ?? d.kind) as never, keeper: '', greeting: '', items, open };
+      const sc = SHOP_TEXT.get(id);
+      if (sc?.greeting && open && performance.now() - (shopGreeted.get(id) ?? -1e9) > 120_000) {
+        shopGreeted.set(id, performance.now());
+        const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined;
+        void A?.say?.(`${id}.keeper`, sc.greeting, [body.object.position.x, body.object.position.y + 1.6, body.object.position.z], { subtitle: false })?.catch(() => undefined);
+      }
+      return { id, name: d.name, kind: (kindMap[d.kind] ?? d.kind) as never, keeper: sc?.keeper ?? '', greeting: sc?.greeting ?? '', items, open };
     },
     newspaper: () => null, businesses: () => [], completion: () => [], achievements: () => [],
     stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }],
@@ -768,6 +779,11 @@ async function main() {
       // Phase 7's mission runtime takes these over; until then the objective cue sets the HUD line.
       const d = data as { text?: string } | undefined;
       if (cue === 'mission.objective' && d?.text) { objective = { text: d.text }; uiEvents.emit('objective', objective); }
+      if (cue === 'audio:route_call') {
+        const r = data as { voice?: string; text?: string; passenger?: string } | undefined;
+        const A = audioGlue?.audio as unknown as { routeCall?(voice: string, text: string, passenger?: string): Promise<void> } | undefined;
+        if (r?.voice && r.text) void A?.routeCall?.(r.voice, r.text, r.passenger ?? companionCast[0])?.catch(() => undefined);
+      }
     },
     prompts: () => (driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [['use', elevPrompt] as [ButtonAction, string]] : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext && !(carPrompt && input.activeDevice !== 'kbm') ? [['use', gpContext] as [ButtonAction, string]] : [])]), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
@@ -826,11 +842,12 @@ async function main() {
       // escort/follow: the real cast character (characters factory) walks at the player's shoulder; the sim's
       // registry has no cast archetypes, so handOff would have sent a random walker
       companion: (castId) => {
+        companionCast.unshift(castId);
         if (!chars) return null;
         const ch = chars.spawn(scene, { seed: 11, hero: castId });
         ch.object.position.set(player.pos.x + 1.5, player.pos.y, player.pos.z + 1.5);
         const c = { ch, vx: 0, vz: 0 }; companions.push(c);
-        return () => { companions.splice(companions.indexOf(c), 1); ch.object.removeFromParent(); ch.dispose(); };
+        return () => { companionCast.splice(companionCast.indexOf(castId), 1); companions.splice(companions.indexOf(c), 1); ch.object.removeFromParent(); ch.dispose(); };
       },
       spawnCast: (castId, x, y, z) => {
         if (!chars) return null;
