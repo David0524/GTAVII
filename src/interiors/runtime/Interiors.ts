@@ -11,7 +11,7 @@ import { decodeIndex, unitDoor, facadeDoorRec, isCoreKind, type BuildingIdx, typ
 import { KINDS, isOpen } from '../catalog';
 import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen } from '../spec';
 import type { WorkerReq, WorkerRes } from '../worker';
-import { createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms } from './material';
+import { createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook } from './material';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean }
@@ -184,7 +184,8 @@ export class Interiors {
    * The cinema screen (Velvet Moon; any interior with a Pat.Film surface): feed it a texture (e.g. a render target from a
    * second camera; graded B&W with gate weave, grain, scratches and flicker), pick one of the built-in reels
    * (0 skyline, 1 doorway silhouette, 2 headlights; null = cycle every 7 s) or stop the projector (dark screen).
-   * The film material is shared, so this drives whichever screen is on show. Its baked spill light does not change.
+   * The film material is shared, so this drives whichever screen is on show. setPlaying(false) also drops the screen's
+   * spill on the house (baked into screen-lit cells' window channel, see screenLook) and the projector beam.
    */
   screen(_interiorId: string) {
     return {
@@ -322,11 +323,13 @@ export class Interiors {
     const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.ux, 0, f.uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.nx, 0, f.nz)).setPosition(f.ox, f.oy, f.oz);
     const group = new THREE.Group(); group.name = `interior_${id}`; group.matrixAutoUpdate = false; group.matrix.copy(m); group.matrixWorldNeedsUpdate = true;
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 };
+    const scrLook = screenLook(look);   // screen-lit cells: the window channel carries the switched screen spill
     const cells = built.cells.map((c) => {
-      const opaque = new THREE.Mesh(geom(c.opaque), this.mat); opaque.name = `cell_${c.name}`; opaque.userData.interior = look; opaque.matrixAutoUpdate = false;
+      const cl = c.screenLit ? scrLook : look;
+      const opaque = new THREE.Mesh(geom(c.opaque), this.mat); opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
       group.add(opaque);
       let glass: THREE.Mesh | null = null;
-      if (c.glass) { glass = new THREE.Mesh(geom(c.glass), this.glass); glass.userData.interior = look; glass.renderOrder = 2; glass.matrixAutoUpdate = false; group.add(glass); }
+      if (c.glass) { glass = new THREE.Mesh(geom(c.glass), this.glass); glass.userData.interior = cl; glass.renderOrder = 2; glass.matrixAutoUpdate = false; group.add(glass); }
       return { opaque, glass, visible: true };
     });
     const doors: LiveDoor[] = built.doors.map((d) => {

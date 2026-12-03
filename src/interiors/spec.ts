@@ -24,6 +24,9 @@ export interface CellOut {
   level: number;
   /** outdoor cell (roof dressing): visible whenever the interior is resident and in range, not via portals */
   outdoor?: boolean;
+  /** lit by a projection screen (Velvet Moon auditorium): its screen spill is baked into the window channel (light.w) and
+   *  the runtime drives that channel with the screen's colour times the projector state (Interiors.screen().setPlaying) */
+  screenLit?: boolean;
   /** story-state decor (content/foreshadow.json): drawn only while the parent cell `of` is visible and `when` holds */
   variant?: { id: string; of: number; when: VariantWhen };
 }
@@ -85,7 +88,7 @@ export interface StealthOut {
 }
 /** A surface the generated-art packs can fill (menu, poster, sign, photo, packaging, calendar). Local frame, facing (nx,nz). */
 export interface ArtSlotOut { id: string; use: 'menu' | 'poster' | 'sign' | 'photo' | 'packaging' | 'calendar' | 'notice'; /** world mover id: the slot shows only while that bank is dead (engine moverDead()) */ mover?: string; /** content/brands.json id the art pack draws for this slot (parody brands only) */ brand?: string; /** narrative prompt-queue id (assets/prompts/sources/interiors.json) for bespoke art */ art?: string; /** set when the slot belongs to story-state decor: show only while this holds */ when?: VariantWhen; w: number; h: number; x: number; y: number; z: number; nx: number; nz: number; /** 1 = the slot lies flat facing up (paper on a floor or desk; nx = nz = 0), its top edge toward heading `yaw` */ ny?: 1; /** flat slots only: engine heading convention, top edge points along (-sin yaw, -cos yaw) */ yaw?: number }
-export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window' | 'shade'; cell: number; flicker?: number; /** shadow-candidate rank for 'shade' lights (engine picks the 2 per cell nearest the camera; higher wins ties) */ priority?: number }
+export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window' | 'shade'; cell: number; flicker?: number; /** screen spill: baked into its own cell's window channel, switched with the projector */ screen?: boolean; /** shadow-candidate rank for 'shade' lights (engine picks the 2 per cell nearest the camera; higher wins ties) */ priority?: number }
 export interface MoverOut {
   /** vertical elevator cab: shaft position (local x,z), stops (local y), cab size */
   id: string; x: number; z: number; stops: number[]; w: number; d: number;
@@ -120,7 +123,7 @@ export interface TraversalMark {
 export interface ModelOut { key: string; x: number; y: number; z: number; yaw: number; s?: number; cell: number }
 export interface BuiltInterior {
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
-  debug?: { contacts: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] };
+  debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] };
   id: string;
   kind: string;
   buildingId: number;

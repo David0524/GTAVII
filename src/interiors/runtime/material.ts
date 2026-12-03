@@ -58,6 +58,13 @@ const filmBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); f
 const filmTexNodes: N[] = [];   // every compiled sampler of the screen source (one per material build)
 let filmSrc: THREE.Texture = filmBlank;
 export const filmUniforms = { mix: uniform(0), shot: uniform(-1), play: uniform(1) };
+/** The look a screen-lit cell renders with: the interior's look, except the window colour is the screen's cool spill times
+ *  the projector state (the cell has no windows; its window channel holds the baked screen spill). */
+const SCREEN_SPILL = new THREE.Color(0.9, 0.97, 1.13);
+export function screenLook(base: InteriorLook): InteriorLook {
+  const c = new THREE.Color();
+  return Object.create(base, { window: { get: () => c.copy(SCREEN_SPILL).multiplyScalar(filmUniforms.play.value), enumerable: true } }) as InteriorLook;
+}
 export function setFilmSource(tex: THREE.Texture | null) { filmSrc = tex ?? filmBlank; for (const n of filmTexNodes) n.value = filmSrc; filmUniforms.mix.value = tex ? 1 : 0; }
 const film = Fn(([q, t]: [N, N]) => {
   const fr = floor(t.mul(18));
@@ -388,7 +395,7 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const isBeam = floor(patG.x.add(0.5)).equal(28);
   const motes = (Fn(() => fbm(vec2(uvG.x.mul(9).sub(time.mul(0.15)), uvG.y.mul(3).add(time.mul(0.05)))))());
   const shutter = h21(vec2(floor(time.mul(18)), 5.5)).mul(0.14).add(0.86);
-  const beamOp = float(1).sub(abs(uvG.y)).pow(1.5).mul(float(1).sub(uvG.x.mul(0.65))).mul(motes.mul(0.6).add(0.4)).mul(0.11).mul(shutter);
+  const beamOp = float(1).sub(abs(uvG.y)).pow(1.5).mul(float(1).sub(uvG.x.mul(0.65))).mul(motes.mul(0.6).add(0.4)).mul(0.11).mul(shutter).mul(filmUniforms.play);   // projector off: no beam
   // 29 floor glint (v4): the soft reflection of a pendant in a polished floor; uv in metres from its centre, radius in
   // the variant slot; stronger at grazing angles, weaker where worn (wear in pat.z)
   const isGlint = floor(patG.x.add(0.5)).equal(29);

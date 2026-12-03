@@ -88,7 +88,7 @@ export interface BoxOpts { collide?: boolean | 'cover'; occlude?: boolean; glass
 /** face bits for box(): skip faces nobody can see */
 export const F = { NX: 1, PX: 2, NY: 4, PY: 8, NZ: 16, PZ: 32, ALL: 63, NO_BOTTOM: 59 } as const;
 
-interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; variant?: CellOut['variant'] }
+interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant'] }
 
 export class Kit {
   readonly rng: Rng;
@@ -139,11 +139,14 @@ export class Kit {
   private riserDone = false;
   /** prop AABBs for baked contact shadows (art pass v3): every non-architectural, non-glass solid that is not a flat floor decal */
   readonly contacts: [number, number, number, number, number, number][] = [];
+  /** validator-only supports: glass boxes (shelves, case tops) and dropped ceilings (k.ceiling): not contact shadows */
+  readonly glassContacts: [number, number, number, number, number, number][] = [];
   /** typed scale records for the validator (validate.ts SCALE): lamp_shade, bed, nightstand, towel, door, chair, sofa ... */
   readonly records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] = [];
   record(type: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) { this.records.push({ type, box: [Math.min(x0, x1), Math.min(y0, y1) + this.oy, Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1) + this.oy, Math.max(z0, z1)], cell: this.cur }); }
   private contact(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, glass?: boolean) {
-    if (this.arch || glass || Math.max(x1 - x0, z1 - z0) < 0.012) return;   // thin wide boards stay (shelves, tabletops): the bake skips them, the validator needs them
+    if (this.arch || Math.max(x1 - x0, z1 - z0) < 0.012) return;
+    if (glass) { this.glassContacts.push([x0, y0, z0, x1, y1, z1]); return; }   // thin wide boards stay (shelves, tabletops): the bake skips them, the validator needs them
     this.contacts.push([x0, y0, z0, x1, y1, z1]);
   }
   cur = 0;
@@ -202,9 +205,11 @@ export class Kit {
     (opts?.glass ? this.g : this.m).quad(p, a, b, n, mat, opts?.tess ?? this.tess, opts?.uv0, opts?.shade);
   }
   floor(x0: number, z0: number, x1: number, z1: number, y: number, mat: Mat) {
+    this.glassContacts.push([Math.min(x0, x1), y - 0.02, Math.min(z0, z1), Math.max(x0, x1), y, Math.max(z0, z1)]);   // a slab props stand on (validator)
     this.m.quad([x0, y, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], [0, 1, 0], mat, this.low ? this.tess : this.tess * 0.42, [x0, z0]);
   }
   ceiling(x0: number, z0: number, x1: number, z1: number, y: number, mat: Mat) {
+    this.glassContacts.push([Math.min(x0, x1), y, Math.min(z0, z1), Math.max(x0, x1), y + 0.02, Math.max(z0, z1)]);   // fixtures hang from it (validator)
     this.m.quad([x0, y, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], [0, -1, 0], mat, this.tess, [x0, z0]);
   }
 
@@ -222,6 +227,7 @@ export class Kit {
       else if (dx <= dy) mb.quad([(x0 + x1) / 2, y0, z0], [0, 0, dz], [0, dy, 0], [1, 0, 0], mat, 99, [z0, y0], sh);
       else mb.quad([x0, (y0 + y1) / 2, z0], [dx, 0, 0], [0, 0, dz], [0, 1, 0], mat, 99, [x0, z0], sh);
       if (o.collide) this.addCol({ c: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], h: [dx / 2, dy / 2, dz / 2], yaw: 0, cover: o.collide === 'cover', breakable: o.breakable });
+      this.contact(x0, y0, z0, x1, y1, z1, true);   // a support for the validator (glass shelves, case tops)
       return;
     }
     const big = Math.max(dx, dy, dz) > this.tess * 1.5;
@@ -574,6 +580,7 @@ export class Kit {
   stair(x: number, z: number, dirX: number, dirZ: number, w: number, y0: number, y1: number, mat: Mat, o: { run?: number; stringer?: Mat; nosing?: Mat; rail?: 'left' | 'right' | 'both' | 'none'; railMat?: Mat; soffit?: Mat | null } = {}) {
     const rise = y1 - y0, n = Math.max(2, Math.round(rise / 0.19)), rh = rise / n, run = o.run ?? 0.26, L = run * n;
     const px = -dirZ, pz = dirX; // across, to the left of travel
+    { const ex = x + dirX * L + px * w, ez = z + dirZ * L + pz * w; this.glassContacts.push([Math.min(x, ex), Math.min(y0, y1) + this.oy, Math.min(z, ez), Math.max(x, ex), Math.max(y0, y1) + this.oy, Math.max(z, ez)]); }   // the flight's volume: rail posts stand on it (validator)
     for (let k = 0; k < n; k++) {
       const s0 = k * run, ya = y0 + k * rh, yb = ya + rh;
       const ax = x + dirX * s0, az = z + dirZ * s0;
@@ -687,7 +694,7 @@ export class Kit {
   }
 
   finishCells(): CellOut[] {
-    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.variant ? { variant: c.variant } : {}) }));
+    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}) }));
   }
 }
 

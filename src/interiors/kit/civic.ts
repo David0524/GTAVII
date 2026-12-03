@@ -7,15 +7,34 @@
 import type { Kit } from './Kit';
 import { M, type Mat, tint, Pat } from './materials';
 import { pbox, toWorld, type Frame } from './props';
+import models from '../props/manifest.json';
+
+/** A scanned leaf crown from the model manifest at scale s: its key, plan radius and height (null when not fetched). */
+export function plantCrown(key: 'fern' | 'fern_small' | 'calathea' | 'potted_plant', s = 1) {
+  const e = (models as Record<string, { bounds: number[] }>)[key]; if (!e) return null;
+  const b = e.bounds; return { key, s, r: Math.max(-b[0], -b[2], b[3], b[5]) * s, h: b[4] * s };
+}
 
 const fr = (f: Frame, x: number, z: number) => toWorld(f, x, z);
 
-/** A potted palm (kentia) in a bronze or ceramic urn: a flared urn on a foot, soil, a trunk cluster and arching fronds. */
+/**
+ * A potted plant in a bronze or ceramic urn. Medium and up (oversight 3 Dec: the folded-paper fronds read as green slabs):
+ * a CC0 scanned leaf crown with alpha-card leaves (Poly Haven, props/manifest.json) seated in the kit urn, a big fern for
+ * lobby-height plants (h >= 1.6), a calathea otherwise. Low (phone budget) keeps the cheap procedural fronds. Records a
+ * 'plant' box so the validator's camera check sees the leaves, not only the urn.
+ */
 export function pottedPalm(k: Kit, x: number, z: number, urn: Mat = tint(M.chrome, '#8a6a3a'), h = 1.7) {
   k.cyl(x, 0, z, 0.2, 0.08, urn, 12, { collide: true });
   k.cyl(x, 0.08, z, 0.16, 0.42, urn, 14, { r1: 0.26 });
   k.cyl(x, 0.5, z, 0.27, 0.05, tint(urn, '#a8885a'), 14);
   k.cyl(x, 0.52, z, 0.24, 0.02, tint(M.concrete, '#3a2a1c'), 12);
+  const crown = plantCrown(h >= 1.6 ? 'fern' : 'calathea', h >= 1.6 ? 1.8 : Math.min(2, Math.max(0.9, (h - 0.54) / 0.42)));
+  if (!k.low && crown) {
+    k.model(crown.key, x, 0.53, z, k.rng.range(0, Math.PI * 2), crown.s);
+    k.record('plant', x - crown.r, 0, z - crown.r, x + crown.r, 0.53 + crown.h, z + crown.r);
+    return;
+  }
+  k.record('plant', x - h * 0.4, 0, z - h * 0.4, x + h * 0.4, h, z + h * 0.4);
   const leaf = tint(M.fabricBrown, '#4a6a34'), dark = tint(M.fabricBrown, '#34502a');
   const r = k.rng;
   const nf = k.low ? 5 : 9;

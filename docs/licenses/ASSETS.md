@@ -124,6 +124,10 @@ Period photographs in `references/` are reference only (shape and colour) and ar
 | ladder | Wooden Ladder 02 | https://polyhaven.com/a/wooden_ladder_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/ladder.glb | JN_3DPRINTINGNERD (no attribution required) |
 | oil_tin | Oil Tin | https://polyhaven.com/a/oil_tin | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/oil_tin.glb | Niklas (no attribution required) |
 | wooden_crate | Wooden Crate 01 | https://polyhaven.com/a/wooden_crate_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/models/interiors/wooden_crate.glb | James Ray Cock (no attribution required) |
+| potted_plant | Potted Plant 04 | https://polyhaven.com/a/potted_plant_04 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-03 | public/models/interiors/potted_plant.glb | James Ray Cock (no attribution required) |
+| calathea | Calathea Orbifolia 01 | https://polyhaven.com/a/calathea_orbifolia_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-03 | public/models/interiors/calathea.glb | Rob Tuytel, Rico Cilliers (no attribution required) |
+| fern | Fern 02 | https://polyhaven.com/a/fern_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-03 | public/models/interiors/fern.glb | Rob Tuytel, Rico Cilliers (no attribution required) |
+| fern_small | Fern 02 | https://polyhaven.com/a/fern_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-03 | public/models/interiors/fern_small.glb | Rob Tuytel, Rico Cilliers (no attribution required) |
 ## Characters (claude/characters-74)
 Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source research is in `docs/research/HEAD_SOURCES.md`.
 

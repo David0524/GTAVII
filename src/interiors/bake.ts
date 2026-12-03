@@ -146,7 +146,7 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
     const x = P[3 * v], y = P[3 * v + 1], z = P[3 * v + 2], nx = N[3 * v], ny = N[3 * v + 1], nz = N[3 * v + 2];
     const px = x + nx * 0.03, py = y + ny * 0.03, pz = z + nz * 0.03;
     const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz), nb = ax >= ay && ax >= az ? (nx > 0 ? 0 : 1) : ay >= az ? (ny > 0 ? 2 : 3) : (nz > 0 ? 4 : 5);
-    let r = 0, g = 0, bl = 0;
+    let r = 0, g = 0, bl = 0, scr = 0;
     for (const s of sources) {
       const l = s.l, lx = l.x - px, ly = l.y - py, lz = l.z - pz, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2);
       let cos = (lx * nx + ly * ny + lz * nz) / d;
@@ -161,6 +161,7 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
       }
       let e = (l.intensity * 1.25 * cos * down) / (d2 + 0.3); // near inverse-square: pools under fixtures, fall-off into corners
       if (occ && e > 0.004) e *= occ.traceCached(s.id, px, py, pz, l.x, l.y, l.z, nb);
+      if (l.screen) { if (c.screenLit && !s.via) scr += e * (l.color[0] + l.color[1] + l.color[2]) / 3; continue; }   // switched screen spill: the window channel
       r += e * l.color[0]; g += e * l.color[1]; bl += e * l.color[2];
     }
     // window light: sample each glazed street opening at 6 points (rough form factor)
@@ -203,7 +204,7 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
     }
     if (con && ny > 0.5) ao *= con.at(x, y, z);
     AO[v] = ao;
-    L[4 * v] = r * ao; L[4 * v + 1] = g * ao; L[4 * v + 2] = bl * ao; L[4 * v + 3] = sky * ao;
+    L[4 * v] = r * ao; L[4 * v + 1] = g * ao; L[4 * v + 2] = bl * ao; L[4 * v + 3] = (sky + scr) * ao;
     sumR += r; sumG += g; sumB += bl;
   }
   // one-bounce fill: a fraction of the mean direct light, everywhere in the cell (AO-weighted)
