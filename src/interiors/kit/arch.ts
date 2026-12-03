@@ -65,12 +65,14 @@ export function rosetteAt(k: Kit, x: number, y: number, z: number, m: Mat, r = 0
  * wooden armrests, plush cushions (some folded up), a two-part reclined back with a wooden shell. ~60 tris a seat on High;
  * Low keeps two boxes. `skip` holds aisle ranges.
  */
-export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], plush: Mat, iron: Mat, wood: Mat, r: () => number) {
+export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], plush: Mat, iron: Mat, wood: Mat, r: () => number, rim = 0) {
+  // v4: the screen's cool rim on the seat-back tops and armrests (emissive edge, strength by the row's distance to the screen)
+  const RIM: Mat = { c: [0.7, 0.74, 0.84], pat: 16 as Mat['pat'], p: 0, wear: 0, e: rim };
   const pitch = 0.54, xs: number[] = [];
   for (let x = x0 + pitch / 2; x < x1 - pitch / 2 + 0.01; x += pitch) if (!skip.some(([a, b]) => x > a && x < b)) xs.push(x);
   for (const x of xs) {
     const up = r() < 0.12, torn = r() < 0.08;
-    if (k.low) { k.box(x - 0.24, y + 0.05, z - 0.02, x + 0.24, y + 0.45, z + 0.42, plush, { occlude: false }); k.box(x - 0.24, y + 0.4, z - 0.12, x + 0.24, y + 0.95, z - 0.02, plush, { occlude: false }); continue; }
+    if (k.low) { k.box(x - 0.24, y + 0.05, z - 0.02, x + 0.24, y + 0.45, z + 0.42, plush, { occlude: false }); k.box(x - 0.24, y + 0.4, z - 0.12, x + 0.24, y + 0.95, z - 0.02, plush, { occlude: false }); if (rim > 0.02) k.box(x - 0.24, y + 0.95, z - 0.12, x + 0.24, y + 0.96, z - 0.02, RIM, { occlude: false }); continue; }
     // standard on the left of each seat (and one more after the last of a run)
     k.box(x - pitch / 2 - 0.02, y, z - 0.18, x - pitch / 2 + 0.02, y + 0.62, z + 0.3, iron, { occlude: false });
     k.box(x - pitch / 2 - 0.035, y + 0.62, z - 0.12, x - pitch / 2 + 0.035, y + 0.66, z + 0.32, wood, { occlude: false });   // armrest
@@ -79,6 +81,7 @@ export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number,
     k.box(x - 0.23, y + 0.42, z - 0.14, x + 0.23, y + 0.8, z - 0.05, plush, { occlude: false });                              // lower back
     k.box(x - 0.23, y + 0.8, z - 0.19, x + 0.23, y + 1.0, z - 0.1, plush, { occlude: false });                                // upper back, reclined
     k.box(x - 0.24, y + 0.4, z - 0.22, x + 0.24, y + 1.0, z - 0.19, wood, { occlude: false });                                // the back shell
+    if (rim > 0.02) k.box(x - 0.235, y + 0.995, z - 0.222, x + 0.235, y + 1.006, z - 0.2, RIM, { occlude: false });   // a thin lit line along the shell's top edge
   }
   if (!k.low && xs.length) { const x = xs[xs.length - 1]; k.box(x + pitch / 2 - 0.02, y, z - 0.18, x + pitch / 2 + 0.02, y + 0.62, z + 0.3, iron, { occlude: false }); k.box(x + pitch / 2 - 0.035, y + 0.62, z - 0.12, x + pitch / 2 + 0.035, y + 0.66, z + 0.32, wood, { occlude: false }); }
 }

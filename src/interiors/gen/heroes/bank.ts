@@ -42,7 +42,7 @@ export function genBank(c: GenCtx) {
   // art pass v2 (3 Dec): a coffered ceiling with a rosette at each crossing and globe pendants hung from every other one;
   // pilasters, panel mouldings and a cornice round three walls; bronze sconces in the bays of the long wall
   const pts = ceilingCoffers(k, x0, WALL_T, x1, z1, H, 2.0, tint(M.plasterCream, '#e0d4bc'), tint(M.plasterCream, '#d0c0a0'));
-  pts.forEach(([px, pz], q) => { if (q % 3 === 0 && !(px < ox1 + 0.3 && pz < oz1 + 0.3)) C.globePendant(k, px, pz, H - 0.3, 1.3, BRONZE, 1.5); });
+  pts.forEach(([px, pz], q) => { if (q % 3 === 0 && !(px < ox1 + 0.3 && pz < oz1 + 0.3)) C.globePendant(k, px, pz, H - 0.3, 1.3, BRONZE, 1.5, 0); });
   const WB = { pilaster: tint(M.marble, '#c8bca8'), panel: tint(M.marble, '#b8ac98'), cornice: tint(M.plasterCream, '#e0d4bc'), y0: 1.1, every: 2.4 };
   wallBreakup(k, x0, z1, x0, oz1 + 0.1, 1, 0, 0, H, WB);
   wallBreakup(k, x1, WALL_T, x1, z1, -1, 0, 0, H, { ...WB, panels: false });
@@ -128,7 +128,7 @@ export function genBank(c: GenCtx) {
     for (const [ux, uz] of [[x0 + 0.4, oz1 + 3.3], [tx - 0.9, tz1 + 0.6]] as [number, number][]) { k.cyl(ux, 0, uz, 0.14, 0.05, BRONZE, 10); k.cyl(ux, 0.05, uz, 0.05, 0.6, BRONZE, 8); k.cyl(ux, 0.65, uz, 0.16, 0.05, BRONZE, 12, { r1: 0.12 }); k.cyl(ux, 0.7, uz, 0.13, 0.005, tint(M.concrete, '#c8c0b0'), 10); }   // sand urns
     k.box(d.s0 - 0.2, 0.002, WALL_T + 0.2, d.s1 + 0.2, 0.014, WALL_T + 2.2, tint(M.rubber, '#3a3430'), { occlude: false });   // entrance mat
     // v3: the worn traffic path (dull, scuffed terrazzo) from the doors to the teller line, feathered in three widths
-    { const TW = (w: number) => ({ ...tint(M.terrazzo, '#c4bcac'), wear: w }) as typeof MARBLE;
+    { const TW = (w: number) => ({ ...tint(M.terrazzo, '#b4aa98'), wear: w }) as typeof MARBLE;   // v4: same stone, only the sheen is gone
       for (const [hw, w, y] of [[0.9, 0.55, 0.003], [0.6, 0.75, 0.004], [0.35, 0.95, 0.005]] as [number, number, number][]) {
         const cx = (d.s0 + d.s1) / 2;
         k.box(cx - hw, y - 0.001, WALL_T + 2.2, cx + hw, y, tz0 + 1.0, TW(w), { occlude: false });

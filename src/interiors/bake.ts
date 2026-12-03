@@ -99,7 +99,10 @@ class Contacts {
 }
 
 export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[], o: BakeOpts) {
-  const occ = o.quality === 'low' ? null : new Occupancy(o.bounds, o.occluders);
+  // v4 (oversight: "props throw real shadows, not only contact shadows"): solid props of at least 25 cm in plan and
+  // 10 cm tall also block lamp light in the occupancy grid, so desks, counters, gurneys and seat rows cast shadows
+  const solid = (o.contacts ?? []).filter((b) => Math.min(b[3] - b[0], b[5] - b[2]) >= 0.25 && b[4] - b[1] >= 0.1);
+  const occ = o.quality === 'low' ? null : new Occupancy(o.bounds, o.occluders.concat(solid));
   const con = o.contacts && o.contacts.length ? new Contacts(o.contacts) : null;
   const aoRays = o.quality === 'high' || o.quality === 'ultra' ? 6 : o.quality === 'medium' ? 3 : 0;
   // expand tube lights into 3 point samples

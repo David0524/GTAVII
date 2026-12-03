@@ -134,6 +134,8 @@ export class Kit {
   model(key: string, x: number, y: number, z: number, yaw: number, s?: number) { this.countProp(); this.models.push({ key, x, y: y + this.oy, z, yaw, s, cell: this.cur }); }
   /** occluder boxes for baking shadows/AO (local AABBs) */
   readonly occluders: [number, number, number, number, number, number][] = [];
+  /** v4: chair rails, stepped cornices, outlets, vents and riser pipes on every room() wall (heroes) */
+  rich = false;
   /** prop AABBs for baked contact shadows (art pass v3): every non-architectural, non-glass solid that is not a flat floor decal */
   readonly contacts: [number, number, number, number, number, number][] = [];
   private contact(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, glass?: boolean) {
@@ -451,7 +453,7 @@ export class Kit {
     // structural cues per grade: derelict debris and fallen plaster; kept/pristine crown moulding + picture rail
     if (this.grade === 0) {
       const n = Math.round(((x1 - x0) * (z1 - z0)) / 6);
-      for (let q = 0; q < n; q++) { const w = this.wr, x = w.range(x0 + 0.3, x1 - 0.3), z = w.range(z0 + 0.3, z1 - 0.3), sz = w.range(0.1, 0.45); this.box(x - sz, y0, z - sz * 0.7, x + sz, y0 + w.range(0.03, 0.18), z + sz * 0.7, { c: [0.5, 0.46, 0.4], pat: 23, p: 0, wear: 1 } as Mat, { occlude: false }); }
+      for (let q = 0; q < n; q++) { const w = this.wr, x = w.range(x0 + 0.3, x1 - 0.3), z = w.range(z0 + 0.3, z1 - 0.3), sz = w.range(0.1, 0.45); this.box(x - sz, y0, z - sz * 0.7, x + sz, y0 + w.range(0.006, 0.03), z + sz * 0.7, { c: [0.5, 0.46, 0.4], pat: 23, p: 0, wear: 1 } as Mat, { occlude: false }); }
       // fallen-plaster patches on the ceiling are procedural too (material.ts, ceilings at high wear)
     } else if (this.grade >= 3 && y1 - y0 > 2.6) {
       const mould = this.grade >= 4 ? ({ c: [0.86, 0.8, 0.66], pat: 0, p: 0, wear: 0.1 } as Mat) : ({ c: [0.78, 0.73, 0.62], pat: 0, p: 0, wear: 0.2 } as Mat);
@@ -489,7 +491,8 @@ export class Kit {
     const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx;              // inward normal (walls run counter-clockwise)
     const g = this.grade, wood: Mat = g <= 1 ? tint(M.paintBrown, '#4a3a2a', { wear: 0.6 }) : g >= 3 ? M.woodDark : tint(M.woodDark, '#5a4230', { wear: 0.35 });
     const P = (s: number, y: number, off: number): V3 => [ax + dx * s + nx * off, y, az + dz * s + nz * off];
-    const doors = op.filter((q) => q.y0 - 0 < 0.15).map((q) => [q.s0, q.s1, q.y1] as [number, number, number]).sort((a, b) => a[0] - b[0]);
+    // openings carry absolute heights (room()/wall() callers pass y0 + ...): compare against this wall's floor
+    const doors = op.filter((q) => q.y0 - y0 < 0.15).map((q) => [q.s0, q.s1, q.y1 - y0] as [number, number, number]).sort((a, b) => a[0] - b[0]);
     // floor-level runs between doorways
     const runs: [number, number][] = []; let s = 0;
     for (const [d0, d1] of doors) { if (d0 - 0.08 > s) runs.push([s, d0 - 0.08]); s = Math.max(s, d1 + 0.08); }
@@ -501,7 +504,7 @@ export class Kit {
       const bh = g >= 3 ? 0.18 : 0.13, t = 0.022;
       this.m.quad(P(r0, y0, 0.006), [dx * len, 0, dz * len], [0, dado ? 0 : Math.min(0.5, y1 - y0 - 0.5), 0], [nx, 0, nz], grime, 99);   // scuffed band: the wall's own pattern at high wear
       if (dado) {                                                                  // wainscot or tile dado, under any window sill
-        let w0 = r0; const cut = op.filter((q) => q.y0 >= 0.15 && q.y0 < dTop).map((q) => [q.s0, q.s1]).sort((a, b) => a[0] - b[0]);
+        let w0 = r0; const cut = op.filter((q) => q.y0 - y0 >= 0.15 && q.y0 - y0 < dTop).map((q) => [q.s0, q.s1]).sort((a, b) => a[0] - b[0]);
         const segs: [number, number][] = []; for (const [c0, c1] of cut) { if (c1 < r0 || c0 > r1) continue; if (c0 > w0) segs.push([w0, Math.min(c0, r1)]); w0 = Math.max(w0, c1); } if (r1 > w0) segs.push([w0, r1]);
         for (const [q0, q1] of segs) { this.m.quad(P(q0, y0, 0.012), [dx * (q1 - q0), 0, dz * (q1 - q0)], [0, dTop, 0], [nx, 0, nz], dado, 99); this.m.quad(P(q0, y0 + dTop, 0.03), [dx * (q1 - q0), 0, dz * (q1 - q0)], [0, 0.045, 0], [nx, 0, nz], wood, 99); this.m.quad(P(q0, y0 + dTop + 0.045, 0.03), [dx * (q1 - q0), 0, dz * (q1 - q0)], [-nx * 0.018, 0, -nz * 0.018], [0, 1, 0], wood, 99); }
       }
@@ -516,6 +519,23 @@ export class Kit {
     }
     // crown cove at every grade (the kept/pristine moulding above stays for grade >= 3)
     if (g < 3) { const cv = 0.07, cm: Mat = { ...wm, wear: Math.max(0, (wm.wear ?? 0.3) - 0.1) } as Mat; this.m.quad(P(0, y1 - cv, 0.004), [dx * L, 0, dz * L], [nx * cv, cv, nz * cv], [nx * 0.7, -0.7, nz * 0.7], cm, 99); }
+    if (this.rich) {
+      const run = (y: number) => { const out: [number, number][] = []; let w0 = 0; const cut = op.filter((q) => q.y0 - y0 < y + 0.06 && q.y1 - y0 > y - 0.02).map((q) => [q.s0 - 0.1, q.s1 + 0.1]).sort((a, b) => a[0] - b[0]); for (const [c0, c1] of cut) { if (c0 > w0) out.push([w0, c0]); w0 = Math.max(w0, c1); } if (L > w0) out.push([w0, L]); return out.filter(([a, b]) => b - a > 0.15); };
+      // chair rail at 0.9 m (skipped where a dado already carries one), broken at doors and low windows
+      if (!dado) for (const [q0, q1] of run(0.9)) { const ln = q1 - q0; this.m.quad(P(q0, y0 + 0.88, 0.026), [dx * ln, 0, dz * ln], [0, 0.055, 0], [nx, 0, nz], wood, 99); this.m.quad(P(q0, y0 + 0.935, 0.026), [dx * ln, 0, dz * ln], [-nx * 0.026, 0, -nz * 0.026], [0, 1, 0], wood, 99); this.m.quad(P(q0, y0 + 0.88, 0.026), [dx * ln, 0, dz * ln], [-nx * 0.026, 0, -nz * 0.026], [0, -1, 0], wood, 99); }
+      // stepped cornice: a frieze band, a projecting moulding and a top fillet (in the wall's colour, lighter)
+      const cm: Mat = { ...wm, c: [Math.min(1, wm.c[0] * 1.12), Math.min(1, wm.c[1] * 1.12), Math.min(1, wm.c[2] * 1.1)], wear: 0.2 } as Mat;
+      for (const [q0, q1] of run(y1 - y0 - 0.12)) { const ln = q1 - q0;
+        this.m.quad(P(q0, y1 - 0.2, 0.015), [dx * ln, 0, dz * ln], [0, 0.1, 0], [nx, 0, nz], cm, 99);
+        this.m.quad(P(q0, y1 - 0.2, 0.015), [dx * ln, 0, dz * ln], [-nx * 0.015, 0, -nz * 0.015], [0, -1, 0], cm, 99);
+        this.m.quad(P(q0, y1 - 0.1, 0.06), [dx * ln, 0, dz * ln], [0, 0.1, 0], [nx, 0, nz], cm, 99);
+        this.m.quad(P(q0, y1 - 0.1, 0.06), [dx * ln, 0, dz * ln], [-nx * 0.045, 0, -nz * 0.045], [0, -1, 0], cm, 99);
+      }
+      // outlet plates at 0.3 m along the floor runs, a vent grille high on long walls, a riser pipe in worn rooms
+      for (const [r0, r1] of runs) for (let sp = r0 + 1.2; sp < r1 - 0.4; sp += 3.2) { this.m.quad(P(sp, y0 + 0.28, 0.024), [dx * 0.07, 0, dz * 0.07], [0, 0.11, 0], [nx, 0, nz], M.enamelCream, 99); for (const oy of [0.31, 0.35]) this.m.quad(P(sp + 0.025, y0 + oy, 0.026), [dx * 0.02, 0, dz * 0.02], [0, 0.02, 0], [nx, 0, nz], M.black, 99); }
+      if (L > 2.8) { const vs = L * 0.62, vy = y1 - 0.62; if (!op.some((q) => vs + 0.3 > q.s0 && vs - 0.3 < q.s1 && q.y1 > vy - 0.05)) { const vm = tint(M.steel, '#8a8a82'); this.m.quad(P(vs - 0.25, vy, 0.02), [dx * 0.5, 0, dz * 0.5], [0, 0.22, 0], [nx, 0, nz], vm, 99); for (let q = 0; q < 5; q++) this.m.quad(P(vs - 0.22, vy + 0.03 + q * 0.035, 0.03), [dx * 0.44, 0, dz * 0.44], [-nx * 0.012, 0.012, -nz * 0.012], [nx * 0.7, 0.7, nz * 0.7], tint(M.steel, '#4a4a46'), 99); } }
+      if (g <= 2 && L > 2 && !op.some((q) => q.s0 < 0.35)) { const pm = tint(M.paintGrey, '#9a9a8a', { wear: 0.6 }), px = ax + dx * 0.12 + nx * 0.07, pz = az + dz * 0.12 + nz * 0.07; const hh = y1 - y0; this.m.quad([px - 0.03, y0, pz + 0.03], [0.06, 0, 0], [0, hh, 0], [0, 0, 1], pm, 99); this.m.quad([px - 0.03, y0, pz - 0.03], [0.06, 0, 0], [0, hh, 0], [0, 0, -1], pm, 99); this.m.quad([px + 0.03, y0, pz - 0.03], [0, 0, 0.06], [0, hh, 0], [1, 0, 0], pm, 99); this.m.quad([px - 0.03, y0, pz - 0.03], [0, 0, 0.06], [0, hh, 0], [-1, 0, 0], pm, 99); }
+    }
     // switch plate beside the first doorway (latch side), 1.2 m up
     if (wantSwitch && doors.length) {
       const [d0, d1] = doors[0], sp = d1 + 0.28 < L ? d1 + 0.22 : d0 - 0.3; if (sp < 0.05) return false;

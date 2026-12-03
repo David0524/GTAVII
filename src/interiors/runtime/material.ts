@@ -52,13 +52,16 @@ const film = Fn(([q, t]: [N, N]) => {
   const fr = floor(t.mul(18));
   const p = q.add(vec2(h21(vec2(fr, 2.3)).sub(0.5).mul(0.003), h21(vec2(fr, 3.1)).sub(0.5).mul(0.005)));
   const shot = mod(floor(t.div(7)), float(3));
-  // 0 skyline
-  const sky = mix(float(0.42), float(0.12), p.y);
-  const bx = floor(p.x.mul(14)), bh = h21(vec2(bx, 7)).mul(0.42).add(0.22);
-  const inB = step(p.y, bh);
-  const wc = floor(p.mul(vec2(56, 34)));
-  const lit = step(0.62, h21(wc.add(vec2(3, 9)))).mul(step(0.3, fract(p.x.mul(56)))).mul(step(0.35, fract(p.y.mul(34))));
-  const c0 = mix(sky, lit.mul(0.75).add(0.04), inB);
+  // 0 skyline (v4: soft silhouettes, rounded windows with halation, a glowing horizon)
+  const sky = mix(float(0.5), float(0.1), smoothstep(0.2, 1.0, p.y));
+  const bxf = p.x.mul(12), bx = floor(bxf), blend = smoothstep(0.9, 1.0, fract(bxf));
+  const bh = mix(h21(vec2(bx, 7)), h21(vec2(bx.add(1), 7)), blend).mul(0.38).add(0.24);
+  const inB = smoothstep(bh.add(0.008), bh.sub(0.008), p.y);
+  const wf: N = fract(p.mul(vec2(30, 20))), wc: N = floor(p.mul(vec2(30, 20)));
+  const lit = step(0.64, h21(wc.add(vec2(3, 9))));
+  const wmask = smoothstep(0.12, 0.34, wf.x).mul(smoothstep(0.88, 0.66, wf.x)).mul(smoothstep(0.16, 0.38, wf.y)).mul(smoothstep(0.84, 0.62, wf.y));
+  const halo = exp(length(wf.sub(0.5).mul(vec2(1.0, 1.3))).mul(-3.2)).mul(0.32);
+  const c0 = mix(sky, lit.mul(wmask.mul(0.62).add(halo)).add(0.05), inB);
   // 1 silhouette in a doorway
   const door = step(abs(p.x.sub(0.5)), float(0.2)).mul(step(p.y, float(0.88)));
   const bg = mix(float(0.1), float(0.82), door);
@@ -72,7 +75,7 @@ const film = Fn(([q, t]: [N, N]) => {
   const streak = (x: N) => exp(abs(p.x.sub(x)).mul(-60)).mul(step(p.y, float(0.38))).mul(p.y.mul(2.2)).mul(0.6);
   const c2 = float(0.06).add(hl(vec2(0.42, 0.42))).add(hl(vec2(0.58, 0.42))).add(streak(float(0.42))).add(streak(float(0.58))).add(step(p.y, float(0.4)).mul(0.04));
   const base = select(shot.lessThan(0.5), c0, select(shot.lessThan(1.5), c1, c2));
-  const grain = h21(mod(p.mul(vec2(640, 360)).add(fr.mul(17.3)), float(997))).sub(0.5).mul(0.11);
+  const grain = h21(mod(p.mul(vec2(640, 360)).add(fr.mul(17.3)), float(997))).sub(0.5).mul(0.06);
   const sx = h21(vec2(fr, 1.7)), sc = step(abs(p.x.sub(sx)), float(0.0016)).mul(step(0.55, h21(vec2(fr, 9.2)))).mul(0.45);
   const flick = h21(vec2(fr, 5.5)).mul(0.14).add(0.86);
   const vign = smoothstep(0.78, 0.25, length(p.sub(0.5)).mul(1.15));
@@ -258,7 +261,7 @@ function albedoNode() {
     const MAP: [number, string, number, number, (() => N) | null][] = [
       [0, 'plaster_painted', 1.2, 0, null], [6, 'plaster_painted', 1.2, 0, null], [8, 'plaster_painted', 1.2, 0, null], [12, 'plaster_painted', 1.0, 0, null],
       [2, 'tile_hex_mosaic', 0.45, 1, null], [4, 'linoleum', 2.0, 1, null], [7, 'tile_subway_white', 0.6, 1, null],
-      [5, 'terrazzo', 0.28, 1, () => variant.lessThan(1.5)], [10, 'brick_painted', 1.2, 1, null], [11, 'wood_paneling', 1.0, 0, null],
+      [5, 'terrazzo', 0.5, 1, () => variant.lessThan(1.5)], [10, 'brick_painted', 1.2, 1, null], [11, 'wood_paneling', 1.0, 0, null],
       [14, 'leather_worn', 0.8, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
       [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
@@ -281,7 +284,9 @@ function albedoNode() {
       const lumA = dot(a, vec3(0.3, 0.59, 0.11)), lumM = dot(mean, vec3(0.3, 0.59, 0.11));
       const replaced = a.mul(c).div(mean);
       const detailed = col.mul(mix(float(1), lumA.div(max(lumM, float(0.02))), 0.55));
-      col.assign(select(mode.greaterThan(0.5), replaced, detailed).mul(cavity));
+      // v4: terrazzo keeps its chip contrast (oversight: 'lost the polished-stone read')
+      const replacedC = select(id.equal(5), max(c.add(replaced.sub(c).mul(1.55)), vec3(0.02)), replaced);
+      col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity));
     });
     // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
     // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
@@ -357,8 +362,13 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const motes = (Fn(() => fbm(vec2(uvG.x.mul(9).sub(time.mul(0.15)), uvG.y.mul(3).add(time.mul(0.05)))))());
   const shutter = h21(vec2(floor(time.mul(18)), 5.5)).mul(0.14).add(0.86);
   const beamOp = float(1).sub(abs(uvG.y)).pow(1.5).mul(float(1).sub(uvG.x.mul(0.65))).mul(motes.mul(0.6).add(0.4)).mul(0.11).mul(shutter);
-  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), glassCol);
-  mat.opacityNode = select(isBeam, beamOp, glassOp);
+  // 29 floor glint (v4): the soft reflection of a pendant in a polished floor; uv in metres from its centre, radius in
+  // the variant slot; stronger at grazing angles, weaker where worn (wear in pat.z)
+  const isGlint = floor(patG.x.add(0.5)).equal(29);
+  const gR = max(patG.y, float(0.1)), gvy = clamp(normalize(cameraPosition.sub(positionWorld)).y, 0, 1);
+  const glintOp = exp(length(uvG).div(gR).pow(2).mul(-3.0)).mul(float(1).sub(gvy).pow(2).mul(0.55).add(0.12)).mul(float(1).sub(patG.z.mul(0.85))).mul(lampPower);
+  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), glassCol));
+  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, glassOp));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   void vec4; void min;
   return mat;

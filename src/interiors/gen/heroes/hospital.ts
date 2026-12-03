@@ -170,6 +170,10 @@ export function genHospitalER(c: GenCtx) {
   if (amb) { ambulanceEntry(c, amb, sx0, sx1, zAmbIn, zWait, H, hall); k.use(hall); }
   k.floor(x0, zWait, x1, zHall1, 0, tint(M.lino, '#7a7a68')); k.ceiling(x0, zWait, x1, zHall1, H, M.acoustic);
   k.wall(x1, zWait, x1, zHall1, 0, H, PAINT, 1); k.wall(x0, zHall1, x0, zWait, 0, H, PAINT, 1);
+  // v4: the corridor's walls are plain k.wall planes; give them the layered trim room() walls get (rail, cornice, outlets, vent)
+  k.trimEdge(x0, zWait, x1, zWait, 0, H, hallOps, PAINT, undefined, true);
+  k.trimEdge(x1, zWait, x1, zHall1, 0, H, [], PAINT, undefined, false);
+  k.trimEdge(x0, zHall1, x0, zWait, 0, H, [], PAINT, undefined, false);
   // curved nurses' station (a ring of bevelled counter segments), chart rack, a telephone
   const FW = x1 - x0;
   const ncx = x0 + FW * 0.65, ncz = zHall1 - 0.2;
@@ -188,6 +192,7 @@ export function genHospitalER(c: GenCtx) {
   k.use(hall);
   k.wall(x0, zHall1, x1, zHall1, 0, H, PAINT, -1, scr.map(([a, b]) => ({ s0: a - x0, s1: b - x0, y0: 0, y1: 2.3 })), { collide: true });
   k.wall(x1, zHall1, x0, zHall1, 0, H, TILE, -1, scr.map(([a, b]) => ({ s0: x1 - b, s1: x1 - a, y0: 0, y1: 2.3 })));
+  k.trimEdge(x1, zHall1, x0, zHall1, 0, H, scr.map(([a, b]) => ({ s0: x1 - b, s1: x1 - a, y0: 0, y1: 2.3 })), PAINT, undefined, false);
   k.use(bays);
   for (const [a, b] of scr) k.portalRect(hall, bays, a, zHall1, b, zHall1, 0, 2.3);
   const nBays = Math.max(2, Math.floor((bx1 - x0) / 2.3)), bw = (bx1 - x0) / nBays, bd = Math.min(3.0, (zEnd - zHall1) - 1.2);

@@ -21,13 +21,13 @@ import { facadeOpenings } from '../../facade';
 import { theatreRow, wallBreakup, rosetteAt } from '../../kit/arch';
 
 const CARPET = tint(M.carpetRed, '#8e2a2c');
-const PAPER_RED = tint(M.wallpaper, '#9a4434');   // lighter than true oxblood so the room reads under the baked light
+const PAPER_RED = tint(M.wallpaper, '#b45a48');   // lighter than true oxblood so the room reads under the baked light
 const PLUSH = tint(M.fabricRust, '#b03a3c');   // worn red mohair plush
 const GILT = tint(M.chrome, '#b08a4a');
 
 /** A row of shaped theatre seats (kit/arch.ts theatreRow): plush cushions and backs, cast standards, wooden armrests. */
-function seatRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], r: () => number) {
-  theatreRow(k, x0, x1, z, y, skip, PLUSH, tint(M.steel, '#5a524a'), tint(M.woodDark, '#7a4c2c'), r);
+function seatRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], r: () => number, rim = 0) {
+  theatreRow(k, x0, x1, z, y, skip, PLUSH, tint(M.steel, '#5a524a'), tint(M.woodDark, '#7a4c2c'), r, rim);
 }
 
 /** Rosettes down the centre of the house ceiling, each with a small pendant glow (most dead). */
@@ -68,10 +68,10 @@ export function genVelvetMoon(c: GenCtx) {
   wallBreakup(k, x0, zl, x0, WALL_T, 1, 0, 0, H, { ...LB, skip: [[0.3, 1.9]] });
   wallBreakup(k, x1, WALL_T, x1, zl, -1, 0, 0, H, { ...LB, skip: [[stairDoor.z0 - WALL_T - 0.1, stairDoor.z1 - WALL_T + 0.1]] });
   rosetteAt(k, (x0 + x1) / 2, H, (WALL_T + zl) / 2, tint(M.plasterCream, '#c8a878'), 0.45);
-  P.chandelier(k, (x0 + x1) / 2, (WALL_T + zl) / 2, H, 3.6);
-  for (const x of [x0 + 1.4, x1 - 1.4]) P.globeLight(k, x, (WALL_T + zl) / 2, H, 3.4);
-  for (let z = WALL_T + 1.6; z < zl - 0.6; z += 2.2) { C.sconce(k, x0 + 0.06, 2.75, z, 1, 0, 0.75, GILT); if (Math.abs(z - (stairDoor.z0 + stairDoor.z1) / 2) > 1.0) C.sconce(k, x1 - 0.06, 2.75, z, -1, 0, 0.75, GILT); }   // v3: wall practicals
-  for (const sx of [x0 + 0.9, (x0 + x1) / 2 - 1.1, (x0 + x1) / 2 + 1.1, x1 - 0.9]) if (![dA, dB].some((dd) => sx > dd[0] - 0.35 && sx < dd[1] + 0.35)) C.sconce(k, sx, 2.6, zl - 0.06, 0, -1, 0.9, GILT);   // flanking the house doors
+  P.chandelier(k, (x0 + x1) / 2, (WALL_T + zl) / 2, H, 5.0);
+  for (const x of [x0 + 1.4, x1 - 1.4]) P.globeLight(k, x, (WALL_T + zl) / 2, H, 4.4);
+  for (let z = WALL_T + 1.6; z < zl - 0.6; z += 2.2) { C.sconce(k, x0 + 0.06, 2.75, z, 1, 0, 1.1, GILT); if (Math.abs(z - (stairDoor.z0 + stairDoor.z1) / 2) > 1.0) C.sconce(k, x1 - 0.06, 2.75, z, -1, 0, 1.1, GILT); }   // v3: wall practicals
+  for (const sx of [x0 + 0.9, (x0 + x1) / 2 - 1.1, (x0 + x1) / 2 + 1.1, x1 - 0.9]) if (![dA, dB].some((dd) => sx > dd[0] - 0.35 && sx < dd[1] + 0.35)) C.sconce(k, sx, 2.6, zl - 0.06, 0, -1, 1.25, GILT);   // flanking the house doors
   k.box(x0 + 2.4, 0.004, WALL_T + 0.4, x1 - 2.4, 0.01, zl - 0.2, tint(M.carpetRed, '#8a1a1e'), { occlude: false });   // runner
   for (let q = 0; q < 4; q++) { const sx = (x0 + x1) / 2 - 1.6 + q * 1.05; k.cyl(sx, 0, zl - 1.6, 0.13, 0.03, GILT, 10); k.cyl(sx, 0.03, zl - 1.6, 0.02, 0.92, GILT, 6); k.cyl(sx, 0.95, zl - 1.6, 0.04, 0.04, GILT, 8); if (q < 3) k.tube([sx, 0.88, zl - 1.6], [sx + 1.05, 0.88, zl - 1.6], 0.025, tint(M.fabricRust, '#7a1418'), 6); }
   k.at(0, () => {
@@ -92,7 +92,15 @@ export function genVelvetMoon(c: GenCtx) {
     P.bench(k, { x: (x0 + x1) / 2, z: zl - 0.3, yaw: 0 }, 1.6, tint(M.woodDark, '#6a4428'));
     D.letterBoard(k, { x: (x0 + x1) / 2, z: zl - 0.02, yaw: 0 }, 1.4, 0.7, 2.5);
     for (const tx of [x0 + 0.4, x1 - 0.4]) P.trashCan(k, tx, zl - 0.4);
-    D.wallFrames(k, { x: x1 - 0.02, z: WALL_T + 3.4, yaw: Math.PI / 2 }, 2.6, 2.5, 3);
+    // v4: the concession back bar: a lit menu board (white letters on black), a neon-red REFRESHMENTS fascia, a strip
+    // light under the counter lip, poster frames either side of the board
+    { const mz0 = WALL_T + 2.1, mz1 = WALL_T + 4.7;
+      k.box(x1 - 0.05, 2.0, mz0, x1 - 0.02, 2.65, mz1, tint(M.black, '#141210'), { occlude: false });
+      k.box(x1 - 0.055, 2.04, mz0 + 0.05, x1 - 0.05, 2.61, mz1 - 0.05, { ...M.sign, c: [0.92, 0.9, 0.84], p: 2 }, { occlude: false });
+      k.box(x1 - 0.06, 2.7, mz0 - 0.1, x1 - 0.03, 2.86, mz1 + 0.1, tint(M.bulb, '#ff3a2a', { e: 1.6 }), { occlude: false });
+      k.light(x1 - 0.6, 2.6, (mz0 + mz1) / 2, [1.0, 0.85, 0.7], 1.6, 'bulb'); k.light(x1 - 0.5, 2.8, (mz0 + mz1) / 2, [1.0, 0.3, 0.2], 0.7, 'neon');
+      k.box(x1 - 1.2, 0.86, WALL_T + 1.95, x1 - 1.17, 0.9, WALL_T + 4.85, tint(M.bulb, '#fff0d0', { e: 1.2 }), { occlude: false });
+      for (const pz of [mz0 - 0.7, mz1 + 0.15]) k.box(x1 - 0.04, 1.6, pz, x1 - 0.02, 2.5, pz + 0.55, tint(M.bulb, '#fff0d4', { e: 0.9 }), { occlude: false }); }
     P.wallClock(k, x0 + 0.02, 2.6, WALL_T + 1.2, 1, 0);
     for (const rz of [WALL_T + 2.85, WALL_T + 5.65]) if (rz < zl - 2) P.radiator(k, { x: x0 + 0.12, z: rz, yaw: -Math.PI / 2 }, 0.8);
     P.payphone(k, { x: x1 - 0.15, z: WALL_T + 1.0, yaw: Math.PI / 2 });
@@ -118,7 +126,7 @@ export function genVelvetMoon(c: GenCtx) {
   rows.forEach((z, q) => {
     const y = -Math.min(-yS - 0.1, (q + 1) * (-yS / rows.length));
     k.box(ax0, yS - 0.2, z, ax1, y, z + 0.92, CARPET, { collide: true });
-    seatRow(k, ax0 + 0.9, ax1 - 0.9, z + 0.45, y, aisle, () => r.next());
+    seatRow(k, ax0 + 0.9, ax1 - 0.9, z + 0.45, y, aisle, () => r.next(), 0.025 + 0.12 * Math.max(0, 1 - (stageZ - z) / 12));   // v4 rim: brighter near the screen
     // v3: aisle lights at the seat ends (amber step lights low on the end standards) and a darker worn aisle runner
     for (const [a0, a1] of aisle) {
       for (const ex of [a0 + 0.04, a1 - 0.08]) k.box(ex, y + 0.12, z + 0.3, ex + 0.04, y + 0.2, z + 0.5, tint(M.bulb, '#ffb060', { e: 1.4 }), { occlude: false });

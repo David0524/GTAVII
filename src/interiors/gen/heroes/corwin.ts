@@ -210,6 +210,11 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   k.wall(L.x1, cz1, cx0, cz1, y0, y0 + H, HALL_WALL, 1, opsBack);
   k.wall(cx0, cz1, cx0, cz0, y0, y0 + H, HALL_WALL, 1, viewAtLeft ? viewOps : []);
   k.wall(L.x1, cz0, L.x1, cz1, y0, y0 + H, HALL_WALL, 1, viewAtLeft ? [] : viewOps);
+  // v4: the corridor walls get the layered trim room() walls carry (rail, cornice, outlets, vent, a riser in the worn ones)
+  k.trimEdge(cx0, cz0, L.x1, cz0, y0, y0 + H, opsFront, HALL_WALL, undefined, true);
+  k.trimEdge(L.x1, cz1, cx0, cz1, y0, y0 + H, opsBack, HALL_WALL, undefined, false);
+  k.trimEdge(cx0, cz1, cx0, cz0, y0, y0 + H, viewAtLeft ? viewOps : [], HALL_WALL, undefined, false);
+  k.trimEdge(L.x1, cz0, L.x1, cz1, y0, y0 + H, viewAtLeft ? [] : viewOps, HALL_WALL, undefined, false);
   if (viewBack) {
     // a short passage north from the corridor to the exterior wall, window at its end
     const pr = fitRect(c.ring, [bayX0, cz1, bayX1, cz1 + 0.5], [bayX0, cz1, bayX1, cz1 + 24], [], 0.15);

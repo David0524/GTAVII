@@ -48,6 +48,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
       ring[i] = dx * u.ux + dz * u.uz; ring[i + 1] = dx * u.nx + dz * u.nz;
     }
   }
+  if (u.kind === 'hero') k.rich = true;   // art pass v4: layered edge trim and wall clutter in hand-built interiors
   const ctx: GenCtx = makeCtx(k, u, req.building, req.quality, ring, req.street);
   (GENERATORS[u.kind] ?? genGenericShop)(ctx);
   if (u.kind !== 'hero') dressCells(k); // heroes are hand-dressed

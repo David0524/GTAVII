@@ -817,3 +817,41 @@ Oversight's v3 notes. Boards: `docs/interiors/bank_branch_v2v3.jpg`, `velvet_moo
 - Lobby: lightbox poster cases, a fluorescent over the concession, and sconces down both walls and flanking the house doors.
 
 **ER and the Corwin:** they pick up the same contact shadows, AO and pooled light from the bake.
+
+## v4: edge detail, floor gloss, shadows (3 Dec)
+
+Boards: `docs/interiors/bank_branch_v3v4.jpg`, `velvet_moon_v3v4.jpg`, `pennington_er_v4v5.jpg`, `corwin_sro_v3v4.jpg`.
+
+**All hero rooms**
+- `Kit.rich` is on for every hero unit. Each room() wall now gets a chair rail broken at openings, a stepped cornice, outlet plates along the floor runs, a vent grille on long walls, and a riser pipe in worn rooms. These sit on top of the existing baseboards, casings and switch plates.
+- The ER corridor and the Corwin corridors were plain `k.wall` planes. They now call `trimEdge` explicitly.
+- Fix: trimEdge compared opening heights as if relative to the floor, but callers pass absolute heights. On upper floors, baseboards ran across doorways. It now compares against the wall's own floor.
+- Shadows: solid props (≥25 cm in plan, ≥10 cm tall) now also join the bake's occupancy grid, so the lamps cast real shadows from desks, counters, gurneys and seat rows. The contact shadows stay as well.
+
+**Bank floor**
+- Terrazzo tile is 0.5 m (between v2 and v3), and the chip contrast is boosted ×1.55.
+- Each pendant has a floor glint decal (Pat.Glint): its soft reflection, stronger at grazing angles and weaker where worn.
+- The worn path is the same stone with the sheen removed.
+- The pendants put more light into the pool below them (shade ×1.5, omni ×0.25).
+- I asked the engine for SSR on High. The glints remain as the Low-tier stand-in.
+
+**Velvet Moon**
+- Film: soft building silhouettes, rounded windows with halation, a glowing horizon, and lighter grain.
+- Seat backs: a thin cool rim line from the screen, stronger near the screen.
+- Lobby: lighter wallpaper and higher fixture output. The concession now has a lit menu board, a red REFRESHMENTS fascia, a counter strip light and lit poster frames.
+- The old "lobby_back" frame was the gallery's `view=back`, which in this building lands in the auditorium. It is relabelled `house_from_screen`, and a real lobby reverse shot (`lobby_rev`) is added.
+- Art slots (one-sheets, menus) only render in the engine, not in the interiors gallery, so the lightboxes show their glow without the poster.
+- Fallen-plaster debris is now flat chunks instead of 18 cm slabs.
+
+**Triangles, High / Low**
+
+| Interior | High | Low |
+|---|---|---|
+| Velvet Moon | 138.6k | 49.4k |
+| Bank | 97.7k | 43.0k |
+| Corwin | 74.1k | 41.6k |
+| Precinct | 73.9k | 37.6k |
+| Carmen | 50.4k | 25.7k |
+| ER | 36.3k | 20.8k |
+
+All six are within the 60k Low budget.
