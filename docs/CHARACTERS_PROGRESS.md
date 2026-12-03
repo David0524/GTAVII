@@ -1849,3 +1849,21 @@ delphine:act3    mh_delphine_suit
   - grey-on-black reading too light;
   - narrower cards for white hair;
   - re-rendering scene=cast.
+
+### Hair-and-skin part 2: ICT neck seam (2026-12-03) — shot 76
+- **Defect:** Delphine's close-ups showed a jagged collar of skin flaps at the base of the head's neck, worst at the sides and nape.
+- **Cause:**
+  - The radial profile of our neck that the ICT head's neck stitches onto took the outermost body vertex per bin over 9 cm of height.
+  - That window also caught our own hidden jaw underside and skull base. Both lie nearly flat 1–3 cm above the seam and are culled from view, but they were still measured.
+  - The stitched head neck was pulled out to them.
+  - Found by elimination: hiding the head (`?nohead=1`) showed our neck clean, and two body-side fixes changed nothing.
+- **Fix** (`heads/rocketbox.ts neckProfileData(…, ring)`):
+  - One radius per angle, measured in a thin window at the seam (6 mm below to 10 mm above it).
+  - A 14 mm stitch band for ICT heads (was 35 mm).
+  - On the body side (`assemble`): our neck's triangle-stepped top is tucked in by up to 12 mm, and no triangle touching our own head part above the seam is kept.
+- **Tried and rejected:**
+  - Capping the profile at the neck's upper radius: no change.
+  - Excluding vertices above our kept neck but filling the empty bins from below: the base bins reach the trapezius, so the fill made a flat disc.
+- **Result:** no flaps from the front, side or back. A faint line remains where the two necks meet at the nape (a shading step, not geometry). A/B with `?oldneck=1`.
+- **Coverage:** the build worker gets the same profile, so ICT pool heads in the crowd's near ring are fixed too.
+- **vs GTA V/VI/RDR2:** their heads and bodies are authored as one mesh or with a hidden seam under the collar. Ours stitches a separately sourced CC-BY head onto a CC0 body, and from this change the seam no longer reads at close-up distance on bare necks.
