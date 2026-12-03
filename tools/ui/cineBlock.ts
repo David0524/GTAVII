@@ -272,7 +272,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           { t: 6, pos: [-278.95, r2(Y + 2.0), -682.9], look: [-283.0, r2(Y + 1.05), -679.0], lensMm: 24, focusM: 5.6, fStop: 4, ease: 'linear' }] },
           actors: { odessa: strip(seated('odessa', odessa)), bernard: strip(seated('bernard', bernard)), manny: actor(manny, odessa, 'idle_relaxed', null), teddy: actor(teddy, manny, 'idle_relaxed', null) } },
         // the radio's dial glow
-        s2: { camera: { keys: fixCam([r2(radio[0] + 0.8), r2(radio[1] + 0.1), r2(radio[2] - 0.22)], [radio[0], r2(radio[1] - 0.02), radio[2]], 75, 7.4, [-0.08, 0, 0.03]) }, // the whole set, then a creep in
+        s2: { camera: { keys: fixCam([r2(radio[0] + 0.3), r2(radio[1] + 0.12), r2(radio[2] - 0.85)], [radio[0], r2(radio[1] - 0.02), radio[2]], 75, 7.4, [-0.03, 0, 0.08]) }, // down the counter (from the lobby the desk cage's bars stood in front of it)
           actors: { odessa: strip(seated('odessa', odessa)), bernard: strip(seated('bernard', bernard)), manny: actor(manny, odessa, 'idle_relaxed', null), teddy: actor(teddy, manny, 'idle_relaxed', null) } },
         // Odessa, still
         s3: { camera: { keys: shot('mcu', odessa, manny, S, 50, 4.6, { subjectH: 1.22 }) }, actors: { odessa: strip(seated('odessa', odessa, { expr: [{ t: 0, name: 'lip_press', w: 0.3, blend: 0 }] })), bernard: strip(seated('bernard', bernard)), manny: actor(manny, odessa, 'idle_relaxed', null), teddy: actor(teddy, manny, 'idle_relaxed', null) } },
