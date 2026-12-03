@@ -35,6 +35,8 @@ function b64(buf: ArrayBuffer): string {
 }
 
 export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** Log district weights every ~0.25 s. */ mixLog?: boolean;
+    /** Weather override: rain intensity keys [t, rain 0..1] (wet follows); one rain surface alone. */ rain?: [number, number][]; rainSolo?: string;
+    /** Game minutes per real second (time-lapse; default 1/60, real time). */ clockRate?: number; /** Start the clock here (minutes after midnight) / on this date instead of the scenario's. */ clockAt?: number; date?: string;
     /** A scripted attached vehicle 6 m from the listener: engine profile and [t, rpm, load] keyframes (linear), skids [t, surface]. */
     /** Scripted player car 6 m off: keys [t, rpm, load, speed m/s?]; `cabin`: the listener sits in it (at its position);
      *  `brake` keys [t, pedal]; `indicator` [from, to] s; `surface` under the tyres. */
@@ -52,10 +54,13 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   if (o.profile) sys.setLoudnessProfile(o.profile);
   if (o.only) { const keep = new RegExp(o.only); sys.debug.vm.mute = { test: (n: string) => !keep.test(n) } as RegExp; }
   if (o.solo) for (const b of ['radio', 'dialogue', 'sfx', 'ambience', 'ui'] as const) if (b !== o.solo) sys.setBusVolume(b, 0);
+  if (o.clockAt !== undefined || o.date) sc.clock = { minutes: o.clockAt ?? sc.clock.minutes, date: o.date ?? sc.clock.date };
   sys.setClock(sc.clock.minutes, sc.clock.date); sys.setWeather(sc.weather);
   if (sc.power) sys.setPower('all', sc.power);
   if (o.interior) sys.setInterior(o.interior, { blend: 1, id: o.interiorId });
   if (sc.weather === 'rain') { sys.debug.env.weather.rain = 1; sys.debug.env.weather.wet = 1; }
+  if (o.rainSolo) sys.debug.ambience!.rainSolo = o.rainSolo;
+  if (o.events?.some((e) => e.play === 'thunder')) sys.debug.ambience!.autoThunder = false; // a test's own strikes only
   const map = new CityMap(streets);
   const st = sc.start(map);
   const preset = AUDIO_PRESETS[quality];
@@ -88,7 +93,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     sim.fire(type, { id: p.who ?? 2, act: ACTS[p.act ?? 0], length: p.length ?? 3, chainDepth: p.depth ?? 0, reason: p.rage ? 'rage' : 'blocked', x: st.x + off[0], z: st.z + off[1], kind: KINDS[p.kind ?? 0], response: RESP[p.response ?? 0], archetype: 'npc.garment_pushboy', pool: 'barks.garment', context: CTX[p.context ?? 0], dirX: 1, dirZ: 0, by: 'ped', byPlayer: !!p.byPlayer });
   };
   // Combat events: 'gun:<tier>', 'hit:<material>', 'whiz' (a round passing ~1.5 m from the listener), 'gunfoley:<kind>'.
-  const shots: (ShotReport & { t: number })[] = []; const mixLog: Record<string, number>[] = [];
+  const shots: (ShotReport & { t: number })[] = []; const mixLog: Record<string, unknown>[] = [];
   const combatEvent = (e: string, at: [number, number, number], t: number) => {
     const [kind, arg] = e.split(':');
     if (kind === 'gun') { const r = sys.gunshot(at, arg as GunTier, e.endsWith(':click') ? { family: 'test.click' } : {}); if (r) shots.push({ ...r, t }); }
@@ -114,6 +119,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     else if (name === 'copKilled') gp('copKilled', { id: 'cop.3', by: 'player', at: [at[0], 0, at[1]], precinct: 'precinct.midtown_central' });
     else if (name === 'cleared') gp('police', { kind: 'cleared', report: 1, precinct: 'precinct.midtown_central', why: 'decay' });
   };
+  const tinStops = new Map<string, () => void>();
   let skidTick: ((now: number) => void) | null = null;
   if (o.drive) {
     const d = o.drive;
@@ -137,7 +143,9 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   const listener = () => ({ position: [x, heightAt(x, z) + 1.8, z] as [number, number, number], forward: [st.dx, 0, st.dz] as [number, number, number], up: [0, 1, 0] as [number, number, number], velocity: [st.dx * sc.walk, 0, st.dz * sc.walk] as [number, number, number] });
   let minutes = sc.clock.minutes;
   const tick = () => {
-    x += st.dx * sc.walk * step; z += st.dz * sc.walk * step; minutes += step / 60;
+    x += st.dx * sc.walk * step; z += st.dz * sc.walk * step; minutes += step * (o.clockRate ?? 1 / 60);
+    if (o.rain) { const K = o.rain, t = ctx.currentTime; let r = K[K.length - 1][1]; if (t <= K[0][0]) r = K[0][1]; else for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { r = K[i - 1][1] + (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]) * (K[i][1] - K[i - 1][1]); break; }
+      const w = sys.debug.env.weather; w.rain = r; w.wet = Math.max(w.wet, r); sys.setWeather(r > 0.005 ? 'rain' : (w.wet > 0.05 ? 'overcast' : 'clear'), r); }
     sim.update(step, { x, z }, minutes / 60); skidTick?.(ctx.currentTime);
     for (const w of sim.vendorViews) if (pushing.has(w.id)) w.cartX += 1.1 * step;
     sys.setClock(minutes, sc.clock.date);
@@ -146,10 +154,10 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   };
   for (let k = 1; k <= frames; k++) {
     const t = k * step;
-    void ctx.suspend(t).then(() => { tick(); if (k % 62 === 0) voiceLog.push(sys.stats.voices.real ?? 0); if (o.mixLog && k % 16 === 0) mixLog.push({ t: +t.toFixed(2), x: +x.toFixed(1), z: +z.toFixed(1), ...sys.debug.ambience!.mixState, ...Object.fromEntries(Object.entries(sys.debug.ambience!.mix).map(([a, b]) => [a, +(b as number).toFixed(3)])) }); for (const e of sc.events ?? []) if (Math.floor(e.t / step) === k) /* exactly one frame per event (|e.t - t| < step/2 missed half-step times) */ e.play.startsWith('vendor:') ? vendorEvent(e.play, e.params) : e.play.startsWith('sim:') ? simEvent(e.play.slice(4), e.offset, e.params) : e.play.startsWith('gpshot:') ? (() => { // through gameplay's 'shot' event: origin at the offset, aimed 3 m beside the listener
+    void ctx.suspend(t).then(() => { tick(); if (k % 62 === 0) voiceLog.push(sys.stats.voices.real ?? 0); if (o.mixLog && k % 16 === 0) mixLog.push({ beds: sys.debug.ambience!.bedGains(), hour: minutes / 60, t: +t.toFixed(2), x: +x.toFixed(1), z: +z.toFixed(1), ...sys.debug.ambience!.mixState, ...Object.fromEntries(Object.entries(sys.debug.ambience!.mix).map(([a, b]) => [a, +(b as number).toFixed(3)])) }); for (const e of sc.events ?? []) if (Math.floor(e.t / step) === k) /* exactly one frame per event (|e.t - t| < step/2 missed half-step times) */ e.play.startsWith('vendor:') ? vendorEvent(e.play, e.params) : e.play.startsWith('sim:') ? simEvent(e.play.slice(4), e.offset, e.params) : e.play.startsWith('gpshot:') ? (() => { // through gameplay's 'shot' event: origin at the offset, aimed 3 m beside the listener
       const ox = x + (e.offset?.[0] ?? 0), oz = z + (e.offset?.[1] ?? 0), oy = heightAt(ox, oz) + 1.4, tx = x - 3 * st.dz, tz = z + 3 * st.dx, ty = heightAt(x, z) + 1.6;
       const L = Math.hypot(tx - ox, ty - oy, tz - oz) || 1; gp('shot', { weapon: e.play.slice(7), origin: [ox, oy, oz], dir: [(tx - ox) / L, (ty - oy) / L, (tz - oz) / L], player: false, indoors: !!e.params?.indoors });
-    })() : e.play.startsWith('weapon:') ? (() => { const r = sys.weaponShot([x + (e.offset?.[0] ?? 0), heightAt(x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)) + 1.4, z + (e.offset?.[1] ?? 0)], e.play.slice(7), { indoors: !!e.params?.indoors }); if (r) shots.push({ ...r, t }); })() : e.play.startsWith('step:') ? sys.footstep({ position: [x + (e.offset?.[0] ?? 1), heightAt(x, z) + 0.05, z + (e.offset?.[1] ?? 0)], surface: e.play.slice(5), intensity: e.params?.intensity ?? 0.8, who: 'player' }) : e.play.startsWith('foley:') ? sys.foley(e.play.slice(6) as 'vault', [x + (e.offset?.[0] ?? 1), heightAt(x, z) + 0.8, z + (e.offset?.[1] ?? 0)], e.params?.intensity ?? 0.7) : e.play.startsWith('quest:') ? sys.questState(e.play.split(':')[1], e.play.split(':')[2] as 'after') : e.play.startsWith('gp:') ? gpEvent(e.play.slice(3), [x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)]) : /^(gun|hit|whiz|gunfoley)/.test(e.play) ? combatEvent(e.play, [x + (e.offset?.[0] ?? 0), heightAt(x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)) + 1.4, z + (e.offset?.[1] ?? 0)], t) : sys.play(e.play, e.offset ? [x + e.offset[0], 1, z + e.offset[1]] : undefined, e.params); return ctx.resume(); });
+    })() : e.play.startsWith('weapon:') ? (() => { const r = sys.weaponShot([x + (e.offset?.[0] ?? 0), heightAt(x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)) + 1.4, z + (e.offset?.[1] ?? 0)], e.play.slice(7), { indoors: !!e.params?.indoors }); if (r) shots.push({ ...r, t }); })() : e.play.startsWith('step:') ? sys.footstep({ position: [x + (e.offset?.[0] ?? 1), heightAt(x, z) + 0.05, z + (e.offset?.[1] ?? 0)], surface: e.play.slice(5), intensity: e.params?.intensity ?? 0.8, who: 'player' }) : e.play.startsWith('foley:') ? sys.foley(e.play.slice(6) as 'vault', [x + (e.offset?.[0] ?? 1), heightAt(x, z) + 0.8, z + (e.offset?.[1] ?? 0)], e.params?.intensity ?? 0.7) : e.play.startsWith('say:') ? (() => { const [spk, text, em] = e.play.slice(4).split('|'); void sys.say(spk, text, [x + 2, heightAt(x, z) + 1.6, z], { emotion: em }); })() : e.play.startsWith('line:') ? (() => { const [spk, text, em] = e.play.slice(5).split('|'); const id = `test.line${e.t}`; sys.dialogue.registerScript({ id, lines: [{ id: 'l1', speaker: spk, text, emotion: em }] } as never); void sys.dialogue.play(id, 'l1'); })() : e.play.startsWith('route:') ? void sys.routeCall(e.play.split('|')[0].slice(6), e.play.split('|')[1], e.play.split('|')[2]) : e.play.startsWith('tinbird:') ? (() => { const at: [number, number, number] = [x + (e.offset?.[0] ?? 0), heightAt(x, z) + 1.4, z + (e.offset?.[1] ?? 0)]; if (e.play === 'tinbird:on') tinStops.set('t', sys.tinBird('test.tin', at)); else { tinStops.get('t')?.(); tinStops.delete('t'); } })() : e.play.startsWith('hydrant:') ? sys.hydrant(x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0), e.play === 'hydrant:on') : e.play.startsWith('quest:') ? sys.questState(e.play.split(':')[1], e.play.split(':')[2] as 'after') : e.play.startsWith('gp:') ? gpEvent(e.play.slice(3), [x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)]) : /^(gun|hit|whiz|gunfoley)/.test(e.play) ? combatEvent(e.play, [x + (e.offset?.[0] ?? 0), heightAt(x + (e.offset?.[0] ?? 0), z + (e.offset?.[1] ?? 0)) + 1.4, z + (e.offset?.[1] ?? 0)], t) : sys.play(e.play, e.offset ? [x + e.offset[0], 1, z + e.offset[1]] : undefined, e.params); return ctx.resume(); });
   }
   sys.update(step, listener());
   const t0 = performance.now();
@@ -172,7 +180,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     id, title: sc.title, quality, profile: o.profile ?? 'mobile', sr, seconds, renderMs, pcm: b64(inter.buffer),
     checks: { nan, subnormals: sub, samplePeak: peak, maxRealVoices: maxReal, voiceCap: preset.voices, maxTotalVoices: maxTotal, connectedBeforeUnload: connectedBefore, leakedNodes: leaked.length, leakedTypes: leaked.slice(0, 20), nodesCreated: created.n, limiter: stats.mixer },
     timing: { frames: timing.length, p50: pct(0.5), p95: pct(0.95), p99: pct(0.99), max: timing[timing.length - 1], mean: timing.reduce((a, b) => a + b, 0) / Math.max(1, timing.length) },
-    stats: { ...stats, voices: stats.voices, voiceLog }, inside: { gain: sys.debug.vm.insideGain, lp: sys.debug.vm.insideLp }, shots, mixLog, spikes, crack: sys.debug.gunfire?.lastCrack ?? null, dispatchLog, lineLog,
+    stats: { ...stats, voices: stats.voices, voiceLog }, inside: { gain: sys.debug.vm.insideGain, lp: sys.debug.vm.insideLp }, thunder: sys.debug.ambience?.lastThunder ?? null, hydrantsOpen: sys.debug.ambience?.hydrantsOpenNow() ?? 0, canyon: { ...sys.debug.env.canyon.state }, shots, mixLog, spikes, crack: sys.debug.gunfire?.lastCrack ?? null, dispatchLog, lineLog,
   };
 }
 

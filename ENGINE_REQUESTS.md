@@ -282,3 +282,27 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Player takes the car:** `handoff.keep(simId)` stops the hand-off from driving or demoting it. Once the sim has despawned the agent, `handoff.forget(simId)` hands the Vehicle over to gameplay.
 - **Cap:** at most 8 cars are promoted at once (`maxLive`). Past that, the farthest is demoted early and returned by the next `update()`.
 - **Known gap:** the proxy's cargo box doesn't carry the box-truck livery yet, so the lettering appears when a truck is promoted.
+
+## From audio: 21. Weather, lightning and hydrants
+- **What:**
+  - **Weather:** call `audio.setWeather('rain', intensity)` with an intensity from 0.2 (drizzle) to 1 (downpour). It used to be all-or-nothing.
+  - **Lightning:** flash the sky on `audio.on('lightning', { distance, delay, near })`. Audio already emits it, and the thunder arrives `delay` seconds later (distance / 343). A scripted storm can call `audio.thunder(distanceMetres)`.
+  - **Hydrants:** when the player opens or shuts one (or a script does), call `audio.hydrant(x, z, open)`.
+- **Why:**
+  - Rain level, its texture (patter to roar), the downspouts and the splashes all follow the intensity.
+  - The thunder delay is measured against distance (weather-check E).
+  - Summer side-street hydrants run on their own schedule; these calls add or stop game-driven ones.
+- **Fallback:**
+  - `setWeather('rain')` with no intensity is a downpour, as before.
+  - Without a listener for `lightning`, there's thunder with no flash.
+  - Without `hydrant` calls, only the scheduled summer hydrants run.
+
+## From audio: 22. Sound-source props: the tin bird
+- **What:** when the interiors prop marker "one tin bird still chirping (sound source)" is placed (the clothing-shop window on E 31st St, unit b379u1, the tin_birds stranger's tell), call `const stop = audio.tinBird('prop.tin_bird', windowPosition)`. When the tin_birds stranger is done and the window empties, call `stop()`.
+- **Why:** narrative wants the wind-up chirp every 3–6 s, quiet, audible within about 6 m. props-check measures this: in its band, 8 dB over the 3 a.m. street at 6 m, under it by 15 m. Audio has no prop positions of its own.
+- **Fallback:** without the call the window is silent, and the stranger still works.
+
+## From audio: 23. Forward route call-outs to audio
+- **What:** the HUD already commits `'audio:route_call', { voice, text }` (GameHud.ts). Forward it to `audio.routeCall(voice, text, passengerCastId)`. `passengerCastId` is the companion's cast id (for example `char.odessa_pruitt`, `npc.cab_fare_night_worker`), when there is one.
+- **Why:** the call is spoken in the passenger's own voice, stitched from build-time fragments, with the line as subtitle. route-check covers all 1,105 context × speaker × template × street combinations; Nick's double-slot line is included.
+- **Fallback:** without the passenger id, each context's default voice is used: a businessman fare, the cab driver, Rose for the cardiac fare. Without the forwarding, the HUD shows the turn and nobody speaks.

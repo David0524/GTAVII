@@ -48,7 +48,7 @@ export type Category =
 /** Distance curves: gain = ref / (ref + roll * (d - ref)) above ref, faded to 0 over the last 20% before max. */
 export const CURVES: Record<Category, { ref: number; max: number; roll: number; wet: number }> = {
   vehicle: { ref: 4, max: 260, roll: 0.55, wet: 0.35 },
-  horn: { ref: 5, max: 700, roll: 0.4, wet: 0.5 },
+  horn: { ref: 5, max: 700, roll: 1.0, wet: 0.5 }, // 1/r (was 0.4: barely fell off; user playtest)
   siren: { ref: 8, max: 1800, roll: 0.9, wet: 0.6 },
   tyre: { ref: 4, max: 300, roll: 0.55, wet: 0.4 },
   impact: { ref: 5, max: 400, roll: 0.5, wet: 0.5 },
@@ -74,7 +74,7 @@ export const CURVES: Record<Category, { ref: number; max: number; roll: number; 
  * Leq at 30 m), and the crowd reads clearly on the sidewalks.
  */
 export const MIX_DB: Record<Category, number> = {
-  vehicle: 14, horn: 12, siren: 3, tyre: 9, impact: 9, footstep: 8, voice: 0, crowd: -1, emitter: 6, subway: 8, radio: 4, animal: 6, weather: 0, bed: 0, ui: 0, gunfire: 8,
+  vehicle: 14, horn: 6, siren: 3, tyre: 9, impact: 9, footstep: 8, voice: 8, crowd: -1, emitter: 6, subway: 8, radio: 4, animal: 6, weather: 0, bed: 0, ui: 0, gunfire: 8,
 };
 export const MIX_GAIN = Object.fromEntries(Object.entries(MIX_DB).map(([k, v]) => [k, Math.pow(10, v / 20)])) as Record<Category, number>;
 

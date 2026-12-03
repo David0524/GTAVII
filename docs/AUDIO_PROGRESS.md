@@ -10,7 +10,7 @@ Branch: `claude/audio-tenderloin-74` (from `claude/tenderloin-74-engine-qi54lt`)
 | Street-canyon acoustics from footprints, interiors, occlusion + corner diffraction | **Done**, measured |
 | iOS/Safari unlock, background/interrupt/bfcache handling | **Done in code; needs the real-device checklist** (`docs/AUDIO_DEVICE_CHECKLIST.md`) |
 | Streaming (Opus/WebM + AAC/MP4), memory budget, area preload | **Done** (thunder streamed; everything else baked in a worker) |
-| Ambience (beds, gratings + real subway lines, AC, steam, neon, signals, sirens, window/bar radios, birds, kids, garment district, weather, brownout, calendar events) | **Done, first pass** |
+| Ambience (beds, gratings + real subway lines, AC, steam, neon, signals, sirens, window/bar radios, birds, adult park life (chess tables, benches), garment district, weather, brownout, calendar events) | **Done, first pass** |
 | Vehicles (procedural engines, traffic mass, horns, skids, impacts, brakes, doors, compactor, manholes) | **Done, first pass** (driven by a mock sim until sim/vehicles merge) |
 | Reactions (honk, collision, nearMiss, hail), footsteps by surface, crowd walla | **Done, first pass** |
 | Radio framework (real-time stations, news by date, static, speakers) | **Done**; music = **procedural period-style instrumentals** (soul/disco, salsa, easy strings, jazz), narrative's 4 stations wired |
@@ -93,7 +93,7 @@ for me to describe its audio reliably, so it isn't characterised below.
 | Footsteps by surface | Many surfaces, shoes, speeds; clean animation sync | 12 surfaces + traversal foley, kerb and grating auto-detected | Synthesised cloth/body foley is thin; no shoe types; sync waits on characters' events (request 9) |
 | Gunfire and canyon echo | Signature tails and slapback in city streets | Built: per-shot image-source echoes from the real facades, travel time, HDR window; echo timing measured (26/26) | Synthesised shots are cleaner than recordings; few mechanical layers |
 | Vehicle engines | Recorded, multi-layer engines with loads, gears, backfires | Procedural per-cylinder engines with real firing orders, load, gears, Doppler, LOD to traffic beds | Cleaner and more "synthetic" than recordings, especially at steady mid revs. Plan: add mechanical noise layers and per-class variation |
-| Crowd walla | Recorded crowds with intelligible fragments and reactions | Density-driven formant walla on both sidewalks, kids in parks, narrative barks on horns/collisions | Formant babble is clearly synthetic up close; speech is eSpeak (placeholder tier) |
+| Crowd walla | Recorded crowds with intelligible fragments and reactions | Density-driven formant walla on both sidewalks, adult park life (chess tables, a bench conversation), narrative barks on horns/collisions | Formant babble is clearly synthetic up close; speech is eSpeak (placeholder tier) |
 | Police dispatch | Radio chatter as a key cue | Built: stitched scanner from build-time fragments, driven by gameplay's radio/police/copKilled events; officer-down sequence with alert and siren surge | eSpeak fragments sound robotic; scanner is non-positional only (no car/cop radios yet) |
 | Mix and ducking | Strong dynamic mixing; dialogue always clear; music ducks | Dialogue sidechain ducking, category mixing desk, loudness profiles, TP limiter, measured −16/−23 LUFS sessions, HDR window on gunfire | The HDR window covers gunfire only; explosions and crashes should use it too |
 | Score cues | Adaptive score and radio | Procedural period instrumentals exist | Radio stations paused by the user; no adaptive score yet |
@@ -262,6 +262,66 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Narrative's content:** the local copy was refreshed from narrative's branch, where "Confused Edison" replaces "Hudson Union", and voices were re-rendered: 560 changed lines rendered, 5,402 reused from the cache, 0 failed; 5,962 lines in all.
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
+
+## Horns, after the user's playtest (P0, 2026-12-03)
+The user reported: "Car horns are very loud, especially while there is dialogue." `npx tsx tools/audio/horn-check.ts` now passes:
+
+| Check | Result |
+|---|---|
+| A. Dialogue over a horn 12 m away, rush hour on Herald Square (pass ≥ 10 dB; street ducked 8–12 dB) | Scene line 14.4 dB over the horn, street ducked 8.8 dB. Overheard line 12.2 dB over, ducked 10.8 dB. (Speech active level.) |
+| B. Horn rate, 120 s on Herald Square (pass 4–12 a minute) | The sim asked for 57 a minute; 8.5 a minute sounded, 97 were gated |
+| C. A horn at 30 m against the street | −0.8 dB (tuned to about +10 before) |
+
+- **Line duck:** while any line plays (scene, phone or overheard, but not the police scanner), horns, sirens and AI traffic hold 12 dB down. It's a fast attack with a ~400 ms release after the line, held through the gaps between words. A −4 dB signal ducker adds a little on loud syllables. The street has its own sub-bus (`Mixer.streetIn`), and its reverb send ducks too.
+- **Horn level:** −6 dB in the mix, and the distance curve is now 1/r. The old curve fell only 19 dB by 100 m.
+- **Rate:** each car honks at most once per 12 s. Only one horn can sound within 30 m of the listener at a time, and there's a budget of 8 a minute (bursts of 2). A gated honk skips its double toot and the driver's remark. Scripted horns (`audio.play('horn')`) always sound.
+- **Dialogue level:** the "voice" category is +8 dB. Lines sat about 7 dB under the rush-hour street because the mix was calibrated with no dialogue in the scenes. The police scanner and the hail whistle keep their old levels.
+- **Test fix:** a muted dialogue voice in a test still keys the duckers (`Mixer.keyOnly`). Before, muting the line to measure the horn also switched the ducking off.
+- **Main suite:** −15.98 and −22.91 LUFS; Herald Square ~1 dB quieter in the home-theatre mix with fewer, softer horns.
+
+## Route call-outs, stitched (narrative route_calls.json, 2026-12-03)
+`npx tsx tools/audio/route-check.ts` passes:
+- **Coverage:** 1,105 of 1,105 calls fully rendered. That is every context (fare, fare_tourist, cabbie, emergency, odessa, delphine, nick), every speaker it can have, every templated line, and every street or avenue name the UI can put in a slot.
+- **Runtime:** five calls as the UI sends them play stitched, with no placeholder, at −26 to −20 dB. One of them uses its slot twice.
+- **How it works:**
+  - Each template's text around its slots is rendered per speaker and emotion. The street names are rendered as the UI words them ("Thirty-First", "Eighth Avenue") in the context's commonest emotion.
+  - The runtime joins the takes with 60 ms gaps and plays the result as the passenger.
+  - The emergency calls are Rose's (`npc.cab_fare_night_worker`). Content shows she calls the turns while Artie is the patient.
+- **Limit:** a stitched line has a small pause at each join, and the slot name keeps one emotion per context. It's clearly better than the placeholder, but less fluid than a whole read.
+
+## Weather and time of day, measured (oversight milestone, 2026-12-03)
+`npx tsx tools/audio/weather-check.ts` covers parts A–H, and all pass. The listening montage is `shots/audio/weather.ogg` (408 s): each rain surface, a downpour building and draining, splashes, thunder, wind in a canyon, a hydrant, the dawn chorus and a day in 96 s.
+
+| Check | Result |
+|---|---|
+| A. Rain by surface, each alone at 0.7 (pass: every pair ≥ 2 dB) | Puddles, pavement, fire-escape iron, awning canvas, park leaves and a car roof heard from the cabin. Closest pair: puddle vs leaves, 3.9 dB |
+| B. Drizzle 0.2 → steady 0.5 → downpour 1.0 (pass: ≥ 3 dB a step) | −50.1 → −42.5 → −37.8 dB. Separately audible drops: 17 → 2 → 1 a second (the drops merge into a roar, as heavy rain does) |
+| C. Downspouts and storm drains, rain from 5 s to 45 s | Silent before; −48 dB at 10 s rising to −42 at 44 s; still −42.5 at 60 s and −45.7 at 118 s (roofs drain for minutes) |
+| D. Puddle splashes | 16 player steps: 8 splashes wet, 0 dry; 2–8 kHz energy +5.8 dB. A car at 12 m/s for 20 s: 8 tyre splashes wet, 0 dry |
+| E. Thunder 1,029 m away | Onset 3.018 s after the lightning (expected 3.000). Facade echo (114 ms) self-similarity 0.23 in the canyon vs −0.06 in the open park, which has no echoes. Far (4.5 km) vs near: −10 dB, and the share above 1 kHz −44.9 vs −19.2 dB (air absorption) |
+| F. Wind | Gust depth (std dev of 0.25 s level) 5.2 dB between Garment District towers (h/w 3.3) vs 2.3 dB in Bryant Park; corner whistles 34 vs 0 |
+| G. Hydrant | Game-opened: −30.7 dB at 10 m, −43.0 at 40 m; silent once shut. The summer schedule opens hydrants on a dry June afternoon only (1 across the map; 0 at 3 a.m., in December, or in rain) |
+| H. Time of day | Park birds −140 / −30.2 / −30.5 / −37.7 / −38.7 dB at 4:00 / 5:30 / 6:30 / 9:00 / 14:00 (dawn chorus). The same distant train in its band is −11.3 dB under everything else at 3 a.m. vs −23.2 at 2 p.m.; a siren −2.9 vs −24.4. Over a whole day in 96 s, the steepest bed fade is 0.72 dB per game minute (pass ≤ 1) |
+
+- **Found and fixed while measuring:**
+  - **Rain level:** the rain's drop pool saturated, so a downpour was barely louder than steady rain (+2.3 dB). Rings now end at −50 dB, and drops that find the pool full put their energy into a noise band. The bed is trimmed so a downpour sits where it did.
+  - **Wash colour:** every surface shared one 2.6–3.1 kHz wash, so puddles sounded like iron. The wash now takes its colour and amount from the surfaces.
+  - **NaN:** the new dawn-bird bakes produced NaN (a negative base raised to a fractional power), and that silenced the whole mix after the first robin. Fixed; part H now fails on any NaN.
+  - **Bank thrashing:** groups the scene wanted could evict each other (24 evictions, birds lost). The bank no longer evicts a wanted group, and the far train bakes at 16 kHz.
+  - **Silent distant sounds:** the ship horn had been placed beyond the 1.8 km siren curve and occluded, so it never sounded. It, the train and distant sirens now carry over the rooftops (unoccluded, with a fixed diffraction loss).
+  - **Bed switches:** the park bed switched on at 9:00 (a 35 dB step, the old kids bed; see below), and the crowd babble stepped with the sim's pedestrian count. Both now fade.
+  - **Measurement:** level comparisons use the uncompressed home-theatre mix, and band measurements use FFTs, after octave-filter skirts and mobile's compressor misled two checks.
+  - **Main suite timeline:** new event kinds and gusts draw from their own random generators, so the main suite keeps its event timeline. A shifted storm had moved the rain session by 2 dB.
+- **No-child rule (oversight, 2026-12-02):** the park "kids" bed and the walla generator's child mode are removed. Adult park life replaces them: chess-table chatter with piece clacks and clock presses, a bench conversation, pigeon take-offs. `tools/audio/no-child-check.ts` asserts that every crowd talker instantiated is adult (20–27 per scene; f0 ≤ 225 Hz), and scans the sources and casting. The transistor radio oversight suggested is not added, because radio-style content stays paused.
+- **Main suite:** sessions −15.75 and −22.52 LUFS, TP −1.50; all checks pass (weather, vehicle, gun, weapon, footstep, elevator, ambience and no-child checks re-run and pass).
+- **vs RDR2:**
+  - **RDR2 is the bar:** recorded rain on every material, layered and positional; wind through specific geometry; a dawn chorus with dozens of species; thunder that rolls across valleys.
+  - **Where we match it:** the structure. Rain by surface, including from inside a vehicle, intensity changing the texture and not just the level, water that keeps running after the rain, thunder delayed by distance and echoed by the street canyon, gusts that depend on the geometry, birds by time of day.
+  - **Where we're behind:**
+    - Every sound is synthesised, so up close the water and birds are cleaner and less varied than RDR2's recordings.
+    - The birds are generic types: two dawn species, not dozens.
+    - There's no rain on characters' clothes yet.
+  - **GTA V (from memory, not measured here):** its city rain doesn't, as far as I know, distinguish awnings, fire escapes, downspouts or storm drains, or time and echo its thunder by distance and canyon. Worth confirming by ear before claiming it.
 
 ## Vehicles II: hybrid engines, the driver's seat, brakes (oversight milestone, 2026-12-02)
 `npx tsx tools/audio/vehicle-check.ts` now covers parts A–M. All parts pass. The montages are:

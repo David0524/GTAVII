@@ -14,7 +14,7 @@ const args = process.argv.slice(2);
 const opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const SECONDS = +opt('seconds', '20'), ONLY = opt('only', '');
 const GROUPS = opt('groups', '').split(',').filter(Boolean);
-const DEFAULT_GROUPS = ['^bed\\.roar', '^traffic\\.sector', '^bed\\.(walla|kids)', '^traffic\\.\\d', '^horn', '^(em|bed\\.(hum|wind|rain))', '^(siren|step|bird|cart|dock|signal|manhole|whistle|chirp|impact|glass|brake|bus|thunder|truck|jack|ship|drip)', '.'];
+const DEFAULT_GROUPS = ['^bed\\.roar', '^traffic\\.sector', '^bed\\.(walla|parkTalk|bench)', '^traffic\\.\\d', '^horn', '^(em|bed\\.(hum|wind|rain))', '^(siren|step|bird|cart|dock|signal|manhole|whistle|chirp|impact|glass|brake|bus|thunder|truck|jack|ship|drip)', '.'];
 
 async function main() {
   const server = await createServer({ server: { port: 5197, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();

@@ -70,6 +70,8 @@ export const CURVE = {
   garment: [[0, 0], [6.5, 0], [7.5, 1], [12, 0.9], [17.5, 0.8], [18.5, 0], [24, 0]] as [number, number][],
   sirens: [[0, 1], [4, 0.7], [8, 0.5], [16, 0.6], [20, 0.9], [24, 1]] as [number, number][],
   dark: [[0, 1], [5.2, 1], [5.8, 0], [20.4, 0], [21, 1], [24, 1]] as [number, number][],
+  /** Dawn chorus (June: first song ~4:30, first light ~5:00, sunrise 5:25): full by 4:55, fading after 7. */
+  chorus: [[0, 0], [4.3, 0], [4.9, 1], [6.4, 1], [7.5, 0.25], [9, 0], [24, 0]] as [number, number][],
 };
 
 /** 0 = Sunday. */

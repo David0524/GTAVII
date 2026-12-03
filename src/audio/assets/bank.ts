@@ -11,15 +11,15 @@ import { Rng } from '../worklets/dsp';
 
 export const GROUPS: Record<string, string[]> = {
   boot: ['ui.move', 'ui.select', 'ui.back', 'ui.map', 'ui.switch', 'ui.pickup', 'ui.coins', 'step.concrete', 'step.asphalt', 'step.grating', 'step.park', 'door.slam', 'impact.light', 'signal.click', 'whistle.hail', 'brake.squeal', 'manhole.clank', 'drip'],
-  traffic: ['impact.heavy', 'glass', 'bus.door', 'impact.fender', 'exhaust.pop', 'gear.clunk', 'air.hiss', 'flasher.on', 'flasher.off', 'dash.tick', 'cabin.rattle'],
+  traffic: ['impact.heavy', 'glass', 'bus.door', 'impact.fender', 'exhaust.pop', 'gear.clunk', 'air.hiss', 'flasher.on', 'flasher.off', 'dash.tick', 'cabin.rattle', 'splash.foot', 'splash.tyre', 'tin.bird'],
   vendors: ['vendor.steam', 'vendor.sizzle', 'vendor.roaster', 'vendor.bell', 'vendor.chime', 'vendor.change', 'vendor.spill', 'vendor.rag', 'cart.rattle'],
   combat: ['gun.snub', 'gun.pistol', 'gun.sawnoff', 'gun.rifle', 'gun.smg', 'gun.far.handgun', 'gun.far.shotgun', 'gun.far.rifle', 'gun.tail', 'bullet.crack', 'impact.flesh', 'impact.water', 'shell.brass', 'shell.hull', 'gun.cheap', 'gun.service', 'gun.magnum', 'gun.shotgun', 'gun.pump', 'gun.dry', 'gun.reload', 'bullet.whiz', 'bullet.ricochet', 'impact.brick', 'impact.metal', 'impact.wood', 'impact.dirt', 'glass', 'test.click'],
   movement: ['step.granite', 'step.subwaytile', 'step.stoop', 'step.iron', 'step.rung', 'step.gravel', 'fence.rattle', 'foley.cloth', 'foley.vault', 'foley.climb', 'foley.land', 'foley.roll', 'foley.ragdoll', 'paper.crumple'],
   interior: ['flap.clack', 'pa.chime', 'billiard.click', 'register.ring', 'teleprinter', 'air.ratchet', 'clipper.buzz', 'keycut', 'step.wood', 'step.tile', 'phone.ring', 'elevator.call', 'elevator.doors', 'elevator.gate', 'elevator.ding', 'elevator.ride'],
   garment: ['cart.rattle', 'dock.bang', 'jackhammer', 'truck.compactor'],
   district: ['bed.idle', 'bed.arcade', 'bed.leaves'],
-  park: ['bird.sparrow', 'bird.starling', 'bird.pigeon'],
-  night: ['ship.horn'],
+  park: ['bird.sparrow', 'bird.starling', 'bird.pigeon', 'bird.robin', 'bird.dove', 'chess.clack', 'pigeon.flutter'],
+  night: ['ship.horn', 'train.distant'],
   power: ['power.down', 'power.up'],
   calendar: ['bell', 'firework'],
   rain: ['thunder.near', 'thunder.far'],
@@ -44,7 +44,11 @@ export class AssetBank {
   private rng = new Rng(97);
   private codec: 'opus' | 'aac' = 'aac';
   groupsLoaded = new Set<string>();
-  stats = { residentBytes: 0, overBudgetBytes: 0, decodedBytes: 0, downloadedBytes: 0, bakeMs: 0, streamed: 0, baked: 0, evicted: 0, codec: 'aac' as string, failures: [] as string[] };
+  /** Recorded families listed in audio/rec/rec.json (loaded with their groups like any other family). */
+  recFamilies: string[] = [];
+  /** Groups the scene wants right now (set by AudioSystem): never evicted, so wanted groups can't thrash each other. */
+  wanted = new Set<string>();
+  stats = { residentBytes: 0, overBudgetBytes: 0, decodedBytes: 0, downloadedBytes: 0, bakeMs: 0, streamed: 0, baked: 0, evicted: 0, evictedList: [] as string[], codec: 'aac' as string, failures: [] as string[] };
 
   /** `rates`: bake rates [full band, the rest] (Low bakes at 32/24 kHz). */
   constructor(private ctx: BaseAudioContext, private budget: number, private baseUrl: string, private variants: number, private rates: [number, number] = [44100, 32000]) {}
@@ -57,6 +61,8 @@ export class AssetBank {
     } catch { this.codec = 'aac'; }
     this.stats.codec = this.codec;
     try { const r = await fetch(this.baseUrl + 'audio/manifest.json'); if (r.ok) this.manifest = await r.json(); } catch { /* no streamed assets: bake everything */ }
+    // CC0 field recordings (tools/audio/field-recordings.ts; licence rows in docs/licenses/ASSETS.md): families 'rec.*'.
+    try { const r = await fetch(this.baseUrl + 'audio/rec/rec.json'); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const idx = await r.json(); for (const [f, e] of Object.entries(idx as Record<string, ManifestItem & { group?: string }>)) { this.manifest[f] = e; const g = e.group ?? 'rec'; if (!(GROUPS[g] ??= []).includes(f)) GROUPS[g].push(f); } this.recFamilies = Object.keys(idx); } } catch { /* synthesis only */ }
   }
 
   private bake(family: string, seed: number, sr: number): Promise<Float32Array> {
@@ -84,7 +90,7 @@ export class AssetBank {
     }
     if (!buffers.length) {
       const b = BAKERS[family]; if (!b) return;
-      const sr = HI_RATE.test(family) ? this.rates[0] : this.rates[1];
+      const sr = b.sr ?? (HI_RATE.test(family) ? this.rates[0] : this.rates[1]);
       const n = Math.min(b.variants ?? Infinity, b.dur > LONG ? Math.min(2, this.variants) : this.variants);
       const datas = await Promise.all(Array.from({ length: n }, (_, k) => this.bake(family, 1000 + k * 7919 + family.length, sr)));
       for (const d of datas) { const ab = this.ctx.createBuffer(1, d.length, sr); ab.copyToChannel(d as Float32Array<ArrayBuffer>, 0); buffers.push(ab); }
@@ -111,18 +117,19 @@ export class AssetBank {
   private enforceBudget(keep: string) {
     if (this.stats.decodedBytes <= this.budget) return;
     // Resident families are never evicted (a gunshot or a horn can't wait for a bake); neither is the group loading now.
-    const victims = [...this.entries.entries()].filter(([f, e]) => !RESIDENT.has(f) && e.group !== keep).sort((a, b) => a[1].lastUse - b[1].lastUse);
+    const victims = [...this.entries.entries()].filter(([f, e]) => !RESIDENT.has(f) && e.group !== keep && !this.wanted.has(e.group)).sort((a, b) => a[1].lastUse - b[1].lastUse);
     for (const [f, e] of victims) {
       if (this.stats.decodedBytes <= this.budget) break;
-      this.entries.delete(f); this.stats.decodedBytes -= e.bytes; this.stats.evicted++; this.groupsLoaded.delete(e.group);
+      this.entries.delete(f); this.stats.decodedBytes -= e.bytes; this.stats.evicted++; this.groupsLoaded.delete(e.group); if (this.stats.evictedList.length < 40) this.stats.evictedList.push(`${f} (${e.group}, for ${keep})`);
     }
     this.stats.overBudgetBytes = Math.max(this.stats.overBudgetBytes, this.stats.decodedBytes - this.budget);
   }
 
-  get(family: string): AudioBuffer | null {
+  /** A random variant, or variant `k` (mod the count) when given: echoes must repeat the same take. */
+  get(family: string, k?: number): AudioBuffer | null {
     const e = this.entries.get(family); if (!e || !e.buffers.length) return null;
     e.lastUse = performance.now();
-    return e.buffers[(this.rng.next() * e.buffers.length) | 0];
+    return e.buffers[k !== undefined ? k % e.buffers.length : (this.rng.next() * e.buffers.length) | 0];
   }
   has(family: string) { return this.entries.has(family); }
   gainOf(family: string) { return BAKERS[family]?.gain ?? 1; }

@@ -57,7 +57,7 @@ let nextId = 1;
 export class Voice {
   readonly id = nextId++;
   src: SourceGraph | null = null;
-  t0: number; gain: number; stopped = false; stopAt = Infinity; audibility = 0; score = 0;
+  t0: number; gain: number; stopped = false; keyOnly = false; stopAt = Infinity; audibility = 0; score = 0;
   dist = 0; occGain = 1; occLp = 20000; occCheckedAt = -1; app: Vec3 = [0, 0, 0]; pathLen = 0; pitch = 1;
   chain: { lp?: BiquadFilterNode; g: GainNode; pan?: PannerNode; send: GainNode; lg: number; ls: number; llp: number; px: number; py: number; pz: number } | null = null;
   constructor(readonly o: VoiceOptions, now: number) { this.t0 = now + Math.max(0, o.delay ?? 0); this.gain = o.gain ?? 1; }
@@ -229,7 +229,11 @@ export class VoiceManager {
     const g = ctx.createGain(); g.gain.value = 0;
     const send = ctx.createGain(); send.gain.value = 0;
     let lp: BiquadFilterNode | undefined, pan: PannerNode | undefined;
-    const busIn = v.o.unkeyed ? this.mixer.dialogueUnkeyed : v.o.room ? this.mixer.roomIn : this.mixer.busIn[v.o.bus];
+    // The street (horns, sirens, AI traffic) goes through the street ducker (Mixer.streetIn) under dialogue.
+    const street = v.o.bus === 'sfx' && (v.o.category === 'horn' || v.o.category === 'siren' || v.o.name.startsWith('traffic.'));
+    // Tests (mute): a muted line still keys the duckers, so measuring the street "without the dialogue" stays honest.
+    const keyOnly = !!this.mute && this.mute.test(v.o.name) && (v.o.bus === 'dialogue' || !!v.o.unkeyed); v.keyOnly = keyOnly;
+    const busIn = keyOnly ? this.mixer.keyOnly : v.o.unkeyed ? this.mixer.dialogueUnkeyed : v.o.room ? this.mixer.roomIn : street ? this.mixer.streetIn : this.mixer.busIn[v.o.bus];
     if (v.positional) {
       lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.6; lp.frequency.value = 20000;
       pan = ctx.createPanner(); pan.panningModel = hrtf ? 'HRTF' : 'equalpower'; pan.distanceModel = 'linear'; pan.refDistance = 1; pan.maxDistance = 1e5; pan.rolloffFactor = 0;
@@ -240,7 +244,7 @@ export class VoiceManager {
       src.output.connect(g).connect(busIn);
       src.output.connect(send);
     }
-    send.connect(this.mixer.sendIn[v.o.bus]);
+    send.connect(street ? this.mixer.streetSendIn : this.mixer.sendIn[v.o.bus]);
     v.src = src; v.chain = { lp, g, pan, send, lg: -1, ls: -1, llp: -1, px: NaN, py: NaN, pz: NaN };
     // A delayed voice panned with HRTF starts early by the panner's latency so it lines up with equal-power voices.
     const t0 = hrtf && v.t0 > now ? Math.max(now, v.t0 - this.hrtfLatency) : v.t0; // never skip an attack that's already due
@@ -267,7 +271,7 @@ export class VoiceManager {
 
   private applyParams(v: Voice, dt: number) {
     const c = v.chain!; const now = this.ctx.currentTime;
-    let gain = this.mute && this.mute.test(v.o.name) ? 0 : v.gain * MIX_GAIN[v.o.category], wet = CURVES[v.o.category].wet * (v.o.wet ?? 1);
+    let gain = this.mute && this.mute.test(v.o.name) && !v.keyOnly ? 0 : v.gain * MIX_GAIN[v.o.category], wet = CURVES[v.o.category].wet * (v.o.wet ?? 1);
     if (v.positional) {
       const d = Math.max(v.pathLen, v.dist);
       gain *= distanceGain(v.o.category, d) * v.occGain * (v.o.room || v.o.own ? 1 : this.insideGain);
@@ -290,8 +294,11 @@ export class VoiceManager {
       }
     }
     if (Math.abs(gain - c.lg) > Math.max(0.0005, c.lg * 0.01)) { c.g.gain.setTargetAtTime(gain, now, 0.03); c.lg = gain; }
-    const sg = gain * wet; if (Math.abs(sg - c.ls) > Math.max(0.0005, c.ls * 0.02)) { c.send.gain.setTargetAtTime(sg, now, 0.05); c.ls = sg; }
+    const sg = v.keyOnly ? 0 : gain * wet; if (Math.abs(sg - c.ls) > Math.max(0.0005, c.ls * 0.02)) { c.send.gain.setTargetAtTime(sg, now, 0.05); c.ls = sg; }
   }
+
+  /** Is any line playing (dialogue bus, phone, overheard; key-only test voices count)? Drives the street's line duck. */
+  speaking(): boolean { const now = this.ctx.currentTime; return this.voices.some((v) => !v.stopped && (v.o.bus === 'dialogue' || !!v.o.unkeyed) && v.o.name !== 'dispatch' && v.t0 <= now + 0.03 && !!v.src); } // the police scanner talks constantly at high heat: not a line
 
   /** Stop everything immediately and release all nodes (used by unload and tests). */
   disposeAll() {
