@@ -1,4 +1,5 @@
-import { sMid, type ModelSpec } from './gen/spec';
+import { sMid } from './gen/spec';
+import { wearShape } from './wearShape';
 import { MOD_BY_ID, withMod, moddedVariant, type ModDef } from './mods';
 import { handlingScale, handlingVersion } from './handlingClasses';
 import * as THREE from 'three/webgpu';
@@ -327,6 +328,9 @@ export class Vehicle implements Lightable {
     }
     this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other');
     lod0.add(this.decals.group);
+    // LOD1 shares the decal meshes (liveries, cab roundels, stripes): no livery pop at the swap
+    const decals1 = new THREE.Group();
+    for (const dm of this.decals.group.children) decals1.add(dm.clone());
     // lettering painted on a door (cab roundels, fare cards) rides on that door when it opens
     for (const dm of [...this.decals.group.children]) {
       const p = dm.position;
@@ -363,6 +367,7 @@ export class Vehicle implements Lightable {
     const lod1 = new THREE.Mesh(g1.body, opaque);
     lod1.castShadow = true;
     if (g1.beacon) lod1.add(new THREE.Mesh(g1.beacon, this.mats.array));
+    lod1.add(decals1);
     const lod2 = new THREE.Mesh(asset.lod2, opaque);
     const [d1, d2] = LOD_DIST[quality];
     this.lod = new FadeLOD();
@@ -1837,16 +1842,6 @@ export class Vehicle implements Lightable {
 }
 
 /** Rust sources for the wear shader: one arch per axle (|x| mirrored), the body's half width and sill. */
-function wearShape(g: { wheels: { z: number; y: number; r: number }[]; halfW: number }, spec: ModelSpec) {
-  const arches: { z: number; y: number; r: number }[] = [];
-  for (const w of g.wheels) if (!arches.some((a) => Math.abs(a.z - w.z) < 0.3)) arches.push({ z: w.z, y: w.y, r: w.r + 0.05 });
-  const c = spec.cargo?.find((k) => k.kind === 'box' || k.kind === 'packer');
-  const mid = sMid(spec);
-  // step vans and the mail van are one tall body: treat the part behind the cab as the box
-  const box = c ? { y0: c.y0, y1: c.y1, hw: c.hw, z0: c.s0 - mid, z1: c.s1 - mid }
-    : spec.cls === 'stepvan' || spec.cls === 'mail' ? { y0: spec.sillY, y1: spec.gh.roofY, hw: spec.W / 2, z0: spec.gh.sA1 - mid + 0.4, z1: spec.L - mid } : undefined;
-  return { arches: arches.slice(0, 3), halfW: g.halfW, sillY: spec.sillY, box };
-}
 
 /** Plain colour words a witness would use (nearest of a small period palette). */
 const COLOUR_WORDS: [string, number][] = [

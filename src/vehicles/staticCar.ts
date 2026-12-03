@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { MODEL_BY_ID } from './models';
 import { getAsset, variantOf } from './assets';
 import { createMaterialSet, type Quality } from './gen/materials';
+import { wearShape } from './wearShape';
 import { buildDecals } from './gen/decals';
 import { drawPlate } from './gen/decals';
 
@@ -41,7 +42,7 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   const g = getAsset(spec, v).lod0;
   const mats = createMaterialSet(o.quality ?? 'high', {
     paint: v.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: v.metallic, vinyl: v.vinylColor, dirt: o.dirt ?? v.dirt,
-    seeThroughGlass: true, wear: { age: v.wear.age, rust: v.wear.rust, shape: { arches: dedupeArches(g.wheels), halfW: g.halfW, sillY: spec.sillY } },
+    seeThroughGlass: true, wear: { age: v.wear.age, rust: v.wear.rust, shape: wearShape(g, spec) },
   });
   const root = new THREE.Group();
   root.name = `static-car:${modelId}`;
@@ -141,10 +142,4 @@ function flatWheel(src: THREE.BufferGeometry, r: number, rimR: number) {
   p.needsUpdate = true;
   g.computeVertexNormals();
   return g;
-}
-
-function dedupeArches(ws: { z: number; y: number; r: number }[]) {
-  const out: { z: number; y: number; r: number }[] = [];
-  for (const w of ws) if (!out.some((a) => Math.abs(a.z - w.z) < 0.3)) out.push({ z: w.z, y: w.y, r: w.r + 0.05 });
-  return out.slice(0, 3);
 }

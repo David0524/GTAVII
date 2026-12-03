@@ -1022,6 +1022,39 @@ async function main() {
 
     // ------------------------------------------------------------------ horse: body, coats, tack, gaits
     // ------------------------------------------------------------------ park carriage (hansom-style) behind a harnessed horse
+    // ------------------------------------------------------------------ street cars up close (sedans + the yellow cab): seams, chrome, glass, sidewall, dirt; LOD1 parity
+    if (only.has('streetcars')) {
+      await open(page, 'mode=turntable&quality=high');
+      const cs: Buffer[] = [], cl: string[] = [];
+      const place = (model: string, v: number, dirt: number, hero: boolean) => page.evaluate(async ([model, v, dirt, hero]) => {
+        const V = window.__VEH; V.setHeroRing(false); V.setModel(model, v, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.5);
+        if (hero) { V.setHeroRing(true); await V.heroReady(); }
+        V.player.mats.u.dirt.value = dirt; V.simulate(0.3);
+      }, [model, v, dirt, hero] as [string, number, number, boolean]);
+      const view = async (c: number[], t: number[], fov: number, lod = -1) => {
+        await page.evaluate(([c, t, fov, lod]: [number[], number[], number, number]) => {
+          const V = window.__VEH, o = V.player.object, g = V.player.asset.lod0, zc = (g.minZ + g.maxZ) / 2; o.updateMatrixWorld();
+          if (lod >= 0) V.player.lod.levels.forEach((l: any, i: number) => { l.distance = i === lod ? 0 : i < lod ? -1 : 1e5; });
+          const C = o.localToWorld(new o.position.constructor(c[0], c[1], c[2] + zc)), T = o.localToWorld(new o.position.constructor(t[0], t[1], t[2] + zc));
+          V.setCamera(C.x, C.y, C.z, T.x, T.y, T.z, fov);
+        }, [c, t, fov, lod] as [number[], number[], number, number]);
+        return snap(page);
+      };
+      await place('bancroft', 3, 0.55, true);
+      cs.push(await view([3.6, 1.6, -3.8], [0, 0.6, 0], 40)); cl.push('sedan (bancroft, old and rusty, dirt 0.55): arch spray, rocker splash, grime in the shut lines');
+      cs.push(await view([1.8, 0.7, 1.9], [0.6, 0.45, 1.2], 40)); cl.push('rear arch: radial mud fan behind the wheel, arched liner, weatherstripped door edge, sidewall lettering');
+      await place('fareway', 3, 0.55, true);
+      cs.push(await view([2.1, 0.5, -1.0], [0.85, 0.35, -1.45], 30)); cl.push('yellow cab tyre: moulded sidewall lettering (generic, no brand), kerb scuffs, road dust');
+      cs.push(await view([0.7, 0.55, -3.6], [0.1, 0.4, -2.5], 38)); cl.push('cab bumper: chrome water spots, road film low down, pitting on old plating');
+      await place('bancroft_cab', 3, 0.55, true);
+      cs.push(await view([0.3, 1.75, -2.6], [0.0, 1.05, -0.9], 40)); cl.push('windscreen: two wiped arcs from the parked wiper pivots, grime crescents, dirty belt edge');
+      cs.push(await view([3.2, 1.0, 0.0], [0, 0.6, 0.0], 50)); cl.push('cab side: livery, shut lines, chrome side moulding, dusty whitewall-free tyres');
+      await place('bancroft_cab', 3, 0.45, false);
+      cs.push(await view([6, 2.2, -6], [0, 0.6, 0], 30, 0)); cl.push('LOD0 (15k tris) at the swap distance');
+      cs.push(await view([6, 2.2, -6], [0, 0.6, 0], 30, 1)); cl.push('LOD1 (1.5k body + wheels): same livery, side moulding, round lamps (was: no decals, square lamps)');
+      await sheet(page, cs, 2, 800, 500, 'streetcars_closeup.jpg', cl);
+    }
+
     if (only.has('hansom')) {
       await open(page, 'mode=drive&quality=high');
       const cam = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 34) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, fov]); return snap(page); };
