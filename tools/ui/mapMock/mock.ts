@@ -47,10 +47,10 @@ const HEROES: { id: string; name: string; x: number; z: number; seen: boolean }[
   { id: 'flatiron', name: 'Flatiron Bldg.', x: 5.7, z: 19.3, seen: true },
   { id: 'macys', name: "Lacy's", x: -477.8, z: -951.7, seen: true },
   { id: 'kelsey', name: 'Hotel Kelsey', x: -710.9, z: -4.1, seen: true },
-  { id: 'nylife', name: 'NY Lifelong', x: 225.1, z: -313.2, seen: true },
+  { id: 'nylife', name: 'New Yawk Life', x: 225.1, z: -313.2, seen: true },
   { id: 'empire', name: 'Empire Estate', x: -131.4, z: -861.1, seen: true },
   { id: 'garden', name: 'Penn Sq. Garden', x: -788.6, z: -742.1, seen: true },
-  { id: 'lifeline', name: 'Lifeline Tower', x: 222.3, z: -75.2, seen: true },
+  { id: 'lifeline', name: 'Megapolitan Tower', x: 222.3, z: -75.2, seen: true },
 ];
 const PLAYER = { x: 2, z: -55, yaw: -0.35 };
 const DEST = { x: -440, z: -905 }; // Lacy's front on 34th St
