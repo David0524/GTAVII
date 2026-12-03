@@ -43,6 +43,25 @@ export function genStationHouse(c: GenCtx) {
   k.tube([dx0, 1.82, zDesk - 0.14], [dx1, 1.82, zDesk - 0.14], 0.016, tint(M.chrome, '#a08850'), 8);
   k.box((dx0 + dx1) / 2 - 0.5, 1.5, zDesk + 0.1, (dx0 + dx1) / 2 + 0.3, 1.51, zDesk + 0.5, tint(M.paper, '#cfc4a0'), { occlude: false }); // the blotter log
   k.cyl(dx1 - 0.4, 1.5, zDesk + 0.3, 0.06, 0.32, tint(M.enamelGreen, '#3a5a3a'), 8, { r1: 0.12 }); k.light(dx1 - 0.4, 1.75, zDesk + 0.3, [1, 0.88, 0.6], 0.6, 'bulb');
+  // quality pass (3 Dec): the desk front gets raised panels and a dark plinth, a brass DESK OFFICER plate on the rail;
+  // the room gets the flag, the clock and precinct plaque over the desk, a patrol-notice board, a radiator and coat rack
+  { const fz = zDesk - 0.1 - 0.012, n = Math.max(4, Math.round((dx1 - dx0) / 0.9)), pw = (dx1 - dx0) / n, DK = tint(M.woodDark, '#2a1a10');
+    k.box(dx0, 0, fz - 0.02, dx1, 0.18, fz + 0.012, DK, { occlude: false });                                                       // plinth
+    for (let q = 0; q < n; q++) { const a0 = dx0 + q * pw + 0.08, a1 = a0 + pw - 0.16; k.box(a0, 0.32, fz - 0.018, a1, 1.28, fz, tint(M.paneling, '#6a4428'), { occlude: false }); k.box(a0 + 0.05, 0.37, fz - 0.024, a1 - 0.05, 1.23, fz - 0.018, tint(M.paneling, '#7a5232'), { occlude: false }); }
+    k.box(dx0, 1.36, fz - 0.03, dx1, 1.42, fz, DK, { occlude: false });                                                           // top rail moulding
+    k.box((dx0 + dx1) / 2 - 0.35, 1.0, fz - 0.035, (dx0 + dx1) / 2 + 0.35, 1.15, fz - 0.025, tint(M.chrome, '#b89a5a'), { occlude: false });
+    k.artSlot('sign', (dx0 + dx1) / 2, 1.075, fz - 0.037, 0.66, 0.12, 0, -1, undefined, undefined, 'int.precinct_desk_officer');   // DESK OFFICER (brass)
+  }
+  k.tube([dx0 + 0.35, 0.45, zHall0 - 0.3], [dx0 + 0.35, 3.0, zHall0 - 0.3], 0.02, tint(M.woodDark, '#3a2616'), 6);                       // the flag on its staff, behind the desk (the gate passage at the desk's end stays clear)
+  k.box(dx0 + 0.37, 2.3, zHall0 - 0.31, dx0 + 1.15, 2.85, zHall0 - 0.29, tint(M.fabricRust, '#b02a2a'), { occlude: false });
+  k.box(dx0 + 0.37, 2.57, zHall0 - 0.315, dx0 + 0.75, 2.85, zHall0 - 0.285, tint(M.fabricDenim, '#1a2a6a'), { occlude: false });
+  k.cyl(dx0 + 0.35, 3.0, zHall0 - 0.3, 0.035, 0.06, tint(M.chrome, '#c8a860'), 8);
+  P.wallClock(k, (dx0 + dx1) / 2, 3.3, zHall0 - 0.04, 0, -1);
+  k.box((dx0 + dx1) / 2 - 0.9, 2.55, zHall0 - 0.06, (dx0 + dx1) / 2 + 0.9, 2.95, zHall0 - 0.04, tint(M.woodDark, '#3a2616'), { occlude: false });
+  k.artSlot('sign', (dx0 + dx1) / 2, 2.75, zHall0 - 0.065, 1.7, 0.32, 0, -1, undefined, undefined, 'int.precinct_plaque');          // MIDTOWN CENTRAL PRECINCT (gilt on walnut)
+  k.box(x1 - 0.04, 1.2, WALL_T + 2.2, x1 - 0.02, 2.0, WALL_T + 3.4, tint(M.woodDark, '#5a3a24'), { occlude: false });               // patrol notices on a cork board
+  for (let q = 0; q < 6; q++) k.box(x1 - 0.045, 1.28 + (q % 2) * 0.34, WALL_T + 2.3 + Math.floor(q / 2) * 0.36, x1 - 0.042, 1.56 + (q % 2) * 0.34, WALL_T + 2.56 + Math.floor(q / 2) * 0.36, tint(M.paper, q % 3 ? '#efe8d4' : '#d8e0e8'), { occlude: false });
+  k.at(0, () => { P.radiator(k, { x: (x0 + x1) / 2, z: WALL_T + 0.17, yaw: 0 }, 1.2); P.coatRack(k, x0 + 0.5, zDesk - 0.6); });
   k.slot('desk_sergeant', (dx0 + dx1) / 2, 0.45, zDesk + 0.9, Math.PI); // Kearney: faces the door
   k.marker('service', (dx0 + dx1) / 2, 0, zDesk - 0.8, 'the desk (report a crime / ask for a prisoner)');
   // gates through the rail at both ends, benches along the side walls, the wanted board, a payphone
