@@ -6,7 +6,7 @@
  * trash cans, a grime band at the wall foot and two sleepers' alcoves; the IND platform and mezzanine get trash cans,
  * newspapers and litter. Counts halve on Low (phone budget).
  */
-import { M, tint, type Mat } from '../../kit/materials';
+import { M, tint, Pat, type Mat } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
@@ -185,24 +185,22 @@ export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gate
   const { yC, HC, mx0, mx1, mz0, mz1, pass } = g, r = k.wr, ceil = yC + HC;
   k.use(g.main);
   // worn lanes: a darker, matte strip of terrazzo along each walked line (mid-tone, not a hole), stacked a hair apart
-  // v3.1: three stacked strips stepping only slightly darker toward the middle, so the lane has a soft edge (one dark strip
-  // read as a painted stripe)
-  const LANES: Mat[] = [{ ...tint(M.terrazzo, '#a39d91'), wear: 0.5 }, { ...tint(M.terrazzo, '#9d978b'), wear: 0.7 }, { ...tint(M.terrazzo, '#979085'), wear: 0.85 }];
-  const LANE = LANES[1];
+  // v3.2 (oversight: "real wear has no edges"): lanes, patches and puddles are shader decals in the glass pass (Pat.Wear:
+  // a noisy Gaussian across the lane, matte at grazing angles; Pat.Puddle: a noisy outline, fresnel reflection)
   let ly = 0.0012;
   const lane = (ax: number, az: number, bx2: number, bz2: number, w: number) => {
-    const dx = bx2 - ax, dz = bz2 - az, L = Math.hypot(dx, dz);
-    LANES.forEach((m, q) => { k.obox((ax + bx2) / 2, yC + ly, (az + bz2) / 2, L / 2 - q * 0.3, 0.0003, (w * [1, 0.7, 0.4][q]) / 2, Math.atan2(-dz, dx), m, { occlude: false }); ly += 0.0003; });
+    const dx = bx2 - ax, dz = bz2 - az, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, px = -uz * w, pz = ux * w;
+    k.quad([ax - px / 2, yC + ly, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: w / 2, wear: 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -w / 2] }); ly += 0.0004;
   };
   const [cx, cz] = g.conn;
-  for (const gx of g.gates) lane(cx, cz, gx, mz1 - 5.6, 2.2);
-  lane(cx, cz, (pass.x0 + pass.x1) / 2, mz1 - 0.2, 3.0);
-  lane(cx - 1.5, cz, cx + 12, cz + 2.2, 2.4);                                                   // toward the LIRR windows
-  k.box(cx + 4, yC + ly, mz0 + 1.2, mx1 - 6.5, yC + ly + 0.0012, mz0 + 2.9, LANE, { occlude: false }); ly += 0.0004;   // the queue strip
-  for (let q = 0; q < lowN(k, 16); q++) { const x = r.range(mx0 + 3, mx1 - 3), z = r.range(mz0 + 4, mz1 - 7); const pr = r.range(0.7, 1.8); k.cyl(x, yC + ly, z, pr, 0.0003, LANES[0], 14); k.cyl(x + r.range(-0.2, 0.2), yC + ly + 0.0003, z + r.range(-0.2, 0.2), pr * 0.55, 0.0003, LANES[1], 12); }
-  // puddles at the two mouths (tracked-in rain): glazed discs, a few overlapping
-  for (const [px, pz] of [[cx, cz + 1.4], [cx + 1.6, cz + 2.6], [(pass.x0 + pass.x1) / 2 - 1, mz1 - 1.6], [(pass.x0 + pass.x1) / 2 + 1.4, mz1 - 2.4]] as [number, number][])
-    for (let q = 0; q < 3; q++) k.cyl(px + r.range(-0.4, 0.4), yC + 0.003 + q * 0.0004, pz + r.range(-0.3, 0.3), r.range(0.25, 0.6), 0.0008, tint(M.glass, '#3a3e40'), 12, { glass: true });
+  for (const gx of g.gates) lane(cx, cz, gx, mz1 - 5.6, 3.0);
+  lane(cx, cz, (pass.x0 + pass.x1) / 2, mz1 - 0.2, 3.6);
+  lane(cx - 1.5, cz, cx + 12, cz + 2.2, 3.0);                                                   // toward the LIRR windows
+  lane(cx + 4, mz0 + 2.05, mx1 - 6.5, mz0 + 2.05, 2.4);                                         // the queue strip at the windows
+  for (let q = 0; q < lowN(k, 16); q++) { const x = r.range(mx0 + 3, mx1 - 3), z = r.range(mz0 + 4, mz1 - 7), pr = r.range(1.2, 3.0), a = r.range(0, 3.1); lane(x - Math.cos(a) * pr / 2, z - Math.sin(a) * pr / 2, x + Math.cos(a) * pr / 2, z + Math.sin(a) * pr / 2, pr * 0.8); }
+  // puddles at the two mouths (tracked-in rain)
+  for (const [px, pz, R] of [[cx, cz + 1.6, 1.3], [(pass.x0 + pass.x1) / 2 - 0.6, mz1 - 2.0, 1.6], [cx + 3.2, cz + 3.4, 0.8]] as [number, number, number][])
+    k.quad([px - R, yC + 0.004, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] });
   // a back-to-back phone-booth bank between the column rows (eight booths, lit tops)
   k.at(yC, () => { for (let q = 0; q < 4; q++) { const x = mx0 + 8.6 + q * 0.92; D.phoneBooth(k, { x, z: mz0 + 31.0, yaw: 0 }, `concourse booth ${q + 1}`); D.phoneBooth(k, { x, z: mz0 + 31.92, yaw: Math.PI }, `concourse booth ${q + 5}`); } });
   k.box(mx0 + 8.1, yC + 2.2, mz0 + 30.5, mx0 + 12.4, yC + 2.32, mz0 + 32.42, tint(M.steel, '#2a2a28'), { occlude: false });

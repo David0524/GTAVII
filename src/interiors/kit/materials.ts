@@ -8,7 +8,7 @@ export const enum Pat {
   Plain = 0, Checker = 1, HexTile = 2, Planks = 3, Linoleum = 4, Terrazzo = 5, Wallpaper = 6, SubwayTile = 7,
   Dado = 8, TinCeiling = 9, Brick = 10, Paneling = 11, AcousticTile = 12, Chrome = 13, Vinyl = 14, Formica = 15,
   Emissive = 16, Mirror = 17, Baize = 18, Tar = 19, GlassBlock = 20, Lettering = 21, Carpet = 22, Concrete = 23,
-  Fabric = 24, Paper = 25, Wood = 26, Film = 27, Beam = 28, Glint = 29,
+  Fabric = 24, Paper = 25, Wood = 26, Film = 27, Beam = 28, Glint = 29, Wear = 30, Puddle = 31,
 }
 export type RGB = [number, number, number];
 export interface Mat { c: RGB; pat: Pat; p?: number; wear?: number; e?: number }

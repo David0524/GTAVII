@@ -144,6 +144,10 @@ export function genVelvetMoon(c: GenCtx) {
       if (q % 2 === 0) k.light((a0 + a1) / 2, y + 0.25, z + 0.4, [1.0, 0.7, 0.4], 0.35, 'bulb');
       k.box(a0 + 0.15, y + 0.003, z, a1 - 0.15, y + 0.008, z + 0.92, tint(M.carpetRed, '#4a1012'), { occlude: false });
     }
+    // v5 (oversight: "gum and soda stains"): sticky soda spills under the seats (small Pat.Puddle decals), gum, spilled popcorn
+    for (let q = 0; q < (k.low ? 1 : 3); q++) { const px = r.range(ax0 + 1.2, ax1 - 1.2), pz = z + r.range(0.2, 0.75), R = r.range(0.1, 0.24); k.quad([px - R, y + 0.004, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 }, { glass: true, tess: 99, uv0: [-R, -R] }); }
+    for (let q = 0; q < (k.low ? 3 : 8); q++) k.cyl(r.range(ax0 + 1, ax1 - 1), y + 0.001, z + r.range(0.1, 0.85), 0.012, 0.002, tint(M.black, '#2a2622'), 5);
+    for (let q = 0; q < (k.low ? 2 : 6); q++) { const px = r.range(ax0 + 1, ax1 - 1), pz = z + r.range(0.2, 0.8); k.box(px, y + 0.001, pz, px + 0.02, y + 0.016, pz + 0.02, tint(M.paper, '#f0e0a0'), { occlude: false }); }
   });
   // the stage: apron, proscenium arch with gilt, red curtains drawn back, the screen
   k.box(ax0 + 1.0, yS, stageZ - 0.2, ax1 - 1.0, yS + 0.9, az1, tint(M.woodDark, '#6a3e24'), { collide: true });
@@ -175,6 +179,7 @@ export function genVelvetMoon(c: GenCtx) {
   ceilingRosettes(k, ax0, az0, ax1, stageZ, AH);
   // side aisles: sconces with amber shades, exit signs, a fire door each side
   for (let z = az0 + 3; z < stageZ - 1; z += 4) for (const [x, nx] of [[ax0, 1], [ax1, -1]] as [number, number][]) { k.box(Math.min(x, x + nx * 0.12), 2.6, z - 0.15, Math.max(x, x + nx * 0.12), 2.9, z + 0.15, tint(M.bulb, '#ff9050', { e: 1.2 }), { occlude: false }); k.light(x + nx * 0.5, 2.7, z, [1, 0.62, 0.38], 1.3, 'bulb', r.chance(0.3) ? 1 : 0); }
+  for (const [x, nx] of [[ax0, 1], [ax1, -1]] as [number, number][]) k.light(x + nx * 0.4, yS + 2.4, stageZ - 2.25, [1.0, 0.25, 0.18], 0.45, 'neon');   // v5: the exit signs' red glow on the wall and the aisle
   for (const [x, nx] of [[ax0, 1], [ax1, -1]] as [number, number][]) { k.box(Math.min(x, x + nx * 0.03), yS + 2.3, stageZ - 2.6, Math.max(x, x + nx * 0.03), yS + 2.5, stageZ - 1.9, M.exitSign, { occlude: false }); k.box(Math.min(x, x + nx * 0.04), yS, stageZ - 2.8, Math.max(x, x + nx * 0.04), yS + 2.2, stageZ - 1.7, tint(M.steel, '#7a5446'), { collide: true }); }
   // the balcony overhead (closed: chained stair, rats): a slab over the back rows with a parapet and stepped seats on it
   const bz0 = az0 + 0.3, bz1 = az0 + Math.min(8, (stageZ - az0) * 0.45), by = 4.2;
