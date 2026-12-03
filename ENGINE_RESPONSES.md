@@ -975,3 +975,16 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
     - women: mean 1.599 m (1.538–1.664), from 7 templates.
   - Clothed mesh heights: men 1.817 m, women 1.687 m (heels, hair and hats).
   - The distribution is N(1.755, 0.07) for men and N(1.625, 0.065) for women, minus up to 3 cm with age. That is on target.
+
+## Requests check, 2026-12-03 12:33 (with audio 512f158e and interiors 87cb0ed3 merged)
+- **Audio 18 (hero interior id for room tones): SHIPPED, with a fix.**
+  - The id was already passed. But child rooms built inside a parent hero (the Velvet Moon auditorium, the Corwin basement, the IND platform) reported the parent's id, so their tones never played.
+  - Now the `interior.*` cell id is passed when the player stands in one, and the change key includes it, so walking from the lobby into the auditorium switches the tone.
+- **Audio 21 (weather, lightning, hydrants): ACCEPTED-PARTIAL.**
+  - **Hydrants: SHIPPED.** Gameplay's `geyser` event calls `audio.hydrant(x, z, open)`.
+  - **Rain intensity and the lightning flash: ACCEPTED, weather pass.** That's the volumetrics and weather step (look step 4). The world clock has no rain intensity yet. The flash will be a sky and IBL exposure pulse on `audio.on('lightning')`.
+- **Audio 22 (tin bird prop): ACCEPTED, next interiors-marker wiring pass.**
+  - When interiors' marker "one tin bird still chirping" is placed, call `audio.tinBird('prop.tin_bird', pos)`.
+  - Call `stop()` when the tin_birds stranger completes.
+- **Audio 24 (umbrella): ACCEPTED** (logged earlier today), with weather and character props.
+- Nothing here forces an architecture or scope decision.
