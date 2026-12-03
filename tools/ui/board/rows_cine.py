@@ -94,7 +94,7 @@ ROWS = [
   ('cine/side_screening/09_s9', 'Side · The Screening', 'House lights up',
    'The two of them and the empty seat, from the row in front.', ''),
   ('cine/side_screening/10_s10', 'Side · The Screening', 'The beam off',
-   'The empty house from the stage with the projector off (projector: false, through the engine\'s host.interiorScreen).', ''),
+   'The empty house from upstage with the projector off (projector: false, through the engine\'s host.interiorScreen), lit only by a ghost light: a bare bulb on a stand, as theatres leave one burning overnight. It\'s set dressing that belongs to this shot alone (CutsceneProp.shots).', ''),
   # ---------------------------------------------------------------- title, loading
   ('ui/title_loading', 'Title & loading', 'Loading: Manhattan from the Hudson',
    'Every tall building in the city data projected as seen from the Jersey shore at dusk, far towers fading, windows lit at random, the skyline reflected in the river. The progress bar is a yellow cab on the riverfront.',
