@@ -1,0 +1,16 @@
+/**
+ * HUD pass 3 audit (oversight 2026-12-03): every remaining full screen at iPhone landscape and 1080p, before the rebuild.
+ *   npx tsx tools/ui/hud3Shots.ts --port 5235 --out shots/hud3/before
+ */
+import { capture, type Shot } from './shots';
+const S = (name: string, q: string, wait = 1800): Shot => ({ name, q, wait, sizes: ['phone', 'hd'] });
+const SHOTS: Shot[] = [
+  S('pause_map', 'screen=map&discover=some'), S('pause_pockets', 'screen=pockets'), S('pause_record', 'screen=record'),
+  S('settings', 'screen=settings'), S('saves', 'screen=saves&saves=1'),
+  S('shop', 'screen=shop&shop=fence'), S('clothes', 'screen=clothes&shop=tailor'),
+  S('paper', 'screen=paper'), S('leads', 'screen=leads'), S('home', 'screen=home'), S('cars', 'screen=cars'),
+  S('title', 'screen=title'), S('loading', 'screen=title&load=0.64'),
+];
+const only = process.env.ONLY?.split(',');
+await capture(only ? SHOTS.filter((s) => only.some((o) => s.name.startsWith(o))) : SHOTS);
+process.exit(0);
