@@ -355,3 +355,18 @@ body.u-modal .tc .tc-btn.off { opacity: 0 !important; }   /* a.css ghosted every
 /* idle: back off to a whisper; any touch brings them back at once */
 .tc.idle .tc-btn:not(.off):not(.on) { opacity: .32 !important; transition: opacity .6s ease-out; }
 .tc.idle .tc-btn.tc-id-ctx:not(.off) { opacity: .7 !important; }
+
+/* ---------------------------------------------------------------- HUD pass 3 (1): the pause tabs as GTA VI's: words in sentence
+   case at a size you can read, the current one white with a white rule, the rest dimmed; on a phone a scrolling strip under
+   the title, every tab a thumb target (swipe on the page also turns tabs). */
+.hub-tabs button { font: 600 max(15px, 1.9vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.55) !important; padding: 10px 14px 12px !important; }
+.hub-tabs button.active { color: #fff !important; }
+.hub-tabs button::after { background: #fff !important; height: 2px !important; }
+.hub-tabs button .ic { display: none !important; }
+.hub-tabs .hint { font-size: max(12px, 1.5vh) !important; }
+@media (max-height: 480px) {
+  .u-hub .t74-tabs { grid-template-columns: 1fr auto !important; grid-template-areas: "title right" "tabs tabs" !important; row-gap: 2px !important; }
+  .hub-tabs { margin: 0 -8px !important; }
+  .hub-tabs button { font-size: 14px !important; min-height: 40px; padding: 8px 12px 10px !important; letter-spacing: 0 !important; }
+  .hub-tabs button span { display: inline !important; }
+}
