@@ -57,7 +57,7 @@ export function ceilingCoffers(k: Kit, x0: number, z0: number, x1: number, z1: n
 export function rosetteAt(k: Kit, x: number, y: number, z: number, m: Mat, r = 0.32) {
   k.cyl(x, y - 0.03, z, r, 0.03, m, 16);
   k.cyl(x, y - 0.06, z, r * 0.62, 0.03, tint(m, '#d8ccb4'), 14);
-  for (let q = 0; q < 8; q++) { const a = (q / 8) * Math.PI * 2; k.cyl(x + Math.cos(a) * r * 0.82, y - 0.045, z + Math.sin(a) * r * 0.82, r * 0.12, 0.02, m, 6); }
+  if (!k.low) for (let q = 0; q < 8; q++) { const a = (q / 8) * Math.PI * 2; k.cyl(x + Math.cos(a) * r * 0.82, y - 0.045, z + Math.sin(a) * r * 0.82, r * 0.12, 0.02, m, 6); }
 }
 
 /**

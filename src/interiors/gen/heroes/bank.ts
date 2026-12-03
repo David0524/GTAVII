@@ -8,24 +8,20 @@
  * vs GTA V / VI: GTA V's Fleeca branches are small modern boxes; this is a stately period hall for a talk, not a heist.
  */
 import { M, tint } from '../../kit/materials';
-import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T, PARTY, fitRect } from '../common';
 import { facadeOpenings } from '../../facade';
+import * as C from '../../kit/civic';
+import * as D from '../../kit/dress';
+import { wallBreakup, ceilingCoffers } from '../../kit/arch';
 
 const MARBLE = tint(M.marble, '#d4ccbc');
-const MARBLE_DK = tint(M.marble, '#4a4038');
+const MARBLE_DK = tint(M.marble, '#7a6a58');   // the dado and plinths: a warm dark marble, light enough to read under baked light
+const VERDE = tint(M.marble, '#6e7c6a');         // verde antico counter fronts
 const BRONZE = tint(M.chrome, '#8a6a3a');
-const WALNUT = tint(M.woodDark, '#4a2e1a');
+const WALNUT = tint(M.woodDark, '#7a4c2c');
 const PLASTER = tint(M.plasterCream, '#e4dac4');
-
-function pendant(k: Kit, x: number, z: number, ceil: number) {
-  k.tube([x, ceil, z], [x, ceil - 1.2, z], 0.008, BRONZE, 4);
-  k.cyl(x, ceil - 1.55, z, 0.26, 0.35, tint(M.enamelWhite, '#f0e8d4'), 14, { r1: 0.18 });
-  k.cyl(x, ceil - 1.2, z, 0.08, 0.06, BRONZE, 8);
-  k.light(x, ceil - 1.6, z, [1.0, 0.9, 0.72], 1.6, 'bulb');
-}
 
 export function genBank(c: GenCtx) {
   const { k, unit: u, r } = c;
@@ -43,35 +39,96 @@ export function genBank(c: GenCtx) {
   // the corner office takes the front-left corner; its partition is walnut below and glass above
   const ox1 = x0 + Math.min(5.0, W * 0.32), oz1 = WALL_T + 4.6;
   k.room(x0, WALL_T, x1, z1, 0, H, { floor: tint(M.terrazzo, '#c8c0b0'), wall: MARBLE, ceiling: PLASTER }, {}, { collide: true, skip: ['z0'], dado: MARBLE_DK });
-  for (let x = x0 + 1.5; x < x1 - 0.5; x += 2.0) k.box(x - 0.06, H - 0.25, WALL_T, x + 0.06, H, z1, tint(M.plasterCream, '#d4c8b0'), { occlude: false });   // ceiling coffers
-  for (let z = WALL_T + 1.5; z < z1 - 0.5; z += 2.0) k.box(x0, H - 0.25, z - 0.06, x1, H, z + 0.06, tint(M.plasterCream, '#d4c8b0'), { occlude: false });
-  for (const x of [x0 + W * 0.4, x0 + W * 0.75]) for (const z of [WALL_T + 5.5, z1 - 4.5]) pendant(k, x, z, H);
-  // teller line along the right wall: marble counter, brass grilles, the window numbers, a clerk at each
+  // art pass v2 (3 Dec): a coffered ceiling with a rosette at each crossing and globe pendants hung from every other one;
+  // pilasters, panel mouldings and a cornice round three walls; bronze sconces in the bays of the long wall
+  const pts = ceilingCoffers(k, x0, WALL_T, x1, z1, H, 2.0, tint(M.plasterCream, '#e0d4bc'), tint(M.plasterCream, '#d0c0a0'));
+  pts.forEach(([px, pz], q) => { if (q % 3 === 0 && !(px < ox1 + 0.3 && pz < oz1 + 0.3)) C.globePendant(k, px, pz, H - 0.3, 1.3, BRONZE, 1.5); });
+  const WB = { pilaster: tint(M.marble, '#c8bca8'), panel: tint(M.marble, '#b8ac98'), cornice: tint(M.plasterCream, '#e0d4bc'), y0: 1.1, every: 2.4 };
+  wallBreakup(k, x0, z1, x0, oz1 + 0.1, 1, 0, 0, H, WB);
+  wallBreakup(k, x1, WALL_T, x1, z1, -1, 0, 0, H, { ...WB, panels: false });
+  wallBreakup(k, x0, z1, x1, z1, 0, -1, 0, H, { ...WB, skip: [[x0 + W * 0.72 - 1.8 - x0, x0 + W * 0.72 + 2.4 - x0]] });
+  wallBreakup(k, 0, WALL_T, u.w, WALL_T, 0, 1, 0, H, { ...WB, panels: false, skip: [[0, ox1 + 0.3], ...fo.map((q) => [q.s0, q.s1] as [number, number])] });
+  wallBreakup(k, ox1 + 0.1, oz1 + 0.1, ox1 + 0.1, WALL_T, 1, 0, 3.2, H, { ...WB, y0: 0.2, every: 2.2 });   // the office's partition, hall side, above its ceiling
+  wallBreakup(k, x0, oz1 + 0.1, ox1 + 0.1, oz1 + 0.1, 0, 1, 3.2, H, { ...WB, y0: 0.2, every: 2.2 });
+  for (let z = oz1 + 1.3; z < z1 - 0.8; z += 2.4) C.sconce(k, x0 + 0.06, 2.9, z, 1, 0, 0.9, BRONZE);
+  // teller line along the right wall: a verde marble counter on a plinth with fielded panels between pilaster strips, a
+  // bullnosed top, then the bronze screen: posts at each window, bars between, an arched window head, a frieze and cresting
   const tx = x1 - 1.4, tz0 = WALL_T + 3.0, tz1 = z1 - 5.0;
-  k.box(tx - 0.35, 0, tz0, tx + 0.35, 1.1, tz1, MARBLE_DK, { collide: true });
-  k.box(tx - 0.42, 1.1, tz0, tx + 0.42, 1.16, tz1, MARBLE, { occlude: false });
-  for (let z = tz0 + 0.2; z < tz1; z += 0.08) k.box(tx - 0.01, 1.16, z, tx + 0.01, 2.3, z + 0.012, BRONZE, { occlude: false });
-  k.box(tx - 0.05, 2.3, tz0, tx + 0.05, 2.45, tz1, BRONZE, { collide: true });
-  const nWin = Math.max(3, Math.floor((tz1 - tz0) / 1.6));
+  const nWin = Math.max(3, Math.floor((tz1 - tz0) / 1.6)), bay = (tz1 - tz0) / nWin;
+  k.box(tx - 0.42, 0, tz0, tx + 0.35, 0.14, tz1, MARBLE_DK, { collide: true });
+  k.box(tx - 0.36, 0.14, tz0, tx + 0.35, 1.0, tz1, VERDE, { collide: true });
+  k.box(tx - 0.39, 0.86, tz0, tx - 0.36, 0.94, tz1, MARBLE, { occlude: false });                                            // frieze moulding
+  k.bbox(tx - 0.02, 1.03, (tz0 + tz1) / 2, 0.45, 0.03, (tz1 - tz0) / 2 + 0.02, 0, MARBLE, 0.02, { occlude: false });          // bullnose top
   for (let q = 0; q < nWin; q++) {
-    const wz = tz0 + (q + 0.5) * ((tz1 - tz0) / nWin);
-    k.box(tx - 0.06, 1.2, wz - 0.3, tx + 0.06, 1.75, wz + 0.3, tint(M.glass, '#a8b0a8'), { glass: true, occlude: false });   // the open window in the grille
-    k.box(tx - 0.44, 1.16, wz - 0.1, tx - 0.3, 1.2, wz + 0.1, BRONZE, { occlude: false });                                  // pen and chain stand
-    k.artSlot('sign', tx - 0.07, 2.38, wz, 0.3, 0.1, -1, 0);                                                                   // the window number plate
+    const b0 = tz0 + q * bay, wz = b0 + bay / 2;
+    k.box(tx - 0.4, 0.14, b0 - 0.07, tx - 0.36, 0.86, b0 + 0.07, MARBLE, { occlude: false });                               // pilaster strip
+    const p0 = b0 + 0.2, p1 = b0 + bay - 0.2;                                                                               // the fielded panel
+    for (const [za, zb, ya, yb] of [[p0, p1, 0.28, 0.32], [p0, p1, 0.7, 0.74], [p0, p0 + 0.04, 0.28, 0.74], [p1 - 0.04, p1, 0.28, 0.74]]) k.box(tx - 0.385, ya, za, tx - 0.36, yb, zb, MARBLE, { occlude: false });
+    k.box(tx - 0.375, 0.32, p0 + 0.04, tx - 0.36, 0.7, p1 - 0.04, tint(VERDE, '#5e6c5a'), { occlude: false });
+    // bronze screen: a post at each end of the bay, bars beside the window, the window's arched head, a deal plate
+    for (const pz of [b0, b0 + bay]) k.bbox(tx, 1.75, pz, 0.04, 0.7, 0.04, 0, BRONZE, 0.01, { occlude: false });
+    for (let z = b0 + 0.08; z < b0 + bay - 0.05; z += k.low ? 0.15 : 0.075) { if (Math.abs(z - wz) < 0.32) { k.box(tx - 0.008, 2.02, z, tx + 0.008, 2.4, z + 0.012, BRONZE, { occlude: false }); continue; } k.box(tx - 0.008, 1.06, z, tx + 0.008, 2.4, z + 0.012, BRONZE, { occlude: false }); }
+    for (let t = 0; t < 8; t++) { const a0 = Math.PI * t / 8, a1 = Math.PI * (t + 1) / 8; k.tube([tx, 1.75 + Math.sin(a0) * 0.26, wz - Math.cos(a0) * 0.3], [tx, 1.75 + Math.sin(a1) * 0.26, wz - Math.cos(a1) * 0.3], 0.018, BRONZE, 5); }
+    for (const sz of [wz - 0.31, wz + 0.31]) k.box(tx - 0.02, 1.06, sz - 0.015, tx + 0.02, 1.75, sz + 0.015, BRONZE, { occlude: false });
+    k.box(tx - 0.006, 1.2, wz - 0.29, tx + 0.006, 1.75, wz + 0.29, tint(M.glass, '#a8b0a8'), { glass: true, occlude: false });   // the window's glass
+    k.box(tx - 0.3, 1.06, wz - 0.22, tx + 0.1, 1.075, wz + 0.22, tint(M.marble, '#4a5048'), { occlude: false });                 // deal plate (the cash slot)
+    k.box(tx - 0.44, 1.06, wz - 0.1, tx - 0.3, 1.1, wz + 0.1, BRONZE, { occlude: false });                                       // pen and chain stand
+    k.tube([tx - 0.37, 1.1, wz], [tx - 0.4, 1.09, wz + 0.16], 0.004, BRONZE, 3);
+    k.artSlot('sign', tx - 0.07, 2.32, wz, 0.3, 0.1, -1, 0);                                                                     // the window number plate
     k.slot('teller', tx + 0.8, 0, wz, -Math.PI / 2);
+    // the teller's side: a work shelf with a cash drawer, an adding machine, a ledger, a rubber stamp rack, the stool
+    k.box(tx + 0.35, 0.8, b0 + 0.1, tx + 0.75, 0.84, b0 + bay - 0.1, tint(M.wood, '#8a6a48'), { occlude: false });
+    k.box(tx + 0.36, 0.66, wz - 0.25, tx + 0.7, 0.8, wz + 0.25, tint(M.steel, '#6a6a60'), { occlude: false });
+    k.bbox(tx + 0.55, 0.9, wz + 0.4, 0.12, 0.06, 0.1, 0, tint(M.steel, '#5a5a52'), 0.02, { occlude: false });
+    k.box(tx + 0.42, 0.84, wz - 0.42, tx + 0.68, 0.87, wz - 0.12, tint(M.paper, q % 2 ? '#3a2a1a' : '#2a3a4a'), { occlude: false });
+    k.cyl(tx + 0.8, 0, wz, 0.18, 0.04, BRONZE, 10); k.cyl(tx + 0.8, 0.04, wz, 0.025, 0.6, BRONZE, 6); k.cyl(tx + 0.8, 0.64, wz, 0.2, 0.06, tint(M.vinylBrown, '#4a2a1a'), 12);
   }
+  for (const pz of [tz0, tz1]) k.bbox(tx, 1.75, pz, 0.06, 0.72, 0.06, 0, BRONZE, 0.01, { collide: true });
+  k.box(tx - 0.06, 2.4, tz0, tx + 0.06, 2.56, tz1, BRONZE, { collide: true });                                                  // frieze
+  k.box(tx - 0.09, 2.56, tz0, tx + 0.09, 2.6, tz1, tint(BRONZE, '#a8884a'), { occlude: false });
+  for (let z = tz0 + 0.2; z < tz1; z += 0.4) { k.cyl(tx, 2.6, z, 0.03, 0.12, BRONZE, 6, { r1: 0.005 }); }                       // cresting finials
+  // the queue lane in front of the windows
+  C.stanchions(k, [[tx - 1.5, tz1 - 0.2], [tx - 1.5, tz1 - 1.4], [tx - 1.5, tz1 - 2.6], [tx - 1.5, tz1 - 3.8]], BRONZE, tint(M.fabricRust, '#8a1e22'));
+  C.stanchions(k, [[tx - 2.3, tz1 - 0.2], [tx - 2.3, tz1 - 1.4], [tx - 2.3, tz1 - 2.6]], BRONZE, tint(M.fabricRust, '#8a1e22'));
   k.marker('register', tx - 0.6, 1.16, (tz0 + tz1) / 2, 'teller windows');
-  // check-writing stands down the middle, a marble table each with a glass top, deposit slips in the rack
+  // check-writing stands down the middle: a fluted marble pedestal on a plinth, a bevelled top under glass, the bronze slip
+  // rack with its pigeonholes, inkwells and chained pens, a calendar dater, and a two-globe bronze lamp standard
   for (let z = WALL_T + 5.5; z < z1 - 5; z += 3.0) {
     const sx = x0 + W * 0.55;
-    k.box(sx - 0.15, 0, z - 0.6, sx + 0.15, 1.0, z + 0.6, MARBLE_DK, { collide: 'cover' });
-    k.box(sx - 0.45, 1.0, z - 0.75, sx + 0.45, 1.06, z + 0.75, MARBLE, { occlude: false });
-    k.box(sx - 0.08, 1.06, z - 0.5, sx + 0.08, 1.2, z + 0.5, BRONZE, { occlude: false });
-    for (let q = 0; q < 4; q++) k.box(sx - 0.3 + (q % 2) * 0.42, 1.061, z - 0.6 + Math.floor(q / 2) * 0.9, sx - 0.15 + (q % 2) * 0.42, 1.063, z - 0.4 + Math.floor(q / 2) * 0.9, tint(M.paper, '#e8e4d0'), { occlude: false });
+    k.bbox(sx, 0.05, z, 0.3, 0.05, 0.72, 0, MARBLE_DK, 0.01, { collide: 'cover' });
+    k.box(sx - 0.16, 0.1, z - 0.6, sx + 0.16, 0.92, z + 0.6, MARBLE_DK, { collide: 'cover' });
+    if (!k.low) for (const fx of [-0.17, 0.165]) for (let fz = z - 0.5; fz < z + 0.55; fz += 0.2) k.box(sx + fx, 0.18, fz - 0.025, sx + fx + 0.005, 0.86, fz + 0.025, MARBLE, { occlude: false });   // flutes
+    k.bbox(sx, 0.95, z, 0.28, 0.03, 0.68, 0, MARBLE, 0.01, { occlude: false });
+    k.bbox(sx, 1.0, z, 0.47, 0.025, 0.77, 0, MARBLE, 0.015, { occlude: false });
+    k.box(sx - 0.44, 1.026, z - 0.74, sx + 0.44, 1.032, z + 0.74, tint(M.glass, '#c8d0c8'), { glass: true, occlude: false });
+    k.box(sx - 0.06, 1.03, z - 0.55, sx + 0.06, 1.24, z + 0.55, BRONZE, { occlude: false });
+    for (let q = 0; q < 6; q++) k.box(sx - 0.075, 1.04 + (q % 2) * 0.1, z - 0.5 + Math.floor(q / 2) * 0.36, sx + 0.075, 1.05 + (q % 2) * 0.1, z - 0.2 + Math.floor(q / 2) * 0.36, tint(M.paper, ['#e8e4d0', '#d8e4d8', '#e8d8d0'][Math.floor(q / 2)]), { occlude: false });   // slips in the holes
+    for (const side of [-1, 1]) for (const dz of [-0.45, 0.45]) {
+      const ix = sx + side * 0.2, iz = z + dz;
+      k.cyl(ix, 1.032, iz, 0.035, 0.04, tint(M.glass, '#2a2a3a'), 8); k.cyl(ix, 1.072, iz, 0.02, 0.01, BRONZE, 6);
+      k.tube([ix + side * 0.05, 1.04, iz + 0.05], [ix + side * 0.14, 1.035, iz + 0.15], 0.005, M.black, 3);
+      k.box(sx + side * 0.3 - 0.07, 1.032, iz - 0.1, sx + side * 0.3 + 0.07, 1.034, iz + 0.1, tint(M.paper, '#e8e4d0'), { occlude: false });
+    }
+    k.cyl(sx, 1.24, z, 0.02, 0.6, BRONZE, 6);
+    k.tube([sx, 1.8, z - 0.25], [sx, 1.8, z + 0.25], 0.012, BRONZE, 5);
+    for (const gz of [z - 0.25, z + 0.25]) { k.cyl(sx, 1.8, gz, 0.1, 0.16, tint(M.glass, '#f4ecd8', { e: 0.9 }), 12, { r1: 0.07 }); }
+    k.light(sx, 1.9, z, [1.0, 0.88, 0.66], 0.9, 'bulb');
   }
   // the guard's post by the doors, a clock, a flag
   k.slot('bank_guard', d.s1 + 0.9, 0, WALL_T + 1.4, Math.PI);
-  P.wallClock(k, (x0 + x1) / 2, H - 1.2, z1 - 0.03, 0, -1);
+  { const gx = d.s1 + 0.9, gz = WALL_T + 2.0;   // the guard's lectern: a bevelled walnut stand, the sign-in book, a lamp
+    k.bbox(gx, 0.5, gz, 0.28, 0.5, 0.22, 0, WALNUT, 0.015, { collide: 'cover' }); k.obox(gx, 1.04, gz, 0.32, 0.03, 0.26, 0, tint(WALNUT, '#8a5a34'));
+    k.box(gx - 0.2, 1.07, gz - 0.12, gx + 0.2, 1.09, gz + 0.12, tint(M.paper, '#e8e0c8'), { occlude: false }); C.bankersLamp(k, gx + 0.22, gz + 0.12, 1.07, 0.6); }
+  C.bigClock(k, x0 + W * 0.72, H - 1.5, z1 - 0.05, 0, -1, 0.55, BRONZE);   // over the vault
+  P.wallClock(k, x0 + 0.05, 2.6, oz1 + 0.6, 1, 0);
+  C.flagStand(k, x0 + W * 0.45 - 0.4, z1 - 7.3, tint(M.fabricRust, '#7a2a2a'));
+  for (const [px, pz] of [[d.s0 - 0.6, WALL_T + 0.6], [d.s1 + 0.6, WALL_T + 0.6], [tx - 0.9, tz0 - 0.6], [x0 + 0.6, z1 - 7.6]] as [number, number][]) C.pottedPalm(k, px, pz, BRONZE);
+  k.at(0, () => {
+    for (const bz of [oz1 + 2.0, oz1 + 4.6]) if (bz < z1 - 8) P.bench(k, { x: x0 + 0.35, z: bz, yaw: -Math.PI / 2 }, 1.8, WALNUT);
+    for (const [ux, uz] of [[x0 + 0.4, oz1 + 3.3], [tx - 0.9, tz1 + 0.6]] as [number, number][]) { k.cyl(ux, 0, uz, 0.14, 0.05, BRONZE, 10); k.cyl(ux, 0.05, uz, 0.05, 0.6, BRONZE, 8); k.cyl(ux, 0.65, uz, 0.16, 0.05, BRONZE, 12, { r1: 0.12 }); k.cyl(ux, 0.7, uz, 0.13, 0.005, tint(M.concrete, '#c8c0b0'), 10); }   // sand urns
+    k.box(d.s0 - 0.2, 0.002, WALL_T + 0.2, d.s1 + 0.2, 0.014, WALL_T + 2.2, tint(M.rubber, '#3a3430'), { occlude: false });   // entrance mat
+    for (const [rx, rz] of fo.filter((q) => q.kind === 'window').map((q) => [(q.s0 + q.s1) / 2, WALL_T + 0.12] as [number, number])) if (rx > ox1 + 0.6) P.radiator(k, { x: rx, z: rz, yaw: Math.PI }, 1.0);
+  });
   // the officers' platform at the back left behind a low bronze rail: two desks, a secretary, a waiting bench
   const pz0 = z1 - 7.0, px1 = x0 + W * 0.45;
   k.box(x0, 0, pz0, px1, 0.15, z1, tint(M.carpetRed, '#5a2a24'), { collide: true });
@@ -80,10 +137,13 @@ export function genBank(c: GenCtx) {
   k.collider({ c: [px1, 0.5, (pz0 + z1) / 2], h: [0.05, 0.5, (z1 - pz0) / 2], yaw: 0 });
   k.collider({ c: [(x0 + px1 - 1.2) / 2, 0.5, pz0], h: [(px1 - 1.2 - x0) / 2, 0.5, 0.05], yaw: 0 });
   k.at(0.15, () => {
-    P.desk(k, { x: x0 + 1.4, z: pz0 + 2.0, yaw: 0 }, 1.4, 0.75, WALNUT); P.armchair(k, { x: x0 + 1.4, z: pz0 + 2.8, yaw: Math.PI }, tint(M.vinylBrown, '#4a2a1a'));
-    P.desk(k, { x: x0 + 1.4, z: pz0 + 4.6, yaw: 0 }, 1.4, 0.75, WALNUT); P.armchair(k, { x: x0 + 1.4, z: pz0 + 5.4, yaw: Math.PI }, tint(M.vinylBrown, '#4a2a1a'));
+    C.pedestalDesk(k, { x: x0 + 1.4, z: pz0 + 2.0, yaw: 0 }, 1.5, 0.8, WALNUT, { lamp: true }); P.armchair(k, { x: x0 + 1.4, z: pz0 + 2.8, yaw: Math.PI }, tint(M.vinylBrown, '#4a2a1a'));
+    C.pedestalDesk(k, { x: x0 + 1.4, z: pz0 + 4.6, yaw: 0 }, 1.5, 0.8, WALNUT, { phone: true }); D.typewriter(k, x0 + 1.1, 0.78, pz0 + 4.3, Math.PI); P.armchair(k, { x: x0 + 1.4, z: pz0 + 5.4, yaw: Math.PI }, tint(M.vinylBrown, '#4a2a1a'));
     P.chair(k, { x: x0 + 2.5, z: pz0 + 2.0, yaw: -Math.PI / 2 }, WALNUT, tint(M.vinylBrown, '#4a2a1a'));
     P.bench(k, { x: px1 - 0.5, z: pz0 + 3.5, yaw: -Math.PI / 2 }, 1.6, WALNUT);
+    C.rug(k, x0 + 0.3, pz0 + 0.6, px1 - 1.0, z1 - 0.4, 0, tint(M.carpetRed, '#7a3a2a'), tint(M.carpetRed, '#3a2a4a'));
+    P.fileCabinet(k, { x: x0 + 0.3, z: z1 - 1.0, yaw: -Math.PI / 2 }); P.fileCabinet(k, { x: x0 + 0.3, z: z1 - 1.6, yaw: -Math.PI / 2 });
+    P.coatRack(k, px1 - 0.5, z1 - 0.5); P.trashCan(k, x0 + 2.3, pz0 + 2.4); P.trashCan(k, x0 + 2.3, pz0 + 5.0);
   });
   k.slot('bank_officer', x0 + 1.4, 0.15, pz0 + 2.8, Math.PI); k.slot('secretary', x0 + 1.4, 0.15, pz0 + 5.4, Math.PI);
   // the vault at the back right: the round door standing open on its hinge, the day gate closed, the light inside
@@ -96,6 +156,21 @@ export function genBank(c: GenCtx) {
   for (let q = 0; q < 6; q++) { const a = q * Math.PI / 3; k.tube([vx + 1.66, 1.2, vz - 1.12], [vx + 1.66 + Math.cos(a) * 0.4 * 0.7, 1.2 + Math.sin(a) * 0.4, vz - 1.12 - Math.cos(a) * 0.4 * 0.7], 0.025, M.chrome, 5); }   // the wheel
   k.collider({ c: [vx + 1.65, 1.2, vz - 1.1], h: [0.35, 1.15, 0.7], yaw: Math.PI / 4 });
   k.light(vx, 1.8, vz - 0.3, [0.9, 0.95, 1.0], 0.6, 'tube');
+  // the vault portal: a stepped steel ring round the opening, the hinge barrel and arms, the door's bolt heads and dial
+  for (const [rr, w, m] of [[1.32, 0.07, tint(M.steel, '#9a9a92')], [1.22, 0.05, tint(M.chrome, '#c8c4b8')]] as [number, number, typeof BRONZE][]) for (let t = 0; t < 20; t++) {
+    const a0 = (t / 20) * Math.PI * 2, a1 = ((t + 1) / 20) * Math.PI * 2;
+    k.tube([vx + Math.cos(a0) * rr, 1.2 + Math.sin(a0) * rr, vz - 0.66], [vx + Math.cos(a1) * rr, 1.2 + Math.sin(a1) * rr, vz - 0.66], w, m, 6);
+  }
+  k.cyl(vx + 1.3, 0.1, vz - 0.75, 0.13, 2.2, tint(M.steel, '#8a8a82'), 12);                                                     // hinge barrel
+  for (const hy of [0.5, 1.9]) k.tube([vx + 1.3, hy, vz - 0.75], [vx + 1.62, hy, vz - 1.07], 0.06, tint(M.steel, '#7a7a72'), 8);
+  { const dnx = 0.707, dnz = 0.707;   // the door's inner face looks out along (-dnz.. ) roughly toward the hall: bolt heads round its rim
+    const cx = vx + 1.66 - dnx * 0.3, cz = vz - 1.12 + dnz * 0.3;
+    for (let q = 0; q < 12; q++) { const a = (q / 12) * Math.PI * 2, bx = cx + Math.cos(a) * 0.85 * 0.707, by = 1.2 + Math.sin(a) * 0.85, bz = cz - Math.cos(a) * 0.85 * 0.707; k.tube([bx, by, bz], [bx - dnx * 0.06, by, bz + dnz * 0.06], 0.06, tint(M.chrome, '#d8d4c8'), 8); }
+    k.tube([cx, 1.2, cz], [cx - dnx * 0.05, 1.2, cz + dnz * 0.05], 0.12, tint(M.chrome, '#e0dcd0'), 16);                      // combination dial
+    k.obox(cx + 0.0, 1.85, cz, 0.22, 0.14, 0.02, -Math.PI / 4, tint(M.chrome, '#b8b4a8'));                                       // time-lock plate
+  }
+  for (const sx of [vx - 1.5, vx + 1.5]) k.box(sx - 0.18, 0, vz - 0.75, sx + 0.18, 3.3, vz - 0.05, tint(M.steel, '#7a7a72'), { occlude: false });   // the portal's flanking piers
+  k.box(vx - 1.68, 3.2, vz - 0.75, vx + 1.68, 3.45, vz - 0.05, tint(M.steel, '#7a7a72'), { occlude: false });
   k.marker('deposit_box', vx, 0, vz - 1.4, 'the vault (day gate locked)');
   k.artSlot('sign', (x0 + x1) / 2, H - 0.6, WALL_T + 0.03, 3.6, 0.5, 0, 1, undefined, undefined, 'int.ashgrove_trust_sign');   // ASHGROVE TRUST COMPANY over the doors, inside
   // ------------------------------------------------ Whitlock's corner office (front left)
@@ -105,21 +180,29 @@ export function genBank(c: GenCtx) {
   k.box(x0, 3.2, oz1, ox1 + 0.1, H, oz1 + 0.1, PLASTER, { occlude: false });
   k.box(ox1 + 0.02, 1.1, WALL_T + 0.3, ox1 + 0.04, 2.6, odz0 - 0.2, tint(M.glass, '#b8c0b8'), { glass: true, occlude: false });
   const off = k.cell('ashgrove_whitlock_office', [x0, 0, WALL_T, ox1, 3.2, oz1], 0);
-  k.room(x0 + 0.03, WALL_T + 0.03, ox1, oz1, 0.012, 3.2, { floor: tint(M.carpetRed, '#3a2a24'), wall: tint(M.paneling, '#4a2e1a'), ceiling: PLASTER }, { x1: [{ s0: odz0 - WALL_T - 0.03, s1: odz0 + 0.9 - WALL_T - 0.03, y0: 0.012, y1: 2.1 }] }, { collide: true });   // inset off the hall's floor and walls (no z-fight); its own front wall inside the facade
+  k.room(x0 + 0.03, WALL_T + 0.03, ox1, oz1, 0.012, 3.2, { floor: tint(M.carpetRed, '#6a4a3a'), wall: tint(M.paneling, '#7a5034'), ceiling: PLASTER }, { x1: [{ s0: odz0 - WALL_T - 0.03, s1: odz0 + 0.9 - WALL_T - 0.03, y0: 0.012, y1: 2.1 }] }, { collide: true });   // inset off the hall's floor and walls (no z-fight); its own front wall inside the facade
   k.portalRect(hall, off, ox1, odz0, ox1, odz0 + 0.9, 0, 2.1);
   k.door(`${u.id}:whitlock`, ox1 + 0.05, 0, odz0, 0.9, 2.1, -Math.PI / 2, 1, { cellA: hall, cellB: off, mat: WALNUT });
   k.artSlot('sign', ox1 + 0.06, 2.3, odz0 + 0.45, 0.4, 0.1, 1, 0, undefined, undefined, 'int.ashgrove_whitlock_nameplate');   // G. R. WHITLOCK · BRANCH MANAGER (Gordon Whitlock, content/cast/secondary.json)
   k.at(0, () => {
-    P.desk(k, { x: (x0 + ox1) / 2, z: WALL_T + 1.6, yaw: Math.PI }, 1.6, 0.8, WALNUT);
+    C.pedestalDesk(k, { x: (x0 + ox1) / 2, z: WALL_T + 1.6, yaw: Math.PI }, 1.7, 0.85, WALNUT, { leather: tint(M.vinylBrown, '#1e3a2a') });
     P.armchair(k, { x: (x0 + ox1) / 2, z: WALL_T + 0.9, yaw: 0 }, tint(M.vinylBrown, '#3a1a10'));
     for (const dx of [-0.5, 0.5]) P.chair(k, { x: (x0 + ox1) / 2 + dx, z: WALL_T + 2.6, yaw: Math.PI }, WALNUT, tint(M.vinylBrown, '#5a2a1a'));
-    G.bb(k, { x: x0 + 0.3, z: oz1 - 0.9, yaw: Math.PI / 2 }, -0.5, 0, -0.22, 0.5, 1.9, 0.22, WALNUT, 0.02, { collide: 'cover' });
+    C.bookcase(k, { x: x0 + 0.25, z: oz1 - 1.1, yaw: -Math.PI / 2 }, 1.4, WALNUT, 2.0);
+    C.rug(k, x0 + 0.6, WALL_T + 0.5, ox1 - 0.4, oz1 - 0.4, 0.012, tint(M.carpetRed, '#7a2a2a'), tint(M.carpetRed, '#2a2a3a'));
+    G.bb(k, { x: (x0 + ox1) / 2, z: oz1 - 0.3, yaw: 0 }, -0.7, 0, -0.22, 0.7, 0.8, 0.22, WALNUT, 0.02, { collide: 'cover' });   // credenza
+    k.cyl((x0 + ox1) / 2 - 0.4, 0.8, oz1 - 0.3, 0.07, 0.22, tint(M.glass, '#8a5a2a'), 10, { r1: 0.04 }); for (const gx of [-0.2, -0.08]) k.cyl((x0 + ox1) / 2 + gx, 0.8, oz1 - 0.3, 0.035, 0.08, M.glass, 8);   // decanter and glasses
+    C.pottedPalm(k, ox1 - 0.45, oz1 - 0.45, tint(M.enamelWhite, '#c8b898'), 1.4);
+    P.coatRack(k, ox1 - 0.4, WALL_T + 0.4);
+    C.flagStand(k, x0 + 0.35, WALL_T + 0.4, tint(M.fabricRust, '#7a2a2a'));
   });
-  k.box((x0 + ox1) / 2 - 0.3, 0.76, WALL_T + 1.5, (x0 + ox1) / 2 + 0.3, 0.79, WALL_T + 1.85, tint(M.paper, '#e8e0c8'), { occlude: false });   // the file on the blotter
-  k.artSlot('photo', x0 + 0.03, 1.7, (WALL_T + oz1) / 2, 0.6, 0.45, 1, 0);
+  k.box((x0 + ox1) / 2 - 0.3, 0.78, WALL_T + 1.5, (x0 + ox1) / 2 + 0.3, 0.795, WALL_T + 1.85, tint(M.paper, '#e8e0c8'), { occlude: false });   // the file on the blotter
+  k.artSlot('photo', x0 + 0.03, 1.7, (WALL_T + oz1) / 2 - 0.6, 0.6, 0.45, 1, 0);
+  wallBreakup(k, x0 + 0.03, WALL_T + 0.03, x0 + 0.03, oz1, 1, 0, 0.012, 3.2, { pilaster: tint(WALNUT, '#6a4026'), panel: tint(WALNUT, '#8a5a38'), cornice: tint(WALNUT, '#6a4026'), y0: 0.9, every: 1.6, skip: [[(oz1 - WALL_T) / 2 - 0.9, (oz1 - WALL_T) / 2 - 0.3]] });
+  wallBreakup(k, x0, oz1, ox1, oz1, 0, -1, 0.012, 3.2, { pilaster: tint(WALNUT, '#6a4026'), panel: tint(WALNUT, '#8a5a38'), cornice: tint(WALNUT, '#6a4026'), y0: 0.9, every: 1.6 });
   P.globeLight(k, (x0 + ox1) / 2, (WALL_T + oz1) / 2, 3.2, 2.6);
   // the banker's lamp on the desk: brass stem, green glass shade, a warm pool on the blotter
-  { const lx = (x0 + ox1) / 2 + 0.55, lz = WALL_T + 1.45; k.cyl(lx, 0.76, lz, 0.07, 0.02, BRONZE, 8); k.cyl(lx, 0.78, lz, 0.012, 0.3, BRONZE, 5); k.tube([lx - 0.16, 1.1, lz], [lx + 0.16, 1.1, lz], 0.07, tint(M.glass, '#2a6a3a'), 10); k.light(lx, 1.0, lz - 0.1, [1.0, 0.86, 0.6], 1.2, 'shade', 0, 2); }
+  { const lx = (x0 + ox1) / 2 + 0.55, lz = WALL_T + 1.45; k.cyl(lx, 0.775, lz, 0.07, 0.02, BRONZE, 8); k.cyl(lx, 0.795, lz, 0.012, 0.3, BRONZE, 5); k.tube([lx - 0.16, 1.1, lz], [lx + 0.16, 1.1, lz], 0.07, tint(M.glass, '#2a6a3a'), 10); k.light(lx, 1.0, lz - 0.1, [1.0, 0.86, 0.6], 1.2, 'shade', 0, 2); }
   k.slot('whitlock', (x0 + ox1) / 2, 0, WALL_T + 0.9, 0);
   k.marker('service', (x0 + ox1) / 2, 0, WALL_T + 2.6, "Whitlock's desk (M16 o2)");
   k.use(hall);
