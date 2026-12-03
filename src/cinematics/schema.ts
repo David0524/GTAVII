@@ -23,7 +23,12 @@ export interface CamKey {
   ease?: 'linear' | 'in' | 'out' | 'inOut' | 'hold';
 }
 export interface ActorKey { t: number; x: number; z: number; heading: number; y?: number; anim?: string }
-export interface ShotFilm { grain?: number; weave?: number; halation?: number; letterbox?: number; fadeIn?: number; fadeOut?: number }
+/** Per-shot film (the layout's, over the script's notes). Exposure in EV against the engine's metered exposure; bloom and
+ *  vignette as multipliers of the time-of-day defaults; grade names a look the engine's grade knows (else time of day). */
+export interface ShotFilm { grain?: number; weave?: number; halation?: number; letterbox?: number; fadeIn?: number; fadeOut?: number;
+  exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: FilmGrade }
+/** Grade looks for cutscenes (RENDER_TARGET_GTA6 film row): the time-of-day grade, or a light source's own colour. */
+export type FilmGrade = 'auto' | 'dawn' | 'day' | 'dusk' | 'night' | 'tungsten' | 'fluorescent' | 'neon';
 
 export interface Shot {
   /** From the layout: a motivated crossing of the 180° line. */
@@ -51,7 +56,9 @@ export interface Shot {
   cutOn?: 'action' | 'lineEnd' | 'look' | 'beat';
   performance?: { who: string; face?: string; eyes?: string; body?: string; lipSync?: 'full' | 'partial' | 'none' }[];
   /** Branch shot: plays only when the earlier choice hold `choice` resolved to `option` (0-based). */
-  showIf?: { choice: string; option: number };
+  /** A branch shot: plays only for the picked option of an earlier choice hold, or (flag form) when a game flag has a
+   *  value, e.g. the finale's ending: {flag: 'ending', value: 'public'}. */
+  showIf?: { choice: string; option: number } | { flag: string; value: string | number | boolean };
 }
 
 export interface Cutscene {
@@ -123,10 +130,10 @@ export function validateCutscene(c: Cutscene): string[] {
   // branch shots must follow the choice hold they depend on
   const holds = new Set<string>();
   c.shots.forEach((s, i) => {
-    if (s.showIf) {
+    if (s.showIf && 'choice' in s.showIf) {
       if (!holds.has(s.showIf.choice)) errs.push(`shots[${i}] (${s.id}): showIf.choice ${s.showIf.choice} is not an earlier choice hold`);
       if (!Number.isInteger(s.showIf.option) || s.showIf.option < 0) errs.push(`shots[${i}] (${s.id}): showIf.option must be a 0-based index`);
-    }
+    } else if (s.showIf && (typeof s.showIf.flag !== 'string' || !s.showIf.flag)) errs.push(`shots[${i}] (${s.id}): showIf needs {choice, option} or {flag, value}`);
     if (s.waitFor === 'choice' && s.choices) holds.add(s.choices);
   });
   return errs;
@@ -157,7 +164,7 @@ export interface ShotLayout {
 }
 export interface CutsceneLayout {
   id: string; format: 't74-cutscene-layout'; version: 1;
-  anchor?: Cutscene['anchor']; cast?: Cutscene['cast']; interior?: string;
+  anchor?: Cutscene['anchor']; cast?: Cutscene['cast']; interior?: string; film?: ShotFilm;
   shots: Record<string, ShotLayout>;
   [k: string]: unknown;
 }
@@ -169,6 +176,7 @@ export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | un
   if (!layout) return { scene, orphans: [] };
   if (layout.anchor) scene.anchor = layout.anchor;
   if (layout.interior) scene.interior = layout.interior;
+  if (layout.film) (scene as Cutscene & { film?: ShotFilm }).film = layout.film;
   if (layout.cast) scene.cast = layout.cast;
   const ids = new Set(scene.shots.map((s) => s.id));
   for (const s of scene.shots) {

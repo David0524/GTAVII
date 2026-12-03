@@ -66,7 +66,7 @@ test("route-call voice follows narrative's passenger table (voice-line coverage 
   assert.equal(routeVoice(t, 'char.delphine_moore'), 'delphine');
   assert.equal(routeVoice(t, 'npc.cab_driver'), 'cabbie');
   assert.equal(routeVoice(t, 'npc.somebody_new'), 'fare');
-  assert.equal(routeVoice(t, 'char.nick_varelas', 'side.baby_cab'), 'labour');
+  assert.equal(routeVoice(t, 'char.nick_varelas', 'side.cardiac_fare'), 'emergency'); // side.baby_cab went under the no-children rule
   const gaps: string[] = [];
   for (const v of new Set(Object.values(t))) for (const dir of ['left', 'right'] as const) for (const onto of ['West 34th Street', '7th Avenue']) {
     if (!voicedCallout({ atM: 100, dir, onto, x: 0, z: 0 }, v, rc.lines, 3)) gaps.push(`${v}: ${dir} onto ${/Avenue/.test(onto) ? 'an avenue' : 'a street'}`);

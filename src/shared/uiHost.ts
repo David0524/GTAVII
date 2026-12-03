@@ -156,7 +156,17 @@ export interface ActorHost {
   /** World position of a joint, for look and IK targets. */
   joint?(id: string, joint: string): [number, number, number] | null;
 }
-export interface PostHost { set(p: { dofFocusM?: number; fStop?: number; focalMm?: number; grain?: number; weave?: number; letterbox?: number }): void }
+/**
+ * The film pipeline under a cutscene (RENDER_TARGET_GTA6 film row, engine + UI). Cinematics calls set() every frame
+ * while a scene plays and reset() once when it ends (back to the gameplay look). Lens: focal length (mm, 35 mm film)
+ * and f-stop drive a physical circle of confusion around dofFocusM; exposureEV biases the metered exposure; bloom,
+ * vignette and flare scale the time-of-day defaults; grade picks a look; letterbox 0..1 is the 2.39 bars' amount.
+ */
+export interface PostHost {
+  set(p: { dofFocusM?: number; fStop?: number; focalMm?: number; grain?: number; weave?: number; letterbox?: number;
+    halation?: number; exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: import('../cinematics/schema').FilmGrade }): void;
+  reset?(): void;
+}
 
 export type UiAction =
   | { kind: 'buy'; shop: string; item: string; qty?: number }
@@ -237,6 +247,8 @@ export interface UiHost {
   /** A cutscene's interior: build it (resolves when resident) and stream interiors around the cutscene camera until
    *  called with null. Scenes without one leave interiors streaming around the player. */
   cutsceneInterior?(id: string | null): Promise<void>;
+  /** A story flag's value (the finale's `ending`, mission outcomes): cutscene branch shots with showIf {flag, value}. */
+  flag?(name: string): string | number | boolean | undefined;
   /** gameplay custodyView() / release(how, by): false = refused (the desk sergeant kept his hands off the envelope). */
   custody?: { view(): CustodyView | null; release(how: CustodyRelease, by?: string): boolean };
   /** gameplay retryCheckpoint(): the hospital card's Retry inside a mission. */

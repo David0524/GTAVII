@@ -81,7 +81,7 @@ export class CinematicPlayer {
     this.scene = scene; this.opts = opts;
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
-    this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync);
+    this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n));
     this.tl = this.rebuild();
     this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '';
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
@@ -257,7 +257,10 @@ export class CinematicPlayer {
       cam.fov = pose.fov; cam.updateProjectionMatrix();
     }
     const film: ShotFilm = shot.film && !Array.isArray(shot.film) ? shot.film : {};
-    this.host.post?.set({ dofFocusM: pose.focusM, fStop: pose.fStop, focalMm: pose.lensMm, grain: film.grain, weave: film.weave, letterbox: film.letterbox });
+    // scene defaults (the layout's scene film), the shot's own film over them
+    const sf = (this.scene as { film?: ShotFilm } | null)?.film ?? {};
+    this.host.post?.set({ dofFocusM: pose.focusM, fStop: pose.fStop, focalMm: pose.lensMm, grain: film.grain ?? sf.grain, weave: film.weave ?? sf.weave, letterbox: film.letterbox ?? sf.letterbox,
+      halation: film.halation ?? sf.halation, exposureEV: film.exposureEV ?? sf.exposureEV, bloom: film.bloom ?? sf.bloom, vignette: film.vignette ?? sf.vignette, flare: film.flare ?? sf.flare, grade: film.grade ?? sf.grade });
     // gate weave: sub-pixel frame shift, a touch of vertical float like a projector gate
     if (cam && !this.host.post) {
       const w = (film.weave ?? 0.4) * (settings.get('reduceMotion') ? 0 : 1);
@@ -348,6 +351,7 @@ export class CinematicPlayer {
     }
     if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
     this.host.cutsceneSet?.(null);
+    this.host.post?.reset?.();
     this.host.scene?.remove(this.actors);
     this.handOffCast(tl);
     this.host.playerVisible?.(true);
