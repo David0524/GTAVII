@@ -85,7 +85,7 @@ function roofDress(k: Kit, cx: number, y: number, cz: number, ring: Float64Array
   const DROP = tint(M.paper, '#e8e4dc');
   // v3 (oversight: "a flat black plane"): our own rolled-roofing membrane over the footprint (Pat.Tar: courses and laps,
   // sun-fade, gravel ballast, repairs), puddles in the low spots
-  if (ring) k.polyFloor(ring, y + 0.006, { c: [0.13, 0.125, 0.12], pat: Pat.Tar, p: 0, wear: 0.6 });
+  if (ring) k.polyFloor(ring, y + 0.006, { c: [0.27, 0.25, 0.22], pat: Pat.Tar, p: 0, wear: 0.6 });   // weathered grey-brown (it read near-black at golden hour)
   roofArchitecture(k, y, cx, cz, ring, r);
   for (const [px, pz, R] of [[cx + 1.4, cz - 2.8, 0.8], [cx - 1.6, cz - 3.0, 0.6], [cx + 3.0, cz + 2.6, 1.0]] as [number, number, number][]) if (ok(px - R, pz - R) && ok(px + R, pz + R)) k.quad([px - R, y + 0.01, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] });
   for (let q = 0; q < (k.low ? 30 : 90); q++) { const x = cx - 2.2 + r() * 4.6, z = cz - 2.4 + r() * 2.6; if (ok(x, z)) k.box(x, y + 0.002, z, x + 0.025, y + 0.006, z + 0.025, DROP, { occlude: false }); }

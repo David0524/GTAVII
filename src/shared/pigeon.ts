@@ -3,7 +3,7 @@
  * pigeons read as little blocks; gameplay and sim use pigeons too: put it somewhere shared").
  *
  * pigeonGeometry(pose) returns plain arrays (positions, normals, vertex colours, indices) for one bird standing on y = 0,
- * facing +x, about 0.32 m long. Every pose has the SAME topology (vertex count and order), so a renderer can load 'stand'
+ * facing +x, 0.32 m beak to tail and about 0.22 m tall (a real rock dove). Every pose has the SAME topology (vertex count and order), so a renderer can load 'stand'
  * as the base and the others as morph targets and blend between them for idles:
  *   stand  upright, wings folded
  *   peck   head down to the ground, tail up (feeding)
@@ -89,6 +89,8 @@ export function pigeonGeometry(pose: PigeonPose = 'stand', detail: 'high' | 'low
     loft([{ c: top, ry: 0.006, rz: 0.006, col: () => FOOT, axis: norm(sub(foot, top)) }, { c: foot, ry: 0.005, rz: 0.005, col: () => FOOT, axis: norm(sub(foot, top)) }], false, false);
     loft([{ c: foot, ry: 0.004, rz: 0.005, col: () => FOOT }, { c: [foot[0] + 0.035, 0.003, foot[2]], ry: 0.003, rz: 0.004, col: () => FOOT }], false, true);
   }
+  // true size (oversight scale check): a rock dove is 32 cm beak to tail; the construction above is 0.416 m long
+  const S0 = 0.32 / 0.416; for (let i = 0; i < pos.length; i++) pos[i] *= S0;
   return { positions: pos, normals: normals(pos, idx), colors: col, indices: idx };
 }
 

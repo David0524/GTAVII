@@ -285,7 +285,7 @@ function albedoNode() {
       const repair = smoothstep(0.7, 0.74, fbm(uvv.mul(0.45).add(9.0)).add(noise2(uvv.mul(9)).mul(0.04)));
       const gravelM = smoothstep(0.72, 0.82, fbm(uvv.mul(0.22).add(4.0)));   // patches, not a blanket
       const grit = noise2(uvv.mul(70)), stones = step(0.55, noise2(uvv.mul(38)));
-      const base = mix(c, vec3(0.3, 0.29, 0.28), fade.mul(0.65)).mul(grit.mul(0.18).add(0.91)).mul(float(1).sub(shadowL.mul(0.25))).add(lap.mul(0.05));
+      const base = mix(c, vec3(0.46, 0.44, 0.41), fade.mul(0.7))   /* sun-bleached top */.mul(grit.mul(0.18).add(0.91)).mul(float(1).sub(shadowL.mul(0.25))).add(lap.mul(0.05));
       const gravel = mix(vec3(0.2, 0.19, 0.18), vec3(0.32, 0.3, 0.27), stones).mul(noise2(uvv.mul(17)).mul(0.25).add(0.8));
       col.assign(mix(mix(base, c.mul(0.45), repair.mul(0.9)), gravel, gravelM.mul(float(1).sub(repair))));
     });
