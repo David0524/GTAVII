@@ -56,6 +56,10 @@ const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _n = new THREE.Vector
 /** vehicles' Horse.anchors() (world space): what a rider needs of it */
 export interface RideAnchors { saddle: THREE.Matrix4 | null; stirrupL?: THREE.Vector3 | null; stirrupR?: THREE.Vector3 | null; bitL?: THREE.Vector3 | null; bitR?: THREE.Vector3 | null }
 
+/** The rider's (or anyone's) right with +y up: fwd × up = (-fwd.z, 0, fwd.x). (fwd.z, 0, -fwd.x) is the LEFT; with it the
+ * mounted rider's forearms crossed and each hand took the opposite rein (vehicles' Horse test, oversight). */
+export function rightOf(fwd: { x: number; z: number }): THREE.Vector3 { return new THREE.Vector3(-fwd.z, 0, fwd.x).normalize(); }
+
 /** Foot IK ignores ground hits more than this above the character's base (m). */
 export const FOOT_IK_MAX_STEP = 0.45;
 
@@ -471,7 +475,7 @@ export class Character {
       twoBoneIK(thigh, calf, foot, st.clone().add(new THREE.Vector3(0, 0.07 * k, 0)).addScaledVector(fwd, -0.05 * k), knee);
     }
     // hands: low over the withers, a fist's width apart
-    const right = new THREE.Vector3(fwd.z, 0, -fwd.x);
+    const right = rightOf(fwd);
     this.rideGrip.copy(seat).add(new THREE.Vector3(0, 0.3 * k, 0)).addScaledVector(fwd, 0.34 * k);
     this.setHandTarget('l', this.rideGrip.clone().addScaledVector(right, -0.06 * k), 1);
     this.setHandTarget('r', this.rideGrip.clone().addScaledVector(right, 0.06 * k), 1);
