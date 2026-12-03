@@ -532,3 +532,12 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
 - Still open:
   - Real-GPU before/after perf numbers need a `?hud=1&bench=1` report from a desktop.
   - The Vercel `ignoreCommand` (build only `[deploy]` commits) needs the user's approval; until then every push builds.
+
+## 2026-12-03 — merge batch 2 (characters, vehicles, interiors, UI, audio, narrative)
+- Merged without conflicts. tsc is clean, the build passes and the WebGL2 smoke is clean (60 cars, 253 peds, 263 draws; no over-budget meshes; stature 1.75 m).
+- `npm test`: 166 pass, 1 fail. `tests/cineCast.test.ts` reports that `side_screening.layout.json` casts `char.albertine_cho`. Narrative keeps her sheet in `content/cast_side.json` (in a `{characters:[...]}` service-tier format), but the cast loaders (`src/cinematics/content.ts`, `src/characters/cast.ts`) and the test read only `content/cast/*.json`.
+  - The failure is real: at runtime Cho would spawn as a random ped in the screening cut.
+  - The fix is narrative's (move the sheet into content/cast) or cine's (read cast_side). It has been reported, and the engine doesn't edit either.
+- Shot: docs/shots/merge-batch-2-street.jpg.
+  - Honest critique: the facades are still blank brick and stucco grids with no storefronts, and the corner plaza reads as a flat slab. The facade pass is next after itemThumb and the street renames.
+- Deploy is still blocked: vercel.json carries `"ignoreCommand": "exit 0"` (from the UI merge), which needs the user to remove it.
