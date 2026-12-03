@@ -189,7 +189,7 @@ export class PickupMarks {
     const list = this.host.pickups?.() ?? [], me = this.host.player(), seen = new Set<string>();
     for (const g of list) {
       const d = Math.hypot(g.x - me.x, g.z - me.z); if (d > 8 || me.inVehicle) continue;
-      const p = this.host.project?.(g.x, g.y + 0.35, g.z); if (!p) continue;
+      const p = this.host.project?.(g.x, g.y + 0.15, g.z); if (!p) continue; // on the item (engine 6d9bbe81: y is the surface + 5 cm)
       seen.add(g.id);
       let m = this.marks.get(g.id);
       if (!m) { m = document.createElement('div'); m.className = 'pk'; m.innerHTML = `<i></i><span>${esc(g.label)}</span>`; this.el.appendChild(m); this.marks.set(g.id, m); }

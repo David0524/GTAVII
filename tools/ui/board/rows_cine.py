@@ -18,7 +18,7 @@ ROWS = [
    '<b>RDR2</b> keeps a speaker\'s line under a steady OTS rather than cutting per sentence; we hold this one 5 s.'),
   # ---------------------------------------------------------------- M1 offer
   ('cine/m01_offer/03_s3', 'M1 · The offer', 'Teddy, unblinking',
-   'An 85 mm close, eye-line matching the reverse. The face carries the beat; no music sting, no subtitle on the silence. (The offer\'s two-shot and its over-the-shoulder are off the board until the bakery box stops rendering as a black block; characters.)',
+   'An 85 mm close, eye-line matching the reverse, on his one line: "A bagman." The face carries it; no music sting. (The offer\'s two-shot and its over-the-shoulder are off the board until the bakery box stops rendering as a black block; characters.)',
    '<b>RDR2</b> lets a face hold in silence for a beat longer than feels safe. We give it the full minimum hold (2.5 s).'),
   ('cine/m02_crullers/03_s3', 'M2 · Crullers', 'Teddy behind the desk glass',
    'Inside the Corwin lobby, built for the scene before its first frame (a scene now names its interior). Teddy seated at the desk.', ''),
