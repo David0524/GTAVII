@@ -29,6 +29,11 @@ export class MapScreen {
   /** Called with nav items whenever the focusable set changes (the hub owns MenuNav). */
   private credit = document.createElement('div');
   onNav?: (items: NavItem[]) => void;
+  /** Phone: the legend is a pull-out drawer (GTA VI keeps its map legend out of the way); closed by default. */
+  private drawer = false;
+  /** What the waypoint was set on, for the panel and the Remove button. */
+  private wpName = '';
+  private get compact() { return innerHeight <= 480 || document.body.classList.contains('touch'); }
 
   constructor(private host: UiHost, private model: MapModel, heroes: { name: string; x: number; z: number }[]) {
     this.el.className = 't74-mapscreen';
@@ -73,8 +78,15 @@ export class MapScreen {
     const items: NavItem[] = [];
     this.side.innerHTML = '';
     this.side.appendChild(this.card);
-    this.side.insertAdjacentHTML('beforeend', `<header class="ms-head"><b>Legend</b><span>${c.known} known${c.fresh ? ` · <em>${c.fresh} new</em>` : ''}</span></header>`);
-    for (const f of FILTER_GROUPS) {
+    const compact = this.compact, shut = compact && !this.drawer;
+    this.side.classList.toggle('ms-compact', compact); this.side.classList.toggle('ms-shut', shut); this.side.classList.remove('ms-carded');
+    if (compact) {
+      const t = document.createElement('button'); t.className = 'ms-pull';
+      t.innerHTML = `<b>Legend</b><span>${c.known} known${c.fresh ? ` · <em>${c.fresh} new</em>` : ''}</span><i>${this.drawer ? '‹' : '›'}</i>`;
+      t.setAttribute('aria-expanded', String(this.drawer));
+      this.side.appendChild(t); items.push({ el: t, activate: () => { this.drawer = !this.drawer; this.renderSide(); this.measureOccluders(); this.map.draw(true); } });
+    } else this.side.insertAdjacentHTML('beforeend', `<header class="ms-head"><b>Legend</b><span>${c.known} known${c.fresh ? ` · <em>${c.fresh} new</em>` : ''}</span></header>`);
+    if (!shut) for (const f of FILTER_GROUPS) {
       const n = known.filter((p) => CATEGORIES[p.cat].group === f.id).length;
       const b = document.createElement('button');
       b.className = `t74-filter${this.model.filters.has(f.id) ? '' : ' off'}`;
@@ -84,33 +96,39 @@ export class MapScreen {
       const act = () => { this.model.toggleFilter(f.id); this.renderSide(); };
       this.side.appendChild(b); items.push({ el: b, activate: act });
     }
-    this.side.insertAdjacentHTML('beforeend', `<div class="ms-fog"><i></i>Not yet explored</div>`);
+    if (!shut) this.side.insertAdjacentHTML('beforeend', `<div class="ms-fog"><i></i>Not yet explored</div>`);
+    // the waypoint, said plainly: where it is, and the one way to clear it (GTA: select it again, or Remove waypoint)
+    this.side.insertAdjacentHTML('beforeend', this.model.waypoint
+      ? `<div class="ms-wp on"><i></i><span><b>Waypoint</b>${esc(this.wpName || this.nearestCorner(this.model.waypoint.x, this.model.waypoint.z))}</span></div>`
+      : `<div class="ms-wp"><span>${this.host.input.promptStyle === 'touch' ? 'Tap' : 'Select'} a place to set a waypoint</span></div>`);
     this.btns.innerHTML = ''; this.side.appendChild(this.btns);
     const mk = (ic: IconName, label: string, fn: () => void) => { const b = document.createElement('button'); b.innerHTML = `${icon(ic, 16)}<span>${label}</span>`; this.btns.appendChild(b); items.push({ el: b, activate: fn }); return b; };
     mk('objective', 'Me', () => { const p = this.host.player(); this.map.centerOn(p.x, p.z, 0.6); });
-    if (this.model.waypoint) mk('close', 'Route', () => { this.setWaypoint(null); });
-    this.side.appendChild(this.credit);
+    if (this.model.waypoint) mk('close', 'Remove waypoint', () => { this.setWaypoint(null); }).classList.add('ms-rm');
+    if (!shut) this.side.appendChild(this.credit);
     this.onNav?.(items);
   }
 
-  private setWaypoint(at: { x: number; z: number } | null) {
-    const p = this.host.player();
+  private setWaypoint(at: { x: number; z: number } | null, name = '') {
+    const p = this.host.player(); this.wpName = at ? name : '';
     this.model.setWaypoint(at, { x: p.x, z: p.z, inVehicle: p.inVehicle });
     this.host.act({ kind: 'waypoint', at });
     if (at && !this.model.route) this.onToast?.('No way through from here.');
     this.card.style.display = 'none';
-    this.renderSide();
+    this.renderSide(); this.measureOccluders(); this.map.draw(true);
   }
 
   private select(s: FoldingMapSelection) {
-    const c = this.card; c.style.display = '';
+    const c = this.card; c.style.display = ''; this.side.classList.add('ms-carded');
     const acts: [string, () => void][] = [];
+    const here = (x: number, z: number) => !!this.model.waypoint && Math.hypot(this.model.waypoint.x - x, this.model.waypoint.z - z) < 18;
+    const wp = (x: number, z: number, name: string) => acts.push(here(x, z) ? ['Remove waypoint', () => this.setWaypoint(null)] : ['Set waypoint', () => this.setWaypoint({ x, z }, name)]);
     if (s.mission) {
       const ms = s.mission;
-      c.innerHTML = `<div class="cat"><img alt="" src="${pictogramURL('mission', 18, 'print')}">STORY</div><h3>${esc(ms.title)}</h3>
+      c.innerHTML = `<div class="cat"><img alt="" src="${pictogramURL('mission', 18, 'print')}">Story</div><h3>${esc(ms.title)}</h3>
         ${ms.window ? `<div class="u-window">${esc(windowLabel(ms.window[0], ms.window[1]))}</div>` : ''}
         ${ms.blurb ? `<div style="margin-top:6px">${esc(ms.blurb)}</div>` : ''}<div class="acts"></div>`;
-      acts.push(['SET WAYPOINT', () => this.setWaypoint({ x: ms.x, z: ms.z })]);
+      wp(ms.x, ms.z, ms.title);
     } else if (s.place) {
       const p = s.place, e = this.model.discovery.entry(p.id);
       c.innerHTML = `<div class="cat"><img alt="" src="${pictogramURL(p.cat, 18, 'print')}">${esc(CATEGORIES[p.cat].label)}</div>
@@ -118,16 +136,16 @@ export class MapScreen {
         ${p.blurb ? `<div style="margin-top:6px">${esc(p.blurb)}</div>` : ''}
         ${e ? `<div class="found">${VIA[e.via]}${e.via === 'start' ? '' : ` · ${gameTime(e.at)}`}.</div>` : ''}
         ${p.placeholder ? '<div class="ph">Stand-in business: interiors and narrative will name the real one.</div>' : ''}<div class="acts"></div>`;
-      acts.push(['SET WAYPOINT', () => this.setWaypoint({ x: p.x, z: p.z })]);
+      wp(p.x, p.z, p.name);
     } else if (s.at) {
       const at = s.at;
       const n = this.nearestCorner(at.x, at.z);
-      c.innerHTML = `<div class="cat">A SPOT ON THE MAP</div><h3>${esc(n)}</h3><div class="acts"></div>`;
-      acts.push(['SET WAYPOINT', () => this.setWaypoint(at)]);
-      acts.push(['CIRCLE IT', () => { this.model.annotations.push({ x: at.x, z: at.z, mark: 'circle' }); this.model.version++; c.style.display = 'none'; }]);
+      c.innerHTML = `<div class="cat">A spot on the map</div><h3>${esc(n)}</h3><div class="acts"></div>`;
+      wp(at.x, at.z, n);
+      acts.push(['Circle it', () => { this.model.annotations.push({ x: at.x, z: at.z, mark: 'circle' }); this.model.version++; this.closeCard(); }]);
     }
-    if (this.model.annotations.length) acts.push(['RUB OUT MY MARKS', () => { this.model.annotations = []; this.model.version++; c.style.display = 'none'; }]);
-    acts.push(['CLOSE', () => { c.style.display = 'none'; this.renderSide(); }]);
+    if (this.model.annotations.length) acts.push(['Rub out my marks', () => { this.model.annotations = []; this.model.version++; this.closeCard(); }]);
+    acts.push(['Close', () => { c.style.display = 'none'; this.renderSide(); }]);
     const box = c.querySelector('.acts')!;
     requestAnimationFrame(() => { this.measureOccluders(); this.map.draw(true); });
     const items: NavItem[] = acts.map(([l, fn]) => { const b = document.createElement('button'); b.textContent = l; box.appendChild(b); return { el: b, activate: fn }; });
