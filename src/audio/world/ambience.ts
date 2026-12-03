@@ -26,6 +26,7 @@ import { PoiKind } from '../../shared/chunkFormat';
 import { type WindHandle, downspoutSource, drainSource, hydrantSource, type FlowHandle, bufferSource, gratingSource, steamSource, acUnitSource, humSource, roarSource, windSource, workletSource, sirenSource, aircraftSource, type GratingHandle, type RoarHandle } from '../synth/live';
 import { Rng } from '../worklets/dsp';
 import { RecBlend } from './recBlend';
+import { RAIN_SURFACES, RAIN_SHARE, CLOTH_K, recRainGain } from './rainRec';
 import { heightAt as gh } from '../../shared/terrain';
 import type { RadioSystem } from '../radio/radio';
 
@@ -36,6 +37,8 @@ interface Emitter { h?: FlowHandle | null; kind: EmitterKind; x: number; y: numb
 const WASH_SHARE = 0.45, WASH_K = 1.87;
 /** Rain on an umbrella at full rain (realism-check: about the level of the rain bed around it). */
 const UMB_K = 0.45;
+/** Recorded-only species, by hour (see events()). */
+const BIRDS3 = new Set(['cardinal', 'catbird', 'jay', 'crow', 'gull', 'mock', 'mockNight', 'grackle']);
 const NEW_EVENTS = new Set(['robin', 'dove', 'train', 'chess', 'flutter']);
 const KIND_RADIUS: Record<EmitterKind, number> = { grating: 75, steam: 70, ac: 45, neon: 32, radio: 55, downspout: 30, drain: 40, hydrant: 90 };
 const KIND_CAP: Record<EmitterKind, number> = { grating: 6, steam: 3, ac: 8, neon: 4, radio: 2, downspout: 4, drain: 2, hydrant: 1 };
@@ -54,6 +57,8 @@ export class Ambience {
   private rng: Rng = new Rng(7411);
   /** Gusts and the newer event kinds (see NEW_EVENTS). */
   private rng2 = new Rng(9137);
+  /** The recorded-only bird species (their own timeline, so adding them moved nothing else). */
+  private rng3 = new Rng(4417);
   private dripLevel = 0; private canvas = 0;
   /** Water running off roofs (0..1): fills over ~15 s of rain, drains over ~90 s after it stops. */
   flow = 0;
@@ -225,6 +230,17 @@ export class Ambience {
     return washK;
   }
   private umbrellaSynth = 0;
+  /** Tests: one recorded rain surface alone at weight 1.5 (the level match against rainSolo). */
+  rainRecSolo: string | null = null;
+  /** Recorded surface loops at their weights; returns the surfaces whose recording is playing. */
+  private rainRec(W: Record<string, number>, rain: number, share = RAIN_SHARE): Set<string> {
+    const on = new Set<string>();
+    for (const s of RAIN_SURFACES) {
+      const w = W[s] ?? 0, b = this.env.recordings && rain > 0 && w > 0 ? this.recBed(`rrain.${s}`, `rec.rain.${s}`, 'weather', 4) : null;
+      if (b) { b.v.setGain(recRainGain(s, w, rain, share)); on.add(s); } else this.beds[`rrain.${s}`]?.v.setGain(0);
+    }
+    return on;
+  }
   private recBed(key: string, fam: string, category: 'bed' | 'weather', priority: number) {
     let b = this.beds[key]; if (b) return b;
     const buf = this.env.bank.get(fam, 0); if (!buf) return null;
@@ -336,7 +352,7 @@ export class Ambience {
     if (ratePerSec <= 0) return false;
     // Event kinds added for weather and time of day draw from their own generator, so the established events keep their
     // timeline (the main suite's scenes stay comparable across changes).
-    const r = NEW_EVENTS.has(key) ? this.rng2 : this.rng;
+    const r = BIRDS3.has(key) ? this.rng3 : NEW_EVENTS.has(key) ? this.rng2 : this.rng;
     if (this.timers[key] === undefined) this.timers[key] = r.exp(ratePerSec);
     if ((this.timers[key] -= dt) > 0) return false;
     this.timers[key] = r.exp(ratePerSec);
@@ -380,6 +396,20 @@ export class Ambience {
     const chorus = curve(CURVE.chorus, h) * (env.weather.kind === 'rain' ? 0.2 : 1);
     if (this.every('robin', chorus * (0.08 + m.park * 1.4), dt)) this.bird('bird.robin', { category: 'animal', gain: 0.4, at: this.around2(10, 55, this.rng2.range(4, 12)), rate: this.rng2.range(0.94, 1.06) });
     if (this.every('dove', (chorus * 0.6 + day * 0.15) * (0.05 + m.park * 0.35), dt)) this.bird('bird.dove', { category: 'animal', gain: 0.35, at: this.around2(12, 50, this.rng2.range(4, 10)) });
+    // More species by hour, recorded only (June 1974, Midtown): cardinals and catbirds in the dawn chorus and the park
+    // shrubs; grackles and blue jays by day in the trees; crows anywhere by day; herring gulls off the Hudson, more on
+    // the West Side; and the mockingbird, which in June sings by day and, an unmated male under the streetlights, at night.
+    { const r3 = this.rng3, at3 = (a: number, b: number, y: [number, number]): Vec3 => { const r = this.rng; this.rng = r3; try { return this.around(a, b, r3.range(y[0], y[1])); } finally { this.rng = r; } };
+      const sp = (key: string, rate: number, fam: string, ref: string, gain: number, d: [number, number], y: [number, number]) => { if (!this.every(key, rate, dt)) return; const p = this.blend.recOnly(fam, ref); if (p) env.oneShot(p.fam, { category: 'animal', gain: gain * p.gain, at: at3(d[0], d[1], y), rate: r3.range(0.97, 1.03) }); };
+      const x8 = env.map.x('8th Avenue') ?? -880, west = Math.max(0, Math.min(1, (x8 + 300 - env.vm.listener.position[0]) / 900));
+      sp('cardinal', (chorus * 0.5 + day * 0.06) * (0.02 + m.park * 0.6), 'bird.cardinal', 'bird.robin', 0.4, [12, 50], [4, 12]);
+      sp('catbird', (chorus * 0.3 + day * 0.1) * m.park * 0.5, 'bird.catbird', 'bird.robin', 0.35, [6, 30], [1, 4]);
+      sp('grackle', day * (0.01 + m.park * 0.25), 'bird.grackle', 'bird.starling', 0.4, [10, 45], [5, 14]);
+      sp('jay', day * (curve([[0, 0], [6, 0.4], [9, 1], [12, 0.6], [18, 0.3], [24, 0]], h)) * m.park * 0.2, 'bird.jay', 'bird.starling', 0.45, [15, 60], [6, 14]);
+      sp('crow', day * (0.006 + m.park * 0.03), 'bird.crow', 'bird.pigeon', 0.5, [30, 140], [12, 40]);
+      sp('gull', day * (0.002 + 0.03 * west), 'bird.gull', 'bird.pigeon', 0.5, [40, 160], [25, 60]);
+      sp('mock', (chorus * 0.3 + day * 0.05) * m.park * 0.4, 'bird.mockingbird', 'bird.robin', 0.4, [10, 45], [4, 12]);
+      sp('mockNight', m.night * (env.weather.kind === 'rain' ? 0 : 1) * (0.002 + m.park * 0.02), 'bird.mockingbird', 'bird.robin', 0.35, [15, 60], [4, 10]); }
     // Distant freight on the West Side line; at night, with the city quiet, it carries across the island.
     if (this.every('train', 0.0008 + 0.0025 * m.night, dt)) this.train();
     // Night: ship horns from the Hudson piers.
@@ -544,10 +574,19 @@ export class Ambience {
     this.districtBeds(h, pw);
     tp = this.lap('district', tp);
     this.setParam('rain', 'intensity', rain * (inside ? 0.6 : 1));
-    if (this.rainSolo) { for (const k of ['puddle', 'pavement', 'metal', 'canvas', 'leaves', 'roof', 'drips']) this.setParam('rain', k, k === this.rainSolo ? 1.5 : 0); this.setParam('rain', 'gain', 1); }
+    const rainEff = rain * (inside ? 0.6 : 1);
+    if (this.rainRecSolo) { for (const k of ['puddle', 'pavement', 'metal', 'canvas', 'leaves', 'roof', 'drips']) this.setParam('rain', k, 0); this.rainRec({ [this.rainRecSolo]: 1.5 }, rainEff, 1); }
+    else if (this.rainSolo) { for (const k of ['puddle', 'pavement', 'metal', 'canvas', 'leaves', 'roof', 'drips']) this.setParam('rain', k, k === this.rainSolo ? 1.5 : 0); this.setParam('rain', 'gain', 1); this.rainRec({}, 0); }
     else {
-    this.setParam('rain', 'puddle', 1); this.setParam('rain', 'pavement', 1.2); this.setParam('rain', 'metal', 0.3 + 1.2 * m.avenue * t.near);
-    this.setParam('rain', 'canvas', Math.max(this.canvas * 1.5, this.umbrellaSynth * 5)); this.setParam('rain', 'leaves', m.park * 2); this.setParam('rain', 'drips', this.dripLevel * (0.4 + 0.6 * m.enclosure)); this.setParam('rain', 'gain', 1);
+    // Surface weights (the synthesis's); a surface whose recording plays keeps sqrt(1 - share) of its power in synthesis.
+    const W: Record<string, number> = { puddle: 1, pavement: 1.2, metal: 0.3 + 1.2 * m.avenue * t.near, canvas: this.canvas * 1.5 };
+    const recOn = this.rainRec(W, rain > 0.01 ? rainEff : 0);
+    for (const k of RAIN_SURFACES) this.setParam('rain', k, W[k] * (recOn.has(k) ? Math.sqrt(1 - RAIN_SHARE) : 1));
+    this.setParam('rain', 'canvas', Math.max(W.canvas * (recOn.has('canvas') ? Math.sqrt(1 - RAIN_SHARE) : 1), this.umbrellaSynth * 5));
+    this.setParam('rain', 'leaves', m.park * 2); this.setParam('rain', 'drips', this.dripLevel * (0.4 + 0.6 * m.enclosure)); this.setParam('rain', 'gain', 1);
+    // Rain on the player's own coat (outdoors, no umbrella): a recording of big drops on fabric, close and head-locked.
+    const cloth = env.recordings && !inside && !env.umbrella && rain > 0.02 ? this.recBed('cloth', 'rec.rain.cloth', 'weather', 4) : null;
+    if (cloth) cloth.v.setGain(CLOTH_K * rain); else this.beds.cloth?.v.setGain(0);
     }
     this.updateProps();
     if (env.live) this.events(dt);

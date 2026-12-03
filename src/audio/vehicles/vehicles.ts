@@ -17,7 +17,8 @@ import type { Vec3 } from '../config';
 import { VehicleLights, type TrafficVehicleView } from '../../shared/traffic';
 import { CLASS_ENGINE, ENGINE_PROFILES } from '../worklets/engineProfile';
 import type { EngineGrains, GrainSource } from './engineGrains';
-import { HORN_KINDS, brakeSource, cabinSource, engineSource, hornSource, sirenSource, skidSource, workletSource, type BrakeHandle, type CabinHandle, type EngineHandle, type SkidHandle } from '../synth/live';
+import { RAIN_SHARE, recRainGain } from '../world/rainRec';
+import { HORN_KINDS, bufferSource, brakeSource, cabinSource, engineSource, hornSource, sirenSource, skidSource, workletSource, type BrakeHandle, type CabinHandle, type EngineHandle, type SkidHandle } from '../synth/live';
 import { Rng } from '../worklets/dsp';
 import { CURVE, curve } from '../world/cityMap';
 import { heightAt as gh } from '../../shared/terrain';
@@ -62,6 +63,8 @@ export class VehicleAudio {
   private manholeCool = new Map<number, number>();
   private busState = new Map<number, string>();
   private brakeCool = new Map<number, number>();
+  /** Tests: the recorded car roof alone (share 1), for its level match. */
+  rainRecSolo = false;
   stats = { fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0, pops: 0, shifts: 0, squeals: 0, rattles: 0, flashes: 0, tyreSplashes: 0, roofRain: 0, hornsPlayed: 0, hornsSkipped: 0 };
 
   constructor(private env: Env) {
@@ -114,7 +117,7 @@ export class VehicleAudio {
    * Outside sounds are muffled by AudioSystem.setCabin (it owns the inside/outside mix).
    */
   setCabin(id: string | null) {
-    if (this.cabin && this.cabin.id !== id) { const old = this.attached.get(this.cabin.id); if (old) { old.voice.o.own = false; old.h()?.setCabin(0); } this.cabin.voice.stop(0.2); this.cabin.rain?.v.stop(0.3); this.cabin = null; }
+    if (this.cabin && this.cabin.id !== id) { const old = this.attached.get(this.cabin.id); if (old) { old.voice.o.own = false; old.h()?.setCabin(0); } this.cabin.voice.stop(0.2); this.cabin.rain?.v.stop(0.3); this.cabin.recRain?.stop(0.3); this.cabin = null; }
     const st = id ? this.attached.get(id) : null; if (!st || this.cabin) return;
     let h: CabinHandle | null = null;
     st.voice.o.own = true;
@@ -123,7 +126,7 @@ export class VehicleAudio {
   }
   /** Recorded engine sources (set by AudioSystem); `hybrid` false keeps every engine procedural (A/B tests). */
   grains: EngineGrains | null = null; hybrid = true;
-  private cabin: { id: string; voice: Voice; h: () => CabinHandle | null; blend: number; nextRattle: number; nextTick: number; flash: { next: number; on: boolean }; rain?: { v: Voice; holder: { node: AudioWorkletNode | null } } } | null = null;
+  private cabin: { id: string; voice: Voice; h: () => CabinHandle | null; blend: number; nextRattle: number; nextTick: number; flash: { next: number; on: boolean }; recRain?: Voice; rain?: { v: Voice; holder: { node: AudioWorkletNode | null } } } | null = null;
 
   /** Cabin layers for the vehicle the listener sits in: whine and whir (live), rattles, clock and flasher (scheduled). */
   private updateCabin(st: Attached, dt: number, rpm: number, load: number, sp: number, now: number) {
@@ -138,6 +141,13 @@ export class VehicleAudio {
     const rain = this.env.weather.rain;
     if (rain > 0.01 && !c.rain) { const holder: { node: AudioWorkletNode | null } = { node: null }; c.rain = { v: this.env.vm.play({ name: `cabin.rain`, bus: 'sfx', category: 'weather', priority: 5, loop: true, gain: 1, own: true, build: (ctx) => { const w = workletSource(ctx, 't74-rain', 2, { seed: hash(st.v.id) + 3 }); holder.node = w.node; for (const k of ['puddle', 'metal', 'canvas', 'pavement', 'leaves', 'drips']) w.node.parameters.get(k)!.value = 0; w.node.parameters.get('roof')!.value = 1; return w.graph; } }), holder }; this.stats.roofRain++; }
     if (c.rain) { c.rain.holder.node?.parameters.get('intensity')!.setTargetAtTime(rain, this.env.ctx.currentTime, 0.5); if (rain <= 0.01) { c.rain.v.stop(1.5); c.rain = undefined; } }
+    // The recorded roof (CC0, rain on a car roof from inside) takes RAIN_SHARE of the roof's power; the synthesis the rest.
+    { const buf = this.env.recordings && rain > 0.01 ? this.env.bank.get('rec.rain.carroof', 0) : null;
+      if (buf && !c.recRain) c.recRain = this.env.vm.play({ name: 'cabin.rrain', bus: 'sfx', category: 'weather', priority: 5, loop: true, gain: 0, own: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
+      if (c.recRain && (!buf || rain <= 0.01)) { c.recRain.stop(1.5); c.recRain = undefined; }
+      const share = this.rainRecSolo ? 1 : RAIN_SHARE;
+      c.recRain?.setGain(recRainGain('roof', 1, rain, share));
+      c.rain?.holder.node?.parameters.get('roof')!.setTargetAtTime(c.recRain ? Math.sqrt(1 - share) : 1, this.env.ctx.currentTime, 0.3); }
     const own = { category: 'vehicle' as const, own: true, priority: 6 };
     const ahead = 0.12; // schedule what falls due within the next frames, sample-accurately
     // Trim rattles: bumps arrive with speed; cobbles shake everything; a lumpy idle buzzes the dash.
@@ -439,6 +449,7 @@ export class VehicleAudio {
     for (const st of this.attached.values()) { st.voice.stop(0.05); st.skid?.voice.stop(0.05); }
     for (const e of this.engines.values()) { e.voice.stop(0.05); e.siren?.stop(0.05); }
     for (const s of this.sectors) s.v.stop(0.05);
+    this.cabin?.rain?.v.stop(0.05); this.cabin?.recRain?.stop(0.05);
     this.attached.clear(); this.engines.clear(); this.sectors = [];
   }
 }
