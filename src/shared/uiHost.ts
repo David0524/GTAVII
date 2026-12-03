@@ -274,6 +274,10 @@ export interface UiHost {
   interiorScreen?(interiorId: string): { setSource(tex: unknown): void; setShot(n: 0 | 1 | 2 | null): void; setPlaying(on: boolean): void; setHouseLights?(up: boolean): void } | null;
   /** Whether a side quest is complete (a cutscene's showIf {sideComplete}: the screening's full or solo version). */
   sideComplete?(missionId: string): boolean;
+  /** A mission's state for the Pocketbook (narrative's missions): unlocked lines show from 'open', struck at 'done'. */
+  missionState?(missionId: string): 'locked' | 'open' | 'active' | 'done' | 'failed' | undefined;
+  /** A side job has been found (its giver met or its place found): the Pocketbook's side leads. */
+  sideFound?(missionId: string): boolean;
   /** A story flag's value (the finale's `ending`, mission outcomes): cutscene branch shots with showIf {flag, value}. */
   flag?(name: string): string | number | boolean | undefined;
   /** gameplay custodyView() / release(how, by): false = refused (the desk sergeant kept his hands off the envelope). */

@@ -155,6 +155,13 @@ export class MockHost implements UiHost {
     };
   }
   objective() { return this.obj; }
+  /** The Pocketbook in the lab: Teddy's first three story missions done, the fourth open, two side jobs found. */
+  missionState(id: string): 'locked' | 'open' | 'done' {
+    const story = ['mission.dusk_on_broadway', 'mission.night_desk', 'mission.hack', 'mission.surcharge', 'mission.contact_sheet'];
+    const i = story.indexOf(id); if (i < 0) return 'locked';
+    return i < 3 ? 'done' : i < 4 ? 'open' : 'locked';
+  }
+  sideFound(id: string) { return id === 'mission.side_bench_mirror' || id === 'mission.side_projectionist'; }
   missionMarkers() {
     return [
       { id: 'mission.night_desk', title: 'Night Desk', x: -232, z: -655, window: ['23:00', '05:00'] as [string, string], lead: 'char.teddy_arce', blurb: 'The Corwin\'s night desk. Something is wrong on the ninth floor.' },

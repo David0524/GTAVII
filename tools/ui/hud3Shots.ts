@@ -10,6 +10,9 @@ const SHOTS: Shot[] = [
   { ...S('saves_open', 'screen=saves&saves=1', 2200), act: async (p) => { await p.evaluate("document.querySelector('.sv-row:not(.empty) .sv-hit')?.click()"); await p.waitForTimeout(500); } },
   S('shop', 'screen=shop&shop=fence'), S('clothes', 'screen=clothes&shop=tailor'),
   S('paper', 'screen=paper'), S('leads', 'screen=leads'), S('home', 'screen=home'), S('cars', 'screen=cars'),
+  { ...S('pocketbook_people', 'screen=pockets', 2200), act: async (p) => { await p.evaluate("[...document.querySelectorAll('.t74-subtabs button')].find((b) => /pocketbook/i.test(b.textContent ?? ''))?.click()"); await p.waitForTimeout(600); } },
+  { ...S('pocketbook_jobs', 'screen=pockets', 2200), act: async (p) => { await p.evaluate("[...document.querySelectorAll('.t74-subtabs button')].find((b) => /pocketbook/i.test(b.textContent ?? ''))?.click()"); await p.waitForTimeout(400); await p.evaluate("[...document.querySelectorAll('.pb-tab')][1]?.click()"); await p.waitForTimeout(400); } },
+  { ...S('pocketbook_addresses', 'screen=pockets&discover=some', 2200), act: async (p) => { await p.evaluate("[...document.querySelectorAll('.t74-subtabs button')].find((b) => /pocketbook/i.test(b.textContent ?? ''))?.click()"); await p.waitForTimeout(400); await p.evaluate("[...document.querySelectorAll('.pb-tab')][2]?.click()"); await p.waitForTimeout(400); } },
   S('title', 'screen=title'), S('loading', 'screen=title&load=0.64'),
 ];
 const only = process.env.ONLY?.split(',');

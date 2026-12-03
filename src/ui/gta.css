@@ -408,3 +408,36 @@ body .u-leads .ld-card.is-focus { box-shadow: inset 0 0 0 2px #fff, inset 0 -3px
 body .sv-a .t74-slot.sv-row .acts button.is-focus { box-shadow: inset 0 0 0 2px #fff !important; }
 /* (4) the standalone screens take the menus' own viewport zoom (theme.css --menu-zoom: 1.5 at 1080p), as .u-screen does */
 body:not(.touch) :is(.u-clothes, .u-home, .u-leads, .u-carlot, .u-garage, .u-custody, .u-sleep, .u-wait) { zoom: var(--menu-zoom, 1) !important; }
+
+/* ---------------------------------------------------------------- the Pocketbook (narrative 2eac1cd6): one book per lead, in their
+   hand. No webfonts: each hand is built from system faces, slant, weight and ink (Teddy block capitals in black ballpoint on a
+   white memo page with blue rules; Delphine a looped blue hand on a green steno page with the red centre line; Nick a slanted
+   fountain-pen brown on a cream diary page with a gilt edge). Silent: a pencil tick on the Pockets tab is the only signal. */
+body.pb-unread .hub-tabs button:is([data-t="pockets"], [data-t="pocketbook"])::before { content: ''; position: absolute; right: 4px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+.pb-wrap { display: grid; place-items: start center; padding: max(10px, 1.6vh) 16px; height: 100%; overflow: auto; }
+.pb { --paper: #f4f1e8; --rule: rgba(60,90,160,.28); --ink: #1d1d22; --hand: 'Courier New', monospace; width: min(760px, 94%); background: var(--paper);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lh) - 1px), var(--rule) calc(var(--lh) - 1px) var(--lh)); --lh: max(28px, 3.4vh);
+  color: var(--ink); box-shadow: 0 18px 40px rgba(0,0,0,.55); padding: max(16px, 2.2vh) max(18px, 2.4vw) max(22px, 3vh); position: relative; }
+.pb-teddy_arce { --paper: #f6f5f0; --rule: rgba(70,110,180,.3); --ink: #15161c; --hand: 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif; text-transform: uppercase; letter-spacing: .03em; }
+.pb-teddy_arce::before { content: ''; position: absolute; left: 0; right: 0; top: -9px; height: 9px; background: radial-gradient(circle at 6px 4px, #2a2a2a 2.5px, transparent 3px) 0 0 / 14px 9px repeat-x; }
+.pb-delphine_moore { --paper: #e7eee2; --rule: rgba(60,110,80,.3); --ink: #1d3a7a; --hand: 'Snell Roundhand', 'Brush Script MT', 'Segoe Script', Georgia, serif; font-style: italic; }
+.pb-delphine_moore::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(200,60,60,.35); }
+.pb-nick_varelas { --paper: #f2e8d4; --rule: rgba(140,100,60,.22); --ink: #4a2414; --hand: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; font-style: italic; box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 0 3px #b8923c; }
+.pb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.pb-head b { font: 700 max(22px, 2.8vh) var(--hand); color: var(--ink); }
+.pb-head small { font: 400 max(11px, 1.35vh) var(--f-ui); color: rgba(0,0,0,.45); font-style: normal; text-transform: none; letter-spacing: 0; text-align: right; }
+.pb-tabs { display: flex; gap: 6px; margin: 4px 0 8px; }
+.pb-tab { all: unset; cursor: pointer; font: 600 max(13px, 1.6vh) var(--f-ui); font-style: normal; text-transform: none; letter-spacing: 0; color: rgba(0,0,0,.55); padding: 6px 12px; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; border-bottom: 2px solid transparent; }
+.pb-tab.on { color: #111; border-bottom-color: #111; } .pb-tab i { font-style: normal; font-weight: 400; color: rgba(0,0,0,.45); }
+.pb-tab.is-focus { background: rgba(0,0,0,.06); }
+.pb-page { display: grid; }
+.pb-line { all: unset; display: grid; gap: 0; padding: 6px 4px; line-height: var(--lh); font: 400 max(16px, 2vh)/var(--lh) var(--hand); color: var(--ink); text-transform: inherit; letter-spacing: inherit; font-style: inherit; }
+button.pb-line { cursor: pointer; } .pb-line.is-focus { background: rgba(0,0,0,.06); }
+.pb-name { font-weight: 700; display: flex; align-items: baseline; gap: 10px; } .pb-where { opacity: .75; } .pb-note { }
+.pb-phone { margin-left: auto; font-style: normal; font-weight: 400; opacity: .8; } .pb-side { font-style: normal; font-weight: 400; opacity: .6; font-size: .8em; }
+.pb-line .struck { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .55; }
+.pb-done { opacity: .9; } .pb-line.done { opacity: .85; }
+.pb-go { font: 600 max(12px, 1.45vh) var(--f-ui); font-style: normal; text-transform: none; letter-spacing: 0; color: rgba(0,0,0,.55); }
+.pb-line.addr.set .pb-go::after { content: ' · set'; color: #111; }
+.pb-empty { opacity: .6; }
+@media (max-height: 480px) { .pb-wrap { padding: 6px 10px; } .pb { width: 100%; } }
