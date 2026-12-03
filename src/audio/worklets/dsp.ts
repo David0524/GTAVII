@@ -81,6 +81,8 @@ export class Biquad {
  */
 export class Mode {
   re = 0; im = 0; c = 1; s = 0; r = 0; amp = 0; alive = false; chirp = 0; w = 0;
+  /** Below this (|re|+|im|) the mode is done; callers with dense pools set it relative to the strike. */
+  kill = 1e-6;
   start(freq: number, decaySec: number, amp: number, sr: number, chirpPerSec = 0) {
     this.w = (TAU * freq) / sr; this.c = Math.cos(this.w); this.s = Math.sin(this.w);
     this.r = Math.exp(-1 / Math.max(decaySec * sr, 1)); this.re = 0; this.im = amp; this.alive = true;
@@ -93,7 +95,7 @@ export class Mode {
     const re = (this.re * this.c - this.im * this.s) * this.r;
     const im = (this.re * this.s + this.im * this.c) * this.r;
     this.re = re; this.im = im;
-    if (Math.abs(im) + Math.abs(re) < 1e-6) { this.alive = false; this.re = this.im = 0; }
+    if (Math.abs(im) + Math.abs(re) < this.kill) { this.alive = false; this.re = this.im = 0; }
     return im;
   }
 }

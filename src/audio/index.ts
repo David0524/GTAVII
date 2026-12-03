@@ -110,6 +110,7 @@ export class AudioSystem {
       peds: { near: 0, fromSim: false },
       emit: (type, e) => { for (const cb of this.listeners[type] ?? []) cb(e); },
       oneShot: (family, o) => this.oneShot(family, o),
+      loadGroup: (g) => this.bank.loadGroup(g),
       live: true,
     };
     this.env = env;
@@ -202,7 +203,7 @@ export class AudioSystem {
     runAudioTimers(this.runtime.ctx); runAudioSleepers(this.runtime.ctx);
     this.vm.listener = listener;
     // Weather smoothing: rain ramps over ~15 s; roads stay wet ~15 min after.
-    const w = env.weather; const target = this.weatherTarget === 'rain' ? 1 : 0;
+    const w = env.weather; const target = this.weatherTarget === 'rain' ? this.rainTarget : 0;
     w.rain += (target - w.rain) * Math.min(1, dt / 15); if (w.rain < 1e-3) w.rain = 0;
     w.wet = Math.max(w.rain, w.wet - dt / 900); w.kind = this.weatherTarget;
     // Canyon acoustics at 10 Hz.
@@ -238,6 +239,7 @@ export class AudioSystem {
     if (m.night > 0.2) want.push('night');
     if (this.env.interior) want.push('interior');
     if (this.env.clock.weekday === 0 || this.env.clock.date.endsWith('-07-04')) want.push('calendar');
+    this.bank.wanted = new Set(want);
     for (const g of want) if (!this.bank.groupsLoaded.has(g)) void this.bank.loadGroup(g);
   }
 
@@ -251,7 +253,9 @@ export class AudioSystem {
     c.minutes = ((minutesSinceMidnight % 1440) + 1440) % 1440; c.hour = c.minutes / 60;
     if (date) { c.date = date; c.weekday = weekday(date); }
   }
-  setWeather(w: Weather) { this.weatherTarget = w; if (this.env && w === 'rain' && this.env.weather.rain === 0) this.env.weather.rain = 0.02; }
+  /** `rain` 0..1 for 'rain' (0.2 drizzle, 0.5 steady, 1 downpour); the level eases there over ~15 s. */
+  setWeather(w: Weather, rain = 1) { this.weatherTarget = w; this.rainTarget = Math.max(0, Math.min(1, rain)); if (this.env && w === 'rain' && this.env.weather.rain === 0) this.env.weather.rain = 0.02; }
+  private rainTarget = 1;
 
   /** area: 'all', a district id ('garment','fur','flower','eighth','deuce','herald') or 'x,z,radius'. */
   setPower(area: string, state: Power) {
@@ -291,6 +295,10 @@ export class AudioSystem {
   private interior: { kind: string | null; blend: number; volume?: number } = { kind: null, blend: 0 };
   private roomTone: RoomTone | null = null;
 
+  /** Open (or shut) a fire hydrant at x, z: a high-pressure jet slapping the street until shut. */
+  hydrant(x: number, z: number, open = true) { this.ambience?.hydrant(x, z, open); }
+  /** A lightning strike `distance` m away: 'lightning' fires now, the thunder (with canyon echoes) after distance / 343 s. */
+  thunder(distance: number) { this.ambience?.thunder(distance); }
   /** Load a vehicle class's recorded engine (hybrid) before it's attached: on the loading screen, or as the player nears a car. */
   prepareVehicle(profile: string): Promise<void> { return this.vehicles ? this.vehicles.prepare(profile) : Promise.resolve(); }
   /**
@@ -413,7 +421,8 @@ export class AudioSystem {
       case 'impact': this.vehicles.impact(at ?? this.vm.listener.position, params.impulse ?? 5000); return;
       case 'skid': this.vehicles.tyreChirp(at ?? this.vm.listener.position, params.intensity ?? 0.8); return;
       case 'siren': this.ambience?.triggerSiren(); return;
-      case 'thunder': { const near = (params.near ?? 0) > 0.5; void this.bank.loadGroup('rain').then(() => this.oneShot(near ? 'thunder.near' : 'thunder.far', { category: 'weather', gain: near ? 0.42 : 0.28 })); return; }
+      case 'train': this.ambience?.train(); return;
+      case 'thunder': { const near = (params.near ?? 0) > 0.5; this.ambience?.thunder(params.distance ?? (near ? 800 : 4000)); return; }
       case 'footstep': this.footstep({ position: at ?? this.vm.listener.position, intensity: params.intensity }); return;
       // Elevators (engine Elevators.ts): 'elevator.doors' with { gate: 1 } is the Corwin's brass scissor gate.
       case 'elevator.doors': {
@@ -437,12 +446,12 @@ export class AudioSystem {
   private elevRide: { stop(): void } | null = null;
 
   private oneShot(family: string, o: OneShotOpts = {}) {
-    const buf = this.bank.get(family);
+    const buf = this.bank.get(family, o.variant);
     if (!buf) { const g = Object.entries(GROUPS).find(([, f]) => f.includes(family))?.[0]; if (g) void this.bank.loadGroup(g); return null; }
     const rate = o.rate ?? 1; const cat = o.category ?? (family.startsWith('ui.') ? 'ui' : 'impact');
     const bus = o.bus ?? (cat === 'ui' ? 'ui' : AMBIENT_CATS.has(cat) ? 'ambience' : 'sfx');
     return this.vm.play({ name: family, bus, category: cat, priority: o.priority ?? (cat === 'ui' ? 10 : 5), gain: (o.gain ?? 1) * this.bank.gainOf(family), at: o.at, vel: o.vel, doppler: o.doppler, occlude: o.occlude ?? !!o.at, wet: o.wet, delay: o.delay, room: o.room, own: o.own,
-      duration: buf.duration / rate, resumable: true, pinned: cat === 'ui', build: (ctx) => bufferSource(ctx, buf, { rate }) });
+      duration: buf.duration / rate, resumable: true, pinned: cat === 'ui', build: (ctx) => bufferSource(ctx, buf, { rate, lp: o.lp }) });
   }
 
   /**

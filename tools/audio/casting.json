@@ -1,5 +1,5 @@
 {
- "note": "Per-speaker voice overrides for tools/audio/voices.ts. Variants: eSpeak NG m1-m7, f1-f5, klatt-klatt6; pitch 0-99; speed words/min; gap = extra word gap (10 ms units). Re-run npm run audio:voices after editing.",
+ "note": "Per-speaker voice overrides for tools/audio/voices.ts. Variants: eSpeak NG m1-m7, f1-f5, klatt-klatt6; pitch 0-99; speed words/min; gap = extra word gap (10 ms units). Re-run npm run audio:voices after editing. aliases: speaker id -> the cast id whose voice it uses (one person, two ids).",
  "speakers": {
   "char.teddy_arce": {
    "variant": "m2",
@@ -67,5 +67,8 @@
    "speed": 150,
    "gap": 2
   }
+ },
+ "aliases": {
+  "shop.krause_hardware.keeper": "char.otto_krause"
  }
 }

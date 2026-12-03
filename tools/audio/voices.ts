@@ -48,8 +48,11 @@ mkdirSync(OUT, { recursive: true }); mkdirSync(CACHE, { recursive: true });
 
 // ------------------------------------------------------------------ casting
 const castFiles = ['leads', 'principals', 'secondary'].map((f) => join(CONTENT, 'cast', `${f}.json`)).filter(existsSync);
+// Side-quest and service casts ({ characters: [...] }) too, so their age and pronouns cast them.
+const castLists = (f: string): any[] => { const d = JSON.parse(readFileSync(f, 'utf8')); return Array.isArray(d) ? d : d.characters ?? []; };
+for (const f of ['cast_side', 'cast_service'].map((x) => join(CONTENT, `${x}.json`))) if (existsSync(f)) castFiles.push(f);
 const cast = new Map<string, { age?: number; pron: 'he' | 'she' | 'they' | null }>();
-for (const f of castFiles) for (const c of JSON.parse(readFileSync(f, 'utf8'))) {
+for (const f of castFiles) for (const c of castLists(f)) {
   const text = Object.values(c).filter((v) => typeof v === 'string').join(' ').toLowerCase();
   const n = (re: RegExp) => (text.match(re) ?? []).length;
   const he = n(/\b(he|him|his|himself)\b/g), she = n(/\b(she|her|hers|herself)\b/g), they = n(/\b(themself|themselves)\b/g);
@@ -58,7 +61,10 @@ for (const f of castFiles) for (const c of JSON.parse(readFileSync(f, 'utf8'))) 
   cast.set(c.id, { age: c.age, pron });
 }
 const overrides: Record<string, Partial<VoiceCast>> = existsSync('tools/audio/casting.json') ? JSON.parse(readFileSync('tools/audio/casting.json', 'utf8')).speakers ?? {} : {};
-const castOf = (speaker: string): VoiceCast => ({ ...castVoice(speaker, cast.get(speaker)), ...overrides[speaker] });
+// Aliases (casting.json): one person under two speaker ids (a shop keeper who is also a side-quest character) speaks
+// with one voice.
+const aliases: Record<string, string> = existsSync('tools/audio/casting.json') ? JSON.parse(readFileSync('tools/audio/casting.json', 'utf8')).aliases ?? {} : {};
+const castOf = (speaker: string): VoiceCast => { const s = aliases[speaker] ?? speaker; return { ...castVoice(s, cast.get(s)), ...overrides[s] }; };
 
 // ------------------------------------------------------------------ lines
 interface Job { speaker: string; emotion: string; text: string; key: string; refs: string[] }

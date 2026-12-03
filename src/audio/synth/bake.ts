@@ -29,7 +29,8 @@ function modal(out: Float32Array, sr: number, r: Rng, at: number, modes: [number
 }
 
 /** `variants`: cap on baked variants (memory) for sounds where repetition is natural or rate jitter covers it. */
-export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; variants?: number }> = {
+/** `sr`: bake at this rate instead of the bank's (content far below its Nyquist, e.g. a train kilometres off). */
+export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; variants?: number; sr?: number }> = {
   /** Car door: heavy panel thump, latch clack, a little window-glass rattle. */
   'door.slam': { dur: 0.6, bake: (s, sr) => {
     const r = new Rng(s), o = len(0.6, sr), lp = new OnePole(260, sr), b = new Brown(r);
@@ -200,6 +201,16 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   'dash.tick': { variants: 2, dur: 0.05, bake: (s, sr) => { const r = new Rng(s), o = len(0.05, sr); modal(o, sr, r, 0, [[r.range(4200, 4800), 0.004, 0.6], [r.range(7000, 7800), 0.002, 0.4]], 0.0002); return fadeOut(normalize(o, 0.5), sr); } },
   /** Cabin trim rattle on a bump: dash plastic, a door panel, the glovebox, a loose window: a few quick bounces. */
   'cabin.rattle': { variants: 6, dur: 0.3, bake: (s, sr) => { const r = new Rng(s), o = len(0.3, sr); const kind = s % 3; const modes: [number, number, number][] = kind === 0 ? [[r.range(700, 950), 0.012, 0.7], [r.range(1500, 1900), 0.008, 0.4]] : kind === 1 ? [[r.range(1100, 1400), 0.01, 0.6], [r.range(2300, 2700), 0.006, 0.4]] : [[r.range(2600, 3400), 0.015, 0.5], [r.range(4300, 5000), 0.01, 0.3]]; let t = 0, a = 1; const n = 2 + (r.next() * 5 | 0); for (let k = 0; k < n; k++) { modal(o, sr, r, t, modes.map(([f, d, g]) => [f, d, g * a] as [number, number, number]), 0.0006); t += r.range(0.012, 0.035); a *= r.range(0.5, 0.85); } return fadeOut(normalize(o, 0.6), sr); } },
+  /** A foot coming down in a puddle: the slap, a spray of droplets, and a few Minnaert bubbles (f ~ 3.26 kHz / radius mm). */
+  'splash.foot': { variants: 5, dur: 0.4, bake: (s, sr) => { const r = new Rng(s), o = len(0.4, sr), lp = new OnePole(r.range(500, 900), sr), hp = new OnePole(2500, sr);
+    for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = lp.lp(r.bi()) * Math.exp(-t / 0.008) * 1.4 + hp.hp(r.bi()) * Math.min(1, t / 0.004) * Math.exp(-t / 0.07) * 0.5; }
+    const nb = 2 + (r.next() * 4 | 0); for (let k = 0; k < nb; k++) { const rad = r.range(0.8, 3), f = 3260 / rad, t0 = r.range(0.01, 0.12); modal(o, sr, r, t0, [[f, 0.012 + rad * 0.004, 0.25]], 0.0002); }
+    return fadeOut(normalize(o, 0.7), sr); } },
+  /** A tyre through standing water: the bow wave's swish rising and falling as the wheel crosses, under a low slosh. */
+  'splash.tyre': { variants: 4, dur: 1.1, bake: (s, sr) => { const r = new Rng(s), o = len(1.1, sr), lp = new OnePole(300, sr), bp = new Biquad(); const pk = r.range(0.3, 0.45);
+    for (let i = 0; i < o.length; i++) { const t = i / sr, e = Math.exp(-Math.pow((t - pk) / 0.16, 2)); if (i % 64 === 0) bp.set('bp', 1500 + 2500 * e, 0.7, sr);
+      o[i] = bp.run(r.bi()) * e * 1.2 + lp.lp(r.bi()) * Math.exp(-Math.pow((t - pk - 0.08) / 0.2, 2)) * 0.6; }
+    return fadeOut(normalize(o, 0.7), sr); } },
   // ---------------------------------------------------------------- interior signatures (room tones)
   /** Split-flap departures/race board: a burst of flaps settling (dozens of clacks, decelerating). */
   'flap.clack': { variants: 2, dur: 1.4, bake: (s, sr) => { const r = new Rng(s), o = len(1.4, sr); let t = 0, gap = 0.012; while (t < 1.2) { modal(o, sr, r, t, [[r.range(2600, 3600), 0.006, r.range(0.2, 0.4)], [r.range(5500, 7000), 0.003, 0.15]], 0.0003); t += gap * r.range(0.8, 1.3); gap *= 1.04; } return fadeOut(normalize(o, 0.6), sr); } },
@@ -364,6 +375,35 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     for (let i = 0; i < o.length; i++) { const t = i / sr; mph += fm / sr; ph += (f0 + dev * Math.sin(TAU * mph) + 900 * Math.sin(Math.PI * t / 0.9)) / sr; o[i] = Math.sin(TAU * ph) * Math.sin(Math.PI * t / 0.9) ** 2; }
     return fadeOut(normalize(o, 0.5), sr);
   } },
+  /** Dawn chorus, a robin-type carol: phrases of 3-6 clear whistled notes (2-3.2 kHz) slurring up or down, short gaps. */
+  'bird.robin': { variants: 4, dur: 2.6, bake: (s, sr) => {
+    const r = new Rng(s), o = len(2.6, sr); let t = 0.05; const n = 3 + (r.next() * 4 | 0);
+    for (let k = 0; k < n && t < 2.3; k++) { const d = r.range(0.14, 0.3), f0 = r.range(2000, 2900), f1 = f0 * r.range(0.8, 1.25), a = r.range(0.6, 1); let ph = 0;
+      for (let i = Math.round(t * sr); i < Math.round((t + d) * sr); i++) { const u = (i / sr - t) / d, f = f0 + (f1 - f0) * u + 60 * Math.sin(2 * Math.PI * 28 * u * d); ph += 2 * Math.PI * f / sr; o[i] += a * Math.max(0, Math.sin(Math.PI * u)) ** 1.5 * (Math.sin(ph) + 0.15 * Math.sin(2 * ph)); } // max(0): a note's first sample can fall a hair before u = 0, and a negative ** 1.5 is NaN
+      t += d + r.range(0.05, 0.14); }
+    return fadeOut(normalize(o, 0.7), sr); } },
+  /** A mourning-dove-type coo: a soft low "coo-OO-oo, oo, oo" (~450-620 Hz), breathy. */
+  'bird.dove': { variants: 3, dur: 3.2, bake: (s, sr) => {
+    const r = new Rng(s), o = len(3.2, sr), lp = new OnePole(900, sr); const notes: [number, number, number, number][] = [[0.05, 0.35, 470, 560], [0.42, 0.45, 600, 520], [1.2, 0.5, 500, 470], [1.95, 0.5, 490, 460], [2.65, 0.45, 480, 455]]; let ph = 0;
+    for (const [t0, d, fa, fb] of notes) { const f0 = r.range(0.95, 1.05); for (let i = Math.round(t0 * sr); i < Math.min(o.length, Math.round((t0 + d) * sr)); i++) { const u = (i / sr - t0) / d, f = (fa + (fb - fa) * u) * f0; ph += 2 * Math.PI * f / sr; o[i] += Math.max(0, Math.sin(Math.PI * u)) ** 0.8 * (Math.sin(ph) * 0.8 + lp.lp(r.bi()) * 0.25); } }
+    return fadeOut(normalize(o, 0.55), sr); } },
+  /** A freight on the West Side line, heard from kilometres off at night: rumble, the wheel-truck clacks (pairs every
+   *  ~1.4 s), and two long blasts of a generic three-note diesel horn chord (no railroad's horn is copied). */
+  'train.distant': { variants: 2, dur: 16, sr: 16000, bake: (s, sr) => {
+    const r = new Rng(s), o = len(16, sr), lp = new OnePole(140, sr), lp2 = new OnePole(120, sr), hlp = new OnePole(700, sr); const ph = [0, 0, 0]; const chord = [277, 349, 415].map((f) => f * r.range(0.97, 1.03));
+    for (let i = 0; i < o.length; i++) { const t = i / sr, e = Math.min(1, t / 3, (16 - t) / 3); o[i] = lp2.lp(lp.lp(r.bi())) * 6 * e; }
+    for (let t = 0.6; t < 15.4; t += r.range(1.25, 1.55)) for (const dt of [0, 0.11]) modal(o, sr, r, t + dt, [[r.range(180, 260), 0.03, 0.08 * Math.min(1, t / 3, (16 - t) / 3)]], 0.002);
+    for (const [a, b] of [[4.2, 6.4], [7.0, 9.8]]) for (let i = Math.round(a * sr); i < Math.round(b * sr); i++) { const u = (i / sr - a) / (b - a), env = Math.min(1, u * 12, (1 - u) * 10); let x = 0; for (let k = 0; k < 3; k++) { ph[k] += 2 * Math.PI * chord[k] / sr; x += Math.sign(Math.sin(ph[k])) * 0.33; } o[i] += hlp.lp(x) * 0.5 * env; }
+    return fadeOut(normalize(o, 0.6), sr); } },
+  /** Park chess tables: a weighted wooden piece set down on the board, or (every other take) a mechanical clock's button punched. */
+  'chess.clack': { variants: 6, dur: 0.25, bake: (s, sr) => { const r = new Rng(s), o = len(0.25, sr);
+    if (s % 2 === 0) { modal(o, sr, r, 0, [[r.range(900, 1500), 0.012, 0.8], [r.range(2300, 3200), 0.006, 0.4], [r.range(180, 260), 0.02, 0.5]], 0.0012); }
+    else { modal(o, sr, r, 0, [[r.range(2600, 3400), 0.004, 0.6], [r.range(5200, 6400), 0.003, 0.3]], 0.0003); modal(o, sr, r, r.range(0.018, 0.03), [[r.range(1800, 2400), 0.008, 0.5], [r.range(400, 600), 0.015, 0.3]], 0.0006); }
+    return fadeOut(normalize(o, 0.6), sr); } },
+  /** Pigeons breaking into flight: a burst of wing claps slowing as they climb away. */
+  'pigeon.flutter': { variants: 4, dur: 1.4, bake: (s, sr) => { const r = new Rng(s), o = len(1.4, sr), bp = new Biquad(); let t = 0.02, rate = r.range(10, 13), a = 1;
+    while (t < 1.25) { const n0 = Math.round(t * sr), n1 = Math.min(o.length, n0 + Math.round(0.03 * sr)); bp.set('bp', r.range(900, 2400), 1.2, sr); for (let i = n0; i < n1; i++) { const u = (i - n0) / (n1 - n0); o[i] += bp.run(r.bi()) * a * Math.sin(Math.PI * u) ** 2; } t += 1 / rate; rate *= 0.94; a *= 0.93; }
+    return fadeOut(normalize(o, 0.6), sr); } },
   'bird.pigeon': { dur: 1.3, bake: (s, sr) => {
     const r = new Rng(s), o = len(1.3, sr); let ph = 0; const f0 = r.range(330, 420); const lp = new OnePole(900, sr);
     for (let i = 0; i < o.length; i++) { const t = i / sr; const seg = t < 0.35 ? Math.sin(Math.PI * t / 0.35) : t > 0.45 ? Math.sin(Math.PI * clamp((t - 0.45) / 0.8, 0, 1)) : 0; ph += f0 * (t < 0.35 ? 1 + 0.2 * t : 1.08 - 0.1 * (t - 0.45)) / sr; o[i] = lp.lp(Math.sin(TAU * ph) + 0.4 * Math.sin(2 * TAU * ph) + r.bi() * 0.25) * seg * (1 + 0.5 * Math.sin(TAU * 28 * t)); }
