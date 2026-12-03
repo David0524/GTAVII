@@ -52,7 +52,7 @@
     "money": 2500,
     "payNote": "The tip's payout if you bet it (stake required)."
   },
-  "where": "Eighth Avenue Teletrack (invented OTB parlour)",
+  "where": "Eighth Avenue Teletrack (invented OTB parlor)",
   "systems": [
     "overheard dialogue",
     "betting",
