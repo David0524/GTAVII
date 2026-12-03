@@ -849,13 +849,6 @@
       }
      ],
      "lips": "auto",
-     "props": [
-      {
-       "t": 0,
-       "prop": "phone_handset",
-       "attach": "hand_r"
-      }
-     ],
      "ik": [
       {
        "t": 0.3,
