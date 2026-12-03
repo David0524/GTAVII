@@ -149,3 +149,8 @@ Shots and JSON: `docs/visual_5ce60b10/`.
   - the stealth thrown object;
   - the passenger gunner's seated body;
   - the loose horse (vehicles).
+
+## The Runaway from the Garden, live on engine ff8a7cdf (2026-12-03): not playable yet
+**Tool:** `tools/gameplay/liveHorse.cjs` (`docs/live_horse_ff8a7cdf/`). It starts the quest at its herd objective through MissionRuntime and puts the player on her north side.
+
+**Result:** no horse and no herd. The engine's wiring is in place (MissionGlue systemPrepare → `bindHorse`, then `beginHerd`). But this build's sim has no `spawnHorse`, because sim's horses (c58fcb72) aren't merged. So `bindHorse` returns null and the objective falls back to its escort. The horse's body (vehicles) is also still to come. Re-run once both are merged.
