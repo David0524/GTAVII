@@ -1250,4 +1250,4 @@ Board: `docs/interiors/pigeon_roof_v1v2.jpg`.
 - The engine draws a building's roof in the game. The gallery now draws a tar plane at the roof cell's level, so roof heroes stand on something in boards.
 - The dressing's `y` was checked against the building's real top: both are 21.86 here.
 
-**Validator and budget:** 0 issues; the pigeon roof is in the default list. Low is 21k tris.
+**Validator and budget:** 0 issues; the pigeon roof is in the default list. Low is 16k tris.
