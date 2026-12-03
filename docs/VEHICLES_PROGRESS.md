@@ -1603,4 +1603,4 @@ smoking and then burning.
   - `speed` (m/s) and the dominant `gait`
   - `intensity` (0..1)
   - `position` (world)
-  - A test checks one touchdown per hoof per stride and the walk's four-beat order. 41 tests pass.
+  - A test checks one touchdown per hoof per stride and the walk's four-beat order. 40 tests pass.
