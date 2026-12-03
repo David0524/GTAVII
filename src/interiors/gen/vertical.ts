@@ -141,9 +141,10 @@ function roofTop(c: GenCtx, L: CoreLayout, stairCell: number) {
   const fr = k.rng;
   // dressing on the tar: chimney stack, TV antennas, vent pipes, a pigeon coop, beach chairs, clothesline, water tank
   const spots = [[-3.5, 1.5], [3.0, 2.5], [-2.5, 6.5], [4.5, 7.0], [0.5, 9.0], [-5.0, 4.0]].map(([ox, oz]) => [L.x0 + ox, L.zs + oz]);
-  const inRoof = (x: number, z: number) => !c.ring || pointInRing(c.ring, x, z);
+  const clearOf = (x: number, z: number) => !k.roofKeepOut.some(([a, b, cc, d]) => x > a - 1.8 && x < cc + 1.8 && z > b - 1.8 && z < d + 1.8);
+  const inRoof = (x: number, z: number) => (!c.ring || pointInRing(c.ring, x, z)) && clearOf(x, z);
   const [chx, chz] = spots.find(([x, z]) => inRoof(x, z)) ?? [L.x0 - 1, L.zs + 1];
-  k.box(chx - 0.5, y, chz - 0.35, chx + 0.5, y + 1.3, chz + 0.35, ext, { collide: true });
+  if (clearOf(chx, chz)) k.box(chx - 0.5, y, chz - 0.35, chx + 0.5, y + 1.3, chz + 0.35, ext, { collide: true });
   for (let a = 0; a < fr.int(1, 3); a++) { const [x, z] = spots[(a + 1) % spots.length]; if (!inRoof(x, z)) continue; k.cyl(x, y, z, 0.02, 3.2, M.steel, 4, { top: false }); for (let b = 0; b < 5; b++) k.box(x - 0.6 + b * 0.05, y + 2.4 + b * 0.15, z - 0.01, x + 0.6 - b * 0.05, y + 2.42 + b * 0.15, z + 0.01, M.steel, { occlude: false }); }
   if (fr.chance(0.3)) { const [x, z] = spots[3]; if (inRoof(x, z)) { k.box(x - 1.2, y, z - 0.8, x + 1.2, y + 1.6, z + 0.8, M.planksWorn, { collide: true }); k.box(x - 1.15, y + 0.3, z - 0.82, x + 1.15, y + 1.4, z - 0.8, tint(M.steel, '#4a4a44'), { occlude: false }); k.slot('pigeon_keeper', x, y, z - 1.4, 0); } }
   if (fr.chance(0.6)) { const [x, z] = spots[1]; if (inRoof(x, z)) { for (const ox of [0, 0.8]) { k.box(x + ox, y + 0.1, z, x + ox + 0.55, y + 0.14, z + 1.5, tint(M.fabricRust, fr.pick(['#c9a24a', '#3c6a8a', '#b2302a'])), { occlude: false }); k.box(x + ox, y, z, x + ox + 0.55, y + 0.1, z + 0.05, M.chrome, { occlude: false }); } k.slot('sunbather', x + 0.3, y + 0.15, z + 0.7, 0); } }

@@ -109,6 +109,8 @@ export class Kit {
   readonly props: number[] = [];
   private arch = 0;
   /** Build architecture (shells, walls drawn as boxes): no prop count, no contact (contact shadows, the validator). */
+  /** Roof footprints the roof dressing must keep clear (x0, z0, x1, z1): penthouses, machine rooms. */
+  readonly roofKeepOut: [number, number, number, number][] = [];
   asArch<T>(fn: () => T): T { this.arch++; try { return fn(); } finally { this.arch--; } }
   private countProp() { if (!this.arch) this.props[this.cur] = (this.props[this.cur] ?? 0) + 1; }
   readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };

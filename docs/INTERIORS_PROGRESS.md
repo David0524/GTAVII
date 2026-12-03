@@ -1200,3 +1200,29 @@ Board: `docs/interiors/marble_leather_v31.jpg`. Both changes affect every marble
 - The leather texture is tiled at 0.2 m, and its luminance modulation is clamped and damped to 22%. It had read as mottled camouflage.
 - Tufted vinyl (variant 0) keeps its diamonds and gains darker creases along the diamond seams and in the button hollows.
 - New variant 1 is plain leather: grain, sheen, and lighter rubbed wear on upward faces such as arm tops and seat fronts. The chesterfields and club chairs use it; their buttons are geometry.
+
+## Fifth Ave tower (lobby and machine-room penthouse), art pass v2 (3 Dec)
+
+Board: `docs/interiors/fifth_ave_v1v2.jpg`.
+
+**Lobby** (a 1908 lobby re-clad in deco bronze in the '30s):
+- Ceiling coffers with bronze rosettes.
+- Marble pilasters with bronze panel mouldings on the side walls.
+- A stepped bronze ziggurat header and fluted jambs on each car.
+- A marble floor with a black border band, and a rubber mat at the doors.
+- A bronze mail chute and box between the cars.
+- A CC0 plant in a bronze urn.
+- An out-of-service sawhorse by car 2, and a flashlight on the doorman's desk.
+
+**Machine room**
+- A lighter machinery green and a brighter battery work light, so the hoists read in the brownout.
+- Brass nameplates, rope slots and an oil can.
+
+**Fixes**
+- Roof dressing could put a chimney through the penthouse. `Kit.roofKeepOut` now lists roof footprints the dressing keeps clear of, and the chimney's fallback spot is skipped if it isn't clear.
+- The penthouse's exterior shell is built under the new `Kit.asArch`, so it no longer reads as a room-sized prop to the validator.
+- `Kit.contact` now keeps cords and poles (any box at least 1.2 cm in some dimension) and drops only hairline wires (thinner than 6 mm in two dimensions). This made the work light's cord a support, and Corwin's floating count fell from 5 to 3.
+
+**Validator and budget:** 0 issues on Fifth Ave, which is now in the default list. Low is 16k tris.
+
+**Next:** the doorman's desk as a real piece; floor marble exposure.
