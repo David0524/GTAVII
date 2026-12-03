@@ -105,6 +105,16 @@ export async function runInteriorsTest() {
       for (const c of built.cells) for (const [m, mt] of [[c.opaque, mat], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m), mt); me.userData.interior = look; holder.add(me); tris += m.index.length / 3; if (mt === mat) cellMeshes.push(me); }
       if (!params.has('noModels') && built.models.length) { cellLights(built, cellMeshes); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes); }
       for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5) continue; const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * 1.5; const me = new THREE.Mesh(geom(d.mesh), mat); me.userData.interior = look; g.add(me); holder.add(g); }
+      // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine
+      // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
+      for (const a of built.art) {
+        if (a.when && (a.when.show ?? 'before') !== story) continue;
+        const title = (a.art ?? a.brand ?? a.use).replace(/^int\./, '').split('_').slice(-2).join(' ').toUpperCase();
+        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: placeholderArt(a.use, title, a.w / Math.max(0.05, a.h)) }));
+        if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
+        else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
+        holder.add(me);
+      }
       const street = new THREE.Mesh(new THREE.PlaneGeometry(80, 30).rotateX(-Math.PI / 2), streetMat); street.position.set(pick.u.w / 2, -0.05, -15); holder.add(street);
       const opp = new THREE.Mesh(new THREE.BoxGeometry(80, 25, 2), oppMat); opp.position.set(pick.u.w / 2, 12, -22); holder.add(opp);
       const cp = params.get('cam')?.split(',').map(Number);
@@ -262,4 +272,25 @@ function geom(m: MeshArrays) {
   g.setAttribute('color', new THREE.BufferAttribute(m.color, 3)); g.setAttribute('uv', new THREE.BufferAttribute(m.uv, 2));
   g.setAttribute('pat', new THREE.BufferAttribute(m.pat, 4)); g.setAttribute('light', new THREE.BufferAttribute(m.light, 4));
   g.setIndex(new THREE.BufferAttribute(m.index, 1)); return g;
+}
+
+/** Gallery placeholder for an art slot: a canvas card (poster / menu / sign / photo / notice) with a title. */
+const artCache = new Map<string, THREE.Texture>();
+function placeholderArt(use: string, title: string, aspect: number): THREE.Texture {
+  const key = `${use}:${title}:${aspect.toFixed(2)}`; const hit = artCache.get(key); if (hit) return hit;
+  const H = 256, W = Math.max(32, Math.min(1024, Math.round(H * aspect)));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  let h = 0; for (const ch of title) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const pal = [['#1c1a18', '#e8c040', '#c83a2a'], ['#f0e8d0', '#1a2a4a', '#b02a24'], ['#2a1a3a', '#e88a4a', '#f0e0c0'], ['#1a3a2a', '#f0d890', '#e8e0c8']][h % 4];
+  g.fillStyle = pal[0]; g.fillRect(0, 0, W, H);
+  if (use === 'poster') {
+    const grd = g.createRadialGradient(W * 0.5, H * 0.42, 4, W * 0.5, H * 0.42, H * 0.5); grd.addColorStop(0, pal[2]); grd.addColorStop(1, pal[0]);
+    g.fillStyle = grd; g.fillRect(W * 0.06, H * 0.06, W * 0.88, H * 0.62);
+    g.fillStyle = '#0a0a0a'; g.beginPath(); g.ellipse(W * 0.5, H * 0.36, W * 0.12, H * 0.08, 0, 0, Math.PI * 2); g.fill(); g.fillRect(W * 0.36, H * 0.42, W * 0.28, H * 0.26);
+  } else if (use === 'photo') { g.fillStyle = '#8a7a64'; g.fillRect(W * 0.08, H * 0.08, W * 0.84, H * 0.84); g.fillStyle = '#4a3e30'; g.beginPath(); g.ellipse(W * 0.5, H * 0.42, W * 0.16, H * 0.2, 0, 0, Math.PI * 2); g.fill(); }
+  else { g.fillStyle = pal[1]; for (let y = H * 0.38; y < H * 0.92; y += H * 0.09) g.fillRect(W * 0.1, y, W * (0.5 + ((y * 7) % 30) / 100), H * 0.035); }
+  g.strokeStyle = pal[1]; g.lineWidth = Math.max(2, H * 0.02); g.strokeRect(g.lineWidth, g.lineWidth, W - g.lineWidth * 2, H - g.lineWidth * 2);
+  g.fillStyle = pal[1]; g.font = `bold ${Math.round(Math.min(H * 0.13, (W * 1.6) / Math.max(4, title.length)))}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(title, W / 2, use === 'poster' ? H * 0.82 : H * 0.2);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; artCache.set(key, tex); return tex;
 }

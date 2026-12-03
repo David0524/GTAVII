@@ -18,7 +18,12 @@ for (const id of process.argv.slice(2)) {
   const ring = rec ? Array.from(rec.rings[0], (v, k) => v + ((k % 2 ? pick.b.j : pick.b.i) + 0.5) * 200) : null;
   const hi = buildInterior({ unit: pick.u, building: pick.b, quality: 'high', ring, street: '' });
   const lo = buildInterior({ unit: pick.u, building: pick.b, quality: 'low', ring, street: '' });
-  console.log(`\n${id}  total tris high ${hi.stats.tris}  low ${lo.stats.tris}  cells ${hi.cells.length}`);
+  // phone budget (engine 3 Dec): <=150k tris, <=80 draws, <=16 MB textures, <=4 dynamic lights (1 shadowed). Interior
+  // lights are baked; 'shade' lights are the only shadow candidates the engine may promote to dynamic
+  const shades = lo.lights.filter((l) => l.kind === 'shade').length;
+  const mats = new Set(lo.cells.flatMap((c) => [c.opaque ? 'o' : '', c.glass ? 'g' : ''])).size;
+  console.log(`\n${id}  total tris high ${hi.stats.tris}  low ${lo.stats.tris}  cells ${hi.cells.length}  baked lights ${lo.lights.length}  shade (shadow candidates) ${shades}  draws(low, all cells resident) ~${lo.cells.reduce((n, c) => n + (c.opaque ? 1 : 0) + (c.glass ? 1 : 0), 0) + lo.doors.length + (lo.models?.length ?? 0)}`);
+  void mats;
   console.log('room'.padEnd(34), 'm2'.padStart(6), 'props'.padStart(6), 'p/m2'.padStart(6), 'tris hi'.padStart(8), 'tris lo'.padStart(8));
   hi.cells.forEach((c, i) => {
     if (c.variant || c.name === 'roof') return;

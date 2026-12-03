@@ -38,11 +38,11 @@ export function genBank(c: GenCtx) {
   k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: hall, cellB: -1, mat: BRONZE });
   // the corner office takes the front-left corner; its partition is walnut below and glass above
   const ox1 = x0 + Math.min(5.0, W * 0.32), oz1 = WALL_T + 4.6;
-  k.room(x0, WALL_T, x1, z1, 0, H, { floor: tint(M.terrazzo, '#c8c0b0'), wall: MARBLE, ceiling: PLASTER }, {}, { collide: true, skip: ['z0'], dado: MARBLE_DK });
+  k.room(x0, WALL_T, x1, z1, 0, H, { floor: tint(M.terrazzo, '#b4aa98'), wall: MARBLE, ceiling: PLASTER }, {}, { collide: true, skip: ['z0'], dado: MARBLE_DK });
   // art pass v2 (3 Dec): a coffered ceiling with a rosette at each crossing and globe pendants hung from every other one;
   // pilasters, panel mouldings and a cornice round three walls; bronze sconces in the bays of the long wall
   const pts = ceilingCoffers(k, x0, WALL_T, x1, z1, H, 2.0, tint(M.plasterCream, '#e0d4bc'), tint(M.plasterCream, '#d0c0a0'));
-  pts.forEach(([px, pz], q) => { if (q % 3 === 0 && !(px < ox1 + 0.3 && pz < oz1 + 0.3)) C.globePendant(k, px, pz, H - 0.3, 1.3, BRONZE, 1.5); });
+  pts.forEach(([px, pz], q) => { if (q % 3 === 0 && !(px < ox1 + 0.3 && pz < oz1 + 0.3)) C.globePendant(k, px, pz, H - 0.3, 1.3, BRONZE, 1.5, 0); });
   const WB = { pilaster: tint(M.marble, '#c8bca8'), panel: tint(M.marble, '#b8ac98'), cornice: tint(M.plasterCream, '#e0d4bc'), y0: 1.1, every: 2.4 };
   wallBreakup(k, x0, z1, x0, oz1 + 0.1, 1, 0, 0, H, WB);
   wallBreakup(k, x1, WALL_T, x1, z1, -1, 0, 0, H, { ...WB, panels: false });
@@ -127,6 +127,13 @@ export function genBank(c: GenCtx) {
     for (const bz of [oz1 + 2.0, oz1 + 4.6]) if (bz < z1 - 8) P.bench(k, { x: x0 + 0.35, z: bz, yaw: -Math.PI / 2 }, 1.8, WALNUT);
     for (const [ux, uz] of [[x0 + 0.4, oz1 + 3.3], [tx - 0.9, tz1 + 0.6]] as [number, number][]) { k.cyl(ux, 0, uz, 0.14, 0.05, BRONZE, 10); k.cyl(ux, 0.05, uz, 0.05, 0.6, BRONZE, 8); k.cyl(ux, 0.65, uz, 0.16, 0.05, BRONZE, 12, { r1: 0.12 }); k.cyl(ux, 0.7, uz, 0.13, 0.005, tint(M.concrete, '#c8c0b0'), 10); }   // sand urns
     k.box(d.s0 - 0.2, 0.002, WALL_T + 0.2, d.s1 + 0.2, 0.014, WALL_T + 2.2, tint(M.rubber, '#3a3430'), { occlude: false });   // entrance mat
+    // v3: the worn traffic path (dull, scuffed terrazzo) from the doors to the teller line, feathered in three widths
+    { const TW = (w: number) => ({ ...tint(M.terrazzo, '#b4aa98'), wear: w }) as typeof MARBLE;   // v4: same stone, only the sheen is gone
+      for (const [hw, w, y] of [[0.9, 0.55, 0.003], [0.6, 0.75, 0.004], [0.35, 0.95, 0.005]] as [number, number, number][]) {
+        const cx = (d.s0 + d.s1) / 2;
+        k.box(cx - hw, y - 0.001, WALL_T + 2.2, cx + hw, y, tz0 + 1.0, TW(w), { occlude: false });
+        k.box(cx - hw, y - 0.001, tz0 + 0.2, tx - 0.5, y, tz0 + 0.2 + hw * 2, TW(w), { occlude: false });
+      } }
     for (const [rx, rz] of fo.filter((q) => q.kind === 'window').map((q) => [(q.s0 + q.s1) / 2, WALL_T + 0.12] as [number, number])) if (rx > ox1 + 0.6) P.radiator(k, { x: rx, z: rz, yaw: Math.PI }, 1.0);
   });
   // the officers' platform at the back left behind a low bronze rail: two desks, a secretary, a waiting bench
@@ -194,7 +201,6 @@ export function genBank(c: GenCtx) {
     k.cyl((x0 + ox1) / 2 - 0.4, 0.8, oz1 - 0.3, 0.07, 0.22, tint(M.glass, '#8a5a2a'), 10, { r1: 0.04 }); for (const gx of [-0.2, -0.08]) k.cyl((x0 + ox1) / 2 + gx, 0.8, oz1 - 0.3, 0.035, 0.08, M.glass, 8);   // decanter and glasses
     C.pottedPalm(k, ox1 - 0.45, oz1 - 0.45, tint(M.enamelWhite, '#c8b898'), 1.4);
     P.coatRack(k, ox1 - 0.4, WALL_T + 0.4);
-    C.flagStand(k, x0 + 0.35, WALL_T + 0.4, tint(M.fabricRust, '#7a2a2a'));
   });
   k.box((x0 + ox1) / 2 - 0.3, 0.78, WALL_T + 1.5, (x0 + ox1) / 2 + 0.3, 0.795, WALL_T + 1.85, tint(M.paper, '#e8e0c8'), { occlude: false });   // the file on the blotter
   k.artSlot('photo', x0 + 0.03, 1.7, (WALL_T + oz1) / 2 - 0.6, 0.6, 0.45, 1, 0);

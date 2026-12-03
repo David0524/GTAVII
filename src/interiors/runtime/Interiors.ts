@@ -11,7 +11,7 @@ import { decodeIndex, unitDoor, facadeDoorRec, isCoreKind, type BuildingIdx, typ
 import { KINDS, isOpen } from '../catalog';
 import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen } from '../spec';
 import type { WorkerReq, WorkerRes } from '../worker';
-import { createGlassMaterial, createInteriorMaterial, type InteriorLook } from './material';
+import { createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms } from './material';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean }
@@ -58,7 +58,10 @@ export class Interiors {
 
   constructor(readonly opts: InteriorsOpts) {
     // surface textures: 1K on desktop High/Ultra (user decision: higher-res hero surfaces; 2K waits for KTX2), 512 elsewhere
-    this.mat = createInteriorMaterial({ texSize: (opts.quality === 'high' || opts.quality === 'ultra') && !/Mobi|Android|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '') ? 1024 : 512 });
+    // phone budget (engine, 3 Dec: <= 16 MB textures per interior): the shared 20-layer surface arrays cost 2 x 20 x S^2 x 4 B,
+    // so Low runs 256^2 (10.5 MB), Medium 512^2 (42 MB, desktop only), High/Ultra on desktop 1024^2
+    const phone = /Mobi|Android|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '');
+    this.mat = createInteriorMaterial({ texSize: opts.quality === 'low' || phone ? 256 : (opts.quality === 'high' || opts.quality === 'ultra') ? 1024 : 512 });
     this.object.name = 'interiors';
     this.base = opts.baseUrl ?? (import.meta.env?.BASE_URL ?? '/') + 'data/';
     this.ready = this.load();
@@ -174,7 +177,21 @@ export class Interiors {
   /** All marker types are in spec.ts MarkerType (brief contract plus economy/time/burglary additions). */
   markers(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
-    return L.built.markers.map((m) => { const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix); return { id: m.id, type: m.type, x: v.x, y: v.y, z: v.z, name: m.name }; });
+    const hy = this.frameYaw(L);
+    return L.built.markers.map((m) => { const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix); return { id: m.id, type: m.type, x: v.x, y: v.y, z: v.z, name: m.name, ...(m.type === 'camera' && m.yaw !== undefined ? { yaw: this.toWorldHeading(L, m.yaw, hy), pitch: m.pitch ?? 0 } : {}) }; });
+  }
+  /**
+   * The cinema screen (Velvet Moon; any interior with a Pat.Film surface): feed it a texture (e.g. a render target from a
+   * second camera; graded B&W with gate weave, grain, scratches and flicker), pick one of the built-in reels
+   * (0 skyline, 1 doorway silhouette, 2 headlights; null = cycle every 7 s) or stop the projector (dark screen).
+   * The film material is shared, so this drives whichever screen is on show. Its baked spill light does not change.
+   */
+  screen(_interiorId: string) {
+    return {
+      setSource: (tex: THREE.Texture | null) => setFilmSource(tex),
+      setShot: (n: 0 | 1 | 2 | null) => { filmUniforms.shot.value = n ?? -1; },
+      setPlaying: (on: boolean) => { filmUniforms.play.value = on ? 1 : 0; },
+    };
   }
   /**
    * Stealth markup in world space, keyed by the narrative's names (gameplay's stealth verbs):

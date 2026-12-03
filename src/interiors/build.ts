@@ -48,6 +48,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
       ring[i] = dx * u.ux + dz * u.uz; ring[i + 1] = dx * u.nx + dz * u.nz;
     }
   }
+  if (u.kind === 'hero') k.rich = true;   // art pass v4: layered edge trim and wall clutter in hand-built interiors
   const ctx: GenCtx = makeCtx(k, u, req.building, req.quality, ring, req.street);
   (GENERATORS[u.kind] ?? genGenericShop)(ctx);
   if (u.kind !== 'hero') dressCells(k); // heroes are hand-dressed
@@ -58,7 +59,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   // bounds
   const box: [number, number, number, number, number, number] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   for (const c of cells) for (let a = 0; a < 3; a++) { box[a] = Math.min(box[a], c.box[a]); box[a + 3] = Math.max(box[a + 3], c.box[a + 3]); }
-  bake(cells, k.lights, k.portals, { quality: req.quality, occluders: k.occluders, bounds: box });
+  bake(cells, k.lights, k.portals, { quality: req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts });
   // door leaves get a flat ambient light (they move, so they can't be baked in place)
   for (const d of k.doors) fillLight(d.mesh, 0.35);
   for (const m of k.movers) fillLight(m.mesh, 0.8);

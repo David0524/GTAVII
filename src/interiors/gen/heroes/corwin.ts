@@ -210,6 +210,33 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   k.wall(L.x1, cz1, cx0, cz1, y0, y0 + H, HALL_WALL, 1, opsBack);
   k.wall(cx0, cz1, cx0, cz0, y0, y0 + H, HALL_WALL, 1, viewAtLeft ? viewOps : []);
   k.wall(L.x1, cz0, L.x1, cz1, y0, y0 + H, HALL_WALL, 1, viewAtLeft ? [] : viewOps);
+  // v4: the corridor walls get the layered trim room() walls carry (rail, cornice, outlets, vent, a riser in the worn ones)
+  k.trimEdge(cx0, cz0, L.x1, cz0, y0, y0 + H, opsFront, HALL_WALL, undefined, true);
+  k.trimEdge(L.x1, cz1, cx0, cz1, y0, y0 + H, opsBack, HALL_WALL, undefined, false);
+  k.trimEdge(cx0, cz1, cx0, cz0, y0, y0 + H, viewAtLeft ? viewOps : [], HALL_WALL, undefined, false);
+  k.trimEdge(L.x1, cz0, L.x1, cz1, y0, y0 + H, viewAtLeft ? [] : viewOps, HALL_WALL, undefined, false);
+  // corridor dressing (oversight queue: the corridors were bare planes): one piece in each wall gap between doors, cycling
+  // radiator / framed notice / fire-hose cabinet / extinguisher / butt can / folding chair; papers and milk at some doors;
+  // a lit EXIT over the stair door
+  { const cr = k.rng, gapsOf = (xs: number[]) => { const d = [cx0 - 0.45, ...xs.sort((p, q) => p - q), L.x1 + 0.45], out: [number, number][] = []; for (let i = 0; i + 1 < d.length; i++) { const g0 = d[i] + 0.55, g1 = d[i + 1] - 0.55; if (g1 - g0 > 0.9) out.push([g0, g1]); } return out; };
+    const front = gapsOf(rooms.filter((q) => q.front).map((q) => q.door)), backG = gapsOf([...rooms.filter((q) => !q.front).map((q) => q.door), dx0 + 0.45, ...(viewBack ? [(bayX0 + bayX1) / 2] : [])]);
+    let n2 = 0;
+    for (const [gaps, wz, side] of [[front, cz0, 1], [backG, cz1, -1]] as [[number, number][], number, number][]) for (const [g0, g1] of gaps) {
+      const gx = (g0 + g1) / 2, yaw = side > 0 ? Math.PI : 0, kind = n2++ % 6, fz = wz + side * 0.02;
+      k.at(y0, () => {
+        if (kind === 0) P.radiator(k, { x: gx, z: wz + side * 0.12, yaw }, Math.min(1.0, g1 - g0 - 0.2));
+        else if (kind === 2) { k.box(gx - 0.3, 1.0, Math.min(fz, fz + side * 0.2), gx + 0.3, 1.8, Math.max(fz, fz + side * 0.2), tint(M.paintRed, '#a82a20'), { occlude: false }); k.box(gx - 0.26, 1.04, Math.min(wz + side * 0.22, wz + side * 0.225), gx + 0.26, 1.76, Math.max(wz + side * 0.22, wz + side * 0.225), tint(M.glass, '#c8d0c8'), { glass: true, occlude: false }); k.tube([gx, 1.4, wz + side * 0.05], [gx, 1.4, wz + side * 0.18], 0.2, tint(M.paintRed, '#c8b890'), 14); }
+        else if (kind === 3) { k.cyl(gx, 0.85, wz + side * 0.1, 0.08, 0.48, tint(M.paintRed, '#b02018'), 10); k.cyl(gx, 1.33, wz + side * 0.1, 0.03, 0.08, M.black, 6); k.box(gx - 0.05, 1.1, Math.min(fz, fz + side * 0.02), gx + 0.05, 1.2, Math.max(fz, fz + side * 0.02), M.steel, { occlude: false }); }
+        else if (kind === 4) { k.cyl(gx, 0, wz + side * 0.25, 0.13, 0.04, M.steel, 10); k.cyl(gx, 0.04, wz + side * 0.25, 0.04, 0.6, M.steel, 8); k.cyl(gx, 0.64, wz + side * 0.25, 0.14, 0.05, M.steel, 12, { r1: 0.11 }); }
+        else if (kind === 5) P.foldingChair(k, { x: gx, z: wz + side * 0.35, yaw });
+      });
+      if (kind === 1) { k.box(gx - 0.32, y0 + 1.3, Math.min(fz, fz + side * 0.015), gx + 0.32, y0 + 1.85, Math.max(fz, fz + side * 0.015), tint(M.woodDark, '#5a3a24'), { occlude: false }); k.artSlot('notice', gx, y0 + 1.575, wz + side * 0.04, 0.56, 0.47, 0, side); }
+    }
+    for (const q of rooms) if (q.front ? cr.chance(0.35) : cr.chance(0.25)) { const pz = q.front ? cz0 + 0.3 : cz1 - 0.3; k.box(q.door - 0.18, y0 + 0.001, pz - 0.12, q.door + 0.12, y0 + 0.03, pz + 0.12, tint(M.paper, '#d8d0b8'), { occlude: false }); if (cr.chance(0.4)) k.cyl(q.door + 0.25, y0, pz, 0.04, 0.22, tint(M.glass, '#f0f0ea'), 8); }
+    k.box(dx0 + 0.18, y0 + 2.18, cz1 - 0.08, dx0 + 0.72, y0 + 2.38, cz1 - 0.02, tint(M.steel, '#3a3a36'), { occlude: false });
+    k.box(dx0 + 0.21, y0 + 2.21, cz1 - 0.085, dx0 + 0.69, y0 + 2.35, cz1 - 0.08, tint(M.bulb, '#ff3020', { e: 2.6 }), { occlude: false });
+    k.light(dx0 + 0.45, y0 + 2.1, cz1 - 0.35, [1.0, 0.22, 0.16], 0.55, 'neon');
+  }
   if (viewBack) {
     // a short passage north from the corridor to the exterior wall, window at its end
     const pr = fitRect(c.ring, [bayX0, cz1, bayX1, cz1 + 0.5], [bayX0, cz1, bayX1, cz1 + 24], [], 0.15);
@@ -234,7 +261,8 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
     k.marker('prop', wx + sgn * 0.6, y0, cz0 + 0.8, 'window to the Empire Estate Building');
     k.marker('wait', wx + sgn * 0.6, y0, cz0 + 0.8, 'the window at the end of the hall');
   }
-  for (let x = cx0 + 1.5; x < L.x1; x += 4) P.bareBulb(k, x, (cz0 + cz1) / 2, y0 + H, r.chance(0.2) ? 0.3 : 1.0);
+  for (let x = cx0 + 1.5; x < L.x1; x += 4) P.bareBulb(k, x, (cz0 + cz1) / 2, y0 + H, r.chance(0.2) ? 0.3 : 1.3);
+  P.globeLight(k, (cx0 + L.x1) / 2 + 0.7, (cz0 + cz1) / 2, y0 + H, 1.8);   // oversight: one more pool partway down the corridor
   k.at(y0, () => G.wallPayphone(k, { x: L.x1 - 0.02, z: (cz0 + cz1) / 2, yaw: Math.PI / 2 }, `hall phone, floor ${floorLabel}`));
   k.marker('hide', cx0 + 0.4, y0, cz1 - 0.3, 'linen closet');
   k.marker('stash', cx0 + 0.3, y0 + 2.6, cz0 + 0.3, 'loose ceiling tile');

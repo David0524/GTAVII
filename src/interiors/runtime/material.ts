@@ -13,7 +13,7 @@ import * as THREE from 'three/webgpu';
 import {
   Fn, attribute, uniform, vec2, vec3, vec4, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, If,
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
-  texture, sqrt, pow, exp, positionView,
+  texture, sqrt, pow, exp, positionView, dFdx, dFdy,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures } from './surfaceTextures';
 
@@ -41,6 +41,73 @@ const lines = Fn(([f, w]: [N, N]) => {
   const a = smoothstep(float(0), w, f.x).mul(smoothstep(float(0), w, float(1).sub(f.x)));
   const b = smoothstep(float(0), w, f.y).mul(smoothstep(float(0), w, float(1).sub(f.y)));
   return a.mul(b);
+});
+
+/**
+ * Projected film (art pass v3, oversight: "the screen should show a projected image, a flickering grainy period film
+ * frame, our own"). q = frame coords 0..1. Three shots cut every 7 s: a night skyline with lit windows, a man in a hat
+ * in silhouette against a lit doorway, headlights on a wet street. 18 fps gate weave, grain, scratches, flicker, vignette.
+ */
+/**
+ * Screen hook (UI/cinematics, 3 Dec): a cutscene can feed its own picture (a render target of a second camera) into the
+ * film path, pick a shot, or stop the projector. The material is shared by every interior, so this drives every Pat.Film
+ * surface (in practice the one running screen). The source is graded to B&W with the same weave, grain, scratches,
+ * flicker and vignette as the procedural reels.
+ */
+const filmBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); filmBlank.needsUpdate = true;
+const filmTexNodes: N[] = [];   // every compiled sampler of the screen source (one per material build)
+let filmSrc: THREE.Texture = filmBlank;
+export const filmUniforms = { mix: uniform(0), shot: uniform(-1), play: uniform(1) };
+export function setFilmSource(tex: THREE.Texture | null) { filmSrc = tex ?? filmBlank; for (const n of filmTexNodes) n.value = filmSrc; filmUniforms.mix.value = tex ? 1 : 0; }
+const film = Fn(([q, t]: [N, N]) => {
+  const fr = floor(t.mul(18));
+  const p = q.add(vec2(h21(vec2(fr, 2.3)).sub(0.5).mul(0.003), h21(vec2(fr, 3.1)).sub(0.5).mul(0.005)));
+  const shot = select(filmUniforms.shot.greaterThanEqual(0), filmUniforms.shot, mod(floor(t.div(7)), float(3)));
+  // 0 skyline (v4: soft silhouettes, rounded windows with halation, a glowing horizon)
+  const sky = mix(float(0.5), float(0.1), smoothstep(0.2, 1.0, p.y));
+  const bxf = p.x.mul(12), bx = floor(bxf), blend = smoothstep(0.9, 1.0, fract(bxf));
+  const bh = mix(h21(vec2(bx, 7)), h21(vec2(bx.add(1), 7)), blend).mul(0.38).add(0.24);
+  const inB = smoothstep(bh.add(0.008), bh.sub(0.008), p.y);
+  const wf: N = fract(p.mul(vec2(30, 20))), wc: N = floor(p.mul(vec2(30, 20)));
+  const lit = step(0.64, h21(wc.add(vec2(3, 9))));
+  const wmask = smoothstep(0.12, 0.34, wf.x).mul(smoothstep(0.88, 0.66, wf.x)).mul(smoothstep(0.16, 0.38, wf.y)).mul(smoothstep(0.84, 0.62, wf.y));
+  const halo = exp(length(wf.sub(0.5).mul(vec2(1.0, 1.3))).mul(-3.2)).mul(0.32);
+  // v4.1 roofline variety: setbacks on some towers, water tanks on legs with conical caps, one spire on a stepped base
+  const lx = fract(bxf);
+  const ext = h21(vec2(bx, 13)).mul(0.08).mul(step(0.45, h21(vec2(bx, 11))));
+  const tier = step(abs(lx.sub(0.5)), float(0.24)).mul(smoothstep(bh.add(ext).add(0.006), bh.add(ext).sub(0.006), p.y)).mul(step(bh.sub(0.01), p.y));
+  const hasTank = step(0.55, h21(vec2(bx, 17))), tb = bh.add(0.012);
+  const tankBody = step(abs(lx.sub(0.68)), float(0.09)).mul(step(tb, p.y)).mul(step(p.y, tb.add(0.032)));
+  const tankCap = step(abs(lx.sub(0.68)), tb.add(0.046).sub(p.y).mul(6.5)).mul(step(tb.add(0.032), p.y)).mul(step(p.y, tb.add(0.046)));
+  const legs = step(abs(abs(lx.sub(0.68)).sub(0.07)), float(0.012)).mul(step(bh, p.y)).mul(step(p.y, tb));
+  const tank = hasTank.mul(max(max(tankBody, tankCap), legs));
+  const spBase = step(abs(p.x.sub(0.63)), float(0.035)).mul(step(p.y, float(0.66)));
+  const spire = step(abs(p.x.sub(0.63)), float(0.9).sub(p.y).mul(0.06)).mul(step(p.y, float(0.9)));
+  const sil = max(max(tier, tank), max(spBase, spire)).mul(float(1).sub(inB));
+  const c0 = mix(mix(sky, lit.mul(wmask.mul(0.62).add(halo)).add(0.05), inB), float(0.045), sil);
+  // 1 silhouette in a doorway
+  const door = step(abs(p.x.sub(0.5)), float(0.2)).mul(step(p.y, float(0.88)));
+  const bg = mix(float(0.1), float(0.82), door);
+  const head = step(length(p.sub(vec2(0.5, 0.56)).mul(vec2(1.0, 0.78))), float(0.075));
+  const body = step(p.y, float(0.49)).mul(step(abs(p.x.sub(0.5)), p.y.oneMinus().mul(0.22).add(0.05)));
+  const brim = step(abs(p.y.sub(0.625)), float(0.011)).mul(step(abs(p.x.sub(0.5)), float(0.13)));
+  const crown = step(abs(p.y.sub(0.67)), float(0.045)).mul(step(abs(p.x.sub(0.5)), float(0.075)));
+  const c1 = mix(bg, float(0.03), max(max(head, body), max(brim, crown)));
+  // 2 headlights on a wet street
+  const hl = (c: N) => exp(length(p.sub(c)).mul(-26)).mul(1.3);
+  const streak = (x: N) => exp(abs(p.x.sub(x)).mul(-60)).mul(step(p.y, float(0.38))).mul(p.y.mul(2.2)).mul(0.6);
+  const c2 = float(0.06).add(hl(vec2(0.42, 0.42))).add(hl(vec2(0.58, 0.42))).add(streak(float(0.42))).add(streak(float(0.58))).add(step(p.y, float(0.4)).mul(0.04));
+  const proc: N = select(shot.lessThan(0.5), c0, select(shot.lessThan(1.5), c1, c2));
+  const tn: N = texture(filmSrc, p); filmTexNodes.push(tn);
+  const src = tn.rgb;   // the cutscene's picture, B&W graded (slightly crushed blacks, soft highlights)
+  const srcL: N = smoothstep(0.04, 0.95, dot(src, vec3(0.3, 0.59, 0.11)));
+  const base: N = mix(proc, srcL, filmUniforms.mix);
+  const grain = h21(mod(p.mul(vec2(640, 360)).add(fr.mul(17.3)), float(997))).sub(0.5).mul(0.06);
+  const sx = h21(vec2(fr, 1.7)), sc = step(abs(p.x.sub(sx)), float(0.0016)).mul(step(0.55, h21(vec2(fr, 9.2)))).mul(0.45);
+  const flick = h21(vec2(fr, 5.5)).mul(0.14).add(0.86);
+  const vign = smoothstep(0.78, 0.25, length(p.sub(0.5)).mul(1.15));
+  const lum = max(base.add(grain).add(sc), float(0)).mul(flick).mul(vign);
+  return vec3(lum).mul(vec3(1.0, 0.96, 0.88)).mul(filmUniforms.play).add(float(1).sub(filmUniforms.play).mul(0.035));   // stopped: a dark screen
 });
 
 function albedoNode() {
@@ -221,7 +288,7 @@ function albedoNode() {
     const MAP: [number, string, number, number, (() => N) | null][] = [
       [0, 'plaster_painted', 1.2, 0, null], [6, 'plaster_painted', 1.2, 0, null], [8, 'plaster_painted', 1.2, 0, null], [12, 'plaster_painted', 1.0, 0, null],
       [2, 'tile_hex_mosaic', 0.45, 1, null], [4, 'linoleum', 2.0, 1, null], [7, 'tile_subway_white', 0.6, 1, null],
-      [5, 'terrazzo', 1.0, 1, () => variant.lessThan(1.5)], [10, 'brick_painted', 1.2, 1, null], [11, 'wood_paneling', 1.0, 0, null],
+      [5, 'terrazzo', 0.5, 1, () => variant.lessThan(1.5)], [10, 'brick_painted', 1.2, 1, null], [11, 'wood_paneling', 1.0, 0, null],
       [14, 'leather_worn', 0.8, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
       [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
@@ -244,7 +311,9 @@ function albedoNode() {
       const lumA = dot(a, vec3(0.3, 0.59, 0.11)), lumM = dot(mean, vec3(0.3, 0.59, 0.11));
       const replaced = a.mul(c).div(mean);
       const detailed = col.mul(mix(float(1), lumA.div(max(lumM, float(0.02))), 0.55));
-      col.assign(select(mode.greaterThan(0.5), replaced, detailed).mul(cavity));
+      // v4: terrazzo keeps its chip contrast (oversight: 'lost the polished-stone read')
+      const replacedC = select(id.equal(5), max(c.add(replaced.sub(c).mul(1.55)), vec3(0.02)), replaced);
+      col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity));
     });
     // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
     // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
@@ -256,17 +325,17 @@ function albedoNode() {
     const sp = mod(positionWorld.xz, float(41)).mul(0.55);
     const blob = fbm(sp.add(vec2(13.1, 7.7)));
     const amt = smoothstep(0.55, 0.95, pat.z);           // only worn and derelict surfaces carry stains
-    const ring = smoothstep(0.6, 0.64, blob).mul(float(1).sub(smoothstep(0.66, 0.72, blob)));
-    const inner = smoothstep(0.64, 0.7, blob);
-    const stain = ceilingish.mul(amt).mul(ring.mul(0.45).add(inner.mul(0.12)));
+    const ring = smoothstep(0.52, 0.63, blob).mul(float(1).sub(smoothstep(0.65, 0.8, blob)));   // v3: soft tide marks, not cut-outs
+    const inner = smoothstep(0.6, 0.78, blob);
+    const stain = ceilingish.mul(amt).mul(ring.mul(0.32).add(inner.mul(0.1)));
     // fallen plaster (derelict): lath-brown patches with a pale broken edge
-    const lath = ceilingish.mul(step(0.97, pat.z)).mul(smoothstep(0.74, 0.76, fbm(sp.mul(1.7).add(3.3))));
+    const lath = ceilingish.mul(step(0.97, pat.z)).mul(smoothstep(0.7, 0.82, fbm(sp.mul(1.7).add(3.3))));
     const stained = mix(col.mul(float(1).sub(wear)), col.mul(vec3(0.72, 0.6, 0.42)), stain);
-    return mix(stained, vec3(0.22, 0.15, 0.1), lath.mul(0.85));
+    return mix(stained, col.mul(vec3(0.62, 0.5, 0.38)), lath.mul(0.6));   // peeling: a soft darker patch, not a hole
   })();
 }
 
-export function createInteriorMaterial(o: { texSize?: 512 | 1024 } = {}): THREE.MeshBasicNodeMaterial {
+export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024 } = {}): THREE.MeshBasicNodeMaterial {
   void loadSurfaceTextures((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/', o.texSize ?? 512);
   const mat = new THREE.MeshBasicNodeMaterial();
   const lampPower = uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1);
@@ -280,13 +349,24 @@ export function createInteriorMaterial(o: { texSize?: 512 | 1024 } = {}): THREE.
   // brownout flicker: a cheap per-interior shimmer when power is 'dim'
   const fl = float(1).sub(flick.mul(abs(sin(time.mul(23))).mul(sin(time.mul(3.7)).mul(0.5).add(0.5)).mul(0.5)));
   const lamp = light.xyz.mul(lampTint).mul(lampPower.mul(fl));
-  const lit = albedo.mul(lamp.add(win.mul(light.w)).add(amb));
+  const lit0 = albedo.mul(lamp.add(win.mul(light.w)).add(amb));
+  // v3 polish (oversight: "a soft polished reflection"): terrazzo and marble floors pick up the room's light at grazing
+  // angles, less where the wear amount is high (traffic paths are laid as worn strips) and broken up by low-frequency scuffs
+  const isPol = floor(pat.x.add(0.5)).equal(5).and(normalWorld.y.greaterThan(0.7));
+  const vy = clamp(normalize(cameraPosition.sub(positionWorld)).y, 0, 1);
+  const scuff = (Fn(() => fbm(mod(positionWorld.xz, float(29)).mul(0.6)))()).mul(0.5).add(0.5);
+  const polish = select(isPol, float(1).sub(vy).pow(3).mul(float(1).sub(pat.z.mul(0.85))).mul(scuff).mul(0.55), float(0));
+  const lit = lit0.add(lamp.add(win.mul(light.w)).mul(polish).mul(vec3(0.95, 0.92, 0.86)));
   const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl));
   const haze = uniform(0).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.haze ?? 0);
   // smoke haze: exponential fog by view distance toward a warm, lamp-lit grey (scattering by the room's lamps)
   const hz = float(1).sub(exp(length(positionView).mul(haze).negate()));
   const hazeCol = vec3(0.075, 0.058, 0.042).mul(lampTint).mul(lampPower.mul(fl)).add(win.mul(0.02));
-  mat.colorNode = mix(select(floor(pat.x.add(0.5)).equal(16), emissive.add(albedo.mul(0.1)), lit), hazeCol, hz);
+  // 27 projected film: frame coords from the screen quad's metre UVs over its width (stored in the variant slot)
+  const uvF = attribute('uv', 'vec2');
+  const filmCol = film(vec2(uvF.x.div(max(pat.y, float(0.1))), uvF.y.div(max(pat.y, float(0.1)).mul(0.42))), time).mul(pat.w);
+  const pid = floor(pat.x.add(0.5));
+  mat.colorNode = mix(select(pid.equal(16), emissive.add(albedo.mul(0.1)), select(pid.equal(27), filmCol, lit)), hazeCol, hz.mul(select(pid.equal(27), float(0.3), float(1))));
   mat.side = THREE.FrontSide;
   return mat;
 }
@@ -300,8 +380,34 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   // world position wrapped before hashing: the sin hash (h21) breaks down at |p| ~ 1e2..1e3 in float32 and turned
   // the dirt into per-pixel noise on storefront glass (engine, 2026-11-27). 23 m wrap: seams never show on a pane
   const dirt = (Fn(() => fbm(mod(positionWorld.xy.add(positionWorld.zy), float(23)).mul(3)))());
-  mat.colorNode = vec3(0.55, 0.6, 0.58).mul(light.xyz.mul(lampPower).mul(0.4).add(light.w.mul(0.8)).add(0.05)).add(vec3(0.5, 0.48, 0.45).mul(fres.mul(0.5)));
-  mat.opacityNode = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)), 0, 0.8);
+  const glassCol = vec3(0.55, 0.6, 0.58).mul(light.xyz.mul(lampPower).mul(0.4).add(light.w.mul(0.8)).add(0.05)).add(vec3(0.5, 0.48, 0.45).mul(fres.mul(0.5)));
+  const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)), 0, 0.8);
+  // 28 projector beam (v3): a pale shaft through the haze, brightest near the port, soft at its edges, dust motes drifting,
+  // flickering with the film's 18 fps shutter. uv.x = 0 at the port .. 1 at the screen, uv.y = -1..1 across the face
+  const patG = attribute('pat', 'vec4'), uvG = attribute('uv', 'vec2');
+  const isBeam = floor(patG.x.add(0.5)).equal(28);
+  const motes = (Fn(() => fbm(vec2(uvG.x.mul(9).sub(time.mul(0.15)), uvG.y.mul(3).add(time.mul(0.05)))))());
+  const shutter = h21(vec2(floor(time.mul(18)), 5.5)).mul(0.14).add(0.86);
+  const beamOp = float(1).sub(abs(uvG.y)).pow(1.5).mul(float(1).sub(uvG.x.mul(0.65))).mul(motes.mul(0.6).add(0.4)).mul(0.11).mul(shutter);
+  // 29 floor glint (v4): the soft reflection of a pendant in a polished floor; uv in metres from its centre, radius in
+  // the variant slot; stronger at grazing angles, weaker where worn (wear in pat.z)
+  const isGlint = floor(patG.x.add(0.5)).equal(29);
+  const gR = max(patG.y, float(0.1)), gvy = clamp(normalize(cameraPosition.sub(positionWorld)).y, 0, 1);
+  // v4.1: a stretched reflection, long toward the camera and narrow across. The decal's local uv axes are mapped to world
+  // xz with screen derivatives (R = [dW/dx dW/dy][du/dx du/dy]^-1), so the streak follows the view in any building yaw
+  const wx = dFdx(positionWorld.xz), wy = dFdy(positionWorld.xz), ux = dFdx(uvG), uy = dFdy(uvG);
+  const det = ux.x.mul(uy.y).sub(uy.x.mul(ux.y));
+  const sd = select(abs(det).greaterThan(1e-9), det, float(1e-9));
+  // inverse of [ux uy]: (1/det) [[uy.y, -uy.x], [-ux.y, ux.x]]; R = [wx wy] * inv
+  const r00 = wx.x.mul(uy.y).sub(wy.x.mul(ux.y)).div(sd), r01 = wy.x.mul(ux.x).sub(wx.x.mul(uy.x)).div(sd);
+  const r10 = wx.y.mul(uy.y).sub(wy.y.mul(ux.y)).div(sd), r11 = wy.y.mul(ux.x).sub(wx.y.mul(uy.x)).div(sd);
+  const off = vec2(r00.mul(uvG.x).add(r01.mul(uvG.y)), r10.mul(uvG.x).add(r11.mul(uvG.y)));
+  const toCam = normalize(cameraPosition.xz.sub(positionWorld.xz));
+  const along = dot(off, toCam).sub(gR.mul(0.2)), across = dot(off, vec2(toCam.y.negate(), toCam.x));
+  const streak = exp(along.div(gR.mul(0.5)).pow(2).add(across.div(gR.mul(0.055)).pow(2)).mul(-1.0)).mul(0.8);
+  const glintOp = streak.mul(float(1).sub(gvy).pow(2).mul(0.6).add(0.08)).mul(float(1).sub(patG.z.mul(0.85))).mul(lampPower);
+  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), glassCol));
+  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, glassOp));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   void vec4; void min;
   return mat;

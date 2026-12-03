@@ -5,7 +5,7 @@
  * depth into the wall (+z = toward the wall), the object faces local -z.
  */
 import type { Kit } from './Kit';
-import { M, type Mat, tint } from './materials';
+import { M, type Mat, tint, Pat } from './materials';
 import { pbox, toWorld, type Frame } from './props';
 
 const fr = (f: Frame, x: number, z: number) => toWorld(f, x, z);
@@ -150,7 +150,8 @@ export function sconce(k: Kit, x: number, y: number, z: number, nx: number, nz: 
 }
 
 /** A globe pendant hung from the ceiling: stem, canopy, a three-band frosted globe, a light. */
-export function globePendant(k: Kit, x: number, z: number, ceil: number, drop: number, metal: Mat, power = 1.6) {
+export function globePendant(k: Kit, x: number, z: number, ceil: number, drop: number, metal: Mat, power = 1.6, floorY?: number) {
+  if (floorY !== undefined) { const R = 1.6; k.quad([x - R, floorY + 0.006, z - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.1 }, { glass: true, tess: 99, uv0: [-R, -R] }); }   // v4: its reflection in a polished floor
   k.cyl(x, ceil - 0.06, z, 0.1, 0.06, metal, 10);
   k.tube([x, ceil - 0.06, z], [x, ceil - drop, z], 0.012, metal, 5);
   const g = tint(M.glass, '#f4ecd8', { e: 0.9 }), y = ceil - drop;
@@ -159,5 +160,7 @@ export function globePendant(k: Kit, x: number, z: number, ceil: number, drop: n
   k.cyl(x, y - 0.34, z, 0.26, 0.18, g, 14, { r1: 0.2 });
   k.cyl(x, y - 0.46, z, 0.16, 0.12, g, 14, { r1: 0.26 });
   k.cyl(x, y - 0.5, z, 0.04, 0.04, metal, 8);
-  k.light(x, y - 0.35, z, [1.0, 0.9, 0.72], power, 'bulb');
+  // v3: most of a globe's useful light lands in a pool below it; a weaker omni part keeps the ceiling and walls alive
+  k.light(x, y - 0.35, z, [1.0, 0.9, 0.72], power * 0.25, 'bulb');
+  k.light(x, y - 0.45, z, [1.0, 0.88, 0.68], power * 1.5, 'shade');
 }
