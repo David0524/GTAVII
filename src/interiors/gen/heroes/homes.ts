@@ -38,6 +38,67 @@ interface HomeSpec {
   dress: (k: Kit, p: HomePlan, c: GenCtx) => void;
 }
 
+// ---------------------------------------------------------------- lived-in extras (art pass, oversight: "Franklin's aunt,
+// Floyd's place: dishes, laundry, a TV, magazines, framed photos, window light"). Shared by the flats; each takes the plan
+// and keeps to positions the flat's own story dressing leaves free.
+const cellIx = (k: Kit, n: string) => k.cells.findIndex((cc) => cc.name === n);
+function bathExtras(k: Kit, p: HomePlan, towel: Mat, curtain: Mat) {
+  const T = p.bath, y0 = p.y0; k.use(cellIx(k, 'home_bath'));
+  k.at(y0, () => {
+    G.highTankToilet(k, { x: T[0] + 0.32, z: T[1] + 0.45, yaw: -Math.PI / 2 });
+    k.box(T[0] + 0.5, 0.002, T[3] - 1.25, T[0] + 1.3, 0.012, T[3] - 0.82, tint(towel, '#c8a8a0'), { occlude: false });
+    k.cyl(T[2] - 0.28, 0, T[3] - 0.3, 0.16, 0.48, tint(M.wood, '#d8c8a8'), 10);
+  });
+  DM.medicineCabinet(k, { x: T[2] - 0.35, z: T[1] + 0.01, yaw: Math.PI }, y0 + 1.25);
+  DM.towelBar(k, T[0] + 0.95, y0 + 1.35, T[1] + 0.01, 0, 1, 0.5, towel);
+  DM.showerCurtain(k, T[0] + 0.05, T[0] + 1.65, T[3] - 0.82, y0 + 1.95, curtain);
+  for (let q = 0; q < 4; q++) k.cyl(T[0] + 0.25 + q * 0.12, y0 + 0.58, T[3] - 0.12, 0.025 + (q % 2) * 0.01, 0.12 + (q % 2) * 0.06, tint(M.glass, ['#e8c070', '#5a9a7a', '#e8e0d0', '#c86a8a'][q]), 8);
+  k.cyl(T[2] - 0.22, y0 + 0.85, T[1] + 0.14, 0.03, 0.1, tint(M.glass, '#c8d8d8'), 8);
+  k.cyl(T[0] + 0.12, y0 + 0.75, T[1] + 0.85, 0.055, 0.1, tint(M.paper, '#f4f0e6'), 10);
+}
+function kitchenExtras(k: Kit, p: HomePlan, cal: string, dishes: Mat) {
+  const K = p.kitchen, y0 = p.y0; k.use(cellIx(k, 'home_kitchen'));
+  DM.wallCalendar(k, K[0] + 0.02, y0 + 1.55, (K[1] + K[3]) / 2 - 0.3, 1, 0, cal);
+  P.wallClock(k, (K[0] + K[2]) / 2, y0 + 2.2, K[1] + 0.02, 0, 1);
+  P.tableRadio(k, K[0] + 0.5, y0 + 0.92, K[3] - 0.3, Math.PI);
+  // dishes drying and stacked by the sink, cereal and a coffee can on top of the fridge, the mail
+  for (let q = 0; q < 5; q++) k.cyl(K[0] + 1.2 + (q % 2) * 0.02, y0 + 0.92 + q * 0.018, K[3] - 0.35, 0.11, 0.016, dishes, 14);
+  for (let q = 0; q < 3; q++) k.cyl(K[0] + 1.45 + q * 0.09, y0 + 0.92, K[3] - 0.45, 0.035, 0.1, tint(M.glass, '#d8e0e0'), 8);
+  { const fx = K[2] - 0.38; k.box(fx - 0.12, y0 + 1.6, K[3] - 0.45, fx + 0.06, y0 + 1.88, K[3] - 0.38, tint(M.paper, '#e8c040'), { occlude: false }); k.cyl(fx + 0.17, y0 + 1.6, K[3] - 0.4, 0.06, 0.15, tint(M.paintRed, '#c83a2a'), 10); }
+  if (K[3] - K[1] > 3.2 && K[2] - K[0] > 2.4) { const tx = (K[0] + K[2]) / 2, tz = K[1] + (K[3] - K[1] - 0.62) / 2; k.cyl(tx, y0 + 0.76, tz, 0.13, 0.05, tint(M.enamelWhite, '#e8e0d0'), 12, { r1: 0.09 }); for (let q = 0; q < 5; q++) k.cyl(tx - 0.06 + (q % 3) * 0.06, y0 + 0.8 + Math.floor(q / 3) * 0.04, tz - 0.03 + (q % 2) * 0.06, 0.035, 0.05, tint(M.paintRed, ['#c83a2a', '#e8c040', '#d86a2a'][q % 3]), 8); for (let q = 0; q < 3; q++) k.box(tx + 0.18 + q * 0.01, y0 + 0.76 + q * 0.004, tz - 0.12 + q * 0.02, tx + 0.36 + q * 0.01, y0 + 0.763 + q * 0.004, tz + 0.02 + q * 0.02, tint(M.paper, '#f0ece0'), { occlude: false }); }
+  DM.railRound(k, K, y0 + 2.2, tint(M.enamelWhite, '#d8d0bc'));
+}
+function foyerExtras(k: Kit, p: HomePlan, wood: Mat, seat: Mat, runner: Mat) {
+  const F = p.foyer, y0 = p.y0; k.use(cellIx(k, 'home_foyer'));
+  k.at(y0, () => {
+    DM.hallTree(k, { x: F[2] - 0.02, z: F[3] - 0.85, yaw: Math.PI / 2 }, wood);
+    if (F[3] - F[1] > 2.4) DM.telephoneTable(k, { x: F[2] - 0.22, z: F[1] + 0.6, yaw: Math.PI / 2 }, wood, seat);
+    k.box(F[0] + 0.3, 0.002, F[1] + 0.3, F[2] - 0.6, 0.012, F[3] - 0.3, runner, { occlude: false });
+    for (let q = 0; q < 2; q++) k.bbox(F[2] - 0.75 + q * 0.14, 0.04, F[3] - 0.35, 0.05, 0.04, 0.13, 0, tint(M.vinylBrown, q ? '#2a1a10' : '#3a2a20'), 0.02, { occlude: false });   // shoes by the door
+  });
+  k.box(F[2] - 0.03, y0 + 1.4, (F[1] + F[3]) / 2 - 0.25, F[2] - 0.01, y0 + 1.85, (F[1] + F[3]) / 2 + 0.1, tint(M.woodDark, '#4a3424'), { occlude: false });
+  k.artSlot('photo', F[2] - 0.035, y0 + 1.62, (F[1] + F[3]) / 2 - 0.075, 0.28, 0.38, -1, 0);
+  DM.railRound(k, F, y0 + 2.2, tint(M.wood, '#b8a080'));
+}
+/** Bedroom: a panelled bed in place of the steel one, nightstands with lamps, a chair with clothes over it, the hamper,
+ *  curtains, a picture rail and a rosette. `free` says which corner the chair may take. */
+function bedroomExtras(k: Kit, p: HomePlan, o: { w: number; wood: Mat; spread: Mat; blanket: Mat; drape: Mat; clothes: Mat; chairZ?: number }) {
+  const B = p.bed, y0 = p.y0, bl = Math.min(2.0, B[3] - B[1] - 1.1), cx = (B[0] + B[2]) / 2; k.use(cellIx(k, 'home_bedroom'));
+  k.at(y0, () => {
+    DM.bed(k, { x: cx, z: B[1] + 0.25, yaw: 0 }, o.w, bl, o.wood, o.spread, { blanket: o.blanket });
+    for (const sx of [-1, 1]) { const nx = cx + sx * (o.w / 2 + 0.3); if (nx > B[0] + 0.28 && nx < B[2] - 0.28) { DM.nightstand(k, { x: nx, z: B[1] + 0.45, yaw: Math.PI }, o.wood); DM.tableLamp(k, nx, 0.6, B[1] + 0.45, tint(M.enamelWhite, '#e8d8c0'), undefined, 0.7); k.box(nx - 0.08, 0.6, B[1] + 0.5, nx + 0.06, 0.63, B[1] + 0.6, tint(M.paper, '#7a3a2a'), { occlude: false }); } }
+    const chz = o.chairZ ?? (B[1] + B[3]) / 2 + 0.2;
+    P.chair(k, { x: B[2] - 0.42, z: chz, yaw: Math.PI / 2 }, o.wood, tint(o.clothes, '#c8a87a'));
+    k.box(B[2] - 0.6, 0.5, chz - 0.2, B[2] - 0.25, 0.92, chz - 0.12, o.clothes, { occlude: false });                         // a cardigan over the back
+    k.box(B[2] - 0.62, 0.44, chz - 0.18, B[2] - 0.24, 0.5, chz + 0.18, tint(o.clothes, '#5a6a8a'), { occlude: false });      // folded slacks on the seat
+    k.cyl(B[0] + 0.28, 0, B[1] + 0.3, 0.17, 0.52, tint(M.wood, '#c8a870'), 12); k.box(B[0] + 0.16, 0.5, B[1] + 0.24, B[0] + 0.42, 0.6, B[1] + 0.36, tint(o.clothes, '#e8e0d0'), { occlude: false });   // hamper, a shirt spilling
+    for (const dx of [-0.07, 0.07]) k.bbox(cx - o.w / 2 - 0.25 + dx, 0.03, B[1] + 1.0, 0.04, 0.03, 0.11, 0, tint(M.fabricRust, '#7a4a3a'), 0.02, { occlude: false });   // slippers
+  });
+  if (p.win.bed) DM.curtains(k, p.win.bed[0], p.win.bed[1], B[1], 1, p.win.head + 0.12, y0 + 0.05, o.drape);
+  DM.railRound(k, B, y0 + 2.2, tint(M.wood, '#b8a080'));
+  rosetteAt(k, cx, y0 + p.H, (B[1] + B[3]) / 2, tint(M.plasterCream, '#e8e0d0'), 0.25);
+}
+
 export function genHomeTower(c: GenCtx, s: HomeSpec) {
   const { k, unit: u } = c;
   const L = towerLayout(u, c.b);
@@ -264,7 +325,7 @@ export function genDelphine(c: GenCtx) {
       k.box(Lr[0] + 0.6, y0 + 0.004, Lr[1] + 2.4, Lr[2] - 0.6, y0 + 0.012, Lr[3] - 1.1, WM.rug[1], { occlude: false });
       // bedroom: bed with a chenille spread, wardrobe (outfit change), dresser, a plant on the sill
       k.use(k.cells.findIndex((cc) => cc.name === 'home_bedroom'));
-      k.at(y0, () => { P.bed(k, { x: (Br[0] + Br[2]) / 2, z: Br[1] + 0.25, yaw: 0 }, 1.35, Math.min(1.95, Br[3] - Br[1] - 1.0), tint(M.fabricCamel, '#e0cfa8')); P.dresser(k, { x: Br[2] - 0.55, z: Br[3] - 0.3, yaw: Math.PI }, 0.9); });
+      k.at(y0, () => P.dresser(k, { x: Br[2] - 0.55, z: Br[3] - 0.3, yaw: Math.PI }, 0.9));
       k.at(y0, () => G.bb(k, { x: Br[0] + 0.35, z: Br[3] - 0.8, yaw: Math.PI / 2 }, -0.5, 0, -0.3, 0.5, 1.9, 0.3, tint(M.wood, '#6a4a30'), 0.02, { collide: 'cover' }));
       k.marker('wardrobe', Br[0] + 0.7, y0, Br[3] - 0.8, 'two good dresses, five practical ones');
       k.marker('bed', (Br[0] + Br[2]) / 2, y0 + 0.55, Br[1] + 1.0, "Delphine's bed (save / sleep)");
@@ -273,6 +334,27 @@ export function genDelphine(c: GenCtx) {
       const bt = p.bath; k.use(k.cells.findIndex((cc) => cc.name === 'home_bath'));
       k.tube([bt[0] + 0.1, y0 + 1.9, bt[3] - 0.45], [bt[2] - 0.1, y0 + 1.9, bt[3] - 0.45], 0.003, M.paper, 4);
       k.marker('prop', (bt[0] + bt[2]) / 2, y0 + 1.85, bt[3] - 0.45, 'string over the bath (act 2: prints drying)');
+      // ------------------------------------------------ art pass (lived-in): bedroom, bath, kitchen, foyer, then the living room
+      bedroomExtras(k, p, { w: 1.35, wood: tint(M.wood, '#8a5a36'), spread: tint(M.fabricCamel, '#e0cfa8'), blanket: tint(M.fabricRust, '#3a6a5a'), drape: tint(M.fabricRust, '#c8a050'), clothes: tint(M.fabricCamel, '#b05a4a') });
+      bathExtras(k, p, tint(M.fabricCamel, '#e8c890'), tint(M.paper, '#d8e0e8'));
+      kitchenExtras(k, p, '#3a7a9a', tint(M.enamelWhite, '#e8e4d8'));
+      foyerExtras(k, p, tint(M.wood, '#8a5a36'), tint(M.vinylGreen, '#5a7a5a'), tint(M.carpetRed, '#5a3a3a'));
+      k.use(cellIx(k, 'home_living'));
+      { const zm = (Lr[1] + Lr[3]) / 2, sl = Math.min(1.8, Lr[3] - Lr[1] - 1.6);
+        k.at(y0, () => {
+          P.consoleTV(k, { x: Lr[2] - 0.45, z: zm + 0.3, yaw: Math.PI / 2 }, false);
+          if (p.dining) DM.coffeeTable(k, { x: Lr[0] + 1.35, z: zm + 0.3, yaw: -Math.PI / 2 }, 0.9, 0.45, tint(M.wood, '#7a4c2c'));
+          DM.floorLamp(k, Lr[0] + 0.3, zm + 0.3 + sl / 2 + 0.3);
+          for (let q = 0; q < 4; q++) k.box(Lr[0] + 0.3, 0.44 + q * 0.05, zm - 0.45 + (q % 2) * 0.02, Lr[0] + 0.62, 0.48 + q * 0.05, zm - 0.12 + (q % 2) * 0.02, tint(M.fabricCamel, ['#e8e0d0', '#8ab0c8', '#e8c8a0', '#f0f0ea'][q]), { occlude: false });   // folded laundry on the sofa
+          k.cyl(Lr[0] + 1.05, 0, zm - 0.9, 0.24, 0.3, tint(M.wood, '#c8a870'), 14, { top: false }); k.box(Lr[0] + 0.88, 0.22, zm - 1.05, Lr[0] + 1.22, 0.34, zm - 0.75, tint(M.fabricCamel, '#d8c8e0'), { occlude: false });   // the basket still to fold
+          for (let q = 0; q < 4; q++) k.box(Lr[2] - 1.3 + q * 0.03, 0.012 + q * 0.012, zm + 0.1 + q * 0.04, Lr[2] - 1.05 + q * 0.03, 0.022 + q * 0.012, zm + 0.42 + q * 0.04, tint(M.paper, ['#c83a2a', '#e8d870', '#3a3a3a', '#2a6ac8'][q]), { occlude: false });   // magazines by the TV
+        });
+        k.box(Lr[2] - 0.65, y0 + 0.81, zm + 0.0, Lr[2] - 0.25, y0 + 0.812, zm + 0.6, tint(M.paper, '#f4f0e6'), { occlude: false });   // a doily on the set
+        DR.wallFrames(k, { x: Lr[2] - 0.02, z: zm + 0.3, yaw: Math.PI / 2 }, 1.2, y0 + 1.7, 3);
+        if (p.win.living) DM.curtains(k, p.win.living[0], p.win.living[1], Lr[1], 1, p.win.head + 0.12, y0 + 0.05, tint(M.fabricRust, '#c8a050'));
+        DM.railRound(k, Lr, y0 + 2.2, tint(M.wood, '#b8a080'));
+        rosetteAt(k, (Lr[0] + Lr[2]) / 2, y0 + p.H, (Lr[1] + Lr[3]) / 2, tint(M.plasterCream, '#e8e0d0'), 0.28);
+      }
     },
   });
 }
@@ -308,7 +390,6 @@ export function genVarelas(c: GenCtx) {
       // bedroom: the desk with the bills drawer and the velvet case, the bed, wardrobe
       k.use(k.cells.findIndex((cc) => cc.name === 'home_bedroom'));
       k.at(y0, () => {
-        P.bed(k, { x: (Br[0] + Br[2]) / 2, z: Br[1] + 0.25, yaw: 0 }, 1.5, Math.min(2.0, Br[3] - Br[1] - 1.1), tint(M.fabricRust, '#5a2a2a'));
         P.desk(k, { x: Br[2] - 0.8, z: Br[3] - 0.5, yaw: Math.PI }, 1.2, 0.6, M.woodDark);
         G.bb(k, { x: Br[0] + 0.35, z: Br[3] - 0.9, yaw: Math.PI / 2 }, -0.6, 0, -0.3, 0.6, 2.0, 0.3, M.woodDark, 0.02, { collide: 'cover' });
       });
@@ -318,6 +399,58 @@ export function genVarelas(c: GenCtx) {
       k.marker('wardrobe', Br[0] + 0.7, y0, Br[3] - 0.9, 'wardrobe');
       k.marker('bed', (Br[0] + Br[2]) / 2, y0 + 0.55, Br[1] + 1.0, "Nick's bed (save / sleep)");
       // the balcony door in the living-room window bay, dead geraniums in a box outside it
+      // ------------------------------------------------ art pass (lived-in, kept): the icon corner, bedroom, bath, kitchen, foyer, living
+      bedroomExtras(k, p, { w: 1.5, wood: tint(M.woodDark, '#5a3a24'), spread: tint(M.fabricRust, '#5a2a2a'), blanket: tint(M.fabricCamel, '#c8b890'), drape: tint(M.fabricRust, '#6a2a2a'), clothes: tint(M.fabricCamel, '#3a3a4a') });
+      { const iz = Br[1] + 1.25, iy = y0 + 1.75;   // Eleni's icon corner: a small shelf, the icon, a red-glass oil lamp (kandili) burning
+        k.box(Br[0] + 0.02, iy - 0.32, iz - 0.2, Br[0] + 0.18, iy - 0.3, iz + 0.2, tint(M.woodDark, '#4a2a1a'), { occlude: false });
+        k.artSlot('photo', Br[0] + 0.03, iy, iz, 0.22, 0.3, 1, 0);
+        k.cyl(Br[0] + 0.1, iy - 0.3, iz, 0.03, 0.07, tint(M.glass, '#c81a1a', { e: 0.8 }), 8); k.light(Br[0] + 0.2, iy - 0.2, iz, [1.0, 0.35, 0.2], 0.3, 'bulb', 0.6); }
+      // the bedroom's dresser under the icon (brush, cologne, the jewellery box), a rug, Nick's suit on a valet stand
+      k.at(y0, () => {
+        P.dresser(k, { x: Br[0] + 0.25, z: Br[1] + 2.0, yaw: -Math.PI / 2 }, 1.0);
+        CV.rug(k, (Br[0] + Br[2]) / 2 - 1.3, Br[1] + 2.4, (Br[0] + Br[2]) / 2 + 1.0, Br[1] + 3.6, 0, tint(M.carpetRed, '#7a4a3a'), tint(M.carpetRed, '#3a2a2a'));
+        const vx = Br[2] - 0.3, vz = Br[3] - 1.3; k.cyl(vx, 0, vz, 0.18, 0.03, tint(M.woodDark, '#4a2a1a'), 10); k.cyl(vx, 0.03, vz, 0.02, 1.0, tint(M.woodDark, '#4a2a1a'), 6); k.tube([vx - 0.22, 1.05, vz], [vx + 0.22, 1.05, vz], 0.02, tint(M.woodDark, '#4a2a1a'), 5);
+        G.bb(k, { x: vx, z: vz, yaw: Math.PI / 2 }, -0.24, 0.45, -0.08, 0.24, 1.05, 0.08, tint(M.fabricCamel, '#3a3a44'), 0.04);
+      });
+      for (let q = 0; q < 3; q++) k.cyl(Br[0] + 0.2, y0 + 0.95, Br[1] + 1.75 + q * 0.07, 0.022, 0.1 + q * 0.03, tint(M.glass, ['#c8a050', '#8a5a2a', '#d8e0e0'][q]), 8);
+      k.bbox(Br[0] + 0.22, y0 + 1.0, Br[1] + 2.25, 0.07, 0.05, 0.12, 0, tint(M.woodDark, '#5a2a2a'), 0.01, { occlude: false });
+      k.box(Br[0] + 0.15, y0 + 0.95, Br[1] + 2.4, Br[0] + 0.3, y0 + 0.98, Br[1] + 2.46, tint(M.woodDark, '#3a2a1a'), { occlude: false });
+      // the gallery foyer: a console table with a mirror, a bench, two paintings, an urn of umbrellas and walking sticks
+      { const F = p.foyer; k.use(cellIx(k, 'home_foyer'));
+        k.at(y0, () => {
+          const cz = F[1] + 2.4; G.bb(k, { x: F[2] - 0.25, z: cz, yaw: Math.PI / 2 }, -0.6, 0.72, -0.2, 0.6, 0.78, 0.2, tint(M.woodDark, '#4a2a1a'), 0.01, { collide: 'cover' });
+          for (const dz of [-0.55, 0.55]) k.cyl(F[2] - 0.25, 0, cz + dz, 0.03, 0.72, tint(M.woodDark, '#4a2a1a'), 8, { r1: 0.02 });
+          k.cyl(F[2] - 0.25, 0.78, cz + 0.3, 0.08, 0.3, tint(M.glass, '#2a4a6a'), 10, { r1: 0.05 }); k.box(F[2] - 0.35, 0.78, cz - 0.4, F[2] - 0.15, 0.8, cz - 0.1, tint(M.chrome, '#b08a4a'), { occlude: false });
+          P.bench(k, { x: F[0] + 0.35, z: (F[1] + F[3]) / 2, yaw: -Math.PI / 2 }, 1.4, tint(M.woodDark, '#4a2a1a'));
+          k.cyl(F[0] + 0.35, 0, F[3] - 0.4, 0.14, 0.55, tint(M.enamelWhite, '#c8b898'), 12); for (let q = 0; q < 3; q++) k.tube([F[0] + 0.33 + q * 0.03, 0.2, F[3] - 0.4], [F[0] + 0.3 + q * 0.05, 0.95, F[3] - 0.42 + q * 0.02], 0.012, q ? M.black : tint(M.woodDark, '#6a4a2a'), 4);
+          CV.rug(k, F[0] + 0.8, F[1] + 0.6, F[2] - 0.7, F[3] - 0.6, 0.012, tint(M.carpetRed, '#7a2a2a'), tint(M.carpetRed, '#2a2a3a'));
+        });
+        P.mirror(k, { x: F[2] - 0.02, z: F[1] + 2.4, yaw: Math.PI / 2 }, 0.8, 1.0, y0 + 1.1);
+        for (const [pz, w] of [[F[1] + 1.0, 0.7], [(F[1] + F[3]) / 2 + 1.8, 0.9]] as [number, number][]) if (pz < F[3] - 0.6) { k.box(F[0] + 0.01, y0 + 1.25, pz - w / 2 - 0.05, F[0] + 0.05, y0 + 1.95, pz + w / 2 + 0.05, tint(M.chrome, '#a08850'), { occlude: false }); k.artSlot('photo', F[0] + 0.055, y0 + 1.6, pz, w, 0.6, 1, 0); }
+      }
+      bathExtras(k, p, tint(M.fabricCamel, '#f0f0ea'), tint(M.paper, '#e8e8e0'));
+      kitchenExtras(k, p, '#2a5a9a', tint(M.enamelWhite, '#f0f0ea'));
+      foyerExtras(k, p, tint(M.woodDark, '#5a3a24'), tint(M.vinylBrown, '#4a2a1a'), tint(M.carpetRed, '#6a2a2a'));
+      k.use(cellIx(k, 'home_living'));
+      k.at(y0, () => {
+        P.consoleTV(k, { x: Lr[0] + 0.45, z: Lr[1] + 2.9, yaw: -Math.PI / 2 }, false);
+        DM.floorLamp(k, Lr[2] - 0.35, Lr[1] + 0.55);
+        CV.pottedPalm(k, Lr[2] - 0.4, Lr[3] - 0.4, tint(M.enamelWhite, '#c8b898'), 1.5);
+        // a drinks cart: metaxa, ouzo, glasses on a brass tray
+        { const dx = Lr[0] + 0.45, dz = Lr[3] - 0.45; for (const [lx, lz] of [[-0.25, -0.16], [0.25, -0.16], [-0.25, 0.16], [0.25, 0.16]]) k.cyl(dx + lx, 0, dz + lz, 0.012, 0.7, tint(M.chrome, '#b08a4a'), 5);
+          for (const y of [0.25, 0.7]) k.box(dx - 0.28, y, dz - 0.19, dx + 0.28, y + 0.02, dz + 0.19, tint(M.glass, '#c8c4b8'), { occlude: false });
+          for (let q = 0; q < 4; q++) k.cyl(dx - 0.18 + q * 0.12, 0.72, dz - 0.05, 0.035, 0.24 + (q % 2) * 0.06, tint(M.glass, ['#8a5a2a', '#e8e8e0', '#3a5a3a', '#c8a050'][q]), 8);
+          for (let q = 0; q < 3; q++) k.cyl(dx - 0.12 + q * 0.12, 0.72, dz + 0.1, 0.025, 0.07, M.glass, 8); }
+      });
+      // on the piano: a lace runner, three framed photos, a vase; the Greek paper and worry beads on the tables
+      { const px = Lr[0] + 1.3, pz = Lr[1] + 1.4;
+        k.box(px - 0.5, y0 + 0.921, pz - 0.15, px + 0.5, y0 + 0.924, pz + 0.15, tint(M.paper, '#f4f0e6'), { occlude: false });
+        for (let q = 0; q < 3; q++) k.box(px - 0.35 + q * 0.3, y0 + 0.924, pz - 0.05 + (q % 2) * 0.08, px - 0.22 + q * 0.3, y0 + 1.1, pz - 0.03 + (q % 2) * 0.08, tint(M.chrome, '#b08a4a'), { occlude: false });
+        k.cyl(px + 0.45, y0 + 0.924, pz + 0.2, 0.06, 0.24, tint(M.glass, '#3a6a8a'), 10, { r1: 0.04 });
+        const tx = (Lr[0] + Lr[2]) / 2; for (let q = 0; q < 2; q++) k.box(tx - 0.3 + q * 0.04, y0 + 0.451 + q * 0.006, Lr[3] - 1.75 + q * 0.03, tx + 0.05 + q * 0.04, y0 + 0.455 + q * 0.006, Lr[3] - 1.45 + q * 0.03, tint(M.newsprint, '#d8d0b8'), { occlude: false });
+        for (let q = 0; q < 12; q++) { const a = (q / 12) * Math.PI * 2; k.cyl(Lr[2] - 0.6 + Math.cos(a) * 0.05, y0 + 0.61, Lr[1] + 2.1 + Math.sin(a) * 0.08, 0.009, 0.01, tint(M.glass, '#c8a050'), 4); } }
+      if (p.win.living) for (const bw of (p.win.living ? [p.win.living] : [])) DM.curtains(k, bw[0], bw[1], Lr[1], 1, p.win.head + 0.12, y0 + 0.05, tint(M.fabricRust, '#7a2a2a'));
+      DM.railRound(k, Lr, y0 + 2.2, tint(M.woodDark, '#5a3a24'));
       if (p.win.living) { const [w0, w1] = p.win.living; k.use(k.cells.findIndex((cc) => cc.name === 'home_living')); k.box(w0 + 0.1, y0, Lr[1] - 0.6, w1 - 0.1, y0 + 0.3, Lr[1] - 0.35, tint(M.wood, '#5a3a24'), { occlude: false }); for (let q = 0; q < 5; q++) k.tube([w0 + 0.2 + q * (w1 - w0 - 0.4) / 4, y0 + 0.3, Lr[1] - 0.48], [w0 + 0.25 + q * (w1 - w0 - 0.4) / 4, y0 + 0.55, Lr[1] - 0.5], 0.01, WM.deadLeaf, 4); k.marker('prop', (w0 + w1) / 2, y0 + 0.3, Lr[1] - 0.5, 'balcony with dead geraniums'); }
     },
   });

@@ -50,9 +50,11 @@ export const SOURCES = [
   { cls: 'i6_worn', id: 466715, file: '466715_9835095-hq.mp3', user: 'dudebrobrodude', title: 'Inline Six.wav', from: 0.5, to: 2.7, f0: 71.2, rpm: 1423, cyl: 6, strokes: 4, note: 'straight-piped inline six just after start-up (the hybrid adds a muffler)' },
 ] as const;
 
+const MAIN = /engine-grains\.ts$/.test(process.argv[1] ?? '');
+
 export const rpmOf = (f: number, cyl: number, strokes: number) => f * 60 * strokes / (2 * cyl);
 
-if (process.argv[2] === '--build') {
+if (MAIN && process.argv[2] === '--build') {
   const dir = process.argv[3], OUT = 'public/audio/engines', BUILD_SR = 48000; mkdirSync(OUT, { recursive: true });
   const index: Record<string, unknown> = {};
   for (const s of SOURCES) {
@@ -79,7 +81,7 @@ if (process.argv[2] === '--build') {
   writeFileSync(`${OUT}/engines.json`, JSON.stringify(index, null, 2) + '\n');
 }
 
-if (process.argv[2] === '--inspect') {
+if (MAIN && process.argv[2] === '--inspect') {
   const [file, cyl, strokes, lo, hi] = process.argv.slice(3); const C = +cyl, S = +strokes, rLo = +(lo ?? 500), rHi = +(hi ?? 5000);
   const x = decode(file); const fr = (r: number) => r / 60 * (S === 4 ? C / 2 : C);
   const tr = track(x, SR, fr(rLo), fr(rHi));
@@ -90,7 +92,7 @@ if (process.argv[2] === '--inspect') {
 /** --spectrum <file> <from s> <to s> [maxHz]: peaks of a high-resolution spectrum and the best crank rates by harmonic sum
  *  over half-orders (how each source's rpm in SOURCES was read: the firing order is the strongest low peak and the
  *  half-orders around it fix the crank rate). */
-if (process.argv[2] === '--spectrum') {
+if (MAIN && process.argv[2] === '--spectrum') {
   const fft = (re: Float64Array, im: Float64Array) => {
     const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
     for (let len = 2; len <= n; len <<= 1) { const a = -2 * Math.PI / len; for (let i = 0; i < n; i += len) for (let k = 0; k < len / 2; k++) { const c = Math.cos(a * k), s = Math.sin(a * k), xr = re[i + k + len / 2] * c - im[i + k + len / 2] * s, xi = re[i + k + len / 2] * s + im[i + k + len / 2] * c; re[i + k + len / 2] = re[i + k] - xr; im[i + k + len / 2] = im[i + k] - xi; re[i + k] += xr; im[i + k] += xi; } }

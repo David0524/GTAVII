@@ -7,7 +7,7 @@
  */
 import type { Env } from '../env';
 import type { Voice, SourceGraph } from '../core/voices';
-import { acUnitSource, humSource, windSource, gratingSource, workletSource, type GratingHandle } from '../synth/live';
+import { bufferSource, acUnitSource, humSource, windSource, gratingSource, workletSource, type GratingHandle } from '../synth/live';
 import type { RadioSystem } from '../radio/radio';
 import { Rng } from '../worklets/dsp';
 import { recipeFor, type Recipe, type Layer } from './roomRecipes';
@@ -25,6 +25,11 @@ function mix(ctx: BaseAudioContext, parts: SourceGraph[]): SourceGraph {
   return { output: out, start: (w, o) => parts.forEach((p) => p.start(w, o)), stop: (w) => parts.forEach((p) => p.stop(w)), dispose: () => { parts.forEach((p) => p.dispose()); out.disconnect(); }, setPitch: () => {} };
 }
 
+/** Interiors without the recorded room air (open to the sky, or full of trains). */
+const NO_AIR = new Set(['rooftop', 'subway']);
+/** Recorded room air under the recipe (measured: tools/audio/realism-check.ts). */
+const ROOM_AIR = 0.14;
+
 /** Kinds with hand-built graphs below (cinema film, subway trains, rooftop wind, the original bar/diner...). */
 const LEGACY = new Set(['cinema', 'subway', 'rooftop', 'stairwell']);
 
@@ -37,12 +42,24 @@ export class RoomTone {
   /** Interior kind (and the hero id, when the engine passes it: see ENGINE_REQUESTS 16) and the doorway blend. */
   set(kind: string | null, blend: number, id: string | null = null) {
     if (kind !== this.kind || id !== this.id) {
-      this.voice?.stop(0.4); this.voice = null; this.grating = null; this.kind = kind; this.id = id;
+      this.voice?.stop(0.4); this.voice = null; this.grating = null; this.kind = kind; this.id = id; this.air?.stop(0.4); this.air = null;
       this.recipe = LEGACY.has(kind ?? '') && !(id && recipeFor(null, id)) ? null : recipeFor(kind, id);
       this.evT = (this.recipe?.events ?? []).map((e) => this.rng.range(0.3, 1) * e[1]);
       if (kind) this.voice = this.start(kind);
     }
-    this.voice?.setGain(Math.max(0, Math.min(1, blend)));
+    this.blend = Math.max(0, Math.min(1, blend)); this.voice?.setGain(this.blend); this.air?.setGain(this.blend * ROOM_AIR);
+  }
+  private blend = 0;
+  /**
+   * The room's air: a CC0 recording of a city apartment's room tone (traffic through the walls, the building's own
+   * low hum) under the synthesized recipe, in every interior but the open or train-filled ones. Starts once resident;
+   * without it the recipe plays alone, as before. Level: ROOM_AIR (realism-check: ~10 dB under the recipe).
+   */
+  private air: Voice | null = null;
+  private airUpdate() {
+    if (this.air || !this.kind || NO_AIR.has(this.kind) || !this.env.recordings) { if (this.air && !this.env.recordings) { this.air.stop(0.3); this.air = null; } return; }
+    const buf = this.env.bank.get('rec.room', 0); if (!buf) return;
+    this.air = this.env.vm.play({ name: `room.air`, bus: 'ambience', category: 'bed', priority: 5, loop: true, gain: this.blend * ROOM_AIR, room: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
   }
 
   private start(kind: string): Voice | null {
@@ -81,6 +98,7 @@ export class RoomTone {
   get reverbKind() { return this.recipe?.reverb ?? this.kind; }
 
   update(dt: number) {
+    this.airUpdate();
     if (!this.kind || !this.voice) return;
     // The room's signature one-shots, a few metres off in the room, scaled by the doorway blend.
     const ev = this.recipe?.events; if (ev && this.env.live) ev.forEach((e, i) => {
@@ -95,5 +113,5 @@ export class RoomTone {
       const l = this.env.vm.listener.position; this.env.oneShot(this.rng.next() < 0.03 ? 'ui.select' : 'ui.move', { category: 'emitter', bus: 'ambience', gain: 0.25 * this.voice.gain, at: [l[0] + 3, l[1] - 0.8, l[2] + 2], rate: this.rng.range(0.85, 1.1) });
     }
   }
-  dispose() { this.voice?.stop(0.05); this.voice = null; }
+  dispose() { this.voice?.stop(0.05); this.voice = null; this.air?.stop(0.05); this.air = null; }
 }

@@ -34,7 +34,7 @@ function b64(buf: ArrayBuffer): string {
   return btoa(s);
 }
 
-export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** Log district weights every ~0.25 s. */ mixLog?: boolean;
+export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** CC0 field-recording layer (default on; false = synthesis only, the A/B). */ recordings?: boolean; /** The player holds an open umbrella. */ umbrella?: boolean; /** Log district weights every ~0.25 s. */ mixLog?: boolean;
     /** Weather override: rain intensity keys [t, rain 0..1] (wet follows); one rain surface alone. */ rain?: [number, number][]; rainSolo?: string;
     /** Game minutes per real second (time-lapse; default 1/60, real time). */ clockRate?: number; /** Start the clock here (minutes after midnight) / on this date instead of the scenario's. */ clockAt?: number; date?: string;
     /** A scripted attached vehicle 6 m from the listener: engine profile and [t, rpm, load] keyframes (linear), skids [t, surface]. */
@@ -51,6 +51,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   await sys.load({ streets });
   // Deterministic tests: make every sound group resident up front.
   await Promise.all(Object.keys(GROUPS).map((g) => sys.debug.bank.loadGroup(g)));
+  sys.recordings = o.recordings ?? true; if (o.umbrella) sys.setUmbrella(true);
   if (o.profile) sys.setLoudnessProfile(o.profile);
   if (o.only) { const keep = new RegExp(o.only); sys.debug.vm.mute = { test: (n: string) => !keep.test(n) } as RegExp; }
   if (o.solo) for (const b of ['radio', 'dialogue', 'sfx', 'ambience', 'ui'] as const) if (b !== o.solo) sys.setBusVolume(b, 0);
@@ -180,7 +181,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
     id, title: sc.title, quality, profile: o.profile ?? 'mobile', sr, seconds, renderMs, pcm: b64(inter.buffer),
     checks: { nan, subnormals: sub, samplePeak: peak, maxRealVoices: maxReal, voiceCap: preset.voices, maxTotalVoices: maxTotal, connectedBeforeUnload: connectedBefore, leakedNodes: leaked.length, leakedTypes: leaked.slice(0, 20), nodesCreated: created.n, limiter: stats.mixer },
     timing: { frames: timing.length, p50: pct(0.5), p95: pct(0.95), p99: pct(0.99), max: timing[timing.length - 1], mean: timing.reduce((a, b) => a + b, 0) / Math.max(1, timing.length) },
-    stats: { ...stats, voices: stats.voices, voiceLog }, inside: { gain: sys.debug.vm.insideGain, lp: sys.debug.vm.insideLp }, thunder: sys.debug.ambience?.lastThunder ?? null, hydrantsOpen: sys.debug.ambience?.hydrantsOpenNow() ?? 0, canyon: { ...sys.debug.env.canyon.state }, shots, mixLog, spikes, crack: sys.debug.gunfire?.lastCrack ?? null, dispatchLog, lineLog,
+    stats: { ...stats, voices: stats.voices, voiceLog }, inside: { gain: sys.debug.vm.insideGain, lp: sys.debug.vm.insideLp }, thunder: sys.debug.ambience?.lastThunder ?? null, hydrantsOpen: sys.debug.ambience?.hydrantsOpenNow() ?? 0, realism: sys.debug.ambience?.blend.stats ?? null, canyon: { ...sys.debug.env.canyon.state }, shots, mixLog, spikes, crack: sys.debug.gunfire?.lastCrack ?? null, dispatchLog, lineLog,
   };
 }
 

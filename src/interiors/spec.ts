@@ -61,7 +61,7 @@ export interface DoorOut {
 export interface SlotOut { id: string; role: string; x: number; y: number; z: number; yaw: number; hours?: [string, string] }
 /** Gameplay/economy/time hooks. register/safe = robbery; burglary = apartment/office loot; stash = hidden storage;
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */
-export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop' | 'collectible';
+export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop' | 'collectible' | 'camera';
 /** A ground cut-out over a below-grade opening: the street/sidewalk mesh and collider are removed inside poly. kind
  *  subway_stair: the engine adds the kiosk railings and globe lamps around it, leaving `open` (the walk-in end) clear. */
 export interface BelowOut { kind: 'subway_stair' | 'cellar'; poly: [number, number][]; open?: [number, number, number, number]; y: number }
@@ -70,6 +70,8 @@ export interface MarkerOut {
   /** payphones: stand-facing heading (slots convention), the handset (ring sound source), and when gameplay may ring it
    *  ([from, to] local time; the 'payphone rings as the lead walks past' activity and scripted calls). Absent = never rings. */
   yaw?: number; src?: [number, number, number]; ring?: [string, string];
+  /** camera marks (cutscenes): pitch in degrees, negative looks down; yaw as above */
+  pitch?: number;
 }
 /**
  * Stealth markup for gameplay's stealth verbs (local frame; Interiors.stealth() returns world space).

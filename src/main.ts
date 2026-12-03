@@ -604,7 +604,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, get cutHold() { return cutHold; }, get fly() { return fly; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -748,7 +748,7 @@ async function main() {
     cutsceneInterior: async (id) => { cineInterior = !!id; if (id && interiors) await interiors.ensure(id); },
     cameraRay: (o, d, max) => physics.world.castRay(new RAPIER.Ray({ x: o[0], y: o[1], z: o[2] }, { x: d[0], y: d[1], z: d[2] }), max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(G.PLAYER, G.WORLD))?.timeOfImpact ?? null,
     // cutscenes play the real cast through UI's adapter once the characters factory is up (capsule stand-ins before)
-    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: (x, z) => heightAt(x, z) + SIDEWALK_H })) : undefined; },
+    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: surfaceAt })) : undefined; },
     project: (x, y, z) => {
       const v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1) return null;
       const r = view.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
@@ -811,6 +811,8 @@ async function main() {
   Object.assign(host, {
     /** UI's world-anchored prompt (label, alt verb, worldPos), on every device */
     interactable: () => (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null,
+    /** UI 5571aab5: has a side mission been finished (the screening plays its full version when the lost husband is) */
+    sideComplete: (missionId: string) => narrativeState.missions[missionId] === 'done',
     /** guns on the ground and by bodies (GroundItems draws them), for the prompt's anchor */
     pickups: () => groundItems?.pickups() ?? [],
     cutsceneProps(list: CineProp[]) {

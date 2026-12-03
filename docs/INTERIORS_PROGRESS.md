@@ -788,3 +788,139 @@ Boards: `docs/interiors/corwin_sro_v1v2.jpg` and `pennington_er_v2v3.jpg`.
   - Corridor: the station is dressed (chart rack, phone, typewriter, stools) and there is a parked gurney, a handrail and notices.
   - Both ceilings have a suspended T-bar grid.
 - **Still short:** the ER bays (4.4) and the Corwin corridors (1.5, counted as circulation) are under the public target of 6.
+
+## v3 light and materials (3 Dec)
+
+Oversight's v3 notes. Boards: `docs/interiors/bank_branch_v2v3.jpg`, `velvet_moon_v2v3.jpg`, `pennington_er_v3v4.jpg`, `corwin_sro_v2v3.jpg`.
+
+**Bake, all interiors**
+- Contact shadows: every prop's box darkens the surfaces under and around it, crisp at the base and softer the higher it stands. Kit.contacts feeds the bake through a 0.5 m bucket grid.
+- The one-bounce fill now carries the vertex AO and the contact term.
+- The absolute floor drops from 0.20 to 0.13, so fixtures pool light instead of sitting on a flat fill.
+- Floors tessellate at about 0.25 m on High so the shadows resolve.
+
+**Materials**
+- Terrazzo chips are about 4× finer (tile 1.0 → 0.28 m).
+- Terrazzo and marble floors get a polished grazing-angle sheen, cut by the wear amount and by scuffs.
+- Ceiling water stains and peeling plaster are soft tide marks and darker patches, not hard cut-outs.
+
+**Bank**
+- Globe pendants put most of their light in a pool below, with a weak omni part.
+- A worn, dull traffic path runs from the doors to the teller line.
+- The flag stand in Whitlock's office (the stray red sheet) is gone.
+
+**Velvet Moon**
+- The screen runs a projected film (Pat.Film): our own procedural night footage in three shots (skyline, a hat-and-coat silhouette in a doorway, headlights on a wet street), with 18 fps gate weave, grain, scratches, flicker and vignette.
+- The screen casts a cool, flickering light onto the front rows, far rows, side walls and ceiling.
+- A projector beam (Pat.Beam, `Kit.beam`) runs from the booth port to the screen through house haze. It is brightest at the port, has soft edges and drifting motes, and flickers with the shutter.
+- Seats: brighter house half-lights, amber aisle step lights at the seat ends, and a darker aisle runner.
+- Lobby: lightbox poster cases, a fluorescent over the concession, and sconces down both walls and flanking the house doors.
+
+**ER and the Corwin:** they pick up the same contact shadows, AO and pooled light from the bake.
+
+## v4: edge detail, floor gloss, shadows (3 Dec)
+
+Boards: `docs/interiors/bank_branch_v3v4.jpg`, `velvet_moon_v3v4.jpg`, `pennington_er_v4v5.jpg`, `corwin_sro_v3v4.jpg`.
+
+**All hero rooms**
+- `Kit.rich` is on for every hero unit. Each room() wall now gets a chair rail broken at openings, a stepped cornice, outlet plates along the floor runs, a vent grille on long walls, and a riser pipe in worn rooms. These sit on top of the existing baseboards, casings and switch plates.
+- The ER corridor and the Corwin corridors were plain `k.wall` planes. They now call `trimEdge` explicitly.
+- Fix: trimEdge compared opening heights as if relative to the floor, but callers pass absolute heights. On upper floors, baseboards ran across doorways. It now compares against the wall's own floor.
+- Shadows: solid props (≥25 cm in plan, ≥10 cm tall) now also join the bake's occupancy grid, so the lamps cast real shadows from desks, counters, gurneys and seat rows. The contact shadows stay as well.
+
+**Bank floor**
+- Terrazzo tile is 0.5 m (between v2 and v3), and the chip contrast is boosted ×1.55.
+- Each pendant has a floor glint decal (Pat.Glint): its soft reflection, stronger at grazing angles and weaker where worn.
+- The worn path is the same stone with the sheen removed.
+- The pendants put more light into the pool below them (shade ×1.5, omni ×0.25).
+- I asked the engine for SSR on High. The glints remain as the Low-tier stand-in.
+
+**Velvet Moon**
+- Film: soft building silhouettes, rounded windows with halation, a glowing horizon, and lighter grain.
+- Seat backs: a thin cool rim line from the screen, stronger near the screen.
+- Lobby: lighter wallpaper and higher fixture output. The concession now has a lit menu board, a red REFRESHMENTS fascia, a counter strip light and lit poster frames.
+- The old "lobby_back" frame was the gallery's `view=back`, which in this building lands in the auditorium. It is relabelled `house_from_screen`, and a real lobby reverse shot (`lobby_rev`) is added.
+- Art slots (one-sheets, menus) only render in the engine, not in the interiors gallery, so the lightboxes show their glow without the poster.
+- Fallen-plaster debris is now flat chunks instead of 18 cm slabs.
+
+**Triangles, High / Low**
+
+| Interior | High | Low |
+|---|---|---|
+| Velvet Moon | 138.6k | 49.4k |
+| Bank | 97.7k | 43.0k |
+| Corwin | 74.1k | 41.6k |
+| Precinct | 73.9k | 37.6k |
+| Carmen | 50.4k | 25.7k |
+| ER | 36.3k | 20.8k |
+
+All six are within the 60k Low budget.
+
+## v4.1 fixes and queue top-ups (3 Dec)
+
+Board: `docs/interiors/v4_1_fixes.jpg`. The left column is v4; frames that are new in v4.1 have no left image.
+
+**Velvet Moon**
+- Seat rims are dropped because they striped. The front three rows get extra screen spill instead.
+- The film's roofline has setbacks, water tanks on legs and a spire.
+- Fix: the booth stair grew toward −x from the centre of its cell, so 0.6 m of stair and soffit stuck into the lobby. That was the black diagonal.
+- The standee now faces the doors on a strut, beside the ticket booth.
+- The concession has menu and one-sheet art slots and its own camera (`cam=4.6,1.6,3.4,270,-4`).
+
+**Gallery**
+- Art slots render a placeholder card (poster, menu, photo or notice) titled from the art id, in the gallery only.
+
+**Bank**
+- Floor glints are a stretched reflection, long toward the camera and narrow across. The decal's local axes are mapped to world space with screen derivatives, so the streak follows any building yaw.
+
+**Corwin**
+- Each room gets one riser, tucked into the corner with wall brackets (it was one per wall).
+- Corridors: one piece in each wall gap between doors (radiator, framed notice, fire-hose cabinet, extinguisher, butt can or folding chair), papers and milk at some doors, and a lit EXIT over the stair door. Corridors go from 1.5 to 3.5 props/m².
+
+**ER bays**
+- New: CRT monitors on wall arms, pillows, step stools, gowns on hooks, call cords, wall diagnostic sets, chart holders, tissue and glove boxes, bedpans and thermometers.
+- New: a glass-front instrument cabinet in trauma, a supply cart, a linen hamper, and a hand-wash sink with notices and a clock.
+- Density goes from 4.4 to 5.9 props/m².
+
+**Triangles, Low tier:** Velvet Moon 43.4k, ER 23.2k, Corwin 43.7k.
+
+## Phone budget, per interior (engine, 3 Dec)
+
+Per resident interior on Low: ≤150k tris, ≤80 draws, ≤16 MB textures (KTX2, lightmaps included), ≤4 dynamic lights with 1 shadowed. I keep my own ≤60k Low tris target.
+
+| Interior | Low tris | Draws (all cells resident; portals cull most) | Textures | Dynamic lights | Shadow candidates (`shade`) | Baked lights |
+|---|---|---|---|---|---|---|
+| Velvet Moon | 43.4k | ~9 | shared 10.5 MB | 0 | 0 | 66 |
+| Bank | 43.0k | ~5 | shared 10.5 MB | 0 | 26 | 62 |
+| ER | 23.4k | ~12 | shared 10.5 MB | 0 | 2 | 22 |
+| Corwin (36 cells) | 44.4k | ~76 (one floor's cells are about 12) | shared 10.5 MB | 0 | 1 | 62 |
+| Precinct | 37.7k | ~11 | shared 10.5 MB | 0 | 0 | 20 |
+| Carmen 5D (28 cells incl. stair) | 25.7k | ~55 (the flat alone is about 10) | shared 10.5 MB | 0 | 4 | 42 |
+
+- **Textures:** every interior shares one 20-layer surface array (albedo plus detail). Each costs 2 × 20 × S² × 4 B: at 512² that is 42 MB, over budget. Low and phones now load 256² (10.5 MB, downsampled from the 512 files). Medium is 512² on desktop and High/Ultra 1024² on desktop. Lighting is baked into vertices, so there are no lightmap textures. KTX2 compression of the array is open for the engine and would cut it further.
+- **Lights:** all interior light is baked, so none is dynamic. Only `shade` lights are shadow candidates; LightOut says the engine promotes the 2 nearest the camera per cell. On Low it should take 1, which keeps the bank's 26 globe pools within budget.
+- **Draws:** the interior material is shared, so each cell costs one opaque and one glass draw, plus doors and models. The Corwin and Carmen's tower stay under 80 only because portal culling keeps a single floor resident.
+
+## The Varelas and Delphine flats, lived-in pass (3 Dec)
+
+Boards: `docs/interiors/varelas_apartment_v1v2.jpg` and `delphine_apartment_v1v2.jpg`. Oversight's references: Franklin's aunt's house and Floyd's apartment.
+
+**Shared helpers in homes.ts**
+- `bedroomExtras`: panelled bed, nightstands with lamps and a book, a chair with a cardigan and folded slacks, a hamper with a shirt spilling out, slippers, curtains, a picture rail and a rosette.
+- `bathExtras`: toilet, medicine cabinet with bottles, towels, shower curtain, mat, hamper, toothbrush glass and toilet roll.
+- `kitchenExtras`: calendar, clock, radio, dishes stacked and drying, glasses, cereal and coffee on the fridge, a fruit bowl and mail on the table.
+- `foyerExtras`: hall tree with coat and hat, telephone bench, runner, shoes by the door and a framed photo.
+
+**Delphine 7C**
+- A console TV with a doily, folded laundry on the sofa, a basket still to fold, magazines by the set, a floor lamp, framed photos over the TV, curtains, and a coffee table when the plan has a dining room.
+- Props/m²: living 10.6, bedroom 8.7, kitchen 11.6, bath 10.9, foyer 3.6.
+- Triangles: 52.3k High / 27.9k Low.
+
+**Varelas 11A**
+- Living room: a console TV, a floor lamp by Eleni's chair, a palm, a drinks cart with metaxa and ouzo, a lace runner with framed photos and a vase on the piano, the Greek paper on the coffee table, worry beads, and curtains.
+- Bedroom: Eleni's icon corner (shelf, icon, a burning red-glass kandili), a dresser with cologne and a jewellery box, a rug, and Nick's suit on a valet stand.
+- Gallery foyer: a console table with a mirror and a vase, a bench, two framed paintings, an urn of umbrellas and walking sticks, and a rug.
+- Props/m²: living 6.7, bedroom 4.7, kitchen 5.3, bath 6.2, foyer 1.4, dining 1.8. The bedroom and the 40 m² gallery foyer are under the homes target of 8. The flat is meant to read sparse and kept, and I have not padded it.
+- Triangles: 68.0k High / 30.6k Low.
+
+**Kit fix:** chenille rows on the bed are a shade lighter than the spread, so they no longer read as stripes.

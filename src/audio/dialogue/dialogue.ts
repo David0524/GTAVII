@@ -15,6 +15,7 @@
  * PLACEHOLDER formant voice (dialogue/voice.ts). Lines come from registered scripts or are fetched
  * from content/dialogue/<id>.json (the narrative format: {id, lines:[{id, speaker, emotion, text}]}).
  */
+import { ShuffleBags } from './shuffleBag';
 import type { Env } from '../env';
 import type { SourceGraph, Voice } from '../core/voices';
 import type { Vec3 } from '../config';
@@ -144,6 +145,7 @@ export class DialogueSystem {
   }
 
   /** Bark pools from content/barks/<pool>.json ({ id, lines: [{ context, emotion, text }] }). */
+  private bags = new ShuffleBags();
   private pools = new Map<string, Promise<{ lines: { context?: string; emotion?: string; text: string }[] } | null>>();
   private poolFetch(pool: string) {
     const name = pool.replace(/^barks\./, '');
@@ -156,7 +158,8 @@ export class DialogueSystem {
   async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[]): Promise<boolean> {
     const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? ""))) ?? [];
     if (!lines.length) return false;
-    const l = lines[(this.env.rng.next() * lines.length) | 0];
+    // No-repeat shuffle bag per (pool, context, emotion filter): every line once before any repeats (narrative's BARK_PASS).
+    const l = lines[this.bags.draw(`${pool}|${context}|${emotions?.join(',') ?? ''}`, lines.length, lines.map((x) => x.text).join('\u0001'), this.env.rng)];
     const buf = this.lib ? await this.lib.get(speaker, l.emotion, l.text, 0.8) : null; // a bark that comes late is worse than a placeholder
     this.bark(l.text, at, speaker, subtitle, l.emotion, buf); this.stats.barks++;
     return true;

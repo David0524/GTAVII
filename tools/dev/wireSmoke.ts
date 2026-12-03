@@ -34,11 +34,11 @@ try {
   console.log(JSON.stringify(info));
   // Character check (playtest 2026-12-03, "floating heads"): (a) no visible mesh may bind more than 8 vertex buffers
   // (WebGPU drops it silently; the engine's guard interleaves them, so this catches a regression), and (b) every skinned
-  // character's head-to-feet height in metres and on screen. A head-only body fails (a): it isn't drawn on WebGPU.
+  // character's standing height (skinned world bounds) in metres and its head-to-feet size on screen. A head-only body fails (a): it isn't drawn on WebGPU.
   const chars = await page.evaluate(() => {
     const T = (window as any).__T74, THREE = T.THREE, cam = T.camera, v = new THREE.Vector3(), w = new THREE.Vector3();
     const over: string[] = [];
-    const people: { m: number; px: number; d: number }[] = [];
+    const bySkel = new Map<unknown, { m: number; px: number; d: number }>();
     T.scene.traverseVisible((o: any) => {
       if (!o.isMesh || !o.geometry) return;
       const seen = new Set(); for (const a of Object.values(o.geometry.attributes) as any[]) seen.add(a.isInterleavedBufferAttribute ? a.data : a);
@@ -47,12 +47,15 @@ try {
         const bones = o.skeleton.bones, head = bones.find((b: any) => /head$/i.test(b.name)); if (!head) return;
         let lo = Infinity; for (const b of bones) if (/foot|toe/i.test(b.name)) { b.getWorldPosition(w); lo = Math.min(lo, w.y); }
         head.getWorldPosition(v); if (!isFinite(lo)) return;
-        const m = v.y - lo, d = v.distanceTo(cam.position);
+        // stature: the skinned mesh's posed world bounds (shoes and hair included), not head-joint to ankle (that read 1.51)
+        const bb = new T.THREE.Box3().setFromObject(o, true), m = bb.max.y - bb.min.y, d = v.distanceTo(cam.position);
         const a = v.clone().project(cam), b = w.set(v.x, lo, v.z).project(cam);
-        people.push({ m: +m.toFixed(2), px: Math.round(Math.abs(a.y - b.y) * 360), d: Math.round(d) });
+        // one entry per character: garments (shoes, hats) share the body's skeleton, so keep the tallest per skeleton
+        const prev = bySkel.get(o.skeleton);
+        if (!prev || m > prev.m) bySkel.set(o.skeleton, { m: +m.toFixed(2), px: Math.round(Math.abs(a.y - b.y) * 360), d: Math.round(d) });
       }
     });
-    return { over: [...new Set(over)], guardPacked: T.vbGuard?.packed ?? null, people: people.sort((x, y) => x.d - y.d).slice(0, 12) };
+    return { over: [...new Set(over)], guardPacked: T.vbGuard?.packed ?? null, people: [...bySkel.values()].sort((x, y) => x.d - y.d).slice(0, 12) };
   });
   console.log('chars', JSON.stringify(chars));
   if (chars.over.length) { console.log('FAIL: meshes over 8 vertex buffers (not drawn on WebGPU):', chars.over.join(', ')); process.exitCode = 1; }

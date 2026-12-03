@@ -263,6 +263,46 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Realism layer: CC0 field recordings blended with the synthesis (oversight milestone, 2026-12-03)
+Ten families from ten Freesound recordings, all CC0 1.0. Each licence was read on the sound's own page and re-checked
+online by `licence-check --online`; every file has a row in docs/licenses/ASSETS.md. Built by
+`tools/audio/field-recordings.ts --build` into `public/audio/rec` (1.5 MB, Opus and AAC). The synthesis stays as the
+fallback: with recordings off, or before they load, everything plays exactly as before. `audio.recordings = false` is
+the A/B switch.
+
+| Layer | Recordings | How it blends |
+|---|---|---|
+| Birds (house sparrow, rock pigeon, starling, American robin, mourning dove) | 7 recordings, 27 single calls | About 70% of calls are recorded and the rest synthesized. Each recorded family is level-matched at first use to its synthesized family's active level, measured in the bank, +1.2 dB measured loudness correction. The choice draws from its own generator, so no other event moves. |
+| Distant traffic wash | Lisbon at night, 9 s loop | Takes 45% of the city roar's power. Roar plus wash equals the roar alone (−40.6/−40.6 LUFS at 3 a.m., −32.8/−32.7 at 2 p.m. on an avenue). |
+| Room air | A city apartment's room tone, 9 s loop | Under every interior recipe except rooftop and subway, 10.0 dB under the recipe. The room gets 0.7 dB louder. |
+| Rain on an umbrella | Recorded from under an umbrella, 9 s loop | Over the head while `audio.setUmbrella(true)` and outdoors, 3.8 dB under the rain bed. Without the recording, the rain synthesis's canvas surface stands in (+1.3 dB on the rain bed). Needs ENGINE_REQUESTS 24. |
+
+`npx tsx tools/audio/realism-check.ts` passes:
+
+| Check | Result |
+|---|---|
+| A. Licence gate | 66 files, 13 sources, all CC0 1.0 |
+| B. Wash level match | Within 0.1 dB in both scenes |
+| C. Birds, Bryant Park dawn chorus, 90 s | 249 recorded calls and 118 synthesized (68%). Bird stem −0.6 dB vs synthesis only. |
+| D. Room air | 10.0 dB under the recipe |
+| E. Umbrella | −3.8 dB re the rain; the synthesis fallback answers too |
+| F. Full mix A/B over 8 scenes (mobile profile) | Recordings on vs off: −0.90 to +0.41 dB. True peak ≤ −1.5 dBTP both ways. No NaN. Audio main-thread mean ≤ 0.30 ms, p95 ≤ 0.6 ms (High budget 1 ms). |
+| G. Blind A/B montage | `shots/audio/realism_ab.ogg`: 8 pairs, X then Y in random order. The key is in `shots/audio/realism_ab_key.txt`; listen before reading it. |
+
+- **Not found:** no CC0 recording of rain on cloth or clothing passed the gate. Rain on shoulders and coats stays synthesized.
+- **Rejected after listening:** #383160, a Eurasian collared dove (not in 1974 New York). #254069 has a person's voice in the take. #737211's call was too weak over the room.
+- **Memory:** recordings decode at what they carry: loops at 24 kHz, bird calls at 32 kHz (`AssetBank`). At 48 kHz the
+  layer pushed the bank 4.6 MB over budget with every group resident, and the distant train was evicted (caught by
+  weather-check H, now passing again). Main suite: −15.89 / −22.91 LUFS, no leaks.
+- **Preview quality:** Freesound's HQ previews are 128 kbit/s MP3, because originals need a login. That's audible only on the loops' top octave, and the bed sits under other sounds.
+
+- **vs GTA V / VI / RDR2:** RDR2's ambience is built almost entirely from field recordings: hundreds of species recorded in
+  place, by time of day and weather. That's the bar, and five species is a long way from it. GTA V's city beds are recorded
+  multitrack ambiences with spot effects; ours are still mostly synthesis with a recorded wash under it. GTA VI's will be
+  more of the same, denser. What we have that they don't: every recorded layer is level-matched and A/B-switchable against a
+  procedural fallback, measured in CI, and costs 1.5 MB. Next steps toward the bar: more species per hour (grackle,
+  catbird, chimney swift at dusk), a recorded rain bed per surface, and recorded room tones per interior kind.
+
 ## Horns, after the user's playtest (P0, 2026-12-03)
 The user reported: "Car horns are very loud, especially while there is dialogue." `npx tsx tools/audio/horn-check.ts` now passes:
 

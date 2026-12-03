@@ -26,6 +26,17 @@ export const GROUPS: Record<string, string[]> = {
 };
 /** Families whose content needs the full band; the rest bake at the lower rate to save memory. Distant reports and
  *  canyon tails are low-passed by the air already, so they don't need it. */
+/**
+ * Field recordings are decoded at what they carry, not at the context's rate: loops (traffic wash, room air, rain on
+ * an umbrella) have nothing above 12 kHz and keep 24 kHz; bird calls sit under 10 kHz and keep 32 kHz. Saves ~3.8 MB
+ * of decoded audio (the train and the thunder were being evicted for it; tools/audio/weather-check.ts H).
+ */
+const recRate = (family: string, kind?: string) => !family.startsWith('rec.') ? 0 : kind === 'loop' ? 24000 : 32000;
+async function downsample(b: AudioBuffer, sr: number): Promise<AudioBuffer> {
+  if (!sr || sr >= b.sampleRate || typeof OfflineAudioContext === 'undefined') return b;
+  const oc = new OfflineAudioContext(b.numberOfChannels, Math.max(1, Math.floor(b.length * sr / b.sampleRate)), sr); const s = oc.createBufferSource(); s.buffer = b; s.connect(oc.destination); s.start();
+  const out = await oc.startRendering(); s.disconnect(); return out;
+}
 const HI_RATE = /^(ui\.|glass|whistle|bird\.|signal|step\.|fence\.|foley\.|paper\.|gun\.(?!far\.|tail)|bullet\.|shell\.)/;
 /** Groups loaded before play starts and never evicted: what can happen anywhere, any second (traffic, steps, guns). */
 export const RESIDENT_GROUPS = ['boot', 'power', 'traffic', 'movement', 'combat', 'district'];
@@ -80,7 +91,7 @@ export class AssetBank {
           const url = this.baseUrl + (this.codec === 'opus' ? v.opus : v.aac);
           const r = await fetch(url); if (!r.ok) throw new Error(`${r.status}`);
           const ab = await r.arrayBuffer(); this.stats.downloadedBytes += ab.byteLength;
-          buffers.push(await this.ctx.decodeAudioData(ab)); streamed = true;
+          const dec = await this.ctx.decodeAudioData(ab); buffers.push(await downsample(dec, recRate(family, (m as { kind?: string }).kind))); streamed = true;
         } catch (e) {
           // Opus decode can fail on older Safari even when canPlayType is optimistic: fall back to AAC once.
           if (this.codec === 'opus') { this.codec = 'aac'; this.stats.codec = 'aac (fallback)'; this.stats.failures.push(`${family}: opus ${e}`); return this.loadFamily(family, group); }
@@ -132,6 +143,8 @@ export class AssetBank {
     return e.buffers[k !== undefined ? k % e.buffers.length : (this.rng.next() * e.buffers.length) | 0];
   }
   has(family: string) { return this.entries.has(family); }
+  /** Every decoded variant of a family (level matching; empty when not resident). */
+  buffersOf(family: string): AudioBuffer[] { return this.entries.get(family)?.buffers ?? []; }
   gainOf(family: string) { return BAKERS[family]?.gain ?? 1; }
   get budgetBytes() { return this.budget; }
 
