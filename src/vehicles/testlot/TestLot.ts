@@ -483,7 +483,7 @@ export async function runTestLot() {
       // test driving: move along the heading at the commanded speed, turning at `turn` rad/s
       // a runaway: an impact after the last step spooks the horse; while it bolts, the bolt drives it
       if (e.runaway?.impact(DT)) e.runaway.spook();
-      const r = e.runaway?.input(e.input, DT), inp = r?.input ?? e.input;
+      const r = e.runaway?.input(e.input, DT, e.h.gait.v), inp = r?.input ?? e.input;
       const y = e.h.object.rotation.y + ((e.turn ?? 0) + (r?.turn ?? 0)) * DT;
       e.h.object.rotation.y = y;
       const v = e.h.gait.v;

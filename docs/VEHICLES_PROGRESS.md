@@ -1539,3 +1539,26 @@ smoking and then burning.
   - RDR2 still has scanned wood and leather, with stitching and edge wear that follows the geometry; ours is noise in object space, so the dirt doesn't know about edges and cavities.
   - Their runaway also tips and breaks the vehicle; ours spooks and bolts but the cab stays kinematic. A dynamic cab that can tip is listed for later.
 - **vs GTA V / VI:** they have no horse-drawn vehicles. Their car dirt is a layered mask with edge wear, which ours lacks.
+
+### Hansom fixes from oversight's review of `hansom_wear_runaway`
+- **Cab into the quarters (the "spooked" frame):**
+  - **Fifth-wheel lock:** `FIFTH_WHEEL_LOCK` = 0.65 rad (about 37°). Past it, the body is dragged round with the shafts (the rear wheels scrub) instead of swinging into the horse.
+  - **The cause:** the swerve could turn the horse on a 2 m radius from a walk. A horse in shafts can't turn that tight, so the bolt's turn rate is now capped at speed / 4.5 m.
+- **Horse sinking into the sedan (the "impact" frame):**
+  - **The cause:** the horse's collider was only the barrel, so the chest, legs and head went into the car before anything touched.
+  - **Colliders now:** three boxes measured from the body mesh (trunk from chest to buttocks; the legs' sweep; neck and head). The cab has two (cab, and the driver's box with the dash).
+  - **On impact:** the horse stops dead for 0.45 s with its head up, then wheels away. It shoves the car only as far as it was moving, and the kinematic pushes it away before they overlap.
+  - **Step order:** the horse moves, then the carriage, then the colliders are set. The next `world.step()` resolves contacts before anything is rendered, and impacts are read from that step.
+- **Clearance test:** real body vertices (the hind half) against the driver's box and dash in the body frame.
+  - **Forced jackknife** (the horse spun at 1.4 rad/s, nearly standing): the angle stops at 37.2°, with 6.3 cm to spare.
+  - **Full bolt**, hit on either side (stop, swerve, run, run out): 19.8 cm.
+  - The test asserts at least 5 cm. 38 tests pass.
+- **Stitching:** two rows of thread 4 mm in from each edge of every strap, with 5 mm stitches.
+  - A per-vertex stitch coordinate (across the strap, and meters along it) is built for every one-division sheet in `tack.ts`, and a mask in the leather material draws the thread.
+  - It fades out past about 6 m.
+- **Buckles:** they sat half-sunk in the leather and now stand 2.6 cm proud.
+- **Boards:** `hansom_wear_runaway.jpg` now has eight cells, adding the stitching close-up and a top-down view of the swerve. `hansom.jpg` and `hansom_vs_rdr2.jpg` are refreshed.
+- **Listed for the polish pass:**
+  - wear masks for edges and cavities (dirt gathered in corners, worn paint on edges)
+  - fur shells (4–6 on High, LOD0 only)
+  - a dynamic cab that can tip

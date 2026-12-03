@@ -131,8 +131,12 @@ test('runaway: the cab shoves a parked car, a wall spooks the horse into a bolt 
   assert.ok(hit, 'backing into the car is an impact');
   r.spook();
   assert.ok(r.bolting);
+  // it stops dead first (head up), then runs, swerving
   const first = r.input({ speed: 0, state: 'stand' }, 1 / 60);
-  assert.equal(first.input.state, 'bolt'); assert.ok(first.input.speed > 7); assert.ok(Math.abs(first.turn) > 0.05);
+  assert.equal(first.input.state, 'bolt'); assert.equal(first.input.speed, 0);
+  for (let t = 0; t < 0.5; t += 1 / 60) r.input({ speed: 0, state: 'stand' }, 1 / 60);
+  const run = r.input({ speed: 0, state: 'stand' }, 1 / 60, 4);
+  assert.equal(run.input.state, 'bolt'); assert.ok(run.input.speed > 7); assert.ok(Math.abs(run.turn) > 0.05 && Math.abs(run.turn) <= 4 / 4.5);
   // impacts don't retrigger inside the cooldown
   assert.equal(r.impact(1 / 60), false);
   for (let t = 0; t < 10; t += 1 / 60) r.input({ speed: 0, state: 'stand' }, 1 / 60);
@@ -142,4 +146,56 @@ test('runaway: the cab shoves a parked car, a wall spooks the horse into a bolt 
   const a = c.anchors(), seat = new THREE.Vector3().setFromMatrixPosition(a.driver);
   for (const f of [a.driverFootL, a.driverFootR]) { assert.ok(seat.y - f.y > 0.4 && seat.y - f.y < 0.6); assert.ok(f.z < seat.z - 0.3); }
   r.dispose(); c.dispose();
+});
+
+test('the cab never swings into the horse: fifth-wheel lock, and horse-to-dash clearance through a jackknife and a bolt', async () => {
+  const { computeBody } = await import('../src/vehicles/horse/body');
+  const { FIFTH_WHEEL_LOCK } = await import('../src/vehicles/carriage/Carriage');
+  const RAPIER = (await import('../src/vehicles/rapier')).default;
+  await RAPIER.init();
+  const { Runaway } = await import('../src/vehicles/carriage/runaway');
+  const body = computeBody('light', 2);
+  // the horse's hind half (rest pose), where the dash could reach it
+  const rump: THREE.Vector3[] = [];
+  for (let i = 0; i < body.pos.length; i += 3) if (body.pos[i + 2] > 0.2) rump.push(new THREE.Vector3(body.pos[i], body.pos[i + 1], body.pos[i + 2]));
+  // the driver's box, dash and footboard (body frame): x ±0.55, y 0.95–1.75, z -0.66..0.05
+  const lo = new THREE.Vector3(-0.55, 0.95, -0.66), hi = new THREE.Vector3(0.55, 1.75, 0.05);
+  const run = (drive: (h: ReturnType<typeof mockHorse>, i: number) => void, n: number) => {
+    const h = mockHorse(), c = new Carriage({ seed: 1 });
+    c.hitch(h as never);
+    let worst = Infinity, maxRel = 0;
+    const v = new THREE.Vector3(), inv = new THREE.Matrix4();
+    for (let i = 0; i < n; i++) {
+      drive(h, i); c.update(1 / 60);
+      let rel = h.object.rotation.y - c.object.rotation.y; while (rel > Math.PI) rel -= 2 * Math.PI; while (rel < -Math.PI) rel += 2 * Math.PI;
+      maxRel = Math.max(maxRel, Math.abs(rel));
+      h.object.updateMatrixWorld(true); inv.copy(c.body.matrixWorld).invert();
+      for (const p of rump) {
+        v.copy(p).applyMatrix4(h.object.matrixWorld).applyMatrix4(inv);
+        const dx = Math.max(lo.x - v.x, 0, v.x - hi.x), dy = Math.max(lo.y - v.y, 0, v.y - hi.y), dz = Math.max(lo.z - v.z, 0, v.z - hi.z);
+        worst = Math.min(worst, Math.hypot(dx, dy, dz));
+      }
+    }
+    c.dispose();
+    return { worst, maxRel };
+  };
+  // a jackknife: the horse spun round at 1.4 rad/s while barely moving (nothing a horse in shafts could do)
+  const jk = run((h) => { h.object.rotation.y += 1.4 / 60; const y = h.object.rotation.y; h.object.position.x -= Math.sin(y) * 0.3 / 60; h.object.position.z -= Math.cos(y) * 0.3 / 60; }, 240);
+  console.log(`jackknife: max fifth-wheel angle ${(jk.maxRel * 180 / Math.PI).toFixed(1)} deg, horse-to-dash ${(jk.worst * 100).toFixed(1)} cm`);
+  assert.ok(jk.maxRel <= FIFTH_WHEEL_LOCK + 1e-6);
+  assert.ok(jk.worst > 0.05, `jackknife: horse-to-dash ${(jk.worst * 100).toFixed(1)} cm`);
+  // a bolt from a walk, hit on the right: stop, swerve away, run, run out, with the speed ramping like the gait's
+  const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+  for (const side of [-1, 1]) {
+    let r: InstanceType<typeof Runaway> | null = null, sp = 1.5;
+    const res = run((h, i) => {
+      if (i === 0) { r = new Runaway(world, { body: new THREE.Object3D() } as never, h as never); r.spook(new THREE.Vector2(side * 2, -1)); }
+      const o = r!.input({ speed: 1.5, state: 'walk' }, 1 / 60, sp);
+      sp += Math.max(-9.8 / 60, Math.min(7 / 60, o.input.speed - sp));
+      h.object.rotation.y += o.turn / 60;
+      const y = h.object.rotation.y; h.object.position.x -= Math.sin(y) * sp / 60; h.object.position.z -= Math.cos(y) * sp / 60;
+    }, 600);
+    console.log(`bolt (hit on the ${side > 0 ? 'right' : 'left'}): max fifth-wheel angle ${(res.maxRel * 180 / Math.PI).toFixed(1)} deg, horse-to-dash ${(res.worst * 100).toFixed(1)} cm`);
+    assert.ok(res.worst > 0.05, `bolt: horse-to-dash ${(res.worst * 100).toFixed(1)} cm`);
+  }
 });

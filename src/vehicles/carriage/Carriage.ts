@@ -181,6 +181,8 @@ function weather(m: Record<Slot, THREE.Material>, L: CarriageLivery) {
   }
 }
 
+/** the fifth wheel's turn limit either way (rad): about 37 degrees */
+export const FIFTH_WHEEL_LOCK = 0.65;
 export const SHAFT_R = 0.024;
 /** shafts' half-spread at the couplings on the front axle (m) */
 export const SHAFT_X0 = 0.58;
@@ -480,6 +482,12 @@ export class Carriage {
     const d = kp.clone().sub(this.rear); d.y = 0;
     if (d.lengthSq() < 1e-8) d.copy(f);
     d.normalize();
+    // the fifth wheel's lock: the front axle turns at most FIFTH_WHEEL_LOCK either way under the body. Past it
+    // the body is dragged round with the shafts (the rear wheels scrub) instead of swinging into the horse.
+    {
+      let rel0 = hy - Math.atan2(-d.x, -d.z); while (rel0 > Math.PI) rel0 -= 2 * Math.PI; while (rel0 < -Math.PI) rel0 += 2 * Math.PI;
+      if (Math.abs(rel0) > FIFTH_WHEEL_LOCK) { const by0 = hy - Math.sign(rel0) * FIFTH_WHEEL_LOCK; d.set(-Math.sin(by0), 0, -Math.cos(by0)); }
+    }
     const newRear = kp.clone().addScaledVector(d, -CARRIAGE_DIMS.wb);
     const moveR = newRear.clone().sub(this.rear);
     this.rear.copy(newRear);
