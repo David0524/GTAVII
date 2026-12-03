@@ -8,8 +8,8 @@ INTRO = ('Cutscene camera language (docs/CINE_LANGUAGE.md, enforced by tools/ui/
          'build under a software GPU (lighting and anti-aliasing are below a real GPU); the last section of each scene says what is still wrong.')
 ROWS = [
   # ---------------------------------------------------------------- M1 opening
-  ('cine/m01_opening/01b_s1_title', 'M1 · Dusk on Broadway', 'Opening: the wordmark over the city',
-   'The one scene allowed to open on a cut (there is no gameplay before it). An aerial crane over Madison Square at dusk with the constructed wordmark inside the 2.39 frame; the crane comes down toward Broadway.',
+  ('cine/m01_opening/01_s1', 'M1 · Dusk on Broadway', 'Opening: the city at dusk',
+   'The one scene allowed to open on a cut (there is no gameplay before it). An aerial crane over Madison Square at dusk, now further out and lower, graded dusk at −0.5 EV so the blocks read as silhouettes in the haze (the facades\' window grids sold it short up close); the crane comes down toward Broadway.',
    '<b>RDR2</b> opens on a slow establishing image before a face; <b>GTA V</b> on a set-piece. Ours is the RDR2 grammar: the city first, then the man. <b>GTA VI</b>\'s trailers lead with dense, lived-in streets: our crowd and traffic are there, our facade detail is not yet.'),
   ('cine/m01_opening/02_s2', 'M1 · Dusk on Broadway', 'Opening: Broadway at street level',
    'Down from the roofline to the avenue: the period bus, the station wagon and the cabs are the live traffic, not set dressing.', ''),
