@@ -76,7 +76,7 @@ ROWS = [
   ('cine/m32_prow/05_s5', 'M32 · The Prow', '"Same corner"',
    'Teddy on the corner where the game began, the echo of the opening line (narrative 2d009281). One of four endings plays next, by the ledger\'s fate.', ''),
   ('cine/m32_prow__ledger_kept/06_s6c', 'M32 · The Prow', 'Ending: he kept it (s6c)',
-   'Captured by forcing the flag (cineShots --flag flag.ledger_kept=true). Still wrong: Teddy walks into a live cab and is knocked flat; the cutscene set clears pedestrians but not traffic (asked of the engine).', ''),
+   'Re-shot on the engine head with characters\' a21ff2cc and 46896f24 (cineShots --flag flag.ledger_kept=true). Still wrong: a figure is down on the road beside a yellow cab where Teddy\'s walk ends, and the scene\'s dark sedan (the car he should get into) isn\'t in frame. Sent to the engine and characters: foot locks surviving the teleport to his mark, or a live cab the cutscene hold didn\'t stop.', ''),
   ('cine/side_screening/01_s1', 'Side · The Screening', 'Midnight at the Velvet Moon',
    'The house from the back aisle: Mrs. Cho and the lead in row F, the aisle seat beside her empty, Lou at the booth port. Blocked on interiors\' seat and camera marks (31174d90).',
    '<b>RDR2</b>\'s Saint Denis theatre is the bar for a period house; <b>GTA V</b>\'s cinemas are exterior signs. We sit in the room.'),
