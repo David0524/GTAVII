@@ -223,6 +223,7 @@ export class CinematicPlayer {
    * direction. Hits within 0.35 m of the subject are ignored (the look point may sit in a desk or a doorway).
    */
   private mono = false;
+  private projector: boolean | undefined;
   /** The 1949 picture: grayscale and a harder curve on the biggest canvas on the page (the game's). */
   private setMono(on: boolean) {
     this.mono = on;
@@ -305,6 +306,7 @@ export class CinematicPlayer {
     // the film within the film: the 1949 picture's grain and gate weave from the post pipeline, the rest in the overlay
     const film: ShotFilm = { ...(shot.screen ? { grain: 1.3, weave: 1, vignette: 1.5 } : {}), ...(shot.film && !Array.isArray(shot.film) ? shot.film : {}) };
     if (this.fx.classList.contains('film49') !== !!shot.screen) this.fx.classList.toggle('film49', !!shot.screen);
+    if (shot.projector !== undefined && this.scene?.interior && this.projector !== shot.projector) { this.projector = shot.projector; this.host.interiorScreen?.(this.scene.interior)?.setPlaying(shot.projector); }
     // black and white on the game canvas itself (the overlay's backdrop-filter isn't composited over WebGPU everywhere)
     if (this.fx.classList.contains('film49') !== this.mono) this.setMono(!!shot.screen);
     if (shot.screen) this.fx.classList.toggle('no-flash', !!settings.get('reduceFlashing'));
@@ -402,6 +404,8 @@ export class CinematicPlayer {
       this.cam = null;
     }
     this.setMono(false);
+    if (this.projector === false && this.scene?.interior) this.host.interiorScreen?.(this.scene.interior)?.setPlaying(true);
+    this.projector = undefined;
     if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
     this.host.cutsceneSet?.(null);
     this.host.post?.reset?.();

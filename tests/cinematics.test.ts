@@ -124,3 +124,11 @@ test('the screening plays its full version when Mrs. Cho\'s quest is done, solo 
   assert.ok(solo.includes('s2b') && solo.includes('s9b') && !solo.includes('s7'));
   assert.ok(full.includes('s4') && solo.includes('s4'), 'the film plays in both');
 });
+
+test('a layout shot can turn a cinema projector off (projector: false reaches the merged shot)', async () => {
+  const { applyLayout } = await import('../src/cinematics/schema');
+  const script = { id: 'cut.x', shots: [{ id: 's1', type: 'wide', durationSec: 2 }, { id: 's2', type: 'wide', durationSec: 2 }] } as never;
+  const { scene } = applyLayout(script, { id: 'cut.x', format: 't74-cutscene-layout', version: 1, shots: { s2: { projector: false } } });
+  assert.equal((scene.shots[0] as { projector?: boolean }).projector, undefined);
+  assert.equal((scene.shots[1] as { projector?: boolean }).projector, false);
+});

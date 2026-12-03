@@ -2400,6 +2400,7 @@
    }
   },
   "s10": {
+   "projector": false,
    "camera": {
     "toGameplay": true,
     "keys": [

@@ -53,6 +53,8 @@ export interface Shot {
   /** The film within the film (narrative's screening): the shot is the old picture itself, black and white at 1.37:1 inside
    *  the frame, gate weave, flicker, scratches; its string cards are intertitles. */
   screen?: boolean;
+  /** The scene interior's projector for this shot (a cinema): false is the beam off and a dark screen; unset keeps it as is. */
+  projector?: boolean;
   lighting?: string | Record<string, unknown>;
   film?: ShotFilm | string[];
   transition?: 'cut' | 'dissolve' | 'blend';
@@ -177,6 +179,8 @@ export function fovToLens(fovDeg: number) { return 12 / Math.tan((fovDeg * Math.
 export interface ShotLayout {
   /** A motivated crossing of the 180° line (a character move turns the line); the grammar lint lets it through. */
   cross?: boolean;
+  /** A cinema's projector for the shot (Shot.projector). */
+  projector?: boolean;
   durationSec?: number;
   camera?: Shot['camera']; actors?: Shot['actors']; cards?: Shot['cards']; cues?: Shot['cues'];
   audio?: { t: number; cue: string }[]; film?: ShotFilm; transition?: Shot['transition'];
@@ -190,7 +194,7 @@ export interface CutsceneLayout {
   shots: Record<string, ShotLayout>;
   [k: string]: unknown;
 }
-const LAYOUT_KEYS = ['camera', 'actors', 'cards', 'cues', 'transition', 'waitFor', 'choices', 'cross'] as const;
+const LAYOUT_KEYS = ['camera', 'actors', 'cards', 'cues', 'transition', 'waitFor', 'choices', 'cross', 'projector'] as const;
 
 /** Script + layout -> playable cutscene. Returns the merged scene and any orphaned layout shot ids. */
 export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | undefined): { scene: Cutscene; orphans: string[] } {
