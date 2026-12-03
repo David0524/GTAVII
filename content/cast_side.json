@@ -82,12 +82,12 @@
       "tier": "service",
       "name": "Lou Ferraro",
       "age": 66,
-      "role": "Projectionist on the Deuce; lost the reels of a 1940s picture",
+      "role": "Projectionist on the Deuce; lost the reels of 'Pier Seventeen' (1949)",
       "at": "The Velvet Moon projection booth",
       "schedule": "per side-quest spec",
       "speech": {
         "samples": [
-          "Twelve reels. Nineteen forty-seven. Shot on these streets. I lost them.",
+          "Twelve reels. Nineteen forty-nine. Shot on these streets. I lost them.",
           "Every grindhouse on the Deuce has had one. Some still do.",
           "Bring me a reel, I'll show you a city that's gone."
         ]
@@ -114,6 +114,44 @@
       "visual": "Two broad men in matching grey work shirts, a coil of rope, leather shoulder straps",
       "edges": [],
       "note": ""
+    },
+    {
+      "id": "char.harold_cho",
+      "tier": "service",
+      "name": "Harold Cho",
+      "age": 43,
+      "role": "Mrs. Cho's late husband, seen only on screen: a waiter with two lines in 'Pier Seventeen' (1949)",
+      "at": "On film only (died 1971)",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Mister, on Ninth Avenue everybody's seen everybody.",
+          "That I can do."
+        ]
+      },
+      "visual": "A white waiter's jacket, a pencil behind his ear, a grin he can't keep off his face",
+      "edges": [],
+      "note": "Chinese-American, born 1906. He is 43 on screen. Seen only in the screening cutscene.",
+      "pronouns": "he"
+    },
+    {
+      "id": "char.pier17_detective",
+      "tier": "service",
+      "name": "Det. Lt. Joe Mulvaney (the film's hero)",
+      "age": 40,
+      "role": "The detective in 'Pier Seventeen' (1949), an invented picture by Meridian Pictures",
+      "at": "On film only",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Seen this man?",
+          "Coffee."
+        ]
+      },
+      "visual": "A wide-brimmed fedora, a trench coat, a jaw like a bridge abutment",
+      "edges": [],
+      "note": "An invented 1940s contract player's role. Seen only in the screening cutscene.",
+      "pronouns": "he"
     },
     {
       "id": "char.myrna_pelletier",

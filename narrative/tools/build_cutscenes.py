@@ -244,6 +244,51 @@ CUTS += [
    dict(shot("s5c", "two-shot", 40, "static", "Mi-sook walks up from the back; the two set their ledgers side by side on the sink", "", ["Branch: merge with the kye"], 6, dlg=["dlg.m31_lease#l_kye"]), showIf=br("dlg.m31_lease#c1", 2)),
    shot("s6", "wide", 28, "slow zoom out (1.4x)", "The room breaking into talk; Delphine alone at the front for one beat", "", ["l_end (inner)", "Out: toGameplay behind Delphine, facing the door"], 5, dlg=["dlg.m31_lease#l_end"], film=["hold 1.0 s after the line"])]},
 ]
+# The midnight screening (UI request, 3 Dec 2026): reward cutscene for The Projectionist's Reels and Mrs. Cho's Late Husband.
+# Shots marked screen=True are the film within the film: 'Pier Seventeen' (Meridian Pictures, 1949, invented), shot on these
+# streets. UI renders them black and white, 1.37:1, with gate weave and flicker, on the auditorium screen texture.
+CHO_DONE = {"sideComplete": "mission.side_the_lost_husband", "value": True}
+CHO_NOT = {"sideComplete": "mission.side_the_lost_husband", "value": False}
+SCREEN = ["black and white", "1.37:1 inside the 2.39 frame", "gate weave", "flicker", "scratches", "period mono with hiss"]
+CUTS += [
+ {"id": "cut.side_screening", "mission": "mission.side_projectionist", "alsoFor": ["mission.side_the_lost_husband"],
+  "trigger": "reward (whichever of the two completes second plays the full version; the first plays the solo version)",
+  "at": "interior.velvet_moon_auditorium", "time": "00:00", "skippable": True,
+  "logline": "Midnight at the Velvet Moon. An empty grindhouse, a recovered reel, and a widow who knows the waiter's lines by heart.",
+  "shots": [
+   shot("s1", "wide", 24, "slow push from the back row", "The Velvet Moon auditorium at midnight: about 450 worn seats in three raked banks, house lights at half, dust in the projector beam",
+        "Mrs. Cho sits center bank, row F, one seat in from the aisle, leaving the aisle seat empty. The lead sits on her other side. Lou's face at the booth port, high at the back",
+        ["l1 from the booth, voice from above and behind"], 6, dlg=["dlg.side_screening#l1"], audio=["projector fan", "the building settling", "a subway train under the floor"],
+        light="half house lights, warm; the beam cuts the dark"),
+   dict(shot("s2", "medium", 50, "static", "Mrs. Cho in profile, her hat in her lap, one gloved hand resting on the empty aisle seat's armrest", "", ["l2"], 5,
+        dlg=["dlg.side_screening#l2"]), showIf=CHO_DONE),
+   dict(shot("s2b", "medium", 40, "static", "The lead alone, center bank; Lou comes down the aisle with two coffees in paper cups and sits a row behind",
+        "He hands one cup forward over the seat back", ["No line; Lou sits"], 4), showIf=CHO_NOT),
+   shot("s3", "insert", 85, "static", "The booth: Lou's hands thread the splice through the gate; the carbon arc strikes", "", ["l3; house lights go down on 'Lights'"], 5,
+        dlg=["dlg.side_screening#l3"], audio=["arc strike", "projector clatter up to speed"]),
+   dict(shot("s4", "screen", 28, "the film's own slow aerial", "[FILM] Main title over the Hudson piers in 1949: freighters, tugboat smoke, the West Side Highway on its steel legs",
+        "Card 1: MERIDIAN PICTURES presents / Card 2: PIER SEVENTEEN / Card 3: Filmed on the streets of New York", ["Brassy main-title score (invented)"], 7,
+        film=SCREEN), screen=True, cards=["MERIDIAN PICTURES presents", "PIER SEVENTEEN", "Filmed on the streets of New York"]),
+   dict(shot("s5", "screen", 35, "the film's tracking shot", "[FILM] W 42nd St at dusk, 1949: hats everywhere, first-run marquees, the Velvet Moon itself all lit up with PIER SEVENTEEN on its marquee",
+        "Lt. Mulvaney walks against the crowd, coat collar up", ["The house we're sitting in, on screen, young"], 6, film=SCREEN), screen=True),
+   dict(shot("s6", "screen", 40, "the film's static two-shot", "[FILM] A Ninth Avenue diner counter. Mulvaney shows a photograph; behind the counter, a waiter in a white jacket with a pencil behind his ear: Harold Cho",
+        "Harold glances at the photo, then right into the lens for half a second, as if he can't help it", ["l4–l7: Harold's two lines"], 9,
+        dlg=["dlg.side_screening#l4", "dlg.side_screening#l5", "dlg.side_screening#l6", "dlg.side_screening#l7"], film=SCREEN), screen=True),
+   dict(shot("s7", "close", 85, "static", "Mrs. Cho in the screen's flicker, lips moving with Harold's line", "", ["l8 over l7, a whisper a beat behind him"], 3,
+        dlg=["dlg.side_screening#l8"], light="only the screen's flicker on her face"), showIf=CHO_DONE),
+   dict(shot("s8", "screen", 28, "the film's crane up", "[FILM] A fog-bound pier at night: Mulvaney alone at the end of the pier, a ship's horn, the city behind him",
+        "Card: THE END", ["Score swells, then the runout flutter"], 6, film=SCREEN + ["end-of-reel flare"]), screen=True, cards=["THE END"]),
+   dict(shot("s9", "two-shot", 35, "static", "House lights up slowly. Mrs. Cho and the lead; the aisle seat still empty", "She folds her gloves, doesn't get up yet",
+        ["l9; then Lou from the port, l10; l11 without turning round"], 10,
+        dlg=["dlg.side_screening#l9", "dlg.side_screening#l10", "dlg.side_screening#l11"], audio=["projector winding down", "the runout ticking"]), showIf=CHO_DONE),
+   dict(shot("s9b", "two-shot", 40, "static", "House lights up. Lou and the lead, coffees gone cold", "Lou nods at the dark screen",
+        ["l_solo1–l_solo2: plants Mrs. Cho's story if the player hasn't met her"], 9,
+        dlg=["dlg.side_screening#l_solo1", "dlg.side_screening#l_solo2"]), showIf=CHO_NOT),
+   shot("s10", "wide", 24, "static", "The empty house from the screen's side, the beam off; one seat on the aisle, empty", "", ["Hold; cut to black"], 4,
+        film=["slow fade out"])]},
+]
+
+
 import glob as _g
 _DL = {}
 for _f in _g.glob(str(OUT.parent / "dialogue" / "*.json")):

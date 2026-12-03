@@ -25,12 +25,18 @@ CAST = [
  svc("char.marty_fence", "Marty Glass", 55, "Fence with a weekly want list", "Back room behind a radio-repair shop, W 39th St & 9th Ave",
      ["This week I want a radio, a camera, and a fur. Don't ask about the fur.", "Thirty percent. Forty if it's clean. Nothing's clean.", "I don't buy from cops, drunks, or people who cry."],
      "Cardigan, jeweller's loupe on a cord, a radio always half-assembled on the counter"),
- svc("char.lou_ferraro", "Lou Ferraro", 66, "Projectionist on the Deuce; lost the reels of a 1940s picture", "The Velvet Moon projection booth",
-     ["Twelve reels. Nineteen forty-seven. Shot on these streets. I lost them.", "Every grindhouse on the Deuce has had one. Some still do.", "Bring me a reel, I'll show you a city that's gone."],
+ svc("char.lou_ferraro", "Lou Ferraro", 66, "Projectionist on the Deuce; lost the reels of 'Pier Seventeen' (1949)", "The Velvet Moon projection booth",
+     ["Twelve reels. Nineteen forty-nine. Shot on these streets. I lost them.", "Every grindhouse on the Deuce has had one. Some still do.", "Bring me a reel, I'll show you a city that's gone."],
      "Thick glasses, a cardigan with burn holes, smells of acetate"),
  svc("char.janos_tibor", "János and Laci Tibor", 63, "Piano-moving father and son (Hungarian, 1956 refugees; János is the father, Laci the son, 34)", "Their truck on W 35th St",
      ["Four pianos, one old man, one son, one rope. You see the problem.", "Up five flights. The piano doesn't care. Neither should you.", "Laci, the corner! The corner! Your mother is watching from heaven, Laci!"],
      "Two broad men in matching grey work shirts, a coil of rope, leather shoulder straps"),
+ dict(svc("char.harold_cho", "Harold Cho", 43, "Mrs. Cho's late husband, seen only on screen: a waiter with two lines in 'Pier Seventeen' (1949)", "On film only (died 1971)",
+     ["Mister, on Ninth Avenue everybody's seen everybody.", "That I can do."],
+     "A white waiter's jacket, a pencil behind his ear, a grin he can't keep off his face", note="Chinese-American, born 1906. He is 43 on screen. Seen only in the screening cutscene."), pronouns="he"),
+ dict(svc("char.pier17_detective", "Det. Lt. Joe Mulvaney (the film's hero)", 40, "The detective in 'Pier Seventeen' (1949), an invented picture by Meridian Pictures", "On film only",
+     ["Seen this man?", "Coffee."],
+     "A wide-brimmed fedora, a trench coat, a jaw like a bridge abutment", note="An invented 1940s contract player's role. Seen only in the screening cutscene."), pronouns="he"),
  svc("char.myrna_pelletier", "Myrna Pelletier", 61, "Owner of the Velvet Moon", "The Velvet Moon box office",
      ["Somebody stole my marquee letters. The whole alphabet.", "Thirty years I've run this house. I've seen worse. Not much.", "Find my letters and I'll put up whatever you want. Within reason."],
      "Platinum wig, cat-eye glasses, a cash-box key on a chain"),
@@ -63,7 +69,8 @@ def ch(*opts):
         out.append(d)
     return {"id": "c1", "choices": out}
 
-CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST)
+CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST if c["id"] not in ("char.harold_cho", "char.pier17_detective"))
+HAROLD, DET = "char.harold_cho", "char.pier17_detective"
 s("dlg.side_cardiac_fare_1", "Encounter: a woman flags the cab; her husband Artie (adult, a print-shop foreman) is having a heart attack.",
   ("npc.cab_fare_night_worker", "strained", "Pennington General. Now. Not in a minute. Now. It's his heart."),
   ("npc.cab_fare_businessman", "weak", "It's indigestion, Rose. Tell him it's indigestion."),
@@ -155,7 +162,7 @@ s("dlg.side_passage_shops_1", "The shuttered gate in the old passage (Teddy).", 
 s("dlg.side_passage_shops_2", "A dead shoeshine stand behind the gate (Teddy).", (T, "inner", "A customer list from forty-eight. Names, shoe sizes, tips. A whole city, polished."))
 s("dlg.side_practice_chair_1", "Moss Barbers after eight (Delphine).", (ZEK, "kind", "Chair's yours after eight. Don't cut anybody I like."), ("char.tina_mercado", "excited", "Del! A real chair! With a pump! Sit. Trust me. Don't look."))
 s("dlg.side_practice_chair_2", "The regulars talk while Tina works (Delphine).", ("npc.hotel_bar_regular", "chatty", "Forty years I've come here. Never once a lady barber. I like it. Don't tell my wife."), (ZEK, "dry", "Hair's patient, young lady. People ain't. You'll do fine."))
-s("dlg.side_projectionist_1", "The Velvet Moon booth.", (LOU, "wistful", "Twelve reels. Nineteen forty-seven. Shot on these streets. I lost them."), (LOU, "wistful", "Bring me a reel, I'll show you a city that's gone."))
+s("dlg.side_projectionist_1", "The Velvet Moon booth.", (LOU, "wistful", "Twelve reels. Nineteen forty-nine. Shot on these streets. I lost them."), (LOU, "wistful", "Bring me a reel, I'll show you a city that's gone."))
 s("dlg.side_rent_day_1", "Nick's rent list (Nick).", ("char.eleni_varelas", "dry", "Twenty-Ninth: a burst pipe. Thirty-Seventh: a cop wants 'inspection money'. Pick one."), (N, "tired", "The pipe. The pipe doesn't lie about what it wants."))
 s("dlg.side_rent_day_2", "The burst pipe (Nick).", ("npc.sro_resident", "angry", "Water in my bedroom, Mr. Owner! My bed is a boat!"), (N, "humble", "Then tonight you sleep at my expense, at the Pennsylvania. Tomorrow, a plumber."))
 s("dlg.side_rizo_147_1", "RIZO on a platform bench (Delphine).", (RIZ, "intense", "My piece runs on the downtown local till they buff it. Two days, maybe."), (RIZ, "intense", "Shoot it from the platform. Whole car. Nobody does whole cars."))
@@ -170,6 +177,23 @@ s("dlg.side_tar_beach_2", "Returning it.", ("npc.hotel_bar_regular", "delighted"
 s("dlg.side_telegrams_1", "A telegraph office on W 34th St.", ("npc.bank_teller", "brisk", "Twelve telegrams. Births, deaths, one horse-race result. Bad news after six p.m. only."), ("npc.bank_teller", "brisk", "Company policy. People take it better after supper."))
 s("dlg.side_the_lost_husband_1", "Mrs. Cho at the Velvet Moon's box office.", (CHO, "certain", "Harold is alive. I saw him Tuesday. Third feature, second reel."), (CHO, "proud", "He always said he'd be in pictures. Nobody believed him."), (CHO, "steady", "I'm not crazy. I'm a widow. It's different."))
 s("dlg.side_the_lost_husband_2", "The projectionist's booth.", (LOU, "gentle", "Harold Cho? Bit part in 'Pier Seventeen', forty-nine. A waiter. Two lines. Good lines."), (LOU, "gentle", "I'll run the reel for her. Midnight. No charge. Some things you don't charge for."))
+# The midnight screening (reward of The Projectionist's Reels and Mrs. Cho's Late Husband; UI cutscene cut.side_screening).
+# Lou's lost picture and Harold's film are one and the same: 'Pier Seventeen' (Meridian Pictures, 1949). Film lines play
+# from the screen (period mono, light hiss); Mrs. Cho says Harold's last line with him (l8 overlaps l7).
+s("dlg.side_screening", "The Velvet Moon at midnight. The house is empty but for the lead and, if her story is done, Mrs. Cho.",
+  (LOU, "warm", "Midnight, Mrs. Cho. Four hundred and fifty seats, and every one of them's yours."),
+  (CHO, "soft", "Harold sat on the aisle. In case he had to leave early. He never left early."),
+  (LOU, "wry", "I spliced the opening onto reel seven. Purists can sue me. Lights."),
+  (DET, "hard", "Seen this man?"),
+  (HAROLD, "bright", "Mister, on Ninth Avenue everybody's seen everybody."),
+  (DET, "hard", "Coffee."),
+  (HAROLD, "bright", "That I can do."),
+  (CHO, "whisper", "That I can do."),
+  (CHO, "fond", "He came home and did that line at supper for a month. Every night. I let him."),
+  (LOU, "gentle", "Same time next year, Mrs. Cho?"),
+  (CHO, "steady", "Save the aisle seat, Mr. Ferraro."),
+  {"id": "l_solo1", "speaker": LOU, "emotion": "wistful", "text": "Forty-Second Street, forty-nine. Ties, hats, and the Moon was first run."},
+  {"id": "l_solo2", "speaker": LOU, "emotion": "gentle", "text": "That waiter. Cho. Nice fella. Two lines. Good lines. His widow still comes in."})
 s("dlg.side_three_am_phone_1", "The payphone at W 33rd & 8th rings at 3 a.m.", ("npc.office_cleaner", "whisper", "(Payphone) Thirty-Sixth and Ninth. A gray truck. Look at the dashboard. Don't call back."))
 s("dlg.side_wanted_1971_1", "A faded poster in a station-house corridor (Teddy).", (T, "inner", "Nineteen seventy-one. I remember these faces. I remember the week they went up."))
 s("dlg.side_wanted_1971_2", "The first poster (Teddy).", (T, "inner", "'Wanted: assault, W 35th St, October.' The trucker. The case Lisle made go away."))
