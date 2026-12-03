@@ -24,6 +24,7 @@ import { ArchetypeRegistry, type ArchetypeDef } from './archetypes';
 import { castBuild, type CastEntry } from './cast';
 import { HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
+export { CAST_PROPS, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 export type { ArchetypeDef } from './archetypes';
 
 export type { CharacterDesc, GroundFn } from './Character';

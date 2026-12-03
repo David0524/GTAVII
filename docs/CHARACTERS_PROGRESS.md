@@ -1784,3 +1784,20 @@ delphine:act3    mh_delphine_suit
 - **Still open:**
   - Women in a jacket or cardigan over a skirt (Anna, Mi-sook, Carmen) have no kit yet. That needs a women's jacket piece that works with the skirt kits.
   - Trouser hems crumple at the ankle on the slacks kits.
+
+### Cutscene hand props (UI cinematics request, 2026-12-03) — shot 73
+- **API:** `Character.attachProp(id | null, bone?, offset?, rot?)` (`props/castProps.ts`). There's one prop per bone; it is kept across wardrobe rebuilds, and `null` removes it. UI's props lane, `PropKey { t, prop, attach, offset?, rot? }`, maps onto it one to one.
+- **The 13 props** (plain, low-poly, period, no brands):
+  - m10: `bills`, `potted_palm` (on spine_03; the scene IKs the arms round it), `hose_nozzle`.
+  - m01: `wristwatch`, `notice` (breast pocket).
+  - m09: `bank_envelope`.
+  - m21/m22: `magnifier`, `spectacles` (Head bone, placed between the eyes from the eye joints), `ledger_open`, `ledger_closed`, `phone_handset` (with a coiled cord), `newspaper`.
+  - m31: `key_on_string`.
+- **Frames:**
+  - On a hand bone, a prop sits in the grip frame shared with `handProp`: x across the fist, y the palm normal, z along the fingers.
+  - On other bones it uses the bone's own frame.
+  - `PROP_DEFAULT_BONE` gives the usual bone for each prop.
+- **Test:** `scene=leads&present=1&props=0:ledger_open,1:bills,...[@bone]`. `present` raises both hands to the chest the way a cutscene insert would.
+- **Still open:**
+  - The phone cord is static: it runs down the forearm and doesn't swing.
+  - The spectacle arms pass slightly through the head on wide heads.

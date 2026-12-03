@@ -266,6 +266,9 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     for (const [i, hero] of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas'].entries()) { const c = factory.spawn(world, { seed: 1, hero, act, overrides: JSON.parse(qp.get('ov') ?? '{}') }); if (wsets?.[i]) c.setWardrobe(wsets[i]); c.animator.setIdle(idles[hero]); chars.push(c); }
     // acts=a,b,c: a looping act per lead (gameplay poses: hands_up, flag_down, cower, phone)
     qp.get('acts')?.split(',').forEach((a, i) => { if (a && chars[i]) chars[i].act(a); });
+    // props=i:id[@bone],...: cutscene props on lead i (Character.attachProp)
+    // present=1: both hands up in front of the chest (how a cutscene shows a prop)
+    qp.get('props')?.split(',').forEach((s) => { const [i, rest] = s.split(':'); const [id, bone] = rest.split('@'); chars[+i]?.attachProp(id as never, bone || undefined); });
   } else {
     const page = num('page', 0), per = num('n', 10), seed0 = num('seed', 1974);
     // what players see on Medium and above: close pedestrians wear matched Rocketbox heads (rb=0: ours)
@@ -327,6 +330,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       // walk=<m/s>: treadmill walk in place (garment deformation checks)
       const wv = num('walk', 0), hd = yaw + (spin ? t * 0.6 : 0);
       c.setLocomotion({ velocity: [Math.sin(hd) * wv, 0, Math.cos(hd) * wv], grounded: true, heading: hd, mode: w?.crouch ? 'crouch' : 'walk' });
+      if (qp.has('present')) { const ch = c.jointWorld('spine_03'); c.setHandTarget('r', ch.clone().add(new THREE.Vector3(-0.12, -0.05, 0.32)), 1); c.setHandTarget('l', ch.clone().add(new THREE.Vector3(0.12, -0.05, 0.32)), 1); }
       c.update(dt);
     }
     report.updateMs = chars.map((c) => +c.lastUpdateMs.toFixed(3));

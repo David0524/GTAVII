@@ -9,6 +9,7 @@ import type { BodyModel } from './body/BodyModel';
 import { generateAppearance, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
 import { SkirtBones } from './anim/SkirtBones';
+import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 import { outfitSlotColour } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
@@ -191,6 +192,8 @@ export class Character {
     this.stats.hairTris = this.asm.stats.hairTris;
     this.stats.draws = this.meshes.reduce((n, m) => n + (Array.isArray(m.material) ? m.material.length : 1), 0);
     if (rb) this.stats.tris += rb.idx.length / 3;
+    // cutscene props follow the new bones
+    for (const [b, p] of this.castProps ?? []) { p.obj.removeFromParent(); this.object.updateMatrixWorld(true); p.obj = attachCastProp(p.id, this.bones, b, p.offset, p.rot); }
     this.stats.buildMs = performance.now() - t0;
   }
 
@@ -281,6 +284,25 @@ export class Character {
 
   // --- hand props for actions (near characters): a broom (sweep), a hand of cards, a notepad ----
   private prop: { kind: string; mesh: THREE.Object3D } | null = null;
+  // --- cutscene props (UI's props lane): one per bone; kept across wardrobe rebuilds ------------------------------
+  private castProps = new Map<string, { id: CastPropId; offset?: readonly number[]; rot?: readonly number[]; obj: THREE.Object3D }>();
+  /**
+   * A 1974 prop on a bone (props/castProps.ts): `id` null removes what that bone holds (bone omitted: everything).
+   * bone defaults per prop (hand_r for bills, hand_l for the ledger and the handset, Head for spectacles, spine_03 for
+   * the pocket notice). Hand bones use the grip frame; offset (m) and rot (rad, XYZ) adjust it.
+   */
+  attachProp(id: CastPropId | null, bone?: string, offset?: readonly number[], rot?: readonly number[]) {
+    if (!id) {
+      for (const [b, p] of this.castProps) if (!bone || b === bone) { p.obj.removeFromParent(); this.castProps.delete(b); }
+      return null;
+    }
+    const b = bone ?? PROP_DEFAULT_BONE[id];
+    this.castProps.get(b)?.obj.removeFromParent();
+    this.object.updateMatrixWorld(true);
+    const obj = attachCastProp(id, this.bones, b, offset, rot);
+    this.castProps.set(b, { id, offset, rot, obj });
+    return obj;
+  }
   holdProp(kind: HandPropKind | null) {
     if ((this.prop?.kind ?? null) === kind) return;
     this.prop?.mesh.removeFromParent(); this.prop = null;
