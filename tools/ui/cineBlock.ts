@@ -576,7 +576,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // [FILM] the main titles: high over 42nd St, looking west to the river
         s4: { screen: true, film: { ...film, grade: 'dusk', exposureEV: -0.2 }, camera: { keys: fixCam([-728, 46, -1556], [-1050, 8, -1552], 28, 7, [-6, -2, 0]) }, actors: house },
         // [FILM] W 42nd St at dusk: Mulvaney walks west under the Velvet Moon's own marquee
-        s5: { screen: true, film: { ...film, grade: 'dusk' }, camera: { keys: [{ t: 0, pos: [-715.0, r2(y42 + 1.7), -1554.5], look: [-719.5, r2(y42 + 2.6), -1563.6], lensMm: 35, focusM: 10, fStop: 4 }, { t: 6, pos: [-722.0, r2(y42 + 1.7), -1554.5], look: [-726.5, r2(y42 + 2.6), -1563.6], lensMm: 35, focusM: 10, fStop: 4, ease: 'linear' }] },
+        s5: { screen: true, film: { ...film, grade: 'dusk', exposureEV: 0.9 }, camera: { keys: [{ t: 0, pos: [-715.0, r2(y42 + 1.7), -1554.5], look: [-719.5, r2(y42 + 2.6), -1563.6], lensMm: 35, focusM: 10, fStop: 4 }, { t: 6, pos: [-722.0, r2(y42 + 1.7), -1554.5], look: [-726.5, r2(y42 + 2.6), -1563.6], lensMm: 35, focusM: 10, fStop: 4, ease: 'linear' }] },
           actors: { ...house, mulvaney: { keys: [{ t: 0, x: -718.5, z: -1563.3, heading: r2(facing([-718.5, -1563.3], [-740, -1563.3])) }, { t: 6, x: -727.5, z: -1563.3, heading: r2(facing([-718.5, -1563.3], [-740, -1563.3])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] } } },
         // [FILM] the diner counter (the lobby concession): Mulvaney's photograph, Harold behind the counter; on his last line he looks into the lens
         s6: { screen: true, film: { ...film, grade: 'day', exposureEV: 0.1 }, camera: { keys: fixCam([-734.88, 5.05, -1572.35], [-734.88, 4.95, -1569.48], 40, 9) },
