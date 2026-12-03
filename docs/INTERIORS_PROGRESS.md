@@ -1102,3 +1102,31 @@ The lanes, patches and puddles are now shader decals in the glass (transparent) 
 - the queue strip;
 - 16 random wear patches;
 - three puddles at the two mouths.
+
+## The Pennsylvanian, art pass v2 (3 Dec)
+
+Board: `docs/interiors/pennsylvanian_v1v2.jpg`. The work is in `hpDress` in `pennsylvanian.ts`.
+
+**Lobby**
+- A coffered ceiling.
+- Pilasters, panel mouldings and a cornice on the three inner walls, skipping the pigeonholes, the gallery opening and the elevators.
+- Sconces.
+- A rug under the seating, with lamp tables at the sofa ends.
+- Brass stanchions at the front desk and a banker's lamp on it.
+- A brass birdcage luggage cart with cases and a hatbox.
+- A hotel directory notice.
+- The palms are now CC0 scanned plants in green-glazed urns. The corner plant moved out of the board camera.
+
+**Ballroom**
+- A coffered ceiling with gilt rosettes, and a stepped gilt cornice.
+- Gilt panel mouldings between the mirrored pilasters.
+- A pleated red drape and valance behind the bandstand.
+- Table settings: napkins, cutlery, candle pairs, an ashtray and a menu card.
+- A waiter's sideboard with plate stacks, and corner plants.
+- The drum toms are on stands.
+
+**Service corridor**
+- Linen shelving, spare banquet chairs, a mop and bucket, a time clock.
+- The carts are on wheels.
+
+**Validator and budget:** 0 issues (it was 11 floating and 1 camera). Low is 54k tris, inside the 60k target. The Pennsylvanian is now in the validator's default list.
