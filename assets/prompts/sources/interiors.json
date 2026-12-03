@@ -473,5 +473,244 @@
    "1974-plausible materials only"
   ],
   "priority": 3
+ },
+ {
+  "id": "int.fs_high_line_after",
+  "file": "int_fs_high_line_after.png",
+  "owner": "interiors",
+  "use": "Corwin clerk room back wall, framed photo (0.52 × 0.39 m; the game draws the frame); story-state after side.high_line; ingest to art/interiors/fs_high_line_after.png",
+  "aspect": "4:3",
+  "size": "1600×1200",
+  "sizeFinal": true,
+  "prompt": "Create a black-and-white photograph taken from an elevated steel freight viaduct: three boxcars and a caboose rounding a gentle bend between brick warehouses, weeds growing between the rails, late-afternoon light, slight grain. The print only, no frame. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 4:3.",
+  "text": null,
+  "textPolicy": "none",
+  "accept": [
+   "no legible text anywhere",
+   "no frame or wall visible",
+   "no legible railroad lettering on the cars",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 3
+ },
+ {
+  "id": "int.penn_station_sign",
+  "file": "int_penn_station_sign.png",
+  "owner": "interiors",
+  "use": "Penn Station concourse main sign (6:1); ingest to art/interiors/penn_station_sign.png",
+  "aspect": "6:1",
+  "size": "2400×400",
+  "sizeFinal": true,
+  "prompt": "Create an enamelled steel concourse sign, white sans-serif capitals on a dark blue field, a little grime along the bottom edge. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"PENNSYLVANIA STATION\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+  "text": "PENNSYLVANIA STATION",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.penn_wayfinding",
+  "file": "int_penn_wayfinding.png",
+  "owner": "interiors",
+  "use": "Penn Station concourse wayfinding sign (4.4:1); ingest to art/interiors/penn_wayfinding.png",
+  "aspect": "4.4:1",
+  "size": "2200×500",
+  "sizeFinal": true,
+  "prompt": "Create a back-lit wayfinding panel, white sans-serif lettering and simple arrows on black, one tube flickering slightly dimmer. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"TRAINS ← · → 8 AV SUBWAY · 7 AV\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4.4:1.",
+  "text": "TRAINS ← · → 8 AV SUBWAY · 7 AV",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.penn_departures_board",
+  "file": "int_penn_departures_board.png",
+  "owner": "interiors",
+  "use": "Penn Station split-flap departures board face (8.0 × 0.9 m); ingest to art/interiors/penn_departures_board.png",
+  "aspect": "8.9:1",
+  "size": "3560×400",
+  "sizeFinal": true,
+  "prompt": "Create a split-flap train departures board, white flap characters on black, four rows in columns TIME, TRAIN TO, TRACK, the flaps slightly misaligned. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"6 15 PM  PHILADELPHIA  13\", line 2 \"6 30 PM  WASHINGTON  15\", line 3 \"6 42 PM  BOSTON  17\", line 4 \"7 05 PM  MONTAUK  18\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8.9:1.",
+  "text": "6 15 PM  PHILADELPHIA  13 / 6 30 PM  WASHINGTON  15 / 6 42 PM  BOSTON  17 / 7 05 PM  MONTAUK  18",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "four rows, monospaced flap characters",
+   "one character per flap",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.penn_amtrak_tickets",
+  "file": "int_penn_amtrak_tickets.png",
+  "owner": "interiors",
+  "use": "Penn Station intercity ticket window header (about 11:1); ingest to art/interiors/penn_amtrak_tickets.png",
+  "aspect": "11:1",
+  "size": "2200×200",
+  "sizeFinal": true,
+  "prompt": "Create a brushed-aluminium ticket-window header, black sans-serif capitals. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"INTERCITY TICKETS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 11:1.",
+  "text": "INTERCITY TICKETS",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.penn_lirr_tickets",
+  "file": "int_penn_lirr_tickets.png",
+  "owner": "interiors",
+  "use": "Penn Station commuter ticket window header (about 11:1); ingest to art/interiors/penn_lirr_tickets.png",
+  "aspect": "11:1",
+  "size": "2200×200",
+  "sizeFinal": true,
+  "prompt": "Create a brushed-aluminium ticket-window header, black sans-serif capitals. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"LONG ISLAND TICKETS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 11:1.",
+  "text": "LONG ISLAND TICKETS",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.penn_track_0",
+  "file": "int_penn_track_0.png",
+  "owner": "interiors",
+  "use": "Penn Station track sign (6:1); ingest to art/interiors/penn_track_0.png",
+  "aspect": "6:1",
+  "size": "2400×400",
+  "sizeFinal": true,
+  "prompt": "Create an enamelled track sign, white numerals and capitals on dark blue. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"TRACKS 13 · 14\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+  "text": "TRACKS 13 · 14",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.penn_track_1",
+  "file": "int_penn_track_1.png",
+  "owner": "interiors",
+  "use": "Penn Station track sign (6:1); ingest to art/interiors/penn_track_1.png",
+  "aspect": "6:1",
+  "size": "2400×400",
+  "sizeFinal": true,
+  "prompt": "Create an enamelled track sign, white numerals and capitals on dark blue. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"TRACKS 15 · 16\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+  "text": "TRACKS 15 · 16",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.penn_track_2",
+  "file": "int_penn_track_2.png",
+  "owner": "interiors",
+  "use": "Penn Station track sign (6:1); ingest to art/interiors/penn_track_2.png",
+  "aspect": "6:1",
+  "size": "2400×400",
+  "sizeFinal": true,
+  "prompt": "Create an enamelled track sign, white numerals and capitals on dark blue. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"TRACKS 17 · 18\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+  "text": "TRACKS 17 · 18",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.penn_police_post",
+  "file": "int_penn_police_post.png",
+  "owner": "interiors",
+  "use": "Penn Station transit police post sign (5.5:1); ingest to art/interiors/penn_police_post.png",
+  "aspect": "5.5:1",
+  "size": "2200×400",
+  "sizeFinal": true,
+  "prompt": "Create a painted metal sign over a small police post door, white capitals on dark blue, worn at the edges. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"TRANSIT POLICE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5.5:1.",
+  "text": "TRANSIT POLICE",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real department seal or badge",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.penn_information",
+  "file": "int_penn_information.png",
+  "owner": "interiors",
+  "use": "Penn Station information booth sign (4:1); ingest to art/interiors/penn_information.png",
+  "aspect": "4:1",
+  "size": "2000×500",
+  "sizeFinal": true,
+  "prompt": "Create a back-lit booth sign, white capitals on dark blue. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"INFORMATION\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.",
+  "text": "INFORMATION",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.penn_7th_ave_exit",
+  "file": "int_penn_7th_ave_exit.png",
+  "owner": "interiors",
+  "use": "Penn Station 7th Ave street exit sign (4.4:1); ingest to art/interiors/penn_7th_ave_exit.png",
+  "aspect": "4.4:1",
+  "size": "2200×500",
+  "sizeFinal": true,
+  "prompt": "Create an enamelled exit sign, white capitals on black, an up arrow. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"7 AV · 32 ST · STREET\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4.4:1.",
+  "text": "7 AV · 32 ST · STREET",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.penn_ind_tablet",
+  "file": "int_penn_ind_tablet.png",
+  "owner": "interiors",
+  "use": "IND platform name tablet, 34th St–Penn Station (4.8:1); ingest to art/interiors/penn_ind_tablet.png",
+  "aspect": "4.8:1",
+  "size": "2400×500",
+  "sizeFinal": true,
+  "prompt": "Create a ceramic tile name tablet on a subway wall, white capitals on a medium-blue tile band with a darker blue border, grout lines visible. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"34 ST–PENN STATION\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4.8:1.",
+  "text": "34 ST–PENN STATION",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
  }
 ]
