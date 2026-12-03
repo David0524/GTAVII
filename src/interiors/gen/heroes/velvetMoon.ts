@@ -155,6 +155,13 @@ export function genVelvetMoon(c: GenCtx) {
   k.box(ax0 + 0.2, AH - 2.2, stageZ - 0.6, ax1 - 0.2, AH - 0.5, stageZ, tint(M.plasterCream, '#8a6a4a'), { occlude: false });
   k.box(ax0 + 1.8, AH - 2.3, stageZ - 0.62, ax1 - 1.8, AH - 2.2, stageZ - 0.6, GILT, { occlude: false });
   for (const [c0, c1] of [[ax0 + 1.8, ax0 + 3.2], [ax1 - 3.2, ax1 - 1.8]]) for (let x = c0; x < c1; x += 0.2) k.box(x, yS + 0.9, stageZ + 0.1 + (Math.round(x * 5) % 2) * 0.08, x + 0.2, AH - 2.3, stageZ + 0.18 + (Math.round(x * 5) % 2) * 0.08, tint(M.fabricRust, '#8a1a1a'), { occlude: false });
+  // the ghost light (UI s10: the beam-off shot is lit by it): a bare caged bulb on a pole stand, centre stage, always on
+  { const gx = (ax0 + ax1) / 2 + 0.6, gz = stageZ + 1.1, gy = yS + 0.9;
+    k.cyl(gx, gy, gz, 0.22, 0.04, tint(M.steel, '#2a2a28'), 10); k.cyl(gx, gy + 0.04, gz, 0.02, 1.5, tint(M.steel, '#3a3a36'), 6);
+    k.cyl(gx, gy + 1.54, gz, 0.03, 0.06, M.black, 6); k.cyl(gx, gy + 1.6, gz, 0.06, 0.14, tint(M.bulb, '#fff0d0', { e: 2.2 }), 8);
+    for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2; k.tube([gx + Math.cos(a) * 0.08, gy + 1.56, gz + Math.sin(a) * 0.08], [gx + Math.cos(a) * 0.08, gy + 1.78, gz + Math.sin(a) * 0.08], 0.004, M.steel, 3); }
+    k.light(gx, gy + 1.67, gz, [1.0, 0.88, 0.7], 0.9, 'bulb');
+    k.marker('prop', gx, gy, gz, 'ghost light (centre stage, always on)'); }
   const sw = ax1 - ax0 - 7.4, sx0 = ax0 + 3.7;
   // v3 (oversight: "that one change carries the room"): the screen runs a projected film (material Pat.Film: our own
   // grainy night footage, three shots, 18 fps flicker) inside a black masking border; its light is cool and flickers
