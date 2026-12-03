@@ -1,12 +1,18 @@
 {
   "id": "dlg.side_garden_runaway_2",
-  "context": "Back at the stable door.",
+  "context": "Back at the ramp. Duchess noses the groom's pockets.",
   "lines": [
     {
       "id": "l1",
-      "speaker": "npc.ice_house_worker",
+      "speaker": "npc.show_groom",
       "emotion": "relieved",
-      "text": "Duchess. You walked down Seventh Avenue against traffic. You're a New Yorker now."
+      "text": "Duchess. Up Seventh against the traffic and back. You're a New Yorker now."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.show_groom",
+      "emotion": "wry",
+      "text": "Forty dollars. And a stub for the fights. Don't tell the show what I paid you in."
     }
   ]
 }

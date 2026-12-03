@@ -139,7 +139,7 @@ W("items/consumables.json", {"items": [
   {"id": "item.subway_token", "name": "Subway token", "price": 0.35}, {"id": "item.newspaper", "name": "Newspaper", "price": 0.15, "effect": "reveals map tips (discovery)"},
   {"id": "item.film_pack", "name": "Instant-camera film pack", "price": 4.50, "effect": "10 photos (Delphine)"}, {"id": "item.dime", "name": "Dime (payphone)", "price": 0.10}]})
 W("items/quest.json", {"_note": "Carried quest items for activities and side quests (not weapons or evidence).", "items": [
-  {"id": "item.film_reel", "name": "Film reel (1947 picture)"}, {"id": "item.flashlights", "name": "Box of flashlights"},
+  {"id": "item.film_reel", "name": "Film reel (1947 picture)"}, {"id": "item.sugar_cubes", "name": "Sugar cubes (lunch-counter bowl)"}, {"id": "item.flashlights", "name": "Box of flashlights"},
   {"id": "item.flower_order", "name": "Flower order (Moretti)"}, {"id": "item.garment_racks", "name": "Garment racks"},
   {"id": "item.ice_candles", "name": "Ice and candles (brownout relief)"}, {"id": "item.money_order", "name": "Postal money order"},
   {"id": "item.paper_bundle", "name": "Newspaper bundle (bulldog edition)"}, {"id": "item.slips", "name": "Numbers slips"},
