@@ -91,10 +91,12 @@ export function genFifthAveTower(c: GenCtx) {
   // the penthouse's outside: brick shell with a tar cap, the door cut (owned by the outdoor roof cell, lit like the bulkhead)
   const roofCell = k.cells.findIndex((cc) => cc.name === 'roof'); if (roofCell >= 0) k.use(roofCell);
   const ext = tint(M.brick, '#5a3a2a'), t = 0.25;
+  k.asArch(() => {   // the shell is architecture: not a prop box (the validator's cameras stood 'inside' it)
   k.box(px0 - t, y - 0.05, pz0 + 0.01, px1 + t, y + ph + 0.1, pz1 + t, ext, { faces: F.NX | F.PX | F.PY | F.PZ, occlude: false });
   k.wall(px1 + t, pz0 - t, px0 - t, pz0 - t, y - 0.05, y + ph + 0.1, ext, 1, [{ s0: px1 + t - (doorX + 0.9), s1: px1 + t - doorX, y0: y, y1: y + 2.05 }], { collide: false });
   k.box(px0 - t, y - 0.05, pz0 - t, px1 + t, y + ph + 0.1, pz0 + 0.01, ext, { faces: F.NX | F.PX, occlude: false });
   k.box(px0 - t - 0.05, y + ph + 0.1, pz0 - t - 0.05, px1 + t + 0.05, y + ph + 0.22, pz1 + t + 0.05, M.tar, { occlude: false });
+  });
   k.artSlot('notice', doorX + 0.45, y + 1.55, pz0 - t - 0.01, 0.3, 0.2, 0, -1);   // ELEVATOR MACHINE ROOM · AUTHORIZED PERSONNEL ONLY
   k.use(mr);
   k.at(y, () => {

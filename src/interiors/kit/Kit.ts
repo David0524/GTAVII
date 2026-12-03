@@ -108,6 +108,8 @@ export class Kit {
   /** prop primitives per cell (box/cyl/tube/loft/obox/model outside room/wall/trim): the density metric (art pass) */
   readonly props: number[] = [];
   private arch = 0;
+  /** Build architecture (shells, walls drawn as boxes): no prop count, no contact (contact shadows, the validator). */
+  asArch<T>(fn: () => T): T { this.arch++; try { return fn(); } finally { this.arch--; } }
   private countProp() { if (!this.arch) this.props[this.cur] = (this.props[this.cur] ?? 0) + 1; }
   readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };
   /** haze density for BuiltInterior.haze (bars, boiler rooms, lofts with lint) */
@@ -145,7 +147,7 @@ export class Kit {
   readonly records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] = [];
   record(type: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) { this.records.push({ type, box: [Math.min(x0, x1), Math.min(y0, y1) + this.oy, Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1) + this.oy, Math.max(z0, z1)], cell: this.cur }); }
   private contact(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, glass?: boolean) {
-    if (this.arch || Math.max(x1 - x0, z1 - z0) < 0.012) return;
+    if (this.arch || Math.max(x1 - x0, y1 - y0, z1 - z0) < 0.012 || [x1 - x0, y1 - y0, z1 - z0].filter((d) => d < 0.006).length >= 2) return;   // cords and poles count; hairline wires (mesh guards) do not
     if (glass) { this.glassContacts.push([x0, y0, z0, x1, y1, z1]); return; }   // thin wide boards stay (shelves, tabletops): the bake skips them, the validator needs them
     this.contacts.push([x0, y0, z0, x1, y1, z1]);
   }
