@@ -4,7 +4,7 @@
  * three.js. Everything is generated, nothing is shipped.
  */
 import { type Mat, M, tint } from './materials';
-import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, StealthOut, VariantWhen } from '../spec';
+import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, StealthOut, VariantWhen, BelowOut } from '../spec';
 
 export type V3 = [number, number, number];
 
@@ -104,6 +104,7 @@ export class Kit {
   readonly movers: MoverOut[] = [];
   readonly art: ArtSlotOut[] = [];
   readonly traversal: TraversalMark[] = [];
+  readonly below: BelowOut[] = [];
   readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };
   /** haze density for BuiltInterior.haze (bars, boiler rooms, lofts with lint) */
   haze = 0;

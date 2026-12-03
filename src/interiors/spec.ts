@@ -62,6 +62,9 @@ export interface SlotOut { id: string; role: string; x: number; y: number; z: nu
 /** Gameplay/economy/time hooks. register/safe = robbery; burglary = apartment/office loot; stash = hidden storage;
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */
 export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop';
+/** A ground cut-out over a below-grade opening: the street/sidewalk mesh and collider are removed inside poly. kind
+ *  subway_stair: the engine adds the kiosk railings and globe lamps around it, leaving `open` (the walk-in end) clear. */
+export interface BelowOut { kind: 'subway_stair' | 'cellar'; poly: [number, number][]; open?: [number, number, number, number]; y: number }
 export interface MarkerOut {
   id: string; type: MarkerType; x: number; y: number; z: number; name?: string;
   /** payphones: stand-facing heading (slots convention), the handset (ring sound source), and when gameplay may ring it
@@ -128,6 +131,8 @@ export interface BuiltInterior {
   movers: MoverOut[];
   art: ArtSlotOut[];
   traversal: TraversalMark[];
+  /** below-grade openings in the street ground (ENGINE_REQUESTS 12), local x/z; buildIndex bakes them to public/data/interiors/below/<i>_<j>.json */
+  below?: BelowOut[];
   models: ModelOut[];
   stealth: StealthOut;
   /** interior volume (m^3) and reverb class for the audio stream */

@@ -439,7 +439,10 @@ for (const h of heroContent) {
   //        "Madison Ave & E 37th St (11th floor, doorman building)" (corner: the building fronting both)
   let m = /^([^&]+?),\s*([^&,(]+?)[–-]([^&,(]+?)(?:,\s*(north|south|east|west) side|\s*\(|$)/i.exec(h.address);
   const corner = /^([^,&(]+?)\s*&\s*([^,(]+?)\s*(?:[,(]|$)/.exec(h.address);
-  if (!m && corner) {
+  // pinned building (HERO_PLACEMENT.building): the data's footprint does not front both named streets (the Garden block)
+  const pinned = place.building !== undefined ? out.find((b) => b.id === place.building) : undefined;
+  if (pinned && corner) { m = [h.address, corner[1].trim(), '', '', ''] as unknown as RegExpExecArray; (h as { _corner?: BuildingIdx })._corner = pinned; }
+  else if (!m && corner) {
     const sa = streetNames.indexOf(normaliseStreet(corner[1].trim())), sb = streetNames.indexOf(normaliseStreet(corner[2].trim()));
     const flen = (b: BuildingIdx, s: number) => Math.max(0, ...b.frontage.filter((e) => e[4] === s).map((e) => Math.hypot(e[2] - e[0], e[3] - e[1])));
     const cand = out.filter((b) => b.frontage.some((e) => e[4] === sa) && b.frontage.some((e) => e[4] === sb) && b.year < 1975 && b.floors >= (place.minFloors ?? 0) && flen(b, sa) >= (place.minFront ?? 0) && !b.units.some((q) => q.kind === 'hero'))
@@ -619,3 +622,5 @@ fs.writeFileSync(path.join(DATA, 'interiors/index.json'), JSON.stringify(encodeI
 fs.mkdirSync(path.join(ROOT, 'docs/interiors'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'docs/interiors/coverage.json'), JSON.stringify({ coverage, kinds: kindCount }, null, 2));
 console.log(coverage, 'lost commercial frontage m:', lost, kindCount, `index ${(fs.statSync(path.join(DATA, 'interiors/index.json')).size / 1024).toFixed(0)} KiB`);
+// below-grade ground cut-outs (ENGINE_REQUESTS 12): built from the hero generators against the index just written
+execSync('npx tsx tools/interiors/bakeBelow.ts', { cwd: ROOT, stdio: 'inherit' });

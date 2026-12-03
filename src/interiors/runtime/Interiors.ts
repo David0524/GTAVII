@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { HERO_CHILDREN } from '../heroChildren';
 import * as THREE from 'three/webgpu';
 import { placeModels, cellLights } from './models';
 import RAPIER from '../../shared/rapier';
@@ -229,7 +230,10 @@ export class Interiors {
     return (L.built.traversal ?? []).map((t) => ({ ...t, a: w(t.a), b: w(t.b), n: t.n ? [f.ux * t.n[0] + f.nx * t.n[1], f.uz * t.n[0] + f.nz * t.n[1]] as [number, number] : undefined }));
   }
   /** Ensure an interior is built (missions, previews); resolves when resident. */
+  /** Build (or return) an interior by unit id; a child id (HERO_CHILDREN: the IND platform, the Corwin basement) builds its
+   *  parent and resolves with it; the child is the parent's cell named with the child id. */
   ensure(id: string): Promise<BuiltInterior> {
+    id = HERO_CHILDREN[id] ?? id;
     const L = this.live.get(id); if (L) return Promise.resolve(L.built);
     if (!this.pending.has(id) && !this.queue.includes(id)) this.queue.unshift(id);
     this.pump();
