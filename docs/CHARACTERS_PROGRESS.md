@@ -1757,3 +1757,18 @@ delphine:act3    mh_delphine_suit
 - `npc.beat_cop`'s narrative palette [navy, white, black] was applied over the police preset (only vendors were exempt), so cops wore white trousers.
 - Every uniform preset now keeps its colours.
 - Test: the uniform case in `tests/adults-only.test.ts` (palette applied, trousers stay navy, flare 0.015).
+
+### Supporting cast in close-ups, and Teddy's neck seam (oversight list item 6, 2026-12-03) — shot 71
+- **Faces:** `factory.registerCast(entries)` now returns a Promise. It picks a matched pool head per cast member, once, so it's the same face in every scene, and preloads it. Spawning that character then wears it with its tint.
+  - Hair comes from the sheet, drawn with our strand cards over the face, as on the leads. The pool head's painted hair would have overridden the sheet (one dark-haired woman came out bald).
+  - The cast member keeps our generated head only where the pool has no fair match on sex, age, ancestry and tone.
+- **Clothes:** `castBuild` puts every wardrobe set on the garment kit that fits it (`kitFor`), coloured from the sheet; sets without a fitting kit keep our pieces.
+- **Secondary sheets:** these have no `appearance` block. Build and gait are now read from `visual.silhouette`.
+  - Hair, skin and face are still random by seed for Hollis, Prentiss, Delroy, Anna Moretti, Ostrow, Soto and Baek. Narrative has been asked (via oversight) for appearance blocks.
+- **Test scene:** `scene=cast[&ids=...][&plain=1]`. The sheets are copied as fixtures from narrative's content/cast.
+- **Still open:**
+  - Women's everyday outfits (blouse with trousers or a skirt, knit tops) have no kit yet. That needs new CC0 MakeHuman kits.
+  - Curly and white hairstyles on our cards still clump. That belongs to the hair-and-skin milestone.
+- **Teddy's neck seam:** below the head's stitch, our body skin was pinker and glossier than the head's neck texture, leaving a band under the collar in close-ups.
+  - Over the 12 cm below the stitch, the body now takes the head's measured neck colour (`meta.neckRGB`, tinted) and sheds its redness and 70% of its sheen.
+  - The band is gone. A faint edge from the head mesh's lower boundary remains, and the shading models still differ; skin unification is in the hair-and-skin milestone.

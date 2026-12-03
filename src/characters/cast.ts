@@ -4,6 +4,7 @@
  * (heightCm, skinHex, hairHex); build, hair and per-act wardrobe text are read with a small
  * keyword parser on top of the 1974 generators. The three leads have hand-tuned builds in heroes.ts.
  */
+import { kitFor } from './wardrobe/kits';
 import { generateAppearance, type FacialHair, type HairStyle } from './body/appearance';
 import { generateOutfit, type Fabric, type Outfit, type OuterKind, type TopKind, type HatKind, type ShoeKind } from './wardrobe/outfit';
 import { CLOTH, LEATHER } from './wardrobe/palette';
@@ -102,7 +103,8 @@ export function castBuild(e: CastEntry): CharacterBuild {
   const female = isFemale(e);
   const age = Math.max(18, e.age ?? 40);
   const seed = hashString(e.id);
-  const a = e.appearance;
+  // secondary sheets carry only visual.silhouette ('Big, easy and slow-moving'): read it as build + gait
+  const a = e.appearance ?? (e.visual?.silhouette ? { build: e.visual.silhouette, gait: e.visual.silhouette } as NonNullable<CastEntry['appearance']> : undefined);
   const appearance = generateAppearance(seed, { sex: female ? 0 : 1, age });
   if (a) {
     const build = (a.build ?? '').toLowerCase();
@@ -132,5 +134,10 @@ export function castBuild(e: CastEntry): CharacterBuild {
   const outfit = first ? sets[first](seed) : visualText ? outfitFromText(visualText, seed, female, age) : generateOutfit(seed, { sex: female ? 0 : 1, age, palette: e.visual?.palette });
   if (!first && e.visual?.palette?.length) { outfit.top.fabric.color = e.visual.palette[0]; if (e.visual.palette[1]) outfit.bottom.fabric.color = e.visual.palette[1]; }
   sets.default = () => outfit;
+  // close-up cast: each set on the modelled garment kit that fits it (colours from the sheet), else our pieces
+  const sex = female ? 0 : 1;
+  const onKit = (o: Outfit) => { if (o.modelled === undefined) { const k = kitFor(o, sex, seed); o.modelled = k ? { id: k.id, keep: k.keep, style: k.style } : null; } return o; };
+  for (const k of Object.keys(sets)) { const f = sets[k]; sets[k] = (s: number) => onKit(f(s)); }
+  onKit(outfit);
   return { appearance, outfit, wardrobeSets: sets };
 }

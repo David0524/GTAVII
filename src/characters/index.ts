@@ -22,7 +22,7 @@ import { CrowdRenderer, type AgentView } from './crowd/CrowdRenderer';
 import { charUniforms, setFabricMaps, setSkinMaps } from './render/materials';
 import { ArchetypeRegistry, type ArchetypeDef } from './archetypes';
 import { castBuild, type CastEntry } from './cast';
-import { HeadLibrary, type HeadAsset } from './heads/rocketbox';
+import { HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
 export type { ArchetypeDef } from './archetypes';
 
@@ -37,7 +37,8 @@ export interface CharacterFactory {
   /** Narrative archetypes (content/npc_archetypes/*.json): palette, wardrobe and props drive generation. */
   registerArchetypes(defs: ArchetypeDef[]): void;
   /** Narrative cast sheets (content/cast/*.json); spawn them with { hero: 'char.x' }. */
-  registerCast(entries: CastEntry[]): void;
+  /** Narrative cast sheets. Resolves once their pool heads are loaded (spawning earlier works, with our generated head). */
+  registerCast(entries: CastEntry[]): Promise<void>;
   /** Heat 0..1 (sweat, slumped idles) and wetness 0..1 (rain): set from time of day / weather. */
   setClimate(c: { heat?: number; wetness?: number }): void;
   /**
@@ -132,6 +133,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const archetypes = new ArchetypeRegistry();
   let ambientP: Promise<string[]> | null = null;
   const cast = new Map<string, CastEntry>();
+  const castHeads = new Map<string, { asset: HeadAsset; tint: [number, number, number] } | null>(), castHeadIds = new Set<string>();
   const heroLod = opts.quality === 'low' ? 2 : 0, pedLod = opts.quality === 'low' ? 2 : 1;
   return {
     quality: opts.quality, body, anims, heads,
@@ -143,6 +145,10 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const lh = desc.hero ? leadHeads.get(leadOf(desc.hero)) : undefined;
       // the leads keep our strand-card hair (it follows their sheets) over the head
       if (lh && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { ourHair: !heads?.lead(`lead_${leadOf(desc.hero!)}`)?.ownHair, ...desc.overrides, rbHead: lh } };
+      // supporting cast: their pool head (registerCast), unless the scene picked one
+      const ch0 = desc.hero && !lh ? castHeads.get(desc.hero) : undefined;
+      // the sheet's hair, not the pool head's painted hair: our strand cards over the face, as on the leads (ICT shells keep their own)
+      if (ch0 && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { rbHead: ch0.asset, headTint: ch0.tint, ourHair: !(ch0.asset.meta as { packed?: boolean }).packed && !ch0.asset.hair, ...desc.overrides } };
       if (desc.overrides?.rbHead === false) { const { rbHead: _x, ...rest } = desc.overrides; void _x; desc = { ...desc, overrides: rest }; }
       const ch = new Character(body, anims, desc, { lod: hero ? heroLod : pedLod, build, heat: charUniforms.heat.value, outfitCtx: archetypes.outfitContext(desc.archetype) });
       if (build && desc.act) ch.setWardrobe(`act${desc.act}`);
@@ -152,7 +158,20 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     },
     createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? '') }); },
     registerArchetypes(defs) { archetypes.register(defs); },
-    registerCast(entries) { for (const e of entries) cast.set(e.id, e); },
+    registerCast(entries) {
+      for (const e of entries) cast.set(e.id, e);
+      // supporting cast in close-ups: a matched pool head (its own painted hair and scalp cards) per cast member, picked
+      // once and kept (the same face in every scene); our generated head only where the pool has no fair match
+      if (!heads) return Promise.resolve();
+      return Promise.all(entries.map(async (e) => {
+        if (castHeads.has(e.id) || HEROES[e.id]) return;
+        const app = castBuild(e).appearance, id = heads.pick(app, castHeadIds);
+        if (!id) { castHeads.set(e.id, null); return; }
+        castHeadIds.add(id);
+        const asset = await heads.load(id).catch(() => null);
+        castHeads.set(e.id, asset ? { asset, tint: tintFor(asset, app.skin.tone) } : null);
+      })).then(() => undefined);
+    },
     setGround(fn) { ground = fn; },
     async warmup(group) {
       // one of each material variant a session will meet, for the engine to compile off-scene

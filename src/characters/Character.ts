@@ -150,6 +150,23 @@ export class Character {
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
     const merge = !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     const { main, hair } = createSkinnedMeshes(this.asm.main, merge ? null : this.asm.hair, skeleton, root);
+    // the neck seam: below the head's stitch our body skin is pinker and glossier than the head's neck texture (a
+    // visible band under the collar in close-ups). Over the 12 cm below the stitch, take the head's measured neck colour
+    // (with its tint) and shed our redness and sheen.
+    if (rb && this.rbFit) {
+      const g = main.geometry, P = g.attributes.position, A = g.attributes.cA, B = g.attributes.cB, M1 = g.attributes.m1;
+      const tint = (this.desc.overrides?.headTint as [number, number, number] | undefined) ?? [1, 1, 1];
+      const nl = rb.meta.neckRGB.map((c, i) => ((c / 255) <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4) * tint[i]);
+      const y1 = this.rbFit.neckBottom + this.asm.lift, y0 = y1 - 0.12;
+      if (A && B && M1 && nl.every(Number.isFinite)) for (let v = 0; v < P.count; v++) {
+        if (M1.getX(v) !== 0) continue; // skin only
+        const y = P.getY(v); if (y < y0) continue;
+        const w = Math.min(1, (y - y0) / (y1 - y0)), ws = w * w * (3 - 2 * w);
+        A.setXYZ(v, A.getX(v) + (nl[0] - A.getX(v)) * ws, A.getY(v) + (nl[1] - A.getY(v)) * ws, A.getZ(v) + (nl[2] - A.getZ(v)) * ws);
+        B.setX(v, B.getX(v) * (1 - ws)); M1.setW(v, M1.getW(v) * (1 - 0.7 * ws));
+      }
+      if (A) A.needsUpdate = true; if (B) B.needsUpdate = true; if (M1) M1.needsUpdate = true;
+    }
     this.meshes = hair ? [main, hair] : [main];
     const hopts = { neck: this.rbNeck ?? undefined, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
