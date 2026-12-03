@@ -3,10 +3,11 @@
  * mission's name set big in Franklin, the takings counting up, then it retracts. Original wording and layout
  * (no "mission passed" banner). Gameplay emits `missionEnd`; skippable with confirm/back or a tap.
  */
+import { cardWords } from '../cardWords';
 import { gradeWorld } from '../worldGrade';
 import { esc, money } from '../util';
 
-export interface MissionEnd { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[] }
+export interface MissionEnd { result: 'passed' | 'failed'; /** a side job (the card says so in its own words) */ side?: boolean; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[] }
 
 export class MissionCard {
   readonly el = document.createElement('div');
@@ -17,10 +18,11 @@ export class MissionCard {
     const ok = e.result === 'passed';
     this.cash = ok ? e.cash ?? 0 : 0; this.shown = 0; this.t = 0; this.dur = ok ? 6 : 5;
     this.el.className = `u-mcard ${ok ? 'pass' : 'fail'}`;
+    // narrative's words (content/ui/ui_cards.json): the head big, the mission or the reason under it
+    const w = cardWords(ok ? (e.side ? 'side_passed' : 'mission_passed') : 'mission_failed', { mission: e.title, reason: e.reason });
     this.el.innerHTML = `<div class="band"><div class="in">
-        <span class="lbl">${ok ? 'Done' : 'Failed'}</span>
-        <h2>${esc(e.title)}</h2>
-        ${!ok && e.reason ? `<p class="why">${esc(e.reason)}</p>` : ''}
+        <h2>${esc(w.head)}</h2>
+        ${w.sub ? `<p class="why">${esc(w.sub)}</p>` : ''}
         <div class="rows">${ok && e.cash ? '<div class="row money"><span>Your cut</span><b class="cash">$0.00</b></div>' : ''}${(e.lines ?? []).map((l) => `<div class="row"><span>${esc(l.label)}</span><b>${esc(l.value)}</b></div>`).join('')}</div>
       </div></div>`;
     this.el.style.display = '';
