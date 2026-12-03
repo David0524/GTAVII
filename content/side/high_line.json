@@ -1,0 +1,89 @@
+{
+  "id": "mission.side_high_line",
+  "kind": "side",
+  "title": "Freight on the High Line",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The old conductor",
+      "script": "dlg.enc_high_line_1"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "Up the ladder to the trestle",
+      "to": "W 30th St & 10th Ave",
+      "radius": 6,
+      "traversal": [
+        {
+          "move": "ladder",
+          "at": "a maintenance ladder up a steel column",
+          "marker": "tv.hl_w30_ladder"
+        }
+      ]
+    },
+    {
+      "id": "o3",
+      "type": "photo",
+      "text": "Photograph the freight train",
+      "subject": "prop.freight_train",
+      "minScreenFraction": 0.2,
+      "note": "Three boxcars and a caboose roll past at walking pace; weeds between the rails."
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Show Mr. Pryce",
+      "script": "dlg.enc_high_line_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$10; the print hangs in the Corwin lobby afterwards",
+    "money": 10,
+    "payNote": "Small stranger (density pass): $10; the print hangs in the Corwin lobby afterwards"
+  },
+  "where": "The elevated freight line (the High Line) over W 30th St at 10th Ave",
+  "systems": [
+    "climbing",
+    "photo mode"
+  ],
+  "mobile": "One ladder; the train is slow and big.",
+  "rank": 80,
+  "slice": false,
+  "durationMin": 4,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.rail_buff"
+  ],
+  "density": {
+    "fills": "10th Ave 28th–32nd (west edge)",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "after": {
+    "what": "A framed print of the freight train behind the Corwin desk.",
+    "owner": "interiors"
+  },
+  "note": "The High Line is a real place kept as itself (user: keep iconic real places). In 1974 it still carried the odd train.",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 30th St & 10th Ave"
+  }
+}

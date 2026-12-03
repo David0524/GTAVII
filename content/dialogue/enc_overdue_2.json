@@ -1,0 +1,45 @@
+{
+  "id": "dlg.enc_overdue_2",
+  "context": "Madison Ave. The old man stops at a bench, atlas open to page forty.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.atlas_thief",
+      "emotion": "quiet",
+      "text": "My father engraved these plates. Page forty is our street. It's gone now."
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Give it back. Visit it Tuesdays.",
+          "goto": "l_b"
+        },
+        {
+          "text": "Tear out page forty. Go.",
+          "goto": "l_k"
+        }
+      ]
+    },
+    {
+      "id": "l_b",
+      "speaker": "npc.atlas_thief",
+      "emotion": "rueful",
+      "text": "You're right. They keep it better than I would. Tuesdays, then.",
+      "goto": "l_e"
+    },
+    {
+      "id": "l_k",
+      "speaker": "npc.atlas_thief",
+      "emotion": "grateful",
+      "text": "One street. The library won't miss it. I'll miss it every day.",
+      "goto": "l_e"
+    },
+    {
+      "id": "l_e",
+      "speaker": "npc.librarian",
+      "emotion": "relieved",
+      "text": "Here's a reader's card. The map room has old postcards nobody ever claims."
+    }
+  ]
+}

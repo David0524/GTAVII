@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_overdue_1",
+  "context": "E 41st St, behind the library. A librarian in sensible shoes, out of breath.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.librarian",
+      "emotion": "aghast",
+      "text": "That man walked out with an 1898 city atlas under his raincoat. In July!"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.librarian",
+      "emotion": "pleading",
+      "text": "He's slow. He's eighty. Please don't hurt him. Please do hurry."
+    }
+  ]
+}

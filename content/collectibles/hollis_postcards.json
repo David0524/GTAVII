@@ -1,0 +1,230 @@
+{
+  "_note": "Hollis's 20 postcards (side.hollis_postcards). Placed by the density pass (narrative/tools/density.py, 3 Dec 2026): the first 9 fill single-block gaps. Each card shows the port, the year and one sentence (subtitle, his voice if audio records it). Pick-up gives item.hollis_postcard; bring them to Odessa in the Corwin lobby. The reader's card from side.overdue marks the three in readerCardReveals.",
+  "readerCardReveals": [
+    "postcard.hollis_14",
+    "postcard.hollis_18",
+    "postcard.hollis_20"
+  ],
+  "spots": [
+    {
+      "id": "postcard.hollis_01",
+      "at": "W 43rd St, 7th–8th Ave",
+      "hiding": "In the used-paperback bin outside a newsstand",
+      "port": "Liverpool",
+      "year": 1918,
+      "line": "Eighteen and seasick. Cook says I've got the hands for bread. Mama, I'm a baker now.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_02",
+      "at": "E 43rd St, 5th–Madison Ave",
+      "hiding": "In a hotel lobby's writing desk, under the blotter",
+      "port": "Marseille",
+      "year": 1921,
+      "line": "They put garlic in everything here. Now I put garlic in everything. Sorry, crew.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_03",
+      "at": "W 40th St, 7th–8th Ave",
+      "hiding": "Behind the brushes at a shoeshine stand by the bus terminal",
+      "port": "Buenos Aires",
+      "year": 1923,
+      "line": "Danced a tango with a lady twice my size. Lost a shoe. Kept the memory. Fair trade.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_04",
+      "at": "W 37th St, 9th–10th Ave",
+      "hiding": "Under a pawnshop's glass counter, with the old watches",
+      "port": "Yokohama",
+      "year": 1926,
+      "line": "The whole town's new since the quake. Folks here bow to the cook. I could get used to it.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_05",
+      "at": "W 33rd St, 9th–10th Ave",
+      "hiding": "In a box of old charts at a ship-chandler's junk shop",
+      "port": "Cape Town",
+      "year": 1928,
+      "line": "Table Mountain wears a cloud like a tablecloth. Even the mountains set a table here.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_06",
+      "at": "W 32nd St, 5th–6th Ave",
+      "hiding": "In a fence's shoebox marked MISC. PAPER",
+      "port": "Valparaíso",
+      "year": 1930,
+      "line": "Ninety-nine hills and every one has stairs. My knees send their regards.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_07",
+      "at": "W 27th St, 7th–8th Ave",
+      "hiding": "In a furrier's window, tucked behind a mink stole",
+      "port": "Bombay",
+      "year": 1932,
+      "line": "Made a curry that made the chief engineer cry. Happy tears, he says.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_08",
+      "at": "W 25th St, 9th–10th Ave",
+      "hiding": "On the corkboard of a seamen's reading room",
+      "port": "Shanghai",
+      "year": 1934,
+      "line": "Bought a jade cat for luck. The bosun bought two. Still unlucky. Proves something.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_09",
+      "at": "W 24th St, 7th–8th Ave",
+      "hiding": "A bookmark in a hotel lobby's lending shelf",
+      "port": "Naples",
+      "year": 1936,
+      "line": "A man here sings to his fish before he sells them. The fish don't mind. Neither did I.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_10",
+      "at": "Broadway & W 32nd St",
+      "hiding": "In the shipping-news rack at Hollis's own newsstand",
+      "port": "Oslo",
+      "year": 1937,
+      "line": "Sun's up at midnight. Baked bread at three in the morning and called it breakfast.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_11",
+      "at": "loc.poole_shine",
+      "hiding": "In Earl's tin of polishing rags",
+      "port": "Murmansk",
+      "year": 1942,
+      "line": "Convoy made it. Not all of it. I fed the ones who did. That's my war, and it's enough.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_12",
+      "at": "W 41st St, 9th–10th Ave",
+      "hiding": "In a jukebox's song-card slot at a Ninth Ave bar",
+      "port": "Algiers",
+      "year": 1943,
+      "line": "Oranges big as your fist. Hid a crate under the flour. Don't tell the captain.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_13",
+      "at": "W 29th St, 9th–10th Ave",
+      "hiding": "Taped under a bench in a church courtyard",
+      "port": "Manila",
+      "year": 1945,
+      "line": "War's over. The whole port sang. I sang too. I can't sing. Nobody minded.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_14",
+      "at": "E 38th St, 5th–Madison Ave",
+      "hiding": "In a rare-book dealer's 25-cent box",
+      "port": "Rotterdam",
+      "year": 1947,
+      "line": "They're putting the city back brick by brick. I carried bricks. Good bread here.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_15",
+      "at": "E 26th St, Madison–Park Ave",
+      "hiding": "In the lost-and-found at an insurance tower's lobby desk",
+      "port": "Lagos",
+      "year": 1949,
+      "line": "Market women here could run the Navy. Sold me a pot I didn't need. Best pot I own.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_16",
+      "at": "W 22nd St, 6th–7th Ave",
+      "hiding": "On a diner's POSTCARDS FROM OUR CUSTOMERS wall, crooked",
+      "port": "Pusan",
+      "year": 1951,
+      "line": "Another war, another galley. The men eat fast and don't complain. I complain for them.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_17",
+      "at": "W 39th St, 6th–7th Ave",
+      "hiding": "In a button wholesaler's drawer of oddments",
+      "port": "Honolulu",
+      "year": 1953,
+      "line": "Swam in water warm as soup. First time I ever got in the soup on purpose.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_18",
+      "at": "W 24th St, 5th–6th Ave",
+      "hiding": "In a stamp dealer's approvals book",
+      "port": "Piraeus",
+      "year": 1956,
+      "line": "Old men play backgammon on the dock like their lives depend on it. Maybe they do.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_19",
+      "at": "W 31st St & 8th Ave",
+      "hiding": "On the corkboard by the main post office's stamp windows",
+      "port": "Havana",
+      "year": 1958,
+      "line": "Music on every corner and a storm in the air. Glad we sailed when we did.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    },
+    {
+      "id": "postcard.hollis_20",
+      "at": "E 39th St, Madison–Park Ave",
+      "hiding": "In a Murray Hill antique shop's sea chest",
+      "port": "Baltimore",
+      "year": 1964,
+      "line": "Home port, last voyage. Whoever finds these: you're my shipmate now. That's how it works.",
+      "speaker": "char.walter_hollis",
+      "item": "item.hollis_postcard",
+      "glint": "close range (RDR2-style collectible glint, 6 m)"
+    }
+  ]
+}
