@@ -340,7 +340,12 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const sj = [JI.Head, 0, 0, 0], sw = [1, 0, 0, 0];
     const base = mb.count, i0 = mb.indexCount;
     const lc = lin('#1a1412');
+    // upper lashes only: the helper's lower lashes land ~1 cm under the eye once the face targets apply (dark marks on
+    // the cheeks of our generated heads: Mayhew, Mei-lin at 85 mm)
+    const eyeYl = (ff.eyeL[1] + ff.eyeR[1]) / 2;
     for (let i = 0; i < idx.length; i += 3) {
+      let my = 0; for (let c = 0; c < 3; c++) my += P[model.splitSrc[idx[i + c]] * 3 + 1] / 3;
+      if (my < eyeYl - 0.001) continue;
       const tri = [0, 1, 2].map((c) => {
         const sIdx = idx[i + c];
         let v = map.get(sIdx);

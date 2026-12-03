@@ -2132,3 +2132,9 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **Still open:**
   - The bun is still a smooth shell sphere (it needs strands wound round it).
   - The ICT neck plate at her collar.
+
+### Mayhew's close-up: stray lower lashes (2026-12-03) — shot 94
+- **Cause:** the dark marks about 1 cm under the eyes of our generated heads (Mayhew; Mei-lin before her own head) were MakeHuman's lower-lash helper, which lands below the eye once the face targets apply.
+- **Fix:** only the upper lashes are drawn now (lash triangles below the eye centre are skipped).
+- **Hair:** his comb-over is on strands since board 83.
+- **Still open:** his face is still our generated head (no pool match for a 46-year-old Caucasian man with his build). A baked identity like the five women's (board 89) is the next step if close-ups need him.
