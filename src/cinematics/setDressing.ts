@@ -1,0 +1,82 @@
+/**
+ * Small story props the cinematics place themselves (the engine's cutsceneProps does vehicles; interiors' furniture isn't
+ * ready). Only things an insert has to read: the ledger (M21's page nine, M17 on Nick's desk) and Hollis's radio (M22).
+ * Each is a few boxes and one canvas texture; the scene removes them at its end.
+ */
+import * as THREE from 'three/webgpu';
+import type { CutsceneProp } from './schema';
+
+function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d')!);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
+/** An open ledger: two ruled pages of dated entries, a pencilled C.M. in the margin, on a dark cloth-bound board. */
+function ledger(state?: string): THREE.Object3D {
+  const g = new THREE.Group();
+  const W = 0.46, D = 0.32; // open spread, metres
+  const board = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, 0.012, D + 0.02), new THREE.MeshStandardMaterial({ color: 0x2b1d16, roughness: 0.8 }));
+  board.position.y = 0.006; g.add(board);
+  const tex = canvasTex(1024, 712, (x) => {
+    x.fillStyle = '#e9e0c6'; x.fillRect(0, 0, 1024, 712);
+    x.fillStyle = 'rgba(120,90,40,0.10)'; x.fillRect(496, 0, 32, 712); // the gutter's shadow
+    for (const ox of [0, 528]) {
+      x.strokeStyle = 'rgba(70,90,150,0.45)'; x.lineWidth = 1.2;
+      for (let y = 70; y < 690; y += 22) { x.beginPath(); x.moveTo(ox + 24, y); x.lineTo(ox + 472, y); x.stroke(); }
+      x.strokeStyle = 'rgba(170,40,40,0.55)';
+      for (const cx of [ox + 92, ox + 330, ox + 400]) { x.beginPath(); x.moveTo(cx, 48); x.lineTo(cx, 690); x.stroke(); }
+      x.fillStyle = '#2a2a3a'; x.font = '15px "Courier New", monospace';
+      const months = ['OCT', 'NOV', 'DEC', 'JAN', 'FEB', 'MAR', 'APR', 'MAY'];
+      for (let i = 0; i < 27; i++) {
+        const y = 88 + i * 22, m = months[Math.floor(i / 4) % months.length], yr = i < 12 ? '71' : '72';
+        x.fillText(`${m} ${String(1 + (i * 7) % 28).padStart(2, '0')} ${yr}`, ox + 22, y);
+        x.fillText(['Corwin Ht.  rents', 'Mgmt fee', 'Repairs (none)', 'Transfer  CM', 'Petty'][i % 5], ox + 100, y);
+        x.fillText(String(120 + ((i * 37) % 880)).padStart(5, ' ') + '.00', ox + 334, y);
+      }
+    }
+    x.fillStyle = '#1c1c1c'; x.font = 'bold 22px "Courier New", monospace'; x.fillText('CORWIN HOTEL  -  ACCTS  1971', 34, 36);
+    x.fillStyle = 'rgba(60,60,60,0.85)'; x.font = 'italic 30px Georgia, serif'; x.fillText('C.M.', 474, 300); // pencil in the margin
+  });
+  const pages = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
+  pages.rotation.x = -Math.PI / 2; pages.position.y = 0.0135;
+  if (state !== 'closed') g.add(pages);
+  return g;
+}
+
+/** A 1960s table radio: wood case, cloth grille, one lit dial. */
+function radio(): THREE.Object3D {
+  const g = new THREE.Group();
+  const caseM = new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.55 });
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.16), caseM); box.position.y = 0.1; g.add(box);
+  const face = canvasTex(256, 160, (x) => {
+    x.fillStyle = '#3b2616'; x.fillRect(0, 0, 256, 160);
+    x.fillStyle = '#8a7a5c'; x.fillRect(12, 14, 140, 132); // grille cloth
+    x.strokeStyle = 'rgba(40,30,20,0.5)'; for (let i = 16; i < 150; i += 6) { x.beginPath(); x.moveTo(14, i); x.lineTo(150, i); x.stroke(); }
+    x.fillStyle = '#f2d58a'; x.fillRect(166, 26, 78, 40); // the lit dial
+    x.fillStyle = '#5a3a10'; x.font = '10px sans-serif'; x.fillText('55  70  90 110 140', 168, 50); x.fillRect(200, 28, 2, 36);
+    x.fillStyle = '#d8c9a0'; x.beginPath(); x.arc(186, 110, 14, 0, 7); x.arc(226, 110, 14, 0, 7); x.fill();
+  });
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(0.33, 0.19), new THREE.MeshStandardMaterial({ map: face, roughness: 0.7, emissive: 0x3a2a08, emissiveIntensity: 0.4 }));
+  front.position.set(0, 0.1, 0.0805); g.add(front);
+  return g;
+}
+
+const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio };
+
+/** Split a scene's props: the ones built here, and the rest (for the engine). */
+export function ownProps(list: CutsceneProp[]): { mine: CutsceneProp[]; engine: CutsceneProp[] } {
+  return { mine: list.filter((p) => BUILD[p.kind]), engine: list.filter((p) => !BUILD[p.kind]) };
+}
+
+/** Place the props this module builds; y is required (they sit on desks, not the ground). Returns the group to remove. */
+export function placeProps(list: CutsceneProp[], groundY: (x: number, z: number) => number = () => 0): THREE.Group {
+  const root = new THREE.Group(); root.name = 'cine-props';
+  for (const p of list) {
+    const o = BUILD[p.kind]?.(p.state); if (!o) continue;
+    o.position.set(p.at.x, p.at.y ?? groundY(p.at.x, p.at.z), p.at.z); o.rotation.y = p.heading ?? 0;
+    o.traverse((m) => { (m as THREE.Mesh).castShadow = true; (m as THREE.Mesh).receiveShadow = true; });
+    root.add(o);
+  }
+  return root;
+}

@@ -18,6 +18,7 @@ import type { UiHost } from '../shared/uiHost';
 import { Timeline } from './Timeline';
 import type { Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
+import { ownProps, placeProps } from './setDressing';
 import { kindOf } from './grammar';
 import { subtitleCard } from './subtitles';
 import { settings } from '../settings/Settings';
@@ -75,13 +76,20 @@ export class CinematicPlayer {
   }
   private touchHold: () => boolean = () => false;
 
+  private setProps: THREE.Group | null = null;
+
   async play(id: string, opts: PlayOptions = {}) {
     const { scene, dialogue, choices, speaker } = await loadCutscene(id);
     this.choicesOf = choices; this.held.clear(); this.waiting = false;
     this.scene = scene; this.opts = opts;
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
-    const props = (scene as { props?: import('./schema').CutsceneProp[] }).props; if (props?.length) this.host.cutsceneProps?.(props);
+    const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
+    if (props?.length) {
+      const { mine, engine } = ownProps(props);
+      if (engine.length) this.host.cutsceneProps?.(engine);
+      if (mine.length && this.host.scene) { this.setProps = placeProps(mine); this.host.scene.add(this.setProps); }
+    }
     this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n));
     this.tl = this.rebuild();
     this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '';
@@ -375,6 +383,7 @@ export class CinematicPlayer {
     this.host.cutsceneSet?.(null);
     this.host.post?.reset?.();
     this.host.clearCutsceneProps?.();
+    if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; }
     this.host.scene?.remove(this.actors);
     this.handOffCast(tl);
     this.host.playerVisible?.(true);

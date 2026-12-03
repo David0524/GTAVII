@@ -43,6 +43,12 @@ const still = (id: string, m: Mark, toward: Mark, clip: string, extra: Record<st
 });
 void still;
 
+/** A hand-placed camera: a fixed lens on a look point with a slow drift (rooms too small for the solver). */
+function fixCam(pos: V3, look: V3, lens: number, dur: number, drift: V3 = [0, 0, 0]): CamKey[] {
+  const f = r2(Math.hypot(pos[0] - look[0], pos[1] - look[1], pos[2] - look[2]));
+  return [{ t: 0, pos, look, lensMm: lens, focusM: f, fStop: 2.8 },
+    { t: dur, pos: [r2(pos[0] + drift[0]), r2(pos[1] + drift[1]), r2(pos[2] + drift[2])], look, lensMm: lens, focusM: f, fStop: 2.8, ease: 'linear' } as CamKey];
+}
 function actor(m: Mark, toward: Mark, clip: string, lookAt: string | null, more: Record<string, unknown> = {}) {
   return {
     keys: [{ t: 0, x: r2(m.at[0]), z: r2(m.at[1]), heading: r2(facing(m.at, toward.at)), ...(m.y !== undefined ? { y: m.y } : {}) }],
@@ -170,32 +176,35 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
    * x -473..-461). Delphine across the desk with the ledger; Nick at the east windows, then to the desk, then down.
    */
   m17_two_bankers: () => {
-    const Y = 70.32; // the office floor (Nick's desk top at 71.11); the cutting floor around it is 69.96
-    const nickWin: Mark = { at: [-461.9, -619.4], y: Y }, nickDesk: Mark = { at: [-463.0, -620.9], y: Y }, nickChair: Mark = { at: [-463.98, -621.3], y: Y };
-    const del: Mark = { at: [-463.9, -619.1], y: Y, second: true };
-    const ledger: V3 = [-463.95, r2(Y + 0.78), -620.2];
-    const S = 1 as const;
-    const D = (extra: Record<string, unknown> = {}) => actor(del, nickDesk, 'Sitting_Idle_Loop', 'nick', extra);
+    const Y = 70.32; // the office platform (Nick's desk top at 71.11); the cutting floor below the glass is 69.96
+    // Nick's office (interiors varelasCo.ts): x -461.55 (east wall) .. -466.41 (the partition to Eleni's), z -618.9 (the
+    // half-glazed front over the cutting floor) .. -623.1 (back wall). Too small for the solver's side angles: hand-placed.
+    const nickWin: Mark = { at: [-462.4, -619.3], y: Y }, nickDesk: Mark = { at: [-462.85, -620.5], y: Y }, nickChair: Mark = { at: [-463.98, -621.3], y: Y };
+    const del: Mark = { at: [-464.5, -619.45], y: Y, second: true };
+    const ledger: V3 = [-464.2, r2(Y + 0.79), -620.3];
+    const dHead: V3 = [del.at[0], r2(Y + 1.09), del.at[1]] /* seated: 0.64 × 1.7 */, nHead = (m: Mark): V3 => [m.at[0], r2(Y + 1.66), m.at[1]];
+    const D = (extra: Record<string, unknown> = {}) => actor(del, { at: [-464.3, -620.5] }, 'Sitting_Idle_Loop', 'nick', extra);
     const N = (m: Mark, clip = 'idle_relaxed', extra: Record<string, unknown> = {}) => actor(m, del, clip, 'delphine', extra);
     return {
       film: { grade: 'day', bloom: 1.2, flare: 0.4 }, interior: 'interior.varelas_office', anchor: { x: nickChair.at[0], z: nickChair.at[1] },
+      props: [{ kind: 'prop:ledger', at: { x: ledger[0], y: ledger[1], z: ledger[2] }, heading: 0 }],
       cast: { nick: { cast: 'char.nick_varelas', height: 1.8 }, delphine: { cast: 'char.delphine_moore', height: 1.7 } },
       shots: {
-        // the corner wide: gold light through the windows, the desk the size of a car; Delphine seated, Nick at the glass
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-470.8, r2(Y + 1.75), -615.8], look: [-463.4, r2(Y + 1.15), -620.4], lensMm: 24, focusM: 8, fStop: 4 },
-          { t: 5, pos: [-470.4, r2(Y + 1.75), -616.1], look: [-463.4, r2(Y + 1.15), -620.4], lensMm: 24, focusM: 8, fStop: 4, ease: 'linear' }] },
-          actors: { delphine: D(), nick: { ...N(nickWin), keys: [{ t: 0, x: nickWin.at[0], y: Y, z: nickWin.at[1], heading: r2(facing(nickWin.at, [-455, -619.4])) }] } } },
-        // Nick turns from the window
-        s2: { camera: { keys: shot('medium', nickWin, del, S, 50, 3.9) }, actors: { delphine: D(), nick: N(nickWin) } },
+        // the office wide from the back corner: Delphine seated at the desk facing us, Nick at the glass with his back to
+        // her, looking down on his cutting floor
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, ...fixCam([-466.05, r2(Y + 1.7), -622.75], [-463.0, r2(Y + 1.05), -619.6], 24, 5, [0.15, 0, 0.1]).map((k) => ({ ...k, t: k.t + 1.2 }))] },
+          actors: { delphine: D(), nick: { ...N(nickWin), keys: [{ t: 0, x: nickWin.at[0], y: Y, z: nickWin.at[1], heading: r2(facing(nickWin.at, [-462.4, -610])) }] } } },
+        // Nick turns from the window (past her shoulder)
+        s2: { camera: { keys: fixCam([-464.75, r2(Y + 1.45), -620.05], nHead(nickWin), 50, 3.9, [0, 0, 0.06]) }, actors: { delphine: D(), nick: N(nickWin) } },
         // Delphine sets the ledger on the desk and turns it to face him
-        s3: { camera: { keys: shot('close', del, nickWin, S, 85, 4, { subjectH: 1.22 }) },
+        s3: { camera: { keys: fixCam([-462.95, r2(Y + 1.3), -619.95], dHead, 85, 4, [0, 0, 0.04]) },
           actors: { delphine: D({ ik: [{ t: 0.6, chain: 'hand_r', at: ledger, blend: 0.4 }, { t: 2.6, chain: 'hand_r', at: null, blend: 0.4 }], expr: [{ t: 0, name: 'brow_raise', w: 0.2, blend: 0 }] }), nick: N(nickWin) } },
         // over Delphine: Nick at the desk reading the columns, impressed despite himself
-        s4: { camera: { keys: shot('ots', nickDesk, del, S, 50, 3.6) },
+        s4: { camera: { keys: fixCam([-465.05, r2(Y + 1.35), -619.2], [nickDesk.at[0], r2(Y + 1.55), nickDesk.at[1]], 50, 3.6, [0.04, 0, 0]) },
           actors: { delphine: D(), nick: N(nickDesk, 'idle_relaxed', { look: [{ t: 0, at: ledger, blend: 0 }], expr: [{ t: 1.4, name: 'brow_raise', w: 0.35, blend: 0.5 }] }) } },
-        s5: { camera: { keys: shot('close', del, nickDesk, S, 85, 4.9, { subjectH: 1.22 }) }, actors: { delphine: D({ expr: [{ t: 0, name: 'smirk', w: 0.2, blend: 0.4 }] }), nick: N(nickDesk) } },
-        // Nick sits: the desk between them, for the first time level; hold two beats, then back to play
-        s6: { camera: { toGameplay: true, keys: [...shot('medium', { at: [-463.95, -620.2], y: Y }, del, S, 40, 4.2, { cover: 1.9, height: 1.3 }), { t: 5.2, pos: [0, 0, 0], look: [0, 0, 0] }] },
+        s5: { camera: { keys: fixCam([-463.45, r2(Y + 1.35), -620.3], dHead, 75, 4.9, [0.03, 0, 0]) }, actors: { delphine: D({ expr: [{ t: 0, name: 'smirk', w: 0.2, blend: 0.4 }] }), nick: N(nickDesk) } },
+        // Nick sits: the desk between them in profile, for the first time level; hold two beats, then back to play
+        s6: { cross: true, camera: { toGameplay: true, keys: [...fixCam([-461.85, r2(Y + 1.3), -620.4], [-464.2, r2(Y + 1.0), -620.4], 35, 4.2, [0, 0, 0.05]), { t: 5.2, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { delphine: D(), nick: { ...N(nickChair, 'Sitting_Idle_Loop'), keys: [{ t: 0, x: nickDesk.at[0], y: Y, z: nickDesk.at[1], heading: r2(facing(nickDesk.at, del.at)) }, { t: 1.2, x: nickChair.at[0], y: Y, z: nickChair.at[1], heading: r2(facing(nickChair.at, del.at)) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }, { t: 1.0, clip: 'Sitting_Idle_Loop', blend: 0.4, loop: true }] } } },
       },
     };
@@ -210,8 +219,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const Y = 0.82;
     // the lobby has no table: the ledger lies open on the front desk's counter (the ledge at y+1.02), Bernard standing over
     // it with the magnifier, Odessa on the lobby sofa pulled round, Teddy at the end of the counter
-    const table: XZ = [-282.95, -678.45], top = r2(Y + 1.02); // on the desk's ledge (crullers' card lies at -283.2)
-    const bernard: Mark = { at: [-282.0, -678.6], y: Y }, odessa: Mark = { at: [-278.9, -678.3], y: Y, second: true }, teddy: Mark = { at: [-282.05, -679.8], y: Y, second: true };
+    const table: XZ = [-283.1, -678.85], top = r2(Y + 1.05); // on the desk window's counter shelf (x -283.37..-282.82, top 1.87), clear of the bell
+    const bernard: Mark = { at: [-282.45, -678.85], y: Y }, odessa: Mark = { at: [-278.9, -678.3], y: Y, second: true }, teddy: Mark = { at: [-282.4, -679.75], y: Y, second: true };
     const page: V3 = [table[0], top, table[1]];
     const S = 1 as const;
     const B = (extra: Record<string, unknown> = {}) => actor(bernard, { at: table }, 'idle_relaxed', null, extra);
@@ -220,14 +229,15 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const reading = { props: [{ t: 0, prop: 'magnifier', attach: 'hand_r' }, { t: 0, prop: 'spectacles', attach: '' }], ik: [{ t: 0, chain: 'hand_r', at: [r2(table[0] - 0.12), r2(top + 0.12), r2(table[1] + 0.05)], blend: 0 }], look: [{ t: 0, at: page, blend: 0 }] };
     return {
       film: { grade: 'tungsten', exposureEV: -0.7, vignette: 1.4 }, interior: 'interior.corwin_lobby', anchor: { x: table[0], z: table[1] },
+      props: [{ kind: 'prop:ledger', at: { x: page[0], y: top, z: page[2] }, heading: r2(Math.PI / 2) }],
       cast: { bernard: { cast: 'char.bernard_ostrow', height: 1.72 }, odessa: { cast: 'char.odessa_pruitt', height: 1.75 }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // midnight: one lamp, the radio on the desk, the ledger open on the table; Bernard bent over it with a magnifier
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-279.2, r2(Y + 1.7), -683.2], look: [table[0], r2(Y + 1.0), table[1]], lensMm: 28, focusM: 5.5, fStop: 4 },
-          { t: 6, pos: [-279.4, r2(Y + 1.62), -682.9], look: [table[0], r2(Y + 0.98), table[1]], lensMm: 28, focusM: 5, fStop: 4, ease: 'linear' }] },
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-279.7, r2(Y + 1.6), -681.4], look: [table[0], r2(Y + 1.25), r2(table[1] + 0.2)], lensMm: 28, focusM: 4.4, fStop: 4 },
+          { t: 6, pos: [-279.95, r2(Y + 1.55), -681.15], look: [table[0], r2(Y + 1.2), r2(table[1] + 0.2)], lensMm: 28, focusM: 4.1, fStop: 4, ease: 'linear' }] },
           actors: { bernard: B(reading), odessa: O(), teddy: T() } },
         // the magnifier over typed legal lines
-        s2: { camera: { keys: [{ t: 0, pos: [r2(page[0] - 0.05), r2(top + 0.55), r2(page[2] + 0.42)], look: page, lensMm: 115, focusM: 0.6, fStop: 2.8 }, { t: 5, pos: [r2(page[0] - 0.02), r2(top + 0.55), r2(page[2] + 0.4)], look: [r2(page[0] + 0.03), top, page[2]], lensMm: 115, focusM: 0.58, fStop: 2.8, ease: 'linear' }] },
+        s2: { camera: { keys: fixCam([r2(page[0] + 0.22), r2(top + 0.5), r2(page[2] + 0.4)], page, 100, 5, [0.02, -0.03, -0.02]) },
           actors: { bernard: B(reading), odessa: O(), teddy: T() } },
         // Bernard lowers the glass and takes off his reading spectacles
         s3: { camera: { keys: shot('medium', bernard, odessa, S, 45, 4.6) }, actors: { bernard: B({ expr: [{ t: 0.6, name: 'brow_furrow', w: 0.35, blend: 0.4 }] }), odessa: O(), teddy: T() } },
@@ -236,14 +246,14 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // Teddy, looking at the table, not at them
         s5: { camera: { keys: shot('close', teddy, bernard, S, 85, 4.6) }, actors: { bernard: B(), odessa: O(), teddy: T({ expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }) } },
         // page one: the dates from OCT 1971, C.M. in the margin, the magnifier face down on it; fade, then on
-        s6: { camera: { toGameplay: true, keys: [{ t: 0, pos: [r2(page[0] + 0.2), r2(top + 0.62), r2(page[2] + 0.3)], look: page, lensMm: 100, focusM: 0.7, fStop: 2.8 }, { t: 3, pos: [r2(page[0] + 0.18), r2(top + 0.58), r2(page[2] + 0.27)], look: page, lensMm: 100, focusM: 0.66, fStop: 2.8, ease: 'linear' }, { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
+        s6: { camera: { toGameplay: true, keys: [...fixCam([r2(page[0] + 0.3), r2(top + 0.55), r2(page[2] - 0.25)], page, 90, 3, [-0.02, -0.03, 0.02]), { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { bernard: B({ ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0 }] }), odessa: O(), teddy: T() } },
       },
     };
   },
   m22_the_address: () => {
     const Y = 0.82;
-    const radio: V3 = [-283.05, r2(Y + 1.12), -678.9];
+    const radio: V3 = [-283.05, r2(Y + 1.15), -678.9]; // the radio's dial, on the counter shelf (top y 1.87)
     const odessa: Mark = { at: [-280.7, -679.9], y: Y }, bernard: Mark = { at: [-280.7, -681.0], y: Y, second: true };
     const manny: Mark = { at: [-284.42, -678.39], y: Y, second: true }, teddy: Mark = { at: [-282.55, -677.7], y: Y };
     const S = -1 as const;
@@ -252,7 +262,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const strip = (o: Record<string, unknown>) => { const { _id, ...r } = o; void _id; return r; };
     return {
       film: { grade: 'tungsten', exposureEV: -0.5, vignette: 1.3 }, interior: 'interior.corwin_lobby', anchor: { x: -282, z: -679.5 },
-      props: [{ kind: 'prop:hollis_radio', at: { x: radio[0], y: r2(radio[1] - 0.12), z: radio[2] }, heading: r2(-Math.PI / 2) },
+      props: [{ kind: 'prop:hollis_radio', at: { x: radio[0], y: r2(radio[1] - 0.1), z: radio[2] }, heading: r2(Math.PI / 2) }, // the dial faces the lobby
         ...[-679.9, -681.0, -682.1].flatMap((z) => [-280.7, -279.8, -278.9].map((x) => ({ kind: 'furniture:folding_chair', at: { x, y: Y, z }, heading: r2(Math.PI / 2) })))],
       cast: { odessa: { cast: 'char.odessa_pruitt', height: 1.75 }, bernard: { cast: 'char.bernard_ostrow', height: 1.72 }, manny: { cast: 'char.manny_soto', height: 1.74 }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
