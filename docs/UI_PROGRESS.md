@@ -247,7 +247,7 @@ GTA VI is judged from public trailers and footage only. We study behaviour and q
 Narrative's `showIf {choice, option}` is accepted. Branch shots play only for the picked option; the timeline is rebuilt at the pick, so timing before the hold is unchanged. The tool lays out every branch, validation checks that each branch follows its hold, and m29 has a test for all four options.
 
 ## Cinematics milestone (M1 opening and offer, M2 crullers and shipmate, M3 rules), 2026-12-02
-Board: docs/research/cine/board_cine_01..07.jpg (tools/ui/board/rows_cine.py, `board.html?b=board_cine`), with the vs GTA V / VI / RDR2 notes per row.
+Board: docs/research/cine/board_cine_01..10.jpg (rows: tools/ui/board/rows_cine.py; pages: `SHOTS=<shots dir> python3 tools/ui/board/cine_board.py`), with the vs GTA V / VI / RDR2 notes per row and what is still wrong in each scene.
 - Camera grammar (docs/CINE_LANGUAGE.md) in code (src/cinematics/grammar.ts) and linted on every layout; all five scenes lint clean. A layout can mark a motivated 180° crossing (`cross: true`).
 - Blocking: tools/ui/cineBlock.ts writes the layouts. Exterior coverage is solved by the grammar. Room 1112 (shipmate) is hand-placed down the room's long axis, because the solver's side angles go through 3 m walls.
 - Runtime fixes from the captures:
