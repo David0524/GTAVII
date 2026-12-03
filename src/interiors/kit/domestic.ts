@@ -34,7 +34,7 @@ export function bed(k: Kit, f: Frame, w: number, len: number, wood: Mat, spread:
   pbox(k, f, -w / 2 + 0.02, 0.3, 0.02, w / 2 - 0.02, 0.5, len - 0.02, tint(M.enamelWhite, '#e8e4d8'), { collide: 'cover' });   // mattress
   B(k, f, -w / 2 - 0.02, 0.5, 0.3, w / 2 + 0.02, 0.56, len - 0.01, spread, 0.02);                          // spread over the top
   for (const sx of [-1, 1]) pbox(k, f, sx < 0 ? -w / 2 - 0.03 : w / 2 + 0.01, 0.2, 0.3, sx < 0 ? -w / 2 - 0.01 : w / 2 + 0.03, 0.55, len - 0.02, spread, { occlude: false });   // the drape
-  if (!k.low) for (let z = 0.45; z < len - 0.1; z += 0.12) pbox(k, f, -w / 2, 0.56, z, w / 2, 0.566, z + 0.03, tint(spread, '#f4ecdc'), { occlude: false });   // chenille rows
+  if (!k.low) for (let z = 0.45; z < len - 0.1; z += 0.12) pbox(k, f, -w / 2, 0.56, z, w / 2, 0.564, z + 0.025, { ...spread, c: spread.c.map((v) => Math.min(1, v * 1.18 + 0.03)) as typeof spread.c }, { occlude: false });   // chenille rows: a shade lighter than the spread
   for (const px of w > 1.1 ? [-w / 4, w / 4] : [0]) B(k, f, px - (w > 1.1 ? w / 4 - 0.06 : 0.3), 0.5, 0.06, px + (w > 1.1 ? w / 4 - 0.06 : 0.3), 0.66, 0.36, tint(M.enamelWhite, '#f4f0e6'), 0.06);   // pillows
   B(k, f, -w / 2 + 0.05, 0.56, len - 0.5, w / 2 - 0.05, 0.62, len - 0.12, o.blanket ?? tint(M.fabricCamel, '#a85a3a'), 0.03);   // folded blanket
 }

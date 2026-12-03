@@ -900,3 +900,27 @@ Per resident interior on Low: ≤150k tris, ≤80 draws, ≤16 MB textures (KTX2
 - **Textures:** every interior shares one 20-layer surface array (albedo plus detail). Each costs 2 × 20 × S² × 4 B: at 512² that is 42 MB, over budget. Low and phones now load 256² (10.5 MB, downsampled from the 512 files). Medium is 512² on desktop and High/Ultra 1024² on desktop. Lighting is baked into vertices, so there are no lightmap textures. KTX2 compression of the array is open for the engine and would cut it further.
 - **Lights:** all interior light is baked, so none is dynamic. Only `shade` lights are shadow candidates; LightOut says the engine promotes the 2 nearest the camera per cell. On Low it should take 1, which keeps the bank's 26 globe pools within budget.
 - **Draws:** the interior material is shared, so each cell costs one opaque and one glass draw, plus doors and models. The Corwin and Carmen's tower stay under 80 only because portal culling keeps a single floor resident.
+
+## The Varelas and Delphine flats, lived-in pass (3 Dec)
+
+Boards: `docs/interiors/varelas_apartment_v1v2.jpg` and `delphine_apartment_v1v2.jpg`. Oversight's references: Franklin's aunt's house and Floyd's apartment.
+
+**Shared helpers in homes.ts**
+- `bedroomExtras`: panelled bed, nightstands with lamps and a book, a chair with a cardigan and folded slacks, a hamper with a shirt spilling out, slippers, curtains, a picture rail and a rosette.
+- `bathExtras`: toilet, medicine cabinet with bottles, towels, shower curtain, mat, hamper, toothbrush glass and toilet roll.
+- `kitchenExtras`: calendar, clock, radio, dishes stacked and drying, glasses, cereal and coffee on the fridge, a fruit bowl and mail on the table.
+- `foyerExtras`: hall tree with coat and hat, telephone bench, runner, shoes by the door and a framed photo.
+
+**Delphine 7C**
+- A console TV with a doily, folded laundry on the sofa, a basket still to fold, magazines by the set, a floor lamp, framed photos over the TV, curtains, and a coffee table when the plan has a dining room.
+- Props/m²: living 10.6, bedroom 8.7, kitchen 11.6, bath 10.9, foyer 3.6.
+- Triangles: 52.3k High / 27.9k Low.
+
+**Varelas 11A**
+- Living room: a console TV, a floor lamp by Eleni's chair, a palm, a drinks cart with metaxa and ouzo, a lace runner with framed photos and a vase on the piano, the Greek paper on the coffee table, worry beads, and curtains.
+- Bedroom: Eleni's icon corner (shelf, icon, a burning red-glass kandili), a dresser with cologne and a jewellery box, a rug, and Nick's suit on a valet stand.
+- Gallery foyer: a console table with a mirror and a vase, a bench, two framed paintings, an urn of umbrellas and walking sticks, and a rug.
+- Props/m²: living 6.7, bedroom 4.7, kitchen 5.3, bath 6.2, foyer 1.4, dining 1.8. The bedroom and the 40 m² gallery foyer are under the homes target of 8. The flat is meant to read sparse and kept, and I have not padded it.
+- Triangles: 68.0k High / 30.6k Low.
+
+**Kit fix:** chenille rows on the bed are a shade lighter than the spread, so they no longer read as stripes.
