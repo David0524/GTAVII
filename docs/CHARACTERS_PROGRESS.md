@@ -1772,3 +1772,15 @@ delphine:act3    mh_delphine_suit
 - **Teddy's neck seam:** below the head's stitch, our body skin was pinker and glossier than the head's neck texture, leaving a band under the collar in close-ups.
   - Over the 12 cm below the stitch, the body now takes the head's measured neck colour (`meta.neckRGB`, tinted) and sheds its redness and 70% of its sheen.
   - The band is gone. A faint edge from the head mesh's lower boundary remains, and the shading models still differ; skin unification is in the hair-and-skin milestone.
+
+### Women's everyday kits (2026-12-03) — shot 72
+- **New kits** (`mhg_specs.json`; KTX2 tiers via `ktx2-garments.ts`, 2.6 MiB across all tiers). All from CC0 Toigo (MRT) pieces, logged in ASSETS.md:
+  - `mh_women_top_slacks`: tucked tee + wool pants.
+  - `mh_women_top_skirt`: tucked tee + long full skirt, on skirt bones.
+  - `mh_women_knit_slacks`: fisherman sweater + wool pants.
+- **Wiring:** `kitFor` gives a woman with no outer layer a kit for a top over trousers or jeans, a knit over trousers, or a top with a skirt. Crowd templates and the cast get them too (added to `CROWD_KITS`).
+- **Licence gate:** the ruffle-sleeve peasant blouse (Elvaerwyn) was the intended 1974 top, but its header says only "CC-by" with no version. The build's gate rejects that, so the tee stands in. A halter midi dress was built and then dropped, because no outfit uses it yet.
+- **Board:** Odessa now wears a fitted tee and slacks instead of the balloon pieces.
+- **Still open:**
+  - Women in a jacket or cardigan over a skirt (Anna, Mi-sook, Carmen) have no kit yet. That needs a women's jacket piece that works with the skirt kits.
+  - Trouser hems crumple at the ankle on the slacks kits.
