@@ -10,7 +10,18 @@ test('every context verb has a kind and a place in the priority list (read from 
   assert.ok(union.length >= 30);
   for (const k of union) { assert.ok(INTERACT_VERBS[k], `kind for ${k}`); assert.ok((INTERACT_PRIORITY as readonly string[]).includes(k), `priority for ${k}`); }
   assert.deepEqual([...INTERACT_PRIORITY].sort(), Object.keys(INTERACT_VERBS).sort());
-  assert.equal(INTERACT_KEYS.action, 'use'); assert.equal(INTERACT_KEYS.kbm, 'F');
+  assert.equal(INTERACT_KEYS.action, 'use');
+});
+
+test('the key on the prompt is the one the engine has bound (E interact, F car after the GTA V PC split), with a fallback', () => {
+  const r = rig(); r.g.cars.add({ id: 'c1', vclass: 'sedan', colour: 'tan', locked: false, keysIn: false, x: 2, z: 0 });
+  assert.equal(r.g.nearestInteractable()!.key, 'F', 'fallback: today\'s single F key');
+  r.g.bindKeyGlyphs((a, dev) => (dev === 'pad' ? 'Y' : a === 'vehicle' ? 'F' : 'E'));
+  const car = r.g.nearestInteractable()!; assert.equal(car.keyAction, 'vehicle'); assert.equal(car.key, 'F');
+  r.g.cars.cars.delete('c1'); r.sim.add('p1', 1.2, 0, { yaw: 0, nerve: 0.5 }); r.step(0.3);
+  const hi = r.g.nearestInteractable(); if (hi) { assert.equal(hi.keyAction, 'use'); assert.equal(hi.key, 'E'); }
+  { const pr = r.g.contextPrompt() ?? ''; if (pr.includes('Hold [')) assert.ok(pr.includes('Hold [E]'), pr); }
+  r.g.setContext({ device: 'pad' }); if (r.g.nearestInteractable()) assert.equal(r.g.nearestInteractable()!.key, 'Y');
 });
 
 test('nearestInteractable: a gun on the ground, a car, the cart fire; anchored where they are', () => {

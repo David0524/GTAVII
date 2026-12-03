@@ -443,8 +443,14 @@ export class Police extends Emitter<PoliceEvents> {
     if (u.state === 'leave') { if (u.t > 25) this.units.delete(u.id); return; }
     // a drawn gun in plain sight needs no description
     for (const s of suspects) {
-      if (!s.weaponDrawn || s.indoors || ['pursuit', 'approach', 'encounter', 'arrest', 'leave', 'roadblock'].includes(u.state)) continue;
-      if (Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 28 && this.canSee(u, s.pos)) { this.witnessedByUnit('menacing', s, s.pos); return; }
+      if (!s.weaponDrawn || s.indoors || s.subway || ['pursuit', 'approach', 'encounter', 'arrest', 'leave', 'roadblock'].includes(u.state)) continue;
+      if (Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 28 && this.canSee(u, s.pos, this.sightFor(u, s))) {
+        // already on his report: that's a sighting, he moves in (re-filing every think tick froze the report: heat
+        // floored, last sighting reset, a chase that could never cool; found by the escape bench at L5)
+        const mine = r && r.perp === s.id ? r : null;
+        if (mine) { mine.lastKnown = [s.pos[0], s.pos[2]]; mine.sinceSighting = 0; u.lastSeen = [s.pos[0], s.pos[2]]; u.recog = 1; this.setState(u, 'approach'); this.emit('stop', { unit: u.id, suspect: s.id }); return; }
+        this.witnessedByUnit('menacing', s, s.pos); return;
+      }
     }
     if (u.report === null && (u.state === 'post' || u.state === 'search') && this.onFile.length && this.recogniseOnFile(u, suspects)) return;
     // look for anyone fitting a description this unit knows

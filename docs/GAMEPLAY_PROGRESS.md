@@ -1450,3 +1450,25 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - **An alley is a gamble.** Half sight means the cop who does see him is close. Five of 15 skilled alley runs ended in cuffs.
   - **One L5 subway run hit the 900 s cap.** It is not diagnosed yet.
 - **Tests:** `chase_feel.test.ts` now has 7 tests, including run-down and one resisting charge. 311 pass in all.
+
+## The L5 subway cap was a stuck state: a visible gun re-filed every tick (2026-12-03)
+- **Symptom:** two L5 subway runs (the same start, skilled and naive) hit 900 s. He was underground, yet heat sat frozen at 2.60, the last sighting reset to 0 every tick, and every car sat "enroute" for 12 minutes.
+- **Cause.** The police's "a drawn gun in plain sight needs no description" check:
+  - It skipped a suspect who was indoors but not one in the subway, so the cops on the street above "saw" the revolver Teddy carries in shirt-sleeves (84°F, so it shows) through the ground.
+  - A cop who was already on his report re-filed a fresh `menacing` report on every think tick. Each re-file floored the heat at the report's severity and reset the last sighting. The report could never cool.
+  - The same loop explains the earlier alley "catches": a cop who spotted the gun from the alley mouth kept the report hot.
+- **Fix:**
+  - The subway is skipped like indoors.
+  - Sight for the gun check uses `sightFor`, so the alley halving applies.
+  - A cop already on his report treats the gun as a sighting and moves in. He does not file again.
+- **Regression test:** in `chase_feel.test.ts`. It fails on the old code (checked) and passes now.
+- **Bench after the fix:**
+  - No caps anywhere.
+  - Skilled: zero caught.
+  - Naive: caught only at L4–L5, and only when he keeps moving (run, subway walk, alley at L5).
+  - Skilled L5: alley 216 s, subway 247 s. Naive L5: subway 164 s (1 of 3 escaped).
+- **Key map follows the engine:**
+  - Each verb now names its action (`INTERACT_ACTION`): getting in or out of a car is `vehicle`, everything else is `use`. That matches oversight's GTA V-on-PC split (E interact, F car).
+  - The engine calls `g.bindKeyGlyphs((action, device) => glyph)` with its live, rebindable bindings. `nearestInteractable().key` and `contextPrompt()` then show the key the player actually has.
+  - Until the engine binds, the fallback mirrors today's single F `use` key, so the prompt is never wrong in either state.
+- **Tests:** 313 pass.

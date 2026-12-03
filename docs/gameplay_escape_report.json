@@ -153,9 +153,9 @@
      "radio_car"
     ],
     "peakUnits": 3,
-    "escaped": "2/3",
+    "escaped": "3/3",
     "median": 91.8,
-    "caught": 1,
+    "caught": 0,
     "cap": 0
    },
    "hide": {
@@ -217,9 +217,9 @@
      "sector_car"
     ],
     "peakUnits": 4,
-    "escaped": "2/3",
+    "escaped": "3/3",
     "median": 118.5,
-    "caught": 1,
+    "caught": 0,
     "cap": 0
    },
    "hide": {
@@ -287,9 +287,9 @@
      "sector_car"
     ],
     "peakUnits": 6,
-    "escaped": "2/3",
+    "escaped": "3/3",
     "median": 150,
-    "caught": 1,
+    "caught": 0,
     "cap": 0
    },
    "hide": {
@@ -362,9 +362,9 @@
      "sector_car"
     ],
     "peakUnits": 8,
-    "escaped": "1/3",
-    "median": 187.3,
-    "caught": 2,
+    "escaped": "3/3",
+    "median": 216,
+    "caught": 0,
     "cap": 0
    },
    "hide": {
@@ -390,10 +390,10 @@
      "sector_car"
     ],
     "peakUnits": 9,
-    "escaped": "2/3",
-    "median": 259.5,
+    "escaped": "3/3",
+    "median": 247,
     "caught": 0,
-    "cap": 1
+    "cap": 0
    },
    "change": {
     "kinds": [
@@ -492,9 +492,9 @@
      "radio_car"
     ],
     "peakUnits": 3,
-    "escaped": "2/3",
+    "escaped": "3/3",
     "median": 91.8,
-    "caught": 1,
+    "caught": 0,
     "cap": 0
    },
    "hide": {
@@ -556,9 +556,9 @@
      "sector_car"
     ],
     "peakUnits": 4,
-    "escaped": "2/3",
+    "escaped": "3/3",
     "median": 118.5,
-    "caught": 1,
+    "caught": 0,
     "cap": 0
    },
    "hide": {
@@ -626,9 +626,9 @@
      "sector_car"
     ],
     "peakUnits": 6,
-    "escaped": "2/3",
+    "escaped": "3/3",
     "median": 150,
-    "caught": 1,
+    "caught": 0,
     "cap": 0
    },
    "hide": {
@@ -729,10 +729,10 @@
      "sector_car"
     ],
     "peakUnits": 9,
-    "escaped": "0/3",
-    "median": null,
+    "escaped": "1/3",
+    "median": 163.5,
     "caught": 2,
-    "cap": 1
+    "cap": 0
    },
    "change": {
     "kinds": [
@@ -1063,9 +1063,9 @@
     -750,
     -160
    ],
-   "result": "caught",
+   "result": "escaped",
    "naive": false,
-   "t": 46.5,
+   "t": 135,
    "kinds": [
     "foot",
     "radio_car"
@@ -1308,9 +1308,9 @@
     -750,
     -160
    ],
-   "result": "caught",
+   "result": "escaped",
    "naive": false,
-   "t": 46.5,
+   "t": 192.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -1568,15 +1568,16 @@
     -750,
     -160
    ],
-   "result": "caught",
+   "result": "escaped",
    "naive": false,
-   "t": 46.5,
+   "t": 180.3,
    "kinds": [
     "foot",
     "radio_car",
+    "roadblock",
     "sector_car"
    ],
-   "peakUnits": 4
+   "peakUnits": 6
   },
   {
    "level": 4,
@@ -1821,9 +1822,9 @@
     -250,
     -1360
    ],
-   "result": "caught",
+   "result": "escaped",
    "naive": false,
-   "t": 136.3,
+   "t": 298.5,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1840,15 +1841,17 @@
     -750,
     -160
    ],
-   "result": "caught",
+   "result": "escaped",
    "naive": false,
-   "t": 46.5,
+   "t": 216,
    "kinds": [
     "foot",
+    "plainclothes",
     "radio_car",
+    "roadblock",
     "sector_car"
    ],
-   "peakUnits": 4
+   "peakUnits": 8
   },
   {
    "level": 5,
@@ -1952,9 +1955,9 @@
     -750,
     -160
    ],
-   "result": "cap",
+   "result": "escaped",
    "naive": false,
-   "t": 900,
+   "t": 163.5,
    "kinds": [
     "foot",
     "plainclothes",
@@ -2333,9 +2336,9 @@
     -750,
     -160
    ],
-   "result": "caught",
+   "result": "escaped",
    "naive": true,
-   "t": 46.5,
+   "t": 135,
    "kinds": [
     "foot",
     "radio_car"
@@ -2578,9 +2581,9 @@
     -750,
     -160
    ],
-   "result": "caught",
+   "result": "escaped",
    "naive": true,
-   "t": 46.5,
+   "t": 192.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -2838,15 +2841,16 @@
     -750,
     -160
    ],
-   "result": "caught",
+   "result": "escaped",
    "naive": true,
-   "t": 46.5,
+   "t": 262,
    "kinds": [
     "foot",
     "radio_car",
+    "roadblock",
     "sector_car"
    ],
-   "peakUnits": 4
+   "peakUnits": 6
   },
   {
    "level": 4,
@@ -3093,7 +3097,7 @@
    ],
    "result": "caught",
    "naive": true,
-   "t": 133.3,
+   "t": 179,
    "kinds": [
     "foot",
     "plainclothes",
@@ -3112,13 +3116,15 @@
    ],
    "result": "caught",
    "naive": true,
-   "t": 46.5,
+   "t": 290.3,
    "kinds": [
     "foot",
+    "plainclothes",
     "radio_car",
+    "roadblock",
     "sector_car"
    ],
-   "peakUnits": 4
+   "peakUnits": 8
   },
   {
    "level": 5,
@@ -3222,9 +3228,9 @@
     -750,
     -160
    ],
-   "result": "cap",
+   "result": "escaped",
    "naive": true,
-   "t": 900,
+   "t": 163.5,
    "kinds": [
     "foot",
     "plainclothes",

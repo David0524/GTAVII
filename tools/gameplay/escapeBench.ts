@@ -5,7 +5,7 @@ import { escapeRun, LEVELS, STRATS, STARTS, HEAT, BAND, TACTIC_BAND, type Strate
 
 const run = escapeRun;
 const rows: ReturnType<typeof run>[] = [];
-if (process.env.TRACE) { const [l, st] = process.env.TRACE.split(','); run(+l, STARTS[0], st as Strategy, 1974, !!process.env.NAIVE); process.exit(0); }
+if (process.env.TRACE) { const [l, st, si] = process.env.TRACE.split(','); const k = +(si ?? 0); run(+l, STARTS[k], st as Strategy, 1974 + k, !!process.env.NAIVE); process.exit(0); }
 for (const naive of [false, true]) for (const level of LEVELS) for (const strat of STRATS) for (let s = 0; s < STARTS.length; s++) rows.push(run(level, STARTS[s], strat, 1974 + s, naive));
 const tableFor = (naive: boolean) => LEVELS.map((level) => {
   const o: Record<string, unknown> = { level, band: BAND[level] };

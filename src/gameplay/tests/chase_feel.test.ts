@@ -102,3 +102,20 @@ test('run down: a cop on foot reaches a man who is only jogging and tackles him;
   for (let i = 0; i < 2; i++) { (b.ps as any).setState(b.cop, 'encounter'); b.cop.x = b.r.pos[0]; b.cop.z = b.r.pos[2] - 12; b.r.step(0.6); }
   assert.equal(rep.kinds.filter((k) => k === 'resisting').length, 1); assert.ok(rep.heat <= h + 0.8 + 1e-9);
 });
+
+test('regression (L5 subway cap): a visible gun underground is not "seen"; a cop already on him moves in instead of re-filing every tick', () => {
+  const r = rig(); const ps = r.g.policeSys; const lead = 'char.teddy_arce';
+  r.g.giveItem(lead, 'weapon.service', 1); r.g.setContext({ tempF: 84 }); // shirt-sleeves: the revolver shows
+  const cop = r.g.registerPolice('foot', ps.precinctAt(0, 0).id, 0, -15, { corrupt: 0 }); cop.yaw = Math.PI;
+  r.g.crime('assault', { visible: true }); r.until(() => ps.reportFor('player') !== null, 10);
+  const rep = ps.reportFor('player')!; assert.ok(rep);
+  // he's lost him and is searching; the suspect goes down the subway stairs right in front of him
+  (ps as any).setState(cop, 'search'); cop.searchPts = [[0, -15]]; cop.yaw = Math.PI;
+  let filed = 0; ps.on('reportFiled', () => { filed++; });
+  r.g.setContext({ subway: true }); rep.sinceSighting = 40; r.step(3);
+  assert.equal(filed, 0, `underground: nobody saw the gun (${filed} reports filed)`);
+  assert.ok(rep.sinceSighting > 40, 'and the sheet keeps ageing');
+  r.g.setContext({ subway: false }); (ps as any).setState(cop, 'search'); r.step(3);
+  assert.equal(filed, 0, `back on the street, the searching cop moves in on the man he's after; he doesn't file again (${filed})`);
+  assert.ok(rep.kinds.filter((k) => k === 'menacing').length <= 1, rep.kinds.join(','));
+});

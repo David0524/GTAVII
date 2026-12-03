@@ -183,7 +183,10 @@ export interface PlayerCombatState {
 }
 
 /** What `nearestInteractable()` returns: one prompt, anchored in the world. */
-export interface Interactable { id: string; verb: string; label: string; kind: InteractKind; keyAction: 'use'; alt: { verb: string; label: string } | null; worldPos: [number, number, number] | null }
+export interface Interactable { id: string; verb: string; label: string; kind: InteractKind; keyAction: InteractAction; /** the glyph the player has bound right now (engine's bindKeyGlyphs), e.g. 'E', 'F', 'Y' */ key: string; alt: { verb: string; label: string } | null; worldPos: [number, number, number] | null }
+/** which input action a verb is on: everything is 'use' (interact), except getting in and out of a car, 'vehicle' (GTA V on PC: E interact, F car) */
+export type InteractAction = 'use' | 'vehicle';
+export const INTERACT_ACTION: Record<string, InteractAction> = { enterVehicle: 'vehicle', exitVehicle: 'vehicle' };
 export type InteractKind = 'item' | 'door' | 'vendor' | 'vehicle' | 'person' | 'police' | 'fire' | 'phone' | 'prop' | 'body' | 'cover' | 'horse' | 'self';
 /** Every context verb, what kind of thing it acts on. All of them are on the one `use` key (F / pad Y / touch context button). */
 export const INTERACT_VERBS: Record<string, InteractKind> = {
@@ -203,8 +206,11 @@ export const INTERACT_VERBS: Record<string, InteractKind> = {
 };
 /** contextAction's priority, highest first (when two are in reach the first wins; the order is the code's, listed for UI and QA). */
 export const INTERACT_PRIORITY = ['surrender', 'payOff', 'exitVehicle', 'holdOn', 'restrain', 'loadQuarry', 'tackle', 'stowBody', 'dropBody', 'carryBody', 'pickUp', 'takedown', 'answerPhone', 'enterVehicle', 'usePhone', 'openHydrant', 'talk', 'door', 'grabSpill', 'buy', 'shine', 'monte', 'spare', 'shoveBack', 'sootheHorse', 'takeHalter', 'douse', 'collect', 'leanOnWitness', 'apologise', 'greet', 'leaveCover', 'cover'] as const;
-/** The key map UI shows (the engine owns the bindings: src/input/Input.ts; 'use' is rebindable). */
-export const INTERACT_KEYS = { action: 'use', kbm: 'F', pad: 'Y', touch: 'context button', holdForAltS: 0.45 } as const;
+/**
+ * Fallback glyphs until the engine calls `bindKeyGlyphs` with its live bindings (it owns src/input/Input.ts, and the
+ * player can rebind). These mirror the engine's map as of today: one F 'use' key for everything, cars included.
+ */
+export const INTERACT_KEYS = { action: 'use', kbm: 'F', pad: 'Y', touch: 'context button', holdForAltS: 0.45, fallback: { use: { kbm: 'F', pad: 'Y', touch: 'context' }, vehicle: { kbm: 'F', pad: 'Y', touch: 'context' } } } as const;
 
 export class Gameplay {
   readonly reg: Registry;
@@ -1708,7 +1714,16 @@ export class Gameplay {
   nearestInteractable(_playerPos?: readonly number[]): Interactable | null {
     const c = this.contextAction(); if (!c) return null;
     const alt = c.alt ? { verb: c.alt.kind as string, label: c.alt.label } : null;
-    return { id: c.target ?? c.kind, verb: c.kind, label: c.label, kind: INTERACT_VERBS[c.kind] ?? 'self', keyAction: 'use', alt, worldPos: this.interactPos(c.kind, c.target) };
+    const action = INTERACT_ACTION[c.kind] ?? 'use';
+    return { id: c.target ?? c.kind, verb: c.kind, label: c.label, kind: INTERACT_VERBS[c.kind] ?? 'self', keyAction: action, key: this.keyGlyph(action), alt, worldPos: this.interactPos(c.kind, c.target) };
+  }
+  private glyphs: ((action: InteractAction, device: 'mouse' | 'pad' | 'touch') => string | null) | null = null;
+  /** The engine hands over its live bindings so every prompt shows the key the player actually has (never a stale 'F'). */
+  bindKeyGlyphs(fn: (action: InteractAction, device: 'mouse' | 'pad' | 'touch') => string | null) { this.glyphs = fn; }
+  keyGlyph(action: InteractAction = 'use') {
+    const dev = this.pc.device === 'pad' ? 'pad' : this.pc.device === 'touch' ? 'touch' : 'mouse';
+    const live = this.glyphs?.(action, dev); if (live) return live;
+    const f = INTERACT_KEYS.fallback[action]; return dev === 'pad' ? f.pad : dev === 'touch' ? f.touch : f.kbm;
   }
   private interactPos(verb: string, target?: string): [number, number, number] | null {
     if (!target) return null;
@@ -3208,7 +3223,7 @@ export class Gameplay {
   /** For UI's radial fill on pad and keys: how far into the hold for the alternate (0..1), while `use` is down and an alternate is on offer. */
   useHold() { const u = this.useBtn; if (!u.down || u.fired) return null; const c = this.contextAction(); return c?.alt ? { progress: Math.min(1, u.t / Gameplay.HOLD_ALT), main: c.label, alt: c.alt.label } : null; }
   /** The prompt chip: "Say hello · Hold [F] Mouth off" ([Y] on pad); just the label when there's no alternate. */
-  contextPrompt(glyph = this.pc.device === 'pad' ? 'Y' : 'F') {
+  contextPrompt(glyph = this.keyGlyph('use')) {
     const c = this.contextAction(); if (!c) return null;
     return c.alt ? `${c.label} · Hold [${glyph}] ${c.alt.label}` : c.label;
   }

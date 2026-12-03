@@ -125,7 +125,7 @@ export function escapeRun(level: number, start: [number, number], strat: Strateg
       if (heading[1] && Math.abs(me.z - nz) < speed * DT) me.z = nz;
     }
     pos[0] = me.x; pos[2] = me.z;
-    if (process.env.TRACE === `${level},${strat}` && start === STARTS[0] && Math.abs(t % 10) < DT / 2) { const r = g.policeSys.reports.find((x) => x.perp === 'player'); console.log(t, ph, r?.heat.toFixed(2), r?.sinceSighting.toFixed(0), hidden, [...g.policeSys.units.values()].map((u) => u.kind[0] + ':' + u.state).join(' ')); }
+    if (process.env.TRACE?.startsWith(`${level},${strat}`) && Math.abs(t % 10) < DT / 2) { const r = g.policeSys.reports.find((x) => x.perp === 'player'); console.log(t, (g as any).time?.toFixed?.(0), g.policeSys.time.toFixed(0), r?.id, g.policeSys.reports.length, ph, r?.heat.toFixed(2), r?.sinceSighting.toFixed(0), hidden, me.x.toFixed(0), me.z.toFixed(0), seen, [...g.policeSys.units.values()].map((u) => u.kind[0] + ':' + u.state).join(' ')); }
     { const chased = !hidden && !inAlley && g.policeSys.phase('player') === 'pursuit', sp = chased && g.canSprint(); g.setContext({ speed: hidden || inAlley ? 0 : chased ? (sp ? 5 : 3.2) : 1.4, sprinting: sp }); }
     g.update(DT);
   }
