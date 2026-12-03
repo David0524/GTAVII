@@ -1251,3 +1251,32 @@ Board: `docs/interiors/pigeon_roof_v1v2.jpg`.
 - The dressing's `y` was checked against the building's real top: both are 21.86 here.
 
 **Validator and budget:** 0 issues; the pigeon roof is in the default list. Low is 16k tris.
+
+## The pigeon roof v3, judged in-engine (oversight 3 Dec)
+
+Board: `docs/interiors/pigeon_roof_v3_engine.jpg`. It is shot in the real game with the sky, the city and neighbors' water towers, at golden hour (7:40 pm) and at dusk (8:40 pm) on the game date, June 21.
+
+**How to shoot in-engine:** `?cam=x,y,z,yaw,pitch&time=HH:MM&timescale=0&at=x,z,h&title=0` (world coordinates).
+
+**Shared rock dove** (`src/shared/pigeon.ts`, with `pigeonThree.ts` for three.js):
+- Procedural, so no asset and no licence: a bird silhouette, blue-grey body, paler wings with two dark bars, an iridescent green and purple neck, coral feet.
+- 448 tris on High, 336 on Low.
+- Four poses (stand, peck, preen, flap) share one topology, so they work as morph targets for idles. `createPigeon()` returns a mesh with `morphTargetInfluences` = [peck, preen, flap].
+- `Kit.rawMesh` bakes it into interiors.
+
+**Roof surface**
+- `Kit.polyFloor` lays our own membrane over the footprint (ear-clipped; collinear points are dropped, with a fan fallback).
+- `Pat.Tar` gives it rolled-roofing courses with laps and shadow lines, sun-faded areas, gravel ballast in patches, fresh-tar repairs with noisy edges, and grit.
+- Puddles reflect the sky by time of day: the glass material now has the window-colour uniform.
+
+**Architecture**
+- A brick parapet on every footprint edge, with tar flashing and a stone coping cap, gapped where the chase plank crosses.
+- Cast-iron vent stacks and a hipped wire-glass skylight.
+- The fire escape's gooseneck ladder over the rear parapet.
+
+**Coop**
+- Posts and rails, board walls with gaps and battens, a braced underside, a deep roof with rafter ends.
+- Diagonal chicken wire with real gaps, a wire door, nest boxes, perches, and a bob-wire trap over the landing board.
+- Birds on the board, inside, on the roof and on the tar.
+
+**Validator and budget:** 0 issues. Low is 25k tris.
