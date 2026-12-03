@@ -65,10 +65,42 @@ function throughPortal(p: number[], q: number[], pt: PortalOut['pts']) {
 }
 
 const WS = [[0.25, 0.3], [0.75, 0.3], [0.25, 0.8], [0.75, 0.8], [0.5, 0.55], [0.5, 0.95]];
-export interface BakeOpts { quality: 'low' | 'medium' | 'high' | 'ultra'; occluders: Box[]; bounds: Box }
+export interface BakeOpts { quality: 'low' | 'medium' | 'high' | 'ultra'; occluders: Box[]; bounds: Box; contacts?: Box[] }
+
+/**
+ * Contact shadows (art pass v3, oversight: "everything floats"): every prop's AABB darkens the up-facing surfaces under
+ * and around it, crisp where it touches and softer the higher it stands (a desk top shades the floor broadly, a chair leg
+ * leaves a small dark ring). Independent of the occupancy grid, so thin props count too. Bucketed on a 0.5 m grid.
+ */
+class Contacts {
+  private grid = new Map<number, number[]>();
+  constructor(private boxes: Box[]) {
+    boxes.forEach((b, i) => {
+      const m = 0.6;
+      for (let gx = Math.floor((b[0] - m) * 2); gx <= Math.floor((b[3] + m) * 2); gx++) for (let gz = Math.floor((b[2] - m) * 2); gz <= Math.floor((b[5] + m) * 2); gz++) {
+        const key = gx * 100003 + gz; (this.grid.get(key) ?? this.grid.set(key, []).get(key)!).push(i);
+      }
+    });
+  }
+  /** multiplier in [0.3, 1] for a surface point with an upward normal */
+  at(x: number, y: number, z: number) {
+    const list = this.grid.get(Math.floor(x * 2) * 100003 + Math.floor(z * 2)); if (!list) return 1;
+    let f = 1;
+    for (const i of list) {
+      const b = this.boxes[i], h = b[1] - y;
+      if (h < -0.02 || h > 1.6) continue;
+      const dx = Math.max(b[0] - x, 0, x - b[3]), dz = Math.max(b[2] - z, 0, z - b[5]), d = Math.hypot(dx, dz);
+      const hh = Math.max(0, h), spread = 0.2 + 0.4 * hh, size = Math.min(1, ((b[3] - b[0]) + (b[5] - b[2])) / 0.5);
+      const s = (0.62 / (1 + 1.2 * hh)) * size * Math.exp(-d / spread);
+      if (s > 0.01) f *= 1 - s;
+    }
+    return Math.max(0.3, f);
+  }
+}
 
 export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[], o: BakeOpts) {
   const occ = o.quality === 'low' ? null : new Occupancy(o.bounds, o.occluders);
+  const con = o.contacts && o.contacts.length ? new Contacts(o.contacts) : null;
   const aoRays = o.quality === 'high' || o.quality === 'ultra' ? 6 : o.quality === 'medium' ? 3 : 0;
   // expand tube lights into 3 point samples
   const pl: LightOut[] = [];
@@ -98,12 +130,13 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
       for (const mesh of [c.opaque, c.glass]) if (mesh) for (let v = 0; v < mesh.light.length / 4; v++) { const ny = mesh.normal[3 * v + 1]; mesh.light[4 * v + 3] = 0.55 + 0.45 * Math.max(0, ny); }
       continue;
     }
-    for (const mesh of [c.opaque, c.glass]) if (mesh) bakeMesh(mesh, c, sources, myWindows, occ, aoRays, hemi);
+    for (const mesh of [c.opaque, c.glass]) if (mesh) bakeMesh(mesh, c, sources, myWindows, occ, aoRays, hemi, con);
   }
 }
 
-function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: PortalOut | null; via2?: PortalOut; id: number }[], wins: PortalOut[], occ: Occupancy | null, aoRays: number, hemi: number[][]) {
+function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: PortalOut | null; via2?: PortalOut; id: number }[], wins: PortalOut[], occ: Occupancy | null, aoRays: number, hemi: number[][], con: Contacts | null) {
   const P = m.position, N = m.normal, L = m.light, nv = P.length / 3, b = c.box;
+  const AO = new Float32Array(nv);
   let sumR = 0, sumG = 0, sumB = 0;
   for (let v = 0; v < nv; v++) {
     const x = P[3 * v], y = P[3 * v + 1], z = P[3 * v + 2], nx = N[3 * v], ny = N[3 * v + 1], nz = N[3 * v + 2];
@@ -164,17 +197,21 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
       }
       ao *= 1 - 0.7 * (hit / aoRays); // contact shadows under furniture, at wall bases and around columns
     }
+    if (con && ny > 0.5) ao *= con.at(x, y, z);
+    AO[v] = ao;
     L[4 * v] = r * ao; L[4 * v + 1] = g * ao; L[4 * v + 2] = bl * ao; L[4 * v + 3] = sky * ao;
     sumR += r; sumG += g; sumB += bl;
   }
   // one-bounce fill: a fraction of the mean direct light, everywhere in the cell (AO-weighted)
   // art pass (oversight 3 Dec, GTA VI bar: nothing reads black in a screenshot): a stronger bounce plus an absolute warm
   // floor until the engine's GI and probes land; dead fixtures still leave visibly darker patches above the floor
-  const k = nv ? 0.17 / nv : 0;
-  const FLOOR = [0.2, 0.18, 0.15];
+  // v3 (oversight: "pool the light, not one flat fill"; "everything floats"): the fill now carries the vertex's AO and
+  // contact term, and the absolute floor is lower, so pendants pool and furniture sits in its own shadow
+  const k = nv ? 0.2 / nv : 0;
+  const FLOOR = [0.13, 0.12, 0.1];
   const fr = Math.max(sumR * k, FLOOR[0]), fg = Math.max(sumG * k, FLOOR[1]), fb = Math.max(sumB * k, FLOOR[2]);
   for (let v = 0; v < nv; v++) {
-    const y = P[3 * v + 1], ao = 0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2);
+    const y = P[3 * v + 1], ao = (0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2)) * (0.35 + 0.65 * AO[v]);
     L[4 * v] += fr * ao; L[4 * v + 1] += fg * ao; L[4 * v + 2] += fb * ao;
   }
 }

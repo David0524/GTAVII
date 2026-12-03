@@ -159,5 +159,7 @@ export function globePendant(k: Kit, x: number, z: number, ceil: number, drop: n
   k.cyl(x, y - 0.34, z, 0.26, 0.18, g, 14, { r1: 0.2 });
   k.cyl(x, y - 0.46, z, 0.16, 0.12, g, 14, { r1: 0.26 });
   k.cyl(x, y - 0.5, z, 0.04, 0.04, metal, 8);
-  k.light(x, y - 0.35, z, [1.0, 0.9, 0.72], power, 'bulb');
+  // v3: most of a globe's useful light lands in a pool below it; a weaker omni part keeps the ceiling and walls alive
+  k.light(x, y - 0.35, z, [1.0, 0.9, 0.72], power * 0.35, 'bulb');
+  k.light(x, y - 0.45, z, [1.0, 0.88, 0.68], power * 1.05, 'shade');
 }

@@ -58,7 +58,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   // bounds
   const box: [number, number, number, number, number, number] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   for (const c of cells) for (let a = 0; a < 3; a++) { box[a] = Math.min(box[a], c.box[a]); box[a + 3] = Math.max(box[a + 3], c.box[a + 3]); }
-  bake(cells, k.lights, k.portals, { quality: req.quality, occluders: k.occluders, bounds: box });
+  bake(cells, k.lights, k.portals, { quality: req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts });
   // door leaves get a flat ambient light (they move, so they can't be baked in place)
   for (const d of k.doors) fillLight(d.mesh, 0.35);
   for (const m of k.movers) fillLight(m.mesh, 0.8);

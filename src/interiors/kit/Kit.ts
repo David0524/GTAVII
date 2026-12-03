@@ -134,6 +134,12 @@ export class Kit {
   model(key: string, x: number, y: number, z: number, yaw: number, s?: number) { this.countProp(); this.models.push({ key, x, y: y + this.oy, z, yaw, s, cell: this.cur }); }
   /** occluder boxes for baking shadows/AO (local AABBs) */
   readonly occluders: [number, number, number, number, number, number][] = [];
+  /** prop AABBs for baked contact shadows (art pass v3): every non-architectural, non-glass solid that is not a flat floor decal */
+  readonly contacts: [number, number, number, number, number, number][] = [];
+  private contact(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, glass?: boolean) {
+    if (this.arch || glass || (y1 - y0 < 0.03 && Math.max(x1 - x0, z1 - z0) > 0.3) || Math.max(x1 - x0, z1 - z0) < 0.02) return;
+    this.contacts.push([x0, y0, z0, x1, y1, z1]);
+  }
   cur = 0;
   /** floor offset added to every primitive's y while inside at(): lets frame-based props (built from y = 0) sit on upper floors */
   oy = 0;
@@ -190,7 +196,7 @@ export class Kit {
     (opts?.glass ? this.g : this.m).quad(p, a, b, n, mat, opts?.tess ?? this.tess, opts?.uv0, opts?.shade);
   }
   floor(x0: number, z0: number, x1: number, z1: number, y: number, mat: Mat) {
-    this.m.quad([x0, y, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], [0, 1, 0], mat, this.low ? this.tess : this.tess * 0.6, [x0, z0]);
+    this.m.quad([x0, y, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], [0, 1, 0], mat, this.low ? this.tess : this.tess * 0.42, [x0, z0]);
   }
   ceiling(x0: number, z0: number, x1: number, z1: number, y: number, mat: Mat) {
     this.m.quad([x0, y, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], [0, -1, 0], mat, this.tess, [x0, z0]);
@@ -222,6 +228,7 @@ export class Kit {
     if (f & F.PZ) mb.quad([x1, y0, z1], [-dx, 0, 0], [0, dy, 0], [0, 0, 1], mat, t, [x0, y0], sh);
     if (o.collide) this.addCol({ c: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], h: [dx / 2, dy / 2, dz / 2], yaw: 0, cover: o.collide === 'cover', breakable: o.breakable });
     if (o.occlude ?? (Math.min(dx, dz) > 0.25 && dy > 0.3 && !o.glass)) this.occluders.push([x0, y0, z0, x1, y1, z1]);
+    this.contact(x0, y0, z0, x1, y1, z1, o.glass);
   }
   /** Box rotated by yaw about its centre (props). Not tessellated. */
   obox(cx: number, cy: number, cz: number, hx: number, hy: number, hz: number, yaw: number, mat: Mat, o: BoxOpts = {}) {
@@ -245,6 +252,7 @@ export class Kit {
     if (f & F.PZ) mb.quad([p001[0], y0, p001[1]], ax, ay, nZ, mat, 99, [0, 0], sh);
     if (o.collide) this.addCol({ c: [cx, cy, cz], h: [hx, hy, hz], yaw, cover: o.collide === 'cover', breakable: o.breakable });
     if (o.occlude) { const r = Math.abs(hx * c) + Math.abs(hz * s), q = Math.abs(hx * s) + Math.abs(hz * c); this.occluders.push([cx - r, y0, cz - q, cx + r, y1, cz + q]); }
+    { const r = Math.abs(hx * c) + Math.abs(hz * s), q = Math.abs(hx * s) + Math.abs(hz * c); this.contact(cx - r, y0, cz - q, cx + r, y1, cz + q, o.glass); }
   }
   /**
    * Bevelled box rotated by yaw about its centre: six inset faces, twelve 45-degree edge chamfers and eight corner
@@ -285,6 +293,7 @@ export class Kit {
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) tri([sx * X, sy * y, sz * z], [sx * x, sy * Y, sz * z], [sx * x, sy * y, sz * Z], N(sx, sy, sz));
     if (o.collide) this.addCol({ c: [cx, cy, cz], h: [hx, hy, hz], yaw, cover: o.collide === 'cover', breakable: o.breakable });
     if (o.occlude) { const rr = Math.abs(hx * c) + Math.abs(hz * s), q = Math.abs(hx * s) + Math.abs(hz * c); this.occluders.push([cx - rr, cy - hy, cz - q, cx + rr, cy + hy, cz + q]); }
+    { const rr = Math.abs(hx * c) + Math.abs(hz * s), q = Math.abs(hx * s) + Math.abs(hz * c); this.contact(cx - rr, cy - hy, cz - q, cx + rr, cy + hy, cz + q, o.glass); }
   }
   /**
    * Smooth loft through closed rings of equal length (each ring a loop of points, rings stacked in order). Normals are
@@ -345,6 +354,23 @@ export class Kit {
       for (let k = 0; k < seg; k++) { if (sgn > 0) mb.tri(c0, c0 + 1 + k, c0 + 2 + k); else mb.tri(c0, c0 + 2 + k, c0 + 1 + k); }
     }
   }
+  /** A light shaft (projector beam, v3) from a (half-size r0) to b (half-sizes hx across, hy up), four faces in the
+   *  transparent glass mesh with uv.x 0..1 along the shaft and uv.y -1..1 across each face (material Pat.Beam). */
+  beam(a: V3, b: V3, r0: number, hx: number, hy: number, mat: Mat) {
+    a = [a[0], a[1] + this.oy, a[2]]; b = [b[0], b[1] + this.oy, b[2]];
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(d[0], d[1], d[2]) || 1, f = [d[0] / L, d[1] / L, d[2] / L];
+    let h = [-f[2], 0, f[0]]; const hl = Math.hypot(h[0], h[2]) || 1; h = [h[0] / hl, 0, h[2] / hl];
+    const v = [h[1] * f[2] - h[2] * f[1], h[2] * f[0] - h[0] * f[2], h[0] * f[1] - h[1] * f[0]];
+    const g = this.g;
+    const P = (o: V3, ax: number[], sx: number, ay: number[], sy: number): V3 => [o[0] + ax[0] * sx + ay[0] * sy, o[1] + ax[1] * sx + ay[1] * sy, o[2] + ax[2] * sx + ay[2] * sy];
+    for (const [O, oa, ob, E, ea, eb] of [[v, r0, hy, h, r0, hx], [h, r0, hx, v, r0, hy]] as [number[], number, number, number[], number, number][]) for (const sg of [1, -1]) {
+      const v0 = g.vcount, n = [O[0] * sg, O[1] * sg, O[2] * sg];
+      for (const [t, o, oo, ee] of [[0, a, oa, ea], [1, b, ob, eb]] as [number, V3, number, number][]) for (const e of [-1, 1]) {
+        const p = P(o, O, oo * sg, E, ee * e); g.v(p[0], p[1], p[2], n[0], n[1], n[2], t, e, mat, 1);
+      }
+      g.tri(v0, v0 + 2, v0 + 3); g.tri(v0, v0 + 3, v0 + 1);
+    }
+  }
   /** Vertical cylinder (stools, poles, columns, bottles). */
   cyl(cx: number, y0: number, cz: number, r: number, h: number, mat: Mat, seg = 10, o: BoxOpts & { top?: boolean; r1?: number } = {}) {
     this.countProp();
@@ -363,6 +389,7 @@ export class Kit {
       for (let k = 0; k < seg; k++) mb.tri(c0, c0 + 2 + k, c0 + 1 + k);
     }
     if (o.collide) this.addCol({ c: [cx, y0 + h / 2, cz], h: [Math.max(r, r1), h / 2, Math.max(r, r1)], yaw: 0, cover: o.collide === 'cover', breakable: o.breakable });
+    { const R = Math.max(r, r1); this.contact(cx - R, y0, cz - R, cx + R, y0 + h, cz + R, o.glass); }
   }
 
   /**

@@ -9,9 +9,10 @@
  *   pedestals, the reel rewind bench, film cans, the ports onto the screen.
  * vs GTA V / VI / RDR2: RDR2's Saint Denis theatre is the bar for a period house; GTA V's cinemas are exterior signs.
  */
-import { M, tint } from '../../kit/materials';
+import { M, tint, Pat } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
+import * as C from '../../kit/civic';
 import * as G from '../../kit/propsGap';
 import * as D from '../../kit/dress';
 import * as FS from './foreshadow';
@@ -31,7 +32,7 @@ function seatRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [nu
 
 /** Rosettes down the centre of the house ceiling, each with a small pendant glow (most dead). */
 function ceilingRosettes(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number) {
-  for (let z = z0 + 4, q = 0; z < z1 - 2; z += 5, q++) { rosetteAt(k, (x0 + x1) / 2, y, z, tint(M.plasterCream, '#8a6a4a'), 0.7); k.cyl((x0 + x1) / 2, y - 0.5, z, 0.25, 0.4, tint(M.glass, '#d8c8a0'), 12, { r1: 0.18 }); k.light((x0 + x1) / 2, y - 0.7, z, [1, 0.8, 0.55], q % 2 ? 1.6 : 0.9, 'bulb'); }   // house lights at half
+  for (let z = z0 + 4, q = 0; z < z1 - 2; z += 5, q++) { rosetteAt(k, (x0 + x1) / 2, y, z, tint(M.plasterCream, '#8a6a4a'), 0.7); k.cyl((x0 + x1) / 2, y - 0.5, z, 0.25, 0.4, tint(M.glass, '#d8c8a0'), 12, { r1: 0.18 }); k.light((x0 + x1) / 2, y - 0.7, z, [1, 0.8, 0.55], q % 2 ? 2.2 : 1.3, 'bulb'); }   // house lights at half (v3: brighter so seat backs read)
 }
 
 export function genVelvetMoon(c: GenCtx) {
@@ -56,9 +57,10 @@ export function genVelvetMoon(c: GenCtx) {
   k.box(x0 + 0.25, 2.2, WALL_T + 0.55, x0 + 1.85, 2.45, WALL_T + 1.85, GILT, { collide: true });
   k.slot('cashier', x0 + 1.0, 0, WALL_T + 1.3, 0); k.marker('register', x0 + 1.0, 1.0, WALL_T + 0.8, 'ticket booth');
   P.displayCase(k, { x: x1 - 0.8, z: WALL_T + 3.4, yaw: Math.PI / 2 }, 3.0, { goods: 'candy', d: 0.7 });
+  P.fluorescent(k, x1 - 0.9, WALL_T + 3.4, H, 1.22, 1.8, Math.PI / 2);   // v3: the concession's own light
   k.slot('concession', x1 - 0.35, 0, WALL_T + 3.4, Math.PI / 2); k.marker('shop', x1 - 1.6, 0, WALL_T + 3.4, 'concession');
   const SHEETS = ['int.velvet_moon_onesheet_hot_asphalt', 'int.velvet_moon_onesheet_brass_fist', 'int.velvet_moon_onesheet_blood_moon', 'int.velvet_moon_onesheet_switchyard'];
-  for (let z = WALL_T + 2.4, q = 0; z < zl - 1.2; z += 1.4, q++) { k.box(x0 + 0.01, 1.0, z, x0 + 0.05, 2.4, z + 0.9, M.black, { occlude: false }); k.artSlot('poster', x0 + 0.06, 1.7, z + 0.45, 0.8, 1.2, 1, 0, undefined, undefined, SHEETS[q % SHEETS.length]); }   // one-sheets 2:3
+  for (let z = WALL_T + 2.4, q = 0; z < zl - 1.2; z += 1.4, q++) { k.box(x0 + 0.01, 1.0, z, x0 + 0.05, 2.4, z + 0.9, tint(M.bulb, '#fff0d4', { e: 0.9 }), { occlude: false }); k.light(x0 + 0.5, 1.9, z + 0.45, [1.0, 0.9, 0.72], 0.55, 'bulb'); k.artSlot('poster', x0 + 0.06, 1.7, z + 0.45, 0.8, 1.2, 1, 0, undefined, undefined, SHEETS[q % SHEETS.length]); }   // one-sheets 2:3
   FS.fsFilmCan(k, (x0 + x1) / 2 + 0.9, 0, WALL_T + 2.6);
   // art pass (3 Dec): panelled walls with pilasters and a cornice, a rosette and chandelier, a velvet-rope queue to the
   // doors, the popcorn machine on the concession, a cigarette machine, sand-urn ashtrays, a cardboard standee, a runner
@@ -66,8 +68,10 @@ export function genVelvetMoon(c: GenCtx) {
   wallBreakup(k, x0, zl, x0, WALL_T, 1, 0, 0, H, { ...LB, skip: [[0.3, 1.9]] });
   wallBreakup(k, x1, WALL_T, x1, zl, -1, 0, 0, H, { ...LB, skip: [[stairDoor.z0 - WALL_T - 0.1, stairDoor.z1 - WALL_T + 0.1]] });
   rosetteAt(k, (x0 + x1) / 2, H, (WALL_T + zl) / 2, tint(M.plasterCream, '#c8a878'), 0.45);
-  P.chandelier(k, (x0 + x1) / 2, (WALL_T + zl) / 2, H, 2.6);
-  for (const x of [x0 + 1.4, x1 - 1.4]) P.globeLight(k, x, (WALL_T + zl) / 2, H, 2.6);
+  P.chandelier(k, (x0 + x1) / 2, (WALL_T + zl) / 2, H, 3.6);
+  for (const x of [x0 + 1.4, x1 - 1.4]) P.globeLight(k, x, (WALL_T + zl) / 2, H, 3.4);
+  for (let z = WALL_T + 1.6; z < zl - 0.6; z += 2.2) { C.sconce(k, x0 + 0.06, 2.75, z, 1, 0, 0.75, GILT); if (Math.abs(z - (stairDoor.z0 + stairDoor.z1) / 2) > 1.0) C.sconce(k, x1 - 0.06, 2.75, z, -1, 0, 0.75, GILT); }   // v3: wall practicals
+  for (const sx of [x0 + 0.9, (x0 + x1) / 2 - 1.1, (x0 + x1) / 2 + 1.1, x1 - 0.9]) if (![dA, dB].some((dd) => sx > dd[0] - 0.35 && sx < dd[1] + 0.35)) C.sconce(k, sx, 2.6, zl - 0.06, 0, -1, 0.9, GILT);   // flanking the house doors
   k.box(x0 + 2.4, 0.004, WALL_T + 0.4, x1 - 2.4, 0.01, zl - 0.2, tint(M.carpetRed, '#8a1a1e'), { occlude: false });   // runner
   for (let q = 0; q < 4; q++) { const sx = (x0 + x1) / 2 - 1.6 + q * 1.05; k.cyl(sx, 0, zl - 1.6, 0.13, 0.03, GILT, 10); k.cyl(sx, 0.03, zl - 1.6, 0.02, 0.92, GILT, 6); k.cyl(sx, 0.95, zl - 1.6, 0.04, 0.04, GILT, 8); if (q < 3) k.tube([sx, 0.88, zl - 1.6], [sx + 1.05, 0.88, zl - 1.6], 0.025, tint(M.fabricRust, '#7a1418'), 6); }
   k.at(0, () => {
@@ -115,6 +119,12 @@ export function genVelvetMoon(c: GenCtx) {
     const y = -Math.min(-yS - 0.1, (q + 1) * (-yS / rows.length));
     k.box(ax0, yS - 0.2, z, ax1, y, z + 0.92, CARPET, { collide: true });
     seatRow(k, ax0 + 0.9, ax1 - 0.9, z + 0.45, y, aisle, () => r.next());
+    // v3: aisle lights at the seat ends (amber step lights low on the end standards) and a darker worn aisle runner
+    for (const [a0, a1] of aisle) {
+      for (const ex of [a0 + 0.04, a1 - 0.08]) k.box(ex, y + 0.12, z + 0.3, ex + 0.04, y + 0.2, z + 0.5, tint(M.bulb, '#ffb060', { e: 1.4 }), { occlude: false });
+      if (q % 2 === 0) k.light((a0 + a1) / 2, y + 0.25, z + 0.4, [1.0, 0.7, 0.4], 0.35, 'bulb');
+      k.box(a0 + 0.15, y + 0.003, z, a1 - 0.15, y + 0.008, z + 0.92, tint(M.carpetRed, '#4a1012'), { occlude: false });
+    }
   });
   // the stage: apron, proscenium arch with gilt, red curtains drawn back, the screen
   k.box(ax0 + 1.0, yS, stageZ - 0.2, ax1 - 1.0, yS + 0.9, az1, tint(M.woodDark, '#6a3e24'), { collide: true });
@@ -123,9 +133,18 @@ export function genVelvetMoon(c: GenCtx) {
   k.box(ax0 + 1.8, AH - 2.3, stageZ - 0.62, ax1 - 1.8, AH - 2.2, stageZ - 0.6, GILT, { occlude: false });
   for (const [c0, c1] of [[ax0 + 1.8, ax0 + 3.2], [ax1 - 3.2, ax1 - 1.8]]) for (let x = c0; x < c1; x += 0.2) k.box(x, yS + 0.9, stageZ + 0.1 + (Math.round(x * 5) % 2) * 0.08, x + 0.2, AH - 2.3, stageZ + 0.18 + (Math.round(x * 5) % 2) * 0.08, tint(M.fabricRust, '#8a1a1a'), { occlude: false });
   const sw = ax1 - ax0 - 7.4, sx0 = ax0 + 3.7;
-  k.box(sx0, yS + 1.6, az1 - 0.3, sx0 + sw, yS + 1.6 + sw * 0.42, az1 - 0.22, tint(M.tvGlow, '#b8c0c8', { e: 0.9 }), { occlude: false });
-  k.light((ax0 + ax1) / 2, yS + 4, az1 - 3, [0.75, 0.8, 0.9], 5.5, 'neon', 2);
-  k.light((ax0 + ax1) / 2, yS + 3, az1 - 9, [0.6, 0.65, 0.75], 2.4, 'neon');   // the screen's spill on the front rows
+  // v3 (oversight: "that one change carries the room"): the screen runs a projected film (material Pat.Film: our own
+  // grainy night footage, three shots, 18 fps flicker) inside a black masking border; its light is cool and flickers
+  // with the shutter onto the front rows, the side walls and the ceiling; a beam crosses the haze from the booth port
+  const sh2 = sw * 0.42, scy = yS + 1.6 + sh2 / 2;
+  k.box(sx0 - 0.25, yS + 1.35, az1 - 0.24, sx0 + sw + 0.25, yS + 1.85 + sh2, az1 - 0.2, M.black, { occlude: false });
+  k.quad([sx0 + sw, yS + 1.6, az1 - 0.26], [-sw, 0, 0], [0, sh2, 0], [0, 0, -1], { c: [1, 1, 1], pat: Pat.Film, p: sw, e: 1.5 }, { tess: 99 });
+  k.light((ax0 + ax1) / 2, scy, az1 - 2.5, [0.72, 0.78, 0.92], 9.0, 'neon', 2);
+  k.light((ax0 + ax1) / 2, scy - 0.6, az1 - 8, [0.62, 0.68, 0.82], 4.6, 'neon', 2);
+  k.light((ax0 + ax1) / 2, scy, az1 - 14, [0.6, 0.66, 0.8], 2.6, 'neon', 2);   // the far rows still catch the screen    // the screen's spill on the front rows
+  for (const lx of [ax0 + 1.2, ax1 - 1.2]) k.light(lx, scy, az1 - 6, [0.62, 0.68, 0.82], 1.8, 'neon', 2);   // on the side walls
+  k.light((ax0 + ax1) / 2, AH - 1.2, az1 - 7, [0.55, 0.6, 0.75], 1.4, 'neon', 2);      // up onto the ceiling
+  k.haze = Math.max(k.haze, 0.018);
   // art pass: pilasters, panel mouldings and a cornice down both side walls of the house (the sconces sit on the pilasters)
   const AB = { pilaster: tint(M.plasterCream, '#6a4a34'), panel: tint(GILT, '#7a6038'), cornice: tint(M.plasterCream, '#7a5a40'), y0: 1.2, every: 4.0 };
   wallBreakup(k, ax0, stageZ - 3.0, ax0, az0 + 0.3, 1, 0, yS, AH, AB);
@@ -181,6 +200,8 @@ export function genVelvetMoon(c: GenCtx) {
     });
     k.light(px, by0 + 1.4, bzz1 - 1.0, [1.0, 0.95, 0.85], 0.8, 'bulb');
   }
+  // the beam from the running projector's port to the screen, through the house haze (auditorium-owned, glass mesh)
+  { const pv = k.cur; k.use(aud); k.beam([bx0 + 1.7, by0 + 1.45, bzz1 + 0.05], [sx0 + sw / 2, scy, az1 - 0.3], 0.07, sw * 0.5, sh2 * 0.5, { c: [1, 1, 1], pat: Pat.Beam }); k.use(pv); }
   k.at(by0, () => {
     G.bb(k, { x: bx1 - 2.4, z: bzz0 + 0.45, yaw: 0 }, -0.9, 0, -0.3, 0.9, 0.85, 0.3, tint(M.woodDark, '#4a3424'), 0.02, { collide: 'cover' });   // rewind bench
     for (let q = 0; q < 6; q++) k.cyl(bx1 - 3.1 + (q % 3) * 0.42, 0.85 + Math.floor(q / 3) * 0.05, bzz0 + 0.45, 0.19, 0.04, tint(M.steel, '#8a8478'), 14);   // film cans

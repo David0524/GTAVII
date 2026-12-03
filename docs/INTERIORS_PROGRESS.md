@@ -788,3 +788,32 @@ Boards: `docs/interiors/corwin_sro_v1v2.jpg` and `pennington_er_v2v3.jpg`.
   - Corridor: the station is dressed (chart rack, phone, typewriter, stools) and there is a parked gurney, a handrail and notices.
   - Both ceilings have a suspended T-bar grid.
 - **Still short:** the ER bays (4.4) and the Corwin corridors (1.5, counted as circulation) are under the public target of 6.
+
+## v3 light and materials (3 Dec)
+
+Oversight's v3 notes. Boards: `docs/interiors/bank_branch_v2v3.jpg`, `velvet_moon_v2v3.jpg`, `pennington_er_v3v4.jpg`, `corwin_sro_v2v3.jpg`.
+
+**Bake, all interiors**
+- Contact shadows: every prop's box darkens the surfaces under and around it, crisp at the base and softer the higher it stands. Kit.contacts feeds the bake through a 0.5 m bucket grid.
+- The one-bounce fill now carries the vertex AO and the contact term.
+- The absolute floor drops from 0.20 to 0.13, so fixtures pool light instead of sitting on a flat fill.
+- Floors tessellate at about 0.25 m on High so the shadows resolve.
+
+**Materials**
+- Terrazzo chips are about 4× finer (tile 1.0 → 0.28 m).
+- Terrazzo and marble floors get a polished grazing-angle sheen, cut by the wear amount and by scuffs.
+- Ceiling water stains and peeling plaster are soft tide marks and darker patches, not hard cut-outs.
+
+**Bank**
+- Globe pendants put most of their light in a pool below, with a weak omni part.
+- A worn, dull traffic path runs from the doors to the teller line.
+- The flag stand in Whitlock's office (the stray red sheet) is gone.
+
+**Velvet Moon**
+- The screen runs a projected film (Pat.Film): our own procedural night footage in three shots (skyline, a hat-and-coat silhouette in a doorway, headlights on a wet street), with 18 fps gate weave, grain, scratches, flicker and vignette.
+- The screen casts a cool, flickering light onto the front rows, far rows, side walls and ceiling.
+- A projector beam (Pat.Beam, `Kit.beam`) runs from the booth port to the screen through house haze. It is brightest at the port, has soft edges and drifting motes, and flickers with the shutter.
+- Seats: brighter house half-lights, amber aisle step lights at the seat ends, and a darker aisle runner.
+- Lobby: lightbox poster cases, a fluorescent over the concession, and sconces down both walls and flanking the house doors.
+
+**ER and the Corwin:** they pick up the same contact shadows, AO and pooled light from the bake.
