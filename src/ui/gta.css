@@ -496,3 +496,17 @@ body:not(.touch) .u-clothes .cs-a { grid-template-columns: 200px minmax(300px, .
   .u-clothes .cs-cloth svg { width: 30%; }
   .u-clothes .cs-mirror h3 { font-size: 17px !important; line-height: 1.15; }
 }
+/* phone landscape: the book gets the pane (short fade, head on one line, tabs tight) */
+@media (max-height: 480px) {
+  .pb-wrap { padding: 8px 12px 26px !important; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent calc(100% - 6px)) !important; mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent calc(100% - 6px)) !important; }
+  .pb .pb-head { display: flex !important; align-items: baseline; gap: 12px; padding-top: 8px !important; padding-bottom: 2px !important; }
+  .pb .pb-head small { margin: 0 !important; }
+  .pb .pb-tabs { margin-top: 2px !important; }
+  .pb .pb-tab { padding-top: 4px !important; padding-bottom: 4px !important; }
+}
+@media (max-height: 480px) {
+  .pb { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: end; }
+  .pb .pb-head { grid-column: 1; } .pb .pb-head small { display: none !important; }
+  .pb .pb-tabs { grid-column: 2; margin: 0 !important; }
+  .pb .pb-page { grid-column: 1 / -1; }
+}
