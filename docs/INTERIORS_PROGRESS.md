@@ -672,3 +672,14 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
 - **Critique:**
   - The theatre is very dark without the fill (by design: the screen and sconces are the light). The engine's GI and probes will matter here.
   - The film reels are flat stand-ins; edge-on discs would need a rotated cylinder primitive.
+
+## Fifth Ave tower v1 (side.stuck_elevator) (2026-12-03)
+- **Id:** `interior.fifth_ave_tower` at 366 5th Ave (1908, 12 floors), by the corner resolver on "5th Ave & W 35th St". Board: docs/interiors/fifth_ave_tower_v1.jpg. Stress: 0 failures.
+- **Lobby at brownout:** marble with a dark dado, three elevator cars with bronze dials (car 2's needle stopped between 9 and 10, a taped OUT OF ORDER card), the doorman's desk with a battery lantern (the o2 marker), the directory, a bench. The ceiling fixtures are dead; two battery emergency lamps give the light.
+- **Stair tower:** from vertical.ts, lobby to the roof bulkhead.
+- **Machine-room penthouse on the roof:** brick shell with a tar cap, owned by the roof cell. Inside:
+  - three hoist machines (motor, gearbox, sheave, ropes, brake drum);
+  - car 2 with the yellow brake-release lever and handwheel (the o4 service marker);
+  - the governor, controller boards and a workbench, under the doorman's battery work light.
+- **Not working cars:** the cars are decor (no mover), because the upper floors aren't built. The quest runs on markers: o2 doorman, o4 handwheel, o5 "car 2 doors".
+- **Address mismatch:** the side quest's text says E 34th & 5th, which would be the Empire State Building. content/interiors.json says W 35th, west side; I followed interiors.json and flagged it to narrative.

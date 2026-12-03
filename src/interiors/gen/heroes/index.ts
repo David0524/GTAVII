@@ -10,6 +10,7 @@ import { genHeraldSquare } from './subway';
 import { genLisle } from './lisle';
 import { genPennStation } from './pennStation';
 import { genPennsylvanian } from './pennsylvanian';
+import { genFifthAveTower } from './fifthAveTower';
 import { CONTENT_HEROES, genContentHero } from './content';
 
 export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
@@ -21,6 +22,7 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.pennington_er': genHospitalER,
   'interior.penn_station_concourse': genPennStation,
   'interior.pennsylvania_ballroom': genPennsylvanian,
+  'interior.fifth_ave_tower': genFifthAveTower,
   'interior.arden_lobby': genArden,
   'interior.varelas_office': genVarelasCo,
   'interior.herald_sq_station': genHeraldSquare,
@@ -38,6 +40,7 @@ export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_pr
   'interior.arden_lobby': { width: 9, prefer: 'any', minFloors: 5, minFront: 9 },          // Hotel Arden, 8th & W 39th NE corner, door on 39th
   'interior.penn_station_concourse': { width: 12, prefer: 'any', minFloors: 1, minFront: 12, building: 4188 },   // the Garden (1968), east side of 8th Ave between W 31st and W 33rd   // 8th Ave doors of the 1968 station under the Garden; concourse below grade
   'interior.pennsylvania_ballroom': { width: 24, prefer: 'any', minFloors: 15, minFront: 24 },   // Hotel Pennsylvanian, 401 7th Ave (1919): lobby and the Café Rouge ballroom
+  'interior.fifth_ave_tower': { width: 9, prefer: 'tallest_prewar', minFloors: 12, minFront: 9 },   // side.stuck_elevator: lobby, stair tower, roof machine room
   'interior.pennington_er': { width: 14, prefer: 'any', minFloors: 3, uses: [4, 5, 6, 8], minFront: 12, minDepth: 15 },       // Pennington General ER (local entry until narrative lists it)
 };
 // content heroes (side interiors): placement from their widths
