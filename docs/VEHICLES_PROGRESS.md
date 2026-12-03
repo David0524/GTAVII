@@ -1659,3 +1659,8 @@ Cars are on screen far more than the hansom, so this pass brings the sedans (`ba
     - brake dust on hubcaps
     - wipers on the rear window of wagons
     - per-window glass tint variation
+- **Before/after at eye level (oversight ask):** `shots/vehicles/streetcars_before_after_day.jpg` and `..._dusk.jpg`.
+  - **Setup:** camera 1.65 m high, 2 m off the car, front and rear quarters, sedan and yellow cab. Before is f4080147, after is 927213d5. Same variant, dirt 0.5, hero ring on; dusk is `setNight(0.55)` with headlamps on.
+  - **Most visible at this range:** door shut lines that read as gaps, darker dusty tyres with lettering, the arched liners, dirtier rockers and arch lips, and the wiper arcs.
+  - **Subtler:** chrome spots and the dirty glass edge. Both are stronger at the 0.5–1 m close-up range (`streetcars_closeup.jpg`).
+  - **Open question:** the weatherstripped rear door edge is a fairly wide dark band at a steep angle (its 4.5 cm wall is seen side-on). If it reads too heavy, the next step is a darkened-paint shut-face material instead of rubber.
