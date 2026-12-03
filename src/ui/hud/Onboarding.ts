@@ -65,7 +65,7 @@ function store<T>(key: string, init: T): { get(): T; set(v: T): void } {
 
 export class TeachCards {
   readonly el = document.createElement('div');
-  private cur: { verb: string; t: number } | null = null;
+  private cur: { verb: string; t: number; hold: number } | null = null;
   private queue: UiEvents['teach'][] = [];
   private talkT = 0;
   private seen = store<Record<string, number>>('t74.teach', {});
@@ -78,12 +78,15 @@ export class TeachCards {
 
   /** Queue a verb (also the objective's `teach` field, through GameHud). */
   push(e: UiEvents['teach']) { this.teach(e); }
+  /** A plain line in the help box (the objective's period hint): queued like a verb, never counted. */
+  say(text: string, seconds = 9) { this.queue.push({ verb: `say:${text}`, text, seconds } as UiEvents['teach'] & { seconds: number }); }
   private teach(e: UiEvents['teach']) {
     if (e.done) { // the verb was performed: retire the card (and count it learned)
       if (this.cur?.verb === e.verb) this.close(true);
       this.queue = this.queue.filter((q) => q.verb !== e.verb);
       return;
     }
+    if (e.verb.startsWith('say:')) { if (!this.queue.some((q) => q.verb === e.verb)) this.queue.push(e); return; }
     const n = this.seen.get()[e.verb] ?? 0;
     if (n >= MAX_TIMES || this.cur?.verb === e.verb || this.queue.some((q) => q.verb === e.verb)) return;
     this.queue.push(e);
@@ -95,10 +98,10 @@ export class TeachCards {
     const aside = TOUCH_COPY[v]?.split('\n')[1];
     const text = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ? `${PAD_COPY[v]}${aside ? `\n${aside}` : ''}` : TOUCH_COPY[v]);
     if (!text) return;
-    const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s);
-    this.cur = { verb: e.verb, t: 0 };
+    if (!e.verb.startsWith('say:')) { const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s); }
+    this.cur = { verb: e.verb, t: 0, hold: (e as { seconds?: number }).seconds ?? HOLD_S };
     const [l1, l2] = text.split('\n');
-    this.el.innerHTML = `<p>${esc(l1)}${l2 ? `<small>${esc(l2)}</small>` : ''}</p><i class="fuse"></i>`;
+    this.el.innerHTML = `<p>${esc(l1)}${l2 ? `<small>${esc(l2)}</small>` : ''}</p>`;
     this.el.classList.add('on');
   }
   private close(learned = false) {
@@ -111,7 +114,7 @@ export class TeachCards {
     // never over dialogue: hide while a line plays, keep the clock stopped
     this.el.classList.toggle('hush', this.talkT > 0);
     if (this.talkT > 0) return;
-    if (this.cur) { this.cur.t += dt; if (this.cur.t > HOLD_S) this.close(); return; }
+    if (this.cur) { this.cur.t += dt; if (this.cur.t > this.cur.hold) this.close(); return; }
     const next = this.queue.shift(); if (next) this.open(next);
   }
 }

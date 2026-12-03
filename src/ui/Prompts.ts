@@ -3,7 +3,7 @@
  * PlayStation-style shape buttons, touch labels). Drawn with CSS/SVG: generic shapes and letters,
  * no console-maker logos.
  */
-import type { ButtonAction, Input } from '../input/Input';
+import { DEFAULT_KEYS, type ButtonAction, type Input } from '../input/Input';
 import { settings } from '../settings/Settings';
 
 type Style = 'xbox' | 'playstation' | 'keyboard' | 'touch';
@@ -39,8 +39,16 @@ export const PROMPT_CSS = `
   background:#111c; border:1.5px solid #ffffff55; font:700 .68em/1 var(--f-ui); letter-spacing:.05em; vertical-align:middle }
 `;
 
+/** The key the player has this action on now (a rebinding in Settings changes the prompt too). */
+function keyName(action: ButtonAction): string {
+  const code = settings.get('bindings')?.[action]?.keys?.[0] ?? DEFAULT_KEYS[action]?.[0];
+  if (!code) return KEY_LABEL[action] ?? action.toUpperCase();
+  const n = code.replace(/^Key/, '').replace(/^Digit/, '').replace(/(Left|Right)$/, '').replace(/^Arrow/, '').replace(/^Mouse0$/, 'LMB').replace(/^Mouse2$/, 'RMB').replace(/^Control$/, 'CTRL').replace(/^Escape$/, 'ESC');
+  return n.toUpperCase();
+}
+
 export function glyph(action: ButtonAction, style: Style): string {
-  if (style === 'keyboard') return `<span class="t74-key">${KEY_LABEL[action] ?? action.toUpperCase()}</span>`;
+  if (style === 'keyboard') return `<span class="t74-key">${keyName(action)}</span>`;
   if (style === 'touch') return `<span class="t74-pill">${action.toUpperCase()}</span>`;
   let l = PAD_LABEL[action];
   const preset = settings.get('controlPreset');

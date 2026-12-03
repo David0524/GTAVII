@@ -37,6 +37,7 @@ import './ui.css';
 import './a.css';
 import './a-screens.css';
 import './cine-a.css';
+import './gta.css'; // last: the HUD in GTA's language (playtest 2026-12-03)
 import { CinematicPlayer, type PlayOptions } from '../cinematics/CinematicPlayer';
 import { hasCutscene } from '../cinematics/content';
 

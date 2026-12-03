@@ -19,6 +19,7 @@ import { Timeline } from './Timeline';
 import type { Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
 import { ownProps, placeProps } from './setDressing';
+import { speakerColour } from '../ui/speakerColour';
 import { kindOf } from './grammar';
 import { subtitleCard } from './subtitles';
 import { settings } from '../settings/Settings';
@@ -350,8 +351,9 @@ export class CinematicPlayer {
       const sub = this.fx.querySelector('.cine-sub') as HTMLElement;
       const on = settings.get('subtitles') && settings.get('subtitleMode') !== 'off';
       if (line && on) {
-        const leadCol = this.host.party().find((l) => l.short.toLowerCase() === line.speaker.toLowerCase())?.colour;
-        const who = settings.get('subtitleSpeakerNames') && line.speaker ? `<span class="who"${settings.get('subtitleSpeakerColours') && leadCol ? ` style="color:${leadCol}"` : ''}>${esc(line.speaker)}</span>` : '';
+        // the speaker's own colour (src/ui/speakerColour.ts), "Name:" before the line, as in play
+        const col = speakerColour(line.speakerId ?? line.speaker);
+        const who = settings.get('subtitleSpeakerNames') && line.speaker ? `<span class="who"${settings.get('subtitleSpeakerColours') ? ` style="color:${col}"` : ''}>${esc(line.speaker)}:</span> ` : '';
         // narrative's pre-broken lines (cutscene.subtitles, ≤42 chars, natural breaks) win over the browser's wrapping
         sub.innerHTML = `${who}${card ? card.lines.map(esc).join('<br>') : esc(line.text)}`; sub.dataset.bg = settings.get('subtitleBackground'); sub.style.opacity = '1';
       } else sub.style.opacity = '0';

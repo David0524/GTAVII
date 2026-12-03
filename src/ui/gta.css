@@ -1,0 +1,151 @@
+/*
+ * The HUD in GTA's language (user playtest 2026-12-03: "UI feels super AI and not like GTA at all. Particularly captions.
+ * I don't know how to interact with items."). Our own art, their restraint:
+ *  - captions: plain white with a thin dark outline, bottom centre, the speaker's name in their colour, no box, no caps;
+ *  - one help box, top left, a black rectangle with square corners;
+ *  - the context prompt: the key and the verb by the thing itself;
+ *  - permanent: the minimap with its two bars, the wanted stars and the cash top right. Everything else comes and goes.
+ * Loaded last; it overrides the Design A HUD rules (a.css, ui.css, theme.css), not the menus.
+ */
+:root {
+  --gta-outline: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 0 4px rgba(0,0,0,.65);
+  --gta-yellow: #f0c23a;
+  --gta-box: rgba(0,0,0,.78);
+  --gta-edge: calc(28px + var(--safe-l));
+}
+
+/* ------------------------------------------------------------ captions (play and cutscenes) */
+.u-hud .t74-sub, .cine-sub {
+  font: 500 clamp(16px, 1.3vw, 24px)/1.32 var(--f-ui) !important; letter-spacing: 0 !important; color: #fff !important;
+  text-shadow: var(--gta-outline) !important; background: none !important; padding: 0 !important; border: 0 !important;
+  box-shadow: none !important; border-radius: 0 !important; text-transform: none !important; font-style: normal !important;
+}
+.u-hud .t74-sub { bottom: calc(7% + var(--safe-b)) !important; max-width: min(62vw, 1040px) !important; }
+.u-hud .t74-sub .who, .cine-sub .who {
+  display: inline !important; font: 600 1em/1.32 var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important;
+  margin: 0 !important; vertical-align: baseline !important;
+}
+.u-hud .t74-sub.ambient { opacity: .85; font-style: normal !important; }
+/* the accessibility background (Settings: subtitle background) stays available, as a plain black strip */
+.u-hud .t74-sub[data-bg="solid"], .cine-sub[data-bg="solid"] { background: rgba(0,0,0,.78) !important; padding: 3px 10px 4px !important; }
+body.touch .u-hud .t74-sub { bottom: calc(14px + var(--safe-b)) !important; max-width: 54vw !important; font-size: 15px !important; }
+
+/* ------------------------------------------------------------ the help box, top left */
+.u-hud .u-teach {
+  left: var(--gta-edge) !important; top: calc(24px + var(--safe-t)) !important; bottom: auto !important; right: auto !important;
+  transform: none !important; max-width: min(360px, 34vw) !important; padding: 11px 15px 12px !important;
+  background: var(--gta-box) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  transition: opacity .2s !important;
+}
+.u-hud .u-teach.on { transform: none !important; }
+.u-hud .u-teach p { font: 400 15px/1.38 var(--f-ui) !important; color: #fff !important; }
+.u-hud .u-teach p small { font: 400 13.5px/1.35 var(--f-ui) !important; font-style: normal !important; color: rgba(255,255,255,.72) !important; margin-top: 4px !important; }
+.u-hud .u-teach .fuse { display: none !important; }
+body.touch .u-hud .u-teach { left: calc(16px + var(--safe-l) + clamp(130px, 22vh + 6vw, 190px) + 14px) !important; top: calc(12px + var(--safe-t)) !important; max-width: min(320px, 36vw) !important; }
+body.touch .u-hud .u-teach p { font-size: 13.5px !important; }
+
+/* ------------------------------------------------------------ the objective: once, at the bottom, then gone */
+.u-hud .u-objective {
+  left: 50% !important; right: auto !important; top: auto !important; bottom: calc(7% + var(--safe-b)) !important;
+  transform: translateX(-50%) !important; text-align: center !important; max-width: min(62vw, 1040px) !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; transition: opacity .3s, bottom .2s !important;
+}
+.u-hud .u-objective.under-sub { bottom: calc(7% + var(--safe-b) + 2.9em) !important; }
+.u-hud .u-objective .lbl, .u-hud .u-objective .dist, .u-hud .u-objective .hint { display: none !important; }
+.u-hud .u-objective .txt { font: 500 clamp(16px, 1.3vw, 24px)/1.32 var(--f-ui) !important; letter-spacing: 0 !important; color: #fff !important; text-shadow: var(--gta-outline) !important; margin: 0 !important; }
+.u-hud .u-objective .txt b { color: var(--gta-yellow); font-weight: 600; }
+body.touch .u-hud .u-objective { left: 50% !important; top: auto !important; bottom: calc(14px + var(--safe-b) + 2.6em) !important; transform: translateX(-50%) !important; text-align: center !important; max-width: 54vw !important; }
+body.touch .u-hud .u-objective .txt { font-size: 15px !important; }
+
+/* ------------------------------------------------------------ top right: stars, cash, (weapon, clock when they're up) */
+.u-hud .u-stars { position: absolute; right: var(--gta-edge); top: calc(22px + var(--safe-t)); display: flex; gap: 3px; }
+.u-hud .u-stars i { width: 21px; height: 20px; background: rgba(255,255,255,.16);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 92%, 50% 71%, 21% 92%, 32% 57%, 2% 35%, 39% 35%); }
+.u-hud .u-stars i.on { background: #fff; filter: drop-shadow(0 0 1px #000); }
+.u-hud .u-stars.lost i.on { background: #9a9a9a; animation: gta-blink 1s steps(2, end) infinite; }
+@keyframes gta-blink { 50% { opacity: .35; } }
+.u-hud .u-cash { right: var(--gta-edge) !important; top: calc(48px + var(--safe-t)) !important; background: none !important; padding: 0 !important; }
+.u-hud .u-cash .amt { font: 700 26px/1 var(--f-voice) !important; color: #fff !important; text-shadow: var(--gta-outline) !important; letter-spacing: 0 !important; }
+.u-hud .u-cash .amt i { font-style: normal; font-size: 1em; }
+.u-hud .u-cash .delta { font: 700 18px var(--f-voice) !important; text-shadow: var(--gta-outline) !important; }
+.u-hud .u-cash .delta.pos { color: #8fd07c !important; } .u-hud .u-cash .delta.neg { color: #ef6b5b !important; }
+.u-hud .u-weapon { right: var(--gta-edge) !important; top: calc(132px + var(--safe-t)) !important; background: none !important; box-shadow: none !important; border: 0 !important; text-shadow: var(--gta-outline); }
+.u-hud .u-weapon .nm { font: 600 13px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; }
+.u-hud .u-weapon .spare { font: 400 12px var(--f-ui) !important; color: rgba(255,255,255,.8) !important; }
+.u-hud .u-conceal { background: none !important; border: 0 !important; padding: 0 !important; font: 400 12px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.8) !important; }
+.u-hud .u-conceal.visible { color: #ef6b5b !important; }
+.u-hud .t74-clock { right: var(--gta-edge) !important; top: calc(84px + var(--safe-t)) !important; background: none !important; text-align: right; }
+.u-hud .t74-clock .time { font: 700 20px/1 var(--f-voice) !important; color: #fff !important; text-shadow: var(--gta-outline) !important; }
+.u-hud .t74-clock .date { font: 400 12px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.85) !important; text-shadow: var(--gta-outline) !important; }
+body.touch .u-hud .u-stars { right: calc(88px + var(--safe-r)); top: calc(12px + var(--safe-t)); }
+body.touch .u-hud .u-stars i { width: 17px; height: 16px; }
+body.touch .u-hud .u-cash { right: calc(88px + var(--safe-r)) !important; top: calc(34px + var(--safe-t)) !important; }
+body.touch .u-hud .u-cash .amt { font-size: 19px !important; }
+body.touch .u-hud .t74-clock { top: calc(62px + var(--safe-t)) !important; }
+
+/* ------------------------------------------------------------ the minimap and its two bars */
+.u-hud .t74-minimap { box-shadow: 0 0 0 1px rgba(0,0,0,.6) !important; }
+.u-hud .u-bars { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 3px; height: 7px; padding: 3px; box-sizing: content-box; background: rgba(0,0,0,.62); z-index: 2; }
+.u-hud .t74-minimap .turn { bottom: 13px !important; }
+.u-hud .u-bars i { display: block; height: 100%; background: rgba(0,0,0,.6); box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
+.u-hud .u-bars i b { display: block; height: 100%; transition: width .25s; }
+.u-hud .u-bars .hp { flex: 2; } .u-hud .u-bars .hp b { background: #5fa64f; }
+.u-hud .u-bars .st { flex: 1; } .u-hud .u-bars .st b { background: #5b8fcf; }
+.u-hud .u-bars.low .hp b { background: #c8402f; }
+.u-hud .t74-mm-street { margin-top: 6px !important; }
+.u-hud .t74-mm-street b, .u-hud .t74-mm-street span { font: 600 12px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; text-shadow: var(--gta-outline) !important; }
+.u-hud .u-stamina { display: none !important; }
+
+/* ------------------------------------------------------------ the area name, bottom right, when you enter it */
+.u-hud .t74-reveal { right: var(--gta-edge) !important; left: auto !important; bottom: calc(26px + var(--safe-b)) !important; top: auto !important;
+  padding: 0 !important; background: none !important; text-align: right !important; clip-path: none !important; opacity: 0; transition: opacity .5s !important; }
+.u-hud .t74-reveal.show { opacity: 1; }
+.u-hud .t74-reveal::before { display: none !important; }
+.u-hud .t74-reveal .name { font: 600 clamp(18px, 1.5vw, 26px)/1.1 var(--f-ui) !important; letter-spacing: 0 !important; color: #fff !important; text-shadow: var(--gta-outline) !important; }
+.u-hud .t74-reveal .rule { display: none !important; }
+.u-hud .t74-reveal .street { font: 400 clamp(12px, .95vw, 16px) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.88) !important; text-shadow: var(--gta-outline) !important; }
+/* on a phone the right side is buttons: the area name goes top centre, small */
+body.touch .u-hud .t74-reveal { top: calc(12px + var(--safe-t)) !important; bottom: auto !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; text-align: center !important; width: auto !important; margin: 0 !important; }
+body.touch .u-hud .t74-reveal .name { font-size: 16px !important; } body.touch .u-hud .t74-reveal .street { font-size: 11.5px !important; }
+
+/* ------------------------------------------------------------ the feed (radio, notes, the route), above the minimap */
+.u-hud .u-radio { left: var(--gta-edge) !important; right: auto !important; top: auto !important; bottom: calc(30px + var(--safe-b) + clamp(150px, 18vw, 240px) + 60px) !important;
+  transform: none !important; max-width: min(380px, 34vw) !important; background: var(--gta-box) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 8px 12px !important; }
+.u-hud .u-radio .ico { display: none !important; }
+.u-hud .u-radio .src { font: 600 12px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: #9fb4c8 !important; }
+.u-hud .u-radio .line { font: 400 13.5px/1.35 var(--f-ui) !important; font-style: normal !important; color: #fff !important; }
+.u-hud .u-notes { left: var(--gta-edge) !important; top: auto !important; bottom: calc(30px + var(--safe-b) + clamp(150px, 18vw, 240px) + 60px) !important; }
+.u-hud .u-note { background: var(--gta-box) !important; border: 0 !important; border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 8px 12px !important; }
+.u-hud .u-note b { font: 600 12px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--gta-yellow) !important; }
+.u-hud .u-turn { background: var(--gta-box) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.u-hud .u-turn small { font: 600 11px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.7) !important; }
+body.touch .u-hud .u-radio, body.touch .u-hud .u-notes { bottom: auto !important; top: 30% !important; left: 50% !important; transform: translateX(-50%) !important; max-width: 46vw !important; }
+body.touch .u-hud .u-radio .line { font-size: 12.5px !important; }
+/* the weapon button carries the gun on touch; the clock stays small */
+body.touch .u-hud .u-weapon { display: none !important; }
+body.touch .u-hud .t74-clock .time { font-size: 15px !important; } body.touch .u-hud .t74-clock .date { font-size: 10.5px !important; }
+
+/* ------------------------------------------------------------ the context prompt */
+.u-hud .u-ctx { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .15s; pointer-events: none; z-index: 3; }
+.u-hud .u-ctx.on { opacity: 1; }
+.u-hud .u-ctx .mk { position: absolute; left: -6px; top: -10px; width: 12px; height: 10px; background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 0 1px #000); }
+.u-hud .u-ctx .pl { position: absolute; left: 14px; top: -14px; white-space: nowrap; }
+.u-hud .u-ctx .pl:empty { display: none; }
+.u-hud .u-ctx .ln { display: flex; align-items: center; gap: 8px; background: var(--gta-box); padding: 5px 10px 5px 6px; font: 500 15px/1 var(--f-ui); color: #fff; }
+.u-hud .u-ctx .ln + .ln { margin-top: 2px; }
+.u-hud .u-ctx .ln em { font-style: normal; color: rgba(255,255,255,.75); font-size: 13px; order: -1; margin-left: 4px; }
+/* no position for the thing: bottom right, RDR2's place for prompts; no marker */
+.u-hud .u-ctx:not(.anchored) { left: auto; top: auto; right: var(--gta-edge); bottom: calc(30px + var(--safe-b) + clamp(48px, 5vw, 70px)); transform: none !important; }
+.u-hud .u-ctx:not(.anchored) .mk { display: none; }
+.u-hud .u-ctx:not(.anchored) .pl { position: static; display: flex; flex-direction: column; align-items: flex-end; }
+body.touch .u-hud .u-ctx .pl { display: none; }
+body.touch .u-hud .u-ctx:not(.anchored) { display: none; }
+
+/* ------------------------------------------------------------ key glyphs: a white keycap with a black letter */
+.t74-key { background: #f2f2f2 !important; color: #111 !important; border: 0 !important; border-radius: 3px !important; min-width: 1.75em !important; height: 1.75em !important;
+  font: 700 .78em/1 var(--f-ui) !important; letter-spacing: 0 !important; box-shadow: 0 1px 0 rgba(0,0,0,.5) !important; opacity: 1 !important; }
+.u-hud .u-ctx .t74-key { font-size: 13px !important; }
+
+/* a gun on the ground: inside 3 m the context prompt names it, so its own label steps aside */
+.u-hud .u-pickups .pk.near { opacity: 0 !important; }
+body.touch .u-hud:has(.u-teach.on) .t74-reveal { opacity: 0 !important; } /* both up top on a phone: the help box wins */

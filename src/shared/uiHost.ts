@@ -300,7 +300,9 @@ export type TraversalKind = 'vault' | 'climb' | 'fence' | 'ladder' | 'drop' | 'g
 /** Verbs shown for each traversal (touch button label, HUD chip). */
 export const TRAVERSAL_VERB: Record<TraversalKind, string> = { vault: 'Vault', climb: 'Climb', fence: 'Over', ladder: 'Up', drop: 'Drop', gap: 'Jump' };
 /** alt: a second verb on the same button (gameplay's greet/antagonize: "Say hello" / alt "Mouth off"); touch = long-press, pad/keys = hold `use`. */
-export interface TouchContext { kind: string; label: string; alt?: { kind: string; label: string } }
+/** at: where the thing is (the car door, the gun, the person, the vendor's counter), so the prompt and its marker sit on
+ *  it in the world (UI ContextPrompt, playtest 2026-12-03). Without it the prompt sits bottom right. */
+export interface TouchContext { kind: string; label: string; alt?: { kind: string; label: string }; at?: { x: number; y: number; z: number } }
 export interface TouchHost {
   /** Which control state to show. Combat = a weapon drawn or under fire. */
   mode(): TouchMode;

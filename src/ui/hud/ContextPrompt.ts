@@ -1,0 +1,58 @@
+/**
+ * The context prompt (user playtest 2026-12-03: "I don't know how to interact with items. Real GTA shows the buttons on
+ * screen"). One prompt at a time, the nearest thing you can act on, always shown (no idle gate): the control's glyph next
+ * to the verb, "[F] Pick up .22", with a small marker on the thing itself. An alt verb gets a second line ("Hold [F]
+ * Mouth off"). Where the thing's position is known (context().at, or the nearest gun on the ground for a pick-up) the
+ * prompt sits beside it in the world; otherwise it sits bottom right, where RDR2 keeps its prompts.
+ * On touch the context button already says the verb, so only the marker shows.
+ */
+import type { UiHost, TouchContext } from '../../shared/uiHost';
+import { glyph } from '../Prompts';
+import { esc } from '../util';
+
+export class ContextPrompt {
+  readonly el = document.createElement('div');
+  private mark = document.createElement('i');
+  private plate = document.createElement('div');
+  private key = '';
+  constructor(private host: UiHost) {
+    this.el.className = 'u-ctx';
+    this.mark.className = 'mk'; this.plate.className = 'pl';
+    this.el.append(this.mark, this.plate);
+  }
+
+  private current(): TouchContext | null {
+    const h = this.host;
+    const c = (h.touch?.context?.() ?? null) as TouchContext | null;
+    if (c) {
+      if (!c.at && /pick/i.test(c.kind)) {
+        const me = h.player(); let best: { x: number; y: number; z: number } | null = null, bd = 3;
+        for (const g of h.pickups?.() ?? []) { const d = Math.hypot(g.x - me.x, g.z - me.z); if (d < bd) { bd = d; best = { x: g.x, y: g.y, z: g.z }; } }
+        if (best) return { ...c, at: best };
+      }
+      return c;
+    }
+    // older hosts: the 'use' entry of the prompt list is the context verb
+    const use = h.prompts?.().find(([a]) => a === 'use');
+    return use ? { kind: 'use', label: use[1] } : null;
+  }
+
+  update() {
+    const h = this.host, c = h.player().inVehicle && !h.touch?.context ? null : this.current();
+    if (!c) { if (this.el.classList.contains('on')) this.el.classList.remove('on'); this.key = ''; return; }
+    const style = h.input.promptStyle, touch = style === 'touch';
+    const k = `${c.kind}|${c.label}|${c.alt?.label ?? ''}|${style}`;
+    if (k !== this.key) {
+      this.key = k;
+      this.plate.innerHTML = touch ? '' : `<div class="ln">${glyph('use', style)}<span>${esc(c.label)}</span></div>${c.alt ? `<div class="ln alt"><em>Hold</em>${glyph('use', style)}<span>${esc(c.alt.label)}</span></div>` : ''}`;
+    }
+    const p = c.at ? h.project?.(c.at.x, c.at.y + 0.45, c.at.z) ?? null : null;
+    const W = innerWidth, H = innerHeight;
+    const anchored = !!p && p.x > 40 && p.x < W - 40 && p.y > 40 && p.y < H - 60;
+    this.el.classList.toggle('anchored', anchored);
+    this.el.classList.toggle('touch', touch);
+    if (anchored) this.el.style.transform = `translate(${p!.x.toFixed(1)}px, ${p!.y.toFixed(1)}px)`;
+    else this.el.style.transform = '';
+    if (!this.el.classList.contains('on')) this.el.classList.add('on');
+  }
+}
