@@ -2014,3 +2014,12 @@ Request: Nick, Odessa, Mayhew, Carmen and Marjorie at 85 mm (`zoom=p85`, a 16° 
   - RDR2 uses dense cards with strand-like alpha and per-strand shading in close-ups.
   - GTA VI, from its trailers, appears to use strand-level hair on leads.
   - Our LOD 0 is now geometric strands (thousands per head) with Marschner shading: past card quality at 85 mm, short of simulated strand hair.
+
+### Nick's irises: hazel-brown with a limbal ring (2026-12-03) — shot 84
+- **Why the earlier remap did nothing:**
+  - **Position:** the iris centre is not the eye island's centre. I fitted the iris disc by moving a mask disc until its pupil sat on the rendered pupil: `IRIS_UV` = (0.266, 0.062), versus the island centre at (0.266, 0.082). The old mask lay on the upper lid, and the sclera desaturation ran across the lower half of the iris.
+  - **Colour space:** the texture is sampled in linear space. Nick's amber iris texel is (0.17, 0.07, 0.024), too small for the sRGB-sized difference thresholds. Warm irises are now detected by chroma normalised to the brightest channel.
+  - **Band width:** the green-gold band also covered the whole iris, which read olive-gold again. It is now narrow and partial.
+- **Result:** warm irises turn hazel-brown (brown round the pupil, a faint green-gold ring) at their own luminance. Every Rocketbox iris gets a limbal ring that darkens to 35% at its edge. Blue and grey irises keep their colour (Inez).
+- **Still open:** Carmen's glasses on her Rocketbox head (the subHead path) sit low and oversized at 85 mm. That gets fixed with Mayhew's close-up (item 9).
+- **vs GTA V/RDR2:** both games use authored eye shaders (a refractive cornea, parallax iris, limbal darkening). We now have the limbal darkening and a period-plausible colour; no refraction or parallax yet.
