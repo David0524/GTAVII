@@ -712,5 +712,78 @@
    "1974-plausible materials only"
   ],
   "priority": 2
+ },
+ {
+  "id": "int.fs_buyers_banquet_before",
+  "file": "int_fs_buyers_banquet_before.png",
+  "owner": "interiors",
+  "use": "Hotel Pennsylvania lobby easel by the gallery (0.6 × 0.8 m); foreshadow (side quest buyers_banquet, 'before' state); ingest to art/interiors/fs_buyers_banquet_before.png",
+  "aspect": "3:4",
+  "size": "900×1200",
+  "sizeFinal": true,
+  "prompt": "Create a hotel-lobby event board: black felt with white push-in letters in the top half and a gold hand-lettered script line, on a brass easel frame (frame cropped out). Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"WELCOME\", line 2 \"FUR BUYERS' DINNER\", line 3 \"GRAND BALLROOM · 8 P.M.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+  "text": "WELCOME / FUR BUYERS' DINNER / GRAND BALLROOM · 8 P.M.",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 3
+ },
+ {
+  "id": "int.pennsylvanian_desk_sign",
+  "file": "int_pennsylvanian_desk_sign.png",
+  "owner": "interiors",
+  "use": "Hotel Pennsylvania front desk sign (about 7:1); ingest to art/interiors/pennsylvanian_desk_sign.png",
+  "aspect": "7:1",
+  "size": "2100×300",
+  "sizeFinal": true,
+  "prompt": "Create a polished brass and walnut desk sign, engraved serif capitals filled with black. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"FRONT DESK · CASHIER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 7:1.",
+  "text": "FRONT DESK · CASHIER",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.pennsylvanian_cafe_rouge",
+  "file": "int_pennsylvanian_cafe_rouge.png",
+  "owner": "interiors",
+  "use": "Hotel Pennsylvania ballroom sign over the bandstand (6:1); ingest to art/interiors/pennsylvanian_cafe_rouge.png",
+  "aspect": "6:1",
+  "size": "2400×400",
+  "sizeFinal": true,
+  "prompt": "Create a 1930s ballroom sign, red neon script on a dark lacquered panel, tubes glowing softly, slight halation. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"The Carmine Room\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+  "text": "The Carmine Room",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "one neon script line",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
+ },
+ {
+  "id": "int.pennsylvanian_bandstand_logo",
+  "file": "int_pennsylvanian_bandstand_logo.png",
+  "owner": "interiors",
+  "use": "Bandstand music-stand fronts (2:1): an invented hotel dance band; ingest to art/interiors/pennsylvanian_bandstand_logo.png",
+  "aspect": "2:1",
+  "size": "1600×800",
+  "sizeFinal": true,
+  "prompt": "Create an art-deco music-stand front, lacquered maroon with gold lettering and a simple gold LD monogram in a circle above the words. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"LD\", line 2 \"LEW DARROW ORCHESTRA\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
+  "text": "LD / LEW DARROW ORCHESTRA",
+  "textPolicy": "exact",
+  "accept": [
+   "text letter-perfect and legible at 512 px",
+   "no real brand or logo",
+   "1974-plausible materials only"
+  ],
+  "priority": 2
  }
 ]

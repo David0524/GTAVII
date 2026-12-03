@@ -357,7 +357,7 @@
       "kind": "sign",
       "where": "Hotel Pennsylvania lobby easel",
       "owner": "interiors",
-      "what": "'WELCOME FURRIERS' BUYERS' DINNER · GRAND BALLROOM'"
+      "what": "'WELCOME · FUR BUYERS' DINNER · GRAND BALLROOM' in gold script on a black felt easel board"
     },
     {
       "quest": "mission.side_insomnia_drives",
@@ -627,5 +627,27 @@
       "what": "The receiver is back on the hook; the pencilled '3' has been scratched out"
     }
   ],
-  "uncovered": []
+  "uncovered": [
+    "bench_mirror",
+    "caption",
+    "doorman",
+    "ev_bike_snatch",
+    "ev_cart_fire",
+    "ev_light_fingers",
+    "ev_mugging",
+    "ev_no_radio",
+    "ev_stoop_opera",
+    "ghost_sign",
+    "hat_wind",
+    "high_line",
+    "lost_shoe",
+    "overdue",
+    "ring_grate",
+    "runaway_cab",
+    "served",
+    "side_of_beef",
+    "strobe_kit",
+    "tin_birds",
+    "wrong_bag"
+  ]
 }
