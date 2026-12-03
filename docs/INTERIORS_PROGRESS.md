@@ -691,3 +691,15 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
     - a cartoon wall with the empty NEXT WEEK frame (int.fs_caption_before) in a W 44th bar.
   - Foreshadow is now 19 of 25. Left: the three rooftop items, which wait for the pigeon roof.
   - The postcard resolve now places 15 cards in interiors, with 0 unmatched after narrative's moves.
+
+## Ashgrove Trust, 34th St branch v1 (M16 Margin Call) (2026-12-03)
+- **Id:** `interior.bank_branch` at 358 5th Ave (1920, 13 floors). Board: docs/interiors/bank_branch_v1.jpg. Stress: 0 failures.
+- **Banking hall:** marble with a dark dado, a coffered ceiling with bronze pendants, and:
+  - the teller line (marble counter, brass grille, glazed windows, pen stands, number plates, a teller slot at each window);
+  - check-writing stands down the middle with deposit slips;
+  - the guard post, a clock, the ASHGROVE TRUST COMPANY sign;
+  - the officers' platform behind a bronze rail (two desks, a secretary, a bench);
+  - the vault door open on its hinge behind the locked day gate.
+- **Whitlock's corner office:** walnut panelling, the desk with the file on the blotter, a green-shaded banker's lamp, two client chairs, a bookcase, glass onto the hall. Markers: `whitlock` slot, M16 o2 service marker.
+- **Fixes during review:** the office first z-fought with the hall's floor and walls (now inset), and the partition above it baked dark (now owned by the hall).
+- **Art ids:** int.ashgrove_trust_sign, int.ashgrove_whitlock_nameplate.
