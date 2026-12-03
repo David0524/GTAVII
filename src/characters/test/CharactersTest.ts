@@ -37,9 +37,17 @@ export async function runCharactersTest() {
   const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 400);
   // late-afternoon light: warm key, cool sky fill, back rim
   if (scene !== 'street') { // the street scene uses the engine's atmosphere
+  if (qp.has('backlit')) {
+    // backlit check (ears, nostrils, the rim of a cheek: where skin transmission and SSS show): a strong warm key from
+    // behind and to the side, a weak cool fill from the front
+    world.add(new THREE.HemisphereLight(0xb0bcd0, 0x30281f, 0.45));
+    const key = new THREE.DirectionalLight(0xffdcb0, 4.0); key.position.set(-3, 2.2, -6); world.add(key);
+    const fill = new THREE.DirectionalLight(0xc8d4ff, 0.35); fill.position.set(3, 2, 6); world.add(fill);
+  } else {
   world.add(new THREE.HemisphereLight(0xc8d2e6, 0x4a3c30, 1.25));
   const sun = new THREE.DirectionalLight(0xffe8cc, 2.6); sun.position.set(4, 7, 6); world.add(sun);
   const rim = new THREE.DirectionalLight(0xc0d0ff, 1.0); rim.position.set(-5, 3, -6); world.add(rim);
+  }
   }
   const quality = (qp.get('quality') ?? 'high') as 'low' | 'high';
   const tF = performance.now();
@@ -52,6 +60,8 @@ export async function runCharactersTest() {
   if (qp.get('dbg') === 'skin3') { const mm = characterMaterial(); mm.colorNode = texture(skinMaps.strip, uv()).rgb; mm.normalNode = null; }
   if (qp.get('dbg') === 'uv1') { const mm = characterMaterial(); mm.colorNode = attribute('uv1', 'vec3').mul(vec3(1, 1, 1 / 18)); mm.normalNode = null; }
   if (qp.get('dbg') === 'skin') { const mm = characterMaterial(); mm.colorNode = surfaceNodes().skinDet; mm.normalNode = null; }
+  if (qp.get('dbg') === 'm0') { const mm = characterMaterial(); mm.colorNode = surfaceNodes().m0.xyz; mm.normalNode = null; }
+  if (qp.get('dbg') === 'col') { const mm = characterMaterial(); mm.colorNode = surfaceNodes().color; mm.normalNode = null; (mm as any).lightsNode = null; mm.emissiveNode = surfaceNodes().color; }
   if (qp.get('dbg') === 'fabric') { const mm = characterMaterial(); mm.colorNode = surfaceNodes().detail; mm.normalNode = null; }
   if (qp.get('dbg') === 'nobump') characterMaterial().normalNode = null;
   // dbg=slot: skin grey, top red, bottom blue, outer green, shoes yellow, accessories magenta (which piece is showing where)
@@ -62,6 +72,30 @@ export async function runCharactersTest() {
   if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
+  else if (scene === 'ride') {
+    // mounted officer on a stand-in horse (vehicles' Horse has the real one: h.anchors() gives these same points). The saddle
+    // trots (2.4 Hz, 3.5 cm) and pitches a little; &gait=walk slows it (1.6 Hz, 1.5 cm)
+    const horse = new THREE.Group(); world.add(horse);
+    const coat = new THREE.MeshStandardNodeMaterial({ color: 0x4a2e1c, roughness: 0.6 });
+    const barrel = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 1.0, 6, 16), coat); barrel.rotation.x = Math.PI / 2; barrel.scale.set(1, 1, 1.18); barrel.position.set(0, 1.24, 0); horse.add(barrel);
+    const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.6, 4, 12), coat); neck.position.set(0, 1.55, 0.78); neck.rotation.x = -0.75; horse.add(neck);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.5), coat); head.position.set(0, 1.78, 1.12); head.rotation.x = 0.5; horse.add(head);
+    for (const [x, z] of [[-0.18, 0.55], [0.18, 0.55], [-0.18, -0.55], [0.18, -0.55]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 1.0, 8), coat); l.position.set(x, 0.55, z); horse.add(l); }
+    const saddleM = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.5), new THREE.MeshStandardNodeMaterial({ color: 0x2a1a10, roughness: 0.5 })); horse.add(saddleM);
+    const walk = qp.get('gait') === 'walk', fq = walk ? 1.6 : 2.4, amp = walk ? 0.015 : 0.035;
+    let t = 0;
+    const anchors = () => {
+      const y = 1.53 + amp * Math.sin(t * fq * Math.PI * 2), pitch = (walk ? 0.01 : 0.025) * Math.sin(t * fq * Math.PI * 2 + 1);
+      const saddle = new THREE.Matrix4().makeRotationX(pitch).setPosition(0, y, -0.05);
+      saddleM.position.set(0, y - 0.02, -0.05); saddleM.rotation.x = pitch;
+      return { saddle, stirrupL: new THREE.Vector3(0.33, y - 0.78, -0.02), stirrupR: new THREE.Vector3(-0.33, y - 0.78, -0.02), bitL: new THREE.Vector3(0.06, 1.7, 1.3), bitR: new THREE.Vector3(-0.06, 1.7, 1.3) };
+    };
+    const rider = factory.spawn(world, { seed: 7, archetype: 'npc.beat_cop' });
+    rider.setRide(anchors);
+    camera.position.set(qp.has('front') ? 0.4 : 3.4, 1.9, qp.has('front') ? 3.6 : 1.8); camera.lookAt(0, 1.4, 0.1);
+    tick = (dt) => { t += dt; rider.update(dt); };
+    report.ride = { gait: walk ? 'walk' : 'trot' };
+  }
   else if (scene === 'street') tick = await (await import('./StreetTest')).street(world, camera, factory, report, qp);
   else if (scene === 'move') tick = (await import('./MoveCourse')).moveCourse(world, camera, factory, report, qp);
   else if (scene === 'ict') tick = await (await import('./IctTest')).ictScene(world, camera, report, qp);
@@ -323,7 +357,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   if (scene === 'hair') {
     const per = num('cols', n), rowsN = Math.ceil(n / per);
     chars.forEach((c, i) => { const col = i % per, row = Math.floor(i / per); c.object.position.set((col - (per - 1) / 2) * 0.42, -row * 0.42 + (rowsN - 1) * 0.21, -row * 0.001); });
-    if (zoom === 'head') chars.forEach((c, i) => { c.object.position.set(0, 0, 0); c.object.visible = i === num('focus', 0); });
+    if (zoom === 'head' || zoom === 'body' || zoom === 'p85') chars.forEach((c, i) => { c.object.position.set(0, 0, 0); c.object.visible = i === num('focus', 0); });
   } else chars.forEach((c, i) => { c.object.position.set(zoom ? 0 : (i - (n - 1) / 2) * gap, 0, 0); c.object.visible = (!zoom || i === num('focus', 0)) && (!qp.has('solo') || i === num('solo', 0)); });
   const yaw = THREE.MathUtils.degToRad(num('yaw', 0));
   const spin = qp.has('spin');
@@ -331,6 +365,9 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   else if (zoom === 'shoe') { camera.fov = 24; camera.updateProjectionMatrix(); camera.position.set(0.75, 0.22, 0.7); camera.lookAt(0.03, 0.06, 0.04); }
   else if (zoom === 'feet') { camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(0.5, 0.35, 1.3); camera.lookAt(0, 0.08, 0); }
   else if (zoom === 'head') { const hy = (chars[num('focus', 0)]?.appearance.stature ?? 1.7) - 0.13; camera.fov = 24; camera.position.set(0, hy + 0.06, 1.0); camera.lookAt(0, hy, 0); camera.updateProjectionMatrix(); }
+  else if (zoom === 'body') { const st = chars[num('focus', 0)]?.appearance.stature ?? 1.7; camera.fov = 30; camera.position.set(0.35, st * 0.55, 3.6); camera.lookAt(0, st * 0.5, 0); camera.updateProjectionMatrix(); }
+  else if (zoom === 'p85') { // 85 mm portrait (16° vertical on full frame), head and shoulders; &q=1 for a 3/4 view
+    const hy = (chars[num('focus', 0)]?.appearance.stature ?? 1.7) - 0.15, a = [0, 0.75, 2.5, Math.PI][num('q', 0)] ?? 0, d = 1.35; camera.fov = 16; camera.position.set(Math.sin(a) * d, hy + 0.04, Math.cos(a) * d); camera.lookAt(0, hy, 0); camera.updateProjectionMatrix(); }
   else if (zoom) { camera.position.set(0, num('cy', 1.5), 1.7); camera.lookAt(0, num('ty', 1.4), 0); }
   else if (scene === 'hair') { camera.fov = 22; camera.position.set(0, 1.56, 0.5 + n * 0.42); camera.lookAt(0, 1.52, 0); camera.updateProjectionMatrix(); }
   else if (scene === 'shoes') { const d = 0.6 + n * 0.32; camera.fov = 22; camera.position.set(0, 0.45, d); camera.lookAt(0, 0.1, 0); camera.updateProjectionMatrix(); }

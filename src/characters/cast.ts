@@ -53,13 +53,28 @@ function hairFrom(text: string, female: boolean, age: number): { style: HairStyl
 
 const fab = (color: string, o: Partial<Fabric> = {}): Fabric => ({ color, color2: o.color2 ?? color, pattern: o.pattern ?? 'solid', scale: o.scale ?? 0.02, rough: o.rough ?? 0.8, sheen: o.sheen ?? 0, fade: o.fade ?? 0.12, dirt: o.dirt ?? 0.1 });
 
+/**
+ * Hand props a sheet names (wardrobe or props text). Nothing else: the base generator's random briefcase (dark leather,
+ * ~0.4 m) showed up in Mayhew's and Manny's hands in cutscenes as a black block nobody wrote.
+ */
+export function propsFromText(text: string): string[] {
+  const t = text.toLowerCase(), out: string[] = [];
+  if (/newspaper|racing form|daily news|\bpaper\b(?! bag)|tabloid/.test(t)) out.push('newspaper');
+  if (/briefcase|attach[eé] case|sample case/.test(t)) out.push('briefcase');
+  if (/umbrella/.test(t)) out.push('umbrella');
+  if (/cigarette|cigar\b(?! box)|smok/.test(t)) out.push('cigarette');
+  if (/shopping bag/.test(t)) out.push('shoppingBag'); else if (/paper bag|grocer(y|ies)|bakery box/.test(t)) out.push('paperBag');
+  if (/handbag|purse|pocketbook/.test(t)) out.push('handbag'); else if (/\btote\b/.test(t)) out.push('tote'); else if (/shoulder bag/.test(t)) out.push('shoulderBag');
+  return out;
+}
+
 /** Reads a wardrobe sentence ("Short-sleeve dress shirt with sweat rings, clip-on tie, plaid sport coat over his arm") into an outfit. */
 export function outfitFromText(text: string, seed: number, female: boolean, age: number): Outfit {
   // only explicit uniforms select a uniform preset ("cop oxfords" is a shoe, not a uniform)
   const o = generateOutfit(seed, { sex: female ? 0 : 1, age, wardrobe: /uniform/i.test(text) ? text : '' });
   const t = text.toLowerCase();
   // a sheet wears the glasses and hat it names, not the generator's random ones (Delroy got horn-rims nobody wrote)
-  if (!o.uniform) { o.glasses = null; o.hat = null; }
+  if (!o.uniform) { o.glasses = null; o.hat = null; o.props = propsFromText(t); }
   const clauses = t.split(/[,;]| and | over | with |: /);
   const colourNear = (re: RegExp) => { for (const c of clauses) if (re.test(c)) return colourIn(c); return undefined; };
   // tops
@@ -73,7 +88,7 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   if (/untucked/.test(t)) o.top.tucked = false;
   if (/sweat ring|sweat-stained|sweat/.test(t)) o.sweat = 1.6;
   // bottoms / dresses
-  if (/dress\b(?! shirt)|wrap dress|shift|frock/.test(t)) { o.dress = true; o.bottom.kind = 'skirt'; o.bottom.length = /midi|calf/.test(t) ? 0.15 : 0; const c = colourNear(/dress/); if (c) o.top.fabric = o.bottom.fabric = fab(c); }
+  if (/\bdress(es)?\b(?! shirt)|shirtwaist|house ?dress|sheath|wrap dress|shift|frock/.test(t)) { o.dress = true; o.bottom.kind = 'skirt'; o.bottom.length = /midi|calf/.test(t) ? 0.15 : 0; const c = colourNear(/dress/); if (c) o.top.fabric = o.bottom.fabric = fab(c); }
   else if (/jeans|denim/.test(t)) { o.bottom.kind = 'jeans'; o.bottom.fabric = fab(CLOTH.denim70, { pattern: 'denim', scale: 0.0035, rough: 0.9 }); }
   else if (/skirt/.test(t)) { o.bottom.kind = 'skirt'; o.bottom.length = /mini|short/.test(t) ? -0.1 : /midi|long/.test(t) ? 0.15 : 0; const c = colourNear(/skirt/); if (c) o.bottom.fabric = fab(c); }
   else if (/slacks|trousers|pants|flares|bell/.test(t)) { o.bottom.kind = 'trousers'; const c = colourNear(/slacks|trousers|pants|flares/); if (c) o.bottom.fabric = fab(c, { sheen: /poly/.test(t) ? 0.3 : 0 }); if (/flare|bell/.test(t)) o.bottom.flare = 0.06; }
@@ -99,7 +114,7 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
     /wingtip|brogue/.test(t) ? 'wingtip' : /oxford|cop shoe/.test(t) ? 'oxford' : /sandal/.test(t) ? 'sandal' : /heel|pump/.test(t) ? 'pump' : /clog/.test(t) ? 'clog' : null;
   if (shoe) { o.shoes.kind = shoe; const c = colourNear(/shoe|boot|loafer|oxford|heel|pump|sandal|sneaker|wingtip|platform/); if (c) o.shoes.color = c; if (/scuff|worn|cracked/.test(t)) o.shoes.wear = 0.8; if (shoe === 'oxford' && !c) o.shoes.color = LEATHER.black; }
   if (/sunglasses|shades|dark glasses/.test(t)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
-  else if (/glasses|spectacles|bifocals/.test(t)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.3 };
+  else if (/glasses|spectacles|bifocals/.test(t)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.15 };
   return o;
 }
 
@@ -119,6 +134,14 @@ export function castBuild(e: CastEntry): CharacterBuild {
     if (/soft|gone to fat/.test(build)) m.muscle = Math.max(0.2, m.muscle - 0.1);
     if (a.heightCm) appearance.stature = a.heightCm / 100;
     if (a.skinHex) { appearance.skin.tone = a.skinHex.toLowerCase(); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; }
+    // ancestry from the sheet, not the seed (Odessa, deep brown, was built mostly European and Carmen mostly African): the
+    // skin's lightness, and East Asian origins/names. It shapes the face morphs and which pool head matches.
+    {
+      const L = 1 - appearance.skin.melanin, who = `${e.name ?? ''} ${(e as { origin?: string }).origin ?? ''} ${a.skinTone ?? ''}`.toLowerCase();
+      const asian = /korean|chinese|japanese|filipin[oa]|vietnamese|asian|\b(baek|chow|lin|kim|park|lee|wong|chen|nguyen)\b/.test(who) ? 0.85 : 0;
+      const african = asian ? 0.02 : L < 0.33 ? 0.88 : L < 0.5 ? 0.45 : L < 0.62 ? 0.15 : 0.03;
+      m.asian = asian || 0.02; m.african = african; m.caucasian = Math.max(0.02, 1 - asian - african);
+    }
     if (/ruddy|flushed|red-faced|broken veins/.test((a.skinTone ?? '').toLowerCase())) appearance.skin.redness = 0.8;
     if (/freckl/.test(`${a.skinTone} ${a.face}`.toLowerCase())) appearance.skin.freckles = 0.6;
     const h = hairFrom(`${a.hair ?? ''} ${a.face ?? ''}`, female, age);
@@ -134,15 +157,17 @@ export function castBuild(e: CastEntry): CharacterBuild {
   const sets: Record<string, (s: number) => Outfit> = {};
   // glasses written into the face line ("wire-rims", "thick glasses") are worn in every act
   const faceT = `${a?.face ?? ''}`.toLowerCase();
+  const sheetProps = propsFromText((e.visual?.props ?? []).join(', '));
   const faceGlasses = (o: Outfit) => {
+    if (!o.uniform) o.props = [...new Set([...o.props, ...sheetProps])];
     if (!o.glasses && /sunglasses|shades|dark glasses/.test(faceT)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
-    else if (!o.glasses && /glasses|spectacles|bifocals|wire-?rims|horn-?rims/.test(faceT)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.3 };
+    else if (!o.glasses && /glasses|spectacles|bifocals|wire-?rims|horn-?rims/.test(faceT)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.15 };
     return o;
   };
   for (const [k, text] of Object.entries(acts)) if (!/not seen|offstage/i.test(text)) sets[k] = () => faceGlasses(outfitFromText(text, seed ^ hashString(k), female, age));
   const visualText = e.visual?.wardrobe;
   const first = Object.keys(sets)[0];
-  const outfit = first ? sets[first](seed) : visualText ? faceGlasses(outfitFromText(visualText, seed, female, age)) : generateOutfit(seed, { sex: female ? 0 : 1, age, palette: e.visual?.palette });
+  const outfit = first ? sets[first](seed) : visualText ? faceGlasses(outfitFromText(visualText, seed, female, age)) : (() => { const o = generateOutfit(seed, { sex: female ? 0 : 1, age, palette: e.visual?.palette }); if (!o.uniform) o.props = sheetProps.slice(); return o; })();
   if (!first && e.visual?.palette?.length) { outfit.top.fabric.color = e.visual.palette[0]; if (e.visual.palette[1]) outfit.bottom.fabric.color = e.visual.palette[1]; }
   sets.default = () => outfit;
   // close-up cast: each set on the modelled garment kit that fits it (colours from the sheet), else our pieces

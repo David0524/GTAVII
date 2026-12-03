@@ -61,7 +61,10 @@ class HairLightingModel extends (THREE as any).PhysicalLightingModel {
     const hTT = cosHalfPhi.mul(a.mul(cosPhi.mul(-0.8).add(0.6)).add(1));
     const fTT = fres(cosThD.mul(sqrt(float(1).sub(hTT.mul(hTT)).clamp(0, 1))));
     const Ttt = base.pow(sqrt(float(1).sub(hTT.mul(a).pow(2)).clamp(0, 1)).mul(0.5).div(cosThD));
-    const TT = Mtt.mul(exp(cosPhi.mul(-3.65).sub(3.98))).mul(float(1).sub(fTT).pow(2)).mul(Ttt);
+    // coily hair scatters the transmitted light every which way (no coherent forward lobe), and dark hair absorbs it:
+    // backlit, a black coily crop glowed as a beige cap. TT fades with the longitudinal roughness and the albedo.
+    const coherent = float(1).sub(rough.sub(0.35).div(0.45).clamp(0, 1).mul(0.75));
+    const TT = Mtt.mul(exp(cosPhi.mul(-3.65).sub(3.98))).mul(float(1).sub(fTT).pow(2)).mul(Ttt).mul(coherent).mul(base.dot(vec3(0.3, 0.6, 0.1)).sqrt().mul(1.4).clamp(0.15, 1));
     // TRT
     const Mtrt = g(B.mul(2), sum.sub(shift.mul(4)));
     const fTRT = fres(cosThD.mul(0.5));

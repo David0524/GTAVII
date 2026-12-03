@@ -577,8 +577,11 @@ export function authoredClips(): ClipDef[] {
   // --- bumps (sim MOVEMENT: stumble / down / getUp / angry, pedBumped) -----------------------------
   // lying = the whole body pitched back 90° about the pelvis (legs forward along the ground), pelvis
   // dropped to ~0.1 m; arms out to the sides, head lifted a little off the ground
+  const LIE_ARM: [number, number] = [20, 25];
   const LIE = { pelvis: [-90, 0, 0] as Euler, thigh_l: [-4, 0, -6] as Euler, thigh_r: [-4, 0, 6] as Euler, calf_l: [12, 0, 0] as Euler, calf_r: [6, 0, 0] as Euler, foot_l: [20, 0, 0] as Euler, foot_r: [20, 0, 0] as Euler,
-    upperarm_l: [0, 0, 55] as Euler, upperarm_r: [0, 0, -55] as Euler, lowerarm_l: [0, -15, 0] as Euler, lowerarm_r: [0, 15, 0] as Euler, neck_01: [18, 0, 0] as Euler };
+    // arms resting on the ground beside the body, a little out (they pointed at the sky: "arms out" about z is "arms
+    // forward" once the body is pitched onto its back; UI cutscene board, a ped "floating in a broken pose")
+    upperarm_l: [LIE_ARM[0], 0, LIE_ARM[1]] as Euler, upperarm_r: [LIE_ARM[0], 0, -LIE_ARM[1]] as Euler, lowerarm_l: [0, -15, 0] as Euler, lowerarm_r: [0, 15, 0] as Euler, neck_01: [18, 0, 0] as Euler };
   const LIE_P: [number, number, number] = [0, -0.84, -0.05];
   defs.push({ // knocked down (pedBumped response 'fall'): a stagger back, then down on the back
     name: 'fall_down', duration: 0.9, loop: false, base: R,
@@ -618,6 +621,20 @@ export function authoredClips(): ClipDef[] {
     { t: 1.2, j: SIT, pelvis: SIT_P },
   ];
   defs.push({ name: 'car_enter_l', duration: 1.2, loop: false, base: R, keys: enterKeys });
+  // mounted (police horse, Character.setRide): astride, thighs forward and spread round the barrel, lower legs down to the
+  // stirrups (leg IK finishes them), upright with the shoulders a little forward, both hands low in front holding the reins
+  // (hand IK finishes them). The pelvis is placed on the saddle by Character; this clip only shapes the body.
+  defs.push({
+    name: 'ride_sit', duration: 4, loop: true, base: R,
+    keys: [
+      { t: 0, j: { thigh_l: [-62, 0, -24], thigh_r: [-62, 0, 24], calf_l: [72, 0, 0], calf_r: [72, 0, 0], foot_l: [-12, 0, 0], foot_r: [-12, 0, 0],
+        spine_01: [4, 0, 0], spine_02: [3, 0, 0], neck_01: [-6, 0, 0], upperarm_l: [-30, 8, 14], upperarm_r: [-30, -8, -14], lowerarm_l: [0, -78, 0], lowerarm_r: [0, 78, 0], hand_l: [0, 0, -10], hand_r: [0, 0, 10] } },
+      { t: 2, j: { thigh_l: [-62, 0, -24], thigh_r: [-62, 0, 24], calf_l: [72, 0, 0], calf_r: [72, 0, 0], foot_l: [-12, 0, 0], foot_r: [-12, 0, 0],
+        spine_01: [5, 0, 0], spine_02: [3, 2, 0], neck_01: [-5, 6, 0], upperarm_l: [-30, 8, 14], upperarm_r: [-30, -8, -14], lowerarm_l: [0, -78, 0], lowerarm_r: [0, 78, 0], hand_l: [0, 0, -10], hand_r: [0, 0, 10] } },
+      { t: 4, j: { thigh_l: [-62, 0, -24], thigh_r: [-62, 0, 24], calf_l: [72, 0, 0], calf_r: [72, 0, 0], foot_l: [-12, 0, 0], foot_r: [-12, 0, 0],
+        spine_01: [4, 0, 0], spine_02: [3, 0, 0], neck_01: [-6, 0, 0], upperarm_l: [-30, 8, 14], upperarm_r: [-30, -8, -14], lowerarm_l: [0, -78, 0], lowerarm_r: [0, 78, 0], hand_l: [0, 0, -10], hand_r: [0, 0, 10] } },
+    ],
+  });
   defs.push({ name: 'car_exit_l', duration: 1.2, loop: false, base: R, keys: enterKeys.slice().reverse().map((k) => ({ ...k, t: +(1.2 - k.t).toFixed(3) })) });
   defs.push({ // carjack victim: yanked out of the driver's seat by the collar, stumbles, ends standing hunched ~1 m out
     name: 'pulled_out', duration: 1.6, loop: false, base: R,

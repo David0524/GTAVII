@@ -11,6 +11,7 @@
 import * as THREE from 'three/webgpu';
 import { SkinNodeMaterial } from './skinLighting';
 import { HairNodeMaterial } from './hairLighting';
+import { eyeIsland, eyeColour } from '../heads/eyeUV';
 import {
   attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If, uniform,
   mx_noise_float, mx_worley_noise_float, bumpMap, max, min, floor, dot, length, clamp, atan, pow, normalize, normalMap, normalView, fwidth, positionViewDirection, log2,
@@ -257,7 +258,9 @@ export function characterMaterial(): SkinNodeMaterial {
   m.thicknessAmbientNode = float(0.0);
   m.thicknessAttenuationNode = float(0.6);
   m.thicknessPowerNode = float(3.0);
-  m.thicknessScaleNode = isSkin.select(float(1.2), float(0));
+  // transmission only where skin is thin: the ears and nose of our own heads (face mask m0.x..), never the neck and chest.
+  // At 1.2 everywhere a back light made the whole neck glow orange through its facets (backlit check, 2026-12-03)
+  m.thicknessScaleNode = isSkin.select(OLD_HAIR ? float(1.2) : float(0.12), float(0));
   shared = m;
   void cos; void pow; void normalize;
   return m;
@@ -279,7 +282,7 @@ let sharedHair: HairNodeMaterial | null = null;
 const OLD_HAIR = typeof location !== 'undefined' && location.search.includes('oldhair');
 const tex2D = texture; // (hairMaterial shadows `texture` with the hair-texture attribute)
 /** rb: a Rocketbox face merged into this draw (leads keep our hair): vertices with sub 5 use its textures. */
-export interface HairFace { color: THREE.Texture; normal: THREE.Texture; tint: [number, number, number]; bodyLin: [number, number, number] | null; /** pomaded (slicked): tighter, stronger strand highlight */ pomade?: boolean }
+export interface HairFace { color: THREE.Texture; normal: THREE.Texture; tint: [number, number, number]; bodyLin: [number, number, number] | null; /** pomaded (slicked): tighter, stronger strand highlight */ pomade?: boolean; /** the Rocketbox eye island is untinted and recoloured (rocketbox.ts eyeColour) */ eyes?: boolean }
 export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   if (sharedHair && !rb) return sharedHair;
   const m = OLD_HAIR ? new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide }) as HairNodeMaterial : new HairNodeMaterial({ side: THREE.DoubleSide });
@@ -321,26 +324,41 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   const st = tex2D(hairStrands(), uvT);
   const mip = max(float(0), log2(max(fwidth(uvT.x), fwidth(uvT.y)).mul(512)));
   const aRaw = st.a.mul(mip.mul(0.3).add(1));
-  const strand = st.r;
+  // strand LOD (hairCards.ts strands, m1.w = 3): one ribbon is one strand: a soft round profile across, a
+  // tapering, thinning tip; tone per strand instead of the card texture
+  const isStr = m1.w.greaterThan(2.5);
+  const sHash = fract(sin(seed.mul(78.233).add(1.3)).mul(43758.5453));
+  const strand = isStr.select(sHash.mul(0.7).add(0.15), st.r);
   // tips fade over the last fifth of the card (staggered card ends stair-stepped)
-  const cardAlpha = aRaw.sub(0.4).div(max(fwidth(aRaw), 1e-4)).mul(0.5).add(0.5).clamp(0, 1).mul(smoothstep(0.0, 0.04, cv).mul(0.5).add(0.5)).mul(smoothstep(1.0, 0.78, cv))
+  // light hair: longer, thinner tips (a hard card end catches light on white hair: the "paper" read)
+  const lumA = dot(cA, vec3(0.3, 0.6, 0.1)), lightK = OLD_HAIR ? float(0) : smoothstep(0.12, 0.35, lumA.add(float(0.45).sub(lumA).mul(m1.z)));
+  const cardAlpha = aRaw.sub(mix(float(0.4), float(0.5), lightK)).div(max(fwidth(aRaw), 1e-4)).mul(0.5).add(0.5).clamp(0, 1).mul(smoothstep(0.0, 0.04, cv).mul(0.5).add(0.5)).mul(smoothstep(float(1.0), mix(float(0.78), float(0.55), lightK), cv))
     .mul(mix(float(1), aRaw.mul(1.6).clamp(0, 1), smoothstep(1.0, 2.5, mip)));
   // grey strands: per strand on cards, fine salt-and-pepper on shells (independent of the shell's clump size)
   const greyShell = mix(step(0.5, mx_noise_float(vec3(uvA.mul(900), 3)).add(0.5)), float(0.5), smoothstep(0.35, 1.0, length(fwidth(uvA)).mul(900)));
   const greyCard = mix(step(0.5, mx_noise_float(vec3(cu.mul(11).add(seed.mul(5.3)), seed, 7)).add(0.5)), float(0.5), smoothstep(0.7, 1.8, footK));
-  const grey = m1.z.mul(sub.equal(4).select(greyCard, greyShell));
-  m.opacityNode = sub.equal(4).select(cardAlpha, alpha());
+  const greyStr = step(float(1).sub(m1.z), fract(sHash.mul(17.31)));
+  const grey = m1.z.mul(sub.equal(4).select(isStr.select(greyStr.div(max(m1.z, 1e-3)), greyCard), greyShell)).clamp(0, 1);
+  const across = abs(cu.mul(2).sub(1));
+  const strAlpha = smoothstep(1.0, 0.25, across).mul(smoothstep(1.0, 0.7, cv)).mul(0.6).add(smoothstep(0.85, 0.6, across).mul(0.5)).clamp(0, 1).mul(smoothstep(1.0, 0.82, cv).mul(0.6).add(0.4));
+  m.opacityNode = sub.equal(4).select(isStr.select(strAlpha, cardAlpha), alpha());
   m.alphaTest = 0.3;
   m.alphaToCoverage = true;
 
   // inner layers darker (self-shadowing), tips lighter; grey strands mixed in by age
   const shellCol = mix(cA.mul(m1.w.greaterThan(1.5).select(float(0.82), float(0.55))), cB, h.mul(0.8).add(0.1)).mul(mix(0.8, 1.15, n));
   // cards: darker near the root and on inner layers, strand-to-strand variation, lighter tips
-  const cardCol = mix(cA.mul(0.62), cB, cv.mul(0.55).add(h.mul(0.25))).mul(mix(0.62, 1.25, strand)).mul(st.g.mul(0.35).add(0.65));
+  const cardCol = mix(cA.mul(0.62), cB, cv.mul(0.55).add(h.mul(0.25))).mul(mix(0.62, 1.25, strand)).mul(isStr.select(float(1), st.g.mul(0.35).add(0.65)));
   // per-card tone (±12%) and per-strand value for grey/white strands: one flat grey made light hair read as sheets
   const cardVar = OLD_HAIR ? float(1) : sub.equal(4).select(fract(sin(seed.mul(12.9898)).mul(43758.5453)).mul(0.24).add(0.88), float(1));
   const greyCol = OLD_HAIR ? vec3(0.72, 0.7, 0.67) : vec3(0.72, 0.7, 0.67).mul(sub.equal(4).select(mix(0.62, 1.12, strand).mul(st.g.mul(0.3).add(0.7)), mix(0.8, 1.1, n)));
   m.colorNode = mix(sub.equal(4).select(cardCol, shellCol), greyCol, grey).mul(cardVar);
+  // the solid root shell (sub 0, layer 0: the scalp under cards, the innermost layer of a shell stack) is hair in its own
+  // shadow: darker and nearly without a highlight. Lit as a light-grey glossy surface it read as a helmet under
+  // white card hair (Nick, Odessa)
+  const rootShell = OLD_HAIR ? float(0) : sub.equal(0).and(h.lessThan(0.02)).select(float(1), float(0));
+  m.colorNode = (m.colorNode as any).mul(rootShell.mul(-0.45).add(1));
+  if (!rb && typeof location !== 'undefined' && location.search.includes('subdbg')) m.colorNode = sub.equal(4).select(isStr.select(vec3(0.1, 0.8, 0.1), vec3(0.1, 0.3, 0.9)), sub.equal(0).and(h.lessThan(0.02)).select(vec3(0.9, 0.1, 0.1), vec3(0.9, 0.5, 0.1)));
   // Marschner-lite inputs (render/hairLighting.ts). Strand direction: on cards, dP/dv from screen derivatives
   // (the inverse uv Jacobian: v runs root → tip); on shells, the combed-down direction on the volume surface.
   {
@@ -357,17 +375,22 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     const dT = typeof location !== 'undefined' && location.search.includes('hairdT');
     m.hairTangentNode = normalize(sub.equal(4).select(dT ? Tc.add(vec3(1e-7, 0, 0)) : Tv, Ts));
     // depth into the volume: cards by layer (0 lies on the scalp) and toward the root; shells by layer
-    m.hairDepthNode = sub.equal(4).select(float(1).sub(h).mul(float(1).sub(uvA.y.mul(0.45))).mul(0.85), float(1).sub(h).mul(0.9));
+    m.hairDepthNode = sub.equal(4).select(float(1).sub(h).mul(float(1).sub(uvA.y.mul(0.45))).mul(0.85), float(1).sub(h).mul(0.9)).max(rootShell);
     m.hairDensityNode = sub.equal(4).select(float(1), density.clamp(0.3, 1.2));
     // coily hair: the highlight spreads into a soft sheen (many fibre directions under a pixel)
-    m.hairRoughnessNode = mix(float(rb?.pomade ? 0.24 : 0.34), float(0.78), smoothstep(0.4, 0.9, texture));
-    m.hairSpecularNode = float(rb?.pomade ? 1.7 : 1).mul(mix(float(1), float(0.55), smoothstep(0.4, 0.9, texture)));
+    // grey and white hair: a broader, weaker highlight. Unpigmented fibres scatter more inside; a sharp strong R lobe on
+    // light hair read as silver plastic (board 82: Nick, Odessa, Mayhew). Off-white, not chrome.
+    const lightHair = OLD_HAIR ? float(0) : max(lightK, m1.z.mul(0.8));
+    m.hairRoughnessNode = mix(float(rb?.pomade ? 0.24 : 0.34), float(0.78), smoothstep(0.4, 0.9, texture)).add(lightHair.mul(0.1));
+    m.hairSpecularNode = float(rb?.pomade ? 1.7 : 1).mul(mix(float(1), float(0.55), smoothstep(0.4, 0.9, texture))).mul(rootShell.mul(-0.8).add(1)).mul(mix(float(1), float(0.5), lightHair));
     m.hairWeightNode = sub.equal(5).select(float(0), float(1));
   }
   if (rb) {
     // the face: texture × tint, neck fading into the body tone (m0.x = fade), normal-mapped, opaque
     const isFace = sub.equal(5);
-    const tc = tex2D(rb.color, uvA).rgb.mul(vec3(rb.tint[0], rb.tint[1], rb.tint[2]));
+    // the eyes keep their own colour, untinted (rocketbox.ts eyeUVs: the skin tint made Nick's sclera yellow)
+    const eyeW = rb.eyes ? eyeIsland(uvA) : float(0);
+    const tc = mix(tex2D(rb.color, uvA).rgb.mul(vec3(rb.tint[0], rb.tint[1], rb.tint[2])), eyeColour(tex2D(rb.color, uvA).rgb, uvA), eyeW);
     const nb = rb.bodyLin ? vec3(rb.bodyLin[0], rb.bodyLin[1], rb.bodyLin[2]) : tc;
     const neckC = nb.mul(dot(tc, vec3(0.3, 0.6, 0.1)).div(dot(nb, vec3(0.3, 0.6, 0.1)).add(1e-4)).clamp(0.6, 1.4));
     const faceCol0 = mix(tc, mix(neckC, nb, smoothstep(0.55, 1, m0.x)), m0.x.mul(rb.bodyLin ? 1 : 0));
@@ -378,16 +401,18 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     // close to the hair's own colour (gaps between strands must not read as dark streaks on grey hair)
     // grey hair over the scalp: the root layer is darker and lets skin through (a flat light-grey cap read as a helmet)
     const scalpCol = OLD_HAIR ? mix(cA.mul(0.62), vec3(0.56, 0.54, 0.51), m1.z.mul(0.85)).mul(mix(0.82, 1.1, streak))
-      : mix(mix(cA.mul(0.62), vec3(0.4, 0.38, 0.36), m1.z.mul(0.85)), faceCol0, m1.z.mul(0.3)).mul(mix(0.7, 1.15, streak));
+      : mix(mix(cA.mul(0.5), vec3(0.3, 0.29, 0.28), m1.z.mul(0.85)), faceCol0, m1.z.mul(0.3)).mul(mix(0.6, 1.15, streak));
     const faceCol = mix(faceCol0, scalpCol, m0.z.mul(0.96));
     const dbgRB = typeof location !== 'undefined' && location.search.includes('rbdbg');
     // pomade clumps the hair into smooth combed ribbons: far less strand-to-strand contrast
     const cardColPom = mix(cA.mul(0.72), cB, cv.mul(0.45).add(h.mul(0.2))).mul(mix(0.86, 1.08, strand)).mul(st.g.mul(0.15).add(0.85));
     // salt-and-pepper blended, not per-strand binary (combed pomaded strands lie together; the 0/1 mix read as noise)
     const greyPom = m1.z.mul(mix(sub.equal(4).select(greyCard, greyShell), float(0.62), 0.6));
-    const hairColPom = mix(sub.equal(4).select(cardColPom, shellCol), greyCol, greyPom).mul(cardVar);
+    const hairColPom = mix(sub.equal(4).select(cardColPom, shellCol), greyCol, greyPom).mul(cardVar).mul(rootShell.mul(-0.45).add(1));
     const covDbg = typeof location !== 'undefined' && location.search.includes('covdbg');
     m.colorNode = isFace.select(dbgRB ? vec3(1, 0, 1) : covDbg ? vec3(m0.z, 0.1, 0.1) : faceCol, (covDbg ? vec3(0.1, 0.4, 0.1) : rb.pomade ? hairColPom : m.colorNode) as any) as any;
+    // ?subdbg: which part of the hair draw shows where (root shell red, other shells orange, cards green, face as is)
+    if (typeof location !== 'undefined' && location.search.includes('subdbg')) m.colorNode = isFace.select(faceCol, sub.equal(4).select(vec3(0.1, 0.8, 0.1), sub.equal(0).and(h.lessThan(0.02)).select(vec3(0.9, 0.1, 0.1), vec3(0.9, 0.5, 0.1)))) as any;
     m.opacityNode = isFace.select(float(1), m.opacityNode as any) as any;
     // cards keep the hair volume's radial normal on both sides (normalView flips on back faces: the
     // far side of a double-sided card lit dark, as streaks)
@@ -395,7 +420,8 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     // strands: an anisotropic highlight stretched across the strand (Kajiya-Kay-like, along uv.y =
     // root to tip). Pomaded hair is glossier: lower roughness, stronger and tighter highlight.
     const pom = !!rb.pomade;
-    m.roughnessNode = isFace.select(mix(float(0.5), float(pom ? 0.42 : 0.6), m0.z), float(pom ? 0.36 : 0.58));
+    // the painted root layer is matte (it's hair in its own shadow, under the cards): a glossy grey cap read as a helmet
+    m.roughnessNode = isFace.select(mix(mix(float(0.5), float(pom ? 0.42 : OLD_HAIR ? 0.6 : 0.85), m0.z), float(0.12), eyeW), float(pom ? 0.36 : 0.58));
     // Kajiya-Kay strand highlight on the cards (no tangents on these meshes: the strand direction is
     // the screen-space derivative of position along uv.y, i.e. across uv.x's isolines), for a key
     // light from above; a tight bright lobe for pomaded hair, a broad one otherwise
@@ -410,7 +436,7 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     }
     m.sheenNode = isFace.select(vec3(0.03), OLD_HAIR ? cA.mul(0.6).add(0.03) : vec3(0));
     m.sheenRoughnessNode = float(0.35);
-    m.specularIntensityNode = isFace.select(mix(float(0.5), float(pom ? 0.55 : 0.35), m0.z), float(pom ? 0.75 : 0.4));
+    m.specularIntensityNode = isFace.select(mix(float(0.5), float(pom ? 0.55 : OLD_HAIR ? 0.35 : 0.08), m0.z), float(pom ? 0.75 : 0.4));
     return m;
   }
   m.normalNode = normalViewGeometry;

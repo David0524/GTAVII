@@ -13,12 +13,18 @@
 import * as THREE from 'three/webgpu';
 import {
   BRDF_GGX, BRDF_Lambert, F_Schlick, float, vec3, mix, normalView, normalViewGeometry, normalWorldGeometry, positionWorld,
-  positionViewDirection, diffuseContribution, roughness, specularColor, specularColorBlended, specularF90, fwidth, length, mrt, vec4, uniform, output,
+  positionViewDirection, diffuseContribution, smoothstep, roughness, specularColor, specularColorBlended, specularF90, fwidth, length, mrt, vec4, uniform, output,
 } from 'three/tsl';
 
 /** 1 while the screen-space SSS pass (skinSSS.ts) runs: the analytic wrap then only covers what the blur can't
  *  (sub-pixel scattering on distant faces), so the two don't scatter twice */
 export const skinPost = uniform(0);
+/** ?noskinlight: the stock model on skin (A/B for the skin terms) */
+/** red channel's share of the geometric normal (0.7 before 2026-12-03: the low-poly lip crease glowed red; the SSS pass softens red properly) */
+const SKIN_NR = 0.1;
+/** ?darkspec0: no dark-skin specular lift (A/B) */
+const DARK_SPEC = typeof location !== 'undefined' && location.search.includes('darkspec0') ? 0 : 0.6;
+const NO_SKIN_LIGHT = typeof location !== 'undefined' && location.search.includes('noskinlight');
 /** Set before the first frame when the frame is drawn through a pass with an `sss` MRT target (skinSSS.ts): skin
  *  materials then write their weight to it. Off by default: an mrtNode on a material rendered straight to the
  *  canvas replaces its colour output. */
@@ -29,16 +35,21 @@ type N = any;
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: N; lightColor: N; reflectedLight: N }, builder: any) {
     const m = builder.material as SkinNodeMaterial;
-    const sw: N = m.skinWeightNode ?? float(1);
+    const sw: N = NO_SKIN_LIGHT ? float(0) : (m.skinWeightNode ?? float(1));
     // curvature (1/m) from screen derivatives of the geometric normal and position; 0..1 over
     // a flat cheek (~10/m) to the nose tip and lips (~70/m)
     const curv = length(fwidth(normalWorldGeometry)).div(length(fwidth(positionWorld)).max(1e-5));
     const c01 = curv.sub(8).div(60).clamp(0, 1).mul(sw);
     const L = lightDirection;
-    const nR = mix(normalView, normalViewGeometry, sw.mul(skinPost.mul(-0.4).add(0.7))).normalize();
-    const nG = mix(normalView, normalViewGeometry, sw.mul(0.3)).normalize();
+    // (red took 70% of the geometric normal: in a low-poly crease such as under the lower lip that normal faces the light
+    // while the detail normal is in shadow, so the crease glowed red: SKIN_NR)
+    const nR = mix(normalView, normalViewGeometry, sw.mul(SKIN_NR)).normalize();
+    const nG = mix(normalView, normalViewGeometry, sw.mul(0.05)).normalize();
     const ndl = vec3(nR.dot(L), nG.dot(L), normalView.dot(L));
-    const wrap = c01.mul(vec3(0.32, 0.12, 0.05)).add(vec3(0.05, 0.018, 0.008).mul(sw)).mul(skinPost.mul(-0.6).add(1));
+    // curvature wrap: red light bleeding past the terminator on the nose, ears and lips. It was 0.32/0.12/0.05, which
+    // flooded shadowed creases (under Teddy's lower lip, round the eyes) with red, read as smeared lipstick and an
+    // orange cast: the screen-space curvature spikes at the mesh's geometric creases. A third of that, curvature softened.
+    const wrap = c01.mul(c01).mul(vec3(0.12, 0.04, 0.015)).add(vec3(0.05, 0.018, 0.008).mul(sw)).mul(skinPost.mul(-0.6).add(1));
     const pre = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
     // keep the lit side's energy (wrapping lightens the whole surface slightly): at N·L = 1 it's 1
     const diffIrr: N = pre.mul(lightColor);
@@ -49,13 +60,21 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     const dotNL = normalView.dot(L).clamp();
     const s1: N = (BRDF_GGX as N)({ lightDirection: L, f0: specularColorBlended, f90: specularF90, roughness });
     const s2: N = (BRDF_GGX as N)({ lightDirection: L, f0: specularColorBlended, f90: specularF90, roughness: roughness.mul(0.62).max(0.1) });
-    const spec = mix(s1, s1.mul(0.85).add(s2.mul(0.15)), sw);
+    const spec0 = mix(s1, s1.mul(0.85).add(s2.mul(0.15)), sw);
+    // deep skin reads its form through highlights and sheen (the diffuse is dark): F0 doesn't change with melanin, but
+    // under ACES and a dim interior the stock lobe was lost and faces read flat black (Odessa, Delphine on UI's
+    // cutscene boards). A lift of up to 1.6x on the skin lobes for dark albedo; light skin is unchanged.
+    const dark = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1)))).mul(sw);
+    const spec = spec0.mul(dark.mul(DARK_SPEC).add(1));
     reflectedLight.directSpecular.addAssign(dotNL.mul(lightColor).mul(spec).mul((this as any).multiScatteringCompensation));
     // transmission through thin parts (ears, nostrils): light from behind, scaled by thickness colour
     if (m.thicknessColorNode) {
       const sh: N = L.add(normalView.mul(m.thicknessDistortionNode)).normalize();
       const sd: N = (float as N)((positionViewDirection as N).dot(sh.negate()).saturate().pow(m.thicknessPowerNode).mul(m.thicknessScaleNode));
-      reflectedLight.directDiffuse.addAssign(vec3(sd.add(m.thicknessAmbientNode).mul(m.thicknessColorNode)).mul(m.thicknessAttenuationNode.mul(lightColor)));
+      // no thickness map: thin parts are where the surface curves tightly (ear rims, nostrils, lid edges). Uniform over the
+      // face, a back light glowed red through the chin and under the lower lip
+      const thin: N = mix(float(1), c01.mul(0.85).add(0.15), sw);
+      reflectedLight.directDiffuse.addAssign(vec3(sd.add(m.thicknessAmbientNode).mul(m.thicknessColorNode)).mul(m.thicknessAttenuationNode.mul(lightColor)).mul(thin));
     }
   }
 }
