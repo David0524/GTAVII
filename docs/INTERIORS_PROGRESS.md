@@ -1044,3 +1044,19 @@ Board: `docs/interiors/penn_station_v1v2.jpg`. Dressing lives in `gen/heroes/pen
 **Gallery:** the free-fly camera clamps to the terrain, so below-grade heroes need `&lift=14` with an explicit `cam=` (cells taller than 5.5 m skip the corner views).
 
 **Next pass:** ceiling eggcrate depth and stains, crowd slots, a second shop wall on the passage.
+
+## Velvet Moon projector light state (UI request, 3 Dec)
+
+Board: `docs/interiors/velvet_moon_projector_states.jpg`.
+
+- **Switched spill.** `Interiors.screen(id).setPlaying(false)` now drops the screen's spill on the house and the projector beam as well as darkening the screen. That gives UI shot s10, "the empty house from the screen's side, the beam off".
+- **How it works.**
+  - Screen-spill lights carry `LightOut.screen`, and the auditorium cell carries `CellOut.screenLit`.
+  - The bake puts that spill into the cell's window channel (`light.w`, unused there: the auditorium has no windows).
+  - The runtime gives screen-lit cells a look (`screenLook`) whose window colour is the screen's cool spill times the projector state.
+  - The beam shader scales by the same uniform.
+- **Gallery:** `?projector=off` shows the off state.
+- **Screening slots** (UI blocking):
+  - The aisle seat is kept empty and marked as a prop.
+  - `screening_cho` sits one seat in, `screening_lead` beside her.
+  - The `faces_lit_by_screen` camera mark is centred between them.
