@@ -716,3 +716,18 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - bedroom: a chenille bed and a dresser.
   - The kitchen kit's dinette now takes a per-home tabletop (`finishes.kitchenTable`).
 - **Critique:** `genHomeTower` still assumes the flat grows toward −x from the stair tower. A layout that picks the side with room would let the 8th Ave buildings work; noted for the homes pass.
+
+## The Commodore's roof v1, and the rooftop foreshadow (2026-12-03)
+- **Id:** `interior.pigeon_roof` at 207 W 28th St (1925, 6 floors), fronting W 29th through the block. Board: docs/interiors/pigeon_roof_v1.jpg; the gallery has no roof surface (the engine draws it), so the floor below shows. Stress: 0 failures.
+- **Placement:** gained `maxFloors`. Walk-ups only; the first pick was a 21-floor tower.
+- **Build:** a walk-up tenement base (genTenement: hall, stair, bulkhead, tar), plus:
+  - the Commodore's coop: a loft on legs with chicken-wire front, tar-paper roof, perches, landing board, about 14 birds, a feed bin;
+  - his folding chair and coffee can (`the_commodore` slot, `wait` marker) and a bamboo flagging pole with its rag;
+  - a tar beach (two beach chairs, a towel, a transistor radio);
+  - a plank across the nearest non-street parapet to the next roof (`roof_gap` traversal `tv.pigeon_roof_plank`).
+- **Foreshadow:**
+  - pigeon_commodore before/after: the IF FOUND sign, then CHAMPIONS ALL HOME (int.fs_pigeon_commodore_before/after), on the coop.
+  - coop_thief: an empty wire basket with feathers on a W 35th tenement's parapet.
+  - water_tank_radio: chalk hearts and an arrow toward a water tank on a W 36th tenement near 9th, with the after-state second set pointing back.
+  - Both are UNIT_TELLS roof tells resolved by buildIndex.
+  - **All 25 interiors-owned foreshadow items are now placed.**

@@ -26,3 +26,5 @@
 | fs hat_wind | West 39th Street | b4620u11 (garment_showroom) |
 | fs lost_shoe | West 37th Street near 7th Ave | b1190u6 (garment_showroom) |
 | fs caption | West 44th Street | b4462u23 (bar) |
+| fs coop_thief | West 35th Street | b667 (tenement) |
+| fs water_tank_radio | West 36th Street near 9th Ave | b1424 (tenement) |

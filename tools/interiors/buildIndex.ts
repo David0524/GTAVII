@@ -449,13 +449,13 @@ for (const h of heroContent) {
   else if (!m && corner) {
     const sa = streetNames.indexOf(normaliseStreet(corner[1].trim())), sb = streetNames.indexOf(normaliseStreet(corner[2].trim()));
     const flen = (b: BuildingIdx, s: number) => Math.max(0, ...b.frontage.filter((e) => e[4] === s).map((e) => Math.hypot(e[2] - e[0], e[3] - e[1])));
-    const cand = out.filter((b) => b.frontage.some((e) => e[4] === sa) && b.frontage.some((e) => e[4] === sb) && b.year < 1975 && b.year >= (place.minYear ?? 0) && b.floors >= (place.minFloors ?? 0) && flen(b, sa) >= (place.minFront ?? 0) && !b.units.some((q) => q.kind === 'hero'))
+    const cand = out.filter((b) => b.frontage.some((e) => e[4] === sa) && b.frontage.some((e) => e[4] === sb) && b.year < 1975 && b.year >= (place.minYear ?? 0) && b.floors >= (place.minFloors ?? 0) && b.floors <= (place.maxFloors ?? 999) && flen(b, sa) >= (place.minFront ?? 0) && !b.units.some((q) => q.kind === 'hero'))
       .sort((p, q) => q.floors - p.floors || p.year - q.year);
     if (!cand.length) {
       // relaxed: a free building fronting the first street whose centre lies within 60 m of the cross street
       const segB = segs.filter((g) => g.s === sb);
       const dB = (x: number, z: number) => Math.min(...segB.map((g) => { const dx = g.bx - g.ax, dz = g.bz - g.az, t = Math.max(0, Math.min(1, ((x - g.ax) * dx + (z - g.az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(g.ax + dx * t - x, g.az + dz * t - z); }));
-      const near = out.filter((b) => b.frontage.some((e) => e[4] === sa) && !b.units.some((q) => q.kind === 'hero') && b.year < 1975 && b.year >= (place.minYear ?? 0))
+      const near = out.filter((b) => b.frontage.some((e) => e[4] === sa) && !b.units.some((q) => q.kind === 'hero') && b.year < 1975 && b.year >= (place.minYear ?? 0) && b.floors <= (place.maxFloors ?? 999))
         .map((b) => { const src = byIdB.get(b.id)!; return { b, d: dB((src.minX + src.maxX) / 2, (src.minZ + src.maxZ) / 2) }; })
         // buildings meeting minFloors win (within 120 m of the cross street), then the nearest (a hero on "the 11th floor" needs 12)
         .filter((t) => t.d < ((place.minFloors ?? 0) > 1 && t.b.floors >= (place.minFloors ?? 0) ? 120 : 60))
@@ -675,6 +675,8 @@ console.log(coverage, 'lost commercial frontage m:', lost, kindCount, `index ${(
     { key: 'hat_wind', tell: 'hat_wind', street: 'West 39th Street', kinds: ['garment_showroom', 'clothing'] },
     { key: 'lost_shoe', tell: 'lost_shoe', street: 'West 37th Street', kinds: ['loft', 'garage', 'garment_showroom'], near: '7th Ave' },
     { key: 'caption', tell: 'caption', street: 'West 44th Street', kinds: ['bar', 'hotel_lobby'] },
+    { key: 'coop_thief', tell: 'coop_thief', street: 'West 35th Street', kinds: ['tenement', 'sro'] },
+    { key: 'water_tank_radio', tell: 'water_tank_radio', street: 'West 36th Street', kinds: ['tenement', 'sro'], near: '9th Ave' },
   ];
   const tellsByUnit: Record<string, { tell: string; key: string }[]> = {};
   for (const tr of TELL_RULES) {

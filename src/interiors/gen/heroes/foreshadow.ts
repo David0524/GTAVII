@@ -120,7 +120,29 @@ export function fsEasel(k: Kit, key: string, x: number, z: number, yaw: number) 
 
 // ---------------------------------------------------------------- tells in generated units (resolved by buildIndex)
 /** Unit-local tells for Tier B units: `w` is the unit width, `d` its depth; the shop window is the z = WALL_T front. */
+/** The roof cell's floor height and box of a unit with a roof (vertical.ts roofTop), or null. */
+function roofOf(k: Kit) { const i = k.cells.findIndex((cc) => cc.name === 'roof'); if (i < 0) return null; const b = k.cells[i].box; return { i, y: b[1] + 0.5, b }; }
 export const UNIT_TELLS: Record<string, (k: Kit, key: string, w: number, d: number) => void> = {
+  // side.coop_thief: an empty wire basket left on a parapet, feathers in it (a roof W 32nd-38th)
+  coop_thief: (k, key, w) => { const R = roofOf(k); if (!R) return; const pv = k.cur; k.use(R.i); k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
+    const x = Math.max(1, w * 0.3), z = 0.6, y = R.y + 0.9;   // on the street parapet
+    for (let s2 = -0.25; s2 <= 0.25; s2 += 0.05) { k.box(x + s2 - 0.003, y, z - 0.2, x + s2 + 0.003, y + 0.3, z - 0.197, tint(M.steel, '#8a8a82'), { occlude: false }); k.box(x + s2 - 0.003, y, z + 0.197, x + s2 + 0.003, y + 0.3, z + 0.2, tint(M.steel, '#8a8a82'), { occlude: false }); }
+    k.box(x - 0.25, y, z - 0.2, x + 0.25, y + 0.01, z + 0.2, tint(M.steel, '#7a7a72'), { occlude: false });
+    for (let q = 0; q < 5; q++) k.box(x - 0.15 + q * 0.07, y + 0.01, z - 0.1 + (q % 2) * 0.1, x - 0.1 + q * 0.07, y + 0.02, z - 0.06 + (q % 2) * 0.1, tint(M.paintGrey, '#c8c4bc'), { occlude: false });   // feathers
+    k.marker('prop', x, y, z, 'an empty pigeon basket, feathers in it');
+  }); k.use(pv); },
+  // side.water_tank_radio: chalk hearts and an arrow on the tar pointing at the water tank (before); after: washed away and
+  // a second set in a different hand on the far side, pointing back
+  water_tank_radio: (k, key, w) => { const R = roofOf(k); if (!R) return; const pv = k.cur; k.use(R.i);
+    const tx = Math.max(1.8, w * 0.35), tz = 9;   // the tank this roof's chalk points at
+    for (const [lx, lz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]]) k.box(tx + lx - 0.07, R.y, tz + lz - 0.07, tx + lx + 0.07, R.y + 3.0, tz + lz + 0.07, M.steel, { collide: true });
+    k.box(tx - 1.3, R.y + 3.0, tz - 1.3, tx + 1.3, R.y + 3.12, tz + 1.3, M.steel, { occlude: false });
+    k.cyl(tx, R.y + 3.12, tz, 1.5, 3.2, tint(M.wood, '#6a5038'), 16, { top: false }); k.cyl(tx, R.y + 6.32, tz, 1.6, 0.8, tint(M.wood, '#5a4030'), 16, { r1: 0.12 });
+    const CHALK = tint(M.enamelWhite, '#e8e4dc');
+    const heart = (hx: number, hz: number, s2: number) => { for (let q = 0; q < 10; q++) { const a = (q / 10) * Math.PI * 2, rx = Math.sin(a) ** 3 * 0.25 * s2, rz = -(Math.cos(a) * 0.2 - Math.cos(2 * a) * 0.08 - Math.cos(3 * a) * 0.03) * s2; k.box(hx + rx - 0.02, R.y + 0.002, hz + rz - 0.02, hx + rx + 0.02, R.y + 0.004, hz + rz + 0.02, CHALK, { occlude: false }); } };
+    k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => { heart(tx - 1.2, tz - 4.0, 1); heart(tx - 0.5, tz - 3.6, 0.8); for (let q = 0; q < 6; q++) k.box(tx - 0.3 + q * 0.0, R.y + 0.002, tz - 3.0 + q * 0.25, tx - 0.26, R.y + 0.004, tz - 2.8 + q * 0.25, CHALK, { occlude: false }); k.marker('prop', tx, R.y, tz - 3.4, 'chalk hearts and an arrow toward the water tank'); });
+    k.variant(`fs_${key}_after`, { quest: Q(key), show: 'after' }, () => { heart(tx + 1.8, tz + 2.2, 0.9); heart(tx + 2.4, tz + 2.6, 0.7); k.marker('prop', tx + 2, R.y, tz + 2.4, 'a second set of hearts in a different hand, pointing back'); });
+    k.use(pv); },
   // side.tin_birds: a window full of wind-up tin birds on wire perches; one still chirping (a sound-source prop marker)
   tin_birds: (k, key, w) => k.variant(`fs_${key}_before`, { quest: Q(key), show: 'before' }, () => {
     const z = 0.65, y0 = 0.9;
