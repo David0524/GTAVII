@@ -593,3 +593,9 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
   - Awnings are still random lengths, not tied to the shop units.
   - Window glass is still flat: depth comes next, in the facade shader.
   - Lightbox letters bloom a little at night.
+- **Window depth** (FacadeMaterial):
+  - Upper windows sit in a parallax recess, about 18 cm for masonry, 12 cm for deco and 6 cm for post-war. You see the shaded soffit over the head, the jambs on the far side and the sill from above.
+  - A lighter stone sill runs under each window. Lit glass is cut by the reveal.
+  - No geometry; it fades out with the distance LOD.
+  - Before/after: docs/shots/facade-window-depth-before-after.jpg. Street view: docs/shots/facade-pass-street-day.jpg.
+  - Critique: on shadowed dark brick the effect is close to invisible, because glass, reveal and wall are all near black. It reads on lit and light facades.

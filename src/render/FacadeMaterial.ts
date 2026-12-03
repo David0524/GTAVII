@@ -195,12 +195,32 @@ export function createFacadeMaterial(): FacadeMaterial {
   const spandrel = select(isDeco, inU.mul(float(1).sub(inV)).mul(float(1).sub(lodFade.mul(0.5))), float(0));
   const aluminium = vec3(0.42, 0.42, 0.4);
   const wallDeco = mix(wall, aluminium, spandrel);
-  const color = select(isRoof, tar, mix(wallDeco, glassCol, winMask));
+  // ---------------------------------------------------------------- window depth (facade pass, 2026-12-03)
+  // Upper windows sit in a masonry recess: trace the view ray into it (parallax) and where it misses the glass it
+  // hits the reveal: the jambs, the soffit above (darkest) or the sill below (lit from the sky). No geometry; fades
+  // out with the distance LOD. Depth by construction: masonry and cast iron ~18 cm, post-war curtain wall ~6 cm.
+  const revDepth = select(isPostwar, float(0.06), select(isDeco, float(0.12), float(0.18)));
+  const tR = normalize(cross(vec3(0, 1, 0), normalWorld));
+  const tRs = sign(dot(dFdx(positionWorld), tR).mul(dFdx(u)).add(dot(dFdy(positionWorld), tR).mul(dFdy(u))).add(1e-9));
+  const Vw = normalize(toCam);
+  const vn = dot(Vw, normalWorld).max(0.15);
+  const du = dot(Vw, tR).mul(tRs).div(vn).mul(revDepth), dv = Vw.y.div(vn).mul(revDepth);
+  const fu2 = fu.sub(du.div(bay)), fv2 = fv.sub(dv.div(floorH));
+  const inU2 = edge(float(0.5).sub(halfW), fu2, aa.div(bay)).mul(float(1).sub(edge(float(0.5).add(halfW), fu2, aa.div(bay))));
+  const inV2 = edge(sill, fv2, aa.div(floorH)).mul(float(1).sub(edge(head, fv2, aa.div(floorH))));
+  const reveal = upperMask.mul(float(1).sub(inU2.mul(inV2))).mul(float(1).sub(lodFade)).mul(select(isRoof, float(0), float(1)));
+  // which face of the recess: soffit (ray above the head), sill (below the sill), else a jamb
+  const revShade = select(fv2.greaterThan(head), float(0.32), select(fv2.lessThan(sill), float(0.85), float(0.55)));
+  const revealCol = wall.mul(revShade);
+  // a stone sill proud of the wall under each upper window (lighter, catches the sky)
+  const sillBand = fv.greaterThan(sill.sub(0.035)).and(fv.lessThan(sill)).and(inU.greaterThan(0.5)).and(groundFloor.not());
+  const wallSill = select(sillBand.and(isPostwar.not()), wall.mul(1.25).add(0.03), wallDeco);
+  const color = select(isRoof, tar, mix(mix(wallSill, glassCol, winMask), revealCol, reveal));
   m.colorNode = color;
   const wallRough = mix(float(0.9), clamp(pOrm.g, 0.35, 1.0), pw.mul(0.85));
   m.roughnessNode = select(isRoof, mix(float(0.95), pOrm.g, pw.mul(0.6)), mix(wallRough, select(boarded.or(shadeHere), float(0.8), float(0.12)), winMask));
   m.metalnessNode = spandrel.mul(0.6);
-  m.emissiveNode = select(isRoof, vec3(0), emissiveWin.mul(winMask).mul(facadeUniforms.litScale));
+  m.emissiveNode = select(isRoof, vec3(0), emissiveWin.mul(winMask).mul(float(1).sub(reveal)).mul(facadeUniforms.litScale));
   // ---------------------------------------------------------------- baked canyon occlusion (indirect light only)
   // wallAO = (distance to the facing wall, its height). The facing skyline's elevation angle seen from this
   // point blocks that share of the sky: deep side-street canyons go dim at the bottom, avenues stay open.
