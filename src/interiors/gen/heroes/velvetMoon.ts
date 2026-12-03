@@ -56,7 +56,8 @@ export function genVelvetMoon(c: GenCtx) {
   k.slot('cashier', x0 + 1.0, 0, WALL_T + 1.3, 0); k.marker('register', x0 + 1.0, 1.0, WALL_T + 0.8, 'ticket booth');
   P.displayCase(k, { x: x1 - 0.8, z: WALL_T + 3.4, yaw: Math.PI / 2 }, 3.0, { goods: 'candy', d: 0.7 });
   k.slot('concession', x1 - 0.35, 0, WALL_T + 3.4, Math.PI / 2); k.marker('shop', x1 - 1.6, 0, WALL_T + 3.4, 'concession');
-  for (let z = WALL_T + 2.4; z < zl - 1.2; z += 1.4) { k.box(x0 + 0.01, 1.0, z, x0 + 0.05, 2.4, z + 0.9, M.black, { occlude: false }); k.artSlot('poster', x0 + 0.06, 1.7, z + 0.45, 0.78, 1.24, 1, 0); }
+  const SHEETS = ['int.velvet_moon_onesheet_hot_asphalt', 'int.velvet_moon_onesheet_brass_fist', 'int.velvet_moon_onesheet_blood_moon', 'int.velvet_moon_onesheet_switchyard'];
+  for (let z = WALL_T + 2.4, q = 0; z < zl - 1.2; z += 1.4, q++) { k.box(x0 + 0.01, 1.0, z, x0 + 0.05, 2.4, z + 0.9, M.black, { occlude: false }); k.artSlot('poster', x0 + 0.06, 1.7, z + 0.45, 0.8, 1.2, 1, 0, undefined, undefined, SHEETS[q % SHEETS.length]); }   // one-sheets 2:3
   FS.fsFilmCan(k, (x0 + x1) / 2 + 0.9, 0, WALL_T + 2.6);
   for (let x = x0 + 1.5; x < x1; x += 3) P.globeLight(k, x, (WALL_T + zl) / 2, H, 2.4);
   k.marker('spawn', (x0 + x1) / 2, 0, WALL_T + 1.4, 'Velvet Moon lobby');

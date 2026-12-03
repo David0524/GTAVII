@@ -1,5 +1,5 @@
 /**
- * Hotel Pennsylvanian (content: interior.pennsylvania_ballroom, 7th Ave & W 33rd St; real building, the 1919 hotel across
+ * Hotel Pennsylvania (content: interior.pennsylvania_ballroom, 7th Ave & W 33rd St; real building, the 1919 hotel across
  * from Penn Station). Used by M06 (Claudette's payout, staff entrance on W 33rd), M14 Brownout (Nick's introduction), the
  * M15 opener, M22 The Address (the lobby deals) and side.buyers_banquet (seat the buyers, find the man spiking the
  * champagne, quietly remove Kallis's bellhop in the service corridor).
@@ -78,7 +78,7 @@ export function genPennsylvanian(c: GenCtx) {
   k.box(x0 + 1.6, 1.14, dz0 + 1.2, x0 + 2.0, 1.17, dz0 + 1.7, tint(M.paper, '#7a2a24'), { occlude: false });
   k.artSlot('sign', x0 + 0.06, 2.95, (dz0 + dz1) / 2, 2.4, 0.35, 1, 0, undefined, undefined, 'int.pennsylvanian_desk_sign');   // FRONT DESK · CASHIER
   k.slot('desk_clerk', x0 + 1.0, 0, (dz0 + dz1) / 2, Math.PI / 2); k.slot('desk_clerk', x0 + 1.0, 0, dz0 + 1.2, Math.PI / 2);
-  k.marker('service', x0 + 2.8, 0, (dz0 + dz1) / 2, 'front desk (Hotel Pennsylvanian)');
+  k.marker('service', x0 + 2.8, 0, (dz0 + dz1) / 2, 'front desk (Hotel Pennsylvania)');
   // the elevator bank on the right wall, a cigar and newspaper counter by the doors
   for (let q = 0; q < 3; q++) { const ez = WALL_T + 4.0 + q * 2.2; if (ez > zl - 1.2) break; k.at(0, () => P.elevatorDoors(k, { x: x1 - 0.02, z: ez, yaw: -Math.PI / 2 }, 1.1, 2.4, GILT)); k.box(x1 - 0.04, 2.55, ez - 0.45, x1 - 0.02, 2.75, ez + 0.45, GILT, { occlude: false }); }
   k.at(0, () => G.bb(k, { x: x1 - 1.4, z: WALL_T + 1.6, yaw: 0 }, -0.9, 0, -0.35, 0.9, 1.05, 0.35, tint(M.woodDark, '#4a2e1a'), 0.02, { collide: 'cover' }));
@@ -98,7 +98,7 @@ export function genPennsylvanian(c: GenCtx) {
   P.wallClock(k, (gal.x0 + gal.x1) / 2, 3.95, zl - 0.03, 0, -1);
   FS.fsEasel(k, 'buyers_banquet', gal.x1 + 1.6, zl - 1.4, 0.4);   // foreshadow: WELCOME FURRIERS · BUYERS' DINNER · GRAND BALLROOM
   for (const x of [x0 + W * 0.25, x0 + W * 0.5, x0 + W * 0.75]) P.chandelier(k, x, (WALL_T + zl) / 2, H, x === x0 + W * 0.5 ? 2.6 : 2.0);
-  k.marker('spawn', x0 + W / 2, 0, WALL_T + 1.4, 'Hotel Pennsylvanian lobby');
+  k.marker('spawn', x0 + W / 2, 0, WALL_T + 1.4, 'Hotel Pennsylvania lobby');
   k.marker('wait', x0 + W / 2 - 2.2, 0.42, WALL_T + 6.5, 'lobby sofa');
   for (let q = 0; q < 4; q++) k.slot('hotel_guest', r.range(x0 + 3, x1 - 3), 0, r.range(WALL_T + 2, zl - 2), r.range(0, 6.28));
   k.slot('bellhop', x0 + W / 2 + 1.5, 0, WALL_T + 1.8, Math.PI);
@@ -140,7 +140,7 @@ export function genPennsylvanian(c: GenCtx) {
     k.cyl(dx + 0.7, 0, dz + 0.3, 0.012, 1.1, M.chrome, 5); k.cyl(dx + 0.7, 1.1, dz + 0.3, 0.22, 0.005, GILT, 12);
     G.bb(k, { x: bsx - bw / 2 + 1.2, z: bz1 - 0.45, yaw: 0 }, -0.75, 0, -0.3, 0.75, 1.3, 0.3, tint(M.black, '#141210'), 0.02, { collide: 'cover' });
   });
-  k.artSlot('sign', bsx, 3.6, bz1 - 0.03, 3.6, 0.6, 0, -1, undefined, undefined, 'int.pennsylvanian_cafe_rouge');    // CAFÉ ROUGE over the bandstand
+  k.artSlot('sign', bsx, 3.6, bz1 - 0.03, 3.6, 0.6, 0, -1, undefined, undefined, 'int.pennsylvanian_cafe_rouge');    // The Carmine Room (red neon script) over the bandstand
   for (const lx of [bsx - bw / 3, bsx, bsx + bw / 3]) k.light(lx, Hb - 0.6, bz1 - bd / 2, [1.0, 0.86, 0.62], 1.6, 'shade', 0, 2);
   k.slot('bandleader', bsx, 0.6, bz1 - bd + 0.6, 0);
   // parquet dance floor in the middle, ten round tables around it, chandeliers

@@ -632,9 +632,9 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - The beauty shop's vacant state before `mission.lease` (FOR LEASE, dust sheets), plus a shampoo sink.
   - Kit: foldingChair, cardTable, tableRadio.
 
-## Hotel Pennsylvanian v1: lobby, ballroom, service corridor (2026-12-03)
+## Hotel Pennsylvania v1: lobby, ballroom, service corridor (2026-12-03)
 - **Id:** `interior.pennsylvania_ballroom` at 401 7th Ave (1919, 22 floors), on the 7th Ave face. Board: docs/interiors/pennsylvanian_v1.jpg. Stress: 0 failures.
-- **Used by:** M06 (the staff entrance), Brownout's opening scene, the M15 opener, M22's lobby deals, and side.buyers_banquet. Content spells it "Pennsylvanian".
+- **Used by:** M06 (the staff entrance), Brownout's opening scene, the M15 opener, M22's lobby deals, and side.buyers_banquet. The hotel is the real Hotel Pennsylvania; the ballroom is the invented Carmine Room (narrative 3 Dec).
 - **Lobby:**
   - marble floor with a red border band, square marble columns, a panelled dado, three chandeliers;
   - the front desk with pigeonholes and a key rack, bell and register book;

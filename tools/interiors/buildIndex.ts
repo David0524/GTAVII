@@ -641,7 +641,7 @@ console.log(coverage, 'lost commercial frontage m:', lost, kindCount, `index ${(
   for (const sp of spots) {
     if (HERO_BY_LOC[sp.at]) { (byUnit[HERO_BY_LOC[sp.at]] ??= []).push({ id: sp.id, hint: sp.hiding, near: sp.at }); report.push(`| ${sp.id} | ${sp.at} | ${HERO_BY_LOC[sp.at]} (hero) |`); continue; }
     const kinds = KIND_BY_WORD.find(([re]) => re.test(sp.hiding))?.[1];
-    if (!kinds) { report.push(`| ${sp.id} | ${sp.at} | ${/post office/i.test(sp.hiding) ? '**the main post office is not an interior** (no hero yet): please move, or ask for the Farley hero' : 'outdoor / street (not interiors)'} |`); continue; }
+    if (!kinds) { report.push(`| ${sp.id} | ${sp.at} | ${/post office's stamp windows/i.test(sp.hiding) ? '**the main post office is not an interior** (no hero yet): please move, or ask for the Farley hero' : 'outdoor / street (not interiors)'} |`); continue; }
     const face = /^([^,&]+?),\s*([^–-]+?)[–-](.+)$/.exec(sp.at), corner = /^([^,&]+?)\s*&\s*(.+)$/.exec(sp.at);
     let pick: { u: BuildingIdx['units'][number]; d: number } | null = null;
     for (const b of out) for (const u of b.units) {
