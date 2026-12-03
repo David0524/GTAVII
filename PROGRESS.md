@@ -615,6 +615,11 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
 - **Merged:**
   - characters 335e4712: seated clips keep the hips over the root (the theatre busts P0).
   - vehicles 927213d5 + 065da897: street cars up close (dirt, chrome, glass, sidewalls, LOD1).
-- **`host.setTimeScale`** (UI's weapon wheel): routed to gameplay's named `setTimeScale(s, 'weaponWheel')` / `clearTimeScale`. It's a no-op until gameplay 7142b3db is merged.
+- **`host.setTimeScale`** (UI's weapon wheel): routed to gameplay's named `setTimeScale(s, 'weaponWheel')` / `clearTimeScale`. Live since batch 4c.
 - `audio.bindHorse` is called for each HorseView as it's created.
 - 180/180 tests pass. Smoke: new-game spawn on the sidewalk, no errors.
+
+## 2026-12-03 — merge batch 4c
+- **Merged** gameplay 7142b3db (named time scales) and UI 72a0a5e4 (readout and weapon wheel).
+- **The weapon wheel now slows the world.** Probe: host.setTimeScale(0.25) gives g.timeScale() 0.25, and setTimeScale(1) restores 1.
+- 182/182 tests pass, the build is clean, and the smoke run has no errors.
