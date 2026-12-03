@@ -1713,7 +1713,7 @@ export class Gameplay {
     this.melee.update(dt);
     // shots: resolve the whole frame's batch
     const bt = now();
-    this.lastShots = this.pendingShots.length ? resolveShots(this.pendingShots, this.hitboxes(), this.world, this.tyres) : [];
+    this.lastShots = this.pendingShots.length ? resolveShots(this.pendingShots, this.hitboxes(), this.world, this.tyres, (s) => this.vehicleOfShooter(s)) : [];
     this.pendingShots = [];
     this.timings.ballisticsMs = now() - bt;
     for (const r of this.lastShots) this.applyShot(r);
@@ -1834,7 +1834,7 @@ export class Gameplay {
     }
     for (const n of r.nearMiss) { this.ai.suppress(n.actorId, 1); if (n.actorId === this.player?.id) { this.lastThreatAt = this.time; this.emit('notice', { kind: 'nearMiss', dist: n.dist }); } }
     for (const s of r.surfaces) {
-      this.emit('impact', { point: s.point, material: s.material, id: s.id, penetrated: s.penetrated, weapon: r.shot.weapon });
+      this.emit('impact', { point: s.point, material: s.material, id: s.id, penetrated: s.penetrated, weapon: r.shot.weapon, ...(s.normal ? { normal: s.normal } : {}) });
       if (this.props.get(s.id)) this.damageProp(s.id, r.shot.damage, 'bullet', r.shooter);
       // rounds into cover next to someone suppress them
       for (const a of this.ai.agents.values()) if (a.alive && Math.hypot(a.pos[0] - s.point[0], a.pos[2] - s.point[2]) < 1.5) this.ai.suppress(a.id, 0.6);
@@ -2215,6 +2215,11 @@ export class Gameplay {
     if (!this.player) return 0;
     let n = 0; for (const q of this.port.peds()) if (q.alive && Math.hypot(q.x - pos[0], q.z - pos[2]) < 6) n++;
     return Math.min(1, n / 4) * (this.reg.lead(this.player.lead).crowdCover ?? 0.3);
+  }
+  /** the car a shooter sits in (his rounds leave through it): the player's and his passenger gunner's */
+  private vehicleOfShooter(s: string): string | null {
+    const v = this.pc.vehicle?.id ?? null; if (!v) return null;
+    return s === this.player?.id || s === this.gunner?.id ? v : null;
   }
   hitboxes(): ActorHitbox[] {
     const out: ActorHitbox[] = [];
