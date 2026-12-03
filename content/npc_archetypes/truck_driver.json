@@ -25,5 +25,6 @@
   },
   "barks": "barks.truck_driver",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

@@ -38,5 +38,6 @@
   },
   "barks": "barks.service",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

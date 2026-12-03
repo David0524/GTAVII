@@ -31,5 +31,6 @@
   },
   "barks": "barks.wholesaler",
   "scripted": false,
-  "note": "Variant used by the M1 overheard trigger (closing gates)."
+  "note": "Variant used by the M1 overheard trigger (closing gates).",
+  "pronouns": "mixed"
 }

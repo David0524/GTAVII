@@ -21,5 +21,6 @@
   },
   "barks": null,
   "scripted": true,
-  "note": "Random event (narrative/tools/build_events.py)."
+  "note": "Random event (narrative/tools/build_events.py).",
+  "pronouns": "she"
 }

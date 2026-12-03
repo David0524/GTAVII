@@ -247,6 +247,29 @@ for x in A:
         keys = AREA.get(r["area"])
         rows += [{**r, "area": k, "where": r["area"]} for k in keys] if keys else [r]
     x["schedule"] = rows
+# Voice pronouns for audio casting (promised to audio, 3 Dec 2026): audio pins a voice from explicit pronouns and
+# never infers from names. "mixed" = a crowd archetype; vary the voice per line.
+PRONOUNS = {
+    "he": ["atlas_thief", "butcher", "cab_mechanic", "cartoonist", "chess_hustler", "doorman", "fare_runner",
+           "fashion_photographer", "laundry_customer", "mug_victim", "parish_priest", "plumber_visitor", "proposer",
+           "rail_buff", "rental_agent", "served_man", "show_groom", "sign_painter", "stickup_man", "stoop_husband",
+           "ticker_editor", "off_duty_cop", "cab_fare_businessman", "firefighter", "penn_porter", "hotel_bellhop", "gc_redcap"],
+    "she": ["chess_shill", "club_hatcheck", "club_maid", "club_newcomer", "club_waitress", "fit_model", "importer",
+            "kafeneio_widow", "laundry_swapper", "librarian", "milliner", "photo_assistant", "process_server", "stoop_wife",
+            "film_ad", "first_ad", "window_neighbor"],
+    "mixed": ["arcade_patron", "bank_teller", "beat_cop", "brownout_crowd", "cab_driver", "cab_fare_night_worker",
+              "cab_fare_tourist", "cart_vendor", "deuce_crowd", "evening_commuter", "garment_cutter", "garment_pushboy",
+              "fur_worker", "holiday_stroller", "hotel_bar_regular", "marcher", "night_reader", "office_cleaner",
+              "office_lunch_crowd", "park_sleeper", "park_dealer", "penn_south_neighbor", "radio_crowd", "sro_resident",
+              "strip_worker", "subway_rider", "token_clerk", "trade_dinner_guest", "truck_driver", "wholesaler",
+              "wholesaler_gate", "florist_wholesaler", "bus_terminal_crowd", "rain_pedestrian", "shopper", "lunch_counter_regular",
+              "hk_tenant", "hk_market", "chelsea_resident", "chelsea_stoop", "gc_commuter"],
+}
+_ids = {x["id"] for x in A}
+for pr, names in PRONOUNS.items():
+    for n in names:
+        assert f"npc.{n}" in _ids, n
+        next(x for x in A if x["id"] == f"npc.{n}")["pronouns"] = pr
 for x in A:
     (OUT / f"{x['id'].split('.', 1)[1]}.json").write_text(json.dumps(x, ensure_ascii=False, indent=2) + "\n")
 print(len(A), "archetypes")
