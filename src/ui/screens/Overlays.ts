@@ -142,13 +142,13 @@ export class WeaponSelect extends Modal {
   openSelect() {
     this.show(); this.render();
     this.hold = this.input.isHeld('weaponSelect') || document.body.classList.contains('touch');
-    this.host.setTimeScale?.(0.3);
+    this.host.setTimeScale?.(0.25);
     const mv = (e: PointerEvent) => this.aim(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2);
     const up = () => { if (this.hold && document.body.classList.contains('touch') && this.sel >= 0) this.pick(this.sel); };
     addEventListener('pointermove', mv); addEventListener('pointerup', up);
     this.off = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
   }
-  hide() { this.off?.(); this.off = null; this.host.setTimeScale?.(1); super.hide(); }
+  hide(replaced?: boolean) { this.off?.(); this.off = null; this.host.setTimeScale?.(1); super.hide(replaced); }   /* also when a screen opens over the wheel */
   private pick(i: number) { const w = this.opts[i]; this.host.act({ kind: 'equip', item: w ? w.id : null }); this.hide(); }
   /** A direction from the centre picks the slot under it (inside the hub nothing changes). */
   private aim(dx: number, dy: number) {
