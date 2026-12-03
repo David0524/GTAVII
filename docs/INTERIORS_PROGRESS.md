@@ -924,3 +924,41 @@ Boards: `docs/interiors/varelas_apartment_v1v2.jpg` and `delphine_apartment_v1v2
 - Triangles: 68.0k High / 30.6k Low.
 
 **Kit fix:** chenille rows on the bed are a shade lighter than the spread, so they no longer read as stripes.
+
+## Flat fixes and the interior validator (3 Dec)
+
+Boards: `docs/interiors/varelas_apartment_v2v3.jpg` and `delphine_apartment_v2v3.jpg`. The living and bedroom rows use the new opposite-corner camera (`view=cell2:<cell>`); the v2 shots from the first corner showed the bed's foot and missed the clutter.
+
+**Validator** (`src/interiors/validate.ts`)
+- Run it with `npx tsx tools/interiors/validate.ts [ids]` (the default is the art-pass heroes), or add `&validate=1` to a gallery URL for counts in the overlay plus the full list in the console.
+- It works from debug builds, which return every prop box and typed scale records (`Kit.record`).
+- Checks:
+  - **floating:** support propagates from the floor, ceiling and walls, through resting, hanging and side contact; a box with no grounded chain is flagged. Results are sorted biggest first.
+  - **scale:** real-world ranges for lamp shades, beds, nightstands, towels, doors, chairs and sofas.
+  - **camera:** a board camera (cell corners and camera marks) inside or within 10 cm of a prop.
+  - **door:** the closed leaf must lie in its portal (or, for a mid-cell gate, in its cell).
+- The CLI exits with code 1 on any camera, scale or door issue. Floating is advisory.
+
+**Real bugs it found and I fixed**
+- Doors with the leaf on the wrong side of the hinge, so a closed door covered the wall and left the doorway open. Found in every tower flat (bedroom and bath), the Corwin pit, the Arden boiler room, the Varelas & Co. compressor room and the Herald Square passage gate.
+- Theatre seat pans hovering between their standards.
+- Corwin coats hanging 8 cm off their hooks.
+- ER gowns and sharps boxes hung on the curtain line.
+- The ER anesthesia machine floating 10 cm (it now has casters).
+- The bank platform's front rail had no posts.
+- The chandelier ring hung free of its body (now held by six arms).
+- The booth film cans hovered in a staggered stack.
+- Long kitchens: after the counter run was shortened, the radio, dishes and glasses were left standing where no counter was. Caught before render.
+
+**Flats**
+- Beds: no more slat-like chenille rows. They now show a turned-down sheet, the spread over the foot, pillows and a blanket.
+- Lamp shades are true size: 28 cm across, base 13 cm.
+- The shower curtain has folds, rings, a print and a rod, drawn back to the tap end.
+- The sewing machine has a fitted cover.
+- The piano top has a 60 cm runner and standing frames.
+- Long kitchens get a 4.6 m run plus a pantry corner: cupboard, jars, radiator, wall phone, broom and pail.
+- The gallery renders doors closed, as in game; add `?doorsOpen` to show them open.
+
+**Remaining validator counts** (floating is mostly attachment the boxes can't see, such as glass-topped cases)
+- Floating: bank 4, Velvet Moon 77, precinct 5, Carmen 4, Corwin 8, ER 4, Varelas 19, Delphine 1.
+- Camera: only the kitchen opposite-corner views, which stand in the fridge. Boards don't use that camera.

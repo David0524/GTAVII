@@ -6,7 +6,7 @@
  */
 import type { Kit } from './Kit';
 import { M, type Mat, tint } from './materials';
-import { pbox, toWorld, type Frame } from './props';
+import { pbox, toWorld, recordFrame, type Frame } from './props';
 
 const W = (f: Frame, x: number, y: number, z: number): [number, number, number] => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; };
 const B = (k: Kit, f: Frame, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: Mat, r = 0.012, o: { collide?: boolean | 'cover'; occlude?: boolean } = { occlude: false }) => {
@@ -19,6 +19,7 @@ const legs = (k: Kit, f: Frame, hw: number, hd: number, h: number, m: Mat, r = 0
 /** A wooden bed: shaped headboard with posts and finials, a lower footboard, a mattress, a spread that drapes over the
  *  sides with chenille rows, two pillows and a folded blanket at the foot. */
 export function bed(k: Kit, f: Frame, w: number, len: number, wood: Mat, spread: Mat, o: { blanket?: Mat } = {}) {
+  recordFrame(k, 'bed', f, -w / 2, 0, w / 2, len, 0, 0.62);
   const post = 0.05;
   for (const sx of [-w / 2, w / 2]) {
     B(k, f, sx - post, 0, -0.06, sx + post, 1.15, 0.04, wood, 0.015, { collide: true });
@@ -34,13 +35,17 @@ export function bed(k: Kit, f: Frame, w: number, len: number, wood: Mat, spread:
   pbox(k, f, -w / 2 + 0.02, 0.3, 0.02, w / 2 - 0.02, 0.5, len - 0.02, tint(M.enamelWhite, '#e8e4d8'), { collide: 'cover' });   // mattress
   B(k, f, -w / 2 - 0.02, 0.5, 0.3, w / 2 + 0.02, 0.56, len - 0.01, spread, 0.02);                          // spread over the top
   for (const sx of [-1, 1]) pbox(k, f, sx < 0 ? -w / 2 - 0.03 : w / 2 + 0.01, 0.2, 0.3, sx < 0 ? -w / 2 - 0.01 : w / 2 + 0.03, 0.55, len - 0.02, spread, { occlude: false });   // the drape
-  if (!k.low) for (let z = 0.45; z < len - 0.1; z += 0.12) pbox(k, f, -w / 2, 0.56, z, w / 2, 0.564, z + 0.025, { ...spread, c: spread.c.map((v) => Math.min(1, v * 1.18 + 0.03)) as typeof spread.c }, { occlude: false });   // chenille rows: a shade lighter than the spread
+  // v3 (oversight: 'a bare slatted frame'): no chenille rows; a turned-down sheet over the spread at the head, the spread
+  // falling over the foot board side
+  B(k, f, -w / 2 + 0.01, 0.556, 0.36, w / 2 - 0.01, 0.575, 0.62, tint(M.enamelWhite, '#f4f0e6'), 0.01);
+  B(k, f, -w / 2 - 0.02, 0.25, len - 0.03, w / 2 + 0.02, 0.56, len + 0.0, spread, 0.01);
   for (const px of w > 1.1 ? [-w / 4, w / 4] : [0]) B(k, f, px - (w > 1.1 ? w / 4 - 0.06 : 0.3), 0.5, 0.06, px + (w > 1.1 ? w / 4 - 0.06 : 0.3), 0.66, 0.36, tint(M.enamelWhite, '#f4f0e6'), 0.06);   // pillows
   B(k, f, -w / 2 + 0.05, 0.56, len - 0.5, w / 2 - 0.05, 0.62, len - 0.12, o.blanket ?? tint(M.fabricCamel, '#a85a3a'), 0.03);   // folded blanket
 }
 
 /** A nightstand or end table: tapered legs, a drawer with a knob, a shelf, a bevelled top. */
 export function nightstand(k: Kit, f: Frame, wood: Mat, w = 0.45, d = 0.38, h = 0.6) {
+  recordFrame(k, 'nightstand', f, -w / 2, -d / 2, w / 2, d / 2, 0, h);
   legs(k, f, w / 2 - 0.03, d / 2 - 0.03, h - 0.03, wood, 0.016);
   B(k, f, -w / 2 + 0.02, h - 0.2, -d / 2 + 0.02, w / 2 - 0.02, h - 0.03, d / 2 - 0.02, wood, 0.008, { collide: 'cover' });
   pbox(k, f, -w / 2 + 0.05, h - 0.18, -d / 2 + 0.005, w / 2 - 0.05, h - 0.05, -d / 2 + 0.02, tint(wood, '#7a5434'), { occlude: false });
@@ -51,8 +56,10 @@ export function nightstand(k: Kit, f: Frame, wood: Mat, w = 0.45, d = 0.38, h = 
 
 /** A table lamp: a turned base, a pleated shade, a warm light. */
 export function tableLamp(k: Kit, x: number, y: number, z: number, base: Mat, shade: Mat = tint(M.paper, '#f0e4c8', { e: 0.55 }), power = 0.9) {
-  k.cyl(x, y, z, 0.08, 0.03, base, 12); k.cyl(x, y + 0.03, z, 0.06, 0.18, base, 12, { r1: 0.035 }); k.cyl(x, y + 0.21, z, 0.012, 0.12, tint(M.chrome, '#b08a4a'), 6);
-  k.cyl(x, y + 0.3, z, 0.17, 0.2, shade, 14, { r1: 0.11 });
+  // real scale (oversight v3): base 13 cm, shade 28 cm across at the bottom, 18 cm at the top, 18 cm tall
+  k.cyl(x, y, z, 0.065, 0.025, base, 12); k.cyl(x, y + 0.025, z, 0.05, 0.16, base, 12, { r1: 0.03 }); k.cyl(x, y + 0.185, z, 0.01, 0.1, tint(M.chrome, '#b08a4a'), 6);
+  k.cyl(x, y + 0.27, z, 0.14, 0.18, shade, 14, { r1: 0.09 });
+  k.record('lamp_shade', x - 0.14, y + 0.27, z - 0.14, x + 0.14, y + 0.45, z + 0.14);
   k.light(x, y + 0.36, z, [1.0, 0.82, 0.58], power, 'shade');
 }
 
@@ -61,6 +68,7 @@ export function floorLamp(k: Kit, x: number, z: number, y = 0, shade: Mat = tint
   const brass = tint(M.chrome, '#a08850');
   k.cyl(x, y, z, 0.15, 0.03, brass, 12); k.cyl(x, y + 0.03, z, 0.012, 1.35, brass, 6); k.cyl(x, y + 0.9, z, 0.025, 0.04, brass, 8);
   k.cyl(x, y + 1.3, z, 0.22, 0.26, shade, 14, { r1: 0.18 });
+  k.record('lamp_shade', x - 0.22, y + 1.3, z - 0.22, x + 0.22, y + 1.56, z + 0.22);
   k.light(x, y + 1.4, z, [1.0, 0.84, 0.6], power, 'shade');
 }
 
@@ -144,6 +152,7 @@ export function towelBar(k: Kit, x: number, y: number, z: number, nx: number, nz
   k.tube([x - ux * len / 2 + nx * 0.07, y, z - uz * len / 2 + nz * 0.07], [x + ux * len / 2 + nx * 0.07, y, z + uz * len / 2 + nz * 0.07], 0.01, M.chrome, 6);
   for (const s of [-1, 1]) k.tube([x + s * ux * len / 2, y, z + s * uz * len / 2], [x + s * ux * len / 2 + nx * 0.07, y, z + s * uz * len / 2 + nz * 0.07], 0.008, M.chrome, 4);
   const hw = len * 0.4;
+  k.record('towel', x - ux * hw, y - 0.55, z - uz * hw, x + ux * hw, y + 0.01, z + uz * hw);
   k.box(Math.min(x + nx * 0.05, x + nx * 0.09) - ux * hw, y - 0.55, Math.min(z + nz * 0.05, z + nz * 0.09) - uz * hw, Math.max(x + nx * 0.05, x + nx * 0.09) + ux * hw, y + 0.01, Math.max(z + nz * 0.05, z + nz * 0.09) + uz * hw, towel, { occlude: false });
 }
 export function medicineCabinet(k: Kit, f: Frame, y: number) {
@@ -155,7 +164,13 @@ export function medicineCabinet(k: Kit, f: Frame, y: number) {
 }
 /** A shower curtain rod and curtain along one side of a tub (x0..x1 at z). */
 export function showerCurtain(k: Kit, x0: number, x1: number, z: number, y: number, m: Mat) {
-  k.tube([x0, y, z], [x1, y, z], 0.012, M.chrome, 6);
-  const n = k.low ? 3 : 8, s = (x1 - x0) * 0.35 / n;
-  for (let q = 0; q < n; q++) k.box(x0 + q * s, y - 1.3, z - 0.02 - (q % 2) * 0.03, x0 + (q + 1) * s, y - 0.02, z + 0.01 - (q % 2) * 0.03, m, { occlude: false });   // bunched at one end
+  // v3 (oversight: 'a huge flat multi-panel shape'): a rod with rings, the curtain drawn back to the tap end as soft folds
+  // (narrow cylinders in two tints for the print), hem 15 cm above the tub rim
+  k.tube([x0, y, z], [x1, y, z], 0.01, M.chrome, 6);
+  const n = k.low ? 4 : 11, span = Math.min(0.5, (x1 - x0) * 0.3), alt = { ...m, c: m.c.map((v) => v * 0.82) as typeof m.c };
+  for (let q = 0; q < n; q++) {
+    const fx = x0 + 0.04 + (q / (n - 1)) * span, fz = z + (q % 2 ? 0.025 : -0.025);
+    k.cyl(fx, y - 0.03, z, 0.016, 0.012, M.chrome, 6);                                            // ring
+    k.cyl(fx, y - 1.25, fz, 0.026, 1.2, q % 3 === 1 ? alt : m, 6, { top: false });                // fold
+  }
 }

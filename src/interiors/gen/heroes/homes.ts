@@ -58,14 +58,30 @@ function bathExtras(k: Kit, p: HomePlan, towel: Mat, curtain: Mat) {
 }
 function kitchenExtras(k: Kit, p: HomePlan, cal: string, dishes: Mat) {
   const K = p.kitchen, y0 = p.y0; k.use(cellIx(k, 'home_kitchen'));
+  const rx = K[2] - K[0] > 5.4 ? K[2] - 4.6 : K[0] + 0.05;   // where the counter run starts (long kitchens start it 4.6 m from the right)
   DM.wallCalendar(k, K[0] + 0.02, y0 + 1.55, (K[1] + K[3]) / 2 - 0.3, 1, 0, cal);
   P.wallClock(k, (K[0] + K[2]) / 2, y0 + 2.2, K[1] + 0.02, 0, 1);
-  P.tableRadio(k, K[0] + 0.5, y0 + 0.92, K[3] - 0.3, Math.PI);
+  P.tableRadio(k, rx + 0.45, y0 + 0.92, K[3] - 0.3, Math.PI);
   // dishes drying and stacked by the sink, cereal and a coffee can on top of the fridge, the mail
-  for (let q = 0; q < 5; q++) k.cyl(K[0] + 1.2 + (q % 2) * 0.02, y0 + 0.92 + q * 0.018, K[3] - 0.35, 0.11, 0.016, dishes, 14);
-  for (let q = 0; q < 3; q++) k.cyl(K[0] + 1.45 + q * 0.09, y0 + 0.92, K[3] - 0.45, 0.035, 0.1, tint(M.glass, '#d8e0e0'), 8);
+  for (let q = 0; q < 5; q++) k.cyl(rx + 1.15 + (q % 2) * 0.02, y0 + 0.92 + q * 0.018, K[3] - 0.35, 0.11, 0.016, dishes, 14);
+  for (let q = 0; q < 3; q++) k.cyl(rx + 1.4 + q * 0.09, y0 + 0.92, K[3] - 0.45, 0.035, 0.1, tint(M.glass, '#d8e0e0'), 8);
   { const fx = K[2] - 0.38; k.box(fx - 0.12, y0 + 1.6, K[3] - 0.45, fx + 0.06, y0 + 1.88, K[3] - 0.38, tint(M.paper, '#e8c040'), { occlude: false }); k.cyl(fx + 0.17, y0 + 1.6, K[3] - 0.4, 0.06, 0.15, tint(M.paintRed, '#c83a2a'), 10); }
   if (K[3] - K[1] > 3.2 && K[2] - K[0] > 2.4) { const tx = (K[0] + K[2]) / 2, tz = K[1] + (K[3] - K[1] - 0.62) / 2; k.cyl(tx, y0 + 0.76, tz, 0.13, 0.05, tint(M.enamelWhite, '#e8e0d0'), 12, { r1: 0.09 }); for (let q = 0; q < 5; q++) k.cyl(tx - 0.06 + (q % 3) * 0.06, y0 + 0.8 + Math.floor(q / 3) * 0.04, tz - 0.03 + (q % 2) * 0.06, 0.035, 0.05, tint(M.paintRed, ['#c83a2a', '#e8c040', '#d86a2a'][q % 3]), 8); for (let q = 0; q < 3; q++) k.box(tx + 0.18 + q * 0.01, y0 + 0.76 + q * 0.004, tz - 0.12 + q * 0.02, tx + 0.36 + q * 0.01, y0 + 0.763 + q * 0.004, tz + 0.02 + q * 0.02, tint(M.paper, '#f0ece0'), { occlude: false }); }
+  // long kitchens: the left of the counter wall becomes a pantry corner: a tall cupboard, open shelves of jars, a radiator,
+  // a wall phone, the broom and a pail
+  if (K[2] - K[0] > 5.4) {
+    const px0 = K[0] + 0.1, wz = K[3];
+    k.at(y0, () => {
+      G.bb(k, { x: px0 + 0.5, z: wz - 0.3, yaw: 0 }, -0.45, 0, -0.28, 0.45, 2.1, 0.28, tint(M.enamelWhite, '#e4e0d4'), 0.012, { collide: 'cover' });
+      k.box(px0 + 0.5 - 0.004, 0.1, wz - 0.585, px0 + 0.5 + 0.004, 2.0, wz - 0.58, tint(M.enamelWhite, '#a8a49a'), { occlude: false });
+      for (const dx of [-0.06, 0.06]) k.cyl(px0 + 0.5 + dx, 1.05, wz - 0.6, 0.012, 0.03, M.chrome, 6);
+      P.shelves(k, { x: px0 + 1.75, z: wz - 0.15, yaw: 0 }, 1.2, { h: 1.9, d: 0.28, levels: 5, goods: 'jars', mat: tint(M.enamelWhite, '#e8e4d8') });
+      P.radiator(k, { x: px0 + 3.0, z: wz - 0.12, yaw: 0 }, 0.8);
+      k.tube([px0 + 3.6, 0.2, wz - 0.12], [px0 + 3.62, 1.35, wz - 0.06], 0.012, tint(M.woodDark, '#7a5a3a'), 4); k.box(px0 + 3.55, 0, wz - 0.2, px0 + 3.7, 0.25, wz - 0.06, tint(M.fabricCamel, '#c8b890'), { occlude: false });
+      k.cyl(px0 + 3.85, 0, wz - 0.2, 0.15, 0.3, tint(M.steel, '#8a8a82'), 10, { top: false });
+    });
+    G.wallPayphone(k, { x: px0 + 2.6, z: wz - 0.02, yaw: 0 }, 'kitchen wall phone');
+  }
   DM.railRound(k, K, y0 + 2.2, tint(M.enamelWhite, '#d8d0bc'));
 }
 function foyerExtras(k: Kit, p: HomePlan, wood: Mat, seat: Mat, runner: Mat) {
@@ -199,7 +215,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
     { z0: bwin2 ? [{ s0: bwin2[0] - bed[0], s1: bwin2[1] - bed[0], y0: sill, y1: head, depth: 0.3 }] : [], x0: [{ s0: bed[3] - bed[1] - 1.5, s1: bed[3] - bed[1] - 0.6, y0, y1: y0 + 2.05 }] });
   if (bwin2) { k.portalRect(cb, -1, bwin2[0], bed[1], bwin2[1], bed[1], sill, head); k.box(bwin2[0], sill, bed[1] - 0.02, bwin2[1], head, bed[1] - 0.01, M.glass, { glass: true, occlude: false }); }
   k.portalRect(cl, cb, living[2], living[1] + 0.6, living[2], living[1] + 1.5, y0, y0 + 2.05);
-  k.door(`${u.id}:bedroom`, living[2] + 0.05, y0, living[1] + 0.6, 0.9, 2.05, Math.PI / 2, 1, { cellA: cl, cellB: cb, mat: fin.floor === M.marble ? M.woodDark : tint(M.paintBrown, '#7a6a58') });
+  k.door(`${u.id}:bedroom`, living[2] + 0.05, y0, living[1] + 0.6, 0.9, 2.05, -Math.PI / 2, -1, { cellA: cl, cellB: cb, mat: fin.floor === M.marble ? M.woodDark : tint(M.paintBrown, '#7a6a58') });
   // foyer, kitchen, bath
   // room() edges: x0 runs -z from r[3]; x1 runs +z from r[1]; z0 runs +x from r[0]; z1 runs -x from r[2]
   const foyerX0 = dining ? [{ s0: foyer[3] - fdD![1], s1: foyer[3] - fdD![0], y0, y1: y0 + 2.2 }, { s0: foyer[3] - fdK![1], s1: foyer[3] - fdK![0], y0, y1: y0 + 2.05 }] : [];
@@ -220,7 +236,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   } else k.portalRect(cf, ck, foyer[0], foyer[1], foyer[0], foyer[3], y0, y0 + H);
   k.use(cbt); k.room(bath[0], bath[1], bath[2], bath[3], y0, y0 + H, { floor: M.hexWhite, wall: M.subway, ceiling: fin.ceiling }, { x1: [{ s0: bz0 - bath[1], s1: bz1 - bath[1], y0, y1: y0 + 2.05 }] });
   k.portalRect(ck, cbt, bath[2], bz0, bath[2], bz1, y0, y0 + 2.05);
-  k.door(`${u.id}:bath`, bath[2] + 0.05, y0, bz0, 0.8, 2.05, Math.PI / 2, -1, { cellA: ck, cellB: cbt, mat: tint(M.enamelWhite, '#d8d0bc') });
+  k.door(`${u.id}:bath`, bath[2] + 0.05, y0, bz0, 0.8, 2.05, -Math.PI / 2, 1, { cellA: ck, cellB: cbt, mat: tint(M.enamelWhite, '#d8d0bc') });
   // fixtures common to both: kitchen run, bath fixtures, ceiling lights
   // the kitchen run along the corridor wall (kit/kitchen.ts): sink, counter, gas range, refrigerator; wall cabinets; a
   // breakfast table when the room is deep enough. Grand flats get white enamel and chrome, co-op flats mint and maple.
@@ -229,7 +245,8 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
       ? { front: tint(M.enamelWhite, '#e8e4da'), top: tint(M.formicaCream, '#d8d0bc'), appliance: tint(M.enamelWhite, '#f0ece4'), uppers: tint(M.enamelWhite, '#e8e4da'), grade: 4 }
       : { front: tint(M.enamelWhite, '#b8d0bc'), top: tint(M.formicaCream, '#e0d4b0'), appliance: tint(M.enamelWhite, '#ece6d8'), uppers: tint(M.woodLight, '#b08a5a'), grade: 3 };
     const kf = { x: kitchen[0], z: kitchen[3] - 0.62, yaw: 0 };
-    kitchenRun(k, kf, 0.05, kitchen[2] - kitchen[0] - 0.05, ks, (fx) => G.bb(k, { x: kitchen[0] + fx + 0.36, z: kitchen[3] - 0.35, yaw: 0 }, -0.33, 0, -0.32, 0.33, 1.6, 0.32, ks.appliance, 0.06, { collide: 'cover' }));
+    const kw = kitchen[2] - kitchen[0], runX0 = kw > 5.4 ? kw - 4.6 : 0.05;   // v3: long kitchens get a 4.5 m run and a pantry wall, not a 7 m institutional counter
+    kitchenRun(k, kf, runX0, kw - 0.05, ks, (fx) => G.bb(k, { x: kitchen[0] + fx + 0.36, z: kitchen[3] - 0.35, yaw: 0 }, -0.33, 0, -0.32, 0.33, 1.6, 0.32, ks.appliance, 0.06, { collide: 'cover' }));
     if (kitchen[3] - kitchen[1] > 3.2 && kitchen[2] - kitchen[0] > 2.4) {
       const tx = (kitchen[0] + kitchen[2]) / 2, tz = kitchen[1] + (kitchen[3] - kitchen[1] - 0.62) / 2;
       G.dinetteTable(k, { x: tx, z: tz, yaw: 0 }, 0.9, 0.7, s.finishes.kitchenTable ?? (s.grand ? tint(M.formicaCream, '#e8e0cc') : M.formicaTeal));
@@ -307,7 +324,7 @@ export function genDelphine(c: GenCtx) {
         if (!p.dining) { G.dinetteTable(k, { x: Lr[0] + 0.9, z: Lr[1] + 1.6, yaw: 0 }, 0.9, 0.7, M.formicaTeal); G.dinetteChair(k, { x: Lr[0] + 0.9, z: Lr[1] + 2.2, yaw: Math.PI }, M.vinylGreen); }
         P.sewingMachine(k, { x: Lr[2] - 0.7, z: Lr[1] + 0.55, yaw: Math.PI });
       });
-      k.box(Lr[2] - 1.05, y0 + 0.74, Lr[1] + 0.3, Lr[2] - 0.35, y0 + 1.02, Lr[1] + 0.8, tint(M.fabricRust, '#b06a4a'), { occlude: false }); // the cover she made
+      { const cx = Lr[2] - 0.75, cz = Lr[1] + 0.55; k.bbox(cx, y0 + 0.9, cz, 0.24, 0.14, 0.16, 0, tint(M.fabricRust, '#b06a4a'), 0.06, { occlude: false }); k.bbox(cx, y0 + 0.765, cz, 0.28, 0.015, 0.2, 0, tint(M.fabricRust, '#9a5a3a'), 0.01, { occlude: false }); }   // the fitted cover she made, its skirt on the table
       k.box(Lr[0] + 0.02, y0 + 1.5, Lr[1] + 1.0, Lr[0] + 0.3, y0 + 1.53, Lr[1] + 2.2, M.woodDark, { occlude: false });            // shelf
       k.box(Lr[0] + 0.08, y0 + 1.53, Lr[1] + 1.4, Lr[0] + 0.24, y0 + 1.66, Lr[1] + 1.65, tint(M.chrome, '#8a8a84'));             // the pressing iron
       k.marker('prop', Lr[0] + 0.15, y0 + 1.6, Lr[1] + 1.5, 'the pressing iron she kept, like a trophy');
@@ -444,8 +461,8 @@ export function genVarelas(c: GenCtx) {
       });
       // on the piano: a lace runner, three framed photos, a vase; the Greek paper and worry beads on the tables
       { const px = Lr[0] + 1.3, pz = Lr[1] + 1.4;
-        k.box(px - 0.5, y0 + 0.921, pz - 0.15, px + 0.5, y0 + 0.924, pz + 0.15, tint(M.paper, '#f4f0e6'), { occlude: false });
-        for (let q = 0; q < 3; q++) k.box(px - 0.35 + q * 0.3, y0 + 0.924, pz - 0.05 + (q % 2) * 0.08, px - 0.22 + q * 0.3, y0 + 1.1, pz - 0.03 + (q % 2) * 0.08, tint(M.chrome, '#b08a4a'), { occlude: false });
+        k.box(px - 0.3, y0 + 0.921, pz - 0.09, px + 0.3, y0 + 0.924, pz + 0.09, tint(M.paper, '#f4f0e6'), { occlude: false });   // a lace runner (60 x 18 cm)
+        for (let q = 0; q < 3; q++) { const fx = px - 0.25 + q * 0.22, fz = pz - 0.02 + (q % 2) * 0.06, fy = 0.15 - q * 0.15; k.obox(fx, y0 + 1.01, fz, 0.065, 0.085, 0.008, fy, tint(M.chrome, '#a08850')); k.obox(fx, y0 + 1.01, fz - 0.009, 0.05, 0.068, 0.002, fy, tint(M.paper, '#8a7a64')); }   // standing photo frames, 13 x 17 cm
         k.cyl(px + 0.45, y0 + 0.924, pz + 0.2, 0.06, 0.24, tint(M.glass, '#3a6a8a'), 10, { r1: 0.04 });
         const tx = (Lr[0] + Lr[2]) / 2; for (let q = 0; q < 2; q++) k.box(tx - 0.3 + q * 0.04, y0 + 0.451 + q * 0.006, Lr[3] - 1.75 + q * 0.03, tx + 0.05 + q * 0.04, y0 + 0.455 + q * 0.006, Lr[3] - 1.45 + q * 0.03, tint(M.newsprint, '#d8d0b8'), { occlude: false });
         for (let q = 0; q < 12; q++) { const a = (q / 12) * Math.PI * 2; k.cyl(Lr[2] - 0.6 + Math.cos(a) * 0.05, y0 + 0.61, Lr[1] + 2.1 + Math.sin(a) * 0.08, 0.009, 0.01, tint(M.glass, '#c8a050'), 4); } }

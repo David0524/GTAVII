@@ -119,6 +119,8 @@ export interface TraversalMark {
 /** A placed prop model (src/interiors/props/manifest.json key), interior-local. The runtime instances the GLB. */
 export interface ModelOut { key: string; x: number; y: number; z: number; yaw: number; s?: number; cell: number }
 export interface BuiltInterior {
+  /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
+  debug?: { contacts: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] };
   id: string;
   kind: string;
   buildingId: number;

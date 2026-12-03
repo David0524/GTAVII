@@ -232,7 +232,7 @@ export function genVelvetMoon(c: GenCtx) {
   k.at(by0, () => {
     G.bb(k, { x: bx1 - 2.4, z: bzz0 + 0.45, yaw: 0 }, -0.9, 0, -0.3, 0.9, 0.85, 0.3, tint(M.woodDark, '#4a3424'), 0.02, { collide: 'cover' });   // rewind bench
     for (let q = 0; q < 6; q++) k.cyl(bx1 - 3.1 + (q % 3) * 0.42, 0.85 + Math.floor(q / 3) * 0.05, bzz0 + 0.45, 0.19, 0.04, tint(M.steel, '#8a8478'), 14);   // film cans
-    for (let q = 0; q < 8; q++) k.cyl(bx0 + 0.4 + (q % 2) * 0.42, q * 0.045, bzz0 + 0.5, 0.19, 0.04, tint(M.steel, '#7a7468'), 14);   // a stack of cans by the wall
+    for (let q = 0; q < 8; q++) k.cyl(bx0 + 0.4 + (q % 2) * 0.42, Math.floor(q / 2) * 0.045, bzz0 + 0.5, 0.19, 0.04, tint(M.steel, '#7a7468'), 14);   // two stacks of cans by the wall (validator: they hovered)
     // density pass: reel shelving, a file cabinet of cue sheets, the operator's chair, coat hook, radio, fire buckets, butt can
     P.shelves(k, { x: bx0 + 2.6, z: bzz0 + 0.2, yaw: Math.PI }, 1.8, { h: 1.9, d: 0.35, levels: 4, goods: 'boxes', mat: tint(M.steel, '#6a7066') });
     P.fileCabinet(k, { x: bx1 - 0.6, z: bzz0 + 0.35, yaw: Math.PI });

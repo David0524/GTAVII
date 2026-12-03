@@ -141,6 +141,7 @@ export function genBank(c: GenCtx) {
   k.box(x0, 0, pz0, px1, 0.15, z1, tint(M.carpetRed, '#5a2a24'), { collide: true });
   k.tube([px1, 0.95, pz0], [px1, 0.95, z1 - 0.3], 0.025, BRONZE, 6); k.tube([x0 + 0.2, 0.95, pz0], [px1 - 1.2, 0.95, pz0], 0.025, BRONZE, 6);
   for (let z = pz0 + 0.6; z < z1; z += 1.2) k.cyl(px1, 0.15, z, 0.02, 0.8, BRONZE, 5);
+  for (let x = x0 + 0.5; x < px1 - 1.2; x += 1.2) k.cyl(x, 0.15, pz0, 0.02, 0.8, BRONZE, 5);   // posts under the front rail too (validator)
   k.collider({ c: [px1, 0.5, (pz0 + z1) / 2], h: [0.05, 0.5, (z1 - pz0) / 2], yaw: 0 });
   k.collider({ c: [(x0 + px1 - 1.2) / 2, 0.5, pz0], h: [(px1 - 1.2 - x0) / 2, 0.5, 0.05], yaw: 0 });
   k.at(0.15, () => {

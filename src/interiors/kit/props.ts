@@ -32,6 +32,11 @@ export function pcyl(k: Kit, f: Frame, x: number, y: number, z: number, r: numbe
   const c = Math.cos(f.yaw), s = Math.sin(f.yaw);
   k.cyl(f.x + x * c + z * s, y, f.z - x * s + z * c, r, h, mat, seg, o);
 }
+/** a typed scale record (validate.ts) for a frame-local footprint x0..x1, z0..z1 and height y0..y1 */
+export function recordFrame(k: Kit, type: string, f: Frame, x0: number, z0: number, x1: number, z1: number, y0: number, y1: number) {
+  const c = [toWorld(f, x0, z0), toWorld(f, x1, z0), toWorld(f, x0, z1), toWorld(f, x1, z1)];
+  k.record(type, Math.min(...c.map((p) => p[0])), y0, Math.min(...c.map((p) => p[1])), Math.max(...c.map((p) => p[0])), y1, Math.max(...c.map((p) => p[1])));
+}
 export const toWorld = (f: Frame, x: number, z: number): [number, number] => {
   const c = Math.cos(f.yaw), s = Math.sin(f.yaw); return [f.x + x * c + z * s, f.z - x * s + z * c];
 };
@@ -46,6 +51,7 @@ export function stool(k: Kit, x: number, z: number, seat: Mat = M.vinylRed, h = 
   k.collider({ c: [x, h / 2, z], h: [0.18, h / 2, 0.18], yaw: 0 });
 }
 export function chair(k: Kit, f: Frame, mat: Mat = M.wood, seat: Mat = mat) {
+  recordFrame(k, 'chair', f, -0.21, -0.21, 0.21, 0.21, 0, 0.9);
   if (k.grade <= 1 && k.wr.chance(k.grade === 0 ? 0.4 : 0.28)) { mat = k.wr.pick([M.wood, M.woodDark, M.woodLight, M.paintGrey]); seat = mismatch(k, mat); }
   const broken = k.wr.chance([0.3, 0.06, 0, 0, 0][k.grade]);
   for (const [lx, lz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) pbox(k, f, lx - 0.02, 0, lz - 0.02, lx + 0.02, 0.45, lz + 0.02, mat, { occlude: false });
@@ -107,6 +113,7 @@ export function armchair(k: Kit, f: Frame, mat: Mat = M.fabricBrown) {
   for (const [lx, lz] of [[-0.33, -0.3], [0.33, -0.3], [-0.33, 0.3], [0.33, 0.3]]) { const [wx, wz] = toWorld(f, lx, lz); k.cyl(wx, 0, wz, 0.02, 0.12, M.woodDark, 6, { r1: 0.028 }); }
 }
 export function sofa(k: Kit, f: Frame, len = 2, mat: Mat = M.fabricPlaid) {
+  recordFrame(k, 'sofa', f, -len / 2, -0.4, len / 2, 0.4, 0, 0.85);
   // 1940s lobby sofa (Aberdeen reference): skirted base on tapered legs, separate seat and back cushions, rolled arms, piping
   const W = (x: number, y: number, z: number): V3 => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; };
   const arm = 0.17, inner = len / 2 - arm;
@@ -295,6 +302,7 @@ export function chandelier(k: Kit, x: number, z: number, ceil: number, intensity
   k.cyl(x, ceil - 0.75, z, 0.08, 0.25, brass, 8, { r1: 0.04 });
   for (let a = 0; a < 6; a++) { const ca = Math.cos(a * 1.047) * 0.38, sa = Math.sin(a * 1.047) * 0.38; k.cyl(x + ca, ceil - 0.8, z + sa, 0.02, 0.05, brass, 6); k.cyl(x + ca, ceil - 0.75, z + sa, 0.025, 0.08, M.bulb, 6); k.cyl(x + ca * 0.8, ceil - 0.95, z + sa * 0.8, 0.012, 0.14, M.glass, 4, { glass: true }); }
   k.cyl(x, ceil - 0.82, z, 0.4, 0.015, brass, 16, { top: false });
+  for (let a = 0; a < 6; a++) k.tube([x, ceil - 0.74, z], [x + Math.cos(a * 1.047 + 0.52) * 0.39, ceil - 0.81, z + Math.sin(a * 1.047 + 0.52) * 0.39], 0.008, brass, 4);   // arms from the body to the ring (validator: the ring hung free)
   k.light(x, ceil - 0.8, z, [1.0, 0.82, 0.58], intensity, 'bulb');
 }
 export function ceilingFan(k: Kit, x: number, z: number, ceil: number) {
@@ -400,6 +408,7 @@ export function consoleTV(k: Kit, f: Frame, on: boolean) {
   if (on) { const [wx, wz] = toWorld(f, -0.05, -0.9); k.light(wx, 0.5, wz, [0.6, 0.75, 1.0], 0.35, 'neon', 2); }
 }
 export function bed(k: Kit, f: Frame, w = 1.35, len = 1.95, spread: Mat = M.fabricRust) {
+  recordFrame(k, 'bed', f, -w / 2, 0, w / 2, len, 0, 0.65);
   pbox(k, f, -w / 2, 0, 0, w / 2, 0.35, len, M.steel, { collide: 'cover' });
   if (k.grade === 0) { pbox(k, f, -w / 2 + 0.02, 0.35, 0.02, w / 2 - 0.02, 0.5, len - 0.02, WM.ticking); if (k.wr.chance(0.5)) { const [wx, wz] = toWorld(f, 0.1, len * 0.6); k.obox(wx, 0.52, wz, w * 0.35, 0.02, 0.5, f.yaw + 0.4, M.fabricOlive); } } // bare ticking, an army blanket
   else {

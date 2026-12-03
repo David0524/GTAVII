@@ -1,0 +1,95 @@
+/**
+ * Interior validator (oversight 3 Dec: "most of these bugs would have been caught by it"). Runs on a debug build
+ * (BuildRequest.debug) and reports three kinds of issue:
+ *   floating  a prop box whose bottom sits more than 2 cm above any support (floor, another prop) while it is neither
+ *             wall-mounted (within 10 cm of its cell's walls) nor hung (touching the ceiling or a prop above it);
+ *   scale     a typed record (Kit.record: lamp shades, beds, nightstands, towels, doors, chairs, sofas) outside its
+ *             real-world range;
+ *   camera    a board camera (the gallery's cell corner cameras and the interior's camera marks) inside a prop box.
+ * Heuristic by design: walls built by k.wall inside a cell are not known, so wall-hung props on partitions can show as
+ * floating; review the list, fix the real ones.
+ */
+import type { BuiltInterior } from './spec';
+
+type Box = [number, number, number, number, number, number];
+export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door'; cell: string; at: [number, number, number]; detail: string }
+
+/** Real-world ranges, metres: [min, max] for the named measure of each record type. */
+export const SCALE: Record<string, { measure: 'width' | 'length' | 'height' | 'diameter'; min: number; max: number }[]> = {
+  lamp_shade: [{ measure: 'diameter', min: 0.18, max: 0.5 }, { measure: 'height', min: 0.1, max: 0.35 }],
+  bed: [{ measure: 'width', min: 0.75, max: 2.0 }, { measure: 'length', min: 1.75, max: 2.3 }],
+  nightstand: [{ measure: 'height', min: 0.45, max: 0.8 }, { measure: 'length', min: 0.3, max: 0.75 }],
+  towel: [{ measure: 'length', min: 0.2, max: 0.9 }, { measure: 'height', min: 0.3, max: 1.0 }],
+  door: [{ measure: 'length', min: 0.6, max: 1.8 }, { measure: 'height', min: 1.9, max: 2.6 }],   // gates (a door under 1.6 m tall) are exempt below
+  chair: [{ measure: 'length', min: 0.3, max: 0.7 }, { measure: 'height', min: 0.7, max: 1.15 }],
+  sofa: [{ measure: 'length', min: 1.1, max: 2.8 }, { measure: 'height', min: 0.65, max: 1.0 }],
+};
+
+function measure(b: Box, m: 'width' | 'length' | 'height' | 'diameter') {
+  const dx = b[3] - b[0], dz = b[5] - b[2];
+  return m === 'height' ? b[4] - b[1] : m === 'width' ? Math.min(dx, dz) : Math.max(dx, dz);
+}
+
+export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKind?: number } = {}): Issue[] {
+  const out: Issue[] = [];
+  const dbg = b.debug; if (!dbg) return out;
+  const C = dbg.contacts, tol = o.floatTol ?? 0.02;
+  const cvol = (c: { box: number[] }) => (c.box[3] - c.box[0]) * (c.box[4] - c.box[1]) * (c.box[5] - c.box[2]);
+  const cellOf = (x: number, y: number, z: number) => b.cells.filter((c) => !c.variant && x >= c.box[0] && x <= c.box[3] && z >= c.box[2] && z <= c.box[5] && y >= c.box[1] - 0.05 && y <= c.box[4] + 0.05).sort((p, q) => cvol(p) - cvol(q))[0];   // the smallest containing cell (an office inside a hall)
+  // bucket the boxes on a 0.5 m grid
+  const grid = new Map<number, number[]>();
+  const key = (gx: number, gz: number) => gx * 100003 + gz;
+  C.forEach((c, i) => { for (let gx = Math.floor(c[0] * 2); gx <= Math.floor(c[3] * 2); gx++) for (let gz = Math.floor(c[2] * 2); gz <= Math.floor(c[5] * 2); gz++) (grid.get(key(gx, gz)) ?? grid.set(key(gx, gz), []).get(key(gx, gz))!).push(i); });
+  const near = (c: Box) => { const s = new Set<number>(); for (let gx = Math.floor((c[0] - 0.02) * 2); gx <= Math.floor((c[3] + 0.02) * 2); gx++) for (let gz = Math.floor((c[2] - 0.02) * 2); gz <= Math.floor((c[5] + 0.02) * 2); gz++) for (const i of grid.get(key(gx, gz)) ?? []) s.add(i); return s; };
+  const overlapXZ = (a: Box, d: Box, e = 0.01) => a[0] < d[3] + e && a[3] > d[0] - e && a[2] < d[5] + e && a[5] > d[2] - e;
+  // floating: supports propagate (floor, ceiling and walls ground a box; a box resting on, hanging from or touching the side
+  // of a grounded box is grounded too), so a globe on an arm on a post is fine and only truly unsupported boxes remain
+  const cellBox: (Box | null)[] = C.map((c) => { const cell = cellOf((c[0] + c[3]) / 2, c[1] + 0.01, (c[2] + c[5]) / 2); return cell && !/stair|bulkhead|shaft|elevator|roof/i.test(cell.name) ? cell.box as Box : null; });
+  const ok = C.map((c, i) => { const cb = cellBox[i]; if (!cb || c[4] - c[1] < 0.004) return true; return c[1] <= cb[1] + tol || c[4] >= cb[4] - 0.12 || c[0] <= cb[0] + 0.1 || c[3] >= cb[3] - 0.1 || c[2] <= cb[2] + 0.1 || c[5] >= cb[5] - 0.1; });
+  for (let pass = 0, changed = true; changed && pass < 12; pass++) {
+    changed = false;
+    C.forEach((c, i) => {
+      if (ok[i]) return;
+      for (const j of near(c)) {
+        if (j === i || !ok[j]) continue; const d = C[j];
+        const rests = overlapXZ(c, d) && d[1] <= c[1] + tol && d[4] >= c[1] - tol - 0.005;
+        const hangs = overlapXZ(c, d) && d[1] <= c[4] + 0.03 && d[1] >= c[4] - 0.03 && d[4] > c[4];
+        const side = overlapXZ(c, d, 0.03) && d[1] < c[4] && d[4] > c[1];
+        if (rests || hangs || side) { ok[i] = true; changed = true; return; }
+      }
+    });
+  }
+  C.forEach((c, i) => {
+    if (ok[i]) return; const cb = cellBox[i]!; const cx = (c[0] + c[3]) / 2, cz = (c[2] + c[5]) / 2;
+    const cell = cellOf(cx, c[1] + 0.01, cz)!;
+    out.push({ kind: 'floating', cell: cell.name, at: [+cx.toFixed(2), +c[1].toFixed(2), +cz.toFixed(2)], detail: `box ${(c[3] - c[0]).toFixed(2)} x ${(c[4] - c[1]).toFixed(2)} x ${(c[5] - c[2]).toFixed(2)} m, ${(c[1] - cb[1]).toFixed(2)} m above the cell floor` });
+  });
+  // scale
+  for (const r of dbg.records) for (const rule of (r.type === 'door' && r.box[4] - r.box[1] < 1.6 ? [] : SCALE[r.type] ?? [])) {
+    const v = measure(r.box, rule.measure); if (v >= rule.min && v <= rule.max) continue;
+    out.push({ kind: 'scale', cell: b.cells[r.cell]?.name ?? '?', at: [+((r.box[0] + r.box[3]) / 2).toFixed(2), +r.box[1].toFixed(2), +((r.box[2] + r.box[5]) / 2).toFixed(2)], detail: `${r.type} ${rule.measure} ${v.toFixed(2)} m outside ${rule.min}..${rule.max}` });
+  }
+  // doors: the closed leaf (hinge + (cos yaw, -sin yaw) * w, the gallery's and engine's rotation.y convention) must lie in the
+  // portal it closes; a leaf on the wrong side of its hinge covers the wall and leaves the doorway open
+  for (const d of b.doors) {
+    if (d.cellA < 0 || d.cellB < 0) continue;
+    const p = b.portals.find((q) => (q.a === d.cellA && q.b === d.cellB) || (q.a === d.cellB && q.b === d.cellA)); if (!p) continue;
+    const xs = p.pts.map((q) => q[0]), zs = p.pts.map((q) => q[2]);
+    const ex = d.hinge[0] + Math.cos(d.yaw) * d.w, ez = d.hinge[2] - Math.sin(d.yaw) * d.w, mx = (d.hinge[0] + ex) / 2, mz = (d.hinge[2] + ez) / 2;
+    const inP = (x: number, z: number) => x >= Math.min(...xs) - 0.2 && x <= Math.max(...xs) + 0.2 && z >= Math.min(...zs) - 0.2 && z <= Math.max(...zs) + 0.2;
+    const atPortal = inP(d.hinge[0], d.hinge[2]);
+    const inCell = (x: number, z: number) => [d.cellA, d.cellB].some((ci) => { const cb = b.cells[ci]?.box; return !!cb && x >= cb[0] - 0.05 && x <= cb[3] + 0.05 && z >= cb[2] - 0.05 && z <= cb[5] + 0.05; });
+    if (atPortal ? !inP(mx, mz) : !inCell(mx, mz)) out.push({ kind: 'door', cell: d.id, at: [+mx.toFixed(2), +d.hinge[1].toFixed(2), +mz.toFixed(2)], detail: `closed leaf centre is outside its portal (yaw ${(d.yaw * 180 / Math.PI).toFixed(0)}°): it covers the wall beside the doorway` });
+  }
+  // board cameras inside props
+  const cams: { name: string; p: [number, number, number] }[] = [];
+  for (const c of b.cells) { if (c.variant || c.box[4] - c.box[1] >= 5.5 || /stair|bulkhead|shaft|elevator|passage|roof/i.test(c.name)) continue; /* board rooms only */ const [x0, y0, z0, x1, , z1] = c.box; cams.push({ name: `${c.name} corner`, p: [x0 + 0.35, y0 + 1.6, z0 + 0.35] }, { name: `${c.name} opposite corner`, p: [x1 - 0.35, y0 + 1.6, z1 - 0.35] }); }
+  for (const m of b.markers) if (m.type === 'camera') cams.push({ name: `camera mark ${m.name}`, p: [m.x, m.y, m.z] });
+  for (const cam of cams) {
+    const [x, y, z] = cam.p, hit = C.find((c) => x > c[0] - 0.1 && x < c[3] + 0.1 && y > c[1] - 0.1 && y < c[4] + 0.1 && z > c[2] - 0.1 && z < c[5] + 0.1 && Math.min(c[3] - c[0], c[5] - c[2]) > 0.03);
+    if (hit) out.push({ kind: 'camera', cell: cam.name, at: cam.p.map((v) => +v.toFixed(2)) as [number, number, number], detail: `inside or within 10 cm of a prop box ${(hit[3] - hit[0]).toFixed(2)} x ${(hit[4] - hit[1]).toFixed(2)} x ${(hit[5] - hit[2]).toFixed(2)} m at y ${hit[1].toFixed(2)}` });
+  }
+  // biggest first: a floating counter matters more than a floating screw
+  const vol = (i: Issue) => { const m = /box ([\d.]+) x ([\d.]+) x ([\d.]+)/.exec(i.detail); return m ? +m[1] * +m[2] * +m[3] : 0; };
+  return out.sort((a, b) => (a.kind === b.kind ? vol(b) - vol(a) : 0));
+}

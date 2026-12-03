@@ -249,8 +249,7 @@ export function genHospitalER(c: GenCtx) {
       const gz = zEnd - bd / 2 - 0.1;
       k.bbox(cx, 0.86, gz + 0.68, 0.22, 0.05, 0.14, 0, tint(M.enamelWhite, '#f0ece4'), 0.04, { occlude: false });
       k.at(0, () => { k.box(b - 0.6, 0, zb0 + 0.3, b - 0.3, 0.22, zb0 + 0.55, STEEL, { collide: 'cover' }); k.box(b - 0.62, 0.22, zb0 + 0.28, b - 0.28, 0.24, zb0 + 0.57, M.rubber, { occlude: false }); });
-      k.tube([b - 0.06, 1.7, zEnd - 1.6], [b - 0.14, 1.72, zEnd - 1.6], 0.008, M.chrome, 4);
-      k.box(b - 0.2, 0.9, zEnd - 1.78, b - 0.1, 1.68, zEnd - 1.42, tint(M.fabricDenim, '#9ab0c0'), { occlude: false });
+      k.box(b - 0.62, 0.84, zEnd - 0.56, b - 0.38, 0.9, zEnd - 0.32, tint(M.fabricDenim, '#9ab0c0'), { occlude: false });   // a folded gown on the cabinet end (validator: its hook hung on the curtain line)
       k.tube([a + 0.6, 1.4, zEnd - 0.05], [a + 0.75, 0.9, zEnd - 0.4], 0.006, tint(M.paintRed, '#c8c0a0'), 3); k.cyl(a + 0.75, 0.84, zEnd - 0.4, 0.03, 0.06, tint(M.paintRed, '#c83a2a'), 6); }
     // the wall diagnostic set (otoscope and ophthalmoscope heads on a charger), a chart holder, a tissue box, a glove box,
     // a bedpan on the cabinet's lower shelf, a hanging thermometer
@@ -265,7 +264,7 @@ export function genHospitalER(c: GenCtx) {
     k.cyl(b - 0.15, 1.75, zEnd - 0.05, 0.04, 0.08, STEEL, 8); k.tube([b - 0.15, 1.8, zEnd - 0.05], [b - 0.5, 1.9, zEnd - 0.5], 0.012, STEEL, 5); k.tube([b - 0.5, 1.9, zEnd - 0.5], [b - 0.6, 1.75, zEnd - 0.65], 0.01, STEEL, 5);
     k.cyl(b - 0.6, 1.62, zEnd - 0.65, 0.11, 0.13, tint(M.enamelWhite, '#e8e8e0'), 12, { r1: 0.05 });
     k.box(a + 0.7, 1.15, zEnd - 0.1, a + 0.95, 1.3, zEnd - 0.01, tint(M.paper, '#5a8ab8'), { occlude: false }); k.box(a + 1.0, 1.1, zEnd - 0.12, a + 1.25, 1.35, zEnd - 0.01, tint(M.enamelWhite, '#f0f0ea'), { occlude: false });
-    k.box(b - 0.12, 1.0, zEnd - 1.3, b - 0.05, 1.2, zEnd - 1.15, tint(M.paintRed, '#c8a020'), { occlude: false });
+    k.box(a + 1.7, 1.0, zEnd - 0.1, a + 1.85, 1.2, zEnd - 0.01, tint(M.paintRed, '#c8a020'), { occlude: false });   // sharps box on the back wall (validator: it hung on the curtain)
     k.box(a + 0.12, 1.4, zEnd - 0.3, a + 0.6, 1.42, zEnd - 0.02, STEEL, { occlude: false });
     for (let q2 = 0; q2 < 5; q2++) k.box(a + 0.14 + q2 * 0.09, 1.42, zEnd - 0.25, a + 0.21 + q2 * 0.09, 1.5 + (q2 % 2) * 0.04, zEnd - 0.08, tint(M.paper, ['#f0ece0', '#c8d8e8', '#e8d8c8'][q2 % 3]), { occlude: false });
   }
@@ -287,6 +286,7 @@ export function genHospitalER(c: GenCtx) {
     for (let q = 0; q < 6; q++) k.box(tcx + 0.88 + q * 0.07, 0.83, tcz - 0.5, tcx + 0.9 + q * 0.07, 0.84, tcz - 0.3, tint(M.chrome, '#d8d8d0'), { occlude: false });
     const ax = x1 - 0.45, az = tcz + 0.9;
     G.bb(k, { x: ax, z: az, yaw: Math.PI / 2 }, -0.3, 0.1, -0.25, 0.3, 1.2, 0.25, tint(M.paintGrey, '#8a9a8a'), 0.02, { collide: 'cover' });
+    for (const [lx, lz] of [[-0.22, -0.26], [0.22, -0.26], [-0.22, 0.26], [0.22, 0.26]]) k.cyl(ax + lx, 0, az + lz, 0.045, 0.1, M.rubber, 8);   // casters (validator: it floated 10 cm)
     for (let q = 0; q < 3; q++) k.tube([ax - 0.26, 1.0, az - 0.15 + q * 0.15], [ax - 0.3, 1.0, az - 0.15 + q * 0.15], 0.045, tint(M.enamelWhite, '#f0f0e8'), 10);
     k.cyl(ax, 1.2, az, 0.06, 0.3, tint(M.glass, '#2a3a3a'), 10); k.tube([ax - 0.1, 1.3, az], [tcx + 0.3, 0.9, tcz + 0.3], 0.012, M.black, 4);
     for (let q = 0; q < 2; q++) { k.cyl(x1 - 0.2, 0, zEnd - 0.5 - q * 0.25, 0.1, 1.2, tint(M.paintDarkGreen, '#2a6a3a'), 10); k.cyl(x1 - 0.2, 1.2, zEnd - 0.5 - q * 0.25, 0.04, 0.1, M.chrome, 6); }
