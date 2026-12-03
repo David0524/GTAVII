@@ -182,6 +182,30 @@ export interface PlayerCombatState {
   lockLimb: Limb; device: 'touch' | 'pad' | 'mouse'; assist: AssistLevel;
 }
 
+/** What `nearestInteractable()` returns: one prompt, anchored in the world. */
+export interface Interactable { id: string; verb: string; label: string; kind: InteractKind; keyAction: 'use'; alt: { verb: string; label: string } | null; worldPos: [number, number, number] | null }
+export type InteractKind = 'item' | 'door' | 'vendor' | 'vehicle' | 'person' | 'police' | 'fire' | 'phone' | 'prop' | 'body' | 'cover' | 'horse' | 'self';
+/** Every context verb, what kind of thing it acts on. All of them are on the one `use` key (F / pad Y / touch context button). */
+export const INTERACT_VERBS: Record<string, InteractKind> = {
+  surrender: 'police', payOff: 'police',
+  exitVehicle: 'self', holdOn: 'self', dropBody: 'self',
+  restrain: 'person', tackle: 'person', takedown: 'person', talk: 'person', greet: 'person', apologise: 'person', leanOnWitness: 'person', shoveBack: 'person', spare: 'person',
+  loadQuarry: 'vehicle', stowBody: 'vehicle', enterVehicle: 'vehicle',
+  carryBody: 'body',
+  pickUp: 'item', collect: 'item', grabSpill: 'item',
+  answerPhone: 'phone', usePhone: 'phone',
+  openHydrant: 'prop',
+  door: 'door',
+  buy: 'vendor', shine: 'vendor', monte: 'vendor',
+  douse: 'fire',
+  sootheHorse: 'horse', takeHalter: 'horse',
+  cover: 'cover', leaveCover: 'cover',
+};
+/** contextAction's priority, highest first (when two are in reach the first wins; the order is the code's, listed for UI and QA). */
+export const INTERACT_PRIORITY = ['surrender', 'payOff', 'exitVehicle', 'holdOn', 'restrain', 'loadQuarry', 'tackle', 'stowBody', 'dropBody', 'carryBody', 'pickUp', 'takedown', 'answerPhone', 'enterVehicle', 'usePhone', 'openHydrant', 'talk', 'door', 'grabSpill', 'buy', 'shine', 'monte', 'spare', 'shoveBack', 'sootheHorse', 'takeHalter', 'douse', 'collect', 'leanOnWitness', 'apologise', 'greet', 'leaveCover', 'cover'] as const;
+/** The key map UI shows (the engine owns the bindings: src/input/Input.ts; 'use' is rebindable). */
+export const INTERACT_KEYS = { action: 'use', kbm: 'F', pad: 'Y', touch: 'context button', holdForAltS: 0.45 } as const;
+
 export class Gameplay {
   readonly reg: Registry;
   readonly rng = new Rng(0x1974);
@@ -1666,6 +1690,47 @@ export class Gameplay {
     if (this.pc.cover && !coverButton) return { kind: 'leaveCover', label: 'Leave cover' };
     if (!coverButton && this.cover.near(p[0], p[2], null, 2)) return { kind: 'cover', label: 'Take cover' };
     if (t) return { kind: 'talk', label: 'Talk', target: t.id };
+    return null;
+  }
+  /**
+   * THE interaction query for UI's on-screen prompts (oversight 2026-12-03, user playtest: "I don't know how to
+   * interact with items"). One answer: what the context button does right here, chosen by contextAction's priority
+   * (see INTERACT_PRIORITY: a cop stopping you > your car > a fight's loose ends > guns on the ground > phones > cars >
+   * talkers > doors > vendors > passers-by > cover), with where it is in the world so the prompt can sit on it.
+   *   verb       contextAction's kind ('pickUp', 'door', 'buy', 'enterVehicle', 'douse', ...): see INTERACT_VERBS
+   *   label      the words on the chip ("Pick up .38", "Go in", "Buy", "Put it out")
+   *   kind       what it is: item | door | vendor | vehicle | person | police | fire | phone | prop | body | cover | horse | self
+   *   keyAction  always 'use' (desktop F, pad Y, the touch context button; rebindable in the engine's Input)
+   *   alt        a second verb on a hold of the same key (0.45 s): { verb, label }; UI draws the radial (useHold())
+   *   worldPos   [x, y, z] to anchor the prompt, or null for things about the player himself (get out, put down)
+   * Reads the bound player's position; `playerPos` is accepted for the UI's convenience and ignored.
+   */
+  nearestInteractable(_playerPos?: readonly number[]): Interactable | null {
+    const c = this.contextAction(); if (!c) return null;
+    const alt = c.alt ? { verb: c.alt.kind as string, label: c.alt.label } : null;
+    return { id: c.target ?? c.kind, verb: c.kind, label: c.label, kind: INTERACT_VERBS[c.kind] ?? 'self', keyAction: 'use', alt, worldPos: this.interactPos(c.kind, c.target) };
+  }
+  private interactPos(verb: string, target?: string): [number, number, number] | null {
+    if (!target) return null;
+    const p3 = (x: number, z: number, y = 1): [number, number, number] => [x, this.world.ground(x, z) + y, z];
+    if (target.startsWith('ped:')) { const q = this.port.ped(target.slice(4)); return q ? p3(q.x, q.z, 1.7) : null; }
+    if (target.startsWith('horse:')) { const v = this.horseView(); return v ? p3(v.x, v.z, 1.8) : null; }
+    const u = this.policeSys.units.get(target); if (u) return p3(u.x, u.z, 1.7);
+    const a = this.ai.agents.get(target); if (a) return [a.pos[0], a.pos[1] + (a.alive ? 1.7 : 0.3), a.pos[2]];
+    const car = this.cars.cars.get(target); if (car) return p3(car.x, car.z, 1.4);
+    const dg = this.droppedGuns.find((d) => d.id === target); if (dg) return p3(dg.x, dg.z, 0.2);
+    const ph = this.phones.phones.get(target); if (ph) return p3(ph.x, ph.z, 1.5);
+    const pr = this.props.list.get(target); if (pr) return p3(pr.x, pr.z, 0.8);
+    const f = this.fire.fires.get(target); if (f) return p3(f.x, f.z, 1);
+    const sp = this.spills.get(target); if (sp) return p3(sp.x, sp.z, 0.2);
+    const cs = this.collectibles.spots.get(target); if (cs) return p3(cs.x, cs.z, 0.3);
+    const vp = this.vendorPos.get(target); if (vp) return p3(vp.x, vp.z, 1.4);
+    const q = this.port.ped(target); if (q) return p3(q.x, q.z, 1.7);
+    if (verb === 'door' || verb === 'talk') {
+      const pp = this.player!.position();
+      if (verb === 'door') { const d = this.nearestDoor(pp[0], pp[2]); if (d?.id === target) return p3(d.x, d.z, 1.6); }
+      const t = this.talkers?.nearestTalkable(pp[0], pp[2], 2); if (t?.id === target) return p3(t.x, t.z, 1.7);
+    }
     return null;
   }
   /** Do the context action (the bribe amount for payOff is the cop's expected price; the UI may offer more). */

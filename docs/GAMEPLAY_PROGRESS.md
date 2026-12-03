@@ -1389,3 +1389,26 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - **GTA VI:** shown with a more systemic, witness-driven police. We already file reports per precinct from witnesses and call boxes.
   - **Behind those games:** chase music and VO stings, and real crowds and traffic in the sim. That is the engine's and audio's side.
 - **Tests:** `chase_feel.test.ts` (6) covers escalation, hiding factors, roadblock layout, `searchView` (ghost, widening circle, cones, cooling shortened by each kind of hiding), the suspicion fix and the bench slice. 307 pass in all.
+
+## Interaction prompts: one query for UI, one key (2026-12-03, user playtest P0)
+- **The playtest problem:** "I don't know how to interact with items. Real GTA shows the buttons on screen."
+- **`g.nearestInteractable()`** returns `{ id, verb, label, kind, keyAction: 'use', alt, worldPos }` or null:
+  - It is a thin, anchored wrapper over `contextAction()`, so the prompt can never disagree with what the button does.
+  - `kind` is one of item, door, vendor, vehicle, person, police, fire, phone, prop, body, cover, horse, self.
+  - `worldPos` is where to pin the chip: a gun on the ground, a car's roof, a phone, a fire, a vendor's cart, a person's head, a door. It is null for things about the player himself (get out, put down).
+- **Tables UI can read:**
+  - `INTERACT_VERBS`: all 33 verbs and their kind.
+  - `INTERACT_PRIORITY`: who wins when two things are in reach. A cop stopping you, then your own car, then a fight's loose ends, guns on the ground, phones, cars, talkers, doors, vendors, passers-by, cover.
+  - `INTERACT_KEYS`: one key for everything. That is the engine's `use` action: F on keyboard, Y on pad, the context button on touch, rebindable. Holding it 0.45 s fires the alternate (Mouth off, Pay him off), with `useHold()` giving the radial progress.
+- **Binding gap found:**
+  - The engine's glue calls `doContext()` on the `use` press, so the hold alternates are unreachable on desktop and pad.
+  - Asked the engine to drive `g.useButton(isHeld('use'), dt)` and show `g.contextPrompt()`.
+  - The `?gameplay=1` scene now takes F as well as E.
+- **vs GTA V / RDR2:**
+  - **GTA V:** a top-left help box ("Press E to enter") plus a world marker for pickups.
+  - **RDR2:** contextual prompts bottom-right, with hold-to-confirm for weighty verbs.
+  - **Ours:** an RDR2-style chip anchored in the world, one key, and hold for the alternate. The verbs are 1974 verbs (Phone 10¢, Find the lady, Shine 25¢).
+- **Brand rename** (narrative 09a2da85):
+  - In the fixtures, Mercer is now Halvorsen and Delacorte is now Valmonde.
+  - The fence formerly shown as "Mercer" is now "Halloran". Its id `fence.mercer` is unchanged.
+- **Tests:** `interactable.test.ts` (3). The verb tables are checked against `contextAction`'s own type, so a new verb can't ship without a prompt kind. 310 pass in all.
