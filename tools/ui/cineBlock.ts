@@ -210,8 +210,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const Y = 0.82;
     // the lobby has no table: the ledger lies open on the front desk's counter (the ledge at y+1.02), Bernard standing over
     // it with the magnifier, Odessa on the lobby sofa pulled round, Teddy at the end of the counter
-    const table: XZ = [-282.2, -678.45], top = r2(Y + 1.02);
-    const bernard: Mark = { at: [-281.45, -678.6], y: Y }, odessa: Mark = { at: [-278.9, -678.3], y: Y, second: true }, teddy: Mark = { at: [-281.6, -679.75], y: Y, second: true };
+    const table: XZ = [-282.95, -678.45], top = r2(Y + 1.02); // on the desk's ledge (crullers' card lies at -283.2)
+    const bernard: Mark = { at: [-282.0, -678.6], y: Y }, odessa: Mark = { at: [-278.9, -678.3], y: Y, second: true }, teddy: Mark = { at: [-282.05, -679.8], y: Y, second: true };
     const page: V3 = [table[0], top, table[1]];
     const S = 1 as const;
     const B = (extra: Record<string, unknown> = {}) => actor(bernard, { at: table }, 'idle_relaxed', null, extra);
