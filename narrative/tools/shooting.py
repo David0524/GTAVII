@@ -163,7 +163,10 @@ PERF.update({
   "s4": ("lineEnd", [pf(DL, "per resolution: warm / warm / steady", "on Teddy", "", "full"),
                      pf(N, "per resolution: warm / firm / ashamed", "on Teddy", "", "full")]),
   "s5": ("lineEnd", [pf(T, "the opening's line, older", "up at the Flatiron", "hands in pockets, the same hip as the opening", "full")]),
-  "s6": ("beat", [pf(T, "per ending: decided / decided / cold / tired", "where he's going", "walks (or gets in the car)", "full")]),
+  "s6a": ("beat", [pf(T, "decided; lighter than we've seen him", "downtown, ahead", "walks downtown beside Delphine", "full")]),
+  "s6b": ("beat", [pf(T, "decided; a small private smile", "up Broadway", "walks uptown, as in the first shot", "full")]),
+  "s6c": ("beat", [pf(T, "cold; nothing behind the eyes", "the sedan's back door", "gets in the back without looking round", "full")]),
+  "s6d": ("beat", [pf(T, "tired, at peace with it", "the road", "drives; one glance at the empty prow", "full")]),
  },
 })
 
