@@ -81,11 +81,14 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
       else {
         let vis = true; for (let q = body; q; q = q.parent) if (q.visible === false) vis = false;
         const bb = B(body), h = bb.max.y - bb.min.y; out.playerH = +h.toFixed(2);
-        const head = ndc((bb.min.x + bb.max.x) / 2, bb.max.y, (bb.min.z + bb.max.z) / 2), feet = ndc((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2);
+        // the player's own feet and head (the body's mesh bounds reach below the ground: a bad frame test)
+        const head = ndc(pp.x, pp.y + 1.7, pp.z), feet = ndc(pp.x, pp.y + 0.05, pp.z);
+        out.camPitch = +(Math.asin(new V(0, 0, -1).applyQuaternion(cam.quaternion).y) * 57.3).toFixed(0);
         const inF = (v) => v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1;
         if (!vis) out.issues.push({ owner: 'characters', what: 'the lead body is hidden' });
         if (h < 1.5) out.issues.push({ owner: 'characters', what: `the lead is ${h.toFixed(2)} m tall on screen (floating head / missing body?)` });
-        if (!inF(head) || !inF(feet)) out.issues.push({ owner: 'engine', what: `the lead isn't fully in frame (head ${inF(head)}, feet ${inF(feet)})` });
+        if (!inF(head) || !inF(feet)) out.issues.push({ owner: 'engine', what: `the lead isn't fully in frame (head ${inF(head)}, feet ${inF(feet)}; camera pitch ${out.camPitch}°)` });
+        if (out.camPitch > 25) out.issues.push({ owner: 'engine', what: `the play camera is pitched ${out.camPitch}° up at the sky` });
       }
     }
     // peds: rendered characters within 40 m in view
@@ -122,7 +125,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
     if (s.lum !== null && s.lum < 12) issues.push({ owner: 'engine', what: `3D view black (luminance ${s.lum}, ${BACKEND})` });
     const e = errs.splice(0); if (e.length) issues.push({ owner: 'engine', what: `${e.length} console/page errors: ${e[0]}` });
     const ok = pass && !issues.length;
-    const row = { step: name, pass: ok, objectivePass: pass, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
+    const row = { step: name, pass: ok, objectivePass: pass, camPitch: c.camPitch, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
     steps.push(row); log(`${ok ? 'PASS' : 'FAIL'} ${name} ${notes} ${issues.map((i) => `[${i.owner}] ${i.what}`).join('; ')}`);
     fs.writeFileSync(path.join(OUT, 'steps.json'), JSON.stringify(steps, null, 1));
     return row;
