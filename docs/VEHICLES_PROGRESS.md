@@ -676,6 +676,34 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
       impact.
     - Next step if needed: spread the dent and normal recompute over two or three frames, and recompute normals only
       on the moved triangles.
+- **Crash damage, round 2 (oversight):**
+  - **Amortised deformation:**
+    - Collision dents (and roof crushes) are jobs of three steps, one per car update: copy the mesh if needed, move
+      the vertices, re-light around them.
+    - `partialNormals` recomputes normals only for the moved vertices and their one-ring neighbours (cached
+      vertex-to-triangle adjacency). A test checks it matches a full recompute to 1e-4.
+    - At most `DEFORM_SLOTS` cars deform at once (1 on low, 2 on medium, 3 on high and ultra); the rest queue.
+    - A hero-mesh swap replays its dents through the same queue instead of all at once.
+    - Dents now also reach the doors and the deck lid (their dented copies follow repair and hero swaps).
+  - **Wheels come off** on a heavy blow (severity above 0.55) that lands out at the body side, near a wheel. The
+    location is used, not the zone label.
+    - The wheel leaves as a spinning debris body with a cylinder collider.
+    - Its physics wheel is marked `missing`, so the corner drops onto the hub and drags.
+    - A new `spark` emitter showers from the hub while the car moves.
+    - The car pulls to that side (0.09 front, 0.04 rear). `repair()` refits it.
+  - **Fuller rollover:** besides the straight-down roof crush, both A-pillar tops bow in, the roof rail and the door
+    tops on the struck side buckle, the screens crack and the side glass bursts.
+  - **Bench:**
+    - New cases: `wheeloff` (a sedan at 47 mph into the front wheel: wheel off, pull −0.125, sparks) and `pileup`
+      (35 mph into five parked cars).
+    - Each case now removes the cars earlier cases spawned. A leftover car under a new spawn had launched it.
+  - **Cost** (car update on the step, headless host CPU; noisy run to run):
+    - Phone tier max per case: {'front15': 1.6, 'front30': 1.1, 'front45': 0.7, 'tbone': 0.5, 'wheeloff': 1.3, 'rear': 0.4, 'rollover': 2.3, 'pileup': 2.4, 'fire': 0.4}.
+    - High: {'front15': 1.2, 'front30': 1.5, 'front45': 0.9, 'tbone': 7.2, 'wheeloff': 2.3, 'rear': 0.7, 'rollover': 1.9, 'pileup': 2.9, 'fire': 0.7}.
+    - Pile-up: peak frame across all six cars 1.5 ms on low, 2.7 ms on high, with 3 cars deforming at once (the cap)
+      and 3 dents queued. Every struck car was deformed by the end.
+    - Before amortisation the same cases peaked at up to 4.4 ms on low and 10 ms on high. Single outliers (one 7 to
+      9 ms step in some runs) appear on the T-bone; they look like collector or JIT pauses on the host, not deformation.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).

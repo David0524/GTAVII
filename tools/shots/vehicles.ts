@@ -736,14 +736,27 @@ async function main() {
           const V = window.__VEH, P = () => V.player;
           const times: number[] = [];
           const sim = (sec: number) => { const n = Math.round(sec * 60); for (let k = 0; k < n; k++) { V.simulate(1 / 60); times.push(P().stepMs); } };
+          // remove the extra cars earlier scenarios spawned (a leftover car under a new spawn launches it)
+          for (const o of (V.__benchExtra ?? [])) { o.dispose(); const i = V.parked.indexOf(o); if (i >= 0) V.parked.splice(i, 1); }
+          V.__benchExtra = [];
+          const extra = (o: any) => { V.parked.push(o); V.__benchExtra.push(o); return o; };
           const fresh = (id: string, pose: any) => { V.setModel(id, 2, pose); P().setLights({ head: true }); V.setAuto({ throttle: 0, brake: 0, steer: 0, handbrake: false }); V.simulate(0.4); times.length = 0; };
           if (name.startsWith('front')) {
             const mph = Number(name.slice(5)); fresh('bancroft', { x: 44, z: 30, yaw: -Math.PI / 2 }); // 7 m run-up to the wall face (x 53.8)
             P().body.setLinvel({ x: mph * 0.447, y: 0, z: 0 }, true); sim(1.8);
           } else if (name === 'tbone') {
             fresh('bancroft', { x: 0, z: 70, yaw: 0 });
-            const o = V.factory.spawn(V.world, V.scene, 'tiverton', { x: -14, y: 0.3, z: 70, yaw: -Math.PI / 2 }, 3); V.parked.push(o);
+            const o = extra(V.factory.spawn(V.world, V.scene, 'tiverton', { x: -14, y: 0.3, z: 70, yaw: -Math.PI / 2 }, 3));
             o.body.setLinvel({ x: 13.4, y: 0, z: 0 }, true); sim(1.8);
+          } else if (name === 'wheeloff') {
+            // a heavy hit square on the front wheel: it tears off, the corner drops, the hub drags
+            fresh('bancroft', { x: 0, z: 70, yaw: 0 });
+            const fw = P().physics.wheels.find((w: any) => w.front && w.side < 0);
+            const ob: any = P().object; ob.updateMatrixWorld(); const wz = ob.localToWorld(new ob.position.constructor(fw.hp.x, 0, fw.hp.z)).z;
+            const o = extra(V.factory.spawn(V.world, V.scene, 'tiverton', { x: -16, y: 0.3, z: wz, yaw: -Math.PI / 2 }, 1));
+            o.body.setLinvel({ x: 21, y: 0, z: 0 }, true); sim(1.2);
+            // then roll it forward: the bare hub drags and throws sparks, and the car pulls to that side
+            V.setAuto({ throttle: 0.3, brake: 0, steer: 0, handbrake: false }); sim(1.0);
           } else if (name === 'rear') {
             fresh('bancroft', { x: 44, z: 20, yaw: Math.PI / 2 });
             P().body.setLinvel({ x: 9, y: 0, z: 0 }, true); sim(1.8);
@@ -751,6 +764,23 @@ async function main() {
             fresh('bancroft', { x: -20, z: 90, yaw: 0.3 });
             const t = P().body.translation(); P().body.setTranslation({ x: t.x, y: 2.6, z: t.z }, true);
             P().body.setRotation({ x: 0, y: 0, z: 1, w: 0 }, true); P().body.setLinvel({ x: 0, y: -2, z: 0 }, true); sim(2.5);
+          } else if (name === 'pileup') {
+            // five parked cars nose to tail; the player ploughs into the last at 35 mph
+            fresh('bancroft', { x: 16, z: 110, yaw: -Math.PI / 2 });
+            const line: any[] = [];
+            for (let k = 0; k < 5; k++) { const o = extra(V.factory.spawn(V.world, V.scene, k % 2 ? 'tiverton' : 'bancroft', { x: 26 + k * 5.9, y: 0.3, z: 110, yaw: -Math.PI / 2 }, 10 + k)); line.push(o); }
+            V.simulate(0.3); times.length = 0;
+            P().body.setLinvel({ x: 15.6, y: 0, z: 0 }, true);
+            let peakSum = 0, peakDeforming = 0, pend = 0;
+            const all = () => [P(), ...line];
+            for (let k = 0; k < 180; k++) {
+              V.simulate(1 / 60);
+              const sum = all().reduce((a: number, v: any) => a + v.stepMs, 0);
+              peakSum = Math.max(peakSum, sum); times.push(sum);
+              peakDeforming = Math.max(peakDeforming, P().constructor.deformingNow);
+              pend = Math.max(pend, all().reduce((a: number, v: any) => a + v.pendingDents, 0));
+            }
+            (globalThis as any).__pile = { peakFrameMs: +peakSum.toFixed(2), peakDeforming, peakQueued: pend, hitCars: line.filter((o: any) => o.damage > 0.01).length, leftQueued: all().reduce((a: number, v: any) => a + v.pendingDents, 0) };
           } else if (name === 'fire') {
             fresh('bancroft', { x: 44, z: 30, yaw: -Math.PI / 2 });
             P().body.setLinvel({ x: 26.8, y: 0, z: 0 }, true); sim(1.5);
@@ -764,14 +794,15 @@ async function main() {
             glass: { ...c.glass }, headlampsBroken: c.headlamps, taillampsBroken: c.taillamps, detached: [...(c.detached ?? [])], roofCrush: +v.roofCrushed.toFixed(2),
             pull: +v.physics.mods.steerBias.toFixed(3), engine: +c.engine.toFixed(2), radiator: +c.radiator.toFixed(2),
             stepMsMedian: +med.toFixed(3), stepMsMax: +Math.max(...times).toFixed(2),
+            ...(name === 'pileup' ? { pileup: (globalThis as any).__pile } : {}),
           };
         }, name);
-        const scen = ['front15', 'front30', 'front45', 'tbone', 'rear', 'rollover', 'fire'];
+        const scen = ['front15', 'front30', 'front45', 'tbone', 'wheeloff', 'rear', 'rollover', 'pileup', 'fire'];
         const out: Record<string, unknown> = {};
         for (const sc of scen) {
           out[sc] = await run(sc);
           if (q === 'high') {
-            const rel: Record<string, [number, number, number]> = { front15: [-4.4, 1.7, -4.2], front30: [-4.4, 1.7, -4.2], front45: [-4.4, 1.7, -4.2], tbone: [-5, 2, 1.5], rear: [-4.2, 1.8, 4.2], rollover: [-5, 2.2, -3], fire: [-5, 2.2, -4.5] };
+            const rel: Record<string, [number, number, number]> = { wheeloff: [-4.5, 1.4, -3.8], pileup: [-6, 3.2, -9], front15: [-4.4, 1.7, -4.2], front30: [-4.4, 1.7, -4.2], front45: [-4.4, 1.7, -4.2], tbone: [-5, 2, 1.5], rear: [-4.2, 1.8, 4.2], rollover: [-5, 2.2, -3], fire: [-5, 2.2, -4.5] };
             if (sc === 'rollover') await page.evaluate(() => { const V = window.__VEH, t = V.player.body.translation(); V.setCamera(t.x - 5, 2.6, t.z + 4.5, t.x, 0.6, t.z, 46); }); // the car is upside down: a world-space camera
             else await camRel(page, rel[sc], 46, 0.3);
             imgs.push(await snap(page));
@@ -789,7 +820,7 @@ async function main() {
         });
         if (q === 'high') { await camRel(page, [-5, 2.2, -4.5], 46, 0.3); imgs.push(await snap(page)); labs.push('repair(): body, glass, parts, lamps, roof and engine restored'); }
         results[q] = out;
-        if (q === 'high') await sheet(page, imgs, 4, 480, 300, 'crash_bench.jpg', labs);
+        if (q === 'high') await sheet(page, imgs, 4, 440, 280, 'crash_bench.jpg', labs);
       }
       report.crash = results;
       console.log('crash', JSON.stringify(results));
