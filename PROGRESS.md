@@ -544,3 +544,7 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
 - **itemThumb shipped:** `host.itemThumb(id, angle)` renders the street's itemModel as a transparent 512 px webp, and `host.carThumb` is wired too.
   - Shot: docs/shots/item-thumbs-webgl2.jpg.
   - Critique: the revolvers' grip is a plain block (weaponMesh is shared with hands). The pretzel is a ring, not a knot. Headless WebGPU readback fails for every thumbnail renderer, including vehicles', so WebGPU is unverified until a real-GPU run.
+- **1974 street names shipped (narrative's table, applied in the pipeline):**
+  - 7 segments are now unnamed, and the 17 Lincoln Tunnel Expressway segments are now Lincoln Tunnel Approach. Geometry is identical.
+  - Shot: docs/shots/street-names-1974-10th-w27.jpg, the new corner sign.
+  - Critique: the warehouse at left is a blank dark box, and the street tree's crown hangs over the sign. Both go in the facade and tree passes.
