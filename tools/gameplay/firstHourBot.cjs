@@ -334,7 +334,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         const door = await ev((t) => { const g = window.__T74.gameplay?.g; const d = g?.nearestDoor?.(t[0], t[1], 40); return d ? [d.x, d.z] : null; }, o.target ?? [0, 0]);
         const r = await goTo(door ?? o.target, door ? 1.2 : 4, 300, o.id); notes = `${door ? 'to the door' : 'to the marker'} (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
         const used = await useContext(/door/); notes += `; used ${used}`;
-        await sleep(2500); ok = await ev(() => !!window.__T74.missions?.host?.player?.().interior);
+        ok = false; for (let i = 0; i < 8 && !ok; i++) { await sleep(1000); ok = !!(await ev(() => !!window.__T74.missions?.host?.player?.().interior)); } // the interior loads in
         if (!ok) notes += '; not inside';
         break;
       }
