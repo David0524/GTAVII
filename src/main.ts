@@ -28,6 +28,7 @@ import { castEntries } from './cinematics/content';
 import { loadTexture } from './render/Textures';
 import { materialLibrary } from './render/MaterialLibrary';
 import { createCombatantBodies } from './engine/CombatantBodies';
+import { createGunplayFx } from './engine/GunplayFx';
 import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
 import { createAudio } from './engine/AudioGlue';
 import { createInteriors, type Interiors } from './interiors';
@@ -198,6 +199,8 @@ async function main() {
   // Pedestrians: the characters crowd renderer, fed from sim.peds (created with the factory).
   let crowd: ReturnType<CharacterFactory['createCrowdRenderer']> | null = null;
   let combatants: ReturnType<typeof createCombatantBodies> | null = null;
+  let gunFx: ReturnType<typeof createGunplayFx> | null = null, lightsOnLevel = 0;
+  const vehEuler = new THREE.Euler();
   afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then((f) => {
     chars = f;
     f.registerCast(castEntries() as never); // narrative's cast sheets: supporting cast (Mayhew, Odessa...) built from their sheets, not random peds
@@ -353,6 +356,12 @@ async function main() {
   void afterTitle.then(() => createGameplay({ quality: quality.name, physics, player, lead: () => party.activeId, camera, sim, saves })
     .then((x) => {
       gp = x; loadReport.mark('gameplay');
+      // rounds into a physics car: its damage model resolves glass, tyres (a flat), radiator, engine, tank, lamps, holes
+      x.g.on('impact', ((e: { point: [number, number, number]; id?: string; shooter?: string }) => {
+        const m = /^veh:(.+?)(?::.*)?$/.exec(e.id ?? ''); if (!m) return;
+        const o = driving?.cars.find((c) => c.v.id === m[1]);
+        o?.v.applyHit({ type: 'bullet', point: { x: e.point[0], y: e.point[1], z: e.point[2] }, source: e.shooter ?? null } as never);
+      }) as never);
       for (const [lead, cents] of pendingPay.splice(0)) x.g.inv.addMoney(lead, cents, 'mission');
       // combat HUD (UI a154c3e8): hits and notices with who's who resolved; the player's actor id is 'player'
       const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
@@ -545,7 +554,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -828,7 +837,7 @@ async function main() {
     if (playing && mode === 'onfoot' && player.active) saves.tick(dt);
     if (frozen || elevFrozen) jumpLatch = false;
     if (playing) tickClock(dt); // the clock pauses in menus, the title and cutscenes
-    const light = atmosphere.update();
+    const light = atmosphere.update(); lightsOnLevel = light.lightsOn;
     atmosphere.updateEnvironment(renderer);
     facadeUniforms.night.value = nightOverride ?? light.night;
     facadeUniforms.minutes.value = worldClock.minutes;
@@ -968,6 +977,14 @@ async function main() {
       const P = player.pos, near: { id: string; x: number; y: number; z: number; yaw: number; vclass: string }[] = [];
       for (const v of sim.vehicles) if (Math.abs(v.x - P.x) < 45 && Math.abs(v.z - P.z) < 45) near.push({ id: `traffic:${v.id}`, x: v.x, y: v.y, z: v.z, yaw: v.yaw, vclass: v.vclass });
       for (const c of parkedList) if (Math.abs(c.x - P.x) < 70 && Math.abs(c.z - P.z) < 70 && !driving?.takenParked.has(c.id)) near.push({ id: `parked:${c.id}`, x: c.x, y: c.y, z: c.z, yaw: c.yaw, vclass: c.vclass });
+      // the physics cars (owned, stolen, parked by the player): `veh:<id>`, so bullets reach Vehicle.applyHit. Not the one
+      // being driven: the player's own rounds start inside it
+      for (const o of driving?.cars ?? []) {
+        if (o === driving?.car) continue;
+        const q = o.v.object.position; if (Math.abs(q.x - P.x) > 60 || Math.abs(q.z - P.z) > 60) continue;
+        vehEuler.setFromQuaternion(o.v.object.quaternion, 'YXZ');
+        near.push({ id: `veh:${o.v.id}`, x: q.x, y: q.y, z: q.z, yaw: vehEuler.y, vclass: (o.v as unknown as { asset?: { spec?: { cls?: string } } }).asset?.spec?.cls ?? 'sedan' });
+      }
       gp.syncCars(near);
     }
     if (parked && sim && simReady) {
@@ -981,6 +998,8 @@ async function main() {
     }
     if (!combatants && chars && gp) combatants = createCombatantBodies({ factory: chars as never, scene, gameplay: gp.g as never, playerPos: () => body.object.position, ground: (x, z) => heightAt(x, z) + SIDEWALK_H });
     combatants?.update(dt);
+    if (!gunFx && gp) gunFx = createGunplayFx({ scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: (x, z) => heightAt(x, z) + SIDEWALK_H, daylight: () => 1 - lightsOnLevel });
+    gunFx?.update(dt);
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
     if (crowd && sim && simReady) { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowd.setAgents(cutSet || hid?.size ? sim.peds.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : sim.peds); } crowd.update?.(dt, camera); } // the director's camera renders play and cutscenes
     checkSize(); // cheap: two clientWidth reads; catches every size change the events miss
