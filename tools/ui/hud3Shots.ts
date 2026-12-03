@@ -13,6 +13,8 @@ const SHOTS: Shot[] = [
   { ...S('pocketbook_people', 'screen=pockets', 2200), act: async (p) => { await p.evaluate("[...document.querySelectorAll('.t74-subtabs button')].find((b) => /pocketbook/i.test(b.textContent ?? ''))?.click()"); await p.waitForTimeout(600); } },
   { ...S('pocketbook_jobs', 'screen=pockets', 2200), act: async (p) => { await p.evaluate("[...document.querySelectorAll('.t74-subtabs button')].find((b) => /pocketbook/i.test(b.textContent ?? ''))?.click()"); await p.waitForTimeout(400); await p.evaluate("[...document.querySelectorAll('.pb-tab')][1]?.click()"); await p.waitForTimeout(400); } },
   { ...S('pocketbook_addresses', 'screen=pockets&discover=some', 2200), act: async (p) => { await p.evaluate("[...document.querySelectorAll('.t74-subtabs button')].find((b) => /pocketbook/i.test(b.textContent ?? ''))?.click()"); await p.waitForTimeout(400); await p.evaluate("[...document.querySelectorAll('.pb-tab')][2]?.click()"); await p.waitForTimeout(400); } },
+  { ...S('pocketbook_delphine', 'screen=pockets&lead=char.delphine_moore', 2200), act: async (p) => { await p.evaluate("[...document.querySelectorAll('.t74-subtabs button')].find((b) => /pocketbook/i.test(b.textContent ?? ''))?.click()"); await p.waitForTimeout(600); } },
+  { ...S('pocketbook_nick', 'screen=pockets&lead=char.nick_varelas', 2200), act: async (p) => { await p.evaluate("[...document.querySelectorAll('.t74-subtabs button')].find((b) => /pocketbook/i.test(b.textContent ?? ''))?.click()"); await p.waitForTimeout(600); } },
   S('title', 'screen=title'), S('loading', 'screen=title&load=0.64'),
 ];
 const only = process.env.ONLY?.split(',');

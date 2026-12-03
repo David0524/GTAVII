@@ -16,7 +16,7 @@ import book from '../data/pocketbook.json';
 
 type When = { missionOpen?: string; missionDone?: string; sideFound?: string; placeFound?: string; flag?: string };
 interface Person { id: string; book: string; name: string; where: string; note: string; phone?: string; when: When; update?: { when: When; note: string } }
-interface Job { id: string; books: string[]; mission: string; title: string; note: string; done?: string; side?: boolean; when: When; strike?: When }
+interface Job { id: string; books: string[]; mission: string; title: string; note: string; done?: string; side?: boolean; when: When; strike?: When; xz?: [number, number] }
 interface Address { id: string; book: string; place: string; name: string; at: string; waypoint: string; when: When; /** gameplay's own lines carry their spot */ xz?: [number, number] }
 interface Book { hands: Record<string, { book: string; hand: string; habit: string }>; empty: Record<string, string>; tabs: { id: string; label: string }[]; people: Person[]; jobs: Job[]; addresses: Address[] }
 const B = book as unknown as Book;
@@ -29,7 +29,7 @@ const writeSeen = (s: Set<string>) => { try { localStorage.setItem(SEEN_KEY, JSO
 export class Pocketbook implements Tab {
   id = 'pocketbook'; label = 'POCKETBOOK'; group = 'Pockets';
   el = document.createElement('div');
-  hint = 'Tap an address to set it as your waypoint';
+  get hint() { return this.host.input.promptStyle === 'touch' ? 'Tap an address or a job to set your waypoint' : 'Select an address or a job to set your waypoint'; }
   private page: Page = 'people';
   /** For the pencil tick: lines written since the book was last opened. */
   onUnread?: (n: number) => void;
@@ -59,7 +59,7 @@ export class Pocketbook implements Tab {
     const nb = this.host.notebook?.(this.host.player().lead);
     if (nb) return {
       people: nb.contacts.map((c): Person => c.previous ? { id: c.id, book: 'any', name: c.name, where: c.where ?? '', note: c.previous, phone: c.phone, when: {}, update: { when: {}, note: c.note } } : { id: c.id, book: 'any', name: c.name, where: c.where ?? '', note: c.note, phone: c.phone, when: {} }),
-      jobs: nb.jobs.map((j): Job => ({ id: `pb.j.${j.id}`, books: ['any'], mission: j.id, title: j.title, note: j.note ?? '', done: j.done ?? (j.status === 'failed' ? 'Gone wrong.' : undefined), side: j.side, when: {}, strike: j.status === 'open' ? undefined : {} })),
+      jobs: nb.jobs.map((j): Job => ({ id: `pb.j.${j.id}`, books: ['any'], mission: j.id, title: j.title, note: j.note ?? '', done: j.done ?? (j.status === 'failed' ? 'Gone wrong.' : undefined), side: j.side, when: {}, strike: j.status === 'open' ? undefined : {}, xz: j.at })),
       addresses: nb.addresses.map((a): Address => ({ id: a.id, book: 'any', place: a.place, name: a.name, at: a.note, waypoint: a.place, when: {}, xz: [a.x, a.z] })),
     };
     return {
@@ -114,18 +114,22 @@ export class Pocketbook implements Tab {
       const jobs = [...(l.jobs as Job[])].sort((a, b) => Number(!!(a.strike && this.met(a.strike))) - Number(!!(b.strike && this.met(b.strike))));
       for (const j of jobs) {
         const x = !!(j.strike && this.met(j.strike));
-        row(`<span class="pb-name${x ? ' struck' : ''}">${esc(j.title)}${j.side ? '<em class="pb-side">on the side</em>' : ''}</span><span class="pb-note${x ? ' struck' : ''}">${esc(j.note)}</span>${x && j.done ? `<span class="pb-note pb-done">${esc(j.done)}</span>` : ''}`, x ? 'done' : '');
+        // an open job with a place (gameplay's own spot, or the mission's marker on the map) can set the waypoint too
+        const mk = !x ? (j.xz ? { x: j.xz[0], z: j.xz[1] } : this.host.missionMarkers?.().find((m) => m.id === j.mission) ?? null) : null;
+        row(`<span class="pb-name${x ? ' struck' : ''}">${esc(j.title)}${j.side ? '<em class="pb-side">on the side</em>' : ''}</span><span class="pb-note${x ? ' struck' : ''}">${esc(j.note)}</span>${x && j.done ? `<span class="pb-note pb-done">${esc(j.done)}</span>` : ''}${mk ? '<span class="pb-go">Set waypoint</span>' : ''}`, `${x ? 'done' : ''}${mk ? ' addr' : ''}`, mk ? () => this.waypoint(mk, pageEl, j.title, items) : undefined);
       }
     }
     if (this.page === 'addresses') for (const a of l.addresses as Address[]) {
       const k = this.model.discovery.known().find((q) => q.id === a.waypoint), p = k ?? (a.xz ? { x: a.xz[0], z: a.xz[1] } : null);
-      row(`<span class="pb-name">${esc(a.name)}</span><span class="pb-where">${esc(a.at)}</span>${p ? '<span class="pb-go">Set waypoint</span>' : ''}`, 'addr', p ? () => {
-        const me = this.host.player();
-        this.model.setWaypoint({ x: p.x, z: p.z }, { x: me.x, z: me.z, inVehicle: !!me.inVehicle });
-        this.host.act({ kind: 'waypoint', at: { x: p.x, z: p.z } });
-        pageEl.querySelectorAll('.pb-line.addr').forEach((e) => e.classList.remove('set')); (items.find((it) => it.el.textContent?.startsWith(a.name))?.el as HTMLElement | undefined)?.classList.add('set');
-      } : undefined);
+      row(`<span class="pb-name">${esc(a.name)}</span><span class="pb-where">${esc(a.at)}</span>${p ? '<span class="pb-go">Set waypoint</span>' : ''}`, 'addr', p ? () => this.waypoint(p, pageEl, a.name, items) : undefined);
     }
     setNav(items, keep);
+  }
+  private waypoint(p: { x: number; z: number }, pageEl: Element, name: string, items: NavItem[]) {
+    const me = this.host.player();
+    this.model.setWaypoint({ x: p.x, z: p.z }, { x: me.x, z: me.z, inVehicle: !!me.inVehicle });
+    this.host.act({ kind: 'waypoint', at: { x: p.x, z: p.z } });
+    pageEl.querySelectorAll('.pb-line.addr').forEach((e) => e.classList.remove('set'));
+    (items.find((it) => it.el.textContent?.trimStart().startsWith(name))?.el as HTMLElement | undefined)?.classList.add('set');
   }
 }
