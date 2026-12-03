@@ -61,19 +61,32 @@ for (const f of castFiles) for (const c of castLists(f)) {
   const pron = they > 0 ? 'they' : he > she * 2 && he >= 2 ? 'he' : she > he * 2 && she >= 2 ? 'she' : null;
   cast.set(c.id, { age: c.age, pron });
 }
-// NPC archetypes (content/npc_archetypes/*.json, speakers npc.<name>): age from the description ("(71)", "(adult, 50s)"),
-// pronouns only when the description's own are unambiguous (one or more of one kind, none of the other).
+// NPC archetypes (content/npc_archetypes/*.json, speakers npc.<name>): age from the description ("(71)", "(adult, 50s)");
+// pronouns from the archetype's explicit `pronouns` field (narrative a75e35a6: he / she / mixed = a crowd, neutral spread),
+// else only when the description's own are unambiguous (one or more of one kind, none of the other).
+const mixed = new Set<string>();
 if (existsSync(join(CONTENT, 'npc_archetypes'))) for (const f of readdirSync(join(CONTENT, 'npc_archetypes')).filter((x) => x.endsWith('.json'))) {
   const a = JSON.parse(readFileSync(join(CONTENT, 'npc_archetypes', f), 'utf8')); if (!a.id || cast.has(a.id)) continue;
   const text = [a.wardrobe, a.note, a.description].filter((v) => typeof v === 'string').join(' ');
   const m = text.match(/\((\d{2})\)/) ?? text.match(/\b(\d)0s\b/); const age = m ? (m[1].length === 2 ? +m[1] : +m[1] * 10 + 5) : undefined;
   const t = text.toLowerCase(), he = (t.match(/\b(he|him|his|himself)\b/g) ?? []).length, she = (t.match(/\b(she|her|hers|herself)\b/g) ?? []).length;
-  cast.set(a.id, { age, pron: he > 0 && she === 0 ? 'he' : she > 0 && he === 0 ? 'she' : null });
+  if (a.pronouns === 'mixed') mixed.add(a.id);
+  const explicit = a.pronouns === 'he' || a.pronouns === 'she' ? a.pronouns : a.pronouns === 'mixed' ? null : undefined;
+  cast.set(a.id, { age, pron: explicit !== undefined ? explicit : he > 0 && she === 0 ? 'he' : she > 0 && he === 0 ? 'she' : null });
 }
 const overrides: Record<string, Partial<VoiceCast>> = existsSync('tools/audio/casting.json') ? JSON.parse(readFileSync('tools/audio/casting.json', 'utf8')).speakers ?? {} : {};
 // Aliases (casting.json): one person under two speaker ids (a shop keeper who is also a side-quest character) speaks
 // with one voice.
 const aliases: Record<string, string> = existsSync('tools/audio/casting.json') ? JSON.parse(readFileSync('tools/audio/casting.json', 'utf8')).aliases ?? {} : {};
+/**
+ * A 'mixed' archetype is a crowd (narrative's pronouns field): each line gets one of six voices, three men and three
+ * women, picked by the line's text, so a pool's lines come from different people rather than one actor.
+ */
+const castOfLine = (speaker: string, text: string): VoiceCast => {
+  const s = aliases[speaker] ?? speaker; if (!mixed.has(s) || overrides[s]) return castOf(speaker);
+  let x = 2166136261; for (let i = 0; i < text.length; i++) x = Math.imul(x ^ text.charCodeAt(i), 16777619) >>> 0; const k = x % 6;
+  return castVoice(`${s}~${k}`, { age: cast.get(s)?.age, pron: k % 2 ? 'she' : 'he' });
+};
 const castOf = (speaker: string): VoiceCast => { const s = aliases[speaker] ?? speaker; return { ...castVoice(s, cast.get(s)), ...overrides[s] }; };
 
 // ------------------------------------------------------------------ lines
@@ -211,7 +224,7 @@ async function render(j: Job) {
   try { await renderOne(j); } catch (e) { failed++; if (!SOFT) throw e; console.warn(`[audio:voices] ${j.key} (${j.speaker}) failed: ${String(e).slice(0, 200)}`); }
 }
 async function renderOne(j: Job) {
-  const webm = join(CACHE, `${j.key}.webm`), m4a = join(CACHE, `${j.key}.m4a`); const c = castOf(j.speaker);
+  const webm = join(CACHE, `${j.key}.webm`), m4a = join(CACHE, `${j.key}.m4a`); const c = castOfLine(j.speaker, j.text);
   const runs = langRuns(j.text), mixed = runs.some((r) => r.lang === 'es');
   const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}${mixed ? ' +es runs' : ''}`;
   if (old.files[j.key]?.voice === voiceStr && existsSync(webm) && existsSync(m4a)) { files[j.key] = old.files[j.key]; skipped++; return; }
@@ -248,13 +261,14 @@ for (const k of Object.keys(files)) for (const ext of ['webm', 'm4a']) { const s
 for (const dir of [OUT, CACHE]) for (const f of readdirSync(dir)) { const key = f.replace(/\.(webm|m4a)$/, ''); if (f !== 'manifest.json' && f !== 'index.json' && !files[key]) rmSync(join(dir, f)); }
 writeFileSync(cacheIndex, JSON.stringify({ files }));
 const castTable: Record<string, VoiceCast & { from: string }> = {};
-for (const j of jobs.values()) if (!castTable[j.speaker]) castTable[j.speaker] = { ...castOf(j.speaker), from: overrides[j.speaker] ? 'override' : cast.get(j.speaker)?.pron ? `cast pronouns (${cast.get(j.speaker)!.pron}), age ${cast.get(j.speaker)!.age ?? '?'}` : 'neutral spread (no cast entry)' };
+for (const j of jobs.values()) if (!castTable[j.speaker]) castTable[j.speaker] = { ...castOf(j.speaker), from: overrides[j.speaker] ? 'override' : mixed.has(aliases[j.speaker] ?? j.speaker) ? 'mixed crowd (pronouns field): six voices, one per line by text' : cast.get(j.speaker)?.pron ? `cast pronouns (${cast.get(j.speaker)!.pron}), age ${cast.get(j.speaker)!.age ?? '?'}` : 'neutral spread (no cast entry)' };
 const totals = Object.values(files).reduce((s, f) => ({ dur: s.dur + f.dur, opus: s.opus + f.bytesOpus, aac: s.aac + f.bytesAac }), { dur: 0, opus: 0, aac: 0 });
 writeFileSync(manifestPath, JSON.stringify({ engine: 'eSpeak NG (Emscripten/WASM build @echogarden/espeak-ng-emscripten 0.3.5, formant synthesis), rendered at build time by tools/audio/voices.ts', targetLufs: TARGET_LUFS, totals, cast: castTable, files }, null, 1) + '\n');
 console.log(`${jobs.size} lines (${done} rendered, ${skipped} from cache, ${failed} failed): ${(totals.dur / 60).toFixed(1)} min, opus ${(totals.opus / 1048576).toFixed(1)} MB, aac ${(totals.aac / 1048576).toFixed(1)} MB`);
 
-// Per-file provenance table (docs/AUDIO_SOURCES_VOICES.md), regenerated with the renders.
-{
+// Per-file provenance table (docs/AUDIO_SOURCES_VOICES.md), regenerated with the renders: only by the audio stream's own
+// run (npm run audio:voices), never by the deploy build (--soft), so builds on other branches leave the tree clean.
+if (!SOFT) {
   const rows = ['# Voice files: provenance, one row per line', '',
     `Every file in \`public/audio/voice/\` is rendered by \`tools/audio/voices.ts\` from the narrative team's text (\`content/\` on \`claude/sharp-maxwell-jnb6hr\`) with **eSpeak NG 1.51** (formant synthesis, no recorded voice; the program is GPL-3 but its audio output carries no licence obligation). Licence of the files: the project's own. Edits: silence trim, 90 Hz high-pass, loudness normalised to −20 LUFS, encoded with ffmpeg (Opus 16 kb/s VBR \`.webm\`; AAC-LC 20 kb/s at 16 kHz \`.m4a\`). Last render: ${new Date().toISOString().slice(0, 10)}. Generated; do not edit by hand.`, '',
     `Totals: ${Object.keys(files).length} lines, ${(totals.dur / 60).toFixed(1)} min, Opus ${(totals.opus / 1048576).toFixed(1)} MB, AAC ${(totals.aac / 1048576).toFixed(1)} MB.`, '',

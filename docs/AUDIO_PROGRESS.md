@@ -263,6 +263,41 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Hero interior room tones (oversight, 2026-12-03)
+New recipes for the IDs in interiors' content/interiors.json and INTERIORS_PROGRESS.md. All are synthesis plus two new
+self-made bakes, `monitor.beep` and `radiator.knock`, with the recorded room air under each (see the realism layer).
+
+| Room | Id | What you hear |
+|---|---|---|
+| Bank | `interior.bank_branch` | Marble footsteps, low customer talk, tellers' stamps, the wall clock, an adding machine (teleprinter) |
+| Velvet Moon lobby | `interior.velvet_moon_lobby` | Popcorn machine, the box office, the feature muffled through the doors |
+| Velvet Moon house | `interior.velvet_moon_auditorium` | The soundtrack, the projector's sprocket whir and motor, an audience murmuring and shifting, wrappers |
+| Pennington ER | `interior.pennington_er` | Fluorescent ballast buzz (120 Hz), patient-monitor beeps, the PA chime, gurney wheels, phones, staff and patients |
+| Corwin lobby | `interior.corwin_lobby` | Steam hiss and riser knocks in winter, a box fan in summer, the cage elevator, the desk bell |
+| Corwin 11th floor | `interior.corwin_floor11` | A neighbour's TV through the wall, plumbing, knocks in winter |
+| Teddy's 9F | `interior.corwin_9f` | Fridge, clock, TV next door, radiator or window fan by season |
+| Corwin boiler room | `interior.corwin_basement` | Burner roar in winter, idling on hot water in summer, pipes knocking |
+| Midtown Central desk | `interior.station_house_desk` | Fluorescents, typewriters, phones, the teletype, counter talk, cell doors |
+
+- **Seasons:** layers and events can be marked `heat` (New York's heating season, October to May) or `summer`.
+  Radiators no longer knock in June. rooms-check fails if any radiator plays on 21 June.
+- **Room air follows the room:** the recorded air sits 12 dB under each room's own tone, measured while it plays (an
+  analyser on the recipe output, read 4 times a second). At a fixed level it sat only ~4 dB under the quiet rooms and made
+  them alike: with recordings off every pair passed, with them on three didn't.
+- **`npx tsx tools/audio/rooms-check.ts` passes,** 9 rooms × 2 seasons:
+  - Levels −43.7 to −31.5 LUFS (home theatre), true peak ≤ −19 dBTP, no NaN.
+  - Signatures fire: 24 monitor beeps in 20 s in the ER, knocks at the Corwin in January.
+  - Every pair ≥ 2 dB apart in octave profile and level. The margin is thin: the closest are the Velvet Moon lobby vs the
+    Corwin lobby (2.1 dB, January) and the bank vs the Corwin lobby (2.0, June).
+  - Listening file: `shots/audio/hero_rooms.ogg`.
+- **Needs from the engine:** `setInterior(kind, { id })` with the hero id (ENGINE_REQUESTS 16). Without the id each room
+  plays its kind's generic recipe.
+- **vs GTA V / VI / RDR2:** RDR2's interiors (Valentine's saloon, the bank, the doctor's) are recorded room beds with
+  per-prop spot sounds. GTA V's are mostly a room tone plus music. Ours are closer to RDR2's model: a bed with periodic
+  signature events, a season, and the room's acoustics. But the beds are synthesized textures, and up close the walla and
+  fan textures read as synthetic next to recorded rooms. Next: recorded beds per room type (a hospital corridor, a lobby
+  with a radiator), CC0 where they exist.
+
 ## Realism layer: CC0 field recordings blended with the synthesis (oversight milestone, 2026-12-03)
 Ten families from ten Freesound recordings, all CC0 1.0. Each licence was read on the sound's own page and re-checked
 online by `licence-check --online`; every file has a row in docs/licenses/ASSETS.md. Built by

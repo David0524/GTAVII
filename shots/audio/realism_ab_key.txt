@@ -2,8 +2,8 @@ Blind A/B (each pair: a low beep, X, a high beep, Y). Key:
 1. herald_rush: X = synthesis only, Y = with recordings
 2. side_3am: X = with recordings, Y = synthesis only
 3. bryant_noon (dawn): X = with recordings, Y = synthesis only
-4. eighth_rain (umbrella): X = with recordings, Y = synthesis only
-5. side_3am (inside): X = with recordings, Y = synthesis only
+4. eighth_rain (umbrella): X = synthesis only, Y = with recordings
+5. side_3am (inside): X = synthesis only, Y = with recordings
 6. bryant_edge: X = with recordings, Y = synthesis only
-7. garment_dawn: X = with recordings, Y = synthesis only
+7. garment_dawn: X = synthesis only, Y = with recordings
 8. deuce_night: X = with recordings, Y = synthesis only
