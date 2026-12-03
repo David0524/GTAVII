@@ -57,6 +57,8 @@ export interface Shot {
   screen?: boolean;
   /** The scene interior's projector for this shot (a cinema): false is the beam off and a dark screen; unset keeps it as is. */
   projector?: boolean;
+  /** The cinema's house lights for the shot (interiors setHouseLights): true is up, between shows; unset keeps them. */
+  houseLights?: boolean;
   lighting?: string | Record<string, unknown>;
   film?: ShotFilm | string[];
   transition?: 'cut' | 'dissolve' | 'blend';
@@ -183,6 +185,7 @@ export interface ShotLayout {
   cross?: boolean;
   /** A cinema's projector for the shot (Shot.projector). */
   projector?: boolean;
+  houseLights?: boolean;
   durationSec?: number;
   camera?: Shot['camera']; actors?: Shot['actors']; cards?: Shot['cards']; cues?: Shot['cues'];
   audio?: { t: number; cue: string }[]; film?: ShotFilm; transition?: Shot['transition'];
@@ -196,7 +199,7 @@ export interface CutsceneLayout {
   shots: Record<string, ShotLayout>;
   [k: string]: unknown;
 }
-const LAYOUT_KEYS = ['camera', 'actors', 'cards', 'cues', 'transition', 'waitFor', 'choices', 'cross', 'projector'] as const;
+const LAYOUT_KEYS = ['camera', 'actors', 'cards', 'cues', 'transition', 'waitFor', 'choices', 'cross', 'projector', 'houseLights'] as const;
 
 /** Script + layout -> playable cutscene. Returns the merged scene and any orphaned layout shot ids. */
 export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | undefined): { scene: Cutscene; orphans: string[] } {

@@ -226,6 +226,7 @@ export class CinematicPlayer {
   private voiced = '';
   private propShot = '';
   private projector: boolean | undefined;
+  private house: boolean | undefined;
   /** The 1949 picture: grayscale and a harder curve on the biggest canvas on the page (the game's). */
   private setMono(on: boolean) {
     this.mono = on;
@@ -309,6 +310,7 @@ export class CinematicPlayer {
     const film: ShotFilm = { ...(shot.screen ? { grain: 1.3, weave: 1, vignette: 1.5 } : {}), ...(shot.film && !Array.isArray(shot.film) ? shot.film : {}) };
     if (this.fx.classList.contains('film49') !== !!shot.screen) this.fx.classList.toggle('film49', !!shot.screen);
     if (shot.projector !== undefined && this.scene?.interior && this.projector !== shot.projector) { this.projector = shot.projector; this.host.interiorScreen?.(this.scene.interior)?.setPlaying(shot.projector); }
+    if (shot.houseLights !== undefined && this.scene?.interior && this.house !== shot.houseLights) { this.house = shot.houseLights; this.host.interiorScreen?.(this.scene.interior)?.setHouseLights?.(shot.houseLights); }
     // black and white on the game canvas itself (the overlay's backdrop-filter isn't composited over WebGPU everywhere)
     if (this.fx.classList.contains('film49') !== this.mono) this.setMono(!!shot.screen);
     if (this.setProps && this.propShot !== shot.id) { this.propShot = shot.id; showPropsFor(this.setProps, shot.id); }
@@ -413,6 +415,8 @@ export class CinematicPlayer {
     this.setMono(false);
     if (this.projector === false && this.scene?.interior) this.host.interiorScreen?.(this.scene.interior)?.setPlaying(true);
     this.projector = undefined;
+    if (this.house && this.scene?.interior) this.host.interiorScreen?.(this.scene.interior)?.setHouseLights?.(false);
+    this.house = undefined;
     if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
     this.host.cutsceneSet?.(null);
     this.host.post?.reset?.();

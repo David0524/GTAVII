@@ -2050,38 +2050,39 @@
    }
   },
   "s9": {
+   "houseLights": true,
    "camera": {
     "keys": [
      {
       "t": 0,
       "pos": [
-       -731,
-       4.05,
-       -1582.85
+       -731.22,
+       4.18,
+       -1582
       ],
       "look": [
-       -731,
-       3.85,
+       -731.22,
+       3.88,
        -1580.47
       ],
-      "lensMm": 35,
-      "focusM": 2.39,
+      "lensMm": 40,
+      "focusM": 1.56,
       "fStop": 2.8
      },
      {
       "t": 10,
       "pos": [
-       -731,
-       4.05,
-       -1583
+       -731.22,
+       4.18,
+       -1582.08
       ],
       "look": [
-       -731,
-       3.85,
+       -731.22,
+       3.88,
        -1580.47
       ],
-      "lensMm": 35,
-      "focusM": 2.39,
+      "lensMm": 40,
+      "focusM": 1.56,
       "fStop": 2.8,
       "ease": "linear"
      }
@@ -2259,6 +2260,7 @@
    }
   },
   "s9b": {
+   "houseLights": true,
    "camera": {
     "keys": [
      {
@@ -2450,6 +2452,7 @@
   },
   "s10": {
    "projector": false,
+   "houseLights": false,
    "camera": {
     "toGameplay": true,
     "keys": [

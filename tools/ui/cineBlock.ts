@@ -588,12 +588,12 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s8: { screen: true, film: { ...film, grade: 'night', exposureEV: -0.5 }, camera: { keys: [{ t: 0, pos: [-727.5, r2(y42 + 1.7), -1556.0], look: [-742.0, r2(y42 + 1.4), -1556.4], lensMm: 28, focusM: 14, fStop: 4 }, { t: 6, pos: [-727.0, r2(y42 + 9.5), -1555.0], look: [-742.0, r2(y42 + 0.6), -1556.4], lensMm: 28, focusM: 17, fStop: 4, ease: 'inOut' }] },
           actors: { ...house, mulvaney: { keys: [{ t: 0, x: -742.0, z: -1556.4, heading: r2(facing([-742, -1556.4], [-800, -1556.4])) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }] } } },
         // house lights up: the two of them and the empty aisle seat, from the row in front
-        s9: { camera: { keys: fixCam([-731.0, 4.05, -1582.85], [-731.0, 3.85, -1580.47], 35, 10, [0, 0, -0.15]) },
+        s9: { houseLights: true, camera: { keys: fixCam([-731.22, 4.18, -1582.0], [-731.22, 3.88, -1580.47], 40, 10, [0, 0, -0.08]) },
           actors: { ...house, cho: seated(cho, { look: [{ t: 0, at: screen, blend: 0 }, { t: 6.5, at: { actor: 'lead' }, blend: 0.6 }] }), lou: louPort } },
-        s9b: { camera: { keys: fixCam([-731.57, 4.1, -1582.6], [-731.57, 3.95, -1580.0], 40, 9) },
+        s9b: { houseLights: true, camera: { keys: fixCam([-731.57, 4.1, -1582.6], [-731.57, 3.95, -1580.0], 40, 9) },
           actors: { ...house, cho: offstage(-726.3, -1574.0), lou: { ...seated(behind), look: [{ t: 0, at: screen, blend: 0 }] } } },
         // the empty house from upstage, past the ghost light: one seat on the aisle, empty
-        s10: { projector: false, camera: { toGameplay: true, keys: [...fixCam([-731.2, 5.2, -1593.3], [aisleSeat[0], 3.5, aisleSeat[1]], 24, 3.2), { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
+        s10: { projector: false, houseLights: false, camera: { toGameplay: true, keys: [...fixCam([-731.2, 5.2, -1593.3], [aisleSeat[0], 3.5, aisleSeat[1]], 24, 3.2), { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { cho: offstage(-726.3, -1574.0), lead: offstage(-726.6, -1574.4), lou: louAway, harold: offstage(-726.6, -1574.0), mulvaney: offstage(-726.9, -1574.0) } },
     };
     // actor keys run in absolute time across cuts: hold every actor on its last mark to the end of the shot, or it slides
