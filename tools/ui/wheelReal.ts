@@ -23,8 +23,11 @@ await withServer(async (base) => {
     await page.waitForFunction(() => (window as any).__T74?.gameplay?.g && (window as any).__T74.ui?.state === 'play', null, { timeout: 600_000, polling: 2000 });
     const r = await page.evaluate(`(async () => {
       const T = window.__T74, g = T.gameplay.g, H = T.ui.cinema.host, lead = H.player().lead;
-      const tried = [];
-      for (const id of ['weapon.snub', 'item.snub', 'weapon.pump', 'item.pump', 'weapon.knife', 'item.knife', 'weapon.pistol', 'item.pistol', 'item.revolver_service']) { try { g.giveItem(lead, id, 1); tried.push(id); } catch (e) { tried.push(id + '!'); } }
+      // the build's own catalogue (gameplay feddd9a9): give by item id; four of different classes
+      const cat = g.weaponCatalog ? g.weaponCatalog() : [];
+      const pick = []; for (const cls of ['handgun', 'shotgun', 'rifle', 'melee']) { const w = cat.find((c) => c.class === cls && !pick.includes(c)); if (w) pick.push(w); }
+      for (const w of pick) g.giveItem(lead, w.item, 1);
+      const tried = pick.map((w) => w.item);
       const guns = H.inventory().items.filter((i) => i.kind === 'weapon').map((i) => i.id);
       const th = H.itemThumb ? await H.itemThumb('weapon.snub').then((b) => 'blob ' + b.size + ' ' + b.type, (e) => 'rejected ' + e) : 'no itemThumb';
       T.ui.show('weapons');

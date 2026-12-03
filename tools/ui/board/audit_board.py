@@ -118,3 +118,39 @@ for k, (hd, txt) in enumerate([
     ('vs GTA / RDR2 on phones', 'GTA\'s and RDR2\'s phone and remote-play layouts: few buttons, glyphs, the action you can take now as the big contextual one, controls that fade when unused. Ours keeps that grammar with our own glyphs and type and our contextual verbs; the movement stick still appears where the thumb lands.')]):
     x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_07.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 8: HUD pass 3, items 1-4: the pause tabs, the saves, the lead switcher, the standalone screens at 1080p (before | after)
+P8 = [('pause_map_phone', 'The pause tabs, iPhone'), ('saves_hd', 'Saves, 1080p'), ('leads_hd', 'The lead switcher, 1080p'), ('clothes_hd', 'The tailor, 1080p')]
+page = Image.new('RGB', (W, 100 + len(P8) * (h + 56) + 330), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'Full screens (HUD pass 3, items 1-4)', font=f_h, fill=(240, 240, 240))
+d.text((W - pad - 520, 40), 'before (left) / after (right)', font=f_s, fill=(160, 160, 160))
+for r, (name, label) in enumerate(P8):
+    for k, sub in enumerate(('before', 'after')):
+        nm = 'saves_open_hd' if (name == 'saves_hd' and sub == 'after') else name
+        im = Image.open(os.path.join(root, 'shots/hud3', sub, f'{nm}.png')).convert('RGB'); im = im.resize((col, int(im.height * col / im.width)))
+        x = pad + k * (col + pad); y = 100 + r * (h + 56); page.paste(im.crop((0, 0, col, min(h, im.height))), (x, y))
+        d.text((x, y + min(h, im.height) + 10), f"{'BEFORE' if k == 0 else 'AFTER'} · {label}", font=f_l, fill=(240, 194, 58) if k else (200, 90, 80))
+y0 = 100 + len(P8) * (h + 56) + 10
+for k, (hd, txt) in enumerate([
+    ('Before', 'Pause tabs as tiny grey icon-and-word tabs (on a phone, icons only, a few px apart). Each save slot a row of four 8 px buttons (Save, Load, Export, Import). The lead switcher in Design A: amber and red rules, tracked caps, an amber button. The tailor, the super\'s estimate and the switcher drawn at phone size on a 1080p screen.'),
+    ('After', 'Tabs as words in sentence case, the current one white with a white rule; on a phone a strip of thumb-sized tabs under the title and a sideways swipe on the page turns tabs (not on the map, which pans). One big row per save slot (where, when, how long played); its actions open under it as full-size buttons. The switcher as three tall cards, white the accent, each lead\'s caption colour as a thin rule; portraits when characters can render them. The standalone screens take the menus\' viewport zoom.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA VI and V: named pause tabs across the top, bumpers or a swipe between them; a save list of big rows that open a confirm; a character switch that shows who and where each one is. Ours keeps that grammar in our type and 1974 tone: no icons in the tab bar, no colour but white for state, the lead\'s own colour only as a rule.')]):
+    x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_08.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 9: the Pocketbook (narrative 2eac1cd6): our phone, RDR2's journal in 1974
+P9 = [('pb/pocketbook_people_hd', 'People, 1080p'), ('pb/pocketbook_jobs_hd', 'Jobs, 1080p'), ('pb/pocketbook_addresses_phone', 'Addresses, iPhone'), ('pb/pocketbook_jobs_phone', 'Jobs, iPhone')]
+page = Image.new('RGB', (W, 100 + 2 * (h + 60) + 330), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'The Pocketbook (HUD pass 3)', font=f_h, fill=(240, 240, 240))
+d.text((W - pad - 640, 40), 'GTA VI\'s phone, as a 1974 lead would carry it', font=f_s, fill=(160, 160, 160))
+for k, (p, label) in enumerate(P9):
+    im = Image.open(os.path.join(root, 'shots/hud3', p + '.png')).convert('RGB'); im = im.resize((col, int(im.height * col / im.width)))
+    x = pad + (k % 2) * (col + pad); y = 100 + (k // 2) * (h + 60)
+    page.paste(im.crop((0, 0, col, min(h, im.height))), (x, y)); d.text((x, y + min(h, im.height) + 12), label, font=f_l, fill=(240, 194, 58))
+y0 = 100 + 2 * (h + 60) + 10
+for k, (hd, txt) in enumerate([
+    ('What it is', 'A sub-tab of Pockets: the current lead\'s own book. People (who you\'ve met, where to find them, one note in the lead\'s voice, a KLondike number), Jobs (story and side work; struck through with the result when it\'s done), Addresses (tap one to set the waypoint). Narrative writes every line (75 people, 113 jobs, 40 addresses); a line shows only once its trigger has happened.'),
+    ('The hands', 'One book per lead, no webfonts: Teddy\'s black spiral memo book in block capitals, ballpoint, blue rules; Delphine\'s green steno pad in a looped blue hand with the red centre line; Nick\'s burgundy diary in slanted fountain-pen brown on cream with a gilt edge. Silent: the only signal is a small tick on the Pockets tab while a line is unread (user rule).'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA VI and V put contacts, jobs and the map on a phone; RDR2 has Arthur\'s journal. A 1974 lead has neither a phone nor a sketchbook: a pocket notebook carries the same jobs (who, what work, where) in the lead\'s own hand, and its addresses drive the same waypoint.')]):
+    x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_09.jpg'); page.save(out, quality=82); print(out)

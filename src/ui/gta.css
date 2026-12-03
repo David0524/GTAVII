@@ -204,13 +204,15 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(220px, 2
 :is(.u-hub, .t74-screen, .u-screen, .u-shop, .u-carlot, .u-clothes, .u-garage, .u-home, .u-choices, .u-sleep, .u-wait, .u-weapons, .u-leads, .bk-a, .mc-a, .st-a, .sv-a, .cr-a) {
   --taxi: #f2f2f2; --focus-surf: rgba(255,255,255,.12);
 }
-:is(.u-hub, .t74-screen, .u-screen, .u-shop, .u-carlot, .u-clothes, .u-garage, .u-home, .u-choices, .u-sleep, .u-wait, .u-weapons, .u-leads, .bk-a, .mc-a, .st-a, .sv-a, .cr-a) :not(.t74-key):not(.np-a *):not(.sm-paper *):not(.t74-wordmark *) {
+:is(.u-hub, .t74-screen, .u-screen, .u-shop, .u-carlot, .u-clothes, .u-garage, .u-home, .u-choices, .u-sleep, .u-wait, .u-weapons, .u-leads, .bk-a, .mc-a, .st-a, .sv-a, .cr-a) :not(.t74-key):not(.np-a *):not(.sm-paper *):not(.t74-wordmark *):not(.pb *) {
   letter-spacing: 0 !important; text-transform: none !important;
 }
 /* a buy / primary button: white with a black label */
 :is(.u-shop, .u-carlot, .u-clothes, .u-garage, .u-wait, .u-sleep, .u-home, .u-hub) :is(.primary, .a-btn.primary, button.primary) { background: #f2f2f2 !important; color: #111 !important; box-shadow: none !important; }
-@media (min-height: 1000px) { body:not(.touch) :is(.u-hub, .t74-screen, .u-screen) { zoom: 1.2; } }
-@media (min-height: 1300px) { body:not(.touch) :is(.u-hub, .t74-screen, .u-screen) { zoom: 1.55; } }
+/* HUD pass 3: the standalone screens (tailor, home, lead switcher, car lot, garage, custody, sleep, wait) scale with the hub;
+   at 1080p they rendered at phone size */
+@media (min-height: 1000px) { body:not(.touch) :is(.u-hub, .t74-screen, .u-screen, .u-clothes, .u-home, .u-leads, .u-carlot, .u-garage, .u-custody, .u-sleep, .u-wait) { zoom: 1.2; } }
+@media (min-height: 1300px) { body:not(.touch) :is(.u-hub, .t74-screen, .u-screen, .u-clothes, .u-home, .u-leads, .u-carlot, .u-garage, .u-custody, .u-sleep, .u-wait) { zoom: 1.55; } }
 /* the report going cold: a ring that empties while they search (gameplay coolingS) */
 .u-hud .u-stars .cool { width: max(18px, 2.3vh); height: max(18px, 2.3vh); order: -2; transform: rotate(-90deg); }
 .u-hud .u-stars .cool circle { fill: none; stroke: rgba(255,255,255,.85); stroke-width: 2.4; filter: drop-shadow(0 0 1px #000); }
@@ -353,3 +355,97 @@ body.u-modal .tc .tc-btn.off { opacity: 0 !important; }   /* a.css ghosted every
 /* idle: back off to a whisper; any touch brings them back at once */
 .tc.idle .tc-btn:not(.off):not(.on) { opacity: .32 !important; transition: opacity .6s ease-out; }
 .tc.idle .tc-btn.tc-id-ctx:not(.off) { opacity: .7 !important; }
+
+/* ---------------------------------------------------------------- HUD pass 3 (1): the pause tabs as GTA VI's: words in sentence
+   case at a size you can read, the current one white with a white rule, the rest dimmed; on a phone a scrolling strip under
+   the title, every tab a thumb target (swipe on the page also turns tabs). */
+.hub-tabs button { font: 600 max(15px, 1.9vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.55) !important; padding: 10px 14px 12px !important; }
+.hub-tabs button.active { color: #fff !important; }
+.hub-tabs button::after { background: #fff !important; height: 2px !important; }
+.hub-tabs button .ic { display: none !important; }
+.hub-tabs .hint { font-size: max(12px, 1.5vh) !important; }
+@media (max-height: 480px) {
+  .u-hub .t74-tabs { grid-template-columns: 1fr auto !important; grid-template-areas: "title right" "tabs tabs" !important; row-gap: 2px !important; }
+  .hub-tabs { margin: 0 -8px !important; }
+  .hub-tabs button { font-size: 14px !important; min-height: 40px; padding: 8px 12px 10px !important; letter-spacing: 0 !important; }
+  .hub-tabs button span { display: inline !important; }
+}
+
+/* ---------------------------------------------------------------- HUD pass 3 (2): saves as GTA's list: one big row per slot (where,
+   when, how long played), its actions open under it as full-size buttons; nothing tiny on a row */
+.sv-row { display: block !important; padding: 0 !important; }
+.sv-row .sv-hit { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: max(64px, 7vh) 1fr auto; align-items: center; gap: 12px;
+  min-height: max(52px, 6.2vh); padding: 6px 14px; border-top: 1px solid rgba(255,255,255,.1); }
+.sv-row .sv-hit.is-focus, .sv-row.open .sv-hit { background: rgba(255,255,255,.08); }
+.sv-row .id { font: 400 max(13px, 1.6vh) var(--f-ui); color: rgba(255,255,255,.6); }
+.sv-row .lbl { font: 600 max(16px, 2vh)/1.2 var(--f-ui); color: #fff; display: grid; }
+.sv-row .lbl small { font: 400 max(12px, 1.45vh) var(--f-ui); color: rgba(255,255,255,.65); }
+.sv-row.empty .lbl { color: rgba(255,255,255,.45); font-weight: 400; }
+.sv-row .chev { font: 400 max(18px, 2.2vh) var(--f-ui); color: rgba(255,255,255,.6); }
+.sv-row .acts { display: flex !important; gap: 8px; padding: 0 14px; flex-wrap: wrap; }
+.sv-row.open .acts { padding: 6px 14px 12px; }
+.sv-row .acts button { all: unset; cursor: pointer; font: 600 max(14px, 1.75vh) var(--f-ui); color: #fff; padding: 0 18px; min-height: max(44px, 5vh); display: inline-grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.sv-row .acts button:first-child { background: #f2f2f2; color: #111; box-shadow: none; }
+.sv-row .acts button.is-focus { box-shadow: inset 0 0 0 2px #fff; }
+
+/* ---------------------------------------------------------------- HUD pass 3 (3): the lead switcher, GTA's character switch in our
+   type: three tall cards, the name large and white, where they are and what they have in sentence case, the current one
+   marked "Playing", the chosen one lit; white is the accent, each lead keeps only a thin rule in their caption colour */
+.u-leads .ld-row { gap: max(8px, 1vw) !important; align-items: stretch !important; }
+.u-leads .ld-card { min-height: max(200px, 34vh); background: rgba(0,0,0,.42) !important; box-shadow: inset 0 -3px 0 var(--lc) !important; padding: max(16px, 2.2vh) max(16px, 1.6vw) !important; justify-content: flex-end; }
+.u-leads .ld-card.sel { background: rgba(255,255,255,.1) !important; }
+.u-leads .ld-card .tag { font: 400 max(13px, 1.6vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.7) !important; filter: none !important; }
+.u-leads .ld-card b { color: #fff !important; font-size: clamp(36px, 7vh, 84px) !important; }
+.u-leads .ld-card .where { font: 600 max(15px, 1.9vh)/1.3 var(--f-ui) !important; color: #fff !important; border-top-color: rgba(255,255,255,.15) !important; }
+.u-leads .ld-card .state { font: 400 max(13px, 1.65vh) var(--f-ui) !important; color: rgba(255,255,255,.7) !important; } .u-leads .ld-card .state em { color: #fff !important; font-size: 1.1em !important; }
+.u-leads .ld-card.cur::after, .u-leads .ld-card.sel::after { font: 600 max(12px, 1.5vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; background: rgba(0,0,0,.55); padding: 3px 8px; }
+body .u-leads .ld-card.is-focus { box-shadow: inset 0 0 0 2px #fff, inset 0 -3px 0 var(--lc) !important; background: rgba(255,255,255,.12) !important; }
+.u-leads .ld-big { background: #f2f2f2 !important; color: #111 !important; font: 600 max(15px, 1.9vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; min-height: max(46px, 5.6vh); padding: 0 22px !important; box-shadow: none !important; }
+.u-leads .u-head h2 { color: #fff !important; }
+/* (2) the opened slot's actions win over a-screens' small buttons */
+.sv-a .t74-slot.sv-row .acts button { all: unset; cursor: pointer; font: 600 max(14px, 1.75vh) var(--f-ui) !important; color: #fff !important; padding: 0 18px !important; min-height: max(44px, 5vh) !important; display: inline-grid !important; place-items: center; background: none !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35) !important; }
+.sv-a .t74-slot.sv-row .acts button:first-child { background: #f2f2f2 !important; color: #111 !important; box-shadow: none !important; }
+body .sv-a .t74-slot.sv-row .acts button.is-focus { box-shadow: inset 0 0 0 2px #fff !important; }
+/* (4) the standalone screens take the menus' own viewport zoom (theme.css --menu-zoom: 1.5 at 1080p), as .u-screen does */
+body:not(.touch) :is(.u-clothes, .u-home, .u-leads, .u-carlot, .u-garage, .u-custody, .u-sleep, .u-wait) { zoom: var(--menu-zoom, 1) !important; }
+
+/* ---------------------------------------------------------------- the Pocketbook (narrative 2eac1cd6): one book per lead, in their
+   hand. No webfonts: each hand is built from system faces, slant, weight and ink (Teddy block capitals in black ballpoint on a
+   white memo page with blue rules; Delphine a looped blue hand on a green steno page with the red centre line; Nick a slanted
+   fountain-pen brown on a cream diary page with a gilt edge). Silent: a pencil tick on the Pockets tab is the only signal. */
+body.pb-unread .hub-tabs button:is([data-t="pockets"], [data-t="pocketbook"])::before { content: ''; position: absolute; right: 4px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+.pb-wrap { display: grid; place-items: start center; padding: max(10px, 1.6vh) 16px; height: 100%; overflow: auto; }
+.pb { --paper: #f4f1e8; --rule: rgba(60,90,160,.28); --ink: #1d1d22; --hand: 'Courier New', monospace; width: min(760px, 94%); background: var(--paper);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lh) - 1px), var(--rule) calc(var(--lh) - 1px) var(--lh)); --lh: max(28px, 3.4vh);
+  color: var(--ink); box-shadow: 0 18px 40px rgba(0,0,0,.55); padding: max(16px, 2.2vh) max(18px, 2.4vw) max(22px, 3vh); position: relative; }
+.pb-teddy_arce { --paper: #f6f5f0; --rule: rgba(70,110,180,.3); --ink: #15161c; --hand: 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif; text-transform: uppercase; letter-spacing: .03em; }
+.pb-teddy_arce::before { content: ''; position: absolute; left: 0; right: 0; top: -9px; height: 9px; background: radial-gradient(circle at 6px 4px, #2a2a2a 2.5px, transparent 3px) 0 0 / 14px 9px repeat-x; }
+.pb-delphine_moore { --paper: #e7eee2; --rule: rgba(60,110,80,.3); --ink: #1d3a7a; --hand: 'Snell Roundhand', 'Brush Script MT', 'Segoe Script', Georgia, serif; font-style: italic; }
+.pb-delphine_moore::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(200,60,60,.35); }
+.pb-nick_varelas { --paper: #f2e8d4; --rule: rgba(140,100,60,.22); --ink: #4a2414; --hand: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; font-style: italic; box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 0 3px #b8923c; }
+.pb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.pb-head b { font: 700 max(22px, 2.8vh) var(--hand); color: var(--ink); }
+.pb-head small { font: 400 max(11px, 1.35vh) var(--f-ui); color: rgba(0,0,0,.45); font-style: normal; text-transform: none; letter-spacing: 0; text-align: right; }
+.pb-tabs { display: flex; gap: 6px; margin: 4px 0 8px; }
+.pb-tab { all: unset; cursor: pointer; font: 600 max(13px, 1.6vh) var(--f-ui); font-style: normal; text-transform: none; letter-spacing: 0; color: rgba(0,0,0,.55); padding: 6px 12px; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; border-bottom: 2px solid transparent; }
+.pb-tab.on { color: #111; border-bottom-color: #111; } .pb-tab i { font-style: normal; font-weight: 400; color: rgba(0,0,0,.45); }
+.pb-tab.is-focus { background: rgba(0,0,0,.06); }
+.pb-page { display: grid; }
+.pb-line { all: unset; display: grid; gap: 0; padding: 6px 4px; line-height: var(--lh); font: 400 max(16px, 2vh)/var(--lh) var(--hand); color: var(--ink); text-transform: inherit; letter-spacing: inherit; font-style: inherit; }
+button.pb-line { cursor: pointer; } .pb-line.is-focus { background: rgba(0,0,0,.06); }
+.pb-name { font-weight: 700; display: flex; align-items: baseline; gap: 10px; } .pb-where { opacity: .75; } .pb-note { }
+.pb-phone { margin-left: auto; font-style: normal; font-weight: 400; opacity: .8; } .pb-side { font-style: normal; font-weight: 400; opacity: .6; font-size: .8em; }
+.pb-line .struck { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .55; }
+.pb-done { opacity: .9; } .pb-line.done { opacity: .85; }
+.pb-go { font: 600 max(12px, 1.45vh) var(--f-ui); font-style: normal; text-transform: none; letter-spacing: 0; color: rgba(0,0,0,.55); }
+.pb-line.addr.set .pb-go::after { content: ' · set'; color: #111; }
+.pb-empty { opacity: .6; }
+@media (max-height: 480px) { .pb-wrap { padding: 6px 10px; } .pb { width: 100%; } }
+/* the book keeps its own hand under the menus' restraint rule (which takes caps and colour off every menu descendant) */
+.u-hub .pb-teddy_arce .pb-line, .u-hub .pb-teddy_arce .pb-line *, .u-hub .pb-teddy_arce .pb-head b { text-transform: uppercase !important; letter-spacing: .03em !important; }
+.u-hub .pb .pb-line, .u-hub .pb .pb-line *:not(.pb-go), .u-hub .pb .pb-head b { color: var(--ink) !important; }
+.u-hub .pb .pb-tab { color: rgba(0,0,0,.5) !important; } .u-hub .pb .pb-tab.on { color: #111 !important; border-bottom-color: #111 !important; }
+.u-hub .pb .pb-tab i, .u-hub .pb .pb-go, .u-hub .pb .pb-head small { color: rgba(0,0,0,.5) !important; }
+/* the group strip under the tabs (Pockets · Pocketbook, Saves · Settings · Credits): sentence case, readable */
+.u-hub .t74-subtabs button { font: 600 max(13px, 1.6vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.55) !important; min-height: 36px; }
+.u-hub .t74-subtabs button.active { color: #fff !important; box-shadow: inset 0 -2px 0 #fff !important; }

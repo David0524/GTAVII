@@ -7,10 +7,8 @@ import type { Input } from '../../input/Input';
 import { MenuNav, type NavItem } from '../MenuNav';
 import { glyph } from '../Prompts';
 import { esc } from '../util';
-import { icon, type IconName } from '../icons';
+import { icon } from '../icons';
 
-/** Tab icons (DESIGN_A §5). Grouped tabs show their group's icon. */
-const TAB_ICON: Record<string, IconName> = { map: 'map', pockets: 'pockets', paper: 'paper', business: 'business', cars: 'cars', record: 'record', system: 'system', saves: 'save', settings: 'system', credits: 'record' };
 /** What the header shows beside the title: where and when you are, and your money. */
 export interface HubStatus { place: string; time: string; cash: number | null }
 
@@ -50,6 +48,14 @@ export class PauseHub {
     this.foot.className = 't74-foot';
     this.subEl.className = 't74-subtabs';
     this.root.append(this.tabsEl, this.subEl, this.body, this.foot);
+    // touch: a sideways swipe on the page turns to the next tab (GTA's pause pages), except on the map, which pans
+    let sx = 0, sy = 0, sid = -1;
+    this.body.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; sid = e.pointerId; sx = e.clientX; sy = e.clientY; });
+    this.body.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== sid) return; sid = -1;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (this.active !== 'map' && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) this.cycle(dx < 0 ? 1 : -1);
+    });
     this.root.style.display = 'none';
     document.body.appendChild(this.root);
   }
@@ -78,7 +84,7 @@ export class PauseHub {
     const stt = this.status?.();
     const sentence = (x: string) => x.charAt(0) + x.slice(1).toLowerCase();
     this.tabsEl.innerHTML = `<div class="hub-title"><b>${esc(sentence(title))}</b>${stt ? `<small>${esc(stt.place)}<i></i>${esc(stt.time)}</small>` : ''}</div>`
-      + `<nav class="hub-tabs">${st === 'touch' ? '' : `<span class="hint">${glyph('tabPrev', st)}</span>`}${this.entries.map((e) => `<button data-t="${e.id}" class="${(e.group ? t.group === e.group : e.id === t.id) ? 'active' : ''}">${icon(TAB_ICON[e.group ?? e.id] ?? TAB_ICON[e.id] ?? 'map', 18)}<span>${esc(e.label)}</span></button>`).join('')}${st === 'touch' ? '' : `<span class="hint">${glyph('tabNext', st)}</span>`}</nav>`
+      + `<nav class="hub-tabs">${st === 'touch' ? '' : `<span class="hint">${glyph('tabPrev', st)}</span>`}${this.entries.map((e) => `<button data-t="${e.id}" class="${(e.group ? t.group === e.group : e.id === t.id) ? 'active' : ''}"><span>${esc(sentence(e.label))}</span></button>`).join('')}${st === 'touch' ? '' : `<span class="hint">${glyph('tabNext', st)}</span>`}</nav>`
       + `<div class="hub-right">${stt && stt.cash !== null ? `<span class="cash">$${stt.cash.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>` : ''}<button class="resume">${icon('close', 16)}<span>${this.only ? 'Back' : 'Resume'}</span></button></div>`;
     this.tabsEl.querySelectorAll<HTMLElement>('button[data-t]').forEach((b) => b.addEventListener('click', () => this.select(b.dataset.t!)));
     this.tabsEl.querySelector('.resume')!.addEventListener('click', () => this.hide());
@@ -87,7 +93,7 @@ export class PauseHub {
     this.subEl.innerHTML = '';
     const members = t.group && !this.only ? this.visible.filter((x) => x.group === t.group) : [];
     this.subEl.style.display = members.length > 1 ? '' : 'none';
-    for (const x of members) { const b = document.createElement('button'); b.textContent = x.label; b.className = x.id === t.id ? 'active' : ''; b.addEventListener('click', () => this.select(x.id)); this.subEl.appendChild(b); }
+    for (const x of members) { const b = document.createElement('button'); b.textContent = sentence(x.label); b.className = x.id === t.id ? 'active' : ''; b.addEventListener('click', () => this.select(x.id)); this.subEl.appendChild(b); }
     t.open((items, keep, focus) => { this.nav.set(items, keep); if (focus != null) this.nav.focus(Math.min(focus, items.length - 1)); });
     this.foot.innerHTML = st === 'touch'
       ? `<span>Tap to choose</span>${t.hint ? `<span>${t.hint}</span>` : ''}`

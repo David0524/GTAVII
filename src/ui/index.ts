@@ -15,6 +15,7 @@ import { PauseHub, type Tab } from './screens/PauseHub';
 import { MapScreen } from './screens/MapScreen';
 import { applyGlobalUiSettings, uiSettings } from './settings/uiSettings';
 import { el, gameTime, campaignMinutes } from './util';
+import { Pocketbook } from './screens/Pocketbook';
 import { Pockets } from './screens/Pockets';
 import { Newspaper } from './screens/Newspaper';
 import { Business } from './screens/Business';
@@ -100,7 +101,10 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     update: (dt) => mapScreen.update(dt),
     back: () => { if (mapScreen.cardOpen) { mapScreen.closeCard(); return true; } return false; },
   } satisfies Tab);
-  const pockets = new Pockets(host); pockets.onToast = toast; hub.add(pockets);
+  const pockets = new Pockets(host); pockets.onToast = toast; (pockets as { group?: string }).group = 'Pockets'; hub.add(pockets);
+  // the Pocketbook beside Pockets (narrative 2eac1cd6): silent, a pencil tick on the tab when a line is written
+  const pocketbook = new Pocketbook(host, o.model); hub.add(pocketbook);
+  let pbT = 0; pocketbook.onUnread = () => document.body.classList.remove('pb-unread');
   // the news the player made: recorded all game long, written up on the week's front page (Newspaper merges it)
   const playerNews = new PlayerNews(host, () => NEWS_TEMPLATES as NewsTemplates);
   const paper = new Newspaper(host, o.model, playerNews); paper.onToast = toast; hub.add(paper);
@@ -197,6 +201,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       if (hub.open) hub.update(dt);
       else if (root.state === 'paused') root.state = 'play';
       for (const m of modals) m.update(dt);
+      // the Pocketbook's pencil tick: a line written since the book was last opened (checked every 2 s; silent otherwise)
+      if ((pbT -= dt) <= 0) { pbT = 2; document.body.classList.toggle('pb-unread', pocketbook.unread() > 0); }
       if (root.state === 'play' && !Modal.current) {
         if (input.pressed('pause') || input.pressed('map')) root.show('map');
         else if (input.pressed('inventory')) root.show('pockets');
