@@ -622,5 +622,52 @@ fs.writeFileSync(path.join(DATA, 'interiors/index.json'), JSON.stringify(encodeI
 fs.mkdirSync(path.join(ROOT, 'docs/interiors'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'docs/interiors/coverage.json'), JSON.stringify({ coverage, kinds: kindCount }, null, 2));
 console.log(coverage, 'lost commercial frontage m:', lost, kindCount, `index ${(fs.statSync(path.join(DATA, 'interiors/index.json')).size / 1024).toFixed(0)} KiB`);
+// ---------------------------------------------------------------- collectibles (narrative content/collectibles/*.json)
+// Hollis's postcards: each spot is a block face plus hiding text; the hidings that sit inside a business resolve to a unit of
+// the matching kind on that face (heroes by location id). Written to public/data/interiors/collectibles.json; the runtime
+// passes them into that unit's build (a 'collectible' marker beside its counter). Unmatched cards go to the report.
+{
+  let spots: { id: string; at: string; hiding: string }[] = [];
+  try { spots = JSON.parse(execSync('git show origin/claude/sharp-maxwell-jnb6hr:content/collectibles/hollis_postcards.json', { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).spots; } catch { console.warn('collectibles: narrative content not reachable'); }
+  const KIND_BY_WORD: [RegExp, string[]][] = [
+    [/pawnshop|fence|junk shop|antique/i, ['pawn']], [/furrier/i, ['fur_showroom']], [/hotel lobby/i, ['hotel_lobby']],
+    [/jukebox|bar\b/i, ['bar']], [/diner/i, ['diner']], [/insurance tower|lobby desk/i, ['office_lobby']],
+    [/button wholesaler/i, ['garment_showroom']], [/seamen's reading room/i, ['union_hall', 'church']],
+    [/rare-book|stamp dealer/i, ['newsstand', 'pawn']],
+  ];
+  const HERO_BY_LOC: Record<string, string> = { 'loc.poole_shine': 'interior.penn_station_concourse' };
+  const avN = (t: string) => { const q = t.trim().replace(/\bAves?\b/i, 'Ave'); return /ave|broadway|square|place/i.test(q) ? q : `${q} Ave`; };
+  const byUnit: Record<string, { id: string; hint: string }[]> = {}; const report: string[] = [];
+  for (const sp of spots) {
+    if (HERO_BY_LOC[sp.at]) { (byUnit[HERO_BY_LOC[sp.at]] ??= []).push({ id: sp.id, hint: sp.hiding }); report.push(`| ${sp.id} | ${sp.at} | ${HERO_BY_LOC[sp.at]} (hero) |`); continue; }
+    const kinds = KIND_BY_WORD.find(([re]) => re.test(sp.hiding))?.[1];
+    if (!kinds) { report.push(`| ${sp.id} | ${sp.at} | ${/post office/i.test(sp.hiding) ? '**the main post office is not an interior** (no hero yet): please move, or ask for the Farley hero' : 'outdoor / street (not interiors)'} |`); continue; }
+    const face = /^([^,&]+?),\s*([^–-]+?)[–-](.+)$/.exec(sp.at), corner = /^([^,&]+?)\s*&\s*(.+)$/.exec(sp.at);
+    let pick: { u: BuildingIdx['units'][number]; d: number } | null = null;
+    for (const b of out) for (const u of b.units) {
+      if (!kinds.includes(u.kind)) continue;
+      const wx = u.ox + u.ux * u.door.t, wz = u.oz + u.uz * u.door.t;
+      let ok = false, d = 0;
+      if (face) {
+        if (streetNames[u.street] !== normaliseStreet(face[1].trim())) continue;
+        const xa = avenueXAt(avN(face[2]), wz), xb = avenueXAt(avN(face[3]), wz);
+        ok = Number.isFinite(xa) && Number.isFinite(xb) && wx > Math.min(xa, xb) && wx < Math.max(xa, xb);
+        d = ok ? Math.abs(wx - (xa + xb) / 2) : 0;
+      } else if (corner) {
+        const s1 = normaliseStreet(corner[1].trim()), s2 = normaliseStreet(corner[2].trim());
+        if (streetNames[u.street] !== s1 && streetNames[u.street] !== s2) continue;
+        const other = streetNames[u.street] === s1 ? corner[2] : corner[1];
+        const xo = avenueXAt(/ave|broadway/i.test(other) ? avN(other) : other, wz);
+        ok = Number.isFinite(xo) && Math.abs(wx - xo) < 60; d = Math.abs(wx - xo);
+      }
+      if (ok && (!pick || d < pick.d || kinds.indexOf(u.kind) < kinds.indexOf(pick.u.kind))) pick = { u, d };
+    }
+    if (pick) { (byUnit[pick.u.id] ??= []).push({ id: sp.id, hint: sp.hiding }); report.push(`| ${sp.id} | ${sp.at} | ${pick.u.id} (${pick.u.kind}) |`); }
+    else report.push(`| ${sp.id} | ${sp.at} | **no ${kinds.join('/')} on this block face**: please move |`);
+  }
+  fs.writeFileSync(path.join(DATA, 'interiors/collectibles.json'), JSON.stringify({ byUnit }));
+  fs.writeFileSync(path.join(ROOT, 'docs/interiors/collectibles_resolve.md'), `# Hollis postcards: interiors resolve (buildIndex)\n\n| card | at | resolved to |\n|---|---|---|\n${report.join('\n')}\n`);
+  console.log(`collectibles: ${Object.values(byUnit).flat().length} placed in interiors, ${report.filter((l) => l.includes('please move')).length} unmatched`);
+}
 // below-grade ground cut-outs (ENGINE_REQUESTS 12): built from the hero generators against the index just written
 execSync('npx tsx tools/interiors/bakeBelow.ts', { cwd: ROOT, stdio: 'inherit' });

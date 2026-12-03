@@ -17,6 +17,19 @@ export interface BuildRequest {
   /** footprint outer ring, world x/z interleaved */
   ring: number[] | null;
   street: string;
+  /** collectibles resolved to this unit (public/data/interiors/collectibles.json, buildIndex): a marker each */
+  collectibles?: { id: string; hint: string }[];
+}
+
+/** Place each resolved collectible beside the unit's best anchor (counter/register, then service, shop, wait, spawn). */
+function placeCollectibles(k: Kit, list: { id: string; hint: string }[]) {
+  const order = ['register', 'service', 'shop', 'wait', 'spawn'];
+  const anchors = order.flatMap((t) => k.markers.filter((m) => m.type === t));
+  list.forEach((c, q) => {
+    const a = anchors[q % Math.max(1, anchors.length)];
+    const x = a ? a.x + 0.35 : 1, z = a ? a.z + 0.25 : 1, y = a ? Math.max(a.y, 0) + (a.type === 'register' ? 0.05 : 0.9) : 1;
+    k.markers.push({ id: `${k.id}:collectible:${c.id}`, type: 'collectible', x, y, z, name: `${c.id}: ${c.hint}` });
+  });
 }
 
 export function buildInterior(req: BuildRequest): BuiltInterior {
@@ -35,6 +48,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   const ctx: GenCtx = makeCtx(k, u, req.building, req.quality, ring, req.street);
   (GENERATORS[u.kind] ?? genGenericShop)(ctx);
   if (u.kind !== 'hero') dressCells(k); // heroes are hand-dressed
+  if (req.collectibles?.length) placeCollectibles(k, req.collectibles);
   const cells = k.finishCells();
   const t1 = performance.now();
   // bounds
