@@ -127,7 +127,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const mid: XZ = [(anna.at[0] + teddy.at[0]) / 2, (anna.at[1] + teddy.at[1]) / 2];
     return {
       film: { grade: 'dawn', exposureEV: -0.3 }, anchor: { x: shop[0], z: shop[1] },
-      props: [{ kind: 'car:florist_truck', at: { x: -472.6, z: -423.9 }, heading: r2(Math.PI / 2), state: 'flat' }],
+      props: [{ kind: 'delivery_truck', at: { x: -472.6, z: -423.9 }, heading: r2(Math.PI / 2), state: 'flat' }],
       cast: { anna: { cast: 'char.anna_moretti', height: 1.66, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // opens on a cut (the act card): down the block from the west, the palms walling the sidewalk; Teddy walks in from Sixth
@@ -370,7 +370,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const pairMid: XZ = [(nick.at[0] + del.at[0]) / 2, (nick.at[1] + del.at[1]) / 2];
     return {
       film: { grade: 'dusk', bloom: 1.3, flare: 0.6, halation: 0.8 }, anchor: { x: teddy.at[0], z: teddy.at[1] },
-      props: [{ kind: 'car:sedan_nick', at: { x: -5.5, z: -24.5 }, heading: r2(Math.PI * 0.1) }],
+      props: [{ kind: 'sedan', at: { x: -5.5, z: -24.5 }, heading: r2(Math.PI * 0.1) }],
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, nick: { cast: 'char.nick_varelas', height: 1.8 }, delphine: { cast: 'char.delphine_moore', height: 1.7 } },
       shots: {
         // Madison Square Park at dusk, the lights coming on: the crane down, the mirror of the game's first shot
