@@ -52,7 +52,7 @@ export class Ambience {
   private dripLevel = 0; private canvas = 0;
   /** Water running off roofs (0..1): fills over ~15 s of rain, drains over ~90 s after it stops. */
   flow = 0;
-  private parkDry = 1;
+  private parkDry = 1; private crowdS = 0;
   private windH: WindHandle | null = null;
   /** Gust state: an Ornstein-Uhlenbeck process (mean 1, ~4 s memory); deeper between tall, close facades. */
   gust = 1; whistle = 0;
@@ -474,7 +474,8 @@ export class Ambience {
     const rainK = 1 - 0.75 * env.weather.rain;
     // Parks fill at lunch and on summer evenings regardless of the street pedestrian count.
     const parkLife = m.park * Math.max(curve([[0, 0], [7, 0.1], [11.5, 0.5], [12.5, 1], [14, 0.6], [17, 0.5], [19, 0.7], [21, 0.2], [24, 0]], h), 0);
-    const crowd = Math.min(1, Math.max(peds * (1 - m.park * 0.5), parkLife)) * rainK;
+    // Eased (~1.5 s): the sim's nearby-pedestrian count steps as people walk in and out of range (3.9 dB steps, weather-check H).
+    this.crowdS += (Math.min(1, Math.max(peds * (1 - m.park * 0.5), parkLife)) * rainK - this.crowdS) * Math.min(1, dt / 1.5); const crowd = this.crowdS;
     for (const k of ['wallaL', 'wallaR']) { this.beds[k].v.setGain(Math.min(1, 0.25 + crowd) * crowd * 1.1); this.setParam(k, 'density', Math.min(1, crowd * 1.2)); this.setParam(k, 'excite', Math.min(1, 0.2 + 0.6 * (m.eighth + m.deuce) * m.night + 0.2 * m.herald)); this.setParam(k, 'gain', 1); }
     // Adult park life by day: chess players and lunch crowds at the tables, someone talking on a bench; they drift in
     // through the morning and out in the evening (by the clock) and go under cover when it rains (eased over ~20 s).

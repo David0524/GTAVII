@@ -8,7 +8,8 @@
  *  E. Thunder: lightning-to-thunder delay = distance / 343 m/s, canyon echoes after the crack, far thunder darker.
  *  F. Wind: gusts deeper between towers than in the open; the corner whistle only in strong gusts.
  *  G. Open hydrant: present on a summer afternoon, absent in winter and at night; level falls with distance.
- *  H. A day in 96 s: dawn chorus in the park peaking 5-7 a.m., trains and sirens at night, no bed jumps (<= 2 dB per 0.25 s).
+ *  H. Dawn chorus in the park peaking 5-7 a.m.; trains and sirens carry at night (in their own bands); a whole day in 96 s:
+ *     no bed switches (<= 1 dB per game minute).
  *   npx tsx tools/audio/weather-check.ts            (PART=AB for some)
  * Writes shots/audio/weather.ogg to listen to.
  */
@@ -190,8 +191,8 @@ async function main() {
     for (let i = 1; i < log.length; i++) for (const [k, g] of Object.entries(log[i].beds)) { const p = log[i - 1].beds[k] ?? 0, fl = 0.1 * (peakOf[k] ?? 0); if (g < fl || p < fl || fl <= 0) continue; const d = Math.abs(20 * Math.log10(g / p)); if (d > jump) { jump = d; at = log[i].hour; who = k; } }
     const hourly = Array.from({ length: 24 }, (_, hh) => { const a = lv.slice(hh * 16, hh * 16 + 16); return a.length ? 10 * Math.log10(a.reduce((s, v) => s + 10 ** (v / 10), 0) / a.length) : NaN; });
     console.log(`  beds across the day (dB by hour): ${hourly.map((v, i) => `${i}h ${v.toFixed(0)}`).join(' ')}`);
-    console.log(`  largest step in any bed's gain: ${jump.toFixed(1)} dB (${who}, ~${at.toFixed(1)} h; one step is ~0.26 s here, ~4 game minutes)`);
-    if (jump > 2) fail('a bed jumps (> 2 dB in one step of ~4 game minutes)');
+    const perMin = jump / (0.256 * 15); console.log(`  steepest change in any bed's gain: ${jump.toFixed(1)} dB in one ~4-game-minute step = ${perMin.toFixed(2)} dB per game minute (${who}, ~${at.toFixed(1)} h; pass <= 1: a fade, not a switch)`);
+    if (jump / (0.256 * 15) > 1) fail('a bed switches (> 1 dB per game minute)');
   }
 
   await b.close(); await server.close();

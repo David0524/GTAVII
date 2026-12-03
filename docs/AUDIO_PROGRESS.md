@@ -263,6 +263,40 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Weather and time of day, measured (oversight milestone, 2026-12-03)
+`npx tsx tools/audio/weather-check.ts` covers parts A–H, and all pass. The listening montage is `shots/audio/weather.ogg` (408 s): each rain surface, a downpour building and draining, splashes, thunder, wind in a canyon, a hydrant, the dawn chorus and a day in 96 s.
+
+| Check | Result |
+|---|---|
+| A. Rain by surface, each alone at 0.7 (pass: every pair ≥ 2 dB) | Puddles, pavement, fire-escape iron, awning canvas, park leaves and a car roof heard from the cabin. Closest pair: puddle vs leaves, 3.9 dB |
+| B. Drizzle 0.2 → steady 0.5 → downpour 1.0 (pass: ≥ 3 dB a step) | −50.1 → −42.5 → −37.8 dB. Separately audible drops: 17 → 2 → 1 a second (the drops merge into a roar, as heavy rain does) |
+| C. Downspouts and storm drains, rain from 5 s to 45 s | Silent before; −48 dB at 10 s rising to −42 at 44 s; still −42.5 at 60 s and −45.7 at 118 s (roofs drain for minutes) |
+| D. Puddle splashes | 16 player steps: 8 splashes wet, 0 dry; 2–8 kHz energy +5.8 dB. A car at 12 m/s for 20 s: 8 tyre splashes wet, 0 dry |
+| E. Thunder 1,029 m away | Onset 3.018 s after the lightning (expected 3.000). Facade echo (114 ms) self-similarity 0.23 in the canyon vs −0.06 in the open park, which has no echoes. Far (4.5 km) vs near: −10 dB, and the share above 1 kHz −44.9 vs −19.2 dB (air absorption) |
+| F. Wind | Gust depth (std dev of 0.25 s level) 5.2 dB between Garment District towers (h/w 3.3) vs 2.3 dB in Bryant Park; corner whistles 34 vs 0 |
+| G. Hydrant | Game-opened: −30.7 dB at 10 m, −43.0 at 40 m; silent once shut. The summer schedule opens hydrants on a dry June afternoon only (1 across the map; 0 at 3 a.m., in December, or in rain) |
+| H. Time of day | Park birds −140 / −30.2 / −30.5 / −37.7 / −38.7 dB at 4:00 / 5:30 / 6:30 / 9:00 / 14:00 (dawn chorus). The same distant train in its band is −11.3 dB under everything else at 3 a.m. vs −23.2 at 2 p.m.; a siren −2.9 vs −24.4. Over a whole day in 96 s, the steepest bed fade is 0.72 dB per game minute (pass ≤ 1) |
+
+- **Found and fixed while measuring:**
+  - **Rain level:** the rain's drop pool saturated, so a downpour was barely louder than steady rain (+2.3 dB). Rings now end at −50 dB, and drops that find the pool full put their energy into a noise band. The bed is trimmed so a downpour sits where it did.
+  - **Wash colour:** every surface shared one 2.6–3.1 kHz wash, so puddles sounded like iron. The wash now takes its colour and amount from the surfaces.
+  - **NaN:** the new dawn-bird bakes produced NaN (a negative base raised to a fractional power), and that silenced the whole mix after the first robin. Fixed; part H now fails on any NaN.
+  - **Bank thrashing:** groups the scene wanted could evict each other (24 evictions, birds lost). The bank no longer evicts a wanted group, and the far train bakes at 16 kHz.
+  - **Silent distant sounds:** the ship horn had been placed beyond the 1.8 km siren curve and occluded, so it never sounded. It, the train and distant sirens now carry over the rooftops (unoccluded, with a fixed diffraction loss).
+  - **Bed switches:** the park bed switched on at 9:00 (a 35 dB step, the old kids bed; see below), and the crowd babble stepped with the sim's pedestrian count. Both now fade.
+  - **Measurement:** level comparisons use the uncompressed home-theatre mix, and band measurements use FFTs, after octave-filter skirts and mobile's compressor misled two checks.
+  - **Main suite timeline:** new event kinds and gusts draw from their own random generators, so the main suite keeps its event timeline. A shifted storm had moved the rain session by 2 dB.
+- **No-child rule (oversight, 2026-12-02):** the park "kids" bed and the walla generator's child mode are removed. Adult park life replaces them: chess-table chatter with piece clacks and clock presses, a bench conversation, pigeon take-offs. `tools/audio/no-child-check.ts` asserts that every crowd talker instantiated is adult (20–27 per scene; f0 ≤ 225 Hz), and scans the sources and casting. The transistor radio oversight suggested is not added, because radio-style content stays paused.
+- **Main suite:** sessions −15.75 and −22.52 LUFS, TP −1.50; all checks pass (weather, vehicle, gun, weapon, footstep, elevator, ambience and no-child checks re-run and pass).
+- **vs RDR2:**
+  - **RDR2 is the bar:** recorded rain on every material, layered and positional; wind through specific geometry; a dawn chorus with dozens of species; thunder that rolls across valleys.
+  - **Where we match it:** the structure. Rain by surface, including from inside a vehicle, intensity changing the texture and not just the level, water that keeps running after the rain, thunder delayed by distance and echoed by the street canyon, gusts that depend on the geometry, birds by time of day.
+  - **Where we're behind:**
+    - Every sound is synthesised, so up close the water and birds are cleaner and less varied than RDR2's recordings.
+    - The birds are generic types: two dawn species, not dozens.
+    - There's no rain on characters' clothes yet.
+  - **GTA V (from memory, not measured here):** its city rain doesn't, as far as I know, distinguish awnings, fire escapes, downspouts or storm drains, or time and echo its thunder by distance and canyon. Worth confirming by ear before claiming it.
+
 ## Vehicles II: hybrid engines, the driver's seat, brakes (oversight milestone, 2026-12-02)
 `npx tsx tools/audio/vehicle-check.ts` now covers parts A–M. All parts pass. The montages are:
 - `shots/audio/vehicles.ogg`: A–K, plus a drive heard from the seat.

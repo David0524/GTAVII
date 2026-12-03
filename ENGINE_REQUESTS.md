@@ -219,3 +219,17 @@ engine branch. Format: `## From <team>: N. Title` with what, why and the fallbac
   - **Shop greetings:** when the player enters a shop, use speaker `<shop id>.keeper` (for example `shop.royal_cafeteria.keeper`) and the shop's `greeting`.
 - **Why:** these lines are rendered (dusk_on_broadway's six witness lines, the 11 greetings), but the generic bark path doesn't look renders up.
 - **Fallback:** a line without a render plays in the formant placeholder voice, with its subtitle.
+
+## From audio: 21. Weather, lightning and hydrants
+- **What:**
+  - **Weather:** call `audio.setWeather('rain', intensity)` with an intensity from 0.2 (drizzle) to 1 (downpour). It used to be all-or-nothing.
+  - **Lightning:** flash the sky on `audio.on('lightning', { distance, delay, near })`. Audio already emits it, and the thunder arrives `delay` seconds later (distance / 343). A scripted storm can call `audio.thunder(distanceMetres)`.
+  - **Hydrants:** when the player opens or shuts one (or a script does), call `audio.hydrant(x, z, open)`.
+- **Why:**
+  - Rain level, its texture (patter to roar), the downspouts and the splashes all follow the intensity.
+  - The thunder delay is measured against distance (weather-check E).
+  - Summer side-street hydrants run on their own schedule; these calls add or stop game-driven ones.
+- **Fallback:**
+  - `setWeather('rain')` with no intensity is a downpour, as before.
+  - Without a listener for `lightning`, there's thunder with no flash.
+  - Without `hydrant` calls, only the scheduled summer hydrants run.
