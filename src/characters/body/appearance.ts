@@ -30,6 +30,8 @@ export interface HairDesc {
   /** 0 straight … 1 tightly coiled. */
   texture: number;
   grey: number;
+  /** where the grey sits: all through (default) or at the temples ("greying at the temples": sides, sideburns) */
+  greyAt?: 'temples';
   /** Hairline recession 0..1 (temples), crown thinning 0..1. */
   recession: number; thinning: number;
   /** Volume multiplier for the style. */

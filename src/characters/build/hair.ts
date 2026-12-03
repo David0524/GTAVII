@@ -15,6 +15,7 @@ import { KIND, MeshBuilder, mergeSkin, type GeoArrays } from './MeshBuilder';
 import { buildCards, CARD_STYLES, cardHairline, headMap } from './hairCards';
 
 type V3 = [number, number, number];
+const OLD_CROP = typeof location !== 'undefined' && location.search.includes('oldcrop');
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 interface StyleShape {
@@ -30,6 +31,9 @@ interface StyleShape {
   layers: number;
   /** Afro-style volume: target radius beyond the scalp (m), applied radially from the head centre. */
   sphere?: number;
+  /** Close-cropped coily hair: the round-volume grid, but the outer surface follows the scalp at this thickness (m) at
+   *  the sides and back, plus the second value on top (a rounded crop, not a sphere round the head centre). */
+  crop?: [number, number];
 }
 const STYLES: Record<HairStyle, StyleShape> = {
   bald: { length: 0.0, thick: () => 0.002, fringe: 0.08, density: 0.25, freq: 900, layers: 1 },
@@ -44,7 +48,7 @@ const STYLES: Record<HairStyle, StyleShape> = {
   feathered: { length: -0.1, thick: (u, f, s) => 0.016 + 0.018 * u + 0.012 * s + 0.006 * f, fringe: 0.03, density: 0.95, freq: 300, layers: 8 },
   curlyMid: { length: -0.05, thick: (u) => 0.015 + 0.01 * u, fringe: 0.04, density: 1, freq: 1500, layers: 8, sphere: 0.04 },
   afro: { length: -0.105, thick: () => 0.01, fringe: 0.04, density: 1, freq: 2200, layers: 10, sphere: 0.07 },
-  afroShort: { length: -0.035, thick: () => 0.008, fringe: 0.045, density: 1, freq: 2600, layers: 6, sphere: 0.025 },
+  afroShort: { length: -0.035, thick: () => 0.008, fringe: 0.045, density: 1, freq: 2600, layers: 6, sphere: 0.025, crop: [0.009, 0.008] },
   longStraight: { length: -0.36, thick: (u, _f, s) => 0.008 + 0.006 * u + 0.006 * s, fringe: 0.05, density: 1, freq: 260, layers: 7 },
   bob: { length: -0.1, thick: (u, _f, s) => 0.012 + 0.012 * u + 0.012 * s, fringe: 0.02, density: 1, freq: 300, layers: 7 },
   ponytail: { length: -0.05, thick: (u) => 0.006 + 0.006 * u, fringe: 0.055, density: 1, freq: 360, layers: 5 },
@@ -128,7 +132,8 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const fields = [hairline, crown];
     if (hat) fields.push((k) => (P[k * 3 + 1] < hatLine + 0.01 ? 1 : -1));
     const vol0 = app.hair.volume;
-    if (st.sphere && vol0 > 0.1 && !hat) {
+    // (a close crop keeps its own grid under a hat: the helper-shell fallback stood off the skull and puffed out under the brim)
+    if (st.sphere && vol0 > 0.1 && (!hat || (st.crop && !OLD_CROP))) {
       // ---- afro / curly volume on its own dense grid ------------------------------------------
       // Shells grown off the helper-hair mesh stretched its coarse triangles into flat facets (with
       // a fold down the middle) once the volume passed a few cm. Here a latitude/longitude grid around
@@ -174,9 +179,11 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
         for (const g of grid) {
           const up = Math.max(0, g.d[1]), fr = Math.max(0, g.d[2]) * (1 - up);
           // outer radius: a rounded mass, fuller on top, pulled in over the face and at the hairline
-          const outer = Math.max(g.l + 0.006, R * (0.92 + 0.12 * up) * (1 - 0.18 * fr));
+          const outer = st.crop && !OLD_CROP ? g.l + (st.crop[0] + st.crop[1] * up) * (0.6 + 0.4 * vol0) * (1 - 0.3 * fr) : Math.max(g.l + 0.006, R * (0.92 + 0.12 * up) * (1 - 0.18 * fr));
           const taper = sm(0, 0.05, g.hl);
-          const r = g.l + (outer - g.l) * taper * (0.08 + 0.92 * h) + 0.002;
+          let r = g.l + (outer - g.l) * taper * (0.08 + 0.92 * h) + 0.002;
+          // under a hat: pressed flat to the scalp from just below the band up (the crown is hidden anyway)
+          if (hat) { const y = c[1] + g.d[1] * r; r = g.l + (r - g.l) * (1 - sm(hatLine - 0.03, hatLine - 0.005, y) * 0.85); }
           const pos: V3 = [c[0] + g.d[0] * r, c[1] + g.d[1] * r, c[2] + g.d[2] * r];
           const js2: number[] = [], ws2: number[] = [];
           for (let q = 0; q < 4; q++) { const ww = model.skinW[g.k * 4 + q]; if (ww) { js2.push(model.skinJ[g.k * 4 + q]); ws2.push(ww / 255); } }
@@ -188,6 +195,8 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
           const a = i * NP + j, b = i * NP + (j + 1) % NP, cc = (i + 1) * NP + j, d = (i + 1) * NP + (j + 1) % NP;
           if (grid[a].hl < 0 && grid[b].hl < 0 && grid[cc].hl < 0 && grid[d].hl < 0) continue;
           if (Math.min(grid[a].hl, grid[b].hl, grid[cc].hl, grid[d].hl) < 0) continue; // nothing past the hairline (no brim over the forehead or cheeks)
+          // under a hat the crown is hidden: no hair above the band (it poked through shallow caps)
+          if (hat && [a, b, cc, d].every((q) => mb.posAt(base + q)[1] > hatLine + 0.005)) continue;
           mb.tri(base + a, base + cc, base + b); mb.tri(base + b, base + cc, base + d);
         }
       }
@@ -322,5 +331,20 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     mb.computeNormals(base, mb.count, i0);
   }
   if (!mb.count) return null;
-  return mb.finish();
+  const out = mb.finish();
+  // greying at the temples: the grey gathers at the sides (over and in front of the ears, the sideburns) and the
+  // crown stays dark; spread evenly, 30% grey strands read as light grey all over on black hair
+  if (app.hair.greyAt === 'temples' && app.hair.grey > 0) {
+    const R = ff.headRadius || 0.1;
+    for (let v = 0; v < out.vertexCount; v++) {
+      const x = out.position[v * 3] - hc[0], y = out.position[v * 3 + 1] - eyeY, z = out.position[v * 3 + 2] - hc[2];
+      const side = Math.abs(x) / R, up = y / R, front = z / R;
+      const sub = Math.round(out.m1[v * 4 + 1]);
+      const temple = sm(0.45, 0.8, side) * (1 - sm(0.25, 0.85, up)) * (0.55 + 0.45 * sm(-0.6, 0.1, front));
+      // facial hair: a little grey at the corners only
+      const w = sub === 1 ? 0.35 : sub === 2 ? 0.2 : Math.min(1, temple * 2.6);
+      out.m1[v * 4 + 2] = Math.min(0.85, app.hair.grey * w * 1.4);
+    }
+  }
+  return out;
 }
