@@ -87,7 +87,7 @@ S("dlg.m11_rounds", "M11 o1. Rita's bar, afternoon. Delphine sets out her day.",
   (RIT, "warm", "Collect the Royal first. Tina's always late. Today, be early."))
 S("dlg.m11_tina", "M11 o3. Royal Cafeteria. Tina picks at pie and won't look up.",
   (TIN, "funny", "Del! Rule twelve: there is no rule twelve. I'm tired of rules."),
-  (D, "quiet", "Rule two, Tina. I count everything. Two weeks behind isn't like you."),
+  (D, "quiet", "Two weeks behind, Tina. That isn't like you. Look at me."),
   (TIN, "deflecting", "Family stuff. My cousin. Lawyers cost money. I'll catch up."),
   (D, "noticing", "Your cousin's at the window again, Tina. Waving like he's owed something."),
   (LON, "smooth", "Del, baby. A bank needs a guard. I'm offering to be the guard."),

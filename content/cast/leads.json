@@ -16,7 +16,15 @@
         "Two blocks up, west side of Seventh. You'll smell the furs before you see the door.",
         "I didn't take money, Carl. I took coffee. Turns out it's the same cup.",
         "Mrs. Pruitt, nobody's moving you. Not tonight. Go back to bed, por favor."
-      ]
+      ],
+      "tic": {
+        "phrase": "For the record",
+        "match": "\\bfor the record\\b",
+        "perScene": 1,
+        "perAct": 6,
+        "perOther": 4,
+        "note": "Caps enforced by narrative/tools/content.py: per scene (one dialogue script), per act (mission scripts, by mission act), and across side/activity scripts (perOther). Tics wear out; spend them where they land."
+      }
     },
     "home": "loc.corwin_hotel",
     "haunts": [
@@ -226,7 +234,15 @@
         "Rule one: I don't hold money I can't count. Rule two: I count everything.",
         "Your badge says Brannock and your ring says married. I read both, honey.",
         "I pressed dresses six years on Thirty-Eighth. Then the work went south. I didn't."
-      ]
+      ],
+      "tic": {
+        "phrase": "Rule one / Rule two...",
+        "match": "\\brule (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\d+)\\b",
+        "perScene": 1,
+        "perAct": 7,
+        "perOther": 8,
+        "note": "Caps enforced by narrative/tools/content.py: per scene (one dialogue script), per act (mission scripts, by mission act), and across side/activity scripts (perOther). Tics wear out; spend them where they land."
+      }
     },
     "home": "loc.penn_south_delphine",
     "haunts": [
@@ -432,7 +448,15 @@
         "In Kastoria we say the beaver doesn't ask who wears the coat. I am a beaver.",
         "Everybody gets paid. That's not corruption, my friend. That's payroll.",
         "I bought a building. Nobody told me there were people in it."
-      ]
+      ],
+      "tic": {
+        "phrase": "In Kastoria we say...",
+        "match": "\\bin kastoria\\b",
+        "perScene": 1,
+        "perAct": 5,
+        "perOther": 4,
+        "note": "Caps enforced by narrative/tools/content.py: per scene (one dialogue script), per act (mission scripts, by mission act), and across side/activity scripts (perOther). Tics wear out; spend them where they land."
+      }
     },
     "home": "loc.varelas_apartment",
     "haunts": [

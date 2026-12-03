@@ -1213,3 +1213,26 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
   - dlg.m03_runner_caught: l3
   - dlg.ev_cart_fire_after: l1
 - **Left as is:** the random-event barks and the remaining M2/M3 lines already read as 1974 street talk. Delroy's one-way rules stay, because they're the no-GPS tutorial.
+
+## Writing-quality pass 2 (3 Dec): M4–M6 plus the subtext fix in M2
+- **Subtext in M2:**
+  - Bernard: "Like a sofa. Nobody asks the sofa."
+  - Prentiss never says "move", only "Florida". Odessa answers him: "It's where they send you to die."
+- **Tic caps now enforced** by content.py, from content/cast/leads.json speech.tic:
+  - The limits are per scene, per act (mission scripts) and across side and activity scripts.
+  - Teddy: 1 per scene, 6 per act, 4 in side content.
+  - Delphine: 1 per scene, 7 per act, 8 in side content.
+  - Nick: 1 per scene, 5 per act, 4 in side content.
+  - Current use: Teddy 5 in act 1; Delphine 7 / 5 / 3 by act and 7 in side content; Nick 3 in act 2.
+  - m11_tina had two Delphine rules in one scene; one was cut.
+- **Changed voiced lines (11)**, for audio to re-render:
+  - dlg.m02_notice: l5
+  - dlg.m02_prentiss: l4, l5
+  - dlg.m04_baek_envelope: l_in
+  - dlg.m04_augie: l1
+  - dlg.m04_brawl_after: l3
+  - dlg.m05_recognition: l3
+  - dlg.m06_payout_table: l3
+  - dlg.m06_the_tax: l_read2
+  - dlg.m06_marcus_stairs: l3
+  - dlg.m11_tina: l2
