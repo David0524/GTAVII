@@ -48,6 +48,10 @@ export type { GunTier, Material, ShotReport } from "./world/gunfire";
 const COMBAT_CONTEXTS = new Set(['spot', 'cover', 'flank', 'reload', 'hurt', 'retreat', 'taunt', 'disarmed', 'down_nonlethal']);
 const AMBIENT_CATS = new Set<Category>(['animal', 'emitter', 'subway', 'weather', 'bed']);
 
+/** Vehicles' HorseFootfallEvent (src/vehicles/horse/Horse.ts, 5dd45e7d), structurally. */
+export interface HorseFootfall { leg: 'FL' | 'FR' | 'HL' | 'HR'; hind: boolean; surface: string; speed: number; gait: 'walk' | 'trot' | 'canter' | 'gallop'; intensity: number; position: [number, number, number] }
+const HOOF_BY_SURFACE: Record<string, string> = { asphalt: 'hoof.hard', concrete: 'hoof.hard', cobbles: 'hoof.cobble', dirt: 'hoof.soft', grass: 'hoof.soft', wood: 'hoof.wood', metal: 'hoof.metal' };
+
 export class AudioSystem {
   readonly quality = AUDIO_PRESETS.high;
   readonly runtime: AudioRuntime;
@@ -254,6 +258,7 @@ export class AudioSystem {
     if (this.recordings && this.bank.recFamilies.length) want.push('rec'); // loops from CC0 field recordings (traffic wash, room air)
     // Recorded rain (surfaces, car roof, coat, umbrella): ~5 MB decoded, only while it rains or the streets are wet.
     if (this.recordings && this.bank.recFamilies.length && (this.weatherTarget !== 'clear' || this.env.weather.rain > 0 || this.env.weather.wet > 0.05)) want.push('recrain');
+    if (this.horses > 0) want.push('horse');
     this.bank.wanted = new Set(want);
     for (const g of want) if (!this.bank.groupsLoaded.has(g)) void this.bank.loadGroup(g);
   }
@@ -351,6 +356,30 @@ export class AudioSystem {
    * the speaker and text from objectives[].witness.lines; shop keepers: speaker `<shop id>.keeper`, the shop's
    * `greeting`). Falls back to the formant placeholder voice. Resolves when it starts.
    */
+  /**
+   * Seconds a rendered line lasts (cutscene timing; engine c42d0175), or undefined when it isn't rendered (it then
+   * plays the placeholder voice, timed by reading speed).
+   */
+  voiceDuration(speaker: string, text: string, emotion?: string): number | undefined { return this.voiceLib?.duration(speaker, emotion, text); }
+
+  /**
+   * A horse (vehicles' Horse: hansom cabs, mounted police): one hoof sound per touchdown, by ground, gait and how hard
+   * it lands. Returns the unbind function. The 'horse' sound group stays resident while any horse is bound.
+   */
+  bindHorse(horse: { on(type: 'footfall', cb: (e: HorseFootfall) => void): () => void }): () => void {
+    this.horses++; void this.bank?.loadGroup('horse'); const off = horse.on('footfall', (e) => this.horseFootfall(e));
+    let bound = true; return () => { if (!bound) return; bound = false; off(); this.horses--; };
+  }
+  private horses = 0; private hoofCount = 0;
+  /** One hoof touchdown (also the entry point for tests and for horses not driven by the Horse class). */
+  horseFootfall(e: HorseFootfall) {
+    if (!this.env?.live) return; const [lx, ly, lz] = this.vm.listener.position, d = Math.hypot(e.position[0] - lx, e.position[1] - ly, e.position[2] - lz); if (d > 80) return;
+    const fam = HOOF_BY_SURFACE[e.surface] ?? 'hoof.hard', k = Math.max(0, Math.min(1, e.intensity));
+    // Hind hooves are a little smaller and land a touch lighter; a gallop's strike is brighter.
+    const rate = (e.hind ? 1.04 : 1) * (e.gait === 'gallop' ? 1.05 : 1) * this.env.rng.range(0.95, 1.05);
+    this.oneShot(fam, { category: 'footstep', at: e.position, gain: (0.3 + 0.7 * k) * (e.hind ? 0.9 : 1), rate, priority: 6 }); this.hoofCount++;
+  }
+
   async say(speaker: string, text: string, at: Vec3 | (() => Vec3), o: { emotion?: string; subtitle?: boolean } = {}) {
     if (!this.dialogue) return; const buf = this.voiceLib ? await this.voiceLib.get(speaker, o.emotion, text, 0.8) : null;
     this.dialogue.system.bark(text, at, speaker, o.subtitle ?? true, o.emotion ?? 'neutral', buf);
@@ -522,7 +551,7 @@ export class AudioSystem {
   get stats() {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 }, engineGrains: this.engineGrains ? { ...this.engineGrains.stats } : null,
-      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, route: { ...this.routeStats }, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
+      canyon: this.canyon?.state, hooves: this.hoofCount, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, route: { ...this.routeStats }, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
       dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };

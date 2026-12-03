@@ -263,6 +263,25 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Horse hooves, 1974 street names, voiceDuration (2026-12-03)
+- **Hooves:** `audio.bindHorse(horse)` subscribes to vehicles' `footfall` events (Horse.ts, 5dd45e7d: hansom cabs and
+  mounted police) and plays one hoof per touchdown. It returns the unbind function, and `audio.horseFootfall(e)` is the
+  direct entry. The 'horse' sound group stays resident while any horse is bound.
+  - Bakes (self-made): five grounds. Asphalt and concrete are hard; cobbles add a ring and a slip; dirt and grass are
+    soft; wood is boards; metal is a plate.
+  - Level follows the event's intensity. Hind hooves land a touch lighter; a gallop's strike is brighter.
+  - `npx tsx tools/audio/hoof-check.ts` passes:
+    - grounds are ≥ 5.1 dB apart (dirt vs wood is the closest pair);
+    - a gallop's strike is 4.2 dB over a walk's;
+    - a four-beat walk sounds all 28 of 28 footfalls;
+    - a hoof on asphalt is 7.9 dB over a person's step at 6 m.
+  - Listening file: `shots/audio/hooves.ogg`.
+- **1974 street names (engine cf01c3e9):** streets.json is taken from the engine branch, and route calls and dispatch
+  re-rendered (72 lines, 0 failures). The renders of Hudson Boulevard East/West, West 27th Drive and Lincoln Tunnel
+  Expressway are pruned. Route calls now say "Lincoln Tunnel Approach"; route-check passes with no placeholders.
+- **`audio.voiceDuration(speaker, text, emotion?)`:** seconds of the rendered line, or undefined when it isn't rendered,
+  for the cutscene voice host (engine c42d0175).
+
 ## More bird species by hour, and a voice batch (oversight priorities 3 and 0, 2026-12-03)
 **Birds.** Seven more species from 9 CC0 recordings (TRP's urban takes where they exist): northern cardinal, gray
 catbird, blue jay, American crow, herring gull, northern mockingbird and common grackle. They have no synthesized
