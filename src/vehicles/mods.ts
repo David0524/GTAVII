@@ -39,13 +39,13 @@ export const MODS: ModDef[] = [
   { id: 'fourBarrel', slot: 'carb', label: 'Four-barrel carburettor and intake', price: [120, 260], kind: 'performance', effect: '+12% torque, about 15% thirstier' },
   { id: 'hdSuspension', slot: 'suspension', label: 'Heavy-duty suspension', price: [150, 350], kind: 'performance', effect: 'springs +20%, shocks +40%, sway bar +80%: much less body roll and float' },
   { id: 'policeBrakes', slot: 'brakes', label: 'Police-spec brakes (metallic pads, bigger drums)', price: [180, 400], kind: 'performance', effect: '+30% braking force, fades far less when hot' },
-  { id: 'radialTyres', slot: 'tyres', label: 'Steel-belted radial tyres (set of four)', price: [160, 320], kind: 'performance', effect: '+10% grip, sharper turn-in, much better in the wet' },
+  { id: 'radialTyres', slot: 'tyres', label: 'Steel-belted radial tires (set of four)', price: [160, 320], kind: 'performance', effect: '+10% grip, sharper turn-in, much better in the wet' },
   { id: 'tintedGlass', slot: 'glass', label: 'Tinted glass', price: [60, 150], kind: 'cosmetic', effect: 'darker side and rear glass: witnesses can’t describe who was inside' },
   { id: 'hiddenCompartment', slot: 'hidden', label: 'Hidden compartment (behind the rear seat / under the bed)', price: [200, 600], kind: 'utility', effect: 'a stash that police searches miss (gameplay reads Vehicle.stash)' },
   { id: 'cbRadio', slot: 'radio', label: 'CB radio with whip antenna', price: [90, 250], kind: 'utility', effect: 'hear police and trucker chatter (gameplay); a tall whip antenna on the rear deck' },
-  { id: 'vinylRoof', slot: 'roof', label: 'Vinyl roof', price: [80, 200], kind: 'cosmetic', effect: 'changes the car’s description (a different roof colour)', excludes: TRUCKS },
-  { id: 'magWheels', slot: 'wheels', label: 'Slotted mag wheels', price: [140, 380], kind: 'cosmetic', effect: 'aluminium wheels: lighter (sharper response), changes the description', excludes: ['bus', 'garbage', 'fire', 'ladder'] },
-  { id: 'whitewallSwap', slot: 'whitewalls', label: 'Whitewall / blackwall swap', price: [50, 120], kind: 'cosmetic', effect: 'swaps to the opposite of the factory tyres: changes the description', excludes: TRUCKS },
+  { id: 'vinylRoof', slot: 'roof', label: 'Vinyl roof', price: [80, 200], kind: 'cosmetic', effect: 'changes the car’s description (a different roof color)', excludes: TRUCKS },
+  { id: 'magWheels', slot: 'wheels', label: 'Slotted mag wheels', price: [140, 380], kind: 'cosmetic', effect: 'aluminum wheels: lighter (sharper response), changes the description', excludes: ['bus', 'garbage', 'fire', 'ladder'] },
+  { id: 'whitewallSwap', slot: 'whitewalls', label: 'Whitewall / blackwall swap', price: [50, 120], kind: 'cosmetic', effect: 'swaps to the opposite of the factory tires: changes the description', excludes: TRUCKS },
   { id: 'plateSwap', slot: 'plates', label: 'Plate swap (clean plates from a junker)', price: [75, 300], kind: 'utility', effect: 'new plate number: breaks witness and police plate descriptions' },
 ];
 export const MOD_BY_ID = new Map(MODS.map((m) => [m.id, m]));

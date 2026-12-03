@@ -1417,3 +1417,8 @@ smoking and then burning.
 - **Quaternius pack:** retried from quaternius.com. Its files are on Google Drive, which still answers "Quota exceeded". Their horse is low-poly and flat-shaded anyway, so it wouldn't be a better close-up base.
 - **Shots:** shots/vehicles/horse_anatomy.jpg (`--only anatomy [--seed n]`) and the refreshed horse_*.jpg boards.
 - **vs RDR2:** RDR2's horses are scanned meshes with groomed fur and muscle deformation; we aren't there. The head now reads as a horse up close (jaw, cheek, orbit, nostrils, wet eye). The rest of the gap is fine muscle striation and the coat's short-hair texture at under 1 m.
+
+### Brand renames and US spelling (narrative 09a2da85, oversight)
+- brand.delacorte now displays as **Valmonde**; brand.shafter as **Shuffler Beer**. The ids are unchanged. Vehicles has no Mercer/Halvorsen strings.
+- Readable strings were linted against narrative's usspell WORDS. Fixed: mod labels and effects ("radial tires", "roof color", "aluminum wheels", "factory tires"), the witness color word "gray", and the test-lot HUD ("vapor lock").
+- Identifiers are left as they are, because other workstreams read them: the component kind `'tyre'`, the mod slot `'tyres'`, `radialTyres`, the failure `'vapourLock'` and the coat id `'grey'`. Any UI showing one should map it to display text.

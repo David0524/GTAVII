@@ -1850,7 +1850,7 @@ function wearShape(g: { wheels: { z: number; y: number; r: number }[]; halfW: nu
 
 /** Plain colour words a witness would use (nearest of a small period palette). */
 const COLOUR_WORDS: [string, number][] = [
-  ['white', 0xeeeae0], ['black', 0x161616], ['grey', 0x7a7a74], ['silver', 0xb0b0ac], ['red', 0xa02020], ['maroon', 0x5a1a1a],
+  ['white', 0xeeeae0], ['black', 0x161616], ['gray', 0x7a7a74], ['silver', 0xb0b0ac], ['red', 0xa02020], ['maroon', 0x5a1a1a],
   ['brown', 0x5a3a22], ['tan', 0xb89a6a], ['yellow', 0xe0b030], ['gold', 0xb08a3a], ['orange', 0xd0601a], ['green', 0x2f6a3a],
   ['light green', 0x9ab088], ['dark green', 0x1f3a26], ['blue', 0x2a4a8a], ['light blue', 0x8aa8c8], ['navy', 0x1a2440], ['cream', 0xe8dcb8], ['primer red', 0x6e3a2a],
 ];

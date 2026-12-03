@@ -15,7 +15,7 @@ try {
 const FALLBACK: BrandEntry[] = [
   { id: 'brand.checkmate_cab', name: 'Checkmate Cab', category: 'taxi maker', livery: 'Your move, Mac' },
   { id: 'brand.ostrander', name: 'Ostrander Motor Car Co.', category: 'carmaker' },
-  { id: 'brand.delacorte', name: 'Delacorte', category: 'carmaker' },
+  { id: 'brand.delacorte', name: 'Valmonde', category: 'carmaker' },
   { id: 'brand.whitcomb', name: 'Whitcomb', category: 'carmaker' },
   { id: 'brand.chrysalis', name: 'Chrysalis', category: 'carmaker / building' },
   { id: 'brand.mercys', name: "Mercy's", category: 'department store', livery: 'Have mercy on your wallet' },
