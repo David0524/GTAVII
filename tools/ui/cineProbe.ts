@@ -12,6 +12,8 @@ await withServer(async (base) => {
   await page.goto(`${base}/?title=0&quality=low`);
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema && (window as any).__T74.ui.state !== 'loading', null, { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 720_000, polling: 2000 });
+  // SC=mission.a,mission.b forces sideComplete for those missions (showIf {sideComplete})
+  if (process.env.SC) await page.evaluate(`(() => { const h = window.__T74.ui.cinema.host, ids = ${JSON.stringify((process.env.SC ?? '').split(','))}; const o = h.sideComplete?.bind(h); h.sideComplete = (m) => ids.includes(m) || !!o?.(m); })()`);
   await page.evaluate(`void window.__T74.ui.playCutscene(${JSON.stringify(id)}, { paused: true })`);
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema?.tl, null, { timeout: 240_000 });
   await page.evaluate(`(() => { const c = window.__T74.ui.cinema; c.setPaused(false); c.seek(${at}); })()`);

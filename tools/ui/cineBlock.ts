@@ -559,10 +559,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const house = { cho: seated(cho), lead: seated(lead), lou: louPort, harold: offstage(-726.6, -1574.0), mulvaney: offstage(-726.9, -1574.0) };
     const y42 = r2(heightAt(-731, -1558) + SIDEWALK);
     const harold: XZ = [-735.54, -1569.48], mul: XZ = [-734.22, -1569.48];
-    return {
-      film: { grade: 'night', exposureEV: -0.3, bloom: 1.2, vignette: 1.4 }, interior: 'interior.velvet_moon_lobby', anchor: { x: cho.at[0], z: cho.at[1] },
-      cast: { cho: { cast: 'char.albertine_cho', height: 1.6 }, lead: { cast: 'char.teddy_arce', height: 1.8 }, lou: { cast: 'char.lou_ferraro', height: 1.72 }, harold: { cast: 'char.harold_cho', height: 1.7 }, mulvaney: { cast: 'char.pier17_detective', height: 1.82 } },
-      shots: {
+    const shots: Record<string, { actors?: Record<string, { keys: { t: number }[] }> }> = {
         // the house from the back aisle: the two heads in row F, the empty seat, the beam over them from the booth port
         s1: { camera: { keys: fixCam([-733.2, 5.3, -1574.9], [-732.2, 4.1, -1587.5], 24, 6, [0, -0.05, -1.0]) }, actors: house },
         // Mrs. Cho in profile from the aisle, her hand on the empty seat's armrest
@@ -573,7 +570,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { ...house, cho: offstage(-726.3, -1574.0), lou: { keys: [{ t: 0, x: -729.6, y: 3.08, z: -1577.6, heading: r2(facing([-729.6, -1577.6], [-729.6, -1590])) }, { t: 2.0, x: -729.6, y: BY, z: behind.at[1], heading: r2(facing([-729.6, behind.at[1]], behind.at)) }, { t: 2.9, x: behind.at[0], y: BY, z: behind.at[1], heading: toScreen(behind) }],
             clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 2.8, clip: 'Sitting_Idle_Loop', blend: 0.4, loop: true }], ik: [{ t: 3.2, chain: 'hand_r', at: [lead.at[0], RY + 1.05, -1580.05], blend: 0.4 }], look: [{ t: 2.9, at: { actor: 'lead' }, blend: 0.4 }] } } },
         // the booth: Lou's hands at projector A's gate
-        s3: { camera: { keys: fixCam([-727.95, 10.95, -1574.75], [-728.84, 10.68, -1575.42], 85, 5) },
+        s3: { camera: { keys: fixCam([-727.55, 11.05, -1574.3], [-728.9, 10.68, -1575.42], 85, 5) },
           actors: { ...house, lou: { keys: [{ t: 0, x: -729.62, y: 9.4, z: -1575.42, heading: r2(facing([-729.62, -1575.42], [-728.84, -1575.42])) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }], ik: [{ t: 0, chain: 'hand_r', at: [-728.98, 10.68, -1575.3], blend: 0 }, { t: 0, chain: 'hand_l', at: [-728.98, 10.68, -1575.55], blend: 0 }], look: [{ t: 0, at: [-728.84, 10.68, -1575.42], blend: 0 }] } } },
         // [FILM] the main titles: high over 42nd St, looking west to the river
         s4: { screen: true, film: { ...film, grade: 'dusk', exposureEV: -0.2 }, camera: { keys: fixCam([-728, 46, -1556], [-1050, 8, -1552], 28, 7, [-6, -2, 0]) }, actors: house },
@@ -597,7 +594,19 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // the empty house from the stage: one seat on the aisle, empty
         s10: { camera: { toGameplay: true, keys: [...fixCam([-731.2, 4.7, -1589.6], [aisleSeat[0], 3.1, aisleSeat[1]], 24, 3.2), { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { cho: offstage(-726.3, -1574.0), lead: offstage(-726.6, -1574.4), lou: louAway, harold: offstage(-726.6, -1574.0), mulvaney: offstage(-726.9, -1574.0) } },
-      },
+    };
+    // actor keys run in absolute time across cuts: hold every actor on its last mark to the end of the shot, or it slides
+    // toward its next shot's mark for the whole of this one
+    const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes/side_screening.json'), 'utf8')) as { shots: { id: string; durationSec: number }[] };
+    for (const [sid, sh0] of Object.entries(shots)) {
+      const sh = shots[sid] = JSON.parse(JSON.stringify(sh0)) as typeof sh0;   /* the house blocking is shared between shots */
+      const dur = script.shots.find((q) => q.id === sid)?.durationSec; if (!dur) continue;
+      for (const a of Object.values(sh.actors ?? {})) { const last = a.keys[a.keys.length - 1]; if (last.t < dur - 0.05) a.keys = [...a.keys, { ...last, t: r2(dur - 0.02) }]; }
+    }
+    return {
+      film: { grade: 'night', exposureEV: -0.3, bloom: 1.2, vignette: 1.4 }, interior: 'interior.velvet_moon_lobby', anchor: { x: cho.at[0], z: cho.at[1] },
+      cast: { cho: { cast: 'char.albertine_cho', height: 1.6 }, lead: { cast: 'char.teddy_arce', height: 1.8 }, lou: { cast: 'char.lou_ferraro', height: 1.72 }, harold: { cast: 'char.harold_cho', height: 1.7 }, mulvaney: { cast: 'char.pier17_detective', height: 1.82 } },
+      shots,
     };
   },
 };
