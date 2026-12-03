@@ -247,6 +247,9 @@ function faceOf(pos: Float32Array, kind: Float32Array, lm: Record<string, number
  * The substituted head's face in our space (pre-lift), so glasses sit on *its* face, not on the
  * hidden one of ours. Works from the meta alone (the near-ring build worker has no geometry).
  */
+/** packed heads with our hair: drop their neck up to this far above the seam ring (m); our neck runs 22 mm above it, tucked
+ * under (?icttrim=). Trimming more (+12 mm) opened gaps under the jaw (Mayhew); the flange is the ICT neck stitch, open. */
+const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('icttrim=') ? +new URLSearchParams(location.search).get('icttrim')! : -0.002;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
   if (!f) return undefined;
@@ -354,7 +357,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   let idx0 = o.noCards || h.meta.lead || (typeof location !== 'undefined' && location.search.includes('rbnocards')) ? h.idx.slice(0, h.meta.skinIdx) : h.idx;
   if ((h.meta as { packed?: boolean }).packed && o.noCards && !(typeof location !== 'undefined' && location.search.includes('keepneckrim'))) {
     const below = new Uint8Array(n);
-    for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]); below[v] = p[1] < fit.ringY(p[0], p[2]) - 0.002 ? 1 : 0; }
+    for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]); below[v] = p[1] < fit.ringY(p[0], p[2]) + ICT_TRIM ? 1 : 0; }
     const keep: number[] = [];
     for (let i = 0; i < idx0.length; i += 3) { const a = idx0[i], b = idx0[i + 1], c = idx0[i + 2]; if (below[a] && below[b] && below[c]) continue; keep.push(a, b, c); }
     idx0 = (idx0 instanceof Uint32Array ? Uint32Array : Uint16Array).from(keep) as typeof idx0;

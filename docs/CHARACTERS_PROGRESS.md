@@ -2138,3 +2138,9 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **Fix:** only the upper lashes are drawn now (lash triangles below the eye centre are skipped).
 - **Hair:** his comb-over is on strands since board 83.
 - **Still open:** his face is still our generated head (no pool match for a 46-year-old Caucasian man with his build). A baked identity like the five women's (board 89) is the next step if close-ups need him.
+
+### Mayhew's baked identity: not shipped, the ICT neck stitch is open (2026-12-03) — shot 95
+- **Baked, not shipped:** I baked `cast_carl_mayhew` (synthesised ICT shape with MakeHuman CC0 middle-aged Caucasian male skin detail). The face reads as a real man at 85 mm.
+- **Why not:** the ICT head's neck bottom flares out past his neck as a jagged frill at the jaw. It's the same cause as the lighter "collar plate" on the cast women, and it shows most on his thicker neck.
+- **Tried:** trimming the ICT neck higher (`?icttrim=0.012`) opens gaps under the jaw instead.
+- **Status:** the spec stays in ict_leads.json marked "not shipped". The fix is in the cast path's neck stitch for packed heads; Delphine's lead path stitches cleanly and is the reference to diff against.

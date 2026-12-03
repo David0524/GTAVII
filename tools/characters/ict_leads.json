@@ -468,5 +468,50 @@
    "strength": 0.85
   },
   "status": "cast identity (oversight: doll faces); synthesised, MakeHuman CC0 skin detail"
+ },
+ "cast_carl_mayhew": {
+  "c": [
+   -1.9,
+   0.2,
+   1.0,
+   0.9,
+   -0.4,
+   0.5,
+   0.3,
+   -0.6,
+   0.4,
+   -0.2
+  ],
+  "tone": "#e2b59a",
+  "iris": "#4a5a6a",
+  "brow": "#6a6058",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "baked and NOT shipped (2026-12-03): the ICT neck stitch flares at his jaw (board 95); ship once the cast ICT neck is fixed"
  }
 }
