@@ -855,3 +855,31 @@ Boards: `docs/interiors/bank_branch_v3v4.jpg`, `velvet_moon_v3v4.jpg`, `penningt
 | ER | 36.3k | 20.8k |
 
 All six are within the 60k Low budget.
+
+## v4.1 fixes and queue top-ups (3 Dec)
+
+Board: `docs/interiors/v4_1_fixes.jpg`. The left column is v4; frames that are new in v4.1 have no left image.
+
+**Velvet Moon**
+- Seat rims are dropped because they striped. The front three rows get extra screen spill instead.
+- The film's roofline has setbacks, water tanks on legs and a spire.
+- Fix: the booth stair grew toward −x from the centre of its cell, so 0.6 m of stair and soffit stuck into the lobby. That was the black diagonal.
+- The standee now faces the doors on a strut, beside the ticket booth.
+- The concession has menu and one-sheet art slots and its own camera (`cam=4.6,1.6,3.4,270,-4`).
+
+**Gallery**
+- Art slots render a placeholder card (poster, menu, photo or notice) titled from the art id, in the gallery only.
+
+**Bank**
+- Floor glints are a stretched reflection, long toward the camera and narrow across. The decal's local axes are mapped to world space with screen derivatives, so the streak follows any building yaw.
+
+**Corwin**
+- Each room gets one riser, tucked into the corner with wall brackets (it was one per wall).
+- Corridors: one piece in each wall gap between doors (radiator, framed notice, fire-hose cabinet, extinguisher, butt can or folding chair), papers and milk at some doors, and a lit EXIT over the stair door. Corridors go from 1.5 to 3.5 props/m².
+
+**ER bays**
+- New: CRT monitors on wall arms, pillows, step stools, gowns on hooks, call cords, wall diagnostic sets, chart holders, tissue and glove boxes, bedpans and thermometers.
+- New: a glass-front instrument cabinet in trauma, a supply cart, a linen hamper, and a hand-wash sink with notices and a clock.
+- Density goes from 4.4 to 5.9 props/m².
+
+**Triangles, Low tier:** Velvet Moon 43.4k, ER 23.2k, Corwin 43.7k.

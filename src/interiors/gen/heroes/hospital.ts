@@ -241,6 +241,26 @@ export function genHospitalER(c: GenCtx) {
     for (const [gx, col] of [[-0.3, '#3a8a4a'], [-0.1, '#e8e8e0'], [0.15, '#2a2a2a']] as [number, string][]) { k.tube([cx + gx, 1.48, zEnd - 0.04], [cx + gx, 1.48, zEnd - 0.09], 0.035, tint(M.paintRed, col), 10); k.tube([cx + gx, 1.48, zEnd - 0.09], [cx + gx, 1.48, zEnd - 0.095], 0.03, tint(M.enamelWhite, '#f4f4ec'), 10); }
     k.box(cx + 0.28, 1.36, zEnd - 0.07, cx + 0.42, 1.6, zEnd - 0.04, tint(M.steel, '#5a5a56'), { occlude: false }); k.tube([cx + 0.35, 1.36, zEnd - 0.06], [cx + 0.3, 1.0, zEnd - 0.08], 0.006, M.black, 4);
     k.cyl(cx - 0.3, 1.24, zEnd - 0.04, 0.05, 0.12, tint(M.glass, '#d8e4e0'), 10);   // the suction bottle
+    // top-up (oversight queue): a CRT monitor on a wall arm, the pillow, a step stool, a gown on a hook, the call cord
+    { const mx = a + 0.95, mz = zEnd - 0.3;
+      k.box(mx - 0.02, 1.85, zEnd - 0.06, mx + 0.02, 1.95, zEnd - 0.01, STEEL, { occlude: false }); k.tube([mx, 1.9, zEnd - 0.05], [mx, 1.9, mz], 0.015, STEEL, 5);
+      k.bbox(mx, 1.9, mz - 0.05, 0.16, 0.13, 0.15, 0, tint(M.paintGrey, '#c8c4b8'), 0.02, { occlude: false });
+      k.box(mx - 0.12, 1.82, mz - 0.205, mx + 0.08, 1.98, mz - 0.2, tint(M.tvGlow, '#3a8a5a', { e: 0.6 }), { occlude: false });
+      const gz = zEnd - bd / 2 - 0.1;
+      k.bbox(cx, 0.86, gz + 0.68, 0.22, 0.05, 0.14, 0, tint(M.enamelWhite, '#f0ece4'), 0.04, { occlude: false });
+      k.at(0, () => { k.box(b - 0.6, 0, zb0 + 0.3, b - 0.3, 0.22, zb0 + 0.55, STEEL, { collide: 'cover' }); k.box(b - 0.62, 0.22, zb0 + 0.28, b - 0.28, 0.24, zb0 + 0.57, M.rubber, { occlude: false }); });
+      k.tube([b - 0.06, 1.7, zEnd - 1.6], [b - 0.14, 1.72, zEnd - 1.6], 0.008, M.chrome, 4);
+      k.box(b - 0.2, 0.9, zEnd - 1.78, b - 0.1, 1.68, zEnd - 1.42, tint(M.fabricDenim, '#9ab0c0'), { occlude: false });
+      k.tube([a + 0.6, 1.4, zEnd - 0.05], [a + 0.75, 0.9, zEnd - 0.4], 0.006, tint(M.paintRed, '#c8c0a0'), 3); k.cyl(a + 0.75, 0.84, zEnd - 0.4, 0.03, 0.06, tint(M.paintRed, '#c83a2a'), 6); }
+    // the wall diagnostic set (otoscope and ophthalmoscope heads on a charger), a chart holder, a tissue box, a glove box,
+    // a bedpan on the cabinet's lower shelf, a hanging thermometer
+    k.box(a + 1.3, 1.3, zEnd - 0.06, a + 1.55, 1.45, zEnd - 0.01, tint(M.paintGrey, '#d8d4c8'), { occlude: false });
+    for (const ox of [1.36, 1.49]) { k.cyl(a + ox, 1.45, zEnd - 0.04, 0.015, 0.14, M.black, 6); k.cyl(a + ox, 1.59, zEnd - 0.04, 0.02, 0.03, M.chrome, 6); }
+    k.box(b - 0.32, 1.1, zEnd - 0.04, b - 0.06, 1.4, zEnd - 0.01, tint(M.wood, '#a8885a'), { occlude: false }); k.box(b - 0.3, 1.12, zEnd - 0.045, b - 0.08, 1.36, zEnd - 0.04, tint(M.paper, '#f0ece0'), { occlude: false });
+    k.box(a + 0.22, 0.75, zEnd - 0.5, a + 0.34, 0.83, zEnd - 0.42, tint(M.paper, '#e8d8e8'), { occlude: false });
+    k.box(a + 0.38, 0.75, zEnd - 0.52, a + 0.5, 0.8, zEnd - 0.4, tint(M.paper, '#5a8ab8'), { occlude: false });
+    k.cyl(a + 0.35, 0.06, zEnd - 0.35, 0.12, 0.05, ENAMEL, 10);
+    k.cyl(a + 1.65, 1.2, zEnd - 0.03, 0.012, 0.18, tint(M.glass, '#e8e8f0'), 5);
     // an exam lamp on a wall arm, glove and towel dispensers, a sharps box, a shelf of dressings over the cabinet
     k.cyl(b - 0.15, 1.75, zEnd - 0.05, 0.04, 0.08, STEEL, 8); k.tube([b - 0.15, 1.8, zEnd - 0.05], [b - 0.5, 1.9, zEnd - 0.5], 0.012, STEEL, 5); k.tube([b - 0.5, 1.9, zEnd - 0.5], [b - 0.6, 1.75, zEnd - 0.65], 0.01, STEEL, 5);
     k.cyl(b - 0.6, 1.62, zEnd - 0.65, 0.11, 0.13, tint(M.enamelWhite, '#e8e8e0'), 12, { r1: 0.05 });
@@ -274,6 +294,27 @@ export function genHospitalER(c: GenCtx) {
   });
   k.box(x1 - 0.04, 1.4, tcz - 0.9, x1 - 0.02, 2.0, tcz - 0.1, tint(M.enamelWhite, '#f4f8ff', { e: 1.2 }), { occlude: false });   // X-ray viewbox
   k.at(0, () => P.shelves(k, { x: bx1 + 0.35, z: tcz - 0.2, yaw: -Math.PI / 2 }, 1.6, { h: 1.0, d: 0.35, levels: 3, goods: 'boxes', mat: STEEL }));
+  // top-up: a glass-fronted instrument cabinet of bottles and trays in trauma; a supply cart and a linen hamper by the bays
+  k.at(0, () => {
+    const gx = x1 - 0.3, gz = zHall1 + 1.4;
+    G.bb(k, { x: gx, z: gz, yaw: Math.PI / 2 }, -0.45, 0, -0.2, 0.45, 1.9, 0.2, ENAMEL, 0.012, { collide: 'cover' });
+    k.box(gx - 0.205, 0.9, gz - 0.42, gx - 0.2, 1.85, gz + 0.42, tint(M.glass, '#c8d8d8'), { glass: true, occlude: false });
+    for (let sh = 0; sh < 3; sh++) for (let q = 0; q < 6; q++) k.cyl(gx - 0.05, 0.95 + sh * 0.3, gz - 0.35 + q * 0.14, 0.03 + (q % 2) * 0.01, 0.1 + (q % 3) * 0.04, tint(M.glass, ['#8a5a2a', '#e8e8e0', '#4a7a9a'][q % 3]), 8);
+    const sx = bx1 - 1.6, sz = zHall1 + 0.45;
+    G.bb(k, { x: sx, z: sz, yaw: 0 }, -0.35, 0.12, -0.22, 0.35, 0.95, 0.22, STEEL, 0.015, { collide: 'cover' });
+    for (let d = 0; d < 4; d++) k.box(sx - 0.32, 0.18 + d * 0.19, sz - 0.235, sx + 0.32, 0.33 + d * 0.19, sz - 0.225, tint(M.steel, '#c0c4bc'), { occlude: false });
+    for (const [lx, lz] of [[-0.3, -0.18], [0.3, -0.18], [-0.3, 0.18], [0.3, 0.18]]) k.cyl(sx + lx, 0, sz + lz, 0.04, 0.12, M.rubber, 8);
+    for (let q = 0; q < 5; q++) k.box(sx - 0.3 + q * 0.12, 0.95, sz - 0.12, sx - 0.2 + q * 0.12, 1.02 + (q % 2) * 0.04, sz + 0.12, tint(M.paper, ['#f0ece0', '#c8d8e8', '#e8d8c8'][q % 3]), { occlude: false });
+    const hx = x0 + 1.4, hz = zHall1 + 0.45;
+    for (const [lx, lz] of [[-0.25, -0.2], [0.25, -0.2], [-0.25, 0.2], [0.25, 0.2]]) k.cyl(hx + lx, 0, hz + lz, 0.012, 0.85, M.chrome, 5);
+    k.box(hx - 0.27, 0.35, hz - 0.22, hx + 0.27, 0.85, hz + 0.22, tint(M.fabricDenim, '#d8dcd4'), { occlude: false });
+    k.bbox(hx, 0.88, hz, 0.24, 0.06, 0.19, 0, tint(M.enamelWhite, '#f0f0ea'), 0.04, { occlude: false });
+  });
+  // the bays' face of the screen wall: a hand-wash sink, a paper-towel box, notices and a clock
+  k.at(0, () => P.sink(k, { x: x0 + 2.8, z: zHall1 + 0.3, yaw: Math.PI }));
+  k.box(x0 + 3.15, 1.2, zHall1 + 0.01, x0 + 3.4, 1.45, zHall1 + 0.12, tint(M.enamelWhite, '#f0f0ea'), { occlude: false });
+  for (let q = 0; q < 3; q++) k.artSlot('notice', x0 + 3.9 + q * 0.6, 1.6, zHall1 + 0.02, 0.4, 0.55, 0, 1);
+  P.wallClock(k, (x0 + bx1) / 2 + 1.0, 2.5, zHall1 + 0.04, 0, 1);
   // suspended ceiling grid (T-bars at 0.6 x 1.2 m) over the bays and the corridor
   for (const [gz0, gz1, gc] of [[zHall1, zEnd, bays], [zWait, zHall1, hall]] as [number, number, number][]) {
     k.use(gc);
