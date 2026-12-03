@@ -27,8 +27,12 @@ await withServer(async (base) => {
     sc.traverse((o) => { if (!o.isMesh) return; const p = o.getWorldPosition(tmp.clone()); const d = p.distanceTo(cam.position); if (d < 4) { let vis = true, q = o; while (q) { if (!q.visible) vis = false; q = q.parent; } out.hits.push([o.name || o.type, o.parent && o.parent.name, p.toArray().map((n) => +n.toFixed(2)), +d.toFixed(2), vis, o.frustumCulled, o.layers.mask, o.material && o.material.name]); } });
     out.hits.sort((a, b) => a[3] - b[3]); out.hits = out.hits.slice(0, 40);
     out.camLayers = cam.layers.mask; out.near = cam.near; out.far = cam.far;
+    const c = T.ui.cinema; out.shot = c.tl.shots[c.tl.shotIndexAt(c.t)].id; out.t = c.t; out.pose = c.pose;
+    out.heads = Object.fromEntries((c.tl.actorIds ?? []).map((id) => [id, c.host.actors?.joint?.(id, 'Head'), ]));
+    const ray = c.host.cameraRay; out.rayAhead = ray ? ray(cam.position.toArray(), v.toArray(), 12) : 'no ray';
     return out; })()`);
   console.log(JSON.stringify(r, null, 0));
+  await page.screenshot({ path: `shots/cine/probe_${id}_${at}.png` });
   await browser.close();
 });
 process.exit(0);
