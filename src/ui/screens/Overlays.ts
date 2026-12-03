@@ -7,6 +7,7 @@
  *  - WeaponSelect: mobile-first selector constrained by concealment (what a witness would see).
  *  - Choices: dialogue choices (≤ 4, ~40 chars, large buttons; untimed, or a visible fuse ≥ 6 s).
  */
+import { hydrateItemArt } from '../itemArt';
 import type { UiHost, ShopView, ItemView, DialogueChoice } from '../host/types';
 import type { Input } from '../../input/Input';
 import type { NavItem } from '../MenuNav';
@@ -39,11 +40,7 @@ export class ShopCounter extends Modal {
       pv.innerHTML = `<div class="pv-art">${icon(ic, 220)}</div><b class="pv-nm">${esc(name)}</b>${note ? `<p class="pv-note">${esc(note)}</p>` : ''}
         <ul class="pv-facts">${facts.map((f) => `<li>${f}</li>`).join('')}</ul><div class="pv-price"><b class="a-num">${price}</b>${warn ? `<em>${warn}</em>` : ''}</div>`;
       // the thing itself, as the street draws it (engine itemThumb); the drawn icon stays if the render fails
-      pv.dataset.item = itemId;
-      if (itemId && this.host.itemThumb) void itemThumbUrl(this.host, itemId).then((url) => {
-        if (!url || pv.dataset.item !== itemId) return;
-        const art = pv.querySelector('.pv-art'); if (art) art.innerHTML = `<img src="${url}" alt="">`;
-      });
+      const art = pv.querySelector<HTMLElement>('.pv-art'); if (art && itemId) hydrateItemArt(this.host, art, itemId);
     };
     const close = document.createElement('button'); close.className = 'u-btn'; close.textContent = 'Leave'; this.root.querySelector('.close')!.appendChild(close);
     const counter = this.root.querySelector('.sh-counter')!;
@@ -130,32 +127,91 @@ export class LeadPicker extends Modal {
   }
 }
 
+/**
+ * The weapon wheel (oversight 2026-12-03, GTA VI pass): hold the selector, aim at a slot, let go to draw it. Our own
+ * 1974 object, not Rockstar's: a ring of black enamel segments with a chrome rim, the lit segment in cream enamel, each
+ * gun as the street draws it (engine itemThumb; the drawn icon until then), the name, rounds and what your coat hides in
+ * the centre. Direction picks (mouse, either stick, or the finger still down from the long-press); release equips; a
+ * tap or click on a slot works too. Time slows while it's open when gameplay offers setTimeScale.
+ */
 export class WeaponSelect extends Modal {
+  private opts: (ItemView | null)[] = [];
+  private hold = false; private sel = -1; private r0 = 110;
+  private off: (() => void) | null = null;
   constructor(input: Input, private host: UiHost) { super(input, 'u-weapons'); }
-  openSelect() { this.show(); this.render(); }
+  openSelect() {
+    this.show(); this.render();
+    this.hold = this.input.isHeld('weaponSelect') || document.body.classList.contains('touch');
+    this.host.setTimeScale?.(0.3);
+    const mv = (e: PointerEvent) => this.aim(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2);
+    const up = () => { if (this.hold && document.body.classList.contains('touch') && this.sel >= 0) this.pick(this.sel); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    this.off = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+  }
+  hide() { this.off?.(); this.off = null; this.host.setTimeScale?.(1); super.hide(); }
+  private pick(i: number) { const w = this.opts[i]; this.host.act({ kind: 'equip', item: w ? w.id : null }); this.hide(); }
+  /** A direction from the centre picks the slot under it (inside the hub nothing changes). */
+  private aim(dx: number, dy: number) {
+    if (Math.hypot(dx, dy) < this.r0 * 0.45) return;
+    const n = this.opts.length, a = (Math.atan2(dy, dx) + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2);
+    const i = Math.floor((a / (Math.PI * 2)) * n + 0.5) % n;
+    if (i !== this.sel) this.nav.focus(i);
+  }
+  private focusSlot(i: number) {
+    this.sel = i;
+    this.root.querySelectorAll('.ws-seg').forEach((g, k) => g.classList.toggle('on', k === i));
+    const w = this.opts[i], inv = this.host.inventory();
+    const HIDES: Record<string, string> = { pocket: 'a pocket gun', jacket: 'a jacket gun', longcoat: 'a long gun under the coat', bag: 'what fits in the bag', visible: 'nothing' };
+    const state = w ? ({ hidden: 'Drawn, only who\'s looking sees it', printing: 'Printing even holstered', visible: 'Everyone sees it' } as Record<string, string>)[w.state] : 'Nothing showing';
+    this.root.querySelector('.ws-hub')!.innerHTML = `<b class="ws-nm">${w ? esc(w.name.replace(/\s*".*?"/, '')) : 'Bare hands'}</b>
+      ${w?.ammo ? `<span class="ws-ct a-num">${w.ammo.loaded}<small> / ${w.ammo.spare}</small></span>` : ''}
+      <span class="ws-st${w?.state === 'visible' ? ' bad' : ''}">${state}</span><span class="ws-coat">${esc(inv.outfit.name)} · hides ${HIDES[inv.outfit.hides]}</span>`;
+  }
+  update(dt: number) {
+    if (!this.open) return;
+    // either stick aims; letting go of the held selector draws the slot under it
+    const p = this.input.pad, st = Math.hypot(p.ls[0], p.ls[1]) > 0.5 ? p.ls : Math.hypot(p.rs[0], p.rs[1]) > 0.5 ? p.rs : null;
+    if (st) this.aim(st[0] * 100, st[1] * 100);   /* pad y is down-positive, as the screen's */
+    if (this.hold && !document.body.classList.contains('touch') && !this.input.isHeld('weaponSelect')) { if (this.sel >= 0) this.pick(this.sel); else this.hide(); return; }
+    if (st) return;   /* the stick aims the wheel; the list nav would fight it */
+    super.update(dt);
+  }
   private render() {
     const inv = this.host.inventory(), items: NavItem[] = [];
     const weapons = inv.items.filter((i) => i.kind === 'weapon');
-    const HIDES: Record<string, string> = { pocket: 'a pocket gun', jacket: 'a jacket gun', longcoat: 'a long gun under the coat', bag: 'what fits in the bag', visible: 'nothing' };
-    const rx = Math.min(300, innerWidth * (innerHeight < 480 ? 0.17 : 0.3)), ry = Math.min(190, innerHeight * (innerHeight < 480 ? 0.25 : 0.3));
-    // DESIGN_A: no boxes. A hairline ring over the live street, a square node per weapon, the label outside it.
-    this.root.innerHTML = `<div class="ws-ring"><svg class="ws-orbit" width="${rx * 2 + 4}" height="${ry * 2 + 4}" style="left:${-rx - 2}px;top:${-ry - 2}px"><ellipse cx="${rx + 2}" cy="${ry + 2}" rx="${rx}" ry="${ry}"/></svg>
-      <div class="ws-centre"><span class="a-label">Wearing</span><b>${esc(inv.outfit.name)}</b><span>Hides ${HIDES[inv.outfit.hides]}</span></div></div>`;
-    const ring = this.root.querySelector('.ws-ring')!;
-    const opts: (ItemView | null)[] = [null, ...weapons];
-    opts.forEach((w, i) => {
-      const a = (i / opts.length) * Math.PI * 2 - Math.PI / 2;
-      const cx = Math.cos(a), cy = Math.sin(a);
-      const side = Math.abs(cx) < 0.3 ? (cy < 0 ? 't' : 'b') : cx > 0 ? 'r' : 'l';
+    this.opts = [null, ...weapons];
+    const n = this.opts.length, small = Math.min(innerWidth, innerHeight);
+    const R = Math.round(Math.min(250, small * 0.42)), r0 = this.r0 = Math.round(R * 0.54), gap = n > 1 ? 0.035 : 0;
+    const P = (r: number, a: number) => `${(R + Math.sin(a) * r).toFixed(1)} ${(R - Math.cos(a) * r).toFixed(1)}`;
+    const seg = (i: number) => {
+      const a0 = ((i - 0.5) / n) * Math.PI * 2 + gap, a1 = ((i + 0.5) / n) * Math.PI * 2 - gap, big = a1 - a0 > Math.PI ? 1 : 0;
+      return n === 1 ? `M ${P(R - 2, 0)} A ${R - 2} ${R - 2} 0 1 1 ${P(R - 2, -0.0001)} Z M ${P(r0, 0)} A ${r0} ${r0} 0 1 0 ${P(r0, -0.0001)} Z`
+        : `M ${P(r0, a0)} L ${P(R - 2, a0)} A ${R - 2} ${R - 2} 0 ${big} 1 ${P(R - 2, a1)} L ${P(r0, a1)} A ${r0} ${r0} 0 ${big} 0 ${P(r0, a0)} Z`;
+    };
+    this.root.innerHTML = `<div class="ws-wheel" style="--R:${R}px;--r0:${r0}px">
+      <svg class="ws-svg" width="${R * 2}" height="${R * 2}" viewBox="0 0 ${R * 2} ${R * 2}">
+        <defs><linearGradient id="wsChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2ee"/><stop offset=".45" stop-color="#8d8a84"/><stop offset=".55" stop-color="#c9c6c0"/><stop offset="1" stop-color="#5e5b56"/></linearGradient>
+          <radialGradient id="wsEnamel" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#1b1714"/><stop offset="1" stop-color="#0d0b0a"/></radialGradient></defs>
+        <circle cx="${R}" cy="${R}" r="${R - 1}" fill="none" stroke="url(#wsChrome)" stroke-width="2"/>
+        ${this.opts.map((_, i) => `<path class="ws-seg" d="${seg(i)}"/>`).join('')}
+        <circle cx="${R}" cy="${R}" r="${r0 - 6}" class="ws-disc"/>
+      </svg>
+      <div class="ws-hub"></div></div>`;
+    const wheel = this.root.querySelector('.ws-wheel')!;
+    this.opts.forEach((w, i) => {
+      const a = (i / n) * Math.PI * 2, rm = (R + r0) / 2;
       const b = document.createElement('button');
-      b.className = `ws-opt ws-${side} ${w ? w.state : 'hidden'}${(w ? w.equipped : !weapons.some((x) => x.equipped)) ? ' eq' : ''}`;
-      b.style.setProperty('--x', `${cx * rx}px`); b.style.setProperty('--y', `${cy * ry}px`);
-      b.innerHTML = `<i class="node"></i><span class="lb">${w ? `<b>${esc(w.name.replace(/\s*".*?"/, ''))}${w.ammo ? ` <span class="a-num">${w.ammo.loaded}<small>+${w.ammo.spare}</small></span>` : ''}</b><em>${{ hidden: 'Drawn, only who\'s looking sees', printing: 'Printing even holstered', visible: 'Everyone sees it' }[w.state]}</em>` : '<b>Bare hands</b><em>Nothing showing</em>'}</span>`;
-      ring.appendChild(b);
-      items.push({ el: b, activate: () => { this.host.act({ kind: 'equip', item: w ? w.id : null }); this.hide(); } });
+      b.className = `ws-slot${w && w.equipped || (!w && !weapons.some((x) => x.equipped)) ? ' eq' : ''}`;
+      b.style.setProperty('--x', `${(Math.sin(a) * rm).toFixed(1)}px`); b.style.setProperty('--y', `${(-Math.cos(a) * rm).toFixed(1)}px`);
+      b.innerHTML = `<span class="art">${w ? icon('weapon', 64) : '<span class="hands">Hands</span>'}</span>${w?.ammo ? `<span class="n a-num">${w.ammo.loaded + w.ammo.spare}</span>` : ''}`;
+      b.setAttribute('aria-label', w ? w.name : 'Bare hands');
+      if (w) hydrateItemArt(this.host, b.querySelector<HTMLElement>('.art')!, w.id);
+      wheel.appendChild(b);
+      items.push({ el: b, focus: () => this.focusSlot(i), activate: () => this.pick(i) });
     });
     this.setNav(items);
-    const cur = opts.findIndex((w) => (w ? w.equipped : false)); if (cur > 0) this.nav.focus(cur);
+    const cur = Math.max(0, this.opts.findIndex((w) => (w ? w.equipped : false)));
+    this.nav.focus(cur); this.focusSlot(cur);
   }
 }
 
@@ -210,10 +266,3 @@ export class Choices extends Modal {
   }
 }
 
-/** One render per item id for the session (engine caches too); null when the host can't render (headless WebGPU readback). */
-const thumbUrls = new Map<string, Promise<string | null>>();
-function itemThumbUrl(host: UiHost, id: string): Promise<string | null> {
-  let p = thumbUrls.get(id);
-  if (!p) { p = host.itemThumb!(id).then((b) => URL.createObjectURL(b), () => null); thumbUrls.set(id, p); }
-  return p;
-}
