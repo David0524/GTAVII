@@ -233,8 +233,9 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
       if (kind === 1) { k.box(gx - 0.32, y0 + 1.3, Math.min(fz, fz + side * 0.015), gx + 0.32, y0 + 1.85, Math.max(fz, fz + side * 0.015), tint(M.woodDark, '#5a3a24'), { occlude: false }); k.artSlot('notice', gx, y0 + 1.575, wz + side * 0.04, 0.56, 0.47, 0, side); }
     }
     for (const q of rooms) if (q.front ? cr.chance(0.35) : cr.chance(0.25)) { const pz = q.front ? cz0 + 0.3 : cz1 - 0.3; k.box(q.door - 0.18, y0 + 0.001, pz - 0.12, q.door + 0.12, y0 + 0.03, pz + 0.12, tint(M.paper, '#d8d0b8'), { occlude: false }); if (cr.chance(0.4)) k.cyl(q.door + 0.25, y0, pz, 0.04, 0.22, tint(M.glass, '#f0f0ea'), 8); }
-    k.box(dx0 + 0.2, y0 + 2.2, cz1 - 0.06, dx0 + 0.7, y0 + 2.36, cz1 - 0.02, tint(M.bulb, '#ff3a2a', { e: 1.5 }), { occlude: false });
-    k.light(dx0 + 0.45, y0 + 2.1, cz1 - 0.3, [1.0, 0.25, 0.2], 0.25, 'neon');
+    k.box(dx0 + 0.18, y0 + 2.18, cz1 - 0.08, dx0 + 0.72, y0 + 2.38, cz1 - 0.02, tint(M.steel, '#3a3a36'), { occlude: false });
+    k.box(dx0 + 0.21, y0 + 2.21, cz1 - 0.085, dx0 + 0.69, y0 + 2.35, cz1 - 0.08, tint(M.bulb, '#ff3020', { e: 2.6 }), { occlude: false });
+    k.light(dx0 + 0.45, y0 + 2.1, cz1 - 0.35, [1.0, 0.22, 0.16], 0.55, 'neon');
   }
   if (viewBack) {
     // a short passage north from the corridor to the exterior wall, window at its end
@@ -260,7 +261,8 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
     k.marker('prop', wx + sgn * 0.6, y0, cz0 + 0.8, 'window to the Empire Estate Building');
     k.marker('wait', wx + sgn * 0.6, y0, cz0 + 0.8, 'the window at the end of the hall');
   }
-  for (let x = cx0 + 1.5; x < L.x1; x += 4) P.bareBulb(k, x, (cz0 + cz1) / 2, y0 + H, r.chance(0.2) ? 0.3 : 1.0);
+  for (let x = cx0 + 1.5; x < L.x1; x += 4) P.bareBulb(k, x, (cz0 + cz1) / 2, y0 + H, r.chance(0.2) ? 0.3 : 1.3);
+  P.globeLight(k, (cx0 + L.x1) / 2 + 0.7, (cz0 + cz1) / 2, y0 + H, 1.8);   // oversight: one more pool partway down the corridor
   k.at(y0, () => G.wallPayphone(k, { x: L.x1 - 0.02, z: (cz0 + cz1) / 2, yaw: Math.PI / 2 }, `hall phone, floor ${floorLabel}`));
   k.marker('hide', cx0 + 0.4, y0, cz1 - 0.3, 'linen closet');
   k.marker('stash', cx0 + 0.3, y0 + 2.6, cz0 + 0.3, 'loose ceiling tile');

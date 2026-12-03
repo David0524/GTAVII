@@ -320,7 +320,7 @@ function albedoNode() {
   })();
 }
 
-export function createInteriorMaterial(o: { texSize?: 512 | 1024 } = {}): THREE.MeshBasicNodeMaterial {
+export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024 } = {}): THREE.MeshBasicNodeMaterial {
   void loadSurfaceTextures((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/', o.texSize ?? 512);
   const mat = new THREE.MeshBasicNodeMaterial();
   const lampPower = uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1);

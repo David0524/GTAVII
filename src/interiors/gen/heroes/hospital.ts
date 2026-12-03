@@ -311,7 +311,15 @@ export function genHospitalER(c: GenCtx) {
     k.bbox(hx, 0.88, hz, 0.24, 0.06, 0.19, 0, tint(M.enamelWhite, '#f0f0ea'), 0.04, { occlude: false });
   });
   // the bays' face of the screen wall: a hand-wash sink, a paper-towel box, notices and a clock
-  k.at(0, () => P.sink(k, { x: x0 + 2.8, z: zHall1 + 0.3, yaw: Math.PI }));
+  k.at(0, () => {   // a bevelled porcelain hand-wash basin on a pedestal, wrist-action taps, a soap dish, a splash tile
+    const f = { x: x0 + 2.8, z: zHall1 + 0.02, yaw: Math.PI };
+    G.bb(k, f, -0.3, 0.72, 0.0, 0.3, 0.86, 0.46, tint(M.enamelWhite, '#ecebe4'), 0.03, { collide: 'cover' });
+    G.bb(k, f, -0.24, 0.84, 0.06, 0.24, 0.865, 0.38, tint(M.enamelWhite, '#c8ccc8'), 0.02);
+    const [px, pz] = P.toWorld(f, 0, 0.12); k.cyl(px, 0, pz, 0.09, 0.72, tint(M.enamelWhite, '#e4e3dc'), 12, { r1: 0.07 });
+    for (const sx of [-0.12, 0.12]) { const [tx, tz] = P.toWorld(f, sx, 0.05); k.cyl(tx, 0.86, tz, 0.02, 0.12, M.chrome, 8); const [ex, ez] = P.toWorld(f, sx, 0.2); k.tube([tx, 0.97, tz], [ex, 0.99, ez], 0.008, M.chrome, 5); }
+    const [sx2, sz2] = P.toWorld(f, 0.22, 0.04); k.cyl(sx2, 0.865, sz2, 0.04, 0.015, M.chrome, 8);
+    G.bb(k, f, -0.4, 0.86, -0.012, 0.4, 1.3, 0.0, tint(M.subway, '#e8eee8'), 0.004);
+  });
   k.box(x0 + 3.15, 1.2, zHall1 + 0.01, x0 + 3.4, 1.45, zHall1 + 0.12, tint(M.enamelWhite, '#f0f0ea'), { occlude: false });
   for (let q = 0; q < 3; q++) k.artSlot('notice', x0 + 3.9 + q * 0.6, 1.6, zHall1 + 0.02, 0.4, 0.55, 0, 1);
   P.wallClock(k, (x0 + bx1) / 2 + 1.0, 2.5, zHall1 + 0.04, 0, 1);

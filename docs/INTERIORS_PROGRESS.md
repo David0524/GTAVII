@@ -883,3 +883,20 @@ Board: `docs/interiors/v4_1_fixes.jpg`. The left column is v4; frames that are n
 - Density goes from 4.4 to 5.9 props/m².
 
 **Triangles, Low tier:** Velvet Moon 43.4k, ER 23.2k, Corwin 43.7k.
+
+## Phone budget, per interior (engine, 3 Dec)
+
+Per resident interior on Low: ≤150k tris, ≤80 draws, ≤16 MB textures (KTX2, lightmaps included), ≤4 dynamic lights with 1 shadowed. I keep my own ≤60k Low tris target.
+
+| Interior | Low tris | Draws (all cells resident; portals cull most) | Textures | Dynamic lights | Shadow candidates (`shade`) | Baked lights |
+|---|---|---|---|---|---|---|
+| Velvet Moon | 43.4k | ~9 | shared 10.5 MB | 0 | 0 | 66 |
+| Bank | 43.0k | ~5 | shared 10.5 MB | 0 | 26 | 62 |
+| ER | 23.4k | ~12 | shared 10.5 MB | 0 | 2 | 22 |
+| Corwin (36 cells) | 44.4k | ~76 (one floor's cells are about 12) | shared 10.5 MB | 0 | 1 | 62 |
+| Precinct | 37.7k | ~11 | shared 10.5 MB | 0 | 0 | 20 |
+| Carmen 5D (28 cells incl. stair) | 25.7k | ~55 (the flat alone is about 10) | shared 10.5 MB | 0 | 4 | 42 |
+
+- **Textures:** every interior shares one 20-layer surface array (albedo plus detail). Each costs 2 × 20 × S² × 4 B: at 512² that is 42 MB, over budget. Low and phones now load 256² (10.5 MB, downsampled from the 512 files). Medium is 512² on desktop and High/Ultra 1024² on desktop. Lighting is baked into vertices, so there are no lightmap textures. KTX2 compression of the array is open for the engine and would cut it further.
+- **Lights:** all interior light is baked, so none is dynamic. Only `shade` lights are shadow candidates; LightOut says the engine promotes the 2 nearest the camera per cell. On Low it should take 1, which keeps the bank's 26 globe pools within budget.
+- **Draws:** the interior material is shared, so each cell costs one opaque and one glass draw, plus doors and models. The Corwin and Carmen's tower stay under 80 only because portal culling keeps a single floor resident.

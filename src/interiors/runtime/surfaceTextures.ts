@@ -39,7 +39,7 @@ async function pixels(url: string, S: number): Promise<Uint8ClampedArray | null>
  * orm R=AO G=rough B=metal); the interim detail array packs normal.xy, AO and roughness for the unlit material.
  */
 let loading: Promise<void> | null = null;
-export function loadSurfaceTextures(base: string, size: 512 | 1024 = 512): Promise<void> {
+export function loadSurfaceTextures(base: string, size: 256 | 512 | 1024 = 512): Promise<void> {
   if (loading || typeof OffscreenCanvas === 'undefined') return loading ?? Promise.resolve();
   if (size !== S) {
     S = size;
@@ -51,7 +51,7 @@ export function loadSurfaceTextures(base: string, size: 512 | 1024 = 512): Promi
     await Promise.all(SLOTS.map(async (slot, layer) => {
       const e = (manifest as Record<string, { files: Record<string, string> | string[] }>)[slot];
       const files = Array.isArray(e.files) ? Object.fromEntries(e.files.map((f) => [f.replace(/\.\w+$/, '').split('/').pop()!, f])) : e.files;
-      const tier = S === 512 ? '512/' : '';
+      const tier = S <= 512 ? '512/' : '';   // 256 (phones) downsamples the 512 files
       const path = (k: string) => { const f = (files as Record<string, string>)[k]; return f ? `${base}textures/interiors/${slot}/${tier}${f.split('/').pop()}` : null; };
       const [al, nm, om] = await Promise.all(['albedo', 'normal', 'orm'].map((k) => (path(k) ? pixels(path(k)!, S) : Promise.resolve(null))));
       const ao = om, ro = om;
