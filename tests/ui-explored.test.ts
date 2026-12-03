@@ -152,7 +152,7 @@ test('MapModel save round-trip keeps the grid', () => {
 
 test('ui.v1 fixture migrates to v2 and is seeded from known places and the player', () => {
   const s = migrate(load('ui.v1.json'));
-  assert.equal(s.sections.ui.v, 2);
+  assert.equal(s.sections.ui.v, 3); // v3 (news) since; the grid arrived in v2
   const ui = s.sections.ui.data as { explored: string | null };
   assert.equal(ui.explored, null, 'migration marks the save for seeding');
   const places = (JSON.parse(fs.readFileSync('public/data/ui/places.json', 'utf8')) as PlacesFile).places;
@@ -183,7 +183,7 @@ test('restoreExplored: null seeds, absent or damaged is empty, valid loads', () 
 test('ui.v2 fixture loads, validates and restores its grid', () => {
   const s = migrate(load('ui.v2.json'));
   const ui = s.sections.ui.data as { explored: string };
-  assert.equal(s.sections.ui.v, 2);
+  assert.equal(s.sections.ui.v, 3);
   const g = Explored.deserialize(ui.explored);
   assert.ok(g.exploredCount > 100 && g.isExplored(-2, -19) && g.isExplored(-205, -300));
   assert.ok(ui.explored.length < 6144);

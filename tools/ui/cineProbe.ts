@@ -24,7 +24,7 @@ await withServer(async (base) => {
     const v = cam.getWorldDirection(cam.position.clone()); out.dir = v.toArray();
     // every mesh within 4 m of the camera: name, world position, visible chain, layers
     const tmp = cam.position.clone();
-    sc.traverse((o) => { if (!o.isMesh) return; const p = o.getWorldPosition(tmp.clone()); const d = p.distanceTo(cam.position); if (d < 4) { let vis = true, q = o; while (q) { if (!q.visible) vis = false; q = q.parent; } out.hits.push([o.name || o.type, o.parent && o.parent.name, p.toArray().map((n) => +n.toFixed(2)), +d.toFixed(2), vis, o.frustumCulled, o.layers.mask, o.material && o.material.name]); } });
+    sc.traverse((o) => { if (!o.isMesh) return; const p = o.getWorldPosition(tmp.clone()); const d = p.distanceTo(cam.position); if (d < ${Number(process.env.R ?? 4)}) { let vis = true, q = o; while (q) { if (!q.visible) vis = false; q = q.parent; } out.hits.push([o.name || o.type, o.parent && o.parent.name, p.toArray().map((n) => +n.toFixed(2)), +d.toFixed(2), vis, o.frustumCulled, o.layers.mask, o.material && o.material.name]); } });
     out.hits.sort((a, b) => a[3] - b[3]); out.hits = out.hits.slice(0, 40);
     out.camLayers = cam.layers.mask; out.near = cam.near; out.far = cam.far;
     const c = T.ui.cinema; out.shot = c.tl.shots[c.tl.shotIndexAt(c.t)].id; out.t = c.t; out.pose = c.pose;

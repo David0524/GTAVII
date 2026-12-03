@@ -281,7 +281,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // Manny at the desk holding the phone out over the glass; Teddy; then back to play
         s5: { camera: { toGameplay: true, keys: [...shot('medium', { at: [-283.5, -678.05], y: Y }, odessa, S, 35, 3.2, { cover: 1.9, height: 1.45 }), { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { odessa: strip(seated('odessa', odessa)), bernard: strip(seated('bernard', bernard)),
-            manny: actor(manny, teddy, 'idle_relaxed', 'teddy', { props: [{ t: 0, prop: 'phone_handset', attach: 'hand_r' }], ik: [{ t: 0.3, chain: 'hand_r', at: [-283.2, r2(Y + 1.35), -678.2], blend: 0.3 }] }), teddy: actor(teddy, manny, 'idle_relaxed', 'manny') } },
+            manny: actor(manny, teddy, 'idle_relaxed', 'teddy', { /* no handset prop until characters' prop models land: it rendered as a black box */ ik: [{ t: 0.3, chain: 'hand_r', at: [-283.2, r2(Y + 1.35), -678.2], blend: 0.3 }] }), teddy: actor(teddy, manny, 'idle_relaxed', 'manny') } },
       },
     };
   },

@@ -98,6 +98,8 @@ async function main() {
   if (q.get('witness') === '1') host.witnessList = [{ id: 'ped.w1', x: innerWidth * 0.58, y: innerHeight * 0.5, z: 0, state: q.get('calling') ? 'calling' : 'heading', to: { kind: 'callbox', x: innerWidth * 0.78, y: innerHeight * 0.44, z: 0 } }];
   if (q.get('pickup') === '1') { const me = host.pos; host.pickupList = [{ id: 'g1', x: me.x + 2, y: 0, z: me.z + 1, label: '.22' }]; host.project = ((x: number, _y: number, z: number) => ({ x: innerWidth * 0.5 + (x - me.x) * 60, y: innerHeight * 0.62 + (z - me.z) * 20 })) as never; }
   if (q.get('photo') === '1') host.photoObjective = true;
+  // ?madenews=1: a week of the player's own news for the front page (a killing on his corner, a chase he got away from)
+  if (q.get('madenews') === '1') { host.emit('heat', { phase: 'pursuit' }); host.emit('heat', { phase: 'none' }); host.emit('hit', { target: 'npc.x', region: 'head', damage: 90, byPlayer: true, onPlayer: false, killed: true }); }
   if (q.get('stealth') === '1') host.stealthCtx = true;
   const mEnd = q.get('mission');
   if (mEnd) setTimeout(() => host.emit('missionEnd', mEnd === 'fail'

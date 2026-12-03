@@ -31,6 +31,8 @@ import { SavesTab, CreditsTab } from './screens/FrontTabs';
 import { TitleScreen } from './TitleScreen';
 import { PROMPT_CSS } from './Prompts';
 import { uiSectionProvider } from './save/uiSection';
+import { PlayerNews, type NewsTemplates } from './news/PlayerNews';
+import NEWS_TEMPLATES from './data/news_templates.json'; // bundled: the paper can render the moment it opens
 import { iosEvictionRisk } from '../save/SaveManager';
 import { showInstallCard, installCardSnoozed } from './touch/installCard';
 import './ui.css';
@@ -64,7 +66,7 @@ export interface UiRoot {
   /** Touch controls (null on non-touch devices). */
   readonly touch: TouchLayout | null;
   /** Persisted extras for the save section. */
-  readonly extras: { newsRead: Set<string>; achievements: Record<string, string>; cutscenesSeen: Set<string> };
+  readonly extras: { newsRead: Set<string>; achievements: Record<string, string>; cutscenesSeen: Set<string>; news: PlayerNews };
 }
 
 /** Loads the place catalogue, builds the UI and registers the 'ui' save section. */
@@ -99,7 +101,9 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     back: () => { if (mapScreen.cardOpen) { mapScreen.closeCard(); return true; } return false; },
   } satisfies Tab);
   const pockets = new Pockets(host); pockets.onToast = toast; hub.add(pockets);
-  const paper = new Newspaper(host, o.model); paper.onToast = toast; hub.add(paper);
+  // the news the player made: recorded all game long, written up on the week's front page (Newspaper merges it)
+  const playerNews = new PlayerNews(host, () => NEWS_TEMPLATES as NewsTemplates);
+  const paper = new Newspaper(host, o.model, playerNews); paper.onToast = toast; hub.add(paper);
   const business = new Business(host); business.onToast = toast; hub.add(business);
   const myCars = new MyCarsTab(host); myCars.onToast = toast; hub.add(myCars);
   myCars.onRoute = (x, z) => { const p = host.player(); o.model.setWaypoint({ x, z }, { x: p.x, z: p.z, inVehicle: p.inVehicle }); hub.select('map'); };
@@ -131,7 +135,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
-  const extras = { newsRead: new Set<string>(), achievements: {} as Record<string, string>, cutscenesSeen: new Set<string>() };
+  const extras = { newsRead: new Set<string>(), achievements: {} as Record<string, string>, cutscenesSeen: new Set<string>(), news: playerNews };
 
   const screens = new Map<string, (p: Record<string, string>) => void>([
     // a clothes shop with gameplay's wardrobe behind it opens the clothing store; anything else is the counter

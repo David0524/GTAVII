@@ -58,7 +58,7 @@ test('actors carry blocking across cuts and walk between keys', () => {
   const s5 = tl.shotStart[4];
   const a = tl.actor('mayhew', s5 + 2)!;
   assert.equal(a.anim, 'walk');
-  assert.ok(a.x > -27 && a.x < -9.5);
+  assert.ok(a.x > -9.0 && a.x < -4.4); // walking into the over-the-shoulder (restaged: he was 30 m off)
   assert.ok(tl.actor('teddy', 0) && tl.actor('teddy', 40));
 });
 
