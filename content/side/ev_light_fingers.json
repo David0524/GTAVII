@@ -1,0 +1,114 @@
+{
+  "id": "mission.side_ev_light_fingers",
+  "kind": "side",
+  "title": "Light Fingers",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "photo",
+      "text": "Spot the lift in the crowd",
+      "subject": "npc.pickpocket",
+      "minScreenFraction": 0.05,
+      "note": "A tourist crowd (library steps, the Empire State queue). One man bumps, apologises, and his hand comes away with a wallet: a 2-second tell. Aiming the camera at him (or locking on) marks him."
+    },
+    {
+      "id": "o2",
+      "type": "follow",
+      "text": "Tail him to his partner",
+      "target": "npc.pickpocket",
+      "keepWithinM": 40,
+      "note": "He passes the wallet to a partner within 60 s. Getting within 5 m early spooks him into a run (becomes a chase, still fine)."
+    },
+    {
+      "id": "o3",
+      "type": "chase",
+      "text": "Catch the partner with the wallets",
+      "target": "npc.pickpocket_partner",
+      "catchDistanceM": 3,
+      "finish": "tackle",
+      "lawful": true,
+      "traversalMobile": "One context button (climb/vault/tackle), auto-aligned. No precise timing. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
+      "barks": "barks.chase_bystander"
+    },
+    {
+      "id": "o4",
+      "type": "deliver",
+      "text": "Wallets to the cop on the corner",
+      "item": "item.lifted_wallet",
+      "to": "W 42nd St & 5th Ave",
+      "radius": 20,
+      "note": "A beat cop takes them (heat -1). Keeping them: $20–60 cash, +1 heat if a witness saw."
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o1"
+  ],
+  "rewards": {
+    "text": "Heat -1 and the cop's thanks, or $20–60 (+1 heat if seen)",
+    "money": 0,
+    "payNote": "Repeatable street event: Heat -1 and the cop's thanks, or $20–60 (+1 heat if seen)"
+  },
+  "where": "W 42nd St & 5th Ave; W 34th St & 5th Ave; W 43rd St & 6th Ave; E 24th St & Madison Ave",
+  "systems": [
+    "observation",
+    "tail",
+    "chase",
+    "witness system"
+  ],
+  "mobile": "The tell repeats every 20 s until spotted; the tail has a wide radius.",
+  "rank": 95,
+  "slice": false,
+  "durationMin": 4,
+  "heat": 0,
+  "systemic": true,
+  "repeatable": true,
+  "randomEvent": true,
+  "archetypes": [
+    "npc.pickpocket",
+    "npc.pickpocket_partner",
+    "npc.beat_cop"
+  ],
+  "barks": {
+    "start": [
+      "npc.pickpocket",
+      "Pardon me, sir. Big crowd. Big crowd today."
+    ],
+    "caught": [
+      "npc.pickpocket_partner",
+      "I found 'em! On the ground! A whole bunch of wallets!"
+    ],
+    "returned": [
+      "npc.beat_cop",
+      "Six wallets. You'd make a decent cop. Don't."
+    ]
+  },
+  "outcomes": {
+    "return": {
+      "heat": -1
+    },
+    "keep": {
+      "cash": [
+        20,
+        60
+      ],
+      "heatIfWitnessed": 1
+    }
+  },
+  "spotNote": "Objectives written for the first spot; at another spot, every place equal to the first spot is that spot.",
+  "reference": "GTA V random events: repeatable, a few minutes, a moral beat (return or keep), ignorable.",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 42nd St & 5th Ave"
+  }
+}

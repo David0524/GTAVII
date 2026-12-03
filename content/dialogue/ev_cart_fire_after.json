@@ -1,0 +1,12 @@
+{
+  "id": "dlg.ev_cart_fire_after",
+  "context": "Random event: the vendor, sooty, patting his blackened umbrella.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cart_vendor",
+      "emotion": "relieved",
+      "text": "You saved the cart. You eat free this week. Mustard, kraut, whatever you want."
+    }
+  ]
+}

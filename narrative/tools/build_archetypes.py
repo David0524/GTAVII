@@ -154,6 +154,9 @@ a("npc.ticker_editor", "worker", ["#FFFFFF", "#696969"], "Tabloid night photo ed
 import build_strangers as _bs  # noqa: E402
 for _id, _ward in _bs.ARCH:
     a(_id, "walker", ["#696969", "#F5F5DC"], _ward, [], s(("00:00", "24:00", "Scripted: its stranger encounter only", "scripted")), 0.0, 0.0, None, scripted=True, note="Small stranger (narrative/tools/build_strangers.py).")
+import build_events as _be  # noqa: E402  (repeatable random events)
+for _id, _ward in _be.ARCH:
+    a(_id, "walker", ["#696969", "#F5F5DC"], _ward, [], s(("00:00", "24:00", "Scripted: its random event only", "scripted")), 0.0, 0.0, None, scripted=True, note="Random event (narrative/tools/build_events.py).")
 
 # Combat stats for gameplay's combat-objective driver (onboarding audit, 2 Dec 2026).
 # weapon: the default, from content/items/weapons.json. A combat objective's `enemyWeapons` overrides it for that fight (its `weapons` are the player's).
@@ -178,6 +181,8 @@ COMBAT = {
                            "style": "Arsonist, not a fighter: fires and runs for the exit."},
     "npc.brownout_looter": {"weapon": "item.bat", "hp": 90, "nerve": 0.2, "surrender": True,
                            "style": "Opportunist in the dark: breaks off the moment he's resisted."},
+    "npc.mugger":         {"weapon": "item.straight_razor", "hp": 80, "nerve": 0.2, "surrender": False,
+                           "style": "Street mugger (random event): bluster, one lunge, runs the moment his partner is hit or someone shouts."},
 }
 for x in A:
     if x["id"] in COMBAT:

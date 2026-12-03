@@ -1177,3 +1177,18 @@ About 12 minutes, $40, no heat, and none of it can fail. Gameplay is asked to co
 - New fields that need gameplay to say yes: `herd`, `calm`, `collect`, `watch`, `overheard`, `softTimerS`, `pickup`, chase `finish: "talk"`.
 
 **vs GTA/RDR2.** Midtown in GTA V has a random event or stranger every few blocks. RDR2 relies more on authored strangers and points of interest than on sheer density. With 15 strangers, 26 encounter volumes and 20 collectibles over 154 blocks, we are closer to the RDR2 model. What we still lack is GTA V's repeating random events (getaway drivers, muggings, drunk couples). Systemic repeatables for the new corners would be the next step.
+
+## 3 Dec 2026 (later): secondary appearance sheets, m32 ending shots, repeatable street events
+
+- **Appearance for all 26 secondary cast** (characters were blocked on this). The block matches the principals': build, height, skin, hair, face, posture, gait and mannerisms. Each sheet is consistent with the character's age, origin, job and 1974 grooming. The text is worded so characters' keyword reader picks the right hair style and facial hair; I checked all 26 against a Python port of that reader. Delroy now renders with a short greying Afro and a moustache, and no glasses. cast.py now requires these sheets for secondary cast.
+- **m32 s6 → s6a–s6d.** Each shot plays only when its ending flag is set (`showIf` on `flag.ledger_to_prosecutor`, `flag.ledger_to_press`, `flag.ledger_kept` or `flag.ledger_burned`), and each has its own performance. **m21** is staged on the front-desk counter, matching UI's blocking. The logline now calls Bernard a court stenographer, as his cast sheet does.
+- **Six repeatable street events** (`narrative/tools/build_events.py`), GTA V random-event style. All adults, no fail, ignorable, 4–5 spots each, cooldowns of 2–4 hours, plus a proposed group cap (one live at a time, 6 minutes between any two):
+  - Snatch and Pedal: a bicycle bag snatch.
+  - No Radio: a car-radio thief, from the era of NO RADIO signs in car windows.
+  - In the Doorway: a mugging in progress; melee, or scare them off.
+  - Cart on Fire: a hot-dog cart fire.
+  - Stoop Opera: a shouting match on a stoop over a lottery ticket, played for comedy, with a choice.
+  - Light Fingers: spot a pickpocket's tell, tail him, catch his partner.
+
+  Returning or keeping the stolen goods feeds the witness and heat system, the same way the purse snatch already does.
+- **Density, honest version.** There are 0 gaps while the one-off content is still available. Once every one-off is done, the repeatable encounter volumes still cover 112 of 154 blocks. Activities such as cab fares also repeat, but the tool doesn't count them in that figure.

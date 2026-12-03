@@ -1,0 +1,84 @@
+{
+  "id": "mission.side_ev_stoop_opera",
+  "kind": "side",
+  "title": "Stoop Opera",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "goto",
+      "text": "The shouting on the stoop",
+      "to": "W 24th St & 9th Ave",
+      "radius": 25,
+      "note": "A couple (adults, 40s) on a tenement stoop, shouting about a lottery ticket. Neighbours hang out of every window."
+    },
+    {
+      "id": "o2",
+      "type": "dialogue",
+      "text": "Step in, or keep walking",
+      "script": "dlg.ev_stoop_opera"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o1"
+  ],
+  "rewards": {
+    "text": "A laugh, and the block's goodwill (neighbours tip off the next police sweep)",
+    "money": 0,
+    "payNote": "Repeatable street event: A laugh, and the block's goodwill (neighbours tip off the next police sweep)"
+  },
+  "where": "W 24th St & 9th Ave; W 29th St & 9th Ave; W 37th St & 10th Ave; W 41st St & 9th Ave",
+  "systems": [
+    "dialogue choice",
+    "neighbourhood goodwill"
+  ],
+  "mobile": "One untimed choice.",
+  "rank": 94,
+  "slice": false,
+  "durationMin": 2,
+  "heat": 0,
+  "systemic": true,
+  "repeatable": true,
+  "randomEvent": true,
+  "archetypes": [
+    "npc.stoop_husband",
+    "npc.stoop_wife",
+    "npc.window_neighbor"
+  ],
+  "barks": {
+    "start": [
+      "npc.stoop_wife",
+      "You used my numbers! My mother's numbers! On the wrong day!"
+    ],
+    "window": [
+      "npc.window_neighbor",
+      "Give it a rest, the both of you! Some of us work nights!"
+    ],
+    "ignored": [
+      "npc.stoop_husband",
+      "Even the stranger don't care, Lorraine! Even the stranger!"
+    ]
+  },
+  "outcomes": {
+    "any": {
+      "blockGoodwill": 1
+    }
+  },
+  "spotNote": "Objectives written for the first spot; at another spot, every place equal to the first spot is that spot.",
+  "reference": "GTA V random events: repeatable, a few minutes, a moral beat (return or keep), ignorable.",
+  "note": "A loud argument about money and luck, played for comedy. Nobody is hurt or threatened.",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 24th St & 9th Ave"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "id": "mission.side_ev_no_radio",
+  "kind": "side",
+  "title": "No Radio",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "goto",
+      "text": "The man at the parked car",
+      "to": "W 25th St & 10th Ave",
+      "radius": 25,
+      "note": "A thief has a car door jimmied and is prying out the dashboard radio. A hand-lettered NO RADIO sign sits in the next car's window."
+    },
+    {
+      "id": "o2",
+      "type": "chase",
+      "text": "Catch the radio thief",
+      "target": "npc.stickup_man",
+      "catchDistanceM": 3,
+      "finish": "tackle",
+      "lawful": true,
+      "traversalMobile": "One context button (climb/vault/tackle), auto-aligned. No precise timing. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
+      "barks": "barks.chase_bystander",
+      "note": "If the player walks up quietly (crouch), the thief doesn't notice until 3 m: o2 completes on the spot."
+    },
+    {
+      "id": "o3",
+      "type": "deliver",
+      "text": "Radio back to the car's owner",
+      "item": "item.car_radio",
+      "to": "W 25th St & 10th Ave",
+      "radius": 15,
+      "note": "The owner leans out of a window above, in an undershirt. Keeping it: a fence pays $15, +1 heat if a witness saw."
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o1"
+  ],
+  "rewards": {
+    "text": "$10 from the owner, or $15 at a fence (+1 heat if seen)",
+    "money": 0,
+    "payNote": "Repeatable street event: $10 from the owner, or $15 at a fence (+1 heat if seen)"
+  },
+  "where": "W 25th St & 10th Ave; W 33rd St & 10th Ave; W 37th St & 9th Ave; E 27th St & Madison Ave; W 40th St & 8th Ave",
+  "systems": [
+    "sneak",
+    "chase",
+    "fences",
+    "witness system"
+  ],
+  "mobile": "Sneaking is optional; the chase is generous.",
+  "rank": 91,
+  "slice": false,
+  "durationMin": 3,
+  "heat": 0,
+  "systemic": true,
+  "repeatable": true,
+  "randomEvent": true,
+  "archetypes": [
+    "npc.stickup_man",
+    "npc.window_neighbor"
+  ],
+  "barks": {
+    "start": [
+      "npc.window_neighbor",
+      "Hey! Hey, that's Sal's Buick! He's got the radio out!"
+    ],
+    "caught": [
+      "npc.stickup_man",
+      "It's a radio! It don't even get FM! Come on!"
+    ],
+    "returned": [
+      "npc.window_neighbor",
+      "Sal! Your radio's back! Some stranger! I know, I know!"
+    ],
+    "kept": [
+      "npc.window_neighbor",
+      "Great. Now there's two of 'em. I'm calling Midtown Central."
+    ]
+  },
+  "outcomes": {
+    "return": {
+      "tip": [
+        10,
+        10
+      ]
+    },
+    "keep": {
+      "item": "item.car_radio",
+      "fence": 15,
+      "heatIfWitnessed": 1
+    }
+  },
+  "spotNote": "Objectives written for the first spot; at another spot, every place equal to the first spot is that spot.",
+  "reference": "GTA V random events: repeatable, a few minutes, a moral beat (return or keep), ignorable.",
+  "note": "Period detail: 'NO RADIO' signs in car windows were a 1970s New York fixture.",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 25th St & 10th Ave"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "trigger.enc_ev_mugging",
+  "volume": {
+    "at": "W 40th St & 8th Ave",
+    "radius": 120,
+    "alsoAt": [
+      "W 43rd St & 8th Ave",
+      "W 27th St & 8th Ave",
+      "W 24th St & 7th Ave"
+    ]
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "21:00",
+      "04:00"
+    ],
+    "weather": [
+      "any"
+    ],
+    "notDuringMission": true,
+    "minActs": 1
+  },
+  "once": false,
+  "cooldownMin": 180,
+  "group": "random_event",
+  "groupCooldownMin": 6,
+  "groupMaxLive": 1,
+  "do": [
+    {
+      "type": "encounter",
+      "spec": "mission.side_ev_mugging",
+      "systemic": true,
+      "note": "Repeatable random event (narrative/tools/build_events.py). Fires at whichever spot the player is near."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "trigger.enc_ev_light_fingers",
+  "volume": {
+    "at": "W 42nd St & 5th Ave",
+    "radius": 120,
+    "alsoAt": [
+      "W 34th St & 5th Ave",
+      "W 43rd St & 6th Ave",
+      "E 24th St & Madison Ave"
+    ]
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "10:00",
+      "19:00"
+    ],
+    "weather": [
+      "any"
+    ],
+    "notDuringMission": true,
+    "minActs": 1
+  },
+  "once": false,
+  "cooldownMin": 180,
+  "group": "random_event",
+  "groupCooldownMin": 6,
+  "groupMaxLive": 1,
+  "do": [
+    {
+      "type": "encounter",
+      "spec": "mission.side_ev_light_fingers",
+      "systemic": true,
+      "note": "Repeatable random event (narrative/tools/build_events.py). Fires at whichever spot the player is near.",
+      "traversalFrom": {
+        "markupKinds": [
+          "crowd_push",
+          "vault",
+          "stoop",
+          "subway_stairs"
+        ],
+        "withinM": 150,
+        "beats": [
+          3,
+          5
+        ]
+      }
+    }
+  ]
+}

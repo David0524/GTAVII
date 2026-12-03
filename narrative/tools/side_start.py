@@ -69,8 +69,8 @@ START = {
 
 
 def _strangers():
-    import build_strangers as bs
-    return bs.START
+    import build_strangers as bs, build_events as be
+    return {**bs.START, **be.START}
 
 
 def apply_side(d):

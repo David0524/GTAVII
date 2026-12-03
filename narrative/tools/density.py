@@ -103,7 +103,7 @@ def finds():
         d = json.load(open(f))
         v = d["volume"]
         for at in [v["at"]] + v.get("alsoAt", []):
-            add(prim, at, d["id"], "encounter")
+            add(prim, at, d["id"], "encounter" if d.get("once", True) else "repeatable")
     for a in J("activities.json")["activities"]:
         add(prim, a.get("start", {}).get("at"), a["id"], "activity")
     enc = C / "side" / "encounters.json"
@@ -144,8 +144,11 @@ def main():
         lines.append(f"{st}-{st+1:<4}" + " ".join(f"{('·' if n == 0 else str(n)):>9}" for n, _, _ in row))
     out = "\n".join(lines)
     print(out)
-    print(f"\n{len(prim)} finds ({', '.join(f'{k} {sum(1 for *_, kk in prim if kk == k)}' for k in ['side', 'encounter', 'activity', 'postcard'])}); "
+    print(f"\n{len(prim)} finds ({', '.join(f'{k} {sum(1 for *_, kk in prim if kk == k)}' for k in ['side', 'encounter', 'repeatable', 'activity', 'postcard'])}); "
           f"{len(sec)} foreshadow props; {cells} cells, {len(gaps)} gaps (nothing within {WALK} m)")
+    rep = [p for p in prim if p[2] == "repeatable"]
+    rgaps = sum(1 for n, *_ in (c for _, row in grid(rep) for c in row) if n == 0)
+    print(f"repeatable only (what stays after one-offs are cleared): {cells - rgaps}/{cells} cells covered")
     if unres:
         print("unresolved (no fixed spot, e.g. anywhere-in-the-core systems):", ", ".join(sorted({l for l, _ in unres})))
     if "--md" in sys.argv:
@@ -154,7 +157,8 @@ def main():
               f"(side starts, encounters, activities, strangers, postcard spots) are within a two-minute walk ({WALK} m on the grid). "
               "`·` = a gap. North is up. Reference: GTA V and RDR2 put a stranger, random event or point of interest within a short walk "
               "almost everywhere in their dense areas.", "", "```", out, "```", "",
-              f"**{len(prim)} finds; {cells} cells; {len(gaps)} gaps.**", ""]
+              f"**{len(prim)} finds; {cells} cells; {len(gaps)} gaps.** Repeatable events alone (after every one-off is done) "
+              f"cover {cells - rgaps}/{cells} cells.", ""]
         if gaps:
             md += ["Gaps:", ""] + [f"- {st}th–{st+1}th St, {c} ({int(d)} m to the nearest find)" for st, c, d in gaps]
         (ROOT / "narrative" / "DENSITY.md").write_text("\n".join(md) + "\n")
