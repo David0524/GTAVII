@@ -195,7 +195,10 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
     // under a long-sleeved jacket or coat only the shirt's cuff is kept (none if the shirt sleeve is
     // shorter): the sleeve poked through the coat sleeve's inner elbow as light patches by the hips
     fields: [neckline(neckFront, neckBack), sleeve(t.sleeve), above(topHem), noLegs,
-      ...(outfit.outer && outfit.outer.sleeve > 1.5 ? [(k: number) => (isArm(k) ? F.armS[k] - (Math.min(outfit.outer!.sleeve, 1.94) - 0.04) : 1)] : [])],
+      ...(outfit.outer && outfit.outer.sleeve > 1.5 ? [(k: number) => (isArm(k) ? F.armS[k] - (Math.min(outfit.outer!.sleeve, 1.94) - 0.04) : 1)] : []),
+      // and none of its back (the jacket covers it all; only the front opening, the collar trim and the cuffs show): its cut
+      // armholes, relaxed into chords over the concave back of the armpit, flew out through the jacket as pale shards
+      ...(outfit.outer && outfit.outer.sleeve > 1.5 && outfit.outer.kind !== 'vest' && !SHIRT_BACK ? [(k: number) => (isArm(k) ? 1 : 1.3 - Math.abs(F.az[k]))] : [])],
     offset: (k) => {
       const o = topOff + (isArm(k) ? t.fit * 0.6 + smooth(0, 1.0, F.armS[k]) * 0.004 : t.fit * (0.5 + 0.5 * smooth(y.waist, y.chest, Y(k))));
       if (outfit.dress || isArm(k)) return o;
@@ -646,6 +649,10 @@ function tie(ctx: GarmentCtx, mb: MeshBuilder, t: Fabric & { width: number }, of
  * Body LOD that tight garments are cut from: heroes use LOD1 (15k) so shirts shade smoothly
  * (LOD2's facets read as rounded blobs on the chest: the male "bust"); others one step coarser.
  */
+const SHIRT_BACK = typeof location !== 'undefined' && location.search.includes('shirtback');
+/** the most a cut-loop vertex may move when its loop is relaxed (m) */
+const LOOP_CAP = 0.004;
+const LOOP_CAP_OFF = typeof location !== 'undefined' && location.search.includes('noloopcap');
 export function garmentBodyLod(lod: number) { return lod === 0 ? 1 : Math.min(4, lod + 2); }
 
 /** Emits one clipped piece into the builder; returns the fields used for hiding body skin. */
@@ -716,6 +723,8 @@ export function emitPiece(ctx: GarmentCtx, mb: MeshBuilder, p: PieceSpec) {
   {
     const nb = new Map<number, number[]>();
     for (const [a, b] of bEdges) { (nb.get(a) ?? nb.set(a, []).get(a)!).push(b); (nb.get(b) ?? nb.set(b, []).get(b)!).push(a); }
+    const orig = new Map<number, [number[], number[] | null]>();
+    for (const v of nb.keys()) { const iv = inner.get(v); orig.set(v, [mb.posAt(map[v]), iv === undefined ? null : mb.posAt(iv)]); }
     // Taubin (shrink/inflate alternating): 6 plain passes left visible zigzag on sleeve hems, and more
     // plain passes would shrink the openings
     for (let it = 0; it < 16; it++) {
@@ -728,6 +737,17 @@ export function emitPiece(ctx: GarmentCtx, mb: MeshBuilder, p: PieceSpec) {
       }
       for (const [v, d] of moves) {
         for (const vi of [map[v], inner.get(v)]) { if (vi === undefined) continue; const q = mb.posAt(vi); mb.setPos(vi, [q[0] + d[0], q[1] + d[1], q[2] + d[2]]); }
+      }
+    }
+    // a loop over a concave patch relaxes into chords that leave the surface: the shirt's armhole under a jacket
+    // (sleeves cut away) flew out through the jacket's back as pale shards. Cap each loop vertex's total move.
+    if (!LOOP_CAP_OFF) for (const v of nb.keys()) {
+      const o0 = orig.get(v)!;
+      for (const vi of [map[v], inner.get(v)]) {
+        if (vi === undefined) continue;
+        const q = mb.posAt(vi), o = vi === map[v] ? o0[0] : o0[1]; if (!o) continue;
+        const d = [q[0] - o[0], q[1] - o[1], q[2] - o[2]], l = Math.hypot(d[0], d[1], d[2]);
+        if (l > LOOP_CAP) { const f = LOOP_CAP / l; mb.setPos(vi, [o[0] + d[0] * f, o[1] + d[1] * f, o[2] + d[2] * f]); }
       }
     }
   }

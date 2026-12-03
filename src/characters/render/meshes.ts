@@ -41,6 +41,37 @@ export function strandTangents(pos: ArrayLike<number>, uv: ArrayLike<number>, in
   return T;
 }
 
+/**
+ * WebGPU allows 8 vertex buffers per pipeline by default (WebGL 16). Our character meshes carry up to 12 attributes
+ * (position, normal, uv, uv1, skin index/weight, cA, cB, m0, m1, slot, tangent, ...), each its own buffer, so on
+ * WebGPU the body, garment and hair pipelines failed to create and only the heads (8 attributes) drew: the playtest's
+ * "floating heads". This interleaves every float attribute into one buffer (integer ones, the skin indices, stay
+ * separate), leaving 2-3 vertex buffers whatever the attribute count. Values and names are unchanged; attributes
+ * become InterleavedBufferAttributes (getX/setXYZ and needsUpdate work as before; read `.array` before packing).
+ */
+export function packVertexBuffers(geo: THREE.BufferGeometry): THREE.BufferGeometry {
+  if ((geo.userData as { packed?: boolean }).packed) return geo;
+  const names = Object.keys(geo.attributes).filter((n) => {
+    const a = geo.attributes[n] as THREE.BufferAttribute;
+    return !(a as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute && a.array instanceof Float32Array && !(a as unknown as { isInstancedBufferAttribute?: boolean }).isInstancedBufferAttribute;
+  });
+  if (names.length < 2) return geo;
+  const n = geo.attributes[names[0]].count;
+  if (names.some((k) => geo.attributes[k].count !== n)) return geo;
+  const stride = names.reduce((t, k) => t + geo.attributes[k].itemSize, 0);
+  const data = new Float32Array(n * stride);
+  let off = 0;
+  const ib = new THREE.InterleavedBuffer(data, stride);
+  for (const k of names) {
+    const a = geo.attributes[k] as THREE.BufferAttribute, sz = a.itemSize, src = a.array as Float32Array;
+    for (let v = 0; v < n; v++) for (let c = 0; c < sz; c++) data[v * stride + off + c] = src[v * sz + c];
+    geo.setAttribute(k, new THREE.InterleavedBufferAttribute(ib, sz, off, a.normalized));
+    off += sz;
+  }
+  (geo.userData as { packed?: boolean }).packed = true;
+  return geo;
+}
+
 /** The ≤ 2 draw calls of a character: main (skin + clothes + accessories) and hair. */
 export function createSkinnedMeshes(main: GeoArrays, hair: GeoArrays | null, skeleton: THREE.Skeleton, rootBone: THREE.Bone) {
   const m = new THREE.SkinnedMesh(toGeometry(main), characterMaterial());

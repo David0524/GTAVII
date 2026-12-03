@@ -14,6 +14,7 @@ import { faceFrame, faceMasks, type FaceFrame } from './face';
 import { garmentPieces, emitPiece, fabricMat, lin, type GarmentCtx } from './garments';
 import { KIND, MeshBuilder, type GeoArrays, type MatData } from './MeshBuilder';
 import { buildHair, scalpField } from './hair';
+import { layerPieces } from './layering';
 import { buildAccessories } from './accessories';
 import { heelRise, pitchFeet, planShoes } from './shoes';
 import { fitGarment, type GarmentAsset, type GarmentStyle } from './garmentFit';
@@ -157,8 +158,10 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   }
 
   // --- garments, trims, shoes ---
+  let pieceEnd: [number, number] | null = null; // the pieces' vertex and index ends (trims come after: collars over lapels stay out)
   if (!opts.noGarments) {
     for (const p of all) emitPiece(ctx, mb, p);
+    pieceEnd = [mb.count, mb.indexCount];
     shoes.emit(mb);
   }
   if (!opts.noGarments && !opts.mhHide) {
@@ -202,6 +205,8 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   const joints = Float32Array.from(shape.joints);
   for (let j = 0; j < joints.length; j += 3) if (j > 0) joints[j + 1] += lift;
   const main = mb.finish();
+  // inner pieces pushed under the outer ones where their local order broke (shirt shards through jacket backs)
+  if (!(typeof location !== 'undefined' && location.search.includes('nolayer2'))) if (pieceEnd) layerPieces(main, pieceEnd[0], pieceEnd[1], outfit.top.tucked);
   if (hair) for (let i = 1; i < hair.position.length; i += 3) hair.position[i] += lift;
   const fitBody = opts.keepShape ? (() => { const ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]); return { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids) }; })() : undefined;
   return { fitBody, main, hair, joints, lift, face: ff, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };

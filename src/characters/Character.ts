@@ -17,7 +17,7 @@ import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outf
 import { scalpHairMesh } from './heads/scalpHair';
 import { neckProfile, neckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
-import { createSkinnedMeshes } from './render/meshes';
+import { createSkinnedMeshes, packVertexBuffers } from './render/meshes';
 import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
@@ -185,7 +185,8 @@ export class Character {
       this.garmentFit = fit.stats;
       this.asm.stats.tris += ga.idx.length / 3;
     }
-    for (const m of this.meshes) this.object.add(m);
+    // one interleaved vertex buffer per mesh (WebGPU's 8-buffer pipeline limit: see packVertexBuffers)
+    for (const m of this.meshes) { packVertexBuffers(m.geometry); this.object.add(m); }
     const p = bones[JI.pelvis].position;
     this.restPelvis = [p.x, p.y, p.z];
     this.stats.tris = this.asm.stats.tris + this.asm.stats.hairTris;
