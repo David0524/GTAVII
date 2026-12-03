@@ -101,6 +101,8 @@ export function coatColours(c: Coat, pos: Float32Array, part: Uint8Array, leg: I
       const n = noise3(x * 2.6 + 3, y * 2.2, z * 2.6, pieSeed) + noise3(x * 7, y * 7, z * 7, pieSeed + 1) * 0.25;
       if (n > 0.6 && p !== PART_ID.muzzle) col = white.slice();
     }
+    // broad value variation over the whole coat (muscle shading, clipped and grown-out patches)
+    col = col.map((q) => q * (0.93 + noise3(x * 3.1, y * 3.1, z * 3.1, c.seed + 3) * 0.14));
     if (c.id === 'chestnut' || c.id === 'bay' || c.id === 'darkBay') {
       // a faint mealy/dark mottling so a big flat flank isn't a single colour
       const n = noise3(x * 14, y * 14, z * 14, c.seed + 9);
@@ -118,7 +120,11 @@ export function coatColours(c: Coat, pos: Float32Array, part: Uint8Array, leg: I
     // muzzle: darker, softer
     if (p === PART_ID.muzzle) col = mixc(col, muzzle, 0.8);
     // white markings
-    if (li >= 0 && c.socks[li] > 0 && y < c.socks[li]) col = white.slice();
+    if (li >= 0 && c.socks[li] > 0) {
+      // a soft, ragged edge where the white hair meets the coat
+      const e = c.socks[li] + (noise3(x * 40, y * 40, z * 40, c.seed + 7) - 0.5) * 0.04;
+      col = mixc(col, white, sst(e + 0.015, e - 0.015, y));
+    }
     if (p === PART_ID.head || p === PART_ID.muzzle) {
       // distance along the face from the forehead toward the muzzle, and across it
       const fy = poll[1] - y, fz = poll[2] - z;
@@ -139,7 +145,32 @@ export function coatColours(c: Coat, pos: Float32Array, part: Uint8Array, leg: I
       const wh = li >= 0 && c.socks[li] > 0;
       col = mixc(wh ? lin(0x8a7a62) : hoof, lin(0x0e0c0a), 0.15);
     }
+    // street dust and grime up the lower legs and on the hooves, patchy
+    const dust = sst(0.42, 0.04, y) * (0.55 + 0.45 * noise3(x * 18, y * 9, z * 18, c.seed + 11)) * (isLeg || p === PART_ID.hoof ? 1 : 0.3);
+    col = mixc(col, lin(0x7d7062), dust * 0.4);
     out[v * 3] = col[0]; out[v * 3 + 1] = col[1]; out[v * 3 + 2] = col[2];
+  }
+  return out;
+}
+
+/**
+ * Per-vertex coat effects: x = sweat (a damp sheen on the neck, behind the elbows, under the girth and saddle,
+ * between the hind legs), y = dust (rougher, matte: the lower legs). `work` 0..1 scales the sweat.
+ */
+export function coatFx(pos: Float32Array, part: Uint8Array, k = 1, work = 0.5): Float32Array {
+  const out = new Float32Array((pos.length / 3) * 2);
+  for (let v = 0; v < pos.length / 3; v++) {
+    const x = pos[v * 3], y = pos[v * 3 + 1] / k, z = pos[v * 3 + 2] / k, p = part[v];
+    let sw = 0;
+    if (p === PART_ID.neck) sw = Math.max(sw, sst(1.2, 1.45, y) * sst(1.75, 1.55, y) * 0.8);
+    if (p === PART_ID.body) {
+      sw = Math.max(sw, Math.exp(-(((z + 0.45) / 0.12) ** 2) - (((y - 0.95) / 0.12) ** 2))); // girth, behind the elbows
+      sw = Math.max(sw, Math.exp(-(((z + 0.1) / 0.3) ** 2) - (((y - 1.5) / 0.08) ** 2)) * 0.7); // under the saddle
+      sw = Math.max(sw, Math.exp(-(((z - 0.55) / 0.12) ** 2) - ((Math.abs(x) - 0.08) / 0.07) ** 2 - (((y - 1.0) / 0.12) ** 2))); // between the hind legs
+    }
+    out[v * 2] = Math.min(1, sw * work * (0.7 + 0.6 * noise3(x * 12, y * 12, z * 12, 5)));
+    const leg = p === PART_ID.legF || p === PART_ID.legH || p === PART_ID.hoof;
+    out[v * 2 + 1] = sst(0.42, 0.04, y) * (leg ? 1 : 0.3);
   }
   return out;
 }

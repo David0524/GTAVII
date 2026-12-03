@@ -1036,7 +1036,20 @@ async function main() {
       as.push(await cam(-2.9, 1.75, 30.05, -1.3, 1.62, 30, 30)); al.push('head, front');
       as.push(await cam(-0.6, 0.65, 31.7, -0.45, 0.55, 30, 40)); al.push('forelegs: knee, cannon, fetlock');
       as.push(await cam(1.1, 0.8, 31.8, 0.6, 0.7, 30, 40)); al.push('hind legs: gaskin, hock');
+      as.push(await cam(-1.0, 2.1, 28.4, -0.75, 1.65, 30, 40)); al.push('off side: mane over the crest');
+      as.push(await cam(2.6, 1.3, 30.6, 0.9, 1.0, 30, 38)); al.push('tail from behind');
       await sheet(page, as, 2, 640, 400, 'horse_anatomy.jpg', al);
+      // RDR2-style close-up framings (their images aren't ours to use: the framing is described in the docs)
+      const rs: Buffer[] = [], rl: string[] = [];
+      await page.evaluate(() => { const V = window.__VEH; V.clearHorses(); V.addHorse({ ...V.DUCHESS, seed: 1974, lod: 0 }, { x: 0, z: 30, yaw: Math.PI / 2 }); V.simulate(0.5); });
+      // the page is portrait and the sheet keeps a centered 640x400 crop: give these cells a true horizontal fov
+      const aspect = await page.evaluate(() => window.__VEH.camera.aspect);
+      const camH = (x: number, y: number, z: number, lx: number, ly: number, lz: number, hfov: number) => cam(x, y, z, lx, ly, lz, 2 * Math.atan(Math.tan(hfov * Math.PI / 360) / aspect) * 180 / Math.PI);
+      rs.push(await camH(-3.0, 1.75, 31.7, -1.4, 1.55, 30, 42)); rl.push('ours (Duchess): head three-quarter at ~2.3 m, eye level (RDR2: the stable/brushing close-up)');
+      rs.push(await camH(-1.35, 1.65, 32.1, -1.35, 1.55, 30, 40)); rl.push('ours: head side at ~2 m (RDR2: the mount/inspect camera)');
+      rs.push(await camH(-2.6, 1.6, 33.6, -0.5, 1.2, 30, 50)); rl.push('ours: leading by the halter, ~4 m off the shoulder (RDR2: leading a horse on foot)');
+      rs.push(await camH(3.4, 1.7, 33.4, 0.2, 1.1, 30, 50)); rl.push('ours: quarters and tail at ~4.5 m (RDR2: walking past a hitched horse)');
+      await sheet(page, rs, 2, 640, 400, 'horse_vs_rdr2.jpg', rl);
     }
 
     if (only.has('horse')) {

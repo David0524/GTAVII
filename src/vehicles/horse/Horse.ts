@@ -10,11 +10,12 @@
  *   h.setLod(0..3); h.dispose();
  */
 import * as THREE from 'three/webgpu';
-import { color, float, mix, positionGeometry, normalGeometry, triplanarTexture, texture, bumpMap, smoothstep, length, positionView, attribute, uv } from 'three/tsl';
+import { color, float, mix, positionGeometry, normalGeometry, texture, bumpMap, smoothstep, length, positionView, attribute, uv, modelViewMatrix, vec4, vec2 } from 'three/tsl';
+import { HairNodeMaterial } from './hairShading';
 import { bones, B, BUILDS, withers, type HorseBuild } from './rig';
 import { bodyGeometry, bodyCached, bodyGeometryAsync, type HorseLod } from './body';
 import { hairGeometry, partsGeometry, strandTexture, type ManeStyle } from './hair';
-import { coatFor, coatColours, hairColour, type Coat, type CoatId } from './coat';
+import { coatFor, coatColours, coatFx, hairColour, type Coat, type CoatId } from './coat';
 import { HorseGait, type GaitInput } from './gait';
 import { buildTack, type TackKind, type TackSet } from './tack';
 import type { Quality } from '../gen/materials';
@@ -79,10 +80,17 @@ function bodyMaterial(q: Quality) {
   const m = physical ? new THREE.MeshPhysicalNodeMaterial({ vertexColors: true, roughness: 0.55, metalness: 0 }) : new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.6, metalness: 0 });
   if (q !== 'low') {
     const tex = ktxDetail ?? coatDetailTexture();
-    const h = (triplanarTexture(texture(tex) as N, null, null, float(22), positionGeometry, normalGeometry) as N).r;
-    // the coat's grain: a faint bump and gloss variation, fading out with distance
-    m.normalNode = bumpMap(h.mul(0.0009).mul(near(0.5, 5)) as N);
-    m.roughnessNode = mix(float(0.62), float(0.42), h) as N;
+    // the coat's grain, laid along the hair: coordinates along the hair-flow tangent (T) and across it (B),
+    // rotated so the texture's strokes (drawn at 1.2 rad) run along T
+    const T = (attribute('tangent', 'vec4') as N).xyz, Bt = (normalGeometry as N).cross(T).normalize();
+    const pT = (positionGeometry as N).dot(T), pB = (positionGeometry as N).dot(Bt);
+    const ca = Math.cos(1.2), sa = Math.sin(1.2);
+    const fuv = vec2(pT.mul(ca).sub(pB.mul(sa)), pT.mul(sa).add(pB.mul(ca))).mul(26);
+    const h = (texture(tex, fuv) as N).r;
+    const fx = attribute('coatFx', 'vec2') as N;
+    // a faint bump and gloss variation, fading out with distance; damp sweat is glossier, dust matte
+    m.normalNode = bumpMap(h.mul(0.0011).mul(near(0.5, 5)) as N);
+    m.roughnessNode = mix(mix(float(0.62), float(0.42), h), float(0.26), fx.x).add(fx.y.mul(0.25)).clamp(0.2, 0.95) as N;
     if (physical) {
       const pm = m as THREE.MeshPhysicalNodeMaterial;
       pm.sheen = 0.5; pm.sheenRoughness = 0.4;
@@ -154,7 +162,16 @@ export class Horse {
     this.object.updateMatrixWorld(true);
     this.skeleton.calculateInverses();
     this.bodyMat = bodyMaterial(this.quality);
-    const hm = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.45 });
+    // hair: Marschner-lite (characters' model) on medium and up; strand direction and volume depth from the cards
+    const hm = this.quality === 'low' ? new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.45 })
+      : new HairNodeMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.4 });
+    if (hm instanceof HairNodeMaterial) {
+      hm.hairTangentNode = (modelViewMatrix as N).mul(vec4(attribute('hairT', 'vec3'), 0)).xyz.normalize();
+      hm.hairDepthNode = attribute('hairD', 'float') as N;
+      hm.hairRoughnessNode = float(0.32) as N;
+      hm.hairDensityNode = float(0.8) as N;
+      hm.hairSpecularNode = float(0.3) as N; // our sun is bright: the cuticle highlight reads as grey plastic at full strength
+    }
     hm.colorNode = (texture(strandTexture(), uv()) as N).rgb.mul(attribute('color', 'vec3')) as N;
     hm.opacityNode = (texture(strandTexture(), uv()) as N).a as N;
     this.hairMat = hm;
@@ -175,6 +192,7 @@ export class Horse {
     const bodyGeo = wrap(body.geo, ['position', 'normal', 'skinIndex', 'skinWeight', 'tangent']);
     const bd = bones(this.build);
     bodyGeo.setAttribute('color', new THREE.BufferAttribute(coatColours(this.coat, body.geo.getAttribute('position').array as Float32Array, body.part, body.leg, bd[B.head].pos, BUILDS[this.build].k), 3));
+    bodyGeo.setAttribute('coatFx', new THREE.BufferAttribute(coatFx(body.geo.getAttribute('position').array as Float32Array, body.part, BUILDS[this.build].k, this.tackKind === 'carriage' || this.tackKind === 'police' ? 0.7 : 0.35), 2));
     bodyGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.1, -0.3), 1.8);
     const add = (geo: THREE.BufferGeometry, mat: THREE.Material, shadow = true) => {
       const m = new THREE.SkinnedMesh(geo, mat);
@@ -194,13 +212,27 @@ export class Horse {
       for (let c = 0; c < 3; c++) ec[v * 3 + c] = (bodyC[c] * (1 - tip) + mane[c] * tip) * (inside ? 0.55 : 1);
     }
     earGeo.setAttribute('color', new THREE.BufferAttribute(ec, 3));
+    // the coat material reads hair-flow tangents and coat effects: ears and lids get the flow up the ear / round
+    // the eye (any tangent across the normal will do) and no sweat or dust
+    {
+      const n = earGeo.getAttribute('normal') as THREE.BufferAttribute, tg = new Float32Array(n.count * 4);
+      for (let v = 0; v < n.count; v++) {
+        const nx = n.getX(v), ny = n.getY(v), nz = n.getZ(v);
+        let tx = -nx * ny, ty = 1 - ny * ny, tz = -nz * ny; const l = Math.hypot(tx, ty, tz);
+        if (l < 1e-3) { tx = 1; ty = 0; tz = 0; } else { tx /= l; ty /= l; tz /= l; }
+        tg.set([tx, ty, tz, 1], v * 4);
+      }
+      earGeo.setAttribute('tangent', new THREE.BufferAttribute(tg, 4));
+      earGeo.setAttribute('coatFx', new THREE.BufferAttribute(new Float32Array(n.count * 2), 2));
+    }
     add(earGeo, this.bodyMat);
     add(wrap(parts.eyes, ['position', 'normal', 'skinIndex', 'skinWeight', 'uv', 'color']), this.eyeMat, false);
     const style = this.mane;
     const hair = hairGeometry(this.build, l, style);
-    const hairGeo = wrap(hair.geo, ['position', 'normal', 'skinIndex', 'skinWeight', 'uv']);
+    const hairGeo = wrap(hair.geo, ['position', 'normal', 'skinIndex', 'skinWeight', 'uv', 'hairT', 'hairD']);
     const hc = new Float32Array(hair.tag.length);
-    for (let v = 0; v < hc.length / 3; v++) { const col = hairColour(this.coat, hair.tag[v * 3 + 1], hair.tag[v * 3 + 2]); hc.set(col, v * 3); }
+    // root-to-tip: darker and denser at the roots, the coat's own bleaching toward the tips
+    for (let v = 0; v < hc.length / 3; v++) { const t = hair.tag[v * 3 + 1]; const col = hairColour(this.coat, t, hair.tag[v * 3 + 2]); const k2 = 0.62 + 0.38 * Math.min(1, t * 1.6); hc.set([col[0] * k2, col[1] * k2, col[2] * k2], v * 3); }
     hairGeo.setAttribute('color', new THREE.BufferAttribute(hc, 3));
     add(hairGeo, this.hairMat, l <= 2);
     if (this.tackKind !== 'none') {

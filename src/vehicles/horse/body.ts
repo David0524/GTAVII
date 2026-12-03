@@ -24,8 +24,8 @@ export function prims(build: HorseBuild, bd: BoneDef[]): Prim[] {
     out.push({ kind: 'cone', a: P(a), b: P(b), r: [ra * k * (o.w ?? 1), rb * k * (o.w ?? 1), 0], k: kk * k, bone, part, leg, sx: o.sx, floor: o.floor });
   const W = D.wide, S = -1;
   // trunk
-  ell([0, 1.16, -0.02], [0.31, 0.37, 0.6], 0.08, S, 'body', -1, W);
-  ell([0, 1.17, -0.52], [0.26, 0.36, 0.34], 0.08, S, 'body', -1, W);
+  ell([0, 1.18, -0.02], [0.31, 0.35, 0.56], 0.08, S, 'body', -1, W);
+  ell([0, 1.18, -0.52], [0.26, 0.35, 0.33], 0.08, S, 'body', -1, W);
   ell([0, 1.27, 0.5], [0.285, 0.32, 0.4], 0.08, S, 'body', -1, W);
   for (const s of [-1, 1]) ell([0.11 * s, 1.33, 0.6], [0.17, 0.24, 0.29], 0.06, B.pelvis, 'body', -1, W);
   for (const s of [-1, 1]) ell([0.19 * s, 1.37, 0.38], [0.07, 0.07, 0.1], 0.1, B.pelvis, 'body', -1, W);
@@ -36,11 +36,11 @@ export function prims(build: HorseBuild, bd: BoneDef[]): Prim[] {
   // neck: deep and narrow
   cone([0, 1.26, -0.7], [0, 1.56, -0.98], 0.29, 0.2, 0.1, B.neck1, 'neck', -1, { sx: 0.6, w: W });
   cone([0, 1.56, -0.98], [0, 1.78, -1.17], 0.2, 0.135, 0.08, B.neck2, 'neck', -1, { sx: 0.66, w: Math.sqrt(W) });
-  cone([0, 1.74, -1.13], [0, 1.85, -1.25], 0.115, 0.1, 0.06, B.neck3, 'neck', -1, { sx: 0.78 });
+  cone([0, 1.74, -1.13], [0, 1.85, -1.25], 0.125, 0.105, 0.06, B.neck3, 'neck', -1, { sx: 0.78 });
   cone([0, 1.47, -0.62], [0, 1.68, -0.92], 0.1, 0.085, 0.07, B.neck1, 'neck', -1, { sx: 0.8, w: W });
   cone([0, 1.68, -0.92], [0, 1.86, -1.2], 0.085, 0.065, 0.06, B.neck2, 'neck', -1, { sx: 0.8 });
   cone([0, 1.12, -0.82], [0, 1.36, -1.02], 0.15, 0.12, 0.08, B.neck1, 'neck', -1, { sx: 0.75 });
-  cone([0, 1.36, -1.02], [0, 1.6, -1.2], 0.12, 0.09, 0.07, B.neck2, 'neck', -1, { sx: 0.75 });
+  cone([0, 1.36, -1.02], [0, 1.62, -1.2], 0.125, 0.1, 0.07, B.neck2, 'neck', -1, { sx: 0.75 });
   // head, in a frame along the face: a = down the face from the poll toward the lips, f = out of the
   // forehead (negative toward the jaw), x = across. The face runs at the same angle as before (poll to
   // muzzle (0, -0.47, -0.31)), so the gait's muzzle reach is unchanged.
@@ -61,21 +61,21 @@ export function prims(build: HorseBuild, bd: BoneDef[]): Prim[] {
     cone(Hf(0.05 * s, 0.13, -0.19), Hf(0.028 * s, 0.47, -0.1), 0.026, 0.017, 0.025, B.jaw, 'head');
     // orbit: the eye's bony rim stands out from the forehead; a hollow above it
     cone(Hf(0.078 * s, 0.11, 0.0), Hf(0.088 * s, 0.19, -0.012), 0.024, 0.02, 0.022, hb, 'head');
-    out.push({ kind: 'ell', a: P(Hf(0.084 * s, 0.155, -0.012)), r: [0.026 * k, 0.03 * k, 0.03 * k], k: 0.016 * k, bone: hb, part: 'head', leg: -1 });
+    out.push({ kind: 'ell', a: P(Hf(0.079 * s, 0.155, -0.012)), r: [0.024 * k, 0.03 * k, 0.032 * k], k: 0.018 * k, bone: hb, part: 'head', leg: -1 });
     carve(Hf(0.093 * s, 0.055, 0.004), Hf(0.095 * s, 0.075, 0.0), 0.012, 0.011, 0.025);
     // the face crest (facial ridge) under the eye, running down the cheek
-    cone(Hf(0.075 * s, 0.2, -0.04), Hf(0.062 * s, 0.33, -0.035), 0.013, 0.01, 0.025, hb, 'head');
+    cone(Hf(0.075 * s, 0.2, -0.04), Hf(0.064 * s, 0.31, -0.036), 0.013, 0.004, 0.03, hb, 'head');
     // nostrils: a flared rim, the opening carved into it (comma-shaped: wide at the top, facing out-forward)
     cone(Hf(0.042 * s, 0.47, 0.012), Hf(0.05 * s, 0.53, 0.0), 0.03, 0.026, 0.022, hb, 'muzzle');
     carve(Hf(0.05 * s, 0.475, 0.026), Hf(0.058 * s, 0.525, 0.012), 0.016, 0.011, 0.012, { sx: 0.75 });
     // mouth corner: a thin slit between the lips
-    carve(Hf(0.052 * s, 0.47, -0.085), Hf(0.036 * s, 0.6, -0.075), 0.005, 0.004, 0.01);
+    carve(Hf(0.05 * s, 0.505, -0.082), Hf(0.034 * s, 0.6, -0.07), 0.005, 0.004, 0.006);
   }
   // muzzle: soft and round, the upper lip rolling over the lower; chin below
-  cone(Hf(0, 0.44, -0.035), Hf(0, 0.53, -0.04), 0.066, 0.064, 0.035, hb, 'muzzle', -1, { sx: 0.97 });
+  cone(Hf(0, 0.38, -0.028), Hf(0, 0.53, -0.04), 0.052, 0.065, 0.045, hb, 'muzzle', -1, { sx: 0.97 });
   cone(Hf(-0.038, 0.575, -0.04), Hf(0.038, 0.575, -0.04), 0.038, 0.038, 0.025, hb, 'muzzle');
-  cone(Hf(-0.024, 0.555, -0.092), Hf(0.024, 0.555, -0.092), 0.023, 0.023, 0.018, B.jaw, 'muzzle');
-  out.push({ kind: 'ell', a: P(Hf(0, 0.515, -0.118)), r: [0.024 * k, 0.022 * k, 0.024 * k], k: 0.022 * k, bone: B.jaw, part: 'muzzle', leg: -1 });
+  cone(Hf(-0.02, 0.548, -0.086), Hf(0.02, 0.548, -0.086), 0.018, 0.018, 0.014, B.jaw, 'muzzle');
+  out.push({ kind: 'ell', a: P(Hf(0, 0.5, -0.108)), r: [0.02 * k, 0.018 * k, 0.02 * k], k: 0.02 * k, bone: B.jaw, part: 'muzzle', leg: -1 });
   // the channel between the jaw bones, under the head
   carve(Hf(0, 0.2, -0.215), Hf(0, 0.42, -0.135), 0.024, 0.016, 0.03);
   // ---- muscle groups and landmarks (ours, after standard equine surface anatomy)

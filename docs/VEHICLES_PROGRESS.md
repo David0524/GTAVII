@@ -1422,3 +1422,28 @@ smoking and then burning.
 - brand.delacorte now displays as **Valmonde**; brand.shafter as **Shuffler Beer**. The ids are unchanged. Vehicles has no Mercer/Halvorsen strings.
 - Readable strings were linted against narrative's usspell WORDS. Fixed: mod labels and effects ("radial tires", "roof color", "aluminum wheels", "factory tires"), the witness color word "gray", and the test-lot HUD ("vapor lock").
 - Identifiers are left as they are, because other workstreams read them: the component kind `'tyre'`, the mod slot `'tyres'`, `radialTyres`, the failure `'vapourLock'` and the coat id `'grey'`. Any UI showing one should map it to display text.
+
+### Horse review 2 (oversight: forelock, mane/tail, head, proportion, coat, a free base, RDR2 board)
+- **Hair shading:** mane, forelock and tail use the characters workstream's Marschner-lite hair material (R, TT and TRT lobes plus self-shadow), vendored as `src/vehicles/horse/hairShading.ts`. Switch the import once characters merges. Every card vertex carries `hairT` (strand direction) and `hairD` (depth in the volume), so the highlight runs across the strands and the under layers sit in shadow. Roots are darkened. Low quality keeps the standard material.
+- **Cards:** strands are tapered, twisted ribbons, not flat strips.
+  - Mane: 64 clumps of 2–3 cards. Each card is projected onto the neck surface from the crest, so it lies on the neck and falls over it instead of standing off like a brush. An under layer gives it body.
+  - Forelock: 8–36 fine cards in two parted bunches, laid on the face in the head frame (no more dark bar across the forehead).
+  - Tail: 26 clumps around the dock axis, with belly and spread.
+- **Head:** a fuller muzzle that starts further back (this removes the notch at the cheek), a lower lip and chin, a mouth line, a softer facial crest and a proper orbit. The eye sits deeper, with thicker upper and thinner lower lids.
+- **Proportion:** a shorter, deeper trunk and a slimmer neck and throat latch. The carves that left pits on the quarters were removed (flank, semitendinosus, stifle), and the cannon grooves are softened.
+- **Coat:** the short-hair grain is now sampled along the hair flow, not triplanar, so it lies with the coat. Broad value variation, and socks with soft ragged edges. Dust on the lower legs. A per-vertex `coatFx` (sweat, dust) drives the roughness: sweat darkens and glosses the neck, the girth, under the saddle and between the hind legs, more for working horses (carriage, police).
+- **A free horse base:** none usable.
+  - Quaternius: still "Quota exceeded" on Google Drive.
+  - Sketchfab CC-BY candidates were reviewed by thumbnail and page. Downloads need an API token, which the user declined, so nothing was downloaded. Of the candidates:
+    - one looked like a resale of a commercial model;
+    - one was text-to-3D output (940k vertices, messy);
+    - two low-poly "realistic" horses wouldn't beat ours up close.
+  - We stay procedural.
+- **Shots:** `horse_anatomy.jpg` has two new cells (the mane over the crest from the off side, and the tail from behind). `horse_vs_rdr2.jpg` is new. The shot page is portrait (aspect 0.64), and the sheet keeps a centered crop, so these cells set a true horizontal fov (`camH`).
+- **vs RDR2:** the board uses RDR2's own camera distances: the stable or brushing close-up (about 2 m), the mount or inspect side view, leading on foot, and walking past a hitched horse. Their images aren't ours to use, so this is a description.
+  - At 4 m and more, Duchess holds up: the silhouette, proportions, tack and tail read right.
+  - At about 2 m the gap shows:
+    - RDR2 has scanned meshes with groomed fur, so the coat breaks up at the hairline and the muzzle has whiskers and soft skin. Ours is a smooth shaded surface with a grain.
+    - RDR2's mane has thousands of strands. Ours has about 200 cards.
+    - RDR2's muscle deforms with the gait. Ours is skinned bones only.
+  - Next on this axis: muzzle skin and whiskers, a fur-shell pass for the near LOD, and mane and tail springs.
