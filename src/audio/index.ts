@@ -62,7 +62,11 @@ export class AudioSystem {
   private vehicles!: VehicleAudio;
   private engineGrains: EngineGrains | null = null;
   /** CC0 field-recording layer (blended with the synthesis, which stays as the fallback). false = synthesis only (A/B). */
-  recordings = true;
+  get recordings() { return this._rec; }
+  set recordings(on: boolean) { this._rec = on; if (this.env) this.env.recordings = on; }
+  private _rec = true;
+  /** The player opened (true) or closed an umbrella: rain on its canopy over the head, from field recordings. */
+  setUmbrella(open: boolean) { if (this.env) this.env.umbrella = open; }
   /** Player-car engines: recorded CC0 grains blended with the synthesis (true) or synthesis only. */
   set hybridEngines(on: boolean) { if (this.vehicles) this.vehicles.hybrid = on; }
   private footsteps: Footsteps | null = null;
@@ -115,6 +119,7 @@ export class AudioSystem {
       oneShot: (family, o) => this.oneShot(family, o),
       loadGroup: (g) => this.bank.loadGroup(g),
       live: true,
+      recordings: this._rec, umbrella: false,
     };
     this.env = env;
     this.vehicles = new VehicleAudio(env);

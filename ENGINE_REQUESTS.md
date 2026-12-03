@@ -306,3 +306,8 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **What:** the HUD already commits `'audio:route_call', { voice, text }` (GameHud.ts). Forward it to `audio.routeCall(voice, text, passengerCastId)`. `passengerCastId` is the companion's cast id (for example `char.odessa_pruitt`, `npc.cab_fare_night_worker`), when there is one.
 - **Why:** the call is spoken in the passenger's own voice, stitched from build-time fragments, with the line as subtitle. route-check covers all 1,105 context × speaker × template × street combinations; Nick's double-slot line is included.
 - **Fallback:** without the passenger id, each context's default voice is used: a businessman fare, the cab driver, Rose for the cardiac fare. Without the forwarding, the HUD shows the turn and nobody speaks.
+
+## From audio: 24. Umbrella open/closed
+- **What:** when the player opens or closes an umbrella, call `audio.setUmbrella(open: boolean)`. Indoors needs nothing; audio already mutes it there.
+- **Why:** rain on the canopy over the head comes from a CC0 field recording, about 3 dB under the rain bed around it. With recordings off, the rain synthesis's canvas surface stands in. Measured by tools/audio/realism-check.ts E.
+- **Fallback:** without the call, no umbrella layer plays. Everything else in the rain is unchanged.

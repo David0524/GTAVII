@@ -36,6 +36,10 @@ export interface Env {
   loadGroup(group: string): Promise<void>;
   /** Gate for anything that schedules: false while the context is suspended or the game is paused. */
   live: boolean;
+  /** CC0 field-recording layer on (blended with the synthesis; off = synthesis only, the A/B). */
+  recordings: boolean;
+  /** The player is holding an open umbrella (rain on its canopy, heard from under it). */
+  umbrella: boolean;
   /** 0..1 how much the listener is in a park (set by the ambience mix). */
   parkWeight?: number;
 }

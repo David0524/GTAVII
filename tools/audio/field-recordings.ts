@@ -17,7 +17,21 @@ import { decode } from './engine-grains';
 
 interface Src { family: string; group: string; kind: 'oneshot' | 'loop'; id: number; user: string; title: string; file: string; cuts: [number, number][]; hp?: number; lp?: number; note: string }
 /** Filled from the survey (each page's licence read: CC0 1.0). */
-export const SOURCES: Src[] = [];
+export const SOURCES: Src[] = [
+  // Birds of a 1974 New York June (house sparrow, rock pigeon, starling, robin, mourning dove): single calls, each a variant.
+  { family: 'rec.bird.sparrow', group: 'park', kind: 'oneshot', id: 670176, user: 'freemaster2', title: 'House sparrows', file: '670176_334103-hq.mp3', cuts: [[11.18, 11.78], [6.84, 7.58], [1.16, 1.8], [0.28, 0.88], [9.74, 10.4], [8.76, 9.34]], hp: 1200, note: 'sparrows outside a flat' },
+  { family: 'rec.bird.robin', group: 'park', kind: 'oneshot', id: 616969, user: 'TRP', title: '210504 American Robin, dawn song close, roof, urban residential', file: '616969_97550-hq.mp3', cuts: [[114.0, 114.54], [88.56, 89.28], [63.66, 64.28], [54.92, 55.56]], hp: 900, note: 'urban dawn song' },
+  { family: 'rec.bird.robin', group: 'park', kind: 'oneshot', id: 616529, user: 'TRP', title: '120312 American Robin, early morning song, urban residential', file: '616529_97550-hq.mp3', cuts: [[20.98, 21.52], [8.62, 9.2]], hp: 900, note: 'urban morning song' },
+  { family: 'rec.bird.dove', group: 'park', kind: 'oneshot', id: 456930, user: 'nathankwright', title: 'mourning_dove _2017-06-06.wav', file: '456930_5948823-hq.mp3', cuts: [[40.18, 41.38], [56.96, 58.8], [29.36, 30.48], [6.14, 7.84], [19.14, 20.96]], hp: 200, note: 'mourning dove coos' },
+  { family: 'rec.bird.pigeon', group: 'park', kind: 'oneshot', id: 701282, user: '5ro4', title: 'pigeon walking and cooing.wav', file: '701282_1629501-hq.mp3', cuts: [[21.74, 22.44], [28.86, 29.92], [34.52, 35.76], [32.1, 33.1]], hp: 180, note: 'a pigeon cooing' },
+  { family: 'rec.bird.pigeon', group: 'park', kind: 'oneshot', id: 811709, user: 'vhio', title: 'AMBNaut Rock pigeons nesting in an old dock building', file: '811709_15774433-hq.mp3', cuts: [[196.5, 197.02], [26.68, 27.16]], hp: 180, note: 'rock pigeons in a dock building' },
+  { family: 'rec.bird.starling', group: 'park', kind: 'oneshot', id: 264487, user: 'ikayuka', title: 'starlings / sturnus vulgaris', file: '264487_1158384-hq.mp3', cuts: [[141.4, 141.8], [14.22, 14.86], [139.34, 139.66], [43.36, 43.84]], hp: 1200, note: 'starling calls' },
+  // Loops (one 8 s loop each after the seam crossfade): rain heard under an umbrella, a city apartment's room tone, distant
+  // traffic on a quiet night.
+  { family: 'rec.rain.umbrella', group: 'rec', kind: 'loop', id: 593191, user: 'dannydandanshababaloo', title: 'Rain From Under Umbrella.wav', file: '593191_12165093-hq.mp3', cuts: [[77, 86]], note: 'standing under an umbrella in the rain' },
+  { family: 'rec.room', group: 'rec', kind: 'loop', id: 426767, user: 'cMilan', title: 'Apartment Room Tone.wav', file: '426767_7905750-hq.mp3', cuts: [[2, 11]], note: 'room tone of a city apartment' },
+  { family: 'rec.wash', group: 'rec', kind: 'loop', id: 776263, user: 'soundandmelodies', title: 'AMB-Night,Quiet,DistantTraffic,Lisbon,Portugal', file: '776263_10924423-hq.mp3', cuts: [[42.5, 51.5]], note: 'distant traffic over a quiet city at night' },
+];
 
 const SR = 48000;
 if (process.argv[2] === '--build') {
@@ -43,4 +57,28 @@ if (process.argv[2] === '--build') {
     console.log(`${s.family}: +${s.cuts.length} from #${s.id} (${s.user})`);
   }
   writeFileSync(`${OUT}/rec.json`, JSON.stringify(index, null, 1) + '\n');
+}
+
+/**
+ * --pick <file> <oneshot|loop> <lo Hz> <hi Hz> [n | seconds]: cut suggestions.
+ *  oneshot: calls in the band standing >= 10 dB over the band's median, merged and padded, the cleanest n first.
+ *  loop: the steadiest `seconds` (lowest spread of 0.5 s levels) - no passing events in the loop.
+ */
+if (process.argv[2] === '--pick') {
+  const [file, kind, lo, hi, arg] = process.argv.slice(3); const x = decode(file, SR);
+  const h1 = new Biquad().set('hp', +lo, 0.7, SR), h2 = new Biquad().set('hp', +lo, 0.7, SR), l1 = new Biquad().set('lp', +hi, 0.7, SR), l2 = new Biquad().set('lp', +hi, 0.7, SR);
+  const y = new Float32Array(x.length); for (let i = 0; i < x.length; i++) y[i] = l2.run(l1.run(h2.run(h1.run(x[i]))));
+  const db = (a: Float32Array, s: number, e: number) => { let t = 0; for (let i = s; i < e; i++) t += a[i] * a[i]; return 10 * Math.log10(t / Math.max(1, e - s) + 1e-14); };
+  if (kind === 'oneshot') {
+    const w = Math.round(0.02 * SR), lv: number[] = []; for (let i = 0; i + w <= y.length; i += w) lv.push(db(y, i, i + w));
+    const med = [...lv].sort((a, b) => a - b)[lv.length >> 1]; const on = lv.map((v) => v > med + 10);
+    const evs: { a: number; b: number; snr: number }[] = []; let s = -1;
+    for (let i = 0; i <= on.length; i++) { if (i < on.length && on[i]) { if (s < 0) s = i; } else if (s >= 0) { let e = i; while (e < on.length && !on[e] && e - i < 6) e++; if (e < on.length && on[e] && e - i < 6) { i = e; continue; } const a = Math.max(0, s * 0.02 - 0.06), b = Math.min(x.length / SR, i * 0.02 + 0.2); if (b - a > 0.15 && b - a < 3.2) evs.push({ a, b, snr: Math.max(...lv.slice(s, i)) - med }); s = -1; } }
+    evs.sort((p, q) => q.snr - p.snr); console.log(`${(x.length / SR).toFixed(1)} s; band median ${med.toFixed(1)} dB; ${evs.length} calls; best: ${evs.slice(0, +(arg ?? 8)).map((e) => `[${e.a.toFixed(2)}, ${e.b.toFixed(2)}] +${e.snr.toFixed(0)}`).join('  ')}`);
+  } else {
+    const L = +(arg ?? 12), w = Math.round(0.5 * SR), lv: number[] = []; for (let i = 0; i + w <= y.length; i += w) lv.push(db(y, i, i + w));
+    const n = Math.round(L / 0.5); let best = { t: 0, sd: 1e9, m: 0 };
+    for (let k = 0; k + n <= lv.length; k++) { const a = lv.slice(k, k + n), m = a.reduce((p, q) => p + q, 0) / n, sd = Math.sqrt(a.reduce((p, q) => p + (q - m) ** 2, 0) / n); if (sd < best.sd) best = { t: k * 0.5, sd, m }; }
+    console.log(`${(x.length / SR).toFixed(1)} s; steadiest ${L} s: [${best.t.toFixed(1)}, ${(best.t + L).toFixed(1)}] level ${best.m.toFixed(1)} dB, spread ${best.sd.toFixed(1)} dB`);
+  }
 }
