@@ -550,6 +550,9 @@ export class Gameplay {
     return id;
   }
   private horseWired = false;
+  /** garment racks and pushcarts on the herd's stretch (engine: interiors/street props), for the pushboy's line */
+  horseRacks: [number, number][] = [];
+  setHorseRacks(list: [number, number][]) { this.horseRacks = list.slice(); }
   private horseView() { const h = this.horse; return h ? this.simLike?.horseStates?.find((x) => x.id === h.id) ?? null : null; }
   /** o4 herd: from/to as positions (the engine resolves narrative's corners). Poll herdState(). */
   beginHerd(spec: HerdSpec) { if (!this.horse) return false; this.horse.herd = startHerd(spec); this.horse.herdT = 0; this.horse.soothe = null; this.leadHorse(false); return true; }
@@ -580,7 +583,11 @@ export class Gameplay {
       const r = stepHerd(h.herd, { x: v.x, z: v.z, bolting: v.state === 'bolt' }, { x: pos[0], z: pos[2] }, dt);
       this.simLike?.horseLure?.(h.id, r.lure);
       for (const e of h.herd.events) this.horseBark(e);
-      if (h.herdT > 6 && !h.flavour.has('rack')) { h.flavour.add('rack'); this.horseBark('rack'); } // she's been at the racks on 37th
+      // the pushboy's line: the first time she passes within 4 m of a garment rack or a vendor's cart; else 6 s in
+      if (!h.flavour.has('rack')) {
+        const near = this.horseRacks.some(([x, z]) => Math.hypot(x - v.x, z - v.z) < 4) || [...this.vendorPos.values()].some((c) => Math.hypot(c.x - v.x, c.z - v.z) < 4);
+        if (near || (h.herdT > 6 && !this.horseRacks.length)) { h.flavour.add('rack'); this.horseBark('rack'); }
+      }
       if (!h.flavour.has('cab') && (this.simLike?.vehicles ?? []).some((c: { x: number; z: number; speed?: number }) => Math.hypot(c.x - v.x, c.z - v.z) < 9 && (c.speed ?? 0) < 0.5)) { h.flavour.add('cab'); this.horseBark('cab'); }
     }
     if (h.soothe) {
