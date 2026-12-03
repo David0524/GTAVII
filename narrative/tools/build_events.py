@@ -59,7 +59,7 @@ ev("no_radio", "No Radio", ["W 25th St & 10th Ave", "W 33rd St & 10th Ave", "W 3
       note="If the player walks up quietly (crouch), the thief doesn't notice until 3 m: o2 completes on the spot."),
     O("o3", "deliver", "Radio back to the car's owner", item="item.car_radio", to="{spot}", radius=15,
       note="The owner leans out of a window above, in an undershirt. Keeping it: a fence pays $15, +1 heat if a witness saw.")],
-   {"start": ["npc.window_neighbor", "Hey! Hey, that's Sal's Buick! He's got the radio out!"],
+   {"start": ["npc.window_neighbor", "Hey! Hey, that's Sal's Ostrander! He's got the radio out!"],
     "caught": [THF, "It's a radio! It don't even get FM! Come on!"],
     "returned": ["npc.window_neighbor", "Sal! Your radio's back! Some stranger! I know, I know!"],
     "kept": ["npc.window_neighbor", "Great. Now there's two of 'em. I'm calling Midtown Central."]},

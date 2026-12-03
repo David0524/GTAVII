@@ -330,7 +330,7 @@ ARCH = [
  (LIB, "Librarian (40s): cardigan, glasses on a chain, flat shoes made for running after all."),
  (ATL, "The atlas man (80): raincoat in July, a cane, an 1898 atlas held like a family Bible."),
  (RAE, "Rae, photo assistant (20s): light meter on a cord, gaffer tape on her wrist."),
- (LAZ, "Lazlo, fashion photographer (50s): silk scarf, a Nikon, contempt for clouds."),
+ (LAZ, "Lazlo, fashion photographer (50s): silk scarf, a 35mm camera, contempt for clouds."),
  (AUG, "Augie, sign painter (70s): paint-spattered overalls, a mahl stick, a rope stage."),
  (DOM, "Mrs. Dombrowski, milliner (60s): pins in her lapel, a measuring tape round her neck."),
  (CAR, "Carla, fit model (24): a sample dress, one shoe, a garment-district pace."),
