@@ -1,0 +1,49 @@
+/**
+ * No-child rule (CHARACTERS_BRIEF, oversight 2026-12-02): every body the game can build is an adult (18+), and no child
+ * prop (strollers, prams) is in any spawnable outfit or prop set.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { generateAppearance } from '../src/characters/body/appearance';
+import { MIN_ADULT_AGE, ageWeights } from '../src/characters/body/macro';
+import { castBuild } from '../src/characters/cast';
+import { generateOutfit } from '../src/characters/wardrobe/outfit';
+
+test('every generated body is 18 or older, whatever is asked for', () => {
+  for (let s = 1; s <= 5000; s++) {
+    const a = generateAppearance(s * 2654435761 >>> 0);
+    assert.ok(a.age >= MIN_ADULT_AGE && a.body.macro.age >= MIN_ADULT_AGE, `seed ${s}: age ${a.age}`);
+  }
+  for (const age of [-5, 0, 8, 11, 15, 17, 17.9, NaN]) {
+    const a = generateAppearance(7, { age, minAge: age, maxAge: age });
+    assert.ok(a.age >= MIN_ADULT_AGE && a.body.macro.age >= MIN_ADULT_AGE, `asked ${age}: got ${a.age}`);
+  }
+  // the morph space's child target never gets weight
+  for (const y of [0, 5, 11, 17, 18]) assert.ok(ageWeights(y)[0] <= ageWeights(MIN_ADULT_AGE)[0]);
+});
+
+test('cast sheets build adults even with a child age written in', () => {
+  for (const age of [6, 12, 16, undefined]) {
+    const b = castBuild({ id: `test.cast_${age}`, name: 'Test', age } as never);
+    assert.ok(b.appearance.age >= MIN_ADULT_AGE && b.appearance.body.macro.age >= MIN_ADULT_AGE);
+  }
+});
+
+test('no child props in spawnable outfits', () => {
+  for (let s = 1; s <= 3000; s++) {
+    const a = generateAppearance(s * 40503 >>> 0);
+    const o = generateOutfit(s, a);
+    for (const p of o.props) assert.doesNotMatch(String(p), /stroller|pram|buggy|baby|toddler|child/i, `seed ${s}: prop ${p}`);
+  }
+});
+
+test('uniform presets keep their colours under an archetype palette (beat_cop trousers stay navy)', () => {
+  for (let s = 1; s <= 50; s++) {
+    const a = generateAppearance(s);
+    const plain = generateOutfit(s, { ...a, archetype: 'npc.beat_cop' } as never);
+    const pal = generateOutfit(s, { ...a, archetype: 'npc.beat_cop', palette: ['#1C2541', '#FFFFFF', '#000000'] } as never);
+    assert.equal(pal.uniform, 'police');
+    assert.equal(pal.bottom.fabric.color, plain.bottom.fabric.color);
+    assert.equal(pal.bottom.flare, 0.015);
+  }
+});

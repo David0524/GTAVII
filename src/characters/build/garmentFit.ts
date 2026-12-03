@@ -251,6 +251,14 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     for (let i = 0; i < 3; i++) x += g.w![v * 3 + i] * B[g.ref![v * 3 + i] * 3 + ax];
     Q[v * 3 + ax] = x;
   }
+  // tint slots from UV rectangles can catch a stray island: the double-breasted suit's trouser rectangle (slot 2) also
+  // covers part of the jacket's upper collar, which then took the trousers' colour normalisation (a light flap by the
+  // neck) and counted as an under-layer. Bottoms never sit above the chest: reassign to the outer layer (or the top).
+  if (g.slot && !(g as { slotFixed?: boolean }).slotFixed) {
+    const chestY = body.joints[JI.spine_02 * 3 + 1], has3 = g.slot.includes(3);
+    for (let v = 0; v < n; v++) if (g.slot[v] === 2 && Q[v * 3 + 1] > chestY) g.slot[v] = has3 ? 3 : 1;
+    (g as { slotFixed?: boolean }).slotFixed = true;
+  }
   if (g.sj.length !== n * 4) {
     const sj = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
     // 1. weights from the bound body vertices
@@ -319,12 +327,15 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
   if (style.lapel && g.role) {
     const cx = body.joints[JI.spine_03 * 3], bin = 0.015;
     for (const side of [-1, 1]) {
-      const inner = new Map<number, number>();
-      for (let v = 0; v < n; v++) if (g.role[v] === 1 && Math.sign(Q[v * 3] - cx) === side) { const b = Math.round(Q[v * 3 + 1] / bin), d = Math.abs(Q[v * 3] - cx); inner.set(b, Math.min(inner.get(b) ?? Infinity, d)); }
+      const inner = new Map<number, number>(); let yTop = -Infinity;
+      for (let v = 0; v < n; v++) if (g.role[v] === 1 && Math.sign(Q[v * 3] - cx) === side) { const b = Math.round(Q[v * 3 + 1] / bin), d = Math.abs(Q[v * 3] - cx); inner.set(b, Math.min(inner.get(b) ?? Infinity, d)); yTop = Math.max(yTop, Q[v * 3 + 1]); }
       for (let v = 0; v < n; v++) {
         if (g.role[v] !== 1 || Math.sign(Q[v * 3] - cx) !== side) continue;
         const b = Math.round(Q[v * 3 + 1] / bin), i0 = Math.min(inner.get(b) ?? Infinity, inner.get(b - 1) ?? Infinity, inner.get(b + 1) ?? Infinity);
-        const d = Math.abs(Q[v * 3] - cx), extra = (d - i0) * (style.lapel - 1);
+        // the collar beside the neck (top ~10 cm of the island, above the gorge) stays: widened, it stood up off the
+        // shoulder as a light flap (Teddy's grey jacket)
+        const above = Math.min(1, Math.max(0, (yTop - Q[v * 3 + 1] - 0.05) / 0.05));
+        const d = Math.abs(Q[v * 3] - cx), extra = (d - i0) * (style.lapel - 1) * above;
         if (!(extra > 0)) continue;
         Q[v * 3] += side * extra; Q[v * 3 + 2] += 0.002 + extra * 0.08;
       }
@@ -385,7 +396,7 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     const r = pushOff(Q, body, (v) => { const y = Q[v * 3 + 1]; if (y < y0 || y > y1) return 0; let arm = 0; for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c]; if (j === JI.upperarm_l || j === JI.upperarm_r || j === JI.lowerarm_l || j === JI.lowerarm_r) arm += g.sw[v * 4 + c] / 255; } return style.torsoEase! * Math.min(1, (y - y0) / 0.04, (y1 - y) / 0.03) * (arm > 0.5 ? 0.7 : 1); });
     pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
   }
-  if (g.slot && g.off && g.ref) { const r = layerPass(Q, g); pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush); }
+  if (g.slot && g.off && g.ref && !(globalThis as { __noLayer?: boolean }).__noLayer) { const r = layerPass(Q, g, body.joints[JI.spine_02 * 3 + 1]); pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush); }
   const N = weldedNormals(Q, g.idx, null);
   const cf = creaseField(Q, g, body);
   const skin = style.skirt ? skirtSkin(Q, g, body, style.skirt) : undefined;
@@ -424,7 +435,10 @@ function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
       const w0 = Math.exp(-((t / reach) ** 2) * 2); if (w0 < 0.05) continue;
       let sideW = 1;
       if (side) { const r = norm([d[0] - ax[0] * t, d[1] - ax[1] * t, d[2] - ax[2] * t]); sideW = Math.max(0, r[0] * side[0] + r[1] * side[1] + r[2] * side[2]) * 0.8 + 0.2; }
-      const st = w0 * sideW * k * Math.min(1, own);
+      // outerwear (slot 3: coats, jackets) is heavier cloth: no front-of-hip or waist bands across its body (they read
+      // as corrugation on the trench and the camel jacket), a gentler share elsewhere
+      const outer = g.slot?.[v] === 3, bodySite = j === JI.spine_01 || j === JI.thigh_l || j === JI.thigh_r;
+      const st = w0 * sideW * k * Math.min(1, own) * (outer ? (bodySite ? 0 : 0.6) : 1);
       if (st > out[v * 2]) {
         out[v * 2] = st; out[v * 2 + 1] = t + j * 0.37; // offset per site so neighbouring sites don't phase-lock
         // the site's axis and offset, so the shader rebuilds the ring coordinate per pixel from the rest
@@ -436,10 +450,10 @@ function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
   return { crease: out, axis };
 }
 
-/** Layering across a kit's pieces: where a piece was under another in the source (smaller binding offset than the
+/** Layering across a kit's pieces (waist and hips, below maxY): where a piece was under another in the source (smaller binding offset than the
  *  nearest vertex of a different tint slot within 2.5 cm) but this body's fit put it outside, push it back in along the body
  *  normal to 4 mm under. (Teddy's trouser fly poked through his shirt front at the belly.) */
-function layerPass(Q: Float32Array, g: GarmentAsset) {
+function layerPass(Q: Float32Array, g: GarmentAsset, maxY: number) {
   const n = Q.length / 3, cell = 0.04, grid = new Map<string, number[]>();
   // triangles bucketed by every cell their bounding box touches
   for (let i = 0; i < g.idx.length; i += 3) {
@@ -453,6 +467,9 @@ function layerPass(Q: Float32Array, g: GarmentAsset) {
   // the garment's own outward normals (the body vertices under a kit are hidden, and carry no normal)
   const GN = weldedNormals(Q, g.idx, null);
   for (let v = 0; v < n; v++) {
+    // waist and hips only: around the collar the pieces fold over each other by design (collar stand, undercollar,
+    // shirt collar) and the offset rule tore the back of the neck into jagged patches (Teddy's suit, board 65 follow-up)
+    if (Q[v * 3 + 1] > maxY || (g.role && g.role[v])) continue;
     const N = [GN[v * 3], GN[v * 3 + 1], GN[v * 3 + 2]]; if (!N[0] && !N[1] && !N[2]) continue;
     const O = [Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2]];
     const k = `${Math.floor(O[0] / cell)},${Math.floor(O[1] / cell)},${Math.floor(O[2] / cell)}`;

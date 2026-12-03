@@ -170,9 +170,10 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   }
   if (rain && !o.props.includes('umbrella') && rng.chance(0.5)) o.props.push('umbrella');
 
-  // narrative archetype palette drives the main colours (vendor presets keep theirs: the palette's
-  // third colour would turn a white apron slate)
-  if (ctx.palette?.length && !o.uniform?.startsWith('vendor')) {
+  // narrative archetype palette drives the main colours. Uniform presets (police, sanitation, transit, doorman,
+  // construction, vendors) keep theirs: npc.beat_cop's palette [navy, white, black] turned the NYPD trousers white,
+  // and a vendor's third colour turned a white apron slate.
+  if (ctx.palette?.length && !o.uniform) {
     const pal = ctx.palette.filter((c) => /^#[0-9a-f]{6}$/i.test(c));
     if (pal.length) {
       o.top.fabric.color = jitter(rng, pal[0], 0.03);

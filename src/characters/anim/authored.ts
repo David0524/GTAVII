@@ -710,6 +710,31 @@ export function authoredClips(): ClipDef[] {
       neck_01: [-4 + (i === 1 ? 1 : 0), 0, 0], spine_02: [-3, 0, 0], spine_03: [-2, 0, 0],
     } as Record<string, Euler> })),
   });
+  // disarm (paired, Character.disarm/disarmed): the bodies only; the hands are IK'd onto each other's wrist and gun
+  defs.push({ // disarm: step in, both hands to the gun hand, wrench it round (twist right), pull it back to the chest
+    name: 'disarm_body', duration: 1.1, loop: false, mask: [...MASKS.upper.filter((n) => !/arm|hand|thumb|index|middle|ring|pinky/.test(n)), 'pelvis', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r'], base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.22, j: { spine_01: [4, 0, 0], spine_02: [3, -8, 0], neck_01: [4, 0, 0], thigh_l: [-14, 0, 0], calf_l: [16, 0, 0], thigh_r: [6, 0, 0], calf_r: [8, 0, 0] }, pelvis: [0, -0.03, 0.05] },
+      { t: 0.55, j: { spine_01: [3, -6, 0], spine_02: [2, -24, 0], spine_03: [0, -12, 0], neck_01: [4, 10, 0], thigh_l: [-12, 0, 0], calf_l: [14, 0, 0], thigh_r: [5, 0, 0], calf_r: [10, 0, 0] }, pelvis: [0, -0.04, 0.04] },
+      { t: 0.85, j: { spine_01: [2, 4, 0], spine_02: [0, 10, 0], neck_01: [2, 0, 0], thigh_l: [-6, 0, 0], calf_l: [8, 0, 0] }, pelvis: [0, -0.02, 0.02] },
+      { t: 1.1, j: {} },
+    ],
+    events: [{ t: 0.22, type: 'contact', data: { hand: 'l', what: 'wrist' } }], // 'disarm' fires from Character's timeline
+  });
+  defs.push({ // disarmed: the gun arm yanked forward and wrenched down, then a stumble back with the hands up
+    name: 'disarmed_body', duration: 1.4, loop: false, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.22, j: { spine_01: [10, 0, 0], spine_02: [6, 6, 0], neck_01: [-4, 0, 0], thigh_r: [-10, 0, 0], calf_r: [12, 0, 0] }, pelvis: [0, -0.02, 0.04] },
+      { t: 0.5, j: { spine_01: [16, 0, -6], spine_02: [8, 18, 0], neck_01: [-8, -10, 0], thigh_r: [-14, 0, 0], calf_r: [18, 0, 0], thigh_l: [6, 0, 0] }, pelvis: [0, -0.05, 0.06] },
+      { t: 0.7, j: { spine_01: [-6, 0, 0], spine_02: [-4, 0, 0], neck_01: [-6, 0, 0], thigh_l: [12, 0, 0], calf_l: [16, 0, 0], thigh_r: [-8, 0, 0], calf_r: [10, 0, 0],
+        upperarm_l: [-55, 30, 0], upperarm_r: [-55, -30, 0], lowerarm_l: [0, -110, 0], lowerarm_r: [0, 110, 0] }, pelvis: [0, -0.03, -0.16] },
+      { t: 1.1, j: { spine_01: [-3, 0, 0], spine_02: [-2, 0, 0], neck_01: [-6, 0, 0], thigh_l: [12, 0, 0], calf_l: [16, 0, 0], thigh_r: [-8, 0, 0], calf_r: [10, 0, 0],
+        upperarm_l: [-55, 30, 0], upperarm_r: [-55, -30, 0], lowerarm_l: [0, -110, 0], lowerarm_r: [0, 110, 0] }, pelvis: [0, -0.03, -0.16] },
+      { t: 1.4, j: {} },
+    ],
+  });
   defs.push({ // flag_down: the right arm high, waving over the head
     name: 'flag_down', duration: 1.2, loop: true, mask: MASKS.upper, base: R,
     keys: [

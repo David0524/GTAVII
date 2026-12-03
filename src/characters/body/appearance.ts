@@ -85,7 +85,8 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   const sex = opts.sex ?? (rng.chance(0.6) ? 1 : 0); // weekday avenue mix (doc §5.1)
   const age = opts.age ?? Math.round(rng.weighted<[number, number]>([[[18, 35], 40], [[36, 59], 40], [[60, 86], 20]]).reduce((a, b) => a + rng.next() * (b - a)));
   // adults only: callers can narrow the range but never go below MIN_ADULT_AGE
-  const clampAge = Math.max(MIN_ADULT_AGE, Math.min(opts.maxAge ?? 90, Math.max(opts.minAge ?? MIN_ADULT_AGE, Number.isFinite(age) ? age : MIN_ADULT_AGE)));
+  const fin = (v: number | undefined, d: number) => (v !== undefined && Number.isFinite(v) ? v : d); // NaN / missing bounds never leak through
+  const clampAge = Math.max(MIN_ADULT_AGE, Math.min(fin(opts.maxAge, 90), Math.max(fin(opts.minAge, MIN_ADULT_AGE), fin(age, MIN_ADULT_AGE))));
   const bg = rng.weighted(BACKGROUNDS.map((b) => [b, b.w] as const));
   const male = sex >= 0.5;
 

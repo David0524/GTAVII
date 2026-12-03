@@ -99,6 +99,8 @@ export class WeaponRig {
   }
 
   /** Equip (holstered) or unequip (null). */
+  /** Already in the hand (a taken gun, a pickup): drawn at once, no holster reach. */
+  inHand() { if (!this.def || !this.mesh) return; this.attach('hand'); this.state = 'drawn'; this.animator.gun.ready = true; this.readyW = 1; }
   setWeapon(kind: WeaponKind | null) {
     this.dispose();
     this.def = kind ? WEAPONS[kind] : null;
