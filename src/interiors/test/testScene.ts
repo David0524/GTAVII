@@ -33,7 +33,7 @@ import { roofHatchesWorld } from '../layout';
 import { validateBuilt } from '../validate';
 import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
-import { createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, filmUniforms } from '../runtime/material';
+import { createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import type { MeshArrays } from '../spec';
 import { hm } from '../catalog';
 
@@ -71,6 +71,7 @@ export async function runInteriorsTest() {
   // ------------------------------------------------------------------ gallery mode: one interior, no city
   const galleryKind = params.get('gallery');
   if (params.get('projector') === 'off') filmUniforms.play.value = 0;   // the projector's off state (screen, beam and spill)
+  if (params.get('house') === 'up') houseLights.level = HOUSE_UP;       // house lights up
   if (galleryKind) {
     const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512 }), glass = createGlassMaterial();
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0 };

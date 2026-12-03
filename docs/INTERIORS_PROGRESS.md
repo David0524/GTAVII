@@ -1176,3 +1176,12 @@ Board: `docs/interiors/pennsylvanian_v2v3.jpg`.
 - The lobby rug has a patterned field and a knotted fringe (`civic.rug` fringe option; a single strip on Low).
 
 **Validator and budget:** 0 issues. Low is 57k tris.
+
+## Velvet Moon house lights (oversight 3 Dec: "house lights up must read")
+
+Board: `docs/interiors/velvet_moon_house_lights.jpg`.
+
+- **API.** `Interiors.screen(id).setHouseLights(up)` lifts the screen-lit cells' baked house lamps and their glow together (×3.4) and warms the tint: sconces, under-balcony downlights, rosette pendants and step lights.
+- **Independent of the projector.** House up with the projector off is "between shows". House down with the projector on is the show.
+- **Gallery:** `?house=up`.
+- **How it works:** the switch rides on the same `screenLook` as the projector spill (getters on `lampPower` and `lampTint`), so it costs nothing to switch.

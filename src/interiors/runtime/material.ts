@@ -62,9 +62,19 @@ export const filmUniforms = { mix: uniform(0), shot: uniform(-1), play: uniform(
  *  the projector state (the cell has no windows; its window channel holds the baked screen spill). */
 const SCREEN_SPILL = new THREE.Color(0.9, 0.97, 1.13);
 export function screenLook(base: InteriorLook): InteriorLook {
-  const c = new THREE.Color();
-  return Object.create(base, { window: { get: () => c.copy(SCREEN_SPILL).multiplyScalar(filmUniforms.play.value), enumerable: true } }) as InteriorLook;
+  const c = new THREE.Color(), t = new THREE.Color();
+  return Object.create(base, {
+    window: { get: () => c.copy(SCREEN_SPILL).multiplyScalar(filmUniforms.play.value), enumerable: true },
+    // house lights up (oversight: "warm, readable"): the baked house lamps (sconces, downlights, rosette pendants, step
+    // lights) and their glow lifted together, warmer
+    lampPower: { get: () => base.lampPower * houseLights.level, enumerable: true },
+    lampTint: { get: () => t.copy(base.lampTint).lerp(HOUSE_WARM, houseLights.level > 1 ? 0.35 : 0), enumerable: true },
+  }) as InteriorLook;
 }
+/** House lights for screen-lit cells: 1 = the show (dim), HOUSE_UP when the house lights are up. */
+export const HOUSE_UP = 3.4;
+const HOUSE_WARM = new THREE.Color(1.0, 0.86, 0.66);
+export const houseLights = { level: 1 };
 export function setFilmSource(tex: THREE.Texture | null) { filmSrc = tex ?? filmBlank; for (const n of filmTexNodes) n.value = filmSrc; filmUniforms.mix.value = tex ? 1 : 0; }
 const film = Fn(([q, t]: [N, N]) => {
   const fr = floor(t.mul(18));

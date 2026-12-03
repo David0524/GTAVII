@@ -11,7 +11,7 @@ import { decodeIndex, unitDoor, facadeDoorRec, isCoreKind, type BuildingIdx, typ
 import { KINDS, isOpen } from '../catalog';
 import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen } from '../spec';
 import type { WorkerReq, WorkerRes } from '../worker';
-import { createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook } from './material';
+import { createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, houseLights, HOUSE_UP } from './material';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean }
@@ -192,6 +192,8 @@ export class Interiors {
       setSource: (tex: THREE.Texture | null) => setFilmSource(tex),
       setShot: (n: 0 | 1 | 2 | null) => { filmUniforms.shot.value = n ?? -1; },
       setPlaying: (on: boolean) => { filmUniforms.play.value = on ? 1 : 0; },
+      /** house lights up or down in screen-lit cells (sconces, downlights, ceiling wash; warm). Independent of the projector. */
+      setHouseLights: (up: boolean) => { houseLights.level = up ? HOUSE_UP : 1; },
     };
   }
   /**
