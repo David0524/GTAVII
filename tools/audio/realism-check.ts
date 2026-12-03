@@ -11,6 +11,11 @@
  *     synthesis fallback (awning canvas) still answers the umbrella (rain bed louder than without it).
  *  F. A/B, full mix, five scenes (recordings on vs off): integrated loudness within 1 dB, true peak <= -1 dBTP both,
  *     no NaN; main-thread audio cost per frame printed.
+ *  H. Rain by surface: each recording alone (weight 1.5) matches its synthesized surface alone (rainSolo) within 1 dB at
+ *     rain 0.7 and within 1.5 dB at 0.3 and 1.0 (the loop's level follows the synthesis's slope); the recorded car roof
+ *     matches the synthesized roof in the cabin; rain on the player's coat sits 6-14 dB under the rain bed.
+ *  I. Birds by hour in Bryant Park (recorded species, 150 s each): dawn has cardinals and the chorus; noon has grackles,
+ *     jays and crows and no cardinal chorus; 11:30 p.m. has only the mockingbird. Each new species' level trim printed.
  *  G. Blind A/B montage: shots/audio/realism_ab.ogg, 8 pairs (X then Y, order random); the key goes to
  *     shots/audio/realism_ab_key.txt (look after listening).
  *   npx tsx tools/audio/realism-check.ts        (PART=BC for some)
@@ -76,6 +81,39 @@ async function main() {
     if (!(umb - rain >= -8 && umb - rain <= 2)) fail(`umbrella ${(umb - rain).toFixed(1)} dB re the rain (want -8..+2)`);
     const fbOn = lufs(await render({ scene: 'eighth_rain', umbrella: true, recordings: false, ...HT }, 14, '^bed\\.rain$')).integrated, fbOff = lufs(await render({ scene: 'eighth_rain', recordings: false, ...HT }, 14, '^bed\\.rain$')).integrated;
     console.log(`  synthesis fallback: rain bed with umbrella ${fbOn.toFixed(1)} vs without ${fbOff.toFixed(1)} LUFS`); if (fbOn - fbOff < 1) fail('the synthesis fallback does not answer the umbrella');
+  }
+  if (want('H')) {
+    console.log('H. rain by surface: recording vs synthesis, each alone');
+    const lvl = async (o: Record<string, unknown>, only: string) => lufs(await render({ scene: 'side_3am', ...HT, ...o }, 8, only)).integrated;
+    for (const sfc of ['pavement', 'puddle', 'metal', 'canvas']) {
+      const row: string[] = []; let k07 = 0;
+      for (const rn of [0.3, 0.7, 1.0]) {
+        const syn = await lvl({ rain: [[0, rn]], rainSolo: sfc }, '^bed\\.rain$'), rec = await lvl({ rain: [[0, rn]], rainRecSolo: sfc }, `^bed\\.rrain\\.${sfc}$`);
+        row.push(`${rn}: synth ${syn.toFixed(1)} / rec ${rec.toFixed(1)}`); if (rn === 0.7) k07 = syn - rec;
+        if (Math.abs(syn - rec) > (rn === 0.7 ? 1 : 1.5)) fail(`${sfc} at ${rn}: recording ${(rec - syn).toFixed(1)} dB re synthesis`);
+      }
+      console.log(`  ${sfc.padEnd(9)} ${row.join(' | ')} LUFS; RAIN_K x${(10 ** (k07 / 20)).toFixed(2)} for exact`);
+    }
+    const drive = { profile: 'v8_small', cabin: true, keys: [[0, 700, 0.15, 0], [9, 700, 0.15, 0]] };
+    const syn = await lvl({ rain: [[0, 0.7]], drive, recordings: false }, '^cabin\\.rain$'), rec = await lvl({ rain: [[0, 0.7]], drive, rainRecSolo: 'roof' }, '^cabin\\.rrain$');
+    console.log(`  car roof  synth ${syn.toFixed(1)} / rec ${rec.toFixed(1)} LUFS; RAIN_K.roof x${(10 ** ((syn - rec) / 20)).toFixed(2)} for exact`); if (Math.abs(syn - rec) > 1) fail(`car roof: recording ${(rec - syn).toFixed(1)} dB re synthesis`);
+    const bed = await lvl({ scene: 'eighth_rain' }, '^bed\\.rain$'), cloth = await lvl({ scene: 'eighth_rain' }, '^bed\\.cloth$');
+    console.log(`  rain on the coat ${cloth.toFixed(1)} LUFS vs the rain bed ${bed.toFixed(1)} (${(cloth - bed).toFixed(1)} dB)`); if (!(bed - cloth >= 6 && bed - cloth <= 14)) fail(`coat ${(cloth - bed).toFixed(1)} dB re the rain bed (want -14..-6)`);
+  }
+  if (want('I')) {
+    console.log('I. birds by hour, Bryant Park (recorded species), 150 s each');
+    const by: Record<string, Record<string, number>> = {};
+    for (const [lab, min] of [['5:30', 330], ['12:00', 720], ['23:30', 1410]] as const) {
+      const r = await render({ scene: 'bryant_noon', clockAt: min, ...HT }, 150, '^(rec\\.)?bird\\.');
+      const c: Record<string, number> = {}; for (const [k, v] of Object.entries(r.res.plays as Record<string, number>)) if (/bird\./.test(k)) c[k.replace(/^rec\.bird\.|^bird\./, (m) => m.startsWith('rec') ? '' : 'synth:')] = v as number;
+      by[lab] = c; console.log(`  ${lab.padEnd(5)} ${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+      if (r.res.checks.nan) fail(`${lab}: NaN`);
+      if (lab === '23:30') console.log(`        trims (dB re the reference synthesized bird): ${JSON.stringify(r.res.realism.trims)}`);
+    }
+    const n = (lab: string, k: string) => by[lab][k] ?? 0;
+    if (!(n('5:30', 'cardinal') >= 3)) fail('no cardinals in the dawn chorus'); if (!(n('12:00', 'grackle') + n('12:00', 'jay') + n('12:00', 'crow') >= 3)) fail('no grackles/jays/crows at noon');
+    if (n('12:00', 'cardinal') > n('5:30', 'cardinal') / 2) fail('cardinals as busy at noon as at dawn');
+    const night = Object.entries(by['23:30']).filter(([k]) => k !== 'mockingbird').reduce((s2, [, v]) => s2 + v, 0); if (night > 0) fail(`${night} non-mockingbird calls at 11:30 p.m.`); if (!(n('23:30', 'mockingbird') >= 1)) fail('no mockingbird at night');
   }
   const pairs: { name: string; a: ReturnType<typeof cut>; b: ReturnType<typeof cut> }[] = [];
   if (want('F') || want('G')) {

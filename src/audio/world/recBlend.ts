@@ -36,6 +36,14 @@ export class RecBlend {
     if (!env.recordings || !env.bank.has(r) || u >= share) { this.stats.synth++; return { fam, gain: 1 }; }
     this.stats.rec++; return { fam: r, gain: this.trim(fam, r) };
   }
+  /**
+   * A species with no synthesized counterpart: recorded or nothing (with recordings off, the synthesized birds stand in
+   * as before). `ref`: the synthesized bird its active level is matched to.
+   */
+  recOnly(fam: string, ref: string): { fam: string; gain: number } | null {
+    const env = this.env, r = `rec.${fam}`; if (!env.recordings || !env.bank.has(r)) return null;
+    this.stats.rec++; return { fam: r, gain: this.trim(ref, r) };
+  }
   /** Gain that brings recorded family `r` to synthesized family `fam`'s active level (1 when the synth isn't resident). */
   trim(fam: string, r: string): number {
     let t = this.trims.get(r); if (t !== undefined) return t;

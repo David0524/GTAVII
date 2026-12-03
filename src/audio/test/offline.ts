@@ -34,7 +34,7 @@ function b64(buf: ArrayBuffer): string {
   return btoa(s);
 }
 
-export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** CC0 field-recording layer (default on; false = synthesis only, the A/B). */ recordings?: boolean; /** The player holds an open umbrella. */ umbrella?: boolean; /** Log district weights every ~0.25 s. */ mixLog?: boolean;
+export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** CC0 field-recording layer (default on; false = synthesis only, the A/B). */ recordings?: boolean; /** The player holds an open umbrella. */ umbrella?: boolean; /** One recorded rain surface alone at weight 1.5 ('pavement' | 'puddle' | 'metal' | 'canvas'), or 'roof': the recorded car roof alone. */ rainRecSolo?: string; /** Log district weights every ~0.25 s. */ mixLog?: boolean;
     /** Weather override: rain intensity keys [t, rain 0..1] (wet follows); one rain surface alone. */ rain?: [number, number][]; rainSolo?: string;
     /** Game minutes per real second (time-lapse; default 1/60, real time). */ clockRate?: number; /** Start the clock here (minutes after midnight) / on this date instead of the scenario's. */ clockAt?: number; date?: string;
     /** A scripted attached vehicle 6 m from the listener: engine profile and [t, rpm, load] keyframes (linear), skids [t, surface]. */
@@ -61,6 +61,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   if (o.interior) sys.setInterior(o.interior, { blend: 1, id: o.interiorId });
   if (sc.weather === 'rain') { sys.debug.env.weather.rain = 1; sys.debug.env.weather.wet = 1; }
   if (o.rainSolo) sys.debug.ambience!.rainSolo = o.rainSolo;
+  if (o.rainRecSolo === 'roof') sys.debug.vehicles.rainRecSolo = true; else if (o.rainRecSolo) sys.debug.ambience!.rainRecSolo = o.rainRecSolo;
   if (o.events?.some((e) => e.play === 'thunder')) sys.debug.ambience!.autoThunder = false; // a test's own strikes only
   const map = new CityMap(streets);
   const st = sc.start(map);
@@ -139,7 +140,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   }
   const step = 768 / sr;
   // Like the game's loading screen: warm audio at the start position before play starts (the engine calls prewarm too).
-  { const ls = { position: [st.x, heightAt(st.x, st.z) + 1.8, st.z] as [number, number, number], forward: [st.dx, 0, st.dz] as [number, number, number], up: [0, 1, 0] as [number, number, number], velocity: [0, 0, 0] as [number, number, number] }; sys.prewarm(ls); sys.timing.samples.length = 0; } const frames = Math.floor(seconds / step) - 1;
+  { const ls = { position: [st.x, heightAt(st.x, st.z) + 1.8, st.z] as [number, number, number], forward: [st.dx, 0, st.dz] as [number, number, number], up: [0, 1, 0] as [number, number, number], velocity: [0, 0, 0] as [number, number, number] }; sys.prewarm(ls); } /* the scene's wanted groups resident (re-baked if the all-groups preload evicted them) */ await sys.settle(); sys.timing.samples.length = 0; const frames = Math.floor(seconds / step) - 1;
   let x = st.x, z = st.z, maxReal = 0, maxTotal = 0; const voiceLog: number[] = [];
   const listener = () => ({ position: [x, heightAt(x, z) + 1.8, z] as [number, number, number], forward: [st.dx, 0, st.dz] as [number, number, number], up: [0, 1, 0] as [number, number, number], velocity: [st.dx * sc.walk, 0, st.dz * sc.walk] as [number, number, number] });
   let minutes = sc.clock.minutes;

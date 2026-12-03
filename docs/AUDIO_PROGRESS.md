@@ -263,6 +263,72 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## More bird species by hour, and a voice batch (oversight priorities 3 and 0, 2026-12-03)
+**Birds.** Seven more species from 9 CC0 recordings (TRP's urban takes where they exist): northern cardinal, gray
+catbird, blue jay, American crow, herring gull, northern mockingbird and common grackle. They have no synthesized
+counterpart, so they're recordings only. With recordings off, the five synthesized species stand in as before. Each is
+level-matched at first use to the nearest synthesized bird: songbirds to the robin, the grackle and jay to the starling,
+crow and gull to the pigeon. They draw from their own random generator, so no other event moved.
+
+| Hour (June 1974) | Who's singing |
+|---|---|
+| Dawn chorus | Cardinals and catbirds join robins and doves; mockingbirds in the park |
+| Day | Grackles and blue jays in the trees (jays mostly mornings); crows anywhere; herring gulls off the Hudson, more on the West Side |
+| Night | Only the mockingbird: an unmated male singing under the streetlights near parks, never in rain |
+
+realism-check I, Bryant Park, 150 s each:
+- 5:30 a.m.: 49 cardinals, 24 catbirds and 25 mockingbird phrases among the chorus.
+- Noon: grackles 9, jays 6, cardinals 1.
+- 11:30 p.m.: 3 mockingbird phrases and nothing else.
+- Bird stem with recordings vs synthesis only at dawn: +0.3 dB.
+
+No CC0 chimney swift was found. The European swift has a different call and wasn't used in its place.
+
+**Voices (narrative 16247d59, e485ab91, 44340bc4).** 45 lines re-rendered, 0 failures. All 1,186 dialogue lines and 1,474
+barks are voiced.
+- **The 18 bag-margin lines.**
+- **The midnight screening:** 13 lines, plus the projectionist's changed year. The two actors on the screen in 'Pier
+  Seventeen' (char.harold_cho, char.pier17_detective) get 1949 film sound in a 450-seat house: band-limited to about
+  300–3,400 Hz, a light hiss, early reflections and a 0.9 s tail. Measured against an ordinary line: the share below
+  250 Hz is −19 to −26 dB (vs −11 to −13), and above 4 kHz −35 to −41 dB (vs −18 to −23).
+- **Spouse lines:** the 8 lines with a `voice: man/woman` hint now get a voice of that sex. That applies in mixed
+  crowds, and in bark pools whose neutral voice doesn't fix one. All 8 were checked.
+- **Kastoria:** stressed the Greek way. eSpeak reads the respelling "Kastoryá" as k-ae-s-t-aw-r-ih-'AA, checked against
+  its IPA output, so the stress is on the last syllable. That covers 7 lines. "Kaliméra" already ran in the native-greeting voice.
+- **Licence check online:** retries pages Freesound rate-limits (HTTP 429) and reports "could not be fetched"
+  separately from "not CC0". 28 sources, all CC0 1.0.
+
+## Recorded rain by surface (oversight priority 2, 2026-12-03)
+Six more CC0 Freesound loops: a city street at night (pavement), a puddle, a metal awning, a canvas awning, a car
+roof from inside, and big drops on fabric. Licences were checked online (`licence-check --online`: 19 sources, all
+CC0 1.0), with rows in docs/licenses/ASSETS.md.
+
+- **Blend:** each recording takes half of its surface's power, and the synthesis keeps the other half (`src/audio/world/rainRec.ts`).
+  - Street rain uses the synthesis's own surface weights: puddles and pavement everywhere, metal near avenues and fire
+    escapes, canvas near shopfront awnings.
+  - The car roof plays in the cabin.
+  - Rain on the player's coat (outdoors, no umbrella) is a close recording, 10 dB under the rain bed.
+  - With no recording resident, the synthesis plays exactly as before.
+- **Level match:** each recording alone is matched to its synthesized surface alone, at weight 1.5 and rain 0.3, 0.7
+  and 1.0 (realism-check H). A loop has a single density, so its level follows the synthesis's own slope with
+  intensity: from rain 0.3 to 1.0 the synthesis rises 13.2 dB on pavement, 9.7 on puddles, 6.3 on metal and 9.4 on
+  canvas.
+
+| Surface | Synthesis / recording at rain 0.3 · 0.7 · 1.0 (LUFS, home theatre) |
+|---|---|
+| Pavement | −53.0/−53.2 · −43.9/−43.9 · −39.8/−40.0 |
+| Puddle | −44.6/−44.8 · −37.9/−37.9 · −34.9/−35.0 |
+| Metal | −32.0/−32.3 · −27.9/−27.8 · −25.7/−26.0 |
+| Canvas | −36.8/−36.7 · −30.1/−30.1 · −27.4/−27.3 |
+| Car roof (cabin, rain 0.7) | −19.1/−19.1 |
+
+- **Memory:** the rain loops are their own group, `recrain`, about 5 MB decoded, loaded only while it rains or the
+  streets are wet. The test harness now settles each scene's wanted groups before rendering (`AudioSystem.settle`). Its
+  all-groups preload had been evicting the distant train.
+- **Build:** the field-recording builder is now bit-exact (`-fflags +bitexact`), so rebuilding no longer rewrites every
+  WebM. That changed every existing recording file once, in this commit.
+- **What's left synthesized:** park leaves, drips off fire escapes, gutters, downspouts and drains, and the hydrant.
+
 ## Hero interior room tones (oversight, 2026-12-03)
 New recipes for the IDs in interiors' content/interiors.json and INTERIORS_PROGRESS.md. All are synthesis plus two new
 self-made bakes, `monitor.beep` and `radiator.knock`, with the recorded room air under each (see the realism layer).
@@ -324,7 +390,7 @@ the A/B switch.
 | F. Full mix A/B over 8 scenes (mobile profile) | Recordings on vs off: −0.90 to +0.41 dB. True peak ≤ −1.5 dBTP both ways. No NaN. Audio main-thread mean ≤ 0.30 ms, p95 ≤ 0.6 ms (High budget 1 ms). |
 | G. Blind A/B montage | `shots/audio/realism_ab.ogg`: 8 pairs, X then Y in random order. The key is in `shots/audio/realism_ab_key.txt`; listen before reading it. |
 
-- **Not found:** no CC0 recording of rain on cloth or clothing passed the gate. Rain on shoulders and coats stays synthesized.
+- **Rain on cloth:** none was found at first. A later search found one (575224, TRP, CC0): see "Recorded rain by surface".
 - **Rejected after listening:** #383160, a Eurasian collared dove (not in 1974 New York). #254069 has a person's voice in the take. #737211's call was too weak over the room.
 - **Memory:** recordings decode at what they carry: loops at 24 kHz, bird calls at 32 kHz (`AssetBank`). At 48 kHz the
   layer pushed the bank 4.6 MB over budget with every group resident, and the distant train was evicted (caught by

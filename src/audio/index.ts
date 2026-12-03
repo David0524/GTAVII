@@ -238,6 +238,9 @@ export class AudioSystem {
     if (this.timing.samples.length < 20000) this.timing.samples.push(ms);
   }
 
+  /** Tests: decide the wanted groups now and wait until they're all resident (re-baking anything evicted). */
+  async settle() { this.preload(); await Promise.all([...this.bank.wanted].map((g) => this.bank.loadGroup(g))); }
+
   /** Area preload: decide which sound groups the listener's surroundings need. */
   private preload() {
     const m = this.ambience?.mix; if (!m) return;
@@ -248,7 +251,9 @@ export class AudioSystem {
     if (m.night > 0.2) want.push('night');
     if (this.env.interior) want.push('interior');
     if (this.env.clock.weekday === 0 || this.env.clock.date.endsWith('-07-04')) want.push('calendar');
-    if (this.recordings && this.bank.recFamilies.length) want.push('rec'); // loops from CC0 field recordings (traffic wash, room, rain on cloth)
+    if (this.recordings && this.bank.recFamilies.length) want.push('rec'); // loops from CC0 field recordings (traffic wash, room air)
+    // Recorded rain (surfaces, car roof, coat, umbrella): ~5 MB decoded, only while it rains or the streets are wet.
+    if (this.recordings && this.bank.recFamilies.length && (this.weatherTarget !== 'clear' || this.env.weather.rain > 0 || this.env.weather.wet > 0.05)) want.push('recrain');
     this.bank.wanted = new Set(want);
     for (const g of want) if (!this.bank.groupsLoaded.has(g)) void this.bank.loadGroup(g);
   }
@@ -526,7 +531,7 @@ export class AudioSystem {
   get context() { return this.runtime.ctx; }
   get listenerState() { return this.vm.listener; }
   get canyonRays() { return this.canyon.lastRays; }
-  get debug() { return { geo: this.geo, ambience: this.ambience, vm: this.vm, mixer: this.mixer, env: this.env, bank: this.bank, gunfire: this.gunfire }; }
+  get debug() { return { geo: this.geo, vehicles: this.vehicles, ambience: this.ambience, vm: this.vm, mixer: this.mixer, env: this.env, bank: this.bank, gunfire: this.gunfire }; }
 
   /** Release every node and listener. After this the instance is dead. */
   dispose(closeContext = true) {
