@@ -98,3 +98,11 @@ export function fsRentTorn(k: Kit, x: number, y: number, z: number) {
     k.box(x + 0.16, y + 0.001, z + 0.05, x + 0.24, y + 0.003, z + 0.16, tint(M.paper, '#e8dec0'), { occlude: false });   // the torn-off corner
   });
 }
+/** After side.high_line: a framed print of a freight train on the High Line, hung behind the Corwin desk (narrative density pass). */
+export function fsHighLinePrint(k: Kit, x: number, y: number, z: number, nx: number, nz: number) {
+  k.variant('fs_high_line_after', { quest: Q('high_line'), show: 'after' }, () => {
+    const tx = Math.abs(nz) > 0.5 ? 0.3 : 0.012, tz = Math.abs(nx) > 0.5 ? 0.3 : 0.012;
+    k.box(x - tx, y - 0.23, z - tz, x + tx, y + 0.23, z + tz, tint(M.woodDark, '#2a1e14'), { occlude: false });
+    k.artSlot('photo', x + nx * 0.014, y, z + nz * 0.014, 0.52, 0.39, nx, nz, undefined, undefined, 'int.fs_high_line_after');
+  });
+}
