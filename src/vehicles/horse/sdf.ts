@@ -21,6 +21,8 @@ export interface Prim {
   k: number;
   /** lateral squash (cones): x distances are divided by this */
   sx?: number;
+  /** carve: smoothly subtracted from everything added (grooves, hollows, nostrils); never the nearest part */
+  sub?: boolean;
   /** cut flat at the ground (hooves) */
   floor?: boolean;
   /** bone index, or -1 = along the spine (weights by z) */
@@ -90,6 +92,7 @@ export function fieldOf(list: Prim[], x: number, y: number, z: number): number {
   let d = 1e9;
   for (let i = 0; i < list.length; i++) {
     const p = list[i];
+    if (p.sub) continue;
     if (x < p.lo![0] - 0.05 || y < p.lo![1] - 0.05 || z < p.lo![2] - 0.05 || x > p.hi![0] + 0.05 || y > p.hi![1] + 0.05 || z > p.hi![2] + 0.05) {
       // outside the box: a cheap lower bound is enough unless it might be the nearest
       const dx = Math.max(p.lo![0] - x, 0, x - p.hi![0]), dy = Math.max(p.lo![1] - y, 0, y - p.hi![1]), dz = Math.max(p.lo![2] - z, 0, z - p.hi![2]);
@@ -97,6 +100,14 @@ export function fieldOf(list: Prim[], x: number, y: number, z: number): number {
       if (lb > d + p.k) continue;
     }
     d = smin(d, primDist(p, x, y, z), p.k);
+  }
+  // carves (smooth subtraction), only where their box reaches
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    if (!p.sub) continue;
+    const m = p.k + 0.01;
+    if (x < p.lo![0] - m || y < p.lo![1] - m || z < p.lo![2] - m || x > p.hi![0] + m || y > p.hi![1] + m || z > p.hi![2] + m) continue;
+    d = -smin(-d, primDist(p, x, y, z), p.k);
   }
   return d;
 }
@@ -217,7 +228,7 @@ export function mesh(prims: Prim[], lo: V3, hi: V3, h: number): MeshOut {
     pos[v * 3] = x; pos[v * 3 + 1] = Math.max(0, y); pos[v * 3 + 2] = z;
     nrm[v * 3] = gx / gl; nrm[v * 3 + 1] = gy / gl; nrm[v * 3 + 2] = gz / gl;
     let best = -1, bd = 1e9;
-    for (let pi = 0; pi < prims.length; pi++) { const d = primDist(prims[pi], x, y, z); if (d < bd) { bd = d; best = pi; } }
+    for (let pi = 0; pi < prims.length; pi++) { if (prims[pi].sub) continue; const d = primDist(prims[pi], x, y, z); if (d < bd) { bd = d; best = pi; } }
     near[v] = best;
   }
   return { pos, nrm, index: new Uint32Array(I), near };

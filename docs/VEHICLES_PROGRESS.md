@@ -1400,3 +1400,20 @@ smoking and then burning.
 - Demoted when far (90 m), unseen (in view only within 220 m) and stopped for 4 s. `DemotedVehicle` carries the pose, a save and `wrecked`. Capped at 8 live. `keep` and `forget` cover a car gameplay takes over.
 - The test lot (`mode=traffic`) runs it. Shot: shots/vehicles/traffic_handoff.jpg (`--only handoff`): a box truck's front-right tyre shot, then promoted and stopped; a 1500 N·s bump ignored; a 26000 N·s ram promotes and batters a sedan; both demote 4 s after the camera leaves.
 - vs GTA V / VI: the same idea as GTA's ambient-to-mission vehicle promotion. The swap is invisible except for the box-truck livery, which proxies lack (to do).
+
+### Horse anatomy pass (oversight review: "a soft clay toy")
+- **Carves:** the SDF now has subtractive primitives (`Prim.sub`, smooth subtraction after the union). They are never the nearest part and never skinned. Used for the nostrils, the mouth slit, the hollow above the eye, the channel between the jaw bones, the groove behind the triceps, the chest midline and the cannon grooves between bone and tendon.
+- **Head:** rebuilt in a frame along the face, at the same angle and muzzle point, so the graze and eat reach is unchanged:
+  - a broad, flat forehead and a tapering nasal bone;
+  - a deep jowl with round, flat cheek plates and a hard lower jaw line;
+  - a bony orbit standing proud, and the facial crest;
+  - flared, comma-shaped nostrils carved into raised rims;
+  - an upper lip rolling over the lower, and a small chin.
+- **Eyes:** a larger almond eyeball seated on the orbit. A dark iris with a wide horizontal pupil and a sliver of white at the back corner, set in clearcoat for the wet highlight. Upper and lower lids in the coat.
+- **Ears:** leaf-shaped and broader (widest a third of the way up), with tips curling in.
+- **Forelock:** now laid along the face surface.
+- **Body:** withers, a slanting shoulder-blade plate and the point of the shoulder, the triceps mass, pectoral swells with the groove between them, the accessory carpal bone at the back of the knee, cannon grooves, and ergots.
+- **Coat:** per-vertex hair-flow tangents: back along the barrel, down and back on the neck, down the face and the legs, back under the belly. Physical anisotropy 0.7 stretches the highlight across the lie of the hair; sheen is kept.
+- **Quaternius pack:** retried from quaternius.com. Its files are on Google Drive, which still answers "Quota exceeded". Their horse is low-poly and flat-shaded anyway, so it wouldn't be a better close-up base.
+- **Shots:** shots/vehicles/horse_anatomy.jpg (`--only anatomy [--seed n]`) and the refreshed horse_*.jpg boards.
+- **vs RDR2:** RDR2's horses are scanned meshes with groomed fur and muscle deformation; we aren't there. The head now reads as a horse up close (jaw, cheek, orbit, nostrils, wet eye). The rest of the gap is fine muscle striation and the coat's short-hair texture at under 1 m.

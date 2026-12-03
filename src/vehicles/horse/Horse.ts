@@ -85,8 +85,10 @@ function bodyMaterial(q: Quality) {
     m.roughnessNode = mix(float(0.62), float(0.42), h) as N;
     if (physical) {
       const pm = m as THREE.MeshPhysicalNodeMaterial;
-      pm.sheen = 0.6; pm.sheenRoughness = 0.45;
+      pm.sheen = 0.5; pm.sheenRoughness = 0.4;
       pm.sheenColor = new THREE.Color(0.55, 0.5, 0.45);
+      // short hair: the highlight stretches across the lie of the coat (tangents = hair flow, body.ts)
+      pm.anisotropy = 0.7; pm.specularIntensity = 0.8;
     }
   }
   return m;
@@ -156,7 +158,7 @@ export class Horse {
     hm.colorNode = (texture(strandTexture(), uv()) as N).rgb.mul(attribute('color', 'vec3')) as N;
     hm.opacityNode = (texture(strandTexture(), uv()) as N).a as N;
     this.hairMat = hm;
-    this.eyeMat = new THREE.MeshPhysicalNodeMaterial({ color: 0x1a0e08, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 });
+    this.eyeMat = new THREE.MeshPhysicalNodeMaterial({ vertexColors: true, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.02, ior: 1.38 });
     this.mats.push(this.bodyMat, this.hairMat, this.eyeMat);
     this.async = !!o.async;
     this.mane = o.mane ?? (this.tackKind === 'police' ? 'pulled' : 'full');
@@ -170,7 +172,7 @@ export class Horse {
   private buildLod(l: HorseLod) {
     const g = new THREE.Group();
     const body = bodyGeometry(this.build, l);
-    const bodyGeo = wrap(body.geo, ['position', 'normal', 'skinIndex', 'skinWeight']);
+    const bodyGeo = wrap(body.geo, ['position', 'normal', 'skinIndex', 'skinWeight', 'tangent']);
     const bd = bones(this.build);
     bodyGeo.setAttribute('color', new THREE.BufferAttribute(coatColours(this.coat, body.geo.getAttribute('position').array as Float32Array, body.part, body.leg, bd[B.head].pos, BUILDS[this.build].k), 3));
     bodyGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.1, -0.3), 1.8);
@@ -193,7 +195,7 @@ export class Horse {
     }
     earGeo.setAttribute('color', new THREE.BufferAttribute(ec, 3));
     add(earGeo, this.bodyMat);
-    add(wrap(parts.eyes, ['position', 'normal', 'skinIndex', 'skinWeight', 'uv']), this.eyeMat, false);
+    add(wrap(parts.eyes, ['position', 'normal', 'skinIndex', 'skinWeight', 'uv', 'color']), this.eyeMat, false);
     const style = this.mane;
     const hair = hairGeometry(this.build, l, style);
     const hairGeo = wrap(hair.geo, ['position', 'normal', 'skinIndex', 'skinWeight', 'uv']);

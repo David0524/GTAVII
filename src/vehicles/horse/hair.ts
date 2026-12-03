@@ -128,13 +128,24 @@ export function hairGeometry(build: HorseBuild, lod: HorseLod, maneStyle: ManeSt
         ribbon(b, p2, side, 0.05 * k, 0.03 * k, r() * 0.75, (p) => skinAt(build, Math.sign(p[0]) * Math.min(Math.abs(p[0]), 0.04), root[1] - 0.04, p[2]), [0, i + 1000]);
       }
     }
-    // forelock over the forehead
-    for (let i = 0; i < Math.max(3, Math.round(9 * dens)); i++) {
-      const root: V3 = [(r() - 0.5) * 0.05, poll[1] + 0.035 * k, poll[2] - 0.01 * k];
-      const len = (0.11 + r() * 0.07) * k;
+    // forelock: locks from between the ears lying down the forehead, following the face (body.ts's frame:
+    // a down the face, f out of the forehead)
+    const HU: V3 = [0, -0.835, -0.551], HN: V3 = [0, 0.551, -0.835];
+    const face = (x: number, a: number): V3 => {
+      const o: V3 = [x, poll[1] + (HU[1] * a + HN[1] * 0.3) * k, poll[2] + (HU[2] * a + HN[2] * 0.3) * k];
+      const h = surfaceHit(build, o, [0, -HN[1], -HN[2]]);
+      return h ? add(h, HN, 0.005 * k) : [x, poll[1] + HU[1] * a * k, poll[2] + HU[2] * a * k];
+    };
+    const nF = Math.max(4, Math.round(14 * dens));
+    for (let i = 0; i < nF; i++) {
+      const x0 = (r() - 0.5) * 0.06 * k, len = (0.13 + r() * 0.08) * k;
       const path: V3[] = [];
-      for (let s = 0; s <= segs; s++) { const u = s / segs; path.push([root[0] * (1 + u * 0.6), root[1] + 0.02 * Math.sin(Math.PI * u * 0.8) - len * u * 0.85, root[2] - 0.06 * k * Math.min(1, u * 2) - len * u * 0.4]); }
-      ribbon(b, path, [1, 0, 0], 0.03 * k, 0.016 * k, r() * 0.75, () => [[B.head, 0, 0, 0], [1, 0, 0, 0]], [1, i]);
+      for (let s = 0; s <= segs; s++) {
+        const u = s / segs, x = x0 * (1 + u * 0.8) + (r() - 0.5) * 0.004;
+        // starts lifted off the poll, then lies on the face
+        path.push(add(face(x, -0.03 + (len / k) * u), HN, 0.012 * k * (1 - u) * (1 - u)));
+      }
+      ribbon(b, path, [1, 0, 0], 0.024 * k, 0.01 * k, r() * 0.75, () => [[B.head, 0, 0, 0], [1, 0, 0, 0]], [1, i]);
     }
   }
   // ---- tail: from the dock, falling to about hock height, fanning out
@@ -196,16 +207,17 @@ export function partsGeometry(build: HorseBuild, lod: HorseLod): PartsGeo {
   const seg = lod >= 2 ? 6 : 10, rings = lod >= 2 ? 4 : 7;
   for (const [bone, s] of [[B.earL, -1], [B.earR, 1]] as const) {
     const base = bd[bone].pos;
-    const len = 0.15 * k, wid = 0.034 * k, dep = 0.026 * k;
+    const len = 0.155 * k, wid = 0.046 * k, dep = 0.032 * k;
     // the ear's axis: up, splayed out and a touch forward
-    const ax = norm([s * 0.28, 1, -0.12]);
+    const ax = norm([s * 0.24, 1, -0.1]);
     const fw = norm(cross(ax, [s, 0, 0])); // points forward-ish
     const sd = norm(cross(fw, ax));
     const start = e.pos.length / 3;
     for (let i = 0; i <= rings; i++) {
       const t = i / rings;
-      const radius = Math.sin(Math.PI * (0.18 + 0.82 * t)) * (1 - t * 0.25);
-      const c = add(base, ax, len * t - 0.02 * k);
+      // leaf-shaped: a broad base pinched at the root, widest a third of the way up, a fine tip curling in
+      const radius = Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + 0.95 * t)), 0.85) * (1 - t * 0.2) * (t > 0.97 ? 0.3 : 1);
+      const c = add(add(base, ax, len * t - 0.02 * k), [-s, 0, 0], 0.03 * k * t * t * t);
       for (let j = 0; j <= seg; j++) {
         const a = (j / seg) * Math.PI * 2;
         // cupped: the front half is pushed in toward the back (the ear's opening faces forward)
@@ -221,24 +233,59 @@ export function partsGeometry(build: HorseBuild, lod: HorseLod): PartsGeo {
       e.idx.push(a, b2, a + 1, a + 1, b2, b2 + 1);
     }
   }
-  const ears = e.geo();
-  // eyes: glossy spheres seated in the face
+  // eyes: a glossy eyeball seated on the orbit (dark iris, a wide horizontal pupil, a sliver of white at
+  // the back corner), with upper and lower lids in the coat (built into the ear mesh for its colours)
   const ey = new Builder();
   const poll = bd[B.head].pos;
+  const eyeCol: number[] = [];
   for (const s of [-1, 1]) {
-    const hit = surfaceHit(build, [s * 0.4, poll[1] - 0.1 * k, poll[2] - 0.11 * k], [-s, 0, 0]) ?? [s * 0.09, poll[1] - 0.1 * k, poll[2] - 0.11 * k];
-    const c: V3 = [hit[0] - s * 0.009, hit[1], hit[2]];
-    const R = 0.02 * k, n = lod >= 2 ? 6 : 10;
+    // the face frame from body.ts: a = 0.155 down the face, f = -0.012 (the orbit's centre)
+    const ey0: V3 = [0, poll[1] + (-0.835 * 0.155 + 0.551 * -0.012) * k, poll[2] + (-0.551 * 0.155 - 0.835 * -0.012) * k];
+    const hit = surfaceHit(build, [s * 0.4, ey0[1], ey0[2]], [-s, 0, 0]) ?? [s * 0.11 * k, ey0[1], ey0[2]];
+    const R = 0.023 * k, n = lod >= 2 ? 6 : 12;
+    // the eye looks out and a little forward
+    const ax = norm([s, 0.05, -0.32]);
+    const up = norm(add([0, 1, 0], ax, -ax[1]));
+    let bk = norm(cross(up, ax)); if (bk[2] < 0) bk = [-bk[0], -bk[1], -bk[2]]; // toward the back of the head (+z)
+    const c: V3 = add(hit, ax, -R * 0.55);
     const st = ey.pos.length / 3;
     for (let i = 0; i <= n; i++) for (let j = 0; j <= n * 2; j++) {
       const th = (i / n) * Math.PI, ph = (j / (n * 2)) * Math.PI * 2;
-      // slightly almond: longer front-to-back
-      const d: V3 = [Math.sin(th) * Math.cos(ph) * 0.8, Math.cos(th) * 0.85, Math.sin(th) * Math.sin(ph) * 1.15];
+      // local: l0 along the eye axis, l1 up, l2 back; almond: longer front-to-back
+      const l0 = Math.cos(th), l1 = Math.sin(th) * Math.cos(ph), l2 = Math.sin(th) * Math.sin(ph);
+      const d: V3 = add(add(add([0, 0, 0], ax, l0 * 0.9), up, l1 * 0.82), bk, l2 * 1.18);
       ey.v(add(c, d, R), norm(d), [j / (n * 2), i / n], [[B.head, 0, 0, 0], [1, 0, 0, 0]], [5, 0, 0]);
+      const pupil = l0 > 0.55 && Math.abs(l1) < 0.2 && Math.abs(l2) < 0.48;
+      const white = l0 > 0.2 && l2 > 0.78;
+      eyeCol.push(...(white ? [0.62, 0.55, 0.48] : pupil ? [0.004, 0.003, 0.002] : [0.05 + 0.03 * l0, 0.022 + 0.01 * l0, 0.01]));
     }
     for (let i = 0; i < n; i++) for (let j = 0; j < n * 2; j++) { const a = st + i * (n * 2 + 1) + j, b2 = a + n * 2 + 1; ey.idx.push(a, a + 1, b2, a + 1, b2 + 1, b2); }
+    // lids: two arcs of tube around the opening, the upper heavier, meeting at the corners
+    const ls = e.pos.length / 3, segL = lod >= 2 ? 8 : 16, ringL = 6;
+    for (const lid of [1, -1]) {
+      const base = e.pos.length / 3;
+      for (let i = 0; i <= segL; i++) {
+        const u = i / segL, ang = Math.PI * u; // front corner -> back corner over the top (or bottom)
+        const rim: V3 = add(add(add(c, ax, R * 0.42), up, lid * Math.sin(ang) * R * 0.78), bk, -Math.cos(ang) * R * 1.2);
+        const tr = (lid > 0 ? 0.0085 : 0.006) * k * (0.35 + 0.65 * Math.sin(ang));
+        for (let j = 0; j <= ringL; j++) {
+          const a = (j / ringL) * Math.PI * 2;
+          const radial = norm(add(add([0, 0, 0], up, lid * Math.sin(ang)), bk, -Math.cos(ang)));
+          const nm = norm(add(add([0, 0, 0], ax, Math.cos(a)), radial, Math.sin(a)));
+          e.v(add(rim, nm, tr), nm, [u, j / ringL], [[B.head, 0, 0, 0], [1, 0, 0, 0]], [4, 0, 0]);
+        }
+      }
+      for (let i = 0; i < segL; i++) for (let j = 0; j < ringL; j++) {
+        const a = base + i * (ringL + 1) + j, b2 = a + ringL + 1;
+        if (lid * s > 0) e.idx.push(a, b2, a + 1, a + 1, b2, b2 + 1); else e.idx.push(a, a + 1, b2, a + 1, b2 + 1, b2);
+      }
+    }
+    void ls;
   }
-  const out: PartsGeo = { ears, earTag: new Float32Array(e.tag), eyes: ey.geo() };
+  const ears = e.geo();
+  const eyes = ey.geo();
+  eyes.setAttribute('color', new THREE.Float32BufferAttribute(eyeCol, 3));
+  const out: PartsGeo = { ears, earTag: new Float32Array(e.tag), eyes };
   partsCache.set(key, out);
   return out;
 }

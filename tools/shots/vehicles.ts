@@ -1021,6 +1021,24 @@ async function main() {
     }
 
     // ------------------------------------------------------------------ horse: body, coats, tack, gaits
+    // ------------------------------------------------------------------ horse anatomy close-ups (fast iteration board)
+    if (only.has('anatomy')) {
+      await open(page, 'mode=drive&quality=high');
+      const as: Buffer[] = [], al: string[] = [];
+      const cam = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 34) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, fov]); return snap(page); };
+      const seed = Number(arg('seed', '3'));
+      await page.evaluate((sd) => { const V = window.__VEH; V.setModel('bancroft', 0, { x: -80, z: 160, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses(); const e = V.addHorse({ seed: sd[0], lod: 0 }, { x: 0, z: 30, yaw: Math.PI / 2 }); V.simulate(0.5); let i = 0; e.h.object.traverse((c: any) => { if (c.isMesh) { if (i === sd[1]) c.visible = false; i++; } }); }, [seed, Number(arg('hide', '-1'))]);
+      as.push(await cam(0.3, 1.3, 35.2, 0, 1.05, 30)); al.push('side');
+      as.push(await cam(-3.6, 1.6, 33.4, 0, 1.05, 30)); al.push('front three-quarter');
+      as.push(await cam(3.8, 1.7, 33.2, 0, 1.0, 30)); al.push('rear three-quarter');
+      as.push(await cam(-1.45, 1.72, 31.25, -1.45, 1.62, 30, 34)); al.push('head, side');
+      as.push(await cam(-2.55, 1.85, 31.0, -1.35, 1.62, 30, 32)); al.push('head, front three-quarter');
+      as.push(await cam(-2.9, 1.75, 30.05, -1.3, 1.62, 30, 30)); al.push('head, front');
+      as.push(await cam(-0.6, 0.65, 31.7, -0.45, 0.55, 30, 40)); al.push('forelegs: knee, cannon, fetlock');
+      as.push(await cam(1.1, 0.8, 31.8, 0.6, 0.7, 30, 40)); al.push('hind legs: gaskin, hock');
+      await sheet(page, as, 2, 640, 400, 'horse_anatomy.jpg', al);
+    }
+
     if (only.has('horse')) {
       await open(page, 'mode=drive&quality=high');
       const hs: Buffer[] = [], hl: string[] = [];

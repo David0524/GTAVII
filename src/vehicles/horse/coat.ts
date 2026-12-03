@@ -111,7 +111,7 @@ export function coatColours(c: Coat, pos: Float32Array, part: Uint8Array, leg: I
       const knee = p === PART_ID.legF || (p === PART_ID.hoof && li < 2) ? 0.6 : 0.62;
       col = mixc(col, points, sst(knee + 0.12, knee - 0.06, y + (noise3(x * 20, y * 20, z * 20) - 0.5) * 0.06));
     }
-    if ((p === PART_ID.neck || p === PART_ID.head) && c.blackPoints && c.id !== 'grey') {
+    if (p === PART_ID.neck && c.blackPoints && c.id !== 'grey') {
       // ear rims and the crest under the mane read darker on bays
       col = mixc(col, points, sst(1.95, 2.05, y) * 0.8);
     }
