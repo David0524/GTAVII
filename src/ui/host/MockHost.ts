@@ -61,7 +61,7 @@ const LOTS: Record<string, LotView> = {
       { id: 'l.kestrel', name: 'Kestrel Sprint 2-dr hardtop', year: 1969, colour: 'Harvest gold', cls: 'Two-door hardtop', trim: 'Sprint V8', condition: 0.48, mileage: 88200, asking: 1220, notes: 'Pulls left under braking. Fast anyway.' },
       { id: 'l.dunmore', name: 'Dunmore Villager wagon', year: 1968, colour: 'Avocado', cls: 'Station wagon', trim: 'Woodgrain panels', condition: 0.4, mileage: 102300, asking: 770, notes: 'Smells like a dog. A good dog.' },
       { id: 'l.corsair', name: 'Corsair Commuter 2-dr', year: 1972, colour: 'Sky blue', cls: 'Compact', trim: 'Four-cylinder', condition: 0.78, mileage: 38900, asking: 885, notes: 'Gets twenty-two to the gallon. Honest.' },
-      { id: 'l.lancaster', name: 'Lancaster Hauler pickup', year: 1966, colour: 'Primer grey', cls: 'Pickup', trim: 'Stepside', condition: 0.33, mileage: 121000, asking: 975, notes: 'Starts when she feels like it.' },
+      { id: 'l.lancaster', name: 'Lancaster Hauler pickup', year: 1966, colour: 'Primer gray', cls: 'Pickup', trim: 'Stepside', condition: 0.33, mileage: 121000, asking: 975, notes: 'Starts when she feels like it.' },
       { id: 'l.halvorsen', name: 'Halvorsen Royale 4-dr', year: 1973, colour: 'Midnight green', cls: 'Full-size sedan', trim: 'Royale, 455 V8', condition: 0.88, mileage: 21500, asking: 1270, notes: 'Retired lady, Fort Lee. Tires like new.' },
     ] },
   halvorsen: { id: 'halvorsen', name: 'Halvorsen Motors, Eighth Avenue', kind: 'showroom', salesman: 'Mr. Pruitt',
