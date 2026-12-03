@@ -92,7 +92,23 @@
       2,
       7,
       19
-    ]
+    ],
+    "appearance": {
+      "build": "Thin and slight, bent at the shoulders; a cook's quick hands",
+      "heightCm": 170,
+      "skinTone": "Deep brown, weathered by forty years of sea air",
+      "skinHex": "#5A3A28",
+      "hair": "Short white hair cropped close under the watch cap; a trim white moustache",
+      "hairHex": "#E6E2DA",
+      "face": "Narrow face, deep laugh lines, bright eyes, a gap in his front teeth",
+      "posture": "Stooped but lively; sits forward with the radio on his knee",
+      "gait": "A slow shuffle in canvas shoes",
+      "mannerisms": [
+        "taps the radio when the signal fades",
+        "salutes with two fingers",
+        "calls everyone 'shipmate'"
+      ]
+    }
   },
   {
     "id": "char.manny_soto",
@@ -178,7 +194,22 @@
       2,
       19,
       26
-    ]
+    ],
+    "appearance": {
+      "build": "Small, slim and neat",
+      "heightCm": 163,
+      "skinTone": "Light olive-brown",
+      "skinHex": "#C29A74",
+      "hair": "Black hair slicked back with tonic, grey at the temples; a pencil moustache",
+      "hairHex": "#2A2220",
+      "face": "Oval face, heavy-lidded eyes, a precise little mouth",
+      "posture": "Upright behind the desk, hands folded on the rule book",
+      "gait": "A brisk, tidy step",
+      "mannerisms": [
+        "stamps forms with a flourish",
+        "turns the baseball radio down, never off"
+      ]
+    }
   },
   {
     "id": "char.bernard_ostrow",
@@ -266,7 +297,22 @@
       2,
       21,
       29
-    ]
+    ],
+    "appearance": {
+      "build": "Round, soft and heavy",
+      "heightCm": 168,
+      "skinTone": "Fair and pale, liver spots on his hands",
+      "skinHex": "#EBCDB8",
+      "hair": "Bald on top with a white fringe; bushy white eyebrows",
+      "hairHex": "#E0DCD4",
+      "face": "Round face, jowls, kind eyes magnified when he lifts his glass",
+      "posture": "Settled in a chair like a sack of flour; leans in to read",
+      "gait": "A slow amble with a hand on the rail",
+      "mannerisms": [
+        "reads people's lips out of habit",
+        "writes everything in shorthand"
+      ]
+    }
   },
   {
     "id": "char.inez_rivera",
@@ -275,16 +321,16 @@
     "age": 31,
     "born": 1943,
     "origin": "Santurce, Puerto Rico; came in 1960",
-    "occupation": "Placed at the Corwin by the welfare department with her two children; does piecework at home",
+    "occupation": "Placed at the Corwin by the welfare department with her elderly mother; does piecework at home",
     "want": "An apartment with a kitchen.",
     "need": "Stop being ashamed of wanting out.",
     "secret": "She has already taken Prentiss's $500 relocation bonus, and she hasn't moved.",
     "speech": {
       "pattern": "Practical and sharp; Spanish under her breath; protective.",
       "samples": [
-        "Two kids, one hot plate, one window. You call that emergency? I call it July.",
+        "Two of us, one hot plate, one window. You call that emergency? I call it July.",
         "Five hundred dollars, Teddy. You got five hundred? Then don't tell me no.",
-        "My kids go to day camp at eight. Whatever happens here happens after eight."
+        "Mama goes to the senior centre at eight. Whatever happens here happens after eight."
       ]
     },
     "home": "loc.corwin_hotel",
@@ -316,7 +362,7 @@
         "to": "09:00",
         "at": "Broadway & W 30th St",
         "activity": "errand",
-        "note": "Back from seeing her children off to day camp (offscreen; no child characters)"
+        "note": "Back from walking her mother to the senior centre"
       },
       {
         "from": "09:00",
@@ -344,7 +390,7 @@
         "weight": -1
       }
     ],
-    "arc": "Takes the buyout in Act 1. In Act 3 she's Prentiss's proof that the arson plan exists. Her children are never on screen (content rule: no child characters anywhere); they're at camp or with her sister.",
+    "arc": "Takes the buyout in Act 1. In Act 3 she's Prentiss's proof that the arson plan exists. Her mother stays with her sister in the Bronx when things get dangerous.",
     "visual": {
       "palette": [
         "#20B2AA",
@@ -362,7 +408,22 @@
     "missions": [
       2,
       26
-    ]
+    ],
+    "appearance": {
+      "build": "Slim and tired, wiry from work",
+      "heightCm": 160,
+      "skinTone": "Warm medium brown",
+      "skinHex": "#B07E5A",
+      "hair": "Black hair tied up in a bun under a cotton scarf",
+      "hairHex": "#1E1714",
+      "face": "Heart-shaped face, dark circles under large eyes, a quick tight smile",
+      "posture": "Carries everything on one hip; shoulders forward",
+      "gait": "Quick, short steps",
+      "mannerisms": [
+        "hums while she counts collars",
+        "checks on her mother through the door"
+      ]
+    }
   },
   {
     "id": "char.gus_wilkie",
@@ -451,7 +512,22 @@
       2,
       19,
       26
-    ]
+    ],
+    "appearance": {
+      "build": "Heavy and thick-armed, gone soft in the middle",
+      "heightCm": 178,
+      "skinTone": "Fair, reddened, grease in the creases of his knuckles",
+      "skinHex": "#DDB397",
+      "hair": "Grey crew cut, thinning at the crown; stubble by noon",
+      "hairHex": "#8E8A84",
+      "face": "Broad flat face, a nose broken years ago, small tired eyes",
+      "posture": "Stooped, as if ducking pipes everywhere",
+      "gait": "A heavy plod in rubber boots",
+      "mannerisms": [
+        "jingles the giant key ring",
+        "wipes his hands on his coveralls before shaking"
+      ]
+    }
   },
   {
     "id": "char.pat_kearney",
@@ -540,7 +616,22 @@
       7,
       22,
       25
-    ]
+    ],
+    "appearance": {
+      "build": "Big and barrel-chested",
+      "heightCm": 186,
+      "skinTone": "Fair Irish skin, ruddy, broken veins on the nose",
+      "skinHex": "#E3B49A",
+      "hair": "Iron-grey hair combed straight back, receding; heavy grey eyebrows",
+      "hairHex": "#8C8984",
+      "face": "Square heavy face, a cleft chin, pale blue eyes over reading glasses",
+      "posture": "Upright and immovable behind the desk",
+      "gait": "A slow, heavy walk; he rarely leaves the desk",
+      "mannerisms": [
+        "peers over his reading glasses",
+        "taps the blotter with a pencil"
+      ]
+    }
   },
   {
     "id": "char.luis_navarro",
@@ -629,7 +720,22 @@
       12,
       22,
       29
-    ]
+    ],
+    "appearance": {
+      "build": "Lean and athletic",
+      "heightCm": 177,
+      "skinTone": "Light tan-brown",
+      "skinHex": "#C08E66",
+      "hair": "Black hair, short sides, a regulation side part; clean-shaven",
+      "hairHex": "#1C1614",
+      "face": "Young, open face, strong eyebrows, a nervous half-smile",
+      "posture": "Upright, at attention when Teddy is near",
+      "gait": "A quick, eager stride",
+      "mannerisms": [
+        "writes in his memo book while you talk",
+        "adjusts his cap"
+      ]
+    }
   },
   {
     "id": "char.jimmy_brannock",
@@ -726,7 +832,22 @@
       13,
       23,
       27
-    ]
+    ],
+    "appearance": {
+      "build": "Big, broad and strong, a little paunch",
+      "heightCm": 188,
+      "skinTone": "Fair, sunburnt across the nose",
+      "skinHex": "#E2B193",
+      "hair": "Brown hair over the collar, a thick moustache and sideburns",
+      "hairHex": "#5A3E2B",
+      "face": "Heavy jaw, small eyes behind aviator sunglasses, a smirk that stays",
+      "posture": "Leans on cars and doorframes, filling them",
+      "gait": "A slow swagger",
+      "mannerisms": [
+        "counts envelopes by feel",
+        "pushes the sunglasses up with one finger"
+      ]
+    }
   },
   {
     "id": "char.marjorie_kell",
@@ -814,7 +935,22 @@
       5,
       20,
       21
-    ]
+    ],
+    "appearance": {
+      "build": "Slim and prim",
+      "heightCm": 162,
+      "skinTone": "Pale, powdered",
+      "skinHex": "#EED4C2",
+      "hair": "Brown hair in set curls, sprayed in place; a few greys she colours out",
+      "hairHex": "#6B4A33",
+      "face": "Narrow face, pursed lips, eyebrows drawn thin, cat-eye glasses",
+      "posture": "Upright, knees together, steno pad on her lap",
+      "gait": "Quick little steps",
+      "mannerisms": [
+        "touches the ledger key on its chain",
+        "says 'Mr. Lisle is unavailable' before you ask"
+      ]
+    }
   },
   {
     "id": "char.vic_prentiss",
@@ -902,7 +1038,22 @@
       7,
       19,
       26
-    ]
+    ],
+    "appearance": {
+      "build": "Medium and thick-waisted",
+      "heightCm": 175,
+      "skinTone": "Fair, a sunlamp tan",
+      "skinHex": "#D7A98A",
+      "hair": "Dark hair in a pompadour, thinning; long sideburns",
+      "hairHex": "#2E2420",
+      "face": "Fleshy face, very white teeth, eyes that keep moving",
+      "posture": "Always leaning in, hand on your shoulder",
+      "gait": "A bouncy, quick walk",
+      "mannerisms": [
+        "clicks his pen",
+        "says your name twice in every sentence"
+      ]
+    }
   },
   {
     "id": "char.hector_villalba",
@@ -979,7 +1130,22 @@
       4,
       16,
       24
-    ]
+    ],
+    "appearance": {
+      "build": "Compact and solid",
+      "heightCm": 170,
+      "skinTone": "Medium brown",
+      "skinHex": "#A8754F",
+      "hair": "Black hair slicked back, grey streaks; a thin moustache",
+      "hairHex": "#262020",
+      "face": "Square face, deep-set eyes, a still expression",
+      "posture": "Upright and still, headset on, one hand on the route sheets",
+      "gait": "An even, deliberate step",
+      "mannerisms": [
+        "answers the radio before it finishes crackling",
+        "taps his gold watch"
+      ]
+    }
   },
   {
     "id": "char.dwayne_little",
@@ -1073,7 +1239,22 @@
       4,
       14,
       28
-    ]
+    ],
+    "appearance": {
+      "build": "Lean, wiry and fast (19, adult)",
+      "heightCm": 180,
+      "skinTone": "Deep brown",
+      "skinHex": "#4F3122",
+      "hair": "A rounded Afro, picked out tall, under a backwards cap; a faint moustache",
+      "hairHex": "#16110E",
+      "face": "Young angular face, high cheekbones, an easy grin",
+      "posture": "Loose and upright, sketchbook in his back pocket",
+      "gait": "A fast, springy walk",
+      "mannerisms": [
+        "sketches hems on the back of tickets",
+        "drums on the rack rail"
+      ]
+    }
   },
   {
     "id": "char.sam_feld",
@@ -1166,7 +1347,22 @@
       4,
       19,
       28
-    ]
+    ],
+    "appearance": {
+      "build": "Thin and stooped, rumpled",
+      "heightCm": 170,
+      "skinTone": "Fair and sallow",
+      "skinHex": "#E2C4AA",
+      "hair": "Grey comb-over, carefully arranged across the top",
+      "hairHex": "#9A958E",
+      "face": "Lined face, a big nose, sad clever eyes, a cold cigar in the corner of his mouth",
+      "posture": "Stooped over cutting tables",
+      "gait": "A slow, flat-footed shuffle",
+      "mannerisms": [
+        "measures things nobody asked him to",
+        "chews the cigar instead of lighting it"
+      ]
+    }
   },
   {
     "id": "char.mei_lin_chow",
@@ -1249,7 +1445,22 @@
     "missions": [
       19,
       28
-    ]
+    ],
+    "appearance": {
+      "build": "Small and slight",
+      "heightCm": 152,
+      "skinTone": "Light golden",
+      "skinHex": "#E1BF98",
+      "hair": "Black hair in a short bob, pinned back from her face at work",
+      "hairHex": "#141010",
+      "face": "Round face, fine lines at the eyes, a calm mouth",
+      "posture": "Upright at the machine, elbows in",
+      "gait": "Quick, quiet steps",
+      "mannerisms": [
+        "counts bundles under her breath in Taishanese",
+        "wraps her lunch tin in a cloth"
+      ]
+    }
   },
   {
     "id": "char.anna_moretti",
@@ -1326,7 +1537,22 @@
     "missions": [
       10,
       28
-    ]
+    ],
+    "appearance": {
+      "build": "Solid, strong and broad-shouldered",
+      "heightCm": 165,
+      "skinTone": "Olive, sun-browned forearms",
+      "skinHex": "#C9A07C",
+      "hair": "Black hair going grey, pinned up in a bun under a kerchief",
+      "hairHex": "#2C2622",
+      "face": "Strong face, Roman nose, dark eyes, a laugh like a car horn",
+      "posture": "Upright, sleeves rolled, hands on hips",
+      "gait": "A fast, purposeful stride in rubber boots",
+      "mannerisms": [
+        "snips stems while she talks",
+        "shouts to the truck without turning round"
+      ]
+    }
   },
   {
     "id": "char.stavros_kallis",
@@ -1412,7 +1638,22 @@
     "missions": [
       16,
       30
-    ]
+    ],
+    "appearance": {
+      "build": "Lean and upright",
+      "heightCm": 176,
+      "skinTone": "Olive, lined",
+      "skinHex": "#C49B78",
+      "hair": "Silver hair combed straight back; a clipped silver moustache",
+      "hairHex": "#C8C4BC",
+      "face": "Hawkish face, heavy eyelids, a thin smile that never reaches his eyes",
+      "posture": "Upright, both hands on the cane",
+      "gait": "A slow, measured walk with the cane",
+      "mannerisms": [
+        "taps the silver cigarette case and never opens it",
+        "speaks Greek to insult people politely"
+      ]
+    }
   },
   {
     "id": "char.lonnie_gage",
@@ -1505,7 +1746,22 @@
       11,
       23,
       27
-    ]
+    ],
+    "appearance": {
+      "build": "Thin and wiry",
+      "heightCm": 178,
+      "skinTone": "Pale, a nightlife pallor",
+      "skinHex": "#E6C9B3",
+      "hair": "Dark hair in a greased pompadour gone thin; sideburns",
+      "hairHex": "#2A211C",
+      "face": "Narrow face, a toothpick, flat grey eyes, a gold tooth",
+      "posture": "Lounging against anything, one foot up",
+      "gait": "A slow, rolling strut",
+      "mannerisms": [
+        "rolls the toothpick",
+        "turns his rings when he's lying"
+      ]
+    }
   },
   {
     "id": "char.rita_haines",
@@ -1590,7 +1846,22 @@
       13,
       23,
       31
-    ]
+    ],
+    "appearance": {
+      "build": "Solid and full-figured",
+      "heightCm": 168,
+      "skinTone": "Warm dark brown",
+      "skinHex": "#5E3B2A",
+      "hair": "A shoulder-length bob wig, glossy black; her own grey hair cropped under it",
+      "hairHex": "#120E0C",
+      "face": "Round face, wide-set eyes, reading glasses low on her nose, gold hoops",
+      "posture": "Planted behind the bar, towel over her shoulder",
+      "gait": "A steady, unhurried walk",
+      "mannerisms": [
+        "polishes the same glass while she listens",
+        "writes tabs without looking"
+      ]
+    }
   },
   {
     "id": "char.claudette_bijou",
@@ -1687,7 +1958,22 @@
       6,
       23,
       31
-    ]
+    ],
+    "appearance": {
+      "build": "Tall and slim, composed",
+      "heightCm": 178,
+      "skinTone": "Deep brown with cool undertones",
+      "skinHex": "#4A2E22",
+      "hair": "Neat cornrows under a blue headwrap after work, a maid's cap at work",
+      "hairHex": "#120E0C",
+      "face": "Long elegant neck, high cheekbones, a level gaze",
+      "posture": "Upright and composed, hands folded",
+      "gait": "A long, graceful stride",
+      "mannerisms": [
+        "counts money-order stubs",
+        "hums a hymn in Kreyòl"
+      ]
+    }
   },
   {
     "id": "char.marcus_teague",
@@ -1765,7 +2051,22 @@
       8,
       23,
       27
-    ]
+    ],
+    "appearance": {
+      "build": "Upright, trim, a soldier's frame",
+      "heightCm": 183,
+      "skinTone": "Medium brown",
+      "skinHex": "#7A5038",
+      "hair": "Short grey hair, a neat side part; a full grey moustache",
+      "hairHex": "#A6A29C",
+      "face": "Dignified face, deep lines, watchful eyes",
+      "posture": "Upright, military, white-gloved hands behind his back",
+      "gait": "An even, quiet step",
+      "mannerisms": [
+        "straightens luggage tags",
+        "nods instead of speaking"
+      ]
+    }
   },
   {
     "id": "char.nora_finch",
@@ -1854,7 +2155,22 @@
       22,
       28,
       29
-    ]
+    ],
+    "appearance": {
+      "build": "Wiry and restless",
+      "heightCm": 170,
+      "skinTone": "Fair, freckled",
+      "skinHex": "#EDCFB8",
+      "hair": "Light auburn hair in a shag, a pencil stuck in it",
+      "hairHex": "#9C5A36",
+      "face": "Sharp face, freckles, quick green eyes, chewed lower lip",
+      "posture": "Leaning forward, notebook up",
+      "gait": "A quick, impatient walk",
+      "mannerisms": [
+        "checks her pocket for dimes",
+        "writes on her palm when the notebook's full"
+      ]
+    }
   },
   {
     "id": "char.delroy_tate",
@@ -1930,7 +2246,22 @@
       3,
       21,
       32
-    ]
+    ],
+    "appearance": {
+      "build": "Big, easy and broad, a driver's gut",
+      "heightCm": 185,
+      "skinTone": "Deep warm brown",
+      "skinHex": "#553624",
+      "hair": "A short, close-cropped Afro going grey at the temples, under his cabbie cap; a thick moustache",
+      "hairHex": "#1C1612",
+      "face": "Broad friendly face, heavy-lidded eyes, a slow wide smile",
+      "posture": "Relaxed, one arm out the cab window",
+      "gait": "A slow, easy amble",
+      "mannerisms": [
+        "counts change by feel",
+        "talks to the cab like a horse"
+      ]
+    }
   },
   {
     "id": "char.mi_sook_baek",
@@ -2001,7 +2332,22 @@
     "missions": [
       16,
       30
-    ]
+    ],
+    "appearance": {
+      "build": "Slim and brisk",
+      "heightCm": 158,
+      "skinTone": "Light, warm",
+      "skinHex": "#E4C3A0",
+      "hair": "Black hair in a short permanent, neat and practical",
+      "hairHex": "#141010",
+      "face": "Oval face, sharp eyes, a mouth set for bargaining",
+      "posture": "Upright, account book against her chest",
+      "gait": "A brisk, quick walk",
+      "mannerisms": [
+        "does sums on her fingers faster than the register",
+        "taps the pencil on her teeth"
+      ]
+    }
   },
   {
     "id": "char.earl_poole",
@@ -2077,7 +2423,22 @@
     "missions": [
       13,
       27
-    ]
+    ],
+    "appearance": {
+      "build": "Slim and elegant",
+      "heightCm": 175,
+      "skinTone": "Dark brown",
+      "skinHex": "#4C3022",
+      "hair": "White hair cut short and neat, a side part; a thin white moustache",
+      "hairHex": "#E4E0D8",
+      "face": "Fine-boned face, high forehead, calm amused eyes",
+      "posture": "Seated upright on his stand, hands folded",
+      "gait": "A slow, upright walk",
+      "mannerisms": [
+        "snaps the shine rag",
+        "remembers every number anyone ever played"
+      ]
+    }
   },
   {
     "id": "char.ricky_vail",
@@ -2142,7 +2503,22 @@
     "missions": [
       13,
       23
-    ]
+    ],
+    "appearance": {
+      "build": "Thin, gaunt and hunched",
+      "heightCm": 175,
+      "skinTone": "Pale and sallow",
+      "skinHex": "#E8CDB8",
+      "hair": "Lank dirty-blond hair over his ears; patchy stubble",
+      "hairHex": "#A88E64",
+      "face": "Hollow cheeks, darting eyes, chapped lips",
+      "posture": "Hunched, hands in the jacket pockets",
+      "gait": "A quick, nervous shuffle",
+      "mannerisms": [
+        "looks over his shoulder",
+        "dog-ears the paperback without reading it"
+      ]
+    }
   },
   {
     "id": "char.gordon_whitlock",
@@ -2229,6 +2605,21 @@
     "missions": [
       16,
       30
-    ]
+    ],
+    "appearance": {
+      "build": "Tall and soft",
+      "heightCm": 187,
+      "skinTone": "Fair, a golf tan",
+      "skinHex": "#E3BC9E",
+      "hair": "Sandy-grey hair with a neat side part, barbered weekly",
+      "hairHex": "#B0A080",
+      "face": "Pleasant bland face, pale eyes, a banker's smile",
+      "posture": "Upright and easy, hands in his pockets",
+      "gait": "An unhurried stride",
+      "mannerisms": [
+        "rolls a golf tee in his fingers",
+        "uncaps his fountain pen to say no"
+      ]
+    }
   }
 ]

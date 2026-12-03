@@ -1801,3 +1801,10 @@ delphine:act3    mh_delphine_suit
 - **Still open:**
   - The phone cord is static: it runs down the forearm and doesn't swing.
   - The spectacle arms pass slightly through the head on wide heads.
+
+### Cast appearance blocks from narrative (2026-12-03) — shot 74
+- **Fixtures:** refreshed from claude/sharp-maxwell-jnb6hr (ca1c1cb5/8085338f). All 26 secondary sheets now carry `appearance`. Delroy now builds as a Black man with deep warm brown skin, a moustache, no glasses, a big frame and a slow amble.
+- **Two reader fixes:**
+  - The cast no longer gets pool heads with baked scalp hair (ICT shells): their own hair overrode the sheet's.
+  - Greyness is graded: at the temples or flecked 0.3, grey 0.55, white or silver 0.85. Before, every mention of grey meant 0.5.
+- **Still open:** our card hair draws `afroShort` too tall (Delroy's "short, close-cropped Afro" reads as a full Afro). Narrative's styles go into the hair-and-skin milestone as test cases: cornrows under a headwrap, a tall Afro, a bob wig, a comb-over.

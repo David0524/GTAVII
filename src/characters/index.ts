@@ -166,7 +166,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (!heads) return Promise.resolve();
       return Promise.all(entries.map(async (e) => {
         if (castHeads.has(e.id) || HEROES[e.id]) return;
-        const app = castBuild(e).appearance, id = heads.pick(app, castHeadIds);
+        // heads with baked scalp hair (ICT shells) would override the sheet's hair (a tall Afro on Delroy's short crop): not for the cast
+        const app = castBuild(e).appearance, id = heads.pick(app, new Set([...castHeadIds, ...heads.index.filter((h) => h.ownHair).map((h) => h.id)]));
         if (!id) { castHeads.set(e.id, null); return; }
         castHeadIds.add(id);
         const asset = await heads.load(id).catch(() => null);

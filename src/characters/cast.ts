@@ -36,6 +36,8 @@ const isFemale = (e: CastEntry) => {
   return she > he;
 };
 
+/** how grey the sheet's hair reads: at the temples or flecked (0.3), white or silver (0.85), grey (0.55) */
+const greyOf = (t: string, d: number) => (!/grey|gray|white|silver|salt/.test(t) ? d : /temple|fleck|touch|streak|salt|going grey|greying|graying/.test(t) ? 0.3 : /white|silver/.test(t) ? 0.85 : 0.55);
 function hairFrom(text: string, female: boolean, age: number): { style: HairStyle; facial: FacialHair; thinning: number; recession: number } {
   const t = text.toLowerCase();
   const style: HairStyle =
@@ -118,7 +120,7 @@ export function castBuild(e: CastEntry): CharacterBuild {
     if (/ruddy|flushed|red-faced|broken veins/.test((a.skinTone ?? '').toLowerCase())) appearance.skin.redness = 0.8;
     if (/freckl/.test(`${a.skinTone} ${a.face}`.toLowerCase())) appearance.skin.freckles = 0.6;
     const h = hairFrom(`${a.hair ?? ''} ${a.face ?? ''}`, female, age);
-    appearance.hair = { ...appearance.hair, style: h.style, thinning: h.thinning, recession: Math.max(appearance.hair.recession, h.recession), color: (a.hairHex ?? appearance.hair.color).toLowerCase(), grey: /grey|gray|white|silver/.test((a.hair ?? '').toLowerCase()) ? 0.5 : appearance.hair.grey };
+    appearance.hair = { ...appearance.hair, style: h.style, thinning: h.thinning, recession: Math.max(appearance.hair.recession, h.recession), color: (a.hairHex ?? appearance.hair.color).toLowerCase(), grey: greyOf((a.hair ?? '').toLowerCase(), appearance.hair.grey) };
     appearance.facialHair = h.facial; appearance.facialHairColor = appearance.hair.color;
     if (/stoop|hunch|slump/.test(`${a.posture} ${a.build}`.toLowerCase())) appearance.slump = 0.6;
     if (/upright|straight|military|chin up/.test((a.posture ?? '').toLowerCase())) appearance.slump = 0.05;
