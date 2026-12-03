@@ -27,6 +27,9 @@ export interface ActorKey { t: number; x: number; z: number; heading: number; y?
  *  vignette as multipliers of the time-of-day defaults; grade names a look the engine's grade knows (else time of day). */
 export interface ShotFilm { grain?: number; weave?: number; halation?: number; letterbox?: number; fadeIn?: number; fadeOut?: number;
   exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: FilmGrade }
+/** Set dressing a scene places while it plays (the engine's host.cutsceneProps): kind is 'car:<model>' (a static car from
+ *  vehicles), 'furniture:<id>' or 'prop:<id>'; state e.g. 'flat' (tyres), 'sheeted' (dust sheets). y defaults to the ground. */
+export interface CutsceneProp { kind: string; at: { x: number; y?: number; z: number }; heading?: number; state?: string }
 /** Grade looks for cutscenes (RENDER_TARGET_GTA6 film row): the time-of-day grade, or a light source's own colour. */
 export type FilmGrade = 'auto' | 'dawn' | 'day' | 'dusk' | 'night' | 'tungsten' | 'fluorescent' | 'neon';
 
@@ -164,7 +167,7 @@ export interface ShotLayout {
 }
 export interface CutsceneLayout {
   id: string; format: 't74-cutscene-layout'; version: 1;
-  anchor?: Cutscene['anchor']; cast?: Cutscene['cast']; interior?: string; film?: ShotFilm;
+  anchor?: Cutscene['anchor']; cast?: Cutscene['cast']; interior?: string; film?: ShotFilm; props?: CutsceneProp[];
   shots: Record<string, ShotLayout>;
   [k: string]: unknown;
 }
@@ -176,6 +179,7 @@ export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | un
   if (!layout) return { scene, orphans: [] };
   if (layout.anchor) scene.anchor = layout.anchor;
   if (layout.interior) scene.interior = layout.interior;
+  if (layout.props) (scene as Cutscene & { props?: CutsceneProp[] }).props = layout.props;
   if (layout.film) (scene as Cutscene & { film?: ShotFilm }).film = layout.film;
   if (layout.cast) scene.cast = layout.cast;
   const ids = new Set(scene.shots.map((s) => s.id));

@@ -127,6 +127,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const mid: XZ = [(anna.at[0] + teddy.at[0]) / 2, (anna.at[1] + teddy.at[1]) / 2];
     return {
       film: { grade: 'dawn', exposureEV: -0.3 }, anchor: { x: shop[0], z: shop[1] },
+      props: [{ kind: 'car:florist_truck', at: { x: -472.6, z: -423.9 }, heading: r2(Math.PI / 2), state: 'flat' }],
       cast: { anna: { cast: 'char.anna_moretti', height: 1.66, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // opens on a cut (the act card): down the block from the west, the palms walling the sidewalk; Teddy walks in from Sixth
@@ -251,6 +252,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const strip = (o: Record<string, unknown>) => { const { _id, ...r } = o; void _id; return r; };
     return {
       film: { grade: 'tungsten', exposureEV: -0.5, vignette: 1.3 }, interior: 'interior.corwin_lobby', anchor: { x: -282, z: -679.5 },
+      props: [{ kind: 'prop:hollis_radio', at: { x: radio[0], y: r2(radio[1] - 0.12), z: radio[2] }, heading: r2(-Math.PI / 2) },
+        ...[-679.9, -681.0, -682.1].flatMap((z) => [-280.7, -279.8, -278.9].map((x) => ({ kind: 'furniture:folding_chair', at: { x, y: Y, z }, heading: r2(Math.PI / 2) })))],
       cast: { odessa: { cast: 'char.odessa_pruitt', height: 1.75 }, bernard: { cast: 'char.bernard_ostrow', height: 1.72 }, manny: { cast: 'char.manny_soto', height: 1.74 }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // the lobby in folding chairs facing the desk, Hollis's radio as the altar; Odessa centre front in her hat
@@ -324,7 +327,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const M = (m: Mark = misook, extra: Record<string, unknown> = {}) => actor(m, del, 'idle_relaxed', null, extra);
     const keyUp = { ik: [{ t: 0.4, chain: 'hand_r', at: [r2(del.at[0] - 0.05), r2(Y + 1.55), r2(del.at[1] + 0.35)], blend: 0.3 }] };
     return {
-      film: { grade: 'fluorescent', exposureEV: -0.2 }, interior: 'interior.beauty_shop', anchor: { x: del.at[0], z: r2(del.at[1] + 4) },
+      film: { grade: 'fluorescent', exposureEV: -0.2 }, props: [{ kind: 'furniture:dust_sheets', at: { x: -843.77, y: Y, z: -1136.69 }, state: 'sheeted' }, { kind: 'furniture:shampoo_sink', at: { x: -842.2, y: Y, z: -1139.85 } }], interior: 'interior.beauty_shop', anchor: { x: del.at[0], z: r2(del.at[1] + 4) },
       cast: { delphine: { cast: 'char.delphine_moore', height: 1.7 }, misook: { cast: 'char.mi_sook_baek', height: 1.6 } },
       shots: {
         // the closed shop from the back: chairs and the dryer under dust sheets, FOR LEASE on the papered glass; Delphine at the front
@@ -367,6 +370,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const pairMid: XZ = [(nick.at[0] + del.at[0]) / 2, (nick.at[1] + del.at[1]) / 2];
     return {
       film: { grade: 'dusk', bloom: 1.3, flare: 0.6, halation: 0.8 }, anchor: { x: teddy.at[0], z: teddy.at[1] },
+      props: [{ kind: 'car:sedan_nick', at: { x: -5.5, z: -24.5 }, heading: r2(Math.PI * 0.1) }],
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, nick: { cast: 'char.nick_varelas', height: 1.8 }, delphine: { cast: 'char.delphine_moore', height: 1.7 } },
       shots: {
         // Madison Square Park at dusk, the lights coming on: the crane down, the mirror of the game's first shot
