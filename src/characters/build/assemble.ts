@@ -95,7 +95,9 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   const age01 = app.age / 90;
   const stubble = app.sex >= 0.5 ? (app.facialHair === 'none' ? 0.35 : 0.6) : 0;
   const scalp = scalpField({ ...ctx, face: ff, app });
-  const hairLin = lin(app.hair.color);
+  // the scalp tint follows the hair as seen: its base colour mixed toward grey by the grey fraction (white-haired
+  // Albertine's near-black base painted dark patches showing between strands at the crown)
+  const greyLin = lin('#b8b4ae'), hairLin = lin(app.hair.color).map((c, i) => c + (greyLin[i] - c) * app.hair.grey) as [number, number, number];
   // MakeHuman CC0 skin detail layer: age band × sex × dominant ancestry (render/materials.ts)
   const mac = app.body.macro as unknown as { african: number; asian: number; caucasian: number };
   const ancI = mac.african >= mac.asian && mac.african >= mac.caucasian ? 0 : mac.asian >= mac.caucasian ? 1 : 2;

@@ -2057,3 +2057,16 @@ New test cameras: `zoom=p85&q=2` (rear 3/4) and `&q=3` (back).
 - **Fix:** a ground hit more than `FOOT_IK_MAX_STEP` (0.45 m, one high step) above the character's base is ignored for a standing foot, and the base plane is used instead. Real step-ups remain the controller's job.
 - **Test:** `tests/feet-grounded.test.ts` runs every lead and cast member (41) × 4 idle clips × 3 grounds (flat, rail under the left foot, rail under the right). Both feet must stay within 10 cm of the base: 492 cases, 0 off the ground (about 5 s).
 - **Not run here:** the engine/UI repro (`tools/ui/cineShots.ts m32_prow --only s6c`) lives on the UI branch. The headless case reproduces the same mechanism and numbers.
+
+### Albertine Cho, "Mrs. Cho" (2026-12-03) — shot 88
+UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtures/cast_side.json`, read by `scene=cast`). Her sheet broke `castBuild` in three ways:
+- **visual is one string** ("Small, neat, a good coat in July, a handbag held like a shield"). Everything that reads `visual.wardrobe`, `visual.silhouette` and `appearance` skipped her, so her skin, ancestry and build came from the random seed. A string `visual` is now read as both wardrobe and silhouette.
+- **Sex:** the pronoun count included her speech samples ("Harold is alive… He always said…"), which outvoted "Widow", so she built as a man. Role words in name, role, occupation and note are now decisive (widow, wife, mrs…), and speech is excluded from the fallback count.
+- **Ancestry:** "Chinese-American" sits only in `note`. Note and role now feed the ancestry test; surnames added include Cho, Wu, Liu, Huang, Zhang, Tanaka, Sato and Yamamoto. An East Asian sheet with no skin or hair colour gets a light golden tone and black hair.
+- **Wardrobe and scalp:**
+  - "Good coat", "wool coat" and similar now parse as an overcoat.
+  - Her handbag is a real hand prop.
+  - The scalp tint under the hair now follows the hair's grey: white hair over a near-black base painted dark patches at the crown.
+- **Eyes:** dark brown in our renders. UI's solid-white eyes came from their build of her (short dark hair, white blouse, likely a Rocketbox pool head) before the IRIS_UV and sclera fix (8ddc3403).
+- **Not verified:** I couldn't re-check on UI's path from here, and the white shard isn't reproduced here; please re-shoot `side_screening`.
+- **Still open:** her face is our generated head (item 3: MakeHuman pool heads).

@@ -30,7 +30,13 @@ const isFemale = (e: CastEntry) => {
   const g = `${e.gender ?? ''} ${e.pronouns ?? ''}`.toLowerCase();
   if (/female|she|woman/.test(g)) return true;
   if (/male|he\b|man/.test(g)) return false;
-  const text = JSON.stringify(e).toLowerCase();
+  // decisive role words in who-they-are fields (not the speech samples: Albertine's lines about her late husband
+  // — "he", "him", "Harold" — outvoted "Widow" and she was built as a man)
+  const who = `${e.name ?? ''} ${(e as { role?: string }).role ?? ''} ${(e as { occupation?: string }).occupation ?? ''} ${(e as { note?: string }).note ?? ''}`.toLowerCase();
+  if (/\b(widow|wife|mother|daughter|woman|mrs\.?|miss|grandmother|aunt|sister|nun|waitress|actress|landlady|seamstress)\b/.test(who)) return true;
+  if (/\b(widower|husband|father|son|man|mr\.?|grandfather|uncle|brother|priest|waiter)\b/.test(who)) return false;
+  const { speech: _sp, ...rest } = e as CastEntry & { speech?: unknown };
+  const text = JSON.stringify(rest).toLowerCase();
   const she = (text.match(/\b(she|her|hers|woman|mother|daughter|wife|widow|mrs\.?|miss)\b/g) ?? []).length;
   const he = (text.match(/\b(he|him|his|man|father|son|husband|mr\.?|sgt\.?)\b/g) ?? []).length;
   return she > he;
@@ -94,7 +100,7 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   else if (/skirt/.test(t)) { o.bottom.kind = 'skirt'; o.bottom.length = /mini|short/.test(t) ? -0.1 : /midi|long/.test(t) ? 0.15 : 0; const c = colourNear(/skirt/); if (c) o.bottom.fabric = fab(c); }
   else if (/slacks|trousers|pants|flares|bell/.test(t)) { o.bottom.kind = 'trousers'; const c = colourNear(/slacks|trousers|pants|flares/); if (c) o.bottom.fabric = fab(c, { sheen: /poly/.test(t) ? 0.3 : 0 }); if (/flare|bell/.test(t)) o.bottom.flare = 0.06; }
   // outer layer
-  const outer: OuterKind | null = /trench/.test(t) ? 'trench' : /raincoat/.test(t) ? 'raincoat' : /overcoat|topcoat/.test(t) ? 'overcoat' : /windbreaker/.test(t) ? 'windbreaker' : /leather jacket/.test(t) ? 'leather' :
+  const outer: OuterKind | null = /trench/.test(t) ? 'trench' : /raincoat/.test(t) ? 'raincoat' : /overcoat|topcoat|\b(good|wool|winter|cloth|long) coat\b/.test(t) ? 'overcoat' : /windbreaker/.test(t) ? 'windbreaker' : /leather jacket/.test(t) ? 'leather' :
     /cardigan/.test(t) ? 'cardigan' : /smock|apron/.test(t) ? 'smock' : /sport ?coat|blazer/.test(t) ? 'sportCoat' : /leisure suit/.test(t) ? 'leisureJacket' : /suit|jacket/.test(t) ? 'suitJacket' : /vest/.test(t) ? 'vest' : null;
   const carried = /over (his|her) arm|on (his|her) arm|left in the car|no jacket|jacket off/.test(t);
   if (outer && !carried) {
@@ -144,7 +150,11 @@ function finishCast(o: Outfit, seed: number, text: string): Outfit {
   }
   return o;
 }
-export function castBuild(e: CastEntry): CharacterBuild {
+export function castBuild(e0: CastEntry): CharacterBuild {
+  // side-cast sheets give visual as one string ("Small, neat, a good coat in July, a handbag held like a shield"):
+  // read it as wardrobe and silhouette both
+  const v0 = (e0 as { visual?: unknown }).visual;
+  const e: CastEntry = typeof v0 === 'string' ? { ...e0, visual: { wardrobe: v0, silhouette: v0 } } : e0;
   const female = isFemale(e);
   const age = Math.max(18, e.age ?? 40);
   const seed = hashString(e.id);
@@ -163,10 +173,13 @@ export function castBuild(e: CastEntry): CharacterBuild {
     // ancestry from the sheet, not the seed (Odessa, deep brown, was built mostly European and Carmen mostly African): the
     // skin's lightness, and East Asian origins/names. It shapes the face morphs and which pool head matches.
     {
-      const L = 1 - appearance.skin.melanin, who = `${e.name ?? ''} ${(e as { origin?: string }).origin ?? ''} ${a.skinTone ?? ''}`.toLowerCase();
-      const asian = /korean|chinese|japanese|filipin[oa]|vietnamese|asian|\b(baek|chow|lin|kim|park|lee|wong|chen|nguyen)\b/.test(who) ? 0.85 : 0;
+      const L = 1 - appearance.skin.melanin, who = `${e.name ?? ''} ${(e as { origin?: string }).origin ?? ''} ${(e as { note?: string }).note ?? ''} ${(e as { role?: string }).role ?? ''} ${a.skinTone ?? ''}`.toLowerCase();
+      const asian = /korean|chinese|japanese|filipin[oa]|vietnamese|asian|\b(baek|chow|cho|lin|kim|park|lee|wong|chen|nguyen|wu|liu|huang|zhang|tanaka|sato|yamamoto)\b/.test(who) ? 0.85 : 0;
       const african = asian ? 0.02 : L < 0.33 ? 0.88 : L < 0.5 ? 0.45 : L < 0.62 ? 0.15 : 0.03;
       m.asian = asian || 0.02; m.african = african; m.caucasian = Math.max(0.02, 1 - asian - african);
+      // an East Asian sheet with no skin colour keeps the seed's random tone otherwise (Albertine came out deep brown)
+      if (asian && !a.skinHex) { appearance.skin.tone = '#d8b38c'; appearance.skin.melanin = 0.3; }
+      if (asian && !a.hairHex) appearance.hair.color = '#1a1614';
     }
     if (/ruddy|flushed|red-faced|broken veins/.test((a.skinTone ?? '').toLowerCase())) appearance.skin.redness = 0.8;
     if (/freckl/.test(`${a.skinTone} ${a.face}`.toLowerCase())) appearance.skin.freckles = 0.6;
