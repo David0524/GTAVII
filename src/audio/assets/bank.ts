@@ -18,6 +18,8 @@ export const GROUPS: Record<string, string[]> = {
   interior: ['monitor.beep', 'radiator.knock', 'flap.clack', 'pa.chime', 'billiard.click', 'register.ring', 'teleprinter', 'air.ratchet', 'clipper.buzz', 'keycut', 'step.wood', 'step.tile', 'phone.ring', 'elevator.call', 'elevator.doors', 'elevator.gate', 'elevator.ding', 'elevator.ride'],
   garment: ['cart.rattle', 'dock.bang', 'jackhammer', 'truck.compactor'],
   district: ['bed.idle', 'bed.arcade', 'bed.leaves'],
+  /** Horses (hansom cabs, mounted police): wanted while one is bound to audio. */
+  horse: ['hoof.hard', 'hoof.cobble', 'hoof.soft', 'hoof.wood', 'hoof.metal'],
   park: ['bird.sparrow', 'bird.starling', 'bird.pigeon', 'bird.robin', 'bird.dove', 'chess.clack', 'pigeon.flutter'],
   night: ['ship.horn', 'train.distant'],
   power: ['power.down', 'power.up'],

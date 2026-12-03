@@ -121,7 +121,7 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
     /wingtip|brogue/.test(t) ? 'wingtip' : /oxford|cop shoe/.test(t) ? 'oxford' : /sandal/.test(t) ? 'sandal' : /heel|pump/.test(t) ? 'pump' : /clog/.test(t) ? 'clog' : null;
   if (shoe) { o.shoes.kind = shoe; const c = colourNear(/shoe|boot|loafer|oxford|heel|pump|sandal|sneaker|wingtip|platform/); if (c) o.shoes.color = c; if (/scuff|worn|cracked/.test(t)) o.shoes.wear = 0.8; if (shoe === 'oxford' && !c) o.shoes.color = LEATHER.black; }
   if (/sunglasses|shades|dark glasses/.test(t)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
-  else if (/glasses|spectacles|bifocals/.test(t)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.15 };
+  else if (/glasses|spectacles|bifocals/.test(t)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.0 };
   return o;
 }
 
@@ -200,7 +200,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
   const faceGlasses = (o: Outfit) => {
     if (!o.uniform) o.props = [...new Set([...o.props, ...sheetProps])];
     if (!o.glasses && /sunglasses|shades|dark glasses/.test(faceT)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
-    else if (!o.glasses && /glasses|spectacles|bifocals|wire-?rims|horn-?rims/.test(faceT)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.15 };
+    else if (!o.glasses && /glasses|spectacles|bifocals|wire-?rims|horn-?rims/.test(faceT)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.0 };
     return o;
   };
   for (const [k, text] of Object.entries(acts)) if (!/not seen|offstage/i.test(text)) sets[k] = () => finishCast(faceGlasses(outfitFromText(text, seed ^ hashString(k), female, age)), seed ^ hashString(k), text);

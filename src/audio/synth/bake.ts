@@ -309,6 +309,15 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   'vendor.rag': { variants: 3, dur: 0.25, bake: (s, sr) => { const r = new Rng(s), o = len(0.25, sr), bp = new Biquad().set('bp', 2600, 0.9, sr); for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = bp.run(r.bi()) * Math.exp(-Math.abs(t - 0.04) / 0.012); } return fadeOut(normalize(o, 0.6), sr); } },
   // ---------------------------------------------------------------- movement set (docs/briefs/MOVEMENT.md)
   /** Granite kerb: hard, bright heel click with a short stone ring. */
+  // Horse hooves (vehicles' HorseFootfallEvent, one per touchdown), by ground. A shod hoof on a hard street is the
+  // hoof wall's hollow knock (~350-550 Hz, ~15 ms), a ground thud and the steel shoe's click; cobbles add a brighter
+  // ring and sometimes a slip; dirt and grass keep only a dull thud and some grit; boards resonate; a plate clangs.
+  // Gains (hoof-check D): a hoof on asphalt ~8 dB over a person's step at the same distance; softer ground quieter.
+  'hoof.hard': { gain: 3.16, variants: 4, dur: 0.3, bake: (s, sr) => hoof(s, sr, { knock: 1, thud: 0.6, click: 0.45, ring: 0.15, grit: 0.08, scrape: 0 }) },
+  'hoof.cobble': { gain: 1.95, variants: 4, dur: 0.35, bake: (s, sr) => hoof(s, sr, { knock: 0.9, thud: 0.45, click: 0.7, ring: 0.45, grit: 0.15, scrape: 0.35 }) },
+  'hoof.soft': { gain: 1.45, variants: 4, dur: 0.3, bake: (s, sr) => hoof(s, sr, { knock: 0.25, thud: 1, click: 0, ring: 0, grit: 0.25, scrape: 0 }) },
+  'hoof.wood': { gain: 1.0, variants: 3, dur: 0.4, bake: (s, sr) => hoof(s, sr, { knock: 0.8, thud: 0.5, click: 0.2, ring: 0, grit: 0.05, scrape: 0, boards: 1 }) },
+  'hoof.metal': { gain: 0.63, variants: 3, dur: 0.6, bake: (s, sr) => hoof(s, sr, { knock: 0.6, thud: 0.3, click: 0.5, ring: 0, grit: 0.03, scrape: 0, plate: 1 }) },
   'step.granite': { dur: 0.2, bake: (s, sr) => { const o = step(s, sr, 1300, 0.011, 0.12, 0); const r = new Rng(s + 1); modal(o, sr, r, 0.001, [[r.range(620, 740), 0.03, 0.7], [r.range(1500, 1750), 0.02, 0.6], [r.range(3000, 3400), 0.012, 0.45]], 0.0006); const lp = new OnePole(6000, sr); for (let i = 0; i < o.length; i++) o[i] = lp.lp(o[i]); /* a hard, broadband stone click (no single ring, unlike a rung) */ return stepLevel(fadeOut(o, sr), sr, -19); } },
   /** Glazed subway tile over concrete: click plus the tiled room's flutter does the rest. */
   'step.subwaytile': { dur: 0.25, bake: (s, sr) => {
@@ -499,6 +508,23 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   /** Bell telephone ringer: hammer between two gongs at ~20 Hz for 2 s. */
   'phone.ring': { dur: 2.2, bake: (s, sr) => { const r = new Rng(s), o = len(2.2, sr); for (let k = 0; k < 40; k++) modal(o, sr, r, k / 20, [[k % 2 ? 1180 : 1050, 0.35, 0.3], [(k % 2 ? 1180 : 1050) * 2.7, 0.12, 0.1]], 0.0005); return fadeOut(normalize(o, 0.8), sr); } },
 };
+
+function hoof(s: number, sr: number, o: { knock: number; thud: number; click: number; ring: number; grit: number; scrape: number; boards?: number; plate?: number }): Float32Array {
+  const r = new Rng(s), out = len(o.plate ? 0.6 : o.boards ? 0.4 : 0.35, sr);
+  // Hoof wall knock: two damped modes (the hollow "clop"), a few ms after the toe touches.
+  const kf = r.range(330, 520); modal(out, sr, r, 0.002, [[kf, 0.016, o.knock], [kf * r.range(1.9, 2.3), 0.009, o.knock * 0.45]], 0.0015);
+  // Ground thud: a low half-sine of the weight landing.
+  const tf = r.range(85, 140), tn = Math.round(sr * 0.03); for (let i = 0; i < tn; i++) out[i] += o.thud * 0.9 * Math.sin(Math.PI * i / tn) * Math.sin(TAU * tf * i / sr);
+  // Steel shoe: a click (short bright band) and, on stone, a ring.
+  if (o.click > 0) modal(out, sr, r, 0.001, [[r.range(2600, 3600), 0.006, o.click], [r.range(4800, 5600), 0.004, o.click * 0.5]], 0.0004);
+  if (o.ring > 0) modal(out, sr, r, 0.002, [[r.range(1800, 2300), 0.05, o.ring], [r.range(3900, 4400), 0.03, o.ring * 0.5]], 0.0005);
+  // Grit under the hoof, and on cobbles sometimes a short slip of iron on stone.
+  { const bp = new Biquad().set('bp', o.thud > 0.9 ? 900 : 2500, 0.8, sr), n = Math.round(sr * 0.05); for (let i = 0; i < n; i++) out[i] += o.grit * bp.run(r.bi()) * Math.exp(-i / (sr * 0.012)); }
+  if (o.scrape > 0 && r.next() < 0.5) { const bp = new Biquad().set('bp', r.range(2500, 3500), 2, sr), a = Math.round(sr * r.range(0.02, 0.05)), n = Math.round(sr * r.range(0.05, 0.1)); for (let i = 0; i < n && a + i < out.length; i++) out[a + i] += o.scrape * 0.5 * bp.run(r.bi()) * Math.sin(Math.PI * i / n); }
+  if (o.boards) modal(out, sr, r, 0.002, [[r.range(160, 220), 0.09, 0.6], [r.range(380, 460), 0.05, 0.35], [r.range(900, 1100), 0.02, 0.15]], 0.002);
+  if (o.plate) modal(out, sr, r, 0.001, [[r.range(520, 640), 0.25, 0.4], [r.range(1250, 1450), 0.18, 0.3], [r.range(2300, 2700), 0.1, 0.2]], 0.0008);
+  return fadeOut(normalize(out, 0.8), sr);
+}
 
 function step(s: number, sr: number, f: number, dec: number, grit: number, kind: number): Float32Array {
   const r = new Rng(s), o = len(kind === 1 ? 0.35 : 0.22, sr), bp = new Biquad().set('bp', f * r.range(0.85, 1.15), 1.1, sr), lp = new OnePole(f * 2, sr);

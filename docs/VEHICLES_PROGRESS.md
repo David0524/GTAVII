@@ -132,7 +132,7 @@ Code: `src/vehicles/horse/` (`rig.ts`, `sdf.ts`, `body.ts`, `hair.ts`, `coat.ts`
 
 ### Next for the horse
 - [x] Hansom carriage (vehicle-side) on the tug and trace anchors. Rider seating with characters.
-- [ ] Mane and tail spring dynamics. Sweat and lather after a bolt. Hoof sounds to audio
+- [ ] Mane and tail spring dynamics (parked for polish). [x] Sweat and lather after a bolt. [x] Hoof footfall events for audio
       (footfall events from `gait.ts`).
 - [x] Terrain-following hooves on slopes and kerbs.
 
@@ -1578,3 +1578,89 @@ smoking and then burning.
   - Ours matches the height and the trunk pitch.
   - Not done yet: the hoof doesn't tilt to the surface normal (fine on roads and kerbs, wrong on rough ground); no stride or gait change on steep grades; no stairs.
 - **vs GTA V/VI:** GTA V has no rideable horses (only animals on terrain), so there's nothing to compare.
+
+### Oversight notes on the runaway board: haze, coat, gallop; and hoof footfall events
+- **White haze in the impact cell:** one of the lot's parked cars, seen through its glass right beside the camera.
+  - The board's search loop re-runs the scenario at increasing times. Each earlier run's bolting horse had shoved the parked row from z = 52 to z = 36, and nothing reset it between runs.
+  - `__VEH.resetParked()` now puts them back; the board calls it every run.
+  - It wasn't a particle, but two real faults turned up while looking:
+    - **Crash-damage impulses:** a kinematic horse or cab pushes with unbounded force, so the car's crash model could read a shove as a collision. `markSoftCollider` in `physics.ts` now leaves those contacts out of the car's crash-damage impulses. The horse still pushes the car; it just doesn't damage it.
+    - **Stale parked cars:** parked cars weren't reset between test runs (the `resetParked()` fix above).
+- **Coat up close:**
+  - **Hair grain:** a third, finer layer of hair grain (strokes about 1 cm along the lie, strongest within about 3.5 m), and a stronger fine layer.
+  - **Sweat:** `horse.sweat` (0–1) rises in a bolt or gallop (to 1 in about 25 s) and dries off over minutes. Where sweat shows (neck, shoulder, girth, flanks, under the saddle, between the hind legs), the coat darkens up to 35%, turns glossy (roughness 0.3) and loses grain as the hair lies flat.
+  - **Lather:** above sweat 0.55, off-white foam whips up where the harness and legs rub (the neck under the reins, the girth, between the hind legs, under the breeching).
+  - **Board:** `shots/vehicles/horse_coat_gallop.jpg`.
+  - **vs RDR2:** the hot coat now reads as RDR2's does after a hard ride. The fresh coat is better but still smoother than RDR2's at arm's length; fur shells remain for polish.
+- **Gallop hind legs:** the "tucked and stiff" look came from two things.
+  - The hind femur was set by a heuristic that let the stifle drop to 0.76 m in stance and the hock fold to about 100° under load.
+  - At lift-off it jumped between two solutions, so the hock snapped from 104° to 166°.
+  - **Fix:** the femur is now solved so the hock follows a profile over the stride: about 150° at landing, slightly loaded mid-stance, opening to about 165° at push-off, folding to about 95° in the swing (less at slower gaits). It's a 1-D search kept near the last frame's angle, so it never snaps.
+  - The canter and gallop also set the hind stride 5–8 cm further back for a longer push-off. All gait tests (planted feet, IK reach) still pass.
+- **Hoof footfall events (for audio):** `horse.on('footfall', cb)` gets a `HorseFootfallEvent` for each touchdown:
+  - `leg`, `hind`
+  - `surface`, from `horse.surfaceAt(x, z)`: `'asphalt' | 'concrete' | 'cobbles' | 'dirt' | 'grass' | 'wood' | 'metal'`, default `'asphalt'`. The test lot maps sidewalks to concrete.
+  - `speed` (m/s) and the dominant `gait`
+  - `intensity` (0..1)
+  - `position` (world)
+  - A test checks one touchdown per hoof per stride and the walk's four-beat order. 40 tests pass.
+
+### Street cars up close: sedans and the yellow cab (oversight item 3)
+Cars are on screen far more than the hansom, so this pass brings the sedans (`bancroft` and its variants) and the cabs (`bancroft_cab`, `fareway`) up to the hansom's close-up level. Everything is per car (shared shaders driven by per-car uniforms from the new `src/vehicles/wearShape.ts`: arch lips, rocker line, door shut lines, belt, windscreen base, tyre radii). Parked static cars use the same data. Board: `shots/vehicles/streetcars_closeup.jpg` (`--only streetcars`).
+- **Dirt and wear (paint):**
+  - **Arch spray:** a radial fan of dried mud thrown onto each arch lip, heaviest behind the wheel (the car faces -z) and fading up the fender, broken into streaks by angle-stretched noise.
+  - **Rocker splash:** along the rockers.
+  - **Shut-line grime:** packed into the door shut lines below the belt, more toward the sill.
+  - All scale with the car's `dirt` and sit on top of the existing sun fade, rust and rain streaks. Roughness rises where it's dirty; water beads avoid it.
+- **Panel seams:**
+  - **Door edges:** the door thickness wall was painted and lit with the skin's normals, so a stair-stepped bright sawtooth showed at the rear door's back edge up close. It's now dark weatherstrip rubber, and the shut gap reads as a gap. The deck lid got the same change.
+  - **Seam lines:** the hood and deck shut lines (hero) and the door seams (LOD0) were already geometry.
+- **Wheel arches:** the arch liners were boxes whose bottom face sat at hub height inside the tyre, so up close a flat black slab cut across the top of every tyre. They're now an arched shell just inside the lip plus a back wall. Nothing crosses the tyre, and you still can't see through the body.
+- **Chrome:** per car now.
+  - **Dirt:** water spots and smudged road film follow `dirt`, heaviest low on the bumpers.
+  - **Age:** old cars get rust freckles in the plating (pitting colour, roughness and a little bump).
+  - The polish swirl and fine pitting stay as before.
+- **Glass:**
+  - **Wiped arcs:** two arcs on the windscreen from the parked wiper pivots (same positions as the wiper geometry). Each has a crescent of packed grime at the end of the stroke, and the corners and top centre stay dirty.
+  - **Edge grime:** every pane gets a grime band along its bottom edge (the belt seal).
+  - **Film:** stronger, and it now raises opacity on see-through glass, so dirty glass reads as dirty instead of only in reflections.
+  - **Reflections:** the env map is unchanged (glass stays physically based: dark, clear-coated, Fresnel).
+- **Tyre sidewall:** per car, from the tyre radii.
+  - **Lettering:** a moulded, raised band in the black ring outside the whitewall. It uses generic period wording only (size code G78-15, BELTED, TUBELESS, ply construction, max load), with no brand. It's a canvas strip wrapped twice around and faded out beyond about 7 m.
+  - **Wear:** kerb scuffs on the shoulder, and road dust in the moulding rings that follows `dirt`.
+  - The hero tyres already had real tread and bead geometry.
+- **LOD1:** the swap at 40 m (high) used to pop.
+  - **Fixed:**
+    - LOD1 had no decals: the cab lost its roundel, number and fare card, and liveried trucks went plain. It now shares the decal meshes.
+    - Round headlamps were square boxes; they're now 8-sided lenses.
+    - The side moulding, rocker strip and wheel lips were LOD0 only; they're now coarse strips at LOD1.
+  - **Cost:**
+
+    | Model | LOD1 body before | LOD1 body after | LOD1 total (body + wheels) |
+    | --- | --- | --- | --- |
+    | bancroft | 1.33k | 1.81k | 2.37k |
+    | bancroft_cab | 1.35k | 1.49k | 1.97k |
+    | fareway | 1.21k | 1.31k | 1.79k |
+
+  - Shut lines and handles stay LOD0 only, since they're sub-pixel at 40 m.
+- **vs GTA V/VI/RDR2:**
+  - **GTA V:** its cars' close-up dirt is a two-layer dirt map (overall plus a lower-body gradient) with a damage/scratch layer.
+    - Ours now has the lower-body gradient plus arch fans and shut-line grime that GTA V doesn't do per panel.
+    - We still lack scratches and swirl marks from use (only polish swirl on chrome).
+  - **GTA VI** (trailer footage): wet and dirty layering with tyre-thrown spray patterns and visible tyre sidewall branding, plus glass with wiper arcs on dirty cars.
+    - We match the wiper arcs and the spray fans in kind.
+    - We miss screen-space wet reflections, puddle splash decals and brake-dust staining on wheels.
+  - **RDR2** (closest to the hansom in the same lot): material breakup at arm's length is denser.
+    - Its wood and leather wear sits in edges and cavities.
+    - Ours is now similar on the cars' arches, rockers and shut lines, but has no curvature (edge-wear) mask yet.
+  - **Still to do (car TODO):**
+    - edge and cavity wear masks (paint rubbed off on edges)
+    - wear on scratches and door handles
+    - brake dust on hubcaps
+    - wipers on the rear window of wagons
+    - per-window glass tint variation
+- **Before/after at eye level (oversight ask):** `shots/vehicles/streetcars_before_after_day.jpg` and `..._dusk.jpg`.
+  - **Setup:** camera 1.65 m high, 2 m off the car, front and rear quarters, sedan and yellow cab. Before is f4080147, after is 927213d5. Same variant, dirt 0.5, hero ring on; dusk is `setNight(0.55)` with headlamps on.
+  - **Most visible at this range:** door shut lines that read as gaps, darker dusty tyres with lettering, the arched liners, dirtier rockers and arch lips, and the wiper arcs.
+  - **Subtler:** chrome spots and the dirty glass edge. Both are stronger at the 0.5–1 m close-up range (`streetcars_closeup.jpg`).
+  - **Open question:** the weatherstripped rear door edge is a fairly wide dark band at a steep angle (its 4.5 cm wall is seen side-on). If it reads too heavy, the next step is a darkened-paint shut-face material instead of rubber.

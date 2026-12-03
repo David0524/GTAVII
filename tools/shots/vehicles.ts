@@ -1022,6 +1022,39 @@ async function main() {
 
     // ------------------------------------------------------------------ horse: body, coats, tack, gaits
     // ------------------------------------------------------------------ park carriage (hansom-style) behind a harnessed horse
+    // ------------------------------------------------------------------ street cars up close (sedans + the yellow cab): seams, chrome, glass, sidewall, dirt; LOD1 parity
+    if (only.has('streetcars')) {
+      await open(page, 'mode=turntable&quality=high');
+      const cs: Buffer[] = [], cl: string[] = [];
+      const place = (model: string, v: number, dirt: number, hero: boolean) => page.evaluate(async ([model, v, dirt, hero]) => {
+        const V = window.__VEH; V.setHeroRing(false); V.setModel(model, v, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.5);
+        if (hero) { V.setHeroRing(true); await V.heroReady(); }
+        V.player.mats.u.dirt.value = dirt; V.simulate(0.3);
+      }, [model, v, dirt, hero] as [string, number, number, boolean]);
+      const view = async (c: number[], t: number[], fov: number, lod = -1) => {
+        await page.evaluate(([c, t, fov, lod]: [number[], number[], number, number]) => {
+          const V = window.__VEH, o = V.player.object, g = V.player.asset.lod0, zc = (g.minZ + g.maxZ) / 2; o.updateMatrixWorld();
+          if (lod >= 0) V.player.lod.levels.forEach((l: any, i: number) => { l.distance = i === lod ? 0 : i < lod ? -1 : 1e5; });
+          const C = o.localToWorld(new o.position.constructor(c[0], c[1], c[2] + zc)), T = o.localToWorld(new o.position.constructor(t[0], t[1], t[2] + zc));
+          V.setCamera(C.x, C.y, C.z, T.x, T.y, T.z, fov);
+        }, [c, t, fov, lod] as [number[], number[], number, number]);
+        return snap(page);
+      };
+      await place('bancroft', 3, 0.55, true);
+      cs.push(await view([3.6, 1.6, -3.8], [0, 0.6, 0], 40)); cl.push('sedan (bancroft, old and rusty, dirt 0.55): arch spray, rocker splash, grime in the shut lines');
+      cs.push(await view([1.8, 0.7, 1.9], [0.6, 0.45, 1.2], 40)); cl.push('rear arch: radial mud fan behind the wheel, arched liner, weatherstripped door edge, sidewall lettering');
+      await place('fareway', 3, 0.55, true);
+      cs.push(await view([2.1, 0.5, -1.0], [0.85, 0.35, -1.45], 30)); cl.push('yellow cab tyre: moulded sidewall lettering (generic, no brand), kerb scuffs, road dust');
+      cs.push(await view([0.7, 0.55, -3.6], [0.1, 0.4, -2.5], 38)); cl.push('cab bumper: chrome water spots, road film low down, pitting on old plating');
+      await place('bancroft_cab', 3, 0.55, true);
+      cs.push(await view([0.3, 1.75, -2.6], [0.0, 1.05, -0.9], 40)); cl.push('windscreen: two wiped arcs from the parked wiper pivots, grime crescents, dirty belt edge');
+      cs.push(await view([3.2, 1.0, 0.0], [0, 0.6, 0.0], 50)); cl.push('cab side: livery, shut lines, chrome side moulding, dusty whitewall-free tyres');
+      await place('bancroft_cab', 3, 0.45, false);
+      cs.push(await view([6, 2.2, -6], [0, 0.6, 0], 30, 0)); cl.push('LOD0 (15k tris) at the swap distance');
+      cs.push(await view([6, 2.2, -6], [0, 0.6, 0], 30, 1)); cl.push('LOD1 (1.5k body + wheels): same livery, side moulding, round lamps (was: no decals, square lamps)');
+      await sheet(page, cs, 2, 800, 500, 'streetcars_closeup.jpg', cl);
+    }
+
     if (only.has('hansom')) {
       await open(page, 'mode=drive&quality=high');
       const cam = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 34) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, fov]); return snap(page); };
@@ -1064,7 +1097,7 @@ async function main() {
       { const tg = await page.evaluate(() => { const V = window.__VEH as any, e = V.horses[0], t = e.h.anchors().tugL; return { x: t.x, y: t.y, z: t.z }; });
         ws.push(await camH(tg.x + 0.12, tg.y - 0.1, tg.z + 0.62, tg.x, tg.y - 0.17, tg.z, 34)); } wl.push('stitching: two rows of waxed thread along each strap edge (fades out past ~6 m)');
       const run = (secs: number) => page.evaluate(([secs]) => {
-        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: -9, z: 30, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses();
+        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: -9, z: 30, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses(); V.resetParked();
         V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); // parked, handbrake on
         const e = V.addHorse({ seed: 5, lod: 0, tack: 'carriage' }, { x: 0, z: 30, yaw: Math.PI / 2 }, { speed: 1.5, state: 'walk' });
         V.addCarriage(e, { livery: 2 }); V.simulate(secs);
@@ -1082,6 +1115,33 @@ async function main() {
       ws.push(await camH(r.hx + 0.5, 9.5, r.hz + 0.6, r.hx + 0.4 * Math.sin(r.yaw), 0.8, r.hz + 0.4 * Math.cos(r.yaw), 60)); wl.push(`the swerve from above: fifth wheel at ${(Math.abs(r.lock) * 180 / Math.PI).toFixed(0)} deg (lock 37), the dash clear of the quarters`);
       await page.evaluate(() => (window.__VEH as any).setAuto(null));
       await sheet(page, ws, 2, 640, 400, 'hansom_wear_runaway.jpg', wl);
+    }
+
+    // ------------------------------------------------------------------ coat up close: fresh, then hot after a bolt; the gallop's hind extension
+    if (only.has('horsecoat')) {
+      await open(page, 'mode=drive&quality=high');
+      const aspect = await page.evaluate(() => window.__VEH.camera.aspect);
+      const camH = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, hfov: number) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, 2 * Math.atan(Math.tan(hfov * Math.PI / 360) / aspect) * 180 / Math.PI]); return snap(page); };
+      const put = (sweat: number, input: { speed: number; state: string }, secs: number) => page.evaluate(([sweat, input, secs]) => {
+        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: 40, z: 160, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses();
+        const e = V.addHorse({ seed: 5, lod: 0, tack: 'carriage' }, { x: 0, z: 30, yaw: Math.PI / 2 }, input); e.h.sweat = sweat; V.simulate(secs);
+        const p = e.h.object.position; return { x: p.x, z: p.z, sweat: e.h.sweat };
+      }, [sweat, input, secs] as [number, any, number]);
+      const cs: Buffer[] = [], cl: string[] = [];
+      let r = await put(0.2, { speed: 0, state: 'stand' }, 0.6);
+      cs.push(await camH(-0.35, 1.45, 31.35, -0.65, 1.2, 30.2, 44)); cl.push('fresh (sweat 0.2): hair grain at three scales along the lie of the coat, soft sheen');
+      r = await put(1, { speed: 0, state: 'stand' }, 0.6);
+      cs.push(await camH(-0.35, 1.45, 31.35, -0.65, 1.2, 30.2, 44)); cl.push('after a bolt (sweat 1): the neck and shoulder dark and wet, lather where the reins and collar rub');
+      cs.push(await camH(0.65, 1.15, 31.2, 0.6, 0.95, 30.2, 46)); cl.push('after a bolt: lather at the girth and between the hind legs, wet flanks');
+      const runs: { x: number; z: number; sweat: number }[] = [];
+      for (const t of [3.0, 3.12, 3.24]) runs.push(await put(0.4, { speed: 9, state: 'bolt' }, t));
+      for (const [i, q] of runs.entries()) { cs.push(await camH(q.x - 0.3, 1.0, q.z + 6.2, q.x - 0.3, 0.85, q.z, 50)); cl.push(['gallop, 9 m/s: hind leg reaching under at landing', 'gallop: push-off, the hind leg extended behind (hock ~160 deg)', 'gallop: the swing, hock folded ~95 deg'][i]); }
+      r = await put(0.4, { speed: 9, state: 'bolt' }, 3.36);
+      cs.push(await camH(r.x - 0.3, 1.0, r.z + 6.2, r.x - 0.3, 0.85, r.z, 50)); cl.push('gallop: suspension');
+      r = await put(0.4, { speed: 9, state: 'bolt' }, 3.48);
+      cs.push(await camH(r.x - 4.5, 1.3, r.z + 3.5, r.x - 0.3, 0.9, r.z, 48)); cl.push('gallop from ahead: hind legs reaching under, head up');
+      void r;
+      await sheet(page, cs, 2, 640, 400, 'horse_coat_gallop.jpg', cl);
     }
 
     // ------------------------------------------------------------------ horse on uneven ground: the hill's 8% road and a 15 cm kerb

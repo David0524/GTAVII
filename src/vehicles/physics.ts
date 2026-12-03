@@ -42,6 +42,10 @@ const vec = (v: THREE.Vector3) => ({ x: v.x, y: v.y, z: v.z });
  * Call `step(dt)` once per physics step, before or after world.step() (it applies impulses that
  * the next world.step() integrates).
  */
+/** Colliders that push cars without damaging them (kinematic animals and carts; see sampleContacts). */
+const SOFT_COLLIDERS = new Set<number>();
+export function markSoftCollider(handle: number, soft = true) { if (soft) SOFT_COLLIDERS.add(handle); else SOFT_COLLIDERS.delete(handle); }
+
 export class VehiclePhysics {
   readonly body: RAPIER.RigidBody;
   readonly colliders: RAPIER.Collider[] = [];
@@ -325,14 +329,16 @@ export class VehiclePhysics {
     }
   }
 
-  /** Total contact impulse on the chassis from the last world.step(), with its strongest point. */
+  /** Total contact impulse on the chassis from the last world.step(), with its strongest point. Contacts with
+   *  soft colliders (`markSoftCollider`: a horse, a carriage) are left out: they are kinematic, so the solver
+   *  pushes with unbounded force and the impulse says nothing about how hard the car was hit. */
   sampleContacts(out: { impulse: number; point: THREE.Vector3; normal: THREE.Vector3; other: RAPIER.Collider | null; veh?: { impulse: number; other: RAPIER.Collider | null; point: THREE.Vector3; normal: THREE.Vector3 } }) {
     out.impulse = 0; out.other = null;
     if (out.veh) { out.veh.impulse = 0; out.veh.other = null; }
     let best = 0, bestV = 0;
     for (const c of this.colliders) {
       this.world.contactPairsWith(c, (other) => {
-        if (other.parent()?.handle === this.body.handle) return;
+        if (other.parent()?.handle === this.body.handle || SOFT_COLLIDERS.has(other.handle)) return;
         this.world.contactPair(c, other, (m, flipped) => {
           let j = 0;
           const n = m.numContacts();

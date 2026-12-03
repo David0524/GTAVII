@@ -16,7 +16,7 @@ import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh } from './heads/scalpHair';
-import { neckProfile, neckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { neckProfile, neckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, conformHairTo, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffers, hairSkinnedMesh } from './render/meshes';
 import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
@@ -57,6 +57,13 @@ const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _n = new THREE.Vector
 /** vehicles' Horse.anchors() (world space): what a rider needs of it */
 export interface RideAnchors { saddle: THREE.Matrix4 | null; stirrupL?: THREE.Vector3 | null; stirrupR?: THREE.Vector3 | null; bitL?: THREE.Vector3 | null; bitR?: THREE.Vector3 | null }
 
+/** The rider's (or anyone's) right with +y up: fwd × up = (-fwd.z, 0, fwd.x). (fwd.z, 0, -fwd.x) is the LEFT; with it the
+ * mounted rider's forearms crossed and each hand took the opposite rein (vehicles' Horse test, oversight). */
+export function rightOf(fwd: { x: number; z: number }): THREE.Vector3 { return new THREE.Vector3(-fwd.z, 0, fwd.x).normalize(); }
+
+/** Full-body clips that sit the character down (their hips are kept over the root: see the pose application). */
+export const SIT_CLIP = /^(Sitting_|sit_)/;
+
 /** Foot IK ignores ground hits more than this above the character's base (m). */
 export const FOOT_IK_MAX_STEP = 0.45;
 
@@ -88,6 +95,7 @@ export class Character {
   private ground: GroundFn | null = null;
   private footLock: Record<'l' | 'r', { pos: THREE.Vector3; w: number; was: boolean }> = { l: { pos: new THREE.Vector3(), w: 0, was: false }, r: { pos: new THREE.Vector3(), w: 0, was: false } };
   private pelvisDrop = 0;
+  private sitBlend = 0;
   /** Step smoothing: autostep moves the capsule instantly; the body absorbs it and springs back. */
   stepSmoothing = true;
   private stepOff = 0; private stepVel = 0; private lastRootY: number | null = null;
@@ -156,8 +164,13 @@ export class Character {
     // a rebuild (wardrobe change) replaces the bones: re-equip the weapon on the new ones
     if (this.wrig) { const k = this.wrig.def?.kind ?? null, st = this.wrig.state, cover = this.wrig.cover; this.wrig.dispose(); this.wrig = null; if (k) { this.rig().setWeapon(k); this.rig().cover = cover; if (st === 'drawn' || st === 'drawing') void this.rig().draw(); } }
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
-    const merge = !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
-    const { main, hair } = createSkinnedMeshes(this.asm.main, merge ? null : this.asm.hair, skeleton, root);
+    // packed (ICT) heads draw on their own; with the sheet's hair (the cast's own identities) our hair is conformed to the
+    // head's scalp and drawn beside it (the merged head+hair draw reads Rocketbox textures only)
+    const packedRB = !!(rb && (rb.meta as { packed?: boolean }).packed);
+    const sepHair = !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
+    const merge = !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
+    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, merge || sepHair ? null : this.asm.hair, skeleton, root);
+    let hair = hair0;
     // the neck seam: below the head's stitch our body skin is pinker and glossier than the head's neck texture (a
     // visible band under the collar in close-ups). Over the 12 cm below the stitch, take the head's measured neck colour
     // (with its tint) and shed our redness and sheen.
@@ -178,9 +191,19 @@ export class Character {
     this.meshes = hair ? [main, hair] : [main];
     const hopts = { neck: this.rbNeck ?? undefined, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
-    if (merge) this.meshes.push(headWithHairMesh(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts));
+    if (merge) { const hh = headWithHairMesh(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
+    else if (rb && this.rbFit) {
+      const hm = headMesh(rb, this.rbFit, skeleton, main.bindMatrix, hopts);
+      this.meshes.push(hm);
+      if (sepHair) {
+        const hp = hm.geometry.attributes.position.array as Float32Array;
+        hair = hairSkinnedMesh(conformHairTo(this.asm.hair!, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight), skeleton, main.bindMatrix);
+        this.meshes.splice(1, 0, hair);
+        if (this.asm.hairNear) this.asm.hairNear = conformHairTo(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight);
+      }
+    }
     // strand hair LOD (close-ups): a second hair draw, switched with the card hair by on-screen size (main's onBeforeRender)
-    const far = merge ? this.meshes[this.meshes.length - 1] : hair;
+    const far = merge ? this.meshes.find((m) => m.name === 'headHair') ?? this.meshes[this.meshes.length - 1] : hair;
     if (this.asm.hairNear && far && !(typeof location !== 'undefined' && location.search.includes('nostrandlod'))) {
       const near: THREE.SkinnedMesh = merge ? headWithHairMesh(rb!, this.rbFit!, this.asm.hairNear, skeleton, main.bindMatrix, hopts) : hairSkinnedMesh(this.asm.hairNear, skeleton, main.bindMatrix);
       this.meshes.push(near);
@@ -198,9 +221,8 @@ export class Character {
         near.visible = useNear; far.visible = !useNear;
       };
     }
-    else if (rb && this.rbFit) this.meshes.push(headMesh(rb, this.rbFit, skeleton, main.bindMatrix, hopts));
     // heads that carry their own scalp-hair weights (ICT) grow the hair from their own scalp
-    if (rb && this.rbFit && !merge && rb.hair) { const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
+    if (rb && this.rbFit && !merge && !sepHair && rb.hair) { const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
     // modelled garments (build/rbGarment.ts): fitted to this body, a textured draw of their own
     const ga = this.garmentAsset();
     if (ga && this.asm.fitBody) {
@@ -458,7 +480,7 @@ export class Character {
       twoBoneIK(thigh, calf, foot, st.clone().add(new THREE.Vector3(0, 0.07 * k, 0)).addScaledVector(fwd, -0.05 * k), knee);
     }
     // hands: low over the withers, a fist's width apart
-    const right = new THREE.Vector3(fwd.z, 0, -fwd.x);
+    const right = rightOf(fwd);
     this.rideGrip.copy(seat).add(new THREE.Vector3(0, 0.3 * k, 0)).addScaledVector(fwd, 0.34 * k);
     this.setHandTarget('l', this.rideGrip.clone().addScaledVector(right, -0.06 * k), 1);
     this.setHandTarget('r', this.rideGrip.clone().addScaledVector(right, 0.06 * k), 1);
@@ -489,6 +511,23 @@ export class Character {
     }
   }
   setGround(fn: GroundFn | null) { this.ground = fn; }
+  private lastRootPos: THREE.Vector3 | null = null;
+  /**
+   * Forget planted-foot locks and the foot-IK / step history: call after placing or warping the character (spawn,
+   * cutscene placement, teleport). Also done automatically when the root moves more than 1 m in one update.
+   */
+  resetFootLocks() {
+    for (const side of ['l', 'r'] as const) { const L = this.footLock[side]; L.w = 0; L.was = false; }
+    this.pelvisDrop = 0; this.stepOff = 0; this.stepVel = 0; this.lastRootY = null;
+    this.lastRootPos = null;
+  }
+  /** Move the character to a world position (and heading, radians) as a teleport: foot locks and IK history reset. */
+  teleport(x: number, y: number, z: number, yaw?: number) {
+    this.object.position.set(x, y, z);
+    if (yaw !== undefined) this.yaw = yaw;
+    this.resetFootLocks();
+    this.lastRootPos = new THREE.Vector3(x, y, z);
+  }
   /** The modelled garment kit this outfit wears (a test override, else the outfit's own, if loaded); rbGarment: false opts out */
   private garmentAsset(): GarmentAsset | undefined {
     const o = this.desc.overrides?.rbGarment;
@@ -555,6 +594,10 @@ export class Character {
     // one frame. Keep the body where it was and let a critically damped spring (about 0.25 s)
     // carry it over, while foot IK plants each foot on the true ground: a dip and recover, no pop.
     this.clock += dt;
+    // a teleport or warp (the root jumped > 1 m in one update, e.g. newGame moving the lead 120 m, a cine cut placing an
+    // actor): drop the foot locks and IK history, or the planted feet reach back to the old spot and fold the legs
+    // (engine: feet 0.61 m up, kneeling at spawn)
+    { const p = this.object.position; if (this.lastRootPos && Math.hypot(p.x - this.lastRootPos.x, p.y - this.lastRootPos.y, p.z - this.lastRootPos.z) > 1) this.resetFootLocks(); (this.lastRootPos ??= new THREE.Vector3()).copy(p); }
     const rootY = this.object.position.y;
     if (this.lastRootY !== null && this.loco.grounded && !this.seat && !this.ride && this.stepSmoothing) {
       const dy = rootY - this.lastRootY;
@@ -575,11 +618,17 @@ export class Character {
     // apply pose
     const pose = this.animator.pose;
     for (let j = 0; j < this.bones.length; j++) this.bones[j].quaternion.fromArray(pose.q, j * 4);
-    this.bones[JI.pelvis].position.set(pose.pelvis[0], pose.pelvis[1] + this.asm.lift * 0 + this.pelvisDrop + this.stepOff, pose.pelvis[2]);
+    // a sitting clip played free-standing (UI cinematics: an actor placed at a theatre seat plays Sitting_Idle_Loop): the
+    // clip puts the pelvis ~0.34 m behind the root, so an actor placed AT the seat sat inside the seat back and read as a
+    // bust on top of it (board_cine_09, P0). Keep the hips over the root while seated: place the root on the seat point.
+    const full = this.seat || this.ride ? null : this.animator.playing('full');
+    this.sitBlend += ((full && SIT_CLIP.test(full) ? 1 : 0) - this.sitBlend) * Math.min(1, dt * 5);
+    const px = pose.pelvis[0] + (this.restPelvis[0] - pose.pelvis[0]) * this.sitBlend, pz = pose.pelvis[2] + (this.restPelvis[2] - pose.pelvis[2]) * this.sitBlend;
+    this.bones[JI.pelvis].position.set(px, pose.pelvis[1] + this.asm.lift * 0 + this.pelvisDrop + this.stepOff, pz);
     this.object.updateMatrixWorld(true);
     // procedural layers
     if (this.ride) this.rideFrame(dt);
-    else if (!this.seat) this.footIK(dt);
+    else if (!this.seat && this.sitBlend < 0.5) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)
     this.wrig?.update(dt);
     // head snap from a head hit (critically damped spring, ~0.4 s)
     if (Math.abs(this.snap.a) > 1e-4 || Math.abs(this.snap.v) > 1e-3) {

@@ -6,43 +6,43 @@
    {
     "opus": "audio/rec/rec.bird.sparrow.0.webm",
     "aac": "audio/rec/rec.bird.sparrow.0.m4a",
-    "bytesOpus": 8864,
-    "bytesAac": 10527,
+    "bytesOpus": 8806,
+    "bytesAac": 10508,
     "seconds": 0.6
    },
    {
     "opus": "audio/rec/rec.bird.sparrow.1.webm",
     "aac": "audio/rec/rec.bird.sparrow.1.m4a",
-    "bytesOpus": 10622,
-    "bytesAac": 12707,
+    "bytesOpus": 10564,
+    "bytesAac": 12734,
     "seconds": 0.74
    },
    {
     "opus": "audio/rec/rec.bird.sparrow.2.webm",
     "aac": "audio/rec/rec.bird.sparrow.2.m4a",
-    "bytesOpus": 9343,
-    "bytesAac": 11181,
+    "bytesOpus": 9285,
+    "bytesAac": 11109,
     "seconds": 0.64
    },
    {
     "opus": "audio/rec/rec.bird.sparrow.3.webm",
     "aac": "audio/rec/rec.bird.sparrow.3.m4a",
-    "bytesOpus": 8682,
-    "bytesAac": 10605,
+    "bytesOpus": 8624,
+    "bytesAac": 10595,
     "seconds": 0.6
    },
    {
     "opus": "audio/rec/rec.bird.sparrow.4.webm",
     "aac": "audio/rec/rec.bird.sparrow.4.m4a",
-    "bytesOpus": 9710,
-    "bytesAac": 11285,
+    "bytesOpus": 9652,
+    "bytesAac": 11390,
     "seconds": 0.66
    },
    {
     "opus": "audio/rec/rec.bird.sparrow.5.webm",
     "aac": "audio/rec/rec.bird.sparrow.5.m4a",
-    "bytesOpus": 8383,
-    "bytesAac": 10394,
+    "bytesOpus": 8325,
+    "bytesAac": 10351,
     "seconds": 0.58
    }
   ],
@@ -90,43 +90,43 @@
    {
     "opus": "audio/rec/rec.bird.robin.0.webm",
     "aac": "audio/rec/rec.bird.robin.0.m4a",
-    "bytesOpus": 7719,
-    "bytesAac": 9764,
+    "bytesOpus": 7661,
+    "bytesAac": 9745,
     "seconds": 0.54
    },
    {
     "opus": "audio/rec/rec.bird.robin.1.webm",
     "aac": "audio/rec/rec.bird.robin.1.m4a",
-    "bytesOpus": 10057,
-    "bytesAac": 12378,
+    "bytesOpus": 9999,
+    "bytesAac": 12388,
     "seconds": 0.72
    },
    {
     "opus": "audio/rec/rec.bird.robin.2.webm",
     "aac": "audio/rec/rec.bird.robin.2.m4a",
-    "bytesOpus": 8425,
-    "bytesAac": 10815,
+    "bytesOpus": 8367,
+    "bytesAac": 10779,
     "seconds": 0.62
    },
    {
     "opus": "audio/rec/rec.bird.robin.3.webm",
     "aac": "audio/rec/rec.bird.robin.3.m4a",
-    "bytesOpus": 8854,
-    "bytesAac": 11076,
+    "bytesOpus": 8796,
+    "bytesAac": 11039,
     "seconds": 0.64
    },
    {
     "opus": "audio/rec/rec.bird.robin.4.webm",
     "aac": "audio/rec/rec.bird.robin.4.m4a",
-    "bytesOpus": 7537,
-    "bytesAac": 9791,
+    "bytesOpus": 7479,
+    "bytesAac": 9757,
     "seconds": 0.54
    },
    {
     "opus": "audio/rec/rec.bird.robin.5.webm",
     "aac": "audio/rec/rec.bird.robin.5.m4a",
-    "bytesOpus": 8024,
-    "bytesAac": 10433,
+    "bytesOpus": 7966,
+    "bytesAac": 10405,
     "seconds": 0.58
    }
   ],
@@ -184,36 +184,36 @@
    {
     "opus": "audio/rec/rec.bird.dove.0.webm",
     "aac": "audio/rec/rec.bird.dove.0.m4a",
-    "bytesOpus": 15077,
-    "bytesAac": 19885,
+    "bytesOpus": 15019,
+    "bytesAac": 19874,
     "seconds": 1.2
    },
    {
     "opus": "audio/rec/rec.bird.dove.1.webm",
     "aac": "audio/rec/rec.bird.dove.1.m4a",
-    "bytesOpus": 22585,
-    "bytesAac": 30415,
+    "bytesOpus": 22527,
+    "bytesAac": 30173,
     "seconds": 1.84
    },
    {
     "opus": "audio/rec/rec.bird.dove.2.webm",
     "aac": "audio/rec/rec.bird.dove.2.m4a",
-    "bytesOpus": 14109,
-    "bytesAac": 18637,
+    "bytesOpus": 14051,
+    "bytesAac": 18708,
     "seconds": 1.12
    },
    {
     "opus": "audio/rec/rec.bird.dove.3.webm",
     "aac": "audio/rec/rec.bird.dove.3.m4a",
-    "bytesOpus": 20803,
-    "bytesAac": 27903,
+    "bytesOpus": 20745,
+    "bytesAac": 27920,
     "seconds": 1.7
    },
    {
     "opus": "audio/rec/rec.bird.dove.4.webm",
     "aac": "audio/rec/rec.bird.dove.4.m4a",
-    "bytesOpus": 22309,
-    "bytesAac": 30145,
+    "bytesOpus": 22251,
+    "bytesAac": 30131,
     "seconds": 1.82
    }
   ],
@@ -257,43 +257,43 @@
    {
     "opus": "audio/rec/rec.bird.pigeon.0.webm",
     "aac": "audio/rec/rec.bird.pigeon.0.m4a",
-    "bytesOpus": 10520,
-    "bytesAac": 12198,
+    "bytesOpus": 10462,
+    "bytesAac": 12097,
     "seconds": 0.7
    },
    {
     "opus": "audio/rec/rec.bird.pigeon.1.webm",
     "aac": "audio/rec/rec.bird.pigeon.1.m4a",
-    "bytesOpus": 15701,
-    "bytesAac": 20570,
+    "bytesOpus": 15643,
+    "bytesAac": 20481,
     "seconds": 1.06
    },
    {
     "opus": "audio/rec/rec.bird.pigeon.2.webm",
     "aac": "audio/rec/rec.bird.pigeon.2.m4a",
-    "bytesOpus": 17316,
-    "bytesAac": 20938,
+    "bytesOpus": 17258,
+    "bytesAac": 21186,
     "seconds": 1.24
    },
    {
     "opus": "audio/rec/rec.bird.pigeon.3.webm",
     "aac": "audio/rec/rec.bird.pigeon.3.m4a",
-    "bytesOpus": 12988,
-    "bytesAac": 16735,
+    "bytesOpus": 12930,
+    "bytesAac": 16710,
     "seconds": 1
    },
    {
     "opus": "audio/rec/rec.bird.pigeon.4.webm",
     "aac": "audio/rec/rec.bird.pigeon.4.m4a",
-    "bytesOpus": 6872,
-    "bytesAac": 9323,
+    "bytesOpus": 6814,
+    "bytesAac": 9267,
     "seconds": 0.52
    },
    {
     "opus": "audio/rec/rec.bird.pigeon.5.webm",
     "aac": "audio/rec/rec.bird.pigeon.5.m4a",
-    "bytesOpus": 6438,
-    "bytesAac": 8814,
+    "bytesOpus": 6380,
+    "bytesAac": 8772,
     "seconds": 0.48
    }
   ],
@@ -351,29 +351,29 @@
    {
     "opus": "audio/rec/rec.bird.starling.0.webm",
     "aac": "audio/rec/rec.bird.starling.0.m4a",
-    "bytesOpus": 6047,
-    "bytesAac": 7553,
+    "bytesOpus": 5989,
+    "bytesAac": 7497,
     "seconds": 0.4
    },
    {
     "opus": "audio/rec/rec.bird.starling.1.webm",
     "aac": "audio/rec/rec.bird.starling.1.m4a",
-    "bytesOpus": 9234,
-    "bytesAac": 11091,
+    "bytesOpus": 9176,
+    "bytesAac": 11162,
     "seconds": 0.64
    },
    {
     "opus": "audio/rec/rec.bird.starling.2.webm",
     "aac": "audio/rec/rec.bird.starling.2.m4a",
-    "bytesOpus": 4965,
-    "bytesAac": 6146,
+    "bytesOpus": 4907,
+    "bytesAac": 6095,
     "seconds": 0.32
    },
    {
     "opus": "audio/rec/rec.bird.starling.3.webm",
     "aac": "audio/rec/rec.bird.starling.3.m4a",
-    "bytesOpus": 6628,
-    "bytesAac": 8803,
+    "bytesOpus": 6570,
+    "bytesAac": 8771,
     "seconds": 0.48
    }
   ],
@@ -406,15 +406,535 @@
    }
   ]
  },
+ "rec.bird.cardinal": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.cardinal.0.webm",
+    "aac": "audio/rec/rec.bird.cardinal.0.m4a",
+    "bytesOpus": 16684,
+    "bytesAac": 21160,
+    "seconds": 1.26
+   },
+   {
+    "opus": "audio/rec/rec.bird.cardinal.1.webm",
+    "aac": "audio/rec/rec.bird.cardinal.1.m4a",
+    "bytesOpus": 43743,
+    "bytesAac": 51346,
+    "seconds": 3.1
+   },
+   {
+    "opus": "audio/rec/rec.bird.cardinal.2.webm",
+    "aac": "audio/rec/rec.bird.cardinal.2.m4a",
+    "bytesOpus": 6271,
+    "bytesAac": 7803,
+    "seconds": 0.42
+   },
+   {
+    "opus": "audio/rec/rec.bird.cardinal.3.webm",
+    "aac": "audio/rec/rec.bird.cardinal.3.m4a",
+    "bytesOpus": 6404,
+    "bytesAac": 8105,
+    "seconds": 0.44
+   },
+   {
+    "opus": "audio/rec/rec.bird.cardinal.4.webm",
+    "aac": "audio/rec/rec.bird.cardinal.4.m4a",
+    "bytesOpus": 8428,
+    "bytesAac": 10649,
+    "seconds": 0.6
+   },
+   {
+    "opus": "audio/rec/rec.bird.cardinal.5.webm",
+    "aac": "audio/rec/rec.bird.cardinal.5.m4a",
+    "bytesOpus": 10257,
+    "bytesAac": 12579,
+    "seconds": 0.7
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 616883,
+    "url": "https://freesound.org/people/TRP/sounds/616883/",
+    "author": "TRP",
+    "title": "210218 Cardinal, song, top of tree, pretty close, noisy, roof, 77mel 9am.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      78.34,
+      79.6
+     ],
+     [
+      68.04,
+      71.14
+     ],
+     [
+      74.38,
+      74.8
+     ],
+     [
+      82.42,
+      82.86
+     ]
+    ],
+    "note": "cardinal song from a rooftop"
+   },
+   {
+    "freesound": 737543,
+    "url": "https://freesound.org/people/itinerantmonk108/sounds/737543/",
+    "author": "itinerantmonk108",
+    "title": "Northern Cardinal Closeup",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      0.3,
+      0.9
+     ],
+     [
+      1.24,
+      1.94
+     ]
+    ],
+    "note": "cardinal close up"
+   }
+  ]
+ },
+ "rec.bird.catbird": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.catbird.0.webm",
+    "aac": "audio/rec/rec.bird.catbird.0.m4a",
+    "bytesOpus": 9491,
+    "bytesAac": 12019,
+    "seconds": 0.7
+   },
+   {
+    "opus": "audio/rec/rec.bird.catbird.1.webm",
+    "aac": "audio/rec/rec.bird.catbird.1.m4a",
+    "bytesOpus": 10338,
+    "bytesAac": 12999,
+    "seconds": 0.76
+   },
+   {
+    "opus": "audio/rec/rec.bird.catbird.2.webm",
+    "aac": "audio/rec/rec.bird.catbird.2.m4a",
+    "bytesOpus": 12681,
+    "bytesAac": 15830,
+    "seconds": 0.92
+   },
+   {
+    "opus": "audio/rec/rec.bird.catbird.3.webm",
+    "aac": "audio/rec/rec.bird.catbird.3.m4a",
+    "bytesOpus": 9271,
+    "bytesAac": 12055,
+    "seconds": 0.7
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 567705,
+    "url": "https://freesound.org/people/TRP/sounds/567705/",
+    "author": "TRP",
+    "title": "200712 Grey Catbird, calls meows, noisy traffic, PEC 8am.flac",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      84.58,
+      85.28
+     ],
+     [
+      35.2,
+      35.96
+     ],
+     [
+      90.96,
+      91.88
+     ],
+     [
+      123.06,
+      123.76
+     ]
+    ],
+    "note": "catbird mews over traffic"
+   }
+  ]
+ },
+ "rec.bird.jay": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.jay.0.webm",
+    "aac": "audio/rec/rec.bird.jay.0.m4a",
+    "bytesOpus": 9591,
+    "bytesAac": 12105,
+    "seconds": 0.7
+   },
+   {
+    "opus": "audio/rec/rec.bird.jay.1.webm",
+    "aac": "audio/rec/rec.bird.jay.1.m4a",
+    "bytesOpus": 10025,
+    "bytesAac": 12642,
+    "seconds": 0.74
+   },
+   {
+    "opus": "audio/rec/rec.bird.jay.2.webm",
+    "aac": "audio/rec/rec.bird.jay.2.m4a",
+    "bytesOpus": 10022,
+    "bytesAac": 12672,
+    "seconds": 0.74
+   },
+   {
+    "opus": "audio/rec/rec.bird.jay.3.webm",
+    "aac": "audio/rec/rec.bird.jay.3.m4a",
+    "bytesOpus": 9707,
+    "bytesAac": 12550,
+    "seconds": 0.72
+   },
+   {
+    "opus": "audio/rec/rec.bird.jay.4.webm",
+    "aac": "audio/rec/rec.bird.jay.4.m4a",
+    "bytesOpus": 16785,
+    "bytesAac": 21912,
+    "seconds": 1.34
+   },
+   {
+    "opus": "audio/rec/rec.bird.jay.5.webm",
+    "aac": "audio/rec/rec.bird.jay.5.m4a",
+    "bytesOpus": 19608,
+    "bytesAac": 24904,
+    "seconds": 1.5
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 616879,
+    "url": "https://freesound.org/people/TRP/sounds/616879/",
+    "author": "TRP",
+    "title": "210208 Blue Jay, calls, pretty close, noisy urban, roof, 77mel 9am.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      38.68,
+      39.38
+     ],
+     [
+      54.16,
+      54.9
+     ],
+     [
+      83.74,
+      84.48
+     ],
+     [
+      71.14,
+      71.86
+     ]
+    ],
+    "note": "blue jay calls, urban roof"
+   },
+   {
+    "freesound": 616988,
+    "url": "https://freesound.org/people/TRP/sounds/616988/",
+    "author": "TRP",
+    "title": "210913 Blue Jay, calls many, close, urban backyard, TORONTO 9am.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      64.44,
+      65.78
+     ],
+     [
+      77,
+      78.5
+     ]
+    ],
+    "note": "blue jays in an urban backyard"
+   }
+  ]
+ },
+ "rec.bird.crow": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.crow.0.webm",
+    "aac": "audio/rec/rec.bird.crow.0.m4a",
+    "bytesOpus": 7058,
+    "bytesAac": 9450,
+    "seconds": 0.52
+   },
+   {
+    "opus": "audio/rec/rec.bird.crow.1.webm",
+    "aac": "audio/rec/rec.bird.crow.1.m4a",
+    "bytesOpus": 6798,
+    "bytesAac": 9385,
+    "seconds": 0.52
+   },
+   {
+    "opus": "audio/rec/rec.bird.crow.2.webm",
+    "aac": "audio/rec/rec.bird.crow.2.m4a",
+    "bytesOpus": 7214,
+    "bytesAac": 9721,
+    "seconds": 0.54
+   },
+   {
+    "opus": "audio/rec/rec.bird.crow.3.webm",
+    "aac": "audio/rec/rec.bird.crow.3.m4a",
+    "bytesOpus": 7339,
+    "bytesAac": 10037,
+    "seconds": 0.56
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 577094,
+    "url": "https://freesound.org/people/TRP/sounds/577094/",
+    "author": "TRP",
+    "title": "American Crow, calls, close and distant, urban residential, 2011.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      9.28,
+      9.8
+     ],
+     [
+      10.54,
+      11.06
+     ],
+     [
+      4.76,
+      5.3
+     ],
+     [
+      7.7,
+      8.26
+     ]
+    ],
+    "note": "crow caws, urban residential"
+   }
+  ]
+ },
+ "rec.bird.gull": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.gull.0.webm",
+    "aac": "audio/rec/rec.bird.gull.0.m4a",
+    "bytesOpus": 9391,
+    "bytesAac": 11703,
+    "seconds": 0.68
+   },
+   {
+    "opus": "audio/rec/rec.bird.gull.1.webm",
+    "aac": "audio/rec/rec.bird.gull.1.m4a",
+    "bytesOpus": 8474,
+    "bytesAac": 10858,
+    "seconds": 0.62
+   },
+   {
+    "opus": "audio/rec/rec.bird.gull.2.webm",
+    "aac": "audio/rec/rec.bird.gull.2.m4a",
+    "bytesOpus": 9157,
+    "bytesAac": 11370,
+    "seconds": 0.66
+   },
+   {
+    "opus": "audio/rec/rec.bird.gull.3.webm",
+    "aac": "audio/rec/rec.bird.gull.3.m4a",
+    "bytesOpus": 7895,
+    "bytesAac": 10414,
+    "seconds": 0.58
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 744592,
+    "url": "https://freesound.org/people/genghisattenborough/sounds/744592/",
+    "author": "genghisattenborough",
+    "title": "Herring Gull passing over roof",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      9.06,
+      9.74
+     ],
+     [
+      7.22,
+      7.84
+     ],
+     [
+      3.94,
+      4.6
+     ],
+     [
+      10.44,
+      11.02
+     ]
+    ],
+    "note": "herring gull over a roof"
+   }
+  ]
+ },
+ "rec.bird.mockingbird": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.mockingbird.0.webm",
+    "aac": "audio/rec/rec.bird.mockingbird.0.m4a",
+    "bytesOpus": 18676,
+    "bytesAac": 20967,
+    "seconds": 1.26
+   },
+   {
+    "opus": "audio/rec/rec.bird.mockingbird.1.webm",
+    "aac": "audio/rec/rec.bird.mockingbird.1.m4a",
+    "bytesOpus": 15590,
+    "bytesAac": 18192,
+    "seconds": 1.1
+   },
+   {
+    "opus": "audio/rec/rec.bird.mockingbird.2.webm",
+    "aac": "audio/rec/rec.bird.mockingbird.2.m4a",
+    "bytesOpus": 18844,
+    "bytesAac": 22144,
+    "seconds": 1.32
+   },
+   {
+    "opus": "audio/rec/rec.bird.mockingbird.3.webm",
+    "aac": "audio/rec/rec.bird.mockingbird.3.m4a",
+    "bytesOpus": 19777,
+    "bytesAac": 23763,
+    "seconds": 1.34
+   },
+   {
+    "opus": "audio/rec/rec.bird.mockingbird.4.webm",
+    "aac": "audio/rec/rec.bird.mockingbird.4.m4a",
+    "bytesOpus": 17960,
+    "bytesAac": 20822,
+    "seconds": 1.26
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 515108,
+    "url": "https://freesound.org/people/may23rd2007/sounds/515108/",
+    "author": "may23rd2007",
+    "title": "Northern Mockingbird",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      6.84,
+      8.1
+     ],
+     [
+      33.12,
+      34.22
+     ],
+     [
+      166.32,
+      167.64
+     ],
+     [
+      54.02,
+      55.36
+     ],
+     [
+      50.36,
+      51.62
+     ]
+    ],
+    "note": "mockingbird song phrases"
+   }
+  ]
+ },
+ "rec.bird.grackle": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.grackle.0.webm",
+    "aac": "audio/rec/rec.bird.grackle.0.m4a",
+    "bytesOpus": 15028,
+    "bytesAac": 19814,
+    "seconds": 1.14
+   },
+   {
+    "opus": "audio/rec/rec.bird.grackle.1.webm",
+    "aac": "audio/rec/rec.bird.grackle.1.m4a",
+    "bytesOpus": 13452,
+    "bytesAac": 16818,
+    "seconds": 1
+   },
+   {
+    "opus": "audio/rec/rec.bird.grackle.2.webm",
+    "aac": "audio/rec/rec.bird.grackle.2.m4a",
+    "bytesOpus": 11344,
+    "bytesAac": 14545,
+    "seconds": 0.86
+   },
+   {
+    "opus": "audio/rec/rec.bird.grackle.3.webm",
+    "aac": "audio/rec/rec.bird.grackle.3.m4a",
+    "bytesOpus": 11209,
+    "bytesAac": 14232,
+    "seconds": 0.84
+   },
+   {
+    "opus": "audio/rec/rec.bird.grackle.4.webm",
+    "aac": "audio/rec/rec.bird.grackle.4.m4a",
+    "bytesOpus": 13293,
+    "bytesAac": 15964,
+    "seconds": 0.96
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 574258,
+    "url": "https://freesound.org/people/TRP/sounds/574258/",
+    "author": "TRP",
+    "title": "Common Grackle song 2pm Stratford b 190419.flac",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      35.9,
+      37.04
+     ],
+     [
+      23.2,
+      24.2
+     ],
+     [
+      24.96,
+      25.82
+     ],
+     [
+      12.72,
+      13.56
+     ],
+     [
+      1.52,
+      2.48
+     ]
+    ],
+    "note": "common grackle song"
+   }
+  ]
+ },
  "rec.rain.umbrella": {
-  "group": "rec",
+  "group": "recrain",
   "kind": "loop",
   "variants": [
    {
     "opus": "audio/rec/rec.rain.umbrella.0.webm",
     "aac": "audio/rec/rec.rain.umbrella.0.m4a",
-    "bytesOpus": 95713,
-    "bytesAac": 143365,
+    "bytesOpus": 95655,
+    "bytesAac": 143137,
     "seconds": 8
    }
   ],
@@ -435,6 +955,180 @@
    }
   ]
  },
+ "rec.rain.pavement": {
+  "group": "recrain",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.rain.pavement.0.webm",
+    "aac": "audio/rec/rec.rain.pavement.0.m4a",
+    "bytesOpus": 94798,
+    "bytesAac": 138942,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 684816,
+    "url": "https://freesound.org/people/itinerantmonk108/sounds/684816/",
+    "author": "itinerantmonk108",
+    "title": "Stereo Midnight City Rain 2",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      41.5,
+      50.5
+     ]
+    ],
+    "note": "rain on a city street at night"
+   }
+  ]
+ },
+ "rec.rain.puddle": {
+  "group": "recrain",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.rain.puddle.0.webm",
+    "aac": "audio/rec/rec.rain.puddle.0.m4a",
+    "bytesOpus": 92742,
+    "bytesAac": 134091,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 202898,
+    "url": "https://freesound.org/people/jongrubbs/sounds/202898/",
+    "author": "jongrubbs",
+    "title": "EXT_RainInPuddle.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      9.5,
+      18.5
+     ]
+    ],
+    "note": "rain falling into a puddle"
+   }
+  ]
+ },
+ "rec.rain.metal": {
+  "group": "recrain",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.rain.metal.0.webm",
+    "aac": "audio/rec/rec.rain.metal.0.m4a",
+    "bytesOpus": 89260,
+    "bytesAac": 130632,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 684023,
+    "url": "https://freesound.org/people/digimistic/sounds/684023/",
+    "author": "digimistic",
+    "title": "Rain on Metal Awning.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      37.5,
+      46.5
+     ]
+    ],
+    "note": "rain on a metal awning"
+   }
+  ]
+ },
+ "rec.rain.canvas": {
+  "group": "recrain",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.rain.canvas.0.webm",
+    "aac": "audio/rec/rec.rain.canvas.0.m4a",
+    "bytesOpus": 91070,
+    "bytesAac": 130996,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 554577,
+    "url": "https://freesound.org/people/1888software/sounds/554577/",
+    "author": "1888software",
+    "title": "rain-on-canvas-awning.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      40,
+      49
+     ]
+    ],
+    "note": "rain on a canvas awning"
+   }
+  ]
+ },
+ "rec.rain.carroof": {
+  "group": "recrain",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.rain.carroof.0.webm",
+    "aac": "audio/rec/rec.rain.carroof.0.m4a",
+    "bytesOpus": 123998,
+    "bytesAac": 145038,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 679357,
+    "url": "https://freesound.org/people/JohanHauskater/sounds/679357/",
+    "author": "JohanHauskater",
+    "title": "rain_on_car_roof_inside.flac",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      32.5,
+      41.5
+     ]
+    ],
+    "note": "rain on a car roof, heard inside"
+   }
+  ]
+ },
+ "rec.rain.cloth": {
+  "group": "recrain",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.rain.cloth.0.webm",
+    "aac": "audio/rec/rec.rain.cloth.0.m4a",
+    "bytesOpus": 90459,
+    "bytesAac": 136345,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 575224,
+    "url": "https://freesound.org/people/TRP/sounds/575224/",
+    "author": "TRP",
+    "title": "red skirt rain on fabric, big raindrops 08.mp3",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      14,
+      23
+     ]
+    ],
+    "note": "big raindrops on fabric"
+   }
+  ]
+ },
  "rec.room": {
   "group": "rec",
   "kind": "loop",
@@ -442,8 +1136,8 @@
    {
     "opus": "audio/rec/rec.room.0.webm",
     "aac": "audio/rec/rec.room.0.m4a",
-    "bytesOpus": 89289,
-    "bytesAac": 130097,
+    "bytesOpus": 89231,
+    "bytesAac": 130184,
     "seconds": 8
    }
   ],
@@ -471,8 +1165,8 @@
    {
     "opus": "audio/rec/rec.wash.0.webm",
     "aac": "audio/rec/rec.wash.0.m4a",
-    "bytesOpus": 89261,
-    "bytesAac": 130213,
+    "bytesOpus": 89203,
+    "bytesAac": 129980,
     "seconds": 8
    }
   ],

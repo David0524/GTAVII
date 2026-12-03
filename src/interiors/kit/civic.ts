@@ -7,6 +7,7 @@
 import type { Kit } from './Kit';
 import { M, type Mat, tint, Pat } from './materials';
 import { pbox, toWorld, type Frame } from './props';
+import { bb } from './propsGap';
 import models from '../props/manifest.json';
 
 /** A scanned leaf crown from the model manifest at scale s: its key, plan radius and height (null when not fetched). */
@@ -55,10 +56,64 @@ export function pottedPalm(k: Kit, x: number, z: number, urn: Mat = tint(M.chrom
 }
 
 /** A rectangular rug with a border and a field (a centre medallion when large). */
-export function rug(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, field: Mat, border: Mat) {
+export function rug(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, field: Mat, border: Mat, fringe?: Mat) {
   k.box(x0, y + 0.002, z0, x1, y + 0.012, z1, border, { occlude: false });
   k.box(x0 + 0.14, y + 0.012, z0 + 0.14, x1 - 0.14, y + 0.016, z1 - 0.14, field, { occlude: false });
   if (x1 - x0 > 1.6 && z1 - z0 > 1.6) k.cyl((x0 + x1) / 2, y + 0.016, (z0 + z1) / 2, Math.min(x1 - x0, z1 - z0) * 0.18, 0.004, border, 16);
+  // knotted fringe on the two short ends: threads on High/Medium, one strip on Low
+  if (fringe) {
+    const alongX = x1 - x0 < z1 - z0;   // the short ends run along x when the rug is longer in z
+    for (const e of [0, 1]) {
+      if (k.low) { if (alongX) { const z = e ? z1 : z0 - 0.07; k.box(x0, y + 0.002, z, x1, y + 0.006, z + 0.07, fringe, { occlude: false }); } else { const x = e ? x1 : x0 - 0.07; k.box(x, y + 0.002, z0, x + 0.07, y + 0.006, z1, fringe, { occlude: false }); } continue; }
+      const L = alongX ? x1 - x0 : z1 - z0;
+      for (let t = 0.02; t < L - 0.01; t += 0.04) {
+        const len = 0.06 + k.wr.range(-0.012, 0.012);
+        if (alongX) { const x = x0 + t, z = e ? z1 : z0 - len; k.box(x, y + 0.002, z, x + 0.012, y + 0.006, z + len, fringe, { occlude: false }); }
+        else { const z = z0 + t, x = e ? x1 : x0 - len; k.box(x, y + 0.002, z, x + len, y + 0.006, z + 0.012, fringe, { occlude: false }); }
+      }
+    }
+  }
+}
+
+/**
+ * A chesterfield (oversight: "the lobby sofas are boxes"): bun feet, a plinth with piping, loose seat cushions, a back
+ * as high as the rolled arms, a diamond of tufting buttons on the back. Frame: x along the length, front toward -z.
+ */
+export function chesterfield(k: Kit, f: Frame, len: number, mat: Mat, wood: Mat = tint(M.woodDark, '#3a2416')) {
+  const dark = { ...mat, c: mat.c.map((v) => v * 0.62) as Mat['c'] }, h = len / 2;
+  for (const [lx, lz] of [[-h + 0.1, -0.36], [h - 0.1, -0.36], [-h + 0.1, 0.36], [h - 0.1, 0.36]]) { const [wx, wz] = fr(f, lx, lz); k.cyl(wx, 0, wz, 0.04, 0.09, wood, 8); }
+  bb(k, f, -h, 0.09, -0.43, h, 0.42, 0.43, mat, 0.05, { collide: 'cover' });
+  { const [ax, az] = fr(f, -h + 0.2, -0.43), [bx2, bz2] = fr(f, h - 0.2, -0.43); k.tube([ax, 0.42, az], [bx2, 0.42, bz2], 0.012, dark, 5); }
+  const n = Math.max(1, Math.round((len - 0.5) / 0.68)), cw = (len - 0.5) / n;
+  for (let q = 0; q < n; q++) { const cx = -h + 0.25 + q * cw; bb(k, f, cx + 0.008, 0.42, -0.41, cx + cw - 0.008, 0.535, 0.25, mat, 0.05); }
+  bb(k, f, -h + 0.17, 0.42, 0.25, h - 0.17, 0.8, 0.45, mat, 0.06);
+  for (let row = 0; row < 3; row++) for (let x = -h + 0.3 + (row % 2) * 0.08; x < h - 0.28; x += 0.16) pbox(k, f, x - 0.011, 0.56 + row * 0.08 - 0.011, 0.236, x + 0.011, 0.56 + row * 0.08 + 0.011, 0.252, dark);
+  for (const sd of [-1, 1]) {
+    const ax = sd * (h - 0.09);
+    bb(k, f, ax - 0.09, 0.42, -0.43, ax + 0.09, 0.68, 0.45, mat, 0.04);
+    const [p0x, p0z] = fr(f, ax + sd * 0.01, -0.44), [p1x, p1z] = fr(f, ax + sd * 0.01, 0.45);
+    k.tube([p0x, 0.71, p0z], [p1x, 0.71, p1z], 0.11, mat, k.low ? 6 : 10);
+    k.tube([p0x, 0.6, p0z], [p0x, 0.82, p0z], 0.012, dark, 4);   // piping round the scroll face (a hint)
+  }
+  const [c0x, c0z] = fr(f, -h, -0.45), [c1x, c1z] = fr(f, h, 0.45);
+  k.record('sofa', Math.min(c0x, c1x), 0, Math.min(c0z, c1z), Math.max(c0x, c1x), 0.82, Math.max(c0z, c1z));
+}
+
+/** A leather club chair: short legs, a deep plinth with piping, a loose cushion, rolled arms and a rolled, tufted back. */
+export function clubChair(k: Kit, f: Frame, mat: Mat, wood: Mat = tint(M.woodDark, '#3a2416')) {
+  const dark = { ...mat, c: mat.c.map((v) => v * 0.62) as Mat['c'] };
+  for (const [lx, lz] of [[-0.34, -0.34], [0.34, -0.34], [-0.34, 0.34], [0.34, 0.34]]) { const [wx, wz] = fr(f, lx, lz); k.cyl(wx, 0, wz, 0.022, 0.12, wood, 6, { r1: 0.016 }); }
+  bb(k, f, -0.42, 0.12, -0.41, 0.42, 0.4, 0.42, mat, 0.06, { collide: 'cover' });
+  { const [ax, az] = fr(f, -0.28, -0.41), [bx2, bz2] = fr(f, 0.28, -0.41); k.tube([ax, 0.4, az], [bx2, 0.4, bz2], 0.011, dark, 5); }
+  bb(k, f, -0.27, 0.4, -0.39, 0.27, 0.51, 0.24, mat, 0.05);
+  bb(k, f, -0.29, 0.4, 0.22, 0.29, 0.86, 0.42, mat, 0.07);
+  { const [ax, az] = fr(f, -0.3, 0.33), [bx2, bz2] = fr(f, 0.3, 0.33); k.tube([ax, 0.88, az], [bx2, 0.88, bz2], 0.09, mat, k.low ? 6 : 10); }
+  for (let row = 0; row < 2; row++) for (let q = 0; q < 4 - row; q++) { const x = -0.18 + row * 0.06 + q * 0.12; pbox(k, f, x - 0.011, 0.6 + row * 0.1 - 0.011, 0.206, x + 0.011, 0.6 + row * 0.1 + 0.011, 0.222, dark); }
+  for (const sd of [-1, 1]) {
+    bb(k, f, sd * 0.35 - 0.07, 0.4, -0.41, sd * 0.35 + 0.07, 0.6, 0.42, mat, 0.035);
+    const [p0x, p0z] = fr(f, sd * 0.35, -0.42), [p1x, p1z] = fr(f, sd * 0.35, 0.4);
+    k.tube([p0x, 0.63, p0z], [p1x, 0.63, p1z], 0.08, mat, k.low ? 6 : 10);
+  }
 }
 
 /** Bronze stanchions with velvet ropes between points (a queue lane). */

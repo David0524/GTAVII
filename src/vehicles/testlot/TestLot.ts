@@ -202,10 +202,8 @@ export async function runTestLot() {
     return base * Math.max(0, 1 - (a - 6) / 6) + 0.0 * a; // embankment down to the lot
   };
   /** What a horse or a carriage wheel stands on: the road (hill included), or a block's raised sidewalk. */
-  const groundAt = (x: number, z: number) => {
-    for (const b of blocks) if (x >= b.x0 && x <= b.x0 + BLOCK && z >= b.z0 && z <= b.z0 + BLOCK) return CURB;
-    return roadHeight(x, z);
-  };
+  const onSidewalk = (x: number, z: number) => blocks.some((b) => x >= b.x0 && x <= b.x0 + BLOCK && z >= b.z0 && z <= b.z0 + BLOCK);
+  const groundAt = (x: number, z: number) => (onSidewalk(x, z) ? CURB : roadHeight(x, z));
   {
     const xs: number[] = []; for (let u = -12; u <= 12; u += 1) xs.push(HILL_X + u);
     const zs: number[] = []; for (let z = 190; z >= -130; z -= 2) zs.push(z);
@@ -241,6 +239,7 @@ export async function runTestLot() {
   const log: string[] = [];
   let player: Vehicle;
   const parked: Vehicle[] = [];
+  const parkedPose = new Map<Vehicle, { x: number; y: number; z: number; yaw: number }>();
   const bikes: TwoWheeler[] = [];
   let riding: TwoWheeler | null = null; // when set, input and camera go to the bike
   let bikeIdx = -1;
@@ -286,7 +285,7 @@ export async function runTestLot() {
     for (let i = 0; i < 4; i++) {
       const v = factory.spawn(world, scene, MODELS[(i * 3 + 1) % 6].id, { x: -8.7 + i * 5.8, y: 0.1, z: 52, yaw: Math.PI }, 10 + i);
       v.brakeLight = false; v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
-      parked.push(v);
+      parked.push(v); parkedPose.set(v, { x: -8.7 + i * 5.8, y: 0.1, z: 52, yaw: Math.PI });
       wire(v, `parked${i}`);
     }
     spawnPlayer();
@@ -506,7 +505,7 @@ export async function runTestLot() {
   const horseViewList: { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number }[] = [];
 
   const api = {
-    backend, quality: qname, world, scene, camera, renderer,
+    backend, quality: qname, world, scene, camera, renderer, Raycaster: THREE.Raycaster,
     get player() { return player; }, parked, factory, frames, log,
     /** Advance the simulation synchronously (no rendering). */
     simulate(seconds: number) { const n = Math.round(seconds / DT); for (let k = 0; k < n; k++) stepOnce(); updateCamera(seconds); },
@@ -558,6 +557,8 @@ export async function runTestLot() {
     setWear: (on: boolean) => setWearEnabled(on),
     variantOf: (id: string, v: number) => variantOf(MODELS.find((m) => m.id === id)!, v),
     /** Hero mesh ring on/off (off: every car back to the standard LOD0). */
+    /** Put the lot's parked cars back where they started (after a test shoved them around). */
+    resetParked() { for (const [v, p] of parkedPose) v.setPose(p); },
     setHeroRing(on: boolean) { heroOn = on; if (!on) for (const v of [player, ...parked]) v.setHero(false); },
     /** Resolve once every car's hero mesh has been built (worker), then apply the ring. */
     async heroReady() {
@@ -617,6 +618,7 @@ export async function runTestLot() {
       const h = new Horse({ quality: qname as never, ...o });
       h.setPose(pose.x, 0, pose.z, pose.yaw); scene.add(h.object);
       h.heightAt = groundAt; // the hill's road and the blocks' raised sidewalks (0.15 m kerbs)
+      h.surfaceAt = (x, z) => (onSidewalk(x, z) ? 'concrete' : 'asphalt');
       const e = { h, input, turn: 0 }; horses.push(e); return e;
     },
     clearHorses() { for (const e of horses) { e.runaway?.dispose(); e.carriage?.dispose(); e.h.dispose(); } horses.length = 0; },

@@ -593,3 +593,28 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
   - Awnings are still random lengths, not tied to the shop units.
   - Window glass is still flat: depth comes next, in the facade shader.
   - Lightbox letters bloom a little at night.
+- **Window depth** (FacadeMaterial):
+  - Upper windows sit in a parallax recess, about 18 cm for masonry, 12 cm for deco and 6 cm for post-war. You see the shaded soffit over the head, the jambs on the far side and the sill from above.
+  - A lighter stone sill runs under each window. Lit glass is cut by the reveal.
+  - No geometry; it fades out with the distance LOD.
+  - Before/after: docs/shots/facade-window-depth-before-after.jpg. Street view: docs/shots/facade-pass-street-day.jpg.
+  - Critique: on shadowed dark brick the effect is close to invisible, because glass, reveal and wall are all near black. It reads on lit and light facades.
+
+## 2026-12-03 — merge batch 4 + gameplay tickets
+- **Merged:** audio 0486db79, vehicles 5dd45e7d, interiors 821f385d, characters e1bae97d.
+  - Characters now reset foot locks on a root jump, so the engine's placement shim is removed.
+- **New game spawns on the prow sidewalk** (world.json spawn). Measured: player (−2.15, 0.16, −19.4), standing.
+- **E taps shorter than a frame now register:** useButton gets held-or-pressed.
+- **Unarmed, the fire button punches:** Mouse0 drives the same tap (light) and 0.35 s hold (heavy) as V, and fire isn't sent to combat.
+- **Gameplay time scale** (slow-mo) now drives physics, driving, body, sim, crowd and horses.
+- **Horses render:** HorseViews is wired to `sim.wildlife`, with `audio.bindHorse` per horse. Pigeons and rats still aren't drawn.
+- Shot: docs/shots/newgame-sidewalk-spawn.jpg.
+  - Critique: the street-lamp pool is still a flat orange disc. That's next, as the streetlight pass.
+
+## 2026-12-03 — merge batch 4b
+- **Merged:**
+  - characters 335e4712: seated clips keep the hips over the root (the theatre busts P0).
+  - vehicles 927213d5 + 065da897: street cars up close (dirt, chrome, glass, sidewalls, LOD1).
+- **`host.setTimeScale`** (UI's weapon wheel): routed to gameplay's named `setTimeScale(s, 'weaponWheel')` / `clearTimeScale`. It's a no-op until gameplay 7142b3db is merged.
+- `audio.bindHorse` is called for each HorseView as it's created.
+- 180/180 tests pass. Smoke: new-game spawn on the sidewalk, no errors.

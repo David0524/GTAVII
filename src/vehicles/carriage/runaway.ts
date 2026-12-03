@@ -12,6 +12,7 @@
  */
 import * as THREE from 'three/webgpu';
 import RAPIER from '../rapier';
+import { markSoftCollider } from '../physics';
 import type { Carriage } from './Carriage';
 import type { Horse } from '../horse/Horse';
 import type { GaitInput } from '../horse/gait';
@@ -49,7 +50,7 @@ export class Runaway {
       const body = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased());
       for (const { half, c } of boxes) {
         const col = world.createCollider(RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z).setTranslation(c.x, c.y, c.z).setFriction(0.6), body);
-        this.own.add(col.handle);
+        this.own.add(col.handle); markSoftCollider(col.handle);
         // the query box is a little bigger than the collider: the solver pushes a dynamic body just clear of a
         // kinematic one every step, so after the step the two only touch
         const m = 0.06;
@@ -123,5 +124,5 @@ export class Runaway {
     return { input: { speed: 3 + 6 * tail, state: tail > 0.3 ? 'bolt' : 'trot' }, turn: Math.max(-maxTurn, Math.min(maxTurn, turn)) };
   }
 
-  dispose() { for (const b of this.bodies) this.world.removeRigidBody(b); this.own.clear(); }
+  dispose() { for (const h of this.own) markSoftCollider(h, false); for (const b of this.bodies) this.world.removeRigidBody(b); this.own.clear(); }
 }

@@ -311,7 +311,7 @@ function womenOutfit(rng: Rng, age: number, warm: boolean, modest = false): Outf
     const f = kind === 'pantsuit' ? fabric(rng, C(rng.weighted<ClothKey>([['red70', 2], ['rust', 1.5], ['pinkPantsuit', 1.5], ['burgundy', 1], ['cream', 1], ['navy', 1], ['paleBlue', 1]])), { sheen: 0.3 }) : rng.chance(0.35)
       ? fabric(rng, C('denim70'), { pattern: 'denim', scale: 0.0035, rough: 0.9 })
       : fabric(rng, C(rng.weighted<ClothKey>([['cream', 2], ['paleBlue', 1.5], ['navy', 1.5], ['rust', 1], ['khaki', 1.2], ['black', 1], ['red70', 0.8], ['white', 1]])), { sheen: rng.chance(0.4) ? 0.3 : 0 });
-    bottom = { kind: f.pattern === 'denim' ? 'jeans' : 'trousers', rise: rng.range(0, 0.05), flare: rng.range(0.05, 0.08), length: rng.range(2.1, 2.16), fit: 0.006, fabric: f, belt: rng.chance(0.4) ? fabric(rng, rng.pick([LEATHER.brown, LEATHER.tan, LEATHER.white])) : null };
+    bottom = { kind: f.pattern === 'denim' ? 'jeans' : 'trousers', rise: rng.range(0, 0.05), flare: rng.range(0.03, 0.05), length: rng.range(2.1, 2.16), fit: 0.006, fabric: f, belt: rng.chance(0.4) ? fabric(rng, rng.pick([LEATHER.brown, LEATHER.tan, LEATHER.white])) : null };
     if (kind === 'pantsuit') outer = { kind: 'suitJacket', length: rng.range(0.16, 0.26), lapel: rng.range(0.08, 0.11), open: rng.chance(0.5) ? 1 : 0, sleeve: warm ? 1.97 : 1.97, belted: rng.chance(0.3), fabric: f };
   } else if (kind === 'shorts') {
     bottom = { kind: 'shorts', rise: 0.02, flare: 0.02, length: rng.range(0.25, 0.45), fit: 0.008, fabric: fabric(rng, rng.chance(0.5) ? C('denim70') : C(rng.pick(['khaki', 'white', 'red70', 'navy'] as ClothKey[])), {}), belt: null };

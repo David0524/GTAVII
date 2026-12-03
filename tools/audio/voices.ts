@@ -82,20 +82,24 @@ const aliases: Record<string, string> = existsSync('tools/audio/casting.json') ?
  * A 'mixed' archetype is a crowd (narrative's pronouns field): each line gets one of six voices, three men and three
  * women, picked by the line's text, so a pool's lines come from different people rather than one actor.
  */
-const castOfLine = (speaker: string, text: string): VoiceCast => {
-  const s = aliases[speaker] ?? speaker; if (!mixed.has(s) || overrides[s]) return castOf(speaker);
-  let x = 2166136261; for (let i = 0; i < text.length; i++) x = Math.imul(x ^ text.charCodeAt(i), 16777619) >>> 0; const k = x % 6;
+const castOfLine = (speaker: string, text: string, sex?: 'man' | 'woman'): VoiceCast => {
+  const s = aliases[speaker] ?? speaker; if (overrides[s]) return castOf(speaker);
+  // Not a crowd: the speaker's own voice, unless a line's hint contradicts a cast without fixed pronouns (a bark pool's
+  // neutral voice): then that pool's voice of the hinted sex.
+  if (!mixed.has(s)) { const pron = cast.get(s)?.pron; if (!sex || pron === 'he' || pron === 'she') return castOf(speaker); return castVoice(`${s}~${sex}`, { age: cast.get(s)?.age, pron: sex === 'man' ? 'he' : 'she' }); }
+  // A line's own `voice` hint (narrative 44340bc4: "my wife" / "my husband") picks from that half of the six.
+  let x = 2166136261; for (let i = 0; i < text.length; i++) x = Math.imul(x ^ text.charCodeAt(i), 16777619) >>> 0; const k = sex ? (x % 3) * 2 + (sex === 'woman' ? 1 : 0) : x % 6;
   return castVoice(`${s}~${k}`, { age: cast.get(s)?.age, pron: k % 2 ? 'she' : 'he' });
 };
 const castOf = (speaker: string): VoiceCast => { const s = aliases[speaker] ?? speaker; return { ...castVoice(s, cast.get(s)), ...overrides[s] }; };
 
 // ------------------------------------------------------------------ lines
-interface Job { speaker: string; emotion: string; text: string; key: string; refs: string[] }
+interface Job { speaker: string; emotion: string; text: string; key: string; refs: string[]; sex?: 'man' | 'woman' }
 const jobs = new Map<string, Job>();
 const TWO_VOICE = new Set(['road_rage', 'fender_bender']);
-const add = (speaker: string, emotion: string | undefined, text: string, ref: string) => {
+const add = (speaker: string, emotion: string | undefined, text: string, ref: string, sex?: 'man' | 'woman') => {
   if (!text?.trim()) return; const em = emotion ?? 'neutral'; const key = voiceKey(speaker, em, text);
-  const j = jobs.get(key); if (j) j.refs.push(ref); else jobs.set(key, { speaker, emotion: em, text, key, refs: [ref] });
+  const j = jobs.get(key); if (j) j.refs.push(ref); else jobs.set(key, { speaker, emotion: em, text, key, refs: [ref], sex });
 };
 for (const f of readdirSync(join(CONTENT, 'dialogue')).filter((x) => x.endsWith('.json'))) {
   const d = JSON.parse(readFileSync(join(CONTENT, 'dialogue', f), 'utf8'));
@@ -104,7 +108,7 @@ for (const f of readdirSync(join(CONTENT, 'dialogue')).filter((x) => x.endsWith(
 for (const f of readdirSync(join(CONTENT, 'barks')).filter((x) => x.endsWith('.json'))) {
   const d = JSON.parse(readFileSync(join(CONTENT, 'barks', f), 'utf8')); const pool = f.replace(/\.json$/, '');
   // Templated lines ({street}, {description}...) are dispatch radio: they're stitched from fragments below, never rendered whole.
-  for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(`npc.${pool}`, l.emotion, l.text, `barks.${pool}:${l.context}`);
+  for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(`npc.${pool}`, l.emotion, l.text, `barks.${pool}:${l.context}`, l.voice === 'man' || l.voice === 'woman' ? l.voice : undefined);
   // Pools where two people trade lines (an argument between drivers) also get a second voice, `npc.<pool>.b`.
   if (TWO_VOICE.has(pool)) for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(`npc.${pool}.b`, l.emotion, l.text, `barks.${pool}:${l.context}`);
 }
@@ -197,6 +201,37 @@ export function langRuns(text: string): { lang: 'en' | 'es'; text: string }[] {
   return out.map((r) => ({ lang: r.lang, text: r.text })).filter((r) => r.text.trim());
 }
 
+// English words eSpeak stresses wrong, respelled for the English voice only (checked against its IPA, tools/audio/voices.ts
+// has no ear): Kastoria is stressed the Greek way, on the last syllable (narrative: kas-to-RYAH; eSpeak reads
+// "Kastoryá" as k-ae-s-t-aw-r-ih-'AA).
+const RESPELL: [RegExp, string][] = [[/\bKastoria\b/g, 'Kastoryá']];
+const respell = (t: string) => RESPELL.reduce((a, [re, to]) => a.replace(re, to), t);
+
+/**
+ * The film inside the film (dlg.side_screening, narrative e485ab91): the actors on the Velvet Moon's screen in
+ * 'Pier Seventeen' (1949) sound like 1949 optical film sound in a 450-seat house: band-limited to ~300-3,400 Hz
+ * (two biquads each side), a light hiss ~36 dB under the speech, and the house's early reflections plus a short tail.
+ */
+const FILM_1949 = new Set(['char.harold_cho', 'char.pier17_detective']);
+function film1949(x: Float32Array, sr: number, seed: string): Float32Array {
+  const bq = (type: 'hp' | 'lp', f: number) => { const w = 2 * Math.PI * f / sr, c = Math.cos(w), a = Math.sin(w) / (2 * 0.707); const b0 = type === 'lp' ? (1 - c) / 2 : (1 + c) / 2, b1 = type === 'lp' ? 1 - c : -(1 + c); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const a0 = 1 + a; return (v: number) => { const o = (b0 * v + b1 * x1 + b0 * x2 - (-2 * c) * y1 - (1 - a) * y2) / a0; x2 = x1; x1 = v; y2 = y1; y1 = o; return o; }; };
+  const tail = Math.round(sr * 0.9), n = x.length + tail, y = new Float32Array(n); const f = [bq('hp', 300), bq('hp', 300), bq('lp', 3400), bq('lp', 3400)];
+  for (let i = 0; i < n; i++) { let v = i < x.length ? x[i] : 0; for (const q of f) v = q(v); y[i] = v; }
+  let e = 0; for (const v of y) e += v * v; const rms = Math.sqrt(e / Math.max(1, x.length));
+  let h = 0; for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619) >>> 0; const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0) / 4294967296) * 2 - 1;
+  const hissLp = bq('lp', 6000), hissHp = bq('hp', 2000); const out = new Float32Array(n);
+  const taps: [number, number][] = [[0.031, 0.32], [0.047, 0.26], [0.069, 0.2], [0.093, 0.15], [0.121, 0.11]];
+  // Late field: four damped feedback combs (Schroeder), RT60 0.9 s, ~12 dB under the direct sound, after 140 ms.
+  const rt = 0.9, pre = Math.round(0.14 * sr), combs = [0.0297, 0.0371, 0.0411, 0.0437].map((d) => { const L = Math.round(d * sr); return { L, buf: new Float32Array(L), i: 0, g: 10 ** (-3 * d / rt), lp: 0 }; });
+  for (let i = 0; i < n; i++) {
+    let v = y[i]; for (const [d, g] of taps) { const k = i - Math.round(d * sr); if (k >= 0) v += g * y[k]; }
+    const inp = i >= pre ? y[i - pre] : 0; let late = 0;
+    for (const c of combs) { const o = c.buf[c.i]; c.lp = o * 0.6 + c.lp * 0.4; c.buf[c.i] = inp + c.lp * c.g; c.i = (c.i + 1) % c.L; late += o; }
+    out[i] = v + late * 0.06 + hissHp(hissLp(rnd())) * rms * 0.016;
+  }
+  return out;
+}
+
 // ------------------------------------------------------------------ render
 const EMO: Record<string, [number, number, string]> = { // rate %, pitch %, volume
   flat: [0, -4, 'medium'], wry: [-3, 2, 'medium'], warm: [-5, 3, 'medium'], dry: [0, -3, 'medium'], inner: [-10, -4, 'soft'], low: [-10, -10, 'soft'],
@@ -224,9 +259,9 @@ async function render(j: Job) {
   try { await renderOne(j); } catch (e) { failed++; if (!SOFT) throw e; console.warn(`[audio:voices] ${j.key} (${j.speaker}) failed: ${String(e).slice(0, 200)}`); }
 }
 async function renderOne(j: Job) {
-  const webm = join(CACHE, `${j.key}.webm`), m4a = join(CACHE, `${j.key}.m4a`); const c = castOfLine(j.speaker, j.text);
+  const webm = join(CACHE, `${j.key}.webm`), m4a = join(CACHE, `${j.key}.m4a`); const c = castOfLine(j.speaker, j.text, j.sex); const film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
   const runs = langRuns(j.text), mixed = runs.some((r) => r.lang === 'es');
-  const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}${mixed ? ' +es runs' : ''}`;
+  const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}${mixed ? ' +es runs' : ''}${film ? ' +film1949' : ''}${RESPELL.some(([re]) => re.test(j.text)) ? ' +respell1' : ''}`;
   if (old.files[j.key]?.voice === voiceStr && existsSync(webm) && existsSync(m4a)) { files[j.key] = old.files[j.key]; skipped++; return; }
   const [rate, pitch, vol] = EMO[j.emotion] ?? [0, 0, 'medium'];
   const tmp2 = join(tmpdir(), `t74v-${j.key}-n.wav`);
@@ -234,14 +269,15 @@ async function renderOne(j: Job) {
   const parts: Int16Array[] = [];
   for (const r of mixed ? runs : [{ lang: 'en' as const, text: j.text }]) {
     espeak.set_voice(`${r.lang === 'es' ? 'es' : 'en-us'}+${c.variant}`); espeak.set_rate(Math.round(c.speed * (1 + rate / 100))); espeak.set_pitch(Math.max(0, Math.min(99, Math.round(c.pitch * (1 + pitch / 100)))));
-    espeak.synthesize(r.text, (d: Int16Array) => { if (d) parts.push(d); return 0; });
+    espeak.synthesize(r.lang === 'en' ? respell(r.text) : r.text, (d: Int16Array) => { if (d) parts.push(d); return 0; });
   }
   const x = new Float32Array(parts.reduce((s2, p2) => s2 + p2.length, 0)); { let o = 0; for (const p2 of parts) { for (let i = 0; i < p2.length; i++) x[o + i] = p2[i] / 32768; o += p2.length; } }
   const sr = SR_TTS;
   // Trim leading/trailing silence, gentle high-pass, and normalise every line to the same loudness.
   let a = 0, b = x.length - 1; while (a < b && Math.abs(x[a]) < 0.004) a++; while (b > a && Math.abs(x[b]) < 0.004) b--;
-  const pad = Math.round(sr * 0.04); const y = x.slice(Math.max(0, a - pad), Math.min(x.length, b + pad));
+  const pad = Math.round(sr * 0.04); let y: Float32Array = x.slice(Math.max(0, a - pad), Math.min(x.length, b + pad));
   let hp = 0, prev = 0; const k = Math.exp(-2 * Math.PI * 90 / sr); for (let i = 0; i < y.length; i++) { const v = y[i]; hp = k * (hp + v - prev); prev = v; y[i] = hp; }
+  if (film) { const z = film1949(y, sr, j.key); y = z; }
   const m = measure(resampleTo48(y, sr), resampleTo48(y, sr), 48000); const g = isFinite(m.integrated) ? Math.pow(10, (TARGET_LUFS + (VOL_DB[vol] ?? 0) - m.integrated) / 20) : 1;
   let peak = 0; for (let i = 0; i < y.length; i++) { y[i] *= g; peak = Math.max(peak, Math.abs(y[i])); } if (peak > 0.9) for (let i = 0; i < y.length; i++) y[i] *= 0.9 / peak;
   writeWav(tmp2, y, sr);

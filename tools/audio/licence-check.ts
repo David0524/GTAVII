@@ -24,7 +24,11 @@ const uniq = [...new Map(srcs.map((s) => [s.url, s])).values()];
 for (const s of uniq) { if (!s.url || !s.author) fail(`${s.where}: source without URL or author`); if (!ALLOWED.test(s.licence ?? '')) fail(`${s.where}: licence "${s.licence}" not allowed`); if (!assets.includes(s.url.replace(/^https:\/\//, ''))) fail(`${s.where}: ${s.url} not in docs/licenses/ASSETS.md`); }
 console.log(`${listed.size} files from ${uniq.length} sources; licences: ${[...new Set(uniq.map((s) => s.licence))].join(', ')}`);
 if (process.argv.includes('--online')) for (const s of uniq) {
-  spawnSync('sleep', ['5']); const r = spawnSync('curl', ['-sS', '--max-time', '25', s.url], { encoding: 'utf8' });
-  const ok = /creativecommons\.org\/publicdomain\/zero\/1\.0/.test(r.stdout ?? ''); console.log(`  ${ok ? 'CC0' : '??'}  ${s.url}`); if (!ok) fail(`${s.url}: page does not show CC0 (or could not be fetched)`);
+  // Freesound rate-limits bursts (HTTP 429): retry a page up to 4 times with a growing pause; only a page that was
+  // fetched (200) and doesn't link the CC0 deed is a licence failure.
+  let page = '', code = '';
+  for (let k = 0; k < 4; k++) { spawnSync('sleep', [String(5 + k * 15)]); const r = spawnSync('curl', ['-sS', '--max-time', '25', '-w', '\n%{http_code}', s.url], { encoding: 'utf8' }); const out = r.stdout ?? ''; code = out.slice(out.lastIndexOf('\n') + 1).trim(); page = out.slice(0, out.lastIndexOf('\n')); if (code === '200') break; }
+  const ok = code === '200' && /creativecommons\.org\/publicdomain\/zero\/1\.0/.test(page); console.log(`  ${ok ? 'CC0' : code === '200' ? 'NOT CC0' : `HTTP ${code}`}  ${s.url}`);
+  if (!ok) fail(code === '200' ? `${s.url}: page does not link the CC0 deed` : `${s.url}: could not be fetched (HTTP ${code}) after 4 tries`);
 }
 console.log(fails ? `licence check FAILED (${fails})` : 'licence check passed'); if (fails) process.exit(1);

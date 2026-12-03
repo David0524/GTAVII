@@ -32,6 +32,7 @@ import { createCombatantBodies } from './engine/CombatantBodies';
 import { createGunplayFx } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
 import { Storefronts } from './world/Storefronts';
+import { HorseViews } from './vehicles/horse/HorseViews';
 import M1_JSON from '../content/missions/dusk_on_broadway.json';
 import { createGroundItems } from './engine/GroundItems';
 import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
@@ -157,6 +158,16 @@ async function main() {
   }) : null;
   // sim's leaning peds: residential street windows on the facade grid (World.windowsNear), if sim takes a source
   (sim as unknown as { setWindowSource?(f: (x: number, z: number, r: number) => unknown[]): void } | null)?.setWindowSource?.((x, z, r) => world.windowsNear(x, z, r));
+  // Horses (sim's loose horses, hansom cabs, mounted police; vehicles' Horse rig): drawn from sim.wildlife's horse
+  // views, each bound to audio's hooves (audio 0486db79 bindHorse) while it exists. Pigeons and rats aren't drawn yet.
+  const horseViews = sim ? new HorseViews(scene, { quality: quality.name as never, tackOf: (v) => (/police/.test(v.state) ? 'police' : 'halter') as never }) : null;
+  const horseAudio = new Map<number, () => void>();
+  const syncHorses = (hdt: number) => {
+    horseViews!.sync(sim!.wildlife as never, hdt, camera.position);
+    const A = audioGlue?.audio as unknown as { bindHorse?(h: unknown): () => void } | undefined;
+    for (const [id, e] of horseViews!.horses) if (!horseAudio.has(id) && A?.bindHorse) horseAudio.set(id, A.bindHorse(e.h));
+    for (const [id, off] of horseAudio) if (!horseViews!.horses.has(id)) { off(); horseAudio.delete(id); }
+  };
   // Everything that brings new materials (signals, traffic, bodies, crowd) waits for the title: their shader
   // compiles otherwise land on the title's critical path (load test 2026-11-27: title-ready 25 s, a 12 s
   // first-frame hitch). They load and compile while the player reads the menu; with no title, at once.
@@ -640,11 +651,7 @@ async function main() {
   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
     'char.teddy_arce': { colour: '#c79a3c', tagline: 'Night desk, Hotel Corwin' }, 'char.delphine_moore': { colour: '#b2302a', tagline: 'Eighth Avenue' }, 'char.nick_varelas': { colour: '#2e4a6b', tagline: 'Varelas & Co., furs' },
   };
-  // SHIM until characters ships a reset (reported 2026-12-03): Character's foot locks keep a planted foot's world x/z until
-  // it lifts, so an idle lead teleported by newGame / continue reached 120 m back to the old spawn and folded both legs
-  // up to the pelvis (feet 0.95 m off the pavement). Releasing the locks on every placement stands it on its feet.
-  const releaseFootLocks = () => { const fl = (body as unknown as { footLock?: Record<'l' | 'r', { w: number; was: boolean }> }).footLock; if (fl) for (const k of ['l', 'r'] as const) { fl[k].w = 0; fl[k].was = false; } };
-  const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); releaseFootLocks(); mode = 'onfoot'; };
+  const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = 'onfoot'; }; // feet: characters e1bae97d resets foot locks on a root jump
   let cineActors: ReturnType<typeof charactersActors> | null = null;
   let cineInterior = false; // a cutscene that names its interior streams interiors around its camera
   // cutscene set (UI 86ade5ac): ambient peds inside the scene's radius or the camera-to-subject corridor (1.5 m wide)
@@ -814,7 +821,9 @@ async function main() {
         worldClock.weather = (req?.weather?.[0] ?? 'clear') as typeof worldClock.weather;
         setTime(req?.timeWindow?.[0] ?? '20:15');
       }
-      const p0 = missions?.resolve('Broadway & 5th Ave & E 23rd St'), s0 = p0 ? { x: p0.x, z: p0.z + 4, heading: 0 } : spawn;
+      // the prow's sidewalk: world.json's spawn, which spawns.json's player_start matches (oversight: the old resolve of
+      // 'Broadway & 5th Ave & E 23rd St' put the lead 120 m up Broadway in the middle of the avenue)
+      const s0 = spawn;
       const y = heightAt(s0.x, s0.z) + SIDEWALK_H; player.teleport(s0.x, y, s0.z, s0.heading); placeAt();
     },
     continueGame: async () => {
@@ -839,10 +848,15 @@ async function main() {
     sideComplete: (missionId: string) => narrativeState.missions[missionId] === 'done',
     /** guns on the ground and by bodies (GroundItems draws them), for the prompt's anchor */
     pickups: () => groundItems?.pickups() ?? [],
-    /** UI 08213f80: a cutscene line's rendered length (audio's voice manifest `dur`), undefined before a render exists.
-     *  Audio has no public accessor yet (asked): this reads its voice library, and falls back to undefined. */
+    /** UI: the weapon wheel slows the world (0.25 open, 1 on close) through gameplay 7142b3db's named time scales;
+     *  a no-op until that gameplay merge lands */
+    setTimeScale: (scale: number) => {
+      const g = gp?.g as unknown as { setTimeScale?(s: number, k: string): void; clearTimeScale?(k: string): void } | undefined;
+      if (scale < 1) g?.setTimeScale?.(scale, 'weaponWheel'); else g?.clearTimeScale?.('weaponWheel');
+    },
+    /** UI 08213f80: a cutscene line's rendered length (audio 0486db79 voiceDuration), undefined before a render exists */
     voiceDuration: (speakerId: string, text: string, emotion?: string) =>
-      (audioGlue?.audio as unknown as { voiceLib?: { duration(s: string, e: string | undefined, t: string): number | undefined } | null } | undefined)?.voiceLib?.duration(speakerId, emotion, text),
+      (audioGlue?.audio as unknown as { voiceDuration?(s: string, t: string, e?: string): number | undefined } | undefined)?.voiceDuration?.(speakerId, text, emotion),
     /** UI 08213f80: speak a cutscene line now with its render (or the placeholder voice), no subtitle (the cutscene draws
      *  its own). Audio's say() is positional, so the line is placed at the listener: the camera, which centres it. */
     voiceLine: (speakerId: string, text: string, emotion?: string) => {
@@ -954,6 +968,10 @@ async function main() {
     if (autoq && !(bench && !bench.done) && frameCount > 0 && ui.state === 'play' && !ui.paused && !ui.hub.open && world.idle) autoq.update(rawDt * 1000, rawDt);
     if (crowd && crowdShadows !== crowdShadowsApplied) { crowdShadowsApplied = crowdShadows; crowd.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = crowdShadows; }); }
     const dt = Math.min(rawDt, 0.1);
+    // world time (gameplay 7142b3db: the weapon wheel's slow-mo, stackable via g.setTimeScale): physics, sim, bodies,
+    // cars, crowd and horses run on it; UI, input, the camera's look response and gameplay's own update (it scales
+    // itself) stay on real time
+    const wdt = dt * Math.max(0, Math.min(1, (gp?.g as unknown as { timeScale?(): number } | undefined)?.timeScale?.() ?? 1));
     frames.push(dt * 1000);
     facadeUniforms.time.value += dt;
     input.poll(dt);
@@ -1007,20 +1025,25 @@ async function main() {
       // paused: world frozen, camera holds
     } else if (mode === 'onfoot') {
       const inCar = !!driving?.driving;
-      physics.update(dt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
       const rp = player.renderPos(physics.alpha);
       if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
-      driving?.update(dt, light.night, director.gameplay as THREE.PerspectiveCamera);
-      body.update(dt);
+      driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera);
+      body.update(wdt);
       // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
       let aimingNow = false;
       if (gp && playing && !frozen && !elevFrozen && !inCar) {
         // melee: a tap throws a light hit on release; holding 0.35 s throws one heavy (the finisher's slam)
         let melee: boolean | 'heavy' = false;
-        if (input.isHeld('melee')) { meleeHeld += dt; if (meleeHeld >= 0.35 && !meleeHeavyDone) { melee = 'heavy'; meleeHeavyDone = true; } }
+        // unarmed, the fire button punches as in GTA V on PC (gameplay's first-hour bot: M1's stick-up is Teddy's first fight,
+        // and a left click did nothing): it drives the same tap / hold as V
+        const curW = (gp.g.pc as { weapon?: string } | undefined)?.weapon ?? null;
+        const unarmed = !curW || /fists/.test(curW);
+        const fistFire = unarmed && input.isHeld('fire') && !input.isHeld('aim');
+        if (input.isHeld('melee') || fistFire) { meleeHeld += dt; if (meleeHeld >= 0.35 && !meleeHeavyDone) { melee = 'heavy'; meleeHeavyDone = true; } }
         else { if (meleeHeld > 0 && !meleeHeavyDone) melee = true; meleeHeld = 0; meleeHeavyDone = false; }
         if (input.pressed('crouch')) player.crouched = !player.crouched;
-        aimingNow = gp.combat({ aim: input.isHeld('aim'), fire: input.isHeld('fire'), reload: input.pressed('reload'), melee, cover: input.pressed('cover'), lock: input.pressed('lock'), move: [input.move.x, input.move.y], dt });
+        aimingNow = gp.combat({ aim: input.isHeld('aim'), fire: input.isHeld('fire') && !fistFire, reload: input.pressed('reload'), melee, cover: input.pressed('cover'), lock: input.pressed('lock'), move: [input.move.x, input.move.y], dt });
         // cover-to-cover dash: run along the ground to the target at sprint pace; a wall in the way cancels it
         const D = gp.dash;
         if (D) {
@@ -1041,7 +1064,8 @@ async function main() {
           ch.setAim!(aimingNow, aimingNow ? orbit.pitch : 0);
           if (playing && !frozen && !elevFrozen) {
             if (input.pressed('reload')) void ch.reload?.();
-            if (input.pressed('melee') && !heldWeapon?.match(/revolver|pistol|auto|shotgun|smg|snub|sawn|coach/)) void ch.melee?.('light');
+            const fistClick = !heldWeapon && input.pressed('fire') && !input.isHeld('aim');
+            if ((input.pressed('melee') || fistClick) && !heldWeapon?.match(/revolver|pistol|auto|shotgun|smg|snub|sawn|coach/)) void ch.melee?.('light');
           }
         }
       }
@@ -1064,7 +1088,9 @@ async function main() {
         else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();
         // GTA V keys: F (car) and E (interact) are separate, so a car nearby no longer swallows E; on the pad Y serves both
         // and the car wins, as before
-        if (gp && !inCar && !elevPrompt && !(carPrompt && input.activeDevice !== 'kbm')) gp.g.useButton(input.isHeld('use'), dt);
+        // a tap faster than a frame (key down and up between two frames: gameplay's bot, a quick finger at low fps) is
+        // only in the latched `pressed`, never in isHeld: count it as one held frame so the tap reaches the context
+        if (gp && !inCar && !elevPrompt && !(carPrompt && input.activeDevice !== 'kbm')) gp.g.useButton(input.isHeld('use') || input.pressed('use'), dt);
       }
       if (gp && playing && !frozen) {
         gp.update(dt, { minutes: worldClock.minutes, raining: worldClock.weather === 'rain', sprinting: player.mode === 'sprint', device: input.isTouch ? 'touch' : input.activeDevice === 'kbm' ? 'mouse' : 'pad', inCar });
@@ -1091,9 +1117,10 @@ async function main() {
       const a = simActors[0]; a.x = player.pos.x; a.z = player.pos.z; a.vx = player.vel.x; a.vz = player.vel.z;
       const carActor = driving?.actor();
       sim.setExternalActors(carActor ? [carActor] : mode === 'onfoot' ? simActors : []);
-      sim.update(dt, f);
+      sim.update(wdt, f);
     }
     prof.mark('sim');
+    if (horseViews && sim && simReady) syncHorses(wdt);
     if (traffic && sim && simReady) {
       setGroundLightLevel(light.lightsOn);
       if (carLights) updateCarLights(carLights, driving?.cars.map((c) => c.v) ?? [], camera.position, traffic.lightCandidates(sim.vehicles, camera.position));
@@ -1166,7 +1193,7 @@ async function main() {
     if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: surfaceAt, camera: () => camera });
     groundItems?.update();
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowd.setAgents(cutSet || hid?.size ? sim.peds.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : sim.peds); } crowd.update?.(dt, camera); } // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowd.setAgents(cutSet || hid?.size ? sim.peds.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : sim.peds); } crowd.update?.(wdt, camera); } // the director's camera renders play and cutscenes
     prof.mark('combat bodies+fx+crowd');
     checkSize(); // cheap: two clientWidth reads; catches every size change the events miss
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the

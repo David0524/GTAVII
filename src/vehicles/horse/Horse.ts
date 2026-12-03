@@ -10,7 +10,7 @@
  *   h.setLod(0..3); h.dispose();
  */
 import * as THREE from 'three/webgpu';
-import { color, float, mix, positionGeometry, normalGeometry, texture, bumpMap, smoothstep, length, positionView, attribute, uv, modelViewMatrix, vec4, vec2, vec3, select, frontFacing } from 'three/tsl';
+import { uniform, color, float, mix, positionGeometry, normalGeometry, texture, bumpMap, smoothstep, length, positionView, attribute, uv, modelViewMatrix, vec4, vec2, vec3, select, frontFacing } from 'three/tsl';
 import { HairNodeMaterial } from './hairShading';
 import { bones, B, BUILDS, withers, type HorseBuild } from './rig';
 import { bodyGeometry, bodyCached, bodyGeometryAsync, type HorseLod } from './body';
@@ -75,7 +75,7 @@ export async function preloadHorseTextures(renderer: THREE.Renderer, quality: Qu
   try { const { loadTexture } = await load(); ktxDetail = await loadTexture(renderer, 'vehicles/ktx2/coat', { quality, kind: 'data' }); ktxDetail.wrapS = ktxDetail.wrapT = THREE.RepeatWrapping; return true; } catch { return false; }
 }
 
-function bodyMaterial(q: Quality) {
+function bodyMaterial(q: Quality, sweat: N) {
   const physical = q === 'high' || q === 'ultra';
   const m = physical ? new THREE.MeshPhysicalNodeMaterial({ vertexColors: true, roughness: 0.55, metalness: 0 }) : new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.6, metalness: 0 });
   if (q !== 'low') {
@@ -90,14 +90,25 @@ function bodyMaterial(q: Quality) {
     // the hair's lie at a larger scale (strokes of 10-15 cm: whorls, brushed and rubbed patches): the same strokes,
     // coarser and offset, so the coat reads as hair at 3-6 m, not only up close
     const h2 = (texture(tex, fuv.mul(0.27).add(vec2(0.37, 0.61))) as N).r;
-    const fx = attribute('coatFx', 'vec2') as N;
+    const fx = attribute('coatFx', 'vec3') as N;
     // grain in the normal at both scales (the fine one fades by ~8 m, the coarse one carries further)
-    m.normalNode = bumpMap(h.mul(0.0016).mul(near(1, 8)).add(h2.mul(0.006).mul(near(2.5, 16))) as N);
+    // ... and the single hairs close up (strokes ~1 cm along the lie), so the coat isn't smooth at arm's length
+    const h3 = (texture(tex, fuv.mul(3.3).add(vec2(0.13, 0.71))) as N).r;
+    // sweat: where it shows (per vertex) times how hot the horse is (per horse, rises in a bolt); lather once hot
+    const wet = fx.x.mul(sweat).clamp(0, 1);
+    const lather = fx.z.mul(smoothstep(float(0.55), float(0.9), sweat)).mul(smoothstep(float(0.35), float(0.6), h2.mul(0.6).add(h.mul(0.4)))).clamp(0, 1);
+    // wet hair lies flat (less grain); lather is a soft lumpy foam
+    m.normalNode = bumpMap(h.mul(0.0034).mul(near(1, 8)).add(h2.mul(0.006).mul(near(2.5, 16))).add(h3.mul(0.0028).mul(near(0.4, 3.5)))
+      .mul(float(1).sub(wet.mul(0.6))).add(lather.mul(h3).mul(0.004)) as N);
     // ... and in the colour: hair catches light along its lie, so the coarse strokes shade the coat +-8%
     // (the material multiplies colorNode by the vertex colours itself)
-    m.colorNode = vec3(h2.sub(0.5).mul(0.24).add(1).mul(h.sub(0.5).mul(0.08).add(1))) as N;
+    // wet hair is darker (up to ~35%); lather is off-white foam (the material multiplies colorNode by the vertex
+    // colour, so the foam's colour is divided by it)
+    const vc = (attribute('color', 'vec3') as N).max(vec3(0.01));
+    const grain = h2.sub(0.5).mul(0.24).add(1).mul(h.sub(0.5).mul(0.08).add(1)).mul(h3.sub(0.5).mul(0.1).add(1));
+    m.colorNode = mix(vec3(grain.mul(float(1).sub(wet.mul(0.35)))), vec3(0.78, 0.76, 0.7).div(vc), lather) as N;
     // a short coat is matte-ish: 0.6-0.72; damp sweat is glossier, dust matte
-    m.roughnessNode = mix(mix(float(0.72), float(0.6), h), float(0.34), fx.x).add(fx.y.mul(0.2)).clamp(0.3, 0.95) as N;
+    m.roughnessNode = mix(mix(mix(float(0.72), float(0.6), h), float(0.3), wet), float(0.8), lather).add(fx.y.mul(0.2)).clamp(0.25, 0.95) as N;
     if (physical) {
       const pm = m as THREE.MeshPhysicalNodeMaterial;
       // the coat's lustre is a soft sheen along the hair, not a plastic hotspot
@@ -127,6 +138,20 @@ function wrap(src: THREE.BufferGeometry, names: string[]) {
  * mane a shade lighter, white blaze, a sock on the near hind; plaited mane; red show halter with a brass
  * nameplate and a snapped, frayed lead rope hanging from it. No saddle or bridle.
  */
+/** Ground types a hoof can strike (the audio stream picks a sample set per surface). */
+export type HoofSurface = 'asphalt' | 'concrete' | 'cobbles' | 'dirt' | 'grass' | 'wood' | 'metal';
+/** A hoof touching down. Event name: 'footfall' (`horse.on('footfall', cb)`). */
+export interface HorseFootfallEvent {
+  leg: 'FL' | 'FR' | 'HL' | 'HR'; hind: boolean;
+  surface: HoofSurface;
+  /** ground speed, m/s, and the dominant gait */
+  speed: number; gait: 'walk' | 'trot' | 'canter' | 'gallop';
+  /** 0..1, how hard the hoof lands */
+  intensity: number;
+  /** world position of the toe */
+  position: [number, number, number];
+}
+
 export const DUCHESS: HorseOptions = {
   build: 'light', tack: 'show', mane: 'braided',
   coat: { id: 'chestnut', body: 0x7d3c1a, points: 0x6a3214, mane: 0x9c5a2c, muzzle: 0x4a3024, hoof: 0x4a3a2c, blackPoints: false, face: 'blaze', socks: [0, 0, 0.17, 0], seed: 1974 },
@@ -171,7 +196,8 @@ export class Horse {
     this.skeleton = new THREE.Skeleton(this.bones);
     this.object.updateMatrixWorld(true);
     this.skeleton.calculateInverses();
-    this.bodyMat = bodyMaterial(this.quality);
+    this.sweatU = uniform(this.sweat);
+    this.bodyMat = bodyMaterial(this.quality, this.sweatU);
     // hair: Marschner-lite (characters' model) on medium and up; strand direction and volume depth from the cards
     const hm = this.quality === 'low' ? new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.45 })
       : new HairNodeMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.4 });
@@ -205,7 +231,7 @@ export class Horse {
     const bodyGeo = wrap(body.geo, ['position', 'normal', 'skinIndex', 'skinWeight', 'tangent']);
     const bd = bones(this.build);
     bodyGeo.setAttribute('color', new THREE.BufferAttribute(coatColours(this.coat, body.geo.getAttribute('position').array as Float32Array, body.part, body.leg, bd[B.head].pos, BUILDS[this.build].k, body.ao), 3));
-    bodyGeo.setAttribute('coatFx', new THREE.BufferAttribute(coatFx(body.geo.getAttribute('position').array as Float32Array, body.part, BUILDS[this.build].k, this.tackKind === 'carriage' || this.tackKind === 'police' ? 0.7 : 0.35), 2));
+    bodyGeo.setAttribute('coatFx', new THREE.BufferAttribute(coatFx(body.geo.getAttribute('position').array as Float32Array, body.part, BUILDS[this.build].k, 1), 3));
     bodyGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.1, -0.3), 1.8);
     const add = (geo: THREE.BufferGeometry, mat: THREE.Material, shadow = true) => {
       const m = new THREE.SkinnedMesh(geo, mat);
@@ -236,7 +262,7 @@ export class Horse {
         tg.set([tx, ty, tz, 1], v * 4);
       }
       earGeo.setAttribute('tangent', new THREE.BufferAttribute(tg, 4));
-      earGeo.setAttribute('coatFx', new THREE.BufferAttribute(new Float32Array(n.count * 2), 2));
+      earGeo.setAttribute('coatFx', new THREE.BufferAttribute(new Float32Array(n.count * 3), 3));
     }
     add(earGeo, this.bodyMat);
     add(wrap(parts.eyes, ['position', 'normal', 'skinIndex', 'skinWeight', 'uv', 'color']), this.eyeMat, false);
@@ -277,6 +303,16 @@ export class Horse {
   private wantLod: HorseLod = 3;
   private pendingLod = -1;
   private async = false;
+  /** What the ground is made of at (world x, z), for footfall sounds; absent = 'asphalt'. */
+  surfaceAt: ((x: number, z: number) => HoofSurface) | null = null;
+  private footfallCbs = new Set<(e: HorseFootfallEvent) => void>();
+  /** Hoof touchdowns, for audio: `horse.on('footfall', (e) => ...)`. Returns an unsubscribe function. */
+  on(type: 'footfall', cb: (e: HorseFootfallEvent) => void) { void type; this.footfallCbs.add(cb); return () => this.footfallCbs.delete(cb); }
+  /** How hot the horse is, 0..1: the sweat on its coat (darker, glossier patches; lather above ~0.6). It rises with
+   *  hard work (a gallop or a bolt: to 1 in about 25 s) and dries off slowly at a walk or standing (minutes).
+   *  Set it directly to start a horse already worked. */
+  sweat = 0.3;
+  private sweatU: { value: number } | null = null;
   /** Ground height (world x, z) to stand on: when set, the root follows it and the hooves land on it (slopes,
    *  kerbs). Absent = the flat plane at the root's own height. */
   heightAt: ((x: number, z: number) => number) | null = null;
@@ -306,6 +342,24 @@ export class Horse {
     }
     this.gait.update(dt, { ...inp, ground, yawRate: inp.yawRate ?? this.yawRate });
     this.gait.apply(this.bones);
+    if (dt > 0) {
+      const v = this.gait.v, hard = inp.state === 'bolt' || v > 5 ? 1 : v > 2.5 ? 0.35 : 0;
+      this.sweat = hard > 0 ? Math.min(1, this.sweat + dt * hard / 25) : Math.max(0.2, this.sweat - dt / 240);
+    }
+    if (this.sweatU) this.sweatU.value = this.sweat;
+    if (this.footfallCbs.size && this.gait.footfalls.length) {
+      const v = this.gait.v, w = this.gait.weights;
+      const gait = (Object.keys(w) as (keyof typeof w)[]).reduce((a, b) => (w[a] >= w[b] ? a : b));
+      for (const leg of this.gait.footfalls) {
+        const p = this.object.localToWorld(this.gait.toe[leg].clone());
+        const e: HorseFootfallEvent = {
+          leg, hind: leg[0] === 'H', surface: this.surfaceAt?.(p.x, p.z) ?? 'asphalt', speed: v, gait,
+          // how hard it lands: a walk's footfall is soft, a gallop's a strike
+          intensity: Math.min(1, 0.25 + v / 10), position: [p.x, p.y, p.z],
+        };
+        for (const cb of this.footfallCbs) cb(e);
+      }
+    }
     this.object.updateMatrixWorld(true);
     this.tack?.update(this, dt);
   }

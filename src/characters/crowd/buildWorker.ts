@@ -12,15 +12,38 @@ import { fitHead, neckProfileData, headFaceExtents } from '../heads/rocketbox';
 import { kitFor } from '../wardrobe/kits';
 import { lin } from '../build/garments';
 import type { GarmentAsset } from '../build/garmentFit';
+import { AnimLibrary } from '../anim/AnimLibrary';
+import { registerAuthored } from '../anim/authored';
+import { computeTemplate } from './templateBuild';
 
 /** modelled garment kits (geometry only) posted once by the main thread ({type:'kits'}) */
 const kits = new Map<string, GarmentAsset>();
 
 let model: BodyModel | null = null;
+let lib: AnimLibrary | null = null;
 self.onmessage = async (e: MessageEvent) => {
   const m = e.data;
   if (m.type === 'kits') { for (const g of m.kits as GarmentAsset[]) kits.set(g.meta.id, g); return; }
   if (m.type === 'init') { model = await BodyModel.load(m.url); (self as unknown as Worker).postMessage({ type: 'ready' }); return; }
+  if (m.type === 'anims') {
+    try {
+      lib = await AnimLibrary.load(m.url); registerAuthored(lib);
+      // ambient clips (smoking, reading…) when shipped; templates bake without them otherwise (as on the main thread before)
+      try { const r = await fetch(m.ambient); if (r.ok) lib.addContainer(await r.arrayBuffer()); } catch { /* optional */ }
+      (self as unknown as Worker).postMessage({ type: 'animsReady' });
+    } catch (err) { console.warn('characters: worker anims', err); (self as unknown as Worker).postMessage({ type: 'animsFailed' }); }
+    return;
+  }
+  if (m.type === 'template') {
+    // wait for the body and the animation library (messages may arrive before they finish loading)
+    while (!model || !lib) await new Promise((r) => setTimeout(r, 20));
+    const t0 = performance.now();
+    const result = computeTemplate(model, lib, m.spec, (id) => kits.get(id));
+    const transfer: Transferable[] = [result.baked.data.buffer];
+    for (const l of result.lods) for (const g of [l.main, l.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
+    (self as unknown as Worker).postMessage({ type: 'template', spec: m.spec, result, ms: performance.now() - t0 }, transfer);
+    return;
+  }
   if (m.type === 'build' && model) {
     const appearance = generateAppearance(m.seed);
     const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: appearance.sex, age: appearance.age, archetype: m.archetype });

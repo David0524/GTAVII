@@ -224,10 +224,13 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   mb.slot = 5;
   buildAccessories({ ...ctx, face: ff, app, subHead: opts.headFace }, mb);
 
+  // white/grey hair over an ICT head: no root shell under strands (it read as white sheets, a flap at the nape: Odessa);
+  // the head's own scalp between thin white strands is right at her age
+  const hl = lin(app.hair.color), lightHair = app.hair.grey > 0.5 || 0.3 * hl[0] + 0.6 * hl[1] + 0.1 * hl[2] > 0.3;
   const wantHair = lod <= 3 && (cutY === undefined || opts.keepHair);
   const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered }) : null;
   // LOD 0 card styles also get the strand LOD (close-ups; Character switches by camera distance)
-  const hairNear = wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true }) : null;
+  const hairNear = wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, rootShell: opts.headBand !== undefined && !lightHair }) : null;
 
   // --- shoe sole lift ---
   const lift = shoes.lift;
