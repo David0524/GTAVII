@@ -1041,7 +1041,7 @@ export class Gameplay {
     if (!this.player) return null;
     const lead = this.player.lead;
     const carried = this.inv.weapons(lead).map((w) => this.reg.weapon(w));
-    const c = conceal(this.wardrobe.look(lead), carried, this.pc.weapon, this.inv.has(lead, 'item.bag'), this.pc.tempF);
+    const c = conceal(this.wardrobe.look(lead), carried, this.pc.weapon, this.inv.has(lead, 'item.bag'), this.pc.tempF, this.inv.has(lead, 'item.handbag'));
     // lux.suit_summer: tropical worsted; a jacket in August that doesn't show it
     if (c.heatLook && this.wearingLux('lux.suit_summer')) c.heatLook = false;
     return c;
