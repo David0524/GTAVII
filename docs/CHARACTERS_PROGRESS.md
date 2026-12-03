@@ -1932,3 +1932,13 @@ delphine:act3    mh_delphine_suit
 - **vs GTA V/VI/RDR2:**
   - eyes: they use dedicated eye shaders (wet cornea, refraction); ours is a texture island with a low roughness;
   - skin: RDR2/VI dark-skin faces hold form through tuned specular/sheen and SSS. This brings ours closer, but it isn't validated in their lighting rigs.
+
+### Outfit variety, the lying pose (2026-12-03) — shot 79
+- **Clone outfits:** a near-ring ped's build seed came only from the sim's `variant`, so two peds sharing a variant stood side by side in identical outfits (UI cutscene board 1).
+  - `CrowdRenderer.requestNear` now checks the outfit's look (top kind and colour, pattern, bottoms colour, outerwear) against every near or pending ped within 20 m, and steps to the next seed (up to 6 tries) on a match.
+  - Uniforms are exempt (they're meant to match).
+  - The instanced far crowd already varies per instance (tints) across 12–40 templates.
+- **"A ped floating horizontally in a broken pose":** reproduced on full characters with `acts=down`.
+  - The lying clip did sit on the ground, but its arms pointed straight up at the sky. "Arms out to the sides" (about z) becomes "arms forward" once the body is pitched onto its back, which in a wide shot reads as a body floating in a broken pose.
+  - The arms now rest on the ground beside the body.
+  - I couldn't reproduce an actual mid-air case: the crowd bake carries the pelvis drop, and full characters lie on flat ground. If UI's board shows a ped high above the floor, I need that ped's sim state to go further.

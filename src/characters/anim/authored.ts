@@ -577,8 +577,11 @@ export function authoredClips(): ClipDef[] {
   // --- bumps (sim MOVEMENT: stumble / down / getUp / angry, pedBumped) -----------------------------
   // lying = the whole body pitched back 90° about the pelvis (legs forward along the ground), pelvis
   // dropped to ~0.1 m; arms out to the sides, head lifted a little off the ground
+  const LIE_ARM: [number, number] = [20, 25];
   const LIE = { pelvis: [-90, 0, 0] as Euler, thigh_l: [-4, 0, -6] as Euler, thigh_r: [-4, 0, 6] as Euler, calf_l: [12, 0, 0] as Euler, calf_r: [6, 0, 0] as Euler, foot_l: [20, 0, 0] as Euler, foot_r: [20, 0, 0] as Euler,
-    upperarm_l: [0, 0, 55] as Euler, upperarm_r: [0, 0, -55] as Euler, lowerarm_l: [0, -15, 0] as Euler, lowerarm_r: [0, 15, 0] as Euler, neck_01: [18, 0, 0] as Euler };
+    // arms resting on the ground beside the body, a little out (they pointed at the sky: "arms out" about z is "arms
+    // forward" once the body is pitched onto its back; UI cutscene board, a ped "floating in a broken pose")
+    upperarm_l: [LIE_ARM[0], 0, LIE_ARM[1]] as Euler, upperarm_r: [LIE_ARM[0], 0, -LIE_ARM[1]] as Euler, lowerarm_l: [0, -15, 0] as Euler, lowerarm_r: [0, 15, 0] as Euler, neck_01: [18, 0, 0] as Euler };
   const LIE_P: [number, number, number] = [0, -0.84, -0.05];
   defs.push({ // knocked down (pedBumped response 'fall'): a stagger back, then down on the back
     name: 'fall_down', duration: 0.9, loop: false, base: R,
