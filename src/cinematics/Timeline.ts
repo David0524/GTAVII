@@ -47,7 +47,7 @@ export class Timeline {
     // until they finish, so the scene is timed to the voices, not to the script's estimate
     let T = 0;
     this.shots.forEach((s) => {
-      const st = T; this.shotStart.push(st);
+      let st = T; this.shotStart.push(st);
       let cursor = 0.3;
       for (const d of s.dialogue ?? []) {
         const ref = typeof d === 'string' ? d : d.ref;
@@ -58,6 +58,20 @@ export class Timeline {
         // a line that runs on (a rewrite made it longer, a carry-over from the last shot) pushes the next one back a beat
         // rather than overlapping it; it still ends where its shot allows
         const prev = this.lines[this.lines.length - 1];
+        const ov = typeof d === 'object' ? d.overlap : undefined;
+        if (ov !== undefined && prev) {
+          // over the previous line, a beat behind it; when it opens this shot the cut moves to land on it
+          let at = prev.t0 + ov;
+          if (prev.shot !== s.id && s.dialogue![0] === d && at - 0.15 > prev.t0 + 0.2 && at - 0.15 < st) {
+            const pi = this.shots.findIndex((q) => q.id === prev.shot), ps = this.shots[pi];
+            if (pi === this.shotStart.length - 2) { ps.durationSec = Math.round((at - 0.15 - this.shotStart[pi]) * 100) / 100; T = this.shotStart[pi] + ps.durationSec; this.shotStart[this.shotStart.length - 1] = T; st = T; }
+          }
+          at = Math.max(at, st);
+          this.lines.push({ t0: at, t1: at + dur, ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id, emotion: line?.emotion });
+          if (voiced && at - st + dur + 0.35 > s.durationSec) s.durationSec = Math.round((at - st + dur + 0.35) * 100) / 100;
+          cursor = at - st + dur + 0.25;
+          continue;
+        }
         const t0 = Math.max(typeof d === 'object' && d.t !== undefined ? d.t : cursor, prev ? prev.t1 + 0.12 - st : -Infinity);
         if (voiced && t0 + dur + 0.35 > s.durationSec) s.durationSec = Math.round((t0 + dur + 0.35) * 100) / 100;
         this.lines.push({ t0: st + t0, t1: st + Math.min(s.durationSec + 0.6, t0 + dur), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id, emotion: line?.emotion });
@@ -158,7 +172,8 @@ export class Timeline {
     return Math.round(Math.hypot(b.x - a.x, b.z - a.z) / Math.max(1e-3, b.abs - a.abs) * 100) / 100;
   }
 
-  lineAt(t: number) { return this.lines.find((l) => t >= l.t0 && t < l.t1) ?? null; }
+  /** The line on at t; when two overlap (a whisper over the film) the later one, which is the one being said now. */
+  lineAt(t: number) { let on: ScheduledLine | null = null; for (const l of this.lines) if (t >= l.t0 && t < l.t1 && (!on || l.t0 >= on.t0)) on = l; return on; }
   /** Events with t in (t0, t1]. */
   eventsBetween(t0: number, t1: number) { return this.events.filter((e) => e.t > t0 && e.t <= t1); }
 }

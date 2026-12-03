@@ -1640,6 +1640,11 @@
   },
   "s7": {
    "cross": true,
+   "dialogueTiming": {
+    "dlg.side_screening#l8": {
+     "overlap": 0.4
+    }
+   },
    "camera": {
     "keys": [
      {
