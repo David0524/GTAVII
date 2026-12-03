@@ -64,6 +64,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const hoodB = new GeoBuilder();
   if (o.hero) { b.sub = hoodB.sub = o.heroSub ?? 1; b.tubeSegs = hoodB.tubeSegs = 6 + 2 * ((o.heroSub ?? 1) - 1); }
   const lod = o.lod;
+  // separate panels that meet at a shallow angle (shoulder, end rolls, end faces) shade as one
+  b.crease = hoodB.crease = CREASE;
   const mid = sMid(m);
   const Z = (s: number) => s - mid;
   const L = m.L;
@@ -104,6 +106,19 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const y0 = m.sillY, yt = topY(s);
     const hn = clamp((y - y0) / Math.max(0.1, yt - y0), 0, 1);
     return m.noseRake * hn * (1 - smooth(0, 0.35, s)) - m.tailRake * hn * smooth(L - 0.35, L, s);
+  };
+  /**
+   * LOD0 rolled end edges: the last couple of centimetres of the body curl in toward the end face
+   * (a quarter circle of radius ROLL), so the nose and tail edges catch a highlight instead of
+   * meeting the end face at a razor edge.
+   */
+  const ROLL = lod === 0 ? 0.018 : 0;
+  const endRoll = (s: number) => {
+    if (!ROLL) return 0;
+    const d = Math.min(s, L - s);
+    if (d >= ROLL) return 0;
+    const t = (ROLL - d) / ROLL;
+    return ROLL * (1 - Math.sqrt(Math.max(0, 1 - t * t)));
   };
 
   // Heights where the side needs an edge (stripes, wood, two-tone, trim) for crisp boundaries.
@@ -151,12 +166,13 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       if (y < prev + 0.0015) y = prev + 0.0015;
       return (prev = y);
     });
-    const side: V3[] = ys.map((y) => [sideX(s, y), y, Z(s + rake(s, y))]);
+    const e = endRoll(s);
+    const side: V3[] = ys.map((y) => [sideX(s, y) - e, y, Z(s + rake(s, y))]);
     const crown = m.crown * (yt > yb + 0.02 ? 1 : 0);
     const topPts: [number, number][] = lod === 0
       ? [[0.968, yb], [0.95, yt], [0.74, yt + crown * 0.5], [0.4, yt + crown * 0.88], [0, yt + crown]]
       : [[0.975, yb], [0.955, yt], [0.5, yt + crown * 0.8], [0, yt + crown]];
-    const half = topPts.map(([f, y]) => [hw * f, y, Z(s + rake(s, y))] as V3);
+    const half = topPts.map(([f, y], k) => [f > 0 ? hw * f - e : 0, k === 0 ? y : y - e, Z(s + rake(s, y))] as V3);
     const top = [...half, ...half.slice(0, -1).reverse().map((p) => [-p[0], p[1], p[2]] as V3)];
     return { s, side, top, under: [[-side[0][0], side[0][1], side[0][2]], side[0]] };
   };
@@ -199,9 +215,23 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   if (m.hood) { st.add(m.hood[0]); st.add(m.hood[1]); }
   st.add(m.gh.sA0); st.add(m.gh.sC0);
   if (lod === 0) for (const s of [0.03, 0.08, 0.16, L - 0.03, L - 0.08, L - 0.16]) st.add(s);
+  // the rolled end edges, and the plan-view corners (the fender caps) sampled densely enough to read round
+  if (lod === 0) for (const s of [0.005, 0.01, ROLL]) { st.add(s); st.add(L - s); }
+  if (lod === 0) for (const f of [0.04, 0.1, 0.18, 0.28, 0.4, 0.55, 0.72, 0.88]) { st.add(m.cornerF * f); st.add(L - m.cornerR * f); }
   if (m.wood) { st.add(m.wood.s0); st.add(m.wood.s1); }
-  const stations = [...st].filter((s) => s >= 0 && s <= L).map((s) => Math.round(s * 1000) / 1000).sort((a, b) => a - b)
-    .filter((s, i, arr) => i === 0 || i === arr.length - 1 || s - arr[i - 1] > (lod === 0 ? 0.004 : 0.12));
+  // Seam stations (door and deck-lid cuts, ±6 mm) must survive: other stations too close to a seam
+  // are dropped instead (a dropped seam station left the cut ragged: slivers hanging in the gap)
+  const keep = new Set<number>([0, L].map((s) => Math.round(s * 1000) / 1000));
+  if (lod === 0) for (const sd of [...doorSeams, ...(PASSENGER.has(m.cls) ? [m.gh.sC0 + 0.12, L - 0.1] : [])]) for (const k of [sd - 0.006, sd, sd + 0.006]) keep.add(Math.round(k * 1000) / 1000);
+  const minGap = lod === 0 ? 0.004 : 0.12;
+  const cand = [...new Set([...st].filter((s) => s >= 0 && s <= L).map((s) => Math.round(s * 1000) / 1000))].sort((a, b) => a - b);
+  const stations: number[] = [];
+  for (const s of cand) {
+    if (keep.has(s)) { while (stations.length && !keep.has(stations[stations.length - 1]) && s - stations[stations.length - 1] <= minGap) stations.pop(); stations.push(s); continue; }
+    if (stations.length && s - stations[stations.length - 1] <= minGap) continue;
+    if (cand.some((k) => keep.has(k) && k > s && k - s <= minGap)) continue;
+    stations.push(s);
+  }
   const secs = stations.map(section);
 
   // Side rows must have equal vertex counts along a grid: resample each section's side to the
@@ -238,9 +268,14 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   b.grid(secs.map((c) => c.under), 'under', { facing: [0, -1, 0] });
   // Shoulder join (side top vertex to top first vertex are the same point: hard crease, nothing to fill).
   // End caps
+  // End faces: rows straight across from each right-side point to its mirror (no fan from the
+  // centre: its long slivers to the shoulder and the corners shaded as crumpled facets)
   for (const [c, f] of [[secs[0], -1], [secs[secs.length - 1], 1]] as const) {
-    const ring: V3[] = [...c.side, ...c.top.slice(1, -1), ...c.side.slice().reverse().map((p) => [-p[0], p[1], p[2]] as V3)];
-    b.cap(ring, f < 0 ? 'paint' : 'paint', [0, 0, f]);
+    const nHalf = (c.top.length + 1) / 2;
+    const right: V3[] = [...c.side, ...c.top.slice(1, nHalf)];
+    const across = lod === 0 ? 6 : 2;
+    const rows = right.map((p) => Array.from({ length: across + 1 }, (_, k) => [lerp(p[0], -p[0], k / across), p[1], p[2]] as V3));
+    b.grid(rows, 'paint', { facing: [0, 0, f] });
   }
   // Wheelhouse liners: an arched shell over the tyre (just inside the arch lip) and a back wall,
   // so you never see through the body, and nothing cuts across the tyre (the old liner boxes'
@@ -293,10 +328,24 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       for (let j = 1; j < nh; j++) b.box('trim', 0, g.y0 + (gh * j) / nh, gz - 0.022, gw * 2 - fr, 0.005, 0.05);
     } else b.box('grille', 0, gy, gz + 0.03, gw * 2, gh, 0.05);
     const fd = crate ? 0.065 : 0.04, fz = crate ? gz - 0.02 : gz;
-    b.box(frameSlot, 0, g.y1 - fr / 2, fz, gw * 2 + fr, fr, fd);
-    b.box(frameSlot, 0, g.y0 + fr / 2, fz, gw * 2 + fr, fr, fd);
-    b.box(frameSlot, gw, gy, fz, fr, gh, fd);
-    b.box(frameSlot, -gw, gy, fz, fr, gh, fd);
+    if (lod === 0) { // rolled surround: one rounded frame, its outer edges radiused
+      const ow = gw * 2 + fr, oh = gh, rr = 0.01;
+      const ring = (hx: number, hy: number, r: number, z: number): V3[] => {
+        const out: V3[] = [];
+        for (const [qx, qy, a0] of [[1, 1, 0], [-1, 1, 0.5], [-1, -1, 1], [1, -1, 1.5]] as const)
+          for (let k = 0; k <= 3; k++) { const t = (a0 + k / 6) * Math.PI; out.push([qx * (hx - r) + Math.cos(t) * r, gy + qy * (hy - r) + Math.sin(t) * r, z]); }
+        return out;
+      };
+      const zb = fz + fd / 2, zf = fz - fd / 2, ix = gw - fr / 2, iy = gh / 2 - fr;
+      // outer wall, rolled front lip, flat front, inner wall back into the crate
+      b.grid([ring(ow / 2, oh / 2, rr, zb), ring(ow / 2, oh / 2, rr, zf + rr), ring(ow / 2 - rr * 0.3, oh / 2 - rr * 0.3, rr * 0.75, zf + rr * 0.3), ring(ow / 2 - rr, oh / 2 - rr, rr * 0.2, zf),
+        ring(ix + 0.004, iy + 0.004, 0.006, zf), ring(ix, iy, 0.004, zf + 0.006), ring(ix, iy, 0.004, zb)], frameSlot, { closeJ: true, facing: [0, 0, -1], smooth: false });
+    } else {
+      b.box(frameSlot, 0, g.y1 - fr / 2, fz, gw * 2 + fr, fr, fd);
+      b.box(frameSlot, 0, g.y0 + fr / 2, fz, gw * 2 + fr, fr, fd);
+      b.box(frameSlot, gw, gy, fz, fr, gh, fd);
+      b.box(frameSlot, -gw, gy, fz, fr, gh, fd);
+    }
     const bars = lod === 0 ? g.bars : Math.min(2, g.bars);
     const barSlot: Slot = g.kind === 'bus' ? 'trim' : 'chrome';
     if (g.kind === 'vert' || g.kind === 'egg') for (let i = 1; i < bars; i++) b.box(barSlot, -gw + (2 * gw * i) / bars, gy, gz + 0.008, 0.012, gh - fr, 0.03);
@@ -322,7 +371,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const span = Math.abs(centers[0] - centers[centers.length - 1]);
     for (const sx of [-1, 1]) {
       const cx = sx * (centers[0] + centers[centers.length - 1]) / 2;
-      b.box(hsSlot, cx, h.y, hz + 0.02, span + h.size * 1.3, h.size * 1.3, 0.05);
+      if (lod === 0) b.rbox(hsSlot, cx, h.y, hz + 0.02, span + h.size * 1.3, h.size * 1.3, 0.05, 0.014);
+      else b.box(hsSlot, cx, h.y, hz + 0.02, span + h.size * 1.3, h.size * 1.3, 0.05);
       for (const c of centers) {
         const x = sx * c;
         head.push([x, h.y, hz - 0.03]);
@@ -354,12 +404,13 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
           b.add('headlamp', lens, new THREE.Matrix4().makeTranslation(x, h.y, hz - 0.005).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)).multiply(new THREE.Matrix4().makeScale(1, 0.35, 1)));
         } else {
           const w = h.size * 1.15, hh = h.size * 0.85;
-          b.box('chrome', x, h.y, hz - 0.01, w + 0.03, hh + 0.03, 0.03);
-          b.box('headlamp', x, h.y, hz - 0.03, w, hh, 0.02);
+          b.rbox('chrome', x, h.y, hz - 0.01, w + 0.03, hh + 0.03, 0.03, 0.01);
+          b.rbox('headlamp', x, h.y, hz - 0.03, w, hh, 0.02, 0.008);
         }
       }
       // parking / turn lamps (amber) below the headlamps, in the grille line
-      b.box('indicator', sx * (centers[0] + 0.02), m.bumper.y + m.bumper.h + 0.05, faceZ(0, m.bumper.y + 0.1) - 0.015, 0.16, 0.05, 0.02);
+      if (lod === 0) b.rbox('indicator', sx * (centers[0] + 0.02), m.bumper.y + m.bumper.h + 0.05, faceZ(0, m.bumper.y + 0.1) - 0.015, 0.16, 0.05, 0.02, 0.008);
+      else b.box('indicator', sx * (centers[0] + 0.02), m.bumper.y + m.bumper.h + 0.05, faceZ(0, m.bumper.y + 0.1) - 0.015, 0.16, 0.05, 0.02);
     }
   }
   const bodies = (m.cargo ?? []).filter((c) => c.kind === 'box' || c.kind === 'packer' || c.kind === 'flatbed' || c.kind === 'tank');
@@ -811,6 +862,8 @@ function heroDetails(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, half
 }
 
 // ======================================================================= cabin (visible through the glass)
+/** Crease angle for welding normals across body panels (see GeoBuilder.crease). */
+const CREASE = 42;
 const PASSENGER = new Set<ModelSpec['cls']>(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
 /** Trucks with a conventional cab (separate cab doors): box trucks, refuse, fire apparatus, ambulance, ice cream. */
 export const TRUCK_CAB = new Set<ModelSpec['cls']>(['boxtruck', 'garbage', 'fire', 'ladder', 'ambulance', 'icecream']);
@@ -1246,30 +1299,67 @@ function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'f
   const dir = end === 'front' ? -1 : 1; // outward along s
   const hw = over ? over.hw - 0.02 : halfW(sEdge === 0 ? 0.05 : L - 0.05) + 0.015;
   const d = bp.depth;
-  const pts: [number, number][] = [];
   const wrapS = bp.wrap;
-  // plan path from left to right for the front (outward = -z), right to left for the rear
-  const half: [number, number][] = lod === 0
-    ? [[-hw + 0.01, wrapS], [-hw + 0.03, wrapS * 0.35], [-hw + 0.1, -d * 0.6], [-hw + 0.25, -d * 0.95], [0, -d]]
-    : [[-hw + 0.01, wrapS], [-hw + 0.12, -d * 0.8], [0, -d]];
-  for (const p of half) pts.push(p);
-  for (const p of half.slice(0, -1).reverse()) pts.push([-p[0], p[1]]);
-  const path: V3[] = pts.map(([x, ds]) => [end === 'front' ? x : -x, bp.y, Z(end === 'front' ? sEdge + ds : sEdge - ds)]);
   const h = bp.h;
   const slot: Slot = bp.kind === 'chrome' || bp.kind === '5mph' ? 'chrome' : bp.kind === 'painted' ? 'trim' : 'rubber';
-  const prof: [number, number][] = bp.kind === '5mph'
-    ? [[0, 0], [0.04, 0.02], [0.06, h * 0.5], [0.04, h - 0.02], [0, h], [-0.08, h], [-0.08, 0]]
-    : bp.kind === 'chrome'
-      ? [[0, 0.01], [0.025, 0.03], [0.035, h * 0.55], [0.02, h - 0.01], [-0.01, h], [-0.05, h * 0.9], [-0.05, 0]]
-      : [[0, 0], [0.03, 0.02], [0.03, h - 0.02], [0, h], [-0.06, h], [-0.06, 0]];
-  b.sweep(slot, path, prof);
+  if (lod === 1) {
+    const pts: [number, number][] = [];
+    const half: [number, number][] = [[-hw + 0.01, wrapS], [-hw + 0.12, -d * 0.8], [0, -d]];
+    for (const p of half) pts.push(p);
+    for (const p of half.slice(0, -1).reverse()) pts.push([-p[0], p[1]]);
+    const path: V3[] = pts.map(([x, ds]) => [end === 'front' ? x : -x, bp.y, Z(end === 'front' ? sEdge + ds : sEdge - ds)]);
+    b.sweep(slot, path, [[0, 0], [0.03, 0.02], [0.03, h - 0.02], [0, h], [-0.06, h], [-0.06, 0]]);
+    return;
+  }
+  // LOD0: a rolled section swept along a smooth plan (straight along the side, an elliptical corner,
+  // the face across), its ends rounded off rather than cut flat
+  const ax = Math.min(0.28, hw * 0.3), sideS = wrapS * 0.35, by = sideS + d;
+  const half: { x: number; ds: number; sc: number }[] = [];
+  const tipR = 0.022;
+  for (const th of [80, 55, 28]) { const t = (th * Math.PI) / 180; half.push({ x: -hw + 0.01 + tipR * 0.3 * Math.sin(t), ds: wrapS + tipR * Math.sin(t), sc: Math.cos(t) }); }
+  half.push({ x: -hw + 0.01, ds: wrapS, sc: 1 });
+  half.push({ x: -hw + 0.02, ds: lerp(wrapS, sideS, 0.5), sc: 1 });
+  for (let k = 0; k <= 8; k++) { const t = (k / 8) * Math.PI / 2; half.push({ x: -hw + 0.03 + ax * (1 - Math.cos(t)), ds: sideS - by * Math.sin(t), sc: 1 }); }
+  const x0 = -hw + 0.03 + ax;
+  for (let k = 1; k <= 4; k++) { const x = lerp(x0, 0, k / 4); half.push({ x, ds: -d - 0.012 * (1 - (x / x0) ** 2), sc: 1 }); }
+  const all = [...half, ...half.slice(0, -1).reverse().map((p) => ({ ...p, x: -p.x }))];
+  const path: V3[] = all.map((p) => [end === 'front' ? p.x : -p.x, bp.y, Z(end === 'front' ? sEdge + p.ds : sEdge - p.ds)]);
+  // section [outward, up]: a full face bowed 1.4 cm, rolled lips top and bottom curling back
+  const prof: [number, number][] = [];
+  const back = bp.kind === '5mph' ? -0.08 : -0.05, lip = 0.014;
+  const bow = bp.kind === 'chrome' ? 0.014 : bp.kind === '5mph' ? 0.02 : 0.008;
+  prof.push([back, h * 0.08]);
+  for (let k = 0; k <= 3; k++) { const t = (k / 3) * Math.PI / 2; prof.push([0.018 - lip * Math.cos(t), lip - lip * Math.sin(t)]); }
+  for (let k = 1; k <= 5; k++) { const u = k / 6; prof.push([0.018 + lip * 0.3 + bow * Math.sin(Math.PI * u), lerp(lip, h - lip, u)]); }
+  for (let k = 0; k <= 3; k++) { const t = (k / 3) * Math.PI / 2; prof.push([0.018 - lip * Math.sin(t) + lip * 0.3 * Math.cos(t), h - lip + lip * Math.sin(t)]); }
+  prof.push([back, h * 0.94]);
+  const pc: [number, number] = [-0.01, h * 0.5];
+  const rows: V3[][] = path.map((pt, i) => {
+    const a = path[Math.max(0, i - 1)], c = path[Math.min(path.length - 1, i + 1)];
+    let tx = c[0] - a[0], tz = c[2] - a[2];
+    const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+    const nx = tz, nz = -tx;
+    const sc = all[i].sc;
+    return prof.map(([o, u]) => { const oo = pc[0] + (o - pc[0]) * sc, uu = pc[1] + (u - pc[1]) * Math.max(sc, 0.25); return [pt[0] + nx * oo, pt[1] + uu, pt[2] + nz * oo] as V3; });
+  });
+  b.grid(rows, slot, { closeJ: true, inside: [0, bp.y + h / 2, Z(sEdge) - dir * 0.5] });
+  for (const i of [0, rows.length - 1]) b.cap(rows[i], slot, [0, 0, 0].map((_, k) => rows[i][0][k] - rows[i === 0 ? 1 : rows.length - 2][0][k]) as V3);
+  const faceZ = Z(sEdge) + dir * (d + 0.012);
   if (bp.kind === '5mph') {
-    const mid = path.slice(1, -1);
-    b.sweep('rubber', mid, [[0.055, h * 0.38], [0.075, h * 0.42], [0.075, h * 0.58], [0.055, h * 0.62]]);
-    for (const sx of [-1, 1]) b.box('rubber', sx * hw * 0.42, bp.y + h * 0.5, Z(sEdge) + dir * (d + 0.04), 0.08, h * 1.08, 0.06);
+    const mid = path.slice(4, -4);
+    b.sweep('rubber', mid, [[0.03 + bow, h * 0.38], [0.048 + bow, h * 0.42], [0.048 + bow, h * 0.58], [0.03 + bow, h * 0.62]]);
+    // impact guards: rubber-faced uprights
+    for (const sx of [-1, 1]) b.rbox('rubber', sx * hw * 0.42, bp.y + h * 0.5, faceZ + dir * 0.035, 0.085, h * 1.08, 0.06, 0.018);
+  } else if (bp.kind === 'chrome' && PASSENGER.has(m.cls)) {
+    // bumper guards (overriders): chrome uprights with a black rubber face strip
+    for (const sx of [-1, 1]) {
+      const gx = sx * hw * 0.42;
+      b.rbox('chrome', gx, bp.y + h * 0.55, faceZ + dir * 0.02, 0.065, h * 1.3, 0.05, 0.02);
+      b.rbox('rubber', gx, bp.y + h * 0.55, faceZ + dir * 0.046, 0.03, h * 1.05, 0.012, 0.005);
+    }
   }
   // brackets (dark) back to the body
-  if (lod === 0) for (const sx of [-1, 1]) b.box('under', sx * hw * 0.5, bp.y + h * 0.4, Z(sEdge) + dir * d * 0.5, 0.08, h * 0.5, d);
+  for (const sx of [-1, 1]) b.box('under', sx * hw * 0.5, bp.y + h * 0.4, Z(sEdge) + dir * d * 0.5, 0.08, h * 0.5, d);
 }
 
 // ======================================================================= wheels
@@ -1415,7 +1505,8 @@ function magFace(b: GeoBuilder, rim: number, face: number, segs: number, mir: bo
 // ======================================================================= plates
 function plateMounts(m: ModelSpec, Z: (s: number) => number, lastCargo: { s1: number } | null): { pos: V3; normal: V3 }[] {
   const fb = m.bumper, rb = m.rearBumper ?? m.bumper;
-  const out = (k: string) => (k === '5mph' ? 0.085 : k === 'chrome' ? 0.045 : 0.04);
+  // clear of the LOD0 bumper's bowed face (centre bow + rolled lip), see bumper()
+  const out = (k: string) => (k === '5mph' ? 0.09 : k === 'chrome' ? 0.057 : 0.05);
   const front: { pos: V3; normal: V3 } = { pos: [0, fb.y + fb.h * 0.5, Z(0) - fb.depth - out(fb.kind)], normal: [0, 0, -1] };
   const rearS = lastCargo ? lastCargo.s1 : m.L;
   const rear: { pos: V3; normal: V3 } = lastCargo

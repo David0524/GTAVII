@@ -1697,3 +1697,18 @@ Board: `shots/vehicles/streetcars_reflections_wear.jpg` (`--only streetcars2`).
   - **GTA V** cars reflect a dynamic cube map plus screen-space reflections, so they show the actual street. Ours is a static panorama: it reads as a city and a sky but doesn't match the surroundings.
   - **GTA VI** (trailers) adds ray-traced or very high-resolution reflections and wet reflections. We have neither.
   - **Next lever:** a real-time probe from the city (engine) passed to `setVehicleEnvironment`.
+
+### Oversight round 2, step 1: LOD0 body smoothing (silhouette at 2 m)
+Board: `shots/vehicles/body_smoothing_before_after.jpg` (before left, after right).
+- **Crease-aware normals:** `GeoBuilder.crease` welds normals across separate grids where same-slot vertices meet at less than 42°. The shoulder, the end rolls and the end faces shade as one panel; real corners stay crisp.
+- **Rolled ends:** the last 18 mm of the body curls into the nose and tail faces as a quarter circle, so the hood front, deck rear and fender ends catch a highlight line.
+- **Fender caps:**
+  - The plan-view corners are sampled at eight stations, so they read round instead of in four facets.
+  - The end faces are rows straight across instead of a fan from the centre, whose slivers to the shoulder shaded as crumpled facets.
+- **Bumpers (LOD0):** a rolled section (full face bowed 14–20 mm, rolled lips top and bottom) swept along a smooth plan. The plan runs straight along the side, round an elliptical corner, then bows slightly across the face. The ends are rounded off, not cut flat.
+  - Chrome bumpers on cars get guards: chrome uprights with a black rubber face strip.
+  - 5 mph bumpers get rounded rubber impact guards.
+  - Plates moved clear of the new face.
+- **Front details:** `GeoBuilder.rbox`, a box with rolled edges, is used for the grille surround (now one rolled frame), lamp housings, rectangular lamp bezels and parking lamps.
+- **Station filter fix:** door and deck-lid seam stations are now protected. A dense corner station used to knock one out, leaving slivers hanging in the deck-lid gap.
+- **Cost:** about 16 more stations per LOD0 body. LOD1 is unchanged.
