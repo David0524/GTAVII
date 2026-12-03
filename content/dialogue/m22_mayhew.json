@@ -13,7 +13,7 @@
       "id": "l2w",
       "speaker": "char.teddy_arce",
       "emotion": "flat",
-      "text": "You drove me to a meet in seventy-one, Carl. I'm just returning the favour.",
+      "text": "You drove me to a meet in seventy-one, Carl. I'm just returning the favor.",
       "if": "flag.branch_a_wire"
     },
     {

@@ -13,7 +13,7 @@
       "id": "l2",
       "speaker": "char.teddy_arce",
       "emotion": "inner",
-      "text": "Call box on the corner. Somebody gives a description. A report gets written. Mine.",
+      "text": "Call box means a description. Description means a report. With my name in it.",
       "if": "flag.m01_witness_called"
     },
     {
@@ -27,7 +27,7 @@
       "id": "l2s",
       "speaker": "char.teddy_arce",
       "emotion": "inner",
-      "text": "No call box, no description, no report. Tonight. A witness is a clock.",
+      "text": "No call box, no description, no report. For the record, there is no record.",
       "if": "flag.m01_witness_stopped"
     },
     {

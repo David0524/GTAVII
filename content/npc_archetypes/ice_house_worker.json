@@ -15,8 +15,9 @@
     {
       "from": "06:00",
       "to": "22:00",
-      "area": "Ice house, W 37th St & 9th Ave",
-      "activity": "work"
+      "area": "9th Ave & W 37th St",
+      "activity": "work",
+      "where": "Ice house, W 37th St & 9th Ave"
     }
   ],
   "density": {

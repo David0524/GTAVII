@@ -1,5 +1,5 @@
 {
-  "note": "Display names for landmarks. Places keep their real names (user, 2 Dec 2026: 'keep iconic places... I'm just more worried about brands'). Company-named buildings and logos use GTA-style parodies from content/brands.json (Pan Amity, Chrysalis, Mercy's, Metropolitan Lifeline, New York Lifelong, Amalgamated). `real` is for dev matching.",
+  "note": "Display names for landmarks. Places keep their real names (user, 2 Dec 2026: 'keep iconic places... I'm just more worried about brands'). Company-named buildings and logos use GTA-style parodies from content/brands.json (Pan Amity, Chrysalis, Mercy's, Megapolitan Life, New Yawk Life, Amalgamated). `real` is for dev matching.",
   "landmarks": [
     {
       "id": "lm.macys",
@@ -50,12 +50,12 @@
         "MetLife Tower",
         "Metropolitan Life Tower"
       ],
-      "name": "Metropolitan Lifeline Tower",
-      "short": "Lifeline Tower",
+      "name": "Megapolitan Life Tower",
+      "short": "Megapolitan Tower",
       "signage": [
         {
           "slot": "entrance",
-          "text": "METROPOLITAN LIFELINE",
+          "text": "MEGAPOLITAN LIFE",
           "note": "Carved-look letters over the Madison Ave entrance. The clock faces stay plain."
         }
       ],
@@ -67,12 +67,12 @@
       "aliases": [
         "New York Life"
       ],
-      "name": "New York Lifelong Building",
-      "short": "NY Lifelong Bldg",
+      "name": "New Yawk Life Building",
+      "short": "New Yawk Life Bldg",
       "signage": [
         {
           "slot": "entrance",
-          "text": "NEW YORK LIFELONG",
+          "text": "NEW YAWK LIFE",
           "note": "Bronze letters over the Madison Ave entrance."
         }
       ],

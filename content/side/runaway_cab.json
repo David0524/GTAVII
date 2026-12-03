@@ -23,13 +23,13 @@
           "Stop that cab! There's nobody in it!"
         ]
       ],
-      "note": "An empty fleet cab rolls out of the garage and down W 32nd St at a jog, toward 10th Ave traffic."
+      "note": "An empty fleet cab rolls out of the garage and down W 33rd St at a jog, toward 10th Ave traffic."
     },
     {
       "id": "o2",
       "type": "deliver",
       "text": "Drive it back into the garage",
-      "to": "W 32nd St & 10th Ave",
+      "to": "W 33rd St & 10th Ave",
       "radius": 8
     },
     {
@@ -48,7 +48,7 @@
     "money": 10,
     "payNote": "Small stranger (density pass): $10"
   },
-  "where": "A fleet cab garage, W 32nd St near 10th Ave",
+  "where": "A fleet cab garage, W 33rd St near 10th Ave",
   "systems": [
     "vehicles",
     "traffic"
@@ -71,6 +71,6 @@
   "discoveryNotify": "silent",
   "start": {
     "type": "auto",
-    "at": "W 32nd St & 10th Ave"
+    "at": "W 33rd St & 10th Ave"
   }
 }

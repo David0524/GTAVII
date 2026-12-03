@@ -159,6 +159,166 @@
       "text": "Radios, radios! Fell off a truck! The truck's fine!"
     },
     {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "Psst. Watches. Real gold. Real-ish. Feel the weight. Lighter than you'd think."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "You look lucky. Pick a card. Any card. Not that one."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Kung fu triple bill inside. Roof leaks during the good parts."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Don't buy the watch. Don't play the cards. Do get the slice."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Welcome to Forty-Second. Hold your wallet like it owes you money."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "Picture with a real live sailor, one dollar. He's not real."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Twenty-four hours on the Deuce. Nobody sleeps. Everybody naps standing up."
+    },
+    {
+      "context": "greet",
+      "emotion": "dry",
+      "text": "Ever see a movie start at four in the morning? It changes you."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Evening! Arcade's got a new pinball. Tilts if you breathe on it."
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Go, go! Whoever it is, they're slower than you!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running on the Deuce? Smart. Never stand still on the Deuce."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "There goes my audience! Come back! The cards miss you!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Fastest thing on Forty-Second since the A train."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Slow down, you're making the pickpockets look lazy."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Run, you'll miss the second feature. It's worse than the first."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "If that's the cops, I'm a priest. If that's a priest, run faster."
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Make way! Make way! I don't know why, but make way!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Somebody's in a hurry. Somebody's always in a hurry here."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "Whoa, mind the pinball line! Those people have been here since Tuesday!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "My slice! Thirty-five cents on the sidewalk!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Watch it! I'm counting my winnings. Both of them."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "You bumped the deck! Now I don't know where the queen is either!"
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "That's my good leg you stepped on. The other one's worse."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "New platforms! I'm four inches taller and you knocked me lost!"
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Bump me again and you owe me a movie ticket."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Two a.m. on the Deuce. This is rush hour for people who don't have hours."
+    },
+    {
+      "context": "night",
+      "emotion": "dry",
+      "text": "Late show lets out at three. Everybody blinks like owls."
+    },
+    {
+      "context": "night",
+      "emotion": "sly",
+      "text": "Night shift's the real Forty-Second. Daytime's just the rehearsal."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Marquee lights put out more heat than the sun. And they're on longer."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot dog cart's cooler than I am. The hot dogs are sweating less."
+    },
+    {
+      "context": "heat",
+      "emotion": "dry",
+      "text": "Air-conditioned! says the sign. The sign lies. Signs here lie."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain on the Deuce. Washes nothing. Just moves it around."
+    },
+    {
       "context": "greet_known",
       "emotion": "slick",
       "text": "Hey, my man's back. You buying or browsing?"

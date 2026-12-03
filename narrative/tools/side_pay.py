@@ -71,6 +71,8 @@ P = {
 }
 import build_strangers as _bs  # small strangers (density pass)
 P.update(_bs.PAY)
+import build_events as _be  # repeatable random events
+P.update(_be.PAY)
 n = 0
 for f in sorted(SIDE.glob("*.json")):
     if f.name == "side_content.json": continue

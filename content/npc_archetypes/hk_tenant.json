@@ -1,0 +1,60 @@
+{
+  "id": "npc.hk_tenant",
+  "behaviour": "loiterer",
+  "palette": [
+    "#556B2F",
+    "#F5F5DC",
+    "#4682B4"
+  ],
+  "wardrobe": "Hell's Kitchen tenement adults on stoops and fire escapes: retired longshoremen in caps, Irish widows in housecoats, grown Puerto Rican sons with a radio, a Greek super with a ring of keys.",
+  "props": [
+    "folding chair",
+    "beer in a paper bag",
+    "transistor radio"
+  ],
+  "schedule": [
+    {
+      "from": "08:00",
+      "to": "23:30",
+      "area": "9th Ave & W 35th St",
+      "activity": "socialize",
+      "where": "Hell's Kitchen stoops, W 35th–44th west of 8th Ave"
+    },
+    {
+      "from": "08:00",
+      "to": "23:30",
+      "area": "9th Ave & W 37th St",
+      "activity": "socialize",
+      "where": "Hell's Kitchen stoops, W 35th–44th west of 8th Ave"
+    },
+    {
+      "from": "08:00",
+      "to": "23:30",
+      "area": "9th Ave & W 39th St",
+      "activity": "socialize",
+      "where": "Hell's Kitchen stoops, W 35th–44th west of 8th Ave"
+    },
+    {
+      "from": "08:00",
+      "to": "23:30",
+      "area": "9th Ave & W 41st St",
+      "activity": "socialize",
+      "where": "Hell's Kitchen stoops, W 35th–44th west of 8th Ave"
+    },
+    {
+      "from": "08:00",
+      "to": "23:30",
+      "area": "9th Ave & W 43rd St",
+      "activity": "socialize",
+      "where": "Hell's Kitchen stoops, W 35th–44th west of 8th Ave"
+    }
+  ],
+  "density": {
+    "day": 0.6,
+    "night": 0.35
+  },
+  "barks": "barks.hells_kitchen",
+  "scripted": false,
+  "note": "",
+  "pronouns": "mixed"
+}

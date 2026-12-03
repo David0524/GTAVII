@@ -19,7 +19,7 @@
     },
     {
       "id": "postcard.hollis_02",
-      "at": "E 43rd St, 5th–Madison Ave",
+      "at": "E 44th St, 5th–Madison Ave",
       "hiding": "In a hotel lobby's writing desk, under the blotter",
       "port": "Marseille",
       "year": 1921,
@@ -41,7 +41,7 @@
     },
     {
       "id": "postcard.hollis_04",
-      "at": "W 37th St, 9th–10th Ave",
+      "at": "W 36th St, 9th–10th Ave",
       "hiding": "Under a pawnshop's glass counter, with the old watches",
       "port": "Yokohama",
       "year": 1926,
@@ -52,7 +52,7 @@
     },
     {
       "id": "postcard.hollis_05",
-      "at": "W 33rd St, 9th–10th Ave",
+      "at": "W 34th St, 9th–10th Ave",
       "hiding": "In a box of old charts at a ship-chandler's junk shop",
       "port": "Cape Town",
       "year": 1928,
@@ -74,7 +74,7 @@
     },
     {
       "id": "postcard.hollis_07",
-      "at": "W 27th St, 7th–8th Ave",
+      "at": "W 27th St, 6th–7th Ave",
       "hiding": "In a furrier's window, tucked behind a mink stole",
       "port": "Bombay",
       "year": 1932,
@@ -85,7 +85,7 @@
     },
     {
       "id": "postcard.hollis_08",
-      "at": "W 25th St, 9th–10th Ave",
+      "at": "W 25th St, 8th–9th Ave",
       "hiding": "On the corkboard of a seamen's reading room",
       "port": "Shanghai",
       "year": 1934,
@@ -96,7 +96,7 @@
     },
     {
       "id": "postcard.hollis_09",
-      "at": "W 24th St, 7th–8th Ave",
+      "at": "W 25th St, 6th–7th Ave",
       "hiding": "A bookmark in a hotel lobby's lending shelf",
       "port": "Naples",
       "year": 1936,
@@ -207,7 +207,7 @@
     {
       "id": "postcard.hollis_19",
       "at": "W 31st St & 8th Ave",
-      "hiding": "On the corkboard by the main post office's stamp windows",
+      "hiding": "Behind a loose brass plate at the foot of the post office steps",
       "port": "Havana",
       "year": 1958,
       "line": "Music on every corner and a storm in the air. Glad we sailed when we did.",
@@ -217,7 +217,7 @@
     },
     {
       "id": "postcard.hollis_20",
-      "at": "E 39th St, Madison–Park Ave",
+      "at": "E 33rd St, Madison–Park Ave",
       "hiding": "In a Murray Hill antique shop's sea chest",
       "port": "Baltimore",
       "year": 1964,

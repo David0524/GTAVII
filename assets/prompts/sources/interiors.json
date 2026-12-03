@@ -1,477 +1,1005 @@
 [
- {
-  "id": "int.corwin_notice_no_visitors",
-  "file": "int_corwin_notice_no_visitors.png",
-  "owner": "interiors",
-  "use": "Corwin lobby desk partition notice (0.30 × 0.22 m); ingest to art/interiors/corwin_notice_no_visitors.png",
-  "aspect": "1.36:1",
-  "size": "1360×1000",
-  "sizeFinal": true,
-  "prompt": "Create a hand-lettered hotel-desk notice: black marker capitals on a yellowed card, slightly crooked, two strips of old cellophane tape, a brown nicotine stain at one corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"NO VISITORS AFTER 11 P.M. — MGMT.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.36:1.",
-  "text": "NO VISITORS AFTER 11 P.M. — MGMT.",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "the card fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 1
- },
- {
-  "id": "int.corwin_notice_rent",
-  "file": "int_corwin_notice_rent.png",
-  "owner": "interiors",
-  "use": "Corwin lobby notice (0.22 × 0.28 m); ingest to art/interiors/corwin_notice_rent.png",
-  "aspect": "0.79:1",
-  "size": "790×1000",
-  "sizeFinal": true,
-  "prompt": "Create a typed notice on thin onionskin paper, the typewriter ribbon fading unevenly, a single thumbtack hole near the top. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"RENT DUE MONDAYS IN ADVANCE. NO COOKING IN ROOMS.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.79:1.",
-  "text": "RENT DUE MONDAYS IN ADVANCE. NO COOKING IN ROOMS.",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "typewriter typeface, not a computer font",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 1
- },
- {
-  "id": "int.corwin_notice_elevator",
-  "file": "int_corwin_notice_elevator.png",
-  "owner": "interiors",
-  "use": "Corwin lobby elevator sign (0.25 × 0.32 m); ingest to art/interiors/corwin_notice_elevator.png",
-  "aspect": "0.78:1",
-  "size": "780×1000",
-  "sizeFinal": true,
-  "prompt": "Create a cardboard sign lettered in red and black marker, corners curled, a little water-stained. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"ELEVATOR OUT OF ORDER — USE STAIRS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.78:1.",
-  "text": "ELEVATOR OUT OF ORDER — USE STAIRS",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "red and black marker only",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 1
- },
- {
-  "id": "int.corwin_lobby_picture",
-  "file": "int_corwin_lobby_picture.png",
-  "owner": "interiors",
-  "use": "Corwin lobby wall print (0.68 × 0.58 m; the game draws the frame); ingest to art/interiors/corwin_lobby_picture.png",
-  "aspect": "1.17:1",
-  "size": "1170×1000",
-  "sizeFinal": true,
-  "prompt": "Create a faded 1930s hotel-lobby landscape print: a river valley in muted greens and dusty blues, sun-bleached toward one side, faint foxing. The print only, with no frame, no mat and no wall. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1.17:1.",
-  "text": null,
-  "textPolicy": "none",
-  "accept": [
-   "no legible text anywhere",
-   "no frame or wall visible",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 1
- },
- {
-  "id": "int.teddy_academy_photo",
-  "file": "int_teddy_academy_photo.png",
-  "owner": "interiors",
-  "use": "Teddy's room, Corwin 9F: academy class photo (0.25 × 0.20 m; face down in act 1); ingest to art/interiors/teddy_academy_photo.png",
-  "aspect": "1.25:1",
-  "size": "1250×1000",
-  "sizeFinal": true,
-  "prompt": "Create a 1950s black-and-white police academy class photograph: three rows of young recruits in generic dark dress uniforms and caps, a plain stone building behind, the print creased across one corner and slightly yellowed. Invented people, no real department insignia or badges legible. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. People are allowed in this image. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1.25:1.",
-  "text": null,
-  "textPolicy": "none",
-  "accept": [
-   "no legible text anywhere",
-   "no real insignia; badges and patches are blurred or generic",
-   "faces generic, resembling no real person",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 2
- },
- {
-  "id": "int.teddy_calendar",
-  "file": "int_teddy_calendar.png",
-  "owner": "interiors",
-  "use": "Teddy's room, Corwin 9F: wall calendar (0.30 × 0.45 m); ingest to art/interiors/teddy_calendar.png",
-  "aspect": "0.67:1",
-  "size": "670×1000",
-  "sizeFinal": true,
-  "prompt": "Create a 1974 giveaway wall calendar from a neighbourhood hardware store: the top two-thirds a modest painting of a working harbour with tugboats at dusk (no people, no pin-up), below it the store name in red block capitals and the month, and below that a plain EMPTY date grid (ruled boxes with no numbers; the game sets the dates). Slightly warped paper, a nail hole at the top. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"KRAUSE HARDWARE · JULY 1974\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.67:1.",
-  "text": "KRAUSE HARDWARE · JULY 1974",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "date grid boxes empty (no numbers)",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 2
- },
- {
-  "id": "int.pennington_triage_notice",
-  "file": "int_pennington_triage_notice.png",
-  "owner": "interiors",
-  "use": "Pennington General ER: notice over the triage window (1.0 × 0.3 m); ingest to art/interiors/pennington_triage_notice.png",
-  "aspect": "3.33:1",
-  "size": "3333×1000",
-  "sizeFinal": true,
-  "prompt": "Create a hospital notice board: white enamel sign with black block letters and a thin red border, a little scuffed, mounted over a triage window. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit, no perspective. No people, no logos, no real hospital name, no modern materials. EXACT TEXT: \"ALL PATIENTS MUST REGISTER AT THE WINDOW\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3.33:1.",
-  "text": "ALL PATIENTS MUST REGISTER AT THE WINDOW",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect",
-   "no real hospital name or logo",
-   "1974 materials"
-  ],
-  "priority": 1
- },
- {
-  "id": "int.lisle_door_goldleaf",
-  "file": "int_lisle_door_goldleaf.png",
-  "owner": "interiors",
-  "use": "Lisle & Associates reception double door: lettering band across the frosted glass at eye height (1.2 × 0.3 m); ingest to art/interiors/lisle_door_goldleaf.png",
-  "aspect": "4:1",
-  "size": "1600×400",
-  "sizeFinal": true,
-  "prompt": "Create hand-painted gold-leaf sign-writer lettering on a fully transparent background (PNG with alpha), to be laid over frosted glass: classic serif capitals with a thin black outline and a slight burnished sheen, gently worn. Two lines, centred: the first large, the second smaller beneath. Manhattan, 1974. Flat and frontal, evenly lit, no perspective, the lettering filling the frame width. No glass, frame, door or background of any kind; only the letters. No logos, no real brands. EXACT TEXT: line 1 \"LISLE & ASSOCIATES\", line 2 \"ATTORNEYS AT LAW\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.",
-  "text": "LISLE & ASSOCIATES / ATTORNEYS AT LAW",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "transparent background (alpha); if the generator can't do alpha, a flat pure-black background for keying",
-   "two lines, the second smaller",
-   "no real brand or logo"
-  ],
-  "priority": 2
- },
- {
-  "id": "int.lisle_nameplate",
-  "file": "int_lisle_nameplate.png",
-  "owner": "interiors",
-  "use": "Lisle's private office door nameplate; ingest to art/interiors/lisle_nameplate.png",
-  "aspect": "4:1",
-  "size": "1600×400",
-  "sizeFinal": true,
-  "prompt": "Create an engraved brass door nameplate, brushed and lightly tarnished at the corners, black-filled engraved capitals, four small brass screws. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"HOWARD LISLE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.",
-  "text": "HOWARD LISLE",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "the plate fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 2
- },
- {
-  "id": "int.lisle_lobby_directory",
-  "file": "int_lisle_lobby_directory.png",
-  "owner": "interiors",
-  "use": "385 Fifth Ave lobby directory board (the 'Fifth & 36th' building); ingest to art/interiors/lisle_lobby_directory.png",
-  "aspect": "3:4",
-  "size": "1200×1600",
-  "sizeFinal": true,
-  "prompt": "Create a black felt-backed lobby directory board behind glass in a bronze Art Deco frame, white push-in plastic letters in rows of tenant names with dotted leaders to suite numbers; a few letters crooked, one missing. Only one row is legible; the other rows are deliberately blurred and unreadable. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"LISLE & ASSOCIATES ........ 1100\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
-  "text": "LISLE & ASSOCIATES ........ 1100",
-  "textPolicy": "exact",
-  "accept": [
-   "only the Lisle row is legible",
-   "no real company names readable",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 2
- },
- {
-  "id": "int.lisle_photo_ribboncut",
-  "file": "int_lisle_photo_ribboncut.png",
-  "owner": "interiors",
-  "use": "Framed photograph on Lisle's office wall; ingest to art/interiors/lisle_photo_ribboncut.png",
-  "aspect": "4:3",
-  "size": "1600×1200",
-  "sizeFinal": true,
-  "prompt": "Create a framed black-and-white press photograph, about 1968: a confident man of about 46 in a dark suit (Howard Lisle) shakes hands with a generic, unidentifiable middle-aged city official in front of a ribbon across a new apartment-block entrance, a small crowd behind; slight silver fading, a thin black frame with a cream mat. The official must not resemble any real mayor or public figure. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No legible text anywhere. Aspect ratio 4:3.",
-  "text": null,
-  "textPolicy": "none",
-  "accept": [
-   "no recognisable real person",
-   "reads as late-1960s press photography",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 2
- },
- {
-  "id": "int.corwin_main_power_sign",
-  "file": "int_corwin_main_power_sign.png",
-  "owner": "interiors",
-  "use": "Corwin machine room (floor 5), plate above the MAIN POWER panel; ingest to art/interiors/corwin_main_power_sign.png",
-  "aspect": "2:1",
-  "size": "1200×600",
-  "sizeFinal": true,
-  "prompt": "Create an enamelled steel warning plate, red top band, white field, black stencil capitals, chipped enamel at the screw holes and a smear of machine grease. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"MAIN POWER\", line 2 \"DANGER 600 V\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
-  "text": "MAIN POWER / DANGER 600 V",
-  "textPolicy": "exact",
-  "priority": 2,
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ]
- },
- {
-  "id": "int.corwin_floor_closed_notice",
-  "file": "int_corwin_floor_closed_notice.png",
-  "owner": "interiors",
-  "use": "Corwin floor 5 condemned rear hall, notice pasted on the hall door; ingest to art/interiors/corwin_floor_closed_notice.png",
-  "aspect": "3:4",
-  "size": "900×1200",
-  "sizeFinal": true,
-  "prompt": "Create a printed municipal paper notice pasted to a door, yellowed, water-stained at the bottom, one corner torn, heavy black condensed capitals, a thin printed border, a blank signature line. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No city seal. EXACT TEXT: line 1 \"FLOOR CLOSED\", line 2 \"BY ORDER OF THE\", line 3 \"BUILDING DEPT.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
-  "text": "FLOOR CLOSED / BY ORDER OF THE / BUILDING DEPT.",
-  "textPolicy": "exact",
-  "priority": 2,
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ]
- },
- {
-  "id": "int.corwin_gus_calendar",
-  "file": "int_corwin_gus_calendar.png",
-  "owner": "interiors",
-  "use": "Gus Wilkie's switch room in the Corwin basement, wall calendar by the cot, open to July 1974 (M19 is 29 July); ingest to art/interiors/corwin_gus_calendar.png",
-  "aspect": "2:3",
-  "size": "800×1200",
-  "sizeFinal": true,
-  "prompt": "Create a cheap hardware-store wall calendar hanging from a nail, top half a faded photo of a fishing boat at a pier, bottom half the month grid for July 1974 (Monday 1 July; 31 days), days up to 28 crossed off in pencil, a pencil ring around 29, coffee ring on the paper. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No advertiser name. Only text: the word \"JULY\", \"1974\", the weekday initials and the day numbers 1 to 31. Aspect ratio 2:3.",
-  "text": "JULY / 1974 / S M T W T F S / 1–31",
-  "textPolicy": "exact",
-  "priority": 3,
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ]
- },
- {
-  "id": "int.fs_hack_license_before",
-  "file": "int_fs_hack_license_before.png",
-  "owner": "interiors",
-  "use": "Hack bureau door sign; foreshadow (side quest hack_license, 'before' state); ingest to art/interiors/fs_hack_license_before.png",
-  "aspect": "3:2",
-  "size": "1200×800",
-  "sizeFinal": true,
-  "prompt": "Create a painted sign on a frosted-glass office door panel, black and gold civil-service lettering, a little flaking, taped-on paper arrow. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"HACK LICENSES\", line 2 \"FORMS 1–7\", line 3 \"BRING EVERYTHING\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
-  "text": "HACK LICENSES / FORMS 1–7 / BRING EVERYTHING",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 3
- },
- {
-  "id": "int.fs_telegrams_before",
-  "file": "int_fs_telegrams_before.png",
-  "owner": "interiors",
-  "use": "Telegraph office window card, W 34th St; foreshadow (side quest telegrams, 'before' state); ingest to art/interiors/fs_telegrams_before.png",
-  "aspect": "3:2",
-  "size": "1200×800",
-  "sizeFinal": true,
-  "prompt": "Create a printed window card taped inside shop glass, red and black on cream card stock, sun-faded, a drawing of a bicycle. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"MESSENGERS WANTED\", line 2 \"BICYCLE PROVIDED\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
-  "text": "MESSENGERS WANTED / BICYCLE PROVIDED",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 3
- },
- {
-  "id": "int.fs_skip_board_before",
-  "file": "int_fs_skip_board_before.png",
-  "owner": "interiors",
-  "use": "Abend Bail Bonds window, W 31st & 8th: mugshot header; foreshadow (side quest skip_board, 'before' state); ingest to art/interiors/fs_skip_board_before.png",
-  "aspect": "3:2",
-  "size": "1200×800",
-  "sizeFinal": true,
-  "prompt": "Create a bail-bonds window display: hand-lettered header card above four taped black-and-white mugshot photos of adult men, the faces too small and grainy to recognise, tape yellowed. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. The mugshots carry no name boards or numbers. EXACT TEXT: line 1 \"WANTED BY THIS OFFICE\", line 2 \"REWARD\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
-  "text": "WANTED BY THIS OFFICE / REWARD",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 3
- },
- {
-  "id": "int.fs_chop_list_before",
-  "file": "int_fs_chop_list_before.png",
-  "owner": "interiors",
-  "use": "The Dukes' garage chalkboard, W 36th & 9th (1.4 × 0.9 m); foreshadow (side quest chop_list, 'before' state); ingest to art/interiors/fs_chop_list_before.png",
-  "aspect": "3:2",
-  "size": "1500×1000",
-  "sizeFinal": true,
-  "prompt": "Create a garage chalkboard in a wooden frame, half-erased with a rag so ghost smears remain, three readable rows in quick capitals, an oil thumbprint in the corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. The smeared, erased areas carry no legible letters. EXACT TEXT: line 1 \"WHITCOMB COUPE  BLUE  $150\", line 2 \"DELACORTE 4 DOOR  BLACK  $400\", line 3 \"OSTRANDER WAGON  GREEN  $200\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
-  "text": "WHITCOMB COUPE  BLUE  $150 / DELACORTE 4 DOOR  BLACK  $400 / OSTRANDER WAGON  GREEN  $200",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 3
- },
- {
-  "id": "int.fs_fence_wants_before",
-  "file": "int_fs_fence_wants_before.png",
-  "owner": "interiors",
-  "use": "Marty's pawnshop window card, 8th Ave; foreshadow (side quest fence_wants, 'before' state); ingest to art/interiors/fs_fence_wants_before.png",
-  "aspect": "3:2",
-  "size": "1200×800",
-  "sizeFinal": true,
-  "prompt": "Create a small handwritten index card propped in the corner of a pawnshop window, blue ballpoint capitals, a coffee ring, bent corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"BUYING: RADIOS, CAMERAS, FURS.\", line 2 \"ASK MARTY.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
-  "text": "BUYING: RADIOS, CAMERAS, FURS. / ASK MARTY.",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 3
- },
- {
-  "id": "int.fs_stuck_elevator_before",
-  "file": "int_fs_stuck_elevator_before.png",
-  "owner": "interiors",
-  "use": "Framed elevator certificate by the Lisle building lobby elevator (0.22 × 0.3 m); foreshadow (side quest stuck_elevator, 'before' state); ingest to art/interiors/fs_stuck_elevator_before.png",
-  "aspect": "3:4",
-  "size": "900×1200",
-  "sizeFinal": true,
-  "prompt": "Create a framed elevator inspection certificate, yellowed paper behind dusty glass, a thin black frame, an embossed seal shape with no readable text, a faded signature scrawl. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. The seal and signature are illegible marks, not words. EXACT TEXT: line 1 \"CERTIFICATE OF INSPECTION\", line 2 \"PASSENGER ELEVATOR\", line 3 \"INSPECTED 1971\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
-  "text": "CERTIFICATE OF INSPECTION / PASSENGER ELEVATOR / INSPECTED 1971",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 3
- },
- {
-  "id": "int.fs_practice_chair_before",
-  "file": "int_fs_practice_chair_before.png",
-  "owner": "interiors",
-  "use": "Barber shop window card, 8th Ave; foreshadow (side quest practice_chair, 'before' state); ingest to art/interiors/fs_practice_chair_before.png",
-  "aspect": "3:2",
-  "size": "1200×800",
-  "sizeFinal": true,
-  "prompt": "Create a hand-lettered card in a barber shop window, red and black poster paint on white card, slightly crooked, a barber-pole stripe drawn in the corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"CHAIR FOR RENT\", line 2 \"AFTER HOURS\", line 3 \"ASK SAL\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
-  "text": "CHAIR FOR RENT / AFTER HOURS / ASK SAL",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 3
- },
- {
-  "id": "int.fs_wanted_1971_before",
-  "file": "int_fs_wanted_1971_before.png",
-  "owner": "interiors",
-  "use": "Faded 1971 wanted poster in the station-house corridor, under newer ones; foreshadow (side quest wanted_1971, 'before' state); ingest to art/interiors/fs_wanted_1971_before.png",
-  "aspect": "3:4",
-  "size": "900×1200",
-  "sizeFinal": true,
-  "prompt": "Create a faded police wanted poster on cheap paper, edges curled, thumbtack holes, a blurred photo of an adult man in a work jacket too degraded to recognise. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No department seal. EXACT TEXT: line 1 \"WANTED\", line 2 \"ASSAULT\", line 3 \"W 35TH ST\", line 4 \"OCTOBER 1971\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
-  "text": "WANTED / ASSAULT / W 35TH ST / OCTOBER 1971",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 3
- },
- {
-  "id": "int.fs_rent_day_before",
-  "file": "int_fs_rent_day_before.png",
-  "owner": "interiors",
-  "use": "Rent notice slid under Corwin doors, floor 3 (and the torn one on the stair); foreshadow (side quest rent_day, 'before'); ingest to art/interiors/fs_rent_day_before.png",
-  "aspect": "3:4",
-  "size": "900×1200",
-  "sizeFinal": true,
-  "prompt": "Create a mimeographed tenant notice on cheap off-white paper, purple-blue duplicator ink slightly blurred, a red NOTICE band across the top, folded once, a scuffed shoe print at one corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"NOTICE TO TENANTS\", line 2 \"RENT DUE MONDAY\", line 3 \"PAY AT THE DESK ONLY\", line 4 \"N. VARELAS, OWNER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
-  "text": "NOTICE TO TENANTS / RENT DUE MONDAY / PAY AT THE DESK ONLY / N. VARELAS, OWNER",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 3
- },
- {
-  "id": "int.pennington_ambulance_sign",
-  "file": "int_pennington_ambulance_sign.png",
-  "owner": "interiors",
-  "use": "Pennington General Hospital (W 26th St & 9th Ave), board over the ambulance entrance recess; ingest to art/interiors/pennington_ambulance_sign.png",
-  "aspect": "4:1",
-  "size": "1400×350",
-  "sizeFinal": true,
-  "prompt": "Create a red porcelain-enamel hospital sign board, white sans-serif capitals, a thin white border, rust blooms at the bolt holes, soot streaks from traffic, 1970s city-hospital style. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no city seal, no modern materials. EXACT TEXT: line 1 \"EMERGENCY · AMBULANCE ENTRANCE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.",
-  "text": "EMERGENCY · AMBULANCE ENTRANCE",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 2
- },
- {
-  "id": "int.pennington_ambulances_only",
-  "file": "int_pennington_ambulances_only.png",
-  "owner": "interiors",
-  "use": "Pennington General ambulance recess, small plate on the recess wall; ingest to art/interiors/pennington_ambulances_only.png",
-  "aspect": "4:3",
-  "size": "800×600",
-  "sizeFinal": true,
-  "prompt": "Create a small stamped-steel regulatory plate, white field, red and black capitals, four rivets, dented at one corner, a sticker residue patch with no readable text. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no city seal, no modern materials. EXACT TEXT: line 1 \"AMBULANCES ONLY\", line 2 \"NO PARKING\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:3.",
-  "text": "AMBULANCES ONLY / NO PARKING",
-  "textPolicy": "exact",
-  "accept": [
-   "text letter-perfect and legible at 512 px",
-   "fills the frame",
-   "no real brand or logo",
-   "1974-plausible materials only"
-  ],
-  "priority": 3
- }
+  {
+    "id": "int.corwin_notice_no_visitors",
+    "file": "int_corwin_notice_no_visitors.png",
+    "owner": "interiors",
+    "use": "Corwin lobby desk partition notice (0.30 × 0.22 m); ingest to art/interiors/corwin_notice_no_visitors.png",
+    "aspect": "1.36:1",
+    "size": "1360×1000",
+    "sizeFinal": true,
+    "prompt": "Create a hand-lettered hotel-desk notice: black marker capitals on a yellowed card, slightly crooked, two strips of old cellophane tape, a brown nicotine stain at one corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"NO VISITORS AFTER 11 P.M. — MGMT.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.36:1.",
+    "text": "NO VISITORS AFTER 11 P.M. — MGMT.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the card fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 1
+  },
+  {
+    "id": "int.corwin_notice_rent",
+    "file": "int_corwin_notice_rent.png",
+    "owner": "interiors",
+    "use": "Corwin lobby notice (0.22 × 0.28 m); ingest to art/interiors/corwin_notice_rent.png",
+    "aspect": "0.79:1",
+    "size": "790×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed notice on thin onionskin paper, the typewriter ribbon fading unevenly, a single thumbtack hole near the top. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"RENT DUE MONDAYS IN ADVANCE. NO COOKING IN ROOMS.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.79:1.",
+    "text": "RENT DUE MONDAYS IN ADVANCE. NO COOKING IN ROOMS.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "typewriter typeface, not a computer font",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 1
+  },
+  {
+    "id": "int.corwin_notice_elevator",
+    "file": "int_corwin_notice_elevator.png",
+    "owner": "interiors",
+    "use": "Corwin lobby elevator sign (0.25 × 0.32 m); ingest to art/interiors/corwin_notice_elevator.png",
+    "aspect": "0.78:1",
+    "size": "780×1000",
+    "sizeFinal": true,
+    "prompt": "Create a cardboard sign lettered in red and black marker, corners curled, a little water-stained. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"ELEVATOR OUT OF ORDER — USE STAIRS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.78:1.",
+    "text": "ELEVATOR OUT OF ORDER — USE STAIRS",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "red and black marker only",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 1
+  },
+  {
+    "id": "int.corwin_lobby_picture",
+    "file": "int_corwin_lobby_picture.png",
+    "owner": "interiors",
+    "use": "Corwin lobby wall print (0.68 × 0.58 m; the game draws the frame); ingest to art/interiors/corwin_lobby_picture.png",
+    "aspect": "1.17:1",
+    "size": "1170×1000",
+    "sizeFinal": true,
+    "prompt": "Create a faded 1930s hotel-lobby landscape print: a river valley in muted greens and dusty blues, sun-bleached toward one side, faint foxing. The print only, with no frame, no mat and no wall. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1.17:1.",
+    "text": null,
+    "textPolicy": "none",
+    "accept": [
+      "no legible text anywhere",
+      "no frame or wall visible",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 1
+  },
+  {
+    "id": "int.teddy_academy_photo",
+    "file": "int_teddy_academy_photo.png",
+    "owner": "interiors",
+    "use": "Teddy's room, Corwin 9F: academy class photo (0.25 × 0.20 m; face down in act 1); ingest to art/interiors/teddy_academy_photo.png",
+    "aspect": "1.25:1",
+    "size": "1250×1000",
+    "sizeFinal": true,
+    "prompt": "Create a 1950s black-and-white police academy class photograph: three rows of young recruits in generic dark dress uniforms and caps, a plain stone building behind, the print creased across one corner and slightly yellowed. Invented people, no real department insignia or badges legible. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. People are allowed in this image. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1.25:1.",
+    "text": null,
+    "textPolicy": "none",
+    "accept": [
+      "no legible text anywhere",
+      "no real insignia; badges and patches are blurred or generic",
+      "faces generic, resembling no real person",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.teddy_calendar",
+    "file": "int_teddy_calendar.png",
+    "owner": "interiors",
+    "use": "Teddy's room, Corwin 9F: wall calendar (0.30 × 0.45 m); ingest to art/interiors/teddy_calendar.png",
+    "aspect": "0.67:1",
+    "size": "670×1000",
+    "sizeFinal": true,
+    "prompt": "Create a 1974 giveaway wall calendar from a neighbourhood hardware store: the top two-thirds a modest painting of a working harbour with tugboats at dusk (no people, no pin-up), below it the store name in red block capitals and the month, and below that a plain EMPTY date grid (ruled boxes with no numbers; the game sets the dates). Slightly warped paper, a nail hole at the top. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"KRAUSE HARDWARE · JULY 1974\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.67:1.",
+    "text": "KRAUSE HARDWARE · JULY 1974",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "date grid boxes empty (no numbers)",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.pennington_triage_notice",
+    "file": "int_pennington_triage_notice.png",
+    "owner": "interiors",
+    "use": "Pennington General ER: notice over the triage window (1.0 × 0.3 m); ingest to art/interiors/pennington_triage_notice.png",
+    "aspect": "3.33:1",
+    "size": "3333×1000",
+    "sizeFinal": true,
+    "prompt": "Create a hospital notice board: white enamel sign with black block letters and a thin red border, a little scuffed, mounted over a triage window. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit, no perspective. No people, no logos, no real hospital name, no modern materials. EXACT TEXT: \"ALL PATIENTS MUST REGISTER AT THE WINDOW\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3.33:1.",
+    "text": "ALL PATIENTS MUST REGISTER AT THE WINDOW",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect",
+      "no real hospital name or logo",
+      "1974 materials"
+    ],
+    "priority": 1
+  },
+  {
+    "id": "int.lisle_door_goldleaf",
+    "file": "int_lisle_door_goldleaf.png",
+    "owner": "interiors",
+    "use": "Lisle & Associates reception double door: lettering band across the frosted glass at eye height (1.2 × 0.3 m); ingest to art/interiors/lisle_door_goldleaf.png",
+    "aspect": "4:1",
+    "size": "1600×400",
+    "sizeFinal": true,
+    "prompt": "Create hand-painted gold-leaf sign-writer lettering on a fully transparent background (PNG with alpha), to be laid over frosted glass: classic serif capitals with a thin black outline and a slight burnished sheen, gently worn. Two lines, centred: the first large, the second smaller beneath. Manhattan, 1974. Flat and frontal, evenly lit, no perspective, the lettering filling the frame width. No glass, frame, door or background of any kind; only the letters. No logos, no real brands. EXACT TEXT: line 1 \"LISLE & ASSOCIATES\", line 2 \"ATTORNEYS AT LAW\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.",
+    "text": "LISLE & ASSOCIATES / ATTORNEYS AT LAW",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "transparent background (alpha); if the generator can't do alpha, a flat pure-black background for keying",
+      "two lines, the second smaller",
+      "no real brand or logo"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.lisle_nameplate",
+    "file": "int_lisle_nameplate.png",
+    "owner": "interiors",
+    "use": "Lisle's private office door nameplate; ingest to art/interiors/lisle_nameplate.png",
+    "aspect": "4:1",
+    "size": "1600×400",
+    "sizeFinal": true,
+    "prompt": "Create an engraved brass door nameplate, brushed and lightly tarnished at the corners, black-filled engraved capitals, four small brass screws. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"HOWARD LISLE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.",
+    "text": "HOWARD LISLE",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the plate fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.lisle_lobby_directory",
+    "file": "int_lisle_lobby_directory.png",
+    "owner": "interiors",
+    "use": "385 Fifth Ave lobby directory board (the 'Fifth & 36th' building); ingest to art/interiors/lisle_lobby_directory.png",
+    "aspect": "3:4",
+    "size": "1200×1600",
+    "sizeFinal": true,
+    "prompt": "Create a black felt-backed lobby directory board behind glass in a bronze Art Deco frame, white push-in plastic letters in rows of tenant names with dotted leaders to suite numbers; a few letters crooked, one missing. Only one row is legible; the other rows are deliberately blurred and unreadable. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"LISLE & ASSOCIATES ........ 1100\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+    "text": "LISLE & ASSOCIATES ........ 1100",
+    "textPolicy": "exact",
+    "accept": [
+      "only the Lisle row is legible",
+      "no real company names readable",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.lisle_photo_ribboncut",
+    "file": "int_lisle_photo_ribboncut.png",
+    "owner": "interiors",
+    "use": "Framed photograph on Lisle's office wall; ingest to art/interiors/lisle_photo_ribboncut.png",
+    "aspect": "4:3",
+    "size": "1600×1200",
+    "sizeFinal": true,
+    "prompt": "Create a framed black-and-white press photograph, about 1968: a confident man of about 46 in a dark suit (Howard Lisle) shakes hands with a generic, unidentifiable middle-aged city official in front of a ribbon across a new apartment-block entrance, a small crowd behind; slight silver fading, a thin black frame with a cream mat. The official must not resemble any real mayor or public figure. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No legible text anywhere. Aspect ratio 4:3.",
+    "text": null,
+    "textPolicy": "none",
+    "accept": [
+      "no recognisable real person",
+      "reads as late-1960s press photography",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.corwin_main_power_sign",
+    "file": "int_corwin_main_power_sign.png",
+    "owner": "interiors",
+    "use": "Corwin machine room (floor 5), plate above the MAIN POWER panel; ingest to art/interiors/corwin_main_power_sign.png",
+    "aspect": "2:1",
+    "size": "1200×600",
+    "sizeFinal": true,
+    "prompt": "Create an enamelled steel warning plate, red top band, white field, black stencil capitals, chipped enamel at the screw holes and a smear of machine grease. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"MAIN POWER\", line 2 \"DANGER 600 V\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
+    "text": "MAIN POWER / DANGER 600 V",
+    "textPolicy": "exact",
+    "priority": 2,
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ]
+  },
+  {
+    "id": "int.corwin_floor_closed_notice",
+    "file": "int_corwin_floor_closed_notice.png",
+    "owner": "interiors",
+    "use": "Corwin floor 5 condemned rear hall, notice pasted on the hall door; ingest to art/interiors/corwin_floor_closed_notice.png",
+    "aspect": "3:4",
+    "size": "900×1200",
+    "sizeFinal": true,
+    "prompt": "Create a printed municipal paper notice pasted to a door, yellowed, water-stained at the bottom, one corner torn, heavy black condensed capitals, a thin printed border, a blank signature line. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No city seal. EXACT TEXT: line 1 \"FLOOR CLOSED\", line 2 \"BY ORDER OF THE\", line 3 \"BUILDING DEPT.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+    "text": "FLOOR CLOSED / BY ORDER OF THE / BUILDING DEPT.",
+    "textPolicy": "exact",
+    "priority": 2,
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ]
+  },
+  {
+    "id": "int.corwin_gus_calendar",
+    "file": "int_corwin_gus_calendar.png",
+    "owner": "interiors",
+    "use": "Gus Wilkie's switch room in the Corwin basement, wall calendar by the cot, open to July 1974 (M19 is 29 July); ingest to art/interiors/corwin_gus_calendar.png",
+    "aspect": "2:3",
+    "size": "800×1200",
+    "sizeFinal": true,
+    "prompt": "Create a cheap hardware-store wall calendar hanging from a nail, top half a faded photo of a fishing boat at a pier, bottom half the month grid for July 1974 (Monday 1 July; 31 days), days up to 28 crossed off in pencil, a pencil ring around 29, coffee ring on the paper. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No advertiser name. Only text: the word \"JULY\", \"1974\", the weekday initials and the day numbers 1 to 31. Aspect ratio 2:3.",
+    "text": "JULY / 1974 / S M T W T F S / 1–31",
+    "textPolicy": "exact",
+    "priority": 3,
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ]
+  },
+  {
+    "id": "int.fs_hack_license_before",
+    "file": "int_fs_hack_license_before.png",
+    "owner": "interiors",
+    "use": "Hack bureau door sign; foreshadow (side quest hack_license, 'before' state); ingest to art/interiors/fs_hack_license_before.png",
+    "aspect": "3:2",
+    "size": "1200×800",
+    "sizeFinal": true,
+    "prompt": "Create a painted sign on a frosted-glass office door panel, black and gold civil-service lettering, a little flaking, taped-on paper arrow. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"HACK LICENSES\", line 2 \"FORMS 1–7\", line 3 \"BRING EVERYTHING\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+    "text": "HACK LICENSES / FORMS 1–7 / BRING EVERYTHING",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.fs_telegrams_before",
+    "file": "int_fs_telegrams_before.png",
+    "owner": "interiors",
+    "use": "Telegraph office window card, W 34th St; foreshadow (side quest telegrams, 'before' state); ingest to art/interiors/fs_telegrams_before.png",
+    "aspect": "3:2",
+    "size": "1200×800",
+    "sizeFinal": true,
+    "prompt": "Create a printed window card taped inside shop glass, red and black on cream card stock, sun-faded, a drawing of a bicycle. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"MESSENGERS WANTED\", line 2 \"BICYCLE PROVIDED\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+    "text": "MESSENGERS WANTED / BICYCLE PROVIDED",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.fs_skip_board_before",
+    "file": "int_fs_skip_board_before.png",
+    "owner": "interiors",
+    "use": "Abend Bail Bonds window, W 31st & 8th: mugshot header; foreshadow (side quest skip_board, 'before' state); ingest to art/interiors/fs_skip_board_before.png",
+    "aspect": "3:2",
+    "size": "1200×800",
+    "sizeFinal": true,
+    "prompt": "Create a bail-bonds window display: hand-lettered header card above four taped black-and-white mugshot photos of adult men, the faces too small and grainy to recognise, tape yellowed. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. The mugshots carry no name boards or numbers. EXACT TEXT: line 1 \"WANTED BY THIS OFFICE\", line 2 \"REWARD\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+    "text": "WANTED BY THIS OFFICE / REWARD",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.fs_chop_list_before",
+    "file": "int_fs_chop_list_before.png",
+    "owner": "interiors",
+    "use": "The Dukes' garage chalkboard, W 36th & 9th (1.4 × 0.9 m); foreshadow (side quest chop_list, 'before' state); ingest to art/interiors/fs_chop_list_before.png",
+    "aspect": "3:2",
+    "size": "1500×1000",
+    "sizeFinal": true,
+    "prompt": "Create a garage chalkboard in a wooden frame, half-erased with a rag so ghost smears remain, three readable rows in quick capitals, an oil thumbprint in the corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. The smeared, erased areas carry no legible letters. EXACT TEXT: line 1 \"WHITCOMB COUPE  BLUE  $150\", line 2 \"DELACORTE 4 DOOR  BLACK  $400\", line 3 \"OSTRANDER WAGON  GREEN  $200\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+    "text": "WHITCOMB COUPE  BLUE  $150 / DELACORTE 4 DOOR  BLACK  $400 / OSTRANDER WAGON  GREEN  $200",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.fs_fence_wants_before",
+    "file": "int_fs_fence_wants_before.png",
+    "owner": "interiors",
+    "use": "Marty's pawnshop window card, 8th Ave; foreshadow (side quest fence_wants, 'before' state); ingest to art/interiors/fs_fence_wants_before.png",
+    "aspect": "3:2",
+    "size": "1200×800",
+    "sizeFinal": true,
+    "prompt": "Create a small handwritten index card propped in the corner of a pawnshop window, blue ballpoint capitals, a coffee ring, bent corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"BUYING: RADIOS, CAMERAS, FURS.\", line 2 \"ASK MARTY.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+    "text": "BUYING: RADIOS, CAMERAS, FURS. / ASK MARTY.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.fs_stuck_elevator_before",
+    "file": "int_fs_stuck_elevator_before.png",
+    "owner": "interiors",
+    "use": "Framed elevator certificate by the Lisle building lobby elevator (0.22 × 0.3 m); foreshadow (side quest stuck_elevator, 'before' state); ingest to art/interiors/fs_stuck_elevator_before.png",
+    "aspect": "3:4",
+    "size": "900×1200",
+    "sizeFinal": true,
+    "prompt": "Create a framed elevator inspection certificate, yellowed paper behind dusty glass, a thin black frame, an embossed seal shape with no readable text, a faded signature scrawl. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. The seal and signature are illegible marks, not words. EXACT TEXT: line 1 \"CERTIFICATE OF INSPECTION\", line 2 \"PASSENGER ELEVATOR\", line 3 \"INSPECTED 1971\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+    "text": "CERTIFICATE OF INSPECTION / PASSENGER ELEVATOR / INSPECTED 1971",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.fs_practice_chair_before",
+    "file": "int_fs_practice_chair_before.png",
+    "owner": "interiors",
+    "use": "Barber shop window card, 8th Ave; foreshadow (side quest practice_chair, 'before' state); ingest to art/interiors/fs_practice_chair_before.png",
+    "aspect": "3:2",
+    "size": "1200×800",
+    "sizeFinal": true,
+    "prompt": "Create a hand-lettered card in a barber shop window, red and black poster paint on white card, slightly crooked, a barber-pole stripe drawn in the corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"CHAIR FOR RENT\", line 2 \"AFTER HOURS\", line 3 \"ASK SAL\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+    "text": "CHAIR FOR RENT / AFTER HOURS / ASK SAL",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.fs_wanted_1971_before",
+    "file": "int_fs_wanted_1971_before.png",
+    "owner": "interiors",
+    "use": "Faded 1971 wanted poster in the station-house corridor, under newer ones; foreshadow (side quest wanted_1971, 'before' state); ingest to art/interiors/fs_wanted_1971_before.png",
+    "aspect": "3:4",
+    "size": "900×1200",
+    "sizeFinal": true,
+    "prompt": "Create a faded police wanted poster on cheap paper, edges curled, thumbtack holes, a blurred photo of an adult man in a work jacket too degraded to recognise. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. No department seal. EXACT TEXT: line 1 \"WANTED\", line 2 \"ASSAULT\", line 3 \"W 35TH ST\", line 4 \"OCTOBER 1971\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+    "text": "WANTED / ASSAULT / W 35TH ST / OCTOBER 1971",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.fs_rent_day_before",
+    "file": "int_fs_rent_day_before.png",
+    "owner": "interiors",
+    "use": "Rent notice slid under Corwin doors, floor 3 (and the torn one on the stair); foreshadow (side quest rent_day, 'before'); ingest to art/interiors/fs_rent_day_before.png",
+    "aspect": "3:4",
+    "size": "900×1200",
+    "sizeFinal": true,
+    "prompt": "Create a mimeographed tenant notice on cheap off-white paper, purple-blue duplicator ink slightly blurred, a red NOTICE band across the top, folded once, a scuffed shoe print at one corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"NOTICE TO TENANTS\", line 2 \"RENT DUE MONDAY\", line 3 \"PAY AT THE DESK ONLY\", line 4 \"N. VARELAS, OWNER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+    "text": "NOTICE TO TENANTS / RENT DUE MONDAY / PAY AT THE DESK ONLY / N. VARELAS, OWNER",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.pennington_ambulance_sign",
+    "file": "int_pennington_ambulance_sign.png",
+    "owner": "interiors",
+    "use": "Pennington General Hospital (W 26th St & 9th Ave), board over the ambulance entrance recess; ingest to art/interiors/pennington_ambulance_sign.png",
+    "aspect": "4:1",
+    "size": "1400×350",
+    "sizeFinal": true,
+    "prompt": "Create a red porcelain-enamel hospital sign board, white sans-serif capitals, a thin white border, rust blooms at the bolt holes, soot streaks from traffic, 1970s city-hospital style. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no city seal, no modern materials. EXACT TEXT: line 1 \"EMERGENCY · AMBULANCE ENTRANCE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.",
+    "text": "EMERGENCY · AMBULANCE ENTRANCE",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.pennington_ambulances_only",
+    "file": "int_pennington_ambulances_only.png",
+    "owner": "interiors",
+    "use": "Pennington General ambulance recess, small plate on the recess wall; ingest to art/interiors/pennington_ambulances_only.png",
+    "aspect": "4:3",
+    "size": "800×600",
+    "sizeFinal": true,
+    "prompt": "Create a small stamped-steel regulatory plate, white field, red and black capitals, four rivets, dented at one corner, a sticker residue patch with no readable text. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no city seal, no modern materials. EXACT TEXT: line 1 \"AMBULANCES ONLY\", line 2 \"NO PARKING\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:3.",
+    "text": "AMBULANCES ONLY / NO PARKING",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.fs_high_line_after",
+    "file": "int_fs_high_line_after.png",
+    "owner": "interiors",
+    "use": "Corwin clerk room back wall, framed photo (0.52 × 0.39 m; the game draws the frame); story-state after side.high_line; ingest to art/interiors/fs_high_line_after.png",
+    "aspect": "4:3",
+    "size": "1600×1200",
+    "sizeFinal": true,
+    "prompt": "Create a black-and-white photograph taken from an elevated steel freight viaduct: three boxcars and a caboose rounding a gentle bend between brick warehouses, weeds growing between the rails, late-afternoon light, slight grain. The print only, no frame. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 4:3.",
+    "text": null,
+    "textPolicy": "none",
+    "accept": [
+      "no legible text anywhere",
+      "no frame or wall visible",
+      "no legible railroad lettering on the cars",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.penn_station_sign",
+    "file": "int_penn_station_sign.png",
+    "owner": "interiors",
+    "use": "Penn Station concourse main sign (6:1); ingest to art/interiors/penn_station_sign.png",
+    "aspect": "6:1",
+    "size": "2400×400",
+    "sizeFinal": true,
+    "prompt": "Create an enamelled steel concourse sign, white sans-serif capitals on a dark blue field, a little grime along the bottom edge. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"PENNSYLVANIA STATION\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+    "text": "PENNSYLVANIA STATION",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.penn_wayfinding",
+    "file": "int_penn_wayfinding.png",
+    "owner": "interiors",
+    "use": "Penn Station concourse wayfinding sign (4.4:1); ingest to art/interiors/penn_wayfinding.png",
+    "aspect": "4.4:1",
+    "size": "2200×500",
+    "sizeFinal": true,
+    "prompt": "Create a back-lit wayfinding panel, white sans-serif lettering and simple arrows on black, one tube flickering slightly dimmer. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"TRAINS ← · → 8 AV SUBWAY · 7 AV\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4.4:1.",
+    "text": "TRAINS ← · → 8 AV SUBWAY · 7 AV",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.penn_departures_board",
+    "file": "int_penn_departures_board.png",
+    "owner": "interiors",
+    "use": "Penn Station split-flap departures board face (8.0 × 0.9 m); ingest to art/interiors/penn_departures_board.png",
+    "aspect": "8.9:1",
+    "size": "3560×400",
+    "sizeFinal": true,
+    "prompt": "Create a split-flap train departures board, white flap characters on black, four rows in columns TIME, TRAIN TO, TRACK, the flaps slightly misaligned. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"6 15 PM  PHILADELPHIA  13\", line 2 \"6 30 PM  WASHINGTON  15\", line 3 \"6 42 PM  BOSTON  17\", line 4 \"7 05 PM  MONTAUK  18\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8.9:1.",
+    "text": "6 15 PM  PHILADELPHIA  13 / 6 30 PM  WASHINGTON  15 / 6 42 PM  BOSTON  17 / 7 05 PM  MONTAUK  18",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "four rows, monospaced flap characters",
+      "one character per flap",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.penn_amtrak_tickets",
+    "file": "int_penn_amtrak_tickets.png",
+    "owner": "interiors",
+    "use": "Penn Station intercity ticket window header (about 11:1); ingest to art/interiors/penn_amtrak_tickets.png",
+    "aspect": "11:1",
+    "size": "2200×200",
+    "sizeFinal": true,
+    "prompt": "Create a brushed-aluminium ticket-window header, black sans-serif capitals. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"INTERCITY TICKETS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 11:1.",
+    "text": "INTERCITY TICKETS",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.penn_lirr_tickets",
+    "file": "int_penn_lirr_tickets.png",
+    "owner": "interiors",
+    "use": "Penn Station commuter ticket window header (about 11:1); ingest to art/interiors/penn_lirr_tickets.png",
+    "aspect": "11:1",
+    "size": "2200×200",
+    "sizeFinal": true,
+    "prompt": "Create a brushed-aluminium ticket-window header, black sans-serif capitals. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"LONG ISLAND TICKETS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 11:1.",
+    "text": "LONG ISLAND TICKETS",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.penn_track_0",
+    "file": "int_penn_track_0.png",
+    "owner": "interiors",
+    "use": "Penn Station track sign (6:1); ingest to art/interiors/penn_track_0.png",
+    "aspect": "6:1",
+    "size": "2400×400",
+    "sizeFinal": true,
+    "prompt": "Create an enamelled track sign, white numerals and capitals on dark blue. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"TRACKS 13 · 14\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+    "text": "TRACKS 13 · 14",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.penn_track_1",
+    "file": "int_penn_track_1.png",
+    "owner": "interiors",
+    "use": "Penn Station track sign (6:1); ingest to art/interiors/penn_track_1.png",
+    "aspect": "6:1",
+    "size": "2400×400",
+    "sizeFinal": true,
+    "prompt": "Create an enamelled track sign, white numerals and capitals on dark blue. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"TRACKS 15 · 16\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+    "text": "TRACKS 15 · 16",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.penn_track_2",
+    "file": "int_penn_track_2.png",
+    "owner": "interiors",
+    "use": "Penn Station track sign (6:1); ingest to art/interiors/penn_track_2.png",
+    "aspect": "6:1",
+    "size": "2400×400",
+    "sizeFinal": true,
+    "prompt": "Create an enamelled track sign, white numerals and capitals on dark blue. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"TRACKS 17 · 18\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+    "text": "TRACKS 17 · 18",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.penn_police_post",
+    "file": "int_penn_police_post.png",
+    "owner": "interiors",
+    "use": "Penn Station transit police post sign (5.5:1); ingest to art/interiors/penn_police_post.png",
+    "aspect": "5.5:1",
+    "size": "2200×400",
+    "sizeFinal": true,
+    "prompt": "Create a painted metal sign over a small police post door, white capitals on dark blue, worn at the edges. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"TRANSIT POLICE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5.5:1.",
+    "text": "TRANSIT POLICE",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real department seal or badge",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.penn_information",
+    "file": "int_penn_information.png",
+    "owner": "interiors",
+    "use": "Penn Station information booth sign (4:1); ingest to art/interiors/penn_information.png",
+    "aspect": "4:1",
+    "size": "2000×500",
+    "sizeFinal": true,
+    "prompt": "Create a back-lit booth sign, white capitals on dark blue. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"INFORMATION\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.",
+    "text": "INFORMATION",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.penn_7th_ave_exit",
+    "file": "int_penn_7th_ave_exit.png",
+    "owner": "interiors",
+    "use": "Penn Station 7th Ave street exit sign (4.4:1); ingest to art/interiors/penn_7th_ave_exit.png",
+    "aspect": "4.4:1",
+    "size": "2200×500",
+    "sizeFinal": true,
+    "prompt": "Create an enamelled exit sign, white capitals on black, an up arrow. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"7 AV · 32 ST · STREET\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4.4:1.",
+    "text": "7 AV · 32 ST · STREET",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.penn_ind_tablet",
+    "file": "int_penn_ind_tablet.png",
+    "owner": "interiors",
+    "use": "IND platform name tablet, 34th St–Penn Station (4.8:1); ingest to art/interiors/penn_ind_tablet.png",
+    "aspect": "4.8:1",
+    "size": "2400×500",
+    "sizeFinal": true,
+    "prompt": "Create a ceramic tile name tablet on a subway wall, white capitals on a medium-blue tile band with a darker blue border, grout lines visible. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"34 ST–PENN STATION\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4.8:1.",
+    "text": "34 ST–PENN STATION",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.fs_buyers_banquet_before",
+    "file": "int_fs_buyers_banquet_before.png",
+    "owner": "interiors",
+    "use": "Hotel Pennsylvania lobby easel by the gallery (0.6 × 0.8 m); foreshadow (side quest buyers_banquet, 'before' state); ingest to art/interiors/fs_buyers_banquet_before.png",
+    "aspect": "3:4",
+    "size": "900×1200",
+    "sizeFinal": true,
+    "prompt": "Create a hotel-lobby event board: black felt with white push-in letters in the top half and a gold hand-lettered script line, on a brass easel frame (frame cropped out). Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"WELCOME\", line 2 \"FUR BUYERS' DINNER\", line 3 \"GRAND BALLROOM · 8 P.M.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+    "text": "WELCOME / FUR BUYERS' DINNER / GRAND BALLROOM · 8 P.M.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.pennsylvanian_desk_sign",
+    "file": "int_pennsylvanian_desk_sign.png",
+    "owner": "interiors",
+    "use": "Hotel Pennsylvania front desk sign (about 7:1); ingest to art/interiors/pennsylvanian_desk_sign.png",
+    "aspect": "7:1",
+    "size": "2100×300",
+    "sizeFinal": true,
+    "prompt": "Create a polished brass and walnut desk sign, engraved serif capitals filled with black. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"FRONT DESK · CASHIER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 7:1.",
+    "text": "FRONT DESK · CASHIER",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.pennsylvanian_cafe_rouge",
+    "file": "int_pennsylvanian_cafe_rouge.png",
+    "owner": "interiors",
+    "use": "Hotel Pennsylvania ballroom sign over the bandstand (6:1); ingest to art/interiors/pennsylvanian_cafe_rouge.png",
+    "aspect": "6:1",
+    "size": "2400×400",
+    "sizeFinal": true,
+    "prompt": "Create a 1930s ballroom sign, red neon script on a dark lacquered panel, tubes glowing softly, slight halation. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"The Carmine Room\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+    "text": "The Carmine Room",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "one neon script line",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.pennsylvanian_bandstand_logo",
+    "file": "int_pennsylvanian_bandstand_logo.png",
+    "owner": "interiors",
+    "use": "Bandstand music-stand fronts (2:1): an invented hotel dance band; ingest to art/interiors/pennsylvanian_bandstand_logo.png",
+    "aspect": "2:1",
+    "size": "1600×800",
+    "sizeFinal": true,
+    "prompt": "Create an art-deco music-stand front, lacquered maroon with gold lettering and a simple gold LD monogram in a circle above the words. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"LD\", line 2 \"LEW DARROW ORCHESTRA\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
+    "text": "LD / LEW DARROW ORCHESTRA",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.velvet_moon_onesheet_hot_asphalt",
+    "file": "int_velvet_moon_onesheet_hot_asphalt.png",
+    "owner": "interiors",
+    "use": "Velvet Moon lobby poster slot (one-sheet, 27×41 in) — invented grindhouse film; ingest to art/interiors/velvet_moon_onesheet_hot_asphalt.png",
+    "aspect": "2:3",
+    "size": "1000×1500",
+    "sizeFinal": true,
+    "prompt": "Create a 1970s grindhouse movie poster, a crime-chase one-sheet: a battered muscle car mid-skid under elevated subway tracks, sparks and steam, lurid orange and black duotone, halftone dots, a fold crease and pin holes in each corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No logos, no real brands, no real films or actors, no nudity, no modern materials. EXACT TEXT: line 1 \"HOT ASPHALT\", line 2 \"NOBODY WALKS AWAY\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:3.",
+    "text": "HOT ASPHALT / NOBODY WALKS AWAY",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real film, actor, brand or logo",
+      "1974-plausible print look"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.velvet_moon_onesheet_brass_fist",
+    "file": "int_velvet_moon_onesheet_brass_fist.png",
+    "owner": "interiors",
+    "use": "Velvet Moon lobby poster slot (one-sheet, 27×41 in) — invented grindhouse film; ingest to art/interiors/velvet_moon_onesheet_brass_fist.png",
+    "aspect": "2:3",
+    "size": "1000×1500",
+    "sizeFinal": true,
+    "prompt": "Create a 1970s grindhouse movie poster, a martial-arts one-sheet: a painted adult fighter in a white gi mid-kick against a red sunburst, a tenement fire escape behind, brush-stroke title, faded red and yellow inks, worn edges. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No logos, no real brands, no real films or actors, no nudity, no modern materials. EXACT TEXT: line 1 \"THE BRASS FIST\", line 2 \"OF CANAL STREET\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:3.",
+    "text": "THE BRASS FIST / OF CANAL STREET",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real film, actor, brand or logo",
+      "1974-plausible print look"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.velvet_moon_onesheet_blood_moon",
+    "file": "int_velvet_moon_onesheet_blood_moon.png",
+    "owner": "interiors",
+    "use": "Velvet Moon lobby poster slot (one-sheet, 27×41 in) — invented grindhouse film; ingest to art/interiors/velvet_moon_onesheet_blood_moon.png",
+    "aspect": "2:3",
+    "size": "1000×1500",
+    "sizeFinal": true,
+    "prompt": "Create a 1970s grindhouse movie poster, a horror one-sheet: a huge red moon over a dark marsh and refinery stacks, a clawed shadow on the water, dripping title, green and crimson inks, sun-faded, a water stain. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No logos, no real brands, no real films or actors, no nudity, no modern materials. EXACT TEXT: line 1 \"BLOOD MOON\", line 2 \"OVER BAYONNE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:3.",
+    "text": "BLOOD MOON / OVER BAYONNE",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real film, actor, brand or logo",
+      "1974-plausible print look"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.velvet_moon_onesheet_switchyard",
+    "file": "int_velvet_moon_onesheet_switchyard.png",
+    "owner": "interiors",
+    "use": "Velvet Moon lobby poster slot (one-sheet, 27×41 in) — invented grindhouse film; ingest to art/interiors/velvet_moon_onesheet_switchyard.png",
+    "aspect": "2:3",
+    "size": "1000×1500",
+    "sizeFinal": true,
+    "prompt": "Create a 1970s grindhouse movie poster, a gritty cop-drama one-sheet: a lone adult detective in a trench coat silhouetted between freight cars at night, a single sodium lamp, blue and amber duotone, coarse halftone, a torn lower corner. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No logos, no real brands, no real films or actors, no nudity, no modern materials. EXACT TEXT: line 1 \"SWITCHYARD\", line 2 \"RATED R\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:3.",
+    "text": "SWITCHYARD / RATED R",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real film, actor, brand or logo",
+      "1974-plausible print look"
+    ],
+    "priority": 3
+  },
+  {
+    "id": "int.fs_lost_shoe_before",
+    "file": "int_fs_lost_shoe_before.png",
+    "owner": "interiors",
+    "use": "Freight-elevator gate plate in a W 37th St garment building (0.48 × 0.18 m), foreshadow for the lost_shoe stranger; ingest to art/interiors/fs_lost_shoe_before.png",
+    "aspect": "8:3",
+    "size": "1600×600",
+    "sizeFinal": true,
+    "prompt": "Create a stencilled steel plate bolted to a freight-elevator gate: chipped grey enamel, black spray-stencil capitals with stencil bridges, four rusty bolt heads, scuffs from hand trucks. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"FREIGHT ONLY\", line 2 \"GATE STICKS · LIFT HARD\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:3.",
+    "text": "FREIGHT ONLY / GATE STICKS · LIFT HARD",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.fs_caption_before",
+    "file": "int_fs_caption_before.png",
+    "owner": "interiors",
+    "use": "Card in an empty frame on a W 44th St bar wall (0.30 × 0.36 m), foreshadow for the caption stranger; ingest to art/interiors/fs_caption_before.png",
+    "aspect": "5:6",
+    "size": "1000×1200",
+    "sizeFinal": true,
+    "prompt": "Create a hand-lettered card in an empty black picture frame: cream card stock, neat fountain-pen capitals centred, a little ink blot, a thin gold inner mat, a faint bar-smoke yellowing. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"NEXT WEEK\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5:6.",
+    "text": "NEXT WEEK",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.ashgrove_trust_sign",
+    "file": "int_ashgrove_trust_sign.png",
+    "owner": "interiors",
+    "use": "Ashgrove Trust 34th St branch, engraved bronze sign over the inside of the doors (about 7:1); invented bank; ingest to art/interiors/ashgrove_trust_sign.png",
+    "aspect": "7:1",
+    "size": "2100×300",
+    "sizeFinal": true,
+    "prompt": "Create an engraved bronze bank sign: classical Roman capitals cut into a dark-patinated bronze panel, polished high spots, a thin raised border, two decorative rosette bolts at the ends. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"ASHGROVE TRUST COMPANY\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 7:1.",
+    "text": "ASHGROVE TRUST COMPANY",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.ashgrove_whitlock_nameplate",
+    "file": "int_ashgrove_whitlock_nameplate.png",
+    "owner": "interiors",
+    "use": "Door plate on Gordon Whitlock's office (M16 o2), 4:1; ingest to art/interiors/ashgrove_whitlock_nameplate.png",
+    "aspect": "4:1",
+    "size": "1600×400",
+    "sizeFinal": true,
+    "prompt": "Create a brass office door nameplate: engraved black-filled capitals on brushed brass, bevelled edges, two small countersunk screws, slight fingerprint dulling. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"G. R. WHITLOCK\", line 2 \"BRANCH MANAGER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.",
+    "text": "G. R. WHITLOCK / BRANCH MANAGER",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.fs_pigeon_commodore_before",
+    "file": "int_fs_pigeon_commodore_before.png",
+    "owner": "interiors",
+    "use": "Sign wired to the Commodore's coop on the pigeon roof (0.56 × 0.36 m), before side.pigeon_commodore; ingest to art/interiors/fs_pigeon_commodore_before.png",
+    "aspect": "3:2",
+    "size": "1500×1000",
+    "sizeFinal": true,
+    "prompt": "Create a hand-lettered sign on a scrap of weathered plywood: uneven red house-paint capitals over old white primer, two twists of rusty wire through drilled holes at the top corners, a few white droppings and a feather stuck in a crack. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no birds, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"IF FOUND, RETURN TO\", line 2 \"THE COMMODORE.\", line 3 \"REWARD.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+    "text": "IF FOUND, RETURN TO / THE COMMODORE. / REWARD.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.fs_pigeon_commodore_after",
+    "file": "int_fs_pigeon_commodore_after.png",
+    "owner": "interiors",
+    "use": "Replacement sign on the Commodore's coop (0.56 × 0.36 m), after side.pigeon_commodore; ingest to art/interiors/fs_pigeon_commodore_after.png",
+    "aspect": "3:2",
+    "size": "1500×1000",
+    "sizeFinal": true,
+    "prompt": "Create a hand-lettered sign on a fresh offcut of pale plywood: careful blue house-paint capitals, a small painted wreath of laurel around the words, two twists of new wire through drilled holes at the top corners. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no birds, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"CHAMPIONS ALL HOME.\", line 2 \"THANK YOU, FRIEND.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+    "text": "CHAMPIONS ALL HOME. / THANK YOU, FRIEND.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_desk_officer",
+    "file": "int_precinct_desk_officer.png",
+    "owner": "interiors",
+    "use": "Brass plate on the front of the sergeant's desk, Midtown Central station house (0.66×0.12 m); ingest to art/interiors/precinct_desk_officer.png",
+    "aspect": "5.5:1",
+    "size": "2200×400",
+    "sizeFinal": true,
+    "prompt": "Create a brass desk plate: engraved black-filled capitals on worn brass, rounded corners, four small screws, polish rubbed bright at the edges by years of elbows. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"DESK OFFICER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5.5:1.",
+    "text": "DESK OFFICER",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_plaque",
+    "file": "int_precinct_plaque.png",
+    "owner": "interiors",
+    "use": "Wall plaque over the desk, Midtown Central station house (1.7×0.32 m); invented precinct, no number by canon (content/police/precincts.json); ingest to art/interiors/precinct_plaque.png",
+    "aspect": "5.3:1",
+    "size": "2120×400",
+    "sizeFinal": true,
+    "prompt": "Create a carved walnut wall plaque with gilt incised serif capitals, dark varnish crazed with age, a thin gilt border, faint dust in the letter grooves. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"MIDTOWN CENTRAL PRECINCT\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5.3:1.",
+    "text": "MIDTOWN CENTRAL PRECINCT",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  }
 ]

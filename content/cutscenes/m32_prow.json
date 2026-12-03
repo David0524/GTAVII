@@ -127,9 +127,9 @@
       "framing": "Teddy, the line from the opening",
       "blocking": "",
       "beats": [
-        "l3: 'like a fire hydrant'"
+        "l3: 'the dogs know me by name' (echoes M1 l1)"
       ],
-      "durationSec": 5.2,
+      "durationSec": 4.9,
       "dialogue": [
         "dlg.m32_prow#l3"
       ],
@@ -145,31 +145,125 @@
       ]
     },
     {
-      "id": "s6",
+      "id": "s6a",
       "type": "final",
       "lensMm": 28,
-      "move": "Testimony: camera stays as Teddy walks downtown. Public: he walks uptown, as at the start. New Pad: a car pulls up and he gets in the back. Ashes: the prow empty, seen from a cab window.",
-      "framing": "Per N3 §4",
-      "blocking": "",
+      "move": "static",
+      "framing": "Testimony: the camera stays at the prow as Teddy and Delphine walk downtown, away from it",
+      "blocking": "Per N3 §4",
       "beats": [
-        "l7a/l7b/l7c/l7d by ending",
+        "l7a",
         "FADE OUT; credits over the dusk"
       ],
       "durationSec": 10,
       "dialogue": [
-        "dlg.m32_prow#l7a",
-        "dlg.m32_prow#l7b",
-        "dlg.m32_prow#l7c",
-        "dlg.m32_prow#l7d"
+        "dlg.m32_prow#l7a"
       ],
+      "showIf": {
+        "flag": "flag.ledger_to_prosecutor",
+        "value": true
+      },
       "notes": "film: grain; end-of-reel flare",
       "cutOn": "beat",
       "performance": [
         {
           "who": "char.teddy_arce",
-          "face": "per ending: decided / decided / cold / tired",
-          "eyes": "where he's going",
-          "body": "walks (or gets in the car)",
+          "face": "decided; lighter than we've seen him",
+          "eyes": "downtown, ahead",
+          "body": "walks downtown beside Delphine",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s6b",
+      "type": "final",
+      "lensMm": 28,
+      "move": "static",
+      "framing": "Public: Teddy walks uptown up Broadway, the mirror of the game's first shot",
+      "blocking": "Per N3 §4",
+      "beats": [
+        "l7b",
+        "FADE OUT; credits over the dusk"
+      ],
+      "durationSec": 10,
+      "dialogue": [
+        "dlg.m32_prow#l7b"
+      ],
+      "showIf": {
+        "flag": "flag.ledger_to_press",
+        "value": true
+      },
+      "notes": "film: grain; end-of-reel flare",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "decided; a small private smile",
+          "eyes": "up Broadway",
+          "body": "walks uptown, as in the first shot",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s6c",
+      "type": "final",
+      "lensMm": 28,
+      "move": "static",
+      "framing": "New Pad: a dark sedan pulls up to the curb; Teddy gets in the back; it pulls away",
+      "blocking": "Per N3 §4",
+      "beats": [
+        "l7c",
+        "FADE OUT; credits over the dusk"
+      ],
+      "durationSec": 10,
+      "dialogue": [
+        "dlg.m32_prow#l7c"
+      ],
+      "showIf": {
+        "flag": "flag.ledger_kept",
+        "value": true
+      },
+      "notes": "film: grain; end-of-reel flare",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "cold; nothing behind the eyes",
+          "eyes": "the sedan's back door",
+          "body": "gets in the back without looking round",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s6d",
+      "type": "final",
+      "lensMm": 28,
+      "move": "static",
+      "framing": "Ashes: the prow empty, seen through a moving cab's window; Teddy at the wheel",
+      "blocking": "Per N3 §4",
+      "beats": [
+        "l7d",
+        "FADE OUT; credits over the dusk"
+      ],
+      "durationSec": 10,
+      "dialogue": [
+        "dlg.m32_prow#l7d"
+      ],
+      "showIf": {
+        "flag": "flag.ledger_burned",
+        "value": true
+      },
+      "notes": "film: grain; end-of-reel flare",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "tired, at peace with it",
+          "eyes": "the road",
+          "body": "drives; one glance at the empty prow",
           "lipSync": "full"
         }
       ]
@@ -225,8 +319,8 @@
       "I'll stand in the lobby. A debt is a debt."
     ],
     "dlg.m32_prow#l3": [
-      "Dusk on Broadway. Same corner. I used",
-      "to stand right here like a fire hydrant."
+      "Dusk on Broadway. Same corner.",
+      "Long enough now the dogs know me by name."
     ],
     "dlg.m32_prow#l7a": [
       "Walk with me. Downtown, this time."

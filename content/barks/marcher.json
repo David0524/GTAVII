@@ -88,7 +88,7 @@
     {
       "context": "greet_known",
       "emotion": "cold",
-      "text": "You're the one who heckled us. Some neighbour.",
+      "text": "You're the one who heckled us. Some neighbor.",
       "recall": "insulted",
       "recallAliases": [
         "antagonized"

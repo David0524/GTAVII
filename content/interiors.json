@@ -506,7 +506,7 @@
         "04:00"
       ],
       "contains": [
-        "800 worn seats",
+        "about 450 worn seats in three raked banks",
         "screen",
         "projection booth with two projectors and reel cans",
         "balcony (closed, rats)"
@@ -535,7 +535,7 @@
       "id": "interior.teletrack",
       "address": "8th Ave & W 37th St, west side",
       "facade": "street",
-      "name": "Eighth Avenue Teletrack (OTB parlour, invented)",
+      "name": "Eighth Avenue Teletrack (OTB parlor, invented)",
       "kind": "shop",
       "hours": [
         "11:00",
@@ -625,7 +625,7 @@
       "id": "interior.taxi_bureau",
       "address": "W 33rd St, 6th–7th Aves, south side (3rd floor)",
       "facade": "street",
-      "name": "Hack Licence Bureau (invented city office)",
+      "name": "Hack License Bureau (invented city office)",
       "kind": "office",
       "hours": [
         "09:00",

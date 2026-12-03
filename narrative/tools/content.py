@@ -370,6 +370,35 @@ def main():
     if (C / "activities.json").exists():
         child_scan("activities", json.loads((C / "activities.json").read_text()))
 
+    # lead verbal tics: caps per scene, per act (mission scripts) and across side/activity scripts (content/cast/leads.json speech.tic)
+    act_of = {m.get("number"): m.get("act") for m in missions.values() if m.get("number")}
+    tics = {cid: c["speech"]["tic"] for cid, c in cast.items() if isinstance(c.get("speech"), dict) and c["speech"].get("tic")}
+    tic_count = {}
+    for did, d in dialogue.items():
+        mm = re.match(r"dlg\.m(\d\d)_", did); bucket = act_of.get(int(mm.group(1))) if mm else "other"
+        per_scene = {}
+        for l in d.get("lines", []):
+            tc = tics.get(l.get("speaker"))
+            if tc and re.search(tc["match"], l.get("text", ""), re.I):
+                per_scene[l["speaker"]] = per_scene.get(l["speaker"], 0) + 1
+                tic_count.setdefault((l["speaker"], bucket), set()).add(l["text"])   # distinct lines: a reused template line is one recording
+        for sp, k in per_scene.items():
+            if k > tics[sp]["perScene"]: E(f"dialogue {did}: {sp} tic '{tics[sp]['phrase']}' used {k}x (cap {tics[sp]['perScene']} per scene)")
+    for (sp, b), texts in sorted(tic_count.items(), key=str):
+        k = len(texts); cap = tics[sp]["perOther"] if b == "other" else tics[sp]["perAct"]
+        if k > cap: E(f"{sp}: tic '{tics[sp]['phrase']}' used {k}x in {'side/activity scripts' if b == 'other' else 'act ' + str(b)} (cap {cap})")
+
+    # script-wide continuity (years vs ages, consistent numbers, known names): narrative/tools/continuity.py
+    import continuity as _cont
+    _ce, _cw, _ = _cont.run()
+    for x in _ce: E("continuity: " + x)
+    for x in _cw: W("continuity: " + x)
+
+    # US spelling in every player-facing string (narrative/tools/usspell.py; radio.json is frozen and only reported)
+    import usspell as _us
+    for _w, _word, _s, _frozen in _us.run(False):
+        (W if _frozen else E)(f"spelling: {_w}: '{_word}' -> '{_us.us(_word)}'")
+
     for x in warns: print("WARN ", x)
     for x in errs: print("ERROR", x)
     print(f"{len(archs)} archetypes, {len(pools)} bark pools ({sum(len(x['lines']) for x in pools.values())} lines), {len(acts_doc)} activities, {len(missions)}/{len(planned)} missions, {len(dialogue)} dialogue scripts, {len(triggers)} triggers, "

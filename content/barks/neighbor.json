@@ -46,12 +46,12 @@
     {
       "context": "collision",
       "emotion": "friendly",
-      "text": "Oops! Easy, mijo."
+      "text": "¡Oops! Easy, easy, cariño."
     },
     {
       "context": "player_running",
       "emotion": "worried",
-      "text": "Where's he running? Somebody sick?"
+      "text": "Where's that one running? Somebody sick?"
     },
     {
       "context": "brownout",
@@ -62,6 +62,101 @@
       "context": "night",
       "emotion": "warm",
       "text": "Late! Go to bed, you'll scare your mother."
+    },
+    {
+      "context": "greet",
+      "emotion": "warm",
+      "text": "¡Hola! Sit, we got an extra chair. We always got an extra chair."
+    },
+    {
+      "context": "greet",
+      "emotion": "warm",
+      "text": "You hungry? My mother made too much. She always makes too much."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Dominoes tonight. Bring a dollar. Bring two, you'll need it."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Look who's here! The whole block's been asking. Okay, two people."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "¡Ay, despacio! You'll knock Doña Inés off her chair!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "Where's the fire? If it's my building, tell me now."
+    },
+    {
+      "context": "player_running",
+      "emotion": "warm",
+      "text": "Running in this heat? Drink some water first! Here!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Look at that. Faster than my husband ever ran from work."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "¡Ay! My groceries! The eggs! Every egg!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Careful! That domino table's older than this building!"
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Easy! The chair! My chair has a name. It's Carlos."
+    },
+    {
+      "context": "night",
+      "emotion": "warm",
+      "text": "Late! Everybody inside! Okay, one more hand of dominoes."
+    },
+    {
+      "context": "night",
+      "emotion": "friendly",
+      "text": "Look at the towers lit up. Ten buildings, a thousand windows, all ours."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Midnight and the plaza's still talking. Nobody sleeps in August."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ay, this heat. Even the pigeons are lying down."
+    },
+    {
+      "context": "heat",
+      "emotion": "warm",
+      "text": "Hot! Bring the fan to the window! Bring the window to the fan!"
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Ninety-five. My mother says in Ponce this is spring."
+    },
+    {
+      "context": "rain",
+      "emotion": "warm",
+      "text": "Rain! Finally! Stand in it! Free shower!"
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain on the plaza and the old men won't move. They say it's good for the bones."
     },
     {
       "context": "greet_known",

@@ -159,6 +159,151 @@
       "text": "Careful down the stairs. Lights are out on the left."
     },
     {
+      "context": "greet",
+      "emotion": "tired",
+      "text": "Morning. Is the downtown running? Never mind. It's never running."
+    },
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Which way's the Long Island trains? I forget. Every day I forget."
+    },
+    {
+      "context": "greet",
+      "emotion": "annoyed",
+      "text": "Token's thirty-five cents now. Robbery with a turnstile."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Don't take the local. Nobody comes back from the local."
+    },
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Hi. Sorry. Hi. That was my whole conversation for today."
+    },
+    {
+      "context": "greet",
+      "emotion": "alarmed",
+      "text": "Hold the door! Not you. The door. Somebody, the door!"
+    },
+    {
+      "context": "greet",
+      "emotion": "tired",
+      "text": "Another day, another seventeen minutes on a platform."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Want my paper? Horoscope says I meet someone interesting. Not you. Sorry."
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Run! The doors close and the conductor laughs. I've seen it!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "brisk",
+      "text": "If you catch that train, tell it I'm coming too!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Go! You can make it! You can't make it. Go anyway!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running already? It's not even Friday. Pace yourself."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Elbows! Rush hour has rules! There are no rules!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Somebody's late for the six-oh-two. Somebody's always late for the six-oh-two."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Look at that form. Gold medal, Penn Station Olympics."
+    },
+    {
+      "context": "player_running",
+      "emotion": "brisk",
+      "text": "Take the stairs, not the escalator! The escalator's decorative!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "If you're running from the boss, I'll hold him off."
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Faster! The express skips your stop just to spite you!"
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "My briefcase! My lunch is in there! It's egg salad now!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "I just got this suit back from the cleaners!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Watch the umbrella! It's the only thing keeping me employed!"
+    },
+    {
+      "context": "collision",
+      "emotion": "tired",
+      "text": "Easy. Everybody's in a hurry. Let's all be late together."
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "Ow! Same shin the turnstile got this morning!"
+    },
+    {
+      "context": "collision",
+      "emotion": "brisk",
+      "text": "Sorry! No, you're sorry. Okay, we're both sorry. Train!"
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Last train's at one-ten. I always catch the one-twelve. There is no one-twelve."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Empty platform at midnight. Every sound is a decision."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Car's air-conditioning broke. The whole car is one big armpit."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Ninety-four degrees and I'm wearing wool. My boss says it's professional."
+    },
+    {
+      "context": "heat",
+      "emotion": "annoyed",
+      "text": "They should hand out ice with the tokens."
+    },
+    {
       "context": "greet_known",
       "emotion": "tired",
       "text": "Morning. Same train, same face. We should form a club."

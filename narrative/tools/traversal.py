@@ -123,7 +123,9 @@ def _apply(spec, table):
             if r.get("finish"): o["finish"] = r["finish"]; o["lawful"] = r.get("lawful", True)
             if r.get("then"): o["then"] = r["then"]
             if r.get("barks"): o["barks"] = r["barks"]
-            if r.get("preChase"): o["note"] = (o.get("note", "") + " The skip runs first: chase him on foot (route), then take him down.").strip()
+            if r.get("preChase"):
+                pre = "The skip runs first: chase him on foot (route), then take him down."
+                if pre not in o.get("note", ""): o["note"] = (o.get("note", "") + " " + pre).strip()
             cp = r.get("checkpointAfter")
             if cp:
                 o["checkpointAfterMarker"] = cp

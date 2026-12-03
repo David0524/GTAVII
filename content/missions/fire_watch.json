@@ -41,7 +41,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Night desk. A rumour about tonight.",
+      "text": "Night desk. A rumor about tonight.",
       "script": "dlg.m26_rumour"
     },
     {

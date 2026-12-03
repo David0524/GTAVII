@@ -239,7 +239,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Want:** Keep the Corwin open and its 200 residents housed through the summer.
 - **Need:** Stop waiting in the car: act on what he knows, even when it costs him.
 - **Secret:** In autumn 1971 he drove Mayhew to a meet on W 35th St and watched a man in a good suit get into the back seat. He has never said that he recognised the man as an assistant DA, and on 28 June he sees the same face again through a telephoto lens: Howard Lisle.
-- **Speech:** Beat-cop shorthand and grid directions; understatement; Spanish when he's tender or furious; deflects with jokes and stops joking when it matters.
+- **Speech:** Beat-cop shorthand and grid directions; understatement; Spanish when he's tender or furious; deflects with jokes and stops joking when it matters. Verbal tic: 'For the record,' the cop's report voice, used to close a door or land a joke (at most once per scene).
   - “Two blocks up, west side of Seventh. You'll smell the furs before you see the door.”
   - “I didn't take money, Carl. I took coffee. Turns out it's the same cup.”
   - “Mrs. Pruitt, nobody's moving you. Not tonight. Go back to bed, por favor.”
@@ -274,7 +274,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Want:** Take the lease on the closed beauty shop on W 37th St and move the club's money where the tax can't reach it.
 - **Need:** Accept help without turning it into a debt.
 - **Secret:** The club is $1,100 short. She lent it to Tina for her cousin's lawyer and hasn't told the other women. If they ask for a full count, she can't pay it.
-- **Speech:** Carolina vowels sanded down by Harlem; precise and counted; speaks in numbered rules; funny in a low voice; never swears near money.
+- **Speech:** Carolina vowels sanded down by Harlem; precise and counted; speaks in numbered rules; funny in a low voice; never swears near money. Verbal tic: numbered rules ('Rule one...').
   - “Rule one: I don't hold money I can't count. Rule two: I count everything.”
   - “Your badge says Brannock and your ring says married. I read both, honey.”
   - “I pressed dresses six years on Thirty-Eighth. Then the work went south. I didn't.”
@@ -310,7 +310,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Want:** Keep the firm solvent until the fall selling season without losing his buildings.
 - **Need:** Follow his money to where it lands, and own what it does there.
 - **Secret:** The coats in his vault are pledged twice, once to his bank as collateral and once to Lisle's investors. One honest inventory finishes him, which is why the brownout looks like a gift.
-- **Speech:** Formal English learned from contracts and radio; Greek proverbs translated badly on purpose; warm flattery; talks about money as if it were weather.
+- **Speech:** Formal English learned from contracts and radio; Greek proverbs translated badly on purpose; warm flattery; talks about money as if it were weather. Verbal tic: 'In Kastoria we say...', a proverb translated badly on purpose.
   - “In Kastoria we say the beaver doesn't ask who wears the coat. I am a beaver.”
   - “Everybody gets paid. That's not corruption, my friend. That's payroll.”
   - “I bought a building. Nobody told me there were people in it.”
@@ -1246,7 +1246,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Secret:** The club's shoebox lives in the Arden's boiler room, not in Delphine's room. Only he and she know.
 - **Speech:** Few words; formal ('Miss Moore'); reports facts, never feelings.
   - “Miss Moore, there's a car outside with its lights off and its motor on.”
-  - “Carried luggage forty years. I know what's heavy and what's money.”
+  - “Carried luggage thirty years. I know what's heavy and what's money.”
   - “Back stairs are open. Back stairs are always open for you.”
 - **Home:** off map
 - **Haunts:** Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Porter's stool by the service door)

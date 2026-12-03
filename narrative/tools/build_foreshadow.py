@@ -51,7 +51,7 @@ F = {
  "club_crisis": [("bark", "Rita's bar", None, "audio", "Del's got three emergencies and one pair of shoes. Somebody help that woman.")],
  "practice_chair": [("sign", "Barber shop window, 8th Ave", "'CHAIR FOR RENT · AFTER HOURS · ASK SAL'", "interiors", None)],
  "rent_day": [("prop", "The Corwin, 3rd-floor corridor and stairs (Nick owns it by Act 2)", "A rent notice under every door, and one on the stair landing with a corner torn off", "interiors", None)],
- "buyers_banquet": [("sign", "Hotel Pennsylvania lobby easel", "'WELCOME FURRIERS' BUYERS' DINNER · GRAND BALLROOM'", "interiors", None)],
+ "buyers_banquet": [("sign", "Hotel Pennsylvania lobby easel", "'WELCOME · FUR BUYERS' DINNER · GRAND BALLROOM' in gold script on a black felt easel board", "interiors", None)],
  "insomnia_drives": [("bark", "Nick's doorman", None, "audio", "Mr. Varelas went out again at two. Took the car. No tie.")],
  "projectionist": [("prop", "Velvet Moon lobby", "A film can with a torn label: 'REEL 4 OF 12'", "interiors", None)],
  "passage_shops": [("prop", "Old 33rd St passage", "A shuttered gate with a padlock newer than the gate", "interiors", None)],
@@ -90,6 +90,30 @@ AFTER = {
 }
 
 
+# Small strangers (density pass, 3 Dec 2026): one cheap tell each. Repeatable random events (ev_*) are exempt:
+# like GTA V's random events they announce themselves with a shout when they fire.
+F.update({
+ "bench_mirror": [("sign", "Madison Square Park chess tables, E 24th St side", "A hand-lettered card propped on a chess board: 'SOL PLAYS ALL COMERS · $5 A GAME'", "engine", "Sol lost again? Sol never loses. Something's funny at that table.")],
+ "served": [("sign", "Phone booth by the courthouse steps, E 27th St", "A business card wedged in the booth: 'G. PINSKY · PAPERS SERVED · DISCREET'", "engine", "That lady with the envelopes is back. Every barber on Madison's hiding somebody.")],
+ "tin_birds": [("prop", "Importers' storefronts, E 31st St", "A window full of wind-up tin birds on wire perches; one still chirping", "interiors", None)],
+ "overdue": [("sign", "The library's back steps, E 41st St", "A typed notice in a glass case: 'RARE ATLASES MAY NOT LEAVE THE MAP ROOM'", "engine", None)],
+ "strobe_kit": [("sign", "Loft door, W 23rd St & 6th Ave", "A card taped over a buzzer: 'LAZLO STUDIO · 5TH FL · NO DELIVERIES DURING SHOOTS'", "engine", None)],
+ "ghost_sign": [("sign", "Party wall over the lot, W 25th St & 6th Ave", "The faded ghost of a 1928 wall ad: THOM'S SHOE POLISH, barely readable", "engine", "See that old wall ad? Augie painted that before the Crash. Still talks about it.")],
+ "hat_wind": [("prop", "Millinery showroom windows, W 39th St", "Hats on wooden heads in a row of windows; one head bare", "interiors", None)],
+ "lost_shoe": [("sign", "Freight elevator gate, W 37th St & 7th Ave", "A stencilled plate on the gate: 'FREIGHT ONLY · GATE STICKS · LIFT HARD'", "interiors", None)],
+ "caption": [("prop", "A hotel bar off W 44th St", "Framed magazine cartoons along the bar wall; one empty frame marked NEXT WEEK", "interiors", None)],
+ "side_of_beef": [("prop", "W 43rd St & 9th Ave", "A meat truck double-parked outside a butcher's, a ticket fluttering under the wiper", "engine", None)],
+ "high_line": [("sign", "A column of the elevated freight line, W 30th St & 10th Ave", "Weeds hanging off the viaduct's edge; a plate on the column: 'DANGER · RAILROAD PROPERTY'", "engine", None)],
+ "runaway_cab": [("sign", "Fleet cab garage door, W 33rd St near 10th Ave", "A chalkboard by the door: 'CAB 12 · HANDBRAKE!! · TELL BENNY'", "engine", None)],
+ "doorman": [("prop", "The apartment block door, W 24th St & 9th Ave", "A racing form folded on the doorman's podium, two horses circled", "engine", None)],
+ "wrong_bag": [("sign", "Laundromat window, W 22nd St & 10th Ave", "A hand-lettered card: 'CHECK YOUR BAG BEFORE YOU LEAVE!! NOT RESPONSIBLE'", "engine", None)],
+ "ring_grate": [("sign", "Newsstand at W 34th St & 5th Ave", "A card on the gum rack: 'GUM 10¢ · STRING FREE'", "engine", "Another one dropped something down the grate. Every day, a ring or a token.")],
+})
+AFTER.update({
+ "ghost_sign": [("sign", "Party wall over the lot, W 25th St & 6th Ave", "The wall ad bright again: THOM'S SHOE POLISH · A SHINE FOR EVERY MAN", "engine", None)],
+ "high_line": [("prop", "The Corwin clerk room, behind the desk", "A framed print of the freight train on the High Line (int.fs_high_line_after)", "interiors", None)],
+})
+
 def main():
     side_ids = {p.stem for p in (C / "side").glob("*.json") if p.stem != "side_content"}
     rows, barks = [], []
@@ -104,7 +128,7 @@ def main():
                 r["bark"] = "barks.foreshadow"; r["context"] = k if state == "before" else f"{k}_after"
                 barks.append({"context": r["context"], "emotion": "overheard", "text": bark})
             rows.append(r)
-    missing = sorted(side_ids - set(F))
+    missing = sorted(k for k in side_ids - set(F) if not k.startswith("ev_"))
     (C / "foreshadow.json").write_text(json.dumps({"_note": "Environmental foreshadowing per side quest (oversight 2 Dec 2026). state=before: placed before the player meets the quest; state=after: replaces it once the quest resolves. Barks are in barks.foreshadow (context = quest key).",
         "entries": rows, "uncovered": missing}, ensure_ascii=False, indent=2) + "\n")
     (C / "barks" / "foreshadow.json").write_text(json.dumps({"id": "barks.foreshadow", "core": False,

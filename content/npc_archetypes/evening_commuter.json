@@ -14,8 +14,16 @@
     {
       "from": "16:30",
       "to": "20:00",
-      "area": "Broadway, 7th Ave, Penn Station approaches",
-      "activity": "commute"
+      "area": "Penn Station",
+      "activity": "commute",
+      "where": "Broadway, 7th Ave, Penn Station approaches"
+    },
+    {
+      "from": "16:30",
+      "to": "20:00",
+      "area": "Herald Square",
+      "activity": "commute",
+      "where": "Broadway, 7th Ave, Penn Station approaches"
     }
   ],
   "density": {
@@ -24,5 +32,6 @@
   },
   "barks": "barks.commuter",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

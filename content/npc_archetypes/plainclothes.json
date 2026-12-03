@@ -15,8 +15,23 @@
     {
       "from": "19:00",
       "to": "03:00",
-      "area": "8th Ave, the Deuce, Bryant Park",
-      "activity": "work"
+      "area": "Eighth Avenue Strip",
+      "activity": "work",
+      "where": "8th Ave, the Deuce, Bryant Park"
+    },
+    {
+      "from": "19:00",
+      "to": "03:00",
+      "area": "42nd Street",
+      "activity": "work",
+      "where": "8th Ave, the Deuce, Bryant Park"
+    },
+    {
+      "from": "19:00",
+      "to": "03:00",
+      "area": "Bryant Park",
+      "activity": "work",
+      "where": "8th Ave, the Deuce, Bryant Park"
     }
   ],
   "density": {
