@@ -23,6 +23,7 @@ import { VENDOR_SPECS, type VendorPropId } from '../props/vendorModels';
 import type { VendorView } from '../props/VendorProps';
 import { Horse, DUCHESS } from '../horse/Horse';
 import { HorseViews } from '../horse/HorseViews';
+import { Carriage } from '../carriage/Carriage';
 import type { GaitInput } from '../horse/gait';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -483,12 +484,13 @@ export async function runTestLot() {
       e.h.object.rotation.y = y;
       e.h.object.position.x -= Math.sin(y) * e.input.speed * DT; e.h.object.position.z -= Math.cos(y) * e.input.speed * DT;
       e.h.update(DT, e.input);
+      e.carriage?.update(DT);
     }
     horseViews.sync(horseViewList, DT, camera.position);
     physMs = physMs * 0.95 + (performance.now() - t0) * 0.05;
   };
   let acc = 0;
-  const horses: { h: Horse; input: GaitInput; turn?: number }[] = [];
+  const horses: { h: Horse; input: GaitInput; turn?: number; carriage?: Carriage }[] = [];
   const horseViews = new HorseViews(scene, { quality: qname as never });
   const horseViewList: { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number }[] = [];
 
@@ -605,7 +607,12 @@ export async function runTestLot() {
       h.setPose(pose.x, 0, pose.z, pose.yaw); scene.add(h.object);
       const e = { h, input, turn: 0 }; horses.push(e); return e;
     },
-    clearHorses() { for (const e of horses) e.h.dispose(); horses.length = 0; },
+    clearHorses() { for (const e of horses) { e.carriage?.dispose(); e.h.dispose(); } horses.length = 0; },
+    /** A park carriage hitched to a horse entry (the horse needs tack 'carriage'); it follows the horse each frame. */
+    addCarriage(e: { h: Horse; carriage?: Carriage }, o: ConstructorParameters<typeof Carriage>[0] = {}) {
+      const c = new Carriage(o); scene.add(c.object); c.heightAt = (x, z) => roadHeight(x, z); c.hitch(e.h); e.carriage = c; return c;
+    },
+    Carriage,
     horses, Horse, DUCHESS, horseViews, horseViewList,
     hill: { x: HILL_X, heightAt: (x: number, z: number) => roadHeight(x, z) },
     moveTraffic,

@@ -144,6 +144,8 @@ export class Horse {
   /** world points for live reins (rider's or driver's hands) / lead (leader's hand), or null */
   reinsTo: THREE.Vector3 | null = null;
   leadTo: THREE.Vector3 | null = null;
+  /** Carriage harness: world points the traces run back to (the singletree's ends, L and R); null = hang loose behind */
+  traceTo: [THREE.Vector3, THREE.Vector3] | null = null;
   private lastYaw = 0; private yawRate = 0;
 
   constructor(o: HorseOptions = {}) {

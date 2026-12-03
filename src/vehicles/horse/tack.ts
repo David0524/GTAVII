@@ -350,7 +350,7 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
         }
         for (const [i, s] of (['L', 'R'] as const).entries()) if (traces.length) {
           const a = local(h, B.neck1, hameTug[s]);
-          const end = new THREE.Vector3(hameTug[s][0] * 1.1, 0.98 * k, bp(B.pelvis)[2] + 0.95 * k);
+          const end = h.traceTo ? toLocal(h, h.traceTo[i]) : new THREE.Vector3(hameTug[s][0] * 1.1, 0.98 * k, bp(B.pelvis)[2] + 0.95 * k);
           traces[i].set([a, end], 0.015);
         }
       }
