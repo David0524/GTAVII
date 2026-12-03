@@ -26,7 +26,7 @@ export interface CharacterLike {
 }
 export interface CharacterFactoryLike { spawn(scene: THREE.Object3D, desc: { seed: number; hero?: string }): CharacterLike }
 
-interface Live { ch: CharacterLike; cast: string; full: string; upper: string }
+interface Live { ch: CharacterLike; cast: string; full: string; upper: string; props?: string }
 type Pose = { x: number; y?: number; z: number; heading: number };
 
 export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[] } {
@@ -69,6 +69,13 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
       if (la) { const h = f.root.heading, dx = la[0] - f.root.x, dz = la[2] - f.root.z, L = Math.hypot(dx, dz); if (L > 0.05 && (-Math.sin(h) * dx - Math.cos(h) * dz) / L < Math.cos((110 * Math.PI) / 180)) la = null; }
       a.ch.lookAt(la ? v.set(la[0], la[1], la[2]) : null);
       for (const side of ['l', 'r'] as const) { const k = f.ik[`hand_${side}`]; a.ch.setHandTarget(side, k ? new THREE.Vector3(...k.at) : null, k?.weight ?? 0); }
+      // hand props (characters b68bdb1b attachProp): re-attach only when the set changes; attach '' / null = the prop's usual bone
+      const pk = JSON.stringify(f.props);
+      if (pk !== a.props) {
+        a.props = pk;
+        const ap = (a.ch as unknown as { attachProp?: (id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]) => unknown }).attachProp;
+        if (ap) { ap.call(a.ch, null); for (const q of f.props) { try { ap.call(a.ch, q.prop, q.attach || undefined, q.offset, q.rot); } catch { /* unknown prop id */ } } }
+      }
     },
     handOff(id, after, pose) {
       const a = live.get(id); if (!a) return;

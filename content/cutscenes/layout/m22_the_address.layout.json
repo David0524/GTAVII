@@ -3,11 +3,108 @@
  "format": "t74-cutscene-layout",
  "version": 1,
  "_about": "Layout layer for content/cutscenes/m22_the_address.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.",
+ "film": {
+  "grade": "tungsten",
+  "exposureEV": -0.5,
+  "vignette": 1.3
+ },
  "interior": "interior.corwin_lobby",
  "anchor": {
   "x": -282,
   "z": -679.5
  },
+ "props": [
+  {
+   "kind": "prop:hollis_radio",
+   "at": {
+    "x": -283.05,
+    "y": 1.82,
+    "z": -678.9
+   },
+   "heading": -1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -280.7,
+    "y": 0.82,
+    "z": -679.9
+   },
+   "heading": 1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -279.8,
+    "y": 0.82,
+    "z": -679.9
+   },
+   "heading": 1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -278.9,
+    "y": 0.82,
+    "z": -679.9
+   },
+   "heading": 1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -280.7,
+    "y": 0.82,
+    "z": -681
+   },
+   "heading": 1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -279.8,
+    "y": 0.82,
+    "z": -681
+   },
+   "heading": 1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -278.9,
+    "y": 0.82,
+    "z": -681
+   },
+   "heading": 1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -280.7,
+    "y": 0.82,
+    "z": -682.1
+   },
+   "heading": 1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -279.8,
+    "y": 0.82,
+    "z": -682.1
+   },
+   "heading": 1.57
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -278.9,
+    "y": 0.82,
+    "z": -682.1
+   },
+   "heading": 1.57
+  }
+ ],
  "cast": {
   "odessa": {
    "cast": "char.odessa_pruitt",
@@ -563,7 +660,14 @@
        "blend": 0
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "newspaper",
+       "attach": "hand_l"
+      }
+     ]
     },
     "manny": {
      "keys": [
@@ -745,6 +849,13 @@
       }
      ],
      "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "phone_handset",
+       "attach": "hand_r"
+      }
+     ],
      "ik": [
       {
        "t": 0.3,

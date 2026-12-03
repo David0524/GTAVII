@@ -3,6 +3,29 @@
  "format": "t74-cutscene-layout",
  "version": 1,
  "_about": "Layout layer for content/cutscenes/m31_the_vote.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.",
+ "film": {
+  "grade": "fluorescent",
+  "exposureEV": -0.2
+ },
+ "props": [
+  {
+   "kind": "furniture:dust_sheets",
+   "at": {
+    "x": -843.77,
+    "y": -2.32,
+    "z": -1136.69
+   },
+   "state": "sheeted"
+  },
+  {
+   "kind": "furniture:shampoo_sink",
+   "at": {
+    "x": -842.2,
+    "y": -2.32,
+    "z": -1139.85
+   }
+  }
+ ],
  "interior": "interior.beauty_shop",
  "anchor": {
   "x": -842.55,
@@ -169,6 +192,13 @@
       }
      ],
      "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "key_on_string",
+       "attach": "hand_r"
+      }
+     ],
      "ik": [
       {
        "t": 0,
@@ -260,6 +290,13 @@
       }
      ],
      "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "key_on_string",
+       "attach": "hand_r"
+      }
+     ],
      "ik": [
       {
        "t": 0.4,
