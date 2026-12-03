@@ -282,11 +282,11 @@ function albedoNode() {
       const lap = smoothstep(0.0, 0.012, strip).mul(float(1).sub(smoothstep(0.012, 0.035, strip)));
       const shadowL = float(1).sub(smoothstep(0.035, 0.07, strip)).mul(smoothstep(0.012, 0.035, strip));
       const fade = smoothstep(0.38, 0.82, fbm(uvv.mul(0.12).add(2.0)));
-      const repair = smoothstep(0.64, 0.68, fbm(uvv.mul(0.45).add(9.0)).add(noise2(uvv.mul(9)).mul(0.04)));
-      const gravelM = smoothstep(0.6, 0.72, fbm(uvv.mul(0.22).add(4.0)));
+      const repair = smoothstep(0.7, 0.74, fbm(uvv.mul(0.45).add(9.0)).add(noise2(uvv.mul(9)).mul(0.04)));
+      const gravelM = smoothstep(0.72, 0.82, fbm(uvv.mul(0.22).add(4.0)));   // patches, not a blanket
       const grit = noise2(uvv.mul(70)), stones = step(0.55, noise2(uvv.mul(38)));
       const base = mix(c, vec3(0.3, 0.29, 0.28), fade.mul(0.65)).mul(grit.mul(0.18).add(0.91)).mul(float(1).sub(shadowL.mul(0.25))).add(lap.mul(0.05));
-      const gravel = mix(vec3(0.36, 0.34, 0.31), vec3(0.52, 0.49, 0.44), stones).mul(noise2(uvv.mul(17)).mul(0.25).add(0.8));
+      const gravel = mix(vec3(0.2, 0.19, 0.18), vec3(0.32, 0.3, 0.27), stones).mul(noise2(uvv.mul(17)).mul(0.25).add(0.8));
       col.assign(mix(mix(base, c.mul(0.45), repair.mul(0.9)), gravel, gravelM.mul(float(1).sub(repair))));
     });
     // 20 glass block
@@ -424,6 +424,8 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024 } = {}): 
 export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const mat = new THREE.MeshBasicNodeMaterial();
   const light = attribute('light', 'vec4');
+  // the window/sky colour by time of day (same uniform as the opaque material): decals in the window channel follow it
+  const winG = uniform(new THREE.Color(0.6, 0.62, 0.66)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.window ?? new THREE.Color(0.6, 0.62, 0.66));
   const lampPower = uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1);
   const fres = float(1).sub(abs(dot(normalView, positionViewDirection))).pow(3);
   // world position wrapped before hashing: the sin hash (h21) breaks down at |p| ~ 1e2..1e3 in float32 and turned
@@ -456,7 +458,7 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const streak = exp(along.div(gR.mul(0.5)).pow(2).add(across.div(gR.mul(0.055)).pow(2)).mul(-1.0)).mul(0.8);
   const glintOp = streak.mul(float(1).sub(gvy).pow(2).mul(0.6).add(0.08)).mul(float(1).sub(patG.z.mul(0.85))).mul(lampPower);
   // lit floor colour under a decal (baked lamp + window light), for the wear and puddle overlays
-  const litG = light.xyz.mul(lampPower).add(light.w.mul(vec3(0.6, 0.62, 0.66))).add(0.02);
+  const litG = light.xyz.mul(lampPower).add(light.w.mul(winG)).add(0.02);
   const wq = mod(positionWorld.xz, float(37));   // wrapped before hashing (see dirt)
   // 30 traffic wear (oversight: "real wear has no edges"): uv.x along the lane in metres (length in pat.w), uv.y across
   // (half-width in pat.y). A wide Gaussian across the lane whose centre line and width wander with low-frequency noise,
@@ -480,8 +482,8 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const pd = length(uvG).div(pR);
   const pIn = float(1).sub(smoothstep(pEdge.sub(0.04), pEdge, pd)), pWet = float(1).sub(smoothstep(pEdge, pEdge.add(0.12), pd));
   const pFres = float(1).sub(gvy).pow(4);
-  const skyR = vec3(0.5, 0.58, 0.72).mul(light.w).add(light.xyz.mul(lampPower).mul(1.2));   // v2: the sky (window/outdoor channel) or the room's lights
-  const pudCol = mix(vec3(0.03, 0.035, 0.04).mul(litG), skyR.add(vec3(0.03)), pFres.mul(0.8).add(0.15));
+  const skyR = winG.mul(light.w.mul(0.45)).mul(vec3(0.82, 0.92, 1.08)).add(light.xyz.mul(lampPower).mul(1.2));   // the sky by time of day (it glared white at dusk)   // v2: the sky (window/outdoor channel) or the room's lights
+  const pudCol = mix(vec3(0.03, 0.035, 0.04).mul(litG), skyR.add(vec3(0.02)), pFres.mul(0.7).add(0.06));
   const pudOp = max(pIn.mul(pFres.mul(0.35).add(0.62)), pWet.mul(0.28));
   mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, glassCol))));
   mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, glassOp))));

@@ -131,7 +131,10 @@ export class Kit {
   }
   /** A flat polygon at height y (x/z ring, either winding), ear-clipped, facing up: roof membranes over a footprint. */
   polyFloor(ring: ArrayLike<number>, y: number, mat: Mat) {
-    const pts: [number, number][] = []; for (let i = 0; i < ring.length; i += 2) pts.push([ring[i], ring[i + 1]]);
+    const raw: [number, number][] = []; for (let i = 0; i < ring.length; i += 2) raw.push([ring[i], ring[i + 1]]);
+    // drop duplicate and collinear points (they stalled the ear clipper and left holes)
+    const pts = raw.filter((p, i) => { const a = raw[(i + raw.length - 1) % raw.length], b = raw[(i + 1) % raw.length]; return Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) > 1e-6 && Math.hypot(p[0] - a[0], p[1] - a[1]) > 1e-4; });
+    if (pts.length < 3) return;
     let area = 0; for (let i = 0; i < pts.length; i++) { const j = (i + 1) % pts.length; area += pts[i][0] * pts[j][1] - pts[j][0] * pts[i][1]; }
     const ord = pts.map((_, i) => i); if (area < 0) ord.reverse();
     const base = this.m.vcount; for (const [px, pz] of pts) this.m.v(px, y + this.oy, pz, 0, 1, 0, px, pz, mat);
@@ -146,7 +149,7 @@ export class Kit {
         if (ord.some((p) => p !== a && p !== b && p !== c2 && inside(p, a, b, c2))) continue;
         this.m.tri(base + a, base + c2, base + b); ord.splice(i, 1); cut = true; break;   // CCW in x/z faces -y: swap for +y
       }
-      if (!cut) break;
+      if (!cut) { for (let i = 1; i < ord.length - 1; i++) this.m.tri(base + ord[0], base + ord[i + 1], base + ord[i]); ord.length = 0; break; }   // fallback: a fan
     }
     if (ord.length === 3) this.m.tri(base + ord[0], base + ord[2], base + ord[1]);
     this.glassContacts.push([Math.min(...pts.map((p) => p[0])), y + this.oy - 0.02, Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), y + this.oy, Math.max(...pts.map((p) => p[1]))]);
