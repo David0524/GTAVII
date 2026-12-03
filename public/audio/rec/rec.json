@@ -1,0 +1,496 @@
+{
+ "rec.bird.sparrow": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.sparrow.0.webm",
+    "aac": "audio/rec/rec.bird.sparrow.0.m4a",
+    "bytesOpus": 8864,
+    "bytesAac": 10527,
+    "seconds": 0.6
+   },
+   {
+    "opus": "audio/rec/rec.bird.sparrow.1.webm",
+    "aac": "audio/rec/rec.bird.sparrow.1.m4a",
+    "bytesOpus": 10622,
+    "bytesAac": 12707,
+    "seconds": 0.74
+   },
+   {
+    "opus": "audio/rec/rec.bird.sparrow.2.webm",
+    "aac": "audio/rec/rec.bird.sparrow.2.m4a",
+    "bytesOpus": 9343,
+    "bytesAac": 11181,
+    "seconds": 0.64
+   },
+   {
+    "opus": "audio/rec/rec.bird.sparrow.3.webm",
+    "aac": "audio/rec/rec.bird.sparrow.3.m4a",
+    "bytesOpus": 8682,
+    "bytesAac": 10605,
+    "seconds": 0.6
+   },
+   {
+    "opus": "audio/rec/rec.bird.sparrow.4.webm",
+    "aac": "audio/rec/rec.bird.sparrow.4.m4a",
+    "bytesOpus": 9710,
+    "bytesAac": 11285,
+    "seconds": 0.66
+   },
+   {
+    "opus": "audio/rec/rec.bird.sparrow.5.webm",
+    "aac": "audio/rec/rec.bird.sparrow.5.m4a",
+    "bytesOpus": 8383,
+    "bytesAac": 10394,
+    "seconds": 0.58
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 670176,
+    "url": "https://freesound.org/people/freemaster2/sounds/670176/",
+    "author": "freemaster2",
+    "title": "House sparrows",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      11.18,
+      11.78
+     ],
+     [
+      6.84,
+      7.58
+     ],
+     [
+      1.16,
+      1.8
+     ],
+     [
+      0.28,
+      0.88
+     ],
+     [
+      9.74,
+      10.4
+     ],
+     [
+      8.76,
+      9.34
+     ]
+    ],
+    "note": "sparrows outside a flat"
+   }
+  ]
+ },
+ "rec.bird.robin": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.robin.0.webm",
+    "aac": "audio/rec/rec.bird.robin.0.m4a",
+    "bytesOpus": 7719,
+    "bytesAac": 9764,
+    "seconds": 0.54
+   },
+   {
+    "opus": "audio/rec/rec.bird.robin.1.webm",
+    "aac": "audio/rec/rec.bird.robin.1.m4a",
+    "bytesOpus": 10057,
+    "bytesAac": 12378,
+    "seconds": 0.72
+   },
+   {
+    "opus": "audio/rec/rec.bird.robin.2.webm",
+    "aac": "audio/rec/rec.bird.robin.2.m4a",
+    "bytesOpus": 8425,
+    "bytesAac": 10815,
+    "seconds": 0.62
+   },
+   {
+    "opus": "audio/rec/rec.bird.robin.3.webm",
+    "aac": "audio/rec/rec.bird.robin.3.m4a",
+    "bytesOpus": 8854,
+    "bytesAac": 11076,
+    "seconds": 0.64
+   },
+   {
+    "opus": "audio/rec/rec.bird.robin.4.webm",
+    "aac": "audio/rec/rec.bird.robin.4.m4a",
+    "bytesOpus": 7537,
+    "bytesAac": 9791,
+    "seconds": 0.54
+   },
+   {
+    "opus": "audio/rec/rec.bird.robin.5.webm",
+    "aac": "audio/rec/rec.bird.robin.5.m4a",
+    "bytesOpus": 8024,
+    "bytesAac": 10433,
+    "seconds": 0.58
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 616969,
+    "url": "https://freesound.org/people/TRP/sounds/616969/",
+    "author": "TRP",
+    "title": "210504 American Robin, dawn song close, roof, urban residential",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      114,
+      114.54
+     ],
+     [
+      88.56,
+      89.28
+     ],
+     [
+      63.66,
+      64.28
+     ],
+     [
+      54.92,
+      55.56
+     ]
+    ],
+    "note": "urban dawn song"
+   },
+   {
+    "freesound": 616529,
+    "url": "https://freesound.org/people/TRP/sounds/616529/",
+    "author": "TRP",
+    "title": "120312 American Robin, early morning song, urban residential",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      20.98,
+      21.52
+     ],
+     [
+      8.62,
+      9.2
+     ]
+    ],
+    "note": "urban morning song"
+   }
+  ]
+ },
+ "rec.bird.dove": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.dove.0.webm",
+    "aac": "audio/rec/rec.bird.dove.0.m4a",
+    "bytesOpus": 15077,
+    "bytesAac": 19885,
+    "seconds": 1.2
+   },
+   {
+    "opus": "audio/rec/rec.bird.dove.1.webm",
+    "aac": "audio/rec/rec.bird.dove.1.m4a",
+    "bytesOpus": 22585,
+    "bytesAac": 30415,
+    "seconds": 1.84
+   },
+   {
+    "opus": "audio/rec/rec.bird.dove.2.webm",
+    "aac": "audio/rec/rec.bird.dove.2.m4a",
+    "bytesOpus": 14109,
+    "bytesAac": 18637,
+    "seconds": 1.12
+   },
+   {
+    "opus": "audio/rec/rec.bird.dove.3.webm",
+    "aac": "audio/rec/rec.bird.dove.3.m4a",
+    "bytesOpus": 20803,
+    "bytesAac": 27903,
+    "seconds": 1.7
+   },
+   {
+    "opus": "audio/rec/rec.bird.dove.4.webm",
+    "aac": "audio/rec/rec.bird.dove.4.m4a",
+    "bytesOpus": 22309,
+    "bytesAac": 30145,
+    "seconds": 1.82
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 456930,
+    "url": "https://freesound.org/people/nathankwright/sounds/456930/",
+    "author": "nathankwright",
+    "title": "mourning_dove _2017-06-06.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      40.18,
+      41.38
+     ],
+     [
+      56.96,
+      58.8
+     ],
+     [
+      29.36,
+      30.48
+     ],
+     [
+      6.14,
+      7.84
+     ],
+     [
+      19.14,
+      20.96
+     ]
+    ],
+    "note": "mourning dove coos"
+   }
+  ]
+ },
+ "rec.bird.pigeon": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.pigeon.0.webm",
+    "aac": "audio/rec/rec.bird.pigeon.0.m4a",
+    "bytesOpus": 10520,
+    "bytesAac": 12198,
+    "seconds": 0.7
+   },
+   {
+    "opus": "audio/rec/rec.bird.pigeon.1.webm",
+    "aac": "audio/rec/rec.bird.pigeon.1.m4a",
+    "bytesOpus": 15701,
+    "bytesAac": 20570,
+    "seconds": 1.06
+   },
+   {
+    "opus": "audio/rec/rec.bird.pigeon.2.webm",
+    "aac": "audio/rec/rec.bird.pigeon.2.m4a",
+    "bytesOpus": 17316,
+    "bytesAac": 20938,
+    "seconds": 1.24
+   },
+   {
+    "opus": "audio/rec/rec.bird.pigeon.3.webm",
+    "aac": "audio/rec/rec.bird.pigeon.3.m4a",
+    "bytesOpus": 12988,
+    "bytesAac": 16735,
+    "seconds": 1
+   },
+   {
+    "opus": "audio/rec/rec.bird.pigeon.4.webm",
+    "aac": "audio/rec/rec.bird.pigeon.4.m4a",
+    "bytesOpus": 6872,
+    "bytesAac": 9323,
+    "seconds": 0.52
+   },
+   {
+    "opus": "audio/rec/rec.bird.pigeon.5.webm",
+    "aac": "audio/rec/rec.bird.pigeon.5.m4a",
+    "bytesOpus": 6438,
+    "bytesAac": 8814,
+    "seconds": 0.48
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 701282,
+    "url": "https://freesound.org/people/5ro4/sounds/701282/",
+    "author": "5ro4",
+    "title": "pigeon walking and cooing.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      21.74,
+      22.44
+     ],
+     [
+      28.86,
+      29.92
+     ],
+     [
+      34.52,
+      35.76
+     ],
+     [
+      32.1,
+      33.1
+     ]
+    ],
+    "note": "a pigeon cooing"
+   },
+   {
+    "freesound": 811709,
+    "url": "https://freesound.org/people/vhio/sounds/811709/",
+    "author": "vhio",
+    "title": "AMBNaut Rock pigeons nesting in an old dock building",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      196.5,
+      197.02
+     ],
+     [
+      26.68,
+      27.16
+     ]
+    ],
+    "note": "rock pigeons in a dock building"
+   }
+  ]
+ },
+ "rec.bird.starling": {
+  "group": "park",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.bird.starling.0.webm",
+    "aac": "audio/rec/rec.bird.starling.0.m4a",
+    "bytesOpus": 6047,
+    "bytesAac": 7553,
+    "seconds": 0.4
+   },
+   {
+    "opus": "audio/rec/rec.bird.starling.1.webm",
+    "aac": "audio/rec/rec.bird.starling.1.m4a",
+    "bytesOpus": 9234,
+    "bytesAac": 11091,
+    "seconds": 0.64
+   },
+   {
+    "opus": "audio/rec/rec.bird.starling.2.webm",
+    "aac": "audio/rec/rec.bird.starling.2.m4a",
+    "bytesOpus": 4965,
+    "bytesAac": 6146,
+    "seconds": 0.32
+   },
+   {
+    "opus": "audio/rec/rec.bird.starling.3.webm",
+    "aac": "audio/rec/rec.bird.starling.3.m4a",
+    "bytesOpus": 6628,
+    "bytesAac": 8803,
+    "seconds": 0.48
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 264487,
+    "url": "https://freesound.org/people/ikayuka/sounds/264487/",
+    "author": "ikayuka",
+    "title": "starlings / sturnus vulgaris",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      141.4,
+      141.8
+     ],
+     [
+      14.22,
+      14.86
+     ],
+     [
+      139.34,
+      139.66
+     ],
+     [
+      43.36,
+      43.84
+     ]
+    ],
+    "note": "starling calls"
+   }
+  ]
+ },
+ "rec.rain.umbrella": {
+  "group": "rec",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.rain.umbrella.0.webm",
+    "aac": "audio/rec/rec.rain.umbrella.0.m4a",
+    "bytesOpus": 95713,
+    "bytesAac": 143365,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 593191,
+    "url": "https://freesound.org/people/dannydandanshababaloo/sounds/593191/",
+    "author": "dannydandanshababaloo",
+    "title": "Rain From Under Umbrella.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      77,
+      86
+     ]
+    ],
+    "note": "standing under an umbrella in the rain"
+   }
+  ]
+ },
+ "rec.room": {
+  "group": "rec",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.room.0.webm",
+    "aac": "audio/rec/rec.room.0.m4a",
+    "bytesOpus": 89289,
+    "bytesAac": 130097,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 426767,
+    "url": "https://freesound.org/people/cMilan/sounds/426767/",
+    "author": "cMilan",
+    "title": "Apartment Room Tone.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      2,
+      11
+     ]
+    ],
+    "note": "room tone of a city apartment"
+   }
+  ]
+ },
+ "rec.wash": {
+  "group": "rec",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.wash.0.webm",
+    "aac": "audio/rec/rec.wash.0.m4a",
+    "bytesOpus": 89261,
+    "bytesAac": 130213,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 776263,
+    "url": "https://freesound.org/people/soundandmelodies/sounds/776263/",
+    "author": "soundandmelodies",
+    "title": "AMB-Night,Quiet,DistantTraffic,Lisbon,Portugal",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      42.5,
+      51.5
+     ]
+    ],
+    "note": "distant traffic over a quiet city at night"
+   }
+  ]
+ }
+}

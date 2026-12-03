@@ -166,6 +166,24 @@ if (existsSync(join(CONTENT, 'radio.json'))) {
   for (const s of JSON.parse(readFileSync(join(CONTENT, 'radio.json'), 'utf8')).stations ?? []) (s.patter ?? []).forEach((p: { text: string }, i: number) => add(`dj.${s.id}`, 'radio', p.text, `${s.id}.p${i}`));
 }
 
+// ------------------------------------------------------------------ language runs
+// Spanish and Greek greetings in the lines (¡Hola!, ¡Cuidado!, cariño, Kaliméra...) are read natively: the line is cut into
+// runs and foreign runs use eSpeak's Spanish voice (same variant, pitch and rate). Greek written in Latin letters reads
+// closest with the Spanish letter rules (ka-li-MÉ-ra). Names stay English unless listed (János is Hungarian: left alone).
+const ES_WORDS = new Set(['hola', 'oye', 'mijo', 'mija', 'gracias', 'vamos', 'vámonos', 'mira', 'cuidado', 'despacio', 'ay', 'dios', 'mío', 'señor', 'señora', 'doña', 'don', 'bueno', 'buenos', 'buenas', 'días', 'noches', 'tardes', 'claro', 'cariño', 'oops', 'inés', 'kaliméra', 'kalimera', 'yiasou', 'yasou', 'opa', 'efharisto']);
+export function langRuns(text: string): { lang: 'en' | 'es'; text: string }[] {
+  const out: { lang: 'en' | 'es'; text: string }[] = [];
+  // Inside ¡...! / ¿...? everything is Spanish; elsewhere word by word.
+  for (const tok of text.split(/(\s+)/)) {
+    const w = tok.toLowerCase().replace(/[^a-zñáéíóúü]/g, '');
+    const inBang = out.length && out[out.length - 1].lang === 'es' && /^[¡¿]/.test(out[out.length - 1].text.trim()) && !/[!?]$/.test(out[out.length - 1].text.trim());
+    const es = /^\s+$/.test(tok) ? (out.length ? out[out.length - 1].lang === 'es' : false) : (/[¡¿ñáéíóúü]/i.test(tok) && w !== 'jános') || ES_WORDS.has(w) || !!inBang;
+    const lang = es ? 'es' : 'en';
+    if (out.length && out[out.length - 1].lang === lang) out[out.length - 1].text += tok; else out.push({ lang, text: tok });
+  }
+  return out.map((r) => ({ lang: r.lang, text: r.text })).filter((r) => r.text.trim());
+}
+
 // ------------------------------------------------------------------ render
 const EMO: Record<string, [number, number, string]> = { // rate %, pitch %, volume
   flat: [0, -4, 'medium'], wry: [-3, 2, 'medium'], warm: [-5, 3, 'medium'], dry: [0, -3, 'medium'], inner: [-10, -4, 'soft'], low: [-10, -10, 'soft'],
@@ -194,13 +212,17 @@ async function render(j: Job) {
 }
 async function renderOne(j: Job) {
   const webm = join(CACHE, `${j.key}.webm`), m4a = join(CACHE, `${j.key}.m4a`); const c = castOf(j.speaker);
-  const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}`;
+  const runs = langRuns(j.text), mixed = runs.some((r) => r.lang === 'es');
+  const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}${mixed ? ' +es runs' : ''}`;
   if (old.files[j.key]?.voice === voiceStr && existsSync(webm) && existsSync(m4a)) { files[j.key] = old.files[j.key]; skipped++; return; }
   const [rate, pitch, vol] = EMO[j.emotion] ?? [0, 0, 'medium'];
   const tmp2 = join(tmpdir(), `t74v-${j.key}-n.wav`);
   // Emotion as rate/pitch offsets (synthesis is synchronous; ffmpeg encodes run in parallel below).
-  espeak.set_voice(`en-us+${c.variant}`); espeak.set_rate(Math.round(c.speed * (1 + rate / 100))); espeak.set_pitch(Math.max(0, Math.min(99, Math.round(c.pitch * (1 + pitch / 100)))));
-  const parts: Int16Array[] = []; espeak.synthesize(j.text, (d: Int16Array) => { if (d) parts.push(d); return 0; });
+  const parts: Int16Array[] = [];
+  for (const r of mixed ? runs : [{ lang: 'en' as const, text: j.text }]) {
+    espeak.set_voice(`${r.lang === 'es' ? 'es' : 'en-us'}+${c.variant}`); espeak.set_rate(Math.round(c.speed * (1 + rate / 100))); espeak.set_pitch(Math.max(0, Math.min(99, Math.round(c.pitch * (1 + pitch / 100)))));
+    espeak.synthesize(r.text, (d: Int16Array) => { if (d) parts.push(d); return 0; });
+  }
   const x = new Float32Array(parts.reduce((s2, p2) => s2 + p2.length, 0)); { let o = 0; for (const p2 of parts) { for (let i = 0; i < p2.length; i++) x[o + i] = p2[i] / 32768; o += p2.length; } }
   const sr = SR_TTS;
   // Trim leading/trailing silence, gentle high-pass, and normalise every line to the same loudness.
