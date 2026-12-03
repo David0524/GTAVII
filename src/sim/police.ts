@@ -22,7 +22,7 @@ import { despawnPed, setPedGoal, spawnPedNear } from './peds';
 
 export type PoliceGoal =
   | { kind: 'patrol'; around: [number, number]; radius: number; maxSpeed?: number }
-  | { kind: 'goto'; x: number; z: number; urgent?: boolean; maxSpeed?: number }
+  | { kind: 'goto'; x: number; z: number; urgent?: boolean; maxSpeed?: number; /** on arrival, park across the lanes (a cutoff car's roadblock) */ block?: boolean }
   | { kind: 'search'; x: number; z: number; radius: number; maxSpeed?: number }
   | { kind: 'pursue'; target: string; maxSpeed?: number }
   | { kind: 'boxIn'; target: string; maxSpeed?: number }
@@ -282,9 +282,11 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
     if (c.mode === 'boxIn' && d < 9 && v.v < 3) { v.state = 'boxIn'; v.dwell = Infinity; arrive(S, c); }
     if (c.mode === 'ram' && c.target && considerRam(S, v, c.target)) return true;
     // siren pursuit only: a block against a one-way when the legal way round is much longer
-    if ((c.mode === 'pursue' || c.mode === 'ram') && c.siren && S.allowContraflow !== false && considerContraflow(S, v, gx, gz)) return true;
+    if ((c.mode === 'pursue' || c.mode === 'ram' || c.mode === 'boxIn') && c.siren && S.allowContraflow !== false && considerContraflow(S, v, gx, gz)) return true;
     return false;
   }
+  // a police car racing to cut the suspect off (urgent goto, siren): a block against a one-way when it pays
+  if (c.mode === 'goto' && c.urgent && c.siren && (!c.role || c.role === 'police') && !c.arrived && d > 40 && S.allowContraflow !== false && considerContraflow(S, v, gx, gz)) return true;
   // close enough (goto): pull in right here
   if ((c.mode === 'goto' || c.mode === 'roadblock') && !c.arrived && d < (c.arriveR ?? 45) && v.stopLink !== v.link) {
     const at = v.s + Math.max(4, v.v * v.v / 5);
@@ -315,7 +317,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   }
   if ((c.mode === 'goto' || c.mode === 'roadblock') && !c.arrived && v.stopLink === v.link && v.s >= v.stopAt - 3 && v.v < 1 && v.s > v.len / 2 + 1.5) { // (never parked with its tail in the junction)
     v.stopLink = -1; v.stopAt = -1; v.v = 0;
-    if (c.mode === 'roadblock') startRoadblock(S, v);
+    if (c.mode === 'roadblock' || c.block) startRoadblock(S, v); // (goto {block}: a cutoff car parks across the lanes)
     else { v.state = 'onScene'; v.dwell = c.role === 'ambulance' ? S.rng.range(40, 80) : c.role === 'fire' ? S.rng.range(120, 240) : c.role === 'tow' ? S.rng.range(20, 30) : Infinity; v.latTarget = v.lat; } // stay put: the kerb may already be taken
     arrive(S, c);
     return false;
@@ -335,7 +337,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
     const sGoal = v.stopLink === v.link ? v.stopAt : sHere;
     if (v.stopLink === v.link && v.s >= sGoal - 3 && v.v < 1 && v.s > v.len / 2 + 1.5) {
       v.stopLink = -1; v.stopAt = -1; v.v = 0;
-      if (c.mode === 'roadblock') startRoadblock(S, v);
+      if (c.mode === 'roadblock' || c.block) startRoadblock(S, v); // (goto {block}: a cutoff car parks across the lanes)
       else { v.state = 'onScene'; v.dwell = c.role === 'ambulance' ? S.rng.range(40, 80) : c.role === 'fire' ? S.rng.range(120, 240) : c.role === 'tow' ? S.rng.range(20, 30) : Infinity; v.latTarget = v.lat; } // stay put: the kerb may already be taken
       arrive(S, c);
     }
@@ -439,6 +441,7 @@ export function spawnPolice(S: SimCore, opts: { kind: 'foot' | 'car'; x: number;
 
 export function setCopGoal(S: SimCore, c: CopState, agent: Vehicle | Ped, goal: PoliceGoal) {
   c.arrived = false; c.route = []; c.stuckT = 0; c.minD = undefined; c.arriveR = undefined; c.goalGroup = undefined;
+  c.block = goal.kind === 'goto' && !!goal.block;
   c.maxSpeed = goal.maxSpeed ?? (c.kind === 'car' ? 20 : 4);
   c.urgent = goal.kind === 'goto' ? !!goal.urgent : goal.kind === 'pursue' || goal.kind === 'boxIn' || goal.kind === 'ram' || goal.kind === 'roadblock';
   c.target = goal.kind === 'pursue' || goal.kind === 'boxIn' || goal.kind === 'ram' ? goal.target : null;

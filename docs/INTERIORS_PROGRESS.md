@@ -962,3 +962,122 @@ Boards: `docs/interiors/varelas_apartment_v2v3.jpg` and `delphine_apartment_v2v3
 **Remaining validator counts** (floating is mostly attachment the boxes can't see, such as glass-topped cases)
 - Floating: bank 4, Velvet Moon 77, precinct 5, Carmen 4, Corwin 8, ER 4, Varelas 19, Delphine 1.
 - Camera: only the kitchen opposite-corner views, which stand in the fridge. Boards don't use that camera.
+
+## Scanned plants and validator clean-up (3 Dec)
+
+Board: `docs/interiors/plants_concession_v1.jpg`.
+
+**Plants.** The procedural "folded paper" fronds are gone on Medium and up. `CV.pottedPalm` and the flats' `plantAt` now seat
+a CC0 Poly Haven leaf crown (alpha-masked leaf cards) in the kit urn or terracotta pot:
+
+| Key | Source | Tris | Used for |
+|---|---|---|---|
+| `fern` | fern_02 (variant b) | 2.4k | lobby urns, h >= 1.6 (bank, scale 1.8) |
+| `calathea` | calathea_orbifolia_01 (variant a) | 5.9k | room plants (homes, precinct, bank office) |
+| `fern_small` | fern_02 (variant a) | 0.8k | small sill and table pots |
+| `potted_plant` | potted_plant_04 | 6.1k | tabletop succulent (fetched, not yet placed) |
+
+- `fetchProps.ts` has two new options. `--only k1,k2` merges into the existing manifest and ledger without refetching the rest. A `node` entry keeps one variant of a multi-variant scan, moved to the origin.
+- All four are logged in `docs/licenses/ASSETS.md`.
+- The light-weight scans were the only option. potted_plant_01/02 and pachira are 70–96k tris.
+- Low (phones) keeps the procedural fronds, so the Low tri counts are unchanged.
+
+**Validator.**
+- Every plant records a `plant` box (leaf volume). The camera check now tests board cameras against it; thin tubes and model cards never reached the contact list.
+- Glass boxes are now supports (glass shelves, case tops). They are not reported themselves.
+- Thin glass panes now register their contact.
+
+**Fixes.**
+- Varelas living plant: moved off the board-camera corner to the window wall.
+- Flat kitchens: the run stops 0.45 m short of the corner, with a pedal bin and broom in the gap, so the fridge no longer contains the opposite-corner camera. The cereal box and coffee can follow the fridge.
+- Corwin SRO: the window AC is centred in the sash.
+- Velvet Moon, 77 → 0 floating:
+  - The concession counter stands 0.9 m off the back bar with a staff aisle. The popcorn machine previously hung in the air past the counter's end; it and the cartons now sit on the counter. The lip strip light is on the counter face.
+  - Aisle step lights are on the end standards. `theatreRow` now closes every run with a standard, not only the row's last.
+  - The screen frame has wall brackets.
+
+Validator (High, all art-pass heroes): camera 0, scale 0, door 0. Floating residuals:
+
+| Hero | Floating |
+|---|---|
+| Velvet Moon | 0 |
+| Delphine | 1 |
+| Bank | 4 |
+| Carmen | 4 |
+| ER | 4 |
+| Precinct | 5 |
+| Corwin | 8 |
+| Varelas | 19 |
+
+## Penn Station art pass v2 (3 Dec)
+
+Board: `docs/interiors/penn_station_v1v2.jpg`. Dressing lives in `gen/heroes/pennDress.ts`, called at the end of
+`genPennStation`.
+
+**Concourse**
+- Every clad column carries one of three things:
+  - a backlit ad box with a glowing edge and an AMBIENT brand poster;
+  - a fire extinguisher on its bracket under a red FIRE plate;
+  - a blade direction sign hung from the ceiling, lettered both faces (wayfinding and 7th Ave exit art).
+- Gum and butts gather at the column bases.
+- Litter drifts to the ticket windows, lockers, payphones and gates; the walked middle stays sparse.
+- The waiting rows get luggage, newspapers, the sleepers' cardboard, bags and bottles, and concrete planters at the row ends with fern crowns (CC0 scans on Medium+).
+- Benches face the track gates.
+- A newsstand kiosk stands on the floor: papers, magazine racks, canopy, sign, tube light.
+- About a quarter of the troffers are dead (grey tubes, no light), so the light pools instead of washing evenly.
+
+**Elsewhere**
+- 7th Ave passage: lit poster frames between the shopfronts, trash cans, a grime band at the wall foot, wall-side litter, two sleepers' alcoves.
+- IND platform and mezzanine: trash cans, newspapers, litter, a sleeper.
+- 8th Ave vestibule: a door-width rubber mat.
+
+**Fixes**
+- The 8th Ave stair's lower fluorescent hung a metre below the stair ceiling.
+
+**Validator**
+- `k.floor`, `k.ceiling` and every stair flight now register as validator-only supports, so fixtures under dropped ceilings and rail posts on stairs no longer read as floating. The camera check uses props only.
+- Penn floating went from 76 to 0.
+- Penn is now in the validator CLI's default list.
+
+**Budget:** High 337k tris (v1 317k); Low 105k (v1 92k). That is under the 150k phone cap, but over the interiors' own 60k target. Penn is about 5,200 m² across seven streamed cells, and the largest (the concourse) is 43k on Low.
+
+**Gallery:** the free-fly camera clamps to the terrain, so below-grade heroes need `&lift=14` with an explicit `cam=` (cells taller than 5.5 m skip the corner views).
+
+**Next pass:** ceiling eggcrate depth and stains, crowd slots, a second shop wall on the passage.
+
+## Velvet Moon projector light state (UI request, 3 Dec)
+
+Board: `docs/interiors/velvet_moon_projector_states.jpg`.
+
+- **Switched spill.** `Interiors.screen(id).setPlaying(false)` now drops the screen's spill on the house and the projector beam as well as darkening the screen. That gives UI shot s10, "the empty house from the screen's side, the beam off".
+- **How it works.**
+  - Screen-spill lights carry `LightOut.screen`, and the auditorium cell carries `CellOut.screenLit`.
+  - The bake puts that spill into the cell's window channel (`light.w`, unused there: the auditorium has no windows).
+  - The runtime gives screen-lit cells a look (`screenLook`) whose window colour is the screen's cool spill times the projector state.
+  - The beam shader scales by the same uniform.
+- **Gallery:** `?projector=off` shows the off state.
+- **Screening slots** (UI blocking):
+  - The aisle seat is kept empty and marked as a prop.
+  - `screening_cho` sits one seat in, `screening_lead` beside her.
+  - The `faces_lit_by_screen` camera mark is centred between them.
+
+## Penn Station v3 (oversight 3 Dec: "still a vast, clean, empty floor")
+
+Board: `docs/interiors/penn_station_v2v3.jpg`. The work is in `dressPennV3` in `pennDress.ts`.
+
+**Floor wear at hall scale**
+- Worn traffic lanes run from the 8th Ave connector to each track gate, to the 7th Ave passage and to the LIRR windows. There is also a queue strip in front of the windows.
+- Each lane is three stacked matte strips, stepping only slightly darker toward its middle. A single dark strip read as paint.
+- Two-ring patches break up the terrazzo, and glazed puddles sit at the two mouths.
+
+**Sightline breakers**
+- A back-to-back bank of eight phone booths under a lit sign.
+- A line of parked redcap carts by the gates, some with luggage.
+- A lit gate sign over each stair head, carrying the TRACK art.
+
+**Ceiling depth**
+- Soffit beams on the column lines.
+- Two duct runs with seams and diffusers.
+- Water stains on the tiles.
+
+**Validator and budget:** 0 issues. Low is 111k tris; oversight accepted this hero under the 150k phone cap.

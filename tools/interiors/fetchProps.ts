@@ -16,7 +16,7 @@ const UA = 'Tenderloin74AssetFetch/0.1 (CC0 game props; one request per second)'
 const TEX = +(process.argv[process.argv.indexOf('--tex') + 1] || 512) || 512;
 
 /** prop key -> Poly Haven id (PROP_CANDIDATES.md top picks; hero rooms first). */
-export const PROPS: Record<string, { ph: string; note: string }> = {
+export const PROPS: Record<string, { ph: string; note: string; node?: string }> = {
   kitchen_chair: { ph: 'painted_wooden_chair_02', note: 'ladder-back kitchen chair, chipped paint' },
   kitchen_chair_b: { ph: 'painted_wooden_chair_01', note: 'slat-back chair, peeling (mismatched sets)' },
   kitchen_table: { ph: 'painted_wooden_table', note: 'painted trestle table' },
@@ -35,6 +35,14 @@ export const PROPS: Record<string, { ph: string; note: string }> = {
   enamel_pendant: { ph: 'hanging_industrial_lamp', note: 'enamel warehouse pendant' },
   suitcase: { ph: 'vintage_suitcase', note: 'hard suitcase (check sticker text)' },
   toolbox: { ph: 'metal_toolbox', note: 'steel toolbox' },
+  // potted plants (oversight 3 Dec: the folded-paper procedural palms read as green slabs): the light Poly Haven scans only;
+  // potted_plant_01/02 and pachira are 70-96k tris, too heavy for the phone budget
+  potted_plant: { ph: 'potted_plant_04', note: 'potted house plant, alpha-card leaves (6k tris)' },
+  // the Smuggler's Cove scans are pot-less leaf crowns, several variants per file: `node` keeps one root node, recentred, and
+  // the kit seats it in a procedural pot (civic.pottedPlant)
+  calathea: { ph: 'calathea_orbifolia_01', node: 'calathea_orbifolia_01_a', note: 'calathea leaf crown, alpha-card leaves (5.9k tris), seated in a kit pot' },
+  fern: { ph: 'fern_02', node: 'fern_02_b', note: 'Boston-fern-style crown, alpha-card fronds (2.4k tris), on a kit plant stand' },
+  fern_small: { ph: 'fern_02', node: 'fern_02_a', note: 'small fern crown (0.8k tris) for sills and desks' },
   // PROP_SCOUT_2.md top picks (garage, hardware, transit); kept to period-fit, label-free assets
   old_tyre: { ph: 'old_tyre', note: 'worn bias-ply tyre (garage stacks)' },
   oil_drum: { ph: 'barrel_03', note: 'steel 55-gallon drum' },
@@ -117,14 +125,22 @@ async function main() {
     fs.writeFileSync(mf, JSON.stringify(man, null, 1)); return;
   }
   fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
-  const manifest: Record<string, unknown> = {};
+  // --only k1,k2: fetch just those keys and merge them into the existing manifest (the rest are not re-downloaded)
+  const MAN = path.join(ROOT, 'src/interiors/props/manifest.json');
+  const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
+  const manifest: Record<string, unknown> = only && fs.existsSync(MAN) ? JSON.parse(fs.readFileSync(MAN, 'utf8')) : {};
   const ledger: string[] = [];
   const today = new Date().toISOString().slice(0, 10);
-  for (const [key, { ph, note }] of Object.entries(PROPS)) {
+  for (const [key, { ph, note, node }] of Object.entries(PROPS)) {
+    if (only && !only.includes(key)) continue;
     const info = JSON.parse((await get(`https://api.polyhaven.com/info/${ph}`)).toString());
     const files = JSON.parse((await get(`https://api.polyhaven.com/files/${ph}`)).toString());
     const g = files.gltf['1k'].gltf;
     const gltf = JSON.parse((await get(g.url)).toString());
+    if (node) {   // keep one variant: the named root node, moved to the origin (other meshes stay in the buffer but are not drawn)
+      const ni = gltf.nodes.findIndex((n: { name?: string }) => n.name === node); if (ni < 0) throw new Error(`${ph}: no node ${node}`);
+      gltf.scenes = [{ nodes: [ni] }]; gltf.scene = 0; delete gltf.nodes[ni].translation;
+    }
     const blobs = new Map<string, Buffer>();
     for (const [rel, f] of Object.entries(g.include as Record<string, { url: string }>)) {
       let data = await get(f.url);
@@ -150,6 +166,8 @@ async function main() {
   const L = path.join(ROOT, 'docs/licenses/ASSETS.md');
   let txt = fs.existsSync(L) ? fs.readFileSync(L, 'utf8') : '# Third-party assets ledger (FREE_ASSETS.md licence gate)\n\nOne section per workstream. Every shipped third-party file is listed with its source, licence, date checked, files and attribution.\n';
   const head = '## Interiors: prop models (tools/interiors/fetchProps.ts)';
+  // --only: keep the existing rows of other keys, replace the rows of the refetched ones
+  if (only && txt.includes(head)) { const old = txt.slice(txt.indexOf(head)).split('\n## ')[0].split('\n').filter((l) => /^\| \w+ \|/.test(l) && !/^\| Key \|/.test(l) && !only.includes(l.split('|')[1].trim())); ledger.unshift(...old); }
   const sect = `${head}\n\n| Key | Asset | Source | Licence | Checked | Files | Authors / attribution |\n|---|---|---|---|---|---|---|\n${ledger.join('\n')}\n`;
   const i = txt.indexOf(head);
   if (i >= 0) { const j = txt.indexOf('\n## ', i + head.length); txt = txt.slice(0, i) + sect + (j >= 0 ? txt.slice(j + 1) : ''); } else txt = txt.trimEnd() + '\n\n' + sect;

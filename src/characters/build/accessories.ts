@@ -147,7 +147,18 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
   const e = sh ? { hx: sh.hx, hz: sh.hz, cz: sh.cz } : headExtents(ctx, ff.eyeL[1]);
   // in front of the eyes, and clear of a substituted head's brow (its face can sit further forward
   // than ours: lenses cut into it and showed as grey wedges)
-  const zf = Math.max(Math.max(ff.eyeL[2], ff.eyeR[2]) + 0.016 * s, sh ? sh.browZ + 0.007 : -Infinity);
+  // our own head: the rim's footprint (brow above, cheekbone below) must clear the skin, or only
+  // the lower arcs show and read as marks on the cheeks (board 80: Odessa, Marjorie)
+  let skinZ = -Infinity;
+  if (!sh) {
+    const P = ctx.shape.pos, F = ctx.F;
+    for (let k = 0; k < F.n; k++) {
+      if (F.part[k] !== PART.head) continue;
+      const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
+      for (const eye of [ff.eyeL, ff.eyeR]) if (Math.abs(x - eye[0]) < w + thick && Math.abs(y - eye[1]) < h + thick) skinZ = Math.max(skinZ, z);
+    }
+  }
+  const zf = Math.max(Math.max(ff.eyeL[2], ff.eyeR[2]) + 0.016 * s, sh ? sh.browZ + 0.007 : skinZ + 0.009);
   const depth = thickDepth(g.kind);
   const seg = ctx.lod === 0 ? 20 : 12;
   const sj = [J, 0, 0, 0], sw = [1, 0, 0, 0];
@@ -301,13 +312,20 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
       const g: V3 = [f.c[0] - f.along[0] * 0.012 + f.palm[0] * 0.016, f.c[1] - f.along[1] * 0.012 + f.palm[1] * 0.016, f.c[2] - f.along[2] * 0.012 + f.palm[2] * 0.016];
       box(mb, g, f.across, f.along, f.palm, 0.07, 0.008, 0.008, leather('#2a1e16'), f.joint);
       // straps and bag along the hand's axes (see briefcase): they hang plumb with the arm
-      for (const s of [-1, 1]) box(mb, at(at(g, f.across, 0.03 * s), f.along, 0.05), f.across, f.along, f.palm, 0.006, 0.05, 0.004, leather('#2a1e16'), f.joint);
-      box(mb, at(g, f.along, 0.1 + hh), f.across, f.along, f.palm, big ? 0.16 : 0.12, hh, 0.045, col, f.joint);
+      for (const s of [-1, 1]) box(mb, at(at(at(g, f.across, 0.03 * s), f.along, 0.05), f.palm, -0.02), f.across, f.along, f.palm, 0.006, 0.05, 0.004, leather('#2a1e16'), f.joint);
+      // the bag body off the outside of the hand (it sat centred on the hand, half its depth in the thigh or the skirt)
+      box(mb, at(at(g, f.along, 0.1 + hh), f.palm, -0.04), f.across, f.along, f.palm, big ? 0.16 : 0.12, hh, 0.045, col, f.joint);
       break;
     }
     case 'shoppingBag': case 'paperBag': {
+      // held by its rolled top: the bag hangs below the hand, its body off to the outside of the palm. It was a
+      // 26 x 34 x 14 cm box centred on the hand, half its depth inside the thigh (or the skirt: cast close-ups)
       const f = handFrame('r');
-      box(mb, at(f.c, f.along, 0.16), f.across, f.along, f.palm, 0.13, 0.17, 0.07, { cA: lin('#a8845a'), cB: lin('#a8845a'), m0: [0, 0, 0.95, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
+      const store = id === 'shoppingBag', col = lin(store ? '#d9d2c4' : '#a8845a'), lip = lin(store ? '#8a2a24' : '#8f6e48');
+      const out = at(f.c, f.palm, 0.06);
+      box(mb, at(out, f.along, 0.2), f.across, f.along, f.palm, 0.11, 0.15, 0.055, { cA: col, cB: col, m0: [0, 0, 0.95, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
+      // the rolled top (a store bag: its coloured band) where the fingers grip
+      box(mb, at(out, f.along, 0.045), f.across, f.along, f.palm, 0.113, 0.014, 0.058, { cA: lip, cB: lip, m0: [0, 0, 0.9, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
       break;
     }
     case 'umbrella': { // closed, carried

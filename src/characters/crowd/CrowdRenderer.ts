@@ -107,7 +107,8 @@ interface Template {
   lods: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; attrs: THREE.InstancedBufferAttribute[]; count: number; tris: number }[];
 }
 interface AgentState { phase: number; clip: number; tpl: number; lastX: number; lastZ: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
-  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string }
+  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string;
+  /** the near build's outfit signature (variety rule) */ outfitSig?: string | null }
 
 const QUALITY = {
   low: { templates: 12, near: 3, nearR: 9, midR: 30, farR: 90 },
@@ -281,8 +282,24 @@ export class CrowdRenderer {
   }
 
   /** Near-ring build: pick a Rocketbox head (no repeats among the near ring), then build headless in the worker. */
+  /** an outfit's look at a glance: what makes two peds read as clones (uniforms are meant to match: none) */
+  private static outfitSig(seed: number, archetype: string): string | null {
+    const app = generateAppearance(seed), o = generateOutfit(seed ^ 0x5bd1e995, { sex: app.sex, age: app.age, archetype });
+    return o.uniform ? null : `${o.top.kind}|${o.top.fabric.color}|${o.top.fabric.pattern ?? ''}|${o.bottom.fabric.color}|${o.outer?.kind ?? ''}|${o.outer?.fabric.color ?? ''}`;
+  }
+
   private requestNear(a: AgentView, st: AgentState) {
-    const seed = hash2(a.variant, 0xc0ffee);
+    // variety: no two near peds within 20 m in the same outfit. The build seed came from the sim's variant alone, and
+    // two peds sharing a variant stood side by side in identical striped shirts (UI cutscene board 1)
+    const taken = new Set<string>();
+    for (const [id, s] of this.agents) {
+      if (s === st || !s.outfitSig || !(s.near || s.pending)) continue;
+      const o = this.lastPos.get(id); if (o && Math.hypot(o[0] - a.x, o[1] - a.z) > 20) continue;
+      taken.add(s.outfitSig);
+    }
+    let seed = hash2(a.variant, 0xc0ffee), sig = CrowdRenderer.outfitSig(seed, a.archetype);
+    for (let k = 1; k < 6 && sig && taken.has(sig); k++) { seed = hash2(a.variant, 0xc0ffee + k * 7919); sig = CrowdRenderer.outfitSig(seed, a.archetype); }
+    st.outfitSig = sig;
     const post = (head: HeadAsset | null) => {
       st.head = head;
       this.worker!.postMessage({ type: 'build', id: a.id, seed, archetype: a.archetype, lod: this.nearLod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null });
@@ -311,6 +328,7 @@ export class CrowdRenderer {
     this.stats.nearBuilds++;
   }
 
+  private lastPos = new Map<number, [number, number]>();
   private clock = 0;
   /** A sim event's one-shot on a ped (vendorServed -> 'vendor_serve', vendorCall -> 'vendor_call', vendorShout -> 'vendor_shout', vendorAct right_cart -> 'right_cart', a paying customer -> 'pay'). */
   trigger(id: number, action: string) {
@@ -359,6 +377,7 @@ export class CrowdRenderer {
       if (!this.templates[st.tpl]) st.tpl = tpl.index;
       if (dt > 0) { const k = Math.min(1, dt * 6); st.vx += ((a.x - st.lastX) / dt - st.vx) * k; st.vz += ((a.z - st.lastZ) / dt - st.vz) * k; }
       st.lastX = a.x; st.lastZ = a.z;
+      this.lastPos.set(a.id, [a.x, a.z]);
       const d = cam ? Math.hypot(a.x - cp.x, a.z - cp.z) : 0;
       if (d <= this.q.nearR) nearCands.push({ a, d });
     }
@@ -424,7 +443,7 @@ export class CrowdRenderer {
       l.mesh.visible = l.count > 0;
       if (l.count) { draws++; tris += l.tris * l.count; for (const at of l.attrs) { at.needsUpdate = true; at.clearUpdateRanges(); at.addUpdateRange(0, l.count * 4); } }
     }
-    for (const [id, st] of this.agents) if (!seen.has(id)) { st.near?.dispose(); this.agents.delete(id); }
+    for (const [id, st] of this.agents) if (!seen.has(id)) { st.near?.dispose(); this.agents.delete(id); this.lastPos.delete(id); }
     for (const st of this.agents.values()) if (st.near) { draws += st.near.stats.draws; tris += st.near.stats.tris; }
     const heads: Record<string, number> = {};
     for (const s of this.agents.values()) if (s.near) { const k = s.headId ? (s.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1; }

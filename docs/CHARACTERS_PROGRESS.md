@@ -1906,3 +1906,137 @@ delphine:act3    mh_delphine_suit
   - White card hair (Odessa, Nick) still reads as sheets.
   - Anna's headscarf reads as a beanie.
   - Oversight's list, in order: Nick's card hair, Teddy's lip smear, a backlit SSS check, irises, dark skin reading flat in warm interiors, Odessa's hair, drape on women's garments, outfit variety, the floating ambient ped.
+
+### Oversight's close-up list: Nick's card hair, Teddy's lip, eyes, backlit SSS, dark skin (2026-12-03) — shot 78
+- **Teddy's red smear under the lower lip** came from the skin lighting, not the texture (`?noskinlight=1` removed it). Isolated with toggles:
+  - The red channel shaded with 70% of the geometric normal. In the head's low-poly lip crease that normal faces the light while the detail normal is in shadow, so the crease glowed red. Now 10% (green 5%); the screen-space SSS does the softening properly when it runs.
+  - The curvature wrap was cut to about a third (0.12/0.04/0.015, curvature squared). It cast orange over the whole face.
+  - Transmission is weighted by curvature (thin parts only) instead of the same everywhere.
+- **Nick's eyes:** Rocketbox heads share a UV template with the eyeball as its own island (`heads/eyeUV.ts`, a disc round uv 0.266, 0.082).
+  - The skin tint and skin lighting reached it, turning his sclera yellow and his irises "jaundiced".
+  - The island now skips the tint and the skin terms, the sclera is desaturated to off-white, and a yellow-green iris is shifted to hazel-brown at its own luminance. Brown and blue irises are left alone.
+  - This works in both the head material and the lead hair draw that carries the face.
+- **Light card hair (Nick, Odessa):**
+  - 2.5x the cards at 0.6x the width for light hair (slicked styles keep their broad ribbons: narrowing opened gaps);
+  - longer, thinner tips;
+  - the solid root shell under the cards is drawn as hair in its own shadow (×0.55, specular ×0.2, full self-shadow). Before, it was a light-grey glossy surface that read as a helmet; found with `?subdbg=1`.
+  - The painted scalp is matte and darker.
+  - Honest result: depth and a salt-and-pepper read instead of a flat cap, but from the side it is still card geometry. Strands (or many more, finer cards) are the real fix.
+- **Backlit check** (`?backlit=1`: warm key behind and to the side, weak front fill). It exposed:
+  - our body skin transmitting at 1.2 everywhere: the neck and chest glowed orange through their facets. Now 0.12;
+  - black coily hair glowing as a beige cap: the TT lobe now fades with longitudinal roughness (coily scatters incoherently) and with albedo.
+  - The ears show a modest red rim. The SSS difference is visible but subtle at this distance.
+- **Dark skin:** Delphine's sheet tone (#5a3825, about 0.055 linear luminance) is a realistic albedo, so the flat read was the specular, not the colour.
+  - The skin lobes are lifted up to 1.6x for dark albedo (`?darkspec0=1` for the A/B). Forehead, nose and cheekbones now carry the form.
+  - Not yet checked under UI's warm interior (lobby) light; that needs their scene.
+- **vs GTA V/VI/RDR2:**
+  - eyes: they use dedicated eye shaders (wet cornea, refraction); ours is a texture island with a low roughness;
+  - skin: RDR2/VI dark-skin faces hold form through tuned specular/sheen and SSS. This brings ours closer, but it isn't validated in their lighting rigs.
+
+### Outfit variety, the lying pose (2026-12-03) — shot 79
+- **Clone outfits:** a near-ring ped's build seed came only from the sim's `variant`, so two peds sharing a variant stood side by side in identical outfits (UI cutscene board 1).
+  - `CrowdRenderer.requestNear` now checks the outfit's look (top kind and colour, pattern, bottoms colour, outerwear) against every near or pending ped within 20 m, and steps to the next seed (up to 6 tries) on a match.
+  - Uniforms are exempt (they're meant to match).
+  - The instanced far crowd already varies per instance (tints) across 12–40 templates.
+- **"A ped floating horizontally in a broken pose":** reproduced on full characters with `acts=down`.
+  - The lying clip did sit on the ground, but its arms pointed straight up at the sky. "Arms out to the sides" (about z) becomes "arms forward" once the body is pitched onto its back, which in a wide shot reads as a body floating in a broken pose.
+  - The arms now rest on the ground beside the body.
+  - I couldn't reproduce an actual mid-air case: the crowd bake carries the pelvis drop, and full characters lie on flat ground. If UI's board shows a ped high above the floor, I need that ped's sim state to go further.
+
+### Women's jacket/cardigan over a skirt on fitted kits; dresses read from the sheets (2026-12-03) — shot 80
+- **What oversight saw as "inflated paper shells"** were the procedural pieces.
+  - No kit covered a cardigan or jacket over a skirt, so Mi-sook, Carmen and Marjorie wore our inflated cardigan (a bulging torso) over a stiff flared skirt.
+  - Odessa's "Print dresses" (plural) failed the dress match, and she got a top and trousers. Carmen's "shirtwaist dress" read as a dress shirt.
+- **New kits** from CC0 Toigo `toigo_female_suit` (jacket, blouse, pencil skirt, cameo brooch; licence logged in ASSETS.md):
+  - `mh_women_jacket_skirt` (wool) and `mh_women_knit_jacket_skirt` (jersey micro-detail, for cardigans);
+  - tint slots from a UV-by-height classification of the source (skirt, blouse, brooch, jacket);
+  - KTX2 tiers;
+  - in the crowd kit set.
+  - The builder now reads the older MakeClothes `shear_x/y/z` scale form.
+- **kitFor:** a suit jacket, sport coat or leisure jacket over a skirt or dress takes the jacket kit; a cardigan over a skirt or dress takes the knit variant.
+- **cast.ts dress words:** dress/dresses, shirtwaist, house dress, sheath, wrap dress, shift, frock.
+- **Honest limits:**
+  - A cardigan is drawn as a soft knit jacket with lapels (no CC0 cardigan in the pack).
+  - About 28k triangles per kit at hero LOD (high-poly buttons); crowd LODs are 3.5k.
+  - The carried paper-bag props are crude boxes that intersect skirts. That's next on the props list.
+
+### Carried bags off the body (2026-12-03)
+- The paper and shopping bag (right hand) was a 26 × 34 × 14 cm box centred on the hand, so half its depth sat inside the thigh, the skirt or the dress.
+- It is now held by its rolled top: a 22 × 30 × 11 cm body hanging below the hand, offset 6 cm out from the palm.
+- A paper bag has a darker fold at the top; a store bag is off-white with a coloured band.
+- The left-hand handbag and tote body and straps are moved out off the leg the same way (the left frame's palm vector points the other way, so the offset's sign flips).
+
+### Mounted officer (2026-12-03) — shot 81
+- **API:** `Character.setRide(() => horse.anchors())`, against vehicles' Horse at claude/youthful-newton-py223e (11690284): a saddle seat matrix, stirrupL/R and bit rings in world space.
+  - Each frame the rider faces from the saddle towards the bit rings (no assumption about the horse's own axes).
+  - The pelvis is glued 9 cm (body-scaled) over the seat point, so the horse's gait is the bounce. A damped spring on the saddle's vertical acceleration pitches the upper spine, so the rider absorbs the motion and the head stays steadier.
+  - Two-bone leg IK puts the ball of each foot in its stirrup, knees forward.
+  - Both hands go to a rein grip low over the withers. `riderHands()` returns it for `horse.reinsTo`.
+  - `setRide(null)` dismounts.
+- **New clip `ride_sit`:** thighs forward and spread round the barrel, calves down, upright, hands low in front. Action `ride`.
+- **Test scene:** `scene=ride[&gait=walk][&front=1]`, a stand-in horse whose saddle trots (2.4 Hz, 3.5 cm, slight pitch) or walks.
+- **Not done:** posting at the trot (rising on alternate beats), mount and dismount clips, and a check against the real Horse mesh. The anchors' contract is matched, but I haven't run it on vehicles' branch.
+- **vs GTA V/RDR2:** RDR2's riders are authored mocap with full-body IK to the horse. Ours is a procedural seat with IK to the same anchor kinds, good for mounted police at street distance; close-up riding needs mocap.
+
+### Women's faces: no more "zombie" eyes (2026-12-03) — shot 82
+Board 80 showed Mi-sook, Carmen and Marjorie with black, hollow eye sockets and ashen faces. I traced the cause with debug views: lighting off, shadows off, eyeball radius, skin-detail texture gain, the per-vertex masks (`dbg=m0`) and unlit colour (`dbg=col`).
+- **Cause:** the scalp tint. Skin under the hair is tinted towards the hair colour so the scalp doesn't show through. On a flat, wide face, the eye sockets sit behind the "front of the face" test (fr < 0.35), so the tint reached down to 2 cm below the eyes and painted them in the hair colour. Fix: the hairline cut-off now also applies to anything in front of the head centre and not at the side (`build/hair.ts` scalpField).
+- **Glasses on our generated heads:** the rims were placed from the eye depth alone, so the brow and cheekbones swallowed the upper arcs, and only two arcs showed on the cheeks. The rims now clear the highest skin point inside their own footprint. Horn-rim scale went from 1.3 to 1.15.
+- **Ancestry comes from the cast sheet:** skin-tone lightness plus Korean, Chinese, Japanese, Filipino and Vietnamese names and origins. Odessa now builds as African, Mi-sook as Asian, and Carmen and Inez as Caucasian/Latina. Carmen (Female_Adult_01) and Inez (Female_Adult_17) now get Rocketbox heads.
+- **Cast head pick falls back:** first a unique pool head, then a shared pool head, then a loose match (ancestry ≤ 0.8, tone dE ≤ 12, age ≤ 25). Our generated head is used only when none of those fit.
+- **Sheet props:** cast outfits take the props the sheet's text names, instead of the generator's random ones.
+- **Test camera:** `zoom=body` frames one character full length.
+- **Still open:**
+  - Odessa (African, 67) and Marjorie (very pale, #eed4c2) still use our generated head, because the pool has no African women and no head that pale. Mi-sook's generated head also still reads flat and mask-like next to the Rocketbox faces; a better generated head is the real fix.
+  - Odessa's dress is pale and sheer, and goes into the variety item.
+- **vs GTA V/RDR2:** both games use hand-sculpted or scanned heads for every named character. We match that for Carmen and Inez (Rocketbox). The generated heads are crowd quality, not cutscene quality.
+
+### Hair at 85 mm: strand LOD (2026-12-03) — shot 83
+Request: Nick, Odessa, Mayhew, Carmen and Marjorie at 85 mm (`zoom=p85`, a 16° vertical field of view at 1.35 m; `&q=1` gives a 3/4 view). The strand-atlas texture with alpha-to-coverage and the Marschner-lite R/TT/TRT lobes already existed. At 85 mm the cards still read as cards: flat translucent shards, white hair like silver plastic, and Marjorie's set curls as a blotchy matte helmet.
+- **Strand LOD at LOD 0** (`build/hairCards.ts` strands; `?nostrands` for comparison):
+  - Each card's flow path now guides a clump of strand ribbons instead of one textured quad. There are about 2.5 strands per 0.6 mm of card width (`?sdens=` to tune; at 5 the hair turned to mush).
+  - Strands spread across the card and in depth, and converge toward the tip (a clump).
+  - Each strand has its own length (up to −45%), frizz, and ribbon orientation about its axis. No viewing angle sees a whole clump edge-on.
+  - Shading: a soft round profile across each ribbon, a tapering tip, tone per strand, and grey decided per strand (salt-and-pepper from the grey fraction).
+- **No root shell under strands** (`?keepshell` brings it back): the single root shell sat on MakeHuman's hair helper, centimetres off the scalp and hanging below the ear. Under fine strands it was the translucent "sheet" on Odessa and Mayhew. The skin's scalp tint now shows between strands, which is right for thin grey hair (Mayhew's comb-over).
+- **Scalp tint never lightens the skin:** white hair over dark skin had painted a pale patch at Odessa's temples.
+- **Grey and white hair:** specular ×0.5 and roughness +0.1, scaled by lightness and grey. Unpigmented fibres give a broad, weak highlight: off-white, not chrome.
+- **Set curls move onto cards and strands:** a 1970s roller set, lifted and combed back from the face over a teased crown, falling in tight waves (1.2–2 cm wavelength) to the jaw. Crowd shells for set curls use the round curl-clump noise instead of straight-strand noise.
+- **Cost:** LOD 0 only (close-ups and cutscenes). Crowds keep cards plus shells.
+- **Still open:**
+  - Curls are lateral waves, not 3D helices.
+  - Marjorie's set reads frizzier than a fresh salon set.
+  - Odessa's updo is sparse; a pressed, curled 1974 style would suit her better.
+  - No hair-on-hair shadowing beyond the depth term.
+  - Strands thinner than a pixel rely on MSAA; at far LOD the cards take over.
+- **vs GTA V/RDR2/VI:**
+  - GTA V uses textured cards everywhere.
+  - RDR2 uses dense cards with strand-like alpha and per-strand shading in close-ups.
+  - GTA VI, from its trailers, appears to use strand-level hair on leads.
+  - Our LOD 0 is now geometric strands (thousands per head) with Marschner shading: past card quality at 85 mm, short of simulated strand hair.
+
+### Nick's irises: hazel-brown with a limbal ring (2026-12-03) — shot 84
+- **Why the earlier remap did nothing:**
+  - **Position:** the iris centre is not the eye island's centre. I fitted the iris disc by moving a mask disc until its pupil sat on the rendered pupil: `IRIS_UV` = (0.266, 0.062), versus the island centre at (0.266, 0.082). The old mask lay on the upper lid, and the sclera desaturation ran across the lower half of the iris.
+  - **Colour space:** the texture is sampled in linear space. Nick's amber iris texel is (0.17, 0.07, 0.024), too small for the sRGB-sized difference thresholds. Warm irises are now detected by chroma normalised to the brightest channel.
+  - **Band width:** the green-gold band also covered the whole iris, which read olive-gold again. It is now narrow and partial.
+- **Result:** warm irises turn hazel-brown (brown round the pupil, a faint green-gold ring) at their own luminance. Every Rocketbox iris gets a limbal ring that darkens to 35% at its edge. Blue and grey irises keep their colour (Inez).
+- **Still open:** Carmen's glasses on her Rocketbox head (the subHead path) sit low and oversized at 85 mm. That gets fixed with Mayhew's close-up (item 9).
+- **vs GTA V/RDR2:** both games use authored eye shaders (a refractive cornea, parallax iris, limbal darkening). We now have the limbal darkening and a period-plausible colour; no refraction or parallax yet.
+
+### Teddy's nape (2026-12-03) — shot 85
+New test cameras: `zoom=p85&q=2` (rear 3/4) and `&q=3` (back).
+- **The saw-tooth at the nape is our body's neck, not the head:** `dbg=n` paints our material by normal and leaves the head textured. The triangle-stepped top edge of our neck, left by the cull, sat outside the Rocketbox head's neck.
+  - The tuck that hides that edge only ran for ICT heads, because Rocketbox heads pass no `headBand`.
+  - It now runs for Rocketbox heads too, with depth by direction around the neck. At the back, the tuck starts 15 mm below the seam ring and reaches 4 mm deep at the ring and 15 mm at the top, so the edge sits under the head's neck. At the front it is off: under the jaw the head's neck ends higher, and tucking or trimming there opened dark gaps.
+  - The cull band follows the same direction: 30 mm at the front, 12 mm at the back (`?rbband=`).
+  - The "our head part never stays" cull rule applies only at the back.
+  - `?rbnotuck` gives the old seam.
+- **Neck specular:** the Rocketbox skin over the 6.5 cm fade band above the seam goes matte (roughness 0.7). At 0.5 the nape under the hairline glowed.
+- **Tried and reverted:**
+  - Dropping the head's fully faded rim (exposed our edge).
+  - Pulling the rim in toward the neck axis (same).
+  - Dropping the head's triangles below the ring (no effect).
+- **Still open:** two light flaps at the sides of the nape. `rbfront=1` (head material front-faces only) turns them into holes, so they are back faces of the head's neck tube, folded inside-out by the neck conform. The fix belongs in the conform (fitHead's map near the trapezius), not the seam.
+- **Found for item 10:** the grey shard on Teddy's crown is one of the Rocketbox head's own hair cards. `?rbnocards` removes them and the crown silhouette is smooth.
+- **vs GTA V/RDR2:** their heads and bodies are authored as one continuous mesh (or with a hidden collar seam), so no seam exists to show. Ours is a stitched head on a parametric body; the back seam is now hidden at 85 mm, apart from the two side flaps.

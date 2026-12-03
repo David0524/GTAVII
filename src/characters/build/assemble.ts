@@ -34,6 +34,7 @@ export interface Assembled {
 
 /** lod: 0 hero, 1 near crowd, 2 mid, 3 far. ultraSkin uses the full-resolution skin at LOD0 (cutscenes). */
 /** opts.headCutY: drop our head (skin above this height, eyes, teeth, hair) for a substituted head (evaluation). */
+const RB_NOTUCK = typeof location !== 'undefined' && location.search.includes('rbnotuck');
 const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.includes('oldneck');
 export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
   /** a modelled garment kit drawn in THIS mesh with vertex colours (crowd templates): colour per tint slot
@@ -96,6 +97,19 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   const mac = app.body.macro as unknown as { african: number; asian: number; caucasian: number };
   const ancI = mac.african >= mac.asian && mac.african >= mac.caucasian ? 0 : mac.asian >= mac.caucasian ? 1 : 2;
   const skinLayer = (app.age < 36 ? 0 : app.age < 58 ? 1 : 2) * 6 + (app.sex >= 0.5 ? 1 : 0) * 3 + ancI;
+  // the band our neck may run above a substituted head's seam ring, tucked under its neck: ICT heads give it; Rocketbox
+  // heads use the cull's own 30 mm
+  const RB_BAND = typeof location !== 'undefined' && location.search.includes('rbband=') ? +new URLSearchParams(location.search).get('rbband')! : 0.012;
+  const tuckBand = opts.headBand ?? (opts.headRingR && !RB_NOTUCK ? RB_BAND : undefined);
+  // Rocketbox: the stepped edge only shows at the nape; at the front, under the jaw, the head's neck ends higher and a
+  // tucked, trimmed edge opened gaps. So both the band and the tuck go from the cull's 30 mm / none at the front to
+  // tuckBand / full at the back. ICT heads keep theirs all round.
+  const rbBack = (x: number, z: number) => {
+    if (opts.headBand !== undefined || !opts.headRingR) return 1;
+    const ax = shape.joints[JI.neck_01 * 3], az = shape.joints[JI.neck_01 * 3 + 2], d = Math.hypot(x - ax, z - az) || 1;
+    return Math.min(1, Math.max(0, (-(z - az) / d + 0.35) / 0.6));
+  };
+  const bandAt = (x: number, z: number) => (tuckBand === undefined ? 0.03 : opts.headBand !== undefined ? tuckBand : 0.03 + (tuckBand - 0.03) * rbBack(x, z));
   const skinVert = (s: number) => {
     let v = used[s];
     if (v >= 0) return v;
@@ -111,7 +125,8 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     } else {
       const red = app.skin.redness * (F.part[k] === PART.head ? 1 : 0.5);
       const sc = Math.min(1, Math.max(0, scalp(k) / 0.012)) * (1 - app.hair.thinning * 0.6);
-      const tone = sc > 0 ? skinBase.map((c, i) => c + (hairLin[i] * 0.7 - c) * sc * 0.85) as [number, number, number] : skinBase;
+      // toward the hair's colour, but never lighter than the skin: white hair over dark skin painted a pale patch at the temples (Odessa)
+      const tone = sc > 0 ? skinBase.map((c, i) => c + (Math.min(hairLin[i] * 0.7, c * 1.05) - c) * sc * 0.85) as [number, number, number] : skinBase;
       m = { cA: tone, cB: [red, app.skin.freckles, app.skin.ageSpots], m0: [masks[0], masks[1], masks[2] * stubble, masks[5]], m1: [KIND.skin, app.skin.melanin, age01, app.skin.sheen] };
     }
     const isSkin = m.m1[0] === KIND.skin || m.m1[0] === KIND.hosiery;
@@ -121,11 +136,18 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     // an ICT head stitched over our neck (headBand without a ring radius): our neck runs up to headBand above the ring
     // with a triangle-stepped top edge, which poked through the head's thinner neck as a sawtooth collar in close-ups.
     // Tuck it in (up to 12 mm at the top) so the edge always sits under the head's neck.
-    if (ring && opts.headBand !== undefined && !opts.headRingR && isSkin && !NECK_TUCK_OFF) {
-      const t = Math.min(1, Math.max(0, (py - ring(px, pz)) / opts.headBand));
+    // Rocketbox heads (conformed to a ring radius) too: the same stepped edge showed at Teddy's nape as dark spikes
+    // over the head's neck at 85 mm (?rbnotuck: the old, ICT-only tuck)
+    if (ring && tuckBand !== undefined && isSkin && !NECK_TUCK_OFF) {
+      const isRB = opts.headBand === undefined;
+      // Rocketbox: the head's neck reaches ~18 mm below the seam ring, so the tuck starts 15 mm below it and is
+      // already 4 mm deep at the ring: the stepped edge is then under the head's neck all round the back
+      const lo = isRB ? 0.015 : 0;
+      const t = Math.min(1, Math.max(0, (py - ring(px, pz) + lo) / (tuckBand + lo)));
       if (t > 0) {
         const ax = shape.joints[JI.neck_01 * 3], az = shape.joints[JI.neck_01 * 3 + 2], dx = px - ax, dz = pz - az, d = Math.hypot(dx, dz) || 1;
-        const nd = Math.max(d * 0.6, d - 0.012 * t * t); px = ax + (dx / d) * nd; pz = az + (dz / d) * nd;
+        const depth = isRB ? (0.009 * t + 0.006 * t * t) * rbBack(px, pz) : 0.012 * t * t;
+        const nd = Math.max(d * 0.6, d - depth); px = ax + (dx / d) * nd; pz = az + (dz / d) * nd;
       }
     }
     v = mb.vertex([px, py, pz], null, sj, sw, m, [masks[3], masks[6]], isSkin ? [model.splitUV[s * 2], model.splitUV[s * 2 + 1], skinLayer + 1] : undefined); // layer + 1: 0 means "no skin detail" (a mesh without uv1 stays clean)
@@ -141,10 +163,10 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     if (cutY !== undefined) {
       const above = (x: number, h: number) => { const k = model.splitSrc[x]; return ring ? P[k * 3 + 1] > ring(P[k * 3], P[k * 3 + 2]) + h : F.part[k] === PART.head || P[k * 3 + 1] > cutY; };
       // fully past the seam, or reaching beyond the conformed band (it would poke through the head)
-      if ([a, b, c].every((x) => above(x, 0.003)) || (ring && [a, b, c].some((x) => above(x, opts.headBand ?? 0.03)))) continue;
+      if ([a, b, c].every((x) => above(x, 0.003)) || (ring && [a, b, c].some((x) => { const k = model.splitSrc[x]; return above(x, bandAt(P[k * 3], P[k * 3 + 2])); }))) continue;
       // our own jaw underside and skull base lie almost flat just above the ring: a kept triangle reaching onto them
       // stuck out sideways under the stitched head as a flap (Delphine's sawtooth collar). Our head part never stays.
-      if (ring && opts.headBand !== undefined && !NECK_TUCK_OFF && [a, b, c].some((x) => F.part[model.splitSrc[x]] === PART.head && above(x, 0.003))) continue;
+      if (ring && tuckBand !== undefined && !NECK_TUCK_OFF && [a, b, c].some((x) => { const k = model.splitSrc[x]; return F.part[k] === PART.head && above(x, 0.003) && rbBack(P[k * 3], P[k * 3 + 2]) > 0.5; })) continue;
     }
     mb.tri(skinVert(a), skinVert(b), skinVert(c));
   }

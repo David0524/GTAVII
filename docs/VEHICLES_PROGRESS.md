@@ -1458,3 +1458,54 @@ smoking and then burning.
 - **Body:** the belly line is higher and the barrel a little shorter, so the legs no longer look short.
 - **Shots:** `horse_vs_rdr2.jpg` adds two side views at about 4 m on the same camera, Duchess and a full-maned working horse. It's the side-view check against a Standardbred photo; the photo isn't ours to include. All horse boards are refreshed.
 - **Left for polish:** fur shells, whiskers, muzzle skin detail, and mane and tail springs.
+
+### Mounted officer: the real Horse with characters' rider
+- Characters' `rider.setRide(() => horse.anchors())`, with `horse.reinsTo = rider.riderHands()` each frame. It was tested on our Horse with police tack, in a throwaway local merge with claude/characters-74 (d5237f4b) that wasn't pushed. Board: `shots/vehicles/mounted_officer.jpg` (walk 1.5 m/s and trot 3.3 m/s, near side and front three-quarter).
+- No change was needed on our side. `anchors()` already gives the saddle seat as a Matrix4 (it rides with the spine), `stirrupL/R`, and `bitL/R`. Stirrups are in the horse's own handedness: near (left) = -x local, as the horse faces -z. Their rider takes forward from the seat toward the bit rings, so our -z facing is fine.
+- Found on the characters side: the hand targets use `right = (fwd.z, 0, -fwd.x)`, which is the rider's left, so the forearms cross and each hand holds the other rein. The reins then run short and are hard to see. Characters has been told.
+
+### Park carriage (the Central Park South "hansom") — first board
+- **`src/vehicles/carriage/Carriage.ts`:** an original open four-wheeler of the kind that worked the park in the 1970s. The proportions are generic to the type; no maker's design is copied. Everything is generated, with no downloaded assets.
+  - **Body:** a boat-shaped body on elliptic springs, with a low footwell and side panels sweeping up to the seat's arm. Brass moldings along the panels.
+  - **Passenger seat:** a seat for two with a button-tufted cushion and back, under a folding leather calash hood with four bows, closed side quarters and brass landau irons. `hood: 'down'` folds it behind the seat.
+  - **Driver's box:** raised on iron legs, with a cushioned seat and a brass rail. In front of it are a curved leather dash in an iron frame, a footboard on stays, and a whip in a brass socket.
+  - **Lamps:** a square carriage lamp each side of the box, with glass sides, brass corners, top and chimney.
+  - **Steps:** iron step plates hung from the body.
+  - **Wheels:** wooden, with dished spokes (14 rear, 12 front), felloes, iron tires and banded hubs with brass caps. Fenders over the front wheels.
+  - **Turntable:** a fifth wheel with a perch to the rear axle. Shafts with brass tips and tug stops, a cross bar, and a singletree.
+  - **Liveries:** deep green with primrose wheels; black with carmine wheels; claret with black wheels and blue cloth; a white wedding carriage.
+- **Hitching:** `carriage.hitch(horse)` takes a Horse with `tack: 'carriage'`.
+  - The shafts are built to meet that horse's own shaft tugs and ride in them.
+  - The traces run from the hames to the singletree's ends through the new `horse.traceTo`.
+  - The reins run from the bit through the terrets to the driver's hands on the box (`horse.reinsTo`).
+- **Kinematics:** the tugs hold the shafts, so the front axle turns with the horse, and the turntable sits a fixed distance behind the tugs, clear of the hind legs at a trot. The body pivots on the fifth wheel and its rear axle trails at the wheelbase, like a trailer.
+  - The shafts pitch about their couplings as the horse's back rises and falls.
+  - Each axle's wheels roll by the distance that axle moved along its own heading.
+  - The body heaves a few millimeters on its springs, faster at a trot.
+  - Rapier collision and a runaway are next.
+- **`carriage.anchors()`:** the driver's seat and two passenger seats (Matrix4), the steps and the reins point, for characters (a driver, fares boarding).
+- **Test lot:** `__VEH.addCarriage(horseEntry, { livery })`. It's updated after its horse each frame and follows the hill's height.
+- **Tests:** `tests/vehicles_carriage.test.ts` covers hitch placement, trace and rein hookup, wheel roll against distance, and a quarter turn (the wheelbase is kept, the body lags the horse and the front axle turns). 35 tests pass.
+- **Shots:**
+  - `shots/vehicles/hansom.jpg` has eight cells: standing (near side, front and rear three-quarter), the harness, the driver's box, a rear wheel, at a walk, and trotting through a turn in the second livery.
+  - `shots/vehicles/hansom_vs_rdr2.jpg` holds four of those frames.
+- **vs RDR2:**
+  - RDR2's carriages (the Saint Denis hire carriages, the buggies, the coaches) have scanned-material wood and leather, worn paint, mud on the wheels, and a fully simulated harness and pole at gameplay distance.
+  - Ours reads as a period park carriage at the rank and at a walk, with all the parts in the right places and moving: rolling wheels, a turning front axle, and shafts in the tugs.
+  - Where we fall short: clean, untextured paint and wood (no wear, grain or road dirt yet); the leather is flat; the harness straps are plain bands with no buckles or stitching; and nobody is on the box yet.
+
+### Horse coat material pass and harness clearance (oversight on hansom_vs_rdr2: "smooth, uniform orange plastic")
+- **Grain visible at 3–6 m:** the hair-flow strokes are now sampled at two scales, the fine one (about 4 cm, fading out by about 8 m) and a coarse one (10–15 cm strokes: whorls, brushed and rubbed patches, carried to about 16 m). Both go into the normal, and the coarse one also changes the color by ±12%, so the coat breaks up the way hair catches light.
+- **Not plastic:** roughness is 0.6–0.72 (damp sweat 0.34, dust matte). Specular intensity is down to 0.35. The luster is a soft, neutral sheen (0.6), and anisotropy is 0.55 along the hair. A warm sheen had turned black coats gray.
+- **Color variation:**
+  - The topline is about 25% darker and the belly and flank underside about 30% lighter.
+  - Lower legs run darker on coats without black points.
+  - The face and ears below the poll are darker.
+  - Faint dapples on bays and chestnuts over the barrel and quarters.
+  - Chestnut is a deeper red-brown (Duchess too).
+- **Muscle shading:** a per-vertex cavity term from the body's own distance field (`computeBody` → `ao`: how open the space is 3.5 and 8 cm out along the normal) darkens the grooves between muscle groups, behind the elbow, the flank fold and the throat by up to 38%.
+- **Hair color fix:** the material already multiplies `colorNode` by the vertex colors, and the hair cards did it a second time, so every mane and tail color was squared (a chestnut mane rendered near black-red). Manes and tails now show their real color. The body's grain modulation is written the same way.
+- **Traces:** they used to run straight from the hames to the singletree, across the barrel and through the thigh. They now run along the side: through a carrier just behind the shaft tug, then outside the widest part of the quarters with room for the stifle's swing, then back to the singletree (`traceWaypoints` in tack.ts; the waypoints are carried by the spine and pelvis bones).
+- **Shafts:** a near-straight centerline that flares out just behind the tug and keeps the tug's height past the quarters (`shaftCenterline`, shared with the test).
+- **Clearance test** (`tests/vehicles_carriage.test.ts`): it skins the body on the CPU through 3 s of walk and trot, every 6 frames. The shafts clear by at least 6.8 cm (at the barrel behind the tug at a trot) and the traces by at least 3.4 cm, from 15 cm behind the tug back to the carriage. The breeching and the hip strap lie on the surface; they're built by casting onto the body.
+- All horse and hansom boards are refreshed.

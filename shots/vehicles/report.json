@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03T11:22:16.743Z",
+  "date": "2026-12-03T13:04:44.066Z",
   "note": "Headless Chromium; WebGL2 via SwiftShader (software). CPU/physics timings meaningful, frame times are not.",
   "crash30mph": {
     "impacts": [
@@ -1222,25 +1222,25 @@
       {
         "lod": 0,
         "tris": 78280,
-        "buildMs": 36
+        "buildMs": 110
       },
       {
         "lod": 1,
         "tris": 41968,
-        "buildMs": 70
+        "buildMs": 72
       },
       {
         "lod": 2,
         "tris": 19284,
-        "buildMs": 317
+        "buildMs": 387
       },
       {
         "lod": 3,
         "tris": 7468,
-        "buildMs": 158
+        "buildMs": 144
       }
     ],
-    "updateMsPerFrame4": 0.305
+    "updateMsPerFrame4": 0.242
   },
   "horseViews": [
     {

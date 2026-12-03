@@ -21,7 +21,7 @@ export interface Coat {
 const COATS: Record<CoatId, Omit<Coat, 'id' | 'face' | 'socks' | 'seed'>> = {
   bay: { body: 0x7a4426, points: 0x16110e, mane: 0x15100d, muzzle: 0x3a2a22, hoof: 0x2a2420, blackPoints: true },
   darkBay: { body: 0x3f2417, points: 0x110d0b, mane: 0x0f0c0a, muzzle: 0x2a1e18, hoof: 0x26201c, blackPoints: true },
-  chestnut: { body: 0x8c4a22, points: 0x7a3f1c, mane: 0x8e5028, muzzle: 0x4a3024, hoof: 0x4a3a2c, blackPoints: false },
+  chestnut: { body: 0x7e3f1d, points: 0x6a3418, mane: 0x8e5028, muzzle: 0x4a3024, hoof: 0x4a3a2c, blackPoints: false },
   black: { body: 0x1c1714, points: 0x141110, mane: 0x110e0c, muzzle: 0x231c18, hoof: 0x221c18, blackPoints: false },
   grey: { body: 0xb9b5ae, points: 0x55514d, mane: 0xd6d2ca, muzzle: 0x3a3532, hoof: 0x3a3430, blackPoints: true },
   fleaGrey: { body: 0xcdc8c0, points: 0x8a847c, mane: 0xe0dcd4, muzzle: 0x4a4440, hoof: 0x4a4440, blackPoints: false },
@@ -72,7 +72,7 @@ export function worley(x: number, y: number, z: number, seed = 0): number {
 }
 
 /** The vertex colours (linear RGB) of a coat on a body mesh; `pollY/pollZ` locate the face markings. */
-export function coatColours(c: Coat, pos: Float32Array, part: Uint8Array, leg: Int8Array, poll: [number, number, number], k = 1): Float32Array {
+export function coatColours(c: Coat, pos: Float32Array, part: Uint8Array, leg: Int8Array, poll: [number, number, number], k = 1, ao?: Float32Array): Float32Array {
   const out = new Float32Array(pos.length);
   const body = lin(c.body), points = lin(c.points), muzzle = lin(c.muzzle), hoof = lin(c.hoof), white = lin(0xe9e4da), pink = lin(0xb89890);
   const r = rng(c.seed + 5);
@@ -84,8 +84,19 @@ export function coatColours(c: Coat, pos: Float32Array, part: Uint8Array, leg: I
     let col = body.slice();
     // countershading: a touch darker along the topline, lighter under the belly and flank (sun-bleached)
     const top = sst(1.25, 1.55, y), under = sst(1.0, 0.82, y) * (p === PART_ID.body ? 1 : 0);
-    col = mixc(col, col.map((q) => q * 0.82), top * 0.5);
-    col = mixc(col, col.map((q) => Math.min(1, q * 1.25 + 0.01)), under * 0.6);
+    col = mixc(col, col.map((q) => q * 0.74), top * 0.8);
+    col = mixc(col, col.map((q) => Math.min(1, q * 1.32 + 0.012)), under * 0.75);
+    // the points: lower legs, and the face below the eyes, run darker even on coats without black points
+    const isLegP = p === PART_ID.legF || p === PART_ID.legH;
+    if (isLegP && !c.blackPoints && c.id !== 'grey' && c.id !== 'fleaGrey') col = mixc(col, col.map((q) => q * 0.72), sst(0.75, 0.35, y));
+    if (p === PART_ID.head && c.id !== 'grey' && c.id !== 'fleaGrey') col = mixc(col, col.map((q) => q * 0.85), 0.6);
+    // bays and chestnuts in good condition show faint dapples over the barrel and quarters
+    if ((c.id === 'bay' || c.id === 'chestnut' || c.id === 'darkBay') && p === PART_ID.body) {
+      const d = worley(x * 9, y * 9, z * 9, c.seed + 21) + (noise3(x * 24, y * 24, z * 24, c.seed) - 0.5) * 0.3;
+      const spot = sst(0.32, 0.12, d), ring = sst(0.3, 0.45, d) * sst(0.6, 0.45, d);
+      const w = sst(0.95, 1.2, y) * (0.5 + 0.5 * sst(-0.3, 0.4, z));
+      col = col.map((q) => q * (1 + (spot * 0.09 - ring * 0.07) * w));
+    }
     if (c.id === 'grey') {
       // dapples: rings of darker grey on the body, fading on the legs and head
       // dapples: pale round spots in a darker grey net (cellular), fading on the legs and head
@@ -149,6 +160,8 @@ export function coatColours(c: Coat, pos: Float32Array, part: Uint8Array, leg: I
     // street dust and grime up the lower legs and on the hooves, patchy
     const dust = sst(0.42, 0.04, y) * (0.55 + 0.45 * noise3(x * 18, y * 9, z * 18, c.seed + 11)) * (isLeg || p === PART_ID.hoof ? 1 : 0.3);
     col = mixc(col, lin(0x7d7062), dust * 0.4);
+    // muscle shading: the grooves between muscle groups, behind the elbow, the flank and the throat sit in shadow
+    if (ao && p !== PART_ID.hoof) { const a = 0.62 + 0.38 * Math.pow(ao[v], 1.4); col = col.map((q) => q * a); }
     out[v * 3] = col[0]; out[v * 3 + 1] = col[1]; out[v * 3 + 2] = col[2];
   }
   return out;

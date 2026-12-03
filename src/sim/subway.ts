@@ -159,6 +159,51 @@ export class Subway {
     return { dir: dir === 0 ? 'uptown' : 'downtown', sec: this.stopOffset(b, dir) - this.stopOffset(a, dir) - DWELL };
   }
 
+  // ---------------------------------------------------------------- moving trains (RIZO 147: whole-car art)
+  /** painted cars: train id -> art; a train id is line/dir/cycle and is stable for that run */
+  private art = new Map<string, { car: number; artId: string }>();
+  private seq(line: string, dir: 0 | 1) { const sts = this.stations.filter((s) => s.line === line).sort((a, b) => b.z - a.z); return dir === 0 ? sts : [...sts].reverse(); }
+
+  /**
+   * Trains on the lines now (underground: interiors and the engine show them at platforms and in the tunnel
+   * views). Each: id (line:dir:cycle, stable for the run), position between stations (interpolated along the
+   * straight run, y below the street), heading, `atStation` while dwelling, cars, and a whole-car art slot.
+   */
+  trains(): { id: string; line: string; dir: 'uptown' | 'downtown'; x: number; z: number; y: number; yaw: number; speed: number; atStation: number; cars: number; art: { car: number; artId: string } | null }[] {
+    const S = this.S, hw = headway(S.minute), out: ReturnType<Subway['trains']> = [];
+    for (const L of LINES) for (const dir of [0, 1] as const) {
+      const seq = this.seq(L.key, dir); if (seq.length < 1) continue;
+      const t0s = seq.map((st) => this.stopOffset(st, dir)), first = t0s[0], last = t0s[t0s.length - 1] + DWELL;
+      // runs that have started at the first station and not yet left the last one
+      for (let n = Math.floor((S.t - last) / hw); n <= Math.floor((S.t - first) / hw); n++) {
+        const tr = S.t - n * hw; // time since cycle n's zero
+        if (tr < first || tr > last) continue;
+        let i = 0; while (i + 1 < seq.length && tr >= t0s[i + 1]) i++;
+        const a = seq[i], b = seq[Math.min(i + 1, seq.length - 1)];
+        const dwellEnd = t0s[i] + DWELL;
+        let x = a.x, z = a.z, sp = 0, at = a.id;
+        if (tr > dwellEnd && b !== a) { const u = Math.min(1, (tr - dwellEnd) / Math.max(1, t0s[i + 1] - dwellEnd)); x = a.x + (b.x - a.x) * u; z = a.z + (b.z - a.z) * u; sp = L.speed; at = -1; }
+        const yaw = b !== a ? Math.atan2(-(b.x - a.x), -(b.z - a.z)) : (dir === 0 ? 0 : Math.PI);
+        const id = `${L.key}:${dir}:${n}`;
+        out.push({ id, line: L.key, dir: dir === 0 ? 'uptown' : 'downtown', x, z, y: -9, yaw, speed: sp, atStation: at, cars: L.key === 'path' ? 6 : 10, art: this.art.get(id) ?? null });
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Put whole-car art on the next train to start a run on `line` going `dir` (RIZO 147). Returns the train's id
+   * and when it reaches each station (sim seconds), so narrative can time it to the player.
+   */
+  paintTrain(line: string, dir: 'uptown' | 'downtown', artId: string, car = 3): { id: string; stops: { station: number; name: string; t: number }[] } | null {
+    const S = this.S, d: 0 | 1 = dir === 'uptown' ? 0 : 1, seq = this.seq(line, d); if (!seq.length) return null;
+    const hw = headway(S.minute), first = this.stopOffset(seq[0], d);
+    const n = Math.ceil((S.t - first) / hw); // the next start at the first station
+    const id = `${line}:${d}:${n}`;
+    this.art.set(id, { car, artId });
+    return { id, stops: seq.map((st) => ({ station: st.id, name: st.name, t: n * hw + this.stopOffset(st, d) })) };
+  }
+
   platformCrowd(stationId: number) { const c = this.crowd[stationId]; return c ? { uptown: Math.round(c[0]), downtown: Math.round(c[1]) } : null; }
 
   /** Nearest station to a point, or -1. */

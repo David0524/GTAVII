@@ -30,6 +30,7 @@ import { loadTexture } from './render/Textures';
 import { materialLibrary } from './render/MaterialLibrary';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createGunplayFx } from './engine/GunplayFx';
+import { itemThumb } from './render/itemThumb';
 import { createGroundItems } from './engine/GroundItems';
 import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
 import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
@@ -59,7 +60,7 @@ import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
-import { createVehicleFactory, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar } from './vehicles';
+import { createVehicleFactory, renderThumbnailBlob, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar } from './vehicles';
 
 /**
  * URL parameters (all optional):
@@ -819,6 +820,11 @@ async function main() {
     sideComplete: (missionId: string) => narrativeState.missions[missionId] === 'done',
     /** guns on the ground and by bodies (GroundItems draws them), for the prompt's anchor */
     pickups: () => groundItems?.pickups() ?? [],
+    /** UI: a studio render of an item (the street's itemModel), transparent 512 px webp; angle is the turntable yaw */
+    itemThumb: (itemId: string, angle = 0) => itemThumb(renderer, itemId, angle),
+    /** UI (HANDOFF_WIRING, queued with vehicles e046440): the real car for the Cars screen, lot and Switch */
+    carThumb: (model: { id: string; paint?: number | null; variant?: number }, angle: 'side' | 'three-quarter') =>
+      renderThumbnailBlob(renderer, model.id, model.paint ?? null, angle, { variant: model.variant, quality: quality.name as never }),
     cutsceneProps(list: CineProp[]) {
       for (const p of list) {
         const [x, z] = Array.isArray(p.at) ? p.at : [p.at.x, p.at.z];

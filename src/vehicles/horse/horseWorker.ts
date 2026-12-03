@@ -8,7 +8,7 @@ declare const self: DedicatedWorkerGlobalScope;
 self.onmessage = (e: MessageEvent<{ id: number; build: HorseBuild; lod: HorseLod }>) => {
   try {
     const a = computeBody(e.data.build, e.data.lod);
-    self.postMessage({ id: e.data.id, arrays: a }, [a.pos.buffer, a.nrm.buffer, a.index.buffer, a.skinI.buffer, a.skinW.buffer, a.part.buffer, a.leg.buffer]);
+    self.postMessage({ id: e.data.id, arrays: a }, [a.pos.buffer, a.nrm.buffer, a.index.buffer, a.skinI.buffer, a.skinW.buffer, a.part.buffer, a.leg.buffer, a.ao.buffer]);
   } catch (err) {
     self.postMessage({ id: e.data.id, error: String(err) });
   }

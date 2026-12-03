@@ -167,7 +167,12 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       return Promise.all(entries.map(async (e) => {
         if (castHeads.has(e.id) || HEROES[e.id]) return;
         // heads with baked scalp hair (ICT shells) would override the sheet's hair (a tall Afro on Delroy's short crop): not for the cast
-        const app = castBuild(e).appearance, id = heads.pick(app, new Set([...castHeadIds, ...heads.index.filter((h) => h.ownHair).map((h) => h.id)]));
+        const ownHair = heads.index.filter((h) => h.ownHair).map((h) => h.id);
+        const app = castBuild(e).appearance;
+        // a face of its own if the pool has one; else share a pool face (cast members rarely share a frame), then a looser
+        // match: our generated heads read as masks in close-ups (board 80: dark-ringed eyes, ashen)
+        const id = heads.pick(app, new Set([...castHeadIds, ...ownHair])) ?? heads.pick(app, new Set(ownHair)) ?? heads.pick(app, new Set(ownHair), true);
+        if (typeof location !== 'undefined' && location.search.includes('castdbg')) console.log('CHAR castHead', e.id, id, JSON.stringify({ sex: app.sex, age: app.age, tone: app.skin.tone, macro: app.body.macro }));
         if (!id) { castHeads.set(e.id, null); return; }
         castHeadIds.add(id);
         const asset = await heads.load(id).catch(() => null);

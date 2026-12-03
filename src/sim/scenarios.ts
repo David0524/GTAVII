@@ -20,9 +20,9 @@ import { projectOnPoly, sampleAt } from './geom';
 import { despawnPed, rejoinSidewalk, setPedGoal, spawnPedNear } from './peds';
 import type { ArchetypeRt } from './archetypes';
 
-export type ScenarioKind = 'stoop' | 'cards' | 'hydrant' | 'drunk' | 'sweep';
+export type ScenarioKind = 'stoop' | 'cards' | 'hydrant' | 'drunk' | 'sweep' | 'tourists';
 export interface ScenarioView { id: number; kind: ScenarioKind; x: number; z: number; heading: number; prop: string; peds: number[] }
-interface Scenario extends ScenarioView { until: number; spot: number; t0: number; base?: { x: number; z: number; tx: number; tz: number } }
+interface Scenario extends ScenarioView { until: number; spot: number; t0: number; name?: string; base?: { x: number; z: number; tx: number; tz: number } }
 
 const tmp = [0, 0, 0, 0];
 
@@ -50,7 +50,41 @@ export class Scenarios {
       hydrant: S.weather === 'clear' && this.tempF >= 85 && h >= 11.5 && h < 20 ? 1 : 0,
       drunk: h >= 22 || h < 4 ? 3 : 0,
       sweep: h >= 6.5 && h < 10 ? 3 : 0,
+      tourists: 0, // (placed at their landmarks: touristCrowds)
     };
+  }
+
+  /** Tourist crowds at the landmarks (narrative ev_light_fingers): the library steps, the Empire State queue,
+   *  43rd & 6th and Madison Square Park, 10:00-19:00. */
+  private static TOURIST_PLACES = ['West 42nd Street & 5th Avenue', 'West 34th Street & 5th Avenue', 'West 43rd Street & 6th Avenue', 'madison square'];
+  private touristAt: ({ x: number; z: number } | null)[] | null = null;
+  private touristCrowds() {
+    const S = this.S, h = S.minute / 60;
+    if (h < 10 || h >= 19 || S.weather === 'rain') return;
+    if (!this.touristAt) this.touristAt = Scenarios.TOURIST_PLACES.map((n) => { const A = S.reg.areas.resolve(n); return A ? { x: (A.minX + A.maxX) / 2, z: (A.minZ + A.maxZ) / 2 } : null; });
+    this.touristAt.forEach((c, i) => {
+      if (!c || Math.hypot(c.x - S.focus.x, c.z - S.focus.z) > 170) return;
+      if (this.list.some((sc) => sc.kind === 'tourists' && sc.spot === -100 - i)) return;
+      if (!hiddenSpawn(S, c.x, c.z, 30)) return;
+      // on the sidewalk nearest the landmark corner, a loose knot looking up, taking pictures, reading the map
+      let be = -1, bd = 40, bs = 0;
+      for (const e of S.net.sidewalksNear(c.x, c.z, 40, new Set())) { const pr = projectOnPoly(S.net.g.walkEdges[e].pts, c.x, c.z); if (pr.d < bd && S.net.walkLen[e] > 16) { bd = pr.d; be = e; bs = pr.s; } }
+      if (be < 0) return;
+      const E = S.net.g.walkEdges[be], L = S.net.walkLen[be], s0 = Math.max(6, Math.min(L - 6, bs));
+      const sc: Scenario = { id: this.nextId++, kind: 'tourists', x: 0, z: 0, heading: 0, prop: '', peds: [], until: S.t + S.rng.range(300, 600), spot: -100 - i, t0: S.t, name: Scenarios.TOURIST_PLACES[i] } as Scenario;
+      const arch = S.reg.list.find((a) => a.def.id === 'npc.tourist');
+      const n = 4 + S.rng.int(4);
+      sampleAt(E.pts, S.net.walkCum[be], s0, tmp); sc.x = tmp[0]; sc.z = tmp[1]; sc.heading = Math.atan2(-tmp[2], -tmp[3]);
+      for (let k = 0; k < n; k++) {
+        const ss = Math.max(1, Math.min(L - 1, s0 + (k - n / 2) * 1.1 + S.rng.range(-0.3, 0.3))), lat = S.rng.range(-0.6, 0.6) * E.half;
+        sampleAt(E.pts, S.net.walkCum[be], ss, tmp);
+        const x = tmp[0] - tmp[3] * lat, z = tmp[1] + tmp[2] * lat;
+        this.place(sc, x, z, S.rng.range(-Math.PI, Math.PI), ['lookUp', 'photo', 'map', 'lookUp', 'watch'][k % 5], arch);
+      }
+      if (!sc.peds.length) return;
+      this.list.push(sc); this.started.tourists = (this.started.tourists ?? 0) + 1;
+      S.emit('scenarioStart', { id: sc.id, kind: 'tourists', x: sc.x, z: sc.z, peds: sc.peds.slice(), place: Scenarios.TOURIST_PLACES[i] });
+    });
   }
 
   step(dt: number) {
@@ -71,6 +105,7 @@ export class Scenarios {
         else if (d > 190 && hiddenSpawn(S, sc.x, sc.z, 30)) this.end(sc, true);
       }
       this.list = this.list.filter((sc) => sc.until >= 0);
+      this.touristCrowds();
       const want = this.wanted();
       for (const kind of Object.keys(want) as ScenarioKind[]) {
         const have = this.list.filter((sc) => sc.kind === kind && Math.hypot(sc.x - S.focus.x, sc.z - S.focus.z) < 170).length;

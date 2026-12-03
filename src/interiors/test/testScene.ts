@@ -33,7 +33,7 @@ import { roofHatchesWorld } from '../layout';
 import { validateBuilt } from '../validate';
 import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
-import { createInteriorMaterial, createGlassMaterial, type InteriorLook } from '../runtime/material';
+import { createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, filmUniforms } from '../runtime/material';
 import type { MeshArrays } from '../spec';
 import { hm } from '../catalog';
 
@@ -70,6 +70,7 @@ export async function runInteriorsTest() {
 
   // ------------------------------------------------------------------ gallery mode: one interior, no city
   const galleryKind = params.get('gallery');
+  if (params.get('projector') === 'off') filmUniforms.play.value = 0;   // the projector's off state (screen, beam and spill)
   if (galleryKind) {
     const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512 }), glass = createGlassMaterial();
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0 };
@@ -105,7 +106,7 @@ export async function runInteriorsTest() {
       let tris = 0;
       const cellMeshes: THREE.Object3D[] = [];
       const story = params.get('story') ?? 'before';   // ?story=before|after: which foreshadow variants the gallery shows
-      for (const c of built.cells) for (const [m, mt] of [[c.opaque, mat], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m), mt); me.userData.interior = look; holder.add(me); tris += m.index.length / 3; if (mt === mat) cellMeshes.push(me); }
+      for (const c of built.cells) for (const [m, mt] of [[c.opaque, mat], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m), mt); me.userData.interior = c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === mat) cellMeshes.push(me); }
       if (!params.has('noModels') && built.models.length) { cellLights(built, cellMeshes); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes); }
       for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5) continue; const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh), mat); me.userData.interior = look; g.add(me); holder.add(g); }
       // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine

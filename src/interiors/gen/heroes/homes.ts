@@ -65,7 +65,7 @@ function kitchenExtras(k: Kit, p: HomePlan, cal: string, dishes: Mat) {
   // dishes drying and stacked by the sink, cereal and a coffee can on top of the fridge, the mail
   for (let q = 0; q < 5; q++) k.cyl(rx + 1.15 + (q % 2) * 0.02, y0 + 0.92 + q * 0.018, K[3] - 0.35, 0.11, 0.016, dishes, 14);
   for (let q = 0; q < 3; q++) k.cyl(rx + 1.4 + q * 0.09, y0 + 0.92, K[3] - 0.45, 0.035, 0.1, tint(M.glass, '#d8e0e0'), 8);
-  { const fx = K[2] - 0.38; k.box(fx - 0.12, y0 + 1.6, K[3] - 0.45, fx + 0.06, y0 + 1.88, K[3] - 0.38, tint(M.paper, '#e8c040'), { occlude: false }); k.cyl(fx + 0.17, y0 + 1.6, K[3] - 0.4, 0.06, 0.15, tint(M.paintRed, '#c83a2a'), 10); }
+  { const fx = K[2] - 0.83; k.box(fx - 0.12, y0 + 1.6, K[3] - 0.45, fx + 0.06, y0 + 1.88, K[3] - 0.38, tint(M.paper, '#e8c040'), { occlude: false }); k.cyl(fx + 0.17, y0 + 1.6, K[3] - 0.4, 0.06, 0.15, tint(M.paintRed, '#c83a2a'), 10); }
   if (K[3] - K[1] > 3.2 && K[2] - K[0] > 2.4) { const tx = (K[0] + K[2]) / 2, tz = K[1] + (K[3] - K[1] - 0.62) / 2; k.cyl(tx, y0 + 0.76, tz, 0.13, 0.05, tint(M.enamelWhite, '#e8e0d0'), 12, { r1: 0.09 }); for (let q = 0; q < 5; q++) k.cyl(tx - 0.06 + (q % 3) * 0.06, y0 + 0.8 + Math.floor(q / 3) * 0.04, tz - 0.03 + (q % 2) * 0.06, 0.035, 0.05, tint(M.paintRed, ['#c83a2a', '#e8c040', '#d86a2a'][q % 3]), 8); for (let q = 0; q < 3; q++) k.box(tx + 0.18 + q * 0.01, y0 + 0.76 + q * 0.004, tz - 0.12 + q * 0.02, tx + 0.36 + q * 0.01, y0 + 0.763 + q * 0.004, tz + 0.02 + q * 0.02, tint(M.paper, '#f0ece0'), { occlude: false }); }
   // long kitchens: the left of the counter wall becomes a pantry corner: a tall cupboard, open shelves of jars, a radiator,
   // a wall phone, the broom and a pail
@@ -246,7 +246,10 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
       : { front: tint(M.enamelWhite, '#b8d0bc'), top: tint(M.formicaCream, '#e0d4b0'), appliance: tint(M.enamelWhite, '#ece6d8'), uppers: tint(M.woodLight, '#b08a5a'), grade: 3 };
     const kf = { x: kitchen[0], z: kitchen[3] - 0.62, yaw: 0 };
     const kw = kitchen[2] - kitchen[0], runX0 = kw > 5.4 ? kw - 4.6 : 0.05;   // v3: long kitchens get a 4.5 m run and a pantry wall, not a 7 m institutional counter
-    kitchenRun(k, kf, runX0, kw - 0.05, ks, (fx) => G.bb(k, { x: kitchen[0] + fx + 0.36, z: kitchen[3] - 0.35, yaw: 0 }, -0.33, 0, -0.32, 0.33, 1.6, 0.32, ks.appliance, 0.06, { collide: 'cover' }));
+    // the run stops 0.45 m short of the corner: a pedal bin and a broom live in the gap (and the board's corner camera is not inside the fridge)
+    { const bx = kitchen[2] - 0.24, bz = kitchen[3] - 0.22; k.cyl(bx, 0, bz, 0.14, 0.42, tint(M.enamelWhite, '#d8d4c8'), 12); k.cyl(bx, 0.42, bz, 0.145, 0.03, tint(M.chrome, '#b8b8b0'), 12);
+      k.tube([kitchen[2] - 0.12, 0.02, kitchen[3] - 0.5], [kitchen[2] - 0.06, 1.25, kitchen[3] - 0.08], 0.012, tint(M.wood, '#b08a5a'), 5); k.box(kitchen[2] - 0.2, 0, kitchen[3] - 0.56, kitchen[2] - 0.04, 0.2, kitchen[3] - 0.44, tint(M.fabricCamel, '#c8a860')); }
+    kitchenRun(k, kf, runX0, kw - 0.5, ks, (fx) => G.bb(k, { x: kitchen[0] + fx + 0.36, z: kitchen[3] - 0.35, yaw: 0 }, -0.33, 0, -0.32, 0.33, 1.6, 0.32, ks.appliance, 0.06, { collide: 'cover' }));
     if (kitchen[3] - kitchen[1] > 3.2 && kitchen[2] - kitchen[0] > 2.4) {
       const tx = (kitchen[0] + kitchen[2]) / 2, tz = kitchen[1] + (kitchen[3] - kitchen[1] - 0.62) / 2;
       G.dinetteTable(k, { x: tx, z: tz, yaw: 0 }, 0.9, 0.7, s.finishes.kitchenTable ?? (s.grand ? tint(M.formicaCream, '#e8e0cc') : M.formicaTeal));
@@ -304,6 +307,14 @@ function diningAlcove(k: Kit, d: R4, y0: number, H: number) {
 // ---------------------------------------------------------------- Delphine Moore, Penn South 7th floor (kept)
 const plantAt = (k: Kit, x: number, z: number, y0: number, tall: boolean) => {
   const r = k.wr; k.cyl(x, y0, z, 0.16, 0.3, WM.terracotta, 10, { r1: 0.2, collide: true });
+  const crown = CV.plantCrown(tall ? 'calathea' : 'fern_small', tall ? 1.6 : 1.0);
+  if (!k.low && crown) {   // CC0 scanned leaves (alpha cards) on Medium and up; procedural on Low
+    k.cyl(x, y0 + 0.28, z, 0.185, 0.015, tint(M.concrete, '#3a2a1c'), 10);
+    k.model(crown.key, x, y0 + 0.29, z, r.range(0, Math.PI * 2), crown.s);
+    k.record('plant', x - crown.r, y0, z - crown.r, x + crown.r, y0 + 0.29 + crown.h, z + crown.r);
+    return;
+  }
+  k.record('plant', x - 0.4, y0, z - 0.4, x + 0.4, y0 + (tall ? 1.4 : 0.8), z + 0.4);
   const h = tall ? r.range(0.9, 1.3) : r.range(0.35, 0.6);
   for (let q = 0; q < (tall ? 12 : 8); q++) {
     const a = (q / (tall ? 12 : 8)) * Math.PI * 2 + r.range(-0.3, 0.3), L = r.range(0.3, 0.5) * (tall ? 1 : 0.7), y1 = y0 + 0.3 + h * r.range(0.5, 0.8);
@@ -452,7 +463,7 @@ export function genVarelas(c: GenCtx) {
       k.at(y0, () => {
         P.consoleTV(k, { x: Lr[0] + 0.45, z: Lr[1] + 2.9, yaw: -Math.PI / 2 }, false);
         DM.floorLamp(k, Lr[2] - 0.35, Lr[1] + 0.55);
-        CV.pottedPalm(k, Lr[2] - 0.4, Lr[3] - 0.4, tint(M.enamelWhite, '#c8b898'), 1.5);
+        CV.pottedPalm(k, Lr[2] - 0.45, (Lr[1] + Lr[3]) / 2 - 0.6, tint(M.enamelWhite, '#c8b898'), 1.5);   // by the windows, mid-wall: in the corner the living board camera stood in its fronds
         // a drinks cart: metaxa, ouzo, glasses on a brass tray
         { const dx = Lr[0] + 0.45, dz = Lr[3] - 0.45; for (const [lx, lz] of [[-0.25, -0.16], [0.25, -0.16], [-0.25, 0.16], [0.25, 0.16]]) k.cyl(dx + lx, 0, dz + lz, 0.012, 0.7, tint(M.chrome, '#b08a4a'), 5);
           for (const y of [0.25, 0.7]) k.box(dx - 0.28, y, dz - 0.19, dx + 0.28, y + 0.02, dz + 0.19, tint(M.glass, '#c8c4b8'), { occlude: false });

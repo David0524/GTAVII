@@ -198,6 +198,11 @@ export interface UiHost {
    * transparent, ~640×280). Screens show the drawn profile until it resolves, and keep it if this is absent or fails.
    */
   carThumb?(model: CarModelRef, angle: 'side' | 'three-quarter'): Promise<Blob>;
+  /**
+   * Optional: a studio render of an item (the engine's itemModel, the same model the street draws), image/webp,
+   * transparent, 512×512, framed to the item's bounds. `angle` is the turntable yaw in radians (0 = three-quarter).
+   */
+  itemThumb?(itemId: string, angle?: number): Promise<Blob>;
   /** Garage (gameplay bc6518e carModsView / installMod / respray): the engine maps it; reasons come back as text. */
   garage?: {
     mods(car: string): { id: string; name: string; price: number; installed: boolean; note?: string }[];

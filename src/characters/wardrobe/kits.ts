@@ -10,7 +10,7 @@ import { lin } from '../build/garments';
 
 export interface KitChoice { id: string; keep: number[]; style: GarmentStyle }
 /** every kit the crowd may use (the factory preloads their geometry) */
-export const CROWD_KITS = ['mh_nick_suit', 'mh_teddy_suit', 'mh_teddy_sportcoat', 'mh_teddy_shirtsleeves', 'mh_delphine_dress', 'mh_delphine_coat', 'mh_delphine_suit', 'mh_women_top_slacks', 'mh_women_top_skirt', 'mh_women_knit_slacks'];
+export const CROWD_KITS = ['mh_nick_suit', 'mh_teddy_suit', 'mh_teddy_sportcoat', 'mh_teddy_shirtsleeves', 'mh_delphine_dress', 'mh_delphine_coat', 'mh_delphine_suit', 'mh_women_top_slacks', 'mh_women_top_skirt', 'mh_women_knit_slacks', 'mh_women_jacket_skirt', 'mh_women_knit_jacket_skirt'];
 
 export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
   if (o.uniform) return null; // uniforms keep their own construction (badges, belts)
@@ -24,6 +24,10 @@ export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
   if (outer === 'trench' || outer === 'raincoat' || outer === 'overcoat') return o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans' ? { id: 'mh_delphine_coat', keep: [2], style: { ...flare, legEase: 0.035, skirt: 1 } } : null;
   if (outer === 'suitJacket' && o.bottom.kind === 'trousers') return { id: 'mh_delphine_suit', keep: [], style: { flare: 0.04, lapel: 1.6, vDepth: 0.03 } };
   if (!outer && o.dress) return { id: 'mh_delphine_dress', keep: [], style: { skirt: 1 } };
+  // a jacket over a skirt (CC0 Toigo women's suit); a cardigan over a skirt or a dress takes the same cut in a knit
+  // (the procedural cardigan read as an inflated shell over a stiff flared skirt: oversight, cast close-ups)
+  if (outer === 'suitJacket' || outer === 'sportCoat' || outer === 'leisureJacket') { if (o.bottom.kind === 'skirt' || o.dress) return { id: 'mh_women_jacket_skirt', keep: [], style: {} }; }
+  if (outer === 'cardigan' && (o.bottom.kind === 'skirt' || o.dress)) return { id: 'mh_women_knit_jacket_skirt', keep: [], style: {} };
   // everyday separates (CC0 toigo pieces): a top over slacks or jeans, a top with a full skirt, a knit over slacks
   if (!outer || outer === 'cardigan' || outer === 'vest') {
     const knit = o.top.kind === 'sweater' || o.top.kind === 'turtleneck';

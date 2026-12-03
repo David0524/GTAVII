@@ -391,7 +391,7 @@ function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: {
   k.box(x0 + 0.02, y0 + 1.6, z0 + 1.2, x0 + 0.03, y0 + 1.66, z0 + 1.26, tint(M.chrome, '#b08a4a'), { occlude: false });
   // broken window AC with a towel in it, on the airshaft window sill
   if (win) {
-    const zw = win.wall === 'z0' ? z0 : z1, dir = win.wall === 'z0' ? 1 : -1, ax0 = win.x0 + 0.05, ax1 = Math.min(win.x1 - 0.05, ax0 + 0.8);
+    const zw = win.wall === 'z0' ? z0 : z1, dir = win.wall === 'z0' ? 1 : -1, aw = Math.min(0.75, win.x1 - win.x0 - 0.1), ax0 = (win.x0 + win.x1) / 2 - aw / 2, ax1 = ax0 + aw;   // centred in the sash (it stood in the corner camera at the window's edge)
     G.windowAC(k, ax0, ax1, win.sill, zw, M.enamelCream, dir);
     // the Corwin's own broken vertical neon (HOT  CO WIN) just outside: red, blinking all night (content/homes.json)
     if (win.wall === 'z0') k.light((win.x0 + win.x1) / 2 + 0.6, win.sill + 1.0, zw - dir * 0.6, [1, 0.22, 0.15], 0.9, 'neon', 2);

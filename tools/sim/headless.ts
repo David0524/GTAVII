@@ -23,7 +23,7 @@ import { edgeDistance } from '../../src/shared/bounds.ts';
 import { pointInPolygon, projectOnPoly, sampleAt } from '../../src/sim/geom.ts';
 import { LinkKind } from '../../src/sim/laneFormat.ts';
 import { Sig } from '../../src/sim/network.ts';
-import { setTerrainData } from '../../src/shared/terrain.ts';
+import { setTerrainData, heightAt } from '../../src/shared/terrain.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const DATA = path.join(ROOT, 'public/data');
@@ -311,7 +311,7 @@ async function vendorRun(clock: number, where: { x: number; z: number }, label: 
   await sim.load(); sim.setClock(clock);
   const ev: Record<string, number> = {};
   for (const t of ['vendorSpawned', 'vendorGone', 'vendorServed', 'vendorCall', 'litter', 'monteScatter', 'peddlerMovedOn']) sim.on(t as any, () => { ev[t] = (ev[t] ?? 0) + 1; });
-  let maxQueue = 0, maxWatch = 0, maxKinds = 0, vanClash = 0; const kinds = new Set<string>();
+  let maxQueue = 0, maxWatch = 0, maxKinds = 0, vanClash = 0, vanFloor = 0; const kinds = new Set<string>();
   for (let k = 0; k < 180 / SIM_DT; k++) {
     sim.setView(where.x, where.z, Math.sin(k * 0.002), -Math.cos(k * 0.002));
     sim.update(SIM_DT, where);
@@ -321,9 +321,10 @@ async function vendorRun(clock: number, where: { x: number; z: number }, label: 
       maxWatch = Math.max(maxWatch, sim.peds.filter((p) => p.state === 'watch').length);
       // a coffee van takes its kerb space: no parked car under it
       for (const v of sim.vendorViews) if (v.kind === 'coffee_van') for (const c of sim.parkedCars(v.cartX, v.cartZ, 8)) if (Math.hypot(c.x - v.cartX, c.z - v.cartZ) < 4.5) vanClash++;
+      for (const v of sim.vendorViews) if (v.kind === 'coffee_van' && v.state !== 'arriving') { const q = sim.peds.find((x) => x.id === v.pedId); if (q && Math.abs(q.y - heightAt(q.x, q.z) - 0.8) > 0.25) vanFloor++; }
     }
   }
-  return { label, clock, kinds: [...kinds].sort(), maxKindsAtOnce: maxKinds, maxQueue, maxWatchers: maxWatch, vanClash, ...sim.debugVendors(), events: ev };
+  return { label, clock, kinds: [...kinds].sort(), maxKindsAtOnce: maxKinds, maxQueue, maxWatchers: maxWatch, vanClash, vanFloor, ...sim.debugVendors(), events: ev };
 }
 
 async function responseRun(clock: number, where: { x: number; z: number }, label: string) {
@@ -570,6 +571,37 @@ async function main() {
     report.corner = { node, crowdAvg: +(crowd / samples).toFixed(1), tightPairsPerSample: +(tight / samples).toFixed(2), onPlayer, minPedPed: +minPP.toFixed(2), minPedPlayer: +minPl.toFixed(2), ex, onWho };
     if (tight / samples > 0.5 || onPlayer > 5 || minPl < 0.3) problems.push(`corner crowding: ${JSON.stringify(report.corner)}`);
   }
+  // narrative's events: a tourist crowd at the Empire State corner by day; a burnt-out cart stays away
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 40, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const A = sim.debugAgents().core.reg.areas.resolve('West 34th Street & 5th Avenue')!;
+    const c = { x: (A.minX + A.maxX) / 2, z: (A.minZ + A.maxZ) / 2 }, eye = { x: c.x - 60, z: c.z };
+    let crowd = 0;
+    for (let k = 0; k < 40 / SIM_DT; k++) { sim.setView(eye.x, eye.z, -1, 0); sim.update(SIM_DT, eye); if (k % 30 === 0) crowd = Math.max(crowd, sim.peds.filter((q) => q.archetype === 'npc.tourist').length); }
+    const vend = sim.vendorViews[0]; let closedOk = true;
+    if (vend) { sim.vendorClosedDays(vend.id, 2); for (let k = 0; k < 20 / SIM_DT; k++) sim.update(SIM_DT, eye); closedOk = !sim.vendorViews.some((v) => v.id === vend.id); }
+    report.narrativeEvents = { touristCrowds: sim.scenarioStats.tourists ?? 0, tourists: crowd, closedVendor: vend?.id ?? null, closedOk };
+    if (!report.narrativeEvents.touristCrowds || crowd < 4 || !closedOk) problems.push(`narrative events: ${JSON.stringify(report.narrativeEvents)}`);
+  }
+  // RIZO 147: a painted train runs its line on the timetable and is at each station when paintTrain said
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 10, maxPeds: 20, fetchBinary }); await sim.load(); sim.setClock(15 * 60);
+    const f = FOCI[1];
+    for (let k = 0; k < 30; k++) sim.update(SIM_DT, f);
+    const plan = sim.paintTrain('sixth', 'uptown', 'art.rizo147', 4);
+    let seen = false, onTime = 0, late = 0;
+    if (plan) {
+      const tEnd = plan.stops[plan.stops.length - 1].t + 30;
+      while (sim.time < tEnd && sim.time < 1500) {
+        sim.update(SIM_DT, f);
+        const tr = sim.subwayTrains().find((q) => q.id === plan.id);
+        if (tr) { seen = true; if (!tr.art || tr.art.artId !== 'art.rizo147') late++; }
+        for (const st of plan.stops) if (Math.abs(sim.time - (st.t + 5)) < SIM_DT / 2) { if (tr && tr.atStation === st.station) onTime++; else late++; }
+      }
+    }
+    report.paintedTrain = { plan: plan && { id: plan.id, stops: plan.stops.length }, seen, onTime, misses: late, trainsNow: sim.subwayTrains().length };
+    if (!plan || !seen || onTime < plan.stops.length || late) problems.push(`painted train: ${JSON.stringify(report.paintedTrain)}`);
+  }
   // gameplay hooks (P1): memoryKinds, unknown kinds ignored, look-at act, race pace, citywide brownout
   {
     const sim = new Simulation({ seed: SEED, maxVehicles: 40, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
@@ -595,6 +627,18 @@ async function main() {
       for (let k = 0; k < 45; k++) { sim.setExternalActors([{ id: 'player', x: hu.x + 2, z: hu.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); sim.update(SIM_DT, f); }
       const s2 = sim.peds.find((q) => q.id === hu.id)?.state;
       if (s1 !== 'act:hands_up' || s2 !== 'flee') bad.push(`hands_up ${s1} -> ${s2}`);
+    }
+    // a cutoff car: goto {block} parks across the lanes on arrival
+    {
+      const sim = new Simulation({ seed: SEED, maxVehicles: 40, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+      for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
+      const pid = sim.spawnPolice({ kind: 'car', x: f.x, z: f.z + 40, siren: true });
+      if (pid >= 0) {
+        sim.setPoliceGoal(pid, { kind: 'goto', x: f.x + 10, z: f.z - 60, urgent: true, block: true });
+        let st = '';
+        for (let k = 0; k < 120 / SIM_DT && st !== 'roadblock'; k++) { sim.update(SIM_DT, f); st = sim.debugAgents().vehicles.find((v) => v.id === pid)?.state ?? 'gone'; }
+        if (st !== 'roadblock') bad.push(`goto block: ${st}`);
+      }
     }
     report.hooks = { ok: !bad.length, bad };
     if (bad.length) problems.push(`gameplay hooks: ${bad.join(', ')}`);
@@ -715,6 +759,7 @@ async function main() {
     if (!garment.kinds.includes('coffee_cart')) problems.push('no coffee carts in the Garment District at dawn');
     if (!garment.kinds.includes('coffee_van')) problems.push('no coffee van in the Garment District at dawn');
     for (const r of vend) if ((r as any).vanClash) problems.push(`coffee van over a parked car: ${(r as any).vanClash} (${r.label})`);
+    for (const r of vend) if ((r as any).vanFloor) problems.push(`coffee van vendor not on the van floor: ${(r as any).vanFloor} (${r.label})`);
     if (night.count > 2) problems.push(`vendors still out at 23:30: ${JSON.stringify(night.byKind)}`);
   }
   for (const d of dens) {
