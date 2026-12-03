@@ -26,6 +26,12 @@ export interface StaticCarOptions {
   dirt?: number;
   onGround?: boolean;
   quality?: Quality;
+  /**
+   * Flat tyres (slashed or shot): indices into the model's wheels (0 front-left, 1 front-right, then the
+   * rear axle(s) the same way; `extents.wheels` lists them). The tyre squashes under the rim, the rim comes
+   * down to about a sidewall's height off the road and the body settles onto that corner.
+   */
+  flat?: number[];
 }
 
 export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions = {}) {
@@ -56,7 +62,22 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   }
   const wheels = o.wheels ?? 'on';
   const droop = wheels === 'hanging' ? spec.physics.travel : 0;
-  for (const w of g.wheels) {
+  const flat = new Set(wheels === 'on' ? o.flat ?? [] : []);
+  const rimK = spec.cls === 'bus' || spec.cls === 'boxtruck' || spec.cls === 'garbage' ? 0.56 : 0.62;
+  // the body settles by the hub drop at each flat corner (pitch and roll about the ground contact)
+  const drops = g.wheels.map((w, i) => (flat.has(i) ? FLAT_DROP * (w.r - w.r * rimK) : 0));
+  if (flat.size) {
+    const front = g.wheels.filter((w) => w.z < 0), rear = g.wheels.filter((w) => w.z >= 0);
+    const avg = (ws: typeof g.wheels, f: (w: (typeof g.wheels)[number]) => boolean) => { const l = ws.filter(f); return l.length ? l.reduce((a, w) => a + drops[g.wheels.indexOf(w)], 0) / l.length : 0; };
+    const dF = avg(front, () => true), dR = avg(rear, () => true);
+    const dL = avg(g.wheels, (w) => w.side < 0), dRt = avg(g.wheels, (w) => w.side > 0);
+    const zF = front.length ? front.reduce((a, w) => a + w.z, 0) / front.length : g.minZ, zR = rear.length ? rear.reduce((a, w) => a + w.z, 0) / rear.length : g.maxZ;
+    const track = Math.max(0.5, 2 * Math.max(...g.wheels.map((w) => Math.abs(w.x))));
+    car.rotation.x = -Math.atan2(dF - dR, zR - zF); // nose down when the fronts are flat (front is -z)
+    car.rotation.z = Math.atan2(dRt - dL, track);
+    car.position.y = -(dF + dR + dL + dRt) / 4;
+  }
+  for (const [wi, w] of g.wheels.entries()) {
     if (wheels === 'off') {
       // bare hub: brake drum and studs
       const drum = new THREE.Mesh(new THREE.CylinderGeometry(w.r * 0.62, w.r * 0.62, 0.12, 20).rotateZ(Math.PI / 2), mats.bySlot.trim);
@@ -64,7 +85,8 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
       car.add(drum);
       continue;
     }
-    const m = new THREE.Mesh(w.side > 0 ? g.wheelR : g.wheelL, mats.wheelArray);
+    const src = w.side > 0 ? g.wheelR : g.wheelL;
+    const m = new THREE.Mesh(flat.has(wi) ? flatWheel(src, w.r, w.r * rimK) : src, mats.wheelArray);
     m.position.set(w.x, w.y - droop, w.z);
     m.castShadow = true;
     car.add(m);
@@ -85,13 +107,40 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   return {
     object: root,
     /** For the interiors' own bookkeeping: the generated local extents. */
-    extents: { minZ: g.minZ, maxZ: g.maxZ, halfW: g.halfW, height: g.height, underside },
+    extents: { minZ: g.minZ, maxZ: g.maxZ, halfW: g.halfW, height: g.height, underside, wheels: g.wheels.map((w, i) => ({ index: i, x: w.x, z: w.z, side: w.side, front: w.z < 0 })) },
     dispose() {
       root.removeFromParent();
       decals.dispose(); mats.dispose(); plateTex.dispose(); plateMat.dispose();
-      car.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && m.geometry.type === 'CylinderGeometry') m.geometry.dispose(); });
+      car.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && (m.geometry.type === 'CylinderGeometry' || m.geometry.userData.flatTyre)) m.geometry.dispose(); });
     },
   };
+}
+
+/** How much of the sidewall a flat gives up at the contact patch (the hub drops by this x sidewall height). */
+const FLAT_DROP = 0.72;
+/**
+ * A flat-tyre copy of a wheel: below the hub the tyre is pressed up toward the rim (most at the contact
+ * patch) and the sidewalls bulge out; the rim itself keeps its shape. In the wheel's frame (axle on x), the
+ * contact patch stays at y = -r + drop, which the body's settle puts back on the road.
+ */
+function flatWheel(src: THREE.BufferGeometry, r: number, rimR: number) {
+  const g = src.clone();
+  g.userData.flatTyre = true;
+  const p = g.getAttribute('position') as THREE.BufferAttribute;
+  const side = r - rimR, drop = FLAT_DROP * side;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const rho = Math.hypot(y, z);
+    if (rho <= rimR * 1.01 || y >= 0) continue;
+    const down = Math.pow(Math.max(0, -y / rho), 2.2); // 1 at the contact patch, 0 at the hub's height
+    const k = (rho - rimR) / side; // 0 at the rim bead, 1 at the tread
+    const nr = rimR + (rho - rimR) * (1 - (drop / side) * down);
+    p.setY(i, (y / rho) * nr); p.setZ(i, (z / rho) * nr * (1 + 0.06 * down * k));
+    p.setX(i, x + Math.sign(x || 1) * 0.035 * down * Math.sin(Math.PI * Math.min(1, k)) * side / 0.1);
+  }
+  p.needsUpdate = true;
+  g.computeVertexNormals();
+  return g;
 }
 
 function dedupeArches(ws: { z: number; y: number; r: number }[]) {

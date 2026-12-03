@@ -581,6 +581,24 @@ async function main() {
       await sheet(page, ls, 2, 640, 400, 'static_lift.jpg', ll);
     }
 
+    // ------------------------------------------------------------------ flat tyres on static cars (UI cutscenes: m10 slashed fronts, m32 sedan on the sidewalk)
+    if (only.has('flats')) {
+      await open(page, 'mode=drive&quality=high');
+      const fs: Buffer[] = [], fl: string[] = [];
+      await page.evaluate(() => {
+        const V = window.__VEH;
+        V.setModel('bancroft', 0, { x: -60, z: 120, yaw: 0 });
+        V.flat1 = V.factory.createStaticCar(V.scene, 'b60', { x: 30, y: 0, z: -60, yaw: Math.PI / 2 }, { variant: 2, onGround: true, flat: [0, 1], dirt: 0.4 });
+        V.flat2 = V.factory.createStaticCar(V.scene, 'bancroft', { x: 30, y: 0, z: -48, yaw: 0.3 }, { variant: 6, onGround: true, flat: [0] });
+        V.flat3 = V.factory.createStaticCar(V.scene, 'bancroft', { x: 36, y: 0, z: -48, yaw: 0.3 }, { variant: 6, onGround: true });
+      });
+      await page.evaluate(() => window.__VEH.setCamera(23.0, 1.5, -61.5, 29, 0.6, -60.5, 46)); fs.push(await snap(page)); fl.push('box truck, both fronts slashed: nose down, rims a sidewall off the road');
+      await page.evaluate(() => window.__VEH.setCamera(25.5, 0.7, -57.5, 28.2, 0.45, -59.2, 40)); fs.push(await snap(page)); fl.push('the slashed front tyre: squashed under the rim, sidewall bulge');
+      await page.evaluate(() => window.__VEH.setCamera(31.0, 1.3, -54.5, 33, 0.6, -48.5, 44)); fs.push(await snap(page)); fl.push('sedan with a flat front-left (left) beside the same sedan on four good tyres');
+      await page.evaluate(() => window.__VEH.setCamera(27.2, 0.6, -50.2, 29.0, 0.4, -49.2, 40)); fs.push(await snap(page)); fl.push('sedan flat, close');
+      await sheet(page, fs, 2, 640, 400, 'static_flats.jpg', fl);
+    }
+
     // ------------------------------------------------------------------ handling: body roll in a steady turn, by class
     if (only.has('handling')) {
       await open(page, 'mode=drive&quality=high');

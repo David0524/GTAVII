@@ -1388,3 +1388,9 @@ smoking and then burning.
   C camera, R reset, 1–4 dent a zone, 5 runs the 30 mph crash test.
 - Touch: the stick drives, plus BRAKE, HAND, NEXT and CAM buttons.
 - `npm run build && npm run shots:vehicles [-- --only turntable,lineup,drive,damage,traffic,metrics] [--models a,b]`
+
+### Flat tyres on static cars (engine ask, for UI's cutscenes)
+- `createStaticCar(..., { flat: [0, 1] })`: wheel indices (0 front-left, 1 front-right, then rear axles the same way; `extents.wheels` lists them with x/z/side/front).
+- A flat wheel is a per-car copy of the wheel mesh: below the hub the tyre is pressed up toward the rim (most at the contact patch, ~72% of the sidewall) and the sidewalls bulge; the rim keeps its shape. The body pitches and rolls by the hub drop at each flat corner, so the rim sits a squashed sidewall off the road. Ignored when `wheels` is 'hanging' or 'off'.
+- m10: `createStaticCar(scene, 'b60', pose, { onGround: true, flat: [0, 1] })`; m32: the sedan with `flat: [n]`.
+- Shot: shots/vehicles/static_flats.jpg (`--only flats`).
