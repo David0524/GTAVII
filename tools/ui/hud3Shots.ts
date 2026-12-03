@@ -7,6 +7,7 @@ const S = (name: string, q: string, wait = 1800): Shot => ({ name, q, wait, size
 const SHOTS: Shot[] = [
   S('pause_map', 'screen=map&discover=some'), S('pause_pockets', 'screen=pockets'), S('pause_record', 'screen=record'),
   S('settings', 'screen=settings'), S('saves', 'screen=saves&saves=1'),
+  { ...S('saves_open', 'screen=saves&saves=1', 2200), act: async (p) => { await p.evaluate("document.querySelector('.sv-row:not(.empty) .sv-hit')?.click()"); await p.waitForTimeout(500); } },
   S('shop', 'screen=shop&shop=fence'), S('clothes', 'screen=clothes&shop=tailor'),
   S('paper', 'screen=paper'), S('leads', 'screen=leads'), S('home', 'screen=home'), S('cars', 'screen=cars'),
   S('title', 'screen=title'), S('loading', 'screen=title&load=0.64'),

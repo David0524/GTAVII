@@ -387,3 +387,18 @@ body.u-modal .tc .tc-btn.off { opacity: 0 !important; }   /* a.css ghosted every
 .sv-row .acts button { all: unset; cursor: pointer; font: 600 max(14px, 1.75vh) var(--f-ui); color: #fff; padding: 0 18px; min-height: max(44px, 5vh); display: inline-grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
 .sv-row .acts button:first-child { background: #f2f2f2; color: #111; box-shadow: none; }
 .sv-row .acts button.is-focus { box-shadow: inset 0 0 0 2px #fff; }
+
+/* ---------------------------------------------------------------- HUD pass 3 (3): the lead switcher, GTA's character switch in our
+   type: three tall cards, the name large and white, where they are and what they have in sentence case, the current one
+   marked "Playing", the chosen one lit; white is the accent, each lead keeps only a thin rule in their caption colour */
+.u-leads .ld-row { gap: max(8px, 1vw) !important; align-items: stretch !important; }
+.u-leads .ld-card { min-height: max(200px, 34vh); background: rgba(0,0,0,.42) !important; box-shadow: inset 0 -3px 0 var(--lc) !important; padding: max(16px, 2.2vh) max(16px, 1.6vw) !important; justify-content: flex-end; }
+.u-leads .ld-card.sel { background: rgba(255,255,255,.1) !important; }
+.u-leads .ld-card .tag { font: 400 max(13px, 1.6vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.7) !important; filter: none !important; }
+.u-leads .ld-card b { color: #fff !important; font-size: clamp(36px, 7vh, 84px) !important; }
+.u-leads .ld-card .where { font: 600 max(15px, 1.9vh)/1.3 var(--f-ui) !important; color: #fff !important; border-top-color: rgba(255,255,255,.15) !important; }
+.u-leads .ld-card .state { font: 400 max(13px, 1.65vh) var(--f-ui) !important; color: rgba(255,255,255,.7) !important; } .u-leads .ld-card .state em { color: #fff !important; font-size: 1.1em !important; }
+.u-leads .ld-card.cur::after, .u-leads .ld-card.sel::after { font: 600 max(12px, 1.5vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; background: rgba(0,0,0,.55); padding: 3px 8px; }
+body .u-leads .ld-card.is-focus { box-shadow: inset 0 0 0 2px #fff, inset 0 -3px 0 var(--lc) !important; background: rgba(255,255,255,.12) !important; }
+.u-leads .ld-big { background: #f2f2f2 !important; color: #111 !important; font: 600 max(15px, 1.9vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; min-height: max(46px, 5.6vh); padding: 0 22px !important; box-shadow: none !important; }
+.u-leads .u-head h2 { color: #fff !important; }
