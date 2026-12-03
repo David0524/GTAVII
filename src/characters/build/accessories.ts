@@ -106,6 +106,10 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       visor(mb, c, rx, rz, 0.055, -0.002, -0.012, m, J);
       break;
     }
+    // a woman's small felt hat (1960s-70s pillbox): a short round crown perched on top of the set hair, not head-sized
+    case 'pillbox':
+      lathe(mb, [c[0], c[1] + 0.045, c[2] - 0.012], rx * 0.6, rz * 0.62, [[1.0, -0.006], [1.03, 0.012], [1.0, 0.045], [0.9, 0.055], [0, 0.058]], seg, m, J);
+      break;
     case 'knit': case 'beret': {
       if (h.kind === 'beret') lathe(mb, [c[0] + 0.01, c[1] + 0.01, c[2]], rx * 1.15, rz * 1.15, [[0.92, -0.01], [1.05, 0.03], [0.6, 0.06], [0, 0.065]], seg, m, J);
       else lathe(mb, c, rx, rz, fit([[1.01, -0.015], [1.03, 0.03], [0.95, 0.07], [0.6, 0.11], [0, 0.12]]), seg, m, J);
@@ -264,7 +268,7 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
     }
     case 'shoulderBag': { // over the left shoulder: strap down the side of the chest, the bag against the left hip
       const h = jp('thigh_l'), cl = jp('clavicle_l'), ua = jp('upperarm_l');
-      const col = leather(ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494');
+      const col = leather(ctx.outfit.bagColor ?? (ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494'));
       const bag: V3 = [h[0] + 0.115, h[1] + 0.07, h[2] + 0.015];
       box(mb, bag, [0, 0, 1], [0, 1, 0], [1, 0, 0], 0.11, 0.085, 0.035, col, JI.pelvis);
       // strap: bag top -> down the side of the chest -> over the top of the shoulder. Every point is
@@ -310,7 +314,7 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
     case 'handbag': case 'tote': { // held by its handle in the left hand: handle in the curled fingers, straps down to the bag
       const f = handFrame('l');
       const big = id === 'tote';
-      const hh = big ? 0.14 : 0.09, col = leather(ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494');
+      const hh = big ? 0.14 : 0.09, col = leather(ctx.outfit.bagColor ?? (ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494'));
       const g: V3 = [f.c[0] - f.along[0] * 0.012 + f.palm[0] * 0.016, f.c[1] - f.along[1] * 0.012 + f.palm[1] * 0.016, f.c[2] - f.along[2] * 0.012 + f.palm[2] * 0.016];
       box(mb, g, f.across, f.along, f.palm, 0.07, 0.008, 0.008, leather('#2a1e16'), f.joint);
       // straps and bag along the hand's axes (see briefcase): they hang plumb with the arm

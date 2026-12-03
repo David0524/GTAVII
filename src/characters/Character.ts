@@ -14,7 +14,7 @@ import { outfitSlotColour, outfitSlotPattern } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
-import { scalpHairMesh } from './heads/scalpHair';
+import { scalpHairMesh, scalpCapMesh } from './heads/scalpHair';
 import { neckProfile, neckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, conformHairTo, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffers, hairSkinnedMesh } from './render/meshes';
@@ -199,6 +199,8 @@ export class Character {
         hair = hairSkinnedMesh(conformHairTo(this.asm.hair!, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight), skeleton, main.bindMatrix);
         this.meshes.splice(1, 0, hair);
         if (this.asm.hairNear) this.asm.hairNear = conformHairTo(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight);
+        // the opaque cap on the head's own scalp, under both hair LODs (?nocap to compare)
+        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { const cm = scalpCapMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } }
       }
     }
     // strand hair LOD (close-ups): a second hair draw, switched with the card hair by on-screen size (main's onBeforeRender)

@@ -123,7 +123,10 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     faceMasks(k, P, F, ff, masks);
     const leg = F.part[k] === PART.legL || F.part[k] === PART.legR;
     let m: MatData;
-    if (leg && legsVisibleSock && F.legS[k] > shoes.sockFrom) {
+    const gloved = !!outfit.gloves && (F.part[k] === PART.armL || F.part[k] === PART.armR) && F.armS[k] > 1.93;
+    if (gloved) {
+      m = { cA: lin(outfit.gloves!), cB: lin(outfit.gloves!), m0: [0, 0.004, 0.75, 0], m1: [KIND.cloth, 0.05, 0.05, 0] };
+    } else if (leg && legsVisibleSock && F.legS[k] > shoes.sockFrom) {
       m = { cA: lin(outfit.socks!), cB: lin(outfit.socks!), m0: [9, 0.004, 0.85, 0], m1: [KIND.cloth, 0.1, 0.1, 0] };
     } else if (leg && outfit.hosiery > 0) {
       m = { cA: skinBase, cB: lin('#6a4a38'), m0: [0, 0, 0, 0], m1: [KIND.hosiery, outfit.hosiery, app.skin.melanin, 0] };
@@ -226,11 +229,12 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
 
   // white/grey hair over an ICT head: no root shell under strands (it read as white sheets, a flap at the nape: Odessa);
   // the head's own scalp between thin white strands is right at her age
-  const hl = lin(app.hair.color), lightHair = app.hair.grey > 0.5 || 0.3 * hl[0] + 0.6 * hl[1] + 0.1 * hl[2] > 0.3;
+
   const wantHair = lod <= 3 && (cutY === undefined || opts.keepHair);
-  const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered }) : null;
+  const capped = opts.headBand !== undefined;
+  const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered, capped }) : null;
   // LOD 0 card styles also get the strand LOD (close-ups; Character switches by camera distance)
-  const hairNear = wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, rootShell: opts.headBand !== undefined && !lightHair }) : null;
+  const hairNear = wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, capped }) : null;
 
   // --- shoe sole lift ---
   const lift = shoes.lift;

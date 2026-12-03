@@ -2157,3 +2157,16 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **Fix, feet:** foot IK stands aside while seated, so the clip places the feet; IK had planted them back under the hips.
 - **Test:** `tests/seated.test.ts` covers Teddy, Delphine and Nick × `Sitting_Idle_Loop` and `Sitting_Talking_Loop`. It checks hips within 6 cm of the seat point at 0.4–0.7 m, every upper-body and leg joint in front of a seat back 0.25 m behind the hips, the head ≥ 0.45 m over the hips, knees forward, feet on the floor, and hands at lap height. 21/21 pass.
 - **Test scene:** `&clip=<name>` plays a clip on every character; `&seatrow=1` adds a mock theatre seat.
+
+### Board-89 faces, part 1 (oversight order 3, 2026-12-03) — shot 97
+- **Distinct adult identities.** The five cast ICT identities were rebaked from a candidate grid. Coefficients are in `tools/characters/ict_leads.json`: Mi-sook age 1.0, Mei-lin 1.4, Marjorie 1.1, Albertine 2.6 (strength 1.15), Odessa 2.4 (1.15). All are synthesised, none fitted to a photograph. The `cast_side` fixture is now narrative's canonical `content/cast/side.json`.
+- **Opaque hair cap.** `scalpCapMesh` (heads/scalpHair.ts) is one solid layer 2.4 mm off the baked head's own hair weight, in the hair colour at 0.45 with no grey noise. It sits under both hair LODs. Our root shell is dropped on baked heads (`capped`): it stood off the MakeHuman skull and read as white sheets on grey hair (Odessa). On the board, no scalp shows from front, 3/4 or rear on any of the five. `?nocap` compares.
+- **Albertine wardrobe from her sheet.** Small felt hat → `pillbox`, white gloves (hand-region cloth on the body), and the handbag colour from the sheet's props ("black handbag").
+- **Still open (honest).**
+  - East Asian anatomy: the epicanthic fold and the flatter midface do not read yet. These need hand-authored ICT shape edits, not coefficients alone.
+  - The collar plate is still visible on Mi-sook and Albertine.
+  - Mei-lin's centre part shows a skin line.
+  - Hair styling is weak: Albertine reads frizzy, not a set perm, and Odessa's grey cards are spiky with a sphere bun.
+  - Albertine's coat is still a box, and her bag is a flat slab, not held.
+  - Mayhew's identity is not shipped: the ICT neck flange is still open.
+- **vs GTA V/VI/RDR2.** RDR2's older women carry groomed hair with a dense opaque base. This is our first step to that: the cap closes the scalp gap, but styling and density are a generation behind. The faces are now distinct people, but well short of RDR2's sculpted ageing and ethnic specificity.

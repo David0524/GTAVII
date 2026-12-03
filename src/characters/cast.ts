@@ -114,12 +114,15 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   else if (/\btie\b|necktie/.test(t)) o.tie = { ...fab(colourNear(/tie/) ?? CLOTH.tieMaroon, { sheen: 0.35, rough: 0.55 }), width: /clip-on|thin|narrow/.test(t) ? 0.08 : 0.115 };
   if (/bow tie/.test(t)) o.tie = { ...fab(CLOTH.black), width: 0.05 };
   // hats, shoes, glasses
-  const hat: HatKind | null = /fedora|felt hat/.test(t) ? 'fedora' : /straw hat|boater|panama/.test(t) ? 'straw' : /flat cap|cloth cap/.test(t) ? 'flatCap' : /newsboy|cabbie cap|cabby cap|driver'?s cap/.test(t) ? 'newsboy' :
+  // a woman's small hat (pillbox, cloche, 'small felt hat'): a pillbox perched on the hair, not a man's fedora
+  const hat: HatKind | null = female && /small (felt )?hat|pillbox|cloche|little hat/.test(t) ? 'pillbox' : /fedora|felt hat/.test(t) ? 'fedora' : /straw hat|boater|panama/.test(t) ? 'straw' : /flat cap|cloth cap/.test(t) ? 'flatCap' : /newsboy|cabbie cap|cabby cap|driver'?s cap/.test(t) ? 'newsboy' :
     /beret/.test(t) ? 'beret' : /knit cap|watch cap|wool cap/.test(t) ? 'knit' : /headscarf|head scarf|kerchief|scarf over/.test(t) ? 'headscarf' : /hard ?hat/.test(t) ? 'hardHat' : null;
   if (hat) o.hat = { kind: hat, fabric: fab(colourNear(/hat|cap|scarf|beret/) ?? (hat === 'straw' ? '#d2bd8a' : CLOTH.charcoal), hat === 'straw' ? { pattern: 'tweed', scale: 0.003, color2: '#3a2a20' } : {}) };
   const shoe: ShoeKind | null = /platform/.test(t) ? 'platform' : /sneaker|canvas shoe|keds/.test(t) ? 'sneaker' : /work boot/.test(t) ? 'workBoot' : /boot/.test(t) ? 'boot' : /loafer/.test(t) ? 'loafer' :
     /wingtip|brogue/.test(t) ? 'wingtip' : /oxford|cop shoe/.test(t) ? 'oxford' : /sandal/.test(t) ? 'sandal' : /heel|pump/.test(t) ? 'pump' : /clog/.test(t) ? 'clog' : null;
   if (shoe) { o.shoes.kind = shoe; const c = colourNear(/shoe|boot|loafer|oxford|heel|pump|sandal|sneaker|wingtip|platform/); if (c) o.shoes.color = c; if (/scuff|worn|cracked/.test(t)) o.shoes.wear = 0.8; if (shoe === 'oxford' && !c) o.shoes.color = LEATHER.black; }
+  if (/gloves/.test(t) && !/work gloves|no gloves/.test(t)) o.gloves = colourNear(/glove/) ?? '#e4e0d6';
+  { const bc = colourNear(/handbag|purse|pocketbook|\bbag\b/); if (bc) o.bagColor = bc; }
   if (/sunglasses|shades|dark glasses/.test(t)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
   else if (/glasses|spectacles|bifocals/.test(t)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.0 };
   return o;
@@ -217,6 +220,8 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     if (outfit.outer && outfit.outer.fabric.color === CLOTH.charcoal && pal[2]) outfit.outer.fabric = { ...outfit.outer.fabric, color: pal[2] };
   }
   if (!first) finishCast(outfit, seed, visualText ?? '');
+  // a bag colour named in the sheet's props ('black handbag')
+  for (const pr of e.visual?.props ?? []) if (/handbag|purse|pocketbook|\bbag\b/i.test(pr)) { const c = colourIn(pr.toLowerCase()); if (c) outfit.bagColor = c; }
   sets.default = () => outfit;
   // close-up cast: each set on the modelled garment kit that fits it (colours from the sheet), else our pieces
   const sex = female ? 0 : 1;

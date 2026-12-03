@@ -1113,35 +1113,9 @@
    "ownHair": true
   },
   {
-   "id": "lead_cast_marjorie_kell",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1154034,
-   "tag": null,
-   "skinRGB": [
-    233,
-    205,
-    185
-   ],
-   "lead": "lead_cast_marjorie_kell",
-   "ownHair": true
-  },
-  {
-   "id": "lead_cast_odessa_pruitt",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1114338,
-   "tag": null,
-   "skinRGB": [
-    78,
-    48,
-    34
-   ],
-   "lead": "lead_cast_odessa_pruitt",
-   "ownHair": true
-  },
-  {
    "id": "lead_cast_mi_sook_baek",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1176122,
+   "bytes": 1182076,
    "tag": null,
    "skinRGB": [
     217,
@@ -1154,7 +1128,7 @@
   {
    "id": "lead_cast_mei_lin_chow",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1178666,
+   "bytes": 1179828,
    "tag": null,
    "skinRGB": [
     225,
@@ -1165,9 +1139,22 @@
    "ownHair": true
   },
   {
+   "id": "lead_cast_marjorie_kell",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1161236,
+   "tag": null,
+   "skinRGB": [
+    233,
+    205,
+    185
+   ],
+   "lead": "lead_cast_marjorie_kell",
+   "ownHair": true
+  },
+  {
    "id": "lead_cast_albertine_cho",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1114546,
+   "bytes": 1127854,
    "tag": null,
    "skinRGB": [
     216,
@@ -1175,6 +1162,19 @@
     140
    ],
    "lead": "lead_cast_albertine_cho",
+   "ownHair": true
+  },
+  {
+   "id": "lead_cast_odessa_pruitt",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1150804,
+   "tag": null,
+   "skinRGB": [
+    78,
+    48,
+    34
+   ],
+   "lead": "lead_cast_odessa_pruitt",
    "ownHair": true
   }
  ]

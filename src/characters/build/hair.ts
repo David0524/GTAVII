@@ -66,7 +66,7 @@ const STYLES: Record<HairStyle, StyleShape> = {
   pressedCurl: { length: -0.04, thick: (u, _f, s) => 0.016 + 0.014 * u + 0.006 * s, fringe: 0.04, density: 1.4, freq: 240, layers: 6 },
 };
 
-export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean; /** keep the root shell under strands (an ICT head: no painted scalp; conformHairTo lays the shell on its scalp) */ rootShell?: boolean }
+export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean; /** keep the root shell under strands (an ICT head: no painted scalp; conformHairTo lays the shell on its scalp) */ rootShell?: boolean; /** a baked head with its own opaque scalp cap: no root shell */ capped?: boolean }
 
 /** Scalp coverage field for skin tinting under the hair (≥ 0 under hair). */
 export function scalpField(ctx: Omit<HairCtx, 'covered'>): (k: number) => number {
@@ -124,7 +124,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const up = (k: number) => Math.min(1, Math.max(0, (P[k * 3 + 1] - eyeY) / (ff.headRadius * 1.2)));
     const side = (k: number) => Math.min(1, Math.abs(P[k * 3] - hc[0]) / (ff.headRadius * 0.85));
     const rec = app.hair.recession;
-    const hatLine = hat ? ff.browY + 0.03 * s : Infinity;
+    const hatLine = hat && hat.kind !== 'pillbox' ? ff.browY + 0.03 * s : Infinity;
     // hairline: forehead (front), temples (recession), around the ears, the nape/length cut
     const hairline: Field = cardHL ? (k) => P[k * 3 + 1] - cardHL(Math.atan2(P[k * 3] - hc[0], P[k * 3 + 2] - hc[2])) : (k) => {
       const yy = P[k * 3 + 1], fr = front(k), sd = side(k);
@@ -220,7 +220,8 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
     const js: number[] = [], ws: number[] = [];
     const vol = app.hair.volume;
-    for (let L = 0; L < (cards && ctx.strands && NO_ROOT_SHELL && !ctx.rootShell ? 0 : layerCount); L++) {
+    // on a baked head the scalp cap (heads/scalpHair.ts scalpCapMesh) replaces the root shell under cards and strands
+    for (let L = 0; L < (cards && (ctx.capped || (ctx.strands && NO_ROOT_SHELL && !ctx.rootShell)) ? 0 : layerCount); L++) {
       const h = cards ? 0 : layerCount === 1 ? 0.5 : L / (layerCount - 1);
       const base = mb.count, i0 = mb.indexCount;
       const map = res.verts.map((v) => {
@@ -271,12 +272,15 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
         // under cards the scalp shell fades in over the first 12 mm inside the hairline (no hard edge)
         let soft = 1;
         if (cardHL) { let fy = 0; for (let i = 0; i < v.ids.length; i++) fy += hairline(v.ids[i]) * v.w[i]; soft = ctx.strands ? sm(0.004, 0.03, fy) : 0.35 + 0.65 * sm(0, 0.012, fy); } // under strands: gone at the hairline (its edge read as a dark band)
+        // under strands the shell is the opaque cap: the hair's own colour in shadow (inside the mass), so no scalp shows
+        // and a light grey shell no longer reads as a lit white sheet between strands (Odessa, oversight board 89)
+        const capCol = ctx.strands ? (col.map((x) => x * 0.42) as typeof col) : col;
         return mb.vertex(pos, [nrm[0] / nl, nrm[1] / nl, nrm[2] / nl], sj, sw, {
-          cA: col, cB: tip,
+          cA: capCol, cB: ctx.strands ? capCol : tip,
           // under cards the shells are the hair mass: dense, low-frequency, the cards carry the strands
           m0: [h, soft * st.density * (cardHL ? 3 : 1) * (app.hair.style === 'combOver' ? 0.6 : 1) * (1 - app.hair.thinning * 0.4), st.freq * (cardHL ? 0.35 : 1), app.hair.texture],
           // m1.w: 1 cornrows, 2 coily clumps (afro, curls)
-          m1: [KIND.hair, 0, app.hair.grey, app.hair.style === 'cornrows' ? 1 : ['afro', 'afroShort', 'curlyMid', 'setCurls'].includes(app.hair.style) ? 2 : 0],
+          m1: [KIND.hair, 0, ctx.strands ? 0 : app.hair.grey, app.hair.style === 'cornrows' ? 1 : ['afro', 'afroShort', 'curlyMid', 'setCurls'].includes(app.hair.style) ? 2 : 0],
         }, [u, vv]);
       });
       for (let i = 0; i < res.tris.length; i += 3) mb.tri(map[res.tris[i]], map[res.tris[i + 1]], map[res.tris[i + 2]]);
