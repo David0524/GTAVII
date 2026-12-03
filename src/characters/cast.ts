@@ -73,7 +73,7 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   if (/untucked/.test(t)) o.top.tucked = false;
   if (/sweat ring|sweat-stained|sweat/.test(t)) o.sweat = 1.6;
   // bottoms / dresses
-  if (/dress\b(?! shirt)|wrap dress|shift|frock/.test(t)) { o.dress = true; o.bottom.kind = 'skirt'; o.bottom.length = /midi|calf/.test(t) ? 0.15 : 0; const c = colourNear(/dress/); if (c) o.top.fabric = o.bottom.fabric = fab(c); }
+  if (/\bdress(es)?\b(?! shirt)|shirtwaist|house ?dress|sheath|wrap dress|shift|frock/.test(t)) { o.dress = true; o.bottom.kind = 'skirt'; o.bottom.length = /midi|calf/.test(t) ? 0.15 : 0; const c = colourNear(/dress/); if (c) o.top.fabric = o.bottom.fabric = fab(c); }
   else if (/jeans|denim/.test(t)) { o.bottom.kind = 'jeans'; o.bottom.fabric = fab(CLOTH.denim70, { pattern: 'denim', scale: 0.0035, rough: 0.9 }); }
   else if (/skirt/.test(t)) { o.bottom.kind = 'skirt'; o.bottom.length = /mini|short/.test(t) ? -0.1 : /midi|long/.test(t) ? 0.15 : 0; const c = colourNear(/skirt/); if (c) o.bottom.fabric = fab(c); }
   else if (/slacks|trousers|pants|flares|bell/.test(t)) { o.bottom.kind = 'trousers'; const c = colourNear(/slacks|trousers|pants|flares/); if (c) o.bottom.fabric = fab(c, { sheen: /poly/.test(t) ? 0.3 : 0 }); if (/flare|bell/.test(t)) o.bottom.flare = 0.06; }

@@ -1942,3 +1942,20 @@ delphine:act3    mh_delphine_suit
   - The lying clip did sit on the ground, but its arms pointed straight up at the sky. "Arms out to the sides" (about z) becomes "arms forward" once the body is pitched onto its back, which in a wide shot reads as a body floating in a broken pose.
   - The arms now rest on the ground beside the body.
   - I couldn't reproduce an actual mid-air case: the crowd bake carries the pelvis drop, and full characters lie on flat ground. If UI's board shows a ped high above the floor, I need that ped's sim state to go further.
+
+### Women's jacket/cardigan over a skirt on fitted kits; dresses read from the sheets (2026-12-03) — shot 80
+- **What oversight saw as "inflated paper shells"** were the procedural pieces.
+  - No kit covered a cardigan or jacket over a skirt, so Mi-sook, Carmen and Marjorie wore our inflated cardigan (a bulging torso) over a stiff flared skirt.
+  - Odessa's "Print dresses" (plural) failed the dress match, and she got a top and trousers. Carmen's "shirtwaist dress" read as a dress shirt.
+- **New kits** from CC0 Toigo `toigo_female_suit` (jacket, blouse, pencil skirt, cameo brooch; licence logged in ASSETS.md):
+  - `mh_women_jacket_skirt` (wool) and `mh_women_knit_jacket_skirt` (jersey micro-detail, for cardigans);
+  - tint slots from a UV-by-height classification of the source (skirt, blouse, brooch, jacket);
+  - KTX2 tiers;
+  - in the crowd kit set.
+  - The builder now reads the older MakeClothes `shear_x/y/z` scale form.
+- **kitFor:** a suit jacket, sport coat or leisure jacket over a skirt or dress takes the jacket kit; a cardigan over a skirt or dress takes the knit variant.
+- **cast.ts dress words:** dress/dresses, shirtwaist, house dress, sheath, wrap dress, shift, frock.
+- **Honest limits:**
+  - A cardigan is drawn as a soft knit jacket with lapels (no CC0 cardigan in the pack).
+  - About 28k triangles per kit at hero LOD (high-poly buttons); crowd LODs are 3.5k.
+  - The carried paper-bag props are crude boxes that intersect skirts. That's next on the props list.

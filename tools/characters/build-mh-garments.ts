@@ -56,7 +56,12 @@ function loadPiece(pc: Piece): Loaded {
   const licence = text.find((l) => l.startsWith('# license'))!.slice(10).trim(), author = text.find((l) => l.startsWith('# author'))!.slice(9).trim();
   if (!/^(CC0|CC BY [34]\.0)$/.test(licence)) throw new Error(`${pc.dir}: licence ${licence} not allowed`);
   if (head('basemesh')?.[0] !== 'hm08') throw new Error(`${pc.dir}: not hm08`);
-  const sc = (k: string) => { const h = head(k)!; return [C(+h[0]), C(+h[1]), +h[2] * 0.1]; }; // ref distance dm → m
+  // x_scale v1 v2 dist; older MakeClothes files give shear_x v1 v2 c1 c2 (the pair's reference coordinates): dist = |c1 - c2|
+  const sc = (k: string) => {
+    const h = head(k); if (h) return [C(+h[0]), C(+h[1]), +h[2] * 0.1]; // ref distance dm → m
+    const sh = head(k.replace('_scale', '').replace(/^(.)/, 'shear_$1'))!;
+    return [C(+sh[0]), C(+sh[1]), Math.abs(+sh[2] - +sh[3]) * 0.1];
+  };
   const scales = [sc('x_scale'), sc('y_scale'), sc('z_scale')];
   const ref: number[] = [], w: number[] = [], off: number[] = [], hide: number[] = [];
   let mode = '';

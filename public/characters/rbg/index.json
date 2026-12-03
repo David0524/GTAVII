@@ -199,6 +199,32 @@
     "n",
     "r"
    ]
+  },
+  {
+   "id": "mh_women_jacket_skirt",
+   "source": "toigo_female_suit",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_female_suit), MakeHuman community assets",
+   "bytes": 1020210,
+   "tris": 27938,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_women_knit_jacket_skirt",
+   "source": "toigo_female_suit",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_female_suit), MakeHuman community assets",
+   "bytes": 1020214,
+   "tris": 27938,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   }
  ]
 }
