@@ -599,6 +599,49 @@ async function main() {
       await sheet(page, fs, 2, 640, 400, 'static_flats.jpg', fl);
     }
 
+    // ------------------------------------------------------------------ traffic -> physics hand-off on a damaging hit
+    if (only.has('handoff')) {
+      await open(page, 'mode=traffic&quality=high&n=60');
+      const hs: Buffer[] = [], hl: string[] = [];
+      const run = (sec: number) => page.evaluate((sec) => { const V = window.__VEH; for (let k = 0; k < Math.round(sec * 60); k++) { V.simulate(1 / 60); V.moveTraffic(1 / 60); } }, sec);
+      // the nearest car-class instance ahead of a street-level camera
+      const pick = await page.evaluate(() => {
+        const V = window.__VEH; V.setModel('bancroft', 0, { x: -400, z: 400, yaw: 0 });
+        const ok = new Set(['sedan', 'taxi', 'hardtop', 'wagon', 'compact', 'box_truck']);
+        const c = V.tcars.filter((c: any) => c.axis === 0 && ok.has(c.vclass) && c.z > -120 && c.z < 0).sort((a: any, b: any) => Math.abs(a.z + 60) - Math.abs(b.z + 60))[0];
+        return { id: c.id, vclass: c.vclass, x: c.x, z: c.z, dir: c.dir };
+      });
+      const follow = (dx: number, dy: number, dz: number) => page.evaluate(([id, dx, dy, dz]) => {
+        const V = window.__VEH, v = V.handoff.vehicleOf(id), c = V.tcars[id];
+        const p = v ? v.object.position : { x: c.x, y: 0, z: c.z };
+        V.setCamera(p.x + dx, 1.6 + dy, p.z + dz, p.x, 0.7, p.z, 46);
+      }, [pick.id, dx, dy, dz] as [number, number, number, number]);
+      await follow(-7, 0.6, 5); hs.push(await snap(page)); hl.push(`traffic ${pick.vclass} #${pick.id}: an instanced proxy, no physics body`);
+      const shot = await page.evaluate((id) => { const V = window.__VEH; const r = V.handoff.tyreShot({ vehicleId: 'traffic:' + id, wheel: 1, source: 'player' }, V.tcars); return { component: r?.component, promoted: V.handoff.isPromoted(id), model: r?.vehicle.modelId }; }, pick.id);
+      await run(0.1); await follow(-7, 0.6, 5); hs.push(await snap(page)); hl.push(`tyreShot wheel 1: promoted to a physics ${shot.model} (same paint and wear), component ${shot.component}`);
+      await run(2.5); await follow(6, -0.4, -3); hs.push(await snap(page)); hl.push('2.5 s later: driver braked to a stop on the flat, hazards on');
+      // a hard ram on a second car: impulse over the threshold promotes and dents it
+      const two = await page.evaluate((first) => {
+        const V = window.__VEH;
+        const c = V.tcars.filter((c: any) => c.id !== first && c.axis === 0 && ['sedan', 'taxi', 'hardtop', 'wagon'].includes(c.vclass) && c.z > -140 && c.z < 20)[0];
+        const soft = V.handoff.contact(c.id, 1500, { x: c.x, y: 0.6, z: c.z }, V.tcars, 'player');
+        const hard = V.handoff.contact(c.id, 26000, { x: c.x + 0.9, y: 0.6, z: c.z }, V.tcars, 'player');
+        return { id: c.id, soft: !!soft, hard: !!hard, stage: hard?.vehicle.stage, damage: hard?.vehicle.damage };
+      }, pick.id);
+      await run(0.6);
+      await page.evaluate((id) => { const V = window.__VEH, p = V.handoff.vehicleOf(id).object.position; V.setCamera(p.x + 5.5, 1.5, p.z - 3, p.x, 0.7, p.z, 46); }, two.id);
+      hs.push(await snap(page)); hl.push(`contact: 1500 N·s ignored (${two.soft ? 'promoted!' : 'stays a proxy'}), 26000 N·s promotes and dents it (${two.stage})`);
+      // walk away: both demote once far, unseen and stopped
+      const dem = await page.evaluate(([a, b]) => {
+        const V = window.__VEH; V.setCamera(300, 40, 300, 400, 0, 400, 50); V.renderOnce();
+        let t = 0; while (t < 8 && V.handoff.live.size) { V.simulate(1 / 60); V.moveTraffic(1 / 60); t += 1 / 60; }
+        return { left: V.handoff.live.size, t, a: V.handoff.isPromoted(a), b: V.handoff.isPromoted(b), dbg: [...V.handoff.live.values()].map((e: any) => ({ s: e.v.speed, u: e.unseen, p: e.v.object.position.toArray() })) };
+      }, [pick.id, two.id]);
+      await sheet(page, hs, 2, 640, 400, 'traffic_handoff.jpg', hl);
+      report.handoff = { pick, shot, two, demote: dem };
+      console.log('handoff', report.handoff);
+    }
+
     // ------------------------------------------------------------------ handling: body roll in a steady turn, by class
     if (only.has('handling')) {
       await open(page, 'mode=drive&quality=high');

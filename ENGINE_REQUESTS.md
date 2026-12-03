@@ -124,3 +124,18 @@ Status as of the engine merge at a24eda4. Already answered by the engine, so **n
 - **Cabin light:** `setGroundLightLevel(night)` (already your time-of-day hook) now also dims the cabin fill. When probes
   land, call `setCabinDaylight(0)` and let the probes light interiors.
 - **Fallback:** everything works without these calls, with the visual cost described above.
+
+## From vehicles: 14. Traffic hand-off: promote a hit traffic car to physics (`TrafficHandoff`)
+- **What:** `new TrafficHandoff(world, scene, factory, { renderer: trafficRenderer })` from `src/vehicles`. When a traffic car takes a damaging hit, it spawns a full `Vehicle` with the same model, variant, paint and wear, the instance's pose and speed, and the id `traffic:<simId>`. Then it applies the hit. The driver brakes to a stop and turns the hazards on.
+- **Hits (gameplay):**
+  - `handoff.tyreShot({ vehicleId: 'traffic:<simId>', wheel, source }, sim.vehicles)` (wheel 0 FL, 1 FR, 2 RL, 3 RR).
+  - `handoff.hit('traffic:<simId>', hit, sim.vehicles)` for glass, engine, fire or any `Hit`.
+  - `handoff.contact(simId, impulse, point, sim.vehicles, source)` for collisions. Below an impulse/mass of 1.6 m/s nothing happens.
+- **Each frame (engine glue):**
+  - `renderer.setInstances(handoff.filter(sim.vehicles), cam)`, so a promoted car isn't drawn twice.
+  - `vehicle.update(dt)` for each `handoff.live` entry, with your other cars.
+  - `for (const d of handoff.update(dt, camera)) sim.resumeVehicle(d)`.
+- **Sim:** skip agents where `handoff.isPromoted(id)`, or listen to `onPromote`. A `DemotedVehicle` comes back once the car has been far (90 m), unseen and stopped for 4 s. It holds `{ simId, vclass, variant, x, y, z, yaw, speed, save, wrecked }`. Resume the agent from that pose, or park or despawn it if `wrecked`. Keep `save` if you want the damage to persist when it's promoted again (`promote(view, save)`).
+- **Player takes the car:** `handoff.keep(simId)` stops the hand-off from driving or demoting it. Once the sim has despawned the agent, `handoff.forget(simId)` hands the Vehicle over to gameplay.
+- **Cap:** at most 8 cars are promoted at once (`maxLive`). Past that, the farthest is demoted early and returned by the next `update()`.
+- **Known gap:** the proxy's cargo box doesn't carry the box-truck livery yet, so the lettering appears when a truck is promoted.

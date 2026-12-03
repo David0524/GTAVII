@@ -1394,3 +1394,9 @@ smoking and then burning.
 - A flat wheel is a per-car copy of the wheel mesh: below the hub the tyre is pressed up toward the rim (most at the contact patch, ~72% of the sidewall) and the sidewalls bulge; the rim keeps its shape. The body pitches and rolls by the hub drop at each flat corner, so the rim sits a squashed sidewall off the road. Ignored when `wheels` is 'hanging' or 'off'.
 - m10: `createStaticCar(scene, 'b60', pose, { onGround: true, flat: [0, 1] })`; m32: the sedan with `flat: [n]`.
 - Shot: shots/vehicles/static_flats.jpg (`--only flats`).
+
+### Traffic → physics hand-off (engine ask 2)
+- `src/vehicles/handoff.ts`, `TrafficHandoff`: a damaging hit on a traffic instance (`tyreShot`, `hit`, `contact` over 1.6 m/s Δv) spawns a full Vehicle with the same model, variant and wear, keeping the instance's pose and speed. The hit is applied, and the renderer cuts the proxy at once (`TrafficRenderer.cut`), so there's no double image. The shaken driver brakes, then holds the handbrake (a held brake at rest would select reverse), with the hazards on.
+- Demoted when far (90 m), unseen (in view only within 220 m) and stopped for 4 s. `DemotedVehicle` carries the pose, a save and `wrecked`. Capped at 8 live. `keep` and `forget` cover a car gameplay takes over.
+- The test lot (`mode=traffic`) runs it. Shot: shots/vehicles/traffic_handoff.jpg (`--only handoff`): a box truck's front-right tyre shot, then promoted and stopped; a 1500 N·s bump ignored; a 26000 N·s ram promotes and batters a sedan; both demote 4 s after the camera leaves.
+- vs GTA V / VI: the same idea as GTA's ambient-to-mission vehicle promotion. The swap is invisible except for the box-truck livery, which proxies lack (to do).

@@ -85,6 +85,8 @@ export interface VehicleFactory {
     setInstances(list: readonly TrafficInstance[], camera?: THREE.Vector3, lit?: { litHead: Set<string>; litRear: Set<string> }): void;
     /** Real-light requests for nearby traffic (feed to updateCarLights' extra list). */
     lightCandidates(list: readonly TrafficInstance[], camera: THREE.Vector3, radius?: number): LightCandidate[];
+    /** Drop instances by sim view id at once (no dither-out): TrafficHandoff calls this on promote. */
+    cut(ids: Iterable<number | string>): void;
     object: THREE.Object3D; dispose(): void; lastMs: number;
   };
   /** Registry: every VehicleClass resolves to >= 1 model; the variant seeds model choice, paint, dirt, dents. */
@@ -141,3 +143,4 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
     },
   };
 }
+export { TrafficHandoff, parseTrafficId, type DemotedVehicle, type HandoffOptions } from './handoff';

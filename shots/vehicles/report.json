@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03T04:42:12.468Z",
+  "date": "2026-12-03T04:56:07.032Z",
   "note": "Headless Chromium; WebGL2 via SwiftShader (software). CPU/physics timings meaningful, frame times are not.",
   "crash30mph": {
     "impacts": [
@@ -1253,5 +1253,33 @@
       "lod": 3,
       "coat": "chestnut"
     }
-  ]
+  ],
+  "handoff": {
+    "pick": {
+      "id": 20,
+      "vclass": "box_truck",
+      "x": -61.4,
+      "z": -60.48640000000074,
+      "dir": 1
+    },
+    "shot": {
+      "component": "tyre",
+      "promoted": true,
+      "model": "b60"
+    },
+    "two": {
+      "id": 10,
+      "soft": false,
+      "hard": true,
+      "stage": "battered",
+      "damage": 0.41169811320754723
+    },
+    "demote": {
+      "left": 0,
+      "t": 4.016666666666658,
+      "a": false,
+      "b": false,
+      "dbg": []
+    }
+  }
 }

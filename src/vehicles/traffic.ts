@@ -314,6 +314,9 @@ export class TrafficRenderer {
     this.lastMs = performance.now() - t0;
   }
 
+  /** Drop instances by sim view id at once, with no dither-out (a promoted car's physics body replaces it). */
+  cut(ids: Iterable<number | string>) { for (const id of ids) this.fades.delete('i' + id); }
+
   /**
    * Real-light requests for traffic near the camera (headlamps on, or braking), for CarLightPool.
    * Keys are 'traffic:<index in list>'; pass the pool back to setInstances to hide their ground pools.
