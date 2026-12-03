@@ -1055,6 +1055,29 @@ async function main() {
         'ours, at a walk (RDR2: riding alongside a carriage in town)',
       ];
       await sheet(page, [hs[0], hs[1], hs[3], hs[6]], 2, 640, 400, 'hansom_vs_rdr2.jpg', rl);
+      // wear, buckles and the runaway: a sedan left across the road; the horse walks into it, spooks and bolts
+      const ws: Buffer[] = [], wl: string[] = [];
+      await setup({ speed: 0, state: 'stand' });
+      ws.push(await camH(2.3, 1.05, 33.0, 3.72, 0.55, 30.67, 52)); wl.push('wear: road mud thick on the felloe and tyre, grime at the hub, dust up the lower panel');
+      ws.push(await camH(2.6, 1.15, 32.1, 3.4, 0.95, 30.5, 44)); wl.push('wear: polish swirls and dirt in the varnish, creased leather fender, tarnished brass');
+      ws.push(await camH(0.45, 1.3, 32.5, 0.15, 1.0, 30.3, 46)); wl.push('buckles: bellyband to the shaft tug, breeching and hip-strap buckles behind');
+      const run = (secs: number) => page.evaluate(([secs]) => {
+        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: -9, z: 30, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses();
+        V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); // parked, handbrake on
+        const e = V.addHorse({ seed: 5, lod: 0, tack: 'carriage' }, { x: 0, z: 30, yaw: Math.PI / 2 }, { speed: 1.5, state: 'walk' });
+        V.addCarriage(e, { livery: 2 }); V.simulate(secs);
+        const p = e.h.object.position; return { hx: p.x, hz: p.z, yaw: e.h.object.rotation.y, bolt: e.runaway.bolting, state: e.h.gait.v };
+      }, [secs] as [number]);
+      let r = { hx: 0, hz: 0, yaw: 0, bolt: false, state: 0 }, t0 = 0;
+      for (let t = 3; t <= 8; t += 0.25) { r = await run(t); if (r.bolt) { t0 = t; break; } }
+      if (!t0) throw new Error('hansom runaway: the horse never hit the car');
+      r = await run(t0 - 0.2);
+      ws.push(await camH(r.hx + 1.5, 2.2, r.hz + 7.5, r.hx - 0.8, 1.0, r.hz, 62)); wl.push(`impact: the horse walks into the sedan at ${t0.toFixed(2)} s; its body shoves the car (kinematic collider)`);
+      r = await run(t0 + 1.4);
+      ws.push(await camH(r.hx + 5.5, 2.0, r.hz + 6.5, r.hx, 1.1, r.hz, 62)); wl.push(`runaway: spooked, it bolts at ${r.state.toFixed(1)} m/s, veering, the cab swinging behind`);
+      { const y = r.yaw, fx = -Math.sin(y), fz = -Math.cos(y); ws.push(await camH(r.hx + fx * 7 + fz * 2.5, 1.6, r.hz + fz * 7 - fx * 2.5, r.hx, 1.2, r.hz, 50)); } wl.push('runaway, from ahead: head up, ears pinned, the cab swinging behind');
+      await page.evaluate(() => (window.__VEH as any).setAuto(null));
+      await sheet(page, ws, 2, 640, 400, 'hansom_wear_runaway.jpg', wl);
     }
 
     // ------------------------------------------------------------------ horse anatomy close-ups (fast iteration board)

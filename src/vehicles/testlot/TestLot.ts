@@ -24,6 +24,7 @@ import type { VendorView } from '../props/VendorProps';
 import { Horse, DUCHESS } from '../horse/Horse';
 import { HorseViews } from '../horse/HorseViews';
 import { Carriage } from '../carriage/Carriage';
+import { Runaway } from '../carriage/runaway';
 import type { GaitInput } from '../horse/gait';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -480,17 +481,22 @@ export async function runTestLot() {
     skids.update(DT);
     for (const e of horses) {
       // test driving: move along the heading at the commanded speed, turning at `turn` rad/s
-      const y = e.h.object.rotation.y + (e.turn ?? 0) * DT;
+      // a runaway: an impact after the last step spooks the horse; while it bolts, the bolt drives it
+      if (e.runaway?.impact(DT)) e.runaway.spook();
+      const r = e.runaway?.input(e.input, DT), inp = r?.input ?? e.input;
+      const y = e.h.object.rotation.y + ((e.turn ?? 0) + (r?.turn ?? 0)) * DT;
       e.h.object.rotation.y = y;
-      e.h.object.position.x -= Math.sin(y) * e.input.speed * DT; e.h.object.position.z -= Math.cos(y) * e.input.speed * DT;
-      e.h.update(DT, e.input);
+      const v = e.h.gait.v;
+      e.h.object.position.x -= Math.sin(y) * v * DT; e.h.object.position.z -= Math.cos(y) * v * DT;
+      e.h.update(DT, inp);
       e.carriage?.update(DT);
+      e.runaway?.sync();
     }
     horseViews.sync(horseViewList, DT, camera.position);
     physMs = physMs * 0.95 + (performance.now() - t0) * 0.05;
   };
   let acc = 0;
-  const horses: { h: Horse; input: GaitInput; turn?: number; carriage?: Carriage }[] = [];
+  const horses: { h: Horse; input: GaitInput; turn?: number; carriage?: Carriage; runaway?: Runaway }[] = [];
   const horseViews = new HorseViews(scene, { quality: qname as never });
   const horseViewList: { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number }[] = [];
 
@@ -607,10 +613,12 @@ export async function runTestLot() {
       h.setPose(pose.x, 0, pose.z, pose.yaw); scene.add(h.object);
       const e = { h, input, turn: 0 }; horses.push(e); return e;
     },
-    clearHorses() { for (const e of horses) { e.carriage?.dispose(); e.h.dispose(); } horses.length = 0; },
+    clearHorses() { for (const e of horses) { e.runaway?.dispose(); e.carriage?.dispose(); e.h.dispose(); } horses.length = 0; },
     /** A park carriage hitched to a horse entry (the horse needs tack 'carriage'); it follows the horse each frame. */
     addCarriage(e: { h: Horse; carriage?: Carriage }, o: ConstructorParameters<typeof Carriage>[0] = {}) {
-      const c = new Carriage(o); scene.add(c.object); c.heightAt = (x, z) => roadHeight(x, z); c.hitch(e.h); e.carriage = c; return c;
+      const c = new Carriage(o); scene.add(c.object); c.heightAt = (x, z) => roadHeight(x, z); c.hitch(e.h); e.carriage = c;
+      // kinematic bodies for the horse and the cab: they shove what they meet, and an impact spooks the horse
+      (e as { runaway?: Runaway }).runaway = new Runaway(world, c, e.h); return c;
     },
     Carriage,
     horses, Horse, DUCHESS, horseViews, horseViewList,

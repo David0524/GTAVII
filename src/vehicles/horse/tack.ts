@@ -304,6 +304,7 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
       }
     }
     void s; s = [0, 0, 0];
+    const pz0 = bd[B.pelvis].pos[2];
     // harness saddle with terrets on top and shaft tugs at the sides
     const hz = bd[B.spine2].pos[2] - 0.08 * k;
     sheet(build, L, 3, 14, (uu, v) => ({ o: [0, 1.15 * k, hz + (uu - 0.5) * 0.18 * k], d: [Math.sin((v - 0.5) * 2.6), Math.cos((v - 0.5) * 2.6), 0] }), (uu, v) => 0.012 + 0.035 * Math.sin(Math.PI * uu) * (1 - Math.abs(v - 0.5) * 1.6), () => leatherC);
@@ -317,6 +318,22 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
       tube(build, L, ring(tug, [0, 0, 1], 0.045, 10), 0.012, leatherC, 5, B.spine2, true);
       shaftTug[key] = tug;
     }
+    // buckles (brass, a frame and a tongue) where the straps join: bellyband to the tugs, breeching to the hip
+    // straps, the crupper's back strap, the trace tugs at the hames. Each sits proud of the leather, along it.
+    const buckle = (c: V3, n: V3, t: V3, wdt = 0.03, len = 0.04, bone?: number) => {
+      n = norm(n); t = norm(add(t, n, -(t[0] * n[0] + t[1] * n[1] + t[2] * n[2]))); const b = cross(n, t);
+      const o = add(c, n, 0.014), P = (a: number, bb: number): V3 => add(add(o, t, a * len / 2), b, bb * wdt / 2);
+      tube(build, M, [P(-1, -1), P(1, -1), P(1, 1), P(-1, 1), P(-1, -1)], 0.0035, brass, 4, bone, true);
+      tube(build, M, [P(0, -1), P(0, 1)], 0.003, brass, 4, bone);
+      tube(build, M, [P(0, 0), P(0.85, 0)], 0.0025, brass, 4, bone);
+    };
+    for (const sg of [-1, 1]) {
+      const bb = side(sg, 0.98 * k, hz); buckle(bb, [sg, 0, 0], [0, 1, 0], 0.028, 0.036, B.spine2);
+      const br = side(sg, 1.06 * k, pz0); buckle(br, [sg, 0, 0.3], [0, 0, 1], 0.026, 0.034, B.pelvis);
+      const hs = side(sg, 1.12 * k, pz0); buckle(hs, [sg, 0.5, 0], [0, 1, 0], 0.022, 0.03, B.pelvis);
+      const ht = hameTug[sg < 0 ? 'L' : 'R']; if (ht[2] !== 0) buckle(add(ht, [sg * 0.01, -0.06, 0.04]), [sg, 0, -0.3], [0, -0.3, 1], 0.03, 0.04);
+    }
+    { const cz = hz + 0.3 * k, top = surfaceHit(build, [0, 2.2, cz], [0, -1, 0]); if (top) buckle(top, [0, 1, 0], [0, 0, 1], 0.022, 0.03, B.spine2); }
     // bellyband
     sheet(build, L, 1, 28, (uu, v) => ({ o: [0, 1.12 * k, hz + (uu - 0.5) * 0.07 * k], d: [Math.sin(v * Math.PI * 2), Math.cos(v * Math.PI * 2), 0] }), () => 0.018, () => leatherC);
     // breeching round the quarters, hip straps over the croup, crupper to the dock

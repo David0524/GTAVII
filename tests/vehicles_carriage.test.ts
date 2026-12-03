@@ -109,3 +109,37 @@ test('shafts and traces clear the horse: barrel, hip, stifle and hind legs stay 
   assert.ok(worstT > 0.01, `trace clearance ${(worstT * 100).toFixed(1)} cm at ${whereT}`);
   assert.ok(worst > 0.03, `shaft clearance ${(worst * 100).toFixed(1)} cm at ${where}`);
 });
+
+test('runaway: the cab shoves a parked car, a wall spooks the horse into a bolt that runs itself out', async () => {
+  const RAPIER = (await import('../src/vehicles/rapier')).default;
+  await RAPIER.init();
+  const { Runaway } = await import('../src/vehicles/carriage/runaway');
+  const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+  world.createCollider(RAPIER.ColliderDesc.cuboid(50, 0.5, 50).setTranslation(0, -0.5, 0));
+  const h = mockHorse();
+  const c = new Carriage({ seed: 1 });
+  c.hitch(h as never);
+  const r = new Runaway(world, c, h as never);
+  const step = (dz: number) => { h.object.position.z += dz; c.update(1 / 60); r.sync(); world.step(); return r.impact(1 / 60); };
+  // open ground: nothing to hit
+  for (let i = 0; i < 30; i++) assert.equal(step(-0.03), false, 'no impact on open ground');
+  // a car-sized dynamic box behind the cab; backing into it pushes it and spooks the horse
+  const car = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, 0.7, 4.4));
+  world.createCollider(RAPIER.ColliderDesc.cuboid(0.9, 0.7, 2.2).setMass(1200), car);
+  let hit = false;
+  for (let i = 0; i < 120 && !hit; i++) hit = step(0.03);
+  assert.ok(hit, 'backing into the car is an impact');
+  r.spook();
+  assert.ok(r.bolting);
+  const first = r.input({ speed: 0, state: 'stand' }, 1 / 60);
+  assert.equal(first.input.state, 'bolt'); assert.ok(first.input.speed > 7); assert.ok(Math.abs(first.turn) > 0.05);
+  // impacts don't retrigger inside the cooldown
+  assert.equal(r.impact(1 / 60), false);
+  for (let t = 0; t < 10; t += 1 / 60) r.input({ speed: 0, state: 'stand' }, 1 / 60);
+  assert.ok(!r.bolting);
+  assert.deepEqual(r.input({ speed: 1, state: 'walk' }, 1 / 60).input, { speed: 1, state: 'walk' });
+  // the driver's feet sit on the footboard, ahead of and below the seat
+  const a = c.anchors(), seat = new THREE.Vector3().setFromMatrixPosition(a.driver);
+  for (const f of [a.driverFootL, a.driverFootR]) { assert.ok(seat.y - f.y > 0.4 && seat.y - f.y < 0.6); assert.ok(f.z < seat.z - 0.3); }
+  r.dispose(); c.dispose();
+});

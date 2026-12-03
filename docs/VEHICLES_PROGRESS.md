@@ -1509,3 +1509,33 @@ smoking and then burning.
 - **Shafts:** a near-straight centerline that flares out just behind the tug and keeps the tug's height past the quarters (`shaftCenterline`, shared with the test).
 - **Clearance test** (`tests/vehicles_carriage.test.ts`): it skins the body on the CPU through 3 s of walk and trot, every 6 frames. The shafts clear by at least 6.8 cm (at the barrel behind the tug at a trot) and the traces by at least 3.4 cm, from 15 cm behind the tug back to the carriage. The breeching and the hip strap lie on the surface; they're built by casting onto the body.
 - All horse and hansom boards are refreshed.
+
+### Carriage wear, buckles, runaway and the driver's feet (oversight item 3)
+- **Wear and grain:** all procedural, in TSL (`weather()` in `src/vehicles/carriage/Carriage.ts`), in each mesh's own frame. Because the wheel's frame is its hub, the mud turns with the rim.
+  - **Paint:** patchy road dust rising from the sills to about 1 m, roughening the varnish as it goes; polish swirls in the clearcoat roughness; a faint orange-peel bump close up.
+  - **Wheels:** mud thickening toward the felloe and tyre, which also takes the clearcoat off there; grime round the hub.
+  - **Wood** (shafts, footboard, whip): grain stretched along the length with a broader figure, and the varnish varied.
+  - **Leather** (hood, dash, fenders): Worley creases in the bump and roughness; rubbed-lighter, glossier raised areas.
+  - **Cloth:** faded pile. **Iron:** dull, with rust blooms (lower metalness). **Brass:** tarnished brown-green, polished in patches.
+- **Buckles:** brass frame, bar and tongue, standing proud of the leather and skinned to the bone under them, in `tack.ts`:
+  - bellyband to the shaft tugs
+  - breeching
+  - hip straps
+  - the trace tugs below the hames
+  - the crupper's back strap
+- **Runaway** (`src/vehicles/carriage/runaway.ts`):
+  - Two kinematic Rapier boxes follow the animation every step: the horse's barrel and the cab above the wheels. They shove dynamic bodies (parked cars) and other vehicles collide with them.
+  - After each world step, `impact()` asks the physics world (a shape query) what else overlaps either box, ignoring the ground and kerbs.
+  - A hit spooks the horse for 5–8 s: `state: 'bolt'` at up to 9 m/s.
+    - For the first 1.5 s it swerves hard (up to about 0.8 rad/s) away from the side it was hit on, then drifts.
+    - It eases to a trot and hands control back. There's a 1.5 s cooldown between impacts.
+  - The query box is 6 cm bigger than the collider. The solver pushes a car just clear of the kinematic box every step, so an exact-size query misses the contact.
+  - Horse and cab matrices are refreshed before syncing; headless simulation doesn't render, so they would otherwise be stale.
+  - The test lot wires it into `addCarriage` and moves each horse at its gait's actual speed, so the bolt accelerates instead of jumping.
+- **Driver anchor:** `anchors()` adds `driverFootL` and `driverFootR` on the footboard, about 0.5 m below and 0.54 m ahead of the hip point, for foot IK. The seat matches characters' `setSeat(anchors().driver, { hip: true })` (verified against their seat frame).
+- **Tests:** a new runaway test covers open ground (no impact), backing into a 1.2 t car (impact), the bolt input, the cooldown, the hand-back, and where the driver's feet sit. 37 tests pass.
+- **Shots:** `shots/vehicles/hansom_wear_runaway.jpg` has six cells: wheel mud, paint and leather wear, buckles, the impact, the bolt, and the bolt head-on. `hansom.jpg` and `hansom_vs_rdr2.jpg` are refreshed.
+- **vs RDR2:** wear now reads at 2–5 m (muddy rims, dusty sills, creased leather, tarnished brass), so the clean-model look is gone.
+  - RDR2 still has scanned wood and leather, with stitching and edge wear that follows the geometry; ours is noise in object space, so the dirt doesn't know about edges and cavities.
+  - Their runaway also tips and breaks the vehicle; ours spooks and bolts but the cab stays kinematic. A dynamic cab that can tip is listed for later.
+- **vs GTA V / VI:** they have no horse-drawn vehicles. Their car dirt is a layered mask with edge wear, which ours lacks.

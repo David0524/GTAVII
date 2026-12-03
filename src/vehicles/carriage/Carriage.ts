@@ -16,7 +16,10 @@
  * the distance rolled. Physics (Rapier collisions, a runaway) comes later.
  */
 import * as THREE from 'three/webgpu';
+import { color, float, vec3, mix, smoothstep, positionLocal, length, bumpMap, mx_noise_float, mx_fractal_noise_float, mx_worley_noise_float, positionView } from 'three/tsl';
 import type { Horse } from '../horse/Horse';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type N = any;
 
 /** front and rear wheel radius, wheelbase, track (m) */
 export const CARRIAGE_DIMS = { rf: 0.44, rr: 0.57, wb: 1.78, trackF: 1.2, trackR: 1.34 };
@@ -114,6 +117,70 @@ function ellipticSpring(acc: Acc, c: THREE.Vector3, L: number, h: number, axis: 
   }
 }
 
+/**
+ * Weathering for a working carriage (procedural, in each mesh's own frame: the body's is the ground under the
+ * fifth wheel, a wheel's is its hub, so mud stays on the rim as it turns): road dirt rising up the lower panels,
+ * polish swirls and scratches in the varnish, wood grain, creased leather, tarnished brass, dull iron.
+ */
+function weather(m: Record<Slot, THREE.Material>, L: CarriageLivery) {
+  const p = positionLocal as N, fbm = (q: N, o = 3) => (mx_fractal_noise_float(q, o) as N).mul(0.5).add(0.5);
+  const near = (a: number, b: number) => smoothstep(float(b), float(a), (positionView as N).z.negate()) as N;
+  const dust = color(0x6e6352), mud = color(0x4e4234);
+  // paint: road dirt from the sills up, patchy; swirls and fine scratches in the clearcoat; a faint orange peel
+  {
+    const pm = m.paint as THREE.MeshPhysicalNodeMaterial;
+    const dirt = (smoothstep(float(1.15), float(0.55), p.y) as N).mul(fbm(p.mul(3.2)).mul(1.2).add(0.25)).clamp(0, 1);
+    pm.colorNode = mix(color(L.body), dust, dirt.mul(0.7)) as N;
+    const swirl = (mx_noise_float(p.mul(vec3(38, 38, 38))) as N).abs();
+    pm.roughnessNode = float(0.3).add(swirl.mul(0.1)).add(dirt.mul(0.45)).clamp(0.2, 0.9) as N;
+    pm.clearcoatRoughnessNode = float(0.08).add(swirl.mul(0.14)).add(dirt.mul(0.5)) as N;
+    pm.normalNode = bumpMap((mx_noise_float(p.mul(55)) as N).mul(0.00035).mul(near(0.4, 4))) as N;
+  }
+  // wheels: mud thickening toward the rim, grime round the hub (radius in the hub's frame)
+  {
+    const wm = m.wheel as THREE.MeshPhysicalNodeMaterial;
+    const r = length(vec3(0, p.y, p.z)) as N;
+    const rim = (smoothstep(float(0.16), float(0.42), r) as N).mul(fbm(p.mul(9)).mul(0.9).add(0.45)).clamp(0, 1);
+    const hub = smoothstep(float(0.12), float(0.06), r) as N;
+    wm.colorNode = mix(mix(color(L.wheels), mud, rim.mul(0.85)), color(0x2a241c), hub.mul(0.5)) as N;
+    wm.roughnessNode = float(0.36).add(rim.mul(0.5)).add(hub.mul(0.2)).clamp(0.2, 0.95) as N;
+    wm.clearcoatNode = float(0.7).mul(float(1).sub(rim)) as N;
+  }
+  // wood (shafts, footboard, whip): grain along the length, a varnish that has worn on the shafts' tops
+  {
+    const wd = m.wood as THREE.MeshPhysicalNodeMaterial;
+    const grain = (mx_noise_float(p.mul(vec3(70, 70, 3.5))) as N).mul(0.5).add(0.5);
+    const fig = (mx_noise_float(p.mul(vec3(9, 9, 0.8))) as N).mul(0.5).add(0.5);
+    wd.colorNode = color(0x4a2e1a).mul(grain.mul(0.28).add(0.82).mul(fig.mul(0.2).add(0.9))) as N;
+    wd.roughnessNode = float(0.42).add(grain.mul(0.15)).add(fbm(p.mul(6)).mul(0.15)) as N;
+    wd.normalNode = bumpMap(grain.mul(0.0006).mul(near(0.4, 5))) as N;
+  }
+  // leather (hood, dash, fenders): creases (cells), the raised parts rubbed lighter and glossier
+  {
+    const lm = m.leather as THREE.MeshPhysicalNodeMaterial;
+    const cr = (mx_worley_noise_float(p.mul(22)) as N).clamp(0, 1);
+    const rub = fbm(p.mul(4.5));
+    lm.colorNode = color(L.hood).mul(rub.mul(0.35).add(0.85)).add(vec3(0.012, 0.01, 0.008).mul(cr)) as N;
+    lm.roughnessNode = float(0.62).sub(rub.mul(0.18)).add(cr.mul(0.12)) as N;
+    lm.normalNode = bumpMap(cr.mul(0.0008).mul(near(0.4, 5))) as N;
+  }
+  // cloth: a little fading and pile variation
+  { const cm = m.cloth as THREE.MeshPhysicalNodeMaterial; cm.colorNode = color(L.seat).mul(fbm(p.mul(14)).mul(0.18).add(0.9)) as N; }
+  // iron: dull, rust bloom in patches
+  {
+    const im = m.iron as THREE.MeshStandardNodeMaterial, rust = (smoothstep(float(0.62), float(0.8), fbm(p.mul(7), 4)) as N);
+    im.colorNode = mix(color(0x1a1a1a), color(0x4a2a18), rust.mul(0.6)) as N;
+    im.roughnessNode = float(0.5).add(fbm(p.mul(20)).mul(0.2)).add(rust.mul(0.25)) as N;
+    im.metalnessNode = float(0.6).sub(rust.mul(0.45)) as N;
+  }
+  // brass: polished where hands go, tarnished brown-green elsewhere
+  {
+    const bm = m.brass as THREE.MeshStandardNodeMaterial, tar = smoothstep(float(0.45), float(0.75), fbm(p.mul(11))) as N;
+    bm.colorNode = mix(color(L.trim), color(0x6a5a32), tar.mul(0.55)) as N;
+    bm.roughnessNode = float(0.22).add(tar.mul(0.3)) as N;
+  }
+}
+
 export const SHAFT_R = 0.024;
 /** shafts' half-spread at the couplings on the front axle (m) */
 export const SHAFT_X0 = 0.58;
@@ -171,6 +238,7 @@ export class Carriage {
       cloth: new THREE.MeshPhysicalNodeMaterial({ color: L.seat, roughness: 0.85, metalness: 0, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color(L.seat).multiplyScalar(1.6) }),
       glass: new THREE.MeshPhysicalNodeMaterial({ color: 0xfff4dc, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.35, emissive: 0x000000 }),
     };
+    weather(mats, L);
     this.mats = Object.values(mats);
     const { rf, rr, wb, trackF, trackR } = CARRIAGE_DIMS;
 
@@ -443,13 +511,16 @@ export class Carriage {
     h.reinsTo = this.body.localToWorld(V(0, 1.82, -0.12));
   }
 
-  /** Seats and the step, world space (for characters): the driver sits on the box, two passengers under the hood. */
+  /** Seats, the step and the driver's foot points, world space (for characters): the driver sits on the box
+   *  (setSeat(driver, { hip: true })), two passengers under the hood. */
   anchors() {
     const w = (x: number, y: number, z: number) => this.body.localToWorld(V(x, y, z));
     const seat = (x: number, y: number, z: number) => new THREE.Matrix4().makeRotationY(this.object.rotation.y + Math.PI).setPosition(w(x, y, z));
     return {
       driver: seat(0, 1.6, 0.24), passengers: [seat(-0.24, 1.1, 1.86), seat(0.24, 1.1, 1.86)],
       stepL: w(-0.66, 0.38, 1.1), stepR: w(0.66, 0.38, 1.1), reins: w(0, 1.82, -0.12),
+      // the driver's feet on the footboard (heels a little apart, toes forward), for characters' foot IK
+      driverFootL: w(-0.16, 1.113, -0.3), driverFootR: w(0.16, 1.113, -0.3),
     };
   }
 
