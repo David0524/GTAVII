@@ -56,7 +56,7 @@ ROWS = [
    'The flower district at 4:50: the florist\'s truck at the kerb (a scene prop, the engine\'s static car), the low sun down the block, graded dawn at −0.3 EV.',
    '<b>RDR2</b> opens chapters on a held wide in the light of the hour; <b>GTA VI</b>\'s trailers open on the street at golden hour. Ours does the same with 1974\'s flower market.'),
   ('cine/m10_five_am/06_s6', 'M10 · Five A.M.', 'Anna Moretti',
-   'An 85 mm close on the florist; her face now reads (the camera rides onto the real head joint). Still wrong: the slashed-tire insert finds pavement (the insert was blocked on the truck\'s old mark), and the two singles before it catch the back of her head.', ''),
+   'An 85 mm close on the florist; her face now reads (the camera rides onto the real head joint). The slashed-tire insert now finds the truck\'s wheel (it had been aimed past the truck\'s end); it plays dark at dawn. Still wrong: the two singles before it catch the back of her head.', ''),
   ('cine/m17_two_bankers/01_s1', 'M17 · Two Bankers', 'Nick\'s office, from the back corner',
    'Re-blocked inside the real room (x −461.55…−466.41, z −618.9…−623.1, from the interior\'s own generator): Delphine at the desk, Nick at the glass over his cutting floor. The lens had been outside the building wall.',
    '<b>GTA V</b>\'s office scenes (Devin Weston, the FIB floors) shoot from a corner to show the room before the faces; same grammar.'),
