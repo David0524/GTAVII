@@ -48,26 +48,25 @@ export class Pocketbook implements Tab {
     if (w.missionDone) return this.done_(w.missionDone);
     if (w.sideFound) return !!this.host.sideFound?.(w.sideFound) || this.open_(w.sideFound);
     if (w.placeFound) return this.model.discovery.known().some((p) => p.id === w.placeFound);
-    if (w.flag === '__always') return true;
     if (w.flag) return !!this.host.flag?.(w.flag);
     return false;
   }
   private mine(b: string | string[]) { const lead = this.host.player().lead; return Array.isArray(b) ? b.includes(lead) || b.includes('any') : b === lead || b === 'any'; }
 
-  /** Every line the current lead has written, by page (ids for the pencil tick): narrative's scripted lines, then the ones
-   *  gameplay wrote in play (g.notebook(): the lead's home, a giver's job) that narrative's book doesn't already hold. */
+  /** Every line the current lead has written, by page. Gameplay's g.notebook() (narrative's table, triggers applied) when
+   *  the host has it; otherwise the UI applies the triggers to narrative's content itself (the lab, older engines). */
   lines() {
-    const out = {
+    const nb = this.host.notebook?.(this.host.player().lead);
+    if (nb) return {
+      people: nb.contacts.map((c): Person => c.previous ? { id: c.id, book: 'any', name: c.name, where: c.where ?? '', note: c.previous, phone: c.phone, when: {}, update: { when: {}, note: c.note } } : { id: c.id, book: 'any', name: c.name, where: c.where ?? '', note: c.note, phone: c.phone, when: {} }),
+      jobs: nb.jobs.map((j): Job => ({ id: `pb.j.${j.id}`, books: ['any'], mission: j.id, title: j.title, note: j.note ?? '', done: j.done ?? (j.status === 'failed' ? 'Gone wrong.' : undefined), side: j.side, when: {}, strike: j.status === 'open' ? undefined : {} })),
+      addresses: nb.addresses.map((a): Address => ({ id: a.id, book: 'any', place: a.place, name: a.name, at: a.note, waypoint: a.place, when: {}, xz: [a.x, a.z] })),
+    };
+    return {
       people: B.people.filter((p) => this.mine(p.book) && this.met(p.when)),
       jobs: B.jobs.filter((j) => this.mine(j.books) && this.met(j.when)),
       addresses: B.addresses.filter((a) => this.mine(a.book) && this.met(a.when)),
     };
-    const nb = this.host.notebook?.(); if (!nb) return out;
-    const has = (list: { name?: string; title?: string; mission?: string }[], key: string) => list.some((x) => (x.name ?? x.title ?? '').toLowerCase() === key.toLowerCase() || x.mission === key);
-    for (const c of nb.contacts) if (!has(out.people, c.name)) out.people.push({ id: `pb.g.${c.id}`, book: 'any', name: c.name, where: c.where ?? '', note: c.note ?? '', when: {} });
-    for (const j of nb.jobs) if (!has(out.jobs, j.id) && !has(out.jobs, j.title)) out.jobs.push({ id: `pb.g.${j.id}`, books: ['any'], mission: j.id, title: j.title, note: j.note ?? '', done: j.status === 'failed' ? 'Gone wrong.' : j.status === 'done' ? 'Done.' : undefined, when: {}, strike: j.status === 'open' ? undefined : { flag: '__always' } });
-    for (const a of nb.addresses) if (!has(out.addresses, a.name)) out.addresses.push({ id: `pb.g.${a.id}`, book: 'any', place: '', name: a.name, at: a.note ?? '', waypoint: '', when: {}, xz: [a.x, a.z] } as Address);
-    return out;
   }
   /** How many lines (and updates and strikes) the player hasn't opened the book on yet. */
   unread(): number {

@@ -278,8 +278,13 @@ export interface UiHost {
   missionState?(missionId: string): 'locked' | 'open' | 'active' | 'done' | 'failed' | undefined;
   /** A side job has been found (its giver met or its place found): the Pocketbook's side leads. */
   sideFound?(missionId: string): boolean;
-  /** gameplay 5965ca26 g.notebook(): lines written in play (the lead's home, a giver's job), merged into the Pocketbook. */
-  notebook?(): { contacts: { id: string; name: string; note?: string; where?: string; met: number }[]; jobs: { id: string; title: string; status: 'open' | 'done' | 'failed'; giver?: string; note?: string; at?: [number, number]; written: number }[]; addresses: { id: string; name: string; x: number; z: number; note?: string; written: number }[] } | null;
+  /** gameplay 2cb4c6d3 g.notebook(lead?): narrative's book for the lead, triggers already applied (the Pocketbook's source). */
+  notebook?(lead?: string): {
+    lead: string; hand: { book: string; hand: string; habit: string } | null; empty: string | null;
+    contacts: { id: string; name: string; note: string; where?: string; character?: string; phone?: string; previous?: string; met: number }[];
+    jobs: { id: string; title: string; status: 'open' | 'done' | 'failed'; giver?: string; note?: string; done?: string; side?: boolean; at?: [number, number]; written: number }[];
+    addresses: { id: string; name: string; x: number; z: number; note: string; place: string; written: number }[];
+  } | null;
   /** A story flag's value (the finale's `ending`, mission outcomes): cutscene branch shots with showIf {flag, value}. */
   flag?(name: string): string | number | boolean | undefined;
   /** gameplay custodyView() / release(how, by): false = refused (the desk sergeant kept his hands off the envelope). */
