@@ -122,7 +122,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
   m10_five_am: () => {
     const shop: XZ = [-466.6, -415.6];
     const anna: Mark = { at: [-466.6, -418.4] }, teddy: Mark = { at: [-463.2, -419.4], second: true };
-    const tyre: XZ = [-470.4, -423.9]; // the truck at the kerb, its front tyre slashed
+    // the truck at the kerb (prop at -472.6, -423.9, long axis east-west): its east wheel faces the sidewalk at z -423.0
+    const tyre: XZ = [-471.1, -423.0];
     const S = -1 as const; // street side: the palms and the shopfront behind them
     const g = groundY(anna);
     const A = (extra: Record<string, unknown> = {}) => actor(anna, teddy, 'idle_relaxed', 'teddy', extra);
@@ -148,8 +149,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // she kinks the hose and faces him
         s4: { camera: { keys: shot('medium', anna, teddy, S, 45, 3.9) }, actors: { anna: A({ ...letGo, expr: [{ t: 0, name: 'brow_furrow', w: 0.4, blend: 0.3 }] }), teddy: T() } },
         // the slashed tyre, water pooling under the rim
-        s5: { camera: { keys: [{ t: 0, pos: [r2(tyre[0] + 0.55), r2(g + 0.3), r2(tyre[1] - 0.7)], look: [tyre[0], r2(g + 0.25), tyre[1]], lensMm: 100, focusM: 0.9, fStop: 2.8 },
-          { t: 5.2, pos: [r2(tyre[0] + 0.5), r2(g + 0.28), r2(tyre[1] - 0.64)], look: [tyre[0], r2(g + 0.22), tyre[1]], lensMm: 100, focusM: 0.85, fStop: 2.8, ease: 'linear' }] },
+        s5: { camera: { keys: fixCam([r2(tyre[0] + 1.4), r2(g + 0.5), r2(tyre[1] + 1.95)], [tyre[0], r2(g + 0.22), tyre[1]], 85, 5.2, [-0.04, -0.02, -0.04]) }, // from the sidewalk, low, onto the flat
           actors: { anna: A(letGo), teddy: T() } },
         // the choice: Teddy frame-right, the palms behind him
         // hand-placed 40° off the line: the solver's choice angle put Anna's head in the near frame
