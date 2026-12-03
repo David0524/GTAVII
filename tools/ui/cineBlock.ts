@@ -564,19 +564,19 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // the house from the back aisle: the two heads in row F, the empty seat, the beam over them from the booth port
         s1: { camera: { keys: fixCam([-733.2, 5.3, -1574.9], [-732.2, 4.1, -1587.5], 24, 6, [0, -0.05, -1.0]) }, actors: house },
         // Mrs. Cho in profile from the aisle, her hand on the empty seat's armrest
-        s2: { camera: { keys: fixCam([-729.35, 3.95, -1580.35], [cho.at[0], 3.86, cho.at[1]], 50, 5.5) },
-          actors: { ...house, cho: seated(cho, { ik: [{ t: 0, chain: 'hand_r', at: [-730.72, RY + 0.68, -1580.55], blend: 0 }] }), lou: louAway } },
+        s2: { camera: { keys: fixCam([-729.45, 4.02, -1581.75], [-730.75, 3.62, -1580.47], 50, 5.5) },
+          actors: { ...house, cho: seated(cho, { ik: [{ t: 0, chain: 'hand_r', at: [-730.72, RY + 0.68, -1580.55], blend: 0 }, { t: 5.4, chain: 'hand_r', at: null, blend: 0.05 }] }), lou: louAway } },
         // solo: Lou down the aisle with the coffees, into the row behind; one cup over the seat back
         s2b: { cross: true, camera: { keys: fixCam([lead.at[0], 3.95, -1582.2], [lead.at[0], 3.95, -1580.0], 40, 4) },
           actors: { ...house, cho: offstage(-726.3, -1574.0), lou: { keys: [{ t: 0, x: -729.6, y: 3.08, z: -1577.6, heading: r2(facing([-729.6, -1577.6], [-729.6, -1590])) }, { t: 2.0, x: -729.6, y: BY, z: behind.at[1], heading: r2(facing([-729.6, behind.at[1]], behind.at)) }, { t: 2.9, x: behind.at[0], y: BY, z: behind.at[1], heading: toScreen(behind) }],
-            clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 2.8, clip: 'Sitting_Idle_Loop', blend: 0.4, loop: true }], ik: [{ t: 3.2, chain: 'hand_r', at: [lead.at[0], RY + 1.05, -1580.05], blend: 0.4 }], look: [{ t: 2.9, at: { actor: 'lead' }, blend: 0.4 }] } } },
+            clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 2.8, clip: 'Sitting_Idle_Loop', blend: 0.4, loop: true }], ik: [{ t: 3.2, chain: 'hand_r', at: [lead.at[0], RY + 1.05, -1580.05], blend: 0.4 }, { t: 3.9, chain: 'hand_r', at: null, blend: 0.05 }], look: [{ t: 2.9, at: { actor: 'lead' }, blend: 0.4 }] } } },
         // the booth: Lou's hands at projector A's gate
-        s3: { camera: { keys: fixCam([-727.55, 11.05, -1574.3], [-728.9, 10.68, -1575.42], 85, 5) },
-          actors: { ...house, lou: { keys: [{ t: 0, x: -729.62, y: 9.4, z: -1575.42, heading: r2(facing([-729.62, -1575.42], [-728.84, -1575.42])) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }], ik: [{ t: 0, chain: 'hand_r', at: [-728.98, 10.68, -1575.3], blend: 0 }, { t: 0, chain: 'hand_l', at: [-728.98, 10.68, -1575.55], blend: 0 }], look: [{ t: 0, at: [-728.84, 10.68, -1575.42], blend: 0 }] } } },
+        s3: { camera: { keys: fixCam([-729.55, 11.2, -1576.05], [-728.84, 10.65, -1575.25], 85, 5) },
+          actors: { ...house, lou: { keys: [{ t: 0, x: -728.84, y: 9.4, z: -1574.6, heading: r2(facing([-728.84, -1574.6], [-728.84, -1580])) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }], ik: [{ t: 0, chain: 'hand_r', at: [-728.7, 10.66, -1575.22], blend: 0 }, { t: 0, chain: 'hand_l', at: [-728.98, 10.66, -1575.22], blend: 0 }, { t: 4.9, chain: 'hand_r', at: null, blend: 0.05 }, { t: 4.9, chain: 'hand_l', at: null, blend: 0.05 }], look: [{ t: 0, at: [-728.84, 10.66, -1575.25], blend: 0 }] } } },
         // [FILM] the main titles: high over 42nd St, looking west to the river
         s4: { screen: true, film: { ...film, grade: 'dusk', exposureEV: -0.2 }, camera: { keys: fixCam([-728, 46, -1556], [-1050, 8, -1552], 28, 7, [-6, -2, 0]) }, actors: house },
         // [FILM] W 42nd St at dusk: Mulvaney walks west under the Velvet Moon's own marquee
-        s5: { screen: true, film: { ...film, grade: 'dusk' }, camera: { keys: [{ t: 0, pos: [-716.5, r2(y42 + 1.55), -1559.6], look: [-719.5, r2(y42 + 1.5), -1563.3], lensMm: 35, focusM: 4.8, fStop: 2.8 }, { t: 6, pos: [-723.5, r2(y42 + 1.55), -1559.6], look: [-726.5, r2(y42 + 1.5), -1563.3], lensMm: 35, focusM: 4.8, fStop: 2.8, ease: 'linear' }] },
+        s5: { screen: true, film: { ...film, grade: 'dusk' }, camera: { keys: [{ t: 0, pos: [-715.0, r2(y42 + 1.7), -1554.5], look: [-719.5, r2(y42 + 2.6), -1563.6], lensMm: 35, focusM: 10, fStop: 4 }, { t: 6, pos: [-722.0, r2(y42 + 1.7), -1554.5], look: [-726.5, r2(y42 + 2.6), -1563.6], lensMm: 35, focusM: 10, fStop: 4, ease: 'linear' }] },
           actors: { ...house, mulvaney: { keys: [{ t: 0, x: -718.5, z: -1563.3, heading: r2(facing([-718.5, -1563.3], [-740, -1563.3])) }, { t: 6, x: -727.5, z: -1563.3, heading: r2(facing([-718.5, -1563.3], [-740, -1563.3])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] } } },
         // [FILM] the diner counter (the lobby concession): Mulvaney's photograph, Harold behind the counter; on his last line he looks into the lens
         s6: { screen: true, film: { ...film, grade: 'day', exposureEV: 0.1 }, camera: { keys: fixCam([-734.88, 5.05, -1572.35], [-734.88, 4.95, -1569.48], 40, 9) },
