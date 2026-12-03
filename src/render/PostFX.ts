@@ -34,6 +34,22 @@ export const postUniforms = {
   bloomStrength: uniform(0.38),
   midTint: uniform(new THREE.Color(1.12, 0.95, 0.86)), // rose-brown mids (target #794d44)
   halation: uniform(0.55),
+  /** cutscene film controls (UI PostHost): exposure as a linear multiplier (2^EV), a grade tint and a contrast scale */
+  exposure: uniform(1),
+  filmTint: uniform(new THREE.Color(1, 1, 1)),
+  filmContrast: uniform(1),
+};
+
+export type FilmGrade = 'auto' | 'dawn' | 'day' | 'dusk' | 'night' | 'tungsten' | 'fluorescent' | 'neon';
+/** per-grade tint (display-referred multiplier) and contrast about mid-grey */
+const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number]; contrast: number }> = {
+  dawn: { tint: [1.04, 0.98, 1.0], contrast: 0.94 },
+  day: { tint: [1, 1, 1], contrast: 1 },
+  dusk: { tint: [1.1, 0.94, 0.86], contrast: 1.04 },
+  night: { tint: [0.86, 0.93, 1.08], contrast: 1.06 },
+  tungsten: { tint: [1.14, 0.97, 0.76], contrast: 1.12 }, // warm amber, deep shadows
+  fluorescent: { tint: [0.93, 1.06, 1.0], contrast: 0.88 }, // green-cyan cast, flat
+  neon: { tint: [1.06, 0.9, 1.1], contrast: 1.08 },
 };
 
 export class PostFX {
@@ -53,7 +69,7 @@ export class PostFX {
     if (q.bloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
     if (q.halation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
 
-    const ldr = renderOutput(hdr); // renderer tone mapping (ACES filmic) + sRGB
+    const ldr = renderOutput(vec4(hdr.rgb.mul(P.exposure), hdr.a)); // renderer tone mapping (ACES filmic) + sRGB
 
     const grade = Fn(([c0]: any[]) => {
       let c: any = c0.rgb;
@@ -71,10 +87,13 @@ export class PostFX {
       // warm lifted black + highlight roll-off (p98 target ~0.9: nothing clips to white)
       c = c.mul(float(1).sub((P.blackLift as any).x)).add(P.blackLift as any);
       c = mix(c, min(c, vec3(0.93, 0.9, 0.83)).add(max(c.sub(0.93), 0).mul(0.25)), smoothstep(0.82, 1.0, c));
-      return vec4(mix(c0.rgb, c, P.gradeAmount), c0.a);
+      c = mix(c0.rgb, c, P.gradeAmount);
+      // cutscene grade: tint, then contrast about mid-grey
+      c = c.mul(P.filmTint as any).sub(0.45).mul(P.filmContrast).add(0.45).max(0);
+      return vec4(c, c0.a);
     });
 
-    let out: any = q.grade ? grade(ldr) : vec4(ldr);
+    let out: any = q.grade ? grade(ldr) : vec4(vec4(ldr).rgb.mul(P.filmTint as any), 1);
     // vignette
     const d = length(sub(screenUV, vec2(0.5))).mul(1.3);
     out = vec4(out.rgb.mul(float(1).sub(smoothstep(0.45, 1.0, d).mul(P.vignette))), out.a);
@@ -94,10 +113,41 @@ export class PostFX {
    *  relaxes the cool desaturation and the warm shadow tint so cool fill can sit against warm practicals. */
   setTimeOfDay(night: number, blueHour: number) {
     if (this.bloomNode?.threshold) this.bloomNode.threshold.value = 1.2 - 0.85 * night;
+    this.applyFilm();
     const P = postUniforms, k = Math.max(blueHour, night * 0.4);
     P.coolDesat.value = 0.58 + 0.37 * k;
     (P.shadowTint.value as THREE.Color).setRGB(1.1 - 0.16 * k, 0.88 + 0.08 * k, 0.9 + 0.16 * k);
   }
 
-  render() { postUniforms.frame.value = (postUniforms.frame.value + 1) % 4096; this.post.render(); }
+  // ---- film controls (UI PostHost.set every cutscene frame; reset at the end) -------------------------------------
+  private base = { bloom: postUniforms.bloomStrength.value, vignette: postUniforms.vignette.value, halation: postUniforms.halation.value, grain: postUniforms.grain.value };
+  private film = { ev: 0, evShown: 0, bloom: 1, vignette: 1, halation: 1, grain: 1, grade: 'auto' as FilmGrade };
+  private lastT = 0;
+  /** Cutscene film look. Multipliers scale the time-of-day defaults (1 = unchanged); exposureEV is eased over ~0.3 s.
+   *  Not yet: DoF (dofFocusM, fStop, focalMm) and flare; weave and letterbox stay with UI (CSS). */
+  setFilm(p: { exposureEV?: number; bloom?: number; vignette?: number; halation?: number; grain?: number; grade?: FilmGrade }) {
+    const f = this.film;
+    if (p.exposureEV !== undefined) f.ev = p.exposureEV;
+    if (p.bloom !== undefined) f.bloom = p.bloom;
+    if (p.vignette !== undefined) f.vignette = p.vignette;
+    if (p.halation !== undefined) f.halation = p.halation;
+    if (p.grain !== undefined) f.grain = p.grain;
+    if (p.grade !== undefined) f.grade = p.grade;
+    this.applyFilm();
+  }
+  resetFilm() { Object.assign(this.film, { ev: 0, bloom: 1, vignette: 1, halation: 1, grain: 1, grade: 'auto' }); this.applyFilm(); }
+  private applyFilm() {
+    const P = postUniforms, f = this.film, b = this.base;
+    P.bloomStrength.value = b.bloom * f.bloom; P.vignette.value = Math.min(0.6, b.vignette * f.vignette);
+    P.halation.value = b.halation * f.halation; P.grain.value = b.grain * f.grain;
+    const g = f.grade === 'auto' ? GRADES.day : GRADES[f.grade] ?? GRADES.day;
+    (P.filmTint.value as THREE.Color).setRGB(...g.tint); P.filmContrast.value = g.contrast;
+  }
+
+  render() {
+    const now = performance.now(), dt = this.lastT ? Math.min(0.1, (now - this.lastT) / 1000) : 0; this.lastT = now;
+    const f = this.film; f.evShown += (f.ev - f.evShown) * (1 - Math.exp(-dt / 0.1)); // ~0.3 s to settle
+    postUniforms.exposure.value = Math.pow(2, f.evShown);
+    postUniforms.frame.value = (postUniforms.frame.value + 1) % 4096; this.post.render();
+  }
 }

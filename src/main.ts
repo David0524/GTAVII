@@ -201,6 +201,7 @@ async function main() {
   let combatants: ReturnType<typeof createCombatantBodies> | null = null;
   let gunFx: ReturnType<typeof createGunplayFx> | null = null, lightsOnLevel = 0;
   const vehEuler = new THREE.Euler();
+  let beatPosts = false;
   afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then((f) => {
     chars = f;
     f.registerCast(castEntries() as never); // narrative's cast sheets: supporting cast (Mayhew, Odessa...) built from their sheets, not random peds
@@ -594,6 +595,10 @@ async function main() {
   };
   const witnessList = new Map<string, { state: 'heading' | 'calling'; to: { kind: 'callbox' | 'payphone'; x: number; z: number } }>();
   const host: UiHost = {
+    // story flags for cutscene branches (showIf) and anything else that reads narrative's state
+    flag: (name: string) => (narrativeState.flags as Record<string, string | number | boolean | undefined>)[name],
+    // film controls from the cinema (exposure, bloom/vignette/halation/grain multipliers, grade); DoF and flare not yet
+    post: { set: (p) => postfx?.setFilm(p as never), reset: () => postfx?.resetFilm() },
     input, saves, streets, baseUrl: import.meta.env.BASE_URL, heroes: world.manifest.heroes,
     player: () => { const p = mode === 'onfoot' ? body.object.position : camera.position; return { x: p.x, z: p.z, yaw: mode === 'onfoot' ? orbit.yaw : fly.yaw, heading: mode === 'onfoot' ? player.heading : fly.yaw, speed: driving?.car ? driving.car.v.speed : mode === 'onfoot' ? Math.hypot(player.vel.x, player.vel.z) : 0, inVehicle: !!driving?.driving, lead: party.activeId }; },
     clock: () => ({ date: worldClock.date, minutes: worldClock.minutes, weather: worldClock.weather }),
@@ -997,6 +1002,10 @@ async function main() {
       parked.setInstances((driving?.takenParked.size ? parkedList.filter((c) => !driving!.takenParked.has(c.id)) : parkedList) as never, camera.position);
     }
     if (!combatants && chars && gp) combatants = createCombatantBodies({ factory: chars as never, scene, gameplay: gp.g as never, playerPos: () => body.object.position, ground: (x, z) => heightAt(x, z) + SIDEWALK_H });
+    if (!beatPosts && gp && missions) {
+      beatPosts = true; // gameplay's beat posts (four fixed posts, five avenue beats), corners resolved by the mission places
+      try { const placed = (gp.g as unknown as { registerBeatPosts?(r: (c: string) => { x: number; z: number } | null | undefined): unknown[] }).registerBeatPosts?.((c) => missions!.resolve(c)); console.info('[police] beat posts', placed?.length ?? 0); } catch (e) { console.warn('[police] beat posts', e); }
+    }
     combatants?.update(dt);
     if (!gunFx && gp) gunFx = createGunplayFx({ scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: (x, z) => heightAt(x, z) + SIDEWALK_H, daylight: () => 1 - lightsOnLevel });
     gunFx?.update(dt);
