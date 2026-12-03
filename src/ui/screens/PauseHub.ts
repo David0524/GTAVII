@@ -93,7 +93,7 @@ export class PauseHub {
     this.subEl.innerHTML = '';
     const members = t.group && !this.only ? this.visible.filter((x) => x.group === t.group) : [];
     this.subEl.style.display = members.length > 1 ? '' : 'none';
-    for (const x of members) { const b = document.createElement('button'); b.textContent = x.label; b.className = x.id === t.id ? 'active' : ''; b.addEventListener('click', () => this.select(x.id)); this.subEl.appendChild(b); }
+    for (const x of members) { const b = document.createElement('button'); b.textContent = sentence(x.label); b.className = x.id === t.id ? 'active' : ''; b.addEventListener('click', () => this.select(x.id)); this.subEl.appendChild(b); }
     t.open((items, keep, focus) => { this.nav.set(items, keep); if (focus != null) this.nav.focus(Math.min(focus, items.length - 1)); });
     this.foot.innerHTML = st === 'touch'
       ? `<span>Tap to choose</span>${t.hint ? `<span>${t.hint}</span>` : ''}`

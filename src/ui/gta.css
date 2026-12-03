@@ -204,7 +204,7 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(220px, 2
 :is(.u-hub, .t74-screen, .u-screen, .u-shop, .u-carlot, .u-clothes, .u-garage, .u-home, .u-choices, .u-sleep, .u-wait, .u-weapons, .u-leads, .bk-a, .mc-a, .st-a, .sv-a, .cr-a) {
   --taxi: #f2f2f2; --focus-surf: rgba(255,255,255,.12);
 }
-:is(.u-hub, .t74-screen, .u-screen, .u-shop, .u-carlot, .u-clothes, .u-garage, .u-home, .u-choices, .u-sleep, .u-wait, .u-weapons, .u-leads, .bk-a, .mc-a, .st-a, .sv-a, .cr-a) :not(.t74-key):not(.np-a *):not(.sm-paper *):not(.t74-wordmark *) {
+:is(.u-hub, .t74-screen, .u-screen, .u-shop, .u-carlot, .u-clothes, .u-garage, .u-home, .u-choices, .u-sleep, .u-wait, .u-weapons, .u-leads, .bk-a, .mc-a, .st-a, .sv-a, .cr-a) :not(.t74-key):not(.np-a *):not(.sm-paper *):not(.t74-wordmark *):not(.pb *) {
   letter-spacing: 0 !important; text-transform: none !important;
 }
 /* a buy / primary button: white with a black label */
@@ -441,3 +441,11 @@ button.pb-line { cursor: pointer; } .pb-line.is-focus { background: rgba(0,0,0,.
 .pb-line.addr.set .pb-go::after { content: ' · set'; color: #111; }
 .pb-empty { opacity: .6; }
 @media (max-height: 480px) { .pb-wrap { padding: 6px 10px; } .pb { width: 100%; } }
+/* the book keeps its own hand under the menus' restraint rule (which takes caps and colour off every menu descendant) */
+.u-hub .pb-teddy_arce .pb-line, .u-hub .pb-teddy_arce .pb-line *, .u-hub .pb-teddy_arce .pb-head b { text-transform: uppercase !important; letter-spacing: .03em !important; }
+.u-hub .pb .pb-line, .u-hub .pb .pb-line *:not(.pb-go), .u-hub .pb .pb-head b { color: var(--ink) !important; }
+.u-hub .pb .pb-tab { color: rgba(0,0,0,.5) !important; } .u-hub .pb .pb-tab.on { color: #111 !important; border-bottom-color: #111 !important; }
+.u-hub .pb .pb-tab i, .u-hub .pb .pb-go, .u-hub .pb .pb-head small { color: rgba(0,0,0,.5) !important; }
+/* the group strip under the tabs (Pockets · Pocketbook, Saves · Settings · Credits): sentence case, readable */
+.u-hub .t74-subtabs button { font: 600 max(13px, 1.6vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.55) !important; min-height: 36px; }
+.u-hub .t74-subtabs button.active { color: #fff !important; box-shadow: inset 0 -2px 0 #fff !important; }
