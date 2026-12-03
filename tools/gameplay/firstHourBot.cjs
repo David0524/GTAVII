@@ -159,7 +159,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
       const o = a.def.objectives[a.idx]; if (!o) return { mission: a.def.id, idx: a.idx, done: true };
       const ref = o.route?.length ? o.route[a.leg ?? 0] : o.to ?? o.herd?.to ?? o.at ?? o.marker;
       const w = where(ref);
-      return { mission: a.def.id, number: a.def.number, title: a.def.title, idx: a.idx, id: o.id, type: o.type, text: o.text ?? '', target: w ? [w.x, w.z] : null, radius: o.radius ?? 15, busy: a.busy };
+      return { mission: a.def.id, number: a.def.number, title: a.def.title, idx: a.idx, leg: a.leg ?? 0, legs: o.route?.length ?? 0, id: o.id, type: o.type, text: o.text ?? '', target: w ? [w.x, w.z] : null, radius: o.radius ?? 15, busy: a.busy };
     }
     // no mission running: the next main story mission the map shows
     const mains = [...m.missions.values()].filter((d) => d.kind !== 'side' && (d.number ?? 99) <= 3 && m.status(d.id) === 'available').sort((x, y) => (x.number ?? 99) - (y.number ?? 99));
@@ -171,6 +171,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
 
   // walk (or drive) to a point: follow the minimap route if there is one, else head straight; unstick by side-stepping
   const goTo = async (target, radius, budgetS, label) => {
+    const legAt = (await objective())?.leg ?? 0;
     const until = Date.now() + budgetS * 1000;
     let last = await pos(), lastT = Date.now(), stuck = 0, best = Infinity;
     await lock(); await p.keyboard.down('w');
@@ -180,7 +181,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
         const [x, z] = await pos();
         const d = Math.hypot(target[0] - x, target[1] - z); best = Math.min(best, d);
         if (d < radius) return { ok: true, d };
-        const obj = await objective(); if (label && obj && obj.id !== label) return { ok: true, d, advanced: true };
+        const obj = await objective(); if (label && obj && (obj.id !== label || (obj.leg ?? 0) !== legAt)) return { ok: true, d, advanced: true };
         // next route point at least 8 m ahead
         let aim = target; const pts = await route();
         if (pts && pts.length >= 4) { let bi = 0, bdd = Infinity; for (let i = 0; i < pts.length; i += 2) { const dd = Math.hypot(pts[i] - x, pts[i + 1] - z); if (dd < bdd) { bdd = dd; bi = i; } } for (let i = bi; i < pts.length; i += 2) { if (Math.hypot(pts[i] - x, pts[i + 1] - z) > 8) { aim = [pts[i], pts[i + 1]]; break; } } }
@@ -265,7 +266,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
     const num = o.number ?? 0;
     if (!o.start && num > 3) break;
     if (o.start && num > 3) break;
-    const key = o.start ? `start:${o.mission}` : `${o.mission}#${o.idx}`;
+    const key = o.start ? `start:${o.mission}` : `${o.mission}#${o.idx}.${o.leg ?? 0}`;
     if (key === lastKey) { if (++stallFor > 2) { await step(`${o.mission} ${o.id ?? 'start'} stalled`, false, `no progress on "${o.text ?? ''}" (${o.type})`, { owner: 'gameplay?' }); if (o.target) await teleport(o.target); stallFor = 0; } }
     else { lastKey = key; stallFor = 0; }
     if (o.start) {
@@ -281,7 +282,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
       continue;
     }
     if (o.done) { await sleep(2000); continue; }
-    const label = `M${num}.${o.idx} ${o.type}: ${o.text.slice(0, 40)}`;
+    const label = `M${num}.${o.idx}${o.legs ? `.leg${o.leg + 1}/${o.legs}` : ''} ${o.type}: ${o.text.slice(0, 40)}`;
     let ok = true, notes = '';
     const before = Date.now();
     switch (o.type) {
@@ -305,7 +306,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
     }
     await sleep(1500); await handleModals();
     const after = await objective();
-    const advanced = !after || after.start || after.mission !== o.mission || after.idx !== o.idx;
+    const advanced = !after || after.start || after.mission !== o.mission || after.idx !== o.idx || (after.leg ?? 0) !== (o.leg ?? 0);
     await step(label, ok && advanced, `${notes}${advanced ? '' : '; objective did not advance'}`);
     if (!o.start && num === 3 && after && (after.start ? after.number > 3 : after.mission !== o.mission)) break;
   }
