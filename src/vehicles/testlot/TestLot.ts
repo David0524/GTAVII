@@ -505,7 +505,7 @@ export async function runTestLot() {
   const horseViewList: { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number }[] = [];
 
   const api = {
-    backend, quality: qname, world, scene, camera, renderer,
+    backend, quality: qname, world, scene, camera, renderer, Raycaster: THREE.Raycaster,
     get player() { return player; }, parked, factory, frames, log,
     /** Advance the simulation synchronously (no rendering). */
     simulate(seconds: number) { const n = Math.round(seconds / DT); for (let k = 0; k < n; k++) stepOnce(); updateCamera(seconds); },

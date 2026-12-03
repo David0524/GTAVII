@@ -1604,3 +1604,58 @@ smoking and then burning.
   - `intensity` (0..1)
   - `position` (world)
   - A test checks one touchdown per hoof per stride and the walk's four-beat order. 40 tests pass.
+
+### Street cars up close: sedans and the yellow cab (oversight item 3)
+Cars are on screen far more than the hansom, so this pass brings the sedans (`bancroft` and its variants) and the cabs (`bancroft_cab`, `fareway`) up to the hansom's close-up level. Everything is per car (shared shaders driven by per-car uniforms from the new `src/vehicles/wearShape.ts`: arch lips, rocker line, door shut lines, belt, windscreen base, tyre radii). Parked static cars use the same data. Board: `shots/vehicles/streetcars_closeup.jpg` (`--only streetcars`).
+- **Dirt and wear (paint):**
+  - **Arch spray:** a radial fan of dried mud thrown onto each arch lip, heaviest behind the wheel (the car faces -z) and fading up the fender, broken into streaks by angle-stretched noise.
+  - **Rocker splash:** along the rockers.
+  - **Shut-line grime:** packed into the door shut lines below the belt, more toward the sill.
+  - All scale with the car's `dirt` and sit on top of the existing sun fade, rust and rain streaks. Roughness rises where it's dirty; water beads avoid it.
+- **Panel seams:**
+  - **Door edges:** the door thickness wall was painted and lit with the skin's normals, so a stair-stepped bright sawtooth showed at the rear door's back edge up close. It's now dark weatherstrip rubber, and the shut gap reads as a gap. The deck lid got the same change.
+  - **Seam lines:** the hood and deck shut lines (hero) and the door seams (LOD0) were already geometry.
+- **Wheel arches:** the arch liners were boxes whose bottom face sat at hub height inside the tyre, so up close a flat black slab cut across the top of every tyre. They're now an arched shell just inside the lip plus a back wall. Nothing crosses the tyre, and you still can't see through the body.
+- **Chrome:** per car now.
+  - **Dirt:** water spots and smudged road film follow `dirt`, heaviest low on the bumpers.
+  - **Age:** old cars get rust freckles in the plating (pitting colour, roughness and a little bump).
+  - The polish swirl and fine pitting stay as before.
+- **Glass:**
+  - **Wiped arcs:** two arcs on the windscreen from the parked wiper pivots (same positions as the wiper geometry). Each has a crescent of packed grime at the end of the stroke, and the corners and top centre stay dirty.
+  - **Edge grime:** every pane gets a grime band along its bottom edge (the belt seal).
+  - **Film:** stronger, and it now raises opacity on see-through glass, so dirty glass reads as dirty instead of only in reflections.
+  - **Reflections:** the env map is unchanged (glass stays physically based: dark, clear-coated, Fresnel).
+- **Tyre sidewall:** per car, from the tyre radii.
+  - **Lettering:** a moulded, raised band in the black ring outside the whitewall. It uses generic period wording only (size code G78-15, BELTED, TUBELESS, ply construction, max load), with no brand. It's a canvas strip wrapped twice around and faded out beyond about 7 m.
+  - **Wear:** kerb scuffs on the shoulder, and road dust in the moulding rings that follows `dirt`.
+  - The hero tyres already had real tread and bead geometry.
+- **LOD1:** the swap at 40 m (high) used to pop.
+  - **Fixed:**
+    - LOD1 had no decals: the cab lost its roundel, number and fare card, and liveried trucks went plain. It now shares the decal meshes.
+    - Round headlamps were square boxes; they're now 8-sided lenses.
+    - The side moulding, rocker strip and wheel lips were LOD0 only; they're now coarse strips at LOD1.
+  - **Cost:**
+
+    | Model | LOD1 body before | LOD1 body after | LOD1 total (body + wheels) |
+    | --- | --- | --- | --- |
+    | bancroft | 1.33k | 1.81k | 2.37k |
+    | bancroft_cab | 1.35k | 1.49k | 1.97k |
+    | fareway | 1.21k | 1.31k | 1.79k |
+
+  - Shut lines and handles stay LOD0 only, since they're sub-pixel at 40 m.
+- **vs GTA V/VI/RDR2:**
+  - **GTA V:** its cars' close-up dirt is a two-layer dirt map (overall plus a lower-body gradient) with a damage/scratch layer.
+    - Ours now has the lower-body gradient plus arch fans and shut-line grime that GTA V doesn't do per panel.
+    - We still lack scratches and swirl marks from use (only polish swirl on chrome).
+  - **GTA VI** (trailer footage): wet and dirty layering with tyre-thrown spray patterns and visible tyre sidewall branding, plus glass with wiper arcs on dirty cars.
+    - We match the wiper arcs and the spray fans in kind.
+    - We miss screen-space wet reflections, puddle splash decals and brake-dust staining on wheels.
+  - **RDR2** (closest to the hansom in the same lot): material breakup at arm's length is denser.
+    - Its wood and leather wear sits in edges and cavities.
+    - Ours is now similar on the cars' arches, rockers and shut lines, but has no curvature (edge-wear) mask yet.
+  - **Still to do (car TODO):**
+    - edge and cavity wear masks (paint rubbed off on edges)
+    - wear on scratches and door handles
+    - brake dust on hubcaps
+    - wipers on the rear window of wagons
+    - per-window glass tint variation

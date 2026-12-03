@@ -242,12 +242,18 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const ring: V3[] = [...c.side, ...c.top.slice(1, -1), ...c.side.slice().reverse().map((p) => [-p[0], p[1], p[2]] as V3)];
     b.cap(ring, f < 0 ? 'paint' : 'paint', [0, 0, f]);
   }
-  // Wheelhouse liners (dark boxes inside the arches so you never see through the body)
+  // Wheelhouse liners: an arched shell over the tyre (just inside the arch lip) and a back wall,
+  // so you never see through the body, and nothing cuts across the tyre (the old liner boxes'
+  // bottom faces sat at hub height and covered the top of the tyre up close)
   if (lod === 0) for (const a of axles) {
     const liner: Slot = 'under';
-    const wx = m.W / 2 - 0.05;
-    b.box(liner, wx - 0.17, R + archR * 0.45, Z(a.s), 0.3, archR * 0.9, archR * 2, 0);
-    b.box(liner, -(wx - 0.17), R + archR * 0.45, Z(a.s), 0.3, archR * 0.9, archR * 2, 0);
+    const wx = m.W / 2 - 0.05, rr = archR - 0.012, zc = Z(a.s), nA = o.hero ? 20 : 10;
+    for (const sx of [1, -1]) {
+      const xs = [sx * (wx - 0.34), sx * (wx - 0.015)];
+      const arc = (x: number, r: number) => Array.from({ length: nA + 1 }, (_, k) => { const t = Math.PI * (-0.04 + 1.08 * k / nA); return [x, R + Math.sin(t) * r, zc + Math.cos(t) * r] as V3; });
+      b.grid(xs.map((x) => arc(x, rr)), liner, { facing: [0, -1, 0] });
+      b.grid([arc(xs[0], 0.001), arc(xs[0], rr)], liner, { facing: [sx, 0, 0] });
+    }
   }
 
   // ---------------------------------------------------------------- greenhouse
@@ -310,7 +316,11 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       for (const c of centers) {
         const x = sx * c;
         head.push([x, h.y, hz - 0.03]);
-        if (lod === 1) { b.box('headlamp', x, h.y, hz - 0.02, h.size, h.size, 0.03); continue; }
+        if (lod === 1) { // round lamps stay round (an 8-sided lens) so the face reads the same across the swap
+          if (h.kind === 'quadRound' || h.kind === 'dualRound') b.add('headlamp', new THREE.CylinderGeometry(h.size / 2, h.size / 2, 0.03, 8, 1, false).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, h.y, hz - 0.02));
+          else b.box('headlamp', x, h.y, hz - 0.02, h.size, h.size, 0.03);
+          continue;
+        }
         if (h.kind === 'quadRound' || h.kind === 'dualRound') {
           const r = h.size / 2, segs = lod === 0 ? 12 : 6;
           const rot = new THREE.Matrix4().makeRotationX(Math.PI / 2);
@@ -368,15 +378,18 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   }
 
   // ---------------------------------------------------------------- trim
-  if (lod === 0) {
-    const sideRun = (y: number, slot: Slot, prof: [number, number][]) => {
+  // LOD1 keeps the side moulding, rocker strip and wheel lips (coarse) so the car's lines don't
+  // vanish at the swap; door shut lines and handles are LOD0 only
+  {
+    const sideRun = (y: number, slot: Slot, prof0: [number, number][]) => {
+      const prof: [number, number][] = lod === 0 ? prof0 : [prof0[0], [prof0[1][0], 0], prof0[prof0.length - 1]];
       for (const sx of [1, -1]) {
         let run: V3[] = [];
         const flush = () => { if (run.length > 1) b.sweep(slot, sx > 0 ? run : run.slice().reverse(), prof); run = []; };
         let lastS = -9;
         for (const s of stations) {
           if (s < 0.12 || s > L - 0.12 || bottomY(s) > y - 0.03 || beltAt(s) < y + 0.02) { flush(); lastS = -9; continue; }
-          if (s - lastS < 0.4 && bottomY(s + 0.05) <= y - 0.03 && s < L - 0.5) continue;
+          if (s - lastS < (lod === 0 ? 0.4 : 0.9) && bottomY(s + 0.05) <= y - 0.03 && s < L - 0.5) continue;
           run.push([sx * (sideX(s, y) - 0.002), y, Z(s)]); lastS = s;
         }
         flush();
@@ -398,7 +411,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       if (pts.length > 2) b.tubePath('chrome', pts, 0.011, o.hero ? 8 : lod === 0 ? 5 : 3);
     }
     // door shut lines + handles: front edge at the A-pillar foot, a seam at the B-pillar, the rear edge ahead of the rear arch
-    if (m.trim.doors) {
+    if (m.trim.doors && lod === 0) {
       const seams = doorSeams.length ? doorSeams : [m.gh.sA0 + 0.03];
       for (const sx of [1, -1]) {
         for (const sSeam of seams) {
@@ -652,7 +665,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       const geo = split.parts[i];
       if (!geo.index || geo.index.count < 3) return;
       const hingeZ = Math.min(r.z0, r.z1); // the front seam (the car faces -z): doors open front-hinged
-      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), geo: withInnerSkin(geo, 'interior', truckCabDoors ? 0.02 : 0.045, [r.side, 0, 0], { skip: ['glass', 'glassF', 'glassB', 'glassL', 'glassR', 'chrome'], rim: 'paint' }), hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ] });
+      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), geo: withInnerSkin(geo, 'interior', truckCabDoors ? 0.02 : 0.045, [r.side, 0, 0], { skip: ['glass', 'glassF', 'glassB', 'glassL', 'glassR', 'chrome'], rim: 'rubber' }), hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ] });
     });
   }
   // ---------------------------------------------------------------- deck (trunk) lid: its own part on notchbacks
@@ -666,7 +679,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         const sC = cz - Z(0);
         return Math.abs(cx) < halfW(sC) * 0.9 && cy > topY(sC) - 0.06;
       }]);
-      if (tl.parts[0].index && tl.parts[0].index.count >= 3) { body = tl.rest; trunkLid = { geo: withInnerSkin(tl.parts[0], 'paint', 0.03, [0, 1, 0], { skip: ['chrome', 'taillamp', 'indicator', 'reverse'], rim: 'paint' }), hinge: [0, topY(deck0), zA], z1: zB }; }
+      if (tl.parts[0].index && tl.parts[0].index.count >= 3) { body = tl.rest; trunkLid = { geo: withInnerSkin(tl.parts[0], 'paint', 0.03, [0, 1, 0], { skip: ['chrome', 'taillamp', 'indicator', 'reverse'], rim: 'rubber' }), hinge: [0, topY(deck0), zA], z1: zB }; }
     }
   }
   // ---------------------------------------------------------------- steering wheel: its own part so it can turn
