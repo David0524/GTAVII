@@ -93,7 +93,7 @@ export class CinematicPlayer {
     }
     this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n), (m) => !!this.host.sideComplete?.(m), (sp, tx, em) => this.host.voiceDuration?.(sp, tx, em));
     this.tl = this.rebuild();
-    this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = ''; this.voiced = '';
+    this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = ''; this.voicedT = -1;
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
     this.host.freezePlayer?.(true);
     this.host.playerVisible?.(false);
@@ -166,7 +166,7 @@ export class CinematicPlayer {
   setPaused(p: boolean) { this.paused = p; this.fx.classList.toggle('paused', p); }
   seek(t: number) {
     if (!this.tl) return;
-    this.t = Math.max(0, Math.min(this.tl.duration, t)); this.lastLine = '\u0000'; this.voiced = this.tl.lineAt(this.t)?.ref ?? '';   /* not '' (the no-line key), or a seek onto silence keeps the old line */
+    this.t = Math.max(0, Math.min(this.tl.duration, t)); this.lastLine = '\u0000'; this.voicedT = this.t;   /* not '' (the no-line key), or a seek onto silence keeps the old line */
     // cards that should be on screen at t (they only start by crossing their time when playing)
     for (const c of this.cardEls) c.remove(); this.cardEls = [];
     for (const e of this.tl.events) if (e.kind === 'card' && e.t <= this.t && this.t < e.t + (e.seconds ?? 4)) this.card(e.cue, e.style ?? 'title', e.t + (e.seconds ?? 4) - this.t, e.data as CardExtra);
@@ -223,7 +223,7 @@ export class CinematicPlayer {
    * direction. Hits within 0.35 m of the subject are ignored (the look point may sit in a desk or a doorway).
    */
   private mono = false;
-  private voiced = '';
+  private voicedT = 0;
   private propShot = '';
   private projector: boolean | undefined;
   private house: boolean | undefined;
@@ -364,7 +364,9 @@ export class CinematicPlayer {
     const line0 = tl.lineAt(this.t), cur = tl.shots[tl.shotIndexAt(this.t)];
     const line = line0 && cur?.screen && line0.shot !== cur.id ? null : line0;
     // speak each line once as play crosses its start (a seek lands mid-line silently)
-    if (line0 && line0.ref !== this.voiced && !this.paused && dt > 0) { this.voiced = line0.ref; if (line0.speakerId) this.host.voiceLine?.(line0.speakerId, line0.text, line0.emotion); }
+    // speak every line whose start play crossed this frame (two can overlap: a whisper over the film); a seek speaks none
+    if (!this.paused && dt > 0) for (const l of tl.lines) if (l.t0 > this.voicedT && l.t0 <= this.t && l.speakerId) this.host.voiceLine?.(l.speakerId, l.text, l.emotion);
+    this.voicedT = this.t;
     // a line over 84 chars is pre-broken into two cards (narrative, 2026-12-02): lines 1-2 then 3-4, timed by character share
     const pre = line ? this.scene?.subtitles?.[line.ref] : undefined;
     const card = line && pre ? subtitleCard(pre, (this.t - line.t0) / Math.max(0.01, line.t1 - line.t0)) : null;

@@ -185,7 +185,8 @@ export class WeaponSelect extends Modal {
     const P = (r: number, a: number) => `${(R + Math.sin(a) * r).toFixed(1)} ${(R - Math.cos(a) * r).toFixed(1)}`;
     const seg = (i: number) => {
       const a0 = ((i - 0.5) / n) * Math.PI * 2 + gap, a1 = ((i + 0.5) / n) * Math.PI * 2 - gap, big = a1 - a0 > Math.PI ? 1 : 0;
-      return n === 1 ? `M ${P(R - 2, 0)} A ${R - 2} ${R - 2} 0 1 1 ${P(R - 2, -0.0001)} Z M ${P(r0, 0)} A ${r0} ${r0} 0 1 0 ${P(r0, -0.0001)} Z`
+      /* one slot (bare hands only): the whole ring, two half arcs a side so no arc degenerates */
+      return n === 1 ? `M ${P(R - 2, 0)} A ${R - 2} ${R - 2} 0 1 1 ${P(R - 2, Math.PI)} A ${R - 2} ${R - 2} 0 1 1 ${P(R - 2, 0)} Z M ${P(r0, 0)} A ${r0} ${r0} 0 1 0 ${P(r0, Math.PI)} A ${r0} ${r0} 0 1 0 ${P(r0, 0)} Z`
         : `M ${P(r0, a0)} L ${P(R - 2, a0)} A ${R - 2} ${R - 2} 0 ${big} 1 ${P(R - 2, a1)} L ${P(r0, a1)} A ${r0} ${r0} 0 ${big} 0 ${P(r0, a0)} Z`;
     };
     this.root.innerHTML = `<div class="ws-wheel" style="--R:${R}px;--r0:${r0}px">
@@ -203,7 +204,7 @@ export class WeaponSelect extends Modal {
       const b = document.createElement('button');
       b.className = `ws-slot${w && w.equipped || (!w && !weapons.some((x) => x.equipped)) ? ' eq' : ''}`;
       b.style.setProperty('--x', `${(Math.sin(a) * rm).toFixed(1)}px`); b.style.setProperty('--y', `${(-Math.cos(a) * rm).toFixed(1)}px`);
-      b.innerHTML = `<span class="art">${w ? icon('weapon', 64) : '<span class="hands">Hands</span>'}</span>${w?.ammo ? `<span class="n a-num">${w.ammo.loaded + w.ammo.spare}</span>` : ''}`;
+      b.innerHTML = `<span class="art">${w ? icon('weapon', 64) : `${icon('fist', 64)}<span class="hands">Hands</span>`}</span>${w?.ammo ? `<span class="n a-num">${w.ammo.loaded + w.ammo.spare}</span>` : ''}`;
       b.setAttribute('aria-label', w ? w.name : 'Bare hands');
       if (w) hydrateItemArt(this.host, b.querySelector<HTMLElement>('.art')!, w.id);
       wheel.appendChild(b);

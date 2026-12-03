@@ -100,7 +100,7 @@ export interface CarView {
 export interface StealthView { active: boolean; meter: number; state: 'calm' | 'curious' | 'searching' | 'spotted'; from: { id: string; x: number; z: number } | null }
 /** Clothing store (gameplay bc6518e clothingView etc.; the engine maps host.clothing onto gameplay). */
 export type ClothingSlot = 'full' | 'outer' | 'top' | 'bottom' | 'shoes' | 'hat' | 'hair' | 'eyes';
-export interface ClothingPiece { id: string; name: string; slot: ClothingSlot; tier: string; price: number; days: number; fits?: boolean; colours: { colour: string; owned: boolean }[] }
+export interface ClothingPiece { id: string; name: string; slot: ClothingSlot; tier: string; price: number; days: number; fits?: boolean; colours: { colour: string; owned: boolean; /** what the player reads (US spelling, e.g. "pinstripe gray"); colour is the id */ label?: string }[] }
 export interface ClothingView { id: string; name: string; keeper?: string; pieces: ClothingPiece[]; tailoring?: { name: string; ready: boolean; readyLabel: string }[] }
 export interface ClothingHost {
   view(shop: string): ClothingView;

@@ -10,6 +10,8 @@
  *    gameplay has a checkpoint), the precinct steps after `released`.
  * All money arrives in cents.
  */
+import { cardWords } from '../cardWords';
+import { gradeWorld } from '../worldGrade';
 import type { Input } from '../../input/Input';
 import type { UiHost, CustodyOption, CustodyRelease } from '../../shared/uiHost';
 import type { UiEvents } from '../../shared/uiEvents';
@@ -122,7 +124,8 @@ export class ReelCard extends Modal {
     const rows: [string, string][] = [['Bill', usd(e.bill)], ['Paid from your pockets', usd(e.paid)]];
     if (e.writtenOff > 0) rows.push(['Written off by the almoner', usd(e.writtenOff)]);
     if (e.debt > 0) rows.push(['Owed to the hospital', usd(e.debtTotal ?? e.debt)]);
-    this.card('hospital', e.hospital.name, later(e.hoursLost, this.host.clock().minutes), 'Discharged.', rows,
+    const w = cardWords('hospital', { hospital: e.hospital.name, bill: e.paid ? usd(e.paid) : 0, debt: e.debt ? usd(e.debtTotal ?? e.debt) : 0, lost: (e as { lostCash?: number }).lostCash ? usd((e as { lostCash?: number }).lostCash!) : 0, hours: e.hoursLost });
+    this.card('hospital', later(e.hoursLost, this.host.clock().minutes), w.head, w.sub ?? e.hospital.name, rows,
       e.checkpoint && this.host.retryCheckpoint ? () => this.host.retryCheckpoint!() : null);
   }
   private released(e: UiEvents['released']) {
@@ -130,7 +133,8 @@ export class ReelCard extends Modal {
     const rows: [string, string][] = [];
     if (e.cents) rows.push([e.how === 'desk' ? 'The envelope' : e.how === 'lawyer' ? 'Lawyer and fine' : e.how === 'bail' ? 'Bail' : 'Fine', usd(e.cents)]);
     rows.push(['Your things', e.propertyBack ? 'Returned' : 'Kept by the property clerk']);
-    this.card('released', e.at.name, later(e.hoursLost, this.host.clock().minutes), how, rows, null);
+    const w = cardWords('released', { precinct: e.at.name, fine: e.cents ? usd(e.cents) : 0 });
+    this.card('released', later(e.hoursLost, this.host.clock().minutes), w.head, w.sub ? `${w.sub}. ${how}` : how, rows, null);
   }
 
   private card(kind: string, place: string, when: string, line: string, rows: [string, string][], retry: (() => void) | null) {
@@ -140,7 +144,7 @@ export class ReelCard extends Modal {
       <span class="a-label">${esc(place)}</span><h2 class="a-voice">${esc(when)}</h2><p class="rl-line">${esc(line)}</p>
       <dl class="rl-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="a-num">${esc(v)}</dd></div>`).join('')}</dl>
       <div class="rl-btns">${retry ? '<button class="u-btn primary rl-retry">Retry from the checkpoint</button>' : ''}<button class="u-btn rl-go">${retry ? 'Carry on from here' : 'Carry on'}</button></div></div>`;
-    this.show();
+    this.show(); gradeWorld('reel');
     const items: NavItem[] = [];
     const r = this.root.querySelector('.rl-retry') as HTMLElement | null;
     if (r && retry) items.push({ el: r, activate: () => { this.hide(); retry(); } });
@@ -155,6 +159,7 @@ export class ReelCard extends Modal {
     if (this.auto && this.t > this.auto) { this.hide(); return; }
     super.update(dt);
   }
+  hide(replaced?: boolean) { gradeWorld(null); super.hide(replaced); }
   // pause and back carry on (never retry by accident)
   protected back() { this.hide(); }
 }

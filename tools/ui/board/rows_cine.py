@@ -92,7 +92,7 @@ ROWS = [
   ('cine/side_screening/07_s7', 'Side · The Screening', 'Mrs. Cho mouths his line',
    '85 mm in the screen\'s flicker. Still wrong: the eyes render white on this cast build (characters).', ''),
   ('cine/side_screening/09_s9', 'Side · The Screening', 'House lights up',
-   'The two of them and the empty seat, from the row in front.', ''),
+   'A medium two-shot over the seat backs with the house lights up (interiors 821f385d): Mrs. Cho and the lead seated in the velvet rows (characters\' seated fix 335e4712: the hips over the seat, no more busts), the aisle seat beside her empty. Still wrong for characters: a shard at her neckline, the eyes as dark sockets in the 85 mm close.', ''),
   ('cine/side_screening/10_s10', 'Side · The Screening', 'The beam off',
    'The empty house from upstage with the projector off (projector: false, through the engine\'s host.interiorScreen), lit only by a ghost light: a bare bulb on a stand, as theatres leave one burning overnight. It\'s set dressing that belongs to this shot alone (CutsceneProp.shots).', ''),
   # ---------------------------------------------------------------- title, loading

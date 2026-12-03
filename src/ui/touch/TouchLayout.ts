@@ -28,6 +28,9 @@ export const SLOTS: Record<Slot, { x: number; y: number }> = {
 interface Def {
   id: string; slot: Slot; kind: 'round' | 'pedal' | 'small';
   w: number; h?: number; label: string;
+  /** A drawn glyph (24-unit stroke paths) shown instead of the word; the word stays for screen readers and for a
+   *  contextual change (a climb, a jam, Stand). */
+  glyph?: string;
   /** Which states show it (and any extra condition). */
   in: TouchMode[]; when?: () => boolean;
 }
@@ -62,21 +65,21 @@ export class TouchLayout {
     const armed = () => !!this.host.touch?.armed();
     const hasCtx = () => !!this.host.touch?.context();
     this.defs = [
-      { id: 'jump', slot: 'primary', kind: 'round', w: 80, label: 'Jump', in: ['foot'] },
-      { id: 'fire', slot: 'primary', kind: 'round', w: 96, label: 'Fire', in: ['combat'] },
-      { id: 'gas', slot: 'primary', kind: 'pedal', w: 82, h: 140, label: 'Gas', in: ['drive'] },
-      { id: 'ctx', slot: 'ctx', kind: 'round', w: 76, label: '', in: ['foot', 'combat', 'drive'], when: () => this.mode === 'drive' || hasCtx() },
-      { id: 'weapon', slot: 'a', kind: 'round', w: 62, label: 'Weapon', in: ['foot'], when: armed },
-      { id: 'photo', slot: 'd', kind: 'round', w: 62, label: 'Photo', in: ['foot'], when: () => !!this.host.touch?.photoReady?.() },
-      { id: 'crouch', slot: 'b', kind: 'round', w: 58, label: 'Crouch', in: ['foot'], when: () => !!this.host.touch?.stealthy?.() },
-      { id: 'cover', slot: 'a', kind: 'round', w: 66, label: 'Cover', in: ['combat'] },
-      { id: 'brake', slot: 'a', kind: 'pedal', w: 74, h: 104, label: 'Brake', in: ['drive'] },
-      { id: 'reload', slot: 'b', kind: 'round', w: 58, label: 'Reload', in: ['combat'] },
-      { id: 'handbrake', slot: 'b', kind: 'round', w: 58, label: 'Hand brake', in: ['drive'] },
-      { id: 'driveby', slot: 'c', kind: 'round', w: 56, label: 'Shoot', in: ['drive'], when: armed },
+      { id: 'jump', slot: 'primary', kind: 'round', w: 70, label: 'Jump', glyph: 'M12 18.5V6.5M7 11.5l5-5 5 5M7.5 20.5h9', in: ['foot'] },
+      { id: 'fire', slot: 'primary', kind: 'round', w: 96, label: 'Fire', glyph: 'M12 3.5v4.5M12 16v4.5M3.5 12H8M16 12h4.5M12 9.75a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5z', in: ['combat'] },
+      { id: 'gas', slot: 'primary', kind: 'pedal', w: 82, h: 140, label: 'Gas', glyph: 'M7 12.5l5-5 5 5M7 18l5-5 5 5', in: ['drive'] },
+      { id: 'ctx', slot: 'ctx', kind: 'round', w: 94, label: '', in: ['foot', 'combat', 'drive'], when: () => this.mode === 'drive' || hasCtx() },
+      { id: 'weapon', slot: 'a', kind: 'round', w: 62, label: 'Weapon', glyph: 'M2.75 8.5h13.5l1-2H20v4.5h-3l-1.25 2.25h-3l-1 3.75c-.25.9-1 1.5-2 1.5H6.25l1-5.25H2.75zM9 12.75h2.25', in: ['foot'], when: armed },
+      { id: 'photo', slot: 'd', kind: 'round', w: 62, label: 'Photo', glyph: 'M4 8.5h3.5L9 6.5h6l1.5 2H20v10H4zM12 10.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z', in: ['foot'], when: () => !!this.host.touch?.photoReady?.() },
+      { id: 'crouch', slot: 'b', kind: 'round', w: 58, label: 'Crouch', glyph: 'M12 4.5v9M7.5 9.5 12 14l4.5-4.5M6 19.5h12', in: ['foot'], when: () => !!this.host.touch?.stealthy?.() },
+      { id: 'cover', slot: 'a', kind: 'round', w: 66, label: 'Cover', glyph: 'M4.5 20V8.5h15V20M4.5 12.25h15M4.5 16h15M9.5 8.5v3.75M14.5 12.25V16M9.5 16v4', in: ['combat'] },
+      { id: 'brake', slot: 'a', kind: 'pedal', w: 74, h: 104, label: 'Brake', glyph: 'M7 6.5l5 5 5-5M7 12l5 5 5-5', in: ['drive'] },
+      { id: 'reload', slot: 'b', kind: 'round', w: 58, label: 'Reload', glyph: 'M18.5 12a6.5 6.5 0 1 1-1.9-4.6M17 3.75v3.9h-3.9', in: ['combat'] },
+      { id: 'handbrake', slot: 'b', kind: 'round', w: 58, label: 'Hand brake', glyph: 'M9.5 19V5h4a3.75 3.75 0 0 1 0 7.5h-4', in: ['drive'] },
+      { id: 'driveby', slot: 'c', kind: 'round', w: 56, label: 'Shoot', glyph: 'M2.75 8.5h13.5l1-2H20v4.5h-3l-1.25 2.25h-3l-1 3.75c-.25.9-1 1.5-2 1.5H6.25l1-5.25H2.75zM9 12.75h2.25', in: ['drive'], when: armed },
       { id: 'steerL', slot: 'arrowR', kind: 'round', w: 74, label: '◀', in: ['drive'], when: () => settings.get('steerMode') === 'arrows' },
       { id: 'steerR', slot: 'arrowL', kind: 'round', w: 74, label: '▶', in: ['drive'], when: () => settings.get('steerMode') === 'arrows' },
-      { id: 'menu', slot: 'menu', kind: 'small', w: 48, label: 'Menu', in: ['foot', 'combat', 'drive'] },
+      { id: 'menu', slot: 'menu', kind: 'small', w: 48, label: 'Menu', glyph: 'M5 7h14M5 12h14M5 17h14', in: ['foot', 'combat', 'drive'] },
     ];
     this.root.className = 'tc';
     const left = document.createElement('div'); left.className = 'tc-zone tc-left';
@@ -93,6 +96,7 @@ export class TouchLayout {
     document.body.append(this.fs, rot);
     for (let i = 0; i < 10; i++) { const m = document.createElement('div'); m.className = 'tc-mark'; this.root.appendChild(m); this.marks.push(m); }
     this.bindStick(left); this.bindLook(right);
+    this.root.addEventListener('pointerdown', () => { this.touchT = performance.now(); }, true);
     document.body.appendChild(this.root);
     this.applySettings();
     settings.subscribe((_s, k) => { if (/^touch|^steer|^fireMode|^aimAssist|^gyroAim|^autoAccelerate/.test(k)) this.applySettings(); });
@@ -104,13 +108,16 @@ export class TouchLayout {
     this.clearJam = () => jam(false);
   }
   private clearJam: () => void = () => {};
+  private touchT = performance.now();
 
   // ------------------------------------------------------------------ elements
   private build(d: Def) {
     const el = document.createElement('div');
     el.className = `tc-btn tc-${d.kind} tc-id-${d.id}`; el.dataset.id = d.id;
     el.style.width = `${d.w}px`; el.style.height = `${d.h ?? d.w}px`;
-    el.innerHTML = d.kind === 'pedal' ? `<i class="tc-fill"></i><b>${d.label}</b>` : `<b>${d.label}</b>`;
+    const g = d.glyph ? `<svg class="tc-g" viewBox="0 0 24 24" aria-hidden="true"><path d="${d.glyph}"/></svg>` : '';
+    if (d.glyph) { el.classList.add('g'); el.setAttribute('aria-label', d.label); }
+    el.innerHTML = d.kind === 'pedal' ? `<i class="tc-fill"></i><b>${d.label}</b>${g}` : `<b>${d.label}</b>${g}`;
     this.els.set(d.id, el);
     const inp = this.input;
     let fastExit = false; // this press began at speed: tap honks, hold bails out
@@ -298,6 +305,9 @@ export class TouchLayout {
   }
 
   update(dt: number) {
+    // idle: after a few seconds without a thumb on the glass the buttons drop back so the street shows (any touch lifts them)
+    const idle = this.stick.id < 0 && this.look.id < 0 && performance.now() - this.touchT > 3500;
+    if (this.root.classList.contains('idle') !== idle) this.root.classList.toggle('idle', idle);
     if (!this.visible || this.editing) return;
     const t0 = performance.now(), t = this.host.touch;
     if (t) this.setMode(t.mode());
@@ -361,7 +371,7 @@ export class TouchLayout {
     this.root.classList.toggle('lefty', s.touchLeftHanded); document.body.classList.toggle('touch-lefty', s.touchLeftHanded);
     this.place();
     this.host.touch?.configure?.({ fireMode: s.fireMode, aimAssist: s.aimAssist, gyro: s.gyroAim, steerAssist: s.steerAssist, steerAssistStrength: s.steerAssistStrength, autoAccelerate: s.autoAccelerate });
-    (this.els.get('gas')!.lastElementChild as HTMLElement).textContent = s.autoAccelerate ? 'Auto' : 'Gas';
+    { const gas = this.els.get('gas')!; gas.querySelector('b')!.textContent = s.autoAccelerate ? 'Auto' : 'Gas'; gas.classList.toggle('trav', !!s.autoAccelerate); }   /* the word, not the glyph (it shows under it on Auto) */
     this.refresh();
   }
 

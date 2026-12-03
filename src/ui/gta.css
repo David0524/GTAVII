@@ -195,7 +195,7 @@ body.touch .u-hud .u-radio { top: calc(12px + var(--safe-t)) !important; left: c
 .u-hud .u-radio > div { min-width: 0; max-width: 100%; overflow: hidden; }
 .u-hud .u-radio .line { display: block; }
 /* the radar at GTA scale: about a quarter of the screen's height */
-body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 25vh) !important; }
+body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(220px, 28vh) !important; }   /* HUD pass 2: GTA VI's scale at 1080p */
 
 /* ============================================================ menus (pause hub, map, pockets, settings, shops, car lot,
  * wait, saves): the same restraint. Sentence case, no tracking, no amber; white is the accent, as in GTA's menus; the
@@ -258,7 +258,7 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 2
 .u-weapons { background: radial-gradient(circle at 50% 50%, rgba(0,0,0,.28), rgba(0,0,0,.62) 70%) !important; }
 .u-weapons .ws-wheel { position: absolute; left: 50%; top: 50%; width: calc(var(--R) * 2); height: calc(var(--R) * 2); transform: translate(-50%, -50%); }
 .u-weapons .ws-svg { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 14px 28px rgba(0,0,0,.6)); }
-.u-weapons .ws-seg { fill: rgba(22,18,16,.88); stroke: rgba(210,206,198,.55); stroke-width: 1.2; transition: fill .12s; }
+.u-weapons .ws-seg { fill-rule: evenodd; fill: rgba(22,18,16,.88); stroke: rgba(210,206,198,.55); stroke-width: 1.2; transition: fill .12s; }
 .u-weapons .ws-seg.on { fill: #efe6d2; stroke: #fff; }
 .u-weapons .ws-disc { fill: url(#wsEnamel); stroke: url(#wsChrome); stroke-width: 2; }
 .u-weapons .ws-slot { position: absolute; left: 50%; top: 50%; width: calc((var(--R) - var(--r0)) * 1.05); height: calc((var(--R) - var(--r0)) * .9);
@@ -286,3 +286,70 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 2
 .u-hud .u-weapon .info { display: grid; justify-items: end; gap: 1px; }
 .u-hud .u-weapon .ct { font: 600 max(20px, 2.6vh) var(--f-ui); color: #fff; text-shadow: var(--gta-outline); }
 .u-hud .u-weapon .ct .sp { font-size: .62em; color: rgba(255,255,255,.8); margin-left: 4px; }
+
+/* ---------------------------------------------------------------- big-moment cards (HUD pass 2): large white type over the
+   street, graded down (worldGrade.ts), a scrim for legibility; no amber band, no panel, no tracked caps. Our words. */
+.u-mcard { align-items: end !important; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,.25) 45%, transparent 70%); opacity: 0; transition: opacity .4s; }
+.u-mcard.on { opacity: 1; } .u-mcard.off { opacity: 0; transition-duration: .35s; }
+.u-mcard .band { background: none !important; clip-path: none !important; padding: 0 0 max(64px, 11vh) !important; }
+.u-mcard .band::before { display: none !important; }
+.u-mcard .in { margin-left: calc(max(28px, 7vw) + var(--safe-l)) !important; gap: 2px !important; }
+.u-mcard .lbl { font: 600 max(18px, 2.6vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; }
+.u-mcard.fail .lbl { color: #ef6b5b !important; }
+.u-mcard h2 { font: 900 max(44px, 9vh)/.95 var(--f-voice) !important; letter-spacing: -.02em !important; color: #fff !important; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.u-mcard .why { font: 400 max(15px, 2.1vh) var(--f-ui) !important; color: rgba(255,255,255,.85) !important; }
+.u-mcard .rows { gap: max(28px, 4vw) !important; margin-top: max(12px, 1.8vh) !important; }
+.u-mcard .row span { font: 400 max(13px, 1.7vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.75) !important; }
+.u-mcard .row b { font: 700 max(24px, 3.6vh) var(--f-ui) !important; color: #fff !important; } .u-mcard .row.money b { color: #9fdcae !important; }
+
+.u-reel { background: linear-gradient(to right, rgba(0,0,0,.7), rgba(0,0,0,.35) 55%, rgba(0,0,0,.15)) !important; align-items: end !important; }
+.u-reel .rl-in { margin: 0 0 max(56px, 10vh) calc(max(28px, 7vw) + var(--safe-l)) !important; }
+.u-reel .a-label { font: 600 max(16px, 2.3vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; }
+.u-reel h2 { font: 900 max(44px, 9vh)/.95 var(--f-voice) !important; letter-spacing: -.02em !important; color: #fff !important; }
+.u-reel .rl-line { color: rgba(255,255,255,.85) !important; font-size: max(15px, 2.1vh) !important; }
+.u-reel .rl-rows div { border-top-color: rgba(255,255,255,.16) !important; }
+.u-reel .rl-rows dt { font: 400 max(13px, 1.7vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.75) !important; }
+.u-reel .rl-rows dd { font: 700 max(17px, 2.4vh) var(--f-ui) !important; color: #fff !important; }
+/* phone: the buttons are thumb targets at the bottom */
+@media (max-height: 480px) { .u-reel .rl-in { margin-bottom: 18px !important; } .u-reel .rl-btns .u-btn { min-height: 48px; padding: 0 20px; } .u-mcard .band { padding-bottom: 28px !important; } }
+.u-weapons .ws-slot .art:has(.hands) { grid-template-rows: auto auto; gap: 2px; align-content: center; } .u-weapons .ws-slot .art:has(.hands) svg { width: 34%; }
+.u-weapons .ws-slot .hands { font-size: max(11px, calc(var(--R) * .06)) !important; }
+body.u-outcome .u-hud, body.u-outcome .tc { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s; }
+.u-reel .rl-btns .primary { background: #f2f2f2 !important; color: #111 !important; box-shadow: none !important; }
+/* north: a letter on a small dark tab riding the rim, not loose type */
+.u-hud .t74-mm-n { font: 700 max(10px, 1.25vh) var(--f-ui) !important; color: #fff !important; background: rgba(0,0,0,.7); border-radius: 3px; padding: 1px 4px; text-shadow: none !important; letter-spacing: 0 !important; }
+/* HUD pass 2: dispatch reads as a caption on the air, not a log line: the whole line, outlined white type just above the
+   subtitle slot, the speaker in the radio's blue, for as long as it's spoken (GameHud.radio). No box, no cut-off. */
+.u-hud .u-radio { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; top: auto !important; bottom: calc(7% + var(--safe-b) + max(58px, 7vh)) !important;
+  max-width: min(62vw, 1040px) !important; background: none !important; padding: 0 !important; text-align: center; text-shadow: var(--gta-outline); }
+.u-hud .u-radio .line { font: 400 max(15px, 2.1vh)/1.3 var(--f-ui) !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+.u-hud .u-radio .line .who { color: #9fb4c8; font-weight: 600; }
+body.touch .u-hud .u-radio { bottom: auto !important; top: 30% !important; max-width: 60vw !important; }
+/* the reel card's buttons scale with the card (oversight: tiny at 1080p) */
+.u-reel .rl-btns { gap: max(10px, 1.2vh) !important; margin-top: max(6px, 1vh); }
+.u-reel .rl-btns .u-btn { font: 600 max(15px, 2vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; min-height: max(44px, 5.4vh) !important; padding: 0 max(18px, 2.2vh) !important; }
+
+/* ---------------------------------------------------------------- touch controls (HUD pass 2, after GTA's and RDR2's mobile
+   layouts): glyphs, not words; the context verb is the big button and the only one that speaks; inactive buttons are gone,
+   not ghosted; white is the only accent; the buttons drop back when idle. */
+body.u-modal .tc .tc-btn.off { opacity: 0 !important; }   /* a.css ghosted every button under a modal, hidden ones too */
+.tc .tc-btn { color: #fff; }
+.tc .tc-round, .tc .tc-small { background: rgba(10,10,10,.42); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.62); }
+.tc .tc-btn.g b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tc .tc-btn .tc-g { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tc .tc-small .tc-g { width: 56%; height: 56%; }
+.tc .tc-pedal .tc-g { position: relative; width: 52%; height: auto; margin-top: 18%; }
+/* a contextual word comes back small under the glyph: a climb or vault on Jump, a jam on Reload, Stand, Leave / Roll */
+.tc .tc-btn.g:is(.trav, .jam, .lit, .tc-id-cover) { grid-template-rows: auto auto; align-content: center; gap: 1px; }
+.tc .tc-btn.g:is(.trav, .jam, .lit, .tc-id-cover) b { position: static; width: auto; height: auto; clip: auto; font: 600 10px var(--f-ui); order: 2; }
+.tc .tc-btn.g:is(.trav, .jam, .lit, .tc-id-cover) .tc-g { width: 38%; height: 38%; }
+/* the context verb: the big one, white, its word in type a thumb can read */
+.tc .tc-id-ctx { background: rgba(10,10,10,.5); box-shadow: inset 0 0 0 2px #fff; font: 700 13px/1.1 var(--f-ui); }
+/* pressed: white with a dark glyph (the old amber goes) */
+.tc .tc-btn.on { background: #fff !important; color: #111 !important; box-shadow: none !important; }
+.tc .tc-pedal .tc-fill { background: #fff; opacity: .35; }
+.tc .tc-pedal.on { box-shadow: inset 0 0 0 2px #fff !important; color: #fff !important; }
+.tc-mark.locked { filter: grayscale(1) brightness(2); }
+/* idle: back off to a whisper; any touch brings them back at once */
+.tc.idle .tc-btn:not(.off):not(.on) { opacity: .32 !important; transition: opacity .6s ease-out; }
+.tc.idle .tc-btn.tc-id-ctx:not(.off) { opacity: .7 !important; }

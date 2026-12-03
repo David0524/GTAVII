@@ -47,7 +47,8 @@ export interface Shot {
   camera?: { keys: CamKey[]; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean };
   /** Root keys, or a performance track (docs/CUTSCENE_PERFORMANCE.md). */
   actors?: Record<string, ActorValue>;
-  dialogue?: (string | { ref: string; t?: number; seconds?: number })[];
+  dialogue?: (string | { ref: string; t?: number; seconds?: number; /** start this many seconds after the previous line STARTS, over it
+    (a whisper a beat behind); as a shot's first line, the cut moves to land on it */ overlap?: number })[];
   audio?: (string | { t: number; cue: string })[];
   cues?: { t: number; cue: string; data?: unknown }[];
   /** title: the game's wordmark (text "Tenderloin '74") or a big title; mission: label + title + sub (DESIGN_A); lower: a place/time stamp; chapter: centred. */
@@ -190,7 +191,7 @@ export interface ShotLayout {
   camera?: Shot['camera']; actors?: Shot['actors']; cards?: Shot['cards']; cues?: Shot['cues'];
   audio?: { t: number; cue: string }[]; film?: ShotFilm; transition?: Shot['transition'];
   waitFor?: Shot['waitFor']; choices?: string;
-  dialogueTiming?: Record<string, { t?: number; seconds?: number }>;
+  dialogueTiming?: Record<string, { t?: number; seconds?: number; overlap?: number }>;
   notes?: string;
 }
 export interface CutsceneLayout {

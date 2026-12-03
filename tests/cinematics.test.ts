@@ -154,3 +154,17 @@ test('an actor placed with one key holds that mark to the cut instead of sliding
   assert.ok(Math.abs(tl.actor('a', 3.5)!.x) < 1e-6, 'still on the s1 mark late in s1');
   assert.ok(Math.abs(tl.actor('a', 4.2)!.x - 10) < 1e-6, 'on the s2 mark after the cut');
 });
+
+test('a whisper overlaps the line before it, a beat behind, and the cut lands on it', () => {
+  const scene = { id: 'cut.w', shots: [
+    { id: 'film', type: 'medium', durationSec: 9, dialogue: ['d#a', 'd#b'] },
+    { id: 'face', type: 'close', durationSec: 3, dialogue: [{ ref: 'd#c', overlap: 0.4 }] },
+  ] } as unknown as Cutscene;
+  const L: Record<string, DialogueLine> = { 'd#a': { id: 'a', speaker: 'x', text: 'Seen this man?' }, 'd#b': { id: 'b', speaker: 'h', text: 'That I can do.' }, 'd#c': { id: 'c', speaker: 'c', text: 'That I can do.', emotion: 'whisper' } };
+  const tl = new Timeline(scene, (r) => L[r] ?? null);
+  const b = tl.lines.find((l) => l.ref === 'd#b')!, c = tl.lines.find((l) => l.ref === 'd#c')!;
+  assert.ok(Math.abs(c.t0 - (b.t0 + 0.4)) < 1e-6, 'a beat behind him');
+  assert.ok(c.t0 < b.t1, 'over his line, not after it');
+  assert.ok(Math.abs(tl.shotStart[1] - (c.t0 - 0.15)) < 1e-6, 'the cut to her face lands on the whisper');
+  assert.equal(tl.lineAt(c.t0 + 0.05)!.ref, 'd#c', 'the subtitle shows the line being said now');
+});
