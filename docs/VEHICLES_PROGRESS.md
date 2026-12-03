@@ -1458,3 +1458,8 @@ smoking and then burning.
 - **Body:** the belly line is higher and the barrel a little shorter, so the legs no longer look short.
 - **Shots:** `horse_vs_rdr2.jpg` adds two side views at about 4 m on the same camera, Duchess and a full-maned working horse. It's the side-view check against a Standardbred photo; the photo isn't ours to include. All horse boards are refreshed.
 - **Left for polish:** fur shells, whiskers, muzzle skin detail, and mane and tail springs.
+
+### Mounted officer: the real Horse with characters' rider
+- Characters' `rider.setRide(() => horse.anchors())`, with `horse.reinsTo = rider.riderHands()` each frame. It was tested on our Horse with police tack, in a throwaway local merge with claude/characters-74 (d5237f4b) that wasn't pushed. Board: `shots/vehicles/mounted_officer.jpg` (walk 1.5 m/s and trot 3.3 m/s, near side and front three-quarter).
+- No change was needed on our side. `anchors()` already gives the saddle seat as a Matrix4 (it rides with the spine), `stirrupL/R`, and `bitL/R`. Stirrups are in the horse's own handedness: near (left) = -x local, as the horse faces -z. Their rider takes forward from the seat toward the bit rings, so our -z facing is fine.
+- Found on the characters side: the hand targets use `right = (fwd.z, 0, -fwd.x)`, which is the rider's left, so the forearms cross and each hand holds the other rein. The reins then run short and are hard to see. Characters has been told.
