@@ -204,6 +204,8 @@ export class Atmosphere {
   /** Strength of sky IBL (diffuse + specular) relative to the hemisphere fill it partly replaces. */
   envIntensity = 0.55;
   envEnabled = true;
+  /** re-capture the sky probe when the sun has moved this far (auto-quality's cadence step raises it) */
+  envStepDeg = 2;
   /** how far the haze colour follows the photographed horizon (0..1) */
   fogFromSky = 0.5;
   private envAmount = -1;
@@ -216,7 +218,7 @@ export class Atmosphere {
     if (!this.envEnabled) return;
     const h = this.hdri, ha = h?.mesh.visible ? (h.amount.value as number) : 0;
     const skyChanged = !!h && (h.dirty || Math.abs(ha - this.envAmount) > 0.2 || (ha === 1 && this.envAmount !== 1));
-    if (!force && !skyChanged && this.envRT && this.sunDir.angleTo(this.envSun) < THREE.MathUtils.degToRad(2)) return;
+    if (!force && !skyChanged && this.envRT && this.sunDir.angleTo(this.envSun) < THREE.MathUtils.degToRad(this.envStepDeg)) return;
     if (h) h.dirty = false;
     this.envAmount = ha;
     this.envSun.copy(this.sunDir);

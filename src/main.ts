@@ -38,6 +38,8 @@ import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime } from './mission/MissionRuntime';
 import { Bench } from './engine/debug/Bench';
+import { FrameProfile } from './engine/debug/FrameProfile';
+import { AutoQuality } from './engine/AutoQuality';
 import { buildReport, mountReportButton, perfSamples } from './engine/debug/PerfReport';
 import { Physics } from './physics/Physics';
 import RAPIER from './shared/rapier';
@@ -79,6 +81,7 @@ async function main() {
   const quality = qualityFromUrl();
   const app = document.getElementById('app')!;
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio);
+  const prof = new FrameProfile();
   const vbGuard = new URLSearchParams(location.search).get('vbguard') === '0' ? { packed: -1, max: 8 } : installVertexBufferGuard(renderer); // WebGPU: meshes over 8 vertex buffers are interleaved (the 'floating heads' bug)
   loadReport.mark('renderer');
   const expMul = Number(params.get('exp') ?? 1) || 1; // ?exp=: exposure multiplier for look A/B
@@ -571,12 +574,26 @@ async function main() {
   if (params.has('lit')) facadeUniforms.litScale.value = Number(params.get('lit'));
   // Film-look post stack (bloom, halation, tonemap, 1974 grade, grain); ?post=0 renders raw.
   const postfx = params.get('post') === '0' ? null : new PostFX(renderer, scene, camera, quality);
+  // ordered auto-quality (engine/AutoQuality.ts): cadence -> shadow distance -> bloom -> resolution (desktop), remembered
+  const csmBaseFar = atmosphere.csm?.maxFar ?? 0;
+  let crowdShadows = true, crowdShadowsApplied: boolean | null = null;
+  const autoqParam = params.get('autoq');
+  const autoq = autoqParam === '0' ? null : new AutoQuality({
+    cadence: (slow) => { if (atmosphere.csm) atmosphere.csm.maxAgeFrames = slow ? 90 : 30; atmosphere.envStepDeg = slow ? 6 : 2; },
+    shadowDistance: (f, crowdSh) => {
+      const c = atmosphere.csm as unknown as { maxFar: number; camera: unknown; updateFrustums(): void } | null;
+      if (c && csmBaseFar) { c.maxFar = csmBaseFar * f; if (c.camera) c.updateFrustums(); }
+      crowdShadows = crowdSh;
+    },
+    glow: (on) => postfx?.setGlow(on),
+    resolution: (scale) => { if (!input.isTouch && !adaptive) { renderer.setPixelRatio(basePr * scale); onResize(true); } },
+  }, { touch: matchMedia('(pointer: coarse)').matches, key: `${quality.name}|${backend}|${screen.width}x${screen.height}`, pinned: autoqParam && autoqParam !== '1' ? Number(autoqParam) : null });
   const frames = new FrameStats();
   const clock = new THREE.Timer();
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, atmosphere, vbGuard, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -586,7 +603,7 @@ async function main() {
   const report = mountReportButton(() => buildReport({
     renderer, backend, quality: quality.name, frames, world, device: input.activeDevice,
     view: `${camera.position.x.toFixed(0)},${camera.position.y.toFixed(0)},${camera.position.z.toFixed(0)} ${mode}`,
-    extra: [adaptive ? adaptive.describe() : 'adaptive dpr off', ...(bench ? [bench.text()] : []), `props radius ${quality.propsRadius} m · lod0 ${quality.lod0Radius} m · lod1 ${quality.lod1Radius} m`],
+    extra: [prof.text(), autoq ? autoq.describe() : 'auto-quality off', adaptive ? adaptive.describe() : 'adaptive dpr off', ...(bench ? [bench.text()] : []), `props radius ${quality.propsRadius} m · lod0 ${quality.lod0Radius} m · lod1 ${quality.lod1Radius} m`],
   }));
   report.show(hud.visible);
   document.getElementById('loading')?.remove();
@@ -848,10 +865,12 @@ async function main() {
 
   // ---------------------------------------------------------------- loop
   renderer.setAnimationLoop((t) => {
-    const cpu0 = performance.now();
+    const cpu0 = performance.now(); prof.begin();
     clock.update(t);
     const rawDt = clock.getDelta(); loadReport.frame(rawDt * 1000); if (frameCount > 0) perfSamples.interval.push(rawDt * 1000);
     if (adaptive && !(bench && !bench.done) && frameCount > 0 && (ui.state === 'play' || titleReady) && world.idle) adaptive.update(rawDt * 1000, rawDt);
+    if (autoq && !(bench && !bench.done) && frameCount > 0 && ui.state === 'play' && !ui.paused && !ui.hub.open && world.idle) autoq.update(rawDt * 1000, rawDt);
+    if (crowd && crowdShadows !== crowdShadowsApplied) { crowdShadowsApplied = crowdShadows; crowd.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = crowdShadows; }); }
     const dt = Math.min(rawDt, 0.1);
     frames.push(dt * 1000);
     facadeUniforms.time.value += dt;
@@ -873,6 +892,7 @@ async function main() {
       if (near.ready === near.total && shadersReady && frameCount > 3 && !titleReady) { titleReady = true; loadReport.mark('title-ready'); releaseAfterTitle(); console.info('[T74 load]\n' + loadReport.text()); void saves.latest().then((l) => ui.titleReady(l ? l.label : null)); }
     }
     ui.update(dt);
+    prof.mark('input+ui');
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); cineActors?.update(dt); }
     const playing = ui.state === 'play' && !ui.paused;
     // no data credit during play (user request): it lives on the title footer, the map screen and Credits › Data sources
@@ -893,6 +913,7 @@ async function main() {
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
     postfx?.setTimeOfDay(light.night, light.blueHour);
+    prof.mark('atmosphere+env');
 
     // physics colliders stream around the player; the player waits until the ground under it exists
     if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize); syncT = 0.2; }
@@ -973,9 +994,11 @@ async function main() {
       body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading + faceOffset();
     }
     input.endFrame();
+    prof.mark('player+physics+gameplay');
     director.update(dt);
     // a cutscene streams the world around its camera (the scene may be away from where the player stands)
     world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position);
+    prof.mark('world streaming');
     if (sim && simReady && !simPaused && (playing || ui.state === 'title')) {
       const f = mode === 'onfoot' ? body.object.position : camera.position;
       sim.setClock(worldClock.minutes); sim.setWeather(worldClock.weather);
@@ -985,11 +1008,14 @@ async function main() {
       sim.setExternalActors(carActor ? [carActor] : mode === 'onfoot' ? simActors : []);
       sim.update(dt, f);
     }
+    prof.mark('sim');
     if (traffic && sim && simReady) {
       setGroundLightLevel(light.lightsOn);
       if (carLights) updateCarLights(carLights, driving?.cars.map((c) => c.v) ?? [], camera.position, traffic.lightCandidates(sim.vehicles, camera.position));
+      prof.mark('traffic: car lights');
       traffic.setInstances(sim.vehicles, camera.position, carLights ?? undefined);
     }
+    prof.mark('traffic');
     if (interiors && (playing || ui.state === 'title' || ui.state === 'cutscene')) {
       // a cutscene builds the interiors around its camera (a scene inside the Corwin plays wherever the player stands)
       // only for a scene that names its interior (the layout's `interior`): outdoors that would build interiors in view
@@ -1003,6 +1029,7 @@ async function main() {
         if (key !== insideKey) { insideKey = key; insideKind = k; audioGlue?.interior(k, ins?.roomVolume, ins?.interiorId); } // audio 18: id per hero
       }
     }
+    prof.mark('interiors');
     if (missions && playing && !frozen) missions.update(dt);
     for (const c of companions) {
       // keep 1.6 m off the player's right shoulder; walk to it (run if far), stop when there
@@ -1046,22 +1073,26 @@ async function main() {
       beatPosts = true; // gameplay's beat posts (four fixed posts, five avenue beats), corners resolved by the mission places
       try { const placed = (gp.g as unknown as { registerBeatPosts?(r: (c: string) => { x: number; z: number } | null | undefined): unknown[] }).registerBeatPosts?.((c) => missions!.resolve(c)); console.info('[police] beat posts', placed?.length ?? 0); } catch (e) { console.warn('[police] beat posts', e); }
     }
+    prof.mark('missions+companions+parked');
     combatants?.update(dt);
     if (!gunFx && gp) gunFx = createGunplayFx({ scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: (x, z) => heightAt(x, z) + SIDEWALK_H, daylight: () => 1 - lightsOnLevel });
     gunFx?.update(dt);
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
     if (crowd && sim && simReady) { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowd.setAgents(cutSet || hid?.size ? sim.peds.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : sim.peds); } crowd.update?.(dt, camera); } // the director's camera renders play and cutscenes
+    prof.mark('combat bodies+fx+crowd');
     checkSize(); // cheap: two clientWidth reads; catches every size change the events miss
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
     // city behind it: same picture, a fraction of the GPU and battery (and the canvas keeps its last
     // presented frame). Render again on any resize, which clears the drawing buffer.
     const hold = ui.hub.open || (ui.state === 'play' && ui.paused) || (ui.state === 'cutscene' && ui.cinema.paused);
     audioGlue?.update(dt, camera, worldClock, hold);
+    prof.mark('audio');
     const vw = view.width, vh = view.height;
     // Battery on phones (engine): the title drift renders at 24 fps on touch devices.
     const capTitle = ui.state === 'title' && input.isTouch && frameCount > 3 && t - lastRenderT < 1000 / 24;
     if (!capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); lastRenderT = t; }
     heldFrames = hold ? heldFrames + 1 : 0; heldW = vw; heldH = vh;
+    prof.mark('render submit'); prof.end();
     if (frameCount === 0) loadReport.mark('first-frame');
     loadReport.frameCpu(performance.now() - cpu0); perfSamples.cpu.push(performance.now() - cpu0);
     if (bench && frameCount > 0 && (ui.state === 'play' || mode === 'photo') && world.idle && (player.active || mode === 'photo')) bench.update(dt, rawDt * 1000, performance.now() - cpu0, lastGpuMs);

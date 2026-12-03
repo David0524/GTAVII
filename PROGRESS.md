@@ -340,6 +340,30 @@ Not a fit: Gaussian splats, and SSGI or volumetrics on phones.
 - **Shot:** `docs/shots/heads-fix-street.jpg` (WebGL2, guard on; the guard-off frame is identical in look).
   Characters: the holes in the back of trousers and shirts are there with and without the guard; reported to characters.
 
+## Playtest P0: "pretty laggy on my computer" (2026-12-03)
+- **What a desktop was drawing** (High, Madison Sq street, measured headless):
+  - 2.8 M triangles and 578 draws per frame, at devicePixelRatio up to 2 (on a 1440p Retina window that's 5K pixels);
+  - 3 shadow cascades (the near one re-rendered every frame);
+  - bloom plus halation (two bloom chains);
+  - the crowd at 570k triangles, every one casting shadows.
+- **CPU breakdown:** new `FrameProfile` (`__T74.prof.top()`, and the first line of the `?hud=1` perf report) times each
+  main-loop section. Headless SwiftShader inflates everything, and the GPU emulation lands in "render submit", so only
+  the ranking means anything. After render submit come player+physics+gameplay, then traffic (half of it vehicles' car-light
+  pool update), then sim. Real desktop numbers need the user's `?hud=1&bench=1` report.
+- **Ordered auto-quality** (`src/engine/AutoQuality.ts`, on by default, `?autoq=0` off, `?autoq=<n>` pins a level). Levels:
+  1. effects cadence (far cascades refresh every 90 frames, not 30; the sky probe every 6 deg);
+  2. shadow distance 60% and no crowd shadows;
+  3. shadow distance 40%;
+  4. bloom and halation off (PostFX rebuilds its graph);
+  5–8. render resolution 90 → 60% (desktop; touch keeps AdaptiveResolution).
+  - Judged in 2 s windows against 60 Hz (desktop) or 30 Hz (phone): down after two slow windows, up after five
+    comfortable ones, never back to a level left within 30 s.
+  - The level it lands on is remembered per preset, backend and screen size, and the next session starts there.
+- **Verified headless:** at about 0.4 fps it walks all 8 steps (shadows 600 → 240 m, glow rebuild, crowd shadows off,
+  DPR 1 → 0.6) without errors, and the frame still renders (shot in the session log).
+- **Not yet done:** a real-GPU before/after (frame ms, top costs). It needs the user's machine, via the `?hud=1` report:
+  its first lines now show the CPU breakdown and the auto-quality level and history.
+
 ## Look work vs GTA VI (docs/briefs/RENDER_TARGET_GTA6.md)
 
 ### Step 2a: cascaded sun shadows with cached far cascades (2026-12-03)
