@@ -328,3 +328,28 @@ body.touch .u-hud .u-radio { bottom: auto !important; top: 30% !important; max-w
 /* the reel card's buttons scale with the card (oversight: tiny at 1080p) */
 .u-reel .rl-btns { gap: max(10px, 1.2vh) !important; margin-top: max(6px, 1vh); }
 .u-reel .rl-btns .u-btn { font: 600 max(15px, 2vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; min-height: max(44px, 5.4vh) !important; padding: 0 max(18px, 2.2vh) !important; }
+
+/* ---------------------------------------------------------------- touch controls (HUD pass 2, after GTA's and RDR2's mobile
+   layouts): glyphs, not words; the context verb is the big button and the only one that speaks; inactive buttons are gone,
+   not ghosted; white is the only accent; the buttons drop back when idle. */
+body.u-modal .tc .tc-btn.off { opacity: 0 !important; }   /* a.css ghosted every button under a modal, hidden ones too */
+.tc .tc-btn { color: #fff; }
+.tc .tc-round, .tc .tc-small { background: rgba(10,10,10,.42); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.62); }
+.tc .tc-btn.g b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tc .tc-btn .tc-g { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tc .tc-small .tc-g { width: 56%; height: 56%; }
+.tc .tc-pedal .tc-g { position: relative; width: 52%; height: auto; margin-top: 18%; }
+/* a contextual word comes back small under the glyph: a climb or vault on Jump, a jam on Reload, Stand, Leave / Roll */
+.tc .tc-btn.g:is(.trav, .jam, .lit, .tc-id-cover) { grid-template-rows: auto auto; align-content: center; gap: 1px; }
+.tc .tc-btn.g:is(.trav, .jam, .lit, .tc-id-cover) b { position: static; width: auto; height: auto; clip: auto; font: 600 10px var(--f-ui); order: 2; }
+.tc .tc-btn.g:is(.trav, .jam, .lit, .tc-id-cover) .tc-g { width: 38%; height: 38%; }
+/* the context verb: the big one, white, its word in type a thumb can read */
+.tc .tc-id-ctx { background: rgba(10,10,10,.5); box-shadow: inset 0 0 0 2px #fff; font: 700 13px/1.1 var(--f-ui); }
+/* pressed: white with a dark glyph (the old amber goes) */
+.tc .tc-btn.on { background: #fff !important; color: #111 !important; box-shadow: none !important; }
+.tc .tc-pedal .tc-fill { background: #fff; opacity: .35; }
+.tc .tc-pedal.on { box-shadow: inset 0 0 0 2px #fff !important; color: #fff !important; }
+.tc-mark.locked { filter: grayscale(1) brightness(2); }
+/* idle: back off to a whisper; any touch brings them back at once */
+.tc.idle .tc-btn:not(.off):not(.on) { opacity: .32 !important; transition: opacity .6s ease-out; }
+.tc.idle .tc-btn.tc-id-ctx:not(.off) { opacity: .7 !important; }
