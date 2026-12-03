@@ -181,7 +181,7 @@ S("dlg.m07_dinner_sideways", "M7 o2b. Comedy beat (variety pass, 2 Dec). Carmen'
   (CAR, "triumphant", "Rafi got it wholesale! Sit, everybody sit! We eat it burnt, it's crispy!"))
 S("dlg.m07_carmen", "M7 o3. Carmen's kitchen, Penn South. Rice, beans, the fan on high. She sees everything.",
   (CAR, "warm", "Mijo, you look like a man who hasn't eaten since the Korean War. Sit."),
-  (T, "tired", "Notices under doors, Ma. Thirty days. Viejitos. Old men, Ma."),
+  (T, "tired", "Notices under the doors, Ma. Thirty days. To viejitos."),
   (CAR, "firm", "The union built this building. Nobody sells it while I live in it."),
   (CAR, "probing", "Your hotel has no union. So who are you going to ask? Carl?"),
   (T, "quiet", "Carl's offering work. Two hundred a week. Carrying."),
@@ -191,7 +191,7 @@ S("dlg.m07_carmen", "M7 o3. Carmen's kitchen, Penn South. Rice, beans, the fan o
 S("dlg.m07_kearney", "M7 o5. Midtown Central front desk. Sgt. Kearney behind the blotter.",
   (KEA, "gruff", "Arce. Front desk is for complaints, son. Yours I've heard. Next."),
   (T, "flat", "Looking for Carl."),
-  (KEA, "contempt", "Mayhew sells his own furniture and calls it moving. He's at the Rail."),
+  (KEA, "contempt", "Mayhew? Try the Rail. He drinks there like he's paying rent."),
   (KEA, "gruff", "Took a turkey every Christmas for twenty years. Never a dollar. Write that."),
   (KEA, "quiet", "Whatever he's selling you, son, check the bottom of the box."))
 S("dlg.m07_yes", "M7 o7. The Shamrock Rail, end of the bar. Mayhew alone with a beer and a racing form.",
@@ -220,8 +220,8 @@ S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing ha
   (BRA, "angry", "Rita. A woman came in here. Tall. Red dress. Bag."),
   (RIT, "dry", "Officer, every woman in here is tall in the right light. You drinking or leaving?"),
   (BRA, "flat", "I'll find the camera, Delphine. I'll find the film."),
-  (D, "cold", "Film? Honey, I don't even own a radio."),
-  (RIT, "low", "Twenty years on that avenue. Knees like a trucker, memory like a cop. Show me later."))
+  (D, "cold", "Film? Honey, I can't work a toaster."),
+  (RIT, "low", "Twenty years behind this bar, sugar. I don't see a thing till you show me."))
 # ------------------------------------------------------------------ M9 Independence Day
 S("dlg.m09_earl", "M9 o2. 42nd & Seventh, July 4th night, the street nearly empty. Earl closes up his shine stand.",
   (EAR, "slow", "Shine's a dollar. Advice is free. The number today is seven-four-one."),
@@ -232,7 +232,7 @@ S("dlg.m09_earl", "M9 o2. 42nd & Seventh, July 4th night, the street nearly empt
   (DWA, "cocky", "Used-to-be! You collecting now? That's cold, man. That's cold."))
 S("dlg.m09_envelope", "M9 o4. Royal Cafeteria, Eighth & 40th. The woman in the oxblood dress, coffee and pie, waiting.",
   (D, "cool", "You're new. The old collector smelled like aftershave and debt."),
-  (T, "flat", "I'm told you have something for Mayhew."),
+  (T, "flat", "Mayhew sent me. I don't like it any more than you do."),
   (D, "cool", "I have something for whoever Mayhew sends. Tonight, apparently, a gentleman."),
   (D, "cool", "Fifty. In an envelope I'd like back. Rule four: never give them the envelope."),
   C(ch("Count it in front of her.", "l_count", setRelationships=rel(T, D, -1)),

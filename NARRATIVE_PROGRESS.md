@@ -1236,3 +1236,19 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
   - dlg.m06_the_tax: l_read2
   - dlg.m06_marcus_stairs: l3
   - dlg.m11_tina: l2
+
+## Writing-quality pass 3 (3 Dec): M7–M9 (end of act 1)
+- **Changed voiced lines (5)**, none of them in a cutscene:
+  - dlg.m07_carmen: l2
+  - dlg.m07_kearney: l3
+  - dlg.m08_rita: l6, l7
+  - dlg.m09_envelope: l2
+- **Tic budget for act 1, now full:**
+  - Teddy: 5 of 6.
+  - Delphine: 7 of 7. That includes "Rule three." as a callback in M8.
+- **Cutscene lines changed in passes 1 and 2, for UI to re-time:**
+  - cut m01 (prow): dlg.m01_prow l1–l5
+  - cut m01 (offer): dlg.m01_offer l1, l2, l4
+  - dlg.m03_delroy: l7
+  - dlg.m02_prentiss: l4, l5
+  - dlg.m06_payout_table: l3
