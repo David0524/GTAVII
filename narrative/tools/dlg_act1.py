@@ -74,7 +74,7 @@ S("dlg.m02_hollis", "M2 o4. Room 1112. Hollis in his undershirt, a radio on his 
   (HOL, "cheerful", "Forty years at sea and I die in a hotel? Not this hotel, shipmate."),
   (T, "warm", "I'll bring a fan up from the basement. Gus owes me."))
 S("dlg.m02_carmen_phone", "M2 o6. The desk phone rings at 22:50.",
-  (CAR, "scolding", "Mijo. It's your mother. You know, the one who fed you for thirty years?"),
+  (CAR, "scolding", "Mijo. It's your mother. Short lady, worries a lot, fed you for thirty years?"),
   (T, "warm", "Hola, Ma. I'm working."),
   (CAR, "warm", "Tomorrow, Sunday, two o'clock. Arroz con pollo. You come in a clean shirt."),
   (CAR, "probing", "And you tell me why Carl Mayhew was looking for you at the bodega."),
@@ -88,7 +88,7 @@ S("dlg.m03_delroy", "M3 o1. Penn Station cab line, Seventh Ave side. Delroy lean
   (DEL, "teaching", "Rules. Sixth goes up, Seventh comes down, Broadway does what it wants."),
   (DEL, "teaching", "Twenty-Third, Thirty-Fourth, Forty-Second, two-way. Everything else, read the arrows."),
   (DEL, "easy", "Wrong way, the fare yells and the tip dies. Right way, you're a genius."),
-  (T, "warm", "Go eat, Delroy. I'll bring her back without a scratch."))
+  (T, "warm", "Go eat. For the record, I never scratched a car I didn't mean to."))
 S("dlg.m03_navarro", "M3 o5. Herald Square. Ptl. Navarro steps off the curb and waves the cab down.",
   (NAV, "surprised", "Teddy? In a cab? You can't drive a cab, you don't have a hack license."),
   (T, "dry", "I'm parking it, Luis. Very slowly."),
@@ -264,9 +264,9 @@ S("dlg.m09_concourse", "M9 o10. Penn Station concourse, under the Garden. Firewo
 # ---------------- COMBAT REWORK additions (26 Nov 2026)
 S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b). Branches on whether Lefkowitz reached the call box.",
   {"id": "l1", "speaker": ODE, "emotion": "shaken", "text": "Mr. Lefkowitz made the call box. In his slippers. He's proud of himself.", "if": "flag.m01_witness_called"},
-  {"id": "l2", "speaker": T, "emotion": "inner", "text": "Call box on the corner. Somebody gives a description. A report gets written. Mine.", "if": "flag.m01_witness_called"},
+  {"id": "l2", "speaker": T, "emotion": "inner", "text": "Call box means a description. Description means a report. With my name in it.", "if": "flag.m01_witness_called"},
   {"id": "l1s", "speaker": ODE, "emotion": "dry", "text": "You caught Mr. Lefkowitz in his slippers. He'll tell it at breakfast instead.", "if": "flag.m01_witness_stopped"},
-  {"id": "l2s", "speaker": T, "emotion": "inner", "text": "No call box, no description, no report. Tonight. A witness is a clock.", "if": "flag.m01_witness_stopped"},
+  {"id": "l2s", "speaker": T, "emotion": "inner", "text": "No call box, no description, no report. For the record, there is no record.", "if": "flag.m01_witness_stopped"},
   {"id": "l3", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. He'll sleep it off at Midtown Central.", "if": "flag.m01_witness_called"},
   {"id": "l3s", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. I put him on the crosstown bus. Minus the gun.", "if": "flag.m01_witness_stopped"},
   {"id": "l4", "speaker": ODE, "emotion": "dry", "text": "And you'll sleep it off behind the glass. Here. The master keys. Manny forgot them."})
@@ -277,7 +277,7 @@ S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 
 S("dlg.m03_runner_caught", "M3 o6c. The fare who ran with Delroy's cash box, caught on W 41st St.",
   ("npc.fare_runner", "panicked", "Okay! Okay! It's all there! I got laid off Tuesday, man!"),
   (T, "tired", "So did half the city. Give me the box. Go home."),
-  (T, "inner", "Somebody on the corner saw that. A report with my shirt in it. Note to self: new shirt."))
+  (T, "inner", "Somebody on that corner saw my shirt. For the record, I always hated this shirt."))
 S("dlg.m04_brawl_after", "M4 o5c. The Carriers' men are gone. Baek sits on a crate of wigs, his glasses cracked.",
   (BAE, "dry", "Thank you. Now two of us are bruised. Better than one."),
   (DWA, "cocky", "Used-to-be! You hit like a cop! I mean that nice!"),

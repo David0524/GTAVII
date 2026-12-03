@@ -1192,3 +1192,24 @@ About 12 minutes, $40, no heat, and none of it can fail. Gameplay is asked to co
 
   Returning or keeping the stolen goods feeds the witness and heat system, the same way the purse snatch already does.
 - **Density, honest version.** There are 0 gaps while the one-off content is still available. Once every one-off is done, the repeatable encounter volumes still cover 112 of 154 blocks. Activities such as cab fares also repeat, but the tool doesn't count them in that figure.
+
+## Writing-quality pass 1 (3 Dec): M1–M3 + the 6 random events
+Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposition, and a recognisable voice for each lead.
+- **Lead tics** are now written into content/cast/leads.json:
+  - Teddy: "For the record," at most once per scene.
+  - Delphine: numbered rules.
+  - Nick: "In Kastoria we say...".
+- **Memorable line per mission:**
+  - M1: "You never stopped, kid. You just stopped getting paid."
+  - M2: "Lonely men don't buy cigars for the whole counter."
+  - M3: "Sixth goes up, Seventh comes down, Broadway does what it wants."
+- **Changed voiced lines (15)**, for audio to re-render:
+  - dlg.m01_prow: l1, l2, l3, l4, l5
+  - dlg.m01_offer: l1, l2, l4
+  - dlg.m01_lobby: l5
+  - dlg.m01_stickup_after: l2, l2s
+  - dlg.m02_carmen_phone: l1
+  - dlg.m03_delroy: l7
+  - dlg.m03_runner_caught: l3
+  - dlg.ev_cart_fire_after: l1
+- **Left as is:** the random-event barks and the remaining M2/M3 lines already read as 1974 street talk. Delroy's one-way rules stay, because they're the no-GPS tutorial.

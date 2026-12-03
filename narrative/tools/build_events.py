@@ -145,7 +145,7 @@ DLG = {
    {"id": "l1", "speaker": "npc.mug_victim", "emotion": "shaken", "text": "I've lived here thirty years. Thirty. Never once. Here, take twenty, please."},
    {"id": "l2", "speaker": "npc.mug_victim", "emotion": "shaken", "text": "I'm taking a cab home. I'm taking cabs home forever."}]},
  "dlg.ev_cart_fire_after": {"id": "dlg.ev_cart_fire_after", "context": "Random event: the vendor, sooty, patting his blackened umbrella.", "lines": [
-   {"id": "l1", "speaker": "npc.cart_vendor", "emotion": "relieved", "text": "You saved the cart. You eat free this week. Mustard, kraut, whatever you want."}]},
+   {"id": "l1", "speaker": "npc.cart_vendor", "emotion": "relieved", "text": "You saved my cart. You eat free all week. Onions, kraut, the works. Not the knish."}]},
  "dlg.ev_stoop_opera": {"id": "dlg.ev_stoop_opera", "context": "Random event: the stoop. Lorraine holds the ticket; Frank holds the newspaper with the numbers.", "lines": [
    {"id": "l1", "speaker": "npc.stoop_husband", "emotion": "exasperated", "text": "Fourteen, nine, thirty-one! I played them Tuesday! The drawing was Monday!"},
    {"id": "c1", "choices": [{"text": "Next week's drawing. Play it again.", "goto": "l_a"},
