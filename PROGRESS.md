@@ -322,6 +322,32 @@ improve, with no frame-time regression on the Low preset.
 10. [ ] Street furniture and call-box POIs with colliders, manholes and steam.
 Not a fit: Gaussian splats, and SSGI or volumetrics on phones.
 
+## Look work vs GTA VI (docs/briefs/RENDER_TARGET_GTA6.md)
+
+### Step 2a: cascaded sun shadows with cached far cascades (2026-12-03)
+- **Before:** one 2k shadow map, 160 m across, following the player (`?csm=0`). Nothing beyond about 80 m cast a
+  shadow, so the long late-day shadows of towers across cross streets and the park were missing.
+- **After:** `src/render/CachedCSM.ts`. High and Ultra get 3 cascades to 600 m (practical splits, about 0–100, 100–215
+  and 215–600 m); Medium gets 2 to 320 m; Low has no shadows.
+  - The near cascade is fitted to the frustum every frame.
+  - Far cascades are camera-centred squares, so turning the camera never invalidates them. They re-render only on a
+    move of a quarter of their half-width, a sun turn over about 0.15°, `invalidate()`, or age (30 or 60 frames,
+    staggered so they never render in the same frame).
+  - Standing still: about 1.05 cascade renders per frame, against 3 for stock CSM (`?csmcache=0`). Walking adds a far
+    refresh about every 25–50 m.
+- **Shots:** `docs/shots/csm-before.jpg` and `csm-after.jpg` (Madison Sq, 17:30, crane height). After: the park and
+  the bases of the far towers fall into the shadows of the blocks to the west; the near street is unchanged.
+- **Verified:** the luminance diff against stock CSM is within a few levels in the mid-distance bands. The bottom-right
+  difference is traffic.
+- **Bug found and fixed:** a cascade cached on the first frame held an empty, not-yet-streamed city behind a still
+  camera. The age refresh fixes it.
+- **vs GTA VI:** this is row 1 (soft cascaded sun shadows) in part.
+  - Done: cascades and caching.
+  - Missing: PCSS-style contact-hard, distance-soft penumbrae (we use fixed PCF soft); contact shadows; coloured-glass
+    tinting.
+  - Cost: not measurable in headless swiftshader. To be measured on desktop WebGPU and the phone with the perf overlay
+    before the next step's numbers.
+
 ## Real-device findings and the integration checklist (2026-11-26)
 - **First iPhone report:** iOS 27, Chrome for iOS (WebKit). WebGPU works. Preset Low, DPR 1.13 on
   a DPR-3 screen, 392k triangles, pinned at 30 Hz.

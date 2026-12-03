@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
+import { CachedCSM } from '../render/CachedCSM';
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
 import { worldClock, exactMinutes, sunPosition } from './Clock';
@@ -70,8 +71,11 @@ export class Atmosphere {
 
   private tmp = { a: new THREE.Color(), b: new THREE.Color() };
 
-  /** Shadows: one map following the player (2k High / 1k Medium), 160 m across, re-aimed every frame. */
-  enableShadows(renderer: THREE.WebGPURenderer, mapSize: number) {
+  /** cascaded sun shadows (null: the single map) */
+  csm: CachedCSM | null = null;
+  /** Shadows. With `cascades` > 1: CachedCSM out to `maxFar` (near cascade fitted every frame, far ones cached and
+   *  re-rendered only when the camera or sun has moved). Else one map following the player, 160 m across. */
+  enableShadows(renderer: THREE.WebGPURenderer, mapSize: number, cascades = 1, maxFar = 600) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const sh = this.sun.shadow;
@@ -80,6 +84,12 @@ export class Atmosphere {
     const cam = sh.camera as THREE.OrthographicCamera;
     cam.left = -80; cam.right = 80; cam.top = 80; cam.bottom = -80; cam.near = 10; cam.far = 1200;
     sh.bias = -0.0004; sh.normalBias = 0.6;
+    if (cascades > 1) {
+      const csm = new CachedCSM(this.sun, { cascades, maxFar, mode: 'practical', lightMargin: 250 });
+      csm.fade = true;
+      (sh as unknown as { shadowNode: unknown }).shadowNode = csm;
+      this.csm = csm;
+    }
   }
   /** Keep the shadow frustum centred on the focus (texel-snapped to avoid shimmer). */
   followFocus(x: number, y: number, z: number) {

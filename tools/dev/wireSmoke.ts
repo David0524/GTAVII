@@ -23,7 +23,7 @@ try {
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => logs.push(`pageerror: ${e.message}`));
   page.on('response', (r) => { if (r.status() >= 400) logs.push(`http ${r.status()}: ${r.url().replace(/^https?:\/\/[^/]+/, '')}`); });
-  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=low&timescale=0&${view}${extra.includes("time=") ? "" : "&time=12:30"}${extra}`);
+  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${process.env.QUALITY ?? "low"}&timescale=0&${view}${extra.includes("time=") ? "" : "&time=12:30"}${extra}`);
   await page.waitForFunction(() => (window as any).__T74);
   await page.evaluate(() => (window as any).__T74.whenIdle());
   await page.waitForFunction(() => (window as any).__T74.load.marks.some(([n]: [string]) => n === 'sim')); await page.waitForFunction(() => (window as any).__T74.load.marks.some(([n]: [string]) => n === 'characters'));
