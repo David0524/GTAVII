@@ -1,0 +1,77 @@
+{
+  "id": "mission.side_wrong_bag",
+  "kind": "side",
+  "title": "Wrong Bag",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The man with the sequins",
+      "script": "dlg.enc_wrong_bag_1"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "Catch her at the 23rd St bus stop",
+      "to": "W 23rd St & 10th Ave",
+      "radius": 15
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Swap the bags",
+      "script": "dlg.enc_wrong_bag_2"
+    },
+    {
+      "id": "o4",
+      "type": "deliver",
+      "text": "Bowling shirts back to the laundromat",
+      "item": "item.laundry_bag",
+      "to": "W 22nd St & 10th Ave",
+      "radius": 8
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$5 and a 'Pinbusters' bowling shirt (outfit)",
+    "money": 5,
+    "payNote": "Small stranger (density pass): $5 and a 'Pinbusters' bowling shirt (outfit)"
+  },
+  "where": "A laundromat, W 22nd St & 10th Ave; the 23rd St bus stop",
+  "systems": [
+    "outfits"
+  ],
+  "mobile": "Two short walks.",
+  "rank": 83,
+  "slice": false,
+  "durationMin": 3,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.laundry_customer",
+    "npc.laundry_swapper"
+  ],
+  "density": {
+    "fills": "10th Ave 22nd–25th (south-west corner)",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 22nd St & 10th Ave"
+  }
+}

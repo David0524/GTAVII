@@ -46,6 +46,7 @@ export const ITEMS: ItemDef[] = [
   I({ id: 'item.bandage', name: 'Gauze and tape', kind: 'consumable', price: 79, stack: 10, sellable: false, heal: 10, stopsBleeding: true }),
   I({ id: 'item.aspirin', name: 'Aspirin (tin)', kind: 'consumable', price: 49, stack: 5, sellable: false, heal: 6 }),
   I({ id: 'item.coffee', name: 'Coffee, regular', kind: 'consumable', price: 25, stack: 3, sellable: false, heal: 4 }),
+  I({ id: 'item.sugar_cubes', name: 'Sugar cubes (lunch-counter bowl)', kind: 'consumable', price: 0, stack: 20, sellable: false }),
   I({ id: 'item.sandwich', name: 'Ham on rye', kind: 'consumable', price: 95, stack: 3, sellable: false, heal: 15 }),
   I({ id: 'item.blue_plate', name: 'Blue-plate special', kind: 'consumable', price: 185, stack: 1, sellable: false, heal: 40, stopsBleeding: true, note: 'Eaten at the counter: a diner stops bleeding (you get cleaned up in the washroom).' }),
   I({ id: 'item.beer', name: 'Beer', kind: 'consumable', price: 50, stack: 6, sellable: false, note: 'drink: modest, short sway' }),

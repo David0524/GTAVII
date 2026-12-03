@@ -13,7 +13,7 @@ import { SkinNodeMaterial } from './skinLighting';
 import {
   attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If, uniform,
   mx_noise_float, mx_worley_noise_float, bumpMap, max, min, floor, dot, length, clamp, atan, pow, normalize, normalMap, normalView, fwidth, positionViewDirection, log2,
-  dFdx, dFdy, positionView, cameraViewMatrix, vec4, sqrt, normalViewGeometry,
+  dFdx, dFdy, positionView, cameraViewMatrix, vec4, sqrt, normalViewGeometry, cross, sign,
 } from 'three/tsl';
 
 /** Global character look controls (heat drives sweat; set by the engine's weather/time). */
@@ -199,7 +199,9 @@ export function surfaceNodes(tint?: (col: any) => any) {
     const h = float(0).toVar();
     If(kind.equal(KIND.skin), () => {
       const age = m1.z; // 0..1 (90 years)
-      const pores = mx_noise_float(p.mul(1600)).mul(0.25);
+      // detail fades out once it's under a pixel (else the derivative bump sparkles)
+      const fp = fwidth(p.x).add(fwidth(p.y)).add(fwidth(p.z));
+      const pores = mx_noise_float(p.mul(1600)).mul(0.25).mul(smoothstep(0.0012, 0.0004, fp));
       const forehead = uvA.x.mul(smoothstep(0.35, 0.8, age)).mul(sin(p.y.mul(900)).mul(0.5).add(0.5));
       const crows = uvA.y.mul(smoothstep(0.3, 0.75, age)).mul(sin(atan(p.y.mul(100), abs(p.x).mul(100)).mul(40)).mul(0.5).add(0.5));
       h.assign(pores.add(forehead.mul(0.9)).add(crows.mul(0.7)).add(nMid.mul(0.15).mul(age)));
@@ -209,9 +211,10 @@ export function surfaceNodes(tint?: (col: any) => any) {
       // uneven ridges rather than perfect rings
       const ring = sin(uvA.y.mul(170).add(mx_noise_float(p.mul(40)).mul(3.5))).mul(0.5).add(0.5);
       const creases = uvA.x.mul(ring.pow(3)).mul(smoothstep(-0.2, 0.4, mx_noise_float(p.mul(18))));
-      h.assign(clothDetail.mul(0.85).add(mx_noise_float(p.mul(300)).mul(0.12)).add(creases.mul(1.4)));
+      const fp = fwidth(p.x).add(fwidth(p.y)).add(fwidth(p.z));
+      h.assign(clothDetail.mul(0.85).mul(smoothstep(0.012, 0.004, fp)).add(mx_noise_float(p.mul(300)).mul(0.12).mul(smoothstep(0.006, 0.002, fp))).add(creases.mul(1.4)));
     });
-    If(kind.equal(KIND.leather), () => { h.assign(fb.z.mul(0.6).add(mx_noise_float(p.mul(700)).mul(0.1))); });
+    If(kind.equal(KIND.leather), () => { const fp = fwidth(p.x).add(fwidth(p.y)).add(fwidth(p.z)); h.assign(fb.z.mul(0.6).add(mx_noise_float(p.mul(700)).mul(0.1).mul(smoothstep(0.003, 0.001, fp)))); });
     return h;
   });
 
@@ -229,7 +232,17 @@ export function characterMaterial(): SkinNodeMaterial {
   m.colorNode = col;
   m.roughnessNode = rough;
   m.metalnessNode = kind.equal(KIND.metal).select(float(0.9), float(0));
-  m.normalNode = bumpMap(h, kind.equal(KIND.skin).select(float(0.0006), float(0.0007)));
+  // Height → normal by screen-space derivatives (Mikkelsen's surface-gradient bump). TSL's bumpMap() differentiates by
+  // re-sampling *texture* nodes at offset UVs, so on this procedural height (noise, creases, attribute rings) it was a
+  // near no-op: the same finding as the garment kits (build/rbGarment.ts).
+  if ((globalThis as { __oldBump?: boolean }).__oldBump) m.normalNode = bumpMap(h, kind.equal(KIND.skin).select(float(0.0006), float(0.0007)));
+  else {
+    const hs = h.mul(kind.equal(KIND.skin).select(float(0.0006), float(0.00035)));
+    const dpx = dFdx(positionView), dpy = dFdy(positionView), N = normalView;
+    const r1 = cross(dpy, N), r2 = cross(N, dpx), det = dot(dpx, r1);
+    const grad = sign(det).mul(r1.mul(dFdx(hs)).add(r2.mul(dFdy(hs))));
+    m.normalNode = normalize(abs(det).mul(N).sub(grad));
+  }
   // polyester/satin sheen; skin peach fuzz
   m.sheenNode = kind.equal(KIND.cloth).select(vec3(m0.w.mul(0.35)), kind.equal(KIND.skin).select(vec3(0.04), vec3(0)));
   m.sheenRoughnessNode = float(0.45);

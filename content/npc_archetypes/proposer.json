@@ -1,0 +1,25 @@
+{
+  "id": "npc.proposer",
+  "behaviour": "walker",
+  "palette": [
+    "#696969",
+    "#F5F5DC"
+  ],
+  "wardrobe": "Desmond (30s): his good suit, a ring box with no ring in it, on his knees by a grate.",
+  "props": [],
+  "schedule": [
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Scripted: its stranger encounter only",
+      "activity": "scripted"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.0
+  },
+  "barks": null,
+  "scripted": true,
+  "note": "Small stranger (narrative/tools/build_strangers.py)."
+}

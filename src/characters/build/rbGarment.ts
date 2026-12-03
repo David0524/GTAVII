@@ -97,12 +97,14 @@ export function garmentMaterial(g: GarmentAsset) {
       // site axis (smooth derivative), and the ridge is differentiated analytically (strength and the
       // breakup mask held constant), so the bump has no per-triangle steps
       const gx = attribute('gaxis', 'vec4'), ringC = dot(p, gx.xyz).add(gx.w);
-      const phase = ringC.mul(170).add(mx_noise_float(p.mul(40)).mul(3.5));
+      // outerwear folds broader (heavier cloth): 110 rad/m vs 170
+      const freq = g.slot ? attribute('gslot', 'float').equal(3).select(float(110), float(170)) : float(170);
+      const phase = ringC.mul(freq).add(mx_noise_float(p.mul(40)).mul(3.5));
       const ring = sin(phase).mul(0.5).add(0.5), mask = smoothstep(-0.2, 0.4, mx_noise_float(p.mul(18)));
       // where neighbouring vertices belong to different fold sites (or none) the interpolated axis/offset is
       // meaningless and ringC swings by decimetres across a pixel: no folds there (true cloth: ~1-2 mm per pixel)
       const foldOk = smoothstep(0.012, 0.004, fwidth(ringC));
-      const foldK = cr.x.mul(mask).mul(foldOk).mul(8).mul(3).mul(ring.mul(ring)).mul(cos(phase).mul(0.5).mul(170)); // d(8·s·m·ring³)/d(ringC)
+      const foldK = cr.x.mul(mask).mul(foldOk).mul(8).mul(3).mul(ring.mul(ring)).mul(cos(phase).mul(0.5).mul(freq)); // d(8·s·m·ring³)/d(ringC)
       // the weave only where a pixel is finer than the weave (else the screen-space bump aliases into sparkle)
       const px = length(fwidth(p)), weaveFade = smoothstep(0.004, 0.0015, px), wv = weave.mul(0.22).mul(weaveFade);
       const base = g.maps.n ? normalMap(texture(g.maps.n, uvNode())) : normalView;

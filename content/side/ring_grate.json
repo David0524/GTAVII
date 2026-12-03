@@ -1,0 +1,77 @@
+{
+  "id": "mission.side_ring_grate",
+  "kind": "side",
+  "title": "Ring Down the Grate",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The man at the grate",
+      "script": "dlg.enc_ring_grate_1"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "Gum from the newsstand, 34th & 5th",
+      "to": "W 34th St & 5th Ave",
+      "radius": 10,
+      "pickup": "item.chewing_gum"
+    },
+    {
+      "id": "o3",
+      "type": "wait",
+      "text": "Fish out the ring",
+      "seconds": 15,
+      "note": "Hold steady over the grate; a passing train shakes the string (the count pauses, never resets)."
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "He runs for the elevator",
+      "script": "dlg.enc_ring_grate_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$10, and a wedding invitation in the mail later (Act 3 postcard)",
+    "money": 10,
+    "payNote": "Small stranger (density pass): $10, and a wedding invitation in the mail later (Act 3 postcard)"
+  },
+  "where": "E 33rd St & Madison Ave, a block from the Empire State",
+  "systems": [
+    "subway grates",
+    "fine control (forgiving)"
+  ],
+  "mobile": "The fishing hold pauses, never resets.",
+  "rank": 84,
+  "slice": false,
+  "durationMin": 3,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.proposer"
+  ],
+  "density": {
+    "fills": "Madison Ave 32nd–35th",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "E 33rd St & Madison Ave"
+  }
+}

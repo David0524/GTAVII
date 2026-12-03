@@ -1137,3 +1137,43 @@ The shooting layer is cutOn, performance (face/eyes/body/lipSync) and pre-broken
 - **Hanyang House sign:** "KOREAN CLASSES" with no "for children".
 - **Validator:** now also errors on "kids", "my kid('s)", toddler, stroller and playground. "Kid" as an address to an adult (Mayhew to Teddy) stays.
 - **radio.json:** stays frozen. Its "Turn it up for the kids" line is on the un-pause checklist above, and radio.json isn't scanned.
+
+## 3 Dec 2026: horse quest and side-content density pass (oversight milestone)
+
+**Horse quest (side.garden_runaway).** Rebuilt around a real horse. Duchess (npc.show_horse) and the groom (npc.show_groom) replace the stand-in pedestrian the quest used to follow. The flow:
+- the groom's panic;
+- optional sugar from a lunch counter;
+- find her among the garment racks at 37th & 7th;
+- herd her south down Seventh Ave (new objective type `herd`, which falls back to `escort`);
+- soothe her (a `calm` block on a wait);
+- lead her by the halter to the Garden ramp.
+
+About 12 minutes, $40, no heat, and none of it can fail. Gameplay is asked to confirm `herd`/`calm` and who builds the horse rig.
+
+**Density.** `narrative/tools/density.py` maps every find (side starts, encounter triggers, activities, collectibles) onto the block grid, which is 22 streets × 7 avenue blocks, 154 cells. Each cell counts the finds within a two-minute walk, taken as 200 m on the grid (Manhattan distance at about 1.65 m/s, the default on-foot pace in GTA V and RDR2). Output: `narrative/DENSITY.md`.
+- Before: 63 of 154 cells were gaps. They covered the whole south edge (22nd–26th St), Madison Ave from 22nd to 43rd, 6th–5th between 36th and 40th, and the 10th Ave fringe.
+- 15 small strangers (`narrative/tools/build_strangers.py`), placed on the corners a greedy cover picked. Each takes 2–5 minutes, is adults only, original and ignorable, discovers silently, and has a trigger volume:
+  - Mirror on the Next Bench (Madison Square Park)
+  - You've Been Served
+  - Tin Birds on Thirty-First
+  - Overdue Since 1898 (the library)
+  - Lights for Hire
+  - Ghost Sign (the wall stays repainted)
+  - Hat in the Wind
+  - Four Minutes to the Showing
+  - Caption Wanted (with a choice)
+  - Side of Beef
+  - Freight on the High Line
+  - Nobody at the Wheel
+  - Mind the Door (with a choice and a consequence)
+  - Wrong Bag
+  - Ring Down the Grate
+- Hollis's 20 postcards were specified as hidden but never given locations. They now have spots (`content/collectibles/hollis_postcards.json`): 9 close the single-block gaps the strangers leave, and each card carries a port, a year and one line in Hollis's voice. The last card answers "shipmate".
+- After: 0 gaps; 112 finds.
+
+**Honest limits.**
+- The geometry is approximate (80 m blocks, a straight-line Broadway), so the engine's real map could open a cell or two.
+- The strangers are one-offs, like GTA V's random events, so blocks thin out as the player clears them. Only the systemic encounters (purse snatch, coop thief, platform dip) repeat. Postcards are one-offs too.
+- New fields that need gameplay to say yes: `herd`, `calm`, `collect`, `watch`, `overheard`, `softTimerS`, `pickup`, chase `finish: "talk"`.
+
+**vs GTA/RDR2.** Midtown in GTA V has a random event or stranger every few blocks. RDR2 relies more on authored strangers and points of interest than on sheer density. With 15 strangers, 26 encounter volumes and 20 collectibles over 154 blocks, we are closer to the RDR2 model. What we still lack is GTA V's repeating random events (getaway drivers, muggings, drunk couples). Systemic repeatables for the new corners would be the next step.

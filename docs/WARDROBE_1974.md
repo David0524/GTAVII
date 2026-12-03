@@ -96,8 +96,8 @@ this table are **corrected targets** (see §3.12), not raw pixels.
 | 551658 | ~Jun 1973 | Fountain ledge, four seniors (65–80). M: thin slicked grey hair, brown suit `#5a3d2a`, dark tie, white shirt, hands clasped. W: white curly set hair, cat-eye glasses, grey-blue floral shirtwaist dress to the knee, **white low lace-up shoes**, beige handbag. W: white set hair, white sleeveless dress with black daisy print, brown low pumps, white handbag. W: white hair, glasses, blue/white large-floral sleeveless dress `#6f8fb8`, white slip-ons, gesturing. | Knees together, handbags on laps. **Older-women summer template.** |
 | 551664 | ~Jun 1973 | Fountain maintenance worker in a **full-length hooded yellow rain slicker** `#c8962a`, standing in the basin. BG: M in tan suit with glasses and wide tie; seated young women with long hair, one in a striped top. | Generic municipal or contract worker. |
 | 551666 | ~Jun 1973 | Print seller on Sixth Ave. Vendor (W, 20s): long straight blonde hair with a wide knotted headband scarf, sleeveless blue scoop tank `#5d7890`, dark short shorts or mini (mid-thigh), flat brown leather sandals, **arms folded, leaning on the wall**. Young men on the ledge: moustache with short curly hair and white long-sleeve shirt; shaggy hair and dark jacket; maroon beret `#7a2a38` with navy jacket; navy work shirt; tan suede boots. Older M: grey hair, glasses, suit and tie, standing. W: pale knit cap. W: long hair, brown leather shoulder bag. | ~15 people, bunched on the ledge. |
-| 551667 | Jun 1973 | Playground at 22nd St and 10th Ave (Chelsea). W (20s): long dark hair, sleeveless white dress with red pinstripes, holding a toddler (white tee, green shorts). W (30s): dark floral blouse, seated, chrome folding umbrella stroller with canopy. Boys 8–12: red/white striped tee, navy shorts, **knee tube socks with yellow/red bands**, black canvas high-tops; boy in white tee and dark trousers. | Sprinklers on. Summer heat. |
-| 551668 | Jun 1973 | Same place. W (20s): hair pulled back, short-sleeve large floral blouse (dark ground, red/pink/green), pushing an umbrella stroller with a fringed canopy; toddler in blue gingham. W (20s): long wavy auburn hair, white short-sleeve dress with pink vertical stripes to the knee, wristwatch, chrome stroller. Boy in red tee and flared jeans. | Hardly any adult men. |
+| 551667 | Jun 1973 | Playground at 22nd St and 10th Ave (Chelsea). W (20s): long dark hair, sleeveless white dress with red pinstripes, holding a toddler (white tee, green shorts). W (30s): dark floral blouse, seated, chrome folding umbrella stroller with canopy. Boys 8–12: red/white striped tee, navy shorts, **knee tube socks with yellow/red bands**, black canvas high-tops; boy in white tee and dark trousers. | Sprinklers on. Summer heat. Reference only: children not depicted in game. |
+| 551668 | Jun 1973 | Same place. W (20s): hair pulled back, short-sleeve large floral blouse (dark ground, red/pink/green), pushing an umbrella stroller with a fringed canopy; toddler in blue gingham. W (20s): long wavy auburn hair, white short-sleeve dress with pink vertical stripes to the knee, wristwatch, chrome stroller. Boy in red tee and flared jeans. | Hardly any adult men. Reference only: children not depicted in game. |
 | 551669 | Jun 1973 | Same place. Boys ~10–13: red short-sleeve tee `#a83530`, flared jeans `#4a5a7a` with wide hems, glasses, bowl cut; red/white hooped tee, navy shorts, striped tube socks, black high-tops; navy tank top, navy shorts, white socks, black high-tops. | Kids' summer template. |
 | 551685 | Jun 1973 | **East 35th block party, high angle, ~50 people in loose groups 1–3 m apart.** Older W in yellow belted rain jacket `#c9a030`; older W in black/white houndstooth jacket; young W in white top and very short white shorts; men in white shirts with dark trousers or jeans; balloons; folding tables. | Murray Hill, just east. |
 | 551686 | Jun 1973 | Same, wider. W (50s): dark hair, glasses, blue/green neck scarf, dark top, green/white plaid A-line skirt below the knee, handbag. W in red sweater `#b33a30`. M on a 10-speed bicycle in a white shirt. ~60 people. | |
@@ -274,7 +274,7 @@ this table are **corrected targets** (see §3.12), not raw pixels.
   - flat leather sandals `[551666, 554354]`
   - white low lace-ups on older women `[551658]`
   - brown platform shoes `[551697]`
-- **Children:** black canvas high-tops `[551667, 551669, 551693]`.
+- **Children:** reference only: children not depicted in game (no child garments, props or spawns).
 
 ### 3.7 Headwear
 - **Older men (cool season):** narrow-to-mid-brim felt hats `[549855, 549812, 549873, 549876]`.
@@ -331,9 +331,8 @@ Glasses are frequent, especially on people 40+.
 | Rolled papers or drawing tubes | men and women | 548399, 549812, 549876 |
 | Garment rack, bolt cart, hand truck, rope dolly | garment workers | 549850, 549851, 549867, 549873, 549882 |
 | Wire two-wheel folding shopping cart | older woman | 551687 |
-| Umbrella stroller (chrome, fringed canopy) | mothers | 551667, 551668 |
 | Long umbrella, wooden crook handle | women, overcast days | 549855 |
-| Brown paper-bag lunch, cans, plastic snack bags | workers, kids | 551641, 551646 |
+| Brown paper-bag lunch, cans, plastic snack bags | workers | 551641, 551646 |
 | Cigarette | drivers, men on the street | 549851, 554299 |
 | Canvas messenger bag, camera | men at events | 551692, 551688 |
 | Hard suitcases, carryalls | rail travellers | 556677, 556685 |
@@ -446,7 +445,7 @@ The refs already cover June and August **1973** well. These are the deltas for J
   - T-shirts (plain, ringer, or with invented iron-on designs; no brands)
   - tank tops
   - cutoffs
-  - tube socks with sneakers (seen on kids `[551667]`)
+  - tube socks with sneakers
   - open shirts with a thin chain
   - bandanas
   - afro picks in the hair
@@ -485,7 +484,7 @@ July 1974**. They come from the warm refs `[548399, 551643, 551651, 551696, 5543
 | Sex mix, weekday avenues | 60–70% men | 549851, 549873, 549876, 551771, 551772 |
 | Sex mix, plazas, fairs, shopping | 40–50% men | 551651, 551685, 551699, 548268 |
 | Age 18–35 / 36–59 / 60+ | 40 / 40 / 20% | 548399, 551658, 551772 (seniors over-represented when seated) |
-| Children | <3% on avenues, 15–25% at playgrounds and block parties, always with adults | 551667–551669, 551688 |
+| Children | reference only: children not depicted in game (the crowd spawns adults 18+ only) | 551667–551669, 551688 |
 | Skin tone and hair texture | full range, no single default | 549855, 551646, 551651, 556706, 556824 |
 
 ### 5.2 Men's garments

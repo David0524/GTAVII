@@ -50,5 +50,6 @@
   "start": {
     "type": "system",
     "by": "activity.postcards"
-  }
+  },
+  "collectibles": "content/collectibles/hollis_postcards.json"
 }

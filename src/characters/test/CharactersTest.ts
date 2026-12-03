@@ -43,6 +43,8 @@ export async function runCharactersTest() {
   }
   const quality = (qp.get('quality') ?? 'high') as 'low' | 'high';
   const tF = performance.now();
+  if (qp.has('oldbump')) (globalThis as { __oldBump?: boolean }).__oldBump = true;
+  if (qp.has('nolayer')) (globalThis as { __noLayer?: boolean }).__noLayer = true;
   const factory = await createCharacterFactory({ quality, renderer: qp.has('noktx') ? undefined : renderer });
   const factoryMs = performance.now() - tF;
   if (qp.get('dbg') === 'n') { const mm = characterMaterial(); mm.colorNode = normalGeometry.mul(0.5).add(0.5); mm.normalNode = null; }
@@ -291,9 +293,26 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   // cam=x,y,z,tx,ty,tz[,fov]: explicit framing (boards)
   if (qp.get('cam')) { const c = qp.get('cam')!.split(',').map(Number); camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); if (c[6]) camera.fov = c[6]; camera.updateProjectionMatrix(); }
   report.people = chars.map((c) => ({ seed: c.desc.seed, hero: c.desc.hero, sex: c.appearance.sex, age: c.appearance.age, hair: c.appearance.hair.style, facialHair: c.appearance.facialHair, top: c.outfit.top.kind, bottom: c.outfit.bottom.kind, outer: c.outfit.outer?.kind ?? null, shoes: c.outfit.shoes.kind, hat: c.outfit.hat?.kind ?? null, props: c.outfit.props, tris: c.stats.tris, draws: c.stats.draws, buildMs: +c.stats.buildMs.toFixed(1) }));
+  // disarm=<start s> (leads scene): Teddy takes Nick's pistol (Character.disarm / disarmed); Delphine hidden
+  const disarmAt = scene === 'leads' && qp.has('disarm') ? num('disarm', 0.9) : -1;
+  if (disarmAt >= 0 && chars.length >= 3) {
+    const [a, , v] = chars; chars[1].object.visible = false;
+    a.object.position.set(0, 0, 0); v.object.position.set(0, 0, num('gap', 0.9));
+    v.setWeapon('pistol'); void v.draw();
+    // what gameplay does on the 'disarm' event: the gun changes hands
+    a.on('disarm', () => { v.setWeapon(null); a.setWeapon('pistol', { inHand: true }); });
+  }
   let t = 0;
   return (dt: number) => {
     t += dt;
+    if (disarmAt >= 0) {
+      const [a, , v] = chars;
+      if (t - dt < disarmAt && t >= disarmAt) { void a.disarm(v); void v.disarmed(a); }
+      if (t < disarmAt + 0.58) v.setAim(new THREE.Vector3(0, 1.4, 0));
+      v.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: Math.PI, mode: 'walk' }); v.update(dt);
+      a.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }); a.update(dt);
+      return;
+    }
     for (const c of chars) {
       const w = weaponTest.get(c);
       if (w?.at && t > 0.7) { const cy = Math.cos(yaw), sy = Math.sin(yaw); c.setAim(new THREE.Vector3(c.object.position.x + w.at[0] * cy + w.at[2] * sy, w.at[1], c.object.position.z - w.at[0] * sy + w.at[2] * cy)); }

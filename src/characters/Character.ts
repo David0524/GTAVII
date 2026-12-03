@@ -38,6 +38,8 @@ export function weaponKindOf(id: string | null): WeaponKind | null {
   return 'pistol';
 }
 
+/** disarm(): the held wrist at the start, the gun grip's offset from it, the disarmer's right */
+interface DisarmPath { wrist: THREE.Vector3; gunOff: THREE.Vector3; right: THREE.Vector3 }
 export interface CharacterDesc { seed: number; archetype?: string; hero?: string; act?: number; overrides?: Record<string, unknown> }
 export type GroundFn = (x: number, z: number) => { y: number; surface?: string } | null;
 export interface FootstepEvent { type: 'footstep'; foot: 'l' | 'r'; position: THREE.Vector3; surface: string; speed: number; character: Character }
@@ -191,7 +193,11 @@ export class Character {
   private wrig: WeaponRig | null = null;
   private rig() { return (this.wrig ??= new WeaponRig(this.bones, this.object, this.animator, (t, e) => this.emit(t, e))); }
   /** Equip a weapon, holstered (right hip / across the back / under the coat), or null to unequip. */
-  setWeapon(kind: WeaponKind | null) { this.rig().setWeapon(kind); this.animator.setHands('relaxed', 'relaxed'); }
+  /** opts.inHand: equipped straight into the right hand (a taken gun, a pickup), drawn, no holster reach. */
+  setWeapon(kind: WeaponKind | null, opts: { inHand?: boolean } = {}) {
+    this.rig().setWeapon(kind); this.animator.setHands('relaxed', kind && opts.inHand ? 'grip' : 'relaxed');
+    if (kind && opts.inHand) this.rig().inHand();
+  }
   /** Draw (0.55 s handgun, 0.8 s long gun): resolves when the gun is in hand at low-ready. */
   draw() { this.animator.setHands('relaxed', 'grip'); return this.rig().draw(); }
   /** Holster: resolves when it is put away. */
@@ -281,6 +287,44 @@ export class Character {
   act(name: string) { void this.animator.play(name, { loop: true, blendIn: 0.2 }).catch((e) => console.warn(e)); }
   /** Ends the act if it's still the one playing on its layer. */
   stopAct(name: string) { const l = ACTIONS[name]?.layer; if (l && this.animator.playing(l) === name) this.animator.stop(l); }
+  // --- paired: disarm (gameplay's disarm verb) ---------------------------------------------------------------------
+  private pair: { kind: 'disarm' | 'disarmed'; other: Character; t: number; dur: number; fired: boolean; path: DisarmPath } | null = null;
+  /**
+   * Take `victim`'s gun: step in, the left hand on its wrist and the right on the gun, wrench it round, pull it back to
+   * the chest. Emits 'disarm' { from: victim } at 0.6 s: swap the weapon then (victim.setWeapon(null); this.setWeapon(kind)).
+   * Call victim.disarmed(this) in the same frame. Resolves at 1.1 s.
+   */
+  disarm(victim: Character) {
+    const wrist = victim.jointWorld('hand_r'), gun = victim.muzzle()?.pos.clone() ?? wrist.clone();
+    const fwd = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+    // one shared path for both hands (each side IKs to it), so they meet whichever character updates first
+    const path: DisarmPath = { wrist, gunOff: gun.sub(wrist).multiplyScalar(0.55), right: new THREE.Vector3(-fwd.z, 0, fwd.x) };
+    this.pair = { kind: 'disarm', other: victim, t: 0, dur: 1.1, fired: false, path };
+    return this.animator.play('disarm', { blendIn: 0.08 });
+  }
+  /** The other side of disarm(): the gun hand is held and wrenched along the disarmer's path, then a stumble back, hands up. */
+  disarmed(by: Character) {
+    const path = by.pair?.kind === 'disarm' ? by.pair.path : { wrist: this.jointWorld('hand_r'), gunOff: new THREE.Vector3(), right: new THREE.Vector3(1, 0, 0) };
+    this.pair = { kind: 'disarmed', other: by, t: 0, dur: 1.4, fired: false, path };
+    return this.animator.play('disarmed', { blendIn: 0.08 });
+  }
+  private pairIK(dt: number) {
+    const p = this.pair; if (!p) return;
+    p.t += dt;
+    const bell = (a: number, b: number, c: number, d: number) => (p.t <= a || p.t >= d ? 0 : p.t < b ? (p.t - a) / (b - a) : p.t <= c ? 1 : (d - p.t) / (d - c));
+    // the held wrist: still until the wrench turns it down and across (to the disarmer's right)
+    const tw = bell(0.3, 0.5, 0.6, 0.75), held = p.path.wrist.clone().addScaledVector(p.path.right, 0.1 * tw).add(new THREE.Vector3(0, -0.12 * tw, 0));
+    if (p.kind === 'disarm') {
+      const fwd = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)), right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+      this.setHandTarget('l', held, bell(0.08, 0.22, 0.6, 0.85));
+      // right hand: on the gun, then (once it's ours) back to the chest at low ready
+      const chest = this.jointWorld('spine_03').addScaledVector(fwd, 0.3).addScaledVector(right, 0.12).add(new THREE.Vector3(0, -0.12, 0));
+      const k = Math.min(1, Math.max(0, (p.t - 0.6) / 0.25));
+      this.setHandTarget('r', held.clone().add(p.path.gunOff).lerp(chest, k), bell(0.12, 0.26, 0.9, 1.1));
+      if (!p.fired && p.t >= 0.6) { p.fired = true; this.emit('disarm', { from: p.other, by: this, character: this }); }
+    } else this.setHandTarget('r', held, bell(0.15, 0.22, 0.6, 0.75));
+    if (p.t >= p.dur) { this.pair = null; this.setHandTarget('l', null); this.setHandTarget('r', null); }
+  }
   /** A melee blow taken on the guard: a short upper-body flinch, no limp, no head snap. */
   blockImpact() { void this.animator.play('block_impact', { blendIn: 0.04 }).catch(() => {}); }
   stop() { this.animator.stop(); }
@@ -361,7 +405,7 @@ export class Character {
     this.build();
     this.applyHands();
   }
-  on(type: 'footstep' | 'contact' | 'hail' | 'shot', cb: (e: any) => void) { (this.listeners[type] ??= []).push(cb); }
+  on(type: 'footstep' | 'contact' | 'hail' | 'shot' | 'disarm', cb: (e: any) => void) { (this.listeners[type] ??= []).push(cb); }
   private emit(type: string, e: any) { for (const cb of this.listeners[type] ?? []) cb(e); }
 
   update(dt: number) {
@@ -426,6 +470,7 @@ export class Character {
     }
     if (this.prop?.kind === 'broom') aimBroom(this.prop.mesh, this.bones, this.object);
     this.wheelHands();
+    this.pairIK(dt);
     this.handIK();
     this.lookAtLayer(dt);
     this.skirt?.update(this.bones, dt);

@@ -1,0 +1,28 @@
+{
+  "id": "npc.show_groom",
+  "behaviour": "worker",
+  "palette": [
+    "#1C2541",
+    "#F5F5DC"
+  ],
+  "wardrobe": "Horse-show groom (adult, 50s): tweed cap, rolled sleeves, hoof pick in his back pocket, straw on his trousers.",
+  "props": [
+    "hoof pick",
+    "sugar tin"
+  ],
+  "schedule": [
+    {
+      "from": "06:00",
+      "to": "22:00",
+      "area": "Madison Square Garden stable ramp, W 31st St (show week)",
+      "activity": "work"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.0
+  },
+  "barks": null,
+  "scripted": true,
+  "note": "Horse quest giver (Mr. Dunphy)."
+}

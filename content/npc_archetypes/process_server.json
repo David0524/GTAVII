@@ -1,0 +1,25 @@
+{
+  "id": "npc.process_server",
+  "behaviour": "walker",
+  "palette": [
+    "#696969",
+    "#F5F5DC"
+  ],
+  "wardrobe": "Gloria, process server (40s): raincoat, a stack of manila envelopes, sensible shoes.",
+  "props": [],
+  "schedule": [
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Scripted: its stranger encounter only",
+      "activity": "scripted"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.0
+  },
+  "barks": null,
+  "scripted": true,
+  "note": "Small stranger (narrative/tools/build_strangers.py)."
+}

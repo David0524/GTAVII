@@ -23,7 +23,7 @@ P = {
  "fight_door": (900, 20, 1, "$30 a night; the bets on the last card."),
  "fire_escape_gardens": (0, 15, 0, "Kindness: flowers for the march."),
  "four_pianos": (400, 25, 0, "$25 a piano, and the Tibors' bonus."),
- "garden_runaway": (40, 15, 1, "$40 from the stable, as written."),
+ "garden_runaway": (40, 12, 0, "$40 from the groom, as written. No heat: nobody calls the cops on a horse."),
  "garment_rush": (300, 15, 0, "Speed-ladder bonus on top of $15 a run."),
  "hack_license": (-25, 10, 0, "A cost: the licence fee. Pays back as +50% fares."),
  "hack_turns": (200, 15, 0, "Regulars' bonus on top of fares."),
@@ -69,6 +69,8 @@ P = {
  "water_tank_radio": (0, 15, 0, "A place, not money."),
  "weather_prophet": (50, 15, 0, "Pays for the barometer, and then some."),
 }
+import build_strangers as _bs  # small strangers (density pass)
+P.update(_bs.PAY)
 n = 0
 for f in sorted(SIDE.glob("*.json")):
     if f.name == "side_content.json": continue

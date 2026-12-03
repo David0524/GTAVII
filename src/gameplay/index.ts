@@ -23,6 +23,7 @@ import { Phones } from './items/phone';
 import { Props, PROP_DEFS, type PropType } from './props/props';
 import { FurnitureStream, type FurnitureItem } from './props/furniture';
 import { Teach, SPRINT_TEACH_M } from './meta/teach';
+import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, type AttackKind, type FighterProfile } from './combat/melee';
@@ -111,6 +112,22 @@ export function driveByArc(seat: 'driver' | 'passenger', signedOff: number): { o
 }
 /** Seconds before an unanswered radio check turns into an officer-down report. */
 export const RADIO_SILENCE = 45;
+/**
+ * The 1974 foot patrol (oversight 2026-12-02): a cop on each of the four big squares, and walking beats along the
+ * avenues (each point lists corner spellings in narrative's form; the first that resolves wins). Nine men on foot in
+ * Midtown: enough that a crime on an avenue is often seen by a uniform, few enough that side streets are yours.
+ */
+export const BEAT_POSTS: readonly { name: string; points: readonly (readonly string[])[] }[] = [
+  { name: 'Herald Square post', points: [['Broadway & W 34th St', 'W 34th St & 6th Ave', '6th Ave & W 34th St']] },
+  { name: 'Penn Station post', points: [['7th Ave & W 33rd St', 'W 33rd St & 7th Ave', '8th Ave & W 33rd St']] },
+  { name: 'Times Square post', points: [['Broadway & W 42nd St', '7th Ave & W 42nd St', 'W 42nd St & 7th Ave']] },
+  { name: 'Madison Square post', points: [['Broadway & 5th Ave & E 23rd St', '5th Ave & E 23rd St', 'Broadway & W 23rd St']] },
+  { name: '8th Ave beat, 34th to 42nd', points: [['8th Ave & W 34th St', 'W 34th St & 8th Ave'], ['8th Ave & W 38th St', 'W 38th St & 8th Ave'], ['8th Ave & W 42nd St', 'W 42nd St & 8th Ave']] },
+  { name: '7th Ave beat, 23rd to 31st', points: [['7th Ave & W 23rd St', 'W 23rd St & 7th Ave'], ['7th Ave & W 27th St', 'W 27th St & 7th Ave'], ['7th Ave & W 31st St', 'W 31st St & 7th Ave']] },
+  { name: '6th Ave beat, 35th to 42nd', points: [['6th Ave & W 35th St', 'W 35th St & 6th Ave'], ['6th Ave & W 38th St', 'W 38th St & 6th Ave'], ['6th Ave & W 42nd St', 'W 42nd St & 6th Ave']] },
+  { name: 'Broadway beat, 26th to 33rd', points: [['Broadway & W 26th St'], ['Broadway & W 30th St'], ['Broadway & W 33rd St', 'Broadway & W 32nd St']] },
+  { name: '5th Ave beat, 26th to 36th', points: [['5th Ave & E 26th St', '5th Ave & W 26th St'], ['5th Ave & E 31st St', '5th Ave & W 31st St'], ['5th Ave & W 36th St', '5th Ave & E 36th St']] },
+];
 /** the passenger gunner: rounds per burst and the pause between bursts (s) */
 export const GUNNER = { burst: 3, rest: 0.9, settle: 0.8, sway: 4, swayPerMs: 0.35 } as const;
 /** damage at which a hit plays the heavy reaction (knockback, knee drop) */
@@ -276,7 +293,7 @@ export class Gameplay {
     this.policeSys.bribeSkill = (id) => (id === this.player?.id ? this.reg.leads.get(this.player.lead)?.bribeSkill ?? 0 : 0);
     this.witnesses = new Witnesses({ peds: () => this.port.peds(), ped: (id) => this.port.ped(id), command: (id, cmd) => this.port.command(id, cmd) }, this.world, this.rng,
       (x, z) => this.light(x, z),
-      () => [...this.policeSys.units.values()].filter((u) => u.kind !== 'helicopter' && u.kind !== 'roadblock').map((u) => ({ id: u.id, x: u.x, z: u.z, available: u.state === 'search' || u.state === 'enroute' })));
+      () => [...this.policeSys.units.values()].filter((u) => u.kind !== 'roadblock').map((u) => ({ id: u.id, x: u.x, z: u.z, available: u.state === 'search' || u.state === 'enroute' })));
     this.witnesses.maxReporters = this.budget.witnesses;
     this.witnesses.maxCandidates = this.budget.witnesses * 4;
     this.outcomes = new Outcomes(this.reg, this.inv, this.healthSys, this.policeSys, this.rng);
@@ -477,6 +494,9 @@ export class Gameplay {
     if (!wid || !this.reg.weapons.has(wid)) return null;
     return { id: wid, melee: this.reg.weapon(wid).class === 'melee' };
   }
+  private readonly agentLooks = new Map<string, { archetype?: string; character?: string }>();
+  /** What a spawned fighter looks like, for the engine's bodies: narrative's archetype or named character (null: a plain hood). */
+  agentLook(id: string): { archetype?: string; character?: string } | null { return this.agentLooks.get(id) ?? (this.brawls.get(id)?.archetype ? { archetype: this.brawls.get(id)!.archetype } : null); }
   private spawnWave() {
     const C = this.combatObj!; const w = C.waves[C.wave] ?? [];
     const spots = spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave);
@@ -488,12 +508,82 @@ export class Gameplay {
       const f = C.o.mode === 'melee' ? { ...armed, gun: null } : armed, id = t.character ?? `${C.squad}.${C.wave}.${i}`;
       const a = this.spawnCombatant({ id, faction: f.faction, squad: C.squad, pos: spots[i], yaw: C.yaw, weapon: f.gun, melee: f.melee, ammo: f.ammo, hp: f.hp, leader: i === 0 });
       if (!a) return; // over the quality budget: the wave is smaller
+      this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
       if (C.o.mode === 'takedown' && a.gun) a.holdUp = true;
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
       if (f.noSurrender) a.noSurrender = true;
       C.ids.push(id);
     });
   }
+  // ------------------------------------------------------------------ the loose horse (missions/horse.ts; sim's horse)
+  /** the quest's horse: its sim id, and which verb is running (herd, soothe, lead) */
+  private horse: { id: number; herd: HerdState | null; soothe: SootheState | null; lead: boolean; leadWanted: boolean; broke: boolean; flavour: Set<string>; herdT: number } | null = null;
+  /** Put the quest's horse on the street through the sim (or adopt one already there). Returns its id, or null with no sim support. */
+  bindHorse(at: [number, number] | { id: number }) {
+    const sim = this.simLike; if (!sim?.spawnHorse) return null;
+    const id = 'id' in (at as object) ? (at as { id: number }).id : sim.spawnHorse((at as [number, number])[0], (at as [number, number])[1]);
+    this.horse = { id, herd: null, soothe: null, lead: false, leadWanted: false, broke: false, flavour: new Set(), herdT: 0 };
+    if (!this.horseWired) {
+      this.horseWired = true;
+      // what breaks a soothe: gunfire on the block, a horn close by; her bolt is the groom's line
+      this.on('shot', (e: { origin?: V3 }) => { const v = this.horseView(); if (this.horse && v && (!e.origin || Math.hypot(e.origin[0] - v.x, e.origin[2] - v.z) < 120)) this.horse.broke = true; });
+      sim.on?.('honk', (e: { x: number; z: number }) => { const v = this.horseView(); if (this.horse && v && Math.hypot(e.x - v.x, e.z - v.z) < SOOTHE.breakR) this.horse.broke = true; });
+      sim.on?.('horseBolt', (e: { id: number }) => { if (this.horse && e.id === this.horse.id) this.horseBark('bolt'); });
+    }
+    return id;
+  }
+  private horseWired = false;
+  private horseView() { const h = this.horse; return h ? this.simLike?.horseStates?.find((x) => x.id === h.id) ?? null : null; }
+  /** o4 herd: from/to as positions (the engine resolves narrative's corners). Poll herdState(). */
+  beginHerd(spec: HerdSpec) { if (!this.horse) return false; this.horse.herd = startHerd(spec); this.horse.herdT = 0; this.horse.soothe = null; this.leadHorse(false); return true; }
+  herdState() { const h = this.horse?.herd, v = this.horseView(); if (!h || !v) return null; return { done: h.done, toGoM: Math.round(Math.hypot(v.x - h.spec.to[0], v.z - h.spec.to[1])), pausedS: Math.max(0, +h.pauseFor.toFixed(1)), horse: v.state }; }
+  /** o5 soothe: `seconds` beside her with the button held (doubled without sugar). Poll sootheState(). */
+  beginSoothe(o: { seconds?: number; withinM?: number } = {}) {
+    if (!this.horse || !this.player) return false;
+    const sugar = this.inv.has(this.player.lead, 'item.sugar_cubes');
+    this.horse.herd = null; this.horse.soothe = startSoothe({ ...o, sugar }); return true;
+  }
+  sootheState() { const s = this.horse?.soothe; return s ? { done: s.done, progress: +(s.got / s.need).toFixed(2), seconds: s.need, holding: s.holding } : null; }
+  /** o6 lead: on the halter, she follows at a walk; a sprint drops it (the context button takes it back). */
+  leadHorse(on: boolean) {
+    const h = this.horse; if (!h) return false;
+    if (on) { h.soothe = null; h.herd = null; } // the lead is the last verb: it replaces the others
+    h.leadWanted = on; h.lead = on && !!this.simLike?.horseLead?.(h.id, on ? (this.player?.id ?? 'player') : null);
+    if (!on) this.simLike?.horseLead?.(h.id, null);
+    return h.lead;
+  }
+  /** a line from the quest (narrative's herd.lines keys: start, bolt, corner, rack, cab, done) */
+  private horseBark(line: string) { const h = this.horse; if (!h) return; const v = this.horseView(); this.emit('bark', { id: `horse:${h.id}`, pool: 'horse', line, bark: line, at: v ? [v.x, 0, v.z] : null }); }
+  private updateHorse(dt: number) {
+    const h = this.horse, p = this.player; if (!h || !p) return;
+    const v = this.horseView(); if (!v) return;
+    const pos = p.position();
+    if (h.herd) {
+      h.herdT += dt;
+      const r = stepHerd(h.herd, { x: v.x, z: v.z, bolting: v.state === 'bolt' }, { x: pos[0], z: pos[2] }, dt);
+      this.simLike?.horseLure?.(h.id, r.lure);
+      for (const e of h.herd.events) this.horseBark(e);
+      if (h.herdT > 6 && !h.flavour.has('rack')) { h.flavour.add('rack'); this.horseBark('rack'); } // she's been at the racks on 37th
+      if (!h.flavour.has('cab') && (this.simLike?.vehicles ?? []).some((c: { x: number; z: number; speed?: number }) => Math.hypot(c.x - v.x, c.z - v.z) < 9 && (c.speed ?? 0) < 0.5)) { h.flavour.add('cab'); this.horseBark('cab'); }
+    }
+    if (h.soothe) {
+      const d = Math.hypot(v.x - pos[0], v.z - pos[2]);
+      const r = stepSoothe(h.soothe, { dist: d, speed: this.pc.speed, sprinting: this.pc.sprinting, broke: h.broke }, dt);
+      h.broke = false;
+      if (r === 'broken') this.emit('notice', { kind: 'horseStartled', id: h.id });
+      if (r === 'done' && !h.flavour.has('soothed')) { h.flavour.add('soothed'); if (this.inv.has(p.lead, 'item.sugar_cubes')) this.inv.take(p.lead, 'item.sugar_cubes'); this.emit('notice', { kind: 'horseCalm', id: h.id }); }
+    }
+    if (h.leadWanted && h.lead && this.pc.sprinting) { h.lead = false; this.simLike?.horseLead?.(h.id, null); this.emit('notice', { kind: 'leadDropped', id: h.id }); }
+  }
+  /** the context button beside the horse: soothe (o5), take the halter (o6) */
+  private horseContext(p: V3) {
+    const h = this.horse, v = this.horseView(); if (!h || !v) return null;
+    if (Math.hypot(v.x - p[0], v.z - p[2]) > SOOTHE.withinM + 0.5) return null;
+    if (h.soothe && !h.soothe.done && !h.soothe.holding) return { kind: 'sootheHorse', label: 'Soothe her', target: `horse:${h.id}` };
+    if (h.leadWanted && !h.lead) return { kind: 'takeHalter', label: 'Take the halter', target: `horse:${h.id}` };
+    return null;
+  }
+
   private updateTeach(dt: number) {
     const T = this.teach, p = this.player; if (!p) return;
     // walking: "push to the rim to run" after 20 m without sprinting; sprinting is the use
@@ -1433,7 +1523,7 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ one context button (TOUCH_CONTROLS.md)
   /** What the single context button would do right now, highest priority first. The UI shows `label`. */
-  contextAction(): { kind: 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
+  contextAction(): { kind: 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
     const p = this.player.position();
     const enc = [...this.policeSys.units.values()].find((u) => u.state === 'encounter' && Math.hypot(u.x - p[0], u.z - p[2]) < 6);
@@ -1464,6 +1554,7 @@ export class Gameplay {
     // on foot with nobody to fight and nothing else here: say hello to a passer-by (hold / alt: mouth off)
     for (const a of this.ai.agents.values()) if (a.wounded && a.alive && !a.spared && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < Gameplay.DOWNED.spareR) return { kind: 'spare', label: 'Leave him be', target: a.id };
     { const c = this.confrontedBy(); if (c) return { kind: 'shoveBack', label: 'Shove back', target: `ped:${c.pedId}` }; }
+    { const hc = this.horseContext(p); if (hc) return hc as never; }
     // a witness on his way to report you, within reach: lean on him, or (hold) pay him off (narrative M1 o7b's verbs)
     for (const w of this.witnesses.list.values()) {
       if (w.perp !== this.player?.id || (w.state !== 'toReport' && w.state !== 'calling')) continue;
@@ -1488,6 +1579,8 @@ export class Gameplay {
       case 'payOff': { const r = this.policeSys.reportFor(this.player.id); this.bribe(a.target!, expectedBribeOf(r?.heat ?? 1)); break; }
       case 'pickUp': this.loot(); break;
       case 'leanOnWitness': if (a.target) this.intimidate(a.target); break;
+      case 'sootheHorse': if (this.horse?.soothe) this.horse.soothe.holding = true; break;
+      case 'takeHalter': this.leadHorse(true); break;
       case 'shoveBack': { const c = this.confrontedBy(); if (c) { this.confronts.delete(c.pedId); this.startBrawl(c.pedId, 'shoved'); } break; }
       case 'takedown': this.takedown(); break;
       case 'answerPhone': this.phones.answer(this.player.lead, a.target!); break;
@@ -1599,6 +1692,7 @@ export class Gameplay {
     if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); if (this.lastLock) this.teach.did('lock_on'); }
     this.updateGunner(dt);
     this.updateTeach(dt);
+    this.updateHorse(dt);
     if (this.pendingFurniture) { const f = this.pendingFurniture; this.pendingFurniture = null; this.bindFurniture(f); }
     this.streamFurniture();
     const T0 = now();
@@ -1940,7 +2034,6 @@ export class Gameplay {
   registerCop(id: string) {
     if (this.actors.has(id)) return;
     const u = this.policeSys.units.get(id); if (!u) return;
-    if (u.kind === 'helicopter') return;
     this.healthSys.register(id, { maxHp: 110 });
     const P = this.policeSys;
     this.actors.set(id, { id, kind: 'cop', team: 'police', pos: () => { const v = P.units.get(id); return v ? [v.x, this.world.ground(v.x, v.z), v.z] : [0, -100, 0]; }, yaw: () => P.units.get(id)?.yaw ?? 0, stance: () => 'stand', vehicleId: u.kind.endsWith('car') ? id : undefined });
@@ -1960,6 +2053,26 @@ export class Gameplay {
     const u = this.policeSys.addUnit(kind, pct, x, z, o);
     this.registerCop(u.id);
     return u;
+  }
+
+  /**
+   * The city's police on foot before anything happens (engine audit: until now only the test scene placed any, so no
+   * street cop could witness or stop anyone): fixed posts at the four big squares and walking beats along the
+   * avenues. `resolve` is the engine's street-name resolver (narrative's corner strings); points it can't place are
+   * skipped. Gameplay owns the density: BEAT_POSTS. Returns what it registered.
+   */
+  registerBeatPosts(resolve: (corner: string) => { x: number; z: number } | null | undefined) {
+    const at = (alts: readonly string[]) => { for (const a of alts) { const p = resolve(a); if (p && Number.isFinite(p.x)) return [p.x, p.z] as [number, number]; } return null; };
+    const out: { name: string; unit: string; beat: number }[] = [];
+    for (const b of BEAT_POSTS) {
+      const pts = b.points.map(at).filter((x): x is [number, number] => !!x);
+      if (!pts.length) continue;
+      const [x, z] = pts[0], pct = this.policeSys.precinctAt(x, z).id;
+      const u = this.policeSys.addUnit('foot', pct, x, z, { beat: pts.length >= 2 ? pts : undefined });
+      this.registerCop(u.id);
+      out.push({ name: b.name, unit: u.id, beat: pts.length });
+    }
+    return out;
   }
 
   // ------------------------------------------------------------------ queries for UI, scene and engine

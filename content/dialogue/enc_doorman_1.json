@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_doorman_1",
+  "context": "W 24th St & 9th Ave, the big Chelsea apartment block. A doorman with a racing form.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.doorman",
+      "emotion": "pleading",
+      "text": "Watch my door. Five minutes. I've got two dollars on the fourth at Belmont."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.doorman",
+      "emotion": "pleading",
+      "text": "Smile at the tenants. Nobody comes in who doesn't belong. You'll know."
+    }
+  ]
+}

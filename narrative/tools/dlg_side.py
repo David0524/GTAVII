@@ -105,8 +105,14 @@ s("dlg.side_fire_escape_gardens_1", "Moretti's wager about fire-escape tomatoes.
 s("dlg.side_fire_escape_gardens_2", "Judging the shots.", ("char.anna_moretti", "grudging", "Hm. Number nine's better than mine. Whose is it? …Carmen Arce. Of course it is."))
 s("dlg.side_four_pianos_1", "The Tibors' truck on W 35th St: János, the father, and his son Laci.", (JAN, "practical", "Four pianos, one old man, one son, one rope. You see the problem."), (JAN, "practical", "Up five flights. The piano doesn't care. Neither should you. Lift on 'three'."))
 s("dlg.side_four_pianos_2", "Paid on the landing.", (JAN, "breathless", "Laci, the corner! …Ah. Good. Twenty-five dollars. And our phone number, for next time."))
-s("dlg.side_garden_runaway_1", "Seventh Ave. A horse trots past a stalled bus.", ("npc.ice_house_worker", "panicked", "That's Duchess! From the horse show! Don't chase her, she runs faster when you chase!"), ("npc.ice_house_worker", "panicked", "Get ahead of her. Sugar. She'll do anything for sugar. Like my brother."))
-s("dlg.side_garden_runaway_2", "Back at the stable door.", ("npc.ice_house_worker", "relieved", "Duchess. You walked down Seventh Avenue against traffic. You're a New Yorker now."))
+s("dlg.side_garden_runaway_1", "The Garden's stable ramp, W 31st St. A snapped lead rope on the cobbles.",
+  ("npc.show_groom", "panicked", "She's gone! Duchess! Snapped her rope on the ramp and went up Seventh!"),
+  ("npc.show_groom", "panicked", "Don't chase her. Chase a horse and she runs to Albany. Get ahead of her."),
+  ("npc.show_groom", "urgent", "If she bolts, stand still. She'll stop and look. She's nosy, like my wife."),
+  ("npc.show_groom", "urgent", "Sugar settles her. My tin's empty. The counter at Thirty-Fifth keeps a bowl."))
+s("dlg.side_garden_runaway_2", "Back at the ramp. Duchess noses the groom's pockets.",
+  ("npc.show_groom", "relieved", "Duchess. Up Seventh against the traffic and back. You're a New Yorker now."),
+  ("npc.show_groom", "wry", "Forty dollars. And a stub for the fights. Don't tell the show what I paid you in."))
 s("dlg.side_garment_rush_1", "37th & Seventh, morning gridlock.", ("char.dwayne_little", "cocky", "Racks to the dock on Thirty-Fifth. Gridlock's yours to solve. Side streets, genius."))
 s("dlg.side_garment_rush_2", "Pay at the loft door.", ("char.dwayne_little", "impressed", "Under seven minutes. Through that? Okay. You're not a used-to-be. You're a might-be."))
 s("dlg.side_hack_license_1", "Taxi-licence bureau, a clerk behind three inches of glass (Teddy).", ("npc.bank_teller", "flat", "Seven forms. Form A needs Form C. Form C needs a doctor. The doctor needs Form A."), (T, "dry", "So nobody gets a license."), ("npc.bank_teller", "flat", "Somebody does. Usually on Thursdays."))

@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_lost_shoe_1",
+  "context": "W 37th St & 6th Ave. A fit model (adult) in one shoe on the showroom steps.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fit_model",
+      "emotion": "panicked",
+      "text": "I left a shoe somewhere between Seventh and here. The buyers sit in four minutes."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.fit_model",
+      "emotion": "panicked",
+      "text": "The freight elevator at the Seventh Ave end. It ate my shoe. It eats everything."
+    }
+  ]
+}

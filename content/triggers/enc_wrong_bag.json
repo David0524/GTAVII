@@ -1,0 +1,29 @@
+{
+  "id": "trigger.enc_wrong_bag",
+  "volume": {
+    "at": "W 22nd St & 10th Ave",
+    "radius": 60
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "08:00",
+      "22:00"
+    ],
+    "weather": [
+      "any"
+    ],
+    "notDuringMission": true,
+    "minActs": 1
+  },
+  "once": true,
+  "cooldownMin": 0,
+  "do": [
+    {
+      "type": "encounter",
+      "spec": "mission.side_wrong_bag",
+      "systemic": true,
+      "note": "Small stranger (density pass, 3 Dec 2026). Starts when the player walks within 60 m in the time window; the NPC calls out (first line as a bark). Walking away for 150 m ends it with no penalty and it can fire again."
+    }
+  ]
+}

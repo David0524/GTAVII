@@ -1683,3 +1683,77 @@ delphine:act3    mh_delphine_suit
 **Lapel free-edge shading:** edges are now keyed by position, not vertex index. A UV seam inside a lapel splits its vertices, and an index-keyed edge there counted once and read as the dark free edge.
 
 **Delphine's camel lapel:** her trench has no lapel tags, so the shading never applied to it. At the current build the close-up shows no smudges; the earlier ones went with the vcol / hole-rule fixes (board 64).
+
+### Procedural cloth and skin bump: the same TSL no-op, fixed (2026-12-02)
+**Problem:** `characterMaterial()` (procedural garments, body skin, leather) used TSL's `bumpMap(h)`. That differentiates by re-sampling texture nodes at offset UVs, so the procedural height (noise, attribute creases, triplanar swatches) gave almost no relief. It was the same finding as the kits.
+
+**Fix:**
+- The surface-gradient (Mikkelsen) bump from screen-space derivatives of the height, as in `build/rbGarment.ts`.
+- Each high-frequency term fades by pixel footprint (`fwidth(p)`) so nothing sparkles at distance: pores at 1600/m, cloth noise at 300/m, the swatch detail, and leather grain.
+- The cloth bump scale is halved to 0.00035; at full strength the close-up weave read coarse.
+- `?oldbump=1` in the test scenes renders the old path for A/B.
+
+**Checked (lineup, 4 crowd people):**
+- Close-up (1.3 m): visible knit and twill relief where it was flat.
+- At 3.2 m: slightly more texture.
+- At 7 m: a mean pixel difference of 0.07/255 versus before, so no sparkle.
+
+**Seen in the same shots (procedural crowd garments, not kits), now fixed:**
+- **Dark wedges at a tucked shirt's waist:** the tucked-in part of the shirt (offset 0.005 + 1.2·fit ≈ 1.7 cm) sat *outside* the trouser waist (0.006 + fit ≈ 1.4 cm), so it covered the trousers and the belt (1.8 cm) showed through it in wedges.
+  - A tucked top now drops under the bottoms' offset by 4 mm below the waistband.
+  - An untucked top clears the waistband by 8 mm.
+  - An untucked top that covers the belt hides it.
+  - An untucked hem always reaches 5 cm past the bottoms' top, so low-rise 1970s jeans can't leave a band of belly.
+- **The "beige gap":** not a bug. It was a tan work shirt hanging below an open navy work jacket, checked by ray-casting the front-most surface: slot 1 shirt under slot 3 jacket. It reads like skin only because of the shirt's colour.
+
+### No-child rule check (oversight, 2026-12-02)
+- **The stroller** was a catalogue line in `docs/WARDROBE_1974.md` only; it was never in a spawnable outfit, prop set or archetype.
+  - The line is removed.
+  - The child rows of references 551667 and 551668 are annotated "Reference only: children not depicted in game", as are the children's shoe, sock and demographics rows.
+- **`tests/adults-only.test.ts`** (runs with `npm test`) checks:
+  - 5000 generated bodies are all ≥ 18, by both appearance age and morph age.
+  - Requested child or invalid ages (−5, 0, 8, 11, 15, 17, 17.9, NaN) still build adults.
+  - The child morph target never gets more weight than at 18.
+  - Cast sheets with a child age written in build adults.
+  - 3000 generated outfits carry no child prop (stroller, pram, buggy, baby).
+- **Bug the test caught:** a NaN `minAge`/`maxAge` gave a NaN age, which then failed the adult clamp. Non-finite bounds now fall back to the defaults (`generateAppearance`).
+
+### Board-65 defects and the walk knees (oversight, 2026-12-02) — shot 69
+- **Delphine's trench, trousers poking through at the hip and pocket:** gone in the close-ups after the layering pass and the skirt bones.
+- **Corrugated folds on the trench belly and camel jacket:** on outerwear (slot 3) the front-of-hip and waist fold sites are now off, other sites run at 0.6×, and the fold frequency is 110 rad/m instead of 170 (heavier cloth). Both belly close-ups are smooth.
+- **The light flap at Teddy's shoulder and the torn back of his collar.** Two causes:
+  1. The suit's trouser UV rectangle (slot 2) also caught 30 vertices of the jacket's upper collar. They took the trousers' colour normalisation and counted as an under-layer. Bottoms above the chest are now reassigned to the outer layer (or the top) at fit time.
+  2. My new layering pass (a590d21f) also ran around the collar, where the pieces fold over each other by design, and tore the back of the neck into jagged shirt, jacket and skin patches. That's the spot a third-person camera looks at most. The pass now runs only below the chest and skips role-tagged vertices.
+  - **Checked:** the back-of-neck close-up is clean again, and the polo belly fix still holds. `?nolayer=1` disables the pass for A/B.
+- **Walk knees (crouched, pelvis low):** `tools/characters/knees.ts` measures knee flexion and hip height over the walk cycle.
+  - The source Walk_Loop has a stance knee of 26° mean (9° minimum) and the hip at 0.949 of leg length.
+  - Ours had 30–32° mean, a 12–16° minimum and the hip at 0.92. The pelvis averaged 0.889 m against a 0.927 m rest: retargeted onto our longer legs, the walk sat 4% low.
+  - **Fix (Animator):** the pelvis lifts by gait (3.2% of rest height at a walk, 1.2% at a jog). Each knee unbends analytically by exactly what keeps its foot in place (d = 2L·cos(k/2), with the thigh pitched back half the change). It needs no foot IK, so the baked crowd gets it too.
+
+| walk at 1.4 m/s | stance knee mean | stance knee min | swing knee max | hip / leg |
+|---|---|---|---|---|
+| source Walk_Loop | 26.0° | 9.2° | 87.7° | 0.949 |
+| ours, before | 29.8–31.5° | 4.6–16.5° | 105.8–108.2° | 0.919–0.923 |
+| ours, after | 12.4–15.4° | 4.6–11.9° | 100.5–103.0° | 0.949–0.955 |
+
+### Disarm (gameplay's disarm verb; oversight list item 5, 2026-12-03) — shot 70
+- **`attacker.disarm(victim)` and `victim.disarmed(attacker)`**, called in the same frame. These are paired actions: authored body motion (`disarm_body`, `disarmed_body`) plus hand IK.
+  - **Attacker (1.1 s):** a short step in. The left hand goes to the victim's real wrist and the right hand to the gun, then the wrench (a twist to the right, the wrist turned down and across). The right hand pulls the gun back to the chest.
+  - **Victim (1.4 s):** the gun arm is held and wrenched along the same path, then a stumble back (pelvis 16 cm back) with hands up, held 0.7–1.1 s.
+  - **One shared hand path:** both sides IK to the victim's wrist at the start plus the wrench offset, so the hands meet whichever character updates first. Measured: the attacker's left hand stays 0.0 cm from the victim's wrist through the wrench. The right hand sits on the gun body, 11–13 cm from the muzzle.
+- **Events:**
+  - `'contact'` { hand: 'l', what: 'wrist' } at 0.22 s.
+  - `'disarm'` { from: victim, by } at 0.6 s. Gameplay swaps the weapon then.
+- **New:** `setWeapon(kind, { inHand: true })` equips straight into the hand, drawn, with no reach to the holster (a taken gun, a pickup). Use `victim.setWeapon(null); attacker.setWeapon(kind, { inHand: true })`.
+- **Test scene:** `scene=leads&disarm=0.9[&gap=0.9]` (Teddy takes Nick's pistol; the scene does gameplay's swap on the event).
+- **Crouch-walk** already existed: `Crouch_Fwd_Loop` and `Crouch_Idle_Loop` under locomotion mode `'crouch'`. That is gameplay's crouch-sneak. The walk-knee fix doesn't touch it (its lift is zero while crouched).
+- **Still open:**
+  - The victim's step back is a pelvis offset, not a root move. Gameplay should move the root about 0.15 m back if the victim should stay there.
+  - Authored and procedural, not mocap: the wrench has no wrist roll.
+
+**vs GTA V / RDR2:** both play a paired disarm from mocap, with a synced camera. Ours uses the same structure (paired clips, contact and swap events, hand IK onto the partner) without the mocap nuance.
+
+### Uniform colours (engine report, 2026-12-03)
+- `npc.beat_cop`'s narrative palette [navy, white, black] was applied over the police preset (only vendors were exempt), so cops wore white trousers.
+- Every uniform preset now keeps its colours.
+- Test: the uniform case in `tests/adults-only.test.ts` (palette applied, trousers stay navy, flare 0.015).
