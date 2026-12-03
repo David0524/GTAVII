@@ -70,6 +70,8 @@ export interface Ped {
   memKind?: string; memT?: number; greetCd?: number;
   /** grudge against the player 0..3 (memory.ts) and when it last changed; forgive = say so next time */
   grudge?: number; grudgeT?: number; forgive?: boolean;
+  /** standing on something above the ground they're on (m): the coffee van's floor at the hatch */
+  yOff?: number;
   /** someone within 1.8 m on the last walk step (update LOD stays off) */
   crowded?: boolean;
   /** seconds held up near the kerb (joins the crossing crowd) */

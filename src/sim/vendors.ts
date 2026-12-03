@@ -250,6 +250,7 @@ export class Vendors {
     }
     p.state = 'vendor'; p.v = 0; p.timer = Infinity; p.onRoad = !!def.kerbside; // (in the van, at the hatch)
     if (def.kerbside) S.parking?.reserve(`vendor:${spot}`, cx, cz, 5.5);
+    if (def.kerbside) p.yOff = 0.8; // on the box floor at the hatch (vehicles: van_coffee floor 0.8 m)
     // monte: dealer + shills around the box, a lookout up the block
     if (kind === 'monte') {
       const shill = this.arch('npc.monte_shill', 'npc.loiterer'), look = this.arch('npc.monte_lookout', 'npc.loiterer');
@@ -298,6 +299,7 @@ export class Vendors {
     const S = this.S;
     if (v.def.kerbside) S.parking?.release(v.id);
     for (const q of [v.ped, ...v.crew, ...v.queue, ...v.watchers]) if (q && q.alive && q.vendor === v.id) q.vendor = undefined;
+    if (v.def.kerbside && v.ped) v.ped.yOff = undefined;
     for (const q of v.queue) if (q.alive && q.state === 'queue') q.timer = 0;
     for (const q of v.watchers) if (q.alive && q.state === 'watch') q.timer = 0;
     if (S.spotOwner[v.spot] === v.ped?.id) S.spotOwner[v.spot] = -1;

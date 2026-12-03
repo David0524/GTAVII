@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03T12:10:00.278Z",
+  "generated": "2026-12-03T12:18:09.807Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -12,9 +12,9 @@
       "peds": 400
     },
     "stepMs": {
-      "avg": 2.076,
-      "p95": 2.759,
-      "max": 53.633
+      "avg": 2.058,
+      "p95": 2.674,
+      "max": 50.24
     },
     "failures": {
       "vehOffRoad": 0,
@@ -212,8 +212,8 @@
     },
     "stepMs": {
       "avg": 0.452,
-      "p95": 0.758,
-      "max": 15.682
+      "p95": 0.765,
+      "max": 23.387
     },
     "failures": {
       "vehOffRoad": 0,
@@ -468,6 +468,7 @@
       "maxQueue": 3,
       "maxWatchers": 4,
       "vanClash": 0,
+      "vanFloor": 0,
       "count": 7,
       "byKind": {
         "shoeshine": 1,
@@ -503,6 +504,7 @@
       "maxQueue": 3,
       "maxWatchers": 7,
       "vanClash": 0,
+      "vanFloor": 0,
       "count": 5,
       "byKind": {
         "monte": 1,
@@ -537,6 +539,7 @@
       "maxQueue": 6,
       "maxWatchers": 0,
       "vanClash": 0,
+      "vanFloor": 0,
       "count": 8,
       "byKind": {
         "coffee_cart": 3,
@@ -562,6 +565,7 @@
       "maxQueue": 0,
       "maxWatchers": 0,
       "vanClash": 0,
+      "vanFloor": 0,
       "count": 0,
       "byKind": {},
       "sales": 0,
