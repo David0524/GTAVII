@@ -191,7 +191,7 @@ S("dlg.m27_wurtz_club", "M27 o1. (Delphine.) Rita's bar. Wurtz on a stool, mints
     ch("Give him nothing.", "l_nothing", setRelationships=r((D, WUR, -1)))),
   L("l_bauer", D, "low", "Ray Bauer. Since March of seventy-three, Tuesdays and Fridays. Now get out of Rita's bar."),
   L("l_bauer2", RIT, "cold", "Sugar… that man has a wife and a mortgage. You just sold him for a quiet month.", goto="l_end"),
-  L("l_nothing", D, "cold", "I don't know any names, Lieutenant. I don't even own a radio."),
+  L("l_nothing", D, "cold", "I don't know any names, Lieutenant. I can't even work a toaster."),
   L("l_nothing2", WUR, "cold", "Then the club pays double till you remember. Good night.", goto="l_end"),
   L("l_end", D, "inner", "His photographs keep him safe. So I'll keep his photographs. They're safer with me."))
 S("dlg.m27_wurtz_showroom", "M27 o3. (Nick.) Varelas showroom. Wurtz runs a finger down a mink. Brannock behind him.",

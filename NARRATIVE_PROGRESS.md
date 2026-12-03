@@ -1294,3 +1294,7 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
   - dlg.m22_lobby_deals l3. Nora now names her paper: "the Dispatch".
   - dlg.m23_marcus l4. It pays off his M6 "I hope you never do."
   - dlg.m23_token_booth l2.
+
+## Writing-quality pass 9 (3 Dec): M25–M27
+- **Changed voiced line (1):** dlg.m27_wurtz_club l_nothing. Delphine's M27 line called back to her M8 line "I don't even own a radio", which pass 3 replaced with "I can't work a toaster". The callback now matches.
+- **Left alone:** M25's car scene ("I waited in this car once and said nothing. Not twice.") and Prentiss's exit in M26 ("…Can I call you Teddy? No. Okay.") are the payoffs this pass protects.
