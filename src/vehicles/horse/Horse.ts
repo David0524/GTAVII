@@ -10,7 +10,7 @@
  *   h.setLod(0..3); h.dispose();
  */
 import * as THREE from 'three/webgpu';
-import { color, float, mix, positionGeometry, normalGeometry, texture, bumpMap, smoothstep, length, positionView, attribute, uv, modelViewMatrix, vec4, vec2 } from 'three/tsl';
+import { color, float, mix, positionGeometry, normalGeometry, texture, bumpMap, smoothstep, length, positionView, attribute, uv, modelViewMatrix, vec4, vec2, select, frontFacing } from 'three/tsl';
 import { HairNodeMaterial } from './hairShading';
 import { bones, B, BUILDS, withers, type HorseBuild } from './rig';
 import { bodyGeometry, bodyCached, bodyGeometryAsync, type HorseLod } from './body';
@@ -170,10 +170,13 @@ export class Horse {
       hm.hairDepthNode = attribute('hairD', 'float') as N;
       hm.hairRoughnessNode = float(0.32) as N;
       hm.hairDensityNode = float(0.8) as N;
-      hm.hairSpecularNode = float(0.3) as N; // our sun is bright: the cuticle highlight reads as grey plastic at full strength
+      // the stock physical model's sky reflection (IBL) turns cards seen edge-on into grey slabs; the hair lobes carry the highlight
+      hm.specularIntensity = 0;
+      hm.hairSpecularNode = (select as N)(frontFacing, float(0.3), float(0.06)) as N; // our sun is bright: the cuticle highlight reads as grey plastic at full strength; the backs of cards seen edge-on (the near side of a mane falling off) get little
     }
     hm.colorNode = (texture(strandTexture(), uv()) as N).rgb.mul(attribute('color', 'vec3')) as N;
-    hm.opacityNode = (texture(strandTexture(), uv()) as N).a as N;
+    // the strand mips thin out with distance and the cards turn to see-through grey against a bright ground: hold coverage up
+    hm.opacityNode = (texture(strandTexture(), uv()) as N).a.mul((length(positionView) as N).sub(1.2).mul(0.45).clamp(0, 2.2).add(1)) as N;
     this.hairMat = hm;
     this.eyeMat = new THREE.MeshPhysicalNodeMaterial({ vertexColors: true, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.02, ior: 1.38 });
     this.mats.push(this.bodyMat, this.hairMat, this.eyeMat);

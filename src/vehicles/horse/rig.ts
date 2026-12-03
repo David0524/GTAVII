@@ -11,6 +11,18 @@
 export type HorseBuild = 'light' | 'draft';
 export type V3 = [number, number, number];
 
+/**
+ * The face's length: points more than 0.2 m down the face from the poll are moved further down it, so the
+ * head is long and tapered for its neck. `headStretch` maps a rest offset from the poll (dy, dz, unscaled)
+ * to where it now sits; body, tack, gait and coat all go through it so they stay in register.
+ */
+export const HEAD_STRETCH = 0.2;
+export function headStretch(dy: number, dz: number): [number, number] {
+  const a = -0.835 * dy - 0.551 * dz, f = 0.551 * dy - 0.835 * dz;
+  const a2 = a + Math.max(0, a - 0.2) * HEAD_STRETCH;
+  return [-0.835 * a2 + 0.551 * f, -0.551 * a2 - 0.835 * f];
+}
+
 export interface BoneDef { name: string; parent: number; pos: V3 }
 
 export const LEGS = ['FL', 'FR', 'HL', 'HR'] as const;

@@ -1447,3 +1447,14 @@ smoking and then burning.
     - RDR2's mane has thousands of strands. Ours has about 200 cards.
     - RDR2's muscle deforms with the gait. Ours is skinned bones only.
   - Next on this axis: muzzle skin and whiskers, a fur-shell pass for the near LOD, and mane and tail springs.
+
+### Horse silhouette pass (oversight on the vs RDR2 board: "still a clay toy at 4 m")
+- **Mane visible:**
+  - Duchess's plaits were cast from the off side at a slant, so they landed low on the neck and were hidden. They now sit on top of the crest as 15 larger knobs, and the top line reads from either side.
+  - Full manes showed grey slabs from the near side: the hair material kept the stock physical model's sky reflection on cards seen edge-on. That's off now (`specularIntensity = 0`; the hair lobes carry the highlight). Card backs get a weaker cuticle highlight, and coverage holds up with distance.
+- **Head:** the face is about 20% longer below the eyes (`headStretch` in rig.ts, shared by body, tack, gait and coat so the bit, noseband, chin ring and grazing reach stay in register). The nasal bone and muzzle taper. The blaze narrows, has a ragged edge and stops above the nostrils. The muzzle keeps its dark skin with a pink snip between the nostrils.
+- **Neck:** wider at the shoulder, narrow and deep at the throatlatch, with an arched crest on the top line.
+- **Legs:** flat cannon bone with a separate flexor tendon behind it, bigger knees, hocks and fetlocks, smaller hooves, and a coronet band of hair above the hoof wall.
+- **Body:** the belly line is higher and the barrel a little shorter, so the legs no longer look short.
+- **Shots:** `horse_vs_rdr2.jpg` adds two side views at about 4 m on the same camera, Duchess and a full-maned working horse. It's the side-view check against a Standardbred photo; the photo isn't ours to include. All horse boards are refreshed.
+- **Left for polish:** fur shells, whiskers, muzzle skin detail, and mane and tail springs.

@@ -118,7 +118,7 @@ export function coatColours(c: Coat, pos: Float32Array, part: Uint8Array, leg: I
       col = mixc(col, points, sst(1.95, 2.05, y) * 0.8);
     }
     // muzzle: darker, softer
-    if (p === PART_ID.muzzle) col = mixc(col, muzzle, 0.8);
+    if (p === PART_ID.muzzle) col = mixc(col, muzzle, 0.92);
     // white markings
     if (li >= 0 && c.socks[li] > 0) {
       // a soft, ragged edge where the white hair meets the coat
@@ -136,8 +136,9 @@ export function coatColours(c: Coat, pos: Float32Array, part: Uint8Array, leg: I
       if (onFace) {
         if (c.face === 'star') m = Math.hypot(across / 0.035, (along - 0.15) / 0.045) < 1 ? 1 : 0;
         if (c.face === 'stripe') m = across < 0.016 + along * 0.02 && along > 0.12 && along < 0.46 ? 1 : 0;
-        if (c.face === 'blaze') m = across < 0.04 + along * 0.05 && along > 0.1 && along < 0.6 ? 1 : 0;
-        if (c.face === 'snip') m = Math.hypot(across / 0.025, (along - 0.5) / 0.04) < 1 ? 1 : 0;
+        // a blaze narrows down the nasal bone and stops above the nostrils (the muzzle keeps its dark skin, a pink snip between)
+        if (c.face === 'blaze') m = p === PART_ID.muzzle ? (across < 0.016 && along < 0.6 ? 1 : 0) : (across < 0.028 + along * 0.03 + (noise3(x * 30, y * 30, z * 30, c.seed + 5) - 0.5) * 0.012 && along > 0.08 && along < 0.53 ? 1 : 0);
+        if (c.face === 'snip') m = Math.hypot(across / 0.02, (along - 0.56) / 0.04) < 1 ? 1 : 0;
       }
       if (m) col = p === PART_ID.muzzle ? mixc(white, pink, 0.5) : white.slice();
     }

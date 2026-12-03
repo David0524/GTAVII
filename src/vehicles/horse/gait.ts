@@ -13,7 +13,7 @@
  * Output: model-space rotation and position per bone (q, p); `apply` turns them into local transforms.
  */
 import * as THREE from 'three/webgpu';
-import { bones, B, LEG_BONES, LEGS, type HorseBuild, type LegId, type BoneDef } from './rig';
+import { bones, B, LEG_BONES, LEGS, headStretch, type HorseBuild, type LegId, type BoneDef } from './rig';
 
 export type HorseState = 'stand' | 'graze' | 'walk' | 'trot' | 'bolt' | 'eat' | 'led' | 'soothe' | 'look';
 export interface GaitInput {
@@ -215,7 +215,8 @@ export class HorseGait {
   private neckDist(k: number): [number, number, number] { return [0.4 + 0.32 * k, 0.35 - 0.17 * k, 0.25 - 0.15 * k]; }
   private reachNeck(y: number, lo: number, hi: number, head = 0, dist = 1) {
     const R = this.rest;
-    const muzzleRest = new THREE.Vector3(0, R[B.head].y - 0.47, R[B.head].z - 0.31);
+    const [mdy, mdz] = headStretch(-0.47, -0.31);
+    const muzzleRest = new THREE.Vector3(0, R[B.head].y + mdy, R[B.head].z + mdz);
     const drop = this.neckP * 0.07;
     const at = (n: number) => {
       let q = new THREE.Quaternion(), p = R[B.neck1].clone(); p.y -= drop;

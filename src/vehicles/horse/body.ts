@@ -6,7 +6,7 @@
  * Geometry is per build and LOD and shared by every horse; coat colours are per horse (coat.ts).
  */
 import * as THREE from 'three/webgpu';
-import { bones, B, LEG_BONES, BUILDS, LEGS, type HorseBuild, type V3, type BoneDef } from './rig';
+import { bones, B, LEG_BONES, BUILDS, LEGS, HEAD_STRETCH, type HorseBuild, type V3, type BoneDef } from './rig';
 import { mesh, fieldOf, primDist, PART_ID, type Prim, type Part } from './sdf';
 
 export type HorseLod = 0 | 1 | 2 | 3;
@@ -24,8 +24,8 @@ export function prims(build: HorseBuild, bd: BoneDef[]): Prim[] {
     out.push({ kind: 'cone', a: P(a), b: P(b), r: [ra * k * (o.w ?? 1), rb * k * (o.w ?? 1), 0], k: kk * k, bone, part, leg, sx: o.sx, floor: o.floor });
   const W = D.wide, S = -1;
   // trunk
-  ell([0, 1.18, -0.02], [0.31, 0.35, 0.56], 0.08, S, 'body', -1, W);
-  ell([0, 1.18, -0.52], [0.26, 0.35, 0.33], 0.08, S, 'body', -1, W);
+  ell([0, 1.2, -0.02], [0.31, 0.325, 0.52], 0.08, S, 'body', -1, W);
+  ell([0, 1.19, -0.52], [0.26, 0.335, 0.32], 0.08, S, 'body', -1, W);
   ell([0, 1.27, 0.5], [0.285, 0.32, 0.4], 0.08, S, 'body', -1, W);
   for (const s of [-1, 1]) ell([0.11 * s, 1.33, 0.6], [0.17, 0.24, 0.29], 0.06, B.pelvis, 'body', -1, W);
   for (const s of [-1, 1]) ell([0.19 * s, 1.37, 0.38], [0.07, 0.07, 0.1], 0.1, B.pelvis, 'body', -1, W);
@@ -34,25 +34,27 @@ export function prims(build: HorseBuild, bd: BoneDef[]): Prim[] {
   cone([0, 1.46, 0.35], [0, 1.42, 0.8], 0.12, 0.1, 0.06, B.pelvis, 'body', -1, { w: W });
   ell([0, 1.08, -0.8], [0.19, 0.2, 0.14], 0.07, B.chest, 'body', -1, W);
   // neck: deep and narrow
-  cone([0, 1.26, -0.7], [0, 1.56, -0.98], 0.29, 0.2, 0.1, B.neck1, 'neck', -1, { sx: 0.6, w: W });
-  cone([0, 1.56, -0.98], [0, 1.78, -1.17], 0.2, 0.135, 0.08, B.neck2, 'neck', -1, { sx: 0.66, w: Math.sqrt(W) });
-  cone([0, 1.74, -1.13], [0, 1.85, -1.25], 0.125, 0.105, 0.06, B.neck3, 'neck', -1, { sx: 0.78 });
+  cone([0, 1.26, -0.7], [0, 1.56, -0.98], 0.29, 0.19, 0.1, B.neck1, 'neck', -1, { sx: 0.68, w: W });
+  cone([0, 1.56, -0.98], [0, 1.78, -1.17], 0.19, 0.12, 0.08, B.neck2, 'neck', -1, { sx: 0.6, w: Math.sqrt(W) });
+  cone([0, 1.74, -1.13], [0, 1.85, -1.25], 0.11, 0.095, 0.06, B.neck3, 'neck', -1, { sx: 0.66 });
   cone([0, 1.47, -0.62], [0, 1.68, -0.92], 0.1, 0.085, 0.07, B.neck1, 'neck', -1, { sx: 0.8, w: W });
-  cone([0, 1.68, -0.92], [0, 1.86, -1.2], 0.085, 0.065, 0.06, B.neck2, 'neck', -1, { sx: 0.8 });
+  cone([0, 1.71, -0.9], [0, 1.88, -1.19], 0.085, 0.06, 0.06, B.neck2, 'neck', -1, { sx: 0.8 });
+  // the crest: the top line arches up between the withers and the poll
+  ell([0, 1.7, -0.86], [0.06, 0.07, 0.2], 0.07, B.neck2, 'neck');
   cone([0, 1.12, -0.82], [0, 1.36, -1.02], 0.15, 0.12, 0.08, B.neck1, 'neck', -1, { sx: 0.75 });
-  cone([0, 1.36, -1.02], [0, 1.62, -1.2], 0.125, 0.1, 0.07, B.neck2, 'neck', -1, { sx: 0.75 });
+  cone([0, 1.36, -1.02], [0, 1.62, -1.2], 0.115, 0.08, 0.07, B.neck2, 'neck', -1, { sx: 0.62 });
   // head, in a frame along the face: a = down the face from the poll toward the lips, f = out of the
   // forehead (negative toward the jaw), x = across. The face runs at the same angle as before (poll to
   // muzzle (0, -0.47, -0.31)), so the gait's muzzle reach is unchanged.
   const HU: V3 = [0, -0.835, -0.551], HN: V3 = [0, 0.551, -0.835];
-  const Hf = (x: number, a: number, f: number): V3 => [x, 1.88 + HU[1] * a + HN[1] * f, -1.27 + HU[2] * a + HN[2] * f];
+  const Hf = (x: number, a: number, f: number): V3 => { a += Math.max(0, a - 0.2) * HEAD_STRETCH; return [x, 1.88 + HU[1] * a + HN[1] * f, -1.27 + HU[2] * a + HN[2] * f]; };
   const carve = (a: V3, b: V3, ra: number, rb: number, kk: number, o: { sx?: number } = {}) =>
     out.push({ kind: 'cone', a: P(a), b: P(b), r: [ra * k, rb * k, 0], k: kk * k, bone: B.head, part: 'head', leg: -1, sx: o.sx, sub: true });
   const hb = B.head;
   // cranium and broad, flat forehead (widest across the eyes)
   cone(Hf(0, 0.0, -0.035), Hf(0, 0.16, -0.01), 0.075, 0.09, 0.04, hb, 'head', -1, { sx: 1.08 });
   // the face: the nasal bone tapering to the muzzle, flat-fronted
-  cone(Hf(0, 0.16, -0.02), Hf(0, 0.45, -0.02), 0.085, 0.057, 0.05, hb, 'head', -1, { sx: 0.84 });
+  cone(Hf(0, 0.16, -0.02), Hf(0, 0.45, -0.025), 0.082, 0.048, 0.05, hb, 'head', -1, { sx: 0.84 });
   // the deep jowl behind the jaw, then the cheek plates (masseters): round, flat discs on each side
   cone(Hf(0, 0.08, -0.1), Hf(0, 0.27, -0.09), 0.1, 0.06, 0.06, hb, 'head', -1, { sx: 0.78 });
   for (const s of [-1, 1]) {
@@ -72,8 +74,8 @@ export function prims(build: HorseBuild, bd: BoneDef[]): Prim[] {
     carve(Hf(0.05 * s, 0.505, -0.082), Hf(0.034 * s, 0.6, -0.07), 0.005, 0.004, 0.006);
   }
   // muzzle: soft and round, the upper lip rolling over the lower; chin below
-  cone(Hf(0, 0.38, -0.028), Hf(0, 0.53, -0.04), 0.052, 0.065, 0.045, hb, 'muzzle', -1, { sx: 0.97 });
-  cone(Hf(-0.038, 0.575, -0.04), Hf(0.038, 0.575, -0.04), 0.038, 0.038, 0.025, hb, 'muzzle');
+  cone(Hf(0, 0.38, -0.03), Hf(0, 0.53, -0.04), 0.047, 0.057, 0.045, hb, 'muzzle', -1, { sx: 0.9 });
+  cone(Hf(-0.03, 0.572, -0.042), Hf(0.03, 0.572, -0.042), 0.034, 0.034, 0.025, hb, 'muzzle');
   cone(Hf(-0.02, 0.548, -0.086), Hf(0.02, 0.548, -0.086), 0.018, 0.018, 0.014, B.jaw, 'muzzle');
   out.push({ kind: 'ell', a: P(Hf(0, 0.5, -0.108)), r: [0.02 * k, 0.018 * k, 0.02 * k], k: 0.02 * k, bone: B.jaw, part: 'muzzle', leg: -1 });
   // the channel between the jaw bones, under the head
@@ -107,30 +109,33 @@ export function prims(build: HorseBuild, bd: BoneDef[]): Prim[] {
       cone([0.14 * s, 1.12, -0.78], [0.15 * s, 0.95, -0.64], 0.09, 0.09, 0.13, b1, 'body', -1, { w: W });
       cone([0.17 * s, 0.93, -0.63], [0.17 * s, 0.56, -0.63], 0.1, 0.052, 0.035, b2, 'legF', li, { w: L });
       ell([0.165 * s, 0.82, -0.655], [0.075, 0.14, 0.085], 0.035, b2, 'legF', li, L);
-      ell([0.17 * s, 0.53, -0.635], [0.052, 0.062, 0.052], 0.02, b2, 'legF', li, L);
-      cone([0.17 * s, 0.5, -0.632], [0.17 * s, 0.19, -0.635], 0.04, 0.038, 0.015, b3, 'legF', li, { w: L });
-      cone([0.17 * s, 0.47, -0.603], [0.17 * s, 0.21, -0.603], 0.026, 0.029, 0.02, b3, 'legF', li, { w: L });
-      ell([0.17 * s, 0.165, -0.622], [0.048, 0.052, 0.056], 0.02, b4, 'legF', li, L);
+      ell([0.17 * s, 0.53, -0.635], [0.06, 0.068, 0.058], 0.02, b2, 'legF', li, L);
+      cone([0.17 * s, 0.5, -0.638], [0.17 * s, 0.19, -0.64], 0.037, 0.034, 0.012, b3, 'legF', li, { w: L, sx: 0.8 });
+      cone([0.17 * s, 0.47, -0.598], [0.17 * s, 0.21, -0.596], 0.024, 0.027, 0.012, b3, 'legF', li, { w: L, sx: 0.62 });
+      ell([0.17 * s, 0.165, -0.622], [0.054, 0.056, 0.064], 0.02, b4, 'legF', li, L);
       // knee: the accessory carpal bone standing out behind; the cannon's groove between bone and tendon; ergot
       ell([0.17 * s, 0.535, -0.592], [0.034, 0.04, 0.028], 0.018, b2, 'legF', li, L);
       for (const g of [-1, 1]) out.push({ kind: 'cone', a: P([0.17 * s + g * 0.035 * L, 0.45, -0.616]), b: P([0.17 * s + g * 0.035 * L, 0.24, -0.618]), r: [0.0045 * k, 0.0045 * k, 0], k: 0.024 * k, bone: b3, part: 'legF', leg: li, sub: true });
       ell([0.17 * s, 0.148, -0.578], [0.018, 0.018, 0.02], 0.02, b4, 'legF', li);
-      cone([0.17 * s, 0.16, -0.63], [0.17 * s, 0.088, -0.668], 0.036, 0.041 * F, 0.015, b4, 'legF', li, { w: L });
-      cone([0.17 * s, 0.082, -0.672], [0.17 * s, 0.012, -0.69], 0.047 * F, 0.062 * F, 0.008, b5, 'hoof', li, { floor: true });
+      cone([0.17 * s, 0.16, -0.63], [0.17 * s, 0.09, -0.666], 0.034, 0.04 * F, 0.015, b4, 'legF', li, { w: L });
+      // coronet: the band of hair standing a little proud of the hoof wall
+      cone([0.17 * s, 0.092, -0.667], [0.17 * s, 0.078, -0.672], 0.045 * F, 0.046 * F, 0.006, b5, 'legF', li);
+      cone([0.17 * s, 0.08, -0.672], [0.17 * s, 0.012, -0.69], 0.042 * F, 0.055 * F, 0.006, b5, 'hoof', li, { floor: true });
     } else {
       ell([0.16 * s, 1.1, 0.5], [0.145, 0.26, 0.26], 0.08, b1, 'body', -1, W);
       cone([0.17 * s, 1.2, 0.56], [0.18 * s, 0.99, 0.38], 0.15, 0.085, 0.14, b1, 'body', -1, { w: W });
       cone([0.22 * s, 0.97, 0.33], [0.18 * s, 0.58, 0.66], 0.105, 0.054, 0.04, b2, 'legH', li, { w: L });
       ell([0.2 * s, 0.84, 0.47], [0.075, 0.13, 0.1], 0.04, b2, 'legH', li, L);
-      ell([0.17 * s, 0.56, 0.67], [0.052, 0.068, 0.068], 0.02, b3, 'legH', li, L);
+      ell([0.17 * s, 0.56, 0.67], [0.055, 0.072, 0.074], 0.02, b3, 'legH', li, L);
       cone([0.17 * s, 0.6, 0.69], [0.17 * s, 0.6, 0.735], 0.03, 0.028, 0.02, b3, 'legH', li, { w: L });
-      cone([0.17 * s, 0.52, 0.672], [0.17 * s, 0.19, 0.635], 0.042, 0.039, 0.015, b3, 'legH', li, { w: L });
-      cone([0.17 * s, 0.5, 0.7], [0.17 * s, 0.21, 0.662], 0.027, 0.029, 0.02, b3, 'legH', li, { w: L });
-      ell([0.17 * s, 0.165, 0.642], [0.048, 0.052, 0.056], 0.02, b4, 'legH', li, L);
+      cone([0.17 * s, 0.52, 0.665], [0.17 * s, 0.19, 0.63], 0.039, 0.035, 0.012, b3, 'legH', li, { w: L, sx: 0.8 });
+      cone([0.17 * s, 0.5, 0.706], [0.17 * s, 0.21, 0.668], 0.025, 0.027, 0.012, b3, 'legH', li, { w: L, sx: 0.62 });
+      ell([0.17 * s, 0.165, 0.642], [0.054, 0.056, 0.064], 0.02, b4, 'legH', li, L);
       for (const g of [-1, 1]) out.push({ kind: 'cone', a: P([0.17 * s + g * 0.036 * L, 0.46, 0.686]), b: P([0.17 * s + g * 0.036 * L, 0.24, 0.65]), r: [0.0045 * k, 0.0045 * k, 0], k: 0.024 * k, bone: b3, part: 'legH', leg: li, sub: true });
       ell([0.17 * s, 0.148, 0.686], [0.018, 0.018, 0.02], 0.02, b4, 'legH', li);
-      cone([0.17 * s, 0.16, 0.632], [0.17 * s, 0.088, 0.592], 0.036, 0.04 * F, 0.015, b4, 'legH', li, { w: L });
-      cone([0.17 * s, 0.082, 0.588], [0.17 * s, 0.012, 0.572], 0.045 * F, 0.059 * F, 0.008, b5, 'hoof', li, { floor: true });
+      cone([0.17 * s, 0.16, 0.632], [0.17 * s, 0.09, 0.592], 0.034, 0.039 * F, 0.015, b4, 'legH', li, { w: L });
+      cone([0.17 * s, 0.092, 0.591], [0.17 * s, 0.078, 0.587], 0.044 * F, 0.045 * F, 0.006, b5, 'legH', li);
+      cone([0.17 * s, 0.08, 0.587], [0.17 * s, 0.012, 0.572], 0.041 * F, 0.053 * F, 0.006, b5, 'hoof', li, { floor: true });
     }
   });
   void bd;

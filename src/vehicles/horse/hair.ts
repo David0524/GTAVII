@@ -105,7 +105,7 @@ export function hairGeometry(build: HorseBuild, lod: HorseLod, maneStyle: ManeSt
   const poll = bd[B.head].pos;
   if (maneStyle === 'braided') {
     // show plaits: small button knots along the crest, on the off side, and one on the forelock
-    const nK = 24;
+    const nK = 15;
     const knot = (c: V3, r: [number, number, number], bone: () => [number[], number[]], id: number) => {
       const n = lod >= 2 ? 5 : 8, base = b.pos.length / 3;
       for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
@@ -118,10 +118,11 @@ export function hairGeometry(build: HorseBuild, lod: HorseLod, maneStyle: ManeSt
     for (let i = 0; i < nK; i++) {
       const t = (i + 0.5) / nK;
       const z = poll[2] + 0.09 * k + t * (bd[B.chest].pos[2] - 0.08 * k - poll[2] - 0.09 * k);
-      const hit = surfaceHit(build, [0.5, 2.4 * k, z], norm([-0.25, -1, 0]));
+      const hit = surfaceHit(build, [0, 2.4 * k, z], [0, -1, 0]);
       if (!hit) continue;
-      const c: V3 = [hit[0] + 0.008, hit[1] + 0.006, hit[2]];
-      knot(c, [0.016 * k, 0.02 * k, 0.017 * k], () => skinAt(build, 0.02, hit[1] - 0.04, hit[2]), i);
+      // hunter plaits: rolled knobs sitting up on the crest, so the top line reads from either side
+      const c: V3 = [0, hit[1] + 0.012 * k, hit[2]];
+      knot(c, [0.022 * k, 0.03 * k, 0.024 * k], () => skinAt(build, 0.02, hit[1] - 0.04, hit[2]), i);
     }
     knot([0, poll[1] + 0.005 * k, poll[2] - 0.06 * k], [0.014 * k, 0.026 * k, 0.014 * k], () => [[B.head, 0, 0, 0], [1, 0, 0, 0]], 99);
   }

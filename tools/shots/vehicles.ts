@@ -1049,6 +1049,9 @@ async function main() {
       rs.push(await camH(-1.35, 1.65, 32.1, -1.35, 1.55, 30, 40)); rl.push('ours: head side at ~2 m (RDR2: the mount/inspect camera)');
       rs.push(await camH(-2.6, 1.6, 33.6, -0.5, 1.2, 30, 50)); rl.push('ours: leading by the halter, ~4 m off the shoulder (RDR2: leading a horse on foot)');
       rs.push(await camH(3.4, 1.7, 33.4, 0.2, 1.1, 30, 50)); rl.push('ours: quarters and tail at ~4.5 m (RDR2: walking past a hitched horse)');
+      rs.push(await camH(-0.5, 1.25, 34.2, -0.5, 1.05, 30, 52)); rl.push('ours: Duchess side on at ~4 m (the Standardbred side-view check)');
+      await page.evaluate(() => { const V = window.__VEH; V.clearHorses(); V.addHorse({ seed: 3, lod: 0 }, { x: 0, z: 30, yaw: Math.PI / 2 }); V.simulate(0.5); });
+      rs.push(await camH(-0.5, 1.25, 34.2, -0.5, 1.05, 30, 52)); rl.push('ours: a full-maned working horse, same camera');
       await sheet(page, rs, 2, 640, 400, 'horse_vs_rdr2.jpg', rl);
     }
 

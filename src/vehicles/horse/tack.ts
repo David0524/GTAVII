@@ -12,7 +12,7 @@
  * Reins, driving lines, traces and the lead are live straps, rebuilt each frame between world points.
  */
 import * as THREE from 'three/webgpu';
-import { bones, B, BUILDS, type HorseBuild, type V3 } from './rig';
+import { bones, B, BUILDS, headStretch, type HorseBuild, type V3 } from './rig';
 import { skinAt, surfaceHit, surfaceExit, surfaceNormal, type HorseLod } from './body';
 import type { Quality } from '../gen/materials';
 import type { Horse } from './Horse';
@@ -153,11 +153,13 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
   const leatherC = lin(kind === 'carriage' ? 0x17130f : kind === 'show' ? 0x8e1a16 : kind === 'halter' ? 0x6a4a2a : 0x3c2616);
   const steel = lin(0xb8b8b4), brass = lin(0xc8a050);
   const poll = bd[B.head].pos;
-  const H = (d: V3): V3 => [poll[0] + d[0] * k, poll[1] + d[1] * k, poll[2] + d[2] * k];
+  const H = (d: V3): V3 => { const [dy, dz] = headStretch(d[1], d[2]); return [poll[0] + d[0] * k, poll[1] + dy * k, poll[2] + dz * k]; };
+  /** a rest poll offset (unscaled) through the face stretch, scaled: [y, z] */
+  const HP = (dy: number, dz: number) => { const [a, b] = headStretch(dy, dz); return [poll[1] + a * k, poll[2] + b * k] as const; };
   const hAxis = norm([0, -0.47, -0.31]);
   const side = (s: number, y: number, z: number): V3 => { const h = surfaceHit(build, [s * 0.5, y, z], [-s, 0, 0], 0.6); return h ?? [s * 0.08, y, z]; };
   // ------------------------------------------------ bridle / headcollar
-  const bitY = poll[1] - 0.41 * k, bitZ = poll[2] - 0.255 * k;
+  const [bitY, bitZ] = HP(-0.41, -0.255);
   const bit: Record<'L' | 'R', V3> = { L: side(-1, bitY, bitZ), R: side(1, bitY, bitZ) };
   bit.L = add(bit.L, [-0.012, 0, 0]); bit.R = add(bit.R, [0.012, 0, 0]);
   if (kind !== 'none') {
@@ -168,7 +170,7 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
     strap(build, L, cp, co, 0.022 * k, 0.006, leatherC);
     for (const s of [-1, 1]) {
       // cheekpiece: crown to the bit (or to the noseband for a halter)
-      const end = halterish ? side(s, poll[1] - 0.28 * k, poll[2] - 0.17 * k) : (s < 0 ? bit.L : bit.R);
+      const end = halterish ? side(s, ...HP(-0.28, -0.17)) : (s < 0 ? bit.L : bit.R);
       const st = crown(s);
       const pts: V3[] = [], outs: V3[] = [];
       for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([st[0] + (end[0] - st[0]) * t, st[1] + (end[1] - st[1]) * t, st[2] + (end[2] - st[2]) * t - 0.03 * Math.sin(Math.PI * t) * k]); outs.push([s, 0, 0]); }
@@ -354,12 +356,12 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
       }
       if (h.leadTo) {
         lead.mesh.visible = true;
-        const chin = halterish ? local(h, B.jaw, [0, poll[1] - 0.38 * k, poll[2] - 0.12 * k]) : local(h, B.head, bit.L);
+        const chin = halterish ? local(h, B.jaw, [0, ...HP(-0.38, -0.12)]) : local(h, B.head, bit.L);
         lead.set([chin, toLocal(h, h.leadTo)], 0.12);
       } else if (kind === 'show') {
         // the snapped lead rope (about 1 m, frayed end) hangs from the chin ring and swings with the gait
         lead.mesh.visible = true;
-        const chin = local(h, B.jaw, [0, poll[1] - 0.38 * k, poll[2] - 0.12 * k]);
+        const chin = local(h, B.jaw, [0, ...HP(-0.38, -0.12)]);
         swing += (h.gait.v * 0.08 + Math.sin(h.gait.t * 1.3) * 0.02 - swing) * Math.min(1, dt * 3);
         const mid = chin.clone().add(new THREE.Vector3(0, -0.45, swing * 0.5 + 0.03));
         const end = chin.clone().add(new THREE.Vector3(Math.sin(h.gait.t * 0.9) * 0.03, -Math.max(0.2, Math.min(0.92, chin.y - 0.04)), swing + 0.05));
@@ -371,7 +373,7 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
       const st = (s: number) => w(B.spine2, [s * 0.3 * k, 0.8 * k, saddleZ0 + 0.2 * k]);
       return {
         bitL: kind !== 'none' && !halterish ? w(B.head, bit.L) : null, bitR: kind !== 'none' && !halterish ? w(B.head, bit.R) : null,
-        chin: kind !== 'none' ? w(B.jaw, [0, poll[1] - 0.38 * k, poll[2] - 0.12 * k]) : null,
+        chin: kind !== 'none' ? w(B.jaw, [0, ...HP(-0.38, -0.12)]) : null,
         saddle: kind === 'police' ? seat : null, stirrupL: kind === 'police' ? st(-1) : null, stirrupR: kind === 'police' ? st(1) : null,
         tugL: kind === 'carriage' ? w(B.spine2, shaftTug.L) : null, tugR: kind === 'carriage' ? w(B.spine2, shaftTug.R) : null,
         traceL: kind === 'carriage' ? h.object.localToWorld(new THREE.Vector3(hameTug.L[0] * 1.1, 0.98 * k, bp(B.pelvis)[2] + 0.95 * k)) : null,
