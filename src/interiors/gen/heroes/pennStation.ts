@@ -173,6 +173,25 @@ export function genPennStation(c: GenCtx) {
   for (let x = mx0 + 7; x < mx1 - 3; x += 16) for (let z = mz0 + 9; z < mz1 - 4; z += 18) k.at(yC, () => P.trashCan(k, x + 0.7, z));
   for (const [sx2, sz2, art] of [[jx0 + 2, mz0 + 4, 'int.penn_wayfinding'], [bx - 8, bz + 10, 'int.penn_7th_ave_exit'], [bx + 8, mz1 - 8, 'int.penn_wayfinding']] as [number, number, string][]) { k.box(sx2 - 1.0, yC + 2.6, sz2 - 0.04, sx2 + 1.0, yC + 3.0, sz2 + 0.04, tint(M.black, '#1a1a1a'), { occlude: false }); for (const sx3 of [-0.8, 0.8]) k.tube([sx2 + sx3, yC + 3.0, sz2], [sx2 + sx3, yC + HC, sz2], 0.012, M.steel, 4); k.artSlot('sign', sx2, yC + 2.8, sz2 - 0.05, 1.9, 0.36, 0, -1, undefined, undefined, art); }
   k.at(yC, () => { for (let q = 0; q < 5; q++) G.bb(k, { x: ibx + 1.6 + q * 0.1, z: ibz + 0.6, yaw: r.range(0, 0.4) }, -0.2, q * 0.06, -0.15, 0.2, q * 0.06 + 0.055, 0.15, M.newsprint, 0.003); });
+  // density (v2): a retail island between the columns (coffee shop, lunch counter, florist), glass fronts on the long
+  // sides, signs above, a solid roof at 2.8 under the eggcrate; low soffit bulkheads around the walls so the hall closes in
+  const ix0 = 12.6, ix1 = 23.4, iz0 = mz0 + 32, iz1 = mz0 + 40.5, ih = 2.8;
+  k.box(ix0, yC, iz0, ix1, yC + 0.9, iz1, tint(M.terrazzo, '#6a5e52'), { collide: true });
+  k.box(ix0, yC + ih, iz0, ix1, yC + ih + 0.25, iz1, tint(M.steel, '#3a3630'), { collide: true });
+  for (const [x, w] of [[ix0, 0.15], [ix1 - 0.15, 0.15], [(ix0 + ix1) / 2 - 0.08, 0.16]] as [number, number][]) k.box(x, yC, iz0, x + w, yC + ih, iz1, tint(M.terrazzo, '#6a5e52'), { collide: true });
+  for (const [z, nz] of [[iz0, -1], [iz1, 1]] as [number, 1 | -1][]) {
+    k.box(ix0, yC + 0.9, Math.min(z, z + nz * 0.02), ix1, yC + 2.3, Math.max(z, z + nz * 0.02), M.glass, { glass: true, occlude: false });
+    k.box(ix0, yC + 2.3, Math.min(z, z + nz * 0.04), ix1, yC + ih, Math.max(z, z + nz * 0.04), tint(M.black, '#1a1814'), { occlude: false });
+    for (let q = 0; q < 2; q++) {
+      const sx = ix0 + (ix1 - ix0) * (0.25 + q * 0.5);
+      k.artSlot('sign', sx, yC + 2.55, z + nz * 0.05, 3.6, 0.36, 0, nz, undefined, nz < 0 ? (q ? 'brand.the_commuter_s_counter' : 'brand.chock_nerves') : (q ? 'brand.mr_lucky_s_lunch' : 'brand.nadines'));
+      k.light(sx, yC + 2.0, z - nz * 1.2, [1.0, 0.9, 0.7], 0.9, 'tube');
+      k.at(yC, () => { for (let w = 0; w < 4; w++) G.bb(k, { x: sx - 1.6 + w * 1.0, z: z - nz * 0.6, yaw: 0 }, -0.35, 0.9, -0.2, 0.35, 1.0, 0.2, tint(M.formicaCream, '#d8c8a0'), 0.01); });   // counters seen through the glass
+    }
+  }
+  k.marker('shop', (ix0 + ix1) / 2, yC, iz0 - 0.8, 'concourse coffee shop (shuttered at night)');
+  k.marker('hide', ix1 + 0.5, yC, iz1 - 0.6, 'the corner of the retail island');
+  for (const [ax, az, bx2, bz2] of [[mx0, mz0, mx1, mz0 + 1.3], [mx0, mz1 - 1.3, mx1, mz1], [mx0, mz0, mx0 + 1.3, mz1], [mx1 - 1.3, mz0, mx1, mz1]] as number[][]) k.box(ax, yC + 2.9, az, bx2, yC + HC, bz2, PLASTER, { occlude: false });
   k.marker('spawn', bx, yC, mz0 + 4, 'Penn Station concourse');
   k.at(yC, () => k.zone('interior.penn_station_concourse', bx, (mz0 + mz1) / 2, 30, false));   // M09 o9 safe zone (the evade breaks inside)
   // ------------------------------------------------ the 7th Ave passage: level, a stair up halfway, level, the stair hall

@@ -650,3 +650,7 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - M06's staff entrance on W 33rd is another face of the building, which facade openings can't cut. The corridor carries a prop marker toward it; the exterior door is the engine's.
   - interior.garden_lobby is blocked: the Garden building isn't in the world data. Engine has been asked.
 - **Art ids:** int.pennsylvanian_desk_sign, int.pennsylvanian_cafe_rouge, int.pennsylvanian_bandstand_logo.
+- **Penn v2 density** (board docs/interiors/penn_station_v1v2.jpg, v1 top-left against v2):
+  - A retail island between the columns: a coffee shop, a lunch counter and Nadine's, with glass fronts on both long sides, brand signs, counters behind the glass and a `hide` corner.
+  - Low soffit bulkheads around all four walls.
+  - Narrative queued all 12 Penn art ids. The ticket headers read INTERCITY / LONG ISLAND TICKETS under the invented-brands rule; the ids are unchanged.
