@@ -23,10 +23,12 @@ await withServer(async (base) => {
     await page.waitForFunction(() => (window as any).__T74?.gameplay?.g && (window as any).__T74.ui?.state === 'play', null, { timeout: 600_000, polling: 2000 });
     const r = await page.evaluate(`(async () => {
       const T = window.__T74, g = T.gameplay.g, H = T.ui.cinema.host, lead = H.player().lead;
-      for (const id of ['weapon.snub', 'weapon.pump', 'weapon.knife', 'weapon.pistol']) { try { g.giveItem(lead, id, 1); } catch (e) {} }
+      const tried = [];
+      for (const id of ['weapon.snub', 'item.snub', 'weapon.pump', 'item.pump', 'weapon.knife', 'item.knife', 'weapon.pistol', 'item.pistol', 'item.revolver_service']) { try { g.giveItem(lead, id, 1); tried.push(id); } catch (e) { tried.push(id + '!'); } }
+      const guns = H.inventory().items.filter((i) => i.kind === 'weapon').map((i) => i.id);
       const th = H.itemThumb ? await H.itemThumb('weapon.snub').then((b) => 'blob ' + b.size + ' ' + b.type, (e) => 'rejected ' + e) : 'no itemThumb';
       T.ui.show('weapons');
-      return { renderer: T.renderer?.backend?.isWebGLBackend ? 'webgl2' : (T.renderer?.backend?.constructor?.name ?? '?'), th };
+      return { tried, guns, renderer: T.renderer?.backend?.isWebGLBackend ? 'webgl2' : (T.renderer?.backend?.constructor?.name ?? '?'), th };
     })()`);
     console.log(name, JSON.stringify(r));
     await page.waitForTimeout(6000);

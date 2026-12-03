@@ -258,7 +258,7 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(220px, 2
 .u-weapons { background: radial-gradient(circle at 50% 50%, rgba(0,0,0,.28), rgba(0,0,0,.62) 70%) !important; }
 .u-weapons .ws-wheel { position: absolute; left: 50%; top: 50%; width: calc(var(--R) * 2); height: calc(var(--R) * 2); transform: translate(-50%, -50%); }
 .u-weapons .ws-svg { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 14px 28px rgba(0,0,0,.6)); }
-.u-weapons .ws-seg { fill: rgba(22,18,16,.88); stroke: rgba(210,206,198,.55); stroke-width: 1.2; transition: fill .12s; }
+.u-weapons .ws-seg { fill-rule: evenodd; fill: rgba(22,18,16,.88); stroke: rgba(210,206,198,.55); stroke-width: 1.2; transition: fill .12s; }
 .u-weapons .ws-seg.on { fill: #efe6d2; stroke: #fff; }
 .u-weapons .ws-disc { fill: url(#wsEnamel); stroke: url(#wsChrome); stroke-width: 2; }
 .u-weapons .ws-slot { position: absolute; left: 50%; top: 50%; width: calc((var(--R) - var(--r0)) * 1.05); height: calc((var(--R) - var(--r0)) * .9);
