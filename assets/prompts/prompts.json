@@ -505,6 +505,44 @@
       "status": "todo"
     },
     {
+      "id": "int.fs_pigeon_commodore_after",
+      "file": "int_fs_pigeon_commodore_after.png",
+      "owner": "interiors",
+      "use": "Replacement sign on the Commodore's coop (0.56 × 0.36 m), after side.pigeon_commodore; ingest to art/interiors/fs_pigeon_commodore_after.png",
+      "aspect": "3:2",
+      "size": "1500×1000",
+      "sizeFinal": true,
+      "prompt": "Create a hand-lettered sign on a fresh offcut of pale plywood: careful blue house-paint capitals, a small painted wreath of laurel around the words, two twists of new wire through drilled holes at the top corners. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no birds, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"CHAMPIONS ALL HOME.\", line 2 \"THANK YOU, FRIEND.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+      "text": "CHAMPIONS ALL HOME. / THANK YOU, FRIEND.",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "no real brand or logo",
+        "1974-plausible materials only"
+      ],
+      "priority": 2,
+      "status": "todo"
+    },
+    {
+      "id": "int.fs_pigeon_commodore_before",
+      "file": "int_fs_pigeon_commodore_before.png",
+      "owner": "interiors",
+      "use": "Sign wired to the Commodore's coop on the pigeon roof (0.56 × 0.36 m), before side.pigeon_commodore; ingest to art/interiors/fs_pigeon_commodore_before.png",
+      "aspect": "3:2",
+      "size": "1500×1000",
+      "sizeFinal": true,
+      "prompt": "Create a hand-lettered sign on a scrap of weathered plywood: uneven red house-paint capitals over old white primer, two twists of rusty wire through drilled holes at the top corners, a few white droppings and a feather stuck in a crack. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no birds, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"IF FOUND, RETURN TO\", line 2 \"THE COMMODORE.\", line 3 \"REWARD.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:2.",
+      "text": "IF FOUND, RETURN TO / THE COMMODORE. / REWARD.",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "no real brand or logo",
+        "1974-plausible materials only"
+      ],
+      "priority": 2,
+      "status": "todo"
+    },
+    {
       "id": "int.gc.booth_fascia",
       "file": "int_gc_booth_fascia.png",
       "owner": "interiors",

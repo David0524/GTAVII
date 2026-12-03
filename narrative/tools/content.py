@@ -388,6 +388,17 @@ def main():
         k = len(texts); cap = tics[sp]["perOther"] if b == "other" else tics[sp]["perAct"]
         if k > cap: E(f"{sp}: tic '{tics[sp]['phrase']}' used {k}x in {'side/activity scripts' if b == 'other' else 'act ' + str(b)} (cap {cap})")
 
+    # script-wide continuity (years vs ages, consistent numbers, known names): narrative/tools/continuity.py
+    import continuity as _cont
+    _ce, _cw, _ = _cont.run()
+    for x in _ce: E("continuity: " + x)
+    for x in _cw: W("continuity: " + x)
+
+    # US spelling in every player-facing string (narrative/tools/usspell.py; radio.json is frozen and only reported)
+    import usspell as _us
+    for _w, _word, _s, _frozen in _us.run(False):
+        (W if _frozen else E)(f"spelling: {_w}: '{_word}' -> '{_us.us(_word)}'")
+
     for x in warns: print("WARN ", x)
     for x in errs: print("ERROR", x)
     print(f"{len(archs)} archetypes, {len(pools)} bark pools ({sum(len(x['lines']) for x in pools.values())} lines), {len(acts_doc)} activities, {len(missions)}/{len(planned)} missions, {len(dialogue)} dialogue scripts, {len(triggers)} triggers, "

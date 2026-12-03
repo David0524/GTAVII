@@ -130,7 +130,7 @@ piece(31, "runaway_rack", "Runaway Rack", "encounter", [ANY], [1, 2, 3], "W 37th
 piece(32, "three_am_phone", "The Three A.M. Phone", "arc", [ANY], [2, 3], "Payphone at W 33rd St & 8th Ave", "A payphone rings at 3 a.m. every night. Nobody else will answer it.",
       "An anonymous caller feeds tips about the syndicate, each checkable (a truck, a meeting, a stash). The caller is Marjorie Kell (reveal in part 4).",
       ["payphones", "time of day", "photo mode"], "Story intel; corroboration evidence route for Branch B", "Calls are subtitled; tips are marked on the minimap only after you check them.", parts=4)
-piece(33, "old_beat", "Old Beat Favours", "lead", [T], [1, 2, 3], "Midtown Central; the old foot posts", "Kearney asks for things he can't do in uniform.",
+piece(33, "old_beat", "Old Beat Favors", "lead", [T], [1, 2, 3], "Midtown Central; the old foot posts", "Kearney asks for things he can't do in uniform.",
       "Small off-book favours (find a missing ledger page, sit with a dying informant, return a stolen bike to the right stoop) that build the 'Old Beat' special.",
       ["Teddy's specials", "relationships", "police system"], "Relationship with Kearney (unlocks report downgrades)", "Short walks and talks.")
 piece(34, "hack_license", "Getting Licensed", "lead", [T], [2], "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth", "Teddy wants his hack licence back. The city wants seven forms.",
@@ -221,13 +221,14 @@ DLG = {
  "dlg.side_ticker_1": [("npc.ticker_editor", "rapid", "Ten bucks a print. Seventy-five if you beat the press car. Never the dead. I mean it."),
                        ("npc.ticker_editor", "rapid", "Radio's on. Listen to the cops. They'll tell you where the news is.")],
  "dlg.side_hack_fare": [("npc.cab_fare_businessman", "brisk", "Left on Thirty-Fourth. Down Eighth. Here. Keep the change, you know the streets.")],
- "dlg.side_postcards": [("char.odessa_pruitt", "quiet", "'Marseille, 1947. Shipmate: the sea is fine. The coffee is a crime.' That's Walter."),
+ "dlg.side_postcards": [("char.odessa_pruitt", "quiet", "'Marseille, 1921. Now I put garlic in everything. Sorry, crew.' That's Walter."),
                         ("char.odessa_pruitt", "moved", "Put it on the wall, Mr. Arce. Next to the radio. He'd like the company.")]}
 for x in P:
     if x["id"] in SPECS:
         spec = {"id": x["id"].replace("side.", "mission.side_"), "kind": "side", "title": x["title"], "number": None,
                 "leads": x["leads"], "acts": x["acts"], "objectives": SPECS[x["id"]], "fail": [], "checkpoints": [SPECS[x["id"]][1]["id"]],
                 "rewards": {"text": x["reward"]}, "where": x["where"], "systems": x["systems"], "mobile": x["mobile"], "rank": x["rank"], "slice": True}
+        if x["id"] == "side.hollis_postcards": spec["collectibles"] = "content/collectibles/hollis_postcards.json"   # card spots (build_strangers.py)
         (OUT / f"{x['id'].split('.', 1)[1]}.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n")
 for sid, lines in DLG.items():
     d = {"id": sid, "context": "N4b slice side content.", "lines": [{"id": f"l{i + 1}", "speaker": s, "emotion": e, "text": t} for i, (s, e, t) in enumerate(lines)]}

@@ -1325,3 +1325,32 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
 - 1 branch-continuity bug fixed (M28).
 - 2 callbacks kept in step with rewritten lines (M27, M32).
 - Lead tic caps enforced.
+
+## Continuity check and US-spelling lint (3 Dec)
+- **narrative/tools/continuity.py**, also run by content.py. It checks the script against the cast sheets:
+  - every "N years" claim (dialogue, barks, cast samples) against the speaker's age, as an error if it would start before 16
+  - the same speaker giving different numbers for the same thing
+  - unknown "Mr./Mrs./Sergeant..." names
+  - The report is written to narrative/CONTINUITY.md.
+- **Fixed:**
+  - Rita (44): "thirty years on this avenue" in M22 would start at 14. It's now 20 years on the avenue (M22) and 10 years behind the bar (M8).
+  - Marcus (52): "forty years" of luggage is now thirty, in M6 and his cast sample.
+  - The stoop husband (45): "thirty years married" is now twenty.
+  - Odessa's postcard line quoted "Marseille, 1947", but the Marseille card is 1921. It now quotes the real card.
+- **narrative/tools/usspell.py**, also run by content.py. It checks every player-facing string in content/:
+  - text, names, titles, signs, newspapers, loading tips, brands and landmarks
+  - plus the prompt queue's exact text
+  - WORDS is the shared British→US list. radio.json is frozen and only reported.
+- **13 more fixes from the lint:**
+  - Tyre iron → Tire iron; licence → license (permit_fight, the Hack License Bureau)
+  - Old Beat Favours → Favors; rumour → rumor (M26 objective)
+  - parlour → parlor (OTB); cooling centre → center (newspaper)
+- build_side.py now keeps the hollis_postcards collectibles pointer.
+- Queued int.fs_pigeon_commodore_before and _after. That completes every interiors foreshadow plate.
+
+**Voiced lines changed (5):**
+- dlg.m08_rita l7
+- dlg.m22_crowd l5
+- dlg.m06_marcus_stairs l5
+- dlg.ev_stoop_opera l_b
+- dlg.side_postcards l1

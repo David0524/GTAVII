@@ -18,7 +18,7 @@
       "id": "c1",
       "choices": [
         {
-          "text": "Check the permit at the licence office.",
+          "text": "Check the permit at the license office.",
           "goto": "l_permit",
           "setFlags": [
             "flag.corner_cyrus"

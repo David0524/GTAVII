@@ -114,7 +114,7 @@ ev("stoop_opera", "Stoop Opera", ["W 24th St & 9th Ave", "W 29th St & 9th Ave", 
    {"start": ["npc.stoop_wife", "You used my numbers! My mother's numbers! On the wrong day!"],
     "window": ["npc.window_neighbor", "Give it a rest, the both of you! Some of us work nights!"],
     "ignored": ["npc.stoop_husband", "Even the stranger don't care, Lorraine! Even the stranger!"]},
-   money=0, minutes=2, cooldown=240, reward="A laugh, and the block's goodwill (neighbours tip off the next police sweep)",
+   money=0, minutes=2, cooldown=240, reward="A laugh, and the block's goodwill (neighbors tip off the next police sweep)",
    archetypes=["npc.stoop_husband", "npc.stoop_wife", "npc.window_neighbor"], systems=["dialogue choice", "neighbourhood goodwill"],
    mobile="One untimed choice.", outcomes={"any": {"blockGoodwill": 1}},
    note="A loud argument about money and luck, played for comedy. Nobody is hurt or threatened.")
@@ -152,7 +152,7 @@ DLG = {
                             {"text": "She's right. Wrong day, Frank.", "goto": "l_b"},
                             {"text": "Walk on by.", "goto": "l_c"}]},
    {"id": "l_a", "speaker": "npc.stoop_wife", "emotion": "considering", "text": "...Play it again. Same numbers. Same newsstand. Fine. Fine!", "goto": "l_e"},
-   {"id": "l_b", "speaker": "npc.stoop_husband", "emotion": "deflating", "text": "Wrong day. Thirty years married and I pick the wrong day. Okay. Okay.", "goto": "l_e"},
+   {"id": "l_b", "speaker": "npc.stoop_husband", "emotion": "deflating", "text": "Wrong day. Twenty years married and I pick the wrong day. Okay. Okay.", "goto": "l_e"},
    {"id": "l_c", "speaker": "npc.window_neighbor", "emotion": "loud", "text": "Even the stranger's had enough of you two!"},
    {"id": "l_e", "speaker": "npc.window_neighbor", "emotion": "applauding", "text": "Bravo! Encore! Now everybody go inside!"}]},
 }

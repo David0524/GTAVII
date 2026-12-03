@@ -163,7 +163,7 @@ S("dlg.m06_marcus_stairs", "M6 o7. The Arden's service corridor. Marcus opens a 
   (MAR, "formal", "Service stairs. Basement to roof. Door on Thirty-Ninth. Door to Rita's bar."),
   (MAR, "formal", "Nobody uses them but me. And now you. I hope you never do."),
   (D, "warm", "Marcus, are you courting me or protecting me?"),
-  (MAR, "formal", "Carried luggage forty years. I know what's heavy and what's money. Good night."))
+  (MAR, "formal", "Carried luggage thirty years. I know what's heavy and what's money. Good night."))
 # ------------------------------------------------------------------ M7 Yes
 S("dlg.m07_notices", "M7 o1. Corwin, 4th-floor corridor. Prentiss's man slides yellow paper under doors. Hollis watches.",
   (HOL, "angry", "Shipmate! He's mailing us out! Thirty days, it says. Thirty days!"),
@@ -221,7 +221,7 @@ S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing ha
   (RIT, "dry", "Officer, every woman in here is tall in the right light. You drinking or leaving?"),
   (BRA, "flat", "I'll find the camera, Delphine. I'll find the film."),
   (D, "cold", "Film? Honey, I can't work a toaster."),
-  (RIT, "low", "Twenty years behind this bar, sugar. I don't see a thing till you show me."))
+  (RIT, "low", "Ten years behind this bar, sugar. I don't see a thing till you show me."))
 # ------------------------------------------------------------------ M9 Independence Day
 S("dlg.m09_earl", "M9 o2. 42nd & Seventh, July 4th night, the street nearly empty. Earl closes up his shine stand.",
   (EAR, "slow", "Shine's a dollar. Advice is free. The number today is seven-four-one."),

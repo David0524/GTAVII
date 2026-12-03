@@ -1246,7 +1246,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Secret:** The club's shoebox lives in the Arden's boiler room, not in Delphine's room. Only he and she know.
 - **Speech:** Few words; formal ('Miss Moore'); reports facts, never feelings.
   - “Miss Moore, there's a car outside with its lights off and its motor on.”
-  - “Carried luggage forty years. I know what's heavy and what's money.”
+  - “Carried luggage thirty years. I know what's heavy and what's money.”
   - “Back stairs are open. Back stairs are always open for you.”
 - **Home:** off map
 - **Haunts:** Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Porter's stool by the service door)

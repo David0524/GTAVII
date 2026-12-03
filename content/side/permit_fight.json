@@ -28,7 +28,7 @@
     {
       "id": "o3",
       "type": "goto",
-      "text": "Licence office clerk, 31st & Eighth",
+      "text": "License office clerk, 31st & Eighth",
       "to": "W 31st St & 8th Ave",
       "radius": 20,
       "when": {
@@ -44,7 +44,7 @@
     {
       "id": "o5",
       "type": "goto",
-      "text": "Pop's old permit, licence office, 31st",
+      "text": "Pop's old permit, license office, 31st",
       "to": "W 31st St & 8th Ave",
       "radius": 20,
       "when": {
