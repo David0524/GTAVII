@@ -108,7 +108,8 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
     }
     // a woman's small felt hat (1960s-70s pillbox): a short round crown perched on top of the set hair, not head-sized
     case 'pillbox':
-      lathe(mb, [c[0], c[1] + 0.045, c[2] - 0.012], rx * 0.6, rz * 0.62, [[1.0, -0.006], [1.03, 0.012], [1.0, 0.045], [0.9, 0.055], [0, 0.058]], seg, m, J);
+      // a small felt pillbox worn toward the back of the crown: ~3.5 cm tall (it read as a tall drum)
+      lathe(mb, [c[0], c[1] + 0.058, c[2] - 0.028], rx * 0.56, rz * 0.58, [[1.0, -0.004], [1.03, 0.008], [1.0, 0.03], [0.9, 0.036], [0, 0.038]], seg, m, J);
       break;
     case 'knit': case 'beret': {
       if (h.kind === 'beret') lathe(mb, [c[0] + 0.01, c[1] + 0.01, c[2]], rx * 1.15, rz * 1.15, [[0.92, -0.01], [1.05, 0.03], [0.6, 0.06], [0, 0.065]], seg, m, J);

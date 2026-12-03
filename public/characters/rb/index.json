@@ -1113,32 +1113,6 @@
    "ownHair": true
   },
   {
-   "id": "lead_cast_mi_sook_baek",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1182076,
-   "tag": null,
-   "skinRGB": [
-    217,
-    181,
-    145
-   ],
-   "lead": "lead_cast_mi_sook_baek",
-   "ownHair": true
-  },
-  {
-   "id": "lead_cast_mei_lin_chow",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1179828,
-   "tag": null,
-   "skinRGB": [
-    225,
-    191,
-    152
-   ],
-   "lead": "lead_cast_mei_lin_chow",
-   "ownHair": true
-  },
-  {
    "id": "lead_cast_marjorie_kell",
    "source": "ICT-FaceKit Light, synthesised identity",
    "bytes": 1161236,
@@ -1152,19 +1126,6 @@
    "ownHair": true
   },
   {
-   "id": "lead_cast_albertine_cho",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1127854,
-   "tag": null,
-   "skinRGB": [
-    216,
-    179,
-    140
-   ],
-   "lead": "lead_cast_albertine_cho",
-   "ownHair": true
-  },
-  {
    "id": "lead_cast_odessa_pruitt",
    "source": "ICT-FaceKit Light, synthesised identity",
    "bytes": 1150804,
@@ -1175,6 +1136,45 @@
     34
    ],
    "lead": "lead_cast_odessa_pruitt",
+   "ownHair": true
+  },
+  {
+   "id": "lead_cast_mi_sook_baek",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1179650,
+   "tag": null,
+   "skinRGB": [
+    217,
+    181,
+    145
+   ],
+   "lead": "lead_cast_mi_sook_baek",
+   "ownHair": true
+  },
+  {
+   "id": "lead_cast_mei_lin_chow",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1178746,
+   "tag": null,
+   "skinRGB": [
+    225,
+    191,
+    152
+   ],
+   "lead": "lead_cast_mei_lin_chow",
+   "ownHair": true
+  },
+  {
+   "id": "lead_cast_albertine_cho",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1124760,
+   "tag": null,
+   "skinRGB": [
+    216,
+    179,
+    140
+   ],
+   "lead": "lead_cast_albertine_cho",
    "ownHair": true
   }
  ]

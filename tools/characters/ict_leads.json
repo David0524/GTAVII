@@ -352,7 +352,14 @@
    "sigma": 6,
    "strength": 0.85
   },
-  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "sculpt": {
+   "lid": 1,
+   "fold": 0.9,
+   "bridge": 0.8,
+   "midface": 0.6,
+   "cheek": 0.7
+  }
  },
  "cast_mei_lin_chow": {
   "c": [
@@ -407,7 +414,14 @@
    "sigma": 6,
    "strength": 0.85
   },
-  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "sculpt": {
+   "lid": 0.9,
+   "fold": 0.8,
+   "bridge": 0.7,
+   "midface": 0.5,
+   "cheek": 0.6
+  }
  },
  "cast_albertine_cho": {
   "c": [
@@ -462,7 +476,14 @@
    "sigma": 6,
    "strength": 1.15
   },
-  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "sculpt": {
+   "lid": 0.8,
+   "fold": 0.7,
+   "bridge": 0.8,
+   "midface": 0.5,
+   "cheek": 0.6
+  }
  },
  "cast_odessa_pruitt": {
   "c": [

@@ -250,6 +250,7 @@ function faceOf(pos: Float32Array, kind: Float32Array, lm: Record<string, number
 /** packed heads with our hair: drop their neck up to this far above the seam ring (m); our neck runs 22 mm above it, tucked
  * under (?icttrim=). Trimming more (+12 mm) opened gaps under the jaw (Mayhew); the flange is the ICT neck stitch, open. */
 const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('icttrim=') ? +new URLSearchParams(location.search).get('icttrim')! : -0.002;
+const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 7) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
   if (!f) return undefined;
@@ -335,7 +336,10 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
       const rb = fit.ringY(p[0], p[2]), w = sm(rb + band, rb, p[1]);
       if (w > 0) {
         const { r, cx, cz } = o.neck(p[0], p[1], p[2]);
-        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const tr = d + (r + 0.002 - d) * w; p = [cx + (dx / d) * tr, p[1], cz + (dz / d) * tr]; }
+        // ICT: the last few mm dive inside our neck surface, so the edge passes behind a garment collar instead of standing
+        // on it as a flat skin plate (cast close-ups, board 89 'collar plate'; ?collartuck= mm, 0 = off)
+        const tuck = (h.meta as { packed?: boolean }).packed ? COLLAR_TUCK * sm(rb + 0.009, rb, p[1]) : 0;
+        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const tr = d + (r + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, p[1], cz + (dz / d) * tr]; }
       }
     }
     pos[v * 3] = p[0]; pos[v * 3 + 1] = p[1] + o.lift; pos[v * 3 + 2] = p[2];
