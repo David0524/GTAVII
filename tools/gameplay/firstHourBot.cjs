@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 
 const [W, OUT, BACKEND = 'webgl', CAP_MIN = '45', QUALITY = ''] = process.argv.slice(2);
-const QS = (extra = '') => { const q = [BACKEND === 'webgl' ? 'webgl=1' : '', QUALITY ? `quality=${QUALITY}` : '', extra].filter(Boolean).join('&'); return q ? `?${q}` : ''; };
+const QS = (extra = '') => { const q = [BACKEND === 'webgl' ? 'webgl=1' : '', QUALITY ? `quality=${QUALITY}` : '', process.env.BOT_DPR ? `dpr=${process.env.BOT_DPR}` : '', extra].filter(Boolean).join('&'); return q ? `?${q}` : ''; };
 if (!W || !OUT) { console.error('usage: firstHourBot.cjs <built checkout> <out dir> [webgl|webgpu] [minutes]'); process.exit(2); }
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 4300 + Math.floor(Math.random() * 300);
