@@ -355,7 +355,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
   /**
    * M32 "The prow" (finale, all three): the Flatiron's north prow at Labor Day dusk, where the game began (Teddy's mark
    * from m01_opening, -2.15/-19.4). Nick's sedan on the sidewalk to the west, Delphine arriving from Fifth. The final
-   * shot has four ending moves (narrative N3 §4); one is laid out here (Public: he walks uptown) until s6 splits by ending.
+   * shot has four ending moves (narrative N3 §4), s6a-s6d, each gated by its ledger flag.
    */
   m32_prow: () => {
     const teddy: Mark = { at: [-2.15, -19.4] }, nick: Mark = { at: [-5.6, -21.2], second: true }, del: Mark = { at: [-4.4, -22.6] };
@@ -384,9 +384,20 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // Teddy: "like a fire hydrant", the line from the opening
         s5: { camera: { keys: shot('medium', teddy, nick, S, 40, 5.2, { push: 0.15 }) }, actors: { teddy: T({ expr: [{ t: 0.6, name: 'smirk', w: 0.3, blend: 0.4 }] }), nick: N(), delphine: Dl() } },
         // the final move (Public: Teddy walks uptown, as at the start); the camera stays, he gets small; fade, credits
-        // Teddy walking off turns the line with him: a motivated cross
-        s6: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [-6.5, r2(g + 1.7), -9.5], look: [-2.6, r2(g + 1.4), -24], lensMm: 28, focusM: 14, fStop: 4 }, { t: 9, pos: [-6.4, r2(g + 1.9), -9.3], look: [-3.6, r2(g + 1.6), -34], lensMm: 28, focusM: 24, fStop: 4, ease: 'linear' }, { t: 10, pos: [0, 0, 0], look: [0, 0, 0] }] },
+        // the four endings (narrative N3 §4, one flag each); every one ends the game on a held wide, then the fade and credits
+        // s6a Testimony: they walk downtown together, away from the camera, which stays
+        s6a: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [3.5, r2(g + 1.7), -36], look: [-3, r2(g + 1.4), -20], lensMm: 28, focusM: 16, fStop: 4 }, { t: 9, pos: [3.4, r2(g + 1.8), -35.8], look: [-3.5, r2(g + 1.4), -6], lensMm: 28, focusM: 28, fStop: 4, ease: 'linear' }, { t: 10, pos: [0, 0, 0], look: [0, 0, 0] }] },
+          actors: { teddy: { keys: [{ t: 0, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, [-4, 30])) }, { t: 10, x: -3.2, z: -4, heading: r2(facing(teddy.at, [-4, 30])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] },
+            delphine: { keys: [{ t: 0, x: del.at[0], z: del.at[1], heading: r2(facing(del.at, [-5, 30])) }, { t: 10, x: -4.6, z: -5, heading: r2(facing(del.at, [-5, 30])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] }, nick: N() } },
+        // s6b Public: Teddy walks uptown, as at the start; the camera stays and he gets small
+        s6b: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [-6.5, r2(g + 1.7), -9.5], look: [-2.6, r2(g + 1.4), -24], lensMm: 28, focusM: 14, fStop: 4 }, { t: 9, pos: [-6.4, r2(g + 1.9), -9.3], look: [-3.6, r2(g + 1.6), -34], lensMm: 28, focusM: 24, fStop: 4, ease: 'linear' }, { t: 10, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { nick: N(), delphine: Dl(), teddy: { keys: [{ t: 0, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, [-6, -60])) }, { t: 10, x: -5.4, z: -36, heading: r2(facing(teddy.at, [-6, -60])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] } } },
+        // s6c New Pad: a sedan pulls up to the kerb; he gets in the back (the car is the scene prop; the door is a cut on action)
+        s6c: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [4.5, r2(g + 1.6), -14], look: [-1.5, r2(g + 1.2), -21], lensMm: 35, focusM: 9, fStop: 4 }, { t: 9, pos: [4.6, r2(g + 1.6), -14.2], look: [-1.5, r2(g + 1.1), -21.5], lensMm: 35, focusM: 9, fStop: 4, ease: 'linear' }, { t: 10, pos: [0, 0, 0], look: [0, 0, 0] }] },
+          actors: { nick: N(), delphine: Dl(), teddy: { keys: [{ t: 0, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, [-1.0, -23.5])) }, { t: 3.2, x: -1.0, z: -23.0, heading: r2(facing(teddy.at, [-1.0, -23.5])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 3.0, clip: 'idle_relaxed', blend: 0.4, loop: true }] } } },
+        // s6d Ashes: the empty prow through a moving cab window, Teddy at the wheel (a car-interior shot: the lens rides past)
+        s6d: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [14, r2(g + 1.25), -8], look: [-2.2, r2(g + 1.5), -19.4], lensMm: 40, focusM: 18, fStop: 2.8 }, { t: 9, pos: [-14, r2(g + 1.25), 2], look: [-2.2, r2(g + 1.5), -19.4], lensMm: 40, focusM: 22, fStop: 2.8, ease: 'linear' }, { t: 10, pos: [0, 0, 0], look: [0, 0, 0] }] },
+          actors: { nick: N(), delphine: Dl() } },
       },
     };
   },
