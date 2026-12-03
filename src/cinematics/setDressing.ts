@@ -1,6 +1,7 @@
 /**
  * Small story props the cinematics place themselves (the engine's cutsceneProps does vehicles; interiors' furniture isn't
- * ready). Only things an insert has to read: the ledger (M21's page nine, M17 on Nick's desk) and Hollis's radio (M22).
+ * ready). Only things a shot has to read: the ledger (M21's page nine, M17 on Nick's desk), Hollis's radio and the
+ * folding chairs (M22).
  * Each is a few boxes and one canvas texture; the scene removes them at its end.
  */
 import * as THREE from 'three/webgpu';
@@ -62,7 +63,19 @@ function radio(): THREE.Object3D {
   return g;
 }
 
-const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio };
+/** A wooden folding chair (the parish-hall kind): the sitter faces local +z. */
+function foldingChair(): THREE.Object3D {
+  const g = new THREE.Group();
+  const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 0.7 }), steel = new THREE.MeshStandardMaterial({ color: 0x3a3a38, roughness: 0.45, metalness: 0.6 });
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.03, 0.4), wood); seat.position.set(0, 0.45, 0); g.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.02), wood); back.position.set(0, 0.82, -0.2); g.add(back);
+  for (const [x, z, h, tilt] of [[-0.19, -0.2, 0.92, 0], [0.19, -0.2, 0.92, 0], [-0.19, 0.18, 0.46, 0], [0.19, 0.18, 0.46, 0]] as const) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.025, h, 0.025), steel); leg.position.set(x, h / 2, z); leg.rotation.x = tilt; g.add(leg);
+  }
+  return g;
+}
+
+const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair };
 
 /** Split a scene's props: the ones built here, and the rest (for the engine). */
 export function ownProps(list: CutsceneProp[]): { mine: CutsceneProp[]; engine: CutsceneProp[] } {

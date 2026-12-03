@@ -264,20 +264,20 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     return {
       film: { grade: 'tungsten', exposureEV: -0.5, vignette: 1.3 }, interior: 'interior.corwin_lobby', anchor: { x: -282, z: -679.5 },
       props: [{ kind: 'prop:hollis_radio', at: { x: radio[0], y: r2(radio[1] - 0.1), z: radio[2] }, heading: r2(Math.PI / 2) }, // the dial faces the lobby
-        ...[-679.9, -681.0, -682.1].flatMap((z) => [-280.7, -279.8, -278.9].map((x) => ({ kind: 'furniture:folding_chair', at: { x, y: Y, z }, heading: r2(Math.PI / 2) })))],
+        ...[-679.9, -681.0, -682.1].flatMap((z) => [-280.7, -279.8, -278.9].map((x) => ({ kind: 'furniture:folding_chair', at: { x, y: Y, z }, heading: r2(-Math.PI / 2) })))], // seats face the desk (west)
       cast: { odessa: { cast: 'char.odessa_pruitt', height: 1.75 }, bernard: { cast: 'char.bernard_ostrow', height: 1.72 }, manny: { cast: 'char.manny_soto', height: 1.74 }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // the lobby in folding chairs facing the desk, Hollis's radio as the altar; Odessa centre front in her hat
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-278.6, r2(Y + 1.75), -683.2], look: [-283.2, r2(Y + 1.0), -678.8], lensMm: 24, focusM: 5, fStop: 4 },
-          { t: 6, pos: [-278.9, r2(Y + 1.7), -682.9], look: [-283.2, r2(Y + 1.0), -678.8], lensMm: 24, focusM: 5, fStop: 4, ease: 'linear' }] },
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-278.75, r2(Y + 2.05), -683.1], look: [-283.0, r2(Y + 1.05), -679.0], lensMm: 24, focusM: 5.8, fStop: 4 },
+          { t: 6, pos: [-278.95, r2(Y + 2.0), -682.9], look: [-283.0, r2(Y + 1.05), -679.0], lensMm: 24, focusM: 5.6, fStop: 4, ease: 'linear' }] },
           actors: { odessa: strip(seated('odessa', odessa)), bernard: strip(seated('bernard', bernard)), manny: actor(manny, odessa, 'idle_relaxed', null), teddy: actor(teddy, manny, 'idle_relaxed', null) } },
         // the radio's dial glow
-        s2: { camera: { keys: [{ t: 0, pos: [r2(radio[0] + 0.55), r2(radio[1] + 0.08), r2(radio[2] - 0.2)], look: radio, lensMm: 100, focusM: 0.6, fStop: 2.8 }, { t: 7.4, pos: [r2(radio[0] + 0.48), r2(radio[1] + 0.07), r2(radio[2] - 0.17)], look: radio, lensMm: 100, focusM: 0.52, fStop: 2.8, ease: 'linear' }] },
+        s2: { camera: { keys: fixCam([r2(radio[0] + 0.8), r2(radio[1] + 0.1), r2(radio[2] - 0.22)], [radio[0], r2(radio[1] - 0.02), radio[2]], 75, 7.4, [-0.08, 0, 0.03]) }, // the whole set, then a creep in
           actors: { odessa: strip(seated('odessa', odessa)), bernard: strip(seated('bernard', bernard)), manny: actor(manny, odessa, 'idle_relaxed', null), teddy: actor(teddy, manny, 'idle_relaxed', null) } },
         // Odessa, still
         s3: { camera: { keys: shot('mcu', odessa, manny, S, 50, 4.6, { subjectH: 1.22 }) }, actors: { odessa: strip(seated('odessa', odessa, { expr: [{ t: 0, name: 'lip_press', w: 0.3, blend: 0 }] })), bernard: strip(seated('bernard', bernard)), manny: actor(manny, odessa, 'idle_relaxed', null), teddy: actor(teddy, manny, 'idle_relaxed', null) } },
         // Bernard beside her, a newspaper on his knee
-        s4: { camera: { keys: shot('medium', bernard, manny, S, 40, 5.2, { subjectH: 1.2 }) }, actors: { odessa: strip(seated('odessa', odessa)), bernard: strip(seated('bernard', bernard, { props: [{ t: 0, prop: 'newspaper', attach: 'hand_l' }] })), manny: actor(manny, odessa, 'idle_relaxed', null), teddy: actor(teddy, manny, 'idle_relaxed', null) } },
+        s4: { camera: { keys: fixCam([-282.3, r2(Y + 1.2), -681.75], [bernard.at[0], r2(Y + 1.05), bernard.at[1]], 45, 5.2, [0, 0, 0.04]) } /* from the desk end, his face */, actors: { odessa: strip(seated('odessa', odessa)), bernard: strip(seated('bernard', bernard, { props: [{ t: 0, prop: 'newspaper', attach: 'hand_l' }] })), manny: actor(manny, odessa, 'idle_relaxed', null), teddy: actor(teddy, manny, 'idle_relaxed', null) } },
         // Manny at the desk holding the phone out over the glass; Teddy; then back to play
         s5: { camera: { toGameplay: true, keys: [...shot('medium', { at: [-283.5, -678.05], y: Y }, odessa, S, 35, 3.2, { cover: 1.9, height: 1.45 }), { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { odessa: strip(seated('odessa', odessa)), bernard: strip(seated('bernard', bernard)),
