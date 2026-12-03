@@ -156,7 +156,17 @@ export interface ActorHost {
   /** World position of a joint, for look and IK targets. */
   joint?(id: string, joint: string): [number, number, number] | null;
 }
-export interface PostHost { set(p: { dofFocusM?: number; fStop?: number; focalMm?: number; grain?: number; weave?: number; letterbox?: number }): void }
+/**
+ * The film pipeline under a cutscene (RENDER_TARGET_GTA6 film row, engine + UI). Cinematics calls set() every frame
+ * while a scene plays and reset() once when it ends (back to the gameplay look). Lens: focal length (mm, 35 mm film)
+ * and f-stop drive a physical circle of confusion around dofFocusM; exposureEV biases the metered exposure; bloom,
+ * vignette and flare scale the time-of-day defaults; grade picks a look; letterbox 0..1 is the 2.39 bars' amount.
+ */
+export interface PostHost {
+  set(p: { dofFocusM?: number; fStop?: number; focalMm?: number; grain?: number; weave?: number; letterbox?: number;
+    halation?: number; exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: import('../cinematics/schema').FilmGrade }): void;
+  reset?(): void;
+}
 
 export type UiAction =
   | { kind: 'buy'; shop: string; item: string; qty?: number }

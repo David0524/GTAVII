@@ -257,7 +257,10 @@ export class CinematicPlayer {
       cam.fov = pose.fov; cam.updateProjectionMatrix();
     }
     const film: ShotFilm = shot.film && !Array.isArray(shot.film) ? shot.film : {};
-    this.host.post?.set({ dofFocusM: pose.focusM, fStop: pose.fStop, focalMm: pose.lensMm, grain: film.grain, weave: film.weave, letterbox: film.letterbox });
+    // scene defaults (the layout's scene film), the shot's own film over them
+    const sf = (this.scene as { film?: ShotFilm } | null)?.film ?? {};
+    this.host.post?.set({ dofFocusM: pose.focusM, fStop: pose.fStop, focalMm: pose.lensMm, grain: film.grain ?? sf.grain, weave: film.weave ?? sf.weave, letterbox: film.letterbox ?? sf.letterbox,
+      halation: film.halation ?? sf.halation, exposureEV: film.exposureEV ?? sf.exposureEV, bloom: film.bloom ?? sf.bloom, vignette: film.vignette ?? sf.vignette, flare: film.flare ?? sf.flare, grade: film.grade ?? sf.grade });
     // gate weave: sub-pixel frame shift, a touch of vertical float like a projector gate
     if (cam && !this.host.post) {
       const w = (film.weave ?? 0.4) * (settings.get('reduceMotion') ? 0 : 1);
@@ -348,6 +351,7 @@ export class CinematicPlayer {
     }
     if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
     this.host.cutsceneSet?.(null);
+    this.host.post?.reset?.();
     this.host.scene?.remove(this.actors);
     this.handOffCast(tl);
     this.host.playerVisible?.(true);

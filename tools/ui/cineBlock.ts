@@ -126,7 +126,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const letGo = { ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0.3 }, { t: 0, chain: 'hand_l', at: null, blend: 0.3 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0.3 }] };
     const mid: XZ = [(anna.at[0] + teddy.at[0]) / 2, (anna.at[1] + teddy.at[1]) / 2];
     return {
-      anchor: { x: shop[0], z: shop[1] },
+      film: { grade: 'dawn', exposureEV: -0.3 }, anchor: { x: shop[0], z: shop[1] },
       cast: { anna: { cast: 'char.anna_moretti', height: 1.66, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // opens on a cut (the act card): down the block from the west, the palms walling the sidewalk; Teddy walks in from Sixth
@@ -177,7 +177,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const D = (extra: Record<string, unknown> = {}) => actor(del, nickDesk, 'Sitting_Idle_Loop', 'nick', extra);
     const N = (m: Mark, clip = 'idle_relaxed', extra: Record<string, unknown> = {}) => actor(m, del, clip, 'delphine', extra);
     return {
-      interior: 'interior.varelas_office', anchor: { x: nickChair.at[0], z: nickChair.at[1] },
+      film: { grade: 'day', bloom: 1.2, flare: 0.4 }, interior: 'interior.varelas_office', anchor: { x: nickChair.at[0], z: nickChair.at[1] },
       cast: { nick: { cast: 'char.nick_varelas', height: 1.8 }, delphine: { cast: 'char.delphine_moore', height: 1.7 } },
       shots: {
         // the corner wide: gold light through the windows, the desk the size of a car; Delphine seated, Nick at the glass
@@ -218,7 +218,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const T = (extra: Record<string, unknown> = {}) => actor(teddy, { at: table }, 'idle_relaxed', null, { look: [{ t: 0, at: page, blend: 0 }], ...extra });
     const reading = { ik: [{ t: 0, chain: 'hand_r', at: [r2(table[0] - 0.12), r2(top + 0.12), r2(table[1] + 0.05)], blend: 0 }], look: [{ t: 0, at: page, blend: 0 }] };
     return {
-      interior: 'interior.corwin_lobby', anchor: { x: table[0], z: table[1] },
+      film: { grade: 'tungsten', exposureEV: -0.7, vignette: 1.4 }, interior: 'interior.corwin_lobby', anchor: { x: table[0], z: table[1] },
       cast: { bernard: { cast: 'char.bernard_ostrow', height: 1.72 }, odessa: { cast: 'char.odessa_pruitt', height: 1.75 }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // midnight: one lamp, the radio on the desk, the ledger open on the table; Bernard bent over it with a magnifier
@@ -250,7 +250,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const seated = (id: string, m: Mark, extra: Record<string, unknown> = {}) => ({ keys: [{ t: 0, x: m.at[0], y: Y, z: m.at[1], heading: face(m) }], clips: [{ t: 0, clip: 'Sitting_Idle_Loop', loop: true }], look: [{ t: 0, at: radio, blend: 0 }], lips: 'auto', ...extra, _id: id });
     const strip = (o: Record<string, unknown>) => { const { _id, ...r } = o; void _id; return r; };
     return {
-      interior: 'interior.corwin_lobby', anchor: { x: -282, z: -679.5 },
+      film: { grade: 'tungsten', exposureEV: -0.5, vignette: 1.3 }, interior: 'interior.corwin_lobby', anchor: { x: -282, z: -679.5 },
       cast: { odessa: { cast: 'char.odessa_pruitt', height: 1.75 }, bernard: { cast: 'char.bernard_ostrow', height: 1.72 }, manny: { cast: 'char.manny_soto', height: 1.74 }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // the lobby in folding chairs facing the desk, Hollis's radio as the altar; Odessa centre front in her hat
@@ -278,7 +278,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const sit = (m: Mark, extra: Record<string, unknown> = {}) => ({ keys: [{ t: 0, x: m.at[0], y: Y, z: m.at[1], heading: r2(facing(m.at, [m.at[0], street[1]])) }], clips: [{ t: 0, clip: 'Sitting_Idle_Loop', loop: true }], look: [{ t: 0, at: [m.at[0], r2(Y + 1.4), street[1]], blend: 0 }], lips: 'auto', ...extra });
     const mid: XZ = [(odessa.at[0] + nick.at[0]) / 2, odessa.at[1]];
     return {
-      interior: 'interior.corwin_lobby', anchor: { x: mid[0], z: mid[1] },
+      film: { grade: 'day', exposureEV: 0.2 }, interior: 'interior.corwin_lobby', anchor: { x: mid[0], z: mid[1] },
       cast: { nick: { cast: 'char.nick_varelas', height: 1.8 }, odessa: { cast: 'char.odessa_pruitt', height: 1.75 } },
       shots: {
         // midday: the radio on the desk, the two armchairs by the window; Nick in a good suit crossing to the empty chair
@@ -324,7 +324,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const M = (m: Mark = misook, extra: Record<string, unknown> = {}) => actor(m, del, 'idle_relaxed', null, extra);
     const keyUp = { ik: [{ t: 0.4, chain: 'hand_r', at: [r2(del.at[0] - 0.05), r2(Y + 1.55), r2(del.at[1] + 0.35)], blend: 0.3 }] };
     return {
-      interior: 'interior.beauty_shop', anchor: { x: del.at[0], z: r2(del.at[1] + 4) },
+      film: { grade: 'fluorescent', exposureEV: -0.2 }, interior: 'interior.beauty_shop', anchor: { x: del.at[0], z: r2(del.at[1] + 4) },
       cast: { delphine: { cast: 'char.delphine_moore', height: 1.7 }, misook: { cast: 'char.mi_sook_baek', height: 1.6 } },
       shots: {
         // the closed shop from the back: chairs and the dryer under dust sheets, FOR LEASE on the papered glass; Delphine at the front
@@ -366,7 +366,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const Dl = (extra: Record<string, unknown> = {}) => actor(del, nick, 'idle_relaxed', null, extra);
     const pairMid: XZ = [(nick.at[0] + del.at[0]) / 2, (nick.at[1] + del.at[1]) / 2];
     return {
-      anchor: { x: teddy.at[0], z: teddy.at[1] },
+      film: { grade: 'dusk', bloom: 1.3, flare: 0.6, halation: 0.8 }, anchor: { x: teddy.at[0], z: teddy.at[1] },
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, nick: { cast: 'char.nick_varelas', height: 1.8 }, delphine: { cast: 'char.delphine_moore', height: 1.7 } },
       shots: {
         // Madison Square Park at dusk, the lights coming on: the crane down, the mirror of the game's first shot
