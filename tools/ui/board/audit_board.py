@@ -139,15 +139,15 @@ for k, (hd, txt) in enumerate([
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_08.jpg'); page.save(out, quality=82); print(out)
 
 # ---- page 9: the Pocketbook (narrative 2eac1cd6): our phone, RDR2's journal in 1974
-P9 = [('pb/pocketbook_people_hd', 'People, 1080p'), ('pb/pocketbook_jobs_hd', 'Jobs, 1080p'), ('pb/pocketbook_addresses_phone', 'Addresses, iPhone'), ('pb/pocketbook_jobs_phone', 'Jobs, iPhone')]
-page = Image.new('RGB', (W, 100 + 2 * (h + 60) + 330), (18, 18, 18)); d = ImageDraw.Draw(page)
+P9 = [('pb/pocketbook_people_hd', 'Teddy\'s memo book, 1080p'), ('pb/pocketbook_delphine_hd', 'Delphine\'s steno pad, 1080p'), ('pb/pocketbook_nick_hd', 'Nick\'s diary, 1080p'), ('pb/pocketbook_people_phone', 'Teddy\'s book, iPhone'), ('pb/pocketbook_jobs_hd', 'Jobs (a waypoint on jobs with a place)'), ('pb/clothes_hd', 'The tailor\'s mirror, never empty')]
+page = Image.new('RGB', (W, 100 + 3 * (h + 60) + 330), (18, 18, 18)); d = ImageDraw.Draw(page)
 d.text((pad, 30), 'The Pocketbook (HUD pass 3)', font=f_h, fill=(240, 240, 240))
 d.text((W - pad - 640, 40), 'GTA VI\'s phone, as a 1974 lead would carry it', font=f_s, fill=(160, 160, 160))
 for k, (p, label) in enumerate(P9):
     im = Image.open(os.path.join(root, 'shots/hud3', p + '.png')).convert('RGB'); im = im.resize((col, int(im.height * col / im.width)))
     x = pad + (k % 2) * (col + pad); y = 100 + (k // 2) * (h + 60)
     page.paste(im.crop((0, 0, col, min(h, im.height))), (x, y)); d.text((x, y + min(h, im.height) + 12), label, font=f_l, fill=(240, 194, 58))
-y0 = 100 + 2 * (h + 60) + 10
+y0 = 100 + 3 * (h + 60) + 10
 for k, (hd, txt) in enumerate([
     ('What it is', 'A sub-tab of Pockets: the current lead\'s own book. People (who you\'ve met, where to find them, one note in the lead\'s voice, a KLondike number), Jobs (story and side work; struck through with the result when it\'s done), Addresses (tap one to set the waypoint). Narrative writes every line (75 people, 113 jobs, 40 addresses); a line shows only once its trigger has happened.'),
     ('The hands', 'One book per lead, no webfonts: Teddy\'s black spiral memo book in block capitals, ballpoint, blue rules; Delphine\'s green steno pad in a looped blue hand with the red centre line; Nick\'s burgundy diary in slanted fountain-pen brown on cream with a gilt edge. Silent: the only signal is a small tick on the Pockets tab while a line is unread (user rule).'),
