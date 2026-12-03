@@ -71,7 +71,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
     frame: { ox: u.ox, oy: u.y, oz: u.oz, ux: u.ux, uz: u.uz, nx: u.nx, nz: u.nz },
     cells, portals: k.portals, colliders: k.colliders, doors: k.doors, slots: k.slots, markers: k.markers, lights: k.lights, movers: k.movers, art: k.art, traversal: k.traversal, below: k.below, models: k.models, stealth: k.stealth,
     volume: Math.round(volume), haze: k.haze, reverb: u.kind === 'hero' ? 'hall' : KINDS[u.kind].reverb, box,
-    stats: { verts, tris, genMs: +(t1 - t0).toFixed(2), bakeMs: +(t2 - t1).toFixed(2), cells: cells.length },
+    stats: { verts, tris, genMs: +(t1 - t0).toFixed(2), bakeMs: +(t2 - t1).toFixed(2), cells: cells.length, props: cells.map((c) => k.props[c.id] ?? 0) },
   };
 }
 function fillLight(m: MeshArrays, v: number) { for (let i = 0; i < m.light.length; i += 4) { m.light[i] = v; m.light[i + 1] = v * 0.9; m.light[i + 2] = v * 0.75; m.light[i + 3] = 0.3; } }

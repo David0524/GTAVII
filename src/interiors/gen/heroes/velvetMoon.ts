@@ -16,21 +16,21 @@ import * as G from '../../kit/propsGap';
 import * as FS from './foreshadow';
 import { type GenCtx, WALL_T, PARTY, fitRect } from '../common';
 import { facadeOpenings } from '../../facade';
+import { theatreRow, wallBreakup, rosetteAt } from '../../kit/arch';
 
 const CARPET = tint(M.carpetRed, '#6a1a1e');
-const PAPER_RED = tint(M.wallpaper, '#6a2a24');
-const SEAT = tint(M.vinylRed, '#7a1a1a');
+const PAPER_RED = tint(M.wallpaper, '#9a4434');   // lighter than true oxblood so the room reads under the baked light
+const PLUSH = tint(M.fabricRust, '#6e1a1c');   // worn red mohair plush
 const GILT = tint(M.chrome, '#b08a4a');
 
-/** One row of theatre seats along x (backs toward +z, facing the screen at -z... here the screen is at +z, so backs at -z). */
+/** A row of shaped theatre seats (kit/arch.ts theatreRow): plush cushions and backs, cast standards, wooden armrests. */
 function seatRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], r: () => number) {
-  for (let x = x0 + 0.27; x < x1 - 0.2; x += 0.54) {
-    if (skip.some(([a, b]) => x > a && x < b)) continue;
-    const up = r() < 0.12;                                             // a few seats folded up, a few torn
-    k.box(x - 0.24, y + 0.05, z - 0.02, x + 0.24, y + 0.45, z + (up ? 0.1 : 0.42), up ? tint(SEAT, '#4a1010') : SEAT, { occlude: false });
-    k.box(x - 0.24, y + 0.4, z - 0.12, x + 0.24, y + 0.95, z - 0.02, SEAT, { occlude: false });
-    k.box(x + 0.25, y, z - 0.1, x + 0.29, y + 0.62, z + 0.35, tint(M.steel, '#3a3630'), { occlude: false });   // standard
-  }
+  theatreRow(k, x0, x1, z, y, skip, PLUSH, tint(M.steel, '#2a2622'), tint(M.woodDark, '#3a2416'), r);
+}
+
+/** Rosettes down the centre of the house ceiling, each with a small pendant glow (most dead). */
+function ceilingRosettes(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number) {
+  for (let z = z0 + 4, q = 0; z < z1 - 2; z += 5, q++) { rosetteAt(k, (x0 + x1) / 2, y, z, tint(M.plasterCream, '#8a6a4a'), 0.7); k.cyl((x0 + x1) / 2, y - 0.5, z, 0.25, 0.4, tint(M.glass, '#d8c8a0'), 12, { r1: 0.18 }); k.light((x0 + x1) / 2, y - 0.7, z, [1, 0.8, 0.55], q % 2 ? 1.6 : 0.9, 'bulb'); }   // house lights at half
 }
 
 export function genVelvetMoon(c: GenCtx) {
@@ -59,7 +59,29 @@ export function genVelvetMoon(c: GenCtx) {
   const SHEETS = ['int.velvet_moon_onesheet_hot_asphalt', 'int.velvet_moon_onesheet_brass_fist', 'int.velvet_moon_onesheet_blood_moon', 'int.velvet_moon_onesheet_switchyard'];
   for (let z = WALL_T + 2.4, q = 0; z < zl - 1.2; z += 1.4, q++) { k.box(x0 + 0.01, 1.0, z, x0 + 0.05, 2.4, z + 0.9, M.black, { occlude: false }); k.artSlot('poster', x0 + 0.06, 1.7, z + 0.45, 0.8, 1.2, 1, 0, undefined, undefined, SHEETS[q % SHEETS.length]); }   // one-sheets 2:3
   FS.fsFilmCan(k, (x0 + x1) / 2 + 0.9, 0, WALL_T + 2.6);
-  for (let x = x0 + 1.5; x < x1; x += 3) P.globeLight(k, x, (WALL_T + zl) / 2, H, 2.4);
+  // art pass (3 Dec): panelled walls with pilasters and a cornice, a rosette and chandelier, a velvet-rope queue to the
+  // doors, the popcorn machine on the concession, a cigarette machine, sand-urn ashtrays, a cardboard standee, a runner
+  const LB = { pilaster: tint(M.paneling, '#4a2414'), panel: GILT, cornice: tint(M.plasterCream, '#b88a5a'), y0: 1.0, every: 2.2 };
+  wallBreakup(k, x0, zl, x0, WALL_T, 1, 0, 0, H, { ...LB, skip: [[0.3, 1.9]] });
+  wallBreakup(k, x1, WALL_T, x1, zl, -1, 0, 0, H, { ...LB, skip: [[stairDoor.z0 - WALL_T - 0.1, stairDoor.z1 - WALL_T + 0.1]] });
+  rosetteAt(k, (x0 + x1) / 2, H, (WALL_T + zl) / 2, tint(M.plasterCream, '#c8a878'), 0.45);
+  P.chandelier(k, (x0 + x1) / 2, (WALL_T + zl) / 2, H, 2.6);
+  for (const x of [x0 + 1.4, x1 - 1.4]) P.globeLight(k, x, (WALL_T + zl) / 2, H, 2.6);
+  k.box(x0 + 2.4, 0.004, WALL_T + 0.4, x1 - 2.4, 0.01, zl - 0.2, tint(M.carpetRed, '#8a1a1e'), { occlude: false });   // runner
+  for (let q = 0; q < 4; q++) { const sx = (x0 + x1) / 2 - 1.6 + q * 1.05; k.cyl(sx, 0, zl - 1.6, 0.13, 0.03, GILT, 10); k.cyl(sx, 0.03, zl - 1.6, 0.02, 0.92, GILT, 6); k.cyl(sx, 0.95, zl - 1.6, 0.04, 0.04, GILT, 8); if (q < 3) k.tube([sx, 0.88, zl - 1.6], [sx + 1.05, 0.88, zl - 1.6], 0.025, tint(M.fabricRust, '#7a1418'), 6); }
+  k.at(0, () => {
+    const pcx = x1 - 0.8, pcz = WALL_T + 4.6;
+    k.box(pcx - 0.3, 1.0, pcz - 0.3, pcx + 0.3, 1.08, pcz + 0.3, tint(M.paintRed, '#b02018'), { occlude: false });
+    k.box(pcx - 0.28, 1.08, pcz - 0.28, pcx + 0.28, 1.6, pcz + 0.28, M.glass, { glass: true, occlude: false });
+    k.box(pcx - 0.27, 1.08, pcz - 0.27, pcx + 0.27, 1.3, pcz + 0.27, tint(M.paper, '#f0d890'), { occlude: false });      // popcorn
+    k.box(pcx - 0.3, 1.6, pcz - 0.3, pcx + 0.3, 1.72, pcz + 0.3, tint(M.paintRed, '#b02018'), { occlude: false });
+    k.light(pcx, 1.5, pcz, [1.0, 0.85, 0.5], 0.5, 'bulb');
+    P.cigaretteMachine(k, { x: x0 + 0.35, z: zl - 1.2, yaw: -Math.PI / 2 });
+    for (const ux of [x0 + 2.2, x1 - 2.2]) { k.cyl(ux, 0, WALL_T + 0.8, 0.16, 0.62, tint(M.chrome, '#8a8478'), 12, { collide: true }); k.cyl(ux, 0.62, WALL_T + 0.8, 0.14, 0.01, tint(M.paper, '#c8b890'), 10); }
+    k.box((x0 + x1) / 2 + 2.0, 0, WALL_T + 2.0, (x0 + x1) / 2 + 2.02, 1.75, WALL_T + 2.7, tint(M.paper, '#d8c8a0'), { occlude: false });   // cardboard standee
+  });
+  k.artSlot('poster', (x0 + x1) / 2 + 2.025, 0.95, WALL_T + 2.35, 0.65, 1.5, 1, 0, undefined, undefined, 'int.velvet_moon_onesheet_brass_fist');
+
   k.marker('spawn', (x0 + x1) / 2, 0, WALL_T + 1.4, 'Velvet Moon lobby');
   // ------------------------------------------------ the auditorium: the full width of the building behind the lobby
   const ar = fitRect(c.ring, [x0, zl, x1, zl + 12], [x0 - 12, zl, x1 + 14, zl + 26], [], 0.25);
@@ -67,7 +89,7 @@ export function genVelvetMoon(c: GenCtx) {
   const aud = k.cell('interior.velvet_moon_auditorium', [ax0, yS - 0.2, az0, ax1, AH, az1], 0);
   k.wall(x0, az0, x1, az0, 0, AH, M.black, 1, [{ s0: dA[0] - x0, s1: dA[1] - x0, y0: 0, y1: 2.3 }, { s0: dB[0] - x0, s1: dB[1] - x0, y0: 0, y1: 2.3 }]);
   for (const dd of [dA, dB]) k.portalRect(lob, aud, dd[0], zl, dd[1], zl, 0, 2.3);
-  k.room(ax0, az0, ax1, az1, yS, AH, { floor: CARPET, wall: tint(PAPER_RED, '#4a1a18'), ceiling: tint(M.ceilingPlaster, '#5a4a3a') }, {}, { collide: true, skip: ['z0'] });
+  k.room(ax0, az0, ax1, az1, yS, AH, { floor: CARPET, wall: tint(PAPER_RED, '#7a3428'), ceiling: tint(M.ceilingPlaster, '#8a7258') }, {}, { collide: true, skip: ['z0'] });
   if (ax0 < x0) k.wall(ax0, az0, x0, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: true });
   if (ax1 > x1) k.wall(x1, az0, ax1, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: true });
   // raked rows: a cross aisle at lobby level, then rows stepping down toward the stage; two aisles split three banks
@@ -88,16 +110,23 @@ export function genVelvetMoon(c: GenCtx) {
   for (const [c0, c1] of [[ax0 + 1.8, ax0 + 3.2], [ax1 - 3.2, ax1 - 1.8]]) for (let x = c0; x < c1; x += 0.2) k.box(x, yS + 0.9, stageZ + 0.1 + (Math.round(x * 5) % 2) * 0.08, x + 0.2, AH - 2.3, stageZ + 0.18 + (Math.round(x * 5) % 2) * 0.08, tint(M.fabricRust, '#8a1a1a'), { occlude: false });
   const sw = ax1 - ax0 - 7.4, sx0 = ax0 + 3.7;
   k.box(sx0, yS + 1.6, az1 - 0.3, sx0 + sw, yS + 1.6 + sw * 0.42, az1 - 0.22, tint(M.tvGlow, '#b8c0c8', { e: 0.9 }), { occlude: false });
-  k.light((ax0 + ax1) / 2, yS + 4, az1 - 3, [0.75, 0.8, 0.9], 3.4, 'neon', 2);
+  k.light((ax0 + ax1) / 2, yS + 4, az1 - 3, [0.75, 0.8, 0.9], 5.5, 'neon', 2);
+  k.light((ax0 + ax1) / 2, yS + 3, az1 - 9, [0.6, 0.65, 0.75], 2.4, 'neon');   // the screen's spill on the front rows
+  // art pass: pilasters, panel mouldings and a cornice down both side walls of the house (the sconces sit on the pilasters)
+  const AB = { pilaster: tint(M.plasterCream, '#6a4a34'), panel: tint(GILT, '#7a6038'), cornice: tint(M.plasterCream, '#7a5a40'), y0: 1.2, every: 4.0 };
+  wallBreakup(k, ax0, stageZ - 3.0, ax0, az0 + 0.3, 1, 0, yS, AH, AB);
+  wallBreakup(k, ax1, az0 + 0.3, ax1, stageZ - 3.0, -1, 0, yS, AH, AB);
+  ceilingRosettes(k, ax0, az0, ax1, stageZ, AH);
   // side aisles: sconces with amber shades, exit signs, a fire door each side
-  for (let z = az0 + 3; z < stageZ - 1; z += 4) for (const [x, nx] of [[ax0, 1], [ax1, -1]] as [number, number][]) { k.box(Math.min(x, x + nx * 0.12), 2.6, z - 0.15, Math.max(x, x + nx * 0.12), 2.9, z + 0.15, tint(M.bulb, '#ff9050', { e: 1.2 }), { occlude: false }); k.light(x + nx * 0.5, 2.7, z, [1, 0.5, 0.3], 0.4, 'bulb', r.chance(0.3) ? 1 : 0); }
+  for (let z = az0 + 3; z < stageZ - 1; z += 4) for (const [x, nx] of [[ax0, 1], [ax1, -1]] as [number, number][]) { k.box(Math.min(x, x + nx * 0.12), 2.6, z - 0.15, Math.max(x, x + nx * 0.12), 2.9, z + 0.15, tint(M.bulb, '#ff9050', { e: 1.2 }), { occlude: false }); k.light(x + nx * 0.5, 2.7, z, [1, 0.62, 0.38], 1.3, 'bulb', r.chance(0.3) ? 1 : 0); }
   for (const [x, nx] of [[ax0, 1], [ax1, -1]] as [number, number][]) { k.box(Math.min(x, x + nx * 0.03), yS + 2.3, stageZ - 2.6, Math.max(x, x + nx * 0.03), yS + 2.5, stageZ - 1.9, M.exitSign, { occlude: false }); k.box(Math.min(x, x + nx * 0.04), yS, stageZ - 2.8, Math.max(x, x + nx * 0.04), yS + 2.2, stageZ - 1.7, tint(M.steel, '#3a2a24'), { collide: true }); }
   // the balcony overhead (closed: chained stair, rats): a slab over the back rows with a parapet and stepped seats on it
   const bz0 = az0 + 0.3, bz1 = az0 + Math.min(8, (stageZ - az0) * 0.45), by = 4.2;
   k.box(ax0, by - 0.4, bz0, ax1, by, bz1, tint(M.plasterCream, '#6a5a48'), { collide: true });
   k.box(ax0, by, bz1 - 0.2, ax1, by + 0.9, bz1, tint(M.plasterCream, '#8a6a4a'), { collide: true });
   k.box(ax0, by + 0.88, bz1 - 0.24, ax1, by + 0.95, bz1 + 0.04, GILT, { occlude: false });
-  for (let z = bz1 - 1.1, q = 0; z > az0 + 3.6; z -= 0.9, q++)   // the back 3 m sit under the projection booth { const y = by + q * 0.3; k.box(ax0, by, z - 0.45, ax1, y, z + 0.45, CARPET, { collide: true }); seatRow(k, ax0 + 0.9, ax1 - 0.9, z, y, aisle, () => r.next()); }
+  // the back 3 m of the balcony sit under the projection booth
+  for (let z = bz1 - 1.1, q = 0; z > az0 + 3.6; z -= 0.9, q++) { const y = by + q * 0.3; k.box(ax0, by, z - 0.45, ax1, y, z + 0.45, CARPET, { collide: true }); seatRow(k, ax0 + 0.9, ax1 - 0.9, z, y, aisle, () => r.next()); }
   for (let q = 0; q < 4; q++) k.marker('prop', ax0 + r.range(1, ax1 - ax0 - 1), by + 0.3, r.range(bz0 + 1, bz1 - 1), 'rats (balcony closed)');
   // moviegoers, the lost husband's row, hide spots
   for (let q = 0; q < 10; q++) { const z = rows[Math.floor(r.range(2, rows.length))] + 0.45; k.slot('moviegoer', r.range(ax0 + 1.5, ax1 - 1.5), 0, z, 0); }

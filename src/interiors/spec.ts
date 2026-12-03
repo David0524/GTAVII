@@ -141,5 +141,5 @@ export interface BuiltInterior {
   haze?: number;
   /** local AABB of everything */
   box: [number, number, number, number, number, number];
-  stats: { verts: number; tris: number; genMs: number; bakeMs: number; cells: number };
+  stats: { verts: number; tris: number; genMs: number; bakeMs: number; cells: number; /** prop primitives per cell (art-pass density metric) */ props?: number[] };
 }
