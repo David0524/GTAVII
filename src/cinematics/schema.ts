@@ -51,7 +51,9 @@ export interface Shot {
   cutOn?: 'action' | 'lineEnd' | 'look' | 'beat';
   performance?: { who: string; face?: string; eyes?: string; body?: string; lipSync?: 'full' | 'partial' | 'none' }[];
   /** Branch shot: plays only when the earlier choice hold `choice` resolved to `option` (0-based). */
-  showIf?: { choice: string; option: number };
+  /** A branch shot: plays only for the picked option of an earlier choice hold, or (flag form) when a game flag has a
+   *  value, e.g. the finale's ending: {flag: 'ending', value: 'public'}. */
+  showIf?: { choice: string; option: number } | { flag: string; value: string | number | boolean };
 }
 
 export interface Cutscene {
@@ -123,10 +125,10 @@ export function validateCutscene(c: Cutscene): string[] {
   // branch shots must follow the choice hold they depend on
   const holds = new Set<string>();
   c.shots.forEach((s, i) => {
-    if (s.showIf) {
+    if (s.showIf && 'choice' in s.showIf) {
       if (!holds.has(s.showIf.choice)) errs.push(`shots[${i}] (${s.id}): showIf.choice ${s.showIf.choice} is not an earlier choice hold`);
       if (!Number.isInteger(s.showIf.option) || s.showIf.option < 0) errs.push(`shots[${i}] (${s.id}): showIf.option must be a 0-based index`);
-    }
+    } else if (s.showIf && (typeof s.showIf.flag !== 'string' || !s.showIf.flag)) errs.push(`shots[${i}] (${s.id}): showIf needs {choice, option} or {flag, value}`);
     if (s.waitFor === 'choice' && s.choices) holds.add(s.choices);
   });
   return errs;

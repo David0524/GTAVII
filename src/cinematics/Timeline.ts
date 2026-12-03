@@ -35,11 +35,13 @@ export class Timeline {
   private actorKeys = new Map<string, (ActorKey & { abs: number })[]>();
 
   constructor(readonly scene: Cutscene, dialogue: (ref: string) => DialogueLine | null = () => null, speakerName: (id: string) => string = (s) => s,
-    picks: ReadonlyMap<string, number> | 'all' = new Map(), lipsync: (ref: string) => [number, string, number][] | null = () => null) {
+    picks: ReadonlyMap<string, number> | 'all' = new Map(), lipsync: (ref: string) => [number, string, number][] | null = () => null,
+    flag: (name: string) => unknown = () => undefined) {
     normaliseCutscene(scene);
     // Unresolved branches are left out, so a scene plays straight to its choice hold; the player rebuilds
     // the timeline with the pick, which leaves every shot before the hold where it was.
-    this.shots = scene.shots.filter((s) => !s.showIf || picks === 'all' || picks.get(s.showIf.choice) === s.showIf.option);
+    // flag branches (the finale's ending) are known up front; choice branches follow the picks
+    this.shots = scene.shots.filter((s) => !s.showIf || picks === 'all' || ('choice' in s.showIf ? picks.get(s.showIf.choice) === s.showIf.option : flag(s.showIf.flag) === s.showIf.value));
     let t = 0;
     for (const s of this.shots) { this.shotStart.push(t); t += s.durationSec; }
     this.duration = t;
