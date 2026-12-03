@@ -5,7 +5,6 @@
  *  - 'impact': a puff by surface (masonry dust, wood splinters, sparks off metal, glitter off glass, a spurt of dirt)
  *    and a bullet hole decal on static surfaces (not cars, which move: vehicles own their holes).
  *  - 'hit' (bullets): a small dark spray; a kill leaves a slow-spreading pool. Restrained: no gibs, no fountains.
- *  - g.droppedGuns: the gun lying on the ground where it fell, until it's picked up.
  *  - g.fire.fires: flame tongues, embers and smoke scaled by the fire's radius, and a flickering light.
  *  - 'geyser' (a knocked-over hydrant): a water column with spray and a mist fall-off while it runs.
  *
@@ -15,14 +14,12 @@
  */
 import * as THREE from 'three/webgpu';
 import { instancedBufferAttribute, uv, smoothstep, float, vec3, mix, uniform, sin } from 'three/tsl';
-import { weaponMesh } from '../characters/build/weapons';
-import { weaponKindOf } from '../characters/Character';
 type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
 type V3 = readonly number[];
 interface GameplayFxLike {
   on(t: string, cb: (e: never) => void): unknown;
-  droppedGuns: { id: string; weapon: string; x: number; z: number }[];
+  droppedGuns?: { id: string; weapon: string; x: number; z: number }[];
   fire?: { fires: Map<string, { id: string; x: number; z: number; radius: number; fuel: number }> };
 }
 
@@ -226,30 +223,12 @@ export function createGunplayFx(o: { scene: THREE.Scene; camera: () => THREE.Cam
   const geysers = new Map<string, V3>();
   g.on('geyser', ((e: { id: string; at: V3; on: boolean }) => { if (e.on) geysers.set(e.id, e.at); else geysers.delete(e.id); }) as never);
 
-  // dropped guns: the weapon mesh lying flat where it fell
-  const drops = new Map<string, THREE.Object3D>();
-  const syncDrops = () => {
-    const seen = new Set<string>();
-    for (const d of g.droppedGuns ?? []) {
-      seen.add(d.id);
-      if (drops.has(d.id)) continue;
-      const kind = weaponKindOf(d.weapon);
-      if (!kind) continue;
-      const m = weaponMesh(kind);
-      m.castShadow = true;
-      const holder = new THREE.Group(); holder.add(m);
-      m.rotation.set(Math.PI / 2, 0, 0); // the barrel lies along the ground, the side of the gun up
-      m.position.y = 0.02;
-      holder.position.set(d.x, o.ground(d.x, d.z) + 0.01, d.z); holder.rotation.y = Math.random() * Math.PI * 2;
-      group.add(holder); drops.set(d.id, holder);
-    }
-    for (const [id, h] of drops) if (!seen.has(id)) { h.removeFromParent(); drops.delete(id); }
-  };
+  // dropped guns are drawn by GroundItems (with every other pickup)
 
   let emitT = 0, t = 0;
   return {
     object: group,
-    get counts() { return { dust: dust.count, glow: glow.count, decals: decals.count, drops: drops.size, geysers: geysers.size, fires: g.fire?.fires.size ?? 0 }; },
+    get counts() { return { dust: dust.count, glow: glow.count, decals: decals.count, geysers: geysers.size, fires: g.fire?.fires.size ?? 0 }; },
     update(dt: number) {
       t += dt;
       dim.value = 0.25 + 0.75 * Math.max(0, Math.min(1, o.daylight()));
@@ -290,7 +269,6 @@ export function createGunplayFx(o: { scene: THREE.Scene; camera: () => THREE.Cam
           s.l.intensity = (20 + f.radius * 14) * (0.8 + 0.2 * Math.sin(t * 23) * Math.sin(t * 7.3));
         } else { s.fire = null; s.l.intensity = 0; }
       }
-      syncDrops();
       dust.update(dt, cam); glow.update(dt, cam); decals.update(dt); updTracers(dt);
     },
     dispose() { group.removeFromParent(); },
