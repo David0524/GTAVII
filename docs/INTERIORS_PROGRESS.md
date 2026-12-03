@@ -731,3 +731,8 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - water_tank_radio: chalk hearts and an arrow toward a water tank on a W 36th tenement near 9th, with the after-state second set pointing back.
   - Both are UNIT_TELLS roof tells resolved by buildIndex.
   - **All 25 interiors-owned foreshadow items are now placed.**
+
+## Quality pass: precinct front room (2026-12-03)
+- **Desk:** the desk front was a featureless dark slab at eye level. It now has raised panels with a dark plinth and top moulding, and a brass DESK OFFICER plate (int.precinct_desk_officer).
+- **Room:** the flag on its staff behind the desk (moved off the gate passage), a wall clock and the MIDTOWN CENTRAL PRECINCT plaque over the desk (int.precinct_plaque), a patrol-notice cork board, a radiator, a coat rack.
+- **Housekeeping:** Whitlock's nameplate comment corrected to G. R. (Gordon). Narrative's brand renames (Manhattan Tomes, Shuffler, Valmonde, Halvorsen) need no change, because interiors reference brands by id only.
