@@ -637,9 +637,9 @@ console.log(coverage, 'lost commercial frontage m:', lost, kindCount, `index ${(
   ];
   const HERO_BY_LOC: Record<string, string> = { 'loc.poole_shine': 'interior.penn_station_concourse' };
   const avN = (t: string) => { const q = t.trim().replace(/\bAves?\b/i, 'Ave'); return /ave|broadway|square|place/i.test(q) ? q : `${q} Ave`; };
-  const byUnit: Record<string, { id: string; hint: string }[]> = {}; const report: string[] = [];
+  const byUnit: Record<string, { id: string; hint: string; near?: string }[]> = {}; const report: string[] = [];
   for (const sp of spots) {
-    if (HERO_BY_LOC[sp.at]) { (byUnit[HERO_BY_LOC[sp.at]] ??= []).push({ id: sp.id, hint: sp.hiding }); report.push(`| ${sp.id} | ${sp.at} | ${HERO_BY_LOC[sp.at]} (hero) |`); continue; }
+    if (HERO_BY_LOC[sp.at]) { (byUnit[HERO_BY_LOC[sp.at]] ??= []).push({ id: sp.id, hint: sp.hiding, near: sp.at }); report.push(`| ${sp.id} | ${sp.at} | ${HERO_BY_LOC[sp.at]} (hero) |`); continue; }
     const kinds = KIND_BY_WORD.find(([re]) => re.test(sp.hiding))?.[1];
     if (!kinds) { report.push(`| ${sp.id} | ${sp.at} | ${/post office/i.test(sp.hiding) ? '**the main post office is not an interior** (no hero yet): please move, or ask for the Farley hero' : 'outdoor / street (not interiors)'} |`); continue; }
     const face = /^([^,&]+?),\s*([^–-]+?)[–-](.+)$/.exec(sp.at), corner = /^([^,&]+?)\s*&\s*(.+)$/.exec(sp.at);
