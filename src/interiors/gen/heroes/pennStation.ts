@@ -21,7 +21,7 @@ import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T } from '../common';
-import { dressPenn } from './pennDress';
+import { dressPenn, dressPennV3 } from './pennDress';
 
 const TERRAZZO = tint(M.terrazzo, '#a8a294');
 const WALLTILE = tint(M.subway, '#cfc6ae');          // 1968 buff glazed tile
@@ -246,6 +246,9 @@ export function genPennStation(c: GenCtx) {
   dressPenn(k, { yC, HC, mx0, mx1, mz0, mz1, bx, bz, main, p1, plat: ind, mez: k.cells.findIndex((cc) => cc.name === 'penn_ind_mezzanine'), ent,
     pass, pz0, pzS, pzS1, pz1, yU, yp: yC - 4.6, px0: -45, px1: 30, isl0: -17.5, isl1: -12.5,
     mezBox: [jx0 - 3.6, -22, jx1 + 3.6, WALL_T], vest: [door.s0 - 0.3, vz0, door.s1 + 0.3, vz1], island: [ix0, iz0, ix1, iz1] });
+  // v3 (oversight): floor wear, phone booths, redcap carts, gate signs, ceiling beams, ducts and stains
+  dressPennV3(k, { yC, HC, mx0, mx1, mz0, mz1, bx, bz, main, p1, plat: ind, mez: -1, ent, pass, pz0, pzS, pzS1, pz1, yU, yp: yC - 4.6, px0: -45, px1: 30, isl0: -17.5, isl1: -12.5,
+    mezBox: [0, 0, 0, 0], vest: [0, 0, 0, 0], island: [ix0, iz0, ix1, iz1], conn: [(jx0 + jx1) / 2, mz0 + 0.6], gates: [0, 1, 2].map((q) => mx0 + 4 + q * 9) });
   k.use(ent);
 }
 

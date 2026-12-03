@@ -174,3 +174,55 @@ export function dressPenn(k: Kit, g: PennGeom) {
   k.box(vx0, 0.001, vz0 + 0.1, vx1, 0.014, vz0 + 1.3, tint(M.black, '#2a2826') as Mat, { occlude: false });   // the doors' width
   litterAt(k, vx0 + 0.2, vz0 + 0.2, vx1 - 0.2, vz1 - 0.2, 0, 0.2);
 }
+
+/**
+ * Penn v3 (oversight 3 Dec: "still a vast, clean, empty floor"): large-scale floor wear (worn traffic lanes from the 8th Ave
+ * connector to the gates and the 7th Ave passage, a queue strip at the LIRR windows, patches, puddles at the mouths), mid-height
+ * structures that break the sightlines (a back-to-back phone-booth bank, a line of parked redcap carts, lit gate signs over
+ * each stair head) and ceiling depth (soffit beams on the column lines, two duct runs, water stains on the tiles).
+ */
+export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gates: number[] }) {
+  const { yC, HC, mx0, mx1, mz0, mz1, pass } = g, r = k.wr, ceil = yC + HC;
+  k.use(g.main);
+  // worn lanes: a darker, matte strip of terrazzo along each walked line (mid-tone, not a hole), stacked a hair apart
+  // v3.1: three stacked strips stepping only slightly darker toward the middle, so the lane has a soft edge (one dark strip
+  // read as a painted stripe)
+  const LANES: Mat[] = [{ ...tint(M.terrazzo, '#a39d91'), wear: 0.5 }, { ...tint(M.terrazzo, '#9d978b'), wear: 0.7 }, { ...tint(M.terrazzo, '#979085'), wear: 0.85 }];
+  const LANE = LANES[1];
+  let ly = 0.0012;
+  const lane = (ax: number, az: number, bx2: number, bz2: number, w: number) => {
+    const dx = bx2 - ax, dz = bz2 - az, L = Math.hypot(dx, dz);
+    LANES.forEach((m, q) => { k.obox((ax + bx2) / 2, yC + ly, (az + bz2) / 2, L / 2 - q * 0.3, 0.0003, (w * [1, 0.7, 0.4][q]) / 2, Math.atan2(-dz, dx), m, { occlude: false }); ly += 0.0003; });
+  };
+  const [cx, cz] = g.conn;
+  for (const gx of g.gates) lane(cx, cz, gx, mz1 - 5.6, 2.2);
+  lane(cx, cz, (pass.x0 + pass.x1) / 2, mz1 - 0.2, 3.0);
+  lane(cx - 1.5, cz, cx + 12, cz + 2.2, 2.4);                                                   // toward the LIRR windows
+  k.box(cx + 4, yC + ly, mz0 + 1.2, mx1 - 6.5, yC + ly + 0.0012, mz0 + 2.9, LANE, { occlude: false }); ly += 0.0004;   // the queue strip
+  for (let q = 0; q < lowN(k, 16); q++) { const x = r.range(mx0 + 3, mx1 - 3), z = r.range(mz0 + 4, mz1 - 7); const pr = r.range(0.7, 1.8); k.cyl(x, yC + ly, z, pr, 0.0003, LANES[0], 14); k.cyl(x + r.range(-0.2, 0.2), yC + ly + 0.0003, z + r.range(-0.2, 0.2), pr * 0.55, 0.0003, LANES[1], 12); }
+  // puddles at the two mouths (tracked-in rain): glazed discs, a few overlapping
+  for (const [px, pz] of [[cx, cz + 1.4], [cx + 1.6, cz + 2.6], [(pass.x0 + pass.x1) / 2 - 1, mz1 - 1.6], [(pass.x0 + pass.x1) / 2 + 1.4, mz1 - 2.4]] as [number, number][])
+    for (let q = 0; q < 3; q++) k.cyl(px + r.range(-0.4, 0.4), yC + 0.003 + q * 0.0004, pz + r.range(-0.3, 0.3), r.range(0.25, 0.6), 0.0008, tint(M.glass, '#3a3e40'), 12, { glass: true });
+  // a back-to-back phone-booth bank between the column rows (eight booths, lit tops)
+  k.at(yC, () => { for (let q = 0; q < 4; q++) { const x = mx0 + 8.6 + q * 0.92; D.phoneBooth(k, { x, z: mz0 + 31.0, yaw: 0 }, `concourse booth ${q + 1}`); D.phoneBooth(k, { x, z: mz0 + 31.92, yaw: Math.PI }, `concourse booth ${q + 5}`); } });
+  k.box(mx0 + 8.1, yC + 2.2, mz0 + 30.5, mx0 + 12.4, yC + 2.32, mz0 + 32.42, tint(M.steel, '#2a2a28'), { occlude: false });
+  for (const nz of [-1, 1]) k.artSlot('sign', mx0 + 10.25, yC + 2.45, nz < 0 ? mz0 + 30.48 : mz0 + 32.44, 2.6, 0.26, 0, nz, undefined, 'brand.nadines');
+  // redcap carts parked nose to tail along the gate side
+  k.at(yC, () => { for (let q = 0; q < lowN(k, 6); q++) {
+    const x = mx0 + 26.5 + q * 1.15, z = mz1 - 7.6, m = tint(M.steel, '#6a6a62');
+    G.bb(k, { x, z, yaw: 0 }, -0.5, 0.3, -0.32, 0.5, 0.36, 0.32, m, 0.01, { collide: 'cover' });
+    for (const [wx, wz] of [[-0.4, -0.26], [0.4, -0.26], [-0.4, 0.26], [0.4, 0.26]]) k.cyl(x + wx, 0, z + wz, 0.07, 0.3, M.black, 8);
+    k.tube([x + 0.48, 0.36, z - 0.28], [x + 0.48, 1.0, z - 0.28], 0.015, m, 5); k.tube([x + 0.48, 0.36, z + 0.28], [x + 0.48, 1.0, z + 0.28], 0.015, m, 5); k.tube([x + 0.48, 1.0, z - 0.28], [x + 0.48, 1.0, z + 0.28], 0.015, m, 5);
+    if (r.chance(0.4)) luggage(k, x - 0.1, z);
+  } });
+  // lit gate signs over each stair head (the TRACK art slots sit on these)
+  for (const gx of g.gates) { const gz = mz1 - 3.4 - 1.6; k.box(gx - 1.3, yC + 2.38, gz - 0.06, gx + 1.3, yC + 2.86, gz - 0.02, tint(M.steel, '#1a1a18'), { occlude: false }); k.box(gx - 1.25, yC + 2.36, gz - 0.07, gx + 1.25, yC + 2.38, gz - 0.02, tint(M.bulb, '#fff0d0', { e: 1.0 }), { occlude: false }); for (const dx of [-1.1, 1.1]) k.tube([gx + dx, yC + 2.86, gz - 0.04], [gx + dx, ceil, gz - 0.04], 0.008, M.steel, 4); }
+  // ceiling depth: soffit beams on the column lines (x-running), two duct runs along z, water stains on the tiles
+  for (let z = mz0 + 9; z < mz1 - 4; z += 9) k.box(mx0 + 1.3, ceil - 0.36, z - 0.3, mx1 - 1.3, ceil, z + 0.3, tint(M.plasterCream, '#b8b09c'), { occlude: false });
+  for (const dx of [mx0 + 11, mx0 + 27]) {
+    k.box(dx - 0.28, ceil - 0.36 - 0.32, mz0 + 1.6, dx + 0.28, ceil - 0.36, mz1 - 1.6, tint(M.steel, '#8a8a82'), { occlude: false });
+    for (let z = mz0 + 3; z < mz1 - 2; z += 2.4) k.box(dx - 0.3, ceil - 0.69, z, dx + 0.3, ceil - 0.36, z + 0.05, tint(M.steel, '#6a6a62'), { occlude: false });   // seams
+    for (let z = mz0 + 5, q = 0; z < mz1 - 4; z += 6, q++) if (q % 2) k.box(dx - 0.2, ceil - 0.72, z, dx + 0.2, ceil - 0.68, z + 0.4, tint(M.enamelWhite, '#c8c4b8'), { occlude: false });   // diffusers
+  }
+  for (let q = 0; q < lowN(k, 26); q++) { const x = r.range(mx0 + 2, mx1 - 2), z = r.range(mz0 + 2, mz1 - 2); k.cyl(x, ceil - 0.006, z, r.range(0.3, 1.2), 0.003, tint(M.plasterCream, r.pick(['#a89670', '#9a8a68', '#b8a882'])), 12); }
+}

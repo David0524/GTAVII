@@ -1060,3 +1060,24 @@ Board: `docs/interiors/velvet_moon_projector_states.jpg`.
   - The aisle seat is kept empty and marked as a prop.
   - `screening_cho` sits one seat in, `screening_lead` beside her.
   - The `faces_lit_by_screen` camera mark is centred between them.
+
+## Penn Station v3 (oversight 3 Dec: "still a vast, clean, empty floor")
+
+Board: `docs/interiors/penn_station_v2v3.jpg`. The work is in `dressPennV3` in `pennDress.ts`.
+
+**Floor wear at hall scale**
+- Worn traffic lanes run from the 8th Ave connector to each track gate, to the 7th Ave passage and to the LIRR windows. There is also a queue strip in front of the windows.
+- Each lane is three stacked matte strips, stepping only slightly darker toward its middle. A single dark strip read as paint.
+- Two-ring patches break up the terrazzo, and glazed puddles sit at the two mouths.
+
+**Sightline breakers**
+- A back-to-back bank of eight phone booths under a lit sign.
+- A line of parked redcap carts by the gates, some with luggage.
+- A lit gate sign over each stair head, carrying the TRACK art.
+
+**Ceiling depth**
+- Soffit beams on the column lines.
+- Two duct runs with seams and diffusers.
+- Water stains on the tiles.
+
+**Validator and budget:** 0 issues. Low is 111k tris; oversight accepted this hero under the 150k phone cap.
