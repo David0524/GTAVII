@@ -226,7 +226,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const B = (extra: Record<string, unknown> = {}) => actor(bernard, { at: table }, 'idle_relaxed', null, extra);
     const O = (extra: Record<string, unknown> = {}) => actor(odessa, bernard, 'Sitting_Idle_Loop', null, extra);
     const T = (extra: Record<string, unknown> = {}) => actor(teddy, { at: table }, 'idle_relaxed', null, { look: [{ t: 0, at: page, blend: 0 }], ...extra });
-    const reading = { props: [{ t: 0, prop: 'magnifier', attach: 'hand_r' }, { t: 0, prop: 'spectacles', attach: '' }], ik: [{ t: 0, chain: 'hand_r', at: [r2(table[0] - 0.12), r2(top + 0.12), r2(table[1] + 0.05)], blend: 0 }], look: [{ t: 0, at: page, blend: 0 }] };
+    const reading = { props: [{ t: 0, prop: 'magnifier', attach: 'hand_r' }, { t: 0, prop: 'spectacles', attach: '' }], ik: [{ t: 0, chain: 'hand_r', at: [r2(table[0] + 0.24), r2(top + 0.1), r2(table[1] - 0.12)], blend: 0 }] /* the glass hand at the page's near edge, out of the inserts' frame */, look: [{ t: 0, at: page, blend: 0 }] };
     return {
       film: { grade: 'tungsten', exposureEV: -0.7, vignette: 1.4 }, interior: 'interior.corwin_lobby', anchor: { x: table[0], z: table[1] },
       props: [{ kind: 'prop:ledger', at: { x: page[0], y: top, z: page[2] }, heading: r2(Math.PI / 2) }],
@@ -240,7 +240,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s2: { camera: { keys: fixCam([r2(page[0] + 0.22), r2(top + 0.5), r2(page[2] + 0.4)], page, 100, 5, [0.02, -0.03, -0.02]) },
           actors: { bernard: B(reading), odessa: O(), teddy: T() } },
         // Bernard lowers the glass and takes off his reading spectacles
-        s3: { camera: { keys: shot('medium', bernard, odessa, S, 45, 4.6) }, actors: { bernard: B({ expr: [{ t: 0.6, name: 'brow_furrow', w: 0.35, blend: 0.4 }] }), odessa: O(), teddy: T() } },
+        // he turns from the counter to her: the lens on the street-door side of the pair, past the lobby column
+        s3: { camera: { keys: fixCam([-281.6, r2(Y + 1.55), -677.1], [bernard.at[0], r2(Y + 1.6), bernard.at[1]], 45, 4.6, [0.04, 0, 0]) }, actors: { bernard: actor(bernard, odessa, 'idle_relaxed', 'odessa', { expr: [{ t: 0.6, name: 'brow_furrow', w: 0.35, blend: 0.4 }] }), odessa: O(), teddy: T() } },
         // Odessa, upright, hands folded on her bag
         s4: { camera: { keys: shot('close', odessa, bernard, S, 85, 4.9, { subjectH: 1.22 }) }, actors: { bernard: B(), odessa: O({ look: [{ t: 0, at: { actor: 'bernard' }, blend: 0 }], expr: [{ t: 0, name: 'lip_press', w: 0.4, blend: 0 }] }), teddy: T() } },
         // Teddy, looking at the table, not at them

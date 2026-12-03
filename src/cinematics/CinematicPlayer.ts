@@ -238,7 +238,7 @@ export class CinematicPlayer {
       const ax = a.x - look[0], az = a.z - look[2];
       const along = ax * d[0] + az * d[2], flat = Math.hypot(d[0], d[2]) || 1;
       const s = along / (flat * flat); // distance along the ray to the point nearest the body's axis (horizontal)
-      if (s < 0.5 || s > keep + 0.3) continue; // the subject themselves, or behind the lens
+      if (s < 0.9 || s > keep + 0.3) continue; // the subject, or someone at their side (part of the shot), or behind the lens
       const px = look[0] + d[0] * s, pz = look[2] + d[2] * s, py = look[1] + d[1] * s, base = a.y ?? py - 1.5;
       if (Math.hypot(px - a.x, pz - a.z) > 0.3 || py < base || py > base + 1.95) continue;
       const lensInside = s > keep - 0.35;
