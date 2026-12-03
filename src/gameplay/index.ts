@@ -477,6 +477,9 @@ export class Gameplay {
     if (!wid || !this.reg.weapons.has(wid)) return null;
     return { id: wid, melee: this.reg.weapon(wid).class === 'melee' };
   }
+  private readonly agentLooks = new Map<string, { archetype?: string; character?: string }>();
+  /** What a spawned fighter looks like, for the engine's bodies: narrative's archetype or named character (null: a plain hood). */
+  agentLook(id: string): { archetype?: string; character?: string } | null { return this.agentLooks.get(id) ?? (this.brawls.get(id)?.archetype ? { archetype: this.brawls.get(id)!.archetype } : null); }
   private spawnWave() {
     const C = this.combatObj!; const w = C.waves[C.wave] ?? [];
     const spots = spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave);
@@ -488,6 +491,7 @@ export class Gameplay {
       const f = C.o.mode === 'melee' ? { ...armed, gun: null } : armed, id = t.character ?? `${C.squad}.${C.wave}.${i}`;
       const a = this.spawnCombatant({ id, faction: f.faction, squad: C.squad, pos: spots[i], yaw: C.yaw, weapon: f.gun, melee: f.melee, ammo: f.ammo, hp: f.hp, leader: i === 0 });
       if (!a) return; // over the quality budget: the wave is smaller
+      this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
       if (C.o.mode === 'takedown' && a.gun) a.holdUp = true;
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
       if (f.noSurrender) a.noSurrender = true;

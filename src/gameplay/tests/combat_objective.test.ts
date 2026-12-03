@@ -127,3 +127,11 @@ test('a teach goes out once per verb, even when the fight asks for it and the fi
   r.step(1);
   assert.equal(seen.filter((v) => v === 'disarm').length, 1);
 });
+
+test('agentLook: the engine reads what a fighter looks like by id', () => {
+  const r = rig();
+  r.g.beginCombatObjective({ mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 1 }, { character: 'char.jimmy_brannock' }] }, [0, 0, 0]);
+  const ids = [...r.g.ai.agents.keys()];
+  assert.deepEqual(ids.map((id) => r.g.agentLook(id)), [{ archetype: 'npc.prentiss_mover' }, { character: 'char.jimmy_brannock' }]);
+  assert.equal(r.g.agentLook('nobody'), null);
+});
