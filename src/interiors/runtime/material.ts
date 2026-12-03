@@ -275,7 +275,20 @@ function albedoNode() {
     // 18 baize felt
     If(id.equal(18), () => { col.assign(c.mul(noise2(uvv.mul(90)).mul(0.12).add(0.9))); });
     // 19 tar roof
-    If(id.equal(19), () => { col.assign(c.mul(fbm(uvv.mul(1.2)).mul(0.5).add(0.6)).add(step(0.9, noise2(uvv.mul(70))).mul(0.06))); });
+    // v2 (oversight: "a flat black plane"): rolled roofing in 0.91 m courses with a lapped edge and its shadow line,
+    // sun-faded areas, gravel ballast in patches, fresh-tar repairs with noisy edges, a fine grit grain
+    If(id.equal(19), () => {
+      const strip = fract(uvv.y.div(0.91));
+      const lap = smoothstep(0.0, 0.012, strip).mul(float(1).sub(smoothstep(0.012, 0.035, strip)));
+      const shadowL = float(1).sub(smoothstep(0.035, 0.07, strip)).mul(smoothstep(0.012, 0.035, strip));
+      const fade = smoothstep(0.38, 0.82, fbm(uvv.mul(0.12).add(2.0)));
+      const repair = smoothstep(0.64, 0.68, fbm(uvv.mul(0.45).add(9.0)).add(noise2(uvv.mul(9)).mul(0.04)));
+      const gravelM = smoothstep(0.6, 0.72, fbm(uvv.mul(0.22).add(4.0)));
+      const grit = noise2(uvv.mul(70)), stones = step(0.55, noise2(uvv.mul(38)));
+      const base = mix(c, vec3(0.3, 0.29, 0.28), fade.mul(0.65)).mul(grit.mul(0.18).add(0.91)).mul(float(1).sub(shadowL.mul(0.25))).add(lap.mul(0.05));
+      const gravel = mix(vec3(0.36, 0.34, 0.31), vec3(0.52, 0.49, 0.44), stones).mul(noise2(uvv.mul(17)).mul(0.25).add(0.8));
+      col.assign(mix(mix(base, c.mul(0.45), repair.mul(0.9)), gravel, gravelM.mul(float(1).sub(repair))));
+    });
     // 20 glass block
     If(id.equal(20), () => { const f = fract(uvv.div(0.2)); const g = lines(f, float(0.06)); col.assign(mix(c.mul(0.5), c.mul(sin(f.x.mul(12)).mul(0.1).add(0.95)), g)); });
     // 21 lettering (signs, newspapers, menu boards): rows of dashes (variant 2: light on dark)
@@ -467,7 +480,8 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const pd = length(uvG).div(pR);
   const pIn = float(1).sub(smoothstep(pEdge.sub(0.04), pEdge, pd)), pWet = float(1).sub(smoothstep(pEdge, pEdge.add(0.12), pd));
   const pFres = float(1).sub(gvy).pow(4);
-  const pudCol = mix(vec3(0.07, 0.075, 0.08).mul(litG), litG.mul(1.5).add(vec3(0.05)), pFres.mul(0.85).add(0.1));
+  const skyR = vec3(0.5, 0.58, 0.72).mul(light.w).add(light.xyz.mul(lampPower).mul(1.2));   // v2: the sky (window/outdoor channel) or the room's lights
+  const pudCol = mix(vec3(0.03, 0.035, 0.04).mul(litG), skyR.add(vec3(0.03)), pFres.mul(0.8).add(0.15));
   const pudOp = max(pIn.mul(pFres.mul(0.35).add(0.62)), pWet.mul(0.28));
   mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, glassCol))));
   mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, glassOp))));
