@@ -78,7 +78,7 @@ CUTS = [
         dlg=["dlg.m32_prow#l3a", "dlg.m32_prow#l3b", "dlg.m32_prow#l3c", "dlg.m32_prow#l3d"]),
    shot("s4", "two-shot", 50, "static", "Delphine and Nick", "", ["l4a/l4b/l4c and l5a/l5b/l5c by resolution"], 8,
         dlg=["dlg.m32_prow#l4a", "dlg.m32_prow#l4b", "dlg.m32_prow#l4c", "dlg.m32_prow#l5a", "dlg.m32_prow#l5b", "dlg.m32_prow#l5c"]),
-   shot("s5", "medium", 40, "slow push", "Teddy, the line from the opening", "", ["l3: 'like a fire hydrant'"], 4, dlg=["dlg.m32_prow#l3"]),
+   shot("s5", "medium", 40, "slow push", "Teddy, the line from the opening", "", ["l3: 'the dogs know me by name' (echoes M1 l1)"], 4, dlg=["dlg.m32_prow#l3"]),
    dict(shot("s6a", "final", 28, "static", "Testimony: the camera stays at the prow as Teddy and Delphine walk downtown, away from it", "Per N3 §4", ["l7a", "FADE OUT; credits over the dusk"], 10,
         dlg=["dlg.m32_prow#l7a"], film=["grain", "end-of-reel flare"]), showIf={"flag": "flag.ledger_to_prosecutor", "value": True}),
    dict(shot("s6b", "final", 28, "static", "Public: Teddy walks uptown up Broadway, the mirror of the game's first shot", "Per N3 §4", ["l7b", "FADE OUT; credits over the dusk"], 10,

@@ -127,9 +127,9 @@
       "framing": "Teddy, the line from the opening",
       "blocking": "",
       "beats": [
-        "l3: 'like a fire hydrant'"
+        "l3: 'the dogs know me by name' (echoes M1 l1)"
       ],
-      "durationSec": 5.2,
+      "durationSec": 4.9,
       "dialogue": [
         "dlg.m32_prow#l3"
       ],
@@ -319,8 +319,8 @@
       "I'll stand in the lobby. A debt is a debt."
     ],
     "dlg.m32_prow#l3": [
-      "Dusk on Broadway. Same corner. I used",
-      "to stand right here like a fire hydrant."
+      "Dusk on Broadway. Same corner.",
+      "Long enough now the dogs know me by name."
     ],
     "dlg.m32_prow#l7a": [
       "Walk with me. Downtown, this time."

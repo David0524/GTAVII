@@ -1303,3 +1303,25 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
 - **Changed voiced lines (2)**, none of them in a cutscene:
   - dlg.m28_operators l2. A continuity fix: Carmen's line assumed Teddy gave back Delphine's fifty in M9, which is a player choice. It now works in both branches.
   - dlg.m29_handover l1d. "1911 boiler" doubled Gus's reply in the next line.
+
+## Writing-quality pass 11 (3 Dec): M31–M32, final
+- **Changed voiced lines (3):**
+  - dlg.m32_prow l3 (cutscene). The closing callback now matches the rewritten M1 opening: "the dogs know me by name".
+  - dlg.m31_lease l_shop (cutscene). It had two rules in one scene; it now reads "Seven years of fives, and it fits in my hand."
+  - dlg.m22_crowd l4. Delphine's act 3 rules were over the cap; it now reads "Sunday nights. The club. Oh, Tina."
+- **Tic check fixed:**
+  - Delphine's pattern stopped at "rule twelve" and missed rules 13–19.
+  - Each bucket now counts distinct lines, so a reused activity-template line counts once, like its one recording.
+  - After the cuts, act 3 has 7 of 7.
+- **Cutscenes rebuilt** (build_cutscenes.py + shooting.py), so subtitles and shot durations follow all the changed lines from passes 1–11. Changed cutscenes:
+  - m01_opening, m01_offer
+  - m02_crullers, m03_the_rules
+  - m06_payout_table, m10_five_am
+  - m31_the_vote, m32_prow
+
+### Totals for passes 1–11
+- 48 voiced lines rewritten across 32 missions and the 6 random events.
+- 22 subtitle-only US-spelling fixes.
+- 1 branch-continuity bug fixed (M28).
+- 2 callbacks kept in step with rewritten lines (M27, M32).
+- Lead tic caps enforced.

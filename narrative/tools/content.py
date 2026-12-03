@@ -381,11 +381,11 @@ def main():
             tc = tics.get(l.get("speaker"))
             if tc and re.search(tc["match"], l.get("text", ""), re.I):
                 per_scene[l["speaker"]] = per_scene.get(l["speaker"], 0) + 1
-                tic_count[(l["speaker"], bucket)] = tic_count.get((l["speaker"], bucket), 0) + 1
+                tic_count.setdefault((l["speaker"], bucket), set()).add(l["text"])   # distinct lines: a reused template line is one recording
         for sp, k in per_scene.items():
             if k > tics[sp]["perScene"]: E(f"dialogue {did}: {sp} tic '{tics[sp]['phrase']}' used {k}x (cap {tics[sp]['perScene']} per scene)")
-    for (sp, b), k in sorted(tic_count.items(), key=str):
-        cap = tics[sp]["perOther"] if b == "other" else tics[sp]["perAct"]
+    for (sp, b), texts in sorted(tic_count.items(), key=str):
+        k = len(texts); cap = tics[sp]["perOther"] if b == "other" else tics[sp]["perAct"]
         if k > cap: E(f"{sp}: tic '{tics[sp]['phrase']}' used {k}x in {'side/activity scripts' if b == 'other' else 'act ' + str(b)} (cap {cap})")
 
     for x in warns: print("WARN ", x)

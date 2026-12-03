@@ -237,7 +237,7 @@
       ],
       "tic": {
         "phrase": "Rule one / Rule two...",
-        "match": "\\brule (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\d+)\\b",
+        "match": "\\brule (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|\\d+)\\b",
         "perScene": 1,
         "perAct": 7,
         "perOther": 8,
