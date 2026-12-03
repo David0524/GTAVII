@@ -5,13 +5,21 @@
  * typewriters, billiard clicks...). Heroes override their kind so the Arden bar, the Varelas cold-storage vault or the
  * concourse each sound like themselves.
  */
-export type Layer =
+/**
+ * 'heat': only in New York's heating season (October through May: steam heat, radiators hissing and knocking);
+ * 'summer': only outside it (window box fans). Unmarked layers and events play all year.
+ */
+export type Season = 'heat' | 'summer';
+export type Layer = { season?: Season } & (
   | { t: 'ac'; seed: number; gain?: number } | { t: 'hum'; gain?: number } | { t: 'wind'; seed: number; gain?: number }
   /** Band-limited noise with square AM: fans, machines, sewing, dryers, clatter. */
   | { t: 'tex'; noise: 'white' | 'pink' | 'brown'; f: number; q: number; am: number; depth: number; gain: number }
-  | { t: 'walla'; talkers: number; density: number; excite?: number; gain: number };
-/** [family, mean interval s, gain, rate lo, rate hi] */
-export type Ev = [string, number, number, number, number];
+  /** Talk; `lp` (Hz) puts it behind a wall (a neighbour's television, the next room). */
+  | { t: 'walla'; talkers: number; density: number; excite?: number; gain: number; lp?: number }
+  /** A film's soundtrack heard in the house (the cinema's own score generator), low-passed at `lp`. */
+  | { t: 'film'; gain: number; lp: number });
+/** [family, mean interval s, gain, rate lo, rate hi, season?] */
+export type Ev = [string, number, number, number, number, Season?];
 export interface Recipe { layers: Layer[]; events?: Ev[]; reverb?: string; note: string }
 
 const FRIDGE: Layer = { t: 'tex', noise: 'brown', f: 120, q: 1, am: 0.15, depth: 0.25, gain: 0.08 };
@@ -20,6 +28,11 @@ const TYPING: Ev = ['ui.move', 0.35, 0.22, 0.85, 1.1];
 const PHONE: Ev = ['phone.ring', 70, 0.35, 0.95, 1.05];
 const REGISTER: Ev = ['register.ring', 40, 0.4, 0.95, 1.05];
 const DOOR: Ev = ['door.slam', 45, 0.25, 0.9, 1.1];
+/** Steam heat: a valve's hiss, and the risers knocking (water hammer). */
+const STEAM: Layer = { season: 'heat', t: 'tex', noise: 'white', f: 6500, q: 0.8, am: 0.07, depth: 0.5, gain: 0.025 };
+const KNOCK = (every: number, gain: number): Ev => ['radiator.knock', every, gain, 0.9, 1.1, 'heat'];
+/** A window box fan, summer. */
+const BOXFAN: Layer = { season: 'summer', t: 'tex', noise: 'pink', f: 380, q: 0.9, am: 11, depth: 0.3, gain: 0.1 };
 
 export const RECIPES: Record<string, Recipe> = {
   // --- generic kinds
@@ -79,7 +92,16 @@ export const HEROES: Record<string, Recipe> = {
   'interior.krause_hardware': RECIPES.hardware,
   'interior.dukes_garage': RECIPES.garage,
   'interior.carriers_garage': { ...RECIPES.garage, note: 'truck bays: idling diesels, the dispatch booth', layers: [...RECIPES.garage.layers, { t: 'tex', noise: 'brown', f: 60, q: 1, am: 13.5, depth: 0.7, gain: 0.12 }] },
-  'interior.bank_branch': { ...RECIPES.office_lobby, note: 'the banking floor: marble, low voices, a typewriter', events: [['step.granite', 2, 0.15, 0.9, 1.1], TYPING] },
+  // Hero rooms (oversight 2026-12-03, ids from interiors' INTERIORS_PROGRESS.md / content/interiors.json):
+  'interior.bank_branch': { ...RECIPES.office_lobby, note: 'the banking floor: marble and low voices; tellers stamping, an adding machine, the clock', layers: [{ t: 'hum', gain: 0.5 }, { t: 'walla', talkers: 6, density: 0.45, excite: 0.1, gain: 0.4 }, { t: 'tex', noise: 'white', f: 3000, q: 4, am: 1, depth: 1, gain: 0.05 }], events: [['step.granite', 1.6, 0.2, 0.9, 1.1], ['impact.light', 6, 0.14, 1.7, 2], ['teleprinter', 40, 0.12, 1.3, 1.4], DOOR] },
+  'interior.velvet_moon_lobby': { ...RECIPES.cinema_lobby, note: 'the Velvet Moon lobby: popcorn machine, the box office, the feature through the doors', layers: [{ t: 'tex', noise: 'white', f: 2600, q: 1.2, am: 24, depth: 0.9, gain: 0.07 }, { t: 'walla', talkers: 3, density: 0.3, gain: 0.22 }, { t: 'film', gain: 0.3, lp: 280 }], events: [REGISTER, DOOR] },
+  'interior.velvet_moon_auditorium': { note: 'the house: the projector whirring at the back, the soundtrack, an audience murmuring and shifting in the seats', reverb: 'cinema', layers: [{ t: 'film', gain: 0.5, lp: 3200 }, { t: 'tex', noise: 'white', f: 1800, q: 1.5, am: 24, depth: 0.9, gain: 0.035 }, { t: 'tex', noise: 'brown', f: 140, q: 1, am: 24, depth: 0.4, gain: 0.05 }, { t: 'walla', talkers: 5, density: 0.15, excite: 0.05, gain: 0.12 }], events: [['foley.cloth', 6, 0.15, 0.9, 1.1], ['paper.crumple', 25, 0.12, 0.9, 1.2]] },
+  'interior.pennington_er': { note: 'Pennington General ER: fluorescent ballast buzz, patient monitors, the PA chime and page, gurney wheels, staff and patients', reverb: 'precinct', layers: [{ t: 'hum', gain: 0.8 }, { t: 'tex', noise: 'white', f: 240, q: 6, am: 120, depth: 0.9, gain: 0.09 }, { t: 'tex', noise: 'white', f: 1900, q: 3, am: 120, depth: 0.9, gain: 0.02 }, { t: 'ac', seed: 17, gain: 0.4 }, { t: 'walla', talkers: 5, density: 0.45, excite: 0.35, gain: 0.35 }], events: [['monitor.beep', 0.85, 0.12, 0.98, 1.02], ['pa.chime', 75, 0.35, 1, 1], ['cart.rattle', 30, 0.25, 1.2, 1.4], PHONE, DOOR] },
+  'interior.corwin_lobby': { ...RECIPES.sro, note: 'the Corwin lobby: steam heat hissing and knocking in winter, a box fan by the desk in summer, the cage elevator, the desk bell, the street through the door', layers: [{ t: 'ac', seed: 13, gain: 0.4 }, { t: 'hum', gain: 0.2 }, STEAM, { ...BOXFAN, gain: 0.16 }], events: [KNOCK(30, 0.35), ['elevator.ding', 60, 0.25, 0.9, 0.95], ['vendor.bell', 70, 0.15, 1.6, 1.8], DOOR] },
+  'interior.corwin_floor11': { note: 'the 11th-floor corridor and rooms: a neighbour\'s television through the wall, plumbing; radiators in winter, box fans in summer', layers: [{ t: 'walla', talkers: 2, density: 0.6, excite: 0.6, gain: 0.8, lp: 900 }, { t: 'tex', noise: 'brown', f: 200, q: 1, am: 0.3, depth: 0.6, gain: 0.05 }, { ...STEAM, gain: 0.012 }, { ...BOXFAN, gain: 0.05 }], events: [KNOCK(35, 0.4), ['drip', 11, 0.15, 0.9, 1.1], ['door.slam', 80, 0.12, 0.9, 1.1]] },
+  'interior.corwin_9f': { ...RECIPES.home, note: "Teddy's 9F: the fridge, a clock, a TV next door; the radiator in winter, the window fan in summer", layers: [...RECIPES.home.layers, { t: 'walla', talkers: 2, density: 0.45, excite: 0.4, gain: 0.2, lp: 450 }, { ...STEAM, gain: 0.018 }, { ...BOXFAN, gain: 0.14 }], events: [KNOCK(50, 0.35)] },
+  'interior.corwin_basement': { note: 'the boiler room: the burner roaring in winter (idling on hot water in summer), pipes ticking and knocking', reverb: 'garage', layers: [{ season: 'heat', t: 'tex', noise: 'brown', f: 90, q: 0.9, am: 0.2, depth: 0.2, gain: 0.18 }, { t: 'tex', noise: 'brown', f: 110, q: 1.2, am: 0.05, depth: 0.5, gain: 0.16 }, { t: 'tex', noise: 'pink', f: 400, q: 1, am: 6, depth: 0.3, gain: 0.08 }], events: [KNOCK(14, 0.45), ['impact.metal', 25, 0.12, 1.8, 2.2], ['drip', 6, 0.2, 0.9, 1.1]] },
+  'interior.station_house_desk': { ...RECIPES.precinct, note: 'Midtown Central desk: fluorescents, typewriters, phones, the teletype, the desk sergeant\'s counter talk, the cells\' doors', layers: [{ t: 'hum' }, { t: 'ac', seed: 12, gain: 0.8 }, { t: 'walla', talkers: 4, density: 0.4, excite: 0.35, gain: 0.3 }], events: [TYPING, PHONE, ['teleprinter', 35, 0.25, 0.95, 1.05], ['impact.metal', 50, 0.2, 0.7, 0.8], DOOR] },
   'interior.fifth_ave_tower': RECIPES.office_lobby,
   'interior.pennsylvania_ballroom': { ...RECIPES.bar, reverb: 'union_hall', note: 'ballroom: a big room of talk and glasses', layers: [{ t: 'walla', talkers: 8, density: 0.6, gain: 0.55 }] },
   'interior.pigeon_roof': { note: "the Commodore's roof: wind, the city below, the coop", reverb: 'rooftop', layers: [{ t: 'wind', seed: 9 }, { t: 'wind', seed: 10 }], events: [['bird.pigeon', 4, 0.4, 0.9, 1.1]] },
