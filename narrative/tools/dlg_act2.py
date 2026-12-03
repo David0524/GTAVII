@@ -268,7 +268,7 @@ S("dlg.m18_count", "M18 o10. (Nick.) Back in the vault, 3 a.m. Yiannis holds a c
   (ELE, "quiet", "Summer is when furriers go broke politely. We're not being polite anymore."))
 # ---------------- M19 Rewiring
 S("dlg.m19_heat", "M19 o1. Corwin lobby, 98 degrees. Residents in chairs with wet towels. The elevator is dead.",
-  (ODE, "urgent", "Mr. Arce. The power's off from six to fourteen. Since this morning. Rewiring, they say."),
+  (ODE, "urgent", "Mr. Arce. No power since six this morning. Ninety-eight degrees. Rewiring, they say."),
   (MAN, "ashamed", "Prentiss's order, Teddy. Gus threw the switch. I just hand out the notices."),
   (INE, "angry", "Mama's at my sister's in the Bronx, thank God. The old men upstairs aren't."),
   (ODE, "worried", "Mr. Hollis hasn't come down. He always comes down for the shipping news."))
@@ -318,7 +318,7 @@ S("dlg.m20_marjorie", "M20 o4. After the meeting. Marjorie leaves the ledger ope
   (MAR, "low", "Carbons. Nothing in this office happens only once. Good afternoon."))
 S("dlg.m20_eleni_call", "M20 o6. A booth at the Iron Gate. Nick on the house phone.",
   (N, "low", "Eleni. In Kastoria we say a signature is a small fence. I signed a whole city."),
-  (ELE, "dry", "Of course it is, Nikos. You sign. That's what you're for."),
+  (ELE, "dry", "Of course you did, Nikos. You sign. That's what you're for."),
   (N, "low", "What do I do?"),
   (ELE, "cold", "Read, for once. Then decide what kind of man owns a building with people in it."))
 # ---------------- M21 Carbon Copy

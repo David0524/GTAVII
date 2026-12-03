@@ -1281,3 +1281,9 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
   - rumour(s) → rumor(s): m16_whitlock l4 and l5, plus the sleep bark
   - grey → gray: m05_recognition l1, m20_washroom l_mar, side_three_am_phone_1 l1, plus the police_radio bark
 - Scene directions (context) keep British spelling; players never see them.
+
+## Writing-quality pass 7 (3 Dec): M19–M21
+- **Changed voiced lines (2)**, none of them in a cutscene:
+  - dlg.m19_heat l1. Odessa no longer says "six to fourteen" in military time.
+  - dlg.m20_eleni_call l2. "Of course it is" didn't answer Nick's line.
+- **Left alone:** Hollis's death and wake (M19) are the emotional core and already land. So does the M21 heist build-up.
