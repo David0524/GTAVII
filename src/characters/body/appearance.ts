@@ -11,7 +11,8 @@ import { MIN_ADULT_AGE, DEFAULT_MACRO } from './macro';
 
 export type HairStyle =
   | 'bald' | 'buzz' | 'short' | 'sidePart' | 'slick' | 'combOver' | 'pompadour' | 'shag' | 'earLength' | 'feathered' | 'curlyMid' | 'afro' | 'afroShort'
-  | 'longStraight' | 'bob' | 'ponytail' | 'braid' | 'updo' | 'setCurls' | 'cornrows' | 'flip';
+  | 'longStraight' | 'bob' | 'ponytail' | 'braid' | 'updo' | 'setCurls' | 'cornrows' | 'flip'
+  | 'pageboy' | 'pixie' | 'centerPart' | 'pressedCurl';
 export type FacialHair = 'none' | 'stubble' | 'moustache' | 'horseshoe' | 'sideburns' | 'moustacheSideburns' | 'beard' | 'goatee';
 
 export interface SkinDesc {
@@ -150,10 +151,10 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
         : r.hair.weighted<HairStyle>([['sidePart', coily ? 2 : 25], ['short', 25], ['combOver', 15], ['slick', 8], ['bald', 10], ['buzz', 8], ['afroShort', coily ? 20 : 0]]);
   } else {
     style = clampAge < 35
-      ? r.hair.weighted<HairStyle>([['longStraight', coily ? 3 : 40], ['shag', 20], ['bob', 15], ['afro', coily ? 35 : 1], ['ponytail', 6], ['braid', coily ? 8 : 4], ['updo', 5], ['feathered', coily ? 0 : 8], ['flip', 4], ['cornrows', coily ? 4 : 0]])
+      ? r.hair.weighted<HairStyle>([['longStraight', coily ? 3 : 40], ['shag', 20], ['bob', 15], ['afro', coily ? 35 : 1], ['ponytail', 6], ['braid', coily ? 8 : 4], ['updo', 5], ['feathered', coily ? 0 : 8], ['flip', 4], ['cornrows', coily ? 4 : 0], ['centerPart', coily ? 0 : 18], ['pageboy', coily ? 0 : 6], ['pixie', 4], ['pressedCurl', coily ? 8 : 0]])
       : clampAge < 50
-        ? r.hair.weighted<HairStyle>([['bob', 25], ['shag', 15], ['flip', 15], ['setCurls', 15], ['longStraight', coily ? 1 : 10], ['afroShort', coily ? 25 : 0], ['updo', 10]])
-        : r.hair.weighted<HairStyle>([['setCurls', 70], ['bob', 12], ['updo', 10], ['afroShort', coily ? 15 : 0]]);
+        ? r.hair.weighted<HairStyle>([['bob', 25], ['shag', 15], ['flip', 15], ['setCurls', 15], ['longStraight', coily ? 1 : 10], ['afroShort', coily ? 25 : 0], ['updo', 10], ['pageboy', coily ? 0 : 10], ['pixie', 6], ['pressedCurl', coily ? 20 : 0]])
+        : r.hair.weighted<HairStyle>([['setCurls', 70], ['bob', 12], ['updo', 10], ['afroShort', coily ? 15 : 0], ['pressedCurl', coily ? 35 : 0], ['pixie', 4]]);
   }
   const baseHair = r.hair.weighted(bg.hairCols);
   const recession = male ? Math.max(0, (clampAge - 25) / 50 * r.hair.range(0, 1.4)) : 0;

@@ -79,13 +79,16 @@ export function createSkinnedMeshes(main: GeoArrays, hair: GeoArrays | null, ske
   m.bind(skeleton);
   m.frustumCulled = false; // bounds follow the animated skeleton; culled by the owner instead
   m.castShadow = true; m.receiveShadow = true;
-  let h: THREE.SkinnedMesh | null = null;
-  if (hair) {
-    const hg = toGeometry(hair);
-    hg.setAttribute('tangent', new THREE.BufferAttribute(strandTangents(hair.position, hair.uv, hair.index, hair.vertexCount), 4));
-    h = new THREE.SkinnedMesh(hg, hairMaterial());
-    h.bind(skeleton, m.bindMatrix);
-    h.frustumCulled = false; h.castShadow = true;
-  }
+  const h = hair ? hairSkinnedMesh(hair, skeleton, m.bindMatrix) : null;
   return { main: m, hair: h };
+}
+
+/** Our hair as its own draw, bound to the body's skeleton (a second hair LOD shares the skeleton: Character.hairNear). */
+export function hairSkinnedMesh(hair: GeoArrays, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4) {
+  const hg = toGeometry(hair);
+  hg.setAttribute('tangent', new THREE.BufferAttribute(strandTangents(hair.position, hair.uv, hair.index, hair.vertexCount), 4));
+  const h = new THREE.SkinnedMesh(hg, hairMaterial());
+  h.bind(skeleton, bindMatrix);
+  h.frustumCulled = false; h.castShadow = true;
+  return h;
 }

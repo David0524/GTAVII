@@ -220,12 +220,12 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   } else if (scene === 'hair') {
     // every hair style on a head; women's and men's styles on matching seeds; hats off
     const styles = (qp.get('styles') ?? 'short,sidePart,slick,combOver,pompadour,feathered,shag,earLength,bob,flip,longStraight,ponytail,braid,updo,setCurls,afro,afroShort,curlyMid,cornrows,buzz').split(',');
-    const W = ['bob', 'flip', 'longStraight', 'ponytail', 'braid', 'updo', 'setCurls'];
+    const W = ['bob', 'flip', 'longStraight', 'ponytail', 'braid', 'updo', 'setCurls', 'pageboy', 'pixie', 'centerPart', 'pressedCurl'];
     styles.forEach((style, i) => {
       const female = W.includes(style) || (style === 'shag' || style === 'feathered' || style === 'afro') && i % 2 === 1;
-      const old = style === 'combOver' || style === 'setCurls';
+      const old = style === 'combOver' || style === 'setCurls' || style === 'pressedCurl';
       let seed = 900 + i * 53;
-      for (let s = 0; s < 400; s++) { const a = generateAppearance(hash2(seed, s)); if ((a.sex < 0.5) === female && (old ? a.age > 50 : a.age < 45) && (style.startsWith('afro') || style === 'cornrows' || style === 'curlyMid' ? a.hair.texture > 0.7 : a.hair.texture < 0.5)) { seed = hash2(seed, s); break; } }
+      for (let s = 0; s < 400; s++) { const a = generateAppearance(hash2(seed, s)); if ((a.sex < 0.5) === female && (old ? a.age > 50 : a.age < 45) && (style.startsWith('afro') || style === 'cornrows' || style === 'curlyMid' || style === 'pressedCurl' ? a.hair.texture > 0.7 : a.hair.texture < 0.5)) { seed = hash2(seed, s); break; } }
       const hair: Record<string, unknown> = { style };
       if (style === 'combOver') Object.assign(hair, { thinning: 0.8, recession: 0.7 });
       if (style !== 'combOver') Object.assign(hair, { thinning: 0, recession: female ? 0 : 0.2 });

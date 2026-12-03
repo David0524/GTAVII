@@ -13,6 +13,7 @@ import { computeFields, PART, type Fields } from './fields';
 import { faceFrame, faceMasks, type FaceFrame } from './face';
 import { garmentPieces, emitPiece, fabricMat, lin, type GarmentCtx } from './garments';
 import { KIND, MeshBuilder, type GeoArrays, type MatData } from './MeshBuilder';
+import { CARD_STYLES } from './hairCards';
 import { buildHair, scalpField } from './hair';
 import { layerPieces } from './layering';
 import { buildAccessories } from './accessories';
@@ -22,6 +23,8 @@ import { fitGarment, type GarmentAsset, type GarmentStyle } from './garmentFit';
 export interface Assembled {
   main: GeoArrays;
   hair: GeoArrays | null;
+  /** the strand hair LOD for close range (lod 0, card styles) */
+  hairNear?: GeoArrays | null;
   /** Rest joints after the shoe lift (feed these to the skeleton). */
   joints: Float32Array;
   lift: number;
@@ -219,7 +222,10 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   mb.slot = 5;
   buildAccessories({ ...ctx, face: ff, app, subHead: opts.headFace }, mb);
 
-  const hair = lod <= 3 && (cutY === undefined || opts.keepHair) ? buildHair({ ...ctx, face: ff, app, covered }) : null;
+  const wantHair = lod <= 3 && (cutY === undefined || opts.keepHair);
+  const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered }) : null;
+  // LOD 0 card styles also get the strand LOD (close-ups; Character switches by camera distance)
+  const hairNear = wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true }) : null;
 
   // --- shoe sole lift ---
   const lift = shoes.lift;
@@ -231,7 +237,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   if (!(typeof location !== 'undefined' && location.search.includes('nolayer2'))) if (pieceEnd) layerPieces(main, pieceEnd[0], pieceEnd[1], outfit.top.tucked);
   if (hair) for (let i = 1; i < hair.position.length; i += 3) hair.position[i] += lift;
   const fitBody = opts.keepShape ? (() => { const ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]); return { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids) }; })() : undefined;
-  return { fitBody, main, hair, joints, lift, face: ff, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
+  return { fitBody, main, hair, hairNear, joints, lift, face: ff, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
 }
 
 /** Skin normals computed in compact space (welded across UV seams), then gathered. */

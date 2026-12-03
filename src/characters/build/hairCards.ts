@@ -26,7 +26,7 @@ const SDENS = typeof location !== 'undefined' && location.search.includes('sdens
 const LIGHT_CARDS = !(typeof location !== 'undefined' && location.search.includes('oldcards'));
 
 /** Styles drawn with cards (the rest stay shells: afros, curls, cornrows, buzz, bald). */
-export const CARD_STYLES = new Set<HairStyle>(['short', 'sidePart', 'slick', 'combOver', 'pompadour', 'shag', 'earLength', 'feathered', 'longStraight', 'bob', 'ponytail', 'braid', 'updo', 'flip', 'setCurls']);
+export const CARD_STYLES = new Set<HairStyle>(['short', 'sidePart', 'slick', 'combOver', 'pompadour', 'shag', 'earLength', 'feathered', 'longStraight', 'bob', 'ponytail', 'braid', 'updo', 'flip', 'setCurls', 'pageboy', 'pixie', 'centerPart', 'pressedCurl']);
 
 export interface HeadMap {
   c: V3;
@@ -233,6 +233,32 @@ function styleFor(style: HairStyle, ff: FaceFrame, app: Appearance, neckY: numbe
       len: [0.08, 0.14 * Math.max(0.8, L)], cut: () => mouthY + 0.008, vol: (root) => (0.018 + 0.014 * sm(-0.2 * r, 0.7 * r, root[1])) * V,
       lift: (t) => 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.1)), count: 480, wave: 0.0045, waveL: [0.012, 0.02],
     };
+    // smooth chin-length pageboy: full bangs, the ends turned under (lift drops to the surface at the tip)
+    case 'pageboy': return {
+      ...base, fringe: 0.012,
+      flow: (p, root) => (frontTop(root) ? geo(unit(p), [[[0, -0.6, 1], 1]]) : falling(p, 0.4)),
+      len: [0.12, 0.26], cut: (az) => (Math.abs(az) < 0.55 ? ff.browY + 0.004 : chinY + 0.005),
+      vol: () => 0.012 * V, lift: (t) => (t < 0.75 ? 0.6 + 0.4 * Math.sin(Math.PI * t / 0.75) : 0.6 * (1 - (t - 0.75) / 0.25)), count: 480, wave: 0.0004,
+    };
+    // pixie crop: short all over, wisps brushed forward onto the brow, tapered nape
+    case 'pixie': return {
+      ...base, fringe: 0.022,
+      flow: (p, root) => (frontTop(root) ? geo(unit(p), [[[sgn(-part || 1) * 0.4, -0.5, 1], 1]]) : combed(p)),
+      len: [0.035, 0.07], cut: () => nape + 0.02, vol: () => 0.005 * V, lift: (t) => 0.5 + 0.5 * Math.sin(Math.PI * t), count: 420,
+    };
+    // long and centre-parted (the early-70s straight look): falls from a middle part, no fringe
+    case 'centerPart': return {
+      ...base, fringe: 0.05,
+      flow: (p) => { const d = unit(p), side: V3 = [sgn(p[0]), -0.9, -0.15]; const face = sm(0.2 * r, 0.7 * r, p[2]) * sm(-0.1 * r, 0.3 * r, p[1]); return geo(d, [[side, 0.6 + face * 1.5], [[sgn(p[0]), -0.3, -0.45], face], [DOWN, 0.7 * (1 - face)], [NAPE, 0.3 * sm(0, -0.6 * r, p[2])]]); },
+      len: [0.3 * L, 0.46 * L], cut: () => neckY - 0.26 * L, vol: () => 0.008 * V, lift: (t) => 0.5 + 0.3 * Math.sin(Math.PI * t), count: 420, width: 0.02,
+    };
+    // pressed and curled: smoothed, then set in soft curls around the head at ear length
+    case 'pressedCurl': return {
+      ...base, fringe: 0.04,
+      flow: (p, root) => (root[2] > 0.25 * r && root[1] > 0.1 * r ? combed(p) : falling(p, 0.6)),
+      len: [0.06, 0.1], cut: () => eyeY - 0.035, vol: (root) => (0.014 + 0.01 * sm(-0.2 * r, 0.7 * r, root[1])) * V,
+      lift: (t) => 0.6 + 0.4 * Math.sin(Math.PI * Math.min(1, t * 1.1)), count: 440, wave: 0.0035, waveL: [0.01, 0.016],
+    };
     case 'flip': return {
       ...base, fringe: 0.03, flow: (p) => falling(p, 0.45),
       len: [0.16, 0.32], cut: () => neckY - 0.02, vol: () => 0.016 * V, lift: (t) => (t < 0.75 ? 0.6 + 0.3 * Math.sin(Math.PI * t / 0.75) : 0.6 + 2.4 * ((t - 0.75) / 0.25) ** 2), count: 460,
@@ -254,7 +280,7 @@ function styleFor(style: HairStyle, ff: FaceFrame, app: Appearance, neckY: numbe
   }
 }
 
-export interface CardCtx extends GarmentCtx { face: FaceFrame; app: Appearance }
+export interface CardCtx extends GarmentCtx { face: FaceFrame; app: Appearance; strands?: boolean }
 
 /** The hairline a card style uses (shared with the scalp shell under the cards). */
 export function cardHairline(ctx: CardCtx): (az: number) => number {
@@ -419,7 +445,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
       const bt: V3 = [bn[0] * ct + n[0] * stw, bn[1] * ct + n[1] * stw, bn[2] * ct + n[2] * stw];
       const lift = Math.abs(stw) * w * 0.5;
       path.push({ p: [p[0] + n[0] * lift, p[1] + n[1] * lift, p[2] + n[2] * lift], n, tg, bt, w, wv, tt });
-      if (STRANDS && lod === 0) continue;
+      if (STRANDS && ctx.strands) continue;
       for (const side of [-0.5, 0.5]) {
         const q: V3 = [p[0] + bt[0] * (w * side + wv) + n[0] * lift, p[1] + bt[1] * (w * side + wv) + n[1] * lift, p[2] + bt[2] * (w * side + wv) + n[2] * lift];
         skin(q[1], sj, sw);
@@ -429,7 +455,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
       }
       rows.push(row);
     }
-    if (STRANDS && lod === 0) { strands(path, ci); continue; }
+    if (STRANDS && ctx.strands) { strands(path, ci); continue; }
     for (let i = 0; i + 1 < rows.length; i++) { mb.tri(rows[i][0], rows[i + 1][0], rows[i + 1][1]); mb.tri(rows[i][0], rows[i + 1][1], rows[i][1]); }
   }
   // ---- ponytail / braid / bun --------------------------------------------------------------

@@ -2040,3 +2040,14 @@ New test cameras: `zoom=p85&q=2` (rear 3/4) and `&q=3` (back).
 - **Still open:** two light flaps at the sides of the nape. `rbfront=1` (head material front-faces only) turns them into holes, so they are back faces of the head's neck tube, folded inside-out by the neck conform. The fix belongs in the conform (fitHead's map near the trapezius), not the seam.
 - **Found for item 10:** the grey shard on Teddy's crown is one of the Rocketbox head's own hair cards. `?rbnocards` removes them and the crown silhouette is smooth.
 - **vs GTA V/RDR2:** their heads and bodies are authored as one continuous mesh (or with a hidden collar seam), so no seam exists to show. Ours is a stitched head on a parametric body; the back seam is now hidden at 85 mm, apart from the two side flaps.
+
+### Variety, part 1 (2026-12-03) — shot 86 (work in progress)
+- **Garment kits take woven and printed patterns:** houndstooth, plaid, check, pinstripe, floral, and a geometric print. Each pattern is encoded per slot in gcol.w with a second colour in `gpat`. They are evaluated in rest-pose metres and fade to their average colour at a distance, so they don't show moiré.
+- **Cast outfits get `finishCast` on every act:**
+  - No paper-white cloth: a sheet's #FFFFFF becomes off-white #e4ddcf.
+  - A jacket or cardigan the text gave no colour takes the sheet's third palette colour, or else a seeded 1974 jacket: navy, camel, brown, burgundy, rust, olive, houndstooth or plaid. Before, every cast cardigan was charcoal.
+  - A plain dress the text doesn't describe gets a floral or geometric print (Odessa).
+- **New women's hairstyles, on cards and strands:** pageboy, pixie, centerPart and pressedCurl. They're weighted into appearance generation, and the cast sheet parses them by keyword.
+- **Crowd clone rule:** the signature is now coarse: sex, the colour family of the dominant garment (hue in 8 sectors × lightness in 4 bands), solid or patterned, hair style and hair colour family. Exact hex never matched before, because colours are jittered per ped.
+- **Strand hair is now a true LOD:** at LOD 0 the card hair and the strand hair are both built. The main mesh's onBeforeRender switches between them by metres per pixel: strands when a pixel covers under 1.1 mm, with hysteresis up to 1.3 mm. Full-body shots had sparkled because sub-pixel strands alias.
+- **Still to do:** the template pool (40+), per-instance tints in the crowd renderer, sheer dresses, and the red-suit back hole.

@@ -10,14 +10,14 @@ import { generateAppearance, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
 import { SkirtBones } from './anim/SkirtBones';
 import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
-import { outfitSlotColour } from './wardrobe/kits';
+import { outfitSlotColour, outfitSlotPattern } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh } from './heads/scalpHair';
 import { neckProfile, neckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
-import { createSkinnedMeshes, packVertexBuffers } from './render/meshes';
+import { createSkinnedMeshes, packVertexBuffers, hairSkinnedMesh } from './render/meshes';
 import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
@@ -175,6 +175,25 @@ export class Character {
     const hopts = { neck: this.rbNeck ?? undefined, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) this.meshes.push(headWithHairMesh(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts));
+    // strand hair LOD (close-ups): a second hair draw, switched with the card hair by on-screen size (main's onBeforeRender)
+    const far = merge ? this.meshes[this.meshes.length - 1] : hair;
+    if (this.asm.hairNear && far && !(typeof location !== 'undefined' && location.search.includes('nostrandlod'))) {
+      const near: THREE.SkinnedMesh = merge ? headWithHairMesh(rb!, this.rbFit!, this.asm.hairNear, skeleton, main.bindMatrix, hopts) : hairSkinnedMesh(this.asm.hairNear, skeleton, main.bindMatrix);
+      this.meshes.push(near);
+      near.visible = false;
+      let useNear = false;
+      const wp = new THREE.Vector3();
+      main.onBeforeRender = (renderer, _scene, camera) => {
+        // metres per pixel at the character: strands (~0.5 mm) hold up while a pixel covers under ~1.1 mm
+        const cam = camera as THREE.PerspectiveCamera;
+        if (!cam.isPerspectiveCamera) return;
+        main.getWorldPosition(wp);
+        const h = (renderer as unknown as { domElement?: HTMLCanvasElement }).domElement?.height || 1080;
+        const mpp = (wp.distanceTo(cam.position) * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)) / (h * (cam.zoom || 1));
+        useNear = useNear ? mpp < 0.0013 : mpp < 0.0011;
+        near.visible = useNear; far.visible = !useNear;
+      };
+    }
     else if (rb && this.rbFit) this.meshes.push(headMesh(rb, this.rbFit, skeleton, main.bindMatrix, hopts));
     // heads that carry their own scalp-hair weights (ICT) grow the hair from their own scalp
     if (rb && this.rbFit && !merge && rb.hair) { const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
@@ -184,7 +203,7 @@ export class Character {
       const fb = this.asm.fitBody, fit = fitGarment(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, { ...((this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {}), ...(this.desc.overrides?.noSkirt ? { skirt: 0 } : {}) });
       this.skirt?.skeleton.dispose(); this.skirt = null;
       if (fit.skin) { const pj = JI.pelvis * 3; this.skirt = new SkirtBones(bones, skeleton, [fit.skin.pivot[0] - fb.joints[pj], fit.skin.pivot[1] - fb.joints[pj + 1], fit.skin.pivot[2] - fb.joints[pj + 2]], fit.skin, this.asm.lift); }
-      this.meshes.push(garmentMesh(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit)));
+      this.meshes.push(garmentMesh(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit), this.outfit.modelled?.ownColour ? undefined : outfitSlotPattern(this.outfit)));
       this.garmentFit = fit.stats;
       this.asm.stats.tris += ga.idx.length / 3;
     }
