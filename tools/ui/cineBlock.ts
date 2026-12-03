@@ -608,7 +608,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       film: { grade: 'night', exposureEV: -0.3, bloom: 1.2, vignette: 1.4 }, interior: 'interior.velvet_moon_lobby',
       /* the splice in Lou's hands and the reel over the gate (s3); the 1949 picture's hard key on the counter (s6) */
       props: [{ kind: 'prop:film_strip', at: { x: -728.84, y: 10.36, z: -1575.2 }, heading: 0 }, { kind: 'prop:film_reel', at: { x: -728.84, y: 11.12, z: -1575.34 }, heading: 0 },
-        { kind: 'prop:ghost_light', state: '7', at: { x: -733.4, y: 2.7, z: -1591.2 }, shots: ['s10'] },
+        { kind: 'prop:ghost_light', state: '7', at: { x: -732.7, y: 2.7, z: -1590.5 }, shots: ['s10'] },
         { kind: 'light:key', state: '45', at: { x: -733.5, y: 6.35, z: -1567.9 }, heading: r2(facing([-733.5, -1567.9], [-734.88, -1569.48])) }], anchor: { x: cho.at[0], z: cho.at[1] },
       cast: { cho: { cast: 'char.albertine_cho', height: 1.6 }, lead: { cast: 'char.teddy_arce', height: 1.8 }, lou: { cast: 'char.lou_ferraro', height: 1.72 }, harold: { cast: 'char.harold_cho', height: 1.7 }, mulvaney: { cast: 'char.pier17_detective', height: 1.82 } },
       shots,
