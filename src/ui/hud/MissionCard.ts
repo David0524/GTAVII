@@ -3,6 +3,7 @@
  * mission's name set big in Franklin, the takings counting up, then it retracts. Original wording and layout
  * (no "mission passed" banner). Gameplay emits `missionEnd`; skippable with confirm/back or a tap.
  */
+import { gradeWorld } from '../worldGrade';
 import { esc, money } from '../util';
 
 export interface MissionEnd { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[] }
@@ -23,9 +24,10 @@ export class MissionCard {
         <div class="rows">${ok && e.cash ? '<div class="row money"><span>Your cut</span><b class="cash">$0.00</b></div>' : ''}${(e.lines ?? []).map((l) => `<div class="row"><span>${esc(l.label)}</span><b>${esc(l.value)}</b></div>`).join('')}</div>
       </div></div>`;
     this.el.style.display = '';
+    gradeWorld(ok ? 'done' : 'failed');
     requestAnimationFrame(() => this.el.classList.add('on'));
   }
-  close() { if (this.el.style.display === 'none') return; this.el.classList.remove('on'); this.el.classList.add('off'); setTimeout(() => { this.el.style.display = 'none'; this.el.classList.remove('off'); }, 380); }
+  close() { if (this.el.style.display === 'none') return; gradeWorld(null); this.el.classList.remove('on'); this.el.classList.add('off'); setTimeout(() => { this.el.style.display = 'none'; this.el.classList.remove('off'); }, 380); }
   get open() { return this.el.style.display !== 'none'; }
 
   update(dt: number) {

@@ -286,3 +286,29 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 2
 .u-hud .u-weapon .info { display: grid; justify-items: end; gap: 1px; }
 .u-hud .u-weapon .ct { font: 600 max(20px, 2.6vh) var(--f-ui); color: #fff; text-shadow: var(--gta-outline); }
 .u-hud .u-weapon .ct .sp { font-size: .62em; color: rgba(255,255,255,.8); margin-left: 4px; }
+
+/* ---------------------------------------------------------------- big-moment cards (HUD pass 2): large white type over the
+   street, graded down (worldGrade.ts), a scrim for legibility; no amber band, no panel, no tracked caps. Our words. */
+.u-mcard { align-items: end !important; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,.25) 45%, transparent 70%); opacity: 0; transition: opacity .4s; }
+.u-mcard.on { opacity: 1; } .u-mcard.off { opacity: 0; transition-duration: .35s; }
+.u-mcard .band { background: none !important; clip-path: none !important; padding: 0 0 max(64px, 11vh) !important; }
+.u-mcard .band::before { display: none !important; }
+.u-mcard .in { margin-left: calc(max(28px, 7vw) + var(--safe-l)) !important; gap: 2px !important; }
+.u-mcard .lbl { font: 600 max(18px, 2.6vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; }
+.u-mcard.fail .lbl { color: #ef6b5b !important; }
+.u-mcard h2 { font: 900 max(44px, 9vh)/.95 var(--f-voice) !important; letter-spacing: -.02em !important; color: #fff !important; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.u-mcard .why { font: 400 max(15px, 2.1vh) var(--f-ui) !important; color: rgba(255,255,255,.85) !important; }
+.u-mcard .rows { gap: max(28px, 4vw) !important; margin-top: max(12px, 1.8vh) !important; }
+.u-mcard .row span { font: 400 max(13px, 1.7vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.75) !important; }
+.u-mcard .row b { font: 700 max(24px, 3.6vh) var(--f-ui) !important; color: #fff !important; } .u-mcard .row.money b { color: #9fdcae !important; }
+
+.u-reel { background: linear-gradient(to right, rgba(0,0,0,.7), rgba(0,0,0,.35) 55%, rgba(0,0,0,.15)) !important; align-items: end !important; }
+.u-reel .rl-in { margin: 0 0 max(56px, 10vh) calc(max(28px, 7vw) + var(--safe-l)) !important; }
+.u-reel .a-label { font: 600 max(16px, 2.3vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; }
+.u-reel h2 { font: 900 max(44px, 9vh)/.95 var(--f-voice) !important; letter-spacing: -.02em !important; color: #fff !important; }
+.u-reel .rl-line { color: rgba(255,255,255,.85) !important; font-size: max(15px, 2.1vh) !important; }
+.u-reel .rl-rows div { border-top-color: rgba(255,255,255,.16) !important; }
+.u-reel .rl-rows dt { font: 400 max(13px, 1.7vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.75) !important; }
+.u-reel .rl-rows dd { font: 700 max(17px, 2.4vh) var(--f-ui) !important; color: #fff !important; }
+/* phone: the buttons are thumb targets at the bottom */
+@media (max-height: 480px) { .u-reel .rl-in { margin-bottom: 18px !important; } .u-reel .rl-btns .u-btn { min-height: 48px; padding: 0 20px; } .u-mcard .band { padding-bottom: 28px !important; } }

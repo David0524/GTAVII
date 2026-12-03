@@ -10,6 +10,7 @@
  *    gameplay has a checkpoint), the precinct steps after `released`.
  * All money arrives in cents.
  */
+import { gradeWorld } from '../worldGrade';
 import type { Input } from '../../input/Input';
 import type { UiHost, CustodyOption, CustodyRelease } from '../../shared/uiHost';
 import type { UiEvents } from '../../shared/uiEvents';
@@ -140,7 +141,7 @@ export class ReelCard extends Modal {
       <span class="a-label">${esc(place)}</span><h2 class="a-voice">${esc(when)}</h2><p class="rl-line">${esc(line)}</p>
       <dl class="rl-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="a-num">${esc(v)}</dd></div>`).join('')}</dl>
       <div class="rl-btns">${retry ? '<button class="u-btn primary rl-retry">Retry from the checkpoint</button>' : ''}<button class="u-btn rl-go">${retry ? 'Carry on from here' : 'Carry on'}</button></div></div>`;
-    this.show();
+    this.show(); gradeWorld('reel');
     const items: NavItem[] = [];
     const r = this.root.querySelector('.rl-retry') as HTMLElement | null;
     if (r && retry) items.push({ el: r, activate: () => { this.hide(); retry(); } });
@@ -155,6 +156,7 @@ export class ReelCard extends Modal {
     if (this.auto && this.t > this.auto) { this.hide(); return; }
     super.update(dt);
   }
+  hide(replaced?: boolean) { gradeWorld(null); super.hide(replaced); }
   // pause and back carry on (never retry by accident)
   protected back() { this.hide(); }
 }
