@@ -1280,3 +1280,7 @@ Board: `docs/interiors/pigeon_roof_v3_engine.jpg`. It is shot in the real game w
 - Birds on the board, inside, on the roof and on the tar.
 
 **Validator and budget:** 0 issues. Low is 25k tris.
+
+**Pigeon roof v3.1** (board `docs/interiors/pigeon_roof_v31_engine.jpg`, in-engine at golden hour):
+- The roof membrane's albedo is now weathered grey-brown with a sun-bleached top. It read near-black.
+- Scale check: the shared rock dove measured 0.416 m long, against a real bird's 32 cm. It is now exactly 0.320 m long and 0.220 m tall. The birds read small because they are small at roof distances; close shots show them properly.
