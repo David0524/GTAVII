@@ -599,3 +599,14 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
   - No geometry; it fades out with the distance LOD.
   - Before/after: docs/shots/facade-window-depth-before-after.jpg. Street view: docs/shots/facade-pass-street-day.jpg.
   - Critique: on shadowed dark brick the effect is close to invisible, because glass, reveal and wall are all near black. It reads on lit and light facades.
+
+## 2026-12-03 — merge batch 4 + gameplay tickets
+- **Merged:** audio 0486db79, vehicles 5dd45e7d, interiors 821f385d, characters e1bae97d.
+  - Characters now reset foot locks on a root jump, so the engine's placement shim is removed.
+- **New game spawns on the prow sidewalk** (world.json spawn). Measured: player (−2.15, 0.16, −19.4), standing.
+- **E taps shorter than a frame now register:** useButton gets held-or-pressed.
+- **Unarmed, the fire button punches:** Mouse0 drives the same tap (light) and 0.35 s hold (heavy) as V, and fire isn't sent to combat.
+- **Gameplay time scale** (slow-mo) now drives physics, driving, body, sim, crowd and horses.
+- **Horses render:** HorseViews is wired to `sim.wildlife`, with `audio.bindHorse` per horse. Pigeons and rats still aren't drawn.
+- Shot: docs/shots/newgame-sidewalk-spawn.jpg.
+  - Critique: the street-lamp pool is still a flat orange disc. That's next, as the streetlight pass.
