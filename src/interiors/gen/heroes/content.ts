@@ -4,6 +4,7 @@
  * resolver from narrative's address like every hero. Built with the same kit; lighting comes with the PBR foundation.
  * Imports go to the kind modules directly (not gen/registry) to avoid an import cycle.
  */
+import { genVelvetMoon } from './velvetMoon';
 import { M, tint } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
@@ -155,12 +156,6 @@ const DRESS: Record<string, Dress> = {
     k.slot('messenger', b[0] + 0.5, b[1] + 0.45, b[2] + 2.0, -Math.PI / 2);
     k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.4, b[5] - 0.03, 1.8, 0.45, 0, -1, undefined, 'brand.western_reunion');
   },
-  // Velvet Moon (42nd St grindhouse) lobby: the cinema kind plus the ticket booth marker
-  'interior.velvet_moon_lobby': (k, b) => {
-    FS.fsFilmCan(k, Math.min(b[3] - 0.6, (b[0] + b[3]) / 2 + 0.9), b[1], b[2] + 2.3);
-    k.marker('shop', (b[0] + b[3]) / 2, b[1], b[2] + 1.2, 'ticket booth');
-    k.artSlot('poster', b[0] + 0.03, b[1] + 1.6, (b[2] + b[5]) / 2, 0.7, 1.0, 1, 0);
-  },
   // Beauty shop: two old chairs, papered window
   'interior.beauty_shop': (k, b) => {
     k.box(b[0] + 0.2, b[1] + 0.6, b[2] + 0.07, b[3] - 0.2, b[1] + 2.2, b[2] + 0.08, tint(M.paper, '#c8b890'), { occlude: false });
@@ -219,7 +214,7 @@ export const CONTENT_HEROES: Record<string, { base: (c: GenCtx) => void; width: 
   'interior.taxi_bureau': { base: SR.genOfficeBase, width: 9, cond: 1 },
   'interior.ticker_bureau': { base: SR.genOfficeBase, width: 8, cond: 2 },
   'interior.telegraph_office': { base: SR.genOfficeBase, width: 7, cond: 2 },
-  'interior.velvet_moon_lobby': { base: Hl.genCinemaLobby, width: 10, cond: 0 },
+  'interior.velvet_moon_lobby': { base: genVelvetMoon, width: 10, cond: 0 },   // lobby, auditorium (child), projection booth
   'interior.beauty_shop': { base: (c) => R.genBarber(c, true), width: 5, cond: 1 },
   'interior.carriers_garage': { base: Hl.genGarage, width: 12, cond: 1 },
   'interior.kallis_salon': { base: (c) => R.genClothing(c, 'fur_showroom'), width: 8, cond: 3 },
@@ -235,7 +230,7 @@ export const CONTENT_HEROES: Record<string, { base: (c: GenCtx) => void; width: 
 const SET_OF: Record<string, SetKind> = {
   'interior.teletrack': 'transit', 'interior.moss_barbers': 'shop', 'interior.corner_pocket': 'bar', 'interior.abend_bail': 'office',
   'interior.marty_back_room': 'shop', 'interior.krause_hardware': 'shop', 'interior.dukes_garage': 'workshop', 'interior.taxi_bureau': 'office',
-  'interior.ticker_bureau': 'office', 'interior.telegraph_office': 'office', 'interior.velvet_moon_lobby': 'transit', 'interior.beauty_shop': 'shop',
+  'interior.ticker_bureau': 'office', 'interior.telegraph_office': 'office', 'interior.beauty_shop': 'shop',
   'interior.carriers_garage': 'workshop', 'interior.kallis_salon': 'shop', 'interior.iron_gate': 'bar', 'interior.herald_lunch_counter': 'bar',
   'interior.hanyang_house': 'bar', 'interior.shamrock_rail': 'bar', 'interior.royal_cafeteria': 'bar', 'interior.feld_loft': 'workshop',
 };

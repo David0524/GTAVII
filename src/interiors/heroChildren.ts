@@ -7,4 +7,5 @@ export const HERO_CHILDREN: Record<string, string> = {
   'interior.corwin_basement': 'interior.corwin_lobby',
   'interior.corwin_elevator_shaft': 'interior.corwin_lobby',
   'interior.passage_33rd': 'interior.herald_sq_station',
+  'interior.velvet_moon_auditorium': 'interior.velvet_moon_lobby',
 };

@@ -654,3 +654,21 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - A retail island between the columns: a coffee shop, a lunch counter and Nadine's, with glass fronts on both long sides, brand signs, counters behind the glass and a `hide` corner.
   - Low soffit bulkheads around all four walls.
   - Narrative queued all 12 Penn art ids. The ticket headers read INTERCITY / LONG ISLAND TICKETS under the invented-brands rule; the ids are unchanged.
+
+## Velvet Moon v1: lobby, auditorium, projection booth (2026-12-03)
+- **Ids:** `interior.velvet_moon_lobby`, with child `interior.velvet_moon_auditorium` (HERO_CHILDREN). Building: 229 W 42nd St (1918), the building's only unit. Board: docs/interiors/velvet_moon_v1.jpg (house and back views use the `amb` debug fill). Stress: 0 failures.
+- **Generator:** a dedicated one (gen/heroes/velvetMoon.ts) replaces the generic cinema base. The content-hero wrapper keeps its placement and condition.
+- **Lobby:** ticket booth, concession, poster frames, the film-can foreshadow.
+- **Auditorium:**
+  - The full building width (23 m) behind the lobby, about 21 m deep.
+  - A cross aisle, then raked rows stepping down 1.6 m to the stage, in three banks with two aisles. Some seats are folded or torn.
+  - Proscenium with gilt and red curtains, the glowing screen, amber sconces, exit signs and fire doors.
+  - The closed balcony overhead: slab, parapet, stepped seats, rats.
+  - Markers: row M's aisle seat (side.the_lost_husband) and hide spots.
+- **Projection booth:**
+  - Reached by a staff stair from the lobby.
+  - Two projectors on pedestals at their ports, a rewind bench and film cans. The stash reads "reel 4 of 12 is missing" (side.projectionist).
+  - Outward shells keep the booth and stair from reading as holes when seen from the house.
+- **Critique:**
+  - The theatre is very dark without the fill (by design: the screen and sconces are the light). The engine's GI and probes will matter here.
+  - The film reels are flat stand-ins; edge-on discs would need a rotated cylinder primitive.

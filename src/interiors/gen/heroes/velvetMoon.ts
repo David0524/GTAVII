@@ -1,0 +1,153 @@
+/**
+ * The Velvet Moon, W 42nd St (content: interior.velvet_moon_lobby; child interior.velvet_moon_auditorium). A 1918 legit
+ * house turned 42nd St grindhouse by 1974: open 10 a.m. to 4 a.m., double features, 800 worn seats, the balcony closed and
+ * full of rats. Used by side.the_lost_husband (a man asleep in row M for three days) and side.projectionist (reel 4 of 12).
+ *   street doors -> the lobby: ticket booth inside the doors, concession counter, poster frames, the film-can foreshadow,
+ *   two pairs of doors -> the auditorium: the full width of the building behind the lobby, raked rows stepping down to the
+ *   proscenium (red curtains, the screen glowing), side aisles with sconces and exit signs, the balcony overhead (closed);
+ *   a staff stair from the lobby -> the projection booth over the back of the house: two carbon-arc projectors on their
+ *   pedestals, the reel rewind bench, film cans, the ports onto the screen.
+ * vs GTA V / VI / RDR2: RDR2's Saint Denis theatre is the bar for a period house; GTA V's cinemas are exterior signs.
+ */
+import { M, tint } from '../../kit/materials';
+import type { Kit } from '../../kit/Kit';
+import * as P from '../../kit/props';
+import * as G from '../../kit/propsGap';
+import * as FS from './foreshadow';
+import { type GenCtx, WALL_T, PARTY, fitRect } from '../common';
+import { facadeOpenings } from '../../facade';
+
+const CARPET = tint(M.carpetRed, '#6a1a1e');
+const PAPER_RED = tint(M.wallpaper, '#6a2a24');
+const SEAT = tint(M.vinylRed, '#7a1a1a');
+const GILT = tint(M.chrome, '#b08a4a');
+
+/** One row of theatre seats along x (backs toward +z, facing the screen at -z... here the screen is at +z, so backs at -z). */
+function seatRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], r: () => number) {
+  for (let x = x0 + 0.27; x < x1 - 0.2; x += 0.54) {
+    if (skip.some(([a, b]) => x > a && x < b)) continue;
+    const up = r() < 0.12;                                             // a few seats folded up, a few torn
+    k.box(x - 0.24, y + 0.05, z - 0.02, x + 0.24, y + 0.45, z + (up ? 0.1 : 0.42), up ? tint(SEAT, '#4a1010') : SEAT, { occlude: false });
+    k.box(x - 0.24, y + 0.4, z - 0.12, x + 0.24, y + 0.95, z - 0.02, SEAT, { occlude: false });
+    k.box(x + 0.25, y, z - 0.1, x + 0.29, y + 0.62, z + 0.35, tint(M.steel, '#3a3630'), { occlude: false });   // standard
+  }
+}
+
+export function genVelvetMoon(c: GenCtx) {
+  const { k, unit: u, r } = c;
+  const x0 = PARTY, x1 = u.w - PARTY, H = 5.5, zl = WALL_T + 7.2;
+  // ------------------------------------------------ the lobby
+  const lob = k.cell('velvet_moon_lobby', [x0, 0, WALL_T, x1, H, zl], 0);
+  const fo = facadeOpenings(u, c.b.year, c.b.fh);
+  k.wall(0, WALL_T, u.w, WALL_T, 0, H, PAPER_RED, 1, fo.map((q) => ({ s0: q.s0, s1: q.s1, y0: q.y0, y1: Math.min(q.y1, H - 0.05) })));
+  const d = fo.find((q) => q.kind === 'door')!, t = fo.find((q) => q.kind === 'transom');
+  if (t) k.box(t.s0, t.y0, 0.06, t.s1, Math.min(t.y1, H - 0.05), 0.075, M.glass, { glass: true, occlude: false });
+  k.portalRect(lob, -1, d.s0, 0, d.s1, 0, 0, d.y1);
+  k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: lob, cellB: -1, mat: GILT });
+  const dw = 1.4, dA = [x0 + 0.9, x0 + 0.9 + dw], dB = [x1 - 0.9 - dw, x1 - 0.9];
+  const stairDoor = { z0: WALL_T + 0.5, z1: WALL_T + 1.4 };
+  k.room(x0, WALL_T, x1, zl, 0, H, { floor: CARPET, wall: PAPER_RED, ceiling: M.tin },
+    { z1: [{ s0: x1 - dA[1], s1: x1 - dA[0], y0: 0, y1: 2.3 }, { s0: x1 - dB[1], s1: x1 - dB[0], y0: 0, y1: 2.3 }], x1: [{ s0: stairDoor.z0 - WALL_T, s1: stairDoor.z1 - WALL_T, y0: 0, y1: 2.05 }] },
+    { collide: true, skip: ['z0'], dado: tint(M.paneling, '#3a2014') });
+  // ticket booth, concession, poster frames, the film-can foreshadow
+  k.box(x0 + 0.3, 0, WALL_T + 0.6, x0 + 1.8, 1.0, WALL_T + 1.8, GILT, { collide: true });
+  k.box(x0 + 0.3, 1.0, WALL_T + 0.6, x0 + 1.8, 2.2, WALL_T + 0.63, M.glass, { glass: true, occlude: false });
+  k.box(x0 + 0.25, 2.2, WALL_T + 0.55, x0 + 1.85, 2.45, WALL_T + 1.85, GILT, { collide: true });
+  k.slot('cashier', x0 + 1.0, 0, WALL_T + 1.3, 0); k.marker('register', x0 + 1.0, 1.0, WALL_T + 0.8, 'ticket booth');
+  P.displayCase(k, { x: x1 - 0.8, z: WALL_T + 3.4, yaw: Math.PI / 2 }, 3.0, { goods: 'candy', d: 0.7 });
+  k.slot('concession', x1 - 0.35, 0, WALL_T + 3.4, Math.PI / 2); k.marker('shop', x1 - 1.6, 0, WALL_T + 3.4, 'concession');
+  for (let z = WALL_T + 2.4; z < zl - 1.2; z += 1.4) { k.box(x0 + 0.01, 1.0, z, x0 + 0.05, 2.4, z + 0.9, M.black, { occlude: false }); k.artSlot('poster', x0 + 0.06, 1.7, z + 0.45, 0.78, 1.24, 1, 0); }
+  FS.fsFilmCan(k, (x0 + x1) / 2 + 0.9, 0, WALL_T + 2.6);
+  for (let x = x0 + 1.5; x < x1; x += 3) P.globeLight(k, x, (WALL_T + zl) / 2, H, 2.4);
+  k.marker('spawn', (x0 + x1) / 2, 0, WALL_T + 1.4, 'Velvet Moon lobby');
+  // ------------------------------------------------ the auditorium: the full width of the building behind the lobby
+  const ar = fitRect(c.ring, [x0, zl, x1, zl + 12], [x0 - 12, zl, x1 + 14, zl + 26], [], 0.25);
+  const ax0 = ar[0], ax1 = ar[2], az0 = zl + 0.15, az1 = Math.max(ar[3], zl + 14), AH = 9.0, yS = -1.6;   // floor steps down to the stage at yS
+  const aud = k.cell('interior.velvet_moon_auditorium', [ax0, yS - 0.2, az0, ax1, AH, az1], 0);
+  k.wall(x0, az0, x1, az0, 0, AH, M.black, 1, [{ s0: dA[0] - x0, s1: dA[1] - x0, y0: 0, y1: 2.3 }, { s0: dB[0] - x0, s1: dB[1] - x0, y0: 0, y1: 2.3 }]);
+  for (const dd of [dA, dB]) k.portalRect(lob, aud, dd[0], zl, dd[1], zl, 0, 2.3);
+  k.room(ax0, az0, ax1, az1, yS, AH, { floor: CARPET, wall: tint(PAPER_RED, '#4a1a18'), ceiling: tint(M.ceilingPlaster, '#5a4a3a') }, {}, { collide: true, skip: ['z0'] });
+  if (ax0 < x0) k.wall(ax0, az0, x0, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: true });
+  if (ax1 > x1) k.wall(x1, az0, ax1, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: true });
+  // raked rows: a cross aisle at lobby level, then rows stepping down toward the stage; two aisles split three banks
+  const stageZ = az1 - 4.0, rows: number[] = [];
+  const aisle = [[ax0 + (ax1 - ax0) * 0.3 - 0.6, ax0 + (ax1 - ax0) * 0.3 + 0.6], [ax0 + (ax1 - ax0) * 0.7 - 0.6, ax0 + (ax1 - ax0) * 0.7 + 0.6]] as [number, number][];
+  k.box(ax0, -0.3, az0, ax1, 0, az0 + 2.0, CARPET, { collide: true });
+  for (let z = az0 + 2.0, q = 0; z < stageZ - 1.2; z += 0.92, q++) rows.push(z);
+  rows.forEach((z, q) => {
+    const y = -Math.min(-yS - 0.1, (q + 1) * (-yS / rows.length));
+    k.box(ax0, yS - 0.2, z, ax1, y, z + 0.92, CARPET, { collide: true });
+    seatRow(k, ax0 + 0.9, ax1 - 0.9, z + 0.45, y, aisle, () => r.next());
+  });
+  // the stage: apron, proscenium arch with gilt, red curtains drawn back, the screen
+  k.box(ax0 + 1.0, yS, stageZ - 0.2, ax1 - 1.0, yS + 0.9, az1, tint(M.woodDark, '#2a1810'), { collide: true });
+  for (const [cx, w] of [[ax0 + 0.2, 1.6], [ax1 - 1.8, 1.6]] as [number, number][]) k.box(cx, yS, stageZ - 0.6, cx + w, AH - 0.5, stageZ, tint(M.plasterCream, '#8a6a4a'), { collide: true });
+  k.box(ax0 + 0.2, AH - 2.2, stageZ - 0.6, ax1 - 0.2, AH - 0.5, stageZ, tint(M.plasterCream, '#8a6a4a'), { occlude: false });
+  k.box(ax0 + 1.8, AH - 2.3, stageZ - 0.62, ax1 - 1.8, AH - 2.2, stageZ - 0.6, GILT, { occlude: false });
+  for (const [c0, c1] of [[ax0 + 1.8, ax0 + 3.2], [ax1 - 3.2, ax1 - 1.8]]) for (let x = c0; x < c1; x += 0.2) k.box(x, yS + 0.9, stageZ + 0.1 + (Math.round(x * 5) % 2) * 0.08, x + 0.2, AH - 2.3, stageZ + 0.18 + (Math.round(x * 5) % 2) * 0.08, tint(M.fabricRust, '#8a1a1a'), { occlude: false });
+  const sw = ax1 - ax0 - 7.4, sx0 = ax0 + 3.7;
+  k.box(sx0, yS + 1.6, az1 - 0.3, sx0 + sw, yS + 1.6 + sw * 0.42, az1 - 0.22, tint(M.tvGlow, '#b8c0c8', { e: 0.9 }), { occlude: false });
+  k.light((ax0 + ax1) / 2, yS + 4, az1 - 3, [0.75, 0.8, 0.9], 3.4, 'neon', 2);
+  // side aisles: sconces with amber shades, exit signs, a fire door each side
+  for (let z = az0 + 3; z < stageZ - 1; z += 4) for (const [x, nx] of [[ax0, 1], [ax1, -1]] as [number, number][]) { k.box(Math.min(x, x + nx * 0.12), 2.6, z - 0.15, Math.max(x, x + nx * 0.12), 2.9, z + 0.15, tint(M.bulb, '#ff9050', { e: 1.2 }), { occlude: false }); k.light(x + nx * 0.5, 2.7, z, [1, 0.5, 0.3], 0.4, 'bulb', r.chance(0.3) ? 1 : 0); }
+  for (const [x, nx] of [[ax0, 1], [ax1, -1]] as [number, number][]) { k.box(Math.min(x, x + nx * 0.03), yS + 2.3, stageZ - 2.6, Math.max(x, x + nx * 0.03), yS + 2.5, stageZ - 1.9, M.exitSign, { occlude: false }); k.box(Math.min(x, x + nx * 0.04), yS, stageZ - 2.8, Math.max(x, x + nx * 0.04), yS + 2.2, stageZ - 1.7, tint(M.steel, '#3a2a24'), { collide: true }); }
+  // the balcony overhead (closed: chained stair, rats): a slab over the back rows with a parapet and stepped seats on it
+  const bz0 = az0 + 0.3, bz1 = az0 + Math.min(8, (stageZ - az0) * 0.45), by = 4.2;
+  k.box(ax0, by - 0.4, bz0, ax1, by, bz1, tint(M.plasterCream, '#6a5a48'), { collide: true });
+  k.box(ax0, by, bz1 - 0.2, ax1, by + 0.9, bz1, tint(M.plasterCream, '#8a6a4a'), { collide: true });
+  k.box(ax0, by + 0.88, bz1 - 0.24, ax1, by + 0.95, bz1 + 0.04, GILT, { occlude: false });
+  for (let z = bz1 - 1.1, q = 0; z > az0 + 3.6; z -= 0.9, q++)   // the back 3 m sit under the projection booth { const y = by + q * 0.3; k.box(ax0, by, z - 0.45, ax1, y, z + 0.45, CARPET, { collide: true }); seatRow(k, ax0 + 0.9, ax1 - 0.9, z, y, aisle, () => r.next()); }
+  for (let q = 0; q < 4; q++) k.marker('prop', ax0 + r.range(1, ax1 - ax0 - 1), by + 0.3, r.range(bz0 + 1, bz1 - 1), 'rats (balcony closed)');
+  // moviegoers, the lost husband's row, hide spots
+  for (let q = 0; q < 10; q++) { const z = rows[Math.floor(r.range(2, rows.length))] + 0.45; k.slot('moviegoer', r.range(ax0 + 1.5, ax1 - 1.5), 0, z, 0); }
+  const rowM = rows[Math.min(rows.length - 1, 12)] + 0.45;
+  k.marker('bed', ax0 + (ax1 - ax0) * 0.15, 0, rowM, 'row M, aisle seat (the lost husband)');
+  k.marker('hide', ax0 + 0.5, yS, stageZ - 1.0, 'beside the stage, in the dark');
+  k.marker('hide', ax1 - 0.6, 0, az0 + 1.0, 'back of the house, under the balcony');
+  // ------------------------------------------------ staff stair from the lobby to the projection booth over the back of the house
+  const by0 = 6.0, stx0 = x1 + 0.1, stx1 = x1 + 1.5, nR = Math.round(by0 / 0.19), sRun = nR * 0.26;
+  const st = k.cell('velvet_moon_booth_stair', [stx0, 0, WALL_T, stx1, by0 + 2.6, az0 + 3.0], 0);
+  k.portalRect(lob, st, x1, stairDoor.z0, x1, stairDoor.z1, 0, 2.05);
+  k.door(`${u.id}:booth_stair`, x1 + 0.05, 0, stairDoor.z0, 0.9, 2.05, -Math.PI / 2, 1, { cellA: lob, cellB: st, mat: tint(M.paintBrown, '#4a3a2a') });
+  k.artSlot('notice', x1 - 0.03, 2.3, (stairDoor.z0 + stairDoor.z1) / 2, 0.3, 0.12, -1, 0);   // PROJECTION · STAFF ONLY
+  k.room(stx0, WALL_T, stx1, az0 + 3.0, 0, by0 + 2.6, { floor: tint(M.planksWorn, '#4a3424'), wall: tint(M.plasterCream, '#8a7a5a'), ceiling: M.ceilingPlaster }, { x0: [{ s0: az0 + 3.0 - stairDoor.z1, s1: az0 + 3.0 - stairDoor.z0, y0: 0, y1: 2.05 }, { s0: 0.25, s1: 1.45, y0: by0, y1: by0 + 2.1 }] }, { collide: true });
+  k.stair((stx0 + stx1) / 2, WALL_T + 1.6, 0, 1, stx1 - stx0 - 0.1, 0, by0, tint(M.planksWorn, '#4a3424'), { run: 0.26, rail: 'right', railMat: M.steel });
+  P.bareBulb(k, (stx0 + stx1) / 2, WALL_T + 4, by0 + 2.6, 0.8);
+  // the booth: a long room over the lobby end of the auditorium at by0, ports onto the screen
+  const bx0 = x0 + 1.0, bx1 = stx0, bzz0 = az0, bzz1 = az0 + 3.0;   // the booth ends at the stair's wall; the stair arrives at its top end
+  const booth = k.cell('velvet_moon_projection_booth', [bx0, by0, bzz0, bx1, by0 + 2.6, bzz1], 0);
+  k.portalRect(st, booth, stx0, az0 + 1.55, stx0, az0 + 2.75, by0, by0 + 2.1);
+  void sRun;
+  k.room(bx0, bzz0, bx1, bzz1, by0, by0 + 2.6, { floor: tint(M.concrete, '#5a5650'), wall: tint(M.plasterGreen, '#6a7a6a'), ceiling: M.ceilingPlaster },
+    { z1: [{ s0: bx1 - (bx0 + 1.9), s1: bx1 - (bx0 + 1.5), y0: by0 + 1.3, y1: by0 + 1.6 }, { s0: bx1 - (bx0 + 3.9), s1: bx1 - (bx0 + 3.5), y0: by0 + 1.3, y1: by0 + 1.6 }] }, { collide: true, skip: ['x1'] });
+  k.box(bx1 - 0.02, by0, bzz0, bx1, by0 + 2.6, az0 + 1.55, tint(M.plasterGreen, '#6a7a6a'), { collide: true });   // the booth's end wall beside the stair opening
+  for (const px of [bx0 + 1.7, bx0 + 3.7]) {
+    k.portalRect(booth, aud, px - 0.2, bzz1, px + 0.2, bzz1, by0 + 1.3, by0 + 1.6);
+    k.at(by0, () => {
+      k.box(px - 0.3, 0, bzz1 - 1.3, px + 0.3, 0.9, bzz1 - 0.7, tint(M.steel, '#3a4a3a'), { collide: 'cover' });                         // pedestal
+      k.box(px - 0.25, 0.9, bzz1 - 1.5, px + 0.25, 1.45, bzz1 - 0.5, tint(M.steel, '#2a3a2a'), { occlude: false });                    // lamphouse and head
+      k.cyl(px, 1.15, bzz1 - 0.42, 0.06, 0.1, M.chrome, 8);                                                                          // lens
+      for (const dz of [-1.3, -0.6]) k.cyl(px + 0.28, 1.25, bzz1 + dz, 0.32, 0.04, tint(M.steel, '#5a5a52'), 16);                      // reels (edge-on would need a rotated disc; flat stand-ins)
+    });
+    k.light(px, by0 + 1.4, bzz1 - 1.0, [1.0, 0.95, 0.85], 0.8, 'bulb');
+  }
+  k.at(by0, () => {
+    G.bb(k, { x: bx1 - 2.4, z: bzz0 + 0.45, yaw: 0 }, -0.9, 0, -0.3, 0.9, 0.85, 0.3, tint(M.woodDark, '#4a3424'), 0.02, { collide: 'cover' });   // rewind bench
+    for (let q = 0; q < 6; q++) k.cyl(bx1 - 3.1 + (q % 3) * 0.42, 0.85 + Math.floor(q / 3) * 0.05, bzz0 + 0.45, 0.19, 0.04, tint(M.steel, '#8a8478'), 14);   // film cans
+    for (let q = 0; q < 8; q++) k.cyl(bx0 + 0.4 + (q % 2) * 0.42, q * 0.045, bzz0 + 0.5, 0.19, 0.04, tint(M.steel, '#7a7468'), 14);   // a stack of cans by the wall
+  });
+  // seen from the house: the booth and the stair are boxes in the back corner; give them outward faces (auditorium-owned)
+  { const pv = k.cur; k.use(aud);
+    const SHELL = tint(PAPER_RED, '#3a1614');
+    k.box(stx0 - 0.06, 0, az0, stx1 + 0.06, by0 + 2.75, az0 + 3.06, SHELL, { collide: true });                     // stair enclosure
+    k.box(bx0, by0 - 0.25, bzz0, bx1, by0, bzz1, SHELL, { collide: true });                                        // booth floor slab underside
+    k.box(bx0, by0 + 2.6, bzz0, bx1, by0 + 2.75, bzz1, SHELL, { occlude: false });                                 // booth roof
+    k.wall(bx0, bzz1 + 0.04, bx1, bzz1 + 0.04, by0 - 0.25, by0 + 2.75, SHELL, 1, [1.5, 3.5].map((o) => ({ s0: o, s1: o + 0.4, y0: by0 + 1.3, y1: by0 + 1.6 })), { collide: true });
+    k.wall(bx0 - 0.02, bzz1, bx0 - 0.02, bzz0, by0 - 0.25, by0 + 2.75, SHELL, -1, [], { collide: true });
+    k.use(pv); }
+  k.marker('stash', bx0 + 0.6, by0 + 0.4, bzz0 + 0.5, 'film cans (reel 4 of 12 is missing)');
+  k.marker('service', bx0 + 1.7, by0, bzz1 - 1.8, 'projector 1');
+  k.slot('projectionist', bx0 + 2.7, by0, bzz1 - 1.6, 0);
+  P.bareBulb(k, (bx0 + bx1) / 2, bzz0 + 1.5, by0 + 2.6, 0.9);
+  k.use(lob);
+}
