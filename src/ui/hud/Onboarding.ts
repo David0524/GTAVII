@@ -140,7 +140,7 @@ export class GhostThumbs {
     if (!playing) { this.el.classList.remove('on'); return; }
     this.t += dt;
     if (!this.live && this.t > 1.2) { this.live = true; this.el.classList.add('on'); }
-    if (this.live && this.t > 11.2) this.finish();
+    if (this.live && this.t > 7.2) this.finish();   /* GTA and RDR2 never label the sticks: a few seconds on the first run, then gone */
   }
 }
 
