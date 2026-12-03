@@ -1959,3 +1959,9 @@ delphine:act3    mh_delphine_suit
   - A cardigan is drawn as a soft knit jacket with lapels (no CC0 cardigan in the pack).
   - About 28k triangles per kit at hero LOD (high-poly buttons); crowd LODs are 3.5k.
   - The carried paper-bag props are crude boxes that intersect skirts. That's next on the props list.
+
+### Carried bags off the body (2026-12-03)
+- The paper and shopping bag (right hand) was a 26 × 34 × 14 cm box centred on the hand, so half its depth sat inside the thigh, the skirt or the dress.
+- It is now held by its rolled top: a 22 × 30 × 11 cm body hanging below the hand, offset 6 cm out from the palm.
+- A paper bag has a darker fold at the top; a store bag is off-white with a coloured band.
+- The left-hand handbag and tote body and straps are moved out off the leg the same way (the left frame's palm vector points the other way, so the offset's sign flips).
