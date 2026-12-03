@@ -190,3 +190,18 @@ The metallic-flake map for that tier is generated at runtime in `src/vehicles/ge
 (rubber: R Rubber004 displacement, G roughness; leather: R Leather026 displacement, G roughness; surface: R Metal009
 roughness, G SurfaceImperfections003 colour). They were encoded with the engine's shared `tools/textures/ktx2.ts`
 (UASTC data, Basis Universal). The licence is unchanged: CC0 1.0.
+
+### Horse (2026-12-03): sources scouted, none shipped
+The horse is generated (`src/vehicles/horse/`), so it is ours and carries no third-party licence. The CC0 sources checked
+first:
+- **Quaternius, *Ultimate Animated Animals*** (quaternius.com): CC0 1.0. Not downloaded, because the Google Drive copy was
+  over its quota.
+- **Quaternius, *Farm Animals*** (opengameart.org/content/lowpoly-animated-farm-animal-pack): CC0 1.0, licence file read.
+  The horse is 690 triangles with walk, run, idle, jump and death clips, and no trot, graze or eat clips. Inspected but not
+  used (below the look bar, and missing the sim's gaits).
+- **"Rigged Horse"** (opengameart.org/content/rigged-horse): CC0, a Blender file only. Not used.
+- **"Horse lowpoly"** (opengameart.org/content/horse-lowpoly): CC-BY 3.0. Excluded (CC0 only).
+- **Poly Haven** (API listing of 522 models): only `horse_head` and `horse_statue_01`, which are statues with no rigged animal. Poly Pizza refused the fetch.
+
+`public/vehicles/ktx2/coat.{512,1024}.ktx2` is our generated coat-grain map (hair strokes), encoded with the engine's
+`tools/textures/ktx2.ts` (UASTC data). No licence applies.

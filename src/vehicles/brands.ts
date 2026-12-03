@@ -15,7 +15,7 @@ try {
 const FALLBACK: BrandEntry[] = [
   { id: 'brand.checkmate_cab', name: 'Checkmate Cab', category: 'taxi maker', livery: 'Your move, Mac' },
   { id: 'brand.ostrander', name: 'Ostrander Motor Car Co.', category: 'carmaker' },
-  { id: 'brand.delacorte', name: 'Delacorte', category: 'carmaker' },
+  { id: 'brand.delacorte', name: 'Valmonde', category: 'carmaker' },
   { id: 'brand.whitcomb', name: 'Whitcomb', category: 'carmaker' },
   { id: 'brand.chrysalis', name: 'Chrysalis', category: 'carmaker / building' },
   { id: 'brand.mercys', name: "Mercy's", category: 'department store', livery: 'Have mercy on your wallet' },
@@ -33,7 +33,7 @@ const FALLBACK: BrandEntry[] = [
   { id: 'brand.pinsky_bros_notions', name: 'Pinsky Bros. Notions', category: 'Notions wholesaler' },
   { id: 'brand.dorfman_dye_works', name: 'Dorfman Dye Works', category: 'Dye house' },
   { id: 'brand.cola_coma', name: 'Cola-Coma', category: 'soda', livery: 'The pause that never ends' },
-  { id: 'brand.shafter', name: 'Shafter Beer', category: 'beer', livery: 'Have another. Then another.' },
+  { id: 'brand.shafter', name: 'Shuffler Beer', category: 'beer', livery: 'Shuffle home happy.' },
   { id: 'brand.daily_ticker', name: 'The Daily Ticker', category: 'morning tabloid', livery: "New York's Picture-Taking Paper" },
   { id: 'brand.komodo_color', name: 'Komodo Color', category: 'film and cameras', livery: 'Capture the city before it bites' },
   { id: 'brand.western_reunion', name: 'Western Reunion', category: 'telegrams and money orders', livery: "Wire home. They'll forgive you." },

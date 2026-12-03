@@ -4,6 +4,138 @@ This file is the source of truth for the vehicles workstream: read it first, upd
 Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`, based on
 `claude/tenderloin-74-engine-qi54lt`.
 
+## Session 7: the horse body (oversight queue: after crash amortisation, wheel detach, rollover)
+Code: `src/vehicles/horse/` (`rig.ts`, `sdf.ts`, `body.ts`, `hair.ts`, `coat.ts`, `gait.ts`, `tack.ts`,
+`Horse.ts`, `HorseViews.ts`, `horseWorker.ts`). Tests: `tests/vehicles_horse.test.ts`. Shots: `--only horse`.
+
+- **Sources scouted first (CC0), then not shipped.**
+  - Quaternius *Ultimate Animated Animals*: CC0. The Google Drive download was over its quota, so I
+    could not fetch it.
+  - Quaternius *Farm Animals* (OpenGameArt): CC0, licence file read. Its horse is 690 flat-shaded
+    triangles with walk, run, idle, jump and death clips. It has no trot, graze, eat or led gait,
+    and it sits far below the vehicles' look.
+  - OpenGameArt "Rigged Horse": CC0, a Blender file only. "Horse lowpoly": CC-BY, so excluded.
+  - Poly Haven has only a horse-head carving and a statue. Poly Pizza was blocked (Cloudflare).
+  - Instead, the horse is generated like the cars, so there is no third-party licence. All of this
+    is logged in `docs/licenses/ASSETS.md`.
+- **Body.** About 70 ellipsoids and round cones are laid on a 39-bone skeleton and blended with a
+  smooth minimum.
+  - Meshed by surface nets on a narrow band, with vertices projected onto the surface and normals
+    from the field.
+  - Skin weights come from the primitives each vertex sits near. The trunk is weighted along the
+    spine by z.
+  - Two builds: `light` (riding and police type, about 1.6 m at the withers) and `draft` (carriage
+    type: 5% taller, wider, thicker legs, bigger hooves, fetlock feathering).
+  - LODs 0–3 run 73k / 39k / 18k / 6.7k triangles (light build, mane and tail included). Phone
+    quality uses LOD3 beyond the hero distance.
+  - Meshing costs 70–800 ms of CPU, so `HorseViews` builds in a worker (`horseWorker.ts`). A
+    horse shows once its first LOD is ready, and higher LODs swap in when they arrive.
+- **Small parts and hair.**
+  - Cupped ears and almond eyes (clear-coated) are separate, so they survive coarse cells.
+  - Mane (full, or pulled short on police horses), forelock, a fanned tail and a draft horse's
+    feathering are skinned ribbons with a generated strand alpha map.
+- **Coats.** Bay, dark bay, chestnut, black, dapple grey (cellular dapples), flea-bitten grey and
+  piebald.
+  - Face markings: star, stripe, blaze or snip. Socks per leg, with pale hooves under white.
+  - Bays and greys get black points; the topline is darker and the belly lighter.
+  - Seeded per horse. The police pool is bays, browns, chestnut and black.
+- **Surface.** Physical material with sheen on High/Ultra. A triplanar coat-grain bump and
+  gloss variation is sampled in rest space and fades with distance.
+  - The grain is ours, encoded with the engine's `tools/textures/ktx2.ts` as
+    `public/vehicles/ktx2/coat.{512,1024}.ktx2` (UASTC data).
+  - `preloadHorseTextures(renderer, quality)` loads it through `src/render/Textures.ts`. Without
+    the loader, a 256² runtime copy is used.
+- **Gaits** are procedural, with no clips (`gait.ts`).
+  - Footfall tables and speeds:
+
+    | Gait | Beat | Speed |
+    |---|---|---|
+    | Walk | 4-beat lateral | about 1.4 m/s |
+    | Trot | diagonal pairs | about 3.2 m/s |
+    | Canter | 3-beat | 5–6.5 m/s |
+    | Gallop | transverse 4-beat | 7+ m/s |
+
+  - Gaits are blended by speed, and `bolt` skips the trot.
+  - Hooves follow stance and swing arcs: the fetlock sinks under load, the hoof breaks over at
+    the toe and folds in swing.
+  - Legs are solved by a swinging scapula, humerus or femur plus two-bone IK: the knee bends
+    forward, the hock back.
+  - The trunk bobs (twice per stride at walk and trot) and rocks at the canter and gallop.
+  - The spine and neck bend into turns. The head nods with the forelegs.
+  - Tested: planted hooves slip less than 2 mm a frame in every gait, and the IK reaches within
+    5 mm.
+- **States** (the sim's views):
+  - stand: a hind leg cocked on its toe now and then, looking about, ear flicks, fly-swatting tail.
+  - graze: the neck pivots at its base until the muzzle reaches the grass, with a foreleg forward
+    and steps now and then.
+  - eat: muzzle at hand height (`handY`) while chewing.
+  - led: head low and turned.
+  - bolt: head up, ears pinned, tail up.
+- **Tack** is built on the body surface and skinned to the same bones (`tack.ts`).
+  - Bridle: crownpiece, browband (white on police horses), cheekpieces, noseband, throatlatch,
+    snaffle rings.
+  - `police`: saddle with pommel and cantle on a navy pad with white piping, girth, breastplate,
+    stirrup leathers and irons, a rolled raincoat behind the cantle.
+  - `carriage`: padded collar with brass hames and knobs, harness saddle with terrets and shaft
+    tugs, bellyband, breeching and hip straps, crupper, blinkers, a red plume.
+  - `halter`: a plain headcollar with a chin ring.
+  - Reins, driving lines, traces and the lead rope are live sagging straps:
+    - `h.reinsTo` is the rider's or driver's hands. Unset, police reins drape over the neck to the
+      pommel.
+    - `h.leadTo` is the leader's hand.
+- **Anchors** (`h.anchors()`, world space):
+  - `saddle` (seat matrix), `stirrupL/R`, `bitL/R`, `chin` (lead).
+  - Carriage: `tugL/R` (shaft tugs), `terretL/R`, `traceL/R` (singletree hitch).
+  - Characters seat the mounted officer on `saddle` with feet at the stirrups. A hansom carriage
+    hooks its shafts to the tugs and its singletree to the traces.
+- **Sim hook-up:**
+  - `new HorseViews(scene, { quality, tackOf, leadHand }).sync(wildlifeViews, dt, cameraPos)`
+    takes `species: 'horse'` views from sim's `spawnHorse` / `horseLure` / `horseLead`
+    (`claude/nice-sagan-2jh4m2`).
+  - It eases each pose toward the view and picks the LOD by distance (9 / 22 / 50 m, hidden past
+    160 m).
+  - Seeds the coat from `variant` and id. Loose horses default to a halter.
+  - The shots drive it with a grazing and a trotting view, plus a pigeon view it ignores.
+- **Costs** (headless): pose update for four horses is about 0.22 ms a frame. LOD3 meshing is
+  70–180 ms (in the worker in the game). Tack is 20–45 ms once per horse.
+- **Shots:** `horse_body.jpg` (side, three-quarters, head), `horse_tack.jpg` (police, carriage,
+  halter), `horse_gaits.jpg` (all eight states mid-stride), `horse_coats.jpg`, `horse_lods.jpg`,
+  `horse_views.jpg`.
+  - **Before:** there was no horse. Sim's mounted officer rendered as a ped with a `horse` prop.
+
+- **Duchess** (narrative, side.garden_runaway): `DUCHESS` options. `new Horse({ ...DUCHESS })`, or `tackOf: () => 'show'` in HorseViews.
+  - A lean chestnut show mare (#8B4513), mane and tail a shade lighter, white blaze, sock on the near hind.
+  - Plaited mane (button knots on the off side, one on the forelock).
+  - Red show halter with a blank brass nameplate on the near cheek, and about 1 m of snapped lead rope with a frayed
+    end. It swings with the gait when nobody holds it and becomes a short lead in a hand when `h.leadTo` is set.
+  - New states for gameplay's beats: `look` (head up, looking back over the shoulder; the sign of `look` picks the side) and
+    `soothe` (head lowered, ears forward). Nosing at planters and a fruit stand is `eat` with `handY`.
+  - HorseViews also accepts gameplay's names: soothed, lookBack, nose, herded.
+  - Shot: `horse_duchess.jpg`.
+- Tack loops are now laid from inside the body outward, so a strap can't snag on the shoulder or neck behind it.
+
+### vs GTA V / VI / RDR2 (horse)
+- **GTA V** has no rideable or street horses; its animals are clip-driven quadrupeds. Ours is
+  past that for a city horse: real gaits by speed, tack variants and live reins.
+- **RDR2** is the bar: hand-modelled, muscle-simulated horses with fur shells, mane physics,
+  dirt and sweat, and hundreds of mocap clips. Ours is behind on:
+  - Muscle definition: the field is smooth, with no veins or tendons.
+  - Coat depth: there are no fur shells, only a grain bump and sheen.
+  - Mane and tail motion: they're skinned, with no simulation.
+  - Mocap subtlety in transitions.
+- **GTA VI** (trailers) shows animals at RDR2-like fidelity in a modern city. To get closer:
+  - Muscle and vein normal detail baked from the field.
+  - Fur shells on High/Ultra.
+  - Mane and tail springs.
+  - Sweat and dirt masks like the cars' wear.
+  - A carriage to put behind the carriage horse.
+
+### Next for the horse
+- [ ] Hansom carriage (vehicle-side) on the tug and trace anchors. Rider seating with characters.
+- [ ] Mane and tail spring dynamics. Sweat and lather after a bolt. Hoof sounds to audio
+      (footfall events from `gait.ts`).
+- [ ] Terrain-following hooves on slopes and kerbs (the gait plants on the root plane today).
+
 ## Session 6: item 0, base model fidelity (oversight review of visual_dents)
 - **Hero LOD0** for the player car and the near ring (`updateHeroRing`, `HERO_RING`): low/phone
   = player only, medium +1, high/ultra +3 within 30 m, with hysteresis at 38 m. At most one
@@ -544,7 +676,7 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
   - **Makers:** trucks and the bus are badged Ostrander.
   - **Fleet liveries** are drawn only from brands.json:
     - With bespoke art: Mercy's (red slab caps and an eight-point starburst), Confused Edison (a blue lightbulb with
-      a question mark), The Daily Ticker, Cola-Coma and Shafter Beer.
+      a question mark), The Daily Ticker, Cola-Coma and Shuffler Beer (renamed from Shafter: narrative 9a22b2ed).
     - With generic lettering: Seventh Avenue Carriers' Association, Moretti & Sons, Zissis Cold Storage, Kaplowitz
       Hangers, Pinsky Bros., Dorfman Dye Works, Komodo Color and Western Reunion.
     - Taglines are original.
@@ -676,6 +808,34 @@ Brief: `docs/briefs/VEHICLES_BRIEF.md`. Branch: `claude/youthful-newton-py223e`,
       impact.
     - Next step if needed: spread the dent and normal recompute over two or three frames, and recompute normals only
       on the moved triangles.
+- **Crash damage, round 2 (oversight):**
+  - **Amortised deformation:**
+    - Collision dents (and roof crushes) are jobs of three steps, one per car update: copy the mesh if needed, move
+      the vertices, re-light around them.
+    - `partialNormals` recomputes normals only for the moved vertices and their one-ring neighbours (cached
+      vertex-to-triangle adjacency). A test checks it matches a full recompute to 1e-4.
+    - At most `DEFORM_SLOTS` cars deform at once (1 on low, 2 on medium, 3 on high and ultra); the rest queue.
+    - A hero-mesh swap replays its dents through the same queue instead of all at once.
+    - Dents now also reach the doors and the deck lid (their dented copies follow repair and hero swaps).
+  - **Wheels come off** on a heavy blow (severity above 0.55) that lands out at the body side, near a wheel. The
+    location is used, not the zone label.
+    - The wheel leaves as a spinning debris body with a cylinder collider.
+    - Its physics wheel is marked `missing`, so the corner drops onto the hub and drags.
+    - A new `spark` emitter showers from the hub while the car moves.
+    - The car pulls to that side (0.09 front, 0.04 rear). `repair()` refits it.
+  - **Fuller rollover:** besides the straight-down roof crush, both A-pillar tops bow in, the roof rail and the door
+    tops on the struck side buckle, the screens crack and the side glass bursts.
+  - **Bench:**
+    - New cases: `wheeloff` (a sedan at 47 mph into the front wheel: wheel off, pull −0.125, sparks) and `pileup`
+      (35 mph into five parked cars).
+    - Each case now removes the cars earlier cases spawned. A leftover car under a new spawn had launched it.
+  - **Cost** (car update on the step, headless host CPU; noisy run to run):
+    - Phone tier max per case: {'front15': 1.6, 'front30': 1.1, 'front45': 0.7, 'tbone': 0.5, 'wheeloff': 1.3, 'rear': 0.4, 'rollover': 2.3, 'pileup': 2.4, 'fire': 0.4}.
+    - High: {'front15': 1.2, 'front30': 1.5, 'front45': 0.9, 'tbone': 7.2, 'wheeloff': 2.3, 'rear': 0.7, 'rollover': 1.9, 'pileup': 2.9, 'fire': 0.7}.
+    - Pile-up: peak frame across all six cars 1.5 ms on low, 2.7 ms on high, with 3 cars deforming at once (the cap)
+      and 3 dents queued. Every struck car was deformed by the end.
+    - Before amortisation the same cases peaked at up to 4.4 ms on low and 10 ms on high. Single outliers (one 7 to
+      9 ms step in some runs) appear on the T-bone; they look like collector or JIT pauses on the host, not deformation.
 - **Hoist rope sag:** the hauling line bellies out between the block and the men's hands, and the
   rack's string hangs slack until it is pulled taut.
   - Shot: `doors.jpg` (two truck panels).
@@ -1228,3 +1388,73 @@ smoking and then burning.
   C camera, R reset, 1–4 dent a zone, 5 runs the 30 mph crash test.
 - Touch: the stick drives, plus BRAKE, HAND, NEXT and CAM buttons.
 - `npm run build && npm run shots:vehicles [-- --only turntable,lineup,drive,damage,traffic,metrics] [--models a,b]`
+
+### Flat tyres on static cars (engine ask, for UI's cutscenes)
+- `createStaticCar(..., { flat: [0, 1] })`: wheel indices (0 front-left, 1 front-right, then rear axles the same way; `extents.wheels` lists them with x/z/side/front).
+- A flat wheel is a per-car copy of the wheel mesh: below the hub the tyre is pressed up toward the rim (most at the contact patch, ~72% of the sidewall) and the sidewalls bulge; the rim keeps its shape. The body pitches and rolls by the hub drop at each flat corner, so the rim sits a squashed sidewall off the road. Ignored when `wheels` is 'hanging' or 'off'.
+- m10: `createStaticCar(scene, 'b60', pose, { onGround: true, flat: [0, 1] })`; m32: the sedan with `flat: [n]`.
+- Shot: shots/vehicles/static_flats.jpg (`--only flats`).
+
+### Traffic → physics hand-off (engine ask 2)
+- `src/vehicles/handoff.ts`, `TrafficHandoff`: a damaging hit on a traffic instance (`tyreShot`, `hit`, `contact` over 1.6 m/s Δv) spawns a full Vehicle with the same model, variant and wear, keeping the instance's pose and speed. The hit is applied, and the renderer cuts the proxy at once (`TrafficRenderer.cut`), so there's no double image. The shaken driver brakes, then holds the handbrake (a held brake at rest would select reverse), with the hazards on.
+- Demoted when far (90 m), unseen (in view only within 220 m) and stopped for 4 s. `DemotedVehicle` carries the pose, a save and `wrecked`. Capped at 8 live. `keep` and `forget` cover a car gameplay takes over.
+- The test lot (`mode=traffic`) runs it. Shot: shots/vehicles/traffic_handoff.jpg (`--only handoff`): a box truck's front-right tyre shot, then promoted and stopped; a 1500 N·s bump ignored; a 26000 N·s ram promotes and batters a sedan; both demote 4 s after the camera leaves.
+- vs GTA V / VI: the same idea as GTA's ambient-to-mission vehicle promotion. The swap is invisible except for the box-truck livery, which proxies lack (to do).
+
+### Horse anatomy pass (oversight review: "a soft clay toy")
+- **Carves:** the SDF now has subtractive primitives (`Prim.sub`, smooth subtraction after the union). They are never the nearest part and never skinned. Used for the nostrils, the mouth slit, the hollow above the eye, the channel between the jaw bones, the groove behind the triceps, the chest midline and the cannon grooves between bone and tendon.
+- **Head:** rebuilt in a frame along the face, at the same angle and muzzle point, so the graze and eat reach is unchanged:
+  - a broad, flat forehead and a tapering nasal bone;
+  - a deep jowl with round, flat cheek plates and a hard lower jaw line;
+  - a bony orbit standing proud, and the facial crest;
+  - flared, comma-shaped nostrils carved into raised rims;
+  - an upper lip rolling over the lower, and a small chin.
+- **Eyes:** a larger almond eyeball seated on the orbit. A dark iris with a wide horizontal pupil and a sliver of white at the back corner, set in clearcoat for the wet highlight. Upper and lower lids in the coat.
+- **Ears:** leaf-shaped and broader (widest a third of the way up), with tips curling in.
+- **Forelock:** now laid along the face surface.
+- **Body:** withers, a slanting shoulder-blade plate and the point of the shoulder, the triceps mass, pectoral swells with the groove between them, the accessory carpal bone at the back of the knee, cannon grooves, and ergots.
+- **Coat:** per-vertex hair-flow tangents: back along the barrel, down and back on the neck, down the face and the legs, back under the belly. Physical anisotropy 0.7 stretches the highlight across the lie of the hair; sheen is kept.
+- **Quaternius pack:** retried from quaternius.com. Its files are on Google Drive, which still answers "Quota exceeded". Their horse is low-poly and flat-shaded anyway, so it wouldn't be a better close-up base.
+- **Shots:** shots/vehicles/horse_anatomy.jpg (`--only anatomy [--seed n]`) and the refreshed horse_*.jpg boards.
+- **vs RDR2:** RDR2's horses are scanned meshes with groomed fur and muscle deformation; we aren't there. The head now reads as a horse up close (jaw, cheek, orbit, nostrils, wet eye). The rest of the gap is fine muscle striation and the coat's short-hair texture at under 1 m.
+
+### Brand renames and US spelling (narrative 09a2da85, oversight)
+- brand.delacorte now displays as **Valmonde**; brand.shafter as **Shuffler Beer**. The ids are unchanged. Vehicles has no Mercer/Halvorsen strings.
+- Readable strings were linted against narrative's usspell WORDS. Fixed: mod labels and effects ("radial tires", "roof color", "aluminum wheels", "factory tires"), the witness color word "gray", and the test-lot HUD ("vapor lock").
+- Identifiers are left as they are, because other workstreams read them: the component kind `'tyre'`, the mod slot `'tyres'`, `radialTyres`, the failure `'vapourLock'` and the coat id `'grey'`. Any UI showing one should map it to display text.
+
+### Horse review 2 (oversight: forelock, mane/tail, head, proportion, coat, a free base, RDR2 board)
+- **Hair shading:** mane, forelock and tail use the characters workstream's Marschner-lite hair material (R, TT and TRT lobes plus self-shadow), vendored as `src/vehicles/horse/hairShading.ts`. Switch the import once characters merges. Every card vertex carries `hairT` (strand direction) and `hairD` (depth in the volume), so the highlight runs across the strands and the under layers sit in shadow. Roots are darkened. Low quality keeps the standard material.
+- **Cards:** strands are tapered, twisted ribbons, not flat strips.
+  - Mane: 64 clumps of 2–3 cards. Each card is projected onto the neck surface from the crest, so it lies on the neck and falls over it instead of standing off like a brush. An under layer gives it body.
+  - Forelock: 8–36 fine cards in two parted bunches, laid on the face in the head frame (no more dark bar across the forehead).
+  - Tail: 26 clumps around the dock axis, with belly and spread.
+- **Head:** a fuller muzzle that starts further back (this removes the notch at the cheek), a lower lip and chin, a mouth line, a softer facial crest and a proper orbit. The eye sits deeper, with thicker upper and thinner lower lids.
+- **Proportion:** a shorter, deeper trunk and a slimmer neck and throat latch. The carves that left pits on the quarters were removed (flank, semitendinosus, stifle), and the cannon grooves are softened.
+- **Coat:** the short-hair grain is now sampled along the hair flow, not triplanar, so it lies with the coat. Broad value variation, and socks with soft ragged edges. Dust on the lower legs. A per-vertex `coatFx` (sweat, dust) drives the roughness: sweat darkens and glosses the neck, the girth, under the saddle and between the hind legs, more for working horses (carriage, police).
+- **A free horse base:** none usable.
+  - Quaternius: still "Quota exceeded" on Google Drive.
+  - Sketchfab CC-BY candidates were reviewed by thumbnail and page. Downloads need an API token, which the user declined, so nothing was downloaded. Of the candidates:
+    - one looked like a resale of a commercial model;
+    - one was text-to-3D output (940k vertices, messy);
+    - two low-poly "realistic" horses wouldn't beat ours up close.
+  - We stay procedural.
+- **Shots:** `horse_anatomy.jpg` has two new cells (the mane over the crest from the off side, and the tail from behind). `horse_vs_rdr2.jpg` is new. The shot page is portrait (aspect 0.64), and the sheet keeps a centered crop, so these cells set a true horizontal fov (`camH`).
+- **vs RDR2:** the board uses RDR2's own camera distances: the stable or brushing close-up (about 2 m), the mount or inspect side view, leading on foot, and walking past a hitched horse. Their images aren't ours to use, so this is a description.
+  - At 4 m and more, Duchess holds up: the silhouette, proportions, tack and tail read right.
+  - At about 2 m the gap shows:
+    - RDR2 has scanned meshes with groomed fur, so the coat breaks up at the hairline and the muzzle has whiskers and soft skin. Ours is a smooth shaded surface with a grain.
+    - RDR2's mane has thousands of strands. Ours has about 200 cards.
+    - RDR2's muscle deforms with the gait. Ours is skinned bones only.
+  - Next on this axis: muzzle skin and whiskers, a fur-shell pass for the near LOD, and mane and tail springs.
+
+### Horse silhouette pass (oversight on the vs RDR2 board: "still a clay toy at 4 m")
+- **Mane visible:**
+  - Duchess's plaits were cast from the off side at a slant, so they landed low on the neck and were hidden. They now sit on top of the crest as 15 larger knobs, and the top line reads from either side.
+  - Full manes showed grey slabs from the near side: the hair material kept the stock physical model's sky reflection on cards seen edge-on. That's off now (`specularIntensity = 0`; the hair lobes carry the highlight). Card backs get a weaker cuticle highlight, and coverage holds up with distance.
+- **Head:** the face is about 20% longer below the eyes (`headStretch` in rig.ts, shared by body, tack, gait and coat so the bit, noseband, chin ring and grazing reach stay in register). The nasal bone and muzzle taper. The blaze narrows, has a ragged edge and stops above the nostrils. The muzzle keeps its dark skin with a pink snip between the nostrils.
+- **Neck:** wider at the shoulder, narrow and deep at the throatlatch, with an arched crest on the top line.
+- **Legs:** flat cannon bone with a separate flexor tendon behind it, bigger knees, hocks and fetlocks, smaller hooves, and a coronet band of hair above the hoof wall.
+- **Body:** the belly line is higher and the barrel a little shorter, so the legs no longer look short.
+- **Shots:** `horse_vs_rdr2.jpg` adds two side views at about 4 m on the same camera, Duchess and a full-maned working horse. It's the side-view check against a Standardbred photo; the photo isn't ours to include. All horse boards are refreshed.
+- **Left for polish:** fur shells, whiskers, muzzle skin detail, and mane and tail springs.

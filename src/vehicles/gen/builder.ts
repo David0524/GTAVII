@@ -430,3 +430,59 @@ export function splitAtPlanes(g: THREE.BufferGeometry, planes: { axis: 0 | 1 | 2
   out.computeBoundingBox(); out.computeBoundingSphere();
   return out;
 }
+
+/** Vertex -> incident triangles (CSR), cached per geometry: for local normal updates after a dent. */
+const adjacency = new WeakMap<THREE.BufferGeometry, { start: Uint32Array; tris: Uint32Array }>();
+function vertexTriangles(g: THREE.BufferGeometry) {
+  let a = adjacency.get(g);
+  if (a) return a;
+  const n = g.getAttribute('position').count, I = g.index!.array as ArrayLike<number>, nt = g.index!.count / 3;
+  const count = new Uint32Array(n + 1);
+  for (let k = 0; k < nt * 3; k++) count[I[k] + 1]++;
+  for (let i = 0; i < n; i++) count[i + 1] += count[i];
+  const fill = count.slice(0, n), tris = new Uint32Array(nt * 3);
+  for (let t = 0; t < nt; t++) for (let c = 0; c < 3; c++) { const v = I[t * 3 + c]; tris[fill[v]++] = t; }
+  a = { start: count, tris };
+  adjacency.set(g, a);
+  return a;
+}
+
+/**
+ * Angle-weighted normals recomputed only where a dent moved vertices: the moved vertices and their
+ * one-ring neighbours (whose incident faces changed). Same result as angleWeightedNormals on those
+ * vertices, at a cost proportional to the dent, not the mesh. Indexed geometry only (else full).
+ */
+export function partialNormals(g: THREE.BufferGeometry, moved: ArrayLike<number>) {
+  if (!g.index || moved.length === 0) { if (moved.length) angleWeightedNormals(g); return 0; }
+  const P = g.getAttribute('position').array as ArrayLike<number>, I = g.index.array as ArrayLike<number>;
+  const nAttr = g.getAttribute('normal') as THREE.BufferAttribute, N = nAttr.array as Float32Array;
+  const { start, tris } = vertexTriangles(g);
+  const affected = new Set<number>();
+  for (let m = 0; m < moved.length; m++) {
+    const v = moved[m]; affected.add(v);
+    for (let k = start[v]; k < start[v + 1]; k++) { const t = tris[k]; affected.add(I[t * 3]); affected.add(I[t * 3 + 1]); affected.add(I[t * 3 + 2]); }
+  }
+  const ang = (ax: number, ay: number, az: number, bx: number, by: number, bz: number) => {
+    const la = Math.hypot(ax, ay, az), lb = Math.hypot(bx, by, bz);
+    return Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by + az * bz) / (la * lb || 1))));
+  };
+  for (const v of affected) {
+    let nx = 0, ny = 0, nz = 0;
+    for (let k = start[v]; k < start[v + 1]; k++) {
+      const t = tris[k], ia = I[t * 3], ib = I[t * 3 + 1], ic = I[t * 3 + 2];
+      const e0x = P[ib * 3] - P[ia * 3], e0y = P[ib * 3 + 1] - P[ia * 3 + 1], e0z = P[ib * 3 + 2] - P[ia * 3 + 2];
+      const e1x = P[ic * 3] - P[ia * 3], e1y = P[ic * 3 + 1] - P[ia * 3 + 1], e1z = P[ic * 3 + 2] - P[ia * 3 + 2];
+      let fx = e0y * e1z - e0z * e1y, fy = e0z * e1x - e0x * e1z, fz = e0x * e1y - e0y * e1x;
+      const fl = Math.hypot(fx, fy, fz); if (fl < 1e-12) continue;
+      fx /= fl; fy /= fl; fz /= fl;
+      // the corner angle at v
+      const o = v === ia ? [ib, ic] : v === ib ? [ic, ia] : [ia, ib];
+      const w = ang(P[o[0] * 3] - P[v * 3], P[o[0] * 3 + 1] - P[v * 3 + 1], P[o[0] * 3 + 2] - P[v * 3 + 2], P[o[1] * 3] - P[v * 3], P[o[1] * 3 + 1] - P[v * 3 + 1], P[o[1] * 3 + 2] - P[v * 3 + 2]);
+      nx += fx * w; ny += fy * w; nz += fz * w;
+    }
+    const l = Math.hypot(nx, ny, nz);
+    if (l > 1e-12) { N[v * 3] = nx / l; N[v * 3 + 1] = ny / l; N[v * 3 + 2] = nz / l; }
+  }
+  nAttr.needsUpdate = true;
+  return affected.size;
+}
