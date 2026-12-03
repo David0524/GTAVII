@@ -1,49 +1,69 @@
 {
-  "_note": "News the player made (src/ui/news/PlayerNews.ts). The Evening Dispatch's voice, 1974. Story heads in sentence case, like the paper's own. Fields: {place} district, {street} crossing, {when} e.g. 'Tuesday night', {n} count, {at} precinct or hospital, {who} the lead's name. UI-owned; narrative to review the copy. US spelling (tests/uiSpelling.test.ts).",
+  "_note": "News the player made (UI src/ui/news/PlayerNews.ts; UI copies this file over src/ui/data/news_templates.json). Narrative copy, 3 Dec 2026. The Evening Dispatch's voice, 1974: short declarative leads, a quote from a bystander who wouldn't give a name, a dry last line. Heads in sentence case. Lead-neutral: the suspect is never 'a man' or 'a woman' (any of the three leads can be the subject) and victims are 'a pedestrian', 'one person' or 'the victim', never a sex the game didn't decide. Real NYPD units and people are never named; precincts are the game's invented ones via {at}. Fields: {place} district, {street} crossing, {when} e.g. 'Tuesday night', {n} count, {at} precinct or hospital, {who} the lead's name. US spelling.",
   "killing": [
     {
-      "head": "Man shot dead at {street}",
-      "body": "A man was shot and killed at {street} {when}. Police from the precinct said there were witnesses but no one who would give a name. Detectives are canvassing {place}."
+      "head": "Shot dead at {street}",
+      "body": "One person was shot and killed at {street} {when}. Detectives canvassed {place} until dawn. Everyone on the block heard it; nobody on the block saw it."
     },
     {
       "head": "Slaying in {place}",
-      "body": "One man is dead after gunfire at {street} {when}. A cab driver told reporters he heard two shots and saw a man walk, not run, toward the avenue."
+      "body": "A pedestrian died after gunfire at {street} {when}. A cab driver told the Dispatch he heard two shots and saw someone walk, not run, toward the avenue. 'Walk,' he said. 'Like they had all night.'"
+    },
+    {
+      "head": "Gun death near {street}",
+      "body": "Police are seeking a suspect after a fatal shooting near {street} {when}, the summer's latest in {place}. A precinct spokesman said the victim had not yet been identified. A newsstand man said, 'They never are, till the paper says so.'"
     }
   ],
   "shooting": [
     {
       "head": "Shots fired on {street}",
-      "body": "Residents of {place} reported {n} shots near {street} {when}. Police found shell casings and a broken window but no victim. 'It's that kind of summer,' a doorman said."
+      "body": "Residents of {place} reported {n} shots near {street} {when}. Police found shell casings and a broken window but no one hurt. 'It's that kind of summer,' a doorman said, and went back inside."
     },
     {
       "head": "Gunfire rattles {place}",
-      "body": "Gunfire near {street} {when} sent shoppers into doorways. No one was reported hurt. Police ask anyone who saw the shooter to call the precinct."
+      "body": "Gunfire near {street} {when} sent shoppers into doorways and one hot-dog vendor under his own cart. No injuries were reported. Police ask anyone who saw the shooter to call the precinct, and expect no calls."
+    },
+    {
+      "head": "Midtown block ducks for cover",
+      "body": "A burst of shots near {street} {when} emptied the sidewalks of {place} in seconds. By the time radio cars arrived, the only witness willing to talk was a parrot in a pet-shop window."
     }
   ],
   "chase": [
     {
       "head": "Suspect eludes police in {place}",
-      "body": "Radio cars chased a man through {place} {when} and lost him near {street}. Police said the man fit the description of a suspect in a Midtown incident. No arrest was made."
+      "body": "Radio cars chased a suspect through {place} {when} and lost the trail near {street}. Police would say only that the person fit the description of someone wanted in a Midtown incident. No arrest was made."
     },
     {
       "head": "Foot chase ends without arrest",
-      "body": "A man wanted for questioning slipped away from patrolmen near {street} {when}. 'He knew the streets,' one officer said. The search of {place} was called off after an hour."
+      "body": "Someone wanted for questioning slipped away from patrolmen near {street} {when}. 'Knew every alley,' one officer said, catching his breath. The search of {place} was called off after an hour."
+    },
+    {
+      "head": "Wild ride through {place}",
+      "body": "A car fled police through {place} {when}, running lights from {street} north before vanishing into traffic. Two hydrants and a newsstand are reported to be the only casualties. The newsstand is open again."
     }
   ],
   "arrest": [
     {
-      "head": "Midtown man booked",
-      "body": "{who} was booked at {at} {when} after an incident near {street}. A desk officer said the charges would be decided in the morning."
+      "head": "Arrest at {street}",
+      "body": "{who} was booked at {at} {when} after an incident near {street}. A desk officer said the charges would be decided in the morning, 'when the coffee's better.'"
     },
     {
-      "head": "Arrest near {street}",
-      "body": "Police arrested {who} near {street} {when}. The arrest followed complaints from {place} merchants, a precinct spokesman said."
+      "head": "{who} held at {at}",
+      "body": "Police arrested {who} near {street} {when} following complaints from {place} merchants. A precinct spokesman declined to say more. A merchant said plenty, little of it printable."
+    },
+    {
+      "head": "Booked in {place}",
+      "body": "{who} spent part of {when} at {at} after a disturbance near {street}. Friends described {who} as 'a regular on the block.' Police described {who} as 'a regular, period.'"
     }
   ],
   "hospital": [
     {
-      "head": "Man hurt in {place}",
-      "body": "A man was taken to {at} {when} after he was found hurt near {street}. Hospital officials described his condition as fair."
+      "head": "Hurt near {street}",
+      "body": "A pedestrian was taken to {at} {when} after being found hurt near {street}. Hospital officials described the patient's condition as fair. The emergency room described its night as 'ordinary.'"
+    },
+    {
+      "head": "Ambulance call in {place}",
+      "body": "An ambulance carried one person from {street} to {at} {when}. Bystanders disagreed about what happened, how it happened, and whose fault it was, which in {place} counts as a quiet night."
     }
   ]
 }
