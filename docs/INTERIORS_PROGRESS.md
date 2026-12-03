@@ -781,10 +781,10 @@ Boards: `docs/interiors/corwin_sro_v1v2.jpg` and `pennington_er_v2v3.jpg`.
 - **Corwin SRO rooms:** a shared `sroDress` pass runs on top of each story dressing. It adds a picture rail, a shelf over the bed (cans, a coffee jar, paperbacks, a clock), coat hooks with a coat, a curtain on a wire, a rag rug, a cardboard suitcase, empties and a calendar. Nothing goes within a metre of the door.
   - Props/m²: 9F 2.8 → 6.6, 1104 1.8 → 5.5, 1112 2.4 → 6.1.
   - Each room is about 2k tris High.
-- **Pennington ER:** bays 1.1 → 4.6 props/m², corridor 0.4 → 2.9. Bays are about 17k tris High / 10k Low; the whole ER is about 33k High.
+- **Pennington ER:** bays 1.1 → 4.4 props/m², corridor 0.4 → 3.7. Bays are about 17k tris High / 10k Low; the whole ER is about 33k High.
   - Bays: cabinets, wall gas panels with gauges and a BP gauge, exam lamps, dispensers, sharps boxes, dressing shelves, visitors' chairs, pedal bins, blankets and charts.
   - Equipment: a crash cart with a defibrillator and a wheelchair.
   - Trauma room: instruments, an anesthesia machine, O2 cylinders, a scrub sink, supply shelving, and a lit X-ray viewbox that is a practical light.
   - Corridor: the station is dressed (chart rack, phone, typewriter, stools) and there is a parked gurney, a handrail and notices.
   - Both ceilings have a suspended T-bar grid.
-- **Still short:** the ER bays (4.6) and the Corwin corridors (1.5, counted as circulation) are under the public target of 6.
+- **Still short:** the ER bays (4.4) and the Corwin corridors (1.5, counted as circulation) are under the public target of 6.
