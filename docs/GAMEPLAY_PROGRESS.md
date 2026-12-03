@@ -1296,3 +1296,12 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - **Barks** use narrative's keys (start, bolt, corner, rack, cab, done) in pool `horse`.
 - **Tests:** `beat_posts.test.ts` (2), `horse.test.ts` (2), and the helicopter check. 292 pass in all.
 - **vs RDR2:** the same three verbs as RDR2's horse handling (approach slow, soothe, lead by the halter), without riding: in 1974 Manhattan she's a problem on Seventh Avenue, not a mount.
+
+## Gunplay asks, collectibles (2026-12-03)
+- **Ballistics:** a shooter's rounds skip only his own car (body, engine block, tyres). AI rounds now hit the car the player drives, and him through the shell. `impact` events carry the surface `normal`. Test: `own_vehicle.test.ts` (2).
+- **Collectibles** (`meta/collectibles.ts`; facade `addCollectibles`, `collectibleGlints`, and the context button "Pick up the …"):
+  - Hollis's 20 postcards (narrative content/collectibles/hollis_postcards.json) and a goto's scattered `collect` items.
+  - The engine resolves narrative's `at` to positions.
+  - A spot glints within 6 m and is picked up within 1.5 m. It gives the item (unknown quest items are registered on the fly), and a `collected` notice carries narrative's line and speaker.
+  - What's been picked up is saved and never comes back. Test: `collectibles.test.ts`. 295 pass in all.
+- **Visual smoke** on engine 5ce60b10: 7/7, with dropped guns drawn.

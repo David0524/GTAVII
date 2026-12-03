@@ -20,6 +20,8 @@ export interface SaveV2 { v: 2; leads: Record<string, { money: number; items: { 
 export interface SaveV3 {
   /** first-need teaching (meta/teach.ts); optional: older saves teach from scratch */
   teach?: { shown: string[]; done: string[] };
+  /** collectibles picked up (meta/collectibles.ts) */
+  collected?: string[];
   v: 3 | 4;
   inventory: Record<string, SavedLeadInv>;
   health: Record<string, unknown>;
