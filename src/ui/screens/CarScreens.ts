@@ -45,6 +45,8 @@ export class CarLot extends Modal {
     this.sel = ''; this.counter = null; this.accepted = false; this.locked.clear();
     this.said = this.lot.patter;
     this.show(); this.render(false);
+    // open on the first car as the hero (GTA's dealers lead with the car), his patter still the first line
+    const first = this.lot.cars[0]; if (first) { const p = this.said; this.pick(first.id); this.said = p; this.render(); }
   }
 
   private pick(carId: string) {

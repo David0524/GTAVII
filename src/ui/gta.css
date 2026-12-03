@@ -219,3 +219,34 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 2
 .u-hud .u-ctx.holding .ln.alt { color: #fff; }
 /* the first-ten-seconds ghost thumbs' labels, plain */
 .u-hud .u-ghost span { letter-spacing: 0 !important; text-transform: none !important; font: 600 12px var(--f-ui) !important; }
+
+/* shops after oversight's review: rows at least the size of Pockets', and the empty half used as GTA's shops use it,
+ * for the thing itself: a big drawing of the focused item, its facts, its price */
+.u-shop .sh-body.sh-gta { display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important; gap: clamp(24px, 4vw, 72px) !important; align-items: start; }
+.u-shop .sh-card { padding: 14px 16px !important; min-height: 64px; }
+.u-shop .sh-card .nm b { font-size: 19px !important; } .u-shop .sh-card .nm small { font-size: 15px !important; }
+.u-shop .sh-card .tags i { font-size: 13.5px !important; }
+.u-shop .sh-card .price { font-size: 22px !important; } .u-shop .sh-card .price em { font-size: 13.5px !important; }
+.u-shop .sh-mode { font-size: 15px !important; padding: 9px 14px !important; }
+.u-shop .sh-keeper { display: flex; flex-direction: column; gap: 18px; }
+.u-shop .sh-bubble p { font-size: 20px !important; line-height: 1.3 !important; }
+.u-shop .sh-preview { display: grid; gap: 8px; padding: 18px 0 0; border-top: 1px solid rgba(255,255,255,.12); }
+.u-shop .sh-preview:empty { display: none; }
+.u-shop .pv-art { display: grid; place-items: center; min-height: 220px; color: #f2f2f2; opacity: .92; }
+.u-shop .pv-art svg { width: min(260px, 60%); height: auto; }
+.u-shop .pv-nm { font: 700 30px/1.1 var(--f-voice); color: #fff; }
+.u-shop .pv-note { margin: 0; font: 400 17px/1.35 var(--f-ui); color: rgba(255,255,255,.78); }
+.u-shop .pv-facts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font: 400 15.5px var(--f-ui); color: rgba(255,255,255,.85); }
+.u-shop .pv-facts .il { color: #ef6b5b; }
+.u-shop .pv-price { display: flex; align-items: baseline; gap: 14px; margin-top: 6px; }
+.u-shop .pv-price b { font: 700 40px/1 var(--f-voice); color: #fff; } .u-shop .pv-price em { font: 500 15px var(--f-ui); color: #ef6b5b; font-style: normal; }
+.u-shop .sh-cash { margin-top: 4px; }
+
+/* the car lot: the selected car is the hero; the list rows at Pockets size */
+.u-carlot .lot-row b { font-size: 18px !important; } .u-carlot .lot-row .car-sub { font-size: 14px !important; }
+.u-carlot .lot-row .car-price { font-size: 20px !important; } .u-carlot .lot-row .lot-cw { font-size: 13px !important; }
+.u-carlot .lot-row { padding: 12px 14px !important; }
+.u-carlot .lot-car { width: min(100%, 820px) !important; max-width: none !important; }
+.u-carlot .lot-car svg, .u-carlot .lot-car img { width: 100% !important; height: auto !important; }
+.u-carlot .lot-id b { font-size: 32px !important; } .u-carlot .lot-id span { font-size: 16px !important; }
+.u-carlot .lot-say p { font-size: 20px !important; }

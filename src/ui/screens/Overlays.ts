@@ -12,6 +12,7 @@ import type { Input } from '../../input/Input';
 import type { NavItem } from '../MenuNav';
 import { Modal } from './Modal';
 import { settings } from '../../settings/Settings';
+import { icon, type IconName } from '../icons';
 import { esc, money } from '../util';
 
 export class ShopCounter extends Modal {
@@ -27,9 +28,17 @@ export class ShopCounter extends Modal {
     const CARRY: Record<string, string> = { pocket: 'Pocket', jacket: 'Jacket', longcoat: 'Long coat', bag: 'Bag', visible: 'In hand' };
     // DESIGN_A: the counter (the goods, priced) on the left; the keeper's line and your cash as the scene on the right
     this.root.innerHTML = `<div class="u-head"><h2>${esc(s.name)}</h2><span class="sub">${esc(s.kind === 'fence' ? 'No receipts' : 'Cash only')}</span><span class="close"></span></div>
-      <div class="sh-body sh-a"><div class="sh-goods">${s.buys ? '<div class="sh-modes"></div>' : `<h4 class="t74-group">On the counter · ${s.items.length}</h4>`}<div class="sh-counter"></div></div>
+      <div class="sh-body sh-a sh-gta"><div class="sh-goods">${s.buys ? '<div class="sh-modes"></div>' : `<h4 class="t74-group">On the counter · ${s.items.length}</h4>`}<div class="sh-counter"></div></div>
         <aside class="sh-keeper"><div class="sh-bubble"><b>${esc(s.keeper)}</b><p>${esc(this.msg)}</p></div>
+        <div class="sh-preview"></div>
         <div class="sh-cash"><span class="a-label">In your pocket</span><b class="a-num">${money(inv.cash)}</b></div></aside></div><div class="u-foot">${this.footer()}</div>`;
+    // GTA's shops show the thing itself, big, with its facts and price: the focused row drives this pane
+    const pv = this.root.querySelector<HTMLElement>('.sh-preview')!;
+    const preview = (name: string, note: string | undefined, facts: string[], price: string, kind: string, warn = '') => {
+      const ic = (kind === 'weapon' ? 'weapon' : kind === 'clothing' ? 'clothes' : kind === 'food' ? 'food' : kind === 'valuable' ? 'cash' : 'pockets') as IconName;
+      pv.innerHTML = `<div class="pv-art">${icon(ic, 220)}</div><b class="pv-nm">${esc(name)}</b>${note ? `<p class="pv-note">${esc(note)}</p>` : ''}
+        <ul class="pv-facts">${facts.map((f) => `<li>${f}</li>`).join('')}</ul><div class="pv-price"><b class="a-num">${price}</b>${warn ? `<em>${warn}</em>` : ''}</div>`;
+    };
     const close = document.createElement('button'); close.className = 'u-btn'; close.textContent = 'Leave'; this.root.querySelector('.close')!.appendChild(close);
     const counter = this.root.querySelector('.sh-counter')!;
     if (s.buys) {
@@ -59,7 +68,9 @@ export class ShopCounter extends Modal {
           <span class="tags">${carry ? `<i>Carry · ${carry}</i>` : ''}${it.stock ? `<i>${it.stock} left</i>` : ''}${it.illegal ? '<i class="il">Illegal</i>' : ''}</span>
           <span class="price a-num">${money(it.price)}${short ? `<em>Short ${money(it.price - inv.cash)}</em>` : ''}</span>`;
         counter.appendChild(b);
-        items.push({ el: b, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : r.text === 'no_permit' ? 'Not without a permit, friend. Centre Street, then come back.' : (r.text ?? ''); this.render(); } });
+        const show = () => preview(it.name, it.note, [carry ? `Carried in: ${carry.toLowerCase()}` : '', it.stock ? `${it.stock} left` : '', it.illegal ? '<span class="il">Illegal to carry</span>' : ''].filter(Boolean), money(it.price), it.kind, short ? `You're ${money(it.price - inv.cash)} short` : '');
+        if (!items.some((x) => x.focus)) show();
+        items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : r.text === 'no_permit' ? 'Not without a permit, friend. Centre Street, then come back.' : (r.text ?? ''); this.render(); } });
       }
     } else {
       const sellable = inv.items.filter((i) => s.buys?.includes(i.kind));
@@ -69,7 +80,9 @@ export class ShopCounter extends Modal {
         const b = document.createElement('button'); b.className = `sh-card${it.hot ? ' illegal' : ''}`;
         b.innerHTML = `<span class="nm"><b>${esc(it.name)}</b><small>${it.hot ? 'Hot: he pays less for it.' : 'He looks it over.'}</small></span><span class="tags">${it.hot ? '<i class="il">Hot</i>' : ''}</span><span class="price a-num">${money(v, false)}</span>`;
         counter.appendChild(b);
-        items.push({ el: b, activate: () => { const r = this.host.act({ kind: 'sell', shop: s.id, item: it.id }); this.msg = r.text ?? ''; this.render(); } });
+        const show = () => preview(it.name, it.hot ? 'Hot: he pays less for it.' : 'He looks it over.', [], money(v, false), it.kind);
+        if (!items.some((x) => x.focus)) show();
+        items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'sell', shop: s.id, item: it.id }); this.msg = r.text ?? ''; this.render(); } });
       }
     }
     items.push({ el: close, activate: () => this.hide() });
