@@ -24,7 +24,7 @@ WORDS = {
     "favourites": "favorites", "honour": "honor", "honours": "honors", "honoured": "honored", "neighbour": "neighbor",
     "neighbours": "neighbors", "neighbourhood": "neighborhood", "neighbourhoods": "neighborhoods", "labour": "labor",
     "humour": "humor", "rumour": "rumor", "rumours": "rumors", "harbour": "harbor", "armour": "armor", "behaviour": "behavior",
-    "flavour": "flavor", "odour": "odor", "parlour": "parlor", "vapour": "vapor", "valour": "valor", "glamour": "glamor",
+    "flavour": "flavor", "odour": "odor", "parlour": "parlor", "vapour": "vapor", "valour": "valor",
     "endeavour": "endeavor", "saviour": "savior", "splendour": "splendor", "tumour": "tumor", "vigour": "vigor",
     "tyre": "tire", "tyres": "tires", "kerb": "curb", "kerbs": "curbs", "grey": "gray", "greys": "grays", "cheque": "check",
     "cheques": "checks", "jewellery": "jewelry", "jeweller": "jeweler", "jewellers": "jewelers", "pyjamas": "pajamas",
