@@ -1,0 +1,148 @@
+/**
+ * Photographic sky (look step 2b, RENDER_TARGET_GTA6 row "physical sky + HDRI blend per time/weather").
+ *
+ * Keyframes are CC0 Poly Haven "pure sky" HDRIs baked by tools/textures/hdri.py (sun removed, upper hemisphere, 8-bit
+ * with a linear scale). For the current weather set, the two keyframes nearest the real sun elevation (morning and
+ * evening kept apart) are cross-faded on a sphere drawn over the analytic SkyMesh:
+ *   - rotated so each photograph's sun sits at our sun's azimuth (its aureole and warm horizon line up with the light),
+ *   - each scaled so its cosine-weighted mean matches the analytic sky's at this moment (preetham() on the CPU, plus the
+ *     twilight dome), so the exposure already tuned against the analytic sky holds; the photograph brings colour,
+ *     gradients and cloud,
+ *   - below the horizon, the horizon colour darkened towards a warm street bounce (for the IBL capture),
+ *   - our own sun disc drawn on top at the true position.
+ * The same sphere is what Atmosphere.updateEnvironment captures into the PMREM, so reflections and IBL follow it.
+ */
+import * as THREE from 'three/webgpu';
+import { uniform, texture, positionLocal, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, dot, pow, PI } from 'three/tsl';
+
+interface Keyframe { id: string; file: string; scale: number; mean: number[]; horizon: number[]; sun: { found: boolean; u: number } }
+interface SetEntry { id: string; el: number; side: 'am' | 'pm' | 'any' }
+interface Index { keyframes: Record<string, Keyframe>; sets: Record<string, SetEntry[]> }
+
+/** u of the sun in the photographs whose sun was not detected (dawn/dusk/night/overcast): the series' median */
+const DEFAULT_SUN_U = 0.6;
+const lum = (c: ArrayLike<number>) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+
+export class HdriSky {
+  readonly mesh: THREE.Mesh;
+  /** 0 = analytic sky only, 1 = photograph only (eased in as textures arrive) */
+  readonly amount = uniform(0);
+  private readonly gainA = uniform(1);
+  private readonly gainB = uniform(1);
+  private readonly offA = uniform(0);
+  private readonly offB = uniform(0);
+  private readonly t = uniform(0);
+  readonly saturation = uniform(1.3);
+  /** ceiling on `amount` (Atmosphere lowers it at twilight and night, where the analytic sky's colour shows through) */
+  maxAmount = 1;
+  readonly sunDir = uniform(new THREE.Vector3(0, 1, 0));
+  readonly sunDisc = uniform(new THREE.Color(0, 0, 0));
+  readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
+  private index: Index | null = null;
+  private loader = new THREE.TextureLoader();
+  private cache = new Map<string, THREE.Texture | 'loading'>();
+  private curA = ''; private curB = '';
+  /** set when the pair or a texture changed: Atmosphere re-captures the environment */
+  dirty = false;
+  /** linear horizon colour of the current blend (fog follows it) */
+  readonly horizon = new THREE.Color();
+  /** what is shown, for the smoke/perf readout */
+  readonly info = { a: '', b: '', t: 0, gainA: 1, gainB: 1, target: 0 };
+  enabled = true;
+  /** soft limit on the sky's exposed mean brightness (?skyknee=) */
+  knee = 0.6;
+
+  constructor(private base: string) {
+    const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+    blank.needsUpdate = true;
+    const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, transparent: true, fog: false });
+    const d = normalize(positionLocal);
+    const up = max(d.y, 0.0);
+    // row 0 of the image is the zenith, its last row the horizon; textures load flipY, so v = 1 at the zenith
+    const v = clamp(float(1).sub(acos(up).div(PI.mul(0.5))), 0.002, 0.998);
+    const phi = atan(d.z, d.x).div(PI.mul(2)); // the bake's own convention: column u <-> atan2(z, x) / 2pi
+    this.nodeA = texture(blank); this.nodeB = texture(blank);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sA = pow((this.nodeA as any).sample(vec2(phi.add(this.offA), v)).level(0).rgb, vec3(2.2)).mul(this.gainA);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sB = pow((this.nodeB as any).sample(vec2(phi.add(this.offB), v)).level(0).rgb, vec3(2.2)).mul(this.gainB);
+    const mixed = mix(sA, sB, this.t);
+    // the film grade (warm, slightly desaturated) greys a photographed sky; give the chroma back before it
+    const skyCol = mix(vec3(dot(mixed, vec3(0.2126, 0.7152, 0.0722))), mixed, this.saturation);
+    // below the horizon: the horizon colour fading to a warm street bounce over ~6 deg (only the IBL capture sees it)
+    const below = smoothstep(0.0, -0.1, d.y);
+    const col = mix(skyCol, vec3(this.ground as any), below);
+    // our sun disc (0.27 deg radius, soft 0.05 deg edge) and a tight glow for bloom to pick up
+    const cosT = dot(d, normalize(vec3(this.sunDir)));
+    const disc = smoothstep(0.99998, 0.999992, cosT);
+    const glow = pow(max(cosT, 0.0), 2000.0).mul(0.04);
+    m.colorNode = col.add(vec3(this.sunDisc as any).mul(disc.add(glow)));
+    m.opacityNode = this.amount; // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
+    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m);
+    this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;
+    this.mesh.visible = false;
+    void fetch(`${base}index.json`).then((r) => r.json()).then((j: Index) => { this.index = j; }).catch((e) => console.warn('[sky] index', e));
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private nodeA: any; private nodeB: any;
+
+  private get(id: string): THREE.Texture | null {
+    const c = this.cache.get(id);
+    if (c && c !== 'loading') return c;
+    if (!c && this.index) {
+      this.cache.set(id, 'loading');
+      this.loader.load(`${this.base}${this.index.keyframes[id].file}`, (tx) => {
+        tx.colorSpace = THREE.NoColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
+        tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
+        this.cache.set(id, tx); this.dirty = true;
+      }, undefined, () => this.cache.delete(id));
+    }
+    return null;
+  }
+
+  /** Pick and weight the keyframes. `analyticMean` is the analytic sky's cosine-weighted mean (linear rgb). */
+  update(weather: 'clear' | 'overcast' | 'rain', sunEl: number, morning: boolean, sunAzPhi: number, analyticMean: number[], exposure: number, sunColor: THREE.Color, dt: number) {
+    const ix = this.index;
+    if (!ix || !this.enabled) { this.mesh.visible = false; return; }
+    const set = ix.sets[weather === 'clear' ? 'clear' : 'overcast'] ?? ix.sets.clear;
+    const side = morning ? 'am' : 'pm';
+    const cands = set.filter((k) => k.side === 'any' || k.side === side).sort((a, b) => a.el - b.el);
+    let a = cands[0], b = cands[0], t = 0;
+    if (sunEl >= cands[cands.length - 1].el) a = b = cands[cands.length - 1];
+    else if (sunEl > cands[0].el) {
+      for (let i = 0; i < cands.length - 1; i++) if (sunEl >= cands[i].el && sunEl < cands[i + 1].el) { a = cands[i]; b = cands[i + 1]; t = (sunEl - a.el) / (b.el - a.el); break; }
+    }
+    t = t * t * (3 - 2 * t);
+    const ta = this.get(a.id), tb = this.get(b.id);
+    // keep the pair and its neighbours (the next pair either way in time) and nothing else: 2048x512 RGBA is 4 MiB each,
+    // so at most ~4 resident (phones). Neighbours load in the background once the pair is up.
+    const ia = cands.indexOf(a), ib = cands.indexOf(b);
+    const keep = new Set([a.id, b.id, cands[Math.max(0, ia - 1)].id, cands[Math.min(cands.length - 1, ib + 1)].id]);
+    if (ta && tb) for (const id of keep) if (!this.cache.has(id)) { this.get(id); break; }
+    for (const [id, tx] of this.cache) if (!keep.has(id) && tx !== 'loading' && id !== this.curA && id !== this.curB) { tx.dispose(); this.cache.delete(id); }
+    const ready = !!(ta && tb);
+    if (ready && (this.curA !== a.id || this.curB !== b.id)) {
+      this.nodeA.value = ta; this.nodeB.value = tb; this.curA = a.id; this.curB = b.id; this.dirty = true;
+    }
+    // level: the analytic sky's mean, but soft-limited once exposed (x / (1 + x / knee)). The analytic noon sky is
+    // several stops hotter than its twilight and blooms the whole frame white; a photographed noon sky reads blue.
+    const x = lum(analyticMean) * exposure;
+    const target = Math.max(1e-5, x / (1 + x / this.knee) / exposure);
+    const ka = ix.keyframes[a.id], kb = ix.keyframes[b.id];
+    const ga = target / Math.max(1e-6, lum(ka.mean)), gb = target / Math.max(1e-6, lum(kb.mean));
+    this.gainA.value = ga * ka.scale; this.gainB.value = gb * kb.scale; this.t.value = t;
+    // rotate: sample column = our direction's column - our sun's column + the photograph's sun column
+    const su = sunAzPhi / (Math.PI * 2);
+    this.offA.value = (ka.sun.found ? ka.sun.u : DEFAULT_SUN_U) - su;
+    this.offB.value = (kb.sun.found ? kb.sun.u : DEFAULT_SUN_U) - su;
+    if (this.curA === a.id && this.curB === b.id) this.amount.value = Math.min(this.maxAmount, this.amount.value + dt / 1.5);
+    if (this.amount.value > this.maxAmount) this.amount.value = this.maxAmount;
+    this.mesh.visible = this.amount.value > 0;
+    this.horizon.setRGB(ka.horizon[0] * ga, ka.horizon[1] * ga, ka.horizon[2] * ga).lerp(new THREE.Color(kb.horizon[0] * gb, kb.horizon[1] * gb, kb.horizon[2] * gb), t);
+    this.ground.value.copy(this.horizon).multiply(new THREE.Color(0.55, 0.45, 0.36));
+    // our sun: visible while above the horizon (the photograph's own was removed)
+    const vis = Math.min(1, Math.max(0, (sunEl + 0.6) / 1.2));
+    this.sunDisc.value.copy(sunColor).multiplyScalar(200 * vis);
+    Object.assign(this.info, { a: a.id, b: b.id, t: +t.toFixed(3), gainA: +ga.toFixed(4), gainB: +gb.toFixed(4), target: +target.toFixed(5) });
+  }
+}

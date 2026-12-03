@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CachedCSM } from '../render/CachedCSM';
+import { HdriSky } from '../render/HdriSky';
+import { preetham, hemisphereMean } from './skyModel';
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
 import { worldClock, exactMinutes, sunPosition } from './Clock';
@@ -70,6 +72,33 @@ export class Atmosphere {
   }
 
   private tmp = { a: new THREE.Color(), b: new THREE.Color() };
+
+  /** photographic sky keyframes over the analytic one (look step 2b); null until enableHdri() */
+  hdri: HdriSky | null = null;
+  enableHdri(base: string) {
+    this.hdri = new HdriSky(base);
+    this.scene.add(this.hdri.mesh);
+  }
+  private analyticMean = [0, 0, 0];
+  private meanAge = 1e9;
+  private lastFrame = 0;
+  /** the analytic sky + twilight dome, cosine-weighted over the upper hemisphere (what the photographs are levelled to) */
+  private measureAnalytic() {
+    const s = this.sunDir, p = { turbidity: this.sky.turbidity.value as number, rayleigh: this.sky.rayleigh.value as number, mieCoefficient: this.sky.mieCoefficient.value as number, mieDirectionalG: this.sky.mieDirectionalG.value as number };
+    const tw = this.twilight.amount.value as number;
+    const shx = Math.hypot(s.x, s.z) || 1;
+    hemisphereMean((dx, dy, dz, out) => {
+      preetham(dx, dy, dz, s.x, s.y, s.z, p, out);
+      if (tw > 0) {
+        const k = smooth(0, 0.6, Math.max(dy, 0)), hx = Math.hypot(dx, dz) || 1;
+        const sw = Math.pow(Math.max(0, (dx * s.x + dz * s.z) / (hx * shx)), 3) * (1 - smooth(0, 0.35, Math.max(dy, 0)));
+        out[0] += (0.22 + (0.05 - 0.22) * k + 0.35 * sw) * tw;
+        out[1] += (0.2 + (0.1 - 0.2) * k + 0.16 * sw) * tw;
+        out[2] += (0.38 + (0.32 - 0.38) * k + 0.08 * sw) * tw;
+      }
+      return out;
+    }, this.analyticMean);
+  }
 
   /** cascaded sun shadows (null: the single map) */
   csm: CachedCSM | null = null;
@@ -143,7 +172,27 @@ export class Atmosphere {
     this.twilight.amount.value = blue + 0.35 * night * (1 - blue) * 0.3; // a faint sky glow lingers at night
     this.twilight.sunDir.value.copy(this.sunDir);
     this.state.sunElevation = el; this.state.night = night * late; this.state.lightsOn = smooth(6, -1, el);
-    this.state.exposure = 0.6 + 0.5 * golden + 0.6 * night; // ~0.6 noon, ~1.1 golden, ~1.7 night (night shots: p50 5-9 vs band 12-40)
+    this.state.exposure = 0.6 + 0.5 * golden + 0.6 * night;
+    if (this.hdri) {
+      const now = performance.now(), dt = this.lastFrame ? Math.min(0.1, (now - this.lastFrame) / 1000) : 0;
+      this.lastFrame = now;
+      if (++this.meanAge > 15) { this.meanAge = 0; this.measureAnalytic(); }
+      this.hdri.sunDir.value.copy(this.sunDir);
+      // by day the photograph alone (the analytic noon is bleached); at twilight and night 45% of the analytic sky's
+      // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
+      this.hdri.maxAmount = 0.55 + 0.45 * smooth(-1, 10, el);
+      this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, this.state.exposure, this.sun.color, dt);
+      const k = this.hdri.mesh.visible ? (this.hdri.amount.value as number) : 0;
+      // the photographs carry their own twilight; the additive dome would double it
+      this.twilight.amount.value = (this.twilight.amount.value as number) * (1 - k);
+      this.twilight.mesh.visible = k < 1;
+      // (drawn after the photograph, the additive dome is scaled by what of the analytic sky still shows)
+      // the haze takes on the photograph's horizon (fog is what the distant blocks fade into)
+      // (hue only: the haze keeps its hand-tuned level, the sky's units are not the fog's)
+      const fog = (this.scene.fog as THREE.Fog).color, fl = fog.r * 0.2126 + fog.g * 0.7152 + fog.b * 0.0722;
+      const hz = this.hdri.horizon, hl = hz.r * 0.2126 + hz.g * 0.7152 + hz.b * 0.0722;
+      if (hl > 1e-6) fog.lerp(this.tmp.a.copy(hz).multiplyScalar(fl / hl), k * this.fogFromSky);
+    } // ~0.6 noon, ~1.1 golden, ~1.7 night (night shots: p50 5-9 vs band 12-40)
     return this.state;
   }
 
@@ -155,6 +204,9 @@ export class Atmosphere {
   /** Strength of sky IBL (diffuse + specular) relative to the hemisphere fill it partly replaces. */
   envIntensity = 0.55;
   envEnabled = true;
+  /** how far the haze colour follows the photographed horizon (0..1) */
+  fogFromSky = 0.5;
+  private envAmount = -1;
   /**
    * Re-capture the sky into scene.environment when the sun has moved > 2 deg (about every 16 s of
    * game time at the default day length). Only the sky is captured: buildings are not in the probe,
@@ -162,13 +214,19 @@ export class Atmosphere {
    */
   updateEnvironment(renderer: THREE.WebGPURenderer, force = false) {
     if (!this.envEnabled) return;
-    if (!force && this.envRT && this.sunDir.angleTo(this.envSun) < THREE.MathUtils.degToRad(2)) return;
+    const h = this.hdri, ha = h?.mesh.visible ? (h.amount.value as number) : 0;
+    const skyChanged = !!h && (h.dirty || Math.abs(ha - this.envAmount) > 0.2 || (ha === 1 && this.envAmount !== 1));
+    if (!force && !skyChanged && this.envRT && this.sunDir.angleTo(this.envSun) < THREE.MathUtils.degToRad(2)) return;
+    if (h) h.dirty = false;
+    this.envAmount = ha;
     this.envSun.copy(this.sunDir);
     this.pmrem ??= new THREE.PMREMGenerator(renderer);
     const parent = this.sky.parent;
     this.envScene.add(this.sky);
+    if (h && ha > 0) this.envScene.add(h.mesh);
     this.envRT = this.pmrem.fromScene(this.envScene, 0.02, 1, 100000, { size: 128, renderTarget: (this.envRT ?? null) as any }) as unknown as THREE.RenderTarget; // eslint-disable-line @typescript-eslint/no-explicit-any
     parent?.add(this.sky);
+    if (h && ha > 0) parent?.add(h.mesh);
     this.scene.environment = this.envRT.texture;
     this.scene.environmentIntensity = this.envIntensity;
   }

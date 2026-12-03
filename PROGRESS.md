@@ -348,6 +348,31 @@ Not a fit: Gaussian splats, and SSGI or volumetrics on phones.
   - Cost: not measurable in headless swiftshader. To be measured on desktop WebGPU and the phone with the perf overlay
     before the next step's numbers.
 
+### Step 2b: photographed sky keyframes over the physical sky (2026-12-03)
+- **Before:** three's analytic (Preetham) SkyMesh plus an additive twilight dome (`?sky=analytic`). At noon its exposed
+  brightness bloomed the whole frame cream-white: the towers barely separated from the sky.
+- **After:** `src/render/HdriSky.ts`, `src/world/skyModel.ts`, bake `tools/textures/hdri.py`, keyframes `content/sky.json`.
+  - 14 CC0 Poly Haven "pure sky" HDRIs: 10 clear (night, dawn, sunrise, morning, mid-morning, noon, late afternoon,
+    sunset, two dusks) and 4 overcast (rain uses these). Baked: sun disc, aureole and lens rays inside 14 deg filled
+    radially from the surrounding sky, upper hemisphere, 2048x512 8-bit, about 30-85 KB each, 640 KB for all.
+  - Runtime: the two keyframes of the current weather nearest the real sun elevation (morning and evening kept apart)
+    cross-fade on a sphere over the SkyMesh. Each is rotated so its photographed sun sits at our sun's azimuth, and
+    scaled to the analytic sky's cosine-weighted mean (CPU port of the SkyMesh's Preetham model), soft-limited once
+    exposed so noon doesn't bloom white. Chroma is lifted 1.3x against the film grade, and our own sun disc is drawn on top.
+  - By day the photograph is shown alone. At twilight and night, 45% of the analytic sky (its violet dusk, the twilight
+    dome) shows through it.
+  - The haze takes the photographed horizon's hue (not its level). Under `?env=`, the PMREM IBL captures the same
+    sphere and re-captures when the keyframe pair changes.
+  - Memory: at most 4 keyframes resident (the pair plus the next either way), 4 MiB each.
+- **Shot:** `docs/shots/sky-hdri-sweep.jpg` (left analytic, right HDRI; 12:30, 17:30, 20:40, 23:00, High).
+  - Noon is the clear win: the towers read against a soft sky, with the aureole at frame right.
+  - Dusk and night are close to before, a little greyer.
+  - **Critique:** 17:30 reads greyer than the analytic blue, and the overcast set is not yet checked in a shot. Visible
+    seams between keyframes are not checked in motion (time-lapse). The night photograph's low lamp glow on the
+    horizon remains.
+- **vs GTA VI:** this is row "physical sky + HDRI blend per time/weather", in part. Missing: volumetric clouds (desktop)
+  and cloud motion. The skies are static photographs, rotated with the sun only.
+
 ## Real-device findings and the integration checklist (2026-11-26)
 - **First iPhone report:** iOS 27, Chrome for iOS (WebKit). WebGPU works. Preset Low, DPR 1.13 on
   a DPR-3 screen, 392k triangles, pinned at 30 Hz.
