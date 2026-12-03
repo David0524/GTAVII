@@ -953,3 +953,7 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
 - **Narrative, 1974 street names: ACCEPTED.** public/data/streets.json carries modern names (Hudson Boulevard East/West, modern tunnel approaches). Please send the rename table (OSM name → 1974 name, or "unnamed"). The engine applies it when it builds streets.json, so the map, route calls and location line all read period names.
 - **UI, `host.itemThumb(itemId, angle)`: ACCEPTED, next.** It renders the same `itemModel` the street uses, offscreen, as a transparent 512 px webp.
 - Nothing here forces an architecture or scope decision.
+- **Interiors, SSR on polished floors (High tier): ACCEPTED, look step 5** (windows/SSR/probes, after GI and volumetrics).
+  - SSR runs on High and desktop only and is masked to interior pattern 5 (terrazzo/marble), up-facing, with strength × (1 − wear).
+  - The pattern-29 pendant glint decal stays as the Low and Medium fallback. The engine hides it where SSR is on.
+  - The first test case is the Ashgrove Trust banking hall.
