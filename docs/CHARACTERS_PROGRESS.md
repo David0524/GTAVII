@@ -2124,3 +2124,11 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - Odessa's set (pressed-curl) hair.
   - Mayhew's close-up.
   - Teddy's neck flaps.
+
+### Odessa's hair (2026-12-03) — shot 93
+- **Style:** her sheet says "White hair in a neat bun, nearly always under a hat", so she keeps the updo rather than the pressed-curl set suggested earlier. The fault was the stiff fan of white sticks.
+- **Strands lie flat:** "sleek" combed-back styles (updo, slick, ponytail) now lie against the head. They clump tighter toward the tip, spread less in depth (×0.15), frizz less (×0.2), and the updo has lower lift and volume.
+- **No root shell for white or grey hair on ICT heads:** on light hair the shell read as flat white sheets, with a flap at the nape. The scalp shows between thin white strands, which is right at 67.
+- **Still open:**
+  - The bun is still a smooth shell sphere (it needs strands wound round it).
+  - The ICT neck plate at her collar.

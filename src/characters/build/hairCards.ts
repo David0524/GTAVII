@@ -278,7 +278,7 @@ function styleFor(style: HairStyle, ff: FaceFrame, app: Appearance, neckY: numbe
     }
     case 'updo': {
       const bun = unit([0, 0.55, -0.75]);
-      return { ...base, fringe: 0.05, flow: (p) => geo(unit(p), [[bun, 1]]), len: [0.04, 0.2], cut: () => nape, vol: () => 0.006 * V, lift: () => 0.6, count: 340, width: 0.014 };
+      return { ...base, fringe: 0.05, flow: (p) => geo(unit(p), [[bun, 1]]), len: [0.04, 0.2], cut: () => nape, vol: () => 0.003 * V, lift: () => 0.35, count: 380, width: 0.014, wave: 0.0006 }; // drawn smooth to the bun: lies against the head
     }
     default: return { ...base, flow: combed, len: [0.06, 0.1], cut: () => nape, vol: () => 0.006, lift: () => 0.6 };
   }
@@ -337,11 +337,13 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
     const w0 = path[0].w;
     const K = Math.max(4, Math.round((w0 / 0.0006) * (style === 'slick' ? 0.8 : 1) * SDENS));
     const sw0 = 0.00055 * (1 + 0.6 * light); // white hair: a little wider (alpha carries the softness)
-    const tight = style === 'slick' ? 0.25 : 0.5 + 0.3 * rng.next(); // how much the clump narrows at the tip
+    // combed-back styles (a bun, slicked hair) lie against the head in smooth clumps; others keep some frizz and depth
+    const sleek = style === 'updo' || style === 'slick' || style === 'ponytail';
+    const tight = style === 'slick' ? 0.25 : sleek ? 0.75 : 0.5 + 0.3 * rng.next(); // how much the clump narrows at the tip
     for (let k = 0; k < K; k++) {
-      const ax = rng.range(-0.5, 0.5), dz = rng.range(-0.5, 0.5) * w0 * 0.45;
+      const ax = rng.range(-0.5, 0.5), dz = rng.range(-0.5, 0.5) * w0 * (sleek ? 0.15 : 0.45);
       const lenF = 1 - Math.pow(rng.next(), 2.5) * 0.45, rot = rng.range(0, Math.PI);
-      const fA = rng.range(0, 0.0012) * (1 - 0.7 * (style === 'slick' ? 1 : 0)), fPh = rng.range(0, 6.28), fL = rng.range(0.015, 0.035);
+      const fA = rng.range(0, 0.0012) * (sleek ? 0.2 : 1), fPh = rng.range(0, 6.28), fL = rng.range(0.015, 0.035);
       const cr = Math.cos(rot), sr = Math.sin(rot);
       const last = Math.max(1, Math.round((path.length - 1) * lenF));
       const id = strandId++;
