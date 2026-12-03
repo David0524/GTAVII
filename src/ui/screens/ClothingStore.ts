@@ -44,7 +44,7 @@ export class ClothingStore extends Modal {
       <section class="cs-list">${pieces.map((p) => row(p, this.pick)).join('') || '<p class="cs-empty">Nothing in this line today.</p>'}</section>
       <aside class="cs-mirror">
         <span class="a-label">In the mirror</span>
-        ${cur ? `<h3 class="a-voice">${esc(cur.name)}</h3><p class="cs-col">${esc(this.pick!.colour)}</p>` : '<h3 class="a-voice cs-dim">Pick something to try</h3>'}
+        ${cur ? `<h3 class="a-voice">${esc(cur.name)}</h3><p class="cs-col">${esc(label(cur, this.pick!.colour))}</p>` : '<h3 class="a-voice cs-dim">Pick something to try</h3>'}
         <div class="cs-words">${look.length ? look.map((w) => `<span>${esc(w)}</span>`).join('') : ''}</div>
         <p class="cs-note">${look.length ? 'What people on the street will read off you.' : ''}</p>
         ${cur ? `<div class="cs-price"><span class="a-label">${cur.days ? `Tailored · ready in ${cur.days} day${cur.days > 1 ? 's' : ''}` : 'Off the rail'}</span><b class="a-num">${owned(cur, this.pick!.colour) ? 'Yours' : money(cur.price)}</b></div>` : ''}
@@ -75,6 +75,8 @@ export class ClothingStore extends Modal {
   }
 }
 
+/** The colourway as the player reads it: gameplay's label (US spelling), else the id. */
+const label = (p: ClothingPiece, colour: string) => p.colours.find((c) => c.colour === colour)?.label ?? colour;
 const owned = (p: ClothingPiece, colour: string) => !!p.colours.find((c) => c.colour === colour)?.owned;
 const REASON: Record<string, string> = { no_money: 'Not enough on you.', closed: 'They\'re closing up.', no_fit: 'Nothing in your size.' };
 function row(p: ClothingPiece, pick: { piece: string; colour: string } | null) {
@@ -82,7 +84,7 @@ function row(p: ClothingPiece, pick: { piece: string; colour: string } | null) {
   return `<div class="cs-row${on ? ' on' : ''}" data-id="${esc(p.id)}">
     <div class="cs-name"><b>${esc(p.name)}</b><span>${esc(p.tier)}${p.days ? ` · tailored, ${p.days} day${p.days > 1 ? 's' : ''}` : ''}${p.fits === false ? ' · <em>not your size</em>' : ''}</span></div>
     <b class="cs-p a-num">${p.colours.some((c) => c.owned) ? '<small>own one</small>' : ''}${money(p.price)}</b>
-    ${on ? `<div class="cs-sws">${p.colours.map((c) => `<button class="cs-sw${c.colour === pick!.colour ? ' on' : ''}${c.owned ? ' own' : ''}" data-c="${esc(c.colour)}" title="${esc(c.colour)}"><i style="background:${swatch(c.colour)}"></i><span>${esc(c.colour)}</span></button>`).join('')}</div>` : ''}
+    ${on ? `<div class="cs-sws">${p.colours.map((c) => `<button class="cs-sw${c.colour === pick!.colour ? ' on' : ''}${c.owned ? ' own' : ''}" data-c="${esc(c.colour)}" title="${esc(c.label ?? c.colour)}"><i style="background:${swatch(c.colour)}"></i><span>${esc(c.label ?? c.colour)}</span></button>`).join('')}</div>` : ''}
   </div>`;
 }
 /** Period cloth colours by name; anything unknown reads as a mid grey rather than inventing a colour. */
