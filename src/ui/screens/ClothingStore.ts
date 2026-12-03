@@ -5,6 +5,7 @@
  * the look you're trying (gameplay's witness words, the hero), the price of what's new, and the decision.
  * Tailored pieces are ordered, not handed over: the screen says when they're ready and collects them when they are.
  */
+import { icon } from '../icons';
 import type { Input } from '../../input/Input';
 import type { UiHost, ClothingPiece, ClothingSlot } from '../../shared/uiHost';
 import { Modal } from './Modal';
@@ -34,6 +35,8 @@ export class ClothingStore extends Modal {
     const C = this.host.clothing!, v = C.view(this.shop), cash = this.host.inventory().cash;
     const slots = SLOTS.filter((s) => v.pieces.some((p) => p.slot === s));
     const pieces = v.pieces.filter((p) => p.slot === this.slot);
+    // the mirror is never empty: the line's first piece is up until you pick another (oversight: a void at 1080p)
+    if ((!this.pick || !pieces.some((p) => p.id === this.pick!.piece)) && pieces[0]) this.pick = { piece: pieces[0].id, colour: pieces[0].colours[0]?.colour ?? '' };
     const cur = this.pick ? v.pieces.find((p) => p.id === this.pick!.piece) ?? null : null;
     const look = this.pick ? C.preview([this.pick]) : [];
     const items: NavItem[] = [];
@@ -44,7 +47,7 @@ export class ClothingStore extends Modal {
       <section class="cs-list">${pieces.map((p) => row(p, this.pick)).join('') || '<p class="cs-empty">Nothing in this line today.</p>'}</section>
       <aside class="cs-mirror">
         <span class="a-label">In the mirror</span>
-        ${cur ? `<h3 class="a-voice">${esc(cur.name)}</h3><p class="cs-col">${esc(label(cur, this.pick!.colour))}</p>` : '<h3 class="a-voice cs-dim">Pick something to try</h3>'}
+        ${cur ? `<div class="cs-cloth" style="--cloth:${swatch(this.pick!.colour)}"><i class="weave"></i>${icon('clothes', 140)}</div><h3 class="a-voice">${esc(cur.name)}</h3><p class="cs-col">${esc(label(cur, this.pick!.colour))}</p>` : '<h3 class="a-voice cs-dim">Nothing in this line today</h3>'}
         <div class="cs-words">${look.length ? look.map((w) => `<span>${esc(w)}</span>`).join('') : ''}</div>
         <p class="cs-note">${look.length ? 'What people on the street will read off you.' : ''}</p>
         ${cur ? `<div class="cs-price"><span class="a-label">${cur.days ? `Tailored · ready in ${cur.days} day${cur.days > 1 ? 's' : ''}` : 'Off the rail'}</span><b class="a-num">${owned(cur, this.pick!.colour) ? 'Yours' : money(cur.price)}</b></div>` : ''}
