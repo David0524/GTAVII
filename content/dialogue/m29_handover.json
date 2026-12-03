@@ -72,7 +72,7 @@
       "id": "l1d",
       "speaker": "char.teddy_arce",
       "emotion": "inner",
-      "text": "Forty pages in the Corwin's 1911 boiler. Lisle's voice, going up the chimney.",
+      "text": "Forty pages into the boiler. Lisle's voice, going up the chimney.",
       "requires": {
         "all": [
           "flag.ledger_burned"

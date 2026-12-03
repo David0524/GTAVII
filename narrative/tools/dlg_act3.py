@@ -237,7 +237,7 @@ S("dlg.m28_walk_b", "M28 escort leg 2: Broadway & W 32nd to Herald Square. The c
   (T, "quiet", "Today? You do."))
 S("dlg.m28_operators", "M28 o4. (Delphine.) 34th & Seventh. The garment operators turn the corner with a union banner.",
   (MCH, "flat", "Union lady said wait. Machines don't wait. We came."),
-  (CAR, "warm", "You're Teddy's friend. The one he gave the fifty back to. Ay, he told me nothing."),
+  (CAR, "warm", "You're Teddy's friend. The Fourth of July one. Ay, he told me nothing."),
   (D, "warm", "He tells everyone nothing, Mrs. Arce. It's how I knew he was honest."),
   (CAR, "proud", "Walk with us. Women in front. Men carry the banner. Men are good at carrying."))
 S("dlg.m28_owner", "M28 o7. (Nick.) Herald Square. Nick walks through the crowd to Odessa. People recognise him. The noise drops.",
@@ -286,7 +286,7 @@ S("dlg.m29_handover", "M29 o4. The hand-over, with lines keyed to the Branch B f
   L("l1c", LIS, "soft", "Mr. Arce. I'd heard you were sensible. Sit. What would you like to be called?",
     requires={"all": ["flag.ledger_kept"]}),
   L("l2c", T, "cold", "Arce. And the Corwin stays open. Forever, counsel. Notwithstanding.", requires={"all": ["flag.ledger_kept"]}),
-  L("l1d", T, "inner", "Forty pages in the Corwin's 1911 boiler. Lisle's voice, going up the chimney.",
+  L("l1d", T, "inner", "Forty pages into the boiler. Lisle's voice, going up the chimney.",
     requires={"all": ["flag.ledger_burned"]}),
   L("l2d", GUS, "quiet", "Boiler's from 1911. I'm a priest. I do last rites.", requires={"all": ["flag.ledger_burned"]}))
 # ---------------- M30 Closing

@@ -1298,3 +1298,8 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
 ## Writing-quality pass 9 (3 Dec): M25–M27
 - **Changed voiced line (1):** dlg.m27_wurtz_club l_nothing. Delphine's M27 line called back to her M8 line "I don't even own a radio", which pass 3 replaced with "I can't work a toaster". The callback now matches.
 - **Left alone:** M25's car scene ("I waited in this car once and said nothing. Not twice.") and Prentiss's exit in M26 ("…Can I call you Teddy? No. Okay.") are the payoffs this pass protects.
+
+## Writing-quality pass 10 (3 Dec): M28–M30
+- **Changed voiced lines (2)**, none of them in a cutscene:
+  - dlg.m28_operators l2. A continuity fix: Carmen's line assumed Teddy gave back Delphine's fifty in M9, which is a player choice. It now works in both branches.
+  - dlg.m29_handover l1d. "1911 boiler" doubled Gus's reply in the next line.
