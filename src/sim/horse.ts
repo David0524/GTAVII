@@ -16,7 +16,7 @@
  */
 import type { SimCore, Actor } from './state';
 import type { WildlifeView } from './wildlife';
-import { projectOnPoly } from './geom';
+import { projectOnPoly , hyp } from './geom';
 import { LinkKind, WalkKind } from './laneFormat';
 import { heightAt } from '../shared/terrain';
 
@@ -46,7 +46,7 @@ export class Horses {
   remove(id: number) { this.list = this.list.filter((h) => h.id !== id); }
 
   /** gunfire / threat near: every horse in range takes fright */
-  alarm(x: number, z: number, r: number) { for (const h of this.list) if (Math.hypot(h.x - x, h.z - z) < r) this.spook(h, x, z, 'gunfire', 0.6); }
+  alarm(x: number, z: number, r: number) { for (const h of this.list) if (hyp(h.x - x, h.z - z) < r) this.spook(h, x, z, 'gunfire', 0.6); }
 
   private spook(h: Horse, x: number, z: number, why: string, amount: number) {
     if (h.state === 'led' && amount < 0.5) return;
@@ -77,35 +77,35 @@ export class Horses {
     for (const h of this.list) {
       h.px = h.x; h.pz = h.z; h.timer -= dt;
       // frights
-      for (const x of this.horn) if (Math.hypot(x.x - h.x, x.z - h.z) < 8) this.spook(h, x.x, x.z, 'horn', 0.15); // (Midtown honks all day: only one right beside it)
+      for (const x of this.horn) if (hyp(x.x - h.x, x.z - h.z) < 8) this.spook(h, x.x, x.z, 'horn', 0.15); // (Midtown honks all day: only one right beside it)
       this.horn.length = 0;
       let push: Actor | null = null, pd = Infinity;
       for (const a of S.actors) {
         if (a.id.startsWith('horse')) continue;
-        const d = Math.hypot(a.x - h.x, a.z - h.z), sp = Math.hypot(a.vx, a.vz);
+        const d = hyp(a.x - h.x, a.z - h.z), sp = hyp(a.vx, a.vz);
         if (a.kind === 'vehicle' && d < 3.5 && sp > 8) this.spook(h, a.x, a.z, 'car', 0.15 * dt * 10);
         else if (a.kind === 'player' && d < 6 && sp > 3 && h.state !== 'led' && h.state !== 'eat') this.spook(h, a.x, a.z, 'running', 0.3 * dt * 5);
         if (a.kind === 'player' && d < 8 && d < pd) { pd = d; push = a; }
       }
-      S.vGrid.query(h.x, h.z, 6, (i) => { const v = S.vehicles[i]; if (v && v.v > 8 && Math.hypot(v.x - h.x, v.z - h.z) < 3.5) this.spook(h, v.x, v.z, 'car', 0.15 * dt * 10); }); // (a city horse is used to traffic a lane away)
+      S.vGrid.query(h.x, h.z, 6, (i) => { const v = S.vehicles[i]; if (v && v.v > 8 && hyp(v.x - h.x, v.z - h.z) < 3.5) this.spook(h, v.x, v.z, 'car', 0.15 * dt * 10); }); // (a city horse is used to traffic a lane away)
       // what it does
       let goal: [number, number] | null = null, sp = 0;
       if (h.state === 'bolt') {
         if (h.timer <= 0) { h.state = 'stand'; h.timer = 2; }
-        else { const dx = h.x - h.fleeX, dz = h.z - h.fleeZ, d = Math.hypot(dx, dz) || 1; goal = [h.x + dx / d * 10, h.z + dz / d * 10]; sp = 8; }
+        else { const dx = h.x - h.fleeX, dz = h.z - h.fleeZ, d = hyp(dx, dz) || 1; goal = [h.x + dx / d * 10, h.z + dz / d * 10]; sp = 8; }
       } else if (h.state === 'led' && h.leader) {
         const a = S.actors.find((x) => x.id === h.leader);
-        if (a && Math.hypot(a.x - h.x, a.z - h.z) > 2.2) { goal = [a.x, a.z]; sp = Math.min(3.5, Math.max(1.2, Math.hypot(a.vx, a.vz))); }
+        if (a && hyp(a.x - h.x, a.z - h.z) > 2.2) { goal = [a.x, a.z]; sp = Math.min(3.5, Math.max(1.2, hyp(a.vx, a.vz))); }
         h.calm = Math.min(1, h.calm + dt * 0.02);
-      } else if (h.lure && h.calm > 0.25 && Math.hypot(h.lure.x - h.x, h.lure.z - h.z) < 18) { // sugar beats being herded
-        const d = Math.hypot(h.lure.x - h.x, h.lure.z - h.z);
+      } else if (h.lure && h.calm > 0.25 && hyp(h.lure.x - h.x, h.lure.z - h.z) < 18) { // sugar beats being herded
+        const d = hyp(h.lure.x - h.x, h.lure.z - h.z);
         if (d < (h.bestD ?? Infinity) - 0.2) { h.bestD = d; h.bestT = S.t; }
         const noGain = S.t - (h.bestT ?? S.t) > 2; // as close as the ground lets it get
         if (d > 1.4 && !(d < 3.5 && (h.stuck || noGain))) { goal = [h.lure.x, h.lure.z]; sp = 1.3; if (h.state !== 'walk') S.emit('horseLured', { id: h.id }); h.state = 'walk'; } // (as close as the ground allows)
         else { h.state = 'eat'; h.calm = Math.min(1, h.calm + dt * 0.15); }
       } else if (push && h.state !== 'eat') {
         // herded: moves on, away from whoever walks up
-        const dx = h.x - push.x, dz = h.z - push.z, d = Math.hypot(dx, dz) || 1;
+        const dx = h.x - push.x, dz = h.z - push.z, d = hyp(dx, dz) || 1;
         goal = [h.x + dx / d * 6, h.z + dz / d * 6]; sp = d < 4 ? 3.2 : 1.4; h.state = d < 4 ? 'trot' : 'walk';
       } else {
         h.calm = Math.min(1, h.calm + dt * 0.02);

@@ -5,7 +5,7 @@
  * and the 1974 period behaviours: double-parked trucks, cabs cutting to the curb for fares,
  * buses at stops, horns.
  */
-import { projectOnPoly, sampleAt } from './geom';
+import { projectOnPoly, sampleAt , hyp } from './geom';
 import { LinkFlag, LinkKind, RoadFlag, Turn, type Link } from './laneFormat';
 import { Sig } from './network';
 import type { SimCore, Vehicle, Hail } from './state';
@@ -109,7 +109,7 @@ export function placeVehicle(S: SimCore, v: Vehicle) {
   const ax = v.len * 0.35;
   pathPoint(S, v, ax, tmp); const fx0 = tmp[0], fz0 = tmp[1];
   pathPoint(S, v, -ax, tmp2);
-  let dx = fx0 - tmp2[0], dz = fz0 - tmp2[1]; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+  let dx = fx0 - tmp2[0], dz = fz0 - tmp2[1]; const dl = hyp(dx, dz) || 1; dx /= dl; dz /= dl;
   let x = (fx0 + tmp2[0]) / 2 - dz * v.lat, z = (fz0 + tmp2[1]) / 2 + dx * v.lat;
   if (v.lcT < 1 && v.lcFrom >= 0) {
     sampleAt(net.g.links[v.lcFrom].pts, net.cum[v.lcFrom], mapS(S, v.link, v.s, v.lcFrom), tmp2);
@@ -177,15 +177,15 @@ interface Field { x: number; z: number; R: number; lanes: number[]; laneM: Float
 let field: Field | null = null;
 function vehicleField(S: SimCore): Field {
   const f = S.focus;
-  if (field && field.lanes.length && Math.hypot(field.x - f.x, field.z - f.z) < 12 && (field as any).net === S.net && (field as any).max === S.maxVehicles) return field;
+  if (field && field.lanes.length && hyp(field.x - f.x, field.z - f.z) < 12 && (field as any).net === S.net && (field as any).max === S.maxVehicles) return field;
   const net = S.net, RMAX = 320;
   const lanes = [...net.lanesNear(f.x, f.z, RMAX, new Set())].filter((l) => net.g.links[l].kind === LinkKind.Lane);
   const nb = Math.ceil(RMAX / BAND), laneM = new Float32Array(nb);
   for (const l of lanes) {
     const p = net.g.links[l].pts;
     for (let k = 0; k + 3 < p.length; k += 2) {
-      const mx = (p[k] + p[k + 2]) / 2, mz = (p[k + 1] + p[k + 3]) / 2, b = Math.floor(Math.hypot(mx - f.x, mz - f.z) / BAND);
-      if (b < nb) laneM[b] += Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]);
+      const mx = (p[k] + p[k + 2]) / 2, mz = (p[k + 1] + p[k + 3]) / 2, b = Math.floor(hyp(mx - f.x, mz - f.z) / BAND);
+      if (b < nb) laneM[b] += hyp(p[k + 2] - p[k], p[k + 3] - p[k + 1]);
     }
   }
   let cum = 0, R = RMAX;
@@ -208,7 +208,7 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
   if (n >= target || !F.lanes.length) return;
   // current occupancy per band
   const nb = F.laneM.length, occ = new Float32Array(nb);
-  for (const v of S.vehicles) { const b = Math.floor(Math.hypot(v.x - S.focus.x, v.z - S.focus.z) / BAND); if (b < nb) occ[b]++; }
+  for (const v of S.vehicles) { const b = Math.floor(hyp(v.x - S.focus.x, v.z - S.focus.z) / BAND); if (b < nb) occ[b]++; }
   const rho = FILL * dens;
   for (let tries = 0; n < target && tries < budget * 6 && budget > 0; tries++) {
     const lane = F.lanes[S.rng.int(F.lanes.length)];
@@ -216,7 +216,7 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
     if (len < 16) continue;
     const s = S.rng.range(6, len - 9);
     sampleAt(L.pts, net.cum[lane], s, tmp);
-    const d = Math.hypot(tmp[0] - S.focus.x, tmp[1] - S.focus.z);
+    const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z);
     if (d > R) continue;
     if (!full && d < R * 0.55 && !outOfView(S, tmp[0], tmp[1])) continue;
     if (!full && S.view && !outOfView(S, tmp[0], tmp[1]) && d < S.view.fade) continue; // in view: never inside the fade distance
@@ -243,9 +243,9 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
     // free space on the lane
     let ok = true;
     for (const o of S.occ[lane]) if (Math.abs(o.s - s) < (o.len + vl) / 2 + 6) { ok = false; break; }
-    if (ok) for (const o of S.vehicles) if (Math.hypot(o.x - tmp[0], o.z - tmp[1]) < (o.len + vl) / 2 + 3) { ok = false; break; }
+    if (ok) for (const o of S.vehicles) if (hyp(o.x - tmp[0], o.z - tmp[1]) < (o.len + vl) / 2 + 3) { ok = false; break; }
     // nobody in the roadway there (jaywalkers, people stepping to a cab)
-    if (ok) S.pGrid.query(tmp[0], tmp[1], vl / 2 + 4, (i) => { const p = S.peds[i]; if (p && p.alive && p.onRoad && Math.hypot(p.x - tmp[0], p.z - tmp[1]) < vl / 2 + 4) ok = false; });
+    if (ok) S.pGrid.query(tmp[0], tmp[1], vl / 2 + 4, (i) => { const p = S.peds[i]; if (p && p.alive && p.onRoad && hyp(p.x - tmp[0], p.z - tmp[1]) < vl / 2 + 4) ok = false; });
     if (!ok) continue;
     makeVehicle(S, kind, vclass, arch, lane, s); n++; budget--; occ[b]++;
     S.stats.spawnedV++;
@@ -273,13 +273,13 @@ export function feedEdgeLanes(S: SimCore, dt: number) {
   for (const l of edgeLanes.lanes) {
     const L = net.g.links[l];
     sampleAt(L.pts, net.cum[l], 8, tmp);
-    const d = Math.hypot(tmp[0] - S.focus.x, tmp[1] - S.focus.z);
+    const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z);
     if (d > R + 20 || !S.rng.chance(dt * 0.35)) continue;
     if (S.view && !outOfView(S, tmp[0], tmp[1]) && d < S.view.fade) continue;
     const lanes = net.groups.get(L.group) ?? [l];
     let n = 0, m = 0; for (const q of lanes) { n += S.occ[q].length; m += net.len[q]; }
     if (n >= m * rho * viewWeight(S, tmp[0], tmp[1]) * 1.1) continue;
-    if (S.occ[l].some((o) => o.s < 16) || S.vehicles.some((o) => Math.hypot(o.x - tmp[0], o.z - tmp[1]) < 14)) continue; // clear of anyone (incl. lane-changers)
+    if (S.occ[l].some((o) => o.s < 16) || S.vehicles.some((o) => hyp(o.x - tmp[0], o.z - tmp[1]) < 14)) continue; // clear of anyone (incl. lane-changers)
     const road = net.g.roads[L.owner];
     const arch = S.reg.pick((a) => a.behaviour === 'driver' && (a.vehicle !== 'bus' || (road.flags & RoadFlag.BusRoute) !== 0), tmp[0], tmp[1], S.minute, S.rng.next());
     if (!arch || (arch.vehicle === 'bus' && L.laneIndex !== 0 && L.laneCount > 2)) continue;
@@ -299,7 +299,7 @@ export function cullBehindView(S: SimCore, dt: number) {
   if (S.vehicles.length < target * 0.95 || !S.rng.chance(dt * 2)) return;
   const v = S.vehicles[S.rng.int(S.vehicles.length)];
   if (!v.alive || v.state !== 'drive' || v.cop || v.ride || v.dest || v.kind === 'bus' || v.lcT < 1) return;
-  const dx = v.x - view.x, dz = v.z - view.z, d = Math.hypot(dx, dz);
+  const dx = v.x - view.x, dz = v.z - view.z, d = hyp(dx, dz);
   if (d < 50 || (dx * view.dx + dz * view.dz) / d > -0.3) return;
   despawnVehicle(S, v); S.stats.despawnedV++;
 }
@@ -397,7 +397,7 @@ function sirenBlocked(S: SimCore, v: Vehicle): string {
     const src = S.srcLane[cf.link];
     for (const w of S.occ[src]) if (w.next === cf.link && net.len[src] - w.s < 12 && w.v > 2) return 'yield';
   }
-  for (const cr of C.crossings) { const peds = S.onWalk.get(cr.walkEdge); if (peds?.length) { sampleAt(C.pts, net.cum[c], cr.s, tmp); for (const p of peds) if (Math.hypot(p.x - tmp[0], p.z - tmp[1]) < 4.5) return 'peds'; } }
+  for (const cr of C.crossings) { const peds = S.onWalk.get(cr.walkEdge); if (peds?.length) { sampleAt(C.pts, net.cum[c], cr.s, tmp); for (const p of peds) if (hyp(p.x - tmp[0], p.z - tmp[1]) < 4.5) return 'peds'; } }
   return '';
 }
 
@@ -441,7 +441,7 @@ function pathObstructed(S: SimCore, v: Vehicle, c: number): boolean {
   }
   // the vehicles near the path, once
   obsCand.length = 0;
-  S.vGrid.query((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2 + 9, (i) => {
+  S.vGrid.query((x0 + x1) / 2, (z0 + z1) / 2, hyp(x1 - x0, z1 - z0) / 2 + 9, (i) => {
     const w = S.vehicles[i];
     if (!w || w === v || !w.alive || w.link === c || (w.link === v.link && Math.abs(v.lat) < 1) || w.link === exit) return; // in the gutter, the lane's queue is being passed, not followed
     // two at their lines, each waiting for the other's body to clear its path: the lower id goes first
@@ -455,7 +455,7 @@ function pathObstructed(S: SimCore, v: Vehicle, c: number): boolean {
       const rx = obsPts[k] - w.x, rz = obsPts[k + 1] - w.z;
       if (Math.abs(rx) > h + r || Math.abs(rz) > h + r) continue;
       const along = Math.max(-h, Math.min(h, rx * fx + rz * fz));
-      if (Math.hypot(rx - fx * along, rz - fz * along) < r) return true;
+      if (hyp(rx - fx * along, rz - fz * along) < r) return true;
     }
   }
   return false;
@@ -477,7 +477,7 @@ function wideOf(S: SimCore, c: number): number[] {
     for (const list of byJ.values()) for (const a of list) for (const b of list) {
       if (a >= b || g.links[a].conflicts.some((q) => q.link === b)) continue;
       const pa = g.links[a].pts, pb = g.links[b].pts; let near = false;
-      for (let i = 0; i < pa.length && !near; i += 2) for (let k = 0; k < pb.length; k += 2) if (Math.hypot(pa[i] - pb[k], pa[i + 1] - pb[k + 1]) < 4.8) { near = true; break; }
+      for (let i = 0; i < pa.length && !near; i += 2) for (let k = 0; k < pb.length; k += 2) if (hyp(pa[i] - pb[k], pa[i + 1] - pb[k + 1]) < 4.8) { near = true; break; }
       if (near) { tab[a].push(b); tab[b].push(a); }
     }
     wideCache.set(net, tab);
@@ -531,7 +531,7 @@ function canEnter(S: SimCore, v: Vehicle, t: number): string {
     const peds = S.onWalk.get(cr.walkEdge);
     if (!peds?.length) continue;
     sampleAt(C.pts, net.cum[c], cr.s, tmp);
-    for (const p of peds) if (Math.hypot(p.x - tmp[0], p.z - tmp[1]) < 4.5) return 'peds';
+    for (const p of peds) if (hyp(p.x - tmp[0], p.z - tmp[1]) < 4.5) return 'peds';
   }
   // yield to approaching higher-priority movements (permissive left turns, unsignalized junctions)
   if (!v.force && !v.cop?.siren) for (const cf of C.conflicts) {
@@ -679,7 +679,7 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
       if (cr.s < v.s + v.len / 2 - 0.5) continue;
       const peds = S.onWalk.get(cr.walkEdge); if (!peds?.length) continue;
       sampleAt(L.pts, net.cum[v.link], cr.s, tmp);
-      for (const p of peds) if (Math.hypot(p.x - tmp[0], p.z - tmp[1]) < 3.2) { consider(cr.s - v.s - v.len / 2 - 2.0, 0, 'peds'); break; }
+      for (const p of peds) if (hyp(p.x - tmp[0], p.z - tmp[1]) < 3.2) { consider(cr.s - v.s - v.len / 2 - 2.0, 0, 'peds'); break; }
     }
   }
   // corridor: jaywalkers, pedestrians in the road, external actors
@@ -795,7 +795,7 @@ export function honk(S: SimCore, v: Vehicle, reason: string, intensity: number) 
   // the city's horns are occasional, GTA-style (user: "too loud and constant"): impatience honks only near the
   // player, and from a shared budget (~1 per 10 s, bursts of 2); events (collisions, near misses, gunfire, rage) always
   if (!URGENT_HONK.has(reason)) {
-    if (Math.hypot(v.x - S.focus.x, v.z - S.focus.z) > 120) { v.honkCd = 6; return; }
+    if (hyp(v.x - S.focus.x, v.z - S.focus.z) > 120) { v.honkCd = 6; return; }
     if (reason !== 'chain') { // (a chain was started by a budgeted honk: the drivers behind join it)
       if ((S.honkTokens ?? 2) < 1) { v.honkCd = 3; return; }
       S.honkTokens = (S.honkTokens ?? 2) - 1;
@@ -857,7 +857,7 @@ function periodBehaviour(S: SimCore, v: Vehicle, dt: number) {
         if (via >= 0) { v.want = via; v.hailFrom = L.group; if (S.srcLane[via] === v.link) v.next = via; } else { h.claimedBy = -1; v.hail = null; }
       }
     } else for (const h of S.hails) {
-      if (Math.hypot(h.x - v.x, h.z - v.z) > 170) continue;
+      if (hyp(h.x - v.x, h.z - v.z) > 170) continue;
       if (h.claimedBy >= 0) {
         // a cab right on the hail's block beats one still approaching from the next block
         const other = h.claimedBy === v.id ? null : S.vehicles.find((w) => w.id === h.claimedBy);
@@ -935,7 +935,7 @@ function projectS(S: SimCore, lane: number, x: number, z: number): number {
   for (let k = 2; k < p.length; k += 2) {
     const ax = p[k - 2], az = p[k - 1], dx = p[k] - ax, dz = p[k + 1] - az, l2 = dx * dx + dz * dz || 1;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-    const d = Math.hypot(ax + dx * t - x, az + dz * t - z);
+    const d = hyp(ax + dx * t - x, az + dz * t - z);
     if (d < best) { best = d; bs = cum[(k >> 1) - 1] + t * Math.sqrt(l2); }
   }
   return bs;
@@ -985,7 +985,7 @@ const obs: Obs = { gap: Infinity, vl: 0, why: '', hard: Infinity };
 /** Level of detail (budget): civilian cars well out of sight (off the camera cone, 60 m+ away) step every other frame at twice the step. */
 function lodFarV(S: SimCore, v: Vehicle): boolean {
   const w = S.view; if (!w || v.cop || v.ride || v.lcT < 1) return false;
-  const dx = v.x - w.x, dz = v.z - w.z, d = Math.hypot(dx, dz);
+  const dx = v.x - w.x, dz = v.z - w.z, d = Math.sqrt(dx * dx + dz * dz);
   if (d < 60) return false;
   return (dx * w.dx + dz * w.dz) / d < w.cosHalf - 0.3;
 }
@@ -995,7 +995,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
   const tick = Math.round(t / dt0);
   // movements siren units are about to take (within 40 m of their line): cross traffic yields to them
   S.sirenWant.clear();
-  for (const w of S.vehicles) if (w.alive && w.cop?.siren && w.next >= 0 && S.net.g.links[w.link].kind === LinkKind.Lane && S.net.len[w.link] - w.s < 40) S.sirenWant.add(w.next);
+  for (const w of S.vehicles) if (w.alive && w.cop?.siren && w.state === 'drive' && (w.v > 1.5 || w.stopT < 3) && w.waitT < 20 && w.next >= 0 && S.net.g.links[w.link].kind === LinkKind.Lane && S.net.len[w.link] - w.s < 40) S.sirenWant.add(w.next); // (a siren unit that's stuck itself isn't worth holding the junction for)
   S.sirens = S.vehicles.filter((w) => w.alive && w.cop?.siren).map((w) => ({ id: w.id, x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.v, vz: -Math.cos(w.yaw) * w.v }));
   S.contraActors = S.vehicles.filter((w) => w.alive && (w.state === 'contraflow' || w.state === 'ramming')).map((w) => ({ id: `contra${w.id}`, x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.v, vz: -Math.cos(w.yaw) * w.v, radius: w.len / 2, kind: 'vehicle' as const }));
   S.lcList = S.lcList.filter((w) => w.alive && w.lcT < 1 && w.lcFrom >= 0);
@@ -1054,8 +1054,8 @@ export function stepVehicles(S: SimCore, dt0: number) {
     v.pullT -= dt;
     const dEndP = net.len[v.link] - v.s;
     if (L.kind === LinkKind.Lane && !v.cop && dEndP > 15) for (const ac of [...S.actors, ...S.sirens]) {
-      if (('siren' in ac && !ac.siren) || ac.id === v.id || Math.hypot(ac.vx, ac.vz) < 2) continue;
-      const rx = ac.x - v.x, rz = ac.z - v.z, d = Math.hypot(rx, rz);
+      if (('siren' in ac && !ac.siren) || ac.id === v.id || hyp(ac.vx, ac.vz) < 2) continue;
+      const rx = ac.x - v.x, rz = ac.z - v.z, d = hyp(rx, rz);
       if (d > 80) continue;
       const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), ahead = rx * fx + rz * fz, avf = ac.vx * fx + ac.vz * fz;
       if ((ahead < 8 && avf > 1) || (ahead > 0 && avf < -1 && d < 60)) v.pullT = 2.5;
@@ -1145,7 +1145,7 @@ export function vehicleContacts(S: SimCore, cooldown: Map<string, number>) {
       const ahead = Math.abs(rx * fx + rz * fz), side = Math.abs(rx * fz - rz * fx);
       const key = `${v.id}:${a.id}`;
       if ((cooldown.get(key) ?? -1) > S.t) continue;
-      const rel = Math.hypot(a.vx - fx * v.v, a.vz - fz * v.v);
+      const rel = hyp(a.vx - fx * v.v, a.vz - fz * v.v);
       if (ahead < v.len / 2 + a.radius && side < v.wid / 2 + a.radius) {
         S.emit('collision', { vehicle: v.id, actor: a.id, x: v.x, z: v.z, speed: rel }); cooldown.set(key, S.t + 2);
         honk(S, v, 'collision', 1);

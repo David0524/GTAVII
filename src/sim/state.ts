@@ -1,6 +1,6 @@
 /** Internal agent and world state shared by the traffic and pedestrian modules. */
 import type { ArchetypeRegistry, ArchetypeRt, VehicleKind } from './archetypes';
-import type { Rng } from './geom';
+import { hyp, type Rng } from './geom';
 import type { AgentGrid, Network } from './network';
 import type { BusStop } from './laneFormat';
 import type { VehicleClass } from '../shared/traffic';
@@ -203,7 +203,7 @@ export function pedDensity(minute: number) {
  */
 export function viewWeight(S: { view: SimCore['view'] }, x: number, z: number): number {
   const v = S.view; if (!v) return 1;
-  const dx = x - v.x, dz = z - v.z, d = Math.hypot(dx, dz) || 1, c = (dx * v.dx + dz * v.dz) / d;
+  const dx = x - v.x, dz = z - v.z, d = hyp(dx, dz) || 1, c = (dx * v.dx + dz * v.dz) / d;
   return c >= v.cosHalf ? 1.4 : c >= -0.2 ? 0.95 : 0.45;
 }
 /** May something appear here without being seen popping in? (out of the cone, or in it beyond the fade) */
@@ -216,7 +216,7 @@ export function edgeDistanceCoarse(x: number, z: number, exact: (x: number, z: n
 }
 export function hiddenSpawn(S: { view: SimCore['view'] }, x: number, z: number, minOut: number): boolean {
   const v = S.view; if (!v) return false;
-  const dx = x - v.x, dz = z - v.z, d = Math.hypot(dx, dz);
+  const dx = x - v.x, dz = z - v.z, d = hyp(dx, dz);
   if (d < minOut) return false;
   return (dx * v.dx + dz * v.dz) / d < v.cosHalf - 0.15 || d >= v.fade;
 }

@@ -117,18 +117,30 @@ export function cellsAround(m: Map<number, number[]>, x: number, z: number, r: n
 
 /** Uniform grid of agent indices rebuilt every step. */
 export class AgentGrid {
-  private cells = new Map<number, number[]>();
+  // a flat array of cells over a fixed box around the city (Map lookups were a hot spot); points outside the box
+  // clamp to its border cells, so queries stay correct (callers filter by distance)
+  private static X0 = -2600; private static Z0 = -3200; private static SPAN = 4600;
+  private n: number;
+  private cells: (number[] | undefined)[];
   private used: number[][] = [];
-  constructor(readonly cs: number) {}
+  constructor(readonly cs: number) { this.n = Math.ceil(AgentGrid.SPAN / cs); this.cells = new Array(this.n * this.n); }
+  private ix(v: number, o: number) { const i = Math.floor((v - o) / this.cs); return i < 0 ? 0 : i >= this.n ? this.n - 1 : i; }
   clear() { for (const l of this.used) l.length = 0; this.used.length = 0; }
   add(x: number, z: number, id: number) {
-    const k = cellKey(x, z, this.cs);
-    let l = this.cells.get(k); if (!l) { l = []; this.cells.set(k, l); }
+    const k = this.ix(x, AgentGrid.X0) * this.n + this.ix(z, AgentGrid.Z0);
+    let l = this.cells[k]; if (!l) { l = []; this.cells[k] = l; }
     if (!l.length) this.used.push(l);
     l.push(id);
   }
+  /** The non-empty cells within r of (x, z) into `out` (reused); returns how many. */
+  cellsNear(x: number, z: number, r: number, out: number[][]): number {
+    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n, C = this.cells;
+    let c = 0;
+    for (let i = i0; i <= i1; i++) { const row = i * n; for (let j = j0; j <= j1; j++) { const l = C[row + j]; if (l && l.length) out[c++] = l; } }
+    return c;
+  }
   query(x: number, z: number, r: number, cb: (id: number) => void) {
-    const cs = this.cs, i0 = Math.floor((x - r) / cs), i1 = Math.floor((x + r) / cs), j0 = Math.floor((z - r) / cs), j1 = Math.floor((z + r) / cs);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const l = this.cells.get(((i + 2048) << 12) | (j + 2048)); if (l) for (let k = 0; k < l.length; k++) cb(l[k]); }
+    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n, C = this.cells;
+    for (let i = i0; i <= i1; i++) { const row = i * n; for (let j = j0; j <= j1; j++) { const l = C[row + j]; if (l) for (let k = 0; k < l.length; k++) cb(l[k]); } }
   }
 }

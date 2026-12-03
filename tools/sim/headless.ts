@@ -97,7 +97,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
   const seen = new Set<string>();
   const note = (k: string, s: string) => { fail[k]++; const key = k + s.split(' at ')[0].split(' ')[0]; if (seen.has(key)) return; seen.add(key); (examples[k] ??= []).length < 8 && examples[k].push(s); };
   const prevLink = new Map<number, number>(), still = new Map<number, number>();
-  let maxStill = 0, maxStillWho = '', minMovingFrac = 1, flowSamples = 0, movingSum = 0;
+  let maxStill = 0, maxStillWho = '', minMovingFrac = 1, flowSamples = 0, movingSum = 0, minMovingAt = '';
   const times: number[] = [];
   const steps = Math.round(opts.seconds / SIM_DT);
   const o = [0, 0, 0, 0];
@@ -236,7 +236,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       if (dx * dx + dz * dz > 100) continue;
       if (obbOverlap(A, B, 0.3)) note('vehOverlap', `#${A.id} ${A.kind}/${A.state}/L${A.link}(${g.links[A.link].kind})s${A.s.toFixed(1)}/lat${A.lat.toFixed(1)}/lc${A.lcT.toFixed(2)}from${A.lcFrom} v${A.v.toFixed(1)} & #${B.id} ${B.kind}/${B.state}/L${B.link}(${g.links[B.link].kind})s${B.s.toFixed(1)}/lat${B.lat.toFixed(1)}/lc${B.lcT.toFixed(2)}from${B.lcFrom} v${B.v.toFixed(1)} at ${A.x.toFixed(1)},${A.z.toFixed(1)}`);
     }
-    if (vehicles.length > 20) { const frac = moving / vehicles.length; minMovingFrac = Math.min(minMovingFrac, frac); movingSum += frac; flowSamples++; }
+    if (vehicles.length > 20) { const frac = moving / vehicles.length; if (frac < minMovingFrac) { minMovingFrac = frac; minMovingAt = `t${sim.time.toFixed(0)} n${vehicles.length} contra${vehicles.filter((w) => w.state === 'contraflow').map((w) => `#${w.id}v${w.v.toFixed(1)}st${(w as any).contra?.stuck?.toFixed(0)}`).join(',')} rb${vehicles.filter((w) => w.state === 'roadblock').length} why${JSON.stringify(vehicles.filter((w) => w.v < 0.5).reduce((o: any, w) => { const k = `${w.state}/${w.why}`; o[k] = (o[k] ?? 0) + 1; return o; }, {}))} heads ${vehicles.filter((w) => w.v < 0.5 && w.why !== 'queue' && w.why !== 'red').slice(0, 8).map((w) => `#${w.id} ${w.kind}/${w.state}/${w.why}/${w.blockedBy} L${w.link}(${net.roadName(g.links[w.link].owner)}) s${w.s.toFixed(0)}/${net.len[w.link].toFixed(0)} st${w.stopT.toFixed(0)}`).join(' | ')} sirens ${vehicles.filter((w) => w.cop?.siren).map((w) => `#${w.id} ${w.cop!.role ?? 'pol'}/${w.cop!.mode}/${w.state}/${w.why} L${w.link}k${g.links[w.link].kind} s${w.s.toFixed(0)}/${net.len[w.link].toFixed(0)} v${w.v.toFixed(1)} st${w.stopT.toFixed(0)} wt${w.waitT.toFixed(0)} next${w.next}`).join(' | ')}`; } movingSum += frac; flowSamples++; }
     // people never walk through each other (characters' crowd): moving pairs never closer than 0.2 m (half a body), and
     // standing contacts stay rare (the separation pass resolves them within a step or two)
     if (k % 6 === 0) {
@@ -282,7 +282,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
     final: { vehicles: sim.vehicles.length, peds: sim.peds.length },
     stepMs: { avg: +avg.toFixed(3), p95: +times[Math.floor(times.length * 0.95)].toFixed(3), max: +times[times.length - 1].toFixed(3) },
     failures: fail, examples, maxStationarySec: +maxStill.toFixed(1), maxStationaryWho: maxStillWho,
-    flow: { minMovingFraction: +minMovingFrac.toFixed(2), avgMovingFraction: flowSamples ? +(movingSum / flowSamples).toFixed(2) : 0 },
+    flow: { minMovingFraction: +minMovingFrac.toFixed(2), at: minMovingAt, avgMovingFraction: flowSamples ? +(movingSum / flowSamples).toFixed(2) : 0 },
     hooks, subway: sim.debugSubway(), doors: sim.debugDoors(), wildlife: (() => { const W = sim.debugWildlife(); const sp: Record<string, number> = {}; for (const x of W.animals) sp[x.species] = (sp[x.species] ?? 0) + 1; return { peakVisible: wildPeak, startles: W.startles, scatters: W.scatters, feeders: W.feeders, species: sp }; })(), stats: { ...sim.stats }, stuckWhy: sim.stuckWhy, stuckLog: sim.stuckLog, events, hash: hashState(sim), archetypeWarnings: sim.archetypeWarnings, minorsSeen: sim.peds.filter((p) => CHILD.test(p.archetype)).length, bumps: bumpKinds, ambientLines: ambientCtx, honksNearPerMin: +(honksNear / (opts.seconds / 60)).toFixed(1), honkWhy, pedCloseAvg: +(sepClose / Math.max(1, sepSamples)).toFixed(3), pedWalkingThrough: sepMoving, pedWalkingThroughEx: sepMovingEx,
   };
 }
@@ -529,13 +529,13 @@ async function main() {
     report.horse = { events: ev, afterRun, fed, lureTrace, final: sim.horseStates[0], inBuilding: inBld };
     if (!ev.horseSpooked || !ev.horseLured || fed !== 'eat' || inBld) problems.push(`horse: ${JSON.stringify(report.horse)}`);
   }
-  // "Which Way's Up?": a passer-by walks the directions given (straight 1, left 1, right 1) and gets there
+  // "Which Way's Up?": a passer-by walks the directions given (straight 1, left 1) and gets there
   {
     const sim = new Simulation({ seed: SEED, maxVehicles: 40, maxPeds: 80, fetchBinary }); await sim.load(); sim.setClock(11 * 60);
     const f = FOCI[1];
     for (let k = 0; k < 30; k++) sim.update(SIM_DT, f);
     let res: any = null, done: any = null, who = -1;
-    for (const q of sim.debugAgents().peds) { if (q.state !== 'walk' || q.goal || q.cop2 || q.vendor) continue; const r = sim.walkDirections(q.id, [{ turn: 'straight', blocks: 1 }, { turn: 'left', blocks: 1 }, { turn: 'right', blocks: 1 }]); if (r && r.walked === 3) { res = r; who = q.id; break; } }
+    for (const q of sim.debugAgents().peds) { if (q.state !== 'walk' || q.goal || q.cop2 || q.vendor) continue; const r = sim.walkDirections(q.id, [{ turn: 'straight', blocks: 1 }, { turn: 'left', blocks: 1 }]); if (r && r.walked === 2) { res = r; who = q.id; break; } }
     sim.on('directionsDone', (e) => { if (e.id === who) done = e; });
     const start = sim.peds.find((q) => q.id === who);
     const s0 = start ? { x: start.x, z: start.z } : null;

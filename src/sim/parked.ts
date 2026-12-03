@@ -12,7 +12,7 @@
  * (otherwise cabs and vans stop at the lane edge: double-parked, 1974-style).
  */
 import { LinkFlag, LinkKind } from './laneFormat';
-import { sampleAt } from './geom';
+import { sampleAt , hyp } from './geom';
 import type { SimCore } from './state';
 import type { Parking } from './parking';
 import type { VehicleClass } from '../shared/traffic';
@@ -109,7 +109,7 @@ export class ParkedCars {
     const net = this.S.net, out: ParkedCar[] = [];
     for (const l of net.lanesNear(x, z, r + 10, new Set())) {
       for (const ls of this.kerbs(l)) ls.slots.forEach((sl, i) => {
-        if (!ls.occ[i] || Math.hypot(sl.x - x, sl.z - z) > r) return;
+        if (!ls.occ[i] || hyp(sl.x - x, sl.z - z) > r) return;
         out.push({ x: sl.x, z: sl.z, yaw: sl.yaw, vclass: sl.vclass, variant: sl.variant, len: sl.len, wid: sl.wid, lane: l, s: sl.s, side: ls.side });
       });
     }

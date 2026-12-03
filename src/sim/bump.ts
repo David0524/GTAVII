@@ -13,6 +13,7 @@
  *    `pedGotUp {id}`. PedView.state shows `stumble`, `down`, `getUp`, `angry`.
  *  - Running players make crowds part earlier (peds.ts actor avoidance looks further ahead with speed).
  */
+import { hyp } from './geom';
 import type { SimCore, Ped } from './state';
 
 const PED_R = 0.32;
@@ -21,13 +22,13 @@ const STANDABLE = new Set(['walk', 'pause', 'waitCross', 'loiter', 'hail', 'wait
 export function bumpReactions(S: SimCore, dt: number) {
   for (const a of S.actors) {
     if (a.kind !== 'player') continue;
-    const sp = Math.hypot(a.vx, a.vz);
+    const sp = hyp(a.vx, a.vz);
     if (sp < 0.6) continue; // standing still: people walk around you
     const ux = a.vx / sp, uz = a.vz / sp;
     S.pGrid.query(a.x, a.z, a.radius + PED_R + 0.4, (i) => {
       const p = S.peds[i];
       if (!p || !p.alive || p.cop2 || p.onRoad || !STANDABLE.has(p.state) || (p.bumpCd ?? 0) > S.t) return;
-      const rx = p.x - a.x, rz = p.z - a.z, d = Math.hypot(rx, rz);
+      const rx = p.x - a.x, rz = p.z - a.z, d = hyp(rx, rz);
       if (d > a.radius + PED_R + 0.05 || d < 1e-3) return;
       const head = Math.max(0, (rx * ux + rz * uz) / d); // 1 = straight into them, 0 = glancing
       if (head < 0.15) return; // moving away / alongside
@@ -44,7 +45,7 @@ function react(S: SimCore, p: Ped, kind: 'brush' | 'stumble' | 'knockdown', dirX
   p.bumpCd = S.t + (kind === 'brush' ? 1.5 : 4);
   // push across the walking band (sideways part of the push), never off the sidewalk
   const E = S.net.g.walkEdges[p.edge], n = E.pts.length;
-  const ex = E.pts[n - 2] - E.pts[0], ez = E.pts[n - 1] - E.pts[1], el = Math.hypot(ex, ez) || 1;
+  const ex = E.pts[n - 2] - E.pts[0], ez = E.pts[n - 1] - E.pts[1], el = hyp(ex, ez) || 1;
   const rightX = -ez / el, rightZ = ex / el; // right of the edge direction
   const push = kind === 'brush' ? 0.25 : kind === 'stumble' ? 0.55 : 0.8;
   const side = (dirX * rightX + dirZ * rightZ) * push;

@@ -11,6 +11,7 @@
  *    an ambient rate by time of day) and empty when a train boards them; alighting riders surface from
  *    the station's entrances. Events (only for stations near the focus): trainArriving, trainDeparted.
  */
+import { hyp } from './geom';
 import { SpotKind } from './laneFormat';
 import type { SimCore } from './state';
 import { pedDensity } from './state';
@@ -70,7 +71,7 @@ export class Subway {
         const li = LINES.findIndex((L) => L.avenue.test(name));
         if (li < 0) continue;
         const p = g.links[l].pts; let d = Infinity;
-        for (let k = 0; k < p.length; k += 2) d = Math.min(d, Math.hypot(p[k] - x, p[k + 1] - z));
+        for (let k = 0; k < p.length; k += 2) d = Math.min(d, hyp(p[k] - x, p[k + 1] - z));
         if (d < bd) { bd = d; best = li; }
       }
       return best;
@@ -110,7 +111,7 @@ export class Subway {
       const name = net.roadName(net.g.links[l].owner);
       const m = /^(?:East|West) (\d+)(?:st|nd|rd|th) Street$/.exec(name); if (!m) continue;
       const p = net.g.links[l].pts; let d = Infinity;
-      for (let k = 0; k < p.length; k += 2) d = Math.min(d, Math.hypot(p[k] - x, p[k + 1] - z));
+      for (let k = 0; k < p.length; k += 2) d = Math.min(d, hyp(p[k] - x, p[k + 1] - z));
       if (d < bd) { bd = d; best = +m[1]; }
     }
     return best;
@@ -130,7 +131,7 @@ export class Subway {
     const seq = dir === 0 ? sts : [...sts].reverse();
     for (let i = 0; i < seq.length; i++) {
       if (seq[i] === st) break;
-      t += Math.hypot(seq[i + 1].x - seq[i].x, seq[i + 1].z - seq[i].z) / L.speed + DWELL;
+      t += hyp(seq[i + 1].x - seq[i].x, seq[i + 1].z - seq[i].z) / L.speed + DWELL;
     }
     return t + (dir === 1 ? 97 : 0) + st.line.length * 31; // stagger lines and directions
   }
@@ -209,7 +210,7 @@ export class Subway {
   /** Nearest station to a point, or -1. */
   stationNear(x: number, z: number, r = 150): number {
     let best = -1, bd = r;
-    for (const s of this.stations) for (const e of s.entrances) { const d = Math.hypot(e.x - x, e.z - z); if (d < bd) { bd = d; best = s.id; } }
+    for (const s of this.stations) for (const e of s.entrances) { const d = hyp(e.x - x, e.z - z); if (d < bd) { bd = d; best = s.id; } }
     return best;
   }
 
@@ -224,7 +225,7 @@ export class Subway {
     for (const st of this.stations) {
       // ambient riders arriving on the platform
       for (const d of [0, 1]) this.crowd[st.id][d] = Math.min(400, this.crowd[st.id][d] + dt * 0.25 * dens);
-      const near = Math.hypot(st.x - S.focus.x, st.z - S.focus.z) < 450;
+      const near = hyp(st.x - S.focus.x, st.z - S.focus.z) < 450;
       for (const dir of [0, 1] as const) {
         const off = this.stopOffset(st, dir);
         const ph = Math.floor((S.t - off) / hw), inCycle = (S.t - off) - ph * hw;
@@ -249,6 +250,9 @@ export class Subway {
       if (ex.n <= 0 || S.t - ex.t < 8) continue;
       if (S.rng.chance(dt * 0.6) && S.peds.length < S.maxPeds) {
         const st = this.stations[ex.st], e = st.entrances[S.rng.int(st.entrances.length)];
+        // the top of the stairs is packed: they wait below a moment (no pile-up at the corner)
+        let near = 0; S.pGrid.query(e.x, e.z, 3, (i) => { const q = S.peds[i]; if (q && q.alive && (q.x - e.x) ** 2 + (q.z - e.z) ** 2 < 9) near++; });
+        if (near >= 5) { ex.t = Math.max(ex.t, S.t - 52); continue; } // (keeps the batch alive a few more seconds)
         S.spawnPedAt(e.x, e.z, 'subwayExit'); ex.n--;
       }
     }

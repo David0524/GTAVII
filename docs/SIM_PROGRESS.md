@@ -786,6 +786,21 @@ Nothing in view is thinned.
 - **Tests:** painted train (at all 3 stations on time, art carried), tourist crowd (5–6 people), vendor closed for days, goto block.
 - **vs GTA V / VI / RDR2:** GTA V's subway is a timetable you ride; ours is timetable-true too, with a painted car narrative can cue. RDR2's tourists and onlookers gather at landmarks; so do ours, for the pickpocket event.
 
+## Step budget, round 2 (oversight: comfortably under 1.7 ms, CPU-profiled)
+- **Profile (bundled build, per-line ticks):** the hot spots were the agent-grid `Map` lookups (walkers' neighbour search, lookAhead, separation, queries) and `Math.hypot` in the inner loops.
+- **Changes:**
+  - `AgentGrid` is a flat array of cells over a fixed box around the city (points outside clamp to the border cells; callers already filter by distance).
+  - The walkers' neighbour scan is a plain loop over the cells instead of a callback.
+  - A two-argument `hyp()` (a square root) replaces `Math.hypot` across the sim; it's several times faster in V8.
+  - Squared distances in the per-step despawn checks.
+  - The update LOD now treats someone as crowded only within 1.0 m (was 1.8 m), so more out-of-sight walkers step at half rate.
+- **Result:** test:sim High step avg 1.63–1.67 ms (was 1.9–2.1), p95 about 2.3 ms; profiling bench about 1.55 ms.
+- **Gridlocks found on the way:**
+  - Cross traffic held its line for an ambulance parked on scene (siren on, still within 40 m of its line), freezing 7th Avenue at 42nd. Now only a driving siren unit that's moving, or only just stopped, claims a junction.
+  - Riders surfacing from the subway wait below while 5 or more people are on the top step.
+  - A unit on scene with room to spare pulls toward the kerb so traffic can squeeze by.
+- **Known:** the corner of 34th & 7th by Penn Station mills slowly at the late-morning peak. Walkers get through, but slowly (the directions test's walker takes about 20 min there on seed 7). Next on the crowd list.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

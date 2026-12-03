@@ -12,7 +12,7 @@
  *    (`enterDoor(pedId, doorId)`).
  */
 import { inWindow, parseTime, type ArchetypeRt } from './archetypes';
-import { projectOnPoly, sampleAt } from './geom';
+import { projectOnPoly, sampleAt , hyp } from './geom';
 import { WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
 import { pedDensity } from './state';
@@ -71,7 +71,7 @@ export class Doors {
       sampleAt(E.pts, net.walkCum[edge], bs, tmp);
       const sx = tmp[0], sz = tmp[1];
       // threshold: stop 0.4 m short of the door point, on the sidewalk side
-      const dl = Math.hypot(d.x - sx, d.z - sz) || 1;
+      const dl = hyp(d.x - sx, d.z - sz) || 1;
       const tx = d.x - ((d.x - sx) / dl) * 0.4, tz = d.z - ((d.z - sz) / dl) * 0.4;
       const from = d.hours ? parseTime(d.hours[0]) : 0, to = d.hours ? parseTime(d.hours[1]) : 1440;
       const rate = this.rates[d.kind ?? ''] ?? DEFAULT_RATE;
@@ -126,7 +126,7 @@ export class Doors {
     const S = this.S, dens = pedDensity(S.minute);
     if (!this.doors.size) return;
     for (const d of this.doors.values()) {
-      if (Math.hypot(d.x - S.focus.x, d.z - S.focus.z) > S.ringP[1] || !this.open(d)) continue;
+      if (hyp(d.x - S.focus.x, d.z - S.focus.z) > S.ringP[1] || !this.open(d)) continue;
       const r = d.rate;
       // bursts: a screening lets out, a service or a meeting ends
       if (r.burst && S.minute >= r.burst.from) {

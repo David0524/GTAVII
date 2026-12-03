@@ -16,6 +16,7 @@
  *  - Sources: the sim records player bumps, gunfire, kills and robbed vendors itself; gameplay reports the rest
  *    with `Simulation.remember(kind, x, z, opts)`.
  */
+import { hyp } from './geom';
 import type { SimCore, Ped } from './state';
 import { setPedGoal } from './peds';
 
@@ -47,7 +48,7 @@ export class Memory {
     const r = opts.witnessR ?? WITNESS_R[kind];
     S.pGrid.query(x, z, r, (i) => {
       const p = S.peds[i];
-      if (!p || !p.alive || p.cop2 || Math.hypot(p.x - x, p.z - z) > r) return;
+      if (!p || !p.alive || p.cop2 || hyp(p.x - x, p.z - z) > r) return;
       // the worst thing they saw sticks (a favour doesn't erase a shooting)
       if (!p.memKind || S.t - (p.memT ?? -1e9) > PERSONAL || WEIGHT[kind] < WEIGHT[p.memKind as MemKind]) { p.memKind = kind; p.memT = S.t; }
     });
@@ -111,12 +112,12 @@ export class Memory {
     if (S.t < this.nextAmbient) return;
     this.nextAmbient = S.t + S.rng.range(90, 180);
     const cands: Ped[] = [];
-    S.pGrid.query(pl.x, pl.z, 12, (i) => { const p = S.peds[i]; if (p && p.alive && !p.cop2 && (p.greetCd ?? 0) <= S.t && ['loiter', 'queue', 'waitBus', 'waitCross', 'walk', 'vendor'].includes(p.state) && Math.hypot(p.x - pl.x, p.z - pl.z) < 12) cands.push(p); });
+    S.pGrid.query(pl.x, pl.z, 12, (i) => { const p = S.peds[i]; if (p && p.alive && !p.cop2 && (p.greetCd ?? 0) <= S.t && ['loiter', 'queue', 'waitBus', 'waitCross', 'walk', 'vendor'].includes(p.state) && hyp(p.x - pl.x, p.z - pl.z) < 12) cands.push(p); });
     if (!cands.length) { this.nextAmbient = S.t + 20; return; }
     const p = cands[S.rng.int(cands.length)];
     // what's on people's minds: a dark signal nearby, the rain, the heat, the hour
     let dark = false;
-    for (const j of S.net.dark) { const J = S.net.g.junctions[j]; if (Math.hypot(J.x - p.x, J.z - p.z) < 90) { dark = true; break; } }
+    for (const j of S.net.dark) { const J = S.net.g.junctions[j]; if (hyp(J.x - p.x, J.z - p.z) < 90) { dark = true; break; } }
     const h = S.minute / 60;
     const context = dark ? 'brownout' : S.weather === 'rain' ? 'rain' : this.tempF() >= 90 && h > 10 && h < 20 ? 'heat' : h >= 22 || h < 5 ? 'night' : 'idle';
     p.greetCd = S.t + 45; this.ambient++;
@@ -129,11 +130,11 @@ export class Memory {
     this.nextGreet = S.t + 0.5;
     const pl = S.actors.find((a) => a.kind === 'player'); if (!pl) return;
     this.ambientLine(pl);
-    const sp = Math.hypot(pl.vx, pl.vz);
+    const sp = hyp(pl.vx, pl.vz);
     S.pGrid.query(pl.x, pl.z, 4, (i) => {
       const p = S.peds[i];
       if (!p || !p.alive || p.cop2 || (p.greetCd ?? 0) > S.t || !['walk', 'loiter', 'vendor', 'waitCross', 'hail', 'waitBus', 'queue'].includes(p.state)) return;
-      const dx = pl.x - p.x, dz = pl.z - p.z, d = Math.hypot(dx, dz); if (d > 3.5 || d < 0.3) return;
+      const dx = pl.x - p.x, dz = pl.z - p.z, d = hyp(dx, dz); if (d > 3.5 || d < 0.3) return;
       p.greetCd = S.t + 45;
       const personal = p.memKind && S.t - (p.memT ?? -1e9) < PERSONAL ? (p.memKind as MemKind) : null;
       const rep = this.reputation(p.x, p.z).score;
