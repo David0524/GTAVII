@@ -56,7 +56,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const t0 = Date.now(), el = () => (Date.now() - t0) / 1000, log = (s) => console.log(`[${el().toFixed(0)}s] ${s}`);
   const deadline = t0 + Number(CAP_MIN) * 60000;
   const steps = []; let shotN = 0;
-  const ev = (fn, a) => p.evaluate(fn, a).catch((e) => ({ __err: e.message.slice(0, 160) }));
+  // every page call has a deadline: a tab starved by a software renderer must not hang the bot
+  let starved = 0;
+  const ev = (fn, a) => Promise.race([p.evaluate(fn, a).catch((e) => ({ __err: e.message.slice(0, 160) })), new Promise((r) => setTimeout(() => { starved++; r({ __err: 'page did not answer in 30 s' }); }, 30000))]).then((v) => { if (starved >= 4) throw new Error(`STARVED: the page stopped answering (${starved} calls timed out; ${BACKEND}${QUALITY ? ` ${QUALITY}` : ''})`); return v; });
   const sleep = (ms) => p.waitForTimeout(ms);
 
   // ------------------------------------------------------------------ screenshot + checks
@@ -324,8 +326,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   }
   await step('end', true, `hour capped at ${CAP_MIN} min; ran ${(el() / 60).toFixed(1)} min`);
   } catch (e) {
-    const memStop = /^MEMORY/.test(e.message);
-    steps.push({ step: crashed ? 'PAGE CRASHED' : memStop ? 'MEMORY CAP' : 'bot error', pass: false, t: +el().toFixed(0), shot: null, notes: (crashed ?? e.message).slice(0, 200), issues: [{ owner: crashed || memStop ? 'engine' : 'bot', what: memStop ? e.message : crashed ? `the tab crashed (${BACKEND}${QUALITY ? `, quality ${QUALITY}` : ''}): out of memory under SwiftShader?` : e.message.slice(0, 160) }] });
+    const memStop = /^MEMORY|^STARVED/.test(e.message);
+    steps.push({ step: crashed ? 'PAGE CRASHED' : memStop ? (/^STARVED/.test(e.message) ? 'PAGE STARVED' : 'MEMORY CAP') : 'bot error', pass: false, t: +el().toFixed(0), shot: null, notes: (crashed ?? e.message).slice(0, 200), issues: [{ owner: crashed || memStop ? 'engine' : 'bot', what: memStop ? e.message : crashed ? `the tab crashed (${BACKEND}${QUALITY ? `, quality ${QUALITY}` : ''}): out of memory under SwiftShader?` : e.message.slice(0, 160) }] });
     log(`FAIL ${steps.at(-1).step}: ${steps.at(-1).notes}`);
   }
 
