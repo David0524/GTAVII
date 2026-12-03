@@ -168,23 +168,36 @@ export function coatColours(c: Coat, pos: Float32Array, part: Uint8Array, leg: I
 }
 
 /**
- * Per-vertex coat effects: x = sweat (a damp sheen on the neck, behind the elbows, under the girth and saddle,
- * between the hind legs), y = dust (rougher, matte: the lower legs). `work` 0..1 scales the sweat.
+ * Per-vertex coat effects: x = where sweat shows (a damp sheen on the neck, behind the elbows, under the girth and
+ * saddle, down the flanks, between the hind legs; 0..1, scaled at run time by the horse's `sweat`), y = dust
+ * (rougher, matte: the lower legs), z = where lather whips up once the horse is hot: where the harness and the
+ * legs rub (the neck under the reins and collar, the girth, between the hind legs, under the breeching).
+ * `work` (0..1) is kept for callers that bake a fixed level in.
  */
-export function coatFx(pos: Float32Array, part: Uint8Array, k = 1, work = 0.5): Float32Array {
-  const out = new Float32Array((pos.length / 3) * 2);
+export function coatFx(pos: Float32Array, part: Uint8Array, k = 1, work = 1): Float32Array {
+  const out = new Float32Array((pos.length / 3) * 3);
   for (let v = 0; v < pos.length / 3; v++) {
     const x = pos[v * 3], y = pos[v * 3 + 1] / k, z = pos[v * 3 + 2] / k, p = part[v];
-    let sw = 0;
-    if (p === PART_ID.neck) sw = Math.max(sw, sst(1.2, 1.45, y) * sst(1.75, 1.55, y) * 0.8);
-    if (p === PART_ID.body) {
-      sw = Math.max(sw, Math.exp(-(((z + 0.45) / 0.12) ** 2) - (((y - 0.95) / 0.12) ** 2))); // girth, behind the elbows
-      sw = Math.max(sw, Math.exp(-(((z + 0.1) / 0.3) ** 2) - (((y - 1.5) / 0.08) ** 2)) * 0.7); // under the saddle
-      sw = Math.max(sw, Math.exp(-(((z - 0.55) / 0.12) ** 2) - ((Math.abs(x) - 0.08) / 0.07) ** 2 - (((y - 1.0) / 0.12) ** 2))); // between the hind legs
+    let sw = 0, la = 0;
+    if (p === PART_ID.neck) {
+      sw = Math.max(sw, sst(1.15, 1.4, y) * sst(1.8, 1.55, y) * 0.85);
+      la = Math.max(la, sst(1.2, 1.35, y) * sst(1.6, 1.45, y) * sst(0.12, 0.2, Math.abs(x)) * 0.9); // the sides, under the reins
     }
-    out[v * 2] = Math.min(1, sw * work * (0.7 + 0.6 * noise3(x * 12, y * 12, z * 12, 5)));
+    if (p === PART_ID.body) {
+      const girth = Math.exp(-(((z + 0.45) / 0.12) ** 2) - (((y - 0.95) / 0.12) ** 2));
+      sw = Math.max(sw, girth); // girth, behind the elbows
+      sw = Math.max(sw, Math.exp(-(((z + 0.1) / 0.3) ** 2) - (((y - 1.5) / 0.08) ** 2)) * 0.7); // under the saddle
+      sw = Math.max(sw, sst(0.9, 1.1, y) * sst(1.45, 1.2, y) * sst(-0.7, -0.4, z) * sst(0.55, 0.3, z) * 0.55); // the flanks
+      sw = Math.max(sw, Math.exp(-(((z + 0.55) / 0.2) ** 2) - (((y - 1.15) / 0.25) ** 2)) * 0.6); // the shoulder
+      const between = Math.exp(-(((z - 0.55) / 0.12) ** 2) - ((Math.abs(x) - 0.08) / 0.07) ** 2 - (((y - 1.0) / 0.12) ** 2));
+      sw = Math.max(sw, between); // between the hind legs
+      la = Math.max(la, girth * 0.9, between, Math.exp(-(((z - 0.75) / 0.12) ** 2) - (((y - 1.06) / 0.08) ** 2)) * 0.7); // ... and the breeching
+    }
+    const n = noise3(x * 12, y * 12, z * 12, 5);
+    out[v * 3] = Math.min(1, sw * work * (0.7 + 0.6 * n));
     const leg = p === PART_ID.legF || p === PART_ID.legH || p === PART_ID.hoof;
-    out[v * 2 + 1] = sst(0.42, 0.04, y) * (leg ? 1 : 0.3);
+    out[v * 3 + 1] = sst(0.42, 0.04, y) * (leg ? 1 : 0.3);
+    out[v * 3 + 2] = Math.min(1, la * (0.6 + 0.8 * noise3(x * 25, y * 25, z * 25, 9)));
   }
   return out;
 }

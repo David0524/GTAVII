@@ -132,7 +132,7 @@ Code: `src/vehicles/horse/` (`rig.ts`, `sdf.ts`, `body.ts`, `hair.ts`, `coat.ts`
 
 ### Next for the horse
 - [x] Hansom carriage (vehicle-side) on the tug and trace anchors. Rider seating with characters.
-- [ ] Mane and tail spring dynamics. Sweat and lather after a bolt. Hoof sounds to audio
+- [ ] Mane and tail spring dynamics (parked for polish). [x] Sweat and lather after a bolt. [x] Hoof footfall events for audio
       (footfall events from `gait.ts`).
 - [x] Terrain-following hooves on slopes and kerbs.
 
@@ -1578,3 +1578,29 @@ smoking and then burning.
   - Ours matches the height and the trunk pitch.
   - Not done yet: the hoof doesn't tilt to the surface normal (fine on roads and kerbs, wrong on rough ground); no stride or gait change on steep grades; no stairs.
 - **vs GTA V/VI:** GTA V has no rideable horses (only animals on terrain), so there's nothing to compare.
+
+### Oversight notes on the runaway board: haze, coat, gallop; and hoof footfall events
+- **White haze in the impact cell:** one of the lot's parked cars, seen through its glass right beside the camera.
+  - The board's search loop re-runs the scenario at increasing times. Each earlier run's bolting horse had shoved the parked row from z = 52 to z = 36, and nothing reset it between runs.
+  - `__VEH.resetParked()` now puts them back; the board calls it every run.
+  - It wasn't a particle, but two real faults turned up while looking:
+    - **Crash-damage impulses:** a kinematic horse or cab pushes with unbounded force, so the car's crash model could read a shove as a collision. `markSoftCollider` in `physics.ts` now leaves those contacts out of the car's crash-damage impulses. The horse still pushes the car; it just doesn't damage it.
+    - **Stale parked cars:** parked cars weren't reset between test runs (the `resetParked()` fix above).
+- **Coat up close:**
+  - **Hair grain:** a third, finer layer of hair grain (strokes about 1 cm along the lie, strongest within about 3.5 m), and a stronger fine layer.
+  - **Sweat:** `horse.sweat` (0–1) rises in a bolt or gallop (to 1 in about 25 s) and dries off over minutes. Where sweat shows (neck, shoulder, girth, flanks, under the saddle, between the hind legs), the coat darkens up to 35%, turns glossy (roughness 0.3) and loses grain as the hair lies flat.
+  - **Lather:** above sweat 0.55, off-white foam whips up where the harness and legs rub (the neck under the reins, the girth, between the hind legs, under the breeching).
+  - **Board:** `shots/vehicles/horse_coat_gallop.jpg`.
+  - **vs RDR2:** the hot coat now reads as RDR2's does after a hard ride. The fresh coat is better but still smoother than RDR2's at arm's length; fur shells remain for polish.
+- **Gallop hind legs:** the "tucked and stiff" look came from two things.
+  - The hind femur was set by a heuristic that let the stifle drop to 0.76 m in stance and the hock fold to about 100° under load.
+  - At lift-off it jumped between two solutions, so the hock snapped from 104° to 166°.
+  - **Fix:** the femur is now solved so the hock follows a profile over the stride: about 150° at landing, slightly loaded mid-stance, opening to about 165° at push-off, folding to about 95° in the swing (less at slower gaits). It's a 1-D search kept near the last frame's angle, so it never snaps.
+  - The canter and gallop also set the hind stride 5–8 cm further back for a longer push-off. All gait tests (planted feet, IK reach) still pass.
+- **Hoof footfall events (for audio):** `horse.on('footfall', cb)` gets a `HorseFootfallEvent` for each touchdown:
+  - `leg`, `hind`
+  - `surface`, from `horse.surfaceAt(x, z)`: `'asphalt' | 'concrete' | 'cobbles' | 'dirt' | 'grass' | 'wood' | 'metal'`, default `'asphalt'`. The test lot maps sidewalks to concrete.
+  - `speed` (m/s) and the dominant `gait`
+  - `intensity` (0..1)
+  - `position` (world)
+  - A test checks one touchdown per hoof per stride and the walk's four-beat order. 41 tests pass.

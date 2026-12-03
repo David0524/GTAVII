@@ -118,3 +118,27 @@ test('horse on uneven ground: hooves land on an 8% slope and on a kerb, the trun
     assert.ok(worst > -0.005, `a hoof ${(worst * 100).toFixed(1)} cm into the kerb`);
   }
 });
+
+test('horse footfalls: one touchdown per hoof per stride, in the gait\'s order', () => {
+  const dt = 1 / 60;
+  for (const [state, v, order] of [['walk', 1.4, ['HL', 'FL', 'HR', 'FR']], ['trot', 3.2, null], ['bolt', 9, null]] as const) {
+    const g = new HorseGait('light', 5);
+    for (let i = 0; i < 240; i++) g.update(dt, { speed: v, state });
+    const seq: string[] = [];
+    const t0 = g.t, cycles0 = g.phase;
+    let turns = 0, prevPh = g.phase;
+    for (let i = 0; i < 600; i++) {
+      g.update(dt, { speed: v, state }); seq.push(...g.footfalls);
+      if (g.phase < prevPh) turns++; prevPh = g.phase;
+    }
+    void t0; void cycles0;
+    const count: Record<string, number> = {};
+    for (const l of seq) count[l] = (count[l] ?? 0) + 1;
+    for (const L of LEGS) assert.ok(Math.abs(count[L] - turns) <= 1, `${state}: ${L} landed ${count[L]} times in ${turns} strides`);
+    if (order) {
+      // the walk's four-beat sequence, from wherever it starts
+      const s = seq.join(' '), want = order.join(' ');
+      assert.ok((s + ' ' + s).includes(want), `walk sequence ${s.slice(0, 40)}`);
+    }
+  }
+});
