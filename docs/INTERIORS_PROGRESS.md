@@ -1226,3 +1226,7 @@ Board: `docs/interiors/fifth_ave_v1v2.jpg`.
 **Validator and budget:** 0 issues on Fifth Ave, which is now in the default list. Low is 16k tris.
 
 **Next:** the doorman's desk as a real piece; floor marble exposure.
+
+**Fifth Ave v2.1** (board `docs/interiors/fifth_ave_v21_desk.jpg`):
+- The doorman's desk is now a deco reception desk: black marble plinth, walnut body with bronze fluting and a band, an overhanging marble top, bronze end columns, an open logbook and a desk phone.
+- The lobby's marble floor is a step darker, so its veining reads under the emergency light.

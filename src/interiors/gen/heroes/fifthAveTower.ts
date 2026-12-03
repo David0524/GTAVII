@@ -52,7 +52,8 @@ export function genFifthAveTower(c: GenCtx) {
   // ------------------------------------------------ the lobby at brownout
   const lobby = k.cell('fifth_ave_tower_lobby', [x0, 0, WALL_T, x1, H, zl], 0);
   coreFacade(c, lobby, { ...L, fh: H }, MARBLE, BRONZE, BRONZE, true);
-  k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.marble, '#d4cab4'), wall: MARBLE, ceiling: tint(M.ceilingPlaster, '#d8ccb0') }, {}, { skip: ['z0', 'z1'], dado: MARBLE_DK });
+  k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.marble, '#bdb29c'), wall: MARBLE,   // v2.1: a step darker so the veining reads under the emergency light
+    ceiling: tint(M.ceilingPlaster, '#d8ccb0') }, {}, { skip: ['z0', 'z1'], dado: MARBLE_DK });
   k.wall(L.x0, zl, x0, zl, 0, H, MARBLE, 1);
   // the elevator bank on the back wall: three cars, dials over each, the middle needle stopped between 9 and 10
   const cars = [0, 1, 2].map((q) => Math.max(x0 + 1.2, L.x0 - 1.0 - q * 1.7)).filter((x, q, a) => a.indexOf(x) === q);
@@ -68,7 +69,16 @@ export function genFifthAveTower(c: GenCtx) {
   k.marker('wait', stuck, 0, zl - 0.9, 'car 2 doors (who was inside steps out here, o5)');
   // the doorman's desk with a battery lantern, the building directory, a bench
   const dx = x0 + 1.2, dz = WALL_T + 2.6;
-  k.at(0, () => G.bb(k, { x: dx, z: dz, yaw: Math.PI / 2 }, -0.9, 0, -0.35, 0.9, 1.05, 0.35, tint(M.woodDark, '#3a2414'), 0.02, { collide: 'cover' }));
+  // v2.1: a deco reception desk: black marble plinth, walnut body with bronze fluting and a band, an overhanging marble top,
+  // bronze end columns, the logbook and a phone (front faces +x, into the lobby)
+  k.box(dx - 0.38, 0, dz - 0.95, dx + 0.38, 0.1, dz + 0.95, MARBLE_DK, { occlude: false });
+  k.box(dx - 0.33, 0.1, dz - 0.9, dx + 0.33, 1.0, dz + 0.9, tint(M.woodDark, '#3a2414'), { collide: 'cover' });
+  for (let z = dz - 0.78; z < dz + 0.8; z += 0.12) k.box(dx + 0.33, 0.18, z - 0.015, dx + 0.345, 0.9, z + 0.015, BRONZE, { occlude: false });
+  k.box(dx + 0.33, 0.9, dz - 0.9, dx + 0.35, 0.95, dz + 0.9, BRONZE, { occlude: false });
+  for (const ez of [dz - 0.9, dz + 0.9]) k.cyl(dx + 0.3, 0.1, ez, 0.07, 0.9, BRONZE, 10);
+  k.box(dx - 0.4, 1.0, dz - 0.97, dx + 0.45, 1.05, dz + 0.97, MARBLE_DK, { occlude: false });
+  k.box(dx - 0.2, 1.05, dz + 0.25, dx + 0.12, 1.08, dz + 0.65, tint(M.paper, '#3a2a20'), { occlude: false }); k.box(dx - 0.18, 1.08, dz + 0.27, dx + 0.1, 1.085, dz + 0.63, tint(M.paper, '#efe6c8'), { occlude: false });   // the logbook, open
+  k.box(dx - 0.2, 1.05, dz - 0.6, dx + 0.02, 1.13, dz - 0.4, M.black, { occlude: false });   // the desk phone
   k.box(dx - 0.12, 1.05, dz - 0.1, dx + 0.12, 1.3, dz + 0.1, tint(M.steel, '#4a5a4a'), { occlude: false });
   k.light(dx, 1.35, dz, [1.0, 0.85, 0.6], 0.9, 'bulb', 0.3);
   k.slot('doorman', dx - 0.6, 0, dz, Math.PI / 2); k.marker('service', dx + 0.9, 0, dz, "the doorman's plea (o2)");
