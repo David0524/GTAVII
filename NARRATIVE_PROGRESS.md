@@ -1264,3 +1264,13 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
   - apologise → apologize
 - 15 lines changed spelling only. They're pronounced the same, so no re-render is needed.
 - The m10_moretti cutscene subtitles changed: l4, l_slide and l_end now say "tires".
+
+## Writing-quality pass 5 (3 Dec): M13–M15
+- **Changed voiced lines (3)**, none of them in a cutscene:
+  - dlg.m13_earl: l1. It repeated m09_earl l4 word for word.
+  - dlg.m14_yiannis: l2. "Persian lamb".
+  - dlg.m14_mayhew: l4. Teddy now speaks to Carl, not about him, while Carl is sitting there.
+- **Exact-duplicate sweep:** the remaining duplicates are intentional:
+  - shared activity templates (one recording reused)
+  - branch variants (m21_copy and m21_steal)
+  - Nick's signature line returning as a callback in m28

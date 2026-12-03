@@ -127,7 +127,7 @@ S("dlg.m12_delphine_calloway", "M12 o6. Fifth Ave & W 36th. Delphine knocks on t
   (CAL, "crisp", "Everybody in that district is a witness. Most just don't know it yet."))
 # ---------------- M13 Contact Prints
 S("dlg.m13_earl", "M13 o2. Earl's stand in the rain under an awning. He opens a small cloth-bound book.",
-  (EAR, "slow", "Every man on this street plays a number. Cops play the biggest."),
+  (EAR, "slow", "Rain's good for business. Nobody looks up from under an umbrella."),
   (EAR, "slow", "Thirty years I've written down who I pay. Dates. Amounts. Badge numbers."),
   (D, "careful", "Why show me, Earl? Nobody gives a woman anything free on this corner."),
   (EAR, "slow", "State's got a lottery and I'm still here. I want to be here when they're not."),
@@ -151,7 +151,7 @@ S("dlg.m14_kallis", "M14 o2. Kallis Fur Salon. White suit, panama hat on the des
   (KAL, "cutting", "Varelas. A great man. Ask his bank how great. Good afternoon."))
 S("dlg.m14_yiannis", "M14 o4. Varelas & Co. vaults, the cold room. Breath shows. Racks of stored coats in garment bags.",
   (YIA, "blunt", "Mr. Varelas is at the bank. Again. I pay you. Like every month."),
-  (YIA, "blunt", "Four hundred coats from uptown sleep here till October. Mink, fox, persian."),
+  (YIA, "blunt", "Four hundred coats from uptown sleep here till October. Mink, fox, Persian lamb."),
   (T, "curious", "Lot of money behind one door."),
   (YIA, "blunt", "And one compressor. When the power goes, the coats go. Nobody thinks of that."),
   (YIA, "low", "A skin tells you where it was cut. So does a man. You were police, yes?"))
@@ -160,7 +160,7 @@ S("dlg.m14_mayhew", "M14 o6. Kafeneio Kastoria, W 29th & 8th. Backgammon clacks.
   (T, "flat", "Carl. Who's H. Lisle?"),
   (MAY, "shaken", "Where'd you— He's a lawyer. Everybody's got a lawyer.", {"setRelationships": r((T, MAY, -1))}),
   L("l3b", MAY, "cold", "You showed me his picture once already, kid. Don't make it a habit.", **{"if": "flag.mayhew_saw_photo"}),
-  (T, "inner", "He dropped his toothpick. Carl hasn't dropped a toothpick since nineteen sixty-four."),
+  (T, "inner", "You dropped your toothpick, Carl. You haven't dropped a toothpick since sixty-four."),
   (MAY, "forced", "Drink your coffee. Greeks make it like mud. Good mud."))
 # ---------------- M15 Brownout (Nick's introduction)
 S("dlg.m15_ballroom", "M15 o1. Hotel Pennsylvania ballroom, a furriers' trade dinner. Chandeliers flicker. Nick at the head table.",
