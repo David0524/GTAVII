@@ -1008,3 +1008,39 @@ Validator (High, all art-pass heroes): camera 0, scale 0, door 0. Floating resid
 | Precinct | 5 |
 | Corwin | 8 |
 | Varelas | 19 |
+
+## Penn Station art pass v2 (3 Dec)
+
+Board: `docs/interiors/penn_station_v1v2.jpg`. Dressing lives in `gen/heroes/pennDress.ts`, called at the end of
+`genPennStation`.
+
+**Concourse**
+- Every clad column carries one of three things:
+  - a backlit ad box with a glowing edge and an AMBIENT brand poster;
+  - a fire extinguisher on its bracket under a red FIRE plate;
+  - a blade direction sign hung from the ceiling, lettered both faces (wayfinding and 7th Ave exit art).
+- Gum and butts gather at the column bases.
+- Litter drifts to the ticket windows, lockers, payphones and gates; the walked middle stays sparse.
+- The waiting rows get luggage, newspapers, the sleepers' cardboard, bags and bottles, and concrete planters at the row ends with fern crowns (CC0 scans on Medium+).
+- Benches face the track gates.
+- A newsstand kiosk stands on the floor: papers, magazine racks, canopy, sign, tube light.
+- About a quarter of the troffers are dead (grey tubes, no light), so the light pools instead of washing evenly.
+
+**Elsewhere**
+- 7th Ave passage: lit poster frames between the shopfronts, trash cans, a grime band at the wall foot, wall-side litter, two sleepers' alcoves.
+- IND platform and mezzanine: trash cans, newspapers, litter, a sleeper.
+- 8th Ave vestibule: a door-width rubber mat.
+
+**Fixes**
+- The 8th Ave stair's lower fluorescent hung a metre below the stair ceiling.
+
+**Validator**
+- `k.floor`, `k.ceiling` and every stair flight now register as validator-only supports, so fixtures under dropped ceilings and rail posts on stairs no longer read as floating. The camera check uses props only.
+- Penn floating went from 76 to 0.
+- Penn is now in the validator CLI's default list.
+
+**Budget:** High 337k tris (v1 317k); Low 105k (v1 92k). That is under the 150k phone cap, but over the interiors' own 60k target. Penn is about 5,200 m² across seven streamed cells, and the largest (the concourse) is 43k on Low.
+
+**Gallery:** the free-fly camera clamps to the terrain, so below-grade heroes need `&lift=14` with an explicit `cam=` (cells taller than 5.5 m skip the corner views).
+
+**Next pass:** ceiling eggcrate depth and stains, crowd slots, a second shop wall on the passage.

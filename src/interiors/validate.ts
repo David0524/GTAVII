@@ -89,7 +89,7 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
   for (const m of b.markers) if (m.type === 'camera') cams.push({ name: `camera mark ${m.name}`, p: [m.x, m.y, m.z] });
   for (const cam of cams) {
     // plant records (civic.pottedPalm, homes plantAt) count whole: their leaves are thin tubes or model cards the contact list misses
-    const [x, y, z] = cam.p, hit = C.find((c) => x > c[0] - 0.1 && x < c[3] + 0.1 && y > c[1] - 0.1 && y < c[4] + 0.1 && z > c[2] - 0.1 && z < c[5] + 0.1 && Math.min(c[3] - c[0], c[5] - c[2]) > 0.03)
+    const [x, y, z] = cam.p, hit = C.slice(0, nP).find((c) => x > c[0] - 0.1 && x < c[3] + 0.1 && y > c[1] - 0.1 && y < c[4] + 0.1 && z > c[2] - 0.1 && z < c[5] + 0.1 && Math.min(c[3] - c[0], c[5] - c[2]) > 0.03)
       ?? dbg.records.filter((r) => r.type === 'plant').map((r) => r.box).find((c) => x > c[0] && x < c[3] && y > c[1] && y < c[4] && z > c[2] && z < c[5]);
     if (hit) out.push({ kind: 'camera', cell: cam.name, at: cam.p.map((v) => +v.toFixed(2)) as [number, number, number], detail: `inside or within 10 cm of a prop box ${(hit[3] - hit[0]).toFixed(2)} x ${(hit[4] - hit[1]).toFixed(2)} x ${(hit[5] - hit[2]).toFixed(2)} m at y ${hit[1].toFixed(2)}` });
   }

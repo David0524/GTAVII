@@ -21,6 +21,7 @@ import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T } from '../common';
+import { dressPenn } from './pennDress';
 
 const TERRAZZO = tint(M.terrazzo, '#a8a294');
 const WALLTILE = tint(M.subway, '#cfc6ae');          // 1968 buff glazed tile
@@ -45,7 +46,12 @@ function ibeam(k: Kit, x: number, z: number, y0: number, y1: number) {
 }
 /** Recessed fluorescent troffers on a grid (the 1968 eggcrate ceiling), some dead. */
 function troffers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, step: number, dead: number) {
-  for (let x = x0 + step / 2; x < x1; x += step) for (let z = z0 + step / 2; z < z1; z += step) P.fluorescent(k, x, z, y, 1.22, 1.5, 0, k.rng.chance(dead) ? 1 : 0);
+  // v2: dead fixtures (grey tubes, no light) break the even wash into pools; a few more flicker
+  for (let x = x0 + step / 2; x < x1; x += step) for (let z = z0 + step / 2; z < z1; z += step) {
+    const q = k.rng.next();
+    if (q < dead * 1.4) { k.box(x - 0.61, y - 0.08, z - 0.15, x + 0.61, y, z + 0.15, M.enamelWhite, { occlude: false }); k.box(x - 0.57, y - 0.1, z - 0.1, x + 0.57, y - 0.08, z + 0.1, tint(M.enamelWhite, '#8a8a84'), { occlude: false }); }
+    else P.fluorescent(k, x, z, y, 1.22, 1.35, 0, q < dead * 2 ? 1 : 0);
+  }
 }
 
 export function genPennStation(c: GenCtx) {
@@ -75,7 +81,7 @@ export function genPennStation(c: GenCtx) {
   void f1;
   for (const wz of [vz0, vz1]) k.wall(sBot - 0.2, wz, -0.2, wz, yC, 3.2, WALLTILE, wz === vz0 ? 1 : -1, [], { collide: true });
   k.ceiling(sBot, vz0, -0.2, vz1, 0.0, EGGCRATE);
-  P.fluorescent(k, -2.5, sz, 0.0, 1.22, 1.4, 0); P.fluorescent(k, land1 - 0.6, sz, -1.0, 1.22, 1.3, 0);
+  P.fluorescent(k, -2.5, sz, 0.0, 1.22, 1.4, 0); P.fluorescent(k, land1 - 0.6, sz, 0.0, 1.22, 1.3, 0);   // from the stair ceiling (it hung a metre below it)
   // junction landing at the stair foot: IND west (through the z0 side, under the sidewalk), concourse east (z1 side)
   const jx0 = vx0, jx1 = sBot;
   k.room(jx0, vz0, jx1, vz1, yC, yC + 2.8, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE },
@@ -236,6 +242,10 @@ export function genPennStation(c: GenCtx) {
   // ground cut-out over the stairwell for the engine (ENGINE_REQUESTS 12): kiosk railings around it, globe lamps
   k.below.push({ kind: 'subway_stair', poly: [[E.s0 - 1.2, E.d0], [E.s1 + 1.0, E.d0], [E.s1 + 1.0, E.d1], [E.s0 - 1.2, E.d1]], open: [E.s0 - 1.2, E.d0, E.s0 - 0.2, E.d1], y: E.y });
   void ind;
+  // v2 art pass (pennDress.ts): column ads, blade signs, litter at the walls, luggage and sleepers, a newsstand, gate benches
+  dressPenn(k, { yC, HC, mx0, mx1, mz0, mz1, bx, bz, main, p1, plat: ind, mez: k.cells.findIndex((cc) => cc.name === 'penn_ind_mezzanine'), ent,
+    pass, pz0, pzS, pzS1, pz1, yU, yp: yC - 4.6, px0: -45, px1: 30, isl0: -17.5, isl1: -12.5,
+    mezBox: [jx0 - 3.6, -22, jx1 + 3.6, WALL_T], vest: [door.s0 - 0.3, vz0, door.s1 + 0.3, vz1], island: [ix0, iz0, ix1, iz1] });
   k.use(ent);
 }
 

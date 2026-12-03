@@ -1,0 +1,176 @@
+/**
+ * Penn Station art pass (v2, 3 Dec; GTA VI density bar): the v1 shell read as an empty terrazzo plain. This pass dresses
+ * what a player sees walking the station: the clad columns carry backlit ad boxes, fire extinguishers and hung blade signs;
+ * litter drifts to the walls and gathers under the benches; the waiting rows get luggage and the sleepers their cardboard and
+ * bags; a newsstand kiosk stands on the concourse; benches face the track gates; the 7th Ave passage gets poster frames,
+ * trash cans, a grime band at the wall foot and two sleepers' alcoves; the IND platform and mezzanine get trash cans,
+ * newspapers and litter. Counts halve on Low (phone budget).
+ */
+import { M, tint, type Mat } from '../../kit/materials';
+import type { Kit } from '../../kit/Kit';
+import * as P from '../../kit/props';
+import * as G from '../../kit/propsGap';
+import * as D from '../../kit/dress';
+import * as S from '../../kit/sets';
+import { W } from '../../kit/wear';
+import * as CV from '../../kit/civic';
+
+const lowN = (k: Kit, n: number) => (k.low ? Math.max(1, Math.round(n * 0.5)) : n);
+const GUM = tint(M.black, '#3a3630');
+const COVERS = ['#c83a2a', '#e8c040', '#2a5a9a', '#e8e0d0', '#3a8a5a', '#d86a2a', '#8a3a8a', '#1a1a1a'];
+const BAGS = ['#8a5a3a', '#3a3a3a', '#6a2a2a', '#2a3a5a', '#7a6a4a'];
+
+export interface PennGeom {
+  yC: number; HC: number; mx0: number; mx1: number; mz0: number; mz1: number; bx: number; bz: number;
+  main: number; p1: number; plat: number; mez: number; ent: number;
+  pass: { x0: number; x1: number }; pz0: number; pzS: number; pzS1: number; pz1: number; yU: number;
+  yp: number; px0: number; px1: number; isl0: number; isl1: number;
+  mezBox: [number, number, number, number];   // x0, z0, x1, z1 of the IND mezzanine
+  vest: [number, number, number, number];     // the 8th Ave vestibule floor at y 0
+  island: [number, number, number, number];   // the concourse retail island (x0, z0, x1, z1)
+}
+
+/** Litter at a density per square metre (drifts at the walls, sparse in the walked middle). */
+function litterAt(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, dens: number) {
+  D.litter(k, x0, z0, x1, z1, y, Math.max(1, Math.round((x1 - x0) * (z1 - z0) * dens)));
+}
+function newspapers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, n: number) {
+  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1); G.bb(k, { x, z, yaw: k.wr.range(0, 3.1) }, -0.2, y + 0.001, -0.14, 0.2, y + 0.005, 0.14, M.newsprint, 0.001); }
+}
+/** A standing suitcase or a duffel beside a bench (floor y 0 inside k.at). */
+function luggage(k: Kit, x: number, z: number) {
+  const m = tint(M.fabricBrown, k.wr.pick(BAGS));
+  if (k.wr.chance(0.6)) { G.bb(k, { x, z, yaw: k.wr.range(-0.3, 0.3) }, -0.23, 0, -0.1, 0.23, 0.62, 0.1, m, 0.02); k.box(x - 0.06, 0.62, z - 0.015, x + 0.06, 0.66, z + 0.015, M.black, { occlude: false }); }
+  else { k.tube([x - 0.28, 0.14, z], [x + 0.28, 0.14, z], 0.14, m, 8); k.box(x - 0.12, 0.27, z - 0.01, x + 0.12, 0.29, z + 0.01, M.black, { occlude: false }); }
+}
+/** A sleeper's things on the floor in front of a bench or against a wall: flattened cardboard, two shopping bags, a bottle. */
+function sleeperKit(k: Kit, x: number, z: number, along: 'x' | 'z') {
+  const [hx, hz] = along === 'x' ? [0.55, 0.35] : [0.35, 0.55];
+  k.box(x - hx, 0.001, z - hz, x + hx, 0.011, z + hz, W.cardboard, { occlude: false });
+  for (let q = 0; q < 2; q++) { const ox = along === 'x' ? -0.4 + q * 0.3 : 0, oz = along === 'x' ? 0 : -0.4 + q * 0.3; G.bb(k, { x: x + ox, z: z + oz, yaw: k.wr.range(0, 1) }, -0.14, 0.011, -0.08, 0.14, 0.36, 0.08, tint(M.paper, q ? '#b89a6a' : '#e8e0d0'), 0.01); }
+  k.cyl(x + (along === 'x' ? 0.42 : 0.12), 0.011, z + (along === 'x' ? 0.12 : 0.42), 0.04, 0.24, tint(M.paper, '#8a6a46'), 8);   // a bottle in a paper bag
+  G.bb(k, { x: x - (along === 'x' ? 0.3 : 0.05), z: z + (along === 'x' ? 0.05 : -0.3), yaw: 0.3 }, -0.3, 0.011, -0.22, 0.3, 0.2, 0.22, tint(M.fabricRust, '#4a4a3a'), 0.06);   // the blanket bundle
+}
+
+export function dressPenn(k: Kit, g: PennGeom) {
+  const { yC, HC, mx0, mx1, mz0, mz1, bx, bz } = g, r = k.wr;
+  // ------------------------------------------------ concourse
+  k.use(g.main);
+  const [ix0, iz0, ix1, iz1] = g.island;
+  let ci = 0;
+  for (let x = mx0 + 7, i = 0; x < mx1 - 3; x += 8, i++) for (let z = mz0 + 9, j = 0; z < mz1 - 4; z += 9, j++) {
+    if (x > ix0 - 0.5 && x < ix1 + 0.5 && z > iz0 - 0.5 && z < iz1 + 0.5) continue;   // inside the retail island
+    const t = (i + j) % 3, h = 0.32; ci++;
+    if (t === 0) {
+      // a backlit ad box on the face toward the ticket windows: steel frame, a glowing panel edge, the poster
+      const fz = z - h;
+      k.box(x - 0.44, yC + 0.95, fz - 0.06, x + 0.44, yC + 2.35, fz, tint(M.steel, '#2a2a28'), { occlude: false });
+      k.box(x - 0.41, yC + 0.98, fz - 0.064, x + 0.41, yC + 2.32, fz - 0.06, tint(M.bulb, '#f4eedc', { e: 0.55 }), { occlude: false });
+      k.artSlot('poster', x, yC + 1.65, fz - 0.066, 0.72, 1.22, 0, -1, undefined, r.pick(S.AMBIENT));
+    } else if (t === 1) {
+      // a fire extinguisher on its bracket and the red FIRE plate above it
+      const fx = x + h;
+      k.box(fx, yC + 1.33, z - 0.05, fx + 0.04, yC + 1.4, z + 0.05, M.steel, { occlude: false });
+      k.cyl(fx + 0.11, yC + 0.85, z, 0.075, 0.52, tint(M.paintRed, '#b01a12'), 10);
+      k.cyl(fx + 0.11, yC + 1.37, z, 0.028, 0.07, M.black, 6);
+      k.box(fx, yC + 1.6, z - 0.12, fx + 0.012, yC + 1.84, z + 0.12, tint(M.paintRed, '#c82a1a'), { occlude: false });
+    } else {
+      // a blade direction sign hung from the ceiling beside the column, lettered both faces
+      const sx = x + 1.7;
+      k.box(sx - 0.9, yC + 2.5, z - 0.03, sx + 0.9, yC + 2.9, z + 0.03, tint(M.black, '#121212'), { occlude: false });
+      for (const dx of [-0.7, 0.7]) k.tube([sx + dx, yC + 2.9, z], [sx + dx, yC + HC, z], 0.008, M.steel, 4);
+      for (const nz of [-1, 1]) k.artSlot('sign', sx, yC + 2.7, z + nz * 0.034, 1.7, 0.34, 0, nz, undefined, undefined, nz < 0 ? 'int.penn_wayfinding' : 'int.penn_7th_ave_exit');
+    }
+    // gum and butts around the base, where people wait
+    for (let q = 0; q < lowN(k, 5); q++) { const a = r.range(0, 6.28), d = r.range(0.45, 1.0); k.cyl(x + Math.cos(a) * d, yC + 0.001, z + Math.sin(a) * d, 0.012, 0.002, GUM, 5); }
+    if (ci % 2 === 0) litterAt(k, x - 0.9, z - 0.9, x + 0.9, z + 0.9, yC, 1.2);
+  }
+  // litter drifts to the walls and the gates; the walked middle stays sparse
+  litterAt(k, mx0 + 0.6, mz0 + 1.3, mx1 - 0.6, mz0 + 3.2, yC, 0.14);        // in front of the ticket windows
+  litterAt(k, mx0 + 0.6, mz0 + 3.2, mx0 + 1.9, mz1 - 1.4, yC, 0.12);       // along the lockers
+  litterAt(k, mx1 - 1.9, mz0 + 3.2, mx1 - 0.6, mz1 - 1.4, yC, 0.12);       // along the payphones and the hot-dog counter
+  litterAt(k, mx0 + 1.5, mz1 - 6.5, mx1 - 1.5, mz1 - 5.2, yC, 0.12);       // in front of the track gates
+  litterAt(k, mx0 + 2.5, mz0 + 4, mx1 - 2.5, mz1 - 7, yC, 0.02);
+  newspapers(k, mx0 + 2, mz0 + 3, mx1 - 2, mz1 - 6, yC, 14);
+  // the waiting rows: luggage beside some benches, papers and litter under them, the sleepers' things
+  k.at(yC, () => {
+    for (let row = 0; row < 3; row++) for (const sx of [-1, 1]) if (r.chance(0.55)) luggage(k, bx + sx * 3.0 + sx * 1.85, bz + 3.0 + row * 2.2 + r.range(-0.2, 0.2));
+    sleeperKit(k, bx + 3.0, bz + 5.2 - 0.75, 'x');
+    sleeperKit(k, bx - 3.0, bz + 7.4 - 0.75, 'x');
+  });
+  litterAt(k, bx - 5, bz + 2.2, bx + 5, bz + 8.6, yC, 0.16);
+  // concrete planters at the ends of the waiting rows, a fern in each (CC0 scanned crown on Medium+, procedural on Low)
+  k.at(yC, () => { for (const sx of [-6, 6]) for (const dz of [3.0, 7.4]) { const px = bx + sx, pz = bz + dz; k.box(px - 0.6, 0, pz - 0.6, px + 0.6, 0.5, pz + 0.6, tint(M.concrete, '#8a847a'), { collide: 'cover' }); k.box(px - 0.66, 0.5, pz - 0.66, px + 0.66, 0.56, pz + 0.66, tint(M.concrete, '#9a948a'), { occlude: false }); CV.pottedPalm(k, px, pz, tint(M.concrete, '#6a645a'), 1.7); } });
+  newspapers(k, bx - 4.6, bz + 2.8, bx + 4.6, bz + 7.8, yC + 0.45, 3);
+  // benches facing the track gates, between the stair heads (people wait for the track call here)
+  k.at(yC, () => {
+    for (const cx of [mx0 + 11, mx0 + 19]) for (let row = 0; row < 2; row++) {   // clear of the column row at mz1 - 9
+      const z = mz1 - 9.2 - row * 2.2; P.bench(k, { x: cx, z, yaw: Math.PI }, 3.0, tint(M.wood, '#6a5038'));
+      if (r.chance(0.6)) luggage(k, cx + r.pick([-1.75, 1.75]), z);
+    }
+  });
+  litterAt(k, mx0 + 9, mz1 - 12.5, mx0 + 21, mz1 - 8.6, yC, 0.12);
+  // a newsstand kiosk on the concourse floor: green stall, papers stacked on the counter, magazine racks on both ends,
+  // a canopy with its sign, a tube light under it
+  const nx = mx0 + 11, nz = mz0 + 13.5;
+  k.at(yC, () => {
+    G.bb(k, { x: nx, z: nz, yaw: 0 }, -1.2, 0, -0.8, 1.2, 1.0, 0.8, tint(M.paintDarkGreen, '#2e4a36'), 0.02, { collide: 'cover' });
+    for (let q = 0; q < 6; q++) G.bb(k, { x: nx - 1.0 + q * 0.4, z: nz - 0.55, yaw: r.range(-0.1, 0.1) }, -0.17, 1.0, -0.12, 0.17, 1.0 + r.range(0.04, 0.14), 0.12, M.newsprint, 0.003);
+    for (const sx of [-1, 1]) {
+      const fx = nx + sx * 1.2;
+      k.box(Math.min(fx, fx + sx * 0.3), 0, nz - 0.75, Math.max(fx, fx + sx * 0.3), 1.6, nz + 0.75, tint(M.paintDarkGreen, '#24382a'), { collide: 'cover' });
+      for (let row = 0; row < 5; row++) for (let q = 0; q < lowN(k, 5); q++) { const ox = fx + sx * 0.3, z0 = nz - 0.7 + q * 0.28; k.box(Math.min(ox, ox + sx * 0.015), 0.2 + row * 0.27, z0, Math.max(ox, ox + sx * 0.015), 0.44 + row * 0.27, z0 + 0.22, tint(M.paper, r.pick(COVERS)), { occlude: false }); }
+    }
+    for (const [cx, cz] of [[-1.15, -0.75], [1.15, -0.75], [-1.15, 0.75], [1.15, 0.75]]) k.tube([nx + cx, 1.0, nz + cz], [nx + cx, 2.35, nz + cz], 0.02, tint(M.paintDarkGreen, '#1e2e22'), 5);
+    k.box(nx - 1.6, 2.35, nz - 1.1, nx + 1.6, 2.47, nz + 1.1, tint(M.paintDarkGreen, '#24382a'), { occlude: false });
+  });
+  k.artSlot('sign', nx, yC + 2.62, nz - 1.11, 2.8, 0.3, 0, -1, undefined, 'brand.ny_tomes');
+  k.light(nx, yC + 2.25, nz - 0.5, [1.0, 0.9, 0.7], 0.9, 'tube');
+  k.slot('counterman', nx, yC, nz + 0.2, Math.PI); k.marker('shop', nx, yC, nz - 1.6, 'concourse newsstand');
+  litterAt(k, nx - 2.2, nz - 2.2, nx + 2.2, nz + 2.2, yC, 0.3);
+
+  // ------------------------------------------------ the 7th Ave passage
+  k.use(g.p1);
+  const { pass, pz0, pzS, pzS1, pz1, yU } = g;
+  // a grime band where the floor meets the tile, both walls, both levels
+  for (const [z0, z1, y] of [[pz0, pzS, yC], [pzS1, pz1, yU]] as [number, number, number][]) for (const [wx, sg] of [[pass.x0, 1], [pass.x1, -1]] as [number, number][])
+    k.box(Math.min(wx, wx + sg * 0.012), y, z0, Math.max(wx, wx + sg * 0.012), y + 0.14, z1, tint(M.concrete, '#4a463e'), { occlude: false });
+  for (let z = pz0 + 10.5, n = 0; z < pz1 - 4; z += 9, n++) {
+    if (z > pzS - 3 && z < pzS1 + 3) continue;
+    const y = z < pzS ? yC : yU;
+    // a lit poster frame on alternating walls, between the shopfronts
+    const wx = n % 2 ? pass.x0 : pass.x1, sg = n % 2 ? 1 : -1;
+    k.box(Math.min(wx, wx + sg * 0.05), y + 0.95, z - 0.62, Math.max(wx, wx + sg * 0.05), y + 2.25, z + 0.62, tint(M.steel, '#2a2a28'), { occlude: false });
+    k.box(Math.min(wx + sg * 0.05, wx + sg * 0.054), y + 0.98, z - 0.59, Math.max(wx + sg * 0.05, wx + sg * 0.054), y + 2.22, z + 0.59, tint(M.bulb, '#f4eedc', { e: 0.5 }), { occlude: false });
+    k.artSlot('poster', wx + sg * 0.056, y + 1.6, z, 1.05, 1.15, sg, 0, undefined, r.pick(S.AMBIENT));
+    if (n % 2 === 0) k.at(y, () => P.trashCan(k, (n % 4 ? pass.x0 + 0.3 : pass.x1 - 0.3), z + 2.4));
+    litterAt(k, pass.x0 + 0.2, z - 4.5, pass.x0 + 1.2, z + 4.5, y, 0.18);
+    litterAt(k, pass.x1 - 1.2, z - 4.5, pass.x1 - 0.2, z + 4.5, y, 0.18);
+    litterAt(k, pass.x0 + 1.2, z - 4.5, pass.x1 - 1.2, z + 4.5, y, 0.03);
+    if (n % 3 === 1) newspapers(k, pass.x0 + 1, z - 4, pass.x1 - 1, z + 4, y, 2);
+  }
+  // two sleepers' alcoves against the wall (one each level)
+  for (const [z, y] of [[pz0 + 40, yC], [pzS1 + 12, yU]] as [number, number][]) { k.at(y, () => sleeperKit(k, pass.x0 + 0.45, z, 'z')); k.slot('sleeper', pass.x0 + 0.5, y + 0.05, z, Math.PI / 2); }
+
+  // ------------------------------------------------ the IND platform and mezzanine
+  k.use(g.plat);
+  const { yp, px0, px1, isl0, isl1 } = g, sxm = (isl0 + isl1) / 2;
+  k.at(yp, () => { for (let x = px0 + 12; x < px1 - 4; x += 12) P.trashCan(k, x, sxm + 0.9); });
+  litterAt(k, px0 + 1, isl0 + 0.35, px1 - 1, isl0 + 1.2, yp, 0.12);
+  litterAt(k, px0 + 1, isl1 - 1.2, px1 - 1, isl1 - 0.35, yp, 0.12);
+  litterAt(k, px0 + 1, isl0 + 1.2, px1 - 1, isl1 - 1.2, yp, 0.04);
+  newspapers(k, px0 + 2, isl0 + 0.6, px1 - 2, isl1 - 0.6, yp, 6);
+  k.at(yp, () => sleeperKit(k, px0 + 5.5, sxm + 1.2, 'x'));
+  k.use(g.mez);
+  const [mx0b, mz0b, mx1b, mz1b] = g.mezBox;
+  litterAt(k, mx0b + 0.3, mz0b + 0.3, mx1b - 0.3, mz1b - 0.3, yC, 0.05);
+  litterAt(k, mx0b + 0.2, mz0b + 0.2, mx0b + 1.0, mz1b - 0.2, yC, 0.2);
+  k.at(yC, () => { P.trashCan(k, mx1b - 0.4, mz1b - 1.4); P.trashCan(k, mx0b + 0.4, mz0b + 2.0); });
+  newspapers(k, mx0b + 1, mz0b + 1, mx1b - 1, mz1b - 1, yC, 3);
+
+  // ------------------------------------------------ the 8th Ave vestibule: a rubber mat inside the doors, litter
+  k.use(g.ent);
+  const [vx0, vz0, vx1, vz1] = g.vest;
+  k.box(vx0, 0.001, vz0 + 0.1, vx1, 0.014, vz0 + 1.3, tint(M.black, '#2a2826') as Mat, { occlude: false });   // the doors' width
+  litterAt(k, vx0 + 0.2, vz0 + 0.2, vx1 - 0.2, vz1 - 0.2, 0, 0.2);
+}
