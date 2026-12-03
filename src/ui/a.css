@@ -64,7 +64,7 @@
 .t74-rows { border-top: 0; }
 .t74-row { min-height: 34px; padding: 7px 14px; border-bottom: 1px solid var(--hair); transition: background .12s; }
 .t74-row .k { font: 400 14px var(--f-ui); } .t74-row .v { font: 700 14px var(--f-ui); }
-body .t74-focusable.is-focus, body .t74-row.is-focus { background: linear-gradient(90deg, rgba(232,163,23,.22), rgba(232,163,23,.05) 65%, transparent); box-shadow: inset 3px 0 0 var(--taxi); color: var(--cream); }
+body .t74-focusable.is-focus, body .t74-row.is-focus { background: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.05) 65%, transparent); box-shadow: inset 3px 0 0 var(--taxi); color: var(--cream); }
 
 /* ------------------------------------------------------------------ buttons: square, condensed caps; primary is amber */
 .u-btn { min-height: 38px; padding: 0 18px; border: 0; border-radius: 0; background: rgba(242,237,227,.08); color: var(--cream);
@@ -113,7 +113,7 @@ body.touch .u-btn { min-height: 44px; }
 .u-pockets .pk-item .tags { display: flex; gap: 12px; }
 .u-pockets .pk-item .tags i { font: 700 10.5px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; font-style: normal; }
 .u-pockets .pk-item .tags .eq { color: var(--taxi); } .u-pockets .pk-item .tags .hot { color: #e0634a; }
-.u-pockets .pk-item.sel, .u-pockets .pk-item:hover, body .u-pockets .pk-item.is-focus { background: linear-gradient(90deg, rgba(232,163,23,.22), rgba(232,163,23,.04) 70%, transparent) !important; box-shadow: inset 3px 0 0 var(--taxi); }
+.u-pockets .pk-item.sel, .u-pockets .pk-item:hover, body .u-pockets .pk-item.is-focus { background: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.04) 70%, transparent) !important; box-shadow: inset 3px 0 0 var(--taxi); }
 .u-pockets .pk-item.sel .ic, .u-pockets .pk-item.is-focus .ic { color: var(--cream); }
 .u-pockets .empty { font: italic 400 12.5px var(--f-ui); color: var(--faint); padding: 9px 8px; }
 .u-pockets .pk-detail { padding-top: 4px; }
@@ -150,7 +150,7 @@ body.touch .u-btn { min-height: 44px; }
 .u-record .rc-sub b { font-size: 15px; color: var(--cream); margin-right: 4px; }
 .u-record .rc-pages { display: grid; border-top: 1px solid var(--hair); }
 .u-record .rc-pages button { all: unset; cursor: pointer; padding: 11px 12px; border-bottom: 1px solid var(--hair); font: 700 12px var(--f-cond); letter-spacing: .13em; text-transform: uppercase; color: var(--dim); }
-.u-record .rc-pages button.on { color: var(--cream); box-shadow: inset 3px 0 0 var(--taxi); background: linear-gradient(90deg, rgba(232,163,23,.18), transparent 70%); }
+.u-record .rc-pages button.on { color: var(--cream); box-shadow: inset 3px 0 0 var(--taxi); background: linear-gradient(90deg, rgba(255,255,255,.18), transparent 70%); }
 .u-record .rc-data { columns: 2 280px; column-gap: 40px; }
 .u-record .rc-data section { break-inside: avoid; margin-bottom: 8px; }
 .u-record .rc-data .t74-group:first-child { margin-top: 0; }
@@ -226,7 +226,7 @@ body.touch .t74-minimap { left: calc(16px + var(--safe-l)) !important; top: calc
 .t74-mapside .t74-filter .ic { width: 18px; height: 18px; color: var(--dim); }
 .t74-mapside .t74-filter .l { display: inline !important; } .t74-mapside .t74-filter .n { font: 700 12px var(--f-voice); color: var(--dim); font-variant-numeric: tabular-nums; }
 .t74-mapside .t74-filter.off { opacity: .4; } .t74-mapside .t74-filter.off .l { text-decoration: line-through; text-decoration-color: rgba(242,237,227,.5); }
-.t74-mapside .t74-filter:hover, body .t74-mapside .t74-filter.is-focus { background: linear-gradient(90deg, rgba(232,163,23,.2), transparent 75%) !important; box-shadow: inset 3px 0 0 var(--taxi); }
+.t74-mapside .t74-filter:hover, body .t74-mapside .t74-filter.is-focus { background: linear-gradient(90deg, rgba(255,255,255,.2), transparent 75%) !important; box-shadow: inset 3px 0 0 var(--taxi); }
 .t74-mapside .ms-fog { display: flex; align-items: center; gap: 9px; margin-top: auto; padding: 10px 2px 6px; font: 400 11.5px var(--f-ui); color: var(--dim); }
 .t74-mapside .ms-fog i { width: 18px; height: 11px; background: repeating-linear-gradient(45deg, rgba(242,237,227,.18) 0 2px, transparent 2px 4px), #2c2e32; }
 .t74-mapside .t74-mapbtns { position: static !important; display: flex; gap: 6px; padding: 8px 0; border-top: 1px solid var(--hair); }

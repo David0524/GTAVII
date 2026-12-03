@@ -43,6 +43,8 @@ export const PROMPT_CSS = `
 function keyName(action: ButtonAction): string {
   const code = settings.get('bindings')?.[action]?.keys?.[0] ?? DEFAULT_KEYS[action]?.[0];
   if (!code) return KEY_LABEL[action as keyof typeof KEY_LABEL] ?? action.toUpperCase();
+  const NAMED: Record<string, string> = { BracketLeft: '[', BracketRight: ']', Backquote: '`', Backspace: 'BKSP', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Minus: '-', Equal: '=' };
+  if (NAMED[code]) return NAMED[code];
   const n = code.replace(/^Key/, '').replace(/^Digit/, '').replace(/(Left|Right)$/, '').replace(/^Arrow/, '').replace(/^Mouse0$/, 'LMB').replace(/^Mouse2$/, 'RMB').replace(/^Control$/, 'CTRL').replace(/^Escape$/, 'ESC');
   return n.toUpperCase();
 }

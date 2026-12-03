@@ -42,3 +42,19 @@ for i, (name, title, before, after, gta) in enumerate(ROWS, 1):
     for k, (hd, txt) in enumerate([('Before', before), ('After', after), ('vs GTA VI (primary), GTA V, RDR2', gta)]):
         x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
     out = os.path.join(root, 'docs/research/ui_audit', f'gta_audit_0{i}.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 4: the menus pass (before / after at 1080p): pockets, settings, a shop, the car lot
+MENUS = [('pockets', 'Pockets (pause hub)'), ('settings', 'Settings'), ('shop_fence', 'A shop (the fence)'), ('carlot', 'The car lot')]
+col = (W - pad * 3) // 2; h = int(col * 9 / 16)
+page = Image.new('RGB', (W, 100 + len(MENUS) * (h + 56) + 300), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'Menus: the same restraint', font=f_h, fill=(240, 240, 240))
+d.text((W - pad - 520, 40), 'before (left) / after (right), 1080p', font=f_s, fill=(160, 160, 160))
+for r, (name, label) in enumerate(MENUS):
+    for k, sub in enumerate(('menus_before', 'menus_after')):
+        im = Image.open(os.path.join(root, 'shots/audit', sub, f'{name}_hd.png')).convert('RGB').resize((col, h))
+        x = pad + k * (col + pad); y = 100 + r * (h + 56); page.paste(im, (x, y))
+        d.text((x, y + h + 10), f"{'BEFORE' if k == 0 else 'AFTER'} · {label}", font=f_l, fill=(240, 194, 58) if k else (200, 90, 80))
+y0 = 100 + len(MENUS) * (h + 56) + 10
+wrap(d, pad, y0, 'Before: Design A\'s tells everywhere: tiny tracked capitals for every label (CASH ON HAND, HE\'S SELLING · 5, CARRY · POCKET), amber bars and amber-tinted selections, an amber Buy button; the tab keys printed as "BRACKET".', f_n, 120, (215, 215, 215))
+wrap(d, pad + col + pad, y0, 'After: sentence case with no tracking (the period newspaper keeps its caps), white as the only accent (a white-tinted selection, a white Buy button with a black label), the real key names ([ and ]), and the menus scaled up on taller screens (x1.2 at 1080p, x1.55 at 1440p). GTA VI and V menus: white on dark, plain labels, one accent; ours now the same, in our own type.', f_n, 120, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_04.jpg'); page.save(out, quality=82); print(out)

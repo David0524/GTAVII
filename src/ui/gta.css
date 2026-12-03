@@ -196,3 +196,18 @@ body.touch .u-hud .u-radio { top: calc(12px + var(--safe-t)) !important; left: c
 .u-hud .u-radio .line { display: block; }
 /* the radar at GTA scale: about a quarter of the screen's height */
 body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 25vh) !important; }
+
+/* ============================================================ menus (pause hub, map, pockets, settings, shops, car lot,
+ * wait, saves): the same restraint. Sentence case, no tracking, no amber; white is the accent, as in GTA's menus; the
+ * period newspaper keeps its caps (they're the paper's, not ours). Scaled up on taller screens. */
+/* .u-screen: every modal (shops, the car lot, wait, sleep, choices) */
+:is(.u-hub, .t74-screen, .u-screen, .u-shop, .u-carlot, .u-clothes, .u-garage, .u-home, .u-choices, .u-sleep, .u-wait, .u-weapons, .u-leads, .bk-a, .mc-a, .st-a, .sv-a, .cr-a) {
+  --taxi: #f2f2f2; --focus-surf: rgba(255,255,255,.12);
+}
+:is(.u-hub, .t74-screen, .u-screen, .u-shop, .u-carlot, .u-clothes, .u-garage, .u-home, .u-choices, .u-sleep, .u-wait, .u-weapons, .u-leads, .bk-a, .mc-a, .st-a, .sv-a, .cr-a) :not(.t74-key):not(.np-a *):not(.sm-paper *):not(.t74-wordmark *) {
+  letter-spacing: 0 !important; text-transform: none !important;
+}
+/* a buy / primary button: white with a black label */
+:is(.u-shop, .u-carlot, .u-clothes, .u-garage, .u-wait, .u-sleep, .u-home, .u-hub) :is(.primary, .a-btn.primary, button.primary) { background: #f2f2f2 !important; color: #111 !important; box-shadow: none !important; }
+@media (min-height: 1000px) { body:not(.touch) :is(.u-hub, .t74-screen, .u-screen) { zoom: 1.2; } }
+@media (min-height: 1300px) { body:not(.touch) :is(.u-hub, .t74-screen, .u-screen) { zoom: 1.55; } }
