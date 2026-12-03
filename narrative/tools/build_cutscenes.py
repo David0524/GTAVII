@@ -245,7 +245,7 @@ CUTS += [
    shot("s6", "wide", 28, "slow zoom out (1.4x)", "The room breaking into talk; Delphine alone at the front for one beat", "", ["l_end (inner)", "Out: toGameplay behind Delphine, facing the door"], 5, dlg=["dlg.m31_lease#l_end"], film=["hold 1.0 s after the line"])]},
 ]
 # The midnight screening (UI request, 3 Dec 2026): reward cutscene for The Projectionist's Reels and Mrs. Cho's Late Husband.
-# Shots marked screen=True are the film within the film: 'Pier Seventeen' (Meridian Pictures, 1949, invented), shot on these
+# Shots marked screen=True are the film within the film: 'Pier Seventeen' (Harrowgate Pictures, 1949, invented), shot on these
 # streets. UI renders them black and white, 1.37:1, with gate weave and flicker, on the auditorium screen texture.
 CHO_DONE = {"sideComplete": "mission.side_the_lost_husband", "value": True}
 CHO_NOT = {"sideComplete": "mission.side_the_lost_husband", "value": False}
@@ -267,8 +267,8 @@ CUTS += [
    shot("s3", "insert", 85, "static", "The booth: Lou's hands thread the splice through the gate; the carbon arc strikes", "", ["l3; house lights go down on 'Lights'"], 5,
         dlg=["dlg.side_screening#l3"], audio=["arc strike", "projector clatter up to speed"]),
    dict(shot("s4", "screen", 28, "the film's own slow aerial", "[FILM] Main title over the Hudson piers in 1949: freighters, tugboat smoke, the West Side Highway on its steel legs",
-        "Card 1: MERIDIAN PICTURES presents / Card 2: PIER SEVENTEEN / Card 3: Filmed on the streets of New York", ["Brassy main-title score (invented)"], 7,
-        film=SCREEN), screen=True, cards=["MERIDIAN PICTURES presents", "PIER SEVENTEEN", "Filmed on the streets of New York"]),
+        "Card 1: HARROWGATE PICTURES presents / Card 2: PIER SEVENTEEN / Card 3: Filmed on the streets of New York", ["Brassy main-title score (invented)"], 7,
+        film=SCREEN), screen=True, cards=["HARROWGATE PICTURES presents", "PIER SEVENTEEN", "Filmed on the streets of New York"]),
    dict(shot("s5", "screen", 35, "the film's tracking shot", "[FILM] W 42nd St at dusk, 1949: hats everywhere, first-run marquees, the Velvet Moon itself all lit up with PIER SEVENTEEN on its marquee",
         "Lt. Mulvaney walks against the crowd, coat collar up", ["The house we're sitting in, on screen, young"], 6, film=SCREEN), screen=True),
    dict(shot("s6", "screen", 40, "the film's static two-shot", "[FILM] A Ninth Avenue diner counter. Mulvaney shows a photograph; behind the counter, a waiter in a white jacket with a pencil behind his ear: Harold Cho",

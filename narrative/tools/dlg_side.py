@@ -34,7 +34,7 @@ CAST = [
  dict(svc("char.harold_cho", "Harold Cho", 43, "Mrs. Cho's late husband, seen only on screen: a waiter with two lines in 'Pier Seventeen' (1949)", "On film only (died 1971)",
      ["Mister, on Ninth Avenue everybody's seen everybody.", "That I can do."],
      "A white waiter's jacket, a pencil behind his ear, a grin he can't keep off his face", note="Chinese-American, born 1906. He is 43 on screen. Seen only in the screening cutscene."), pronouns="he"),
- dict(svc("char.pier17_detective", "Det. Lt. Joe Mulvaney (the film's hero)", 40, "The detective in 'Pier Seventeen' (1949), an invented picture by Meridian Pictures", "On film only",
+ dict(svc("char.pier17_detective", "Det. Lt. Joe Mulvaney (the film's hero)", 40, "The detective in 'Pier Seventeen' (1949), an invented picture by Harrowgate Pictures", "On film only",
      ["Seen this man?", "Coffee."],
      "A wide-brimmed fedora, a trench coat, a jaw like a bridge abutment", note="An invented 1940s contract player's role. Seen only in the screening cutscene."), pronouns="he"),
  svc("char.myrna_pelletier", "Myrna Pelletier", 61, "Owner of the Velvet Moon", "The Velvet Moon box office",
@@ -178,7 +178,7 @@ s("dlg.side_telegrams_1", "A telegraph office on W 34th St.", ("npc.bank_teller"
 s("dlg.side_the_lost_husband_1", "Mrs. Cho at the Velvet Moon's box office.", (CHO, "certain", "Harold is alive. I saw him Tuesday. Third feature, second reel."), (CHO, "proud", "He always said he'd be in pictures. Nobody believed him."), (CHO, "steady", "I'm not crazy. I'm a widow. It's different."))
 s("dlg.side_the_lost_husband_2", "The projectionist's booth.", (LOU, "gentle", "Harold Cho? Bit part in 'Pier Seventeen', forty-nine. A waiter. Two lines. Good lines."), (LOU, "gentle", "I'll run the reel for her. Midnight. No charge. Some things you don't charge for."))
 # The midnight screening (reward of The Projectionist's Reels and Mrs. Cho's Late Husband; UI cutscene cut.side_screening).
-# Lou's lost picture and Harold's film are one and the same: 'Pier Seventeen' (Meridian Pictures, 1949). Film lines play
+# Lou's lost picture and Harold's film are one and the same: 'Pier Seventeen' (Harrowgate Pictures, 1949). Film lines play
 # from the screen (period mono, light hiss); Mrs. Cho says Harold's last line with him (l8 overlaps l7).
 s("dlg.side_screening", "The Velvet Moon at midnight. The house is empty but for the lead and, if her story is done, Mrs. Cho.",
   (LOU, "warm", "Midnight, Mrs. Cho. Four hundred and fifty seats, and every one of them's yours."),
