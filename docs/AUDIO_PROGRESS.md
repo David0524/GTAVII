@@ -263,6 +263,51 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Voice banks: 14,165 voice files down to 135 (oversight, high priority, 2026-12-03)
+The build shipped one file per line per codec: 14,129+ files under dist/audio/voice. That broke Vercel's 15,000-file
+deploy limit and meant thousands of small requests on a phone. Lines now ship packed in banks.
+
+| | Before | After |
+|---|---|---|
+| Audio files in public/audio (= dist/audio) | 14,323 | **293** |
+| Voice files | 14,165 (7,082 lines × 2 codecs) | **135** (67 banks × 2 codecs + manifest) |
+| Voice size | 112 MB | 82.3 MB (Opus 29.4 MB, AAC 51.5 MB) |
+| All audio | 117 MB | 87.3 MB |
+| dist total (local `npm run build`) | | 1,141 files |
+
+- **Build (tools/audio/voices.ts):**
+  - The render cache keeps each line lossless (FLAC, 16 kHz), so a bank is encoded once from it, never from an encoded line.
+  - Lines are grouped into families so what plays together shares a bank: missions in order, other scenes, bark pools
+    in order, each dispatch register, the route callers, the rest. Each family is cut into banks of at most 240 s, with
+    0.15 s between lines.
+  - Each bank is one Opus/WebM file and one AAC file (16/20 kbit/s, bit-exact). Bank names carry a content hash, so
+    unchanged banks aren't rebuilt.
+  - `manifest.json` holds `banks` and, per line, its `bank`, `off` and `dur`.
+- **Runtime (VoiceLibrary):**
+  - A bank is fetched and decoded on demand: when a mission or scene script loads (`audio.preloadDialogue(ids)` warms
+    them ahead), on the first bark of a pool, or on the first dispatch call.
+  - It's resampled to 16 kHz and kept as 16-bit samples in an LRU (32 MB, about 17 minutes of speech). Lines are
+    sliced out into the existing line cache.
+  - A line whose bank is still loading when it's due plays the placeholder voice, as an unrendered line always has.
+  - `voiceDuration` is unchanged.
+- **Alignment:** decoders add different lead-ins (AAC priming; Opus pre-skip handling varies by browser).
+  - The first version aligned on the first line's onset. That was wrong by up to 39 ms per bank, and correlation fell to
+    0.04 on a bank whose first line has film hiss.
+  - Each bank now starts with a 20 ms 1 kHz sync marker in its lead-in, before the first line, so it's never in a
+    slice. The runtime finds it by cross-correlation.
+- **`npx tsx tools/audio/voice-bank-check.ts` passes:**
+  - 293 audio files.
+  - Index: 7,082 lines in 67 banks, 0 out of range.
+  - Slices in headless Chromium through the real VoiceLibrary: 193 lines (a seeded sample plus every bank's first and
+    last line) compared against the lossless render. Opus: alignment ≤ 0.1 ms, correlation ≥ 0.85, edges ≤ 2.2 dB over
+    the original. AAC: ≤ 0.1 ms, ≥ 0.89, ≤ 4.8 dB. No neighbour bleed.
+- **Suites:** main suite (−15.45 / −22.72 LUFS, no leaks), route (0 placeholders), bark-bag and no-child checks pass.
+- **Caveats:**
+  - A bank costs one download (~0.5 MB Opus for 4 minutes) and one decode before its first line. On a slow phone
+    network the first bark of a new pool may use the placeholder voice once.
+  - Dispatch is two registers of ~20 minutes each (5–6 banks each), so a busy chase can cycle banks through the LRU;
+    common fragments stay in the line cache.
+
 ## Horse hooves, 1974 street names, voiceDuration (2026-12-03)
 - **Hooves:** `audio.bindHorse(horse)` subscribes to vehicles' `footfall` events (Horse.ts, 5dd45e7d: hansom cabs and
   mounted police) and plays one hoof per touchdown. It returns the unbind function, and `audio.horseFootfall(e)` is the

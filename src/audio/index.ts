@@ -361,6 +361,11 @@ export class AudioSystem {
    * plays the placeholder voice, timed by reading speed).
    */
   voiceDuration(speaker: string, text: string, emotion?: string): number | undefined { return this.voiceLib?.duration(speaker, emotion, text); }
+  /**
+   * Voices ship in banks loaded on demand. Call at a mission or scene start (or a loading screen) with its dialogue ids
+   * so the first line doesn't wait for its bank; resolves when they're resident.
+   */
+  async preloadDialogue(scriptIds: string[]): Promise<void> { await Promise.all(scriptIds.map((id) => this.dialogue?.system.preload(id))); }
 
   /**
    * A horse (vehicles' Horse: hansom cabs, mounted police): one hoof sound per touchdown, by ground, gait and how hard

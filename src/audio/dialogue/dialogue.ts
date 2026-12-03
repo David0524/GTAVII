@@ -53,7 +53,7 @@ export class DialogueSystem {
     if (!this.contentEnabled) return null;
     // Narrative files are named without the 'dlg.' namespace (dlg.m01_lobby -> m01_lobby.json).
     for (const name of [id.replace(/^dlg\./, ''), id]) {
-      try { const r = await fetch(`${this.baseUrl}content/dialogue/${name}.json`); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const s = await r.json(); this.scripts.set(id, s); return s; } } catch { /* offline */ }
+      try { const r = await fetch(`${this.baseUrl}content/dialogue/${name}.json`); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const s = await r.json(); this.scripts.set(id, s); void this.lib?.preload(s.lines ?? []); return s; } } catch { /* offline */ }
     }
     return null;
   }
@@ -87,6 +87,9 @@ export class DialogueSystem {
       }, resumable: true });
     return { voice, duration };
   }
+
+  /** Load a script and its voice banks ahead of time (a mission or scene about to start). */
+  async preload(scriptId: string): Promise<void> { const s = await this.script(scriptId); if (s && this.lib) await this.lib.preload(s.lines); }
 
   /** Scene dialogue. Resolves when the line is done and has been on screen long enough to read. */
   async play(scriptId: string, lineId: string, at?: Vec3, opts: { filter?: 'phone' | 'radio'; channel?: Channel } = {}): Promise<void> {

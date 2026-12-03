@@ -16,7 +16,7 @@
  * reads the pronouns the narrative's own cast descriptions use (never names) and the age.
  */
 import { type CallLine, slotName, speakersFor, splitCall, slotEmotion } from '../../src/audio/dialogue/routeCalls';
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import ffmpegPath from 'ffmpeg-static';
 import EspeakModule from '@echogarden/espeak-ng-emscripten';
@@ -43,6 +43,9 @@ try { espeak = new ((await (EspeakModule as any)()) as any).eSpeakNGWorker(); } 
 const FFMPEG = ffmpegPath as unknown as string;
 if (!FFMPEG || !existsSync(FFMPEG)) bail('ffmpeg-static has no binary for this platform');
 const SR_TTS: number = espeak.get_samplerate();
+/** Voice banks: sample rate, the longest bank (s) and the silence between lines (s). */
+const BANK_SR = 16000, BANK_MAX = 240, BANK_GAP = 0.15;
+import { BANK_MARK_AT, BANK_LEAD, bankMarker } from '../../src/audio/dialogue/bankMarker';
 const VOL_DB: Record<string, number> = { soft: -3, medium: 0, loud: 2 };
 if (!existsSync(CONTENT)) bail(`no narrative content at ${CONTENT}`);
 mkdirSync(OUT, { recursive: true }); mkdirSync(CACHE, { recursive: true });
@@ -253,16 +256,16 @@ const manifestPath = join(OUT, 'manifest.json'), cacheIndex = join(CACHE, 'index
 let old: { files: Record<string, any> } = { files: {} };
 try { if (existsSync(cacheIndex)) old = JSON.parse(readFileSync(cacheIndex, 'utf8')); } catch { /* cold cache */ }
 let failed = 0;
-const files: Record<string, { dur: number; bytesOpus: number; bytesAac: number; speaker: string; emotion: string; voice: string }> = {};
+const files: Record<string, { dur: number; speaker: string; emotion: string; voice: string; bank?: string; off?: number }> = {};
 let done = 0, skipped = 0; const t0 = Date.now();
 async function render(j: Job) {
   try { await renderOne(j); } catch (e) { failed++; if (!SOFT) throw e; console.warn(`[audio:voices] ${j.key} (${j.speaker}) failed: ${String(e).slice(0, 200)}`); }
 }
 async function renderOne(j: Job) {
-  const webm = join(CACHE, `${j.key}.webm`), m4a = join(CACHE, `${j.key}.m4a`); const c = castOfLine(j.speaker, j.text, j.sex); const film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
+  const flac = join(CACHE, `${j.key}.flac`); const c = castOfLine(j.speaker, j.text, j.sex); const film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
   const runs = langRuns(j.text), mixed = runs.some((r) => r.lang === 'es');
   const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}${mixed ? ' +es runs' : ''}${film ? ' +film1949' : ''}${RESPELL.some(([re]) => re.test(j.text)) ? ' +respell1' : ''}`;
-  if (old.files[j.key]?.voice === voiceStr && existsSync(webm) && existsSync(m4a)) { files[j.key] = old.files[j.key]; skipped++; return; }
+  if (old.files[j.key]?.voice === voiceStr && existsSync(flac)) { files[j.key] = { dur: old.files[j.key].dur, speaker: j.speaker, emotion: j.emotion, voice: voiceStr }; skipped++; return; }
   const [rate, pitch, vol] = EMO[j.emotion] ?? [0, 0, 'medium'];
   const tmp2 = join(tmpdir(), `t74v-${j.key}-n.wav`);
   // Emotion as rate/pitch offsets (synthesis is synchronous; ffmpeg encodes run in parallel below).
@@ -281,10 +284,10 @@ async function renderOne(j: Job) {
   const m = measure(resampleTo48(y, sr), resampleTo48(y, sr), 48000); const g = isFinite(m.integrated) ? Math.pow(10, (TARGET_LUFS + (VOL_DB[vol] ?? 0) - m.integrated) / 20) : 1;
   let peak = 0; for (let i = 0; i < y.length; i++) { y[i] *= g; peak = Math.max(peak, Math.abs(y[i])); } if (peak > 0.9) for (let i = 0; i < y.length; i++) y[i] *= 0.9 / peak;
   writeWav(tmp2, y, sr);
-  await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp2, '-c:a', 'libopus', '-b:a', '16k', '-application', 'voip', '-map_metadata', '-1', webm]);
-  await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp2, '-ar', '16000', '-c:a', 'aac', '-b:a', '20k', '-movflags', '+faststart', '-map_metadata', '-1', m4a]);
+  // The cache keeps each line lossless (FLAC, 16 kHz): banks are encoded once from it, never from an encoded line.
+  await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp2, '-ar', String(BANK_SR), '-c:a', 'flac', '-sample_fmt', 's16', '-map_metadata', '-1', flac]);
   rmSync(tmp2);
-  files[j.key] = { dur: +(y.length / sr).toFixed(3), bytesOpus: statSync(webm).size, bytesAac: statSync(m4a).size, speaker: j.speaker, emotion: j.emotion, voice: voiceStr };
+  files[j.key] = { dur: +(y.length / sr).toFixed(3), speaker: j.speaker, emotion: j.emotion, voice: voiceStr };
   if (++done % 50 === 0) console.log(`${done} rendered, ${skipped} unchanged (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 }
 /** Linear-interpolation upsample, only for loudness measurement of speech. */
@@ -292,23 +295,72 @@ function resampleTo48(x: Float32Array, sr: number) { const n = Math.floor(x.leng
 
 const queue = [...jobs.values()];
 await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await render(queue.shift()!); }));
-// Publish the current lines from the cache into public/, and drop anything no line refers to any more.
-for (const k of Object.keys(files)) for (const ext of ['webm', 'm4a']) { const src = join(CACHE, `${k}.${ext}`), dst = join(OUT, `${k}.${ext}`); if (!existsSync(dst) || statSync(dst).size !== statSync(src).size) copyFileSync(src, dst); }
-for (const dir of [OUT, CACHE]) for (const f of readdirSync(dir)) { const key = f.replace(/\.(webm|m4a)$/, ''); if (f !== 'manifest.json' && f !== 'index.json' && !files[key]) rmSync(join(dir, f)); }
+// ------------------------------------------------------------------ banks
+// One file per line was 14,000+ files in dist (Vercel's deploy limit is 15,000; and thousands of small requests on a
+// phone). Lines are packed into banks: one Opus/WebM and one AAC file each, at most BANK_MAX seconds, plus an index
+// (bank, offset, duration per line) in manifest.json. Families keep what plays together in the same bank: missions in
+// order, the other scenes, bark pools in order, each dispatch register, the route callers, the rest. The runtime loads a
+// bank on demand and slices lines out (src/audio/dialogue/voiceLibrary.ts). Each bank records the onset of its first
+// line, so the runtime can measure each decoder's lead-in (AAC priming) and align offsets to it.
+const familyOf = (j: Job) => { const r = j.refs[0] ?? ''; if (j.speaker.startsWith('dispatch.')) return `dispatch.${j.speaker.split('.')[1]}`; if (r.startsWith('route')) return 'route'; if (r.startsWith('barks.')) return 'barks'; if (/^dlg\.m\d/.test(r)) return 'mission'; if (r.startsWith('dlg.')) return 'scenes'; return 'misc'; };
+const fnv = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; return h.toString(16).padStart(8, '0'); };
+function decodeF32(path: string): Promise<Float32Array> {
+  return new Promise((res, rej) => { const p = spawn(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', String(BANK_SR), '-'], { stdio: ['ignore', 'pipe', 'pipe'] }); const out: Buffer[] = []; let e = '';
+    p.stdout.on('data', (d: Buffer) => out.push(d)); p.stderr.on('data', (d) => (e += d)); p.on('close', (c) => { if (c) return rej(new Error(e.slice(0, 200))); const b = Buffer.concat(out); res(new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4).slice()); }); });
+}
+const banksOld: Record<string, { onset: number; dur: number; offs: Record<string, [number, number]> }> = (() => { try { return JSON.parse(readFileSync(join(CACHE, 'banks.json'), 'utf8')); } catch { return {}; } })();
+const banks: Record<string, { opus: string; aac: string; dur: number; onset: number; lines: number; bytesOpus: number; bytesAac: number }> = {};
+const bankCache: typeof banksOld = {};
+{
+  const fam = new Map<string, Job[]>(); for (const j of jobs.values()) if (files[j.key]) { const f = familyOf(j); if (!fam.has(f)) fam.set(f, []); fam.get(f)!.push(j); }
+  const plan: { id: string; jobs: Job[] }[] = [];
+  for (const [f, js] of [...fam].sort((a, b) => a[0].localeCompare(b[0]))) {
+    js.sort((a, b) => (a.refs[0] ?? '').localeCompare(b.refs[0] ?? '') || a.key.localeCompare(b.key));
+    let cur: Job[] = [], acc = 0, n = 0;
+    for (const j of js) { const d = files[j.key].dur + BANK_GAP; if (cur.length && acc + d > BANK_MAX) { plan.push({ id: `${f}.${n++}`, jobs: cur }); cur = []; acc = 0; } cur.push(j); acc += d; }
+    if (cur.length) plan.push({ id: `${f}.${n++}`, jobs: cur });
+  }
+  let built = 0;
+  for (const b of plan) {
+    const name = `${b.id}-${fnv('m1|' + b.jobs.map((j) => `${j.key}:${files[j.key].voice}`).join('|'))}`, webm = join(OUT, `${name}.webm`), m4a = join(OUT, `${name}.m4a`);
+    let meta = banksOld[name];
+    if (!meta || !existsSync(webm) || !existsSync(m4a)) {
+      const parts = await Promise.all(b.jobs.map((j) => decodeF32(join(CACHE, `${j.key}.flac`)))); const gap = Math.round(BANK_GAP * BANK_SR);
+      // A sync marker in the lead-in (never inside a slice): the runtime finds it by cross-correlation and measures the
+      // decoder's lead-in to the sample (AAC priming, Opus pre-skip).
+      const lead = Math.round(BANK_LEAD * BANK_SR), total = parts.reduce((s2, p2) => s2 + p2.length + gap, lead), x = new Float32Array(total); const offs: Record<string, [number, number]> = {}; let o = lead;
+      x.set(bankMarker(BANK_SR), Math.round(BANK_MARK_AT * BANK_SR));
+      b.jobs.forEach((j, i) => { x.set(parts[i], o); offs[j.key] = [+(o / BANK_SR).toFixed(4), +(parts[i].length / BANK_SR).toFixed(4)]; o += parts[i].length + gap; });
+      const wav = join(tmpdir(), `t74bank-${name}.wav`); writeWav(wav, x, BANK_SR);
+      await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-c:a', 'libopus', '-b:a', '16k', '-application', 'voip', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', webm]);
+      await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-c:a', 'aac', '-b:a', '20k', '-movflags', '+faststart', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', m4a]);
+      rmSync(wav); meta = { onset: BANK_MARK_AT, dur: +(total / BANK_SR).toFixed(3), offs }; built++;
+    }
+    bankCache[name] = meta;
+    banks[name] = { opus: `audio/voice/${name}.webm`, aac: `audio/voice/${name}.m4a`, dur: meta.dur, onset: meta.onset, lines: b.jobs.length, bytesOpus: statSync(webm).size, bytesAac: statSync(m4a).size };
+    for (const j of b.jobs) { const [off, d] = meta.offs[j.key]; files[j.key].bank = name; files[j.key].off = off; files[j.key].dur = d; }
+  }
+  writeFileSync(join(CACHE, 'banks.json'), JSON.stringify(bankCache));
+  console.log(`${plan.length} banks (${built} built, ${plan.length - built} unchanged)`);
+}
+// Publish: only the banks and the manifest; drop per-line files and banks no line refers to any more.
+{ const keep = new Set(Object.keys(banks).flatMap((n) => [`${n}.webm`, `${n}.m4a`]));
+  for (const f of readdirSync(OUT)) if (f !== 'manifest.json' && !keep.has(f)) rmSync(join(OUT, f));
+  for (const f of readdirSync(CACHE)) { const key = f.replace(/\.(webm|m4a|flac)$/, ''); if (f !== 'index.json' && f !== 'banks.json' && (!files[key] || !f.endsWith('.flac'))) rmSync(join(CACHE, f)); } }
 writeFileSync(cacheIndex, JSON.stringify({ files }));
 const castTable: Record<string, VoiceCast & { from: string }> = {};
 for (const j of jobs.values()) if (!castTable[j.speaker]) castTable[j.speaker] = { ...castOf(j.speaker), from: overrides[j.speaker] ? 'override' : mixed.has(aliases[j.speaker] ?? j.speaker) ? 'mixed crowd (pronouns field): six voices, one per line by text' : cast.get(j.speaker)?.pron ? `cast pronouns (${cast.get(j.speaker)!.pron}), age ${cast.get(j.speaker)!.age ?? '?'}` : 'neutral spread (no cast entry)' };
-const totals = Object.values(files).reduce((s, f) => ({ dur: s.dur + f.dur, opus: s.opus + f.bytesOpus, aac: s.aac + f.bytesAac }), { dur: 0, opus: 0, aac: 0 });
-writeFileSync(manifestPath, JSON.stringify({ engine: 'eSpeak NG (Emscripten/WASM build @echogarden/espeak-ng-emscripten 0.3.5, formant synthesis), rendered at build time by tools/audio/voices.ts', targetLufs: TARGET_LUFS, totals, cast: castTable, files }, null, 1) + '\n');
-console.log(`${jobs.size} lines (${done} rendered, ${skipped} from cache, ${failed} failed): ${(totals.dur / 60).toFixed(1)} min, opus ${(totals.opus / 1048576).toFixed(1)} MB, aac ${(totals.aac / 1048576).toFixed(1)} MB`);
+const totals = { dur: Object.values(files).reduce((s2, f) => s2 + f.dur, 0), opus: Object.values(banks).reduce((s2, b) => s2 + b.bytesOpus, 0), aac: Object.values(banks).reduce((s2, b) => s2 + b.bytesAac, 0), banks: Object.keys(banks).length };
+writeFileSync(manifestPath, JSON.stringify({ engine: 'eSpeak NG (Emscripten/WASM build @echogarden/espeak-ng-emscripten 0.3.5, formant synthesis), rendered at build time by tools/audio/voices.ts', targetLufs: TARGET_LUFS, totals, cast: castTable, banks, files }, null, 1) + '\n');
+console.log(`${jobs.size} lines in ${totals.banks} banks (${done} rendered, ${skipped} from cache, ${failed} failed): ${(totals.dur / 60).toFixed(1)} min, opus ${(totals.opus / 1048576).toFixed(1)} MB, aac ${(totals.aac / 1048576).toFixed(1)} MB`);
 
 // Per-file provenance table (docs/AUDIO_SOURCES_VOICES.md), regenerated with the renders: only by the audio stream's own
 // run (npm run audio:voices), never by the deploy build (--soft), so builds on other branches leave the tree clean.
 if (!SOFT) {
   const rows = ['# Voice files: provenance, one row per line', '',
     `Every file in \`public/audio/voice/\` is rendered by \`tools/audio/voices.ts\` from the narrative team's text (\`content/\` on \`claude/sharp-maxwell-jnb6hr\`) with **eSpeak NG 1.51** (formant synthesis, no recorded voice; the program is GPL-3 but its audio output carries no licence obligation). Licence of the files: the project's own. Edits: silence trim, 90 Hz high-pass, loudness normalised to −20 LUFS, encoded with ffmpeg (Opus 16 kb/s VBR \`.webm\`; AAC-LC 20 kb/s at 16 kHz \`.m4a\`). Last render: ${new Date().toISOString().slice(0, 10)}. Generated; do not edit by hand.`, '',
-    `Totals: ${Object.keys(files).length} lines, ${(totals.dur / 60).toFixed(1)} min, Opus ${(totals.opus / 1048576).toFixed(1)} MB, AAC ${(totals.aac / 1048576).toFixed(1)} MB.`, '',
-    '| Key (`<key>.webm`, `<key>.m4a`) | Speaker | Emotion | eSpeak voice | Seconds |', '|---|---|---|---|---|'];
-  for (const [k, f] of Object.entries(files).sort((a, b) => (a[1].speaker + a[0]).localeCompare(b[1].speaker + b[0]))) rows.push(`| ${k} | ${f.speaker} | ${f.emotion} | ${f.voice} | ${f.dur.toFixed(2)} |`);
+    `Totals: ${Object.keys(files).length} lines in ${totals.banks} banks (\`public/audio/voice/<bank>.{webm,m4a}\`), ${(totals.dur / 60).toFixed(1)} min, Opus ${(totals.opus / 1048576).toFixed(1)} MB, AAC ${(totals.aac / 1048576).toFixed(1)} MB.`, '',
+    '| Key | Bank | Speaker | Emotion | eSpeak voice | Seconds |', '|---|---|---|---|---|---|'];
+  for (const [k, f] of Object.entries(files).sort((a, b) => (a[1].speaker + a[0]).localeCompare(b[1].speaker + b[0]))) rows.push(`| ${k} | ${f.bank ?? ''} | ${f.speaker} | ${f.emotion} | ${f.voice} | ${f.dur.toFixed(2)} |`);
   writeFileSync('docs/AUDIO_SOURCES_VOICES.md', rows.join('\n') + '\n');
 }
