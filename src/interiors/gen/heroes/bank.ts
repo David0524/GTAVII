@@ -108,7 +108,7 @@ export function genBank(c: GenCtx) {
   k.room(x0 + 0.03, WALL_T + 0.03, ox1, oz1, 0.012, 3.2, { floor: tint(M.carpetRed, '#3a2a24'), wall: tint(M.paneling, '#4a2e1a'), ceiling: PLASTER }, { x1: [{ s0: odz0 - WALL_T - 0.03, s1: odz0 + 0.9 - WALL_T - 0.03, y0: 0.012, y1: 2.1 }] }, { collide: true });   // inset off the hall's floor and walls (no z-fight); its own front wall inside the facade
   k.portalRect(hall, off, ox1, odz0, ox1, odz0 + 0.9, 0, 2.1);
   k.door(`${u.id}:whitlock`, ox1 + 0.05, 0, odz0, 0.9, 2.1, -Math.PI / 2, 1, { cellA: hall, cellB: off, mat: WALNUT });
-  k.artSlot('sign', ox1 + 0.06, 2.3, odz0 + 0.45, 0.4, 0.1, 1, 0, undefined, undefined, 'int.ashgrove_whitlock_nameplate');   // C. R. WHITLOCK · BRANCH MANAGER
+  k.artSlot('sign', ox1 + 0.06, 2.3, odz0 + 0.45, 0.4, 0.1, 1, 0, undefined, undefined, 'int.ashgrove_whitlock_nameplate');   // G. R. WHITLOCK · BRANCH MANAGER (Gordon Whitlock, content/cast/secondary.json)
   k.at(0, () => {
     P.desk(k, { x: (x0 + ox1) / 2, z: WALL_T + 1.6, yaw: Math.PI }, 1.6, 0.8, WALNUT);
     P.armchair(k, { x: (x0 + ox1) / 2, z: WALL_T + 0.9, yaw: 0 }, tint(M.vinylBrown, '#3a1a10'));
