@@ -12,7 +12,7 @@
 import { voiceKey } from './voiceKey';
 import { findMarker } from './bankMarker';
 
-interface Entry { dur: number; bank?: string; off?: number }
+interface Entry { dur: number; bank?: string; off?: number; speaker?: string }
 interface Bank { opus: string; aac: string; dur: number; onset: number }
 /** A decoded bank, kept as 16-bit samples (half the memory of float; lines are converted when sliced). */
 interface Loaded { pcm: Int16Array; sr: number; shift: number; bytes: number }
@@ -76,6 +76,12 @@ export class VoiceLibrary {
   /** Load the banks these lines are in (a mission or scene starting), without slicing anything yet. */
   preload(lines: { speaker?: string; emotion?: string; text?: string }[]): Promise<unknown> {
     const names = new Set<string>(); for (const l of lines) if (l.text && l.speaker) { const b = this.bankOf(l.speaker, l.emotion, l.text); if (b) names.add(b); }
+    return Promise.all([...names].map((n) => this.loadBank(n)));
+  }
+
+  /** Load every bank holding lines by these speakers (a loading screen: the bark pools the player will hear first). */
+  preloadSpeakers(speakers: string[]): Promise<unknown> {
+    const want = new Set(speakers), names = new Set<string>(); for (const e of Object.values(this.files)) if (e.bank && e.speaker && want.has(e.speaker)) names.add(e.bank);
     return Promise.all([...names].map((n) => this.loadBank(n)));
   }
 

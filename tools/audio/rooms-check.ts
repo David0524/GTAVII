@@ -47,6 +47,7 @@ async function main() {
     rows.push({ id, lvl: m.integrated, p });
     for (let i = a; i < a + 5 * sr; i++) { const g = Math.min(1, (i - a) / (0.05 * sr), (a + 5 * sr - i) / (0.05 * sr)); L.push(l[i] * g); R.push(r[i] * g); } for (let i = 0; i < sr * 0.6; i++) { L.push(0); R.push(0); }
   }
+  if (process.env.DBG) (await import('node:fs')).writeFileSync(`/tmp/claude-0/-home-user-GTAVII/98ae43db-1a71-5331-b40d-ea13879dac74/scratchpad/rooms_${date}.json`, JSON.stringify(rows));
   console.log(`B. distinct (octave profile + level), ${date}`);
   let worst = { d: 1e9, s: '' };
   for (let i = 0; i < rows.length; i++) for (let j = i + 1; j < rows.length; j++) { const d = Math.sqrt(rows[i].p.reduce((s, v, k) => s + (v - rows[j].p[k]) ** 2, 0) / rows[i].p.length) + 0.5 * Math.abs(rows[i].lvl - rows[j].lvl); if (d < worst.d) worst = { d, s: `${rows[i].id} / ${rows[j].id}` }; }

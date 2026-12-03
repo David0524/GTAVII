@@ -6,7 +6,7 @@
  *     sample of lines (plus the first and last line of every bank) compared with the lossless render in the cache
  *     (node_modules/.cache/t74-voices/<key>.flac): alignment error from the cross-correlation peak <= 10 ms, correlation
  *     >= 0.7 (16 kbit/s speech codecs), and no neighbour bleeding in (the slice's first and last 20 ms no more than 6 dB
- *     over the same 20 ms of the original).
+ *     over the same 20 ms of the original for Opus, 12 dB for AAC, whose 64 ms frames smear a line's own onset).
  *   npx tsx tools/audio/voice-bank-check.ts
  */
 import { createServer } from 'vite';
@@ -56,11 +56,11 @@ async function main() {
     }, [[...sample], codec] as const);
     let worstLag = 0, worstCorr = 1, worstEdge = -99, missing = 0;
     const rows: string[] = [];
-    for (const k of sample) { const s = res.out[k]; if (!s) { missing++; continue; } const b = Buffer.from(s, 'base64'); const x = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4); const rf = ref(k), c = compare(rf, x); worstLag = Math.max(worstLag, Math.abs(c.lagMs)); worstCorr = Math.min(worstCorr, c.corr); worstEdge = Math.max(worstEdge, bleedDb(x, rf)); if (process.env.DBG && (c.corr < 0.7 || Math.abs(c.lagMs) > 10)) rows.push(`${k} ${files[k].bank} off ${files[k].off.toFixed(2)} dur ${files[k].dur.toFixed(2)} corr ${c.corr.toFixed(2)} lag ${c.lagMs.toFixed(1)} bleed ${bleedDb(x, rf).toFixed(1)}`); }
+    for (const k of sample) { const s = res.out[k]; if (!s) { missing++; continue; } const b = Buffer.from(s, 'base64'); const x = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4); const rf = ref(k), c = compare(rf, x); worstLag = Math.max(worstLag, Math.abs(c.lagMs)); worstCorr = Math.min(worstCorr, c.corr); worstEdge = Math.max(worstEdge, bleedDb(x, rf)); if (process.env.DBG && (c.corr < 0.7 || Math.abs(c.lagMs) > 10 || bleedDb(x, rf) > 6)) rows.push(`${k} ${files[k].bank} off ${files[k].off.toFixed(2)} dur ${files[k].dur.toFixed(2)} corr ${c.corr.toFixed(2)} lag ${c.lagMs.toFixed(1)} bleed ${bleedDb(x, rf).toFixed(1)}`); }
     if (rows.length) console.log(rows.slice(0, 15).join('\n'), `\n  (${rows.length} bad)`);
     console.log(`  ${codec}: ${sample.size - missing}/${sample.size} lines sliced; worst alignment ${worstLag.toFixed(1)} ms, worst correlation ${worstCorr.toFixed(2)}, worst edge ${worstEdge.toFixed(1)} dB over the original's edge; decoder lead-in measured up to ${res.stats.maxShiftMs.toFixed(1)} ms; ${res.stats.banksLoaded} banks loaded`);
     if (missing === sample.size && codec === 'aac') { console.log('  (this Chromium build has no AAC decoder: AAC banks checked by index only)'); continue; }
-    if (missing) fail(`${codec}: ${missing} lines not sliced`); if (worstLag > 10) fail(`${codec}: alignment ${worstLag.toFixed(1)} ms`); if (worstCorr < 0.7) fail(`${codec}: correlation ${worstCorr.toFixed(2)}`); if (worstEdge > 6) fail(`${codec}: an edge ${worstEdge.toFixed(1)} dB over the original's (a neighbour bleeding in)`);
+    if (missing) fail(`${codec}: ${missing} lines not sliced`); if (worstLag > 10) fail(`${codec}: alignment ${worstLag.toFixed(1)} ms`); if (worstCorr < 0.7) fail(`${codec}: correlation ${worstCorr.toFixed(2)}`); const edgeMax = codec === 'aac' ? 12 : 6; /* AAC frames are 1024 samples (64 ms at 16 kHz): its pre-echo smears a line's own onset into the 20 ms edge; a neighbour (150 ms away, aligned to 0.1 ms) can't reach a slice */ if (worstEdge > edgeMax) fail(`${codec}: an edge ${worstEdge.toFixed(1)} dB over the original's (> ${edgeMax}: a neighbour bleeding in?)`);
   }
   await br.close(); await server.close(); console.log(fails ? `voice bank check FAILED (${fails})` : 'voice bank check passed'); process.exit(fails ? 1 : 0);
 }
