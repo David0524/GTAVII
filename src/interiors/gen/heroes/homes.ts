@@ -18,6 +18,7 @@ import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
 import { W as WM } from '../../kit/wear';
+import { kitchenRun, type KitchenStyle } from '../../kit/kitchen';
 import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
@@ -156,9 +157,20 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   k.portalRect(ck, cbt, bath[2], bz0, bath[2], bz1, y0, y0 + 2.05);
   k.door(`${u.id}:bath`, bath[2] + 0.05, y0, bz0, 0.8, 2.05, Math.PI / 2, -1, { cellA: ck, cellB: cbt, mat: tint(M.enamelWhite, '#d8d0bc') });
   // fixtures common to both: kitchen run, bath fixtures, ceiling lights
+  // the kitchen run along the corridor wall (kit/kitchen.ts): sink, counter, gas range, refrigerator; wall cabinets; a
+  // breakfast table when the room is deep enough. Grand flats get white enamel and chrome, co-op flats mint and maple.
   k.use(ck); k.at(y0, () => {
-    P.counter(k, { x: kitchen[0] + 0.1, z: kitchen[3] - 0.65, yaw: 0 }, Math.max(1.2, kitchen[2] - kitchen[0] - 0.9), { top: M.formicaCream, front: tint(M.enamelWhite, '#e8e0cc'), h: 0.9, overhang: 0.03 });
-    G.bb(k, { x: kitchen[2] - 0.4, z: kitchen[3] - 0.35, yaw: 0 }, -0.33, 0, -0.32, 0.33, 1.6, 0.32, M.enamelWhite, 0.06, { collide: 'cover' }); // rounded refrigerator
+    const ks: KitchenStyle = s.grand
+      ? { front: tint(M.enamelWhite, '#e8e4da'), top: tint(M.formicaCream, '#d8d0bc'), appliance: tint(M.enamelWhite, '#f0ece4'), uppers: tint(M.enamelWhite, '#e8e4da'), grade: 4 }
+      : { front: tint(M.enamelWhite, '#b8d0bc'), top: tint(M.formicaCream, '#e0d4b0'), appliance: tint(M.enamelWhite, '#ece6d8'), uppers: tint(M.woodLight, '#b08a5a'), grade: 3 };
+    const kf = { x: kitchen[0], z: kitchen[3] - 0.62, yaw: 0 };
+    kitchenRun(k, kf, 0.05, kitchen[2] - kitchen[0] - 0.05, ks, (fx) => G.bb(k, { x: kitchen[0] + fx + 0.36, z: kitchen[3] - 0.35, yaw: 0 }, -0.33, 0, -0.32, 0.33, 1.6, 0.32, ks.appliance, 0.06, { collide: 'cover' }));
+    if (kitchen[3] - kitchen[1] > 3.2 && kitchen[2] - kitchen[0] > 2.4) {
+      const tx = (kitchen[0] + kitchen[2]) / 2, tz = kitchen[1] + (kitchen[3] - kitchen[1] - 0.62) / 2;
+      G.dinetteTable(k, { x: tx, z: tz, yaw: 0 }, 0.9, 0.7, s.grand ? tint(M.formicaCream, '#e8e0cc') : M.formicaTeal);
+      G.dinetteChair(k, { x: tx - 0.6, z: tz, yaw: -Math.PI / 2 }, s.grand ? tint(M.vinylBrown, '#8a6a4a') : M.vinylGreen);
+      G.dinetteChair(k, { x: tx + 0.6, z: tz, yaw: Math.PI / 2 }, s.grand ? tint(M.vinylBrown, '#8a6a4a') : M.vinylGreen);
+    }
   });
   P.globeLight(k, (kitchen[0] + kitchen[2]) / 2, (kitchen[1] + kitchen[3]) / 2, y0 + H, 1.6);
   k.use(cbt); k.at(y0, () => { G.clawfootTub(k, { x: bath[0] + 0.85, z: bath[3] - 0.45, yaw: 0 }); P.sink(k, { x: bath[2] - 0.35, z: bath[1] + 0.3, yaw: Math.PI }); });

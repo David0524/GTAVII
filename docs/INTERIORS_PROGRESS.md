@@ -615,3 +615,19 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - The concourse is still a big open hall: real 1974 Penn had retail islands, low soffits and a cramped LIRR side. A density pass with partitions comes next.
   - The 7th Ave sidewalk kiosk and railings are the engine's (request 12).
 - **Art ids for narrative:** int.penn_station_sign, int.penn_wayfinding, int.penn_departures_board, int.penn_amtrak_tickets, int.penn_lirr_tickets, int.penn_track_0..2, int.penn_police_post, int.penn_information, int.penn_7th_ave_exit, int.penn_ind_tablet.
+
+## Kitchen dressing pass (2026-12-03)
+- **Board:** docs/interiors/homes_kitchens_v1.jpg (Nick's kitchen, left; Delphine's, right).
+- **New kit module kit/kitchen.ts.** `kitchenRun` lays out one wall: refrigerator, gas range, base cabinets and a porcelain sink with a gooseneck faucet, then wall cabinets and a hood shelf. Its parts:
+  - the gas range has a backguard and clock panel, four grates, knobs and a chrome oven handle;
+  - the base cabinets have a formica top with a steel edge band, door seams and knobs;
+  - grade-aware clutter: canisters, bread box, toaster, dish rack, a pot on the front burner, a dish towel on the oven handle.
+- **Homes:**
+  - Nick's grand flat: white enamel and chrome, plus a breakfast table.
+  - Delphine's co-op: mint cabinets and maple uppers.
+  - Kitchens over 3.2 m deep get a dinette.
+- **Earlier the same day (cutscene set dressing for UI):**
+  - Corwin lobby armchairs by the street window (m30).
+  - The m22 broadcast rows and radio, shown only while the `cine.m22_lobby` flag is set.
+  - The beauty shop's vacant state before `mission.lease` (FOR LEASE, dust sheets), plus a shampoo sink.
+  - Kit: foldingChair, cardTable, tableRadio.
