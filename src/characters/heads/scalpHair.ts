@@ -9,6 +9,7 @@
 import * as THREE from 'three/webgpu';
 import type { HeadAsset, fitHead } from './rocketbox';
 import { hairMaterial } from '../render/materials';
+import { strandTangents } from '../render/meshes';
 import { KIND } from '../build/MeshBuilder';
 import type { Appearance } from '../body/appearance';
 
@@ -76,6 +77,8 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
   geo.setAttribute('m0', new THREE.BufferAttribute(Float32Array.from(out.M0), 4));
   geo.setAttribute('m1', new THREE.BufferAttribute(Float32Array.from(out.M1), 4));
   geo.setIndex(new THREE.BufferAttribute(Uint32Array.from(out.I), 1));
+  // the hair material reads a strand tangent (its cards path); shells take the combed-down direction, but the attribute must exist
+  geo.setAttribute('tangent', new THREE.BufferAttribute(strandTangents(geo.attributes.position.array, geo.attributes.uv.array, out.I, out.P.length / 3), 4));
   geo.computeBoundingSphere();
   const m = new THREE.SkinnedMesh(geo, hairMaterial());
   m.bind(skeleton, bindMatrix);

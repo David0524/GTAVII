@@ -54,6 +54,8 @@ export async function runCharactersTest() {
   if (qp.get('dbg') === 'skin') { const mm = characterMaterial(); mm.colorNode = surfaceNodes().skinDet; mm.normalNode = null; }
   if (qp.get('dbg') === 'fabric') { const mm = characterMaterial(); mm.colorNode = surfaceNodes().detail; mm.normalNode = null; }
   if (qp.get('dbg') === 'nobump') characterMaterial().normalNode = null;
+  // dbg=slot: skin grey, top red, bottom blue, outer green, shoes yellow, accessories magenta (which piece is showing where)
+  if (qp.get('dbg') === 'slot') { const mm = characterMaterial(); const sl = attribute('slot', 'float'); mm.colorNode = sl.lessThan(0.5).select(vec3(0.5), sl.lessThan(1.5).select(vec3(0.9, 0.1, 0.1), sl.lessThan(2.5).select(vec3(0.1, 0.2, 0.9), sl.lessThan(3.5).select(vec3(0.1, 0.8, 0.1), sl.lessThan(4.5).select(vec3(0.9, 0.9, 0.1), vec3(0.9, 0.1, 0.9)))))); mm.normalNode = null; }
   factory.setClimate({ heat: 0.7 });
   const report: any = { backend, scene, factoryMs: +factoryMs.toFixed(0), note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
@@ -89,6 +91,23 @@ export async function runCharactersTest() {
     for (let i = 0; i < 3; i++) { const t0 = performance.now(); tick(1 / 60); draw(); frameMs.push(performance.now() - t0); }
     report.renderMsSoftware = frameMs;
     // static capture: stop rendering so the headless screenshot isn't starved by software frames
+    // ?readback=1: the frame as a PNG in the report, copied off the canvas in the same task as the draw (headless WebGPU
+    // never presents the canvas to a page screenshot): report.readback = { coverage (share of non-background pixels), png }
+    if (qp.has('readback')) {
+      // rendered into a target (same scene and camera) and read back: a WebGPU canvas is cleared once presented
+      const W = 400, H = Math.round(400 * innerHeight / innerWidth), rt = new THREE.RenderTarget(W, H);
+      const r = renderer as unknown as THREE.WebGPURenderer;
+      r.setRenderTarget(rt); r.render(world, camera); r.setRenderTarget(null);
+      const px = await r.readRenderTargetPixelsAsync(rt, 0, 0, W, H) as Uint8Array;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const cx = cv.getContext('2d')!, im = cx.createImageData(W, H);
+      // WebGPU rows run top-down, WebGL bottom-up
+      for (let y = 0; y < H; y++) { const sy = backend === 'webgpu' ? y : H - 1 - y; im.data.set(px.subarray(sy * W * 4, sy * W * 4 + W * 4), y * W * 4); }
+      cx.putImageData(im, 0, 0);
+      const d = im.data, bg = [0x2a, 0x25, 0x22]; let hit = 0;
+      for (let k = 0; k < W * H; k++) if (Math.abs(d[k * 4] - bg[0]) + Math.abs(d[k * 4 + 1] - bg[1]) + Math.abs(d[k * 4 + 2] - bg[2]) > 24) hit++;
+      report.readback = { coverage: +(hit / (W * H)).toFixed(4), png: cv.toDataURL('image/png') };
+    }
     requestAnimationFrame(() => { draw(); (window as any).__CHAR = { ready: true, report }; });
   } else {
     const clock = new THREE.Timer();
@@ -318,7 +337,20 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   else { const w = n * gap; camera.fov = 26; camera.position.set(0, 1.2, Math.max(5.5, w * 1.12 + 1.5)); camera.lookAt(0, 0.92, 0); camera.updateProjectionMatrix(); }
   // cam=x,y,z,tx,ty,tz[,fov]: explicit framing (boards)
   if (qp.get('cam')) { const c = qp.get('cam')!.split(',').map(Number); camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); if (c[6]) camera.fov = c[6]; camera.updateProjectionMatrix(); }
-  report.people = chars.map((c) => ({ seed: c.desc.seed, hero: c.desc.hero, sex: c.appearance.sex, age: c.appearance.age, hair: c.appearance.hair.style, facialHair: c.appearance.facialHair, top: c.outfit.top.kind, bottom: c.outfit.bottom.kind, outer: c.outfit.outer?.kind ?? null, shoes: c.outfit.shoes.kind, hat: c.outfit.hat?.kind ?? null, props: c.outfit.props, tris: c.stats.tris, draws: c.stats.draws, buildMs: +c.stats.buildMs.toFixed(1) }));
+  // hair height: the top of the hair draw (bind-pose bounds, idle pose is close) above the head joint (m): the coily crop's measure
+  const hairSub = new Map<Character, number>();
+  const hairTop = (c: Character) => { try {
+    c.object.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    c.object.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as { hairWeightNode?: unknown }).hairWeightNode !== undefined) box.expandByObject(m); });
+    // which part is highest (sub: 0 scalp shell, 1 beard, 2 brows/lashes, 4 cards, 5 face) — the debug for the crop
+    let top = -1e9, sub = -1; c.object.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || (m.material as { hairWeightNode?: unknown }).hairWeightNode === undefined) return;
+      const P = m.geometry.attributes.position, M1 = m.geometry.attributes.m1; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y > top) { top = y; sub = M1 ? M1.getY(i) : -1; } } });
+    hairSub.set(c, sub);
+    return box.isEmpty() ? null : +(box.max.y - c.jointWorld('Head').y).toFixed(3);
+  } catch (e) { return String(e).slice(0, 120); } };
+  report.conform = (globalThis as { __conform?: unknown }).__conform;
+  report.people = chars.map((c) => ({ hairTop: hairTop(c), hairTopSub: hairSub.get(c), seed: c.desc.seed, hero: c.desc.hero, sex: c.appearance.sex, age: c.appearance.age, hair: c.appearance.hair.style, facialHair: c.appearance.facialHair, top: c.outfit.top.kind, bottom: c.outfit.bottom.kind, outer: c.outfit.outer?.kind ?? null, shoes: c.outfit.shoes.kind, hat: c.outfit.hat?.kind ?? null, props: c.outfit.props, tris: c.stats.tris, draws: c.stats.draws, buildMs: +c.stats.buildMs.toFixed(1) }));
   // disarm=<start s> (leads scene): Teddy takes Nick's pistol (Character.disarm / disarmed); Delphine hidden
   const disarmAt = scene === 'leads' && qp.has('disarm') ? num('disarm', 0.9) : -1;
   if (disarmAt >= 0 && chars.length >= 3) {

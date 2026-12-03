@@ -1867,3 +1867,42 @@ delphine:act3    mh_delphine_suit
 - **Result:** no flaps from the front, side or back. A faint line remains where the two necks meet at the nape (a shading step, not geometry). A/B with `?oldneck=1`.
 - **Coverage:** the build worker gets the same profile, so ICT pool heads in the crowd's near ring are fixed too.
 - **vs GTA V/VI/RDR2:** their heads and bodies are authored as one mesh or with a hidden seam under the collar. Ours stitches a separately sourced CC-BY head onto a CC0 body, and from this change the seam no longer reads at close-up distance on bare necks.
+
+### P0: floating heads on WebGPU, and holes in garment backs (2026-12-03) — shot 77
+- **Floating heads (user playtest):**
+  - WebGPU binds at most 8 vertex buffers per pipeline by default; WebGL allows 16. Our meshes kept each attribute in its own buffer:
+    - body + procedural garments: 11 (position, normal, uv, uv1, skin index/weight, cA, cB, m0, m1, slot);
+    - hair: 12 (with the strand tangent);
+    - crowd LODs: 11 + 4 instanced.
+  - On WebGPU those pipelines failed validation (`Vertex buffer count (10) exceeds the maximum number of vertex buffers (8)`, reproduced headless on Dawn/SwiftShader) and didn't draw. Only the heads (8 or fewer) did.
+  - **Fix:** `render/meshes.ts packVertexBuffers` interleaves every float attribute into one buffer (skin indices stay separate), leaving 2–3 buffers.
+  - It is applied to every mesh a Character builds (body, garment kits, heads, hair) at the end of the build, and to the crowd's instanced LODs (per-vertex floats in one buffer, plus the 4 instanced ones).
+  - `tests/vertex-buffers.test.ts`: checks values are preserved and that built characters (2 seeds × LOD 0/2, body and hair) fit in 3 buffers.
+  - Headless WebGPU: the pipeline errors are gone. A visual check didn't work, because SwiftShader's WebGPU never presents the canvas to a screenshot, and readback of the full scene times out.
+- **Holes in shirt and trouser backs** (engine street shots; lineup from behind, top of board 77):
+  - These are the procedural pieces, not the kits.
+  - Under a long-sleeved jacket the shirt keeps only its cuffs, so it has an armhole cut loop at the back of the armpit.
+  - Every cut loop is Taubin-relaxed 16 times to clean its zigzag. Over that concave patch the loop pulled into chords off the surface and out through the jacket as pale shards.
+  - Ray test on a suit: 84 of 391 upper-back shirt vertices sat outside the jacket.
+  - **Fixes:**
+    - (1) Under a long-sleeved jacket or coat the shirt keeps only its front (the opening), its collar trim and its cuffs. Its back is never visible, so it isn't built (`?shirtback=1` restores it).
+    - (2) Cut-loop relaxing is capped at 4 mm per vertex (`?noloopcap=1`).
+    - (3) `build/layering.ts` runs a post-build layering pass over the pieces: each vertex of an inner piece (a shirt under a jacket or coat; tucked under trousers, or trousers under an untucked hem) is ray-cast outwards; where the outer piece is within 2 cm inside or less than 4 mm outside, the inner vertex goes 4 mm under it. Where the ray misses, the nearest outer vertex's tangent plane is used. Trims are excluded (a collar worn over the lapels stays out). `?nolayer2=1` turns the pass off.
+- **Still visible:** the 1974 spread-collar wings catch the jacket's shoulder line in side views. Props carried against a skirt read as pale patches.
+- **vs GTA V/VI/RDR2:** their clothing is authored in layers with proxy collision, so it never shows the inner layer. Our procedural layering is now ordered by construction plus a post-build check, but it is still a generator, not authored garments.
+
+### Cast sheets, the coily crop, greying at the temples (2026-12-03)
+- **Cast sheets wear only what they name:**
+  - Delroy's random horn-rim glasses came from the base outfit generator; the sheet never mentions glasses. Hats and glasses now come only from the wardrobe text, or from glasses written into the face line.
+  - "Cabbie cap" now reads as a newsboy cap.
+- **Hat crowns** are stretched to clear the skull top by 12 mm. Delroy's skull top is 17 cm above the head joint, and it came through his cap.
+- **`afroShort`** (Delroy): a close crop on the round-volume grid that follows the scalp (9 mm, plus 8 mm on top) instead of a sphere round the head centre. The hair top above the head joint went from 0.248 m to 0.189 m (new `hairTop` in the scene report).
+  - Under a hat the crop is pressed flat from the band up, and nothing is built above the band.
+  - (The earlier "afroShort too tall" was partly this, and partly Delroy's tall skull: no pool head matched him, so he's on our generated head.)
+  - `?oldcrop=1` gives the A/B.
+- **Greying at the temples:** `appearance.hair.greyAt = 'temples'` from the sheet ("going grey at the temples"). The grey gathers at the sides and sideburns and the crown stays dark. Before, 30% grey strands everywhere read as light grey all over on black hair.
+- **Honest state of the cast close-ups:**
+  - Generated faces (Odessa, Anna, Mi-sook) are weak next to the pool heads.
+  - White card hair (Odessa, Nick) still reads as sheets.
+  - Anna's headscarf reads as a beanie.
+  - Oversight's list, in order: Nick's card hair, Teddy's lip smear, a backlit SSS check, irises, dark skin reading flat in warm interiors, Odessa's hair, drape on women's garments, outfit variety, the floating ambient ped.
