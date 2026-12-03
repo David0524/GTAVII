@@ -1084,6 +1084,28 @@ async function main() {
       await sheet(page, ws, 2, 640, 400, 'hansom_wear_runaway.jpg', wl);
     }
 
+    // ------------------------------------------------------------------ horse on uneven ground: the hill's 8% road and a 15 cm kerb
+    if (only.has('horseground')) {
+      await open(page, 'mode=drive&quality=high');
+      const aspect = await page.evaluate(() => window.__VEH.camera.aspect);
+      const camH = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, hfov: number) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, 2 * Math.atan(Math.tan(hfov * Math.PI / 360) / aspect) * 180 / Math.PI]); return snap(page); };
+      const put = (x: number, z: number, yaw: number, input: { speed: number; state: string }, secs: number) => page.evaluate(([x, z, yaw, input, secs]) => {
+        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: 40, z: 160, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses();
+        const e = V.addHorse({ seed: 3, lod: 0, tack: 'halter' }, { x, z, yaw }, input); V.simulate(secs);
+        const p = e.h.object.position; return { x: p.x, y: p.y, z: p.z, slope: e.h.gait.slope };
+      }, [x, z, yaw, input, secs] as [number, number, number, any, number]);
+      const gs: Buffer[] = [], gl: string[] = [];
+      let r = await put(-100, 20, 0, { speed: 0, state: 'stand' }, 1.5);
+      gs.push(await camH(r.x + 7, r.y + 0.55, r.z - 0.3, r.x, r.y + 0.75, r.z - 0.3, 50)); gl.push(`standing on the hill road, facing uphill (8%): trunk pitched ${(r.slope * 180 / Math.PI).toFixed(1)} deg, all four hooves on the slope`);
+      r = await put(-100, 26, 0, { speed: 1.4, state: 'walk' }, 3);
+      gs.push(await camH(r.x + 7, r.y + 0.55, r.z - 0.3, r.x, r.y + 0.75, r.z - 0.3, 50)); gl.push('walking uphill: planted hooves on the road surface, the topline follows the grade');
+      r = await put(6.05, -20, -Math.PI / 2, { speed: 0, state: 'stand' }, 1.5);
+      gs.push(await camH(r.x + 0.2, r.y + 0.45, r.z + 5.6, r.x + 0.2, r.y + 0.7, r.z, 50)); gl.push('standing at the kerb: fore feet up on the 15 cm sidewalk, hind feet in the road');
+      r = await put(2.0, -20, -Math.PI / 2, { speed: 1.4, state: 'walk' }, 3.1);
+      gs.push(await camH(r.x + 0.2, r.y + 0.45, r.z + 5.6, r.x + 0.2, r.y + 0.7, r.z, 50)); gl.push('stepping up the kerb at a walk: each hoof lifts clear of the edge and lands on top');
+      await sheet(page, gs, 2, 640, 400, 'horse_ground.jpg', gl);
+    }
+
     // ------------------------------------------------------------------ horse anatomy close-ups (fast iteration board)
     if (only.has('anatomy')) {
       await open(page, 'mode=drive&quality=high');

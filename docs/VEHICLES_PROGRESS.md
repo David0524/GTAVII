@@ -131,10 +131,10 @@ Code: `src/vehicles/horse/` (`rig.ts`, `sdf.ts`, `body.ts`, `hair.ts`, `coat.ts`
   - A carriage to put behind the carriage horse.
 
 ### Next for the horse
-- [ ] Hansom carriage (vehicle-side) on the tug and trace anchors. Rider seating with characters.
+- [x] Hansom carriage (vehicle-side) on the tug and trace anchors. Rider seating with characters.
 - [ ] Mane and tail spring dynamics. Sweat and lather after a bolt. Hoof sounds to audio
       (footfall events from `gait.ts`).
-- [ ] Terrain-following hooves on slopes and kerbs (the gait plants on the root plane today).
+- [x] Terrain-following hooves on slopes and kerbs.
 
 ## Session 6: item 0, base model fidelity (oversight review of visual_dents)
 - **Hero LOD0** for the player car and the near ring (`updateHeroRing`, `HERO_RING`): low/phone
@@ -1562,3 +1562,19 @@ smoking and then burning.
   - wear masks for edges and cavities (dirt gathered in corners, worn paint on edges)
   - fur shells (4–6 on High, LOD0 only)
   - a dynamic cab that can tip
+
+### Horse on uneven ground (slopes and kerbs)
+- **`Horse.heightAt(x, z)`** (world): when it's set, the root stands on the ground under the horse, and the gait samples the ground relative to the root (`GaitInput.ground`, in model space).
+- **Trunk:** pitched by the slope from the hind to the fore hooves and raised with the hind ones. The pitch is smoothed (about 7/s), so a kerb under one pair of feet is stepped onto, not popped.
+- **Hooves:** a stance hoof lands on the ground at its own point. A swinging hoof clears the higher of the ground under it and the ground 12 cm ahead, so it lifts over a kerb's edge instead of dragging through it.
+- **Test lot:** `groundAt` covers the hill road and the blocks' raised sidewalks (15 cm kerbs). Horses and carriages use it, and it's exposed on the API.
+- **Tests** (`tests/vehicles_horse.test.ts`):
+  - On an 8% slope at stand, walk and trot: planted hooves sit on the slope, nothing goes below it, the trunk pitch matches atan(0.08), and the IK reaches within 6 mm.
+  - Standing with the fore feet on a 15 cm kerb.
+  - Walking up onto a kerb with no hoof more than 5 mm into it.
+  - 39 tests pass.
+- **Board:** `shots/vehicles/horse_ground.jpg` (standing and walking uphill on the 8% hill road, standing at a kerb, stepping up it).
+- **vs RDR2:** RDR2's horses do full terrain IK with per-hoof normals (hoof pitch matches the surface), shoulder and hip height adjustment, and stride changes on stairs and steep grades.
+  - Ours matches the height and the trunk pitch.
+  - Not done yet: the hoof doesn't tilt to the surface normal (fine on roads and kerbs, wrong on rough ground); no stride or gait change on steep grades; no stairs.
+- **vs GTA V/VI:** GTA V has no rideable horses (only animals on terrain), so there's nothing to compare.

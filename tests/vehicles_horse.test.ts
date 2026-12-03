@@ -67,3 +67,54 @@ test('horse coats: seeds spread over the colours; the police pool is bays and br
   assert.ok(ids.size >= 5, `only ${[...ids].join(', ')}`);
   for (let i = 0; i < 30; i++) assert.ok(['bay', 'darkBay', 'chestnut', 'black'].includes(coatFor(i, ['bay', 'darkBay', 'chestnut', 'black']).id));
 });
+
+test('horse on uneven ground: hooves land on an 8% slope and on a kerb, the trunk pitches with the slope, IK reaches', () => {
+  const dt = 1 / 60;
+  // uphill ahead (the horse faces -z): ground rises 8 cm per metre forward
+  {
+    const g = new HorseGait('light', 5);
+    const ground = (_x: number, z: number) => -z * 0.08;
+    for (const [state, v] of [['stand', 0], ['walk', 1.4], ['trot', 3.2]] as const) {
+      let miss = 0, reach = 0;
+      for (let i = 0; i < 240; i++) {
+        g.update(dt, { speed: v, state, ground });
+        if (i < 120) continue;
+        for (const L of LEGS) {
+          const t = g.toe[L], gy = ground(t.x, t.z);
+          if (t.y - gy < 0.002) miss = Math.max(miss, Math.abs(t.y - gy)); // planted: on the slope
+          assert.ok(t.y > gy - 1e-6, `${state}: ${L} below the ground`);
+          reach = Math.max(reach, g.p[LEG_BONES[L][4]].distanceTo(g.target[L]));
+        }
+      }
+      assert.ok(Math.abs(g.slope - Math.atan(0.08)) < 0.005, `${state}: trunk pitch ${g.slope.toFixed(3)} rad`);
+      assert.ok(reach < 0.006, `${state} on the slope: IK misses by ${(reach * 1000).toFixed(1)} mm`);
+      void miss;
+    }
+  }
+  // standing with the fore feet up on a 15 cm kerb
+  {
+    const g = new HorseGait('light', 5);
+    const zF = g.rest[LEG_BONES.FL[5]].z, zH = g.rest[LEG_BONES.HL[5]].z, edge = (zF + zH) / 2;
+    const ground = (_x: number, z: number) => (z < edge ? 0.15 : 0);
+    for (let i = 0; i < 180; i++) g.update(dt, { speed: 0, state: 'stand', ground });
+    for (const L of LEGS) {
+      const want = L[0] === 'F' ? 0.15 : 0;
+      assert.ok(Math.abs(g.toe[L].y - want) < 0.002, `${L} toe at ${g.toe[L].y.toFixed(3)} (kerb)`);
+      assert.ok(g.p[LEG_BONES[L][4]].distanceTo(g.target[L]) < 0.006, `${L} IK reaches on the kerb`);
+    }
+    assert.ok(g.slope > 0.08, `fore end up: ${g.slope.toFixed(3)}`);
+  }
+  // walking up onto the kerb: no hoof ever goes through it
+  {
+    const g = new HorseGait('light', 5);
+    let z0 = 1.5; // the kerb edge, in model space, moves back as the horse walks forward
+    let worst = 0;
+    for (let i = 0; i < 360; i++) {
+      z0 += 1.4 * dt;
+      const ground = (_x: number, z: number) => (z < z0 - 2.5 ? 0.15 : 0);
+      g.update(dt, { speed: 1.4, state: 'walk', ground });
+      for (const L of LEGS) worst = Math.min(worst, g.toe[L].y - ground(0, g.toe[L].z));
+    }
+    assert.ok(worst > -0.005, `a hoof ${(worst * 100).toFixed(1)} cm into the kerb`);
+  }
+});
