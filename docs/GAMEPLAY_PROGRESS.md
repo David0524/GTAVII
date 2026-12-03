@@ -1412,3 +1412,41 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - In the fixtures, Mercer is now Halvorsen and Delacorte is now Valmonde.
   - The fence formerly shown as "Mercer" is now "Halloran". Its id `fence.mercer` is unchanged.
 - **Tests:** `interactable.test.ts` (3). The verb tables are checked against `contextAction`'s own type, so a new verb can't ship without a prompt kind. 310 pass in all.
+
+## Escape bench: a naive player, stamina, being run down (2026-12-03, oversight follow-up)
+- **The naive variant** (`escapeRun(..., naive)`): he only knows the units he can see from the corner (60 m, clear line). The skilled player knows them all.
+- **Bench fixes** (the old table flattered the player):
+  - An arrest clears the report, and the bench checked "report gone" first, so an arrest would have been scored as an escape. Arrests now come from the `arrested` event.
+  - Only the cuffs count as caught. A stop he bolts from does not.
+  - The fugitive now runs on the game's own stamina: a 5 m/s sprint while he has the wind, then a 3.2 m/s jog. Before, he sprinted forever.
+- **Game fixes the naive runs exposed:**
+  - **Resisting is now one charge per report.** Before, each bolt from a stop added +0.8 heat. A naive L5 runner who blundered into three cars was pinned at the 6.5 cap for five minutes.
+  - **Run down** (`CATCH`, event `runDown`). A cop on foot within 1.5 m of a man who's only jogging (under 4.2 m/s) tackles him. A radio car that pulls within 3.5 m puts two officers on him. A full sprint still slips them. Before, nobody could arrest a man who wasn't nearly stopped, so a chase with cars could run forever.
+- **Results** (median of 3 seeded starts; "caught" = arrested, "cap" = 900 s with no result):
+
+  **Skilled player:**
+
+  | Level | Target (run) | Run | Alley | Bar | Subway | Change |
+  |---|---|---|---|---|---|---|
+  | 1 | 30–75 s | 65 s | 51 s | 44 s | 65 s | 49 s |
+  | 2 | 60–150 s | 119 s | 92 s, 1 caught | 79 s | 119 s | 89 s |
+  | 3 | 100–240 s | 159 s | 119 s, 1 caught | 99 s | 146 s | 114 s |
+  | 4 | 160–360 s | 226 s | 150 s, 1 caught | 123 s | 161 s | 142 s |
+  | 5 | 240–540 s | 286 s | 187 s, 2 caught | 153 s | 260 s, 1 cap | 192 s |
+
+  **Naive player:**
+
+  | Level | Run | Alley | Bar | Subway | Change |
+  |---|---|---|---|---|---|
+  | 1 | 65 s | 51 s | 44 s | 65 s | 49 s |
+  | 2 | 119 s | 92 s, 1 caught | 79 s | 119 s | 89 s |
+  | 3 | 159 s | 119 s, 1 caught | 99 s | 146 s | 114 s |
+  | 4 | 258 s, 1 caught | 150 s, 1 caught | 123 s | 161 s, 1 caught | 142 s |
+  | 5 | 309 s, 2 caught | 187 s, 2 caught | 153 s | 2 caught, 1 cap | 192 s |
+- **Reading the results:**
+  - **L1–L3 are the same for both players.** A fleeing man never meets a second unit before the report cools, so knowing where they are doesn't matter.
+  - **At L4–L5 a naive player who just keeps moving gets caught** (2 of 3 at L5). The ones who escape take 1.1–1.15× the skilled time.
+  - **Getting off the street** (a bar, or new clothes) never got anyone caught at any level, skilled or naive. That is the intended lesson of the top tiers: you can't simply outrun the surge.
+  - **An alley is a gamble.** Half sight means the cop who does see him is close. Five of 15 skilled alley runs ended in cuffs.
+  - **One L5 subway run hit the 900 s cap.** It is not diagnosed yet.
+- **Tests:** `chase_feel.test.ts` now has 7 tests, including run-down and one resisting charge. 311 pass in all.

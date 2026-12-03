@@ -4,12 +4,13 @@
  * World: a Manhattan grid of brick blocks (avenues every 250 m, streets every 80 m) that blocks line of sight, over
  * gameplay's three default precincts. The police are gameplay's own (reports, dispatch by tier, sight, search,
  * decay); the bench stands in for the sim and walks/drives each unit along the streets toward the target gameplay
- * gives it, at gameplay's pace (`externalMovement`). The player flees along the grid: runs (5 m/s) while a unit sees
- * him, walks (1.4 m/s) otherwise, and at each corner turns away from the nearest units.
+ * gives it, at gameplay's pace (`externalMovement`). The player flees along the grid: runs while a unit sees him (5 m/s sprint on the game's stamina,
+ * then a 3.2 m/s jog), walks (1.4 m/s) otherwise, and at each corner turns away from the nearest units. Skilled: he knows where every
+ * unit is (an upper bound). Naive (a real player): he only knows the units he can see from the corner (60 m, clear line).
  * Strategies once the police have lost sight: run (keep moving), alley (step into the nearest alley mouth and wait in
  * the shadow: half sight), hide (duck into the nearest doorway: a bar, a lobby;
  * indoors), subway (walk to the next corner and down the stairs), change (change clothes on the spot, then walk on).
- * Escape = the report is gone (phase 'none'). Caught = a unit reaches arrest/encounter within 2 m. Cap 900 s.
+ * Escape = the report is gone (phase 'none'). Caught = an arrest (a stop he bolts from is not). Cap 900 s.
  *   npx tsx tools/gameplay/escapeBench.ts → docs/gameplay_escape_report.json (the table); the test suite runs a slice.
  */
 import { Gameplay } from '../../src/gameplay/index';
@@ -46,7 +47,11 @@ function gridStep(p: { x: number; z: number }, tx: number, tz: number, step: num
   if (onAve) { p.z += Math.sign(tz - p.z) * Math.min(step, Math.abs(tz - p.z)); }
 }
 
-export function escapeRun(level: number, start: [number, number], strat: Strategy, seed: number) {
+function visibleFrom(g: Gameplay, x: number, z: number, ux: number, uz: number) {
+  const dx = ux - x, dz = uz - z, d = Math.hypot(dx, dz); if (d > 60) return false; if (d < 1) return true;
+  return !g.world.ray([x, 1.6, z], [dx / d, 0, dz / d], d - 0.5);
+}
+export function escapeRun(level: number, start: [number, number], strat: Strategy, seed: number, naive = false) {
   const rnd = mulberry(seed);
   const g = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } });
   for (let i = 0; i < NA - 1; i++) for (let j = 0; j < NS - 1; j++) {
@@ -56,6 +61,7 @@ export function escapeRun(level: number, start: [number, number], strat: Strateg
   const pos: [number, number, number] = [snapAve(start[0]), 0, snapSt(start[1])];
   g.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [pos[0], 1.5, pos[2]], dir: [0, 0, -1] }) });
   g.policeSys.externalMovement = true;
+  let cuffed = false; g.on('arrested', () => { cuffed = true; });
   // the beat cop who sees it: 25 m up the avenue, facing the player
   const cop = g.registerPolice('foot', g.policeSys.precinctAt(pos[0], pos[2]).id, pos[0], pos[2] - 25, { corrupt: 0 });
   cop.yaw = Math.atan2(0, 25) ; cop.yaw = Math.PI; // facing +z (toward the player)
@@ -76,9 +82,10 @@ export function escapeRun(level: number, start: [number, number], strat: Strateg
     }
     for (const u of g.policeSys.units.values()) kinds.add(u.kind);
     peak = Math.max(peak, [...g.policeSys.units.values()].filter((u) => u.state !== 'leave' && u.state !== 'post').length);
+    // the cuffs are caught (an arrest clears the report, so check before 'none'); a stop he bolts from is not
+    if (cuffed) { caught = true; break; }
     const ph = g.policeSys.phase('player');
     if (ph === 'none') break;
-    if ([...g.policeSys.units.values()].some((u) => (u.state === 'arrest' || u.state === 'encounter') && Math.hypot(u.x - me.x, u.z - me.z) < 2)) { caught = true; break; }
     // eyes on him right now (a hidden player stays put until a unit actually sees him; units can't see indoors/underground)
     const eyes = !hidden && [...g.policeSys.units.values()].some((u) => u.state !== 'down' && u.state !== 'leave' && g.policeSys.canSee(u, [me.x, 1.2, me.z], g.policeSys.sightFor(u, { inVehicle: false, alley: inAlley })));
     const seen = eyes || (!hidden && ph === 'pursuit');
@@ -93,7 +100,8 @@ export function escapeRun(level: number, start: [number, number], strat: Strateg
     if (!hidden && !inAlley) {
       if (atNode) {
         // turn away from the nearest unit; prefer a turn (breaks sight) over straight on, never straight back into them
-        const units = [...g.policeSys.units.values()].filter((u) => u.state !== 'down');
+        // skilled: knows where every unit is; naive: only the ones he can see from the corner (60 m, clear line)
+        const units = [...g.policeSys.units.values()].filter((u) => u.state !== 'down' && (!naive || visibleFrom(g, me.x, me.z, u.x, u.z)));
         const dirs: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
         let best = heading, bs = -Infinity;
         for (const d of dirs) {
@@ -106,7 +114,8 @@ export function escapeRun(level: number, start: [number, number], strat: Strateg
         }
         heading = best;
       }
-      const speed = seen ? 5 : 1.4;
+      // the game's own stamina (MOVEMENT.md): a sprint while he has the wind, then a 3.2 m/s jog
+      const sprint = seen && g.canSprint(), speed = seen ? (sprint ? 5 : 3.2) : 1.4;
       me.x += heading[0] * speed * DT; me.z += heading[1] * speed * DT;
       // stay on the line
       if (heading[0]) me.z = snapSt(me.z); else me.x = snapAve(me.x);
@@ -117,9 +126,9 @@ export function escapeRun(level: number, start: [number, number], strat: Strateg
     }
     pos[0] = me.x; pos[2] = me.z;
     if (process.env.TRACE === `${level},${strat}` && start === STARTS[0] && Math.abs(t % 10) < DT / 2) { const r = g.policeSys.reports.find((x) => x.perp === 'player'); console.log(t, ph, r?.heat.toFixed(2), r?.sinceSighting.toFixed(0), hidden, [...g.policeSys.units.values()].map((u) => u.kind[0] + ':' + u.state).join(' ')); }
-    g.setContext({ speed: hidden || inAlley ? 0 : (g.policeSys.phase('player') === 'pursuit' ? 5 : 1.4), sprinting: !hidden && g.policeSys.phase('player') === 'pursuit' });
+    { const chased = !hidden && !inAlley && g.policeSys.phase('player') === 'pursuit', sp = chased && g.canSprint(); g.setContext({ speed: hidden || inAlley ? 0 : chased ? (sp ? 5 : 3.2) : 1.4, sprinting: sp }); }
     g.update(DT);
   }
-  return { level, strat, start, result: caught ? 'caught' as const : t >= CAP ? 'cap' as const : 'escaped' as const, t: +t.toFixed(1), kinds: [...kinds].sort(), peakUnits: peak };
+  return { level, strat, start, result: caught ? 'caught' as const : t >= CAP ? 'cap' as const : 'escaped' as const, naive, t: +t.toFixed(1), kinds: [...kinds].sort(), peakUnits: peak };
 }
 

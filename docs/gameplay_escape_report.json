@@ -85,7 +85,7 @@
     ],
     "peakUnits": 2,
     "escaped": "3/3",
-    "median": 63,
+    "median": 64.8,
     "caught": 0,
     "cap": 0
    },
@@ -95,7 +95,7 @@
     ],
     "peakUnits": 2,
     "escaped": "3/3",
-    "median": 49,
+    "median": 50.8,
     "caught": 0,
     "cap": 0
    },
@@ -105,7 +105,7 @@
     ],
     "peakUnits": 2,
     "escaped": "3/3",
-    "median": 42,
+    "median": 43.8,
     "caught": 0,
     "cap": 0
    },
@@ -115,7 +115,7 @@
     ],
     "peakUnits": 2,
     "escaped": "3/3",
-    "median": 63,
+    "median": 64.8,
     "caught": 0,
     "cap": 0
    },
@@ -125,7 +125,7 @@
     ],
     "peakUnits": 2,
     "escaped": "3/3",
-    "median": 47,
+    "median": 48.8,
     "caught": 0,
     "cap": 0
    }
@@ -143,7 +143,7 @@
     ],
     "peakUnits": 3,
     "escaped": "3/3",
-    "median": 116.8,
+    "median": 118.5,
     "caught": 0,
     "cap": 0
    },
@@ -153,9 +153,9 @@
      "radio_car"
     ],
     "peakUnits": 3,
-    "escaped": "3/3",
-    "median": 90,
-    "caught": 0,
+    "escaped": "2/3",
+    "median": 91.8,
+    "caught": 1,
     "cap": 0
    },
    "hide": {
@@ -165,7 +165,7 @@
     ],
     "peakUnits": 3,
     "escaped": "3/3",
-    "median": 76.8,
+    "median": 78.5,
     "caught": 0,
     "cap": 0
    },
@@ -176,7 +176,7 @@
     ],
     "peakUnits": 3,
     "escaped": "3/3",
-    "median": 116.8,
+    "median": 118.5,
     "caught": 0,
     "cap": 0
    },
@@ -187,7 +187,7 @@
     ],
     "peakUnits": 3,
     "escaped": "3/3",
-    "median": 86.8,
+    "median": 88.5,
     "caught": 0,
     "cap": 0
    }
@@ -206,7 +206,7 @@
     ],
     "peakUnits": 5,
     "escaped": "3/3",
-    "median": 156.8,
+    "median": 158.5,
     "caught": 0,
     "cap": 0
    },
@@ -217,9 +217,9 @@
      "sector_car"
     ],
     "peakUnits": 4,
-    "escaped": "3/3",
-    "median": 116.8,
-    "caught": 0,
+    "escaped": "2/3",
+    "median": 118.5,
+    "caught": 1,
     "cap": 0
    },
    "hide": {
@@ -230,7 +230,7 @@
     ],
     "peakUnits": 4,
     "escaped": "3/3",
-    "median": 96.8,
+    "median": 98.5,
     "caught": 0,
     "cap": 0
    },
@@ -242,7 +242,7 @@
     ],
     "peakUnits": 5,
     "escaped": "3/3",
-    "median": 135.8,
+    "median": 145.5,
     "caught": 0,
     "cap": 0
    },
@@ -254,7 +254,7 @@
     ],
     "peakUnits": 4,
     "escaped": "3/3",
-    "median": 111.8,
+    "median": 113.5,
     "caught": 0,
     "cap": 0
    }
@@ -275,7 +275,7 @@
     ],
     "peakUnits": 8,
     "escaped": "3/3",
-    "median": 236.5,
+    "median": 226,
     "caught": 0,
     "cap": 0
    },
@@ -287,9 +287,9 @@
      "sector_car"
     ],
     "peakUnits": 6,
-    "escaped": "3/3",
-    "median": 148.3,
-    "caught": 0,
+    "escaped": "2/3",
+    "median": 150,
+    "caught": 1,
     "cap": 0
    },
    "hide": {
@@ -301,7 +301,7 @@
     ],
     "peakUnits": 6,
     "escaped": "3/3",
-    "median": 121,
+    "median": 122.8,
     "caught": 0,
     "cap": 0
    },
@@ -315,7 +315,7 @@
     ],
     "peakUnits": 8,
     "escaped": "3/3",
-    "median": 220,
+    "median": 160.5,
     "caught": 0,
     "cap": 0
    },
@@ -328,7 +328,7 @@
     ],
     "peakUnits": 6,
     "escaped": "3/3",
-    "median": 140,
+    "median": 141.8,
     "caught": 0,
     "cap": 0
    }
@@ -362,9 +362,9 @@
      "sector_car"
     ],
     "peakUnits": 8,
-    "escaped": "3/3",
-    "median": 185.5,
-    "caught": 0,
+    "escaped": "1/3",
+    "median": 187.3,
+    "caught": 2,
     "cap": 0
    },
    "hide": {
@@ -377,7 +377,7 @@
     ],
     "peakUnits": 8,
     "escaped": "3/3",
-    "median": 150.8,
+    "median": 152.5,
     "caught": 0,
     "cap": 0
    },
@@ -390,10 +390,10 @@
      "sector_car"
     ],
     "peakUnits": 9,
-    "escaped": "3/3",
-    "median": 244.8,
+    "escaped": "2/3",
+    "median": 259.5,
     "caught": 0,
-    "cap": 0
+    "cap": 1
    },
    "change": {
     "kinds": [
@@ -405,7 +405,346 @@
     ],
     "peakUnits": 8,
     "escaped": "3/3",
-    "median": 194.5,
+    "median": 192,
+    "caught": 0,
+    "cap": 0
+   }
+  }
+ ],
+ "naiveTable": [
+  {
+   "level": 1,
+   "band": [
+    30,
+    75
+   ],
+   "run": {
+    "kinds": [
+     "foot"
+    ],
+    "peakUnits": 2,
+    "escaped": "3/3",
+    "median": 64.8,
+    "caught": 0,
+    "cap": 0
+   },
+   "alley": {
+    "kinds": [
+     "foot"
+    ],
+    "peakUnits": 2,
+    "escaped": "3/3",
+    "median": 50.8,
+    "caught": 0,
+    "cap": 0
+   },
+   "hide": {
+    "kinds": [
+     "foot"
+    ],
+    "peakUnits": 2,
+    "escaped": "3/3",
+    "median": 43.8,
+    "caught": 0,
+    "cap": 0
+   },
+   "subway": {
+    "kinds": [
+     "foot"
+    ],
+    "peakUnits": 2,
+    "escaped": "3/3",
+    "median": 64.8,
+    "caught": 0,
+    "cap": 0
+   },
+   "change": {
+    "kinds": [
+     "foot"
+    ],
+    "peakUnits": 2,
+    "escaped": "3/3",
+    "median": 48.8,
+    "caught": 0,
+    "cap": 0
+   }
+  },
+  {
+   "level": 2,
+   "band": [
+    60,
+    150
+   ],
+   "run": {
+    "kinds": [
+     "foot",
+     "radio_car"
+    ],
+    "peakUnits": 3,
+    "escaped": "3/3",
+    "median": 118.5,
+    "caught": 0,
+    "cap": 0
+   },
+   "alley": {
+    "kinds": [
+     "foot",
+     "radio_car"
+    ],
+    "peakUnits": 3,
+    "escaped": "2/3",
+    "median": 91.8,
+    "caught": 1,
+    "cap": 0
+   },
+   "hide": {
+    "kinds": [
+     "foot",
+     "radio_car"
+    ],
+    "peakUnits": 3,
+    "escaped": "3/3",
+    "median": 78.5,
+    "caught": 0,
+    "cap": 0
+   },
+   "subway": {
+    "kinds": [
+     "foot",
+     "radio_car"
+    ],
+    "peakUnits": 3,
+    "escaped": "3/3",
+    "median": 118.5,
+    "caught": 0,
+    "cap": 0
+   },
+   "change": {
+    "kinds": [
+     "foot",
+     "radio_car"
+    ],
+    "peakUnits": 3,
+    "escaped": "3/3",
+    "median": 88.5,
+    "caught": 0,
+    "cap": 0
+   }
+  },
+  {
+   "level": 3,
+   "band": [
+    100,
+    240
+   ],
+   "run": {
+    "kinds": [
+     "foot",
+     "radio_car",
+     "sector_car"
+    ],
+    "peakUnits": 5,
+    "escaped": "3/3",
+    "median": 158.5,
+    "caught": 0,
+    "cap": 0
+   },
+   "alley": {
+    "kinds": [
+     "foot",
+     "radio_car",
+     "sector_car"
+    ],
+    "peakUnits": 4,
+    "escaped": "2/3",
+    "median": 118.5,
+    "caught": 1,
+    "cap": 0
+   },
+   "hide": {
+    "kinds": [
+     "foot",
+     "radio_car",
+     "sector_car"
+    ],
+    "peakUnits": 4,
+    "escaped": "3/3",
+    "median": 98.5,
+    "caught": 0,
+    "cap": 0
+   },
+   "subway": {
+    "kinds": [
+     "foot",
+     "radio_car",
+     "sector_car"
+    ],
+    "peakUnits": 5,
+    "escaped": "3/3",
+    "median": 145.5,
+    "caught": 0,
+    "cap": 0
+   },
+   "change": {
+    "kinds": [
+     "foot",
+     "radio_car",
+     "sector_car"
+    ],
+    "peakUnits": 4,
+    "escaped": "3/3",
+    "median": 113.5,
+    "caught": 0,
+    "cap": 0
+   }
+  },
+  {
+   "level": 4,
+   "band": [
+    160,
+    360
+   ],
+   "run": {
+    "kinds": [
+     "foot",
+     "plainclothes",
+     "radio_car",
+     "roadblock",
+     "sector_car"
+    ],
+    "peakUnits": 8,
+    "escaped": "2/3",
+    "median": 258.3,
+    "caught": 1,
+    "cap": 0
+   },
+   "alley": {
+    "kinds": [
+     "foot",
+     "radio_car",
+     "roadblock",
+     "sector_car"
+    ],
+    "peakUnits": 6,
+    "escaped": "2/3",
+    "median": 150,
+    "caught": 1,
+    "cap": 0
+   },
+   "hide": {
+    "kinds": [
+     "foot",
+     "radio_car",
+     "roadblock",
+     "sector_car"
+    ],
+    "peakUnits": 6,
+    "escaped": "3/3",
+    "median": 122.8,
+    "caught": 0,
+    "cap": 0
+   },
+   "subway": {
+    "kinds": [
+     "foot",
+     "plainclothes",
+     "radio_car",
+     "roadblock",
+     "sector_car"
+    ],
+    "peakUnits": 8,
+    "escaped": "2/3",
+    "median": 160.5,
+    "caught": 1,
+    "cap": 0
+   },
+   "change": {
+    "kinds": [
+     "foot",
+     "radio_car",
+     "roadblock",
+     "sector_car"
+    ],
+    "peakUnits": 6,
+    "escaped": "3/3",
+    "median": 141.8,
+    "caught": 0,
+    "cap": 0
+   }
+  },
+  {
+   "level": 5,
+   "band": [
+    240,
+    540
+   ],
+   "run": {
+    "kinds": [
+     "foot",
+     "plainclothes",
+     "radio_car",
+     "roadblock",
+     "sector_car"
+    ],
+    "peakUnits": 9,
+    "escaped": "1/3",
+    "median": 309.3,
+    "caught": 2,
+    "cap": 0
+   },
+   "alley": {
+    "kinds": [
+     "foot",
+     "plainclothes",
+     "radio_car",
+     "roadblock",
+     "sector_car"
+    ],
+    "peakUnits": 8,
+    "escaped": "1/3",
+    "median": 187.3,
+    "caught": 2,
+    "cap": 0
+   },
+   "hide": {
+    "kinds": [
+     "foot",
+     "plainclothes",
+     "radio_car",
+     "roadblock",
+     "sector_car"
+    ],
+    "peakUnits": 8,
+    "escaped": "3/3",
+    "median": 152.5,
+    "caught": 0,
+    "cap": 0
+   },
+   "subway": {
+    "kinds": [
+     "foot",
+     "plainclothes",
+     "radio_car",
+     "roadblock",
+     "sector_car"
+    ],
+    "peakUnits": 9,
+    "escaped": "0/3",
+    "median": null,
+    "caught": 2,
+    "cap": 1
+   },
+   "change": {
+    "kinds": [
+     "foot",
+     "plainclothes",
+     "radio_car",
+     "roadblock",
+     "sector_car"
+    ],
+    "peakUnits": 8,
+    "escaped": "3/3",
+    "median": 192,
     "caught": 0,
     "cap": 0
    }
@@ -420,7 +759,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 63,
+   "naive": false,
+   "t": 64.8,
    "kinds": [
     "foot"
    ],
@@ -434,7 +774,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 63,
+   "naive": false,
+   "t": 64.8,
    "kinds": [
     "foot"
    ],
@@ -448,7 +789,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 63,
+   "naive": false,
+   "t": 64.8,
    "kinds": [
     "foot"
    ],
@@ -462,7 +804,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 49,
+   "naive": false,
+   "t": 50.8,
    "kinds": [
     "foot"
    ],
@@ -476,7 +819,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 49,
+   "naive": false,
+   "t": 50.8,
    "kinds": [
     "foot"
    ],
@@ -490,7 +834,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 49,
+   "naive": false,
+   "t": 50.8,
    "kinds": [
     "foot"
    ],
@@ -504,7 +849,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 42,
+   "naive": false,
+   "t": 43.8,
    "kinds": [
     "foot"
    ],
@@ -518,7 +864,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 42,
+   "naive": false,
+   "t": 43.8,
    "kinds": [
     "foot"
    ],
@@ -532,7 +879,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 42,
+   "naive": false,
+   "t": 43.8,
    "kinds": [
     "foot"
    ],
@@ -546,7 +894,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 63,
+   "naive": false,
+   "t": 64.8,
    "kinds": [
     "foot"
    ],
@@ -560,7 +909,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 63,
+   "naive": false,
+   "t": 64.8,
    "kinds": [
     "foot"
    ],
@@ -574,7 +924,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 63,
+   "naive": false,
+   "t": 64.8,
    "kinds": [
     "foot"
    ],
@@ -588,7 +939,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 47,
+   "naive": false,
+   "t": 48.8,
    "kinds": [
     "foot"
    ],
@@ -602,7 +954,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 47,
+   "naive": false,
+   "t": 48.8,
    "kinds": [
     "foot"
    ],
@@ -616,7 +969,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 47,
+   "naive": false,
+   "t": 48.8,
    "kinds": [
     "foot"
    ],
@@ -630,7 +984,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 116.8,
+   "naive": false,
+   "t": 118.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -645,7 +1000,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 116.8,
+   "naive": false,
+   "t": 118.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -660,7 +1016,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 116.8,
+   "naive": false,
+   "t": 129.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -675,7 +1032,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 90,
+   "naive": false,
+   "t": 91.8,
    "kinds": [
     "foot",
     "radio_car"
@@ -690,7 +1048,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 90,
+   "naive": false,
+   "t": 91.8,
    "kinds": [
     "foot",
     "radio_car"
@@ -704,8 +1063,9 @@
     -750,
     -160
    ],
-   "result": "escaped",
-   "t": 90,
+   "result": "caught",
+   "naive": false,
+   "t": 46.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -720,7 +1080,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 76.8,
+   "naive": false,
+   "t": 78.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -735,7 +1096,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 76.8,
+   "naive": false,
+   "t": 78.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -750,7 +1112,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 76.8,
+   "naive": false,
+   "t": 78.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -765,7 +1128,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 116.8,
+   "naive": false,
+   "t": 118.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -780,7 +1144,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 116.8,
+   "naive": false,
+   "t": 118.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -795,7 +1160,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 116.8,
+   "naive": false,
+   "t": 129,
    "kinds": [
     "foot",
     "radio_car"
@@ -810,7 +1176,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 86.8,
+   "naive": false,
+   "t": 88.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -825,7 +1192,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 86.8,
+   "naive": false,
+   "t": 88.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -840,7 +1208,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 86.8,
+   "naive": false,
+   "t": 97.8,
    "kinds": [
     "foot",
     "radio_car"
@@ -855,7 +1224,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 156.8,
+   "naive": false,
+   "t": 158.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -871,7 +1241,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 156.8,
+   "naive": false,
+   "t": 158.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -887,7 +1258,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 156.8,
+   "naive": false,
+   "t": 176.8,
    "kinds": [
     "foot",
     "radio_car",
@@ -903,7 +1275,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 116.8,
+   "naive": false,
+   "t": 118.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -919,7 +1292,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 116.8,
+   "naive": false,
+   "t": 118.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -934,8 +1308,9 @@
     -750,
     -160
    ],
-   "result": "escaped",
-   "t": 116.8,
+   "result": "caught",
+   "naive": false,
+   "t": 46.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -951,7 +1326,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 96.8,
+   "naive": false,
+   "t": 98.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -967,7 +1343,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 96.8,
+   "naive": false,
+   "t": 98.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -983,7 +1360,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 96.8,
+   "naive": false,
+   "t": 98.5,
    "kinds": [
     "foot",
     "radio_car"
@@ -998,7 +1376,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 135.8,
+   "naive": false,
+   "t": 145.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -1014,7 +1393,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 135.8,
+   "naive": false,
+   "t": 145.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -1030,7 +1410,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 135.8,
+   "naive": false,
+   "t": 134,
    "kinds": [
     "foot",
     "radio_car",
@@ -1046,7 +1427,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 111.8,
+   "naive": false,
+   "t": 113.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -1062,7 +1444,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 111.8,
+   "naive": false,
+   "t": 113.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -1078,12 +1461,14 @@
     -160
    ],
    "result": "escaped",
-   "t": 111.8,
+   "naive": false,
+   "t": 131.5,
    "kinds": [
     "foot",
-    "radio_car"
+    "radio_car",
+    "sector_car"
    ],
-   "peakUnits": 3
+   "peakUnits": 4
   },
   {
    "level": 4,
@@ -1093,7 +1478,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 201.8,
+   "naive": false,
+   "t": 203.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -1110,7 +1496,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 240.5,
+   "naive": false,
+   "t": 238.3,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1128,7 +1515,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 236.5,
+   "naive": false,
+   "t": 226,
    "kinds": [
     "foot",
     "radio_car",
@@ -1145,7 +1533,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 148.3,
+   "naive": false,
+   "t": 150,
    "kinds": [
     "foot",
     "radio_car",
@@ -1162,7 +1551,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 148.3,
+   "naive": false,
+   "t": 150,
    "kinds": [
     "foot",
     "radio_car",
@@ -1178,14 +1568,15 @@
     -750,
     -160
    ],
-   "result": "escaped",
-   "t": 148.3,
+   "result": "caught",
+   "naive": false,
+   "t": 46.5,
    "kinds": [
     "foot",
     "radio_car",
     "sector_car"
    ],
-   "peakUnits": 5
+   "peakUnits": 4
   },
   {
    "level": 4,
@@ -1195,7 +1586,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 121,
+   "naive": false,
+   "t": 122.8,
    "kinds": [
     "foot",
     "radio_car",
@@ -1211,7 +1603,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 121,
+   "naive": false,
+   "t": 122.8,
    "kinds": [
     "foot",
     "radio_car",
@@ -1228,7 +1621,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 121,
+   "naive": false,
+   "t": 122.8,
    "kinds": [
     "foot",
     "radio_car",
@@ -1244,7 +1638,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 150.8,
+   "naive": false,
+   "t": 160.5,
    "kinds": [
     "foot",
     "radio_car",
@@ -1261,7 +1656,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 220,
+   "naive": false,
+   "t": 229.8,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1279,7 +1675,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 227.8,
+   "naive": false,
+   "t": 144.8,
    "kinds": [
     "foot",
     "radio_car",
@@ -1296,13 +1693,15 @@
     -800
    ],
    "result": "escaped",
-   "t": 140,
+   "naive": false,
+   "t": 141.8,
    "kinds": [
     "foot",
     "radio_car",
+    "roadblock",
     "sector_car"
    ],
-   "peakUnits": 5
+   "peakUnits": 6
   },
   {
    "level": 4,
@@ -1312,7 +1711,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 140,
+   "naive": false,
+   "t": 141.8,
    "kinds": [
     "foot",
     "radio_car",
@@ -1329,7 +1729,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 140,
+   "naive": false,
+   "t": 164.3,
    "kinds": [
     "foot",
     "radio_car",
@@ -1345,25 +1746,27 @@
     -800
    ],
    "result": "escaped",
-   "t": 289.8,
-   "kinds": [
-    "foot",
-    "plainclothes",
-    "radio_car",
-    "roadblock",
-    "sector_car"
-   ],
-   "peakUnits": 8
-  },
-  {
-   "level": 5,
-   "strat": "run",
-   "start": [
-    -250,
-    -1360
-   ],
-   "result": "escaped",
+   "naive": false,
    "t": 286.3,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 5,
+   "strat": "run",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": false,
+   "t": 281.3,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1381,7 +1784,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 285,
+   "naive": false,
+   "t": 292.3,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1389,7 +1793,7 @@
     "roadblock",
     "sector_car"
    ],
-   "peakUnits": 7
+   "peakUnits": 8
   },
   {
    "level": 5,
@@ -1399,7 +1803,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 185.5,
+   "naive": false,
+   "t": 187.3,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1416,8 +1821,9 @@
     -250,
     -1360
    ],
-   "result": "escaped",
-   "t": 185.5,
+   "result": "caught",
+   "naive": false,
+   "t": 136.3,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1434,16 +1840,15 @@
     -750,
     -160
    ],
-   "result": "escaped",
-   "t": 446.8,
+   "result": "caught",
+   "naive": false,
+   "t": 46.5,
    "kinds": [
     "foot",
-    "plainclothes",
     "radio_car",
-    "roadblock",
     "sector_car"
    ],
-   "peakUnits": 7
+   "peakUnits": 4
   },
   {
    "level": 5,
@@ -1453,7 +1858,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 150.8,
+   "naive": false,
+   "t": 152.5,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1471,7 +1877,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 150.8,
+   "naive": false,
+   "t": 152.5,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1489,7 +1896,8 @@
     -160
    ],
    "result": "escaped",
-   "t": 150.8,
+   "naive": false,
+   "t": 152.5,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1507,7 +1915,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 241.3,
+   "naive": false,
+   "t": 259.5,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1525,7 +1934,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 286.3,
+   "naive": false,
+   "t": 247,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1542,8 +1952,9 @@
     -750,
     -160
    ],
-   "result": "escaped",
-   "t": 244.8,
+   "result": "cap",
+   "naive": false,
+   "t": 900,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1551,7 +1962,7 @@
     "roadblock",
     "sector_car"
    ],
-   "peakUnits": 7
+   "peakUnits": 8
   },
   {
    "level": 5,
@@ -1561,7 +1972,8 @@
     -800
    ],
    "result": "escaped",
-   "t": 194.5,
+   "naive": false,
+   "t": 192,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1579,7 +1991,8 @@
     -1360
    ],
    "result": "escaped",
-   "t": 194.5,
+   "naive": false,
+   "t": 192,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1597,7 +2010,1164 @@
     -160
    ],
    "result": "escaped",
-   "t": 194.5,
+   "naive": false,
+   "t": 196,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 1,
+   "strat": "run",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 64.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "run",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 64.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "run",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 64.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "alley",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 50.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "alley",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 50.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "alley",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 50.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "hide",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 43.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "hide",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 43.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "hide",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 43.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "subway",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 64.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "subway",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 64.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "subway",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 64.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "change",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 48.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "change",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 48.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 1,
+   "strat": "change",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 48.8,
+   "kinds": [
+    "foot"
+   ],
+   "peakUnits": 2
+  },
+  {
+   "level": 2,
+   "strat": "run",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 118.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "run",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 118.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "run",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 129.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "alley",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 91.8,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "alley",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 91.8,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "alley",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "caught",
+   "naive": true,
+   "t": 46.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "hide",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 78.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "hide",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 78.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "hide",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 78.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "subway",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 118.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "subway",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 118.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "subway",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 129,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "change",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 88.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "change",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 88.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 2,
+   "strat": "change",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 97.8,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 3,
+   "strat": "run",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 158.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 5
+  },
+  {
+   "level": 3,
+   "strat": "run",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 158.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 5
+  },
+  {
+   "level": 3,
+   "strat": "run",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 176.8,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 3,
+   "strat": "alley",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 118.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 3,
+   "strat": "alley",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 118.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 3,
+   "strat": "alley",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "caught",
+   "naive": true,
+   "t": 46.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 3,
+   "strat": "hide",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 98.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 3,
+   "strat": "hide",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 98.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 3,
+   "strat": "hide",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 98.5,
+   "kinds": [
+    "foot",
+    "radio_car"
+   ],
+   "peakUnits": 3
+  },
+  {
+   "level": 3,
+   "strat": "subway",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 145.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 5
+  },
+  {
+   "level": 3,
+   "strat": "subway",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 145.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 5
+  },
+  {
+   "level": 3,
+   "strat": "subway",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 134,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 3,
+   "strat": "change",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 113.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 3,
+   "strat": "change",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 113.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 3,
+   "strat": "change",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 131.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 4,
+   "strat": "run",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 203.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 6
+  },
+  {
+   "level": 4,
+   "strat": "run",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "caught",
+   "naive": true,
+   "t": 200.3,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 4,
+   "strat": "run",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 258.3,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 6
+  },
+  {
+   "level": 4,
+   "strat": "alley",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 150,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 6
+  },
+  {
+   "level": 4,
+   "strat": "alley",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 150,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 6
+  },
+  {
+   "level": 4,
+   "strat": "alley",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "caught",
+   "naive": true,
+   "t": 46.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 4,
+   "strat": "hide",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 122.8,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 5
+  },
+  {
+   "level": 4,
+   "strat": "hide",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 122.8,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 6
+  },
+  {
+   "level": 4,
+   "strat": "hide",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 122.8,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 5
+  },
+  {
+   "level": 4,
+   "strat": "subway",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 160.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 6
+  },
+  {
+   "level": 4,
+   "strat": "subway",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "caught",
+   "naive": true,
+   "t": 200.3,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 4,
+   "strat": "subway",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 144.8,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 6
+  },
+  {
+   "level": 4,
+   "strat": "change",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 141.8,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 6
+  },
+  {
+   "level": 4,
+   "strat": "change",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 141.8,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 6
+  },
+  {
+   "level": 4,
+   "strat": "change",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 164.3,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 5
+  },
+  {
+   "level": 5,
+   "strat": "run",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "caught",
+   "naive": true,
+   "t": 163.3,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 5,
+   "strat": "run",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "caught",
+   "naive": true,
+   "t": 175,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 9
+  },
+  {
+   "level": 5,
+   "strat": "run",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 309.3,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 5,
+   "strat": "alley",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 187.3,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 5,
+   "strat": "alley",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "caught",
+   "naive": true,
+   "t": 133.3,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 5,
+   "strat": "alley",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "caught",
+   "naive": true,
+   "t": 46.5,
+   "kinds": [
+    "foot",
+    "radio_car",
+    "sector_car"
+   ],
+   "peakUnits": 4
+  },
+  {
+   "level": 5,
+   "strat": "hide",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 152.5,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 5,
+   "strat": "hide",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 152.5,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 5,
+   "strat": "hide",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 152.5,
    "kinds": [
     "foot",
     "plainclothes",
@@ -1606,6 +3176,120 @@
     "sector_car"
    ],
    "peakUnits": 7
+  },
+  {
+   "level": 5,
+   "strat": "subway",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "caught",
+   "naive": true,
+   "t": 163.3,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 5,
+   "strat": "subway",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "caught",
+   "naive": true,
+   "t": 175,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 9
+  },
+  {
+   "level": 5,
+   "strat": "subway",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "cap",
+   "naive": true,
+   "t": 900,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 5,
+   "strat": "change",
+   "start": [
+    -1000,
+    -800
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 192,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 5,
+   "strat": "change",
+   "start": [
+    -250,
+    -1360
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 192,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
+  },
+  {
+   "level": 5,
+   "strat": "change",
+   "start": [
+    -750,
+    -160
+   ],
+   "result": "escaped",
+   "naive": true,
+   "t": 208,
+   "kinds": [
+    "foot",
+    "plainclothes",
+    "radio_car",
+    "roadblock",
+    "sector_car"
+   ],
+   "peakUnits": 8
   }
  ]
 }

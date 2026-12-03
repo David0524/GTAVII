@@ -61,6 +61,8 @@ export interface PoliceEvents extends Record<string, unknown> {
   pursuit: { unit: string; suspect: string };
   lost: { unit: string; report: number; at: [number, number] };
   arrested: { suspect: string; unit: string; precinct: string; heat: number; kinds: CrimeKind[] };
+  /** a pursuing unit ran him down (tackle on foot / officers out of a radio car): the arrest follows at once */
+  runDown: { unit: string; suspect: string; kind: UnitKind };
   radio: { precinct: string; text: string; at: [number, number] };
   bribe: { unit: string; cents: number; result: 'accepted' | 'refused' | 'insulted' };
   roadblock: { unit: string; x: number; z: number; yaw: number; report: number };
@@ -118,6 +120,8 @@ export function roadblockLayout(x: number, z: number, yaw: number, width = 16): 
   }
   return { cruisers, sawhorses, gapM: 1.2 };
 }
+/** catching a man on foot: within `foot` m of a cop on foot / `car` m of a radio car while he's under `sprint` m/s */
+export const CATCH = { foot: 1.5, car: 3.5, sprint: 4.2 } as const;
 /** cooling by tier: roadblocks up (4) and the precinct surge (5) keep the band busy and the sheet in every car longer */
 export const TIER_DECAY = [1, 1, 1, 1, 0.8, 0.65] as const;
 export const HIDE = { subway: 3, indoors: 2, alley: 1.5, alleySight: 0.5, canvass: [1, 1, 1, 1, 0.75, 0.6], stale: 1.6, staleMatch: 0.5 } as const;
@@ -500,10 +504,13 @@ export class Police extends Emitter<PoliceEvents> {
       const d = Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z);
       if (d > 9 || s.speed > 4.2) {
         this.setState(u, 'pursuit'); this.emit('pursuit', { unit: u.id, suspect: s.id });
-        if (r) { r.kinds.push('resisting'); r.heat = Math.min(MAX_HEAT, r.heat + 0.8); this.radioConverge(r, s); }
+        if (r) { if (!r.kinds.includes('resisting')) { r.kinds.push('resisting'); r.heat = Math.min(MAX_HEAT, r.heat + 0.8); } this.radioConverge(r, s); } // resisting is one charge, not one per stop he bolts from
       } else if (u.t > 7 || s.surrendered) this.arrest(u, s);
     }
     if (u.state === 'pursuit' && s && seen && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 1.8 && (s.speed < 1.2 || s.surrendered)) this.arrest(u, s);
+    // run down: a cop on foot who reaches him while he's only jogging (out of wind) tackles him; a radio car that pulls
+    // alongside a man on foot, two officers out and on him. A full sprint still slips them (CATCH.sprint m/s).
+    else if (u.state === 'pursuit' && s && seen && !s.inVehicle && s.speed < CATCH.sprint && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < (u.kind === 'foot' || u.kind === 'plainclothes' ? CATCH.foot : CATCH.car)) { this.emit('runDown', { unit: u.id, suspect: s.id, kind: u.kind }); this.arrest(u, s); }
     // searching: done after a while
     if (u.state === 'search') {
       u.searchFor += dt;

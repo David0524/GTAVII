@@ -81,3 +81,24 @@ test('escape bench slice: on foot at levels 1 and 3, running lands in the band, 
     assert.ok(hid.t <= ran.t * TACTIC_BAND[1] && hid.t >= ran.t * TACTIC_BAND[0], `L${level} hide ${hid.t} s vs run ${ran.t} s`);
   }
 });
+
+test('run down: a cop on foot reaches a man who is only jogging and tackles him; a sprint still slips him; resisting is one charge', () => {
+  const setup = () => {
+    const r = rig(); const ps = r.g.policeSys;
+    const cop = r.g.registerPolice('foot', ps.precinctAt(0, 0).id, 0, -20, { corrupt: 0 }); cop.yaw = Math.PI;
+    r.g.crime('assault', { visible: true }); r.until(() => cop.state === 'pursuit' || cop.state === 'combat' || cop.state === 'approach', 20);
+    return { r, ps, cop };
+  };
+  const a = setup(); (a.ps as any).setState(a.cop, 'pursuit');
+  a.cop.x = 0; a.cop.z = -1.2; a.r.g.setContext({ speed: 3.2, sprinting: false });
+  a.r.step(0.6);
+  assert.ok(a.r.has('arrested'), 'jogging at 3.2 m/s with a cop at his shoulder: tackled');
+  const b = setup(); (b.ps as any).setState(b.cop, 'pursuit');
+  b.cop.x = 0; b.cop.z = -1.2; b.r.g.setContext({ speed: 5, sprinting: true });
+  b.r.step(0.3, 1 / 30, () => { b.r.pos[2] += 5 / 30; });
+  assert.ok(!b.r.has('arrested'), 'a full sprint slips him');
+  // bolting from a stop twice is still one 'resisting' on the sheet
+  const rep = b.ps.reportFor('player')!; const h = rep.heat;
+  for (let i = 0; i < 2; i++) { (b.ps as any).setState(b.cop, 'encounter'); b.cop.x = b.r.pos[0]; b.cop.z = b.r.pos[2] - 12; b.r.step(0.6); }
+  assert.equal(rep.kinds.filter((k) => k === 'resisting').length, 1); assert.ok(rep.heat <= h + 0.8 + 1e-9);
+});
