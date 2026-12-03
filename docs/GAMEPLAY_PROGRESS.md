@@ -1296,3 +1296,193 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - **Barks** use narrative's keys (start, bolt, corner, rack, cab, done) in pool `horse`.
 - **Tests:** `beat_posts.test.ts` (2), `horse.test.ts` (2), and the helicopter check. 292 pass in all.
 - **vs RDR2:** the same three verbs as RDR2's horse handling (approach slow, soothe, lead by the halter), without riding: in 1974 Manhattan she's a problem on Seventh Avenue, not a mount.
+
+## Gunplay asks, collectibles (2026-12-03)
+- **Ballistics:** a shooter's rounds skip only his own car (body, engine block, tyres). AI rounds now hit the car the player drives, and him through the shell. `impact` events carry the surface `normal`. Test: `own_vehicle.test.ts` (2).
+- **Collectibles** (`meta/collectibles.ts`; facade `addCollectibles`, `collectibleGlints`, and the context button "Pick up the …"):
+  - Hollis's 20 postcards (narrative content/collectibles/hollis_postcards.json) and a goto's scattered `collect` items.
+  - The engine resolves narrative's `at` to positions.
+  - A spot glints within 6 m and is picked up within 1.5 m. It gives the item (unknown quest items are registered on the fly), and a `collected` notice carries narrative's line and speaker.
+  - What's been picked up is saved and never comes back. Test: `collectibles.test.ts`. 295 pass in all.
+- **Visual smoke** on engine 5ce60b10: 7/7, with dropped guns drawn.
+
+## Narrative's random events: the director, outcomes, the cart fire (2026-12-03)
+- **The director** (`meta/randomEvents.ts`; facade `loadEventTriggers`, `setStory`, `randomEventEnded`, notice `randomEvent {id, spec, spot}`):
+  - Gameplay decides when and where one of narrative's six repeatable events fires. The engine resolves the spots.
+  - A spot must be within `radius`, inside the time window (which can wrap midnight). The player must have no heat and not be in a story mission, and the story must be at act `minActs` or later.
+  - Each event has its own cooldown. The group allows one live event at a time, 6 min between any two, and never within 150 m of the last one's spot.
+  - Cooldowns are saved.
+- **Outcomes** (`applyEventOutcome`, narrative's `outcomes.<choice>`):
+  - tip or cash ranges;
+  - a fence's price;
+  - a kept item as a witnessed theft (the witness system decides whether anyone saw);
+  - heat −1 when the wallets go to a cop;
+  - vendor free days, which expire, and vendor closed days;
+  - block goodwill (the street remembers you helped).
+- **The hot-dog cart fire:** a real gameplay fire. With the extinguisher, "Put it out" on the context button empties it in about 8 s of spray. Left 40 s, the cart is lost. Fire's new `douse` verb.
+- **`sneakedUpOn(ped)`:** crouched within 3 m, behind him. This is the radio thief's "caught in the act".
+- **`latePay`:** deliver's `softTimerS`. Full pay on time, a quarter less per soft-timer's worth late, never below half.
+- **Quest items:**
+  - The loader now reads narrative's `items/quest.json`. Before this, a pick-up of the sugar, the extinguisher or a postcard would have thrown "unknown item".
+  - `giveItem` registers any undeclared id instead of throwing.
+- **Tests:** `random_events.test.ts` (5). 301 pass in all.
+
+## Wanted level and chase feel: search, escalation, hiding, escape times (2026-12-03)
+- **The search, for the UI** (`Gameplay.searchView()`, `police.searchView`; no stars):
+  - `phase`: none / spotted / pursuit / lost / searching / cooling.
+  - `tier` and `tierName` in 1974 words: the beat cop, radio cars, sector cars converging, roadblocks, the precinct surge.
+  - `ghost`: the "last known position" the radio has, with its age in seconds. It is null while someone has eyes on him.
+  - `radius`: the circle the cars are combing (`searchRadius`). It starts at 25 m when he's lost, grows 1.2 m a second, and caps at 150 m. The units' search points use the same function, so the circle on the minimap is the real one.
+  - `cones`: every unit on the report or on a post, with position, facing, sight range and field of view. The range is the real one for him right now, so it is halved when he's in an alley.
+  - `roadblocks`: each with its props (below).
+  - `coolingS`: a projection of how long until the report is gone if he stays as he is. It is integrated over the real cooling rules, tier changes included.
+- **Roadblocks you can see** (`roadblockLayout`):
+  - two radio cars angled nose to nose in a shallow V across the middle;
+  - wooden sawhorses (2.4 m) from the cars' ends to each kerb, overlapping ones staggered;
+  - one 1.2 m walk gap by the right kerb, where the patrolman stands.
+  - World positions are given for the engine's props.
+- **Escalation, verified by the bench** (the unit kinds that actually turned out per level):
+
+  | Level | Units that turned out |
+  |---|---|
+  | L1 | the beat cop |
+  | L2 | the beat cop and a radio car |
+  | L3 | the above plus sector cars (5 units at peak) |
+  | L4 | the above plus plainclothes and roadblocks (8 at peak) |
+  | L5 | the surge (9 at peak) |
+
+  No helicopter kind exists.
+- **Fix: dispatch re-checks the tier when a car comes due.** Before, a radio car queued at tier 2 still rolled out after heat had dropped back to the beat cop. L1 used to bring a radio car.
+- **Fix: a cop who turns suspicious and then loses sight of him cools off.** Before, suspicion only decayed while the suspect was still in view and didn't fit. A cop who looked away stayed "suspicious" forever, and the phase stayed "spotted".
+- **Hiding** (`HIDE`, `hideFactor`, `TIER_DECAY` in police.ts):
+  - **Cooling multipliers:** subway ×3, a bar or lobby (indoors) ×2, an alley ×1.5. An alley is new: `setContext({ alley })`, in shadow with sight ×0.5.
+  - **Canvassing:** from roadblocks up the precinct walks the bars and asks at the token booths. Hiding keeps 75% of its edge at tier 4 and 60% at the surge.
+  - **A change of clothes:** once the description on the air stops fitting (match < 0.5; face and build still match, about 0.4), the report cools ×1.6 wherever he is.
+  - **Tiers 4–5 hold on longer:** cooling ×0.8 and ×0.65.
+  - **Cooling rate:** now one function, `coolRate`, shared by the update and the projection.
+- **Escape times, headless** (`tools/gameplay/escapeSim.ts`, table runner `escapeBench.ts`, results in `docs/gameplay_escape_report.json`):
+  - **World:** a Manhattan grid of brick blocks (avenues 250 m apart, streets 80 m) that blocks sight, over the three default precincts.
+  - **Police:** gameplay's own reports, dispatch, sight, search and cooling. The bench only moves the units along the streets at gameplay's pace.
+  - **Player:** runs at 5 m/s while seen, walks at 1.4 m/s otherwise, and at corners turns away from the nearest unit.
+  - **Setup:** a beat cop 25 m away sees an assault, then the report is set to the level's heat.
+  - **Escape** means the report is gone. There are 3 seeded starts per cell, and the median is shown.
+
+  | Level | Target (run) | Run | Alley | Bar/lobby | Subway | Change clothes |
+  |---|---|---|---|---|---|---|
+  | 1 | 30–75 s | 63 s | 49 s | 42 s | 63 s | 47 s |
+  | 2 | 60–150 s | 117 s | 90 s | 77 s | 117 s | 87 s |
+  | 3 | 100–240 s | 157 s | 117 s | 97 s | 136 s | 112 s |
+  | 4 | 160–360 s | 237 s | 148 s | 121 s | 220 s | 140 s |
+  | 5 | 240–540 s | 286 s | 186 s | 151 s | 245 s | 195 s |
+
+  - **Running:** in the target band at every level.
+  - **Tactics** (as a fraction of the run time): an alley 0.63–0.78, a bar 0.51–0.67, new clothes 0.59–0.75, the subway 0.86–1.0. All fall inside the 0.45–0.95 tactic band except the subway at L1 and L2.
+  - **Why the subway misses at L1–L2:** the stairs are only at corners, and at a walk from mid-block the low report has cooled before he gets there.
+  - **Honest limits:**
+    - Nobody was caught in 75 runs. The bench player knows where every unit is, so these are skilled-player times, not average ones.
+    - The grid has no crowds, traffic or interiors. Alleys and doorways are idealised as one step away.
+    - The test suite runs a slice of the bench, L1 and L3 run vs bar, from `chase_feel.test.ts`.
+- **vs GTA V / VI / RDR2:**
+  - **GTA V:** stars, a flashing search radius and vision cones on the radar. At 1–2 stars you lose them in about 30–90 s. At 4–5 stars it's minutes, and helicopters make hiding mostly a matter of being under cover.
+  - **Ours:** the same legible loop (seen, lost, a circle that grows, cool-off) without stars. The ghost and the circle are the radio's real knowledge, and the escalation is cars and sawhorses, not air units. Hiding is richer than V's "get out of the circle": the bar, the subway and the alley each have their own weight, and the surge blunts them.
+  - **RDR2:** a witness-driven bounty and a "wanted" search zone, plus the bandana and changing clothes to break recognition. Our change of clothes works on the actual description (garments and hat), not a mask toggle. It speeds the cooling instead of instantly clearing.
+  - **GTA VI:** shown with a more systemic, witness-driven police. We already file reports per precinct from witnesses and call boxes.
+  - **Behind those games:** chase music and VO stings, and real crowds and traffic in the sim. That is the engine's and audio's side.
+- **Tests:** `chase_feel.test.ts` (6) covers escalation, hiding factors, roadblock layout, `searchView` (ghost, widening circle, cones, cooling shortened by each kind of hiding), the suspicion fix and the bench slice. 307 pass in all.
+
+## Interaction prompts: one query for UI, one key (2026-12-03, user playtest P0)
+- **The playtest problem:** "I don't know how to interact with items. Real GTA shows the buttons on screen."
+- **`g.nearestInteractable()`** returns `{ id, verb, label, kind, keyAction: 'use', alt, worldPos }` or null:
+  - It is a thin, anchored wrapper over `contextAction()`, so the prompt can never disagree with what the button does.
+  - `kind` is one of item, door, vendor, vehicle, person, police, fire, phone, prop, body, cover, horse, self.
+  - `worldPos` is where to pin the chip: a gun on the ground, a car's roof, a phone, a fire, a vendor's cart, a person's head, a door. It is null for things about the player himself (get out, put down).
+- **Tables UI can read:**
+  - `INTERACT_VERBS`: all 33 verbs and their kind.
+  - `INTERACT_PRIORITY`: who wins when two things are in reach. A cop stopping you, then your own car, then a fight's loose ends, guns on the ground, phones, cars, talkers, doors, vendors, passers-by, cover.
+  - `INTERACT_KEYS`: one key for everything. That is the engine's `use` action: F on keyboard, Y on pad, the context button on touch, rebindable. Holding it 0.45 s fires the alternate (Mouth off, Pay him off), with `useHold()` giving the radial progress.
+- **Binding gap found:**
+  - The engine's glue calls `doContext()` on the `use` press, so the hold alternates are unreachable on desktop and pad.
+  - Asked the engine to drive `g.useButton(isHeld('use'), dt)` and show `g.contextPrompt()`.
+  - The `?gameplay=1` scene now takes F as well as E.
+- **vs GTA V / RDR2:**
+  - **GTA V:** a top-left help box ("Press E to enter") plus a world marker for pickups.
+  - **RDR2:** contextual prompts bottom-right, with hold-to-confirm for weighty verbs.
+  - **Ours:** an RDR2-style chip anchored in the world, one key, and hold for the alternate. The verbs are 1974 verbs (Phone 10¢, Find the lady, Shine 25¢).
+- **Brand rename** (narrative 09a2da85):
+  - In the fixtures, Mercer is now Halvorsen and Delacorte is now Valmonde.
+  - The fence formerly shown as "Mercer" is now "Halloran". Its id `fence.mercer` is unchanged.
+- **Tests:** `interactable.test.ts` (3). The verb tables are checked against `contextAction`'s own type, so a new verb can't ship without a prompt kind. 310 pass in all.
+
+## Escape bench: a naive player, stamina, being run down (2026-12-03, oversight follow-up)
+- **The naive variant** (`escapeRun(..., naive)`): he only knows the units he can see from the corner (60 m, clear line). The skilled player knows them all.
+- **Bench fixes** (the old table flattered the player):
+  - An arrest clears the report, and the bench checked "report gone" first, so an arrest would have been scored as an escape. Arrests now come from the `arrested` event.
+  - Only the cuffs count as caught. A stop he bolts from does not.
+  - The fugitive now runs on the game's own stamina: a 5 m/s sprint while he has the wind, then a 3.2 m/s jog. Before, he sprinted forever.
+- **Game fixes the naive runs exposed:**
+  - **Resisting is now one charge per report.** Before, each bolt from a stop added +0.8 heat. A naive L5 runner who blundered into three cars was pinned at the 6.5 cap for five minutes.
+  - **Run down** (`CATCH`, event `runDown`). A cop on foot within 1.5 m of a man who's only jogging (under 4.2 m/s) tackles him. A radio car that pulls within 3.5 m puts two officers on him. A full sprint still slips them. Before, nobody could arrest a man who wasn't nearly stopped, so a chase with cars could run forever.
+- **Results** (median of 3 seeded starts; "caught" = arrested, "cap" = 900 s with no result):
+
+  **Skilled player:**
+
+  | Level | Target (run) | Run | Alley | Bar | Subway | Change |
+  |---|---|---|---|---|---|---|
+  | 1 | 30–75 s | 65 s | 51 s | 44 s | 65 s | 49 s |
+  | 2 | 60–150 s | 119 s | 92 s, 1 caught | 79 s | 119 s | 89 s |
+  | 3 | 100–240 s | 159 s | 119 s, 1 caught | 99 s | 146 s | 114 s |
+  | 4 | 160–360 s | 226 s | 150 s, 1 caught | 123 s | 161 s | 142 s |
+  | 5 | 240–540 s | 286 s | 187 s, 2 caught | 153 s | 260 s, 1 cap | 192 s |
+
+  **Naive player:**
+
+  | Level | Run | Alley | Bar | Subway | Change |
+  |---|---|---|---|---|---|
+  | 1 | 65 s | 51 s | 44 s | 65 s | 49 s |
+  | 2 | 119 s | 92 s, 1 caught | 79 s | 119 s | 89 s |
+  | 3 | 159 s | 119 s, 1 caught | 99 s | 146 s | 114 s |
+  | 4 | 258 s, 1 caught | 150 s, 1 caught | 123 s | 161 s, 1 caught | 142 s |
+  | 5 | 309 s, 2 caught | 187 s, 2 caught | 153 s | 2 caught, 1 cap | 192 s |
+- **Reading the results:**
+  - **L1–L3 are the same for both players.** A fleeing man never meets a second unit before the report cools, so knowing where they are doesn't matter.
+  - **At L4–L5 a naive player who just keeps moving gets caught** (2 of 3 at L5). The ones who escape take 1.1–1.15× the skilled time.
+  - **Getting off the street** (a bar, or new clothes) never got anyone caught at any level, skilled or naive. That is the intended lesson of the top tiers: you can't simply outrun the surge.
+  - **An alley is a gamble.** Half sight means the cop who does see him is close. Five of 15 skilled alley runs ended in cuffs.
+  - **One L5 subway run hit the 900 s cap.** It is not diagnosed yet.
+- **Tests:** `chase_feel.test.ts` now has 7 tests, including run-down and one resisting charge. 311 pass in all.
+
+## The L5 subway cap was a stuck state: a visible gun re-filed every tick (2026-12-03)
+- **Symptom:** two L5 subway runs (the same start, skilled and naive) hit 900 s. He was underground, yet heat sat frozen at 2.60, the last sighting reset to 0 every tick, and every car sat "enroute" for 12 minutes.
+- **Cause.** The police's "a drawn gun in plain sight needs no description" check:
+  - It skipped a suspect who was indoors but not one in the subway, so the cops on the street above "saw" the revolver Teddy carries in shirt-sleeves (84°F, so it shows) through the ground.
+  - A cop who was already on his report re-filed a fresh `menacing` report on every think tick. Each re-file floored the heat at the report's severity and reset the last sighting. The report could never cool.
+  - The same loop explains the earlier alley "catches": a cop who spotted the gun from the alley mouth kept the report hot.
+- **Fix:**
+  - The subway is skipped like indoors.
+  - Sight for the gun check uses `sightFor`, so the alley halving applies.
+  - A cop already on his report treats the gun as a sighting and moves in. He does not file again.
+- **Regression test:** in `chase_feel.test.ts`. It fails on the old code (checked) and passes now.
+- **Bench after the fix:**
+  - No caps anywhere.
+  - Skilled: zero caught.
+  - Naive: caught only at L4–L5, and only when he keeps moving (run, subway walk, alley at L5).
+  - Skilled L5: alley 216 s, subway 247 s. Naive L5: subway 164 s (1 of 3 escaped).
+- **Key map follows the engine:**
+  - Each verb now names its action (`INTERACT_ACTION`): getting in or out of a car is `vehicle`, everything else is `use`. That matches oversight's GTA V-on-PC split (E interact, F car).
+  - The engine calls `g.bindKeyGlyphs((action, device) => glyph)` with its live, rebindable bindings. `nearestInteractable().key` and `contextPrompt()` then show the key the player actually has.
+  - Until the engine binds, the fallback mirrors today's single F `use` key, so the prompt is never wrong in either state.
+- **Tests:** 313 pass.
+
+## US spelling in everything the player reads (2026-12-03, narrative 72f313ef)
+- **`core/usText.ts`:**
+  - `US_WORDS` is narrative's shared British → US list (`narrative/tools/usspell.py`).
+  - `us()` converts whole words and keeps case.
+- **Data ids stay as they are.** A colour id `grey`, the `apologise` verb, the `recognised` event and the `licence` ledger tag are what the renderer, saves and other sessions key on. Text is converted where it is built for the player:
+  - the radio and HUD description (`describeText`);
+  - the look's witness words;
+  - the try-on mirror (`previewLook`);
+  - receipts and tailoring labels.
+- **Description matching** normalizes both sides, so older content that says "grey coat" still fits a man the witness saw in a "gray coat".
+- **Plain labels fixed:** Apologize, Beer license, Canopy to the curb, Steel-belted radial tires, a jewelry box, soft body armor, the tuning panel's "off-center", caliber.
+- **Fixtures:** Tire iron, and "A rumor about tonight".
+- **Lint test:** `us_spelling.test.ts` fails the suite on any British word in a gameplay string literal. The only exceptions are the listed ids. 315 pass.

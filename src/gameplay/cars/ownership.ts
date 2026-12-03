@@ -43,7 +43,7 @@ export const DEFAULT_MODS: CarMod[] = [
   M('fourBarrel', 'Four-barrel carburettor and intake', 'carb', 120, 260),
   M('hdSuspension', 'Heavy-duty suspension', 'suspension', 150, 350),
   M('policeBrakes', 'Police-spec brakes', 'brakes', 180, 400),
-  M('radialTyres', 'Steel-belted radial tyres', 'tyres', 160, 320),
+  M('radialTyres', 'Steel-belted radial tires', 'tyres', 160, 320),
   M('tintedGlass', 'Tinted glass', 'glass', 60, 150, { tinted: 1 }),
   M('hiddenCompartment', 'Hidden compartment', 'hidden', 200, 600, { hidden: 1 }),
   M('cbRadio', 'CB radio with whip antenna', 'radio', 90, 250, { cb: 1 }),

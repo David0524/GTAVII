@@ -23,6 +23,9 @@ import { Phones } from './items/phone';
 import { Props, PROP_DEFS, type PropType } from './props/props';
 import { FurnitureStream, type FurnitureItem } from './props/furniture';
 import { Teach, SPRINT_TEACH_M } from './meta/teach';
+import { Collectibles, type CollectibleSpot } from './meta/collectibles';
+import { us } from './core/usText';
+import { RandomEvents, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
@@ -175,8 +178,40 @@ export interface PlayerCombatState {
   carrying: Carrying; cuffed: boolean;
   /** Interiors: inside a public place (diner, shop, lobby) / in a hiding spot marker */
   indoorsPublic: boolean; hiding: boolean;
+  /** ducked into an alley (the engine's alley volumes): shadowed, half sight, cools a little faster */
+  alley: boolean;
   lockLimb: Limb; device: 'touch' | 'pad' | 'mouse'; assist: AssistLevel;
 }
+
+/** What `nearestInteractable()` returns: one prompt, anchored in the world. */
+export interface Interactable { id: string; verb: string; label: string; kind: InteractKind; keyAction: InteractAction; /** the glyph the player has bound right now (engine's bindKeyGlyphs), e.g. 'E', 'F', 'Y' */ key: string; alt: { verb: string; label: string } | null; worldPos: [number, number, number] | null }
+/** which input action a verb is on: everything is 'use' (interact), except getting in and out of a car, 'vehicle' (GTA V on PC: E interact, F car) */
+export type InteractAction = 'use' | 'vehicle';
+export const INTERACT_ACTION: Record<string, InteractAction> = { enterVehicle: 'vehicle', exitVehicle: 'vehicle' };
+export type InteractKind = 'item' | 'door' | 'vendor' | 'vehicle' | 'person' | 'police' | 'fire' | 'phone' | 'prop' | 'body' | 'cover' | 'horse' | 'self';
+/** Every context verb, what kind of thing it acts on. All of them are on the one `use` key (F / pad Y / touch context button). */
+export const INTERACT_VERBS: Record<string, InteractKind> = {
+  surrender: 'police', payOff: 'police',
+  exitVehicle: 'self', holdOn: 'self', dropBody: 'self',
+  restrain: 'person', tackle: 'person', takedown: 'person', talk: 'person', greet: 'person', apologise: 'person', leanOnWitness: 'person', shoveBack: 'person', spare: 'person',
+  loadQuarry: 'vehicle', stowBody: 'vehicle', enterVehicle: 'vehicle',
+  carryBody: 'body',
+  pickUp: 'item', collect: 'item', grabSpill: 'item',
+  answerPhone: 'phone', usePhone: 'phone',
+  openHydrant: 'prop',
+  door: 'door',
+  buy: 'vendor', shine: 'vendor', monte: 'vendor',
+  douse: 'fire',
+  sootheHorse: 'horse', takeHalter: 'horse',
+  cover: 'cover', leaveCover: 'cover',
+};
+/** contextAction's priority, highest first (when two are in reach the first wins; the order is the code's, listed for UI and QA). */
+export const INTERACT_PRIORITY = ['surrender', 'payOff', 'exitVehicle', 'holdOn', 'restrain', 'loadQuarry', 'tackle', 'stowBody', 'dropBody', 'carryBody', 'pickUp', 'takedown', 'answerPhone', 'enterVehicle', 'usePhone', 'openHydrant', 'talk', 'door', 'grabSpill', 'buy', 'shine', 'monte', 'spare', 'shoveBack', 'sootheHorse', 'takeHalter', 'douse', 'collect', 'leanOnWitness', 'apologise', 'greet', 'leaveCover', 'cover'] as const;
+/**
+ * Fallback glyphs until the engine calls `bindKeyGlyphs` with its live bindings (it owns src/input/Input.ts, and the
+ * player can rebind). These mirror the engine's map as of today: one F 'use' key for everything, cars included.
+ */
+export const INTERACT_KEYS = { action: 'use', kbm: 'F', pad: 'Y', touch: 'context button', holdForAltS: 0.45, fallback: { use: { kbm: 'F', pad: 'Y', touch: 'context' }, vehicle: { kbm: 'F', pad: 'Y', touch: 'context' } } } as const;
 
 export class Gameplay {
   readonly reg: Registry;
@@ -243,7 +278,7 @@ export class Gameplay {
   private bodySeenAt = -1e9; private bodySeq = 0;
   readonly pc: PlayerCombatState = {
     weapon: 'weapon.fists', aiming: false, firing: false, cover: null, peek: false, blind: false, surrendered: false, vehicle: null,
-    indoors: false, subway: false, atHome: false, speed: 0, lockLimb: 'torso', device: 'mouse', assist: 'standard',
+    indoors: false, subway: false, alley: false, atHome: false, speed: 0, lockLimb: 'torso', device: 'mouse', assist: 'standard',
     sprinting: false, tempF: 84, raining: false, unlimitedSprint: false, jamClear: 0, vehicleYaw: 0, crouch: false, indoorsPublic: false, hiding: false, fireMode: 'auto', gyro: false, carrying: 'none', cuffed: false,
   };
   /** Last frame's shot results (debug overlay tracers). */
@@ -481,6 +516,91 @@ export class Gameplay {
     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
     return squad;
   }
+  // ------------------------------------------------------------------ random events (meta/randomEvents.ts)
+  /** narrative's repeatable random events: when and where one fires (heat, clock, act, cooldowns, one live at a time) */
+  readonly randomEvents = new RandomEvents();
+  private story = { act: 1, inMission: false };
+  private eventT = 0;
+  /** the engine's resolved triggers (spots as x/z) */
+  loadEventTriggers(list: readonly EventTrigger[]) { return this.randomEvents.load(list); }
+  /** the story state the triggers read: the act, and whether a story mission is running */
+  setStory(o: { act?: number; inMission?: boolean }) { Object.assign(this.story, o); }
+  /** the engine ends the encounter (done, ignored, walked away): frees its live slot */
+  randomEventEnded(id: string) { return this.randomEvents.ended(id); }
+  private updateRandomEvents(dt: number) {
+    if ((this.eventT -= dt) > 0 || !this.player) return; this.eventT = 1;
+    const p = this.player.position();
+    const fired = this.randomEvents.tick({ x: p[0], z: p[2], minutes: this.clock.clock.minutes, day: this.clock.clock.day, heat: this.policeSys.phase(this.player.id) !== 'none', inMission: this.story.inMission, act: this.story.act });
+    if (fired) this.emit('notice', { kind: 'randomEvent', id: fired.trigger.id, spec: fired.trigger.spec, spot: fired.spot });
+  }
+  /** deliver's `softTimerS`: full pay on time, a quarter less per soft-timer's worth late, never below half */
+  latePay(base: number, elapsedS: number, softTimerS?: number) { return latePay(base, elapsedS, softTimerS); }
+  /**
+   * An event's outcome (narrative's `outcomes.<choice>`): tip / cash [min, max] in dollars, an item given (keep) and
+   * fenced for `fence` dollars, a kept item as a witnessed `crime` (`crimeVisible`: the witness system decides),
+   * `heat` -1 (wallets handed to a cop), `vendorFreeDays` / `vendorClosedDays` at the spot, `blockGoodwill` (the block
+   * remembers you helped). Returns what was applied.
+   */
+  applyEventOutcome(o: Record<string, unknown>, ctx: { at?: [number, number]; id?: string } = {}) {
+    const p = this.player; if (!p) return null;
+    const lead = p.lead, pos = p.position(), at = ctx.at ?? [pos[0], pos[2]];
+    const range = (v: unknown) => (Array.isArray(v) ? Math.round((Number(v[0]) + this.rng.next() * (Number(v[1] ?? v[0]) - Number(v[0]))) * 100) : typeof v === 'number' ? v * 100 : 0);
+    const out: Record<string, unknown> = {};
+    const tip = range(o.tip) + range(o.cash); if (tip) { this.inv.addMoney(lead, tip, 'event'); out.cents = tip; }
+    if (typeof o.item === 'string') {
+      if (!this.reg.items.has(o.item)) this.reg.items.set(o.item, { id: o.item, name: o.item.replace(/^item\./, '').replace(/_/g, ' '), kind: 'misc', price: 0, stack: 9, sellable: true } as ItemDef);
+      if (typeof o.fence === 'number') { this.inv.addMoney(lead, o.fence * 100, 'fence'); out.fenced = o.fence * 100; } else { this.inv.give(lead, o.item, 1); out.item = o.item; }
+    }
+    if (typeof o.crime === 'string') { const c = this.crime(o.crime as CrimeKind, { at: [at[0], pos[1], at[1]], visible: o.crimeVisible !== false }); out.crime = c ? c.kind : null; }
+    if (typeof o.heat === 'number' && o.heat < 0) { let n = -o.heat; for (const r of [...this.policeSys.reports].filter((r) => r.perp === p.id).sort((a, b) => b.heat - a.heat)) { if (n <= 0) break; r.heat = Math.max(0, r.heat - 1); n--; } out.heat = o.heat; }
+    if (typeof o.vendorFreeDays === 'number') { const id = `ev.free.${ctx.id ?? 'event'}.${this.clock.clock.day}`; this.addVendorPerk({ id, where: { x: at[0], z: at[1], r: 25 }, free: true }); this.timedPerks.push({ id, until: this.clock.clock.day + o.vendorFreeDays }); out.vendorFreeDays = o.vendorFreeDays; }
+    if (typeof o.vendorClosedDays === 'number') { this.emit('notice', { kind: 'vendorClosed', at, days: o.vendorClosedDays }); out.vendorClosedDays = o.vendorClosedDays; }
+    if (typeof o.blockGoodwill === 'number') { for (let i = 0; i < o.blockGoodwill; i++) this.remember('helped', [at[0], 0, at[1]]); out.blockGoodwill = o.blockGoodwill; }
+    this.emit('notice', { kind: 'eventOutcome', id: ctx.id ?? null, ...out });
+    return out;
+  }
+  /** Give an item, registering an id the content didn't declare as a quest item instead of throwing (objective pick-ups). */
+  giveItem(lead: string, id: string, qty = 1) {
+    if (!this.reg.items.has(id)) this.reg.items.set(id, { id, name: id.replace(/^item\./, '').replace(/_/g, ' '), kind: 'misc', price: 0, stack: 20, sellable: false } as ItemDef);
+    return this.inv.give(lead, id, qty);
+  }
+  private timedPerks: { id: string; until: number }[] = [];
+  // the hot-dog cart fire: a real fire on the cart, an extinguisher to put it out, 40 s before the umbrella goes
+  private cartFire: { fire: string; t: number; out: boolean; lost: boolean; douseFor: number } | null = null;
+  static CART_FIRE = { loseAfterS: 40, douseS: 8, reach: 3 } as const;
+  startCartFire(at: [number, number]) { const f = this.fire.start(at[0], at[1], 'wood', null, 1.4); f.fuel = 60; this.cartFire = { fire: f.id, t: 0, out: false, lost: false, douseFor: 0 }; return f.id; }
+  cartFireState() { const c = this.cartFire; return c ? { out: c.out, lost: c.lost, elapsedS: +c.t.toFixed(1) } : null; }
+  private updateCartFire(dt: number) {
+    const c = this.cartFire; if (!c || c.out || c.lost) return;
+    c.t += dt;
+    if (c.douseFor > 0) { c.douseFor -= dt; if (this.fire.douse(c.fire, (60 / Gameplay.CART_FIRE.douseS) * dt)) { c.out = true; this.emit('notice', { kind: 'cartFireOut' }); return; } }
+    if (!this.fire.fires.has(c.fire)) { c.out = true; return; }
+    if (c.t >= Gameplay.CART_FIRE.loseAfterS) { c.lost = true; this.emit('notice', { kind: 'cartLost' }); }
+  }
+  /** crouched within `r` m behind a ped who hasn't turned to you: the radio thief, caught in the act */
+  sneakedUpOn(pedId: string, r = 3) {
+    const p = this.player, q = this.port.ped(pedId); if (!p || !q || !this.pc.crouch) return false;
+    const pos = p.position(), d = Math.hypot(q.x - pos[0], q.z - pos[2]); if (d > r) return false;
+    const facing = Math.abs(wrapAngle(Math.atan2(-(pos[0] - q.x), -(pos[2] - q.z)) - q.yaw));
+    return facing > Math.PI * 0.55; // he's looking the other way (behind his shoulder line)
+  }
+
+  /** things to pick up off the street (meta/collectibles.ts): Hollis's postcards, a goto's scattered `collect` items */
+  readonly collectibles = new Collectibles();
+  /** Place collectibles (the engine resolves narrative's `at` to x/z). Unknown items are registered as quest items. Returns how many were placed. */
+  addCollectibles(list: readonly CollectibleSpot[]) {
+    for (const s of list) if (s?.item && !this.reg.items.has(s.item)) this.reg.items.set(s.item, { id: s.item, name: s.label ?? s.item.replace(/^item\./, '').replace(/_/g, ' '), kind: 'misc', price: 0, stack: 99, sellable: false } as ItemDef);
+    return this.collectibles.add(list);
+  }
+  /** the spots close enough to glint, for the engine's sparkle */
+  collectibleGlints() { const p = this.player?.position(); return p ? this.collectibles.glint(p[0], p[2]) : []; }
+  private pickUpCollectible(id: string) {
+    const p = this.player; if (!p) return null;
+    const s = this.collectibles.take(id); if (!s) return null;
+    this.inv.give(p.lead, s.item, 1);
+    this.emit('notice', { kind: 'collected', id: s.id, item: s.item, line: s.line ?? null, speaker: s.speaker ?? null, set: s.set ?? s.id.split('_')[0] });
+    return s;
+  }
   /** first-need teaching (meta/teach.ts): `teach {verb}` at the first need, `taught {verb}` at the first use */
   readonly teach = new Teach((t, e) => this.emit(t, e));
   private teachT = 0; private heatSeen = false; private playerHits = 0;
@@ -533,6 +653,9 @@ export class Gameplay {
     return id;
   }
   private horseWired = false;
+  /** garment racks and pushcarts on the herd's stretch (engine: interiors/street props), for the pushboy's line */
+  horseRacks: [number, number][] = [];
+  setHorseRacks(list: [number, number][]) { this.horseRacks = list.slice(); }
   private horseView() { const h = this.horse; return h ? this.simLike?.horseStates?.find((x) => x.id === h.id) ?? null : null; }
   /** o4 herd: from/to as positions (the engine resolves narrative's corners). Poll herdState(). */
   beginHerd(spec: HerdSpec) { if (!this.horse) return false; this.horse.herd = startHerd(spec); this.horse.herdT = 0; this.horse.soothe = null; this.leadHorse(false); return true; }
@@ -563,7 +686,11 @@ export class Gameplay {
       const r = stepHerd(h.herd, { x: v.x, z: v.z, bolting: v.state === 'bolt' }, { x: pos[0], z: pos[2] }, dt);
       this.simLike?.horseLure?.(h.id, r.lure);
       for (const e of h.herd.events) this.horseBark(e);
-      if (h.herdT > 6 && !h.flavour.has('rack')) { h.flavour.add('rack'); this.horseBark('rack'); } // she's been at the racks on 37th
+      // the pushboy's line: the first time she passes within 4 m of a garment rack or a vendor's cart; else 6 s in
+      if (!h.flavour.has('rack')) {
+        const near = this.horseRacks.some(([x, z]) => Math.hypot(x - v.x, z - v.z) < 4) || [...this.vendorPos.values()].some((c) => Math.hypot(c.x - v.x, c.z - v.z) < 4);
+        if (near || (h.herdT > 6 && !this.horseRacks.length)) { h.flavour.add('rack'); this.horseBark('rack'); }
+      }
       if (!h.flavour.has('cab') && (this.simLike?.vehicles ?? []).some((c: { x: number; z: number; speed?: number }) => Math.hypot(c.x - v.x, c.z - v.z) < 9 && (c.speed ?? 0) < 0.5)) { h.flavour.add('cab'); this.horseBark('cab'); }
     }
     if (h.soothe) {
@@ -863,7 +990,7 @@ export class Gameplay {
   coverState() { const c = this.pc.cover; if (!c) return null; return { height: c.height === 'high' ? 'high' as const : 'low' as const, side: c.edge === -1 ? 'left' as const : 'right' as const, peek: this.pc.peek, blind: this.pc.blind, point: c.id, normal: [c.nx, c.nz] as [number, number] }; }
   setBlindFire(on: boolean) { this.pc.blind = on; }
   surrender(on: boolean) { this.pc.surrendered = on; }
-  setContext(c: Partial<Pick<PlayerCombatState, 'vehicle' | 'indoors' | 'subway' | 'atHome' | 'device' | 'assist' | 'speed' | 'sprinting' | 'tempF' | 'raining' | 'unlimitedSprint' | 'vehicleYaw' | 'crouch' | 'indoorsPublic' | 'hiding' | 'fireMode' | 'gyro' | 'carrying' | 'cuffed'>>) { if (c.crouch) this.teach.did('crouch'); Object.assign(this.pc, c); if (c.gyro) this.pc.assist = 'off'; }
+  setContext(c: Partial<Pick<PlayerCombatState, 'vehicle' | 'indoors' | 'subway' | 'atHome' | 'device' | 'assist' | 'speed' | 'sprinting' | 'tempF' | 'raining' | 'unlimitedSprint' | 'vehicleYaw' | 'crouch' | 'indoorsPublic' | 'hiding' | 'alley' | 'fireMode' | 'gyro' | 'carrying' | 'cuffed'>>) { if (c.crouch) this.teach.did('crouch'); Object.assign(this.pc, c); if (c.gyro) this.pc.assist = 'off'; }
   /** Take the gun and rounds off a downed enemy within reach. Guns come in random condition and tier. */
   loot(): { weapon: string | null; rounds: number } | null {
     if (!this.player) return null;
@@ -914,7 +1041,7 @@ export class Gameplay {
     if (!this.player) return null;
     const lead = this.player.lead;
     const carried = this.inv.weapons(lead).map((w) => this.reg.weapon(w));
-    const c = conceal(this.wardrobe.look(lead), carried, this.pc.weapon, this.inv.has(lead, 'item.bag'), this.pc.tempF);
+    const c = conceal(this.wardrobe.look(lead), carried, this.pc.weapon, this.inv.has(lead, 'item.bag'), this.pc.tempF, this.inv.has(lead, 'item.handbag'));
     // lux.suit_summer: tropical worsted; a jacket in August that doesn't show it
     if (c.heatLook && this.wearingLux('lux.suit_summer')) c.heatLook = false;
     return c;
@@ -1091,7 +1218,7 @@ export class Gameplay {
     const pieces = this.closet.view(shop, p.lead).map((x) => ({ ...x, name: this.displayName(x.id, x.name), price: x.price / 100 }));
     const tailoring = this.closet.orders.filter((o) => o.lead === p.lead && o.shop === shop).map((o) => {
       const left = o.ready - day, pc = this.closet.pieces.get(o.piece);
-      return { name: `${this.displayName(o.piece, pc?.name ?? o.piece)}, ${o.colour}`, ready: left <= 0, readyLabel: left <= 0 ? 'Ready' : left === 1 ? 'Ready tomorrow' : `Ready in ${left} days` };
+      return { name: us(`${this.displayName(o.piece, pc?.name ?? o.piece)}, ${o.colour}`), ready: left <= 0, readyLabel: left <= 0 ? 'Ready' : left === 1 ? 'Ready tomorrow' : `Ready in ${left} days` };
     });
     return { id: shop, name, pieces, tailoring };
   }
@@ -1104,7 +1231,7 @@ export class Gameplay {
     if (!this.inv.spend(p.lead, c.cents, 'clothing')) return 'no_money';
     const r = this.closet.give(shop, p.lead, piece, colour, this.clock.clock.day);
     this.emit('notice', { kind: r === 'owned' ? 'pieceBought' : 'pieceOrdered', shop, piece, colour, cents: c.cents });
-    this.emitReceipt(shop, [{ name: `${this.displayName(piece, this.closet.pieces.get(piece)!.name)}, ${colour}${r === 'ordered' ? ' (to be fitted)' : ''}`, qty: 1, cents: c.cents }]);
+    this.emitReceipt(shop, [{ name: us(`${this.displayName(piece, this.closet.pieces.get(piece)!.name)}, ${colour}${r === 'ordered' ? ' (to be fitted)' : ''}`), qty: 1, cents: c.cents }]);
     return r;
   }
   /** Pick up finished tailoring at the shop that took the order. */
@@ -1113,7 +1240,7 @@ export class Gameplay {
   previewLook(choice: { piece: string; colour: string }[]) {
     const pieces = choice.map((c) => { const p = this.closet.pieces.get(c.piece); const g = p && this.closet.garments.get(p.garment); return g ? { slot: g.slot, noun: g.noun, colour: c.colour } : null; }).filter((x): x is { slot: GarmentDef['slot']; noun: string; colour: string } => !!x);
     const order = ['full', 'outer', 'top', 'hat', 'hair', 'bottom', 'eyes'];
-    const words = pieces.filter((p) => p.slot !== 'shoes').sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot)).map((p) => `${p.colour} ${p.noun}`);
+    const words = pieces.filter((p) => p.slot !== 'shoes').sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot)).map((p) => us(`${p.colour} ${p.noun}`));
     return words.length ? words : ['dark clothes']; // the UI's contract: the witness words, the headline first
   }
   /** Wear a look composed of owned pieces. `where`: at home, or in the store you bought them in. Returns the outfit id. */
@@ -1523,7 +1650,7 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ one context button (TOUCH_CONTROLS.md)
   /** What the single context button would do right now, highest priority first. The UI shows `label`. */
-  contextAction(): { kind: 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
+  contextAction(): { kind: 'douse' | 'collect' | 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
     const p = this.player.position();
     const enc = [...this.policeSys.units.values()].find((u) => u.state === 'encounter' && Math.hypot(u.x - p[0], u.z - p[2]) < 6);
@@ -1555,19 +1682,71 @@ export class Gameplay {
     for (const a of this.ai.agents.values()) if (a.wounded && a.alive && !a.spared && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < Gameplay.DOWNED.spareR) return { kind: 'spare', label: 'Leave him be', target: a.id };
     { const c = this.confrontedBy(); if (c) return { kind: 'shoveBack', label: 'Shove back', target: `ped:${c.pedId}` }; }
     { const hc = this.horseContext(p); if (hc) return hc as never; }
+    { const c = this.cartFire; if (c && !c.out && !c.lost && this.inv.has(this.player!.lead, 'item.fire_extinguisher')) { const f = this.fire.fires.get(c.fire); if (f && Math.hypot(f.x - p[0], f.z - p[2]) <= Gameplay.CART_FIRE.reach) return { kind: 'douse', label: 'Put it out', target: c.fire } as never; } }
+    { const c = this.collectibles.nearest(p[0], p[2]); if (c) return { kind: 'collect', label: `Pick up the ${this.reg.items.get(c.item)?.name ?? 'thing'}`, target: c.id } as never; }
     // a witness on his way to report you, within reach: lean on him, or (hold) pay him off (narrative M1 o7b's verbs)
     for (const w of this.witnesses.list.values()) {
       if (w.perp !== this.player?.id || (w.state !== 'toReport' && w.state !== 'calling')) continue;
       const q = this.port.ped(w.ped); if (!q || Math.hypot(q.x - p[0], q.z - p[2]) > Gameplay.WITNESS_REACH) continue;
       return { kind: 'leanOnWitness', label: 'Lean on him', target: w.ped, alt: { kind: 'payWitness', label: `Pay him off, $${Gameplay.WITNESS_BRIBE / 100}` } } as never;
     }
-    { const sorry = this.apologyTarget(); if (sorry) return { kind: 'apologise', label: 'Apologise', target: sorry, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
+    { const sorry = this.apologyTarget(); if (sorry) return { kind: 'apologise', label: 'Apologize', target: sorry, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
     if ((!t || t.ped) && this.touchMode() === 'foot' && this.pc.carrying === 'none') { const q = this.nearestGreetable(); if (q) return { kind: 'greet', label: 'Say hello', target: `ped:${q.id}`, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
     // touch in combat has its own Cover/Leave/Roll button (TouchLayout slot a): don't offer the same thing twice
     const coverButton = this.pc.device === 'touch' && this.touchMode() === 'combat';
     if (this.pc.cover && !coverButton) return { kind: 'leaveCover', label: 'Leave cover' };
     if (!coverButton && this.cover.near(p[0], p[2], null, 2)) return { kind: 'cover', label: 'Take cover' };
     if (t) return { kind: 'talk', label: 'Talk', target: t.id };
+    return null;
+  }
+  /**
+   * THE interaction query for UI's on-screen prompts (oversight 2026-12-03, user playtest: "I don't know how to
+   * interact with items"). One answer: what the context button does right here, chosen by contextAction's priority
+   * (see INTERACT_PRIORITY: a cop stopping you > your car > a fight's loose ends > guns on the ground > phones > cars >
+   * talkers > doors > vendors > passers-by > cover), with where it is in the world so the prompt can sit on it.
+   *   verb       contextAction's kind ('pickUp', 'door', 'buy', 'enterVehicle', 'douse', ...): see INTERACT_VERBS
+   *   label      the words on the chip ("Pick up .38", "Go in", "Buy", "Put it out")
+   *   kind       what it is: item | door | vendor | vehicle | person | police | fire | phone | prop | body | cover | horse | self
+   *   keyAction  always 'use' (desktop F, pad Y, the touch context button; rebindable in the engine's Input)
+   *   alt        a second verb on a hold of the same key (0.45 s): { verb, label }; UI draws the radial (useHold())
+   *   worldPos   [x, y, z] to anchor the prompt, or null for things about the player himself (get out, put down)
+   * Reads the bound player's position; `playerPos` is accepted for the UI's convenience and ignored.
+   */
+  nearestInteractable(_playerPos?: readonly number[]): Interactable | null {
+    const c = this.contextAction(); if (!c) return null;
+    const alt = c.alt ? { verb: c.alt.kind as string, label: c.alt.label } : null;
+    const action = INTERACT_ACTION[c.kind] ?? 'use';
+    return { id: c.target ?? c.kind, verb: c.kind, label: c.label, kind: INTERACT_VERBS[c.kind] ?? 'self', keyAction: action, key: this.keyGlyph(action), alt, worldPos: this.interactPos(c.kind, c.target) };
+  }
+  private glyphs: ((action: InteractAction, device: 'mouse' | 'pad' | 'touch') => string | null) | null = null;
+  /** The engine hands over its live bindings so every prompt shows the key the player actually has (never a stale 'F'). */
+  bindKeyGlyphs(fn: (action: InteractAction, device: 'mouse' | 'pad' | 'touch') => string | null) { this.glyphs = fn; }
+  keyGlyph(action: InteractAction = 'use') {
+    const dev = this.pc.device === 'pad' ? 'pad' : this.pc.device === 'touch' ? 'touch' : 'mouse';
+    const live = this.glyphs?.(action, dev); if (live) return live;
+    const f = INTERACT_KEYS.fallback[action]; return dev === 'pad' ? f.pad : dev === 'touch' ? f.touch : f.kbm;
+  }
+  private interactPos(verb: string, target?: string): [number, number, number] | null {
+    if (!target) return null;
+    const p3 = (x: number, z: number, y = 1): [number, number, number] => [x, this.world.ground(x, z) + y, z];
+    if (target.startsWith('ped:')) { const q = this.port.ped(target.slice(4)); return q ? p3(q.x, q.z, 1.7) : null; }
+    if (target.startsWith('horse:')) { const v = this.horseView(); return v ? p3(v.x, v.z, 1.8) : null; }
+    const u = this.policeSys.units.get(target); if (u) return p3(u.x, u.z, 1.7);
+    const a = this.ai.agents.get(target); if (a) return [a.pos[0], a.pos[1] + (a.alive ? 1.7 : 0.3), a.pos[2]];
+    const car = this.cars.cars.get(target); if (car) return p3(car.x, car.z, 1.4);
+    const dg = this.droppedGuns.find((d) => d.id === target); if (dg) return p3(dg.x, dg.z, 0.2);
+    const ph = this.phones.phones.get(target); if (ph) return p3(ph.x, ph.z, 1.5);
+    const pr = this.props.list.get(target); if (pr) return p3(pr.x, pr.z, 0.8);
+    const f = this.fire.fires.get(target); if (f) return p3(f.x, f.z, 1);
+    const sp = this.spills.get(target); if (sp) return p3(sp.x, sp.z, 0.2);
+    const cs = this.collectibles.spots.get(target); if (cs) return p3(cs.x, cs.z, 0.3);
+    const vp = this.vendorPos.get(target); if (vp) return p3(vp.x, vp.z, 1.4);
+    const q = this.port.ped(target); if (q) return p3(q.x, q.z, 1.7);
+    if (verb === 'door' || verb === 'talk') {
+      const pp = this.player!.position();
+      if (verb === 'door') { const d = this.nearestDoor(pp[0], pp[2]); if (d?.id === target) return p3(d.x, d.z, 1.6); }
+      const t = this.talkers?.nearestTalkable(pp[0], pp[2], 2); if (t?.id === target) return p3(t.x, t.z, 1.7);
+    }
     return null;
   }
   /** Do the context action (the bribe amount for payOff is the cop's expected price; the UI may offer more). */
@@ -1579,6 +1758,8 @@ export class Gameplay {
       case 'payOff': { const r = this.policeSys.reportFor(this.player.id); this.bribe(a.target!, expectedBribeOf(r?.heat ?? 1)); break; }
       case 'pickUp': this.loot(); break;
       case 'leanOnWitness': if (a.target) this.intimidate(a.target); break;
+      case 'collect': if (a.target) this.pickUpCollectible(a.target); break;
+      case 'douse': if (this.cartFire) this.cartFire.douseFor = 1.2; break; // a press keeps the spray on ~1 s; holding (repeated presses) puts it out
       case 'sootheHorse': if (this.horse?.soothe) this.horse.soothe.holding = true; break;
       case 'takeHalter': this.leadHorse(true); break;
       case 'shoveBack': { const c = this.confrontedBy(); if (c) { this.confronts.delete(c.pedId); this.startBrawl(c.pedId, 'shoved'); } break; }
@@ -1693,6 +1874,9 @@ export class Gameplay {
     this.updateGunner(dt);
     this.updateTeach(dt);
     this.updateHorse(dt);
+    this.updateRandomEvents(dt);
+    this.updateCartFire(dt);
+    if (this.timedPerks.length) for (const t of this.timedPerks.splice(0)) { if (this.clock.clock.day >= t.until) this.removeVendorPerk(t.id); else this.timedPerks.push(t); }
     if (this.pendingFurniture) { const f = this.pendingFurniture; this.pendingFurniture = null; this.bindFurniture(f); }
     this.streamFurniture();
     const T0 = now();
@@ -1713,7 +1897,7 @@ export class Gameplay {
     this.melee.update(dt);
     // shots: resolve the whole frame's batch
     const bt = now();
-    this.lastShots = this.pendingShots.length ? resolveShots(this.pendingShots, this.hitboxes(), this.world, this.tyres) : [];
+    this.lastShots = this.pendingShots.length ? resolveShots(this.pendingShots, this.hitboxes(), this.world, this.tyres, (s) => this.vehicleOfShooter(s)) : [];
     this.pendingShots = [];
     this.timings.ballisticsMs = now() - bt;
     for (const r of this.lastShots) this.applyShot(r);
@@ -1806,7 +1990,7 @@ export class Gameplay {
     }
     // visible weapons (in hand, or too big for the outfit) and aiming in the street are menacing (rate limited)
     const cc = this.concealment();
-    const shows = (this.pc.aiming && !!g) || (!!cc && cc.visible.some((w) => this.reg.weapon(w).class !== 'melee' || w !== 'weapon.fists'));
+    const shows = (this.pc.aiming && !!g) || (!!cc && cc.visible.some((w) => this.reg.weapon(w).class !== 'melee'));
     if (shows && !this.pc.indoors && this.time - this.lastMenace > 8) {
       const pp = p.position();
       // pointing it at people is menacing; just having it on show is a gun seen
@@ -1834,7 +2018,7 @@ export class Gameplay {
     }
     for (const n of r.nearMiss) { this.ai.suppress(n.actorId, 1); if (n.actorId === this.player?.id) { this.lastThreatAt = this.time; this.emit('notice', { kind: 'nearMiss', dist: n.dist }); } }
     for (const s of r.surfaces) {
-      this.emit('impact', { point: s.point, material: s.material, id: s.id, penetrated: s.penetrated, weapon: r.shot.weapon });
+      this.emit('impact', { point: s.point, material: s.material, id: s.id, penetrated: s.penetrated, weapon: r.shot.weapon, ...(s.normal ? { normal: s.normal } : {}) });
       if (this.props.get(s.id)) this.damageProp(s.id, r.shot.damage, 'bullet', r.shooter);
       // rounds into cover next to someone suppress them
       for (const a of this.ai.agents.values()) if (a.alive && Math.hypot(a.pos[0] - s.point[0], a.pos[2] - s.point[2]) < 1.5) this.ai.suppress(a.id, 0.6);
@@ -2195,12 +2379,18 @@ export class Gameplay {
     const armed = this.reg.weapon(this.pc.weapon).class !== 'melee' && (this.pc.aiming || this.pc.firing);
     return { subject: prof.description, sex: prof.sex, build: prof.build, look: this.wardrobe.look(p.lead), vehicle: vehicleLook(this.liveVehicle(), this.pc.vehicle ? this.cars.cars.get(this.pc.vehicle.id)?.plateGen ?? this.inv.ensure(p.lead).plates : 0), armed };
   }
+  /**
+   * The chase for the UI (minimap and HUD, no stars): phase, tier in 1974 words, the last-known ghost, the search
+   * circle, every unit's sight cone, roadblocks with sawhorse and cruiser positions, and the projected cooling time.
+   * Changes at 4 Hz; poll it, or on the 'police' events.
+   */
+  searchView() { const p = this.player; return this.policeSys.searchView(p?.id ?? 'player', this.suspect() ?? undefined); }
   suspect(): SuspectCtx | null {
     const p = this.player; if (!p) return null;
     const h = this.healthSys.state(p.id);
     return {
-      id: p.id, pos: p.position(), appearance: this.appearance(), speed: this.pc.speed, weaponDrawn: (this.pc.aiming && this.reg.weapon(this.pc.weapon).class !== 'melee') || (this.concealment()?.visible.some((w) => this.reg.weapon(w).class !== 'melee') ?? false), oddLook: this.concealment()?.heatLook ?? false, crowd: this.playerCrowd(), indoorsPublic: this.pc.indoorsPublic, hiding: this.pc.hiding,
-      bleeding: !!h && h.bleeds.length > 0, indoors: this.pc.indoors, subway: this.pc.subway, inVehicle: !!this.pc.vehicle, surrendered: this.pc.surrendered,
+      id: p.id, pos: p.position(), appearance: this.appearance(), speed: this.pc.speed, weaponDrawn: this.reg.weapon(this.pc.weapon).class !== 'melee' && (this.pc.aiming || this.pc.weapon !== 'weapon.fists'), /* in his hand; a holstered gun that merely shows is a weapon_seen for witnesses, not a drawn gun for every cop in sight (first-hour bot: a new game started wanted) */ oddLook: this.concealment()?.heatLook ?? false, crowd: this.playerCrowd(), indoorsPublic: this.pc.indoorsPublic, hiding: this.pc.hiding,
+      bleeding: !!h && h.bleeds.length > 0, indoors: this.pc.indoors, subway: this.pc.subway, alley: this.pc.alley, inVehicle: !!this.pc.vehicle, surrendered: this.pc.surrendered,
     };
   }
   /** Crowd cover at a point: pedestrians within 6 m (4+ = a crowd) × the lead's blend. */
@@ -2215,6 +2405,11 @@ export class Gameplay {
     if (!this.player) return 0;
     let n = 0; for (const q of this.port.peds()) if (q.alive && Math.hypot(q.x - pos[0], q.z - pos[2]) < 6) n++;
     return Math.min(1, n / 4) * (this.reg.lead(this.player.lead).crowdCover ?? 0.3);
+  }
+  /** the car a shooter sits in (his rounds leave through it): the player's and his passenger gunner's */
+  private vehicleOfShooter(s: string): string | null {
+    const v = this.pc.vehicle?.id ?? null; if (!v) return null;
+    return s === this.player?.id || s === this.gunner?.id ? v : null;
   }
   hitboxes(): ActorHitbox[] {
     const out: ActorHitbox[] = [];
@@ -3029,7 +3224,7 @@ export class Gameplay {
   /** For UI's radial fill on pad and keys: how far into the hold for the alternate (0..1), while `use` is down and an alternate is on offer. */
   useHold() { const u = this.useBtn; if (!u.down || u.fired) return null; const c = this.contextAction(); return c?.alt ? { progress: Math.min(1, u.t / Gameplay.HOLD_ALT), main: c.label, alt: c.alt.label } : null; }
   /** The prompt chip: "Say hello · Hold [F] Mouth off" ([Y] on pad); just the label when there's no alternate. */
-  contextPrompt(glyph = this.pc.device === 'pad' ? 'Y' : 'F') {
+  contextPrompt(glyph = this.keyGlyph('use')) {
     const c = this.contextAction(); if (!c) return null;
     return c.alt ? `${c.label} · Hold [${glyph}] ${c.alt.label}` : c.label;
   }
@@ -3398,7 +3593,7 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { teach: this.teach.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -3406,6 +3601,8 @@ export class Gameplay {
     this.looks.clear(); for (const o of ((s as any).looks ?? []) as OutfitDef[]) { this.syncGarments(o); this.looks.set(o.id, o); this.reg.outfits.set(o.id, o); }
     this.closet.restore((s as any).closet);
     this.teach.restore((s as any).teach);
+    this.collectibles.restore((s as any).collected);
+    this.randomEvents.restore((s as any).randomEvents);
     this.permits.clear(); this.permitRefused.clear();
     this.luxOwned.clear(); this.tenancy.clear();
     for (const [l, a] of Object.entries(((s as any).luxury?.owned ?? {}) as Record<string, string[]>)) this.luxOwned.set(l, new Set(a));

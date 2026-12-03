@@ -85,3 +85,15 @@ test('the quest through the facade: herd her down Seventh, soothe her (with suga
   assert.equal(g.contextAction()!.kind, 'takeHalter'); g.doContextAction();
   assert.equal(sim.horses.get(id)!.leader, 'player');
 });
+
+test("the pushboy's 'rack' line: the first time she passes within 4 m of a rack (before the 6 s fallback)", () => {
+  const { sim, g, pos, step } = horseRig();
+  const id = g.bindHorse([0, -2])!;
+  g.setHorseRacks([[0, -6]]);
+  const lines: { line: string; t: number }[] = []; let t = 0;
+  g.on('bark', (e: any) => { if (e.pool === 'horse') lines.push({ line: e.line, t }); });
+  g.beginHerd({ from: [0, 0], to: [0, -160] });
+  step(5, () => { t += 0.1; const h = sim.horses.get(id)!; pos[0] = h.x; pos[2] = h.z + 4; });
+  const rack = lines.find((l) => l.line === 'rack');
+  assert.ok(rack && rack.t < 6, `rack at ${rack?.t}`);
+});

@@ -1,3 +1,4 @@
+import { us } from '../core/usText';
 import type { Rng } from '../core/rng';
 import type { Look } from '../items/wardrobe';
 
@@ -97,7 +98,7 @@ export function match(d: Description, a: Appearance): number {
   if (d.sex) add(WEIGHTS.sex, d.sex.c, d.sex.v === a.sex);
   if (d.clothes.length) {
     const w = WEIGHTS.clothes / d.clothes.length;
-    for (const c of d.clothes) add(w, c.c, a.look.words.includes(c.v));
+    for (const c of d.clothes) add(w, c.c, a.look.words.includes(us(c.v))); // older content in British spelling still fits the US words of the look
   }
   if (d.hat) { const hat = a.look.pieces.find((p) => p.slot === 'hat'); add(WEIGHTS.hat, d.hat.c, !!hat && `${hat.colour} ${hat.noun}` === d.hat.v); }
   if (d.vehicle) {
@@ -116,7 +117,7 @@ export function match(d: Description, a: Appearance): number {
 }
 
 /** Radio / overheard phrasing: "…male, thirties, medium build, tan leisure suit, green sedan, plate starting 4K…" */
-export function describeText(d: Description, minConf = 0.3): string {
+function describeTextRaw(d: Description, minConf = 0.3): string {
   const parts: string[] = [];
   if (d.subject && d.subject.c >= minConf) parts.push(d.subject.v);
   else if (d.sex && d.sex.c >= minConf) parts.push(d.sex.v);
@@ -130,3 +131,5 @@ export function describeText(d: Description, minConf = 0.3): string {
   if (d.armed?.v && d.armed.c >= minConf) parts.push('may be armed');
   return parts.length ? `…${parts.join(', ')}…` : '…no description…';
 }
+/** The description as the radio and HUD read it, in US spelling (the words inside stay as observed). */
+export function describeText(d: Description, minConf = 0.3): string { return us(describeTextRaw(d, minConf)); }
