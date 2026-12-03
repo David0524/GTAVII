@@ -285,7 +285,21 @@ export class CrowdRenderer {
   /** an outfit's look at a glance: what makes two peds read as clones (uniforms are meant to match: none) */
   private static outfitSig(seed: number, archetype: string): string | null {
     const app = generateAppearance(seed), o = generateOutfit(seed ^ 0x5bd1e995, { sex: app.sex, age: app.age, archetype });
-    return o.uniform ? null : `${o.top.kind}|${o.top.fabric.color}|${o.top.fabric.pattern ?? ''}|${o.bottom.fabric.color}|${o.outer?.kind ?? ''}|${o.outer?.fabric.color ?? ''}`;
+    if (o.uniform) return null;
+    // what reads as "the same person" across a street: the dominant garment's colour family (a dress, else the outer
+    // layer, else the top) and the hair (style and colour family). Exact hex never matched (colours are jittered per
+    // ped), so near-identical clones walked side by side (oversight: no adjacent clones by dress colour + hair).
+    const main = o.dress ? o.bottom.fabric : o.outer?.fabric ?? o.top.fabric;
+    return `${app.sex < 0.5 ? 'f' : 'm'}|${CrowdRenderer.bucket(main.color)}|${main.pattern === 'solid' ? 's' : 'p'}|${app.hair.style}|${CrowdRenderer.bucket(app.hair.color)}`;
+  }
+  /** Colour family: lightness in 4 bands, hue in 8 sectors (greys by lightness alone). */
+  private static bucket(hex: string): string {
+    const n = parseInt(hex.slice(1), 16), r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    const lb = Math.min(3, Math.floor(l * 4));
+    if (d < 0.08) return `g${lb}`;
+    const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return `${Math.floor(h / 0.75) % 8}${lb}`;
   }
 
   private requestNear(a: AgentView, st: AgentState) {
