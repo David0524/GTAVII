@@ -25,3 +25,13 @@ test('US spelling: no British word in a gameplay string literal unless it is a l
 test('us(): whole words, case kept; display of a grey hat reads gray', () => {
   assert.equal(us('A grey Hat, Tyres, THEATRE; Apologise. greyhound'), 'A gray Hat, Tires, THEATER; Apologize. greyhound');
 });
+
+test('the clothing shop shows colours in US spelling (the id stays: renderer and saves key on it)', async () => {
+  const { rig } = await import('./harness');
+  const r = rig(); const g = r.g;
+  for (const shop of g.reg.shops.keys()) {
+    const v = g.clothingView(shop);
+    for (const p of v.pieces) for (const c of p.colours as { colour: string; label: string }[]) assert.equal(c.label, us(c.colour));
+  }
+  assert.equal(us('pinstripe grey'), 'pinstripe gray');
+});
