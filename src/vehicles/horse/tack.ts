@@ -12,6 +12,9 @@
  * Reins, driving lines, traces and the lead are live straps, rebuilt each frame between world points.
  */
 import * as THREE from 'three/webgpu';
+import { attribute, abs, float, fract, mix, positionView, smoothstep, step, vec3 } from 'three/tsl';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type N = any;
 import { bones, B, BUILDS, headStretch, type HorseBuild, type V3 } from './rig';
 import { skinAt, surfaceHit, surfaceExit, surfaceNormal, type HorseLod } from './body';
 import type { Quality } from '../gen/materials';
@@ -25,7 +28,9 @@ const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[
 
 class Geo {
   pos: number[] = []; col: number[] = []; si: number[] = []; sw: number[] = []; idx: number[] = [];
-  vert(p: V3, c: [number, number, number], skin: [number[], number[]]) { this.pos.push(...p); this.col.push(...c); this.si.push(...skin[0]); this.sw.push(...skin[1]); return this.pos.length / 3 - 1; }
+  /** per vertex: across the strap (0..1, or -1 where there's no stitching) and metres along it */
+  st: number[] = [];
+  vert(p: V3, c: [number, number, number], skin: [number[], number[]]) { this.pos.push(...p); this.col.push(...c); this.st.push(-1, 0); this.si.push(...skin[0]); this.sw.push(...skin[1]); return this.pos.length / 3 - 1; }
   get empty() { return this.idx.length === 0; }
   build() {
     const g = new THREE.BufferGeometry();
@@ -33,6 +38,7 @@ class Geo {
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(this.si, 4));
     g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(this.sw, 4));
+    g.setAttribute('stitch', new THREE.Float32BufferAttribute(this.st, 2));
     g.setIndex(this.idx);
     g.computeVertexNormals();
     g.computeBoundingSphere();
@@ -58,6 +64,19 @@ function sheet(build: HorseBuild, g: Geo, nu: number, nv: number, ray: (u: numbe
     g.vert(p, colour(u, v), sk);
   }
   const cols = nv + 1;
+  // a strap (one division across, several along) is stitched along both edges: record across and along
+  if ((nu === 1) !== (nv === 1)) {
+    const acrossU = nu === 1, nAlong = acrossU ? nv : nu, nAcross = acrossU ? nu : nv;
+    const at = (a: number, l: number) => base + (acrossU ? a * cols + l : l * cols + a);
+    for (let a = 0; a <= nAcross; a++) {
+      let len = 0;
+      for (let l = 0; l <= nAlong; l++) {
+        const vi = at(a, l);
+        if (l > 0) { const pi = at(a, l - 1); len += Math.hypot(g.pos[vi * 3] - g.pos[pi * 3], g.pos[vi * 3 + 1] - g.pos[pi * 3 + 1], g.pos[vi * 3 + 2] - g.pos[pi * 3 + 2]); }
+        g.st[vi * 2] = a / nAcross; g.st[vi * 2 + 1] = len;
+      }
+    }
+  }
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
     const a = base + i * cols + j, b = a + cols;
     g.idx.push(a, b, a + 1, a + 1, b, b + 1);
@@ -158,6 +177,18 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
   const bd = bones(build);
   const k = BUILDS[build].k;
   const leather = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.48, metalness: 0, side: THREE.DoubleSide });
+  {
+    // stitching: two rows of waxed thread 4 mm in from each edge of every strap, 5 mm stitches, faded out past ~6 m
+    // (the material multiplies colorNode by the vertex colour, so the thread colour is divided by it here)
+    const st = attribute('stitch', 'vec2') as N, a = st.x, sAlong = st.y;
+    const row = (smoothstep(float(0.07), float(0.03), abs(a.sub(0.14))) as N).max(smoothstep(float(0.07), float(0.03), abs(a.sub(0.86))) as N);
+    const dash = smoothstep(float(0.25), float(0.35), (fract(sAlong.div(0.005)) as N).sub(0.5).abs().oneMinus().sub(0.5)) as N;
+    const fade = smoothstep(float(6), float(2.5), (positionView as N).z.negate()) as N;
+    const m = row.mul(dash).mul(fade).mul(step(float(0), a));
+    const vc = (attribute('color', 'vec3') as N).max(vec3(0.004));
+    leather.colorNode = mix(vec3(1), vec3(0.32, 0.27, 0.19).div(vc), m) as N;
+    leather.roughnessNode = mix(float(0.48), float(0.7), m) as N;
+  }
   const metal = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.28, metalness: 1 });
   const cloth = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
   const liveMat = new THREE.MeshStandardNodeMaterial({ color: kind === 'carriage' ? 0x15110e : 0x3a2416, roughness: 0.5, side: THREE.DoubleSide });
@@ -304,6 +335,7 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
       }
     }
     void s; s = [0, 0, 0];
+    const pz0 = bd[B.pelvis].pos[2];
     // harness saddle with terrets on top and shaft tugs at the sides
     const hz = bd[B.spine2].pos[2] - 0.08 * k;
     sheet(build, L, 3, 14, (uu, v) => ({ o: [0, 1.15 * k, hz + (uu - 0.5) * 0.18 * k], d: [Math.sin((v - 0.5) * 2.6), Math.cos((v - 0.5) * 2.6), 0] }), (uu, v) => 0.012 + 0.035 * Math.sin(Math.PI * uu) * (1 - Math.abs(v - 0.5) * 1.6), () => leatherC);
@@ -317,6 +349,22 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
       tube(build, L, ring(tug, [0, 0, 1], 0.045, 10), 0.012, leatherC, 5, B.spine2, true);
       shaftTug[key] = tug;
     }
+    // buckles (brass, a frame and a tongue) where the straps join: bellyband to the tugs, breeching to the hip
+    // straps, the crupper's back strap, the trace tugs at the hames. Each sits proud of the leather, along it.
+    const buckle = (c: V3, n: V3, t: V3, wdt = 0.03, len = 0.04, bone?: number) => {
+      n = norm(n); t = norm(add(t, n, -(t[0] * n[0] + t[1] * n[1] + t[2] * n[2]))); const b = cross(n, t);
+      const o = add(c, n, 0.026), P = (a: number, bb: number): V3 => add(add(o, t, a * len / 2), b, bb * wdt / 2);
+      tube(build, M, [P(-1, -1), P(1, -1), P(1, 1), P(-1, 1), P(-1, -1)], 0.0035, brass, 4, bone, true);
+      tube(build, M, [P(0, -1), P(0, 1)], 0.003, brass, 4, bone);
+      tube(build, M, [P(0, 0), P(0.85, 0)], 0.0025, brass, 4, bone);
+    };
+    for (const sg of [-1, 1]) {
+      const bb = side(sg, 0.98 * k, hz); buckle(bb, [sg, 0, 0], [0, 1, 0], 0.028, 0.036, B.spine2);
+      const br = side(sg, 1.06 * k, pz0); buckle(br, [sg, 0, 0.3], [0, 0, 1], 0.026, 0.034, B.pelvis);
+      const hs = side(sg, 1.12 * k, pz0); buckle(hs, [sg, 0.5, 0], [0, 1, 0], 0.022, 0.03, B.pelvis);
+      const ht = hameTug[sg < 0 ? 'L' : 'R']; if (ht[2] !== 0) buckle(add(ht, [sg * 0.01, -0.06, 0.04]), [sg, 0, -0.3], [0, -0.3, 1], 0.03, 0.04);
+    }
+    { const cz = hz + 0.3 * k, top = surfaceHit(build, [0, 2.2, cz], [0, -1, 0]); if (top) buckle(top, [0, 1, 0], [0, 0, 1], 0.022, 0.03, B.spine2); }
     // bellyband
     sheet(build, L, 1, 28, (uu, v) => ({ o: [0, 1.12 * k, hz + (uu - 0.5) * 0.07 * k], d: [Math.sin(v * Math.PI * 2), Math.cos(v * Math.PI * 2), 0] }), () => 0.018, () => leatherC);
     // breeching round the quarters, hip straps over the croup, crupper to the dock

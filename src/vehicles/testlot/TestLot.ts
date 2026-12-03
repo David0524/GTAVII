@@ -24,6 +24,7 @@ import type { VendorView } from '../props/VendorProps';
 import { Horse, DUCHESS } from '../horse/Horse';
 import { HorseViews } from '../horse/HorseViews';
 import { Carriage } from '../carriage/Carriage';
+import { Runaway } from '../carriage/runaway';
 import type { GaitInput } from '../horse/gait';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -199,6 +200,11 @@ export async function runTestLot() {
     const base = hillProfile(z) + crossFall(z) * u;
     if (a <= 6) return base + 0.15 * (1 - (u / 6) ** 2); // 2.5% crown at the edge
     return base * Math.max(0, 1 - (a - 6) / 6) + 0.0 * a; // embankment down to the lot
+  };
+  /** What a horse or a carriage wheel stands on: the road (hill included), or a block's raised sidewalk. */
+  const groundAt = (x: number, z: number) => {
+    for (const b of blocks) if (x >= b.x0 && x <= b.x0 + BLOCK && z >= b.z0 && z <= b.z0 + BLOCK) return CURB;
+    return roadHeight(x, z);
   };
   {
     const xs: number[] = []; for (let u = -12; u <= 12; u += 1) xs.push(HILL_X + u);
@@ -480,17 +486,22 @@ export async function runTestLot() {
     skids.update(DT);
     for (const e of horses) {
       // test driving: move along the heading at the commanded speed, turning at `turn` rad/s
-      const y = e.h.object.rotation.y + (e.turn ?? 0) * DT;
+      // a runaway: an impact after the last step spooks the horse; while it bolts, the bolt drives it
+      if (e.runaway?.impact(DT)) e.runaway.spook();
+      const r = e.runaway?.input(e.input, DT, e.h.gait.v), inp = r?.input ?? e.input;
+      const y = e.h.object.rotation.y + ((e.turn ?? 0) + (r?.turn ?? 0)) * DT;
       e.h.object.rotation.y = y;
-      e.h.object.position.x -= Math.sin(y) * e.input.speed * DT; e.h.object.position.z -= Math.cos(y) * e.input.speed * DT;
-      e.h.update(DT, e.input);
+      const v = e.h.gait.v;
+      e.h.object.position.x -= Math.sin(y) * v * DT; e.h.object.position.z -= Math.cos(y) * v * DT;
+      e.h.update(DT, inp);
       e.carriage?.update(DT);
+      e.runaway?.sync();
     }
     horseViews.sync(horseViewList, DT, camera.position);
     physMs = physMs * 0.95 + (performance.now() - t0) * 0.05;
   };
   let acc = 0;
-  const horses: { h: Horse; input: GaitInput; turn?: number; carriage?: Carriage }[] = [];
+  const horses: { h: Horse; input: GaitInput; turn?: number; carriage?: Carriage; runaway?: Runaway }[] = [];
   const horseViews = new HorseViews(scene, { quality: qname as never });
   const horseViewList: { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number }[] = [];
 
@@ -605,16 +616,20 @@ export async function runTestLot() {
     addHorse(o: ConstructorParameters<typeof Horse>[0], pose: { x: number; z: number; yaw: number }, input: GaitInput = { speed: 0, state: 'stand' }) {
       const h = new Horse({ quality: qname as never, ...o });
       h.setPose(pose.x, 0, pose.z, pose.yaw); scene.add(h.object);
+      h.heightAt = groundAt; // the hill's road and the blocks' raised sidewalks (0.15 m kerbs)
       const e = { h, input, turn: 0 }; horses.push(e); return e;
     },
-    clearHorses() { for (const e of horses) { e.carriage?.dispose(); e.h.dispose(); } horses.length = 0; },
+    clearHorses() { for (const e of horses) { e.runaway?.dispose(); e.carriage?.dispose(); e.h.dispose(); } horses.length = 0; },
     /** A park carriage hitched to a horse entry (the horse needs tack 'carriage'); it follows the horse each frame. */
     addCarriage(e: { h: Horse; carriage?: Carriage }, o: ConstructorParameters<typeof Carriage>[0] = {}) {
-      const c = new Carriage(o); scene.add(c.object); c.heightAt = (x, z) => roadHeight(x, z); c.hitch(e.h); e.carriage = c; return c;
+      const c = new Carriage(o); scene.add(c.object); c.heightAt = groundAt; c.hitch(e.h); e.carriage = c;
+      // kinematic bodies for the horse and the cab: they shove what they meet, and an impact spooks the horse
+      (e as { runaway?: Runaway }).runaway = new Runaway(world, c, e.h); return c;
     },
     Carriage,
     horses, Horse, DUCHESS, horseViews, horseViewList,
     hill: { x: HILL_X, heightAt: (x: number, z: number) => roadHeight(x, z) },
+    groundAt,
     moveTraffic,
     stats() {
       const g = player.asset.lod0;
