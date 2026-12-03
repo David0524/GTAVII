@@ -162,6 +162,17 @@ export function genPennStation(c: GenCtx) {
   for (let q = 0; q < 6; q++) k.slot('commuter', r.range(mx0 + 3, mx1 - 3), yC, r.range(mz0 + 4, mz1 - 6), r.range(0, 6.28));
   for (let z = mz0 + 10; z < mz1 - 6; z += 8) k.artSlot('poster', mx1 - 0.03, yC + 1.5, z, 1.1, 1.5, -1, 0, undefined, r.pick(S.AMBIENT));
   { const pv = k.cur; k.use(main); S.transitFloor(k, [mx0 + 1, yC, mz0 + 2, mx1 - 1, yC + HC, mz1 - 6]); k.use(pv); }
+  // information booth under the board's near edge, queue stanchions at the windows, baggage carts, trash cans at the
+  // columns, hanging direction signs (art slots), newspaper stacks
+  const ibx = bx + 7, ibz = bz - 4;
+  k.at(yC, () => { k.cyl(ibx, 0, ibz, 1.3, 1.05, tint(M.formicaCream, '#b8a888'), 16, { collide: true }); k.cyl(ibx, 1.05, ibz, 1.35, 0.05, M.chrome, 16); k.cyl(ibx, 1.1, ibz, 0.05, 1.3, M.chrome, 6); k.cyl(ibx, 2.4, ibz, 0.6, 0.35, tint(M.enamelWhite, '#e8e4d8'), 12); });
+  k.artSlot('sign', ibx, yC + 2.58, ibz - 0.61, 1.0, 0.25, 0, -1, undefined, undefined, 'int.penn_information');
+  k.slot('info_clerk', ibx, yC, ibz, 0); k.marker('service', ibx, yC, ibz - 1.7, 'information booth');
+  for (const [t0, t1] of [[mx0 + 1.0, jx0 - 1.8], [jx1 + 1.8, mx1 - 6.0]] as [number, number][]) for (let x = t0 + 0.6; x < t1; x += 1.6) for (const dz of [1.4, 2.6]) { k.cyl(x - 0.4, yC, mz0 + dz, 0.12, 0.02, M.chrome, 8); k.cyl(x - 0.4, yC + 0.02, mz0 + dz, 0.025, 0.95, M.chrome, 6); k.cyl(x + 0.4, yC, mz0 + dz, 0.12, 0.02, M.chrome, 8); k.cyl(x + 0.4, yC + 0.02, mz0 + dz, 0.025, 0.95, M.chrome, 6); k.box(x - 0.4, yC + 0.85, mz0 + dz - 0.015, x + 0.4, yC + 0.92, mz0 + dz + 0.015, tint(M.fabricRust, '#7a1a1a'), { occlude: false }); }
+  for (let q = 0; q < 4; q++) { const cx = r.range(mx0 + 4, mx1 - 8), cz = r.range(mz0 + 8, mz1 - 10); k.at(yC, () => { G.bb(k, { x: cx, z: cz, yaw: r.range(0, 3) }, -0.5, 0.35, -0.9, 0.5, 0.42, 0.9, tint(M.steel, '#5a5a52'), 0.01, { collide: 'cover' }); for (const [lx, lz] of [[-0.4, -0.8], [0.4, -0.8], [-0.4, 0.8], [0.4, 0.8]]) k.cyl(cx + lx, 0, cz + lz, 0.08, 0.35, M.rubber, 8); if (r.chance(0.6)) G.bb(k, { x: cx, z: cz + 0.2, yaw: 0 }, -0.35, 0.42, -0.25, 0.35, 0.82, 0.25, tint(M.vinylBrown, r.pick(['#4a2a1a', '#2a3a4a', '#6a5a3a'])), 0.04); }); }
+  for (let x = mx0 + 7; x < mx1 - 3; x += 16) for (let z = mz0 + 9; z < mz1 - 4; z += 18) k.at(yC, () => P.trashCan(k, x + 0.7, z));
+  for (const [sx2, sz2, art] of [[jx0 + 2, mz0 + 4, 'int.penn_wayfinding'], [bx - 8, bz + 10, 'int.penn_7th_ave_exit'], [bx + 8, mz1 - 8, 'int.penn_wayfinding']] as [number, number, string][]) { k.box(sx2 - 1.0, yC + 2.6, sz2 - 0.04, sx2 + 1.0, yC + 3.0, sz2 + 0.04, tint(M.black, '#1a1a1a'), { occlude: false }); for (const sx3 of [-0.8, 0.8]) k.tube([sx2 + sx3, yC + 3.0, sz2], [sx2 + sx3, yC + HC, sz2], 0.012, M.steel, 4); k.artSlot('sign', sx2, yC + 2.8, sz2 - 0.05, 1.9, 0.36, 0, -1, undefined, undefined, art); }
+  k.at(yC, () => { for (let q = 0; q < 5; q++) G.bb(k, { x: ibx + 1.6 + q * 0.1, z: ibz + 0.6, yaw: r.range(0, 0.4) }, -0.2, q * 0.06, -0.15, 0.2, q * 0.06 + 0.055, 0.15, M.newsprint, 0.003); });
   k.marker('spawn', bx, yC, mz0 + 4, 'Penn Station concourse');
   k.at(yC, () => k.zone('interior.penn_station_concourse', bx, (mz0 + mz1) / 2, 30, false));   // M09 o9 safe zone (the evade breaks inside)
   // ------------------------------------------------ the 7th Ave passage: level, a stair up halfway, level, the stair hall
@@ -252,7 +263,7 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   const yp = yC - 4.6, Hp = 3.4, px0 = -45, px1 = 30, tw = 3.0;
   const plat = k.cell('interior.penn_ind_platform', [px0, yp - 1.3, isl0 - tw, px1, yp + Hp, isl1 + tw], -2);
   k.portalRect(mez, plat, sTop, isl0 + 1.0, sTop, isl1 - 1.0, yp, yC);
-  k.box(px0, yp - 0.3, isl0, px1, yp, isl1, GRIME, { collide: true });
+  k.box(px0, yp - 1.25, isl0, px1, yp, isl1, GRIME, { collide: true });   // the island is solid down to the track bed (no void under the edge)
   k.floor(px0, isl0, px1, isl1, yp, GRIME);
   for (const ez of [isl0, isl1 - 0.3]) k.box(px0, yp + 0.001, ez, px1, yp + 0.004, ez + 0.3, tint(M.plasterYellow, '#d8b830'), { occlude: false });
   for (let x = px0 + 3; x < px1; x += 5) { ibeam(k, x, isl0 + 0.9, yp, yp + Hp); ibeam(k, x, isl1 - 0.9, yp, yp + Hp); }
@@ -273,9 +284,12 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   }
   k.ceiling(px0, isl0 - tw, px1, isl1 + tw, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
   const TUNNEL = { c: [0.02, 0.02, 0.02], pat: 0, p: 0, wear: 0 } as never;
+  // platform ends: a tiled end wall over the island, black tunnel mouths over the tracks (solid boxes: no sky either way)
   for (const [ex, side] of [[px0, 1], [px1, -1]] as [number, 1 | -1][]) {
-    k.wall(ex, side > 0 ? isl0 : isl1, ex, side > 0 ? isl1 : isl0, yp, yp + Hp, IND_TILE, side > 0 ? -1 : 1, [], { collide: true });
-    for (const [a0, a1] of [[isl0 - tw, isl0], [isl1, isl1 + tw]]) k.quad([ex + side * 0.5, yp - 1.4, side > 0 ? a0 : a1], [0, 0, side > 0 ? a1 - a0 : a0 - a1], [0, Hp + 1.4, 0], [side, 0, 0], TUNNEL);
+    const e0 = side > 0 ? ex : ex - 0.3, e1 = side > 0 ? ex + 0.3 : ex;
+    k.box(e0, yp, isl0, e1, yp + Hp, isl1, IND_TILE, { collide: true });
+    k.box(side > 0 ? ex - 0.6 : ex, yp - 1.45, isl0 - tw, side > 0 ? ex : ex + 0.6, yp + Hp, isl0, TUNNEL, { collide: true });
+    k.box(side > 0 ? ex - 0.6 : ex, yp - 1.45, isl1, side > 0 ? ex : ex + 0.6, yp + Hp, isl1 + tw, TUNNEL, { collide: true });
   }
   for (let x = px0 + 2; x < px1; x += 4) P.fluorescent(k, x, sx, yp + Hp, 1.22, 1.6, 0, r.chance(0.25) ? 1 : 0);
   for (const sz of [isl0 - tw + 0.03, isl1 + tw - 0.03]) k.artSlot('sign', (px0 + px1) / 2, yp + 1.6, sz, 2.4, 0.5, 0, sz < sx ? 1 : -1, undefined, undefined, 'int.penn_ind_tablet');
