@@ -880,7 +880,33 @@ export class Gameplay {
    */
   nudgeLock(dyPx: number) { if (!this.aimer.locked) return 0; this.aimer.nudge = Math.max(-1, Math.min(1, -dyPx / TUNE.nudgePx)); return this.aimer.nudge; }
   releaseNudge() { this.aimer.nudge = 0; }
-  meleeAttack(kind: AttackKind) { if (!this.player || !this.canMove('melee').ok) return false; this.syncPlayerFighter(); return this.melee.attack(this.player.id, kind); }
+  /**
+   * Melee assist (GTA V / RDR2): a swing turns toward the nearest opponent in reach, so a player who walks up to the
+   * stick-up man and swings lands it even if the camera is a little off (first-hour bot, M1 o7: every blow whiffed at
+   * the camera's facing). Opponents first (squads, police), then anyone; within 2.2 m inside ±100° of the aim, or 1.3 m
+   * anywhere. The swing holds that facing until it resolves; then the camera has it back.
+   */
+  static MELEE_ASSIST = { reach: 2.2, arcRad: (100 * Math.PI) / 180, closeAnyAngle: 1.3 } as const;
+  private meleeAssist: string | null = null;
+  meleeAttack(kind: AttackKind) {
+    if (!this.player || !this.canMove('melee').ok) return false;
+    this.syncPlayerFighter();
+    const f = this.melee.fighters.get(this.player.id);
+    if (f) {
+      const A = Gameplay.MELEE_ASSIST; let best: { id: string; yaw: number; score: number } | null = null;
+      for (const [id, t] of this.melee.fighters) {
+        if (t === f || t.team === f.team || t.state === 'down') continue;
+        const d = Math.hypot(t.pos[0] - f.pos[0], t.pos[2] - f.pos[2]); if (d > A.reach || Math.abs(t.pos[1] - f.pos[1]) > 1.2) continue;
+        const yaw = Math.atan2(-(t.pos[0] - f.pos[0]), -(t.pos[2] - f.pos[2])), off = Math.abs(wrapAngle(yaw - f.yaw));
+        if (off > A.arcRad && d > A.closeAnyAngle) continue;
+        const score = d + off * 0.6 + (t.team === 'civilian' ? 3 : 0); // a squad or a cop before a passer-by
+        if (!best || score < best.score) best = { id, yaw, score };
+      }
+      this.meleeAssist = best?.id ?? null;
+      if (best) f.yaw = best.yaw;
+    }
+    return this.melee.attack(this.player.id, kind);
+  }
   block(held: boolean) { if (this.player) { this.syncPlayerFighter(); this.melee.block(this.player.id, held); } }
   dodge(dir: [number, number]) {
     if (!this.player || !this.canMove('roll').ok) return false; this.syncPlayerFighter();
@@ -2302,7 +2328,14 @@ export class Gameplay {
     return { aimMul: (p.aim[fam] ?? p.aim.default) * t.spread * sk.aimMul, recoilMul: p.recoilControl * t.recoil, reloadMul: p.reloadSpeed * t.reload, swayDeg: 0 };
   }
   profileOf(lead: string, npc: boolean): FighterProfile { const m = this.reg.lead(lead).melee; return { damage: m.damage, speed: m.speed, parryWindow: m.parryWindow, dodgeIframes: m.dodgeIframes, npc }; }
-  private syncPlayerFighter() { if (!this.player) return; const f = this.melee.fighters.get(this.player.id); if (f) { f.pos = this.player.position(); f.yaw = yawOf(this.player.aim().dir); } }
+  private syncPlayerFighter() {
+    if (!this.player) return; const f = this.melee.fighters.get(this.player.id); if (!f) return;
+    f.pos = this.player.position();
+    // mid-swing with an assist target: keep facing him until the blow resolves (melee assist); otherwise the camera's aim
+    const t = this.meleeAssist && f.attack ? this.melee.fighters.get(this.meleeAssist) : null;
+    if (t && t.state !== 'down') f.yaw = Math.atan2(-(t.pos[0] - f.pos[0]), -(t.pos[2] - f.pos[2]));
+    else { this.meleeAssist = null; f.yaw = yawOf(this.player.aim().dir); }
+  }
   private playerStance(): 'stand' | 'crouch' | 'down' { const c = this.pc.cover; return (c && !this.pc.peek && c.height === 'low') || (this.pc.crouch && !this.pc.aiming) ? 'crouch' : 'stand'; }
   /** Footstep noise radius (m): sneaking 2, walking 6, running 12, sprinting 20, × stealth skill; gunfire is separate. */
   footstepNoise() {

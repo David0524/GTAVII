@@ -135,3 +135,22 @@ test('agentLook: the engine reads what a fighter looks like by id', () => {
   assert.deepEqual(ids.map((id) => r.g.agentLook(id)), [{ archetype: 'npc.prentiss_mover' }, { character: 'char.jimmy_brannock' }]);
   assert.equal(r.g.agentLook('nobody'), null);
 });
+
+test('melee assist (first-hour bot, M1 o7): the swing turns to the stick-up man in reach even if the camera faces away', () => {
+  const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear();
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  // the live geometry: he's 0.7 m off, behind-left of where the camera points (camera faces -z; him at 2.6 rad)
+  a.pos[0] = -0.36; a.pos[2] = 0.6;
+  let disarmed = false, whiffs = 0;
+  r.g.on('notice', (e: any) => { if (e.kind === 'disarmed') disarmed = true; });
+  r.g.on('melee', (e: any) => { if (e.kind === 'whiff') whiffs++; });
+  for (let i = 0; i < 4 && !disarmed; i++) { r.g.meleeAttack('heavy'); r.step(1.2); }
+  assert.ok(disarmed, `a heavy blow lands and knocks the gun out (whiffs ${whiffs})`);
+  // nobody in reach: the swing goes where the camera points (no snap across the street)
+  const q = rig(); q.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const b = [...q.g.ai.agents.values()][0]; b.pos[0] = 0; b.pos[2] = 6;
+  let qw = 0; q.g.on('melee', (e: any) => { if (e.kind === 'whiff') qw++; });
+  q.g.meleeAttack('light'); q.step(1);
+  assert.equal(qw, 1, 'out of reach: a whiff, no assist');
+});
