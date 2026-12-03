@@ -147,7 +147,18 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
   const e = sh ? { hx: sh.hx, hz: sh.hz, cz: sh.cz } : headExtents(ctx, ff.eyeL[1]);
   // in front of the eyes, and clear of a substituted head's brow (its face can sit further forward
   // than ours: lenses cut into it and showed as grey wedges)
-  const zf = Math.max(Math.max(ff.eyeL[2], ff.eyeR[2]) + 0.016 * s, sh ? sh.browZ + 0.007 : -Infinity);
+  // our own head: the rim's footprint (brow above, cheekbone below) must clear the skin, or only
+  // the lower arcs show and read as marks on the cheeks (board 80: Odessa, Marjorie)
+  let skinZ = -Infinity;
+  if (!sh) {
+    const P = ctx.shape.pos, F = ctx.F;
+    for (let k = 0; k < F.n; k++) {
+      if (F.part[k] !== PART.head) continue;
+      const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
+      for (const eye of [ff.eyeL, ff.eyeR]) if (Math.abs(x - eye[0]) < w + thick && Math.abs(y - eye[1]) < h + thick) skinZ = Math.max(skinZ, z);
+    }
+  }
+  const zf = Math.max(Math.max(ff.eyeL[2], ff.eyeR[2]) + 0.016 * s, sh ? sh.browZ + 0.007 : skinZ + 0.009);
   const depth = thickDepth(g.kind);
   const seg = ctx.lod === 0 ? 20 : 12;
   const sj = [J, 0, 0, 0], sw = [1, 0, 0, 0];

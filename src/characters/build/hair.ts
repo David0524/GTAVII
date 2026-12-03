@@ -78,7 +78,9 @@ export function scalpField(ctx: Omit<HairCtx, 'covered'>): (k: number) => number
     const sd = Math.min(1, Math.abs(P[k * 3] - hc[0]) / (ff.headRadius * 0.85));
     // the tint stops 2 cm short of the shells' hairline so it never shows as a smudge below the hair
     const fringeY = ff.browY + (Math.max(st.fringe, 0.03) + 0.02) * s + app.hair.recession * 0.05 * s * (0.4 + sd);
-    const frontCut = fr > 0.35 ? yy - fringeY + (1 - fr) * 0.02 : 1;
+    // the eye sockets of a flat, wide face sit behind fr 0.35: without the second branch they took
+    // the hair tint at eye level and read as black rings (board 80: Mi-sook, Marjorie)
+    const frontCut = fr > 0.35 ? yy - fringeY + (1 - fr) * 0.02 : fr > 0.05 && sd < 0.7 ? yy - fringeY : 1;
     const earCut = sd > 0.75 && fr < 0.6 ? yy - (eyeY + 0.015 * s) : 1;
     return Math.min(frontCut, earCut, yy - (eyeY - 0.02 * s));
   };
@@ -117,7 +119,9 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
       const yy = P[k * 3 + 1], fr = front(k), sd = side(k);
       // natural hair (afro, curls): the hairline arcs up at the temples rather than a straight fringe cut
       const fringeY = ff.browY + st.fringe * s + rec * 0.05 * s * (0.4 + sd) + (st.sphere ? 0.03 * s * sd * sd : 0);
-      const frontCut = fr > 0.35 ? yy - fringeY + (1 - fr) * 0.02 : 1;
+      // the eye sockets of a flat, wide face sit behind fr 0.35: without the second branch they took
+    // the hair tint at eye level and read as black rings (board 80: Mi-sook, Marjorie)
+    const frontCut = fr > 0.35 ? yy - fringeY + (1 - fr) * 0.02 : fr > 0.05 && sd < 0.7 ? yy - fringeY : 1;
       // ears: hair stays above/behind the ear unless the style is long
       const earCut = st.length > -0.06 && sd > 0.75 && fr > -0.1 && fr < 0.6 ? yy - (eyeY + 0.01 * s) : 1;
       const lenCut = yy - (eyeY + st.length * app.hair.length * s);

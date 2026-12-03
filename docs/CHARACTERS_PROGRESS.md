@@ -1977,3 +1977,16 @@ delphine:act3    mh_delphine_suit
 - **Test scene:** `scene=ride[&gait=walk][&front=1]`, a stand-in horse whose saddle trots (2.4 Hz, 3.5 cm, slight pitch) or walks.
 - **Not done:** posting at the trot (rising on alternate beats), mount and dismount clips, and a check against the real Horse mesh. The anchors' contract is matched, but I haven't run it on vehicles' branch.
 - **vs GTA V/RDR2:** RDR2's riders are authored mocap with full-body IK to the horse. Ours is a procedural seat with IK to the same anchor kinds, good for mounted police at street distance; close-up riding needs mocap.
+
+### Women's faces: no more "zombie" eyes (2026-12-03) — shot 82
+Board 80 showed Mi-sook, Carmen and Marjorie with black, hollow eye sockets and ashen faces. I traced the cause with debug views: lighting off, shadows off, eyeball radius, skin-detail texture gain, the per-vertex masks (`dbg=m0`) and unlit colour (`dbg=col`).
+- **Cause:** the scalp tint. Skin under the hair is tinted towards the hair colour so the scalp doesn't show through. On a flat, wide face, the eye sockets sit behind the "front of the face" test (fr < 0.35), so the tint reached down to 2 cm below the eyes and painted them in the hair colour. Fix: the hairline cut-off now also applies to anything in front of the head centre and not at the side (`build/hair.ts` scalpField).
+- **Glasses on our generated heads:** the rims were placed from the eye depth alone, so the brow and cheekbones swallowed the upper arcs, and only two arcs showed on the cheeks. The rims now clear the highest skin point inside their own footprint. Horn-rim scale went from 1.3 to 1.15.
+- **Ancestry comes from the cast sheet:** skin-tone lightness plus Korean, Chinese, Japanese, Filipino and Vietnamese names and origins. Odessa now builds as African, Mi-sook as Asian, and Carmen and Inez as Caucasian/Latina. Carmen (Female_Adult_01) and Inez (Female_Adult_17) now get Rocketbox heads.
+- **Cast head pick falls back:** first a unique pool head, then a shared pool head, then a loose match (ancestry ≤ 0.8, tone dE ≤ 12, age ≤ 25). Our generated head is used only when none of those fit.
+- **Sheet props:** cast outfits take the props the sheet's text names, instead of the generator's random ones.
+- **Test camera:** `zoom=body` frames one character full length.
+- **Still open:**
+  - Odessa (African, 67) and Marjorie (very pale, #eed4c2) still use our generated head, because the pool has no African women and no head that pale. Mi-sook's generated head also still reads flat and mask-like next to the Rocketbox faces; a better generated head is the real fix.
+  - Odessa's dress is pale and sheer, and goes into the variety item.
+- **vs GTA V/RDR2:** both games use hand-sculpted or scanned heads for every named character. We match that for Carmen and Inez (Rocketbox). The generated heads are crowd quality, not cutscene quality.

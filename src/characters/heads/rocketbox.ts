@@ -56,7 +56,8 @@ export class HeadLibrary {
    * thin for darker skin, so a poor match returns null and the person keeps our head rather than
    * being given a face that doesn't fit); tone close enough that a ≤ 25% tint matches it.
    */
-  pick(app: Appearance, exclude: Set<string>): string | null {
+  /** loose: wider gates (a cast member's fallback: a pool face a little off in age or tone beats our generated head) */
+  pick(app: Appearance, exclude: Set<string>, loose = false): string | null {
     const sex = app.sex >= 0.5 ? 1 : 0;
     const m = app.body.macro as unknown as { african: number; asian: number; caucasian: number };
     const s = m.african + m.asian + m.caucasian || 1;
@@ -77,7 +78,7 @@ export class HeadLibrary {
       // tone, in CIELAB (an RGB ratio let hue/chroma breaks through on darker heads)
       const tint = tintFor(h, app.skin.tone), tinted = hl.map((c, i) => c * tint[i]);
       const dE = labDist(tinted, tone);
-      if (ancGap > 0.6 || dE > 7 || ageGap > 15) continue;
+      if (ancGap > (loose ? 0.8 : 0.6) || dE > (loose ? 12 : 7) || ageGap > (loose ? 25 : 15)) continue;
       const hairGap = hairCat(app.hair.style) === t.hair ? 0 : 0.3;
       const score = ancGap * 2 + toneRatio * 2 + ageGap / 10 + hairGap;
       if (score < bestScore) { bestScore = score; best = h.id; }
