@@ -25,12 +25,17 @@ import { Style } from '../../shared/chunkFormat';
 import { PoiKind } from '../../shared/chunkFormat';
 import { type WindHandle, downspoutSource, drainSource, hydrantSource, type FlowHandle, bufferSource, gratingSource, steamSource, acUnitSource, humSource, roarSource, windSource, workletSource, sirenSource, aircraftSource, type GratingHandle, type RoarHandle } from '../synth/live';
 import { Rng } from '../worklets/dsp';
+import { RecBlend } from './recBlend';
 import { heightAt as gh } from '../../shared/terrain';
 import type { RadioSystem } from '../radio/radio';
 
 type EmitterKind = 'grating' | 'steam' | 'ac' | 'neon' | 'radio' | 'downspout' | 'drain' | 'hydrant';
 interface Emitter { h?: FlowHandle | null; kind: EmitterKind; x: number; y: number; z: number; seed: number; ref?: Grating; voice?: Voice; station?: string; bar?: boolean; nx?: number; nz?: number; dripT?: number }
 /** Event kinds that draw from rng2. */
+/** Share of the city roar's power given to the recorded distant-traffic wash, and its level match (realism-check). */
+const WASH_SHARE = 0.45, WASH_K = 1.87;
+/** Rain on an umbrella at full rain (realism-check: about the level of the rain bed around it). */
+const UMB_K = 0.45;
 const NEW_EVENTS = new Set(['robin', 'dove', 'train', 'chess', 'flutter']);
 const KIND_RADIUS: Record<EmitterKind, number> = { grating: 75, steam: 70, ac: 45, neon: 32, radio: 55, downspout: 30, drain: 40, hydrant: 90 };
 const KIND_CAP: Record<EmitterKind, number> = { grating: 6, steam: 3, ac: 8, neon: 4, radio: 2, downspout: 4, drain: 2, hydrant: 1 };
@@ -54,6 +59,8 @@ export class Ambience {
   flow = 0;
   private parkDry = 1; private crowdS = 0;
   private windH: WindHandle | null = null;
+  /** CC0 field recordings blended with the synthesis (birds; the traffic wash; rain on an umbrella). */
+  blend: RecBlend;
   /** Gust state: an Ornstein-Uhlenbeck process (mean 1, ~4 s memory); deeper between tall, close facades. */
   gust = 1; whistle = 0;
   /** Tests: one rain surface alone ('puddle' | 'pavement' | 'metal' | 'canvas' | 'leaves' | 'roof'). */
@@ -66,6 +73,7 @@ export class Ambience {
   stats = { emitters: 0, activeEmitters: 0, events: {} as Record<string, number>, walla: { n: 0, maxF0: 0, maxScale: 0 } };
 
   constructor(private env: Env, region: { minZ: number; maxZ: number }, private radio: RadioSystem | null) {
+    this.blend = new RecBlend(env);
     this.subway = new Subway(env.map, env.geo.streets, region);
     this.place();
   }
@@ -158,6 +166,9 @@ export class Ambience {
     worklet('t74-rain', 'rain', 2, { seed: 24 });
   }
 
+  /** A bird call: recorded (level-matched) or synthesized, see RecBlend. */
+  private bird(fam: string, o: Parameters<Env['oneShot']>[1] = {}) { const p = this.blend.pick(fam); return this.env.oneShot(p.fam, { ...o, gain: (o?.gain ?? 1) * p.gain }); }
+
   private dist2Park() { const [x, , z] = this.env.vm.listener.position, p = this.nearestPark(); return Math.hypot(p.x - x, p.z - z); }
   private nearestPark() {
     const [x, , z] = this.env.vm.listener.position; let best = { x: x + 300, z }, bd = Infinity;
@@ -192,6 +203,34 @@ export class Ambience {
       b?.v.setGain(want[k]);
     }
     this.mixState.idle = +want.idle.toFixed(3); this.mixState.arcade = +want.arcade.toFixed(3); this.mixState.leaves = +want.leaves.toFixed(3);
+  }
+  /**
+   * Beds from the CC0 field recordings, each started once its buffer is resident:
+   *  - the distant-traffic wash (a city heard from a quiet street, recorded) takes WASH_SHARE of the roar's power: the
+   *    roar's level scales by the returned factor and the wash plays at the rest, matched by WASH_K (measured: the wash
+   *    alone at a given roar level has the roar's loudness; tools/audio/realism-check.ts);
+   *  - rain on an open umbrella over the head while the player holds one outdoors (env.umbrella). Without the recording
+   *    the rain worklet's canvas surface stands in (the synthesis fallback).
+   * Returns the roar's level factor (1 when there's no wash).
+   */
+  private recBeds(roarLvl: number, inside: number): number {
+    const env = this.env, rain = env.weather.rain, umb = env.umbrella && !inside && rain > 0.02;
+    let washK = 1;
+    const wash = env.recordings ? this.recBed('wash', 'rec.wash', 'bed', 3) : null;
+    if (wash) { washK = Math.sqrt(1 - WASH_SHARE); wash.v.setGain(roarLvl * WASH_K * Math.sqrt(WASH_SHARE)); } else this.beds.wash?.v.setGain(0);
+    const ub = umb && env.recordings ? this.recBed('umbrella', 'rec.rain.umbrella', 'weather', 5) : null;
+    if (ub) ub.v.setGain(UMB_K * Math.min(1, rain * 1.2)); else this.beds.umbrella?.v.setGain(0);
+    this.umbrellaSynth = umb && !ub ? Math.min(1, rain * 1.2) : 0;
+    this.mixState.wash = +(wash ? roarLvl * WASH_K * Math.sqrt(WASH_SHARE) : 0).toFixed(3); this.mixState.umbrella = ub ? 1 : this.umbrellaSynth ? 0.5 : 0;
+    return washK;
+  }
+  private umbrellaSynth = 0;
+  private recBed(key: string, fam: string, category: 'bed' | 'weather', priority: number) {
+    let b = this.beds[key]; if (b) return b;
+    const buf = this.env.bank.get(fam, 0); if (!buf) return null;
+    // Head-locked and unoccluded: a city-wide wash and a canopy over the listener's head have no single position.
+    b = this.beds[key] = { v: this.env.vm.play({ name: `bed.${key}`, bus: 'ambience', category, priority, loop: true, gain: 0, build: (ctx) => bufferSource(ctx, buf, { loop: true }) }) };
+    return b;
   }
   /** Bed weights for the ambience check (what the district beds are doing right now). */
   mixState: Record<string, number> = {};
@@ -331,16 +370,16 @@ export class Ambience {
     }
     // Birds: sparrows and starlings in the parks, pigeons on ledges everywhere by day.
     const day = curve(CURVE.birds, h) * (env.weather.kind === 'rain' ? 0.15 : 1);
-    if (this.every('sparrow', day * (0.15 + m.park * 1.8), dt)) env.oneShot(this.rng.next() < 0.75 ? 'bird.sparrow' : 'bird.starling', { category: 'animal', gain: 0.45, at: this.around(8, 40, this.rng.range(3, 9)), rate: this.rng.range(0.92, 1.08) });
-    if (this.every('pigeon', (1 - curve(CURVE.dark, h)) * 0.06 * (env.weather.kind === 'rain' ? 0.3 : 1), dt)) env.oneShot('bird.pigeon', { category: 'animal', gain: 0.35, at: this.around(6, 25, this.rng.range(5, 14)) });
+    if (this.every('sparrow', day * (0.15 + m.park * 1.8), dt)) this.bird(this.rng.next() < 0.75 ? 'bird.sparrow' : 'bird.starling', { category: 'animal', gain: 0.45, at: this.around(8, 40, this.rng.range(3, 9)), rate: this.rng.range(0.92, 1.08) });
+    if (this.every('pigeon', (1 - curve(CURVE.dark, h)) * 0.06 * (env.weather.kind === 'rain' ? 0.3 : 1), dt)) this.bird('bird.pigeon', { category: 'animal', gain: 0.35, at: this.around(6, 25, this.rng.range(5, 14)) });
     // Park tables: chess pieces set down and clocks punched; pigeons breaking into flight.
     { const pd = curve([[0, 0], [8, 0], [9.5, 1], [18.5, 1], [20, 0], [24, 0]], h) * (env.weather.kind === 'rain' ? 0 : 1) * Math.max(0, 1 - this.dist2Park() / 120);
       if (this.every('chess', pd * 0.5, dt)) { const p = this.nearestPark(), a = this.rng2.next() * 6.28, r = this.rng2.range(2, 12); const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; env.oneShot('chess.clack', { category: 'emitter', gain: 0.6, at: [x, gh(x, z) + 0.8, z], rate: this.rng2.range(0.95, 1.05) }); }
       if (this.every('flutter', day * (0.01 + m.park * 0.06), dt)) env.oneShot('pigeon.flutter', { category: 'animal', gain: 0.5, at: this.around2(6, 30, this.rng2.range(0.5, 3)) }); }
     // Dawn chorus (late spring / summer): robins and doves start before first light, strongest in the parks' trees.
     const chorus = curve(CURVE.chorus, h) * (env.weather.kind === 'rain' ? 0.2 : 1);
-    if (this.every('robin', chorus * (0.08 + m.park * 1.4), dt)) env.oneShot('bird.robin', { category: 'animal', gain: 0.4, at: this.around2(10, 55, this.rng2.range(4, 12)), rate: this.rng2.range(0.94, 1.06) });
-    if (this.every('dove', (chorus * 0.6 + day * 0.15) * (0.05 + m.park * 0.35), dt)) env.oneShot('bird.dove', { category: 'animal', gain: 0.35, at: this.around2(12, 50, this.rng2.range(4, 10)) });
+    if (this.every('robin', chorus * (0.08 + m.park * 1.4), dt)) this.bird('bird.robin', { category: 'animal', gain: 0.4, at: this.around2(10, 55, this.rng2.range(4, 12)), rate: this.rng2.range(0.94, 1.06) });
+    if (this.every('dove', (chorus * 0.6 + day * 0.15) * (0.05 + m.park * 0.35), dt)) this.bird('bird.dove', { category: 'animal', gain: 0.35, at: this.around2(12, 50, this.rng2.range(4, 10)) });
     // Distant freight on the West Side line; at night, with the city quiet, it carries across the island.
     if (this.every('train', 0.0008 + 0.0025 * m.night, dt)) this.train();
     // Night: ship horns from the Hudson piers.
@@ -470,8 +509,8 @@ export class Ambience {
     const pw = power === 'on' ? 1 : power === 'dim' ? 0.45 : 0;
     // Roar: whole-city bed. Brighter and louder by day, sags in a brownout (the city's hum drops out).
     const roarLvl = (0.06 + 0.12 * curve(CURVE.traffic, h) + 0.05 * m.avenue * t.near) * (0.75 + 0.25 * pw);
-    const roarV = this.beds.roar.v; roarV.setGain(1);
-    if (roarV.src) (roarV.src as RoarHandle).set(roarLvl, 0.35 + 0.4 * m.avenue + 0.25 * (1 - m.enclosure));
+    const roarV = this.beds.roar.v; roarV.setGain(1); const washK = this.recBeds(roarLvl, inside);
+    if (roarV.src) (roarV.src as RoarHandle).set(roarLvl * washK, 0.35 + 0.4 * m.avenue + 0.25 * (1 - m.enclosure));
     this.beds.hum.v.setGain(pw * (0.12 + 0.35 * m.dark + 0.4 * (m.eighth + m.deuce) * m.night));
     this.beds.wind.v.setGain((0.12 + 0.3 * m.park + 0.15 * (1 - m.enclosure)) * (env.weather.kind === 'rain' ? 1.6 : env.weather.kind === 'overcast' ? 1.2 : 1));
     // Gusts: wind channelled between towers comes in deeper surges (height-to-width ratio of the canyon), and in the
@@ -508,7 +547,7 @@ export class Ambience {
     if (this.rainSolo) { for (const k of ['puddle', 'pavement', 'metal', 'canvas', 'leaves', 'roof', 'drips']) this.setParam('rain', k, k === this.rainSolo ? 1.5 : 0); this.setParam('rain', 'gain', 1); }
     else {
     this.setParam('rain', 'puddle', 1); this.setParam('rain', 'pavement', 1.2); this.setParam('rain', 'metal', 0.3 + 1.2 * m.avenue * t.near);
-    this.setParam('rain', 'canvas', this.canvas * 1.5); this.setParam('rain', 'leaves', m.park * 2); this.setParam('rain', 'drips', this.dripLevel * (0.4 + 0.6 * m.enclosure)); this.setParam('rain', 'gain', 1);
+    this.setParam('rain', 'canvas', Math.max(this.canvas * 1.5, this.umbrellaSynth * 5)); this.setParam('rain', 'leaves', m.park * 2); this.setParam('rain', 'drips', this.dripLevel * (0.4 + 0.6 * m.enclosure)); this.setParam('rain', 'gain', 1);
     }
     this.updateProps();
     if (env.live) this.events(dt);

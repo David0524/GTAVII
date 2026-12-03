@@ -164,7 +164,7 @@ async function main() {
     console.log('H. time of day');
     // H1: birds in Bryant Park through the morning (60 s each, birds alone).
     const birds: [string, number][] = [];
-    for (const [lab, min] of [['4:00', 240], ['5:30', 330], ['6:30', 390], ['9:00', 540], ['14:00', 840]] as const) { const r = await render({ scene: 'bryant_noon', clockAt: min }, 60, '^bird\\.', [], lab === '5:30'); birds.push([lab, rms(seg(r.M, r.sr, 1, 59.5))]); if (r.res.checks.nan) fail(`${lab}: ${r.res.checks.nan} NaN samples`); if (process.env.DBG) console.log(lab, Array.from({ length: 12 }, (_, i) => rms(seg(r.M, r.sr, i * 5, i * 5 + 5)).toFixed(0)).join(' '), JSON.stringify(r.res.stats.ambience.events)); }
+    for (const [lab, min] of [['4:00', 240], ['5:30', 330], ['6:30', 390], ['9:00', 540], ['14:00', 840]] as const) { const r = await render({ scene: 'bryant_noon', clockAt: min }, 60, '^(rec\\.)?bird\\.', [], lab === '5:30'); birds.push([lab, rms(seg(r.M, r.sr, 1, 59.5))]); if (r.res.checks.nan) fail(`${lab}: ${r.res.checks.nan} NaN samples`); if (process.env.DBG) console.log(lab, Array.from({ length: 12 }, (_, i) => rms(seg(r.M, r.sr, i * 5, i * 5 + 5)).toFixed(0)).join(' '), JSON.stringify(r.res.stats.ambience.events)); }
     console.log(`  park birds: ${birds.map(([l, v]) => `${l} ${v.toFixed(1)}`).join(', ')} dB`);
     const peak = Math.max(birds[1][1], birds[2][1]); if (!(peak > birds[0][1] + 6 && peak > birds[3][1] + 3 && peak > birds[4][1] + 3)) fail('the dawn chorus should peak 5-7 a.m. (>= 6 dB over 4 a.m., >= 3 dB over mid-morning and afternoon)');
     // H2: the same distant train and siren over everything else on W 29th St, at 3 a.m. and at 2 p.m. (each scene has its
