@@ -857,5 +857,41 @@
       "1974-plausible print look"
     ],
     "priority": 3
+  },
+  {
+    "id": "int.fs_lost_shoe_before",
+    "file": "int_fs_lost_shoe_before.png",
+    "owner": "interiors",
+    "use": "Freight-elevator gate plate in a W 37th St garment building (0.48 × 0.18 m), foreshadow for the lost_shoe stranger; ingest to art/interiors/fs_lost_shoe_before.png",
+    "aspect": "8:3",
+    "size": "1600×600",
+    "sizeFinal": true,
+    "prompt": "Create a stencilled steel plate bolted to a freight-elevator gate: chipped grey enamel, black spray-stencil capitals with stencil bridges, four rusty bolt heads, scuffs from hand trucks. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"FREIGHT ONLY\", line 2 \"GATE STICKS · LIFT HARD\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:3.",
+    "text": "FREIGHT ONLY / GATE STICKS · LIFT HARD",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.fs_caption_before",
+    "file": "int_fs_caption_before.png",
+    "owner": "interiors",
+    "use": "Card in an empty frame on a W 44th St bar wall (0.30 × 0.36 m), foreshadow for the caption stranger; ingest to art/interiors/fs_caption_before.png",
+    "aspect": "5:6",
+    "size": "1000×1200",
+    "sizeFinal": true,
+    "prompt": "Create a hand-lettered card in an empty black picture frame: cream card stock, neat fountain-pen capitals centred, a little ink blot, a thin gold inner mat, a faint bar-smoke yellowing. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"NEXT WEEK\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 5:6.",
+    "text": "NEXT WEEK",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
   }
 ]
