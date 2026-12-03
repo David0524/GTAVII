@@ -15,6 +15,7 @@
  * Casting: tools/audio/casting.json (committed, editable) overrides the automatic casting, which
  * reads the pronouns the narrative's own cast descriptions use (never names) and the age.
  */
+import { type CallLine, slotName, speakersFor, splitCall, slotEmotion } from '../../src/audio/dialogue/routeCalls';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, copyFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import ffmpegPath from 'ffmpeg-static';
@@ -122,6 +123,24 @@ if (existsSync(join(CONTENT, 'side'))) for (const f of readdirSync(join(CONTENT,
 }
 // Hollis's postcards (voice-over in his voice, warm: an old cook remembering).
 { const pf = join(CONTENT, 'collectibles', 'hollis_postcards.json'); if (existsSync(pf)) for (const c of JSON.parse(readFileSync(pf, 'utf8')).spots ?? []) if (c.line && c.speaker) add(c.speaker, 'warm', c.line, c.id); }
+// Route call-outs (src/audio/dialogue/routeCalls.ts): per speaker, each template's text around its slot and every
+// street/avenue name as the UI words it; the runtime joins them. The whole templated lines are never rendered.
+{
+  const rf = join(CONTENT, 'barks', 'route_calls.json'), sf = 'public/data/streets.json';
+  if (existsSync(rf)) {
+    const rc = JSON.parse(readFileSync(rf, 'utf8')); const lines: CallLine[] = rc.lines ?? []; const table: Record<string, string> = rc.voiceByPassenger ?? {};
+    const names = existsSync(sf) ? [...new Set([...readFileSync(sf, 'utf8').matchAll(/"n":"([^"]+)"/g)].map((m) => m[1]).filter(Boolean))] : [];
+    const slots = { street: [...new Set(names.filter((n) => !/Avenue|Broadway/.test(n)).map(slotName))], avenue: [...new Set(names.filter((n) => /Avenue|Broadway/.test(n)).map(slotName))] };
+    for (const ctx of new Set(lines.map((l) => l.context))) for (const spk of speakersFor(ctx, table)) {
+      for (const l of lines.filter((x) => x.context === ctx)) {
+        const sp = splitCall(l.text);
+        if (!sp) { if (!/[{}]/.test(l.text)) add(spk, l.emotion, l.text, `route.${ctx}`); continue; } // untemplated lines whole
+        for (const part of sp.parts) if (part) add(spk, l.emotion, part, `route.${ctx}.part`);
+      }
+      const em = slotEmotion(ctx, lines); for (const n of [...slots.street, ...slots.avenue]) add(spk, em, n, `route.${ctx}.slot`);
+    }
+  }
+}
 // Police dispatch fragments (src/audio/dialogue/dispatchText.ts): Central in two registers, the radio cars in one.
 {
   const streets = existsSync('public/data/streets.json') ? [...new Set((JSON.parse(readFileSync('public/data/streets.json', 'utf8')) as { n: string }[]).map((x) => x.n))] : [];

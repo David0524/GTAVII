@@ -263,6 +263,16 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Route call-outs, stitched (narrative route_calls.json, 2026-12-03)
+`npx tsx tools/audio/route-check.ts` passes:
+- **Coverage:** 1,105 of 1,105 calls fully rendered. That is every context (fare, fare_tourist, cabbie, emergency, odessa, delphine, nick), every speaker it can have, every templated line, and every street or avenue name the UI can put in a slot.
+- **Runtime:** five calls as the UI sends them play stitched, with no placeholder, at −26 to −20 dB. One of them uses its slot twice.
+- **How it works:**
+  - Each template's text around its slots is rendered per speaker and emotion. The street names are rendered as the UI words them ("Thirty-First", "Eighth Avenue") in the context's commonest emotion.
+  - The runtime joins the takes with 60 ms gaps and plays the result as the passenger.
+  - The emergency calls are Rose's (`npc.cab_fare_night_worker`). Content shows she calls the turns while Artie is the patient.
+- **Limit:** a stitched line has a small pause at each join, and the slot name keeps one emotion per context. It's clearly better than the placeholder, but less fluid than a whole read.
+
 ## Weather and time of day, measured (oversight milestone, 2026-12-03)
 `npx tsx tools/audio/weather-check.ts` covers parts A–H, and all pass. The listening montage is `shots/audio/weather.ogg` (408 s): each rain surface, a downpour building and draining, splashes, thunder, wind in a canyon, a hydrant, the dawn chorus and a day in 96 s.
 

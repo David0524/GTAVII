@@ -18,6 +18,7 @@ import { CanyonAnalyzer, interiorReverb, lerpReverb, OUTDOOR_KINDS } from './aco
 import { RoomTone } from './world/roomTone';
 import { AssetBank, GROUPS, RESIDENT_GROUPS } from './assets/bank';
 import { EngineGrains } from './vehicles/engineGrains';
+import { ROUTE_DEFAULT_SPEAKER, matchCall, slotEmotion, speakersFor, splitCall, type CallLine } from './dialogue/routeCalls';
 import { makeNoise, noiseBytes, bufferSource, type Noise } from './synth/live';
 import { CityMap, weekday } from './world/cityMap';
 import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio } from './world/ambience';
@@ -295,6 +296,33 @@ export class AudioSystem {
   private interior: { kind: string | null; blend: number; volume?: number } = { kind: null, blend: 0 };
   private roomTone: RoomTone | null = null;
 
+  /**
+   * A route call-out from the UI ('audio:route_call' { voice, text }): narrative's template filled with the turn's
+   * name, spoken by the passenger. `passenger` (their cast id) picks the voice within the context when known.
+   * Stitched from build-time fragments (dialogue/routeCalls.ts); any missing fragment falls back to the placeholder.
+   */
+  async routeCall(voice: string, text: string, passenger?: string) {
+    if (!this.dialogue || !this.env) return;
+    this.routePool ??= fetch(this.baseUrl + 'content/barks/route_calls.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const pool = await this.routePool; const lines: CallLine[] = pool?.lines ?? []; const table: Record<string, string> = pool?.voiceByPassenger ?? {};
+    const speaker = passenger && speakersFor(voice, table).includes(passenger) ? passenger : ROUTE_DEFAULT_SPEAKER[voice] ?? 'npc.cab_fare_businessman';
+    const m = matchCall(text, voice, lines), lib = this.voiceLib; let buf: AudioBuffer | null = null;
+    if (lib && m) {
+      // Fixed parts and the slot name interleaved: part0 slot part1 [slot part2 ...]; empty parts skipped.
+      const sp = splitCall(m.line.text)!, em = m.line.emotion, se = slotEmotion(voice, lines); const seq: string[][] = [];
+      sp.parts.forEach((p, i) => { if (p) seq.push([em ?? 'neutral', p]); if (i < sp.parts.length - 1) seq.push([se, m.value]); });
+      const parts = await Promise.all(seq.map(([e, t]) => lib.get(speaker, e, t, 0.8))); const need = seq.map(() => true);
+      if (parts.every((b, i) => !need[i] || b)) {
+        const bufs = parts.filter((b): b is AudioBuffer => !!b), gap = Math.round(0.06 * this.env.ctx.sampleRate);
+        const n = bufs.reduce((a, b) => a + b.length, 0) + gap * (bufs.length - 1); buf = this.env.ctx.createBuffer(1, n, this.env.ctx.sampleRate);
+        let o = 0; for (const b of bufs) { buf.copyToChannel(b.getChannelData(0), 0, o); o += b.length + gap; }
+      }
+    } else if (lib && !/[{}]/.test(text)) buf = await lib.get(speaker, lines.find((l) => l.text === text)?.emotion, text, 0.8);
+    if (buf) this.routeStats.stitched++; else this.routeStats.placeholder++;
+    const l = this.vm.listener.position; this.dialogue.system.bark(text, () => [l[0], l[1], l[2]] as Vec3, speaker, true, m?.line.emotion ?? 'neutral', buf);
+  }
+  private routePool: Promise<{ lines: CallLine[]; voiceByPassenger: Record<string, string> } | null> | null = null;
+  routeStats = { stitched: 0, placeholder: 0 };
   /** Narrative's wind-up tin bird in a shop window (the tin_birds stranger's tell): chirps every 3-6 s, audible within
    *  ~6 m, until the returned function is called (the stranger done, the window empty). */
   tinBird(id: string, at: Vec3): () => void { return this.ambience ? this.ambience.tinBird(id, at) : () => {}; }
@@ -480,7 +508,7 @@ export class AudioSystem {
   get stats() {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 }, engineGrains: this.engineGrains ? { ...this.engineGrains.stats } : null,
-      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
+      canyon: this.canyon?.state, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, route: { ...this.routeStats }, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
       dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };
