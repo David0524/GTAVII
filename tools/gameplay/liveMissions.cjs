@@ -47,7 +47,7 @@ const W = process.argv[2], OUT = process.argv[3];
     const ok = !!mid.state && mid.fighters.length > 0 && moved;
     results.push({ id: label, pass: ok, start, mid, end }); log(`${ok ? 'PASS' : 'FAIL'} ${label}: ${JSON.stringify(end).slice(0, 300)}`);
   };
-  await fight('mission.dusk_on_broadway', 'o7', 'M1 o7 stick-up (takedown)');
+  if (!process.env.ONLY_M2) await fight('mission.dusk_on_broadway', 'o7', 'M1 o7 stick-up (takedown)');
   await fight('mission.night_desk', 'o4b', 'M2 o4b movers (melee)');
   const teach = await p.evaluate(() => ({ cards: window.__cards.slice(0, 8), events: window.__ev.filter((e) => e.k !== 'notice').slice(0, 10) }));
   const tp = teach.cards.length > 0 && teach.events.some((e) => e.k === 'teach');

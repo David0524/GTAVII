@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rig } from './harness';
 import { driveByArc } from '../index';
-import { needs } from '../police/police';
+import { needs, SPEC } from '../police/police';
 import { assignPursuit } from '../police/pursuit';
 import { ramOutcome } from '../cars/theft';
 
@@ -36,8 +36,9 @@ test('the passenger gunner puts a round in a tyre of the car beside you; he hold
 });
 
 test('1974 pursuit: no helicopters at any tier; on a violent case the second car rams', () => {
-  for (let t = 1; t <= 5; t++) assert.equal(needs(t).helicopter, undefined, `tier ${t}`);
-  assert.equal(needs(5, true).helicopter, undefined, 'not even for a dead cop');
+  for (let t = 1; t <= 5; t++) assert.ok(!('helicopter' in needs(t)), `tier ${t}`);
+  assert.ok(!('helicopter' in needs(5, true)), 'not even for a dead cop');
+  assert.ok(!('helicopter' in SPEC), 'no helicopter unit kind exists at all');
   const units = [{ id: 'a', car: true, x: 0, z: 20, seesSuspect: true }, { id: 'b', car: true, x: 5, z: 30, seesSuspect: true }];
   const s = { x: 0, z: 0, vx: 0, vz: -15, inVehicle: true } as never;
   assert.deepEqual(assignPursuit(units, s, () => [], { ram: true }).map((x) => x.role), ['tail', 'ram']);
@@ -56,4 +57,14 @@ test('rams: a PIT into the rear quarter spins him, a T-bone stops him, a square 
   r.g.carCollision({ attacker: 'mine', target: u.id, contact: 'rear_quarter', closing: 5, angleDeg: 30, targetSpeed: 14 });
   assert.ok(r.events.some((x) => x.type === 'notice' && x.e.kind === 'takedown' && x.e.how === 'pit' && x.e.byPlayer));
   assert.deepEqual(crimes, ['assault_officer']);
+});
+
+test('1974: a chase escalated to the top tier, officer down included, never puts anything in the air', () => {
+  const r = rig();
+  r.g.setContext({ vehicle: { id: 'mine', vclass: 'sedan', colour: 'tan', seat: 'driver' } as never, speed: 14 });
+  for (const k of ['shooting', 'assault_officer', 'officer_down', 'homicide'] as const) r.g.crime(k, { visible: true, noise: 30 });
+  for (const rep of r.g.policeSys.reports) rep.heat = 99;
+  r.step(120);
+  const kinds = new Set([...r.g.policeSys.units.values()].map((u) => u.kind as string));
+  assert.ok(!kinds.has('helicopter'), [...kinds].join());
 });
