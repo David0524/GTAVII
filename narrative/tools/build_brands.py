@@ -39,7 +39,7 @@ P = [
  ("brand.lucky_quarter", "(arcade: original)", "Lucky Quarter Amusements", "arcade", None, "", "Chasing bulbs, yellow sheet metal.", "original"),
  # vehicles chat's makes (originals)
  ("brand.ostrander", "(full-line Detroit maker: original)", "Ostrander Motor Car Co.", "carmaker", None, "", "Vehicles chat registry.", "original"),
- ("brand.delacorte", "(luxury division: original)", "Delacorte", "carmaker", None, "", "Vehicles chat registry.", "original"),
+ ("brand.delacorte", "(luxury division: original)", "Valmonde", "carmaker", None, "", "Vehicles chat registry.", "original, renamed (was Delacorte, shared with a live publisher; brand pass 3 Dec; web check found no live Valmonde carmaker)"),
  ("brand.whitcomb", "(economy division: original)", "Whitcomb", "carmaker", None, "", "Vehicles chat registry.", "original"),
  # vehicle makers (vehicles chat request, 2 Dec 2026)
  ("brand.harlan_davies", "Harley-Davidson", "Harlan-Davies Motor Co.", "motorcycles", 0.75, "'Harlan-Davies: loud enough to hear in Jersey.' The police Patrol 650 rides on it.",
@@ -91,6 +91,9 @@ def slug(s):
 ALIAS = {"Western Reunion Telegrams": "Western Reunion", "Moretti & Sons": "Moretti & Sons Wholesale Florists"}
 
 
+KEEP_ID = {"Halvorsen": "brand.mercer"}   # renamed 3 Dec (was Mercer, a real defunct carmaker); id kept so references hold
+
+
 def originals(have):
     """Every invented business, shop, vendor brand, gun maker and luxury seller, with the gameplay ids that name it."""
     J = lambda f: json.loads((C / f).read_text())
@@ -111,7 +114,7 @@ def originals(have):
     w = J("items/weapons.json")
     for m in w["makers"]:
         n = m["name"]; first = n.split()[0].split("-")[0]
-        add(n, "gun maker", [x["id"] for x in w["weapons"] if x["name"].startswith(first)])
+        add(n, "gun maker", [x["id"] for x in w["weapons"] if x["name"].startswith(first)], KEEP_ID.get(n))
     for g in J("luxury.json")["goods"]:
         SID = {"shop.lux.rivkin_buttons_trims": "Rivkin Buttons & Trims", "shop.krause_hardware": "Krause Hardware", "shop.lux.cobbler_w37": "Tomasic Custom Shoes"}
         if g.get("sellerId") in SID:
@@ -132,6 +135,17 @@ def main():
     ids = [b["id"] for b in out["brands"]]; assert len(ids) == len(set(ids)), [x for x in ids if ids.count(x) > 1]
     flagged = [b["id"] for b in out["brands"] if b["similarity"] is not None and not (0.7 <= b["similarity"] <= 0.8)]
     out["flagged"] = flagged
+    # Pre-ship trademark list: every parody (real != original) plus renamed originals; a lawyer reviews before release.
+    out["trademarkCheck"] = {
+        "note": "Pre-ship trademark list (NAMING.md section 3). All parodies, plus originals renamed for clashing with a real mark. Re-check each individually (and USPTO) before ship.",
+        "parodies": [b["name"] for b in out["brands"] if b["similarity"] is not None],
+        "renamed3Dec": [
+            {"id": "brand.met_lifeline", "was": "Metropolitan Lifeline", "now": "Megapolitan Life", "why": "real name verbatim + suffix"},
+            {"id": "brand.ny_lifelong", "was": "New York Lifelong", "now": "New Yawk Life", "why": "real name verbatim + suffix"},
+            {"id": "brand.shafter", "was": "Shafter Beer", "now": "Shuffler Beer", "why": "sound-alike of Schaefer"},
+            {"id": "brand.ny_tomes", "was": "The New York Tomes", "now": "The Manhattan Tomes", "why": "one-letter swap"},
+            {"id": "brand.delacorte", "was": "Delacorte", "now": "Valmonde", "why": "original that shared a live publisher's name (Delacorte Press)"},
+            {"id": "item.mercer_38_pocketbook (maker)", "was": "Mercer", "now": "Halvorsen", "why": "original that shared a defunct real carmaker's name; web check found no live Halvorsen Arms"}]}
     (C / "brands.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     print(len(out["brands"]), "brands (", len(P), "curated );", "flagged:", flagged)
 

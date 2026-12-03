@@ -18,7 +18,7 @@
       "check": "batch-checked (multi-name query; weak). Re-check individually and USPTO before ship"
     },
     {
-      "name": "Mercer",
+      "name": "Halvorsen",
       "check": "batch-checked (multi-name query; weak). Re-check individually and USPTO before ship"
     },
     {
@@ -56,7 +56,7 @@
     },
     {
       "id": "item.mercer_38_pocketbook",
-      "name": "Mercer .38 “Pocketbook”",
+      "name": "Halvorsen .38 “Pocketbook”",
       "tier": "street",
       "class": "snub-nose revolver",
       "price": 45,

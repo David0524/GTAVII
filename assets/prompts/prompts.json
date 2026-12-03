@@ -389,6 +389,44 @@
       "status": "todo"
     },
     {
+      "id": "int.ashgrove_trust_sign",
+      "file": "int_ashgrove_trust_sign.png",
+      "owner": "interiors",
+      "use": "Ashgrove Trust 34th St branch, engraved bronze sign over the inside of the doors (about 7:1); invented bank; ingest to art/interiors/ashgrove_trust_sign.png",
+      "aspect": "7:1",
+      "size": "2100×300",
+      "sizeFinal": true,
+      "prompt": "Create an engraved bronze bank sign: classical Roman capitals cut into a dark-patinated bronze panel, polished high spots, a thin raised border, two decorative rosette bolts at the ends. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"ASHGROVE TRUST COMPANY\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 7:1.",
+      "text": "ASHGROVE TRUST COMPANY",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "no real brand or logo",
+        "1974-plausible materials only"
+      ],
+      "priority": 2,
+      "status": "todo"
+    },
+    {
+      "id": "int.ashgrove_whitlock_nameplate",
+      "file": "int_ashgrove_whitlock_nameplate.png",
+      "owner": "interiors",
+      "use": "Door plate on Gordon Whitlock's office (M16 o2), 4:1; ingest to art/interiors/ashgrove_whitlock_nameplate.png",
+      "aspect": "4:1",
+      "size": "1600×400",
+      "sizeFinal": true,
+      "prompt": "Create a brass office door nameplate: engraved black-filled capitals on brushed brass, bevelled edges, two small countersunk screws, slight fingerprint dulling. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"G. R. WHITLOCK\", line 2 \"BRANCH MANAGER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4:1.",
+      "text": "G. R. WHITLOCK / BRANCH MANAGER",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "no real brand or logo",
+        "1974-plausible materials only"
+      ],
+      "priority": 2,
+      "status": "todo"
+    },
+    {
       "id": "int.corwin_floor_closed_notice",
       "file": "int_corwin_floor_closed_notice.png",
       "owner": "interiors",
