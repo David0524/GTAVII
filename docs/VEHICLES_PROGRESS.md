@@ -676,7 +676,7 @@ Code: `src/vehicles/horse/` (`rig.ts`, `sdf.ts`, `body.ts`, `hair.ts`, `coat.ts`
   - **Makers:** trucks and the bus are badged Ostrander.
   - **Fleet liveries** are drawn only from brands.json:
     - With bespoke art: Mercy's (red slab caps and an eight-point starburst), Confused Edison (a blue lightbulb with
-      a question mark), The Daily Ticker, Cola-Coma and Shafter Beer.
+      a question mark), The Daily Ticker, Cola-Coma and Shuffler Beer (renamed from Shafter: narrative 9a22b2ed).
     - With generic lettering: Seventh Avenue Carriers' Association, Moretti & Sons, Zissis Cold Storage, Kaplowitz
       Hangers, Pinsky Bros., Dorfman Dye Works, Komodo Color and Western Reunion.
     - Taglines are original.
