@@ -14,18 +14,12 @@ import { AnimLibrary } from '../../src/characters/anim/AnimLibrary.ts';
 import { registerAuthored } from '../../src/characters/anim/authored.ts';
 import { Character } from '../../src/characters/Character.ts';
 import { HEROES } from '../../src/characters/heroes.ts';
-import { readContainer, formatReady } from '../../src/characters/format.ts';
-import type { GarmentAsset } from '../../src/characters/build/rbGarment.ts';
+import { formatReady } from '../../src/characters/format.ts';
 
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as any;
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
-const loadG = (id: string): GarmentAsset => {
-  const c = readContainer(rd(`public/characters/rbg/${id}.bin`)), b = c.blobs, t = new THREE.Texture();
-  return { meta: c.meta, pos: new Float32Array(0), nrm: new Int8Array(0), uv: b.get('uv') as Uint16Array, sj: new Uint8Array(0), sw: new Uint8Array(0), idx: b.get('idx') as Uint16Array,
-    ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array, role: b.get('role') as Uint8Array, fab: b.get('fab') as Uint8Array, slot: b.get('slot') as Uint8Array | undefined, vcol: b.get('vcol') as Uint8Array | undefined, maps: { c: t, n: null, r: null } };
-};
 
 /**
  * Arm pose solver for authored clips: finds upperarm + lowerarm Euler angles (the authored-clip convention, on top of

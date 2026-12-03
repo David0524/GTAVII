@@ -1735,3 +1735,25 @@ delphine:act3    mh_delphine_suit
 | source Walk_Loop | 26.0° | 9.2° | 87.7° | 0.949 |
 | ours, before | 29.8–31.5° | 4.6–16.5° | 105.8–108.2° | 0.919–0.923 |
 | ours, after | 12.4–15.4° | 4.6–11.9° | 100.5–103.0° | 0.949–0.955 |
+
+### Disarm (gameplay's disarm verb; oversight list item 5, 2026-12-03) — shot 70
+- **`attacker.disarm(victim)` and `victim.disarmed(attacker)`**, called in the same frame. These are paired actions: authored body motion (`disarm_body`, `disarmed_body`) plus hand IK.
+  - **Attacker (1.1 s):** a short step in. The left hand goes to the victim's real wrist and the right hand to the gun, then the wrench (a twist to the right, the wrist turned down and across). The right hand pulls the gun back to the chest.
+  - **Victim (1.4 s):** the gun arm is held and wrenched along the same path, then a stumble back (pelvis 16 cm back) with hands up, held 0.7–1.1 s.
+  - **One shared hand path:** both sides IK to the victim's wrist at the start plus the wrench offset, so the hands meet whichever character updates first. Measured: the attacker's left hand stays 0.0 cm from the victim's wrist through the wrench. The right hand sits on the gun body, 11–13 cm from the muzzle.
+- **Events:**
+  - `'contact'` { hand: 'l', what: 'wrist' } at 0.22 s.
+  - `'disarm'` { from: victim, by } at 0.6 s. Gameplay swaps the weapon then.
+- **New:** `setWeapon(kind, { inHand: true })` equips straight into the hand, drawn, with no reach to the holster (a taken gun, a pickup). Use `victim.setWeapon(null); attacker.setWeapon(kind, { inHand: true })`.
+- **Test scene:** `scene=leads&disarm=0.9[&gap=0.9]` (Teddy takes Nick's pistol; the scene does gameplay's swap on the event).
+- **Crouch-walk** already existed: `Crouch_Fwd_Loop` and `Crouch_Idle_Loop` under locomotion mode `'crouch'`. That is gameplay's crouch-sneak. The walk-knee fix doesn't touch it (its lift is zero while crouched).
+- **Still open:**
+  - The victim's step back is a pelvis offset, not a root move. Gameplay should move the root about 0.15 m back if the victim should stay there.
+  - Authored and procedural, not mocap: the wrench has no wrist roll.
+
+**vs GTA V / RDR2:** both play a paired disarm from mocap, with a synced camera. Ours uses the same structure (paired clips, contact and swap events, hand IK onto the partner) without the mocap nuance.
+
+### Uniform colours (engine report, 2026-12-03)
+- `npc.beat_cop`'s narrative palette [navy, white, black] was applied over the police preset (only vendors were exempt), so cops wore white trousers.
+- Every uniform preset now keeps its colours.
+- Test: the uniform case in `tests/adults-only.test.ts` (palette applied, trousers stay navy, flare 0.015).
