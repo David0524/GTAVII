@@ -61,6 +61,8 @@ export class AudioSystem {
   private ambience: Ambience | null = null;
   private vehicles!: VehicleAudio;
   private engineGrains: EngineGrains | null = null;
+  /** CC0 field-recording layer (blended with the synthesis, which stays as the fallback). false = synthesis only (A/B). */
+  recordings = true;
   /** Player-car engines: recorded CC0 grains blended with the synthesis (true) or synthesis only. */
   set hybridEngines(on: boolean) { if (this.vehicles) this.vehicles.hybrid = on; }
   private footsteps: Footsteps | null = null;
@@ -207,6 +209,7 @@ export class AudioSystem {
     const w = env.weather; const target = this.weatherTarget === 'rain' ? this.rainTarget : 0;
     w.rain += (target - w.rain) * Math.min(1, dt / 15); if (w.rain < 1e-3) w.rain = 0;
     w.wet = Math.max(w.rain, w.wet - dt / 900); w.kind = this.weatherTarget;
+    this.mixer.setLineActive(this.vm.speaking()); // street (horns, sirens, traffic) under any line
     // Canyon acoustics at 10 Hz.
     let tc = performance.now();
     if ((this.canyonT -= dt) <= 0) {
@@ -240,6 +243,7 @@ export class AudioSystem {
     if (m.night > 0.2) want.push('night');
     if (this.env.interior) want.push('interior');
     if (this.env.clock.weekday === 0 || this.env.clock.date.endsWith('-07-04')) want.push('calendar');
+    if (this.recordings && this.bank.recFamilies.length) want.push('rec'); // loops from CC0 field recordings (traffic wash, room, rain on cloth)
     this.bank.wanted = new Set(want);
     for (const g of want) if (!this.bank.groupsLoaded.has(g)) void this.bank.loadGroup(g);
   }
@@ -448,7 +452,7 @@ export class AudioSystem {
   play(event: string, at?: Vec3, params: Record<string, number> = {}): void {
     if (!this.loaded) return;
     switch (event) {
-      case 'horn': this.vehicles.horn(['sedan', 'taxi', 'bus', 'box_truck', 'compact'][params.kind ?? 0] ?? 'sedan', at ?? this.vm.listener.position, params.duration ?? 0.6); return;
+      case 'horn': this.vehicles.horn(['sedan', 'taxi', 'bus', 'box_truck', 'compact'][params.kind ?? 0] ?? 'sedan', at ?? this.vm.listener.position, params.duration ?? 0.6, undefined, { force: true }); return; // scripted: always sounds
       case 'impact': this.vehicles.impact(at ?? this.vm.listener.position, params.impulse ?? 5000); return;
       case 'skid': this.vehicles.tyreChirp(at ?? this.vm.listener.position, params.intensity ?? 0.8); return;
       case 'siren': this.ambience?.triggerSiren(); return;

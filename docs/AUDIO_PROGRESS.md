@@ -263,6 +263,22 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Horns, after the user's playtest (P0, 2026-12-03)
+The user reported: "Car horns are very loud, especially while there is dialogue." `npx tsx tools/audio/horn-check.ts` now passes:
+
+| Check | Result |
+|---|---|
+| A. Dialogue over a horn 12 m away, rush hour on Herald Square (pass ≥ 10 dB; street ducked 8–12 dB) | Scene line 14.4 dB over the horn, street ducked 8.8 dB. Overheard line 12.2 dB over, ducked 10.8 dB. (Speech active level.) |
+| B. Horn rate, 120 s on Herald Square (pass 4–12 a minute) | The sim asked for 57 a minute; 8.5 a minute sounded, 97 were gated |
+| C. A horn at 30 m against the street | −0.8 dB (tuned to about +10 before) |
+
+- **Line duck:** while any line plays (scene, phone or overheard, but not the police scanner), horns, sirens and AI traffic hold 12 dB down. It's a fast attack with a ~400 ms release after the line, held through the gaps between words. A −4 dB signal ducker adds a little on loud syllables. The street has its own sub-bus (`Mixer.streetIn`), and its reverb send ducks too.
+- **Horn level:** −6 dB in the mix, and the distance curve is now 1/r. The old curve fell only 19 dB by 100 m.
+- **Rate:** each car honks at most once per 12 s. Only one horn can sound within 30 m of the listener at a time, and there's a budget of 8 a minute (bursts of 2). A gated honk skips its double toot and the driver's remark. Scripted horns (`audio.play('horn')`) always sound.
+- **Dialogue level:** the "voice" category is +8 dB. Lines sat about 7 dB under the rush-hour street because the mix was calibrated with no dialogue in the scenes. The police scanner and the hail whistle keep their old levels.
+- **Test fix:** a muted dialogue voice in a test still keys the duckers (`Mixer.keyOnly`). Before, muting the line to measure the horn also switched the ducking off.
+- **Main suite:** −15.98 and −22.91 LUFS; Herald Square ~1 dB quieter in the home-theatre mix with fewer, softer horns.
+
 ## Route call-outs, stitched (narrative route_calls.json, 2026-12-03)
 `npx tsx tools/audio/route-check.ts` passes:
 - **Coverage:** 1,105 of 1,105 calls fully rendered. That is every context (fare, fare_tourist, cabbie, emergency, odessa, delphine, nick), every speaker it can have, every templated line, and every street or avenue name the UI can put in a slot.

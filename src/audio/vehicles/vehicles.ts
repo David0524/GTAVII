@@ -62,7 +62,7 @@ export class VehicleAudio {
   private manholeCool = new Map<number, number>();
   private busState = new Map<number, string>();
   private brakeCool = new Map<number, number>();
-  stats = { fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0, pops: 0, shifts: 0, squeals: 0, rattles: 0, flashes: 0, tyreSplashes: 0, roofRain: 0 };
+  stats = { fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0, pops: 0, shifts: 0, squeals: 0, rattles: 0, flashes: 0, tyreSplashes: 0, roofRain: 0, hornsPlayed: 0, hornsSkipped: 0 };
 
   constructor(private env: Env) {
     // Loose manhole covers along the avenue lanes (deterministic).
@@ -205,8 +205,8 @@ export class VehicleAudio {
       // Road rage leans on it; a horn-chain follower gives a short impatient toot or two; otherwise a normal tap.
       const rage = e?.reason === 'rage', depth = num(e?.chainDepth, 0);
       const dur = num(e?.duration, rage ? this.rng.range(1.6, 3) : depth > 0 ? this.rng.range(0.2, 0.6) : this.rng.range(0.25, 1.1));
-      this.horn(vc, p, dur, e?.id);
-      if (depth > 0 && this.rng.next() < 0.35) setTimeoutAudio(this.env, dur + this.rng.range(0.12, 0.3), () => this.horn(vc, p, this.rng.range(0.15, 0.4), e?.id)); // the double toot
+      if (!this.horn(vc, p, dur, e?.id)) return; // gated (cooldown, one at a time nearby, budget): no toot, no opinion
+      if (depth > 0 && this.rng.next() < 0.35) setTimeoutAudio(this.env, dur + this.rng.range(0.12, 0.3), () => this.horn(vc, p, this.rng.range(0.15, 0.4), e?.id, { follow: true })); // the double toot
       // 1974: the horn is often followed by an opinion through the open window (not from every car in a chain).
       if (depth === 0 && !rage && near(p, 30) && this.rng.next() < 0.3) this.env.emit('bark', { pool: pool(vc), context: 'horn', at: [p[0], gh(p[0], p[2]) + 1.3, p[2]], delay: 0.6 });
     });
@@ -256,13 +256,35 @@ export class VehicleAudio {
       this.tyreChirp(p, 0.7);
       if (this.rng.next() < 0.6) this.horn(vclassOf(e), p, this.rng.range(0.4, 1.4));
     });
-    sim.on('hail', (e) => { this.stats.hails++; const p = pos(e); p[1] = gh(p[0], p[2]) + 1.85; this.env.oneShot('whistle.hail', { category: 'voice', gain: 0.8, at: p, priority: 5 }); this.env.emit('bark', { pool: 'commuter', context: 'hail', at: p, delay: 0.3 }); });
+    sim.on('hail', (e) => { this.stats.hails++; const p = pos(e); p[1] = gh(p[0], p[2]) + 1.85; this.env.oneShot('whistle.hail', { category: 'voice', gain: 0.8 * 0.4 /* -8 dB: keeps its level after 'voice' +8 */, at: p, priority: 5 }); this.env.emit('bark', { pool: 'commuter', context: 'hail', at: p, delay: 0.3 }); });
   }
 
-  horn(vclass: string, at: Vec3, dur: number, vehicleId?: number | string) {
+  /**
+   * Is a traffic horn allowed to sound now? (User playtest: horns were a constant chorus, loud over dialogue.)
+   * Per car: one honk per 12 s. Within 30 m of the listener: one horn at a time. Everywhere: a budget of 8 a minute
+   * (bursts of 2), so a busy avenue has an occasional horn, not a wall of them. `follow`: the second toot of a double.
+   */
+  private hornGate(at: Vec3, vehicleId: number | string | undefined, dur: number, follow: boolean): boolean {
+    const now = this.env.ctx.currentTime, l = this.env.vm.listener.position, d = Math.hypot(at[0] - l[0], at[2] - l[2]);
+    this.hornTokens = Math.min(2, this.hornTokens + (now - this.hornT) * 8 / 60); this.hornT = now;
+    this.hornsActive = this.hornsActive.filter((h) => h.until > now);
+    if (follow) return true;
+    if (vehicleId !== undefined && now - (this.hornLast.get(vehicleId) ?? -99) < 12) { this.stats.hornsSkipped++; return false; }
+    if (d < 30 && this.hornsActive.some((h) => h.near)) { this.stats.hornsSkipped++; return false; }
+    if (this.hornTokens < 1) { this.stats.hornsSkipped++; return false; }
+    this.hornTokens -= 1; if (vehicleId !== undefined) this.hornLast.set(vehicleId, now); this.hornsActive.push({ until: now + dur + 0.3, near: d < 30 });
+    if (this.hornLast.size > 400) this.hornLast.clear();
+    return true;
+  }
+  private hornTokens = 2; private hornT = 0; private hornsActive: { until: number; near: boolean }[] = []; private hornLast = new Map<number | string, number>();
+
+  /** A horn; traffic horns pass hornGate (scripted ones, `force`, always sound). Returns whether it sounded. */
+  horn(vclass: string, at: Vec3, dur: number, vehicleId?: number | string, o: { force?: boolean; follow?: boolean } = {}): boolean {
+    if (!o.force && !this.hornGate(at, vehicleId, dur, !!o.follow)) return false; this.stats.hornsPlayed++;
     // Each vehicle keeps one horn from its class's list (period variety: dual-tones, single notes, worn reeds).
     const kinds = HORN_KINDS[vclass]; const kind = kinds && vehicleId !== undefined ? kinds[hash(String(vehicleId)) % kinds.length] : HORN_FOR[vclass] ?? 'car'; const seed = this.rng.u32(); const d = Math.max(0.15, Math.min(dur, 3));
     this.env.vm.play({ name: `horn.${kind}`, bus: 'sfx', category: 'horn', priority: 6, duration: d + 0.1, gain: 0.85, at, occlude: true, build: (ctx) => hornSource(ctx, this.env.noise, kind, seed, d) });
+    return true;
   }
 
   impact(at: Vec3, impulse: number) {

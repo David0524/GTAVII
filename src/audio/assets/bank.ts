@@ -44,6 +44,8 @@ export class AssetBank {
   private rng = new Rng(97);
   private codec: 'opus' | 'aac' = 'aac';
   groupsLoaded = new Set<string>();
+  /** Recorded families listed in audio/rec/rec.json (loaded with their groups like any other family). */
+  recFamilies: string[] = [];
   /** Groups the scene wants right now (set by AudioSystem): never evicted, so wanted groups can't thrash each other. */
   wanted = new Set<string>();
   stats = { residentBytes: 0, overBudgetBytes: 0, decodedBytes: 0, downloadedBytes: 0, bakeMs: 0, streamed: 0, baked: 0, evicted: 0, evictedList: [] as string[], codec: 'aac' as string, failures: [] as string[] };
@@ -59,6 +61,8 @@ export class AssetBank {
     } catch { this.codec = 'aac'; }
     this.stats.codec = this.codec;
     try { const r = await fetch(this.baseUrl + 'audio/manifest.json'); if (r.ok) this.manifest = await r.json(); } catch { /* no streamed assets: bake everything */ }
+    // CC0 field recordings (tools/audio/field-recordings.ts; licence rows in docs/licenses/ASSETS.md): families 'rec.*'.
+    try { const r = await fetch(this.baseUrl + 'audio/rec/rec.json'); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const idx = await r.json(); for (const [f, e] of Object.entries(idx as Record<string, ManifestItem & { group?: string }>)) { this.manifest[f] = e; const g = e.group ?? 'rec'; if (!(GROUPS[g] ??= []).includes(f)) GROUPS[g].push(f); } this.recFamilies = Object.keys(idx); } } catch { /* synthesis only */ }
   }
 
   private bake(family: string, seed: number, sr: number): Promise<Float32Array> {

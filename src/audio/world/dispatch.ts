@@ -220,7 +220,7 @@ export class Dispatch {
     for (let u = this.noise.duration; u < t; u += this.noise.duration) items.push({ buf: this.noise, at: u, rate: 1, gain: 0.05 });
     this.stats.coverage = words ? +(0.8 * this.stats.coverage + 0.2 * (known / words)).toFixed(3) : this.stats.coverage;
     const dur = t;
-    this.env.vm.play({ name: 'dispatch', bus: 'dialogue', category: 'voice', priority: 8, unkeyed: true, pinned: true, gain: this.level, duration: dur, resumable: true,
+    this.env.vm.play({ name: 'dispatch', bus: 'dialogue', category: 'voice', priority: 8, unkeyed: true, pinned: true, gain: this.level * 0.4 /* -8 dB: 'voice' was raised 8 dB for dialogue over the street (horn-check); the scanner keeps its level */, duration: dur, resumable: true,
       build: (ctx) => new Transmission(ctx, items, dur) });
     this.stats.transmissions++;
     this.emit({ text: l.text, speaker: l.voice === 'central' ? 'Central' : l.voice === 'sergeant' ? 'Sergeant' : l.car !== undefined ? `Car ${l.car}` : 'Car', duration: dur, urgent: l.urgent, spoken: normalise(l.text) });
