@@ -214,6 +214,9 @@ async function main() {
   // Pedestrians: the characters crowd renderer, fed from sim.peds (created with the factory).
   let crowd: ReturnType<CharacterFactory['createCrowdRenderer']> | null = null;
   let combatants: ReturnType<typeof createCombatantBodies> | null = null;
+  /** The walkable surface at (x, z): kerb top on a sidewalk, asphalt in the road. `heightAt + SIDEWALK_H` put things
+   *  15 cm in the air over every road. A short ray from just above the kerb, under awnings and car roofs. */
+  const surfaceAt = (x: number, z: number) => { const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
   let groundItems: ReturnType<typeof createGroundItems> | null = null;
   let gunFx: ReturnType<typeof createGunplayFx> | null = null, lightsOnLevel = 0;
   const vehEuler = new THREE.Euler();
@@ -1109,16 +1112,16 @@ async function main() {
       }
       parked.setInstances((driving?.takenParked.size ? parkedList.filter((c) => !driving!.takenParked.has(c.id)) : parkedList) as never, camera.position);
     }
-    if (!combatants && chars && gp) combatants = createCombatantBodies({ factory: chars as never, scene, gameplay: gp.g as never, playerPos: () => body.object.position, ground: (x, z) => heightAt(x, z) + SIDEWALK_H });
+    if (!combatants && chars && gp) combatants = createCombatantBodies({ factory: chars as never, scene, gameplay: gp.g as never, playerPos: () => body.object.position, ground: surfaceAt });
     if (!beatPosts && gp && missions) {
       beatPosts = true; // gameplay's beat posts (four fixed posts, five avenue beats), corners resolved by the mission places
       try { const placed = (gp.g as unknown as { registerBeatPosts?(r: (c: string) => { x: number; z: number } | null | undefined): unknown[] }).registerBeatPosts?.((c) => missions!.resolve(c)); console.info('[police] beat posts', placed?.length ?? 0); } catch (e) { console.warn('[police] beat posts', e); }
     }
     prof.mark('missions+companions+parked');
     combatants?.update(dt);
-    if (!gunFx && gp) gunFx = createGunplayFx({ scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: (x, z) => heightAt(x, z) + SIDEWALK_H, daylight: () => 1 - lightsOnLevel });
+    if (!gunFx && gp) gunFx = createGunplayFx({ scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: surfaceAt, daylight: () => 1 - lightsOnLevel });
     gunFx?.update(dt);
-    if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: (x, z) => heightAt(x, z) + SIDEWALK_H, camera: () => camera });
+    if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: surfaceAt, camera: () => camera });
     groundItems?.update();
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
     if (crowd && sim && simReady) { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowd.setAgents(cutSet || hid?.size ? sim.peds.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : sim.peds); } crowd.update?.(dt, camera); } // the director's camera renders play and cutscenes

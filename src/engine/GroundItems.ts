@@ -40,8 +40,8 @@ export function createGroundItems(o: { scene: THREE.Scene; gameplay: GroundItems
   function place(key: string, id: string, x: number, z: number, yaw: number) {
     seen.add(key);
     let m = live.get(key);
-    if (!m) { m = itemModel(id); m.rotation.y = yaw; group.add(m); live.set(key, m); }
-    m.position.set(x, o.ground(x, z), z);
+    // static where it lies: placed once (the ground query is a ray cast)
+    if (!m) { m = itemModel(id); m.rotation.y = yaw; m.position.set(x, o.ground(x, z), z); group.add(m); live.set(key, m); }
     return m;
   }
 

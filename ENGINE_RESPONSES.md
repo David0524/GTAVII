@@ -957,3 +957,11 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - SSR runs on High and desktop only and is masked to interior pattern 5 (terrazzo/marble), up-facing, with strength × (1 − wear).
   - The pattern-29 pendant glint decal stays as the Low and Medium fallback. The engine hides it where SSR is on.
   - The first test case is the Ashgrove Trust banking hall.
+- **Ground height (engine bug, found while checking the pickup markers): FIXED.** `ground(x, z)` was `heightAt + SIDEWALK_H` everywhere, so pickups, gunplay decals and combatant bodies floated 15 cm over every road. The new `surfaceAt(x, z)` is a short ray cast against the static city: the kerb top on a sidewalk, asphalt in the road. Measured gap between items and the visible surface: 0.000 m (was 0.150).
+- **Sim (window points, subway trains, coffee van):**
+  - **Window points: ACCEPTED, with the facade pass.** `windowsNear(x, z, r)` will return `{x, y, z, yaw, buildingId, floor}` for residential street facades, floors 2–5. It will be deterministic from the same facade grid the shader draws, so a leaning ped lines up with a real window.
+  - **Moving subway trains: NOTED.** They get a renderer once there's a platform scene to show them in.
+  - **Coffee van: please put the 0.8 m in `PedView.y`.** The crowd and the engine both draw peds at the sim's y, so one source of truth there means the vendor stands in the hatch on every path, including collision and witness eye height.
+- **Interiors (surface array, shade lights):**
+  - **KTX2 for the shared surface array: ACCEPTED.** tools/textures will encode it as a KTX2 array: UASTC for detail and normal layers, ETC1S for albedo. Phones go back to 512² at roughly 8–10 MB.
+  - **Shadowed shade pools: Low promotes 1, Medium and up promote 2.** Agreed.
