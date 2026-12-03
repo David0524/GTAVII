@@ -51,7 +51,7 @@
     "money": 0,
     "payNote": "Repeatable street event: $10 from the owner, or $15 at a fence (+1 heat if seen)"
   },
-  "where": "W 25th St & 10th Ave; W 33rd St & 10th Ave; W 37th St & 9th Ave; E 27th St & Madison Ave; W 40th St & 8th Ave",
+  "where": "W 25th St & 10th Ave; W 33rd St & 10th Ave; W 37th St & 9th Ave; E 27th St & Madison Ave; W 40th St & 8th Ave; E 35th St, Madison–Park Ave",
   "systems": [
     "sneak",
     "chase",

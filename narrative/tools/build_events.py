@@ -33,7 +33,7 @@ def ev(key, title, spots, time, objectives, barks, *, money, minutes, cooldown, 
 THF, SHP = "npc.stickup_man", "npc.shopper"
 
 # 1. Bag snatch from a bicycle (variant of Snatch on Thirty-Fourth, for the east side and the low 20s)
-ev("bike_snatch", "Snatch and Pedal", ["E 31st St & Madison Ave", "E 24th St & Madison Ave", "E 38th St & Madison Ave", "W 23rd St & 6th Ave"],
+ev("bike_snatch", "Snatch and Pedal", ["E 31st St & Madison Ave", "E 24th St & Madison Ave", "E 38th St & Madison Ave", "W 23rd St & 6th Ave", "E 23rd St & Madison Ave"],
    ["09:00", "21:00"], [
     O("o1", "chase", "Catch the bike thief", target="npc.bike_snatcher", catchDistanceM=3, finish="tackle", lawful=True,
       traversalMobile=CHASE_MOBILE, barks="barks.chase_bystander",
@@ -50,7 +50,7 @@ ev("bike_snatch", "Snatch and Pedal", ["E 31st St & Madison Ave", "E 24th St & M
    traversal_kinds=["vault", "stoop", "car_hood", "crowd_push", "cellar_doors"])
 
 # 2. Car-radio thief (the 1970s NO RADIO sign era)
-ev("no_radio", "No Radio", ["W 25th St & 10th Ave", "W 33rd St & 10th Ave", "W 37th St & 9th Ave", "E 27th St & Madison Ave", "W 40th St & 8th Ave"],
+ev("no_radio", "No Radio", ["W 25th St & 10th Ave", "W 33rd St & 10th Ave", "W 37th St & 9th Ave", "E 27th St & Madison Ave", "W 40th St & 8th Ave", "E 35th St, Madison–Park Ave"],
    ["20:00", "05:00"], [
     O("o1", "goto", "The man at the parked car", to="{spot}", radius=25,
       note="A thief has a car door jimmied and is prying out the dashboard radio. A hand-lettered NO RADIO sign sits in the next car's window."),
@@ -120,7 +120,7 @@ ev("stoop_opera", "Stoop Opera", ["W 24th St & 9th Ave", "W 29th St & 9th Ave", 
    note="A loud argument about money and luck, played for comedy. Nobody is hurt or threatened.")
 
 # 6. Pickpocket in a crowd
-ev("light_fingers", "Light Fingers", ["W 42nd St & 5th Ave", "W 34th St & 5th Ave", "W 43rd St & 6th Ave", "E 24th St & Madison Ave"],
+ev("light_fingers", "Light Fingers", ["W 42nd St & 5th Ave", "W 34th St & 5th Ave", "W 43rd St & 6th Ave", "E 24th St & Madison Ave", "W 35th St, 5th–6th Ave"],
    ["10:00", "19:00"], [
     O("o1", "photo", "Spot the lift in the crowd", subject="npc.pickpocket", minScreenFraction=0.05,
       note="A tourist crowd (library steps, the Empire State queue). One man bumps, apologises, and his hand comes away with a wallet: "

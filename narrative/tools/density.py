@@ -11,7 +11,10 @@ Model (approximate Manhattan metres; engine owns the real geometry):
 
 "Finds" (primary): side-piece starts, encounter trigger volumes (incl. alsoAt), activity starts, small encounters in
 content/side/encounters.json, Hollis postcard spots. Secondary (counted, not enough on its own): foreshadow props, landmarks.
-Prints the grid; `--md` also writes narrative/DENSITY.md. `--check` exits 1 if any cell is a gap."""
+Prints the grid; `--md` also writes narrative/DENSITY.md. `--check` exits 1 if any cell is a gap.
+`--engine` (or `--streets FILE`) uses the engine's real street graph and a Python port of its resolver
+(engine_places.py): real block corners and Manhattan distance on the real grid angle. Prefer it when the engine
+branch is fetched; the built-in model is the fallback."""
 import json, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -76,13 +79,34 @@ def build_index():
     return ix
 
 
+ENGINE_BRANCH = "claude/tenderloin-74-engine-qi54lt"
+ENGINE = None          # engine_places.Places when run with --streets <public/data/streets.json from the engine branch>
+FRAME = None           # (origin, avenue unit vector, street unit vector) for Manhattan distance on the real grid
+
+
 def resolve(ref, ix, depth=0):
+    if ENGINE is not None:
+        if not ref: return None
+        if ref.startswith("interior."):
+            return ENGINE.resolve(ix.get(ref, "")) if ix.get(ref) else None
+        r = ENGINE.resolve(ref)
+        return to_frame(r) if r else None
+    return _resolve_model(ref, ix, depth)
+
+
+def to_frame(r):
+    o, u, v = FRAME
+    dx, dz = r[0] - o[0], r[1] - o[1]
+    return (dx * u[0] + dz * u[1], dx * v[0] + dz * v[1])    # x along the streets (crosstown), y along the avenues (uptown)
+
+
+def _resolve_model(ref, ix, depth=0):
     if not ref:
         return None
     if ref in ix and depth < 3:
         r = parse(ix[ref])
         if r is None and ix[ref].strip() in ix:
-            return resolve(ix[ref].strip(), ix, depth + 1)
+            return _resolve_model(ix[ref].strip(), ix, depth + 1)
         return r
     return parse(ref)
 
@@ -128,15 +152,39 @@ def finds():
     return prim, sec, unresolved
 
 
+def cell_centre(st, i):
+    """Engine mode: the mean of the block's real corner intersections (None when the block has no streets)."""
+    name = XCOLS[i][0]
+    pairs = {"9th-10th": ("10th Ave", "9th Ave"), "Mad-Park": ("Madison Ave", "Park Ave")}
+    if name in pairs: a, b = pairs[name]
+    else:
+        a, b = name.split("-")
+        a, b = (x if x != "madison" else "Madison" for x in (a, b))
+        a, b = f"{a} Ave", f"{b} Ave"
+    pts = []
+    for s in (st, st + 1):
+        for av in (a, b):
+            side = "E" if av in ("Madison Ave", "Park Ave") else "W"
+            r = ENGINE.intersection(f"{side} {ordinal(s)} St & {av}")
+            if r: pts.append(to_frame(r))
+    if len(pts) < 2: return None
+    return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+
+
 def grid(prim):
     rows = []
     for st in STREETS:
         y = (st + 0.5 - 22) * 80
         row = []
-        for name, x in XCOLS:
+        for ci, (name, x) in enumerate(XCOLS):
+            if ENGINE is not None:
+                c = cell_centre(st, ci)
+                if c is None:
+                    row.append((None, 0, None)); continue
+                x, y = c
             best = min((abs(px - x) + abs(py - y), lab) for (px, py), lab, _ in prim) if prim else (9e9, None)
             n = sum(1 for (px, py), _, _ in prim if abs(px - x) + abs(py - y) <= WALK)
-            if (st, name) in EXCLUDE:
+            if ENGINE is None and (st, name) in EXCLUDE:
                 n = None                      # not walkable: neither a gap nor counted
             row.append((n, best[0], best[1]))
         rows.append((st, row))
@@ -144,10 +192,26 @@ def grid(prim):
 
 
 def main():
+    global ENGINE, FRAME
+    if "--streets" in sys.argv or "--engine" in sys.argv:
+        import engine_places, subprocess
+        if "--streets" in sys.argv:
+            streets = json.load(open(sys.argv[sys.argv.index("--streets") + 1]))
+        else:   # the engine branch's street graph, straight from git (fetch it first)
+            streets = json.loads(subprocess.run(["git", "show", f"origin/{ENGINE_BRANCH}:public/data/streets.json"], cwd=ROOT,
+                                                capture_output=True, text=True, check=True).stdout)
+        places = {p["id"]: p for p in J("places.json")["places"]}
+        ENGINE = engine_places.Places(streets, places)
+        o = ENGINE.intersection("W 23rd St & 8th Ave"); n = ENGINE.intersection("W 42nd St & 8th Ave")
+        L = ((n[0] - o[0]) ** 2 + (n[1] - o[1]) ** 2) ** 0.5
+        v = ((n[0] - o[0]) / L, (n[1] - o[1]) / L)          # uptown
+        FRAME = (o, (-v[1], v[0]), v)
+        if to_frame(ENGINE.intersection("W 23rd St & 7th Ave"))[0] < 0:   # make crosstown point east
+            FRAME = (o, (v[1], -v[0]), v)
     prim, sec, unres = finds()
     rows = grid(prim)
     gaps = [(st, XCOLS[i][0], d) for st, row in rows for i, (n, d, _) in enumerate(row) if n == 0]
-    cells = len(rows) * len(XCOLS) - len(EXCLUDE)
+    cells = sum(1 for _, row in rows for n, *_ in row if n is not None)
     head = "street  " + " ".join(f"{n:>9}" for n, _ in XCOLS)
     lines = [head]
     for st, row in reversed(rows):
@@ -162,7 +226,7 @@ def main():
     if unres:
         print("unresolved (no fixed spot, e.g. anywhere-in-the-core systems):", ", ".join(sorted({l for l, _ in unres})))
     if "--md" in sys.argv:
-        md = ["# Side-content density (block grid)", "",
+        md = ["# Side-content density (block grid)", "", f"Geometry: {'the engine street graph (' + ENGINE_BRANCH + ')' if ENGINE else 'the built-in approximate grid'}.", "",
               f"Generated by `narrative/tools/density.py`. A cell is one block (street pair × avenue block). The number is how many finds "
               f"(side starts, encounters, activities, strangers, postcard spots) are within a two-minute walk ({WALK} m on the grid). "
               "`·` = a gap; `x` = no walkable street (the Penn rail cut). North is up. Reference: GTA V and RDR2 put a stranger, random event or point of interest within a short walk "

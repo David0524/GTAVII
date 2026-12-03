@@ -42,7 +42,7 @@
     "money": 0,
     "payNote": "Repeatable street event: Owner's tip $10–30, or keep the bag (pawn $15–40; +1 heat if a witness sees)"
   },
-  "where": "E 31st St & Madison Ave; E 24th St & Madison Ave; E 38th St & Madison Ave; W 23rd St & 6th Ave",
+  "where": "E 31st St & Madison Ave; E 24th St & Madison Ave; E 38th St & Madison Ave; W 23rd St & 6th Ave; E 23rd St & Madison Ave",
   "systems": [
     "chase",
     "witness system",
