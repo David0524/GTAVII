@@ -85,6 +85,9 @@ def ts_literals(src):
         s = next(g for g in m.groups() if g is not None)
         if "import " in src[max(0, m.start() - 30):m.start()] or s.startswith(("./", "../", "/", "@")):
             continue
+        # a "literal" that is really code (a template string the simple regex mis-paired across nested backticks)
+        if re.search(r"=>|this\.|;\s*\n|\bconst |\bif \(", s):
+            continue
         yield s
 
 
