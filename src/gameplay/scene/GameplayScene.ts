@@ -516,7 +516,7 @@ export async function runGameplayScene() {
         const dead = g.healthSys.state(u.id)?.dead;
         b.pose = dead ? 'dead' : u.state === 'encounter' ? 'aim' : u.speed > 3 ? 'run' : u.speed > 0.2 ? 'walk' : 'idle';
         b.update(dt);
-      } else if (u.kind !== 'helicopter') {
+      } else {
         let cm = copCars.get(u.id);
         if (!cm) { cm = (u as any).parked ? cars.get('b_radio')! : carMesh(u.kind === 'plainclothes' ? 0x4a4038 : 0x1f2a44, u.kind !== 'plainclothes'); if (!(u as any).parked) scene.add(cm); copCars.set(u.id, cm); }
         { const y = inBlockArea(u.x, u.z) ? heightAt(u.x, u.z) : lotY; cm.position.set(u.x, y, u.z); cm.rotation.y = u.yaw; }

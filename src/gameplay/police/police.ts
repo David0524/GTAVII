@@ -14,14 +14,15 @@ import { TUNE } from '../tuning';
  *  - Reports live per precinct (house). Each has a merged description, a last-known location, a heat
  *    (severity) that decays, and the units working it.
  *  - Response escalates with heat: foot post → radio car → converging sector cars → plainclothes and
- *    roadblocks → (rarely) the helicopter. A precinct on the pad (payoffs) responds slower, escalates
+ *    roadblocks (no helicopters in 1974: radio cars, roadblocks and rams). A precinct on the pad (payoffs) responds slower, escalates
  *    less and forgets faster.
  *  - Units search from the last-known position with sight cones. Seeing someone who fits the
  *    description builds recognition; at full recognition they stop you. Change clothes, ditch the car,
  *    swap plates, get indoors or underground, and the description stops fitting.
  *  - Any cop can be offered a bribe. Honest cops and investigators can't be bought; trying makes it worse.
  */
-export type UnitKind = 'foot' | 'radio_car' | 'sector_car' | 'plainclothes' | 'roadblock' | 'helicopter';
+/** 1974: no helicopter unit exists at all (oversight 2026-12-02), not just none dispatched */
+export type UnitKind = 'foot' | 'radio_car' | 'sector_car' | 'plainclothes' | 'roadblock';
 export type UnitState = 'post' | 'enroute' | 'search' | 'suspicious' | 'approach' | 'encounter' | 'pursuit' | 'arrest' | 'leave' | 'roadblock' | 'combat' | 'down';
 export interface Unit {
   id: string; kind: UnitKind; precinct: string; report: number | null;
@@ -32,6 +33,8 @@ export interface Unit {
   bribeAttempts: number; ownDesc: Description | null; speed: number; sight: number; fov: number;
   /** ambient beat post (foot post / parked car): where the unit goes back to; null for dispatched units */
   post: [number, number] | null;
+  /** a walking beat: the points it walks out and back along (post state); absent: a stroll round `post` */
+  beat?: [number, number][]; beatI?: number; beatDir?: 1 | -1;
   /** foot cops tire in a chase (and radio for backup when they do) */
   stamina: StaminaState; calledBackup: boolean;
   /** who last paid this cop, and when (Delphine's Evidence) */
@@ -86,13 +89,12 @@ export const VEHICLE_TRACK = 140, VEHICLE_SPOT = 80;
  *  sergeant's envelope, clears it. */
 export const ON_FILE_MINUTES = 3 * 24 * 60, ON_FILE_R = 10, ON_FILE_FIX = 5000;
 export interface OnFile { perp: string; precinct: string; desc: Description; until: number }
-const SPEC: Record<UnitKind, { delay: number; speed: number; fast: number; sight: number; fov: number; search: number }> = {
+export const SPEC: Record<UnitKind, { delay: number; speed: number; fast: number; sight: number; fov: number; search: number }> = {
   foot: { delay: 15, speed: 1.6, fast: 4.6, sight: 35, fov: 140, search: 45 },
   radio_car: { delay: 25, speed: 8, fast: 15, sight: 45, fov: 120, search: 90 },
   sector_car: { delay: 35, speed: 8, fast: 16, sight: 45, fov: 120, search: 90 },
   plainclothes: { delay: 60, speed: 7, fast: 14, sight: 40, fov: 130, search: 150 },
   roadblock: { delay: 45, speed: 14, fast: 16, sight: 55, fov: 160, search: 240 },
-  helicopter: { delay: 90, speed: 30, fast: 35, sight: 130, fov: 360, search: 180 },
 };
 const THINK = 0.2;
 
@@ -214,7 +216,7 @@ export class Police extends Emitter<PoliceEvents> {
     }
   }
   /** Spawn a unit directly (test scene: a beat cop on the block, a parked patrol car). */
-  addUnit(kind: UnitKind, pct: string, x: number, z: number, o: { corrupt?: number; investigator?: boolean; state?: UnitState } = {}): Unit {
+  addUnit(kind: UnitKind, pct: string, x: number, z: number, o: { corrupt?: number; investigator?: boolean; state?: UnitState; beat?: [number, number][] } = {}): Unit {
     const sp = SPEC[kind];
     const u: Unit = {
       id: `cop${this.nextUnit++}`, kind, precinct: pct, report: null, x, z, yaw: 0, state: o.state ?? 'post', t: 0,
@@ -224,11 +226,12 @@ export class Police extends Emitter<PoliceEvents> {
       stamina: makeStamina(kind === 'foot' || kind === 'plainclothes' ? this.rng.range(70, 110) : 1e6), calledBackup: false, tookFrom: null, tookAt: -1e9, tookReport: null,
     };
     if (u.investigator) u.corrupt = 0;
+    if (o.beat && o.beat.length >= 2) { u.beat = o.beat.map((p) => [p[0], p[1]] as [number, number]); u.beatI = 1; }
     this.units.set(u.id, u);
     return u;
   }
   private rollCorrupt(pct: string, kind: UnitKind) {
-    if (kind === 'plainclothes' || kind === 'helicopter') return 0;
+    if (kind === 'plainclothes') return 0;
     const p = this.pct(pct); const eff = Math.min(0.95, p.corruptibility + this.payoffOf(pct) * 0.3);
     return this.rng.chance(eff) ? this.rng.range(0.45, 1) : 0;
   }
@@ -288,14 +291,13 @@ export class Police extends Emitter<PoliceEvents> {
    * seconds and every chase fell apart; docs/gameplay_pursuit_report.json).
    */
   sightFor(u: Unit, s: Pick<SuspectCtx, 'inVehicle'>) {
-    if (!s.inVehicle || u.kind === 'helicopter') return u.sight;
+    if (!s.inVehicle) return u.sight;
     return u.state === 'pursuit' || u.state === 'approach' ? Math.max(u.sight, VEHICLE_TRACK) : Math.max(u.sight, VEHICLE_SPOT);
   }
   canSee(u: Unit, p: [number, number, number], range = u.sight) {
     const dx = p[0] - u.x, dz = p[2] - u.z, d = Math.hypot(dx, dz);
     if (d > range) return false;
     if (u.fov < Math.PI * 2 - 1e-3 && Math.abs(wrapAngle(Math.atan2(-dx, -dz) - u.yaw)) > u.fov / 2) return false;
-    if (u.kind === 'helicopter') return true;
     const eyeY = this.world.ground(u.x, u.z) + (u.kind === 'foot' ? 1.65 : 1.25);
     const o: [number, number, number] = [u.x, eyeY, u.z];
     const tx = p[0] - o[0], ty = p[1] - o[1], tz = p[2] - o[2], L = Math.hypot(tx, ty, tz) || 1;
@@ -382,13 +384,13 @@ export class Police extends Emitter<PoliceEvents> {
       const dist = Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z);
       if (u.state === 'pursuit' || u.state === 'approach' || u.state === 'encounter') u.lastSeen = [s.pos[0], s.pos[2]];
       if (fit >= TUNE.stopMatch && (u.state === 'post' || u.state === 'search' || u.state === 'enroute' || u.state === 'suspicious' || u.state === 'roadblock')) {
-        const rate = (1.6 - dist / this.sightFor(u, s)) * fit * (u.kind === 'helicopter' ? 0.6 : 1) * (1 + 0.25 * Math.min(3, this.priorsOf(s.id, u.precinct))) * TUNE.copRecog;
+        const rate = (1.6 - dist / this.sightFor(u, s)) * fit * (1 + 0.25 * Math.min(3, this.priorsOf(s.id, u.precinct))) * TUNE.copRecog;
         u.recog = Math.min(1, u.recog + rate * dt);
         if (u.state !== 'suspicious' && u.state !== 'roadblock') { this.setState(u, 'suspicious'); this.emit('spotted', { unit: u.id, suspect: s.id, match: fit }); }
         if (u.recog >= 1) {
           u.lastSeen = [s.pos[0], s.pos[2]]; u.ownDesc = observe(s.appearance, 0.9, this.rng);
           if (u.report === null) { u.report = rep.id; rep.units.push(u.id); }
-          if (u.kind === 'helicopter' || u.kind === 'roadblock') { this.emit('pursuit', { unit: u.id, suspect: s.id }); this.radioConverge(rep, s); }
+          if (u.kind === 'roadblock') { this.emit('pursuit', { unit: u.id, suspect: s.id }); this.radioConverge(rep, s); }
           else { this.setState(u, 'approach'); this.emit('stop', { unit: u.id, suspect: s.id }); }
         }
       } else if (u.state === 'suspicious' && fit < 0.3) { u.recog = Math.max(0, u.recog - dt * 0.5); if (u.recog === 0) this.setState(u, u.report === null && u.post ? 'post' : 'search'); }
@@ -457,7 +459,17 @@ export class Police extends Emitter<PoliceEvents> {
     switch (u.state) {
       case 'enroute': target = u.searchPts[0] ?? null; pace = spec.fast; if (target && Math.hypot(target[0] - u.x, target[1] - u.z) < 4) { this.setState(u, 'search'); u.searchFor = 0; u.searchPts = []; } break;
       case 'post': {
-        // a beat: stroll ±12 m around the post, looking about
+        // a walking beat: out and back along its points at a stroll, a pause at each end
+        if (u.beat && u.beat.length >= 2) {
+          const b = u.beat, i = u.beatI ?? 1; target = b[i]; pace = 1.3;
+          if (Math.hypot(target[0] - u.x, target[1] - u.z) < 2.5) {
+            const end = i === 0 || i === b.length - 1;
+            if (!end || u.t > 8) { u.beatI = (i + ((u.beatDir ?? 1)) + b.length) % b.length; if (u.beatI === 0 || u.beatI === b.length - 1) u.beatDir = u.beatI === 0 ? 1 : -1; u.t = 0; }
+            else target = null;
+          }
+          break;
+        }
+        // a fixed post: stroll ±12 m around it, looking about
         const home = u.post ?? [u.x, u.z];
         if (!u.searchPts.length) u.searchPts.push(this.project(home[0] + this.rng.range(-12, 12), home[1] + this.rng.range(-2, 2)));
         target = u.searchPts[0]; pace = u.kind === 'foot' ? 1.2 : 0;

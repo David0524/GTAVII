@@ -116,13 +116,13 @@ export class PoliceMirror {
       // instead of driving to where he was a minute ago). Contact survives a corner: CORNER_GRACE seconds unseen.
       const live = this.police.units; const pursuing = [...live.values()].filter((u) => u.state === 'pursuit');
       const reports = new Set(pursuing.map((u) => u.report).filter((r): r is number => r !== null));
-      const chasers = [...live.values()].filter((u) => u.kind !== 'helicopter' && u.kind !== 'roadblock' && (u.state === 'pursuit' || (u.state === 'enroute' && u.kind.endsWith('car') && u.report !== null && reports.has(u.report))));
+      const chasers = [...live.values()].filter((u) => u.kind !== 'roadblock' && (u.state === 'pursuit' || (u.state === 'enroute' && u.kind.endsWith('car') && u.report !== null && reports.has(u.report))));
       // a violent case (sector-car heat and up) and a fast suspect: the second car rams
       const violent = [...reports].some((id) => (this.police.reports.find((r) => r.id === id)?.heat ?? 0) >= TIER_HEAT[2]);
       for (const a of assignPursuit(chasers.map((u) => ({ id: u.id, car: u.kind.endsWith('car'), x: u.x, z: u.z, seesSuspect: u.state === 'pursuit' && u.lostFor < CORNER_GRACE })), s, this.police.chokepoints, { ram: violent })) this.roles.set(a.id, a);
     }
     for (const u of this.police.units.values()) {
-      if (u.kind === 'helicopter' || u.state === 'combat' || u.state === 'down') { this.drop(u.id); continue; }
+      if (u.state === 'combat' || u.state === 'down') { this.drop(u.id); continue; }
       let id = this.agentOf.get(u.id);
       if (id === undefined) {
         const car = u.kind.endsWith('car') || u.kind === 'roadblock' || u.kind === 'plainclothes';
@@ -145,7 +145,8 @@ export class PoliceMirror {
     const max = u.kind === 'foot' || u.kind === 'plainclothes' ? (u.pace ?? 4.6) * tiredMul(u.stamina) : undefined;
     const t = u.target ?? [u.x, u.z];
     switch (u.state) {
-      case 'post': return { kind: 'patrol', around: u.post ?? [u.x, u.z], radius: 12, maxSpeed: 1.4 };
+      // a walking beat: walk to its current point (gameplay advances the point as he arrives); a fixed post: patrol round it
+      case 'post': { const b = u.beat?.[u.beatI ?? 0]; return b ? { kind: 'goto', x: b[0], z: b[1], maxSpeed: 1.4 } : { kind: 'patrol', around: u.post ?? [u.x, u.z], radius: 12, maxSpeed: 1.4 }; }
       case 'search': return { kind: 'search', x: t[0], z: t[1], radius: 40, maxSpeed: max };
       case 'enroute': { const r = this.roles.get(u.id); if (r?.role === 'cutoff' && r.to) return { kind: 'goto', x: r.to[0], z: r.to[1], urgent: true, block: true }; if (r?.role === 'tail' || r?.role === 'box') return { kind: 'pursue', target: this.player(), maxSpeed: max }; return { kind: 'goto', x: t[0], z: t[1], urgent: true, maxSpeed: max }; }
       case 'pursuit': {

@@ -111,6 +111,22 @@ export function driveByArc(seat: 'driver' | 'passenger', signedOff: number): { o
 }
 /** Seconds before an unanswered radio check turns into an officer-down report. */
 export const RADIO_SILENCE = 45;
+/**
+ * The 1974 foot patrol (oversight 2026-12-02): a cop on each of the four big squares, and walking beats along the
+ * avenues (each point lists corner spellings in narrative's form; the first that resolves wins). Nine men on foot in
+ * Midtown: enough that a crime on an avenue is often seen by a uniform, few enough that side streets are yours.
+ */
+export const BEAT_POSTS: readonly { name: string; points: readonly (readonly string[])[] }[] = [
+  { name: 'Herald Square post', points: [['Broadway & W 34th St', 'W 34th St & 6th Ave', '6th Ave & W 34th St']] },
+  { name: 'Penn Station post', points: [['7th Ave & W 33rd St', 'W 33rd St & 7th Ave', '8th Ave & W 33rd St']] },
+  { name: 'Times Square post', points: [['Broadway & W 42nd St', '7th Ave & W 42nd St', 'W 42nd St & 7th Ave']] },
+  { name: 'Madison Square post', points: [['Broadway & 5th Ave & E 23rd St', '5th Ave & E 23rd St', 'Broadway & W 23rd St']] },
+  { name: '8th Ave beat, 34th to 42nd', points: [['8th Ave & W 34th St', 'W 34th St & 8th Ave'], ['8th Ave & W 38th St', 'W 38th St & 8th Ave'], ['8th Ave & W 42nd St', 'W 42nd St & 8th Ave']] },
+  { name: '7th Ave beat, 23rd to 31st', points: [['7th Ave & W 23rd St', 'W 23rd St & 7th Ave'], ['7th Ave & W 27th St', 'W 27th St & 7th Ave'], ['7th Ave & W 31st St', 'W 31st St & 7th Ave']] },
+  { name: '6th Ave beat, 35th to 42nd', points: [['6th Ave & W 35th St', 'W 35th St & 6th Ave'], ['6th Ave & W 38th St', 'W 38th St & 6th Ave'], ['6th Ave & W 42nd St', 'W 42nd St & 6th Ave']] },
+  { name: 'Broadway beat, 26th to 33rd', points: [['Broadway & W 26th St'], ['Broadway & W 30th St'], ['Broadway & W 33rd St', 'Broadway & W 32nd St']] },
+  { name: '5th Ave beat, 26th to 36th', points: [['5th Ave & E 26th St', '5th Ave & W 26th St'], ['5th Ave & E 31st St', '5th Ave & W 31st St'], ['5th Ave & W 36th St', '5th Ave & E 36th St']] },
+];
 /** the passenger gunner: rounds per burst and the pause between bursts (s) */
 export const GUNNER = { burst: 3, rest: 0.9, settle: 0.8, sway: 4, swayPerMs: 0.35 } as const;
 /** damage at which a hit plays the heavy reaction (knockback, knee drop) */
@@ -276,7 +292,7 @@ export class Gameplay {
     this.policeSys.bribeSkill = (id) => (id === this.player?.id ? this.reg.leads.get(this.player.lead)?.bribeSkill ?? 0 : 0);
     this.witnesses = new Witnesses({ peds: () => this.port.peds(), ped: (id) => this.port.ped(id), command: (id, cmd) => this.port.command(id, cmd) }, this.world, this.rng,
       (x, z) => this.light(x, z),
-      () => [...this.policeSys.units.values()].filter((u) => u.kind !== 'helicopter' && u.kind !== 'roadblock').map((u) => ({ id: u.id, x: u.x, z: u.z, available: u.state === 'search' || u.state === 'enroute' })));
+      () => [...this.policeSys.units.values()].filter((u) => u.kind !== 'roadblock').map((u) => ({ id: u.id, x: u.x, z: u.z, available: u.state === 'search' || u.state === 'enroute' })));
     this.witnesses.maxReporters = this.budget.witnesses;
     this.witnesses.maxCandidates = this.budget.witnesses * 4;
     this.outcomes = new Outcomes(this.reg, this.inv, this.healthSys, this.policeSys, this.rng);
@@ -1944,7 +1960,6 @@ export class Gameplay {
   registerCop(id: string) {
     if (this.actors.has(id)) return;
     const u = this.policeSys.units.get(id); if (!u) return;
-    if (u.kind === 'helicopter') return;
     this.healthSys.register(id, { maxHp: 110 });
     const P = this.policeSys;
     this.actors.set(id, { id, kind: 'cop', team: 'police', pos: () => { const v = P.units.get(id); return v ? [v.x, this.world.ground(v.x, v.z), v.z] : [0, -100, 0]; }, yaw: () => P.units.get(id)?.yaw ?? 0, stance: () => 'stand', vehicleId: u.kind.endsWith('car') ? id : undefined });
@@ -1964,6 +1979,26 @@ export class Gameplay {
     const u = this.policeSys.addUnit(kind, pct, x, z, o);
     this.registerCop(u.id);
     return u;
+  }
+
+  /**
+   * The city's police on foot before anything happens (engine audit: until now only the test scene placed any, so no
+   * street cop could witness or stop anyone): fixed posts at the four big squares and walking beats along the
+   * avenues. `resolve` is the engine's street-name resolver (narrative's corner strings); points it can't place are
+   * skipped. Gameplay owns the density: BEAT_POSTS. Returns what it registered.
+   */
+  registerBeatPosts(resolve: (corner: string) => { x: number; z: number } | null | undefined) {
+    const at = (alts: readonly string[]) => { for (const a of alts) { const p = resolve(a); if (p && Number.isFinite(p.x)) return [p.x, p.z] as [number, number]; } return null; };
+    const out: { name: string; unit: string; beat: number }[] = [];
+    for (const b of BEAT_POSTS) {
+      const pts = b.points.map(at).filter((x): x is [number, number] => !!x);
+      if (!pts.length) continue;
+      const [x, z] = pts[0], pct = this.policeSys.precinctAt(x, z).id;
+      const u = this.policeSys.addUnit('foot', pct, x, z, { beat: pts.length >= 2 ? pts : undefined });
+      this.registerCop(u.id);
+      out.push({ name: b.name, unit: u.id, beat: pts.length });
+    }
+    return out;
   }
 
   // ------------------------------------------------------------------ queries for UI, scene and engine
