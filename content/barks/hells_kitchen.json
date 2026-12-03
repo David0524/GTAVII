@@ -1,0 +1,346 @@
+{
+  "id": "barks.hells_kitchen",
+  "core": true,
+  "note": "Hell's Kitchen west of 8th Ave, W 34th–44th: Irish, Italian, Greek and Puerto Rican tenement blocks, 9th Ave food shops, out-of-work longshoremen, tunnel traffic. Tight-knit, wary of outsiders, funny about it.",
+  "lines": [
+    {
+      "context": "greet",
+      "emotion": "wary",
+      "text": "You lost? Nobody comes west of Eighth on purpose."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Real estate fella calls this Clinton now. We call him a cab."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "How ya doin'. Don't park on this block. I'm serious. I'm being nice."
+    },
+    {
+      "context": "greet",
+      "emotion": "low",
+      "text": "My brother worked the piers. Now the piers work nobody."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "You from the Garment? You got that look. Lint and worry."
+    },
+    {
+      "context": "greet",
+      "emotion": "warm",
+      "text": "Butcher on Ninth's got veal today. Tell him I sent you. He'll charge more."
+    },
+    {
+      "context": "greet",
+      "emotion": "warm",
+      "text": "Kaliméra! Olives are on sale. Olives are always on sale. Taste one."
+    },
+    {
+      "context": "greet",
+      "emotion": "wary",
+      "text": "Nice shoes. Don't wear 'em past Tenth."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Mind the stoop. My aunt's been sitting on it since Truman."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Watch the hydrant. It's open. It's always open in July."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "See the Father at Holy Cross, tell him I'm coming Sunday. I'm not."
+    },
+    {
+      "context": "greet",
+      "emotion": "dry",
+      "text": "Bus terminal's that way. Freedom's that way too. Same bus."
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Run! Whoever it is, they know this block better than you!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running west? Nothing west but the river and the tunnel!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Last time somebody ran like that on Ninth, it was from my mother."
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Take the alley! Not that alley! The other alley!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Somebody owes somebody. Somebody always owes somebody on this block."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Slow down! You'll knock the old men off their milk crates!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running in the Kitchen? Either you did something or you're about to."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "Watch the fruit stand! Those peaches are bruised enough!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Running for the Port Authority? Bus left. Bus always left."
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Faster! The landlord's car is coming round the corner!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "No running past the church! Ah, forget it, Father runs too."
+    },
+    {
+      "context": "player_running",
+      "emotion": "sly",
+      "text": "Running from the cops? Don't tell me now. Tell me later. Tell me everything."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Watch it! I got a whole leg of lamb here!"
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "You stepped on my good shoe. I only got the one good shoe."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Easy! That's two dozen eggs and my reputation."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Watch where you're walkin'! This is the Kitchen! We walk careful here!"
+    },
+    {
+      "context": "collision",
+      "emotion": "wary",
+      "text": "You bumped me. Around here that's a conversation. You want a conversation?"
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "My bread! It was still warm! It was still warm!"
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "My mother's olive oil! From the old country! From Ninth Avenue!"
+    },
+    {
+      "context": "collision",
+      "emotion": "dry",
+      "text": "Oof. You walk like a longshoreman. Without the job."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "The pigeon cage! My birds! Okay. The birds are fine."
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Bump me again and I tell my cousin. My cousin is enormous."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Container ships go to Jersey now. Thirty men did one man's job. Now nobody does."
+    },
+    {
+      "context": "idle",
+      "emotion": "proud",
+      "text": "Food festival on Ninth this May. Whole avenue eating in the street. Best day all year."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Tore down the walk-up on Forty-First. Parking lot. Progress."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "The gray pigeons on the roof are mine. The white one's a traitor."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "My uncle says the Kitchen was worse in his day. My uncle says a lot."
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "Rent's up again and the boiler's down again. Same landlord, two hobbies."
+    },
+    {
+      "context": "complain",
+      "emotion": "tired",
+      "text": "Tunnel traffic. Horns all night. Jersey's revenge."
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "Cops come west of Eighth twice a year. Once to look. Once for a picture."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain. Good. Washes the block. Block needs it."
+    },
+    {
+      "context": "rain",
+      "emotion": "alarmed",
+      "text": "Rain! Get the chairs! Get the radio! Leave the husband!"
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Tar's soft on the roof. Tar beach is closed for melting."
+    },
+    {
+      "context": "heat",
+      "emotion": "annoyed",
+      "text": "Somebody open a hydrant before we all die!"
+    },
+    {
+      "context": "night",
+      "emotion": "wary",
+      "text": "Late. Go home. The block's got eyes and some of them are mine."
+    },
+    {
+      "context": "night",
+      "emotion": "dry",
+      "text": "Night in the Kitchen. Lock the door twice. Once for luck."
+    },
+    {
+      "context": "brownout",
+      "emotion": "alarmed",
+      "text": "Lights out! Hold your wallet and your rosary!"
+    },
+    {
+      "context": "horn",
+      "emotion": "angry",
+      "text": "Lean on that horn one more time. I dare you. I double-dare you."
+    },
+    {
+      "context": "player_vehicle",
+      "emotion": "angry",
+      "text": "Slow down! This street's got old ladies and long memories!"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "easy",
+      "text": "You again. The block's starting to know you. That's good or bad."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "warm",
+      "text": "You chased that purse thief off Ninth! Sit. Have a beer.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "I know you. You took from this block. This block remembers.",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "hard",
+      "text": "Keep walking. This stoop's got no room for you."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "hard",
+      "text": "You shot up Ninth Avenue and you come back? You got nerve.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Take it, take whatever! I don't want no trouble on my stoop!",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Easy, easy. I don't know nothing. Nobody on this block knows nothing."
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Fine. You're lucky my mother likes apologies."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Sorry? Tell it to the priest at Holy Cross."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You. The one with the mouth. The whole block heard.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Say it again. Go on. My cousins are upstairs.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Alright, alright. Water under the bridge. Under the tunnel.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "That's it! You're done on this block! Done!",
+      "grudge": 3,
+      "recall": "insulted"
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

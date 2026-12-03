@@ -13,8 +13,9 @@
     {
       "from": "06:00",
       "to": "23:00",
-      "area": "Penn Station concourse",
-      "activity": "work"
+      "area": "Penn Station",
+      "activity": "work",
+      "where": "Penn Station concourse"
     }
   ],
   "density": {

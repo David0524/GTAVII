@@ -13,8 +13,16 @@
     {
       "from": "12:00",
       "to": "03:00",
-      "area": "Arcades on 42nd St and 8th Ave",
-      "activity": "loiter"
+      "area": "42nd Street",
+      "activity": "loiter",
+      "where": "Arcades on 42nd St and 8th Ave"
+    },
+    {
+      "from": "12:00",
+      "to": "03:00",
+      "area": "Eighth Avenue Strip",
+      "activity": "loiter",
+      "where": "Arcades on 42nd St and 8th Ave"
     }
   ],
   "density": {

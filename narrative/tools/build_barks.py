@@ -676,6 +676,10 @@ pool("barks.sleep", False, "TIME.md: waking up (by lead), a bad night in the hea
  ("cant_sleep", "flat", "Can't sleep now. Sirens on the block. Somebody's looking for somebody."),
  ("cant_sleep", "tired", "Not now. Too much going on. Sleep's for people with nothing to do."))
 
+# Bark pass (3 Dec): grown greet/player_running/collision, Hell's Kitchen and Chelsea pools (sized by barksim.py)
+import bark_grow  # noqa: E402
+bark_grow.apply(P, pool)
+
 for p in P.values():
     (OUT / f"{p['id'].split('.', 1)[1]}.json").write_text(json.dumps(p, ensure_ascii=False, indent=2) + "\n")
 core = [p for p in P.values() if p["core"]]

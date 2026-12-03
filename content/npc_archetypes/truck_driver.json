@@ -14,8 +14,9 @@
     {
       "from": "05:00",
       "to": "15:00",
-      "area": "Garment District (W 35th–40th, 6th–9th Aves) and avenues",
-      "activity": "drive"
+      "area": "Garment District",
+      "activity": "drive",
+      "where": "Garment District (W 35th–40th, 6th–9th Aves) and avenues"
     }
   ],
   "density": {

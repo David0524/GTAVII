@@ -1354,3 +1354,40 @@ Referenced against GTA V and RDR2 dialogue: short, specific, subtext over exposi
 - dlg.m06_marcus_stairs l5
 - dlg.ev_stoop_opera l_b
 - dlg.side_postcards l1
+
+## 3 Dec: side-content and bark pass
+
+Oversight asked for barks that don't repeat within about 10 minutes of normal play, with a flavor for each neighborhood.
+
+**Measuring.** New narrative/tools/barksim.py simulates bark draws. Its rules mirror the engine: memory.ts rolls each ped once within 3.5 m (8% greet, 25% player_running when sprinting, 45 s cooldown); crowdReactions.ts handles collisions and the 4 s audio gap; archetypes.ts sets spawn weights. It runs 1,500 ten-minute walks per neighborhood, day and night, and writes the report to narrative/BARKSIM.md. `--check` fails if any pool repeats more than 5% of the time within 10 minutes under a shuffle-bag.
+
+**Before:** greet, player_running and collision had 1–4 lines per pool. With today's uniform pick, the most-heard contexts repeated a line within 10 minutes 30–95% of the time (Deuce at night, player_running: 2 lines, 95%).
+
+**After (shuffle-bag):** 0 pool·contexts repeat more than 5% (worst: Deuce at night, player_running, 5%).
+
+**Uniform pick still repeats.** Under the engine's current uniform pick, the busiest context still repeats 50–75% of the time. Birthday odds mean no sane pool size fixes that: 12 draws from a pool would need about 700 lines. A no-repeat shuffle-bag in barkFrom is requested from engine and audio.
+
+**Spawn-area fix (build_archetypes.py).** The engine's AreaResolver knows only district names and "Ave & St" intersections. Prose areas such as "Garment District (W 35th–40th, …)" resolved to "anywhere", so every crowd archetype spawned everywhere. Each prose area now maps to resolvable keys, and the prose moves to `where`.
+- Subway riders and rain walkers now surface at station mouths.
+- Holiday strollers stay in the squares.
+- "Hell's Kitchen" and "Broadway Wholesale" are asked of engine as district keys. Until then they use intersections.
+
+**Neighborhood flavor.**
+- New pools barks.hells_kitchen (64 lines) and barks.chelsea (64), both core.
+- New archetypes: npc.hk_tenant and npc.hk_market (9th Ave), npc.chelsea_resident and npc.chelsea_stoop.
+- Share of heard lines from the neighborhood's own pool:
+
+  | Neighborhood | Day | Night |
+  |---|---|---|
+  | Garment District (garment pool) | 32% | 22% Deuce |
+  | Deuce (Deuce pool) | 20% | 36% |
+  | Hell's Kitchen (Hell's Kitchen pool) | 21% | 12% |
+  | Chelsea (Chelsea pool) | 28% | 26% |
+
+  Before the fix, the Garment District by day heard mostly commuter and office voices, and Hell's Kitchen and Chelsea had no pool of their own.
+
+**Growth.** 309 new lines (narrative/BARK_PASS.md). Greet, player_running and collision grew in garment, deuce, commuter, office, shopper, sro, strip, service, neighbor, park and wholesaler. Source: narrative/tools/bark_grow.py.
+- New lines are lead-neutral: no "pal", "mister" or "he" for the player.
+- 7 older lines that assumed a male player were rewritten.
+
+**Dead contexts.** The idle, rain, heat, brownout and night contexts are never emitted by the sim today, so those lines go unheard. Asked of sim.

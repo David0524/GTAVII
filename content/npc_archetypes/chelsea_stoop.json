@@ -1,0 +1,30 @@
+{
+  "id": "npc.chelsea_stoop",
+  "behaviour": "loiterer",
+  "palette": [
+    "#696969",
+    "#FFF8DC",
+    "#800000"
+  ],
+  "wardrobe": "Chelsea stoop and window regulars: an old woman on a cushion at the sill, two retired printers on a stoop with a checkerboard, a man waxing a '61 sedan at the curb.",
+  "props": [
+    "cushion",
+    "checkerboard",
+    "chamois"
+  ],
+  "schedule": [
+    {
+      "from": "09:00",
+      "to": "21:00",
+      "area": "Chelsea",
+      "activity": "socialize"
+    }
+  ],
+  "density": {
+    "day": 0.3,
+    "night": 0.15
+  },
+  "barks": "barks.chelsea",
+  "scripted": false,
+  "note": "where: Chelsea side streets west of 8th Ave"
+}

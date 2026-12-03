@@ -14,8 +14,9 @@
     {
       "from": "10:00",
       "to": "19:00",
-      "area": "Herald Square, 34th St",
-      "activity": "errand"
+      "area": "Herald Square",
+      "activity": "errand",
+      "where": "Herald Square, 34th St"
     }
   ],
   "density": {

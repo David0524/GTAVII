@@ -16,8 +16,23 @@
     {
       "from": "08:00",
       "to": "21:00",
-      "area": "SRO hotel lobbies and stoops (Broadway & Fifth, 28th–32nd; 8th Ave)",
-      "activity": "socialize"
+      "area": "Tenderloin",
+      "activity": "socialize",
+      "where": "SRO hotel lobbies and stoops (Broadway & Fifth, 28th–32nd; 8th Ave)"
+    },
+    {
+      "from": "08:00",
+      "to": "21:00",
+      "area": "8th Ave & W 30th St",
+      "activity": "socialize",
+      "where": "SRO hotel lobbies and stoops (Broadway & Fifth, 28th–32nd; 8th Ave)"
+    },
+    {
+      "from": "08:00",
+      "to": "21:00",
+      "area": "8th Ave & W 39th St",
+      "activity": "socialize",
+      "where": "SRO hotel lobbies and stoops (Broadway & Fifth, 28th–32nd; 8th Ave)"
     }
   ],
   "density": {

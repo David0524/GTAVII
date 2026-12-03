@@ -15,8 +15,65 @@
     {
       "from": "00:00",
       "to": "24:00",
-      "area": "Anywhere (rain weather only)",
-      "activity": "commute"
+      "area": "Herald Square",
+      "activity": "commute",
+      "where": "Anywhere (rain weather only)"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Penn Station",
+      "activity": "commute",
+      "where": "Anywhere (rain weather only)"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Times Square",
+      "activity": "commute",
+      "where": "Anywhere (rain weather only)"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "8th Ave & W 34th St",
+      "activity": "commute",
+      "where": "Anywhere (rain weather only)"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "8th Ave & W 23rd St",
+      "activity": "commute",
+      "where": "Anywhere (rain weather only)"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "6th Ave & W 23rd St",
+      "activity": "commute",
+      "where": "Anywhere (rain weather only)"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "7th Ave & W 28th St",
+      "activity": "commute",
+      "where": "Anywhere (rain weather only)"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "6th Ave & W 28th St",
+      "activity": "commute",
+      "where": "Anywhere (rain weather only)"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Grand Central",
+      "activity": "commute",
+      "where": "Anywhere (rain weather only)"
     }
   ],
   "density": {

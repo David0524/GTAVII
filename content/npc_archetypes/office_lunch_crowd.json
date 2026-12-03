@@ -17,14 +17,37 @@
     {
       "from": "08:00",
       "to": "18:00",
-      "area": "Fifth Ave, Madison Sq, Herald Sq, Madison Ave",
-      "activity": "work"
+      "area": "Herald Square",
+      "activity": "work",
+      "where": "Fifth Ave, Madison Sq, Herald Sq, Madison Ave"
+    },
+    {
+      "from": "08:00",
+      "to": "18:00",
+      "area": "Madison Square",
+      "activity": "work",
+      "where": "Fifth Ave, Madison Sq, Herald Sq, Madison Ave"
+    },
+    {
+      "from": "08:00",
+      "to": "18:00",
+      "area": "Murray Hill",
+      "activity": "work",
+      "where": "Fifth Ave, Madison Sq, Herald Sq, Madison Ave"
     },
     {
       "from": "12:00",
       "to": "13:30",
-      "area": "lunch counters",
-      "activity": "eat"
+      "area": "Herald Square",
+      "activity": "eat",
+      "where": "lunch counters"
+    },
+    {
+      "from": "12:00",
+      "to": "13:30",
+      "area": "Madison Square",
+      "activity": "eat",
+      "where": "lunch counters"
     }
   ],
   "density": {

@@ -15,14 +15,16 @@
     {
       "from": "07:30",
       "to": "16:30",
-      "area": "Garment District (W 35th–40th, 6th–9th Aves)",
-      "activity": "work"
+      "area": "Garment District",
+      "activity": "work",
+      "where": "Garment District (W 35th–40th, 6th–9th Aves)"
     },
     {
       "from": "12:00",
       "to": "12:45",
-      "area": "7th Ave lunch counters",
-      "activity": "eat"
+      "area": "Garment District",
+      "activity": "eat",
+      "where": "7th Ave lunch counters"
     }
   ],
   "density": {

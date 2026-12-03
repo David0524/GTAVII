@@ -15,14 +15,16 @@
     {
       "from": "07:00",
       "to": "10:00",
-      "area": "Grand Central, Main Concourse",
-      "activity": "commute"
+      "area": "Grand Central",
+      "activity": "commute",
+      "where": "Grand Central, Main Concourse"
     },
     {
       "from": "16:30",
       "to": "19:30",
-      "area": "Grand Central, Main Concourse",
-      "activity": "commute"
+      "area": "Grand Central",
+      "activity": "commute",
+      "where": "Grand Central, Main Concourse"
     }
   ],
   "density": {

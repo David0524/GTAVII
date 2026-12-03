@@ -15,8 +15,16 @@
     {
       "from": "07:00",
       "to": "18:00",
-      "area": "Broadway wholesale strip (24th–31st St)",
-      "activity": "work"
+      "area": "6th Ave & W 28th St",
+      "activity": "work",
+      "where": "Broadway wholesale strip (24th–31st St)"
+    },
+    {
+      "from": "07:00",
+      "to": "18:00",
+      "area": "5th Ave & W 26th St",
+      "activity": "work",
+      "where": "Broadway wholesale strip (24th–31st St)"
     }
   ],
   "density": {

@@ -13,8 +13,9 @@
     {
       "from": "15:00",
       "to": "04:00",
-      "area": "Bryant Park west terrace",
-      "activity": "loiter"
+      "area": "Bryant Park",
+      "activity": "loiter",
+      "where": "Bryant Park west terrace"
     }
   ],
   "density": {

@@ -86,7 +86,7 @@
     {
       "context": "collision",
       "emotion": "startled",
-      "text": "Oh! Easy, young man. These bones are original."
+      "text": "Oh! Easy, now. These bones are original."
     },
     {
       "context": "collision",
@@ -162,6 +162,76 @@
       "context": "idle",
       "emotion": "low",
       "text": "Somebody's buying hotels. Nobody's buying soap."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "Evening. Desk clerk's asleep. Don't tell him I told you."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Hot plate's working again. Smell that? That's soup, I think."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Hall phone rings all night for somebody named Lou. Nobody's named Lou."
+    },
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Bathroom's free. Bathroom's never free. Go now."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running in this heat? I'll call the ambulance now, save time."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Nothing in this hotel's worth running to."
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "There goes somebody's rent money."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Run, run. The landlord's slower than he looks."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "Easy on the stairs! The stairs here don't forgive!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running from the desk clerk? Smart. He's got a ledger."
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "My cane! I'm fine. The cane's upset."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Watch it! That's my laundry for the month!"
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Easy, easy. These knees were around for Coolidge."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "My radio! The ball game's on that thing!"
     },
     {
       "context": "greet_known",

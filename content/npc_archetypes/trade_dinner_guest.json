@@ -14,8 +14,9 @@
     {
       "from": "19:00",
       "to": "23:00",
-      "area": "Hotel Pennsylvania ballroom",
-      "activity": "socialize"
+      "area": "7th Ave & W 33rd St",
+      "activity": "socialize",
+      "where": "Hotel Pennsylvania ballroom"
     }
   ],
   "density": {

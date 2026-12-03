@@ -17,8 +17,9 @@
     {
       "from": "20:00",
       "to": "04:00",
-      "area": "8th Ave, W 37th–42nd St",
-      "activity": "work"
+      "area": "Eighth Avenue Strip",
+      "activity": "work",
+      "where": "8th Ave, W 37th–42nd St"
     }
   ],
   "density": {

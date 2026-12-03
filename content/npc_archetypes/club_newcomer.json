@@ -13,8 +13,9 @@
     {
       "from": "18:00",
       "to": "02:00",
-      "area": "8th Ave & W 41st St (bus terminal)",
-      "activity": "loiter"
+      "area": "8th Ave & W 41st St",
+      "activity": "loiter",
+      "where": "8th Ave & W 41st St (bus terminal)"
     }
   ],
   "density": {

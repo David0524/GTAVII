@@ -13,8 +13,23 @@
     {
       "from": "19:00",
       "to": "03:00",
-      "area": "Office buildings, Fifth Ave",
-      "activity": "work"
+      "area": "5th Ave & W 34th St",
+      "activity": "work",
+      "where": "Office buildings, Fifth Ave"
+    },
+    {
+      "from": "19:00",
+      "to": "03:00",
+      "area": "5th Ave & W 40th St",
+      "activity": "work",
+      "where": "Office buildings, Fifth Ave"
+    },
+    {
+      "from": "19:00",
+      "to": "03:00",
+      "area": "Murray Hill",
+      "activity": "work",
+      "where": "Office buildings, Fifth Ave"
     }
   ],
   "density": {

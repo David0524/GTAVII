@@ -15,8 +15,30 @@
     {
       "from": "10:00",
       "to": "23:00",
-      "area": "Anywhere (holidays: 4 Jul, Labor Day)",
-      "activity": "socialize"
+      "area": "Herald Square",
+      "activity": "socialize",
+      "where": "Anywhere (holidays: 4 Jul, Labor Day)"
+    },
+    {
+      "from": "10:00",
+      "to": "23:00",
+      "area": "Times Square",
+      "activity": "socialize",
+      "where": "Anywhere (holidays: 4 Jul, Labor Day)"
+    },
+    {
+      "from": "10:00",
+      "to": "23:00",
+      "area": "Madison Square",
+      "activity": "socialize",
+      "where": "Anywhere (holidays: 4 Jul, Labor Day)"
+    },
+    {
+      "from": "10:00",
+      "to": "23:00",
+      "area": "Bryant Park",
+      "activity": "socialize",
+      "where": "Anywhere (holidays: 4 Jul, Labor Day)"
     }
   ],
   "density": {

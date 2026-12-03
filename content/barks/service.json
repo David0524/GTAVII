@@ -51,7 +51,7 @@
     {
       "context": "player_running",
       "emotion": "alarmed",
-      "text": "Sir! No running in the lobby!"
+      "text": "Please! No running in the lobby!"
     },
     {
       "context": "brownout",
@@ -77,6 +77,61 @@
       "context": "idle",
       "emotion": "wry",
       "text": "Building's quiet at night. Too quiet. I sing."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Afternoon. Tip jar's that way. Very subtle, I know."
+    },
+    {
+      "context": "greet",
+      "emotion": "tired",
+      "text": "Elevator's slow. Stairs are slower. Pick your poison."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Lost? Everybody's lost here. Information's by the clock."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Please, no running! I just mopped that!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "The manager sees you running, it's my job, not yours."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running through Penn Station. Classic. Watch the luggage."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "The trains leave on time. Most of them. Some."
+    },
+    {
+      "context": "player_running",
+      "emotion": "formal",
+      "text": "Walking, please! This is a respectable establishment. Mostly."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "The tray! Six coffees, and now none!"
+    },
+    {
+      "context": "collision",
+      "emotion": "worried",
+      "text": "That's a guest's luggage. Very rich guest. Very angry guest."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "My mop! You stepped in my clean part!"
     },
     {
       "context": "greet_known",

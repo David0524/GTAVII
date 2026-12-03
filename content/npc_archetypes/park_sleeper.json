@@ -14,8 +14,16 @@
     {
       "from": "19:00",
       "to": "08:00",
-      "area": "Madison Square Park, Bryant Park",
-      "activity": "sleep"
+      "area": "Madison Square",
+      "activity": "sleep",
+      "where": "Madison Square Park, Bryant Park"
+    },
+    {
+      "from": "19:00",
+      "to": "08:00",
+      "area": "Bryant Park",
+      "activity": "sleep",
+      "where": "Madison Square Park, Bryant Park"
     }
   ],
   "density": {

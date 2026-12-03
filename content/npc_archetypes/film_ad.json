@@ -14,8 +14,9 @@
     {
       "from": "16:00",
       "to": "05:00",
-      "area": "NIGHT RATE shoot, W 41st St",
-      "activity": "work"
+      "area": "9th Ave & W 41st St",
+      "activity": "work",
+      "where": "NIGHT RATE shoot, W 41st St"
     }
   ],
   "density": {

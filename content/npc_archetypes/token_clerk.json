@@ -13,8 +13,65 @@
     {
       "from": "00:00",
       "to": "24:00",
-      "area": "Token booths",
-      "activity": "work"
+      "area": "Herald Square",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Penn Station",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Times Square",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "8th Ave & W 34th St",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "8th Ave & W 23rd St",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "6th Ave & W 23rd St",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "7th Ave & W 28th St",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "6th Ave & W 28th St",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Grand Central",
+      "activity": "work",
+      "where": "Token booths"
     }
   ],
   "density": {

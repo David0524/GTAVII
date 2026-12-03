@@ -349,6 +349,11 @@ def apply_stealth():
     print(sum(len(v) for v in STEALTH.values()) + len(MARJORIE["lines"]), "stealth lines")
 
 
+
+# Hell's Kitchen and Chelsea pools (bark pass, 3 Dec): their memory, apology, insult and grudge lines
+import bark_grow as _bg  # noqa: E402
+M.update(_bg.MEMORY); APOLOGY.update(_bg.APOLOGY); INSULTED.update(_bg.INSULTED); GRUDGE.update(_bg.GRUDGE)
+
 if __name__ == "__main__":
     apply()
     apply_player()

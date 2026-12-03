@@ -86,12 +86,12 @@
     {
       "context": "player_running",
       "emotion": "worried",
-      "text": "Was that a thief? Did he take something?"
+      "text": "Was that a thief? Did they take something?"
     },
     {
       "context": "player_running",
       "emotion": "excited",
-      "text": "He's running for the sale! Let's go!"
+      "text": "Somebody's running for the sale! Let's go!"
     },
     {
       "context": "player_vehicle",
@@ -157,6 +157,96 @@
       "context": "idle",
       "emotion": "tourist",
       "text": "Are those the World Trade Center down there? So tall!"
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "I came in for one lamp. I have four bags and no lamp."
+    },
+    {
+      "context": "greet",
+      "emotion": "excited",
+      "text": "Isn't this exciting? My sister in Yonkers won't believe the crowds."
+    },
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Excuse me, what floor is housewares? You don't work here. Sorry."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Lovely day. Lovely sale. Terrible shoes for it."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "They validate parking? Never mind, I took the bus."
+    },
+    {
+      "context": "greet",
+      "emotion": "tired",
+      "text": "Six floors of shoes and not one pair in my size. It's personal."
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Oh! Was that a sale? Is there a sale? Harold, there's a sale!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "startled",
+      "text": "Goodness, the speed! Somebody's late for the matinee."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Hold my bags, I'm chasing them! No I'm not. Give me my bags."
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "Watch the hatboxes! Everybody, the hatboxes!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running on Thirty-Fourth Street? In those shoes?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "There goes somebody who saw the price on a coat."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Slow down! Nothing's that cheap! Well, the umbrellas."
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "Was that a pickpocket? Check your purse. Check mine. Check everyone's."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "My hatbox! There's a hat in there! A whole afternoon in there!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "The receipts! I need those to return everything!"
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Careful! That bag is china. Or it was."
+    },
+    {
+      "context": "collision",
+      "emotion": "tired",
+      "text": "Excuse me! I've been on my feet since the doors opened!"
     },
     {
       "context": "greet_known",

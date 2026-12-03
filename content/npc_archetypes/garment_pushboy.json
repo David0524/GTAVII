@@ -15,8 +15,9 @@
     {
       "from": "07:00",
       "to": "18:00",
-      "area": "Garment District (W 35th–40th, 6th–9th Aves)",
-      "activity": "work"
+      "area": "Garment District",
+      "activity": "work",
+      "where": "Garment District (W 35th–40th, 6th–9th Aves)"
     }
   ],
   "density": {

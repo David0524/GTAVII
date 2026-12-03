@@ -159,6 +159,101 @@
       "text": "Share the awning? Plenty of room."
     },
     {
+      "context": "greet",
+      "emotion": "tired",
+      "text": "Afternoon. Don't ask how the market's doing. Down. It's down."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "I'm on my lunch. Forty minutes of freedom and a tuna sandwich."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Elevator's out again. Twenty-two flights. Building character."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "You look like you've got a meeting too. My condolences."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "Afternoon. If you see my boss, I'm at the dentist."
+    },
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Morning! Coffee's terrible upstairs. Coffee's terrible everywhere. Morning!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running? Must be an emergency. Or a lunch special."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "There goes somebody who missed the ten o'clock."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Careful, you'll sweat through the collar. Then they'll know."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Slow down! Nobody gets promoted for speed."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running to the bank? It closes at three. You won't make it."
+    },
+    {
+      "context": "player_running",
+      "emotion": "startled",
+      "text": "Look at that. Somebody actually excited about Midtown."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "The memos! You'll knock the memos out of my hands!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running at lunch? Lunch is the only time I don't run."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "My carbons! Out of order now! Four copies of everything!"
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "This is a very important folder! I don't know what's in it!"
+    },
+    {
+      "context": "collision",
+      "emotion": "dry",
+      "text": "Ow. Was that necessary? That felt like a merger."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "That's my lunch and my whole afternoon in that bag."
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "My hat! It's a good hat! It's the only good thing I have!"
+    },
+    {
       "context": "greet_known",
       "emotion": "polite",
       "text": "Oh, hello again. You're always around here, aren't you?"

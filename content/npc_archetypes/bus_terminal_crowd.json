@@ -15,8 +15,9 @@
     {
       "from": "00:00",
       "to": "24:00",
-      "area": "8th Ave & W 40th–42nd St",
-      "activity": "commute"
+      "area": "8th Ave & W 41st St",
+      "activity": "commute",
+      "where": "8th Ave & W 40th–42nd St"
     }
   ],
   "density": {

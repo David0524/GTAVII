@@ -1,0 +1,59 @@
+{
+  "id": "npc.hk_market",
+  "behaviour": "walker",
+  "palette": [
+    "#FFFFFF",
+    "#8B0000",
+    "#DAA520"
+  ],
+  "wardrobe": "Ninth Avenue market people: butchers in bloody whites, Italian and Greek grocers in aprons, women with string bags and a list, a pushcart man with a scale.",
+  "props": [
+    "string bag",
+    "butcher-paper parcel",
+    "hand scale"
+  ],
+  "schedule": [
+    {
+      "from": "07:00",
+      "to": "19:00",
+      "area": "9th Ave & W 35th St",
+      "activity": "shop",
+      "where": "9th Ave food shops, W 37th–42nd"
+    },
+    {
+      "from": "07:00",
+      "to": "19:00",
+      "area": "9th Ave & W 37th St",
+      "activity": "shop",
+      "where": "9th Ave food shops, W 37th–42nd"
+    },
+    {
+      "from": "07:00",
+      "to": "19:00",
+      "area": "9th Ave & W 39th St",
+      "activity": "shop",
+      "where": "9th Ave food shops, W 37th–42nd"
+    },
+    {
+      "from": "07:00",
+      "to": "19:00",
+      "area": "9th Ave & W 41st St",
+      "activity": "shop",
+      "where": "9th Ave food shops, W 37th–42nd"
+    },
+    {
+      "from": "07:00",
+      "to": "19:00",
+      "area": "9th Ave & W 43rd St",
+      "activity": "shop",
+      "where": "9th Ave food shops, W 37th–42nd"
+    }
+  ],
+  "density": {
+    "day": 0.6,
+    "night": 0.05
+  },
+  "barks": "barks.hells_kitchen",
+  "scripted": false,
+  "note": ""
+}

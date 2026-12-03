@@ -1,0 +1,30 @@
+{
+  "id": "npc.chelsea_resident",
+  "behaviour": "walker",
+  "palette": [
+    "#8B4513",
+    "#F5F5DC",
+    "#2F4F4F"
+  ],
+  "wardrobe": "Chelsea adults on the side streets: retired merchant seamen, a schoolteacher with a stack of papers, Puerto Rican families from the Ninth Ave projects, a painter with turpentine on his cuffs.",
+  "props": [
+    "grocery bag",
+    "folded newspaper",
+    "canvas tote"
+  ],
+  "schedule": [
+    {
+      "from": "08:00",
+      "to": "22:30",
+      "area": "Chelsea",
+      "activity": "errand"
+    }
+  ],
+  "density": {
+    "day": 0.5,
+    "night": 0.2
+  },
+  "barks": "barks.chelsea",
+  "scripted": false,
+  "note": "where: W 22nd–29th, 7th–9th Aves (brownstones, London Terrace, the projects)"
+}

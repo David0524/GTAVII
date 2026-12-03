@@ -13,8 +13,9 @@
     {
       "from": "11:30",
       "to": "14:30",
-      "area": "Lunch counters (Herald Sq store, Fifth Ave)",
-      "activity": "eat"
+      "area": "Herald Square",
+      "activity": "eat",
+      "where": "Lunch counters (Herald Sq store, Fifth Ave)"
     }
   ],
   "density": {

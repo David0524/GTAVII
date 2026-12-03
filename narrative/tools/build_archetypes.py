@@ -150,6 +150,21 @@ a("npc.show_groom", "worker", ["#1C2541", "#F5F5DC"], "Horse-show groom (adult, 
 a("npc.film_ad", "worker", ["#000000", "#FFD700"], "Film crew first A.D.: headset, bullhorn, clipboard, sunburn.", ["bullhorn", "clipboard"], s(("16:00", "05:00", "NIGHT RATE shoot, W 41st St", "work")), 0.0, 0.1, "barks.film_pa", scripted=True)
 a("npc.ticker_editor", "worker", ["#FFFFFF", "#696969"], "Tabloid night photo editor: rolled sleeves, green eyeshade, a phone in each hand.", ["phone"], s(("20:00", "06:00", "The Daily Ticker bureau, W 26th St", "work")), 0.0, 0.0, None, scripted=True)
 
+# Neighbourhood locals (bark pass, 3 Dec 2026): Hell's Kitchen and Chelsea get their own voices, as the Garment
+# District (barks.garment) and the Deuce (barks.deuce) already have. Adults only. Areas use resolvable keys (see AREA).
+HK = ["9th Ave & W 35th St", "9th Ave & W 37th St", "9th Ave & W 39th St", "9th Ave & W 41st St", "9th Ave & W 43rd St"]
+SUBWAY = ["Herald Square", "Penn Station", "Times Square", "8th Ave & W 34th St", "8th Ave & W 23rd St",
+          "6th Ave & W 23rd St", "7th Ave & W 28th St", "6th Ave & W 28th St", "Grand Central"]
+BWAY = ["6th Ave & W 28th St", "5th Ave & W 26th St"]
+a("npc.hk_tenant", "loiterer", ["#556B2F", "#F5F5DC", "#4682B4"], "Hell's Kitchen tenement adults on stoops and fire escapes: retired longshoremen in caps, Irish widows in housecoats, grown Puerto Rican sons with a radio, a Greek super with a ring of keys.",
+  ["folding chair", "beer in a paper bag", "transistor radio"], [{"from": "08:00", "to": "23:30", "area": k, "activity": "socialize", "where": "Hell's Kitchen stoops, W 35th–44th west of 8th Ave"} for k in HK], 0.6, 0.35, "barks.hells_kitchen")
+a("npc.hk_market", "walker", ["#FFFFFF", "#8B0000", "#DAA520"], "Ninth Avenue market people: butchers in bloody whites, Italian and Greek grocers in aprons, women with string bags and a list, a pushcart man with a scale.",
+  ["string bag", "butcher-paper parcel", "hand scale"], [{"from": "07:00", "to": "19:00", "area": k, "activity": "shop", "where": "9th Ave food shops, W 37th–42nd"} for k in HK], 0.6, 0.05, "barks.hells_kitchen")
+a("npc.chelsea_resident", "walker", ["#8B4513", "#F5F5DC", "#2F4F4F"], "Chelsea adults on the side streets: retired merchant seamen, a schoolteacher with a stack of papers, Puerto Rican families from the Ninth Ave projects, a painter with turpentine on his cuffs.",
+  ["grocery bag", "folded newspaper", "canvas tote"], s(("08:00", "22:30", "Chelsea", "errand")), 0.5, 0.2, "barks.chelsea", note="where: W 22nd–29th, 7th–9th Aves (brownstones, London Terrace, the projects)")
+a("npc.chelsea_stoop", "loiterer", ["#696969", "#FFF8DC", "#800000"], "Chelsea stoop and window regulars: an old woman on a cushion at the sill, two retired printers on a stoop with a checkerboard, a man waxing a '61 sedan at the curb.",
+  ["cushion", "checkerboard", "chamois"], s(("09:00", "21:00", "Chelsea", "socialize")), 0.3, 0.15, "barks.chelsea", note="where: Chelsea side streets west of 8th Ave")
+
 # Small strangers (density pass, 3 Dec 2026): scripted, placed by their encounter triggers.
 import build_strangers as _bs  # noqa: E402
 for _id, _ward in _bs.ARCH:
@@ -188,6 +203,50 @@ for x in A:
     if x["id"] in COMBAT:
         x["combat"] = COMBAT[x["id"]]
 assert set(COMBAT) <= {x["id"] for x in A}, set(COMBAT) - {x["id"] for x in A}
+# Spawn areas the engine can resolve (bark pass, 3 Dec 2026). src/sim/archetypes.ts AreaResolver only knows named
+# districts and "Ave & St" intersections; a prose area ("Garment District (W 35th–40th, ...)") counts as "anywhere",
+# which spread garment workers, strip workers and SRO residents over the whole map and flattened every neighbourhood.
+# Each prose area maps to one or more resolvable keys (one schedule row each; the engine takes the best row). The
+# prose stays in `where`. "Hell's Kitchen" and "Broadway Wholesale" are new district keys asked of engine on 3 Dec.
+# Until engine adds them, both use intersections that resolve today (HK, BWAY below). Areas left out on purpose ("All avenues", "Subway platforms", rain/holiday walkers) stay anywhere.
+AREA = {
+    GARMENT: ["Garment District"], "Garment District (W 35th–40th, 6th–9th Aves) and avenues": ["Garment District"],
+    "7th Ave lunch counters": ["Garment District"], "Fur District (W 27th–30th, 6th–8th Aves)": ["Fur District"],
+    "W 42nd St (7th–8th Aves), Times Square": ["42nd Street", "Times Square"],
+    "Arcades on 42nd St and 8th Ave": ["42nd Street", "Eighth Avenue Strip"],
+    "8th Ave, W 37th–42nd St": ["Eighth Avenue Strip"], "8th Ave diners": ["Eighth Avenue Strip"],
+    "8th Ave, the Deuce, Bryant Park": ["Eighth Avenue Strip", "42nd Street", "Bryant Park"],
+    "8th Ave & W 40th–42nd St": ["8th Ave & W 41st St"], "8th Ave & W 41st St (bus terminal)": ["8th Ave & W 41st St"],
+    "SRO hotel lobbies and stoops (Broadway & Fifth, 28th–32nd; 8th Ave)": ["Tenderloin", "8th Ave & W 30th St", "8th Ave & W 39th St"],
+    "Hotel bars (the Arden, the Pennsylvania)": ["8th Ave & W 39th St", "7th Ave & W 33rd St"],
+    "Hotel Pennsylvania lobby": ["7th Ave & W 33rd St"], "Hotel Pennsylvania ballroom": ["7th Ave & W 33rd St"],
+    "Penn Station concourse": ["Penn Station"], "Broadway, 7th Ave, Penn Station approaches": ["Penn Station", "Herald Square"],
+    "Fixed posts: Herald Sq, Penn Station, Times Square, Madison Sq": ["Herald Square", "Penn Station", "Times Square", "Madison Square"],
+    "Herald Square, 34th St": ["Herald Square"], "Lunch counters (Herald Sq store, Fifth Ave)": ["Herald Square"],
+    "Fifth Ave, Madison Sq, Herald Sq, Madison Ave": ["Herald Square", "Madison Square", "Murray Hill"],
+    "Office buildings, Fifth Ave": ["5th Ave & W 34th St", "5th Ave & W 40th St", "Murray Hill"],
+    "Ashgrove Trust": ["5th Ave & W 34th St"],
+    "Bryant Park west terrace": ["Bryant Park"], "Bryant Park benches, the Library steps": ["Bryant Park"],
+    "Madison Square Park, Bryant Park": ["Madison Square", "Bryant Park"],
+    "Grand Central, Main Concourse": ["Grand Central"], "Grand Central, Main Concourse and track gates": ["Grand Central"],
+    "W 28th St, 6th–7th Aves": ["Flower District"], "W 28th St and deliveries": ["Flower District"],
+    "Broadway wholesale strip": BWAY, "Broadway wholesale strip (24th–31st St)": BWAY,
+    "Penn South plaza, W 23rd–29th, 8th–9th Aves": ["Chelsea"],
+    "Ice house, W 37th St & 9th Ave": ["9th Ave & W 37th St"],
+    "9th Ave & W 41st St night shoot (side.night_rate_stunts)": ["9th Ave & W 41st St"],
+    "NIGHT RATE shoot, W 41st St": ["9th Ave & W 41st St"],
+    "The Shamrock Rail and nearby bars": ["8th Ave & W 31st St"],
+    # subway riders surface at the station mouths, not on every block
+    "Subway platforms and cars": SUBWAY, "Token booths": SUBWAY, "lunch counters": ["Herald Square", "Madison Square"],
+    # the engine has no weather or holiday gate: rain walkers dash for the station mouths, strollers keep to the squares
+    "Anywhere (rain weather only)": SUBWAY, "Anywhere (holidays: 4 Jul, Labor Day)": ["Herald Square", "Times Square", "Madison Square", "Bryant Park"],
+}
+for x in A:
+    rows = []
+    for r in x["schedule"]:
+        keys = AREA.get(r["area"])
+        rows += [{**r, "area": k, "where": r["area"]} for k in keys] if keys else [r]
+    x["schedule"] = rows
 for x in A:
     (OUT / f"{x['id'].split('.', 1)[1]}.json").write_text(json.dumps(x, ensure_ascii=False, indent=2) + "\n")
 print(len(A), "archetypes")

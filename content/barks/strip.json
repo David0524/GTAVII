@@ -164,6 +164,76 @@
       "text": "Morning, Marcus! Yes, I know it's morning. Barely."
     },
     {
+      "context": "greet",
+      "emotion": "dry",
+      "text": "If you're not buying, keep walking. If you're a cop, walk faster."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Hey, honey. Nice night for minding your business. Mind yours."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Look who's out. The whole avenue's out. Even the moon's working."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Diner on the corner's got coffee if you're cold. It's terrible. Go."
+    },
+    {
+      "context": "player_running",
+      "emotion": "warm",
+      "text": "Run, sweetheart! Don't look back, it never helps!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Who's chasing you, the vice squad or your conscience?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "On Eighth Avenue only the cops and the guilty run."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Slow down, you'll scare the customers. They scare easy."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Run in heels sometime. Then talk to me about fast."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Go on. The avenue's long. Your lungs aren't."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "Watch the wig! Watch the wig! Okay. The wig is fine."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "These stockings cost me an hour's work!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Knock me off these platforms and I'll sue."
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Bump me again and it's ten dollars. Kidding. Twenty."
+    },
+    {
       "context": "greet_known",
       "emotion": "dry",
       "text": "You again, sugar. Looking or just looking?"

@@ -15,8 +15,65 @@
     {
       "from": "05:00",
       "to": "01:00",
-      "area": "Subway platforms and cars",
-      "activity": "commute"
+      "area": "Herald Square",
+      "activity": "commute",
+      "where": "Subway platforms and cars"
+    },
+    {
+      "from": "05:00",
+      "to": "01:00",
+      "area": "Penn Station",
+      "activity": "commute",
+      "where": "Subway platforms and cars"
+    },
+    {
+      "from": "05:00",
+      "to": "01:00",
+      "area": "Times Square",
+      "activity": "commute",
+      "where": "Subway platforms and cars"
+    },
+    {
+      "from": "05:00",
+      "to": "01:00",
+      "area": "8th Ave & W 34th St",
+      "activity": "commute",
+      "where": "Subway platforms and cars"
+    },
+    {
+      "from": "05:00",
+      "to": "01:00",
+      "area": "8th Ave & W 23rd St",
+      "activity": "commute",
+      "where": "Subway platforms and cars"
+    },
+    {
+      "from": "05:00",
+      "to": "01:00",
+      "area": "6th Ave & W 23rd St",
+      "activity": "commute",
+      "where": "Subway platforms and cars"
+    },
+    {
+      "from": "05:00",
+      "to": "01:00",
+      "area": "7th Ave & W 28th St",
+      "activity": "commute",
+      "where": "Subway platforms and cars"
+    },
+    {
+      "from": "05:00",
+      "to": "01:00",
+      "area": "6th Ave & W 28th St",
+      "activity": "commute",
+      "where": "Subway platforms and cars"
+    },
+    {
+      "from": "05:00",
+      "to": "01:00",
+      "area": "Grand Central",
+      "activity": "commute",
+      "where": "Subway platforms and cars"
     }
   ],
   "density": {

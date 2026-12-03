@@ -14,8 +14,9 @@
     {
       "from": "06:00",
       "to": "15:00",
-      "area": "8th Ave diners",
-      "activity": "work"
+      "area": "Eighth Avenue Strip",
+      "activity": "work",
+      "where": "8th Ave diners"
     }
   ],
   "density": {

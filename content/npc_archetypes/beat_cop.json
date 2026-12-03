@@ -16,8 +16,30 @@
     {
       "from": "00:00",
       "to": "24:00",
-      "area": "Fixed posts: Herald Sq, Penn Station, Times Square, Madison Sq",
-      "activity": "work"
+      "area": "Herald Square",
+      "activity": "work",
+      "where": "Fixed posts: Herald Sq, Penn Station, Times Square, Madison Sq"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Penn Station",
+      "activity": "work",
+      "where": "Fixed posts: Herald Sq, Penn Station, Times Square, Madison Sq"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Times Square",
+      "activity": "work",
+      "where": "Fixed posts: Herald Sq, Penn Station, Times Square, Madison Sq"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Madison Square",
+      "activity": "work",
+      "where": "Fixed posts: Herald Sq, Penn Station, Times Square, Madison Sq"
     }
   ],
   "density": {
