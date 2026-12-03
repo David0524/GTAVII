@@ -1021,6 +1021,42 @@ async function main() {
     }
 
     // ------------------------------------------------------------------ horse: body, coats, tack, gaits
+    // ------------------------------------------------------------------ park carriage (hansom-style) behind a harnessed horse
+    if (only.has('hansom')) {
+      await open(page, 'mode=drive&quality=high');
+      const cam = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 34) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, fov]); return snap(page); };
+      const aspect = await page.evaluate(() => window.__VEH.camera.aspect);
+      const camH = (x: number, y: number, z: number, lx: number, ly: number, lz: number, hfov: number) => cam(x, y, z, lx, ly, lz, 2 * Math.atan(Math.tan(hfov * Math.PI / 360) / aspect) * 180 / Math.PI);
+      const hs: Buffer[] = [], hl: string[] = [];
+      const setup = (input: { speed: number; state: string }, turn = 0, secs = 0.6, livery = 0) => page.evaluate(([input, turn, secs, livery]) => {
+        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: -80, z: 160, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses();
+        const e = V.addHorse({ seed: 5, lod: 0, tack: 'carriage' }, { x: 0, z: 30, yaw: Math.PI / 2 }, input); e.turn = turn;
+        const c = V.addCarriage(e, { livery }); V.simulate(secs);
+        const p = e.h.object.position, k = c.object.position;
+        return { hx: p.x, hz: p.z, kx: k.x, kz: k.z, yaw: e.h.object.rotation.y };
+      }, [input, turn, secs, livery] as [any, number, number, number]);
+      await setup({ speed: 0, state: 'stand' });
+      hs.push(await camH(1.3, 1.9, 38.2, 1.3, 1.2, 30, 60)); hl.push('standing at the rank: near side (original park carriage, deep green with primrose wheels)');
+      hs.push(await camH(-5.2, 2.1, 35.4, 1.0, 1.25, 30, 56)); hl.push('front three-quarter: driver\'s box, dash, lamps, shafts in the tugs');
+      hs.push(await camH(6.6, 2.4, 34.6, 2.3, 1.15, 30, 52)); hl.push('rear three-quarter: calash hood up, tufted seat for two, step');
+      hs.push(await camH(0.9, 1.75, 32.9, 0.1, 1.15, 30.2, 56)); hl.push('harness: collar and hames, shaft through the tug, trace, terret, reins to the box');
+      hs.push(await camH(1.25, 1.95, 31.8, 2.1, 1.45, 30.4, 50)); hl.push('driver\'s box: cushioned seat, brass rail, leather dash, whip socket, lamp');
+      hs.push(await camH(2.9, 0.85, 32.0, 3.72, 0.55, 30.67, 46)); hl.push('rear wheel: 14 dished spokes, iron tyre, hub bands, elliptic springs');
+      const w = await setup({ speed: 1.5, state: 'walk' }, 0, 3.0);
+      hs.push(await camH(w.hx + 1.6, 1.8, w.hz + 7.6, w.hx + 1.6, 1.15, w.hz, 60)); hl.push('at a walk, 1.5 m/s: wheels roll, traces taut, the body rides its springs');
+      const t = await setup({ speed: 3.2, state: 'trot' }, 0.32, 3.0, 1);
+      { const mx = (t.hx + t.kx) / 2, mz = (t.hz + t.kz) / 2, f = [-Math.sin(t.yaw), -Math.cos(t.yaw)], r = [-f[1], f[0]]; hs.push(await camH(mx + r[0] * 6.5 + f[0] * 3.2, 3.0, mz + r[1] * 6.5 + f[1] * 3.2, mx, 1.0, mz, 58)); } hl.push('trotting through a turn (black and carmine livery): the front axle turns with the shafts');
+      await sheet(page, hs, 2, 640, 400, 'hansom.jpg', hl);
+      // vs RDR2: four of the same frames, described against their carriages (their images aren't ours to use)
+      const rl = [
+        'ours, at the rank (RDR2: the Saint Denis hire carriages and the Valentine buggy at the hitching rail)',
+        'ours, front three-quarter (RDR2: walking up to a parked coach to board it)',
+        'ours, harness close-up (RDR2: the harness is modelled but rarely seen this close)',
+        'ours, at a walk (RDR2: riding alongside a carriage in town)',
+      ];
+      await sheet(page, [hs[0], hs[1], hs[3], hs[6]], 2, 640, 400, 'hansom_vs_rdr2.jpg', rl);
+    }
+
     // ------------------------------------------------------------------ horse anatomy close-ups (fast iteration board)
     if (only.has('anatomy')) {
       await open(page, 'mode=drive&quality=high');

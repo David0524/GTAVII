@@ -160,10 +160,12 @@ export interface BodyGeo {
   geo: THREE.BufferGeometry;
   /** per-vertex part id and leg index (coat.ts) */
   part: Uint8Array; leg: Int8Array;
+  /** per-vertex cavity, 1 open .. 0 deep in a groove */
+  ao: Float32Array;
   tris: number;
 }
 
-export interface BodyArrays { pos: Float32Array; nrm: Float32Array; index: Uint32Array; skinI: Uint16Array; skinW: Float32Array; part: Uint8Array; leg: Int8Array }
+export interface BodyArrays { pos: Float32Array; nrm: Float32Array; index: Uint32Array; skinI: Uint16Array; skinW: Float32Array; part: Uint8Array; leg: Int8Array; ao: Float32Array }
 
 /** The body mesh as plain arrays (runs in the horse worker, or inline). */
 export function computeBody(build: HorseBuild, lod: HorseLod): BodyArrays {
@@ -196,7 +198,18 @@ export function computeBody(build: HorseBuild, lod: HorseLod): BodyArrays {
     const np = pr[m.near[v]];
     part[v] = PART_ID[np.part]; leg[v] = np.leg;
   }
-  return { pos: m.pos, nrm: m.nrm, index: m.index, skinI, skinW, part, leg };
+  // cavity: how open the space just outside each vertex is (the field a few cm out along the normal, over that
+  // distance). Grooves between muscle groups, the elbow, the flank fold and the throat come out < 1: the coat darkens there
+  const ao = new Float32Array(nv);
+  for (let v = 0; v < nv; v++) {
+    let a = 0;
+    for (const r of [0.035, 0.08]) {
+      const f = fieldOf(pr, m.pos[v * 3] + m.nrm[v * 3] * r, m.pos[v * 3 + 1] + m.nrm[v * 3 + 1] * r, m.pos[v * 3 + 2] + m.nrm[v * 3 + 2] * r);
+      a += Math.max(0, Math.min(1, f / r)) * 0.5;
+    }
+    ao[v] = a;
+  }
+  return { pos: m.pos, nrm: m.nrm, index: m.index, skinI, skinW, part, leg, ao };
 }
 
 /**
@@ -232,7 +245,7 @@ function toGeo(a: BodyArrays): BodyGeo {
   geo.setIndex(new THREE.BufferAttribute(a.index, 1));
   geo.setAttribute('tangent', new THREE.BufferAttribute(hairFlow(a), 4));
   geo.computeBoundingSphere();
-  return { geo, part: a.part, leg: a.leg, tris: a.index.length / 3 };
+  return { geo, part: a.part, leg: a.leg, ao: a.ao, tris: a.index.length / 3 };
 }
 
 const cache = new Map<string, BodyGeo>();

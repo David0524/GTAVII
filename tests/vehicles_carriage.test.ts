@@ -1,0 +1,111 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three/webgpu';
+import { Carriage, CARRIAGE_DIMS } from '../src/vehicles/carriage/Carriage';
+
+/** a stand-in for a carriage-harnessed Horse: an Object3D with shaft tugs on its sides */
+function mockHorse() {
+  const object = new THREE.Group();
+  const h = {
+    object, traceTo: null as unknown, reinsTo: null as unknown,
+    anchors() { object.updateMatrixWorld(true); return { tugL: object.localToWorld(new THREE.Vector3(-0.29, 1.2, -0.32)), tugR: object.localToWorld(new THREE.Vector3(0.29, 1.2, -0.32)) }; },
+  };
+  return h;
+}
+
+test('carriage hitches behind the horse, straight, with traces and reins set', () => {
+  const h = mockHorse();
+  const c = new Carriage({ seed: 1 });
+  c.hitch(h as never);
+  // the turntable sits behind the horse (the horse faces -z), and the body points the same way
+  assert.ok(c.object.position.z > 1.6, `fifth wheel behind the hind legs: ${c.object.position.z}`);
+  assert.ok(Math.abs(c.object.position.x) < 1e-6);
+  assert.ok(Math.abs(c.object.rotation.y) < 1e-6);
+  assert.ok(Array.isArray(h.traceTo) && (h.traceTo as unknown[]).length === 2);
+  assert.ok(h.reinsTo instanceof THREE.Vector3);
+});
+
+test('wheels roll by the distance travelled; the rear axle trails at the wheelbase through a turn', () => {
+  const h = mockHorse();
+  const c = new Carriage({ seed: 1 });
+  c.hitch(h as never);
+  const wheelR = (c as unknown as { wheelsR: THREE.Object3D[] }).wheelsR[0];
+  const start = wheelR.rotation.x;
+  // 5 m straight ahead at 1.5 m/s
+  for (let i = 0; i < 200; i++) { h.object.position.z -= 5 / 200; c.update(5 / 200 / 1.5); }
+  assert.ok(Math.abs(Math.abs(wheelR.rotation.x - start) - 5 / CARRIAGE_DIMS.rr) < 0.02, 'rear wheel turned 5 m / r');
+  // a quarter turn to the left, radius ~8 m
+  for (let i = 0; i < 400; i++) {
+    h.object.rotation.y += (Math.PI / 2) / 400;
+    const y = h.object.rotation.y; h.object.position.x -= Math.sin(y) * 0.031; h.object.position.z -= Math.cos(y) * 0.031;
+    c.update(0.02);
+  }
+  const rear = (c as unknown as { rear: THREE.Vector3 }).rear, kp = c.object.position;
+  assert.ok(Math.abs(Math.hypot(rear.x - kp.x, rear.z - kp.z) - CARRIAGE_DIMS.wb) < 1e-6, 'wheelbase kept');
+  // the body lags the horse through the turn and the front axle is turned toward it
+  assert.ok(c.object.rotation.y < h.object.rotation.y && c.object.rotation.y > 0.5, `body yaw ${c.object.rotation.y}`);
+  assert.ok(c.front.rotation.y > 0.02, `front axle turned ${c.front.rotation.y}`);
+  c.dispose();
+  assert.equal(h.traceTo, null);
+});
+
+test('shafts and traces clear the horse: barrel, hip, stifle and hind legs stay inside them through walk and trot', async () => {
+  const { computeBody, surfaceHit } = await import('../src/vehicles/horse/body');
+  const { HorseGait } = await import('../src/vehicles/horse/gait');
+  const { bones, B, BUILDS } = await import('../src/vehicles/horse/rig');
+  const { shaftCenterline, SHAFT_R } = await import('../src/vehicles/carriage/Carriage');
+  const { traceWaypoints } = await import('../src/vehicles/horse/tack');
+  const build = 'light' as const, k = BUILDS[build].k, bd = bones(build);
+  const body = computeBody(build, 2);
+  const way = traceWaypoints(build);
+  // the shaft tugs as the harness places them (tack.ts): on the side at 1.18 k, 6 cm out
+  const hz = bd[B.spine2].pos[2] - 0.08 * k;
+  const st = surfaceHit(build, [0.5, 1.18 * k, hz], [-1, 0, 0], 0.6)!;
+  const tx = st[0] + 0.06 + 0.03, ty = st[1], tz = st[2], D = 1.95 - tz, cy = 0.82, cz = -0.3;
+  // the shaft in the horse's frame, carriage straight behind: the couplings sit at (0, cy, tz + D + cz)
+  const pts: THREE.Vector3[] = [];
+  for (const s of [-1, 1]) {
+    const c = shaftCenterline(tx, ty, D, s, cy, cz).slice(0, -1);
+    for (let i = 0; i < c.length - 1; i++) for (let j = 0; j < 6; j++) {
+      const a = c[i], b = c[i + 1], t = j / 6;
+      const p = new THREE.Vector3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + cy, a[2] + (b[2] - a[2]) * t + tz + D + cz);
+      if (p.z > tz + 0.15) pts.push(p); // behind the tug (at the tug the shaft is meant to bear on the harness)
+    }
+  }
+  let worst = Infinity, where = '', worstT = Infinity, whereT = '';
+  const tracePts: THREE.Vector3[] = [];
+  const v = new THREE.Vector3(), acc = new THREE.Vector3(), tmp = new THREE.Vector3();
+  for (const [state, speed] of [['walk', 1.5], ['trot', 3.3]] as const) {
+    const g = new HorseGait(build, 3);
+    for (let f = 0; f < 240; f++) {
+      g.update(1 / 60, { speed, state });
+      if (f < 60 || f % 6) continue;
+      // the traces: carrier -> outside the quarters -> singletree, the waypoints carried by their bones
+      tracePts.length = 0;
+      for (const [si, s] of [[0, 'L'], [1, 'R']] as const) {
+        const sk = way[s].map((q) => new THREE.Vector3(...q.p).sub(g.rest[q.bone]).applyQuaternion(g.q[q.bone]).add(g.p[q.bone]));
+        const tree = new THREE.Vector3((si ? 1 : -1) * 0.37, cy + 0.03, tz + D + cz - 0.36);
+        const poly = [...sk, tree];
+        for (let i = 0; i < poly.length - 1; i++) for (let j = 0; j <= 10; j++) tracePts.push(poly[i].clone().lerp(poly[i + 1], j / 10));
+      }
+      for (let vi = 0; vi < body.pos.length / 3; vi++) {
+        const x = body.pos[vi * 3], y = body.pos[vi * 3 + 1], z = body.pos[vi * 3 + 2];
+        if (Math.abs(x) < 0.2 || z < tz) continue;
+        acc.set(0, 0, 0);
+        for (let w = 0; w < 4; w++) {
+          const wt = body.skinW[vi * 4 + w]; if (!wt) continue;
+          const b = body.skinI[vi * 4 + w];
+          tmp.set(x, y, z).sub(g.rest[b]).applyQuaternion(g.q[b]).add(g.p[b]);
+          acc.addScaledVector(tmp, wt);
+        }
+        v.copy(acc);
+        for (const p of pts) { const d = p.distanceTo(v) - SHAFT_R; if (d < worst) { worst = d; where = `${state} f${f} body (${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)})`; } }
+        for (const tp of tracePts) { const d = tp.distanceTo(v) - 0.018; if (d < worstT) { worstT = d; whereT = `${state} f${f} body (${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)})`; } }
+      }
+    }
+  }
+  console.log(`shaft clearance ${(worst * 100).toFixed(1)} cm (${where})`);
+  console.log(`trace clearance ${(worstT * 100).toFixed(1)} cm (${whereT})`);
+  assert.ok(worstT > 0.01, `trace clearance ${(worstT * 100).toFixed(1)} cm at ${whereT}`);
+  assert.ok(worst > 0.03, `shaft clearance ${(worst * 100).toFixed(1)} cm at ${where}`);
+});

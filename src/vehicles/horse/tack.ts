@@ -133,6 +133,20 @@ class LiveStrap {
   }
 }
 
+/**
+ * Where the carriage traces run along the horse's side (rest pose, horse frame) so they don't cut through the
+ * barrel or the thigh: a carrier just behind the shaft tug, then a point outside the widest part of the
+ * quarters (with room for the stifle's swing), before going back to the singletree.
+ */
+export function traceWaypoints(build: HorseBuild): Record<'L' | 'R', { p: V3; bone: number }[]> {
+  const bd = bones(build), k = BUILDS[build].k;
+  const out = (z: number, ys: number[], margin: number) => { let x = 0, yAt = ys[0]; for (const y of ys) { const h = surfaceHit(build, [0.6, y, z], [-1, 0, 0], 0.7); if (h && h[0] > x) { x = h[0]; yAt = y; } } return { x: x + margin, y: yAt }; };
+  const gz = bd[B.spine2].pos[2] - 0.08 * k + 0.06 * k, g = out(gz, [1.0 * k, 1.05 * k], 0.05);
+  const hz = bd[B.pelvis].pos[2] + 0.1 * k, hp = out(hz, [0.92 * k, 1.0 * k, 1.08 * k, 1.16 * k, 1.24 * k], 0.08);
+  const side = (s: number) => [{ p: [s * g.x, 1.02 * k, gz] as V3, bone: B.spine2 }, { p: [s * hp.x, 1.0 * k, hz] as V3, bone: B.pelvis }];
+  return { L: side(-1), R: side(1) };
+}
+
 export interface TackSet {
   meshes(l: HorseLod): [THREE.BufferGeometry, THREE.Material][];
   update(h: Horse, dt: number): void;
@@ -317,7 +331,8 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
   if (!C.empty) geos.push([C.build(), cloth]);
   // ------------------------------------------------ live straps
   const reins: LiveStrap[] = kind === 'police' || kind === 'carriage' ? [new LiveStrap(liveMat), new LiveStrap(liveMat)] : [];
-  const traces: LiveStrap[] = kind === 'carriage' ? [new LiveStrap(liveMat, 8, 0.035), new LiveStrap(liveMat, 8, 0.035)] : [];
+  const traces: LiveStrap[] = kind === 'carriage' ? [new LiveStrap(liveMat, 24, 0.035), new LiveStrap(liveMat, 24, 0.035)] : [];
+  const traceWay = traceWaypoints(build);
   const lead = new LiveStrap(ropeMat, 14, 0.014);
   lead.mesh.visible = false;
   lead.fray = kind === 'show';
@@ -350,8 +365,10 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
         }
         for (const [i, s] of (['L', 'R'] as const).entries()) if (traces.length) {
           const a = local(h, B.neck1, hameTug[s]);
-          const end = new THREE.Vector3(hameTug[s][0] * 1.1, 0.98 * k, bp(B.pelvis)[2] + 0.95 * k);
-          traces[i].set([a, end], 0.015);
+          const end = h.traceTo ? toLocal(h, h.traceTo[i]) : new THREE.Vector3(hameTug[s][0] * 1.1, 0.98 * k, bp(B.pelvis)[2] + 0.95 * k);
+          // along the side: through the carrier behind the tug and outside the quarters, then back to the singletree
+          const wp = traceWay[s].map((q) => local(h, q.bone, q.p));
+          traces[i].set([a, ...wp, end], 0.004);
         }
       }
       if (h.leadTo) {
