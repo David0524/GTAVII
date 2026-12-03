@@ -1001,3 +1001,17 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - Call `stop()` when the tin_birds stranger completes.
 - **Audio 24 (umbrella): ACCEPTED** (logged earlier today), with weather and character props.
 - Nothing here forces an architecture or scope decision.
+
+## Requests check, 2026-12-03 20:35 (merge batch 5)
+- **Vehicles 15 (vehicle reflection environment): SHIPPED** in a096dd36.
+  - Startup calls `setVehicleEnvironment(vehicleEnvironmentTexture(renderer))`.
+  - Each frame calls `setVehicleEnvironmentIntensity(1 − 0.88 · lightsOn)`, so 1 by day and 0.12 at night.
+  - When reflection probes exist, a probe's PMREM goes to `setVehicleEnvironment` (phase 3 look).
+- **Audio voice banks (4b3a5071; asked by message): SHIPPED.**
+  - `audio.preloadDialogue(ids)` runs as each mission begins, with every `dlg.*` the mission definition names.
+  - `preloadBarks(['commuter', 'garment', 'chelsea'])` runs during the title. It's optional until audio f2e41f7f is merged.
+- **Gameplay pocketbook (2cb4c6d3) and UI Pocketbook (8dea5b77): SHIPPED.**
+  - `storyEvent` fires for missionOpen, missionDone, sideFound and placeFound from the mission runtime.
+  - `bindPlaces` uses the mission resolver.
+  - `host.notebook(lead)` and `host.missionState(id)` are wired. No toast on 'notebook'.
+- No request this round forces an architecture decision or cuts scope.
