@@ -24,6 +24,7 @@ import { Props, PROP_DEFS, type PropType } from './props/props';
 import { FurnitureStream, type FurnitureItem } from './props/furniture';
 import { Teach, SPRINT_TEACH_M } from './meta/teach';
 import { Collectibles, type CollectibleSpot } from './meta/collectibles';
+import { LEGACY_ITEM_IDS } from './data/narrativeAdapter';
 import { us } from './core/usText';
 import { RandomEvents, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
@@ -567,9 +568,36 @@ export class Gameplay {
     return out;
   }
   /** Give an item, registering an id the content didn't declare as a quest item instead of throwing (objective pick-ups). */
+  /**
+   * The canonical item id for anything a caller might pass: the id itself; gameplay's placeholder ids (item.snub →
+   * narrative's item.mercer_38_pocketbook); or a weapon id (weapon.X → the item that carries it). null if nothing fits.
+   */
+  resolveItemId(id: string): string | null {
+    if (this.reg.items.has(id)) return id;
+    const legacy = LEGACY_ITEM_IDS[id]; if (legacy && this.reg.items.has(legacy)) return legacy;
+    if (id.startsWith('weapon.')) { for (const it of this.reg.items.values()) if (it.weapon === id) return it.id; }
+    const back = Object.entries(LEGACY_ITEM_IDS).find(([, v]) => v === id)?.[0]; if (back && this.reg.items.has(back)) return back; // narrative id asked of the default catalogue
+    return null;
+  }
+  /**
+   * Give an item by any id form (resolveItemId). A weapon, ammo or other catalogue-shaped id that resolves to nothing
+   * is refused LOUDLY (console + a 'notice' {kind:'unknownItem'}), never registered as a useless misc item (oversight:
+   * UI's weapon wheel got silent failures). Unknown non-weapon ids (a mission's quest prop) are still registered, as before.
+   */
   giveItem(lead: string, id: string, qty = 1) {
-    if (!this.reg.items.has(id)) this.reg.items.set(id, { id, name: id.replace(/^item\./, '').replace(/_/g, ' '), kind: 'misc', price: 0, stack: 20, sellable: false } as ItemDef);
+    const rid = this.resolveItemId(id);
+    if (rid) return this.inv.give(lead, rid, qty);
+    if (/^(weapon|item\.ammo|item\.(service|snub|pistol|pump|rifle|sawnoff|knife|revolver|tommy|shotgun))/.test(id) || /_(22|25|32|38|45)_/.test(id)) {
+      const msg = `giveItem: unknown weapon/ammo id "${id}" (see g.weaponCatalog() for the canonical ids)`;
+      console.warn(msg); this.emit('notice', { kind: 'unknownItem', id, message: msg });
+      return false;
+    }
+    this.reg.items.set(id, { id, name: id.replace(/^item\./, '').replace(/_/g, ' '), kind: 'misc', price: 0, stack: 20, sellable: false } as ItemDef);
     return this.inv.give(lead, id, qty);
+  }
+  /** Every weapon in the catalogue, canonical ids for UI (the weapon wheel) and tools: item id, weapon id, name, class. */
+  weaponCatalog() {
+    return [...this.reg.items.values()].filter((i) => i.kind === 'weapon' && i.weapon).map((i) => { const w = this.reg.weapon(i.weapon!); return { item: i.id, weapon: w.id, name: this.displayName(i.id, i.name), class: w.class, family: w.family, ammo: w.ammo ?? null }; });
   }
   private timedPerks: { id: string; until: number }[] = [];
   // the hot-dog cart fire: a real fire on the cart, an extinguisher to put it out, 40 s before the umbrella goes
