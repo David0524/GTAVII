@@ -38,7 +38,9 @@ export class ContextPrompt {
   }
 
   update() {
-    const h = this.host, c = h.player().inVehicle && !h.touch?.context ? null : this.current();
+    const h = this.host, c0 = this.current();
+    // GTA never prompts the way out of a car on keys or a pad (touch has its Exit button anyway)
+    const c = c0 && c0.kind === 'exitVehicle' && h.input.promptStyle !== 'touch' ? null : c0;
     if (!c) { if (this.el.classList.contains('on')) this.el.classList.remove('on'); this.key = ''; return; }
     const style = h.input.promptStyle, touch = style === 'touch';
     const k = `${c.kind}|${c.label}|${c.alt?.label ?? ''}|${style}`;
