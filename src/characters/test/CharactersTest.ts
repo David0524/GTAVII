@@ -70,6 +70,30 @@ export async function runCharactersTest() {
   if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
+  else if (scene === 'ride') {
+    // mounted officer on a stand-in horse (vehicles' Horse has the real one: h.anchors() gives these same points). The saddle
+    // trots (2.4 Hz, 3.5 cm) and pitches a little; &gait=walk slows it (1.6 Hz, 1.5 cm)
+    const horse = new THREE.Group(); world.add(horse);
+    const coat = new THREE.MeshStandardNodeMaterial({ color: 0x4a2e1c, roughness: 0.6 });
+    const barrel = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 1.0, 6, 16), coat); barrel.rotation.x = Math.PI / 2; barrel.scale.set(1, 1, 1.18); barrel.position.set(0, 1.24, 0); horse.add(barrel);
+    const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.6, 4, 12), coat); neck.position.set(0, 1.55, 0.78); neck.rotation.x = -0.75; horse.add(neck);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.5), coat); head.position.set(0, 1.78, 1.12); head.rotation.x = 0.5; horse.add(head);
+    for (const [x, z] of [[-0.18, 0.55], [0.18, 0.55], [-0.18, -0.55], [0.18, -0.55]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 1.0, 8), coat); l.position.set(x, 0.55, z); horse.add(l); }
+    const saddleM = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.5), new THREE.MeshStandardNodeMaterial({ color: 0x2a1a10, roughness: 0.5 })); horse.add(saddleM);
+    const walk = qp.get('gait') === 'walk', fq = walk ? 1.6 : 2.4, amp = walk ? 0.015 : 0.035;
+    let t = 0;
+    const anchors = () => {
+      const y = 1.53 + amp * Math.sin(t * fq * Math.PI * 2), pitch = (walk ? 0.01 : 0.025) * Math.sin(t * fq * Math.PI * 2 + 1);
+      const saddle = new THREE.Matrix4().makeRotationX(pitch).setPosition(0, y, -0.05);
+      saddleM.position.set(0, y - 0.02, -0.05); saddleM.rotation.x = pitch;
+      return { saddle, stirrupL: new THREE.Vector3(0.33, y - 0.78, -0.02), stirrupR: new THREE.Vector3(-0.33, y - 0.78, -0.02), bitL: new THREE.Vector3(0.06, 1.7, 1.3), bitR: new THREE.Vector3(-0.06, 1.7, 1.3) };
+    };
+    const rider = factory.spawn(world, { seed: 7, archetype: 'npc.beat_cop' });
+    rider.setRide(anchors);
+    camera.position.set(qp.has('front') ? 0.4 : 3.4, 1.9, qp.has('front') ? 3.6 : 1.8); camera.lookAt(0, 1.4, 0.1);
+    tick = (dt) => { t += dt; rider.update(dt); };
+    report.ride = { gait: walk ? 'walk' : 'trot' };
+  }
   else if (scene === 'street') tick = await (await import('./StreetTest')).street(world, camera, factory, report, qp);
   else if (scene === 'move') tick = (await import('./MoveCourse')).moveCourse(world, camera, factory, report, qp);
   else if (scene === 'ict') tick = await (await import('./IctTest')).ictScene(world, camera, report, qp);

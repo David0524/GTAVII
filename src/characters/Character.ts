@@ -53,6 +53,9 @@ export interface CharacterBuild {
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _n = new THREE.Vector3(), _m4 = new THREE.Matrix4();
 
+/** vehicles' Horse.anchors() (world space): what a rider needs of it */
+export interface RideAnchors { saddle: THREE.Matrix4 | null; stirrupL?: THREE.Vector3 | null; stirrupR?: THREE.Vector3 | null; bitL?: THREE.Vector3 | null; bitR?: THREE.Vector3 | null }
+
 export class Character {
   readonly object = new THREE.Group();
   readonly desc: CharacterDesc;
@@ -383,6 +386,60 @@ export class Character {
     if (pose) void this.play(opts.clip ?? 'drive', { loop: true }); else { this.animator.stop('full'); this.setWheel(null); }
   }
   private seatHip = false;
+  /**
+   * Mounted (police horse, vehicles' Horse: h.anchors() each frame, world space). The pelvis sits on the saddle seat and
+   * follows it (the horse's gait is the bounce); the rider faces from the saddle towards the bit rings; legs reach the
+   * stirrups (two-bone IK); both hands hold the reins low over the withers: riderHands() is the point to hand to
+   * horse.reinsTo. null dismounts (stand-up is the engine's: place the character beside the horse).
+   *   ch.setRide(() => horse.anchors()); ...each frame: horse.reinsTo = ch.riderHands();
+   */
+  setRide(src: (() => RideAnchors) | null) {
+    this.ride = src ? { src, lag: 0, lagV: 0, prevY: null, prevV: 0 } : null;
+    if (src) void this.play('ride', { loop: true }); else { this.animator.stop('full'); this.setHandTarget('l', null); this.setHandTarget('r', null); }
+  }
+  /** The hands' rein grip (world), while mounted. */
+  riderHands(out = new THREE.Vector3()): THREE.Vector3 | null { return this.ride ? out.copy(this.rideGrip) : null; }
+  private ride: { src: () => RideAnchors; lag: number; lagV: number; prevY: number | null; prevV: number } | null = null;
+  private rideGrip = new THREE.Vector3();
+  private rideFrame(dt: number) {
+    const r = this.ride!, a = r.src();
+    if (!a.saddle) return;
+    const seat = new THREE.Vector3().setFromMatrixPosition(a.saddle);
+    // forward: from the seat towards the bit rings (the horse's own axes stay its business); else the saddle's z
+    const fwd = new THREE.Vector3();
+    if (a.bitL && a.bitR) fwd.addVectors(a.bitL, a.bitR).multiplyScalar(0.5).sub(seat); else fwd.setFromMatrixColumn(a.saddle, 2);
+    fwd.y = 0; if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, 1); fwd.normalize();
+    this.yaw = Math.atan2(fwd.x, fwd.z);
+    this.object.rotation.set(0, this.yaw, 0);
+    // the body's lag behind the saddle's vertical motion (a damped spring): the rider absorbs the gait, the head steadier
+    if (dt > 0) {
+      const vy = r.prevY === null ? 0 : (seat.y - r.prevY) / dt, ay = (vy - r.prevV) / dt;
+      r.prevY = seat.y; r.prevV = vy;
+      const w = 9; r.lagV += (-w * w * r.lag - 2 * 0.6 * w * r.lagV - Math.max(-30, Math.min(30, ay)) * 0.002) * dt; r.lag += r.lagV * dt;
+    }
+    // pelvis onto the seat: shift the root by the difference (the clip shapes the body, the saddle places it)
+    const k = this.restPelvis[1] / (this.lib.restPelvisHeight || 0.873);
+    this.object.updateMatrixWorld(true);
+    const pel = new THREE.Vector3().setFromMatrixPosition(this.bones[JI.pelvis].matrixWorld);
+    const want = seat.clone().add(new THREE.Vector3(0, 0.09 * k, 0)).addScaledVector(fwd, -0.02 * k);
+    this.object.position.add(want.sub(pel));
+    this.object.updateMatrixWorld(true);
+    // spine absorbs: a little pitch from the lag
+    const sp = this.bones[JI.spine_02]; sp.rotateX(Math.max(-0.12, Math.min(0.12, r.lag * 2.5))); sp.updateMatrixWorld(true);
+    // legs to the stirrups, knees forward
+    for (const [s, st] of [['l', a.stirrupL], ['r', a.stirrupR]] as const) {
+      if (!st) continue;
+      const thigh = this.bones[JI[`thigh_${s}`]], calf = this.bones[JI[`calf_${s}`]], foot = this.bones[JI[`foot_${s}`]];
+      const knee = new THREE.Vector3().setFromMatrixPosition(calf.matrixWorld).addScaledVector(fwd, 0.4);
+      // the ball of the foot in the stirrup: the ankle sits a little above and behind the tread
+      twoBoneIK(thigh, calf, foot, st.clone().add(new THREE.Vector3(0, 0.07 * k, 0)).addScaledVector(fwd, -0.05 * k), knee);
+    }
+    // hands: low over the withers, a fist's width apart
+    const right = new THREE.Vector3(fwd.z, 0, -fwd.x);
+    this.rideGrip.copy(seat).add(new THREE.Vector3(0, 0.3 * k, 0)).addScaledVector(fwd, 0.34 * k);
+    this.setHandTarget('l', this.rideGrip.clone().addScaledVector(right, -0.06 * k), 1);
+    this.setHandTarget('r', this.rideGrip.clone().addScaledVector(right, 0.06 * k), 1);
+  }
   private wheel: { center: THREE.Vector3; axis: THREE.Vector3; up: THREE.Vector3; radius: number } | null = null;
   private steer = 0;
   /**
@@ -450,7 +507,9 @@ export class Character {
   update(dt: number) {
     const t0 = performance.now();
     dt = Math.min(dt, 0.1);
-    if (this.seat) {
+    if (this.ride) {
+      this.animator.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: this.yaw, mode: 'walk' }, dt);
+    } else if (this.seat) {
       this.seat.decompose(this.object.position, this.object.quaternion, _v);
       if (this.seatHip) {
         // root under and in front of the seat point: the drive clip's pelvis offset, scaled to this body
@@ -474,7 +533,7 @@ export class Character {
     // carry it over, while foot IK plants each foot on the true ground: a dip and recover, no pop.
     this.clock += dt;
     const rootY = this.object.position.y;
-    if (this.lastRootY !== null && this.loco.grounded && !this.seat && this.stepSmoothing) {
+    if (this.lastRootY !== null && this.loco.grounded && !this.seat && !this.ride && this.stepSmoothing) {
       const dy = rootY - this.lastRootY;
       if (Math.abs(dy) > 0.02 && Math.abs(dy) < 0.45) {
         this.stepOff -= dy;
@@ -496,7 +555,8 @@ export class Character {
     this.bones[JI.pelvis].position.set(pose.pelvis[0], pose.pelvis[1] + this.asm.lift * 0 + this.pelvisDrop + this.stepOff, pose.pelvis[2]);
     this.object.updateMatrixWorld(true);
     // procedural layers
-    if (!this.seat) this.footIK(dt);
+    if (this.ride) this.rideFrame(dt);
+    else if (!this.seat) this.footIK(dt);
     this.wrig?.update(dt);
     // head snap from a head hit (critically damped spring, ~0.4 s)
     if (Math.abs(this.snap.a) > 1e-4 || Math.abs(this.snap.v) > 1e-3) {

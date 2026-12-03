@@ -1965,3 +1965,15 @@ delphine:act3    mh_delphine_suit
 - It is now held by its rolled top: a 22 × 30 × 11 cm body hanging below the hand, offset 6 cm out from the palm.
 - A paper bag has a darker fold at the top; a store bag is off-white with a coloured band.
 - The left-hand handbag and tote body and straps are moved out off the leg the same way (the left frame's palm vector points the other way, so the offset's sign flips).
+
+### Mounted officer (2026-12-03) — shot 81
+- **API:** `Character.setRide(() => horse.anchors())`, against vehicles' Horse at claude/youthful-newton-py223e (11690284): a saddle seat matrix, stirrupL/R and bit rings in world space.
+  - Each frame the rider faces from the saddle towards the bit rings (no assumption about the horse's own axes).
+  - The pelvis is glued 9 cm (body-scaled) over the seat point, so the horse's gait is the bounce. A damped spring on the saddle's vertical acceleration pitches the upper spine, so the rider absorbs the motion and the head stays steadier.
+  - Two-bone leg IK puts the ball of each foot in its stirrup, knees forward.
+  - Both hands go to a rein grip low over the withers. `riderHands()` returns it for `horse.reinsTo`.
+  - `setRide(null)` dismounts.
+- **New clip `ride_sit`:** thighs forward and spread round the barrel, calves down, upright, hands low in front. Action `ride`.
+- **Test scene:** `scene=ride[&gait=walk][&front=1]`, a stand-in horse whose saddle trots (2.4 Hz, 3.5 cm, slight pitch) or walks.
+- **Not done:** posting at the trot (rising on alternate beats), mount and dismount clips, and a check against the real Horse mesh. The anchors' contract is matched, but I haven't run it on vehicles' branch.
+- **vs GTA V/RDR2:** RDR2's riders are authored mocap with full-body IK to the horse. Ours is a procedural seat with IK to the same anchor kinds, good for mounted police at street distance; close-up riding needs mocap.

@@ -621,6 +621,20 @@ export function authoredClips(): ClipDef[] {
     { t: 1.2, j: SIT, pelvis: SIT_P },
   ];
   defs.push({ name: 'car_enter_l', duration: 1.2, loop: false, base: R, keys: enterKeys });
+  // mounted (police horse, Character.setRide): astride, thighs forward and spread round the barrel, lower legs down to the
+  // stirrups (leg IK finishes them), upright with the shoulders a little forward, both hands low in front holding the reins
+  // (hand IK finishes them). The pelvis is placed on the saddle by Character; this clip only shapes the body.
+  defs.push({
+    name: 'ride_sit', duration: 4, loop: true, base: R,
+    keys: [
+      { t: 0, j: { thigh_l: [-62, 0, -24], thigh_r: [-62, 0, 24], calf_l: [72, 0, 0], calf_r: [72, 0, 0], foot_l: [-12, 0, 0], foot_r: [-12, 0, 0],
+        spine_01: [4, 0, 0], spine_02: [3, 0, 0], neck_01: [-6, 0, 0], upperarm_l: [-30, 8, 14], upperarm_r: [-30, -8, -14], lowerarm_l: [0, -78, 0], lowerarm_r: [0, 78, 0], hand_l: [0, 0, -10], hand_r: [0, 0, 10] } },
+      { t: 2, j: { thigh_l: [-62, 0, -24], thigh_r: [-62, 0, 24], calf_l: [72, 0, 0], calf_r: [72, 0, 0], foot_l: [-12, 0, 0], foot_r: [-12, 0, 0],
+        spine_01: [5, 0, 0], spine_02: [3, 2, 0], neck_01: [-5, 6, 0], upperarm_l: [-30, 8, 14], upperarm_r: [-30, -8, -14], lowerarm_l: [0, -78, 0], lowerarm_r: [0, 78, 0], hand_l: [0, 0, -10], hand_r: [0, 0, 10] } },
+      { t: 4, j: { thigh_l: [-62, 0, -24], thigh_r: [-62, 0, 24], calf_l: [72, 0, 0], calf_r: [72, 0, 0], foot_l: [-12, 0, 0], foot_r: [-12, 0, 0],
+        spine_01: [4, 0, 0], spine_02: [3, 0, 0], neck_01: [-6, 0, 0], upperarm_l: [-30, 8, 14], upperarm_r: [-30, -8, -14], lowerarm_l: [0, -78, 0], lowerarm_r: [0, 78, 0], hand_l: [0, 0, -10], hand_r: [0, 0, 10] } },
+    ],
+  });
   defs.push({ name: 'car_exit_l', duration: 1.2, loop: false, base: R, keys: enterKeys.slice().reverse().map((k) => ({ ...k, t: +(1.2 - k.t).toFixed(3) })) });
   defs.push({ // carjack victim: yanked out of the driver's seat by the collar, stumbles, ends standing hunched ~1 m out
     name: 'pulled_out', duration: 1.6, loop: false, base: R,
