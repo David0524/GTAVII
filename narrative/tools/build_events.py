@@ -46,7 +46,7 @@ ev("bike_snatch", "Snatch and Pedal", ["E 31st St & Madison Ave", "E 24th St & M
    money=0, minutes=3, cooldown=120, reward="Owner's tip $10–30, or keep the bag (pawn $15–40; +1 heat if a witness sees)",
    archetypes=["npc.bike_snatcher", SHP], systems=["chase", "witness system", "traversal markup"],
    mobile="Bike speed is capped at a sprint; corners favour the player.",
-   outcomes={"return": {"tip": [10, 30]}, "keep": {"item": "item.shopping_bag", "heatIfWitnessed": 1}},
+   outcomes={"return": {"tip": [10, 30]}, "keep": {"item": "item.shopping_bag", "heatIfWitnessed": 1, "crime": "theft", "crimeVisible": True}},
    traversal_kinds=["vault", "stoop", "car_hood", "crowd_push", "cellar_doors"])
 
 # 2. Car-radio thief (the 1970s NO RADIO sign era)
@@ -66,7 +66,7 @@ ev("no_radio", "No Radio", ["W 25th St & 10th Ave", "W 33rd St & 10th Ave", "W 3
    money=0, minutes=3, cooldown=150, reward="$10 from the owner, or $15 at a fence (+1 heat if seen)",
    archetypes=[THF, "npc.window_neighbor"], systems=["sneak", "chase", "fences", "witness system"],
    mobile="Sneaking is optional; the chase is generous.",
-   outcomes={"return": {"tip": [10, 10]}, "keep": {"item": "item.car_radio", "fence": 15, "heatIfWitnessed": 1}},
+   outcomes={"return": {"tip": [10, 10]}, "keep": {"item": "item.car_radio", "fence": 15, "heatIfWitnessed": 1, "crime": "theft", "crimeVisible": True}},
    traversal_kinds=["vault", "car_hood", "fence_climb", "stoop"],
    note="Period detail: 'NO RADIO' signs in car windows were a 1970s New York fixture.")
 
@@ -85,7 +85,7 @@ ev("mugging", "In the Doorway", ["W 40th St & 8th Ave", "W 43rd St & 8th Ave", "
    money=0, minutes=2, cooldown=180, reward="The man's thanks and $20; ignoring it costs nothing",
    archetypes=["npc.mugger", "npc.mug_victim"], systems=["melee", "intimidate", "surrender"],
    mobile="Two weak opponents; intimidation ends it without a fight.",
-   outcomes={"save": {"tip": [20, 20]}, "ignore": {}}, heat=0)
+   outcomes={"save": {"tip": [20, 20], "completeWhen": "all_enemies_fled_or_surrendered"}, "ignore": {}}, heat=0)
 
 # 4. Hot-dog cart fire
 ev("cart_fire", "Cart on Fire", ["W 37th St & 6th Ave", "E 41st St & Madison Ave", "W 23rd St & 8th Ave", "W 32nd St & 6th Ave"],
@@ -137,7 +137,7 @@ ev("light_fingers", "Light Fingers", ["W 42nd St & 5th Ave", "W 34th St & 5th Av
    money=0, minutes=4, cooldown=180, reward="Heat -1 and the cop's thanks, or $20–60 (+1 heat if seen)",
    archetypes=["npc.pickpocket", "npc.pickpocket_partner", "npc.beat_cop"], systems=["observation", "tail", "chase", "witness system"],
    mobile="The tell repeats every 20 s until spotted; the tail has a wide radius.",
-   outcomes={"return": {"heat": -1}, "keep": {"cash": [20, 60], "heatIfWitnessed": 1}},
+   outcomes={"return": {"heat": -1}, "keep": {"cash": [20, 60], "heatIfWitnessed": 1, "crime": "theft", "crimeVisible": True}},
    traversal_kinds=["crowd_push", "vault", "stoop", "subway_stairs"])
 
 DLG = {
@@ -203,9 +203,9 @@ def write():
         if e["traversal_kinds"]:
             do["traversalFrom"] = {"markupKinds": e["traversal_kinds"], "withinM": 150, "beats": [3, 5]}
         trig = {"id": f"trigger.enc_ev_{e['key']}", "volume": {"at": e["spots"][0], "radius": 120, "alsoAt": e["spots"][1:]},
-                "when": {"flags": [], "time": e["time"], "weather": ["any"], "notDuringMission": True, "minActs": 1},
+                "when": {"flags": [], "time": e["time"], "weather": ["any"], "notDuringMission": True, "noHeat": True, "minActs": 1},
                 "once": False, "cooldownMin": e["cooldown"],
-                "group": "random_event", "groupCooldownMin": 6, "groupMaxLive": 1,
+                "group": "random_event", "groupCooldownMin": 6, "groupMaxLive": 1, "groupMinMFromLast": 150,
                 "do": [do]}
         (C / "triggers" / f"enc_ev_{e['key']}.json").write_text(json.dumps(trig, ensure_ascii=False, indent=2) + "\n")
 

@@ -90,7 +90,8 @@
       "tip": [
         20,
         20
-      ]
+      ],
+      "completeWhen": "all_enemies_fled_or_surrendered"
     },
     "ignore": {}
   },

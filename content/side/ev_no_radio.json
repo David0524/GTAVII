@@ -98,7 +98,9 @@
     "keep": {
       "item": "item.car_radio",
       "fence": 15,
-      "heatIfWitnessed": 1
+      "heatIfWitnessed": 1,
+      "crime": "theft",
+      "crimeVisible": true
     }
   },
   "spotNote": "Objectives written for the first spot; at another spot, every place equal to the first spot is that spot.",

@@ -21,6 +21,7 @@
       "any"
     ],
     "notDuringMission": true,
+    "noHeat": true,
     "minActs": 1
   },
   "once": false,
@@ -28,6 +29,7 @@
   "group": "random_event",
   "groupCooldownMin": 6,
   "groupMaxLive": 1,
+  "groupMinMFromLast": 150,
   "do": [
     {
       "type": "encounter",
