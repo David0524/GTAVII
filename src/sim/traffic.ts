@@ -444,6 +444,8 @@ function pathObstructed(S: SimCore, v: Vehicle, c: number): boolean {
   S.vGrid.query((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2 + 9, (i) => {
     const w = S.vehicles[i];
     if (!w || w === v || !w.alive || w.link === c || (w.link === v.link && Math.abs(v.lat) < 1) || w.link === exit) return; // in the gutter, the lane's queue is being passed, not followed
+    // two at their lines, each waiting for the other's body to clear its path: the lower id goes first
+    if (w.blockedBy === 'box' && w.v < 0.3 && w.id > v.id && S.net.g.links[w.link].kind === LinkKind.Lane && S.net.len[w.link] - w.s < w.len / 2 + 3) return;
     obsCand.push(w);
   });
   for (const w of obsCand) {
@@ -496,7 +498,7 @@ function canEnter(S: SimCore, v: Vehicle, t: number): string {
   if (!v.force && !v.cop?.siren) {
     let room = roomFrom(S, out, t);
     for (const w of S.occ[c]) if (w !== v) room = Math.min(room, -1); // someone still on my connector: car-following handles, but keep a queue
-    if (room < v.len + 1.5 && ((S.occ[out][0]?.v ?? 0) < 3)) return 'box';
+    if (room < v.len + 1.5 && !((S.occ[out][0]?.v ?? 0) >= 3 || (v.waitT > 15 && (S.occ[out][0]?.v ?? 0) >= 1.5 && room >= 4))) return 'box'; // (a long wait behind a queue that's moving: a start of room is enough; a bus never gets a whole bus-length)
   }
   // conflicting movements already in the junction
   for (const cf of C.conflicts) if (vehiclesBeforePoint(S, cf.link, cf.sOther, v.wid + 1.0)) return 'conflict';
@@ -786,8 +788,19 @@ function laneChangeLogic(S: SimCore, v: Vehicle, obs: Obs) {
 }
 
 // ------------------------------------------------------------------ horns
+/** honks that always sound (an event, not impatience) */
+const URGENT_HONK = new Set(['collision', 'nearMiss', 'gunfire', 'threat', 'rage']);
 export function honk(S: SimCore, v: Vehicle, reason: string, intensity: number) {
   if (v.honkCd > 0) return;
+  // the city's horns are occasional, GTA-style (user: "too loud and constant"): impatience honks only near the
+  // player, and from a shared budget (~1 per 10 s, bursts of 2); events (collisions, near misses, gunfire, rage) always
+  if (!URGENT_HONK.has(reason)) {
+    if (Math.hypot(v.x - S.focus.x, v.z - S.focus.z) > 120) { v.honkCd = 6; return; }
+    if (reason !== 'chain') { // (a chain was started by a budgeted honk: the drivers behind join it)
+      if ((S.honkTokens ?? 2) < 1) { v.honkCd = 3; return; }
+      S.honkTokens = (S.honkTokens ?? 2) - 1;
+    }
+  }
   v.honkCd = 4 + S.rng.next() * 6 * (1 - v.arch.aggression * 0.6);
   S.stats.honks++;
   const ch = S.hornHook?.(v, reason);
@@ -978,6 +991,7 @@ function lodFarV(S: SimCore, v: Vehicle): boolean {
 }
 export function stepVehicles(S: SimCore, dt0: number) {
   const net = S.net, t = S.t;
+  S.honkTokens = Math.min(2, (S.honkTokens ?? 2) + dt0 / 10);
   const tick = Math.round(t / dt0);
   // movements siren units are about to take (within 40 m of their line): cross traffic yields to them
   S.sirenWant.clear();

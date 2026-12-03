@@ -168,6 +168,8 @@ export interface SimCore {
   sirens: { id: number; x: number; z: number; vx: number; vz: number }[];
   /** police cars on a wrong-way run (contraflow.ts): everyone else treats them as obstacles */
   contraActors: Actor[];
+  /** shared budget for impatience honks near the player (traffic.ts honk) */
+  honkTokens?: number;
   /** wrong-way runs allowed in siren pursuits (default on) */
   allowContraflow?: boolean;
   /** lane -> connectors that feed it */

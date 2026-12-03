@@ -15,7 +15,7 @@ import { JuncFlag, LinkKind, type LaneGraph, readLaneGraph } from './laneFormat'
 import { AgentGrid, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
-import { cullPedsBehindView, separatePeds, despawnPed, dodgeActors, gunfire, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
+import { walkDirections, cullPedsBehindView, separatePeds, despawnPed, dodgeActors, gunfire, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
 import { newStats, type Actor, type Ped, type PedGoal, type SimCore, type Stats, type Vehicle } from './state';
 export type { PedGoal } from './state';
 import { Wildlife, type WildlifeView } from './wildlife';
@@ -165,6 +165,7 @@ export class Simulation {
     this.horses = new Horses(core);
     this.on('honk', (e: any) => this.horses.onHonk(e.x, e.z));
     this.scenarios = new Scenarios(core, (x, z, r) => this.parking.hydrantsNear(x, z, r));
+    this.memory.tempF = () => this.scenarios.tempF;
     core.hornHook = (v, reason) => this.incidents.onHonk(v, reason);
     this.on('pedBumped', (e: any) => { if (e.byPlayer) this.memory.remember(e.kind === 'knockdown' ? 'knockdown' : 'bumped', e.x, e.z, { pedId: e.id }); });
     // hydrants are sidewalk obstacles too (the same positions the kerb rules use)
@@ -591,12 +592,12 @@ export class Simulation {
       const loud = event.loudness ?? event.radius ?? 120;
       gunfire(S, event.x, event.z, loud);
       this.wild.alarm(event.x, event.z, loud * 0.8); this.horses.alarm(event.x, event.z, loud * 0.8);
-      for (const v of S.vehicles) if (Math.hypot(v.x - event.x, v.z - event.z) < loud * 0.5) honk(S, v, 'gunfire', 1);
+      for (const v of S.vehicles.filter((w) => Math.hypot(w.x - event.x, w.z - event.z) < loud * 0.5).sort((a, b) => Math.hypot(a.x - event.x, a.z - event.z) - Math.hypot(b.x - event.x, b.z - event.z)).slice(0, 3)) honk(S, v, 'gunfire', 1); // the nearest few lean on the horn, not every car in earshot
     } else if (event.type === 'threat') {
       const r = event.radius ?? 25;
       threaten(S, event.x, event.z, r);
       this.wild.alarm(event.x, event.z, r * 2); this.horses.alarm(event.x, event.z, r * 2);
-      for (const v of S.vehicles) if (Math.hypot(v.x - event.x, v.z - event.z) < r * 1.5) honk(S, v, 'threat', 1);
+      for (const v of S.vehicles.filter((w) => Math.hypot(w.x - event.x, w.z - event.z) < r * 1.5).sort((a, b) => Math.hypot(a.x - event.x, a.z - event.z) - Math.hypot(b.x - event.x, b.z - event.z)).slice(0, 2)) honk(S, v, 'threat', 1);
     } else if (event.type === 'blockLane') {
       const r = event.radius ?? 6;
       let best = -1, bs = 0, bd = r;
@@ -651,6 +652,15 @@ export class Simulation {
     }
     peds.sort((a, b) => a.distance - b.distance); vehicles.sort((a, b) => a.distance - b.distance);
     return { peds, vehicles };
+  }
+  /**
+   * "Which Way's Up?": the player gives directions and this person walks them exactly (right or wrong), e.g.
+   * [{turn:'straight', blocks:2}, {turn:'left', blocks:1}] from where they stand. Returns the route's end point
+   * (or null); `directionsDone {id, x, z, steps, walked}` when they get there (walked < steps: a dead end cut it short).
+   */
+  walkDirections(pedId: number, steps: { turn: 'left' | 'right' | 'straight'; blocks: number }[]) {
+    const p = this.core.pedById.get(pedId); if (!p || !p.alive) return null;
+    return walkDirections(this.core, p, steps);
   }
   /** Give one pedestrian a scripted goal (goto / follow / escort / flee / flagDownCar); null clears it. Peds with goals don't despawn. */
   setGoal(pedId: number, goal: PedGoal | { act: string; x?: number; z?: number; duration?: number } | null): boolean {

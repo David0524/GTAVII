@@ -718,6 +718,53 @@ Nothing in view is thinned.
 - **Test:** the player sprints at it (bolt), stands off, holds out sugar (it eats), then leads it; never inside a building.
 - **vs GTA V / VI / RDR2:** RDR2's horses are the gold standard (bonding, fear, calming). Ours is the loose-horse slice of that: fear, herding, the sugar lure, being led. The mounted-police archetype stays a rider on the sidewalk, without horse physics.
 
+## Personal space at corners (engine screenshot: people piled on the player)
+- **The player is a body in the separation pass:** nobody stands within 0.3 m of his radius.
+  - If the corner taper pins someone against the edge of the band, they step back along the sidewalk instead of sideways.
+  - Waiting slots skip the spot he stands on.
+  - Walkers who can't get round him yet wait for the gap.
+- **Waiting crowds leave a walkway:** people waiting to cross stand two abreast on the kerb half of the sidewalk, in rows back from the corner. The building side stays free for people walking past; the old four-abreast slots blocked narrow sidewalks completely.
+- **Two people stopped face to face sidestep and ease past.** Same-direction queues still wait; a pure stop had frozen standoffs in dense crowds.
+- **Arrival at an edge end counts only in the direction of travel.** Standing at the start of an edge isn't arriving back at the corner, which had put people following a route into `hold`.
+- **Test (dense corner):** the player stands 90 s at the busiest crosswalk corner by Herald Square at 17:30, with 30–50 people within 8 m. Results:
+
+  | Seed | Close pairs (< 0.4 m) per sample | Samples with someone within 0.55 m of the player | Closest to the player |
+  |---|---|---|---|
+  | 1974 | 0.09 | 1 | 0.5 m |
+  | 7 | 0.01 | 0 | 0.65 m |
+
+  Before the fix: 543 samples with someone on the player, closest 0.04 m.
+- **vs GTA V / VI / RDR2:** GTA V and RDR2 crowds keep a personal radius and part round the player. This now holds at crowded corners too.
+
+## Walking given directions (narrative "Which Way's Up?")
+- **API:** `walkDirections(pedId, [{turn:'straight'|'left'|'right', blocks}])`.
+  - The person walks exactly that route from where they stand and the way they face, right or wrong: turns at the corner, crosses streets as needed, and counts block faces.
+  - It returns the end point; `directionsDone {id, x, z, steps, walked}` fires on arrival. A dead end cuts the route short, so `walked` is less than `steps`.
+  - Someone following directions waits out a stubborn crosswalk (400 s) instead of wandering off.
+- **Test:** straight 1, left 1, right 1 from a walker near Herald Square. They arrive: 514 s on seed 1974; 1000 s on seed 7, where a crosstown block is 250 m.
+
+## Horns (user: "too loud and constant") and ambient lines (narrative)
+- **Horns, GTA V-style occasional:**
+  - Impatience honks (queue, green light, cut-off, pedestrians) sound only within 120 m of the player, from a shared budget of about one per 10 s (bursts of 2). The follow-on honks of a chain join without spending it.
+  - Collisions, near misses, road rage and gunfire always honk, but gunfire and threats now get only the nearest 2–3 cars, not every car in earshot.
+  - Result: about 8 honks a minute near the player, down from about 1,000; about 190 citywide in 10 minutes, down from about 6,000. The test caps it at 12 a minute.
+- **Ambient lines:** every 1.5–3 min, someone standing or walking within 12 m of the player says a line, and the context picks itself:
+  - `brownout` when a signal near them is dark;
+  - `rain`;
+  - `heat` at 90 °F or more;
+  - `night` after 22:00;
+  - `idle` otherwise.
+
+  Event: `pedGreets {ambient: true, ...}`. About 4–5 lines in 10 minutes.
+
+## Responders: more fixes found with the new traffic
+- Fender-benders never happen within 35 m of a lane's start, so they don't block a junction's exit.
+- **Gridlock tie-break:** two vehicles at their lines, each waiting for the other's body to clear its turn path, let the lower id go first.
+- A bus that has waited 15 s may enter behind a slowly moving queue with a start of room; it never gets a whole bus-length.
+- A responder stuck in a junction within 90 m of the scene sends its crew out on foot.
+- Responders never start on lanes that begin beyond the playable edge.
+- Off-peak Flatiron response on seed 7: from never to 16 s.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.
