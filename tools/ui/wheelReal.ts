@@ -22,9 +22,9 @@ await withServer(async (base) => {
     await page.goto(`${base}/?title=0&quality=low`);
     await page.waitForFunction(() => (window as any).__T74?.gameplay?.g && (window as any).__T74.ui?.state === 'play', null, { timeout: 600_000, polling: 2000 });
     const r = await page.evaluate(`(async () => {
-      const T = window.__T74, g = T.gameplay.g, lead = T.ui.host.player().lead;
+      const T = window.__T74, g = T.gameplay.g, H = T.ui.cinema.host, lead = H.player().lead;
       for (const id of ['weapon.snub', 'weapon.pump', 'weapon.knife', 'weapon.pistol']) { try { g.giveItem(lead, id, 1); } catch (e) {} }
-      const th = T.ui.host.itemThumb ? await T.ui.host.itemThumb('weapon.snub').then((b) => 'blob ' + b.size + ' ' + b.type, (e) => 'rejected ' + e) : 'no itemThumb';
+      const th = H.itemThumb ? await H.itemThumb('weapon.snub').then((b) => 'blob ' + b.size + ' ' + b.type, (e) => 'rejected ' + e) : 'no itemThumb';
       T.ui.show('weapons');
       return { renderer: T.renderer?.backend?.isWebGLBackend ? 'webgl2' : (T.renderer?.backend?.constructor?.name ?? '?'), th };
     })()`);
