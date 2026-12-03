@@ -553,6 +553,134 @@
       "context": "platform_dip_vendor"
     },
     {
+      "quest": "mission.side_bench_mirror",
+      "state": "before",
+      "kind": "sign",
+      "where": "Madison Square Park chess tables, E 24th St side",
+      "owner": "engine",
+      "what": "A hand-lettered card propped on a chess board: 'SOL PLAYS ALL COMERS · $5 A GAME'",
+      "bark": "barks.foreshadow",
+      "context": "bench_mirror"
+    },
+    {
+      "quest": "mission.side_served",
+      "state": "before",
+      "kind": "sign",
+      "where": "Phone booth by the courthouse steps, E 27th St",
+      "owner": "engine",
+      "what": "A business card wedged in the booth: 'G. PINSKY · PAPERS SERVED · DISCREET'",
+      "bark": "barks.foreshadow",
+      "context": "served"
+    },
+    {
+      "quest": "mission.side_tin_birds",
+      "state": "before",
+      "kind": "prop",
+      "where": "Importers' storefronts, E 31st St",
+      "owner": "interiors",
+      "what": "A window full of wind-up tin birds on wire perches; one still chirping"
+    },
+    {
+      "quest": "mission.side_overdue",
+      "state": "before",
+      "kind": "sign",
+      "where": "The library's back steps, E 41st St",
+      "owner": "engine",
+      "what": "A typed notice in a glass case: 'RARE ATLASES MAY NOT LEAVE THE MAP ROOM'"
+    },
+    {
+      "quest": "mission.side_strobe_kit",
+      "state": "before",
+      "kind": "sign",
+      "where": "Loft door, W 23rd St & 6th Ave",
+      "owner": "engine",
+      "what": "A card taped over a buzzer: 'LAZLO STUDIO · 5TH FL · NO DELIVERIES DURING SHOOTS'"
+    },
+    {
+      "quest": "mission.side_ghost_sign",
+      "state": "before",
+      "kind": "sign",
+      "where": "Party wall over the lot, W 25th St & 6th Ave",
+      "owner": "engine",
+      "what": "The faded ghost of a 1928 wall ad: THOM'S SHOE POLISH, barely readable",
+      "bark": "barks.foreshadow",
+      "context": "ghost_sign"
+    },
+    {
+      "quest": "mission.side_hat_wind",
+      "state": "before",
+      "kind": "prop",
+      "where": "Millinery showroom windows, W 39th St",
+      "owner": "interiors",
+      "what": "Hats on wooden heads in a row of windows; one head bare"
+    },
+    {
+      "quest": "mission.side_lost_shoe",
+      "state": "before",
+      "kind": "sign",
+      "where": "Freight elevator gate, W 37th St & 7th Ave",
+      "owner": "interiors",
+      "what": "A stencilled plate on the gate: 'FREIGHT ONLY · GATE STICKS · LIFT HARD'"
+    },
+    {
+      "quest": "mission.side_caption",
+      "state": "before",
+      "kind": "prop",
+      "where": "A hotel bar off W 44th St",
+      "owner": "interiors",
+      "what": "Framed magazine cartoons along the bar wall; one empty frame marked NEXT WEEK"
+    },
+    {
+      "quest": "mission.side_side_of_beef",
+      "state": "before",
+      "kind": "prop",
+      "where": "W 43rd St & 9th Ave",
+      "owner": "engine",
+      "what": "A meat truck double-parked outside a butcher's, a ticket fluttering under the wiper"
+    },
+    {
+      "quest": "mission.side_high_line",
+      "state": "before",
+      "kind": "sign",
+      "where": "A column of the elevated freight line, W 30th St & 10th Ave",
+      "owner": "engine",
+      "what": "Weeds hanging off the viaduct's edge; a plate on the column: 'DANGER · RAILROAD PROPERTY'"
+    },
+    {
+      "quest": "mission.side_runaway_cab",
+      "state": "before",
+      "kind": "sign",
+      "where": "Fleet cab garage door, W 33rd St near 10th Ave",
+      "owner": "engine",
+      "what": "A chalkboard by the door: 'CAB 12 · HANDBRAKE!! · TELL BENNY'"
+    },
+    {
+      "quest": "mission.side_doorman",
+      "state": "before",
+      "kind": "prop",
+      "where": "The apartment block door, W 24th St & 9th Ave",
+      "owner": "engine",
+      "what": "A racing form folded on the doorman's podium, two horses circled"
+    },
+    {
+      "quest": "mission.side_wrong_bag",
+      "state": "before",
+      "kind": "sign",
+      "where": "Laundromat window, W 22nd St & 10th Ave",
+      "owner": "engine",
+      "what": "A hand-lettered card: 'CHECK YOUR BAG BEFORE YOU LEAVE!! NOT RESPONSIBLE'"
+    },
+    {
+      "quest": "mission.side_ring_grate",
+      "state": "before",
+      "kind": "sign",
+      "where": "Newsstand at W 34th St & 5th Ave",
+      "owner": "engine",
+      "what": "A card on the gum rack: 'GUM 10¢ · STRING FREE'",
+      "bark": "barks.foreshadow",
+      "context": "ring_grate"
+    },
+    {
       "quest": "mission.side_pigeon_commodore",
       "state": "after",
       "kind": "prop",
@@ -625,29 +753,25 @@
       "owner": "engine",
       "when": "after the quest resolves (its completion, or the flag the quest sets)",
       "what": "The receiver is back on the hook; the pencilled '3' has been scratched out"
+    },
+    {
+      "quest": "mission.side_ghost_sign",
+      "state": "after",
+      "kind": "sign",
+      "where": "Party wall over the lot, W 25th St & 6th Ave",
+      "owner": "engine",
+      "when": "after the quest resolves (its completion, or the flag the quest sets)",
+      "what": "The wall ad bright again: THOM'S SHOE POLISH · A SHINE FOR EVERY MAN"
+    },
+    {
+      "quest": "mission.side_high_line",
+      "state": "after",
+      "kind": "prop",
+      "where": "The Corwin clerk room, behind the desk",
+      "owner": "interiors",
+      "when": "after the quest resolves (its completion, or the flag the quest sets)",
+      "what": "A framed print of the freight train on the High Line (int.fs_high_line_after)"
     }
   ],
-  "uncovered": [
-    "bench_mirror",
-    "caption",
-    "doorman",
-    "ev_bike_snatch",
-    "ev_cart_fire",
-    "ev_light_fingers",
-    "ev_mugging",
-    "ev_no_radio",
-    "ev_stoop_opera",
-    "ghost_sign",
-    "hat_wind",
-    "high_line",
-    "lost_shoe",
-    "overdue",
-    "ring_grate",
-    "runaway_cab",
-    "served",
-    "side_of_beef",
-    "strobe_kit",
-    "tin_birds",
-    "wrong_bag"
-  ]
+  "uncovered": []
 }
