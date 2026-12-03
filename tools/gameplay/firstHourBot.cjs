@@ -5,7 +5,7 @@
  * keyboard input (W/Shift/F/E/Space/1-4/Enter, CDP-trusted) and mouse look. Reads the game only the way a player reads
  * the screen: the objective's target and the minimap's pencilled route (T.ui.model.route), the prompt, the HUD.
  *
- *   node tools/gameplay/firstHourBot.cjs <built checkout (dist/)> <out dir> [webgl|webgpu] [minutes cap = 45]
+ *   node tools/gameplay/firstHourBot.cjs <built checkout (dist/)> <out dir> [webgl|webgpu] [minutes cap = 45] [quality: low|medium|high]
  *
  * Mouse look: Chromium's CDP mouse events carry no movementX under pointer lock, so look deltas are dispatched as
  * `mousemove` events with movementX on the locked element: the engine's own Input handler takes them exactly as a mouse.
@@ -29,12 +29,17 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const [W, OUT, BACKEND = 'webgl', CAP_MIN = '45'] = process.argv.slice(2);
+const [W, OUT, BACKEND = 'webgl', CAP_MIN = '45', QUALITY = ''] = process.argv.slice(2);
+const QS = (extra = '') => { const q = [BACKEND === 'webgl' ? 'webgl=1' : '', QUALITY ? `quality=${QUALITY}` : '', process.env.BOT_DPR ? `dpr=${process.env.BOT_DPR}` : '', extra].filter(Boolean).join('&'); return q ? `?${q}` : ''; };
 if (!W || !OUT) { console.error('usage: firstHourBot.cjs <built checkout> <out dir> [webgl|webgpu] [minutes]'); process.exit(2); }
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 4300 + Math.floor(Math.random() * 300);
 const MAIN = ['M1', 'M2', 'M3'];
-const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the camera -0.44 rad)
+const LOOK_K = 0.0022;
+const VIEW = (process.env.BOT_VIEW || '1280x720').split('x').map(Number);
+const RSS_CAP_MB = Number(process.env.BOT_RSS_CAP_MB || 11000);
+/** resident memory of every headless Chromium process, MB (the tab's real footprint under SwiftShader) */
+const chromeRssMb = () => { try { const out = require('child_process').execSync("ps -eo rss,comm | grep -i chrome | awk '{s+=$1} END {print s}'").toString().trim(); return Math.round(Number(out || 0) / 1024); } catch { return null; } }; // rad per movementX px (measured: +200 px turned the camera -0.44 rad)
 
 (async () => {
   const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true });
@@ -43,7 +48,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
   for (let i = 0; i < 90; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
   const args = BACKEND === 'webgpu' ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   const browser = await chromium.launch({ args });
-  const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const p = await browser.newPage({ viewport: { width: VIEW[0], height: VIEW[1] } });
   const cdp = await p.context().newCDPSession(p);
   let errs = [];
   p.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 180)));
@@ -51,7 +56,12 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
   const t0 = Date.now(), el = () => (Date.now() - t0) / 1000, log = (s) => console.log(`[${el().toFixed(0)}s] ${s}`);
   const deadline = t0 + Number(CAP_MIN) * 60000;
   const steps = []; let shotN = 0;
-  const ev = (fn, a) => p.evaluate(fn, a).catch((e) => ({ __err: e.message.slice(0, 160) }));
+  // every page call has a deadline: a tab starved by a software renderer must not hang the bot
+  let starved = 0;
+  const ev = (fn, a) => { let timer; return Promise.race([
+    p.evaluate(fn, a).catch((e) => ({ __err: e.message.slice(0, 160) })),
+    new Promise((r) => { timer = setTimeout(() => { starved++; r({ __err: 'page did not answer in 30 s' }); }, 30000); }),
+  ]).then((v) => { clearTimeout(timer); if (!(v && v.__err === 'page did not answer in 30 s')) starved = 0; if (starved >= 4) throw new Error(`STARVED: the page stopped answering (${starved} calls in a row timed out; ${BACKEND}${QUALITY ? ` ${QUALITY}` : ''})`); return v; }); };
   const sleep = (ms) => p.waitForTimeout(ms);
 
   // ------------------------------------------------------------------ screenshot + checks
@@ -80,11 +90,14 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
       else {
         let vis = true; for (let q = body; q; q = q.parent) if (q.visible === false) vis = false;
         const bb = B(body), h = bb.max.y - bb.min.y; out.playerH = +h.toFixed(2);
-        const head = ndc((bb.min.x + bb.max.x) / 2, bb.max.y, (bb.min.z + bb.max.z) / 2), feet = ndc((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2);
+        // the player's own feet and head (the body's mesh bounds reach below the ground: a bad frame test)
+        const head = ndc(pp.x, pp.y + 1.7, pp.z), feet = ndc(pp.x, pp.y + 0.05, pp.z);
+        out.camPitch = +(Math.asin(new V(0, 0, -1).applyQuaternion(cam.quaternion).y) * 57.3).toFixed(0);
         const inF = (v) => v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1;
         if (!vis) out.issues.push({ owner: 'characters', what: 'the lead body is hidden' });
         if (h < 1.5) out.issues.push({ owner: 'characters', what: `the lead is ${h.toFixed(2)} m tall on screen (floating head / missing body?)` });
-        if (!inF(head) || !inF(feet)) out.issues.push({ owner: 'engine', what: `the lead isn't fully in frame (head ${inF(head)}, feet ${inF(feet)})` });
+        if (!inF(head) || !inF(feet)) out.issues.push({ owner: 'engine', what: `the lead isn't fully in frame (head ${inF(head)}, feet ${inF(feet)}; camera pitch ${out.camPitch}°)` });
+        if (out.camPitch > 25) out.issues.push({ owner: 'engine', what: `the play camera is pitched ${out.camPitch}° up at the sky` });
       }
     }
     // peds: rendered characters within 40 m in view
@@ -120,8 +133,9 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
     const issues = [...(c.issues ?? [])];
     if (s.lum !== null && s.lum < 12) issues.push({ owner: 'engine', what: `3D view black (luminance ${s.lum}, ${BACKEND})` });
     const e = errs.splice(0); if (e.length) issues.push({ owner: 'engine', what: `${e.length} console/page errors: ${e[0]}` });
+    const rss = chromeRssMb(); if (rss && rss > RSS_CAP_MB * 0.8) issues.push({ owner: 'engine', what: `browser at ${rss} MB resident (${BACKEND}${QUALITY ? `, ${QUALITY}` : ''})` });
     const ok = pass && !issues.length;
-    const row = { step: name, pass: ok, objectivePass: pass, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
+    const row = { step: name, pass: ok, objectivePass: pass, camPitch: c.camPitch, rssMb: rss, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
     steps.push(row); log(`${ok ? 'PASS' : 'FAIL'} ${name} ${notes} ${issues.map((i) => `[${i.owner}] ${i.what}`).join('; ')}`);
     fs.writeFileSync(path.join(OUT, 'steps.json'), JSON.stringify(steps, null, 1));
     return row;
@@ -159,7 +173,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
       const o = a.def.objectives[a.idx]; if (!o) return { mission: a.def.id, idx: a.idx, done: true };
       const ref = o.route?.length ? o.route[a.leg ?? 0] : o.to ?? o.herd?.to ?? o.at ?? o.marker;
       const w = where(ref);
-      return { mission: a.def.id, number: a.def.number, title: a.def.title, idx: a.idx, id: o.id, type: o.type, text: o.text ?? '', target: w ? [w.x, w.z] : null, radius: o.radius ?? 15, busy: a.busy };
+      return { mission: a.def.id, number: a.def.number, title: a.def.title, idx: a.idx, leg: a.leg ?? 0, legs: o.route?.length ?? 0, id: o.id, type: o.type, text: o.text ?? '', target: w ? [w.x, w.z] : null, radius: o.radius ?? 15, busy: a.busy };
     }
     // no mission running: the next main story mission the map shows
     const mains = [...m.missions.values()].filter((d) => d.kind !== 'side' && (d.number ?? 99) <= 3 && m.status(d.id) === 'available').sort((x, y) => (x.number ?? 99) - (y.number ?? 99));
@@ -171,16 +185,18 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
 
   // walk (or drive) to a point: follow the minimap route if there is one, else head straight; unstick by side-stepping
   const goTo = async (target, radius, budgetS, label) => {
+    const legAt = (await objective())?.leg ?? 0;
     const until = Date.now() + budgetS * 1000;
     let last = await pos(), lastT = Date.now(), stuck = 0, best = Infinity;
     await lock(); await p.keyboard.down('w');
     try {
       while (Date.now() < until && Date.now() < deadline) {
+        const mem = chromeRssMb(); if (mem && mem > RSS_CAP_MB) throw new Error(`MEMORY: browser at ${mem} MB resident (cap ${RSS_CAP_MB})`);
         await handleModals(); await lock();
         const [x, z] = await pos();
         const d = Math.hypot(target[0] - x, target[1] - z); best = Math.min(best, d);
         if (d < radius) return { ok: true, d };
-        const obj = await objective(); if (label && obj && obj.id !== label) return { ok: true, d, advanced: true };
+        const obj = await objective(); if (label && obj && (obj.id !== label || (obj.leg ?? 0) !== legAt)) return { ok: true, d, advanced: true };
         // next route point at least 8 m ahead
         let aim = target; const pts = await route();
         if (pts && pts.length >= 4) { let bi = 0, bdd = Infinity; for (let i = 0; i < pts.length; i += 2) { const dd = Math.hypot(pts[i] - x, pts[i + 1] - z); if (dd < bdd) { bdd = dd; bi = i; } } for (let i = bi; i < pts.length; i += 2) { if (Math.hypot(pts[i] - x, pts[i + 1] - z) > 8) { aim = [pts[i], pts[i + 1]]; break; } } }
@@ -204,10 +220,16 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
   const useContext = async (want) => {
     for (let i = 0; i < 6; i++) {
       const c = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
-      if (c && (!want || want.test(c))) { await tap('f'); await sleep(900); return c; }
+      if (c && (!want || want.test(c))) {
+        // GTA V on PC (engine 519a3b18): E interacts, F is the car key; older builds had one F 'use' key
+        await tap('e'); await sleep(900);
+        const still = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
+        if (still === c) { await tap('f'); await sleep(900); return `${c} (E did nothing; F did)`; }
+        return c;
+      }
       await sleep(600);
     }
-    await tap('e'); await sleep(600); return null;
+    return null;
   };
   const fight = async (seconds) => { // face the nearest hostile and swing / fire
     const until = Date.now() + seconds * 1000;
@@ -217,15 +239,28 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
       if (!t) return true;
       const [x, z] = await pos(); const err = wrap(Math.atan2(t[0] - x, t[1] - z) - await camYaw());
       if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
-      if (Math.hypot(t[0] - x, t[1] - z) > 3) { await p.keyboard.down('w'); await sleep(500); await p.keyboard.up('w'); }
-      await p.mouse.down({ button: 'right' }); await p.mouse.down(); await sleep(250); await p.mouse.up(); await p.mouse.up({ button: 'right' });
+      const armed = await ev(() => { const g = window.__T74.gameplay?.g; return !!g && g.reg.weapon(g.pc.weapon).class !== 'melee'; });
+      const dist = Math.hypot(t[0] - x, t[1] - z);
+      if (armed) {
+        if (dist > 12) { await p.keyboard.down('w'); await sleep(500); await p.keyboard.up('w'); }
+        await p.mouse.down({ button: 'right' }); await p.mouse.down(); await sleep(250); await p.mouse.up(); await p.mouse.up({ button: 'right' });
+      } else {
+        // fists (Teddy in M1): close in, a light hit (tap V) to stagger, then a heavy (hold V 0.5 s) to knock the gun out
+        if (dist > 1.4) { await p.keyboard.down('w'); await sleep(Math.min(900, dist * 250)); await p.keyboard.up('w'); continue; }
+        await tap('v', 120); await sleep(500); await p.keyboard.down('v'); await sleep(550); await p.keyboard.up('v'); await sleep(600);
+        // a gun on the floor: pick it up (E) if the prompt offers it
+        const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
+        if (ctx === 'pickUp') { await tap('e'); await sleep(800); }
+      }
     }
     return false;
   };
   const teleport = (target) => ev((t) => window.__T74.player.teleport?.(t[0], t[1]) ?? null, target);
 
   // ------------------------------------------------------------------ the hour
-  await p.goto(`http://localhost:${PORT}/${BACKEND === 'webgl' ? '?webgl=1' : ''}`, { timeout: 180000 });
+  let crashed = null; p.on('crash', () => { crashed = `page crashed at ${el().toFixed(0)} s`; });
+  try {
+  await p.goto(`http://localhost:${PORT}/${QS()}`, { timeout: 180000 });
   const titled = await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
   await sleep(2500);
   await step('title', titled, `backend ${await ev(() => window.__T74?.backend)}`);
@@ -249,7 +284,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
   if (!m1ok && m1?.window) {
     // carry on at M1's window with the engine's rig parameter, so the rest of the hour still gets played
     const [hh, mm] = m1.window[0].split(':').map(Number), at = `${String(hh).padStart(2, '0')}:${String(mm + 5).padStart(2, '0')}`;
-    await p.goto(`http://localhost:${PORT}/?time=${at}${BACKEND === 'webgl' ? '&webgl=1' : ''}`, { timeout: 180000 });
+    await p.goto(`http://localhost:${PORT}/${QS(`time=${at}`)}`, { timeout: 180000 });
     await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).catch(() => {});
     await sleep(2000); await p.getByText('New game', { exact: true }).first().click().catch(() => {}); await sleep(3000); await handleModals();
     await p.waitForFunction(() => window.__T74.screen === 'play', null, { timeout: 600000, polling: 2000 }).catch(() => {}); await lock();
@@ -265,7 +300,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
     const num = o.number ?? 0;
     if (!o.start && num > 3) break;
     if (o.start && num > 3) break;
-    const key = o.start ? `start:${o.mission}` : `${o.mission}#${o.idx}`;
+    const key = o.start ? `start:${o.mission}` : `${o.mission}#${o.idx}.${o.leg ?? 0}`;
     if (key === lastKey) { if (++stallFor > 2) { await step(`${o.mission} ${o.id ?? 'start'} stalled`, false, `no progress on "${o.text ?? ''}" (${o.type})`, { owner: 'gameplay?' }); if (o.target) await teleport(o.target); stallFor = 0; } }
     else { lastKey = key; stallFor = 0; }
     if (o.start) {
@@ -281,7 +316,7 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
       continue;
     }
     if (o.done) { await sleep(2000); continue; }
-    const label = `M${num}.${o.idx} ${o.type}: ${o.text.slice(0, 40)}`;
+    const label = `M${num}.${o.idx}${o.legs ? `.leg${o.leg + 1}/${o.legs}` : ''} ${o.type}: ${o.text.slice(0, 40)}`;
     let ok = true, notes = '';
     const before = Date.now();
     switch (o.type) {
@@ -289,31 +324,44 @@ const LOOK_K = 0.0022; // rad per movementX px (measured: +200 px turned the cam
       case 'enter_vehicle': {
         const car = await ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; let best = null, bd = 80; for (const c of g?.cars?.cars?.values?.() ?? []) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { bd = d; best = [c.x, c.z]; } } return best; });
         if (car) { const r = await goTo(car, 3, 120, o.id); notes = `to the car (${r.ok ? 'reached' : 'short'})`; }
-        await tap('f'); await sleep(2500);
-        ok = await ev(() => !!window.__T74.driving?.driving); notes += ok ? '; in the car' : '; F did not get him in';
-        if (!ok) { await tap('e'); await sleep(2000); ok = await ev(() => !!window.__T74.driving?.driving); if (ok) notes += ' (E did)'; }
+        await tap('f'); await sleep(2500); // F: the car key (GTA V on PC)
+        ok = await ev(() => !!window.__T74.driving?.driving); notes += ok ? '; in the car (F)' : '; F did not get him in';
         break;
       }
       case 'combat': { ok = await fight(150); notes = ok ? 'hostiles down' : 'fight timed out'; break; }
+      case 'enter_interior': {
+        // to the door itself (its reach is ~1.8 m), then the interact key
+        const door = await ev((t) => { const g = window.__T74.gameplay?.g; const d = g?.nearestDoor?.(t[0], t[1], 40); return d ? [d.x, d.z] : null; }, o.target ?? [0, 0]);
+        const r = await goTo(door ?? o.target, door ? 1.2 : 4, 300, o.id); notes = `${door ? 'to the door' : 'to the marker'} (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
+        const used = await useContext(/door/); notes += `; used ${used}`;
+        await sleep(2500); ok = await ev(() => !!window.__T74.missions?.host?.player?.().interior);
+        if (!ok) notes += '; not inside';
+        break;
+      }
       case 'wait': { for (let i = 0; i < 20 && (await objective())?.idx === o.idx; i++) { await handleModals(); await tap('Enter'); await sleep(1500); } break; }
       default: {
         if (o.target) { const r = await goTo(o.target, Math.max(3, Math.min(o.radius ?? 15, 15) - 2), 300, o.id); ok = r.ok; notes = r.ok ? `reached in ${((Date.now() - before) / 1000).toFixed(0)} s` : `${r.d?.toFixed(0)} m short after 300 s (stuck ${r.stuck})`; if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; } }
         else { await sleep(4000); notes = 'no target: waited'; }
         const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
-        if (ctx && /pickUp|talk|door|buy|collect|enterVehicle|douse/.test(ctx)) notes += `; used ${await useContext()}`;
+        if (ctx && /pickUp|talk|door|buy|collect|douse/.test(ctx)) notes += `; used ${await useContext()}`;
       }
     }
     await sleep(1500); await handleModals();
     const after = await objective();
-    const advanced = !after || after.start || after.mission !== o.mission || after.idx !== o.idx;
+    const advanced = !after || after.start || after.mission !== o.mission || after.idx !== o.idx || (after.leg ?? 0) !== (o.leg ?? 0);
     await step(label, ok && advanced, `${notes}${advanced ? '' : '; objective did not advance'}`);
     if (!o.start && num === 3 && after && (after.start ? after.number > 3 : after.mission !== o.mission)) break;
   }
   await step('end', true, `hour capped at ${CAP_MIN} min; ran ${(el() / 60).toFixed(1)} min`);
+  } catch (e) {
+    const memStop = /^MEMORY|^STARVED/.test(e.message);
+    steps.push({ step: crashed ? 'PAGE CRASHED' : memStop ? (/^STARVED/.test(e.message) ? 'PAGE STARVED' : 'MEMORY CAP') : 'bot error', pass: false, t: +el().toFixed(0), shot: null, notes: (crashed ?? e.message).slice(0, 200), issues: [{ owner: crashed || memStop ? 'engine' : 'bot', what: memStop ? e.message : crashed ? `the tab crashed (${BACKEND}${QUALITY ? `, quality ${QUALITY}` : ''}): out of memory under SwiftShader?` : e.message.slice(0, 160) }] });
+    log(`FAIL ${steps.at(-1).step}: ${steps.at(-1).notes}`);
+  }
 
   // ------------------------------------------------------------------ table + contact sheet
-  const md = ['| # | step | pass | t (s) | frame p50/p95 ms | notes | issues (owner) |', '|---|---|---|---|---|---|---|',
-    ...steps.map((s, i) => `| ${i + 1} | ${s.step.replace(/\|/g, '/')} | ${s.pass ? 'PASS' : 'FAIL'} | ${s.t} | ${s.p50 ?? '—'}/${s.p95 ?? '—'} | ${(s.notes || '').replace(/\|/g, '/')} | ${s.issues.map((x) => `${x.what} (${x.owner})`).join('; ').replace(/\|/g, '/')} |`)];
+  const md = ['| # | step | pass | t (s) | frame p50/p95 ms | browser MB | notes | issues (owner) |', '|---|---|---|---|---|---|---|---|',
+    ...steps.map((s, i) => `| ${i + 1} | ${s.step.replace(/\|/g, '/')} | ${s.pass ? 'PASS' : 'FAIL'} | ${s.t} | ${s.p50 ?? '—'}/${s.p95 ?? '—'} | ${s.rssMb ?? '—'} | ${(s.notes || '').replace(/\|/g, '/')} | ${s.issues.map((x) => `${x.what} (${x.owner})`).join('; ').replace(/\|/g, '/')} |`)];
   fs.writeFileSync(path.join(OUT, 'steps.md'), md.join('\n') + '\n');
   const cells = steps.filter((s) => s.shot).map((s, i) => `<figure class="${s.pass ? 'ok' : 'bad'}"><img src="file://${path.resolve(OUT, s.shot)}"><figcaption><b>${i + 1}. ${s.pass ? 'PASS' : 'FAIL'}</b> ${s.step.replace(/</g, '&lt;')}</figcaption></figure>`).join('');
   const sheet = await browser.newPage({ viewport: { width: 1600, height: 900 } });

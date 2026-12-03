@@ -46,3 +46,12 @@ test('a passer-by: Say hello, with the hold alternate (Mouth off) on the same ke
   if (i?.verb === 'greet') { assert.equal(i.kind, 'person'); assert.deepEqual(i.alt, { verb: 'antagonize', label: 'Mouth off' }); assert.ok(i.worldPos); }
   else assert.ok(i && INTERACT_VERBS[i.verb] === 'person', `a person verb: ${i?.verb}`);
 });
+
+test('with the engine driving (bindVehicles), getting in and out of cars is its job: gameplay offers neither (first-hour bot, M1)', () => {
+  const r = rig(); r.g.cars.add({ id: 'parked1', vclass: 'sedan', colour: 'tan', locked: false, keysIn: false, x: 2, z: 0 });
+  assert.equal(r.g.contextAction()?.kind, 'enterVehicle', 'standalone gameplay still offers it');
+  r.g.bindVehicles({ on: () => {} });
+  assert.notEqual(r.g.contextAction()?.kind, 'enterVehicle', 'the engine owns the press next to a car');
+  r.g.setContext({ vehicle: { id: 'parked1' } as never });
+  assert.equal(r.g.contextAction(), null, 'in a car the engine shows Get out itself');
+});
