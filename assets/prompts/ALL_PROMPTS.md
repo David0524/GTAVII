@@ -1380,24 +1380,24 @@ Create plain white illuminated letters at the crown of a narrow office tower, on
 
 ### 124. `lm.metlifeline_entrance` · priority 3 · status: **todo**
 - **file:** `lm_metlifeline_entrance.png` · **size:** 3072×512 (6:1, provisional) · **owner:** narrative
-- **use:** Metropolitan Lifeline Tower entrance
-- **text policy:** exact · **text:** `METROPOLITAN LIFELINE`
+- **use:** Megapolitan Life Tower entrance
+- **text policy:** exact · **text:** `MEGAPOLITAN LIFE`
 - **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit
 - **prompt:**
 
 ```text
-Create letters cut into a white marble entrance frieze, classical style. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "METROPOLITAN LIFELINE". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.
+Create letters cut into a white marble entrance frieze, classical style. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "MEGAPOLITAN LIFE". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.
 ```
 
 ### 125. `lm.nylifelong_entrance` · priority 3 · status: **todo**
 - **file:** `lm_nylifelong_entrance.png` · **size:** 3072×512 (6:1, provisional) · **owner:** narrative
-- **use:** New York Lifelong Building entrance
-- **text policy:** exact · **text:** `NEW YORK LIFELONG`
+- **use:** New Yawk Life Building entrance
+- **text policy:** exact · **text:** `NEW YAWK LIFE`
 - **accept:** text letter-perfect; no real logo or brand; frontal and evenly lit
 - **prompt:**
 
 ```text
-Create bronze letters over a grey limestone Gothic-revival entrance. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "NEW YORK LIFELONG". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.
+Create bronze letters over a grey limestone Gothic-revival entrance. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "NEW YAWK LIFE". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.
 ```
 
 ### 126. `lm.psg_emblem` · priority 3 · status: **todo**
