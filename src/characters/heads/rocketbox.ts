@@ -247,11 +247,13 @@ function faceOf(pos: Float32Array, kind: Float32Array, lm: Record<string, number
  * The substituted head's face in our space (pre-lift), so glasses sit on *its* face, not on the
  * hidden one of ours. Works from the meta alone (the near-ring build worker has no geometry).
  */
-export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> }, fit: ReturnType<typeof fitHead>) {
+export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
   if (!f) return undefined;
   const z = (v: number) => fit.map(0, 0, v)[2];
-  return { browZ: z(f.browZ), hx: f.hx * fit.s, hz: ((f.zmax - f.zmin) / 2) * fit.s, cz: z((f.zmax + f.zmin) / 2) };
+  // the head's own eyes (glasses sit on them: placed on our hidden head's eyes they rode low on Carmen's face, board 84)
+  const lm = h.meta.landmarks, eye = (k: string) => (lm?.[k] ? fit.map(lm[k][0], lm[k][1], lm[k][2]) as [number, number, number] : undefined);
+  return { browZ: z(f.browZ), hx: f.hx * fit.s, hz: ((f.zmax - f.zmin) / 2) * fit.s, cz: z((f.zmax + f.zmin) / 2), eyeL: eye('LEye'), eyeR: eye('REye') };
 }
 export type HeadFace = NonNullable<ReturnType<typeof headFaceExtents>>;
 
@@ -345,9 +347,11 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(h.sj, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(h.sw, 4));
   geo.setAttribute('hkind', new THREE.BufferAttribute(h.kind, 1));
+  // lead heads (close-ups) drop the Rocketbox hair cards: on Teddy's short crop they stood up as a grey shard on the crown
+  // at 85 mm; the painted hair reads cleanly on its own
   // packed (ICT) heads with our hair: their neck below the seam ring stood out past garment collars as a flat skin plate
   // (cast identities, board 89); our neck (tucked under theirs) carries on there. ?keepneckrim keeps it.
-  let idx0 = o.noCards || (typeof location !== 'undefined' && location.search.includes('rbnocards')) ? h.idx.slice(0, h.meta.skinIdx) : h.idx;
+  let idx0 = o.noCards || h.meta.lead || (typeof location !== 'undefined' && location.search.includes('rbnocards')) ? h.idx.slice(0, h.meta.skinIdx) : h.idx;
   if ((h.meta as { packed?: boolean }).packed && o.noCards && !(typeof location !== 'undefined' && location.search.includes('keepneckrim'))) {
     const below = new Uint8Array(n);
     for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]); below[v] = p[1] < fit.ringY(p[0], p[2]) - 0.002 ? 1 : 0; }
@@ -477,6 +481,8 @@ function conformHair(pos: Float32Array, hn: number, P: Float32Array, h: HeadAsse
     const m = (f: (i: number) => number) => +(ks.reduce((t, i) => t + f(i), 0) / (ks.length || 1)).toFixed(4);
     ((globalThis as any).__conform ??= []).push({ bins: ks.length, ours: m((i) => ours[i]), theirs: m((i) => theirs[i]), d: m((i) => d[i]) });
   }
+  const leB = h.meta.landmarks.LEye, reB = h.meta.landmarks.REye;
+  const browLine = (fit.map(leB[0], leB[1], leB[2])[1] + fit.map(reB[0], reB[1], reB[2])[1]) / 2 + lift + 0.022;
   const out = Float32Array.from(pos);
   for (let v = 0; v < hn; v++) {
     const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
@@ -488,6 +494,8 @@ function conformHair(pos: Float32Array, hn: number, P: Float32Array, h: HeadAsse
     const dd = (at(e0, a0) * (1 - ta) + at(e0, a0 + 1) * ta) * (1 - te) + (at(e0 + 1, a0) * (1 - ta) + at(e0 + 1, a0 + 1) * ta) * te;
     const k = (r + dd) / r;
     out[v * 3] = c[0] + (x - c[0]) * k; out[v * 3 + 1] = c[1] + (y - c[1]) * k; out[v * 3 + 2] = c[2] + (z - c[2]) * k;
+    // over the face: never below this head's brow (its eyes sit higher than ours: Carmen's fringe hung over her eyes)
+    if (out[v * 3 + 2] - c[2] > 0.035 && Math.abs(out[v * 3] - c[0]) < 0.075 && out[v * 3 + 1] < browLine) out[v * 3 + 1] = browLine + (out[v * 3 + 1] - browLine) * 0.15;
   }
   // scalp coverage on the head (painted hair base under the cards, so no skin shows between them):
   // bins that hold hair roots, blurred once (a soft hairline), outer scalp surface only

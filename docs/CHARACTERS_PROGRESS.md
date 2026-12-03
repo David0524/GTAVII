@@ -2110,3 +2110,17 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - **Open:** the procedural hem pinches in toward the shoe instead of ending as an open bell.
 - **Red-suit back hole (engine crowd-clothing-b):** not reproduced. Three red women's suits (seeds 299, 819, 1046), and Teddy's suit and sport-coat kits, were all seen from behind at LOD 0, 1 and 2 with no hole. The engine shot likely predates the layering pass. Please re-shoot.
 - **Test tools:** `scene=seeds&s=…` (plain generated peds by seed) and `?lod=N` (force every spawn's LOD).
+
+### Item 6, part 1: Teddy's crown, Carmen's fringe and glasses (2026-12-03) — shot 92
+- **Teddy's crown shard:** it was one of the Rocketbox head's own hair cards. Lead heads now drop those cards (`h.meta.lead`); the painted hair reads clean at 85 mm.
+- **Carmen's glasses "low and oversized":**
+  - Her bob's fringe, conformed onto the Rocketbox scalp, hung over her eyes. `conformHair` now keeps hair over the face from going below that head's own brow line (eye line + 2.2 cm).
+  - The bangs cut is 1 cm higher (bob, pageboy).
+  - Horn-rims are scale 1.0 (they were 1.15: 6 × 4.8 cm lenses), centred 1 mm above the pupil.
+  - `headFaceExtents` now also carries the head's eyes, and the glasses use them.
+- **Still open:**
+  - Carmen's centre-part sliver. A part-line cover (`?partcover`: roots on the part lie back along it) read as a raised stripe, so it's off by default.
+  - Carmen's chin and neck seam patch.
+  - Odessa's set (pressed-curl) hair.
+  - Mayhew's close-up.
+  - Teddy's neck flaps.
