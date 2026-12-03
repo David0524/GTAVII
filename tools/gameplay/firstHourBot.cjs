@@ -318,7 +318,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         if (o.target) { const r = await goTo(o.target, Math.max(3, Math.min(o.radius ?? 15, 15) - 2), 300, o.id); ok = r.ok; notes = r.ok ? `reached in ${((Date.now() - before) / 1000).toFixed(0)} s` : `${r.d?.toFixed(0)} m short after 300 s (stuck ${r.stuck})`; if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; } }
         else { await sleep(4000); notes = 'no target: waited'; }
         const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
-        if (ctx && /pickUp|talk|door|buy|collect|enterVehicle|douse/.test(ctx)) notes += `; used ${await useContext()}`;
+        if (ctx && /pickUp|talk|door|buy|collect|douse/.test(ctx)) notes += `; used ${await useContext()}`;
       }
     }
     await sleep(1500); await handleModals();
