@@ -335,7 +335,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const dHead: V3 = [del.at[0], r2(Y + 1.6), del.at[1]];
     const D = (extra: Record<string, unknown> = {}) => actor(del, { at: [-842.9, -1133] }, 'idle_relaxed', null, extra);
     const M = (m: Mark = misook, extra: Record<string, unknown> = {}) => actor(m, del, 'idle_relaxed', null, extra);
-    const keyUp = { props: [{ t: 0, prop: 'key_on_string', attach: 'hand_r' }], ik: [{ t: 0.4, chain: 'hand_r', at: [r2(del.at[0] - 0.05), r2(Y + 1.55), r2(del.at[1] + 0.35)], blend: 0.3 }] };
+    // held up at her right shoulder, out to the side: at eye height in front it covered her face in the frontal medium
+    const keyUp = { props: [{ t: 0, prop: 'key_on_string', attach: 'hand_r' }], ik: [{ t: 0.4, chain: 'hand_r', at: [r2(del.at[0] - 0.34), r2(Y + 1.42), r2(del.at[1] + 0.28)], blend: 0.3 }] };
     return {
       film: { grade: 'fluorescent', exposureEV: -0.2 }, props: [{ kind: 'furniture:dust_sheets', at: { x: -843.77, y: Y, z: -1136.69 }, state: 'sheeted' }, { kind: 'furniture:shampoo_sink', at: { x: -842.2, y: Y, z: -1139.85 } }], interior: 'interior.beauty_shop', anchor: { x: del.at[0], z: r2(del.at[1] + 4) },
       cast: { delphine: { cast: 'char.delphine_moore', height: 1.7 }, misook: { cast: 'char.mi_sook_baek', height: 1.6 } },
@@ -345,8 +346,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           { t: 6, pos: [-842.2, r2(Y + 1.66), -1130.4], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 8.6, fStop: 4, ease: 'linear' }] },
           actors: { delphine: D(), misook: M() } },
         // the key on its string in her palm
-        s2: { camera: { keys: fix([r2(del.at[0] - 0.12), r2(Y + 1.32), r2(del.at[1] + 0.55)], [r2(del.at[0] - 0.02), r2(Y + 1.05), r2(del.at[1] + 0.22)], 100, 2.5) },
-          actors: { delphine: D({ props: [{ t: 0, prop: 'key_on_string', attach: 'hand_r' }], ik: [{ t: 0, chain: 'hand_r', at: [r2(del.at[0] - 0.02), r2(Y + 1.05), r2(del.at[1] + 0.22)], blend: 0 }] }), misook: M() } },
+        // (the palm held out at 0.4 m, the string hanging under the wrist the IK places; the lens looks down onto the hand)
+        s2: { camera: { keys: fix([r2(del.at[0] + 0.18), r2(Y + 1.5), r2(del.at[1] + 0.9)], [r2(del.at[0] - 0.08), r2(Y + 1.0), r2(del.at[1] + 0.42)], 85, 2.5, [0, -0.02, -0.03]) },
+          actors: { delphine: D({ props: [{ t: 0, prop: 'key_on_string', attach: 'hand_r' }], ik: [{ t: 0, chain: 'hand_r', at: [r2(del.at[0] - 0.08), r2(Y + 1.08), r2(del.at[1] + 0.42)], blend: 0 }], look: [{ t: 0, at: [r2(del.at[0] - 0.08), r2(Y + 1.0), r2(del.at[1] + 0.42)], blend: 0 }] }), misook: M() } },
         // she faces the room, holds up the key, then the club ledger: asks for the vote without a word
         s3: { camera: { keys: fix([-842.75, r2(Y + 1.55), -1135.9], dHead, 45, 4) }, actors: { delphine: D(keyUp), misook: M() } },
         // the choice: Delphine frame-right, counting hands the camera doesn't show

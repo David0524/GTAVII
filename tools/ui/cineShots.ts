@@ -1,6 +1,7 @@
 /**
  * Captures frames of a cutscene in the real game: one per shot midpoint plus the blend into gameplay.
- *   npx tsx tools/ui/cineShots.ts [m01_opening] [--size phone|desktop]
+ *   npx tsx tools/ui/cineShots.ts [m01_opening] [--size phone|desktop] [--flag flag.ledger_kept=true …]
+ * --flag forces a story flag for the run (branch shots with showIf {flag, value}, e.g. m32's four endings).
  * Seeks the paused timeline, waits for streaming, screenshots; then plays the last 3 s live and
  * captures frames across the hand-back to prove there's no cut and no black frame.
  */
@@ -11,9 +12,11 @@ import { withServer } from './shots';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
-const id = args.find((a) => !a.startsWith('--')) ?? 'm01_opening';
+const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--flag' && args[i - 1] !== '--size' && args[i - 1] !== '--diag') ?? 'm01_opening';
 const size = args.includes('--size') ? args[args.indexOf('--size') + 1] : 'desktop';
-const OUT = path.join(ROOT, 'shots/cine', id);
+const flags: Record<string, unknown> = {};
+args.forEach((a, i) => { if (a === '--flag') { const [k, v = 'true'] = (args[i + 1] ?? '').split('='); flags[k] = v === 'true' ? true : v === 'false' ? false : Number.isFinite(Number(v)) ? Number(v) : v; } });
+const OUT = path.join(ROOT, 'shots/cine', id + (Object.keys(flags).length ? '__' + Object.keys(flags).map((k) => k.replace(/^flag\./, '')).join('+') : ''));
 fs.mkdirSync(OUT, { recursive: true });
 // progress goes to a file synchronously too (piped stdout is lost if the run is killed)
 const LOG = path.join(OUT, 'run.log'); fs.writeFileSync(LOG, '');
@@ -31,6 +34,7 @@ await withServer(async (base) => {
   // start the scene once the real cast can spawn (the characters factory loads after the title; in play it's long ready)
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema && (window as any).__T74.ui.state !== 'loading', null, { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 720_000, polling: 2000 }).catch(() => log('no actors host: stand-ins'));
+  if (Object.keys(flags).length) await page.evaluate(`(() => { const h = window.__T74.ui.cinema.host, f = ${JSON.stringify(flags)}, o = h.flag?.bind(h); h.flag = (n) => (n in f ? f[n] : o?.(n)); })()`);
   await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema?.tl, null, { timeout: 240_000 });
   log('cutscene loaded');
