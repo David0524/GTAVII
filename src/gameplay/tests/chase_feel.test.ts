@@ -119,3 +119,14 @@ test('regression (L5 subway cap): a visible gun underground is not "seen"; a cop
   assert.equal(filed, 0, `back on the street, the searching cop moves in on the man he's after; he doesn't file again (${filed})`);
   assert.ok(rep.kinds.filter((k) => k === 'menacing').length <= 1, rep.kinds.join(','));
 });
+
+test('regression (first-hour bot: a new game started wanted): a holstered gun that shows is not a drawn gun', () => {
+  const r = rig(); const lead = 'char.teddy_arce';
+  r.g.giveItem(lead, 'weapon.service', 1); r.g.setContext({ tempF: 84 }); // shirt-sleeves: it shows
+  assert.ok(r.g.concealment()!.visible.includes('weapon.service'));
+  assert.equal(r.g.suspect()!.weaponDrawn, false, 'on his belt, not in his hand');
+  const cop = r.g.registerPolice('foot', r.g.policeSys.precinctAt(0, 0).id, 0, -12, { corrupt: 0 }); cop.yaw = Math.PI;
+  let menacing = 0; r.g.policeSys.on('reportFiled', (e: any) => { if (e.report.kinds.includes('menacing')) menacing++; });
+  r.step(3); assert.equal(menacing, 0, 'a cop in sight does not file "menacing" over a holstered gun');
+  r.g.equip('weapon.service'); assert.equal(r.g.suspect()!.weaponDrawn, true, 'in his hand it is drawn');
+});

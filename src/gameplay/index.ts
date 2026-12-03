@@ -1990,7 +1990,7 @@ export class Gameplay {
     }
     // visible weapons (in hand, or too big for the outfit) and aiming in the street are menacing (rate limited)
     const cc = this.concealment();
-    const shows = (this.pc.aiming && !!g) || (!!cc && cc.visible.some((w) => this.reg.weapon(w).class !== 'melee' || w !== 'weapon.fists'));
+    const shows = (this.pc.aiming && !!g) || (!!cc && cc.visible.some((w) => this.reg.weapon(w).class !== 'melee'));
     if (shows && !this.pc.indoors && this.time - this.lastMenace > 8) {
       const pp = p.position();
       // pointing it at people is menacing; just having it on show is a gun seen
@@ -2389,7 +2389,7 @@ export class Gameplay {
     const p = this.player; if (!p) return null;
     const h = this.healthSys.state(p.id);
     return {
-      id: p.id, pos: p.position(), appearance: this.appearance(), speed: this.pc.speed, weaponDrawn: (this.pc.aiming && this.reg.weapon(this.pc.weapon).class !== 'melee') || (this.concealment()?.visible.some((w) => this.reg.weapon(w).class !== 'melee') ?? false), oddLook: this.concealment()?.heatLook ?? false, crowd: this.playerCrowd(), indoorsPublic: this.pc.indoorsPublic, hiding: this.pc.hiding,
+      id: p.id, pos: p.position(), appearance: this.appearance(), speed: this.pc.speed, weaponDrawn: this.reg.weapon(this.pc.weapon).class !== 'melee' && (this.pc.aiming || this.pc.weapon !== 'weapon.fists'), /* in his hand; a holstered gun that merely shows is a weapon_seen for witnesses, not a drawn gun for every cop in sight (first-hour bot: a new game started wanted) */ oddLook: this.concealment()?.heatLook ?? false, crowd: this.playerCrowd(), indoorsPublic: this.pc.indoorsPublic, hiding: this.pc.hiding,
       bleeding: !!h && h.bleeds.length > 0, indoors: this.pc.indoors, subway: this.pc.subway, alley: this.pc.alley, inVehicle: !!this.pc.vehicle, surrendered: this.pc.surrendered,
     };
   }
