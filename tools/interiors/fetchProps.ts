@@ -114,6 +114,9 @@ function bounds(gltf: any): [number, number, number, number, number, number] {
   return b.map((v) => +v.toFixed(3)) as [number, number, number, number, number, number];
 }
 
+/** Display names in US spelling (narrative's scan); the ledger keeps the source's own title for attribution. */
+const usSpell = (n: string) => n.replace(/\bTyre(s?)\b/g, 'Tire$1').replace(/\btyre(s?)\b/g, 'tire$1').replace(/\bColour/g, 'Color').replace(/\bcolour/g, 'color').replace(/\bGrey\b/g, 'Gray').replace(/\bgrey\b/g, 'gray');
+
 async function main() {
   if (process.argv.includes('--rebounds')) {
     // recompute manifest bounds from the packed GLBs (no network)
@@ -156,7 +159,7 @@ async function main() {
     const glb = packGlb(gltf, blobs);
     const file = `models/interiors/${key}.glb`;
     fs.writeFileSync(path.join(ROOT, 'public', file), glb);
-    manifest[key] = { file, source: `https://polyhaven.com/a/${ph}`, name: info.name, tris: info.polycount ?? null, bounds: bounds(gltf), licence: 'CC0-1.0', authors: Object.keys(info.authors ?? {}), note, bytes: glb.length };
+    manifest[key] = { file, source: `https://polyhaven.com/a/${ph}`, name: usSpell(info.name), tris: info.polycount ?? null, bounds: bounds(gltf), licence: 'CC0-1.0', authors: Object.keys(info.authors ?? {}), note, bytes: glb.length };
     ledger.push(`| ${key} | ${info.name} | https://polyhaven.com/a/${ph} | CC0 1.0 (https://polyhaven.com/license) | ${today} | public/${file} | ${Object.keys(info.authors ?? {}).join(', ')} (no attribution required) |`);
     console.log(key, ph, `${(glb.length / 1024).toFixed(0)} KiB`, info.polycount);
   }

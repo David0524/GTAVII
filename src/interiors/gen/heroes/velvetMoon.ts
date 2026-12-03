@@ -161,7 +161,7 @@ export function genVelvetMoon(c: GenCtx) {
     k.cyl(gx, gy + 1.54, gz, 0.03, 0.06, M.black, 6); k.cyl(gx, gy + 1.6, gz, 0.06, 0.14, tint(M.bulb, '#fff0d0', { e: 2.2 }), 8);
     for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2; k.tube([gx + Math.cos(a) * 0.08, gy + 1.56, gz + Math.sin(a) * 0.08], [gx + Math.cos(a) * 0.08, gy + 1.78, gz + Math.sin(a) * 0.08], 0.004, M.steel, 3); }
     k.light(gx, gy + 1.67, gz, [1.0, 0.88, 0.7], 0.9, 'bulb');
-    k.marker('prop', gx, gy, gz, 'ghost light (centre stage, always on)'); }
+    k.marker('prop', gx, gy, gz, 'ghost light (center stage, always on)'); }
   const sw = ax1 - ax0 - 7.4, sx0 = ax0 + 3.7;
   // v3 (oversight: "that one change carries the room"): the screen runs a projected film (material Pat.Film: our own
   // grainy night footage, three shots, 18 fps flicker) inside a black masking border; its light is cool and flickers
@@ -244,7 +244,7 @@ export function genVelvetMoon(c: GenCtx) {
     k.marker('prop', sx, ry, rz, 'screening aisle seat (kept empty)');
     k.slot('screening_cho', sx + 0.54, ry, rz, 0); k.slot('screening_lead', sx + 1.08, ry, rz, 0);
     k.marker('prop', bx0 + 1.7, by0 + 1.45, bzz1, 'booth port (projector A, the running one)');
-    k.marker('prop', sx0 + sw / 2, scy, az1 - 0.26, 'screen centre');
+    k.marker('prop', sx0 + sw / 2, scy, az1 - 0.26, 'screen center');
     const back = { x: (ax0 + ax1) / 2, y: 1.6, z: az0 + 1.0 };
     k.camMark('screen_from_back_rows', back.x, back.y, back.z, 0, -Math.atan2(back.y - scy, (az1 - 0.3) - back.z) * 180 / Math.PI);
     const pd = [sx0 + sw / 2 - (bx0 + 1.7), scy - (by0 + 1.45), (az1 - 0.3) - (bzz1 + 0.15)];

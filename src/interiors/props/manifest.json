@@ -362,7 +362,7 @@
  "old_tyre": {
   "file": "models/interiors/old_tyre.glb",
   "source": "https://polyhaven.com/a/old_tyre",
-  "name": "Old Tyre",
+  "name": "Old Tire",
   "tris": 2880,
   "bounds": [
    -0.3,

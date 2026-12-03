@@ -81,7 +81,7 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
     const inP = (x: number, z: number) => x >= Math.min(...xs) - 0.2 && x <= Math.max(...xs) + 0.2 && z >= Math.min(...zs) - 0.2 && z <= Math.max(...zs) + 0.2;
     const atPortal = inP(d.hinge[0], d.hinge[2]);
     const inCell = (x: number, z: number) => [d.cellA, d.cellB].some((ci) => { const cb = b.cells[ci]?.box; return !!cb && x >= cb[0] - 0.05 && x <= cb[3] + 0.05 && z >= cb[2] - 0.05 && z <= cb[5] + 0.05; });
-    if (atPortal ? !inP(mx, mz) : !inCell(mx, mz)) out.push({ kind: 'door', cell: d.id, at: [+mx.toFixed(2), +d.hinge[1].toFixed(2), +mz.toFixed(2)], detail: `closed leaf centre is outside its portal (yaw ${(d.yaw * 180 / Math.PI).toFixed(0)}°): it covers the wall beside the doorway` });
+    if (atPortal ? !inP(mx, mz) : !inCell(mx, mz)) out.push({ kind: 'door', cell: d.id, at: [+mx.toFixed(2), +d.hinge[1].toFixed(2), +mz.toFixed(2)], detail: `closed leaf center is outside its portal (yaw ${(d.yaw * 180 / Math.PI).toFixed(0)}°): it covers the wall beside the doorway` });
   }
   // board cameras inside props
   const cams: { name: string; p: [number, number, number] }[] = [];
