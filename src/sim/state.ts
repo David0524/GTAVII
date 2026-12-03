@@ -88,6 +88,8 @@ export interface CopState {
   arriveR?: number;
   /** closest it has come to the goal so far (drive-by detection) */
   minD?: number;
+  /** goto {block}: park across the lanes on arrival */
+  block?: boolean;
   /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
   goalGroup?: number;
   id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle';

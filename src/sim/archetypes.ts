@@ -37,6 +37,8 @@ export const BUILTIN_ARCHETYPES: ArchetypeDef[] = [
     density: { day: 0.5, night: 0.02 }, barks: 'barks.worker', params: { walkSpeed: 1.1, jaywalk: 0.55 } },
   { id: 'npc.shopper', behaviour: 'walker', palette: ['#a0522d', '#d2b48c', '#556b2f'], wardrobe: 'Summer dress or slacks, shopping bag', props: ['shopping_bag'],
     schedule: [{ from: '09:30', to: '20:00', activity: 'shop' }], density: { day: 0.8, night: 0.1 }, barks: 'barks.shopper', params: { walkSpeed: 1.25, jaywalk: 0.25, hail: 0.12 } },
+  { id: 'npc.tourist', behaviour: 'walker', palette: ['#ff6347', '#fffacd', '#87ceeb'], wardrobe: 'Sun hat, camera, street map', props: ['camera', 'street_map'],
+    density: { day: 0, night: 0 }, barks: 'barks.cab_fare', params: { walkSpeed: 1.0, jaywalk: 0.1 } }, // (placed by scenarios: the tourist crowds)
   { id: 'npc.loiterer', behaviour: 'loiterer', palette: ['#2f2f2f', '#6b4f3a'], wardrobe: 'Undershirt or open collar, slacks', props: [],
     density: { day: 0.35, night: 0.5 }, barks: 'barks.loiterer', params: { walkSpeed: 1.0, jaywalk: 0.6 } },
   { id: 'npc.beat_cop', behaviour: 'beat_cop', palette: ['#1f2a44', '#c0c0c0'], wardrobe: 'Generic dark-blue patrol uniform, cap', props: ['nightstick'],

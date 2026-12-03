@@ -646,9 +646,10 @@ function walk(S: SimCore, p: Ped, dt: number) {
       else if (q.v < 0.2) { goalR = side > 0 ? side - 0.85 : side + 0.85; speed = Math.min(speed, 0.6); } // standing person: step around, never queue behind
       else if (q.v < speed && ahead < 1.3) speed = Math.min(speed, Math.max(0, q.v)); // follow slower ped
       if (ahead < 0.55 && Math.abs(side) < 0.5 && qf >= 0) {
-        // never walk into someone's back; but two stopped face to face (a standoff in a crowd) sidestep and ease past
+        // never walk into someone's back; but someone stopped who isn't queueing our way (face to face, or turned to
+        // the crossing) is stepped round and eased past
         const facing = -Math.sin(q.yaw) * fx + -Math.cos(q.yaw) * fz;
-        speed = q.v < 0.2 && facing < -0.3 ? Math.min(speed, 0.3) : 0;
+        speed = q.v < 0.2 && facing < 0.5 ? Math.min(speed, 0.3) : 0; // (only a queue facing our way makes us wait)
         if (speed > 0) goalR = Math.max(-half, Math.min(half, side >= 0 ? side - 0.7 : side + 0.7));
       }
     }
@@ -739,8 +740,9 @@ function walk(S: SimCore, p: Ped, dt: number) {
       const O = g.walkEdges[E.opposite];
       const pr = projectOnPoly(O.pts, p.x, p.z);
       if (pr.s > 2 && pr.s < net.walkLen[E.opposite] - 2 && pr.d < g.roads[road].width + 2 * (g.roads[road].sidewalk * 0.42 + 0.5) + 1.5) {
-        sampleAt(O.pts, net.walkCum[E.opposite], pr.s, tmp);
-        p.toEdge = E.opposite; p.toS = pr.s; p.jaywalking = true; p.onRoad = true;
+        const ts = Math.max(2, Math.min(net.walkLen[E.opposite] - 2, pr.s + S.rng.range(-1.5, 1.5))); // (two crossing together land apart)
+        sampleAt(O.pts, net.walkCum[E.opposite], ts, tmp);
+        p.toEdge = E.opposite; p.toS = ts; p.jaywalking = true; p.onRoad = true;
         goFree(p, tmp[0], tmp[1], 'attach'); S.stats.jaywalks++;
         S.emit('jaywalk', { id: p.id, x: p.x, z: p.z, midblock: true });
       }
