@@ -239,8 +239,19 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       if (!t) return true;
       const [x, z] = await pos(); const err = wrap(Math.atan2(t[0] - x, t[1] - z) - await camYaw());
       if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
-      if (Math.hypot(t[0] - x, t[1] - z) > 3) { await p.keyboard.down('w'); await sleep(500); await p.keyboard.up('w'); }
-      await p.mouse.down({ button: 'right' }); await p.mouse.down(); await sleep(250); await p.mouse.up(); await p.mouse.up({ button: 'right' });
+      const armed = await ev(() => { const g = window.__T74.gameplay?.g; return !!g && g.reg.weapon(g.pc.weapon).class !== 'melee'; });
+      const dist = Math.hypot(t[0] - x, t[1] - z);
+      if (armed) {
+        if (dist > 12) { await p.keyboard.down('w'); await sleep(500); await p.keyboard.up('w'); }
+        await p.mouse.down({ button: 'right' }); await p.mouse.down(); await sleep(250); await p.mouse.up(); await p.mouse.up({ button: 'right' });
+      } else {
+        // fists (Teddy in M1): close in, a light hit (tap V) to stagger, then a heavy (hold V 0.5 s) to knock the gun out
+        if (dist > 1.4) { await p.keyboard.down('w'); await sleep(Math.min(900, dist * 250)); await p.keyboard.up('w'); continue; }
+        await tap('v', 120); await sleep(500); await p.keyboard.down('v'); await sleep(550); await p.keyboard.up('v'); await sleep(600);
+        // a gun on the floor: pick it up (E) if the prompt offers it
+        const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
+        if (ctx === 'pickUp') { await tap('e'); await sleep(800); }
+      }
     }
     return false;
   };
