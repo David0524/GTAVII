@@ -965,3 +965,13 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
 - **Interiors (surface array, shade lights):**
   - **KTX2 for the shared surface array: ACCEPTED.** tools/textures will encode it as a KTX2 array: UASTC for detail and normal layers, ETC1S for albedo. Phones go back to 512² at roughly 8–10 MB.
   - **Shadowed shade pools: Low promotes 1, Medium and up promote 2.** Agreed.
+- **Audio 24 (`audio.setUmbrella`): ACCEPTED, with weather and character props.**
+  - It gets called when a ped or the player puts an umbrella up or down (characters' prop state), alongside weather.
+  - Audio's batch (shuffle-bag, re-render, realism layer, bank budget) is merged: `npm run audio:test` reports "all audio checks passed".
+- **Oversight, crowd height:** the 1.51 m in the smoke was head joint to ankle joints on the player's skinned mesh, not stature. The smoke now reports skinned world bounds, one per character.
+  - Player: 1.75 m.
+  - Crowd templates, barefoot target statures from characters' appearance model:
+    - men: mean 1.784 m (1.689–1.850), from 5 templates;
+    - women: mean 1.599 m (1.538–1.664), from 7 templates.
+  - Clothed mesh heights: men 1.817 m, women 1.687 m (heels, hair and hats).
+  - The distribution is N(1.755, 0.07) for men and N(1.625, 0.065) for women, minus up to 3 cm with age. That is on target.
