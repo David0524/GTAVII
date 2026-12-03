@@ -86,7 +86,7 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
     const wid = w.id.replace(/^item\./, 'weapon.');
     const melee = b.class === 'melee';
     const ammo = melee ? undefined : CALIBRE.find(([re]) => re.test(w.id) || re.test(w.name))?.[1];
-    if (!melee && !ammo) { warn(`weapon ${w.id}: no calibre`); continue; }
+    if (!melee && !ammo) { warn(`weapon ${w.id}: no caliber`); continue; }
     if (ammo && !items.some((i) => i.id === ammo)) add({ id: ammo, name: `${ammo.replace('item.ammo_', '')} rounds (box)`, kind: 'ammo', ammo, rounds: ROUNDS[ammo] ?? 50, price: 600, stack: 999, sellable: true, illicit: true });
     weapons.push({ ...b, id: wid, name: w.name, damage: Math.round(b.damage * (arch.dmg ?? 1)), magazine: melee ? undefined : arch.mag ?? b.magazine, ammo, bulk: arch.bulk, ...(melee && w.id.includes('razor') ? { melee: { ...b.melee!, bleed: 2.2 } } : {}) });
     const handgun = !melee && b.class === 'handgun';

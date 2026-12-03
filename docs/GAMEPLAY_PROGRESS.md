@@ -1472,3 +1472,17 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - The engine calls `g.bindKeyGlyphs((action, device) => glyph)` with its live, rebindable bindings. `nearestInteractable().key` and `contextPrompt()` then show the key the player actually has.
   - Until the engine binds, the fallback mirrors today's single F `use` key, so the prompt is never wrong in either state.
 - **Tests:** 313 pass.
+
+## US spelling in everything the player reads (2026-12-03, narrative 72f313ef)
+- **`core/usText.ts`:**
+  - `US_WORDS` is narrative's shared British → US list (`narrative/tools/usspell.py`).
+  - `us()` converts whole words and keeps case.
+- **Data ids stay as they are.** A colour id `grey`, the `apologise` verb, the `recognised` event and the `licence` ledger tag are what the renderer, saves and other sessions key on. Text is converted where it is built for the player:
+  - the radio and HUD description (`describeText`);
+  - the look's witness words;
+  - the try-on mirror (`previewLook`);
+  - receipts and tailoring labels.
+- **Description matching** normalizes both sides, so older content that says "grey coat" still fits a man the witness saw in a "gray coat".
+- **Plain labels fixed:** Apologize, Beer license, Canopy to the curb, Steel-belted radial tires, a jewelry box, soft body armor, the tuning panel's "off-center", caliber.
+- **Fixtures:** Tire iron, and "A rumor about tonight".
+- **Lint test:** `us_spelling.test.ts` fails the suite on any British word in a gameplay string literal. The only exceptions are the listed ids. 315 pass.

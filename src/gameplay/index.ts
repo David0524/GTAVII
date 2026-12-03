@@ -24,6 +24,7 @@ import { Props, PROP_DEFS, type PropType } from './props/props';
 import { FurnitureStream, type FurnitureItem } from './props/furniture';
 import { Teach, SPRINT_TEACH_M } from './meta/teach';
 import { Collectibles, type CollectibleSpot } from './meta/collectibles';
+import { us } from './core/usText';
 import { RandomEvents, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
@@ -1217,7 +1218,7 @@ export class Gameplay {
     const pieces = this.closet.view(shop, p.lead).map((x) => ({ ...x, name: this.displayName(x.id, x.name), price: x.price / 100 }));
     const tailoring = this.closet.orders.filter((o) => o.lead === p.lead && o.shop === shop).map((o) => {
       const left = o.ready - day, pc = this.closet.pieces.get(o.piece);
-      return { name: `${this.displayName(o.piece, pc?.name ?? o.piece)}, ${o.colour}`, ready: left <= 0, readyLabel: left <= 0 ? 'Ready' : left === 1 ? 'Ready tomorrow' : `Ready in ${left} days` };
+      return { name: us(`${this.displayName(o.piece, pc?.name ?? o.piece)}, ${o.colour}`), ready: left <= 0, readyLabel: left <= 0 ? 'Ready' : left === 1 ? 'Ready tomorrow' : `Ready in ${left} days` };
     });
     return { id: shop, name, pieces, tailoring };
   }
@@ -1230,7 +1231,7 @@ export class Gameplay {
     if (!this.inv.spend(p.lead, c.cents, 'clothing')) return 'no_money';
     const r = this.closet.give(shop, p.lead, piece, colour, this.clock.clock.day);
     this.emit('notice', { kind: r === 'owned' ? 'pieceBought' : 'pieceOrdered', shop, piece, colour, cents: c.cents });
-    this.emitReceipt(shop, [{ name: `${this.displayName(piece, this.closet.pieces.get(piece)!.name)}, ${colour}${r === 'ordered' ? ' (to be fitted)' : ''}`, qty: 1, cents: c.cents }]);
+    this.emitReceipt(shop, [{ name: us(`${this.displayName(piece, this.closet.pieces.get(piece)!.name)}, ${colour}${r === 'ordered' ? ' (to be fitted)' : ''}`), qty: 1, cents: c.cents }]);
     return r;
   }
   /** Pick up finished tailoring at the shop that took the order. */
@@ -1239,7 +1240,7 @@ export class Gameplay {
   previewLook(choice: { piece: string; colour: string }[]) {
     const pieces = choice.map((c) => { const p = this.closet.pieces.get(c.piece); const g = p && this.closet.garments.get(p.garment); return g ? { slot: g.slot, noun: g.noun, colour: c.colour } : null; }).filter((x): x is { slot: GarmentDef['slot']; noun: string; colour: string } => !!x);
     const order = ['full', 'outer', 'top', 'hat', 'hair', 'bottom', 'eyes'];
-    const words = pieces.filter((p) => p.slot !== 'shoes').sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot)).map((p) => `${p.colour} ${p.noun}`);
+    const words = pieces.filter((p) => p.slot !== 'shoes').sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot)).map((p) => us(`${p.colour} ${p.noun}`));
     return words.length ? words : ['dark clothes']; // the UI's contract: the witness words, the headline first
   }
   /** Wear a look composed of owned pieces. `where`: at home, or in the store you bought them in. Returns the outfit id. */
@@ -1689,7 +1690,7 @@ export class Gameplay {
       const q = this.port.ped(w.ped); if (!q || Math.hypot(q.x - p[0], q.z - p[2]) > Gameplay.WITNESS_REACH) continue;
       return { kind: 'leanOnWitness', label: 'Lean on him', target: w.ped, alt: { kind: 'payWitness', label: `Pay him off, $${Gameplay.WITNESS_BRIBE / 100}` } } as never;
     }
-    { const sorry = this.apologyTarget(); if (sorry) return { kind: 'apologise', label: 'Apologise', target: sorry, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
+    { const sorry = this.apologyTarget(); if (sorry) return { kind: 'apologise', label: 'Apologize', target: sorry, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
     if ((!t || t.ped) && this.touchMode() === 'foot' && this.pc.carrying === 'none') { const q = this.nearestGreetable(); if (q) return { kind: 'greet', label: 'Say hello', target: `ped:${q.id}`, alt: { kind: 'antagonize', label: 'Mouth off' } }; }
     // touch in combat has its own Cover/Leave/Roll button (TouchLayout slot a): don't offer the same thing twice
     const coverButton = this.pc.device === 'touch' && this.touchMode() === 'combat';

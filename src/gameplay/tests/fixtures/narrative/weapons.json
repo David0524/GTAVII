@@ -138,7 +138,7 @@
     },
     {
       "id": "item.tire_iron",
-      "name": "Tyre iron",
+      "name": "Tire iron",
       "tier": "melee",
       "class": "blunt",
       "price": 3,
