@@ -77,7 +77,7 @@ export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number,
     k.box(x - pitch / 2 - 0.02, y, z - 0.18, x - pitch / 2 + 0.02, y + 0.62, z + 0.3, iron, { occlude: false });
     k.box(x - pitch / 2 - 0.035, y + 0.62, z - 0.12, x - pitch / 2 + 0.035, y + 0.66, z + 0.32, wood, { occlude: false });   // armrest
     if (up) k.box(x - 0.22, y + 0.2, z - 0.04, x + 0.22, y + 0.62, z + 0.06, plush, { occlude: false });                       // folded up
-    else { k.box(x - 0.22, y + 0.36, z - 0.02, x + 0.22, y + 0.46, z + 0.4, torn ? tint(plush, '#4a1410') : plush, { occlude: false }); k.box(x - 0.2, y + 0.3, z, x + 0.2, y + 0.36, z + 0.36, iron, { occlude: false }); }
+    else { k.box(x - 0.22, y + 0.36, z - 0.02, x + 0.22, y + 0.46, z + 0.4, torn ? tint(plush, '#4a1410') : plush, { occlude: false }); k.box(x - pitch / 2 + 0.02, y + 0.3, z, x + pitch / 2 - 0.02, y + 0.36, z + 0.36, iron, { occlude: false }); }   // the seat pan spans standard to standard (validator: it hovered)
     k.box(x - 0.23, y + 0.42, z - 0.14, x + 0.23, y + 0.8, z - 0.05, plush, { occlude: false });                              // lower back
     k.box(x - 0.23, y + 0.8, z - 0.19, x + 0.23, y + 1.0, z - 0.1, plush, { occlude: false });                                // upper back, reclined
     k.box(x - 0.24, y + 0.4, z - 0.22, x + 0.24, y + 1.0, z - 0.19, wood, { occlude: false });                                // the back shell

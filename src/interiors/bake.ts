@@ -75,6 +75,7 @@ export interface BakeOpts { quality: 'low' | 'medium' | 'high' | 'ultra'; occlud
 class Contacts {
   private grid = new Map<number, number[]>();
   constructor(private boxes: Box[]) {
+    boxes = this.boxes = boxes.filter((b) => !(b[4] - b[1] < 0.03 && Math.max(b[3] - b[0], b[5] - b[2]) > 0.3));   // rugs, runners, decals: no contact shadow
     boxes.forEach((b, i) => {
       const m = 0.6;
       for (let gx = Math.floor((b[0] - m) * 2); gx <= Math.floor((b[3] + m) * 2); gx++) for (let gz = Math.floor((b[2] - m) * 2); gz <= Math.floor((b[5] + m) * 2); gz++) {

@@ -139,8 +139,11 @@ export class Kit {
   private riserDone = false;
   /** prop AABBs for baked contact shadows (art pass v3): every non-architectural, non-glass solid that is not a flat floor decal */
   readonly contacts: [number, number, number, number, number, number][] = [];
+  /** typed scale records for the validator (validate.ts SCALE): lamp_shade, bed, nightstand, towel, door, chair, sofa ... */
+  readonly records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] = [];
+  record(type: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) { this.records.push({ type, box: [Math.min(x0, x1), Math.min(y0, y1) + this.oy, Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1) + this.oy, Math.max(z0, z1)], cell: this.cur }); }
   private contact(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, glass?: boolean) {
-    if (this.arch || glass || (y1 - y0 < 0.03 && Math.max(x1 - x0, z1 - z0) > 0.3) || Math.max(x1 - x0, z1 - z0) < 0.02) return;
+    if (this.arch || glass || Math.max(x1 - x0, z1 - z0) < 0.012) return;   // thin wide boards stay (shelves, tabletops): the bake skips them, the validator needs them
     this.contacts.push([x0, y0, z0, x1, y1, z1]);
   }
   cur = 0;
@@ -306,6 +309,7 @@ export class Kit {
   loft(rings: V3[][], mat: Mat, o: { capEnd?: boolean; capStart?: boolean; flip?: boolean } = {}) {
     this.countProp();
     if (this.oy) rings = rings.map((rg) => rg.map((p) => [p[0], p[1] + this.oy, p[2]] as V3));
+    { const f = rings.flat(); this.contact(Math.min(...f.map((p) => p[0])), Math.min(...f.map((p) => p[1])), Math.min(...f.map((p) => p[2])), Math.max(...f.map((p) => p[0])), Math.max(...f.map((p) => p[1])), Math.max(...f.map((p) => p[2]))); }
     const mb = this.m, R = rings.length, S = rings[0].length;
     const nrm: V3[][] = rings.map((ring) => ring.map(() => [0, 0, 0] as V3));
     const add = (i: number, j: number, n: V3) => { const q = nrm[i][j]; q[0] += n[0]; q[1] += n[1]; q[2] += n[2]; };
@@ -339,6 +343,7 @@ export class Kit {
     this.countProp();
     if (this.oy) { a = [a[0], a[1] + this.oy, a[2]]; b = [b[0], b[1] + this.oy, b[2]]; }
     if (this.low) seg = Math.max(5, Math.round(seg * 0.6));
+    this.contact(Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r, Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r);
     const mb = this.m, d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(d[0], d[1], d[2]); if (L < 1e-4) return;
     const w = [d[0] / L, d[1] / L, d[2] / L], up = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
     let u = [up[1] * w[2] - up[2] * w[1], up[2] * w[0] - up[0] * w[2], up[0] * w[1] - up[1] * w[0]]; const ul = Math.hypot(u[0], u[1], u[2]); u = u.map((x) => x / ul);
@@ -649,6 +654,7 @@ export class Kit {
   door(id: string, hx: number, y: number, hz: number, w: number, h: number, yaw: number, swing: 1 | -1, o: { locked?: boolean; cellA?: number; cellB?: number; street?: boolean; glazed?: boolean; mat?: Mat; key?: string } = {}) {
     const mb = new MeshB(), mat = o.mat ?? M.woodDark, t = 0.045;
     const glazed = o.glazed ?? false;
+    this.record('door', hx, y - this.oy, hz, hx + Math.cos(yaw) * w, y - this.oy + h, hz - Math.sin(yaw) * w);
     const panel = (x0: number, x1: number, y0: number, y1: number) => {
       // both faces + edges, leaf frame: x along leaf, y up, z thickness
       mb.quad([x0, y0, t], [x1 - x0, 0, 0], [0, y1 - y0, 0], [0, 0, 1], mat, 99, [x0, y0]);

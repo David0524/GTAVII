@@ -59,7 +59,7 @@ export function buildCorwinShaft(s: ShaftCtx) {
   const shaft = k.cell('interior.corwin_elevator_shaft', [sx0, yb, sz0, sx1, s.roofY, sz1], -1);
   k.use(shaft);
   k.portalRect(base, shaft, sx0, zl + 0.45, sx0, zl + 1.25, yb, yb + 2.0);
-  k.door(`${s.uid}:pit`, sx0 - 0.02, yb, zl + 0.45, 0.8, 2.0, Math.PI / 2, -1, { cellA: base, cellB: shaft, mat: tint(M.steel, '#4a4a44', { wear: 0.8 }) });
+  k.door(`${s.uid}:pit`, sx0 - 0.02, yb, zl + 0.45, 0.8, 2.0, -Math.PI / 2, 1,   /* validator: the leaf ran away from the opening */ { cellA: base, cellB: shaft, mat: tint(M.steel, '#4a4a44', { wear: 0.8 }) });
   const served = [0, 8 * fh, 10 * fh].filter((y) => y < s.roofY - 2.5);
   const front = served.map((y) => ({ s0: (ex - 0.55) - sx0, s1: (ex + 0.55) - sx0, y0: y, y1: y + 2.3 }));
   k.wall(sx0, sz0, sx1, sz0, yb, s.roofY, SOOT, 1, front, { collide: true });

@@ -15,7 +15,7 @@ export const GROUPS: Record<string, string[]> = {
   vendors: ['vendor.steam', 'vendor.sizzle', 'vendor.roaster', 'vendor.bell', 'vendor.chime', 'vendor.change', 'vendor.spill', 'vendor.rag', 'cart.rattle'],
   combat: ['gun.snub', 'gun.pistol', 'gun.sawnoff', 'gun.rifle', 'gun.smg', 'gun.far.handgun', 'gun.far.shotgun', 'gun.far.rifle', 'gun.tail', 'bullet.crack', 'impact.flesh', 'impact.water', 'shell.brass', 'shell.hull', 'gun.cheap', 'gun.service', 'gun.magnum', 'gun.shotgun', 'gun.pump', 'gun.dry', 'gun.reload', 'bullet.whiz', 'bullet.ricochet', 'impact.brick', 'impact.metal', 'impact.wood', 'impact.dirt', 'glass', 'test.click'],
   movement: ['step.granite', 'step.subwaytile', 'step.stoop', 'step.iron', 'step.rung', 'step.gravel', 'fence.rattle', 'foley.cloth', 'foley.vault', 'foley.climb', 'foley.land', 'foley.roll', 'foley.ragdoll', 'paper.crumple'],
-  interior: ['flap.clack', 'pa.chime', 'billiard.click', 'register.ring', 'teleprinter', 'air.ratchet', 'clipper.buzz', 'keycut', 'step.wood', 'step.tile', 'phone.ring', 'elevator.call', 'elevator.doors', 'elevator.gate', 'elevator.ding', 'elevator.ride'],
+  interior: ['monitor.beep', 'radiator.knock', 'flap.clack', 'pa.chime', 'billiard.click', 'register.ring', 'teleprinter', 'air.ratchet', 'clipper.buzz', 'keycut', 'step.wood', 'step.tile', 'phone.ring', 'elevator.call', 'elevator.doors', 'elevator.gate', 'elevator.ding', 'elevator.ride'],
   garment: ['cart.rattle', 'dock.bang', 'jackhammer', 'truck.compactor'],
   district: ['bed.idle', 'bed.arcade', 'bed.leaves'],
   park: ['bird.sparrow', 'bird.starling', 'bird.pigeon', 'bird.robin', 'bird.dove', 'chess.clack', 'pigeon.flutter'],

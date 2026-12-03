@@ -10,7 +10,7 @@ import type { Voice, SourceGraph } from '../core/voices';
 import { bufferSource, acUnitSource, humSource, windSource, gratingSource, workletSource, type GratingHandle } from '../synth/live';
 import type { RadioSystem } from '../radio/radio';
 import { Rng } from '../worklets/dsp';
-import { recipeFor, type Recipe, type Layer } from './roomRecipes';
+import { recipeFor, type Recipe, type Layer, type Season } from './roomRecipes';
 
 /** Sizzle/rattle/needle textures: amplitude-modulated band-limited noise. */
 function textured(ctx: BaseAudioContext, buf: AudioBuffer, f: number, q: number, am: number, depth: number, gain: number): SourceGraph {
@@ -20,6 +20,10 @@ function textured(ctx: BaseAudioContext, buf: AudioBuffer, f: number, q: number,
   const nodes: AudioNode[] = [n, bp, g, lfo, lg];
   return { output: g, start: (w, o) => { n.start(w, o % buf.duration); lfo.start(w); }, stop: (w) => { try { n.stop(w); lfo.stop(w); } catch { /* */ } }, dispose: () => { for (const x of nodes) { try { (x as AudioScheduledSourceNode).stop?.(); } catch { /* */ } x.disconnect(); } } };
 }
+function lowpassed(ctx: BaseAudioContext, g: SourceGraph, f: number): SourceGraph {
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = f; lp.Q.value = 0.6; g.output.connect(lp);
+  return { output: lp, start: (w, o) => g.start(w, o), stop: (w) => g.stop(w), dispose: () => { g.dispose(); lp.disconnect(); }, setPitch: () => {} };
+}
 function mix(ctx: BaseAudioContext, parts: SourceGraph[]): SourceGraph {
   const out = ctx.createGain(); for (const p of parts) p.output.connect(out);
   return { output: out, start: (w, o) => parts.forEach((p) => p.start(w, o)), stop: (w) => parts.forEach((p) => p.stop(w)), dispose: () => { parts.forEach((p) => p.dispose()); out.disconnect(); }, setPitch: () => {} };
@@ -27,8 +31,8 @@ function mix(ctx: BaseAudioContext, parts: SourceGraph[]): SourceGraph {
 
 /** Interiors without the recorded room air (open to the sky, or full of trains). */
 const NO_AIR = new Set(['rooftop', 'subway']);
-/** Recorded room air under the recipe (measured: tools/audio/realism-check.ts). */
-const ROOM_AIR = 0.14;
+/** Recorded room air: dB under the room tone as measured while it plays (RMS), and a ceiling on its gain. */
+const AIR_UNDER = 12, ROOM_AIR_MAX = 0.3;
 
 /** Kinds with hand-built graphs below (cinema film, subway trains, rooftop wind, the original bar/diner...). */
 const LEGACY = new Set(['cinema', 'subway', 'rooftop', 'stairwell']);
@@ -47,26 +51,38 @@ export class RoomTone {
       this.evT = (this.recipe?.events ?? []).map((e) => this.rng.range(0.3, 1) * e[1]);
       if (kind) this.voice = this.start(kind);
     }
-    this.blend = Math.max(0, Math.min(1, blend)); this.voice?.setGain(this.blend); this.air?.setGain(this.blend * ROOM_AIR);
+    this.blend = Math.max(0, Math.min(1, blend)); this.voice?.setGain(this.blend); this.air?.setGain(this.blend * this.airK);
   }
   private blend = 0;
+  /** New York's heating season: October through May (steam heat on). */
+  private inSeason(s?: Season) { if (!s) return true; const mo = +this.env.clock.date.slice(5, 7); const heat = mo >= 10 || mo <= 5; return s === 'heat' ? heat : !heat; }
   /**
    * The room's air: a CC0 recording of a city apartment's room tone (traffic through the walls, the building's own
    * low hum) under the synthesized recipe, in every interior but the open or train-filled ones. Starts once resident;
-   * without it the recipe plays alone, as before. Level: ROOM_AIR (realism-check: ~10 dB under the recipe).
+   * without it the recipe plays alone, as before.
+   * Level: AIR_UNDER dB under the room's own tone, measured as it plays (an analyser on the recipe's output, read four
+   * times a second, mean square smoothed over ~3 s). A fixed level sat only ~4 dB under the quiet rooms and made them
+   * sound alike (tools/audio/rooms-check.ts B); a room's noise floor follows the room.
    */
+  private tap: AnalyserNode | null = null; private recipeMs = 0; private airMs = 0; private airK = 0; private tapT = 0; private tapBuf = new Float32Array(2048);
   private air: Voice | null = null;
-  private airUpdate() {
+  private airUpdate(dt: number) {
+    if (this.air && this.tap && (this.tapT += dt) >= 0.25) {
+      this.tapT = 0; this.tap.getFloatTimeDomainData(this.tapBuf); let e = 0; for (const v of this.tapBuf) e += v * v; e /= this.tapBuf.length;
+      this.recipeMs = this.recipeMs ? this.recipeMs + (e - this.recipeMs) * 0.08 : e;
+      this.airK = this.airMs > 0 ? Math.min(ROOM_AIR_MAX, Math.sqrt(this.recipeMs / this.airMs) * 10 ** (-AIR_UNDER / 20)) : 0; this.air.setGain(this.blend * this.airK);
+    }
     if (this.air || !this.kind || NO_AIR.has(this.kind) || !this.env.recordings) { if (this.air && !this.env.recordings) { this.air.stop(0.3); this.air = null; } return; }
     const buf = this.env.bank.get('rec.room', 0); if (!buf) return;
-    this.air = this.env.vm.play({ name: `room.air`, bus: 'ambience', category: 'bed', priority: 5, loop: true, gain: this.blend * ROOM_AIR, room: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
+    { const x = buf.getChannelData(0); let e = 0; for (let i = 0; i < x.length; i++) e += x[i] * x[i]; this.airMs = e / x.length; } this.airK = 0;
+    this.air = this.env.vm.play({ name: `room.air`, bus: 'ambience', category: 'bed', priority: 5, loop: true, gain: 0, room: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
   }
 
   private start(kind: string): Voice | null {
     const env = this.env, noise = env.noise;
     const recipe = this.recipe;
     const build = (ctx: BaseAudioContext): SourceGraph => {
-      if (recipe) return mix(ctx, recipe.layers.map((l) => this.layer(ctx, l)));
+      if (recipe) return mix(ctx, recipe.layers.filter((l) => this.inSeason(l.season)).map((l) => this.layer(ctx, l)));
       switch (kind) {
         case 'diner': return mix(ctx, [acUnitSource(ctx, noise, 11), textured(ctx, noise.white, 5200, 0.8, 9, 0.6, 0.05)]);
         case 'bar': { const w = workletSource(ctx, 't74-walla', 2, { seed: 77, talkers: 4 }); w.node.parameters.get('density')!.value = 0.5; w.node.parameters.get('gain')!.value = 0.5; return this.radio.enabled ? mix(ctx, [this.radio.worldSpeaker(ctx, this.radio.stations[0].id, 'bar'), w.graph]) : w.graph; }
@@ -80,7 +96,8 @@ export class RoomTone {
         default: return acUnitSource(ctx, noise, 14);
       }
     };
-    return env.vm.play({ name: `room.${kind}`, bus: 'ambience', category: 'bed', priority: 6, loop: true, gain: 0, room: true, build });
+    const tapped = (ctx: BaseAudioContext): SourceGraph => { const g = build(ctx), an = ctx.createAnalyser(); an.fftSize = 2048; g.output.connect(an); this.tap = an; this.recipeMs = 0; const d = g.dispose; g.dispose = () => { an.disconnect(); if (this.tap === an) this.tap = null; d(); }; return g; };
+    return env.vm.play({ name: `room.${kind}`, bus: 'ambience', category: 'bed', priority: 6, loop: true, gain: 0, room: true, build: tapped });
   }
 
   private layer(ctx: BaseAudioContext, l: Layer): SourceGraph {
@@ -90,7 +107,8 @@ export class RoomTone {
       case 'hum': return scale(humSource(ctx, noise), l.gain ?? 1);
       case 'wind': return scale(windSource(ctx, noise, l.seed), l.gain ?? 1);
       case 'tex': return textured(ctx, l.noise === 'white' ? noise.white : l.noise === 'pink' ? noise.pink : noise.brown, l.f, l.q, l.am, l.depth, l.gain);
-      case 'walla': { const w = workletSource(ctx, 't74-walla', 2, { seed: 70 + l.talkers, talkers: l.talkers }); w.node.parameters.get('density')!.value = l.density; w.node.parameters.get('excite')!.value = l.excite ?? 0.2; w.node.parameters.get('gain')!.value = l.gain; return w.graph; }
+      case 'walla': { const w = workletSource(ctx, 't74-walla', 2, { seed: 70 + l.talkers, talkers: l.talkers }); w.node.parameters.get('density')!.value = l.density; w.node.parameters.get('excite')!.value = l.excite ?? 0.2; w.node.parameters.get('gain')!.value = l.gain; return l.lp ? lowpassed(ctx, w.graph, l.lp) : w.graph; }
+      case 'film': { const m = workletSource(ctx, 't74-music', 2, {}); m.node.port.postMessage({ cmd: 'track', seed: 1959, bpm: 70, style: 1, offset: 0, gain: l.gain }); const g = lowpassed(ctx, m.graph, l.lp); const d = g.dispose; g.dispose = () => { m.node.port.postMessage({ cmd: 'dispose' }); d(); }; return g; }
     }
   }
 
@@ -98,11 +116,11 @@ export class RoomTone {
   get reverbKind() { return this.recipe?.reverb ?? this.kind; }
 
   update(dt: number) {
-    this.airUpdate();
+    this.airUpdate(dt);
     if (!this.kind || !this.voice) return;
     // The room's signature one-shots, a few metres off in the room, scaled by the doorway blend.
     const ev = this.recipe?.events; if (ev && this.env.live) ev.forEach((e, i) => {
-      if ((this.evT[i] -= dt) > 0) return; this.evT[i] = e[1] * this.rng.range(0.5, 1.5);
+      if ((this.evT[i] -= dt) > 0) return; this.evT[i] = e[1] * this.rng.range(0.5, 1.5); if (!this.inSeason(e[5])) return;
       const l = this.env.vm.listener.position, a = this.rng.range(0, Math.PI * 2), d = this.rng.range(2, 6);
       this.env.oneShot(e[0], { category: 'emitter', bus: 'ambience', room: true, gain: e[2] * this.voice!.gain, at: [l[0] + Math.cos(a) * d, l[1] - 0.6, l[2] + Math.sin(a) * d], rate: this.rng.range(e[3], e[4]) });
     });

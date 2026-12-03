@@ -98,6 +98,8 @@ export class VoiceManager {
   private graveyard: { at: number; v: { src: SourceGraph; chain: Voice['chain'] } }[] = [];
   private rr = 0;
   listener: Listener = { position: [0, 1.7, 0], forward: [0, 0, -1], up: [0, 1, 0], velocity: [0, 0, 0] };
+  /** Plays per voice name since start (tests: did a room's signature events fire). */
+  plays: Record<string, number> = {};
   stats = { real: 0, virtual: 0, total: 0, peakReal: 0, stolen: 0, promoted: 0, demoted: 0, occlusionChecks: 0, updateMs: 0 };
   /** Extra gain on outdoor positional voices while the listener is inside (walls). */
   insideGain = 1; insideLp = 20000;
@@ -108,7 +110,7 @@ export class VoiceManager {
 
   play(o: VoiceOptions): Voice {
     const v = new Voice(o, this.ctx.currentTime);
-    this.voices.push(v);
+    this.voices.push(v); this.plays[o.name] = (this.plays[o.name] ?? 0) + 1;
     return v;
   }
 

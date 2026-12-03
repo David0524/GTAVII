@@ -101,7 +101,7 @@ export function genArden(c: GenCtx) {
   const bx0 = sx1 + 0.12, bx1 = Math.max(bx0 + 2.6, L.x0 - 0.25), rz0 = sz0, rz1 = sz1;
   const boil = k.cell('arden_boiler', [bx0, 0, rz0, bx1, H, rz1], 0);
   k.portalRect(svc, boil, sx1, sz0 + 0.3, sx1, sz0 + 1.1, 0, 2.05);
-  k.door(`${u.id}:boiler`, sx1 + 0.05, 0, sz0 + 0.3, 0.8, 2.05, Math.PI / 2, -1, { cellA: svc, cellB: boil, mat: tint(M.steel, '#4a4a44') });
+  k.door(`${u.id}:boiler`, sx1 + 0.05, 0, sz0 + 0.3, 0.8, 2.05, -Math.PI / 2, 1, { cellA: svc, cellB: boil, mat: tint(M.steel, '#4a4a44') });
   k.room(bx0, rz0, bx1, rz1, 0, H, { floor: M.concrete, wall: tint(M.brickPainted, '#8a7a62'), ceiling: tint(M.concrete, '#5a5650') }, { x0: [{ s0: (rz1 - rz0) - 1.1, s1: (rz1 - rz0) - 0.3, y0: 0, y1: 2.05 }] });
   // boiler: riveted fire-tube boiler along z (dressing kit), coal bunker with the street chute, the bench in a work-light
   // pool; the cash box sits on the shelf under the bench, in shadow (findable, not lit)
