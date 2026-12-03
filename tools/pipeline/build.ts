@@ -405,6 +405,17 @@ for (const r of RESTORED_BUILDINGS) {
 const DRIVABLE = new Set(['motorway', 'motorway_link', 'trunk', 'primary', 'primary_link', 'secondary', 'secondary_link', 'tertiary', 'residential', 'unclassified', 'living_street']);
 /** `grade`: 0 at street level; 1 elevated (Park Ave viaduct: bridge / layer > 0); -1 below grade (tunnels and
  *  their portal ramps). Non-zero grades are not paved at ground level and get no lights or furniture. */
+/**
+ * 1974 names (narrative, docs/narrative/STREET_NAMES_1974.md, 2026-12-03): OSM carries some post-1974 names. '' = no
+ * public name in 1974 (unnamed; UI and route calls fall back to the nearest named cross street). Only the name changes:
+ * width and grade stay keyed on the OSM name. Galvin Avenue and Tunnel Exit Street are kept (flagged "verify").
+ */
+const RENAME_1974: Record<string, string> = {
+  'Hudson Boulevard East': '',      // opened 2015 over the Hudson Yards; open rail yard in 1974
+  'Hudson Boulevard West': '',
+  'West 27th Drive': '',            // a modern West Chelsea access drive
+  'Lincoln Tunnel Expressway': 'Lincoln Tunnel Approach',
+};
 interface Street { name: string; cls: string; width: number; oneway: number; pts: P[]; changed?: boolean; grade?: number }
 const streets: Street[] = [];
 const dirStats: Record<string, number> = {};
@@ -434,7 +445,7 @@ for (const w of ways) {
   let width = roadwayWidth(name, hw);
   if (era?.dir === 'two' && (t.oneway === 'yes' || t.oneway === '1' || t.oneway === '-1')) width /= 2;
   const grade = t.bridge === 'yes' || (t.layer && parseInt(t.layer) > 0) ? 1 : /Tunnel/.test(name) ? -1 : 0;
-  streets.push({ name, cls: hw, width, oneway, pts, changed, grade });
+  streets.push({ name: RENAME_1974[name] ?? name, cls: hw, width, oneway, pts, changed, grade });
 }
 log(`streets: ${streets.length}; 1974 direction overrides applied to`, dirStats);
 

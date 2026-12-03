@@ -8,711 +8,708 @@
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.garment · player_running | 12 | 6/11 | 65% | 1% |
-| barks.garment · greet | 12 | 3/6 | 25% | 0% |
-| barks.commuter · player_running | 12 | 2/5 | 18% | 0% |
-| barks.garment · collision | 9 | 1/4 | 12% | 0% |
-| barks.sro · player_running | 8 | 1/4 | 13% | 0% |
-| barks.deuce · player_running | 12 | 1/4 | 6% | 0% |
+| barks.garment · player_running | 16 | 6/11 | 58% | 0% |
+| barks.garment · greet | 12 | 3/6 | 26% | 0% |
+| barks.commuter · player_running | 16 | 2/5 | 16% | 0% |
+| barks.garment · collision | 9 | 1/4 | 13% | 0% |
+| barks.sro · player_running | 8 | 1/4 | 12% | 0% |
+| barks.deuce · player_running | 18 | 1/4 | 4% | 0% |
+| barks.shopper · player_running | 10 | 1/3 | 6% | 0% |
 | barks.hells_kitchen · player_running | 12 | 1/3 | 5% | 0% |
-| barks.commuter · greet | 11 | 1/3 | 6% | 0% |
-| barks.shopper · player_running | 10 | 1/3 | 7% | 0% |
-| barks.office · player_running | 10 | 1/3 | 6% | 0% |
+| barks.commuter · greet | 11 | 1/3 | 5% | 0% |
+| barks.office · player_running | 10 | 1/3 | 7% | 0% |
 | barks.wholesaler · player_running | 5 | 1/3 | 7% | 0% |
-| barks.office · greet | 9 | 0/2 | 2% | 0% |
+| barks.commuter · collision | 8 | 0/2 | 3% | 0% |
+| barks.office · greet | 9 | 0/2 | 3% | 0% |
 | barks.service · player_running | 6 | 1/2 | 5% | 0% |
 | barks.chelsea · player_running | 12 | 1/2 | 2% | 0% |
-| barks.commuter · collision | 8 | 0/2 | 3% | 0% |
-| barks.sro · greet | 8 | 1/2 | 4% | 0% |
+| barks.sro · collision | 6 | 0/2 | 2% | 0% |
 | barks.garment · idle | 5 | 1/2 | 5% | 0% |
-| barks.sro · collision | 6 | 0/2 | 1% | 0% |
-| barks.shopper · greet | 9 | 0/2 | 2% | 0% |
+| barks.sro · greet | 8 | 1/2 | 3% | 0% |
+| barks.hells_kitchen · collision | 10 | 0/2 | 0% | 0% |
+| barks.deuce · greet | 16 | 0/2 | 1% | 0% |
 | barks.hells_kitchen · greet | 12 | 0/2 | 1% | 0% |
 | barks.service · greet | 6 | 0/2 | 2% | 0% |
-| barks.wholesaler · greet | 5 | 0/2 | 1% | 0% |
-| barks.neighbor · player_running | 5 | 0/2 | 1% | 0% |
-| barks.chelsea · greet | 12 | 0/2 | 1% | 0% |
-| barks.deuce · greet | 12 | 0/2 | 1% | 0% |
+| barks.wholesaler · greet | 5 | 0/2 | 2% | 0% |
 | barks.deuce · collision | 9 | 0/2 | 1% | 0% |
+| barks.shopper · greet | 9 | 0/2 | 2% | 0% |
+| barks.neighbor · player_running | 5 | 0/2 | 2% | 0% |
+| barks.chelsea · greet | 12 | 0/2 | 1% | 0% |
 | barks.office · collision | 7 | 0/2 | 1% | 0% |
 | barks.wholesaler · collision | 4 | 0/1 | 1% | 0% |
 | barks.park · greet | 3 | 0/1 | 0% | 0% |
 | barks.shopper · collision | 7 | 0/1 | 1% | 0% |
-| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
-| barks.commuter · idle | 8 | 0/1 | 0% | 0% |
 | barks.park · player_running | 4 | 0/1 | 1% | 0% |
-| barks.beat_cop · player_running | 3 | 0/1 | 1% | 0% |
-| barks.hells_kitchen · idle | 5 | 0/1 | 0% | 0% |
-| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.service · idle | 5 | 0/1 | 0% | 0% |
+| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
+| barks.wholesaler · idle | 9 | 0/1 | 0% | 0% |
 | barks.shopper · idle | 10 | 0/1 | 0% | 0% |
-| barks.beat_cop · greet | 4 | 0/1 | 0% | 0% |
 | barks.sro · idle | 8 | 0/1 | 0% | 0% |
-| barks.office · idle | 9 | 0/1 | 0% | 0% |
-| barks.park · collision | 3 | 0/1 | 0% | 0% |
 | barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
-| barks.beat_cop · collision | 2 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · idle | 5 | 0/1 | 0% | 0% |
+| barks.park · collision | 3 | 0/1 | 0% | 0% |
 | barks.service · collision | 4 | 0/1 | 1% | 0% |
+| barks.beat_cop · player_running | 3 | 0/1 | 1% | 0% |
+| barks.commuter · idle | 8 | 0/1 | 0% | 0% |
+| barks.beat_cop · greet | 4 | 0/1 | 0% | 0% |
+| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.beat_cop · collision | 2 | 0/1 | 0% | 0% |
+| barks.neighbor · idle | 3 | 0/1 | 0% | 0% |
 | barks.chelsea · idle | 5 | 0/1 | 0% | 0% |
 | barks.deuce · idle | 10 | 0/1 | 0% | 0% |
-| barks.service · idle | 5 | 0/1 | 0% | 0% |
-| barks.wholesaler · idle | 9 | 0/1 | 0% | 0% |
-| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
+| barks.office · idle | 9 | 0/1 | 0% | 0% |
+| barks.truck_driver · player_running | 1 | 0/1 | 0% | 0% |
 
 ## Garment District, night
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.deuce · player_running | 12 | 1/4 | 8% | 0% |
-| barks.commuter · player_running | 12 | 1/3 | 3% | 0% |
-| barks.deuce · collision | 9 | 1/3 | 7% | 0% |
-| barks.deuce · night | 5 | 0/2 | 4% | 0% |
-| barks.deuce · greet | 12 | 0/2 | 2% | 0% |
-| barks.park · player_running | 4 | 0/2 | 1% | 0% |
-| barks.commuter · collision | 8 | 1/2 | 4% | 0% |
-| barks.strip · collision | 6 | 0/2 | 2% | 0% |
+| barks.deuce · player_running | 18 | 1/4 | 5% | 0% |
+| barks.commuter · collision | 8 | 1/3 | 4% | 0% |
+| barks.commuter · player_running | 16 | 1/3 | 3% | 0% |
+| barks.deuce · collision | 9 | 1/3 | 5% | 0% |
+| barks.service · player_running | 6 | 1/2 | 5% | 0% |
+| barks.chelsea · player_running | 12 | 0/2 | 0% | 0% |
+| barks.deuce · night | 5 | 0/2 | 3% | 0% |
+| barks.service · collision | 4 | 0/2 | 4% | 0% |
 | barks.sro · player_running | 8 | 0/2 | 1% | 0% |
-| barks.strip · player_running | 8 | 0/2 | 2% | 0% |
-| barks.commuter · greet | 11 | 0/2 | 1% | 0% |
 | barks.commuter · night | 4 | 0/2 | 2% | 0% |
-| barks.service · player_running | 6 | 1/2 | 4% | 0% |
-| barks.garment · player_running | 12 | 0/2 | 0% | 0% |
 | barks.sro · collision | 6 | 0/2 | 1% | 0% |
-| barks.service · collision | 4 | 0/2 | 5% | 0% |
-| barks.chelsea · collision | 10 | 0/1 | 1% | 0% |
-| barks.park · collision | 3 | 0/1 | 1% | 0% |
-| barks.chelsea · player_running | 12 | 0/1 | 0% | 0% |
-| barks.plainclothes · greet | 4 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · player_running | 12 | 0/1 | 1% | 0% |
-| barks.hells_kitchen · night | 4 | 0/1 | 0% | 0% |
-| barks.strip · night | 4 | 0/1 | 1% | 0% |
+| barks.strip · player_running | 8 | 0/2 | 2% | 0% |
+| barks.garment · player_running | 16 | 0/2 | 0% | 0% |
+| barks.strip · collision | 6 | 0/2 | 1% | 0% |
+| barks.deuce · greet | 16 | 0/2 | 1% | 0% |
+| barks.commuter · greet | 11 | 0/2 | 1% | 0% |
+| barks.service · greet | 6 | 0/1 | 1% | 0% |
+| barks.shopper · player_running | 10 | 0/1 | 0% | 0% |
 | barks.service · night | 4 | 0/1 | 1% | 0% |
 | barks.neighbor · player_running | 5 | 0/1 | 0% | 0% |
-| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
-| barks.plainclothes · collision | 3 | 0/1 | 0% | 0% |
-| barks.garment · greet | 12 | 0/1 | 0% | 0% |
-| barks.wholesaler · player_running | 5 | 0/1 | 0% | 0% |
-| barks.garment · collision | 9 | 0/1 | 0% | 0% |
-| barks.shopper · player_running | 10 | 0/1 | 0% | 0% |
-| barks.service · greet | 6 | 0/1 | 1% | 0% |
-| barks.beat_cop · collision | 2 | 0/1 | 0% | 0% |
-| barks.beat_cop · player_running | 3 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · collision | 10 | 0/1 | 1% | 0% |
-| barks.sro · greet | 8 | 0/1 | 0% | 0% |
-| barks.shopper · greet | 9 | 0/1 | 0% | 0% |
-| barks.shopper · collision | 7 | 0/1 | 0% | 0% |
-| barks.park · night | 4 | 0/1 | 0% | 0% |
-| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
-| barks.sro · night | 4 | 0/1 | 0% | 0% |
-| barks.chelsea · night | 4 | 0/1 | 0% | 0% |
-| barks.garment · night | 4 | 0/1 | 0% | 0% |
-| barks.plainclothes · night | 4 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · greet | 12 | 0/1 | 0% | 0% |
-| barks.office · player_running | 10 | 0/1 | 0% | 0% |
-| barks.park · greet | 3 | 0/1 | 0% | 0% |
 | barks.shopper · night | 4 | 0/1 | 0% | 0% |
-| barks.strip · greet | 8 | 0/1 | 0% | 0% |
+| barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
+| barks.sro · night | 4 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · player_running | 12 | 0/1 | 0% | 0% |
+| barks.chelsea · night | 4 | 0/1 | 0% | 0% |
+| barks.strip · night | 4 | 0/1 | 0% | 0% |
+| barks.park · player_running | 4 | 0/1 | 1% | 0% |
 | barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
+| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
+| barks.shopper · collision | 7 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · night | 4 | 0/1 | 0% | 0% |
+| barks.park · greet | 3 | 0/1 | 0% | 0% |
+| barks.garment · collision | 9 | 0/1 | 1% | 0% |
+| barks.garment · night | 4 | 0/1 | 0% | 0% |
+| barks.sro · greet | 8 | 0/1 | 0% | 0% |
+| barks.garment · greet | 12 | 0/1 | 0% | 0% |
+| barks.park · collision | 3 | 0/1 | 1% | 0% |
+| barks.beat_cop · player_running | 3 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · greet | 12 | 0/1 | 0% | 0% |
+| barks.plainclothes · player_running | 3 | 0/1 | 1% | 0% |
+| barks.plainclothes · collision | 3 | 0/1 | 0% | 0% |
+| barks.park · night | 4 | 0/1 | 0% | 0% |
 | barks.neighbor · night | 4 | 0/1 | 0% | 0% |
-| barks.plainclothes · player_running | 3 | 0/1 | 0% | 0% |
+| barks.beat_cop · collision | 2 | 0/1 | 0% | 0% |
+| barks.strip · greet | 8 | 0/1 | 0% | 0% |
+| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.shopper · greet | 9 | 0/1 | 0% | 0% |
+| barks.plainclothes · greet | 4 | 0/1 | 0% | 0% |
+| barks.plainclothes · night | 4 | 0/1 | 0% | 0% |
 | barks.beat_cop · night | 4 | 0/1 | 0% | 0% |
+| barks.wholesaler · player_running | 5 | 0/1 | 0% | 0% |
 
 ## the Deuce, day
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.commuter · player_running | 12 | 5/10 | 58% | 1% |
-| barks.deuce · player_running | 12 | 4/8 | 43% | 0% |
+| barks.commuter · player_running | 16 | 5/10 | 52% | 0% |
+| barks.deuce · player_running | 18 | 4/8 | 30% | 0% |
 | barks.commuter · greet | 11 | 3/6 | 24% | 0% |
-| barks.garment · player_running | 12 | 2/6 | 18% | 0% |
-| barks.shopper · player_running | 10 | 2/4 | 13% | 0% |
-| barks.commuter · collision | 8 | 1/4 | 13% | 0% |
-| barks.deuce · greet | 12 | 2/4 | 14% | 0% |
+| barks.garment · player_running | 16 | 2/5 | 16% | 0% |
+| barks.commuter · collision | 8 | 1/4 | 12% | 0% |
+| barks.deuce · greet | 16 | 2/4 | 11% | 0% |
+| barks.shopper · player_running | 10 | 2/4 | 12% | 0% |
 | barks.service · player_running | 6 | 1/3 | 11% | 0% |
-| barks.deuce · collision | 9 | 1/3 | 7% | 0% |
+| barks.deuce · collision | 9 | 1/3 | 8% | 0% |
+| barks.shopper · greet | 9 | 1/3 | 4% | 0% |
 | barks.garment · greet | 12 | 1/3 | 5% | 0% |
-| barks.shopper · greet | 9 | 1/3 | 3% | 0% |
-| barks.hells_kitchen · player_running | 12 | 1/3 | 2% | 0% |
-| barks.hells_kitchen · greet | 12 | 0/2 | 1% | 0% |
-| barks.commuter · idle | 8 | 1/2 | 3% | 0% |
-| barks.beat_cop · player_running | 3 | 0/2 | 6% | 0% |
-| barks.deuce · idle | 10 | 0/2 | 1% | 0% |
-| barks.wholesaler · player_running | 5 | 0/2 | 3% | 0% |
-| barks.service · greet | 6 | 0/2 | 3% | 0% |
-| barks.chelsea · player_running | 12 | 0/2 | 1% | 0% |
 | barks.office · player_running | 10 | 0/2 | 2% | 0% |
+| barks.deuce · idle | 10 | 0/2 | 1% | 0% |
+| barks.commuter · idle | 8 | 1/2 | 3% | 0% |
+| barks.beat_cop · player_running | 3 | 0/2 | 7% | 1% |
+| barks.chelsea · player_running | 12 | 0/2 | 1% | 0% |
+| barks.wholesaler · player_running | 5 | 0/2 | 3% | 0% |
 | barks.shopper · collision | 7 | 0/2 | 2% | 0% |
-| barks.garment · collision | 9 | 0/2 | 2% | 0% |
-| barks.service · collision | 4 | 0/2 | 2% | 0% |
-| barks.shopper · idle | 10 | 0/1 | 0% | 0% |
-| barks.park · player_running | 4 | 0/1 | 0% | 0% |
-| barks.neighbor · player_running | 5 | 0/1 | 0% | 0% |
-| barks.office · collision | 7 | 0/1 | 1% | 0% |
-| barks.wholesaler · idle | 9 | 0/1 | 0% | 0% |
-| barks.beat_cop · greet | 4 | 0/1 | 1% | 0% |
-| barks.beat_cop · collision | 2 | 0/1 | 1% | 0% |
-| barks.wholesaler · greet | 5 | 0/1 | 1% | 0% |
-| barks.park · greet | 3 | 0/1 | 0% | 0% |
-| barks.sro · greet | 8 | 0/1 | 0% | 0% |
-| barks.office · greet | 9 | 0/1 | 1% | 0% |
-| barks.wholesaler · collision | 4 | 0/1 | 0% | 0% |
-| barks.office · idle | 9 | 0/1 | 0% | 0% |
-| barks.service · idle | 5 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
-| barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
-| barks.chelsea · greet | 12 | 0/1 | 1% | 0% |
+| barks.garment · collision | 9 | 0/2 | 3% | 0% |
+| barks.hells_kitchen · player_running | 12 | 1/2 | 2% | 0% |
+| barks.hells_kitchen · greet | 12 | 0/2 | 1% | 0% |
+| barks.service · greet | 6 | 0/2 | 2% | 0% |
+| barks.neighbor · player_running | 5 | 0/1 | 1% | 0% |
+| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
 | barks.sro · player_running | 8 | 0/1 | 0% | 0% |
-| barks.garment · idle | 5 | 0/1 | 1% | 0% |
-| barks.park · collision | 3 | 0/1 | 0% | 0% |
-| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
-| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.sro · greet | 8 | 0/1 | 0% | 0% |
 | barks.beat_cop · idle | 7 | 0/1 | 0% | 0% |
+| barks.beat_cop · collision | 2 | 0/1 | 1% | 0% |
+| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
+| barks.office · collision | 7 | 0/1 | 0% | 0% |
+| barks.wholesaler · collision | 4 | 0/1 | 0% | 0% |
+| barks.beat_cop · greet | 4 | 0/1 | 1% | 0% |
+| barks.shopper · idle | 10 | 0/1 | 0% | 0% |
+| barks.office · greet | 9 | 0/1 | 1% | 0% |
+| barks.wholesaler · greet | 5 | 0/1 | 2% | 0% |
 | barks.hells_kitchen · idle | 5 | 0/1 | 0% | 0% |
+| barks.service · idle | 5 | 0/1 | 0% | 0% |
+| barks.park · player_running | 4 | 0/1 | 0% | 0% |
+| barks.wholesaler · idle | 9 | 0/1 | 0% | 0% |
+| barks.service · collision | 4 | 0/1 | 2% | 0% |
+| barks.garment · idle | 5 | 0/1 | 1% | 0% |
 | barks.chelsea · idle | 5 | 0/1 | 0% | 0% |
+| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
+| barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
 | barks.sro · collision | 6 | 0/1 | 0% | 0% |
+| barks.office · idle | 9 | 0/1 | 0% | 0% |
+| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.park · greet | 3 | 0/1 | 0% | 0% |
 
 ## the Deuce, night
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.deuce · player_running | 12 | 7/12 | 76% | 4% |
-| barks.commuter · player_running | 12 | 3/7 | 36% | 0% |
-| barks.deuce · greet | 12 | 3/7 | 34% | 0% |
-| barks.strip · player_running | 8 | 2/5 | 25% | 0% |
-| barks.deuce · collision | 9 | 2/5 | 20% | 0% |
+| barks.deuce · player_running | 18 | 7/12 | 67% | 0% |
+| barks.deuce · greet | 16 | 3/7 | 28% | 0% |
+| barks.commuter · player_running | 16 | 3/7 | 28% | 0% |
+| barks.strip · player_running | 8 | 2/5 | 24% | 0% |
+| barks.deuce · collision | 9 | 2/5 | 18% | 0% |
+| barks.commuter · greet | 11 | 2/4 | 11% | 0% |
 | barks.service · player_running | 6 | 1/4 | 17% | 0% |
-| barks.commuter · greet | 11 | 2/4 | 12% | 0% |
-| barks.deuce · night | 5 | 1/3 | 7% | 0% |
-| barks.strip · greet | 8 | 1/3 | 6% | 0% |
 | barks.commuter · collision | 8 | 1/3 | 6% | 0% |
-| barks.shopper · player_running | 10 | 1/3 | 9% | 0% |
-| barks.service · greet | 6 | 1/3 | 5% | 0% |
-| barks.beat_cop · player_running | 3 | 0/2 | 7% | 1% |
-| barks.shopper · greet | 9 | 0/2 | 2% | 0% |
-| barks.service · collision | 4 | 0/2 | 3% | 0% |
-| barks.strip · collision | 6 | 0/2 | 3% | 0% |
-| barks.commuter · night | 4 | 0/2 | 3% | 0% |
-| barks.shopper · collision | 7 | 0/2 | 1% | 0% |
+| barks.strip · greet | 8 | 1/3 | 6% | 0% |
+| barks.shopper · player_running | 10 | 1/3 | 7% | 0% |
 | barks.plainclothes · player_running | 3 | 0/2 | 6% | 1% |
-| barks.chelsea · player_running | 12 | 0/2 | 1% | 0% |
-| barks.park · player_running | 4 | 0/2 | 2% | 0% |
+| barks.deuce · night | 5 | 1/2 | 7% | 0% |
+| barks.commuter · night | 4 | 0/2 | 2% | 0% |
+| barks.chelsea · player_running | 12 | 0/2 | 0% | 0% |
+| barks.service · greet | 6 | 1/2 | 5% | 0% |
+| barks.shopper · collision | 7 | 0/2 | 1% | 0% |
 | barks.hells_kitchen · player_running | 12 | 0/2 | 1% | 0% |
-| barks.truck_driver · player_running | 1 | 0/1 | 0% | 0% |
-| barks.strip · night | 4 | 0/1 | 1% | 0% |
-| barks.service · night | 4 | 0/1 | 1% | 0% |
-| barks.sro · player_running | 8 | 0/1 | 0% | 0% |
-| barks.plainclothes · collision | 3 | 0/1 | 1% | 0% |
-| barks.hells_kitchen · night | 4 | 0/1 | 0% | 0% |
-| barks.garment · greet | 12 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · greet | 12 | 0/1 | 0% | 0% |
-| barks.garment · player_running | 12 | 0/1 | 1% | 0% |
-| barks.neighbor · player_running | 5 | 0/1 | 0% | 0% |
-| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
-| barks.park · greet | 3 | 0/1 | 1% | 0% |
-| barks.beat_cop · greet | 4 | 0/1 | 1% | 0% |
+| barks.park · player_running | 4 | 0/2 | 1% | 0% |
+| barks.service · collision | 4 | 0/2 | 3% | 0% |
+| barks.beat_cop · player_running | 3 | 0/2 | 8% | 1% |
+| barks.shopper · greet | 9 | 0/2 | 2% | 0% |
+| barks.strip · collision | 6 | 0/2 | 4% | 0% |
 | barks.plainclothes · greet | 4 | 0/1 | 1% | 0% |
+| barks.park · collision | 3 | 0/1 | 0% | 0% |
+| barks.beat_cop · collision | 2 | 0/1 | 1% | 0% |
+| barks.beat_cop · night | 4 | 0/1 | 0% | 0% |
+| barks.plainclothes · night | 4 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · greet | 12 | 0/1 | 0% | 0% |
+| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
+| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.beat_cop · greet | 4 | 0/1 | 1% | 0% |
 | barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
+| barks.strip · night | 4 | 0/1 | 1% | 0% |
 | barks.sro · greet | 8 | 0/1 | 0% | 0% |
-| barks.office · player_running | 10 | 0/1 | 0% | 0% |
-| barks.chelsea · night | 4 | 0/1 | 0% | 0% |
+| barks.neighbor · player_running | 5 | 0/1 | 0% | 0% |
+| barks.garment · collision | 9 | 0/1 | 0% | 0% |
+| barks.garment · player_running | 16 | 0/1 | 0% | 0% |
 | barks.park · night | 4 | 0/1 | 0% | 0% |
 | barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
-| barks.park · collision | 3 | 0/1 | 0% | 0% |
-| barks.shopper · night | 4 | 0/1 | 1% | 0% |
-| barks.plainclothes · night | 4 | 0/1 | 0% | 0% |
-| barks.garment · collision | 9 | 0/1 | 0% | 0% |
-| barks.beat_cop · collision | 2 | 0/1 | 1% | 0% |
-| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.plainclothes · collision | 3 | 0/1 | 1% | 0% |
+| barks.service · night | 4 | 0/1 | 1% | 0% |
+| barks.shopper · night | 4 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
+| barks.chelsea · night | 4 | 0/1 | 0% | 0% |
+| barks.park · greet | 3 | 0/1 | 1% | 0% |
+| barks.office · player_running | 10 | 0/1 | 0% | 0% |
+| barks.garment · greet | 12 | 0/1 | 0% | 0% |
 | barks.wholesaler · player_running | 5 | 0/1 | 0% | 0% |
-| barks.beat_cop · night | 4 | 0/1 | 0% | 0% |
+| barks.sro · player_running | 8 | 0/1 | 0% | 0% |
 
 ## Hell's Kitchen, day
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.hells_kitchen · player_running | 12 | 2/5 | 18% | 0% |
-| barks.garment · player_running | 12 | 2/5 | 15% | 0% |
-| barks.commuter · player_running | 12 | 1/4 | 10% | 0% |
-| barks.garment · collision | 9 | 1/3 | 4% | 0% |
-| barks.hells_kitchen · greet | 12 | 1/3 | 3% | 0% |
+| barks.hells_kitchen · player_running | 12 | 2/6 | 21% | 0% |
+| barks.garment · player_running | 16 | 2/5 | 13% | 0% |
+| barks.commuter · player_running | 16 | 1/4 | 8% | 0% |
+| barks.garment · collision | 9 | 1/3 | 5% | 0% |
+| barks.hells_kitchen · greet | 12 | 1/3 | 4% | 0% |
+| barks.hells_kitchen · collision | 10 | 1/3 | 5% | 0% |
+| barks.deuce · player_running | 18 | 1/3 | 3% | 0% |
 | barks.garment · greet | 12 | 1/3 | 3% | 0% |
-| barks.hells_kitchen · collision | 10 | 1/3 | 6% | 0% |
-| barks.deuce · player_running | 12 | 1/3 | 5% | 0% |
-| barks.hells_kitchen · idle | 5 | 0/2 | 2% | 0% |
-| barks.garment · idle | 5 | 0/2 | 1% | 0% |
-| barks.wholesaler · player_running | 5 | 0/2 | 4% | 0% |
-| barks.deuce · greet | 12 | 0/2 | 1% | 0% |
-| barks.deuce · collision | 9 | 0/2 | 1% | 0% |
-| barks.commuter · greet | 11 | 0/2 | 2% | 0% |
-| barks.chelsea · player_running | 12 | 0/2 | 2% | 0% |
-| barks.shopper · player_running | 10 | 1/2 | 3% | 0% |
-| barks.service · player_running | 6 | 0/2 | 4% | 0% |
-| barks.office · player_running | 10 | 1/2 | 3% | 0% |
 | barks.commuter · collision | 8 | 0/2 | 3% | 0% |
-| barks.sro · player_running | 8 | 0/2 | 1% | 0% |
-| barks.office · greet | 9 | 0/1 | 1% | 0% |
-| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
-| barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
-| barks.shopper · greet | 9 | 0/1 | 1% | 0% |
-| barks.commuter · idle | 8 | 0/1 | 1% | 0% |
-| barks.deuce · idle | 10 | 0/1 | 0% | 0% |
-| barks.shopper · collision | 7 | 0/1 | 1% | 0% |
-| barks.service · greet | 6 | 0/1 | 0% | 0% |
-| barks.park · greet | 3 | 0/1 | 0% | 0% |
-| barks.sro · greet | 8 | 0/1 | 0% | 0% |
-| barks.park · collision | 3 | 0/1 | 0% | 0% |
-| barks.neighbor · player_running | 5 | 0/1 | 1% | 0% |
-| barks.park · player_running | 4 | 0/1 | 0% | 0% |
-| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
-| barks.office · idle | 9 | 0/1 | 0% | 0% |
+| barks.deuce · greet | 16 | 0/2 | 0% | 0% |
+| barks.shopper · player_running | 10 | 1/2 | 3% | 0% |
+| barks.office · player_running | 10 | 1/2 | 3% | 0% |
+| barks.commuter · greet | 11 | 0/2 | 2% | 0% |
+| barks.service · player_running | 6 | 0/2 | 4% | 0% |
+| barks.chelsea · player_running | 12 | 0/2 | 2% | 0% |
+| barks.wholesaler · player_running | 5 | 0/2 | 6% | 0% |
+| barks.garment · idle | 5 | 0/2 | 1% | 0% |
+| barks.hells_kitchen · idle | 5 | 0/2 | 2% | 0% |
+| barks.deuce · collision | 9 | 0/2 | 1% | 0% |
+| barks.sro · player_running | 8 | 0/2 | 0% | 0% |
+| barks.shopper · greet | 9 | 0/1 | 0% | 0% |
 | barks.service · collision | 4 | 0/1 | 1% | 0% |
-| barks.neighbor · idle | 3 | 0/1 | 0% | 0% |
-| barks.service · idle | 5 | 0/1 | 0% | 0% |
-| barks.wholesaler · collision | 4 | 0/1 | 1% | 0% |
-| barks.office · collision | 7 | 0/1 | 1% | 0% |
-| barks.wholesaler · greet | 5 | 0/1 | 1% | 0% |
-| barks.wholesaler · idle | 9 | 0/1 | 0% | 0% |
-| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
-| barks.sro · collision | 6 | 0/1 | 0% | 0% |
-| barks.beat_cop · player_running | 3 | 0/1 | 0% | 0% |
-| barks.sro · idle | 8 | 0/1 | 0% | 0% |
+| barks.office · greet | 9 | 0/1 | 1% | 0% |
+| barks.service · greet | 6 | 0/1 | 1% | 0% |
 | barks.shopper · idle | 10 | 0/1 | 0% | 0% |
+| barks.wholesaler · greet | 5 | 0/1 | 1% | 0% |
+| barks.service · idle | 5 | 0/1 | 0% | 0% |
+| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
+| barks.sro · collision | 6 | 0/1 | 0% | 0% |
+| barks.sro · greet | 8 | 0/1 | 0% | 0% |
+| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.wholesaler · collision | 4 | 0/1 | 1% | 0% |
+| barks.commuter · idle | 8 | 0/1 | 1% | 0% |
+| barks.wholesaler · idle | 9 | 0/1 | 0% | 0% |
+| barks.beat_cop · player_running | 3 | 0/1 | 1% | 0% |
+| barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
+| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
+| barks.park · player_running | 4 | 0/1 | 1% | 0% |
+| barks.office · collision | 7 | 0/1 | 1% | 0% |
+| barks.office · idle | 9 | 0/1 | 0% | 0% |
+| barks.shopper · collision | 7 | 0/1 | 1% | 0% |
+| barks.deuce · idle | 10 | 0/1 | 0% | 0% |
 | barks.chelsea · idle | 5 | 0/1 | 0% | 0% |
+| barks.neighbor · player_running | 5 | 0/1 | 1% | 0% |
+| barks.truck_driver · player_running | 1 | 0/1 | 0% | 0% |
+| barks.park · collision | 3 | 0/1 | 0% | 0% |
+| barks.neighbor · idle | 3 | 0/1 | 0% | 0% |
+| barks.park · greet | 3 | 0/1 | 0% | 0% |
+| barks.sro · idle | 8 | 0/1 | 0% | 0% |
 
 ## Hell's Kitchen, night
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.deuce · player_running | 12 | 2/5 | 14% | 0% |
-| barks.service · player_running | 6 | 1/3 | 7% | 0% |
+| barks.deuce · player_running | 18 | 2/5 | 10% | 0% |
 | barks.strip · player_running | 8 | 1/3 | 4% | 0% |
-| barks.commuter · player_running | 12 | 1/3 | 5% | 0% |
-| barks.hells_kitchen · player_running | 12 | 1/3 | 5% | 0% |
-| barks.deuce · collision | 9 | 1/3 | 8% | 0% |
-| barks.deuce · greet | 12 | 1/3 | 3% | 0% |
-| barks.hells_kitchen · greet | 12 | 0/2 | 0% | 0% |
-| barks.hells_kitchen · night | 4 | 0/2 | 2% | 0% |
-| barks.commuter · collision | 8 | 0/2 | 2% | 0% |
-| barks.hells_kitchen · collision | 10 | 0/2 | 3% | 0% |
-| barks.commuter · greet | 11 | 0/2 | 1% | 0% |
-| barks.service · collision | 4 | 0/2 | 3% | 0% |
-| barks.deuce · night | 5 | 1/2 | 3% | 0% |
-| barks.strip · collision | 6 | 0/2 | 2% | 0% |
-| barks.chelsea · player_running | 12 | 0/2 | 0% | 0% |
+| barks.deuce · collision | 9 | 1/3 | 7% | 0% |
+| barks.commuter · player_running | 16 | 1/3 | 4% | 0% |
+| barks.deuce · greet | 16 | 1/3 | 2% | 0% |
+| barks.service · player_running | 6 | 1/3 | 6% | 0% |
+| barks.hells_kitchen · player_running | 12 | 1/3 | 6% | 0% |
 | barks.park · player_running | 4 | 0/2 | 3% | 0% |
-| barks.strip · greet | 8 | 0/2 | 1% | 0% |
-| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
-| barks.shopper · player_running | 10 | 0/1 | 0% | 0% |
-| barks.sro · player_running | 8 | 0/1 | 0% | 0% |
-| barks.park · greet | 3 | 0/1 | 0% | 0% |
-| barks.strip · night | 4 | 0/1 | 1% | 0% |
-| barks.service · greet | 6 | 0/1 | 1% | 0% |
-| barks.commuter · night | 4 | 0/1 | 1% | 0% |
-| barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
-| barks.garment · player_running | 12 | 0/1 | 0% | 0% |
-| barks.neighbor · night | 4 | 0/1 | 0% | 0% |
-| barks.office · player_running | 10 | 0/1 | 0% | 0% |
-| barks.beat_cop · collision | 2 | 0/1 | 0% | 0% |
-| barks.sro · collision | 6 | 0/1 | 0% | 0% |
-| barks.chelsea · night | 4 | 0/1 | 0% | 0% |
-| barks.park · night | 4 | 0/1 | 0% | 0% |
-| barks.park · collision | 3 | 0/1 | 1% | 0% |
-| barks.plainclothes · player_running | 3 | 0/1 | 2% | 0% |
-| barks.sro · night | 4 | 0/1 | 0% | 0% |
-| barks.service · night | 4 | 0/1 | 1% | 0% |
-| barks.plainclothes · collision | 3 | 0/1 | 0% | 0% |
-| barks.sro · greet | 8 | 0/1 | 0% | 0% |
+| barks.deuce · night | 5 | 0/2 | 3% | 0% |
+| barks.strip · collision | 6 | 0/2 | 2% | 0% |
+| barks.commuter · greet | 11 | 0/2 | 1% | 0% |
+| barks.hells_kitchen · greet | 12 | 0/2 | 1% | 0% |
+| barks.service · collision | 4 | 0/2 | 3% | 0% |
+| barks.commuter · collision | 8 | 0/2 | 3% | 0% |
+| barks.hells_kitchen · collision | 10 | 0/2 | 3% | 0% |
+| barks.chelsea · player_running | 12 | 0/2 | 1% | 0% |
 | barks.neighbor · player_running | 5 | 0/1 | 0% | 0% |
-| barks.garment · greet | 12 | 0/1 | 0% | 0% |
-| barks.plainclothes · greet | 4 | 0/1 | 0% | 0% |
-| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
-| barks.shopper · collision | 7 | 0/1 | 0% | 0% |
-| barks.garment · night | 4 | 0/1 | 0% | 0% |
-| barks.garment · collision | 9 | 0/1 | 0% | 0% |
-| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
-| barks.shopper · greet | 9 | 0/1 | 0% | 0% |
-| barks.shopper · night | 4 | 0/1 | 0% | 0% |
 | barks.beat_cop · player_running | 3 | 0/1 | 0% | 0% |
-| barks.wholesaler · player_running | 5 | 0/1 | 0% | 0% |
+| barks.plainclothes · player_running | 3 | 0/1 | 2% | 0% |
+| barks.hells_kitchen · night | 4 | 0/1 | 1% | 0% |
+| barks.garment · player_running | 16 | 0/1 | 0% | 0% |
+| barks.beat_cop · collision | 2 | 0/1 | 0% | 0% |
+| barks.service · greet | 6 | 0/1 | 1% | 0% |
+| barks.park · night | 4 | 0/1 | 0% | 0% |
+| barks.service · night | 4 | 0/1 | 0% | 0% |
+| barks.sro · player_running | 8 | 0/1 | 0% | 0% |
+| barks.garment · collision | 9 | 0/1 | 0% | 0% |
+| barks.commuter · night | 4 | 0/1 | 2% | 0% |
+| barks.garment · greet | 12 | 0/1 | 0% | 0% |
+| barks.plainclothes · collision | 3 | 0/1 | 1% | 0% |
+| barks.park · collision | 3 | 0/1 | 1% | 0% |
+| barks.chelsea · night | 4 | 0/1 | 0% | 0% |
+| barks.plainclothes · greet | 4 | 0/1 | 0% | 0% |
+| barks.garment · night | 4 | 0/1 | 0% | 0% |
+| barks.shopper · night | 4 | 0/1 | 0% | 0% |
+| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
+| barks.sro · night | 4 | 0/1 | 0% | 0% |
+| barks.strip · night | 4 | 0/1 | 1% | 0% |
+| barks.shopper · collision | 7 | 0/1 | 0% | 0% |
+| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.shopper · greet | 9 | 0/1 | 0% | 0% |
+| barks.strip · greet | 8 | 0/1 | 1% | 0% |
+| barks.shopper · player_running | 10 | 0/1 | 0% | 0% |
+| barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
+| barks.park · greet | 3 | 0/1 | 0% | 0% |
+| barks.sro · greet | 8 | 0/1 | 0% | 0% |
+| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
 | barks.truck_driver · player_running | 1 | 0/1 | 0% | 0% |
+| barks.office · player_running | 10 | 0/1 | 0% | 0% |
+| barks.sro · collision | 6 | 0/1 | 0% | 0% |
 | barks.plainclothes · night | 4 | 0/1 | 0% | 0% |
+| barks.wholesaler · player_running | 5 | 0/1 | 0% | 0% |
+| barks.neighbor · night | 4 | 0/1 | 0% | 0% |
 
 ## Chelsea, day
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.chelsea · player_running | 12 | 3/7 | 36% | 0% |
-| barks.chelsea · collision | 10 | 1/4 | 9% | 0% |
-| barks.neighbor · player_running | 5 | 2/4 | 22% | 1% |
-| barks.commuter · player_running | 12 | 2/4 | 11% | 0% |
-| barks.chelsea · greet | 12 | 1/3 | 7% | 0% |
-| barks.garment · player_running | 12 | 1/3 | 3% | 0% |
+| barks.chelsea · player_running | 12 | 3/7 | 34% | 0% |
+| barks.neighbor · player_running | 5 | 1/4 | 20% | 1% |
+| barks.commuter · player_running | 16 | 1/4 | 9% | 0% |
+| barks.chelsea · greet | 12 | 1/4 | 7% | 0% |
+| barks.chelsea · collision | 10 | 1/4 | 10% | 0% |
+| barks.garment · player_running | 16 | 1/3 | 2% | 0% |
+| barks.deuce · player_running | 18 | 0/2 | 1% | 0% |
+| barks.chelsea · idle | 5 | 1/2 | 5% | 0% |
+| barks.shopper · player_running | 10 | 0/2 | 2% | 0% |
 | barks.hells_kitchen · player_running | 12 | 1/2 | 2% | 0% |
-| barks.chelsea · idle | 5 | 1/2 | 4% | 0% |
+| barks.office · player_running | 10 | 0/2 | 2% | 0% |
 | barks.commuter · greet | 11 | 1/2 | 2% | 0% |
-| barks.commuter · collision | 8 | 1/2 | 4% | 0% |
-| barks.neighbor · greet | 6 | 0/2 | 3% | 0% |
-| barks.neighbor · collision | 4 | 1/2 | 6% | 0% |
-| barks.hells_kitchen · greet | 12 | 0/2 | 0% | 0% |
-| barks.hells_kitchen · collision | 10 | 0/2 | 1% | 0% |
-| barks.shopper · player_running | 10 | 0/2 | 1% | 0% |
-| barks.deuce · player_running | 12 | 0/2 | 1% | 0% |
-| barks.garment · collision | 9 | 0/2 | 1% | 0% |
-| barks.wholesaler · player_running | 5 | 0/2 | 4% | 0% |
-| barks.commuter · idle | 8 | 0/2 | 1% | 0% |
-| barks.office · player_running | 10 | 0/2 | 3% | 0% |
 | barks.service · player_running | 6 | 0/2 | 2% | 0% |
+| barks.wholesaler · player_running | 5 | 0/2 | 3% | 0% |
+| barks.neighbor · collision | 4 | 1/2 | 6% | 0% |
+| barks.commuter · collision | 8 | 1/2 | 3% | 0% |
+| barks.neighbor · greet | 6 | 1/2 | 4% | 0% |
+| barks.commuter · idle | 8 | 0/2 | 0% | 0% |
+| barks.neighbor · idle | 3 | 0/2 | 2% | 0% |
 | barks.garment · greet | 12 | 0/2 | 0% | 0% |
-| barks.office · greet | 9 | 0/1 | 0% | 0% |
-| barks.shopper · collision | 7 | 0/1 | 1% | 0% |
-| barks.shopper · idle | 10 | 0/1 | 0% | 0% |
-| barks.sro · greet | 8 | 0/1 | 0% | 0% |
-| barks.garment · idle | 5 | 0/1 | 0% | 0% |
-| barks.deuce · greet | 12 | 0/1 | 0% | 0% |
+| barks.office · collision | 7 | 0/1 | 1% | 0% |
 | barks.wholesaler · greet | 5 | 0/1 | 1% | 0% |
-| barks.service · idle | 5 | 0/1 | 0% | 0% |
-| barks.shopper · greet | 9 | 0/1 | 1% | 0% |
-| barks.neighbor · idle | 3 | 0/1 | 2% | 0% |
-| barks.deuce · collision | 9 | 0/1 | 0% | 0% |
-| barks.deuce · idle | 10 | 0/1 | 0% | 0% |
-| barks.office · collision | 7 | 0/1 | 0% | 0% |
+| barks.shopper · collision | 7 | 0/1 | 1% | 0% |
+| barks.sro · greet | 8 | 0/1 | 0% | 0% |
+| barks.garment · collision | 9 | 0/1 | 1% | 0% |
 | barks.service · collision | 4 | 0/1 | 1% | 0% |
 | barks.service · greet | 6 | 0/1 | 0% | 0% |
-| barks.park · player_running | 4 | 0/1 | 0% | 0% |
-| barks.sro · collision | 6 | 0/1 | 0% | 0% |
-| barks.beat_cop · player_running | 3 | 0/1 | 0% | 0% |
-| barks.sro · player_running | 8 | 0/1 | 1% | 0% |
+| barks.hells_kitchen · collision | 10 | 0/1 | 1% | 0% |
 | barks.wholesaler · collision | 4 | 0/1 | 1% | 0% |
-| barks.beat_cop · collision | 2 | 0/1 | 0% | 0% |
-| barks.park · collision | 3 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · idle | 5 | 0/1 | 0% | 0% |
-| barks.sro · idle | 8 | 0/1 | 0% | 0% |
-| barks.office · idle | 9 | 0/1 | 0% | 0% |
+| barks.shopper · greet | 9 | 0/1 | 0% | 0% |
 | barks.park · greet | 3 | 0/1 | 0% | 0% |
+| barks.shopper · idle | 10 | 0/1 | 0% | 0% |
+| barks.beat_cop · player_running | 3 | 0/1 | 0% | 0% |
+| barks.office · idle | 9 | 0/1 | 0% | 0% |
+| barks.sro · player_running | 8 | 0/1 | 1% | 0% |
 | barks.wholesaler · idle | 9 | 0/1 | 0% | 0% |
+| barks.deuce · collision | 9 | 0/1 | 0% | 0% |
+| barks.sro · collision | 6 | 0/1 | 0% | 0% |
+| barks.sro · idle | 8 | 0/1 | 0% | 0% |
+| barks.garment · idle | 5 | 0/1 | 1% | 0% |
+| barks.office · greet | 9 | 0/1 | 0% | 0% |
+| barks.park · collision | 3 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · greet | 12 | 0/1 | 1% | 0% |
+| barks.hells_kitchen · idle | 5 | 0/1 | 0% | 0% |
+| barks.deuce · greet | 16 | 0/1 | 0% | 0% |
+| barks.deuce · idle | 10 | 0/1 | 0% | 0% |
+| barks.service · idle | 5 | 0/1 | 0% | 0% |
+| barks.park · player_running | 4 | 0/1 | 0% | 0% |
 
 ## Chelsea, night
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.chelsea · player_running | 12 | 2/5 | 13% | 0% |
-| barks.chelsea · collision | 10 | 1/4 | 9% | 0% |
-| barks.deuce · player_running | 12 | 1/3 | 4% | 0% |
-| barks.commuter · player_running | 12 | 1/3 | 5% | 0% |
-| barks.neighbor · player_running | 5 | 1/3 | 10% | 0% |
-| barks.neighbor · greet | 6 | 0/2 | 1% | 0% |
-| barks.hells_kitchen · player_running | 12 | 0/2 | 1% | 0% |
-| barks.deuce · collision | 9 | 1/2 | 3% | 0% |
-| barks.commuter · collision | 8 | 1/2 | 3% | 0% |
+| barks.chelsea · player_running | 12 | 2/5 | 15% | 0% |
+| barks.chelsea · collision | 10 | 1/4 | 8% | 0% |
+| barks.deuce · player_running | 18 | 1/3 | 4% | 0% |
+| barks.neighbor · player_running | 5 | 1/3 | 11% | 0% |
+| barks.commuter · player_running | 16 | 1/3 | 4% | 0% |
+| barks.neighbor · collision | 4 | 1/2 | 7% | 0% |
 | barks.chelsea · greet | 12 | 1/2 | 2% | 0% |
-| barks.chelsea · night | 4 | 1/2 | 5% | 0% |
-| barks.deuce · greet | 12 | 0/2 | 1% | 0% |
+| barks.commuter · collision | 8 | 0/2 | 3% | 0% |
+| barks.deuce · greet | 16 | 0/2 | 1% | 0% |
 | barks.service · collision | 4 | 0/2 | 3% | 0% |
-| barks.neighbor · night | 4 | 0/2 | 2% | 0% |
-| barks.service · player_running | 6 | 1/2 | 4% | 0% |
+| barks.chelsea · night | 4 | 1/2 | 5% | 0% |
+| barks.neighbor · greet | 6 | 0/2 | 1% | 0% |
+| barks.deuce · collision | 9 | 1/2 | 3% | 0% |
 | barks.commuter · greet | 11 | 0/2 | 1% | 0% |
-| barks.neighbor · collision | 4 | 1/2 | 6% | 0% |
-| barks.plainclothes · collision | 3 | 0/1 | 0% | 0% |
+| barks.service · player_running | 6 | 1/2 | 4% | 0% |
+| barks.beat_cop · collision | 2 | 0/1 | 0% | 0% |
+| barks.park · player_running | 4 | 0/1 | 2% | 0% |
 | barks.deuce · night | 5 | 0/1 | 1% | 0% |
-| barks.service · greet | 6 | 0/1 | 0% | 0% |
-| barks.park · player_running | 4 | 0/1 | 1% | 0% |
-| barks.park · night | 4 | 0/1 | 0% | 0% |
+| barks.neighbor · night | 4 | 0/1 | 2% | 0% |
+| barks.strip · player_running | 8 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · player_running | 12 | 0/1 | 1% | 0% |
+| barks.park · collision | 3 | 0/1 | 1% | 0% |
+| barks.park · greet | 3 | 0/1 | 0% | 0% |
+| barks.service · greet | 6 | 0/1 | 1% | 0% |
+| barks.sro · collision | 6 | 0/1 | 0% | 0% |
 | barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
-| barks.commuter · night | 4 | 0/1 | 1% | 0% |
-| barks.hells_kitchen · night | 4 | 0/1 | 0% | 0% |
 | barks.strip · greet | 8 | 0/1 | 0% | 0% |
+| barks.sro · player_running | 8 | 0/1 | 0% | 0% |
+| barks.plainclothes · player_running | 3 | 0/1 | 0% | 0% |
+| barks.service · night | 4 | 0/1 | 1% | 0% |
+| barks.sro · night | 4 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · night | 4 | 0/1 | 0% | 0% |
+| barks.park · night | 4 | 0/1 | 0% | 0% |
+| barks.wholesaler · player_running | 5 | 0/1 | 0% | 0% |
 | barks.shopper · collision | 7 | 0/1 | 0% | 0% |
 | barks.shopper · player_running | 10 | 0/1 | 0% | 0% |
-| barks.shopper · night | 4 | 0/1 | 0% | 0% |
-| barks.service · night | 4 | 0/1 | 1% | 0% |
-| barks.hells_kitchen · greet | 12 | 0/1 | 0% | 0% |
-| barks.park · collision | 3 | 0/1 | 1% | 0% |
-| barks.sro · collision | 6 | 0/1 | 0% | 0% |
-| barks.strip · player_running | 8 | 0/1 | 1% | 0% |
-| barks.plainclothes · player_running | 3 | 0/1 | 1% | 0% |
+| barks.commuter · night | 4 | 0/1 | 1% | 0% |
 | barks.strip · collision | 6 | 0/1 | 0% | 0% |
-| barks.plainclothes · greet | 4 | 0/1 | 0% | 0% |
-| barks.strip · night | 4 | 0/1 | 0% | 0% |
-| barks.sro · night | 4 | 0/1 | 0% | 0% |
-| barks.park · greet | 3 | 0/1 | 0% | 0% |
-| barks.shopper · greet | 9 | 0/1 | 0% | 0% |
-| barks.garment · player_running | 12 | 0/1 | 0% | 0% |
+| barks.shopper · night | 4 | 0/1 | 0% | 0% |
 | barks.beat_cop · player_running | 3 | 0/1 | 0% | 0% |
-| barks.beat_cop · collision | 2 | 0/1 | 0% | 0% |
-| barks.sro · player_running | 8 | 0/1 | 0% | 0% |
+| barks.shopper · greet | 9 | 0/1 | 0% | 0% |
+| barks.plainclothes · collision | 3 | 0/1 | 0% | 0% |
+| barks.strip · night | 4 | 0/1 | 0% | 0% |
 | barks.garment · collision | 9 | 0/1 | 0% | 0% |
-| barks.wholesaler · player_running | 5 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · greet | 12 | 0/1 | 0% | 0% |
+| barks.garment · player_running | 16 | 0/1 | 0% | 0% |
+| barks.plainclothes · night | 4 | 0/1 | 0% | 0% |
 
 ## Herald Square, day
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.commuter · player_running | 12 | 6/11 | 67% | 1% |
-| barks.shopper · player_running | 10 | 4/8 | 43% | 0% |
-| barks.office · player_running | 10 | 4/7 | 43% | 0% |
+| barks.commuter · player_running | 16 | 6/11 | 61% | 0% |
+| barks.office · player_running | 10 | 4/8 | 44% | 0% |
+| barks.shopper · player_running | 10 | 4/7 | 45% | 0% |
 | barks.commuter · greet | 11 | 3/6 | 31% | 0% |
-| barks.office · greet | 9 | 2/5 | 18% | 0% |
-| barks.shopper · greet | 9 | 2/4 | 19% | 0% |
-| barks.commuter · collision | 8 | 1/4 | 14% | 0% |
-| barks.garment · player_running | 12 | 1/4 | 11% | 0% |
+| barks.shopper · greet | 9 | 2/5 | 19% | 0% |
+| barks.office · greet | 9 | 2/5 | 19% | 0% |
+| barks.garment · player_running | 16 | 1/4 | 7% | 0% |
 | barks.sro · player_running | 8 | 1/4 | 13% | 0% |
-| barks.office · collision | 7 | 1/3 | 7% | 0% |
-| barks.shopper · collision | 7 | 1/3 | 7% | 0% |
-| barks.sro · greet | 8 | 1/3 | 4% | 0% |
+| barks.commuter · collision | 8 | 1/4 | 12% | 0% |
+| barks.office · collision | 7 | 1/3 | 6% | 0% |
 | barks.service · player_running | 6 | 1/3 | 6% | 0% |
-| barks.garment · greet | 12 | 1/3 | 2% | 0% |
+| barks.sro · greet | 8 | 1/3 | 3% | 0% |
+| barks.garment · greet | 12 | 1/3 | 3% | 0% |
+| barks.shopper · collision | 7 | 1/3 | 6% | 0% |
+| barks.deuce · player_running | 18 | 0/2 | 1% | 0% |
 | barks.wholesaler · player_running | 5 | 0/2 | 3% | 0% |
-| barks.shopper · idle | 10 | 0/2 | 1% | 0% |
 | barks.service · greet | 6 | 0/2 | 1% | 0% |
-| barks.hells_kitchen · player_running | 12 | 0/2 | 2% | 0% |
-| barks.deuce · player_running | 12 | 0/2 | 2% | 0% |
+| barks.sro · collision | 6 | 0/2 | 1% | 0% |
 | barks.commuter · idle | 8 | 1/2 | 3% | 0% |
-| barks.beat_cop · player_running | 3 | 0/2 | 4% | 0% |
+| barks.hells_kitchen · player_running | 12 | 0/2 | 2% | 0% |
 | barks.chelsea · player_running | 12 | 0/2 | 1% | 0% |
+| barks.beat_cop · player_running | 3 | 0/2 | 4% | 0% |
 | barks.garment · collision | 9 | 0/2 | 1% | 0% |
 | barks.office · idle | 9 | 0/2 | 1% | 0% |
-| barks.sro · collision | 6 | 0/2 | 1% | 0% |
-| barks.deuce · collision | 9 | 0/1 | 0% | 0% |
-| barks.beat_cop · greet | 4 | 0/1 | 1% | 0% |
-| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
+| barks.shopper · idle | 10 | 0/2 | 0% | 0% |
+| barks.hells_kitchen · greet | 12 | 0/2 | 0% | 0% |
 | barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
-| barks.sro · idle | 8 | 0/1 | 0% | 0% |
-| barks.deuce · greet | 12 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
-| barks.wholesaler · collision | 4 | 0/1 | 0% | 0% |
-| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
-| barks.park · greet | 3 | 0/1 | 0% | 0% |
-| barks.beat_cop · idle | 7 | 0/1 | 0% | 0% |
-| barks.neighbor · player_running | 5 | 0/1 | 0% | 0% |
-| barks.beat_cop · collision | 2 | 0/1 | 1% | 0% |
-| barks.service · idle | 5 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · greet | 12 | 0/1 | 0% | 0% |
-| barks.wholesaler · idle | 9 | 0/1 | 0% | 0% |
-| barks.park · player_running | 4 | 0/1 | 0% | 0% |
-| barks.garment · idle | 5 | 0/1 | 1% | 0% |
-| barks.wholesaler · greet | 5 | 0/1 | 1% | 0% |
-| barks.chelsea · idle | 5 | 0/1 | 0% | 0% |
-| barks.service · collision | 4 | 0/1 | 1% | 0% |
-| barks.deuce · idle | 10 | 0/1 | 0% | 0% |
-| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.beat_cop · collision | 2 | 0/1 | 0% | 0% |
 | barks.hells_kitchen · idle | 5 | 0/1 | 0% | 0% |
+| barks.service · idle | 5 | 0/1 | 0% | 0% |
+| barks.wholesaler · greet | 5 | 0/1 | 1% | 0% |
+| barks.park · player_running | 4 | 0/1 | 0% | 0% |
+| barks.deuce · greet | 16 | 0/1 | 0% | 0% |
+| barks.service · collision | 4 | 0/1 | 1% | 0% |
+| barks.park · greet | 3 | 0/1 | 0% | 0% |
+| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.sro · idle | 8 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
+| barks.deuce · idle | 10 | 0/1 | 0% | 0% |
+| barks.deuce · collision | 9 | 0/1 | 0% | 0% |
+| barks.garment · idle | 5 | 0/1 | 0% | 0% |
+| barks.neighbor · player_running | 5 | 0/1 | 1% | 0% |
+| barks.wholesaler · idle | 9 | 0/1 | 0% | 0% |
+| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
+| barks.beat_cop · idle | 7 | 0/1 | 0% | 0% |
+| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
+| barks.beat_cop · greet | 4 | 0/1 | 1% | 0% |
+| barks.chelsea · idle | 5 | 0/1 | 0% | 0% |
+| barks.wholesaler · collision | 4 | 0/1 | 0% | 0% |
 
 ## Herald Square, night
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.commuter · player_running | 12 | 3/7 | 30% | 0% |
-| barks.commuter · collision | 8 | 2/4 | 18% | 0% |
-| barks.service · player_running | 6 | 1/3 | 9% | 0% |
-| barks.commuter · greet | 11 | 1/3 | 7% | 0% |
-| barks.deuce · player_running | 12 | 1/3 | 4% | 0% |
+| barks.commuter · player_running | 16 | 3/7 | 24% | 0% |
+| barks.commuter · collision | 8 | 2/4 | 17% | 0% |
+| barks.deuce · player_running | 18 | 1/3 | 3% | 0% |
 | barks.shopper · player_running | 10 | 1/3 | 7% | 0% |
+| barks.commuter · greet | 11 | 1/3 | 6% | 0% |
+| barks.commuter · night | 4 | 1/3 | 10% | 0% |
+| barks.service · player_running | 6 | 1/3 | 10% | 0% |
+| barks.sro · player_running | 8 | 1/3 | 3% | 0% |
+| barks.deuce · greet | 16 | 0/2 | 1% | 0% |
+| barks.service · greet | 6 | 0/2 | 1% | 0% |
+| barks.sro · collision | 6 | 0/2 | 1% | 0% |
 | barks.deuce · collision | 9 | 0/2 | 2% | 0% |
-| barks.service · greet | 6 | 0/2 | 2% | 0% |
-| barks.shopper · greet | 9 | 0/2 | 1% | 0% |
-| barks.sro · player_running | 8 | 1/2 | 4% | 0% |
-| barks.commuter · night | 4 | 1/2 | 8% | 0% |
-| barks.sro · collision | 6 | 0/2 | 2% | 0% |
-| barks.service · collision | 4 | 0/2 | 5% | 0% |
-| barks.shopper · collision | 7 | 0/2 | 4% | 0% |
-| barks.beat_cop · player_running | 3 | 0/2 | 5% | 0% |
-| barks.deuce · greet | 12 | 0/2 | 1% | 0% |
-| barks.park · player_running | 4 | 0/1 | 1% | 0% |
-| barks.beat_cop · collision | 2 | 0/1 | 2% | 0% |
-| barks.shopper · night | 4 | 0/1 | 1% | 0% |
-| barks.garment · night | 4 | 0/1 | 0% | 0% |
-| barks.park · greet | 3 | 0/1 | 0% | 0% |
-| barks.office · player_running | 10 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
-| barks.deuce · night | 5 | 0/1 | 1% | 0% |
-| barks.beat_cop · greet | 4 | 0/1 | 0% | 0% |
-| barks.strip · player_running | 8 | 0/1 | 1% | 0% |
-| barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
-| barks.park · collision | 3 | 0/1 | 0% | 0% |
-| barks.strip · greet | 8 | 0/1 | 0% | 0% |
-| barks.strip · night | 4 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · greet | 12 | 0/1 | 0% | 0% |
-| barks.service · night | 4 | 0/1 | 1% | 0% |
-| barks.garment · collision | 9 | 0/1 | 0% | 0% |
-| barks.garment · player_running | 12 | 0/1 | 0% | 0% |
-| barks.office · greet | 9 | 0/1 | 0% | 0% |
-| barks.plainclothes · collision | 3 | 0/1 | 0% | 0% |
-| barks.park · night | 4 | 0/1 | 0% | 0% |
-| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
-| barks.neighbor · player_running | 5 | 0/1 | 0% | 0% |
-| barks.sro · night | 4 | 0/1 | 1% | 0% |
-| barks.garment · greet | 12 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · player_running | 12 | 0/1 | 0% | 0% |
-| barks.strip · collision | 6 | 0/1 | 0% | 0% |
-| barks.office · night | 4 | 0/1 | 0% | 0% |
-| barks.chelsea · player_running | 12 | 0/1 | 0% | 0% |
-| barks.beat_cop · night | 4 | 0/1 | 0% | 0% |
-| barks.plainclothes · player_running | 3 | 0/1 | 0% | 0% |
-| barks.sro · greet | 8 | 0/1 | 1% | 0% |
-| barks.plainclothes · night | 4 | 0/1 | 0% | 0% |
-| barks.wholesaler · player_running | 5 | 0/1 | 0% | 0% |
+| barks.service · collision | 4 | 0/2 | 3% | 0% |
+| barks.shopper · collision | 7 | 1/2 | 3% | 0% |
+| barks.shopper · greet | 9 | 0/2 | 2% | 0% |
+| barks.beat_cop · player_running | 3 | 0/2 | 4% | 0% |
 | barks.office · collision | 7 | 0/1 | 0% | 0% |
-| barks.neighbor · night | 4 | 0/1 | 0% | 0% |
+| barks.office · player_running | 10 | 0/1 | 0% | 0% |
+| barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
+| barks.office · night | 4 | 0/1 | 0% | 0% |
+| barks.park · greet | 3 | 0/1 | 0% | 0% |
+| barks.park · player_running | 4 | 0/1 | 1% | 0% |
+| barks.service · night | 4 | 0/1 | 1% | 0% |
+| barks.beat_cop · greet | 4 | 0/1 | 1% | 0% |
+| barks.deuce · night | 5 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · player_running | 12 | 0/1 | 0% | 0% |
+| barks.shopper · night | 4 | 0/1 | 1% | 0% |
+| barks.sro · night | 4 | 0/1 | 1% | 0% |
+| barks.garment · player_running | 16 | 0/1 | 0% | 0% |
+| barks.strip · player_running | 8 | 0/1 | 0% | 0% |
+| barks.plainclothes · player_running | 3 | 0/1 | 0% | 0% |
+| barks.wholesaler · player_running | 5 | 0/1 | 0% | 0% |
+| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.garment · collision | 9 | 0/1 | 0% | 0% |
+| barks.beat_cop · collision | 2 | 0/1 | 2% | 0% |
 | barks.chelsea · night | 4 | 0/1 | 0% | 0% |
+| barks.plainclothes · collision | 3 | 0/1 | 0% | 0% |
+| barks.sro · greet | 8 | 0/1 | 1% | 0% |
+| barks.neighbor · player_running | 5 | 0/1 | 0% | 0% |
+| barks.park · collision | 3 | 0/1 | 1% | 0% |
+| barks.chelsea · player_running | 12 | 0/1 | 0% | 0% |
+| barks.strip · night | 4 | 0/1 | 0% | 0% |
+| barks.garment · greet | 12 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
 | barks.hells_kitchen · night | 4 | 0/1 | 0% | 0% |
-| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
+| barks.strip · collision | 6 | 0/1 | 0% | 0% |
+| barks.strip · greet | 8 | 0/1 | 0% | 0% |
+| barks.office · greet | 9 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · greet | 12 | 0/1 | 0% | 0% |
+| barks.plainclothes · greet | 4 | 0/1 | 0% | 0% |
 | barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
+| barks.garment · night | 4 | 0/1 | 0% | 0% |
+| barks.beat_cop · night | 4 | 0/1 | 0% | 0% |
+| barks.park · night | 4 | 0/1 | 0% | 0% |
 
 ## Madison Square, day
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.office · player_running | 10 | 3/7 | 41% | 0% |
-| barks.commuter · player_running | 12 | 2/5 | 15% | 0% |
-| barks.shopper · player_running | 10 | 2/5 | 15% | 0% |
-| barks.office · greet | 9 | 1/4 | 10% | 0% |
-| barks.hells_kitchen · player_running | 12 | 1/3 | 4% | 0% |
+| barks.office · player_running | 10 | 3/7 | 42% | 0% |
+| barks.commuter · player_running | 16 | 2/5 | 11% | 0% |
+| barks.shopper · player_running | 10 | 2/4 | 14% | 0% |
+| barks.office · greet | 9 | 1/4 | 12% | 0% |
+| barks.office · collision | 7 | 1/3 | 10% | 0% |
 | barks.commuter · greet | 11 | 1/3 | 3% | 0% |
-| barks.office · collision | 7 | 1/3 | 11% | 0% |
+| barks.wholesaler · player_running | 5 | 1/3 | 7% | 0% |
+| barks.sro · player_running | 8 | 1/3 | 8% | 0% |
+| barks.hells_kitchen · player_running | 12 | 1/3 | 3% | 0% |
+| barks.garment · player_running | 16 | 1/3 | 2% | 0% |
 | barks.shopper · greet | 9 | 1/3 | 4% | 0% |
-| barks.wholesaler · player_running | 5 | 1/3 | 8% | 0% |
-| barks.sro · player_running | 8 | 1/3 | 9% | 0% |
-| barks.garment · player_running | 12 | 1/3 | 3% | 0% |
-| barks.service · player_running | 6 | 0/2 | 3% | 0% |
-| barks.office · idle | 9 | 0/2 | 2% | 0% |
+| barks.deuce · player_running | 18 | 1/2 | 2% | 0% |
+| barks.service · player_running | 6 | 0/2 | 2% | 0% |
+| barks.park · player_running | 4 | 0/2 | 4% | 0% |
+| barks.sro · collision | 6 | 0/2 | 2% | 0% |
+| barks.wholesaler · greet | 5 | 0/2 | 1% | 0% |
 | barks.shopper · collision | 7 | 0/2 | 3% | 0% |
-| barks.sro · greet | 8 | 0/2 | 2% | 0% |
-| barks.wholesaler · greet | 5 | 0/2 | 3% | 0% |
-| barks.garment · greet | 12 | 0/2 | 1% | 0% |
-| barks.commuter · collision | 8 | 0/2 | 3% | 0% |
-| barks.park · player_running | 4 | 0/2 | 5% | 0% |
+| barks.commuter · collision | 8 | 0/2 | 2% | 0% |
+| barks.office · idle | 9 | 1/2 | 2% | 0% |
+| barks.beat_cop · player_running | 3 | 1/2 | 8% | 0% |
+| barks.sro · greet | 8 | 0/2 | 1% | 0% |
 | barks.chelsea · player_running | 12 | 0/2 | 1% | 0% |
-| barks.beat_cop · player_running | 3 | 1/2 | 8% | 1% |
-| barks.deuce · player_running | 12 | 1/2 | 2% | 0% |
-| barks.wholesaler · collision | 4 | 0/2 | 2% | 0% |
-| barks.beat_cop · greet | 4 | 0/2 | 1% | 0% |
 | barks.hells_kitchen · greet | 12 | 0/2 | 1% | 0% |
-| barks.sro · collision | 6 | 0/2 | 1% | 0% |
-| barks.chelsea · greet | 12 | 0/1 | 1% | 0% |
-| barks.service · idle | 5 | 0/1 | 0% | 0% |
-| barks.chelsea · idle | 5 | 0/1 | 0% | 0% |
-| barks.park · greet | 3 | 0/1 | 2% | 0% |
-| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
-| barks.deuce · idle | 10 | 0/1 | 0% | 0% |
-| barks.garment · collision | 9 | 0/1 | 0% | 0% |
-| barks.park · idle | 5 | 0/1 | 0% | 0% |
-| barks.service · greet | 6 | 0/1 | 1% | 0% |
-| barks.sro · idle | 8 | 0/1 | 0% | 0% |
-| barks.service · collision | 4 | 0/1 | 0% | 0% |
-| barks.deuce · collision | 9 | 0/1 | 0% | 0% |
-| barks.shopper · idle | 10 | 0/1 | 0% | 0% |
-| barks.wholesaler · idle | 9 | 0/1 | 0% | 0% |
-| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
-| barks.deuce · greet | 12 | 0/1 | 0% | 0% |
-| barks.beat_cop · collision | 2 | 0/1 | 2% | 0% |
-| barks.garment · idle | 5 | 0/1 | 0% | 0% |
-| barks.commuter · idle | 8 | 0/1 | 0% | 0% |
-| barks.park · collision | 3 | 0/1 | 1% | 0% |
-| barks.neighbor · player_running | 5 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · idle | 5 | 0/1 | 0% | 0% |
-| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
+| barks.deuce · greet | 16 | 0/2 | 0% | 0% |
+| barks.garment · collision | 9 | 0/1 | 1% | 0% |
 | barks.beat_cop · idle | 7 | 0/1 | 0% | 0% |
+| barks.wholesaler · collision | 4 | 0/1 | 1% | 0% |
 | barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
+| barks.garment · greet | 12 | 0/1 | 0% | 0% |
+| barks.commuter · idle | 8 | 0/1 | 1% | 0% |
+| barks.beat_cop · collision | 2 | 0/1 | 1% | 0% |
+| barks.service · greet | 6 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · idle | 5 | 0/1 | 0% | 0% |
+| barks.park · collision | 3 | 0/1 | 1% | 0% |
+| barks.shopper · idle | 10 | 0/1 | 1% | 0% |
+| barks.sro · idle | 8 | 0/1 | 0% | 0% |
+| barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
+| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
+| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
+| barks.neighbor · player_running | 5 | 0/1 | 1% | 0% |
+| barks.beat_cop · greet | 4 | 0/1 | 1% | 0% |
+| barks.service · collision | 4 | 0/1 | 1% | 0% |
+| barks.park · idle | 5 | 0/1 | 0% | 0% |
+| barks.wholesaler · idle | 9 | 0/1 | 0% | 0% |
+| barks.deuce · collision | 9 | 0/1 | 0% | 0% |
+| barks.garment · idle | 5 | 0/1 | 0% | 0% |
+| barks.deuce · idle | 10 | 0/1 | 0% | 0% |
+| barks.park · greet | 3 | 0/1 | 1% | 0% |
+| barks.chelsea · idle | 5 | 0/1 | 0% | 0% |
+| barks.service · idle | 5 | 0/1 | 0% | 0% |
+| barks.neighbor · idle | 3 | 0/1 | 0% | 0% |
 
 ## Madison Square, night
 
 | pool · context | lines | draws p50/p95 | repeat uniform | repeat bag |
 |---|---|---|---|---|
-| barks.commuter · player_running | 12 | 1/3 | 3% | 0% |
-| barks.shopper · player_running | 10 | 1/3 | 5% | 0% |
-| barks.park · player_running | 4 | 1/3 | 12% | 1% |
-| barks.deuce · player_running | 12 | 1/3 | 5% | 0% |
-| barks.park · collision | 3 | 1/3 | 10% | 1% |
-| barks.deuce · collision | 9 | 1/2 | 3% | 0% |
-| barks.shopper · collision | 7 | 1/2 | 4% | 0% |
-| barks.deuce · night | 5 | 0/2 | 1% | 0% |
-| barks.beat_cop · player_running | 3 | 0/2 | 3% | 0% |
-| barks.service · collision | 4 | 0/2 | 2% | 0% |
-| barks.sro · player_running | 8 | 0/2 | 1% | 0% |
-| barks.park · night | 4 | 0/2 | 2% | 0% |
-| barks.deuce · greet | 12 | 0/2 | 1% | 0% |
-| barks.beat_cop · collision | 2 | 0/2 | 4% | 1% |
+| barks.deuce · player_running | 18 | 1/3 | 2% | 0% |
+| barks.commuter · player_running | 16 | 1/3 | 2% | 0% |
+| barks.park · player_running | 4 | 1/3 | 13% | 1% |
+| barks.shopper · player_running | 10 | 1/3 | 4% | 0% |
+| barks.commuter · collision | 8 | 0/2 | 4% | 0% |
 | barks.shopper · night | 4 | 0/2 | 2% | 0% |
+| barks.park · collision | 3 | 1/2 | 10% | 1% |
+| barks.park · night | 4 | 0/2 | 2% | 0% |
+| barks.deuce · collision | 9 | 1/2 | 3% | 0% |
+| barks.shopper · collision | 7 | 1/2 | 3% | 0% |
 | barks.service · player_running | 6 | 0/2 | 3% | 0% |
-| barks.shopper · greet | 9 | 0/2 | 1% | 0% |
-| barks.park · greet | 3 | 0/2 | 2% | 0% |
-| barks.commuter · collision | 8 | 0/2 | 3% | 0% |
-| barks.plainclothes · collision | 3 | 0/1 | 0% | 0% |
-| barks.commuter · greet | 11 | 0/1 | 0% | 0% |
-| barks.office · collision | 7 | 0/1 | 0% | 0% |
-| barks.wholesaler · player_running | 5 | 0/1 | 0% | 0% |
-| barks.sro · collision | 6 | 0/1 | 1% | 0% |
-| barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
-| barks.chelsea · player_running | 12 | 0/1 | 0% | 0% |
-| barks.sro · night | 4 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · night | 4 | 0/1 | 0% | 0% |
-| barks.neighbor · greet | 6 | 0/1 | 0% | 0% |
-| barks.office · player_running | 10 | 0/1 | 0% | 0% |
-| barks.service · night | 4 | 0/1 | 1% | 0% |
-| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
-| barks.office · greet | 9 | 0/1 | 0% | 0% |
+| barks.sro · player_running | 8 | 0/2 | 1% | 0% |
+| barks.park · greet | 3 | 0/2 | 3% | 0% |
+| barks.beat_cop · player_running | 3 | 0/2 | 3% | 0% |
+| barks.service · collision | 4 | 0/2 | 3% | 0% |
+| barks.beat_cop · collision | 2 | 0/2 | 4% | 1% |
 | barks.neighbor · collision | 4 | 0/1 | 0% | 0% |
-| barks.beat_cop · night | 4 | 0/1 | 0% | 0% |
-| barks.plainclothes · player_running | 3 | 0/1 | 1% | 0% |
-| barks.beat_cop · greet | 4 | 0/1 | 0% | 0% |
-| barks.neighbor · player_running | 5 | 0/1 | 0% | 0% |
-| barks.commuter · night | 4 | 0/1 | 1% | 0% |
-| barks.chelsea · night | 4 | 0/1 | 0% | 0% |
-| barks.strip · greet | 8 | 0/1 | 0% | 0% |
-| barks.garment · player_running | 12 | 0/1 | 0% | 0% |
-| barks.strip · collision | 6 | 0/1 | 0% | 0% |
-| barks.strip · player_running | 8 | 0/1 | 0% | 0% |
-| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
-| barks.hells_kitchen · player_running | 12 | 0/1 | 0% | 0% |
-| barks.strip · night | 4 | 0/1 | 0% | 0% |
-| barks.service · greet | 6 | 0/1 | 0% | 0% |
-| barks.sro · greet | 8 | 0/1 | 0% | 0% |
+| barks.deuce · greet | 16 | 0/1 | 0% | 0% |
+| barks.plainclothes · player_running | 3 | 0/1 | 0% | 0% |
+| barks.commuter · greet | 11 | 0/1 | 1% | 0% |
 | barks.office · night | 4 | 0/1 | 0% | 0% |
+| barks.commuter · night | 4 | 0/1 | 2% | 0% |
+| barks.strip · collision | 6 | 0/1 | 0% | 0% |
+| barks.office · collision | 7 | 0/1 | 0% | 0% |
+| barks.strip · night | 4 | 0/1 | 0% | 0% |
+| barks.deuce · night | 5 | 0/1 | 1% | 0% |
+| barks.neighbor · player_running | 5 | 0/1 | 0% | 0% |
 | barks.hells_kitchen · greet | 12 | 0/1 | 0% | 0% |
+| barks.chelsea · greet | 12 | 0/1 | 0% | 0% |
+| barks.chelsea · player_running | 12 | 0/1 | 1% | 0% |
+| barks.service · night | 4 | 0/1 | 0% | 0% |
+| barks.sro · greet | 8 | 0/1 | 0% | 0% |
+| barks.sro · night | 4 | 0/1 | 1% | 0% |
+| barks.shopper · greet | 9 | 0/1 | 1% | 0% |
+| barks.hells_kitchen · collision | 10 | 0/1 | 0% | 0% |
+| barks.chelsea · collision | 10 | 0/1 | 0% | 0% |
+| barks.sro · collision | 6 | 0/1 | 1% | 0% |
+| barks.office · greet | 9 | 0/1 | 0% | 0% |
+| barks.service · greet | 6 | 0/1 | 0% | 0% |
+| barks.strip · greet | 8 | 0/1 | 0% | 0% |
+| barks.beat_cop · night | 4 | 0/1 | 0% | 0% |
+| barks.beat_cop · greet | 4 | 0/1 | 0% | 0% |
+| barks.office · player_running | 10 | 0/1 | 0% | 0% |
+| barks.garment · player_running | 16 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · player_running | 12 | 0/1 | 0% | 0% |
+| barks.plainclothes · collision | 3 | 0/1 | 0% | 0% |
+| barks.chelsea · night | 4 | 0/1 | 0% | 0% |
+| barks.strip · player_running | 8 | 0/1 | 0% | 0% |
+| barks.hells_kitchen · night | 4 | 0/1 | 0% | 0% |
+| barks.wholesaler · player_running | 5 | 0/1 | 0% | 0% |
+| barks.neighbor · night | 4 | 0/1 | 0% | 0% |
 
 ## Lines needed per pool and context (shuffle-bag, 95th percentile of the busiest neighbourhood)
 
 - barks.beat_cop · collision: have 2, need 2
-- barks.beat_cop · greet: have 4, need 2
+- barks.beat_cop · greet: have 4, need 1
 - barks.beat_cop · idle: have 7, need 1
 - barks.beat_cop · night: have 4, need 1
 - barks.beat_cop · player_running: have 3, need 2
 - barks.chelsea · collision: have 10, need 4
-- barks.chelsea · greet: have 12, need 3
+- barks.chelsea · greet: have 12, need 4
 - barks.chelsea · idle: have 5, need 2
 - barks.chelsea · night: have 4, need 2
 - barks.chelsea · player_running: have 12, need 7
 - barks.commuter · collision: have 8, need 4
 - barks.commuter · greet: have 11, need 6
 - barks.commuter · idle: have 8, need 2
-- barks.commuter · night: have 4, need 2
-- barks.commuter · player_running: have 12, need 11
+- barks.commuter · night: have 4, need 3
+- barks.commuter · player_running: have 16, need 11
 - barks.deuce · collision: have 9, need 5
-- barks.deuce · greet: have 12, need 7
+- barks.deuce · greet: have 16, need 7
 - barks.deuce · idle: have 10, need 2
-- barks.deuce · night: have 5, need 3
-- barks.deuce · player_running: have 12, need 12
+- barks.deuce · night: have 5, need 2
+- barks.deuce · player_running: have 18, need 12
 - barks.garment · collision: have 9, need 4
 - barks.garment · greet: have 12, need 6
 - barks.garment · idle: have 5, need 2
 - barks.garment · night: have 4, need 1
-- barks.garment · player_running: have 12, need 11
+- barks.garment · player_running: have 16, need 11
 - barks.hells_kitchen · collision: have 10, need 3
 - barks.hells_kitchen · greet: have 12, need 3
 - barks.hells_kitchen · idle: have 5, need 2
-- barks.hells_kitchen · night: have 4, need 2
-- barks.hells_kitchen · player_running: have 12, need 5
+- barks.hells_kitchen · night: have 4, need 1
+- barks.hells_kitchen · player_running: have 12, need 6
 - barks.neighbor · collision: have 4, need 2
 - barks.neighbor · greet: have 6, need 2
-- barks.neighbor · idle: have 3, need 1
-- barks.neighbor · night: have 4, need 2
+- barks.neighbor · idle: have 3, need 2
+- barks.neighbor · night: have 4, need 1
 - barks.neighbor · player_running: have 5, need 4
 - barks.office · collision: have 7, need 3
 - barks.office · greet: have 9, need 5
 - barks.office · idle: have 9, need 2
 - barks.office · night: have 4, need 1
-- barks.office · player_running: have 10, need 7
-- barks.park · collision: have 3, need 3
+- barks.office · player_running: have 10, need 8
+- barks.park · collision: have 3, need 2
 - barks.park · greet: have 3, need 2
 - barks.park · idle: have 5, need 1
 - barks.park · night: have 4, need 2
@@ -722,15 +719,15 @@
 - barks.plainclothes · night: have 4, need 1
 - barks.plainclothes · player_running: have 3, need 2
 - barks.service · collision: have 4, need 2
-- barks.service · greet: have 6, need 3
+- barks.service · greet: have 6, need 2
 - barks.service · idle: have 5, need 1
 - barks.service · night: have 4, need 1
 - barks.service · player_running: have 6, need 4
 - barks.shopper · collision: have 7, need 3
-- barks.shopper · greet: have 9, need 4
+- barks.shopper · greet: have 9, need 5
 - barks.shopper · idle: have 10, need 2
 - barks.shopper · night: have 4, need 2
-- barks.shopper · player_running: have 10, need 8
+- barks.shopper · player_running: have 10, need 7
 - barks.sro · collision: have 6, need 2
 - barks.sro · greet: have 8, need 3
 - barks.sro · idle: have 8, need 1
@@ -741,7 +738,7 @@
 - barks.strip · night: have 4, need 1
 - barks.strip · player_running: have 8, need 5
 - barks.truck_driver · player_running: have 1, need 1
-- barks.wholesaler · collision: have 4, need 2
+- barks.wholesaler · collision: have 4, need 1
 - barks.wholesaler · greet: have 5, need 2
 - barks.wholesaler · idle: have 9, need 1
 - barks.wholesaler · player_running: have 5, need 3

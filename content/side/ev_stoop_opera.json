@@ -70,12 +70,13 @@
   },
   "outcomes": {
     "any": {
-      "blockGoodwill": 1
+      "blockGoodwill": 1,
+      "sim": "addBlockGoodwill(x, z, 1) at the stoop"
     }
   },
   "spotNote": "Objectives written for the first spot; at another spot, every place equal to the first spot is that spot.",
   "reference": "GTA V random events: repeatable, a few minutes, a moral beat (return or keep), ignorable.",
-  "note": "A loud argument about money and luck, played for comedy. Nobody is hurt or threatened.",
+  "note": "A loud argument about money and luck, played for comedy. Nobody is hurt or threatened. Until sim can place window-leaning peds (needs engine facade data), the 'window' line comes from a neighbour in the stoop's doorway.",
   "discoveryNotify": "silent",
   "start": {
     "type": "auto",

@@ -131,10 +131,10 @@ Code: `src/vehicles/horse/` (`rig.ts`, `sdf.ts`, `body.ts`, `hair.ts`, `coat.ts`
   - A carriage to put behind the carriage horse.
 
 ### Next for the horse
-- [ ] Hansom carriage (vehicle-side) on the tug and trace anchors. Rider seating with characters.
+- [x] Hansom carriage (vehicle-side) on the tug and trace anchors. Rider seating with characters.
 - [ ] Mane and tail spring dynamics. Sweat and lather after a bolt. Hoof sounds to audio
       (footfall events from `gait.ts`).
-- [ ] Terrain-following hooves on slopes and kerbs (the gait plants on the root plane today).
+- [x] Terrain-following hooves on slopes and kerbs.
 
 ## Session 6: item 0, base model fidelity (oversight review of visual_dents)
 - **Hero LOD0** for the player car and the near ring (`updateHeroRing`, `HERO_RING`): low/phone
@@ -1509,3 +1509,72 @@ smoking and then burning.
 - **Shafts:** a near-straight centerline that flares out just behind the tug and keeps the tug's height past the quarters (`shaftCenterline`, shared with the test).
 - **Clearance test** (`tests/vehicles_carriage.test.ts`): it skins the body on the CPU through 3 s of walk and trot, every 6 frames. The shafts clear by at least 6.8 cm (at the barrel behind the tug at a trot) and the traces by at least 3.4 cm, from 15 cm behind the tug back to the carriage. The breeching and the hip strap lie on the surface; they're built by casting onto the body.
 - All horse and hansom boards are refreshed.
+
+### Carriage wear, buckles, runaway and the driver's feet (oversight item 3)
+- **Wear and grain:** all procedural, in TSL (`weather()` in `src/vehicles/carriage/Carriage.ts`), in each mesh's own frame. Because the wheel's frame is its hub, the mud turns with the rim.
+  - **Paint:** patchy road dust rising from the sills to about 1 m, roughening the varnish as it goes; polish swirls in the clearcoat roughness; a faint orange-peel bump close up.
+  - **Wheels:** mud thickening toward the felloe and tyre, which also takes the clearcoat off there; grime round the hub.
+  - **Wood** (shafts, footboard, whip): grain stretched along the length with a broader figure, and the varnish varied.
+  - **Leather** (hood, dash, fenders): Worley creases in the bump and roughness; rubbed-lighter, glossier raised areas.
+  - **Cloth:** faded pile. **Iron:** dull, with rust blooms (lower metalness). **Brass:** tarnished brown-green, polished in patches.
+- **Buckles:** brass frame, bar and tongue, standing proud of the leather and skinned to the bone under them, in `tack.ts`:
+  - bellyband to the shaft tugs
+  - breeching
+  - hip straps
+  - the trace tugs below the hames
+  - the crupper's back strap
+- **Runaway** (`src/vehicles/carriage/runaway.ts`):
+  - Two kinematic Rapier boxes follow the animation every step: the horse's barrel and the cab above the wheels. They shove dynamic bodies (parked cars) and other vehicles collide with them.
+  - After each world step, `impact()` asks the physics world (a shape query) what else overlaps either box, ignoring the ground and kerbs.
+  - A hit spooks the horse for 5–8 s: `state: 'bolt'` at up to 9 m/s.
+    - For the first 1.5 s it swerves hard (up to about 0.8 rad/s) away from the side it was hit on, then drifts.
+    - It eases to a trot and hands control back. There's a 1.5 s cooldown between impacts.
+  - The query box is 6 cm bigger than the collider. The solver pushes a car just clear of the kinematic box every step, so an exact-size query misses the contact.
+  - Horse and cab matrices are refreshed before syncing; headless simulation doesn't render, so they would otherwise be stale.
+  - The test lot wires it into `addCarriage` and moves each horse at its gait's actual speed, so the bolt accelerates instead of jumping.
+- **Driver anchor:** `anchors()` adds `driverFootL` and `driverFootR` on the footboard, about 0.5 m below and 0.54 m ahead of the hip point, for foot IK. The seat matches characters' `setSeat(anchors().driver, { hip: true })` (verified against their seat frame).
+- **Tests:** a new runaway test covers open ground (no impact), backing into a 1.2 t car (impact), the bolt input, the cooldown, the hand-back, and where the driver's feet sit. 37 tests pass.
+- **Shots:** `shots/vehicles/hansom_wear_runaway.jpg` has six cells: wheel mud, paint and leather wear, buckles, the impact, the bolt, and the bolt head-on. `hansom.jpg` and `hansom_vs_rdr2.jpg` are refreshed.
+- **vs RDR2:** wear now reads at 2–5 m (muddy rims, dusty sills, creased leather, tarnished brass), so the clean-model look is gone.
+  - RDR2 still has scanned wood and leather, with stitching and edge wear that follows the geometry; ours is noise in object space, so the dirt doesn't know about edges and cavities.
+  - Their runaway also tips and breaks the vehicle; ours spooks and bolts but the cab stays kinematic. A dynamic cab that can tip is listed for later.
+- **vs GTA V / VI:** they have no horse-drawn vehicles. Their car dirt is a layered mask with edge wear, which ours lacks.
+
+### Hansom fixes from oversight's review of `hansom_wear_runaway`
+- **Cab into the quarters (the "spooked" frame):**
+  - **Fifth-wheel lock:** `FIFTH_WHEEL_LOCK` = 0.65 rad (about 37°). Past it, the body is dragged round with the shafts (the rear wheels scrub) instead of swinging into the horse.
+  - **The cause:** the swerve could turn the horse on a 2 m radius from a walk. A horse in shafts can't turn that tight, so the bolt's turn rate is now capped at speed / 4.5 m.
+- **Horse sinking into the sedan (the "impact" frame):**
+  - **The cause:** the horse's collider was only the barrel, so the chest, legs and head went into the car before anything touched.
+  - **Colliders now:** three boxes measured from the body mesh (trunk from chest to buttocks; the legs' sweep; neck and head). The cab has two (cab, and the driver's box with the dash).
+  - **On impact:** the horse stops dead for 0.45 s with its head up, then wheels away. It shoves the car only as far as it was moving, and the kinematic pushes it away before they overlap.
+  - **Step order:** the horse moves, then the carriage, then the colliders are set. The next `world.step()` resolves contacts before anything is rendered, and impacts are read from that step.
+- **Clearance test:** real body vertices (the hind half) against the driver's box and dash in the body frame.
+  - **Forced jackknife** (the horse spun at 1.4 rad/s, nearly standing): the angle stops at 37.2°, with 6.3 cm to spare.
+  - **Full bolt**, hit on either side (stop, swerve, run, run out): 19.8 cm.
+  - The test asserts at least 5 cm. 38 tests pass.
+- **Stitching:** two rows of thread 4 mm in from each edge of every strap, with 5 mm stitches.
+  - A per-vertex stitch coordinate (across the strap, and meters along it) is built for every one-division sheet in `tack.ts`, and a mask in the leather material draws the thread.
+  - It fades out past about 6 m.
+- **Buckles:** they sat half-sunk in the leather and now stand 2.6 cm proud.
+- **Boards:** `hansom_wear_runaway.jpg` now has eight cells, adding the stitching close-up and a top-down view of the swerve. `hansom.jpg` and `hansom_vs_rdr2.jpg` are refreshed.
+- **Listed for the polish pass:**
+  - wear masks for edges and cavities (dirt gathered in corners, worn paint on edges)
+  - fur shells (4–6 on High, LOD0 only)
+  - a dynamic cab that can tip
+
+### Horse on uneven ground (slopes and kerbs)
+- **`Horse.heightAt(x, z)`** (world): when it's set, the root stands on the ground under the horse, and the gait samples the ground relative to the root (`GaitInput.ground`, in model space).
+- **Trunk:** pitched by the slope from the hind to the fore hooves and raised with the hind ones. The pitch is smoothed (about 7/s), so a kerb under one pair of feet is stepped onto, not popped.
+- **Hooves:** a stance hoof lands on the ground at its own point. A swinging hoof clears the higher of the ground under it and the ground 12 cm ahead, so it lifts over a kerb's edge instead of dragging through it.
+- **Test lot:** `groundAt` covers the hill road and the blocks' raised sidewalks (15 cm kerbs). Horses and carriages use it, and it's exposed on the API.
+- **Tests** (`tests/vehicles_horse.test.ts`):
+  - On an 8% slope at stand, walk and trot: planted hooves sit on the slope, nothing goes below it, the trunk pitch matches atan(0.08), and the IK reaches within 6 mm.
+  - Standing with the fore feet on a 15 cm kerb.
+  - Walking up onto a kerb with no hoof more than 5 mm into it.
+  - 39 tests pass.
+- **Board:** `shots/vehicles/horse_ground.jpg` (standing and walking uphill on the 8% hill road, standing at a kerb, stepping up it).
+- **vs RDR2:** RDR2's horses do full terrain IK with per-hoof normals (hoof pitch matches the surface), shoulder and hip height adjustment, and stride changes on stairs and steep grades.
+  - Ours matches the height and the trunk pitch.
+  - Not done yet: the hoof doesn't tilt to the surface normal (fine on roads and kerbs, wrong on rough ground); no stride or gait change on steep grades; no stairs.
+- **vs GTA V/VI:** GTA V has no rideable horses (only animals on terrain), so there's nothing to compare.

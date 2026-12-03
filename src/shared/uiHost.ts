@@ -203,6 +203,10 @@ export interface UiHost {
    * transparent, 512×512, framed to the item's bounds. `angle` is the turntable yaw in radians (0 = three-quarter).
    */
   itemThumb?(itemId: string, angle?: number): Promise<Blob>;
+  /** A cutscene line's rendered speech length in seconds (audio's voice manifest), undefined when it has no render yet. */
+  voiceDuration?(speakerId: string, text: string, emotion?: string): number | undefined;
+  /** Speak a cutscene line now, unpositioned (the scene's mix), with its render or the placeholder voice; no subtitle (the cutscene draws its own). */
+  voiceLine?(speakerId: string, text: string, emotion?: string): void;
   /** Garage (gameplay bc6518e carModsView / installMod / respray): the engine maps it; reasons come back as text. */
   garage?: {
     mods(car: string): { id: string; name: string; price: number; installed: boolean; note?: string }[];

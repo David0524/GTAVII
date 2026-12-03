@@ -544,3 +544,25 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
 - **itemThumb shipped:** `host.itemThumb(id, angle)` renders the street's itemModel as a transparent 512 px webp, and `host.carThumb` is wired too.
   - Shot: docs/shots/item-thumbs-webgl2.jpg.
   - Critique: the revolvers' grip is a plain block (weaponMesh is shared with hands). The pretzel is a ring, not a knot. Headless WebGPU readback fails for every thumbnail renderer, including vehicles', so WebGPU is unverified until a real-GPU run.
+- **1974 street names shipped (narrative's table, applied in the pipeline):**
+  - 7 segments are now unnamed, and the 17 Lincoln Tunnel Expressway segments are now Lincoln Tunnel Approach. Geometry is identical.
+  - Shot: docs/shots/street-names-1974-10th-w27.jpg, the new corner sign.
+  - Critique: the warehouse at left is a blank dark box, and the street tree's crown hangs over the sign. Both go in the facade and tree passes.
+
+## 2026-12-03 — merge batch 3 + first-hour fixes
+- **Merged:**
+  - narrative 71141a2b: content/cast/side.json, which fixes the Cho cast gap;
+  - characters a21ff2cc (foot IK step cap) and 46896f24;
+  - interiors 1ebecd93 and 17a35087 (theatre seats);
+  - vehicles b3e8a88e and d29c359f.
+  - The one conflict was narrative's cast_side.json; I took narrative's newer side.
+  - **`npm test`: 173 pass, 0 fail.**
+- **New game now starts M1** (gameplay's first-hour bot): `newGame()` sets the clock from dusk_on_broadway's requirements (1974-06-21, 20:15, clear). A non-empty `?time=` still wins.
+- **The play camera no longer starts at the sky** (pitched 43° up, the clamp): every placement levels the pitch and drops look piled up in menus. Mouse look also skips the first event after a pointer lock and any single event over 300 px (Chromium's jump on lock).
+- **The lead knelt at the new-game spawn:**
+  - Cause: characters' foot locks kept both planted feet at the old spawn 120 m away after the teleport, so the IK folded the legs up to the pelvis (feet 0.95 m off the pavement).
+  - Fix: an engine shim releases the locks on every placement. Measured: sole −0.331 on pavement at −0.342, body 1.78 m.
+  - The proper fix (a reset, or detecting a root jump) has been asked of characters. It's probably also behind Teddy floating in M32.
+- **Wired for UI 08213f80:** `host.voiceDuration` (audio's voice manifest) and `host.voiceLine` (spoken at the listener, no subtitle).
+- Shot: docs/shots/newgame-m1-dusk.jpg.
+  - Critique: the street-lamp pool is a flat orange disc, and dusk facades go nearly black with few lit windows. The facade pass addresses the second.

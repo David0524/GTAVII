@@ -45,3 +45,13 @@ export function outfitSlotColour(o: Outfit) {
     return f ? lin(f.color) : null;
   };
 }
+
+const PATTERN_KIT: Record<string, number> = { houndstooth: 2, plaid: 3, check: 4, pinstripe: 5, floral: 6, paisley: 6, geometric: 7 };
+/** Woven or printed pattern per tint slot (kits/rbGarment.ts material): id and the second colour, or null for solid. */
+export function outfitSlotPattern(o: Outfit) {
+  return (slot: number): { id: number; c2: [number, number, number] } | null => {
+    const f = slot === 1 ? (o.dress ? o.bottom.fabric : o.top.fabric) : slot === 2 ? o.bottom.fabric : slot === 3 ? o.outer?.fabric ?? null : null;
+    const id = f ? PATTERN_KIT[f.pattern] : undefined;
+    return f && id ? { id, c2: lin(f.color2 ?? f.color) } : null;
+  };
+}

@@ -58,9 +58,15 @@ const STYLES: Record<HairStyle, StyleShape> = {
   setCurls: { length: -0.06, thick: (u, _f, s) => 0.022 + 0.018 * u + 0.008 * s, fringe: 0.035, density: 1.6, freq: 220, layers: 6 },
   cornrows: { length: -0.04, thick: () => 0.004, fringe: 0.05, density: 1, freq: 120, layers: 3 },
   flip: { length: -0.13, thick: (u, _f, s) => 0.014 + 0.014 * u + 0.012 * s, fringe: 0.03, density: 1, freq: 300, layers: 7 },
+  // 1974 additions: a turned-under pageboy with full bangs, a short pixie crop, long centre-parted hair, and a
+  // pressed-and-curled ear-length set
+  pageboy: { length: -0.1, thick: (u, _f, s) => 0.012 + 0.01 * u + 0.01 * s, fringe: 0.012, density: 1, freq: 320, layers: 7 },
+  pixie: { length: -0.03, thick: (u) => 0.006 + 0.007 * u, fringe: 0.025, density: 1, freq: 420, layers: 5 },
+  centerPart: { length: -0.34, thick: (u, _f, s) => 0.007 + 0.005 * u + 0.006 * s, fringe: 0.05, density: 1, freq: 260, layers: 7 },
+  pressedCurl: { length: -0.04, thick: (u, _f, s) => 0.016 + 0.014 * u + 0.006 * s, fringe: 0.04, density: 1.4, freq: 240, layers: 6 },
 };
 
-export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array }
+export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean }
 
 /** Scalp coverage field for skin tinting under the hair (≥ 0 under hair). */
 export function scalpField(ctx: Omit<HairCtx, 'covered'>): (k: number) => number {
@@ -214,7 +220,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
     const js: number[] = [], ws: number[] = [];
     const vol = app.hair.volume;
-    for (let L = 0; L < (cards && lod === 0 && NO_ROOT_SHELL ? 0 : layerCount); L++) {
+    for (let L = 0; L < (cards && ctx.strands && NO_ROOT_SHELL ? 0 : layerCount); L++) {
       const h = cards ? 0 : layerCount === 1 ? 0.5 : L / (layerCount - 1);
       const base = mb.count, i0 = mb.indexCount;
       const map = res.verts.map((v) => {
@@ -258,7 +264,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
         const nl = Math.hypot(nrm[0], nrm[1], nrm[2]) || 1;
         // strand LOD: the root shell lies on the scalp (2.5 mm). Built on MakeHuman's hair helper it stood centimetres
         // off the head and hung below the ear: under fine strands it showed as a translucent sheet (Odessa, Mayhew)
-        if (cards && lod === 0 && SNAP_SHELL) {
+        if (cards && ctx.strands && SNAP_SHELL) {
           const d = [pos[0] - hmap!.c[0], pos[1] - hmap!.c[1], pos[2] - hmap!.c[2]], dl = Math.hypot(d[0], d[1], d[2]) || 1;
           const q = hmap!.at([d[0] / dl, d[1] / dl, d[2] / dl], 0.0025); pos[0] = q[0]; pos[1] = q[1]; pos[2] = q[2];
         }
@@ -279,7 +285,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
   }
   }
 
-  if (cards) buildCards({ ...ctx, face: ff, app }, mb, hmap ?? headMap({ ...ctx, face: ff }));
+  if (cards) buildCards({ ...ctx, face: ff, app, strands: !!ctx.strands }, mb, hmap ?? headMap({ ...ctx, face: ff }));
 
   // ---- facial hair, brows (shells on the face) ---------------------------------------------------
   if (lod <= 2) {

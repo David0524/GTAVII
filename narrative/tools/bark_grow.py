@@ -318,6 +318,33 @@ AMBIENT = {
 for _pid, _rows in AMBIENT.items():
     GROW.setdefault(_pid, []).extend(_rows)
 
+# Margin for audio's shuffle-bag (audio 9db60c4c): the busiest contexts get roughly 1.5x their p95 draws.
+MARGIN = {
+ "barks.deuce": [
+  ("player_running", "wry", "Running past the peep shows? First person who ever did that fast."),
+  ("player_running", "excited", "Go! Go! I got two bucks says you make the light!"),
+  ("player_running", "dry", "Whoever's chasing you, tell 'em the Deuce says hi."),
+  ("player_running", "wry", "Slow down, you'll miss the sign that says 'Live Girls.' It's lying anyway."),
+  ("player_running", "alarmed", "Mind the line for the triple feature! Those people are committed!"),
+  ("player_running", "wry", "Running on Forty-Second at this hour? Respect. Or a warrant."),
+  ("greet", "sly", "Need a room? Need a ride? Need a friend? Two out of three, cheap."),
+  ("greet", "wry", "Evening. Stay on the lit side. The lit side's only half as bad."),
+  ("greet", "friendly", "Slice place on the corner's open all night. Like the rest of us."),
+  ("greet", "dry", "Lookin' for a good time? Wrong street. Lookin' for a time? Right street.")],
+ "barks.garment": [
+  ("player_running", "wry", "Run faster, the cutter's coming with the big shears!"),
+  ("player_running", "annoyed", "Hey! I'm not pushing this rack twice!"),
+  ("player_running", "dry", "Running. In this district. Nobody runs here but the money."),
+  ("player_running", "wry", "Where's the sample sale? Tell me, I'll run too!")],
+ "barks.commuter": [
+  ("player_running", "brisk", "Same train? Run! I'll hold the door with my face!"),
+  ("player_running", "wry", "If you're running for the bus, it saw you. It's leaving anyway."),
+  ("player_running", "tired", "Run while you're young. I run in my dreams now. Still miss the train."),
+  ("player_running", "dry", "Bet you a token it's a local.")],
+}
+for _pid, _rows in MARGIN.items():
+    GROW.setdefault(_pid, []).extend(_rows)
+
 # Neighbourhood pools: (context, emotion, text)
 HELLS_KITCHEN = ("barks.hells_kitchen", "Hell's Kitchen west of 8th Ave, W 34th–44th: Irish, Italian, Greek and Puerto Rican "
  "tenement blocks, 9th Ave food shops, out-of-work longshoremen, tunnel traffic. Tight-knit, wary of outsiders, funny about it.", [

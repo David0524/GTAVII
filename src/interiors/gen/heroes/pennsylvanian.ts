@@ -19,6 +19,10 @@ import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 import { facadeOpenings } from '../../facade';
 import * as FS from './foreshadow';
+import * as CV from '../../kit/civic';
+import * as DM from '../../kit/domestic';
+import * as D from '../../kit/dress';
+import { ceilingCoffers, wallBreakup } from '../../kit/arch';
 
 const MARBLE = tint(M.marble, '#d8d0c0');
 const MARBLE_DK = tint(M.marble, '#6a5a4a');
@@ -27,10 +31,8 @@ const GILT = tint(M.chrome, '#c8a860');
 const CLOTH = tint(M.enamelWhite, '#f0ece2');
 const RED = tint(M.vinylBrown, '#8a1e1a');
 
-function palm(k: Kit, x: number, z: number) {
-  k.cyl(x, 0, z, 0.24, 0.55, tint(M.enamelGreen, '#2a4a3a'), 12, { collide: true, r1: 0.28 });
-  for (let q = 0; q < 8; q++) { const a = q * 0.8; k.tube([x, 0.55, z], [x + Math.cos(a) * 0.6, 1.25 + (q % 3) * 0.18, z + Math.sin(a) * 0.6], 0.013, tint(M.enamelGreen, '#3a6a2a'), 4); }
-}
+/** Art pass: a CC0 scanned plant (Medium+) in a green-glazed urn; procedural fronds on Low (civic.pottedPalm). */
+function palm(k: Kit, x: number, z: number) { CV.pottedPalm(k, x, z, tint(M.enamelGreen, '#2a4a3a'), 1.5); }
 function marbleColumn(k: Kit, x: number, z: number, y1: number) {
   k.box(x - 0.35, 0, z - 0.35, x + 0.35, y1, z + 0.35, MARBLE, { collide: true });
   k.box(x - 0.4, 0, z - 0.4, x + 0.4, 0.3, z + 0.4, MARBLE_DK, { occlude: false });
@@ -47,7 +49,14 @@ function roundTable(k: Kit, x: number, z: number, r: () => number) {
     const px = x + Math.cos(a) * 0.58, pz = z + Math.sin(a) * 0.58;
     k.cyl(px, 0.751, pz, 0.12, 0.008, tint(M.enamelWhite, '#f8f4ec'), 10);
     if (r() < 0.7) k.cyl(px + Math.cos(a + 1.2) * 0.14, 0.751, pz + Math.sin(a + 1.2) * 0.14, 0.03, 0.14, tint(M.glass, '#d8e0d8'), 6, { r1: 0.04 });
+    // art pass: a folded napkin on the plate, knife and fork either side
+    k.obox(px, 0.765, pz, 0.06, 0.008, 0.09, a, tint(M.enamelWhite, '#fcfaf4'));
+    for (const sd of [-1, 1]) { const fx = px + Math.cos(a + Math.PI / 2) * 0.16 * sd, fz = pz + Math.sin(a + Math.PI / 2) * 0.16 * sd; k.obox(fx, 0.752, fz, 0.09, 0.002, 0.008, a, M.chrome); }
   }
+  // a candle pair either side of the carnations, an ashtray, a menu card
+  for (const sd of [-1, 1]) { k.cyl(x + 0.25 * sd, 0.75, z, 0.035, 0.04, tint(M.chrome, '#c8b880'), 8); k.cyl(x + 0.25 * sd, 0.79, z, 0.012, 0.16, tint(M.enamelWhite, '#f4eee0'), 6); k.cyl(x + 0.25 * sd, 0.95, z, 0.006, 0.02, tint(M.bulb, '#ffc070', { e: 1.4 }), 5); }
+  k.cyl(x, 0.75, z + 0.32, 0.05, 0.015, tint(M.glass, '#c8d0c8'), 10);
+  k.obox(x - 0.05, 0.85, z - 0.3, 0.05, 0.1, 0.004, 0.3, tint(M.paper, '#f0e4c8'));
 }
 
 export function genPennsylvanian(c: GenCtx) {
@@ -92,7 +101,7 @@ export function genPennsylvanian(c: GenCtx) {
       P.armchair(k, { x: sx + (yaw > 0 ? 1.4 : -1.4), z: sz - 1.6, yaw: yaw > 0 ? Math.PI * 0.75 : -Math.PI * 0.75 }, tint(M.fabricOlive, '#4a5238'));
     }
     P.table(k, { x: x0 + W / 2, z: WALL_T + 6.5, yaw: 0 }, 1.0, 0.6, tint(M.woodDark, '#3a2416'), 0.45, tint(M.woodDark, '#3a2416'));
-    for (const [px, pz] of [[x0 + 0.6, WALL_T + 0.7], [x1 - 3.0, WALL_T + 0.7], [gal.x0 - 0.7, zl - 0.6], [gal.x1 + 0.7, zl - 0.6]] as [number, number][]) palm(k, px, pz);
+    for (const [px, pz] of [[x0 + 3.6, WALL_T + 0.9], [x1 - 3.0, WALL_T + 0.8], [gal.x0 - 0.7, zl - 0.6], [gal.x1 + 0.7, zl - 0.6]] as [number, number][]) palm(k, px, pz);
     for (const ux of [x0 + W * 0.25 + 0.7, x0 + W * 0.75 - 0.7]) { k.cyl(ux, 0, WALL_T + 4.2, 0.18, 0.62, tint(M.chrome, '#8a8478'), 12, { collide: true }); k.cyl(ux, 0.62, WALL_T + 4.2, 0.16, 0.01, tint(M.paper, '#c8b890'), 10); }
   });
   P.wallClock(k, (gal.x0 + gal.x1) / 2, 3.95, zl - 0.03, 0, -1);
@@ -136,7 +145,7 @@ export function genPennsylvanian(c: GenCtx) {
   k.at(0.6, () => {
     for (let q = 0; q < 6; q++) { const mx = bsx - bw / 2 + 1.0 + q * (bw - 2) / 5, mz = bz1 - bd + 0.9; k.cyl(mx, 0, mz, 0.15, 0.02, M.black, 8); k.cyl(mx, 0.02, mz, 0.012, 0.95, M.chrome, 5); k.box(mx - 0.28, 0.95, mz - 0.02, mx + 0.28, 1.25, mz + 0.02, tint(M.black, '#1a1a1a'), { occlude: false }); k.artSlot('sign', mx, 1.1, mz - 0.025, 0.5, 0.26, 0, -1, undefined, undefined, 'int.pennsylvanian_bandstand_logo'); }
     const dx = bsx + bw / 2 - 1.4, dz = bz1 - 1.0;
-    k.cyl(dx, 0, dz, 0.3, 0.4, tint(M.paintRed, '#c82a2a'), 14); for (const [ox, oz] of [[-0.55, -0.1], [0.5, -0.15], [0.1, -0.55]]) { k.cyl(dx + ox, 0.45, dz + oz, 0.18, 0.2, tint(M.paintRed, '#c82a2a'), 12); }
+    k.cyl(dx, 0, dz, 0.3, 0.4, tint(M.paintRed, '#c82a2a'), 14); for (const [ox, oz] of [[-0.55, -0.1], [0.5, -0.15], [0.1, -0.55]]) { k.cyl(dx + ox, 0.45, dz + oz, 0.18, 0.2, tint(M.paintRed, '#c82a2a'), 12); k.cyl(dx + ox, 0, dz + oz, 0.012, 0.45, M.chrome, 5); }   // on their stands
     k.cyl(dx + 0.7, 0, dz + 0.3, 0.012, 1.1, M.chrome, 5); k.cyl(dx + 0.7, 1.1, dz + 0.3, 0.22, 0.005, GILT, 12);
     G.bb(k, { x: bsx - bw / 2 + 1.2, z: bz1 - 0.45, yaw: 0 }, -0.75, 0, -0.3, 0.75, 1.3, 0.3, tint(M.black, '#141210'), 0.02, { collide: 'cover' });
   });
@@ -173,7 +182,7 @@ export function genPennsylvanian(c: GenCtx) {
   k.room(scx0, scz0, scx1, scz1, 0, 3.0, { floor: tint(M.lino, '#6a6a5a'), wall: tint(M.plasterGreen, '#a8b09a'), ceiling: M.acoustic },
     { x0: [{ s0: scz1 - svc.z1, s1: scz1 - svc.z0, y0: 0, y1: 2.3 }] }, { collide: true });
   k.at(0, () => {
-    for (const cz of [scz0 + 1.0, scz0 + 3.0]) { G.bb(k, { x: scx0 + 1.1, z: cz, yaw: 0 }, -0.4, 0.15, -0.6, 0.4, 0.95, 0.6, tint(M.steel, '#9a9a92'), 0.02, { collide: 'cover' }); for (let q = 0; q < 3; q++) k.cyl(scx0 + 0.95 + q * 0.14, 0.95, cz - 0.3 + q * 0.2, 0.11, 0.008, tint(M.enamelWhite, '#ece8de'), 10); }
+    for (const cz of [scz0 + 1.0, scz0 + 3.0]) { for (const [wx, wz] of [[-0.32, -0.5], [0.32, -0.5], [-0.32, 0.5], [0.32, 0.5]]) k.cyl(scx0 + 1.1 + wx, 0, cz + wz, 0.06, 0.15, M.black, 8); G.bb(k, { x: scx0 + 1.1, z: cz, yaw: 0 }, -0.4, 0.15, -0.6, 0.4, 0.95, 0.6, tint(M.steel, '#9a9a92'), 0.02, { collide: 'cover' }); for (let q = 0; q < 3; q++) k.cyl(scx0 + 0.95 + q * 0.14, 0.95, cz - 0.3 + q * 0.2, 0.11, 0.008, tint(M.enamelWhite, '#ece8de'), 10); }
     G.bb(k, { x: scx1 - 0.45, z: scz1 - 1.6, yaw: 0 }, -0.35, 0, -0.5, 0.35, 0.9, 0.5, tint(M.fabricCamel, '#d8d0bc'), 0.06, { collide: 'cover' });   // linen hamper
   });
   for (let z = scz0 + 1.5; z < scz1; z += 3.5) P.fluorescent(k, (scx0 + scx1) / 2, z, 3.0, 1.22, 1.2, Math.PI / 2, r.chance(0.3) ? 1 : 0);
@@ -181,5 +190,81 @@ export function genPennsylvanian(c: GenCtx) {
   k.marker('hide', scx1 - 0.5, 0, scz1 - 0.6, 'behind the linen hamper (the quiet takedown spot)');
   k.marker('prop', (scx0 + scx1) / 2, 0, scz1 - 0.2, 'staff corridor toward the W 33rd St staff entrance');
   k.at(0, () => k.zone('interior.pennsylvania_service', (scx0 + scx1) / 2, (scz0 + scz1) / 2, (scz1 - scz0) / 2, true));
+  hpDress(k, { x0, x1, W, H, zl, gal, xb1, bz0, bz1, Hb, svc, bsx, bw, bd, dz0, dz1, scx0, scx1, scz0, scz1, lob, bal, sv });
   k.use(lob);
+}
+
+/**
+ * Art pass v2 (3 Dec; the bank's grammar, GTA VI bar): the lobby gets a coffered ceiling, pilasters with panel mouldings
+ * and a cornice on its three inner walls, a rug under the seating, lamp tables, stanchions at the desk, a banker's lamp,
+ * sconces, a brass luggage cart by the elevators; the ballroom a coffered ceiling, a cornice, panel mouldings between
+ * its mirrored pilasters, a pleated red drape behind the bandstand, a waiter's sideboard, corner plants; the service
+ * corridor linen shelving, stacked banquet chairs, a time clock, a mop bucket.
+ */
+function hpDress(k: Kit, g: { x0: number; x1: number; W: number; H: number; zl: number; gal: { x0: number; x1: number }; xb1: number; bz0: number; bz1: number; Hb: number; svc: { z0: number; z1: number }; bsx: number; bw: number; bd: number; dz0: number; dz1: number; scx0: number; scx1: number; scz0: number; scz1: number; lob: number; bal: number; sv: number }) {
+  const { x0, x1, W, H, zl, gal, xb1, bz0, bz1, Hb, svc, bsx, bw, bd, dz0, dz1 } = g, r = k.wr;
+  const WB = { pilaster: tint(M.plasterCream, '#e4d8bc'), panel: tint(M.plasterCream, '#d8ccb0'), cornice: tint(M.plasterCream, '#ece2ca'), every: 2.8 };
+  const BRASS = tint(M.chrome, '#b08a4a');
+  // ------------------------------------------------ lobby
+  k.use(g.lob);
+  ceilingCoffers(k, x0, WALL_T, x1, zl, H, 2.4, tint(M.plasterCream, '#e4d8c0'), tint(M.plasterCream, '#d4c4a4'));
+  wallBreakup(k, x0, zl, x0, WALL_T, 1, 0, 0, H, { ...WB, skip: [[zl - dz1 - 0.3, zl - dz0 + 0.3]] });            // left: around the pigeonholes
+  wallBreakup(k, x0, zl, x1, zl, 0, -1, 0, H, { ...WB, skip: [[gal.x0 - x0 - 0.3, gal.x1 - x0 + 0.3]] });         // back: around the gallery
+  wallBreakup(k, x1, WALL_T, x1, zl, -1, 0, 0, H, { ...WB, panels: false, skip: [[3.2, 9.4]] });                   // right: around the elevators
+  for (const sx of [x0 + 3.2, gal.x0 - 2.6, gal.x1 + 2.6, x1 - 3.2]) CV.sconce(k, sx, 2.5, zl - 0.02, 0, -1, 0.9, BRASS);
+  // a rug under the seating, lamp tables at the sofas' ends, a desk lamp and stanchions at the front desk
+  CV.rug(k, x0 + W / 2 - 3.6, WALL_T + 4.4, x0 + W / 2 + 3.6, WALL_T + 8.8, 0.008, tint(M.carpetRed, '#7a2a24'), tint(M.carpetRed, '#3a2a1a'));
+  k.at(0, () => {
+    for (const sx of [x0 + W / 2 - 2.2, x0 + W / 2 + 2.2]) { P.table(k, { x: sx, z: WALL_T + 8.0, yaw: 0 }, 0.5, 0.5, tint(M.woodDark, '#3a2416'), 0.6, tint(M.woodDark, '#3a2416')); DM.tableLamp(k, sx, 0.6, WALL_T + 8.0, BRASS); }
+    CV.stanchions(k, [[x0 + 3.0, dz0 + 0.4], [x0 + 3.0, dz0 + 2.0], [x0 + 3.0, dz0 + 3.6]], BRASS, tint(M.fabricRust, '#8a1e1a'));
+  });
+  CV.bankersLamp(k, x0 + 1.8, dz1 - 0.6, 1.14, 0.8);
+  // a brass birdcage luggage cart by the elevators, two cases and a hatbox on it
+  k.at(0, () => {
+    const lx = x1 - 4.2, lz = zl - 1.0;   // against the back wall, out of the corner camera
+    G.bb(k, { x: lx, z: lz, yaw: 0 }, -0.55, 0.16, -0.32, 0.55, 0.24, 0.32, tint(M.carpetRed, '#7a1e1e'), 0.01, { collide: 'cover' });
+    for (const [wx, wz] of [[-0.45, -0.25], [0.45, -0.25], [-0.45, 0.25], [0.45, 0.25]]) k.cyl(lx + wx, 0, lz + wz, 0.06, 0.16, M.black, 8);
+    for (const ex of [-0.52, 0.52]) { k.tube([lx + ex, 0.24, lz - 0.28], [lx + ex, 1.8, lz - 0.28], 0.016, BRASS, 6); k.tube([lx + ex, 0.24, lz + 0.28], [lx + ex, 1.8, lz + 0.28], 0.016, BRASS, 6); k.tube([lx + ex, 1.8, lz - 0.28], [lx + ex, 1.8, lz + 0.28], 0.016, BRASS, 6); }
+    k.tube([lx - 0.52, 1.8, lz], [lx + 0.52, 1.8, lz], 0.018, BRASS, 6);
+    G.bb(k, { x: lx - 0.2, z: lz, yaw: 0 }, -0.3, 0.24, -0.22, 0.3, 0.42, 0.22, tint(M.fabricBrown, '#5a3a24'), 0.02);
+    G.bb(k, { x: lx + 0.25, z: lz, yaw: 0.1 }, -0.22, 0.24, -0.16, 0.22, 0.86, 0.16, tint(M.fabricBrown, '#2a3a5a'), 0.02);
+    k.cyl(lx - 0.2, 0.42, lz, 0.16, 0.18, tint(M.paper, '#c8a878'), 12);
+  });
+  k.artSlot('notice', x1 - 0.03, 1.5, zl - 3.4, 0.5, 0.7, -1, 0);   // the hotel directory by the elevators
+  // ------------------------------------------------ ballroom
+  k.use(g.bal);
+  ceilingCoffers(k, x0, bz0, xb1, bz1, Hb, 2.7, tint(M.plasterCream, '#e8dcc4'), tint(M.chrome, '#c8a860'));
+  // a stepped cornice on all four walls
+  for (const [ax, az, bx2, bz2] of [[x0, bz0, xb1, bz0 + 0.12], [x0, bz1 - 0.12, xb1, bz1], [x0, bz0, x0 + 0.12, bz1], [xb1 - 0.12, bz0, xb1, bz1]] as number[][]) {
+    k.box(ax, Hb - 0.5, az, bx2, Hb - 0.28, bz2, tint(M.plasterCream, '#e8dcc4'), { occlude: false });
+    k.box(Math.max(x0, ax - 0.04), Hb - 0.28, Math.max(bz0, az - 0.04), Math.min(xb1, bx2 + 0.04), Hb - 0.02, Math.min(bz1, bz2 + 0.04), tint(M.chrome, '#c8a860'), { occlude: false });
+  }
+  // raised panel mouldings between the mirrored pilasters, above the banquettes
+  for (let z = bz0 + 2.5; z < bz1 - 5; z += 3.5) for (const [px, nx] of [[x0, 1], [xb1, -1]] as [number, number][]) {
+    const za = z + 0.65, zb = z + 2.85; if (nx < 0 && zb > svc.z0 - 0.8 && za < svc.z1 + 0.8) continue;
+    const xa = Math.min(px, px + nx * 0.025), xb = Math.max(px, px + nx * 0.025);
+    for (const [ya, yb] of [[1.5, 1.545], [Hb - 1.3, Hb - 1.255]]) k.box(xa, ya, za, xb, yb, zb, GILT, { occlude: false });
+    for (const zz of [za, zb - 0.045]) k.box(xa, 1.5, zz, xb, Hb - 1.255, zz + 0.045, GILT, { occlude: false });
+  }
+  // a pleated red velvet drape behind the bandstand (alternating depth reads as folds)
+  for (let x = bsx - bw / 2, q = 0; x < bsx + bw / 2 - 0.01; x += 0.25, q++) k.box(x, 0.6, bz1 - 0.14 - (q % 2) * 0.06, x + 0.25, Hb - 0.55, bz1 - 0.06, tint(M.fabricRust, q % 2 ? '#7a1414' : '#8e1c1a'), { occlude: false });
+  k.box(bsx - bw / 2 - 0.1, Hb - 0.85, bz1 - 0.22, bsx + bw / 2 + 0.1, Hb - 0.5, bz1 - 0.04, tint(M.fabricRust, '#6a1010'), { occlude: false });   // the valance
+  // a waiter's sideboard with stacked plates and folded napkins near the service doors; corner plants
+  k.at(0, () => {
+    const sbz = svc.z1 + 1.6, sbx = xb1 - 0.35;
+    G.bb(k, { x: sbx, z: sbz, yaw: -Math.PI / 2 }, -0.9, 0, -0.25, 0.9, 0.9, 0.25, tint(M.woodDark, '#3a2416'), 0.02, { collide: 'cover' });
+    for (let q = 0; q < 3; q++) for (let n = 0; n < 8; n++) k.cyl(sbx, 0.9 + n * 0.012, sbz - 0.5 + q * 0.5, 0.12, 0.01, tint(M.enamelWhite, '#f8f4ec'), 10);
+    for (const [px, pz] of [[x0 + 0.9, bz0 + 1.0], [xb1 - 0.9, bz0 + 1.0]] as [number, number][]) CV.pottedPalm(k, px, pz, tint(M.chrome, '#b08a4a'), 1.7);
+  });
+  void bd;
+  // ------------------------------------------------ service corridor
+  k.use(g.sv);
+  const { scx0, scx1, scz0, scz1 } = g;
+  P.shelves(k, { x: scx1 - 0.2, z: scz0 + 6.5, yaw: Math.PI / 2 }, 2.4, { h: 1.9, d: 0.4, levels: 5, goods: 'folded', fill: 0.9 });
+  k.at(0, () => {
+    for (let q = 0; q < 4; q++) P.chair(k, { x: scx0 + 0.4, z: scz1 - 4.4 + q * 0.55, yaw: -Math.PI / 2 }, tint(M.woodDark, '#3a2616'), RED);   // spare banquet chairs along the wall
+    k.cyl(scx0 + 0.4, 0, scz0 + 5.0, 0.18, 0.32, tint(M.paintRed, '#c8a020'), 10); k.tube([scx0 + 0.4, 0.3, scz0 + 5.0], [scx0 + 0.25, 1.35, scz0 + 5.2], 0.014, tint(M.wood, '#b08a5a'), 5);   // mop and bucket
+  });
+  D.timeClock(k, { x: scx1 - 0.05, z: scz0 + 1.2, yaw: Math.PI / 2 });
+  void r;
 }

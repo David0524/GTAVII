@@ -1081,3 +1081,71 @@ Board: `docs/interiors/penn_station_v2v3.jpg`. The work is in `dressPennV3` in `
 - Water stains on the tiles.
 
 **Validator and budget:** 0 issues. Low is 111k tris; oversight accepted this hero under the 150k phone cap.
+
+## Penn Station v3.2: shader wear and puddles (oversight 3 Dec: "real wear has no edges")
+
+Board: `docs/interiors/penn_station_v3_wear.jpg`.
+
+The lanes, patches and puddles are now shader decals in the glass (transparent) pass, alongside the beam and glint decals. They are drawn with `k.quad(..., { glass: true })` and need no geometry beyond one quad each.
+
+**`Pat.Wear` (30).** The decal's uv runs along the lane in metres; the length is in `pat.w` and the half-width in `pat.y`.
+- Opacity is a wide Gaussian across the lane. Its centre line and width wander with low-frequency world noise, mid-frequency noise breaks it up, and it fades at the ends.
+- The colour is a darker, lit grime.
+- Opacity rises at grazing angles, where it cancels the floor's polish. That is the reduced-sheen term.
+
+**`Pat.Puddle` (31).** The decal's uv is in metres from its centre; the radius is in `pat.y`.
+- The outline is noisy and wandering, with a thin wet ring around it.
+- The surface is dark water with a sharp Fresnel reflection of the room's baked light, giving a low-roughness look.
+
+**Penn uses them for:**
+- lanes from the 8th Ave connector to the gates, the passage and the LIRR windows;
+- the queue strip;
+- 16 random wear patches;
+- three puddles at the two mouths.
+
+## The Pennsylvanian, art pass v2 (3 Dec)
+
+Board: `docs/interiors/pennsylvanian_v1v2.jpg`. The work is in `hpDress` in `pennsylvanian.ts`.
+
+**Lobby**
+- A coffered ceiling.
+- Pilasters, panel mouldings and a cornice on the three inner walls, skipping the pigeonholes, the gallery opening and the elevators.
+- Sconces.
+- A rug under the seating, with lamp tables at the sofa ends.
+- Brass stanchions at the front desk and a banker's lamp on it.
+- A brass birdcage luggage cart with cases and a hatbox.
+- A hotel directory notice.
+- The palms are now CC0 scanned plants in green-glazed urns. The corner plant moved out of the board camera.
+
+**Ballroom**
+- A coffered ceiling with gilt rosettes, and a stepped gilt cornice.
+- Gilt panel mouldings between the mirrored pilasters.
+- A pleated red drape and valance behind the bandstand.
+- Table settings: napkins, cutlery, candle pairs, an ashtray and a menu card.
+- A waiter's sideboard with plate stacks, and corner plants.
+- The drum toms are on stands.
+
+**Service corridor**
+- Linen shelving, spare banquet chairs, a mop and bucket, a time clock.
+- The carts are on wheels.
+
+**Validator and budget:** 0 issues (it was 11 floating and 1 camera). Low is 54k tris, inside the 60k target. The Pennsylvanian is now in the validator's default list.
+
+## Velvet Moon seats v2 (oversight 3 Dec: "flat maroon slabs")
+
+Board: `docs/interiors/velvet_moon_seats_v1v2.jpg`.
+
+**The seat.** `arch.theatreRow` now builds a 1970s movie-house seat:
+- a lofted back, reclined and bowed toward the sitter, on a wooden rear shell;
+- a rounded cushion (about 12% tipped up, for UI's empty-seat beat) with a darker sat-in patch;
+- worn seats are a darker velour, not black;
+- cast-iron standards (foot, leg, arm bracket) shared between neighbours, with rounded wooden armrests;
+- on aisle ends, an octagonal cast ornament and a brass row plate.
+
+**Cost.** About 170 tris a seat on High, fewer on Medium; Low keeps the box seats. The Velvet Moon is 238k on High and unchanged at 44k on Low.
+
+**Not GPU-instanced.** The house is lit by baked screen spill that the projector switches (`screenLook`). Instanced models are lit by up to two point lights per cell, so they would receive neither the spill nor the switch. This should be revisited once the engine offers per-instance baked light.
+
+**Rows.** Sticky soda spills (small `Pat.Puddle` decals), gum and spilled popcorn under the seats. A red glow from the exit signs. The raked floor, aisle runners, sconces and step lights were already there.
+
+**Reference.** No RDR2 frames are in the board: third-party game captures cannot go into the CC0 repository.

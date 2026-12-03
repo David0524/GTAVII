@@ -13,7 +13,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { readContainer, formatReady } from '../format';
-import { attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, fract, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
+import { attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, atan, fract, floor, step, mix, max, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
 import { fabricMaps } from '../render/materials';
 import { JOINTS } from '../rig';
 import { loadTexture, type QualityName } from '../../render/Textures';
@@ -122,7 +122,36 @@ export function garmentMaterial(g: GarmentAsset) {
       // folds, seams and weave survive any recolour; gcol.a = 0 keeps the texture (patterned ties)
       // colour from the outfit (per-vertex, shaded by the kit's own low-frequency luminance; see garmentMesh);
       // gcol.a = 0 keeps the texture (patterned ties, or ownColour kits)
-      if (g.slot) { const gc = attribute('gcol', 'vec4'); mm.colorNode = gc.w.greaterThan(0.5).select(gc.xyz, texture(g.maps.c, uvNode()).rgb); }
+      if (g.slot) {
+        const gc = attribute('gcol', 'vec4'), g2 = attribute('gpat', 'vec3');
+        // woven/printed patterns over the recolour (gcol.w: 1 solid, 2 houndstooth, 3 plaid, 4 check, 5 pinstripe,
+        // 6 floral print, 7 geometric print), in rest-pose metres: front/back faces use x, side faces z
+        const pid = gc.w;
+        const sideW = smoothstep(0.55, 0.8, abs(normalGeometry.x));
+        const pu = mix(p.x, p.z, sideW), pv = p.y;
+        const sc = pid.lessThan(2.5).select(float(0.011), pid.lessThan(3.5).select(float(0.085), pid.lessThan(4.5).select(float(0.022), pid.lessThan(5.5).select(float(0.012), pid.lessThan(6.5).select(float(0.045), float(0.06))))));
+        const U = pu.div(sc), V = pv.div(sc), fu = fract(U), fv = fract(V);
+        const chk = abs(floor(U).add(floor(V)).mod(2));
+        // houndstooth: a 2x2 check whose squares grow diagonal teeth into their neighbours
+        const tooth = step(fu.add(fv), float(1)).mul(step(float(0.5), fu.sub(fv).abs().oneMinus()));
+        const hound = max(chk, tooth.mul(chk.oneMinus()).mul(step(float(0.5), fract(U.add(V).mul(0.5)))));
+        // plaid: two crossing bands at two widths (tartan-like), check: small even check
+        const bandU = smoothstep(0.42, 0.38, abs(fu.sub(0.5))).mul(0.55).add(smoothstep(0.06, 0.03, abs(fu.sub(0.12))).mul(0.6));
+        const bandV = smoothstep(0.42, 0.38, abs(fv.sub(0.5))).mul(0.55).add(smoothstep(0.06, 0.03, abs(fv.sub(0.12))).mul(0.6));
+        const plaid = max(bandU, bandV).mul(0.75).add(bandU.mul(bandV).mul(0.25)).clamp(0, 1);
+        const pin = smoothstep(0.06, 0.02, abs(fu.sub(0.5)));
+        // prints: floral (staggered blossoms of 5 petals with a dark eye), geometric (diamond lattice)
+        const row = floor(V), su = U.add(row.mul(0.5)), cu = fract(su).sub(0.5), cv = fv.sub(0.5);
+        const rr = cu.mul(cu).add(cv.mul(cv)).sqrt(), ang = atan(cv, cu);
+        const petal = smoothstep(0.36, 0.3, rr.div(cos(ang.mul(5)).mul(0.25).add(0.75)));
+        const flower = max(petal, smoothstep(0.09, 0.06, rr));
+        const dia = abs(cu).add(abs(cv)), geo = smoothstep(0.32, 0.29, dia).sub(smoothstep(0.2, 0.17, dia)).max(smoothstep(0.08, 0.06, dia));
+        const pm = pid.lessThan(1.5).select(float(0), pid.lessThan(2.5).select(hound, pid.lessThan(3.5).select(plaid, pid.lessThan(4.5).select(chk, pid.lessThan(5.5).select(pin, pid.lessThan(6.5).select(flower, geo))))));
+        // fine patterns fade to their average where a pixel spans a repeat (no moiré at distance)
+        const aa = smoothstep(0.35, 1.0, length(fwidth(vec3(U, V, 0))));
+        const pmA = mix(pm, pid.lessThan(4.5).select(float(0.5), float(0.3)), aa);
+        mm.colorNode = gc.w.greaterThan(0.5).select(mix(gc.xyz, g2, pmA), texture(g.maps.c, uvNode()).rgb);
+      }
       if ((globalThis as { __creaseDebug?: boolean }).__creaseDebug) mm.colorNode = vec3(folds, fract(ringC.mul(10)).mul(foldOk), cr.x);
     }
     MAT.set(g.meta.id, (m = mm));
@@ -132,7 +161,7 @@ export function garmentMaterial(g: GarmentAsset) {
 export function resetGarmentMaterials() { MAT = new Map(); }
 
 /** colour: the outfit's colour per tint slot (kits are then coloured from the outfit; null keeps the texture's colour) */
-export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null) {
+export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null, pattern?: (slot: number) => { id: number; c2: [number, number, number] } | null) {
   const n = fit.pos.length / 3;
   const pos = Float32Array.from(fit.pos); for (let v = 0; v < n; v++) pos[v * 3 + 1] += lift;
   const geo = new THREE.BufferGeometry();
@@ -160,7 +189,7 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
     for (const [kk, c] of e) if (c === 1) for (const kp of kk.split('|')) if (!nonLapel.has(kp)) for (const v of byPos.get(kp) ?? []) lapelShade[v] = 0.45;
   }
   if (g.slot && g.slot.length === n) {
-    const gc = new Float32Array(n * 4), cache = new Map<number, [number, number, number] | null>();
+    const gc = new Float32Array(n * 4), gp = new Float32Array(n * 3), cache = new Map<number, [number, number, number] | null>(), pcache = new Map<number, { id: number; c2: [number, number, number] } | null>();
     for (let v = 0; v < n; v++) {
       const k = g.slot[v]; if (!cache.has(k)) cache.set(k, colour ? colour(k) : null);
       const c = cache.get(k);
@@ -170,9 +199,13 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
         const r0 = g.vcol ? L / Math.max(0.02, m) : 1, r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)) ** 2.2;
         const rr = r * lapelShade[v];
         gc[v * 4] = c[0] * rr; gc[v * 4 + 1] = c[1] * rr; gc[v * 4 + 2] = c[2] * rr; gc[v * 4 + 3] = 1;
+        if (!pcache.has(k)) pcache.set(k, pattern ? pattern(k) : null);
+        const pt = pcache.get(k);
+        if (pt) { gc[v * 4 + 3] = pt.id; gp[v * 3] = pt.c2[0] * rr; gp[v * 3 + 1] = pt.c2[1] * rr; gp[v * 3 + 2] = pt.c2[2] * rr; }
       }
     }
     geo.setAttribute('gcol', new THREE.BufferAttribute(gc, 4));
+    geo.setAttribute('gpat', new THREE.BufferAttribute(gp, 3));
     geo.setAttribute('gslot', new THREE.BufferAttribute(Float32Array.from(g.slot), 1));
   }
   if (g.fab && g.fab.length === n) {

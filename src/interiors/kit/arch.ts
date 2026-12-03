@@ -5,7 +5,7 @@
  *   ceilingCoffers: a beam grid with a rosette medallion at each crossing (or under each pendant you name).
  * Edges run a->b with the visible side given by the inward normal (nx, nz); openings (s0..s1 along the edge) are skipped.
  */
-import type { Kit } from './Kit';
+import type { Kit, V3 } from './Kit';
 import { type Mat, tint } from './materials';
 
 export interface Breakup { pilaster: Mat; panel: Mat; cornice: Mat; every?: number; y0?: number; skip?: [number, number][]; panels?: boolean }
@@ -60,29 +60,64 @@ export function rosetteAt(k: Kit, x: number, y: number, z: number, m: Mat, r = 0
   if (!k.low) for (let q = 0; q < 8; q++) { const a = (q / 8) * Math.PI * 2; k.cyl(x + Math.cos(a) * r * 0.82, y - 0.045, z + Math.sin(a) * r * 0.82, r * 0.12, 0.02, m, 6); }
 }
 
+/** A superellipse section in the (z, y) plane, clockwise seen from +x (Kit.loft's outward normals for rings along +x). */
+function sec(x: number, cz: number, cy: number, a: number, b: number, n: number, e: number, tilt = 0): V3[] {
+  const out: V3[] = [], c = Math.cos(tilt), s = Math.sin(tilt);
+  for (let q = 0; q < n; q++) {
+    const t = -(q / n) * Math.PI * 2, ct = Math.cos(t), st = Math.sin(t);
+    const dz = a * Math.sign(ct) * Math.abs(ct) ** e, dy = b * Math.sign(st) * Math.abs(st) ** e;
+    out.push([x, cy + dz * s + dy * c, cz + dz * c - dy * s]);
+  }
+  return out;
+}
 /**
- * A row of theatre seats facing +z from x0 to x1 at floor y (art pass): cast-iron standards shared between neighbours,
- * wooden armrests, plush cushions (some folded up), a two-part reclined back with a wooden shell. ~60 tris a seat on High;
- * Low keeps two boxes. `skip` holds aisle ranges.
+ * A row of 1970s movie-house seats facing +z from x0 to x1 at floor y (oversight 3 Dec: "a real seat, not slabs"):
+ *   a curved, reclined upholstered back (a loft bowed toward the sitter) on a wooden rear shell; a rounded tip-up cushion
+ *   (some tipped up: an empty-seat story beat) with a darker sat-in patch; cast-iron standards shared between neighbours,
+ *   an octagonal ornament plate and a brass row plate on the aisle-end standards; rounded wooden armrests.
+ * About 170 tris a seat on High (5 back rings), ~120 on Medium (3), two boxes on Low. Merged into the cell mesh, not
+ * GPU-instanced: the house is lit by baked screen spill that the projector switches (screenLook), which instanced
+ * models (point-lit) would not receive. `skip` holds aisle ranges.
  */
 export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], plush: Mat, iron: Mat, wood: Mat, r: () => number, rim = 0) {
-  // v4: the screen's cool rim on the seat-back tops and armrests (emissive edge, strength by the row's distance to the screen)
   const RIM: Mat = { c: [0.7, 0.74, 0.84], pat: 16 as Mat['pat'], p: 0, wear: 0, e: rim };
   const pitch = 0.54, xs: number[] = [];
   for (let x = x0 + pitch / 2; x < x1 - pitch / 2 + 0.01; x += pitch) if (!skip.some(([a, b]) => x > a && x < b)) xs.push(x);
-  for (const x of xs) {
+  const nb = k.tess <= 0.6 ? 5 : 3;   // High/Ultra tessellate at 0.6
+  const dk = (m: Mat, f: number): Mat => ({ ...m, c: m.c.map((v) => v * f) as Mat['c'] });
+  const sat = dk(plush, 0.8), worn = dk(plush, 0.72), brass = tint(wood, '#b08a4a');
+  const standard = (sx: number, end: boolean) => {
+    k.box(sx - 0.02, y, z - 0.2, sx + 0.02, y + 0.05, z + 0.3, iron, { occlude: false });              // the foot
+    k.box(sx - 0.015, y + 0.05, z - 0.04, sx + 0.015, y + 0.58, z + 0.14, iron, { occlude: false });   // the leg
+    k.box(sx - 0.018, y + 0.56, z - 0.14, sx + 0.018, y + 0.62, z + 0.3, iron, { occlude: false });    // the arm bracket
+    k.tube([sx, y + 0.645, z - 0.13], [sx, y + 0.645, z + 0.33], 0.028, wood, 6);                       // the armrest
+    if (end) {   // aisle end: an octagonal cast ornament and the brass row plate
+      for (const side of [-1, 1]) { const ox = sx + side * 0.016; k.loft([sec(ox, z + 0.06, y + 0.34, 0.12, 0.12, 8, 1), sec(ox + side * 0.012, z + 0.06, y + 0.34, 0.12, 0.12, 8, 1)], iron, { capEnd: true, flip: side < 0 }); }
+      k.box(sx - 0.03, y + 0.44, z + 0.14, sx + 0.03, y + 0.52, z + 0.152, brass, { occlude: false });   // on the leg's face
+    }
+  };
+  for (const [q, x] of xs.entries()) {
     const up = r() < 0.12, torn = r() < 0.08;
     if (k.low) { k.box(x - 0.24, y + 0.05, z - 0.02, x + 0.24, y + 0.45, z + 0.42, plush, { occlude: false }); k.box(x - 0.24, y + 0.4, z - 0.12, x + 0.24, y + 0.95, z - 0.02, plush, { occlude: false }); if (rim > 0.02) k.box(x - 0.24, y + 0.95, z - 0.12, x + 0.24, y + 0.96, z - 0.02, RIM, { occlude: false }); continue; }
-    // standard on the left of each seat (and one more after the last of a run)
-    k.box(x - pitch / 2 - 0.02, y, z - 0.18, x - pitch / 2 + 0.02, y + 0.62, z + 0.3, iron, { occlude: false });
-    k.box(x - pitch / 2 - 0.035, y + 0.62, z - 0.12, x - pitch / 2 + 0.035, y + 0.66, z + 0.32, wood, { occlude: false });   // armrest
-    if (up) k.box(x - 0.22, y + 0.2, z - 0.04, x + 0.22, y + 0.62, z + 0.06, plush, { occlude: false });                       // folded up
-    else { k.box(x - 0.22, y + 0.36, z - 0.02, x + 0.22, y + 0.46, z + 0.4, torn ? tint(plush, '#4a1410') : plush, { occlude: false }); k.box(x - pitch / 2 + 0.02, y + 0.3, z, x + pitch / 2 - 0.02, y + 0.36, z + 0.36, iron, { occlude: false }); }   // the seat pan spans standard to standard (validator: it hovered)
-    k.box(x - 0.23, y + 0.42, z - 0.14, x + 0.23, y + 0.8, z - 0.05, plush, { occlude: false });                              // lower back
-    k.box(x - 0.23, y + 0.8, z - 0.19, x + 0.23, y + 1.0, z - 0.1, plush, { occlude: false });                                // upper back, reclined
-    k.box(x - 0.24, y + 0.4, z - 0.22, x + 0.24, y + 1.0, z - 0.19, wood, { occlude: false });                                // the back shell
-    if (rim > 0.02) k.box(x - 0.235, y + 0.995, z - 0.222, x + 0.235, y + 1.006, z - 0.2, RIM, { occlude: false });   // a thin lit line along the shell's top edge
+    const runStart = q === 0 || x - xs[q - 1] > pitch + 0.01, runEnd = q === xs.length - 1 || xs[q + 1] - x > pitch + 0.01;
+    standard(x - pitch / 2, runStart);
+    if (runEnd) standard(x + pitch / 2, true);
+    // the back: rings across the seat, bowed toward the sitter at the edges, reclined; the wooden shell behind it
+    const back: V3[][] = [], shell: V3[][] = [];
+    for (let i = 0; i < nb; i++) {
+      const u = -1 + (2 * i) / (nb - 1), bx = x + u * 0.225, bow = -0.035 * (1 - u * u);
+      back.push(sec(bx, z - 0.13 + bow, y + 0.72, 0.05, 0.29, 8, 0.45, 0.17));
+      if (i % 2 === 0) shell.push(sec(bx, z - 0.2 + bow, y + 0.71, 0.014, 0.31, 6, 0.6, 0.17));   // the shell: every other ring
+    }
+    k.loft(back, torn ? worn : plush, { capStart: true, capEnd: true });
+    k.loft(shell, wood, { capStart: true, capEnd: true });
+    if (rim > 0.02) k.box(x - 0.225, y + 1.0, z - 0.27, x + 0.225, y + 1.012, z - 0.2, RIM, { occlude: false });
+    // the cushion: down (with the sat-in patch and the pan under it) or tipped up against the back
+    if (up) { k.loft([sec(x - 0.22, z - 0.01, y + 0.42, 0.05, 0.2, 8, 0.4), sec(x + 0.22, z - 0.01, y + 0.42, 0.05, 0.2, 8, 0.4)], plush, { capStart: true, capEnd: true }); k.box(x - pitch / 2 + 0.02, y + 0.2, z - 0.03, x + pitch / 2 - 0.02, y + 0.24, z + 0.01, iron, { occlude: false }); }
+    else {
+      k.loft([sec(x - 0.225, z + 0.19, y + 0.41, 0.215, 0.055, 8, 0.4), sec(x + 0.225, z + 0.19, y + 0.41, 0.215, 0.055, 8, 0.4)], torn ? worn : plush, { capStart: true, capEnd: true });
+      k.box(x - 0.13, y + 0.464, z + 0.1, x + 0.13, y + 0.467, z + 0.3, sat, { occlude: false });
+      k.box(x - pitch / 2 + 0.02, y + 0.3, z + 0.02, x + pitch / 2 - 0.02, y + 0.355, z + 0.34, iron, { occlude: false });   // the pan spans standard to standard
+    }
   }
-  /* a closing standard at the end of every run (before an aisle and after the last seat), not only the row's last */
-  if (!k.low) for (const [q, x] of xs.entries()) if (q === xs.length - 1 || xs[q + 1] - x > pitch + 0.01) { k.box(x + pitch / 2 - 0.02, y, z - 0.18, x + pitch / 2 + 0.02, y + 0.62, z + 0.3, iron, { occlude: false }); k.box(x + pitch / 2 - 0.035, y + 0.62, z - 0.12, x + pitch / 2 + 0.035, y + 0.66, z + 0.32, wood, { occlude: false }); }
 }

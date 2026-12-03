@@ -319,6 +319,56 @@
       "text": "Rain on the Deuce. Washes nothing. Just moves it around."
     },
     {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running past the peep shows? First person who ever did that fast."
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Go! Go! I got two bucks says you make the light!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Whoever's chasing you, tell 'em the Deuce says hi."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Slow down, you'll miss the sign that says 'Live Girls.' It's lying anyway."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "Mind the line for the triple feature! Those people are committed!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running on Forty-Second at this hour? Respect. Or a warrant."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "Need a room? Need a ride? Need a friend? Two out of three, cheap."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Evening. Stay on the lit side. The lit side's only half as bad."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Slice place on the corner's open all night. Like the rest of us."
+    },
+    {
+      "context": "greet",
+      "emotion": "dry",
+      "text": "Lookin' for a good time? Wrong street. Lookin' for a time? Right street."
+    },
+    {
       "context": "greet_known",
       "emotion": "slick",
       "text": "Hey, my man's back. You buying or browsing?"

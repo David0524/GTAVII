@@ -277,6 +277,9 @@ export class Horse {
   private wantLod: HorseLod = 3;
   private pendingLod = -1;
   private async = false;
+  /** Ground height (world x, z) to stand on: when set, the root follows it and the hooves land on it (slopes,
+   *  kerbs). Absent = the flat plane at the root's own height. */
+  heightAt: ((x: number, z: number) => number) | null = null;
   /** HorseViews' distance cull (setLod must not undo it) */
   hidden = false;
   /** true once a mesh is showing */
@@ -292,7 +295,16 @@ export class Horse {
     const yaw = this.object.rotation.y;
     if (dt > 0) { let d = yaw - this.lastYaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; this.yawRate += (d / dt - this.yawRate) * Math.min(1, dt * 6); }
     this.lastYaw = yaw;
-    this.gait.update(dt, { ...inp, yawRate: inp.yawRate ?? this.yawRate });
+    let ground = inp.ground;
+    const hAt = this.heightAt;
+    if (hAt && !ground) {
+      // stand the root on the ground under the horse; the gait samples the rest relative to it
+      const o = this.object.position, c = Math.cos(yaw), sn = Math.sin(yaw);
+      o.y = hAt(o.x, o.z);
+      const y0 = o.y;
+      ground = (x, z) => hAt(o.x + x * c + z * sn, o.z - x * sn + z * c) - y0;
+    }
+    this.gait.update(dt, { ...inp, ground, yawRate: inp.yawRate ?? this.yawRate });
     this.gait.apply(this.bones);
     this.object.updateMatrixWorld(true);
     this.tack?.update(this, dt);

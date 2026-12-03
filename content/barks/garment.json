@@ -151,7 +151,8 @@
     {
       "context": "night",
       "emotion": "tired",
-      "text": "Twelve hours. Twelve. My machine knows me better than my wife."
+      "text": "Twelve hours. Twelve. My machine knows me better than my wife.",
+      "voice": "man"
     },
     {
       "context": "idle",
@@ -302,6 +303,26 @@
       "context": "heat",
       "emotion": "wry",
       "text": "Hot enough to iron a shirt by holding it up."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Run faster, the cutter's coming with the big shears!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Hey! I'm not pushing this rack twice!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Running. In this district. Nobody runs here but the money."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Where's the sample sale? Tell me, I'll run too!"
     },
     {
       "context": "greet_known",

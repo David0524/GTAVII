@@ -104,6 +104,9 @@ export class ThirdPersonCamera {
     this.yaw = yaw; this.target.set(feet.x, feet.y + 1.5, feet.z); this.armLen = this.distance;
     this.behind = this.aim = this.climb = this.fall = this.ladder = this.dip = 0; this.air = 0; this.dropHold = 0; this.wasGrounded = true;
     this.sideT = this.side; this.swapAge = 1; this.clearT = 0; this.idleLookT = 0;
+    // a placement starts level, and look that piled up before it (menus, the intro: nothing consumed it) is dropped.
+    // Gameplay's bot entered play pitched 43° up (the clamp) on every WebGPU run without sending any vertical look.
+    this.pitch = -0.05; this.input?.consumeLook();
   }
 
   /** Manual swap (R3 / C / two-finger tap). Also sets the preferred side, so an auto swap is undone only by this. */

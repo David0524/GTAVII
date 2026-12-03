@@ -1055,6 +1055,55 @@ async function main() {
         'ours, at a walk (RDR2: riding alongside a carriage in town)',
       ];
       await sheet(page, [hs[0], hs[1], hs[3], hs[6]], 2, 640, 400, 'hansom_vs_rdr2.jpg', rl);
+      // wear, buckles and the runaway: a sedan left across the road; the horse walks into it, spooks and bolts
+      const ws: Buffer[] = [], wl: string[] = [];
+      await setup({ speed: 0, state: 'stand' });
+      ws.push(await camH(2.3, 1.05, 33.0, 3.72, 0.55, 30.67, 52)); wl.push('wear: road mud thick on the felloe and tyre, grime at the hub, dust up the lower panel');
+      ws.push(await camH(2.6, 1.15, 32.1, 3.4, 0.95, 30.5, 44)); wl.push('wear: polish swirls and dirt in the varnish, creased leather fender, tarnished brass');
+      ws.push(await camH(0.45, 1.3, 32.5, 0.15, 1.0, 30.3, 46)); wl.push('buckles: bellyband to the shaft tug, breeching and hip-strap buckles behind');
+      { const tg = await page.evaluate(() => { const V = window.__VEH as any, e = V.horses[0], t = e.h.anchors().tugL; return { x: t.x, y: t.y, z: t.z }; });
+        ws.push(await camH(tg.x + 0.12, tg.y - 0.1, tg.z + 0.62, tg.x, tg.y - 0.17, tg.z, 34)); } wl.push('stitching: two rows of waxed thread along each strap edge (fades out past ~6 m)');
+      const run = (secs: number) => page.evaluate(([secs]) => {
+        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: -9, z: 30, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses();
+        V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); // parked, handbrake on
+        const e = V.addHorse({ seed: 5, lod: 0, tack: 'carriage' }, { x: 0, z: 30, yaw: Math.PI / 2 }, { speed: 1.5, state: 'walk' });
+        V.addCarriage(e, { livery: 2 }); V.simulate(secs);
+        const p = e.h.object.position; return { hx: p.x, hz: p.z, yaw: e.h.object.rotation.y, bolt: e.runaway.bolting, state: e.h.gait.v, lock: e.carriage.front.rotation.y };
+      }, [secs] as [number]);
+      let r = { hx: 0, hz: 0, yaw: 0, bolt: false, state: 0, lock: 0 }, t0 = 0;
+      for (let t = 3; t <= 8; t += 0.25) { r = await run(t); if (r.bolt) { t0 = t; break; } }
+      if (!t0) throw new Error('hansom runaway: the horse never hit the car');
+      r = await run(t0 + 0.3);
+      ws.push(await camH(r.hx + 1.5, 2.2, r.hz + 7.5, r.hx - 0.8, 1.0, r.hz, 62)); wl.push(`impact at ${t0.toFixed(2)} s: chest, legs and head are colliders, so it stops dead at the sedan and throws its head up`);
+      r = await run(t0 + 1.4);
+      ws.push(await camH(r.hx + 5.5, 2.0, r.hz + 6.5, r.hx, 1.1, r.hz, 62)); wl.push(`runaway: spooked, it bolts at ${r.state.toFixed(1)} m/s, veering, the cab swinging behind`);
+      { const y = r.yaw, fx = -Math.sin(y), fz = -Math.cos(y); ws.push(await camH(r.hx + fx * 7 + fz * 2.5, 1.6, r.hz + fz * 7 - fx * 2.5, r.hx, 1.2, r.hz, 50)); } wl.push('runaway, from ahead: head up, ears pinned, the cab swinging behind');
+      { let mx = r; for (const t of [0.7, 0.9, 1.1]) { const q = await run(t0 + t); if (Math.abs(q.lock) > Math.abs(mx.lock)) mx = q; } r = mx; }
+      ws.push(await camH(r.hx + 0.5, 9.5, r.hz + 0.6, r.hx + 0.4 * Math.sin(r.yaw), 0.8, r.hz + 0.4 * Math.cos(r.yaw), 60)); wl.push(`the swerve from above: fifth wheel at ${(Math.abs(r.lock) * 180 / Math.PI).toFixed(0)} deg (lock 37), the dash clear of the quarters`);
+      await page.evaluate(() => (window.__VEH as any).setAuto(null));
+      await sheet(page, ws, 2, 640, 400, 'hansom_wear_runaway.jpg', wl);
+    }
+
+    // ------------------------------------------------------------------ horse on uneven ground: the hill's 8% road and a 15 cm kerb
+    if (only.has('horseground')) {
+      await open(page, 'mode=drive&quality=high');
+      const aspect = await page.evaluate(() => window.__VEH.camera.aspect);
+      const camH = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, hfov: number) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, 2 * Math.atan(Math.tan(hfov * Math.PI / 360) / aspect) * 180 / Math.PI]); return snap(page); };
+      const put = (x: number, z: number, yaw: number, input: { speed: number; state: string }, secs: number) => page.evaluate(([x, z, yaw, input, secs]) => {
+        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: 40, z: 160, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses();
+        const e = V.addHorse({ seed: 3, lod: 0, tack: 'halter' }, { x, z, yaw }, input); V.simulate(secs);
+        const p = e.h.object.position; return { x: p.x, y: p.y, z: p.z, slope: e.h.gait.slope };
+      }, [x, z, yaw, input, secs] as [number, number, number, any, number]);
+      const gs: Buffer[] = [], gl: string[] = [];
+      let r = await put(-100, 20, 0, { speed: 0, state: 'stand' }, 1.5);
+      gs.push(await camH(r.x + 7, r.y + 0.55, r.z - 0.3, r.x, r.y + 0.75, r.z - 0.3, 50)); gl.push(`standing on the hill road, facing uphill (8%): trunk pitched ${(r.slope * 180 / Math.PI).toFixed(1)} deg, all four hooves on the slope`);
+      r = await put(-100, 26, 0, { speed: 1.4, state: 'walk' }, 3);
+      gs.push(await camH(r.x + 7, r.y + 0.55, r.z - 0.3, r.x, r.y + 0.75, r.z - 0.3, 50)); gl.push('walking uphill: planted hooves on the road surface, the topline follows the grade');
+      r = await put(6.05, -20, -Math.PI / 2, { speed: 0, state: 'stand' }, 1.5);
+      gs.push(await camH(r.x + 0.2, r.y + 0.45, r.z + 5.6, r.x + 0.2, r.y + 0.7, r.z, 50)); gl.push('standing at the kerb: fore feet up on the 15 cm sidewalk, hind feet in the road');
+      r = await put(2.0, -20, -Math.PI / 2, { speed: 1.4, state: 'walk' }, 3.1);
+      gs.push(await camH(r.x + 0.2, r.y + 0.45, r.z + 5.6, r.x + 0.2, r.y + 0.7, r.z, 50)); gl.push('stepping up the kerb at a walk: each hoof lifts clear of the edge and lands on top');
+      await sheet(page, gs, 2, 640, 400, 'horse_ground.jpg', gl);
     }
 
     // ------------------------------------------------------------------ horse anatomy close-ups (fast iteration board)

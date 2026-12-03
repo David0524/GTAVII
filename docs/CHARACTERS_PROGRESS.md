@@ -2040,3 +2040,33 @@ New test cameras: `zoom=p85&q=2` (rear 3/4) and `&q=3` (back).
 - **Still open:** two light flaps at the sides of the nape. `rbfront=1` (head material front-faces only) turns them into holes, so they are back faces of the head's neck tube, folded inside-out by the neck conform. The fix belongs in the conform (fitHead's map near the trapezius), not the seam.
 - **Found for item 10:** the grey shard on Teddy's crown is one of the Rocketbox head's own hair cards. `?rbnocards` removes them and the crown silhouette is smooth.
 - **vs GTA V/RDR2:** their heads and bodies are authored as one continuous mesh (or with a hidden collar seam), so no seam exists to show. Ours is a stitched head on a parametric body; the back seam is now hidden at 85 mm, apart from the two side flaps.
+
+### Variety, part 1 (2026-12-03) — shot 86 (work in progress)
+- **Garment kits take woven and printed patterns:** houndstooth, plaid, check, pinstripe, floral, and a geometric print. Each pattern is encoded per slot in gcol.w with a second colour in `gpat`. They are evaluated in rest-pose metres and fade to their average colour at a distance, so they don't show moiré.
+- **Cast outfits get `finishCast` on every act:**
+  - No paper-white cloth: a sheet's #FFFFFF becomes off-white #e4ddcf.
+  - A jacket or cardigan the text gave no colour takes the sheet's third palette colour, or else a seeded 1974 jacket: navy, camel, brown, burgundy, rust, olive, houndstooth or plaid. Before, every cast cardigan was charcoal.
+  - A plain dress the text doesn't describe gets a floral or geometric print (Odessa).
+- **New women's hairstyles, on cards and strands:** pageboy, pixie, centerPart and pressedCurl. They're weighted into appearance generation, and the cast sheet parses them by keyword.
+- **Crowd clone rule:** the signature is now coarse: sex, the colour family of the dominant garment (hue in 8 sectors × lightness in 4 bands), solid or patterned, hair style and hair colour family. Exact hex never matched before, because colours are jittered per ped.
+- **Strand hair is now a true LOD:** at LOD 0 the card hair and the strand hair are both built. The main mesh's onBeforeRender switches between them by metres per pixel: strands when a pixel covers under 1.1 mm, with hysteresis up to 1.3 mm. Full-body shots had sparkled because sub-pixel strands alias.
+- **Still to do:** the template pool (40+), per-instance tints in the crowd renderer, sheer dresses, and the red-suit back hole.
+
+### Teddy's floating feet in M32 (P0, 2026-12-03) — shot 87
+- **Cause:** `Character.footIK` plants each foot on whatever `ground(x, z)` returns under it. On the M32 prow the rail beside Teddy's left foot is ~0.7 m above the deck he stands on, so the IK stood that foot on the rail. Nick and Delphine were fine on the same clip because their feet weren't over the rail. Reproduced headless in `tools/characters/feet-grounded.ts`: with a 0.85 m rail under one foot, the foot went 0.92–0.95 m up on every idle.
+- **Fix:** a ground hit more than `FOOT_IK_MAX_STEP` (0.45 m, one high step) above the character's base is ignored for a standing foot, and the base plane is used instead. Real step-ups remain the controller's job.
+- **Test:** `tests/feet-grounded.test.ts` runs every lead and cast member (41) × 4 idle clips × 3 grounds (flat, rail under the left foot, rail under the right). Both feet must stay within 10 cm of the base: 492 cases, 0 off the ground (about 5 s).
+- **Not run here:** the engine/UI repro (`tools/ui/cineShots.ts m32_prow --only s6c`) lives on the UI branch. The headless case reproduces the same mechanism and numbers.
+
+### Albertine Cho, "Mrs. Cho" (2026-12-03) — shot 88
+UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtures/cast_side.json`, read by `scene=cast`). Her sheet broke `castBuild` in three ways:
+- **visual is one string** ("Small, neat, a good coat in July, a handbag held like a shield"). Everything that reads `visual.wardrobe`, `visual.silhouette` and `appearance` skipped her, so her skin, ancestry and build came from the random seed. A string `visual` is now read as both wardrobe and silhouette.
+- **Sex:** the pronoun count included her speech samples ("Harold is alive… He always said…"), which outvoted "Widow", so she built as a man. Role words in name, role, occupation and note are now decisive (widow, wife, mrs…), and speech is excluded from the fallback count.
+- **Ancestry:** "Chinese-American" sits only in `note`. Note and role now feed the ancestry test; surnames added include Cho, Wu, Liu, Huang, Zhang, Tanaka, Sato and Yamamoto. An East Asian sheet with no skin or hair colour gets a light golden tone and black hair.
+- **Wardrobe and scalp:**
+  - "Good coat", "wool coat" and similar now parse as an overcoat.
+  - Her handbag is a real hand prop.
+  - The scalp tint under the hair now follows the hair's grey: white hair over a near-black base painted dark patches at the crown.
+- **Eyes:** dark brown in our renders. UI's solid-white eyes came from their build of her (short dark hair, white blouse, likely a Rocketbox pool head) before the IRIS_UV and sclera fix (8ddc3403).
+- **Not verified:** I couldn't re-check on UI's path from here, and the white shard isn't reproduced here; please re-shoot `side_screening`.
+- **Still open:** her face is our generated head (item 3: MakeHuman pool heads).

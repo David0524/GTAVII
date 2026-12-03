@@ -26,6 +26,8 @@ export interface GaitInput {
   look?: number;
   /** muzzle height to reach when eating from a hand (m) */
   handY?: number;
+  /** ground height (m) under a model-space point (x, z), relative to the root; absent = flat */
+  ground?: (x: number, z: number) => number;
 }
 
 type Gait = 'walk' | 'trot' | 'canter' | 'gallop';
@@ -64,6 +66,9 @@ export class HorseGait {
   readonly toe: Record<LegId, THREE.Vector3>;
   /** smoothed values */
   v = 0; phase = 0; t = 0;
+  /** smoothed ground under the fore and hind hooves (m, relative to the root) and the trunk's slope pitch */
+  gF = 0; gH = 0; slope = 0;
+  private groundFn: ((x: number, z: number) => number) | null = null;
   weights: Record<Gait, number> = { walk: 1, trot: 0, canter: 0, gallop: 0 };
   /** 0..1 how far the neck is down (graze) */
   private neckP = 0; private headP = 0; private neckY = 0; private tailLift = 0; private earBack = 0; private bend = 0;
@@ -145,10 +150,22 @@ export class HorseGait {
     const cockK = this.cock ? 1 : 0;
     const roll = (this.cockLeg === 'HL' ? -1 : 1) * cockK * 0.035;
     this.bend = smooth(this.bend, Math.max(-0.5, Math.min(0.5, yawRate * 0.18)), 5, dt || 1);
-    const pitch = Math.atan2(bobF - bobR, 0.92);
+    // the ground: the trunk rides the slope (pitched from the hind to the fore hooves, raised with the hind ones),
+    // smoothed so a kerb under one pair of feet is stepped onto rather than popped
+    this.groundFn = inp.ground ?? null;
+    if (this.groundFn) {
+      const R0 = this.rest, g = this.groundFn;
+      const zF = (R0[LEG_BONES.FL[5]].z + R0[LEG_BONES.FR[5]].z) / 2, zH = (R0[LEG_BONES.HL[5]].z + R0[LEG_BONES.HR[5]].z) / 2;
+      const xs = Math.abs(R0[LEG_BONES.FL[5]].x);
+      const gF = (g(-xs, zF) + g(xs, zF)) / 2, gH = (g(-xs, zH) + g(xs, zH)) / 2;
+      const k = dt > 0 ? 1 - Math.exp(-dt * 7) : 1;
+      this.gF += (gF - this.gF) * k; this.gH += (gH - this.gH) * k;
+      this.slope = Math.atan2(this.gF - this.gH, zH - zF);
+    } else { this.gF = this.gH = this.slope = 0; }
+    const pitch = Math.atan2(bobF - bobR, 0.92) + this.slope;
     const P = this.p, Q = this.q, R = this.rest, bd = this.bd;
     Q[B.root].identity(); P[B.root].set(0, 0, 0);
-    P[B.pelvis].copy(R[B.pelvis]).add(tmpV.set(0, bobR - cockK * 0.02, 0));
+    P[B.pelvis].copy(R[B.pelvis]).add(tmpV.set(0, bobR - cockK * 0.02 + this.gH, 0));
     Q[B.pelvis].setFromEuler(new THREE.Euler(pitch, -this.bend * 0.3, roll, 'YXZ'));
     const fk = (b: number, local: THREE.Quaternion) => {
       const pa = bd[b].parent;
@@ -278,7 +295,14 @@ export class HorseGait {
       dz += this.fwd[L];
       lift += Math.min(0.09, this.fwdV[L] * 0.35);
     }
-    const toe = this.toe[leg].copy(toeRest).add(tmpV.set(0, Math.max(0, lift), dz));
+    // on uneven ground the hoof lands on it; in the air it clears what's just ahead (a kerb's edge)
+    let gy = 0;
+    if (this.groundFn) {
+      const zt = toeRest.z + dz;
+      gy = this.groundFn(toeRest.x, zt);
+      if (lift > 0.005) gy = Math.max(gy, this.groundFn(toeRest.x, zt - 0.12));
+    }
+    const toe = this.toe[leg].copy(toeRest).add(tmpV.set(0, Math.max(0, lift) + gy, dz));
     const qa = qx(alpha);
     const coronet = coronetR.clone().sub(toeRest).applyQuaternion(qa).add(toe);
     const qb = qx(beta + alpha * 0.7);

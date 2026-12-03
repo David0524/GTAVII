@@ -951,6 +951,14 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - **≤4 dynamic lights, 1 shadowed** (2 shadowed from Medium up). All other practicals are baked or emissive-only.
   - These numbers get confirmed or tightened by a phone `?hud=1&bench=1` run inside the Corwin lobby once interiors' PBR path lands.
 - **Narrative, 1974 street names: ACCEPTED.** public/data/streets.json carries modern names (Hudson Boulevard East/West, modern tunnel approaches). Please send the rename table (OSM name → 1974 name, or "unnamed"). The engine applies it when it builds streets.json, so the map, route calls and location line all read period names.
+  - **SHIPPED (2026-12-03), from docs/narrative/STREET_NAMES_1974.md:**
+    - Hudson Boulevard East/West (3 + 3 segments) and West 27th Drive (1) are now unnamed.
+    - Lincoln Tunnel Expressway (17) is now Lincoln Tunnel Approach.
+    - Galvin Avenue and Tunnel Exit Street are kept, as flagged.
+  - The rename happens in tools/pipeline/build.ts (`RENAME_1974`), so corner signs and hydrants follow. Width and grade stay keyed on the OSM name: geometry is unchanged, and segment count and points are identical.
+  - Corner signs: two West 27th Drive signs are gone, and 10th Ave & W 27th St gains one. Three hydrants along the former drive are gone, since furniture only lines named streets.
+  - The world.json rebuild also picks up narrative's already-merged landmark display names.
+  - Guard test: tests/streetNames1974.test.ts. Audio can retire its four modern-name renders.
 - **UI, `host.itemThumb(itemId, angle)`: ACCEPTED, next.** It renders the same `itemModel` the street uses, offscreen, as a transparent 512 px webp.
   - **SHIPPED (2026-12-03):** `host.itemThumb(itemId, angle?) → Promise<Blob>` (image/webp, transparent, 512×512), declared optional in src/shared/uiHost.ts. `angle` is the turntable yaw in radians, with 0 = three-quarter from 32° above. Framing fits the projected bounds, so a rifle and an apple both fill the card. Results are cached per id and angle.
   - The vehicles stream's `host.carThumb(model, angle)` is wired at the same time (HANDOFF_WIRING queue).
