@@ -14,9 +14,12 @@ import { type GenCtx, WALL_T, PARTY, fitRect } from '../common';
 import { coreFacade } from '../vertical';
 import * as FS from './foreshadow';
 import { coreLayout } from '../../layout';
+import * as C from '../../kit/civic';
+import * as D from '../../kit/dress';
+import { wallBreakup, ceilingCoffers } from '../../kit/arch';
 
 const GREEN = tint(M.dadoHall, '#9aa88a');        // institutional two-tone: green dado, cream above
-const CREAM = tint(M.plasterCream, '#cfc6a4');
+const CREAM = tint(M.plasterCream, '#ddd4b4');
 
 export function genStationHouse(c: GenCtx) {
   const { k, unit: u, r } = c;
@@ -156,4 +159,81 @@ export function genStationHouse(c: GenCtx) {
   k.slot('property_clerk', (xProp0 + x1) / 2, 0, zCage + 0.5, Math.PI);
   for (let z = zCage + 1; z < zEnd; z += 3) P.bareBulb(k, (xProp0 + x1) / 2, z, H, 1.4);
   P.fluorescent(k, (xProp0 + x1) / 2, rear0 + 0.7, H, 1.22, 1.8, 0);
+
+  // ------------------------------------------------ art pass v2 (3 Dec): trim, real furniture, density
+  const BRASS = tint(M.chrome, '#a08850'), OAK = tint(M.woodDark, '#7a5434');
+  k.use(front);
+  { const WB = { pilaster: tint(M.paneling, '#8a6a48'), panel: tint(M.paneling, '#8a6a48'), cornice: tint(M.plasterCream, '#d8ccb0'), y0: 1.2, every: 2.2, panels: false };
+    wallBreakup(k, x0, zHall0 - 0.1, x0, WALL_T, 1, 0, 0, H, WB);
+    wallBreakup(k, x1, WALL_T, x1, zHall0 - 0.1, -1, 0, 0, H, WB);
+    ceilingCoffers(k, x0, WALL_T, x1, zHall0, H, 1.8, tint(M.tin, '#c8c0a8'), tint(M.plasterCream, '#d0c4a8')); }
+  // the desk top: the dispatcher's radio, a typewriter, the phone bank, in-trays, a spike of complaint slips, rubber stamps
+  { const ty = 1.5, cz = zDesk + 0.25, cx = (dx0 + dx1) / 2;
+    k.bbox(dx0 + 0.45, ty + 0.14, cz + 0.05, 0.3, 0.14, 0.2, 0, tint(M.steel, '#5a5a50'), 0.02, { occlude: false });
+    for (let q = 0; q < 4; q++) k.cyl(dx0 + 0.25 + q * 0.13, ty + 0.18, cz - 0.16, 0.025, 0.02, M.black, 8);
+    k.box(dx0 + 0.2, ty + 0.22, cz - 0.151, dx0 + 0.7, ty + 0.25, cz - 0.15, tint(M.glass, '#e8c070', { e: 0.6 }), { occlude: false });   // its dial strip
+    D.typewriter(k, cx + 0.9, ty, cz, Math.PI);
+    for (const px of [cx - 1.0, cx + 1.6]) { k.bbox(px, ty + 0.035, cz, 0.1, 0.035, 0.12, 0, M.black, 0.02, { occlude: false }); k.tube([px - 0.12, ty + 0.08, cz], [px + 0.12, ty + 0.08, cz], 0.022, M.black, 6); }
+    D.paperStacks(k, cx - 1.6, ty, cz, 3);
+    k.cyl(cx - 0.75, ty, cz + 0.2, 0.04, 0.01, BRASS, 8); k.cyl(cx - 0.75, ty + 0.01, cz + 0.2, 0.003, 0.16, M.steel, 4);
+    for (let q = 0; q < 6; q++) k.box(cx - 0.76, ty + 0.03 + q * 0.012, cz + 0.17, cx - 0.66, ty + 0.032 + q * 0.012, cz + 0.25, tint(M.paper, q % 2 ? '#f0e8d0' : '#e8d8c8'), { occlude: false });
+    k.box(cx + 0.35, ty, cz - 0.1, cx + 0.6, ty + 0.03, cz + 0.05, tint(M.woodDark, '#5a3a24'), { occlude: false });
+    for (let q = 0; q < 5; q++) k.cyl(cx + 0.38 + q * 0.05, ty + 0.03, cz - 0.03, 0.012, 0.08, tint(M.woodDark, '#3a2414'), 6);
+  }
+  k.at(0.45, () => {
+    P.chair(k, { x: (dx0 + dx1) / 2, z: zDesk + 0.95, yaw: 0 }, OAK, tint(M.vinylBrown, '#4a2a1a'));
+    P.chair(k, { x: dx0 + 0.5, z: zDesk + 0.95, yaw: 0 }, OAK, tint(M.vinylBrown, '#4a2a1a'));
+    P.fileCabinet(k, { x: dx1 + 0.05, z: zHall0 - 0.35, yaw: Math.PI });
+  });
+  // the public side: palms gone dusty, sand urns, a water cooler, a pamphlet rack, the rail gates' posts with brass caps
+  k.at(0, () => {
+    for (const [px, pz] of [[x0 + 0.5, WALL_T + 0.5], [x1 - 0.5, zDesk - 0.6]] as [number, number][]) C.pottedPalm(k, px, pz, tint(M.enamelWhite, '#a89878'), 1.5);
+    for (const ux of [x0 + W * 0.3, x1 - W * 0.3]) { k.cyl(ux, 0, zDesk - 1.1, 0.14, 0.05, M.steel, 10); k.cyl(ux, 0.05, zDesk - 1.1, 0.05, 0.6, M.steel, 8); k.cyl(ux, 0.65, zDesk - 1.1, 0.15, 0.05, M.steel, 12, { r1: 0.12 }); k.cyl(ux, 0.7, zDesk - 1.1, 0.12, 0.005, tint(M.concrete, '#c8c0b0'), 10); }
+    { const wx = x1 - 0.4, wz = WALL_T + 4.0; if (wz < zDesk - 1.0) { G.bb(k, { x: wx, z: wz, yaw: Math.PI / 2 }, -0.16, 0, -0.16, 0.16, 0.95, 0.16, M.enamelCream, 0.02, { collide: 'cover' }); k.cyl(wx, 0.95, wz, 0.13, 0.42, tint(M.glass, '#9ab0c0'), 10); for (let q = 0; q < 4; q++) k.cyl(wx - 0.18, 0.75 + q * 0.02, wz, 0.03, 0.09, tint(M.paper, '#f0ece0'), 6); } }
+    G.bb(k, { x: x0 + 0.15, z: WALL_T + 4.0, yaw: -Math.PI / 2 }, -0.3, 0.9, -0.05, 0.3, 1.6, 0.05, OAK, 0.01, { occlude: false });   // pamphlet rack
+    for (let q = 0; q < 8; q++) k.box(x0 + 0.21, 0.95 + Math.floor(q / 4) * 0.33, WALL_T + 3.75 + (q % 4) * 0.13, x0 + 0.23, 1.2 + Math.floor(q / 4) * 0.33, WALL_T + 3.86 + (q % 4) * 0.13, tint(M.paper, ['#e8e0c8', '#c8d8e8', '#e8c8b8', '#d8e8c8'][q % 4]), { occlude: false });
+    for (const gx of [dx0 - 0.4, dx1 + 0.4]) { k.bbox(gx, 0.5, zDesk + 0.2, 0.06, 0.5, 0.06, 0, OAK, 0.01, { collide: true }); k.cyl(gx, 1.0, zDesk + 0.2, 0.06, 0.06, BRASS, 8, { r1: 0.03 }); }
+    P.trashCan(k, x0 + 0.4, zDesk - 0.3);
+  });
+  for (let q = 0; q < 5; q++) k.box(x0 + 0.045, 1.25 + (q % 2) * 0.42, WALL_T + 0.7 + Math.floor(q / 2) * 0.42, x0 + 0.05, 1.6 + (q % 2) * 0.42, WALL_T + 1.0 + Math.floor(q / 2) * 0.42, tint(M.paper, q % 2 ? '#e8e0c8' : '#f0ead8'), { occlude: false });   // wanted bills pinned on the board
+  // ------------------------------------------------ the corridor: board, fountain, extinguisher, clock, coats, butt can
+  k.use(hall);
+  { const zb = zHall1 - 0.02, bx0 = dBook + 1.1, bx1 = Math.min(xBook1 - 0.2, dMuster - 0.2);
+    if (bx1 - bx0 > 1) { k.box(bx0, 1.1, zb - 0.02, bx1, 2.0, zb, tint(M.woodDark, '#7a5a3a'), { occlude: false }); for (let x = bx0 + 0.1; x < bx1 - 0.25; x += 0.3) k.box(x, 1.2 + (Math.round(x * 7) % 3) * 0.2, zb - 0.025, x + 0.22, 1.5 + (Math.round(x * 7) % 3) * 0.2, zb - 0.02, tint(M.paper, Math.round(x * 3) % 2 ? '#f0e8d0' : '#e0e8f0'), { occlude: false }); }
+    G.bb(k, { x: x0 + 0.3, z: (zHall0 + zHall1) / 2, yaw: -Math.PI / 2 }, -0.2, 0.0, -0.15, 0.2, 0.95, 0.15, tint(M.enamelWhite, '#d8d4c8'), 0.03, { collide: 'cover' });   // drinking fountain
+    k.cyl(x0 + 0.3, 0.95, (zHall0 + zHall1) / 2, 0.14, 0.04, tint(M.chrome, '#c8c4b8'), 12);
+    k.cyl(dMuster + 1.15, 0.9, zb - 0.1, 0.08, 0.5, tint(M.paintRed, '#b02018'), 10); k.cyl(dMuster + 1.15, 1.4, zb - 0.1, 0.03, 0.08, M.black, 6);   // extinguisher
+    P.wallClock(k, (dBook + dMuster) / 2, 2.6, zb, 0, -1);
+    k.tube([x0 + 0.1, 1.75, zHall1 - 0.08], [dBook - 0.1, 1.75, zHall1 - 0.08], 0.012, BRASS, 5);   // coat hooks on the back wall beside the booking door
+    for (const hx of [x0 + 0.35, x0 + 0.8]) D.hangingCoat(k, hx, 1.75, zHall1 - 0.2, 0, { mat: tint(M.fabricDenim, hx > x0 + 0.6 ? '#1a2440' : '#4a3a2a') });
+    k.at(0, () => { k.cyl(x1 - 0.4, 0, zHall1 - 0.3, 0.13, 0.04, M.steel, 10); k.cyl(x1 - 0.4, 0.04, zHall1 - 0.3, 0.04, 0.62, M.steel, 8); k.cyl(x1 - 0.4, 0.66, zHall1 - 0.3, 0.13, 0.04, M.steel, 12); P.radiator(k, { x: (dBook + dMuster) / 2, z: zb - 0.12, yaw: 0 }, 0.9); });
+  }
+  // ------------------------------------------------ booking: the arrestees' bench with a cuff rail, files, the desk's kit,
+  // posters, a wall phone, the cells' mattresses, sinks and cups
+  k.use(book);
+  k.at(0, () => {
+    const bz0 = rear0 + 2.0, bz1 = Math.min(zc - 0.6, bz0 + 2.4);
+    if (bz1 - bz0 > 1.2) { P.bench(k, { x: x0 + 0.3, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0, OAK); k.tube([x0 + 0.06, 0.75, bz0], [x0 + 0.06, 0.75, bz1], 0.015, M.steel, 6); for (let z = bz0; z <= bz1 + 0.01; z += (bz1 - bz0) / 3) k.box(x0, 0.7, z - 0.02, x0 + 0.08, 0.8, z + 0.02, M.steel, { occlude: false }); }
+    for (let q = 0; q < 3; q++) P.fileCabinet(k, { x: xBook1 - 0.3, z: rear0 + 2.0 + q * 0.5, yaw: Math.PI / 2 });
+    D.typewriter(k, x0 + 1.75, 0.76, zc - 1.25, Math.PI);
+    D.paperStacks(k, x0 + 2.4, 0.76, zc - 1.25, 2);
+    P.coatRack(k, dBook + 1.3, rear0 + 0.35);
+    P.trashCan(k, x0 + 2.9, zc - 1.0);
+    { const tx = (x0 + xBook1) / 2 + 0.9, tz = rear0 + 1.4;   // the property-envelope table with two chairs, a desk fan
+      P.table(k, { x: tx, z: tz, yaw: 0 }, 1.2, 0.7, tint(M.formicaCream, '#c8c0a8'), 0.75, M.steel);
+      for (let q = 0; q < 7; q++) k.box(tx - 0.5 + (q % 4) * 0.25, 0.76 + Math.floor(q / 4) * 0.012, tz + 0.1 + Math.floor(q / 4) * 0.2, tx - 0.3 + (q % 4) * 0.25, 0.77 + Math.floor(q / 4) * 0.012, tz + 0.38 + Math.floor(q / 4) * 0.2, tint(M.paper, '#c8a870'), { occlude: false });
+      for (const cx of [tx - 0.35, tx + 0.35]) P.chromeChair(k, { x: cx, z: tz - 0.5, yaw: Math.PI }, M.vinylGreen);
+      k.cyl(tx + 0.45, 0.76, tz + 0.5, 0.07, 0.02, M.steel, 10); k.cyl(tx + 0.45, 0.78, tz + 0.5, 0.012, 0.2, M.steel, 5); k.tube([tx + 0.45, 1.0, tz + 0.45], [tx + 0.45, 1.0, tz + 0.55], 0.12, tint(M.steel, '#8a9088'), 12); }
+    { const f = { x: xBook1 - 1.2, z: rear0 + 0.02, yaw: Math.PI };   // fingerprint card cabinet against the corridor wall, the coffee corner on top
+      G.bb(k, f, -0.45, 0, -0.4, 0.45, 1.1, 0, OAK, 0.012, { collide: 'cover' });
+      for (let r2 = 0; r2 < 6; r2++) for (let c2 = 0; c2 < 4; c2++) { const xa = -0.42 + c2 * 0.21, yy = 0.12 + r2 * 0.16; P.pbox(k, f, xa, yy, -0.415, xa + 0.19, yy + 0.13, -0.4, tint(OAK, '#8a6440'), { occlude: false }); P.pbox(k, f, xa + 0.07, yy + 0.05, -0.425, xa + 0.12, yy + 0.07, -0.415, BRASS, { occlude: false }); }
+      const [mx, mz] = P.toWorld(f, -0.2, -0.2); k.bbox(mx, 1.22, mz, 0.1, 0.12, 0.1, 0, M.black, 0.02, { occlude: false }); k.cyl(mx, 1.1, mz, 0.05, 0.1, tint(M.glass, '#3a2414'), 10);
+      for (let q = 0; q < 3; q++) { const [cx2, cz2] = P.toWorld(f, 0.05 + q * 0.11, -0.2); k.cyl(cx2, 1.1, cz2, 0.035, 0.09, tint(M.enamelWhite, '#e8e4d8'), 8); } }
+    for (let q = 0; q < 2; q++) { const a = x0 + q * cw, b = a + cw; k.box(a + 0.15, 0.5, zEnd - 0.42, a + 1.0, 0.56, zEnd - 0.08, tint(M.fabricDenim, '#5a5a48'), { occlude: false }); k.bbox(b - 0.85, 0.75, zEnd - 0.12, 0.18, 0.1, 0.12, 0, M.steel, 0.03, { occlude: false }); k.cyl(a + 1.2, 0.5, zEnd - 0.2, 0.04, 0.09, M.steel, 8); }
+  });
+  for (let q = 0; q < 4; q++) k.box(x0 + 0.04, 1.4, rear0 + 2.1 + q * 0.6, x0 + 0.045, 1.85, rear0 + 2.45 + q * 0.6, tint(M.paper, q % 2 ? '#e8e0c8' : '#d8d0b8'), { occlude: false });
+  k.at(0, () => G.wallPayphone(k, { x: xBook1 - 0.02, z: rear0 + 3.8, yaw: Math.PI / 2 }, 'booking wall phone'));
+  P.wallClock(k, (x0 + xBook1) / 2, 2.8, rear0 + 0.05, 0, 1);
+  for (let y = 0.3; y < 2.1; y += 0.15) k.box(xBook1 - 0.035, y, rear0 + 0.8, xBook1 - 0.03, y + 0.008, rear0 + (Math.round(y / 0.15) % 2 ? 1.0 : 1.4), M.black, { occlude: false });   // height chart rules
+  wallBreakup(k, x0, zc - 0.1, x0, rear0, 1, 0, 0, H, { pilaster: GREEN, panel: GREEN, cornice: tint(M.plasterCream, '#d8ccb0'), panels: false, every: 3 });
 }
