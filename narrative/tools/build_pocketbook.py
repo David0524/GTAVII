@@ -221,7 +221,7 @@ def main():
     for n in sorted(missions):
         m = missions[n]
         lc, open_, done = J[n]
-        jobs.append({"id": f"pb.job.{n:02d}", "books": [LEAD[x] for x in lc], "mission": m["id"], "title": chk(m["title"], 40, "title"),
+        jobs.append({"id": f"pb.job.{n:02d}", "books": [LEAD[x] for x in lc], "mission": m["id"], "title": chk(m["title"], 40, "title"), "giver": m.get("giver"), "at": (m.get("start") or {}).get("at"),
                      "note": chk(open_, 90, "job"), "done": chk(done, 90, "done"),
                      "when": {"missionOpen": m["id"]}, "strike": {"missionDone": m["id"]}})
     for f in sorted(glob.glob(str(C / "side" / "*.json"))):
