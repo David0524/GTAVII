@@ -29,7 +29,10 @@ export interface MissionDef {
   rewards?: { money?: number; setFlags?: string[]; unlock?: string[] };
   locations?: string[];
 }
-export interface Objective { hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[] }
+export interface Objective { hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
+  /** systemic objectives run by a host system (gameplay's horse: herd, a `wait` with `calm`, an `escort` of an npc) */
+  herd?: { from?: string; to?: string; radius?: number; lines?: Record<string, [string, string]>; [k: string]: unknown }; calm?: { target?: string; withinM?: number; [k: string]: unknown };
+  fallbackType?: string; seconds?: number; pickup?: string; speed?: string; note?: string }
 export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; choices?: { text: string; goto?: string; setFlags?: string[]; confirm?: string }[] }
 export type Status = 'locked' | 'available' | 'active' | 'done' | 'failed';
 export interface NarrativeState {
@@ -82,6 +85,15 @@ export interface MissionHost {
   combatBegin?(o: Objective, at: { x: number; z: number } | null): boolean;
   combatState?(): { done: boolean; failed: string | null } | null;
   combatEnd?(): void;
+  /** Systemic objectives (herd; `wait` with `calm`; `escort` of an npc target): the host takes it (true) or not (false,
+   *  and the runtime falls back: herd → its fallbackType, calm-wait → its seconds, escort → reach `to`). `places`: the
+   *  objective's resolved points. systemPrepare: the objective before one the host runs (put the horse on the street
+   *  as the player arrives). pickup: a goto's `pickup` item on arrival. */
+  systemPrepare?(o: Objective, places: { from: { x: number; z: number } | null; to: { x: number; z: number } | null }): void;
+  systemBegin?(o: Objective, places: { from: { x: number; z: number } | null; to: { x: number; z: number } | null }): boolean;
+  systemState?(): { done: boolean; failed: string | null } | null;
+  systemEnd?(o: Objective): void;
+  pickup?(item: string): void;
   /** gameplay retry (request 20): a checkpoint at mission start, cleared on pass; mid-objective saves gameplay throttles */
   checkpoint?(): void;
   clearCheckpoint?(): void;
@@ -93,10 +105,12 @@ export interface MissionHost {
 
 const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return (h % 24) * 60 + (m || 0); };
 const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b = hm(w[1]); return a <= b ? min >= a && min < b : min >= a || min < b; };
+/** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
+const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && !!o.calm) || (o.type === 'escort' && !!o.target?.startsWith('npc.'));
 const PLACEHOLDER = new Set(['combat', 'photo']); // combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number } | null = null;
+  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number }>();
   private interiorsById: Map<string, { address: string; kind?: string }>;
   checkT = 0;
@@ -186,11 +200,11 @@ export class MissionRuntime {
     if (o.if && !st.flags[o.if]) { a.idx++; this.enter(); return; }
     // gameplay runtime `when` (flags / dialogue choices)
     if (!objectiveActive(o as never, { flags: Object.keys(st.flags).filter((f) => st.flags[f]), choices: st.choices ?? {} })) { a.idx++; this.enter(); return; }
-    a.t = 0; a.asked = false; a.leg = 0;
+    a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false;
     this.releaseCompanion?.(); this.releaseCompanion = null;
     const who = (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : undefined;
     if (who?.startsWith('char.') && this.host.companion) this.releaseCompanion = this.host.companion(who);
-    const tgt = this.where(o.route?.length ? o.route[0] : o.to ?? o.at ?? o.marker);
+    const tgt = this.where(o.route?.length ? o.route[0] : o.to ?? o.herd?.to ?? o.at ?? o.marker);
     this.host.objective({ text: o.text ?? '', target: tgt ? { x: tgt.x, z: tgt.z, label: tgt.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach });
     // repeatable side pieces: the first dialogue rotates through the pool by visit (gameplay rotate)
     let script = o.script;
@@ -199,12 +213,22 @@ export class MissionRuntime {
     if (o.type === 'dialogue' && script) { a.busy = true; const idx = a.idx; void this.runDialogue(script, a).then(() => { if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); }); }
     if (o.type === 'sneak' || o.type === 'disguise') this.host.stealthBegin?.(o, tgt ? { id: o.to ?? o.at ?? 'zone', x: tgt.x, z: tgt.z, r: o.radius ?? 12 } : null, a.def.id);
     if (PLACEHOLDER.has(o.type) && !tgt) this.host.notify(`(${o.type} scene not playable yet: skipped)`);
+    const nx = a.def.objectives[a.idx + 1];
+    if (nx && isSystemic(nx)) this.host.systemPrepare?.(nx, this.systemPlaces(nx));
   }
+
+  private systemPlaces(o: Objective) {
+    const pt = (r?: string) => { const w = r ? this.where(r) : null; return w ? { x: w.x, z: w.z } : null; };
+    return { from: pt(o.herd?.from ?? o.at), to: pt(o.herd?.to ?? o.to) };
+  }
+  private endSystem(o: Objective | null | undefined) { if (this.sysLive) { this.sysLive = false; if (o) this.host.systemEnd?.(o); } }
 
   private next() {
     const a = this.active; if (!a) return;
     const o = this.current(); if (o && (o.type === 'sneak' || o.type === 'disguise')) this.host.stealthEnd?.();
     if (o?.type === 'combat' && this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
+    this.endSystem(o);
+    if (o?.type === 'goto' && o.pickup) this.host.pickup?.(o.pickup);
     a.idx++; this.enter();
   }
 
@@ -226,6 +250,18 @@ export class MissionRuntime {
     }
     const tgt = this.where(o.to ?? o.at ?? o.marker), near = (r: number) => !!tgt && Math.hypot(tgt.x - p.x, tgt.z - p.z) < r;
     let done = false;
+    if (isSystemic(o)) {
+      if (!this.sysLive && !a.sysTried) { a.sysTried = true; this.sysLive = !!this.host.systemBegin?.(o, this.systemPlaces(o)); }
+      if (this.sysLive) {
+        const st = this.host.systemState?.();
+        if (st?.failed) { this.fail(st.failed); return; }
+        done = !!st?.done || (o.type === 'escort' && near(o.radius ?? 12));
+      } else if (o.type === 'herd') { const to = this.systemPlaces(o).to; done = to ? Math.hypot(to.x - p.x, to.z - p.z) < (o.herd?.radius ?? o.radius ?? 20) : a.t > 3; } // fallback: escort-style, reach herd.to
+      else if (o.type === 'wait') done = a.t >= (o.seconds ?? 10);
+      else done = tgt ? near(o.radius ?? 20) : a.t > 3;
+      if (done) this.next();
+      return;
+    }
     switch (o.type) {
       case 'goto': done = near(o.radius ?? 15); break;
       case 'enter_interior': done = !!p.interior && (!tgt || near(60)); break;
@@ -290,6 +326,7 @@ export class MissionRuntime {
     const a = this.active; if (!a) return;
     const cur = this.current(); if (cur && (cur.type === 'sneak' || cur.type === 'disguise')) this.host.stealthEnd?.();
     if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
+    this.endSystem(cur);
     const cps = a.def.checkpoints ?? [], reached = a.def.objectives.slice(0, a.idx + 1).map((o) => o.id).filter((id) => cps.includes(id));
     this.host.state().missions[a.def.id] = 'available';
     this.host.missionEnd({ result: 'failed', title: a.def.title, reason, lines: this.host.missionLines?.() });
@@ -302,6 +339,7 @@ export class MissionRuntime {
   }
   private lastFailed: string | null = null;
   private combatLive = false;
+  private sysLive = false;
   private retrying = false;
   /**
    * Retry the mission that just failed (UI's Retry): at gameplay's mid-objective save when there is one (objective id +

@@ -46,6 +46,16 @@ export interface MissionGlueDeps {
   spawnCast?: (castId: string, x: number, y: number, z: number) => (() => void) | null;
 }
 
+interface HorseApi {
+  bindHorse?(at: [number, number] | { id: number }): number | null;
+  beginHerd?(s: { from: [number, number]; to: [number, number]; radius?: number; wary_m?: number; push_m?: number }): boolean;
+  herdState?(): { done: boolean } | null;
+  beginSoothe?(o: { seconds?: number; withinM?: number }): void;
+  sootheState?(): { done: boolean } | null;
+  leadHorse?(on: boolean): void;
+}
+let horseBound = false, sys: 'herd' | 'soothe' | 'lead' | null = null;
+
 export function createMissions(d: MissionGlueDeps): MissionRuntime {
   const places = (Object.values(placesFile)[0]?.places ?? []);
   const placeRecs = new Map(places.map((p) => [p.id, p]));
@@ -66,7 +76,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     objective: (o) => { d.setObjective(o); d.ui.emit('objective', o); },
     notify: (text) => d.ui.emit('notify', { kind: 'toast', text }),
     discover: (placeId, notify, mission) => d.ui.emit('discover', { placeId, via: 'mission', notify, mission }),
-    missionEnd: (e) => d.ui.emit('missionEnd', e),
+    missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', e); },
     addMoney: d.addMoney, waitTo: d.waitTo,
     missionBegin: (id) => d.gameplay()?.missionBegin(id),
     missionLines: () => d.gameplay()?.missionLines() ?? [],
@@ -91,6 +101,31 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     },
     combatState: () => (d.gameplay() as unknown as { combatObjectiveState?(): { done: boolean; failed: string | null } | null } | null)?.combatObjectiveState?.() ?? null,
     combatEnd: () => { (d.gameplay() as unknown as { endCombatObjective?(): void } | null)?.endCombatObjective?.(); },
+    // systemic objectives: gameplay's horse (c4b187bf). Prepare puts her on the street as the player arrives; herd,
+    // soothe (a `wait` with `calm`) and lead (an `escort` of npc.show_horse) poll gameplay's state.
+    systemPrepare: (o, places) => {
+      const g = d.gameplay() as unknown as HorseApi | null;
+      if (o.type === 'herd' && places.from && g?.bindHorse && !horseBound) horseBound = g.bindHorse([places.from.x, places.from.z]) !== null;
+    },
+    systemBegin: (o, places) => {
+      const g = d.gameplay() as unknown as HorseApi | null; if (!g) return false;
+      if (o.type === 'herd') {
+        if (!places.from || !places.to || !g.beginHerd) return false;
+        if (!horseBound && g.bindHorse) horseBound = g.bindHorse([places.from.x, places.from.z]) !== null;
+        sys = 'herd'; return g.beginHerd({ from: [places.from.x, places.from.z], to: [places.to.x, places.to.z], radius: o.herd?.radius as number | undefined, wary_m: o.herd?.wary_m as number | undefined, push_m: o.herd?.push_m as number | undefined });
+      }
+      if (o.type === 'wait' && o.calm && g.beginSoothe && horseBound) { sys = 'soothe'; g.beginSoothe({ seconds: o.seconds, withinM: o.calm.withinM }); return true; }
+      if (o.type === 'escort' && o.target === 'npc.show_horse' && g.leadHorse && horseBound) { sys = 'lead'; g.leadHorse(true); return true; }
+      return false;
+    },
+    systemState: () => {
+      const g = d.gameplay() as unknown as HorseApi | null;
+      if (sys === 'herd') { const h = g?.herdState?.(); return h ? { done: h.done, failed: null } : null; }
+      if (sys === 'soothe') { const h = g?.sootheState?.(); return h ? { done: h.done, failed: null } : null; }
+      return sys === 'lead' ? { done: false, failed: null } : null; // the runtime completes an escort on reaching `to`
+    },
+    systemEnd: () => { const g = d.gameplay() as unknown as HorseApi | null; if (sys === 'lead') g?.leadHorse?.(false); sys = null; },
+    pickup: (item) => { const g = d.gameplay() as unknown as { inv?: { give(lead: string, id: string, qty?: number): number } } | null; g?.inv?.give(d.player().lead, item, 1); },
     // retry (gameplay request 20): gameplay owns when a save is safe; the runtime just reports
     checkpoint: () => (d.gameplay() as unknown as { checkpoint?(): void } | null)?.checkpoint?.(),
     clearCheckpoint: () => (d.gameplay() as unknown as { clearCheckpoint?(): void } | null)?.clearCheckpoint?.(),

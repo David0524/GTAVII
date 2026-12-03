@@ -405,6 +405,19 @@ async function main() {
       x.g.on('taught', (e: { verb: string }) => uiEvents.emit('teach', { verb: TEACH_VERB[e.verb] ?? e.verb, done: true }));
       // witness lines (gameplay ba9d764e): `bark {pool: 'witness', line}` keys into the active objective's witness.lines
       x.g.on('bark', (e: { id?: string; pool?: string; line?: string }) => {
+        if (e.pool === 'horse' && e.line && missions?.active) {
+          // the horse quest's barks: keys into the mission's herd objective lines ([speakerId, text])
+          const herd = missions.active.def.objectives.find((ob) => ob.herd?.lines)?.herd;
+          const ln = herd?.lines?.[e.line];
+          if (ln) {
+            const [who, text] = ln, speaker = party.leads.get(who)?.displayName ?? who.replace(/^(char|npc)\./, '').split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+            const at: [number, number, number] = [body.object.position.x, body.object.position.y + 1.6, body.object.position.z];
+            const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined;
+            if (A?.say) void A.say(speaker, text, at, { subtitle: false }).catch(() => undefined);
+            uiEvents.emit('subtitle', { speaker, text, channel: 'scene', seconds: Math.max(2, text.length / 14) });
+          }
+          return;
+        }
         if (e.pool !== 'witness' || !e.line || !missions?.active) return;
         const a = missions.active, o = a.def.objectives[a.idx] as { target?: string; witness?: { lines?: Record<string, string | [string, string]>; name?: string } };
         const entry = o?.witness?.lines?.[e.line]; if (!entry) return;
@@ -728,6 +741,25 @@ async function main() {
       try { await saves.load(last.slot); mode = 'onfoot'; return true; } catch { return false; }
     },
   };
+  // Cutscene-scoped set dressing (UI request): placed while a scene plays, cleared at its end. Vehicles only for now
+  // ({kind: 'vehicle' | 'sedan' | 'truck' | 'van' | <model id>, model?, at: [x, z] | {x, z}, heading (engine yaw, rad), state?: 'flat'}).
+  // `state: 'flat'` passes through to vehicles' static car as `flat` once vehicles add it. Other kinds wait for interiors.
+  type CineProp = { kind: string; model?: string; at: [number, number] | { x: number; z: number }; heading?: number; state?: string; variant?: number };
+  const cineProps: { dispose(): void }[] = [];
+  const CINE_MODEL: Record<string, string> = { vehicle: 'bancroft', sedan: 'bancroft', car: 'bancroft', truck: 'walkin', delivery_truck: 'walkin', van: 'walkin', taxi: 'bancroft_cab', police: 'bancroft_patrol' };
+  Object.assign(host, {
+    cutsceneProps(list: CineProp[]) {
+      for (const p of list) {
+        const [x, z] = Array.isArray(p.at) ? p.at : [p.at.x, p.at.z];
+        const model = p.model ?? CINE_MODEL[p.kind] ?? p.kind;
+        try {
+          const c = createStaticCar(scene, model, { x, y: heightAt(x, z), z, yaw: p.heading ?? 0 }, { onGround: true, quality: quality.name, variant: p.variant, ...(p.state === 'flat' ? { flat: [0, 1] } : {}) } as never);
+          cineProps.push(c as unknown as { dispose(): void });
+        } catch (e) { console.warn('[cinema] prop not supported yet', p.kind, (e as Error).message); }
+      }
+    },
+    clearCutsceneProps() { for (const c of cineProps.splice(0)) c.dispose(); },
+  });
   const ui = await bootUi(host, { title: !skipTitle }); uiRef.ui = ui;
   if (skipTitle) releaseAfterTitle();
   // ---------------------------------------------------------------- mission runtime (Phase 7; engine/MissionGlue.ts)
