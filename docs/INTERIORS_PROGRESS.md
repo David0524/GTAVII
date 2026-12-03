@@ -631,3 +631,22 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
   - The m22 broadcast rows and radio, shown only while the `cine.m22_lobby` flag is set.
   - The beauty shop's vacant state before `mission.lease` (FOR LEASE, dust sheets), plus a shampoo sink.
   - Kit: foldingChair, cardTable, tableRadio.
+
+## Hotel Pennsylvanian v1: lobby, ballroom, service corridor (2026-12-03)
+- **Id:** `interior.pennsylvania_ballroom` at 401 7th Ave (1919, 22 floors), on the 7th Ave face. Board: docs/interiors/pennsylvanian_v1.jpg. Stress: 0 failures.
+- **Used by:** M06 (the staff entrance), Brownout's opening scene, the M15 opener, M22's lobby deals, and side.buyers_banquet. Content spells it "Pennsylvanian".
+- **Lobby:**
+  - marble floor with a red border band, square marble columns, a panelled dado, three chandeliers;
+  - the front desk with pigeonholes and a key rack, bell and register book;
+  - a three-car elevator bank, a cigar and newspaper counter, seating groups, palms and sand urns, a clock over the gallery.
+- **Gallery:** framed big-band photographs.
+- **Ballroom (Café Rouge grammar):**
+  - red carpet, mirrored pilasters with gilt capitals and sconces, red banquettes;
+  - a parquet dance floor and round tables in white cloth with settings and carnations, each table with a `wait` marker;
+  - the bandstand: scalloped riser, six music stands with logo slots, a drum kit, an upright piano, CAFÉ ROUGE over it, shade lights;
+  - the champagne station (coupe tower, ice buckets) beside the service doors.
+- **Service corridor:** inside the hero's frontage. Carts with plates, a linen hamper (the quiet takedown `hide` spot), a restricted zone `interior.pennsylvania_service`, and a STAFF ONLY notice.
+- **Not built:**
+  - M06's staff entrance on W 33rd is another face of the building, which facade openings can't cut. The corridor carries a prop marker toward it; the exterior door is the engine's.
+  - interior.garden_lobby is blocked: the Garden building isn't in the world data. Engine has been asked.
+- **Art ids:** int.pennsylvanian_desk_sign, int.pennsylvanian_cafe_rouge, int.pennsylvanian_bandstand_logo.
