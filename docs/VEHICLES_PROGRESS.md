@@ -1493,3 +1493,19 @@ smoking and then burning.
   - RDR2's carriages (the Saint Denis hire carriages, the buggies, the coaches) have scanned-material wood and leather, worn paint, mud on the wheels, and a fully simulated harness and pole at gameplay distance.
   - Ours reads as a period park carriage at the rank and at a walk, with all the parts in the right places and moving: rolling wheels, a turning front axle, and shafts in the tugs.
   - Where we fall short: clean, untextured paint and wood (no wear, grain or road dirt yet); the leather is flat; the harness straps are plain bands with no buckles or stitching; and nobody is on the box yet.
+
+### Horse coat material pass and harness clearance (oversight on hansom_vs_rdr2: "smooth, uniform orange plastic")
+- **Grain visible at 3–6 m:** the hair-flow strokes are now sampled at two scales, the fine one (about 4 cm, fading out by about 8 m) and a coarse one (10–15 cm strokes: whorls, brushed and rubbed patches, carried to about 16 m). Both go into the normal, and the coarse one also changes the color by ±12%, so the coat breaks up the way hair catches light.
+- **Not plastic:** roughness is 0.6–0.72 (damp sweat 0.34, dust matte). Specular intensity is down to 0.35. The luster is a soft, neutral sheen (0.6), and anisotropy is 0.55 along the hair. A warm sheen had turned black coats gray.
+- **Color variation:**
+  - The topline is about 25% darker and the belly and flank underside about 30% lighter.
+  - Lower legs run darker on coats without black points.
+  - The face and ears below the poll are darker.
+  - Faint dapples on bays and chestnuts over the barrel and quarters.
+  - Chestnut is a deeper red-brown (Duchess too).
+- **Muscle shading:** a per-vertex cavity term from the body's own distance field (`computeBody` → `ao`: how open the space is 3.5 and 8 cm out along the normal) darkens the grooves between muscle groups, behind the elbow, the flank fold and the throat by up to 38%.
+- **Hair color fix:** the material already multiplies `colorNode` by the vertex colors, and the hair cards did it a second time, so every mane and tail color was squared (a chestnut mane rendered near black-red). Manes and tails now show their real color. The body's grain modulation is written the same way.
+- **Traces:** they used to run straight from the hames to the singletree, across the barrel and through the thigh. They now run along the side: through a carrier just behind the shaft tug, then outside the widest part of the quarters with room for the stifle's swing, then back to the singletree (`traceWaypoints` in tack.ts; the waypoints are carried by the spine and pelvis bones).
+- **Shafts:** a near-straight centerline that flares out just behind the tug and keeps the tug's height past the quarters (`shaftCenterline`, shared with the test).
+- **Clearance test** (`tests/vehicles_carriage.test.ts`): it skins the body on the CPU through 3 s of walk and trot, every 6 frames. The shafts clear by at least 6.8 cm (at the barrel behind the tug at a trot) and the traces by at least 3.4 cm, from 15 cm behind the tug back to the carriage. The breeching and the hip strap lie on the surface; they're built by casting onto the body.
+- All horse and hansom boards are refreshed.

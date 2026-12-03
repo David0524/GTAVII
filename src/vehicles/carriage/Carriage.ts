@@ -114,6 +114,24 @@ function ellipticSpring(acc: Acc, c: THREE.Vector3, L: number, h: number, axis: 
   }
 }
 
+export const SHAFT_R = 0.024;
+/** shafts' half-spread at the couplings on the front axle (m) */
+export const SHAFT_X0 = 0.58;
+/**
+ * A shaft's centreline (shafts-group frame: origin at the couplings, -z forward), from the coupling to the tip.
+ * Nearly straight: it flares out just behind the tug, so the hip and stifle stay inside it at every gait
+ * phase, and keeps the tug's height past the quarters before dropping to the axle.
+ */
+export function shaftCenterline(tx: number, ty: number, D: number, s: number, cy = 0.82, cz = -0.3): [number, number, number][] {
+  const L = D + cz, out: [number, number, number][] = [];
+  for (let i = 0; i <= 8; i++) {
+    const f = 1 - i / 8; // 1 at the coupling, 0 at the tug
+    out.push([s * (tx + (SHAFT_X0 - tx) * Math.pow(f, 0.6)), (ty - cy) * (1 - Math.pow(f, 1.8)), -L * (1 - f)]);
+  }
+  out.push([s * (tx - 0.025), ty - cy - 0.03, -L - 0.55]);
+  return out;
+}
+
 export interface CarriageOptions { seed?: number; livery?: number; hood?: 'up' | 'down' }
 
 export class Carriage {
@@ -339,24 +357,19 @@ export class Carriage {
     const cz = -0.3, cy = 0.82;
     this.couple.set(0, cy, cz);
     // the shafts run in the shafts group frame, which pivots about the coupling (its origin)
-    const shaftPts = (s: number) => {
-      const c = V(s * 0.5, 0, 0), tug = V(s * tx, ty - cy, -(D + cz));
-      const p1 = V(s * (0.5 - (0.5 - tx) * 0.35), (ty - cy) * 0.25 + 0.04, -(D + cz) * 0.3);
-      const p2 = V(s * (0.5 - (0.5 - tx) * 0.78), (ty - cy) * 0.82 + 0.02, -(D + cz) * 0.75);
-      const tip = V(s * (tx - 0.025), ty - cy - 0.03, -(D + cz) - 0.55);
-      return [c, p1, p2, tug, tip];
-    };
+    const shaftPts = (s: number) => shaftCenterline(tx, ty, D, s, cy, cz).map((p) => V(p[0], p[1], p[2]));
     for (const s of [-1, 1]) {
       const pts = shaftPts(s);
-      acc.add('wood', tube(pts, 0.024, 48, 8));
+      acc.add('wood', tube(pts, SHAFT_R, 48, 8));
       // brass tip caps and the iron tug stop (the shaft's stop that bears on the tug)
-      acc.add('brass', new THREE.SphereGeometry(0.03, 10, 6), T(pts[4].x, pts[4].y, pts[4].z));
-      acc.add('iron', new THREE.CylinderGeometry(0.03, 0.03, 0.03, 10).rotateX(Math.PI / 2), T(pts[3].x, pts[3].y, pts[3].z + 0.08));
+      const tip = pts[pts.length - 1], tugP = pts[pts.length - 2];
+      acc.add('brass', new THREE.SphereGeometry(0.03, 10, 6), T(tip.x, tip.y, tip.z));
+      acc.add('iron', new THREE.CylinderGeometry(0.03, 0.03, 0.03, 10).rotateX(Math.PI / 2), T(tugP.x, tugP.y, tugP.z + 0.08));
       // the iron coupling plate at the axle
-      acc.add('iron', box(0.06, 0.06, 0.14), T(s * 0.5, 0, 0));
+      acc.add('iron', box(0.06, 0.06, 0.14), T(pts[0].x, pts[0].y, pts[0].z));
     }
     // the cross bar joining the shafts ahead of the axle, and the singletree on it (where the traces hook on)
-    acc.add('wood', tube([V(-0.48, 0.02, -0.25), V(0, 0.04, -0.27), V(0.48, 0.02, -0.25)], 0.028, 10, 8));
+    acc.add('wood', tube([V(-SHAFT_X0 + 0.02, 0.0, -0.2), V(0, 0.03, -0.24), V(SHAFT_X0 - 0.02, 0.0, -0.2)], 0.028, 10, 8));
     acc.add('wood', tube([V(-0.36, 0.03, -0.36), V(0, 0.05, -0.37), V(0.36, 0.03, -0.36)], 0.025, 10, 8));
     for (const s of [-1, 1]) acc.add('iron', new THREE.TorusGeometry(0.02, 0.005, 5, 10).rotateY(Math.PI / 2), T(s * 0.37, 0.03, -0.36));
     acc.add('iron', box(0.04, 0.04, 0.12), T(0, 0.045, -0.31));

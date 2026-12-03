@@ -48,3 +48,64 @@ test('wheels roll by the distance travelled; the rear axle trails at the wheelba
   c.dispose();
   assert.equal(h.traceTo, null);
 });
+
+test('shafts and traces clear the horse: barrel, hip, stifle and hind legs stay inside them through walk and trot', async () => {
+  const { computeBody, surfaceHit } = await import('../src/vehicles/horse/body');
+  const { HorseGait } = await import('../src/vehicles/horse/gait');
+  const { bones, B, BUILDS } = await import('../src/vehicles/horse/rig');
+  const { shaftCenterline, SHAFT_R } = await import('../src/vehicles/carriage/Carriage');
+  const { traceWaypoints } = await import('../src/vehicles/horse/tack');
+  const build = 'light' as const, k = BUILDS[build].k, bd = bones(build);
+  const body = computeBody(build, 2);
+  const way = traceWaypoints(build);
+  // the shaft tugs as the harness places them (tack.ts): on the side at 1.18 k, 6 cm out
+  const hz = bd[B.spine2].pos[2] - 0.08 * k;
+  const st = surfaceHit(build, [0.5, 1.18 * k, hz], [-1, 0, 0], 0.6)!;
+  const tx = st[0] + 0.06 + 0.03, ty = st[1], tz = st[2], D = 1.95 - tz, cy = 0.82, cz = -0.3;
+  // the shaft in the horse's frame, carriage straight behind: the couplings sit at (0, cy, tz + D + cz)
+  const pts: THREE.Vector3[] = [];
+  for (const s of [-1, 1]) {
+    const c = shaftCenterline(tx, ty, D, s, cy, cz).slice(0, -1);
+    for (let i = 0; i < c.length - 1; i++) for (let j = 0; j < 6; j++) {
+      const a = c[i], b = c[i + 1], t = j / 6;
+      const p = new THREE.Vector3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + cy, a[2] + (b[2] - a[2]) * t + tz + D + cz);
+      if (p.z > tz + 0.15) pts.push(p); // behind the tug (at the tug the shaft is meant to bear on the harness)
+    }
+  }
+  let worst = Infinity, where = '', worstT = Infinity, whereT = '';
+  const tracePts: THREE.Vector3[] = [];
+  const v = new THREE.Vector3(), acc = new THREE.Vector3(), tmp = new THREE.Vector3();
+  for (const [state, speed] of [['walk', 1.5], ['trot', 3.3]] as const) {
+    const g = new HorseGait(build, 3);
+    for (let f = 0; f < 240; f++) {
+      g.update(1 / 60, { speed, state });
+      if (f < 60 || f % 6) continue;
+      // the traces: carrier -> outside the quarters -> singletree, the waypoints carried by their bones
+      tracePts.length = 0;
+      for (const [si, s] of [[0, 'L'], [1, 'R']] as const) {
+        const sk = way[s].map((q) => new THREE.Vector3(...q.p).sub(g.rest[q.bone]).applyQuaternion(g.q[q.bone]).add(g.p[q.bone]));
+        const tree = new THREE.Vector3((si ? 1 : -1) * 0.37, cy + 0.03, tz + D + cz - 0.36);
+        const poly = [...sk, tree];
+        for (let i = 0; i < poly.length - 1; i++) for (let j = 0; j <= 10; j++) tracePts.push(poly[i].clone().lerp(poly[i + 1], j / 10));
+      }
+      for (let vi = 0; vi < body.pos.length / 3; vi++) {
+        const x = body.pos[vi * 3], y = body.pos[vi * 3 + 1], z = body.pos[vi * 3 + 2];
+        if (Math.abs(x) < 0.2 || z < tz) continue;
+        acc.set(0, 0, 0);
+        for (let w = 0; w < 4; w++) {
+          const wt = body.skinW[vi * 4 + w]; if (!wt) continue;
+          const b = body.skinI[vi * 4 + w];
+          tmp.set(x, y, z).sub(g.rest[b]).applyQuaternion(g.q[b]).add(g.p[b]);
+          acc.addScaledVector(tmp, wt);
+        }
+        v.copy(acc);
+        for (const p of pts) { const d = p.distanceTo(v) - SHAFT_R; if (d < worst) { worst = d; where = `${state} f${f} body (${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)})`; } }
+        for (const tp of tracePts) { const d = tp.distanceTo(v) - 0.018; if (d < worstT) { worstT = d; whereT = `${state} f${f} body (${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)})`; } }
+      }
+    }
+  }
+  console.log(`shaft clearance ${(worst * 100).toFixed(1)} cm (${where})`);
+  console.log(`trace clearance ${(worstT * 100).toFixed(1)} cm (${whereT})`);
+  assert.ok(worstT > 0.01, `trace clearance ${(worstT * 100).toFixed(1)} cm at ${whereT}`);
+  assert.ok(worst > 0.03, `shaft clearance ${(worst * 100).toFixed(1)} cm at ${where}`);
+});

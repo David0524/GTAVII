@@ -10,7 +10,7 @@
  *   h.setLod(0..3); h.dispose();
  */
 import * as THREE from 'three/webgpu';
-import { color, float, mix, positionGeometry, normalGeometry, texture, bumpMap, smoothstep, length, positionView, attribute, uv, modelViewMatrix, vec4, vec2, select, frontFacing } from 'three/tsl';
+import { color, float, mix, positionGeometry, normalGeometry, texture, bumpMap, smoothstep, length, positionView, attribute, uv, modelViewMatrix, vec4, vec2, vec3, select, frontFacing } from 'three/tsl';
 import { HairNodeMaterial } from './hairShading';
 import { bones, B, BUILDS, withers, type HorseBuild } from './rig';
 import { bodyGeometry, bodyCached, bodyGeometryAsync, type HorseLod } from './body';
@@ -87,16 +87,24 @@ function bodyMaterial(q: Quality) {
     const ca = Math.cos(1.2), sa = Math.sin(1.2);
     const fuv = vec2(pT.mul(ca).sub(pB.mul(sa)), pT.mul(sa).add(pB.mul(ca))).mul(26);
     const h = (texture(tex, fuv) as N).r;
+    // the hair's lie at a larger scale (strokes of 10-15 cm: whorls, brushed and rubbed patches): the same strokes,
+    // coarser and offset, so the coat reads as hair at 3-6 m, not only up close
+    const h2 = (texture(tex, fuv.mul(0.27).add(vec2(0.37, 0.61))) as N).r;
     const fx = attribute('coatFx', 'vec2') as N;
-    // a faint bump and gloss variation, fading out with distance; damp sweat is glossier, dust matte
-    m.normalNode = bumpMap(h.mul(0.0011).mul(near(0.5, 5)) as N);
-    m.roughnessNode = mix(mix(float(0.62), float(0.42), h), float(0.26), fx.x).add(fx.y.mul(0.25)).clamp(0.2, 0.95) as N;
+    // grain in the normal at both scales (the fine one fades by ~8 m, the coarse one carries further)
+    m.normalNode = bumpMap(h.mul(0.0016).mul(near(1, 8)).add(h2.mul(0.006).mul(near(2.5, 16))) as N);
+    // ... and in the colour: hair catches light along its lie, so the coarse strokes shade the coat +-8%
+    // (the material multiplies colorNode by the vertex colours itself)
+    m.colorNode = vec3(h2.sub(0.5).mul(0.24).add(1).mul(h.sub(0.5).mul(0.08).add(1))) as N;
+    // a short coat is matte-ish: 0.6-0.72; damp sweat is glossier, dust matte
+    m.roughnessNode = mix(mix(float(0.72), float(0.6), h), float(0.34), fx.x).add(fx.y.mul(0.2)).clamp(0.3, 0.95) as N;
     if (physical) {
       const pm = m as THREE.MeshPhysicalNodeMaterial;
-      pm.sheen = 0.5; pm.sheenRoughness = 0.4;
-      pm.sheenColor = new THREE.Color(0.55, 0.5, 0.45);
+      // the coat's lustre is a soft sheen along the hair, not a plastic hotspot
+      pm.sheen = 0.6; pm.sheenRoughness = 0.55;
+      pm.sheenColor = new THREE.Color(0.42, 0.4, 0.38); // neutral: a warm sheen greys a black coat
       // short hair: the highlight stretches across the lie of the coat (tangents = hair flow, body.ts)
-      pm.anisotropy = 0.7; pm.specularIntensity = 0.8;
+      pm.anisotropy = 0.55; pm.specularIntensity = 0.35;
     }
   }
   return m;
@@ -121,7 +129,7 @@ function wrap(src: THREE.BufferGeometry, names: string[]) {
  */
 export const DUCHESS: HorseOptions = {
   build: 'light', tack: 'show', mane: 'braided',
-  coat: { id: 'chestnut', body: 0x8b4513, points: 0x7a3c12, mane: 0x9c5a2c, muzzle: 0x4a3024, hoof: 0x4a3a2c, blackPoints: false, face: 'blaze', socks: [0, 0, 0.17, 0], seed: 1974 },
+  coat: { id: 'chestnut', body: 0x7d3c1a, points: 0x6a3214, mane: 0x9c5a2c, muzzle: 0x4a3024, hoof: 0x4a3a2c, blackPoints: false, face: 'blaze', socks: [0, 0, 0.17, 0], seed: 1974 },
 };
 
 export class Horse {
@@ -176,7 +184,7 @@ export class Horse {
       hm.specularIntensity = 0;
       hm.hairSpecularNode = (select as N)(frontFacing, float(0.3), float(0.06)) as N; // our sun is bright: the cuticle highlight reads as grey plastic at full strength; the backs of cards seen edge-on (the near side of a mane falling off) get little
     }
-    hm.colorNode = (texture(strandTexture(), uv()) as N).rgb.mul(attribute('color', 'vec3')) as N;
+    hm.colorNode = (texture(strandTexture(), uv()) as N).rgb as N; // x vertex colour (vertexColors: the material applies it)
     // the strand mips thin out with distance and the cards turn to see-through grey against a bright ground: hold coverage up
     hm.opacityNode = (texture(strandTexture(), uv()) as N).a.mul((length(positionView) as N).sub(1.2).mul(0.45).clamp(0, 2.2).add(1)) as N;
     this.hairMat = hm;
@@ -196,7 +204,7 @@ export class Horse {
     const body = bodyGeometry(this.build, l);
     const bodyGeo = wrap(body.geo, ['position', 'normal', 'skinIndex', 'skinWeight', 'tangent']);
     const bd = bones(this.build);
-    bodyGeo.setAttribute('color', new THREE.BufferAttribute(coatColours(this.coat, body.geo.getAttribute('position').array as Float32Array, body.part, body.leg, bd[B.head].pos, BUILDS[this.build].k), 3));
+    bodyGeo.setAttribute('color', new THREE.BufferAttribute(coatColours(this.coat, body.geo.getAttribute('position').array as Float32Array, body.part, body.leg, bd[B.head].pos, BUILDS[this.build].k, body.ao), 3));
     bodyGeo.setAttribute('coatFx', new THREE.BufferAttribute(coatFx(body.geo.getAttribute('position').array as Float32Array, body.part, BUILDS[this.build].k, this.tackKind === 'carriage' || this.tackKind === 'police' ? 0.7 : 0.35), 2));
     bodyGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.1, -0.3), 1.8);
     const add = (geo: THREE.BufferGeometry, mat: THREE.Material, shadow = true) => {
