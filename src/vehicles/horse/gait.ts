@@ -15,14 +15,14 @@
 import * as THREE from 'three/webgpu';
 import { bones, B, LEG_BONES, LEGS, type HorseBuild, type LegId, type BoneDef } from './rig';
 
-export type HorseState = 'stand' | 'graze' | 'walk' | 'trot' | 'bolt' | 'eat' | 'led';
+export type HorseState = 'stand' | 'graze' | 'walk' | 'trot' | 'bolt' | 'eat' | 'led' | 'soothe' | 'look';
 export interface GaitInput {
   /** ground speed, m/s (forward) */
   speed: number;
   state: HorseState;
   /** yaw rate, rad/s (positive = turning left, as yaw grows) */
   yawRate?: number;
-  /** turn the head this much (rad, positive = to its left) - e.g. toward a leader or a noise */
+  /** turn the head this much (rad, positive = to its left) - e.g. toward a leader or a noise; for 'look', its sign picks the side */
   look?: number;
   /** muzzle height to reach when eating from a hand (m) */
   handY?: number;
@@ -115,7 +115,8 @@ export class HorseGait {
     } else this.cock = 0;
     this.lookT -= dt;
     if (this.lookT <= 0) { this.lookT = 2 + this.rng() * 4; this.lookWant = st === 'stand' ? (this.rng() - 0.5) * 0.9 : st === 'graze' ? (this.rng() - 0.5) * 0.3 : 0; }
-    this.lookCur = smooth(this.lookCur, this.lookWant + (inp.look ?? 0), 2.5, dt);
+    const lookBack = st === 'look' ? (Math.sign(inp.look ?? 1) || 1) * 1.75 : 0;
+    this.lookCur = smooth(this.lookCur, (st === 'look' || st === 'soothe' ? 0 : this.lookWant) + lookBack + (st === 'look' ? 0 : inp.look ?? 0), st === 'look' ? 3 : 2.5, dt);
     for (let e = 0; e < 2; e++) {
       this.earT[e] -= dt;
       if (this.earT[e] <= 0) { this.earT[e] = 0.8 + this.rng() * 3; this.earFlick[e] = (this.rng() - 0.5) * 1.4; }
@@ -168,6 +169,8 @@ export class HorseGait {
     else if (st === 'bolt') { nWant = 0.22; hWant = -0.25; }
     else if (st === 'led') nWant = -0.18;
     else if (st === 'stand') nWant = -0.05 + Math.sin(this.t * 0.4) * 0.03;
+    else if (st === 'soothe') nWant = -0.38 + Math.sin(this.t * 0.5) * 0.02; // head lowered, relaxed
+    else if (st === 'look') nWant = 0.12; // head up, looking back over the shoulder
     else if (st === 'trot') nWant = 0.06;
     nWant += nod * nodWave;
     if (st === 'graze') hWant = GRAZE_HEAD + Math.sin(this.t * 5) * 0.05;
@@ -186,7 +189,7 @@ export class HorseGait {
     fk(B.jaw, qx(-chew));
     this.earBack = smooth(this.earBack, st === 'bolt' ? 1 : 0, 6, dt || 1);
     for (const [e, b] of [[0, B.earL], [1, B.earR]] as const) {
-      const prick = st === 'walk' || st === 'trot' ? -0.2 : st === 'graze' || st === 'eat' ? 0.25 : -0.1;
+      const prick = st === 'walk' || st === 'trot' ? -0.2 : st === 'graze' || st === 'eat' ? 0.25 : st === 'soothe' || st === 'look' ? -0.35 : -0.1;
       const back = this.earBack * 1.1;
       fk(b, yq((e === 0 ? 1 : -1) * (this.earFlick[e] * 0.6 + this.earBack * 0.3)).multiply(qx(prick + back + this.earFlick[e] * 0.3)));
     }

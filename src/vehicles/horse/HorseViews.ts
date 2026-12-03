@@ -28,7 +28,9 @@ export interface HorseViewsOptions {
   hide?: number;
 }
 
-const STATES = new Set(['stand', 'graze', 'walk', 'trot', 'bolt', 'eat', 'led']);
+const STATES = new Set(['stand', 'graze', 'walk', 'trot', 'bolt', 'eat', 'led', 'soothe', 'look']);
+/** gameplay's names for the same beats */
+const ALIAS: Record<string, string> = { soothed: 'soothe', lookBack: 'look', look_back: 'look', nose: 'eat', herded: 'walk' };
 
 export class HorseViews {
   readonly horses = new Map<number, { h: Horse; seen: boolean; x: number; z: number; y: number; yaw: number }>();
@@ -61,7 +63,8 @@ export class HorseViews {
       if (e.h.hidden) continue;
       const lod: HorseLod = dist < d0 ? 0 : dist < d1 ? 1 : dist < d2 ? 2 : 3;
       if (lod !== e.h.currentLod) e.h.setLod(lod);
-      const state = (STATES.has(v.state) ? v.state : 'stand') as HorseState;
+      const sv = ALIAS[v.state] ?? v.state;
+      const state = (STATES.has(sv) ? sv : 'stand') as HorseState;
       e.h.leadTo = state === 'led' ? this.o.leadHand?.(v.id) ?? null : null;
       e.h.update(dt, { speed: v.speed, state });
     }

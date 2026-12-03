@@ -62,12 +62,13 @@ function ribbon(b: Builder, path: V3[], side: V3, w: number, tipW: number, u0: n
   for (let i = 0; i < n - 1; i++) { const a = base + i * 2; b.idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
 }
 
+export type ManeStyle = 'pulled' | 'full' | 'roached' | 'braided';
 export interface HairGeo { geo: THREE.BufferGeometry; tag: Float32Array }
 export interface PartsGeo { ears: THREE.BufferGeometry; earTag: Float32Array; eyes: THREE.BufferGeometry }
 
 const hairCache = new Map<string, HairGeo>();
 /** Mane (`maneLen` m: 0.12 pulled short for the police, longer on a carriage horse), forelock, tail and feathers. */
-export function hairGeometry(build: HorseBuild, lod: HorseLod, maneStyle: 'pulled' | 'full' | 'roached' = 'full'): HairGeo {
+export function hairGeometry(build: HorseBuild, lod: HorseLod, maneStyle: ManeStyle = 'full'): HairGeo {
   const key = `${build}:${lod}:${maneStyle}`;
   const hit = hairCache.get(key);
   if (hit) return hit;
@@ -80,7 +81,29 @@ export function hairGeometry(build: HorseBuild, lod: HorseLod, maneStyle: 'pulle
   const segs = lod >= 2 ? 3 : 5;
   // ---- mane: locks along the crest, falling to the off (right) side
   const poll = bd[B.head].pos;
-  if (maneStyle !== 'roached') {
+  if (maneStyle === 'braided') {
+    // show plaits: small button knots along the crest, on the off side, and one on the forelock
+    const nK = 24;
+    const knot = (c: V3, r: [number, number, number], bone: () => [number[], number[]], id: number) => {
+      const n = lod >= 2 ? 5 : 8, base = b.pos.length / 3;
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
+        const th = (i / n) * Math.PI, ph = (j / n) * Math.PI * 2;
+        const d: V3 = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
+        b.v([c[0] + d[0] * r[0], c[1] + d[1] * r[1], c[2] + d[2] * r[2]], d, [j / n * 0.25, 0.04], bone(), [0, 0.2, id]);
+      }
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const a2 = base + i * (n + 1) + j, b2 = a2 + n + 1; b.idx.push(a2, b2, a2 + 1, a2 + 1, b2, b2 + 1); }
+    };
+    for (let i = 0; i < nK; i++) {
+      const t = (i + 0.5) / nK;
+      const z = poll[2] + 0.09 * k + t * (bd[B.chest].pos[2] - 0.08 * k - poll[2] - 0.09 * k);
+      const hit = surfaceHit(build, [0.5, 2.4 * k, z], norm([-0.25, -1, 0]));
+      if (!hit) continue;
+      const c: V3 = [hit[0] + 0.008, hit[1] + 0.006, hit[2]];
+      knot(c, [0.016 * k, 0.02 * k, 0.017 * k], () => skinAt(build, 0.02, hit[1] - 0.04, hit[2]), i);
+    }
+    knot([0, poll[1] + 0.005 * k, poll[2] - 0.06 * k], [0.014 * k, 0.026 * k, 0.014 * k], () => [[B.head, 0, 0, 0], [1, 0, 0, 0]], 99);
+  }
+  if (maneStyle !== 'roached' && maneStyle !== 'braided') {
     const nLocks = Math.round(120 * dens);
     for (let i = 0; i < nLocks; i++) {
       const t = (i + r() * 0.6) / nLocks;

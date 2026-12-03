@@ -20,7 +20,7 @@ import { VehicleLights, type VehicleClass } from '../../shared/traffic';
 import { CarLightPool, updateCarLights, setGroundLightLevel , setRoadWetness, setWetMask } from '../lighting';
 import { VENDOR_SPECS, type VendorPropId } from '../props/vendorModels';
 import type { VendorView } from '../props/VendorProps';
-import { Horse } from '../horse/Horse';
+import { Horse, DUCHESS } from '../horse/Horse';
 import { HorseViews } from '../horse/HorseViews';
 import type { GaitInput } from '../horse/gait';
 
@@ -599,7 +599,7 @@ export async function runTestLot() {
       const e = { h, input, turn: 0 }; horses.push(e); return e;
     },
     clearHorses() { for (const e of horses) e.h.dispose(); horses.length = 0; },
-    horses, Horse, horseViews, horseViewList,
+    horses, Horse, DUCHESS, horseViews, horseViewList,
     hill: { x: HILL_X, heightAt: (x: number, z: number) => roadHeight(x, z) },
     moveTraffic,
     stats() {

@@ -28,7 +28,7 @@ export function prims(build: HorseBuild, bd: BoneDef[]): Prim[] {
   ell([0, 1.17, -0.52], [0.26, 0.36, 0.34], 0.08, S, 'body', -1, W);
   ell([0, 1.27, 0.5], [0.285, 0.32, 0.4], 0.08, S, 'body', -1, W);
   for (const s of [-1, 1]) ell([0.11 * s, 1.33, 0.6], [0.17, 0.24, 0.29], 0.06, B.pelvis, 'body', -1, W);
-  for (const s of [-1, 1]) ell([0.2 * s, 1.37, 0.38], [0.08, 0.08, 0.1], 0.05, B.pelvis, 'body', -1, W);
+  for (const s of [-1, 1]) ell([0.19 * s, 1.37, 0.38], [0.07, 0.07, 0.1], 0.1, B.pelvis, 'body', -1, W);
   cone([0, 1.4, -0.55], [0, 1.43, 0.55], 0.14, 0.15, 0.08, S, 'body', -1, { w: W });
   cone([0, 1.46, -0.6], [0, 1.45, -0.22], 0.085, 0.1, 0.07, S, 'body');
   cone([0, 1.46, 0.35], [0, 1.42, 0.8], 0.12, 0.1, 0.06, B.pelvis, 'body', -1, { w: W });
@@ -60,8 +60,8 @@ export function prims(build: HorseBuild, bd: BoneDef[]): Prim[] {
     const s = leg.endsWith('L') ? -1 : 1;
     const [b0, b1, b2, b3, b4, b5] = LEG_BONES[leg];
     if (leg[0] === 'F') {
-      ell([0.13 * s, 1.2, -0.6], [0.1, 0.27, 0.2], 0.08, b0, 'body', -1, W);
-      cone([0.15 * s, 1.12, -0.78], [0.16 * s, 0.95, -0.64], 0.1, 0.095, 0.07, b1, 'body', -1, { w: W });
+      ell([0.13 * s, 1.2, -0.6], [0.1, 0.27, 0.2], 0.12, b0, 'body', -1, W);
+      cone([0.14 * s, 1.12, -0.78], [0.15 * s, 0.95, -0.64], 0.09, 0.09, 0.13, b1, 'body', -1, { w: W });
       cone([0.17 * s, 0.93, -0.63], [0.17 * s, 0.56, -0.63], 0.1, 0.052, 0.035, b2, 'legF', li, { w: L });
       ell([0.165 * s, 0.82, -0.655], [0.075, 0.14, 0.085], 0.035, b2, 'legF', li, L);
       ell([0.17 * s, 0.53, -0.635], [0.052, 0.062, 0.052], 0.02, b2, 'legF', li, L);
@@ -71,8 +71,8 @@ export function prims(build: HorseBuild, bd: BoneDef[]): Prim[] {
       cone([0.17 * s, 0.16, -0.63], [0.17 * s, 0.088, -0.668], 0.036, 0.041 * F, 0.015, b4, 'legF', li, { w: L });
       cone([0.17 * s, 0.082, -0.672], [0.17 * s, 0.012, -0.69], 0.047 * F, 0.062 * F, 0.008, b5, 'hoof', li, { floor: true });
     } else {
-      ell([0.17 * s, 1.1, 0.5], [0.16, 0.26, 0.26], 0.07, b1, 'body', -1, W);
-      cone([0.19 * s, 1.2, 0.56], [0.2 * s, 0.99, 0.36], 0.16, 0.105, 0.08, b1, 'body', -1, { w: W });
+      ell([0.16 * s, 1.1, 0.5], [0.145, 0.26, 0.26], 0.08, b1, 'body', -1, W);
+      cone([0.17 * s, 1.2, 0.56], [0.18 * s, 0.99, 0.38], 0.15, 0.085, 0.14, b1, 'body', -1, { w: W });
       cone([0.22 * s, 0.97, 0.33], [0.18 * s, 0.58, 0.66], 0.105, 0.054, 0.04, b2, 'legH', li, { w: L });
       ell([0.2 * s, 0.84, 0.47], [0.075, 0.13, 0.1], 0.04, b2, 'legH', li, L);
       ell([0.17 * s, 0.56, 0.67], [0.052, 0.068, 0.068], 0.02, b3, 'legH', li, L);
@@ -246,4 +246,22 @@ export function surfaceNormal(build: HorseBuild, p: V3): V3 {
   const g: V3 = [f(p[0] + e, p[1], p[2]) - f(p[0] - e, p[1], p[2]), f(p[0], p[1] + e, p[2]) - f(p[0], p[1] - e, p[2]), f(p[0], p[1], p[2] + e) - f(p[0], p[1], p[2] - e)];
   const l = Math.hypot(...g) || 1;
   return [g[0] / l, g[1] / l, g[2] / l];
+}
+
+/** Where a ray from `o` (inside the body) along `d` first leaves the surface; falls back to surfaceHit from outside. */
+export function surfaceExit(build: HorseBuild, o: V3, d: V3, maxT = 0.7): V3 | null {
+  const { pr } = primsOf(build);
+  if (fieldOf(pr, o[0], o[1], o[2]) >= 0) return surfaceHit(build, [o[0] + d[0] * maxT, o[1] + d[1] * maxT, o[2] + d[2] * maxT], [-d[0], -d[1], -d[2]], maxT);
+  let t = 0, prev = 0;
+  for (let i = 0; i < 400 && t < maxT; i++) {
+    const f = fieldOf(pr, o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t);
+    if (f >= 0) {
+      // bisect between prev and t
+      let a = prev, b = t;
+      for (let k = 0; k < 20; k++) { const m = (a + b) / 2; if (fieldOf(pr, o[0] + d[0] * m, o[1] + d[1] * m, o[2] + d[2] * m) >= 0) b = m; else a = m; }
+      return [o[0] + d[0] * b, o[1] + d[1] * b, o[2] + d[2] * b];
+    }
+    prev = t; t += Math.max(-f * 0.8, 0.002);
+  }
+  return null;
 }

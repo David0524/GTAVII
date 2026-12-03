@@ -996,6 +996,14 @@ async function main() {
       const ls: Buffer[] = [];
       ls.push(await cam(0, 1.6, 37, 0, 0.95, 30, 44));
       await sheet(page, ls, 1, 1280, 480, 'horse_lods.jpg', ['LOD 0-3 (left to right): ' + lods.lods.map((x: any) => x.tris + ' tris').join(' / ')]);
+      // Duchess (narrative: side.garden_runaway): show mare, plaits, red show halter, snapped lead
+      const ds: Buffer[] = [], dl: string[] = [];
+      for (const [state, speed, label, extra] of [['stand', 0, 'Duchess: chestnut show mare, blaze, near-hind sock, plaits, red show halter, snapped lead', 0], ['look', 0, 'look: stands and looks back over her shoulder', 1], ['soothe', 0, 'soothed: head low, ears forward', 0], ['eat', 0, 'noses at a planter (muzzle at 0.7 m)', 0.7], ['trot', 3.4, 'trot (herded / bolting)', 0], ['led', 1.3, 'led at a walk on a short lead', 0]] as const) {
+        const r = await page.evaluate(([st, sp, ex]) => { const V = window.__VEH; V.clearHorses(); const e = V.addHorse({ ...V.DUCHESS, seed: 1974, lod: 0 }, { x: 60, z: 20, yaw: Math.PI / 2 }, { speed: sp, state: st, look: st === 'look' ? 1 : 0, handY: st === 'eat' ? ex : undefined }); if (st === 'led') { V.simulate(1.0); const p = e.h.object.position; e.h.leadTo = new p.constructor(p.x - 2.6, 1.0, p.z - 0.35); } V.simulate(st === 'trot' || st === 'led' ? 2.2 : 3); const p = e.h.object.position; if (st === 'led') e.h.leadTo = new p.constructor(p.x - 2.4, 1.0, p.z - 0.35); V.simulate(1 / 60); return { x: p.x, z: p.z }; }, [state, speed, extra] as [string, number, number]);
+        const close = state === 'stand' || state === 'soothe';
+        ds.push(await cam(r.x - (close ? 2.6 : 0.6), close ? 1.75 : 1.4, r.z + (close ? 3.2 : 5.4), r.x - (close ? 0.9 : 0.6), close ? 1.35 : 1.0, r.z, close ? 34 : 36)); dl.push(label);
+      }
+      await sheet(page, ds, 2, 640, 400, 'horse_duchess.jpg', dl);
       // the sim's views (species 'horse'): HorseViews builds meshes in the worker and shows each horse once ready
       await page.evaluate(() => { const V = window.__VEH; V.clearHorses(); V.horseViewList.push(
         { id: 900000, species: 'horse', x: -3, y: 0, z: 26, yaw: 0.6, speed: 0, state: 'graze', variant: 0 },

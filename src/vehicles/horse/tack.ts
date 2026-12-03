@@ -13,11 +13,11 @@
  */
 import * as THREE from 'three/webgpu';
 import { bones, B, BUILDS, type HorseBuild, type V3 } from './rig';
-import { skinAt, surfaceHit, surfaceNormal, type HorseLod } from './body';
+import { skinAt, surfaceHit, surfaceExit, surfaceNormal, type HorseLod } from './body';
 import type { Quality } from '../gen/materials';
 import type { Horse } from './Horse';
 
-export type TackKind = 'none' | 'halter' | 'police' | 'carriage';
+export type TackKind = 'none' | 'halter' | 'show' | 'police' | 'carriage';
 
 const norm = (v: V3): V3 => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -51,7 +51,7 @@ function sheet(build: HorseBuild, g: Geo, nu: number, nv: number, ray: (u: numbe
     const u = i / nu, v = j / nv;
     const { o, d } = ray(u, v);
     const dn = norm(d);
-    const hit = surfaceHit(build, add(o, dn, 1.2), [-dn[0], -dn[1], -dn[2]], 1.3) ?? add(o, dn, 0.1);
+    const hit = surfaceExit(build, o, dn, 1.2) ?? add(o, dn, 0.1);
     const n = surfaceNormal(build, hit);
     const p = add(hit, n, off(u, v));
     const sk: [number[], number[]] = skinBone !== undefined ? [[skinBone, 0, 0, 0], [1, 0, 0, 0]] : skinAt(build, hit[0], hit[1], hit[2]);
@@ -103,6 +103,8 @@ function strap(build: HorseBuild, g: Geo, pts: V3[], outs: V3[], w: number, off:
 class LiveStrap {
   readonly mesh: THREE.Mesh;
   private pos: Float32Array;
+  /** splay the last few centimetres (a snapped, frayed rope end) */
+  fray = false;
   constructor(mat: THREE.Material, readonly n = 16, readonly w = 0.02) {
     this.pos = new Float32Array((n + 1) * 2 * 3);
     const g = new THREE.BufferGeometry();
@@ -121,8 +123,9 @@ class LiveStrap {
       const f = Math.min(spans - 1e-6, i / per), k = Math.floor(f), t = f - k;
       const a = pts[k], b = pts[k + 1];
       tmp.lerpVectors(a, b, t); tmp.y -= sag * a.distanceTo(b) * 4 * t * (1 - t);
-      dir.subVectors(b, a).normalize(); side.crossVectors(dir, THREE.Object3D.DEFAULT_UP).normalize().multiplyScalar(this.w / 2);
-      if (side.lengthSq() < 1e-8) side.set(this.w / 2, 0, 0);
+      dir.subVectors(b, a).normalize(); const u = i / this.n; const hw = (this.w / 2) * (this.fray && u > 0.93 ? 1 + (u - 0.93) * 30 : 1);
+      side.crossVectors(dir, THREE.Object3D.DEFAULT_UP);
+      if (side.lengthSq() < 1e-6) side.set(hw, 0, 0); else side.normalize().multiplyScalar(hw);
       this.pos.set([tmp.x - side.x, tmp.y - side.y, tmp.z - side.z, tmp.x + side.x, tmp.y + side.y, tmp.z + side.z], i * 6);
     }
     (this.mesh.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
@@ -144,9 +147,10 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
   const metal = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.28, metalness: 1 });
   const cloth = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
   const liveMat = new THREE.MeshStandardNodeMaterial({ color: kind === 'carriage' ? 0x15110e : 0x3a2416, roughness: 0.5, side: THREE.DoubleSide });
-  const ropeMat = new THREE.MeshStandardNodeMaterial({ color: 0xb8a888, roughness: 0.85, side: THREE.DoubleSide });
+  const ropeMat = new THREE.MeshStandardNodeMaterial({ color: kind === 'show' ? 0x7a1612 : 0xb8a888, roughness: 0.85, side: THREE.DoubleSide });
   const L = new Geo(), M = new Geo(), C = new Geo();
-  const leatherC = lin(kind === 'carriage' ? 0x17130f : kind === 'halter' ? 0x6a4a2a : 0x3c2616);
+  const halterish = kind === 'halter' || kind === 'show';
+  const leatherC = lin(kind === 'carriage' ? 0x17130f : kind === 'show' ? 0x8e1a16 : kind === 'halter' ? 0x6a4a2a : 0x3c2616);
   const steel = lin(0xb8b8b4), brass = lin(0xc8a050);
   const poll = bd[B.head].pos;
   const H = (d: V3): V3 => [poll[0] + d[0] * k, poll[1] + d[1] * k, poll[2] + d[2] * k];
@@ -164,14 +168,14 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
     strap(build, L, cp, co, 0.022 * k, 0.006, leatherC);
     for (const s of [-1, 1]) {
       // cheekpiece: crown to the bit (or to the noseband for a halter)
-      const end = kind === 'halter' ? side(s, poll[1] - 0.28 * k, poll[2] - 0.17 * k) : (s < 0 ? bit.L : bit.R);
+      const end = halterish ? side(s, poll[1] - 0.28 * k, poll[2] - 0.17 * k) : (s < 0 ? bit.L : bit.R);
       const st = crown(s);
       const pts: V3[] = [], outs: V3[] = [];
       for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([st[0] + (end[0] - st[0]) * t, st[1] + (end[1] - st[1]) * t, st[2] + (end[2] - st[2]) * t - 0.03 * Math.sin(Math.PI * t) * k]); outs.push([s, 0, 0]); }
       strap(build, L, pts, outs, 0.02 * k, 0.006, leatherC);
     }
     // browband
-    if (kind !== 'halter') {
+    if (!halterish) {
       const bp: V3[] = [], bo: V3[] = [];
       for (let i = 0; i <= 8; i++) { const a = -1.15 + (i / 8) * 2.3; bp.push([Math.sin(a) * 0.08 * k, poll[1] - 0.025 * k, poll[2] - 0.03 * k - Math.cos(a) * 0.05 * k]); bo.push(norm([Math.sin(a), 0.2, -Math.cos(a)])); }
       strap(build, L, bp, bo, 0.016 * k, 0.007, kind === 'police' ? lin(0xe8e4dc) : leatherC);
@@ -185,8 +189,15 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
     loop(H([0, -0.31, -0.2]), hAxis, 0.024 * k);
     loop(H([0, -0.08, 0.02]), norm([0, 0.35, -1]), 0.018 * k);
     // bit rings (or the halter's chin ring)
-    if (kind !== 'halter') for (const s of ['L', 'R'] as const) tube(build, M, ring(bit[s], [1, 0, 0], 0.028 * k), 0.0045, steel, 6, B.head, true);
-    else tube(build, M, ring(H([0, -0.36, -0.12]), [1, 0, 0], 0.025 * k), 0.005, steel, 6, B.jaw, true);
+    if (!halterish) for (const s of ['L', 'R'] as const) tube(build, M, ring(bit[s], [1, 0, 0], 0.028 * k), 0.0045, steel, 6, B.head, true);
+    else tube(build, M, ring(H([0, -0.36, -0.12]), [1, 0, 0], 0.025 * k), 0.005, kind === 'show' ? brass : steel, 6, B.jaw, true);
+    if (kind === 'show') {
+      // brass nameplate on the near (left) cheekpiece: a small curved plate, blank
+      const c = add(side(-1, poll[1] - 0.15 * k, poll[2] - 0.075 * k), [-0.009, 0, 0]);
+      const base = M.pos.length / 3;
+      for (let i = 0; i <= 3; i++) for (let j = 0; j <= 1; j++) M.vert([c[0] - 0.002 * Math.sin((i / 3) * Math.PI), c[1] + (j - 0.5) * 0.022 * k, c[2] + (i / 3 - 0.5) * 0.065 * k], brass, [[B.head, 0, 0, 0], [1, 0, 0, 0]]);
+      for (let i = 0; i < 3; i++) { const a2 = base + i * 2; M.idx.push(a2, a2 + 2, a2 + 1, a2 + 1, a2 + 2, a2 + 3); }
+    }
     if (kind === 'carriage') {
       // blinkers: cupped leather squares beside the eyes
       for (const s of [-1, 1]) {
@@ -260,7 +271,7 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
     for (let i = 0; i <= 28; i++) {
       const a = (i / 28) * Math.PI * 2;
       const d = add(add([0, 0, 0], s, Math.cos(a)), u, Math.sin(a));
-      const h = surfaceHit(build, add(cc, d, 0.8), [-d[0], -d[1], -d[2]], 1) ?? add(cc, d, 0.2);
+      const h = surfaceExit(build, cc, norm(d), 0.8) ?? add(cc, d, 0.2);
       loopPts.push(add(h, d, 0.045));
     }
     tube(build, L, loopPts, 0.05 * k, leatherC, 10, undefined, true);
@@ -307,14 +318,16 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
   const traces: LiveStrap[] = kind === 'carriage' ? [new LiveStrap(liveMat, 8, 0.035), new LiveStrap(liveMat, 8, 0.035)] : [];
   const lead = new LiveStrap(ropeMat, 14, 0.014);
   lead.mesh.visible = false;
+  lead.fray = kind === 'show';
   let attached: THREE.Object3D | null = null;
+  let swing = 0;
   const bp = (b: number) => bd[b].pos;
   const local = (h: Horse, b: number, p: V3) => new THREE.Vector3(p[0] - bp(b)[0], p[1] - bp(b)[1], p[2] - bp(b)[2]).applyMatrix4(h.bones[b].matrixWorld).applyMatrix4(h.object.matrixWorld.clone().invert());
   const toLocal = (h: Horse, w: THREE.Vector3) => h.object.worldToLocal(w.clone());
   void q;
   return {
     meshes(l) { void l; return geos; },
-    update(h) {
+    update(h, dt) {
       if (attached !== h.object) { for (const s of [...reins, ...traces, lead]) h.object.add(s.mesh); attached = h.object; }
       if (reins.length) {
         for (const [i, s] of (['L', 'R'] as const).entries()) {
@@ -341,15 +354,23 @@ export function buildTack(kind: TackKind, build: HorseBuild, q: Quality, seed: n
       }
       if (h.leadTo) {
         lead.mesh.visible = true;
-        const chin = kind === 'halter' ? local(h, B.jaw, [0, poll[1] - 0.38 * k, poll[2] - 0.12 * k]) : local(h, B.head, bit.L);
+        const chin = halterish ? local(h, B.jaw, [0, poll[1] - 0.38 * k, poll[2] - 0.12 * k]) : local(h, B.head, bit.L);
         lead.set([chin, toLocal(h, h.leadTo)], 0.12);
+      } else if (kind === 'show') {
+        // the snapped lead rope (about 1 m, frayed end) hangs from the chin ring and swings with the gait
+        lead.mesh.visible = true;
+        const chin = local(h, B.jaw, [0, poll[1] - 0.38 * k, poll[2] - 0.12 * k]);
+        swing += (h.gait.v * 0.08 + Math.sin(h.gait.t * 1.3) * 0.02 - swing) * Math.min(1, dt * 3);
+        const mid = chin.clone().add(new THREE.Vector3(0, -0.45, swing * 0.5 + 0.03));
+        const end = chin.clone().add(new THREE.Vector3(Math.sin(h.gait.t * 0.9) * 0.03, -Math.max(0.2, Math.min(0.92, chin.y - 0.04)), swing + 0.05));
+        lead.set([chin, mid, end], 0.0);
       } else lead.mesh.visible = false;
     },
     anchors(h, w) {
       const seat = new THREE.Matrix4().makeTranslation(0, (surfaceHit(build, [0, 2.2, (saddleZ0 + saddleZ1) / 2], [0, -1, 0])?.[1] ?? 1.5) + 0.05 - bp(B.spine2)[1], (saddleZ0 + saddleZ1) / 2 - bp(B.spine2)[2]).premultiply(h.bones[B.spine2].matrixWorld);
       const st = (s: number) => w(B.spine2, [s * 0.3 * k, 0.8 * k, saddleZ0 + 0.2 * k]);
       return {
-        bitL: kind !== 'none' && kind !== 'halter' ? w(B.head, bit.L) : null, bitR: kind !== 'none' && kind !== 'halter' ? w(B.head, bit.R) : null,
+        bitL: kind !== 'none' && !halterish ? w(B.head, bit.L) : null, bitR: kind !== 'none' && !halterish ? w(B.head, bit.R) : null,
         chin: kind !== 'none' ? w(B.jaw, [0, poll[1] - 0.38 * k, poll[2] - 0.12 * k]) : null,
         saddle: kind === 'police' ? seat : null, stirrupL: kind === 'police' ? st(-1) : null, stirrupR: kind === 'police' ? st(1) : null,
         tugL: kind === 'carriage' ? w(B.spine2, shaftTug.L) : null, tugR: kind === 'carriage' ? w(B.spine2, shaftTug.R) : null,

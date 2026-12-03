@@ -103,6 +103,17 @@ Code: `src/vehicles/horse/` (`rig.ts`, `sdf.ts`, `body.ts`, `hair.ts`, `coat.ts`
   `horse_views.jpg`.
   - **Before:** there was no horse. Sim's mounted officer rendered as a ped with a `horse` prop.
 
+- **Duchess** (narrative, side.garden_runaway): `DUCHESS` options. `new Horse({ ...DUCHESS })`, or `tackOf: () => 'show'` in HorseViews.
+  - A lean chestnut show mare (#8B4513), mane and tail a shade lighter, white blaze, sock on the near hind.
+  - Plaited mane (button knots on the off side, one on the forelock).
+  - Red show halter with a blank brass nameplate on the near cheek, and about 1 m of snapped lead rope with a frayed
+    end. It swings with the gait when nobody holds it and becomes a short lead in a hand when `h.leadTo` is set.
+  - New states for gameplay's beats: `look` (head up, looking back over the shoulder; the sign of `look` picks the side) and
+    `soothe` (head lowered, ears forward). Nosing at planters and a fruit stand is `eat` with `handY`.
+  - HorseViews also accepts gameplay's names: soothed, lookBack, nose, herded.
+  - Shot: `horse_duchess.jpg`.
+- Tack loops are now laid from inside the body outward, so a strap can't snag on the shoulder or neck behind it.
+
 ### vs GTA V / VI / RDR2 (horse)
 - **GTA V** has no rideable or street horses; its animals are clip-driven quadrupeds. Ours is
   past that for a city horse: real gaits by speed, tack variants and live reins.

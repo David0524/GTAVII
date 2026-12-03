@@ -13,7 +13,7 @@ import * as THREE from 'three/webgpu';
 import { color, float, mix, positionGeometry, normalGeometry, triplanarTexture, texture, bumpMap, smoothstep, length, positionView, attribute, uv } from 'three/tsl';
 import { bones, B, BUILDS, withers, type HorseBuild } from './rig';
 import { bodyGeometry, bodyCached, bodyGeometryAsync, type HorseLod } from './body';
-import { hairGeometry, partsGeometry, strandTexture } from './hair';
+import { hairGeometry, partsGeometry, strandTexture, type ManeStyle } from './hair';
 import { coatFor, coatColours, hairColour, type Coat, type CoatId } from './coat';
 import { HorseGait, type GaitInput } from './gait';
 import { buildTack, type TackKind, type TackSet } from './tack';
@@ -29,6 +29,8 @@ export interface HorseOptions {
   coat?: Coat;
   quality?: Quality;
   lod?: HorseLod;
+  /** mane: full (default), pulled (police), braided (show plaits), roached */
+  mane?: ManeStyle;
   /** generate missing LOD meshes in the worker (the horse shows once its first LOD is ready) */
   async?: boolean;
 }
@@ -102,6 +104,16 @@ function wrap(src: THREE.BufferGeometry, names: string[]) {
   return g;
 }
 
+/**
+ * Duchess (narrative: side.garden_runaway): a chestnut show mare, about 16 hands, lean and groomed;
+ * mane a shade lighter, white blaze, a sock on the near hind; plaited mane; red show halter with a brass
+ * nameplate and a snapped, frayed lead rope hanging from it. No saddle or bridle.
+ */
+export const DUCHESS: HorseOptions = {
+  build: 'light', tack: 'show', mane: 'braided',
+  coat: { id: 'chestnut', body: 0x8b4513, points: 0x7a3c12, mane: 0x9c5a2c, muzzle: 0x4a3024, hoof: 0x4a3a2c, blackPoints: false, face: 'blaze', socks: [0, 0, 0.17, 0], seed: 1974 },
+};
+
 export class Horse {
   readonly object = new THREE.Group();
   readonly build: HorseBuild;
@@ -147,6 +159,7 @@ export class Horse {
     this.eyeMat = new THREE.MeshPhysicalNodeMaterial({ color: 0x1a0e08, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 });
     this.mats.push(this.bodyMat, this.hairMat, this.eyeMat);
     this.async = !!o.async;
+    this.mane = o.mane ?? (this.tackKind === 'police' ? 'pulled' : 'full');
     void color;
     this.setLod(o.lod ?? 1);
     this.update(0, { speed: 0, state: 'stand' });
@@ -181,7 +194,7 @@ export class Horse {
     earGeo.setAttribute('color', new THREE.BufferAttribute(ec, 3));
     add(earGeo, this.bodyMat);
     add(wrap(parts.eyes, ['position', 'normal', 'skinIndex', 'skinWeight', 'uv']), this.eyeMat, false);
-    const style = this.tackKind === 'police' ? 'pulled' : 'full';
+    const style = this.mane;
     const hair = hairGeometry(this.build, l, style);
     const hairGeo = wrap(hair.geo, ['position', 'normal', 'skinIndex', 'skinWeight', 'uv']);
     const hc = new Float32Array(hair.tag.length);
@@ -213,6 +226,7 @@ export class Horse {
     this.lod = l;
     if (!this.hidden) this.object.visible = true;
   }
+  private mane: ManeStyle = 'full';
   private wantLod: HorseLod = 3;
   private pendingLod = -1;
   private async = false;
