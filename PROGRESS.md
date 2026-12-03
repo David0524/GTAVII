@@ -322,6 +322,24 @@ improve, with no frame-time regression on the Low preset.
 10. [ ] Street furniture and call-box POIs with colliders, manholes and steam.
 Not a fit: Gaussian splats, and SSGI or volumetrics on phones.
 
+## Playtest P0: "all the characters are small floating heads" (2026-12-03)
+- **Cause:** WebGPU allows 8 vertex buffers per pipeline, and three binds each BufferAttribute as its own. Character
+  bodies (11 attributes), crowd LODs (11 + 4 instanced) and richer garments (up to 10) failed pipeline validation and
+  weren't drawn; heads (7) were. WebGL2 has no such limit, and every smoke shot ran WebGL2, so nothing caught it.
+- **Proof:** a 13-buffer mesh on Dawn WebGPU (headless, SwiftShader) gives "Invalid CommandBuffer" and no pixels; packed,
+  it draws.
+- **Fix:** `src/render/vertexBuffers.ts`, engine-wide on both backends. Before a geometry's first draw, if it binds more
+  than 8 buffers, its static Float32 per-vertex attributes are interleaved into one buffer. Integer (skinIndex),
+  instanced and already interleaved attributes are untouched, and names and values are unchanged, so shaders don't
+  change. It wraps `renderer.renderObject`, because the post pipeline nulls the render-object hook during its scene
+  pass. Street scene: 41 geometries packed. `?vbguard=0` turns it off.
+- **Guard against a repeat:** `tools/dev/wireSmoke.ts` now fails if any visible mesh binds more than 8 vertex buffers,
+  and prints each nearby character's head-to-feet height in metres and on-screen pixels. `WEBGPU=1` runs the smoke on
+  the WebGPU backend, but headless Chromium on SwiftShader loses the device when images upload (shared-image backing),
+  so full WebGPU frames still need a real GPU. Unit tests: `tests/vertexBuffers.test.ts`.
+- **Shot:** `docs/shots/heads-fix-street.jpg` (WebGL2, guard on; the guard-off frame is identical in look).
+  Characters: the holes in the back of trousers and shirts are there with and without the guard; reported to characters.
+
 ## Look work vs GTA VI (docs/briefs/RENDER_TARGET_GTA6.md)
 
 ### Step 2a: cascaded sun shadows with cached far cascades (2026-12-03)

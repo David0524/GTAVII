@@ -15,7 +15,9 @@ const PORT = await new Promise<number>((res) => { const s = net.createServer(); 
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'ignore', detached: true });
 const stop = () => { try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ } };
 for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* */ } await new Promise((r) => setTimeout(r, 500)); }
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// WEBGPU=1: the WebGPU backend (what desktop Chrome runs) on SwiftShader's Vulkan, instead of forcing WebGL2
+const webgpu = process.env.WEBGPU === '1';
+const browser = await chromium.launch({ args: webgpu ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const logs: string[] = [];
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
@@ -23,13 +25,37 @@ try {
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => logs.push(`pageerror: ${e.message}`));
   page.on('response', (r) => { if (r.status() >= 400) logs.push(`http ${r.status()}: ${r.url().replace(/^https?:\/\/[^/]+/, '')}`); });
-  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${process.env.QUALITY ?? "low"}&timescale=0&${view}${extra.includes("time=") ? "" : "&time=12:30"}${extra}`);
+  await page.goto(`http://localhost:${PORT}/?${webgpu ? '' : 'webgl=1&'}quality=${process.env.QUALITY ?? "low"}&timescale=0&${view}${extra.includes("time=") ? "" : "&time=12:30"}${extra}`);
   await page.waitForFunction(() => (window as any).__T74);
   await page.evaluate(() => (window as any).__T74.whenIdle());
   await page.waitForFunction(() => (window as any).__T74.load.marks.some(([n]: [string]) => n === 'sim')); await page.waitForFunction(() => (window as any).__T74.load.marks.some(([n]: [string]) => n === 'characters'));
   await page.waitForTimeout(12_000); // a few headless frames of traffic
   const info = await page.evaluate(() => { const T = (window as any).__T74; return { cars: T.sim?.vehicles.length, peds: T.sim?.peds.length, simMs: T.sim?.lastUpdateMs, draws: T.renderer.info.render.drawCalls, mode: T.mode, screen: T.screen, cam: T.camera.position.toArray().map((v: number) => +v.toFixed(1)), player: [T.player.pos.x, T.player.pos.y, T.player.pos.z].map((v: number) => +v.toFixed(1)), active: T.player.active, body: T.body ? { vis: T.body.object.visible, pos: T.body.object.position.toArray().map((v: number) => +v.toFixed(1)), inScene: !!T.body.object.parent, kind: T.body.constructor.name } : null, marks: T.load.marks.map(([n, t]: [string, number]) => `${n} ${(t / 1000).toFixed(1)}`).join(' | ') }; });
   console.log(JSON.stringify(info));
+  // Character check (playtest 2026-12-03, "floating heads"): (a) no visible mesh may bind more than 8 vertex buffers
+  // (WebGPU drops it silently; the engine's guard interleaves them, so this catches a regression), and (b) every skinned
+  // character's head-to-feet height in metres and on screen. A head-only body fails (a): it isn't drawn on WebGPU.
+  const chars = await page.evaluate(() => {
+    const T = (window as any).__T74, THREE = T.THREE, cam = T.camera, v = new THREE.Vector3(), w = new THREE.Vector3();
+    const over: string[] = [];
+    const people: { m: number; px: number; d: number }[] = [];
+    T.scene.traverseVisible((o: any) => {
+      if (!o.isMesh || !o.geometry) return;
+      const seen = new Set(); for (const a of Object.values(o.geometry.attributes) as any[]) seen.add(a.isInterleavedBufferAttribute ? a.data : a);
+      if (seen.size > 8) over.push(`${o.name || o.type}:${seen.size}`);
+      if (o.isSkinnedMesh && o.skeleton) {
+        const bones = o.skeleton.bones, head = bones.find((b: any) => /head$/i.test(b.name)); if (!head) return;
+        let lo = Infinity; for (const b of bones) if (/foot|toe/i.test(b.name)) { b.getWorldPosition(w); lo = Math.min(lo, w.y); }
+        head.getWorldPosition(v); if (!isFinite(lo)) return;
+        const m = v.y - lo, d = v.distanceTo(cam.position);
+        const a = v.clone().project(cam), b = w.set(v.x, lo, v.z).project(cam);
+        people.push({ m: +m.toFixed(2), px: Math.round(Math.abs(a.y - b.y) * 360), d: Math.round(d) });
+      }
+    });
+    return { over: [...new Set(over)], guardPacked: T.vbGuard?.packed ?? null, people: people.sort((x, y) => x.d - y.d).slice(0, 12) };
+  });
+  console.log('chars', JSON.stringify(chars));
+  if (chars.over.length) { console.log('FAIL: meshes over 8 vertex buffers (not drawn on WebGPU):', chars.over.join(', ')); process.exitCode = 1; }
   if (process.env.PROBE) console.log('probe', await page.evaluate(process.env.PROBE)); // ad-hoc page expression
   // HOLD=KeyW:8000 holds a key (ms) after the probe, then PROBE2 runs (e.g. driving a car for a while)
   // HOLD=Mouse2:ms holds a mouse button instead (Mouse0 left, Mouse2 right: aim); SHOTMID=file shoots mid-hold
