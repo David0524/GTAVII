@@ -314,3 +314,5 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 2
 @media (max-height: 480px) { .u-reel .rl-in { margin-bottom: 18px !important; } .u-reel .rl-btns .u-btn { min-height: 48px; padding: 0 20px; } .u-mcard .band { padding-bottom: 28px !important; } }
 .u-weapons .ws-slot .art:has(.hands) { grid-template-rows: auto auto; gap: 2px; align-content: center; } .u-weapons .ws-slot .art:has(.hands) svg { width: 34%; }
 .u-weapons .ws-slot .hands { font-size: max(11px, calc(var(--R) * .06)) !important; }
+body.u-outcome .u-hud, body.u-outcome .tc { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s; }
+.u-reel .rl-btns .primary { background: #f2f2f2 !important; color: #111 !important; box-shadow: none !important; }
