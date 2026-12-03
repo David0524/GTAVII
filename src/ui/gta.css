@@ -476,3 +476,17 @@ button.pb-line { cursor: pointer; } .pb-line.is-focus { background: rgba(0,0,0,.
 .u-clothes .cs-cloth svg { position: relative; width: 46%; height: auto; color: rgba(255,255,255,.85); filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
 .u-clothes .cs-mirror h3 { font-size: max(22px, 2.8vh) !important; }
 .pb { box-sizing: border-box; }
+/* the tailor, again (oversight): the garment in chalk on its own cloth, not an icon; the read-offs as one line; the list
+   beside a wider mirror so the room isn't a web form; the mirror scrolls so its buttons never clip */
+.u-clothes .cs-cloth svg:not(.cs-garment) { display: none; }
+.u-clothes .cs-cloth { height: max(170px, 30vh) !important; }
+.u-clothes .cs-garment { position: relative; width: auto; height: 82%; fill: rgba(0,0,0,.16); stroke: rgba(255,255,255,.6); stroke-width: 1.3; stroke-linejoin: round; stroke-dasharray: 3 2; }
+.u-clothes .cs-reads { margin: 6px 0 0; font: 700 max(17px, 2.2vh)/1.3 var(--f-voice); color: #fff; }
+.u-clothes .cs-reads span { font: 400 max(12px, 1.5vh) var(--f-ui); color: rgba(255,255,255,.6); }
+body:not(.touch) .u-clothes .cs-a { grid-template-columns: 200px minmax(300px, .9fr) minmax(320px, 1.1fr) !important; }
+.u-clothes .cs-mirror { overflow-y: auto; min-height: 0; padding-bottom: 12px; }
+/* Delphine's steno line sits behind the writing as paper, not a strike (oversight) */
+.pb-delphine_moore::after { background: rgba(200,60,60,.13) !important; z-index: 0; }
+.pb-delphine_moore > * { position: relative; z-index: 1; }
+/* the page fade covers the whole width and the last line fully (the iPhone stray) */
+.pb-wrap { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 78px), transparent calc(100% - 22px)) !important; mask-image: linear-gradient(to bottom, #000 calc(100% - 78px), transparent calc(100% - 22px)) !important; }
