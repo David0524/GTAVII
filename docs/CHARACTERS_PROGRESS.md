@@ -2084,3 +2084,22 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - A lighter skin plate at the collar on Mi-sook, Mei-lin and Albertine, where the ICT neck meets our neck.
   - Odessa's hair is item 6.
 - **Size:** +5.6 MB of heads, loaded only for the cast in a scene (same lazy path as the pool).
+
+### Crowd template pool 40+ in the worker (2026-12-03) — shot 90
+- **Pool per tier:** low (phones) 20, medium 40, high 60, ultra 72 (was 12/20/32/40). Per-instance tints (iC/iD: hue, value, per-slot variation) already vary each template further.
+- **Async builds:** templates are now built in the build worker (`crowd/templateBuild.ts`: appearance, outfit, LOD2+LOD3 assembly, animation bake), two in flight; the main thread only writes the atlas and makes the instanced draws. Before, all templates were built synchronously, and the very first `setAgents` call built every one of them (a 5–10 s stall).
+- **Build order:** round-robin by family share, so the first templates to arrive are a mix (built family by family, the opening street was all police).
+- **Stable assignment:** each agent's intended template is chosen over the whole plan (`wantedTemplate`). It borrows a ready one until its own is built, then switches once (it had stayed on the borrowed one: the whole street wore the first few templates).
+- **Atlas:** baking every clip for every template was ~1300 frames each and overflowed the 32k-frame atlas past ~25 templates (silently: "atlas full", no animation). Now:
+  - every template bakes `CORE_CLIPS` (idles, locomotion, talk, cower, the knock-down chain);
+  - each template also bakes 8 of the other actions (6 on low), rotated by template index; a missing action plays the nearest substitute (near-ring peds are full Characters, unaffected);
+  - the atlas has ceil(templates × 800 / 1024) + 1 columns.
+- **Measured (250 peds, scene=crowd):**
+
+| tier | templates | build | atlas | geometry | crowd CPU |
+|---|---|---|---|---|---|
+| high | 60 (45 on garment kits) | worker 9.1 s total (~150 ms each) | 42.9k of 49k frames (~27 MB) | 50.7 MB | 0.54 ms avg / 1.3 ms p95 |
+| low | 20 | worker 2.4 s | 12.7k of 17k frames (~9.6 MB) | 11.9 MB | 0.26 ms |
+
+- **Open:** template geometry at 50 MB on high is the next size target (LOD2 is ~4k tris + kit garments per template; quantised positions would roughly halve it).
+- **Also in this batch:** `rightOf(fwd)` in rideFrame (fwd × up; the rein hands were swapped) with `tests/ride-right.test.ts`.

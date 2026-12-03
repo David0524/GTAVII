@@ -73,7 +73,17 @@ export interface Baked { data: Float32Array; clips: BakeClip[]; frames: number }
  * restJoints: the template's rest joint positions (character space, metres, shoe lift included).
  * Writes NB*3 vec4 per frame: rows of (worldMatrix × inverseBind).
  */
-export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general'): Baked {
+/** Baked for every template: idles, locomotion, talk, cower and the knock-down chain. The other actions are spread over
+ * templates (bakeTemplate `subset`): baking every clip for every template needed ~1300 atlas frames each, so 60 templates
+ * overflowed the 32k-frame atlas (oversight: 12 templates for 247 peds read as clones). */
+export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'stumble', 'fall', 'down', 'get_up']);
+export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }): Baked {
+  const optional = CROWD_SET.filter((d) => !d.only && !CORE_CLIPS.has(d.name)).map((d) => d.name);
+  const keep = (name: string) => {
+    if (!subset || CORE_CLIPS.has(name) || !optional.includes(name)) return true;
+    const j = optional.indexOf(name), n = optional.length;
+    return ((j - subset.index * subset.extra) % n + n) % n < subset.extra;
+  };
   const clips: BakeClip[] = [];
   const frames: Float32Array[] = [];
   const restOff = new Float32Array(NUM_JOINTS * 3);
@@ -81,6 +91,7 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
   const restPelvis: [number, number, number] = [restOff[3], restOff[4], restOff[5]];
   for (const def of CROWD_SET) {
     if (def.only && !def.only.includes(kind)) continue;
+    if (!keep(def.name)) continue;
     const an = new Animator(lib, restPelvis, p);
     an.setRestJoints(restJoints);
     const dt = 1 / 60;

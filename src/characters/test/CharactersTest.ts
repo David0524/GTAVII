@@ -588,12 +588,13 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
     cpu.length = 0; frames = 0;
     for (let i = 0; i < 150; i++) tick(1 / 60);
     const measured = { ...report.crowd };
-    for (let i = 0; i < 300; i++) {
+    const tw0 = performance.now();
+    for (let i = 0; i < 1200; i++) {
       tick(1 / 60);
       await new Promise((r) => setTimeout(r, 50));
-      if (i > 20 && (cr as any).pendingBuilds === 0 && (cr as any).stats.near > 0) break;
+      if (i > 20 && (cr as any).pendingBuilds === 0 && (cr as any).stats.near > 0 && !(cr as any).toBuild.length && !(cr as any).tplInFlight) break;
     }
-    report.crowd = { ...measured, nearAtCapture: (cr as any).stats.near, nearBuilds: (cr as any).stats.nearBuilds };
+    report.crowd = { ...measured, nearAtCapture: (cr as any).stats.near, nearBuilds: (cr as any).stats.nearBuilds, templatesReady: (cr as any).stats.templatesReady, templateMs: (cr as any).stats.templateMs, atlasFrames: (cr as any).stats.atlasFrames, templateGeoKB: (cr as any).stats.templateGeoKB, kitTemplates: (cr as any).stats.kitTemplates, poolWallS: +((performance.now() - tw0) / 1000).toFixed(1) };
   };
   return (dt: number) => {
     for (const a of agents) {
