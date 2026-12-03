@@ -133,3 +133,19 @@ Oversight's lesson: the earlier smokes passed while M1/M2's enemies were invisib
 - **The thrown distraction object** (stealth throw): its flight and landing.
 - **The passenger gunner** (`setGunner`): no body seated and posed in the passenger seat.
 - **The loose horse** (sim `horseStates`): the vehicles stream is building the body.
+
+## VISUAL smoke on engine 5ce60b10 (2026-12-03): GREEN, 7/7
+Shots and JSON: `docs/visual_5ce60b10/`.
+
+| # | Entity | Result |
+|---|---|---|
+| V1–V6 | player, crowd, M2's movers, M1's gunman, brawler, foot patrolman | ✅ as on f2afb341. The patrolman is `cop10`: the nine boot-time beat posts (registerBeatPosts) took cop1–cop9. |
+| V7 | the disarmed gun | ✅ drawn on the ground in `gunplay-fx` at gameplay's drop point (engine GunplayFx) |
+
+- **The gun is hard to see.** In the shot it's a small dark shape in the roadway, so a phone player can easily miss it. UI could mark a dropped gun the way it marks witnesses.
+- **The gunman's gun model** is still the generic `weapon.pistol` (the engine has per-weapon models on its list).
+- **Since f2afb341**, the engine says GunplayFx also draws prop fires and hydrant geysers.
+- **Still logic-only:**
+  - the stealth thrown object;
+  - the passenger gunner's seated body;
+  - the loose horse (vehicles).
