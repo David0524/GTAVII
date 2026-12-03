@@ -117,10 +117,10 @@ def validate(chars, places):
         for m in c["missions"]:
             if m not in MISSIONS:
                 errs.append(f"{cid}: mission {m} outside 1-32")
-        if c["tier"] in ("lead", "principal"):
+        if c["tier"] in ("lead", "principal", "secondary"):
             ap = c.get("appearance")
             if not ap:
-                errs.append(f"{cid}: leads and principals need an 'appearance' sheet")
+                errs.append(f"{cid}: leads, principals and secondary cast need an 'appearance' sheet")
             else:
                 for k in APPEARANCE:
                     if k not in ap:
