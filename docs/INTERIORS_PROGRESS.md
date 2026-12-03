@@ -1185,3 +1185,18 @@ Board: `docs/interiors/velvet_moon_house_lights.jpg`.
 - **Independent of the projector.** House up with the projector off is "between shows". House down with the projector on is the show.
 - **Gallery:** `?house=up`.
 - **How it works:** the switch rides on the same `screenLook` as the projector spill (getters on `lampPower` and `lampTint`), so it costs nothing to switch.
+
+## Marble and leather v3.1 (oversight 3 Dec)
+
+Board: `docs/interiors/marble_leather_v31.jpg`. Both changes affect every marble and leather surface in the game.
+
+**Marble (`Pat.Terrazzo` variant 2).**
+- Veins come from domain-warped ridged noise, so they branch and wander.
+- Their width varies along each vein, and a low-frequency mask fades them out. A faint secondary web sits over a warm, cloudy body.
+- Contrast is lower: at most 60% toward the vein tone.
+- The polish term is higher for marble (0.85, against 0.55 for terrazzo), and the lobby's chandelier glints reflect in it.
+
+**Leather (`Pat.Vinyl`).**
+- The leather texture is tiled at 0.2 m, and its luminance modulation is clamped and damped to 22%. It had read as mottled camouflage.
+- Tufted vinyl (variant 0) keeps its diamonds and gains darker creases along the diamond seams and in the button hollows.
+- New variant 1 is plain leather: grain, sheen, and lighter rubbed wear on upward faces such as arm tops and seat fronts. The chesterfields and club chairs use it; their buttons are geometry.

@@ -174,12 +174,17 @@ function albedoNode() {
     // 5 terrazzo (variant 2: marble)
     If(id.equal(5), () => {
       If(variant.greaterThan(1.5), () => {
-        // v5 (oversight: "veining at higher contrast"): sharp dark primary veins, fine secondary veins, cloudy body
-        const v = abs(sin(uvv.x.mul(2.1).add(uvv.y.mul(1.3)).add(fbm(uvv.mul(1.7)).mul(7))));
-        const v2 = abs(sin(uvv.x.mul(-4.3).add(uvv.y.mul(5.1)).add(fbm(uvv.mul(3.1).add(4.2)).mul(9))));
-        const vein = float(1).sub(smoothstep(0.0, 0.1, v)).mul(0.72).add(float(1).sub(smoothstep(0.0, 0.045, v2)).mul(0.34));
-        const cloud = fbm(uvv.mul(0.9).add(1.7)).mul(0.22).add(0.89);
-        col.assign(mix(c.mul(cloud), c.mul(vec3(0.38, 0.36, 0.34)), clamp(vein, 0, 0.85)));
+        // v5.1 (oversight: "contour lines on a topo map"): Carrara-like. Domain-warped ridged noise gives soft, branching veins;
+        // their width varies along them and a low-frequency mask fades them out; a faint secondary web and a warm cloudy body.
+        const wq2 = uvv.mul(0.45).add(vec2(fbm(uvv.mul(0.6)), fbm(uvv.mul(0.6).add(5.2))).mul(1.6));
+        const ridge = float(1).sub(abs(fbm(wq2).mul(2).sub(1)));
+        const vw = mix(float(0.03), float(0.12), fbm(uvv.mul(0.3).add(9.1)));
+        const fade = smoothstep(0.32, 0.72, fbm(uvv.mul(0.22).add(3.3)));
+        const vein = smoothstep(float(1).sub(vw), float(1), ridge).mul(fade);
+        const ridge2 = float(1).sub(abs(fbm(wq2.mul(2.4).add(1.7)).mul(2).sub(1)));
+        const vein2 = smoothstep(0.965, 1.0, ridge2).mul(fbm(uvv.mul(0.5).add(7.7)));
+        const cloud = fbm(uvv.mul(0.55).add(1.7)).mul(0.1).add(0.95);
+        col.assign(mix(c.mul(vec3(1.03, 1.0, 0.95)).mul(cloud), c.mul(vec3(0.6, 0.59, 0.58)), clamp(vein.mul(0.5).add(vein2.mul(0.16)), 0, 0.6)));
       }).Else(() => {
         const chip = step(0.72, noise2(uvv.mul(55))); const chip2 = step(0.8, noise2(uvv.mul(35).add(7)));
         const strips = lines(fract(uvv.div(1.2)), float(0.006));
@@ -244,9 +249,14 @@ function albedoNode() {
     // 14 vinyl upholstery: tufted diamond + sheen
     If(id.equal(14), () => {
       const q = vec2(uvv.x.add(uvv.y), uvv.x.sub(uvv.y)).div(0.16); const f = fract(q).sub(0.5);
-      const tuft = smoothstep(0.0, 0.08, length(f)).mul(0.12).add(0.88);
-      const sheen = smoothstep(0.3, 1.0, normalView.y.abs().oneMinus()).mul(0.1);
-      col.assign(c.mul(tuft).add(sheen));
+      // v5.1 (oversight: "camouflage"): fine grain comes from the leather texture (tiled small); darker creases along the
+      // tuft diamonds' seams and in the button hollows; lighter rubbed wear on upward faces (arm tops, seat fronts)
+      const tuft = smoothstep(0.0, 0.07, length(f)).mul(0.2).add(0.8);
+      const seam = float(1).sub(smoothstep(0.0, 0.035, float(0.5).sub(max(abs(f.x), abs(f.y))))).mul(0.16);
+      const rub = smoothstep(0.55, 0.95, normalWorld.y).mul(fbm(uvv.mul(3.0)).mul(0.5).add(0.5)).mul(0.22);
+      const sheen = smoothstep(0.3, 1.0, normalView.y.abs().oneMinus()).mul(0.08);
+      // variant 1: plain leather (chesterfields, club chairs: the buttons are geometry), grain + rub wear + sheen only
+      col.assign(select(variant.greaterThan(0.5), c.mul(float(1).add(rub)).add(sheen), c.mul(tuft).mul(float(1).sub(seam)).mul(float(1).add(rub)).add(sheen)));
     });
     // 15 formica (variant 0 boomerang-dots, 1 linen, 2 speckle)
     If(id.equal(15), () => {
@@ -314,7 +324,7 @@ function albedoNode() {
       [0, 'plaster_painted', 1.2, 0, null], [6, 'plaster_painted', 1.2, 0, null], [8, 'plaster_painted', 1.2, 0, null], [12, 'plaster_painted', 1.0, 0, null],
       [2, 'tile_hex_mosaic', 0.45, 1, null], [4, 'linoleum', 2.0, 1, null], [7, 'tile_subway_white', 0.6, 1, null],
       [5, 'terrazzo', 0.5, 1, () => variant.lessThan(1.5)], [10, 'brick_painted', 1.2, 1, null], [11, 'wood_paneling', 1.0, 0, null],
-      [14, 'leather_worn', 0.8, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
+      [14, 'leather_worn', 0.2, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
       [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
       [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55)], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55)],
@@ -335,7 +345,7 @@ function albedoNode() {
       const cavity = det.b.mul(0.35).add(0.65).mul(nz.mul(0.3).add(0.7));
       const lumA = dot(a, vec3(0.3, 0.59, 0.11)), lumM = dot(mean, vec3(0.3, 0.59, 0.11));
       const replaced = a.mul(c).div(mean);
-      const detailed = col.mul(mix(float(1), lumA.div(max(lumM, float(0.02))), 0.55));
+      const detailed = col.mul(mix(float(1), clamp(lumA.div(max(lumM, float(0.02))), 0.6, 1.4), select(id.equal(14), float(0.22), float(0.55))));   // leather: a fine grain, not blotches (oversight)
       // v4: terrazzo keeps its chip contrast (oversight: 'lost the polished-stone read')
       const replacedC = select(id.equal(5), max(c.add(replaced.sub(c).mul(1.55)), vec3(0.02)), replaced);
       col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity));
@@ -380,7 +390,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024 } = {}): 
   const isPol = floor(pat.x.add(0.5)).equal(5).and(normalWorld.y.greaterThan(0.7));
   const vy = clamp(normalize(cameraPosition.sub(positionWorld)).y, 0, 1);
   const scuff = (Fn(() => fbm(mod(positionWorld.xz, float(29)).mul(0.6)))()).mul(0.5).add(0.5);
-  const polish = select(isPol, float(1).sub(vy).pow(3).mul(float(1).sub(pat.z.mul(0.85))).mul(scuff).mul(0.55), float(0));
+  const polish = select(isPol, float(1).sub(vy).pow(3).mul(float(1).sub(pat.z.mul(0.85))).mul(scuff).mul(select(pat.y.greaterThan(1.5), float(0.85), float(0.55))), float(0));   // marble (variant 2) polished higher
   const mirrorAdd = select(floor(pat.x.add(0.5)).equal(17), albedo.mul(lampPower.mul(0.16).add(0.04)), vec3(0));   // antiqued mirrors carry the room's light
   const lit = lit0.add(lamp.add(win.mul(light.w)).mul(polish).mul(vec3(0.95, 0.92, 0.86))).add(mirrorAdd);
   const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl));
