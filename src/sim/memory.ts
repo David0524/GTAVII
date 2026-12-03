@@ -78,6 +78,12 @@ export class Memory {
     p.grudge = g; p.grudgeT = this.S.t;
   }
 
+  /** narrative's blockGoodwill: shifts the block's standing without anyone witnessing a deed */
+  goodwill(x: number, z: number, amount: number) {
+    const b = this.blockAt(x, z); if (b < 0 || !Number.isFinite(amount)) return;
+    const m = this.blocks.get(b) ?? { score: 0, t: this.S.t, last: 'helped' as MemKind, lastT: this.S.t };
+    m.score = this.decayed(m) + amount; m.t = this.S.t; this.blocks.set(b, m);
+  }
   private decayed(m: BlockMem) { return m.score * Math.pow(0.5, (this.S.t - m.t) / HALF_LIFE); }
 
   /** The player's standing on the block at (x,z): score (negative = bad) and the last thing remembered there. */

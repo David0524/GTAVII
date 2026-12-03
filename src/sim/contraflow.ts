@@ -43,6 +43,8 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   const tg = net.g.links[tl.lane].group;
   const legal = routeCost(S, L.group, tg);
   const jx = net.g.junctions[J].x, jz = net.g.junctions[J].z, dJ = Math.hypot(gx - jx, gz - jz);
+  // close behind the suspect a smaller saving is worth it (gameplay's chases: the tail is 60-120 m back)
+  const need = Math.hypot(gx - v.x, gz - v.z) < 120 && v.cop?.mode !== 'goto' ? 40 : 80;
   let best: { lane: number; exit: number; cost: number } | null = null;
   for (const [g, lanes] of net.groups) {
     if (g === L.group) continue;
@@ -60,7 +62,7 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
       if (h === g) continue;
       const H0 = net.g.links[hl[0]]; if (H0.startJ !== A || net.len[hl[0]] < 15) continue;
       const cost = glen + routeCost(S, h, tg);
-      if (cost + 80 < legal && (!best || cost < best.cost)) best = { lane, exit: hl[0], cost };
+      if (cost + need < legal && (!best || cost < best.cost)) best = { lane, exit: hl[0], cost };
     }
   }
   if (!best) return false;

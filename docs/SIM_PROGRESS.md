@@ -765,6 +765,27 @@ Nothing in view is thinned.
 - Responders never start on lanes that begin beyond the playable edge.
 - Off-peak Flatiron response on seed 7: from never to 16 s.
 
+## Cutoff cars, narrative events, RIZO 147
+- **Cutoff cars:**
+  - `goto {block: true}`: on arrival the car parks across the lanes like a roadblock. Gameplay sends it on every cutoff goto.
+  - Wrong-way runs now also apply to urgent siren `goto` (police only, more than 40 m out: the cutoff role) and to `boxIn`, as well as `pursue`/`ram`.
+- **Vendors:** `vendorClosedDays(id, n)` (ev_cart_fire lost: the stall stays away n game days, counted by midnights) and `vendorFreeDays(id, n)` (saved: `VendorView.free`).
+- **Block goodwill:** `addBlockGoodwill(x, z, n)` shifts the block's standing in the memory module (narrative's ev_stoop_opera).
+- **Tourist crowds:** scenario `tourists` (a new `npc.tourist`: camera and street map), 4–7 people looking up, taking photos and reading the map. Placed 10:00–19:00, dry, out of sight, at:
+  - the library steps (42nd & 5th);
+  - the Empire State corner (34th & 5th);
+  - 43rd & 6th;
+  - Madison Square Park.
+
+  They're the crowd for ev_light_fingers.
+- **RIZO 147 (moving subway cars):**
+  - `subwayTrains()`: every train on the lines now, straight from the timetable. Each has an id (line:dir:cycle, stable for the run), its position interpolated between stations (y −9), heading, `atStation` while dwelling, cars, and `art`.
+  - `paintTrain(line, dir, artId, car)` puts whole-car art on the next train to start that run and returns its station times, so narrative can time it to the player.
+  - Interiors and the engine show it at platforms.
+- **Crowd jams:** a jaywalker lands at a jittered point on the far kerb (two crossing together don't converge). Someone stopped who isn't queueing our way (face to face, or turned to the crossing) is stepped round at 0.3 m/s instead of frozen behind.
+- **Tests:** painted train (at all 3 stations on time, art carried), tourist crowd (5–6 people), vendor closed for days, goto block.
+- **vs GTA V / VI / RDR2:** GTA V's subway is a timetable you ride; ours is timetable-true too, with a painted car narrative can cue. RDR2's tourists and onlookers gather at landmarks; so do ours, for the pickpocket event.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

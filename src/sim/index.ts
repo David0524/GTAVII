@@ -237,7 +237,7 @@ export class Simulation {
     this.parking.step(h);
     this.subway.step(h);
     this.doors.step(h);
-    this.vendors.step(h);
+    this.vendors.tickDay(); this.vendors.step(h);
     this.memory.step(h);
     this.incidents.step(h);
     this.scenarios.step(h);
@@ -314,7 +314,7 @@ export class Simulation {
       const o = ps[i];
       o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.x = p.px + (p.x - p.px) * alpha; o.z = p.pz + (p.z - p.pz) * alpha;
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
-      o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0);
+      o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       o.yaw = lerpYaw(p.pyaw, p.yaw); o.speed = p.v; o.variant = p.variant;
       o.state = p.state === 'act' ? `act:${p.actName}` : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
     });
@@ -459,6 +459,10 @@ export class Simulation {
   nextTrains(stationId: number, n = 4): TrainCall[] { return this.subway.nextTrains(stationId, n); }
   /** Seconds a train takes from leaving one station to arriving at another on the same line (and which way). */
   trainTravel(fromStation: number, toStation: number) { return this.subway.trainTravel(fromStation, toStation); }
+  /** Subway trains on the lines now (positions between stations, dwelling flag, whole-car art). */
+  subwayTrains() { return this.subway.trains(); }
+  /** RIZO 147: whole-car art on the next train to start a run; returns its id and station times. */
+  paintTrain(line: string, dir: 'uptown' | 'downtown', artId: string, car = 3) { return this.subway.paintTrain(line, dir, artId, car); }
   /** Riders waiting on the platforms. */
   platformCrowd(stationId: number) { return this.subway.platformCrowd(stationId); }
   stationNear(x: number, z: number, r = 150): number { return this.subway.stationNear(x, z, r); }
@@ -502,6 +506,11 @@ export class Simulation {
   /** Vehicles' cart physics: a cart came to rest somewhere else after a shove (call once it settles). */
   vendorCartMoved(vendorId: string, x: number, z: number, yaw: number): boolean { return this.vendors.cartMoved(vendorId, x, z, yaw); }
   /** Quest dressing on a vendor's view (vehicles' VendorDressing; foreshadow states). `variant` overrides the brand pick; null clears. */
+  /** Narrative events: the stall stays away n game days (ev_cart_fire lost) / the player eats free there n days (saved). */
+  vendorClosedDays(vendorId: string, days: number): boolean { return this.vendors.closeDays(vendorId, days); }
+  vendorFreeDays(vendorId: string, days: number): boolean { return this.vendors.freeForDays(vendorId, days); }
+  /** Neighbourhood goodwill toward the player on the block at (x, z) (narrative's blockGoodwill; + good, - bad). */
+  addBlockGoodwill(x: number, z: number, amount: number) { this.memory.goodwill(x, z, amount); }
   setVendorDress(vendorId: string, dress: Record<string, unknown> | null, variant?: number): boolean { return this.vendors.setDress(vendorId, dress, variant); }
   debugVendors() { return { count: this.vendors.count, byKind: this.vendors.byKind(), sales: this.vendors.sales, scatters: this.vendors.scatters, movedOn: this.vendors.movedOn, calls: this.vendors.calls }; }
 

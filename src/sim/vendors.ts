@@ -80,6 +80,8 @@ export interface VendorView {
   goods: string;
   /** quest dressing set by gameplay/narrative (vehicles' VendorDressing: half, sewnWith, umbrellaText, apron2, dented, bodyVariant) */
   dress?: Record<string, unknown>;
+  /** the player eats free here (narrative: a saved cart's thanks) */
+  free?: boolean;
 }
 
 interface Vendor {
@@ -175,6 +177,7 @@ export class Vendors {
       const id = `vendor:${i}`;
       const cl = this.closed.get(i);
       if (cl !== undefined && S.t < cl) continue;
+      if ((this.closedDays.get(i) ?? -1) >= this.dayCount) continue; // (closed for days: burnt out, the permit pulled)
       const v = this.list.get(id);
       const trading = this.trading(k, i);
       if (!v && trading) {
@@ -221,7 +224,7 @@ export class Vendors {
       cx = tmp[0] - dz * kerb * off; cz = tmp[1] + dx * kerb * off;
       const fx = -dx * kerb, fz = -dz * kerb, rx = -fz, rz = fx; // right side of the van = toward the sidewalk
       cyaw = Math.atan2(-fx, -fz);
-      vx = cx + rx * 0.55 - fx * 0.6; vz = cz + rz * 0.55 - fz * 0.6;
+      vx = cx + rx * 0.55 - fx * 1.14; vz = cz + rz * 0.55 - fz * 1.14; // (vehicles' anchors: the hatch is 1.14 m behind the centre, 0.45 m in from the hatch side)
       toKerbYaw = Math.atan2(-rx, -rz);
     }
     const arch = this.arch(def.archetype, 'npc.vendor');
@@ -247,6 +250,7 @@ export class Vendors {
     }
     p.state = 'vendor'; p.v = 0; p.timer = Infinity; p.onRoad = !!def.kerbside; // (in the van, at the hatch)
     if (def.kerbside) S.parking?.reserve(`vendor:${spot}`, cx, cz, 5.5);
+    if (def.kerbside) p.yOff = 0.8; // on the box floor at the hatch (vehicles: van_coffee floor 0.8 m)
     // monte: dealer + shills around the box, a lookout up the block
     if (kind === 'monte') {
       const shill = this.arch('npc.monte_shill', 'npc.loiterer'), look = this.arch('npc.monte_lookout', 'npc.loiterer');
@@ -270,6 +274,23 @@ export class Vendors {
     S.emit('vendorSpawned', { id: v.id, kind, pedId: p.id, crew: v.crew.map((q) => q.id), x: vx, z: vz, cart: def.prop ? { prop: def.prop, x: cx, z: cz, yaw: v.cyaw } : null, licensed: v.licensed, goods, variant, arriving: arrive });
   }
 
+  /** game days elapsed (the clock wrapping past midnight) */
+  dayCount = 0;
+  private lastMinute = -1;
+  private closedDays = new Map<number, number>();
+  private freeDays = new Map<number, number>();
+  /** called every step: count midnights */
+  tickDay() { const m = this.S.minute; if (this.lastMinute >= 0 && m < this.lastMinute - 600) this.dayCount++; this.lastMinute = m; }
+  /** narrative events (ev_cart_fire lost): the stall stays away for n game days, from today */
+  closeDays(id: string, n: number): boolean {
+    const spot = +id.replace('vendor:', ''); if (!Number.isFinite(spot)) return false;
+    this.closedDays.set(spot, this.dayCount + Math.max(0, n - 1));
+    const v = this.list.get(id); if (v) this.remove(v, 'closed');
+    return true;
+  }
+  /** narrative events (ev_cart_fire saved): free food for the player for n game days (gameplay's prices read `free`) */
+  freeForDays(id: string, n: number): boolean { const spot = +id.replace('vendor:', ''); if (!Number.isFinite(spot)) return false; this.freeDays.set(spot, this.dayCount + Math.max(0, n - 1)); return true; }
+  isFree(spot: number) { return (this.freeDays.get(spot) ?? -1) >= this.dayCount; }
   setDress(id: string, dress: Record<string, unknown> | null, variant?: number): boolean {
     const v = this.list.get(id); if (!v) return false;
     v.dress = dress ?? undefined; v.dressVariant = dress ? variant : undefined; return true;
@@ -278,6 +299,7 @@ export class Vendors {
     const S = this.S;
     if (v.def.kerbside) S.parking?.release(v.id);
     for (const q of [v.ped, ...v.crew, ...v.queue, ...v.watchers]) if (q && q.alive && q.vendor === v.id) q.vendor = undefined;
+    if (v.def.kerbside && v.ped) v.ped.yOff = undefined;
     for (const q of v.queue) if (q.alive && q.state === 'queue') q.timer = 0;
     for (const q of v.watchers) if (q.alive && q.state === 'watch') q.timer = 0;
     if (S.spotOwner[v.spot] === v.ped?.id) S.spotOwner[v.spot] = -1;
@@ -531,7 +553,7 @@ export class Vendors {
       out.push({
         id: v.id, kind: v.kind, pedId: v.ped?.id ?? -1, crew: v.crew.map((q) => q.id), state: v.state, prop: v.def.prop,
         cartX: v.cx, cartZ: v.cz, cartYaw: v.cyaw, open: v.state === 'open' || v.state === 'serving',
-        umbrella: v.def.rain === 'umbrella' && (this.S.weather === 'rain' || v.kind === 'hot_dog'), queue: v.queue.length, variant: v.dressVariant ?? v.variant, goods: v.goods, dress: v.dress,
+        umbrella: v.def.rain === 'umbrella' && (this.S.weather === 'rain' || v.kind === 'hot_dog'), queue: v.queue.length, variant: v.dressVariant ?? v.variant, goods: v.goods, dress: v.dress, free: this.isFree(v.spot) || undefined,
       });
     }
   }
