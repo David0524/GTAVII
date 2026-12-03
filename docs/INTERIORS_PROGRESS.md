@@ -1081,3 +1081,24 @@ Board: `docs/interiors/penn_station_v2v3.jpg`. The work is in `dressPennV3` in `
 - Water stains on the tiles.
 
 **Validator and budget:** 0 issues. Low is 111k tris; oversight accepted this hero under the 150k phone cap.
+
+## Penn Station v3.2: shader wear and puddles (oversight 3 Dec: "real wear has no edges")
+
+Board: `docs/interiors/penn_station_v3_wear.jpg`.
+
+The lanes, patches and puddles are now shader decals in the glass (transparent) pass, alongside the beam and glint decals. They are drawn with `k.quad(..., { glass: true })` and need no geometry beyond one quad each.
+
+**`Pat.Wear` (30).** The decal's uv runs along the lane in metres; the length is in `pat.w` and the half-width in `pat.y`.
+- Opacity is a wide Gaussian across the lane. Its centre line and width wander with low-frequency world noise, mid-frequency noise breaks it up, and it fades at the ends.
+- The colour is a darker, lit grime.
+- Opacity rises at grazing angles, where it cancels the floor's polish. That is the reduced-sheen term.
+
+**`Pat.Puddle` (31).** The decal's uv is in metres from its centre; the radius is in `pat.y`.
+- The outline is noisy and wandering, with a thin wet ring around it.
+- The surface is dark water with a sharp Fresnel reflection of the room's baked light, giving a low-roughness look.
+
+**Penn uses them for:**
+- lanes from the 8th Ave connector to the gates, the passage and the LIRR windows;
+- the queue strip;
+- 16 random wear patches;
+- three puddles at the two mouths.

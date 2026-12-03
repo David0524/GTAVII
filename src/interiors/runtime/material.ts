@@ -413,8 +413,35 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const along = dot(off, toCam).sub(gR.mul(0.2)), across = dot(off, vec2(toCam.y.negate(), toCam.x));
   const streak = exp(along.div(gR.mul(0.5)).pow(2).add(across.div(gR.mul(0.055)).pow(2)).mul(-1.0)).mul(0.8);
   const glintOp = streak.mul(float(1).sub(gvy).pow(2).mul(0.6).add(0.08)).mul(float(1).sub(patG.z.mul(0.85))).mul(lampPower);
-  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), glassCol));
-  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, glassOp));
+  // lit floor colour under a decal (baked lamp + window light), for the wear and puddle overlays
+  const litG = light.xyz.mul(lampPower).add(light.w.mul(vec3(0.6, 0.62, 0.66))).add(0.02);
+  const wq = mod(positionWorld.xz, float(37));   // wrapped before hashing (see dirt)
+  // 30 traffic wear (oversight: "real wear has no edges"): uv.x along the lane in metres (length in pat.w), uv.y across
+  // (half-width in pat.y). A wide Gaussian across the lane whose centre line and width wander with low-frequency noise,
+  // broken up by mid-frequency noise, faded at the ends; darker and matte, and stronger at grazing angles where it
+  // cancels the floor's polish (reduced sheen where worn)
+  const isWear = floor(patG.x.add(0.5)).equal(30);
+  const wHw = max(patG.y, float(0.2)), wLen = max(patG.w, float(0.5));
+  const nLo = (Fn(() => fbm(wq.mul(0.22)))()), nMid = (Fn(() => fbm(wq.mul(0.9).add(7.3)))());
+  const wAcross = uvG.y.div(wHw).add(nLo.sub(0.5).mul(0.9)).div(nMid.mul(0.5).add(0.75));
+  const wEnds = smoothstep(0, wHw.mul(1.2), uvG.x).mul(smoothstep(0, wHw.mul(1.2), wLen.sub(uvG.x)));
+  const wAmt = exp(wAcross.mul(wAcross).mul(-1.6)).mul(wEnds).mul(smoothstep(0.1, 0.62, nMid.mul(0.7).add(nLo.mul(0.5))));
+  const wGraze = float(1).sub(gvy).pow(3);
+  const wearOp = wAmt.mul(float(0.46).add(wGraze.mul(0.4)));
+  const wearCol = vec3(0.26, 0.245, 0.215).mul(litG);
+  // 31 puddle: uv in metres from its centre (radius in pat.y); a noisy, wandering outline; dark water with a sharp
+  // fresnel reflection of the lit room (low roughness), a thin wet darkening ring at the edge
+  const isPud = floor(patG.x.add(0.5)).equal(31);
+  const pR = max(patG.y, float(0.2));
+  const pAng = (Fn(() => fbm(uvG.mul(1.6).div(pR).add(wq.mul(0.05))))()), pFine = (Fn(() => fbm(uvG.mul(6.0).div(pR).add(3.1)))());
+  const pEdge = float(0.62).add(pAng.sub(0.5).mul(0.7)).add(pFine.sub(0.5).mul(0.12));
+  const pd = length(uvG).div(pR);
+  const pIn = float(1).sub(smoothstep(pEdge.sub(0.04), pEdge, pd)), pWet = float(1).sub(smoothstep(pEdge, pEdge.add(0.12), pd));
+  const pFres = float(1).sub(gvy).pow(4);
+  const pudCol = mix(vec3(0.07, 0.075, 0.08).mul(litG), litG.mul(1.5).add(vec3(0.05)), pFres.mul(0.85).add(0.1));
+  const pudOp = max(pIn.mul(pFres.mul(0.35).add(0.62)), pWet.mul(0.28));
+  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, glassCol))));
+  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, glassOp))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   void vec4; void min;
   return mat;
