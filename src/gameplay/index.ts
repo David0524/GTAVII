@@ -1876,7 +1876,27 @@ export class Gameplay {
   }
   /** Swipe on the lock reticle: +1 right / −1 left (same as cycleLock). */
   swipeLock(dir: 1 | -1) { return this.cycleLock(dir); }
-  update(dt: number) {
+  // ------------------------------------------------------------------ time scale (UI's weapon wheel slow-mo, oversight 2026-12-03)
+  private timeScales = new Map<string, number>();
+  /**
+   * Slow the world while something is up (the weapon wheel at ~0.25). Stackable by reason: the slowest wins; clearing
+   * one reason leaves the others. Gameplay's own update runs on the scaled clock (AI, police, fire, timers); the engine
+   * multiplies its sim, physics and animation dt by `timeScale()` and leaves UI and UI audio on real time.
+   */
+  setTimeScale(scale: number, reason: string) {
+    const s = Math.max(0, Math.min(1, Number.isFinite(scale) ? scale : 1));
+    const before = this.timeScale(); this.timeScales.set(reason, s);
+    if (this.timeScale() !== before) this.emit('notice', { kind: 'timeScale', scale: this.timeScale(), reasons: [...this.timeScales.keys()] });
+  }
+  clearTimeScale(reason: string) {
+    const before = this.timeScale(); this.timeScales.delete(reason);
+    if (this.timeScale() !== before) this.emit('notice', { kind: 'timeScale', scale: this.timeScale(), reasons: [...this.timeScales.keys()] });
+  }
+  /** The world's clock rate now: the slowest of the active reasons, 1 when none. */
+  timeScale() { let s = 1; for (const v of this.timeScales.values()) s = Math.min(s, v); return s; }
+
+  update(realDt: number) {
+    const dt = realDt * this.timeScale();
     if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); if (this.lastLock) this.teach.did('lock_on'); }
     this.updateGunner(dt);
     this.updateTeach(dt);

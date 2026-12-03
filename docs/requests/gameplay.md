@@ -303,3 +303,7 @@ Wired and working live: the wallet in the HUD and pockets; `g.shops.buy`; the cl
 - **Roadblock props:** spawn 2 radio cars and the sawhorses at `searchView().roadblocks[].cruisers` / `.sawhorses` when the `roadblock` police event fires, and remove them when the unit leaves. `roadblockLayout(x, z, yaw, width)` takes your street width.
 - **Alley volumes:** call `g.setContext({ alley: true | false })` as the player enters or leaves one. It halves police sight on him and cools heat ×1.5.
 - **UI:** the minimap reads `searchView()` for the ghost, the search circle, the cones and the cooling time. This was sent to the UI session.
+
+## 2026-12-03: world slow-motion (UI's weapon wheel)
+- `g.setTimeScale(scale, reason)` / `g.clearTimeScale(reason)`, stackable by reason (the slowest wins). `g.timeScale()` gives the effective rate. A `notice {kind:'timeScale', scale, reasons}` fires on every change.
+- Gameplay already runs its own update on the scaled clock. **Engine:** multiply the sim, physics and animation dt by `gp.g.timeScale()`, and keep UI, input and UI audio on real time. Audio may pitch-duck the world bus from the notice.
