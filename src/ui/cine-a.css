@@ -70,8 +70,9 @@
 @keyframes cine-flick { 0% { opacity: 0.05; } 33% { opacity: 0.0; } 66% { opacity: 0.09; } 100% { opacity: 0.02; } }
 .cine-film49 .scr { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(100vw / 2.39 * 1.37); transform: translateX(-50%);
   background: linear-gradient(90deg, transparent 0 18%, rgba(255,255,255,.22) 18.1%, transparent 18.3% 61%, rgba(20,20,20,.35) 61.1%, transparent 61.25%);
-  animation: cine-scratch 1.9s steps(6, jump-none) infinite; opacity: .7; }
-@keyframes cine-scratch { 0% { background-position: 0 0; opacity: .6; } 50% { background-position: 7% 0; opacity: .25; } 100% { background-position: -5% 0; opacity: .7; } }
+  animation: cine-scratch 2.3s steps(1, jump-none) infinite; opacity: 0; }
+/* a scratch is there for a few frames now and then, not a line through every frame (oversight: it read as a seam) */
+@keyframes cine-scratch { 0%, 70% { opacity: 0; background-position: 0 0; } 72% { opacity: .5; background-position: 7% 0; } 76% { opacity: .3; background-position: -5% 0; } 78%, 100% { opacity: 0; } }
 .cine-card.intertitle { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100vw / 2.39 * 1.37); height: calc(100vw / 2.39);
   display: flex; align-items: center; justify-content: center; text-align: center; background: #0a0a0a; color: #f0ede6;
   font: 400 clamp(22px, 3.2vw, 54px)/1.2 var(--f-body, Georgia, serif); letter-spacing: .04em; text-shadow: 0 0 6px rgba(255,255,255,.25); }

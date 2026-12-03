@@ -234,6 +234,7 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 2
 .u-shop .sh-preview:empty { display: none; }
 .u-shop .pv-art { display: grid; place-items: center; min-height: 220px; color: #f2f2f2; opacity: .92; }
 .u-shop .pv-art svg { width: min(260px, 60%); height: auto; }
+.u-shop .pv-art img { width: min(300px, 70%); height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
 .u-shop .pv-nm { font: 700 30px/1.1 var(--f-voice); color: #fff; }
 .u-shop .pv-note { margin: 0; font: 400 17px/1.35 var(--f-ui); color: rgba(255,255,255,.78); }
 .u-shop .pv-facts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font: 400 15.5px var(--f-ui); color: rgba(255,255,255,.85); }
@@ -250,3 +251,38 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 2
 .u-carlot .lot-car svg, .u-carlot .lot-car img { width: 100% !important; height: auto !important; }
 .u-carlot .lot-id b { font-size: 32px !important; } .u-carlot .lot-id span { font-size: 16px !important; }
 .u-carlot .lot-say p { font-size: 20px !important; }
+
+/* ---------------------------------------------------------------- the weapon wheel (HUD pass 2, GTA VI language, our object)
+   A black enamel ring with a chrome rim, the lit slot in cream enamel, each gun as the street draws it; the hub says
+   the name, rounds and what your coat hides. Centred, thumb-sized slots on a phone. */
+.u-weapons { background: radial-gradient(circle at 50% 50%, rgba(0,0,0,.28), rgba(0,0,0,.62) 70%) !important; }
+.u-weapons .ws-wheel { position: absolute; left: 50%; top: 50%; width: calc(var(--R) * 2); height: calc(var(--R) * 2); transform: translate(-50%, -50%); }
+.u-weapons .ws-svg { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 14px 28px rgba(0,0,0,.6)); }
+.u-weapons .ws-seg { fill: rgba(22,18,16,.88); stroke: rgba(210,206,198,.55); stroke-width: 1.2; transition: fill .12s; }
+.u-weapons .ws-seg.on { fill: #efe6d2; stroke: #fff; }
+.u-weapons .ws-disc { fill: url(#wsEnamel); stroke: url(#wsChrome); stroke-width: 2; }
+.u-weapons .ws-slot { position: absolute; left: 50%; top: 50%; width: calc((var(--R) - var(--r0)) * 1.05); height: calc((var(--R) - var(--r0)) * .9);
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))); display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; color: #f2f2f2; }
+.u-weapons .ws-slot .art { display: grid; place-items: center; width: 100%; height: 100%; pointer-events: none; }
+.u-weapons .ws-slot .art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
+.u-weapons .ws-slot .art svg { width: 46%; height: auto; opacity: .9; }
+.u-weapons .ws-slot .hands { font: 700 max(13px, calc(var(--R) * .085)) var(--f-voice); letter-spacing: .02em; }
+.u-weapons .ws-slot .n { position: absolute; right: 10%; bottom: 6%; font: 600 max(11px, calc(var(--R) * .06)) var(--f-ui); color: rgba(255,255,255,.85); text-shadow: var(--gta-outline); }
+.u-weapons .ws-slot.is-focus .art svg, .u-weapons .ws-slot.is-focus .hands, .u-weapons .ws-slot.is-focus .n { color: #1a1612; text-shadow: none; }
+.u-weapons .ws-slot.eq::after { content: ''; position: absolute; top: 8%; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: #e6b85c; transform: translateX(-50%); }
+.u-weapons .ws-slot:focus-visible { outline: none; }
+.u-weapons .ws-hub { position: absolute; left: 50%; top: 50%; width: calc(var(--r0) * 1.7); transform: translate(-50%, -50%); display: grid; gap: 4px; justify-items: center; text-align: center; color: #fff; pointer-events: none; }
+.u-weapons .ws-nm { font: 700 max(16px, calc(var(--r0) * .17)) / 1.1 var(--f-voice); }
+.u-weapons .ws-ct { font: 600 max(20px, calc(var(--r0) * .22)) var(--f-ui); } .u-weapons .ws-ct small { font-size: .6em; color: rgba(255,255,255,.7); }
+.u-weapons .ws-st { font: 400 max(11px, calc(var(--r0) * .095)) / 1.25 var(--f-ui); color: rgba(255,255,255,.82); } .u-weapons .ws-st.bad { color: #ef6b5b; }
+.u-weapons .ws-coat { font: 400 max(10px, calc(var(--r0) * .085)) / 1.25 var(--f-ui); color: rgba(255,255,255,.6); }
+
+/* the weapon readout: the gun as the street draws it, rounds in it over rounds on you, the name and what shows, small,
+   no box (GTA VI keeps the gun and the count; we add concealment, our mechanic) */
+.u-hud .u-weapon { display: flex !important; align-items: center; gap: 10px; }
+.u-hud .u-weapon .art { width: max(72px, 9vh); height: max(44px, 5.4vh); display: grid; place-items: center; }
+.u-hud .u-weapon .art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.7)); }
+.u-hud .u-weapon .art svg { width: 60%; height: auto; color: #fff; filter: drop-shadow(0 1px 1px #000); }
+.u-hud .u-weapon .info { display: grid; justify-items: end; gap: 1px; }
+.u-hud .u-weapon .ct { font: 600 max(20px, 2.6vh) var(--f-ui); color: #fff; text-shadow: var(--gta-outline); }
+.u-hud .u-weapon .ct .sp { font-size: .62em; color: rgba(255,255,255,.8); margin-left: 4px; }

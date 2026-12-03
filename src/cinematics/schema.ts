@@ -30,7 +30,9 @@ export interface ShotFilm { grain?: number; weave?: number; halation?: number; l
 /** Set dressing a scene places while it plays (engine ff8a7cdf host.cutsceneProps): kind is a vehicle class ('sedan', 'truck',
  *  'delivery_truck', 'van', 'taxi', 'police') or a vehicles model id, placed on the ground as a static car; 'furniture:<id>' and
  *  'prop:<id>' wait on interiors. state e.g. 'flat' (tyres), 'sheeted' (dust sheets). y defaults to the ground. */
-export interface CutsceneProp { kind: string; at: { x: number; y?: number; z: number }; heading?: number; state?: string }
+export interface CutsceneProp { kind: string; at: { x: number; y?: number; z: number }; heading?: number; state?: string;
+  /** Only in these shots (a ghost light for the last shot); in every shot when unset. Set dressing built here only. */
+  shots?: string[] }
 /** Grade looks for cutscenes (RENDER_TARGET_GTA6 film row): the time-of-day grade, or a light source's own colour. */
 export type FilmGrade = 'auto' | 'dawn' | 'day' | 'dusk' | 'night' | 'tungsten' | 'fluorescent' | 'neon';
 
@@ -55,6 +57,8 @@ export interface Shot {
   screen?: boolean;
   /** The scene interior's projector for this shot (a cinema): false is the beam off and a dark screen; unset keeps it as is. */
   projector?: boolean;
+  /** The cinema's house lights for the shot (interiors setHouseLights): true is up, between shows; unset keeps them. */
+  houseLights?: boolean;
   lighting?: string | Record<string, unknown>;
   film?: ShotFilm | string[];
   transition?: 'cut' | 'dissolve' | 'blend';
@@ -181,6 +185,7 @@ export interface ShotLayout {
   cross?: boolean;
   /** A cinema's projector for the shot (Shot.projector). */
   projector?: boolean;
+  houseLights?: boolean;
   durationSec?: number;
   camera?: Shot['camera']; actors?: Shot['actors']; cards?: Shot['cards']; cues?: Shot['cues'];
   audio?: { t: number; cue: string }[]; film?: ShotFilm; transition?: Shot['transition'];
@@ -194,7 +199,7 @@ export interface CutsceneLayout {
   shots: Record<string, ShotLayout>;
   [k: string]: unknown;
 }
-const LAYOUT_KEYS = ['camera', 'actors', 'cards', 'cues', 'transition', 'waitFor', 'choices', 'cross', 'projector'] as const;
+const LAYOUT_KEYS = ['camera', 'actors', 'cards', 'cues', 'transition', 'waitFor', 'choices', 'cross', 'projector', 'houseLights'] as const;
 
 /** Script + layout -> playable cutscene. Returns the merged scene and any orphaned layout shot ids. */
 export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | undefined): { scene: Cutscene; orphans: string[] } {

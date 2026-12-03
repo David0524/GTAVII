@@ -564,14 +564,14 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // the house from the back aisle: the two heads in row F, the empty seat, the beam over them from the booth port
         s1: { camera: { keys: fixCam([-733.2, 5.3, -1574.9], [-732.2, 4.1, -1587.5], 24, 6, [0, -0.05, -1.0]) }, actors: house },
         // Mrs. Cho in profile from the aisle, her hand on the empty seat's armrest
-        s2: { camera: { keys: fixCam([-729.45, 4.02, -1581.75], [-730.75, 3.62, -1580.47], 50, 5.5) },
+        s2: { camera: { keys: fixCam([-729.35, 4.02, -1580.62], [cho.at[0], 3.84, cho.at[1]], 50, 5.5) },
           actors: { ...house, cho: seated(cho, { ik: [{ t: 0, chain: 'hand_r', at: [-730.72, RY + 0.68, -1580.55], blend: 0 }, { t: 5.4, chain: 'hand_r', at: null, blend: 0.05 }] }), lou: louAway } },
         // solo: Lou down the aisle with the coffees, into the row behind; one cup over the seat back
         s2b: { cross: true, camera: { keys: fixCam([lead.at[0], 3.95, -1582.2], [lead.at[0], 3.95, -1580.0], 40, 4) },
           actors: { ...house, cho: offstage(-726.3, -1574.0), lou: { keys: [{ t: 0, x: -729.6, y: 3.08, z: -1577.6, heading: r2(facing([-729.6, -1577.6], [-729.6, -1590])) }, { t: 2.0, x: -729.6, y: BY, z: behind.at[1], heading: r2(facing([-729.6, behind.at[1]], behind.at)) }, { t: 2.9, x: behind.at[0], y: BY, z: behind.at[1], heading: toScreen(behind) }],
             clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 2.8, clip: 'Sitting_Idle_Loop', blend: 0.4, loop: true }], ik: [{ t: 3.2, chain: 'hand_r', at: [lead.at[0], RY + 1.05, -1580.05], blend: 0.4 }, { t: 3.9, chain: 'hand_r', at: null, blend: 0.05 }], look: [{ t: 2.9, at: { actor: 'lead' }, blend: 0.4 }] } } },
         // the booth: Lou's hands at projector A's gate
-        s3: { camera: { keys: fixCam([-729.55, 11.2, -1576.05], [-728.84, 10.65, -1575.25], 85, 5) },
+        s3: { dialogueTiming: { 'dlg.side_screening#l3': { t: 0.2, seconds: 4.4 } }, camera: { keys: fixCam([-729.55, 11.2, -1576.05], [-728.84, 10.65, -1575.25], 85, 5) },
           actors: { ...house, lou: { keys: [{ t: 0, x: -728.84, y: 9.4, z: -1574.6, heading: r2(facing([-728.84, -1574.6], [-728.84, -1580])) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }], ik: [{ t: 0, chain: 'hand_r', at: [-728.7, 10.66, -1575.22], blend: 0 }, { t: 0, chain: 'hand_l', at: [-728.98, 10.66, -1575.22], blend: 0 }, { t: 4.9, chain: 'hand_r', at: null, blend: 0.05 }, { t: 4.9, chain: 'hand_l', at: null, blend: 0.05 }], look: [{ t: 0, at: [-728.84, 10.66, -1575.25], blend: 0 }] } } },
         // [FILM] the main titles: high over 42nd St, looking west to the river
         s4: { screen: true, film: { ...film, grade: 'dusk', exposureEV: -0.2 }, camera: { keys: fixCam([-728, 46, -1556], [-1050, 8, -1552], 28, 7, [-6, -2, 0]) }, actors: house },
@@ -579,8 +579,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s5: { screen: true, film: { ...film, grade: 'dusk', exposureEV: 0.9 }, camera: { keys: [{ t: 0, pos: [-715.0, r2(y42 + 1.7), -1554.5], look: [-719.5, r2(y42 + 2.6), -1563.6], lensMm: 35, focusM: 10, fStop: 4 }, { t: 6, pos: [-722.0, r2(y42 + 1.7), -1554.5], look: [-726.5, r2(y42 + 2.6), -1563.6], lensMm: 35, focusM: 10, fStop: 4, ease: 'linear' }] },
           actors: { ...house, mulvaney: { keys: [{ t: 0, x: -718.5, z: -1563.3, heading: r2(facing([-718.5, -1563.3], [-740, -1563.3])) }, { t: 6, x: -727.5, z: -1563.3, heading: r2(facing([-718.5, -1563.3], [-740, -1563.3])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] } } },
         // [FILM] the diner counter (the lobby concession): Mulvaney's photograph, Harold behind the counter; on his last line he looks into the lens
-        s6: { screen: true, film: { ...film, grade: 'day', exposureEV: 0.1 }, camera: { keys: fixCam([-734.88, 5.05, -1572.35], [-734.88, 4.95, -1569.48], 40, 9) },
-          actors: { ...house, harold: { keys: [{ t: 0, x: harold[0], y: 3.4, z: harold[1], heading: r2(facing(harold, mul)) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }], look: [{ t: 0, at: { actor: 'mulvaney' }, blend: 0 }, { t: 7.6, at: [-734.88, 5.05, -1572.35], blend: 0.15 }, { t: 8.2, at: { actor: 'mulvaney' }, blend: 0.3 }], lips: 'auto' },
+        s6: { screen: true, film: { ...film, grade: 'day', exposureEV: 0.1 }, camera: { keys: fixCam([-734.88, 4.98, -1567.25], [-734.88, 4.86, -1569.48], 40, 9) },
+          actors: { ...house, harold: { keys: [{ t: 0, x: harold[0], y: 3.4, z: harold[1], heading: r2(facing(harold, mul)) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }], look: [{ t: 0, at: { actor: 'mulvaney' }, blend: 0 }, { t: 7.6, at: [-734.88, 4.98, -1567.25], blend: 0.15 }, { t: 8.2, at: { actor: 'mulvaney' }, blend: 0.3 }], lips: 'auto' },
             mulvaney: { keys: [{ t: 0, x: mul[0], y: 3.4, z: mul[1], heading: r2(facing(mul, harold)) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }], ik: [{ t: 0.4, chain: 'hand_r', at: [-734.7, 4.55, -1569.48], blend: 0.4 }, { t: 3.0, chain: 'hand_r', at: null, blend: 0.4 }], look: [{ t: 0, at: { actor: 'harold' }, blend: 0 }], lips: 'auto' } } },
         // Mrs. Cho in the screen's flicker, mouthing the line
         s7: { cross: true, camera: { keys: fixCam([cho.at[0], 3.97, -1581.92], [cho.at[0], 3.9, cho.at[1]], 85, 3) }, actors: { ...house, cho: seated(cho, { look: [{ t: 0, at: screen, blend: 0 }] }) } },
@@ -588,12 +588,12 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s8: { screen: true, film: { ...film, grade: 'night', exposureEV: -0.5 }, camera: { keys: [{ t: 0, pos: [-727.5, r2(y42 + 1.7), -1556.0], look: [-742.0, r2(y42 + 1.4), -1556.4], lensMm: 28, focusM: 14, fStop: 4 }, { t: 6, pos: [-727.0, r2(y42 + 9.5), -1555.0], look: [-742.0, r2(y42 + 0.6), -1556.4], lensMm: 28, focusM: 17, fStop: 4, ease: 'inOut' }] },
           actors: { ...house, mulvaney: { keys: [{ t: 0, x: -742.0, z: -1556.4, heading: r2(facing([-742, -1556.4], [-800, -1556.4])) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }] } } },
         // house lights up: the two of them and the empty aisle seat, from the row in front
-        s9: { camera: { keys: fixCam([-731.0, 4.05, -1582.85], [-731.0, 3.85, -1580.47], 35, 10, [0, 0, -0.15]) },
+        s9: { houseLights: true, camera: { keys: fixCam([-731.22, 4.18, -1582.0], [-731.22, 3.88, -1580.47], 40, 10, [0, 0, -0.08]) },
           actors: { ...house, cho: seated(cho, { look: [{ t: 0, at: screen, blend: 0 }, { t: 6.5, at: { actor: 'lead' }, blend: 0.6 }] }), lou: louPort } },
-        s9b: { camera: { keys: fixCam([-731.57, 4.1, -1582.6], [-731.57, 3.95, -1580.0], 40, 9) },
+        s9b: { houseLights: true, camera: { keys: fixCam([-731.57, 4.1, -1582.6], [-731.57, 3.95, -1580.0], 40, 9) },
           actors: { ...house, cho: offstage(-726.3, -1574.0), lou: { ...seated(behind), look: [{ t: 0, at: screen, blend: 0 }] } } },
-        // the empty house from the stage: one seat on the aisle, empty
-        s10: { projector: false, camera: { toGameplay: true, keys: [...fixCam([-731.4, 6.1, -1590.4], [aisleSeat[0], 3.3, aisleSeat[1]], 24, 3.2), { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
+        // the empty house from upstage, past the ghost light: one seat on the aisle, empty
+        s10: { projector: false, houseLights: false, camera: { toGameplay: true, keys: [...fixCam([-731.2, 5.2, -1593.3], [aisleSeat[0], 3.5, aisleSeat[1]], 24, 3.2), { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { cho: offstage(-726.3, -1574.0), lead: offstage(-726.6, -1574.4), lou: louAway, harold: offstage(-726.6, -1574.0), mulvaney: offstage(-726.9, -1574.0) } },
     };
     // actor keys run in absolute time across cuts: hold every actor on its last mark to the end of the shot, or it slides
@@ -605,7 +605,11 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       for (const a of Object.values(sh.actors ?? {})) { const last = a.keys[a.keys.length - 1]; if (last.t < dur - 0.05) a.keys = [...a.keys, { ...last, t: r2(dur - 0.02) }]; }
     }
     return {
-      film: { grade: 'night', exposureEV: -0.3, bloom: 1.2, vignette: 1.4 }, interior: 'interior.velvet_moon_lobby', anchor: { x: cho.at[0], z: cho.at[1] },
+      film: { grade: 'night', exposureEV: -0.3, bloom: 1.2, vignette: 1.4 }, interior: 'interior.velvet_moon_lobby',
+      /* the splice in Lou's hands and the reel over the gate (s3); the 1949 picture's hard key on the counter (s6) */
+      props: [{ kind: 'prop:film_strip', at: { x: -728.84, y: 10.36, z: -1575.2 }, heading: 0 }, { kind: 'prop:film_reel', at: { x: -728.84, y: 11.12, z: -1575.34 }, heading: 0 },
+        { kind: 'prop:ghost_light', state: '7', at: { x: -732.7, y: 2.7, z: -1590.5 }, shots: ['s10'] },
+        { kind: 'light:key', state: '45', at: { x: -733.5, y: 6.35, z: -1567.9 }, heading: r2(facing([-733.5, -1567.9], [-734.88, -1569.48])) }], anchor: { x: cho.at[0], z: cho.at[1] },
       cast: { cho: { cast: 'char.albertine_cho', height: 1.6 }, lead: { cast: 'char.teddy_arce', height: 1.8 }, lou: { cast: 'char.lou_ferraro', height: 1.72 }, harold: { cast: 'char.harold_cho', height: 1.7 }, mulvaney: { cast: 'char.pier17_detective', height: 1.82 } },
       shots,
     };

@@ -15,6 +15,7 @@ import type { MapModel } from '../map/MapModel';
 import { MiniMap } from '../map/MiniMap';
 import { CATEGORIES, type RevealVia } from '../map/places';
 import { icon, type IconName } from '../icons';
+import { hydrateItemArt } from '../itemArt';
 import { MissionCard } from './MissionCard';
 import { TeachCards, GhostThumbs, WitnessMarks, PickupMarks } from './Onboarding';
 import { CombatFeedback } from './CombatFeedback';
@@ -94,7 +95,7 @@ export class GameHud {
       <div class="u-objective fade"><div class="lbl">OBJECTIVE</div><div class="txt"></div><div class="dist"></div><div class="hint"></div></div>
       <div class="t74-clock fade u-clockel"><div class="time"></div><div class="date"></div></div>
       <div class="u-cash fade"><div class="amt"></div><div class="delta"></div></div>
-      <div class="u-weapon fade"><div><div class="nm"></div><div class="rounds"></div><div class="spare"></div></div><div class="u-conceal"></div></div>
+      <div class="u-weapon fade"><div class="art"></div><div class="info"><div class="ct"><b class="ld a-num"></b><span class="sp a-num"></span></div><div class="nm"></div><div class="u-conceal"></div></div></div>
       <div class="u-injuries fade"></div>
       <div class="u-radio off"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="14" rx="2" fill="none" stroke="#ff8a7a" stroke-width="1.6"/><path d="M8 7L16 2" stroke="#ff8a7a" stroke-width="1.6"/><circle cx="12" cy="15" r="3" fill="none" stroke="#ff8a7a" stroke-width="1.4"/></svg><div><div class="src">PRECINCT RADIO</div><div class="line"></div></div></div>
       <div class="t74-reveal u-loc"><div class="name"></div><div class="rule"></div><div class="street"></div></div>
@@ -246,10 +247,12 @@ export class GameHud {
     // weapon + concealment
     const w = inv.items.find((i) => i.equipped && i.kind === 'weapon');
     if (w) {
-      const loaded = w.ammo?.loaded ?? 0, cap = Math.max(loaded, /derringer/i.test(w.name) ? 2 : /double|sawn/i.test(w.name) ? 2 : /auto/i.test(w.name) ? 7 : /snub/i.test(w.name) ? 5 : 6);
+      // GTA VI's readout: the gun itself (engine itemThumb; the drawn icon until it lands), rounds in it / rounds on you
+      const art = this.q('.u-weapon .art');
+      if (art.dataset.item !== w.id) { art.innerHTML = icon('weapon', 40); hydrateItemArt(this.host, art, w.id); }
       this.set('.u-weapon .nm', esc(w.name.replace(/\s*".*?"/, '')));
-      this.set('.u-weapon .rounds', Array.from({ length: cap }, (_, i) => `<b class="${i < loaded ? '' : 'spent'}"></b>`).join(''));
-      this.set('.u-weapon .spare', w.ammo ? `${w.ammo.spare} spare` : '');
+      this.set('.u-weapon .ld', w.ammo ? String(w.ammo.loaded) : '');
+      this.set('.u-weapon .sp', w.ammo ? `/ ${w.ammo.spare}` : '');
       const cs = this.q('.u-conceal'); const lbl = { hidden: 'Hidden', printing: 'Printing', visible: 'In plain sight' }[w.state];
       if (cs.textContent !== lbl) { cs.textContent = lbl; cs.className = `u-conceal ${w.state}`; }
     }
