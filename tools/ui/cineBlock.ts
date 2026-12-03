@@ -165,11 +165,11 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
   },
   /**
    * M17 "Two bankers" (midpoint): Nick's penthouse office over his fur vaults, W 30th St (interiors' varelas_office:
-   * Nick's chair -463.98/-621.3, his desk -620.5, Eleni's glass office to the west, the floor at y 69.96, the building
+   * Nick's chair -463.98/-621.3, his desk -620.5, Eleni's glass office to the west, the office floor at y 70.32, the building
    * x -473..-461). Delphine across the desk with the ledger; Nick at the east windows, then to the desk, then down.
    */
   m17_two_bankers: () => {
-    const Y = 69.96;
+    const Y = 70.32; // the office floor (Nick's desk top at 71.11); the cutting floor around it is 69.96
     const nickWin: Mark = { at: [-461.9, -619.4], y: Y }, nickDesk: Mark = { at: [-463.0, -620.9], y: Y }, nickChair: Mark = { at: [-463.98, -621.3], y: Y };
     const del: Mark = { at: [-463.9, -619.1], y: Y, second: true };
     const ledger: V3 = [-463.95, r2(Y + 0.78), -620.2];
