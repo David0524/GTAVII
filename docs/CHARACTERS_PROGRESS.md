@@ -2023,3 +2023,20 @@ Request: Nick, Odessa, Mayhew, Carmen and Marjorie at 85 mm (`zoom=p85`, a 16° 
 - **Result:** warm irises turn hazel-brown (brown round the pupil, a faint green-gold ring) at their own luminance. Every Rocketbox iris gets a limbal ring that darkens to 35% at its edge. Blue and grey irises keep their colour (Inez).
 - **Still open:** Carmen's glasses on her Rocketbox head (the subHead path) sit low and oversized at 85 mm. That gets fixed with Mayhew's close-up (item 9).
 - **vs GTA V/RDR2:** both games use authored eye shaders (a refractive cornea, parallax iris, limbal darkening). We now have the limbal darkening and a period-plausible colour; no refraction or parallax yet.
+
+### Teddy's nape (2026-12-03) — shot 85
+New test cameras: `zoom=p85&q=2` (rear 3/4) and `&q=3` (back).
+- **The saw-tooth at the nape is our body's neck, not the head:** `dbg=n` paints our material by normal and leaves the head textured. The triangle-stepped top edge of our neck, left by the cull, sat outside the Rocketbox head's neck.
+  - The tuck that hides that edge only ran for ICT heads, because Rocketbox heads pass no `headBand`.
+  - It now runs for Rocketbox heads too, with depth by direction around the neck. At the back, the tuck starts 15 mm below the seam ring and reaches 4 mm deep at the ring and 15 mm at the top, so the edge sits under the head's neck. At the front it is off: under the jaw the head's neck ends higher, and tucking or trimming there opened dark gaps.
+  - The cull band follows the same direction: 30 mm at the front, 12 mm at the back (`?rbband=`).
+  - The "our head part never stays" cull rule applies only at the back.
+  - `?rbnotuck` gives the old seam.
+- **Neck specular:** the Rocketbox skin over the 6.5 cm fade band above the seam goes matte (roughness 0.7). At 0.5 the nape under the hairline glowed.
+- **Tried and reverted:**
+  - Dropping the head's fully faded rim (exposed our edge).
+  - Pulling the rim in toward the neck axis (same).
+  - Dropping the head's triangles below the ring (no effect).
+- **Still open:** two light flaps at the sides of the nape. `rbfront=1` (head material front-faces only) turns them into holes, so they are back faces of the head's neck tube, folded inside-out by the neck conform. The fix belongs in the conform (fitHead's map near the trapezius), not the seam.
+- **Found for item 10:** the grey shard on Teddy's crown is one of the Rocketbox head's own hair cards. `?rbnocards` removes them and the crown silhouette is smooth.
+- **vs GTA V/RDR2:** their heads and bodies are authored as one continuous mesh (or with a hidden collar seam), so no seam exists to show. Ours is a stitched head on a parametric body; the back seam is now hidden at 85 mm, apart from the two side flaps.

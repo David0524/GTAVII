@@ -345,7 +345,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(h.sj, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(h.sw, 4));
   geo.setAttribute('hkind', new THREE.BufferAttribute(h.kind, 1));
-  geo.setIndex(new THREE.BufferAttribute(o.noCards ? h.idx.slice(0, h.meta.skinIdx) : h.idx, 1));
+  geo.setIndex(new THREE.BufferAttribute(o.noCards || (typeof location !== 'undefined' && location.search.includes('rbnocards')) ? h.idx.slice(0, h.meta.skinIdx) : h.idx, 1));
   // packed (ICT) heads: tangents for the iris parallax (and a stable tangent frame for the normal map)
   if ((h.meta as { packed?: boolean }).packed) geo.computeTangents();
   geo.computeBoundingSphere();
@@ -364,7 +364,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
  */
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
 function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [number, number, number] | null) {
-  const m = new SkinNodeMaterial({ side: THREE.DoubleSide, roughness: 0.5 });
+  const m = new SkinNodeMaterial({ side: typeof location !== 'undefined' && location.search.includes('rbfront') ? THREE.FrontSide : THREE.DoubleSide, roughness: 0.5 });
   // ICT heads pack roughness (r), cavity (g) and skin weight (b) into the card texture's RGB on
   // the non-card texels (stored sRGB-encoded so the sampled linear value is the datum)
   const packed = !!(h.meta as { packed?: boolean }).packed;
@@ -404,7 +404,8 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   m.alphaTest = 0.4;
   m.alphaToCoverage = true;
   m.normalNode = isCard.select(normalView, normalMap(tn));
-  m.roughnessNode = isCard.select(float(0.65), packed ? to.r : mix(mix(float(0.5), float(0.8), hairM), float(0.12), eyeW));
+  // the neck (the 6.5 cm fade band above the seam) is matte: lit at 0.5 the nape under the hairline glowed (Teddy at 85 mm)
+  m.roughnessNode = isCard.select(float(0.65), packed ? to.r : mix(mix(mix(float(0.5), float(0.8), hairM), float(0.12), eyeW), float(0.7), attribute('hfade', 'float').mul(0.85)));
   // warm transmission through ears and nose, like our own skin shader; none on the cards
   // scaled by the skin's own colour, so darker skin doesn't glow orange
   m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(vec3(1.1, 0.45, 0.3)));
