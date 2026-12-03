@@ -355,7 +355,9 @@ export class CinematicPlayer {
     const fade = fadeIn && local < fadeIn ? 1 - local / fadeIn : fadeOut && shot.durationSec - local < fadeOut ? 1 - (shot.durationSec - local) / fadeOut : 0;
     (this.fx.querySelector('.cine-fade') as HTMLElement).style.opacity = fade.toFixed(3);
     // subtitles
-    const line = tl.lineAt(this.t);
+    // a line carried over a cut stops at a cut into the film within the film (it's the house talking, not the picture)
+    const line0 = tl.lineAt(this.t), cur = tl.shots[tl.shotIndexAt(this.t)];
+    const line = line0 && cur?.screen && line0.shot !== cur.id ? null : line0;
     // a line over 84 chars is pre-broken into two cards (narrative, 2026-12-02): lines 1-2 then 3-4, timed by character share
     const pre = line ? this.scene?.subtitles?.[line.ref] : undefined;
     const card = line && pre ? subtitleCard(pre, (this.t - line.t0) / Math.max(0.01, line.t1 - line.t0)) : null;

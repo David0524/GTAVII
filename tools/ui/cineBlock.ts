@@ -564,7 +564,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // the house from the back aisle: the two heads in row F, the empty seat, the beam over them from the booth port
         s1: { camera: { keys: fixCam([-733.2, 5.3, -1574.9], [-732.2, 4.1, -1587.5], 24, 6, [0, -0.05, -1.0]) }, actors: house },
         // Mrs. Cho in profile from the aisle, her hand on the empty seat's armrest
-        s2: { camera: { keys: fixCam([-729.3, 3.98, -1580.6], [cho.at[0], 3.72, cho.at[1]], 50, 5.5) },
+        s2: { camera: { keys: fixCam([-729.35, 4.02, -1580.62], [cho.at[0], 3.84, cho.at[1]], 50, 5.5) },
           actors: { ...house, cho: seated(cho, { ik: [{ t: 0, chain: 'hand_r', at: [-730.72, RY + 0.68, -1580.55], blend: 0 }, { t: 5.4, chain: 'hand_r', at: null, blend: 0.05 }] }), lou: louAway } },
         // solo: Lou down the aisle with the coffees, into the row behind; one cup over the seat back
         s2b: { cross: true, camera: { keys: fixCam([lead.at[0], 3.95, -1582.2], [lead.at[0], 3.95, -1580.0], 40, 4) },
