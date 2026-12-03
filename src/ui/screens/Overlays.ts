@@ -203,7 +203,7 @@ export class WeaponSelect extends Modal {
       const b = document.createElement('button');
       b.className = `ws-slot${w && w.equipped || (!w && !weapons.some((x) => x.equipped)) ? ' eq' : ''}`;
       b.style.setProperty('--x', `${(Math.sin(a) * rm).toFixed(1)}px`); b.style.setProperty('--y', `${(-Math.cos(a) * rm).toFixed(1)}px`);
-      b.innerHTML = `<span class="art">${w ? icon('weapon', 64) : '<span class="hands">Hands</span>'}</span>${w?.ammo ? `<span class="n a-num">${w.ammo.loaded + w.ammo.spare}</span>` : ''}`;
+      b.innerHTML = `<span class="art">${w ? icon('weapon', 64) : `${icon('fist', 64)}<span class="hands">Hands</span>`}</span>${w?.ammo ? `<span class="n a-num">${w.ammo.loaded + w.ammo.spare}</span>` : ''}`;
       b.setAttribute('aria-label', w ? w.name : 'Bare hands');
       if (w) hydrateItemArt(this.host, b.querySelector<HTMLElement>('.art')!, w.id);
       wheel.appendChild(b);
