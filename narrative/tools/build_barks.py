@@ -694,3 +694,24 @@ memory_barks.apply_apology()
 memory_barks.apply_insulted()
 memory_barks.apply_grudge()
 memory_barks.apply_stealth()
+
+# Voice hint (3 Dec): audio voices 'mixed' archetypes as a crowd (three men, three women, picked per line).
+# A line that names the speaker's spouse must not land on the wrong voice, so it carries "voice": "man"|"woman".
+# 1974 usage: "my wife" is a man speaking and "my husband" a woman. Lines without the hint stay free.
+import re  # noqa: E402
+_VOICE = [(re.compile(r"\bmy wife\b|\bthe wife\b|\bthe missus\b", re.I), "man"),
+          (re.compile(r"\bmy husband\b|\bmy hubby\b", re.I), "woman")]
+for f in sorted(OUT.glob("*.json")):
+    d = json.loads(f.read_text())
+    lines = d.get("lines") if isinstance(d, dict) else None
+    if not isinstance(lines, list):
+        continue
+    hit = False
+    for ln in lines:
+        if isinstance(ln, dict) and isinstance(ln.get("text"), str):
+            for rx, v in _VOICE:
+                if rx.search(ln["text"]):
+                    ln["voice"] = v
+                    hit = True
+    if hit:
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")

@@ -151,7 +151,8 @@
     {
       "context": "night",
       "emotion": "tired",
-      "text": "Twelve hours. Twelve. My machine knows me better than my wife."
+      "text": "Twelve hours. Twelve. My machine knows me better than my wife.",
+      "voice": "man"
     },
     {
       "context": "idle",

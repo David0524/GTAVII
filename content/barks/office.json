@@ -256,7 +256,8 @@
     {
       "context": "night",
       "emotion": "tired",
-      "text": "Nine p.m. and I'm still here. My wife thinks I'm having an affair. With a ledger."
+      "text": "Nine p.m. and I'm still here. My wife thinks I'm having an affair. With a ledger.",
+      "voice": "man"
     },
     {
       "context": "night",

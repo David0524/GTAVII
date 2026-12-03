@@ -21,7 +21,8 @@
     {
       "context": "any",
       "emotion": "wry",
-      "text": "Dead quiet. Too quiet, my wife would say. She says it about everything."
+      "text": "Dead quiet. Too quiet, my wife would say. She says it about everything.",
+      "voice": "man"
     }
   ]
 }
