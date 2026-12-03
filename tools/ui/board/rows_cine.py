@@ -14,7 +14,7 @@ ROWS = [
   ('cine/m01_opening/02_s2', 'M1 · Dusk on Broadway', 'Opening: Broadway at street level',
    'Down from the roofline to the avenue: the period bus, the station wagon and the cabs are the live traffic, not set dressing.', ''),
   ('cine/m01_opening/05_s5', 'M1 · Dusk on Broadway', 'Opening: Mayhew over Teddy\'s shoulder',
-   'An over-the-shoulder at 50 mm: Teddy\'s shoulder in the near third, the speaker on the far third with lead room. Subtitles in the text face, speaker in amber caps, no plate. Narrative\'s rewritten line (pass 1); the street crowd is now cleared off the cutscene\'s set (engine).',
+   'An over-the-shoulder at 65 mm: Teddy\'s shoulder in the near third, Mayhew walking into mid-shot on the far third, waving. Restaged this pass: he had called the line from 30 m off. Narrative\'s rewritten line, in the new caption style.',
    '<b>RDR2</b> keeps a speaker\'s line under a steady OTS rather than cutting per sentence; we hold this one 5 s.'),
   # ---------------------------------------------------------------- M1 offer
   ('cine/m01_offer/03_s3', 'M1 · The offer', 'Teddy, unblinking',
