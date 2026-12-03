@@ -1664,3 +1664,36 @@ Cars are on screen far more than the hansom, so this pass brings the sedans (`ba
   - **Most visible at this range:** door shut lines that read as gaps, darker dusty tyres with lettering, the arched liners, dirtier rockers and arch lips, and the wiper arcs.
   - **Subtler:** chrome spots and the dirty glass edge. Both are stronger at the 0.5–1 m close-up range (`streetcars_closeup.jpg`).
   - **Open question:** the weatherstripped rear door edge is a fairly wide dark band at a steep angle (its 4.5 cm wall is seen side-on). If it reads too heavy, the next step is a darkened-paint shut-face material instead of rubber.
+
+### Oversight review of the street cars: reflections, deck and seat, grille and lamps, wear
+Board: `shots/vehicles/streetcars_reflections_wear.jpg` (`--only streetcars2`).
+- **Paint and glass reflections** ("the biggest GTA tell"):
+  - **The reflection map:** car materials reflect a vehicle environment (`gen/reflectEnv.ts`), not the scene's hazy sky. It's a procedural HDR street canyon:
+    - facades on both sides up to about 38°, with window grids, cornices and fire escapes
+    - a sky strip down the street, with a hot zenith band that gives the long highlight on the roof and the shoulder crease
+    - asphalt and sidewalks below
+  - **Scope:** it's set on paint, glass, chrome and lamp lenses (`setVehicleEnvironment`) and scaled by the time of day (`setVehicleEnvironmentIntensity`). Engine ask 15 covers the startup call.
+  - **HDR balance:** only the narrow zenith band is hot (about 4×); the sky as a whole is 1.25×. A uniformly bright HDR sky also floods the diffuse fill and washed the paint out.
+  - **Clearcoat:** now on every car. Clean lacquer is sharper (roughness 0.05). Dirt, spray, rubbed edges and scratches kill it locally, on top of age and rust as before.
+  - **Low tier:** no clearcoat layer, so the base is glossier (roughness 0.3) and carries the same reflection.
+  - **Glass:** reflects the street through Fresnel, so the facades show in the windscreen and side glass at a glance.
+- **Sedan rear deck ("reads hollow"):** the deck lid's 3 cm edge wall was painted and lit with the skin's normals, so it read as a raised border round a tray.
+  - **Fix:** door and deck-lid edges now use a `shut` slot: the car's own paint darkened to 32% (follows resprays). The thin dark rubber line is the existing shut-line tube. This also replaces the earlier wide rubber band on the doors.
+- **White object at the B-pillar:** the front bench back was a full-width box whose top reached 33 cm above the belt. The side glass leans in there, so its upper corners pressed flat against the glass.
+  - **Fix:** the back (and its chrome side trims) now tapers at the top to stay at least 12 cm inside the glass.
+- **Cab grille and lamps:**
+  - **Grille:** egg-crate grilles at LOD0 are a real lattice. Dark blades 5 cm deep over a black back plate make each cell a self-shading recess, inside a deeper, proud chrome surround. LOD1 keeps the flat textured grille.
+  - **Round sealed beams (LOD0):**
+    - a rolled chrome bezel
+    - a parabolic chrome reflector with the bulb at its focus
+    - a domed glass lens with tall block prisms (9 × 22 mm), see-through up close (opacity 0.42 within 4 m) and opaque beyond 14 m
+- **Wear:**
+  - **Edges:** creases, panel edges, the fender peak and the roof edge rub through to grey primer and then dull steel on worn cars. A screen-space curvature mask decides where, scaled by age.
+  - **Scratches:** thin wandering scratches through the clear on the sides, in patches. Even new cars get a few.
+  - **Handle scuffs:** fingernail scuffs round the door handles, which sit 16 cm ahead of each shut line except the first; shut lines are now sorted front to back.
+  - **Brake dust:** wheel covers and steel wheels get their own per-car materials, darkening brown-black toward the rim and in the recesses by dirt and age.
+- **Not done:** cavity wear (no AO or curvature sign is available in the shader, but shut-line and arch grime cover the main cavities). The `CHECKMATE` knight roundel is our own drawing; it's a chess knight in a ring, not a checker band. Tests: 40 pass.
+- **vs GTA V/VI/RDR2:**
+  - **GTA V** cars reflect a dynamic cube map plus screen-space reflections, so they show the actual street. Ours is a static panorama: it reads as a city and a sky but doesn't match the surroundings.
+  - **GTA VI** (trailers) adds ray-traced or very high-resolution reflections and wet reflections. We have neither.
+  - **Next lever:** a real-time probe from the city (engine) passed to `setVehicleEnvironment`.

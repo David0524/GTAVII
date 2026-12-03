@@ -280,13 +280,23 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const gz = faceZ(0, (g.y0 + g.y1) / 2) - 0.012 - (g.prow ?? 0);
   {
     const gw = g.hw, gh = g.y1 - g.y0, gy = (g.y0 + g.y1) / 2;
-    b.box('grille', 0, gy, gz + 0.03, gw * 2, gh, 0.05);
+    const crate = lod === 0 && g.kind === 'egg';
     const fr = 0.028;
     const frameSlot: Slot = g.kind === 'truck' || g.kind === 'bus' ? 'trim' : 'chrome';
-    b.box(frameSlot, 0, g.y1 - fr / 2, gz, gw * 2 + fr, fr, 0.04);
-    b.box(frameSlot, 0, g.y0 + fr / 2, gz, gw * 2 + fr, fr, 0.04);
-    b.box(frameSlot, gw, gy, gz, fr, gh, 0.04);
-    b.box(frameSlot, -gw, gy, gz, fr, gh, 0.04);
+    if (crate) {
+      // a real egg-crate at LOD0: the grille sits on the body's front face (no opening behind it),
+      // so the crate is built forward of the face: a black back plate on the face, a lattice of dark
+      // blades 5 cm deep in front of it (each cell a recess that shades itself), a deeper surround
+      b.box('under', 0, gy, gz + 0.006, gw * 2, gh, 0.008);
+      const cw = 0.042, ch = 0.036, nv = Math.max(4, Math.round((gw * 2) / cw)), nh = Math.max(2, Math.round(gh / ch));
+      for (let i = 1; i < nv; i++) b.box('trim', -gw + (2 * gw * i) / nv, gy, gz - 0.022, 0.005, gh - fr, 0.05);
+      for (let j = 1; j < nh; j++) b.box('trim', 0, g.y0 + (gh * j) / nh, gz - 0.022, gw * 2 - fr, 0.005, 0.05);
+    } else b.box('grille', 0, gy, gz + 0.03, gw * 2, gh, 0.05);
+    const fd = crate ? 0.065 : 0.04, fz = crate ? gz - 0.02 : gz;
+    b.box(frameSlot, 0, g.y1 - fr / 2, fz, gw * 2 + fr, fr, fd);
+    b.box(frameSlot, 0, g.y0 + fr / 2, fz, gw * 2 + fr, fr, fd);
+    b.box(frameSlot, gw, gy, fz, fr, gh, fd);
+    b.box(frameSlot, -gw, gy, fz, fr, gh, fd);
     const bars = lod === 0 ? g.bars : Math.min(2, g.bars);
     const barSlot: Slot = g.kind === 'bus' ? 'trim' : 'chrome';
     if (g.kind === 'vert' || g.kind === 'egg') for (let i = 1; i < bars; i++) b.box(barSlot, -gw + (2 * gw * i) / bars, gy, gz + 0.008, 0.012, gh - fr, 0.03);
@@ -321,7 +331,20 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
           else b.box('headlamp', x, h.y, hz - 0.02, h.size, h.size, 0.03);
           continue;
         }
-        if (h.kind === 'quadRound' || h.kind === 'dualRound') {
+        if ((h.kind === 'quadRound' || h.kind === 'dualRound') && lod === 0) {
+          // sealed beam: a rolled chrome bezel, a parabolic chrome reflector with the bulb at its
+          // focus, and a domed prismatic lens over it (glass: the reflector shows through up close)
+          const r = h.size / 2, segs = o.hero ? 28 : 16;
+          const ring = (rad: number, z: number): V3[] => Array.from({ length: segs }, (_, k) => { const t = (k / segs) * Math.PI * 2; return [x + Math.cos(t) * rad, h.y + Math.sin(t) * rad, z] as V3; });
+          b.grid([ring(r * 0.97, hz - 0.006), ring(r * 1.06, hz - 0.017), ring(r * 1.17, hz - 0.019), ring(r * 1.25, hz - 0.006), ring(r * 1.27, hz + 0.012)], 'chrome', { closeJ: true, facing: [0, 0, -1] });
+          const bowl: V3[][] = [];
+          for (let k = 0; k <= 5; k++) { const f = 0.12 + (0.86 * k) / 5; bowl.push(ring(r * f, hz + 0.004 + 0.05 * (1 - f * f))); }
+          b.grid(bowl, 'chrome', { closeJ: true, facing: [0, 0, -1] });
+          b.add('white', new THREE.SphereGeometry(0.011, 8, 6), new THREE.Matrix4().makeTranslation(x, h.y, hz + 0.03)); // bulb
+          const dome: V3[][] = [];
+          for (let k = 0; k <= 4; k++) { const f = k === 0 ? 0.02 : k / 4; dome.push(ring(r * 0.98 * f, hz - 0.006 - 0.012 * (1 - f * f))); }
+          b.grid(dome, 'headlamp', { closeJ: true, facing: [0, 0, -1] });
+        } else if (h.kind === 'quadRound' || h.kind === 'dualRound') {
           const r = h.size / 2, segs = lod === 0 ? 12 : 6;
           const rot = new THREE.Matrix4().makeRotationX(Math.PI / 2);
           const bez = new THREE.CylinderGeometry(r * 1.18, r * 1.22, 0.035, segs, 1, true);
@@ -665,7 +688,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       const geo = split.parts[i];
       if (!geo.index || geo.index.count < 3) return;
       const hingeZ = Math.min(r.z0, r.z1); // the front seam (the car faces -z): doors open front-hinged
-      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), geo: withInnerSkin(geo, 'interior', truckCabDoors ? 0.02 : 0.045, [r.side, 0, 0], { skip: ['glass', 'glassF', 'glassB', 'glassL', 'glassR', 'chrome'], rim: 'rubber' }), hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ] });
+      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), geo: withInnerSkin(geo, 'interior', truckCabDoors ? 0.02 : 0.045, [r.side, 0, 0], { skip: ['glass', 'glassF', 'glassB', 'glassL', 'glassR', 'chrome'], rim: 'shut' }), hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ] });
     });
   }
   // ---------------------------------------------------------------- deck (trunk) lid: its own part on notchbacks
@@ -679,7 +702,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         const sC = cz - Z(0);
         return Math.abs(cx) < halfW(sC) * 0.9 && cy > topY(sC) - 0.06;
       }]);
-      if (tl.parts[0].index && tl.parts[0].index.count >= 3) { body = tl.rest; trunkLid = { geo: withInnerSkin(tl.parts[0], 'paint', 0.03, [0, 1, 0], { skip: ['chrome', 'taillamp', 'indicator', 'reverse'], rim: 'rubber' }), hinge: [0, topY(deck0), zA], z1: zB }; }
+      if (tl.parts[0].index && tl.parts[0].index.count >= 3) { body = tl.rest; trunkLid = { geo: withInnerSkin(tl.parts[0], 'paint', 0.03, [0, 1, 0], { skip: ['chrome', 'taillamp', 'indicator', 'reverse'], rim: 'shut' }), hinge: [0, topY(deck0), zA], z1: zB }; }
     }
   }
   // ---------------------------------------------------------------- steering wheel: its own part so it can turn
@@ -904,7 +927,15 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
     const bottom = belt - 0.25, top = Math.min(belt + 0.33, ghTop(back + 0.06) - 0.07);
     const hb = Math.max(0.25, top - bottom);
     const backM = new THREE.Matrix4().makeTranslation(0, bottom + hb / 2, back).multiply(new THREE.Matrix4().makeRotationX(-0.21));
-    b.add('seat', new THREE.BoxGeometry(hw * 2, hb, 0.13), backM.clone());
+    // the side glass leans in above the belt (tumblehome): taper the back's upper corners so they
+    // stay inside it (a full-width box showed through the glass beside the B-pillar as a flat slab)
+    const kTop = clamp((hw - g.beltInset - 0.12) / hw, 0.6, 1);
+    const taper = (geo: THREE.BufferGeometry) => {
+      const p = geo.getAttribute('position');
+      for (let i = 0; i < p.count; i++) { const t = clamp((p.getY(i) + hb / 2) / hb, 0, 1); p.setX(i, p.getX(i) * lerp(1, kTop, t * t)); }
+      p.needsUpdate = true; geo.computeVertexNormals(); return geo;
+    };
+    b.add('seat', taper(new THREE.BoxGeometry(hw * 2, hb, 0.13, 6, 4, 1)), backM.clone());
     if (hero) {
       // tuck-and-roll: each passenger's panel is a row of sewn rolls running across the seat, with a
       // plain bolster round it, piping along the cushion's front edge, a chrome side-trim on the back
@@ -934,7 +965,7 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
         b.add('trim', new THREE.BoxGeometry(hw * 1.2, 0.022, 0.012).translate(0, hb / 2 - 0.07, 0.078), backM.clone()); // grab strap
         for (const sx of [-1, 1]) b.add('chrome', new THREE.BoxGeometry(0.03, 0.03, 0.014).translate(sx * hw * 0.6, hb / 2 - 0.07, 0.08), backM.clone());
       }
-      for (const sx of [-1, 1]) b.add('chrome', new THREE.BoxGeometry(0.006, hb * 0.8, 0.02).translate(sx * (hw - 0.005), 0, 0), backM.clone()); // side trims
+      for (const sx of [-1, 1]) b.add('chrome', taper(new THREE.BoxGeometry(0.006, hb * 0.8, 0.02, 1, 4, 1).translate(sx * (hw - 0.005), 0, 0)), backM.clone()); // side trims
     }
     if (headrests && ghTop(back + 0.12) - 0.05 > belt + 0.5) for (const sx of [-1, 1]) b.box('seat', sx * Math.abs(d[0]), belt + 0.4, back + 0.07, 0.26, 0.2, 0.1, 0, -0.21);
   };

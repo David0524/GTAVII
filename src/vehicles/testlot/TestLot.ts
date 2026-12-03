@@ -16,6 +16,8 @@ import type { TwoWheeler } from '../twowheel/TwoWheeler';
 import { SubwayTrain } from '../subway/SubwayTrain';
 import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS } from '../assist';
 import { ZONES } from '../gen/morphs';
+import { setVehicleEnvironment, setVehicleEnvironmentIntensity } from '../gen/materials';
+import { vehicleEnvironmentTexture } from '../gen/reflectEnv';
 import { VehicleLights, type VehicleClass } from '../../shared/traffic';
 import { TrafficHandoff } from '../handoff';
 import { CarLightPool, updateCarLights, setGroundLightLevel , setRoadWetness, setWetMask } from '../lighting';
@@ -88,6 +90,8 @@ export async function runTestLot() {
   scene.background = new THREE.Color(0xb8ad9c);
   scene.fog = new THREE.Fog(0xb0a494, 120, 600);
   try { scene.environment = streetEnvironment(renderer); scene.environmentIntensity = 0.9; } catch (e) { console.warn('env map failed', e); }
+  let vehEnvTex: THREE.Texture | null = null;
+  try { vehEnvTex = vehicleEnvironmentTexture(renderer); setVehicleEnvironment(vehEnvTex); } catch (e) { console.warn('vehicle env failed', e); }
   const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 2000);
   setVehicleViewCamera(camera);
   const sun = new THREE.DirectionalLight(0xffe2bc, 2.4);
@@ -110,6 +114,7 @@ export async function runTestLot() {
     sun.intensity = THREE.MathUtils.lerp(2.4, 0.12, f);
     hemi.intensity = THREE.MathUtils.lerp(1.1, 0.14, f);
     scene.environmentIntensity = THREE.MathUtils.lerp(0.9, 0.1, f);
+    setVehicleEnvironmentIntensity(THREE.MathUtils.lerp(1, 0.12, f));
     setGroundLightLevel(f);
   };
 
@@ -506,6 +511,8 @@ export async function runTestLot() {
 
   const api = {
     backend, quality: qname, world, scene, camera, renderer, Raycaster: THREE.Raycaster,
+    /** Vehicle reflection environment on/off (A/B boards). */
+    vehicleEnv(on: boolean) { setVehicleEnvironment(on ? vehEnvTex : null); },
     get player() { return player; }, parked, factory, frames, log,
     /** Advance the simulation synchronously (no rendering). */
     simulate(seconds: number) { const n = Math.round(seconds / DT); for (let k = 0; k < n; k++) stepOnce(); updateCamera(seconds); },

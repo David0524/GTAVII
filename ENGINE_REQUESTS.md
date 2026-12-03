@@ -139,3 +139,10 @@ Status as of the engine merge at a24eda4. Already answered by the engine, so **n
 - **Player takes the car:** `handoff.keep(simId)` stops the hand-off from driving or demoting it. Once the sim has despawned the agent, `handoff.forget(simId)` hands the Vehicle over to gameplay.
 - **Cap:** at most 8 cars are promoted at once (`maxLive`). Past that, the farthest is demoted early and returned by the next `update()`.
 - **Known gap:** the proxy's cargo box doesn't carry the box-truck livery yet, so the lettering appears when a truck is promoted.
+
+## From vehicles: 15. Vehicle reflection environment (one call at startup, one per time-of-day change)
+- **Why:** car paint (clearcoat), glass, chrome and lamp lenses now reflect their own static street-canyon panorama instead of `scene.environment`. Cars always have a sky and a city to reflect on every tier, Low included.
+- **Startup:** `setVehicleEnvironment(vehicleEnvironmentTexture(renderer))`, both exported from `src/vehicles`. It takes one PMREM pass of a 1024×512 canvas, so it's cheap.
+- **Time of day:** `setVehicleEnvironmentIntensity(k)` with k from 1 (day) to about 0.12 (night). The test lot uses `lerp(1, 0.12, night)`.
+- **If not called:** materials fall back to `scene.environment`, which works but reads flatter.
+- **Later:** when the city has real reflection probes, pass a probe's PMREM texture to `setVehicleEnvironment` instead.
