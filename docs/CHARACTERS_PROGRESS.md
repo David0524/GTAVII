@@ -2150,3 +2150,10 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **API:** `Character.resetFootLocks()` clears the locks, the pelvis drop and the step history. `Character.teleport(x, y, z, yaw?)` places the character and resets them.
 - **Automatic reset:** when the root moves more than 1 m in one update (cine placements, warps), the same reset runs.
 - **Test:** `tests/teleport-feet.test.ts` covers both a raw position set and `teleport()`: both feet end up under the character and on the ground. With the reset disabled, the foot stays 0.9 m behind and the test fails. 20/20 pass.
+
+### Seated actors render as full bodies (P0, UI board_cine_09, 2026-12-03) — shot 96
+- **Cause:** UI places an actor at a theatre seat and plays `Sitting_Idle_Loop` (no `setSeat`). The clip puts the pelvis 0.34 m behind the root, so an actor placed at the seat point sat inside the seat back; only the head and shoulders cleared it, reading as a bust on a slab. The pose itself was fine: full torso, arms and lap, with coat cloth following.
+- **Fix, hips:** while a sitting clip plays free-standing (`SIT_CLIP`: `Sitting_*`, `sit_*`; not with `setSeat` or a ride), the hips are kept over the root in x/z, blended over ~0.2 s. Contract: **place the root at the seat point (where the hips rest), facing the seat's forward.**
+- **Fix, feet:** foot IK stands aside while seated, so the clip places the feet; IK had planted them back under the hips.
+- **Test:** `tests/seated.test.ts` covers Teddy, Delphine and Nick × `Sitting_Idle_Loop` and `Sitting_Talking_Loop`. It checks hips within 6 cm of the seat point at 0.4–0.7 m, every upper-body and leg joint in front of a seat back 0.25 m behind the hips, the head ≥ 0.45 m over the hips, knees forward, feet on the floor, and hands at lap height. 21/21 pass.
+- **Test scene:** `&clip=<name>` plays a clip on every character; `&seatrow=1` adds a mock theatre seat.

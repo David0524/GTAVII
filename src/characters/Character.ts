@@ -60,6 +60,9 @@ export interface RideAnchors { saddle: THREE.Matrix4 | null; stirrupL?: THREE.Ve
  * mounted rider's forearms crossed and each hand took the opposite rein (vehicles' Horse test, oversight). */
 export function rightOf(fwd: { x: number; z: number }): THREE.Vector3 { return new THREE.Vector3(-fwd.z, 0, fwd.x).normalize(); }
 
+/** Full-body clips that sit the character down (their hips are kept over the root: see the pose application). */
+export const SIT_CLIP = /^(Sitting_|sit_)/;
+
 /** Foot IK ignores ground hits more than this above the character's base (m). */
 export const FOOT_IK_MAX_STEP = 0.45;
 
@@ -91,6 +94,7 @@ export class Character {
   private ground: GroundFn | null = null;
   private footLock: Record<'l' | 'r', { pos: THREE.Vector3; w: number; was: boolean }> = { l: { pos: new THREE.Vector3(), w: 0, was: false }, r: { pos: new THREE.Vector3(), w: 0, was: false } };
   private pelvisDrop = 0;
+  private sitBlend = 0;
   /** Step smoothing: autostep moves the capsule instantly; the body absorbs it and springs back. */
   stepSmoothing = true;
   private stepOff = 0; private stepVel = 0; private lastRootY: number | null = null;
@@ -613,11 +617,17 @@ export class Character {
     // apply pose
     const pose = this.animator.pose;
     for (let j = 0; j < this.bones.length; j++) this.bones[j].quaternion.fromArray(pose.q, j * 4);
-    this.bones[JI.pelvis].position.set(pose.pelvis[0], pose.pelvis[1] + this.asm.lift * 0 + this.pelvisDrop + this.stepOff, pose.pelvis[2]);
+    // a sitting clip played free-standing (UI cinematics: an actor placed at a theatre seat plays Sitting_Idle_Loop): the
+    // clip puts the pelvis ~0.34 m behind the root, so an actor placed AT the seat sat inside the seat back and read as a
+    // bust on top of it (board_cine_09, P0). Keep the hips over the root while seated: place the root on the seat point.
+    const full = this.seat || this.ride ? null : this.animator.playing('full');
+    this.sitBlend += ((full && SIT_CLIP.test(full) ? 1 : 0) - this.sitBlend) * Math.min(1, dt * 5);
+    const px = pose.pelvis[0] + (this.restPelvis[0] - pose.pelvis[0]) * this.sitBlend, pz = pose.pelvis[2] + (this.restPelvis[2] - pose.pelvis[2]) * this.sitBlend;
+    this.bones[JI.pelvis].position.set(px, pose.pelvis[1] + this.asm.lift * 0 + this.pelvisDrop + this.stepOff, pz);
     this.object.updateMatrixWorld(true);
     // procedural layers
     if (this.ride) this.rideFrame(dt);
-    else if (!this.seat) this.footIK(dt);
+    else if (!this.seat && this.sitBlend < 0.5) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)
     this.wrig?.update(dt);
     // head snap from a head hit (critically damped spring, ~0.4 s)
     if (Math.abs(this.snap.a) > 1e-4 || Math.abs(this.snap.v) > 1e-3) {
