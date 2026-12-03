@@ -7,7 +7,7 @@ import { adaptNarrative, type NarrativeFiles } from '../data/narrativeAdapter';
 import type { GameplayContent } from '../data/schema';
 
 const NAMES = ['ammo', 'consumables', 'weapons', 'keys', 'evidence', 'quest', 'precincts', 'shops', 'luxury', 'brands'] as const; // luxury/brands: engine request 19
-const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence,quest}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json', '/content/luxury.json', '/content/brands.json'], { import: 'default' });
+const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence,quest}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json', '/content/luxury.json', '/content/brands.json', '/content/ui/pocketbook.json'], { import: 'default' });
 const snapshot = import.meta.glob('../tests/fixtures/narrative/*.json', { import: 'default' });
 /** narrative's archetypes (their `combat` blocks feed mission fights: missions/combat.ts) */
 const archetypeFiles = import.meta.glob('/content/npc_archetypes/*.json', { import: 'default' });
@@ -27,6 +27,8 @@ export async function loadNarrativeContent(): Promise<{ content: GameplayContent
   // vendor menus and prices are narrative's (content/vendors.json); gameplay reads them as they are
   const vend = Object.entries(src).find(([p]) => p.endsWith('/vendors.json'));
   if (vend) content.vendors = await vend[1]();
+  // the pocket notebook's lines (narrative content/ui/pocketbook.json): gameplay runs it from story events
+  { const pb = Object.entries(src).find(([p]) => p.endsWith('/pocketbook.json')); if (pb) (content as unknown as { pocketbook?: unknown }).pocketbook = await pb[1](); }
   // archetype combat blocks, by archetype id
   { const arch: Record<string, unknown> = {};
     await Promise.all(Object.values(archetypeFiles).map(async (load) => { const d = (await load()) as { id?: string; combat?: unknown }; if (d?.id && d.combat) arch[d.id] = d.combat; }));

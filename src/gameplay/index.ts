@@ -26,7 +26,7 @@ import { Teach, SPRINT_TEACH_M } from './meta/teach';
 import { Collectibles, type CollectibleSpot } from './meta/collectibles';
 import { LEGACY_ITEM_IDS } from './data/narrativeAdapter';
 import { us } from './core/usText';
-import { Notebook, type ContactLine, type JobLine, type AddressLine } from './meta/notebook';
+import { Pocketbook, type ContactLine, type JobLine, type AddressLine, type StoryEventKind, type PocketTable } from './meta/notebook';
 import { RandomEvents, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
@@ -304,6 +304,7 @@ export class Gameplay {
     if ((c as any).vendors) this.loadVendorContent((c as any).vendors);
     // the city's street furniture (request 6), when the content loader found it: bound on the first update
     if ((c as any).archetypes && typeof (c as any).archetypes === 'object') this.loadArchetypeCombat((c as any).archetypes);
+    if ((c as any).pocketbook) this.loadPocketbook((c as any).pocketbook);
     const furn = (c as any).furniture; this.pendingFurniture = Array.isArray(furn) ? furn : Array.isArray(furn?.items) ? furn.items : null;
     this.budget = COMBAT_BUDGET[opts.quality] ?? COMBAT_BUDGET.high;
     this.world = new BoxWorld();
@@ -571,13 +572,25 @@ export class Gameplay {
   }
   /** Give an item, registering an id the content didn't declare as a quest item instead of throwing (objective pick-ups). */
   // ------------------------------------------------------------------ the pocket notebook (meta/notebook.ts; UI's Pocketbook page)
-  readonly notebookStore = new Notebook((section, line, isNew) => this.emit('notebook', { section, line, isNew }));
-  /** What the Pocketbook page shows: { contacts, jobs (open first), addresses }. 'notebook' {section, line, isNew} on every new or changed line. */
-  notebook() { return this.notebookStore.view(); }
-  /** The engine / narrative write lines from mission and dialogue events (met someone, a job offered or closed, an address given). */
-  noteContact(c: Omit<ContactLine, 'met'>) { return this.notebookStore.contact(c, this.clock.clock.day); }
-  noteJob(j: Omit<JobLine, 'written'>) { return this.notebookStore.job(j, this.clock.clock.day); }
-  noteAddress(a: Omit<AddressLine, 'written'>) { return this.notebookStore.address(a, this.clock.clock.day); }
+  /** one book per lead; narrative's content/ui/pocketbook.json drives it (storyEvent), the note* calls add to the active lead's */
+  readonly pocketbook = new Pocketbook((lead, section, line, isNew) => this.emit('notebook', { lead, section, line, isNew }));
+  private placeRef: ((ref: string) => { x: number; z: number } | null) | null = null;
+  private activeLead() { return this.player?.lead ?? 'char.teddy_arce'; }
+  /** The active lead's book: { lead, hand, empty, contacts, jobs (open first), addresses }. 'notebook' {lead, section, line, isNew} per new or changed line. */
+  notebook(lead = this.activeLead()) { return this.pocketbook.view(lead); }
+  /** narrative's pocketbook.json (the loader passes it as content.pocketbook) */
+  loadPocketbook(t: PocketTable) { return this.pocketbook.load(t); }
+  /** the engine's place resolver (missions.resolve): addresses and job places get x/z */
+  bindPlaces(resolve: (ref: string) => { x: number; z: number } | null) { this.placeRef = resolve; }
+  /**
+   * The engine forwards the four story events it already has: missionOpen(id), missionDone(id), sideFound(id),
+   * placeFound(id). Every pocketbook entry they fire is written in the right book. Returns lines written or changed.
+   */
+  storyEvent(kind: StoryEventKind, id: string) { return this.pocketbook.fire(kind, id, this.activeLead(), this.clock.clock.day, (r) => this.placeRef?.(r) ?? null); }
+  /** Direct writes (the engine / narrative for anything outside the table): the active lead's book. */
+  noteContact(c: Omit<ContactLine, 'met'>) { return this.pocketbook.book(this.activeLead()).contact(c, this.clock.clock.day); }
+  noteJob(j: Omit<JobLine, 'written'>) { const t = this.pocketbook.jobFor(j.id); return this.pocketbook.book(this.activeLead()).job(t ? { ...j, title: t.title, note: t.note ?? j.note, giver: t.giver ?? j.giver } : j, this.clock.clock.day); }
+  noteAddress(a: Omit<AddressLine, 'written'>) { return this.pocketbook.book(this.activeLead()).address(a, this.clock.clock.day); }
 
   /**
    * The canonical item id for anything a caller might pass: the id itself; gameplay's placeholder ids (item.snub →
@@ -3693,7 +3706,7 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(), notebook: this.notebookStore.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(), notebook: this.pocketbook.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -3703,7 +3716,7 @@ export class Gameplay {
     this.teach.restore((s as any).teach);
     this.collectibles.restore((s as any).collected);
     this.randomEvents.restore((s as any).randomEvents);
-    this.notebookStore.restore((s as any).notebook);
+    this.pocketbook.restore((s as any).notebook);
     this.permits.clear(); this.permitRefused.clear();
     this.luxOwned.clear(); this.tenancy.clear();
     for (const [l, a] of Object.entries(((s as any).luxury?.owned ?? {}) as Record<string, string[]>)) this.luxOwned.set(l, new Set(a));
