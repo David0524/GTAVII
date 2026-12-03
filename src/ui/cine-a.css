@@ -56,3 +56,24 @@
   .cine-card .w { font-size: 40px !important; } .cine-card.title.wm img { width: 240px; }
   .cine-menu b { font-size: 40px !important; }
 }
+
+/* ---- the film within the film (narrative's screening: "Pier Seventeen", 1949). A shot with screen: true is the old
+ * picture itself: the world below goes black and white through a backdrop filter, the frame narrows to 1.37:1 inside the
+ * 2.39 letterbox, the light flickers, scratches run down it; intertitles are white serif on black. Grain and gate weave
+ * come from the post pipeline (CinematicPlayer sets them for screen shots). */
+.cine-film49 { position: absolute; inset: 0; pointer-events: none; display: none; }
+.cine-fx.film49 .cine-film49 { display: block; }
+.cine-film49 .bw { position: absolute; inset: 0; backdrop-filter: grayscale(1) contrast(1.28) brightness(0.92) sepia(0.06); -webkit-backdrop-filter: grayscale(1) contrast(1.28) brightness(0.92); }
+.cine-film49 .pill { position: absolute; top: 0; bottom: 0; width: calc((100% - 100vw / 2.39 * 1.37) / 2); background: #000; }
+.cine-film49 .pill.l { left: 0; } .cine-film49 .pill.r { right: 0; }
+.cine-film49 .flick { position: absolute; inset: 0; background: #fff; mix-blend-mode: soft-light; opacity: 0; animation: cine-flick 0.42s steps(3, jump-none) infinite; }
+@keyframes cine-flick { 0% { opacity: 0.05; } 33% { opacity: 0.0; } 66% { opacity: 0.09; } 100% { opacity: 0.02; } }
+.cine-film49 .scr { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(100vw / 2.39 * 1.37); transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent 0 18%, rgba(255,255,255,.22) 18.1%, transparent 18.3% 61%, rgba(20,20,20,.35) 61.1%, transparent 61.25%);
+  animation: cine-scratch 1.9s steps(6, jump-none) infinite; opacity: .7; }
+@keyframes cine-scratch { 0% { background-position: 0 0; opacity: .6; } 50% { background-position: 7% 0; opacity: .25; } 100% { background-position: -5% 0; opacity: .7; } }
+.cine-card.intertitle { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100vw / 2.39 * 1.37); height: calc(100vw / 2.39);
+  display: flex; align-items: center; justify-content: center; text-align: center; background: #0a0a0a; color: #f0ede6;
+  font: 400 clamp(22px, 3.2vw, 54px)/1.2 var(--f-body, Georgia, serif); letter-spacing: .04em; text-shadow: 0 0 6px rgba(255,255,255,.25); }
+@media (prefers-reduced-motion: reduce) { .cine-film49 .flick, .cine-film49 .scr { animation: none; } }
+.cine-fx.no-flash .cine-film49 .flick, .cine-fx.no-flash .cine-film49 .scr { animation: none; } /* Settings: reduce flashing */

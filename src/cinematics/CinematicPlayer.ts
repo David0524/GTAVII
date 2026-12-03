@@ -62,7 +62,7 @@ export class CinematicPlayer {
   constructor(private host: UiHost) {
     this.actors.name = 'cinematics-actors';
     this.fx.className = 'cine-fx'; this.fx.style.display = 'none';
-    this.fx.innerHTML = `<div class="cine-grain"></div><div class="cine-vig"></div><div class="cine-bar top"></div><div class="cine-bar bot"></div><div class="cine-fade"></div>
+    this.fx.innerHTML = `<div class="cine-grain"></div><div class="cine-vig"></div><div class="cine-bar top"></div><div class="cine-bar bot"></div><div class="cine-film49"><i class="bw"></i><i class="pill l"></i><i class="pill r"></i><i class="flick"></i><i class="scr"></i></div><div class="cine-fade"></div>
       <div class="cine-cards"></div><div class="cine-sub"></div>
       <button class="cine-pause" aria-label="Pause">❚❚</button><button class="cine-skip"><i></i><span>HOLD TO SKIP</span></button><div class="cine-skiphint"></div>
       <div class="cine-menu"><div><b>PAUSED</b><button data-a="resume">Resume</button><button data-a="skip">Skip the scene</button></div></div>`;
@@ -295,7 +295,10 @@ export class CinematicPlayer {
       if (pose.roll) cam.rotateZ((pose.roll * Math.PI) / 180);
       cam.fov = pose.fov; cam.updateProjectionMatrix();
     }
-    const film: ShotFilm = shot.film && !Array.isArray(shot.film) ? shot.film : {};
+    // the film within the film: the 1949 picture's grain and gate weave from the post pipeline, the rest in the overlay
+    const film: ShotFilm = { ...(shot.screen ? { grain: 1.3, weave: 1, vignette: 1.5 } : {}), ...(shot.film && !Array.isArray(shot.film) ? shot.film : {}) };
+    if (this.fx.classList.contains('film49') !== !!shot.screen) this.fx.classList.toggle('film49', !!shot.screen);
+    if (shot.screen) this.fx.classList.toggle('no-flash', !!settings.get('reduceFlashing'));
     // scene defaults (the layout's scene film), the shot's own film over them
     const sf = (this.scene as { film?: ShotFilm } | null)?.film ?? {};
     this.host.post?.set({ dofFocusM: pose.focusM, fStop: pose.fStop, focalMm: pose.lensMm, grain: film.grain ?? sf.grain, weave: film.weave ?? sf.weave, letterbox: film.letterbox ?? sf.letterbox,

@@ -49,7 +49,10 @@ export interface Shot {
   audio?: (string | { t: number; cue: string })[];
   cues?: { t: number; cue: string; data?: unknown }[];
   /** title: the game's wordmark (text "Tenderloin '74") or a big title; mission: label + title + sub (DESIGN_A); lower: a place/time stamp; chapter: centred. */
-  cards?: { t: number; text: string; style?: 'title' | 'mission' | 'lower' | 'chapter'; seconds?: number; label?: string; sub?: string }[];
+  cards?: { t: number; text: string; style?: 'title' | 'mission' | 'lower' | 'chapter' | 'intertitle'; seconds?: number; label?: string; sub?: string }[];
+  /** The film within the film (narrative's screening): the shot is the old picture itself, black and white at 1.37:1 inside
+   *  the frame, gate weave, flicker, scratches; its string cards are intertitles. */
+  screen?: boolean;
   lighting?: string | Record<string, unknown>;
   film?: ShotFilm | string[];
   transition?: 'cut' | 'dissolve' | 'blend';
@@ -148,7 +151,18 @@ export function validateCutscene(c: Cutscene): string[] {
 }
 
 /** A choice hold may omit durationSec (it holds until the choice resolves): treat it as 0. */
-export function normaliseCutscene(c: Cutscene): Cutscene { for (const s of c.shots ?? []) if (s.waitFor && s.durationSec === undefined) (s as { durationSec: number }).durationSec = 0; return c; }
+export function normaliseCutscene(c: Cutscene): Cutscene {
+  for (const s of c.shots ?? []) {
+    if (s.waitFor && s.durationSec === undefined) (s as { durationSec: number }).durationSec = 0;
+    // narrative writes a film's title cards as plain strings: spread them across the shot as intertitles
+    const cs = s.cards as unknown[] | undefined;
+    if (cs?.length && cs.every((x) => typeof x === 'string')) {
+      const n = cs.length, slot = (s.durationSec ?? 4) / n;
+      s.cards = (cs as string[]).map((text, i) => ({ t: +(i * slot + 0.15).toFixed(2), text, style: 'intertitle' as const, seconds: +Math.max(1.2, slot - 0.35).toFixed(2) }));
+    }
+  }
+  return c;
+}
 
 /** Vertical field of view (degrees) for a 35 mm-film focal length (24 mm gate height). */
 export function lensToFov(mm: number) { return (2 * Math.atan(12 / mm) * 180) / Math.PI; }
