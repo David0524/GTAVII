@@ -8,6 +8,7 @@
  */
 import type { UiHost, TouchContext } from '../../shared/uiHost';
 import { glyph } from '../Prompts';
+import type { ButtonAction } from '../../input/Input';
 import { esc } from '../util';
 
 export class ContextPrompt {
@@ -21,13 +22,14 @@ export class ContextPrompt {
     this.el.append(this.mark, this.plate);
   }
 
-  private current(): TouchContext | null {
+  private current(): (TouchContext & { key?: ButtonAction }) | null {
     const h = this.host;
     // gameplay's nearestInteractable: one answer, priority resolved, with a position for anything in the world
     const ni = h.interactable?.();
     if (ni !== undefined) {
       if (!ni) return null;
-      return { kind: ni.verb, label: ni.label, alt: ni.alt ? { kind: ni.alt.verb, label: ni.alt.label } : undefined, at: ni.worldPos ? { x: ni.worldPos[0], y: ni.worldPos[1], z: ni.worldPos[2] } : undefined };
+      const key = ((ni as { key?: string }).key ?? ni.keyAction ?? 'use') as ButtonAction; // 'use' (E) or 'vehicle' (F), per verb
+      return { kind: ni.verb, label: ni.label, key, alt: ni.alt ? { kind: ni.alt.verb, label: ni.alt.label } : undefined, at: ni.worldPos ? { x: ni.worldPos[0], y: ni.worldPos[1], z: ni.worldPos[2] } : undefined };
     }
     const c = (h.touch?.context?.() ?? null) as TouchContext | null;
     if (c) {
@@ -49,10 +51,10 @@ export class ContextPrompt {
     const c = c0 && c0.kind === 'exitVehicle' && h.input.promptStyle !== 'touch' ? null : c0;
     if (!c) { if (this.el.classList.contains('on')) this.el.classList.remove('on'); this.key = ''; return; }
     const style = h.input.promptStyle, touch = style === 'touch';
-    const k = `${c.kind}|${c.label}|${c.alt?.label ?? ''}|${style}`;
+    const k = `${c.kind}|${c.label}|${c.alt?.label ?? ''}|${c.key ?? ''}|${style}`;
     if (k !== this.key) {
       this.key = k;
-      this.plate.innerHTML = touch ? '' : `<div class="ln">${glyph('use', style)}<span>${esc(c.label)}</span></div>${c.alt ? `<div class="ln alt"><em>Hold</em>${glyph('use', style)}<span>${esc(c.alt.label)}</span></div>` : ''}`;
+      const ka = c.key ?? 'use'; this.plate.innerHTML = touch ? '' : `<div class="ln">${glyph(ka, style)}<span>${esc(c.label)}</span></div>${c.alt ? `<div class="ln alt"><em>Hold</em>${glyph(ka, style)}<span>${esc(c.alt.label)}</span></div>` : ''}`;
     }
     const p = c.at ? h.project?.(c.at.x, c.at.y + 0.45, c.at.z) ?? null : null;
     const W = innerWidth, H = innerHeight;

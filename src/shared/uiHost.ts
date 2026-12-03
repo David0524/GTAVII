@@ -53,6 +53,9 @@ export interface HeatView {
   units: { x: number; z: number; kind: 'foot' | 'car' | 'horse'; seeing: boolean }[];
   searchArea?: { x: number; z: number; r: number; age: number };
   description?: string; // the overheard description
+  /** gameplay searchView (fb6acc88): how hard they're looking, 0-5, in words ('radio cars', 'roadblocks', 'the precinct surge'),
+   *  and seconds until the report goes cold if he stays as he is (null while chased). */
+  tier?: number; tierName?: string; coolingS?: number | null;
 }
 
 /** hint: narrative's period-voice hint ("Seventh runs downtown."), shown under the objective for 8 s when it starts;
@@ -286,7 +289,7 @@ export interface UiHost {
   touch?: TouchHost;
   /** gameplay g.nearestInteractable() (186dba71): the one thing the use key acts on now, with where it is (worldPos null
    *  for things about the player himself: Get out, Put down). The context prompt reads this first on every device. */
-  interactable?(): { id: string; verb: string; label: string; kind: string; keyAction: 'use'; alt: { verb: string; label: string } | null; worldPos: [number, number, number] | null } | null;
+  interactable?(): { id: string; verb: string; label: string; kind: string; keyAction: 'use' | 'vehicle'; key?: string; alt: { verb: string; label: string } | null; worldPos: [number, number, number] | null } | null;
   /** Static map data. */
   readonly heroes: { name: string; x: number; z: number }[];
 }

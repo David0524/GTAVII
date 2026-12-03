@@ -18,11 +18,12 @@ const PORT = Number(arg('port', '5199'));
 const only = arg('only', '').split(',').filter(Boolean);
 fs.mkdirSync(OUT, { recursive: true });
 
-type Size = 'phone' | 'desktop';
+type Size = 'phone' | 'desktop' | 'hd' | 'qhd';
 export interface Shot { name: string; q: string; sizes?: Size[]; act?: (p: Page) => Promise<void>; wait?: number }
 
 const PHONE = { ...devices['iPhone 13'], viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
 const DESKTOP = { viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 };
+const HD = { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 }, QHD = { viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1 };
 
 export async function withServer<T>(fn: (base: string) => Promise<T>): Promise<T> {
   const srv = spawn('npx', ['vite', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'pipe', detached: true });
@@ -38,7 +39,7 @@ export async function capture(shots: Shot[]) {
     for (const s of shots) {
       if (only.length && !only.includes(s.name)) continue;
       for (const size of s.sizes ?? ['phone', 'desktop']) {
-        const ctx = await browser.newContext(size === 'phone' ? PHONE : DESKTOP);
+        const ctx = await browser.newContext(size === 'phone' ? PHONE : size === 'hd' ? HD : size === 'qhd' ? QHD : DESKTOP);
         const page = await ctx.newPage();
         const errs: string[] = [];
         page.on('pageerror', (e) => errs.push(String(e)));

@@ -37,7 +37,7 @@ Sources:
 | Help | Not described publicly. | V/RDR2: a black box at top left. | A square black box at top left, holding teaching and the objective's period hint. |
 | Objective | Not described publicly. | Given once in the subtitle slot, the place in yellow. | Same, for 7 s, and a subtitle takes the slot first. |
 | Minimap | A rounded square at bottom left that fades by default; a route, a D-pad tap or Classic mode keeps it. A chase shows as a red search area. | V: always on, with health and armour bars. | A rounded square at bottom left, faded unless there's a route, a chase, a car, a wound or the HUD key is held (Settings On = Classic). It stays up on touch, where there's no key. The health and stamina bars sit inside its bottom edge. A chase shows as a red search area (gameplay's search circle). |
-| Wanted | Stars kept as heritage. | Stars top right. | Stars top right, from heat (gameplay's `tier` 0–5 next), blinking grey while they search. |
+| Wanted | Stars kept as heritage. | Stars top right. | **No stars** (gameplay's brief: witness-based police; we don't copy Rockstar's motif): our own five-step dispatch meter driven by gameplay's tier, with the tier in words ("radio cars", "roadblocks"), red while they're on you, grey while they search. |
 | Cash | Shown with the D-pad tap and on change. | V: on change. | On a change, or while the HUD key is held. |
 | Transient | | | Weapon while armed, the clock on the hour or a timed objective, the area name at bottom right (top centre on a phone), and radio, notes and route as plain black-box lines. |
 

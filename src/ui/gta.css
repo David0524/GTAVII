@@ -58,11 +58,6 @@ body.touch .u-hud .u-objective { left: 50% !important; top: auto !important; bot
 body.touch .u-hud .u-objective .txt { font-size: 15px !important; }
 
 /* ------------------------------------------------------------ top right: stars, cash, (weapon, clock when they're up) */
-.u-hud .u-stars { position: absolute; right: var(--gta-edge); top: calc(22px + var(--safe-t)); display: flex; gap: 3px; }
-.u-hud .u-stars i { width: 21px; height: 20px; background: rgba(255,255,255,.16);
-  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 92%, 50% 71%, 21% 92%, 32% 57%, 2% 35%, 39% 35%); }
-.u-hud .u-stars i.on { background: #fff; filter: drop-shadow(0 0 1px #000); }
-.u-hud .u-stars.lost i.on { background: #9a9a9a; animation: gta-blink 1s steps(2, end) infinite; }
 @keyframes gta-blink { 50% { opacity: .35; } }
 .u-hud .u-cash { right: var(--gta-edge) !important; top: calc(48px + var(--safe-t)) !important; background: none !important; padding: 0 !important; }
 .u-hud .u-cash .amt { font: 700 26px/1 var(--f-voice) !important; color: #fff !important; text-shadow: var(--gta-outline) !important; letter-spacing: 0 !important; }
@@ -78,7 +73,6 @@ body.touch .u-hud .u-objective .txt { font-size: 15px !important; }
 .u-hud .t74-clock .time { font: 700 20px/1 var(--f-voice) !important; color: #fff !important; text-shadow: var(--gta-outline) !important; }
 .u-hud .t74-clock .date { font: 400 12px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.85) !important; text-shadow: var(--gta-outline) !important; }
 body.touch .u-hud .u-stars { right: calc(88px + var(--safe-r)); top: calc(12px + var(--safe-t)); }
-body.touch .u-hud .u-stars i { width: 17px; height: 16px; }
 body.touch .u-hud .u-cash { right: calc(88px + var(--safe-r)) !important; top: calc(34px + var(--safe-t)) !important; }
 body.touch .u-hud .u-cash .amt { font-size: 19px !important; }
 body.touch .u-hud .t74-clock { top: calc(62px + var(--safe-t)) !important; }
@@ -150,3 +144,55 @@ body.touch .u-hud .u-ctx:not(.anchored) { display: none; }
 /* a gun on the ground: inside 3 m the context prompt names it, so its own label steps aside */
 .u-hud .u-pickups .pk.near { opacity: 0 !important; }
 body.touch .u-hud:has(.u-teach.on) .t74-reveal { opacity: 0 !important; } /* both up top on a phone: the help box wins */
+
+/* ============================================================ scale and restraint (oversight review of the first board)
+ * Sized in vh with a px floor: GTA's subtitles are ~2.4% of screen height (26 px at 1080p, 35 px at 1440p); the prompt's
+ * keycap is readable from the couch. Phones keep their px sizes (body.touch rules above). */
+body:not(.touch) .u-hud .t74-sub, body:not(.touch) .cine-sub, body:not(.touch) .u-hud .u-objective .txt { font-size: max(17px, 2.45vh) !important; }
+body:not(.touch) .u-hud .t74-sub, body:not(.touch) .u-hud .u-objective { max-width: min(64vw, 120vh) !important; }
+body:not(.touch) .u-hud .u-objective.under-sub { bottom: calc(7% + var(--safe-b) + 2.9 * max(17px, 2.45vh)) !important; }
+body:not(.touch) .u-hud .u-teach { max-width: max(340px, 40vh) !important; padding: max(11px, 1.3vh) max(15px, 1.7vh) !important; }
+body:not(.touch) .u-hud .u-teach p { font-size: max(15px, 2vh) !important; }
+body:not(.touch) .u-hud .u-teach p small { font-size: max(13px, 1.75vh) !important; }
+body:not(.touch) .u-hud .u-ctx .ln { font-size: max(15px, 2.15vh); padding: max(5px, .6vh) max(10px, 1.1vh) max(5px, .6vh) max(6px, .6vh); gap: max(8px, .9vh); }
+body:not(.touch) .u-hud .u-ctx .ln em { font-size: max(13px, 1.8vh); }
+body:not(.touch) .u-hud .u-ctx .t74-key { font-size: max(13px, 1.85vh) !important; }
+body:not(.touch) .u-hud .u-ctx .mk { width: max(12px, 1.3vh); height: max(10px, 1.1vh); }
+body:not(.touch) .u-hud .u-cash .amt { font-size: max(24px, 3.4vh) !important; }
+body:not(.touch) .u-hud .u-cash { top: calc(max(22px, 2.4vh) + max(30px, 4.6vh) + var(--safe-t)) !important; }
+body:not(.touch) .u-hud .u-weapon { top: calc(max(22px, 2.4vh) + max(30px, 4.6vh) + max(32px, 4.6vh) + var(--safe-t)) !important; }
+body:not(.touch) .u-hud .u-weapon .nm { font-size: max(14px, 1.9vh) !important; } body:not(.touch) .u-hud .u-weapon .spare { font-size: max(12px, 1.6vh) !important; }
+body:not(.touch) .u-hud .t74-reveal .name { font-size: max(18px, 2.7vh) !important; } body:not(.touch) .u-hud .t74-reveal .street { font-size: max(12px, 1.7vh) !important; }
+body:not(.touch) .u-hud .u-radio, body:not(.touch) .u-hud .u-note, body:not(.touch) .u-hud .u-turn { font-size: max(13px, 1.75vh) !important; }
+body:not(.touch) .u-hud .u-radio .line { font-size: max(13px, 1.75vh) !important; }
+body:not(.touch) .u-hud .t74-mm-street b, body:not(.touch) .u-hud .t74-mm-street span { font-size: max(12px, 1.6vh) !important; }
+
+/* how hard they're looking: our own dispatch meter (five rising bars) and the tier in words, top right; no stars */
+.u-hud .u-stars { position: absolute; right: var(--gta-edge); top: calc(max(22px, 2.4vh) + var(--safe-t)); display: flex; align-items: flex-end; gap: max(8px, 1vh); }
+.u-hud .u-stars:empty { display: none; }
+.u-hud .u-stars .mtr { display: flex; align-items: flex-end; gap: 3px; height: max(20px, 2.6vh); }
+.u-hud .u-stars .mtr i { width: max(5px, .6vh); background: rgba(255,255,255,.22); box-shadow: 0 0 0 1px rgba(0,0,0,.55); }
+.u-hud .u-stars .mtr i.on { background: #e0463a; }
+.u-hud .u-stars .wd { order: -1; font: 500 max(13px, 1.75vh)/1 var(--f-ui); color: #fff; text-shadow: var(--gta-outline); }
+.u-hud .u-stars.lost .mtr i.on { background: #a9a9a9; animation: gta-blink 1.6s ease-in-out infinite; }
+body.touch .u-hud .u-stars { right: calc(88px + var(--safe-r)); top: calc(12px + var(--safe-t)); }
+body.touch .u-hud .u-stars .mtr { height: 16px; } body.touch .u-hud .u-stars .wd { font-size: 12px; }
+
+/* top right holds the level, cash and the gun; the clock only when an objective is timed (it sits under them) */
+body:not(.touch) .u-hud .t74-clock { top: calc(max(22px, 2.4vh) + max(30px, 4.6vh) + max(32px, 4.6vh) + var(--safe-t)) !important; }
+body:not(.touch) .u-hud .t74-clock .time { font-size: max(18px, 2.4vh) !important; }
+
+/* no header labels on the transients (YOUR ROUTE, PRECINCT RADIO): the line says what it is; the radio is one line */
+.u-hud .u-radio .src, .u-hud .u-turn small, .u-hud .u-note b:empty { display: none !important; }
+.u-hud .u-radio .line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.u-hud .u-radio .line .who { color: #9fb4c8; font-weight: 600; }
+.u-hud .u-radio { max-width: min(46vw, 640px) !important; }
+
+/* a phone shows one transient up top at a time: help, then the radio, then the route */
+body.touch .u-hud.t-help .u-radio, body.touch .u-hud.t-help .u-turn, body.touch .u-hud.t-help .u-notes,
+body.touch .u-hud.t-radio .u-turn, body.touch .u-hud.t-radio .u-notes { opacity: 0 !important; }
+body.touch .u-hud .u-radio { top: calc(12px + var(--safe-t)) !important; left: calc(16px + var(--safe-l) + clamp(130px, 22vh + 6vw, 190px) + 14px) !important; transform: none !important; max-width: 44vw !important; padding: 6px 10px !important; }
+.u-hud .u-radio > div { min-width: 0; max-width: 100%; overflow: hidden; }
+.u-hud .u-radio .line { display: block; }
+/* the radar at GTA scale: about a quarter of the screen's height */
+body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(200px, 25vh) !important; }

@@ -188,7 +188,10 @@ export class GameHud {
     this.lastPos = { x: p.x, z: p.z };
     this.idleT = moved ? 0 : this.idleT + dt;
     // GTA VI's default: the HUD fades when it isn't needed. Holding the HUD key brings the map, cash, bars and clock back.
-    if (h.input.isHeld('hud')) { for (const k of ['minimap', 'cash', 'clock']) this.ping(k, 5); }
+    if (h.input.isHeld('hud')) { for (const k of ['minimap', 'cash']) this.ping(k, 5); }
+    // one transient at a time up top on a phone: help, then the radio, then the route
+    const helpOn = this.teachCards.el.classList.contains('on') && !this.teachCards.el.classList.contains('hush');
+    this.el.classList.toggle('t-help', helpOn); this.el.classList.toggle('t-radio', this.radioT > 0);
 
     // heat: radio line on phase change, minimap stays up while there's any heat
     if (heat.phase !== this.heatPhase) { this.heatPhase = heat.phase; const l = radioLine(heat); if (l) this.radio(l); }
@@ -227,7 +230,7 @@ export class GameHud {
     // clock (dynamic: when standing still, when the hour turns, or when the objective is time-gated)
     const c = h.clock(), hr = Math.floor(c.minutes / 60), mn = c.minutes % 60;
     const timeStr = uiSettings.get('clock24') ? `${String(hr).padStart(2, '0')}:${String(mn).padStart(2, '0')}` : `${((hr + 11) % 12) + 1}:${String(mn).padStart(2, '0')} <span style="font-size:.55em">${hr < 12 ? 'AM' : 'PM'}</span>`;
-    if (this.last.hour !== String(hr)) { this.last.hour = String(hr); this.ping('clock', 6); }
+    // the time shows on the map, in the phone, or when an objective is timed; not on the hour
     const d = new Date(`${c.date}T12:00:00Z`);
     this.set('.u-clockel .time', timeStr);
     this.set('.u-clockel .date', `${DAYS[d.getUTCDay()]} · ${MON[d.getUTCMonth()]} ${d.getUTCDate()}${c.tempF ? ` · ${c.tempF}°` : ''}`);
@@ -238,7 +241,7 @@ export class GameHud {
     const inv = this.inv!;
     if (inv.cash !== this.lastCash) { this.lastCash = inv.cash; this.set('.u-cash .amt', esc(money(inv.cash))); }
     this.show('.u-cash', this.vis('cash', 'hudCash'));
-    this.stars(heat);
+    this.level(heat);
 
     // weapon + concealment
     const w = inv.items.find((i) => i.equipped && i.kind === 'weapon');
@@ -305,15 +308,17 @@ export class GameHud {
     this.set('.u-objective .dist', o.target ? `${blocks(Math.hypot(o.target.x - x, o.target.z - z))}${o.target.label ? ` · ${esc(o.target.label)}` : ''}` : '');
   }
 
-  /** Wanted level as GTA shows it, top right: one to five, from the heat phase and how many units have eyes on you;
-   *  grey and blinking while they've lost you and are searching. */
-  private stars(heat: HeatView) {
+  /** How hard the police are looking, top right, in our own motif (no stars: the gameplay brief's witness-based police
+   *  has none, and we don't copy Rockstar's): a five-step dispatch meter driven by gameplay's tier, the tier in words
+   *  under it ("radio cars", "roadblocks"), red while they're on you, grey and slow while they search. */
+  private level(heat: HeatView) {
     const seeing = heat.units.filter((u) => u.seeing).length;
-    const n = heat.phase === 'none' ? 0 : heat.phase === 'spotted' ? 1 : Math.min(5, 2 + Math.max(0, seeing - 1) + (heat.units.length > 3 ? 1 : 0));
+    const n = heat.phase === 'none' ? 0 : heat.tier ?? (heat.phase === 'spotted' ? 1 : Math.min(5, 2 + Math.max(0, seeing - 1) + (heat.units.length > 3 ? 1 : 0)));
     const lost = heat.phase === 'lost' || heat.phase === 'searching' || heat.phase === 'cooling';
-    const k = `${n}|${lost}`; if (k === this.starsKey) return; this.starsKey = k;
+    const word = heat.tierName ?? (heat.phase === 'spotted' ? 'spotted' : lost ? 'searching' : n ? 'pursuit' : '');
+    const k = `${n}|${lost}|${word}`; if (k === this.starsKey) return; this.starsKey = k;
     const el = this.q('.u-stars');
-    el.innerHTML = n ? Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('') : '';
+    el.innerHTML = n ? `<span class="mtr">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="height:${40 + i * 15}%"></i>`).join('')}</span><span class="wd">${esc(word)}</span>` : '';
     el.classList.toggle('lost', lost);
   }
 
@@ -352,7 +357,7 @@ export class GameHud {
 
   radio(line: string, seconds = 6) {
     if (this.mode('hudRadio') === 'off') return;
-    this.set('.u-radio .line', `“${esc(line)}”`); this.show('.u-radio', true); this.radioT = seconds;
+    this.set('.u-radio .line', `<b class="who">Dispatch:</b> ${esc(line)}`); this.show('.u-radio', true); this.radioT = seconds;
   }
 
   note(label: string, html: string, seconds = 4) {
