@@ -58,7 +58,10 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const steps = []; let shotN = 0;
   // every page call has a deadline: a tab starved by a software renderer must not hang the bot
   let starved = 0;
-  const ev = (fn, a) => Promise.race([p.evaluate(fn, a).catch((e) => ({ __err: e.message.slice(0, 160) })), new Promise((r) => setTimeout(() => { starved++; r({ __err: 'page did not answer in 30 s' }); }, 30000))]).then((v) => { if (starved >= 4) throw new Error(`STARVED: the page stopped answering (${starved} calls timed out; ${BACKEND}${QUALITY ? ` ${QUALITY}` : ''})`); return v; });
+  const ev = (fn, a) => { let timer; return Promise.race([
+    p.evaluate(fn, a).catch((e) => ({ __err: e.message.slice(0, 160) })),
+    new Promise((r) => { timer = setTimeout(() => { starved++; r({ __err: 'page did not answer in 30 s' }); }, 30000); }),
+  ]).then((v) => { clearTimeout(timer); if (!(v && v.__err === 'page did not answer in 30 s')) starved = 0; if (starved >= 4) throw new Error(`STARVED: the page stopped answering (${starved} calls in a row timed out; ${BACKEND}${QUALITY ? ` ${QUALITY}` : ''})`); return v; }); };
   const sleep = (ms) => p.waitForTimeout(ms);
 
   // ------------------------------------------------------------------ screenshot + checks
