@@ -73,7 +73,7 @@
   "barks": {
     "start": [
       "npc.window_neighbor",
-      "Hey! Hey, that's Sal's Buick! He's got the radio out!"
+      "Hey! Hey, that's Sal's Ostrander! He's got the radio out!"
     ],
     "caught": [
       "npc.stickup_man",
