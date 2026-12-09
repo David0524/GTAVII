@@ -26,7 +26,7 @@ import { SignalHeads } from './world/SignalHeads';
 import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './engine/GameplayGlue';
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
-import { nearestRest, isHome, bedDistance, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
+import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries } from './cinematics/content';
 import { loadTexture } from './render/Textures';
 import { materialLibrary } from './render/MaterialLibrary';
@@ -651,7 +651,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -692,9 +692,7 @@ async function main() {
   // and its cars: held at the set's edge, those inside stopped and not drawn (UI/oversight: a live cab ran Teddy down in M32)
   const cutHold = sim ? createCutsceneTrafficHold(sim as never) : null;
   // shop keepers and greetings (narrative content/shops.json); a greeting is spoken once per visit (2 min)
-  const PARENT = new Map(((Object.values(import.meta.glob('/content/interiors.json', { eager: true, import: 'default' }))[0] as { interiors?: { id: string; parent?: string }[] } | undefined)?.interiors ?? []).map((u) => [u.id, u.parent]));
-  const HOMES = ((Object.values(import.meta.glob('/content/homes.json', { eager: true, import: 'default' }))[0] as { homes?: { lead: string; interior: string }[] } | undefined)?.homes ?? [])
-    .filter((h) => h.lead.startsWith('char.')).map((h) => ({ ...h, parent: PARENT.get(h.interior) }));
+  const HOMES = ((Object.values(import.meta.glob('/content/homes.json', { eager: true, import: 'default' }))[0] as { homes?: { lead: string; interior: string }[] } | undefined)?.homes ?? []).filter((h) => h.lead.startsWith('char.'));
   const SHOP_TEXT = new Map(((Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; keeper?: string; greeting?: string }[] } | undefined)?.shops ?? []).map((x) => [x.id, x]));
   const shopGreeted = new Map<string, number>();
   const witnessList = new Map<string, { state: 'heading' | 'calling'; to: { kind: 'callbox' | 'payphone'; x: number; z: number } }>();
@@ -1163,7 +1161,7 @@ async function main() {
           if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); } } // no sleeping through a job
           const ins = interiors && !inCar ? interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z) : null;
           const mk = ins ? interiors!.markers(ins.interiorId) : [];
-          const home = isHome(ins, party.activeId, HOMES, bedDistance(mk, player.pos));
+          const home = isHome(ins, party.activeId, HOMES);
           if (home !== restAtHome) { restAtHome = home; gp?.g.setContext({ atHome: home }); }
           if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
         }

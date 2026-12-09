@@ -1,10 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nearestRest, isHome, bedDistance, hoursUntil, bindSkips } from '../src/engine/Rest.ts';
+import { nearestRest, isHome, hoursUntil, bindSkips } from '../src/engine/Rest.ts';
 import { followStep } from '../src/engine/companionFollow.ts';
 import { TimeKeeper } from '../src/gameplay/time.ts';
 import homes from '../content/homes.json' with { type: 'json' };
-import interiors from '../content/interiors.json' with { type: 'json' };
 
 const markers = [
   { type: 'bed', x: 1, y: 30, z: 0, name: "Teddy's bed" },
@@ -19,15 +18,12 @@ test('rest: a bed only at home, a wait anywhere, same floor only', () => {
   assert.equal(nearestRest(markers, { x: 0, y: 0, z: 4 }, true), null);
 });
 
-test("rest: Teddy's home is Corwin 9F (a cell of the Corwin lobby build): at home only by his bed", () => {
-  const parent = new Map(interiors.interiors.map((u: { id: string; parent?: string }) => [u.id, u.parent]));
-  const H = homes.homes.filter((h) => h.lead.startsWith('char.')).map((h) => ({ ...h, parent: parent.get(h.interior) }));
-  const lobby = { interiorId: 'interior.corwin_lobby', cell: 'room_9F' };
-  assert.equal(H.find((h) => h.lead === 'char.teddy_arce')?.parent, 'interior.corwin_lobby');
-  assert.ok(isHome(lobby, 'char.teddy_arce', H, bedDistance(markers, { x: 1, y: 30, z: 2 })));
-  assert.ok(!isHome({ ...lobby, cell: 'lobby' }, 'char.teddy_arce', H, bedDistance(markers, { x: 0, y: 0, z: 0 })));
-  assert.ok(!isHome(lobby, 'char.delphine_moore', H, 1));
-  assert.ok(!isHome(null, 'char.teddy_arce', H, 0));
+test("rest: Teddy's home is Corwin 9F, the room_9F cell of the Corwin lobby build (inside().unit)", () => {
+  const H = homes.homes.filter((h) => h.lead.startsWith('char.'));
+  assert.ok(isHome({ interiorId: 'interior.corwin_lobby', unit: 'interior.corwin_9f', cell: 'room_9F' }, 'char.teddy_arce', H));
+  assert.ok(!isHome({ interiorId: 'interior.corwin_lobby', unit: 'interior.corwin_lobby', cell: 'lobby' }, 'char.teddy_arce', H));
+  assert.ok(!isHome({ interiorId: 'interior.corwin_lobby', unit: 'interior.corwin_9f', cell: 'room_9F' }, 'char.delphine_moore', H));
+  assert.ok(!isHome(null, 'char.teddy_arce', H));
 });
 
 test('rest: hours until a clock time roll to tomorrow', () => {

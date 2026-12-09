@@ -51,6 +51,14 @@ const CLIMB = { arm: 0.8, pitch: -8 * DEG, tin: 0.25, tout: 0.4 };
 const LADDER = { arm: 1.2, pitch: 12 * DEG, follow: 8 };
 const FALL = { after: 0.35, arm: 1.0, pitch: -10 * DEG, kv: 4, dipT: 0.12 };
 const DROP_HOLD = 0.2;
+/** Close quarters (indoors, a wall behind): with a short arm the default -3° pitch loses the feet (gameplay pass 9).
+ *  Tilt down just enough that a point `feet` m below the head sits inside `edge` of the lower frame half; max 20°. */
+const CLOSE = { feet: 1.6, edge: 0.85, max: 20 * DEG, rate: 30 * DEG };
+/** Extra downward pitch (radians, <= 0) to keep the feet in frame at this arm length; 0 when the user already looks low enough. */
+export function closePitchBias(arm: number, userPitch: number, vfovDeg: number) {
+  const need = -(Math.atan2(CLOSE.feet, Math.max(0.3, arm)) - CLOSE.edge * (vfovDeg * DEG) / 2);
+  return Math.max(-CLOSE.max, Math.min(0, need - userPitch));
+}
 const GAIT = { walk: 5.2, jog: 5.6, sprint: 6.4, sprintFov: 6, rate: 1.5 };
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2); // ease-in-out
@@ -85,7 +93,7 @@ export class ThirdPersonCamera {
   private aim = 0; private climb = 0; private fall = 0; private ladder = 0;
   private air = 0; private wasGrounded = true; private dropHold = 0; private lastVy = 0;
   private dip = 0; private dipAge = 1;
-  private gaitArm = GAIT.jog; private sprint = 0;
+  private gaitArm = GAIT.jog; private sprint = 0; private closeBias = 0;
   private pinnedT = 0;
   private idleLookT = 0;
   private alleyK = 0;
@@ -171,7 +179,9 @@ export class ThirdPersonCamera {
 
     // ---- frame
     const yaw = this.yaw + Math.PI * (tune.reduceMotion ? ease(this.behind) : easeOut(this.behind));
-    const pitchBias = this.climb * CLIMB.pitch + this.ladder * LADDER.pitch + this.fall * FALL.pitch - this.alleyK * ALLEY_PITCH;
+    // close quarters from last frame's arm (the arm is solved below, after the pitch it depends on)
+    this.closeBias = approach(this.closeBias, closePitchBias(this.armLen, this.pitch, this.camera.fov) * (1 - this.aim) * (1 - this.climb) * (1 - this.ladder), CLOSE.rate * dt);
+    const pitchBias = this.climb * CLIMB.pitch + this.ladder * LADDER.pitch + this.fall * FALL.pitch - this.alleyK * ALLEY_PITCH + this.closeBias;
     const pitch = THREE.MathUtils.clamp(this.pitch + pitchBias, -1.2, 0.85);
     const zoom = this.distance / 5.6;
     let want = THREE.MathUtils.lerp(this.gaitArm * zoom, AIM.arm, this.aim) + this.climb * CLIMB.arm + this.ladder * LADDER.arm + this.fall * FALL.arm;

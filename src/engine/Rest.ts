@@ -23,16 +23,13 @@ export function nearestRest(markers: readonly RestMarker[], p: { x: number; y: n
 }
 
 /**
- * Is the player in the active lead's home? `ins` is Interiors.inside(); homes from content/homes.json with `parent`
- * from content/interiors.json. A home built inside its parent hero (Teddy's 9F is the cell `room_9F` of the Corwin
- * lobby build) counts when the player is in that parent within `bedR` metres of a bed marker.
+ * Is the player in the active lead's home? `ins` is Interiors.inside(): `unit` is the content interior the point is in,
+ * a child unit such as interior.corwin_9f (Teddy's room, the `room_9F` cell of the Corwin lobby build) included.
  */
-export function isHome(ins: { interiorId: string; cell: string } | null, lead: string, homes: readonly { lead: string; interior: string; parent?: string }[], bedDist = Infinity, bedR = 4) {
+export function isHome(ins: { interiorId: string; unit?: string; cell: string } | null, lead: string, homes: readonly { lead: string; interior: string }[]) {
   if (!ins) return false;
   const h = homes.find((x) => x.lead === lead);
-  if (!h) return false;
-  if (ins.cell === h.interior || ins.interiorId === h.interior) return true;
-  return !!h.parent && ins.interiorId === h.parent && bedDist < bedR;
+  return !!h && ((ins.unit ?? ins.interiorId) === h.interior || ins.interiorId === h.interior);
 }
 /** Horizontal distance to the nearest bed marker on the player's floor. */
 export function bedDistance(markers: readonly RestMarker[], p: { x: number; y: number; z: number }) {
