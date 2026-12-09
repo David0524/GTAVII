@@ -759,3 +759,25 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
 - **Critique:**
   - At a 1 m arm the feet still don't fit. That would take about 30° of tilt, which reads as looking at the floor, so the cap stays at 20°.
   - Backed right against a wall or sofa, the arm reaches its 0.6 m minimum and the lens sits at the back of the head (seen in a probe). That's a separate, pre-existing case. GTA fades the player out there, and this camera has `FADE_ARM`, but nothing in the engine fades the body yet. It's next on the camera list.
+
+## 2026-12-09: frame-loop isolation (the iPhone black screen); gameplay 0a130eeb and ac8ad65d merged
+- **Cause, found by UI:**
+  - The iPhone "black screen" wasn't the camera. One police report without `clothes` made gameplay's `describeText` throw inside `gp.update`.
+  - That throw ended the engine's frame callback before the render, every frame, while UI's HUD (its own DOM loop) kept drawing.
+- **Gameplay 0a130eeb (merged, with ac8ad65d's weapon names):** descriptions are validated field by field, and `Gameplay.update()` contains its own frame errors.
+- **Engine side, `FrameGuard`** (src/engine/FrameGuard.ts):
+  - Every other stream's per-frame step in the loop runs through `guard.run(name, fn)`. A throw is caught and logged once per 5 s per system with a running count. The frame then carries on to the next system and to the render.
+  - Guarded steps:
+    - gameplay update, context and use;
+    - sim, traffic and parked cars;
+    - signals, crowd, cutscene actors and hold;
+    - vehicles, the player body and companions;
+    - interiors, missions, combatants, gun FX and ground items;
+    - audio, UI, lamp spots and the render itself.
+  - `__T74.frameGuard.errors` keeps the last error per system.
+- **Proof:**
+  - tests/frameGuard.test.ts: a system throwing "d.clothes is not iterable" every frame for 600 frames. The later systems and the render still run all 600 frames, with 2 log lines.
+  - Live: the built game with the gameplay glue's `update` replaced by that same throw. The city renders and the loop keeps going, with no render errors. Shot: docs/shots/frameguard-gameplay-throwing-every-frame.jpg.
+- **Critique:**
+  - The engine's own core (physics step, player controller, camera, world streaming, atmosphere) is not wrapped. A throw there still skips the frame's render. Those are this stream's code and should fail loudly in development.
+  - A guarded system that throws every frame is silent to the player. The report button should list `frameGuard.errors`; that's next to wire.
