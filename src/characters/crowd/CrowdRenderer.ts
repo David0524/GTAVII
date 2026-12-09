@@ -159,6 +159,10 @@ export class CrowdRenderer {
   private toBuild: number[] = [];
   private atlas: THREE.DataTexture;
   private atlasData: Uint16Array;
+  /** frames since the template pool completed: the atlas's CPU copy is released after the last upload (engine heap
+   *  snapshot: ~9 MB resident after upload). Nothing reads it on the CPU afterwards; a lost context can't re-upload it. */
+  private poolDoneFrames = -1;
+  private atlasUploaded = -1;
   private atlasFrames = 0;
   private material: THREE.MeshStandardNodeMaterial;
   private materialFar: THREE.MeshStandardNodeMaterial;
@@ -183,7 +187,7 @@ export class CrowdRenderer {
   private cameraSet = false;
   /** Pending near-ring builds (tests wait for 0). */
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
-  readonly stats = { p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean }) {
     this.kits = !!opts.kits;
@@ -199,6 +203,7 @@ export class CrowdRenderer {
     this.atlasData = new Uint16Array(cols * NB * 3 * ATLAS_ROWS * 4);
     this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
+    this.atlas.onUpdate = () => { this.atlasUploaded = this.atlas.version; };
     this.material = crowdMaterial(this.atlas);
     this.materialFar = crowdMaterial(this.atlas, { far: !(typeof location !== 'undefined' && location.search.includes('farblend')) });
     // template plan: families by share, varied sex/age, adults only
@@ -308,6 +313,7 @@ export class CrowdRenderer {
     this.stats.atlasFrames = this.atlasFrames;
     { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }
     this.stats.templatesReady = this.templates.filter(Boolean).length;
+    this.poolDoneFrames = -1;
   }
 
   private writeAtlas(data: Float32Array, frameBase: number, frames: number) {
@@ -320,6 +326,7 @@ export class CrowdRenderer {
       for (let t = 0; t < NB * 3; t++) {
         const x = block * NB * 3 + t;
         const o = (row * W + x) * 4, s = f * per + t * 4;
+        if (!this.atlasData.length) return; // released (a template after the pool completed: not expected)
         for (let c = 0; c < 4; c++) this.atlasData[o + c] = THREE.DataUtils.toHalfFloat(data[s + c]);
       }
     }
@@ -481,6 +488,10 @@ export class CrowdRenderer {
     const now = t0, dt = Math.min(0.1, (now - this.lastT) / 1000); this.lastT = now;
     this.clock += dt;
     if (this.toBuild.length) this.buildTemplates(this.templates.length ? 6 : 1e9);
+    // release the atlas's CPU copy a few frames after the pool is complete (its last needsUpdate has been drawn by then)
+    if (!this.toBuild.length && !this.tplInFlight && this.atlasData.length && this.stats.templatesReady > 0 && ++this.poolDoneFrames > 30 && this.atlasUploaded === this.atlas.version && !(typeof location !== 'undefined' && location.search.includes('keepatlas'))) {
+      this.atlasData = new Uint16Array(0); (this.atlas.image as { data: unknown }).data = null; this.stats.atlasReleased = true;
+    }
     // the ready templates and their family/archetype maps: rebuilt only when a template arrives
     if (this.stats.templatesReady !== this.readyN) {
       this.readyN = this.stats.templatesReady;
