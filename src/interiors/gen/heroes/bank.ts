@@ -223,7 +223,7 @@ export function genBank(c: GenCtx) {
   for (const [ux, uz] of [[x0 + 0.4, oz1 + 3.3], [tx - 0.9, tz1 + 0.6]] as [number, number][]) for (let q = 0; q < 6; q++) { const a = r.range(0, 6.28), dd = r.range(0.22, 0.6); k.cyl(ux + Math.cos(a) * dd, 0.001, uz + Math.sin(a) * dd, 0.004, 0.006, tint(M.paper, '#d8d0b8'), 4); }
   for (let q = 0; q < 7; q++) { const x = x0 + W * 0.55 + r.range(-1.2, 1.2), z = tz0 + r.range(0.5, tz1 - tz0 - 0.5); k.box(x, 0.001, z, x + 0.09, 0.0025, z + 0.16, tint(M.paper, q % 3 ? '#d8e8d0' : '#f0e8d0'), { occlude: false }); }
   paperLitter(k, x0 + 0.9, 0, oz1 + 2.6);
-  // an easel by the doors with the parody airline's traveller's-cheque card, a department-store calendar on the long wall
+  // an easel by the doors with the parody airline's traveler's-check card, a department-store calendar on the long wall
   { const ex = d.s1 + 1.8, ez = WALL_T + 3.4;
     for (const sx of [-0.28, 0.28]) k.tube([ex + sx, 0, ez], [ex + sx * 0.8, 1.55, ez + 0.02], 0.014, WALNUT, 5);
     k.tube([ex, 0, ez + 0.4], [ex, 1.5, ez + 0.03], 0.012, WALNUT, 5);
