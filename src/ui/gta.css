@@ -681,3 +681,7 @@ body.touch .u-hud .u-clockel .date { display: none !important; }
 .tc .tc-id-ctx:not(.on) { background: rgba(8,8,8,.45) !important; }
 .tc .tc-id-ctx > b { font-size: 13px !important; }
 .tc .tc-btn small.alt { font-size: 11px !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.78) !important; }
+/* Business with nothing known yet: a sentence, not a giant $0 (board 14) */
+.bk-a .bk-hero.bk-none b { font-size: max(34px, 4.4vh) !important; line-height: 1.05; }
+.bk-a .bk-hero.bk-none small { display: block; max-width: 46ch; margin-top: 10px; font-size: max(14px, 1.7vh); color: rgba(255,255,255,.66); }
+.bk-a .bk-hero[hidden] { display: none !important; }
