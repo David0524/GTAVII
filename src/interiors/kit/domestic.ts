@@ -5,6 +5,7 @@
  * head is at local z = 0 and the mattress runs toward +z.
  */
 import type { Kit } from './Kit';
+import { pleatedCurtain } from './soft';
 import { M, type Mat, tint } from './materials';
 import { pbox, toWorld, recordFrame, type Frame } from './props';
 
@@ -78,9 +79,8 @@ export function curtains(k: Kit, x0: number, x1: number, z: number, nz: number, 
   k.tube([x0 - 0.2, yTop, z + d], [x1 + 0.2, yTop, z + d], 0.012, rod, 6);
   for (const ex of [x0 - 0.22, x1 + 0.22]) k.cyl(ex, yTop - 0.025, z + d, 0.025, 0.05, rod, 8);
   k.box(x0, yBot + 0.1, Math.min(z + nz * 0.04, z + nz * 0.05), x1, yTop - 0.03, Math.max(z + nz * 0.04, z + nz * 0.05), sheer, { occlude: false });
-  for (const [a, b] of [[x0 - 0.22, x0 + 0.18], [x1 - 0.18, x1 + 0.22]]) {   // drapes in folds: alternating depths
-    const n = k.low ? 2 : 5, s = (b - a) / n;
-    for (let q = 0; q < n; q++) { const za = z + nz * (0.09 + (q % 2) * 0.03), zb = za + nz * 0.03; k.box(a + q * s, yBot, Math.min(za, zb), a + (q + 1) * s, yTop - 0.03, Math.max(za, zb), q % 2 ? drape : { ...drape, c: drape.c.map((v) => v * 0.78) as typeof drape.c }, { occlude: false }); }
+  for (const [a, b] of [[x0 - 0.22, x0 + 0.18], [x1 - 0.18, x1 + 0.22]]) {   // v4.2 (soft goods): pleated drapes with a sagging hem
+    pleatedCurtain(k, a, z, b, z, 0, nz, yTop - 0.03, yBot, drape, { pleat: 0.06, off: 0.1, sag: 0.03, rod: false });
     const ty = yBot + (yTop - yBot) * 0.42; k.box(a, ty, Math.min(z + nz * 0.08, z + nz * 0.14), b, ty + 0.05, Math.max(z + nz * 0.08, z + nz * 0.14), tint(drape, '#c8a860'), { occlude: false });   // tie-back
   }
 }

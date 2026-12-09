@@ -27,6 +27,7 @@ import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } fro
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
 import { paperLitter } from './pennDress';
+import * as SG from '../../kit/soft';
 
 type R4 = [number, number, number, number];
 export interface HomePlan { living: R4; bed: R4; foyer: R4; kitchen: R4; bath: R4; dining?: R4; y0: number; H: number; win: { living?: [number, number]; bed?: [number, number]; sill: number; head: number } }
@@ -105,7 +106,8 @@ function bedroomExtras(k: Kit, p: HomePlan, o: { w: number; wood: Mat; spread: M
   const B = p.bed, y0 = p.y0, bl = Math.min(2.0, B[3] - B[1] - 1.1), cx = (B[0] + B[2]) / 2; k.use(cellIx(k, 'home_bedroom'));
   k.at(y0, () => {
     DM.bed(k, { x: cx, z: B[1] + 0.25, yaw: 0 }, o.w, bl, o.wood, o.spread, { blanket: o.blanket });
-    for (const sx of [-1, 1]) { const nx = cx + sx * (o.w / 2 + 0.3); if (nx > B[0] + 0.28 && nx < B[2] - 0.28) { DM.nightstand(k, { x: nx, z: B[1] + 0.45, yaw: Math.PI }, o.wood); DM.tableLamp(k, nx, 0.6, B[1] + 0.45, tint(M.enamelWhite, '#e8d8c0'), undefined, 0.7); k.box(nx - 0.08, 0.6, B[1] + 0.5, nx + 0.06, 0.63, B[1] + 0.6, tint(M.paper, '#7a3a2a'), { occlude: false }); } }
+    SG.turnDown(k, { x: cx, z: B[1] + 0.25, yaw: 0 }, o.w);   // soft goods: the top sheet folded back, a pillow
+    for (const sx of [-1, 1]) { const nx = cx + sx * (o.w / 2 + 0.3); if (nx > B[0] + 0.28 && nx < B[2] - 0.28) { DM.nightstand(k, { x: nx, z: B[1] + 0.45, yaw: Math.PI }, o.wood); SG.doily(k, nx, 0.6, B[1] + 0.45, 0.14); DM.tableLamp(k, nx, 0.6, B[1] + 0.45, tint(M.enamelWhite, '#e8d8c0'), undefined, 0.7); k.box(nx - 0.08, 0.6, B[1] + 0.5, nx + 0.06, 0.63, B[1] + 0.6, tint(M.paper, '#7a3a2a'), { occlude: false }); } }
     const chz = o.chairZ ?? (B[1] + B[3]) / 2 + 0.2;
     P.chair(k, { x: B[2] - 0.42, z: chz, yaw: Math.PI / 2 }, o.wood, tint(o.clothes, '#c8a87a'));
     k.box(B[2] - 0.6, 0.5, chz - 0.2, B[2] - 0.25, 0.92, chz - 0.12, o.clothes, { occlude: false });                         // a cardigan over the back
@@ -364,11 +366,12 @@ function diningAlcove(k: Kit, d: R4, y0: number, H: number) {
   const [x0, z0, x1, z1] = d, cx = x0 + Math.min(1.6, (x1 - x0) * 0.35), cz = (z0 + z1) / 2;
   k.at(y0, () => {
     G.dinetteTable(k, { x: cx, z: cz, yaw: 0 }, 1.0, 0.75, tint(M.formicaCream, '#d8c8a0'));
+    SG.drapedCloth(k, cx - 0.5, cz - 0.375, cx + 0.5, cz + 0.375, 0.76, 0.16, tint(M.fabricCamel, '#e8e0d0'));   // a cloth over the formica
     for (const [dx, dz, yaw] of [[0, -0.6, 0], [0, 0.6, Math.PI], [-0.75, 0, -Math.PI / 2], [0.75, 0, Math.PI / 2]] as number[][]) G.dinetteChair(k, { x: cx + dx, z: cz + dz, yaw }, tint(M.vinylGreen, '#5a7a5a'));
     G.bb(k, { x: x0 + 0.27, z: cz, yaw: Math.PI / 2 }, -0.6, 0, -0.22, 0.6, 1.8, 0.22, tint(M.woodLight, '#b08a5a'), 0.02, { collide: 'cover' });
     for (let q = 0; q < 4; q++) k.cyl(x0 + 0.27, 1.8, cz - 0.42 + q * 0.28, 0.1, 0.01, tint(M.enamelWhite, '#e8e4d8'), 12);   // the good plates stacked on the hutch
   });
-  k.artSlot('calendar', cx, y0 + 1.55, z1 - 0.03, 0.3, 0.45, 0, -1);
+  k.artSlot('calendar', cx, y0 + 1.55, z1 - 0.03, 0.3, 0.45, 0, -1, undefined, 'brand.hoarder_hart');   // a giveaway calendar from the automat (parody brand), not a blank card
   P.globeLight(k, cx, cz, y0 + H, 1.5);
 }
 
@@ -403,6 +406,7 @@ export function genDelphine(c: GenCtx) {
         P.sofa(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.8, Lr[3] - Lr[1] - 1.6), tint(M.fabricOlive, '#7a8058'));   // on the party wall: the back wall carries the dining opening
         if (!p.dining) { G.dinetteTable(k, { x: Lr[0] + 0.9, z: Lr[1] + 1.6, yaw: 0 }, 0.9, 0.7, M.formicaTeal); G.dinetteChair(k, { x: Lr[0] + 0.9, z: Lr[1] + 2.2, yaw: Math.PI }, M.vinylGreen); }
         P.sewingMachine(k, { x: Lr[2] - 0.7, z: Lr[1] + 0.55, yaw: Math.PI });
+        if (Lr[2] - Lr[0] > 3.6 && Lr[3] - Lr[1] > 3.4) SG.clothesHorse(k, { x: Lr[2] - 1.0, z: Lr[1] + 1.75, yaw: 0.3 }, 0.9, 1.3);   // the wash drying by the window
       });
       { const cx = Lr[2] - 0.75, cz = Lr[1] + 0.55; k.bbox(cx, y0 + 0.9, cz, 0.24, 0.14, 0.16, 0, tint(M.fabricRust, '#b06a4a'), 0.06, { occlude: false }); k.bbox(cx, y0 + 0.765, cz, 0.28, 0.015, 0.2, 0, tint(M.fabricRust, '#9a5a3a'), 0.01, { occlude: false }); }   // the fitted cover she made, its skirt on the table
       k.box(Lr[0] + 0.02, y0 + 1.5, Lr[1] + 1.0, Lr[0] + 0.3, y0 + 1.53, Lr[1] + 2.2, M.woodDark, { occlude: false });            // shelf
@@ -569,6 +573,7 @@ export function genCarmen(c: GenCtx) {
         // the sewing machine by the window, with a basket of mending; the sofa with a crocheted throw; the TV
         if (p.win.living) { const [w0, w1] = p.win.living; P.sewingMachine(k, { x: (w0 + w1) / 2, z: Lr[1] + 0.55, yaw: Math.PI }); G.bb(k, { x: (w0 + w1) / 2 + 0.9, z: Lr[1] + 0.5, yaw: 0 }, -0.22, 0, -0.18, 0.22, 0.3, 0.18, tint(M.wood, '#b08a5a'), 0.05); }
         P.sofa(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.9, Lr[3] - Lr[1] - 1.6), tint(M.fabricRust, '#8a4a2a'));
+        SG.slipcover(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.9, Lr[3] - Lr[1] - 1.6));   // the good sofa under clear plastic
         P.consoleTV(k, { x: Lr[2] - 0.45, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: Math.PI / 2 }, false);
       });
       k.box(Lr[0] + 0.15, y0 + 0.86, (Lr[1] + Lr[3]) / 2 - 0.5, Lr[0] + 0.85, y0 + 0.9, (Lr[1] + Lr[3]) / 2 + 1.1, tint(M.fabricCamel, '#c8a04a'), { occlude: false });   // crocheted throw
@@ -589,6 +594,7 @@ export function genCarmen(c: GenCtx) {
       const MAPLE = tint(M.wood, '#9a6a40'), bl = Math.min(2.0, Br[3] - Br[1] - 1.1), bcx = (Br[0] + Br[2]) / 2;
       k.at(y0, () => {
         DM.bed(k, { x: bcx, z: Br[1] + 0.25, yaw: 0 }, 1.4, bl, MAPLE, tint(M.fabricCamel, '#e8dcc0'), { blanket: tint(M.fabricRust, '#9a3a3a') });
+        SG.turnDown(k, { x: bcx, z: Br[1] + 0.25, yaw: 0 }, 1.4);
         P.dresser(k, { x: Br[2] - 0.48, z: Br[3] - 0.9, yaw: Math.PI / 2 });   // back to the wall (depth 0.48)
         for (const sx of [-1, 1]) { const nx = bcx + sx * 1.0; if (nx > Br[0] + 0.3 && nx < Br[2] - 0.3) { DM.nightstand(k, { x: nx, z: Br[1] + 0.45, yaw: Math.PI }, MAPLE); DM.tableLamp(k, nx, 0.6, Br[1] + 0.45, tint(M.enamelWhite, '#e8d8c0'), undefined, 0.7); } }
         CV.rug(k, bcx - 1.0, Br[1] + 0.6, bcx - 0.75, Br[1] + 0.6 + bl * 0.7, 0, tint(M.carpetRed, '#c8b090'), tint(M.carpetRed, '#8a5a4a'));
