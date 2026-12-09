@@ -504,11 +504,15 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       // sampled out along the normal: only what is in front of the panel counts (a recess, a
       // neighbouring part), never the structure behind it
       const uvw: N = (positionLocal as N).add((normalLocal as N).mul(cavOff)).sub(cavMin).div(cavSize);
-      const v: N = (cavTex as N).sample(uvw).r;
-      cav = (smoothstep(float(0.04), float(0.32), v) as N).mul(cavOn);
+      const front: N = smoothstep(float(0.04), float(0.32), (cavTex as N).sample(uvw).r);
+      // joints: a tight symmetric read at the surface, high only within a few cm of where two
+      // surfaces meet (deck/backlight, cowl/windscreen, drip rails, moulding steps)
+      const uvj: N = (positionLocal as N).add((normalLocal as N).mul(0.004)).sub(cavMin).div(cavSize);
+      const joint: N = smoothstep(float(0.56), float(0.8), (cavTex as N).sample(uvj).g);
+      cav = (max(front, joint) as N).mul(cavOn);
       const nC: N = (mx_fractal_noise_float(positionLocal.mul(11), 2) as N).mul(0.5).add(0.5);
       const amt: N = clamp((u.dirt as N).mul(0.9).add((u.age as N).mul(0.7)).add(0.12), 0, 1);
-      cavG = (smoothstep(float(0.15), float(0.75), cav.mul(float(0.7).add(nC.mul(0.6)))) as N).mul(amt).mul(float(1).sub(u.burnt as N));
+      cavG = (smoothstep(float(0.12), float(0.7), cav.mul(float(0.8).add(nC.mul(0.35)))) as N).mul(amt).mul(float(1).sub(u.burnt as N));
     }
     const cavCol: N = mix(color(0x2c251d), color(0x4a3f32), (mx_noise_float(positionLocal.mul(23)) as N).mul(0.5).add(0.5));
     const col1: N = mix(mix(mix(mix(g0.col, cavCol, cavG.mul(0.85)), primer, rub), lifted, scratch.mul(0.7)), sprayCol, spray.mul(0.85));

@@ -1762,3 +1762,15 @@ Board: `shots/vehicles/polish_rust_wheels_pool.jpg`.
 - **Promenade hood:** confirmed to be one panel. With the hood hidden there's only the engine bay below. The lighter read is that panel's own sun fade and sky reflection on its flat top.
 - **Headlight ground pool:** now radial. Light falls off with distance from the lamps inside a soft cone, two hot spots merge about 4 m out, and a soft shoulder replaces the clipped plateau (peak 0.87). The quad-edge window stays as a safety net.
 - **Name:** "Fleetside" (Chevrolet's bed name) is replaced by "Broadside", per narrative's scan. Promenade and Bandbox passed.
+
+### Cavity wear v2: deck valley (oversight re-check of ed7f7242)
+Board: `shots/vehicles/cavity_wear_v2_deck.jpg`.
+- **Cause of the deck stripe:** two problems combined.
+  - The one-sided field counted the raked backlight about 10 cm in front of the lid, so grime sat out on the open lid.
+  - The deck lid's 3 cm inner skin was generated 3 cm *above* the lid instead of below it. `withInnerSkin` moves the skin along `dir`, and the lid passed "up". It was back-facing, so invisible, but the field saw it.
+- **Fixes:**
+  - The lid now passes "down". Door skins have the same offset issue (the card sits outside the outer skin). They're left alone for now because the armrest and pull are placed for that position. That's logged as a follow-up.
+  - The field is now two channels at about 2 cm. The recess channel (R, sampled in front of the panel) leaves glass out: bumpers, the grille surround and lamp bezels still count, raked glass no longer does. The joint channel (G, ±1 cell, glass included) rises only within a few cm of where two surfaces meet: pillar bases, cowl corner, door shut lines, moulding steps.
+  - Only outward-facing triangles are voxelized, judged against a centre line at the body's mean vertex height (the bounding box is skewed by the aerial).
+- **Cost:** fields are built for hero cars only (the hero ring), about 0.4–0.7 s per model time-sliced in steps of 4 ms or less. At most 6 models are kept (2–5 MB each, RG8); the least recently requested is dropped.
+- **Tests:** 40 pass.

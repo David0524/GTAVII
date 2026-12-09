@@ -205,6 +205,7 @@ export class Vehicle implements Lightable {
   private dentGeo: { body: THREE.BufferGeometry; hood: THREE.BufferGeometry | null; extra: Map<string, THREE.BufferGeometry> } | null = null;
   private dentCooldown = 0;
   private disposed = false;
+  private cavUnsub: (() => void) | null = null;
   private pendingDent: { p: THREE.Vector3; amount: number } | null = null;
 
   constructor(world: RAPIER.World, readonly scene: THREE.Object3D, readonly asset: ModelAsset, readonly variant: Variant, pose: { x: number; y: number; z: number; yaw: number }, readonly quality: Quality, init: VehicleInit = {}) {
@@ -232,11 +233,6 @@ export class Vehicle implements Lightable {
       seat: variant.interior ?? SEATS[variant.seed % SEATS.length], interior: shade(variant.interior ?? SEATS[variant.seed % SEATS.length], 0.55), seeThroughGlass: cabGlass,
       wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec), seed: variant.seed },
     });
-    // gap grime and cavity occlusion (physical tiers): one field per model, built off the spawn frame
-    if (quality !== 'low') {
-      const g = asset.lod0;
-      requestCavity(asset, () => [g.body, g.hood, g.bumperF, g.bumperR, g.trunkLid?.geo, ...g.doors.map((d) => d.geo)], (f) => { if (!this.disposed) this.mats.setCavity(f); });
-    }
     // distant LODs have no cabin: they keep opaque glass
     const opaque = this.mats.array.map((mt, i) => (SLOTS[i].startsWith('glass') ? this.mats.bySlot.glass : mt));
     if (save?.paint != null) this.paint = save.paint;
@@ -1410,6 +1406,12 @@ export class Vehicle implements Lightable {
       if (!ready) { void requestHeroModel(this.asset.spec, this.variant).catch(() => undefined); return false; }
       this.hero = ready;
     } else this.hero = null;
+    // gap grime and cavity occlusion (physical tiers, hero cars): one field per model, built off the frame
+    this.cavUnsub?.(); this.cavUnsub = null;
+    if (this.hero && this.quality !== 'low') {
+      const l0 = this.asset.lod0;
+      this.cavUnsub = requestCavity(this.asset, () => [l0.body, l0.hood, l0.bumperF, l0.bumperR, l0.trunkLid?.geo, ...l0.doors.map((d) => d.geo)], (f) => { if (!this.disposed) this.mats.setCavity(f); });
+    } else this.mats.setCavity(null);
     const g = this.hero ?? this.asset.lod0;
     this.dropDentGeo(false); // the new detail level's meshes go on just below
     this.bodyMesh.geometry = g.body;
@@ -1826,6 +1828,7 @@ export class Vehicle implements Lightable {
 
   dispose() {
     this.disposed = true;
+    this.cavUnsub?.(); this.cavUnsub = null;
     deforming.delete(this);
     for (const c of this.physics.colliders) OWNER.delete(c.handle);
     this.object.removeFromParent();

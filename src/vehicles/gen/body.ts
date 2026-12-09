@@ -794,7 +794,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         if (slot === chromeSlot && (Math.abs(cx) > halfW(sC) * 0.8 || cz < zA + 0.04 || cz > zB - 0.04)) return false;
         return Math.abs(cx) < halfW(sC) * 0.9 && cy > topY(sC) - 0.06 && cy < topY(sC) + m.crown + 0.03;
       }]);
-      if (tl.parts[0].index && tl.parts[0].index.count >= 3) { body = tl.rest; trunkLid = { geo: withInnerSkin(tl.parts[0], 'paint', 0.03, [0, 1, 0], { skip: ['chrome', 'taillamp', 'indicator', 'reverse'], rim: 'shut' }), hinge: [0, topY(deck0), zA], z1: zB }; }
+      if (tl.parts[0].index && tl.parts[0].index.count >= 3) { body = tl.rest; trunkLid = { geo: withInnerSkin(tl.parts[0], 'paint', 0.03, [0, -1, 0], /* the skin goes along `dir`: down, under the lid */ { skip: ['chrome', 'taillamp', 'indicator', 'reverse'], rim: 'shut' }), hinge: [0, topY(deck0), zA], z1: zB }; }
     }
   }
   // ---------------------------------------------------------------- steering wheel: its own part so it can turn
