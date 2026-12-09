@@ -214,6 +214,50 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
 }
 
 /** Box helper in a joint's rest frame (axes given), rigidly skinned. */
+/**
+ * A modelled handbag (oversight: the bags read as flat boxes, 'a beige block' at Delphine's hip, a slab off Mrs. Cho's
+ * knee): a body whose cross-section is a rounded rectangle (superellipse), tapering to the top, with a rounded bottom;
+ * a leather flap over the top and down the front; a brass clasp; a handle (an arc of round tube) over the top, or
+ * none (shoulder bags take their strap). ax: across the bag (width), ay: up, az: out of its front face.
+ * Returns the handle's apex (for a grip) when it has one.
+ */
+function bagModel(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, W: number, H: number, D: number, m: MatData, joint: number, o: { handle?: number; flap?: MatData; lod: number }): V3 {
+  const sj = [joint, 0, 0, 0], sw = [1, 0, 0, 0];
+  const P = (x: number, y: number, z: number): V3 => [0, 1, 2].map((i) => c[i] + ax[i] * x + ay[i] * y + az[i] * z) as V3;
+  const NA = o.lod === 0 ? 28 : 14, NY = o.lod === 0 ? 10 : 5;
+  const se = (a: number, n = 4) => { const ca = Math.cos(a), sa = Math.sin(a); return [Math.sign(ca) * Math.abs(ca) ** (2 / n), Math.sign(sa) * Math.abs(sa) ** (2 / n)]; };
+  // profile: t 0 (bottom) .. 1 (top); half-width/half-depth factors; the bottom rounds in over its first 12%
+  const prof = (t: number) => { const round = Math.sqrt(Math.max(0, 1 - ((0.12 - Math.min(t, 0.12)) / 0.12) ** 2)); return { w: (1 - 0.14 * t) * (0.86 + 0.14 * round), d: (1 - 0.35 * t) * (0.55 + 0.45 * round), y: -H + 2 * H * t }; };
+  const base = mb.count, i0 = mb.indexCount;
+  for (let j = 0; j <= NY; j++) { const t = j / NY, pr = prof(t); for (let i = 0; i < NA; i++) { const [u, v] = se((i / NA) * Math.PI * 2); mb.vertex(P(u * W * pr.w, pr.y, v * D * pr.d), null, sj, sw, m); } }
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NA; i++) { const a = base + j * NA + i, b = base + j * NA + (i + 1) % NA, cc = a + NA, d = b + NA; mb.tri(a, b, cc); mb.tri(b, d, cc); }
+  // caps (bottom and a slightly domed top)
+  const cb = mb.vertex(P(0, -H - 0.002, 0), null, sj, sw, m), ct = mb.vertex(P(0, H + 0.004, 0), null, sj, sw, m);
+  for (let i = 0; i < NA; i++) { mb.tri(cb, base + (i + 1) % NA, base + i); mb.tri(ct, base + NY * NA + i, base + NY * NA + (i + 1) % NA); }
+  mb.computeNormals(base, mb.count, i0);
+  // flap: from the back of the top, over it, down 45% of the front; 2 mm proud, double-sided
+  if (o.flap) {
+    const fb = mb.count, fi = mb.indexCount, NX = 8, NS = 9, top = prof(1), stops: [number, number][] = [];
+    for (let k = 0; k <= NS; k++) { const s2 = k / NS; if (s2 < 0.4) { const z = -top.d * D * 0.5 + (s2 / 0.4) * top.d * D * 1.5; stops.push([H + 0.0045, z]); } else { const t = 1 - ((s2 - 0.4) / 0.6) * 0.45; const pr = prof(t); stops.push([pr.y, pr.d * D + 0.002 + (t > 0.97 ? 0.002 : 0)]); } }
+    for (const [y, z] of stops) for (let x = 0; x <= NX; x++) { const xx = (-1 + (2 * x) / NX) * W * prof((y + H) / (2 * H)).w * 0.97; mb.vertex(P(xx, y, z), null, sj, sw, o.flap); }
+    for (let k = 0; k < NS; k++) for (let x = 0; x < NX; x++) { const a = fb + k * (NX + 1) + x, b = a + 1, cc = a + NX + 1, d = cc + 1; mb.tri(a, b, cc); mb.tri(b, d, cc); } // one side, facing out (both windings on shared vertices cancelled the normals: black)
+    mb.computeNormals(fb, mb.count, fi);
+    // clasp at the flap's point
+    const cl = prof(0.55);
+    box(mb, P(0, cl.y, cl.d * D + 0.0045), ax, ay, az, 0.009, 0.006, 0.002, { cA: lin('#b8975a'), cB: lin('#b8975a'), m0: [0, 0, 0.3, 0.8], m1: [KIND.metal, 0, 0, 0] }, joint);
+  }
+  // handle: an arc of round tube over the top, its feet at 60% of the width
+  if (!o.handle) return P(0, H, 0);
+  const hb = mb.count, hi = mb.indexCount, NS2 = 14, NR = 6, r = 0.0045, fx = W * 0.6 * prof(1).w, hgt = o.handle;
+  const path: V3[] = []; for (let k = 0; k <= NS2; k++) { const a = Math.PI * (k / NS2); path.push([-Math.cos(a) * fx, H + Math.sin(a) * hgt, 0]); }
+  for (let k = 0; k <= NS2; k++) {
+    const p = path[k], q = path[Math.min(NS2, k + 1)], pp = path[Math.max(0, k - 1)], tg = [q[0] - pp[0], q[1] - pp[1], 0], tl = Math.hypot(tg[0], tg[1]) || 1, nx = -tg[1] / tl, ny = tg[0] / tl;
+    for (let i = 0; i < NR; i++) { const a = (i / NR) * Math.PI * 2; mb.vertex(P(p[0] + nx * Math.cos(a) * r, p[1] + ny * Math.cos(a) * r, Math.sin(a) * r), null, sj, sw, m); }
+  }
+  for (let k = 0; k < NS2; k++) for (let i = 0; i < NR; i++) { const a = hb + k * NR + i, b = hb + k * NR + (i + 1) % NR, cc = a + NR, d = b + NR; mb.tri(a, cc, b); mb.tri(b, cc, d); }
+  mb.computeNormals(hb, mb.count, hi);
+  return P(0, H + hgt, 0);
+}
 function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, hy: number, hz: number, m: MatData, joint: number) {
   const sj = [joint, 0, 0, 0], sw = [1, 0, 0, 0];
   const corner = (sx: number, sy: number, sz: number): V3 => [0, 1, 2].map((i) => c[i] + ax[i] * hx * sx + ay[i] * hy * sy + az[i] * hz * sz) as V3;
@@ -271,7 +315,8 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
       const h = jp('thigh_l'), cl = jp('clavicle_l'), ua = jp('upperarm_l');
       const col = leather(ctx.outfit.bagColor ?? (ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494'));
       const bag: V3 = [h[0] + 0.115, h[1] + 0.07, h[2] + 0.015];
-      box(mb, bag, [0, 0, 1], [0, 1, 0], [1, 0, 0], 0.11, 0.085, 0.035, col, JI.pelvis);
+      // modelled (a flap bag against the hip, its front facing out to the side); it was a beige box
+      bagModel(mb, bag, [0, 0, 1], [0, 1, 0], [1, 0, 0], 0.1, 0.075, 0.03, col, JI.pelvis, { flap: col, lod: ctx.lod });
       // strap: bag top -> down the side of the chest -> over the top of the shoulder. Every point is
       // seated on the clothed torso (its radius at that height and azimuth + the clothes + a hair of
       // press), so the strap lies on the cloth instead of floating off the chest
@@ -315,13 +360,15 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
     case 'handbag': case 'tote': { // held by its handle in the left hand: handle in the curled fingers, straps down to the bag
       const f = handFrame('l');
       const big = id === 'tote';
-      const hh = big ? 0.14 : 0.09, col = leather(ctx.outfit.bagColor ?? (ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494'));
+      const col = leather(ctx.outfit.bagColor ?? (ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494'));
       const g: V3 = [f.c[0] - f.along[0] * 0.012 + f.palm[0] * 0.016, f.c[1] - f.along[1] * 0.012 + f.palm[1] * 0.016, f.c[2] - f.along[2] * 0.012 + f.palm[2] * 0.016];
-      box(mb, g, f.across, f.along, f.palm, 0.07, 0.008, 0.008, leather('#2a1e16'), f.joint);
-      // straps and bag along the hand's axes (see briefcase): they hang plumb with the arm
-      for (const s of [-1, 1]) box(mb, at(at(at(g, f.across, 0.03 * s), f.along, 0.05), f.palm, -0.02), f.across, f.along, f.palm, 0.006, 0.05, 0.004, leather('#2a1e16'), f.joint);
-      // the bag body off the outside of the hand (it sat centred on the hand, half its depth in the thigh or the skirt)
-      box(mb, at(at(g, f.along, 0.1 + hh), f.palm, -0.04), f.across, f.along, f.palm, big ? 0.16 : 0.12, hh, 0.045, col, f.joint);
+      // modelled: the handle's apex in the curled fingers, the bag hanging below the hand along the arm (f.along points
+      // down the fingers), its front facing out from the palm; a 1970s frame bag with a flap and clasp (it was a slab)
+      const W = big ? 0.15 : 0.115, Hh = big ? 0.12 : 0.075, hgt = big ? 0.09 : 0.065, D = big ? 0.05 : 0.035;
+      const up: V3 = [-f.along[0], -f.along[1], -f.along[2]], out: V3 = [-f.palm[0], -f.palm[1], -f.palm[2]];
+      // centre so that the handle apex lands on the grip
+      const ctr = at(at(g, f.along, Hh + hgt), out, D * 0.6);
+      bagModel(mb, ctr, f.across, up, out, W, Hh, D, col, f.joint, { handle: hgt, flap: big ? undefined : col, lod: ctx.lod });
       break;
     }
     case 'shoppingBag': case 'paperBag': {

@@ -2211,3 +2211,20 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - The prefetch no longer requests `lead_nick_o.webp`, which Nick doesn't ship (`noOpacity` in the index; engine report).
   - `shot.ts` reads Vite's banner from stderr too, and the seam test reuses a running dev server (Vite's command lock allows one per project).
 - **vs GTA V/VI/RDR2.** Their heads and bodies are one welded mesh with a shared neck texture. We now weld geometrically for three of five, but tone continuity at the weld still relies on `hfade`.
+
+### Mrs. Cho in the real engine path; modelled bags (2026-12-09) — shot 100
+- **Verified in the engine, not the test scene.**
+  - Setup: UI's `tools/ui/cineShots.ts side_screening --only s9b`, run on a local merge of `ui-cinematics` (ba4467cc) and this branch. Nothing was pushed to their branch.
+  - The current cut has no s7 or s9. The 85 mm Cho close-up was re-aimed locally: camera 1.55 m in front of her head, 85 mm.
+  - The eyes are drawn. A magenta debug (`?ictdbg=eye`) shows the ICT eye texels lit inside both lid openings: no missing eyeballs, so not empty sockets.
+- **Eye fixes.**
+  - ICT eye texels (packed roughness < 0.1) come out of the skin weight and the warm transmission.
+  - An eye fill of 0.1 × albedo, as emissive, plus a catchlight from a soft source above-left of the camera, like a film eye light (`?noeyelight` compares). This only matters in dim scenes.
+  - Result: in the theatre's night grade the whites and a highlight now read. The change is modest. Her dark irises fill most of the opening the monolid sculpt narrowed.
+- **Also visible in that frame (open).**
+  - The pillbox sits on a frizzy hairball: the hair's crown pokes up around it.
+  - The face reads flat in the house light.
+- **Bags.** `bagModel` in accessories.ts replaces the boxes. The body is a superellipse cross-section that tapers to the top, with a rounded bottom. It has a leather flap with a brass clasp; the handheld bag adds a round-tube handle whose apex lands in the grip.
+  - Delphine's "beige block at the waist" was her shoulder bag, drawn as a box. It is now a flap bag.
+  - Mrs. Cho's handbag hangs from her left hand, black, with a handle.
+  - Her hand is hidden in the box coat's sleeve, so the bag is only readable side-on. That gets fixed with the coat.

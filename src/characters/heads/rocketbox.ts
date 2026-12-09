@@ -9,7 +9,7 @@
  * 2 draws: main (body, clothes) + head.
  */
 import * as THREE from 'three/webgpu';
-import { texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
+import { texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
 import { SkinNodeMaterial } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
@@ -455,7 +455,12 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   const strands = texture(hairStrands(), uv().mul(vec2(70, 9))).r;
   const hairC = tc.rgb.mul(tintU).mul(mix(float(0.78), float(1.12), strands));
   m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(cavity), hairC, hairM), seamC, fadeW));
-  m.skinWeightNode = isCard.select(float(0), packed ? to.b : float(1).sub(hairM).mul(float(1).sub(eyeW)));
+  // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
+  if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
+  // ICT eyes (packed roughness < 0.1): out of the skin lighting. The warm transmission and the skin lobes reached the
+  // sclera, which read red-brown, darker than the skin, in the theatre's dim warm key (Mrs. Cho at 85 mm, board_cine_09)
+  const eyeP = packed ? smoothstep(0.12, 0.08, to.r) : float(0);
+  m.skinWeightNode = isCard.select(float(0), packed ? to.b.mul(float(1).sub(eyeP)) : float(1).sub(hairM).mul(float(1).sub(eyeW)));
   m.opacityNode = isCard.select(h.opacity ? to.a : float(1), float(1));
   m.alphaTest = 0.4;
   m.alphaToCoverage = true;
@@ -465,8 +470,18 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // warm transmission through ears and nose, like our own skin shader; none on the cards
   // scaled by the skin's own colour, so darker skin doesn't glow orange
   m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(vec3(1.1, 0.45, 0.3)));
-  m.thicknessScaleNode = isCard.select(float(0), float(0.5).mul(float(1).sub(hairM)).mul(float(1).sub(eyeW)));
+  m.thicknessScaleNode = isCard.select(float(0), float(0.5).mul(float(1).sub(hairM)).mul(float(1).sub(eyeW)).mul(float(1).sub(eyeP)));
   m.thicknessPowerNode = float(3); m.thicknessDistortionNode = float(0.15);
+  // eye light (ICT corneas): a small catchlight from a soft source just above and left of the camera, as a film eye
+  // light. Without an environment to reflect (the theatre at night) dark irises in narrowed lids read as empty sockets
+  // (Mrs. Cho, board_cine_09); the catchlight is what makes an eye read as wet and alive. ?noeyelight to compare
+  if (packed && !(typeof location !== 'undefined' && location.search.includes('noeyelight'))) {
+    const R = reflect(positionViewDirection.negate(), normalView), L = vec3(-0.3, 0.42, 1).normalize();
+    const glint = pow(max(dot(R, L), float(0)), float(120)).mul(1.2).add(pow(max(dot(R, L), float(0)), float(12)).mul(0.04));
+    // and an eye fill: a floor of light on the eye (≈0.1 of its albedo), what a film eye light adds; nothing next to
+    // daylight, but in a dim house the sclera no longer drops below the skin
+    m.emissiveNode = isCard.select(vec3(0), vec3(1, 0.97, 0.92).mul(glint).add(tc.rgb.mul(0.1)).mul(eyeP));
+  }
   return m;
 }
 
