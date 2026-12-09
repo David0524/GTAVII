@@ -495,7 +495,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // to the door itself (its reach is ~1.8 m), then the interact key
         // the objective's own door: its id is the interior's (the Corwin's 'hero' door is 1.2 m further from the marker than a pawnshop's in the same building)
         const door = await ev(([t, ref]) => { const g = window.__T74.gameplay?.g; if (!g) return null; const S = g.doors?.chunkSize ?? 200; let best = null; for (let i = Math.floor(t[0] / S) - 1; i <= Math.floor(t[0] / S) + 1; i++) for (let j = Math.floor(t[1] / S) - 1; j <= Math.floor(t[1] / S) + 1; j++) for (const d of (g.doors?.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) best = d; const d = best ?? g.nearestDoor?.(t[0], t[1], 40); return d ? [d.x, d.z, d.id] : null; }, [o.target ?? [0, 0], o.ref]);
-        const r = await goTo(door ? [door[0], door[1]] : o.target, door ? 1.2 : 4, 300, o.id); notes = `${door ? `to door ${door[2]}` : 'to the marker'} (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
+        // on another floor of the building (back to the lobby from the 11th): the elevator down to the door's level first
+        let rideNote = '';
+        if (door) { const lv = await ev((ref) => { const T = window.__T74, g = T.gameplay?.g, P = T.player.pos; const S = g?.doors?.chunkSize ?? 200; let dy = null; for (let i = Math.floor(P.x / S) - 1; i <= Math.floor(P.x / S) + 1; i++) for (let j = Math.floor(P.z / S) - 1; j <= Math.floor(P.z / S) + 1; j++) for (const d of (g?.doors?.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) dy = d.y; return { inside: !!T.interiors?.inside?.(P.x, P.y, P.z), y: P.y, doorY: dy }; }, door[2]);
+          if (lv.inside && lv.doorY != null && Math.abs(lv.y - lv.doorY) > 2) { const ride = await rideElevatorTo(lv.doorY); rideNote = `; ${ride.notes}`; } }
+        const r = await goTo(door ? [door[0], door[1]] : o.target, door ? 1.2 : 4, 300, o.id); notes = `${door ? `to door ${door[2]}` : 'to the marker'} (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})${rideNote}`;
         // at the door: nudge in until gameplay offers it (log what it offers on the way), then E
         const seen = [];
         for (let k = 0; k < 8 && door; k++) {
