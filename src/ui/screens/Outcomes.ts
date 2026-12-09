@@ -139,7 +139,7 @@ export class ReelCard extends Modal {
 
   private hospital(e: UiEvents['wasted']) {
     const rows: [string, string][] = [['Bill', usd(e.bill)], ['Paid from your pockets', usd(e.paid)]];
-    if (e.writtenOff > 0) rows.push(['Written off by the almoner', usd(e.writtenOff)]);
+    if (e.writtenOff > 0) rows.push(['Written off by the hospital', usd(e.writtenOff)]);
     if (e.debt > 0) rows.push(['Owed to the hospital', usd(e.debtTotal ?? e.debt)]);
     if (e.lostCash) rows.push(['Gone with the ambulance crew', usd(e.lostCash)]);
     if (e.ammoLost?.length) rows.push(['Loose rounds gone', takenList(e.ammoLost)]);

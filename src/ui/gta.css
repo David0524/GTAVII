@@ -712,3 +712,8 @@ body.touch .u-hud .u-clockel .date { display: none !important; }
 :root[data-motion="reduce"] .u-reel.on::before { animation: none; }
 .u-reel .rl-in { position: relative; z-index: 1; } .u-reel .rl-cue { z-index: 1; }
 .u-custody .cu-held dd { font: 500 max(13px, 1.6vh) var(--f-ui) !important; white-space: normal; max-width: 34ch; }
+/* oversight nit (board 15): custody's facts at the hospital card's row size, not tracked 10px caps */
+.u-custody .cu-facts dt { font: 400 max(13px, 1.7vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.75) !important; }
+.u-custody .cu-facts dd { font: 700 max(17px, 2.4vh) var(--f-ui) !important; color: #fff !important; }
+.u-custody .cu-facts .cu-held dd { font: 500 max(14px, 1.8vh) var(--f-ui) !important; text-align: right; }
+@media (max-height: 480px) { .u-custody .cu-facts dt { font-size: 12px !important; } .u-custody .cu-facts dd { font-size: 15px !important; } .u-custody .cu-facts .cu-held dd { font-size: 12px !important; } }
