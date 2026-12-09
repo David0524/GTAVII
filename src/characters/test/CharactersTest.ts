@@ -36,6 +36,18 @@ export async function runCharactersTest() {
   world.fog = new THREE.Fog(0x2a2522, 60, 260);
   const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 400);
   // late-afternoon light: warm key, cool sky fill, back rim
+  // &atmo=day|night|lamp: the engine's own atmosphere (sun, sky hemisphere, time of day; shadows on) instead of the studio
+  // set, so seams and skin are judged under in-game light (oversight on board 109); lamp: night plus a warm interior bulb
+  if (qp.has('atmo') && scene !== 'street') {
+    const { Atmosphere } = await import('../../world/Atmosphere');
+    const { setTime } = await import('../../world/Clock');
+    const mode = qp.get('atmo');
+    setTime(mode === 'day' ? '13:30' : '22:30');
+    const atmo = new Atmosphere(world); atmo.envEnabled = false;
+    try { atmo.enableShadows(renderer as unknown as THREE.WebGPURenderer, 2048); } catch { /* WebGL fallback: no shadows */ }
+    atmo.update();
+    if (mode === 'lamp') { const bulb = new THREE.PointLight(0xffc488, 6, 6, 2); bulb.position.set(0.9, 2.0, 1.2); bulb.castShadow = true; bulb.shadow.bias = -0.002; bulb.shadow.normalBias = 0.02; bulb.shadow.mapSize.set(1024, 1024); world.add(bulb); }
+  } else
   if (scene !== 'street') { // the street scene uses the engine's atmosphere
   if (qp.has('backlit')) {
     // backlit check (ears, nostrils, the rim of a cheek: where skin transmission and SSS show): a strong warm key from

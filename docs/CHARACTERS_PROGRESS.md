@@ -2379,3 +2379,16 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - the band's normals: now taken from our neck's surface at the hit point, no visible change.
 - **Finding.** The darker band is the head's own geometry under the jaw, which faces down. The dithered dissolve exposes our front-facing neck through it, which is lit brighter. That is the speckle "necklace".
 - **Next.** Dissolve only where the two surfaces coincide (the conformed band, where both face the same way), not over the jaw underside. Then show the in-game-lighting board (street day, interior lamp, night).
+
+### Seams under in-game light (oversight on board 109) — shot 110 (960×1200 per panel)
+- **`&atmo=day|lamp|night`.** The close-up set lit by the engine's own `Atmosphere` (sun, sky hemisphere, time of day, shadows) instead of the studio lights. `lamp` adds a warm interior bulb with a shadow bias.
+- **The speckle necklace.** It was the jaw's underside, in deep shade, dissolving over our brighter front-facing neck. The head's edge now dissolves only where the head lies on our neck (the stitched band) *and* faces forward or sideways. The jaw underside stays opaque. The fade is down to 4 mm.
+- **Results by light.**
+  - Day (13:30): clean seams on all four.
+  - Lamp: acceptable; the chin's real shadow edge lies near the seam.
+  - **Night (shown ×3 brightness): the head reads brighter and more orange than the body in dim light.** The neck shows a stepped silhouette. This is a real parity gap: the two skin materials respond differently to low light (transmission and SSS terms). Open.
+- **Still open.**
+  - Marjorie's saw-tooth collar edge.
+  - Odessa's dark band under the jaw.
+  - The night-light parity above.
+- Tests: 26 pass, 0 fail, 5 todo.
