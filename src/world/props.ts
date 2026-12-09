@@ -259,7 +259,7 @@ function buildDoors(data: ChunkData, hf: HeightFn, g: Geo, spill: UVGeo, marquee
     }
     // steps: stoop (brownstone, 4 risers + landing, cheek walls) or church steps (2 risers, wide)
     if (d.rise > 0.01) {
-      const risers = d.style === 'stoop' ? 4 : 2, r = d.rise / risers, tread = 0.3, landing = d.style === 'stoop' ? 1.2 : 0.6;
+      const risers = Math.max(d.style === 'stoop' ? 4 : 2, Math.ceil(d.rise / 0.3)) /* risers <= 0.3 m: the controller autosteps 0.4 */, r = d.rise / risers, tread = 0.3, landing = d.style === 'stoop' ? 1.2 : 0.6;
       const halfW = d.style === 'stoop' ? hw + 0.35 : hw + 1.0, col = d.style === 'stoop' ? BROWNSTONE : STONE;
       for (let k = 0; k < risers; k++) {
         const depth = landing + (risers - 1 - k) * tread, top = y0 + (k + 1) * r;
