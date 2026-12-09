@@ -36,7 +36,7 @@ export class DialogueSystem {
   private handlers: { subtitle: ((e: SubtitleEvent) => void)[]; subtitleEnd: ((e: SubtitleEndEvent) => void)[] } = { subtitle: [], subtitleEnd: [] };
   private overheard: { at: Vec3; radius: number; cancel: () => void; voice: Voice | null }[] = [];
   speakers: Record<string, Partial<SpeakerVoice>> = {};
-  stats = { lines: 0, cut: 0, placeholder: 0, rendered: 0, barks: 0 };
+  stats = { lines: 0, cut: 0, placeholder: 0, rendered: 0, barks: 0, settledBy: {} as Record<string, number> };
   /** Rendered speech; null = placeholder voice only. */
   lib: VoiceLibrary | null = null;
   /** false = never fetch content/ (hermetic tests); registered scripts still work. */
@@ -52,8 +52,10 @@ export class DialogueSystem {
     if (this.scripts.has(id)) return this.scripts.get(id)!;
     if (!this.contentEnabled) return null;
     // Narrative files are named without the 'dlg.' namespace (dlg.m01_lobby -> m01_lobby.json).
+    const deadline = performance.now() + 6000; // one budget for the whole lookup
     for (const name of [id.replace(/^dlg\./, ''), id]) {
-      try { const r = await fetch(`${this.baseUrl}content/dialogue/${name}.json`); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const s = await r.json(); this.scripts.set(id, s); void this.lib?.preload(s.lines ?? []); return s; } } catch { /* offline */ }
+      const left = (deadline - performance.now()) / 1000; if (left <= 0.05) break;
+      try { const r = await fetchWithTimeout(`${this.baseUrl}content/dialogue/${name}.json`, left); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const s = await r.json(); this.scripts.set(id, s); void this.lib?.preload(s.lines ?? []); return s; } } catch { /* offline */ }
     }
     return null;
   }
@@ -93,21 +95,36 @@ export class DialogueSystem {
 
   /** Scene dialogue. Resolves when the line is done and has been on screen long enough to read. */
   async play(scriptId: string, lineId: string, at?: Vec3, opts: { filter?: 'phone' | 'radio'; channel?: Channel } = {}): Promise<void> {
-    const s = await this.script(scriptId);
+    // Registered from the first moment, so a cut() while the script or the bank is still loading cancels this line too.
+    let cancelled = false; const early = () => { cancelled = true; }; this.loadingLines.add(early);
+    try { return await this.playLine(scriptId, lineId, at, opts, () => cancelled); } finally { this.loadingLines.delete(early); }
+  }
+  private loadingLines = new Set<() => void>();
+  private async playLine(scriptId: string, lineId: string, at: Vec3 | undefined, opts: { filter?: 'phone' | 'radio'; channel?: Channel }, cancelled: () => boolean): Promise<void> {
+    const s = await this.script(scriptId); if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
     const line = s?.lines.find((l) => l.id === lineId) ?? { id: lineId, speaker: 'unknown', text: `[missing line ${scriptId}/${lineId}]` };
     if (!line.text) return;
     this.stats.lines++;
     const id = `${scriptId}/${lineId}#${++lineSerial}`;
     const buf = this.lib ? await this.lib.get(line.speaker ?? '', line.emotion, line.text, 2) : null;
+    if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
     if (s && this.lib) { const i = s.lines.indexOf(line as Line); if (i >= 0) this.lib.prefetch(s.lines.slice(i + 1, i + 4)); }
+    // Every line settles, whatever happens to the audio: the voice ending (plus reading time), a wall-clock watchdog
+    // (a suspended or interrupted context or a stopped frame loop freezes the audio clock the voice end and sleepAudio
+    // run on), or cut() (skip, preempt, dispose). Missing clips and banks never reach here as a hang: lib.get times out
+    // and the placeholder voice plays.
     return new Promise((resolve) => {
-      const t0 = this.env.ctx.currentTime;
-      const { duration } = this.speak(line, { at, unkeyed: false, filter: opts.filter, onDone: () => {
+      const t0 = this.env.ctx.currentTime; let settled = false; let voice: Voice | null = null;
+      const finish = (cut: boolean, why: string) => { if (settled) return; settled = true; clearTimeout(wd); this.pending.delete(finish); if (why !== 'ended') this.stats.settledBy[why] = (this.stats.settledBy[why] ?? 0) + 1; if (cut) voice?.stop(0.08); this.fire('subtitleEnd', { id, cut }); resolve(); };
+      const spoken = this.speak(line, { at, unkeyed: false, filter: opts.filter, onDone: () => {
         const remain = readingTime(line.text!) - (this.env.ctx.currentTime - t0);
-        const end = () => { this.fire('subtitleEnd', { id, cut: false }); resolve(); };
-        if (remain > 0) void sleepAudio(this.env, remain).then(end); else end();
+        if (remain <= 0) return finish(false, 'ended');
+        void Promise.race([sleepAudio(this.env, remain), new Promise((res) => setTimeout(res, (remain + 0.5) * 1000))]).then(() => finish(false, 'ended'));
       } }, buf);
-      this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: Math.max(duration, readingTime(line.text!)), channel: opts.channel ?? (opts.filter === 'phone' ? 'phone' : 'scene'), at });
+      voice = spoken.voice; const hold = Math.max(spoken.duration, readingTime(line.text!));
+      const wd = setTimeout(() => finish(false, 'watchdog'), (hold + LINE_GRACE_S) * 1000);
+      this.pending.add(finish);
+      this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: hold, channel: opts.channel ?? (opts.filter === 'phone' ? 'phone' : 'scene'), at });
     });
   }
 
@@ -129,7 +146,9 @@ export class DialogueSystem {
           const buf = this.lib ? await this.lib.get(line.speaker ?? '', line.emotion, line.text, 1.5) : null;
           if (cancelled) return;
           const done = new Promise<void>((res) => {
-            const { voice, duration } = this.speak(line, { at: o.at, unkeyed: true, gain: o.falloff === 'hard' ? 1.2 : 1, onDone: () => res() }, buf);
+            let ok = false; const settle = () => { if (!ok) { ok = true; res(); } };
+            const { voice, duration } = this.speak(line, { at: o.at, unkeyed: true, gain: o.falloff === 'hard' ? 1.2 : 1, onDone: settle }, buf);
+            setTimeout(settle, (Math.max(duration, readingTime(line.text!)) + LINE_GRACE_S) * 1000); // a frozen audio clock can't stall the conversation
             current = voice; entry.voice = voice;
             this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: Math.max(duration, readingTime(line.text!)), channel: 'ambient', overheard: true, at: o.at });
           });
@@ -176,10 +195,20 @@ export class DialogueSystem {
   }
 
   private dist(p: Vec3) { const l = this.env.vm.listener.position; return Math.hypot(p[0] - l[0], p[2] - l[2]); }
-  dispose() { for (const o of this.overheard) o.cancel(); this.overheard = []; }
+  /** Stop every scene line now (skip, preempt, a cutscene ending): each pending play() resolves, subtitles end as cut. */
+  cut() { for (const c of [...this.loadingLines]) c(); for (const f of [...this.pending]) f(true, 'cut'); }
+  private pending = new Set<(cut: boolean, why: string) => void>();
+  dispose() { this.cut(); for (const o of this.overheard) o.cancel(); this.overheard = []; }
 }
 
 /** Sleep in audio time (pauses with the context; works offline). */
+/** Seconds past a line's own length (or reading time) before the wall-clock watchdog settles it. */
+export const LINE_GRACE_S = 1.5;
+/** fetch with a wall-clock timeout (a stalled request must not hold a line or a mission start). */
+export async function fetchWithTimeout(url: string, seconds: number): Promise<Response> {
+  const ac = typeof AbortController !== 'undefined' ? new AbortController() : null; const t = setTimeout(() => ac?.abort(), seconds * 1000);
+  try { return await fetch(url, ac ? { signal: ac.signal } : undefined); } finally { clearTimeout(t); }
+}
 export function sleepAudio(env: Env, s: number): Promise<void> {
   return new Promise((res) => { const until = env.ctx.currentTime + s; const tick = () => { if (env.ctx.currentTime >= until || !env.live && env.ctx.currentTime >= until) res(); else waiters.push({ until, res, ctx: env.ctx }); }; tick(); });
 }

@@ -11,6 +11,11 @@
  */
 import { voiceKey } from './voiceKey';
 import { findMarker } from './bankMarker';
+import { fetchWithTimeout } from './dialogue';
+
+/** Wall-clock limits: a stalled download or decode must never hold a line, a mission start or a loading screen. */
+const FETCH_S = 20, DECODE_S = 15, PRELOAD_S = 10;
+const within = <T,>(p: Promise<T>, s: number, v: T): Promise<T> => Promise.race([p, new Promise<T>((res) => setTimeout(() => res(v), s * 1000))]);
 
 interface Entry { dur: number; bank?: string; off?: number; speaker?: string }
 interface Bank { opus: string; aac: string; dur: number; onset: number }
@@ -76,13 +81,13 @@ export class VoiceLibrary {
   /** Load the banks these lines are in (a mission or scene starting), without slicing anything yet. */
   preload(lines: { speaker?: string; emotion?: string; text?: string }[]): Promise<unknown> {
     const names = new Set<string>(); for (const l of lines) if (l.text && l.speaker) { const b = this.bankOf(l.speaker, l.emotion, l.text); if (b) names.add(b); }
-    return Promise.all([...names].map((n) => this.loadBank(n)));
+    return within(Promise.all([...names].map((n) => this.loadBank(n))), PRELOAD_S, []);
   }
 
   /** Load every bank holding lines by these speakers (a loading screen: the bark pools the player will hear first). */
   preloadSpeakers(speakers: string[]): Promise<unknown> {
     const want = new Set(speakers), names = new Set<string>(); for (const e of Object.values(this.files)) if (e.bank && e.speaker && want.has(e.speaker)) names.add(e.bank);
-    return Promise.all([...names].map((n) => this.loadBank(n)));
+    return within(Promise.all([...names].map((n) => this.loadBank(n))), PRELOAD_S, []);
   }
 
   private async slice(e: Entry): Promise<AudioBuffer | null> {
@@ -98,9 +103,10 @@ export class VoiceLibrary {
     const meta = this.banks[name]; if (!meta) return Promise.resolve(null);
     p = (async () => {
       try {
-        const r = await fetch(this.baseUrl + (this.codec === 'opus' ? meta.opus : meta.aac)); if (!r.ok) throw new Error(String(r.status));
+        const r = await fetchWithTimeout(this.baseUrl + (this.codec === 'opus' ? meta.opus : meta.aac), FETCH_S); if (!r.ok) throw new Error(String(r.status));
         const ab = await r.arrayBuffer(); this.stats.downloadedBytes += ab.byteLength; this.stats.fetched++;
-        let buf = await this.ctx.decodeAudioData(ab);
+        const dec = await within(this.ctx.decodeAudioData(ab).catch(() => null), DECODE_S, null); if (!dec) throw new Error('decode failed or timed out');
+        let buf = dec;
         if (buf.sampleRate > BANK_SR && typeof OfflineAudioContext !== 'undefined') {
           const oc = new OfflineAudioContext(1, Math.max(1, Math.floor(buf.length * BANK_SR / buf.sampleRate)), BANK_SR), s = oc.createBufferSource(); s.buffer = buf; s.connect(oc.destination); s.start(); buf = await oc.startRendering(); s.disconnect();
         }
@@ -124,7 +130,7 @@ export class VoiceLibrary {
 
   /** Older manifests: one file per line. */
   private async fetchLine(k: string): Promise<AudioBuffer | null> {
-    const r = await fetch(`${this.baseUrl}audio/voice/${k}.${this.codec === 'opus' ? 'webm' : 'm4a'}`); if (!r.ok) throw new Error(String(r.status));
+    const r = await fetchWithTimeout(`${this.baseUrl}audio/voice/${k}.${this.codec === 'opus' ? 'webm' : 'm4a'}`, FETCH_S); if (!r.ok) throw new Error(String(r.status));
     const ab = await r.arrayBuffer(); this.stats.downloadedBytes += ab.byteLength; this.stats.fetched++;
     return this.ctx.decodeAudioData(ab);
   }
