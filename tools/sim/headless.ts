@@ -13,6 +13,7 @@
  *   - determinism: two runs with the same seed produce identical state hashes
  * Writes docs/sim_test_report.json. Exit code 1 on failure.
  */
+import { runOccupancyTest } from './occupancy';
 import fs from 'node:fs';
 import path from 'node:path';
 import { RemoteSimulation, serveSimulation, portPair } from '../../src/sim/remote';
@@ -843,6 +844,11 @@ async function main() {
   if (!full.doors.entered || !full.doors.exited) problems.push(`door traffic inactive: ${JSON.stringify(full.doors)}`);
   if (!full.subway.stations || !full.events.trainArriving) problems.push(`subway inactive: ${JSON.stringify(full.subway)}`);
   if (full.wildlife.peakVisible === 0 || full.wildlife.startles === 0) problems.push(`wildlife inactive: ${JSON.stringify(full.wildlife)}`);
+  { // hero interior occupancy (tools/sim/occupancy.ts: budget, prio-1 always, queues, hours, adults only, no overlaps)
+    const occ = runOccupancyTest(SEED, () => {});
+    report.occupancy = occ.report;
+    for (const f of occ.fail) problems.push(`occupancy: ${f}`);
+  }
   report.pass = problems.length === 0; report.problems = problems;
   fs.writeFileSync(path.join(ROOT, 'docs/sim_test_report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ high: { ...full, examples: undefined }, low: { stepMs: low.stepMs, final: low.final, failures: low.failures, events: low.events }, determinism: report.determinism, response: report.response }, null, 1));

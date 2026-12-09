@@ -36,6 +36,8 @@ export { DOOR_RATES } from './doors';
 export type { Station, TrainCall } from './subway';
 export type { ParkingRule } from './parking';
 import { contraStats } from './contraflow';
+import { InteriorOccupancy, type OccSlot, type OccTier, type OccupantView } from './occupancy';
+export type { OccSlot, OccTier, OccupantView } from './occupancy';
 import { policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
 export type { PoliceGoal, PoliceView } from './police';
 export type { WildlifeView } from './wildlife';
@@ -78,6 +80,14 @@ export const SIM_DT = 1 / 30;
 export class Simulation {
   readonly vehicles: readonly TrafficVehicleView[] = [];
   readonly peds: readonly PedView[] = [];
+  /**
+   * People inside the hero interiors that are streamed in (src/sim/occupancy.ts): AgentView-shaped, so the crowd
+   * renderer can draw them with the street crowd (crowd.setAgents([...sim.peds, ...sim.occupants])). Their own budget
+   * (setInteriorTier), not the street's. pose/tag/booth/order say what the slot asked for.
+   */
+  get occupants(): readonly OccupantView[] { return this.occ?.views ?? []; }
+  private occ: InteriorOccupancy | null = null;
+  private calDay = 0; private calWeekday = 5;
   /** Pigeons and rats near the focus (one view per animal; instance them). */
   get wildlife(): readonly WildlifeView[] {
     if (!this.horses?.list.length) return this.wild?.views ?? [];
@@ -208,6 +218,7 @@ export class Simulation {
     while (this.acc >= SIM_DT && steps < 6) { this.step(SIM_DT); this.acc -= SIM_DT; steps++; }
     if (steps === 6) this.acc = 0;
     this.writeViews(this.acc / SIM_DT);
+    if (this.occ?.shown().length) { const v = S.view; this.occ.update(Math.min(dt, 0.25), this.calDay * 1440 + this.minute, this.calWeekday, v ? { x: v.x, y: this.camY, z: v.z, dx: v.dx, dz: v.dz } : { x: focus.x, z: focus.z }); }
     this.lastUpdateMs = performance.now() - t0;
     this.lastSteps = steps;
   }
@@ -807,6 +818,23 @@ export class Simulation {
   private hydrantObs: { x: number; z: number; r: number }[] = [];
   setClock(minutesSinceMidnight: number): void { this.minute = ((minutesSinceMidnight % 1440) + 1440) % 1440; }
   setWeather(w: 'clear' | 'overcast' | 'rain'): void { this.weather = w; }
+  /** Calendar for the interiors' hours (paydays, weekends): day count since the start and weekday (0 = Sunday). */
+  setCalendar(day: number, weekday: number): void { this.calDay = Math.max(0, Math.floor(day)); this.calWeekday = ((Math.floor(weekday) % 7) + 7) % 7; }
+  /**
+   * A hero interior's rooms streamed in: its role slots in WORLD space (Interiors.slots(id), with the SlotOut fields
+   * pose/line/order/serves/prio/hours/tag/walk/booth passed through; yaw = facing (sin, cos)) and its street doors
+   * (just inside each, on the floor) for people to leave by. Occupants appear in `occupants` from the next update.
+   */
+  interiorShown(interiorId: string, slots: OccSlot[], exits: { x: number; z: number }[] = []): void {
+    (this.occ ??= new InteriorOccupancy(this.opts.seed >>> 0)).show(interiorId, slots, exits);
+  }
+  /** Its rooms streamed out: its occupants go. */
+  interiorHidden(interiorId: string): void { this.occ?.hide(interiorId); }
+  /** How many occupants are drawn per hero: low 10 (8-12 asked), medium 20, high 40. */
+  setInteriorTier(tier: OccTier): void { (this.occ ??= new InteriorOccupancy(this.opts.seed >>> 0)).tier = tier; }
+  /** Camera height (multi-storey heroes: people on the camera's floor count more). Optional. */
+  setCameraHeight(y: number): void { this.camY = y; }
+  private camY: number | undefined = undefined;
   /** Optional hook: spawn-probability multiplier (0..1) by place, e.g. per district. */
   setDensityHook(fn: ((x: number, z: number, kind: 'vehicle' | 'ped') => number) | null) { this.densityHook = fn; }
   /**

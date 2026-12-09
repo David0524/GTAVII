@@ -961,6 +961,87 @@ Strip: docs/herald_corner_round2_strip.jpg, street level by the subway rail, bef
 
 vs GTA V / VI / RDR2: GTA V's ambient peds never queue at corners at all (they spawn round you and wander); RDR2's Saint Denis crowds do push past each other with shoulder checks, which is what "excuse me" approximates. Herald now reads as a moving crowd that waits at the kerb, closer to RDR2 than GTA V. GTA VI's dense Vice City crowds are the bar: we still have one walking line per sidewalk side and no shoulder-turn animation when easing past.
 
+## Hero interior occupancy: people in the precinct, the ER, the bank, the lobbies, the cinema
+
+**Contract.** Interiors lays role slots at full capacity (interiors bee9a79b: precinct 28, ER 32, bank 23, Arden 21,
+Velvet Moon 517). The sim fills them for the hour and shows the most relevant few. The code is
+`src/sim/occupancy.ts`; the Simulation API is:
+- `interiorShown(id, worldSlots, streetDoors)` and `interiorHidden(id)`;
+- `setInteriorTier('low' | 'medium' | 'high')`, `setCalendar(day, weekday)` and `setCameraHeight(y)`;
+- `sim.occupants`, AgentView-shaped, also carried over the worker port.
+
+**Who.** Staff (`staff_*`) and residents fill their slots whenever their hours say open:
+- bank tellers 09:00–15:00;
+- cinema house staff 12:00–01:00 by default;
+- the precinct, the ER and the hotel desk all night.
+
+Staff are the same people for the whole shift (06–14, 14–22, 22–06). The public fills by the hour:
+
+| Role | Fill by time |
+| --- | --- |
+| ER waiting room | 30% at 4 am, 60% in the evening |
+| Bank line | longest at lunch, and longest on a Friday |
+| Precinct (desk line, complainants, detainees) | busiest at night |
+| Cinema audience | by its showings (none at 10:00, the house at 21:00) |
+| Bar stools | evening |
+
+Other rules:
+- Relatives stand only beside an occupied bed.
+- The faces are a hash of (seed, slot, hour): leaving and coming back within the hour finds the same people.
+- Story slots (Whitlock, Marcus, Rita, the screening leads), vehicle slots and the kerb ambulance are never filled.
+- Adults only: no role describing a child is ever filled; the test checks every hero slot.
+
+**How many are drawn.** The budget is separate from the street crowd: Low 10 (8–12 asked), Medium 20, High 40.
+1. Priority-1 roles are always drawn (desk sergeant, triage nurse, head teller, guard, hotel clerk, cinema cashier).
+2. The rest are ranked by camera relevance: distance, people in front of the camera count more, and people on the
+   camera's floor count more.
+3. A queue is drawn from its head backwards.
+4. Hysteresis stops people swapping in and out as the camera turns.
+5. People who change at the hour stay until nobody is looking.
+
+**Life.**
+- Queues are served by the slots that `serve` them.
+  - Bank: the head goes up to the nearest free window. They step sideways out of the line first, then the line
+    shuffles up.
+  - Precinct: the head is at the desk already, so they're served where they stand.
+- Service takes 1–3 minutes (35 customers in 10 minutes across 8 windows on a Friday at lunch).
+- Served people walk out of the nearest street door. Newcomers join the back only where the camera isn't looking.
+- Staff with `walk` make rounds: the charge nurse visits the bays, and the ushers move between the aisle heads. They
+  stand beside a bed, not along it, on a spot that keeps clear of everyone else's post, and walk round people in the
+  way.
+
+**Test** (`tools/sim/occupancy.ts`, in test:sim; the fixture is interiors' hero slots dumped from bee9a79b).
+
+For every hero, on Low and High, at 04:00, Friday 12:30 and 20:30:
+- the tier's budget is never exceeded;
+- every priority-1 role that is open is drawn;
+- no non-person slot is filled;
+- each queue is drawn from its head;
+- no two occupants stand closer than 0.35 m.
+
+Plus:
+- the bank is shut at night, and its Friday lunch line is at least 4 long with at least 3 served in 10 minutes;
+- ER relatives only stand beside occupied beds, and the waiting room is busier at 20:30 than at 04:00 (7 vs 3);
+- the cinema is empty at 10:00 and its budget is full at the 21:00 show;
+- the same faces return within the hour, and staff are the same within a shift.
+
+Passes on seeds 1974, 7, 42 and 101.
+
+**Waiting on.** Until these land, occupants appear only through the API (headless):
+- **Engine** (`src/main.ts`): call `sim.interiorShown(id, it.slots(id), doors)` on `onBuilt`, `sim.interiorHidden` on
+  `onUnloaded`, and `setInteriorTier` from quality, and draw `[...sim.peds, ...sim.occupants]` through the crowd.
+- **Interiors:** `Interiors.slots()` should pass the new SlotOut fields through, and a world-space street-door query
+  is needed.
+- **Characters:** poses for `act:sitstoop` (seated) and a bed pose. `lie` uses the `down` clip for now.
+
+**vs GTA V / VI / RDR2.**
+- **GTA V:** interiors are mostly empty shells, with a few scripted peds in stores. The precinct and hospital
+  interiors here have a working front desk and a waiting room that fills by the hour.
+- **GTA VI (as shown):** busy interiors (clubs, stores) built from scenario points. This is the same model: authored
+  slots and roles, with a budget and camera relevance deciding who is drawn.
+- **RDR2:** a bank or saloon has staff on fixed hours and regulars who come back. This matches: the staff work
+  shifts, the bank shuts at 15:00, the faces stay for the hour, and the line is served and moves up.
+
 ## Madison Sq at 20:20: the "parade line" was a deadlock, not a queue
 
 **What it was.** Seed 7, 20:20, crosswalk 589 (park side of Madison Sq): the line along the park-edge sidewalk
