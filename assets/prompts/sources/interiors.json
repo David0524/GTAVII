@@ -1898,5 +1898,43 @@
       "no real brand or logo"
     ],
     "priority": 2
+  },
+  {
+    "id": "int.corwin_notice_rules",
+    "file": "int_corwin_notice_rules.png",
+    "owner": "interiors",
+    "use": "Corwin upper-floor corridor house rules (0.28 × 0.36 m); ingest to art/interiors/corwin_notice_rules.png",
+    "aspect": "0.78:1",
+    "size": "780×1000",
+    "sizeFinal": true,
+    "prompt": "Create an old printed hotel rules card in a cheap black dime frame with a cracked glass corner: black letterpress capitals on a cream card gone tea-brown with age, a thin printed border, one line per rule with \"CORWIN HOTEL\" large at the top. Fly specks, a water ring at the bottom edge. Each \" / \" in the text below is a line break. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"CORWIN HOTEL / HOUSE RULES / NO COOKING IN ROOMS / NO HOT PLATES / NO VISITORS AFTER 11 P.M. / RADIOS OFF BY 10 P.M. / NOTHING ON THE WINDOW LEDGES / RENT DUE MONDAY BY NOON / — THE MANAGEMENT\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.78:1.",
+    "text": "CORWIN HOTEL / HOUSE RULES / NO COOKING IN ROOMS / NO HOT PLATES / NO VISITORS AFTER 11 P.M. / RADIOS OFF BY 10 P.M. / NOTHING ON THE WINDOW LEDGES / RENT DUE MONDAY BY NOON / — THE MANAGEMENT",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the card fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 1
+  },
+  {
+    "id": "int.corwin_notice_bath",
+    "file": "int_corwin_notice_bath.png",
+    "owner": "interiors",
+    "use": "Corwin shared-bathroom door notice (0.30 × 0.22 m); ingest to art/interiors/corwin_notice_bath.png",
+    "aspect": "1.36:1",
+    "size": "1360×1000",
+    "sizeFinal": true,
+    "prompt": "Create a hand-lettered notice on a grey shirt-laundry cardboard: the first four lines in black marker capitals, slightly crooked, thumbtacked at the corners, curled with steam damp. The last line, \"WHAT HOT WATER?\", is a different hand in soft pencil, small and slanted, squeezed under the rest. Each \" / \" in the text below is a line break. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"BATH IS FOR ALL ON THIS FLOOR / 20 MIN. — KNOCK FIRST / CLEAN THE TUB AFTER YOU / HOT WATER 6 TO 9 A.M. / WHAT HOT WATER?\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.36:1.",
+    "text": "BATH IS FOR ALL ON THIS FLOOR / 20 MIN. — KNOCK FIRST / CLEAN THE TUB AFTER YOU / HOT WATER 6 TO 9 A.M. / WHAT HOT WATER?",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the card fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 1
   }
 ]
