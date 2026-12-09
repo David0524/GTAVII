@@ -14,6 +14,7 @@ import * as G from '../../kit/propsGap';
 import * as D from '../../kit/dress';
 import { type GenCtx, WALL_T, PARTY, fitRect, revealBox } from '../common';
 import { facadeOpenings, ambulanceSpan } from '../../facade';
+import { wallGrime, wornLane, paperLitter } from './pennDress';
 
 const TILE = tint(M.subway, '#d6d8c8');            // glazed wall tile to dado height
 const PAINT = tint(M.plasterGreen, '#b8c4ae');     // hospital green above
@@ -146,7 +147,7 @@ export function genHospitalER(c: GenCtx) {
   k.at(0, () => G.wallPayphone(k, { x: wx1 - 0.02, z: WALL_T + 1.2, yaw: Math.PI / 2 }, 'ER payphone'));
   k.marker('spawn', wx0 + W * 0.3, 0, WALL_T + 1.0, 'respawn after death (Pennington General)');
   k.marker('wait', wx0 + 0.9, 0.45, WALL_T + 1.2, 'waiting-room seats');
-  for (let x = wx0 + 1.5; x < wx1; x += 3) P.fluorescent(k, x, (WALL_T + zWait) / 2, H, 1.22, 2.4, 0, r.chance(0.2) ? 1 : 0);
+  for (let x = wx0 + 1.5; x < wx1; x += 3) P.fluorescent(k, x, (WALL_T + zWait) / 2, H, 1.22, 1.25, 0, x > wx0 + 4 && x < wx0 + 7.5 ? 1 : 0);   // v3: dimmer, one tube out
   // ------------------------------------------------ corridor with the nurses' station
   const hall = k.cell('er_hall', [x0, 0, zWait, x1, H, zHall1], 0);
   const doorX = wx0 + W * 0.3;
@@ -181,7 +182,7 @@ export function genHospitalER(c: GenCtx) {
   k.slot('charge_nurse', ncx, 0, ncz - 0.1, 0);
   k.marker('service', ncx, 0, ncz - 1.4, "nurses' station");
   P.fluorescent(k, ncx, ncz - 0.4, H, 1.22, 2.6, Math.PI / 2);
-  P.fluorescent(k, x0 + FW * 0.25, (zWait + zHall1) / 2, H, 1.22, 2.2, Math.PI / 2);
+  P.fluorescent(k, x0 + FW * 0.25, (zWait + zHall1) / 2, H, 1.22, 1.4, Math.PI / 2, 1);   // v3: the corridor's far tube is out
   // ------------------------------------------------ treatment bays + trauma room
   const bays = k.cell('er_bays', [x0, 0, zHall1, x1, H, zEnd], 0);
   k.room(x0, zHall1, x1, zEnd, 0, H, { floor: tint(M.lino, '#8a8a78'), wall: TILE, ceiling: M.acoustic }, {}, { skip: ['z0'] });
@@ -204,7 +205,7 @@ export function genHospitalER(c: GenCtx) {
     k.marker('bed', (a + b) / 2, 0.78, zEnd - bd / 2, `treatment bay ${q + 1}`);
     if (r.chance(0.5)) k.slot('patient', (a + b) / 2, 0.78, zEnd - bd / 2, 0);
     if (q === nBays - 1) k.marker('hide', (a + b) / 2, 0, zb0 + 0.3, 'behind a drawn curtain');
-    P.fluorescent(k, (a + b) / 2, zEnd - bd / 2, H, 1.22, 2.0, Math.PI / 2, r.chance(0.15) ? 1 : 0);
+    P.fluorescent(k, (a + b) / 2, zEnd - bd / 2, H, 1.22, 1.3, Math.PI / 2, q === 1 ? 1 : 0);
   }
   // trauma room: half-glazed partition, the big round surgical lamp, a table, instrument trolley
   k.wall(bx1 + 0.15, zEnd, bx1 + 0.15, zHall1 + 0.6, 0, H, TILE, 1, [{ s0: 0.5, s1: (zEnd - zHall1 - 0.6) - 0.5, y0: 1.1, y1: 2.2 }]);
@@ -347,4 +348,43 @@ export function genHospitalER(c: GenCtx) {
     for (let q = 0; q < 4; q++) k.box(x0 + 1.4 + q * 0.4, 1.4 + (q % 2) * 0.1, zWait + 0.02, x0 + 1.7 + q * 0.4, 1.8 + (q % 2) * 0.1, zWait + 0.025, tint(M.paper, q % 2 ? '#f0e8d0' : '#e0e8f0'), { occlude: false });
     k.box(x0 + 0.01, 0.95, zWait + 0.2, x0 + 0.06, 1.0, zHall1 - 0.2, STEEL, { occlude: false });   // a handrail down the wall
   }
+
+  // ------------------------------------------------ art pass v3 (9 Dec, Arden/Herald grammar): practical pools, grime, wear,
+  // the debris of a busy night, parody signage
+  const STAIN = tint(M.concrete, '#4a2a20'), GAUZE = tint(M.paper, '#ece8de'), RED = tint(M.paintRed, '#a82018');
+  // waiting room: a soda machine humming in the corner (its lit front is a practical), the TV's blue spill, ash stands
+  k.use(wait);
+  { const f = { x: wx1 - 0.42, z: WALL_T + 2.6, yaw: -Math.PI / 2 };
+    G.bb(k, f, -0.4, 0, -0.32, 0.4, 1.75, 0.32, RED, 0.02, { collide: 'cover' });
+    G.bb(k, f, -0.32, 0.85, 0.32, 0.32, 1.6, 0.34, tint(M.bulb, '#f4ece0', { e: 0.9 }), 0.005, { occlude: false });
+    G.bb(k, f, 0.18, 0.5, 0.32, 0.3, 0.7, 0.35, M.steel, 0.005, { occlude: false }); G.bb(k, f, -0.3, 0.12, 0.32, 0.3, 0.22, 0.36, tint(M.steel, '#3a3a34'), 0.005, { occlude: false });
+    const [ax, az] = P.toWorld(f, 0, 0.345); k.artSlot('sign', ax, 1.22, az, 0.6, 0.7, -1, 0, undefined, 'brand.cola_coma');
+    const [lx, lz] = P.toWorld(f, 0, 0.9); k.light(lx, 1.2, lz, [1, 0.86, 0.82], 1.7, 'bulb'); }
+  k.light(wx0 + 0.9, 2.3, zWait - 1.4, [0.6, 0.72, 1.0], 1.3, 'bulb');   // TV spill
+  k.at(0, () => { for (const z of [WALL_T + 1.75, WALL_T + 3.95]) if (z < zWait - 1.0) { const x = wx0 + W * 0.5 + 0.35; k.cyl(x, 0, z, 0.13, 0.04, M.steel, 10); k.cyl(x, 0.04, z, 0.04, 0.6, M.steel, 8); k.cyl(x, 0.64, z, 0.14, 0.05, M.steel, 12); k.cyl(x, 0.69, z, 0.11, 0.004, tint(M.concrete, '#c8c0a8'), 10); } });
+  k.artSlot('poster', wx0 + 0.006, 1.95, WALL_T + 2.4, 0.6, 0.85, 1, 0, undefined, 'brand.ghoul');
+  wallGrime(k, wx0, zWait - 0.1, wx0, WALL_T + 0.1, 1, 0, 0, 1.4, 4);
+  wallGrime(k, wx1, WALL_T + 0.1, wx1, zWait - 0.1, -1, 0, 0, 1.4, 3);
+  wornLane(k, wx0 + W * 0.3, WALL_T + 0.4, (tx0 + tx1) / 2, zWait - 0.9, 1.1, 0);
+  wornLane(k, wx0 + W * 0.3, WALL_T + 0.4, wx0 + W * 0.3, zWait - 0.2, 1.0, 0);
+  for (let q = 0; q < 4; q++) paperLitter(k, wx0 + 0.5 + r.range(0, W * 0.5), 0, WALL_T + 0.6 + r.range(0, zWait - WALL_T - 1.4));
+  for (let q = 0; q < 6; q++) k.cyl(wx0 + W * 0.5 + r.range(0, 1), 0.001, WALL_T + 1 + r.range(0, 3), 0.004, 0.006, tint(M.paper, '#d8d0b8'), 4);
+  // corridor: a gurney parked against the wall with its sheet thrown back, a canvas laundry hamper, the gurney lane, a
+  // coffee-brand calendar by the station
+  k.use(hall);
+  k.at(0, () => { gurney(k, x0 + 1.4, zWait + 0.5, Math.PI / 2); k.cyl(x1 - 0.5, 0, zWait + 0.45, 0.28, 0.85, tint(M.fabricCamel, '#c8c0a8'), 10, { top: false }); for (let q = 0; q < 3; q++) k.box(x1 - 0.66 + q * 0.04, 0.85, zWait + 0.3 + q * 0.05, x1 - 0.36 + q * 0.03, 0.88, zWait + 0.6, GAUZE, { occlude: false }); });
+  wornLane(k, x0 + 0.5, (zWait + zHall1) / 2 + 0.2, x1 - 0.5, (zWait + zHall1) / 2 + 0.2, 1.2, 0);
+  { const cz = (zWait + zHall1) / 2 + 0.3; k.box(x1 - 0.02, 1.4, cz - 0.2, x1 - 0.015, 2.0, cz + 0.2, tint(M.paper, '#f0ead8'), { occlude: false }); k.artSlot('calendar', x1 - 0.022, 1.7, cz, 0.38, 0.58, -1, 0, undefined, 'brand.chock_nerves'); }
+  wallGrime(k, x0, zHall1 - 0.05, x0, zWait + 0.05, 1, 0, 0, 1.4, 1);
+  // bays: an exam lamp on a stand in every other bay throwing a hard pool on the gurney, the rest of the room left dimmer;
+  // dried stains, torn dressing wrappers and a kidney dish on the floor
+  k.use(bays);
+  for (let q = 0; q < nBays; q += 2) { const a = x0 + q * bw, lx = a + 0.35, lz = zEnd - bd / 2 + 0.6;
+    k.at(0, () => { k.cyl(lx, 0, lz, 0.2, 0.03, STEEL, 10); k.cyl(lx, 0.03, lz, 0.015, 1.5, STEEL, 6); k.tube([lx, 1.53, lz], [lx + 0.45, 1.55, lz - 0.25], 0.012, STEEL, 5); k.cyl(lx + 0.47, 1.4, lz - 0.26, 0.13, 0.14, ENAMEL, 12, { r1: 0.06 }); k.record('lamp_shade', lx + 0.34, 1.4, lz - 0.39, lx + 0.6, 1.54, lz - 0.13); });
+    k.light(lx + 0.47, 1.35, lz - 0.26, [1, 0.96, 0.88], 2.6, 'shade'); }
+  for (let q = 0; q < nBays; q++) { const a = x0 + q * bw, cx = a + bw / 2;
+    if (q % 2) k.cyl(cx + r.range(-0.4, 0.4), 0.001, zEnd - bd + 0.5 + r.range(0, 0.4), r.range(0.06, 0.14), 0.0015, STAIN, 10);
+    for (let t = 0; t < 3; t++) k.box(cx - 0.6 + r.range(0, 1.2), 0.001, zEnd - bd + 0.3 + r.range(0, 0.5), cx - 0.52 + r.range(0, 1.2), 0.004, zEnd - bd + 0.42 + r.range(0, 0.5), GAUZE, { occlude: false }); }
+  wornLane(k, x0 + 0.5, zEnd - bd - 0.6, bx1 - 0.3, zEnd - bd - 0.6, 1.2, 0);
+  wallGrime(k, x0, zEnd - 0.05, x0, zHall1 + 0.05, 1, 0, 0, 1.4, 2);
 }
