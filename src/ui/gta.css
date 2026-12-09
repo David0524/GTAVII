@@ -637,3 +637,29 @@ body.touch .u-hud .u-weapon .ct { font-size: 15px !important; }
 /* the chip needs its own ground: the street-drawn gun is dark metal, lost on dark trees at night */
 body.touch .u-hud .u-weapon { background: rgba(10,10,10,.55) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14) !important; border-radius: 8px !important; }
 body.touch .u-hud .u-weapon .art img { filter: drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 1px 2px rgba(0,0,0,.6)) !important; }
+/* ---- the Pocketbook in real hands (oversight: the typed, letter-spaced caps were the last "UI kit" tell). One OFL hand
+   per lead (public/fonts/LICENSES.md); names stay in Teddy's block capitals, the notes in his ordinary print; every line
+   sits a little off the rule, as a hand does */
+.pb-teddy_arce { --hand: 'Patrick Hand', 'Arial Narrow', sans-serif; text-transform: none; letter-spacing: 0; }
+.pb-delphine_moore { --hand: 'Caveat', 'Segoe Script', cursive; font-style: normal; }
+.pb-nick_varelas { --hand: 'Cedarville Cursive', 'Segoe Script', cursive; font-style: normal; }
+.u-hub .pb .pb-line, .u-hub .pb .pb-line * { letter-spacing: 0 !important; }
+.u-hub .pb-teddy_arce .pb-line, .u-hub .pb-teddy_arce .pb-line *, .u-hub .pb-teddy_arce .pb-head b { text-transform: none !important; letter-spacing: .01em !important; }
+.u-hub .pb-teddy_arce .pb-name, .u-hub .pb-teddy_arce .pb-head b { text-transform: uppercase !important; letter-spacing: .04em !important; }
+.pb .pb-line { font-size: max(19px, 2.4vh); }
+.pb-delphine_moore .pb-line { font-size: max(22px, 2.8vh); } .pb-delphine_moore .pb-head b { font-size: max(30px, 3.6vh); font-weight: 700; }
+.pb-nick_varelas .pb-line { font-size: max(18px, 2.3vh); line-height: 1.7; }
+.pb .pb-line > span { display: block; transform-origin: 0 50%; }
+.pb .pb-line:nth-child(3n+1) > span:nth-child(2n+1) { transform: translateY(.06em) rotate(-.35deg); }
+.pb .pb-line:nth-child(3n+1) > span:nth-child(2n) { transform: translate(.15em, -.04em) rotate(.25deg); }
+.pb .pb-line:nth-child(3n+2) > span:nth-child(2n+1) { transform: translate(-.1em, -.05em) rotate(.3deg); }
+.pb .pb-line:nth-child(3n+2) > span:nth-child(2n) { transform: translateY(.07em) rotate(-.2deg); }
+.pb .pb-line:nth-child(3n) > span:nth-child(2n+1) { transform: translate(.08em, .03em) rotate(-.15deg); }
+.pb .pb-line:nth-child(3n) > span:nth-child(2n) { transform: translateY(-.05em) rotate(.4deg); }
+.pb .pb-line > span.pb-go { transform: none !important; }
+
+/* ---- desktop top-right cluster at GTA's couch distance (oversight: the 1080p meter and readout read small beside the phone) */
+body:not(.touch) .u-hud .u-stars { transform: scale(1.5); transform-origin: 100% 0; }
+body:not(.touch) .u-hud .u-weapon { transform: scale(1.5); transform-origin: 100% 0; top: calc(max(22px, 2.4vh) + 1.5 * max(30px, 4.6vh) + max(26px, 3vh) + var(--safe-t)) !important; }
+.pb .pb-name { display: flex !important; justify-content: space-between; align-items: baseline; gap: 1.2em; }
+.pb .pb-name .pb-phone { flex: none; white-space: nowrap; font-style: normal; opacity: .85; }
