@@ -4,7 +4,7 @@ import { inPoly, wrapAngle } from '../core/vec';
 import type { WorldQuery } from '../core/world';
 import type { PrecinctDef } from '../data/schema';
 import { MAX_HEAT, reportSeverity, SEVERITY, type CrimeKind } from './crime';
-import { describeText, match, merge, observe, type Appearance, type Description } from './description';
+import { describeText, match, merge, observe, type Appearance, type Description, normalizeDescription } from './description';
 import type { FiledReport } from './witnesses';
 import { makeStamina, stepStamina, tiredMul, type StaminaState } from '../player/stamina';
 import { TUNE } from '../tuning';
@@ -215,6 +215,9 @@ export class Police extends Emitter<PoliceEvents> {
 
   /** A witness got through. Merge with a matching open report in the same house, or open a new one. */
   file(f: FiledReport): Report {
+    // a report from outside (UI, engine, a hand-built test) may leave out optional parts: one bad report must not
+    // throw inside the frame loop (UI WS9: a report with no `clothes` stopped the world drawing until reload)
+    f = { ...f, kinds: Array.isArray(f.kinds) ? f.kinds : [], desc: normalizeDescription(f.desc) };
     const pct = this.precinctAt(f.crimeAt[0], f.crimeAt[1]);
     let r = this.reports.find((x) => x.precinct === pct.id && x.perp === f.perp && Math.hypot(x.crimeAt[0] - f.crimeAt[0], x.crimeAt[1] - f.crimeAt[1]) < 500);
     // NOTE: merging keys on the perp id for robustness; descriptions are merged so what police KNOW is still only what was reported.

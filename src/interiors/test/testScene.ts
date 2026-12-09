@@ -115,8 +115,8 @@ export async function runInteriorsTest() {
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
       for (const a of built.art) {
         if (a.when && (a.when.show ?? 'before') !== story) continue;
-        const title = (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();
-        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: placeholderArt(a.brand && !a.art && (a.use === 'sign' || a.use === 'calendar') ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
+        const title = (!a.art && a.brand && CAL_NAME[a.brand]) || (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();   // exact brand name lines where narrative gave one
+        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: a.brand && a.use === 'calendar' && (!a.art || a.art === 'int.hoarder_hart_calendar_old') ? giveawayCalendar(a.brand, title, a.w / Math.max(0.05, a.h), a.art === 'int.hoarder_hart_calendar_old') : placeholderArt(a.brand && !a.art && a.use === 'sign' ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
         if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
@@ -354,6 +354,68 @@ function textCard(t: ArtText, aspect: number): THREE.Texture {
   g.strokeStyle = 'rgba(60,40,20,0.5)'; g.lineWidth = 4; g.strokeRect(2, 2, W - 4, H - 4);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
 }
+/** Gallery stand-in for a branded giveaway calendar (1974 grammar): a picture on top, the business name and address,
+ *  then the month grid. Parody businesses only. */
+/** Giveaway-calendar name lines per brand (narrative-approved copy; the id-derived title is only a fallback). */
+const CAL_NAME: Record<string, string> = { 'brand.hoarder_hart': 'HOARDER & HART AUTOMAT' };
+/**
+ * A 1974 giveaway calendar (gallery stand-in for the engine art): picture, business name and address, the month grid.
+ * Automat brand (narrative 9 Dec): a generic chrome coin-slot window wall with a slice of pie behind one little glass
+ * door, plain Deco sans lettering. old: last December's page, yellowed, never taken down.
+ */
+function giveawayCalendar(brand: string, fallback: string, aspect: number, old = false): THREE.Texture {
+  const name = CAL_NAME[brand] ?? fallback;
+  const key = `cal:${brand}:${aspect.toFixed(2)}:${old ? 1 : 0}`; const hit = artCache.get(key); if (hit) return hit;
+  const H = 768, W = Math.max(256, Math.round(H * aspect)); const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  g.fillStyle = old ? '#e6d8b4' : '#f2ecdc'; g.fillRect(0, 0, W, H);
+  const px0 = W * 0.05, py0 = H * 0.03, pw = W * 0.9, ph = H * 0.42;
+  if (brand === 'brand.hoarder_hart') {
+    // the window wall: cream tile surround, a chrome grid of small glazed doors, each with a dish behind it, a coin slot
+    // and a knob below; the middle door holds the slice of pie
+    g.fillStyle = '#e8dcc0'; g.fillRect(px0, py0, pw, ph);
+    g.fillStyle = '#7a8a8c'; g.fillRect(px0 + pw * 0.06, py0 + ph * 0.08, pw * 0.88, ph * 0.84);
+    const cols = 4, rows = 3, gx = px0 + pw * 0.08, gy = py0 + ph * 0.1, cw = pw * 0.84 / cols, rh = ph * 0.8 / rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = gx + c * cw, y = gy + r * rh, dw = cw * 0.84, dh = rh * 0.62, dx = x + cw * 0.08, dy = y + rh * 0.06;
+      const chrome = g.createLinearGradient(dx, dy, dx + dw, dy + dh); chrome.addColorStop(0, '#f4f6f6'); chrome.addColorStop(0.5, '#9aa4a8'); chrome.addColorStop(1, '#e0e4e4');
+      g.fillStyle = chrome; g.fillRect(dx, dy, dw, dh);
+      g.fillStyle = '#f6eed8'; g.fillRect(dx + dw * 0.1, dy + dh * 0.12, dw * 0.8, dh * 0.76);      // lit compartment behind the glass
+      const pie = r === 1 && c === 1, cx = dx + dw / 2, cy = dy + dh * 0.62;
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(cx, cy + dh * 0.12, dw * 0.3, dh * 0.08, 0, 0, Math.PI * 2); g.fill();   // plate
+      if (pie) {   // a wedge of cherry pie: golden crust, red filling at the cut face
+        g.fillStyle = '#d8a050'; g.beginPath(); g.moveTo(cx - dw * 0.24, cy + dh * 0.1); g.lineTo(cx + dw * 0.22, cy + dh * 0.1); g.lineTo(cx + dw * 0.04, cy - dh * 0.18); g.closePath(); g.fill();
+        g.fillStyle = '#a81e22'; g.fillRect(cx - dw * 0.24, cy + dh * 0.02, dw * 0.46, dh * 0.08);
+        g.fillStyle = '#e8b868'; g.fillRect(cx - dw * 0.24, cy - dh * 0.01, dw * 0.46, dh * 0.035);
+      } else {
+        const kind = (r * 5 + c * 3) % 3;
+        g.fillStyle = ['#c89058', '#e8d8a0', '#8a5a3a'][kind];
+        if (kind === 1) { g.fillRect(cx - dw * 0.2, cy - dh * 0.06, dw * 0.4, dh * 0.14); g.fillStyle = '#7a9a4a'; g.fillRect(cx - dw * 0.2, cy - dh * 0.01, dw * 0.4, dh * 0.03); }   // sandwich
+        else { g.beginPath(); g.ellipse(cx, cy, dw * 0.18, dh * 0.1, 0, 0, Math.PI * 2); g.fill(); }   // a roll, a cake
+      }
+      g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.moveTo(dx + dw * 0.14, dy + dh * 0.14); g.lineTo(dx + dw * 0.4, dy + dh * 0.14); g.lineTo(dx + dw * 0.18, dy + dh * 0.84); g.lineTo(dx + dw * 0.1, dy + dh * 0.84); g.fill();   // glass glint
+      g.fillStyle = '#2a2a28'; g.fillRect(dx + dw * 0.42, dy + dh + rh * 0.06, dw * 0.16, rh * 0.04);   // coin slot
+      g.fillStyle = '#d8dcdc'; g.beginPath(); g.arc(dx + dw * 0.5, dy + dh + rh * 0.2, rh * 0.05, 0, Math.PI * 2); g.fill();   // knob
+    }
+    g.strokeStyle = '#b8a888'; g.lineWidth = 2; g.strokeRect(px0, py0, pw, ph);
+  } else {
+    // other brands: a painted lake-and-mountains scene, the staple of 1970s giveaway calendars
+    const sky = g.createLinearGradient(0, 0, 0, ph); sky.addColorStop(0, '#6a9ac8'); sky.addColorStop(1, '#e8d0a0'); g.fillStyle = sky; g.fillRect(px0, py0, pw, ph);
+    g.fillStyle = '#3a6a8a'; g.fillRect(px0, py0 + ph * 0.75, pw, ph * 0.25);
+  }
+  if (old) { g.fillStyle = 'rgba(190,150,70,0.18)'; g.fillRect(0, 0, W, H); }   // a year of kitchen air
+  // name and address: plain Deco sans (condensed, letter-spaced feel), never a script
+  const fit = (t: string, px: number, face: string, maxW: number) => { g.font = face.replace('PX', String(Math.round(px))); const w = g.measureText(t).width; if (w > maxW) g.font = face.replace('PX', String(Math.round(px * maxW / w))); };
+  g.fillStyle = '#8a1a14'; g.textAlign = 'center'; g.textBaseline = 'top'; fit(name, H * 0.062, 'bold PXpx "Futura", "Century Gothic", "Avenir", Helvetica, Arial, sans-serif', W * 0.9); g.fillText(name, W / 2, H * 0.475);
+  g.fillStyle = '#2a2420'; fit('W 34TH ST NEAR 7TH AVE · NEW YORK', H * 0.032, 'PXpx Helvetica, Arial, sans-serif', W * 0.9); g.fillText('W 34TH ST NEAR 7TH AVE · NEW YORK', W / 2, H * 0.56);
+  // the month grid: June 1974 (current), or December 1973 left up; both months start on a Saturday
+  const days = old ? 31 : 30;
+  g.font = `bold ${Math.round(H * 0.04)}px Helvetica, sans-serif`; g.fillText(old ? 'DECEMBER 1973' : 'JUNE 1974', W / 2, H * 0.61);
+  const gx0 = W * 0.07, gw = W * 0.86, gy0 = H * 0.67, cw = gw / 7, ch = H * 0.048; g.font = `${Math.round(H * 0.026)}px Helvetica, sans-serif`;
+  'SMTWTFS'.split('').forEach((d, i) => g.fillText(d, gx0 + cw * (i + 0.5), gy0));
+  g.strokeStyle = '#8a8070'; g.lineWidth = 1;
+  for (let d = 1; d <= days; d++) { const c = (d + 5) % 7, row = Math.floor((d + 5) / 7); const x = gx0 + c * cw, y = gy0 + H * 0.035 + row * ch; g.strokeRect(x, y, cw, ch); g.fillStyle = c === 0 || (old && d === 25) ? '#a01a14' : '#2a2420'; g.fillText(String(d), x + cw / 2, y + ch * 0.2); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; artCache.set(key, tex); return tex;
+}
 function placeholderArt(use: string, title: string, aspect: number, art?: string): THREE.Texture {
   const key = `${use}:${title}:${aspect.toFixed(2)}:${art ?? ''}`; const hit = artCache.get(key); if (hit) return hit;
   if (art && ART_TEXT[art]) { const t = textCard(ART_TEXT[art], aspect); artCache.set(key, t); return t; }
@@ -369,7 +431,7 @@ function placeholderArt(use: string, title: string, aspect: number, art?: string
     const P2 = [['#f2ead6', '#1a1a1a', '#c8302a'], ['#1a2a4a', '#f0e8d0', '#e8a830'], ['#c8302a', '#f8f0e0', '#1a1a1a'], ['#2a4a3a', '#f0e0b0', '#d8603a'], ['#e8b830', '#2a1a10', '#b02a24'], ['#3a2a4a', '#f0d8e0', '#e86a8a']][(h >>> 4) % 6];
     let tag = ['Made in New York', 'Ask for it by name', 'Now in the big size', 'Taste the city', 'Always a good time', 'Go further for less', 'Smoother. Cooler. Yours.', 'Fresh from the fountain'][(h >>> 8) % 8];   // no real-slogan echoes
     g.fillStyle = P2[0]; g.fillRect(0, 0, W, H);
-    const LAY: Record<string, number> = { 'COLA COMA': 1, 'PEP UP': 1, MARLBRAWL: 3, GHOUL: 3, SHAFTER: 5, RHINEGILT: 5, NADINES: 0, 'HOARDER HART': 0, 'CHOCK NERVES': 0, 'NY TOMES': 0, MERCYS: 2, GAMBLES: 2, 'PAN AMITY': 4, 'KOMODO COLOR': 2 };   // layout by product category
+    const LAY: Record<string, number> = { 'COLA COMA': 1, 'PEP UP': 1, MARLBRAWL: 3, GHOUL: 3, SHAFTER: 5, RHINEGILT: 5, NADINES: 0, 'HOARDER HART': 0, 'HOARDER & HART AUTOMAT': 0, 'CHOCK NERVES': 0, 'NY TOMES': 0, MERCYS: 2, GAMBLES: 2, 'PAN AMITY': 4, 'KOMODO COLOR': 2 };   // layout by product category
     let lay = LAY[title] ?? h % 6, ink = P2[1], acc = P2[2], cx = W * 0.5; tcol = ink;
     if (title === 'PEP UP') { g.fillStyle = '#f2e6c8'; g.fillRect(0, 0, W, H); ink = '#3a2a1a'; acc = '#e8781e'; tcol = ink; tag = 'EST. 1931'; lay = 1; }   // narrative 679ba6d8: orange and cream, clear bottle with an orange label; never red, white and blue or a red bottle
     const sans = (px: number) => `bold ${Math.round(px)}px Helvetica, Arial, sans-serif`;

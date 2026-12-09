@@ -74,7 +74,7 @@ export function buildCorwinShaft(s: ShaftCtx) {
   k.box(sx0 + 0.05, yb + 0.002, sz0 + 0.05, sx1 - 0.05, yb + 0.012, sz1 - 0.05, { c: [0.12, 0.12, 0.11], pat: 17, p: 0, wear: 0.2 } as never, { occlude: false });
   D.litter(k, sx0 + 0.1, sz0 + 0.1, sx1 - 0.1, sz1 - 0.1, yb + 0.012, 16);
   // guide rails on both sides, counterweight rails and the counterweight at the back, high up (the car is low)
-  for (const rx of [sx0 + 0.06, sx1 - 0.06]) { k.box(rx - 0.03, yb + 0.3, sz0 + 0.7, rx + 0.03, s.roofY - 0.3, sz0 + 0.8, GREASE, { occlude: false }); for (let y = yb + 2; y < s.roofY - 1; y += 2.5) k.box(rx - 0.05, y, sz0 + 0.6, rx + 0.05, y + 0.12, sz0 + 0.9, GREASE, { occlude: false }); }
+  for (const rx of [sx0 + 0.06, sx1 - 0.06]) { k.box(rx - 0.03, yb + 0.3, sz0 + 0.7, rx + 0.03, s.roofY - 0.3, sz0 + 0.8, GREASE, { occlude: false }); for (let y = yb + 2; y < s.roofY - 1; y += k.low ? 5 : 2.5) k.box(rx - 0.05, y, sz0 + 0.6, rx + 0.05, y + 0.12, sz0 + 0.9, GREASE, { occlude: false }); }
   const cwY = s.roofY - 2.0 - (deadY + 2.4);                                          // counterweight balances the car: low car, high weight
   for (const rz of [sz1 - 0.08]) for (const rx of [ex - 0.45, ex + 0.45]) k.box(rx - 0.025, yb + 0.3, rz - 0.04, rx + 0.025, s.roofY - 0.3, rz, GREASE, { occlude: false });
   bb(k, { x: ex, z: sz1 - 0.2, yaw: 0 }, -0.4, cwY, -0.1, 0.4, cwY + 2.2, 0.1, tint(M.steel, '#3a3630'), 0.01, { collide: true });
@@ -88,7 +88,7 @@ export function buildCorwinShaft(s: ShaftCtx) {
       k.box(lx - 0.03, y0, lz + dz - 0.006, lx + 0.03, y1, lz + dz + 0.006, GREASE, { occlude: false });
       for (let y = y0 + 0.4; y < y1 - 0.2; y += 1.2) k.box(sx0, y - 0.025, lz + dz - 0.006, lx - 0.03, y + 0.025, lz + dz + 0.006, GREASE, { occlude: false });
     }
-    for (let y = y0 + 0.25; y < y1 - 0.05; y += 0.3) k.tube([lx, y, lz - 0.205], [lx, y, lz + 0.205], 0.016, WORN, 6);
+    for (let y = y0 + 0.25; y < y1 - 0.05; y += 0.3) { if (k.low) k.box(lx - 0.016, y - 0.016, lz - 0.205, lx + 0.016, y + 0.016, lz + 0.205, WORN, { occlude: false }); else k.tube([lx, y, lz - 0.205], [lx, y, lz + 0.205], 0.016, WORN, 6); }   // Low: same rung spacing, square bar
   };
   rungs(yb, fh + 0.3);
   k.box(sx0, fh - 0.05, sz0, sx0 + 0.5, fh, sz0 + 0.9, GREASE, { collide: true });   // the floor-2 sill ledge (a hoistway beam)
@@ -121,7 +121,7 @@ export function buildCorwinShaft(s: ShaftCtx) {
     // the controller: a slate board of relays and contactors behind a mesh guard
     k.box(mx0 + 0.02, 0.4, mz1 - 1.9, mx0 + 0.06, 2.2, mz1 - 0.3, tint(M.black, '#1e1e1a'), { occlude: false });
     for (let q = 0; q < 24; q++) k.box(mx0 + 0.06, 0.55 + Math.floor(q / 6) * 0.4, mz1 - 1.8 + (q % 6) * 0.25, mx0 + 0.14, 0.75 + Math.floor(q / 6) * 0.4, mz1 - 1.65 + (q % 6) * 0.25, tint(M.steel, '#8a8070'), { occlude: false });
-    for (let z = mz1 - 1.9; z < mz1 - 0.3; z += 0.05) k.tube([mx0 + 0.25, 0.4, z], [mx0 + 0.25, 2.2, z], 0.002, M.steel, 3);
+    for (let z = mz1 - 1.9; z < mz1 - 0.3; z += k.low ? 0.1 : 0.05) k.tube([mx0 + 0.25, 0.4, z], [mx0 + 0.25, 2.2, z], 0.002, M.steel, 3);
     // MAIN POWER: the panel with the big knife switch thrown down (Prentiss's cut); the objective
     const px = mx1 - 0.05, pz = mz1 - 0.9;
     k.box(px - 0.15, 0.9, pz - 0.4, px, 2.0, pz + 0.4, tint(M.paintGrey, '#5a5a50', { wear: 0.6 }), { collide: true });

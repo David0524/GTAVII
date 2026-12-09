@@ -14,7 +14,7 @@
  *   pristine  as kept, plus throw cushions, cut flowers and a second plant
  */
 import { type Kit } from './Kit';
-import { M, type Mat, tint } from './materials';
+import { M, type Mat, tint, Pat } from './materials';
 import { pbox, pcyl, toWorld, type Frame } from './props';
 
 export const W = {
@@ -269,3 +269,19 @@ export function dressCells(k: Kit) {
   }
   k.use(prev);
 }
+
+/**
+ * Smoke / nicotine stain (shared kit, oversight 9 Dec): a glass-pass decal (Pat.Smoke) on an axis-aligned wall from
+ * (ax,az) to (bx,bz), outward normal (nx,nz), rising from y0 to y1 and heaviest at the top, soft at both ends. Use a
+ * full-length band under the ceiling for a smoker's room, or a short tall one above a lamp, radiator or sconce.
+ */
+export function smokeStain(k: Kit, ax: number, az: number, bx: number, bz: number, nx: number, nz: number, y0: number, y1: number) {
+  const L = Math.hypot(bx - ax, bz - az); if (L < 0.2 || y1 <= y0) return;
+  k.quad([ax + nx * 0.004, y0, az + nz * 0.004], [bx - ax, 0, bz - az], [0, y1 - y0, 0], [nx, 0, nz], { c: [1, 1, 1], pat: Pat.Smoke, p: y1 - y0, wear: 0, e: L } as Mat, { glass: true, tess: 99 });
+}
+/** A smoke plume on the wall above a heat or light source at (x, z) on a wall with outward normal (nx, nz). */
+export function smokeAbove(k: Kit, x: number, z: number, nx: number, nz: number, y0: number, y1: number, w = 0.9) {
+  const ux = Math.abs(nz), uz = Math.abs(nx);
+  smokeStain(k, x - ux * w / 2, z - uz * w / 2, x + ux * w / 2, z + uz * w / 2, nx, nz, y0, y1);
+}
+

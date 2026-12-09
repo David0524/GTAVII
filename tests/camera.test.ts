@@ -66,7 +66,7 @@ test('ease-out waits 0.25 s clear, then 2.5 m/s', async () => {
   const ph = await course(), cam = make(ph);
   const feet = { x: 0, y: 0, z: -10 };
   cam.snap(feet, 0); cam.yaw = Math.PI / 2; // facing west: the arm points east into the wall
-  for (let i = 0; i < 10; i++) cam.update(DT, feet, loco());
+  for (let i = 0; i < 60; i++) cam.update(DT, feet, loco()); // settle, close-quarters tilt included (eases in over ~0.7 s)
   const pinned = cam.debug.arm;
   assert.ok(pinned < 1.4, `pulled in against the wall (${pinned.toFixed(2)})`);
   cam.yaw = 0; // look up the alley: the arm is free behind
@@ -191,4 +191,18 @@ test('recentre: eases behind the body after ~1.75 s without camera input while m
   assert.ok(Math.abs(await run({ heading: 0.9, look: true }) - 0.024) < 1e-6, 'the player is steering the camera: hands off');
   assert.equal(await run({ heading: 0.9, aiming: true }), 0, 'never while aiming');
   assert.equal(await run({ heading: 2.2 }), 0, 'body running across or toward the camera: no recentre (no circles)');
+});
+
+test('close quarters: a short arm tilts down just enough to keep the feet in frame; the street arm is untouched', async () => {
+  const { closePitchBias } = await import('../src/camera/ThirdPersonCamera');
+  const D = Math.PI / 180;
+  assert.equal(closePitchBias(5.6, -0.05, 60), 0);
+  const b2 = closePitchBias(2, -0.05, 60), b12 = closePitchBias(1.2, -0.05, 60);
+  assert.ok(b2 < -5 * D && b2 > -20 * D, `2 m arm: ${(b2 / D).toFixed(1)}°`);
+  assert.ok(b12 >= -20 * D - 1e-9 && b12 <= b2);
+  // the feet (1.6 m under the head, ~arm behind) end up inside the lower frame edge at the biased pitch
+  const pitch = -0.05 + b2, feetAngle = Math.atan2(1.6, 2);
+  assert.ok(feetAngle <= -pitch + 30 * D + 1e-6);
+  // a player already looking down gets no extra tilt
+  assert.equal(closePitchBias(2, -0.6, 60), 0);
 });

@@ -31,7 +31,7 @@ import { RandomEvents, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
-import { MeleeSystem, type AttackKind, type FighterProfile } from './combat/melee';
+import { MeleeSystem, HOLDUP_STAGGER, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
 import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor } from './combat/aim';
 import { CombatAI, type Faction, type CombatTarget, type Agent } from './combat/ai';
@@ -213,6 +213,8 @@ export const INTERACT_PRIORITY = ['surrender', 'payOff', 'exitVehicle', 'holdOn'
  * Fallback glyphs until the engine calls `bindKeyGlyphs` with its live bindings (it owns src/input/Input.ts, and the
  * player can rebind). These mirror the engine's map as of today: one F 'use' key for everything, cars included.
  */
+/** Height (m above ground) at which a wall between an agent and a cover point rules it out; crates and cars are lower. */
+export const REACH_EYE_H = 1.7;
 export const INTERACT_KEYS = { action: 'use', kbm: 'F', pad: 'Y', touch: 'context button', holdForAltS: 0.45, fallback: { use: { kbm: 'F', pad: 'Y', touch: 'context' }, vehicle: { kbm: 'F', pad: 'Y', touch: 'context' } } } as const;
 
 export class Gameplay {
@@ -289,7 +291,8 @@ export class Gameplay {
   /** Light provider for witness/cop perception (engine clock). */
   light = (_x: number, _z: number) => 1;
 
-  constructor(opts: { quality: Quality; content: { items: unknown; shops: unknown; weapons: unknown } & Partial<Record<'outfits' | 'garments' | 'precincts' | 'leads', unknown>> }) {
+  constructor(opts: { quality: Quality; strict?: boolean; content: { items: unknown; shops: unknown; weapons: unknown } & Partial<Record<'outfits' | 'garments' | 'precincts' | 'leads', unknown>> }) {
+    this.strict = opts.strict ?? ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.NODE_TEST_CONTEXT !== undefined);
     const c = opts.content ?? ({} as any);
     const content: GameplayContent = {
       items: Array.isArray(c.items) && c.items.length ? (c.items as ItemDef[]) : DEFAULT_CONTENT.items,
@@ -522,10 +525,33 @@ export class Gameplay {
       if (!inHand && (o.mode !== 'melee' || this.reg.weapon(wid).class === 'melee')) inHand = wid;
     }
     if (inHand) this.equip(inHand);
+    // no place of its own (the engine anchors it on the player, at street ground height): the fight starts in front of him,
+    // at his own floor height (a lobby is not the street's level), short of any wall (first-hour bot: M1's stick-up man
+    // spawned 3 m due 'north' of the desk, behind the lobby wall, and could never be reached)
+    const pp = this.player.position();
+    if (Math.hypot(anchor[0] - pp[0], anchor[2] - pp[2]) < 2) ({ anchor, yaw } = this.inFrontOfPlayer(o.mode === 'takedown' ? 3 : 5, o.mode === 'takedown'));
     this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0 };
     this.spawnWave();
     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
     return squad;
+  }
+  /**
+   * A fight anchored on the player: the anchor and yaw for spawnRing so the fight starts in front of him, at his own
+   * floor height. Takedown: the gunman stands `reach` m ahead, pulled in to 0.8 m short of the first thing the world's
+   * ray hits (never closer than 1.6 m). Other modes: the anchor goes `reach` m ahead (same pull-in) and the ring opens
+   * beyond it. Engine heading: forward = (-sin h, -cos h); spawnRing's takedown man is at anchor + forward(yaw)·3.
+   */
+  private inFrontOfPlayer(reach: number, takedown: boolean): { anchor: V3; yaw: number } {
+    const p = this.player!.position(), a = this.player!.aim(), L = Math.hypot(a.dir[0], a.dir[2]);
+    const fx = L > 1e-3 ? a.dir[0] / L : 0, fz = L > 1e-3 ? a.dir[2] / L : -1;
+    // chest and knee height: a wall, and a counter between them (first-hour bot on Low: the stick-up man spawned
+    // behind the Corwin's desk, over a chest-high ray, and the player couldn't reach him)
+    let t = Infinity;
+    for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [fx, 0, fz], reach + 0.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
+    const r = Number.isFinite(t) ? Math.max(1.6, Math.min(reach, t - 0.8)) : reach;
+    if (takedown) return { anchor: [p[0] + fx * (r - 3), p[1], p[2] + fz * (r - 3)], yaw: Math.atan2(-fx, -fz) };
+    // the ring sits behind the anchor as seen along yaw: face the anchor back toward the player
+    return { anchor: [p[0] + fx * r, p[1], p[2] + fz * r], yaw: Math.atan2(fx, fz) };
   }
   // ------------------------------------------------------------------ random events (meta/randomEvents.ts)
   /** narrative's repeatable random events: when and where one fires (heat, clock, act, cooldowns, one live at a time) */
@@ -1974,7 +2000,25 @@ export class Gameplay {
   /** The world's clock rate now: the slowest of the active reasons, 1 when none. */
   timeScale() { let s = 1; for (const v of this.timeScales.values()) s = Math.min(s, v); return s; }
 
+  /** tests: rethrow from update() (the live game keeps its frame loop) */
+  private strict = false;
+  /** frame errors caught in update(): message → count (the first of each is logged and noticed) */
+  readonly frameErrors = new Map<string, number>();
+  /**
+   * One frame of gameplay. An error inside never escapes into the engine's frame loop (oversight P0: a bad police
+   * report threw here and the iPhone's world stopped drawing until reload): it is counted, logged once per message and
+   * raised as `notice {kind:'error'}`, and the next frame runs as usual. `strict` (the test harness) rethrows.
+   */
   update(realDt: number) {
+    try { this.updateFrame(realDt); }
+    catch (e) {
+      if (this.strict) throw e;
+      const msg = e instanceof Error ? e.message : String(e), n = (this.frameErrors.get(msg) ?? 0) + 1;
+      this.frameErrors.set(msg, n);
+      if (n === 1) { console.error('[gameplay] frame error (the frame loop carries on):', e); this.emit('notice', { kind: 'error', message: msg }); }
+    }
+  }
+  private updateFrame(realDt: number) {
     const dt = realDt * this.timeScale();
     if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); if (this.lastLock) this.teach.did('lock_on'); }
     this.updateGunner(dt);
@@ -1997,7 +2041,7 @@ export class Gameplay {
     if (p) this.updatePlayer(dt, p);
     // AI
     this.cover.rebuild();
-    this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz) => !this.world.blocked(ax, az, bx, bz, this.world.ground(ax, az) + 0.5) });
+    this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz) => !this.world.blocked(ax, az, bx, bz, this.world.ground(ax, az) + 0.5), reachable: (ax, az, bx, bz) => !this.world.blocked(ax, az, bx, bz, this.world.ground(ax, az) + REACH_EYE_H) });
     // sync police units that are fighting
     for (const u of this.policeSys.units.values()) { const a = this.ai.agents.get(u.id); if (a && u.state === 'combat') { u.x = a.pos[0]; u.z = a.pos[2]; u.yaw = a.yaw; } }
     this.melee.update(dt);
@@ -2206,7 +2250,11 @@ export class Gameplay {
     this.healthSys.on('injured', (e) => this.emit('notice', { kind: 'injured', ...e }));
     this.melee.on('hit', (h) => {
       const t = this.actors.get(h.target);
+      // a blow on a gunman who has you held up rocks him: the tutorial's 'stagger, then a heavy knocks the gun out'
+      // (first-hour bot: a light hit only broke the hold-up, and he put three rounds into Teddy at arm's length)
+      const heldUp = !!this.ai.agents.get(h.target)?.holdUp; // read before the damage clears it
       const res = this.applyDamage(h.target, { amount: h.damage, region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed });
+      { const ag = this.ai.agents.get(h.target), tf = this.melee.fighters.get(h.target); if (heldUp && ag?.gun && tf && h.attacker === this.player?.id && !h.blocked && tf.state !== 'down') this.melee.stagger(tf, HOLDUP_STAGGER); }
       this.emit('hit', { target: h.target, region: h.region, damage: res?.dealt ?? 0, melee: h.kind, blocked: h.blocked, counter: h.counter, shooter: h.attacker, from: this.actors.get(h.attacker)?.pos() ?? null, killed: res?.killed,
         // the blow's direction (the push it gives) and whether it's heavy (a heavy, a kick, or a counter) for characters' hit()
         dir: meleeDir(h.push, this.actors.get(h.attacker)?.pos(), this.actors.get(h.target)?.pos()), heavy: h.kind === 'heavy' || h.kind === 'kick' || h.counter });

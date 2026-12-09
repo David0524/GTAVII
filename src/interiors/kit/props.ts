@@ -328,7 +328,7 @@ export function neonSign(k: Kit, x: number, y: number, z: number, w: number, mat
 
 // ---------------------------------------------------------------- appliances & fixtures
 export function radiator(k: Kit, f: Frame, len = 0.9) {
-  for (let x = 0; x < len; x += 0.07) pbox(k, f, x, 0.08, 0, x + 0.05, 0.7, 0.18, M.enamelCream, { occlude: false });
+  for (let x = 0; x < len; x += k.low ? 0.14 : 0.07) pbox(k, f, x, 0.08, 0, x + (k.low ? 0.1 : 0.05), 0.7, 0.18, M.enamelCream, { occlude: false });   // Low: half the fins, twice as wide
   pbox(k, f, 0, 0, 0.02, len, 0.08, 0.16, M.enamelCream, { occlude: false });
 }
 export function cigaretteMachine(k: Kit, f: Frame) {
@@ -442,6 +442,11 @@ export function desk(k: Kit, f: Frame, w = 1.5, d = 0.75, mat: Mat = M.steel, pr
 }
 export function mailboxes(k: Kit, f: Frame, cols: number, rows: number) {
   pbox(k, f, 0, 1.0, 0, cols * 0.14 + 0.06, 1.0 + rows * 0.16 + 0.06, 0.06, tint(M.chrome, '#b08a4a'), { occlude: false });
+  if (k.low) {   // Low: one door strip per column, the row seams as thin dark bars over them (same grid read at phone scale)
+    for (let c = 0; c < cols; c++) pbox(k, f, 0.04 + c * 0.14, 1.04, -0.005, 0.15 + c * 0.14, 1.17 + (rows - 1) * 0.16, 0, tint(M.chrome, '#8a6a3a'), { occlude: false });
+    for (let r = 1; r < rows; r++) pbox(k, f, 0.03, 1.165 + (r - 1) * 0.16, -0.007, cols * 0.14 + 0.03, 1.205 + (r - 1) * 0.16, -0.004, tint(M.chrome, '#5a4426'), { occlude: false });
+    return;
+  }
   for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) pbox(k, f, 0.04 + c * 0.14, 1.04 + r * 0.16, -0.005, 0.15 + c * 0.14, 1.17 + r * 0.16, 0, tint(M.chrome, '#8a6a3a'), { occlude: false });
 }
 export function elevatorDoors(k: Kit, f: Frame, w = 1.1, h = 2.2, mat: Mat = tint(M.chrome, '#8a7a5a'), indicator = true) {

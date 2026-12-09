@@ -1486,3 +1486,16 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
 - **Plain labels fixed:** Apologize, Beer license, Canopy to the curb, Steel-belted radial tires, a jewelry box, soft body armor, the tuning panel's "off-center", caliber.
 - **Fixtures:** Tire iron, and "A rumor about tonight".
 - **Lint test:** `us_spelling.test.ts` fails the suite on any British word in a gameplay string literal. The only exceptions are the listed ids. 315 pass.
+
+## 2026-12-09: first-hour bot, passes 8 and 9 (M1 end to end)
+- **Pass 8** (engine ec7165d1), in docs/first_hour/pass8_ec7165d1/:
+  - Mayhew is at the hand-off, 1.6 m from the lead and in frame.
+  - M1 needed two labelled debug skips: the Corwin door, and the stick-up.
+- **Pass 9** (engine b7c9e1b5, interiors db81bd5e, gameplay 6138d612), in docs/first_hour/pass9_b7c9e1b5/: M1 plays end to end in 12.7 min with no fallbacks. The door now enters on E.
+- **Gameplay fixes found by the bot:**
+  - **Fight spawn** (4e6aa0ee): a fight anchored on the player starts in front of him, on his floor, short of walls.
+  - **Walls** (26b8359a): the AI stands still instead of walking through a wall, and doesn't take cover beyond one (reachability is checked at 1.7 m).
+  - **Stick-up stagger** (de98f696): the first blow staggers a gunman who is holding the player up, and staggered, downed or grappled AI doesn't fire. Light then heavy disarms him with the player unhurt.
+- **Still open:**
+  - M2 is unreachable after M1 without about 43 real minutes of play. Nothing skips time into the engine clock: engine request 24.
+  - The lead's feet are out of frame indoors.
