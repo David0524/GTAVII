@@ -1810,3 +1810,10 @@ Board: `shots/vehicles/night_fixes.jpg`.
 - **Door inner skin** (folded in from round 3 (3)):
   - The skin used to copy the whole door (card, armrest and pull included) and push it 4.5 cm outward. That made a ghost layer outside the shell.
   - It now skins only the outer panel, 3 cm inward, with the `shut` rim closing the edge. The card, armrest and pull stay where the cabin put them.
+
+### Round 3 (3): interior detail at driver-cam distance
+Board: `shots/vehicles/interior_pass.jpg`.
+- **Cab:** a fare meter on a stalk at the dash top, with its window lit by the panel lights and a flag arm on top. A chrome-framed partition with a clear panel, a steel lower panel above the seat back and a money tray. The partition uses the plain `glass` slot, so it doesn't craze with the back window.
+- **All hero passenger cars:** door lock knobs at the sill top, moving with the doors, and lap-belt buckles on the benches.
+- **Door inner skin:** see the night-read fixes above (inward, outer panel only, rim-closed).
+- **Not done yet:** vinyl grain and wear on the seats, a scuffed kick panel, and fare digits on the meter (it reuses the dial face).
