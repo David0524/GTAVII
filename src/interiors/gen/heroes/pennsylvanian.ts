@@ -41,12 +41,33 @@ function marbleColumn(k: Kit, x: number, z: number, y1: number) {
   k.box(x - 0.42, y1 - 0.35, z - 0.42, x + 0.42, y1, z + 0.42, PLASTER, { occlude: false });
   k.tess = t0;
 }
+/** v4 (High): a crystal chandelier about 1.5 m across: a gilt canopy and stem, two tiers of candle bulbs on gilt rings, swags
+ *  and strings of lit crystal drops, a cut-glass bowl at the foot. Low keeps the kit chandelier. */
+function crystalChandelier(k: Kit, x: number, z: number, ceil: number, intensity = 3.0) {
+  const G2 = tint(M.chrome, '#c8a456'), CRY = tint(M.bulb, '#fff2dc', { e: 0.55 }), BULB = tint(M.bulb, '#ffd8a0', { e: 1.2 });
+  k.cyl(x, ceil - 0.08, z, 0.22, 0.08, G2, 16); k.cyl(x, ceil - 0.62, z, 0.02, 0.54, G2, 6, { top: false });
+  k.cyl(x, ceil - 0.95, z, 0.12, 0.33, G2, 12, { r1: 0.05 });
+  for (const [rr, yy, nb] of [[0.75, ceil - 1.0, 12], [0.45, ceil - 0.78, 8]] as [number, number, number][]) {
+    k.cyl(x, yy, z, rr, 0.02, G2, 24, { top: false });
+    for (let a = 0; a < nb; a++) { const ca = Math.cos((a / nb) * 6.283), sa = Math.sin((a / nb) * 6.283), bx = x + ca * rr, bz = z + sa * rr;
+      k.tube([x, yy + 0.12, z], [bx, yy + 0.01, bz], 0.007, G2, 4);
+      k.cyl(bx, yy + 0.02, bz, 0.03, 0.03, G2, 6); k.cyl(bx, yy + 0.05, bz, 0.012, 0.09, BULB, 5);
+      k.cyl(bx, yy - 0.17, bz, 0.01, 0.17, CRY, 4); k.cyl(bx, yy - 0.2, bz, 0.018, 0.04, CRY, 4, { r1: 0.006 });   // a string of crystal under each arm, a pendant drop
+    }
+    for (let a = 0; a < nb; a++) { const a0 = (a / nb) * 6.283, a1 = ((a + 1) / nb) * 6.283;   // swags of crystal between the arms
+      let pp: [number, number, number] = [x + Math.cos(a0) * rr, yy, z + Math.sin(a0) * rr];
+      for (let q = 1; q <= 4; q++) { const t = q / 4, aa = a0 + (a1 - a0) * t, sag = Math.sin(t * Math.PI) * 0.1, np: [number, number, number] = [x + Math.cos(aa) * rr, yy - sag, z + Math.sin(aa) * rr]; k.tube(pp, np, 0.009, CRY, 3); pp = np; } }
+  }
+  k.cyl(x, ceil - 1.17, z, 0.05, 0.22, tint(M.glass, '#f4ecdc', { e: 0.4 }), 10, { r1: 0.28 });   // the cut-glass bowl, up to the stem body
+  k.cyl(x, ceil - 1.23, z, 0.03, 0.06, CRY, 6);
+  k.light(x, ceil - 0.9, z, [1.0, 0.82, 0.58], intensity, 'bulb');
+}
 /** Round banquet table for six: white cloth to the floor, place settings, a centrepiece. */
 function roundTable(k: Kit, x: number, z: number, r: () => number) {
   // v3 (oversight: "hard cylinders"): a draped skirt, a loft of rings whose folds deepen toward a slightly flared hem
   { const n = k.low ? 16 : 32, ys = k.low ? [0.005, 0.4, 0.74] : [0.005, 0.12, 0.3, 0.5, 0.66, 0.74], rings: [number, number, number][][] = [];
     const ph = r() * 6.28;
-    for (const y of ys) { const t = 1 - y / 0.74, A = 0.032 * t ** 1.4, R = 0.79 + 0.025 * t; const ring: [number, number, number][] = []; for (let q = 0; q < n; q++) { const a = (q / n) * Math.PI * 2, rr = R + A * Math.sin(a * 11 + ph) + A * 0.4 * Math.sin(a * 23 + ph * 2); ring.push([x + Math.cos(a) * rr, y, z - Math.sin(a) * rr]); } rings.push(ring); }
+    for (const y of ys) { const t = 1 - y / 0.74, A = (k.low ? 0.032 : 0.05) * t ** 1.4, R = 0.79 + 0.025 * t; const ring: [number, number, number][] = []; for (let q = 0; q < n; q++) { const a = (q / n) * Math.PI * 2, rr = R + A * Math.sin(a * 11 + ph) + A * 0.4 * Math.sin(a * 23 + ph * 2); ring.push([x + Math.cos(a) * rr, y, z - Math.sin(a) * rr]); } rings.push(ring); }
     k.loft(rings, CLOTH); k.collider({ c: [x, 0.37, z], h: [0.6, 0.37, 0.6], yaw: 0, cover: true }); }
   k.cyl(x, 0.74, z, 0.8, 0.01, CLOTH, 16);
   k.cyl(x, 0.75, z, 0.08, 0.2, tint(M.glass, '#c8d0c8'), 8); k.cyl(x, 0.95, z, 0.14, 0.12, tint(M.fabricRust, '#b02a2a'), 8, { r1: 0.06 });  // vase and carnations
@@ -146,6 +167,14 @@ export function genPennsylvanian(c: GenCtx) {
     k.box(Math.min(px + nx * 0.18, px + nx * 0.19), 0.9, z - 0.3, Math.max(px + nx * 0.18, px + nx * 0.19), Hb - 1.0, z + 0.3, M.mirror, { occlude: false });
     k.box(Math.min(px, px + nx * 0.22), Hb - 0.6, z - 0.46, Math.max(px, px + nx * 0.22), Hb - 0.4, z + 0.46, GILT, { occlude: false });
     k.light(px + nx * 0.3, 2.4, z, [1.0, 0.82, 0.55], 0.6, 'bulb');
+    if (!k.low) for (const [ya, yb] of [[0, 0.22], [0.82, 0.9], [Hb - 1.06, Hb - 0.98]]) k.box(Math.min(px, px + nx * 0.2), ya, z - 0.42, Math.max(px, px + nx * 0.2), yb, z + 0.42, GILT, { occlude: false });   // v4: gilt base, dado and capital bands
+    // v4: a two-arm crystal sconce on the wall between this pilaster and the next (light on both tiers; the fixture on High)
+    const sz = z + 1.75; if (sz < bz1 - 1.5 && !(nx < 0 && sz > svc.z0 - 0.8 && sz < svc.z1 + 0.8)) {
+      if (!k.low) { const bx = px + nx * 0.01; k.box(Math.min(bx, bx + nx * 0.03), 2.15, sz - 0.08, Math.max(bx, bx + nx * 0.03), 2.55, sz + 0.08, GILT, { occlude: false });
+        for (const sd of [-1, 1]) { k.tube([bx + nx * 0.03, 2.3, sz], [bx + nx * 0.2, 2.42, sz + sd * 0.16], 0.008, GILT, 4); k.cyl(bx + nx * 0.2, 2.42, sz + sd * 0.16, 0.025, 0.03, GILT, 6); k.cyl(bx + nx * 0.2, 2.45, sz + sd * 0.16, 0.012, 0.08, tint(M.bulb, '#ffd8a0', { e: 1.1 }), 5); k.cyl(bx + nx * 0.2, 2.47, sz + sd * 0.16, 0.06, 0.09, tint(M.glass, '#f4e4c4', { e: 0.5 }), 8, { r1: 0.035, top: false }); }
+        for (let q = 0; q < 5; q++) k.box(bx + nx * 0.03, 2.08 - q * 0.01, sz - 0.1 + q * 0.05 - 0.005, bx + nx * 0.035, 2.14 - q * 0.01, sz - 0.1 + q * 0.05 + 0.005, tint(M.bulb, '#fff4e0', { e: 0.6 }), { occlude: false }); }   // crystal drops
+      k.light(px + nx * 0.25, 2.45, sz, [1.0, 0.8, 0.52], 0.45, 'bulb');
+    }
   }
   for (const [bx, nx] of [[x0, 1], [xb1, -1]] as [number, number][]) for (let z = bz0 + 0.6; z < bz1 - 5; z += 3.5) {
     if (nx < 0 && z > svc.z0 - 3.5 && z < svc.z1 + 0.5) continue;
@@ -170,6 +199,14 @@ export function genPennsylvanian(c: GenCtx) {
   // parquet dance floor in the middle, ten round tables around it, chandeliers
   const dfx0 = bsx - 2.6, dfx1 = bsx + 2.6, dfz0 = bz1 - bd - 5.2, dfz1 = bz1 - bd - 0.4;
   k.box(dfx0, 0.001, dfz0, dfx1, 0.008, dfz1, tint(M.planks, '#8a5a32'), { occlude: false });
+  if (!k.low) {   // v4: a parquet of 0.6 m squares, grain turned square to square in two woods, a walnut border with a maple line
+    const PA = tint(M.planks, '#9a6a3a'), PB = tint(M.planks, '#6e4424'), sq = 0.6;
+    for (let i = 0, x = dfx0 + 0.3; x + sq <= dfx1 - 0.29; x += sq, i++) for (let j = 0, z = dfz0 + 0.3; z + sq <= dfz1 - 0.29; z += sq, j++) {
+      const a = (i + j) % 2 === 0; k.quad([x, 0.0085, z], a ? [sq, 0, 0] : [0, 0, sq], a ? [0, 0, sq] : [sq, 0, 0], [0, 1, 0], a ? PA : PB, { tess: 99, uv0: [a ? 0 : 0.5, 0] });
+    }
+    for (const [ax, az, bx, bz] of [[dfx0, dfz0, dfx1, dfz0 + 0.3], [dfx0, dfz1 - 0.3, dfx1, dfz1], [dfx0, dfz0, dfx0 + 0.3, dfz1], [dfx1 - 0.3, dfz0, dfx1, dfz1]]) k.quad([ax, 0.0088, az], [bx - ax, 0, 0], [0, 0, bz - az], [0, 1, 0], tint(M.planks, '#3e2414'), { tess: 99 });
+    for (const [ax, az, bx, bz] of [[dfx0 + 0.27, dfz0 + 0.27, dfx1 - 0.27, dfz0 + 0.3], [dfx0 + 0.27, dfz1 - 0.3, dfx1 - 0.27, dfz1 - 0.27], [dfx0 + 0.27, dfz0 + 0.27, dfx0 + 0.3, dfz1 - 0.27], [dfx1 - 0.3, dfz0 + 0.27, dfx1 - 0.27, dfz1 - 0.27]]) k.quad([ax, 0.009, az], [bx - ax, 0, 0], [0, 0, bz - az], [0, 1, 0], tint(M.planks, '#d8b47a'), { tess: 99 });
+  }
   const tables: [number, number][] = [];
   for (const tx of [x0 + 3.0, x0 + (xb1 - x0) * 0.27, xb1 - (xb1 - x0) * 0.27, xb1 - 3.0]) for (let tz = bz0 + 2.6; tz < bz1 - bd - 1.2; tz += 3.0) {
     if (tx > dfx0 - 1.6 && tx < dfx1 + 1.6 && tz > dfz0 - 1.6) continue;
@@ -178,7 +215,7 @@ export function genPennsylvanian(c: GenCtx) {
   }
   k.at(0, () => { for (const [tx, tz] of tables.slice(0, 12)) roundTable(k, tx, tz, () => r.next()); });
   tables.slice(0, 12).forEach(([tx, tz], q) => { if (q % 3 === 0) k.slot('banquet_guest', tx + 1.15, 0.45, tz, -Math.PI / 2); k.marker('wait', tx - 1.15, 0.45, tz, `table ${q + 1}`); });
-  for (const cz of [bz0 + (bz1 - bz0) * 0.25, bz0 + (bz1 - bz0) * 0.55, bz0 + (bz1 - bz0) * 0.85]) P.chandelier(k, bsx, cz, Hb, cz > bz0 + (bz1 - bz0) * 0.8 ? 1.3 : 2.8);   // the far one has dead arms
+  for (const cz of [bz0 + (bz1 - bz0) * 0.25, bz0 + (bz1 - bz0) * 0.55, bz0 + (bz1 - bz0) * 0.85]) (k.low ? P.chandelier : crystalChandelier)(k, bsx, cz, Hb, cz > bz0 + (bz1 - bz0) * 0.8 ? 1.3 : 2.8);   // the far one has dead arm; v4: crystal on Highs
   // the champagne station by the service doors: a draped table, ice buckets, a coupe tower (side.buyers_banquet o4)
   const csx = xb1 - 2.0, csz = svc.z0 - 1.6;
   k.at(0, () => {
@@ -266,7 +303,7 @@ function hpDress(k: Kit, g: { x0: number; x1: number; W: number; H: number; zl: 
   k.artSlot('notice', x1 - 0.03, 1.5, zl - 3.4, 0.5, 0.7, -1, 0);   // the hotel directory by the elevators
   // ------------------------------------------------ ballroom
   k.use(g.bal);
-  coarse(k, 99, () => { ceilingCoffers(k, x0, bz0, xb1, bz1, Hb, 2.7, tint(M.plasterCream, '#e8dcc4'), tint(M.chrome, '#c8a860')); });
+  coarse(k, 99, () => { ceilingCoffers(k, x0, bz0, xb1, bz1, Hb, 2.7, tint(M.plasterCream, '#e8dcc4'), tint(M.chrome, '#c8a860'), GILT); });   // v4: gilt coffer edges (High)
   // a stepped cornice on all four walls
   for (const [ax, az, bx2, bz2] of [[x0, bz0, xb1, bz0 + 0.12], [x0, bz1 - 0.12, xb1, bz1], [x0, bz0, x0 + 0.12, bz1], [xb1 - 0.12, bz0, xb1, bz1]] as number[][]) {
     k.box(ax, Hb - 0.5, az, bx2, Hb - 0.28, bz2, tint(M.plasterCream, '#e8dcc4'), { occlude: false });

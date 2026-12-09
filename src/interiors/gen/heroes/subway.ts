@@ -45,13 +45,15 @@ const TAG_L = 'AEKSTORNZLM', TAG_N = '1743';
 function graffiti(k: Kit, wx: number, nx: number, za: number, zb: number, y0: number, y1: number, n: number) {
   const wr = k.wr, ox = wx + nx * 0.004;
   for (let t = 0; t < n; t++) {
-    const col = tint(M.black, wr.pick(TAG_COLS)), sw = wr.range(0.03, 0.055), lh = wr.range(0.28, 0.48), lw = lh * wr.range(0.55, 0.75), slant = wr.range(0.1, 0.35);
+    const col = tint(M.black, wr.pick(TAG_COLS)), out = wr.chance(0.5) ? tint(M.black, wr.pick(['#141414', '#c8c8c0', '#2a3a8a'])) : null, sw0 = wr.range(0.06, 0.11), lh = wr.range(0.28, 0.48), lw = lh * wr.range(0.55, 0.75), slant = wr.range(0.1, 0.35);
     const word = Array.from({ length: wr.int(3, 5) }, () => TAG_L[wr.int(0, TAG_L.length - 1)]).join('') + (wr.chance(0.6) ? ' ' + Array.from({ length: wr.int(2, 3) }, () => TAG_N[wr.int(0, TAG_N.length - 1)]).join('') : '');
     const len = word.length * lw * 1.25, cz = wr.range(za + 0.2, Math.max(za + 0.3, zb - len - 0.2)), cy = wr.range(y0 + 0.2, y1 - lh - 0.1);
     // read left to right for someone facing the wall: their right is -z on a +x-facing wall, so mirror the run within its span
     const mz = (zz: number) => (nx > 0 ? 2 * cz + len - zz : zz);
-    const seg = (az0: number, ay: number, bz0: number, by: number) => { const az = mz(az0), bz = mz(bz0), dz = bz - az, dy = by - ay, l = Math.hypot(dz, dy) || 1, qz = (-dy / l) * sw, qy = (dz / l) * sw;
-      k.quad([ox, ay - qy / 2, az - qz / 2], [0, by - ay, bz - az], [0, qy, qz], [nx, 0, 0], col, { tess: 99 }); };
+    // fat marker: the width wanders stroke to stroke; two-colour tags get a wider outline stroke laid first, 1 mm behind
+    const seg = (az0: number, ay: number, bz0: number, by: number) => { const az = mz(az0), bz = mz(bz0), dz = bz - az, dy = by - ay, l = Math.hypot(dz, dy) || 1, sw = sw0 * wr.range(0.7, 1.25);
+      const put = (w: number, m: typeof col, o: number) => { const qz = (-dy / l) * w, qy = (dz / l) * w; k.quad([ox - nx * o, ay - qy / 2, az - qz / 2], [0, by - ay, bz - az], [0, qy, qz], [nx, 0, 0], m, { tess: 99 }); };
+      if (out) put(sw * 1.7, out, 0.001); put(sw, col, 0); };
     if (wr.chance(0.35)) k.quad([ox - nx * 0.001, cy - 0.08, cz - 0.1], [0, lh + 0.16, 0], [0, 0, len + 0.2], [nx, 0, 0], tint(M.black, wr.pick(['#c8c8c0', '#d8d4c8', '#b03028'])), { tess: 99 });   // a throw-up fill behind
     let z = cz;
     for (const ch of word) {
@@ -192,6 +194,18 @@ export function genHeraldSquare(c: GenCtx) {
     k.marker('spawn', (tx0 + tx1) / 2, ty + 0.2, pz0 - 4, side < 0 ? 'downtown track (train arrivals: sim)' : 'uptown track (train arrivals: sim)');
   }
   k.tess = tessT;
+  // v4 (oversight: 'the track pit is a black void'): dim work lights along both beds so the rails, ties and cover boards
+  // catch light, and a signal head at each tunnel mouth (a red and a green point, glowing into the dark)
+  for (const side of [-1, 1]) { const lx = side < 0 ? px0 - 1.5 : px1 + 1.5;
+    for (let z = pz0 + 1; z < pz0 + pLen; z += 8) k.light(lx, yp - 0.2, z, [0.85, 0.82, 0.7], 0.45, 'bulb');
+    for (const [ez, dir] of [[pz0 - 4.0, 1], [pz0 + pLen - 1.0, -1]] as [number, number][]) {
+      const sx = side < 0 ? px0 - 2.55 : px1 + 2.55, sy = yp - 1.2;   // between the third rail and the near running rail
+      k.box(sx - 0.04, sy, ez - 0.04, sx + 0.04, sy + 2.2, ez + 0.04, tint(M.steel, '#2a2a26'), { occlude: false });
+      k.box(sx - 0.1, sy + 1.8, ez - 0.08, sx + 0.1, sy + 2.3, ez + 0.08, tint(M.black, '#121210'), { occlude: false });
+      for (const [yy, c, e] of [[sy + 2.18, '#ff3a2a', [1.0, 0.2, 0.15]], [sy + 1.95, '#3aff6a', [0.2, 1.0, 0.4]]] as [number, string, number[]][]) {
+        k.cyl(sx, yy - 0.04, ez + dir * 0.081, 0.035, 0.08, tint(M.bulb, c, { e: 2.0 }), 8);
+        k.light(sx, yy, ez + dir * 0.2, e as [number, number, number], 0.18, 'bulb'); }
+    } }
   k.ceiling(px0 - 3.0, pz0 - 5, px1 + 3.0, pz0 + pLen, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
   // platform ends: tiled end walls over the platform, black tunnel mouths over each track (no sky at the ends)
   const TUNNEL = { c: [0.02, 0.02, 0.02], pat: 0, p: 0, wear: 0 } as never;
@@ -202,9 +216,14 @@ export function genHeraldSquare(c: GenCtx) {
   for (let z = pz0; z < pz0 + pLen; z += 4) P.fluorescent(k, (px0 + px1) / 2, z, yp + Hp, 1.22, 1.6, Math.PI / 2, r.chance(0.25) ? 1 : 0);
   // v4: tags across the track walls (the station's 1974 skin), water streaks from the ceiling
   for (const [wx, nx] of [[px0 - 3.0, 1], [px1 + 3.0, -1]] as [number, number][]) {
-    graffiti(k, wx, nx, pz0 - 4, pz0 + pLen - 1, yp - 0.9, yp + 1.9, k.low ? 6 : 12);
-    for (let q = 0; q < (k.low ? 4 : 9); q++) { const z = k.wr.range(pz0 - 4, pz0 + pLen - 1), w = k.wr.range(0.15, 0.5), h = k.wr.range(0.6, 1.8);
-      k.quad([wx + nx * 0.003, yp + Hp - h, z], [0, h, 0], [0, 0, w * nx], [nx, 0, 0], tint(M.concrete, '#4a463a'), { tess: 99 }); }   // a rust-brown water streak down the tile
+    // clusters, not scattered words: dense and layered by the stair end and opposite the benches, a few strays between
+    for (const [ca, cb] of [[pz0 - 4, pz0 + 1.5], [pz0 + 0.5, pz0 + 5], [pz0 + 10, pz0 + 15.5], [pz0 + 20.5, pz0 + 25]] as [number, number][]) graffiti(k, wx, nx, ca, cb, yp - 0.9, yp + 1.9, k.low ? 2 : 4);
+    graffiti(k, wx, nx, pz0 + 26, pz0 + pLen - 1, yp - 0.9, yp + 1.9, k.low ? 1 : 2);
+    // water streaks (oversight: 'hard black bars'): a dark rust source under the ceiling, fading and narrowing as it runs down
+    for (let q = 0; q < (k.low ? 4 : 9); q++) { const z = k.wr.range(pz0 - 4, pz0 + pLen - 1), w = k.wr.range(0.25, 0.6), h = k.wr.range(0.8, 1.9), top = yp + Hp - 0.05;
+      k.wallBlob(wx + nx * 0.0025, nx, z, top - h * 0.62, w * 0.16, h * 0.4, tint(M.subway, '#a8a08a'), 0.3, 10);
+      k.wallBlob(wx + nx * 0.003, nx, z, top - h * 0.32, w * 0.3, h * 0.3, tint(M.subway, '#857a62'), 0.35, 12);
+      k.wallBlob(wx + nx * 0.0035, nx, z, top - 0.1, w * 0.5, 0.12, tint(M.subway, '#5e4a36'), 0.4, 12); }
   }
   k.artSlot('sign', px0 - 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, 1, 0); k.artSlot('sign', px1 + 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, -1, 0);
   k.marker('wait', (px0 + px1) / 2, yp + 0.45, pz0 + 2.5, 'platform bench');
