@@ -139,7 +139,7 @@ function free(k: Kit, cell: number, fy: number, q: Cand, doorPad = 1.1): boolean
 }
 
 /** Find a free spot hugging a wall of the cell box. Returns frame (z axis pointing away from the wall into the room). */
-function wallSpot(k: Kit, cell: number, b: Box6, w: number, d: number, tries = 14): Frame | null {
+export function wallSpot(k: Kit, cell: number, b: Box6, w: number, d: number, tries = 14): Frame | null {
   const r = k.wr, fy = b[1], ins = 0.06;
   for (let t = 0; t < tries; t++) {
     const side = r.int(0, 3);
@@ -285,3 +285,36 @@ export function smokeAbove(k: Kit, x: number, z: number, nx: number, nz: number,
   smokeStain(k, x - ux * w / 2, z - uz * w / 2, x + ux * w / 2, z + uz * w / 2, nx, nz, y0, y1);
 }
 
+
+/**
+ * v4 milestone (oversight 9 Dec): a walk-up hall brought to the precinct standard. Nicotine under the ceiling on every
+ * wall, a worn lane down the long axis, the tenants' leavings along free wall (bags, cartons, a mop bucket, papers,
+ * bottles), a radiator, and on the ground floor a notice board. Uses free wall spots like dressCells. Walls are
+ * axis-aligned cell faces. Returns the number of props placed.
+ */
+export function hallV4(k: Kit, cell: number, ground: boolean, radiator: (f: Frame) => void): number {
+  const c = k.cells[cell]; if (!c) return 0;
+  const b = c.box as Box6, pv = k.cur, H = b[4] - b[1];
+  k.use(cell);
+  // decals: nicotine on all four walls, a lane down the middle of the long axis
+  const walls: [number, number, number, number, number, number][] = [[b[0], b[2], b[3], b[2], 0, 1], [b[3], b[5], b[0], b[5], 0, -1], [b[0], b[5], b[0], b[2], 1, 0], [b[3], b[2], b[3], b[5], -1, 0]];
+  for (const [ax, az, bx, bz, nx, nz] of walls) smokeStain(k, ax, az, bx, bz, nx, nz, b[1] + H - 1.3, b[1] + H - 0.02);
+  const alongX = b[3] - b[0] > b[5] - b[2], cx = (b[0] + b[3]) / 2, cz = (b[2] + b[5]) / 2, L = Math.max(b[3] - b[0], b[5] - b[2]) / 2 - 0.8;
+  const lw = 0.9, y = b[1] + 0.0015, lx = alongX ? [cx - L, cz, cx + L, cz] : [cx, cz - L, cx, cz + L];
+  { const dx = lx[2] - lx[0], dz = lx[3] - lx[1], Ln = Math.hypot(dx, dz) || 1, px = (-dz / Ln) * lw, pz = (dx / Ln) * lw;
+    k.quad([lx[0] - px / 2, y, lx[1] - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: lw / 2, wear: 0, e: Ln } as Mat, { glass: true, tess: 99, uv0: [0, -lw / 2] }); }
+  // leavings along free wall
+  let n = 0;
+  const put = (w: number, d: number, fn: (f: Frame) => void) => { const f = wallSpot(k, cell, b, w, d); if (f) { k.at(b[1], () => fn(f)); n++; } };
+  const m = k.low ? 3 : 6;
+  for (let q = 0; q < m; q++) { const pick = q % 5; if (pick === 0) put(0.6, 0.6, (f) => trashBag(k, f)); else if (pick === 1) put(0.6, 0.5, (f) => cartons(k, f)); else if (pick === 2) put(0.45, 0.45, (f) => mopBucket(k, f)); else if (pick === 3) put(0.45, 0.35, (f) => paperStack(k, f)); else put(0.6, 0.35, (f) => bottles(k, f)); }
+  put(1.0, 0.25, radiator);
+  if (ground) {
+    // the notice board by the door end: cork on a frame with three taped sheets (text via the art pack)
+    const f = wallSpot(k, cell, b, 0.9, 0.05);
+    if (f) { n++; k.at(b[1], () => { pbox(k, f, -0.45, 1.25, -0.02, 0.45, 1.9, 0.02, tint(M.woodDark, '#5a3a24'), { occlude: false }); pbox(k, f, -0.42, 1.28, -0.025, 0.42, 1.87, -0.02, tint(M.paper, '#a8865a'), { occlude: false }); });   // (a wall frame's local +z points at the wall)
+      for (let q = 0; q < 3; q++) { const [wx, wz] = toWorld(f, -0.27 + q * 0.27, -0.03); const [nx2, nz2] = toWorld({ x: 0, z: 0, yaw: f.yaw }, 0, -1); k.artSlot('notice', wx, b[1] + 1.58 + (q % 2) * 0.06, wz, 0.2, 0.26, nx2, nz2); } }
+  }
+  k.use(pv);
+  return n;
+}

@@ -175,10 +175,24 @@ export class Interiors {
     return null;
   }
 
+  /** NPC role slots in world space (sim occupancy): every SlotOut field passes through (pose, line, order, serves, prio,
+   *  hours, tag, walk, booth); yaw is the world facing, (sin yaw, cos yaw), the same convention as local. */
   slots(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
     const hy = this.frameYaw(L);
-    return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { id: s.id, role: s.role, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
+    return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
+  }
+  /** World floor points just inside each street door (0.6 m in from the closed leaf's middle): where served customers
+   *  walk out and arrivals walk in (sim occupancy). */
+  streetDoors(interiorId: string): { id: string; x: number; y: number; z: number }[] {
+    const L = this.live.get(interiorId); if (!L) return [];
+    return L.built.doors.filter((d) => d.street).map((d) => {
+      const mx = d.hinge[0] + Math.cos(d.yaw) * d.w / 2, mz = d.hinge[2] - Math.sin(d.yaw) * d.w / 2;
+      let nx = Math.sin(d.yaw), nz = Math.cos(d.yaw);   // perpendicular to the leaf; point it into the door's interior cell
+      const c = L.built.cells[d.cellA]; if (c && ((c.box[0] + c.box[3]) / 2 - mx) * nx + ((c.box[2] + c.box[5]) / 2 - mz) * nz < 0) { nx = -nx; nz = -nz; }
+      const v = new THREE.Vector3(mx + nx * 0.6, d.hinge[1], mz + nz * 0.6).applyMatrix4(L.matrix);
+      return { id: d.id, x: v.x, y: v.y, z: v.z };
+    });
   }
   /** World state for story decor (content/foreshadow.json): the engine/mission runtime installs this. */
   private story: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' } = { flag: () => false, quest: () => 'unmet' };
@@ -249,10 +263,17 @@ export class Interiors {
     return out;
   }
   /** Art slots (generated posters, menus, photos) in world space. */
+  /** Art slots in world space. texKey: one texture per image (slots that share an art id, or a brand with no art id, share
+   *  it: load once, reference many); texPx: the texture's longest side for the slot's physical size, ~512 px per metre,
+   *  a power of two in 128..1024 (a 0.25 m notice needs 128, not 1024²). The art pack should key and size by these. */
   artSlots(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
     const f = L.built.frame, hy = this.frameYaw(L);
-    return L.built.art.map((a) => { const v = new THREE.Vector3(a.x, a.y, a.z).applyMatrix4(L.matrix); return { ...a, x: v.x, y: v.y, z: v.z, nx: f.ux * a.nx + f.nx * a.nz, nz: f.uz * a.nx + f.nz * a.nz, ...(a.ny ? { yaw: this.toWorldHeading(L, a.yaw ?? 0, hy) } : {}) }; });
+    const px = (m: number) => { let p = 128; while (p < Math.min(1024, m * 512)) p *= 2; return p; };
+    const maxM = new Map<string, number>();
+    const keyOf = (a: { art?: string; brand?: string; use: string; w: number; h: number }) => a.art ?? a.brand ?? `${a.use}:${a.w.toFixed(2)}x${a.h.toFixed(2)}`;
+    for (const a of L.built.art) { const k2 = keyOf(a); maxM.set(k2, Math.max(maxM.get(k2) ?? 0, a.w, a.h)); }   // a shared image is sized for its largest slot
+    return L.built.art.map((a) => { const v = new THREE.Vector3(a.x, a.y, a.z).applyMatrix4(L.matrix); const texKey = keyOf(a); return { ...a, texKey, texPx: px(maxM.get(texKey) ?? Math.max(a.w, a.h)), x: v.x, y: v.y, z: v.z, nx: f.ux * a.nx + f.nx * a.nz, nz: f.uz * a.nx + f.nz * a.nz, ...(a.ny ? { yaw: this.toWorldHeading(L, a.yaw ?? 0, hy) } : {}) }; });
   }
   /** Elevator banks in world space (engine Elevators.ts via elevatorBanks()): shaft centre, cab facing, stops as world y. */
   movers(interiorId: string) {
@@ -345,15 +366,17 @@ export class Interiors {
     const group = new THREE.Group(); group.name = `interior_${id}`; group.matrixAutoUpdate = false; group.matrix.copy(m); group.matrixWorldNeedsUpdate = true;
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 };
     const scrLook = screenLook(look);   // screen-lit cells: the window channel carries the switched screen spill
+    let modelsLoading = !!(this.opts.propModels && built.models?.length); const hold = () => modelsLoading;   // keep CPU arrays until the prop models have read the cell meshes
     const sunMat = built.cells.some((c) => c.sun) ? createSunMaterial(built.sunBoxes) : null;   // one per interior: its furniture boxes are constants
     if (sunMat) group.userData.sunMat = sunMat;
     const cells = built.cells.map((c) => {
       const cl = c.screenLit ? scrLook : look;
       const opaque = new THREE.Mesh(geom(c.opaque), this.mat); opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
+      releaseOnDraw(opaque, c as unknown as { [k: string]: unknown }, 'opaque', hold);
       group.add(opaque);
       if (c.sun && sunMat) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.renderOrder = 1; sm.matrixAutoUpdate = false; opaque.add(sm); }   // a child: shown and culled with its cell
       let glass: THREE.Mesh | null = null;
-      if (c.glass) { glass = new THREE.Mesh(geom(c.glass), this.glass); glass.userData.interior = cl; glass.renderOrder = 2; glass.matrixAutoUpdate = false; group.add(glass); }
+      if (c.glass) { glass = new THREE.Mesh(geom(c.glass), this.glass); glass.userData.interior = cl; glass.renderOrder = 2; glass.matrixAutoUpdate = false; group.add(glass); releaseOnDraw(glass, c as unknown as { [k: string]: unknown }, 'glass', hold); }
       return { opaque, glass, visible: true };
     });
     const doors: LiveDoor[] = built.doors.map((d) => {
@@ -367,7 +390,7 @@ export class Interiors {
     if (this.opts.propModels && built.models?.length) {
       const meshes = cells.map((c) => c.opaque);
       cellLights(built, meshes);
-      void placeModels((import.meta.env?.BASE_URL ?? '/'), built, meshes).then(() => group.updateMatrixWorld(true));
+      void placeModels((import.meta.env?.BASE_URL ?? '/'), built, meshes).then(() => group.updateMatrixWorld(true)).finally(() => { modelsLoading = false; });
     }
     this.object.add(group); group.updateMatrixWorld(true);
     const L: Live = { id, unit: e.u, b: e.b, built, group, matrix: m, inv: m.clone().invert(), cells, doors, look, colliders: null, requestedAt, readyAt: performance.now() };
@@ -536,6 +559,28 @@ function portalRect(pts: [number, number, number][], mvp: THREE.Matrix4, camLoca
   if (behind > 0) return { x0: -1, y0: -1, x1: 1, y1: 1 }; // straddles the camera plane: conservative
   return intersect({ x0, y0, x1, y1 }, { x0: -1, y0: -1, x1: 1, y1: 1 });
 }
+/**
+ * Drop a mesh's CPU-side vertex arrays once the GPU has them (oversight 9 Dec, the heap step on Corwin's elevator ride):
+ * on the mesh's first draw, cache its bounds, swap every attribute's array for an empty one (attribute.count keeps the
+ * draw size; nothing updates these buffers again) and empty the BuiltInterior's copy too, so the typed arrays are
+ * garbage. Meshes that are never drawn keep their arrays (they have not been uploaded). hold(): a predicate that keeps the
+ * arrays a while longer (the prop models read the cell meshes while they load).
+ */
+function releaseOnDraw(mesh: THREE.Mesh, owner: { [k: string]: unknown } | null, key: string, hold: () => boolean) {
+  const prev = mesh.onAfterRender;
+  mesh.onAfterRender = function (this: THREE.Object3D, ...args: Parameters<THREE.Object3D["onAfterRender"]>) {
+    prev.apply(this, args);
+    if (hold()) return;
+    mesh.onAfterRender = prev;
+    queueMicrotask(() => {
+      const g = mesh.geometry; g.computeBoundingSphere(); g.computeBoundingBox();
+      for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) (a as { array: ArrayLike<number> }).array = EMPTY_F32;
+      if (g.index) (g.index as { array: ArrayLike<number> }).array = EMPTY_U32;
+      if (owner && owner[key]) owner[key] = { position: EMPTY_F32, normal: EMPTY_F32, color: EMPTY_F32, uv: EMPTY_F32, pat: EMPTY_F32, light: EMPTY_F32, index: EMPTY_U32 };
+    });
+  } as THREE.Object3D['onAfterRender'];
+}
+const EMPTY_F32 = new Float32Array(0), EMPTY_U32 = new Uint32Array(0);
 function geom(m: MeshArrays) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(m.position, 3));

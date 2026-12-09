@@ -60,6 +60,9 @@ export const ART_TEXT: Record<string, ArtText> = {
   'int.bank_xmas_club': { kind: 'flyer', title: 'CHRISTMAS CLUB', lines: ['$2 A WEEK', 'OPEN YOURS TODAY', 'ASK ANY TELLER'], paper: '#c83a2a' },
   // ------------------------------------------------ Carmen's flat, 5D (interior.carmen_apartment)
   'int.carmen_calendar': { kind: 'typed', title: 'JUNE 1974', lines: ['ST. JUDE OF THE PIERS', 'SUN 23 — RUMMAGE SALE', 'AFTER THE 10:30', 'FRI 28 — NOVENA 7 P.M.'] },
+  // Corwin house notices (narrative e5d0729b; " / " = line break)
+  'int.corwin_notice_rules': { kind: 'typed', title: 'CORWIN HOTEL', lines: ['HOUSE RULES', 'NO COOKING IN ROOMS', 'NO HOT PLATES', 'NO VISITORS AFTER 11 P.M.', 'RADIOS OFF BY 10 P.M.', 'NOTHING ON THE WINDOW LEDGES', 'RENT DUE MONDAY BY NOON', '— THE MANAGEMENT'], paper: '#c8a878' },
+  'int.corwin_notice_bath': { kind: 'typed', title: 'BATH IS FOR ALL ON THIS FLOOR', lines: ['20 MIN. — KNOCK FIRST', 'CLEAN THE TUB AFTER YOU', 'HOT WATER 6 TO 9 A.M.', 'WHAT HOT WATER?'], paper: '#d8d0bc' },
   'int.carmen_fridge': { kind: 'typed', title: 'TEDDY —', lines: ['LLAMA A TU MADRE.', '— MAMÁ'], paper: '#f4f0e0' },
   'int.carmen_mail': { kind: 'typed', title: 'CONFUSED EDISON', lines: ['FINAL NOTICE'], paper: '#e8e0f0' },
   'int.carmen_tv': { kind: 'flyer', title: 'TV GLUED', lines: ['JUNE 22-28', '25¢'], paper: '#d8b030' },

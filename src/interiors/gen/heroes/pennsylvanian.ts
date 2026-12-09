@@ -35,9 +35,11 @@ const RED = tint(M.vinylBrown, '#8a1e1a');
 /** Art pass: a CC0 scanned plant (Medium+) in a green-glazed urn; procedural fronds on Low (civic.pottedPalm). */
 function palm(k: Kit, x: number, z: number) { CV.pottedPalm(k, x, z, tint(M.enamelGreen, '#2a4a3a'), 1.5); }
 function marbleColumn(k: Kit, x: number, z: number, y1: number) {
+  const t0 = k.tess; if (k.low) k.tess = 99;   // Low: the shafts untessellated
   k.box(x - 0.35, 0, z - 0.35, x + 0.35, y1, z + 0.35, MARBLE, { collide: true });
   k.box(x - 0.4, 0, z - 0.4, x + 0.4, 0.3, z + 0.4, MARBLE_DK, { occlude: false });
   k.box(x - 0.42, y1 - 0.35, z - 0.42, x + 0.42, y1, z + 0.42, PLASTER, { occlude: false });
+  k.tess = t0;
 }
 /** Round banquet table for six: white cloth to the floor, place settings, a centrepiece. */
 function roundTable(k: Kit, x: number, z: number, r: () => number) {
@@ -50,19 +52,24 @@ function roundTable(k: Kit, x: number, z: number, r: () => number) {
   k.cyl(x, 0.75, z, 0.08, 0.2, tint(M.glass, '#c8d0c8'), 8); k.cyl(x, 0.95, z, 0.14, 0.12, tint(M.fabricRust, '#b02a2a'), 8, { r1: 0.06 });  // vase and carnations
   for (let q = 0; q < 6; q++) {
     const a = q * Math.PI / 3 + 0.2, cx = x + Math.cos(a) * 1.15, cz = z + Math.sin(a) * 1.15;
-    P.chair(k, { x: cx, z: cz, yaw: Math.atan2(Math.cos(a), Math.sin(a)) }, tint(M.woodDark, '#3a2616'), RED);
+    const cyaw = Math.atan2(Math.cos(a), Math.sin(a));
+    if (k.low) { k.obox(cx, 0.24, cz, 0.21, 0.24, 0.21, cyaw, RED); k.obox(cx + Math.cos(a) * 0.19, 0.72, cz + Math.sin(a) * 0.19, 0.2, 0.25, 0.025, cyaw, tint(M.woodDark, '#3a2616')); }   // Low: a skirted seat block and the back
+    else P.chair(k, { x: cx, z: cz, yaw: cyaw }, tint(M.woodDark, '#3a2616'), RED);
     const px = x + Math.cos(a) * 0.58, pz = z + Math.sin(a) * 0.58;
     k.cyl(px, 0.751, pz, 0.12, 0.008, tint(M.enamelWhite, '#f8f4ec'), 10);
     if (r() < 0.7) k.cyl(px + Math.cos(a + 1.2) * 0.14, 0.751, pz + Math.sin(a + 1.2) * 0.14, 0.03, 0.14, tint(M.glass, '#d8e0d8'), 6, { r1: 0.04 });
     // art pass: a folded napkin on the plate, knife and fork either side
-    k.obox(px, 0.765, pz, 0.06, 0.008, 0.09, a, tint(M.enamelWhite, '#fcfaf4'));
-    for (const sd of [-1, 1]) { const fx = px + Math.cos(a + Math.PI / 2) * 0.16 * sd, fz = pz + Math.sin(a + Math.PI / 2) * 0.16 * sd; k.obox(fx, 0.752, fz, 0.09, 0.002, 0.008, a, M.chrome); }
+    if (!k.low) k.obox(px, 0.765, pz, 0.06, 0.008, 0.09, a, tint(M.enamelWhite, '#fcfaf4'));
+    if (!k.low) for (const sd of [-1, 1]) { const fx = px + Math.cos(a + Math.PI / 2) * 0.16 * sd, fz = pz + Math.sin(a + Math.PI / 2) * 0.16 * sd; k.obox(fx, 0.752, fz, 0.09, 0.002, 0.008, a, M.chrome); }
   }
   // a candle pair either side of the carnations, an ashtray, a menu card
-  for (const sd of [-1, 1]) { k.cyl(x + 0.25 * sd, 0.75, z, 0.035, 0.04, tint(M.chrome, '#c8b880'), 8); k.cyl(x + 0.25 * sd, 0.79, z, 0.012, 0.16, tint(M.enamelWhite, '#f4eee0'), 6); k.cyl(x + 0.25 * sd, 0.95, z, 0.006, 0.02, tint(M.bulb, '#ffc070', { e: 1.4 }), 5); }
+  for (const sd of [-1, 1]) { if (!k.low) k.cyl(x + 0.25 * sd, 0.75, z, 0.035, 0.04, tint(M.chrome, '#c8b880'), 8); k.cyl(x + 0.25 * sd, k.low ? 0.751 : 0.79, z, 0.012, k.low ? 0.199 : 0.16, tint(M.enamelWhite, '#f4eee0'), 6); k.cyl(x + 0.25 * sd, 0.95, z, 0.006, 0.02, tint(M.bulb, '#ffc070', { e: 1.4 }), 5); }
   k.cyl(x, 0.75, z + 0.32, 0.05, 0.015, tint(M.glass, '#c8d0c8'), 10);
   k.obox(x - 0.05, 0.85, z - 0.3, 0.05, 0.1, 0.004, 0.3, tint(M.paper, '#f0e4c8'));
 }
+
+/** Low: coarser tessellation for the big shells and trims. */
+function coarse(k: Kit, t: number, fn: () => void) { const t0 = k.tess; if (k.low) k.tess = t; fn(); k.tess = t0; }
 
 export function genPennsylvanian(c: GenCtx) {
   const { k, unit: u, r } = c;
@@ -77,18 +84,23 @@ export function genPennsylvanian(c: GenCtx) {
   k.portalRect(lob, -1, d.s0, 0, d.s1, 0, 0, d.y1);
   k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: lob, cellB: -1, mat: GILT });
   const gal = { x0: x0 + W / 2 - 1.8, x1: x0 + W / 2 + 1.8 };    // the gallery opening to the ballroom, centred on the back wall
-  k.room(x0, WALL_T, x1, zl, 0, H, { floor: MARBLE, wall: tint(M.wallpaper, '#ddcca4'),   // v3: striped paper above the dado
+  coarse(k, 2.2, () => { k.room(x0, WALL_T, x1, zl, 0, H, { floor: MARBLE, wall: tint(M.wallpaper, '#ddcca4'),   // v3: striped paper above the dado
     ceiling: tint(M.ceilingPlaster, '#e8dcc0') },
-    { z1: [{ s0: x1 - gal.x1, s1: x1 - gal.x0, y0: 0, y1: 3.4 }] }, { collide: true, skip: ['z0'], dado: tint(M.paneling, '#5a3a24') });
-  k.box(x0 + 0.6, 0.001, WALL_T + 0.6, x1 - 0.6, 0.006, zl - 0.6, tint(M.marble, '#8a2a2a'), { occlude: false });          // red marble border band
-  k.box(x0 + 0.9, 0.002, WALL_T + 0.9, x1 - 0.9, 0.007, zl - 0.9, MARBLE, { occlude: false });
+    { z1: [{ s0: x1 - gal.x1, s1: x1 - gal.x0, y0: 0, y1: 3.4 }] }, { collide: true, skip: ['z0'], dado: tint(M.paneling, '#5a3a24') }); });
+  coarse(k, 99, () => { k.box(x0 + 0.6, 0.001, WALL_T + 0.6, x1 - 0.6, 0.006, zl - 0.6, tint(M.marble, '#8a2a2a'), { occlude: false }); });   // red marble border band
+  coarse(k, 99, () => { k.box(x0 + 0.9, 0.002, WALL_T + 0.9, x1 - 0.9, 0.007, zl - 0.9, MARBLE, { occlude: false }); });
   for (const z of [WALL_T + 4.2, WALL_T + 8.8]) for (const x of [x0 + W * 0.25, x0 + W * 0.75]) marbleColumn(k, x, z, H);
   // front desk on the left with the key rack and pigeonholes behind it, a bell and the register book
   const dz0 = WALL_T + 3.0, dz1 = zl - 2.0;
   k.at(0, () => G.bb(k, { x: x0 + 1.8, z: (dz0 + dz1) / 2, yaw: Math.PI / 2 }, -(dz1 - dz0) / 2, 0, -0.35, (dz1 - dz0) / 2, 1.1, 0.35, tint(M.woodDark, '#3a2414'), 0.02, { collide: 'cover' }));
   k.box(x0 + 1.4, 1.1, dz0, x0 + 2.2, 1.14, dz1, MARBLE_DK, { occlude: false });
   k.box(x0 + 0.03, 1.0, dz0 + 0.5, x0 + 0.08, 2.6, dz1 - 0.5, tint(M.woodDark, '#3a2414'), { occlude: false });
-  for (let row = 0; row < 8; row++) for (let col = 0; col < 14; col++) { const zz = dz0 + 0.6 + col * ((dz1 - dz0 - 1.2) / 14); k.box(x0 + 0.08, 1.08 + row * 0.18, zz, x0 + 0.1, 1.22 + row * 0.18, zz + (dz1 - dz0 - 1.2) / 14 - 0.03, tint(M.black, '#1a140e'), { occlude: false }); if (r.chance(0.5)) k.box(x0 + 0.1, 1.12 + row * 0.18, zz + 0.04, x0 + 0.105, 1.18 + row * 0.18, zz + 0.08, GILT, { occlude: false }); }
+  // Low: one dark backing with wood dividers instead of 112 separate cubbies (the key draws are kept, so the rolls match)
+  if (k.low) { const za = dz0 + 0.6, zb = dz1 - 0.6, cw = (zb - za) / 14, WD = tint(M.woodDark, '#3a2414');
+    k.box(x0 + 0.08, 1.08, za, x0 + 0.1, 1.08 + 8 * 0.18, zb, tint(M.black, '#1a140e'), { occlude: false });
+    for (let row = 1; row < 8; row++) k.box(x0 + 0.08, 1.07 + row * 0.18, za, x0 + 0.11, 1.09 + row * 0.18, zb, WD, { occlude: false });
+    for (let col = 1; col < 14; col++) k.box(x0 + 0.08, 1.08, za + col * cw - 0.015, x0 + 0.11, 1.08 + 8 * 0.18, za + col * cw + 0.015, WD, { occlude: false }); }
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 14; col++) { const zz = dz0 + 0.6 + col * ((dz1 - dz0 - 1.2) / 14); if (!k.low) k.box(x0 + 0.08, 1.08 + row * 0.18, zz, x0 + 0.1, 1.22 + row * 0.18, zz + (dz1 - dz0 - 1.2) / 14 - 0.03, tint(M.black, '#1a140e'), { occlude: false }); if (r.chance(0.5)) k.box(x0 + 0.1, 1.12 + row * 0.18, zz + 0.04, x0 + 0.105, 1.18 + row * 0.18, zz + 0.08, GILT, { occlude: false }); }
   k.cyl(x0 + 2.0, 1.14, dz0 + 0.5, 0.05, 0.05, GILT, 8);
   k.box(x0 + 1.6, 1.14, dz0 + 1.2, x0 + 2.0, 1.17, dz0 + 1.7, tint(M.paper, '#7a2a24'), { occlude: false });
   k.artSlot('sign', x0 + 0.06, 2.95, (dz0 + dz1) / 2, 2.4, 0.35, 1, 0, undefined, undefined, 'int.pennsylvanian_desk_sign');   // FRONT DESK · CASHIER
@@ -128,8 +140,8 @@ export function genPennsylvanian(c: GenCtx) {
   const bal = k.cell('interior.pennsylvania_ballroom', [x0, 0, bz0, xb1, Hb, bz1], 0);
   k.portalRect(g, bal, gal.x0, bz0, gal.x1, bz0, 0, 3.4);
   const svc = { z0: bz1 - 6.0, z1: bz1 - 4.2 };                   // service doors in the right wall near the bandstand end
-  k.room(x0, bz0, xb1, bz1, 0, Hb, { floor: tint(M.carpetRed, '#6a1a1a'), wall: tint(M.wallpaperGreen, '#8c3a30'), ceiling: tint(M.ceilingPlaster, '#ece0c4') },   // v3: a red trellis damask
-    { z0: [{ s0: gal.x0 - x0, s1: gal.x1 - x0, y0: 0, y1: 3.4 }], x1: [{ s0: svc.z0 - bz0, s1: svc.z1 - bz0, y0: 0, y1: 2.3 }] }, { collide: true, dado: tint(M.paneling, '#4a2a1a') });
+  coarse(k, 2.2, () => { k.room(x0, bz0, xb1, bz1, 0, Hb, { floor: tint(M.carpetRed, '#6a1a1a'), wall: tint(M.wallpaperGreen, '#8c3a30'), ceiling: tint(M.ceilingPlaster, '#ece0c4') },   // v3: a red trellis damask
+    { z0: [{ s0: gal.x0 - x0, s1: gal.x1 - x0, y0: 0, y1: 3.4 }], x1: [{ s0: svc.z0 - bz0, s1: svc.z1 - bz0, y0: 0, y1: 2.3 }] }, { collide: true, dado: tint(M.paneling, '#4a2a1a') }); });
   // mirrored pilasters with gilt capitals, red banquettes along both side walls
   for (let z = bz0 + 2.5; z < bz1 - 1.5; z += 3.5) for (const [px, nx] of [[x0, 1], [xb1, -1]] as [number, number][]) {
     if (nx < 0 && z > svc.z0 - 0.8 && z < svc.z1 + 0.8) continue;
@@ -213,7 +225,7 @@ function hpDress(k: Kit, g: { x0: number; x1: number; W: number; H: number; zl: 
   const BRASS = tint(M.chrome, '#b08a4a');
   // ------------------------------------------------ lobby
   k.use(g.lob);
-  ceilingCoffers(k, x0, WALL_T, x1, zl, H, 2.4, tint(M.plasterCream, '#e4d8c0'), tint(M.plasterCream, '#d4c4a4'));
+  coarse(k, 99, () => { ceilingCoffers(k, x0, WALL_T, x1, zl, H, 2.4, tint(M.plasterCream, '#e4d8c0'), tint(M.plasterCream, '#d4c4a4')); });
   wallBreakup(k, x0, zl, x0, WALL_T, 1, 0, 0, H, { ...WB, skip: [[zl - dz1 - 0.3, zl - dz0 + 0.3]] });            // left: around the pigeonholes
   wallBreakup(k, x0, zl, x1, zl, 0, -1, 0, H, { ...WB, skip: [[gal.x0 - x0 - 0.3, gal.x1 - x0 + 0.3]] });         // back: around the gallery
   wallBreakup(k, x1, WALL_T, x1, zl, -1, 0, 0, H, { ...WB, panels: false, skip: [[3.2, 9.4]] });                   // right: around the elevators
@@ -221,7 +233,7 @@ function hpDress(k: Kit, g: { x0: number; x1: number; W: number; H: number; zl: 
   // a rug under the seating, lamp tables at the sofas' ends, a desk lamp and stanchions at the front desk
   CV.rug(k, x0 + W / 2 - 3.6, WALL_T + 4.4, x0 + W / 2 + 3.6, WALL_T + 8.8, 0.008, { ...WEAR.rug[0], c: [0.46, 0.17, 0.14] }, tint(M.carpetRed, '#2e2418'), tint(M.paper, '#e0d4b0'));   // v3: a patterned field, a fringe
   // v3: black inlay lines either side of the red marble border band
-  for (const o of [0.6, 0.9]) for (const [ax, az, bx2, bz2] of [[x0 + o, WALL_T + o, x1 - o, WALL_T + o + 0.035], [x0 + o, zl - o - 0.035, x1 - o, zl - o], [x0 + o, WALL_T + o, x0 + o + 0.035, zl - o], [x1 - o - 0.035, WALL_T + o, x1 - o, zl - o]] as number[][]) k.box(ax, 0.0075, az, bx2, 0.0085, bz2, tint(M.marble, '#1a1614'), { occlude: false });
+  coarse(k, 99, () => { for (const o of [0.6, 0.9]) for (const [ax, az, bx2, bz2] of [[x0 + o, WALL_T + o, x1 - o, WALL_T + o + 0.035], [x0 + o, zl - o - 0.035, x1 - o, zl - o], [x0 + o, WALL_T + o, x0 + o + 0.035, zl - o], [x1 - o - 0.035, WALL_T + o, x1 - o, zl - o]] as number[][]) k.box(ax, 0.0075, az, bx2, 0.0085, bz2, tint(M.marble, '#1a1614'), { occlude: false }); });
   k.at(0, () => {
     for (const sx of [x0 + W / 2 - 2.2, x0 + W / 2 + 2.2]) { P.table(k, { x: sx, z: WALL_T + 8.0, yaw: 0 }, 0.5, 0.5, tint(M.woodDark, '#3a2416'), 0.6, tint(M.woodDark, '#3a2416')); DM.tableLamp(k, sx, 0.6, WALL_T + 8.0, BRASS); }
     CV.stanchions(k, [[x0 + 3.0, dz0 + 0.4], [x0 + 3.0, dz0 + 2.0], [x0 + 3.0, dz0 + 3.6]], BRASS, tint(M.fabricRust, '#8a1e1a'));
@@ -241,7 +253,7 @@ function hpDress(k: Kit, g: { x0: number; x1: number; W: number; H: number; zl: 
   k.artSlot('notice', x1 - 0.03, 1.5, zl - 3.4, 0.5, 0.7, -1, 0);   // the hotel directory by the elevators
   // ------------------------------------------------ ballroom
   k.use(g.bal);
-  ceilingCoffers(k, x0, bz0, xb1, bz1, Hb, 2.7, tint(M.plasterCream, '#e8dcc4'), tint(M.chrome, '#c8a860'));
+  coarse(k, 99, () => { ceilingCoffers(k, x0, bz0, xb1, bz1, Hb, 2.7, tint(M.plasterCream, '#e8dcc4'), tint(M.chrome, '#c8a860')); });
   // a stepped cornice on all four walls
   for (const [ax, az, bx2, bz2] of [[x0, bz0, xb1, bz0 + 0.12], [x0, bz1 - 0.12, xb1, bz1], [x0, bz0, x0 + 0.12, bz1], [xb1 - 0.12, bz0, xb1, bz1]] as number[][]) {
     k.box(ax, Hb - 0.5, az, bx2, Hb - 0.28, bz2, tint(M.plasterCream, '#e8dcc4'), { occlude: false });
@@ -255,7 +267,7 @@ function hpDress(k: Kit, g: { x0: number; x1: number; W: number; H: number; zl: 
     for (const zz of [za, zb - 0.045]) k.box(xa, 1.5, zz, xb, Hb - 1.255, zz + 0.045, GILT, { occlude: false });
   }
   // a pleated red velvet drape behind the bandstand (alternating depth reads as folds)
-  for (let x = bsx - bw / 2, q = 0; x < bsx + bw / 2 - 0.01; x += 0.25, q++) k.box(x, 0.6, bz1 - 0.14 - (q % 2) * 0.06, x + 0.25, Hb - 0.55, bz1 - 0.06, tint(M.fabricRust, q % 2 ? '#7a1414' : '#8e1c1a'), { occlude: false });
+  coarse(k, 99, () => { for (let x = bsx - bw / 2, q = 0; x < bsx + bw / 2 - 0.01; x += k.low ? 0.5 : 0.25, q++) k.box(x, 0.6, bz1 - 0.14 - (q % 2) * 0.06, Math.min(x + (k.low ? 0.5 : 0.25), bsx + bw / 2), Hb - 0.55, bz1 - 0.06, tint(M.fabricRust, q % 2 ? '#7a1414' : '#8e1c1a'), { occlude: false }); });
   k.box(bsx - bw / 2 - 0.1, Hb - 0.85, bz1 - 0.22, bsx + bw / 2 + 0.1, Hb - 0.5, bz1 - 0.04, tint(M.fabricRust, '#6a1010'), { occlude: false });   // the valance
   // a waiter's sideboard with stacked plates and folded napkins near the service doors; corner plants
   k.at(0, () => {

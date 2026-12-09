@@ -37,6 +37,7 @@ export const REQUIRED_ROLES: Record<string, string[]> = {
   'interior.pennington_er': ['staff_triage_nurse', 'staff_nurse', 'staff_doctor', 'staff_orderly', 'public_patient_waiting', 'public_patient_bed', 'public_relative'],
   'interior.bank_branch': ['staff_teller', 'staff_guard', 'staff_manager', 'public_customer_queue', 'public_customer_desk'],
   'interior.arden_lobby': ['staff_desk_clerk', 'staff_porter', 'staff_bellhop', 'public_guest_lobby'],
+  'interior.corwin_lobby': ['staff_desk_clerk', 'resident_lobby'],
   'interior.velvet_moon_lobby': ['staff_cashier', 'staff_concession', 'staff_usher', 'staff_projectionist', 'public_audience'],
 };
 export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKind?: number } = {}): Issue[] {
