@@ -626,6 +626,11 @@ export class Kit {
    * width w across. Renders treads/risers/stringer and adds one smooth ramp collider.
    */
   stair(x: number, z: number, dirX: number, dirZ: number, w: number, y0: number, y1: number, mat: Mat, o: { run?: number; stringer?: Mat; nosing?: Mat; rail?: 'left' | 'right' | 'both' | 'none'; railMat?: Mat; soffit?: Mat | null } = {}) {
+    if (y1 < y0) {   // a descending flight (rise < 0 collapsed to two giant steps): build it ascending from the far end, same footprint
+      const nd = Math.max(2, Math.round((y0 - y1) / 0.19)), Ld = (o.run ?? 0.26) * nd;
+      const rail = o.rail === 'left' ? 'right' : o.rail === 'right' ? 'left' : o.rail;
+      this.stair(x + dirX * Ld - dirZ * w, z + dirZ * Ld + dirX * w, -dirX, -dirZ, w, y1, y0, mat, { ...o, rail }); return;
+    }
     const rise = y1 - y0, n = Math.max(2, Math.round(rise / 0.19)), rh = rise / n, run = o.run ?? 0.26, L = run * n;
     const px = -dirZ, pz = dirX; // across, to the left of travel
     { const ex = x + dirX * L + px * w, ez = z + dirZ * L + pz * w; this.glassContacts.push([Math.min(x, ex), Math.min(y0, y1) + this.oy, Math.min(z, ez), Math.max(x, ex), Math.max(y0, y1) + this.oy, Math.max(z, ez)]); }   // the flight's volume: rail posts stand on it (validator)

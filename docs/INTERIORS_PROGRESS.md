@@ -1337,3 +1337,28 @@ Boards: `docs/interiors/arden_v2v3_r2.jpg`, `docs/interiors/herald_square_v2v3.j
   - Placeholder cards now show the brand name, not the raw id.
   - The cell view takes `ceye`, `cyaw` and `cpitch` framing overrides.
 - **Validator:** both heroes are at 0 floating, scale, camera and door issues.
+
+## Arden and Herald Square v3.1 (9 Dec, oversight's four v3 follow-ups)
+
+Board: `docs/interiors/arden_herald_v3_v31.jpg` (v3 left, v3.1 right).
+
+- **Arden boiler.**
+  - The "stray rods" were the feed-line brackets. The line used to hang 0.2 m off the shell on long diagonal stays.
+  - The feed line now runs along the shell crown on short saddle straps (`dress.ts boiler`, also used in the Corwin basement).
+  - A close shot shows the valves: handwheel, stem, gland nut and bonnet.
+- **Herald track bed.**
+  - The platform slab is now full depth, so there is no void under the lip.
+  - Track: grey ballast with an oil-dark centre strip, ties under the third rail, and running rails (base, web and a bright head).
+  - The third rail sits on insulator chairs under its board, which rests on brackets.
+  - Fixtures over each track light it, with tabloid litter on the bed.
+  - Herald is now 83k tris on High. That is inside the 150k phone budget but over my own 60k target; the ties and litter are the cost.
+- **Ad variety (gallery stand-ins).**
+  - Six 1970s car-card layouts: type-led, soda bottle, face illustration, cigarette pack with surgeon-general box, airline sky, beer glass.
+  - Each parody brand gets a layout by product category. Titles shrink to fit their column.
+- **"Blown-out stair opening" (mezzanine reverse).**
+  - The white hole was the 33rd St passage mouth cut 7 m off. `k.room` measures x0-wall openings from the z1 end, so it was a hole into nothing, and the real mouth was walled up. Now fixed.
+  - The street stair itself drew nothing usable. `k.stair` with a falling rise collapsed to two giant steps, and the entrance cell box stopped short of the lower flight.
+  - `Kit.stair` now builds descending flights ascending from the far end, on the same footprint. Penn (5 flights) and Corwin (1) benefit.
+  - The street stair flights now sit in the shaft, with dim globes and cool daylight from the door.
+- **Gallery bug found on the way.** The poster hash used a signed shift, so some titles indexed `undefined` and the page hung. Fixed with `>>>`.
+- **Validator:** Arden and Herald are both at 0 floating, scale, camera and door issues.

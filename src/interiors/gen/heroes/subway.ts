@@ -58,25 +58,27 @@ export function genHeraldSquare(c: GenCtx) {
   const { k, unit: u, r } = c;
   const x0 = PARTY, W = Math.max(8, u.w - 2 * PARTY);
   // ------------------------------------------------ street door and stair down (inside the building line)
-  const ent = k.cell('subway_entrance', [x0, -4.4, WALL_T, x0 + 3.2, 3.2, WALL_T + 7.5], 0);
+  const ent = k.cell('subway_entrance', [x0, -4.4, WALL_T, x0 + 3.2, 3.2, WALL_T + 1.6 + 2 * (2.1 / 0.19) * 0.27 + 1.4], 0);   // v3.1: the box now reaches the mezzanine (the lower flight fell outside every cell and drew nothing)
   k.room(x0, WALL_T, x0 + 3.2, WALL_T + 1.6, 0, 3.0, { floor: GRIME_FLOOR, wall: TILE, ceiling: M.ceilingPlaster }, { z0: [{ s0: 0.9, s1: 2.3, y0: 0, y1: 2.3 }], z1: [{ s0: 0.4, s1: 2.8, y0: 0, y1: 2.6 }] }, { collide: true });
   k.portalRect(ent, -1, x0 + 0.9, WALL_T, x0 + 2.3, WALL_T, 0, 2.3);
   k.door(`${u.id}:street`, x0 + 0.9, 0, WALL_T + 0.05, 1.4, 2.3, 0, -1, { street: true, glazed: true, cellA: ent, cellB: -1, mat: tint(M.steel, '#6a6a62') });
   const sz0 = WALL_T + 1.6, sz1 = sz0 + 4.2 / 0.19 * 0.27 * 0.5;                       // two flights with a landing
-  k.stair(x0 + 1.6, sz0, 0, 1, 2.4, 0, -2.1, GRIME_FLOOR, { run: 0.27, rail: 'both', railMat: M.steel });
+  // stair x is the flight's right edge for travel +z (across runs to -x): the shaft is x0 + 0.4 .. x0 + 2.8
+  k.stair(x0 + 2.8, sz0, 0, 1, 2.4, 0, -2.1, GRIME_FLOOR, { run: 0.27, rail: 'both', railMat: M.steel });
   const land = sz0 + (2.1 / 0.19) * 0.27;
   k.box(x0 + 0.4, -2.4, land, x0 + 2.8, -2.1, land + 1.4, GRIME_FLOOR, { collide: true });
-  k.stair(x0 + 1.6, land + 1.4, 0, 1, 2.4, -2.1, -4.2, GRIME_FLOOR, { run: 0.27, rail: 'both', railMat: M.steel });
+  k.stair(x0 + 2.8, land + 1.4, 0, 1, 2.4, -2.1, -4.2, GRIME_FLOOR, { run: 0.27, rail: 'both', railMat: M.steel });
   const mz0 = land + 1.4 + (2.1 / 0.19) * 0.27;
   for (const sx of [x0 + 0.38, x0 + 2.82]) k.wall(sx, sz0, sx, mz0, -4.4, 3.0, TILE, sx < x0 + 1 ? -1 : 1, [], { collide: true });
   k.ceiling(x0 + 0.4, sz0, x0 + 2.8, mz0, 0.2, tint(M.ceilingPlaster, '#9a968a'));
-  P.globeLight(k, x0 + 1.6, sz0 + 1.2, 0.2, 1.6); P.globeLight(k, x0 + 1.6, land + 0.7, -1.6, 1.4);
+  P.globeLight(k, x0 + 1.6, sz0 + 1.2, 0.2, 0.5); P.globeLight(k, x0 + 1.6, land + 0.7, -1.6, 0.45);   // v3.1 (oversight: "stair opening blown out"): dim globes, the shaft lit by cool daylight from the street door
+  k.light(x0 + 1.6, 1.6, WALL_T + 0.9, [0.82, 0.9, 1.0], 1.3, 'shade'); k.light(x0 + 1.6, -0.6, land + 0.4, [0.8, 0.88, 1.0], 0.7, 'shade');
   void sz1;
   // ------------------------------------------------ mezzanine (-4.2)
   const ym = -4.2, Hm = 2.9, mx0 = x0 - 3, mx1 = x0 + W + 3, mzE = mz0 + 14;
   const mez = k.cell('subway_mezzanine', [mx0, ym, mz0, mx1, ym + Hm, mzE], -1);
   k.portalRect(ent, mez, x0 + 0.4, mz0, x0 + 2.8, mz0, ym, ym + 2.6);
-  tileRoom(k, mx0, mz0, mx1, mzE, ym, Hm, { z0: [{ s0: x0 + 0.4 - mx0, s1: x0 + 2.8 - mx0, y0: ym, y1: ym + 2.6 }], x0: [{ s0: 2.0, s1: 5.0, y0: ym, y1: ym + 2.5 }] });
+  tileRoom(k, mx0, mz0, mx1, mzE, ym, Hm, { z0: [{ s0: x0 + 0.4 - mx0, s1: x0 + 2.8 - mx0, y0: ym, y1: ym + 2.6 }], x0: [{ s0: (mzE - mz0) - 5.0, s1: (mzE - mz0) - 2.0, y0: ym, y1: ym + 2.5 }] });   // x0-wall openings run from z1: the passage mouth (it was cut 7 m off, a hole into nothing that read as blown-out white)
   for (let x = mx0 + 3; x < mx1 - 1; x += 4.5) for (const z of [mz0 + 4.5, mz0 + 9.5]) column(k, x, z, ym, ym + Hm);
   // token booth: a glass-and-steel box with a bars window, the clerk's slot, a token tray
   const tbx = x0 + W * 0.55, tbz = mz0 + 6.8;
@@ -113,7 +115,7 @@ export function genHeraldSquare(c: GenCtx) {
   k.marker('hide', mx0 + 0.5, ym, mzE - 0.5, 'behind the column by the far wall');
   // ------------------------------------------------ stairs down to the platform and the platform (-8.6)
   const yp = -8.6, Hp = 3.4, pz0 = mzE, pLen = 34, px0 = x0 + 1.0, px1 = px0 + 4.2;
-  k.stair((px0 + px1) / 2, mzE - 4.6, 0, 1, 2.2, ym, yp, GRIME_FLOOR, { run: 0.27, rail: 'both', railMat: M.steel });
+  k.stair((px0 + px1) / 2 + 1.1, mzE - 4.6, 0, 1, 2.2, ym, yp, GRIME_FLOOR, { run: 0.27, rail: 'both', railMat: M.steel });
   k.portalFloor(mez, -1, px0 + 1.0, mzE - 4.6, px1 - 1.0, mzE, ym);
   const plat = k.cell('subway_platform', [px0 - 3.2, yp - 1.3, pz0 - 5, px1 + 3.2, yp + Hp, pz0 + pLen], -2);
   k.portalRect(mez, plat, px0 + 1.0, mzE, px1 - 1.0, mzE, yp, ym + 2.4);
@@ -137,7 +139,7 @@ export function genHeraldSquare(c: GenCtx) {
     for (let z = pz0 - 4.8 + 0.11; z < pz0 + pLen; z += 1.8) { k.box(rail3 - 0.05, ty + 0.13, z - 0.05, rail3 + 0.05, ty + 0.2, z + 0.05, tint(M.enamelWhite, '#b8b0a0'), { occlude: false }); k.box(Math.min(rail3 + side * 0.13, rail3 + side * 0.16), ty, z - 0.03, Math.max(rail3 + side * 0.13, rail3 + side * 0.16), ty + 0.36, z + 0.03, tint(M.steel, '#4a443c'), { occlude: false }); }   // insulator chairs, board brackets
     k.box(rail3 - 0.04, ty + 0.2, pz0 - 5, rail3 + 0.04, ty + 0.3, pz0 + pLen, tint(M.steel, '#7a7268'), { occlude: false });
     k.box(rail3 - 0.17, ty + 0.36, pz0 - 5, rail3 + 0.17, ty + 0.39, pz0 + pLen, tint(M.wood, '#7a6448'), { occlude: false });   // cover board
-    for (let z = pz0 - 2; z < pz0 + pLen; z += 6) { const lx = (tx0 + tx1) / 2; k.box(lx - 0.08, yp + Hp - 0.08, z - 0.6, lx + 0.08, yp + Hp, z + 0.6, tint(M.steel, '#3a3a34'), { occlude: false }); k.box(lx - 0.05, yp + Hp - 0.09, z - 0.55, lx + 0.05, yp + Hp - 0.08, z + 0.55, tint(M.bulb, '#f0f4e8', { e: 1.0 }), { occlude: false }); k.light(lx, yp + Hp - 0.3, z, [0.9, 0.95, 0.88], 1.6, 'shade'); }
+    for (let z = pz0 + 3; z < pz0 + pLen; z += 12) { const lx = (tx0 + tx1) / 2; k.box(lx - 0.08, yp + Hp - 0.08, z - 0.6, lx + 0.08, yp + Hp, z + 0.6, tint(M.steel, '#3a3a34'), { occlude: false }); k.box(lx - 0.05, yp + Hp - 0.09, z - 0.55, lx + 0.05, yp + Hp - 0.08, z + 0.55, tint(M.bulb, '#f0f4e8', { e: 1.0 }), { occlude: false }); k.light(lx, yp + Hp - 0.3, z, [0.9, 0.95, 0.88], 1.6, 'shade'); }
     for (let q = 0; q < (k.low ? 5 : 10); q++) paperLitter(k, k.wr.range(tx0 + 0.4, tx1 - 0.4), ty + 0.065, k.wr.range(pz0, pz0 + pLen));
     k.wall(side < 0 ? tx0 : tx1, pz0 + pLen, side < 0 ? tx0 : tx1, pz0 - 5, ty, yp + Hp, TILE, side < 0 ? 1 : -1, [], { collide: true });
     k.marker('prop', rail3, ty + 0.3, pz0 + pLen / 2, 'third rail (600 V DC): touching it kills');
@@ -181,7 +183,7 @@ export function genHeraldSquare(c: GenCtx) {
   tileRoom(k, pasx0, pasz0, pasx1, pasz1, ym, 2.8, {}, ['x1']);
   // the half-shuttered gate (locked roll-down grille) a little way in
   for (let y = ym + 1.2; y < ym + 2.5; y += 0.1) k.box(pasx1 - 1.0, y, pasz0, pasx1 - 0.98, y + 0.02, pasz1, M.steel, { occlude: false });
-  k.door(`${u.id}:passage_gate`, pasx1 - 1.0, ym, pasz0 + 0.05, pasz1 - pasz0 - 0.1, 1.2, -Math.PI / 2, -1, { locked: true, cellA: pas, cellB: mez, mat: M.steel, key: 'key.teddy.passage' });
+  k.door(`${u.id}:passage_gate`, pasx1 - 1.0, ym, pasz0 + 0.05, pasz1 - pasz0 - 0.1, 1.2, -Math.PI / 2, -1, { locked: true, cellA: pas, cellB: mez, mat: tint(M.steel, '#4a4a42'), key: 'key.teddy.passage' });
   FS.fsPadlock(k, pasx1 - 1.0, ym + 1.0, (pasz0 + pasz1) / 2);   // foreshadow: a padlock newer than the gate
   // shuttered shop windows, dead bulbs, the flooded dip, rats
   // v3 (oversight: "black rectangles read as missing textures"): old shop windows boarded with plywood and battens, alternating

@@ -293,14 +293,16 @@ function placeholderArt(use: string, title: string, aspect: number): THREE.Textu
   const pal = [['#1c1a18', '#e8c040', '#c83a2a'], ['#f0e8d0', '#1a2a4a', '#b02a24'], ['#2a1a3a', '#e88a4a', '#f0e0c0'], ['#1a3a2a', '#f0d890', '#e8e0c8']][h % 4];
   g.fillStyle = pal[0]; g.fillRect(0, 0, W, H);
   let titleY = use === 'poster' ? H * 0.82 : H * 0.2, drawTitle = true, tcol = pal[1];
-  if (use === 'poster') {
+  if (use === 'poster') { try {
     // gallery only (oversight v3: "one keyhole motif, recoloured"): six 1970s subway-car-card layouts picked by the title
     // hash: type-led, a product bottle, a face illustration, a cigarette pack, an airline sky, a beer glass
-    const P2 = [['#f2ead6', '#1a1a1a', '#c8302a'], ['#1a2a4a', '#f0e8d0', '#e8a830'], ['#c8302a', '#f8f0e0', '#1a1a1a'], ['#2a4a3a', '#f0e0b0', '#d8603a'], ['#e8b830', '#2a1a10', '#b02a24'], ['#3a2a4a', '#f0d8e0', '#e86a8a']][(h >> 4) % 6];
-    const tag = ['It\'s the real thing in town', 'Ask for it by name', 'Now in the big size', 'Taste the city', 'You\'ve come the long way', 'Fly the friendly way', 'Smoother. Cooler. Yours.', 'Since 1921'][(h >> 8) % 8];
+    const P2 = [['#f2ead6', '#1a1a1a', '#c8302a'], ['#1a2a4a', '#f0e8d0', '#e8a830'], ['#c8302a', '#f8f0e0', '#1a1a1a'], ['#2a4a3a', '#f0e0b0', '#d8603a'], ['#e8b830', '#2a1a10', '#b02a24'], ['#3a2a4a', '#f0d8e0', '#e86a8a']][(h >>> 4) % 6];
+    const tag = ['It\'s the real thing in town', 'Ask for it by name', 'Now in the big size', 'Taste the city', 'You\'ve come the long way', 'Fly the friendly way', 'Smoother. Cooler. Yours.', 'Since 1921'][(h >>> 8) % 8];
     g.fillStyle = P2[0]; g.fillRect(0, 0, W, H);
-    const lay = h % 6, ink = P2[1], acc = P2[2], cx = W * 0.5; tcol = ink;
+    const LAY: Record<string, number> = { 'COLA COMA': 1, 'PEP UP': 1, MARLBRAWL: 3, GHOUL: 3, SHAFTER: 5, RHINEGILT: 5, NADINES: 0, 'HOARDER HART': 0, 'CHOCK NERVES': 0, 'NY TOMES': 0, MERCYS: 2, GAMBLES: 2, 'PAN AMITY': 4, 'KOMODO COLOR': 2 };   // layout by product category
+    const lay = LAY[title] ?? h % 6, ink = P2[1], acc = P2[2], cx = W * 0.5; tcol = ink;
     const sans = (px: number) => `bold ${Math.round(px)}px Helvetica, Arial, sans-serif`;
+    const fit = (txt: string, maxW: number, px: number, face = sans) => { g.font = face(px); const w = g.measureText(txt).width; if (w > maxW) g.font = face(px * maxW / w); };   // shrink a line to its column
     if (lay === 0) {   // type-led: stacked words, a rule, the tag
       drawTitle = false; const words = title.split(' '); g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'top';
       const fs = Math.min(H * 0.3, (W * 0.9) / Math.max(3, Math.max(...words.map((w) => w.length)) * 0.62)); g.font = sans(fs);
@@ -309,17 +311,16 @@ function placeholderArt(use: string, title: string, aspect: number): THREE.Textu
     } else if (lay === 1) {   // product: a soda bottle with a highlight, the name on a banner
       const bx = W * 0.72; g.fillStyle = acc; g.beginPath(); g.moveTo(bx - W * 0.03, H * 0.1); g.lineTo(bx + W * 0.03, H * 0.1); g.lineTo(bx + W * 0.035, H * 0.28); g.quadraticCurveTo(bx + W * 0.09, H * 0.36, bx + W * 0.08, H * 0.52); g.lineTo(bx + W * 0.08, H * 0.9); g.lineTo(bx - W * 0.08, H * 0.9); g.lineTo(bx - W * 0.08, H * 0.52); g.quadraticCurveTo(bx - W * 0.09, H * 0.36, bx - W * 0.035, H * 0.28); g.closePath(); g.fill();
       g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(bx - W * 0.055, H * 0.45, W * 0.018, H * 0.4); g.fillStyle = P2[0]; g.fillRect(bx - W * 0.08, H * 0.6, W * 0.16, H * 0.1);
-      g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = sans(H * 0.08); g.fillText(tag, W * 0.06, H * 0.62); g.textAlign = 'center'; titleY = H * 0.3; g.font = sans(H * 0.15);
-      drawTitle = false; g.textAlign = 'left'; g.fillText(title, W * 0.06, H * 0.38);
+      g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; fit(tag, W * 0.56, H * 0.08); g.fillText(tag, W * 0.06, H * 0.62); drawTitle = false; fit(title, W * 0.56, H * 0.15); g.fillText(title, W * 0.06, H * 0.38);
     } else if (lay === 2) {   // face illustration: a woman in profile, hair, lips, the name beside her
       const fx = W * 0.32; g.fillStyle = '#e8b890'; g.beginPath(); g.ellipse(fx, H * 0.46, H * 0.2, H * 0.27, 0, 0, Math.PI * 2); g.fill();
       g.fillStyle = ink; g.beginPath(); g.ellipse(fx - H * 0.05, H * 0.33, H * 0.25, H * 0.2, -0.3, Math.PI * 0.9, Math.PI * 2.1); g.fill(); g.fillRect(fx - H * 0.27, H * 0.33, H * 0.1, H * 0.5);
       g.fillStyle = '#2a1a10'; g.beginPath(); g.ellipse(fx + H * 0.07, H * 0.44, H * 0.035, H * 0.014, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = acc; g.beginPath(); g.ellipse(fx + H * 0.08, H * 0.6, H * 0.04, H * 0.016, 0, 0, Math.PI * 2); g.fill();
-      drawTitle = false; g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `italic bold ${Math.round(H * 0.13)}px Georgia, serif`; g.fillText(title, W * 0.56, H * 0.42); g.font = sans(H * 0.06); g.fillText(tag, W * 0.56, H * 0.58);
+      drawTitle = false; g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; fit(title, W * 0.4, H * 0.13, (px) => `italic bold ${Math.round(px)}px Georgia, serif`); g.fillText(title, W * 0.56, H * 0.42); fit(tag, W * 0.4, H * 0.06); g.fillText(tag, W * 0.56, H * 0.58);
     } else if (lay === 3) {   // cigarettes: a tilted pack with three cigarettes out, a chevron band
       g.save(); g.translate(W * 0.3, H * 0.52); g.rotate(-0.18); g.fillStyle = '#f4f0e6'; g.fillRect(-H * 0.16, -H * 0.26, H * 0.32, H * 0.5); g.fillStyle = acc; g.beginPath(); g.moveTo(-H * 0.16, -H * 0.05); g.lineTo(0, H * 0.08); g.lineTo(H * 0.16, -H * 0.05); g.lineTo(H * 0.16, H * 0.06); g.lineTo(0, H * 0.19); g.lineTo(-H * 0.16, H * 0.06); g.fill();
       for (const [ox, hh] of [[-0.08, 0.12], [0, 0.17], [0.08, 0.09]]) { g.fillStyle = '#f8f6f0'; g.fillRect(H * ox - H * 0.025, -H * 0.26 - H * hh, H * 0.05, H * hh); g.fillStyle = '#c8904a'; g.fillRect(H * ox - H * 0.025, -H * 0.26 - H * hh, H * 0.05, H * 0.04); }
-      g.restore(); drawTitle = false; g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = sans(H * 0.14); g.fillText(title, W * 0.55, H * 0.4); g.font = sans(H * 0.06); g.fillText(tag, W * 0.55, H * 0.56); g.fillStyle = '#1a1a1a'; g.fillRect(W * 0.55, H * 0.78, W * 0.4, H * 0.1); g.fillStyle = '#f0f0f0'; g.font = sans(H * 0.035); g.fillText('Warning: smoking may be hazardous to your health.', W * 0.56, H * 0.83);
+      g.restore(); drawTitle = false; g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; fit(title, W * 0.41, H * 0.14); g.fillText(title, W * 0.55, H * 0.4); fit(tag, W * 0.41, H * 0.06); g.fillText(tag, W * 0.55, H * 0.56); g.fillStyle = '#1a1a1a'; g.fillRect(W * 0.55, H * 0.78, W * 0.4, H * 0.1); g.fillStyle = '#f0f0f0'; fit('Warning: smoking may be hazardous to your health.', W * 0.38, H * 0.035); g.fillText('Warning: smoking may be hazardous to your health.', W * 0.56, H * 0.83);
     } else if (lay === 4) {   // airline: a sky gradient, the sun, a jet in silhouette
       const sky = g.createLinearGradient(0, 0, 0, H * 0.7); sky.addColorStop(0, '#2a5a9a'); sky.addColorStop(1, '#f0b870'); g.fillStyle = sky; g.fillRect(0, 0, W, H * 0.7);
       g.fillStyle = '#f8e8b0'; g.beginPath(); g.arc(W * 0.75, H * 0.55, H * 0.12, 0, Math.PI * 2); g.fill();
@@ -331,7 +332,7 @@ function placeholderArt(use: string, title: string, aspect: number): THREE.Textu
       g.fillStyle = '#fbf6e8'; g.beginPath(); g.ellipse(cx, H * 0.18, W * 0.1, H * 0.06, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(cx - W * 0.06, H * 0.25, W * 0.012, H * 0.35);
       g.fillStyle = ink; g.font = sans(H * 0.06); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tag, cx, H * 0.93); titleY = H * 0.8;
     }
-  } else if (use === 'photo') { g.fillStyle = '#8a7a64'; g.fillRect(W * 0.08, H * 0.08, W * 0.84, H * 0.84); g.fillStyle = '#4a3e30'; g.beginPath(); g.ellipse(W * 0.5, H * 0.42, W * 0.16, H * 0.2, 0, 0, Math.PI * 2); g.fill(); }
+  } catch (e) { console.error('placeholderArt', (e as Error).message); } } else if (use === 'photo') { g.fillStyle = '#8a7a64'; g.fillRect(W * 0.08, H * 0.08, W * 0.84, H * 0.84); g.fillStyle = '#4a3e30'; g.beginPath(); g.ellipse(W * 0.5, H * 0.42, W * 0.16, H * 0.2, 0, 0, Math.PI * 2); g.fill(); }
   else { g.fillStyle = pal[1]; for (let y = H * 0.38; y < H * 0.92; y += H * 0.09) g.fillRect(W * 0.1, y, W * (0.5 + ((y * 7) % 30) / 100), H * 0.035); }
   g.strokeStyle = tcol; g.lineWidth = Math.max(2, H * 0.02); g.strokeRect(g.lineWidth, g.lineWidth, W - g.lineWidth * 2, H - g.lineWidth * 2);
   g.fillStyle = tcol; g.font = `bold ${Math.round(Math.min(H * 0.13, (W * 1.6) / Math.max(4, title.length)))}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
