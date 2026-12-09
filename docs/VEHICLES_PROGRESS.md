@@ -1729,3 +1729,22 @@ Boards: `shots/vehicles/flush_lid_fender_before_after.jpg`, `roster_pickup_haule
 - **Roster:** 14 distinct silhouettes plus 10 variants on shared bodies.
 - **Names:** two working names were real vehicles and were renamed: Sovereign (Daimler) and Porter (Mazda, Hyundai). Narrative's scan has been asked for.
 - **Tests:** 40 pass.
+
+### Oversight round 2, step 3: cavity wear
+Board: `shots/vehicles/cavity_wear_before_after.jpg` (Bancroft, age 0.55, dirt 0.6).
+- **What:** grime packed into the recesses a car actually collects it in, plus a soft occlusion there on every car. Covered:
+  - the lamp panel and valance behind the bumpers
+  - under the grille
+  - the deck-to-backlight valley
+  - mirror and handle bases
+  - moulding steps
+- **How (`gen/cavity.ts`):**
+  - The LOD0 body, hood, doors, deck lid and bumpers are voxelized at about 3 cm and box-blurred over ±6 cm into an R8 3D texture, once per model and shared by every car of that model. Cabin slots are left out.
+  - The paint samples it about 11 cm out along the normal, so it measures only what sits in front of the panel. An open panel reads 0. The structure behind a panel never counts (trunk floor, inner skins, door cards). A symmetric field read the whole deck lid as a cavity because of the layer under it.
+- **Look:** the grime amount scales with dirt and age. It raises roughness and kills the clearcoat locally (through the existing grime mask) and is broken up with noise. The occlusion is up to 30% on clean cars too.
+- **Cost:**
+  - **Build:** 130–160 ms of CPU per model, time-sliced in chunks of 4 ms or less across macrotasks, so a spawn burst doesn't hitch.
+  - **Memory:** about 0.6–1.2 MB of GPU texture per model.
+  - **Shader:** one 3D texture fetch per paint fragment.
+  - **Tiers:** medium and up. Low, static cars and thumbnails stay off (a neutral placeholder plus an off flag).
+- **Debug:** `__VEH.setCavityDebug(true)` paints the mask (red = recess, blue = open).

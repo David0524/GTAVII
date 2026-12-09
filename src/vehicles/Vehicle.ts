@@ -7,6 +7,7 @@ import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
 import { heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
+import { requestCavity } from './gen/cavity';
 import { createMaterialSet, type MaterialSet, type Quality } from './gen/materials';
 import { buildDecals, drawPlate, drawHornBadge } from './gen/decals';
 import { VehiclePhysics, type DriveInput } from './physics';
@@ -203,6 +204,7 @@ export class Vehicle implements Lightable {
   /** Dented copies: body, hood, and the doors and deck lid (all authored in body space). */
   private dentGeo: { body: THREE.BufferGeometry; hood: THREE.BufferGeometry | null; extra: Map<string, THREE.BufferGeometry> } | null = null;
   private dentCooldown = 0;
+  private disposed = false;
   private pendingDent: { p: THREE.Vector3; amount: number } | null = null;
 
   constructor(world: RAPIER.World, readonly scene: THREE.Object3D, readonly asset: ModelAsset, readonly variant: Variant, pose: { x: number; y: number; z: number; yaw: number }, readonly quality: Quality, init: VehicleInit = {}) {
@@ -230,6 +232,11 @@ export class Vehicle implements Lightable {
       seat: variant.interior ?? SEATS[variant.seed % SEATS.length], interior: shade(variant.interior ?? SEATS[variant.seed % SEATS.length], 0.55), seeThroughGlass: cabGlass,
       wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec) },
     });
+    // gap grime and cavity occlusion (physical tiers): one field per model, built off the spawn frame
+    if (quality !== 'low') {
+      const g = asset.lod0;
+      requestCavity(asset, () => [g.body, g.hood, g.bumperF, g.bumperR, g.trunkLid?.geo, ...g.doors.map((d) => d.geo)], (f) => { if (!this.disposed) this.mats.setCavity(f); });
+    }
     // distant LODs have no cabin: they keep opaque glass
     const opaque = this.mats.array.map((mt, i) => (SLOTS[i].startsWith('glass') ? this.mats.bySlot.glass : mt));
     if (save?.paint != null) this.paint = save.paint;
@@ -1818,6 +1825,7 @@ export class Vehicle implements Lightable {
   }
 
   dispose() {
+    this.disposed = true;
     deforming.delete(this);
     for (const c of this.physics.colliders) OWNER.delete(c.handle);
     this.object.removeFromParent();
