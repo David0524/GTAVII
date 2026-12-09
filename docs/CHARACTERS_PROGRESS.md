@@ -2356,3 +2356,74 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **Still visible at 1200 px.**
   - Mi-sook: a hard horizontal band where the neck meets the shirt collar. The tone metric doesn't measure it yet (fewer than 4 skin-both-sides probes).
   - Marjorie: a saw-tooth collar edge (the collar-edge item).
+
+### P0: the flesh patch in Mi-sook's shirt V (oversight board 108) — shot 109
+- **What it was.** Not a clip-through of the shirt. The baked head's bottom edge ends in a hard horizontal line in the open collar's V. Below it, our own neck skin renders darker, lit only by the fill in the close-up set. Together they read as a flat flesh rectangle.
+- **Checked and ruled out.**
+  - The kept neck depth (`?neckkeep`).
+  - The neck drop (`?neckdrop=0`).
+  - The head's shadow (`?hshadow0`).
+  - Alpha-to-coverage, which cuts hard in non-MSAA/software paths.
+  - Alpha blending, which shows no fade with the skin material yet (`?edgeblend`).
+- **Fix.** The packed head dissolves over its bottom 10 mm, measured per angle round the neck from its own lowest skin point (`?edgefade=` mm). The dissolve is a screen-space dithered threshold, which works without MSAA. Our neck shows through, so the hard line is gone.
+- **Remaining (honest).** A thin speckle line where our neck under the head renders darker than the head. Lighting parity between the two skin draws is the proper fix.
+- Tests: 26 pass, 0 fail, 5 todo. Albertine's seam tone is 6.46 (from 6.63).
+
+### Lighting-parity investigation at the head/neck seam (oversight on board 109, in progress)
+- **Debug switches.** `?flatskin` paints head and body skin a flat 0.5 grey. `?headlike` shades the head like the body (no normal map, full skin weight). `?bandnrm0` keeps ICT's normals on the stitched band. `?skinrgb` restores the RGB skin detail.
+- **Ruled out by A/B** (none changes the seam read):
+  - albedo: with flat grey on both, the step remains;
+  - shadows: the close-up set has none;
+  - post AO: there is no post pass by default;
+  - the head's normal map and packed skin weight (`?headlike`);
+  - the band's normals: now taken from our neck's surface at the hit point, no visible change.
+- **Finding.** The darker band is the head's own geometry under the jaw, which faces down. The dithered dissolve exposes our front-facing neck through it, which is lit brighter. That is the speckle "necklace".
+- **Next.** Dissolve only where the two surfaces coincide (the conformed band, where both face the same way), not over the jaw underside. Then show the in-game-lighting board (street day, interior lamp, night).
+
+### Seams under in-game light (oversight on board 109) — shot 110 (960×1200 per panel)
+- **`&atmo=day|lamp|night`.** The close-up set lit by the engine's own `Atmosphere` (sun, sky hemisphere, time of day, shadows) instead of the studio lights. `lamp` adds a warm interior bulb with a shadow bias.
+- **The speckle necklace.** It was the jaw's underside, in deep shade, dissolving over our brighter front-facing neck. The head's edge now dissolves only where the head lies on our neck (the stitched band) *and* faces forward or sideways. The jaw underside stays opaque. The fade is down to 4 mm.
+- **Results by light.**
+  - Day (13:30): clean seams on all four.
+  - Lamp: acceptable; the chin's real shadow edge lies near the seam.
+  - **Night (shown ×3 brightness): the head reads brighter and more orange than the body in dim light.** The neck shows a stepped silhouette. This is a real parity gap: the two skin materials respond differently to low light (transmission and SSS terms). Open.
+- **Still open.**
+  - Marjorie's saw-tooth collar edge.
+  - Odessa's dark band under the jaw.
+  - The night-light parity above.
+- Tests: 26 pass, 0 fail, 5 todo.
+
+### Crowd palette and night eyes (oversight on board 110) — boards 110b, 110c
+- **Crowd palette (65b9ae2c).** Each crowd member's top, bottom and coat take a colour from a 20-colour 1974 palette (16 muted, 4 saturated accents), picked by variant hash. The template is reduced to its luminance under the palette colour; uniforms keep theirs. The garment slot and palette index are rounded in the shader: interpolated as 0.9999 they speckled garments. Shares over 4000 variants: max 6.1%, accents 8.2% together (`tests/crowd-palette.test.ts`). Board 110b: before/after at 15:00 and 20:20 on West 22nd St (the street scene's street, a block south of Madison Sq). Before: one olive top and swirl-moiré denim on every far walker.
+- **Night eyes (P0).** The eye fill (0.1 of albedo) and the catchlight were emissive at a constant level, so at night every sclera was a bright disc. Both now scale with `eyeLight`: the scene's sky-hemisphere intensity × luminance, set each frame from the first head drawn (1 under the studio set and at noon, ~0.07 at night). Sclera albedo is capped at 0.34 linear (≈0.62 sRGB). Day renders are unchanged. Board 110c.
+- **Night head/body parity: measured.** Albertine at 22:30, a column down the front of the face and neck, base render divided by `?flatskin` (the same lighting on a flat 0.5 grey):
+  - Effective albedo, head (y 650–850): about 0.31–0.34 / 0.17–0.19 / 0.09–0.10 linear. Body neck (y 950–1050): about 0.33–0.35 / 0.18–0.20 / 0.09–0.10. The materials match within about 5%.
+  - The one exception is a 15% darker line at the seam itself (y 900).
+  - The orange is the light, not the material. Under the jaw the surfaces face down and catch the night hemisphere's ground colour (sodium bounce 0.30/0.18/0.09). The forward-facing neck below catches the sky (0.09/0.10/0.17). The flat-grey render shows the same orange-to-blue shift across the seam, from 30/19/10 to 27/23/28 sRGB.
+  - Board 110's night row was printed at ×3, which exaggerated the shift.
+  - Transmission is not the cause: the effective head term 0.5 × 0.1 × skin ≈ 0.033 red matches the body's 0.12 × 0.6 × 0.45 ≈ 0.032.
+  - Open: the darker seam line at night.
+- **Albertine's torn left neck (board 110).**
+  - **Cause.** The tear was the head's stitched band standing out as a fin over the lapel. At the sides, the neck profile's ring window and the outermost ray hit both reached the trapezius. The band was laid out to shoulder radius there.
+  - **Fix.** Toward a shoulder (|sin| of the angle > 0.6), the profile radius is capped at the row's median (`?ringcap=`, default 1.0). The ray hit is capped at the profile + `?hitslack=` mm (default 0).
+  - **Result.** The fin is down to a small residual wedge.
+  - **Rejected.** A tighter 0.95 cap round the whole neck removed the wedge entirely, but opened 16 head and 11 body edges on Mi-sook.
+  - **Things that did not help.** A pull-in above the band (it cracked the neck), capping the 10 mm drop's flare, and limiting the keep-neck radius.
+  - **Tests.** Seam tests unchanged: Marjorie, Mi-sook and Odessa have 0 edges; Albertine 2 body edges (known); Mei-lin 4 (known). Albertine's tone ΔE is 5.19, down from 6.6.
+- **Marjorie's saw-tooth collar (boards 109–110).**
+  - **Cause.** With the head hidden (`?nohead`), the shirt collar stands much higher. Above the stitched band, the ICT head's neck is wider than ours and swallowed the collar's upper part. The saw-tooth was the line where they intersect.
+  - **Fix.** `garmentNeckSampler` finds the innermost garment surface along the same rays from the neck axis. Head neck vertices outside it (less than 6 cm above the ring) go 1.5 mm inside it (`?collargap=`, 0 = off). The collar's edge is now drawn over skin.
+  - **Result.** The front collar line is smooth. A short jagged stretch remains at the left end in the 3/4 view.
+  - **Tests.** Seams: 5 pass, 5 known todo, no change.
+
+### Hair: layered clump cards (oversight on board 110, toward board 111) — in progress
+- **Where the cast stands.** All four cast members wear MakeHuman shell hair (short01/bob02). It reads as a grey or black cap, with a dark band at the hairline and dark blotches. Our own card generator (`?ourcards`) reads as straw at lod 0 (strand ribbons) and as shards with textured cards (`&nostrands`).
+- **Cause.** In both of our textures (hair_strands, hair_locks) the strand detail lives entirely in alpha. Cards cut out into gapped, stacked planes.
+- **New atlas (hair_clumps.png).** Generated by `tools/characters/hair_clumps.py`, CC0 as our own work. Same layout as hair_strands: four 128×512 variants, R brightness, G shading, A coverage. Each clump has a solid core with the strand detail in R/G; alpha breaks up only at the clump's edges and tip. Variants: broad, tapered lock, split lock, and wisps (for the hairline).
+- **`?clumps`.** Loads the atlas and draws textured cards instead of the lod-0 strand ribbons: 2.3× wider cards, 0.55× as many, 0.3× the twist. First result: still shards. The card layout (short cards stacking at angles off the scalp) and the strand-to-strand contrast are the problem, not only the texture. Defaults are unchanged.
+- **Next.**
+  - Cards lie in shingled layers on an offset scalp surface, with no twist and long continuous cards.
+  - Lower card colour contrast.
+  - A hairline row of short wisp cards below the root line, plus a soft scalp gradient instead of the hard cap edge.
+  - The Cho set: a pinned bun under the pillbox.
+  - Mi-sook's hairline lift.

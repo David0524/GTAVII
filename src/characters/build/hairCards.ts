@@ -25,6 +25,9 @@ const STRANDS = !(typeof location !== 'undefined' && location.search.includes('n
 const SDENS = typeof location !== 'undefined' && location.search.includes('sdens=') ? +new URLSearchParams(location.search).get('sdens')! : 2.5;
 /** ?partcover: lay part-line roots back along the part */
 const PART_COVER = typeof location !== 'undefined' && location.search.includes('partcover'); // off: the cover read as a raised stripe (open item)
+/** ?clumps: layered textured clump cards (hair_clumps.png: solid cores, feathered edges) instead of the lod-0 strand ribbons:
+ *  wider, flatter cards in layers, plus a hairline row of fine wisp cards (oversight board 110: skullcaps, hard hairline) */
+export const CLUMPS = typeof location !== 'undefined' && location.search.includes('clumps');
 const LIGHT_CARDS = !(typeof location !== 'undefined' && location.search.includes('oldcards'));
 
 /** Styles drawn with cards (the rest stay shells: afros, curls, cornrows, buzz, bald). */
@@ -313,8 +316,8 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
   // catches light. 2.5x the cards at 0.6x the width for the same coverage (Nick, Odessa: "stacked paper")
   const hc0 = lin(app.hair.color), lum0 = 0.3 * hc0[0] + 0.6 * hc0[1] + 0.1 * hc0[2];
   const light = LIGHT_CARDS ? sm(0.12, 0.35, lum0 + (0.45 - lum0) * app.hair.grey) : 0;
-  const count = Math.round(st.count * 1.6 * (lod === 0 ? 1 : 0.55) * (style === 'combOver' ? 1 : 1 - app.hair.thinning * 0.35) * (1 + 1.5 * light));
-  const width = st.width * 0.62 * (lod === 0 ? 1 : 1.4) * (1 - (style === 'slick' ? 0 : 0.4) * light); // slicked hair is broad combed ribbons: narrowing opened gaps
+  const count = Math.round((CLUMPS ? 0.55 : 1) * st.count * 1.6 * (lod === 0 ? 1 : 0.55) * (style === 'combOver' ? 1 : 1 - app.hair.thinning * 0.35) * (1 + 1.5 * light));
+  const width = (CLUMPS ? 2.3 : 1) * st.width * 0.62 * (lod === 0 ? 1 : 1.4) * (1 - (style === 'slick' ? 0 : 0.4) * light); // slicked hair is broad combed ribbons: narrowing opened gaps
   const segLen = lod === 0 ? 0.015 : 0.026;
   const col = lin(app.hair.color);
   const tip = col.map((x) => Math.min(1, x * 1.2 + 0.015)) as V3;
@@ -438,7 +441,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
     const tLen = pts[total].t || 1;
     // each card twisted about its strand axis (±~30°, more toward the tip) and lifted by its raised
     // edge: cards lying tangent to the scalp read as flat layered sheets on the crown
-    const twist = (rng.next() - 0.5) * (style === 'slick' ? 0.12 : 1.05); // slicked hair lies flat
+    const twist = (rng.next() - 0.5) * (style === 'slick' ? 0.12 : 1.05) * (CLUMPS ? 0 : 1); // slicked hair lies flat
     const path: { p: V3; n: V3; tg: V3; bt: V3; w: number; wv: number; tt: number }[] = [];
     for (let i = 0; i <= nseg; i++) {
       const f = (i / nseg) * total, i0 = Math.min(total - 1, Math.floor(f)), u = f - i0;
@@ -456,7 +459,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
       const bt: V3 = [bn[0] * ct + n[0] * stw, bn[1] * ct + n[1] * stw, bn[2] * ct + n[2] * stw];
       const lift = Math.abs(stw) * w * 0.5;
       path.push({ p: [p[0] + n[0] * lift, p[1] + n[1] * lift, p[2] + n[2] * lift], n, tg, bt, w, wv, tt });
-      if (STRANDS && ctx.strands) continue;
+      if (STRANDS && ctx.strands && !CLUMPS) continue;
       for (const side of [-0.5, 0.5]) {
         const q: V3 = [p[0] + bt[0] * (w * side + wv) + n[0] * lift, p[1] + bt[1] * (w * side + wv) + n[1] * lift, p[2] + bt[2] * (w * side + wv) + n[2] * lift];
         skin(q[1], sj, sw);
@@ -466,7 +469,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
       }
       rows.push(row);
     }
-    if (STRANDS && ctx.strands) { strands(path, ci); continue; }
+    if (STRANDS && ctx.strands && !CLUMPS) { strands(path, ci); continue; }
     for (let i = 0; i + 1 < rows.length; i++) { mb.tri(rows[i][0], rows[i + 1][0], rows[i + 1][1]); mb.tri(rows[i][0], rows[i + 1][1], rows[i][1]); }
   }
   // ---- ponytail / braid / bun --------------------------------------------------------------

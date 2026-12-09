@@ -68,7 +68,12 @@ export function surfaceNodes(tint?: (col: any) => any) {
   const tv = float(1).sub(u1.y).clamp(0.002, 0.998);
   const skinTex = texture(skinMaps.strip, vec2(u1.x, layer.add(tv).div(L))).rgb.mul(2);
   // the default skins are smooth after normalisation: lift their contrast a little
-  const skinDetail = mix(vec3(1), skinTex.sub(1).mul(1.8).add(1).max(0.2), step(0.5, u1.z).mul(0.9));
+  // luminance only (?skinrgb: the old RGB detail): the strip's colour drifted our body skin lighter and cooler than its tone,
+  // a visible step against the baked heads' skin at the neck (lighting parity, oversight board 109: Albertine read (218,196,166)
+  // albedo against her (216,179,140))
+  const SKIN_RGB = typeof location !== 'undefined' && location.search.includes('skinrgb');
+  const skinLum = dot(skinTex, vec3(0.2126, 0.7152, 0.0722));
+  const skinDetail = mix(vec3(1), (SKIN_RGB ? skinTex : vec3(skinLum)).sub(1).mul(1.8).add(1).max(0.2), step(0.5, u1.z).mul(0.9));
 
   // --- cloth patterns ------------------------------------------------------------------------
   const pattern = Fn(() => {
@@ -234,7 +239,7 @@ export function characterMaterial(): SkinNodeMaterial {
   // skin lighting (pre-integrated diffuse, dual-lobe specular) on skin texels, as on the heads
   const m = new SkinNodeMaterial({ side: THREE.DoubleSide });
   const { color: col, roughness: rough, height: h, kind, m0, m1 } = surfaceNodes();
-  m.colorNode = col;
+  m.colorNode = typeof location !== 'undefined' && location.search.includes('flatskin') ? kind.equal(KIND.skin).select(vec3(0.5), col) : col;
   m.roughnessNode = rough;
   m.metalnessNode = kind.equal(KIND.metal).select(float(0.9), float(0));
   // Height → normal by screen-space derivatives (Mikkelsen's surface-gradient bump). TSL's bumpMap() differentiates by
@@ -276,7 +281,8 @@ export function hairStrands(): THREE.Texture {
     const base = typeof import.meta !== 'undefined' && (import.meta as any).env?.BASE_URL ? (import.meta as any).env.BASE_URL : '/';
     // ?locks: authored strand locks (tools/characters/hair_locks.py, MakeHuman CC0 bob01) in place of our synthetic strands
     const LOCKS = typeof location !== 'undefined' && /[?&]locks/.test(location.search);
-    strandTex = new THREE.TextureLoader().load(`${base}characters/${LOCKS ? 'hair_locks' : 'hair_strands'}.png`);
+    const CL = typeof location !== 'undefined' && location.search.includes('clumps');
+    strandTex = new THREE.TextureLoader().load(`${base}characters/${CL ? 'hair_clumps' : LOCKS ? 'hair_locks' : 'hair_strands'}.png`);
     strandTex.colorSpace = THREE.NoColorSpace; strandTex.anisotropy = 4;
     strandTex.wrapS = THREE.ClampToEdgeWrapping; strandTex.wrapT = THREE.ClampToEdgeWrapping;
     strandTex.minFilter = THREE.LinearMipmapLinearFilter; strandTex.generateMipmaps = true;
@@ -353,9 +359,10 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   // inner layers darker (self-shadowing), tips lighter; grey strands mixed in by age
   const shellCol = mix(cA.mul(m1.w.greaterThan(1.5).select(float(0.82), float(0.55))), cB, h.mul(0.8).add(0.1)).mul(mix(0.8, 1.15, n));
   // cards: darker near the root and on inner layers, strand-to-strand variation, lighter tips
-  const cardCol = mix(cA.mul(0.62), cB, cv.mul(0.55).add(h.mul(0.25))).mul(mix(0.62, 1.25, strand)).mul(isStr.select(float(1), st.g.mul(0.35).add(0.65)));
+  const CLUMPS_M = typeof location !== 'undefined' && location.search.includes('clumps');
+  const cardCol = mix(cA.mul(CLUMPS_M ? 0.75 : 0.62), cB, cv.mul(0.55).add(h.mul(0.25))).mul(CLUMPS_M ? mix(0.82, 1.12, strand) : mix(0.62, 1.25, strand)).mul(isStr.select(float(1), st.g.mul(0.35).add(0.65)));
   // per-card tone (±12%) and per-strand value for grey/white strands: one flat grey made light hair read as sheets
-  const cardVar = OLD_HAIR ? float(1) : sub.equal(4).select(fract(sin(seed.mul(12.9898)).mul(43758.5453)).mul(0.24).add(0.88), float(1));
+  const cardVar = OLD_HAIR ? float(1) : sub.equal(4).select(fract(sin(seed.mul(12.9898)).mul(43758.5453)).mul(CLUMPS_M ? 0.08 : 0.24).add(CLUMPS_M ? 0.96 : 0.88), float(1));
   const greyCol = OLD_HAIR ? vec3(0.72, 0.7, 0.67) : vec3(0.72, 0.7, 0.67).mul(sub.equal(4).select(mix(0.62, 1.12, strand).mul(st.g.mul(0.3).add(0.7)), mix(0.8, 1.1, n)));
   m.colorNode = mix(sub.equal(4).select(cardCol, shellCol), greyCol, grey).mul(cardVar);
   // the solid root shell (sub 0, layer 0: the scalp under cards, the innermost layer of a shell stack) is hair in its own

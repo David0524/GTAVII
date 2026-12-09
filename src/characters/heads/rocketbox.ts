@@ -9,7 +9,7 @@
  * 2 draws: main (body, clothes) + head.
  */
 import * as THREE from 'three/webgpu';
-import { texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
+import { screenCoordinate, fract, sin, step, texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
 import { SkinNodeMaterial } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
@@ -250,7 +250,12 @@ function faceOf(pos: Float32Array, kind: Float32Array, lm: Record<string, number
 /** packed heads with our hair: drop their neck up to this far above the seam ring (m); our neck runs 22 mm above it, tucked
  * under (?icttrim=). Trimming more (+12 mm) opened gaps under the jaw (Mayhew); the flange is the ICT neck stitch, open. */
 const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('icttrim=') ? +new URLSearchParams(location.search).get('icttrim')! : -0.002;
+const EDGE_DITHER = !(typeof location !== 'undefined' && location.search.includes('edgeblend')); // ?edgeblend: alpha blending (no visible fade with the skin material yet)
+const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 4) / 1000;
 const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('neckdrop=') ? +new URLSearchParams(location.search).get('neckdrop')! : 10) / 1000;
+const HIT_SLACK = (typeof location !== 'undefined' && location.search.includes('hitslack=') ? +new URLSearchParams(location.search).get('hitslack')! : 0) / 1000;
+const RING_CAP = typeof location !== 'undefined' && location.search.includes('ringcap=') ? +new URLSearchParams(location.search).get('ringcap')! : 1.0;
+const COLLAR_GAP = (typeof location !== 'undefined' && location.search.includes('collargap=') ? +new URLSearchParams(location.search).get('collargap')! : 1.5) / 1000;
 const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
@@ -268,6 +273,8 @@ export type HeadFace = NonNullable<ReturnType<typeof headFaceExtents>>;
  */
 export interface NeckData { r: Float32Array; y0: number; y1: number; cx: number; cz: number }
 const NA = 32, NY = 8;
+/** the bin's direction points to the side (toward a shoulder): |sin| of its angle round the neck > 0.6 */
+const sideA = (a: number) => Math.abs(Math.sin(((a + 0.5) / NA) * 2 * Math.PI - Math.PI)) > 0.6;
 /** ?oldneck=1: the previous ICT neck stitch (tall-window profile, 35 mm band, no tuck), for A/B */
 export const OLD_NECK = typeof location !== 'undefined' && location.search.includes('oldneck');
 /** Raw neck profile (transferable from the build worker). */
@@ -287,6 +294,7 @@ export function neckProfileData(pos: Float32Array, joints: Float32Array, y0: num
     r[b * NA + a] = Math.max(r[b * NA + a], Math.hypot(x, z));
   }
   for (let it = 0; it < 4; it++) for (let b = 0; b < NY; b++) for (let a = 0; a < NA; a++) if (!r[b * NA + a]) r[b * NA + a] = Math.max(r[b * NA + (a + 1) % NA], r[b * NA + (a + NA - 1) % NA], b > 0 ? r[(b - 1) * NA + a] : 0);
+  if (RING_CAP > 0) for (let b = 0; b < NY; b++) { const row = r.subarray(b * NA, (b + 1) * NA), med = Float32Array.from(row).sort()[NA >> 1]; for (let a = 0; a < NA; a++) if (sideA(a)) row[a] = Math.min(row[a], med * RING_CAP); }
   if (ring && !OLD_NECK) {
     const r1 = new Float32Array(NA);
     for (let k = 0; k < pos.length / 3; k++) {
@@ -298,6 +306,9 @@ export function neckProfileData(pos: Float32Array, joints: Float32Array, y0: num
       r1[a] = Math.max(r1[a], Math.hypot(x, z));
     }
     for (let it = 0; it < 6; it++) for (let a = 0; a < NA; a++) if (!r1[a]) r1[a] = Math.max(r1[(a + 1) % NA], r1[(a + NA - 1) % NA]);
+    // no further out than RING_CAP × the median radius: at the side the ring's window took in the trapezius, and the
+    // head's band was stitched out to it as a fin over Albertine's lapel (board 110 'torn edge'). ?ringcap=0 off
+    if (RING_CAP > 0) { const med = Float32Array.from(r1).sort()[NA >> 1]; for (let a = 0; a < NA; a++) if (sideA(a)) r1[a] = Math.min(r1[a], med * RING_CAP); }
     // a light smoothing round the neck (single stray vertices)
     const sm1 = r1.map((v, a) => (r1[(a + NA - 1) % NA] + 2 * v + r1[(a + 1) % NA]) / 4);
     for (let b = 0; b < NY; b++) for (let a = 0; a < NA; a++) r[b * NA + a] = sm1[a];
@@ -326,7 +337,10 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
   }
   return (x: number, y: number, z: number) => {
     const s = base(x, y, z), dx0 = x - s.cx, dz0 = z - s.cz, l = Math.hypot(dx0, dz0) || 1, dx = dx0 / l, dz = dz0 / l;
-    let best = -1;
+    let best = -1, bn: [number, number, number] | undefined;
+    // and, toward a shoulder, the ray's hit no further out than that profile + HIT_SLACK (the outermost hit within 12 cm
+    // could be the trapezius). ?hitslack= mm
+    const tMax = s.r > 0 && RING_CAP > 0 && Math.abs(dx) > 0.6 ? Math.min(0.12, s.r + HIT_SLACK) : 0.12;
     for (let i = 0; i < T.length; i += 9) {
       // ray (cx, y, cz) + t (dx, 0, dz) against the triangle (Möller–Trumbore)
       const e1x = T[i + 3] - T[i], e1y = T[i + 4] - T[i + 1], e1z = T[i + 5] - T[i + 2], e2x = T[i + 6] - T[i], e2y = T[i + 7] - T[i + 1], e2z = T[i + 8] - T[i + 2];
@@ -337,9 +351,40 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
       const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (dx * qx + dz * qz) * inv;
       if (v < 0 || u + v > 1) continue;
       const tt = (e2x * qx + e2y * qy + e2z * qz) * inv;
-      if (tt > 0.01 && tt < 0.12 && tt > best) best = tt;
+      if (tt > 0.01 && tt < tMax && tt > best) { best = tt; const nx0 = e1y * e2z - e1z * e2y, ny0 = e1z * e2x - e1x * e2z, nz0 = e1x * e2y - e1y * e2x, nl = Math.hypot(nx0, ny0, nz0) || 1, sg = nx0 * dx + nz0 * dz >= 0 ? 1 : -1; bn = [sg * nx0 / nl, sg * ny0 / nl, sg * nz0 / nl]; }
     }
-    return best > 0 ? { r: best, cx: s.cx, cz: s.cz } : s;
+    return best > 0 ? { r: best, cx: s.cx, cz: s.cz, n: bn } : s;
+  };
+}
+/**
+ * The innermost garment surface along the same horizontal ray from the neck axis (0: none), so a baked head's neck can
+ * be tucked inside a collar: wider than ours above the stitched band, it swallowed the shirt collar's upper part and
+ * their intersection read as a saw-tooth collar edge (Marjorie, boards 109-110).
+ */
+export function garmentNeckSampler(g: { position: Float32Array; index: Uint32Array; m1: Float32Array }, lift: number, y0: number, y1: number, base: ReturnType<typeof neckSampler>) {
+  const P = g.position, I = g.index, T: number[] = [];
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t], b = I[t + 1], c = I[t + 2];
+    if (g.m1[a * 4] === 0 && g.m1[b * 4] === 0 && g.m1[c * 4] === 0) continue; // garments only
+    const ya = P[a * 3 + 1] - lift, yb = P[b * 3 + 1] - lift, yc = P[c * 3 + 1] - lift;
+    if (Math.max(ya, yb, yc) < y0 || Math.min(ya, yb, yc) > y1) continue;
+    T.push(P[a * 3], ya, P[a * 3 + 2], P[b * 3], yb, P[b * 3 + 2], P[c * 3], yc, P[c * 3 + 2]);
+  }
+  return (x: number, y: number, z: number) => {
+    const s = base(x, y, z), dx0 = x - s.cx, dz0 = z - s.cz, l = Math.hypot(dx0, dz0) || 1, dx = dx0 / l, dz = dz0 / l;
+    let best = Infinity;
+    for (let i = 0; i < T.length; i += 9) {
+      const e1x = T[i + 3] - T[i], e1y = T[i + 4] - T[i + 1], e1z = T[i + 5] - T[i + 2], e2x = T[i + 6] - T[i], e2y = T[i + 7] - T[i + 1], e2z = T[i + 8] - T[i + 2];
+      const px = -dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y, det = e1x * px + e1y * py + e1z * pz;
+      if (Math.abs(det) < 1e-14) continue;
+      const inv = 1 / det, sx = s.cx - T[i], sy = y - T[i + 1], sz = s.cz - T[i + 2], u = (sx * px + sy * py + sz * pz) * inv;
+      if (u < 0 || u > 1) continue;
+      const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (dx * qx + dz * qz) * inv;
+      if (v < 0 || u + v > 1) continue;
+      const tt = (e2x * qx + e2y * qy + e2z * qz) * inv;
+      if (tt > 0.01 && tt < 0.12 && tt < best) best = tt;
+    }
+    return { r: best < Infinity ? best : 0, cx: s.cx, cz: s.cz };
   };
 }
 /** Radial profile of our neck (pre-lift), for stitching the head's neck ring onto our body. */
@@ -353,12 +398,18 @@ export interface HeadMeshOpts {
   hairTight?: number;
   /** Drop the head's own hair/lash cards (our strand cards are drawn instead). */
   noCards?: boolean;
+  /** the innermost garment surface round the neck (garmentNeckSampler): the head's neck is tucked inside a collar */
+  collar?: ReturnType<typeof garmentNeckSampler>;
 }
 
 /** The head as one skinned draw on the character's skeleton. */
 export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, o: HeadMeshOpts) {
   const n = h.pos.length / 3;
   const pos = new Float32Array(n * 3);
+  // the stitched band takes our neck's own surface normal (lighting parity: with ICT's normals it lit brighter than the
+  // skin under it, a visible band at the seam; ?bandnrm0 keeps ICT's)
+  const bandW = new Float32Array(n);
+  const nrmOut = Float32Array.from(h.nrm), BAND_NRM = !(typeof location !== 'undefined' && location.search.includes('bandnrm0'));
   for (let v = 0; v < n; v++) {
     let p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]);
     // neck stitch: the bottom 25 mm of the head's neck blends onto our neck surface
@@ -370,6 +421,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
       // ICT: below the ring the head's own neck carries on down our neck (ICT_TRIM), laid 1 mm over our surface: its
       // edge ends on our skin or under the collar, never in the air (oversight board 97 seam test, test/seamCheck.ts)
       const packed = (h.meta as { packed?: boolean }).packed && !OLD_NECK;
+      bandW[v] = w;
       if (w > 0) {
         const { r, cx, cz } = o.neck(p[0], p[1], p[2]);
         // ICT: the last few mm dive inside our neck surface, so the edge passes behind a garment collar instead of standing
@@ -378,17 +430,34 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
         // and its bottom few mm stretched down over our neck (NECK_DROP): wherever our neck stops short under the jaw (the
         // head-part cull), the head's edge still lands on skin we draw (Mi-sook's v3 identity opened a band at the front)
         const drop = packed ? NECK_DROP * sm(rb + 0.006, rb - 0.002, p[1]) : 0;
-        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; }
+        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; const bnS = packed && BAND_NRM ? (o.neck(p[0], y2, p[2]) as { n?: number[] }).n : undefined; if (bnS) { const k = Math.min(1, w * 1.3); let nx = nrmOut[v * 3] * (1 - k) + bnS[0] * k, ny = nrmOut[v * 3 + 1] * (1 - k) + bnS[1] * k, nz = nrmOut[v * 3 + 2] * (1 - k) + bnS[2] * k; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
+    }
+    // inside a collar: where the head's neck lies outside a garment's inner surface (and less than 6 cm above the ring),
+    // it goes COLLAR_GAP inside it, so the collar's edge is drawn over skin instead of cutting through it (?collargap=0 off)
+    if (o.collar && COLLAR_GAP > 0 && !h.kind[v] && (h.meta as { packed?: boolean }).packed) {
+      const rb = fit.ringY(p[0], p[2]);
+      if (p[1] < rb + 0.06) { const c = o.collar(p[0], p[1], p[2]); if (c.r > 0) { const dx = p[0] - c.cx, dz = p[2] - c.cz, d = Math.hypot(dx, dz) || 1; if (d > c.r - COLLAR_GAP) { const tr = c.r - COLLAR_GAP; p = [c.cx + (dx / d) * tr, p[1], c.cz + (dz / d) * tr]; } } }
     }
     pos[v * 3] = p[0]; pos[v * 3 + 1] = p[1] + o.lift; pos[v * 3 + 2] = p[2];
   }
   const fade = new Float32Array(n);
   for (let v = 0; v < n; v++) { const y = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2])[1]; if (h.kind[v]) { fade[v] = 0; continue; } const p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]), rb = fit.ringY(p[0], p[2]); fade[v] = sm(rb + 0.065, rb + 0.01, y); }
+  // the edge fade: a packed head dissolves (alpha-to-coverage) over its bottom 12 mm into our neck under it, rather than
+  // ending on a hard horizontal line (Mi-sook's open collar read it as a flesh patch; the tone metric's seam step)
+  const edge = new Float32Array(n).fill(1);
+  if ((h.meta as { packed?: boolean }).packed && o.neck && !(typeof location !== 'undefined' && location.search.includes('noedgefade'))) {
+    // from the head's own lowest skin point at each angle round the neck (48 bins; its front edge can sit well above the
+    // ring: Mi-sook's open collar), dissolving over EDGE_FADE
+    const NB = 48, low = new Float32Array(NB).fill(Infinity), s0 = o.neck(0, fit.ringY(0, 0), 0), bin = (x: number, z: number) => Math.floor(((Math.atan2(x - s0.cx, z - s0.cz) + Math.PI) / (2 * Math.PI)) * NB) % NB;
+    for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]); low[b] = Math.min(low[b], pos[v * 3 + 1]); }
+    for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]), lo = Math.min(low[b], low[(b + 1) % NB], low[(b + NB - 1) % NB]); edge[v] = Math.max(Math.min(1, Math.max(0, (pos[v * 3 + 1] - lo) / EDGE_FADE)), 1 - Math.min(1, bandW[v] * 1.5), Math.min(1, Math.max(0, (-0.25 - nrmOut[v * 3 + 1]) / 0.25))); } // ...and not where it faces down (the jaw's underside is in deep shade; the lit neck under it read as a speckle necklace) // only where the head lies on our neck (the stitched band): the jaw underside never dissolves
+  }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('hfade', new THREE.BufferAttribute(fade, 1));
+  geo.setAttribute('hedge', new THREE.BufferAttribute(edge, 1));
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(h.nrm, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nrmOut, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(h.uv, 2));
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(h.sj, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(h.sw, 4));
@@ -413,7 +482,8 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   const m = new THREE.SkinnedMesh(geo, headMaterial(h, o.tint ?? [1, 1, 1], bt as [number, number, number] | null));
   m.bind(skeleton, bindMatrix);
   if (typeof location !== 'undefined' && location.search.includes('nohead')) m.visible = false; // debug: our neck alone
-  m.frustumCulled = false; m.castShadow = true;
+  m.frustumCulled = false; m.castShadow = !(typeof location !== 'undefined' && location.search.includes('hshadow0'));
+  m.onBeforeRender = (r: any, scene: THREE.Object3D) => updateEyeLight(scene, r?.info?.render?.frame ?? 0);
   return m;
 }
 
@@ -422,6 +492,25 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
  * landmark's vertex, then the lid ring ~16 mm out): [u, v, radius] per eye, the radius 0.72 of the way to the ring.
  * The skin tint and skin lighting stay off them (the tint turned Nick's sclera yellow and his irises jaundiced).
  */
+/**
+ * The scene's fill level for the eye light (0..~1): the sky hemisphere's intensity × luminance, 1 under the studio set
+ * and the noon atmosphere, ~0.07 at night. Set per frame from the first head drawn in a scene (heads' onBeforeRender);
+ * the eye fill and catchlight scale with it, so at night the eyes take the scene's light like the skin does (board 110:
+ * a constant fill made every sclera a bright disc in the night row, on Odessa the only thing visible).
+ */
+export const eyeLight = uniform(1);
+const hemiOf = new WeakMap<THREE.Object3D, THREE.HemisphereLight[]>();
+let eyeLightFrame = -1;
+export function updateEyeLight(scene: THREE.Object3D, frame: number) {
+  if (frame === eyeLightFrame) return; eyeLightFrame = frame;
+  let hs = hemiOf.get(scene);
+  if (!hs) { hs = []; scene.traverse((o) => { if ((o as THREE.HemisphereLight).isHemisphereLight) hs!.push(o as THREE.HemisphereLight); }); hemiOf.set(scene, hs); }
+  let f = 0; for (const h of hs) if (h.visible) f += h.intensity * (0.2126 * h.color.r + 0.7152 * h.color.g + 0.0722 * h.color.b);
+  eyeLight.value = hs.length ? Math.min(1, f / 1.0) : 1;
+}
+/** Sclera albedo cap (linear luminance): ~0.62 sRGB, a real sclera's 0.55-0.65; the ICT texels were 0.9+ */
+const SCLERA_MAX = 0.34;
+
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
 function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [number, number, number] | null) {
   const m = new SkinNodeMaterial({ side: typeof location !== 'undefined' && location.search.includes('rbfront') ? THREE.FrontSide : THREE.DoubleSide, roughness: 0.5 });
@@ -461,12 +550,23 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(cavity), hairC, hairM), seamC, fadeW));
   // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
   if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
+  // ?headlike: the head shaded like the body (no normal map, full skin weight): which term makes the seam band differ
+  if (typeof location !== 'undefined' && location.search.includes('headlike')) { m.normalNode = normalView as any; m.skinWeightNode = isCard.select(float(0), float(1)); }
+  // ?flatskin: head and body skin a flat 0.5 grey, so a step left at the seam is lighting/normals, not albedo
+  if (typeof location !== 'undefined' && location.search.includes('flatskin')) m.colorNode = isCard.select(to.rgb, vec3(0.5));
   // ICT eyes (packed roughness < 0.1): out of the skin lighting. The warm transmission and the skin lobes reached the
   // sclera, which read red-brown, darker than the skin, in the theatre's dim warm key (Mrs. Cho at 85 mm, board_cine_09)
   const eyeP = packed ? smoothstep(0.12, 0.08, to.r) : float(0);
   m.skinWeightNode = isCard.select(float(0), packed ? to.b.mul(float(1).sub(eyeP)) : float(1).sub(hairM).mul(float(1).sub(eyeW)));
-  m.opacityNode = isCard.select(h.opacity ? to.a : float(1), float(1));
-  m.alphaTest = 0.4;
+  if (packed) { const c0 = m.colorNode as any, lum = dot(c0, vec3(0.2126, 0.7152, 0.0722)); m.colorNode = mix(c0, c0.mul(float(SCLERA_MAX).div(lum.max(SCLERA_MAX))), eyeP); }
+  // packed heads' bottom edge: a screen-space dithered dissolve (hash threshold), so it works without MSAA (alpha-to-
+  // coverage alone cut hard at the alpha test in software and non-MSAA paths). Only headMesh builds packed heads (hedge).
+  const dith = fract(sin(dot(screenCoordinate.xy, vec2(12.9898, 78.233))).mul(43758.5453));
+  m.opacityNode = isCard.select(h.opacity ? to.a : float(1), packed ? (EDGE_DITHER ? step(dith, smoothstep(0, 1, attribute('hedge', 'float'))) : smoothstep(0, 1, attribute('hedge', 'float'))) : float(1));
+  // the smooth fade blends (the dither read as stubble over the darker neck under it): packed heads draw in the
+  // transparent pass, still writing depth (one mesh: no sorting between its parts that matters at this fade)
+  if (packed && !EDGE_DITHER) { m.transparent = true; m.depthWrite = true; }
+  m.alphaTest = packed && !EDGE_DITHER ? 0.01 : 0.4;
   m.alphaToCoverage = true;
   m.normalNode = isCard.select(normalView, normalMap(tn));
   // the neck (the 6.5 cm fade band above the seam) is matte: lit at 0.5 the nape under the hairline glowed (Teddy at 85 mm)
@@ -484,7 +584,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
     const glint = pow(max(dot(R, L), float(0)), float(120)).mul(1.2).add(pow(max(dot(R, L), float(0)), float(12)).mul(0.04));
     // and an eye fill: a floor of light on the eye (≈0.1 of its albedo), what a film eye light adds; nothing next to
     // daylight, but in a dim house the sclera no longer drops below the skin
-    m.emissiveNode = isCard.select(vec3(0), vec3(1, 0.97, 0.92).mul(glint).add(tc.rgb.mul(0.1)).mul(eyeP));
+    m.emissiveNode = isCard.select(vec3(0), vec3(1, 0.97, 0.92).mul(glint).add(tc.rgb.mul(0.1)).mul(eyeP).mul(eyeLight));
   }
   return m;
 }

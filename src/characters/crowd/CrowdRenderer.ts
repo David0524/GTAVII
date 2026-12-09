@@ -21,7 +21,14 @@ import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
 import { CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake';
 import { computeTemplate, type TemplateSpec, type TemplateResult } from './templateBuild';
-import { crowdMaterial, ATLAS_ROWS } from './crowdMaterial';
+import { crowdMaterial, ATLAS_ROWS, CROWD_PALETTE, PALETTE_ACCENTS } from './crowdMaterial';
+/** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 8% in all, the rest even; not `avoid`. */
+export function paletteIndex(u: number, avoid = -1): number {
+  const n = CROWD_PALETTE.length, base = n - PALETTE_ACCENTS;
+  let k = u < 0.08 ? base + Math.floor((u / 0.08) * PALETTE_ACCENTS) : Math.floor(((u - 0.08) / 0.92) * base);
+  if (k === avoid) k = (k + 5) % base;
+  return Math.min(n - 1, k);
+}
 import { tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
 import { generateAppearance, type Appearance } from '../body/appearance';
 import type { HandPropKind } from '../weaponRig';
@@ -498,8 +505,11 @@ export class CrowdRenderer {
       const h = (k: number) => ((hash2(v, k) % 10000) / 10000);
       lod.attrs[0].array.set([a.x, a.y, a.z, a.yaw], i * 4);
       lod.attrs[1].array.set([T.frameBase + off + f0, T.frameBase + off + f1, fp - Math.floor(fp), 1 + (h(9) - 0.5) * 0.05], i * 4);
-      lod.attrs[2].array.set([(h(1) - 0.5) * 0.9, 0.78 + h(2) * 0.4, (h(3) - 0.5) * 0.5, 0.8 + h(4) * 0.4], i * 4);
-      lod.attrs[3].array.set([(h(5) - 0.5) * 0.7, 0.8 + h(6) * 0.4, (h(7) - 0.5) * 0.25, 0], i * 4);
+      // garment colours from the 1974 palette by variant hash (uniforms keep their template colours: index -1)
+      const uni = T.kind === 'police' || !!T.outfit.uniform;
+      const top = uni ? -1 : paletteIndex(h(1)), bot = uni ? -1 : paletteIndex(h(3), top), coat = uni ? -1 : paletteIndex(h(5), top);
+      lod.attrs[2].array.set([top, 0.82 + h(2) * 0.32, bot, 0.82 + h(4) * 0.3], i * 4);
+      lod.attrs[3].array.set([coat, 0.82 + h(6) * 0.3, (h(7) - 0.5) * 0.25, 0], i * 4);
       if (T.kind === 'worker' && a.speed > 0.2 && carts < this.carts.count + 1e9 && carts < (this.carts.instanceMatrix.count)) {
         const m = new THREE.Matrix4().makeRotationY(a.yaw).setPosition(a.x + Math.sin(a.yaw) * 0.9, a.y, a.z + Math.cos(a.yaw) * 0.9);
         this.carts.setMatrixAt(carts++, m);
