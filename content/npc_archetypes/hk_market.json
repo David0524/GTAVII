@@ -16,6 +16,13 @@
     {
       "from": "07:00",
       "to": "19:00",
+      "area": "hell's kitchen",
+      "activity": "shop",
+      "where": "9th Ave food shops, W 37th–42nd"
+    },
+    {
+      "from": "07:00",
+      "to": "19:00",
       "area": "9th Ave & W 35th St",
       "activity": "shop",
       "where": "9th Ave food shops, W 37th–42nd"

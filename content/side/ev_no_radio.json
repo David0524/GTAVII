@@ -106,6 +106,21 @@
   "spotNote": "Objectives written for the first spot; at another spot, every place equal to the first spot is that spot.",
   "reference": "GTA V random events: repeatable, a few minutes, a moral beat (return or keep), ignorable.",
   "note": "Period detail: 'NO RADIO' signs in car windows were a 1970s New York fixture.",
+  "stage": {
+    "npc.window_neighbor": {
+      "call": "sim.placeAtWindow",
+      "args": {
+        "cast": "npc.window_neighbor",
+        "radius": 25,
+        "floors": [
+          2,
+          5
+        ]
+      },
+      "at": "the event spot",
+      "release": "sim.releaseWindow(pedId) after her last line"
+    }
+  },
   "discoveryNotify": "silent",
   "start": {
     "type": "auto",

@@ -152,10 +152,10 @@ a("npc.ticker_editor", "worker", ["#FFFFFF", "#696969"], "Tabloid night photo ed
 
 # Neighbourhood locals (bark pass, 3 Dec 2026): Hell's Kitchen and Chelsea get their own voices, as the Garment
 # District (barks.garment) and the Deuce (barks.deuce) already have. Adults only. Areas use resolvable keys (see AREA).
-HK = ["9th Ave & W 35th St", "9th Ave & W 37th St", "9th Ave & W 39th St", "9th Ave & W 41st St", "9th Ave & W 43rd St"]
+HK = ["hell's kitchen", "9th Ave & W 35th St", "9th Ave & W 37th St", "9th Ave & W 39th St", "9th Ave & W 41st St", "9th Ave & W 43rd St"]
 SUBWAY = ["Herald Square", "Penn Station", "Times Square", "8th Ave & W 34th St", "8th Ave & W 23rd St",
           "6th Ave & W 23rd St", "7th Ave & W 28th St", "6th Ave & W 28th St", "Grand Central"]
-BWAY = ["6th Ave & W 28th St", "5th Ave & W 26th St"]
+BWAY = ["broadway wholesale", "6th Ave & W 28th St", "5th Ave & W 26th St"]
 a("npc.hk_tenant", "loiterer", ["#556B2F", "#F5F5DC", "#4682B4"], "Hell's Kitchen tenement adults on stoops and fire escapes: retired longshoremen in caps, Irish widows in housecoats, grown Puerto Rican sons with a radio, a Greek super with a ring of keys.",
   ["folding chair", "beer in a paper bag", "transistor radio"], [{"from": "08:00", "to": "23:30", "area": k, "activity": "socialize", "where": "Hell's Kitchen stoops, W 35th–44th west of 8th Ave"} for k in HK], 0.6, 0.35, "barks.hells_kitchen")
 a("npc.hk_market", "walker", ["#FFFFFF", "#8B0000", "#DAA520"], "Ninth Avenue market people: butchers in bloody whites, Italian and Greek grocers in aprons, women with string bags and a list, a pushcart man with a scale.",
@@ -208,7 +208,8 @@ assert set(COMBAT) <= {x["id"] for x in A}, set(COMBAT) - {x["id"] for x in A}
 # which spread garment workers, strip workers and SRO residents over the whole map and flattened every neighbourhood.
 # Each prose area maps to one or more resolvable keys (one schedule row each; the engine takes the best row). The
 # prose stays in `where`. "Hell's Kitchen" and "Broadway Wholesale" are new district keys asked of engine on 3 Dec.
-# Until engine adds them, both use intersections that resolve today (HK, BWAY below). Areas left out on purpose ("All avenues", "Subway platforms", rain/holiday walkers) stay anywhere.
+# Sim added both (564812ba, 9 Dec: 'hell\'s kitchen' 11th-9th Ave x 34th-45th, 'broadway wholesale' 6th-5th Ave x 26th-31st).
+# The district key comes first; the intersections stay as rows too, so spawns still resolve on builds without sim's change. Areas left out on purpose ("All avenues", "Subway platforms", rain/holiday walkers) stay anywhere.
 AREA = {
     GARMENT: ["Garment District"], "Garment District (W 35th–40th, 6th–9th Aves) and avenues": ["Garment District"],
     "7th Ave lunch counters": ["Garment District"], "Fur District (W 27th–30th, 6th–8th Aves)": ["Fur District"],
@@ -270,6 +271,10 @@ for pr, names in PRONOUNS.items():
     for n in names:
         assert f"npc.{n}" in _ids, n
         next(x for x in A if x["id"] == f"npc.{n}")["pronouns"] = pr
+# Window spawn (engine 3258fab0: World.windowsNear(x, z, r) -> [x, y, z, yaw, id, floor], fed to sim.setWindowSource).
+next(x for x in A if x["id"] == "npc.window_neighbor")["placement"] = {
+    "kind": "window", "source": "windowsNear", "floors": [2, 5], "radius": 25, "pick": "nearest facing the event",
+    "pose": "lean on the sill, upper body out", "despawn": "window closes after the last line"}
 for x in A:
     (OUT / f"{x['id'].split('.', 1)[1]}.json").write_text(json.dumps(x, ensure_ascii=False, indent=2) + "\n")
 print(len(A), "archetypes")

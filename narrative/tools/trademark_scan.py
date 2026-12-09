@@ -55,6 +55,13 @@ PLACES = ["Empire State Building", "Madison Square Garden", "Hotel Pennsylvania"
           "shell casings", "seashell", "Columbia University", "Canon law", "Ivory Coast", "Paramount Building"]
 
 
+# Strings that look like text but are keys the code matches on, with a US label shown to the player instead.
+# (file, exact string) -> who confirmed it
+ID_ALLOW = {
+    ("src/gameplay/items/clothing.ts", "pinstripe grey"): "gameplay 3 Dec: colour id keyed by renderer and saves; clothingView label shows 'pinstripe gray'",
+}
+
+
 def real_marks():
     b = json.loads((C / "brands.json").read_text())
     out = set(REAL_EXTRA)
@@ -84,6 +91,9 @@ def ts_literals(src):
     for m in TS_STR.finditer(src):
         s = next(g for g in m.groups() if g is not None)
         if "import " in src[max(0, m.start() - 30):m.start()] or s.startswith(("./", "../", "/", "@")):
+            continue
+        # a "literal" that is really code (a template string the simple regex mis-paired across nested backticks)
+        if re.search(r"=>|this\.|;\s*\n|\bconst |\bif \(", s):
             continue
         yield s
 
@@ -142,6 +152,7 @@ def scan_ref(ref, RX):
                 continue
         else:
             strings = list(ts_literals(src))
+        strings = [x for x in strings if (f, x) not in ID_ALLOW]
         hits += scan_text(f"{ref.split('/')[-1]}:{f}", strings, RX)
     return hits
 

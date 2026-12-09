@@ -5,7 +5,7 @@
     "#696969",
     "#F5F5DC"
   ],
-  "wardrobe": "A neighbour (adult, 50s) leaning out of a tenement window in an undershirt or a housecoat.",
+  "wardrobe": "A neighbor (adult, 50s) leaning out of a tenement window in an undershirt or a housecoat.",
   "props": [],
   "schedule": [
     {
@@ -22,5 +22,17 @@
   "barks": null,
   "scripted": true,
   "note": "Random event (narrative/tools/build_events.py).",
-  "pronouns": "she"
+  "pronouns": "she",
+  "placement": {
+    "kind": "window",
+    "source": "windowsNear",
+    "floors": [
+      2,
+      5
+    ],
+    "radius": 25,
+    "pick": "nearest facing the event",
+    "pose": "lean on the sill, upper body out",
+    "despawn": "window closes after the last line"
+  }
 }

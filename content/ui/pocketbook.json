@@ -955,6 +955,8 @@
       ],
       "mission": "mission.dusk_on_broadway",
       "title": "Dusk on Broadway",
+      "giver": "char.carl_mayhew",
+      "at": "loc.flatiron_prow",
       "note": "Mayhew wants to walk. Flatiron, 8:15. Wear the good shoes.",
       "done": "Walked. Listened. Said no.",
       "when": {
@@ -971,6 +973,8 @@
       ],
       "mission": "mission.night_desk",
       "title": "Night Desk",
+      "giver": "char.odessa_pruitt",
+      "at": "loc.corwin_hotel",
       "note": "Night desk, the Corwin. Sale notice on the board. Read it twice.",
       "done": "Met the floors. Prentiss came by. Hollis on 11 is a friend.",
       "when": {
@@ -987,6 +991,8 @@
       ],
       "mission": "mission.hack",
       "title": "Hack",
+      "giver": "char.delroy_tate",
+      "at": "loc.penn_hack_stand",
       "note": "Delroy's cab tonight, Penn line. Three fares, one-ways only.",
       "done": "Three fares. Navarro waved me through Herald Square.",
       "when": {
@@ -1003,6 +1009,8 @@
       ],
       "mission": "mission.surcharge",
       "title": "Surcharge",
+      "giver": "char.sam_feld",
+      "at": "loc.feld_loft",
       "note": "Day job for Feld. Racks on Seventh, 7 a.m.",
       "done": "Racks moved. Paid the Carriers' envelope at Baek's. Augie knows me.",
       "when": {
@@ -1019,6 +1027,8 @@
       ],
       "mission": "mission.contact_sheet",
       "title": "Contact Sheet",
+      "giver": "char.bernard_ostrow",
+      "at": "loc.corwin_hotel",
       "note": "Tail the lunch, 12:20. Bring the camera. Find the face.",
       "done": "Found him. Lisle. Then Mayhew in the Pennsylvania lobby.",
       "when": {
@@ -1035,6 +1045,8 @@
       ],
       "mission": "mission.the_club",
       "title": "The Club",
+      "giver": "char.rita_haines",
+      "at": "loc.arden_hotel",
       "note": "Payout night at Rita's. 1. Count. 2. Count again. 3. Claudette's turn.",
       "done": "Paid out $380. Brannock raised the tax.",
       "when": {
@@ -1051,6 +1063,8 @@
       ],
       "mission": "mission.yes",
       "title": "Yes",
+      "giver": "char.carmen_arce",
+      "at": "loc.corwin_hotel",
       "note": "Vacate notices on every door. Dinner at Mamá's, 7. Then Kearney.",
       "done": "Said yes. Shamrock Rail. Don't tell Mamá.",
       "when": {
@@ -1067,6 +1081,8 @@
       ],
       "mission": "mission.back_stairs",
       "title": "Back Stairs",
+      "giver": "char.marcus_teague",
+      "at": "loc.arden_hotel",
       "note": "Brannock's car, 8th & 38th. Get the picture. Rule: no flash twice.",
       "done": "One print. One flash too many. Out the back stairs.",
       "when": {
@@ -1084,6 +1100,8 @@
       ],
       "mission": "mission.independence_day",
       "title": "Independence Day",
+      "giver": "char.carl_mayhew",
+      "at": "loc.corwin_hotel",
       "note": "Fourth of July. Earl's stand, then the handover. Keep my eyes on it.",
       "done": "Lonnie's crew took it. Lost them in Penn Station.",
       "when": {
@@ -1100,6 +1118,8 @@
       ],
       "mission": "mission.five_am",
       "title": "Five A.M.",
+      "giver": "char.carl_mayhew",
+      "at": "loc.corwin_hotel",
       "note": "Flower District, 4:30 a.m. Collections before the trucks.",
       "done": "Moretti said no. Baek said no again.",
       "when": {
@@ -1116,6 +1136,8 @@
       ],
       "mission": "mission.tax_day",
       "title": "Tax Day",
+      "giver": "char.tina_mercado",
+      "at": "loc.arden_hotel",
       "note": "Move the club money, 3 p.m. Brannock watching. Bauer's office.",
       "done": "Moved it. Lonnie tailed me. Still all there: counted.",
       "when": {
@@ -1133,6 +1155,8 @@
       ],
       "mission": "mission.lunch_counter",
       "title": "Lunch Counter",
+      "giver": "char.ruth_calloway",
+      "at": "loc.herald_sq_store",
       "note": "Herald Square lunch counter, 12:20. Calloway.",
       "done": "Decided. The counter knows what I said.",
       "when": {
@@ -1149,6 +1173,8 @@
       ],
       "mission": "mission.contact_prints",
       "title": "Contact Prints",
+      "giver": "char.earl_poole",
+      "at": "loc.poole_shine",
       "note": "Build the file on Wurtz's unit. Earl, Ricky, Bauer. In that order.",
       "done": "File thicker. Bauer's hands shake.",
       "when": {
@@ -1165,6 +1191,8 @@
       ],
       "mission": "mission.cold_room",
       "title": "Cold Room",
+      "giver": "char.carl_mayhew",
+      "at": "loc.corwin_hotel",
       "note": "Fur District collections, 11 a.m. Learn the vaults.",
       "done": "Vaults mapped. Mayhew went pale at a name.",
       "when": {
@@ -1181,6 +1209,8 @@
       ],
       "mission": "mission.brownout",
       "title": "Brownout",
+      "giver": "char.yiannis_doukas",
+      "at": "loc.hotel_pennsylvania",
       "note": "The power is failing. The vault does not care about Con Edison.",
       "done": "Ice trucks, favors, and a man at my door to collect.",
       "when": {
@@ -1197,6 +1227,8 @@
       ],
       "mission": "mission.margin_call",
       "title": "Margin Call",
+      "giver": "char.eleni_varelas",
+      "at": "loc.varelas_loft",
       "note": "Whitlock at nine. Kallis at eleven. Lisle at one. Eat nothing.",
       "done": "Every offer was a knife with a bow on it.",
       "when": {
@@ -1214,6 +1246,8 @@
       ],
       "mission": "mission.the_lease",
       "title": "The Lease",
+      "giver": "char.delphine_moore",
+      "at": "loc.arden_hotel",
       "note": "W 37th St lease. The office on W 30th, 4 p.m.",
       "done": "Two bankers, one table. Nobody left with all of it.",
       "when": {
@@ -1232,6 +1266,8 @@
       ],
       "mission": "mission.cold_storage",
       "title": "Cold Storage",
+      "giver": "char.eleni_varelas",
+      "at": "loc.varelas_loft",
       "note": "Second brownout. The vault, 10 p.m.",
       "done": "Yiannis counted. The count did not match.",
       "when": {
@@ -1248,6 +1284,8 @@
       ],
       "mission": "mission.rewiring",
       "title": "Rewiring",
+      "giver": "char.odessa_pruitt",
+      "at": "loc.corwin_hotel",
       "note": "Corwin power cut. Get the floors cool. Check on Hollis.",
       "done": "Hollis is gone. The lobby didn't sleep.",
       "when": {
@@ -1264,6 +1302,8 @@
       ],
       "mission": "mission.partners_meeting",
       "title": "Partners' Meeting",
+      "giver": "char.howard_lisle",
+      "at": "loc.varelas_loft",
       "note": "Partners' meeting, Lisle's office, 10 a.m.",
       "done": "I read the ledger upside down. My name, everywhere.",
       "when": {
@@ -1281,6 +1321,8 @@
       ],
       "mission": "mission.carbon_copy",
       "title": "Carbon Copy",
+      "giver": "char.bernard_ostrow",
+      "at": "loc.corwin_hotel",
       "note": "The ledger. Lisle's office after hours.",
       "done": "Done. Marjorie, Bernard, Delroy. Owe them all.",
       "when": {
@@ -1299,6 +1341,8 @@
       ],
       "mission": "mission.the_address",
       "title": "The Address",
+      "giver": "char.odessa_pruitt",
+      "at": "loc.corwin_hotel",
       "note": "The President's on every radio tonight. Stay near one.",
       "done": "Resignation night. Everybody sold somebody.",
       "when": {
@@ -1315,6 +1359,8 @@
       ],
       "mission": "mission.shoebox",
       "title": "Below Thirty-Fourth",
+      "giver": "char.marcus_teague",
+      "at": "loc.arden_hotel",
       "note": "Club money downtown, under 34th. 1. Token. 2. Train. 3. Hanyang House.",
       "done": "Delivered. Fought Brannock on the platform. Tina talked.",
       "when": {
@@ -1331,6 +1377,8 @@
       ],
       "mission": "mission.flip",
       "title": "Flip",
+      "giver": "char.ruth_calloway",
+      "at": "loc.herald_sq_store",
       "note": "Calloway wants lunch. In Kastoria we say the fox also eats.",
       "done": "A deal on the table. Villalba moved first.",
       "when": {
@@ -1347,6 +1395,8 @@
       ],
       "mission": "mission.the_car",
       "title": "The Car",
+      "giver": "char.pat_kearney",
+      "at": "loc.station_house",
       "note": "Mayhew's car, W 35th St, 10 p.m.",
       "done": "The truth, and Kearney's list.",
       "when": {
@@ -1364,6 +1414,8 @@
       ],
       "mission": "mission.fire_watch",
       "title": "Fire Watch",
+      "giver": "char.odessa_pruitt",
+      "at": "loc.corwin_hotel",
       "note": "Fire watch, the Corwin, 11 p.m. till light.",
       "done": "Nobody burned. Gus, Manny, Inez stood up.",
       "when": {
@@ -1381,6 +1433,8 @@
       ],
       "mission": "mission.exposure",
       "title": "Exposure",
+      "giver": "char.dennis_wurtz",
+      "at": "loc.arden_hotel",
       "note": "Wurtz squeezes the club and the showroom. Penn Station locker.",
       "done": "Tina chose. The locker's empty.",
       "when": {
@@ -1399,6 +1453,8 @@
       ],
       "mission": "mission.the_march",
       "title": "The March",
+      "giver": "char.odessa_pruitt",
+      "at": "loc.corwin_hotel",
       "note": "March, 10 a.m. Corwin steps to Herald Square.",
       "done": "We walked. They counted us. We counted more.",
       "when": {
@@ -1415,6 +1471,8 @@
       ],
       "mission": "mission.the_ledger",
       "title": "The Ledger",
+      "giver": "char.bernard_ostrow",
+      "at": "loc.corwin_hotel",
       "note": "The ledger. Who gets it. Decide tonight.",
       "done": "Decided. For the record, I'd do it again.",
       "when": {
@@ -1431,6 +1489,8 @@
       ],
       "mission": "mission.closing",
       "title": "Closing",
+      "giver": "char.eleni_varelas",
+      "at": "loc.varelas_loft",
       "note": "Closing, 10 a.m. Bring the pen. Mrs. Pruitt will be there.",
       "done": "Signed what I signed. In front of her.",
       "when": {
@@ -1447,6 +1507,8 @@
       ],
       "mission": "mission.lease",
       "title": "Lease",
+      "giver": "char.claudette_bijou",
+      "at": "loc.arden_hotel",
       "note": "The shop on my terms. 2 p.m. Bring the book.",
       "done": "On my terms. Counted twice.",
       "when": {
@@ -1465,6 +1527,8 @@
       ],
       "mission": "mission.labor_day",
       "title": "Labor Day",
+      "giver": "char.teddy_arce",
+      "at": "loc.varelas_loft",
       "note": "Labor Day. Garment District to the Flatiron. Don't stop.",
       "done": "The prow at dawn. Still here.",
       "when": {

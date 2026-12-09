@@ -94,7 +94,7 @@ piece(18, "hill_races", "Murray Hill Wagers", "job", [N, T], [1, 2, 3], "Races w
 piece(19, "corner_pocket", "Corner Pocket", "job", [ANY], [1, 2, 3], "Corner Pocket Billiards, over a W 41st St storefront (invented)", "A pool hall where the regulars hustle each other.",
       "Read the hustler (Delphine's tells), or be the hustler (Nick's money). Pool itself is a simple aim-assisted shot game.",
       ["interiors", "betting", "Read the Room tells"], "Stakes", "Aim assist on; one-touch shots.")
-piece(20, "otb_tips", "The Teletrack Tip", "job", [ANY], [2, 3], "Eighth Avenue Teletrack (invented OTB parlour)", "Cab fares and barflies whisper tips on invented races.",
+piece(20, "otb_tips", "The Teletrack Tip", "job", [ANY], [2, 3], "Eighth Avenue Teletrack (invented OTB parlor)", "Cab fares and barflies whisper tips on invented races.",
       "Cross-system: tips overheard in cab fares, bar barks and the subway grates. Bet on them at the Teletrack. Some tips are fixes, and Wurtz's unit knows which.",
       ["overheard dialogue", "betting", "police heat"], "Bets", "Menus only.")
 piece(21, "fence_wants", "Marty's Want List", "job", [ANY], [1, 2, 3], "Marty the fence, W 39th St & 9th Ave", "A fence with weekly wants: a radio, a fur (!), a camera.",

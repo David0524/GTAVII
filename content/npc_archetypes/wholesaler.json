@@ -15,6 +15,13 @@
     {
       "from": "07:00",
       "to": "18:00",
+      "area": "broadway wholesale",
+      "activity": "work",
+      "where": "Broadway wholesale strip (24th–31st St)"
+    },
+    {
+      "from": "07:00",
+      "to": "18:00",
       "area": "6th Ave & W 28th St",
       "activity": "work",
       "where": "Broadway wholesale strip (24th–31st St)"
