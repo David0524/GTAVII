@@ -9,6 +9,8 @@
  *   &quality=low|medium|high|ultra  &webgl=1
  * Keys: 1 portals overlay · 2 streaming overlay · 3 collider view · P free cam · H hud
  */
+import { sunPosition } from '../../world/Clock';
+import { compassToWorld } from '../../world/Atmosphere';
 import { ART_TEXT, type ArtText } from '../artText';
 import * as THREE from 'three/webgpu';
 import RAPIER from '../../shared/rapier';
@@ -101,6 +103,11 @@ export async function runInteriorsTest() {
       const t0 = performance.now();
       // built in the unit's local frame; rendered at the origin (frame ignored)
       const built = buildInterior({ unit: pick.u, building: { ...pick.b, ...(cond !== undefined ? { cond } : {}) }, quality: quality.name, ring, street: interiors.index.streets[pick.u.street] ?? '', debug: params.has('validate') });
+      { // the sun for window patches: the game date at the gallery's clock, into the unit's frame (?sun=0 turns it off)
+        const sp = sunPosition('1974-06-21', minutes), w = compassToWorld(sp.azimuth, sp.elevation), f = built.frame;
+        const lx = w.x * f.ux + w.z * f.uz, lz = w.x * f.nx + w.z * f.nz, ln = Math.hypot(lx, w.y, lz) || 1;
+        look.sun = new THREE.Vector4(lx / ln, w.y / ln, lz / ln, params.get('sun') === '0' ? 0 : Math.max(0, Math.min(1, sp.elevation / 8)));
+      }
       const vIssues = params.has('validate') ? validateBuilt(built) : null;
       if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);

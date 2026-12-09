@@ -11,6 +11,8 @@ import { decodeIndex, unitDoor, facadeDoorRec, isCoreKind, type BuildingIdx, typ
 import { KINDS, isOpen } from '../catalog';
 import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen } from '../spec';
 import type { WorkerReq, WorkerRes } from '../worker';
+import { sunPosition, worldClock } from '../../world/Clock';
+import { compassToWorld } from '../../world/Atmosphere';
 import { createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, houseLights, HOUSE_UP } from './material';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
@@ -31,6 +33,7 @@ interface Live {
 }
 
 export class Interiors {
+  private readonly tmpSun = new THREE.Vector3();
   readonly object = new THREE.Group();
   readonly ready: Promise<void>;
   index!: IndexFile;
@@ -419,6 +422,9 @@ export class Interiors {
     const dayC = new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6), nightC = new THREE.Color(0.32, 0.2, 0.1).multiplyScalar(pw === 'off' ? 0.35 : 1);
     L.look.window.copy(nightC).lerp(dayC, day);
     L.look.ambient = 0.004 + day * 0.02;
+    // direct sun for the window sun patches (kit/sun.ts): the game date and clock, into this interior's frame
+    { const sp = sunPosition(worldClock.date, m), w = compassToWorld(sp.azimuth, sp.elevation, this.tmpSun).transformDirection(L.inv);
+      (L.look.sun ??= new THREE.Vector4()).set(w.x, w.y, w.z, Math.max(0, Math.min(1, sp.elevation / 8))); }
     // doors: open automatically for the player when unlocked; street doors also lock out of hours
     const pl = new THREE.Vector3(player.x, player.y, player.z).applyMatrix4(L.inv);
     for (const d of L.doors) {

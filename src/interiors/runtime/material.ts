@@ -18,7 +18,9 @@ import {
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures } from './surfaceTextures';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
-export interface InteriorLook { lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number }
+export interface InteriorLook { lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
+  /** direct sun for window sun patches: xyz = interior-local direction toward the sun, w = strength 0..1 (0 = none) */
+  sun?: THREE.Vector4 }
 
 // TSL node graphs are typed loosely here: the generic node types don't compose across Fn boundaries.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -424,6 +426,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024 } = {}): 
 }
 
 /** Glass for display windows, doors, cases: low opacity, fresnel-ish reflection, dirt. */
+const ZERO4 = new THREE.Vector4(0, 1, 0, 0);
 export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const mat = new THREE.MeshBasicNodeMaterial();
   const light = attribute('light', 'vec4');
@@ -511,8 +514,26 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const plRim = float(1).sub(plNV).pow(8);   // a narrow rim: face-on 0; a seat top seen at 80 degrees still only ~8% opaque
   const plOp = clamp(plRim.mul(0.35).add(plCrease.mul(plRim).mul(0.2)), 0, 0.25);
   const plCol = vec3(0.86, 0.88, 0.92).mul(lampPower.mul(0.8).add(0.06));
-  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, glassCol))))));
-  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, glassOp))))));
+  // 34 sun patch (kit/sun.ts, VISUAL_BAR "light through windows"): trace from this floor point toward the sun to the wall
+  // plane d metres behind it, and light it where the ray passes the opening; mullion and transom shadows; the penumbra
+  // widens with distance (the sun's disc); grazing sun fades
+  const sunU = uniform(new THREE.Vector4(0, 1, 0, 0)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.sun ?? ZERO4);
+  const isSun = floor(patG.x.add(0.5)).equal(34);
+  const nW = attribute('normal', 'vec3'), latW = vec3(nW.z.negate(), 0, nW.x);
+  const sDir = sunU.xyz, sdn = dot(sDir, nW), tW = uvG.y.div(max(sdn.negate(), float(0.02)));
+  const hY = tW.mul(sDir.y), hS = uvG.x.add(tW.mul(dot(sDir, latW)));
+  const eW = patG.w, topW = floor(eW.div(10)).div(100), sillW = eW.sub(floor(eW.div(10)).mul(10)), halfW = patG.y;
+  const pen = tW.mul(0.012).add(0.012);
+  // (edges in increasing order: smoothstep with edge0 > edge1 is undefined in GLSL)
+  const inSX = float(1).sub(smoothstep(halfW.sub(pen), halfW.add(pen), abs(hS)));
+  const inSY = smoothstep(sillW.sub(pen), sillW.add(pen), hY).mul(float(1).sub(smoothstep(topW.sub(pen), topW.add(pen), hY)));
+  const barS = select(halfW.greaterThan(0.45), smoothstep(0.012, pen.add(0.03), abs(hS)), float(1));
+  const barY = smoothstep(0.012, pen.add(0.03), abs(hY.sub(sillW.add(topW).mul(0.5))));
+  const sunLit = inSX.mul(inSY).mul(barS).mul(barY).mul(step(sdn, float(-0.02))).mul(step(float(0.02), sDir.y)).mul(float(1).sub(smoothstep(3, 12, tW)));
+  const sunOp = clamp(sunLit.mul(sunU.w).mul(0.34), 0, 0.45);   // a warm wash over the floor's own colour, not a white card
+  const sunCol = vec3(1.0, 0.8, 0.52).mul(sunU.w.mul(0.75).add(0.2));
+  mat.colorNode = select(isSun, sunCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, glassCol)))))));
+  mat.opacityNode = select(isSun, sunOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, glassOp)))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   void vec4; void min;
   return mat;
