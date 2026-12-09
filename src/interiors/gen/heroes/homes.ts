@@ -396,7 +396,7 @@ const plantAt = (k: Kit, x: number, z: number, y0: number, tall: boolean) => {
 export function genDelphine(c: GenCtx) {
   genHomeTower(c, {
     floor: 6, label: '7C', lobby: 'coop1960',
-    v4: { calendar: 'int.delphine_calendar', fridge: 'int.delphine_fridge', mail: 'int.delphine_mail', tv: 'int.delphine_tv' },
+    v4: { calendar: 'int.delphine_calendar', fridge: 'int.delphine_fridge', mail: 'int.delphine_mail', tv: 'int.carmen_tv' }   /* narrative: one TV GLUED cover serves both flats */,
     finishes: { floor: tint(M.planks, '#8a6a46'), wall: tint(M.plasterCream, '#e2d8bc'), bedWall: tint(M.plasterBlue, '#a8b4b4'), ceiling: M.ceilingPlaster, hall: tint(M.subway, '#d0c8ae'), hallFloor: M.terrazzo },
     dress: (k, p) => {
       const { living: Lr, bed: Br, y0 } = p;
