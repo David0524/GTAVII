@@ -49,8 +49,9 @@ function react(S: SimCore, p: Ped, kind: 'brush' | 'stumble' | 'knockdown', dirX
   const rightX = -ez / el, rightZ = ex / el; // right of the edge direction
   const push = kind === 'brush' ? 0.25 : kind === 'stumble' ? 0.55 : 0.8;
   const side = (dirX * rightX + dirZ * rightZ) * push;
-  p.lat = Math.max(-E.half, Math.min(E.half, p.lat + side));
-  p.latGoal = p.lat;
+  const ei = p.edge, lo = S.net.walkLo[ei] ?? -E.half, hi = S.net.walkHi[ei] ?? E.half;
+  p.lat = Math.max(lo, Math.min(hi, p.lat + side));
+  p.latGoal = p.lat * p.dir; p.latGoalT = S.t + 3; // (to their own right) stay where pushed for a moment
   const ag = p.arch.aggression, nerve = p.nerve;
   let response: 'angry' | 'frightened' | 'annoyed' | 'none' = 'none';
   if (kind !== 'brush' || S.rng.chance(0.3)) {

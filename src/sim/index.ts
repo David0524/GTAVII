@@ -11,7 +11,7 @@ import { heightAt, CURB_HEIGHT, loadTerrain, terrainLoaded } from '../shared/ter
 import { edgeDistance } from '../shared/bounds';
 import { buildSignalHeads, writeSignalStates, type SignalHead } from './signals';
 export { SignalState, type SignalHead } from './signals';
-import { JuncFlag, LinkKind, type LaneGraph, readLaneGraph } from './laneFormat';
+import { JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
 import { AgentGrid, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
@@ -723,6 +723,58 @@ export class Simulation {
     else if (cue.after === 'stay') setPedGoal(S, p, { kind: 'act', name: 'idle' });
     S.emit('actorHandedOff', { cast: cue.cast, cue: cue.id ?? '', pedId: p.id, after: cue.after });
     return p.id;
+  }
+
+  private windowSource: ((x: number, z: number, r: number) => unknown[]) | null = null;
+  /** Engine: residential window points near (x, z) (world.windowsNear), as {x,y,z,yaw,buildingId,floor} or [x,y,z,yaw,id,floor]. */
+  setWindowSource(fn: ((x: number, z: number, r: number) => unknown[]) | null) { this.windowSource = fn; }
+  /**
+   * Someone at a window (narrative's window_neighbor: stoop opera, no-radio): `cast` leans on the sill of the window
+   * that faces (x, z), nearest first, on floors `floors` (default 2-5) within `radius` (default 25 m). She stands
+   * still in `act:leanOut` (PedView.y is the sill's floor height, yaw faces out) until `releaseWindow(id)`
+   * ("after the last line"). No window source or no window found: she stands in the nearest doorway (stoop or
+   * storefront) in `act:doorway` instead. Returns { pedId, at: 'window' | 'door', x, y, z, yaw, buildingId?, floor? } or null.
+   */
+  placeAtWindow(o: { cast: string; x: number; z: number; radius?: number; floors?: [number, number] }) {
+    const S = this.core, r = o.radius ?? 25, [f0, f1] = o.floors ?? [2, 5];
+    const arch = S.reg.list.find((a) => a.def.id === o.cast) ?? S.reg.pick((a) => a.behaviour === 'walker', o.x, o.z, S.minute, 0.5);
+    if (!arch) { S.reg.warnings.push(`placeAtWindow: no archetype '${o.cast}'`); return null; }
+    type Win = { x: number; y: number; z: number; yaw: number; buildingId?: string | number; floor: number };
+    const wins: Win[] = [];
+    for (const w of (this.windowSource?.(o.x, o.z, r) ?? []) as any[]) {
+      const v: Win = Array.isArray(w) ? { x: +w[0], y: +w[1], z: +w[2], yaw: +w[3], buildingId: w[4], floor: +w[5] } : { x: +w.x, y: +w.y, z: +w.z, yaw: +w.yaw, buildingId: w.buildingId ?? w.id, floor: +(w.floor ?? 0) };
+      if (Number.isFinite(v.x) && Number.isFinite(v.z) && Number.isFinite(v.y) && v.floor >= f0 && v.floor <= f1) wins.push(v);
+    }
+    // facing the event (the window looks toward it), nearest first
+    let best: Win | null = null, bd = Infinity;
+    for (const w of wins) {
+      const fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw), dx = o.x - w.x, dz = o.z - w.z, d = hyp(dx, dz);
+      if (d > 0.5 && (fx * dx + fz * dz) / d < 0.2) continue;
+      if (d < bd) { bd = d; best = w; }
+    }
+    let at: 'window' | 'door', x: number, z: number, yaw: number, yOff = 0;
+    if (best) {
+      at = 'window'; yaw = best.yaw;
+      x = best.x + Math.sin(yaw) * 0.25; z = best.z + Math.cos(yaw) * 0.25; // torso just inside the sill, leaning out
+      yOff = best.y - heightAt(x, z);
+    } else {
+      let sp = -1, sd = r * 2;
+      S.net.g.spots.forEach((q, i) => { if ((q.kind === SpotKind.Stoop || q.kind === SpotKind.Storefront) && (S.spotOwner[i] ?? -1) < 0) { const d = hyp(q.x - o.x, q.z - o.z); if (d < sd) { sd = d; sp = i; } } });
+      if (sp < 0) return null;
+      const q = S.net.g.spots[sp]; at = 'door'; x = q.x; z = q.z; yaw = q.heading;
+    }
+    const p = spawnPedNear(S, x, z, arch, 40);
+    if (!p) return null;
+    p.x = p.px = x; p.z = p.pz = z; p.yaw = p.pyaw = yaw; p.v = 0;
+    p.state = 'act'; p.actName = at === 'window' ? 'leanOut' : 'doorway'; p.actPrev = 'walk'; p.timer = 1e9;
+    if (at === 'window') { p.y = 0; p.yOff = yOff; }
+    S.emit('windowNeighbor', { id: p.id, at, x, z, cast: o.cast });
+    return { pedId: p.id, at, x, y: heightAt(x, z) + (at === 'window' ? yOff : CURB_HEIGHT), z, yaw, buildingId: best?.buildingId, floor: best?.floor };
+  }
+  /** The window neighbour's last line is done: she goes back inside (gone). */
+  releaseWindow(pedId: number): boolean {
+    const p = this.core.pedById.get(pedId); if (!p || !p.alive || p.state !== 'act' || (p.actName !== 'leanOut' && p.actName !== 'doorway')) return false;
+    despawnPed(this.core, p); return true;
   }
 
   /** Brownout (narrative N2): signals inside the circle go dark (all-way stop) or come back. */

@@ -16,6 +16,8 @@ export class Network {
   /** Walk adjacency: per node, list of [edge, otherNode]. */
   readonly walkAdj: [number, number][][];
   readonly walkLen: Float32Array;
+  /** each walk edge's walking band in lat (edge frame): sidewalks reach from near the kerb to near the buildings */
+  readonly walkLo: Float32Array; readonly walkHi: Float32Array;
   readonly walkCum: Float32Array[];
   /** Junction phase start times within the cycle. */
   private phaseStart: number[][];
@@ -45,6 +47,12 @@ export class Network {
     this.walkAdj = g.walkNodes.map(() => []);
     this.walkCum = g.walkEdges.map((e) => cumLengths(e.pts));
     this.walkLen = new Float32Array(this.walkCum.map((c) => c[c.length - 1] || 0.01));
+    this.walkLo = new Float32Array(g.walkEdges.length); this.walkHi = new Float32Array(g.walkEdges.length);
+    g.walkEdges.forEach((e, i) => {
+      // the kerb is on lat sign -side; old files (no kerbW/bldgW) keep the symmetric band
+      const kw = e.kind === WalkKind.Sidewalk && e.side ? e.kerbW ?? e.half : e.half, bw = e.kind === WalkKind.Sidewalk && e.side ? e.bldgW ?? e.half : e.half;
+      if (e.side > 0) { this.walkLo[i] = -kw; this.walkHi[i] = bw; } else { this.walkLo[i] = -bw; this.walkHi[i] = kw; }
+    });
     g.walkEdges.forEach((e, i) => {
       this.walkAdj[e.a].push([i, e.b]); this.walkAdj[e.b].push([i, e.a]);
       if (e.kind === WalkKind.Sidewalk) {

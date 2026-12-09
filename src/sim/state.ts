@@ -72,6 +72,13 @@ export interface Ped {
   grudge?: number; grudgeT?: number; forgive?: boolean;
   /** standing on something above the ground they're on (m): the coffee van's floor at the hatch */
   yOff?: number;
+  /** where across the sidewalk they like to walk: -1..1 of the band, to their own right (keep-right flow); hug: 1 the
+   *  building side (window shoppers, slow walkers), -1 the kerb side; space: personal distance kept from others (m) */
+  laneF?: number; hug?: number; space?: number;
+  /** latGoal (to their own right) overrides laneF until this time (pushed aside, drunk weave) */
+  latGoalT?: number;
+  /** walking together: the leader's id (followers), the side they walk on, and the group's choice at the next corner */
+  mate?: number; mateSide?: number; mates?: number; grpNode?: number; grpEdge?: number;
   /** someone within 1.8 m on the last walk step (update LOD stays off) */
   crowded?: boolean;
   /** seconds held up near the kerb (joins the crossing crowd) */

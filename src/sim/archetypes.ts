@@ -102,7 +102,7 @@ export function inWindow(t: number, from: number, to: number) { return from <= t
 export function validateArchetype(d: any): string[] {
   const e: string[] = [];
   if (typeof d?.id !== 'string' || !/^npc\.[a-z0-9_]+$/.test(d.id)) e.push(`id must be "npc.snake_case" (got ${JSON.stringify(d?.id)})`);
-  if (!BEHAVIOURS.includes(d?.behaviour)) e.push(`${d?.id}: behaviour must be one of ${BEHAVIOURS.join('|')}`);
+  if (!BEHAVIOURS.includes(d?.behaviour)) e.push(`${d?.id}: behavior must be one of ${BEHAVIOURS.join('|')}`);
   for (const w of d?.schedule ?? []) { try { parseTime(w.from); parseTime(w.to); } catch (x) { e.push(`${d?.id}: ${(x as Error).message}`); } }
   for (const k of ['day', 'night'] as const) if (d?.density?.[k] !== undefined && !(d.density[k] >= 0 && d.density[k] <= 1)) e.push(`${d?.id}: density.${k} must be 0..1`);
   return e;
@@ -128,6 +128,8 @@ const DISTRICTS: Record<string, [string, string, number, number]> = {
   'murray hill': ['Madison Avenue', '3rd Avenue', 34, 42],
   'tenderloin': ['7th Avenue', '5th Avenue', 23, 42],
   'grand central': ['Vanderbilt Avenue', 'Lexington Avenue', 41, 45],
+  "hell's kitchen": ['11th Avenue', '9th Avenue', 34, 45],
+  'broadway wholesale': ['6th Avenue', '5th Avenue', 26, 31],
 };
 
 export function normalizeStreet(s: string): string {
@@ -166,13 +168,20 @@ export class AreaResolver {
     const near = keys.reduce((b, k) => (Math.abs(k - n) < Math.abs(b - n) ? k : b), keys[0]);
     return this.streetZ.get(near)! - (n - near) * 80;
   }
+  /** A numbered avenue outside the data (9th, 10th, 11th): ~285 m per avenue west of the nearest one we have. */
+  private aveByNumber(name: string): number | undefined {
+    const m = /^(\d+)(?:st|nd|rd|th) Avenue$/.exec(name); if (!m) return undefined;
+    let best: [number, number] | undefined;
+    for (const [k, x] of this.aveX) { const q = /^(\d+)(?:st|nd|rd|th) Avenue$/.exec(k); if (q && (!best || Math.abs(+q[1] - +m[1]) < Math.abs(best[0] - +m[1]))) best = [+q[1], x]; }
+    return best ? best[1] - (+m[1] - best[0]) * 285 : undefined;
+  }
   resolve(area: string | undefined): Area | null {
     if (!area) return null;
     const key = area.trim().toLowerCase();
     const d = DISTRICTS[key];
     if (d) {
       // avenues outside the data (e.g. 9th Ave) fall back to ~270 m beyond the other bound
-      let x0 = this.aveX.get(d[0]), x1 = this.aveX.get(d[1]);
+      let x0 = this.aveX.get(d[0]) ?? this.aveByNumber(d[0]), x1 = this.aveX.get(d[1]) ?? this.aveByNumber(d[1]);
       if (x0 === undefined && x1 !== undefined) x0 = x1 - 400;
       if (x1 === undefined && x0 !== undefined) x1 = x0 + 400;
       const zS = this.stZ(d[2]), zN = this.stZ(d[3]);

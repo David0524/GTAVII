@@ -84,7 +84,7 @@ export class Parking {
   rule(x: number, z: number, minute = this.S.minute, dow = this.dow): ParkingRule {
     const S = this.S, net = S.net;
     const k = this.kerb(x, z);
-    if (!k) return { allowed: false, towAway: false, fine: 'none', reasons: ['not at a kerb'], street: '', road: -1, side: 0, cleaning: null };
+    if (!k) return { allowed: false, towAway: false, fine: 'none', reasons: ['not at a curb'], street: '', road: -1, side: 0, cleaning: null };
     const reasons: string[] = []; let tow = false, major = false;
     const weekday = dow >= 1 && dow <= 5;
     // Midtown business district: avenues and the major crosstown streets are "No Standing" through the business

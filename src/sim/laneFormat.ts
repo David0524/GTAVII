@@ -48,7 +48,7 @@ export interface Link {
   next: number[]; conflicts: Conflict[]; crossings: Crossing[]; pts: Float32Array;
 }
 export interface WalkNode { x: number; z: number; kind: number; junction: number }
-export interface WalkEdge { a: number; b: number; kind: number; owner: number; arm: number; opposite: number; side: number; half: number; pts: Float32Array }
+export interface WalkEdge { a: number; b: number; kind: number; owner: number; arm: number; opposite: number; side: number; half: number; pts: Float32Array; /** sidewalks: walkable lat extent toward the kerb / the buildings (>= half; absent in old files) */ kerbW?: number; bldgW?: number }
 export interface Spot { kind: number; x: number; z: number; heading: number; edge: number; s: number }
 export interface BusStop { link: number; s: number; spot: number }
 export interface WildSpot { kind: number; x: number; z: number; y: number; heading: number }
@@ -59,7 +59,7 @@ export interface LaneGraph {
 }
 
 const tag = (s: string) => (s.charCodeAt(0) | (s.charCodeAt(1) << 8) | (s.charCodeAt(2) << 16) | (s.charCodeAt(3) << 24)) >>> 0;
-const T = { NAME: tag('NAME'), ROAD: tag('ROAD'), JUNC: tag('JUNC'), LINK: tag('LINK'), WNOD: tag('WNOD'), WEDG: tag('WEDG'), SPOT: tag('SPOT'), BSTP: tag('BSTP'), WILD: tag('WILD') };
+const T = { NAME: tag('NAME'), ROAD: tag('ROAD'), JUNC: tag('JUNC'), LINK: tag('LINK'), WNOD: tag('WNOD'), WEDG: tag('WEDG'), SPOT: tag('SPOT'), BSTP: tag('BSTP'), WILD: tag('WILD'), WBND: tag('WBND') };
 
 // ---------------------------------------------------------------- writer
 class W {
@@ -118,6 +118,7 @@ export function writeLaneGraph(g: LaneGraph): Uint8Array {
   w.section(T.WEDG, g.walkEdges.length, () => {
     for (const e of g.walkEdges) { w.i32(e.a); w.i32(e.b); w.u8(e.kind); w.i32(e.owner); w.i8(e.arm); w.i32(e.opposite); w.i8(e.side); w.f32(e.half); w.poly(e.pts); }
   });
+  w.section(T.WBND, g.walkEdges.length, () => { for (const e of g.walkEdges) { w.f32(e.kerbW ?? e.half); w.f32(e.bldgW ?? e.half); } });
   w.section(T.SPOT, g.spots.length, () => { for (const s of g.spots) { w.u8(s.kind); w.dm(s.x); w.dm(s.z); w.f32(s.heading); w.i32(s.edge); w.f32(s.s); } });
   w.section(T.BSTP, g.busStops.length, () => { for (const b of g.busStops) { w.i32(b.link); w.f32(b.s); w.i32(b.spot); } });
   w.section(T.WILD, g.wild.length, () => { for (const b of g.wild) { w.u8(b.kind); w.dm(b.x); w.dm(b.z); w.f32(b.y); w.f32(b.heading); } });
@@ -163,6 +164,7 @@ export function readLaneGraph(buf: ArrayBuffer): LaneGraph {
         g.links.push(l);
       } else if (t === T.WNOD) g.walkNodes.push({ x: dm(), z: dm(), kind: u8(), junction: i32() });
       else if (t === T.WEDG) g.walkEdges.push({ a: i32(), b: i32(), kind: u8(), owner: i32(), arm: i8(), opposite: i32(), side: i8(), half: f32(), pts: poly() });
+      else if (t === T.WBND) { const e = g.walkEdges[k]; const kw = f32(), bw = f32(); if (e) { e.kerbW = kw; e.bldgW = bw; } }
       else if (t === T.SPOT) g.spots.push({ kind: u8(), x: dm(), z: dm(), heading: f32(), edge: i32(), s: f32() });
       else if (t === T.BSTP) g.busStops.push({ link: i32(), s: f32(), spot: i32() });
       else if (t === T.WILD) g.wild.push({ kind: u8(), x: dm(), z: dm(), y: f32(), heading: f32() });

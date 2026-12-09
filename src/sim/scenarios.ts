@@ -94,7 +94,7 @@ export class Scenarios {
       const p = S.pedById.get(id);
       if (!p || !p.alive) { this.drunks.delete(id); continue; }
       if (S.t > d.until || p.state === 'flee') { p.speed = d.speed; this.drunks.delete(id); continue; }
-      if (p.state === 'walk') { const half = S.net.g.walkEdges[p.edge].half; p.latGoal = Math.sin(S.t * 0.9 + id) * half * 0.55; }
+      if (p.state === 'walk') { const half = S.net.g.walkEdges[p.edge].half; p.latGoal = Math.sin(S.t * 0.9 + id) * half * 0.55; p.latGoalT = S.t + 0.5; }
     }
     if (S.t >= this.nextCheck) {
       this.nextCheck = S.t + 2;
