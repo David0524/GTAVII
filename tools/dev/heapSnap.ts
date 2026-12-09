@@ -17,6 +17,9 @@ import net from 'node:net';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const MIN = Number(args[0] ?? 1), OUT = args[1], INTERIORS = process.argv.includes('--interiors');
+// --base=N: a first snapshot at minute N, a second at MIN, then the backing-store groups that grew between them
+// CYCLE=1: hop round four spots every 30 s meanwhile (as soak.ts), so whatever still grows is not new ground
+const BASE = Number(process.argv.find((a) => a.startsWith('--base='))?.slice(7) ?? NaN), CYCLE = process.env.CYCLE === '1';
 const PORT = await new Promise<number>((res) => { const s = net.createServer(); s.listen(0, () => { const p = (s.address() as net.AddressInfo).port; s.close(() => res(p)); }); });
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'ignore', detached: true });
 const stop = () => { try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ } };
@@ -44,6 +47,7 @@ async function snapshot(cdp: CDPSession): Promise<Snap> {
   return JSON.parse(chunks.join(''));
 }
 
+let lastGroups = new Map<string, { n: number; s: number }>();
 function analyse(s: Snap, label: string) {
   const m = s.snapshot.meta, NF = m.node_fields.length, EF = m.edge_fields.length;
   const nT = m.node_fields.indexOf('type'), nN = m.node_fields.indexOf('name'), nS = m.node_fields.indexOf('self_size'), nE = m.node_fields.indexOf('edge_count');
@@ -103,6 +107,7 @@ function analyse(s: Snap, label: string) {
     return out.join('←'); };
   const groups = new Map<string, { n: number; s: number }>();
   for (const i of abNodes) { const k = edgePath(i, 5); const g = groups.get(k) ?? { n: 0, s: 0 }; g.n++; g.s += self(i); groups.set(k, g); }
+  lastGroups = groups;
   log('\nBacking stores by holder path (edge names)');
   for (const [k, g] of [...groups].sort((a, b) => b[1].s - a[1].s).slice(0, 20)) log(`  ${MB(g.s).padStart(7)} MB  ${String(g.n).padStart(6)}×  ${k}`);
   log('\nTop retainers (dominator tree; objects only, excluding the roots/global)');
@@ -132,15 +137,38 @@ try {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter' }));
     await w(4000); for (let i = 0; i < 60 && T.screen !== 'play'; i++) { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch { /* */ } await w(1000); }
   });
-  prog('in play'); await page.waitForTimeout(MIN * 60_000);
+  prog('in play');
+  const spots: { x: number; y: number; z: number }[] = []; let hopN = 0;
+  const hop = () => page.evaluate((sp) => {
+    const T = (window as any).__T74;
+    if (sp) { T.player.teleport(sp.x, sp.y, sp.z, Math.random() * Math.PI * 2); return null; }
+    const P = T.player.pos, peds = (T.sim?.peds ?? []).filter((p: any) => { const d = Math.hypot(p.x - P.x, p.z - P.z); return d > 200 && d < 600; });
+    const p = peds[Math.floor(Math.random() * peds.length)]; if (!p) return null;
+    const R = T.RAPIER, hit = T.physics.world.castRay(new R.Ray({ x: p.x, y: (p.y ?? 0) + 3, z: p.z }, { x: 0, y: -1, z: 0 }), 10, true);
+    const y = (p.y ?? 0) + 3 - (hit?.timeOfImpact ?? 3) + 0.05; T.player.teleport(p.x, y, p.z, 0); return { x: p.x, y, z: p.z };
+  }, spots.length >= 4 ? spots[hopN++ % 4] : null).then((s) => { if (s) spots.push(s); });
+  const play = async (min: number) => { const end = Date.now() + min * 60_000; while (Date.now() < end) { if (CYCLE) await hop(); await page.waitForTimeout(Math.min(30_000, Math.max(0, end - Date.now()))); } };
+  if (Number.isFinite(BASE)) {
+    await play(BASE);
+    analyse(await snapshot(cdp), `baseline minute ${BASE}`);
+    const g0 = lastGroups;
+    await play(MIN - BASE);
+    analyse(await snapshot(cdp), `minute ${MIN}`);
+    log(`\nBacking-store growth, minute ${BASE} → ${MIN} (groups that changed by ≥ 0.5 MB or ≥ 20 buffers)`);
+    const keys = new Set([...g0.keys(), ...lastGroups.keys()]);
+    const rows = [...keys].map((k) => { const a = g0.get(k) ?? { n: 0, s: 0 }, b = lastGroups.get(k) ?? { n: 0, s: 0 }; return { k, ds: b.s - a.s, dn: b.n - a.n, s: b.s }; });
+    for (const r of rows.filter((r) => Math.abs(r.ds) >= 524288 || Math.abs(r.dn) >= 20).sort((a, b) => b.ds - a.ds).slice(0, 25)) log(`  ${(r.ds >= 0 ? '+' : '') + MB(r.ds).padStart(7)} MB  ${(r.dn >= 0 ? '+' : '') + r.dn}×  (now ${MB(r.s)} MB)  ${r.k}`);
+    const tot = (g: Map<string, { s: number }>) => [...g.values()].reduce((a, x) => a + x.s, 0);
+    log(`  total backing stores ${MB(tot(g0))} → ${MB(tot(lastGroups))} MB`);
+    process.exitCode = 0;
+  } else await play(MIN);
   const totals = async (label: string) => {
     await page.evaluate(() => (globalThis as any).gc?.());
     const m = await cdp.send('Performance.getMetrics'), g = (n: string) => m.metrics.find((x) => x.name === n)?.value ?? 0;
     const pm = await page.evaluate(() => { const m = (performance as any).memory; return m ? { used: m.usedJSHeapSize, total: m.totalJSHeapSize } : null; });
     log(`\n${label}: CDP JSHeapUsedSize ${MB(g('JSHeapUsedSize'))} MB, JSHeapTotalSize ${MB(g('JSHeapTotalSize'))} MB; performance.memory used ${pm ? MB(pm.used) : '?'} / total ${pm ? MB(pm.total) : '?'} MB`);
   };
-  await totals(`minute ${MIN} on Low`);
-  analyse(await snapshot(cdp), `minute ${MIN} on Low`);
+  if (!Number.isFinite(BASE)) { await totals(`minute ${MIN} on Low`); analyse(await snapshot(cdp), `minute ${MIN} on Low`); }
   if (INTERIORS) {
     await page.evaluate(async () => {
       const T = (window as any).__T74, w = (ms: number) => new Promise((r) => setTimeout(r, ms));

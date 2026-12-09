@@ -27,6 +27,9 @@ import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './en
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { FrameGuard } from './engine/FrameGuard';
+import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
+/** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
+const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries } from './cinematics/content';
 import { loadTexture } from './render/Textures';
@@ -225,6 +228,8 @@ async function main() {
   /** their cast ids, newest first (route call-outs are spoken by the passenger) */
   const companionCast: string[] = [];
   let missions: MissionRuntime | null = null;
+  let randomEvents: ReturnType<typeof bindRandomEvents> | null = null;
+  let randomT = 0;
   if (sim) void afterTitle.then(async () => {
     const vf = createVehicleFactory({ quality: quality.name, renderer });
     await vf.ready.catch((e) => console.warn('[vehicles] ready', e));
@@ -470,6 +475,27 @@ async function main() {
           else if (e.resolution === 'bluff') void new Promise<string>((resolve) => uiEvents.emit('choices', { prompt: 'Spotted.', choices: [{ id: 'bluff', text: 'Talk your way out' }, { id: 'run', text: 'Give it up' }], resolve }))
             .then((c) => (x.g as unknown as { resolveBluff?(ok: boolean): void }).resolveBluff?.(c === 'bluff')); // gameplay owns the odds
         });
+        // narrative's trigger files (gameplay request 25): random encounters and overheard street talk
+        const A = () => audioGlue?.audio as unknown as { dialogue?: { overhear?(o: unknown): { stop(): void }; on?(t: string, cb: (e: { id: string }) => void): unknown } } | undefined;
+        const triggered = new Set<string>();
+        for (const f of TRIGGER_FILES) for (const a of ((f as { do?: { type: string; spec?: string }[] }).do ?? [])) if (a.type === 'encounter' && a.spec) triggered.add(a.spec);
+        for (const id of triggered) M.triggered.add(id);
+        const R = bindRandomEvents({
+          g: x.g as never, files: TRIGGER_FILES,
+          resolve: (r) => M.resolve(r),
+          flag: (f) => !!(narrativeState.flags as Record<string, unknown>)[f],
+          weather: () => worldClock.weather,
+          listener: () => ({ x: player.pos.x, z: player.pos.z }),
+          groundY: (px, pz) => surfaceAt(px, pz),
+          beginEncounter: (spec, spot) => M.beginTriggered(spec, spot),
+          encounterState: (spec) => ({ running: M.active?.def.id === spec, started: M.active?.def.id === spec && M.active.idx > 0 }),
+          abandonEncounter: () => M.abandon(),
+          overhear: (o) => A()?.dialogue?.overhear?.(o),
+          onDialogue: (t, cb) => A()?.dialogue?.on?.(t, cb as never),
+        });
+        randomEvents = R;
+        console.info(`[triggers] ${R.loaded} of ${TRIGGER_FILES.length} trigger files loaded; ${triggered.size} side pieces now start by trigger only`);
+        x.g.on('notice', (e: RandomEventNotice) => { if (e.kind === 'randomEvent') guard.run('random event', () => R.onNotice(e)); });
       };
       bindMissions();
       // breakable street props (gameplay request 23.6): a broken call box, payphone or hydrant disappears from the street
@@ -664,7 +690,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -1260,6 +1286,7 @@ async function main() {
     }
     prof.mark('interiors');
     if (missions && playing && !frozen) guard.run('missions', () => missions!.update(dt));
+    if (randomEvents && playing && !frozen && (randomT += dt) >= 1) { const t = randomT; randomT = 0; guard.run('random events', () => randomEvents!.update(t)); }
     for (const c of companions) guard.run('companions', () => {
       // 1.6 m off the player's right shoulder, matching the player's pace (engine/companionFollow.ts)
       const o = c.ch.object.position, h = player.heading;

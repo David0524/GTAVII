@@ -166,7 +166,40 @@ export class MissionRuntime {
     return near;
   }
 
-  private where(ref?: string) { return ref ? this.places.resolve(this.interiorsById.get(ref)?.address ?? ref) : null; }
+  private where(ref?: string) {
+    if (ref && this.relocated && ref === this.relocated.from) return { x: this.relocated.x, z: this.relocated.z, name: this.places.resolve(ref)?.name ?? ref };
+    return ref ? this.places.resolve(this.interiorsById.get(ref)?.address ?? ref) : null;
+  }
+
+  // ---- encounters a trigger starts (gameplay request 25: narrative's content/triggers, run by gameplay's RandomEvents)
+  /** side pieces a trigger file starts: never begun by walking up to them (the trigger owns when, where and how often) */
+  readonly triggered = new Set<string>();
+  /** the spot a triggered encounter fired at: its start place resolves there (a trigger with `alsoAt` fires at the nearest) */
+  private relocated: { from: string; x: number; z: number } | null = null;
+  /** called once when any mission ends: passed, failed or abandoned */
+  onEnded: ((id: string, how: 'passed' | 'failed' | 'abandoned') => void) | null = null;
+  /** Begin a trigger-started encounter at `spot`. Repeats are the trigger's business (cooldowns), so a piece already done
+   *  runs again. False when another mission is running or the spec isn't in this build. */
+  beginTriggered(id: string, spot?: { x: number; z: number }) {
+    const m = this.missions.get(id); if (!m || this.active) return false;
+    this.relocated = spot && m.start.at ? { from: m.start.at, x: spot.x, z: spot.z } : null;
+    this.begin(m);
+    return true;
+  }
+  /** Quietly drop the running mission (a triggered encounter the player walked away from): no card, no fail. */
+  abandon() {
+    const a = this.active; if (!a) return;
+    const cur = this.current(); if (cur && (cur.type === 'sneak' || cur.type === 'disguise')) this.host.stealthEnd?.();
+    if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
+    this.endSystem(cur);
+    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null;
+    this.host.state().missions[a.def.id] = 'available';
+    this.host.clearCheckpoint?.();
+    this.host.objective(null);
+    this.active = null;
+    this.ended(a.def.id, 'abandoned');
+  }
+  private ended(id: string, how: 'passed' | 'failed' | 'abandoned') { this.relocated = null; this.onEnded?.(id, how); }
 
   /** Givers to show and talk to (gameplay.bindTalk). */
   nearestTalkable(x: number, z: number, r: number) {
@@ -190,6 +223,7 @@ export class MissionRuntime {
       const d = Math.hypot(at.x - p.x, at.z - p.z);
       if (m.kind === 'side' && d < 150 && !this.discovered.has(m.id)) { this.discovered.add(m.id); this.host.questState?.(m.id, 'discovered'); this.host.story?.('sideFound', m.id); }
       if (m.playAs && m.playAs !== p.lead) continue;
+      if (this.triggered.has(m.id)) continue;
       if (m.start.type === 'talk') {
         if (d < 150 && !giver && this.host.placeGiver && m.start.who) this.givers.set(m.id, { remove: this.host.placeGiver(m.start.who, at.x, at.z), x: at.x, z: at.z });
         else if (d > 220 && giver) { giver.remove(); this.givers.delete(m.id); }
@@ -377,6 +411,7 @@ export class MissionRuntime {
     // retry from the last checkpoint reached (the player chooses to start it again by walking back to it; MVP: restart there)
     if (cp) { const idx = a.def.objectives.findIndex((o) => o.id === cp); this.resumeAt = { id: a.def.id, idx }; }
     this.lastFailed = a.def.id;
+    this.ended(a.def.id, 'failed');
   }
   private lastFailed: string | null = null;
   private combatLive = false;
@@ -416,5 +451,6 @@ export class MissionRuntime {
     this.host.missionEnd({ result: passed ? 'passed' : 'failed', title: a.def.title, cash: r.money ? r.money * 100 : undefined, lines });
     this.host.objective(null);
     this.active = null;
+    this.ended(a.def.id, passed ? 'passed' : 'failed');
   }
 }
