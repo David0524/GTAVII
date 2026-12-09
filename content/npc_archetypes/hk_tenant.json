@@ -16,6 +16,13 @@
     {
       "from": "08:00",
       "to": "23:30",
+      "area": "hell's kitchen",
+      "activity": "socialize",
+      "where": "Hell's Kitchen stoops, W 35th–44th west of 8th Ave"
+    },
+    {
+      "from": "08:00",
+      "to": "23:30",
       "area": "9th Ave & W 35th St",
       "activity": "socialize",
       "where": "Hell's Kitchen stoops, W 35th–44th west of 8th Ave"

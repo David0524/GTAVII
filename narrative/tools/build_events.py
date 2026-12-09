@@ -201,6 +201,10 @@ def write():
                 "spotNote": "Objectives written for the first spot; at another spot, every place equal to the first spot is that spot.",
                 "reference": "GTA V random events: repeatable, a few minutes, a moral beat (return or keep), ignorable."}
         if e["note"]: spec["note"] = e["note"]
+        if "npc.window_neighbor" in e["archetypes"]:
+            # sim 564812ba: she leans out of a real window facing the event (doorway if none), released after her last line
+            spec["stage"] = {"npc.window_neighbor": {"call": "sim.placeAtWindow", "args": {"cast": "npc.window_neighbor", "radius": 25,
+                             "floors": [2, 5]}, "at": "the event spot", "release": "sim.releaseWindow(pedId) after her last line"}}
         (C / "side" / f"ev_{e['key']}.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n")
         do = {"type": "encounter", "spec": sid, "systemic": True,
               "note": "Repeatable random event (narrative/tools/build_events.py). Fires at whichever spot the player is near."}
