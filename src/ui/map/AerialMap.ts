@@ -143,6 +143,8 @@ export class AerialMap extends FoldingMap {
       let L = m.levels.length - 1;
       for (let i = 0; i < m.levels.length; i++) if (m.levels[i].mPerPx <= devMpp * 1.35) L = i; else break;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      // the bake reads dim at map scale: lift it so explored blocks read at a glance (fog still covers the rest)
+      g.filter = 'brightness(1.18) contrast(1.06)';
       for (const lv of [Math.min(m.levels.length - 1, L + 1), L]) {
         const { mPerPx, cols, rows } = m.levels[lv], tm = m.tile * mPerPx;
         const c0 = Math.max(0, Math.floor((wx0 - m.x0) / tm)), c1 = Math.min(cols - 1, Math.floor((wx1 - m.x0) / tm));
@@ -253,7 +255,7 @@ export class AerialMap extends FoldingMap {
     // ---- 4. the player: an arrow by body heading (cream with a dark keyline), and the reticle
     g.save(); g.translate(px, py); g.rotate(-this.player.yaw);
     g.fillStyle = CREAM; g.strokeStyle = '#0a0a09'; g.lineWidth = 2; g.lineJoin = 'miter';
-    g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.stroke(); g.fill(); g.restore();
+    g.scale(1.35, 1.35); g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.stroke(); g.fill(); g.restore();
     if (this.showReticle) { g.strokeStyle = CREAM; g.lineWidth = 1.5; g.beginPath(); g.moveTo(W / 2 - 12, H / 2); g.lineTo(W / 2 - 4, H / 2); g.moveTo(W / 2 + 4, H / 2); g.lineTo(W / 2 + 12, H / 2); g.moveTo(W / 2, H / 2 - 12); g.lineTo(W / 2, H / 2 - 4); g.moveTo(W / 2, H / 2 + 4); g.lineTo(W / 2, H / 2 + 12); g.stroke(); }
     this.cost.draw = performance.now() - t0;
     void CATEGORIES;
@@ -287,11 +289,16 @@ export class AerialMap extends FoldingMap {
     for (const s of this.streets) { if (!s.n) continue; const a = byName.get(s.n) ?? []; a.push(s.p); byName.set(s.n, a); }
     const isAve = (n: string) => /Avenue|Broadway/.test(n);
     const short = (n: string) => n.replace(/^West /, 'W ').replace(/^East /, 'E ').replace(/ Street$/, ' St').replace(/ Avenue$/, ' Ave').toUpperCase();
-    const font = `700 ${this.zoom > 0.6 ? 10.5 : 9.5}px ${F_COND}`;
+    const font = `700 ${this.zoom > 0.6 ? 13 : 12}px ${F_COND}`;
+    // East/West by where the label sits, not by the street's data name: one "West 22nd Street" polyline runs on past
+    // Fifth Avenue, and east of Fifth it is East 22nd (Manhattan's divider)
+    const fifth = (byName.get('Fifth Avenue') ?? []).flatMap((p) => { const o: [number, number][] = []; for (let i = 0; i < p.length; i += 2) o.push([p[i], p[i + 1]]); return o; });
+    const fifthX = (z: number) => { let bx = NaN, bd = Infinity; for (const [x, zz] of fifth) { const d = Math.abs(zz - z); if (d < bd) { bd = d; bx = x; } } return bx; };
+    const sideOf = (n: string, wx: number, wz: number) => { if (!/^(West|East) \d/.test(n) || !fifth.length) return n; const f = fifthX(wz); return Number.isNaN(f) ? n : n.replace(/^(West|East) /, wx > f ? 'East ' : 'West '); };
     g.save(); g.font = font; (g as unknown as { letterSpacing: string }).letterSpacing = '0.08em';
     const names = [...byName.keys()].filter((n) => isAve(n) || this.zoom > 0.32).sort((a, b) => (isAve(b) ? 1 : 0) - (isAve(a) ? 1 : 0));
     for (const n of names) {
-      const text = short(n), w = g.measureText(text).width;
+      let text = short(n), w = g.measureText(text).width;
       // the longest on-screen run of this street
       let best: number[] | null = null, bestL = 0;
       for (const p of byName.get(n)!) {
@@ -306,12 +313,13 @@ export class AerialMap extends FoldingMap {
         const ax = best[k], ay = best[k + 1], bx = best[k2], by = best[k2 + 1]; if (bx === undefined || Math.hypot(bx - ax, by - ay) < w + 6) continue;
         let ang = Math.atan2(by - ay, bx - ax); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
         const mx = (ax + bx) / 2, my = (ay + by) / 2; if (mx < 0 || my < 0 || mx > W || my > H) continue;
+        text = short(sideOf(n, this.cx + (mx - W / 2) / this.zoom, this.cz + (my - H / 2) / this.zoom));
         const cs = Math.cos(ang), sn = Math.sin(ang), hh = 5.5;
         const cr = [[-w / 2, -hh], [w / 2, -hh], [-w / 2, hh], [w / 2, hh]].map(([u, v]) => [mx + u * cs - v * sn, my + u * sn + v * cs]);
         const b: Box = [Math.min(...cr.map((q) => q[0])), Math.min(...cr.map((q) => q[1])), Math.max(...cr.map((q) => q[0])), Math.max(...cr.map((q) => q[1]))];
         if (!L.free(b)) continue; L.reserve(b);
         g.save(); g.translate(mx, my); g.rotate(ang); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-        g.lineWidth = 3; g.strokeStyle = halo; g.strokeText(text, 0, 0.5); g.fillStyle = isAve(n) ? CREAM : 'rgba(242,237,227,.82)'; g.fillText(text, 0, 0.5); g.restore();
+        g.lineWidth = 4.5; g.strokeStyle = halo; g.strokeText(text, 0, 0.5); g.fillStyle = isAve(n) ? CREAM : 'rgba(242,237,227,.82)'; g.fillText(text, 0, 0.5); g.restore();
         break;
       }
     }
