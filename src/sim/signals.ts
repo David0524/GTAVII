@@ -10,6 +10,7 @@
  *  - `signalStates(out)` fills a Uint8Array, one byte per head, each frame (pure function of sim time,
  *    so it can't drift from what the cars do). Brownouts (`setSignalPower`) read as dark.
  */
+import { hyp } from './geom';
 import { WalkKind } from './laneFormat';
 import type { Network } from './network';
 import { Sig } from './network';
@@ -55,11 +56,11 @@ export function buildSignalHeads(net: Network): SignalHead[] {
         for (const l of lanes) {
           const p = g.links[l].pts, n = p.length;
           sx += p[n - 2]; sz += p[n - 1];
-          const ex = p[n - 2] - p[n - 4], ez = p[n - 1] - p[n - 3], el = Math.hypot(ex, ez) || 1;
+          const ex = p[n - 2] - p[n - 4], ez = p[n - 1] - p[n - 3], el = hyp(ex, ez) || 1;
           dx += ex / el; dz += ez / el;
         }
         sx /= lanes.length; sz /= lanes.length;
-        const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+        const dl = hyp(dx, dz) || 1; dx /= dl; dz /= dl;
         const rx = -dz, rz = dx; // right of travel
         let x: number, z: number, ax: number, az: number;
         if (cw) {

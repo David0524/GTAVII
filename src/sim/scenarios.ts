@@ -16,7 +16,7 @@
 import type { SimCore, Ped } from './state';
 import { hiddenSpawn } from './state';
 import { SpotKind } from './laneFormat';
-import { projectOnPoly, sampleAt } from './geom';
+import { projectOnPoly, sampleAt , hyp } from './geom';
 import { despawnPed, rejoinSidewalk, setPedGoal, spawnPedNear } from './peds';
 import type { ArchetypeRt } from './archetypes';
 
@@ -63,7 +63,7 @@ export class Scenarios {
     if (h < 10 || h >= 19 || S.weather === 'rain') return;
     if (!this.touristAt) this.touristAt = Scenarios.TOURIST_PLACES.map((n) => { const A = S.reg.areas.resolve(n); return A ? { x: (A.minX + A.maxX) / 2, z: (A.minZ + A.maxZ) / 2 } : null; });
     this.touristAt.forEach((c, i) => {
-      if (!c || Math.hypot(c.x - S.focus.x, c.z - S.focus.z) > 170) return;
+      if (!c || hyp(c.x - S.focus.x, c.z - S.focus.z) > 170) return;
       if (this.list.some((sc) => sc.kind === 'tourists' && sc.spot === -100 - i)) return;
       if (!hiddenSpawn(S, c.x, c.z, 30)) return;
       // on the sidewalk nearest the landmark corner, a loose knot looking up, taking pictures, reading the map
@@ -94,13 +94,13 @@ export class Scenarios {
       const p = S.pedById.get(id);
       if (!p || !p.alive) { this.drunks.delete(id); continue; }
       if (S.t > d.until || p.state === 'flee') { p.speed = d.speed; this.drunks.delete(id); continue; }
-      if (p.state === 'walk') { const half = S.net.g.walkEdges[p.edge].half; p.latGoal = Math.sin(S.t * 0.9 + id) * half * 0.55; }
+      if (p.state === 'walk') { const half = S.net.g.walkEdges[p.edge].half; p.latGoal = Math.sin(S.t * 0.9 + id) * half * 0.55; p.latGoalT = S.t + 0.5; }
     }
     if (S.t >= this.nextCheck) {
       this.nextCheck = S.t + 2;
       // retire: ended, or far behind the player and out of sight
       for (const sc of this.list) {
-        const d = Math.hypot(sc.x - S.focus.x, sc.z - S.focus.z);
+        const d = hyp(sc.x - S.focus.x, sc.z - S.focus.z);
         if (S.t > sc.until) this.end(sc, false);
         else if (d > 190 && hiddenSpawn(S, sc.x, sc.z, 30)) this.end(sc, true);
       }
@@ -108,7 +108,7 @@ export class Scenarios {
       this.touristCrowds();
       const want = this.wanted();
       for (const kind of Object.keys(want) as ScenarioKind[]) {
-        const have = this.list.filter((sc) => sc.kind === kind && Math.hypot(sc.x - S.focus.x, sc.z - S.focus.z) < 170).length;
+        const have = this.list.filter((sc) => sc.kind === kind && hyp(sc.x - S.focus.x, sc.z - S.focus.z) < 170).length;
         if (have < want[kind]) this.start(kind);
       }
     }
@@ -135,8 +135,8 @@ export class Scenarios {
     const S = this.S, f = S.focus;
     let best = -1, bd = Infinity;
     for (const k of kinds) for (const i of this.byKind.get(k) ?? []) {
-      const sp = S.net.g.spots[i], d = Math.hypot(sp.x - f.x, sp.z - f.z);
-      if (d < 35 || d > 160 || S.spotOwner[i] >= 0 || this.list.some((sc) => sc.spot === i || Math.hypot(sc.x - sp.x, sc.z - sp.z) < 12)) continue;
+      const sp = S.net.g.spots[i], d = hyp(sp.x - f.x, sp.z - f.z);
+      if (d < 35 || d > 160 || S.spotOwner[i] >= 0 || this.list.some((sc) => sc.spot === i || hyp(sc.x - sp.x, sc.z - sp.z) < 12)) continue;
       if (!hiddenSpawn(S, sp.x, sp.z, 30)) continue;
       const score = d + S.rng.next() * 60;
       if (score < bd) { bd = score; best = i; }
@@ -149,7 +149,7 @@ export class Scenarios {
     const sc: Scenario = { id: this.nextId, kind, x: 0, z: 0, heading: 0, prop: '', peds: [], until: S.t + S.rng.range(240, 600), spot: -1, t0: S.t };
     if (kind === 'drunk' && S.rng.chance(0.6)) {
       // a walker out of sight starts weaving home
-      const cands = S.peds.filter((p) => p.alive && p.state === 'walk' && !p.goal && !p.cop2 && !p.vendor && !this.drunks.has(p.id) && hiddenSpawn(S, p.x, p.z, 30) && Math.hypot(p.x - S.focus.x, p.z - S.focus.z) < 150);
+      const cands = S.peds.filter((p) => p.alive && p.state === 'walk' && !p.goal && !p.cop2 && !p.vendor && !this.drunks.has(p.id) && hiddenSpawn(S, p.x, p.z, 30) && hyp(p.x - S.focus.x, p.z - S.focus.z) < 150);
       if (!cands.length) return;
       const p = cands[S.rng.int(cands.length)];
       this.drunks.set(p.id, { until: S.t + S.rng.range(300, 900), speed: p.speed });
@@ -160,7 +160,7 @@ export class Scenarios {
     }
     if (kind === 'hydrant') {
       const f = S.focus;
-      const hs = this.hydrants(f.x, f.z, 150).filter((h) => Math.hypot(h.x - f.x, h.z - f.z) > 35 && hiddenSpawn(S, h.x, h.z, 30) && !this.list.some((sc) => Math.hypot(sc.x - h.x, sc.z - h.z) < 30));
+      const hs = this.hydrants(f.x, f.z, 150).filter((h) => hyp(h.x - f.x, h.z - f.z) > 35 && hiddenSpawn(S, h.x, h.z, 30) && !this.list.some((sc) => hyp(sc.x - h.x, sc.z - h.z) < 30));
       if (!hs.length) return;
       const h = hs[S.rng.int(hs.length)];
       // the street side of the sidewalk here
@@ -218,7 +218,7 @@ export class Scenarios {
       const p = S.pedById.get(sc.peds[0]);
       if (p && p.alive && p.state === 'act') {
         const u = Math.sin((S.t - sc.t0) * 0.35) * 1.2;
-        p.px = p.x; p.pz = p.z; p.x = sc.base.x + sc.base.tx * u; p.z = sc.base.z + sc.base.tz * u; p.v = Math.hypot(p.x - p.px, p.z - p.pz) / dt;
+        p.px = p.x; p.pz = p.z; p.x = sc.base.x + sc.base.tx * u; p.z = sc.base.z + sc.base.tz * u; p.v = hyp(p.x - p.px, p.z - p.pz) / dt;
       }
     }
   }

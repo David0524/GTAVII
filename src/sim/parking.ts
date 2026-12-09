@@ -16,7 +16,7 @@
  * sim-minutes (or any violation 30 minutes after a ticket) brings a tow truck (`towDispatched`,
  * `vehicleTowed`). Street sweepers work the kerbs whose cleaning window is on.
  */
-import { hash2, projectOnPoly, sampleAt } from './geom';
+import { hash2, projectOnPoly, sampleAt , hyp } from './geom';
 import type { SimCore, CopState, Vehicle } from './state';
 import { makeVehicle } from './traffic';
 import { nearestLane, setCopGoalCar } from './police';
@@ -75,7 +75,7 @@ export class Parking {
         sampleAt(E.pts, net.walkCum[e], s, tmp);
         const lr = -E.side * (E.half + 0.6); // kerb side of the band
         const hx = tmp[0] - tmp[3] * lr, hz = tmp[1] + tmp[2] * lr;
-        if (Math.hypot(hx - x, hz - z) <= r) out.push({ x: hx, z: hz });
+        if (hyp(hx - x, hz - z) <= r) out.push({ x: hx, z: hz });
       }
     }
     return out;
@@ -84,7 +84,7 @@ export class Parking {
   rule(x: number, z: number, minute = this.S.minute, dow = this.dow): ParkingRule {
     const S = this.S, net = S.net;
     const k = this.kerb(x, z);
-    if (!k) return { allowed: false, towAway: false, fine: 'none', reasons: ['not at a kerb'], street: '', road: -1, side: 0, cleaning: null };
+    if (!k) return { allowed: false, towAway: false, fine: 'none', reasons: ['not at a curb'], street: '', road: -1, side: 0, cleaning: null };
     const reasons: string[] = []; let tow = false, major = false;
     const weekday = dow >= 1 && dow <= 5;
     // Midtown business district: avenues and the major crosstown streets are "No Standing" through the business
@@ -94,9 +94,9 @@ export class Parking {
     if (majorRoad && weekday && minute >= 7 * 60 && minute < 19 * 60) { reasons.push('no standing (business day)'); tow = true; }
     const cl = this.cleaning(k.road, k.side);
     if (cl && cl.days.includes(dow) && minute >= cl.from && minute < cl.to) reasons.push(`street cleaning ${cl.days.map((d) => DAY[d]).join('/')} ${hhmm(cl.from)}-${hhmm(cl.to)}`);
-    for (const bs of S.net.g.busStops) { const sp = S.net.g.spots[bs.spot]; if (Math.hypot(sp.x - x, sp.z - z) < 15) { reasons.push('no standing (bus stop)'); tow = true; major = true; break; } }
+    for (const bs of S.net.g.busStops) { const sp = S.net.g.spots[bs.spot]; if (hyp(sp.x - x, sp.z - z) < 15) { reasons.push('no standing (bus stop)'); tow = true; major = true; break; } }
     if (this.hydrantsNear(x, z, 4.6).length) { reasons.push('hydrant'); tow = true; major = true; }
-    for (const r of this.reserved.values()) if (Math.hypot(r.x - x, r.z - z) < r.r) { reasons.push('taken (vendor)'); break; }
+    for (const r of this.reserved.values()) if (hyp(r.x - x, r.z - z) < r.r) { reasons.push('taken (vendor)'); break; }
     if (k.s < 6 || k.s > net.walkLen[k.edge] - 6) reasons.push('no standing (corner)'); // sidewalk edges end at the corners
     return { allowed: reasons.length === 0, towAway: tow, fine: reasons.length === 0 ? 'none' : major || tow ? 'major' : 'minor', reasons, street: net.roadName(k.road), road: k.road, side: k.side, cleaning: cl };
   }
@@ -112,7 +112,7 @@ export class Parking {
       if (r.allowed) { c.since = S.t; continue; }
       // a traffic agent comes to write the ticket
       if (c.ticketedAt < 0 && c.agent < 0 && S.t - c.since > 20) {
-        let agent = S.peds.find((p) => p.alive && p.arch.def.id === 'npc.traffic_agent' && !p.goal && Math.hypot(p.x - c.x, p.z - c.z) < 200);
+        let agent = S.peds.find((p) => p.alive && p.arch.def.id === 'npc.traffic_agent' && !p.goal && hyp(p.x - c.x, p.z - c.z) < 200);
         if (!agent) {
           // the agent comes down this same sidewalk, from ~35 m along the kerb
           const a = S.reg.list.find((q) => q.def.id === 'npc.traffic_agent'), k = this.kerb(c.x, c.z);
@@ -127,7 +127,7 @@ export class Parking {
       if (c.agent >= 0 && c.ticketedAt < 0) {
         const p = S.pedById.get(c.agent);
         if (!p || !p.alive) c.agent = -1;
-        else if ((Math.hypot(p.x - c.x, p.z - c.z) < 6 || (p.state === 'hold' && Math.hypot(p.x - c.x, p.z - c.z) < 15)) && p.state !== 'act') {
+        else if ((hyp(p.x - c.x, p.z - c.z) < 6 || (p.state === 'hold' && hyp(p.x - c.x, p.z - c.z) < 15)) && p.state !== 'act') {
           setPedGoal(S, p, { kind: 'act', name: 'write_ticket', duration: 20 });
           c.ticketedAt = S.t; c.agent = -1; this.tickets++;
           S.emit('ticketIssued', { carId: c.id, reasons: r.reasons, fine: r.fine, street: r.street });

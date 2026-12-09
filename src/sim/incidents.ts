@@ -19,7 +19,7 @@
  */
 import type { SimCore, Vehicle, Ped } from './state';
 import { LinkKind } from './laneFormat';
-import { sampleAt } from './geom';
+import { sampleAt , hyp } from './geom';
 import { honk } from './traffic';
 import { spawnPedNear, despawnPed, setPedGoal } from './peds';
 
@@ -114,7 +114,7 @@ export class Incidents {
       const L = net.g.links[v.link];
       if (L.kind !== LinkKind.Lane || L.laneIndex !== 0 || (net.groups.get(L.group)?.length ?? 1) < 2) continue;
       if (v.s < 35 || net.len[v.link] - v.s < 25) continue; // (never in a junction's mouth: the lane's entry stays open)
-      const d = Math.hypot(v.x - cx, v.z - cz);
+      const d = hyp(v.x - cx, v.z - cz);
       if (d < 35 || d > 140) continue;
       // the car right in front, slower or braking, almost touching
       let lead: Vehicle | null = null;
@@ -190,8 +190,8 @@ export class Incidents {
       const k = Math.min(1, (S.t - inc.t4!) / 1.6);
       for (const p of inc.drivers) if (p.alive && (p as any).door) {
         const [ax, az] = (p as any).walkFrom, [bx, bz] = (p as any).door;
-        p.px = p.x; p.pz = p.z; p.x = ax + (bx - ax) * k; p.z = az + (bz - az) * k; p.v = k < 1 ? Math.hypot(bx - ax, bz - az) / 1.6 : 0;
-        if (k < 1 && Math.hypot(bx - ax, bz - az) > 0.05) p.yaw = Math.atan2(-(bx - ax), -(bz - az));
+        p.px = p.x; p.pz = p.z; p.x = ax + (bx - ax) * k; p.z = az + (bz - az) * k; p.v = k < 1 ? hyp(bx - ax, bz - az) / 1.6 : 0;
+        if (k < 1 && hyp(bx - ax, bz - az) > 0.05) p.yaw = Math.atan2(-(bx - ax), -(bz - az));
       }
       if (k >= 1) {
         inc.phase = 5; inc.t4 = S.t;
@@ -215,7 +215,7 @@ export class Incidents {
   /** someone on the sidewalk nearby passes comment (`pedComment {id, pool, context: 'bystander'}`) */
   private bystander(x: number, z: number, pool: string, skip: Ped[]) {
     const S = this.S; let best: Ped | null = null, bd = 15;
-    S.pGrid.query(x, z, 15, (i) => { const p = S.peds[i]; if (!p || !p.alive || p.cop2 || skip.includes(p) || (p.state !== 'walk' && p.state !== 'loiter' && p.state !== 'waitCross')) return; const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } });
+    S.pGrid.query(x, z, 15, (i) => { const p = S.peds[i]; if (!p || !p.alive || p.cop2 || skip.includes(p) || (p.state !== 'walk' && p.state !== 'loiter' && p.state !== 'waitCross')) return; const d = hyp(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } });
     const b = best as Ped | null;
     if (b) S.emit('pedComment', { id: b.id, x: b.x, z: b.z, pool, context: 'bystander', archetype: b.arch.def.id });
   }

@@ -16,7 +16,7 @@
  *    Simulation.vendorCommand / vendorNotice. Adults only.
  */
 import { inWindow, parseTime, type ArchetypeRt } from './archetypes';
-import { sampleAt } from './geom';
+import { sampleAt , hyp } from './geom';
 import { SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
 import { despawnPed, spawnPedNear } from './peds';
@@ -168,11 +168,11 @@ export class Vendors {
   private scan() {
     const S = this.S, f = S.focus, g = S.net.g, R = S.ringP[1];
     // drop vendors far away (they carry on off-screen; we just stop simulating them)
-    for (const v of [...this.list.values()]) if (Math.hypot(v.x - f.x, v.z - f.z) > R + 25 && v.state !== 'released') this.remove(v, '');
+    for (const v of [...this.list.values()]) if (hyp(v.x - f.x, v.z - f.z) > R + 25 && v.state !== 'released') this.remove(v, '');
     if (!g.spots.length) return;
     for (let i = 0; i < g.spots.length; i++) {
       const sp = g.spots[i];
-      if (Math.abs(sp.x - f.x) > R || Math.abs(sp.z - f.z) > R || Math.hypot(sp.x - f.x, sp.z - f.z) > R) continue;
+      if (Math.abs(sp.x - f.x) > R || Math.abs(sp.z - f.z) > R || hyp(sp.x - f.x, sp.z - f.z) > R) continue;
       const k = this.kindFor(i); if (!k) continue;
       const id = `vendor:${i}`;
       const cl = this.closed.get(i);
@@ -194,8 +194,8 @@ export class Vendors {
 
   private copNear(x: number, z: number, r: number, footOnly = false): { x: number; z: number } | null {
     const S = this.S; let cop: { x: number; z: number } | null = null;
-    S.pGrid.query(x, z, r, (i) => { const q = S.peds[i]; if (!cop && q && q.alive && (q.cop || q.cop2) && Math.hypot(q.x - x, q.z - z) < r) cop = { x: q.x, z: q.z }; });
-    if (!cop && !footOnly) for (const w of S.vehicles) if (w.alive && w.cop && (!w.cop.role || w.cop.role === 'police') && Math.hypot(w.x - x, w.z - z) < r) { cop = { x: w.x, z: w.z }; break; }
+    S.pGrid.query(x, z, r, (i) => { const q = S.peds[i]; if (!cop && q && q.alive && (q.cop || q.cop2) && hyp(q.x - x, q.z - z) < r) cop = { x: q.x, z: q.z }; });
+    if (!cop && !footOnly) for (const w of S.vehicles) if (w.alive && w.cop && (!w.cop.role || w.cop.role === 'police') && hyp(w.x - x, w.z - z) < r) { cop = { x: w.x, z: w.z }; break; }
     return cop;
   }
 
@@ -322,10 +322,10 @@ export class Vendors {
   private tick(v: Vendor, dt: number) {
     const S = this.S, p = v.ped;
     if (v.state === 'released') return;
-    if (!p || !p.alive || (p.vendor !== v.id && v.state !== 'fled')) { this.remove(v, Math.hypot(v.x - S.focus.x, v.z - S.focus.z) > S.ringP[1] ? '' : 'gone'); return; }
+    if (!p || !p.alive || (p.vendor !== v.id && v.state !== 'fled')) { this.remove(v, hyp(v.x - S.focus.x, v.z - S.focus.z) > S.ringP[1] ? '' : 'gone'); return; }
     switch (v.state) {
       case 'arriving': { // pushing the cart in
-        const dx = v.x - p.x, dz = v.z - p.z, d = Math.hypot(dx, dz), sp = 1.0;
+        const dx = v.x - p.x, dz = v.z - p.z, d = hyp(dx, dz), sp = 1.0;
         if (d < 0.15) { p.x = v.x; p.z = v.z; p.yaw = v.yaw; v.state = 'open'; this.obsDirty = true; S.emit('vendorOpened', { id: v.id, kind: v.kind }); }
         else { p.x += (dx / d) * Math.min(d, sp * dt); p.z += (dz / d) * Math.min(d, sp * dt); p.yaw = Math.atan2(-dx, -dz); p.v = sp; }
         break;
@@ -361,7 +361,7 @@ export class Vendors {
       case 'leaving': { // pushing the cart away along the sidewalk, then gone
         const E = S.net.g.walkEdges[p.edge], dir = hash(v.spot, 3) % 2 ? 1 : -1;
         sampleAt(E.pts, S.net.walkCum[p.edge], Math.max(0, Math.min(S.net.walkLen[p.edge], S.net.g.spots[v.spot].s + dir * 40)), tmp);
-        const dx = tmp[0] - p.x, dz = tmp[1] - p.z, d = Math.hypot(dx, dz);
+        const dx = tmp[0] - p.x, dz = tmp[1] - p.z, d = hyp(dx, dz);
         if (d < 0.3 || (v.timer -= dt) <= 0) { this.remove(v, 'closed'); break; }
         p.x += (dx / d) * dt; p.z += (dz / d) * dt; p.yaw = Math.atan2(-dx, -dz); p.v = 1;
         break;
@@ -486,8 +486,8 @@ export class Vendors {
     const S = this.S;
     if ((v.shoutCd -= dt) > 0) return;
     for (const a of S.actors) {
-      const sp = Math.hypot(a.vx, a.vz);
-      if (a.kind === 'vehicle' && sp > 11 && Math.hypot(a.x - v.cx, a.z - v.cz) < 7) { v.shoutCd = 20; S.emit('vendorShout', { id: v.id, at: a.id, x: v.x, z: v.z }); return; }
+      const sp = hyp(a.vx, a.vz);
+      if (a.kind === 'vehicle' && sp > 11 && hyp(a.x - v.cx, a.z - v.cz) < 7) { v.shoutCd = 20; S.emit('vendorShout', { id: v.id, at: a.id, x: v.x, z: v.z }); return; }
     }
   }
 
@@ -496,7 +496,7 @@ export class Vendors {
     const S = this.S;
     for (const v of this.list.values()) {
       if (!v.ped || v.state === 'released' || v.state === 'fled' || v.state === 'leaving') continue;
-      const d = Math.hypot(v.x - x, v.z - z); if (d > r * 1.6) continue;
+      const d = hyp(v.x - x, v.z - z); if (d > r * 1.6) continue;
       if (v.kind === 'monte') { // the game's over
         for (const q of [v.ped, ...v.crew]) if (q.alive) this.release(q, true, x, z);
         this.list.delete(v.id); this.closed.set(v.spot, S.t + 3600);

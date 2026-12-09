@@ -11,6 +11,7 @@
  *    Civilians see it as an obstacle (lookAhead) and pull over for its siren as usual.
  *  - Outside siren pursuits police obey one-ways.
  */
+import { hyp } from './geom';
 import type { SimCore, Vehicle } from './state';
 import { LinkKind } from './laneFormat';
 import { routeCost, nearestLane } from './police';
@@ -21,7 +22,7 @@ export interface Contra { pts: Float32Array; cum: Float32Array; len: number; slo
 const tried = new WeakMap<Vehicle, number>();
 
 function bez(out: number[], p0: [number, number], c1: [number, number], c2: [number, number], p1: [number, number]) {
-  const n = Math.max(4, Math.ceil(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])));
+  const n = Math.max(4, Math.ceil(hyp(p1[0] - p0[0], p1[1] - p0[1])));
   for (let i = 1; i <= n; i++) {
     const t = i / n, u = 1 - t;
     out.push(u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0], u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1]);
@@ -29,7 +30,7 @@ function bez(out: number[], p0: [number, number], c1: [number, number], c2: [num
 }
 function tangent(pts: Float32Array, atEnd: boolean): [number, number] {
   const n = pts.length;
-  const dx = atEnd ? pts[n - 2] - pts[n - 4] : pts[2] - pts[0], dz = atEnd ? pts[n - 1] - pts[n - 3] : pts[3] - pts[1], d = Math.hypot(dx, dz) || 1;
+  const dx = atEnd ? pts[n - 2] - pts[n - 4] : pts[2] - pts[0], dz = atEnd ? pts[n - 1] - pts[n - 3] : pts[3] - pts[1], d = hyp(dx, dz) || 1;
   return [dx / d, dz / d];
 }
 
@@ -42,9 +43,9 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   const tl = nearestLane(S, gx, gz); if (tl.lane < 0) return false;
   const tg = net.g.links[tl.lane].group;
   const legal = routeCost(S, L.group, tg);
-  const jx = net.g.junctions[J].x, jz = net.g.junctions[J].z, dJ = Math.hypot(gx - jx, gz - jz);
+  const jx = net.g.junctions[J].x, jz = net.g.junctions[J].z, dJ = hyp(gx - jx, gz - jz);
   // close behind the suspect a smaller saving is worth it (gameplay's chases: the tail is 60-120 m back)
-  const need = Math.hypot(gx - v.x, gz - v.z) < 120 && v.cop?.mode !== 'goto' ? 40 : 80;
+  const need = hyp(gx - v.x, gz - v.z) < 120 && v.cop?.mode !== 'goto' ? 40 : 80;
   let best: { lane: number; exit: number; cost: number } | null = null;
   for (const [g, lanes] of net.groups) {
     if (g === L.group) continue;
@@ -53,7 +54,7 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
     const glen = net.len[lanes[0]]; if (glen < 30 || glen > 260) continue;
     const A = G0.startJ; if (A < 0) continue;
     const ax = net.g.junctions[A].x, az = net.g.junctions[A].z;
-    if (Math.hypot(gx - ax, gz - az) > dJ - 20) continue; // must bring it closer
+    if (hyp(gx - ax, gz - az) > dJ - 20) continue; // must bring it closer
     // a clear lane at our end (nobody queued at the line we drive into), the one nearest the middle of the road
     let lane = -1;
     for (let i = lanes.length - 1; i >= 0; i--) { const l = lanes[i]; if (!S.occ[l].some((w) => w.s > net.len[l] - 30)) { lane = l; break; } }
@@ -71,17 +72,17 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   const out: number[] = [P[P.length - 2], P[P.length - 1]];
   const d0 = tangent(P, true), tG = tangent(G, true), tGs = tangent(G, false), tX = tangent(X, false);
   const p0: [number, number] = [P[P.length - 2], P[P.length - 1]], p1: [number, number] = [G[G.length - 2], G[G.length - 1]];
-  let k = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 2.5;
+  let k = hyp(p1[0] - p0[0], p1[1] - p0[1]) / 2.5;
   bez(out, p0, [p0[0] + d0[0] * k, p0[1] + d0[1] * k], [p1[0] + tG[0] * k, p1[1] + tG[1] * k], p1);
   const sJ1 = out.length / 2;
   for (let i = G.length - 4; i >= 0; i -= 2) out.push(G[i], G[i + 1]);
   const q0: [number, number] = [G[0], G[1]], r0: [number, number] = [X[0], X[1]];
-  k = Math.hypot(r0[0] - q0[0], r0[1] - q0[1]) / 2.5;
+  k = hyp(r0[0] - q0[0], r0[1] - q0[1]) / 2.5;
   const sJ2i = out.length / 2;
   bez(out, q0, [q0[0] - tGs[0] * k, q0[1] - tGs[1] * k], [r0[0] - tX[0] * k, r0[1] - tX[1] * k], r0);
   out.push(r0[0] + tX[0] * 3, r0[1] + tX[1] * 3);
   const pts = Float32Array.from(out), cum = new Float32Array(pts.length / 2);
-  for (let i = 1; i < cum.length; i++) cum[i] = cum[i - 1] + Math.hypot(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]);
+  for (let i = 1; i < cum.length; i++) cum[i] = cum[i - 1] + hyp(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]);
   const len = cum[cum.length - 1];
   v.contra = { pts, cum, len, slow: [[0, cum[sJ1 - 1] + 6], [cum[sJ2i - 1] - 15, len]], exitLane: best.exit, exitS: 3, stuck: 0 };
   occRemoveV(S, v);
@@ -143,7 +144,7 @@ function sampleLane(pts: ArrayLike<number>, cum: ArrayLike<number>, s: number, o
   let i = 1; while (i < n - 1 && cum[i] < s) i++;
   const seg = cum[i] - cum[i - 1] || 1, t = Math.max(0, Math.min(1, (s - cum[i - 1]) / seg));
   const ax = pts[2 * i - 2], az = pts[2 * i - 1], bx = pts[2 * i], bz = pts[2 * i + 1];
-  const dx = bx - ax, dz = bz - az, d = Math.hypot(dx, dz) || 1;
+  const dx = bx - ax, dz = bz - az, d = hyp(dx, dz) || 1;
   out[0] = ax + dx * t; out[1] = az + dz * t; out[2] = dx / d; out[3] = dz / d;
 }
 
@@ -159,7 +160,7 @@ export function considerRam(S: SimCore, v: Vehicle, target: string): boolean {
   const c = v.cop!;
   if ((c.ramCd ?? 0) > S.t || v.v < 5) return false;
   const a = S.actors.find((x) => x.id === target); if (!a) return false;
-  const sp = Math.hypot(a.vx, a.vz); if (sp < 6) return false;
+  const sp = hyp(a.vx, a.vz); if (sp < 6) return false;
   const tx = a.vx / sp, tz = a.vz / sp, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
   if (tx * fx + tz * fz < 0.75) return false; // same way
   const rx = a.x - v.x, rz = a.z - v.z, ahead = rx * fx + rz * fz, side = rx * fz - rz * fx;
@@ -173,7 +174,7 @@ export function considerRam(S: SimCore, v: Vehicle, target: string): boolean {
 }
 function blocked(S: SimCore, v: Vehicle, x: number, z: number, target: string): boolean {
   let hit = false;
-  const dx = x - v.x, dz = z - v.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+  const dx = x - v.x, dz = z - v.z, L = hyp(dx, dz) || 1, ux = dx / L, uz = dz / L;
   S.vGrid.query((v.x + x) / 2, (v.z + z) / 2, L / 2 + 4, (i) => {
     const w = S.vehicles[i]; if (hit || !w || w === v || !w.alive) return;
     const rx = w.x - v.x, rz = w.z - v.z, al = rx * ux + rz * uz, side = Math.abs(rx * uz - rz * ux);
@@ -210,10 +211,10 @@ export function stepRam(S: SimCore, v: Vehicle, dt: number) {
     S.emit('policeRamEnd', { id: v.id, why, rejoined: true });
   };
   if (!a || R.t > 4 || R.giveUp) return end(R.giveUp ? 'rejoin' : a ? 'timeout' : 'lost');
-  const sp = Math.hypot(a.vx, a.vz) || 0.01, tx = a.vx / sp, tz = a.vz / sp, nx = -tz, nz = tx; // his right = (-tz, tx)
+  const sp = hyp(a.vx, a.vz) || 0.01, tx = a.vx / sp, tz = a.vz / sp, nx = -tz, nz = tx; // his right = (-tz, tx)
   // aim: his rear quarter on our side
   const ax = a.x - tx * (a.radius + 0.6) + nx * R.side * 0.9, az = a.z - tz * (a.radius + 0.6) + nz * R.side * 0.9;
-  const dx = ax - v.x, dz = az - v.z, d = Math.hypot(dx, dz);
+  const dx = ax - v.x, dz = az - v.z, d = hyp(dx, dz);
   // steer (limited turn rate), keep 10-50 deg off his line
   const want = Math.atan2(-dx, -dz);
   let dy = want - v.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
@@ -236,7 +237,7 @@ function projectS(pts: Float32Array, cum: ArrayLike<number>, x: number, z: numbe
   for (let i = 0; i + 3 < pts.length; i += 2) {
     const ax = pts[i], az = pts[i + 1], dx = pts[i + 2] - ax, dz = pts[i + 3] - az, L2 = dx * dx + dz * dz || 1;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
-    const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz);
+    const px = ax + dx * t, pz = az + dz * t, d = hyp(x - px, z - pz);
     if (d < bd) { bd = d; const L = Math.sqrt(L2); bs = cum[i / 2] + t * L; o[2] = dx / L; o[3] = dz / L; blat = (x - px) * (-dz / L) + (z - pz) * (dx / L); }
   }
   return { d: bd, s: bs, lat: blat };

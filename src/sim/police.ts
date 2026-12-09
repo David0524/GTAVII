@@ -12,7 +12,7 @@
  *  Foot cops walk the sidewalk graph (urgent = cross against the light when traffic allows) and use the
  *  same modes; Gameplay passes maxSpeed for stamina.
  */
-import { sampleAt } from './geom';
+import { sampleAt , hyp } from './geom';
 import { edgeDistance } from '../shared/bounds';
 import { LinkKind } from './laneFormat';
 import { considerContraflow, considerRam } from './contraflow';
@@ -64,7 +64,7 @@ export function nearestLane(S: SimCore, x: number, z: number): { lane: number; s
     for (let k = 2; k < p.length; k += 2) {
       const ax = p[k - 2], az = p[k - 1], dx = p[k] - ax, dz = p[k + 1] - az, l2 = dx * dx + dz * dz || 1;
       const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-      const d = Math.hypot(ax + dx * t - x, az + dz * t - z);
+      const d = hyp(ax + dx * t - x, az + dz * t - z);
       if (d < bd) { bd = d; best = l; bs = cum[(k >> 1) - 1] + t * Math.sqrt(l2); }
     }
   }
@@ -95,10 +95,10 @@ export function responderStart(S: SimCore, x: number, z: number, targetSec = 20)
     if (S.occ[near.lane].some((o) => Math.abs(o.s - s) < o.len / 2 + 9)) continue;
     sampleAt(S.net.g.links[near.lane].pts, S.net.cum[near.lane], s, tmp);
     if (edgeDistance(tmp[0], tmp[1]) < 8) continue; // (edge-entry lanes start beyond the playable edge)
-    if (S.vehicles.some((o) => Math.hypot(o.x - tmp[0], o.z - tmp[1]) < o.len / 2 + 7)) continue;
+    if (S.vehicles.some((o) => hyp(o.x - tmp[0], o.z - tmp[1]) < o.len / 2 + 7)) continue;
     // never a start that must loop round the one-way grid (empty avenues can look 'faster' than the queues near the
     // scene); kept only as a last resort
-    const straight = Math.hypot(tmp[0] - x, tmp[1] - z);
+    const straight = hyp(tmp[0] - x, tmp[1] - z);
     const loop = goalGroupFrom(S, x, z, S.net.g.links[near.lane].group).cost > Math.max(350, straight * 2.5);
     const t = sirenTimeTo(S, S.net.g.links[near.lane].group, x, z) + (len - s) / 15;
     const dev = Math.abs(t - targetSec);
@@ -167,7 +167,7 @@ export function goalGroupFor(S: SimCore, gx: number, gz: number, siren: boolean)
   for (const l of net.lanesNear(gx, gz, 75, new Set())) {
     if (net.g.links[l].kind !== LinkKind.Lane || !groupMajor(S, net.g.links[l].group) || groupParked(S, net.g.links[l].group)) continue;
     const p = net.g.links[l].pts; let d = Infinity;
-    for (let k = 0; k < p.length; k += 2) d = Math.min(d, Math.hypot(p[k] - gx, p[k + 1] - gz));
+    for (let k = 0; k < p.length; k += 2) d = Math.min(d, hyp(p[k] - gx, p[k + 1] - gz));
     if (d < bd) { bd = d; alt = l; }
   }
   return alt >= 0 ? { group: net.g.links[alt].group, arriveR: Math.max(45, bd + 20) } : { group: g0 };
@@ -196,7 +196,7 @@ export function goalGroupFrom(S: SimCore, gx: number, gz: number, from: number):
 }
 function groupDist(S: SimCore, g: number, x: number, z: number): number {
   const p = S.net.g.links[S.net.groups.get(g)![0]].pts; let d = Infinity;
-  for (let k = 0; k < p.length; k += 2) d = Math.min(d, Math.hypot(p[k] - x, p[k + 1] - z));
+  for (let k = 0; k < p.length; k += 2) d = Math.min(d, hyp(p[k] - x, p[k + 1] - z));
   return d;
 }
 function actorPos(S: SimCore, id: string | null): Actor | null {
@@ -266,7 +266,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   const c = v.cop!, net = S.net, L = net.g.links[v.link];
   if (c.mode === 'roadblock' && v.state === 'roadblock') return true;
   const [gx, gz] = goalPoint(S, c);
-  const d = Math.hypot(gx - v.x, gz - v.z);
+  const d = hyp(gx - v.x, gz - v.z);
   // speed: urgent with siren runs faster than traffic; maxSpeed caps (gameplay)
   const base = c.mode === 'search' ? 0.6 : c.urgent || c.mode === 'pursue' || c.mode === 'boxIn' || c.mode === 'ram' ? 1.35 : 0.95;
   v.v0f = Math.min(base, c.maxSpeed / Math.max(1, L.speed));
@@ -315,7 +315,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
     const at = Math.max(v.s + Math.max(3, v.v * v.v / 6), Math.min(12, net.len[v.link] - 4)); // a spot it can actually stop at from this speed, clear of the junction mouth (turning bodies swing into the lane start)
     if (at < net.len[v.link] - 2) { v.stopLink = v.link; v.stopAt = at; v.stopKind = 'police'; }
   }
-  if ((c.mode === 'goto' || c.mode === 'roadblock') && !c.arrived && v.stopLink === v.link && v.s >= v.stopAt - 3 && v.v < 1 && v.s > v.len / 2 + 1.5) { // (never parked with its tail in the junction)
+  if ((c.mode === 'goto' || c.mode === 'roadblock') && !c.arrived && v.stopLink === v.link && v.s >= v.stopAt - 3 && v.v < 1 && v.s > v.len / 2 + 0.5) { // (never parked with its tail in the junction)
     v.stopLink = -1; v.stopAt = -1; v.v = 0;
     if (c.mode === 'roadblock' || c.block) startRoadblock(S, v); // (goto {block}: a cutoff car parks across the lanes)
     else { v.state = 'onScene'; v.dwell = c.role === 'ambulance' ? S.rng.range(40, 80) : c.role === 'fire' ? S.rng.range(120, 240) : c.role === 'tow' ? S.rng.range(20, 30) : Infinity; v.latTarget = v.lat; } // stay put: the kerb may already be taken
@@ -335,7 +335,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
     const target = sHere > v.s + 2 ? Math.max(sHere, Math.min(12, net.len[v.link] - 4)) : d < 140 ? Math.max(v.s + 8, 12) : -1; // (never in the junction mouth)
     if (target > 0 && target < net.len[v.link] - 4 && v.stopLink !== v.link) { v.stopLink = v.link; v.stopAt = target; v.stopKind = 'police'; }
     const sGoal = v.stopLink === v.link ? v.stopAt : sHere;
-    if (v.stopLink === v.link && v.s >= sGoal - 3 && v.v < 1 && v.s > v.len / 2 + 1.5) {
+    if (v.stopLink === v.link && v.s >= sGoal - 3 && v.v < 1 && v.s > v.len / 2 + 0.5) {
       v.stopLink = -1; v.stopAt = -1; v.v = 0;
       if (c.mode === 'roadblock' || c.block) startRoadblock(S, v); // (goto {block}: a cutoff car parks across the lanes)
       else { v.state = 'onScene'; v.dwell = c.role === 'ambulance' ? S.rng.range(40, 80) : c.role === 'fire' ? S.rng.range(120, 240) : c.role === 'tow' ? S.rng.range(20, 30) : Infinity; v.latTarget = v.lat; } // stay put: the kerb may already be taken
@@ -395,7 +395,7 @@ function freeLaneSpot(S: SimCore, x: number, z: number): { lane: number; s: numb
     for (let k = 2; k < p.length; k += 2) {
       const ax = p[k - 2], az = p[k - 1], dx = p[k] - ax, dz = p[k + 1] - az, l2 = dx * dx + dz * dz || 1;
       const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-      const d = Math.hypot(ax + dx * t - x, az + dz * t - z);
+      const d = hyp(ax + dx * t - x, az + dz * t - z);
       if (d < bd) { bd = d; bs = cum[(k >> 1) - 1] + t * Math.sqrt(l2); }
     }
     cand.push({ lane: l, s: bs, d: bd });
@@ -411,7 +411,7 @@ function freeLaneSpot(S: SimCore, x: number, z: number): { lane: number; s: numb
       for (const o of S.occ[c.lane]) if (Math.abs(o.s - s) < (o.len + 5.4) / 2 + 2.5) { ok = false; break; }
       if (!ok) continue;
       sampleAt(net.g.links[c.lane].pts, net.cum[c.lane], s, tmp);
-      for (const o of S.vehicles) if (Math.hypot(o.x - tmp[0], o.z - tmp[1]) < (o.len + 5.4) / 2 + 1.5) { ok = false; break; }
+      for (const o of S.vehicles) if (hyp(o.x - tmp[0], o.z - tmp[1]) < (o.len + 5.4) / 2 + 1.5) { ok = false; break; }
       if (ok) return { lane: c.lane, s };
     }
   }

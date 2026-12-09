@@ -5,13 +5,13 @@
  * Integration contract (docs/briefs/SIM_BRIEF.md). Extensions are optional fields/methods only.
  */
 import { ArchetypeRegistry, AreaResolver, BUILTIN_ARCHETYPES, type ArchetypeDef } from './archetypes';
-import { Rng, sampleAt, projectOnPoly } from './geom';
+import { Rng, sampleAt, projectOnPoly , hyp } from './geom';
 import type { TrafficVehicleView } from '../shared/traffic';
 import { heightAt, CURB_HEIGHT, loadTerrain, terrainLoaded } from '../shared/terrain';
 import { edgeDistance } from '../shared/bounds';
 import { buildSignalHeads, writeSignalStates, type SignalHead } from './signals';
 export { SignalState, type SignalHead } from './signals';
-import { JuncFlag, LinkKind, type LaneGraph, readLaneGraph } from './laneFormat';
+import { JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
 import { AgentGrid, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
@@ -199,7 +199,7 @@ export class Simulation {
     const t0 = performance.now();
     const S = this.core;
     S.focus.x = focus.x; S.focus.z = focus.z;
-    const jump = !this.started || Math.hypot(focus.x - this.lastFocus.x, focus.z - this.lastFocus.z) > 150;
+    const jump = !this.started || hyp(focus.x - this.lastFocus.x, focus.z - this.lastFocus.z) > 150;
     this.lastFocus = { x: focus.x, z: focus.z };
     if (jump) { this.clearFar(); this.started = true; rebuildOcc(S); spawnVehicles(S, 1000, true); spawnPeds(S, 1000, true); }
     this.acc += Math.min(dt, 0.25);
@@ -245,13 +245,13 @@ export class Simulation {
     const [, rV] = S.ringV, [, rP] = S.ringP;
     for (const v of S.vehicles) {
       if (!v.alive) continue;
-      const d = Math.hypot(v.x - S.focus.x, v.z - S.focus.z);
+      const fdx = v.x - S.focus.x, fdz = v.z - S.focus.z, d = Math.sqrt(fdx * fdx + fdz * fdz);
       const dwelling = v.state !== 'drive';
       if (v.ride || (v.cop && (!v.cop.role || v.cop.role === 'police' || v.cop.mode !== 'idle'))) continue; // police, working responders and ride cabs stay
       if (d > rV + 30) despawnVehicle(S, v);
       else if (!dwelling && v.blockedBy !== 'red' && ((v.stopT > 60 && d > 70) || v.stopT > 150)) { despawnVehicle(S, v); S.stats.stuckDespawn++; const k = `${v.blockedBy || 'queue'}`; this.stuckWhy[k] = (this.stuckWhy[k] ?? 0) + 1; if (this.stuckLog.length < 60) this.stuckLog.push(this.queueHead(v)); }
     }
-    for (const p of S.peds) if (p.alive && !p.goal && !p.cop2 && p.state !== 'dead' && p.state !== 'external' && !(p.vendor && p.state === 'vendor') && Math.hypot(p.x - S.focus.x, p.z - S.focus.z) > rP + 20) { despawnPed(S, p); S.stats.despawnedP++; }
+    for (const p of S.peds) if (p.alive && !p.goal && !p.cop2 && p.state !== 'dead' && p.state !== 'external' && !(p.vendor && p.state === 'vendor') && (p.x - S.focus.x) ** 2 + (p.z - S.focus.z) ** 2 > (rP + 20) ** 2) { despawnPed(S, p); S.stats.despawnedP++; }
     // compact
     if (S.vehicles.some((v) => !v.alive)) S.vehicles = S.vehicles.filter((v) => v.alive);
     if (S.peds.some((p) => !p.alive)) {
@@ -284,8 +284,8 @@ export class Simulation {
 
   private clearFar() {
     const S = this.core;
-    for (const v of S.vehicles) if (Math.hypot(v.x - S.focus.x, v.z - S.focus.z) > S.ringV[1]) despawnVehicle(S, v);
-    for (const p of S.peds) if (Math.hypot(p.x - S.focus.x, p.z - S.focus.z) > S.ringP[1]) despawnPed(S, p);
+    for (const v of S.vehicles) if (hyp(v.x - S.focus.x, v.z - S.focus.z) > S.ringV[1]) despawnVehicle(S, v);
+    for (const p of S.peds) if (hyp(p.x - S.focus.x, p.z - S.focus.z) > S.ringP[1]) despawnPed(S, p);
     S.vehicles = S.vehicles.filter((v) => v.alive);
     S.peds = S.peds.filter((p) => p.alive);
     for (const [k, l] of S.onWalk) S.onWalk.set(k, l.filter((p) => p.alive));
@@ -443,7 +443,7 @@ export class Simulation {
   nearestIntersections(x: number, z: number, radius: number, max = 16) {
     const net = this.core.net, out: { id: number; x: number; z: number; dist: number; signal: boolean; streets: string[]; armYaw: number[] }[] = [];
     net.g.junctions.forEach((J, id) => {
-      const d = Math.hypot(J.x - x, J.z - z); if (d > radius || edgeDistance(J.x, J.z) < 0) return;
+      const d = hyp(J.x - x, J.z - z); if (d > radius || edgeDistance(J.x, J.z) < 0) return;
       const streets = [...new Set(J.arms.map((a) => net.roadName(a.road)).filter((n) => n))];
       if (streets.length < 2) return; // bends and mid-block merges aren't chokepoints
       out.push({ id, x: J.x, z: J.z, dist: d, signal: net.isSignal(id), streets, armYaw: J.arms.map((a) => Math.atan2(-a.dirX, -a.dirZ)) });
@@ -470,7 +470,7 @@ export class Simulation {
   boardSubway(pedId: number): boolean {
     const p = this.core.pedById.get(pedId); if (!p || !p.alive) return false;
     const st = this.subway.stationNear(p.x, p.z, 400); if (st < 0) return false;
-    const e = this.subway.stations[st].entrances.reduce((b, q) => (Math.hypot(q.x - p.x, q.z - p.z) < Math.hypot(b.x - p.x, b.z - p.z) ? q : b));
+    const e = this.subway.stations[st].entrances.reduce((b, q) => (hyp(q.x - p.x, q.z - p.z) < hyp(b.x - p.x, b.z - p.z) ? q : b));
     setPedGoal(this.core, p, { kind: 'goto', x: e.x, z: e.z, then: 'subway' }); return true;
   }
   /** Subway counters (tests/debug). */
@@ -601,19 +601,19 @@ export class Simulation {
       const loud = event.loudness ?? event.radius ?? 120;
       gunfire(S, event.x, event.z, loud);
       this.wild.alarm(event.x, event.z, loud * 0.8); this.horses.alarm(event.x, event.z, loud * 0.8);
-      for (const v of S.vehicles.filter((w) => Math.hypot(w.x - event.x, w.z - event.z) < loud * 0.5).sort((a, b) => Math.hypot(a.x - event.x, a.z - event.z) - Math.hypot(b.x - event.x, b.z - event.z)).slice(0, 3)) honk(S, v, 'gunfire', 1); // the nearest few lean on the horn, not every car in earshot
+      for (const v of S.vehicles.filter((w) => hyp(w.x - event.x, w.z - event.z) < loud * 0.5).sort((a, b) => hyp(a.x - event.x, a.z - event.z) - hyp(b.x - event.x, b.z - event.z)).slice(0, 3)) honk(S, v, 'gunfire', 1); // the nearest few lean on the horn, not every car in earshot
     } else if (event.type === 'threat') {
       const r = event.radius ?? 25;
       threaten(S, event.x, event.z, r);
       this.wild.alarm(event.x, event.z, r * 2); this.horses.alarm(event.x, event.z, r * 2);
-      for (const v of S.vehicles.filter((w) => Math.hypot(w.x - event.x, w.z - event.z) < r * 1.5).sort((a, b) => Math.hypot(a.x - event.x, a.z - event.z) - Math.hypot(b.x - event.x, b.z - event.z)).slice(0, 2)) honk(S, v, 'threat', 1);
+      for (const v of S.vehicles.filter((w) => hyp(w.x - event.x, w.z - event.z) < r * 1.5).sort((a, b) => hyp(a.x - event.x, a.z - event.z) - hyp(b.x - event.x, b.z - event.z)).slice(0, 2)) honk(S, v, 'threat', 1);
     } else if (event.type === 'blockLane') {
       const r = event.radius ?? 6;
       let best = -1, bs = 0, bd = r;
       const o = [0, 0, 0, 0];
       for (const l of net.lanesNear(event.x, event.z, r + 10, new Set())) {
         const len = net.len[l];
-        for (let s = 0; s <= len; s += 1) { sampleAt(net.g.links[l].pts, net.cum[l], s, o); const d = Math.hypot(o[0] - event.x, o[1] - event.z); if (d < bd) { bd = d; best = l; bs = s; } }
+        for (let s = 0; s <= len; s += 1) { sampleAt(net.g.links[l].pts, net.cum[l], s, o); const d = hyp(o[0] - event.x, o[1] - event.z); if (d < bd) { bd = d; best = l; bs = s; } }
       }
       if (best >= 0) S.blocks.push({ link: best, s: bs, until });
     } else if (event.type === 'closeStreet') {
@@ -621,12 +621,12 @@ export class Simulation {
       const o = [0, 0, 0, 0];
       for (const l of net.lanesNear(event.x, event.z, r + 10, new Set())) {
         sampleAt(net.g.links[l].pts, net.cum[l], net.len[l] / 2, o);
-        if (Math.hypot(o[0] - event.x, o[1] - event.z) < r + net.len[l] / 2) S.closedRoads.set(net.g.links[l].owner, until);
+        if (hyp(o[0] - event.x, o[1] - event.z) < r + net.len[l] / 2) S.closedRoads.set(net.g.links[l].owner, until);
       }
       // physically stop traffic at the closure: block every lane of those roads at the point nearest the event
       for (const r2 of S.closedRoads.keys()) for (const l of net.roadLanes[r2]) {
         let bs = 0, bd = Infinity;
-        for (let s = 0; s <= net.len[l]; s += 2) { sampleAt(net.g.links[l].pts, net.cum[l], s, o); const d = Math.hypot(o[0] - event.x, o[1] - event.z); if (d < bd) { bd = d; bs = s; } }
+        for (let s = 0; s <= net.len[l]; s += 2) { sampleAt(net.g.links[l].pts, net.cum[l], s, o); const d = hyp(o[0] - event.x, o[1] - event.z); if (d < bd) { bd = d; bs = s; } }
         if (bd < r) S.blocks.push({ link: l, s: bs, until });
       }
     }
@@ -649,13 +649,13 @@ export class Simulation {
     const S = this.core, loud = ev.loudness ?? 0, vis = ev.visibility ?? 0, r = Math.max(loud, vis);
     const peds: Witness[] = [], vehicles: Witness[] = [];
     for (const p of S.peds) {
-      const dx = ev.x - p.x, dz = ev.z - p.z, d = Math.hypot(dx, dz); if (d > r) continue;
+      const dx = ev.x - p.x, dz = ev.z - p.z, d = hyp(dx, dz); if (d > r) continue;
       const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), facing = d < 1e-3 ? 1 : (dx * fx + dz * fz) / d;
       const saw = d <= vis && (facing > -0.3 || d < 4), heard = d <= loud;
       if (saw || heard) peds.push({ id: p.id, distance: d, saw, heard, archetype: p.arch.def.id });
     }
     for (const v of S.vehicles) {
-      const d = Math.hypot(ev.x - v.x, ev.z - v.z); if (d > r) continue;
+      const d = hyp(ev.x - v.x, ev.z - v.z); if (d > r) continue;
       const saw = d <= vis, heard = d <= loud * 0.6;
       if (saw || heard) vehicles.push({ id: v.id, distance: d, saw, heard, archetype: v.arch.def.id });
     }
@@ -725,9 +725,61 @@ export class Simulation {
     return p.id;
   }
 
+  private windowSource: ((x: number, z: number, r: number) => unknown[]) | null = null;
+  /** Engine: residential window points near (x, z) (world.windowsNear), as {x,y,z,yaw,buildingId,floor} or [x,y,z,yaw,id,floor]. */
+  setWindowSource(fn: ((x: number, z: number, r: number) => unknown[]) | null) { this.windowSource = fn; }
+  /**
+   * Someone at a window (narrative's window_neighbor: stoop opera, no-radio): `cast` leans on the sill of the window
+   * that faces (x, z), nearest first, on floors `floors` (default 2-5) within `radius` (default 25 m). She stands
+   * still in `act:leanOut` (PedView.y is the sill's floor height, yaw faces out) until `releaseWindow(id)`
+   * ("after the last line"). No window source or no window found: she stands in the nearest doorway (stoop or
+   * storefront) in `act:doorway` instead. Returns { pedId, at: 'window' | 'door', x, y, z, yaw, buildingId?, floor? } or null.
+   */
+  placeAtWindow(o: { cast: string; x: number; z: number; radius?: number; floors?: [number, number] }) {
+    const S = this.core, r = o.radius ?? 25, [f0, f1] = o.floors ?? [2, 5];
+    const arch = S.reg.list.find((a) => a.def.id === o.cast) ?? S.reg.pick((a) => a.behaviour === 'walker', o.x, o.z, S.minute, 0.5);
+    if (!arch) { S.reg.warnings.push(`placeAtWindow: no archetype '${o.cast}'`); return null; }
+    type Win = { x: number; y: number; z: number; yaw: number; buildingId?: string | number; floor: number };
+    const wins: Win[] = [];
+    for (const w of (this.windowSource?.(o.x, o.z, r) ?? []) as any[]) {
+      const v: Win = Array.isArray(w) ? { x: +w[0], y: +w[1], z: +w[2], yaw: +w[3], buildingId: w[4], floor: +w[5] } : { x: +w.x, y: +w.y, z: +w.z, yaw: +w.yaw, buildingId: w.buildingId ?? w.id, floor: +(w.floor ?? 0) };
+      if (Number.isFinite(v.x) && Number.isFinite(v.z) && Number.isFinite(v.y) && v.floor >= f0 && v.floor <= f1) wins.push(v);
+    }
+    // facing the event (the window looks toward it), nearest first
+    let best: Win | null = null, bd = Infinity;
+    for (const w of wins) {
+      const fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw), dx = o.x - w.x, dz = o.z - w.z, d = hyp(dx, dz);
+      if (d > 0.5 && (fx * dx + fz * dz) / d < 0.2) continue;
+      if (d < bd) { bd = d; best = w; }
+    }
+    let at: 'window' | 'door', x: number, z: number, yaw: number, yOff = 0;
+    if (best) {
+      at = 'window'; yaw = best.yaw;
+      x = best.x + Math.sin(yaw) * 0.25; z = best.z + Math.cos(yaw) * 0.25; // torso just inside the sill, leaning out
+      yOff = best.y - heightAt(x, z);
+    } else {
+      let sp = -1, sd = r * 2;
+      S.net.g.spots.forEach((q, i) => { if ((q.kind === SpotKind.Stoop || q.kind === SpotKind.Storefront) && (S.spotOwner[i] ?? -1) < 0) { const d = hyp(q.x - o.x, q.z - o.z); if (d < sd) { sd = d; sp = i; } } });
+      if (sp < 0) return null;
+      const q = S.net.g.spots[sp]; at = 'door'; x = q.x; z = q.z; yaw = q.heading;
+    }
+    const p = spawnPedNear(S, x, z, arch, 40);
+    if (!p) return null;
+    p.x = p.px = x; p.z = p.pz = z; p.yaw = p.pyaw = yaw; p.v = 0;
+    p.state = 'act'; p.actName = at === 'window' ? 'leanOut' : 'doorway'; p.actPrev = 'walk'; p.timer = 1e9;
+    if (at === 'window') { p.y = 0; p.yOff = yOff; }
+    S.emit('windowNeighbor', { id: p.id, at, x, z, cast: o.cast });
+    return { pedId: p.id, at, x, y: heightAt(x, z) + (at === 'window' ? yOff : CURB_HEIGHT), z, yaw, buildingId: best?.buildingId, floor: best?.floor };
+  }
+  /** The window neighbour's last line is done: she goes back inside (gone). */
+  releaseWindow(pedId: number): boolean {
+    const p = this.core.pedById.get(pedId); if (!p || !p.alive || p.state !== 'act' || (p.actName !== 'leanOut' && p.actName !== 'doorway')) return false;
+    despawnPed(this.core, p); return true;
+  }
+
   /** Brownout (narrative N2): signals inside the circle go dark (all-way stop) or come back. */
   setSignalPower(area: { x: number; z: number; radius: number }, powered: boolean) {
-    this.net.g.junctions.forEach((j, i) => { if (Math.hypot(j.x - area.x, j.z - area.z) <= area.radius) { if (powered) this.net.dark.delete(i); else this.net.dark.add(i); } });
+    this.net.g.junctions.forEach((j, i) => { if (hyp(j.x - area.x, j.z - area.z) <= area.radius) { if (powered) this.net.dark.delete(i); else this.net.dark.add(i); } });
   }
 
   /**
@@ -736,7 +788,7 @@ export class Simulation {
    * forward is any horizontal direction; fovDeg the horizontal field of view.
    */
   setView(x: number, z: number, fwdX: number, fwdZ: number, fovDeg = 75, fadeDist = 60) {
-    const l = Math.hypot(fwdX, fwdZ) || 1;
+    const l = hyp(fwdX, fwdZ) || 1;
     this.core.view = { x, z, dx: fwdX / l, dz: fwdZ / l, cosHalf: Math.cos((fovDeg / 2) * Math.PI / 180), fade: fadeDist };
   }
   /**

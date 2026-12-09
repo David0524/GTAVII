@@ -786,6 +786,99 @@ Nothing in view is thinned.
 - **Tests:** painted train (at all 3 stations on time, art carried), tourist crowd (5–6 people), vendor closed for days, goto block.
 - **vs GTA V / VI / RDR2:** GTA V's subway is a timetable you ride; ours is timetable-true too, with a painted car narrative can cue. RDR2's tourists and onlookers gather at landmarks; so do ours, for the pickpocket event.
 
+## Step budget, round 2 (oversight: comfortably under 1.7 ms, CPU-profiled)
+- **Profile (bundled build, per-line ticks):** the hot spots were the agent-grid `Map` lookups (walkers' neighbour search, lookAhead, separation, queries) and `Math.hypot` in the inner loops.
+- **Changes:**
+  - `AgentGrid` is a flat array of cells over a fixed box around the city (points outside clamp to the border cells; callers already filter by distance).
+  - The walkers' neighbour scan is a plain loop over the cells instead of a callback.
+  - A two-argument `hyp()` (a square root) replaces `Math.hypot` across the sim; it's several times faster in V8.
+  - Squared distances in the per-step despawn checks.
+  - The update LOD now treats someone as crowded only within 1.0 m (was 1.8 m), so more out-of-sight walkers step at half rate.
+- **Result:** test:sim High step avg 1.63–1.67 ms (was 1.9–2.1), p95 about 2.3 ms; profiling bench about 1.55 ms.
+- **Gridlocks found on the way:**
+  - Cross traffic held its line for an ambulance parked on scene (siren on, still within 40 m of its line), freezing 7th Avenue at 42nd. Now only a driving siren unit that's moving, or only just stopped, claims a junction.
+  - Riders surfacing from the subway wait below while 5 or more people are on the top step.
+  - A unit on scene with room to spare pulls toward the kerb so traffic can squeeze by.
+- **Known:** the corner of 34th & 7th by Penn Station mills slowly at the late-morning peak. Walkers get through, but slowly (the directions test's walker takes about 20 min there on seed 7). Next on the crowd list.
+
+## Subway ridership and car loading (oversight queue 2)
+- **Loads:** each train run (id line:dir:cycle) carries riders.
+  - It arrives at the first station in the modelled stretch with a through-load from beyond the map that scales with the time of day.
+  - At each call a share alights (more at the rush), then the platform boards up to the train's crush capacity (10 cars × 180; PATH 6 × 140). Anyone left behind waits for the next train.
+- **Views:** `subwayTrains()` has `riders`, `loadFactor` (riders over the nominal 60% of crush) and `carLoads` (the middle cars, by the stairs, fill first).
+- **Events:** `trainArriving` adds `train`, `riders` and `leftBehind`.
+- **Test:** the painted train is carrying riders (seed 1974: up to 724) with one load per car.
+
+## More fixes found with the new timings
+- **Flatiron lane data:** Broadway's connector 1819 runs about 0.8 m from Fifth Avenue's kerb lane 547 for 8 m.
+  - Cars don't pull over into a kerb strip that another movement's path crosses; this is static per lane and cached.
+  - Cars don't start a lane change within 45 m of a siren.
+  - Siren units in a junction brake for any other vehicle's body on their path.
+- **On-scene arrival:** a unit that stops just past a junction mouth (half its length plus 0.5 m) still counts as arrived. A cutoff car had stopped a few centimetres short of the old threshold and never parked.
+- **Known:** a lanes.ts pass should split or drop connectors that overlap a lane (no conflict data covers connector against lane).
+
+## Sidewalks: no more conga lines (spawn camera, Madison Square)
+Oversight's report: in the deployed preview, the new-game spawn showed crowds marching in single file.
+- **Cause:** the walking band was symmetric about a path placed nearer the kerb, so most of the building half of every sidewalk was never walked on.
+  - Band width ran from 1.4 m (p10) to 3.0 m (p90), on sidewalks up to 6 m wide.
+- **lanes.bin** gets a new `WBND` section: for each sidewalk edge, the walkable reach toward the kerb and toward the buildings.
+  - It is validated against building and roadway polygons along the whole edge.
+  - The total band now runs 2.1 / 3.0 / 5.0 m (p10 / p50 / p90).
+  - Old readers skip the section; old files keep the symmetric band.
+- **Where people walk:**
+  - Slow walkers and window shoppers keep to the building side.
+  - About 1 in 10 keeps to the kerb.
+  - The rest keep right, which gives two-way flow.
+  - Fast walkers keep nearer the middle, where they can pass.
+  - Walking speeds now vary by ±22%.
+- **Groups:** couples and friends walk 2–3 abreast and pick the same turns at corners.
+  - The share depends on the hour: 32% in the evening, 10% at rush hour.
+- **Personal space:** each walker keeps their own distance, 0.7–0.95 m.
+- **Corners:** people wait in a loose staggered cluster, 3 abreast with jittered spots and the building side left free. They then cross as a spread group, not in ranks.
+- **Measured at the spawn camera** (18:00, seed 1974, 60 s). Bins run from the curb to the building, as % of walkers:
+  - Before: `0 9 26 18 24 17 3 2 0 1`.
+  - After: `2 5 13 16 18 19 9 7 6 4`.
+  - Mid-block nearest neighbour, 10th percentile: 0.60 → 0.77 m.
+- **Round 2 (live build: about 40 people nose to tail on the park side of 23rd, most in the same pink shirt):**
+  - **Outfits:** `PedView.variant` had only 8 values, and the crowd renderer dresses people from `hash(variant, k)`, so there were 8 looks per archetype.
+    - Variants now come from about 16 million values.
+    - At spawn the sim mirrors the renderer's hash and picks the candidate whose outfit template and clothing hue differ from same-archetype people within 12 m. No more matching shirts in one group.
+  - **Overtaking:** a faster walker used to trail a slower one at 1.3 m forever, which formed the files. Now they pull out and pass on the left, mid-block only, never in a corner's taper.
+  - **Spawn spacing:** the first frame keeps 0.8 m between everyone placed.
+  - **Corner crowds:** people waiting to cross keep 0.68 m apart, which gives a loose cluster.
+  - **Give-way:** two walkers about to pass through each other (corners funnel everyone through one point): the one with the higher id slows.
+  - **Dead-end stubs:** nobody strolls into one just to turn round. This cleared a 50-person jam on Broadway's stub at 42nd.
+  - **Perf:** every ped is created with the same object shape, so the hot loops stay monomorphic. High step time: 1.65 → 1.02 ms on seed 1974, 1.07 ms on seed 7.
+  - **Before/after** from the new-game spawn camera (local build, headless Chromium, 18:47): `docs/conga_spawn_before_after.jpg`. Top-down plot: `docs/conga_before_after.png`.
+- **Test:** `sidewalkSpread` checks:
+  - the curb third and the building third each hold at least 12% of walkers;
+  - the middle third holds at most 70%;
+  - flow runs both ways;
+  - the crosswalk outer thirds each hold at least 15%;
+  - companions make up at least 8%;
+  - the mid-block nearest neighbour p10 is at least 0.68 m.
+- **vs GTA V / VI / RDR2:**
+  - GTA V's sidewalks spread people by "wander" nodes but rarely show groups walking abreast.
+  - RDR2's towns have companions and window shoppers on the boardwalks.
+  - We now get lane-by-pace flow, browsers on the building side, and couples abreast on 1974 Manhattan sidewalks.
+  - Still missing against GTA VI's dense crowds: chatting pairs that stop together, and corner crowds that spill around the corner's full area. Corners are still a point in the walk graph.
+
+## Narrative's open sim events
+- **window_neighbor:**
+  - `sim.setWindowSource(fn)`: the engine passes `world.windowsNear`. Entries can be objects `{x,y,z,yaw,buildingId,floor}` or arrays `[x,y,z,yaw,id,floor]`.
+  - `sim.placeAtWindow({cast, x, z, radius?=25, floors?=[2,5]})` picks the nearest window on floors 2–5 that faces the event. Yaw faces out, with forward = (-sin yaw, -cos yaw).
+  - She leans on the sill as `act:leanOut`. Her PedView.y is the window's y, and she stays put until `sim.releaseWindow(id)` ("after the last line").
+  - With no window source, or no window found, she stands in the nearest stoop or storefront doorway as `act:doorway`.
+  - Emits `windowNeighbor`. Test: `windowNeighbor`.
+- **Districts:**
+  - New keys: `hell's kitchen` (11th–9th Avenue, 34th–45th) and `broadway wholesale` (6th–5th Avenue, 26th–31st).
+  - Numbered avenues outside the data are placed about 285 m per avenue from the nearest one in the data.
+  - This also moves garment district's west edge to the real 9th Avenue line. A fallback had put it about 400 m too far east.
+- **US spelling in messages:**
+  - parking.ts: "not at a curb".
+  - archetype validation: "behavior must be one of". The JSON key `behaviour` stays.
+- **vs GTA V / VI / RDR2:** RDR2 has townsfolk calling down from balconies. GTA V's windows are dead facades. A neighbor leaning out over the stoop opera is RDR2-level street theatre.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

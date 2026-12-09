@@ -1,6 +1,6 @@
 /** Internal agent and world state shared by the traffic and pedestrian modules. */
 import type { ArchetypeRegistry, ArchetypeRt, VehicleKind } from './archetypes';
-import type { Rng } from './geom';
+import { hyp, type Rng } from './geom';
 import type { AgentGrid, Network } from './network';
 import type { BusStop } from './laneFormat';
 import type { VehicleClass } from '../shared/traffic';
@@ -72,6 +72,13 @@ export interface Ped {
   grudge?: number; grudgeT?: number; forgive?: boolean;
   /** standing on something above the ground they're on (m): the coffee van's floor at the hatch */
   yOff?: number;
+  /** where across the sidewalk they like to walk: -1..1 of the band, to their own right (keep-right flow); hug: 1 the
+   *  building side (window shoppers, slow walkers), -1 the kerb side; space: personal distance kept from others (m) */
+  laneF?: number; hug?: number; space?: number;
+  /** latGoal (to their own right) overrides laneF until this time (pushed aside, drunk weave) */
+  latGoalT?: number;
+  /** walking together: the leader's id (followers), the side they walk on, and the group's choice at the next corner */
+  mate?: number; mateSide?: number; mates?: number; grpNode?: number; grpEdge?: number;
   /** someone within 1.8 m on the last walk step (update LOD stays off) */
   crowded?: boolean;
   /** seconds held up near the kerb (joins the crossing crowd) */
@@ -203,7 +210,7 @@ export function pedDensity(minute: number) {
  */
 export function viewWeight(S: { view: SimCore['view'] }, x: number, z: number): number {
   const v = S.view; if (!v) return 1;
-  const dx = x - v.x, dz = z - v.z, d = Math.hypot(dx, dz) || 1, c = (dx * v.dx + dz * v.dz) / d;
+  const dx = x - v.x, dz = z - v.z, d = hyp(dx, dz) || 1, c = (dx * v.dx + dz * v.dz) / d;
   return c >= v.cosHalf ? 1.4 : c >= -0.2 ? 0.95 : 0.45;
 }
 /** May something appear here without being seen popping in? (out of the cone, or in it beyond the fade) */
@@ -216,7 +223,7 @@ export function edgeDistanceCoarse(x: number, z: number, exact: (x: number, z: n
 }
 export function hiddenSpawn(S: { view: SimCore['view'] }, x: number, z: number, minOut: number): boolean {
   const v = S.view; if (!v) return false;
-  const dx = x - v.x, dz = z - v.z, d = Math.hypot(dx, dz);
+  const dx = x - v.x, dz = z - v.z, d = hyp(dx, dz);
   if (d < minOut) return false;
   return (dx * v.dx + dz * v.dz) / d < v.cosHalf - 0.15 || d >= v.fade;
 }

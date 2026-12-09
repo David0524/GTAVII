@@ -13,7 +13,7 @@
  * footsteps and headlights. Startle, never damage.
  */
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
-import { hash2, sampleAt } from './geom';
+import { hash2, sampleAt , hyp } from './geom';
 import { WalkKind } from './laneFormat';
 const tmp4 = [0, 0, 0, 0];
 import { WildKind, type WildSpot } from './laneFormat';
@@ -79,7 +79,7 @@ export class Wildlife {
   private scan() {
     const S = this.S, f = S.focus, hour = Math.floor(S.minute / 60);
     for (const [i, g] of this.groups) {
-      const w = this.spots[g.spot], d = Math.hypot(w.x - f.x, w.z - f.z);
+      const w = this.spots[g.spot], d = hyp(w.x - f.x, w.z - f.z);
       const R = g.kind === WildKind.PigeonCoop ? COOP_R : this.isPigeon(g.kind) ? PIGEON_R : RAT_R;
       if (d > R + 25 || (g.hour !== hour && d > 60)) this.drop(i, g);
     }
@@ -89,7 +89,7 @@ export class Wildlife {
     for (let i = 0; i < this.spots.length; i++) {
       const w = this.spots[i]; if (w.kind !== WildKind.RatTrash) continue;
       const key = 1e6 + i; if (this.groups.has(key)) continue;
-      if (Math.hypot(w.x - f.x, w.z - f.z) > RAT_R || rats >= this.maxRats) continue;
+      if (hyp(w.x - f.x, w.z - f.z) > RAT_R || rats >= this.maxRats) continue;
       const roll = (hash2(i * 3.1 + hour, w.z - w.x) % 10000) / 10000;
       if (roll >= (night ? 0.3 : 0.05)) continue;
       const g: Group = { spot: i, kind: WildKind.RatTrash, animals: [this.newAnimal({ spot: i, kind: WildKind.RatTrash } as Group, 0)], at: i, mode: 'ground', timer: 0, cx: w.x, cz: w.z, feeder: -1, hour, cat: true };
@@ -99,7 +99,7 @@ export class Wildlife {
     for (let i = 0; i < this.spots.length; i++) {
       if (this.groups.has(i)) continue;
       const w = this.spots[i], pigeon = this.isPigeon(w.kind);
-      const d = Math.hypot(w.x - f.x, w.z - f.z);
+      const d = hyp(w.x - f.x, w.z - f.z);
       if (d > (w.kind === WildKind.PigeonCoop ? COOP_R : pigeon ? PIGEON_R : RAT_R)) continue;
       const a = pigeon ? pa : ra; if (!a) continue;
       // deterministic per place and hour: the same corner has the same flock all hour
@@ -160,30 +160,30 @@ export class Wildlife {
     S.pGrid.query(x, z, r, (i) => {
       if (why) return;
       const p = S.peds[i]; if (!p.alive || p.id === this.feederOf(x, z)) return;
-      const d = Math.hypot(p.x - x, p.z - z);
+      const d = hyp(p.x - x, p.z - z);
       if (d > r) return;
       if (p.v > 2.2 || (rats && p.v > 0.4) || d < (rats ? 2.5 : 1.0)) why = 'ped';
     });
     if (why) return why;
     for (const a of S.actors) {
-      const d = Math.hypot(a.x - x, a.z - z), sp = Math.hypot(a.vx, a.vz);
+      const d = hyp(a.x - x, a.z - z), sp = hyp(a.vx, a.vz);
       if (d < r + 1 && (sp > 2 || d < (rats ? 4 : 2) || a.kind === 'vehicle')) return a.kind === 'player' ? 'player' : 'vehicle';
     }
     S.vGrid.query(x, z, r + 4, (i) => {
       if (why) return;
       const v = S.vehicles[i];
-      const d = Math.hypot(v.x - x, v.z - z);
+      const d = hyp(v.x - x, v.z - z);
       if (rats && d < 9 && v.lights & 1) why = 'headlights';
       else if (d < r && v.v > 3) why = 'car';
     });
     return why;
   }
-  private feederOf(x: number, z: number) { for (const g of this.groups.values()) if (g.feeder >= 0 && Math.hypot(g.cx - x, g.cz - z) < 4) return g.feeder; return -1; }
+  private feederOf(x: number, z: number) { for (const g of this.groups.values()) if (g.feeder >= 0 && hyp(g.cx - x, g.cz - z) < 4) return g.feeder; return -1; }
 
   /** Gunfire / threat: everything within range takes off or bolts. */
   alarm(x: number, z: number, r: number) {
     for (const g of this.groups.values()) {
-      if (Math.hypot(g.cx - x, g.cz - z) > r) continue;
+      if (hyp(g.cx - x, g.cz - z) > r) continue;
       if (this.isPigeon(g.kind)) this.takeOff(g, 'gunfire'); else this.scatter(g, 'gunfire');
     }
   }
@@ -197,7 +197,7 @@ export class Wildlife {
     let best = -1, bd = Infinity;
     for (const i of this.ledges) {
       if (i === g.at) continue;
-      const w = this.spots[i], d = Math.hypot(w.x - from.x, w.z - from.z);
+      const w = this.spots[i], d = hyp(w.x - from.x, w.z - from.z);
       if (d > 15 && d < 120 && d < bd) { bd = d; best = i; }
     }
     const target = cause === 'return' ? g.spot : best >= 0 ? best : g.at;
@@ -207,7 +207,7 @@ export class Wildlife {
       const ox = S.rng.range(-1.8, 1.8), oz = S.rng.range(-1.8, 1.8);
       const sp = tw.y > 0 ? 0.4 : tw.kind === WildKind.PigeonPark ? 1 : 0.4;
       b.ex = tw.x + ox * sp; b.ez = tw.z + oz * sp; b.ey = tw.y > 0 ? ty : groundY(b.ex, b.ez);
-      const dist = Math.hypot(b.ex - b.fx, b.ez - b.fz);
+      const dist = hyp(b.ex - b.fx, b.ez - b.fz);
       const lift = target === g.at ? 14 : Math.max(6, dist * 0.35);
       b.cx = (b.fx + b.ex) / 2 + (target === g.at ? S.rng.range(-12, 12) : 0); b.cz = (b.fz + b.ez) / 2 + (target === g.at ? S.rng.range(-12, 12) : 0);
       b.cy = Math.max(b.fy, b.ey) + lift;
@@ -227,8 +227,8 @@ export class Wildlife {
         b.u = Math.min(1, b.u + dt / b.dur);
         const u = b.u, a = (1 - u) * (1 - u), c = 2 * u * (1 - u), e = u * u;
         const nx = a * b.fx + c * b.cx + e * b.ex, ny = a * b.fy + c * b.cy + e * b.ey, nz = a * b.fz + c * b.cz + e * b.ez;
-        b.speed = Math.hypot(nx - b.x, nz - b.z) / dt;
-        if (Math.hypot(nx - b.x, nz - b.z) > 1e-3) b.yaw = Math.atan2(-(nx - b.x), -(nz - b.z));
+        b.speed = hyp(nx - b.x, nz - b.z) / dt;
+        if (hyp(nx - b.x, nz - b.z) > 1e-3) b.yaw = Math.atan2(-(nx - b.x), -(nz - b.z));
         b.x = nx; b.y = ny; b.z = nz;
         if (b.u >= 1) { landed++; b.state = this.spots[g.at].y > 0 ? 'perch' : 'peck'; b.speed = 0; b.tx = b.x; b.tz = b.z; }
       }
@@ -259,7 +259,7 @@ export class Wildlife {
     for (const b of g.animals) {
       b.timer -= dt;
       if (b.state === 'walk') {
-        const dx = b.tx - b.x, dz = b.tz - b.z, d = Math.hypot(dx, dz);
+        const dx = b.tx - b.x, dz = b.tz - b.z, d = hyp(dx, dz);
         if (d < 0.05 || b.timer <= 0) { b.state = 'peck'; b.timer = S.rng.range(0.4, 2.2); b.speed = 0; }
         else { const sp = Math.min(feeding ? 0.7 : 0.45, d / dt); b.x += (dx / d) * sp * dt; b.z += (dz / d) * sp * dt; b.yaw = Math.atan2(-dx, -dz); b.speed = sp; b.y = groundY(b.x, b.z); }
       } else if (b.timer <= 0) {
@@ -292,7 +292,7 @@ export class Wildlife {
       if (b.delay > 0) { b.delay -= dt; continue; }
       const th = C.th + b.u, r = C.R * k + 2 * (1 - k);
       const nx = w.x + Math.cos(th) * r, nz = w.z + Math.sin(th) * r, ny = C.y0 + (14 + b.dur + Math.sin(C.t * 0.4 + b.u * 5) * 2) * k;
-      b.speed = Math.hypot(nx - b.x, nz - b.z) / dt;
+      b.speed = hyp(nx - b.x, nz - b.z) / dt;
       if (b.speed > 0.01) b.yaw = Math.atan2(-(nx - b.x), -(nz - b.z));
       b.x = nx; b.y = ny; b.z = nz;
     }
@@ -325,7 +325,7 @@ export class Wildlife {
         continue;
       }
       if (r.state === 'flee' || r.state === 'dash') {
-        const dx = r.tx - r.x, dz = r.tz - r.z, d = Math.hypot(dx, dz), sp = r.state === 'flee' ? 3.5 : 2.2;
+        const dx = r.tx - r.x, dz = r.tz - r.z, d = hyp(dx, dz), sp = r.state === 'flee' ? 3.5 : 2.2;
         if (d < sp * dt + 0.02) { if (r.state === 'flee') { r.hidden = true; r.speed = 0; } else { r.state = 'scurry'; r.timer = S.rng.range(0.3, 2.5); r.speed = 0; } }
         else { r.x += (dx / d) * sp * dt; r.z += (dz / d) * sp * dt; r.yaw = Math.atan2(-dx, -dz); r.speed = sp; }
       } else if (r.timer <= 0) {
@@ -342,11 +342,11 @@ export class Wildlife {
   private stepDogs(dt: number) {
     const S = this.S, net = S.net, f = S.focus;
     const maxDogs = this.maxRats >= 40 ? 3 : 1;
-    this.dogs = this.dogs.filter((d) => Math.hypot(d.x - f.x, d.z - f.z) < S.ringP[1] + 20);
+    this.dogs = this.dogs.filter((d) => hyp(d.x - f.x, d.z - f.z) < S.ringP[1] + 20);
     if (this.dogs.length < maxDogs && S.rng.chance(dt * 0.05)) for (let tries = 0; tries < 12; tries++) {
       const e = net.sidewalkIds[S.rng.int(net.sidewalkIds.length)];
       const E = net.g.walkEdges[e]; sampleAt(E.pts, net.walkCum[e], net.walkLen[e] / 2, tmp4);
-      const dd = Math.hypot(tmp4[0] - f.x, tmp4[1] - f.z);
+      const dd = hyp(tmp4[0] - f.x, tmp4[1] - f.z);
       if (dd > 30 && dd < S.ringP[0]) {
         const a = this.newAnimal({ spot: 0, kind: WildKind.RatTrash } as Group, 0);
         this.dogs.push({ ...a, edge: e, s: net.walkLen[e] / 2, dir: S.rng.chance(0.5) ? 1 : -1, lat: S.rng.range(-0.5, 0.5) * E.half, state: 'trot', hidden: false });

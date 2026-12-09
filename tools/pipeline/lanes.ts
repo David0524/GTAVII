@@ -553,6 +553,21 @@ walkEdges = walkEdges.map((e) => {
       half = Math.min(half, l - 0.1);
     }
     e.half = Math.max(0.05, half);
+    // the full walkable width, each side of the path on its own: the band above is symmetric about the path, which
+    // sits nearer the kerb, so the building half of a wide sidewalk was never walked on (single-file crowds)
+    const ri = rinfo[e.owner], kerbSign = -e.side;
+    const capK = Math.max(e.half, ri.pathOff - 0.45), capB = Math.max(e.half, ri.sidewalk - ri.pathOff - 0.4);
+    let kW = capK, bW = capB;
+    for (let s = 0.05; s <= L - 0.05 + 1e-6; s += 0.25) {
+      sampleAt(e.pts, cum, Math.min(s, L - 0.05), o);
+      for (const [sg, cap] of [[kerbSign, kW], [-kerbSign, bW]] as const) {
+        let l = e.half;
+        for (; l <= cap + 1e-6; l += 0.1) { const m = (l + 0.3) * sg; if (!okPoint(o[0] - o[3] * m, o[1] + o[2] * m)) break; }
+        const got = Math.max(e.half, l - 0.1);
+        if (sg === kerbSign) kW = Math.min(kW, got); else bW = Math.min(bW, got);
+      }
+    }
+    e.kerbW = Math.round(kW * 100) / 100; e.bldgW = Math.round(bW * 100) / 100;
   }
   return e;
 }).filter((e): e is WalkEdge => e !== null);

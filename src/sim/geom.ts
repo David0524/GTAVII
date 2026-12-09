@@ -6,7 +6,7 @@ export type Poly = ArrayLike<number>;
 
 export function polyLength(p: Poly): number {
   let L = 0;
-  for (let k = 2; k < p.length; k += 2) L += Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]);
+  for (let k = 2; k < p.length; k += 2) L += hyp(p[k] - p[k - 2], p[k + 1] - p[k - 1]);
   return L;
 }
 
@@ -14,7 +14,7 @@ export function polyLength(p: Poly): number {
 export function cumLengths(p: Poly): Float32Array {
   const n = p.length >> 1;
   const c = new Float32Array(n);
-  for (let k = 1; k < n; k++) c[k] = c[k - 1] + Math.hypot(p[2 * k] - p[2 * k - 2], p[2 * k + 1] - p[2 * k - 1]);
+  for (let k = 1; k < n; k++) c[k] = c[k - 1] + hyp(p[2 * k] - p[2 * k - 2], p[2 * k + 1] - p[2 * k - 1]);
   return c;
 }
 
@@ -31,7 +31,7 @@ export function sampleAt(p: Poly, cum: ArrayLike<number>, s: number, out: number
   const seg = cum[hi] - cum[lo] || 1e-9;
   const t = (s - cum[lo]) / seg;
   const ax = p[2 * lo], az = p[2 * lo + 1], bx = p[2 * hi], bz = p[2 * hi + 1];
-  const dx = bx - ax, dz = bz - az, dl = Math.hypot(dx, dz) || 1;
+  const dx = bx - ax, dz = bz - az, dl = Math.sqrt(dx * dx + dz * dz) || 1;
   out[0] = ax + dx * t; out[1] = az + dz * t; out[2] = dx / dl; out[3] = dz / dl;
 }
 
@@ -42,7 +42,7 @@ export function offsetPoly(p: Poly, d: number): number[] {
   for (let k = 0; k < n; k++) {
     let nx = 0, nz = 0;
     const seg = (a: number) => {
-      const dx = p[2 * a + 2] - p[2 * a], dz = p[2 * a + 3] - p[2 * a + 1], l = Math.hypot(dx, dz) || 1;
+      const dx = p[2 * a + 2] - p[2 * a], dz = p[2 * a + 3] - p[2 * a + 1], l = Math.sqrt(dx * dx + dz * dz) || 1;
       return [-dz / l, dx / l];
     };
     if (k === 0) [nx, nz] = seg(0);
@@ -50,7 +50,7 @@ export function offsetPoly(p: Poly, d: number): number[] {
     else {
       const [ax, az] = seg(k - 1), [bx, bz] = seg(k);
       let mx = ax + bx, mz = az + bz;
-      const ml = Math.hypot(mx, mz);
+      const ml = Math.sqrt(mx * mx + mz * mz);
       if (ml < 1e-6) { mx = ax; mz = az; } else { mx /= ml; mz /= ml; }
       const cos = mx * ax + mz * az;
       const scale = 1 / Math.max(0.35, cos); // miter, limited
@@ -85,7 +85,7 @@ export function projectOnPoly(p: Poly, x: number, z: number): { s: number; d: nu
     const ax = p[k - 2], az = p[k - 1], dx = p[k] - ax, dz = p[k + 1] - az;
     const l2 = dx * dx + dz * dz || 1e-9, l = Math.sqrt(l2);
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-    const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz);
+    const px = ax + dx * t, pz = az + dz * t, d = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
     if (d < best) { best = d; bs = acc + t * l; side = (-dz * (x - px) + dx * (z - pz)) >= 0 ? 1 : -1; }
     acc += l;
   }
@@ -107,10 +107,10 @@ export function segIntersect(ax: number, az: number, bx: number, bz: number, cx:
 export function polyIntersect(p: Poly, q: Poly): [number, number] | null {
   let sp = 0;
   for (let i = 2; i < p.length; i += 2) {
-    const lp = Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]);
+    const lp = hyp(p[i] - p[i - 2], p[i + 1] - p[i - 1]);
     let sq = 0;
     for (let j = 2; j < q.length; j += 2) {
-      const lq = Math.hypot(q[j] - q[j - 2], q[j + 1] - q[j - 1]);
+      const lq = hyp(q[j] - q[j - 2], q[j + 1] - q[j - 1]);
       const r = segIntersect(p[i - 2], p[i - 1], p[i], p[i + 1], q[j - 2], q[j - 1], q[j], q[j + 1]);
       if (r) return [sp + r[0] * lp, sq + r[1] * lq];
       sq += lq;
@@ -168,3 +168,6 @@ export function hash2(x: number, z: number): number {
   h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
   return (h ^ (h >>> 13)) >>> 0;
 }
+
+/** sqrt(dx² + dz²): Math.hypot is several times slower in V8 (and these are the sim's inner loops). */
+export function hyp(dx: number, dz: number): number { return Math.sqrt(dx * dx + dz * dz); }
