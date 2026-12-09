@@ -59,7 +59,7 @@ export function genArden(c: GenCtx) {
       const f = { x: tx, z: tz, yaw: k.wr.range(-0.2, 0.2) };
       P.table(k, f, 0.7, 0.7, tint(M.woodDark, '#4a3424'), 0.74, M.black); W.tableDressing(k, f, 0.7, 0.7, 0.74);
       G.bb(k, f, -0.06, 0.74, -0.06, 0.06, 0.765, 0.06, M.glass, 0.01);                                          // ashtray
-      for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.25)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); P.chair(k, { x: cx, z: cz, yaw: f.yaw + a + Math.PI + k.wr.range(-0.3, 0.3) }, M.woodDark, M.vinylBrown); }
+      for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.25)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); P.chair(k, { x: cx, z: cz, yaw: f.yaw + a + Math.PI + k.wr.range(-0.3, 0.3) }, M.woodDark, M.vinylBrown);  k.slot('public_guest_lobby', cx, 0.46, cz, Math.atan2(tx - cx, tz - cz), { pose: 'sit', tag: 'drinking' }); }
     }
     P.jukebox(k, { x: barX + 2.9, z: zl - 0.35, yaw: 0 });
     P.coatRack(k, u.door.t - 1.0, WALL_T + 0.45);
@@ -67,16 +67,19 @@ export function genArden(c: GenCtx) {
   D.litter(k, x0 + 0.3, WALL_T + 0.3, u.w - PARTY - 0.3, zl - 0.3, 0, 22);
   k.marker('shop', barX + 1.0, 0, (bz0 + bz1) / 2, "Rita's lobby bar");
   k.marker('wait', barX + 0.55, 0.76, bz0 + 1.15, 'bar stool');
+  for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75) k.slot('public_bar', barX + 0.55, 0.76, z, -Math.PI / 2, { pose: 'sit', tag: 'drinking' });   // at the stools, facing the bar
   P.neonSign(k, x0 + 0.04, 2.6, (bz0 + bz1) / 2, 1.4, M.neonRed, 1);
   k.artSlot('sign', x0 + 0.05, 3.1, (bz0 + bz1) / 2, 1.6, 0.35, 1, 0);
   // ------------------------------------------------ the desk behind a wire window, cubbies, the porter's stool
   const dx = u.w - PARTY - 0.05, dz0 = WALL_T + 1.5;
-  k.at(0, () => G.bb(k, { x: dx - 0.45, z: dz0 + 1.2, yaw: Math.PI / 2 }, -1.2, 0, -0.35, 1.2, 1.1, 0.35, tint(M.paneling, '#4a3424'), 0.02, { collide: 'cover' }));
-  for (let z = dz0; z < dz0 + 2.4; z += 0.12) k.tube([dx - 0.82, 1.1, z], [dx - 0.82, 2.3, z], 0.004, M.steel, 4);   // wire window
+  // the counter stands 0.6 m off the cubby wall so the clerk has an aisle behind it (validator, NPC slots: he stood inside it)
+  k.at(0, () => G.bb(k, { x: dx - 1.1, z: dz0 + 1.2, yaw: Math.PI / 2 }, -1.2, 0, -0.25, 1.2, 1.1, 0.25, tint(M.paneling, '#4a3424'), 0.02, { collide: 'cover' }));
+  for (let z = dz0; z < dz0 + 2.4; z += 0.12) k.tube([dx - 1.1, 1.1, z], [dx - 1.1, 2.3, z], 0.004, M.steel, 4);   // wire window on the counter
   for (let q = 0; q < 24; q++) { const cz = dz0 + 0.1 + (q % 8) * 0.28, cy = 1.3 + Math.floor(q / 8) * 0.28; k.box(dx - 0.02, cy, cz, dx, cy + 0.24, cz + 0.24, tint(M.woodDark, '#3a2a1a'), { occlude: false }); }
-  k.slot('night_clerk', dx - 0.3, 0, dz0 + 1.2, -Math.PI / 2);
+  k.slot('staff_desk_clerk', dx - 0.5, 0, dz0 + 1.2, -Math.PI / 2, { prio: 1, tag: 'reading' });   // in the aisle behind the counter, facing the lobby
+  k.slot('staff_bellhop', dx - 1.9, 0, dz0 + 2.9, Math.PI);   // waits by the end of the desk
   k.at(0, () => P.stool(k, u.door.t + 1.2, WALL_T + 0.8, tint(M.vinylBrown, '#4a3022'), 0.7));
-  k.slot('porter', u.door.t + 1.2, 0.7, WALL_T + 0.8, Math.PI);            // the porter's stool by the door
+  k.slot('staff_porter', u.door.t + 1.2, 0.7, WALL_T + 0.8, Math.PI, { pose: 'sit' });            // the porter's stool by the door
   k.marker('wait', u.door.t + 1.2, 0.7, WALL_T + 0.8, "porter's stool");
   k.at(0, () => G.wallPayphone(k, { x: dx, z: zl - 0.8, yaw: Math.PI / 2 }, 'Arden lobby payphone'));
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Hotel Arden lobby');

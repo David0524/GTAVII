@@ -13,7 +13,7 @@
 import type { BuiltInterior } from './spec';
 
 type Box = [number, number, number, number, number, number];
-export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door' | 'rail'; cell: string; at: [number, number, number]; detail: string }
+export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door' | 'rail' | 'slot'; cell: string; at: [number, number, number]; detail: string }
 
 /** Real-world ranges, metres: [min, max] for the named measure of each record type. */
 export const SCALE: Record<string, { measure: 'width' | 'length' | 'height' | 'diameter'; min: number; max: number }[]> = {
@@ -31,6 +31,14 @@ function measure(b: Box, m: 'width' | 'length' | 'height' | 'diameter') {
   return m === 'height' ? b[4] - b[1] : m === 'width' ? Math.min(dx, dz) : Math.max(dx, dz);
 }
 
+/** Roles each hero must lay for the NPC occupancy (sim 9 Dec spec; the Velvet Moon is a cinema, so its roles are the house's). */
+export const REQUIRED_ROLES: Record<string, string[]> = {
+  'interior.station_house_desk': ['staff_desk_sergeant', 'staff_officer_desk', 'staff_detective', 'staff_holding_guard', 'public_complainant', 'public_queue', 'public_detainee'],
+  'interior.pennington_er': ['staff_triage_nurse', 'staff_nurse', 'staff_doctor', 'staff_orderly', 'public_patient_waiting', 'public_patient_bed', 'public_relative'],
+  'interior.bank_branch': ['staff_teller', 'staff_guard', 'staff_manager', 'public_customer_queue', 'public_customer_desk'],
+  'interior.arden_lobby': ['staff_desk_clerk', 'staff_porter', 'staff_bellhop', 'public_guest_lobby'],
+  'interior.velvet_moon_lobby': ['staff_cashier', 'staff_concession', 'staff_usher', 'staff_projectionist', 'public_audience'],
+};
 export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKind?: number } = {}): Issue[] {
   const out: Issue[] = [];
   const dbg = b.debug; if (!dbg) return out;
@@ -82,6 +90,31 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
     const gaps = [at[0] ?? H, ...at.slice(1).map((s, i) => s - at[i]), H - (at[at.length - 1] ?? 0)];
     const worst = Math.max(...gaps), cell = b.cells[rl.cell]?.name ?? '?';
     if (worst > 1.3) out.push({ kind: 'rail', cell, at: rl.a.map((v) => +v.toFixed(2)) as [number, number, number], detail: `handrail ${H.toFixed(2)} m run, longest unsupported stretch ${worst.toFixed(2)} m (${at.length ? 'posts too far apart' : 'no posts'})` });
+  }
+  // slot: NPC occupancy (sim spec 9 Dec). Required roles per hero, a prio-1 anchor, queues with a head and a server, walk
+  // targets that exist; standing places inside a cell and clear of colliders (a seat is fine: sitters are on furniture)
+  {
+    const req = REQUIRED_ROLES[b.id];
+    const roles = new Set(b.slots.map((s) => s.role)), ids = new Set(b.slots.map((s) => s.id));
+    const at0 = (s?: { x: number; y: number; z: number }) => (s ? [+s.x.toFixed(2), +s.y.toFixed(2), +s.z.toFixed(2)] : [0, 0, 0]) as [number, number, number];
+    if (req) {
+      for (const r of req) if (!roles.has(r)) out.push({ kind: 'slot', cell: '-', at: [0, 0, 0], detail: `required role ${r} has no slot` });
+      if (!b.slots.some((s) => s.prio === 1)) out.push({ kind: 'slot', cell: '-', at: [0, 0, 0], detail: 'no prio-1 slot (someone must be on duty whenever the room is shown)' });
+    }
+    const lines = new Set(b.slots.filter((s) => s.line).map((s) => s.line!));
+    for (const l of lines) {
+      if (!b.slots.some((s) => s.line === l && s.order === 0)) out.push({ kind: 'slot', cell: '-', at: [0, 0, 0], detail: `queue ${l} has no place 0` });
+      if (!b.slots.some((s) => s.serves === l)) out.push({ kind: 'slot', cell: '-', at: [0, 0, 0], detail: `queue ${l} has no server (serves: '${l}')` });
+    }
+    for (const s of b.slots) for (const w of s.walk ?? []) if (!ids.has(w)) out.push({ kind: 'slot', cell: '-', at: at0(s), detail: `${s.id} walks to unknown slot ${w}` });
+    for (const s of b.slots) {
+      if (s.pose === 'sit' || s.pose === 'lie' || s.booth || s.z < 0) continue;   // seated, lying, or out on the street side of the facade (the ambulance kerb)
+      const cell = cellOf(s.x, s.y + 0.1, s.z);
+      if (!cell) { out.push({ kind: 'slot', cell: '-', at: at0(s), detail: `${s.role} stands outside every cell` }); continue; }
+      const py = s.y + 0.9;
+      const hit = b.colliders.find((c) => { const dx = s.x - c.c[0], dz = s.z - c.c[2], cs = Math.cos(c.yaw), sn = Math.sin(c.yaw); const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; return Math.abs(lx) < c.h[0] - 0.05 && Math.abs(lz) < c.h[2] - 0.05 && Math.abs(py - c.c[1]) < c.h[1] && !c.pitch; });
+      if (hit) out.push({ kind: 'slot', cell: cell.name, at: at0(s), detail: `${s.role} (${s.pose ?? 'stand'}) stands inside a collider ${hit.h.map((v) => (v * 2).toFixed(2)).join(' x ')} m` });
+    }
   }
   // scale
   for (const r of dbg.records) for (const rule of (r.type === 'door' && r.box[4] - r.box[1] < 1.6 ? [] : SCALE[r.type] ?? [])) {

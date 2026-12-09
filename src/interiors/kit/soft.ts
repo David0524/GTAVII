@@ -146,3 +146,28 @@ export function turnDown(k: Kit, f: Frame, w: number, y = 0.62, sheet = '#f2efe6
   // the pillow: a soft bolster-like lump at the head
   k.tube(W(-w / 2 + 0.18, y + 0.06, 0.28), W(w / 2 - 0.18, y + 0.06, 0.28), 0.07, tint(M.fabricCamel, '#f6f4ee'), k.low ? 6 : 10);
 }
+
+/**
+ * A crocheted afghan folded over one arm of a sofa (frame as the sofa's, len its length; side -1 = the local -x arm):
+ * it runs up the inside of the arm, over the top and hangs down the outside to a wavy hem, in granny-square stripes with
+ * a dark border colour. Lies just proud of the slipcover's arm (top 0.67 m).
+ */
+export function throwOverArm(k: Kit, f: Frame, len: number, side: -1 | 1 = -1, cols = ['#c89a3a', '#d8642a', '#6a3a22', '#e8d8a8', '#8a6a2a']) {
+  const ax = side * (len / 2 + 0.03), inner = side * (len / 2 - 0.22);
+  // the profile across the arm (local x, y), from the inside drape over the top to the outside hem
+  const prof: [number, number][] = [[inner, 0.52], [inner + side * 0.01, 0.62], [inner + side * 0.05, 0.695], [side * (len / 2 - 0.06), 0.705], [ax - side * 0.01, 0.69], [ax + side * 0.012, 0.6], [ax + side * 0.02, 0.45], [ax + side * 0.026, 0.3]];
+  const z0 = -0.32, z1 = 0.28, nz = k.low ? 3 : 6;
+  const R = (lx: number, ly: number, lz: number): V3 => { const [wx, wz] = toWorld(f, lx, lz); return [wx, ly, wz]; };
+  const mats = cols.map((c) => tint(M.fabricCamel, c));
+  for (let i = 0; i < prof.length - 1; i++) {
+    const [xa, ya] = prof[i], [xb, yb] = prof[i + 1];
+    let nx = -(yb - ya) * side, ny = (xb - xa) * side; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;   // outward
+    const [wnx, wnz] = toWorld({ x: 0, z: 0, yaw: f.yaw }, nx, 0);
+    for (let j = 0; j < nz; j++) {
+      const za = z0 + (z1 - z0) * j / nz, zb = z0 + (z1 - z0) * (j + 1) / nz;
+      const hem = (z: number) => (i === prof.length - 2 ? Math.sin(z * 31) * 0.018 : 0);   // the scalloped bottom edge
+      const p = R(xa, ya, za), q = R(xb, yb + hem(za), za), r2 = R(xa, ya, zb);
+      k.quad(p, [q[0] - p[0], q[1] - p[1], q[2] - p[2]], [r2[0] - p[0], r2[1] - p[1], r2[2] - p[2]], [wnx, ny, wnz], mats[(i + j * 2) % mats.length], { tess: 99 });
+    }
+  }
+}

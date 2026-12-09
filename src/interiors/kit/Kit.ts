@@ -4,7 +4,7 @@
  * three.js. Everything is generated, nothing is shipped.
  */
 import { type Mat, M, tint } from './materials';
-import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, StealthOut, VariantWhen, BelowOut } from '../spec';
+import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, SlotOpts, StealthOut, VariantWhen, BelowOut } from '../spec';
 
 export type V3 = [number, number, number];
 
@@ -88,7 +88,7 @@ export interface BoxOpts { collide?: boolean | 'cover'; occlude?: boolean; glass
 /** face bits for box(): skip faces nobody can see */
 export const F = { NX: 1, PX: 2, NY: 4, PY: 8, NZ: 16, PZ: 32, ALL: 63, NO_BOTTOM: 59 } as const;
 
-interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string }
+interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string; sun?: MeshB }
 
 export class Kit {
   readonly rng: Rng;
@@ -193,6 +193,8 @@ export class Kit {
   readonly records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] = [];
   /** stair handrails for the validator: the rail's underside line from the bottom to the top of the flight */
   readonly rails: { a: V3; b: V3; cell: number }[] = [];
+  /** furniture AABBs the window sun patches test for shadow (kit/sun.ts), min xyz then max xyz */
+  sunBoxes: number[] = [];
   record(type: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) { this.records.push({ type, box: [Math.min(x0, x1), Math.min(y0, y1) + this.oy, Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1) + this.oy, Math.max(z0, z1)], cell: this.cur }); }
   private contact(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, glass?: boolean) {
     if (this.arch || Math.max(x1 - x0, y1 - y0, z1 - z0) < 0.012 || [x1 - x0, y1 - y0, z1 - z0].filter((d) => d < 0.006).length >= 2) return;   // cords and poles count; hairline wires (mesh guards) do not
@@ -696,8 +698,24 @@ export class Kit {
   artSlot(use: ArtSlotOut['use'], x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, mover?: string, brand?: string, art?: string, flat?: { yaw: number }) {
     this.art.push({ id: `${this.id}:art:${use}:${this.art.filter((a) => a.use === use).length}`, use, w, h, x, y: y + this.oy, z, nx, nz, ...(flat ? { ny: 1 as const, yaw: flat.yaw } : {}), ...(mover ? { mover: `${this.id}:${mover}` } : {}), ...(brand ? { brand } : {}), ...(art ? { art } : {}), ...(this.cells[this.cur]?.variant ? { when: this.cells[this.cur].variant!.when } : {}) });
   }
-  slot(role: string, x: number, y: number, z: number, yaw: number, hours?: [string, string]) {
-    this.slots.push({ id: `${this.id}:${role}:${this.slots.filter((s) => s.role === role).length}`, role, x, y: y + this.oy, z, yaw, hours });
+  /** An NPC role slot (SlotOut). The last argument is either opening hours (legacy) or SlotOpts. Returns the slot id. */
+  slot(role: string, x: number, y: number, z: number, yaw: number, o?: [string, string] | SlotOpts): string {
+    const id = `${this.id}:${role}:${this.slots.filter((s) => s.role === role).length}`;
+    const opts: SlotOpts = Array.isArray(o) ? { hours: o } : (o ?? {});
+    this.slots.push({ id, role, x, y: y + this.oy, z, yaw, ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) });
+    return id;
+  }
+  /** Sit slots along a bench built with props.bench at the same frame and length (sitters face the frame's +z, or -z
+   *  with flip: a bench with its back on the +z side). */
+  benchSlots(role: string, f: { x: number; z: number; yaw: number }, len: number, o: SlotOpts = {}, seatY = 0.47, pitch = 0.62, flip = false): string[] {
+    const ids: string[] = [], n = Math.max(1, Math.floor(len / pitch)), c = Math.cos(f.yaw), s = Math.sin(f.yaw);
+    for (let i = 0; i < n; i++) { const lx = (len - (n - 1) * pitch) / 2 + i * pitch; ids.push(this.slot(role, f.x + lx * c, seatY, f.z - lx * s, f.yaw + (flip ? Math.PI : 0), { pose: 'sit', ...o })); }
+    return ids;
+  }
+  /** A queue line of n places from the head (x, z) back along (dx, dz), 0.7 m apart, everyone facing the server. */
+  queueSlots(role: string, line: string, x: number, z: number, dx: number, dz: number, n: number, o: SlotOpts = {}): string[] {
+    const l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, yaw = Math.atan2(-ux, -uz);
+    return Array.from({ length: n }, (_, i) => this.slot(role, x + ux * 0.7 * i, 0, z + uz * 0.7 * i, yaw, { pose: 'queue', line, order: i, ...o }));
   }
   /** Stealth post: a watcher stands at (x, z) facing heading yaw (0 = -z). Floor offset from at(). */
   post(name: string, x: number, z: number, yaw: number, props?: string[]) { this.stealth.posts.push({ name, x, y: this.oy, z, yaw, props }); }
@@ -757,7 +775,7 @@ export class Kit {
   }
 
   finishCells(): CellOut[] {
-    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}) }));
+    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
   }
 }
 

@@ -9,6 +9,8 @@
  *   &quality=low|medium|high|ultra  &webgl=1
  * Keys: 1 portals overlay · 2 streaming overlay · 3 collider view · P free cam · H hud
  */
+import { sunPosition } from '../../world/Clock';
+import { compassToWorld } from '../../world/Atmosphere';
 import { ART_TEXT, type ArtText } from '../artText';
 import * as THREE from 'three/webgpu';
 import RAPIER from '../../shared/rapier';
@@ -34,7 +36,7 @@ import { roofHatchesWorld } from '../layout';
 import { validateBuilt } from '../validate';
 import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
-import { createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
+import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import type { MeshArrays } from '../spec';
 import { hm } from '../catalog';
 
@@ -101,6 +103,11 @@ export async function runInteriorsTest() {
       const t0 = performance.now();
       // built in the unit's local frame; rendered at the origin (frame ignored)
       const built = buildInterior({ unit: pick.u, building: { ...pick.b, ...(cond !== undefined ? { cond } : {}) }, quality: quality.name, ring, street: interiors.index.streets[pick.u.street] ?? '', debug: params.has('validate') });
+      { // the sun for window patches: the game date at the gallery's clock, into the unit's frame (?sun=0 turns it off)
+        const sp = sunPosition('1974-06-21', minutes), w = compassToWorld(sp.azimuth, sp.elevation), f = built.frame;
+        const lx = w.x * f.ux + w.z * f.uz, lz = w.x * f.nx + w.z * f.nz, ln = Math.hypot(lx, w.y, lz) || 1;
+        look.sun = new THREE.Vector4(lx / ln, w.y / ln, lz / ln, params.get('sun') === '0' ? 0 : Math.max(0, Math.min(1, sp.elevation / 8)));
+      }
       const vIssues = params.has('validate') ? validateBuilt(built) : null;
       if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);
@@ -108,6 +115,23 @@ export async function runInteriorsTest() {
       let tris = 0;
       const cellMeshes: THREE.Object3D[] = [];
       const story = params.get('story') ?? 'before';   // ?story=before|after: which foreshadow variants the gallery shows
+      const sunMat = createSunMaterial(built.sunBoxes);
+      // gallery stand-in for the world outside (in game the real street renders through street portals): the facing
+      // facade across the street with a sky band, one card per window wall, 16 m out, kept below clipping (?backdrop=0 off)
+      if (params.get('backdrop') !== '0') {
+        const seen = new Set<string>();
+        for (const p of built.portals) {
+          if (p.b !== -1) continue; const c = built.cells[p.a]; if (!c) continue;
+          const ys = p.pts.map((q) => q[1]); if (Math.min(...ys) - c.box[1] < 0.2) continue;
+          const bot = [...p.pts].sort((a, b) => a[1] - b[1]); let ux = bot[1][0] - bot[0][0], uz = bot[1][2] - bot[0][2]; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L;
+          let nx = uz, nz = -ux; const cx = (bot[0][0] + bot[1][0]) / 2, cz = (bot[0][2] + bot[1][2]) / 2;
+          if (((c.box[0] + c.box[3]) / 2 - cx) * nx + ((c.box[2] + c.box[5]) / 2 - cz) * nz > 0) { nx = -nx; nz = -nz; }   // outward
+          const key = `${nx.toFixed(2)},${nz.toFixed(2)},${Math.round((cx * nx + cz * nz) * 2)},${Math.round(c.box[1] / 3)}`; if (seen.has(key)) continue; seen.add(key);
+          const card = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), new THREE.MeshBasicMaterial({ map: facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.35 + 0.5 * day), toneMapped: true, fog: false }));
+          card.position.set(cx + nx * 16, c.box[1] + 9, cz + nz * 16); card.lookAt(cx, c.box[1] + 9, cz); holder.add(card);
+        }
+      }
+      for (const c of built.cells) if (c.sun && !c.variant) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.renderOrder = 1; holder.add(sm); }   // window sun patches (multiplied onto the floor)
       for (const c of built.cells) for (const [m, mt] of [[c.opaque, mat], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m), mt); me.userData.interior = c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === mat) cellMeshes.push(me); }
       if (!params.has('noModels') && built.models.length) { cellLights(built, cellMeshes); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes); }
       for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5) continue; const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh), mat); me.userData.interior = look; g.add(me); holder.add(g); }
@@ -363,6 +387,32 @@ const CAL_NAME: Record<string, string> = { 'brand.hoarder_hart': 'HOARDER & HART
  * Automat brand (narrative 9 Dec): a generic chrome coin-slot window wall with a slice of pie behind one little glass
  * door, plain Deco sans lettering. old: last December's page, yellowed, never taken down.
  */
+let facadeTex: THREE.Texture | null = null;
+/** The facing block across the street (gallery backdrop): sky band, cornice, brick, rows of sash windows (some lit, some
+ *  shaded, a few open), fire escapes, a shopfront row at street level. */
+function facingFacade(): THREE.Texture {
+  if (facadeTex) return facadeTex;
+  const W = 1024, H = 580, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  let seed = 7; const rnd = () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9 >>> 0) / 4294967296);
+  const sky = g.createLinearGradient(0, 0, 0, H * 0.3); sky.addColorStop(0, '#9ab8d4'); sky.addColorStop(1, '#d8dcd4'); g.fillStyle = sky; g.fillRect(0, 0, W, H * 0.3);
+  const blocks = [[0, '#8a5a44'], [W * 0.38, '#a07a5a'], [W * 0.7, '#7a4a3a']] as [number, string][];
+  blocks.forEach(([x0, col], bi) => {
+    const x1 = bi + 1 < blocks.length ? blocks[bi + 1][0] : W, top = H * (0.12 + bi * 0.07);
+    g.fillStyle = col; g.fillRect(x0, top, x1 - x0, H - top);
+    g.fillStyle = '#5a4a3a'; g.fillRect(x0, top, x1 - x0, H * 0.025);   // cornice
+    for (let y = top + H * 0.06; y < H * 0.82; y += H * 0.085) for (let x = x0 + 18; x + 30 < x1 - 10; x += 52) {
+      const r = rnd(); g.fillStyle = '#d8d0b8'; g.fillRect(x - 3, y - 3, 36, 44);   // stone surround
+      g.fillStyle = r < 0.12 ? '#e8c880' : r < 0.5 ? '#2a3038' : '#4a5058'; g.fillRect(x, y, 30, 38);
+      if (r > 0.6) { g.fillStyle = r > 0.85 ? '#c8b890' : '#e8e0d0'; g.fillRect(x, y, 30, 12 + r * 14); }   // shades half down
+      g.fillStyle = '#d8d0b8'; g.fillRect(x, y + 18, 30, 2);
+    }
+    g.strokeStyle = '#2a2420'; g.lineWidth = 2;   // a fire escape down the block
+    const fx = x0 + (x1 - x0) * 0.45; for (let y = top + H * 0.1; y < H * 0.8; y += H * 0.085) { g.strokeRect(fx - 30, y + 40, 90, 4); g.beginPath(); g.moveTo(fx - 26, y + 44); g.lineTo(fx + 50, y + 44 + H * 0.085); g.stroke(); }
+  });
+  g.fillStyle = '#3a3430'; g.fillRect(0, H * 0.82, W, H * 0.18);   // shopfront row
+  for (let x = 10; x < W; x += 120) { g.fillStyle = '#c8b070'; g.fillRect(x, H * 0.84, 96, H * 0.1); g.fillStyle = '#6a2a24'; g.fillRect(x, H * 0.82, 100, H * 0.02); }
+  facadeTex = new THREE.CanvasTexture(cv); facadeTex.colorSpace = THREE.SRGBColorSpace; return facadeTex;
+}
 function giveawayCalendar(brand: string, fallback: string, aspect: number, old = false): THREE.Texture {
   const name = CAL_NAME[brand] ?? fallback;
   const key = `cal:${brand}:${aspect.toFixed(2)}:${old ? 1 : 0}`; const hit = artCache.get(key); if (hit) return hit;

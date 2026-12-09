@@ -30,6 +30,8 @@ export interface CellOut {
   /** content interior id (content/interiors.json) of a child unit built inside its parent hero (Teddy's room 9F ->
    *  'interior.corwin_9f'); absent for cells that belong to the hero itself. Interiors.inside() reports it as `unit`. */
   unit?: string;
+  /** window sun patches (kit/sun.ts): floor decals drawn with the multiplicative sun material */
+  sun?: MeshArrays;
   /** story-state decor (content/foreshadow.json): drawn only while the parent cell `of` is visible and `when` holds */
   variant?: { id: string; of: number; when: VariantWhen };
 }
@@ -64,7 +66,15 @@ export interface DoorOut {
   key?: string;
 }
 /** yaw = heading in the interior's local frame, 0 = facing local -z (engine heading convention). */
-export interface SlotOut { id: string; role: string; x: number; y: number; z: number; yaw: number; hours?: [string, string] }
+/** An NPC role slot (sim spawns occupants; roles staff_* / public_* / resident_*; yaw = facing (sin, cos)). Sim 9 Dec:
+ *  pose sit: y = seat top, yaw = facing out of the seat; lie: y = mattress top, yaw = head-to-foot; lean: against the
+ *  thing at the slot's back. line/order: a queue (order 0 is served next), served by the slot whose serves = line.
+ *  prio 1 = must be filled whenever the room is shown. tag: animation/prop hint. walk: slot ids the occupant visits. */
+export interface SlotOut { id: string; role: string; x: number; y: number; z: number; yaw: number; hours?: [string, string];
+  pose?: 'stand' | 'sit' | 'lie' | 'lean' | 'queue'; line?: string; order?: number; serves?: string; prio?: 1 | 2 | 3; tag?: string; walk?: string[];
+  /** the occupant stands inside an enclosed kiosk (token booth, information booth, newsstand) whose collider covers it: spawn without collision */
+  booth?: boolean }
+export type SlotOpts = Omit<SlotOut, 'id' | 'role' | 'x' | 'y' | 'z' | 'yaw'>;
 /** Gameplay/economy/time hooks. register/safe = robbery; burglary = apartment/office loot; stash = hidden storage;
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */
 export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop' | 'collectible' | 'camera';
@@ -125,6 +135,8 @@ export interface TraversalMark {
 /** A placed prop model (src/interiors/props/manifest.json key), interior-local. The runtime instances the GLB. */
 export interface ModelOut { key: string; x: number; y: number; z: number; yaw: number; s?: number; cell: number }
 export interface BuiltInterior {
+  /** furniture boxes that shadow the window sun patches (min xyz, max xyz per box; at most 12) */
+  sunBoxes?: number[];
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
   debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[]; rails?: { a: [number, number, number]; b: [number, number, number]; cell: number }[] };
   id: string;

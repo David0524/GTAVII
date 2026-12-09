@@ -11,14 +11,16 @@
  */
 import * as THREE from 'three/webgpu';
 import {
-  Fn, attribute, uniform, vec2, vec3, vec4, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, If,
+  positionLocal, Fn, attribute, uniform, vec2, vec3, vec4, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, If,
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
   texture, sqrt, pow, exp, positionView, dFdx, dFdy,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures } from './surfaceTextures';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
-export interface InteriorLook { lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number }
+export interface InteriorLook { lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
+  /** direct sun for window sun patches: xyz = interior-local direction toward the sun, w = strength 0..1 (0 = none) */
+  sun?: THREE.Vector4 }
 
 // TSL node graphs are typed loosely here: the generic node types don't compose across Fn boundaries.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -424,6 +426,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024 } = {}): 
 }
 
 /** Glass for display windows, doors, cases: low opacity, fresnel-ish reflection, dirt. */
+const ZERO4 = new THREE.Vector4(0, 1, 0, 0);
 export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const mat = new THREE.MeshBasicNodeMaterial();
   const light = attribute('light', 'vec4');
@@ -515,5 +518,50 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, glassOp))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   void vec4; void min;
+  return mat;
+}
+
+/**
+ * Window sun patches (kit/sun.ts; oversight v2): light MULTIPLIED onto whatever the floor is (blend dst * (1 + src)), so the
+ * patch is hot red on a red rug and glowing honey on wood, never a white card. Per floor point: trace toward the sun to
+ * the wall plane and light it where the ray clears the opening (mullion and transom shadows, a penumbra that widens with
+ * distance), unless one of the interior's furniture boxes (built.sunBoxes, at most 12, unrolled slab tests) is in the
+ * way. Warm at a low sun (~3500 K), near neutral at noon. A faint bounce lifts the floor around the patch.
+ * Encoding per vertex as kit/sun.ts writes it: uv = (s, d), normal = the wall's inward normal, pat.y = half-width,
+ * pat.w = floor(top * 100) * 10 + sill. One material per interior (its boxes are constants).
+ */
+export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMaterial {
+  const mat = new THREE.MeshBasicNodeMaterial();
+  const sunU = uniform(new THREE.Vector4(0, 1, 0, 0)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.sun ?? ZERO4);
+  const patS = attribute('pat', 'vec4'), uvS = attribute('uv', 'vec2'), nW = attribute('normal', 'vec3'), latW = vec3(nW.z.negate(), 0, nW.x);
+  const sDir = sunU.xyz, sdn = dot(sDir, nW), tW = uvS.y.div(max(sdn.negate(), float(0.02)));
+  const hY = tW.mul(sDir.y), hS = uvS.x.add(tW.mul(dot(sDir, latW)));
+  const eW = patS.w, topW = floor(eW.div(10)).div(100), sillW = eW.sub(floor(eW.div(10)).mul(10)), halfW = patS.y;
+  const pen = tW.mul(0.012).add(0.012);
+  // (edges in increasing order: smoothstep with edge0 > edge1 is undefined in GLSL)
+  const inSX = float(1).sub(smoothstep(halfW.sub(pen), halfW.add(pen), abs(hS)));
+  const inSY = smoothstep(sillW.sub(pen), sillW.add(pen), hY).mul(float(1).sub(smoothstep(topW.sub(pen), topW.add(pen), hY)));
+  const barS = select(halfW.greaterThan(0.45), smoothstep(0.012, pen.add(0.03), abs(hS)), float(1));
+  const barY = smoothstep(0.012, pen.add(0.03), abs(hY.sub(sillW.add(topW).mul(0.5))));
+  const facing = step(sdn, float(-0.02)).mul(step(float(0.02), sDir.y)).mul(float(1).sub(smoothstep(3, 12, tW)));
+  // furniture shadow: the ray P + t * sun for 0 < t < tW against each box
+  const P = positionLocal, inv = vec3(float(1).div(select(abs(sDir.x).greaterThan(1e-4), sDir.x, float(1e-4))), float(1).div(max(sDir.y, float(1e-4))), float(1).div(select(abs(sDir.z).greaterThan(1e-4), sDir.z, float(1e-4))));
+  let open: N = float(1);
+  for (let q = 0; q + 5 < boxes.length && q < 72; q += 6) {
+    const bmin = vec3(boxes[q], boxes[q + 1], boxes[q + 2]), bmax = vec3(boxes[q + 3], boxes[q + 4], boxes[q + 5]);
+    const t0 = bmin.sub(P).mul(inv), t1 = bmax.sub(P).mul(inv), tn = min(t0, t1), tf = max(t0, t1);
+    const tmin = max(max(tn.x, tn.y), tn.z), tmax = min(min(tf.x, tf.y), tf.z);
+    open = open.mul(float(1).sub(step(max(tmin, float(0.01)), tmax).mul(step(tmin, tW))));
+  }
+  const lit = inSX.mul(inSY).mul(barS).mul(barY).mul(facing).mul(open);
+  // the bounce: a soft lift around where the opening's centre lands on the floor
+  const hm = sillW.add(topW).mul(0.5), tc = hm.div(max(sDir.y, float(0.05))), dC = tc.mul(sdn.negate()), sC = tc.mul(dot(sDir, latW)).negate();
+  const r2 = uvS.y.sub(dC).mul(uvS.y.sub(dC)).add(uvS.x.sub(sC).mul(uvS.x.sub(sC)));
+  const bounce = exp(r2.div(halfW.mul(halfW).mul(6).add(0.6)).negate()).mul(facing).mul(0.16);
+  const warm = mix(vec3(1.0, 0.62, 0.34), vec3(1.0, 0.93, 0.84), smoothstep(0.17, 0.77, sDir.y));   // ~3500 K low sun .. ~5500 K high
+  mat.colorNode = warm.mul(lit.mul(2.6).add(bounce)).mul(sunU.w);   // dst * (1 + 2.6): sun several times the room light; the tonemap rolls it off
+  mat.transparent = true; mat.depthWrite = false;
+  mat.blending = THREE.CustomBlending; mat.blendEquation = THREE.AddEquation; mat.blendSrc = THREE.DstColorFactor; mat.blendDst = THREE.OneFactor;
+  mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneFactor;
   return mat;
 }
