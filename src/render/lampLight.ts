@@ -17,7 +17,9 @@ import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld,
 import { LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
 
 /** colours (linear), the 1974 mix: mercury vapour (blue-green white) on most streets, sodium on converted avenues */
-export const MERCURY_RGB = new THREE.Color(0.66, 0.9, 0.84);
+// Mercury is pre-cooled against the warm night grade and warm pavement: (0.66, 0.9, 0.84) measured B/R 0.76, G/R 0.90 on
+// the ground (cream, not mercury). This keeps the same luminance (0.84) and reads blue-green white after the grade.
+export const MERCURY_RGB = new THREE.Color(0.49, 0.93, 0.98);
 export const SODIUM_RGB = new THREE.Color(1.0, 0.56, 0.2);
 
 export const lampUniforms = {

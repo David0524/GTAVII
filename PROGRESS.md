@@ -740,3 +740,9 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
   - I haven't verified M2 unlocking at 21:00 on 22 June end to end through M1. That needs gameplay's bot.
   - 9F's audio room tone keys on the cell id `interior.corwin_9f`, but the build names the cell `room_9F`, so that tone probably never plays. Reported to interiors.
   - Vehicles 16 (pickup and panel van) waits for sim's and vehicles' map entries.
+
+## 2026-12-09: mercury streetlights read mercury
+- Measured on the ground under the pools at 22:00 (top-down, High): the old tint (0.66, 0.90, 0.84) landed at B/R 0.76–0.81 and G/R 0.90–0.92, cream white. The warm night grade (rose mids, cream highlights) and the warm pavement ate the blue-green.
+- The tint is now pre-cooled to (0.49, 0.93, 0.98), the same luminance as before: about 0.85 in the formula. The pools measure B/R 0.92–0.99 and G/R 1.02–1.06, blue-green white, with shop windows and sodium still warm next to them. The field, the lamp heads and the real spots share the constant.
+- Shot: docs/shots/streetlights-mercury-before-after.jpg.
+- Critique: this is tuned against today's grade, so if the night grade changes the tint has to be measured again. Better long term would be to grade the lamps' own contribution separately, but that would need the lamp light kept in its own buffer through the post chain, and pre-cooling the tint is enough for now.
