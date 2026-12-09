@@ -1212,6 +1212,8 @@ async function main() {
       fly.update(dt);
       // the lead stays where it was left (it would otherwise sit at the origin until the first on-foot frame)
       body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading + faceOffset();
+      // ...standing at idle, not in the bind A-pose (vehicles' board shots via setCamera; any camera-only mode)
+      if (!driving?.driving) { body.setLocomotion({ ...bodyLoco(), velocity: [0, 0, 0] }); guard.run('player body', () => body.update(dt)); }
     }
     input.endFrame();
     prof.mark('player+physics+gameplay');
