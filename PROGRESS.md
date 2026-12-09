@@ -693,3 +693,19 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
   - The pools read neutral-warm white, not cool mercury. The night grade warms them, so the tint needs to go bluer or the grade needs to spare the lamps. Next on this item.
   - The spot's pool is broader and softer than the field's (smoothstep cone vs cos²), so the hottest core under a head flattens a little when a spot takes over. It's visible only in an A/B.
   - Still diffuse only. Wet specular comes with item 4 (road and sidewalk surface).
+
+## 2026-12-09 — merge batch 6 + M1 Mayhew hand-off
+- **Merged:**
+  - audio b06289b0 (room beds, US-spelling fixes)
+  - UI ba4467cc (title veil, map, settings)
+  - sim 82897f9f (conga-line fix, WBND lanes, placeAtWindow, DISTRICTS keys, crowd-pose masks)
+  - narrative dba0a6eb (DISTRICTS content, window staging)
+  - characters 697310cf (sit-back, faces v3, neck weld, bags, prefetch fix)
+  - vehicles fd2a6eb4 (radial headlight pool, Broadside rename, new silhouettes)
+  - interiors 03a36d10 (Arden/Herald art, stair kit, 0 floating items on 14 heroes)
+  - One conflict, content/ui/pocketbook.json (UI vs narrative). Took narrative's, a strict superset (+giver/at per story job).
+- **Mayhew missing from M1's opening** (gameplay's first-hour bot):
+  - An `auto` start never placed its `who`. Now the auto start's character walks with the player from begin() until the first escort/follow.
+  - Fixed in MissionRuntime (`companionFor`/`setCompanion`): the same character is carried into the escort, not respawned, so there's no pop.
+  - The companion now spawns at the follow slot itself (1.6 m off the right shoulder), not at a fixed world offset that could be behind the camera.
+  - Test: tests/missionCompanion.test.ts (M1 data: present from begin(), one spawn through the hand-off).

@@ -117,6 +117,8 @@ export class MissionRuntime {
   private interiorsById: Map<string, { address: string; kind?: string }>;
   checkT = 0;
   private releaseCompanion: (() => void) | null = null;
+  /** cast id of the companion now walking with the player (kept across objectives when the same) */
+  private companionWho: string | null = null;
 
   constructor(private host: MissionHost, private places: Places, readonly missions: Map<string, MissionDef>, interiors: { id: string; address: string; kind?: string }[], private placeRecs: Map<string, PlaceRec>) {
     this.interiorsById = new Map(interiors.map((i) => [i.id, i]));
@@ -207,9 +209,7 @@ export class MissionRuntime {
     // gameplay runtime `when` (flags / dialogue choices)
     if (!objectiveActive(o as never, { flags: Object.keys(st.flags).filter((f) => st.flags[f]), choices: st.choices ?? {} })) { a.idx++; this.enter(); return; }
     a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false;
-    this.releaseCompanion?.(); this.releaseCompanion = null;
-    const who = (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : undefined;
-    if (who?.startsWith('char.') && this.host.companion) this.releaseCompanion = this.host.companion(who);
+    this.setCompanion(this.companionFor(a.def, a.idx));
     const tgt = this.where(o.route?.length ? o.route[0] : o.to ?? o.herd?.to ?? o.at ?? o.marker);
     this.host.objective({ text: o.text ?? '', target: tgt ? { x: tgt.x, z: tgt.z, label: tgt.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach });
     // repeatable side pieces: the first dialogue rotates through the pool by visit (gameplay rotate)
@@ -221,6 +221,27 @@ export class MissionRuntime {
     if (PLACEHOLDER.has(o.type) && !tgt) this.host.notify(`(${o.type} scene not playable yet: skipped)`);
     const nx = a.def.objectives[a.idx + 1];
     if (nx && isSystemic(nx)) this.host.systemPrepare?.(nx, this.systemPlaces(nx));
+  }
+
+  /**
+   * Who walks with the player during objective `idx`: an escort/follow's character; before the mission's first
+   * escort/follow, an auto start's `who` (the giver of a walk-up mission, e.g. Mayhew in M1's opening dialogue),
+   * so the speaker is in the world from begin(). Null otherwise.
+   */
+  private companionFor(m: MissionDef, idx: number): string | null {
+    const o = m.objectives[idx];
+    const who = o && (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : undefined;
+    if (who) return who.startsWith('char.') ? who : null;
+    const giver = m.start.type === 'auto' && m.start.who?.startsWith('char.') ? m.start.who : null;
+    if (!giver) return null;
+    return m.objectives.slice(0, idx).some((x) => x.type === 'escort' || x.type === 'follow') ? null : giver;
+  }
+
+  /** keep the same character across objectives (no pop between o1's dialogue and o2's escort); swap otherwise */
+  private setCompanion(who: string | null) {
+    if (who === this.companionWho && (who === null || this.releaseCompanion)) return;
+    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null;
+    if (who && this.host.companion) { this.releaseCompanion = this.host.companion(who); this.companionWho = who; }
   }
 
   private systemPlaces(o: Objective) {
@@ -367,7 +388,7 @@ export class MissionRuntime {
   resumeAt: { id: string; idx: number } | null = null;
 
   private finish(passed: boolean) {
-    this.releaseCompanion?.(); this.releaseCompanion = null;
+    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null;
     const a = this.active!, r = a.def.rewards ?? {}, st = this.host.state();
     st.missions[a.def.id] = a.def.repeatable ? `done@${this.host.clock().date}` : 'done';
     this.host.clearCheckpoint?.(); this.retrying = false;

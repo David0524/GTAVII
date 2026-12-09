@@ -946,7 +946,8 @@ async function main() {
         companionCast.unshift(castId);
         if (!chars) return null;
         const ch = chars.spawn(scene, { seed: 11, hero: castId });
-        ch.object.position.set(player.pos.x + 1.5, player.pos.y, player.pos.z + 1.5);
+        // spawn AT the follow slot (1.6 m off the right shoulder, the loop's own formula), so they're in frame from frame 0
+        const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
         const c = { ch, vx: 0, vz: 0 }; companions.push(c);
         return () => { companionCast.splice(companionCast.indexOf(castId), 1); companions.splice(companions.indexOf(c), 1); ch.object.removeFromParent(); ch.dispose(); };
       },
