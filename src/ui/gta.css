@@ -634,3 +634,6 @@ body.touch .u-hud .u-weapon:not(.off) { pointer-events: auto; }
 body.touch .u-hud .u-weapon .art { width: 54px !important; height: 30px !important; }
 body.touch .u-hud .u-weapon .nm, body.touch .u-hud .u-weapon .u-conceal { display: none !important; }
 body.touch .u-hud .u-weapon .ct { font-size: 15px !important; }
+/* the chip needs its own ground: the street-drawn gun is dark metal, lost on dark trees at night */
+body.touch .u-hud .u-weapon { background: rgba(10,10,10,.55) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14) !important; border-radius: 8px !important; }
+body.touch .u-hud .u-weapon .art img { filter: drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 1px 2px rgba(0,0,0,.6)) !important; }
