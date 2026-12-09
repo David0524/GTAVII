@@ -1,6 +1,6 @@
 /**
  * Settings (about 75 options plus remapping), grouped like a period instruction booklet. Every row
- * says whether it's live today or waits on another stream ("Applies when audio lands"), so nothing
+ * says whether it's live today or waits on another stream ("Takes effect in a later update"), so nothing
  * pretends to work. Per-group "Restore defaults". Remapping: keyboard and controller per action,
  * with conflict swap and per-action reset; menu navigation is not rebindable, so a bad binding can
  * always be undone. Layout presets (Standard / Classic / Left-handed) stay as named bundles.
@@ -8,10 +8,10 @@
 import type { Input, ButtonAction } from '../../input/Input';
 import { DEFAULT_KEYS, REBINDABLE, PAD_PRESETS } from '../../input/Input';
 import { settings, DEFAULTS, type SettingsData } from '../../settings/Settings';
-import { CONSUMER } from '../settings/uiSettings';
 import type { NavItem } from '../MenuNav';
 import type { Tab } from './PauseHub';
 import { esc } from '../util';
+import { speakerColour } from '../speakerColour';
 
 type Row =
   | { group: string; keys?: (keyof SettingsData)[] }
@@ -19,7 +19,7 @@ type Row =
   | { key: keyof SettingsData; label: string; help?: string; kind: 'bool' }
   | { key: keyof SettingsData; label: string; help?: string; kind: 'range'; min: number; max: number; step: number; fmt?: (v: number) => string };
 
-/** Keys whose consumer reads them today. Everything else shows "Applies when … lands". */
+/** Keys whose consumer reads them today. Everything else says "Takes effect in a later update" (player words, not which team it waits on). */
 const WIRED = new Set<keyof SettingsData>([
   'controlPreset', 'buttonPrompts', 'padLookSensitivity', 'padLookCurve', 'padDeadzone', 'padInvertY', 'padVibration', 'padVibrationStrength',
   'mouseSensitivity', 'mouseInvertY', 'touchLookSensitivity', 'fov', 'hud', 'subtitles', 'subtitleScale', 'bindings',
@@ -28,7 +28,6 @@ const WIRED = new Set<keyof SettingsData>([
   'textScale', 'colourMode', 'highContrast', 'reduceFlashing', 'reduceMotion', 'cutsceneLetterbox', 'filmGrain', 'units', 'clock24', 'safeZone', 'mapIconSize', 'touchButtonSize', 'touchOpacity', 'touchLeftHanded', 'skipTimers',
   'haptics', 'touchAimSensitivity', 'touchDriveLookSensitivity', 'steerMode',
 ]);
-const WAITS: Record<string, string> = { audio: 'audio lands', gameplay: 'gameplay lands', engine: 'the engine wires it', post: 'the Phase 3 film grade lands', vehicles: 'driving lands in the game', input: 'the input layer supports it', ui: 'the UI wires it' };
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const M3: [string, string][] = [['on', 'On'], ['dynamic', 'Dynamic'], ['off', 'Off']];
@@ -151,6 +150,31 @@ export class SettingsTab implements Tab {
   private wantMain = false;
   onToast?: (t: string) => void;
   extraButtons: [string, () => void][] = [];
+  /** The live preview line under the rows (GTA's description box): what the focused option does, and for the ones you
+   *  can see (captions, text size, brightness, touch buttons) a sample drawn with the value as it stands. */
+  private pv: HTMLElement | null = null;
+  private preview(r: Extract<Row, { key: keyof SettingsData }>, row?: HTMLElement) {
+    const pv = this.pv; if (!pv) return;
+    // phone: the pane is short, so the line opens right under the row it describes instead of covering the list
+    if (row && innerHeight <= 480 && pv.previousElementSibling !== row) row.after(pv);
+    const g = <K extends keyof SettingsData>(k: K) => settings.get(k);
+    const live = WIRED.has(r.key);
+    let sample = '';
+    if (/^subtitle|^textScale$/.test(r.key)) {
+      const mode = g('subtitleMode'), on = g('subtitles') && mode !== 'off';
+      const scale = (r.key === 'textScale' ? g('textScale') : g('subtitleScale')) as number;
+      const who = g('subtitleSpeakerNames') ? `<span class="who"${g('subtitleSpeakerColours') ? ` style="color:${speakerColour('Mayhew')}"` : ''}>Mayhew:</span> ` : '';
+      sample = on ? `<div class="st-pv-scene"><span class="st-pv-sub" data-bg="${esc(String(g('subtitleBackground')))}" style="--s:${scale}">${who}Five hundred a week to sit behind glass.</span></div>`
+        : '<div class="st-pv-scene"><span class="st-pv-off">No captions</span></div>';
+    } else if (r.key === 'brightness') {
+      sample = `<div class="st-pv-steps" style="filter:brightness(${g('brightness')})">${[0.02, 0.06, 0.12, 0.3, 0.6, 0.95].map((l) => `<i style="background:rgb(${l * 255 | 0},${l * 250 | 0},${l * 240 | 0})"></i>`).join('')}</div><span class="st-pv-note">The second square should be just visible.</span>`;
+    } else if (r.key === 'touchButtonSize' || r.key === 'touchOpacity') {
+      sample = `<div class="st-pv-touch"><i style="transform:scale(${g('touchButtonSize')});opacity:${g('touchOpacity')}">Jump</i><i style="transform:scale(${g('touchButtonSize')});opacity:${g('touchOpacity')}">Use</i></div>`;
+    }
+    pv.innerHTML = `<div class="st-pv-text"><b>${esc(r.label)}</b><span>${esc(r.help ?? '')}${live ? '' : `${r.help ? ' ' : ''}<em>Takes effect in a later update.</em>`}</span></div>${sample}`;
+    pv.classList.toggle('has-sample', !!sample);
+    if (row && innerHeight <= 480) requestAnimationFrame(() => pv.scrollIntoView({ block: 'nearest' }));
+  }
 
   constructor(private input: Input) {
     this.el.className = 'u-scroll u-settings st-a';
@@ -209,13 +233,14 @@ export class SettingsTab implements Tab {
       const head = document.createElement('header'); head.className = 'st-head';
       head.innerHTML = `<span class="a-label">Options · ${cur.keys?.length ?? 0} of ${SETTING_COUNT}</span><h3 class="a-voice">${esc(cur.group)}</h3>`;
       if (cur.keys) { const b = document.createElement('button'); b.className = 'st-reset'; b.textContent = 'Restore defaults'; head.appendChild(b); items.push({ el: b, activate: () => { settings.reset(cur.keys); this.onToast?.(`${cur.group}: defaults restored`); this.render(); } }); }
-      main.append(head, wrap);
+      const pv = document.createElement('div'); pv.className = 'st-preview'; this.pv = pv;
+      main.append(head, wrap, pv);
       this.options(wrap, items, cur.group);
     } else {
       const head = document.createElement('header'); head.className = 'st-head';
       head.innerHTML = `<span class="a-label">${REBINDABLE.length} actions</span><h3 class="a-voice">Buttons and keys</h3>`;
       main.append(head, wrap);
-      this.remap(wrap, items);
+      this.pv = null; this.remap(wrap, items);
     }
     const extra = this.el.querySelector('.st-extra')!;
     for (const [l, fn] of this.extraButtons) { const b = document.createElement('div'); b.className = 't74-row btn'; b.innerHTML = `<div class="k">${esc(l)}</div><div class="v">›</div>`; extra.appendChild(b); items.push({ el: b, activate: fn }); }
@@ -231,15 +256,15 @@ export class SettingsTab implements Tab {
       if (!inGroup) continue;
       const el = document.createElement('div'); el.className = 't74-row';
       const live = WIRED.has(r.key);
-      const consumer = CONSUMER[r.key] ?? 'ui';
-      el.innerHTML = `<div class="k">${esc(r.label)}${r.help ? `<small>${esc(r.help)}</small>` : ''}${live ? '' : `<small class="wait">Applies when ${WAITS[consumer]}</small>`}</div><div class="v"></div>`;
+      el.innerHTML = `<div class="k">${esc(r.label)}${r.help ? `<small>${esc(r.help)}</small>` : ''}${live ? '' : `<small class="wait">Takes effect in a later update</small>`}</div><div class="v"></div>`;
       const v = el.querySelector('.v') as HTMLElement;
       const key = r.key;
       const paint = () => {
         const val = settings.get(key) as unknown;
         if (r.kind === 'bool') v.textContent = val ? 'On' : 'Off';
         else if (r.kind === 'choice') v.textContent = r.options.find(([o]) => o === val)?.[1] ?? String(val);
-        else v.textContent = r.fmt ? r.fmt(val as number) : String(val);
+        else { const t = r.fmt ? r.fmt(val as number) : String(val), f = Math.max(0, Math.min(1, ((val as number) - r.min) / (r.max - r.min)));
+          v.innerHTML = `<i class="st-bar"><b style="width:${(f * 100).toFixed(1)}%"></b></i><span>${esc(t)}</span>`; }
       };
       const step = (d: number) => {
         const cur = settings.get(key) as unknown;
@@ -256,12 +281,13 @@ export class SettingsTab implements Tab {
           }
         }
         else { const n = Math.min(r.max, Math.max(r.min, Math.round(((cur as number) + d * r.step) / r.step) * r.step)); settings.set(key, +n.toFixed(3) as never); }
-        paint();
+        paint(); this.preview(r, el);
       };
       // touch: tap left half to decrease, right half to increase on ranges/choices
       el.addEventListener('pointerup', (e) => { if (r.kind === 'bool') return; const rc = el.getBoundingClientRect(); if (e.pointerType === 'touch') { e.stopPropagation(); step(e.clientX < rc.left + rc.width * 0.55 ? -1 : 1); } });
       paint(); wrap.appendChild(el);
-      items.push({ el, activate: () => { if (r.kind === 'bool' || this.input.activeDevice !== 'touch') step(1); }, dec: () => step(-1), inc: () => step(1) });
+      items.push({ el, activate: () => { if (r.kind === 'bool' || this.input.activeDevice !== 'touch') step(1); }, dec: () => step(-1), inc: () => step(1), focus: () => this.preview(r, el) });
+      if (!this.pv?.childElementCount) this.preview(r, el);
     }
     void DEFAULTS;
   }

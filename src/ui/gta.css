@@ -449,3 +449,171 @@ button.pb-line { cursor: pointer; } .pb-line.is-focus { background: rgba(0,0,0,.
 /* the group strip under the tabs (Pockets · Pocketbook, Saves · Settings · Credits): sentence case, readable */
 .u-hub .t74-subtabs button { font: 600 max(13px, 1.6vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.55) !important; min-height: 36px; }
 .u-hub .t74-subtabs button.active { color: #fff !important; box-shadow: inset 0 -2px 0 #fff !important; }
+/* Pocketbook polish (oversight): the page scrolls under a soft paper fade; a physical book on a phone (inset, a slight
+   tilt, a shadow); the three books apart at a glance even without webfonts */
+.pb-wrap { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 46px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 46px), transparent); padding-bottom: 48px !important; overscroll-behavior: contain; }
+.pb { transform: rotate(-.35deg); }
+@media (max-height: 480px) { .pb-wrap { padding: 12px 16px 48px !important; } .pb { width: calc(100% - 4px) !important; transform: rotate(-.5deg); }
+  .pb-head { flex-wrap: wrap; } .pb-head small { flex-basis: 100%; text-align: left; } }
+/* Teddy: white memo page, narrow blue rules, a red margin, block capitals wide-spaced */
+.pb-teddy_arce { background-color: #f7f6f1; }
+.pb-teddy_arce .pb-page { box-shadow: inset 38px 0 0 -37px rgba(200,60,60,.5); padding-left: 10px; }
+.u-hub .pb-teddy_arce .pb-line, .u-hub .pb-teddy_arce .pb-line * { letter-spacing: .06em !important; }
+/* Delphine: green steno, the red centre line, wider green rules, numbers that stand out */
+.pb-delphine_moore { --lh: max(32px, 3.8vh); background-color: #e3ecdc; }
+.u-hub .pb-delphine_moore .pb-name { color: #12306a !important; }
+/* Nick: cream diary page, gilt edge, ruled in faint brown, a ribbon marker */
+.pb-nick_varelas { background-color: #f1e5cc; }
+.pb-nick_varelas::after { content: ''; position: absolute; top: -6px; right: 42px; width: 12px; height: 72px; background: #7a1e24; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%); }
+.u-hub .pb-nick_varelas .pb-line { font-size: max(17px, 2.1vh) !important; }
+
+/* the tailor's mirror (oversight: a void at 1080p): a bolt of the cloth in the chosen colourway (a twill weave over the
+   colour) with the garment's outline, until characters can render the lead wearing it */
+.u-clothes .cs-cloth { position: relative; height: max(150px, 24vh); margin: 6px 0 10px; background: var(--cloth, #555); overflow: hidden; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), inset 0 -40px 60px rgba(0,0,0,.35); }
+.u-clothes .cs-cloth .weave { position: absolute; inset: 0; background:
+  repeating-linear-gradient(45deg, rgba(255,255,255,.07) 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, rgba(0,0,0,.12) 0 1px, transparent 1px 4px); }
+.u-clothes .cs-cloth svg { position: relative; width: 46%; height: auto; color: rgba(255,255,255,.85); filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+.u-clothes .cs-mirror h3 { font-size: max(22px, 2.8vh) !important; }
+.pb, .pb-wrap { box-sizing: border-box; }
+/* the tailor, again (oversight): the garment in chalk on its own cloth, not an icon; the read-offs as one line; the list
+   beside a wider mirror so the room isn't a web form; the mirror scrolls so its buttons never clip */
+.u-clothes .cs-cloth svg:not(.cs-garment) { display: none; }
+.u-clothes .cs-cloth { height: max(170px, 30vh) !important; }
+.u-clothes .cs-garment { position: relative; width: auto; height: 82%; fill: rgba(0,0,0,.16); stroke: rgba(255,255,255,.6); stroke-width: 1.3; stroke-linejoin: round; stroke-dasharray: 3 2; }
+.u-clothes .cs-reads { margin: 6px 0 0; font: 700 max(17px, 2.2vh)/1.3 var(--f-voice); color: #fff; }
+.u-clothes .cs-reads span { font: 400 max(12px, 1.5vh) var(--f-ui); color: rgba(255,255,255,.6); }
+body:not(.touch) .u-clothes .cs-a { grid-template-columns: 200px minmax(300px, .9fr) minmax(320px, 1.1fr) !important; }
+.u-clothes .cs-mirror { overflow-y: auto; min-height: 0; padding-bottom: 12px; }
+/* Delphine's steno line sits behind the writing as paper, not a strike (oversight) */
+.pb-delphine_moore::after { background: rgba(200,60,60,.13) !important; z-index: 0; }
+.pb-delphine_moore > * { position: relative; z-index: 1; }
+/* the page fade covers the whole width and the last line fully (the iPhone stray) */
+.pb-wrap { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 78px), transparent calc(100% - 22px)) !important; mask-image: linear-gradient(to bottom, #000 calc(100% - 78px), transparent calc(100% - 22px)) !important; }
+/* phone landscape: the mirror fits without scrolling (cloth shorter, silhouette smaller, title one size down) */
+@media (max-height: 480px) {
+  .u-clothes .cs-cloth { height: 34vh !important; margin: 4px 0 6px; }
+  .u-clothes .cs-cloth svg { width: 30%; }
+  .u-clothes .cs-mirror h3 { font-size: 17px !important; line-height: 1.15; }
+}
+/* phone landscape: the book gets the pane (short fade, head on one line, tabs tight) */
+@media (max-height: 480px) {
+  .pb-wrap { padding: 8px 12px 26px !important; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent calc(100% - 6px)) !important; mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent calc(100% - 6px)) !important; }
+  .pb .pb-head { display: flex !important; align-items: baseline; gap: 12px; padding-top: 8px !important; padding-bottom: 2px !important; }
+  .pb .pb-head small { margin: 0 !important; }
+  .pb .pb-tabs { margin-top: 2px !important; }
+  .pb .pb-tab { padding-top: 4px !important; padding-bottom: 4px !important; }
+}
+@media (max-height: 480px) {
+  .pb { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: end; }
+  .pb .pb-head { grid-column: 1; } .pb .pb-head small { display: none !important; }
+  .pb .pb-tabs { grid-column: 2; margin: 0 !important; }
+  .pb .pb-page { grid-column: 1 / -1; }
+}
+/* tailor: vh is multiplied by the menu zoom, so size the cloth against the zoom; the Order/Buy button rides the bottom of the
+   mirror and never scrolls out of view (oversight: "Order · $185" clipped at 1080p) */
+body:not(.touch) .u-clothes .cs-cloth { height: calc(26vh / var(--menu-zoom, 1)) !important; }
+.u-clothes .cs-mirror { display: flex; flex-direction: column; }
+.u-clothes .cs-mirror > * { flex: none; }
+.u-clothes .cs-btns { position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding: 8px 0 2px; background: linear-gradient(to bottom, transparent, #0d0d0d 10px); }
+.u-clothes .cs-btns:empty { display: none; }
+.u-clothes .cs-cloth .cs-garment { height: 82% !important; max-height: 82%; width: auto !important; }
+.u-clothes .cs-cloth { place-items: center; }
+@media (max-height: 480px) {
+  .u-clothes .cs-cloth { height: 22vh !important; }
+  .u-clothes .cs-reads { font-size: 14px !important; margin-top: 2px; }
+  .u-clothes .cs-mirror h3 { font-size: 15px !important; }
+  .u-clothes .cs-btns { padding-top: 6px; }
+  .u-clothes .cs-btns .u-btn { min-height: 40px; padding-top: 6px !important; padding-bottom: 6px !important; }
+}
+/* ---- map (HUD pass 3 item 5): the legend is a pull-out drawer on the phone; the waypoint is said plainly with one Remove */
+.t74-mapside .ms-pull { all: unset; cursor: pointer; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 10px; width: 100%; min-height: 40px; padding: 8px 6px 6px 4px; border-bottom: 1px solid var(--hair); }
+.t74-mapside .ms-pull b { font: 700 14px var(--f-ui); color: var(--cream); }
+.t74-mapside .ms-pull span { font: 400 12px var(--f-ui); color: var(--dim); } .t74-mapside .ms-pull em { font-style: normal; color: var(--taxi); }
+.t74-mapside .ms-pull i { font: 400 22px/1 var(--f-ui); font-style: normal; color: var(--cream); justify-self: end; }
+body .t74-mapside .ms-pull.is-focus, .t74-mapside .ms-pull:hover { background: linear-gradient(90deg, rgba(255,255,255,.14), transparent 80%); }
+.t74-mapside.ms-shut { bottom: auto !important; height: auto !important; background: rgba(12,12,12,.9) !important; padding-bottom: 4px !important; }
+.t74-mapside.ms-compact:not(.ms-shut) { box-shadow: 8px 0 24px rgba(0,0,0,.5); }
+.t74-mapside .ms-wp { display: flex; align-items: center; gap: 9px; padding: 8px 2px 4px; font: 400 12px/1.3 var(--f-ui); color: var(--dim); }
+.t74-mapside .ms-wp.on i { flex: none; width: 10px; height: 10px; background: var(--taxi); transform: rotate(45deg); }
+.t74-mapside .ms-wp.on span { display: grid; color: var(--cream); font-size: 13px; }
+.t74-mapside .ms-wp.on b { font: 700 11px var(--f-ui); color: var(--taxi); }
+.t74-mapside .t74-mapbtns button.ms-rm { background: rgba(242,237,227,.14); }
+body.touch .t74-mapside .t74-mapbtns button { height: 38px; font-size: 13px; }
+.t74-mapside.ms-compact .t74-mapbtns { flex-wrap: wrap; }
+/* an open place card is the panel (GTA's place info), so its actions are never pushed off; desktop rows a touch tighter */
+.t74-mapside.ms-carded > :not(.t74-card) { display: none !important; }
+.t74-mapside.ms-carded { bottom: auto !important; max-height: 100%; }
+body:not(.touch) .t74-mapside .t74-filter { min-height: 28px !important; height: 28px; }
+body:not(.touch) .t74-mapside .ms-fog { padding: 6px 2px 4px; }
+body:not(.touch) .t74-mapside .ms-wp.on span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body:not(.touch) .t74-mapside .ms-wp.on b { margin-right: 6px; }
+body:not(.touch) .t74-mapside .ms-wp { min-width: 0; padding: 6px 2px 2px; }
+.t74-mapside .t74-card { font: 400 12.5px/1.4 var(--f-ui) !important; color: var(--dim) !important; }
+.t74-mapside .t74-card .addr { font: 400 12.5px/1.35 var(--f-ui) !important; color: var(--dim) !important; }
+.t74-mapside .t74-card .found { font: italic 400 12px/1.35 var(--f-ui) !important; }
+.t74-mapside .t74-card .acts { flex-wrap: nowrap !important; }
+/* theme.css zooms the side and the card; the card lives inside the side, so it was zoomed twice (2.25x at 1080p) */
+.t74-mapside .t74-card { zoom: 1 !important; }
+.t74-mapside .t74-card .acts button { white-space: nowrap; }
+.t74-mapside .t74-mapcredit { flex: none; }
+/* ---- settings (HUD pass 3 item 6): slider bars, a live preview line under the rows, bigger rows on the phone */
+.st-a .t74-row .v { display: inline-flex; align-items: center; gap: 12px; }
+.st-a .st-bar { display: inline-block; width: clamp(90px, 9vw, 160px); height: 6px; background: rgba(255,255,255,.16); position: relative; }
+.st-a .st-bar b { position: absolute; inset: 0 auto 0 0; background: #f2f2f2; }
+.st-a .t74-row .v span { min-width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; }
+.st-a .st-preview { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 14px; padding: 12px 16px 14px; background: rgba(8,8,8,.92); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+.st-a .st-preview.has-sample { grid-template-columns: minmax(0, 1fr) minmax(220px, 46%); align-items: center; }
+.st-a .st-pv-text { display: grid; gap: 4px; min-width: 0; }
+.st-a .st-pv-text b { font: 700 14px var(--f-ui); color: #fff; }
+.st-a .st-pv-text span { font: 400 13px/1.4 var(--f-ui); color: rgba(255,255,255,.66); }
+.st-a .st-pv-text em { font-style: normal; color: rgba(255,255,255,.42); }
+.st-a .st-pv-scene { position: relative; height: 76px; display: grid; place-items: end center; padding: 0 12px 10px; overflow: hidden;
+  background: linear-gradient(180deg, #4b4a46 0%, #2c2a27 55%, #171614 100%); }
+.st-a .st-pv-scene::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 18px, transparent 18px 46px); opacity: .5; }
+.st-a .st-pv-sub { position: relative; font: 600 calc(15px * var(--s, 1))/1.3 var(--f-ui); color: #fff; text-align: center; text-shadow: 0 1px 2px #000, 0 0 6px #000c; }
+.st-a .st-pv-sub[data-bg="solid"] { background: rgba(0,0,0,.78); padding: 2px 8px 3px; text-shadow: none; }
+.st-a .st-pv-sub[data-bg="none"] { text-shadow: none; }
+.st-a .st-pv-sub .who { font-weight: 700; margin-right: .3em; }
+.st-a .st-pv-off { position: relative; font: 400 13px var(--f-ui); color: rgba(255,255,255,.5); }
+.st-a .st-pv-steps { display: flex; gap: 4px; } .st-a .st-pv-steps i { flex: 1; height: 40px; }
+.st-a .st-pv-note { font: 400 12px var(--f-ui); color: rgba(255,255,255,.5); }
+.st-a .st-pv-touch { display: flex; gap: 22px; justify-content: center; align-items: center; height: 76px; background: #2a2926; }
+.st-a .st-pv-touch i { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; font: 700 11px var(--f-ui); font-style: normal; color: #fff; background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.7); }
+/* phone: tall rows, one line each; the help and "Applies when" move to the preview line */
+@media (max-height: 480px) {
+  .st-a .st-rows .t74-row { min-height: 50px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+  .st-a .st-rows .t74-row .k { font-size: 16px !important; }
+  .st-a .st-rows .t74-row .k small { display: none !important; }
+  .st-a .st-rows .t74-row .v { font-size: 16px !important; }
+  .st-a .st-bar { width: 84px; height: 7px; }
+  .st-a .st-preview { padding: 8px 12px 10px; margin-top: 8px; }
+  .st-a .st-preview.has-sample { grid-template-columns: minmax(0, 1fr) 44%; }
+  .st-a .st-pv-scene, .st-a .st-pv-touch { height: 58px; }
+  .st-a .st-pv-text span { font-size: 12px; }
+}
+.st-a .st-preview { background: #0b0b0b !important; }
+@media (max-height: 480px) {
+  .st-a .st-preview:not(.has-sample) .st-pv-text b { display: none; }
+  /* tailor (oversight): the phone mirror swatch ~40% taller, the silhouette bigger */
+  .u-clothes .cs-cloth { height: 31vh !important; margin: 2px 0 4px; }
+  .u-clothes .cs-cloth svg.cs-garment { height: 90% !important; max-height: 90%; }
+  .u-clothes .cs-mirror .cs-col { margin: 0 !important; }
+  .u-clothes .cs-mirror > .a-label { margin-bottom: 0 !important; }
+}
+@media (max-height: 480px) { .st-a .st-preview { position: static; margin: 0 0 4px; box-shadow: inset 3px 0 0 #f2f2f2; } }
+@media (max-height: 480px) { .st-a .st-preview .st-pv-text b { display: none; } }
+/* the title-to-play hand-off (HUD pass 3 item 7): one black veil, 0.45 s down, 0.8 s up */
+.t74-veil { position: fixed; inset: 0; z-index: 9000; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s ease-out; }
+.t74-veil.on { opacity: 1; pointer-events: auto; transition: opacity .45s ease-in; }
+/* tailor (oversight): no chalk outline. The mirror is the lead in the piece (host.outfitPreview) over the cloth; without
+   that render it is the cloth itself, lit like a bolt on the cutting table, with its tag */
+.u-clothes .cs-cloth { background:
+  linear-gradient(115deg, rgba(255,255,255,.10) 0%, transparent 28%, rgba(0,0,0,.22) 46%, transparent 60%, rgba(255,255,255,.07) 74%, rgba(0,0,0,.28) 100%),
+  radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.14), transparent 60%), var(--cloth, #555) !important; }
+.u-clothes .cs-cloth .cs-bolt { position: absolute; left: 10px; bottom: 10px; padding: 3px 8px 4px; background: #efe9dc; color: #1a1a1a; font: 600 12px var(--f-ui); box-shadow: 0 1px 3px rgba(0,0,0,.4); text-transform: none !important; }
+.u-clothes .cs-cloth .cs-look { position: absolute; inset: 4% 0 0; width: 100%; height: 96%; object-fit: contain; object-position: center bottom; opacity: 0; transition: opacity .25s; }
+.u-clothes .cs-cloth.has-look .cs-look { opacity: 1; }
+.u-clothes .cs-cloth.has-look { background: radial-gradient(70% 80% at 50% 40%, #3a3a3a, #141414) !important; }
+.u-clothes .cs-cloth.has-look .weave { opacity: .25; }
+.u-clothes .cs-cloth.has-look .cs-bolt { display: none; }
+body:not(.touch) .u-clothes .cs-cloth.has-look { height: calc(40vh / var(--menu-zoom, 1)) !important; }

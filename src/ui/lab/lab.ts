@@ -28,6 +28,8 @@ async function main() {
   const st = document.createElement('style'); st.textContent = PROMPT_CSS; document.head.appendChild(st);
   const host = new MockHost(input, streets, base, world.heroes);
   const tv = q.get('trav'); if (tv) host.travKind = tv as typeof host.travKind;
+  // ?lead=char.delphine_moore: play as another lead (the Pocketbook board shows all three books)
+  const ld = q.get('lead'); if (ld) (host as unknown as { lead: string }).lead = ld;
   const tm = q.get('touchmode'); if (tm) host.touchMode = tm as typeof host.touchMode;
   if (q.get('ctx') === 'greet') host.greet = true;
   const heat = q.get('heat'); if (heat) host.heatPhase = heat as HeatView['phase'];

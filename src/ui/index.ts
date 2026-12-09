@@ -218,16 +218,31 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     get paused() { return root.state !== 'play' || !!(Modal.current && Modal.current !== choices); },
   };
   savesTab.onLoaded = () => { hub.hide(); title?.close(); root.state = 'play'; };
+  const veil = (() => {
+    const el = document.createElement('div'); el.className = 't74-veil'; document.body.appendChild(el);
+    return {
+      cover: () => new Promise<void>((r) => { el.classList.add('on'); setTimeout(r, 480); }),
+      lift: () => { el.classList.remove('on'); },
+    };
+  })();
   if (o.title) {
     savesTab.canSave = false;
     title = new TitleScreen(input, async (c) => {
       if (c.kind === 'settings' || c.kind === 'credits' || c.kind === 'load') { hub.show(c.kind === 'load' ? 'saves' : c.kind, ['saves', 'settings', 'credits']); return; }
-      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { toast('Could not load the last save'); return; } }
+      // GTA's hand-off: the title fades to black, the game is set up under the black, and the picture fades up on the
+      // first shot that is really playing (never a bare gameplay frame between the menu and the opening)
+      await veil.cover();
+      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } }
       else await host.newGame?.();
       savesTab.canSave = true;
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
-      if (c.kind === 'new' && hasCutscene('m01_opening')) void root.playCutscene('m01_opening');
+      if (c.kind === 'new' && hasCutscene('m01_opening')) {
+        void root.playCutscene('m01_opening');
+        const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 25000) await new Promise((r) => setTimeout(r, 100));
+      }
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      veil.lift();
     }, host.heroes as { id?: string; x: number; z: number; height?: number }[]);
     root.title = title;
   }

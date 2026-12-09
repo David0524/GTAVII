@@ -34,6 +34,8 @@ export class ClothingStore extends Modal {
     const C = this.host.clothing!, v = C.view(this.shop), cash = this.host.inventory().cash;
     const slots = SLOTS.filter((s) => v.pieces.some((p) => p.slot === s));
     const pieces = v.pieces.filter((p) => p.slot === this.slot);
+    // the mirror is never empty: the line's first piece is up until you pick another (oversight: a void at 1080p)
+    if ((!this.pick || !pieces.some((p) => p.id === this.pick!.piece)) && pieces[0]) this.pick = { piece: pieces[0].id, colour: pieces[0].colours[0]?.colour ?? '' };
     const cur = this.pick ? v.pieces.find((p) => p.id === this.pick!.piece) ?? null : null;
     const look = this.pick ? C.preview([this.pick]) : [];
     const items: NavItem[] = [];
@@ -44,9 +46,8 @@ export class ClothingStore extends Modal {
       <section class="cs-list">${pieces.map((p) => row(p, this.pick)).join('') || '<p class="cs-empty">Nothing in this line today.</p>'}</section>
       <aside class="cs-mirror">
         <span class="a-label">In the mirror</span>
-        ${cur ? `<h3 class="a-voice">${esc(cur.name)}</h3><p class="cs-col">${esc(label(cur, this.pick!.colour))}</p>` : '<h3 class="a-voice cs-dim">Pick something to try</h3>'}
-        <div class="cs-words">${look.length ? look.map((w) => `<span>${esc(w)}</span>`).join('') : ''}</div>
-        <p class="cs-note">${look.length ? 'What people on the street will read off you.' : ''}</p>
+        ${cur ? `<div class="cs-cloth" style="--cloth:${swatch(this.pick!.colour)}"><i class="weave"></i>${this.host.outfitPreview ? '<img class="cs-look" alt="">' : ''}<span class="cs-bolt">${esc(label(cur, this.pick!.colour))}</span></div><h3 class="a-voice">${esc(cur.name)}</h3><p class="cs-col">${esc(label(cur, this.pick!.colour))}</p>` : '<h3 class="a-voice cs-dim">Nothing in this line today</h3>'}
+        ${look.length ? `<p class="cs-reads"><span>Reads as</span> ${look.map((w) => esc(w.trim())).filter(Boolean).join(' · ')}</p>` : ''}
         ${cur ? `<div class="cs-price"><span class="a-label">${cur.days ? `Tailored · ready in ${cur.days} day${cur.days > 1 ? 's' : ''}` : 'Off the rail'}</span><b class="a-num">${owned(cur, this.pick!.colour) ? 'Yours' : money(cur.price)}</b></div>` : ''}
         <div class="cs-btns"></div>
         ${v.tailoring?.length ? `<div class="cs-orders"><span class="a-label">At the tailor's</span>${v.tailoring.map((o) => `<div class="cs-order"><b>${esc(o.name)}</b><span>${o.ready ? 'Ready' : `Ready ${esc(o.readyLabel)}`}</span></div>`).join('')}</div>` : ''}
@@ -58,6 +59,15 @@ export class ClothingStore extends Modal {
       items.push({ el: r, activate: () => { this.pick = { piece: p.id, colour: this.pick?.piece === p.id ? this.pick.colour : p.colours[0]?.colour ?? '' }; this.toastMsg = ''; this.render(true); } });
       r.querySelectorAll<HTMLElement>('.cs-sw').forEach((sw) => items.push({ el: sw, activate: () => { this.pick = { piece: p.id, colour: sw.dataset.c! }; this.render(true); } }));
     });
+    // the lead in the piece (characters' render through the engine), when the build has it; the cloth stays behind it
+    const mirror = this.root.querySelector<HTMLImageElement>('.cs-look');
+    if (mirror && cur && this.pick && this.host.outfitPreview) {
+      const want = `${cur.id}|${this.pick.colour}`; mirror.dataset.want = want;
+      this.host.outfitPreview(this.host.player().lead, { piece: cur.id, colour: this.pick.colour }).then((b) => {
+        if (mirror.dataset.want !== want || !mirror.isConnected) return;
+        mirror.src = URL.createObjectURL(b); mirror.onload = () => { URL.revokeObjectURL(mirror.src); mirror.closest('.cs-cloth')?.classList.add('has-look'); };
+      }, () => {});
+    }
     const btns = this.root.querySelector('.cs-btns')!;
     if (cur && this.pick) {
       const have = owned(cur, this.pick.colour);

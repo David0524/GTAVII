@@ -139,18 +139,56 @@ for k, (hd, txt) in enumerate([
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_08.jpg'); page.save(out, quality=82); print(out)
 
 # ---- page 9: the Pocketbook (narrative 2eac1cd6): our phone, RDR2's journal in 1974
-P9 = [('pb/pocketbook_people_hd', 'People, 1080p'), ('pb/pocketbook_jobs_hd', 'Jobs, 1080p'), ('pb/pocketbook_addresses_phone', 'Addresses, iPhone'), ('pb/pocketbook_jobs_phone', 'Jobs, iPhone')]
-page = Image.new('RGB', (W, 100 + 2 * (h + 60) + 330), (18, 18, 18)); d = ImageDraw.Draw(page)
+P9 = [('pb/pocketbook_people_hd', 'Teddy\'s memo book, 1080p'), ('pb/pocketbook_people_phone', 'Teddy\'s book, iPhone: name and tabs on one row, short fade'), ('pb/pocketbook_delphine_hd', 'Delphine\'s steno pad, 1080p (centre line faint)'), ('pb/pocketbook_nick_phone', 'Nick\'s diary, iPhone'), ('pb/clothes_hd', 'Tailor, 1080p: the cloth with the garment drawn on it, Order bar in view'), ('pb/clothes_phone', 'Tailor, iPhone: mirror, read-offs and price fit')]
+page = Image.new('RGB', (W, 100 + 3 * (h + 60) + 330), (18, 18, 18)); d = ImageDraw.Draw(page)
 d.text((pad, 30), 'The Pocketbook (HUD pass 3)', font=f_h, fill=(240, 240, 240))
 d.text((W - pad - 640, 40), 'GTA VI\'s phone, as a 1974 lead would carry it', font=f_s, fill=(160, 160, 160))
 for k, (p, label) in enumerate(P9):
     im = Image.open(os.path.join(root, 'shots/hud3', p + '.png')).convert('RGB'); im = im.resize((col, int(im.height * col / im.width)))
     x = pad + (k % 2) * (col + pad); y = 100 + (k // 2) * (h + 60)
     page.paste(im.crop((0, 0, col, min(h, im.height))), (x, y)); d.text((x, y + min(h, im.height) + 12), label, font=f_l, fill=(240, 194, 58))
-y0 = 100 + 2 * (h + 60) + 10
+y0 = 100 + 3 * (h + 60) + 10
 for k, (hd, txt) in enumerate([
     ('What it is', 'A sub-tab of Pockets: the current lead\'s own book. People (who you\'ve met, where to find them, one note in the lead\'s voice, a KLondike number), Jobs (story and side work; struck through with the result when it\'s done), Addresses (tap one to set the waypoint). Narrative writes every line (75 people, 113 jobs, 40 addresses); a line shows only once its trigger has happened.'),
     ('The hands', 'One book per lead, no webfonts: Teddy\'s black spiral memo book in block capitals, ballpoint, blue rules; Delphine\'s green steno pad in a looped blue hand with the red centre line; Nick\'s burgundy diary in slanted fountain-pen brown on cream with a gilt edge. Silent: the only signal is a small tick on the Pockets tab while a line is unread (user rule).'),
     ('vs GTA VI (primary), GTA V, RDR2', 'GTA VI and V put contacts, jobs and the map on a phone; RDR2 has Arthur\'s journal. A 1974 lead has neither a phone nor a sketchbook: a pocket notebook carries the same jobs (who, what work, where) in the lead\'s own hand, and its addresses drive the same waypoint.')]):
     x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_09.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 10: HUD pass 3 items 5-6: the map drawer and waypoint, settings with a live preview (and the taller phone mirror)
+P10 = [('map/map_wp_phone', 'Map, iPhone: legend shut, the waypoint said plainly, Remove waypoint'), ('map/map_drawer_phone', 'Map, iPhone: the legend pulled out'),
+       ('map/map_place_phone', 'A place: Set waypoint'), ('map/map_place_set_hd', 'The same place once set: Remove waypoint (1080p)'),
+       ('set/settings_subs_hd', 'Settings 1080p: slider bars, preview line with a live caption'), ('set/settings_subs_phone', 'Settings iPhone: 50px rows, the preview opens under the row'),
+       ('set/settings_display_phone', 'Brightness: the six-step card at the value'), ('set/clothes_phone', 'Tailor iPhone: mirror swatch ~40% taller')]
+page = Image.new('RGB', (W, 100 + 4 * (h + 60) + 330), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'Map and settings (HUD pass 3, items 5-6)', font=f_h, fill=(240, 240, 240))
+for k, (p, label) in enumerate(P10):
+    im = Image.open(os.path.join(root, 'shots/hud3', p + '.png')).convert('RGB'); im = im.resize((col, int(im.height * col / im.width)))
+    x = pad + (k % 2) * (col + pad); y = 100 + (k // 2) * (h + 60)
+    page.paste(im.crop((0, 0, col, min(h, im.height))), (x, y)); d.text((x, y + min(h, im.height) + 12), label, font=f_l, fill=(240, 194, 58))
+y0 = 100 + 4 * (h + 60) + 10
+for k, (hd, txt) in enumerate([
+    ('Map', 'On the phone the legend is a drawer: shut, it is one line (Legend · 6 known · 3 new ›) plus the waypoint and Me / Remove waypoint. A place card takes the whole panel while it is open, so its actions are never pushed off; it says Set waypoint, or Remove waypoint when the waypoint is already on it. The card was zoomed twice at 1080p (2.25x); fixed.'),
+    ('Settings', 'Ranges carry a bar. Under the rows sits one preview line for the focused option: what it does, "Applies when ..." for options not live yet, and a live sample where you can see the result: a caption with your size, background, name and colour; the brightness steps; the touch buttons at your size and opacity. On the phone rows are 50px with one line each, and the preview opens under the row.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA V and RDR2 keep a description box under the settings list and draw ranges as bars; GTA VI keeps the same shape, quieter. Their maps keep the legend to the side and toggle the waypoint on the same button. Ours follows that grammar in our own type and colours, no Rockstar assets; the phone drawer is ours, for a 390px-tall screen.')]):
+    x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_10.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 11: HUD pass 3 item 7, title to play in the real game (WebGL2, local), and oversight's two notes on board 10
+P11 = [('title2/hd_01_title', '1080p: the title over the live city'), ('title2/hd_f00', 'New game: down to black in 0.45 s, the game set up under it'),
+       ('title2/hd_f01', 'Up from black on the opening\'s first playing shot (no bare gameplay frame)'), ('title2/hd_f03', 'M1\'s opening, the title card'),
+       ('title2/phone_01_title', 'iPhone: the title'), ('title2/phone_f01', 'iPhone: the opening mid-fade (veil 0.17)'),
+       ('set/clothes_hd', 'Tailor: no chalk outline; the cloth with its tag until characters\' render lands'), ('set/settings_display_phone', 'Settings: "Takes effect in a later update"')]
+page = Image.new('RGB', (W, 100 + 4 * (h + 60) + 330), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'Title to play (HUD pass 3, item 7)', font=f_h, fill=(240, 240, 240))
+for k, (p, label) in enumerate(P11):
+    im = Image.open(os.path.join(root, 'shots/hud3', p + '.png')).convert('RGB'); im = im.resize((col, int(im.height * col / im.width)))
+    x = pad + (k % 2) * (col + pad); y = 100 + (k // 2) * (h + 60)
+    page.paste(im.crop((0, 0, col, min(h, im.height))), (x, y)); d.text((x, y + min(h, im.height) + 12), label, font=f_l, fill=(240, 194, 58))
+y0 = 100 + 4 * (h + 60) + 10
+for k, (hd, txt) in enumerate([
+    ('What was wrong', 'Filmed in the real game: after New game the title vanished and a bare gameplay frame (the lead in the street, no HUD, no bars) sat on screen while M1\'s opening loaded, then the letterbox cut in. That frame was the pop.'),
+    ('The hand-off', 'One black veil: down in 0.45 s on New game or Continue; the game is set up and the title closed under it; it lifts in 0.8 s only once the opening is really playing (or two frames into play for Continue). A failed load lifts it and says so. Filmed at 1080p and iPhone on WebGL2, built locally.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA V and RDR2 go from the menu to black and up into the first cinematic, never through a raw gameplay frame; GTA VI\'s trailers keep the same hard-black grammar. Ours does the same, with our own title and type.')]):
+    x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_11.jpg'); page.save(out, quality=82); print(out)
