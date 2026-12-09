@@ -360,6 +360,12 @@ export class AudioSystem {
    * Seconds a rendered line lasts (cutscene timing; engine c42d0175), or undefined when it isn't rendered (it then
    * plays the placeholder voice, timed by reading speed).
    */
+  /**
+   * Stop every scene line now (skip, preempt, a cutscene ending): each pending dialogue.play() resolves at once and its
+   * subtitle ends as cut. Every play() also settles on its own: when the voice ends, or by a wall-clock watchdog (line
+   * length + 1.5 s) if the audio clock is frozen (suspended or interrupted context, no frame updates).
+   */
+  cutDialogue() { this.dialogue?.system.cut(); }
   voiceDuration(speaker: string, text: string, emotion?: string): number | undefined { return this.voiceLib?.duration(speaker, emotion, text); }
   /**
    * Voices ship in banks loaded on demand. Call at a mission or scene start (or a loading screen) with its dialogue ids

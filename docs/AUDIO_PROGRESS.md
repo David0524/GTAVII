@@ -263,6 +263,44 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## P0: every voice play() settles (oversight, 2026-12-09)
+On engine e5684d87 a dialogue promise could stay pending forever and freeze a mission.
+
+**Cause on audio's side:**
+- `dialogue.play()` resolved only when the voice manager saw the voice end and a reading-time sleep had elapsed. Both run
+  on the AudioContext clock, advanced by the game's frame updates. With the context suspended or interrupted (iOS before
+  the first tap, backgrounding, a phone call), or no frame updates, that clock stops and the promise never settled.
+  `disposeAll` also dropped voices without calling `onEnd`. This predates the voice banks.
+- From the banks (4b3a5071) and preloads (f2e41f7f): bank fetch and decode had no time limit. That couldn't hang a line
+  (`lib.get` always raced a timeout), but `preloadDialogue` and `preloadBarks` awaited the loads directly. If engine
+  awaits them at a mission start, a stalled request would have held that mission start.
+
+**Fixes:**
+- Every `play()` settles. It has a wall-clock watchdog (line length or reading time + 1.5 s), whatever the audio clock does.
+- `audio.cutDialogue()` and `dispose()` settle every pending line at once, including lines still loading their script
+  or bank, and end their subtitles as cut.
+- Script lookup has one 6 s budget; bank fetch 20 s, decode 15 s; `preloadDialogue` and `preloadBarks` resolve within
+  10 s whatever the network does.
+- Overheard conversations get the same watchdog per line.
+
+**`npx tsx tools/audio/voice-settle-check.ts` passes**, real AudioContext in headless Chromium with faults injected by
+request routing. Every case settles in time:
+- ended normally;
+- a line not rendered;
+- bank 404;
+- bank corrupt (decode fails);
+- bank fetch never answers;
+- context suspended;
+- no frame updates;
+- cut and dispose while loading and while speaking;
+- the script fetch never answering;
+- `preloadDialogue` with a dead network.
+
+The suspended-context and no-update cases settle through the watchdog at line + 2 s.
+
+**Main suite:** unchanged, −15.45 / −22.72 LUFS. route-check passed 3 runs of 4; the one failure was on a cold first
+load (a bank arriving after a route fragment's 1.5 s wait), which is the slow-network placeholder case.
+
 ## Recorded room beds per type (oversight queue item 4, 2026-12-09)
 Four CC0 loops: a hospital corridor, an audience in a theater, a movie-theater lobby, and a police teletype with the
 room around it. Each plays under its hero room's recipe in place of the generic apartment air: the ER, the Velvet Moon
