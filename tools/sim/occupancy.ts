@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { InteriorOccupancy, OCC_BUDGET, CHILD_WORDS, isPersonRole, archetypeFor, hoursOf, inHours, type OccSlot, type OccTier } from '../../src/sim/occupancy';
+import { InteriorOccupancy, OCC_BUDGET, CHILD_WORDS, isPersonRole, archetypeFor, hoursOf, inHours, residentSlot, type OccSlot, type OccTier } from '../../src/sim/occupancy';
 
 type Fixture = Record<string, { exits: { x: number; z: number }[]; cells: { name: string; box: number[] }[]; slots: OccSlot[] }>;
 const FIX: Fixture = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures/hero_slots.json'), 'utf8'));
@@ -97,6 +97,17 @@ export function runOccupancyTest(seed = 1974, log = console.log): { fail: string
     report['velvet audience 10:00 / 21:00 (low)'] = `${m.views.filter((v) => v.role === 'public_audience').length} / ${e.views.filter((v) => v.role === 'public_audience').length}`;
     check(m.views.every((v) => v.role !== 'public_audience'), 'cinema: an audience at 10:00');
     check(e.views.length === OCC_BUDGET.low, `cinema: ${e.views.length} shown at 21:00 (budget ${OCC_BUDGET.low})`); }
+  // named residents are story characters: never filled with a stand-in; their schedule says where they are
+  for (const [id, F] of Object.entries(FIX)) for (const s of F.slots) if (/^resident_/.test(s.role) && !/^resident_(lobby|guest|tenant)$/.test(s.role)) check(!isPersonRole(s.role), `${id}: named resident ${s.role} would get a stand-in body`);
+  if (FIX['interior.carmen_apartment']) {
+    const S = FIX['interior.carmen_apartment'].slots, where = (hh: string) => { const r = residentSlot(S, 'resident_carmen', at(hh)); return r ? r.pose ?? 'stand' : 'out'; };
+    const got = ['21:00', '02:00', '06:45', '13:00'].map(where);
+    report['carmen 21:00 / 02:00 / 06:45 / 13:00'] = got.join(' / ');
+    check(got.join() === 'sit,lie,stand,out', `carmen's schedule: ${got.join(', ')} (want sit, lie, stand, out)`);
+  }
+  if (FIX['interior.corwin_lobby']) { const r = run('interior.corwin_lobby', at('20:30'), MON, 'low', 30); report['corwin 20:30'] = r.views.map((v) => v.role).join(' ');
+    check(r.views.some((v) => v.role === 'staff_desk_clerk'), 'corwin: no desk clerk');
+    check(!r.views.some((v) => /odessa|hollis/.test(v.role)), 'corwin: a story resident filled'); }
   log('occupancy', JSON.stringify(report));
   if (fail.length) log('occupancy FAIL', fail.slice(0, 20));
   return { fail, report };

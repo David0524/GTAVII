@@ -70,9 +70,28 @@ export function inHours(hours: [string, string] | undefined, minute: number): bo
  *  vehicles, anything that would be a child). */
 export function isPersonRole(role: string): boolean {
   if (NOT_PEOPLE.test(role) || CHILD_WORDS.test(role)) return false;
-  return /^(staff_|public_|resident)/.test(role) || GENERIC.has(role);
+  return /^(staff_|public_)/.test(role) || GENERIC_RESIDENT.test(role) || GENERIC.has(role);
 }
-const isStaff = (role: string) => /^staff_/.test(role) || /^resident/.test(role) || (GENERIC.has(role) && !/customer|patron|diner/.test(role));
+/** Unnamed residents (lobby sitters, tenants) are generic people; `resident_<name>` (resident_carmen, resident_nick,
+ *  resident_odessa...) is a story character: never a stand-in body, only a schedule (residentSlot). */
+export const GENERIC_RESIDENT = /^resident(_lobby|_guest|_tenant)?$/;
+/**
+ * Where a named resident is at this minute, from their slots' hours (sofa evenings, bed at night, kitchen mornings):
+ * the slot whose hours hold it (the latest-starting one where two overlap: up and in the kitchen at 06:45, not still
+ * in bed), or null when they're out. Narrative / characters place the real character there.
+ */
+export function residentSlot(slots: readonly OccSlot[], role: string, minute: number): OccSlot | null {
+  let best: OccSlot | null = null, bestStart = -1;
+  const m = ((minute % 1440) + 1440) % 1440;
+  for (const s of slots) {
+    if (s.role !== role || !inHours(s.hours, minute)) continue;
+    const a = s.hours ? hhmm(s.hours[0]) : 0, since = (m - a + 1440) % 1440; // (how long this window has been open)
+    const score = 1440 - since;
+    if (score > bestStart) { bestStart = score; best = s; }
+  }
+  return best;
+}
+const isStaff = (role: string) => /^staff_/.test(role) || GENERIC_RESIDENT.test(role) || (GENERIC.has(role) && !/customer|patron|diner/.test(role));
 
 /**
  * How full a public role is at this hour (0..1). weekday: 0 = Sunday ... 5 = Friday (payday). The shapes:
@@ -131,6 +150,8 @@ export class InteriorOccupancy {
     for (const L of lines.values()) { L.places.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); L.servers = slots.filter((s) => s.serves === L.id); }
     this.heroes.set(interior, { id: interior, exits, slots, byId, people: new Map(), lines, hourKey: -1 });
   }
+  /** A named resident's slot now (see residentSlot), in the hero's world-space slots; null if not shown or out. */
+  residentAt(interior: string, role: string, minute: number): OccSlot | null { const H = this.heroes.get(interior); return H ? residentSlot(H.slots, role, minute) : null; }
   /** Its rooms streamed out: everyone inside goes. */
   hide(interior: string) { this.heroes.delete(interior); }
   shown(): string[] { return [...this.heroes.keys()]; }

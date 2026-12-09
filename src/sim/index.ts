@@ -838,6 +838,10 @@ export class Simulation {
   interiorShown(interiorId: string, slots: OccSlot[], exits: { x: number; z: number }[] = []): void {
     (this.occ ??= new InteriorOccupancy(this.opts.seed >>> 0)).show(interiorId, slots, exits);
   }
+  /** Where a named resident (resident_carmen, resident_nick...) is in that interior now: the slot for the hour (sofa,
+   *  bed, kitchen; world space, yaw = facing (sin, cos)), or null when out or the interior isn't shown. The sim never
+   *  puts a stand-in body there: narrative / characters place the character. */
+  residentSpot(interiorId: string, role: string): OccSlot | null { return this.occ?.residentAt(interiorId, role, this.calDay * 1440 + this.minute) ?? null; }
   /** Its rooms streamed out: its occupants go. */
   interiorHidden(interiorId: string): void { this.occ?.hide(interiorId); }
   /** How many occupants are drawn per hero: low 10 (8-12 asked), medium 20, high 40. */
