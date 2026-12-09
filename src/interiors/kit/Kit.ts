@@ -667,9 +667,13 @@ export class Kit {
         this.m.quad([rx - px * 0.03, y0 + 0.9, rz - pz * 0.03], [dirX * L, rise, dirZ * L], [px * 0.06, 0, pz * 0.06], [0, 1, 0], rm, 99);
         this.m.quad([rx - px * 0.03, y0 + 0.84, rz - pz * 0.03], [dirX * L, rise, dirZ * L], [0, 0.06, 0], [-px, 0, -pz], rm, 99);
         this.m.quad([rx + px * 0.03, y0 + 0.84, rz + pz * 0.03], [dirX * L, rise, dirZ * L], [0, 0.06, 0], [px, 0, pz], rm, 99);
-        for (let k = 0; k < (this.low ? 0 : n); k += 2) {   // Low: no balusters (phone budget; the handrail stays)
+        // balusters every other step; Low (phone budget): the end posts plus one every 4th tread, so the rail never floats
+        const posts: number[] = [];
+        if (this.low) { for (let k = 0; k < n; k += 4) posts.push(k); if (n > 1 && posts[posts.length - 1] !== n - 1) posts.push(n - 1); }
+        else for (let k = 0; k < n; k += 2) posts.push(k);
+        for (const k of posts) {
           const s = (k + 0.5) * run, yy = y0 + (k + 1) * rh;
-          this.box(rx + dirX * s - 0.015, yy, rz + dirZ * s - 0.015, rx + dirX * s + 0.015, yy + 0.86 - 0.5 * rh, rz + dirZ * s + 0.015, M.paintDarkGreen, { occlude: false });
+          this.box(rx + dirX * s - 0.015, yy, rz + dirZ * s - 0.015, rx + dirX * s + 0.015, yy + 0.86 - 0.5 * rh, rz + dirZ * s + 0.015, M.paintDarkGreen, { occlude: false, ...(this.low ? { faces: F.ALL & ~(F.PY | F.NY) } : {}) });   // Low: ends hidden by tread and rail
         }
         this.addCol({ c: [x + dirX * L / 2 + px * (side ? w : 0), y0 + rise / 2 + 0.5, z + dirZ * L / 2 + pz * (side ? w : 0)], h: [0.03, 0.5, len / 2], yaw, pitch });
       }

@@ -140,7 +140,7 @@ export function genVelvetMoon(c: GenCtx) {
       // on the aisle face of the end standards (theatreRow: seats every 0.54 m from x0 + 0.27, a standard at each seat's edge);
       // they hung 4 cm out in the aisle before (validator)
       const sx0 = ax0 + 0.9 + 0.27, sEnd = sx0 + Math.floor((a0 - sx0) / 0.54) * 0.54 + 0.27, sStart = sx0 + Math.ceil((a1 - sx0) / 0.54) * 0.54 - 0.27;
-      for (const ex of [sEnd + 0.02, sStart - 0.06]) k.box(ex, y + 0.12, z + 0.5, ex + 0.04, y + 0.2, z + 0.7, tint(M.bulb, '#ffb060', { e: 1.4 }), { occlude: false });
+      for (const ex of [sEnd + 0.02, sStart - 0.06]) { k.box(ex, y + 0.12, z + 0.5, ex + 0.04, y + 0.2, z + 0.7, tint(M.bulb, '#ffb060', { e: 1.4 }), { occlude: false }); if (k.low) k.box(ex, y, z + 0.55, ex + 0.04, y + 0.12, z + 0.65, tint(M.black, '#1a1614'), { occlude: false }); }   // Low: no end standards, so a short post to the tread
       if (q % 2 === 0) k.light((a0 + a1) / 2, y + 0.25, z + 0.4, [1.0, 0.7, 0.4], 0.35, 'bulb');
       k.box(a0 + 0.15, y + 0.003, z, a1 - 0.15, y + 0.008, z + 0.92, tint(M.carpetRed, '#4a1012'), { occlude: false });
     }

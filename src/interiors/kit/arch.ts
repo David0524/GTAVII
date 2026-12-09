@@ -104,7 +104,7 @@ export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number,
   };
   for (const [q, x] of xs.entries()) {
     const up = r() < 0.12, torn = r() < 0.08;
-    if (k.low) { k.box(x - 0.24, y + 0.05, z - 0.02, x + 0.24, y + 0.45, z + 0.42, plush, { occlude: false }); k.box(x - 0.24, y + 0.4, z - 0.12, x + 0.24, y + 0.95, z - 0.02, plush, { occlude: false }); if (rim > 0.02) k.box(x - 0.24, y + 0.95, z - 0.12, x + 0.24, y + 0.96, z - 0.02, RIM, { occlude: false }); continue; }
+    if (k.low) { k.box(x - 0.22, y, z + 0.04, x + 0.22, y + 0.06, z + 0.36, iron, { occlude: false }); k.box(x - 0.24, y + 0.05, z - 0.02, x + 0.24, y + 0.45, z + 0.42, plush, { occlude: false }); k.box(x - 0.24, y + 0.4, z - 0.12, x + 0.24, y + 0.95, z - 0.02, plush, { occlude: false }); if (rim > 0.02) k.box(x - 0.24, y + 0.95, z - 0.12, x + 0.24, y + 0.96, z - 0.02, RIM, { occlude: false }); continue; }   // Low: a dark seat base on the tread under the block (no standards)
     const runStart = q === 0 || x - xs[q - 1] > pitch + 0.01, runEnd = q === xs.length - 1 || xs[q + 1] - x > pitch + 0.01;
     standard(x - pitch / 2, runStart);
     if (runEnd) standard(x + pitch / 2, true);

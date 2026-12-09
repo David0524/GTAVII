@@ -44,7 +44,7 @@ export function genBank(c: GenCtx) {
   // art pass v2 (3 Dec): a coffered ceiling with a rosette at each crossing and globe pendants hung from every other one;
   // pilasters, panel mouldings and a cornice round three walls; bronze sconces in the bays of the long wall
   const pts = ceilingCoffers(k, x0, WALL_T, x1, z1, H, 2.0, tint(M.plasterCream, '#e0d4bc'), tint(M.plasterCream, '#d0c0a0'));
-  pts.forEach(([px, pz], q) => { if (q % 3 === 0 && !(px < ox1 + 0.3 && pz < oz1 + 0.3)) C.globePendant(k, px, pz, H - 0.3, 1.3, BRONZE, 0.75, 0); });   // v5: dimmer globes, the sconces carry the walls
+  pts.forEach(([px, pz], q) => { if (q % 3 === 0 && !(px < ox1 + 0.3 && pz < oz1 + 0.3)) C.globePendant(k, px, pz, k.low ? H - 0.24 : H - 0.3, 1.3, BRONZE, 0.75, 0);   /* Low has a thinner (or no) rosette: hang from the beam underside */ });   // v5: dimmer globes, the sconces carry the walls
   const WB = { pilaster: tint(M.marble, '#c8bca8'), panel: tint(M.marble, '#b8ac98'), cornice: tint(M.plasterCream, '#e0d4bc'), y0: 1.1, every: 2.4 };
   wallBreakup(k, x0, z1, x0, oz1 + 0.1, 1, 0, 0, H, WB);
   wallBreakup(k, x1, WALL_T, x1, z1, -1, 0, 0, H, { ...WB, panels: false });

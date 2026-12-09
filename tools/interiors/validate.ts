@@ -23,7 +23,7 @@ for (const id of ids) {
   const buf = fs.readFileSync(path.join(ROOT, `public/data/chunks/${pick.b.i}_${pick.b.j}.bin`));
   const rec = readChunk(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)).buildings.find((x) => x.id === pick.b.id);
   const ring = rec ? Array.from(rec.rings[0], (v, k) => v + ((k % 2 ? pick.b.j : pick.b.i) + 0.5) * 200) : null;
-  const b = buildInterior({ unit: pick.u, building: pick.b, quality: 'high', ring, street: '', debug: true });
+  const b = buildInterior({ unit: pick.u, building: pick.b, quality: (process.env.QUALITY as 'high' | 'low') ?? 'high', ring, street: '', debug: true });
   const issues = validateBuilt(b);
   const by = (k: string) => issues.filter((i) => i.kind === k);
   console.log(`\n${id}: floating ${by('floating').length}, scale ${by('scale').length}, camera ${by('camera').length}, door ${by('door').length}`);
