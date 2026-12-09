@@ -218,7 +218,18 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     // the third colour dresses an outer layer the text named without a colour (it fell back to charcoal: every
     // cast cardigan and jacket was the same near-black, board 80)
     if (outfit.outer && outfit.outer.fabric.color === CLOTH.charcoal && pal[2]) outfit.outer.fabric = { ...outfit.outer.fabric, color: pal[2] };
+    // but a colour the wardrobe text names for a garment wins over the palette's order: "a gray print dress" came out
+    // in the palette's second colour, a skin-like beige that read as a bare chest under Albertine's open coat (board 110d)
+    const clauses = (visualText ?? '').toLowerCase().split(/,|;| over | under | with | and /);
+    const named = (re: RegExp) => { for (const c of clauses) if (re.test(c)) return { c: colourIn(c), print: /\bprint|floral|flowered/.test(c) }; return null; };
+    const dn = outfit.dress ? named(/\bdress\b/) : null;
+    if (dn?.c) { outfit.bottom.fabric = { ...outfit.bottom.fabric, color: dn.c, ...(dn.print ? { pattern: 'floral' as const, color2: cloth('#d8d2c4'), scale: 0.012 } : {}) }; outfit.top.fabric = outfit.bottom.fabric; }
+    const on = outfit.outer ? named(/coat|jacket|cardigan|blazer/) : null;
+    if (on?.c && outfit.outer) outfit.outer.fabric = { ...outfit.outer.fabric, color: on.c };
   }
+  // an older woman's dress sits high at the throat (1970s day dresses past 55: a jewel or crew neck); the blouse's open
+  // collar dropped 4-8 cm and left a pale V of skin and a jagged cut edge under an open coat
+  if (outfit.dress && female && age >= 55 && outfit.top.collar !== 'crew') { outfit.top.collar = 'crew'; outfit.top.open = 0; }
   if (!first) finishCast(outfit, seed, visualText ?? '');
   // a bag colour named in the sheet's props ('black handbag')
   for (const pr of e.visual?.props ?? []) if (/handbag|purse|pocketbook|\bbag\b/i.test(pr)) { const c = colourIn(pr.toLowerCase()); if (c) outfit.bagColor = c; }
