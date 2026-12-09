@@ -17,7 +17,7 @@ import { W as WEAR } from '../../kit/wear';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
-import { type GenCtx, WALL_T, PARTY } from '../common';
+import { type GenCtx, WALL_T, PARTY, coarse } from '../common';
 import { facadeOpenings } from '../../facade';
 import * as FS from './foreshadow';
 import * as CV from '../../kit/civic';
@@ -67,9 +67,6 @@ function roundTable(k: Kit, x: number, z: number, r: () => number) {
   k.cyl(x, 0.75, z + 0.32, 0.05, 0.015, tint(M.glass, '#c8d0c8'), 10);
   k.obox(x - 0.05, 0.85, z - 0.3, 0.05, 0.1, 0.004, 0.3, tint(M.paper, '#f0e4c8'));
 }
-
-/** Low: coarser tessellation for the big shells and trims. */
-function coarse(k: Kit, t: number, fn: () => void) { const t0 = k.tess; if (k.low) k.tess = t; fn(); k.tess = t0; }
 
 export function genPennsylvanian(c: GenCtx) {
   const { k, unit: u, r } = c;

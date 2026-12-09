@@ -15,7 +15,7 @@ import { M, type Mat, tint } from '../../kit/materials';
 import * as P from '../../kit/props';
 import * as D from '../../kit/dress';
 import { deskLamp } from '../../kit/sets';
-import { type GenCtx, WALL_T, PARTY } from '../common';
+import { type GenCtx, WALL_T, PARTY, coarse } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import * as FS from './foreshadow';
 import { towerLayout } from '../../layout';
@@ -83,7 +83,7 @@ export function genLisle(c: GenCtx) {
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, '5th Ave office lobby (Lisle & Associates, 11)');
   // ------------------------------------------------ the core: stairs (the freight stairs) and the elevator to 11
   const f = Math.max(1, Math.min(10, L.floors - 1)), y0 = f * L.fh, H = Math.min(3.3, L.fh - 0.3);
-  const stairs = stairTower(c, L, lobby, [f]);
+  const stairs = coarse(k, 2.2, () => stairTower(c, L, lobby, [f]));   // Low: 15 floors of fire stair, coarse walls
   k.elevator('elevator', ex, zl + 0.75, [0, y0], { w: 1.4, d: 1.3, yaw: 0, labels: ['L', `${f + 1}`] });
   // ------------------------------------------------ the 11th floor suite
   const zc = zl - 1.8;                                                                  // corridor band zc..zl
@@ -117,7 +117,7 @@ export function genLisle(c: GenCtx) {
       const wx0 = rm.a + w.s0, wx1 = rm.a + w.s1;
       k.box(wx0, y0 + 0.8, WALL_T + 0.02, wx1, y0 + 2.5, WALL_T + 0.035, M.glass, { glass: true, occlude: false });
       k.box(wx0 - 0.05, y0 + 0.76, WALL_T + 0.02, wx1 + 0.05, y0 + 0.8, WALL_T + 0.22, M.enamelWhite, { occlude: false });
-      for (let y = y0 + 2.45; y > y0 + 1.6; y -= 0.05) k.box(wx0, y, WALL_T + 0.08, wx1, y + 0.012, WALL_T + 0.1, tint(M.enamelCream, '#e8e0cc'), { occlude: false });
+      for (let y = y0 + 2.45; y > y0 + 1.6; y -= k.low ? 0.1 : 0.05) k.box(wx0, y, WALL_T + 0.08, wx1, y + 0.012, WALL_T + 0.1, tint(M.enamelCream, '#e8e0cc'), { occlude: false });
       k.portalRect(cell, -1, wx0, WALL_T, wx1, WALL_T, y0 + 0.8, y0 + 2.5);
     }
     if (rm.door) {

@@ -326,6 +326,7 @@ export class Kit {
    * r = chamfer size (clamped to a third of the smallest half-extent).
    */
   bbox(cx: number, cy: number, cz: number, hx: number, hy: number, hz: number, yaw: number, mat: Mat, r = 0.012, o: BoxOpts = {}) {
+    if (this.low && Math.min(r, hx / 3, hy / 3, hz / 3) < 0.008) return this.obox(cx, cy, cz, hx, hy, hz, yaw, mat, o);   // Low: a sub-centimetre bevel is invisible; 12 tris instead of the bevelled box
     this.countProp();
     cy += this.oy;
     r = Math.min(r, hx / 3, hy / 3, hz / 3);

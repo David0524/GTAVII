@@ -219,6 +219,10 @@ export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
           for (let q = 0; q < n && x < len - 0.1; q++) { pbox(k, f, x, y, d * 0.2, x + ww, y + hh, d * 0.85, col); if (!k.low) pbox(k, f, x + ww * 0.15, y + hh * 0.3, d * 0.2 - 0.003, x + ww * 0.85, y + hh * 0.7, d * 0.2, lab, { occlude: false }); x += ww + 0.01; } x += 0.03; }
       } else {
         const ww = r.range(0.1, 0.24), hh = r.range(0.12, Math.min(0.34, (h - 0.25) / lv - 0.05)), n = r.int(2, 5), lab = LABEL[Math.floor(r.next() * LABEL.length)];
+        if (k.low) {   // Low: the run of facings as one block (same rolls, same extent)
+          const xs = x; for (let q = 0; q < n && x < len - 0.08; q++) { r.range(-0.004, 0.004); x += ww + 0.006; }
+          if (x > xs) pbox(k, f, xs, y, d * 0.1, x - 0.006, y + hh, d * 0.9, col); x += 0.03; continue;
+        }
         for (let q = 0; q < n && x < len - 0.08; q++) {                                 // facings: a run of the same packet, label panel and a top band
           const j = r.range(-0.004, 0.004);
           pbox(k, f, x, y, d * 0.1 + j, x + ww, y + hh, d * 0.9, col);
