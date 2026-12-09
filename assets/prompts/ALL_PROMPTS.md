@@ -1050,90 +1050,90 @@ Create a typed police station-house notice: black typewriter capitals (period of
 
 ### 094. `int.precinct_memo_1` · priority 2 · status: **todo**
 - **file:** `int_precinct_memo_1.png` · **size:** 730×1000 (0.73:1) · **owner:** interiors
-- **use:** interior.station_house_desk: cork-board memo (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_1.png
-- **text policy:** exact · **text:** `TOUR CHANGES / IN WRITING / TO THE C.O. / NO EXCEPTIONS`
-- **accept:** text letter-perfect and legible at 512 px; the sign fills the frame; no real brand or logo; 1974-plausible materials only
+- **use:** Midtown Central station house (interior.station_house_desk): small cork-board memo 1 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_1.png
+- **text policy:** exact · **text:** `LOST AND FOUND / BLACK UMBRELLA, BROWN SATCHEL / SEE PROPERTY CLERK`
+- **accept:** text letter-perfect and legible at 512 px; the paper fills the frame; no real brand or logo; 1974-plausible materials only
 - **prompt:**
 
 ```text
-Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on white typing paper, pinned to a cork board with one thumbtack, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: "TOUR CHANGES / IN WRITING / TO THE C.O. / NO EXCEPTIONS". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
+Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on white index card, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: "LOST AND FOUND / BLACK UMBRELLA, BROWN SATCHEL / SEE PROPERTY CLERK". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
 ```
 
 ### 095. `int.precinct_memo_2` · priority 2 · status: **todo**
 - **file:** `int_precinct_memo_2.png` · **size:** 730×1000 (0.73:1) · **owner:** interiors
-- **use:** interior.station_house_desk: cork-board memo (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_2.png
-- **text policy:** exact · **text:** `PLAINCLOTHES DETAIL / REPORTS TO LT. WURTZ ONLY / NO QUESTIONS AT THE DESK`
-- **accept:** text letter-perfect and legible at 512 px; the sign fills the frame; no real brand or logo; 1974-plausible materials only
+- **use:** Midtown Central station house (interior.station_house_desk): small cork-board memo 2 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_2.png
+- **text policy:** exact · **text:** `SOFTBALL / MIDTOWN CENTRAL vs. MADISON SQ. / SAT 10 A.M. / RANDALL'S ISLAND`
+- **accept:** text letter-perfect and legible at 512 px; the paper fills the frame; no real brand or logo; 1974-plausible materials only
 - **prompt:**
 
 ```text
-Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on white typing paper, pinned to a cork board with one thumbtack, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: "PLAINCLOTHES DETAIL / REPORTS TO LT. WURTZ ONLY / NO QUESTIONS AT THE DESK". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
+Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on pale blue paper, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: "SOFTBALL / MIDTOWN CENTRAL vs. MADISON SQ. / SAT 10 A.M. / RANDALL'S ISLAND". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
 ```
 
 ### 096. `int.precinct_memo_3` · priority 2 · status: **todo**
 - **file:** `int_precinct_memo_3.png` · **size:** 730×1000 (0.73:1) · **owner:** interiors
-- **use:** interior.station_house_desk: cork-board memo (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_3.png
-- **text policy:** exact · **text:** `LOST / BLUE THERMOS / SEE OSTROWSKI`
-- **accept:** text letter-perfect and legible at 512 px; the sign fills the frame; no real brand or logo; 1974-plausible materials only
+- **use:** Midtown Central station house (interior.station_house_desk): small cork-board memo 3 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_3.png
+- **text policy:** exact · **text:** `RETIREMENT RACKET / SGT. F. DOLAN — 22 YEARS / FRI. AFTER THE 4 TO 12 / $5 A HEAD`
+- **accept:** text letter-perfect and legible at 512 px; the paper fills the frame; no real brand or logo; 1974-plausible materials only
 - **prompt:**
 
 ```text
-Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on off-white paper (#f0ecdc), pinned to a cork board with one thumbtack, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: "LOST / BLUE THERMOS / SEE OSTROWSKI". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
+Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on pink paper, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: "RETIREMENT RACKET / SGT. F. DOLAN — 22 YEARS / FRI. AFTER THE 4 TO 12 / $5 A HEAD". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
 ```
 
 ### 097. `int.precinct_memo_4` · priority 2 · status: **todo**
 - **file:** `int_precinct_memo_4.png` · **size:** 730×1000 (0.73:1) · **owner:** interiors
-- **use:** interior.station_house_desk: cork-board memo (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_4.png
-- **text policy:** exact · **text:** `COURT DATES / WEEK OF JUNE 24 / CHECK WITH DESK / PART 1A - 100 CENTRE ST.`
-- **accept:** text letter-perfect and legible at 512 px; the sign fills the frame; no real brand or logo; 1974-plausible materials only
+- **use:** Midtown Central station house (interior.station_house_desk): small cork-board memo 4 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_4.png
+- **text policy:** exact · **text:** `REMINDER / MEMO BOOKS SIGNED BY THE / DESK OFFICER EVERY TOUR`
+- **accept:** text letter-perfect and legible at 512 px; the paper fills the frame; no real brand or logo; 1974-plausible materials only
 - **prompt:**
 
 ```text
-Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on white typing paper, pinned to a cork board with one thumbtack, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: "COURT DATES / WEEK OF JUNE 24 / CHECK WITH DESK / PART 1A - 100 CENTRE ST.". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
+Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on white typing paper, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: "REMINDER / MEMO BOOKS SIGNED BY THE / DESK OFFICER EVERY TOUR". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
 ```
 
 ### 098. `int.precinct_memo_5` · priority 2 · status: **todo**
 - **file:** `int_precinct_memo_5.png` · **size:** 730×1000 (0.73:1) · **owner:** interiors
-- **use:** interior.station_house_desk: cork-board flyer (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_5.png
-- **text policy:** exact · **text:** `BLOOD DRIVE / PENNINGTON GENERAL / FRIDAY JUNE 28`
-- **accept:** text letter-perfect and legible at 512 px; the sign fills the frame; no real brand or logo; 1974-plausible materials only
+- **use:** Midtown Central station house (interior.station_house_desk): small cork-board memo 5 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_5.png
+- **text policy:** exact · **text:** `CAR 1104 / BRAKES PULL LEFT / DO NOT ASSIGN / — MOTOR POOL`
+- **accept:** text letter-perfect and legible at 512 px; the paper fills the frame; no real brand or logo; 1974-plausible materials only
 - **prompt:**
 
 ```text
-Create a 1970s offset-printed public poster: bold sans-serif headline, two-color print on pale rose paper (#e8c8c0) in red and black, pinned to a cork board with one thumbtack, slightly faded. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: "BLOOD DRIVE / PENNINGTON GENERAL / FRIDAY JUNE 28". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
+Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on manila tag stock, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: "CAR 1104 / BRAKES PULL LEFT / DO NOT ASSIGN / — MOTOR POOL". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
 ```
 
 ### 099. `int.precinct_memo_6` · priority 2 · status: **todo**
 - **file:** `int_precinct_memo_6.png` · **size:** 730×1000 (0.73:1) · **owner:** interiors
-- **use:** interior.station_house_desk: cork-board memo (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_6.png
-- **text policy:** exact · **text:** `RADIO DISCIPLINE / 10-CODES ONLY / KEEP IT SHORT`
-- **accept:** text letter-perfect and legible at 512 px; the sign fills the frame; no real brand or logo; 1974-plausible materials only
+- **use:** Midtown Central station house (interior.station_house_desk): small cork-board memo 6 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_6.png
+- **text policy:** exact · **text:** `BLOOD DRIVE / JUNE 26 / BASEMENT GYM / GIVE ONE PINT`
+- **accept:** text letter-perfect and legible at 512 px; the paper fills the frame; no real brand or logo; 1974-plausible materials only
 - **prompt:**
 
 ```text
-Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on white typing paper, pinned to a cork board with one thumbtack, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: "RADIO DISCIPLINE / 10-CODES ONLY / KEEP IT SHORT". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
+Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on white paper with a red cross drawn in marker, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: "BLOOD DRIVE / JUNE 26 / BASEMENT GYM / GIVE ONE PINT". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
 ```
 
 ### 100. `int.precinct_memo_7` · priority 2 · status: **todo**
 - **file:** `int_precinct_memo_7.png` · **size:** 730×1000 (0.73:1) · **owner:** interiors
-- **use:** interior.station_house_desk: cork-board flyer (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_7.png
-- **text policy:** exact · **text:** `BOWLING LEAGUE / TUESDAYS 8 P.M. / LANES ON 8 AVE`
-- **accept:** text letter-perfect and legible at 512 px; the sign fills the frame; no real brand or logo; 1974-plausible materials only
+- **use:** Midtown Central station house (interior.station_house_desk): small cork-board memo 7 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_7.png
+- **text policy:** exact · **text:** `PLAINCLOTHES DETAIL / REPORTS TO LT. WURTZ ONLY / NO QUESTIONS AT THE DESK`
+- **accept:** text letter-perfect and legible at 512 px; the paper fills the frame; no real brand or logo; 1974-plausible materials only
 - **prompt:**
 
 ```text
-Create a 1970s offset-printed public poster: bold sans-serif headline, two-color print on pale blue paper (#c8d8e8) in navy, pinned to a cork board with one thumbtack, slightly faded. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: "BOWLING LEAGUE / TUESDAYS 8 P.M. / LANES ON 8 AVE". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
+Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on white typing paper, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: "PLAINCLOTHES DETAIL / REPORTS TO LT. WURTZ ONLY / NO QUESTIONS AT THE DESK". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
 ```
 
 ### 101. `int.precinct_memo_8` · priority 2 · status: **todo**
 - **file:** `int_precinct_memo_8.png` · **size:** 730×1000 (0.73:1) · **owner:** interiors
-- **use:** interior.station_house_desk: cork-board memo (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_8.png
-- **text policy:** exact · **text:** `CAR 14-2 / IN THE SHOP / AGAIN / USE 14-5`
-- **accept:** text letter-perfect and legible at 512 px; the sign fills the frame; no real brand or logo; 1974-plausible materials only
+- **use:** Midtown Central station house (interior.station_house_desk): small cork-board memo 8 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_8.png
+- **text policy:** exact · **text:** `FOR SALE / '68 OSTRANDER, 41,000 MI. / $900 OR BEST / SEE PTL. WEBB`
+- **accept:** text letter-perfect and legible at 512 px; the paper fills the frame; no real brand or logo; 1974-plausible materials only
 - **prompt:**
 
 ```text
-Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on manila tag stock, pinned to a cork board with one thumbtack, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: "CAR 14-2 / IN THE SHOP / AGAIN / USE 14-5". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
+Create a small handwritten memo: blue ballpoint capitals on lined notebook paper, handwritten in ballpoint, pinned to a cork board with one thumbtack, aged. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: "FOR SALE / '68 OSTRANDER, 41,000 MI. / $900 OR BEST / SEE PTL. WEBB". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.
 ```
 
 ### 102. `int.precinct_notice_booking` · priority 2 · status: **todo**
