@@ -384,9 +384,10 @@ export class GameHud {
 
   /** Subtitle (N3 channels). Respects mode (off / scene only / all), names, colours, background, size. */
   subtitle(speaker: string, text: string, channel: 'scene' | 'ambient' = 'scene', seconds = Math.max(2.2, text.length / 14)) {
-    if (channel === 'ambient') { this.ambT = seconds; if (this.radioT > 0) { this.radioT = 0; this.show('.u-radio', false); } }
     const mode = uiSettings.get('subtitleMode');
     if (!uiSettings.get('subtitles') || mode === 'off' || (mode === 'scene' && channel === 'ambient')) return;
+    // only a line that is actually printed takes the radio line's place (captions off: the radio line still prints)
+    if (channel === 'ambient') { this.ambT = seconds; if (this.radioT > 0) { this.radioT = 0; this.show('.u-radio', false); } }
     const lead = this.host.party().find((l) => l.short === speaker || l.name === speaker || l.id === speaker);
     const name = lead?.short ?? speaker;
     const col = uiSettings.get('subtitleSpeakerColours') ? ` style="color:${speakerColour(lead?.id ?? name)}"` : '';
