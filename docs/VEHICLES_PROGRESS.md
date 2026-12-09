@@ -1850,3 +1850,16 @@ Board: `shots/vehicles/interior_pass2c.jpg`. The first three frames are from the
   - At night, when the player's cab has its engine on, a dim practical (0.22 of the dome lamp, 45 cm behind the dome point) lights the compartment. It takes a dome slot: on Medium, that slot also serves the dash spill.
   - The blurred blocks in the partition glass are the real view through the partition and windshield.
 - **Column:** a turned lathe column (flared boot, ribbed collar, shroud stopping short of the hub). A turn-signal stalk with a black tip, and a tapered shift lever with a larger knob.
+
+### Damage follow-ups (oversight notes on round 3 damage)
+
+Board: `shots/vehicles/damage_followups.jpg` (wall 10 m/s, wall 14 m/s, street pole 10 m/s; the obstacle is in frame).
+
+- **Debris:** impacts of step 2 and up throw a burst of glass and lens shards from the contact point. Lamp hits throw more and larger pieces (60 on a step-3 lamp hit, 14 on a step-2 hit, 30 or 6 elsewhere). The shards settle on the road and stay for about 45 s. Low quality skips the burst.
+- **Paint chips:** the body shader reads up to 8 dent slots per car (`DENT_SLOTS`; position, radius and amount). It chips paint to primer or bare metal along each dent's rim, and inside the dent where the crumple folds sharply. The chips use a Worley mask, so they come out as flakes rather than a ring. Dents close together share a slot. Repair clears the slots.
+- **Obstacle-shaped dents:** `obstacleShape(collider)` sorts what the car hit into a pole, a flat surface or other.
+  - **Pole** (a thin cuboid or capsule/cylinder): a narrow channel about the pole's width, pushed in along the travel direction. It is 1.35× deeper than a plain dent and folds the bumper and grille into a V. Only about a third of the broad zone crumple is applied (`poleRelief`), so the V is the main read.
+  - **Flat** (a wall or a large box): a wide dent with a flat floor along the surface's normal, so the nose flattens.
+- **Bumpers** can now take local dents (they are cloned on the first dent and restored on repair).
+- **Scuffs:** paint streak cards now come only from scrapes (low dv, long contact), not crashes. This fixes streaks that stuck out of crumpled corners.
+- **Still behind GTA:** no torn sheet metal or exposed inner structure. The crumple is a vertex morph plus local displacement, not a soft-body sim.

@@ -13,6 +13,8 @@ type N = any;
 const fu = (v: number) => uniform(v);
 const v3u = () => uniform(new THREE.Vector3());
 type FloatUniform = ReturnType<typeof fu>;
+const v4u = () => uniform(new THREE.Vector4());
+type Vec4Uniform = ReturnType<typeof v4u>;
 
 /** Per-vehicle uniforms the damage and weather systems drive. */
 export interface MatUniforms {
@@ -25,7 +27,10 @@ export interface MatUniforms {
   rust: FloatUniform;
   /** Tinted glass (garage mod): 0 clear, 1 dark (cabin barely visible). */
   tint: FloatUniform;
+  /** The last DENT_SLOTS dents (body local): centre + radius, and depth (m), for the paint chips along their creases. */
+  dents: { p: Vec4Uniform[]; a: Vec4Uniform[] };
 }
+export const DENT_SLOTS = 8;
 
 /**
  * Where rust starts on a body (local space): the wheel-arch lips (up to 3 axles, |x| mirrored)
@@ -428,7 +433,8 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   }
   if (q === 'ultra' && !TEX) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
   const s = sharedMats(q);
-  const u: MatUniforms = { dirt: uniform(o.dirt), wet: uniform(0), burnt: uniform(0), cracked: uniform(0), age: uniform(o.wear?.age ?? 0), rust: uniform(o.wear?.rust ?? 0), tint: uniform(0) };
+  const u: MatUniforms = { dirt: uniform(o.dirt), wet: uniform(0), burnt: uniform(0), cracked: uniform(0), age: uniform(o.wear?.age ?? 0), rust: uniform(o.wear?.rust ?? 0), tint: uniform(0),
+    dents: { p: Array.from({ length: DENT_SLOTS }, () => uniform(new THREE.Vector4(0, -99, 0, 0.001))), a: [uniform(new THREE.Vector4()), uniform(new THREE.Vector4())] } };
   // arch lips (z, y, r, on) and rocker line, per car
   const sh = o.wear?.shape;
   const archU = [0, 1, 2].map((i) => { const a = sh?.arches[i]; return uniform(new THREE.Vector4(a?.z ?? 0, a?.y ?? 0, a?.r ?? 0, a ? 1 : 0)); });
@@ -568,6 +574,25 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
         const nail: N = abs(mx_noise_float(vec3(pe.z.mul(90), pe.y.mul(14), pe.x)) as N);
         scratch = max(scratch, (smoothstep(float(0.1), float(0.03), hd) as N).mul(smoothstep(float(0.06), float(0.0), nail)).mul(sideS).mul(near(0.8, 5)));
       }
+    }
+    // dent chips (round 3 follow-up): paint flakes off where a dent folds the panel: a ring at the
+    // dent's rim (the crease, where the slope is steepest) and its crumple ridges (high curvature
+    // inside it), in speckled flakes sized by how deep the dent went; primer at the flake edge,
+    // bare steel in the middle of the bigger ones
+    if (physical) {
+      const pc: N = positionLocal;
+      const curvD: N = length(fwidth(normalView)).div(max(length(fwidth(positionView)), float(1e-5)));
+      let dm: N = float(0);
+      u.dents.p.forEach((dp, i) => {
+        const D: N = dp as unknown as N, A: N = (u.dents.a[i >> 2] as unknown as N)[(['x', 'y', 'z', 'w'] as const)[i & 3]];
+        const f: N = float(1).sub(length(pc.sub(D.xyz)).div(D.w));
+        const rim: N = smoothstep(float(0.08), float(0.3), f).mul(smoothstep(float(0.72), float(0.42), f));
+        const inside: N = smoothstep(float(0.0), float(0.25), f).mul(smoothstep(float(14), float(40), curvD)).mul(0.7);
+        dm = max(dm, max(rim, inside).mul(smoothstep(float(0.006), float(0.05), A)));
+      });
+      const flakeN: N = (mx_worley_noise_float(pc.mul(42)) as N);
+      const chipD: N = dm.mul(smoothstep(float(0.36), float(0.16), flakeN.add((mx_noise_float(pc.mul(9)) as N).mul(0.12))));
+      rub = max(rub, chipD.mul(near(1.5, 14)));
     }
     const primer: N = mix(color(0x8a8378), color(0x6e6a66), smoothstep(float(0.5), float(0.9), rub)); // grey primer, then dull steel
     const lifted: N = mix(g0.col, vec3(0.78, 0.77, 0.74), 0.55); // a scratch through the clear: pale, matte

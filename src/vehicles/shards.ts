@@ -19,7 +19,7 @@ export function shardsFor(scene: THREE.Object3D): ShardSystem {
 export class ShardSystem {
   private mesh: THREE.InstancedMesh;
   private list: Shard[] = [];
-  life = 25;
+  life = 45;
   private _m = new THREE.Matrix4(); private _q = new THREE.Quaternion(); private _s = new THREE.Vector3();
 
   constructor(scene: THREE.Object3D) {
@@ -32,13 +32,13 @@ export class ShardSystem {
   }
 
   /** Burst `n` chips from a world point; `out` is the outward pane normal, `vel` the car's velocity. */
-  burst(at: THREE.Vector3, out: THREE.Vector3, vel: { x: number; y: number; z: number }, ground: number, n: number, spread = 0.35) {
+  burst(at: THREE.Vector3, out: THREE.Vector3, vel: { x: number; y: number; z: number }, ground: number, n: number, spread = 0.35, size = 1) {
     for (let i = 0; i < n; i++) {
       if (this.list.length >= MAX) this.list.shift();
       const p = at.clone().add(new THREE.Vector3((Math.random() - 0.5) * spread * 2, (Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread * 2));
       const sp = 0.6 + Math.random() * 1.8;
       const v = new THREE.Vector3(vel.x, vel.y, vel.z).addScaledVector(out, sp).add(new THREE.Vector3((Math.random() - 0.5) * 1.2, Math.random() * 1.2, (Math.random() - 0.5) * 1.2));
-      this.list.push({ p, v, r: new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6), w: new THREE.Vector3((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20), s: 0.008 + Math.random() * 0.014, ground, age: 0, resting: false });
+      this.list.push({ p, v, r: new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6), w: new THREE.Vector3((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20), s: (0.008 + Math.random() * 0.014) * size, ground, age: 0, resting: false });
     }
   }
 
