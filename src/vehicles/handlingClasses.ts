@@ -7,7 +7,7 @@
  */
 export type HandlingClass = 'landYacht' | 'fleetSedan' | 'policePackage' | 'compact' | 'van' | 'heavy';
 export const HANDLING_CLASS: Record<string, HandlingClass> = {
-  bancroft: 'landYacht', butterfly: 'landYacht', tiverton: 'landYacht', homestead: 'landYacht',
+  bancroft: 'landYacht', butterfly: 'landYacht', promenade: 'landYacht', hauler: 'van', bandbox: 'van', tiverton: 'landYacht', homestead: 'landYacht',
   bancroft_cab: 'fleetSedan', fareway: 'fleetSedan',
   bancroft_patrol: 'policePackage',
   ferris: 'compact',

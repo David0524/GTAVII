@@ -135,13 +135,15 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const SIDE_ORDER = (n: number) => (n === order.length ? order : [...Array(n).keys()]);
 
   const sideX = (s: number, y: number) => {
-    const hw = halfW(s), y0 = bottomY(s), yb = beltAt(s);
+    // The section profile is the same at every station, arch or not: the arch only cuts the skin
+    // off below its lip. (An arch-specific profile squeezed the crease-to-shoulder curve into the
+    // few centimetres above a tall arch, and the fender top over the wheel shaded crumpled.)
+    const hw = halfW(s), y0 = m.sillY, yb = beltAt(s);
     const creaseY = lerp(m.sillY, m.beltY, m.crease);
-    // over the wheel arches the skin stays vertical (a clean cut-out), only the sill tucks under
-    const arch = y0 > m.sillY + 0.01;
+    const arch = false;
     const sh = m.shape ?? {};
     const tuck = sh.tuck ?? 0.92, tumble = sh.tumble ?? 0.994, round = sh.round ?? 0;
-    const cY = Math.max(y0 + 0.06, creaseY);
+    const cY = Math.max(y0 + 0.02, Math.min(Math.max(y0 + 0.06, creaseY), yb - 0.09));
     const w05 = arch ? 0.998 : lerp(tuck, 1, 0.81);
     // convex lower side: the mid point between sill and crease bulges out by `round`
     const lowY = lerp(y0 + 0.05, cY, 0.5), lowLin = lerp(w05, 1, 0.5);
@@ -149,7 +151,12 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const upY = lerp(cY, yb - 0.07, 0.5), up = lerp(1, tumble, 0.42);
     // fender-top peak over the front fender only (fades out at the cowl)
     const peak = 1 + (sh.peak ?? 0) * (1 - smooth(m.gh.sA0 - 0.3, m.gh.sA0 + 0.2, s));
-    return hw * pw([[y0, arch ? 0.992 : tuck], [y0 + 0.05, w05], [lowY, low], [cY, 1], [upY, up], [yb - 0.07, tumble], [yb - 0.025, peak], [yb, 0.968]], y);
+    // over a tall arch (its top near the belt) the key heights cross each other; keep them in order,
+    // or the profile folds back on itself and the fender top over the wheel shades crumpled
+    const kp: [number, number][] = [[y0, arch ? 0.992 : tuck], [y0 + 0.05, w05], [lowY, low], [cY, 1], [upY, up], [yb - 0.07, tumble], [yb - 0.025, peak], [yb, 0.968]];
+    for (let k = kp.length - 2; k >= 0; k--) kp[k][0] = Math.min(kp[k][0], kp[k + 1][0] - 1e-4 * (kp.length - k));
+    for (let k = 1; k < kp.length; k++) kp[k][0] = Math.max(kp[k][0], kp[k - 1][0] + 1e-4);
+    return hw * pw(kp, y);
   };
 
   const section = (s: number): Section => {
@@ -158,7 +165,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     // Every station gets the same rows in the same order (the order they have mid-body), clamped
     // into [y0, yb] and kept monotonic. Dropping rows at the arches (as before) shifted row
     // indices between neighbouring stations, twisting the quads into visible shading bands.
-    const cY = Math.max(y0 + 0.06, creaseY);
+    const cY = Math.max(y0 + 0.02, Math.min(Math.max(y0 + 0.06, creaseY), yb - 0.09));
     const raw = [y0, y0 + 0.05, lerp(y0 + 0.05, cY, 0.5), creaseY, lerp(cY, yb - 0.07, 0.5), ...(lod === 0 ? extraY : []), yb - 0.07, yb - 0.025, yb];
     let prev = -Infinity;
     const ys = SIDE_ORDER(raw.length).map((k) => {
@@ -212,6 +219,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     st.add(a.s - archR - 0.01); st.add(a.s + archR + 0.01);
   }
   for (const [s] of m.top) st.add(s);
+  if (m.bed) { st.add(m.bed.s0); st.add(m.bed.s1); }
   if (m.hood) { st.add(m.hood[0]); st.add(m.hood[1]); }
   st.add(m.gh.sA0); st.add(m.gh.sC0);
   if (lod === 0) for (const s of [0.03, 0.08, 0.16, L - 0.03, L - 0.08, L - 0.16]) st.add(s);
@@ -221,7 +229,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   if (m.wood) { st.add(m.wood.s0); st.add(m.wood.s1); }
   // Seam stations (door and deck-lid cuts, ±6 mm) must survive: other stations too close to a seam
   // are dropped instead (a dropped seam station left the cut ragged: slivers hanging in the gap)
-  const keep = new Set<number>([0, L].map((s) => Math.round(s * 1000) / 1000));
+  const keep = new Set<number>([0, L, ...(m.bed ? [m.bed.s0, m.bed.s1] : [])].map((s) => Math.round(s * 1000) / 1000));
   if (lod === 0) for (const sd of [...doorSeams, ...(PASSENGER.has(m.cls) ? [m.gh.sC0 + 0.12, L - 0.1] : [])]) for (const k of [sd - 0.006, sd, sd + 0.006]) keep.add(Math.round(k * 1000) / 1000);
   const minGap = lod === 0 ? 0.004 : 0.12;
   const cand = [...new Set([...st].filter((s) => s >= 0 && s <= L).map((s) => Math.round(s * 1000) / 1000))].sort((a, b) => a - b);
@@ -262,10 +270,33 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   // passenger cars with a modelled cabin: no painted deck across the cabin at the belt (it hid the
   // seats and dash from outside the glass); the cabin shell and floor close it instead
   const openCabin = (i: number, j: number) => lod === 0 && PASSENGER.has(m.cls) && sCell(i) > m.gh.sA0 + 0.01 && sCell(i) < m.gh.sC0 - 0.01 && j >= 1 && j < nTop - 2;
-  b.grid(topRows, (i, j) => (isHood(i, j) || openCabin(i, j) ? null : m.twoTone?.(sCell(i), 9) ? 'paint2' : 'paint'), { inside });
+  const inBed = (i: number, j: number) => !!m.bed && sCell(i) > m.bed.s0 && sCell(i) < m.bed.s1 && j >= 1 && j < nTop - 2;
+  b.grid(topRows, (i, j) => (isHood(i, j) || openCabin(i, j) || inBed(i, j) ? null : m.twoTone?.(sCell(i), 9) ? 'paint2' : 'paint'), { inside });
   if (m.hood) hoodB.grid(topRows, (i, j) => (isHood(i, j) ? (m.twoTone?.(sCell(i), 9) ? 'paint2' : 'paint') : null), { inside });
   // Underside
   b.grid(secs.map((c) => c.under), 'under', { facing: [0, -1, 0] });
+  // Pickup bed: inner side walls under the top rails, a floor, the bulkhead behind the cab, the
+  // tailgate's inner face and the rear wheel tubs
+  if (m.bed) {
+    const bd = m.bed, ns = lod === 0 ? 16 : 4, wf = 0.95;
+    const ss = Array.from({ length: ns + 1 }, (_, k) => lerp(bd.s0, bd.s1, k / ns));
+    const yTop = (s: number) => beltAt(s) - 0.004;
+    for (const sx of [1, -1]) b.grid(ss.map((s) => [[sx * wf * halfW(s), bd.floorY, Z(s)], [sx * wf * halfW(s), yTop(s), Z(s)]] as V3[]), 'paint', { facing: [-sx, 0, 0] });
+    b.grid(ss.map((s) => [[-wf * halfW(s), bd.floorY, Z(s)], [wf * halfW(s), bd.floorY, Z(s)]] as V3[]), 'shut', { facing: [0, 1, 0] });
+    for (const [s, f] of [[bd.s0, 1], [bd.s1, -1]] as const) {
+      const x = wf * halfW(s);
+      b.grid([[[-x, bd.floorY, Z(s)], [x, bd.floorY, Z(s)]], [[-x, yTop(s), Z(s)], [x, yTop(s), Z(s)]]], 'paint', { facing: [0, 0, f] });
+    }
+    if (lod === 0) {
+      // floor ribs, and the tubs over the rear wheels
+      for (let k = 1; k < 8; k++) { const x = -wf * halfW(bd.s1) + (2 * wf * halfW(bd.s1) * k) / 8; b.rbox('shut', x, bd.floorY + 0.008, Z((bd.s0 + bd.s1) / 2), 0.035, 0.016, bd.s1 - bd.s0 - 0.04, 0.006); }
+      const tubTop = R + archR + 0.03;
+      if (tubTop > bd.floorY) for (const sx of [1, -1]) {
+        const tw = m.tireW + 0.12;
+        b.rbox('paint', sx * (wf * halfW(rearS) - tw / 2), (bd.floorY + tubTop) / 2, Z(rearS), tw, tubTop - bd.floorY, archR * 2 + 0.06, 0.03);
+      }
+    }
+  }
   // Shoulder join (side top vertex to top first vertex are the same point: hard crease, nothing to fill).
   // End caps
   // End faces: rows straight across from each right-side point to its mirror (no fan from the
@@ -748,10 +779,17 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const deck0 = m.gh.sC0 + 0.12, deck1 = L - 0.1;
     if (topY((deck0 + deck1) / 2) < m.gh.roofY - 0.3 && deck1 - deck0 > 0.6) {
       const zA = Z(deck0), zB = Z(deck1);
-      const tl = extractRegions(body, [(cx, cy, cz) => {
+      // only the lid's own panels (and the badge on it): the shut-line tubes along the cut and the
+      // parcel shelf under the backlight used to come along, and their open ends grew 3 cm rim
+      // walls and an offset copy, which read as a raised lip and a step all round the lid
+      const lidSlots = new Set(['paint', 'paint2', 'vinyl', 'chrome'].map((k) => SLOTS.indexOf(k as Slot)));
+      const chromeSlot = SLOTS.indexOf('chrome');
+      const tl = extractRegions(body, [(cx, cy, cz, slot) => {
+        if (!lidSlots.has(slot)) return false;
         if (cz < zA + 0.002 || cz > zB - 0.002) return false;
         const sC = cz - Z(0);
-        return Math.abs(cx) < halfW(sC) * 0.9 && cy > topY(sC) - 0.06;
+        if (slot === chromeSlot && (Math.abs(cx) > halfW(sC) * 0.8 || cz < zA + 0.04 || cz > zB - 0.04)) return false;
+        return Math.abs(cx) < halfW(sC) * 0.9 && cy > topY(sC) - 0.06 && cy < topY(sC) + m.crown + 0.03;
       }]);
       if (tl.parts[0].index && tl.parts[0].index.count >= 3) { body = tl.rest; trunkLid = { geo: withInnerSkin(tl.parts[0], 'paint', 0.03, [0, 1, 0], { skip: ['chrome', 'taillamp', 'indicator', 'reverse'], rim: 'shut' }), hinge: [0, topY(deck0), zA], z1: zB }; }
     }
@@ -832,8 +870,9 @@ function heroDetails(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, half
   const deck0 = m.gh.sC0 + 0.12, deck1 = L - 0.1;
   const isNotch = topY((deck0 + deck1) / 2) < m.gh.roofY - 0.3 && deck1 - deck0 > 0.6 && m.cls !== 'wagon' && !m.cargo;
   if (isNotch) {
-    for (const sx of [1, -1]) gap(stations.filter((s) => s >= deck0 && s <= deck1).map((s) => [sx * halfW(s) * 0.9, topY(s) + 0.003, Z(s)] as V3));
-    for (const sc of [deck0, deck1]) gap([-1, -0.5, 0, 0.5, 1].map((f) => [f * halfW(sc) * 0.9, topY(sc) + m.crown * (1 - (f * 0.9) ** 2) * 0.85 + 0.003, Z(sc)] as V3));
+    // on the real cut (the lid is the top grid inside the shoulder columns, at 0.95 of the half-width)
+    for (const sx of [1, -1]) gap(stations.filter((s) => s >= deck0 && s <= deck1).map((s) => [sx * halfW(s) * 0.952, topY(s) + 0.002, Z(s)] as V3));
+    for (const sc of [deck0, deck1]) gap([-1, -0.5, 0, 0.5, 1].map((f) => [f * halfW(sc) * 0.952, topY(sc) + m.crown * (1 - (f * 0.95) ** 2) * 0.9 + 0.002, Z(sc)] as V3));
   }
   // crest: a shield with a chevron (invented), bevelled chrome
   const crest = new THREE.Shape();
@@ -866,7 +905,7 @@ function heroDetails(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, half
 const CREASE = 42;
 const PASSENGER = new Set<ModelSpec['cls']>(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
 /** Trucks with a conventional cab (separate cab doors): box trucks, refuse, fire apparatus, ambulance, ice cream. */
-export const TRUCK_CAB = new Set<ModelSpec['cls']>(['boxtruck', 'garbage', 'fire', 'ladder', 'ambulance', 'icecream']);
+export const TRUCK_CAB = new Set<ModelSpec['cls']>(['boxtruck', 'garbage', 'fire', 'ladder', 'ambulance', 'icecream', 'pickup', 'van']);
 /**
  * Truck cab interior (seen through the open door and the glass): floor, back wall, inner side
  * walls, a bench seat, the dash with a gauge pod, the column and a big flat bus-style steering wheel
@@ -877,19 +916,27 @@ function truckCab(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: 
   const s0 = g.sA0 + 0.05, s1 = g.sC0 - 0.06, sc = (s0 + s1) / 2, len = s1 - s0;
   const hw = halfW(sc) * 0.84, floor = m.sillY + 0.04, top = g.roofY - 0.05;
   b.box('interior', 0, floor, Z(sc), hw * 2, 0.03, len);
-  b.box('interior', 0, (floor + top) / 2, Z(s1), hw * 2, top - floor, 0.03);                  // back wall
+  // back wall: full height behind a blank back, only up to the belt behind a rear window (pickup)
+  const wallTop = g.backlight === 'glass' || g.backlight === undefined ? m.beltY + 0.12 : top;
+  b.box('interior', 0, (floor + wallTop) / 2, Z(s1), hw * 2, wallTop - floor, 0.03);
   for (const sx of [-1, 1]) b.box('interior', sx * hw, (floor + m.beltY) / 2, Z(sc), 0.02, m.beltY - floor, len); // lower side walls
-  b.box('white', 0, top, Z(sc), hw * 2, 0.02, len);                                            // headliner
+  // headliner under the roof only (from the windshield top back): on raked screens a full-length
+  // one poked forward through the glass like a visor
+  const hl0 = g.sA1 + 0.03, hl1 = Math.min(s1, g.sC1);
+  if (hl1 > hl0) b.box('white', 0, top, Z((hl0 + hl1) / 2), hw * 2, 0.02, hl1 - hl0);
   const hip = d[1], zb = d[2] + 0.15;
   b.box('seat', 0, hip - 0.12, zb - 0.2, hw * 1.9, 0.14, 0.5);                                 // bench cushion
   b.box('seat', 0, hip + 0.22, zb + 0.08, hw * 1.9, 0.6, 0.12, 0, -0.15);                       // back
   b.box('interior', 0, hip - 0.4, zb - 0.2, hw * 1.9, (hip - 0.19) - floor, 0.45);              // seat box
-  const dashZ = d[2] - 0.75;
-  b.box('interior', 0, hip + 0.12, dashZ, hw * 2, 0.32, 0.3);                                  // dash
-  b.box('trim', d[0], hip + 0.3, dashZ + 0.14, 0.4, 0.12, 0.05, 0, -0.2);                      // gauge pod
-  for (const dx of [-0.1, 0.1]) b.add('white', new THREE.CircleGeometry(0.045, 16), new THREE.Matrix4().makeTranslation(d[0] + dx, hip + 0.3, dashZ + 0.167));
-  // column + wheel (wheel gets cut out as its own part so it can turn)
-  const wc = new THREE.Vector3(d[0], d[1] + 0.32, d[2] - 0.45);
+  // dash: 0.75 m ahead of the hip, but never ahead of the windshield at its top edge
+  const sW = (y: number) => lerp(g.sA0, g.sA1, clamp((y - m.beltY) / (g.roofY - m.beltY), 0, 1));
+  const dy = Math.min(hip + 0.12, m.beltY - 0.02);
+  const dashZ = Math.max(d[2] - 0.75, Z(sW(dy + 0.16)) + 0.17);
+  b.box('interior', 0, dy, dashZ, hw * 2, 0.32, 0.3);                                          // dash
+  b.box('trim', d[0], dy + 0.18, dashZ + 0.14, 0.4, 0.12, 0.05, 0, -0.2);                      // gauge pod
+  for (const dx of [-0.1, 0.1]) b.add('white', new THREE.CircleGeometry(0.045, 16), new THREE.Matrix4().makeTranslation(d[0] + dx, dy + 0.18, dashZ + 0.167));
+  // column + wheel (wheel gets cut out as its own part so it can turn), clear of the dash face
+  const wc = new THREE.Vector3(d[0], d[1] + 0.32, Math.max(d[2] - 0.45, dashZ + 0.24));
   const wheelM = new THREE.Matrix4().makeTranslation(wc.x, wc.y, wc.z).multiply(new THREE.Matrix4().makeRotationX(-0.75));
   b.add('trim', new THREE.TorusGeometry(0.24, 0.018, 6, 20), wheelM.clone());
   for (const a of [Math.PI / 2, Math.PI / 2 + Math.PI * 2 / 3, Math.PI / 2 - Math.PI * 2 / 3]) b.add('trim', new THREE.BoxGeometry(0.22, 0.022, 0.012).translate(0.11, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(a)), wheelM.clone());

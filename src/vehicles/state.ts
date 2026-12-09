@@ -31,7 +31,8 @@ export function trimFor(spec: ModelSpec, r: () => number): TrimTier {
     case 'coupe': return 'luxury';
     case 'compact': return 'economy';
     case 'taxi': case 'bus': case 'boxtruck': case 'stepvan': case 'garbage':
-    case 'ambulance': case 'fire': case 'ladder': case 'mail': case 'icecream': return 'commercial';
+    case 'ambulance': case 'fire': case 'ladder': case 'mail': case 'icecream': case 'van': return 'commercial';
+    case 'pickup': return r() < 0.6 ? 'commercial' : 'standard';
     case 'sedan': { const x = r(); return x < 0.25 ? 'economy' : x < 0.8 ? 'standard' : 'luxury'; }
     case 'wagon': return r() < 0.7 ? 'standard' : 'economy';
     default: return 'standard';
@@ -147,6 +148,7 @@ export function trunkCapacity(spec: ModelSpec): number {
   switch (spec.cls) {
     case 'wagon': return 20;
     case 'boxtruck': case 'stepvan': return 60;
+    case 'van': return 50; case 'pickup': return 40;
     case 'bus': case 'garbage': return 0;
     case 'mail': return 80; case 'ambulance': return 30; case 'fire': case 'ladder': return 40; case 'icecream': return 20;
     case 'compact': return 8;

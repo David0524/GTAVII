@@ -146,3 +146,9 @@ Status as of the engine merge at a24eda4. Already answered by the engine, so **n
 - **Time of day:** `setVehicleEnvironmentIntensity(k)` with k from 1 (day) to about 0.12 (night). The test lot uses `lerp(1, 0.12, night)`.
 - **If not called:** materials fall back to `scene.environment`, which works but reads flatter.
 - **Later:** when the city has real reflection probes, pass a probe's PMREM texture to `setVehicleEnvironment` instead.
+
+## From vehicles: 16. Two shared traffic classes: `pickup` and `panel_van`
+- **Ask:** add `'pickup'` and `'panel_van'` to `VEHICLE_CLASSES` in `src/shared/traffic.ts`. Oversight asked for 8–10 distinct silhouettes on a 1974 Midtown street, and the roster now has an Ostrander Hauler 10 pickup and an Ostrander Bandbox 20 panel van.
+- **Until then:** they ride existing classes. `box_truck` resolves to the Hauler 25% of the time and `step_van` resolves to the Bandbox 40% of the time.
+- **Already wired:** `PROPOSED_CLASS_MODELS` in `src/vehicles/registry.ts` maps `pickup` and `panel_van`. Once the classes are in the contract, move those entries into `CLASS_MODELS` and drop the stand-in weights.
+- **Sim:** spawn weights are the sim's call. Pickups are suggested around 3% and vans around 5% of Midtown traffic.

@@ -1712,3 +1712,20 @@ Board: `shots/vehicles/body_smoothing_before_after.jpg` (before left, after righ
 - **Front details:** `GeoBuilder.rbox`, a box with rolled edges, is used for the grille surround (now one rolled frame), lamp housings, rectangular lamp bezels and parking lamps.
 - **Station filter fix:** door and deck-lid seam stations are now protected. A dense corner station used to knock one out, leaving slivers hanging in the deck-lid gap.
 - **Cost:** about 16 more stations per LOD0 body. LOD1 is unchanged.
+
+### Oversight round 2, step 2: flush lids, the fender over the wheel, three new silhouettes
+Boards: `shots/vehicles/flush_lid_fender_before_after.jpg`, `roster_pickup_hauler.jpg`, `roster_van_bandbox.jpg`, `roster_formal_promenade.jpg`.
+- **Flush deck lid:**
+  - **Cause:** the lid cut took every triangle whose centre fell in the lid rectangle. That included the shut-line tubes along the cut and part of the parcel shelf, and their open ends grew the lid's 3 cm rim walls and an offset inner copy. The result read as a raised lip and a step all round the lid.
+  - **Fix:** the lid now takes only its own panels (and the badge on it). The shut line is drawn on the real cut at 0.95 of the half-width (it used to sit at 0.9, giving a second edge).
+  - **Hood:** it was already its own grid on the top rows, with its line on the cut, so it needed no change.
+- **Fender top over the wheel:** the side section was profiled per station from the arch height. Over a tall arch, the crease-to-shoulder curve was squeezed into a few centimetres, and its key heights could cross, folding the profile back on itself. Every station now uses the same section; the arch only cuts the skin off below its lip.
+- **Three new silhouettes:** classes `pickup` and `van`, both truck-cab doored.
+  - **Valmonde Promenade formal sedan:** upright prow grille, long hood, formal backlight, opera windows, long deck, rear skirts.
+  - **Ostrander Hauler 10 fleetside pickup:** the loft runs the full length and is open on top over the bed (`ModelSpec.bed`), with inner walls, a ribbed floor, wheel tubs, the bulkhead and the tailgate's inner face.
+  - **Ostrander Bandbox 20 panel van:** short nose, doors behind the front wheels, rear double doors.
+  - **Truck cab interior** now fits raked glass: the headliner sits under the roof only (it poked out like a visor), the dash stays behind the windshield, and the back wall stops at the belt behind a rear window.
+  - **Traffic:** the new models ride `sedan`, `box_truck` and `step_van` until engine request 16 adds the `pickup` and `panel_van` classes.
+- **Roster:** 14 distinct silhouettes plus 10 variants on shared bodies.
+- **Names:** two working names were real vehicles and were renamed: Sovereign (Daimler) and Porter (Mazda, Hyundai). Narrative's scan has been asked for.
+- **Tests:** 40 pass.
