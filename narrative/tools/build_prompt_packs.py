@@ -9,17 +9,16 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "prompts"
 BIZ = {b["id"]: b for b in json.loads((ROOT / "content" / "businesses.json").read_text())["businesses"]}
 
-# Provisional slot classes: aspect and pixel size the engine will likely want; flagged as provisional in the pack.
+# Sign slot classes, agreed with engine 2026-12-09 (ENGINE_RESPONSES.md): generate at 1536×1024 or 1024×1536, crop, ship native (no upscale).
 SLOTS = {
-    "fascia":  ("6:1", "3072×512", "a flat, frontal storefront fascia sign board, filling the frame edge to edge"),
-    "blade":   ("1:4", "512×2048", "a vertical projecting blade sign, seen dead-on from the front, isolated on a flat black background"),
+    "fascia":  ("6:1", "1536×256", "a flat, frontal storefront fascia sign board, filling the frame edge to edge"),
+    "blade":   ("1:4", "384×1536", "a vertical projecting blade sign, seen dead-on from the front, isolated on a flat black background"),
     "window":  ("3:2", "1536×1024", "lettering painted on a shop window, seen straight on, on a fully transparent background (lettering only, no glass reflections)"),
-    "awning":  ("5:1", "2560×512", "the front valance of a canvas shop awning, flat and frontal, filling the frame"),
-    "roof":    ("8:1", "4096×512", "a run of giant rooftop sign letters on a steel frame, frontal, isolated on a flat black background"),
-    "marquee": ("4:1", "3072×768", "a cinema marquee front, flat and frontal, with three EMPTY changeable-letter rows (white boards with black rails, no letters on them)"),
+    "awning":  ("4.8:1", "1536×320", "the front valance of a canvas shop awning, flat and frontal, filling the frame"),
+    "marquee": ("4:1", "1536×384", "a cinema marquee front, flat and frontal, with three EMPTY changeable-letter rows (white boards with black rails, no letters on them)"),
 }
 RULES = ("Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. "
-         "No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour.")
+         "No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color.")
 
 # (biz id, slot, exact text or None, visual direction)
 STOREFRONTS = [
@@ -38,7 +37,6 @@ STOREFRONTS = [
  ("biz.seoul_star", "fascia", "SEOUL STAR IMPORTS", "Plain white plastic-faced lightbox with red block letters and a small red star; a little yellowed."),
  ("biz.hanyang_house", "window", None, "Window decal frame for a small Korean restaurant: a painted red border and a simple bowl motif; leave the centre empty (renderer sets Hangul and English)."),
  ("biz.ashgrove_trust", "fascia", "ASHGROVE TRUST COMPANY", "Cast bronze letters on polished grey granite, Roman capitals, a bank front; dignified, slightly tarnished."),
- ("biz.baxter_lowe", "roof", "MERCY'S", "Giant red rooftop letters on a black steel lattice frame, each letter outlined with incandescent bulbs; a department store crown sign. Not any real store's logo or lettering style: plain bold slab-serif capitals."),
  ("biz.pinsky", "fascia", "PINSKY BROS.", "Black board, white hand-painted block capitals, a wholesale front; faded."),
  ("biz.silverglass", "fascia", "SILVERGLASS LUGGAGE", "Brushed aluminium letters on a maroon board, a painted trunk silhouette at one end."),
  ("biz.ardito", "fascia", "ARDITO NOVELTY CO.", "Bright yellow board with blue circus-style letters, peeling; a cheap novelty shop."),
@@ -70,7 +68,7 @@ MARQUEES = [
 
 
 SOURCES = OUT / "sources"   # other chats' requests, transcribed by narrative: sources/<owner>.json = [{id,file,owner,use,aspect,size,prompt,text,accept,priority}]
-FINAL = False               # flip to True only when the engine has published Phase 3 sign slots and all sizes are frozen
+FINAL = False               # stays False while vendor carts (prop owner) and UI portraits (UI) wait; sign slots are final
 SLICE_IDS = {"biz.hotel_corwin", "biz.hotel_arden", "biz.shamrock_rail", "biz.fifth_ave_luncheonette", "biz.baxter_lowe",
              "biz.royal_cafeteria", "biz.lucky_quarter", "biz.earls_shine", "biz.velvet_moon", "biz.varelas", "biz.moretti", "biz.krause"}
 
@@ -80,13 +78,13 @@ def sign_entry(bid, slot, text, look):
     tp = f'EXACT TEXT: "{text}". Render these characters only, spelled exactly, with no other words or numbers anywhere.' if text else "NO TEXT AT ALL: no letters, numbers or symbols that read as writing."
     prompt = f"Create {form} for {b['name']} ({b['trade']}), {RULES} {look} {tp} Aspect ratio {asp}."
     acc = ["text letter-perfect" if text else "no legible text anywhere", "no real logo or brand", "no people or vehicles", "frontal and evenly lit"]
-    if slot in ("blade", "roof"): acc.append("clean black background")
+    if slot == "blade": acc.append("clean black background")
     if slot == "window": acc.append("transparent or flat pure-white background")
     if slot == "marquee": acc.append("letter rows empty")
     key = bid.split(".", 1)[1]
     pri = 1 if bid in SLICE_IDS else (2 if b.get("story") or slot == "marquee" else 3)
     return {"id": f"sign.{key}.{slot}", "file": f"sign_{key}_{slot}.png", "owner": "narrative", "use": f"{b['name']} · {b['where']}",
-            "aspect": asp, "size": px, "sizeFinal": False, "prompt": prompt, "text": text or None,
+            "aspect": asp, "size": px, "sizeFinal": True, "prompt": prompt, "text": text or None,
             "textPolicy": "exact" if text else "none", "accept": acc, "priority": pri}
 
 
