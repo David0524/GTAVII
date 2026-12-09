@@ -35,6 +35,7 @@ export type { ParkedCar } from './parked';
 export { DOOR_RATES } from './doors';
 export type { Station, TrainCall } from './subway';
 export type { ParkingRule } from './parking';
+import { contraStats } from './contraflow';
 import { policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
 export type { PoliceGoal, PoliceView } from './police';
 export type { WildlifeView } from './wildlife';
@@ -474,6 +475,8 @@ export class Simulation {
     setPedGoal(this.core, p, { kind: 'goto', x: e.x, z: e.z, then: 'subway' }); return true;
   }
   /** Subway counters (tests/debug). */
+  /** Wrong-way pursuit decisions so far: considered, taken, and rejections by reason (module-wide counters). */
+  debugContraflow(): Record<string, number> { return { ...contraStats }; }
   debugSubway() { return { stations: this.subway.stations.length, arrivals: this.subway.arrivals, boarded: Math.round(this.subway.boarded), alighted: this.subway.alighted }; }
 
   // ---------------------------------------------------------------- doors (interiors hand-off)

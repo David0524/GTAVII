@@ -19,7 +19,10 @@ import { chooseRouteFor, occInsertV, occRemoveV } from './traffic';
 
 export interface Contra { pts: Float32Array; cum: Float32Array; len: number; slow: [number, number][]; exitLane: number; exitS: number; stuck: number }
 
-const tried = new WeakMap<Vehicle, number>();
+const tried = new WeakMap<Vehicle, { link: number; t: number }>();
+/** Why wrong-way runs were or weren't taken (sim.debugContraflow(); gameplay's pursuit harness). */
+export const contraStats: Record<string, number> = {};
+const why = (k: string) => { contraStats[k] = (contraStats[k] ?? 0) + 1; return false; };
 
 function bez(out: number[], p0: [number, number], c1: [number, number], c2: [number, number], p1: [number, number]) {
   const n = Math.max(4, Math.ceil(hyp(p1[0] - p0[0], p1[1] - p0[1])));
@@ -37,36 +40,44 @@ function tangent(pts: Float32Array, atEnd: boolean): [number, number] {
 /** Called for a siren pursuer on a lane (police.ts). Starts a wrong-way run if one pays; returns true if it did. */
 export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: number): boolean {
   const net = S.net, L = net.g.links[v.link];
-  if (L.kind !== LinkKind.Lane || net.len[v.link] - v.s > 22 || tried.get(v) === v.link) return false;
-  tried.set(v, v.link);
-  const J = L.endJ; if (J < 0) return false;
-  const tl = nearestLane(S, gx, gz); if (tl.lane < 0) return false;
+  if (L.kind !== LinkKind.Lane || net.len[v.link] - v.s > 22) return false;
+  const tr = tried.get(v); if (tr && tr.link === v.link && S.t - tr.t < 1) return false; // (re-checked each second while in reach of the corner)
+  tried.set(v, { link: v.link, t: S.t });
+  contraStats.considered = (contraStats.considered ?? 0) + 1;
+  const J = L.endJ; if (J < 0) return why('noEndJunction');
+  // the run leaves the lane's queue: nobody may be ahead of us on the rest of our own lane
+  if (S.occ[v.link].some((w) => w !== v && w.s > v.s - 1)) return why('ownLaneAhead');
+  const tl = nearestLane(S, gx, gz); if (tl.lane < 0) return why('targetOffLanes');
   const tg = net.g.links[tl.lane].group;
   const legal = routeCost(S, L.group, tg);
   const jx = net.g.junctions[J].x, jz = net.g.junctions[J].z, dJ = hyp(gx - jx, gz - jz);
   // close behind the suspect a smaller saving is worth it (gameplay's chases: the tail is 60-120 m back)
   const need = hyp(gx - v.x, gz - v.z) < 120 && v.cop?.mode !== 'goto' ? 40 : 80;
   let best: { lane: number; exit: number; cost: number } | null = null;
+  let cand = 0, reason = 'noOneWayIntoThisCorner';
   for (const [g, lanes] of net.groups) {
     if (g === L.group) continue;
     const G0 = net.g.links[lanes[0]];
     if (G0.endJ !== J || net.g.roads[G0.owner].oneway === 0) continue;
-    const glen = net.len[lanes[0]]; if (glen < 30 || glen > 260) continue;
+    cand++;
+    const glen = net.len[lanes[0]]; if (glen < 30 || glen > 260) { reason = 'blockLength'; continue; }
     const A = G0.startJ; if (A < 0) continue;
     const ax = net.g.junctions[A].x, az = net.g.junctions[A].z;
-    if (hyp(gx - ax, gz - az) > dJ - 20) continue; // must bring it closer
+    if (hyp(gx - ax, gz - az) > dJ - 20) { reason = 'notCloser'; continue; } // must bring it closer
     // a clear lane at our end (nobody queued at the line we drive into), the one nearest the middle of the road
     let lane = -1;
     for (let i = lanes.length - 1; i >= 0; i--) { const l = lanes[i]; if (!S.occ[l].some((w) => w.s > net.len[l] - 30)) { lane = l; break; } }
-    if (lane < 0) continue;
+    if (lane < 0) { reason = 'laneQueued'; continue; }
     for (const [h, hl] of net.groups) {
       if (h === g) continue;
       const H0 = net.g.links[hl[0]]; if (H0.startJ !== A || net.len[hl[0]] < 15) continue;
       const cost = glen + routeCost(S, h, tg);
       if (cost + need < legal && (!best || cost < best.cost)) best = { lane, exit: hl[0], cost };
+      else if (!best) reason = 'savingTooSmall';
     }
   }
-  if (!best) return false;
+  if (!best) return why(reason);
+  contraStats.taken = (contraStats.taken ?? 0) + 1; void cand;
   // the path: into the lane at our end, up it against traffic, round into the exit lane
   const G = net.g.links[best.lane].pts, X = net.g.links[best.exit].pts, P = L.pts;
   const out: number[] = [P[P.length - 2], P[P.length - 1]];
