@@ -105,7 +105,7 @@ function ambulanceEntry(c: GenCtx, amb: [number, number], sx0: number, sx1: numb
   k.cyl(sx0 + 0.3, 0, zIn + 0.4, 0.11, 1.2, tint(M.paintDarkGreen, '#2e5a3a'), 10); k.cyl(sx0 + 0.3, 1.2, zIn + 0.4, 0.03, 0.12, M.chrome, 6);
   G.bb(k, { x: sx0 + 0.35, z: zWait - 0.6, yaw: 0 }, -0.25, 0, -0.3, 0.25, 0.85, 0.3, tint(M.fabricRust, '#d8d4c4'), 0.04, { collide: true });
   k.box(sx1 - 0.05, 0.75, zIn + 0.3, sx1, 0.9, zWait - 0.3, tint(M.woodDark, '#5a4a3a'), { occlude: false });
-  k.slot('orderly', dc, 0, zIn + 0.9, 0);
+  k.slot('staff_orderly', dc, 0, zIn + 0.9, 0, { tag: 'pushing_gurney' });
   P.fluorescent(k, (sx0 + sx1) / 2, (zIn + zWait) / 2, H, 1.22, 2.2, Math.PI / 2, r.chance(0.25) ? 1 : 0);
 }
 
@@ -128,7 +128,7 @@ export function genHospitalER(c: GenCtx) {
   for (const [ax, az, bx, bz, nx, nz] of [[wx0, WALL_T, wx0, zWait, 1, 0], [wx1, zWait, wx1, WALL_T, -1, 0]] as number[][]) k.quad([ax + nx * 0.004, 0, az], [bx - ax, 0, bz - az], [0, 1.4, 0], [nx, 0, nz], TILE);
   // rows of bolted chrome-and-plastic seats facing the triage window, a TV on a wall bracket
   k.at(0, () => {
-    for (let z = WALL_T + 1.2; z < zWait - 1.6; z += 1.1) for (let x = wx0 + 0.6; x < wx0 + W * 0.5; x += 0.55) G.dinetteChair(k, { x, z, yaw: Math.PI }, r.pick([M.vinylOrange, M.vinylGreen, tint(M.vinylOrange, '#c8902a')]));
+    for (let z = WALL_T + 1.2; z < zWait - 1.6; z += 1.1) for (let x = wx0 + 0.6; x < wx0 + W * 0.5; x += 0.55) { G.dinetteChair(k, { x, z, yaw: Math.PI }, r.pick([M.vinylOrange, M.vinylGreen, tint(M.vinylOrange, '#c8902a')])); k.slot('public_patient_waiting', x, 0.46, z, 0, { pose: 'sit' }); }   // facing the triage window
   });
   k.box(wx0 + 0.05, 2.2, zWait - 1.6, wx0 + 0.45, 2.25, zWait - 1.2, M.steel, { occlude: false });
   k.at(2.25, () => P.consoleTV(k, { x: wx0 + 0.3, z: zWait - 1.4, yaw: -Math.PI / 2 }, true));
@@ -140,7 +140,7 @@ export function genHospitalER(c: GenCtx) {
   k.box(tx0, 1.05, zWait - 0.08, tx1, 1.75, zWait - 0.07, FROSTED, { occlude: false });
   k.box(tx0, 1.75, zWait - 0.08, tx1, 2.1, zWait - 0.07, M.glass, { glass: true, occlude: false });
   k.box(tx0 + 0.15, 1.05, zWait - 0.1, tx0 + 0.55, 1.12, zWait - 0.06, M.steel, { occlude: false });    // the pass slot
-  k.slot('triage_nurse', (tx0 + tx1) / 2, 0, zWait + 0.4, Math.PI);
+  k.slot('staff_triage_nurse', (tx0 + tx1) / 2, 0, zWait + 0.4, Math.PI, { prio: 1, tag: 'writing' });
   k.marker('service', (tx0 + tx1) / 2, 0, zWait - 0.9, 'triage (treatment for cash; the bill comes in an envelope)');
   k.marker('register', tx1 - 0.4, 1.05, zWait - 0.35, 'cashier window');
   k.artSlot('notice', (tx0 + tx1) / 2, 2.3, zWait - 0.06, 1.0, 0.3, 0, -1, undefined, undefined, 'int.er_triage_sign');
@@ -179,7 +179,7 @@ export function genHospitalER(c: GenCtx) {
   const FW = x1 - x0;
   const ncx = x0 + FW * 0.65, ncz = zHall1 - 0.2;
   for (let q = 0; q < 7; q++) { const a = Math.PI * (0.1 + q * 0.8 / 6), sx = ncx + Math.cos(a) * 1.4, sz = ncz - Math.sin(a) * 0.9; k.bbox(sx, 0.55, sz, 0.32, 0.55, 0.12, Math.PI / 2 - a, tint(M.formicaCream, '#d0c8b0'), 0.02, { collide: 'cover' }); }
-  k.slot('charge_nurse', ncx, 0, ncz - 0.1, 0);
+  const nurseId = k.slot('staff_nurse', ncx, 0, ncz - 0.1, 0, { tag: 'phone' });   // the charge nurse; her rounds (walk) are set once the bays exist
   k.marker('service', ncx, 0, ncz - 1.4, "nurses' station");
   P.fluorescent(k, ncx, ncz - 0.4, H, 1.22, 2.6, Math.PI / 2);
   P.fluorescent(k, x0 + FW * 0.25, (zWait + zHall1) / 2, H, 1.22, 1.4, Math.PI / 2, 1);   // v3: the corridor's far tube is out
@@ -197,13 +197,16 @@ export function genHospitalER(c: GenCtx) {
   k.use(bays);
   for (const [a, b] of scr) k.portalRect(hall, bays, a, zHall1, b, zHall1, 0, 2.3);
   const nBays = Math.max(2, Math.floor((bx1 - x0) / 2.3)), bw = (bx1 - x0) / nBays, bd = Math.min(3.0, (zEnd - zHall1) - 1.2);
+  const bayIds: string[] = [];
   for (let q = 0; q < nBays; q++) {
     const a = x0 + q * bw, b = a + bw - 0.05, zb0 = zEnd - bd;
     curtainBay(k, a + 0.05, zb0, b, zEnd - 0.05, H, 'z0');
     k.at(0, () => gurney(k, (a + b) / 2, zEnd - bd / 2 - 0.1, 0));
     ivPole(k, b - 0.3, zEnd - 0.4);
     k.marker('bed', (a + b) / 2, 0.78, zEnd - bd / 2, `treatment bay ${q + 1}`);
-    if (r.chance(0.5)) k.slot('patient', (a + b) / 2, 0.78, zEnd - bd / 2, 0);
+    void r.chance(0.5);   // (the roll that used to decide a patient; kept so later rolls match)
+    bayIds.push(k.slot('public_patient_bed', (a + b) / 2, 0.78, zEnd - bd / 2 - 0.1, Math.PI, { pose: 'lie', tag: q % 2 ? 'bandaged' : undefined }));   // head to the back wall
+    k.slot('public_relative', b - 0.32, 0, zEnd - bd / 2 - 0.3, -Math.PI / 2, { tag: 'worried' });                                                         // standing at the bedside
     if (q === nBays - 1) k.marker('hide', (a + b) / 2, 0, zb0 + 0.3, 'behind a drawn curtain');
     P.fluorescent(k, (a + b) / 2, zEnd - bd / 2, H, 1.22, 1.3, Math.PI / 2, q === 1 ? 1 : 0);
   }
@@ -212,6 +215,9 @@ export function genHospitalER(c: GenCtx) {
   k.wall(bx1 + 0.15, zHall1 + 0.6, bx1 + 0.15, zEnd, 0, H, TILE, -1, [{ s0: 0.5, s1: (zEnd - zHall1 - 0.6) - 0.5, y0: 1.1, y1: 2.2 }]);
   const tcx = bx1 + 0.15 + traumaW / 2, tcz = (zHall1 + zEnd) / 2 + 0.6;
   k.at(0, () => gurney(k, tcx, tcz, 0));
+  const docId = k.slot('staff_doctor', tcx - 0.75, 0, tcz, Math.PI / 2, { tag: 'examining' });   // at the trauma table
+  k.slot('staff_nurse', tcx + 0.75, 0, tcz, -Math.PI / 2, { walk: bayIds.slice(0, 3) });
+  { const ns = k.slots.find((s) => s.id === nurseId); if (ns) ns.walk = [...bayIds, docId]; }   // the charge nurse does the rounds of the bays
   k.cyl(tcx, H - 0.1, tcz, 0.05, 0.1, M.steel, 8); k.tube([tcx, H - 0.1, tcz], [tcx + 0.3, H - 0.7, tcz], 0.025, M.steel, 6);
   k.cyl(tcx + 0.3, H - 0.85, tcz, 0.36, 0.15, tint(M.enamelWhite, '#e0e0d8'), 16, { r1: 0.3 });
   k.cyl(tcx + 0.3, H - 0.86, tcz, 0.3, 0.01, M.bulb, 16);

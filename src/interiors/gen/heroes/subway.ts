@@ -94,7 +94,7 @@ export function genHeraldSquare(c: GenCtx) {
   k.box(tbx - 1.12, ym + 2.3, tbz - 0.92, tbx + 1.12, ym + 2.55, tbz + 0.92, tint(M.steel, '#4a4a44'), { collide: true });
   for (let x = tbx - 1.0; x <= tbx + 1.0; x += 0.12) k.tube([x, ym + 1.0, tbz - 0.86], [x, ym + 2.3, tbz - 0.86], 0.006, M.steel, 4);
   k.collider({ c: [tbx, ym + 1.6, tbz], h: [1.1, 0.7, 0.9], yaw: 0 });
-  k.slot('token_clerk', tbx, ym, tbz, Math.PI);
+  k.slot('token_clerk', tbx, ym, tbz, Math.PI, { booth: true, prio: 1 });
   k.marker('shop', tbx, ym, tbz - 1.5, 'token booth (tokens 35¢ in 1974)');
   k.light(tbx, ym + 2.1, tbz, [1.0, 0.86, 0.6], 1.6, 'bulb');   // v3: a warm lit booth
   k.box(tbx - 0.9, ym + 2.27, tbz - 0.6, tbx + 0.9, ym + 2.3, tbz + 0.6, tint(M.bulb, '#fff0d0', { e: 1.1 }), { occlude: false });   // its ceiling light, seen through the glass

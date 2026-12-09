@@ -26,8 +26,8 @@ const PLUSH = tint(M.fabricRust, '#b03a3c');   // worn red mohair plush
 const GILT = tint(M.chrome, '#b08a4a');
 
 /** A row of shaped theatre seats (kit/arch.ts theatreRow): plush cushions and backs, cast standards, wooden armrests. */
-function seatRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], r: () => number, rim = 0) {
-  theatreRow(k, x0, x1, z, y, skip, PLUSH, tint(M.steel, '#5a524a'), tint(M.woodDark, '#7a4c2c'), r, rim);
+function seatRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], r: () => number, rim = 0, audience = false) {
+  theatreRow(k, x0, x1, z, y, skip, PLUSH, tint(M.steel, '#5a524a'), tint(M.woodDark, '#7a4c2c'), r, rim, audience ? 'public_audience' : undefined);
 }
 
 /** Rosettes down the centre of the house ceiling, each with a small pendant glow (most dead). */
@@ -52,16 +52,20 @@ export function genVelvetMoon(c: GenCtx) {
     { z1: [{ s0: x1 - dA[1], s1: x1 - dA[0], y0: 0, y1: 2.3 }, { s0: x1 - dB[1], s1: x1 - dB[0], y0: 0, y1: 2.3 }], x1: [{ s0: stairDoor.z0 - WALL_T, s1: stairDoor.z1 - WALL_T, y0: 0, y1: 2.05 }] },
     { collide: true, skip: ['z0'], dado: tint(M.paneling, '#7a4a2c') });
   // ticket booth, concession, poster frames, the film-can foreshadow
-  k.box(x0 + 0.3, 0, WALL_T + 0.6, x0 + 1.8, 1.0, WALL_T + 1.8, GILT, { collide: true });
-  k.box(x0 + 0.3, 1.0, WALL_T + 0.6, x0 + 1.8, 2.2, WALL_T + 0.63, M.glass, { glass: true, occlude: false });
+  // the ticket booth (NPC slots, 9 Dec: it was a solid block with the cashier inside it, the glass on the facade side): a
+  // hollow gilt booth facing the lobby, the counter and the glass on the lobby side, the cashier standing inside
+  k.box(x0 + 0.3, 0, WALL_T + 1.45, x0 + 1.8, 1.0, WALL_T + 1.8, GILT, { collide: true });                                     // counter
+  k.box(x0 + 0.3, 1.0, WALL_T + 1.77, x0 + 1.8, 2.2, WALL_T + 1.8, M.glass, { glass: true, occlude: false });                 // the window
+  for (const sx of [x0 + 0.3, x0 + 1.75]) k.box(sx, 0, WALL_T + 0.6, sx + 0.05, 2.2, WALL_T + 1.45, GILT, { collide: true });  // sides
+  k.box(x0 + 0.3, 0, WALL_T + 0.6, x0 + 1.8, 2.2, WALL_T + 0.65, GILT, { collide: true });                                     // back
   k.box(x0 + 0.25, 2.2, WALL_T + 0.55, x0 + 1.85, 2.45, WALL_T + 1.85, GILT, { collide: true });
-  k.slot('cashier', x0 + 1.0, 0, WALL_T + 1.3, 0); k.marker('register', x0 + 1.0, 1.0, WALL_T + 0.8, 'ticket booth');
+  k.slot('staff_cashier', x0 + 1.05, 0, WALL_T + 1.05, 0, { prio: 1, tag: 'counting' }); k.marker('register', x0 + 1.0, 1.0, WALL_T + 1.6, 'ticket booth');
   // the counter stands 0.9 m off the back bar with a staff aisle behind it (validator: it was jammed against the shelving,
   // and the popcorn machine stood in the air past its end); the frame's local x runs toward -z, so it spans z 1.9..4.9
   const ccx = x1 - 1.6, cz0 = WALL_T + 1.9, cz1 = WALL_T + 4.9;
   P.displayCase(k, { x: ccx, z: cz1, yaw: Math.PI / 2 }, cz1 - cz0, { goods: 'candy', d: 0.7 });
   P.fluorescent(k, ccx + 0.35, WALL_T + 3.4, H, 1.22, 1.8, Math.PI / 2);   // v3: the concession's own light
-  k.slot('concession', x1 - 0.55, 0, WALL_T + 3.4, Math.PI / 2); k.marker('shop', ccx - 0.5, 0, WALL_T + 3.4, 'concession');
+  k.slot('staff_concession', x1 - 0.55, 0, WALL_T + 3.4, Math.PI / 2, { prio: 2 }); k.marker('shop', ccx - 0.5, 0, WALL_T + 3.4, 'concession');
   const SHEETS = ['int.velvet_moon_onesheet_hot_asphalt', 'int.velvet_moon_onesheet_brass_fist', 'int.velvet_moon_onesheet_blood_moon', 'int.velvet_moon_onesheet_switchyard'];
   for (let z = WALL_T + 2.4, q = 0; z < zl - 1.2; z += 1.4, q++) { k.box(x0 + 0.01, 1.0, z, x0 + 0.05, 2.4, z + 0.9, tint(M.bulb, '#fff0d4', { e: 0.9 }), { occlude: false }); k.light(x0 + 0.5, 1.9, z + 0.45, [1.0, 0.9, 0.72], 0.55, 'bulb'); k.artSlot('poster', x0 + 0.06, 1.7, z + 0.45, 0.8, 1.2, 1, 0, undefined, undefined, SHEETS[q % SHEETS.length]); }   // one-sheets 2:3
   FS.fsFilmCan(k, (x0 + x1) / 2 + 0.9, 0, WALL_T + 2.6);
@@ -134,7 +138,7 @@ export function genVelvetMoon(c: GenCtx) {
   rows.forEach((z, q) => {
     const y = -Math.min(-yS - 0.1, (q + 1) * (-yS / rows.length));
     k.box(ax0, yS - 0.2, z, ax1, y, z + 0.92, CARPET, { collide: true });
-    seatRow(k, ax0 + 0.9, ax1 - 0.9, z + 0.45, y, aisle, () => r.next());   // v4.1: no emissive rim (it striped); the screen spill lifts the front rows instead
+    seatRow(k, ax0 + 0.9, ax1 - 0.9, z + 0.45, y, aisle, () => r.next(), 0, true);   // v4.1: no emissive rim (it striped); the screen spill lifts the front rows instead
     if (q >= rows.length - 3) k.light((ax0 + ax1) / 2, y + 1.4, z + 0.5, [0.62, 0.68, 0.82], 1.1, 'neon', 2);
     // v3: aisle lights at the seat ends (amber step lights low on the end standards) and a darker worn aisle runner
     for (const [a0, a1] of aisle) {
@@ -201,7 +205,11 @@ export function genVelvetMoon(c: GenCtx) {
   for (let z = bz1 - 1.1, q = 0; z > az0 + 3.6; z -= 0.9, q++) { const y = by + q * 0.3; k.box(ax0, by, z - 0.45, ax1, y, z + 0.45, CARPET, { collide: true }); seatRow(k, ax0 + 0.9, ax1 - 0.9, z, y, aisle, () => r.next()); }
   for (let q = 0; q < 4; q++) k.marker('prop', ax0 + r.range(1, ax1 - ax0 - 1), by + 0.3, r.range(bz0 + 1, bz1 - 1), 'rats (balcony closed)');
   // moviegoers, the lost husband's row, hide spots
-  for (let q = 0; q < 10; q++) { const z = rows[Math.floor(r.range(2, rows.length))] + 0.45; k.slot('moviegoer', r.range(ax0 + 1.5, ax1 - 1.5), 0, z, 0); }
+  for (let q = 0; q < 10; q++) { void rows[Math.floor(r.range(2, rows.length))]; void r.range(ax0 + 1.5, ax1 - 1.5); }   // (the old random moviegoers' rolls, kept so later rolls match; every seat is a public_audience slot now)
+  { // two ushers with torches on the cross aisle at the head of each aisle, walking between the two posts
+    const xa = (aisle[0][0] + aisle[0][1]) / 2, xb = (aisle[1][0] + aisle[1][1]) / 2;
+    const ua = `${u.id}:staff_usher:0`, ub = `${u.id}:staff_usher:1`;
+    k.slot('staff_usher', xa, 0, az0 + 1.2, 0, { tag: 'torch', walk: [ub] }); k.slot('staff_usher', xb, 0, az0 + 1.2, 0, { tag: 'torch', walk: [ua] }); }
   const rowM = rows[Math.min(rows.length - 1, 12)] + 0.45;
   k.marker('bed', ax0 + (ax1 - ax0) * 0.15, 0, rowM, 'row M, aisle seat (the lost husband)');
   k.marker('hide', ax0 + 0.5, yS, stageZ - 1.0, 'beside the stage, in the dark');
@@ -280,7 +288,7 @@ export function genVelvetMoon(c: GenCtx) {
     k.use(pv); }
   k.marker('stash', bx0 + 0.6, by0 + 0.4, bzz0 + 0.5, 'film cans (reel 4 of 12 is missing)');
   k.marker('service', bx0 + 1.7, by0, bzz1 - 1.8, 'projector 1');
-  k.slot('projectionist', bx0 + 2.7, by0, bzz1 - 1.6, 0);
+  k.slot('staff_projectionist', bx0 + 2.7, by0, bzz1 - 1.6, 0, { tag: 'threading' });
   P.bareBulb(k, (bx0 + bx1) / 2, bzz0 + 1.5, by0 + 2.6, 0.9);
   k.use(lob);
 }

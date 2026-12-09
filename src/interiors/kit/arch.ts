@@ -85,11 +85,12 @@ function sec(x: number, cz: number, cy: number, a: number, b: number, n: number,
  * GPU-instanced: the house is lit by baked screen spill that the projector switches (screenLook), which instanced
  * models (point-lit) would not receive. `skip` holds aisle ranges.
  */
-export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], plush: Mat, iron: Mat, wood: Mat, r: () => number, rim = 0) {
+export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number, skip: [number, number][], plush: Mat, iron: Mat, wood: Mat, r: () => number, rim = 0, slotRole?: string) {
   const RIM: Mat = { c: [0.7, 0.74, 0.84], pat: 16 as Mat['pat'], p: 0, wear: 0, e: rim };
   const pitch = 0.54, xs: number[] = [];
   for (let x = x0 + pitch / 2; x < x1 - pitch / 2 + 0.01; x += pitch) if (!skip.some(([a, b]) => x > a && x < b)) xs.push(x);
   const nb = k.tess <= 0.6 ? 5 : 3;   // High/Ultra tessellate at 0.6
+  if (slotRole) for (const x of xs) k.slot(slotRole, x, y + 0.45, z + 0.2, 0, { pose: 'sit', prio: 3 });   // NPC occupancy: one sitter per seat, facing the screen (+z)
   const dk = (m: Mat, f: number): Mat => ({ ...m, c: m.c.map((v) => v * f) as Mat['c'] });
   const sat = dk(plush, 0.8), worn = dk(plush, 0.72), brass = tint(wood, '#b08a4a');
   const standard = (sx: number, end: boolean) => {

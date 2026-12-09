@@ -79,7 +79,7 @@ export function genBank(c: GenCtx) {
     k.box(tx - 0.44, 1.06, wz - 0.1, tx - 0.3, 1.1, wz + 0.1, BRONZE, { occlude: false });                                       // pen and chain stand
     k.tube([tx - 0.37, 1.1, wz], [tx - 0.4, 1.09, wz + 0.16], 0.004, BRONZE, 3);
     k.artSlot('sign', tx - 0.07, 2.32, wz, 0.3, 0.1, -1, 0);                                                                     // the window number plate
-    k.slot('teller', tx + 0.8, 0, wz, -Math.PI / 2);
+    k.slot('staff_teller', tx + 0.8, 0, wz, -Math.PI / 2, { serves: 'tellers_q', hours: ['09:00', '15:00'], tag: 'counting', prio: q === 0 ? 1 : 2 });
     // the teller's side: a work shelf with a cash drawer, an adding machine, a ledger, a rubber stamp rack, the stool
     k.box(tx + 0.35, 0.8, b0 + 0.1, tx + 0.75, 0.84, b0 + bay - 0.1, tint(M.wood, '#8a6a48'), { occlude: false });
     k.box(tx + 0.36, 0.66, wz - 0.25, tx + 0.7, 0.8, wz + 0.25, tint(M.steel, '#6a6a60'), { occlude: false });
@@ -95,6 +95,7 @@ export function genBank(c: GenCtx) {
   C.stanchions(k, [[tx - 1.5, tz1 - 0.2], [tx - 1.5, tz1 - 1.4], [tx - 1.5, tz1 - 2.6], [tx - 1.5, tz1 - 3.8]], BRONZE, tint(M.fabricRust, '#8a1e22'));
   C.stanchions(k, [[tx - 2.3, tz1 - 0.2], [tx - 2.3, tz1 - 1.4], [tx - 2.3, tz1 - 2.6]], BRONZE, tint(M.fabricRust, '#8a1e22'));
   k.marker('register', tx - 0.6, 1.16, (tz0 + tz1) / 2, 'teller windows');
+  k.queueSlots('public_customer_queue', 'tellers_q', tx - 1.9, tz1 - 0.5, 0, -1, Math.max(6, Math.min(10, Math.floor((tz1 - 0.5 - WALL_T - 1.5) / 0.7))), { hours: ['09:00', '15:00'] });   // up the roped lane
   // check-writing stands down the middle: a fluted marble pedestal on a plinth, a bevelled top under glass, the bronze slip
   // rack with its pigeonholes, inkwells and chained pens, a calendar dater, and a two-globe bronze lamp standard
   for (let z = WALL_T + 5.5; z < z1 - 5; z += 3.0) {
@@ -119,7 +120,7 @@ export function genBank(c: GenCtx) {
     k.light(sx, 1.9, z, [1.0, 0.88, 0.66], 0.9, 'bulb');
   }
   // the guard's post by the doors, a clock, a flag
-  k.slot('bank_guard', d.s1 + 0.9, 0, WALL_T + 1.4, Math.PI);
+  k.slot('staff_guard', d.s1 + 0.9, 0, WALL_T + 1.4, Math.PI, { prio: 1, tag: 'standing_watch' });
   { const gx = d.s1 + 0.9, gz = WALL_T + 2.0;   // the guard's lectern: a bevelled walnut stand, the sign-in book, a lamp
     k.bbox(gx, 0.5, gz, 0.28, 0.5, 0.22, 0, WALNUT, 0.015, { collide: 'cover' }); k.obox(gx, 1.04, gz, 0.32, 0.03, 0.26, 0, tint(WALNUT, '#8a5a34'));
     k.box(gx - 0.2, 1.07, gz - 0.12, gx + 0.2, 1.09, gz + 0.12, tint(M.paper, '#e8e0c8'), { occlude: false }); C.bankersLamp(k, gx + 0.22, gz + 0.12, 1.07, 0.6); }
@@ -152,7 +153,8 @@ export function genBank(c: GenCtx) {
     P.fileCabinet(k, { x: x0 + 0.3, z: z1 - 1.0, yaw: -Math.PI / 2 }); P.fileCabinet(k, { x: x0 + 0.3, z: z1 - 1.6, yaw: -Math.PI / 2 });
     P.coatRack(k, px1 - 0.5, z1 - 0.5); P.trashCan(k, x0 + 2.3, pz0 + 2.4); P.trashCan(k, x0 + 2.3, pz0 + 5.0);
   });
-  k.slot('bank_officer', x0 + 1.4, 0.15, pz0 + 2.8, Math.PI); k.slot('secretary', x0 + 1.4, 0.15, pz0 + 5.4, Math.PI);
+  k.slot('staff_manager', x0 + 1.4, 0.15 + 0.46, pz0 + 2.8, Math.PI, { pose: 'sit', hours: ['09:00', '17:00'], tag: 'writing' }); k.slot('staff_secretary', x0 + 1.4, 0.15 + 0.46, pz0 + 5.4, Math.PI, { pose: 'sit', hours: ['09:00', '17:00'], tag: 'typing' });
+  k.slot('public_customer_desk', x0 + 2.5, 0.15 + 0.46, pz0 + 2.0, -Math.PI / 2, { pose: 'sit', hours: ['09:00', '15:00'] });   // the client chair across from the manager
   // the vault at the back right: the round door standing open on its hinge, the day gate closed, the light inside
   const vx = x0 + W * 0.72, vz = z1 - 0.05;
   k.box(vx - 1.5, 0, vz - 0.6, vx + 1.5, 3.2, vz - 0.05, tint(M.steel, '#5a5a52'), { occlude: false });
@@ -216,7 +218,7 @@ export function genBank(c: GenCtx) {
   k.marker('service', (x0 + ox1) / 2, 0, WALL_T + 2.6, "Whitlock's desk (M16 o2)");
   k.use(hall);
   k.marker('spawn', d.s0 + 0.5, 0, WALL_T + 1.2, 'Ashgrove Trust lobby');
-  for (let q = 0; q < 4; q++) k.slot('bank_customer', r.range(x0 + W * 0.4, x1 - 2), 0, r.range(WALL_T + 3, z1 - 6), r.range(0, 6.28));
+  for (let q = 0; q < 4; q++) { void r.range(x0 + W * 0.4, x1 - 2); void r.range(WALL_T + 3, z1 - 6); void r.range(0, 6.28); }   // (rolls of the old random customers, kept so later rolls match; the queue and desk slots replace them)
 
   // ------------------------------------------------ art pass v5 (9 Dec, Arden/Herald grammar): grime, debris, parody signage
   k.use(hall);
