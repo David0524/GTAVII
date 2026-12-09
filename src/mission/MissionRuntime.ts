@@ -130,11 +130,12 @@ export class MissionRuntime {
   resolve(ref: string) { return this.where(ref); }
 
   status(id: string): Status {
-    const s = this.host.state().missions[id] as Status | undefined;
+    const s = this.host.state().missions[id] as Status | undefined, m = this.missions.get(id);
+    if (!m) return s === 'done' ? 'done' : 'locked'; // an id this build doesn't have (UI asks by id): never throw
     // repeatable side pieces: 'done@<date>' — available again on a later day that meets the requirements
-    if (s?.startsWith('done@')) return s.slice(5) !== this.host.clock().date && this.requirementsMet(this.missions.get(id)!) ? 'available' : 'done';
+    if (s?.startsWith('done@')) return s.slice(5) !== this.host.clock().date && this.requirementsMet(m) ? 'available' : 'done';
     if (s === 'done' || s === 'active' || s === 'failed') return s;
-    return this.requirementsMet(this.missions.get(id)!) ? 'available' : 'locked';
+    return this.requirementsMet(m) ? 'available' : 'locked';
   }
 
   requirementsMet(m: MissionDef): boolean {

@@ -670,3 +670,26 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
   - Fix: three-street places now take every pair's crossing and average the closest two, which gives (3.5, −31.4) at the prow.
   - Verified through the real title flow (Enter, cutscene skipped): M1 goes active at objective 0. Test: tests/placesThreeStreets.test.ts.
 - 190/190 tests pass.
+
+## 2026-12-09 — streetlights round 2 (oversight's review of the lamp pass)
+- **1. No cell edges, proven.**
+  - Top-down at 21:40 over Broadway / 5th / 23rd, lamp field off vs on: the lamps land as soft round pools with dark gaps, and nothing follows the 8 m grid.
+  - Every hard-edged shape in the frame is a vehicle headlight cone, and they are there with the field off too.
+  - The "rectangle" beside the player in the new-game view is the same at lamp intensity 0, so it is vehicles' truck headlight pool (already reported to them).
+  - Shots: docs/shots/streetlights-r2-topdown-field-off-on.jpg, docs/shots/streetlights-r2-truck-pool-proof.jpg.
+- **2. Wider pools.**
+  - The distribution goes from 0.06 + 0.94·cos³θ to 0.05 + 0.95·cos²θ, so the ovals reach about 1.4× further before falling off, with gaps still between lamps. The CPU ranking (`lampWeight`) matches.
+  - Shot: docs/shots/streetlights-r2-topdown-r1-vs-r2.jpg.
+- **3. Real lamp spots** (src/render/lampSpots.ts).
+  - Budget: low 0, medium 4, high 6, ultra 8 SpotLights, no shadows, on the lamps nearest the camera (re-picked 4×/s). `?lampspots=N` overrides.
+  - Each spot copies its field lamp: head, tint, nadir intensity, 20 m reach, dusk switch-on, cone tipped 1.2 m out along the arm.
+  - No double light: each slot's lamp is crossfaded out of the field (uniform id/fade lists, 2× vec4) by exactly what its spot fades in. A slot only takes a new lamp once it is dark, so nothing pops.
+  - The light count is fixed; unused slots sit at intensity 0 and never toggle `visible`, so there are no recompiles.
+  - Verified A/B (8 spots at fade 1 vs none, same camera): the street keeps the same brightness, and the bus roof under the lamp now catches it. Shot: docs/shots/streetlights-r2-spots-off-on.jpg.
+  - Tests: tests/lampSpots.test.ts (nearest pick, crossfade order). 192/192 pass.
+- **Bench:** `?bench=lamps` runs only baseline, "no street lights", "no lamp field (shader)" (a uniform-gated branch, so the fetches really go) and "no lamp spots". The plain `?bench=1` gets the two new cases too.
+- **Also fixed:** `MissionRuntime.status(id)` threw on an id the build doesn't have (`m.requires` of undefined, seen once in a smoke run via the UI's `missionState`). It now reports `locked`.
+- **Critique (honest):**
+  - The pools read neutral-warm white, not cool mercury. The night grade warms them, so the tint needs to go bluer or the grade needs to spare the lamps. Next on this item.
+  - The spot's pool is broader and softer than the field's (smoothstep cone vs cos²), so the hottest core under a head flattens a little when a spot takes over. It's visible only in an A/B.
+  - Still diffuse only. Wet specular comes with item 4 (road and sidewalk surface).

@@ -4,7 +4,7 @@
  *
  *   E = I · D(θ) · A(φ) · max(N·L, 0) / d² · W(d)
  *
- *   D(θ)  cobra-head distribution: 0.06 + 0.94·cos³θ from the nadir, fading out at the housing's level (cut-off).
+ *   D(θ)  cobra-head distribution: 0.05 + 0.95·cos²θ from the nadir, fading out at the housing's level (cut-off).
  *         A tight hotspot under the bowl, falling off fast.
  *   A(φ)  more throw out over the roadway than back at the building line (refractor asymmetry).
  *   W(d)  (1 − (d/R)⁴)² window, so a lamp's reach ends smoothly at R = 20 m and cell borders don't show.
@@ -13,7 +13,7 @@
  * with the same per-fixture jitter as its lens. Cost: 9 texel fetches per fragment, whatever the lamp count.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, uniform, vec2, vec3, ivec2, normalize } from 'three/tsl';
+import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, uniform, vec2, vec3, ivec2, normalize } from 'three/tsl';
 import { LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
 
 /** colours (linear), the 1974 mix: mercury vapour (blue-green white) on most streets, sodium on converted avenues */
@@ -25,6 +25,11 @@ export const lampUniforms = {
   on: uniform(0),
   /** intensity scale: E under a head at 8.3 m ≈ intensity / 69 */
   intensity: uniform(520),
+  /** 1 on, 0 skips the whole field (a coherent branch, so the texel fetches really go): ?bench=1's ablation */
+  enabled: uniform(1),
+  /** lamps that hold a real SpotLight (lampSpots.ts), -1 empty, and how far each is faded out of the field */
+  exclId: [uniform(new THREE.Vector4(-1, -1, -1, -1)), uniform(new THREE.Vector4(-1, -1, -1, -1))],
+  exclFade: [uniform(new THREE.Vector4(0, 0, 0, 0)), uniform(new THREE.Vector4(0, 0, 0, 0))],
 };
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -45,8 +50,9 @@ export function lampIrradiance(normal: N = normalWorld): N {
   return Fn(() => {
     const P: N = positionWorld;
     const c: N = clamp(floor(P.xz.sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1));
+    const E: N = vec3(0).toVar();
+    If(lampUniforms.enabled.greaterThan(0.5), () => {
     const ids: N = textureLoad(cells, ivec2(c));
-    let E: N = vec3(0);
     const comps = ['x', 'y', 'z', 'w'].slice(0, LAMP_SLOTS);
     for (const k of comps) {
       const id: N = ids[k];
@@ -55,15 +61,19 @@ export function lampIrradiance(normal: N = normalWorld): N {
       const a: N = textureLoad(lamps, ivec2(col.mul(2), row)), b: N = textureLoad(lamps, ivec2(col.mul(2).add(1), row));
       const L: N = a.xyz.sub(P), d2: N = max(dot(L, L), 0.3), d: N = sqrt(d2), l: N = L.div(d);
       const cosT: N = max(l.y, 0);                                  // from the nadir; 0 at and above the head
-      const D: N = float(0.06).add(cosT.mul(cosT).mul(cosT).mul(0.94)).mul(smoothstep(-0.08, 0.3, l.y)); // soft cut-off at the housing
+      const D: N = float(0.05).add(cosT.mul(cosT).mul(0.95)).mul(smoothstep(-0.08, 0.3, l.y)); // soft cut-off at the housing
       const hd: N = normalize(P.xz.sub(a.xz).add(vec2(1e-4, 0)));  // horizontal, lamp → fragment
       const A: N = float(1).add(dot(hd, b.xy).mul(0.6).mul(float(1).sub(cosT)));
       const r: N = d.div(LAMP_RANGE), r4: N = r.mul(r).mul(r).mul(r), W: N = clamp(float(1).sub(r4), 0, 1);
       const ndl: N = max(dot(normal, l), 0);
       const jit: N = b.z.mul(0.35), on: N = smoothstep(jit, jit.add(0.08), lampUniforms.on);
       const tint: N = mix(vec3(MERCURY_RGB.r, MERCURY_RGB.g, MERCURY_RGB.b), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), a.w);
-      E = E.add(tint.mul(D.mul(A).mul(ndl).mul(W.mul(W)).mul(on).mul(valid).div(d2)));
+      // a lamp that holds a real spot (lampSpots.ts) is faded out of the field by as much as its spot is faded in
+      const eq = (e: N): N => float(1).sub((step as N)(0.5, e.sub(id).abs()));
+      const keep: N = float(1).sub(dot(lampUniforms.exclFade[0], eq(lampUniforms.exclId[0]))).sub(dot(lampUniforms.exclFade[1], eq(lampUniforms.exclId[1])));
+      E.addAssign(tint.mul(D.mul(A).mul(ndl).mul(W.mul(W)).mul(on).mul(valid).mul(keep).div(d2)));
     }
+    });
     return E.mul(lampUniforms.intensity);
   })();
 }

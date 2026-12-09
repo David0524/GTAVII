@@ -39,7 +39,7 @@ export function lampWeight(l: Lamp, x: number, z: number) {
   const dx = x - l.x, dz = z - l.z, h = Math.max(1, l.y), d2 = dx * dx + dz * dz + h * h, d = Math.sqrt(d2);
   if (d > LAMP_RANGE + 8) return 0;
   const c = h / d;
-  return (0.15 + 0.85 * c * c * c) * c / d2;
+  return (0.05 + 0.95 * c * c) * c / d2;
 }
 
 export function buildLampGrid(lamps: Lamp[], cell = LAMP_CELL): LampGrid {
