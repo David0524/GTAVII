@@ -748,7 +748,8 @@ async function main() {
     sim.on('fenderBender', (e) => { drivers += e.drivers.length; if (!pair.length) pair = [e.a, e.b]; });
     sim.on('incidentAct', (e) => { acts[e.act] = (acts[e.act] ?? 0) + 1; });
     let movedAfter = false;
-    for (let k = 0; k < 240 / SIM_DT; k++) {
+    // (240 s, and once one has started, until it has played out: when it starts depends on the traffic)
+    for (let k = 0; k < 240 / SIM_DT || (ev.fenderBender && !movedAfter && k < 420 / SIM_DT); k++) {
       sim.setView(f.x, f.z, 0, -1, 75, 60); sim.update(SIM_DT, f);
       if (ev.fenderBenderEnd && pair.length && k % 30 === 0) movedAfter ||= sim.vehicles.some((v) => pair.includes(v.id) && v.speed > 1) || !sim.vehicles.some((v) => pair.includes(v.id));
     }
