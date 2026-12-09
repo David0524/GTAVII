@@ -498,7 +498,8 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
  * the eye fill and catchlight scale with it, so at night the eyes take the scene's light like the skin does (board 110:
  * a constant fill made every sclera a bright disc in the night row, on Odessa the only thing visible).
  */
-export const eyeLight = uniform(1);
+export { eyeLight } from '../render/skinLighting';
+import { eyeLight } from '../render/skinLighting';
 const hemiOf = new WeakMap<THREE.Object3D, THREE.HemisphereLight[]>();
 let eyeLightFrame = -1;
 export function updateEyeLight(scene: THREE.Object3D, frame: number) {

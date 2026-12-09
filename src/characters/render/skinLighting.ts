@@ -36,7 +36,8 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular
   // at all, so deep skin, whose form reads through its sheen, went to black while the clothing next to it stayed lit
   // (Odessa at 22:30: 1% of Marjorie's face brightness against 16% by day; oversight on board 110c). A Fresnel-weighted
-  // share of the irradiance, toward grazing, weighted to dark albedo like the direct lobes' lift (GTA/RDR night rim).
+  // share of the irradiance, toward grazing, weighted to dark albedo like the direct lobes' lift (GTA/RDR night rim); low
+  // light only (eyeLight): by day it doubled Odessa's face and greyed it
   indirect(builder: any) {
     super.indirect(builder);
     const m = builder.material as SkinNodeMaterial;
@@ -46,7 +47,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     const nv: N = normalView.dot(positionViewDirection).clamp(0, 1);
     const fr: N = float(1).sub(nv).pow(3).mul(0.85).add(0.04);
     const dark: N = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1))));
-    reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(fr).mul(dark.mul(0.75).add(0.25)).mul(sw).mul(RIM_K));
+    reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(fr).mul(dark.mul(0.75).add(0.25)).mul(sw).mul(RIM_K).mul(float(1).sub(smoothstep(0.15, 0.6, eyeLight))));
   }
   direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: N; lightColor: N; reflectedLight: N }, builder: any) {
     const m = builder.material as SkinNodeMaterial;
@@ -94,6 +95,9 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   }
 }
 
+/** The scene's sky-fill level (0..~1), set per frame by rocketbox.updateEyeLight: 1 by day and under the studio set,
+ *  ~0.07 at night. The eye fill and the skin's night sheen scale with it. */
+export const eyeLight = uniform(1);
 /** ?nightrim0: no sky-fill sheen on skin (A/B) */
 const NIGHT_RIM = !(typeof location !== 'undefined' && location.search.includes('nightrim0'));
 /** strength of the sky-fill sheen (fraction of the irradiance, at grazing, on the darkest skin) */

@@ -2455,3 +2455,26 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
   1. Merge each near character's body and head into one draw (one material with per-vertex kind, as the leads' head + hair draw already does). That saves ~1 draw per near character.
   2. One draw per LOD: every template in one vertex buffer, each instance selecting its template by an offset (multi-draw/indirect). That takes the instanced 25 down to about 2.
   3. Fewer near-ring characters on High.
+
+### Crowd perf follow-ups; neck timebox (oversight on 111a and 110b–d)
+- **Board 111a (65adf0fb).** Herald Sq at 17:30 in the real game: crowd draws 70 → 36, triangles 770k → 295k, no visible loss of variety. Accepted.
+- **Mid-LOD patches.**
+  - Cause: decimating mid LODs across garment seams (Permissive) let inner layers through as dark patches on light clothes.
+  - Fix: mid LODs are now decimated with garment borders locked, to 3,000 triangles (`?midtris=`, `?miderr=`). In-game the crowd is now 332k triangles.
+  - The Herald walker's dark motifs are a different thing: it is a near-ring full character, and those motifs are its outfit's print.
+- **Atlas CPU copy.** Now released in the game (`atlasReleased: true`), checked in-game: the crowd draws as before.
+  - texture.onUpdate never fired for the atlas under WebGL2.
+  - In the engine, setAgents runs far less often than frames are drawn. The release now waits for the pool to be complete, 2 s of wall time, and a crowd draw since the atlas last changed.
+  - `stats.atlasWait` names the condition still holding it back.
+- **Overflow.** A list longer than `max` no longer writes past an LOD's instance buffer; the excess is counted in `stats.overflow`.
+- **Albertine.**
+  - Her "bare chest" was her dress, in the palette's second colour, a skin-like beige. A garment colour named in the wardrobe text ("a gray print dress", "a good navy wool coat") now wins over the palette order.
+  - Dresses on women 55 and over get a low band neck (`dressBand`), from the bodice's cut to past the neck's base. It covers the neck join.
+  - The pillbox is rounded.
+  - Her neck seam and tone tests now pass and are enforced (were known-open). Mi-sook's tone is enforced too.
+- **Mi-sook's collar.** Re-shot: no saw-tooth (the collar tuck applies to every cast member).
+- **Night skin sheen.**
+  - Cause: with no environment map, skin got no indirect specular at night. Odessa's face fell to 1% of Marjorie's brightness against 16% by day, while her blouse stayed lit.
+  - Fix: a Fresnel share of the sky fill, weighted to dark albedo, low light only (`eyeLight`, the scene's sky-fill level).
+  - Odessa's face at 22:30 rises from 0.2 to 3.1 (green, sRGB mean); she now reads by her rim.
+  - Day is unchanged (42.4/22.3/16.1 before and after). `?nightrim0`, `?rimk=`.
