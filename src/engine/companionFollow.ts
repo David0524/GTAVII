@@ -6,7 +6,7 @@
  * pass 8: he drifted to 4–5 m at a 1.6 m/s cap). He snaps to the slot when left far behind (a cut, a car).
  */
 export type Follower = { x: number; z: number; vx: number; vz: number; slotH?: number };
-export const FOLLOW = { side: 1.6, stopAt: 0.35, gain: 1.6, maxSpeed: 6, runAbove: 2.6, snapAt: 40, accel: 5 };
+export const FOLLOW = { side: 1.6, stopAt: 0.35, gain: 1.6, maxSpeed: 7.5, runAbove: 2.6, snapAt: 30, accel: 5 }; // maxSpeed above the player's sprint (6 m/s)
 
 export function followStep(c: Follower, p: { x: number; z: number; heading: number; vx: number; vz: number }, dt: number) {
   const ps = Math.hypot(p.vx, p.vz);

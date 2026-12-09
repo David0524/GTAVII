@@ -57,3 +57,17 @@ test('follow: a companion keeps pace with a walking player (<= 2.5 m) and holds 
   for (let i = 0; i < 300; i++) { p.heading += Math.PI / 300; followStep(c, p, 1 / 60); }
   assert.ok(Math.hypot(c.x - before.x, c.z - before.z) < 0.3);
 });
+
+test('follow: he keeps up with a running (3.4 m/s) and a sprinting (6 m/s) lead, turning corners', () => {
+  for (const v of [3.4, 6]) {
+    const c = { x: 1.6, z: 0, vx: 0, vz: 0 } as { x: number; z: number; vx: number; vz: number; slotH?: number };
+    const p = { x: 0, z: 0, heading: 0, vx: 0, vz: -v };
+    let worst = 0;
+    for (let i = 0; i < 60 * 40; i++) {
+      if (i % 600 === 300) { const h = p.heading - Math.PI / 2; p.heading = h; p.vx = -Math.sin(h) * v; p.vz = -Math.cos(h) * v; } // a corner every 10 s
+      p.x += p.vx / 60; p.z += p.vz / 60; followStep(c, p, 1 / 60);
+      if (i > 120) worst = Math.max(worst, Math.hypot(c.x - p.x, c.z - p.z));
+    }
+    assert.ok(worst < 6, `${v} m/s: drifted to ${worst.toFixed(2)} m`);
+  }
+});
