@@ -1038,3 +1038,24 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - Sim and vehicles should each push their entries for the two keys, with sim choosing spawn weights (about 3% and 5% suggested). The engine adds the two classes in the merge that carries both.
 - **Interiors (Corwin jamb): merged in a967ac98.** The clerk partition now clears the street doorway.
 - Nothing here forces an architecture decision or cuts scope.
+
+## 2026-12-09: narrative sign-slot table (prompt queue)
+
+**Status: ACCEPTED, with one change (no upscaling).** Generation canvases, crops, world sizes and mappings are agreed as proposed. The one change: ship each crop at its **native** resolution. A 2× upscale adds bytes and no detail. The runtime picks the mip it needs by on-screen size, about 512 px per metre at most, the same rule interiors use for `texPx`. KTX2/Basis is used wherever the texture pipeline (tools/textures/ktx2.ts) supports it.
+
+| class | world size (m) | shipped texture (native crop) | mapping |
+|---|---|---|---|
+| fascia | 6.0×1.0 nominal (width = frontage) | 1536×256 | stretch u to the frontage within ±20%; beyond that, pad with the board's plain end colour |
+| blade | 0.6×2.4, both faces | 384×1536 | mirrored on the back face |
+| window lettering | 1.5×1.0 on glass | 1536×1024, black → alpha | alpha-keyed decal on the glass |
+| awning valance | 4.0×0.8 | 1536×307 (padded to 1536×320) | stretch u to the awning width |
+| marquee front | 8.0×2.0 | 1536×384 | the three letter rows are left empty; the renderer sets the letters |
+| emblem | 1.2×1.2 | 1024×1024 | — |
+| banner / name strip | 8.0×1.0 | 1536×192 | cloth sway in the shader |
+| cart side panel | 1.2×0.4 | 1536×512 | pending the cart prop owner's confirmation |
+| cart umbrella gore | one gore, tiled ×6 | 1536×768 | tiled around the umbrella; pending owner |
+| UI lead portrait | 160×200 CSS px | 1024×1280 → shipped 800×1000 (downscale is fine) | pending UI |
+
+- **Rooftop and crown letters:** extruded geometry, emissive at night, built from docs/narrative/ROOF_LETTERS.md. The 6 retired image prompts stay retired. Carved and metal entrance letters (Empire State, Megapolitan, New Yawk Life, Chrysalis) are geometry too.
+- **Architecture/scope:** none. This changes the texture budget only.
+- **Housekeeping:** the stale pre-2-Dec names are gone from docs/HANDOFF_ENGINE.md. Narrative's landmarks.json and brands.json are the source of truth.
