@@ -1,0 +1,662 @@
+{
+  "_note": "The 1974 phone (narrative, 9 Dec 2026). No cell, car phones or pagers. UI builds the screens from this; gameplay applies call effects. Numbers are fictional (KLondike 5-01xx); contacts gate on the lead's Pocketbook.",
+  "rules": {
+    "dime": {
+      "cost": 0.1,
+      "note": "A local call from a payphone is 10 cents (New York, 1974). Free from the lead's own phone."
+    },
+    "where": [
+      "booths on avenue corners (one or two per block on the avenues, rarer on side streets)",
+      "wall phones in diners, bars, hotel lobbies, drugstores and subway mezzanines",
+      "the lead's own phone: Teddy at the Corwin desk, Nick at the loft or home; Delphine has none she trusts"
+    ],
+    "who": "Only contacts in this lead's Pocketbook with a number. No number written, no call: go and find them.",
+    "wanted": "No calls while wanted: the booth is a box with glass walls. The dial greys out; 'Not now.'",
+    "ringing": "A payphone can ring as the lead walks past (activity.payphone_calls). Ignoring it costs nothing.",
+    "night": "After 01:00 most contacts don't answer; the answering service and the night desk always do.",
+    "never": [
+      "cell phones",
+      "car phones",
+      "pagers"
+    ]
+  },
+  "channels": {
+    "char.teddy_arce": {
+      "id": "desk",
+      "name": "Corwin desk",
+      "number": "KLondike 5-0131",
+      "pickup": "Walk behind the desk glass: the pigeonhole for 'ARCE' lights when there's a slip. Also read by phone.",
+      "writer": "char.manny_soto",
+      "sign": "— M.",
+      "pad": "WHILE YOU WERE OUT pad, pink, carbon copy",
+      "alsoUnderDoor": "Private notes (no signature, or initials only) come under the door of Teddy's room instead."
+    },
+    "char.delphine_moore": {
+      "id": "service",
+      "name": "Belmont Answering Service",
+      "number": "KLondike 5-0147",
+      "pickup": "Call in from any payphone (a dime). Ruby, the night operator, reads them back; the slip shows as she reads.",
+      "writer": "npc.answering_operator",
+      "sign": "— R.",
+      "pad": "answering-service message slip, yellow, rubber-stamped time",
+      "persona": {
+        "name": "Ruby",
+        "note": "Night operator, fifties, has heard everything twice. Dry, kind, never asks."
+      }
+    },
+    "char.nick_varelas": {
+      "id": "office",
+      "name": "Varelas & Co. office",
+      "number": "KLondike 5-0142",
+      "pickup": "Call the office, or walk into the loft: Eleni reads them from the desk blotter.",
+      "writer": "char.eleni_varelas",
+      "sign": "— E.",
+      "pad": "Varelas & Co. memo sheet, typed, initialed",
+      "alsoHome": {
+        "number": "KLondike 5-0105",
+        "note": "Nick's apartment phone: calls out are free; the doorman takes messages."
+      }
+    }
+  },
+  "contacts": [
+    {
+      "id": "ph.carmen_arce",
+      "character": "char.carmen_arce",
+      "number": "KLondike 5-0114",
+      "books": [
+        "char.teddy_arce"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Just checking in, Ma",
+          "type": "chat",
+          "effect": "rel+1",
+          "cost": 0,
+          "cooldownMin": 1440
+        },
+        {
+          "label": "Need anything?",
+          "type": "errand",
+          "effect": "activity.payphone_calls:carmen",
+          "cost": 0,
+          "cooldownMin": 1440
+        }
+      ]
+    },
+    {
+      "id": "ph.delroy_tate",
+      "character": "char.delroy_tate",
+      "number": "KLondike 5-0127",
+      "books": [
+        "char.teddy_arce",
+        "char.nick_varelas"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Pick me up",
+          "type": "ride",
+          "effect": "ride.cab:delroy",
+          "cost": 0,
+          "cooldownMin": 120,
+          "note": "Delroy's cab at the curb in ~3 game min; the meter runs"
+        },
+        {
+          "label": "Got a shift for me?",
+          "type": "job",
+          "effect": "activity.cab_fares",
+          "cost": 0,
+          "cooldownMin": 1440,
+          "books": [
+            "char.teddy_arce"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph.bernard_ostrow",
+      "character": "char.bernard_ostrow",
+      "number": "KLondike 5-0156",
+      "books": [
+        "char.teddy_arce",
+        "char.nick_varelas"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Read something for me",
+          "type": "info",
+          "effect": "info.bernard",
+          "cost": 0,
+          "cooldownMin": 1440,
+          "note": "Bernard reads a held document aloud; flavor + hint"
+        }
+      ]
+    },
+    {
+      "id": "ph.luis_navarro",
+      "character": "char.luis_navarro",
+      "number": "KLondike 5-0100",
+      "books": [
+        "char.teddy_arce"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Run a plate for me",
+          "type": "favor",
+          "effect": "favor.run_plate",
+          "cost": 0,
+          "cooldownMin": 1440,
+          "uses": 3,
+          "note": "3 per act; each use -1 with Luis"
+        },
+        {
+          "label": "Who's in the cage tonight?",
+          "type": "favor",
+          "effect": "favor.cage",
+          "cost": 0,
+          "cooldownMin": 1440,
+          "uses": 3,
+          "note": "Shared 3 per act with the plate"
+        }
+      ]
+    },
+    {
+      "id": "ph.carl_mayhew",
+      "character": "char.carl_mayhew",
+      "number": "KLondike 5-0100",
+      "books": [
+        "char.teddy_arce"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Ask for Sgt. Mayhew",
+          "type": "chat",
+          "effect": "rel+0",
+          "cost": 0,
+          "cooldownMin": 1440,
+          "note": "Precinct switchboard; he's 'out', always. He calls you."
+        }
+      ]
+    },
+    {
+      "id": "ph.pat_kearney",
+      "character": "char.pat_kearney",
+      "number": "KLondike 5-0100",
+      "books": [
+        "char.teddy_arce"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Desk sergeant, Midtown Central",
+          "type": "info",
+          "effect": "info.kearney",
+          "cost": 0,
+          "cooldownMin": 1440,
+          "note": "Who got booked; after mission.yes"
+        }
+      ]
+    },
+    {
+      "id": "ph.tina_mercado",
+      "character": "char.tina_mercado",
+      "number": "KLondike 5-0139",
+      "books": [
+        "char.teddy_arce",
+        "char.delphine_moore"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "You okay?",
+          "type": "chat",
+          "effect": "rel+1",
+          "cost": 0,
+          "cooldownMin": 1440
+        },
+        {
+          "label": "Cover my spot tonight",
+          "type": "favor",
+          "effect": "favor.cover_spot",
+          "cost": 0,
+          "cooldownMin": 2880,
+          "books": [
+            "char.delphine_moore"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph.rita_haines",
+      "character": "char.rita_haines",
+      "number": "KLondike 5-0161",
+      "books": [
+        "char.teddy_arce",
+        "char.delphine_moore"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "What's the word at the bar?",
+          "type": "info",
+          "effect": "info.rita",
+          "cost": 0,
+          "cooldownMin": 1440
+        },
+        {
+          "label": "Club business",
+          "type": "job",
+          "effect": "activity.read_the_room",
+          "cost": 0,
+          "cooldownMin": 1440,
+          "books": [
+            "char.delphine_moore"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph.claudette_bijou",
+      "character": "char.claudette_bijou",
+      "number": "KLondike 5-0168",
+      "books": [
+        "char.delphine_moore"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Savings club news",
+          "type": "chat",
+          "effect": "rel+1",
+          "cost": 0,
+          "cooldownMin": 1440
+        }
+      ]
+    },
+    {
+      "id": "ph.eleni_varelas",
+      "character": "char.eleni_varelas",
+      "number": "KLondike 5-0142",
+      "books": [
+        "char.nick_varelas",
+        "char.delphine_moore"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Read me my messages",
+          "type": "messages",
+          "effect": "channel.office",
+          "cost": 0,
+          "cooldownMin": 0,
+          "books": [
+            "char.nick_varelas"
+          ]
+        },
+        {
+          "label": "Move some money",
+          "type": "job",
+          "effect": "activity.patronage",
+          "cost": 0,
+          "cooldownMin": 1440,
+          "books": [
+            "char.nick_varelas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph.howard_lisle",
+      "character": "char.howard_lisle",
+      "number": "KLondike 5-0122",
+      "books": [
+        "char.nick_varelas",
+        "char.teddy_arce"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Mr. Lisle, please",
+          "type": "chat",
+          "effect": "rel+0",
+          "cost": 0,
+          "cooldownMin": 1440,
+          "note": "Marjorie Kell answers; he 'calls back'"
+        }
+      ]
+    },
+    {
+      "id": "ph.marjorie_kell",
+      "character": "char.marjorie_kell",
+      "number": "KLondike 5-0122",
+      "books": [
+        "char.teddy_arce"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Ask Marjorie a question",
+          "type": "info",
+          "effect": "info.marjorie",
+          "cost": 0,
+          "cooldownMin": 1440
+        }
+      ]
+    },
+    {
+      "id": "ph.augie_lomax",
+      "character": "char.augie_lomax",
+      "number": "KLondike 5-0133",
+      "books": [
+        "char.nick_varelas"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "The garage, Augie Lomax",
+          "type": "chat",
+          "effect": "rel+0",
+          "cost": 0,
+          "cooldownMin": 1440
+        }
+      ]
+    },
+    {
+      "id": "ph.gordon_whitlock",
+      "character": "char.gordon_whitlock",
+      "number": "KLondike 5-0190",
+      "books": [
+        "char.nick_varelas"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Talk to the bank",
+          "type": "info",
+          "effect": "info.whitlock",
+          "cost": 0,
+          "cooldownMin": 1440,
+          "note": "Loan standing; margin-call hints"
+        }
+      ]
+    },
+    {
+      "id": "ph.ruth_calloway",
+      "character": "char.ruth_calloway",
+      "number": "KLondike 5-0188",
+      "books": [
+        "char.teddy_arce",
+        "char.nick_varelas"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Report in",
+          "type": "info",
+          "effect": "info.calloway",
+          "cost": 0,
+          "cooldownMin": 1440,
+          "note": "After the lunch counter (T) / flip (N)"
+        }
+      ]
+    },
+    {
+      "id": "ph.nora_finch",
+      "character": "char.nora_finch",
+      "number": "KLondike 5-0173",
+      "books": [
+        "char.teddy_arce"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Anything on the wire?",
+          "type": "info",
+          "effect": "info.nora",
+          "cost": 0,
+          "cooldownMin": 1440
+        }
+      ]
+    },
+    {
+      "id": "ph.manny_soto",
+      "character": "char.manny_soto",
+      "number": "KLondike 5-0131",
+      "books": [
+        "char.nick_varelas"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Ring the Corwin desk",
+          "type": "chat",
+          "effect": "rel+0",
+          "cost": 0,
+          "cooldownMin": 1440
+        }
+      ]
+    },
+    {
+      "id": "ph.odessa_pruitt",
+      "character": "char.odessa_pruitt",
+      "number": "KLondike 5-0131",
+      "books": [
+        "char.nick_varelas"
+      ],
+      "gate": "the Pocketbook entry for this character in that lead's book (same when/update)",
+      "calls": [
+        {
+          "label": "Ask the desk for Mrs. Pruitt",
+          "type": "chat",
+          "effect": "rel+0",
+          "cost": 0,
+          "cooldownMin": 1440
+        }
+      ]
+    },
+    {
+      "id": "ph.bail_bondsman",
+      "service": "svc.bail_bondsman",
+      "name": "Sol Weintraub, Bail Bonds",
+      "number": "KLondike 5-0176",
+      "books": [
+        "char.delphine_moore",
+        "char.teddy_arce"
+      ],
+      "note": "Across from the courthouse, answers day and night.",
+      "gate": "always",
+      "calls": [
+        {
+          "label": "Post bail",
+          "type": "bail",
+          "effect": "bail.post",
+          "cost": 50,
+          "cooldownMin": 0,
+          "note": "Only when a contact is in the cage (event); +2 with them"
+        }
+      ]
+    },
+    {
+      "id": "ph.varelas_garage",
+      "service": "svc.varelas_garage",
+      "name": "Varelas garage, W 30th St",
+      "number": "KLondike 5-0109",
+      "books": [
+        "char.nick_varelas"
+      ],
+      "note": "The night man brings the car round.",
+      "gate": "always",
+      "calls": [
+        {
+          "label": "Bring the car round",
+          "type": "car",
+          "effect": "vehicle.summon:varelas_car",
+          "cost": 0,
+          "cooldownMin": 30
+        }
+      ]
+    },
+    {
+      "id": "ph.cab_dispatch",
+      "service": "svc.cab_dispatch",
+      "name": "radio cab dispatcher",
+      "number": "KLondike 5-0151",
+      "books": [
+        "char.teddy_arce",
+        "char.delphine_moore",
+        "char.nick_varelas"
+      ],
+      "note": "A radio cab, the 1974 way to call a ride you don't know.",
+      "gate": "always",
+      "calls": [
+        {
+          "label": "Send a cab",
+          "type": "ride",
+          "effect": "ride.cab:any",
+          "cost": 0,
+          "cooldownMin": 30,
+          "note": "A cab in ~5 game min; the meter runs"
+        }
+      ]
+    }
+  ],
+  "noAnswer": {
+    "default": "It rings out. Nobody's home.",
+    "precinct": "Midtown Central. He's out. Want to leave a name?",
+    "night": "Twelve rings. Even the phone's asleep."
+  },
+  "messagePools": {
+    "desk": [
+      "{who} called. {time}. Wouldn't say what about. — M.",
+      "{who} came by. {time}. Said you'd know where. — M.",
+      "{who}, {time}. Called twice. Second time, very polite. That's worse. — M.",
+      "Man called, wouldn't leave name. Called again. Said 'the bench.' — M.",
+      "Your mother called. {time}. Says you know what about. — M."
+    ],
+    "underDoor": [
+      "Not at the desk. You understand why.",
+      "Burn this. Then come.",
+      "Same place as before. Alone."
+    ],
+    "service": [
+      "D. — {who}, {time}. No message. Sounded like it mattered. — R.",
+      "D. — {who}, {time}. 'Call me.' Underlined, if a voice can underline. — R.",
+      "D. — {who} called from a bar. Background said it was a bar. {time}. — R.",
+      "D. — Nobody tonight, hon. Enjoy it. — R."
+    ],
+    "office": [
+      "{who}, {time}. Wants a call today. I said you were at the bank.",
+      "{who} twice. He says 'today' the way other men say 'or else.'",
+      "Your wife's sister. I said you were at the bank. You were, eventually.",
+      "{who}. I wrote it down so you can't say I didn't. — E."
+    ]
+  },
+  "missionHooks": [
+    {
+      "mission": "mission.hack",
+      "channel": "desk",
+      "from": "char.delroy_tate",
+      "text": "Delroy Tate came by. Cab line at Penn, tonight. Bring an appetite. — M."
+    },
+    {
+      "mission": "mission.surcharge",
+      "channel": "desk",
+      "from": "char.carmen_arce",
+      "text": "Your mother. Mr. Feld wants you at the loft, 37th St. Be polite. — M."
+    },
+    {
+      "mission": "mission.contact_sheet",
+      "channel": "desk",
+      "from": "char.bernard_ostrow",
+      "text": "Mr. Ostrow: 'Lisle lunches at noon. See me first.' — M."
+    },
+    {
+      "mission": "mission.five_am",
+      "channel": "desk",
+      "from": "char.carl_mayhew",
+      "text": "Sgt. Mayhew. Will ring the desk at 5 A.M. Says answer it yourself. — M."
+    },
+    {
+      "mission": "mission.lunch_counter",
+      "channel": "underDoor",
+      "from": "char.ruth_calloway",
+      "text": "Mercy's lunch counter, Herald Sq. One o'clock. Come alone. — R.C."
+    },
+    {
+      "mission": "mission.cold_room",
+      "channel": "desk",
+      "from": "char.carl_mayhew",
+      "text": "Sgt. Mayhew, 9:40 and 10:15. Says he'll come by the desk tonight. — M."
+    },
+    {
+      "mission": "mission.carbon_copy",
+      "channel": "desk",
+      "from": "char.bernard_ostrow",
+      "text": "Mr. Ostrow: 'I have read something you should hear. Any hour.' — M."
+    },
+    {
+      "mission": "mission.the_car",
+      "channel": "desk",
+      "from": "char.pat_kearney",
+      "text": "Sgt. Kearney called. The station house desk, tonight. — M."
+    },
+    {
+      "mission": "mission.the_ledger",
+      "channel": "underDoor",
+      "from": "char.bernard_ostrow",
+      "text": "The book is read. All of it. Come up. — B.O."
+    },
+    {
+      "mission": "mission.tax_day",
+      "channel": "service",
+      "from": "char.rita_haines",
+      "text": "D. — Rita at the Arden bar. Said 'tax day' and you'd know. — R."
+    },
+    {
+      "mission": "mission.contact_prints",
+      "channel": "service",
+      "from": "char.earl_poole",
+      "text": "D. — Earl, the shine stand on Forty-Second. Bring cash. — R."
+    },
+    {
+      "mission": "mission.exposure",
+      "channel": "service",
+      "from": "char.dennis_wurtz",
+      "text": "D. — A Lt. Wurtz. No number. The Arden, tonight. I didn't like his voice. — R."
+    },
+    {
+      "mission": "mission.lease",
+      "channel": "service",
+      "from": "char.claudette_bijou",
+      "text": "D. — Claudette: 'The lease is ready if you are.' Arden lobby. — R."
+    },
+    {
+      "mission": "mission.margin_call",
+      "channel": "office",
+      "from": "char.eleni_varelas",
+      "text": "Come to the loft. The bank called twice before nine. That's never good."
+    },
+    {
+      "mission": "mission.partners_meeting",
+      "channel": "office",
+      "from": "char.howard_lisle",
+      "text": "Mr. Lisle, by hand: partners' meeting, the loft, today. — E."
+    },
+    {
+      "mission": "mission.flip",
+      "channel": "office",
+      "from": "char.ruth_calloway",
+      "text": "A woman from the Special Prosecutor. Mercy's lunch counter. She knew your mother's name."
+    },
+    {
+      "mission": "mission.closing",
+      "channel": "office",
+      "from": "char.eleni_varelas",
+      "text": "The closing papers are on your desk. So is Mr. Lisle. Come before he reads them."
+    }
+  ]
+}
