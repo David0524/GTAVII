@@ -114,7 +114,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   litterAt(k, bx - 5, bz + 2.2, bx + 5, bz + 8.6, yC, 0.16);
   // concrete planters at the ends of the waiting rows, a fern in each (CC0 scanned crown on Medium+, procedural on Low)
   k.at(yC, () => { for (const sx of [-6, 6]) for (const dz of [3.0, 7.4]) { const px = bx + sx, pz = bz + dz; k.box(px - 0.6, 0, pz - 0.6, px + 0.6, 0.5, pz + 0.6, tint(M.concrete, '#8a847a'), { collide: 'cover' }); k.box(px - 0.66, 0.5, pz - 0.66, px + 0.66, 0.56, pz + 0.66, tint(M.concrete, '#9a948a'), { occlude: false }); CV.pottedPalm(k, px, pz, tint(M.concrete, '#6a645a'), 1.7); } });
-  newspapers(k, bx - 4.6, bz + 2.8, bx + 4.6, bz + 7.8, yC + 0.45, 3);
+  for (let q = 0; q < lowN(k, 3); q++) { const sx = k.wr.pick([-1, 1]), row = k.wr.int(0, 2); paperLitter(k, bx + sx * 3.0 + k.wr.range(0.3, 2.9), yC + 0.47, bz + 3.0 + row * 2.2 + k.wr.range(-0.08, 0.08)); }   // on the bench seats (random spots floated off them)
   // benches facing the track gates, between the stair heads (people wait for the track call here)
   k.at(yC, () => {
     for (const cx of [mx0 + 11, mx0 + 19]) for (let row = 0; row < 2; row++) {   // clear of the column row at mz1 - 9

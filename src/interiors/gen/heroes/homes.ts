@@ -79,8 +79,8 @@ function kitchenExtras(k: Kit, p: HomePlan, cal: string, dishes: Mat) {
       P.radiator(k, { x: px0 + 3.0, z: wz - 0.12, yaw: 0 }, 0.8);
       k.tube([px0 + 3.6, 0.2, wz - 0.12], [px0 + 3.62, 1.35, wz - 0.06], 0.012, tint(M.woodDark, '#7a5a3a'), 4); k.box(px0 + 3.55, 0, wz - 0.2, px0 + 3.7, 0.25, wz - 0.06, tint(M.fabricCamel, '#c8b890'), { occlude: false });
       k.cyl(px0 + 3.85, 0, wz - 0.2, 0.15, 0.3, tint(M.steel, '#8a8a82'), 10, { top: false });
+      G.wallPayphone(k, { x: px0 + 2.6, z: wz - 0.02, yaw: 0 }, 'kitchen wall phone');   // inside k.at: it sat at lobby height before
     });
-    G.wallPayphone(k, { x: px0 + 2.6, z: wz - 0.02, yaw: 0 }, 'kitchen wall phone');
   }
   DM.railRound(k, K, y0 + 2.2, tint(M.enamelWhite, '#d8d0bc'));
 }
