@@ -306,6 +306,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   }
 
   let lastKey = '', stallFor = 0;
+  const stuckOn = new Map();
   while (Date.now() < deadline) {
     await handleModals();
     const o = await objective();
@@ -403,6 +404,14 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const after = await objective();
     const advanced = !after || after.start || after.mission !== o.mission || after.idx !== o.idx || (after.leg ?? 0) !== (o.leg ?? 0);
     await step(label, ok && advanced, `${notes}${advanced ? '' : '; objective did not advance'}`);
+    // the same objective failing twice: skip it by debug (labelled) so the rest of the hour still gets played
+    if (!advanced && !o.start) {
+      const key = `${o.mission}#${o.idx}`; stuckOn.set(key, (stuckOn.get(key) ?? 0) + 1);
+      if (stuckOn.get(key) >= 2) {
+        const moved = await ev(([id, idx]) => { const m = window.__T74.missions; const a = m.active; if (!a || a.def.id !== id || a.idx !== idx) return false; m.begin(a.def, idx + 1); return true; }, [o.mission, o.idx]);
+        await step(`M${num}.${o.idx} skipped by debug`, false, `objective failed twice; missions.begin(def, ${o.idx + 1}) (bot fallback, not a player action): ${moved ? 'moved on' : 'could not move on'}`, { owner: 'bot fallback' });
+      }
+    }
     if (!o.start && num === 3 && after && (after.start ? after.number > 3 : after.mission !== o.mission)) break;
   }
   await step('end', true, `hour capped at ${CAP_MIN} min; ran ${(el() / 60).toFixed(1)} min`);
