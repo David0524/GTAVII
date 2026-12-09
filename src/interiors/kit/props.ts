@@ -452,8 +452,8 @@ export function mailboxes(k: Kit, f: Frame, cols: number, rows: number) {
 export function elevatorDoors(k: Kit, f: Frame, w = 1.1, h = 2.2, mat: Mat = tint(M.chrome, '#8a7a5a'), indicator = true) {
   pbox(k, f, -w / 2 - 0.15, 0, -0.05, w / 2 + 0.15, h + 0.18, 0, M.marble, { occlude: false });
   pbox(k, f, -w / 2, 0, -0.06, 0, h, -0.05, mat, { occlude: false }); pbox(k, f, 0.003, 0, -0.06, w / 2, h, -0.05, mat, { occlude: false });
-  if (indicator) { pbox(k, f, -0.35, h + 0.22, -0.07, 0.35, h + 0.4, -0.05, tint(M.chrome, '#b08a4a'), { occlude: false }); pbox(k, f, -0.3, h + 0.25, -0.075, 0.3, h + 0.37, -0.07, tint(M.bulb, '#ffb060', { e: 0.8 }), { occlude: false }); }
-  pbox(k, f, w / 2 + 0.25, 1.05, -0.07, w / 2 + 0.33, 1.25, -0.05, tint(M.chrome, '#b08a4a'), { occlude: false });
+  if (indicator) { pbox(k, f, -0.35, h + 0.22, -0.04, 0.35, h + 0.4, 0.02, tint(M.chrome, '#b08a4a'), { occlude: false }); pbox(k, f, -0.3, h + 0.25, -0.045, 0.3, h + 0.37, -0.04, tint(M.bulb, '#ffb060', { e: 0.8 }), { occlude: false }); }
+  pbox(k, f, w / 2 + 0.25, 1.05, -0.04, w / 2 + 0.33, 1.25, 0.02, tint(M.chrome, '#b08a4a'), { occlude: false });   // indicator and call button sit on the wall (frames may stand 2 cm proud of it)
   k.collider({ c: [toWorld(f, 0, -0.03)[0], h / 2, toWorld(f, 0, -0.03)[1]], h: [w / 2 + 0.15, h / 2, 0.06], yaw: f.yaw });
 }
 export function poolTable(k: Kit, f: Frame) {

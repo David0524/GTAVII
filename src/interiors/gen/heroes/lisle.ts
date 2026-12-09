@@ -72,7 +72,7 @@ export function genLisle(c: GenCtx) {
   for (const dx of [-1.6, -3.2]) { const xx = ex + dx; if (xx - 0.6 < x0 + 0.3) continue; P.elevatorDoors(k, { x: xx, z: zl - 0.02, yaw: 0 }, 1.1, 2.3, tint(M.chrome, '#b8a878')); k.box(xx - 0.45, 2.42, zl - 0.04, xx + 0.45, 2.62, zl - 0.02, tint(M.chrome, '#b8985a'), { occlude: false }); }
   // the cigar stand by the door: a glass case of cigars and candy, a magazine rack, the papers stacked on the counter
   k.at(0, () => {
-    P.displayCase(k, { x: x0 + 0.6, z: WALL_T + 1.6, yaw: -Math.PI / 2 }, 1.8, { goods: 'cigars' });
+    P.displayCase(k, { x: x0 + 1.25, z: WALL_T + 1.6, yaw: -Math.PI / 2 }, 1.8, { goods: 'cigars' });   // out from the wall: the clerk stands behind it
     k.box(x0 + 0.03, 0.5, WALL_T + 3.6, x0 + 0.35, 1.7, WALL_T + 4.8, tint(M.woodDark, '#3a2416'), { collide: true });
     for (let q = 0; q < 12; q++) k.box(x0 + 0.35, 0.6 + Math.floor(q / 4) * 0.36, WALL_T + 3.65 + (q % 4) * 0.28, x0 + 0.37, 0.88 + Math.floor(q / 4) * 0.36, WALL_T + 3.88 + (q % 4) * 0.28, tint(M.paper, ['#c84030', '#e8d8b0', '#3a5a8a', '#f0e0a0', '#2a6a3a', '#e0e0d8'][q % 6]), { occlude: false });
     for (let q = 0; q < 3; q++) k.box(x0 + 0.9, 1.0 + q * 0.02, WALL_T + 1.9 + q * 0.04, x0 + 1.25, 1.02 + q * 0.02, WALL_T + 2.35 + q * 0.04, M.newsprint, { occlude: false });
@@ -179,9 +179,9 @@ export function genLisle(c: GenCtx) {
     P.armchair(k, { x: ox, z: oz - 0.55, yaw: 0 }, M.vinylBrown);
     P.armchair(k, { x: ox - 0.7, z: oz + 1.6, yaw: Math.PI + 0.3 }, tint(M.vinylBrown, '#5a2a1a')); P.armchair(k, { x: ox + 0.7, z: oz + 1.6, yaw: Math.PI - 0.3 }, tint(M.vinylBrown, '#5a2a1a'));
     deskLamp(k, ox - 0.7, 0.76, oz + 0.3); G2.phone(k, ox + 0.6, 0.76, oz + 0.3); D.paperStacks(k, ox, 0.76, oz + 0.45, 2);
-    P.shelves(k, { x: xc + 0.3, z: zf - 0.4, yaw: -Math.PI / 2 }, Math.min(3, zf - WALL_T - 1.0), { h: 2.2, d: 0.35, levels: 6, goods: 'folded', mat: tint(M.woodDark, '#4a2e1a') });
+    { const sl = Math.min(3, zf - WALL_T - 1.0); P.shelves(k, { x: xc + 0.42, z: zf - 0.4 - sl, yaw: -Math.PI / 2 }, sl, { h: 2.2, d: 0.35, levels: 6, goods: 'folded', mat: tint(M.woodDark, '#4a2e1a') }); }   // runs from the back wall toward the door, inside the office
     P.sofa(k, { x: x1 - 0.5, z: (WALL_T + zf) / 2 + 0.6, yaw: Math.PI / 2 }, 1.8, tint(M.vinylBrown, '#4a2418'));
-    D.bottle(k, x1 - 1.1, 0.85, zf - 0.5, 0.28, 0.04); D.bottle(k, x1 - 1.0, 0.85, zf - 0.5, 0.3, 0.035);
+    D.bottle(k, x1 - 1.1, 0.82, zf - 0.5, 0.28, 0.04); D.bottle(k, x1 - 1.0, 0.82, zf - 0.5, 0.3, 0.035);   // on the bar cart
   });
   k.box(x1 - 1.35, y0, zf - 0.75, x1 - 0.75, y0 + 0.82, zf - 0.25, tint(M.woodDark, '#3a2416'), { collide: 'cover' });   // bar cart
   k.artSlot('photo', ox, y0 + 1.8, zf - 0.03, 0.8, 0.6, 0, -1, undefined, undefined, 'int.lisle_photo_ribboncut');                      // a framed photograph (art slot)
