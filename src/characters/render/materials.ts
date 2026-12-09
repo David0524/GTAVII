@@ -68,7 +68,12 @@ export function surfaceNodes(tint?: (col: any) => any) {
   const tv = float(1).sub(u1.y).clamp(0.002, 0.998);
   const skinTex = texture(skinMaps.strip, vec2(u1.x, layer.add(tv).div(L))).rgb.mul(2);
   // the default skins are smooth after normalisation: lift their contrast a little
-  const skinDetail = mix(vec3(1), skinTex.sub(1).mul(1.8).add(1).max(0.2), step(0.5, u1.z).mul(0.9));
+  // luminance only (?skinrgb: the old RGB detail): the strip's colour drifted our body skin lighter and cooler than its tone,
+  // a visible step against the baked heads' skin at the neck (lighting parity, oversight board 109: Albertine read (218,196,166)
+  // albedo against her (216,179,140))
+  const SKIN_RGB = typeof location !== 'undefined' && location.search.includes('skinrgb');
+  const skinLum = dot(skinTex, vec3(0.2126, 0.7152, 0.0722));
+  const skinDetail = mix(vec3(1), (SKIN_RGB ? skinTex : vec3(skinLum)).sub(1).mul(1.8).add(1).max(0.2), step(0.5, u1.z).mul(0.9));
 
   // --- cloth patterns ------------------------------------------------------------------------
   const pattern = Fn(() => {
@@ -234,7 +239,7 @@ export function characterMaterial(): SkinNodeMaterial {
   // skin lighting (pre-integrated diffuse, dual-lobe specular) on skin texels, as on the heads
   const m = new SkinNodeMaterial({ side: THREE.DoubleSide });
   const { color: col, roughness: rough, height: h, kind, m0, m1 } = surfaceNodes();
-  m.colorNode = col;
+  m.colorNode = typeof location !== 'undefined' && location.search.includes('flatskin') ? kind.equal(KIND.skin).select(vec3(0.5), col) : col;
   m.roughnessNode = rough;
   m.metalnessNode = kind.equal(KIND.metal).select(float(0.9), float(0));
   // Height → normal by screen-space derivatives (Mikkelsen's surface-gradient bump). TSL's bumpMap() differentiates by

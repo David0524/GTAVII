@@ -328,7 +328,7 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
   }
   return (x: number, y: number, z: number) => {
     const s = base(x, y, z), dx0 = x - s.cx, dz0 = z - s.cz, l = Math.hypot(dx0, dz0) || 1, dx = dx0 / l, dz = dz0 / l;
-    let best = -1;
+    let best = -1, bn: [number, number, number] | undefined;
     for (let i = 0; i < T.length; i += 9) {
       // ray (cx, y, cz) + t (dx, 0, dz) against the triangle (Möller–Trumbore)
       const e1x = T[i + 3] - T[i], e1y = T[i + 4] - T[i + 1], e1z = T[i + 5] - T[i + 2], e2x = T[i + 6] - T[i], e2y = T[i + 7] - T[i + 1], e2z = T[i + 8] - T[i + 2];
@@ -339,9 +339,9 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
       const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (dx * qx + dz * qz) * inv;
       if (v < 0 || u + v > 1) continue;
       const tt = (e2x * qx + e2y * qy + e2z * qz) * inv;
-      if (tt > 0.01 && tt < 0.12 && tt > best) best = tt;
+      if (tt > 0.01 && tt < 0.12 && tt > best) { best = tt; const nx0 = e1y * e2z - e1z * e2y, ny0 = e1z * e2x - e1x * e2z, nz0 = e1x * e2y - e1y * e2x, nl = Math.hypot(nx0, ny0, nz0) || 1, sg = nx0 * dx + nz0 * dz >= 0 ? 1 : -1; bn = [sg * nx0 / nl, sg * ny0 / nl, sg * nz0 / nl]; }
     }
-    return best > 0 ? { r: best, cx: s.cx, cz: s.cz } : s;
+    return best > 0 ? { r: best, cx: s.cx, cz: s.cz, n: bn } : s;
   };
 }
 /** Radial profile of our neck (pre-lift), for stitching the head's neck ring onto our body. */
@@ -361,6 +361,9 @@ export interface HeadMeshOpts {
 export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, o: HeadMeshOpts) {
   const n = h.pos.length / 3;
   const pos = new Float32Array(n * 3);
+  // the stitched band takes our neck's own surface normal (lighting parity: with ICT's normals it lit brighter than the
+  // skin under it, a visible band at the seam; ?bandnrm0 keeps ICT's)
+  const nrmOut = Float32Array.from(h.nrm), BAND_NRM = !(typeof location !== 'undefined' && location.search.includes('bandnrm0'));
   for (let v = 0; v < n; v++) {
     let p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]);
     // neck stitch: the bottom 25 mm of the head's neck blends onto our neck surface
@@ -380,7 +383,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
         // and its bottom few mm stretched down over our neck (NECK_DROP): wherever our neck stops short under the jaw (the
         // head-part cull), the head's edge still lands on skin we draw (Mi-sook's v3 identity opened a band at the front)
         const drop = packed ? NECK_DROP * sm(rb + 0.006, rb - 0.002, p[1]) : 0;
-        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; }
+        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; const bnS = packed && BAND_NRM ? (o.neck(p[0], y2, p[2]) as { n?: number[] }).n : undefined; if (bnS) { const k = Math.min(1, w * 1.3); let nx = nrmOut[v * 3] * (1 - k) + bnS[0] * k, ny = nrmOut[v * 3 + 1] * (1 - k) + bnS[1] * k, nz = nrmOut[v * 3 + 2] * (1 - k) + bnS[2] * k; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
     }
     pos[v * 3] = p[0]; pos[v * 3 + 1] = p[1] + o.lift; pos[v * 3 + 2] = p[2];
@@ -401,7 +404,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   geo.setAttribute('hfade', new THREE.BufferAttribute(fade, 1));
   geo.setAttribute('hedge', new THREE.BufferAttribute(edge, 1));
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(h.nrm, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nrmOut, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(h.uv, 2));
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(h.sj, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(h.sw, 4));
@@ -474,6 +477,10 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(cavity), hairC, hairM), seamC, fadeW));
   // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
   if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
+  // ?headlike: the head shaded like the body (no normal map, full skin weight): which term makes the seam band differ
+  if (typeof location !== 'undefined' && location.search.includes('headlike')) { m.normalNode = normalView as any; m.skinWeightNode = isCard.select(float(0), float(1)); }
+  // ?flatskin: head and body skin a flat 0.5 grey, so a step left at the seam is lighting/normals, not albedo
+  if (typeof location !== 'undefined' && location.search.includes('flatskin')) m.colorNode = isCard.select(to.rgb, vec3(0.5));
   // ICT eyes (packed roughness < 0.1): out of the skin lighting. The warm transmission and the skin lobes reached the
   // sclera, which read red-brown, darker than the skin, in the theatre's dim warm key (Mrs. Cho at 85 mm, board_cine_09)
   const eyeP = packed ? smoothstep(0.12, 0.08, to.r) : float(0);

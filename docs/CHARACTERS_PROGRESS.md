@@ -2368,3 +2368,14 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **Fix.** The packed head dissolves over its bottom 10 mm, measured per angle round the neck from its own lowest skin point (`?edgefade=` mm). The dissolve is a screen-space dithered threshold, which works without MSAA. Our neck shows through, so the hard line is gone.
 - **Remaining (honest).** A thin speckle line where our neck under the head renders darker than the head. Lighting parity between the two skin draws is the proper fix.
 - Tests: 26 pass, 0 fail, 5 todo. Albertine's seam tone is 6.46 (from 6.63).
+
+### Lighting-parity investigation at the head/neck seam (oversight on board 109, in progress)
+- **Debug switches.** `?flatskin` paints head and body skin a flat 0.5 grey. `?headlike` shades the head like the body (no normal map, full skin weight). `?bandnrm0` keeps ICT's normals on the stitched band. `?skinrgb` restores the RGB skin detail.
+- **Ruled out by A/B** (none changes the seam read):
+  - albedo: with flat grey on both, the step remains;
+  - shadows: the close-up set has none;
+  - post AO: there is no post pass by default;
+  - the head's normal map and packed skin weight (`?headlike`);
+  - the band's normals: now taken from our neck's surface at the hit point, no visible change.
+- **Finding.** The darker band is the head's own geometry under the jaw, which faces down. The dithered dissolve exposes our front-facing neck through it, which is lit brighter. That is the speckle "necklace".
+- **Next.** Dissolve only where the two surfaces coincide (the conformed band, where both face the same way), not over the jaw underside. Then show the in-game-lighting board (street day, interior lamp, night).
