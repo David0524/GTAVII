@@ -1,0 +1,25 @@
+{
+  "id": "dlg.amb_street_garment_watch",
+  "context": "Two night watchmen share a cigarette by a loading dock.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.night_watchman",
+      "emotion": "low",
+      "text": "Third time this month somebody tried the loading door on Thirty-Eighth."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.night_watchman",
+      "emotion": "dry",
+      "text": "Tried it, or had a key?"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.night_watchman",
+      "emotion": "low",
+      "text": "That's what I'd like to know."
+    }
+  ]
+}

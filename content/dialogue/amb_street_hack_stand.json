@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_hack_stand",
+  "context": "Two cabbies leaning on their fenders at the hack stand.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_driver",
+      "emotion": "sour",
+      "text": "Took a fare out to Kennedy. Came back empty. An hour on the Van Wyck for nothing."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_driver",
+      "emotion": "wise",
+      "text": "Kennedy's a sucker's ride. Stay in Manhattan and eat."
+    }
+  ]
+}

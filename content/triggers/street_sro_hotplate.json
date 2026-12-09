@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_sro_hotplate",
+  "volume": {
+    "at": "W 29th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "20:00",
+      "03:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 240,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_sro_hotplate",
+      "at": "W 29th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

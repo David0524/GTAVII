@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_gc_trains",
+  "volume": {
+    "at": "E 42nd St & Park Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "17:00",
+      "21:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 240,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_gc_trains",
+      "at": "E 42nd St & Park Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

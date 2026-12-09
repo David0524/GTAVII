@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_herald_shoppers",
+  "context": "Two shoppers outside the Herald Square store windows.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "outraged",
+      "text": "They want forty dollars for a pantsuit. Forty! I'll make one."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "dry",
+      "text": "You said that about the drapes."
+    }
+  ]
+}

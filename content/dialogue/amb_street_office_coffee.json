@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_office_coffee",
+  "context": "Office workers eating on a bank's front steps.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "sour",
+      "text": "They cut the coffee wagon. Budget. Now I bring a thermos like my father."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "dry",
+      "text": "Next they'll cut the windows. Save on glass."
+    }
+  ]
+}

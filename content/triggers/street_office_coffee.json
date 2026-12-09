@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_office_coffee",
+  "volume": {
+    "at": "E 42nd St & Madison Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "11:30",
+      "14:30"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 240,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_office_coffee",
+      "at": "E 42nd St & Madison Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

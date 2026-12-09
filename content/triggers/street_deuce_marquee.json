@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_deuce_marquee",
+  "volume": {
+    "at": "W 42nd St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "08:00",
+      "18:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 240,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_deuce_marquee",
+      "at": "W 42nd St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

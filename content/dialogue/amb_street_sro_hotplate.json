@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_sro_hotplate",
+  "context": "Two SRO residents at an open window over Broadway.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "complaining",
+      "text": "Hot plate in four-ten again. Whole hall smells like kidney beans."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "wry",
+      "text": "Don't tell the desk. Next week it's your hot plate."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_gc_trains",
+  "context": "Commuters on the Grand Central steps, newspapers folded.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.gc_commuter",
+      "emotion": "weary",
+      "text": "Five-fifty-two to Stamford. If it leaves on time I'll buy a lottery ticket."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.gc_commuter",
+      "emotion": "dry",
+      "text": "The railroad's broke. Broke trains don't hurry."
+    }
+  ]
+}

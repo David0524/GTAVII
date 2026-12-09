@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_counter",
+  "context": "A lunch counter with its door open for the breeze.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "grumbling",
+      "text": "Two eggs, toast, coffee. Sixty-five cents. Last year it was fifty."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "dry",
+      "text": "Last year you had hair. Things change."
+    }
+  ]
+}

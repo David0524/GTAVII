@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_hk_butcher",
+  "context": "Ninth Avenue butcher in his doorway, a regular with a string bag.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.butcher",
+      "emotion": "apologetic",
+      "text": "Lamb's up again. Tell the house it's chicken till Labor Day."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hk_market",
+      "emotion": "firm",
+      "text": "The house eats what I cook. Same as always."
+    }
+  ]
+}

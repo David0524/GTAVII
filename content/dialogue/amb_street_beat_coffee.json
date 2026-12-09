@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_beat_coffee",
+  "context": "Two patrolmen under a diner awning.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.beat_cop",
+      "emotion": "indignant",
+      "text": "Since the Commission, the sergeant counts my coffees. My coffees!"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.beat_cop",
+      "emotion": "dry",
+      "text": "So pay for 'em. Thirty cents. You'll live."
+    }
+  ]
+}

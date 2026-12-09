@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_garment_racks",
+  "context": "Seventh Avenue, two pushboys jamming racks through the crosswalk.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_pushboy",
+      "emotion": "annoyed",
+      "text": "Who loaded this rack? Half the sleeves are dragging in the gutter."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_pushboy",
+      "emotion": "dry",
+      "text": "Same guy who's gonna pay for 'em. Push."
+    }
+  ]
+}

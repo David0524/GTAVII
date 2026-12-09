@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_laundromat",
+  "context": "A laundromat door propped open with a bucket.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.laundry_customer",
+      "emotion": "annoyed",
+      "text": "Dryer ate my quarter. Second time. I'm keeping score."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.laundry_customer",
+      "emotion": "helpful",
+      "text": "Kick it low, on the left. Everybody knows that."
+    }
+  ]
+}

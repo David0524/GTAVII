@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_furs",
+  "context": "Fur district loft window open to the heat.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fur_worker",
+      "emotion": "weary",
+      "text": "Ninety in the shade and we're nailing mink. God has a sense of humor."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.fur_worker",
+      "emotion": "dry",
+      "text": "God's got air-conditioning. Ask Kallis."
+    }
+  ]
+}

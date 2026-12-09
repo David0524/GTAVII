@@ -1,0 +1,19 @@
+{
+  "id": "dlg.amb_street_deuce_seats",
+  "context": "Under a grindhouse marquee, two regulars counting change.",
+  "channel": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "wry",
+      "text": "Three features, a buck and a half. Where else you gonna sleep for that?"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "dry",
+      "text": "My seat's got a spring in it. Ask me how I know."
+    }
+  ]
+}

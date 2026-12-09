@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_garden_fight",
+  "volume": {
+    "at": "W 33rd St & 7th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "17:00",
+      "21:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 240,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_garden_fight",
+      "at": "W 33rd St & 7th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}
