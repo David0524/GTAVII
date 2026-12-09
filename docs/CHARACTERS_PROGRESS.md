@@ -2244,3 +2244,25 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - Body edges left: Albertine 2, Mei-lin 4, under the collar at the front. Odessa now passes, which leaves 2 `todo` in the test.
   - npm test: 24 pass, 0 fail, 2 todo.
 - **vs RDR2.** Faces now differ like a casting call, not like siblings. Ethnic specificity and age sculpting are still well short of RDR2's scanned bases (docs/research/LICENSED_HEAD_HAIR_ASSETS.md: no free scan at that level).
+
+### Seated: sit back (oversight board 96 (a), 2026-12-09) — shot 102
+- **Problem.** The sit clips perched on the front edge, leaning forward: the head was 26 cm ahead of the hips (`tools/characters/scratch/sitprobe.ts`).
+- **Fix, while a sit clip plays.**
+  - The hips go 11 cm (`SIT_BACK`) behind the seat point, toward the seat back. The cinematics contract is unchanged: root at the seat point, seat back 0.25 m behind it.
+  - The spine reclines (spine_01–03: −0.2, −0.2, −0.17 rad). The neck and head counter-rotate (+0.26, +0.2), so the head ends upright over the hips.
+- **Measured.** CPU-skinned back surface against the seat back:
+
+  | Character | Shoulder blades | Hips |
+  |---|---|---|
+  | Teddy | 5.4 cm | 6.7 cm |
+  | Delphine | 5.1 cm | 8.4 cm |
+  | Nick | 2.9 cm | 5.0 cm |
+
+- **`tests/seated.test.ts` now also asserts:**
+  - the shoulder-blade gap is < 6 cm and the hip gap < 9 cm, neither through the seat back;
+  - the head is within 10 cm of the hips front to back (no hunch);
+  - the hips are 6–14 cm behind the seat point;
+  - the knees are still forward (> 15 cm).
+  - The talking clip's gesturing hand may rise to 1.15 m.
+- **Mrs. Cho seated.** Her modelled handbag rests on her lap in her gloved hand.
+- **vs GTA V/VI/RDR2.** Their seated scenarios are authored per seat type, with IK to the seat back. Ours is one parametric sit-back on the generic clips, measured against the cinematics seat.
