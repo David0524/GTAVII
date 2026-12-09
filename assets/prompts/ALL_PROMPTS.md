@@ -1580,7 +1580,7 @@ Create a flat, frontal storefront fascia sign board, filling the frame edge to e
 
 ### 142. READY · `vendor.big_cyrus.cart` · priority 2 · status: **todo**
 - **file:** `vendor_big_cyrus_cart.png` · **size:** 1536×512 (3:1) · **owner:** narrative
-- **use:** Big Cyrus Franks: cart side panel
+- **use:** Big Cyrus Franks: cart side panel; ingest to art/vendors/vendor_big_cyrus_cart.png
 - **text policy:** exact · **text:** `BIG CYRUS FRANKS · HOT · KRAUT · ONIONS`
 - **accept:** text letter-perfect; no real brand; frontal
 - **prompt:**
@@ -1591,7 +1591,7 @@ Create the flat side panel of a 1970s stainless-steel New York street-food cart 
 
 ### 143. READY · `vendor.big_cyrus.umbrella` · priority 2 · status: **todo**
 - **file:** `vendor_big_cyrus_umbrella.png` · **size:** 768×1024 (3:4) · **owner:** narrative
-- **use:** Big Cyrus Franks: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering
+- **use:** Big Cyrus Franks: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering; ingest to art/vendors/vendor_big_cyrus_umbrella.png
 - **text policy:** exact · **text:** `BIG CYRUS`
 - **accept:** text letter-perfect, inside the triangle's lower third; triangle apex top centre, base along the bottom edge; outside the triangle plain black; no real brand
 - **prompt:**
@@ -1602,7 +1602,7 @@ Create one triangular panel (gore) of a street-vendor cart umbrella, laid flat: 
 
 ### 144. READY · `vendor.dominick_red_hots.cart` · priority 2 · status: **todo**
 - **file:** `vendor_dominick_red_hots_cart.png` · **size:** 1536×512 (3:1) · **owner:** narrative
-- **use:** Dominick's Red Hots: cart side panel
+- **use:** Dominick's Red Hots: cart side panel; ingest to art/vendors/vendor_dominick_red_hots_cart.png
 - **text policy:** exact · **text:** `DOMINICK'S RED HOTS · SINCE 1951`
 - **accept:** text letter-perfect; no real brand; frontal
 - **prompt:**
@@ -1613,7 +1613,7 @@ Create the flat side panel of a 1970s stainless-steel New York street-food cart 
 
 ### 145. READY · `vendor.dominick_red_hots.umbrella` · priority 2 · status: **todo**
 - **file:** `vendor_dominick_red_hots_umbrella.png` · **size:** 768×1024 (3:4) · **owner:** narrative
-- **use:** Dominick's Red Hots: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering
+- **use:** Dominick's Red Hots: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering; ingest to art/vendors/vendor_dominick_red_hots_umbrella.png
 - **text policy:** exact · **text:** `DOMINICK'S`
 - **accept:** text letter-perfect, inside the triangle's lower third; triangle apex top centre, base along the bottom edge; outside the triangle plain black; no real brand
 - **prompt:**
@@ -1624,7 +1624,7 @@ Create one triangular panel (gore) of a street-vendor cart umbrella, laid flat: 
 
 ### 146. READY · `vendor.hot_nuts_harry.cart` · priority 2 · status: **todo**
 - **file:** `vendor_hot_nuts_harry_cart.png` · **size:** 1536×512 (3:1) · **owner:** narrative
-- **use:** Hot Nuts Harry: cart side panel
+- **use:** Hot Nuts Harry: cart side panel; ingest to art/vendors/vendor_hot_nuts_harry_cart.png
 - **text policy:** exact · **text:** `HONEY ROASTED · CASHEWS · PEANUTS · ALMONDS`
 - **accept:** text letter-perfect; no real brand; frontal
 - **prompt:**
@@ -1635,7 +1635,7 @@ Create the flat side panel of a 1970s stainless-steel New York street-food cart 
 
 ### 147. READY · `vendor.mama_lucchese.cart` · priority 2 · status: **todo**
 - **file:** `vendor_mama_lucchese_cart.png` · **size:** 1536×512 (3:1) · **owner:** narrative
-- **use:** Mama Lucchese Italian Ices: cart side panel
+- **use:** Mama Lucchese Italian Ices: cart side panel; ingest to art/vendors/vendor_mama_lucchese_cart.png
 - **text policy:** exact · **text:** `LEMON · CHERRY · RAINBOW · PAPER CUPS`
 - **accept:** text letter-perfect; no real brand; frontal
 - **prompt:**
@@ -1646,7 +1646,7 @@ Create the flat side panel of a 1970s stainless-steel New York street-food cart 
 
 ### 148. READY · `vendor.mama_lucchese.umbrella` · priority 2 · status: **todo**
 - **file:** `vendor_mama_lucchese_umbrella.png` · **size:** 768×1024 (3:4) · **owner:** narrative
-- **use:** Mama Lucchese Italian Ices: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering
+- **use:** Mama Lucchese Italian Ices: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering; ingest to art/vendors/vendor_mama_lucchese_umbrella.png
 - **text policy:** exact · **text:** `MAMA LUCCHESE`
 - **accept:** text letter-perfect, inside the triangle's lower third; triangle apex top centre, base along the bottom edge; outside the triangle plain black; no real brand
 - **prompt:**
@@ -1657,7 +1657,7 @@ Create one triangular panel (gore) of a street-vendor cart umbrella, laid flat: 
 
 ### 149. READY · `vendor.peppys.cart` · priority 2 · status: **todo**
 - **file:** `vendor_peppys_cart.png` · **size:** 1536×512 (3:1) · **owner:** narrative
-- **use:** Peppy's Pretzels: cart side panel
+- **use:** Peppy's Pretzels: cart side panel; ingest to art/vendors/vendor_peppys_cart.png
 - **text policy:** exact · **text:** `PEPPY'S · SALT OR NO SALT`
 - **accept:** text letter-perfect; no real brand; frontal
 - **prompt:**
@@ -1668,7 +1668,7 @@ Create the flat side panel of a 1970s stainless-steel New York street-food cart 
 
 ### 150. READY · `vendor.peppys.umbrella` · priority 2 · status: **todo**
 - **file:** `vendor_peppys_umbrella.png` · **size:** 768×1024 (3:4) · **owner:** narrative
-- **use:** Peppy's Pretzels: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering
+- **use:** Peppy's Pretzels: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering; ingest to art/vendors/vendor_peppys_umbrella.png
 - **text policy:** exact · **text:** `PEPPY'S`
 - **accept:** text letter-perfect, inside the triangle's lower third; triangle apex top centre, base along the bottom edge; outside the triangle plain black; no real brand
 - **prompt:**
@@ -1690,7 +1690,7 @@ Create a small black-painted price board with a white chalk-line border and EMPT
 
 ### 152. READY · `vendor.sunrise_cart.cart` · priority 2 · status: **todo**
 - **file:** `vendor_sunrise_cart_cart.png` · **size:** 1536×512 (3:1) · **owner:** narrative
-- **use:** Sunrise Coffee & Roll: cart side panel
+- **use:** Sunrise Coffee & Roll: cart side panel; ingest to art/vendors/vendor_sunrise_cart_cart.png
 - **text policy:** exact · **text:** `COFFEE 20¢ · BUTTERED ROLL 15¢ · DANISH 30¢`
 - **accept:** text letter-perfect; no real brand; frontal
 - **prompt:**
@@ -1701,7 +1701,7 @@ Create the flat side panel of a 1970s stainless-steel New York street-food cart 
 
 ### 153. READY · `vendor.sunrise_cart.umbrella` · priority 2 · status: **todo**
 - **file:** `vendor_sunrise_cart_umbrella.png` · **size:** 768×1024 (3:4) · **owner:** narrative
-- **use:** Sunrise Coffee & Roll: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering
+- **use:** Sunrise Coffee & Roll: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering; ingest to art/vendors/vendor_sunrise_cart_umbrella.png
 - **text policy:** exact · **text:** `SUNRISE`
 - **accept:** text letter-perfect, inside the triangle's lower third; triangle apex top centre, base along the bottom edge; outside the triangle plain black; no real brand
 - **prompt:**
@@ -2097,7 +2097,7 @@ Create a flat, frontal storefront fascia sign board, filling the frame edge to e
 
 ### 189. READY · `vendor.brothers.umbrella` · priority 3 · status: **todo**
 - **file:** `vendor_brothers_umbrella.png` · **size:** 768×1024 (3:4) · **owner:** narrative
-- **use:** Whose Corner Is It? brothers ending: the shared umbrella (appears after side.permit_fight's reunion). One gore, used on alternating gores; the rest reuse vendor.big_cyrus.umbrella (gores 0-3 side) and vendor.dominick_red_hots.umbrella (4-7)
+- **use:** Whose Corner Is It? brothers ending: the shared umbrella (appears after side.permit_fight's reunion). One gore, used on alternating gores; the rest reuse vendor.big_cyrus.umbrella (gores 0-3 side) and vendor.dominick_red_hots.umbrella (4-7); ingest to art/vendors/vendor_brothers_umbrella.png
 - **text policy:** exact · **text:** `DOMINICK & CYRUS`
 - **accept:** text letter-perfect, inside the triangle's lower third; two stripe patterns sewn down the centre; outside the triangle plain black; no real brand
 - **prompt:**

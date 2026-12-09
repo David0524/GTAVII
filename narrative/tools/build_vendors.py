@@ -210,6 +210,9 @@ def write():
               "aspect": "3:1", "size": "1536×512", "sizeFinal": True,
               "prompt": f"Create a flat felt souvenir pennant, triangular, red with white felt letters and a simple skyline silhouette (no real building logos). {R} EXACT TEXT: \"NEW YORK · SEE IT TO BELIEVE IT\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:1.",
               "text": "NEW YORK · SEE IT TO BELIEVE IT", "textPolicy": "exact", "accept": ["text letter-perfect", "no heart symbol", "no real logo"], "priority": 3})
+    for e in E:   # Vehicles ingest (c86d4057): art/vendors/<file>, picked up at build time
+        if e["id"].endswith((".cart", ".umbrella")) and "ingest to" not in e["use"]:
+            e["use"] += f"; ingest to art/vendors/{e['file']}"
     (ROOT / "assets" / "prompts" / "sources" / "vendors.json").write_text(json.dumps(E, ensure_ascii=False, indent=2) + "\n")
     print(len(BRANDS), "brands;", len(VENDORS), "vendor types;", len(pool_lines), "calls;", len(SIDE), "side;", len(E), "prompts")
 
