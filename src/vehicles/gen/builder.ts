@@ -9,6 +9,8 @@ export const SLOTS = [
   'wood', 'white', 'headlamp', 'taillamp', 'indicator', 'reverse', 'grille', 'interior', 'seat',
   // door / deck-lid shut faces: the body colour in shadow (the panel edge seen in the gap)
   'shut',
+  // instrument dial faces and needles (lit with the headlamps), the dome lamp lens (door open)
+  'gauge', 'needle', 'dome',
 ] as const;
 export type Slot = (typeof SLOTS)[number];
 

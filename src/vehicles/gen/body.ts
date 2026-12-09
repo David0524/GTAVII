@@ -937,7 +937,7 @@ function truckCab(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: 
   const dashZ = Math.max(d[2] - 0.75, Z(sW(dy + 0.16)) + 0.17);
   b.box('interior', 0, dy, dashZ, hw * 2, 0.32, 0.3);                                          // dash
   b.box('trim', d[0], dy + 0.18, dashZ + 0.14, 0.4, 0.12, 0.05, 0, -0.2);                      // gauge pod
-  for (const dx of [-0.1, 0.1]) b.add('white', new THREE.CircleGeometry(0.045, 16), new THREE.Matrix4().makeTranslation(d[0] + dx, dy + 0.18, dashZ + 0.167));
+  for (const dx of [-0.1, 0.1]) b.add('gauge', new THREE.CircleGeometry(0.045, 16), new THREE.Matrix4().makeTranslation(d[0] + dx, dy + 0.18, dashZ + 0.167));
   // column + wheel (wheel gets cut out as its own part so it can turn), clear of the dash face
   const wc = new THREE.Vector3(d[0], d[1] + 0.32, Math.max(d[2] - 0.45, dashZ + 0.24));
   const wheelM = new THREE.Matrix4().makeTranslation(wc.x, wc.y, wc.z).multiply(new THREE.Matrix4().makeRotationX(-0.75));
@@ -988,12 +988,12 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       const x = d[0] + dx;
       const face = new THREE.Matrix4().makeTranslation(x, panelY, panelZ).multiply(new THREE.Matrix4().makeRotationX(-0.12));
       b.add('chrome', new THREE.TorusGeometry(r, 0.006, 6, 24), face.clone());
-      b.add('white', new THREE.CircleGeometry(r * 0.96, 24).translate(0, 0, -0.002), face.clone()); // faces the driver (+z)
+      b.add('gauge', new THREE.CircleGeometry(r * 0.96, 24).translate(0, 0, -0.002), face.clone()); // faces the driver (+z)
       for (let k = 0; k <= 8; k++) {
         const t = -2.3 + (k / 8) * 4.6;
         b.add('trim', new THREE.BoxGeometry(0.003, r * 0.18, 0.002).translate(0, r * 0.78, 0.001).applyMatrix4(new THREE.Matrix4().makeRotationZ(t)), face.clone());
       }
-      b.add('reverse', new THREE.BoxGeometry(0.004, r * 0.8, 0.002).translate(0, r * 0.38, 0.003).applyMatrix4(new THREE.Matrix4().makeRotationZ(-1.1 + dx * 3)), face.clone());
+      b.add('needle', new THREE.BoxGeometry(0.004, r * 0.8, 0.002).translate(0, r * 0.38, 0.003).applyMatrix4(new THREE.Matrix4().makeRotationZ(-1.1 + dx * 3)), face.clone());
     }
     // centre stack: radio with a chrome face and two knobs, heater slider panel below
     b.box('chrome', 0.05, belt - 0.06, dashFace + 0.006, 0.18, 0.05, 0.01);
@@ -1004,8 +1004,8 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
     b.add('chrome', new THREE.CylinderGeometry(0.006, 0.006, 0.22, 6).rotateZ(Math.PI / 2 - 0.3), new THREE.Matrix4().makeTranslation(d[0] + 0.14, wy - 0.07, wz + 0.1));
     b.add('trim', new THREE.SphereGeometry(0.016, 10, 8), new THREE.Matrix4().makeTranslation(d[0] + 0.245, wy - 0.035, wz + 0.1)); // shift knob
     // shift quadrant (P R N D 2 1) on top of the column, just behind the wheel hub
-    b.add('white', new THREE.BoxGeometry(0.1, 0.004, 0.022), new THREE.Matrix4().makeTranslation(d[0], wy - 0.02, wz + 0.16).multiply(new THREE.Matrix4().makeRotationX(-0.45)));
-    b.add('taillamp', new THREE.BoxGeometry(0.003, 0.006, 0.02), new THREE.Matrix4().makeTranslation(d[0] + 0.02, wy - 0.017, wz + 0.16).multiply(new THREE.Matrix4().makeRotationX(-0.45))); // pointer
+    b.add('gauge', new THREE.BoxGeometry(0.1, 0.004, 0.022), new THREE.Matrix4().makeTranslation(d[0], wy - 0.02, wz + 0.16).multiply(new THREE.Matrix4().makeRotationX(-0.45)));
+    b.add('needle', new THREE.BoxGeometry(0.003, 0.006, 0.02), new THREE.Matrix4().makeTranslation(d[0] + 0.02, wy - 0.017, wz + 0.16).multiply(new THREE.Matrix4().makeRotationX(-0.45))); // pointer
     // dash: two round vents at the ends, a pull-out ashtray, a lighter
     for (const sx of [-1, 1]) {
       b.add('chrome', new THREE.TorusGeometry(0.04, 0.006, 6, 18), new THREE.Matrix4().makeTranslation(sx * (hw - 0.12), belt - 0.03, dashFace + 0.005));
@@ -1111,7 +1111,7 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
     }
     // headliner: lengthwise seams over the bows, a dome light, two padded sun visors
     for (const xf of [-0.5, 0, 0.5]) b.box('interior', xf * (g.roofHalfW - 0.04), g.roofY - 0.03 + g.crown * (1 - xf * xf) * 0.8 - 0.004, Z((g.sA1 + g.sC1) / 2), 0.006, 0.004, (g.sC1 - g.sA1) * 0.9);
-    b.box('white', 0, g.roofY - 0.035, Z((g.sA1 + g.sC1) / 2), 0.16, 0.012, 0.08);
+    b.box('dome', 0, g.roofY - 0.035, Z((g.sA1 + g.sC1) / 2), 0.16, 0.012, 0.08);
     for (const sx of [-1, 1]) b.box('interior', sx * (g.roofHalfW * 0.48), g.roofY - 0.06, Z(g.sA1) + 0.16, g.roofHalfW * 0.7, 0.025, 0.17, 0, 0.25);
     // rear-view mirror: a stalk from the header, a day/night tab, the glass facing back
     b.add('chrome', new THREE.CylinderGeometry(0.008, 0.008, 0.07, 6), new THREE.Matrix4().makeTranslation(0, g.roofY - 0.06, Z(g.sA1) + 0.1));

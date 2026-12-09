@@ -661,6 +661,10 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const taillamp = lamp(0x5a0806, 0xff1a0a);
   const indicator = lamp(0x8a4a08, 0xff8a10);
   const reverse = lamp(0xd8d6d0, 0xffffff);
+  // instrument lighting (soft green-white behind the dials, orange needles) and the dome lamp
+  const gauge = lamp(0xd9d6cc, 0xa8f0c8); gauge.roughness = 0.5;
+  const needle = lamp(0xd2501a, 0xff6a20);
+  const dome = lamp(0xe6e0d2, 0xfff0d6); dome.roughness = 0.4;
 
   // chrome per car: polish swirl and pitting as shared, plus water spots and road film by the car's
   // dirt (heaviest low on the bumpers) and rust freckles in the plating on old cars
@@ -706,7 +710,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const bySlot: Record<Slot, THREE.Material> = {
     shut,
     paint, paint2, roof, vinyl: vinylMat(o.vinyl, physical), chrome, trim: s.trim!, rubber: s.rubber!, glass, glassF, glassB, glassL, glassR, under: s.under!, wood: s.wood!,
-    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat,
+    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat, gauge, needle, dome,
   };
   const array = SLOTS.map((sl) => bySlot[sl]);
   // whitewalls take road dirt: brown on the lower half of the band and in blotches, by the car's dirt
@@ -746,6 +750,9 @@ export function trafficSlotColor(slot: Slot): number | null {
     case 'headlamp': return 0xe8e4d8;
     case 'indicator': return 0x9a5a10;
     case 'reverse': return 0xd8d6d0;
+    case 'gauge': return 0xd9d6cc;
+    case 'needle': return 0xd2501a;
+    case 'dome': return 0xe6e0d2;
     case 'grille': return 0x0a0a0a;
     case 'interior': return 0x171310;
     case 'seat': return 0x4a3828;

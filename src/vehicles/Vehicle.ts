@@ -182,7 +182,9 @@ export class Vehicle implements Lightable {
   private burnT = 0; private fireHeat = 0;
   private episode = { dv: 0, applied: 0, quiet: 1, emitted: false, carReported: false };
   private contact = { impulse: 0, point: new THREE.Vector3(), normal: new THREE.Vector3(), other: null as RAPIER.Collider | null, veh: { impulse: 0, other: null as RAPIER.Collider | null, point: new THREE.Vector3(), normal: new THREE.Vector3() } };
-  private lights = { head: false, hazard: false, beacon: false };
+  private lights = { head: false, hazard: false, beacon: false, dome: false };
+  private candDome = { pos: new THREE.Vector3() };
+  private domeLocal: THREE.Vector3 | null = null;
   private brakeOverride: boolean | null = null;
   private t = 0;
   private lod: THREE.LOD;
@@ -199,7 +201,7 @@ export class Vehicle implements Lightable {
   private real = { head: false, rear: false };
   private cand: LightCandidate = { key: '', head: null, rear: null, dist2: 0 };
   private candHead = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
-  private candRear = { pos: new THREE.Vector3(), brake: false };
+  private candRear = { pos: new THREE.Vector3(), brake: false, reverse: false };
   // ---- local dents (copy-on-write clone of the shared body geometry)
   /** Dented copies: body, hood, and the doors and deck lid (all authored in body space). */
   private dentGeo: { body: THREE.BufferGeometry; hood: THREE.BufferGeometry | null; extra: Map<string, THREE.BufferGeometry> } | null = null;
@@ -233,6 +235,8 @@ export class Vehicle implements Lightable {
       seat: variant.interior ?? SEATS[variant.seed % SEATS.length], interior: shade(variant.interior ?? SEATS[variant.seed % SEATS.length], 0.55), seeThroughGlass: cabGlass,
       wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec), seed: variant.seed },
     });
+    // dome lamp position (cabin cars): under the roof, between the pillars
+    if (cabGlass) this.domeLocal = new THREE.Vector3(0, spec.gh.roofY - 0.12, (spec.gh.sA1 + spec.gh.sC1) / 2 - sMid(spec));
     // distant LODs have no cabin: they keep opaque glass
     const opaque = this.mats.array.map((mt, i) => (SLOTS[i].startsWith('glass') ? this.mats.bySlot.glass : mt));
     if (save?.paint != null) this.paint = save.paint;
@@ -532,7 +536,9 @@ export class Vehicle implements Lightable {
   private emit(type: VehicleEventType, e: unknown) { this.listeners.get(type)?.forEach((cb) => cb(e)); }
 
   /** Optional: headlights / hazard flashers / police beacon. */
-  setLights(o: Partial<{ head: boolean; hazard: boolean; beacon: boolean }>) { Object.assign(this.lights, o); }
+  setLights(o: Partial<{ head: boolean; hazard: boolean; beacon: boolean; dome: boolean }>) { Object.assign(this.lights, o); }
+  /** The cabin dome lamp: on with any door open (or switched on), cabin cars only. */
+  get domeOn(): boolean { return this.stage !== 'destroyed' && !!this.domeLocal && (this.lights.dome || this.doors.some((d) => d.angle > 0.08)); }
   /** Optional: force the brake lights (AI parked etc.); null = follow the brake input. */
   set brakeLight(v: boolean | null) { this.brakeOverride = v; }
   get brakeLight(): boolean { return this.brakeOverride ?? (this.physics.input.brake > 0.05 && !this.physics.reverse); }
@@ -1147,7 +1153,9 @@ export class Vehicle implements Lightable {
     const brake = alive && this.brakeLight && !this.components.taillamps;
     const tail = alive && this.lights.head && !this.components.taillamps;
     const beacon = alive && this.lights.beacon && !!this.beaconLocal;
-    if (!headOn && !brake && !tail && !beacon) return null;
+    const reverse = alive && this.physics.reverse && !this.components.taillamps;
+    const dome = this.domeOn;
+    if (!headOn && !brake && !tail && !beacon && !reverse && !dome) return null;
     const g = this.asset.lod0;
     const c = this.cand;
     if (beacon) {
@@ -1163,11 +1171,12 @@ export class Vehicle implements Lightable {
       this.object.localToWorld(this.candHead.target.set(0, y - 1.0, g.minZ - 14));
       c.head = this.candHead;
     } else c.head = null;
-    if (brake || tail) {
+    if (brake || tail || reverse) {
       this.object.localToWorld(this.candRear.pos.set(0, 0.55, g.maxZ + 0.35));
-      this.candRear.brake = brake;
+      this.candRear.brake = brake; this.candRear.reverse = reverse;
       c.rear = this.candRear;
     } else c.rear = null;
+    if (dome) { this.object.localToWorld(this.candDome.pos.copy(this.domeLocal!)); c.dome = this.candDome; } else c.dome = null;
     c.dist2 = this.object.position.distanceToSquared(cam);
     c.priority = this.driverId === 'player' || this.isPlayer ? 1 : 0;
     return c;
@@ -1735,6 +1744,11 @@ export class Vehicle implements Lightable {
     (m.taillamp as THREE.MeshStandardNodeMaterial).emissiveIntensity = c.taillamps || !alive ? 0 : brake ? 2.4 : this.lights.head ? 0.3 : 0;
     (m.indicator as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && this.lights.hazard && blink ? 3 : 0;
     (m.reverse as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && ph.reverse ? 2 : 0;
+    // instrument lighting rides the headlamp switch (with the ignition on); the dome lamp, a door
+    const dash = alive && this.lights.head && this.engine.running ? 1 : 0;
+    (m.gauge as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 0.55;
+    (m.needle as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 1.4;
+    (m.dome as THREE.MeshStandardNodeMaterial).emissiveIntensity = this.domeOn ? 2.2 : 0;
     for (const l of this.decals.lit) (l as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && this.lights.head ? 1.2 : 0;
     if (this.beaconMat) {
       const phase = (this.t * 2.4) % 1;

@@ -20,7 +20,7 @@ import { SLOTS } from './builder';
  */
 export interface CavityField { tex: THREE.Data3DTexture; min: THREE.Vector3; size: THREE.Vector3; offset: number }
 
-const SKIP = new Set(['interior', 'seat', 'wood'].map((s) => SLOTS.indexOf(s as (typeof SLOTS)[number])));
+const SKIP = new Set(['interior', 'seat', 'wood', 'gauge', 'needle', 'dome'].map((s) => SLOTS.indexOf(s as (typeof SLOTS)[number])));
 const GLASS = new Set(['glass', 'glassF', 'glassB', 'glassL', 'glassR'].map((s) => SLOTS.indexOf(s as (typeof SLOTS)[number])));
 
 export function buildCavityField(geos: (THREE.BufferGeometry | null | undefined)[], opts: { blur?: number; maxCells?: number; minCell?: number } = {}): CavityField | null {

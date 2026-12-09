@@ -1774,3 +1774,14 @@ Board: `shots/vehicles/cavity_wear_v2_deck.jpg`.
   - Only outward-facing triangles are voxelized, judged against a centre line at the body's mean vertex height (the bounding box is skewed by the aerial).
 - **Cost:** fields are built for hero cars only (the hero ring), about 0.4–0.7 s per model time-sliced in steps of 4 ms or less. At most 6 models are kept (2–5 MB each, RG8); the least recently requested is dropped.
 - **Tests:** 40 pass.
+
+### Round 3 (1): night read
+Board: `shots/vehicles/night_read.jpg`. It uses the engine's PostFX (bloom, halation, grade) on the test lot: `?post=1` or `__VEH.setPost(true)`.
+- **New material slots** `gauge`, `needle` and `dome`, appended to `SLOTS`, so existing indices are unchanged. Before this, the dial needles used the `reverse` slot and the shift pointer used `taillamp`, so they lit up when reversing and braking.
+- **Dash:** dial faces glow soft green-white and needles orange, with the headlamp switch on and the engine running. This covers the passenger cluster and the truck-cab pod.
+- **Dome lamp:**
+  - **Lens:** the existing headliner lens is now the `dome` slot, emissive when any door is open or with `setLights({ dome: true })`.
+  - **Light:** a pooled warm PointLight. `CarLightPool` has a `domes` budget: 0 on low, 1 on medium, 2 on high and ultra. The nearest cars with the dome on get it.
+- **Reverse:** reversing is now a light candidate on its own, and the pooled rear glow turns white for it. Brake and tail stay red.
+- **Taxi roof sign:** already lit with the lamps (decal emissive); it now blooms under post.
+- **Test lot:** the engine PostFX is wired into `draw()` (loop, `renderOnce`, `capture`).
