@@ -26,6 +26,7 @@ await withServer(async (base) => {
     // every console line except the GL driver's chatter goes to <size>.console.log (what a guarded throw says, and when)
     const con: string[] = []; const c0 = Date.now(); const ts = () => `+${((Date.now() - c0) / 1000).toFixed(1)}s`;
     page.on('console', (m) => { const t = m.text(); if (/GL Driver Message/.test(t)) return; con.push(`${ts()} ${m.type()} ${t.slice(0, 400)}`); if (m.type() === 'error') console.log('  [page]', t.slice(0, 200)); });
+    page.on('crash', () => { con.push(`${ts()} PAGE CRASHED`); console.log('  [crash] the page crashed (renderer process gone)'); fs.writeFileSync(path.join(OUT, `${name}.console.log`), con.join('\n') + '\n'); });
     page.on('pageerror', (e) => { con.push(`${ts()} pageerror ${String(e).slice(0, 400)}`); console.log('  [pageerror]', String(e).slice(0, 200)); });
     const shot = async (n: string, note: unknown) => { con.push(`--- ${n}`); await page.screenshot({ path: path.join(OUT, `${name}_${n}.png`) }); log.push(`${n}: ${JSON.stringify(note)}`); console.log(name, n, JSON.stringify(note)); };
     // start the way a player does: the title, New game, M1's opening (skipped to its last frame), so M1 is open and the
