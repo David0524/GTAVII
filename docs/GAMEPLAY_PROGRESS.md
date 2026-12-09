@@ -1544,3 +1544,4 @@ The systems are where a 2031 game needs them. The real gap is the same as on 11-
   - Got away in 6/6 runs, median about 55 s (was 53).
   - 11 intercepts (was 13).
   - Wrong-way cuts 0/6 (was 3/6): the ownLaneAhead and notCloser guards now refuse all 916 cases considered. The trade-off has gone to sim.
+- **Chase, sim d333264f (later the same evening):** the tail-role cars take a one-way when it saves 25 m. Wrong-way cuts are back: 3, in 2 of 6 chases. He got away in 6/6, median 62.8 s; the longest chase was 200 s, with two cuts. 13 intercepts. The 1974 signature is back, kept rare.
