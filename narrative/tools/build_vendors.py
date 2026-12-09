@@ -236,7 +236,7 @@ def write_followups():
         (C / "side" / f"{sp['id'].split('side_')[1]}.json").write_text(json.dumps(sp, ensure_ascii=False, indent=2) + "\n")
     (C / "triggers" / "amb_brothers_finale.json").write_text(json.dumps({"id": "trigger.amb_brothers_finale",
         "volume": {"at": "W 34th St & 6th Ave", "radius": 60}, "when": {"flags": ["flag.brothers_reunited"], "date": "1974-09-02", "time": ["18:00", "23:59"], "weather": ["any"]},
-        "once": False, "cooldownMin": 30, "do": [{"type": "overhear", "script": "dlg.amb_brothers_finale", "at": "W 34th St & 6th Ave", "radius": 25, "falloff": "soft",
+        "once": False, "cooldownMin": 720, "do": [{"type": "overhear", "script": "dlg.amb_brothers_finale", "at": "W 34th St & 6th Ave", "radius": 25, "falloff": "soft",
         "note": "Labor Day finale crowd: the brothers' shared cart under the DOMINICK & CYRUS umbrella (vendor.brothers.umbrella)."}]}, ensure_ascii=False, indent=2) + "\n")
 
 

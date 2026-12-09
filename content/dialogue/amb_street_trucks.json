@@ -2,18 +2,25 @@
   "id": "dlg.amb_street_trucks",
   "context": "Two delivery trucks double-parked, drivers on the curb.",
   "channel": "ambient",
+  "priority": "ambient",
   "lines": [
     {
       "id": "l1",
       "speaker": "npc.truck_driver",
       "emotion": "outraged",
-      "text": "Double-parked eleven minutes and I got a ticket in ten. That's a record."
+      "text": "Double-parked eleven minutes and I got a ticket in ten. That's a record.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
     },
     {
       "id": "l2",
       "speaker": "npc.truck_driver",
       "emotion": "wise",
-      "text": "Cops can't take nothing now, so they write. Everybody's gotta eat."
+      "text": "Cops can't take nothing now, so they write. Everybody's gotta eat.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
     }
   ]
 }

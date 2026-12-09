@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_late_offduty",
+  "context": "Two off-duty patrolmen outside an all-night coffee shop.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "bitter",
+      "text": "Sixteen years, and the new guys look at me like I'm the problem.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "tired",
+      "text": "Maybe we all are. Buy me a coffee and we'll take a vote.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

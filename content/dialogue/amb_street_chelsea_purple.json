@@ -2,24 +2,34 @@
   "id": "dlg.amb_street_chelsea_purple",
   "context": "Two neighbors on a Chelsea stoop, looking up the block.",
   "channel": "ambient",
+  "priority": "ambient",
   "lines": [
     {
       "id": "l1",
       "speaker": "npc.chelsea_stoop",
       "emotion": "amused",
-      "text": "Somebody's painting the whole fourth floor of the Chelsea purple."
+      "text": "Somebody's painting the whole fourth floor of the Chelsea purple.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
     },
     {
       "id": "l2",
       "speaker": "npc.chelsea_stoop",
       "emotion": "dry",
-      "text": "Inside or out?"
+      "text": "Inside or out?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
     },
     {
       "id": "l3",
       "speaker": "npc.chelsea_stoop",
       "emotion": "amused",
-      "text": "In there, does it matter?"
+      "text": "In there, does it matter?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
     }
   ]
 }

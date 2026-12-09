@@ -21,7 +21,7 @@ X = [
    ("night_watchman", "low", "That's what I'd like to know.")]),
  ("flowers", "W 28th St & 6th Ave", DAWN, "Flower district at first light, wholesalers hosing the sidewalk.",
   [("florist_wholesaler", "brisk", "Gladiolas went up a dime a bunch. Funerals don't haggle, so I don't either."),
-   ("florist_wholesaler", "wry", "June's all weddings. Weddings haggle.")]),
+   ("florist_wholesaler", "wry", "Summer's all weddings. Weddings haggle.")]),
  ("furs", "W 29th St & 7th Ave", DAY, "Fur district loft window open to the heat.",
   [("fur_worker", "weary", "Ninety in the shade and we're nailing mink. God has a sense of humor."),
    ("fur_worker", "dry", "God's got air-conditioning. Ask Kallis.")]),
@@ -89,16 +89,127 @@ X = [
    ("evening_commuter", "dry", "For twenty bucks I'll punch you myself. Front row.")]),
 ]
 
-for key, at, when, ctx, lines in X:
+RAIN_HOURS, SMALL = ["07:00", "23:00"], ["01:00", "04:30"]
+
+# Second drop (oversight 2026-12-09): rain under awnings, late-night Tenderloin, Act 2-3 flag-gated variants.
+# (key, intersection, time, context, lines, options: weather / flags)
+X2 = [
+ ("rain_racks", "W 36th St & 7th Ave", RAIN_HOURS, "Under a loading-dock awning, rain hammering a covered rack.",
+  [("garment_pushboy", "worried", "Rain on a rack of silk. That's my whole paycheck, drowning."),
+   ("garment_cutter", "weary", "Throw the plastic over it and pray. Same as every summer.")], {"weather": ["rain"]}),
+ ("rain_umbrella", "W 35th St & Broadway", RAIN_HOURS, "Two shoppers under a department-store awning.",
+  [("shopper", "sour", "Two dollars for an umbrella from that man. It'll last to the corner."),
+   ("shopper", "dry", "Then walk to the corner and buy another. That's his business.")], {"weather": ["rain"]}),
+ ("rain_deuce", "W 43rd St & 8th Ave", RAIN_HOURS, "A grindhouse lobby door, wet coats crowding in.",
+  [("deuce_crowd", "wry", "Rain's good for business. Everybody's suddenly a film lover."),
+   ("strip_worker", "dry", "Film lovers. They don't even take their hats off.")], {"weather": ["rain"]}),
+ ("rain_offduty", "W 45th St & 7th Ave", RAIN_HOURS, "A businessman waving at a cab with its off-duty light on.",
+  [("cab_fare_businessman", "outraged", "Off duty? It's raining. How can you be off duty when it's raining?"),
+   ("cab_driver", "flat", "That's exactly how. Try the next one, pal.")], {"weather": ["rain"]}),
+ ("rain_chelsea", "W 22nd St & 7th Ave", RAIN_HOURS, "Two old neighbors in a Chelsea doorway, watching the gutter.",
+  [("chelsea_resident", "fond", "Look at it come down. The gutter on Twenty-Second is a river."),
+   ("chelsea_resident", "wry", "My mother said a wet summer means a cold winter."),
+   ("chelsea_resident", "dry", "Was she ever right about anything?")], {"weather": ["rain"]}),
+ ("rain_roof", "W 44th St & 9th Ave", RAIN_HOURS, "A Ninth Avenue grocer's awning, a tenant waiting it out.",
+  [("hk_tenant", "angry", "Roof's leaking into the third floor again. Landlord says it's condensation."),
+   ("hk_market", "dry", "Condensation. Tell him to come condense in my kitchen.")], {"weather": ["rain"]}),
+ ("late_fan", "W 32nd St & Broadway", LATE, "An SRO resident on a milk crate, a watchman on his round.",
+  [("sro_resident", "tired", "Can't sleep. Room's ninety degrees and the fan sounds like the subway."),
+   ("night_watchman", "kind", "Sit out here, then. The street don't charge rent.")], {}),
+ ("late_lastcall", "W 30th St & 7th Ave", LATE, "Two regulars on the step of a hotel bar.",
+  [("hotel_bar_regular", "wry", "Last call, he says. Last call was two hours ago. He keeps having it."),
+   ("hotel_bar_regular", "dry", "He likes saying it. Makes him feel like a priest.")], {}),
+ ("late_offduty", "W 28th St & Broadway", LATE, "Two off-duty patrolmen outside an all-night coffee shop.",
+  [("off_duty_cop", "bitter", "Sixteen years, and the new guys look at me like I'm the problem."),
+   ("off_duty_cop", "tired", "Maybe we all are. Buy me a coffee and we'll take a vote.")], {}),
+ ("late_tips", "W 31st St & 6th Ave", LATE, "A hatcheck clerk and a waitress walking home after the club.",
+  [("club_hatcheck", "flat", "Fourteen dollars in tips and a phone number on a matchbook. Big night."),
+   ("club_waitress", "tired", "Call him. Maybe he's got a car. My feet would like a car.")], {}),
+ ("late_block", "W 30th St & 6th Ave", LATE, "An office cleaner on her way to the subway meets a watchman.",
+  [("office_cleaner", "teasing", "Still walking the same block? How many years, same block?"),
+   ("night_watchman", "calm", "Block's still here. So am I. That's the job.")], {}),
+ ("late_roses", "W 29th St & 6th Ave", SMALL, "Flower trucks backing in before dawn.",
+  [("flower_truck_driver", "alarmed", "Roses from Jersey are late. Funeral at nine and no roses."),
+   ("flower_truck_driver", "dry", "Give 'em carnations. The dead don't complain.")], {}),
+ ("sold_florida", "W 31st St & Broadway", ["09:00", "16:30"], "Two Corwin residents on the bench outside the hotel.",
+  [("sro_resident", "amused", "A man in a white suit asked how much I'd take to move to Florida."),
+   ("sro_resident", "curious", "What'd you tell him?"),
+   ("sro_resident", "amused", "I asked how much he'd take to move to Florida.")], {"flags": ["flag.corwin_sold"]}),
+ ("vacate_paper", "W 31st St & 7th Ave", EVE, "Corwin residents comparing the notices from their doors.",
+  [("sro_resident", "worried", "Thirty days, the paper says. I been here thirty years. Who wins?"),
+   ("sro_resident", "grim", "The paper. The paper always wins. Unless you got a lawyer."),
+   ("sro_resident", "stubborn", "I got a neighbor who reads. That's close.")], {"flags": ["flag.vacate_notices"]}),
+ ("surcharge_dash", "W 37th St & 8th Ave", DAY, "A truck driver and a cutter at a garment loading bay.",
+  [("truck_driver", "low", "Every truck on the block's got an envelope on the dash now. Like a parking sticker."),
+   ("garment_cutter", "low", "A sticker you pay for every week. Don't look at it too long.")], {"flags": ["flag.saw_surcharge"]}),
+ ("tax_car", "W 39th St & 8th Ave", NIGHT, "A bookie's runner steering a friend across Eighth Avenue.",
+  [("bookie_runner", "low", "See the car on the corner? Don't walk past it slow."),
+   ("passerby_witness", "curious", "Whose is it?"),
+   ("bookie_runner", "low", "Nobody's. That's why you walk fast.")], {"flags": ["flag.tax_raised"]}),
+ ("shea", "W 36th St & 8th Ave", EVE, "Two commuters with transistor radios walking to Penn.",
+  [("evening_commuter", "disgusted", "Yankees playing in Queens. At Shea. Like houseguests."),
+   ("evening_commuter", "wry", "Stadium's being fixed. Two years, they say."),
+   ("evening_commuter", "dry", "They said that about the Second Avenue subway.")], {"flags": ["flag.act2_started"]}),
+ ("dimming", "W 46th St & 9th Ave", NIGHT, "A stoop on a hot night, every window lit by a fan's hum.",
+  [("sro_resident", "uneasy", "Lights dimmed three times tonight. Confused Edison's holding its breath."),
+   ("stoop_husband", "tired", "Everybody's running a fan. City's one big fan with a bad plug.")], {"flags": ["flag.act2_started"]}),
+ ("hollis_radio", "W 31st St & Broadway", EVE, "Through the Corwin door, the ballgame on an old radio at the desk.",
+  [("sro_resident", "sad", "They put his radio at the desk. Plays the ballgame all night. Nobody touches it."),
+   ("sro_resident", "soft", "Forty years at sea. He'd want the ballgame.")], {"flags": ["flag.hollis_dead"]}),
+ ("feld_carolina", "W 39th St & 7th Ave", DAY, "Two machine operators outside Feld's dark loft.",
+  [("garment_cutter", "bitter", "Feld moved the whole shop to Carolina. Machines went out at night, like a thief."),
+   ("garment_cutter", "proud", "Let him find operators down there who can sew a French seam.")], {"flags": ["flag.feld_left"]}),
+ ("arcade_boarded", "W 41st St & Broadway", DAY, "Two regulars at the boarded-up Lucky Quarter.",
+  [("arcade_patron", "sour", "Lucky Quarter's boarded up. Where am I supposed to lose my money now?"),
+   ("arcade_patron", "dry", "Same place as everybody. The horses.")], {"flags": ["flag.bauer_burned"]}),
+ ("stayed_up", "W 31st St & Broadway", LATE, "Corwin tenants on folding chairs under the WE STAYED UP sheet.",
+  [("passerby_witness", "curious", "Why's everybody sitting on the sidewalk at two in the morning?"),
+   ("sro_resident", "firm", "Somebody tried to burn us out. So now we watch. Pull up a chair.")], {"flags": ["flag.arson_stopped"]}),
+ ("wrap", "W 43rd St & 7th Ave", NIGHT, "A film crew coiling cable on Forty-Third after the last setup.",
+  [("first_ad", "relieved", "That's a wrap on Night Rate. Six weeks on the Deuce and nobody got stabbed."),
+   ("photo_assistant", "dry", "The grip got mugged. Twice."),
+   ("first_ad", "firm", "Nobody got stabbed.")], {"flags": ["flag.act3_started"]}),
+ ("next_year", "W 34th St & 8th Ave", EVE, "October dusk, two commuters folding the sports page.",
+  [("evening_commuter", "sour", "Yankees two games short. Two! Playing in a borrowed park."),
+   ("evening_commuter", "wry", "Next year. It's a whole city of next years.")], {"flags": ["flag.epilogue_started"]}),
+]
+X = [x + ({"weather": ["clear", "overcast"]},) for x in X] + X2
+
+# Voices (Kokoro crowd casting, oversight 2026-12-09): per archetype, voice "man"/"woman" and age "young" (20s),
+# "adult" (30-50s) or "older" (60+). Audio alternates A/B voices within an exchange.
+V = {"garment_pushboy": ("man", "young"), "night_watchman": ("man", "older"), "florist_wholesaler": ("man", "adult"),
+     "fur_worker": ("man", "adult"), "shopper": ("woman", "adult"), "penn_porter": ("man", "older"),
+     "deuce_crowd": ("man", "adult"), "sign_painter": ("man", "adult"), "cab_driver": ("man", "adult"),
+     "butcher": ("man", "adult"), "hk_market": ("woman", "older"), "stoop_wife": ("woman", "adult"),
+     "stoop_husband": ("man", "adult"), "chelsea_stoop": ("woman", "adult"), "laundry_customer": ("woman", "young"),
+     "chess_hustler": ("man", "older"), "chess_shill": ("man", "adult"), "park_sleeper": ("man", "older"),
+     "night_reader": ("woman", "adult"), "office_lunch_crowd": ("woman", "young"), "gc_commuter": ("man", "adult"),
+     "beat_cop": ("man", "adult"), "sro_resident": ("woman", "older"), "subway_rider": ("man", "young"),
+     "token_clerk": ("woman", "adult"), "truck_driver": ("man", "adult"), "lunch_counter_regular": ("man", "older"),
+     "office_cleaner": ("woman", "adult"), "evening_commuter": ("man", "adult"), "garment_cutter": ("man", "older"),
+     "strip_worker": ("woman", "young"), "cab_fare_businessman": ("man", "adult"), "chelsea_resident": ("woman", "older"),
+     "hk_tenant": ("man", "adult"), "hotel_bar_regular": ("man", "older"), "off_duty_cop": ("man", "adult"),
+     "club_hatcheck": ("woman", "young"), "club_waitress": ("woman", "young"), "flower_truck_driver": ("man", "adult"),
+     "bookie_runner": ("man", "young"), "passerby_witness": ("man", "adult"), "arcade_patron": ("man", "young"),
+     "first_ad": ("man", "adult"), "photo_assistant": ("woman", "young")}
+# Per-exchange overrides where the line needs it (key -> {line index: (voice, age)})
+VX = {"feld_carolina": {1: ("woman", "adult"), 2: ("woman", "older")}, "rain_racks": {2: ("man", "older")},
+      "sold_florida": {2: ("man", "older")}, "vacate_paper": {1: ("man", "older"), 3: ("man", "older")},
+      "hollis_radio": {2: ("man", "older")}, "garment_racks": {2: ("man", "adult")}}
+
+for key, at, when, ctx, lines, opt in X:
     assert len(lines) in (2, 3)
-    for a, _, t in lines:
+    out = []
+    for i, (a, e, t) in enumerate(lines, 1):
         assert len(t) <= 90, (key, len(t), t)
         assert (C / "npc_archetypes" / f"{a}.json").exists(), a
-    d = {"id": f"dlg.amb_street_{key}", "context": ctx, "channel": "ambient",
-         "lines": [{"id": f"l{i}", "speaker": f"npc.{a}", "emotion": e, "text": t} for i, (a, e, t) in enumerate(lines, 1)]}
+        voice, age = VX.get(key, {}).get(i, V[a])
+        out.append({"id": f"l{i}", "speaker": f"npc.{a}", "emotion": e, "text": t, "voice": voice, "age": age,
+                    "part": "a" if i % 2 else "b"})
+    d = {"id": f"dlg.amb_street_{key}", "context": ctx, "channel": "ambient", "priority": "ambient", "lines": out}
     (C / "dialogue" / f"amb_street_{key}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     t = {"id": f"trigger.street_{key}", "volume": {"at": at, "radius": 12},
-         "when": {"flags": [], "time": when, "weather": ["clear", "overcast"]}, "once": False, "cooldownMin": 240,
-         "do": [{"type": "overhear", "script": f"dlg.amb_street_{key}", "at": at, "radius": 12, "falloff": "soft"}]}
+         "when": {"flags": opt.get("flags", []), "time": when, "weather": opt.get("weather", ["clear", "overcast"])}, "once": False,
+         "cooldownMin": 720, "do": [{"type": "overhear", "script": f"dlg.amb_street_{key}", "at": at, "radius": 12, "falloff": "soft"}]}
     (C / "triggers" / f"street_{key}.json").write_text(json.dumps(t, ensure_ascii=False, indent=2) + "\n")
 print(f"overheard: {len(X)} exchanges, {sum(len(x[4]) for x in X)} lines")

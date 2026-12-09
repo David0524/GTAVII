@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_vacate_paper",
+  "context": "Corwin residents comparing the notices from their doors.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "worried",
+      "text": "Thirty days, the paper says. I been here thirty years. Who wins?",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "grim",
+      "text": "The paper. The paper always wins. Unless you got a lawyer.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.sro_resident",
+      "emotion": "stubborn",
+      "text": "I got a neighbor who reads. That's close.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

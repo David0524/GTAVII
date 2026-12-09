@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_feld_carolina",
+  "context": "Two machine operators outside Feld's dark loft.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "bitter",
+      "text": "Feld moved the whole shop to Carolina. Machines went out at night, like a thief.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "proud",
+      "text": "Let him find operators down there who can sew a French seam.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

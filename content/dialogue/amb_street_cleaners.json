@@ -2,18 +2,25 @@
   "id": "dlg.amb_street_cleaners",
   "context": "Office cleaners at the side door of the Empire State Building.",
   "channel": "ambient",
+  "priority": "ambient",
   "lines": [
     {
       "id": "l1",
       "speaker": "npc.office_cleaner",
       "emotion": "weary",
-      "text": "Forty floors to go and they give me the one full of lawyers. Ashtrays everywhere."
+      "text": "Forty floors to go and they give me the one full of lawyers. Ashtrays everywhere.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
     },
     {
       "id": "l2",
       "speaker": "npc.office_cleaner",
       "emotion": "dry",
-      "text": "Lawyers smoke because they know what's coming."
+      "text": "Lawyers smoke because they know what's coming.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
     }
   ]
 }

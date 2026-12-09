@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_rain_offduty",
+  "volume": {
+    "at": "W 45th St & 7th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "07:00",
+      "23:00"
+    ],
+    "weather": [
+      "rain"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_rain_offduty",
+      "at": "W 45th St & 7th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

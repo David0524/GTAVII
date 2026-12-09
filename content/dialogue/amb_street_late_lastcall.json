@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_late_lastcall",
+  "context": "Two regulars on the step of a hotel bar.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "wry",
+      "text": "Last call, he says. Last call was two hours ago. He keeps having it.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "dry",
+      "text": "He likes saying it. Makes him feel like a priest.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

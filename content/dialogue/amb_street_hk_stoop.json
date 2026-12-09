@@ -2,24 +2,34 @@
   "id": "dlg.amb_street_hk_stoop",
   "context": "A tenement stoop, a couple in folding chairs.",
   "channel": "ambient",
+  "priority": "ambient",
   "lines": [
     {
       "id": "l1",
       "speaker": "npc.stoop_wife",
       "emotion": "angry",
-      "text": "That's the third time the super shut the water off. He wants us out."
+      "text": "That's the third time the super shut the water off. He wants us out.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
     },
     {
       "id": "l2",
       "speaker": "npc.stoop_husband",
       "emotion": "tired",
-      "text": "He wants a cold beer. Same as me. Sit down."
+      "text": "He wants a cold beer. Same as me. Sit down.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
     },
     {
       "id": "l3",
       "speaker": "npc.stoop_wife",
       "emotion": "firm",
-      "text": "You sit. I'm calling the city in the morning."
+      "text": "You sit. I'm calling the city in the morning.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
     }
   ]
 }

@@ -184,6 +184,60 @@ def run():
 def pct(v, p): return v[min(len(v) - 1, int(p * len(v)))]
 
 
+# Overheard exchanges (overhear triggers): the same exchange must not replay within earshot more often than every
+# 20 real minutes (oversight 2026-12-09). Clock: one game day = 48 real minutes by default (src/world/Clock.ts), so
+# 30 game minutes per real minute; cooldownMin is in game minutes.
+DAY_REAL_MIN, MIN_REPEAT_REAL = 48, 20
+
+
+def ave_x(name, n):
+    k = name.lower().replace(" ave", "").replace(" avenue", "").strip()
+    if k == "broadway": return 1400 - 28 * (n - 23)
+    return AVE.get(k)
+
+
+def place_xz(at):
+    n = re.search(r"\b[WE] (\d+)(?:st|nd|rd|th) St\b", at)
+    a = [p.strip() for p in at.split("&") if not re.search(r"\bSt\b", p)]
+    if not n or not a: return None
+    x = ave_x(a[0], int(n.group(1)))
+    return None if x is None else (x, stz(int(n.group(1))))
+
+
+def window(t):
+    a, b = (int(x[:2]) * 60 + int(x[3:]) for x in t)
+    return (b - a) % 1440 or 1440
+
+
+def overheard():
+    rate = 1440 / DAY_REAL_MIN; rows = []
+    for f in sorted((C / "triggers").glob("*.json")):
+        t = json.loads(f.read_text())
+        for d in t.get("do", []):
+            if d.get("type") != "overhear" or t.get("once"): continue
+            w = window(t["when"]["time"]) if t.get("when", {}).get("time") else 1440
+            cd = t.get("cooldownMin", 0)
+            gap = cd if w >= cd else max(cd, 1440 - w)
+            rows.append((gap / rate, t["id"], d["at"], cd, w, t["when"].get("time"), d.get("radius", 12)))
+    rows.sort()
+    pos = {r[1]: place_xz(r[2]) for r in rows}
+    # densest earshot: other repeatable exchanges whose volumes touch this one's, live at the same hour
+    def live(r, h): 
+        tm = r[5]
+        if not tm: return True
+        a = int(tm[0][:2]) * 60 + int(tm[0][3:]); return (h - a) % 1440 < r[4]
+    dense = []
+    for r in rows:
+        if not pos[r[1]]: continue
+        for h in range(0, 1440, 30):
+            if not live(r, h): continue
+            near = [q[1] for q in rows if q is not r and pos[q[1]] and live(q, h) and
+                    ((pos[q[1]][0] - pos[r[1]][0]) ** 2 + (pos[q[1]][1] - pos[r[1]][1]) ** 2) ** .5 <= r[6] + q[6]]
+            dense.append((len(near), r[1], h, near))
+    dense.sort(reverse=True)
+    return rows, dense, [r for r in rows if r[0] < MIN_REPEAT_REAL], [r[1] for r in rows if not pos[r[1]]]
+
+
 def main():
     P, res = run()
     need = defaultdict(int); bad = []
@@ -206,12 +260,25 @@ def main():
         n = sum(1 for l in P[pool]["lines"] if l["context"] == ctx)
         L.append(f"- {pool} · {ctx}: have {n}, need {k}" + ("" if n >= k else "  **SHORT**"))
     L += ["", f"Pools/contexts repeating >5% within 10 min under shuffle-bag: {len(bad)}", *[f"- {b}" for b in bad], ""]
+    rows, dense, fast, unplaced = overheard()
+    L += ["## Overheard exchanges: worst-case repeat within earshot", "",
+          f"{len(rows)} repeatable overhear triggers. Clock {DAY_REAL_MIN} real min per game day. Repeat = the soonest the same "
+          f"exchange can replay at the same spot (cooldown, or the gap to its next daily window if that is longer). Bar: {MIN_REPEAT_REAL} real min.", "",
+          "| trigger | at | cooldown (game min) | window (game min) | soonest repeat (real min) |", "|---|---|---|---|---|"]
+    L += [f"| {r[1]} | {r[2]} | {r[3]} | {r[4]} | {r[0]:.0f} |" for r in rows]
+    top = dense[0] if dense else (0, "-", 0, [])
+    L += ["", f"Worst case: {rows[0][1]} can replay after {rows[0][0]:.0f} real min." if rows else "",
+          f"Densest earshot: {top[1]} at {top[2]//60:02d}:{top[2]%60:02d} overlaps {top[0]} other live exchange(s) {top[3]}.",
+          f"Below the {MIN_REPEAT_REAL}-min bar: {len(fast)}" + "".join(f"\n- {r[1]} ({r[0]:.0f} min)" for r in fast),
+          f"Unplaced (couldn't read the intersection): {unplaced}", ""]
     if "--check" not in sys.argv:
         (ROOT / "narrative" / "BARKSIM.md").write_text("\n".join(L))
+    if rows: print(f"overheard: {len(rows)} repeatable; worst repeat {rows[0][0]:.0f} real min ({rows[0][1]}); "
+                   f"densest earshot overlap {top[0]}; {len(fast)} below {MIN_REPEAT_REAL} min; {len(unplaced)} unplaced")
     print("\n".join(L[-(len(bad) + 2):]))
     short = [(p, c, k) for (p, c), k in need.items() if sum(1 for l in P[p]["lines"] if l["context"] == c) < k]
     print(f"barksim: {len(need)} pool·contexts drawn; {len(short)} short for a bag; {len(bad)} repeat >5% under bag")
-    if "--check" in sys.argv and bad: sys.exit(1)
+    if "--check" in sys.argv and (bad or fast): sys.exit(1)
 
 
 if __name__ == "__main__":

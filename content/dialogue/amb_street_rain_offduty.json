@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_rain_offduty",
+  "context": "A businessman waving at a cab with its off-duty light on.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_fare_businessman",
+      "emotion": "outraged",
+      "text": "Off duty? It's raining. How can you be off duty when it's raining?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_driver",
+      "emotion": "flat",
+      "text": "That's exactly how. Try the next one, pal.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

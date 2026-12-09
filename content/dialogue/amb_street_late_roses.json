@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_late_roses",
+  "context": "Flower trucks backing in before dawn.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.flower_truck_driver",
+      "emotion": "alarmed",
+      "text": "Roses from Jersey are late. Funeral at nine and no roses.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.flower_truck_driver",
+      "emotion": "dry",
+      "text": "Give 'em carnations. The dead don't complain.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}
