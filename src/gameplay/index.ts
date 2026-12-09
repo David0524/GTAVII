@@ -213,6 +213,8 @@ export const INTERACT_PRIORITY = ['surrender', 'payOff', 'exitVehicle', 'holdOn'
  * Fallback glyphs until the engine calls `bindKeyGlyphs` with its live bindings (it owns src/input/Input.ts, and the
  * player can rebind). These mirror the engine's map as of today: one F 'use' key for everything, cars included.
  */
+/** Height (m above ground) at which a wall between an agent and a cover point rules it out; crates and cars are lower. */
+export const REACH_EYE_H = 1.7;
 export const INTERACT_KEYS = { action: 'use', kbm: 'F', pad: 'Y', touch: 'context button', holdForAltS: 0.45, fallback: { use: { kbm: 'F', pad: 'Y', touch: 'context' }, vehicle: { kbm: 'F', pad: 'Y', touch: 'context' } } } as const;
 
 export class Gameplay {
@@ -2017,7 +2019,7 @@ export class Gameplay {
     if (p) this.updatePlayer(dt, p);
     // AI
     this.cover.rebuild();
-    this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz) => !this.world.blocked(ax, az, bx, bz, this.world.ground(ax, az) + 0.5) });
+    this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz) => !this.world.blocked(ax, az, bx, bz, this.world.ground(ax, az) + 0.5), reachable: (ax, az, bx, bz) => !this.world.blocked(ax, az, bx, bz, this.world.ground(ax, az) + REACH_EYE_H) });
     // sync police units that are fighting
     for (const u of this.policeSys.units.values()) { const a = this.ai.agents.get(u.id); if (a && u.state === 'combat') { u.x = a.pos[0]; u.z = a.pos[2]; u.yaw = a.yaw; } }
     this.melee.update(dt);

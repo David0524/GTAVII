@@ -173,3 +173,22 @@ test('a fight anchored on the player (no place of its own): the gunman stands in
   const c = [...s.g.ai.agents.values()][0];
   assert.ok(Math.abs(c.pos[0] - 20) < 0.01 && Math.abs(c.pos[2] + 3) < 0.01, 'anchor + forward(0)·3, as before');
 });
+
+test('walls hold: a disarmed stick-up man in a lobby does not flee or take cover through the wall', () => {
+  // a 6 x 6 m lobby (walls 3 m tall) around the player, a parked car out on the street beyond the north wall
+  const r = rig(); const W = r.g.world;
+  W.add({ id: 'wN', c: [0, 1.5, -3.2], h: [3.4, 1.5, 0.15], yaw: 0, material: 'brick' });
+  W.add({ id: 'wS', c: [0, 1.5, 3.2], h: [3.4, 1.5, 0.15], yaw: 0, material: 'brick' });
+  W.add({ id: 'wE', c: [3.2, 1.5, 0], h: [0.15, 1.5, 3.4], yaw: 0, material: 'brick' });
+  W.add({ id: 'wW', c: [-3.2, 1.5, 0], h: [0.15, 1.5, 3.4], yaw: 0, material: 'brick' });
+  r.g.addCover('streetCar', [0, 0.65, -9], [2.3, 0.65, 0.9], 0);
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  // cover out on the street is not his: the best reachable cover is none
+  const c = r.g.cover.best(a.pos[0], a.pos[2], 0, 0, { who: a.id, maxDist: 22, reachable: (ax, az, bx, bz) => !W.blocked(ax, az, bx, bz, 1.7) });
+  assert.equal(c, null, `no cover through the wall, got ${c?.id}`);
+  // he breaks and runs: he stays inside the lobby
+  a.state = 'flee'; a.gun = null; a.holdUp = false;
+  r.step(6);
+  assert.ok(Math.abs(a.pos[0]) < 3.1 && Math.abs(a.pos[2]) < 3.1, `inside the walls, got ${a.pos.map((v) => v.toFixed(2))}`);
+});
