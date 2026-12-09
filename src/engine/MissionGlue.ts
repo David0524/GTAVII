@@ -10,6 +10,7 @@ import { Places, type PlaceRec, type StreetRec } from '../mission/places';
 import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState, type DialogueLine } from '../mission/MissionRuntime';
 import { speakerName } from '../cinematics/content';
 import { readingTime } from '../cinematics/Timeline';
+import { settleLine, type LineEnd } from './settleLine';
 import type { Emitter, UiEvents } from '../shared/uiEvents';
 import { heightAt } from '../shared/terrain';
 import { stealthFromObjective, interiorWatcher, type WatcherSpec } from '../gameplay/stealth/stealth';
@@ -34,6 +35,10 @@ export interface MissionGlueDeps {
   addMoney: (cents: number) => void;
   waitTo: (hhmm: string) => void;
   audioPlay?: (script: string, lineId: string) => Promise<void> | undefined;
+  /** rendered clip length (audio voiceDuration), caps the wait on a voice that never settles */
+  voiceDuration?: (speakerId: string, text: string) => number | undefined;
+  /** each line as it ends: by its voice, its reading time, the cap (a held voice) or a voice error */
+  lineSettled?: (e: { script: string; line: string; how: LineEnd; readingSecs: number; clipSecs?: number }) => void;
   gameplay: () => {
     missionBegin(id: string): void; missionLines(): { label: string; value: string }[];
     questState?(id: string, s: 'discovered' | 'after'): void; beginStealth?(o: unknown): void; endStealth?(): void;
@@ -83,8 +88,11 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     say: async (line, script) => {
       const secs = readingTime(line.text ?? '');
       d.ui.emit('subtitle', { speaker: line.speaker ? speakerName(line.speaker) : '', text: line.text ?? '', channel: 'scene', seconds: secs });
-      const voiced = d.audioPlay?.(script, line.id);
-      await Promise.all([voiced ?? Promise.resolve(), new Promise((r) => setTimeout(r, secs * 1000))]);
+      let voiced: Promise<unknown> | undefined;
+      try { voiced = d.audioPlay?.(script, line.id); } catch { voiced = undefined; }
+      const clip = line.speaker && line.text ? d.voiceDuration?.(line.speaker, line.text) : undefined;
+      const how = await settleLine(voiced, secs, clip); // never blocks on audio (P0: M1's first line froze)
+      d.lineSettled?.({ script, line: line.id, how, readingSecs: secs, clipSecs: clip });
     },
     choose: (prompt, choices, last) => new Promise((resolve) => d.ui.emit('choices', { prompt, choices, resolve, speaker: last?.speaker ? speakerName(last.speaker) : undefined, line: last?.line, seconds: last?.line ? readingTime(last.line) : undefined })),
     askWait: (missionId, title, from, to) => new Promise((resolve) => d.ui.emit('waitPrompt', { mission: missionId, title, windowStart: from, windowEnd: to, resolve })),
