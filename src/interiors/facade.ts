@@ -32,6 +32,10 @@ export function ambulanceSpan(u: UnitRec): [number, number] | null {
   return (right ? s0 > dt + dw / 2 + 2.0 : s1 < dt - dw / 2 - 2.0) ? [s0, s1] : null;
 }
 
+const HERO_WINDOWS: Record<string, { sill: number; w: number; gap: number }> = {
+  'interior.station_house_desk': { sill: 0.95, w: 1.2, gap: 1.0 },
+  'interior.bank_branch': { sill: 0.8, w: 1.5, gap: 0.9 },
+};
 export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpening[] {
   const H = groundCeiling(fh), era = unitEra(u, year);
   const dt = u.door.t, dw = u.door.w, recess = u.door.recess;
@@ -43,6 +47,13 @@ export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpen
     if (!wide && winTop - DOOR_H > 0.4) out.push({ s0: dt - dw / 2, s1: dt + dw / 2, y0: DOOR_H + 0.08, y1: winTop, kind: 'transom' });
     // Pennington General's ambulance entrance: an open drive-up recess at the frontage end away from the street door
     if (u.id === 'interior.pennington_er') { const a = ambulanceSpan(u); if (a) out.push({ s0: a[0], s1: a[1], y0: 0, y1: Math.min(H - 0.15, 3.0), kind: 'alcove' }); }
+    // tall street windows either side of the door on the heroes that read as civic street-fronts (oversight 9 Dec: the
+    // precinct and bank had none, so no street view and no sun). The interior glazes them and makes them street portals
+    // (gen/vertical.ts streetWindows); the exterior cuts the same openings (world/openings.ts)
+    if (HERO_WINDOWS[u.id]) {
+      const { sill: ws, w: ww, gap } = HERO_WINDOWS[u.id], lo = PARTY_INSET + 0.5, hi = u.w - PARTY_INSET - 0.5;
+      for (let x = lo; x + ww <= hi; x += ww + gap) if (x + ww < dt - dw / 2 - 0.6 || x > dt + dw / 2 + 0.6) out.push({ s0: x, s1: x + ww, y0: ws, y1: winTop, kind: 'window' });
+    }
     return out;
   }
   const sill = u.kind === 'bar' ? 0.9 : era === 'modern' ? 0.35 : 0.55;

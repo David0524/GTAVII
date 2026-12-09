@@ -30,6 +30,8 @@ export interface CellOut {
   /** content interior id (content/interiors.json) of a child unit built inside its parent hero (Teddy's room 9F ->
    *  'interior.corwin_9f'); absent for cells that belong to the hero itself. Interiors.inside() reports it as `unit`. */
   unit?: string;
+  /** window sun patches (kit/sun.ts): floor decals drawn with the multiplicative sun material */
+  sun?: MeshArrays;
   /** story-state decor (content/foreshadow.json): drawn only while the parent cell `of` is visible and `when` holds */
   variant?: { id: string; of: number; when: VariantWhen };
 }
@@ -125,6 +127,8 @@ export interface TraversalMark {
 /** A placed prop model (src/interiors/props/manifest.json key), interior-local. The runtime instances the GLB. */
 export interface ModelOut { key: string; x: number; y: number; z: number; yaw: number; s?: number; cell: number }
 export interface BuiltInterior {
+  /** furniture boxes that shadow the window sun patches (min xyz, max xyz per box; at most 12) */
+  sunBoxes?: number[];
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
   debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[]; rails?: { a: [number, number, number]; b: [number, number, number]; cell: number }[] };
   id: string;

@@ -8,11 +8,12 @@
  * wall's inward normal (the lateral axis is (-n.z, 0, n.x)); pat.p = the opening's half-width; pat.e = floor(top * 100)
  * * 10 + sill (heights above the cell floor, sill < 10 m).
  */
-import { type Kit } from './Kit';
+import { type Kit, MeshB } from './Kit';
 import { Pat, type Mat } from './materials';
 
 export function sunPatches(k: Kit) {
   const pv = k.cur;
+  const regions: { y: number; pts: [number, number][] }[] = [];
   for (const p of k.portals) {
     if (p.b !== -1 || p.a < 0) continue;
     const cell = k.cells[p.a]; if (!cell || cell.variant || cell.outdoor) continue;
@@ -39,8 +40,22 @@ export function sunPatches(k: Kit) {
     const D = Math.min(5, reach(cx, cz, nx, nz) - 0.02), sP = Math.min(W / 2 + 3, reach(cx, cz, lx, lz) - 0.02), sN = Math.min(W / 2 + 3, reach(cx, cz, -lx, -lz) - 0.02);
     if (D < 0.3 || sP + sN < 0.4) continue;
     const mat = { c: [1, 1, 1], pat: Pat.SunPatch, p: W / 2, wear: 0, e: Math.floor(top * 100) * 10 + sill } as unknown as Mat;
-    k.use(p.a);
-    k.quad([cx - lx * sN + nx * 0.02, floorY + 0.024, cz - lz * sN + nz * 0.02], [lx * (sN + sP), 0, lz * (sN + sP)], [nx * D, 0, nz * D], [nx, 0, nz], mat, { glass: true, tess: 99, uv0: [-sN, 0.02] });
+    const mb = (cell.sun ??= new MeshB());
+    const o: [number, number, number] = [cx - lx * sN + nx * 0.02, floorY + 0.024, cz - lz * sN + nz * 0.02];
+    mb.quad(o, [lx * (sN + sP), 0, lz * (sN + sP)], [nx * D, 0, nz * D], [nx, 0, nz], mat, 99, [-sN, 0.02]);
+    regions.push({ y: floorY, pts: [[o[0], o[2]], [o[0] + lx * (sN + sP), o[2] + lz * (sN + sP)], [o[0] + nx * D, o[2] + nz * D], [o[0] + lx * (sN + sP) + nx * D, o[2] + lz * (sN + sP) + nz * D]] });
   }
+  // occluders (oversight v2: "tables cast a shadow block"): furniture-sized prop boxes standing on a patch floor inside a
+  // patch's footprint, biggest footprint first, at most 12 (the material unrolls 12 slab tests)
+  const cand: { b: number[]; a: number }[] = [];
+  for (const c of k.contacts) {
+    const dx = c[3] - c[0], dz = c[5] - c[2], dy = c[4] - c[1], area = dx * dz;
+    if (area < 0.06 || dx > 3.2 || dz > 3.2 || dy < 0.25) continue;
+    const r = regions.find((g) => c[1] >= g.y - 0.05 && c[1] <= g.y + 1.3 && c[4] >= g.y + 0.3 && c[4] <= g.y + 2.4 &&
+      Math.max(...g.pts.map((q) => q[0])) + 0.3 > c[0] && Math.min(...g.pts.map((q) => q[0])) - 0.3 < c[3] && Math.max(...g.pts.map((q) => q[1])) + 0.3 > c[2] && Math.min(...g.pts.map((q) => q[1])) - 0.3 < c[5]);
+    if (r) cand.push({ b: [c[0], c[1], c[2], c[3], c[4], c[5]], a: area });
+  }
+  cand.sort((a, b) => b.a - a.a);
+  k.sunBoxes = cand.slice(0, 12).flatMap((c) => c.b);
   k.use(pv);
 }

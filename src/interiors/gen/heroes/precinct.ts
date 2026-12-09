@@ -12,6 +12,7 @@ import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T, PARTY, fitRect } from '../common';
 import { coreFacade } from '../vertical';
+import { facadeOpenings } from '../../facade';
 import * as FS from './foreshadow';
 import { coreLayout } from '../../layout';
 import * as C from '../../kit/civic';
@@ -66,7 +67,9 @@ export function genStationHouse(c: GenCtx) {
   k.artSlot('sign', (dx0 + dx1) / 2, 2.75, zHall0 - 0.065, 1.7, 0.32, 0, -1, undefined, undefined, 'int.precinct_plaque');          // MIDTOWN CENTRAL PRECINCT (gilt on walnut)
   k.box(x1 - 0.04, 1.2, WALL_T + 2.2, x1 - 0.02, 2.0, WALL_T + 3.4, tint(M.woodDark, '#5a3a24'), { occlude: false });               // patrol notices on a cork board
   for (let q = 0; q < 6; q++) k.box(x1 - 0.045, 1.28 + (q % 2) * 0.34, WALL_T + 2.3 + Math.floor(q / 2) * 0.36, x1 - 0.042, 1.56 + (q % 2) * 0.34, WALL_T + 2.56 + Math.floor(q / 2) * 0.36, tint(M.paper, q % 3 ? '#efe8d4' : '#d8e0e8'), { occlude: false });
-  k.at(0, () => { P.radiator(k, { x: (x0 + x1) / 2, z: WALL_T + 0.17, yaw: 0 }, 1.2); P.coatRack(k, x0 + 0.5, zDesk - 0.6); });
+  // the radiator under a street window (it stood at mid-wall, in front of the street door)
+  { const w0 = facadeOpenings(u, c.b.year, c.b.fh).find((q) => q.kind === 'window'), rx = w0 ? (w0.s0 + w0.s1) / 2 : x0 + 1.2;
+    k.at(0, () => { P.radiator(k, { x: rx, z: WALL_T + 0.17, yaw: 0 }, w0 ? Math.min(1.2, w0.s1 - w0.s0 - 0.1) : 1.0); P.coatRack(k, x0 + 0.5, zDesk - 0.6); }); }
   k.slot('desk_sergeant', (dx0 + dx1) / 2, 0.45, zDesk + 0.9, Math.PI); // Kearney: faces the door
   k.marker('service', (dx0 + dx1) / 2, 0, zDesk - 0.8, 'the desk (report a crime / ask for a prisoner)');
   // gates through the rail at both ends, benches along the side walls, the wanted board, a payphone

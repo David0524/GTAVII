@@ -20,6 +20,15 @@ function vstyle(c: GenCtx, kind: 'tenement' | 'sro' | 'loft' | 'apartment'): VSt
 }
 
 /** The street door wall of a core unit: door + transom with reveals and a street portal. */
+/** Glaze the facade's window openings and make each a street portal (the street shows through, daylight bakes in and
+ *  the window sun patches fall from it). The door and transom are handled by the caller. */
+export function streetWindows(k: GenCtx["k"], cell: number, fo: { kind: string; s0: number; s1: number; y0: number; y1: number }[], H: number) {
+  for (const q of fo) if (q.kind === 'window' && q.y0 > 0.2) {
+    const y1 = Math.min(q.y1, H - 0.05);
+    k.portalRect(cell, -1, q.s0, 0, q.s1, 0, q.y0, y1);
+    k.box(q.s0, q.y0, 0.06, q.s1, y1, 0.075, M.glass, { glass: true, occlude: false });
+  }
+}
 function coreFacade(c: GenCtx, cell: number, L: CoreLayout, wall: Mat, frame: Mat, doorMat: Mat, glazed = true) {
   const { k, unit: u } = c;
   const fo = facadeOpenings(u, c.b.year, c.b.fh);
@@ -28,6 +37,7 @@ function coreFacade(c: GenCtx, cell: number, L: CoreLayout, wall: Mat, frame: Ma
   for (const q of fo) revealBox(k, q.s0, q.s1, q.y0, Math.min(q.y1, H - 0.05), frame, q.y0 > 0.01);
   const d = fo.find((q) => q.kind === 'door')!, t = fo.find((q) => q.kind === 'transom');
   if (t) k.box(t.s0, t.y0, 0.06, t.s1, Math.min(t.y1, H - 0.05), 0.075, M.glass, { glass: true, occlude: false });
+  streetWindows(k, cell, fo, H);
   k.portalRect(cell, -1, d.s0, 0, d.s1, 0, 0, d.y1);
   k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed, locked: u.locked, cellA: cell, cellB: -1, mat: doorMat });
 }

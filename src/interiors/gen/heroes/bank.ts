@@ -12,6 +12,7 @@ import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T, PARTY, fitRect } from '../common';
 import { facadeOpenings } from '../../facade';
+import { streetWindows } from '../vertical';
 import * as C from '../../kit/civic';
 import * as D from '../../kit/dress';
 import { wallBreakup, ceilingCoffers } from '../../kit/arch';
@@ -36,6 +37,7 @@ export function genBank(c: GenCtx) {
   k.wall(0, WALL_T, u.w, WALL_T, 0, H, MARBLE, 1, fo.map((q) => ({ s0: q.s0, s1: q.s1, y0: q.y0, y1: Math.min(q.y1, H - 0.05) })));
   const d = fo.find((q) => q.kind === 'door')!, t = fo.find((q) => q.kind === 'transom');
   if (t) k.box(t.s0, t.y0, 0.06, t.s1, Math.min(t.y1, H - 0.05), 0.075, M.glass, { glass: true, occlude: false });
+  streetWindows(k, hall, fo, H);   // the windows on Fifth are street portals too (the street shows through; sun patches)
   k.portalRect(hall, -1, d.s0, 0, d.s1, 0, 0, d.y1);
   k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: hall, cellB: -1, mat: BRONZE });
   // the corner office takes the front-left corner; its partition is walnut below and glass above
