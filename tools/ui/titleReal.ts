@@ -23,7 +23,7 @@ await withServer(async (base) => {
     page.on('console', (m) => { if (/error/i.test(m.type()) || /error/i.test(m.text())) console.log('  [page]', m.text().slice(0, 200)); });
     const t0 = Date.now(); const log: string[] = [];
     const state = () => page.evaluate(() => { const T = (window as any).__T74; const t = document.querySelector('.t74-screen') as HTMLElement | null;
-      return `${T?.ui?.state ?? '-'} title:${t ? getComputedStyle(t).opacity + '/' + t.style.display : 'none'} cine:${document.body.classList.contains('u-cine') || !!document.querySelector('.cine-bars.on, .t74-cine.on')}`; }).catch(() => '?');
+      return `${T?.ui?.state ?? '-'} title:${t ? getComputedStyle(t).opacity + '/' + t.style.display : 'none'} veil:${(() => { const v = document.querySelector('.t74-veil'); return v ? getComputedStyle(v).opacity.slice(0, 4) : '-'; })()} cine:${!!(window as any).__T74?.ui?.cinema?.playing}`; }).catch(() => '?');
     await page.goto(`${base}/?quality=low`);
     await page.waitForTimeout(2500); await page.screenshot({ path: path.join(OUT, `${name}_00_loading.png`) }); log.push(`loading ${await state()}`);
     await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });

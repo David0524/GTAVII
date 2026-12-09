@@ -602,3 +602,6 @@ body:not(.touch) .t74-mapside .ms-wp { min-width: 0; padding: 6px 2px 2px; }
 }
 @media (max-height: 480px) { .st-a .st-preview { position: static; margin: 0 0 4px; box-shadow: inset 3px 0 0 #f2f2f2; } }
 @media (max-height: 480px) { .st-a .st-preview .st-pv-text b { display: none; } }
+/* the title-to-play hand-off (HUD pass 3 item 7): one black veil, 0.45 s down, 0.8 s up */
+.t74-veil { position: fixed; inset: 0; z-index: 9000; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s ease-out; }
+.t74-veil.on { opacity: 1; pointer-events: auto; transition: opacity .45s ease-in; }
