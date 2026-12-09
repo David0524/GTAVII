@@ -30,9 +30,27 @@ const CLASSES: [VehicleClass, number, number, number][] = [ // class, weight, le
 const tmp = [0, 0, 0, 0];
 function hash(a: number, b: number) { let h = (Math.imul(a | 0, 2246822519) ^ Math.imul(b | 0, 3266489917)) >>> 0; h = Math.imul(h ^ (h >>> 15), 668265263) >>> 0; return (h ^ (h >>> 13)) >>> 0; }
 
+/** kerb kept clear either side of a hero door's opening (m) */
+const KEEP_CLEAR = 3;
 export class ParkedCars {
   private lanes = new Map<number, LaneSlots[]>();
 
+  /** hero interiors' street doors (outward = (-sin yaw, -cos yaw)): their kerb stays clear (gameplay, 9 Dec: a parked car
+   *  walled off the Corwin's door and the camera framed a car door instead of the hotel) */
+  private heroDoors: { x: number; z: number; yaw: number; width: number }[] = [];
+  setHeroDoors(doors: { x: number; z: number; yaw: number; width?: number }[]) {
+    this.heroDoors = doors.map((d) => ({ x: d.x, z: d.z, yaw: d.yaw, width: d.width ?? 1.6 }));
+    for (const ks of this.lanes.values()) for (const ls of ks) ls.bucket = -1;
+  }
+  /** Would a car in this slot stand within KEEP_CLEAR m (either side) of a hero door's opening, at its kerb? */
+  private nearHeroDoor(sl: { x: number; z: number; yaw: number; len: number }): boolean {
+    for (const d of this.heroDoors) {
+      const ox = -Math.sin(d.yaw), oz = -Math.cos(d.yaw), rx = sl.x - d.x, rz = sl.z - d.z;
+      const out = rx * ox + rz * oz, along = Math.abs(rx * oz - rz * ox); // (out from the facade; along it)
+      if (out > 0 && out < 12 && along < sl.len / 2 + d.width / 2 + KEEP_CLEAR) return true;
+    }
+    return false;
+  }
   constructor(private S: SimCore, private parking: Parking) { parking.onReserve = () => { for (const ks of this.lanes.values()) for (const ls of ks) ls.bucket = -1; }; }
 
   /** Kerb sides of lane l that have a parking lane: right (lane 0), and left on one-ways (last lane);
@@ -76,7 +94,7 @@ export class ParkedCars {
       const night = S.minute < 6 * 60 || S.minute >= 20 * 60, fill = night ? 0.93 : 0.86;
       ls.slots.forEach((sl, i) => {
         const roll = (hash(sl.h, this.parking.dow + 11) % 10000) / 10000;
-        ls.occ[i] = roll < fill && this.parking.rule(sl.x, sl.z).allowed ? 1 : 0;
+        ls.occ[i] = roll < fill && this.parking.rule(sl.x, sl.z).allowed && !(this.heroDoors.length && this.nearHeroDoor(sl)) ? 1 : 0;
       });
     }
     return ks;

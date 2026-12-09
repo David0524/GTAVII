@@ -961,6 +961,28 @@ Strip: docs/herald_corner_round2_strip.jpg, street level by the subway rail, bef
 
 vs GTA V / VI / RDR2: GTA V's ambient peds never queue at corners at all (they spawn round you and wander); RDR2's Saint Denis crowds do push past each other with shoulder checks, which is what "excuse me" approximates. Herald now reads as a moving crowd that waits at the kerb, closer to RDR2 than GTA V. GTA VI's dense Vice City crowds are the bar: we still have one walking line per sidewalk side and no shoulder-turn animation when easing past.
 
+## Hero doors: the kerb in front stays clear
+
+Gameplay's first-hour bot found a parked car standing lengthwise in front of the Corwin's door (W 31st St), walling
+off M1's entrance. It was legal, but the camera framed a car door instead of the hotel.
+
+**Fix.** At load, the sim reads the 28 hero street doors from interiors' `interiors/index.json` (kind 'hero', via
+its own `decodeIndex` / `unitDoor`). `setHeroDoors()` can replace them. At each door's kerb, no slot is filled
+within 3 m either side of the opening:
+- "at the kerb" means the slot lies out from the facade, within 12 m;
+- "within 3 m" means along the facade, by half the car's length plus half the door plus 3 m.
+
+The rule doesn't touch the kerb across the street.
+
+**Result.**
+- At the Corwin, the three near-kerb cars go, including `parked:-282115163` at (-282.1, -670.0); the cars across
+  the street stay.
+- Within 30 m of the 28 doors, cars go from 179 to 153.
+- test:sim checks every hero door at 09:00, 14:00 and 22:00: no parked car in front.
+
+**vs GTA V / VI / RDR2.** GTA V keeps mission-entrance kerbs clear with no-parking scenario zones. Same idea here,
+driven by interiors' own hero door list, so a new hero gets a clear kerb with no extra authoring.
+
 ## Hero interior occupancy: people in the precinct, the ER, the bank, the lobbies, the cinema
 
 **Contract.** Interiors lays role slots at full capacity (interiors bee9a79b: precinct 28, ER 32, bank 23, Arden 21,

@@ -36,6 +36,7 @@ export { DOOR_RATES } from './doors';
 export type { Station, TrainCall } from './subway';
 export type { ParkingRule } from './parking';
 import { contraStats } from './contraflow';
+import { decodeIndex, unitDoor, type WireIndex } from '../interiors/indexFormat';
 import { InteriorOccupancy, type OccSlot, type OccTier, type OccupantView } from './occupancy';
 export type { OccSlot, OccTier, OccupantView } from './occupancy';
 import { policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
@@ -137,7 +138,16 @@ export class Simulation {
     // ground heights for agent y (engine-owned terrain; the engine normally loads it first)
     if (!terrainLoaded()) await loadTerrain(this.opts.terrainUrl ?? base + 'terrain.bin').catch(() => undefined);
     this.init(readLaneGraph(buf));
+    // hero interiors' street doors (interiors' index): their kerb is kept clear of parked cars. Optional: the sim
+    // runs without it (setHeroDoors can also feed them)
+    try {
+      const ab = this.opts.fetchBinary ? await this.opts.fetchBinary('interiors/index.json') : await fetch(base + 'interiors/index.json').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+      this.setHeroDoors(heroDoorsFromIndex(JSON.parse(new TextDecoder().decode(ab))));
+    } catch { /* no interiors index: no hero doors */ }
   }
+  /** Hero interiors' street doors (world x, z; yaw = heading facing out of the building; width): no parking at the
+   *  kerb within 3 m either side of each. Loaded from interiors/index.json at load(); call to replace. */
+  setHeroDoors(doors: { x: number; z: number; yaw: number; width?: number }[]): void { this.parked.setHeroDoors(doors); }
 
   /** Initialise from an already-parsed graph (tests, workers). */
   init(g: LaneGraph) {
@@ -866,4 +876,11 @@ export class Simulation {
   debugWildlife() { return { startles: this.wild.startles, scatters: this.wild.scatters, feeders: this.wild.feeders, groups: this.wild.groupCount, animals: this.wild.allAnimals() }; }
   /** Raw internal agents, for tests and debug tools only. */
   debugAgents(): { vehicles: readonly Vehicle[]; peds: readonly Ped[]; core: SimCore } { return { vehicles: this.core.vehicles, peds: this.core.peds, core: this.core }; }
+}
+
+/** Street doors of the hero interiors in interiors' index (kind 'hero'). */
+export function heroDoorsFromIndex(w: WireIndex): { id: string; x: number; z: number; yaw: number; width: number }[] {
+  const f = decodeIndex(w, () => undefined), out: { id: string; x: number; z: number; yaw: number; width: number }[] = [];
+  for (const b of f.buildings) for (const u of b.units) if (u.kind === 'hero') { const d = unitDoor(u, b); out.push({ id: u.hero ?? u.id, x: d.x, z: d.z, yaw: d.yaw, width: d.width ?? 1.6 }); }
+  return out;
 }
