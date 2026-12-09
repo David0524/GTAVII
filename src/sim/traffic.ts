@@ -12,20 +12,24 @@ import type { SimCore, Vehicle, Hail } from './state';
 import { vehDensity, viewWeight, hiddenSpawn, edgeDistanceCoarse } from './state';
 import type { VehicleKind, ArchetypeRt } from './archetypes';
 import type { VehicleClass } from '../shared/traffic';
+import { VEHICLE_CLASSES } from '../shared/traffic';
 import { edgeDistance, EDGE } from '../shared/bounds';
 import { policeConnector, policeVehicleTick } from './police';
 import { stepContraflow, stepRam } from './contraflow';
 import { destConnector, rideBehaviour, rideStopStarted, rideTurnCallout, responderLeave, serviceBehaviour, serviceStopStarted } from './service';
 
 /** Body length/width by shared vehicle class (src/shared/traffic.ts). */
-const DIMS: Record<VehicleClass, [number, number]> = {
+const DIMS: Record<VehicleClass, [number, number]> & Record<string, [number, number]> = {
   sedan: [5.4, 2.0], hardtop: [5.3, 2.0], compact: [4.6, 1.8], wagon: [5.6, 2.0], taxi: [5.3, 2.0], police: [5.4, 2.0],
   bus: [12.0, 2.6], box_truck: [8.0, 2.5], step_van: [6.5, 2.3], garbage: [9.0, 2.5],
   // engine roster additions
   ambulance: [5.8, 2.1], fire_engine: [10.0, 2.5], ladder_truck: [14.0, 2.5], mail_truck: [5.6, 2.2], ice_cream: [6.0, 2.2],
   tow_truck: [6.8, 2.4], street_sweeper: [6.0, 2.4],
   motorcycle: [2.2, 0.8], police_motorcycle: [2.3, 0.9], bicycle: [1.8, 0.6],
+  pickup: [5.3, 2.0], panel_van: [5.4, 2.0], // vehicles request 16 (spawned once src/shared/traffic.ts lists them)
 };
+/** vehicles request 16: in the class list yet? (the engine merge adds them alongside this) */
+const HAS_WORK = (['pickup', 'panel_van'] as const).every((c) => (VEHICLE_CLASSES as readonly string[]).includes(c));
 /** Sim-side spawn mix inside each driver kind (models are the vehicles workstream's job). */
 function pickClass(S: SimCore, kind: VehicleKind, arch?: ArchetypeRt): VehicleClass {
   if ((kind === 'service' || kind === 'emergency') && arch?.def.vclass) return arch.def.vclass as VehicleClass;
@@ -33,6 +37,7 @@ function pickClass(S: SimCore, kind: VehicleKind, arch?: ArchetypeRt): VehicleCl
   if (kind === 'cab') return 'taxi';
   if (kind === 'bus') return 'bus';
   if (kind === 'truck') return S.minute < 9 * 60 && r < 0.12 ? 'garbage' : r < 0.68 ? 'box_truck' : 'step_van';
+  if (HAS_WORK && r >= 0.92) return (r < 0.95 ? 'pickup' : 'panel_van') as VehicleClass; // ~3% pickups, ~5% panel vans of private traffic
   return r < 0.55 ? 'sedan' : r < 0.75 ? 'hardtop' : r < 0.87 ? 'wagon' : 'compact';
 }
 const tmp = [0, 0, 0, 0], tmp2 = [0, 0, 0, 0];
