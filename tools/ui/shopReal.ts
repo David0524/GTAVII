@@ -44,7 +44,7 @@ await withServer(async (base) => {
     // off the job: fail M1 quietly (close its card) and walk the lead away from the giver
     // M1 restarts itself when its giver is near (reported to gameplay), and a job keeps the shop doors shut: for the
     // capture the opening job is marked done, as a player past M1 would have it
-    await ev(page, `const M = window.__T74.missions; const id = M?.active?.def?.id; if (M?.active) M.fail('Left'); if (id) M.host?.state?.().missions && (M.host.state().missions[id] = 'done'); setTimeout(() => (document.querySelector('.u-mcard .mc-go') as HTMLElement | null)?.click(), 1200);`);
+    await ev(page, `const M = window.__T74.missions; const id = M?.active?.def?.id; if (M?.active) M.fail('Left'); if (id) M.host?.state?.().missions && (M.host.state().missions[id] = 'done'); setTimeout(() => document.querySelector('.u-mcard .mc-go')?.click(), 1200);`);
     await page.waitForTimeout(1500);
     // leave whatever counter or screen is up, the way a player would (its Leave / close), then the street
     const leave = async () => { await ev(page, `for (const b of document.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.width && /^\\s*(Leave|Resume)\\s*$/i.test(b.textContent ?? '')) b.click(); }`); await page.waitForTimeout(600); };
@@ -61,7 +61,9 @@ await withServer(async (base) => {
     await shot('3_cart_bought', 600, await state());
     await page.waitForTimeout(2000); await leave();
     }
-    // 2. the gun shop's door, the press, the counter
+    // 2. the gun shop's door, the press, the counter (the opening job ended again here: it can start after the fail above)
+    log.push('job ended ' + JSON.stringify(await ev(page, `const M = window.__T74.missions, id = M?.active?.def?.id ?? 'mission.dusk_on_broadway'; if (M?.active) M.fail('Left'); M.host.state().missions[id] = 'done'; M.lastFailed = null; M.resumeAt = null; return id;`)));
+    await page.waitForTimeout(1500); await ev(page, `document.querySelector('.u-mcard .mc-go')?.click();`);
     log.push('gun door at ' + JSON.stringify(await go('W 38th St & 8th Ave', 9, 9)));
     await shot('4_gun_door', 3500, await state());
     log.push('gun press ' + await press());
