@@ -98,19 +98,30 @@ const castOfLine = (speaker: string, text: string, sex?: 'man' | 'woman'): Voice
   let x = 2166136261; for (let i = 0; i < text.length; i++) x = Math.imul(x ^ text.charCodeAt(i), 16777619) >>> 0; const k = sex ? (x % 3) * 2 + (sex === 'woman' ? 1 : 0) : x % 6;
   return castVoice(`${s}~${k}`, { age: cast.get(s)?.age, pron: k % 2 ? 'she' : 'he' });
 };
+/** The second person of an exchange: same pronouns and age as the archetype, a different variant and pitch from its first. */
+const castOfB = (j: Job): VoiceCast => { const a = castOfLine(j.speaker, `${j.speaker}#a`, j.sex), s = aliases[j.speaker] ?? j.speaker; let b = castVoice(`${s}#b`, cast.get(s)); if (b.variant === a.variant) b = { ...b, variant: castVoice(`${s}#b2`, cast.get(s)).variant, pitch: b.pitch + 8 }; return b; };
 const castOf = (speaker: string): VoiceCast => { const s = aliases[speaker] ?? speaker; return { ...castVoice(s, cast.get(s)), ...overrides[s] }; };
 
 // ------------------------------------------------------------------ lines
-interface Job { speaker: string; emotion: string; text: string; key: string; refs: string[]; sex?: 'man' | 'woman' }
+interface Job { speaker: string; emotion: string; text: string; key: string; refs: string[]; sex?: 'man' | 'woman'; /** 'a'/'b': the two people of an overheard exchange between two of the same archetype (each with a fixed voice). */ role?: 'a' | 'b' }
 const jobs = new Map<string, Job>();
 const TWO_VOICE = new Set(['road_rage', 'fender_bender']);
-const add = (speaker: string, emotion: string | undefined, text: string, ref: string, sex?: 'man' | 'woman') => {
+const add = (speaker: string, emotion: string | undefined, text: string, ref: string, sex?: 'man' | 'woman', role?: 'a' | 'b') => {
   if (!text?.trim()) return; const em = emotion ?? 'neutral'; const key = voiceKey(speaker, em, text);
-  const j = jobs.get(key); if (j) j.refs.push(ref); else jobs.set(key, { speaker, emotion: em, text, key, refs: [ref], sex });
+  const j = jobs.get(key); if (j) j.refs.push(ref); else jobs.set(key, { speaker, emotion: em, text, key, refs: [ref], sex, role });
 };
 for (const f of readdirSync(join(CONTENT, 'dialogue')).filter((x) => x.endsWith('.json'))) {
   const d = JSON.parse(readFileSync(join(CONTENT, 'dialogue', f), 'utf8'));
-  for (const l of d.lines ?? []) if (l.text && l.speaker) add(l.speaker, l.emotion, l.text, `${d.id}/${l.id}`);
+  // Overheard exchanges (channel 'ambient', narrative 0eac1126) between two of the same archetype: consecutive lines by
+  // the same npc.* speaker are two people taking turns (A, B, A...), so the B lines get that archetype's second voice.
+  // The key stays speaker|emotion|text, so the runtime finds them unchanged; only the casting differs.
+  const ls = (d.lines ?? []).filter((l: any) => l.text && l.speaker);
+  const pair = d.channel === 'ambient' && ls.some((l: any, i: number) => i > 0 && l.speaker.startsWith('npc.') && l.speaker === ls[i - 1].speaker);
+  let prev = '', turn = 0;
+  for (const l of ls) {
+    turn = pair && l.speaker === prev ? 1 - turn : 0; prev = l.speaker;
+    add(l.speaker, l.emotion, l.text, `${d.id}/${l.id}`, undefined, pair && ls.filter((x: any) => x.speaker === l.speaker).length > 1 ? (turn ? 'b' : 'a') : undefined);
+  }
 }
 for (const f of readdirSync(join(CONTENT, 'barks')).filter((x) => x.endsWith('.json'))) {
   const d = JSON.parse(readFileSync(join(CONTENT, 'barks', f), 'utf8')); const pool = f.replace(/\.json$/, '');
@@ -266,7 +277,7 @@ async function render(j: Job) {
   try { if (ENGINE === 'kokoro') await renderKokoro(j); else await renderOne(j); } catch (e) { failed++; if (!SOFT) throw e; console.warn(`[audio:voices] ${j.key} (${j.speaker}) failed: ${String(e).slice(0, 200)}`); }
 }
 async function renderOne(j: Job) {
-  const flac = join(CACHE, `${j.key}.flac`); const c = castOfLine(j.speaker, j.text, j.sex); const film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
+  const flac = join(CACHE, `${j.key}.flac`); const c = j.role === 'b' ? castOfB(j) : j.role === 'a' ? castOfLine(j.speaker, `${j.speaker}#a`, j.sex) : castOfLine(j.speaker, j.text, j.sex); const film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
   const runs = langRuns(j.text), mixed = runs.some((r) => r.lang === 'es');
   const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}${mixed ? ' +es runs' : ''}${film ? ' +film1949' : ''}${RESPELL.some(([re]) => re.test(j.text)) ? ' +respell1' : ''}`;
   if (old.files[j.key]?.voice === voiceStr && existsSync(flac)) { files[j.key] = { dur: old.files[j.key].dur, speaker: j.speaker, emotion: j.emotion, voice: voiceStr }; skipped++; return; }
@@ -310,10 +321,12 @@ function kokoroCast(j: Job): KVoice {
   const d = KCAST.dispatch[s]; if (d) return { voice: d.voice, speed: d.speed, pitch: d.pitch, from: 'dispatch' };
   const info = cast.get(s), pron = info?.pron;
   if (!mixed.has(s) && (pron === 'he' || pron === 'she')) {
-    const list = pron === 'he' ? K_MEN : K_WOMEN, [voice, pitch] = list[kh(s) % list.length], age = info?.age ?? 40;
+    const list = pron === 'he' ? K_MEN : K_WOMEN, [voice, pitch] = list[(kh(s) + (j.role === 'b' ? 1 + (kh(s + '#b') % (list.length - 1)) : 0)) % list.length], age = info?.age ?? 40;
     return { voice, pitch: pitch + (age >= 60 ? -1 : 0), speed: age >= 60 ? 0.94 : age <= 25 ? 1.04 : 1, from: `pronouns (${pron}), age ${info?.age ?? '?'}` };
   }
-  const sex = j.sex ?? (kh(j.text + '|s') % 2 ? 'woman' : 'man'), list = sex === 'man' ? K_MEN : K_WOMEN, [voice, pitch] = list[kh(j.text) % list.length];
+  const seed = j.role ? `${s}#${j.role}` : j.text, sex = j.sex ?? (kh(seed + '|s') % 2 ? 'woman' : 'man'), list = sex === 'man' ? K_MEN : K_WOMEN;
+  let idx = kh(j.role ? s : j.text) % list.length; if (j.role === 'b') { const aSex = j.sex ?? (kh(`${s}#a|s`) % 2 ? 'woman' : 'man'); if (aSex === sex) idx = (idx + 1 + (kh(s + '#b') % (list.length - 1))) % list.length; }
+  const [voice, pitch] = list[idx];
   return { voice, pitch, speed: 1, from: `crowd, per line${j.sex ? ' (line hint)' : ''}` };
 }
 const KWORKER = 'tools/audio/kokoro/worker.mjs';
