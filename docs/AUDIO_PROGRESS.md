@@ -263,6 +263,48 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Kokoro-82M voice set, behind ?voice=kokoro (oversight GO with conditions, 2026-12-09)
+A second rendering of every line (7,129) with Kokoro-82M. It ships in `public/audio/voice_kokoro/` (46 banks), selected
+by `?voice=kokoro` or `new AudioSystem({ voiceSet: 'kokoro' })`. eSpeak stays the default until the user has heard it in
+a preview.
+- **Tooling:** the renderer is a separate build-time package (`tools/audio/kokoro`, its own npm install), so the game's
+  install never pulls onnxruntime. `npx tsx tools/audio/voices.ts --engine kokoro` drives it through a worker. The
+  render is resumable: a sidecar next to each finished line records its settings.
+- **Model:** ONNX fp32, sha256 `8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb`, Apache-2.0. Provenance
+  is in docs/licenses/ASSETS.md, including the model card's training-data note.
+- **Casting** (`tools/audio/kokoro/cast.json`, generated table in `docs/AUDIO_SOURCES_VOICES_KOKORO.md`):
+  - Stock voice packs only, no cloning.
+  - One fixed voice, speed and pitch per named character: the cast table, else pronouns and age, from voice/pitch pairs
+    no cast-table character uses.
+  - Crowds per line, honouring man/woman hints. Overheard exchanges between two of the same archetype: two fixed,
+    distinct voices (all 21 such turns checked).
+- **Oversight's conditions, measured (`tools/audio/kokoro-check.ts`, 300 sampled lines):**
+  1. Flagged words checked at the phoneme level: all correct except 'em (fixed in the lexicon as əm).
+  2. Pauses: lines are split at sentence ends and clause commas and joined with 300 ms (sentence), 450 ms (…), 140 ms
+     (comma) and 200 ms (dash). In 150 multi-sentence lines, every sentence end has ≥ 220 ms of silence; the shortest
+     is 300 ms.
+  3. Emotion: small stable offsets (shaken ×1.05, +0.5 st; tired ×0.94, −0.5 st). Inner thoughts are −3 dB, and play
+     dry and unpositioned at runtime for both engines.
+  4. Loudness: −18 LUFS per line (inner −21), lookahead true-peak limiter at −1 dBTP. Worst line 1.1 LU off (1 of 293).
+     Highest true peak −0.90 dBTP, measured on the 16 kHz cache, whose resampling adds up to ~0.2 dB. The runtime trims
+     by the manifest's target, so the mix level is unchanged in principle; the in-mix level wasn't measured separately.
+  5. Provenance recorded (model hash, licence, voice packs, training-data note, date).
+- **Checks:**
+  - voice-bank-check VOICE_SET=kokoro: alignment ≤ 0.3 ms, correlation ≥ 0.81 (Opus) and ≥ 0.96 (AAC), no bleed.
+  - The eSpeak set's own check passes as well.
+  - voice-settle-check (with two new inner-thought cases), route-check and the main suite (−15.45 / −22.72 LUFS) pass.
+- **Size:**
+
+| | Files | MB |
+|---|---|---|
+| eSpeak set | 137 | 83.1 |
+| Kokoro set | 93 | 76.5 |
+| All audio, both sets | **396** (limit 400) | 165.5 |
+| If Kokoro replaces eSpeak | 259 | 82.4 (−6.6 MB vs eSpeak) |
+
+- **Render time:** 91 minutes on 4 CPU cores (single worker: several onnxruntime sessions fight over the cores).
+- **New content rendered in both sets:** narrative's 24 overheard street exchanges (51 lines).
+
 ## P0: every voice play() settles (oversight, 2026-12-09)
 On engine e5684d87 a dialogue promise could stay pending forever and freeze a mission.
 
