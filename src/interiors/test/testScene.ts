@@ -324,23 +324,24 @@ function textCard(t: ArtText, aspect: number): THREE.Texture {
   // gallery stand-in for an exact-text art slot (src/interiors/artText.ts): the same words the art pack renders, legible
   const H = 512, W = Math.max(64, Math.min(1400, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
-  g.fillStyle = t.paper ?? '#ece4cc'; g.fillRect(0, 0, W, H);
+  const paper = t.paper ?? '#ece4cc', INK = parseInt(paper.slice(1, 3), 16) < 90 ? '#ecebe4' : '#1a1612';   // letter boards: white on black
+  g.fillStyle = paper; g.fillRect(0, 0, W, H);
   const grd = g.createRadialGradient(W * 0.5, H * 0.5, H * 0.2, W * 0.5, H * 0.5, H * 0.8); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(90,60,20,0.28)'); g.fillStyle = grd; g.fillRect(0, 0, W, H);   // age
   const fit = (txt: string, maxW: number, px: number, face: string) => { g.font = `${face.replace('PX', String(Math.round(px)))}`; const w = g.measureText(txt).width; if (w > maxW) g.font = face.replace('PX', String(Math.round(px * maxW / w))); };
-  g.fillStyle = '#1a1612'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'top';
   const lines = t.lines ?? [];
   if (t.kind === 'wanted') {
     fit(t.title, W * 0.9, H * 0.15, 'bold PXpx Impact, Helvetica, sans-serif'); g.fillText(t.title, W / 2, H * 0.04);
     const pw = Math.min(W * 0.62, H * 0.36), px0 = (W - pw) / 2, py0 = H * 0.22, ph = pw * 1.15;
     g.drawImage(mugshot(t.title + lines.join('|'), Math.round(pw), Math.round(ph), t.face), px0, py0);
-    g.fillStyle = '#1a1612'; let y = py0 + ph + H * 0.03;
+    g.fillStyle = INK; let y = py0 + ph + H * 0.03;
     for (const l of lines) { fit(l, W * 0.9, H * 0.058, 'bold PXpx Courier New, monospace'); g.fillText(l, W / 2, y); y += H * 0.068; }
   } else if (t.kind === 'map') {
     g.fillStyle = '#e8e0c4'; g.fillRect(W * 0.04, H * 0.12, W * 0.92, H * 0.84); g.strokeStyle = '#8a8270'; g.lineWidth = 3;
     for (let i = 0; i < 6; i++) { const y = H * (0.2 + i * 0.14); g.beginPath(); g.moveTo(W * 0.06, y); g.lineTo(W * 0.94, y); g.stroke(); }
     for (let i = 0; i < 4; i++) { const x = W * (0.15 + i * 0.24); g.beginPath(); g.moveTo(x, H * 0.14); g.lineTo(x, H * 0.94); g.stroke(); }
     g.fillStyle = 'rgba(200,60,40,0.16)'; g.fillRect(W * 0.15, H * 0.34, W * 0.48, H * 0.42);
-    fit(t.title, W * 0.9, H * 0.07, 'bold PXpx Helvetica, sans-serif'); g.fillStyle = '#1a1612'; g.fillText(t.title, W / 2, H * 0.025);
+    fit(t.title, W * 0.9, H * 0.07, 'bold PXpx Helvetica, sans-serif'); g.fillStyle = INK; g.fillText(t.title, W / 2, H * 0.025);
     g.font = `bold ${Math.round(H * 0.04)}px Helvetica, sans-serif`; lines.forEach((l, i) => { if (i < 3) g.fillText(l, W * 0.06 + g.measureText(l).width / 2 + 4, H * (0.215 + i * 0.28)); else g.fillText(l, W * (0.15 + (i - 3) * 0.24), H * 0.9); });
     let h = 7; for (let i = 0; i < 18; i++) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; const x = W * (0.1 + ((h >>> 8) % 1000) / 1250), y = H * (0.2 + ((h >>> 18) % 1000) / 1400); g.fillStyle = ['#c82a1a', '#1a4ac8', '#e8c020', '#1a8a3a'][i % 4]; g.beginPath(); g.arc(x, y, H * 0.014, 0, Math.PI * 2); g.fill(); }
   } else {
