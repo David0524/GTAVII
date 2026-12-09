@@ -34,9 +34,9 @@ let lineSerial = 0;
 export class DialogueSystem {
   private scripts = new Map<string, Script>();
   private handlers: { subtitle: ((e: SubtitleEvent) => void)[]; subtitleEnd: ((e: SubtitleEndEvent) => void)[] } = { subtitle: [], subtitleEnd: [] };
-  private overheard: { at: Vec3; radius: number; cancel: () => void; voice: Voice | null }[] = [];
+  private overheard: { at: Vec3; radius: number; cancel: () => void; voice: Voice | null; cutReq: boolean; ducked: boolean }[] = [];
   speakers: Record<string, Partial<SpeakerVoice>> = {};
-  stats = { lines: 0, cut: 0, placeholder: 0, rendered: 0, barks: 0, settledBy: {} as Record<string, number> };
+  stats = { lines: 0, cut: 0, placeholder: 0, rendered: 0, barks: 0, settledBy: {} as Record<string, number>, overheardHeld: 0, overheardDucked: 0, overheardCut: 0 };
   /** Rendered speech; null = placeholder voice only. */
   lib: VoiceLibrary | null = null;
   /** false = never fetch content/ (hermetic tests); registered scripts still work. */
@@ -98,9 +98,17 @@ export class DialogueSystem {
   /** Scene dialogue. Resolves when the line is done and has been on screen long enough to read. */
   async play(scriptId: string, lineId: string, at?: Vec3, opts: { filter?: 'phone' | 'radio'; channel?: Channel } = {}): Promise<void> {
     // Registered from the first moment, so a cut() while the script or the bank is still loading cancels this line too.
-    let cancelled = false; const early = () => { cancelled = true; }; this.loadingLines.add(early);
-    try { return await this.playLine(scriptId, lineId, at, opts, () => cancelled); } finally { this.loadingLines.delete(early); }
+    let cancelled = false; const early = () => { cancelled = true; }; this.loadingLines.add(early); this.sceneStarted();
+    try { return await this.playLine(scriptId, lineId, at, opts, () => cancelled); } finally { this.loadingLines.delete(early); this.sceneMaybeEnded(); }
   }
+  /** A scene or phone line is playing or loading (overheard conversations hold their next line). */
+  private sceneBusy() { return this.pending.size + this.loadingLines.size > 0; }
+  /** A scene line starting: an overheard line already speaking ducks 12 dB, or is cut (trailing ellipsis) when the listener is further than half its radius away. */
+  private sceneStarted() {
+    for (const e of this.overheard) { const v = e.voice; if (!v || v.stopped) continue; if (this.dist(e.at) > e.radius / 2) { e.cutReq = true; this.stats.overheardCut++; } else if (!e.ducked) { e.ducked = true; v.setGain(v.gain * 0.25); this.stats.overheardDucked++; } }
+  }
+  /** The scene went quiet: ducked overheard lines come back up. */
+  private sceneMaybeEnded() { if (this.sceneBusy()) return; for (const e of this.overheard) { if (e.ducked && e.voice && !e.voice.stopped) e.voice.setGain(e.voice.gain * 4); e.ducked = false; } }
   private loadingLines = new Set<() => void>();
   private async playLine(scriptId: string, lineId: string, at: Vec3 | undefined, opts: { filter?: 'phone' | 'radio'; channel?: Channel }, cancelled: () => boolean): Promise<void> {
     const s = await this.script(scriptId); if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
@@ -117,7 +125,7 @@ export class DialogueSystem {
     // and the placeholder voice plays.
     return new Promise((resolve) => {
       const t0 = this.env.ctx.currentTime; let settled = false; let voice: Voice | null = null;
-      const finish = (cut: boolean, why: string) => { if (settled) return; settled = true; clearTimeout(wd); this.pending.delete(finish); if (why !== 'ended') this.stats.settledBy[why] = (this.stats.settledBy[why] ?? 0) + 1; if (cut) voice?.stop(0.08); this.fire('subtitleEnd', { id, cut }); resolve(); };
+      const finish = (cut: boolean, why: string) => { if (settled) return; settled = true; clearTimeout(wd); this.pending.delete(finish); this.sceneMaybeEnded(); if (why !== 'ended') this.stats.settledBy[why] = (this.stats.settledBy[why] ?? 0) + 1; if (cut) voice?.stop(0.08); this.fire('subtitleEnd', { id, cut }); resolve(); };
       const spoken = this.speak(line, { at, unkeyed: false, filter: opts.filter, onDone: () => {
         const remain = readingTime(line.text!) - (this.env.ctx.currentTime - t0);
         if (remain <= 0) return finish(false, 'ended');
@@ -133,7 +141,7 @@ export class DialogueSystem {
   /** N3: overheard conversation. Returns a handle; lines play in order while the listener is in range. */
   overhear(o: { script: string; at: Vec3; radius: number; loop?: boolean; falloff?: 'soft' | 'hard' }) {
     const env = this.env; let cancelled = false; let current: Voice | null = null; let currentId = '';
-    const entry = { at: o.at, radius: o.radius, cancel: () => { cancelled = true; }, voice: null as Voice | null };
+    const entry = { at: o.at, radius: o.radius, cancel: () => { cancelled = true; }, voice: null as Voice | null, cutReq: false, ducked: false };
     this.overheard.push(entry);
     const run = async () => {
       const s = await this.script(o.script); if (!s) return;
@@ -142,11 +150,15 @@ export class DialogueSystem {
         for (const line of s.lines) {
           if (cancelled) return; if (!line.text) continue;
           // Wait until the listener is in range before starting the next line.
-          while (!cancelled && this.dist(o.at) > o.radius) await sleepAudio(env, 0.25);
+          // ...and (priority tier, narrative 649c5a2c) never start over mission dialogue: wait while a scene or phone line
+          // is playing or loading.
+          while (!cancelled && (this.dist(o.at) > o.radius || this.sceneBusy())) { if (this.sceneBusy()) this.stats.overheardHeld++; await sleepAudio(env, 0.25); }
           if (cancelled) return;
           const id = `${o.script}/${line.id}#${++lineSerial}`; currentId = id;
           const buf = this.lib ? await this.lib.get(line.speaker ?? '', line.emotion, line.text, 1.5) : null;
+          while (!cancelled && this.sceneBusy()) await sleepAudio(env, 0.25); // a scene may have started while the line loaded
           if (cancelled) return;
+          entry.cutReq = false; entry.ducked = false;
           const done = new Promise<void>((res) => {
             let ok = false; const settle = () => { if (!ok) { ok = true; res(); } };
             const { voice, duration } = this.speak(line, { at: o.at, unkeyed: true, gain: o.falloff === 'hard' ? 1.2 : 1, onDone: settle }, buf);
@@ -156,7 +168,7 @@ export class DialogueSystem {
           });
           // Watch for the listener leaving: cut cleanly with a trailing ellipsis.
           let cut = false;
-          const watch = (async () => { while (!cancelled && current && !current.stopped && env.vm.voices.includes(current)) { if (this.dist(o.at) > o.radius * 1.12) { cut = true; current.stop(0.25); this.stats.cut++; break; } await sleepAudio(env, 0.1); } })();
+          const watch = (async () => { while (!cancelled && current && !current.stopped && env.vm.voices.includes(current)) { if (entry.cutReq || this.dist(o.at) > o.radius * 1.12) { cut = true; current.stop(0.25); this.stats.cut++; break; } await sleepAudio(env, 0.1); } })();
           await done; await watch;
           this.fire('subtitleEnd', { id, cut, text: cut ? `${line.text!.slice(0, Math.max(8, Math.round(line.text!.length * 0.6)))}…` : undefined });
           current = null; entry.voice = null;

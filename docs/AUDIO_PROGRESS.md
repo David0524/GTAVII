@@ -263,6 +263,25 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Overheard speech: priority tier and tagged casting (narrative 649c5a2c, 2026-12-09)
+- **Never over mission dialogue:**
+  - An overheard line doesn't start while a scene or phone line is playing or loading. It waits, and checks again after
+    its own voice bank loads.
+  - If a scene line starts mid-way, the overheard voice ducks 12 dB and comes back up when the scene goes quiet. If the
+    listener is further than half its radius away, it's cut instead, and the subtitle ends with "…".
+  - Overheard speech still never ducks the radio.
+  - `npx tsx tools/audio/overhear-tier-check.ts` passes, real AudioContext in headless Chromium:
+    - hold: the overheard line started 0.1 s after the scene line ended;
+    - duck: ducked once, finished uncut;
+    - cut: cut with the ellipsis.
+- **Tagged casting:** street-exchange lines carry `voice` (man/woman), `age` (young/adult/older) and `part` (a/b).
+  - Casting reads them for both engines: sex and age from the tags, one fixed voice per part, part b never part a's voice.
+  - The archetype mapping and the alternation rule are the fallback.
+  - 48 scripts, 105 lines rendered in both sets. All 31 same-archetype part pairs are distinct, and every Kokoro voice
+    matches its line's sex tag.
+- **Files:** 398 audio files with both voice sets (limit 400). There's little headroom: dropping the eSpeak set after the
+  user approves Kokoro frees 139.
+
 ## Kokoro-82M voice set, behind ?voice=kokoro (oversight GO with conditions, 2026-12-09)
 A second rendering of every line (7,129) with Kokoro-82M. It ships in `public/audio/voice_kokoro/` (46 banks), selected
 by `?voice=kokoro` or `new AudioSystem({ voiceSet: 'kokoro' })`. eSpeak stays the default until the user has heard it in

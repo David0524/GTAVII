@@ -100,10 +100,18 @@ const castOfLine = (speaker: string, text: string, sex?: 'man' | 'woman'): Voice
 };
 /** The second person of an exchange: same pronouns and age as the archetype, a different variant and pitch from its first. */
 const castOfB = (j: Job): VoiceCast => { const a = castOfLine(j.speaker, `${j.speaker}#a`, j.sex), s = aliases[j.speaker] ?? j.speaker; let b = castVoice(`${s}#b`, cast.get(s)); if (b.variant === a.variant) b = { ...b, variant: castVoice(`${s}#b2`, cast.get(s)).variant, pitch: b.pitch + 8 }; return b; };
+/** Tagged exchange lines (voice/age/part): sex and age from the tags, a fixed voice per part, part b never part a's voice. */
+const AGE_N: Record<string, number> = { young: 25, adult: 42, older: 68 };
+const castTagged = (j: Job): VoiceCast => {
+  const s = aliases[j.speaker] ?? j.speaker, info = cast.get(s), pron = j.sex ? (j.sex === 'man' ? 'he' : 'she') : info?.pron ?? null, age = j.ageTag ? AGE_N[j.ageTag] : info?.age;
+  const v = (part: string) => castVoice(`${s}#${part}`, { age, pron });
+  let c = v(j.role ?? 'a'); if (j.role === 'b' && (j.aSex ?? j.sex) === j.sex) { const a = v('a'); if (a.variant === c.variant) c = { ...v('b2'), pitch: c.pitch + 8 }; }
+  return c;
+};
 const castOf = (speaker: string): VoiceCast => { const s = aliases[speaker] ?? speaker; return { ...castVoice(s, cast.get(s)), ...overrides[s] }; };
 
 // ------------------------------------------------------------------ lines
-interface Job { speaker: string; emotion: string; text: string; key: string; refs: string[]; sex?: 'man' | 'woman'; /** 'a'/'b': the two people of an overheard exchange between two of the same archetype (each with a fixed voice). */ role?: 'a' | 'b' }
+interface Job { speaker: string; emotion: string; text: string; key: string; refs: string[]; sex?: 'man' | 'woman'; /** 'a'/'b': the two people of an overheard exchange between two of the same archetype (each with a fixed voice). */ role?: 'a' | 'b'; /** Line tags (narrative 649c5a2c): age band, and part a's sex in the same exchange (so part b is cast apart from it). */ ageTag?: 'young' | 'adult' | 'older'; aSex?: 'man' | 'woman' }
 const jobs = new Map<string, Job>();
 const TWO_VOICE = new Set(['road_rage', 'fender_bender']);
 const add = (speaker: string, emotion: string | undefined, text: string, ref: string, sex?: 'man' | 'woman', role?: 'a' | 'b') => {
@@ -118,9 +126,14 @@ for (const f of readdirSync(join(CONTENT, 'dialogue')).filter((x) => x.endsWith(
   const ls = (d.lines ?? []).filter((l: any) => l.text && l.speaker);
   const pair = d.channel === 'ambient' && ls.some((l: any, i: number) => i > 0 && l.speaker.startsWith('npc.') && l.speaker === ls[i - 1].speaker);
   let prev = '', turn = 0;
+  // Explicit tags win (voice man/woman, age young/adult/older, part a/b); the alternation rule is the fallback.
+  const sexOf = (x: any) => (x.voice === 'man' || x.voice === 'woman' ? x.voice : undefined);
+  const aSex = sexOf(ls.find((x: any) => x.part === 'a') ?? {});
   for (const l of ls) {
     turn = pair && l.speaker === prev ? 1 - turn : 0; prev = l.speaker;
-    add(l.speaker, l.emotion, l.text, `${d.id}/${l.id}`, undefined, pair && ls.filter((x: any) => x.speaker === l.speaker).length > 1 ? (turn ? 'b' : 'a') : undefined);
+    const role = l.part === 'a' || l.part === 'b' ? l.part : pair && ls.filter((x: any) => x.speaker === l.speaker).length > 1 ? (turn ? 'b' : 'a') : undefined;
+    add(l.speaker, l.emotion, l.text, `${d.id}/${l.id}`, sexOf(l), role);
+    const jj = jobs.get(voiceKey(l.speaker, l.emotion ?? 'neutral', l.text)); if (jj) { if (l.age === 'young' || l.age === 'adult' || l.age === 'older') jj.ageTag = l.age; if (aSex) jj.aSex = aSex; }
   }
 }
 for (const f of readdirSync(join(CONTENT, 'barks')).filter((x) => x.endsWith('.json'))) {
@@ -277,7 +290,7 @@ async function render(j: Job) {
   try { if (ENGINE === 'kokoro') await renderKokoro(j); else await renderOne(j); } catch (e) { failed++; if (!SOFT) throw e; console.warn(`[audio:voices] ${j.key} (${j.speaker}) failed: ${String(e).slice(0, 200)}`); }
 }
 async function renderOne(j: Job) {
-  const flac = join(CACHE, `${j.key}.flac`); const c = j.role === 'b' ? castOfB(j) : j.role === 'a' ? castOfLine(j.speaker, `${j.speaker}#a`, j.sex) : castOfLine(j.speaker, j.text, j.sex); const film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
+  const flac = join(CACHE, `${j.key}.flac`); const c = j.ageTag || (j.role && j.sex) ? castTagged(j) : j.role === 'b' ? castOfB(j) : j.role === 'a' ? castOfLine(j.speaker, `${j.speaker}#a`, j.sex) : castOfLine(j.speaker, j.text, j.sex); const film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
   const runs = langRuns(j.text), mixed = runs.some((r) => r.lang === 'es');
   const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}${mixed ? ' +es runs' : ''}${film ? ' +film1949' : ''}${RESPELL.some(([re]) => re.test(j.text)) ? ' +respell1' : ''}`;
   if (old.files[j.key]?.voice === voiceStr && existsSync(flac)) { files[j.key] = { dur: old.files[j.key].dur, speaker: j.speaker, emotion: j.emotion, voice: voiceStr }; skipped++; return; }
@@ -319,6 +332,12 @@ const K_WOMEN = [['af_heart', 0], ['af_bella', 0], ['af_nicole', 0], ['af_kore',
 function kokoroCast(j: Job): KVoice {
   const s = aliases[j.speaker] ?? j.speaker, c = KCAST.characters[s]; if (c) return { voice: c.voice, speed: c.speed, pitch: c.pitch, from: 'cast table' };
   const d = KCAST.dispatch[s]; if (d) return { voice: d.voice, speed: d.speed, pitch: d.pitch, from: 'dispatch' };
+  if (j.ageTag || (j.role && j.sex)) { // tagged exchange lines: crowd table by sex and age, one fixed voice per part
+    const sx = j.sex ?? (cast.get(s)?.pron === 'she' ? 'woman' : cast.get(s)?.pron === 'he' ? 'man' : (kh(`${s}#${j.role ?? 'a'}|s`) % 2 ? 'woman' : 'man')), list = sx === 'man' ? K_MEN : K_WOMEN;
+    let idx = kh(`${s}#${j.role ?? 'a'}`) % list.length; if (j.role === 'b' && (j.aSex ?? sx) === sx && idx === kh(`${s}#a`) % list.length) idx = (idx + 1) % list.length;
+    const [voice, pitch] = list[idx], age = j.ageTag ?? 'adult';
+    return { voice, pitch: pitch + (age === 'older' ? -1 : age === 'young' ? 1 : 0), speed: age === 'older' ? 0.94 : age === 'young' ? 1.04 : 1, from: `tags (${sx}, ${age}, part ${j.role ?? '-'})` };
+  }
   const info = cast.get(s), pron = info?.pron;
   if (!mixed.has(s) && (pron === 'he' || pron === 'she')) {
     const list = pron === 'he' ? K_MEN : K_WOMEN, [voice, pitch] = list[(kh(s) + (j.role === 'b' ? 1 + (kh(s + '#b') % (list.length - 1)) : 0)) % list.length], age = info?.age ?? 40;
