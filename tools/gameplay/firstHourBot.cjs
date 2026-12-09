@@ -361,6 +361,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // elevator), the use key ('Sleep'), UI's sleep menu stepped to the window's hour, then check the clock and the mission
   // the elevator, as a player takes it: to the doors on this floor, the use key, the floor nearest `y` in the choice
   const rideElevatorTo = async (y, label = null) => {
+    // no bank where he stands (inside() is null in parts of the lobby): walk to the nearest live shaft's doors first
+    if (!(await ev(() => (window.__T74.elevators?.d?.banks?.() ?? []).length))) {
+      const shaft = await ev(() => { const T = window.__T74, I = T.interiors, P = T.player.pos; let best = null; for (const id of (I?.live?.keys?.() ?? [])) for (const m of (I.movers?.(id) ?? [])) { const fx = -Math.sin(m.yaw ?? 0), fz = -Math.cos(m.yaw ?? 0), r = (m.d ?? 2) / 2 + 0.7, sx = m.x + fx * r, sz = m.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z); if (!best || d < best.d) best = { id, stand: [sx, sz], d }; } return best; });
+      if (shaft) await goTo(shaft.stand, 0.8, 90, null);
+    }
     const bank = await ev(([y, label]) => { const T = window.__T74, E = T.elevators, P = T.player.pos; const banks = E?.d?.banks?.() ?? []; let best = null;
       for (const b of banks) { const from = b.stops.reduce((bi, s, i) => Math.abs(s.y - P.y) < Math.abs(b.stops[bi].y - P.y) ? i : bi, 0); const byLabel = label == null ? -1 : b.stops.findIndex((s) => String(s.label).trim() === String(label)); if (label != null && byLabel < 0) continue; const to = byLabel >= 0 ? byLabel : b.stops.reduce((bi, s, i) => Math.abs(s.y - y) < Math.abs(b.stops[bi].y - y) ? i : bi, 0);
         const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), r = b.d / 2 + 0.7, sx = b.x + fx * r, sz = b.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z);
@@ -515,7 +520,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       case 'enter_interior': {
         // a floor of the building he's in (interior.corwin_floor11): the elevator to that stop, as a player would
         const floorNo = /floor_?(\d+)/i.exec(o.ref ?? '')?.[1];
-        if (floorNo && await ev(() => (window.__T74.elevators?.d?.banks?.() ?? []).length > 0)) { // a bank in reach is what matters (inside() read false in the Corwin lobby on gl6)
+        if (floorNo && await ev(() => { const I = window.__T74.interiors; return (window.__T74.elevators?.d?.banks?.() ?? []).length > 0 || [...(I?.live?.keys?.() ?? [])].some((id) => (I.movers?.(id) ?? []).length); })) { // a bank, or a live shaft to walk to (inside() is null in parts of the lobby)
           const ride = await rideElevatorTo(0, floorNo);
           notes = ride.notes;
           const advancedF = async () => { const ob = await objective(); return !ob || ob.mission !== o.mission || ob.idx !== o.idx; };
