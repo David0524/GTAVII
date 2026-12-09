@@ -32,6 +32,12 @@ export interface Description {
   armed?: Field<boolean>;
 }
 
+/** A description from outside gameplay, made safe: `clothes` an array of {v, c} fields, the rest left as given. */
+export function normalizeDescription(d: Partial<Description> | null | undefined): Description {
+  const ok = (x: unknown): x is Field<string> => !!x && typeof (x as Field<string>).v === 'string' && typeof (x as Field<string>).c === 'number';
+  return { ...(d ?? {}), clothes: Array.isArray(d?.clothes) ? d!.clothes.filter(ok) : [] } as Description;
+}
+
 export const WEIGHTS = { subject: 0.18, sex: 0.07, clothes: 0.38, hat: 0.07, vclass: 0.08, vcolour: 0.1, plate: 0.12, vfeature: 0.06 } as const;
 
 /** A witness forms a description. `clarity` 0..1 (distance, light, how long they looked, lead evasion). */
@@ -96,9 +102,10 @@ export function match(d: Description, a: Appearance): number {
   const add = (w: number, c: number, ok: boolean) => { avail += w * c; if (ok) got += w * c; };
   if (d.subject) add(WEIGHTS.subject, d.subject.c, d.subject.v === a.subject);
   if (d.sex) add(WEIGHTS.sex, d.sex.c, d.sex.v === a.sex);
-  if (d.clothes.length) {
-    const w = WEIGHTS.clothes / d.clothes.length;
-    for (const c of d.clothes) add(w, c.c, a.look.words.includes(us(c.v))); // older content in British spelling still fits the US words of the look
+  const clothes = d.clothes ?? [];
+  if (clothes.length) {
+    const w = WEIGHTS.clothes / clothes.length;
+    for (const c of clothes) add(w, c.c, a.look.words.includes(us(c.v))); // older content in British spelling still fits the US words of the look
   }
   if (d.hat) { const hat = a.look.pieces.find((p) => p.slot === 'hat'); add(WEIGHTS.hat, d.hat.c, !!hat && `${hat.colour} ${hat.noun}` === d.hat.v); }
   if (d.vehicle) {
@@ -121,7 +128,7 @@ function describeTextRaw(d: Description, minConf = 0.3): string {
   const parts: string[] = [];
   if (d.subject && d.subject.c >= minConf) parts.push(d.subject.v);
   else if (d.sex && d.sex.c >= minConf) parts.push(d.sex.v);
-  for (const c of d.clothes) if (c.c >= minConf) parts.push(c.v);
+  for (const c of d.clothes ?? []) if (c && c.c >= minConf) parts.push(c.v);
   if (d.hat && d.hat.c >= minConf) parts.push(d.hat.v);
   if (d.vehicle) {
     const v = d.vehicle, car = [(v.colour?.c ?? 0) >= minConf ? v.colour!.v : '', v.vclass && v.vclass.c >= minConf ? v.vclass.v : ''].filter(Boolean).join(' ');
