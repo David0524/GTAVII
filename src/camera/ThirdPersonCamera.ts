@@ -200,6 +200,14 @@ export class ThirdPersonCamera {
     // never put the arm's root inside a wall: clamp to the near-side hit
     const sideHit = lateral >= 0 ? rHit : lHit;
     if (sideHit !== null) lateral = Math.sign(lateral) * Math.min(Math.abs(lateral), Math.max(0, sideHit - RADIUS - 0.05));
+    // ...and sweep the camera's own ball out to the shoulder: one ray from the head misses a pillar's corner, the root
+    // then started inside it and the arm cast from there put the lens inside the pillar (P0: black screen with the HUD
+    // up when aiming beside the spawn pillar on iPhone; the aim shoulder is the widest)
+    if (Math.abs(lateral) > 1e-3) {
+      const dir = { x: right.x * Math.sign(lateral), y: 0, z: right.z * Math.sign(lateral) };
+      const sh = ph.world.castShape(head, this.rot, dir, this.ball, 0, Math.abs(lateral), true, undefined, this.filter, this.exclude);
+      if (sh) lateral = Math.sign(lateral) * Math.max(0, sh.time_of_impact - 0.02);
+    }
     this.shoulder = lateral;
     origin.copy(head).addScaledVector(right, lateral);
 

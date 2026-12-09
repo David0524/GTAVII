@@ -709,3 +709,13 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
   - Fixed in MissionRuntime (`companionFor`/`setCompanion`): the same character is carried into the escort, not respawned, so there's no pop.
   - The companion now spawns at the follow slot itself (1.6 m off the right shoulder), not at a fixed world offset that could be behind the camera.
   - Test: tests/missionCompanion.test.ts (M1 data: present from begin(), one spawn through the hand-off).
+
+## 2026-12-09 — batch 6b + three P0s
+- **Merged (6b):** characters 216af6e4 (hair v2, head-card null load, faces v3, neck drop), UI 54847338 (incl. 073c03c6), interiors db81bd5e (openDoor). Sim stays at 82897f9f as oversight listed. One conflict, docs/licenses/ASSETS.md: kept both sides.
+- **P0 weapons in host.inventory()** (UI's real-game pass): weapon items now carry `equipped` (the active lead's live pc.weapon, else the stored one), `ammo` {loaded, spare} for guns that take ammo, and state 'visible' when drawn ('hidden' otherwise; the contract has no 'drawn').
+- **P0 the Corwin door** (gameplay's M1 blocker). Measured with rays in the live game; two engine causes:
+  1. The lobby floor sits 0.82 m above the sidewalk and the facade cut opened from the floor up, leaving a 0.82 m riser. New: `doorSteps` in meshBuilder builds steps up to any door sill above the sidewalk (≤0.18 m risers, 0.3 m treads, 0.5 m landing) in the wall's own mesh, so they render and collide.
+  2. The pipeline's decorative door (a brass_double 0.92 m off the hero door) still drew a closed leaf and jambs across the real opening. With facade cuts on, a decorative door within 2.5 m of an interiors unit door is dropped (`unitDoorNear`).
+  - Also wired `bindDoors({ open: id => interiors.openDoor(id) })`.
+  - Verified: walking from the threshold, the body goes in and `inside()` = the Corwin lobby. From 1.5 m out, a 15° camera yaw drifts the walk into interiors' left jamb (it narrows the 1.6 m opening by ~0.18 m); reported to interiors.
+- **P0 aim camera inside the spawn pillar (iPhone black screen):** the arm root (head + shoulder offset, widest when aiming) was clamped by one ray from the head; at a pillar corner the ray missed, the root started inside, and the lens went in with it. The camera's own 0.22 m ball is now swept from the head out to the shoulder, so the root is never inside geometry. Not reproduced on device here; UI's re-film confirms.

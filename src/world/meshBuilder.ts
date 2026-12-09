@@ -133,6 +133,32 @@ function wallPiece(b: Builder, x0: number, z0: number, ex: number, ez: number, s
   b.idx.push(v, v + 3, v + 2, v, v + 2, v + 1);
 }
 
+/**
+ * Steps up to a raised door sill (gameplay's M1 blocker: the Corwin's lobby floor is 0.82 m above the sidewalk and
+ * the cut opening started at the floor, leaving a riser the player can't climb). Boxes from the sidewalk out in front
+ * of the opening, risers <= 0.18 m (the controller autosteps 0.4), 0.3 m treads, a 0.5 m landing. They go into the
+ * wall's own builder, so they render with the building and get its collider.
+ * Faces use wallPiece's winding, rotated: riser (normal n), tread (up), cheeks (±e).
+ */
+function doorSteps(b: Builder, x0: number, z0: number, ex: number, ez: number, nx: number, nz: number, s0: number, s1: number, ground: number, sill: number, col: RGB) {
+  const rise = sill - ground; if (rise < 0.05 || rise > 2.5) return;
+  const n = Math.ceil(rise / 0.18), r = rise / n, tread = 0.3, landing = 0.5, pad = 0.25;
+  const sa = s0 - pad, sb = s1 + pad, base = ground - 0.12;
+  const P = (s: number, d: number, y: number) => [x0 + ex * s + nx * d, y, z0 + ez * s + nz * d] as const;
+  const quad = (p: readonly (readonly [number, number, number])[], N: readonly [number, number, number]) => {
+    const v = b.vcount;
+    for (const q of p) { b.curUV = [0.2, 0.2]; b.vert(q[0], q[1], q[2], N[0], N[1], N[2], col); }
+    b.idx.push(v, v + 3, v + 2, v, v + 2, v + 1);
+  };
+  for (let k = 0; k < n; k++) {
+    const top = ground + (k + 1) * r, d = landing + (n - 1 - k) * tread;
+    quad([P(sa, d, base), P(sb, d, base), P(sb, d, top), P(sa, d, top)], [nx, 0, nz]);           // riser
+    quad([P(sa, d, top), P(sb, d, top), P(sb, 0, top), P(sa, 0, top)], [0, 1, 0]);               // tread
+    quad([P(sa, 0, base), P(sa, d, base), P(sa, d, top), P(sa, 0, top)], [-ex, 0, -ez]);         // cheek at s0
+    quad([P(sb, d, base), P(sb, 0, base), P(sb, 0, top), P(sb, d, top)], [ex, 0, ez]);           // cheek at s1
+  }
+}
+
 function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: HeightFn, cond = 2, cut?: Cut) {
   // Heights are relative to the ground under the footprint: walls start below its lowest point
   // (no gaps on slopes), roofs sit at mean ground + height.
@@ -168,6 +194,11 @@ function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: Heigh
           let y = bottom;
           for (const [h0, h1] of holes) { if (h0 > y) wallPiece(b, x0, z0, ex, ez, sa, sb, y, h0, gAvg, along, nx, nz, col); y = Math.max(y, h1); }
           wallPiece(b, x0, z0, ex, ez, sa, sb, y, top, gAvg, along, nx, nz, col);
+        }
+        // steps up to any door whose sill is above the sidewalk (hero lobbies on a raised floor)
+        for (const q of spans) if (q.kind === 'door') {
+          const sm = (q.s0 + q.s1) / 2, gx = x0 + ex * sm + nx * 0.8, gz = z0 + ez * sm + nz * 0.8;
+          doorSteps(b, x0, z0, ex, ez, nx, nz, q.s0, q.s1, hf(gx, gz) + SIDEWALK_H, q.y0, col);
         }
         // plugs: one quad per opening, just inside the shell, facing the street
         const P = cut.plugs, prevFac = P.curFac;
@@ -269,7 +300,9 @@ function groundPoly(b: Builder, rings: Float32Array[], yOff: number, col: RGB, s
   b.curFac = prevFac;
 }
 
-export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = () => 0, ox = 0, opts: { oz?: number; openings?: OpeningsFn } = {}): ChunkMeshes {
+export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = () => 0, ox = 0, opts: { oz?: number; openings?: OpeningsFn; doorNear?: (buildingId: number, x: number, z: number, r: number) => boolean } = {}): ChunkMeshes {
+  // facade cuts: a decorative pipeline door on top of (or beside) an interiors opening goes; interiors draw the real one
+  if (opts.openings && opts.doorNear) { const dn = opts.doorNear, oz = opts.oz ?? 0; data = { ...data, doors: data.doors.filter((d) => !dn(d.buildingId, d.x + ox, d.z + oz, 2.5)) }; }
   const bAll = new Builder(); bAll.facadeMode = true;
   const plugB = new Builder(); plugB.facadeMode = true;
   const cut: Cut | undefined = opts.openings ? { fn: opts.openings, ox, oz: opts.oz ?? 0, plugs: plugB, units: new Map() } : undefined;

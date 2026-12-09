@@ -536,7 +536,7 @@ async function main() {
       bindDispatch();
       // audio 13: gunfire through audio (travel time, canyon echoes) and to the sim (peds/vendors react)
       if (audioGlue) x.bindAudio(audioGlue.audio as never, () => insideKind !== null);
-      const bindDoors = () => interiors ? x.g.bindDoors({ doorsForChunk: (i, j) => interiors!.doorsForChunk(i, j) as never, chunkSize: 200 }) : setTimeout(bindDoors, 1000);
+      const bindDoors = () => interiors ? x.g.bindDoors({ doorsForChunk: (i, j) => interiors!.doorsForChunk(i, j) as never, chunkSize: 200, open: (id) => { interiors?.openDoor(id); } }) /* gameplay's "Go in" (interiors db81bd5e) */ : setTimeout(bindDoors, 1000);
       bindDoors();
     }).catch((e) => console.warn('gameplay', e)));
   // the free camera is a developer tool (photo rig): its toggle and key hints only with ?debug=1 (oversight 2026-11-27)
@@ -701,7 +701,12 @@ async function main() {
     clock: () => ({ date: worldClock.date, minutes: worldClock.minutes, weather: worldClock.weather }),
     party: () => [...party.leads.values()].map((l) => ({ id: l.id, name: l.displayName, short: l.displayName, tagline: LEAD_STYLE[l.id]?.tagline ?? '', colour: LEAD_STYLE[l.id]?.colour ?? '#c79a3c', cash: cashOf(l.id, l.money), where: l.id === party.activeId ? loc.crossing : 'Elsewhere in the city', available: true })),
     health: () => gp?.health() ?? { hp: 100, max: 100, injuries: [], stamina: 1, staminaMax: 1, heatExhaustion: 0 },
-    inventory: (lead = party.activeId) => { const l = party.leads.get(lead) ?? party.active; return { lead: l.id, cash: cashOf(l.id, l.money), savings: gp ? gp.g.inv.ensure(l.id).savings / 100 : 0, outfit: { name: 'Everyday clothes', hides: 'jacket', description: '' }, items: gp ? (gp.g.inv.of(l.id) as { items: { id: string; qty: number }[] }).items.map((it) => { const g = gp!.g as unknown as { reg: { items: Map<string, { name: string; kind: string }> }; displayName(id: string, f?: string): string }; const d = g.reg.items.get(it.id); return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, state: 'hidden' as const }; }) : [] }; },
+    inventory: (lead = party.activeId) => { const l = party.leads.get(lead) ?? party.active; return { lead: l.id, cash: cashOf(l.id, l.money), savings: gp ? gp.g.inv.ensure(l.id).savings / 100 : 0, outfit: { name: 'Everyday clothes', hides: 'jacket', description: '' }, items: gp ? (gp.g.inv.of(l.id) as { items: { id: string; qty: number }[] }).items.map((it) => { const g = gp!.g as unknown as { reg: { items: Map<string, { name: string; kind: string; weapon?: string }>; weapon(id: string): { ammo?: string } }; displayName(id: string, f?: string): string; inv: { ensure(l: string): { equipped: string; loaded: Map<string, number> }; reserve(l: string, w: string): number }; pc?: { weapon?: string } }; const d = g.reg.items.get(it.id);
+          // weapons (UI P0): which is in hand, its rounds, drawn or not. The active lead's hand is the live pc.weapon (what equip() changes)
+          const w = d?.kind === 'weapon' ? d.weapon : undefined, L = g.inv.ensure(l.id), held = l.id === party.activeId ? (g.pc?.weapon ?? L.equipped) : L.equipped;
+          let wd: { ammo?: string } | null = null; if (w) { try { wd = g.reg.weapon(w); } catch { wd = null; } }
+          const weap = w ? { equipped: held === w, ammo: wd?.ammo ? { loaded: L.loaded.get(w) ?? 0, spare: g.inv.reserve(l.id, w) } : undefined, state: (held === w && w !== 'weapon.fists' ? 'visible' : 'hidden') as 'visible' | 'hidden' } : { state: 'hidden' as const };
+          return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, ...weap }; }) : [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
     cutsceneSet: (st) => { cutSet = st ? { cx: st.center.x, cz: st.center.z, r2: st.radius * st.radius, ax: st.corridor[0][0], az: st.corridor[0][2], bx: st.corridor[1][0], bz: st.corridor[1][2] } : null; },
     witnesses: () => {

@@ -21,6 +21,16 @@ export function loadOpenings(url: string): Promise<void> {
   }).catch(() => { byId = new Map(); }));
 }
 
+/**
+ * True when building `id` has an interiors unit door within `r` m of (x, z) (world). The chunk builder drops the
+ * pipeline's decorative door there: with facade cuts the real opening is interiors' to draw, and the decorative
+ * leaf and jambs sat across it (gameplay's M1 Corwin blocker: a brass_double 0.92 m off the hero door).
+ */
+export function unitDoorNear(id: number, x: number, z: number, r: number): boolean {
+  const b = byId?.get(id); if (!b) return false;
+  return b.units.some((u) => Math.hypot(u.ox + u.ux * u.door.t - x, u.oz + u.uz * u.door.t - z) < r);
+}
+
 /** Test hook: install an index directly. */
 export function setOpeningsIndex(buildings: BuildingIdx[]) { byId = new Map(buildings.map((b) => [b.id, b])); }
 
